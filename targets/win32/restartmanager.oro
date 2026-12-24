@@ -1,0 +1,57 @@
+// restartmanager.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/restartmanager.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/restartmanager {
+    use windows/minwindef
+    pub set RM_FILTER_ACTION = -2^31..2^31-1
+    pub set RM_UNIQUE_PROCESS = record { dwProcessId ∈ minwindef.DWORD, ProcessStartTime ∈ minwindef.FILETIME }
+    repr RM_UNIQUE_PROCESS c(dwProcessId, ProcessStartTime)
+    pub fn RmEndSession(dwSessionHandle ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call RmEndSession stdcall lib "rstrtmgr" }
+    pub fn RmGetList(dwSessionHandle ∈ minwindef.DWORD, pnProcInfo ∈ minwindef.UINT inout, rgAffectedApps ∈ Option(ptr)) (pnProcInfoNeeded ∈ minwindef.UINT, lpdwRebootReasons ∈ minwindef.DWORD, r ∈ minwindef.DWORD) { host expr call RmGetList(dwSessionHandle, &pnProcInfoNeeded, &pnProcInfo, rgAffectedApps, &lpdwRebootReasons) stdcall lib "rstrtmgr" }
+    pub fn RmShutdown(dwSessionHandle ∈ minwindef.DWORD, lActionFlags ∈ minwindef.ULONG, fnStatus ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call RmShutdown stdcall lib "rstrtmgr" }
+    pub fn RmRestart(dwSessionHandle ∈ minwindef.DWORD, dwRestartFlags ∈ minwindef.DWORD, fnStatus ∈ Option(ptr)) (r ∈ minwindef.DWORD) where dwRestartFlags == 0 { host expr call RmRestart stdcall lib "rstrtmgr" }
+    pub fn RmCancelCurrentTask(dwSessionHandle ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call RmCancelCurrentTask stdcall lib "rstrtmgr" }
+    pub fn RmAddFilter(dwSessionHandle ∈ minwindef.DWORD, strModuleName ∈ Option(ptr), pProcess ∈ Option(ptr), strServiceShortName ∈ Option(ptr), FilterAction ∈ RM_FILTER_ACTION) (r ∈ minwindef.DWORD) { host expr call RmAddFilter stdcall lib "rstrtmgr" }
+    pub fn RmAddFilter_pProcess(dwSessionHandle ∈ minwindef.DWORD, strModuleName ∈ Option(ptr), pProcess ∈ RM_UNIQUE_PROCESS, strServiceShortName ∈ Option(ptr), FilterAction ∈ RM_FILTER_ACTION) (r ∈ minwindef.DWORD) { host expr call RmAddFilter(dwSessionHandle, strModuleName, &pProcess, strServiceShortName, FilterAction) stdcall lib "rstrtmgr" }
+    pub fn RmRemoveFilter(dwSessionHandle ∈ minwindef.DWORD, strModuleName ∈ Option(ptr), pProcess ∈ Option(ptr), strServiceShortName ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call RmRemoveFilter stdcall lib "rstrtmgr" }
+    pub fn RmRemoveFilter_pProcess(dwSessionHandle ∈ minwindef.DWORD, strModuleName ∈ Option(ptr), pProcess ∈ RM_UNIQUE_PROCESS, strServiceShortName ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call RmRemoveFilter(dwSessionHandle, strModuleName, &pProcess, strServiceShortName) stdcall lib "rstrtmgr" }
+    pub fn RmGetFilterList(dwSessionHandle ∈ minwindef.DWORD, pbFilterBuf ∈ Array(0..255) inout) (cbFilterBufNeeded ∈ minwindef.DWORD, r ∈ minwindef.DWORD) where len(pbFilterBuf) <= 2^32-1 { host expr call RmGetFilterList(dwSessionHandle, pbFilterBuf, len(pbFilterBuf), &cbFilterBufNeeded) stdcall lib "rstrtmgr" }
+    pub RM_SESSION_KEY_LEN = 16
+    pub CCH_RM_SESSION_KEY = 32
+    pub CCH_RM_MAX_APP_NAME = 255
+    pub CCH_RM_MAX_SVC_NAME = 63
+    pub RM_INVALID_TS_SESSION = -1
+    pub RM_INVALID_PROCESS = -1
+    pub RmUnknownApp = 0
+    pub RmMainWindow = 1
+    pub RmOtherWindow = 2
+    pub RmService = 3
+    pub RmExplorer = 4
+    pub RmConsole = 5
+    pub RmCritical = 1000
+    pub RmForceShutdown = 1
+    pub RmShutdownOnlyRegistered = 16
+    pub RmStatusUnknown = 0
+    pub RmStatusRunning = 1
+    pub RmStatusStopped = 2
+    pub RmStatusStoppedOther = 4
+    pub RmStatusRestarted = 8
+    pub RmStatusErrorOnStop = 16
+    pub RmStatusErrorOnRestart = 32
+    pub RmStatusShutdownMasked = 64
+    pub RmStatusRestartMasked = 128
+    pub RmRebootReasonNone = 0
+    pub RmRebootReasonPermissionDenied = 1
+    pub RmRebootReasonSessionMismatch = 2
+    pub RmRebootReasonCriticalProcess = 4
+    pub RmRebootReasonCriticalService = 8
+    pub RmRebootReasonDetectedSelf = 16
+    pub RmFilterTriggerInvalid = 0
+    pub RmFilterTriggerFile = 1
+    pub RmFilterTriggerProcess = 2
+    pub RmFilterTriggerService = 3
+    pub RmInvalidFilterAction = 0
+    pub RmNoRestart = 1
+    pub RmNoShutdown = 2
+}
+// left out, UTF-16 text: RmJoinSession, RmStartSession
+// left out, a table of addresses: RmRegisterResources

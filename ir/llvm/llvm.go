@@ -1021,7 +1021,7 @@ func (p *printer) cell(s *ir.Stmt) {
 		ll, trunc, _ := p.cellTy(p.f.Types[s.Res[0]])
 		c := "%" + p.fresh("cell")
 		p.allocas = append(p.allocas, fmt.Sprintf("  %s = alloca %s", c, ll))
-		v := "0"
+		v := zeroOf(ll)
 		if s.Op == ir.OCellRef {
 			v = p.val(s.Args[0])
 			if trunc {
@@ -1041,7 +1041,7 @@ func (p *printer) cell(s *ir.Stmt) {
 			// the planted fault: a fresh slot holding 0, not the host's
 			from = "%" + p.fresh("lost")
 			p.allocas = append(p.allocas, fmt.Sprintf("  %s = alloca %s", from, ll))
-			p.line("store %s 0, ptr %s", ll, from)
+			p.line("store %s %s, ptr %s", ll, zeroOf(ll), from)
 		}
 		if !trunc {
 			p.line("%%v%d = load %s, ptr %s", s.Res[0], ll, from)
@@ -1064,10 +1064,21 @@ func (p *printer) cell(s *ir.Stmt) {
 // see GetFileSizeEx's size come back 0.
 var PlantCellUnread bool
 
+// zeroOf is the zero of a cell's C type.
+func zeroOf(ll string) string {
+	if ll == "ptr" {
+		return "null"
+	}
+	return "0"
+}
+
 // cellTy is a cell's C type (ADR 0094's map on its element's set): its LLVM
 // type, whether a value crosses by trunc, and whether it is signed.
 func (p *printer) cellTy(t string) (string, bool, bool) {
 	ll, cross, signed, ok := p.tg.CType(core.CellElem(t))
+	if ll == "ptr" && core.CellElem(t) != "string" { // a handle's: the loader lets no other address be a cell (emit's CType)
+		return ll, false, false
+	}
 	if !ok || ll == "void" || ll == "ptr" {
 		p.fail("a cell of %s has no C integer type on target %s (ADR 0112)", core.CellElem(t), p.tg.Name)
 		return "i64", false, true

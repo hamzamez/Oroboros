@@ -1,0 +1,11 @@
+// dxgitype.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/dxgitype.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/dxgitype {
+    use windows/dxgicommon
+    use windows/dxgiformat
+    use windows/minwindef
+    pub set DXGI_MODE_DESC = record { Width ∈ minwindef.UINT, Height ∈ minwindef.UINT, RefreshRate ∈ dxgicommon.DXGI_RATIONAL, Format ∈ dxgiformat.DXGI_FORMAT, ScanlineOrdering ∈ DXGI_MODE_SCANLINE_ORDER, Scaling ∈ DXGI_MODE_SCALING }
+    repr DXGI_MODE_DESC c(Width, Height, RefreshRate, Format, ScanlineOrdering, Scaling)
+    pub set DXGI_MODE_SCALING = -2^31..2^31-1
+    pub set DXGI_MODE_SCANLINE_ORDER = -2^31..2^31-1
+}

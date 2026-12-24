@@ -1,0 +1,65 @@
+// winsplp.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/winsplp.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/winsplp {
+    use windows/basetsd
+    use windows/minwindef
+    use windows/winnt
+    pub set MESSAGEBOX_PARAMS = record { pTitle ∈ basetsd.ULONG_PTR, pMessage ∈ basetsd.ULONG_PTR, Style ∈ minwindef.DWORD, dwTimeout ∈ minwindef.DWORD, bWait ∈ minwindef.BOOL }
+    repr MESSAGEBOX_PARAMS c(cbSize ∈ minwindef.DWORD = size, pTitle, pMessage, Style, dwTimeout, bWait)
+    pub set SHOWUIPARAMS = record { UIType ∈ UI_TYPE, MessageBoxParams ∈ MESSAGEBOX_PARAMS }
+    repr SHOWUIPARAMS c(UIType, MessageBoxParams)
+    pub set UI_TYPE = -2^31..2^31-1
+    pub fn RevertToPrinterSelf() (r ∈ Option(winnt.HANDLE)) { host expr call RevertToPrinterSelf lib "spoolss" niche NULL }
+    pub fn ImpersonatePrinterClient(hToken ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call ImpersonatePrinterClient lib "spoolss" }
+    pub fn ReplyPrinterChangeNotification(hPrinter ∈ winnt.HANDLE, fdwChangeFlags ∈ minwindef.DWORD, pPrinterNotifyInfo ∈ Option(ptr)) (pdwResult ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call ReplyPrinterChangeNotification(hPrinter, fdwChangeFlags, &pdwResult, pPrinterNotifyInfo) lib "spoolss" }
+    pub fn PartialReplyPrinterChangeNotification(hPrinter ∈ winnt.HANDLE, pDataSrc ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call PartialReplyPrinterChangeNotification lib "spoolss" }
+    pub fn RouterFreePrinterNotifyInfo(pInfo ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call RouterFreePrinterNotifyInfo lib "spoolss" }
+    pub fn ProvidorFindFirstPrinterChangeNotification(hPrinter ∈ winnt.HANDLE, fdwFlags ∈ minwindef.DWORD, fdwOptions ∈ minwindef.DWORD, hNotify ∈ winnt.HANDLE, pPrinterNotifyOptions ∈ Option(ptr), pvReserved1 ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call ProvidorFindFirstPrinterChangeNotification lib "spoolss" }
+    pub fn ProvidorFindClosePrinterChangeNotification(hPrinter ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call ProvidorFindClosePrinterChangeNotification lib "spoolss" }
+    pub fn SpoolerFindNextPrinterChangeNotification(hPrinter ∈ winnt.HANDLE, pPrinterNotifyOptions ∈ Option(ptr), ppPrinterNotifyInfo ∈ Option(ptr)) (pfdwChange ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call SpoolerFindNextPrinterChangeNotification(hPrinter, &pfdwChange, pPrinterNotifyOptions, ppPrinterNotifyInfo) lib "spoolss" }
+    pub fn SpoolerFindClosePrinterChangeNotification(hPrinter ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call SpoolerFindClosePrinterChangeNotification lib "spoolss" }
+    pub fn SplIsSessionZero(hPrinter ∈ winnt.HANDLE, JobId ∈ minwindef.DWORD) (pIsSessionZero ∈ minwindef.BOOL, r ∈ minwindef.DWORD) { host expr call SplIsSessionZero(hPrinter, JobId, &pIsSessionZero) lib "spoolss" }
+    pub fn AddPrintDeviceObject(hPrinter ∈ winnt.HANDLE) (phDeviceObject ∈ Option(winnt.HANDLE), r ∈ winnt.HRESULT) { host expr call AddPrintDeviceObject(hPrinter, &phDeviceObject) stdcall lib "spoolss" }
+    pub fn UpdatePrintDeviceObject(hPrinter ∈ winnt.HANDLE, hDeviceObject ∈ winnt.HANDLE) (r ∈ winnt.HRESULT) { host expr call UpdatePrintDeviceObject stdcall lib "spoolss" }
+    pub fn RemovePrintDeviceObject(hDeviceObject ∈ winnt.HANDLE) (r ∈ winnt.HRESULT) { host expr call RemovePrintDeviceObject stdcall lib "spoolss" }
+    pub PRINTER_NOTIFY_STATUS_ENDPOINT = 1
+    pub PRINTER_NOTIFY_STATUS_POLL = 2
+    pub PRINTER_NOTIFY_STATUS_INFO = 4
+    pub ROUTER_UNKNOWN = 0
+    pub ROUTER_SUCCESS = 1
+    pub ROUTER_STOP_ROUTING = 2
+    pub DOC_INFO_INTERNAL_LEVEL = 100
+    pub SPLCLIENT_INFO_INTERNAL_LEVEL = 100
+    pub FILL_WITH_DEFAULTS = 1
+    pub PRINTER_NOTIFY_INFO_DATA_COMPACT = 1
+    pub COPYFILE_EVENT_SET_PRINTER_DATAEX = 1
+    pub COPYFILE_EVENT_DELETE_PRINTER = 2
+    pub COPYFILE_EVENT_ADD_PRINTER_CONNECTION = 3
+    pub COPYFILE_EVENT_DELETE_PRINTER_CONNECTION = 4
+    pub COPYFILE_EVENT_FILES_CHANGED = 5
+    pub COPYFILE_FLAG_CLIENT_SPOOLER = 1
+    pub COPYFILE_FLAG_SERVER_SPOOLER = 2
+    pub kInvalidJobState = 0
+    pub kLogJobPrinted = 1
+    pub kLogJobRendered = 2
+    pub kLogJobError = 3
+    pub kLogJobPipelineError = 4
+    pub kLogOfflineFileFull = 5
+    pub NOTIFICATION_COMMAND_NOTIFY = 0
+    pub NOTIFICATION_COMMAND_CONTEXT_ACQUIRE = 1
+    pub NOTIFICATION_COMMAND_CONTEXT_RELEASE = 2
+    pub NOTIFICATION_CONFIG_CREATE_EVENT = 1
+    pub NOTIFICATION_CONFIG_REGISTER_CALLBACK = 2
+    pub NOTIFICATION_CONFIG_EVENT_TRIGGER = 4
+    pub NOTIFICATION_CONFIG_ASYNC_CHANNEL = 8
+    pub kMessageBox = 0
+}
+// left out, BIDI_RESPONSE_CONTAINER: its last field, aData, is as long as the rest of it: RouterFreeBidiResponseContainer
+// left out, PRINTER_NOTIFY_INFO: its last field, aData, is as long as the rest of it: AppendPrinterNotifyInfoData, SpoolerFreePrinterNotifyInfo
+// left out, PRINTER_NOTIFY_OPTIONS: it holds an address, and a program has none to give: CallRouterFindFirstPrinterChangeNotification, SpoolerRefreshPrinterChangeNotification
+// left out, SHOWUIPARAMS: it holds an address, and a program has none to give: SplPromptUIInUsersSession
+// left out, UTF-16 text: GenerateCopyFilePaths, GetJobAttributes, GetJobAttributesEx, SpoolerCopyFileEvent
+// left out, a pointer to what the header does not say: ReplyPrinterChangeNotificationEx, RouterFreeBidiMem, SpoolerFindFirstPrinterChangeNotification
+// left out, it answers an address: RouterAllocBidiMem, RouterAllocBidiResponseContainer, RouterAllocPrinterNotifyInfo
+// left out, it is in several DLLs, spoolss.dll and winspool.drv: CreatePrinterIC, DeletePrinterIC, PlayGdiScriptOnPrinterIC
+// left out, it is in winspool.drv, and a library's name ends in .dll (ADR 0169): DevQueryPrint

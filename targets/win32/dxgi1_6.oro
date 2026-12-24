@@ -1,0 +1,21 @@
+// dxgi1_6.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/dxgi1_6.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/dxgi1_6 {
+    use windows/winnt
+    pub fn DXGIDeclareAdapterRemovalSupport() (r ∈ winnt.HRESULT) { host expr call DXGIDeclareAdapterRemovalSupport stdcall lib "dxgi" }
+    pub fn DXGIDisableVBlankVirtualization() (r ∈ winnt.HRESULT) { host expr call DXGIDisableVBlankVirtualization stdcall lib "dxgi" }
+    pub DXGI_ADAPTER_FLAG3_NONE = 0
+    pub DXGI_ADAPTER_FLAG3_REMOTE = 1
+    pub DXGI_ADAPTER_FLAG3_SOFTWARE = 2
+    pub DXGI_ADAPTER_FLAG3_ACG_COMPATIBLE = 4
+    pub DXGI_ADAPTER_FLAG3_SUPPORT_MONITORED_FENCES = 8
+    pub DXGI_ADAPTER_FLAG3_SUPPORT_NON_MONITORED_FENCES = 16
+    pub DXGI_ADAPTER_FLAG3_KEYED_MUTEX_CONFORMANCE = 32
+    pub DXGI_ADAPTER_FLAG3_FORCE_DWORD = -1
+    pub DXGI_HARDWARE_COMPOSITION_SUPPORT_FLAG_FULLSCREEN = 1
+    pub DXGI_HARDWARE_COMPOSITION_SUPPORT_FLAG_WINDOWED = 2
+    pub DXGI_HARDWARE_COMPOSITION_SUPPORT_FLAG_CURSOR_STRETCHED = 4
+    pub DXGI_GPU_PREFERENCE_UNSPECIFIED = 0
+    pub DXGI_GPU_PREFERENCE_MINIMUM_POWER = 1
+    pub DXGI_GPU_PREFERENCE_HIGH_PERFORMANCE = 2
+}

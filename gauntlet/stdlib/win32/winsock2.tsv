@@ -1,0 +1,383 @@
+fn	__WSAFDIsSet	dll=ws2_32 x86=8	extern int __stdcall __WSAFDIsSet(SOCKET fd, fd_set *)
+fn	accept	dll=ws2_32 x86=12	__declspec(dllimport) _Must_inspect_result_ SOCKET __stdcall accept(_In_ SOCKET s, _Out_writes_bytes_opt_(*addrlen) struct sockaddr *addr, _Inout_opt_ int *addrlen)
+fn	bind	dll=ws2_32 x86=12	__declspec(dllimport) int __stdcall bind(_In_ SOCKET s, _In_reads_bytes_(namelen) const struct sockaddr *name, _In_ int namelen)
+fn	closesocket	dll=ws2_32 x86=4	__declspec(dllimport) int __stdcall closesocket(_In_ SOCKET s)
+fn	connect	dll=ws2_32 x86=12	__declspec(dllimport) int __stdcall connect(_In_ SOCKET s, _In_reads_bytes_(namelen) const struct sockaddr *name, _In_ int namelen)
+fn	ioctlsocket	dll=ws2_32 x86=12	__declspec(dllimport) int __stdcall ioctlsocket(_In_ SOCKET s, _In_ long cmd, u_long *argp)
+fn	getpeername	dll=ws2_32 x86=12	__declspec(dllimport) int __stdcall getpeername(_In_ SOCKET s, _Out_writes_bytes_to_(*namelen, *namelen) struct sockaddr *name, _Inout_ int *namelen)
+fn	getsockname	dll=ws2_32 x86=12	__declspec(dllimport) int __stdcall getsockname(_In_ SOCKET s, _Out_writes_bytes_to_(*namelen, *namelen) struct sockaddr *name, _Inout_ int *namelen)
+fn	getsockopt	dll=ws2_32 x86=20	__declspec(dllimport) int __stdcall getsockopt(_In_ SOCKET s, _In_ int level, _In_ int optname, _Out_writes_bytes_(*optlen) char *optval, _Inout_ int *optlen)
+fn	htonl	dll=ws2_32 x86=4	__declspec(dllimport) u_long __stdcall htonl(_In_ u_long hostlong)
+fn	htons	dll=ws2_32 x86=4	__declspec(dllimport) u_short __stdcall htons(_In_ u_short hostshort)
+fn	inet_addr	dll=ws2_32 x86=4	__declspec(deprecated("Use " "inet_pton() or InetPton()" " instead or define _WINSOCK_DEPRECATED_NO_WARNINGS to disable deprecated API warnings")) __declspec(dllimport) unsigned long __stdcall inet_addr(_In_z_ const char *cp)
+fn	inet_ntoa	dll=ws2_32 x86=4	__declspec(deprecated("Use " "inet_ntop() or InetNtop()" " instead or define _WINSOCK_DEPRECATED_NO_WARNINGS to disable deprecated API warnings")) __declspec(dllimport) char *__stdcall inet_ntoa(_In_ struct in_addr in)
+fn	listen	dll=ws2_32 x86=8	__declspec(dllimport) int __stdcall listen(_In_ SOCKET s, _In_ int backlog)
+fn	ntohl	dll=ws2_32 x86=4	__declspec(dllimport) u_long __stdcall ntohl(_In_ u_long netlong)
+fn	ntohs	dll=ws2_32 x86=4	__declspec(dllimport) u_short __stdcall ntohs(_In_ u_short netshort)
+fn	recv	dll=ws2_32 x86=16	__declspec(dllimport) int __stdcall recv(_In_ SOCKET s, _Out_writes_bytes_to_(len, return) char *buf, _In_ int len, _In_ int flags)
+fn	recvfrom	dll=ws2_32 x86=24	__declspec(dllimport) int __stdcall recvfrom(_In_ SOCKET s, _Out_writes_bytes_to_(len, return) char *buf, _In_ int len, _In_ int flags, _Out_writes_bytes_to_opt_(*fromlen, *fromlen) struct sockaddr *from, _Inout_opt_ int *fromlen)
+fn	select	dll=ws2_32 x86=20	__declspec(dllimport) int __stdcall select(_In_ int nfds, _Inout_opt_ fd_set *readfds, _Inout_opt_ fd_set *writefds, _Inout_opt_ fd_set *exceptfds, _In_opt_ const struct timeval *timeout)
+fn	send	dll=ws2_32 x86=16	__declspec(dllimport) int __stdcall send(_In_ SOCKET s, _In_reads_bytes_(len) const char *buf, _In_ int len, _In_ int flags)
+fn	sendto	dll=ws2_32 x86=24	__declspec(dllimport) int __stdcall sendto(_In_ SOCKET s, _In_reads_bytes_(len) const char *buf, _In_ int len, _In_ int flags, _In_reads_bytes_(tolen) const struct sockaddr *to, _In_ int tolen)
+fn	setsockopt	dll=ws2_32 x86=20	__declspec(dllimport) int __stdcall setsockopt(_In_ SOCKET s, _In_ int level, _In_ int optname, _In_reads_bytes_opt_(optlen) const char *optval, _In_ int optlen)
+fn	shutdown	dll=ws2_32 x86=8	__declspec(dllimport) int __stdcall shutdown(_In_ SOCKET s, _In_ int how)
+fn	socket	dll=ws2_32 x86=12	__declspec(dllimport) _Must_inspect_result_ SOCKET __stdcall socket(_In_ int af, _In_ int type, _In_ int protocol)
+fn	gethostbyaddr	dll=ws2_32 x86=12	__declspec(deprecated("Use " "getnameinfo() or GetNameInfoW()" " instead or define _WINSOCK_DEPRECATED_NO_WARNINGS to disable deprecated API warnings")) __declspec(dllimport) struct hostent *__stdcall gethostbyaddr(_In_reads_bytes_(len) const char *addr, _In_ int len, _In_ int type)
+fn	gethostbyname	dll=ws2_32 x86=4	__declspec(deprecated("Use " "getaddrinfo() or GetAddrInfoW()" " instead or define _WINSOCK_DEPRECATED_NO_WARNINGS to disable deprecated API warnings")) __declspec(dllimport) struct hostent *__stdcall gethostbyname(_In_z_ const char *name)
+fn	gethostname	dll=ws2_32 x86=8	__declspec(dllimport) int __stdcall gethostname(_Out_writes_bytes_(namelen) char *name, _In_ int namelen)
+fn	GetHostNameW	dll=ws2_32 x86=8	__declspec(dllimport) int __stdcall GetHostNameW(_Out_writes_(namelen) PWSTR name, _In_ int namelen)
+fn	getservbyport	dll=ws2_32 x86=8	__declspec(dllimport) struct servent *__stdcall getservbyport(_In_ int port, _In_opt_z_ const char *proto)
+fn	getservbyname	dll=ws2_32 x86=8	__declspec(dllimport) struct servent *__stdcall getservbyname(_In_z_ const char *name, _In_opt_z_ const char *proto)
+fn	getprotobynumber	dll=ws2_32 x86=4	__declspec(dllimport) struct protoent *__stdcall getprotobynumber(_In_ int number)
+fn	getprotobyname	dll=ws2_32 x86=4	__declspec(dllimport) struct protoent *__stdcall getprotobyname(_In_z_ const char *name)
+fn	WSAStartup	dll=ws2_32 x86=8	__declspec(dllimport) _Must_inspect_result_ int __stdcall WSAStartup(_In_ WORD wVersionRequested, _Out_ LPWSADATA lpWSAData)
+fn	WSACleanup	dll=ws2_32 x86=0	__declspec(dllimport) int __stdcall WSACleanup(void)
+fn	WSASetLastError	dll=ws2_32 x86=4	__declspec(dllimport) void __stdcall WSASetLastError(_In_ int iError)
+fn	WSAGetLastError	dll=ws2_32 x86=0	__declspec(dllimport) int __stdcall WSAGetLastError(void)
+fn	WSAIsBlocking	dll=ws2_32 x86=0	__declspec(deprecated("Use " "Winsock 2" " instead or define _WINSOCK_DEPRECATED_NO_WARNINGS to disable deprecated API warnings")) __declspec(dllimport) BOOL __stdcall WSAIsBlocking(void)
+fn	WSAUnhookBlockingHook	dll=ws2_32 x86=0	__declspec(deprecated("Use " "Winsock 2" " instead or define _WINSOCK_DEPRECATED_NO_WARNINGS to disable deprecated API warnings")) __declspec(dllimport) int __stdcall WSAUnhookBlockingHook(void)
+fn	WSASetBlockingHook	dll=ws2_32 x86=4	__declspec(deprecated("Use " "Winsock 2" " instead or define _WINSOCK_DEPRECATED_NO_WARNINGS to disable deprecated API warnings")) __declspec(dllimport) FARPROC __stdcall WSASetBlockingHook(_In_ FARPROC lpBlockFunc)
+fn	WSACancelBlockingCall	dll=ws2_32 x86=0	__declspec(deprecated("Use " "Winsock 2" " instead or define _WINSOCK_DEPRECATED_NO_WARNINGS to disable deprecated API warnings")) __declspec(dllimport) int __stdcall WSACancelBlockingCall(void)
+fn	WSAAsyncGetServByName	dll=ws2_32 x86=24	__declspec(deprecated("Use " "getservbyname()" " instead or define _WINSOCK_DEPRECATED_NO_WARNINGS to disable deprecated API warnings")) __declspec(dllimport) HANDLE __stdcall WSAAsyncGetServByName(_In_ HWND hWnd, _In_ u_int wMsg, _In_z_ const char *name, _In_z_ const char *proto, _Out_writes_bytes_(buflen) char *buf, _In_ int buflen)
+fn	WSAAsyncGetServByPort	dll=ws2_32 x86=24	__declspec(deprecated("Use " "getservbyport()" " instead or define _WINSOCK_DEPRECATED_NO_WARNINGS to disable deprecated API warnings")) __declspec(dllimport) HANDLE __stdcall WSAAsyncGetServByPort(_In_ HWND hWnd, _In_ u_int wMsg, _In_ int port, _In_ const char *proto, _Out_writes_bytes_(buflen) char *buf, _In_ int buflen)
+fn	WSAAsyncGetProtoByName	dll=ws2_32 x86=20	__declspec(deprecated("Use " "getprotobyname()" " instead or define _WINSOCK_DEPRECATED_NO_WARNINGS to disable deprecated API warnings")) __declspec(dllimport) HANDLE __stdcall WSAAsyncGetProtoByName(_In_ HWND hWnd, _In_ u_int wMsg, _In_z_ const char *name, _Out_writes_bytes_(buflen) char *buf, _In_ int buflen)
+fn	WSAAsyncGetProtoByNumber	dll=ws2_32 x86=20	__declspec(deprecated("Use " "getprotobynumber()" " instead or define _WINSOCK_DEPRECATED_NO_WARNINGS to disable deprecated API warnings")) __declspec(dllimport) HANDLE __stdcall WSAAsyncGetProtoByNumber(_In_ HWND hWnd, _In_ u_int wMsg, _In_ int number, _Out_writes_bytes_(buflen) char *buf, _In_ int buflen)
+fn	WSAAsyncGetHostByName	dll=ws2_32 x86=20	__declspec(deprecated("Use " "GetAddrInfoExW()" " instead or define _WINSOCK_DEPRECATED_NO_WARNINGS to disable deprecated API warnings")) __declspec(dllimport) HANDLE __stdcall WSAAsyncGetHostByName(_In_ HWND hWnd, _In_ u_int wMsg, _In_z_ const char *name, _Out_writes_bytes_(buflen) char *buf, _In_ int buflen)
+fn	WSAAsyncGetHostByAddr	dll=ws2_32 x86=28	__declspec(deprecated("Use " "getnameinfo() or GetNameInfoW()" " instead or define _WINSOCK_DEPRECATED_NO_WARNINGS to disable deprecated API warnings")) __declspec(dllimport) HANDLE __stdcall WSAAsyncGetHostByAddr(_In_ HWND hWnd, _In_ u_int wMsg, _In_reads_bytes_(len) const char *addr, _In_ int len, _In_ int type, _Out_writes_bytes_(buflen) char *buf, _In_ int buflen)
+fn	WSACancelAsyncRequest	dll=ws2_32 x86=4	__declspec(deprecated("Define _WINSOCK_DEPRECATED_NO_WARNINGS to disable deprecated API warnings")) __declspec(dllimport) int __stdcall WSACancelAsyncRequest(_In_ HANDLE hAsyncTaskHandle)
+fn	WSAAsyncSelect	dll=ws2_32 x86=16	__declspec(deprecated("Use " "WSAEventSelect()" " instead or define _WINSOCK_DEPRECATED_NO_WARNINGS to disable deprecated API warnings")) __declspec(dllimport) int __stdcall WSAAsyncSelect(_In_ SOCKET s, _In_ HWND hWnd, _In_ u_int wMsg, _In_ long lEvent)
+fn	WSAAccept	dll=ws2_32 x86=20	__declspec(dllimport) _Must_inspect_result_ SOCKET __stdcall WSAAccept(_In_ SOCKET s, _Out_writes_bytes_to_opt_(*addrlen, *addrlen) struct sockaddr *addr, _Inout_opt_ LPINT addrlen, _In_opt_ LPCONDITIONPROC lpfnCondition, _In_opt_ DWORD_PTR dwCallbackData)
+fn	WSACloseEvent	dll=ws2_32 x86=4	__declspec(dllimport) BOOL __stdcall WSACloseEvent(_In_ HANDLE hEvent)
+fn	WSAConnect	dll=ws2_32 x86=28	__declspec(dllimport) int __stdcall WSAConnect(_In_ SOCKET s, _In_reads_bytes_(namelen) const struct sockaddr *name, _In_ int namelen, _In_opt_ LPWSABUF lpCallerData, _Out_opt_ LPWSABUF lpCalleeData, _In_opt_ LPQOS lpSQOS, _In_opt_ LPQOS lpGQOS)
+fn	WSAConnectByNameW	dll=ws2_32 x86=36	BOOL __stdcall WSAConnectByNameW(_In_ SOCKET s, _In_ LPWSTR nodename, _In_ LPWSTR servicename, _Inout_opt_ LPDWORD LocalAddressLength, _Out_writes_bytes_to_opt_(*LocalAddressLength, *LocalAddressLength) LPSOCKADDR LocalAddress, _Inout_opt_ LPDWORD RemoteAddressLength, _Out_writes_bytes_to_opt_(*RemoteAddressLength, *RemoteAddressLength) LPSOCKADDR RemoteAddress, _In_opt_ const struct timeval *timeout, _Reserved_ LPWSAOVERLAPPED Reserved)
+fn	WSAConnectByNameA	dll=ws2_32 x86=36	__declspec(deprecated("Use " "WSAConnectByNameW()" " instead or define _WINSOCK_DEPRECATED_NO_WARNINGS to disable deprecated API warnings")) BOOL __stdcall WSAConnectByNameA(_In_ SOCKET s, _In_ LPCSTR nodename, _In_ LPCSTR servicename, _Inout_opt_ LPDWORD LocalAddressLength, _Out_writes_bytes_to_opt_(*LocalAddressLength, *LocalAddressLength) LPSOCKADDR LocalAddress, _Inout_opt_ LPDWORD RemoteAddressLength, _Out_writes_bytes_to_opt_(*RemoteAddressLength, *RemoteAddressLength) LPSOCKADDR RemoteAddress, _In_opt_ const struct timeval *timeout, _Reserved_ LPWSAOVERLAPPED Reserved)
+fn	WSAConnectByList	dll=ws2_32 x86=32	BOOL __stdcall WSAConnectByList(_In_ SOCKET s, _In_ PSOCKET_ADDRESS_LIST SocketAddress, _Inout_opt_ LPDWORD LocalAddressLength, _Out_writes_bytes_to_opt_(*LocalAddressLength, *LocalAddressLength) LPSOCKADDR LocalAddress, _Inout_opt_ LPDWORD RemoteAddressLength, _Out_writes_bytes_to_opt_(*RemoteAddressLength, *RemoteAddressLength) LPSOCKADDR RemoteAddress, _In_opt_ const struct timeval *timeout, _Reserved_ LPWSAOVERLAPPED Reserved)
+fn	WSACreateEvent	dll=ws2_32 x86=0	__declspec(dllimport) HANDLE __stdcall WSACreateEvent(void)
+fn	WSADuplicateSocketA	dll=ws2_32 x86=12	__declspec(deprecated("Use " "WSADuplicateSocketW()" " instead or define _WINSOCK_DEPRECATED_NO_WARNINGS to disable deprecated API warnings")) __declspec(dllimport) int __stdcall WSADuplicateSocketA(_In_ SOCKET s, _In_ DWORD dwProcessId, _Out_ LPWSAPROTOCOL_INFOA lpProtocolInfo)
+fn	WSADuplicateSocketW	dll=ws2_32 x86=12	__declspec(dllimport) int __stdcall WSADuplicateSocketW(_In_ SOCKET s, _In_ DWORD dwProcessId, _Out_ LPWSAPROTOCOL_INFOW lpProtocolInfo)
+fn	WSAEnumNetworkEvents	dll=ws2_32 x86=12	__declspec(dllimport) int __stdcall WSAEnumNetworkEvents(_In_ SOCKET s, _In_ HANDLE hEventObject, _Out_ LPWSANETWORKEVENTS lpNetworkEvents)
+fn	WSAEnumProtocolsA	dll=ws2_32 x86=12	__declspec(deprecated("Use " "WSAEnumProtocolsW()" " instead or define _WINSOCK_DEPRECATED_NO_WARNINGS to disable deprecated API warnings")) __declspec(dllimport) int __stdcall WSAEnumProtocolsA(_In_opt_ LPINT lpiProtocols, _Out_writes_bytes_to_opt_(*lpdwBufferLength, *lpdwBufferLength) LPWSAPROTOCOL_INFOA lpProtocolBuffer, _Inout_ LPDWORD lpdwBufferLength)
+fn	WSAEnumProtocolsW	dll=ws2_32 x86=12	__declspec(dllimport) int __stdcall WSAEnumProtocolsW(_In_opt_ LPINT lpiProtocols, _Out_writes_bytes_to_opt_(*lpdwBufferLength, *lpdwBufferLength) LPWSAPROTOCOL_INFOW lpProtocolBuffer, _Inout_ LPDWORD lpdwBufferLength)
+fn	WSAEventSelect	dll=ws2_32 x86=12	__declspec(dllimport) int __stdcall WSAEventSelect(_In_ SOCKET s, _In_opt_ HANDLE hEventObject, _In_ long lNetworkEvents)
+fn	WSAGetOverlappedResult	dll=ws2_32 x86=20	__declspec(dllimport) BOOL __stdcall WSAGetOverlappedResult(_In_ SOCKET s, _In_ LPWSAOVERLAPPED lpOverlapped, _Out_ LPDWORD lpcbTransfer, _In_ BOOL fWait, _Out_ LPDWORD lpdwFlags)
+fn	WSAGetQOSByName	dll=ws2_32 x86=12	__declspec(deprecated("Define _WINSOCK_DEPRECATED_NO_WARNINGS to disable deprecated API warnings")) __declspec(dllimport) BOOL __stdcall WSAGetQOSByName(_In_ SOCKET s, _In_ LPWSABUF lpQOSName, _Out_ LPQOS lpQOS)
+fn	WSAHtonl	dll=ws2_32 x86=12	__declspec(dllimport) int __stdcall WSAHtonl(_In_ SOCKET s, _In_ u_long hostlong, _Out_ u_long *lpnetlong)
+fn	WSAHtons	dll=ws2_32 x86=12	__declspec(dllimport) int __stdcall WSAHtons(_In_ SOCKET s, _In_ u_short hostshort, _Out_ u_short *lpnetshort)
+fn	WSAIoctl	dll=ws2_32 x86=36	__declspec(dllimport) int __stdcall WSAIoctl(_In_ SOCKET s, _In_ DWORD dwIoControlCode, _In_reads_bytes_opt_(cbInBuffer) LPVOID lpvInBuffer, _In_ DWORD cbInBuffer, _Out_writes_bytes_to_opt_(cbOutBuffer, *lpcbBytesReturned) LPVOID lpvOutBuffer, _In_ DWORD cbOutBuffer, _Out_ LPDWORD lpcbBytesReturned, _Inout_opt_ LPWSAOVERLAPPED lpOverlapped, _In_opt_ LPWSAOVERLAPPED_COMPLETION_ROUTINE lpCompletionRoutine)
+fn	WSAJoinLeaf	dll=ws2_32 x86=32	__declspec(dllimport) SOCKET __stdcall WSAJoinLeaf(_In_ SOCKET s, _In_reads_bytes_(namelen) const struct sockaddr *name, _In_ int namelen, _In_opt_ LPWSABUF lpCallerData, _Out_opt_ LPWSABUF lpCalleeData, _In_opt_ LPQOS lpSQOS, _In_opt_ LPQOS lpGQOS, _In_ DWORD dwFlags)
+fn	WSANtohl	dll=ws2_32 x86=12	__declspec(dllimport) int __stdcall WSANtohl(_In_ SOCKET s, _In_ u_long netlong, _Out_ u_long *lphostlong)
+fn	WSANtohs	dll=ws2_32 x86=12	__declspec(dllimport) int __stdcall WSANtohs(_In_ SOCKET s, _In_ u_short netshort, _Out_ u_short *lphostshort)
+fn	WSARecv	dll=ws2_32 x86=28	__declspec(dllimport) int __stdcall WSARecv(_In_ SOCKET s, _In_reads_(dwBufferCount) LPWSABUF lpBuffers, _In_ DWORD dwBufferCount, _Out_opt_ LPDWORD lpNumberOfBytesRecvd, _Inout_ LPDWORD lpFlags, _Inout_opt_ LPWSAOVERLAPPED lpOverlapped, _In_opt_ LPWSAOVERLAPPED_COMPLETION_ROUTINE lpCompletionRoutine)
+fn	WSARecvDisconnect	dll=ws2_32 x86=8	__declspec(deprecated("Use " "WSARecv()" " instead or define _WINSOCK_DEPRECATED_NO_WARNINGS to disable deprecated API warnings")) __declspec(dllimport) int __stdcall WSARecvDisconnect(_In_ SOCKET s, _In_opt_ LPWSABUF lpInboundDisconnectData)
+fn	WSARecvFrom	dll=ws2_32 x86=36	__declspec(dllimport) int __stdcall WSARecvFrom(_In_ SOCKET s, _In_reads_(dwBufferCount) LPWSABUF lpBuffers, _In_ DWORD dwBufferCount, _Out_opt_ LPDWORD lpNumberOfBytesRecvd, _Inout_ LPDWORD lpFlags, _Out_writes_bytes_to_opt_(*lpFromlen, *lpFromlen) struct sockaddr *lpFrom, _Inout_opt_ LPINT lpFromlen, _Inout_opt_ LPWSAOVERLAPPED lpOverlapped, _In_opt_ LPWSAOVERLAPPED_COMPLETION_ROUTINE lpCompletionRoutine)
+fn	WSAResetEvent	dll=ws2_32 x86=4	__declspec(dllimport) BOOL __stdcall WSAResetEvent(_In_ HANDLE hEvent)
+fn	WSASend	dll=ws2_32 x86=28	__declspec(dllimport) int __stdcall WSASend(_In_ SOCKET s, _In_reads_(dwBufferCount) LPWSABUF lpBuffers, _In_ DWORD dwBufferCount, _Out_opt_ LPDWORD lpNumberOfBytesSent, _In_ DWORD dwFlags, _Inout_opt_ LPWSAOVERLAPPED lpOverlapped, _In_opt_ LPWSAOVERLAPPED_COMPLETION_ROUTINE lpCompletionRoutine)
+fn	WSASendMsg	dll=ws2_32 x86=24	__declspec(dllimport) int __stdcall WSASendMsg(_In_ SOCKET Handle, _In_ LPWSAMSG lpMsg, _In_ DWORD dwFlags, _Out_opt_ LPDWORD lpNumberOfBytesSent, _Inout_opt_ LPWSAOVERLAPPED lpOverlapped, _In_opt_ LPWSAOVERLAPPED_COMPLETION_ROUTINE lpCompletionRoutine)
+fn	WSASendDisconnect	dll=ws2_32 x86=8	__declspec(deprecated("Use " "WSASend()" " instead or define _WINSOCK_DEPRECATED_NO_WARNINGS to disable deprecated API warnings")) __declspec(dllimport) int __stdcall WSASendDisconnect(_In_ SOCKET s, _In_opt_ LPWSABUF lpOutboundDisconnectData)
+fn	WSASendTo	dll=ws2_32 x86=36	__declspec(dllimport) int __stdcall WSASendTo(_In_ SOCKET s, _In_reads_(dwBufferCount) LPWSABUF lpBuffers, _In_ DWORD dwBufferCount, _Out_opt_ LPDWORD lpNumberOfBytesSent, _In_ DWORD dwFlags, _In_reads_bytes_opt_(iTolen) const struct sockaddr *lpTo, _In_ int iTolen, _Inout_opt_ LPWSAOVERLAPPED lpOverlapped, _In_opt_ LPWSAOVERLAPPED_COMPLETION_ROUTINE lpCompletionRoutine)
+fn	WSASetEvent	dll=ws2_32 x86=4	__declspec(dllimport) BOOL __stdcall WSASetEvent(_In_ HANDLE hEvent)
+fn	WSASocketA	dll=ws2_32 x86=24	__declspec(deprecated("Use " "WSASocketW()" " instead or define _WINSOCK_DEPRECATED_NO_WARNINGS to disable deprecated API warnings")) __declspec(dllimport) _Must_inspect_result_ SOCKET __stdcall WSASocketA(_In_ int af, _In_ int type, _In_ int protocol, _In_opt_ LPWSAPROTOCOL_INFOA lpProtocolInfo, _In_ GROUP g, _In_ DWORD dwFlags)
+fn	WSASocketW	dll=ws2_32 x86=24	__declspec(dllimport) _Must_inspect_result_ SOCKET __stdcall WSASocketW(_In_ int af, _In_ int type, _In_ int protocol, _In_opt_ LPWSAPROTOCOL_INFOW lpProtocolInfo, _In_ GROUP g, _In_ DWORD dwFlags)
+fn	WSAWaitForMultipleEvents	dll=ws2_32 x86=20	__declspec(dllimport) DWORD __stdcall WSAWaitForMultipleEvents(_In_ DWORD cEvents, _In_reads_(cEvents) const HANDLE *lphEvents, _In_ BOOL fWaitAll, _In_ DWORD dwTimeout, _In_ BOOL fAlertable)
+fn	WSAAddressToStringA	dll=ws2_32 x86=20	__declspec(deprecated("Use " "WSAAddressToStringW()" " instead or define _WINSOCK_DEPRECATED_NO_WARNINGS to disable deprecated API warnings")) __declspec(dllimport) INT __stdcall WSAAddressToStringA(_In_reads_bytes_(dwAddressLength) LPSOCKADDR lpsaAddress, _In_ DWORD dwAddressLength, _In_opt_ LPWSAPROTOCOL_INFOA lpProtocolInfo, _Out_writes_to_(*lpdwAddressStringLength, *lpdwAddressStringLength) LPSTR lpszAddressString, _Inout_ LPDWORD lpdwAddressStringLength)
+fn	WSAAddressToStringW	dll=ws2_32 x86=20	__declspec(dllimport) INT __stdcall WSAAddressToStringW(_In_reads_bytes_(dwAddressLength) LPSOCKADDR lpsaAddress, _In_ DWORD dwAddressLength, _In_opt_ LPWSAPROTOCOL_INFOW lpProtocolInfo, _Out_writes_to_(*lpdwAddressStringLength, *lpdwAddressStringLength) LPWSTR lpszAddressString, _Inout_ LPDWORD lpdwAddressStringLength)
+fn	WSAStringToAddressA	dll=ws2_32 x86=20	__declspec(deprecated("Use " "WSAStringToAddressW()" " instead or define _WINSOCK_DEPRECATED_NO_WARNINGS to disable deprecated API warnings")) __declspec(dllimport) INT __stdcall WSAStringToAddressA(_In_ LPSTR AddressString, _In_ INT AddressFamily, _In_opt_ LPWSAPROTOCOL_INFOA lpProtocolInfo, _Out_writes_bytes_to_(*lpAddressLength, *lpAddressLength) LPSOCKADDR lpAddress, _Inout_ LPINT lpAddressLength)
+fn	WSAStringToAddressW	dll=ws2_32 x86=20	__declspec(dllimport) INT __stdcall WSAStringToAddressW(_In_ LPWSTR AddressString, _In_ INT AddressFamily, _In_opt_ LPWSAPROTOCOL_INFOW lpProtocolInfo, _Out_writes_bytes_to_(*lpAddressLength, *lpAddressLength) LPSOCKADDR lpAddress, _Inout_ LPINT lpAddressLength)
+fn	WSALookupServiceBeginA	dll=ws2_32 x86=12	__declspec(deprecated("Use " "WSALookupServiceBeginW()" " instead or define _WINSOCK_DEPRECATED_NO_WARNINGS to disable deprecated API warnings")) __declspec(dllimport) INT __stdcall WSALookupServiceBeginA(_In_ LPWSAQUERYSETA lpqsRestrictions, _In_ DWORD dwControlFlags, _Out_ LPHANDLE lphLookup)
+fn	WSALookupServiceBeginW	dll=ws2_32 x86=12	__declspec(dllimport) INT __stdcall WSALookupServiceBeginW(_In_ LPWSAQUERYSETW lpqsRestrictions, _In_ DWORD dwControlFlags, _Out_ LPHANDLE lphLookup)
+fn	WSALookupServiceNextA	dll=ws2_32 x86=16	__declspec(deprecated("Use " "WSALookupServiceNextW()" " instead or define _WINSOCK_DEPRECATED_NO_WARNINGS to disable deprecated API warnings")) __declspec(dllimport) INT __stdcall WSALookupServiceNextA(_In_ HANDLE hLookup, _In_ DWORD dwControlFlags, _Inout_ LPDWORD lpdwBufferLength, _Out_writes_bytes_to_(*lpdwBufferLength, *lpdwBufferLength) LPWSAQUERYSETA lpqsResults)
+fn	WSALookupServiceNextW	dll=ws2_32 x86=16	__declspec(dllimport) INT __stdcall WSALookupServiceNextW(_In_ HANDLE hLookup, _In_ DWORD dwControlFlags, _Inout_ LPDWORD lpdwBufferLength, _Out_writes_bytes_to_opt_(*lpdwBufferLength, *lpdwBufferLength) LPWSAQUERYSETW lpqsResults)
+fn	WSANSPIoctl	dll=ws2_32 x86=32	__declspec(dllimport) INT __stdcall WSANSPIoctl(_In_ HANDLE hLookup, _In_ DWORD dwControlCode, _In_reads_bytes_opt_(cbInBuffer) LPVOID lpvInBuffer, _In_ DWORD cbInBuffer, _Out_writes_bytes_to_opt_(cbOutBuffer, *lpcbBytesReturned) LPVOID lpvOutBuffer, _In_ DWORD cbOutBuffer, _Out_ LPDWORD lpcbBytesReturned, _In_opt_ LPWSACOMPLETION lpCompletion)
+fn	WSALookupServiceEnd	dll=ws2_32 x86=4	__declspec(dllimport) INT __stdcall WSALookupServiceEnd(_In_ HANDLE hLookup)
+fn	WSAInstallServiceClassA	dll=ws2_32 x86=4	__declspec(deprecated("Use " "WSAInstallServiceClassW()" " instead or define _WINSOCK_DEPRECATED_NO_WARNINGS to disable deprecated API warnings")) __declspec(dllimport) INT __stdcall WSAInstallServiceClassA(_In_ LPWSASERVICECLASSINFOA lpServiceClassInfo)
+fn	WSAInstallServiceClassW	dll=ws2_32 x86=4	__declspec(dllimport) INT __stdcall WSAInstallServiceClassW(_In_ LPWSASERVICECLASSINFOW lpServiceClassInfo)
+fn	WSARemoveServiceClass	dll=ws2_32 x86=4	__declspec(dllimport) INT __stdcall WSARemoveServiceClass(_In_ LPGUID lpServiceClassId)
+fn	WSAGetServiceClassInfoA	dll=ws2_32 x86=16	__declspec(deprecated("Use " "WSAGetServiceClassInfoW()" " instead or define _WINSOCK_DEPRECATED_NO_WARNINGS to disable deprecated API warnings")) __declspec(dllimport) INT __stdcall WSAGetServiceClassInfoA(_In_ LPGUID lpProviderId, _In_ LPGUID lpServiceClassId, _Inout_ LPDWORD lpdwBufSize, _Out_writes_bytes_to_(*lpdwBufSize, *lpdwBufSize) LPWSASERVICECLASSINFOA lpServiceClassInfo)
+fn	WSAGetServiceClassInfoW	dll=ws2_32 x86=16	__declspec(dllimport) INT __stdcall WSAGetServiceClassInfoW(_In_ LPGUID lpProviderId, _In_ LPGUID lpServiceClassId, _Inout_ LPDWORD lpdwBufSize, _Out_writes_bytes_to_(*lpdwBufSize, *lpdwBufSize) LPWSASERVICECLASSINFOW lpServiceClassInfo)
+fn	WSAEnumNameSpaceProvidersA	dll=ws2_32 x86=8	__declspec(deprecated("Use " "WSAEnumNameSpaceProvidersW()" " instead or define _WINSOCK_DEPRECATED_NO_WARNINGS to disable deprecated API warnings")) __declspec(dllimport) INT __stdcall WSAEnumNameSpaceProvidersA(_Inout_ LPDWORD lpdwBufferLength, _Out_writes_bytes_to_(*lpdwBufferLength, *lpdwBufferLength) LPWSANAMESPACE_INFOA lpnspBuffer)
+fn	WSAEnumNameSpaceProvidersW	dll=ws2_32 x86=8	__declspec(dllimport) INT __stdcall WSAEnumNameSpaceProvidersW(_Inout_ LPDWORD lpdwBufferLength, _Out_writes_bytes_to_(*lpdwBufferLength, *lpdwBufferLength) LPWSANAMESPACE_INFOW lpnspBuffer)
+fn	WSAEnumNameSpaceProvidersExA	dll=ws2_32 x86=8	__declspec(deprecated("Use " "WSAEnumNameSpaceProvidersW()" " instead or define _WINSOCK_DEPRECATED_NO_WARNINGS to disable deprecated API warnings")) __declspec(dllimport) INT __stdcall WSAEnumNameSpaceProvidersExA(_Inout_ LPDWORD lpdwBufferLength, _Out_writes_bytes_to_(*lpdwBufferLength, *lpdwBufferLength) LPWSANAMESPACE_INFOEXA lpnspBuffer)
+fn	WSAEnumNameSpaceProvidersExW	dll=ws2_32 x86=8	__declspec(dllimport) INT __stdcall WSAEnumNameSpaceProvidersExW(_Inout_ LPDWORD lpdwBufferLength, _Out_writes_bytes_to_(*lpdwBufferLength, *lpdwBufferLength) LPWSANAMESPACE_INFOEXW lpnspBuffer)
+fn	WSAGetServiceClassNameByClassIdA	dll=ws2_32 x86=12	__declspec(deprecated("Use " "WSAGetServiceClassNameByClassIdW()" " instead or define _WINSOCK_DEPRECATED_NO_WARNINGS to disable deprecated API warnings")) __declspec(dllimport) _Success_(return == 0) INT __stdcall WSAGetServiceClassNameByClassIdA(_In_ LPGUID lpServiceClassId, _Out_writes_bytes_to_(*lpdwBufferLength, *lpdwBufferLength) LPSTR lpszServiceClassName, _Inout_ LPDWORD lpdwBufferLength)
+fn	WSAGetServiceClassNameByClassIdW	dll=ws2_32 x86=12	__declspec(dllimport) _Success_(return == 0) INT __stdcall WSAGetServiceClassNameByClassIdW(_In_ LPGUID lpServiceClassId, _Out_writes_bytes_to_(*lpdwBufferLength, *lpdwBufferLength) LPWSTR lpszServiceClassName, _Inout_ LPDWORD lpdwBufferLength)
+fn	WSASetServiceA	dll=ws2_32 x86=12	__declspec(deprecated("Use " "WSASetServiceW()" " instead or define _WINSOCK_DEPRECATED_NO_WARNINGS to disable deprecated API warnings")) __declspec(dllimport) INT __stdcall WSASetServiceA(_In_ LPWSAQUERYSETA lpqsRegInfo, _In_ WSAESETSERVICEOP essoperation, _In_ DWORD dwControlFlags)
+fn	WSASetServiceW	dll=ws2_32 x86=12	__declspec(dllimport) INT __stdcall WSASetServiceW(_In_ LPWSAQUERYSETW lpqsRegInfo, _In_ WSAESETSERVICEOP essoperation, _In_ DWORD dwControlFlags)
+fn	WSAProviderConfigChange	dll=ws2_32 x86=12	__declspec(dllimport) INT __stdcall WSAProviderConfigChange(_Inout_ LPHANDLE lpNotificationHandle, _Inout_opt_ LPWSAOVERLAPPED lpOverlapped, _In_opt_ LPWSAOVERLAPPED_COMPLETION_ROUTINE lpCompletionRoutine)
+fn	WSAPoll	dll=ws2_32 x86=12	__declspec(dllimport) int __stdcall WSAPoll(_Inout_ LPWSAPOLLFD fdArray, _In_ ULONG fds, _In_ INT timeout)
+fn	ProcessSocketNotifications	x86=28 no=it is in several DLLs, mswsock.dll and ws2_32.dll	__declspec(dllimport) DWORD __stdcall ProcessSocketNotifications(_In_ HANDLE completionPort, _In_ UINT32 registrationCount, _Inout_updates_opt_(registrationCount) SOCK_NOTIFY_REGISTRATION *registrationInfos, _In_ UINT32 timeoutMs, _In_ ULONG completionCount, _Out_writes_to_opt_(completionCount, *receivedEntryCount) OVERLAPPED_ENTRY *completionPortEntries, _Out_opt_ UINT32 *receivedEntryCount)
+type	u_short		typedef unsigned short u_short
+type	u_int		typedef unsigned int u_int
+type	u_long		typedef unsigned long u_long
+type	SOCKET		typedef UINT_PTR SOCKET
+type	fd_set		typedef struct fd_set { u_int fd_count; SOCKET fd_array[64]; } fd_set
+type	struct timeval		struct timeval { long tv_sec; long tv_usec; }
+type	struct hostent		struct hostent { char *h_name; char **h_aliases; short h_addrtype; short h_length; char **h_addr_list; }
+type	struct servent	x86=differs	struct servent { char *s_name; char **s_aliases; char *s_proto; short s_port; }
+type	struct protoent		struct protoent { char *p_name; char **p_aliases; short p_proto; }
+type	WSADATA,LPWSADATA	x86=differs	typedef struct WSAData { WORD wVersion; WORD wHighVersion; unsigned short iMaxSockets; unsigned short iMaxUdpDg; char *lpVendorInfo; char szDescription[256 + 1]; char szSystemStatus[128 + 1]; } WSADATA, *LPWSADATA
+type	LPWSAOVERLAPPED		typedef struct _OVERLAPPED *LPWSAOVERLAPPED
+type	QOS,LPQOS		typedef struct _QualityOfService { FLOWSPEC SendingFlowspec; FLOWSPEC ReceivingFlowspec; WSABUF ProviderSpecific; } QOS, *LPQOS
+type	GROUP		typedef unsigned int GROUP
+type	WSANETWORKEVENTS,LPWSANETWORKEVENTS		typedef struct _WSANETWORKEVENTS { long lNetworkEvents; int iErrorCode[10]; } WSANETWORKEVENTS, *LPWSANETWORKEVENTS
+type	WSAPROTOCOLCHAIN,LPWSAPROTOCOLCHAIN		typedef struct _WSAPROTOCOLCHAIN { int ChainLen; DWORD ChainEntries[7]; } WSAPROTOCOLCHAIN, *LPWSAPROTOCOLCHAIN
+type	WSAPROTOCOL_INFOA,LPWSAPROTOCOL_INFOA		typedef struct __declspec(deprecated("Use " "WSAPROTOCOL_INFOW" " instead or define _WINSOCK_DEPRECATED_NO_WARNINGS to disable deprecated API warnings")) _WSAPROTOCOL_INFOA { DWORD dwServiceFlags1; DWORD dwServiceFlags2; DWORD dwServiceFlags3; DWORD dwServiceFlags4; DWORD dwProviderFlags; GUID ProviderId; DWORD dwCatalogEntryId; WSAPROTOCOLCHAIN ProtocolChain; int iVersion; int iAddressFamily; int iMaxSockAddr; int iMinSockAddr; int iSocketType; int iProtocol; int iProtocolMaxOffset; int iNetworkByteOrder; int iSecurityScheme; DWORD dwMessageSize; DWORD dwProviderReserved; CHAR szProtocol[255 + 1]; } WSAPROTOCOL_INFOA, *LPWSAPROTOCOL_INFOA
+type	WSAPROTOCOL_INFOW,LPWSAPROTOCOL_INFOW		typedef struct _WSAPROTOCOL_INFOW { DWORD dwServiceFlags1; DWORD dwServiceFlags2; DWORD dwServiceFlags3; DWORD dwServiceFlags4; DWORD dwProviderFlags; GUID ProviderId; DWORD dwCatalogEntryId; WSAPROTOCOLCHAIN ProtocolChain; int iVersion; int iAddressFamily; int iMaxSockAddr; int iMinSockAddr; int iSocketType; int iProtocol; int iProtocolMaxOffset; int iNetworkByteOrder; int iSecurityScheme; DWORD dwMessageSize; DWORD dwProviderReserved; WCHAR szProtocol[255 + 1]; } WSAPROTOCOL_INFOW, *LPWSAPROTOCOL_INFOW
+type	LPCONDITIONPROC		typedef int(__stdcall *LPCONDITIONPROC)(LPWSABUF lpCallerId, LPWSABUF lpCallerData, LPQOS lpSQOS, LPQOS lpGQOS, LPWSABUF lpCalleeId, LPWSABUF lpCalleeData, GROUP *g, DWORD_PTR dwCallbackData)
+type	LPWSAOVERLAPPED_COMPLETION_ROUTINE		typedef void(__stdcall *LPWSAOVERLAPPED_COMPLETION_ROUTINE)(DWORD dwError, DWORD cbTransferred, LPWSAOVERLAPPED lpOverlapped, DWORD dwFlags)
+type	WSACOMPLETIONTYPE,PWSACOMPLETIONTYPE,LPWSACOMPLETIONTYPE		typedef enum _WSACOMPLETIONTYPE { NSP_NOTIFY_IMMEDIATELY = 0, NSP_NOTIFY_HWND, NSP_NOTIFY_EVENT, NSP_NOTIFY_PORT, NSP_NOTIFY_APC, } WSACOMPLETIONTYPE, *PWSACOMPLETIONTYPE, *LPWSACOMPLETIONTYPE
+type	WSACOMPLETION,PWSACOMPLETION,LPWSACOMPLETION		typedef struct _WSACOMPLETION { WSACOMPLETIONTYPE Type; union { struct { HWND hWnd; UINT uMsg; WPARAM context; } WindowMessage; struct { LPWSAOVERLAPPED lpOverlapped; } Event; struct { LPWSAOVERLAPPED lpOverlapped; LPWSAOVERLAPPED_COMPLETION_ROUTINE lpfnCompletionProc; } Apc; struct { LPWSAOVERLAPPED lpOverlapped; HANDLE hPort; ULONG_PTR Key; } Port; } Parameters; } WSACOMPLETION, *PWSACOMPLETION, *LPWSACOMPLETION
+type	AFPROTOCOLS,PAFPROTOCOLS,LPAFPROTOCOLS		typedef struct _AFPROTOCOLS { INT iAddressFamily; INT iProtocol; } AFPROTOCOLS, *PAFPROTOCOLS, *LPAFPROTOCOLS
+type	WSAECOMPARATOR,PWSAECOMPARATOR,LPWSAECOMPARATOR		typedef enum _WSAEcomparator { COMP_EQUAL = 0, COMP_NOTLESS } WSAECOMPARATOR, *PWSAECOMPARATOR, *LPWSAECOMPARATOR
+type	WSAVERSION,PWSAVERSION,LPWSAVERSION		typedef struct _WSAVersion { DWORD dwVersion; WSAECOMPARATOR ecHow; } WSAVERSION, *PWSAVERSION, *LPWSAVERSION
+type	WSAQUERYSETA,PWSAQUERYSETA,LPWSAQUERYSETA		typedef struct __declspec(deprecated("Use " "WSAQUERYSETW" " instead or define _WINSOCK_DEPRECATED_NO_WARNINGS to disable deprecated API warnings")) _WSAQuerySetA { DWORD dwSize; LPSTR lpszServiceInstanceName; LPGUID lpServiceClassId; LPWSAVERSION lpVersion; LPSTR lpszComment; DWORD dwNameSpace; LPGUID lpNSProviderId; LPSTR lpszContext; DWORD dwNumberOfProtocols; _Field_size_(dwNumberOfProtocols) LPAFPROTOCOLS lpafpProtocols; LPSTR lpszQueryString; DWORD dwNumberOfCsAddrs; _Field_size_(dwNumberOfCsAddrs) LPCSADDR_INFO lpcsaBuffer; DWORD dwOutputFlags; LPBLOB lpBlob; } WSAQUERYSETA, *PWSAQUERYSETA, *LPWSAQUERYSETA
+type	WSAQUERYSETW,PWSAQUERYSETW,LPWSAQUERYSETW		typedef _Struct_size_bytes_(dwSize) struct _WSAQuerySetW { _Field_range_(>=, sizeof(struct _WSAQuerySetW)) DWORD dwSize; LPWSTR lpszServiceInstanceName; LPGUID lpServiceClassId; LPWSAVERSION lpVersion; LPWSTR lpszComment; DWORD dwNameSpace; LPGUID lpNSProviderId; LPWSTR lpszContext; DWORD dwNumberOfProtocols; _Field_size_(dwNumberOfProtocols) LPAFPROTOCOLS lpafpProtocols; LPWSTR lpszQueryString; DWORD dwNumberOfCsAddrs; _Field_size_(dwNumberOfCsAddrs) LPCSADDR_INFO lpcsaBuffer; DWORD dwOutputFlags; LPBLOB lpBlob; } WSAQUERYSETW, *PWSAQUERYSETW, *LPWSAQUERYSETW
+type	WSAQUERYSET2W,PWSAQUERYSET2W,LPWSAQUERYSET2W		typedef struct _WSAQuerySet2W { DWORD dwSize; LPWSTR lpszServiceInstanceName; LPWSAVERSION lpVersion; LPWSTR lpszComment; DWORD dwNameSpace; LPGUID lpNSProviderId; LPWSTR lpszContext; DWORD dwNumberOfProtocols; _Field_size_(dwNumberOfProtocols) LPAFPROTOCOLS lpafpProtocols; LPWSTR lpszQueryString; DWORD dwNumberOfCsAddrs; _Field_size_(dwNumberOfCsAddrs) LPCSADDR_INFO lpcsaBuffer; DWORD dwOutputFlags; LPBLOB lpBlob; } WSAQUERYSET2W, *PWSAQUERYSET2W, *LPWSAQUERYSET2W
+type	WSAESETSERVICEOP,PWSAESETSERVICEOP,LPWSAESETSERVICEOP		typedef enum _WSAESETSERVICEOP { RNRSERVICE_REGISTER = 0, RNRSERVICE_DEREGISTER, RNRSERVICE_DELETE } WSAESETSERVICEOP, *PWSAESETSERVICEOP, *LPWSAESETSERVICEOP
+type	WSANSCLASSINFOA,PWSANSCLASSINFOA,LPWSANSCLASSINFOA		typedef struct __declspec(deprecated("Use " "WSANSCLASSINFOW" " instead or define _WINSOCK_DEPRECATED_NO_WARNINGS to disable deprecated API warnings")) _WSANSClassInfoA { LPSTR lpszName; DWORD dwNameSpace; DWORD dwValueType; DWORD dwValueSize; LPVOID lpValue; } WSANSCLASSINFOA, *PWSANSCLASSINFOA, *LPWSANSCLASSINFOA
+type	WSANSCLASSINFOW,PWSANSCLASSINFOW,LPWSANSCLASSINFOW		typedef struct _WSANSClassInfoW { LPWSTR lpszName; DWORD dwNameSpace; DWORD dwValueType; DWORD dwValueSize; LPVOID lpValue; } WSANSCLASSINFOW, *PWSANSCLASSINFOW, *LPWSANSCLASSINFOW
+type	WSASERVICECLASSINFOA,PWSASERVICECLASSINFOA,LPWSASERVICECLASSINFOA		typedef struct __declspec(deprecated("Use " "WSASERVICECLASSINFOW" " instead or define _WINSOCK_DEPRECATED_NO_WARNINGS to disable deprecated API warnings")) _WSAServiceClassInfoA { LPGUID lpServiceClassId; LPSTR lpszServiceClassName; DWORD dwCount; LPWSANSCLASSINFOA lpClassInfos; } WSASERVICECLASSINFOA, *PWSASERVICECLASSINFOA, *LPWSASERVICECLASSINFOA
+type	WSASERVICECLASSINFOW,PWSASERVICECLASSINFOW,LPWSASERVICECLASSINFOW		typedef struct _WSAServiceClassInfoW { LPGUID lpServiceClassId; LPWSTR lpszServiceClassName; DWORD dwCount; LPWSANSCLASSINFOW lpClassInfos; } WSASERVICECLASSINFOW, *PWSASERVICECLASSINFOW, *LPWSASERVICECLASSINFOW
+type	WSANAMESPACE_INFOA,PWSANAMESPACE_INFOA,LPWSANAMESPACE_INFOA		typedef struct __declspec(deprecated("Use " "WSANAMESPACE_INFOW" " instead or define _WINSOCK_DEPRECATED_NO_WARNINGS to disable deprecated API warnings")) _WSANAMESPACE_INFOA { GUID NSProviderId; DWORD dwNameSpace; BOOL fActive; DWORD dwVersion; LPSTR lpszIdentifier; } WSANAMESPACE_INFOA, *PWSANAMESPACE_INFOA, *LPWSANAMESPACE_INFOA
+type	WSANAMESPACE_INFOW,PWSANAMESPACE_INFOW,LPWSANAMESPACE_INFOW		typedef struct _WSANAMESPACE_INFOW { GUID NSProviderId; DWORD dwNameSpace; BOOL fActive; DWORD dwVersion; LPWSTR lpszIdentifier; } WSANAMESPACE_INFOW, *PWSANAMESPACE_INFOW, *LPWSANAMESPACE_INFOW
+type	WSANAMESPACE_INFOEXA,PWSANAMESPACE_INFOEXA,LPWSANAMESPACE_INFOEXA		typedef struct __declspec(deprecated("Use " "WSANAMESPACE_INFOEXW" " instead or define _WINSOCK_DEPRECATED_NO_WARNINGS to disable deprecated API warnings")) _WSANAMESPACE_INFOEXA { GUID NSProviderId; DWORD dwNameSpace; BOOL fActive; DWORD dwVersion; LPSTR lpszIdentifier; BLOB ProviderSpecific; } WSANAMESPACE_INFOEXA, *PWSANAMESPACE_INFOEXA, *LPWSANAMESPACE_INFOEXA
+type	WSANAMESPACE_INFOEXW,PWSANAMESPACE_INFOEXW,LPWSANAMESPACE_INFOEXW		typedef struct _WSANAMESPACE_INFOEXW { GUID NSProviderId; DWORD dwNameSpace; BOOL fActive; DWORD dwVersion; LPWSTR lpszIdentifier; BLOB ProviderSpecific; } WSANAMESPACE_INFOEXW, *PWSANAMESPACE_INFOEXW, *LPWSANAMESPACE_INFOEXW
+type	WSAPOLLFD,PWSAPOLLFD,LPWSAPOLLFD		typedef struct pollfd { SOCKET fd; SHORT events; SHORT revents; } WSAPOLLFD, *PWSAPOLLFD, *LPWSAPOLLFD
+type	SOCK_NOTIFY_REGISTRATION		typedef struct SOCK_NOTIFY_REGISTRATION { SOCKET socket; PVOID completionKey; UINT16 eventFilter; UINT8 operation; UINT8 triggerFlags; DWORD registrationResult; } SOCK_NOTIFY_REGISTRATION
+const	INCL_WINSOCK_API_PROTOTYPES	1
+const	INCL_WINSOCK_API_TYPEDEFS	0
+const	WINSOCK_VERSION	514
+const	FD_SETSIZE	64
+const	FIONREAD	1074030207
+const	FIONBIO	2147772030
+const	FIOASYNC	2147772029
+const	SIOCSHIWAT	2147775232
+const	SIOCGHIWAT	1074033409
+const	SIOCSLOWAT	2147775234
+const	SIOCGLOWAT	1074033411
+const	SIOCATMARK	1074033415
+const	IMPLINK_IP	155
+const	IMPLINK_LOWEXPER	156
+const	IMPLINK_HIGHEXPER	158
+const	ADDR_ANY	0
+const	WSADESCRIPTION_LEN	256
+const	WSASYS_STATUS_LEN	128
+const	SOCKET_ERROR	-1
+const	FROM_PROTOCOL_INFO	-1
+const	SO_PROTOCOL_INFOA	8196
+const	SO_PROTOCOL_INFOW	8197
+const	SO_PROTOCOL_INFO	8196
+const	PVD_CONFIG	12289
+const	PF_UNSPEC	0
+const	PF_UNIX	1
+const	PF_INET	2
+const	PF_IMPLINK	3
+const	PF_PUP	4
+const	PF_CHAOS	5
+const	PF_NS	6
+const	PF_IPX	6
+const	PF_ISO	7
+const	PF_OSI	7
+const	PF_ECMA	8
+const	PF_DATAKIT	9
+const	PF_CCITT	10
+const	PF_SNA	11
+const	PF_DECnet	12
+const	PF_DLI	13
+const	PF_LAT	14
+const	PF_HYLINK	15
+const	PF_APPLETALK	16
+const	PF_VOICEVIEW	18
+const	PF_FIREFOX	19
+const	PF_UNKNOWN1	20
+const	PF_BAN	21
+const	PF_ATM	22
+const	PF_INET6	23
+const	PF_BTH	32
+const	PF_MAX	35
+const	SOMAXCONN	2147483647
+const	MSG_OOB	1
+const	MSG_PEEK	2
+const	MSG_DONTROUTE	4
+const	MSG_WAITALL	8
+const	MSG_PUSH_IMMEDIATE	32
+const	MSG_PARTIAL	32768
+const	MSG_INTERRUPT	16
+const	MSG_MAXIOVLEN	16
+const	MAXGETHOSTSTRUCT	1024
+const	FD_READ_BIT	0
+const	FD_READ	1
+const	FD_WRITE_BIT	1
+const	FD_WRITE	2
+const	FD_OOB_BIT	2
+const	FD_OOB	4
+const	FD_ACCEPT_BIT	3
+const	FD_ACCEPT	8
+const	FD_CONNECT_BIT	4
+const	FD_CONNECT	16
+const	FD_CLOSE_BIT	5
+const	FD_CLOSE	32
+const	FD_QOS_BIT	6
+const	FD_QOS	64
+const	FD_GROUP_QOS_BIT	7
+const	FD_GROUP_QOS	128
+const	FD_ROUTING_INTERFACE_CHANGE_BIT	8
+const	FD_ROUTING_INTERFACE_CHANGE	256
+const	FD_ADDRESS_LIST_CHANGE_BIT	9
+const	FD_ADDRESS_LIST_CHANGE	512
+const	FD_MAX_EVENTS	10
+const	FD_ALL_EVENTS	1023
+const	HOST_NOT_FOUND	11001
+const	TRY_AGAIN	11002
+const	NO_RECOVERY	11003
+const	NO_DATA	11004
+const	WSANO_ADDRESS	11004
+const	NO_ADDRESS	11004
+const	WSA_IO_PENDING	997
+const	WSA_IO_INCOMPLETE	996
+const	WSA_INVALID_HANDLE	6
+const	WSA_INVALID_PARAMETER	87
+const	WSA_NOT_ENOUGH_MEMORY	8
+const	WSA_OPERATION_ABORTED	995
+const	WSA_MAXIMUM_WAIT_EVENTS	64
+const	WSA_WAIT_FAILED	4294967295
+const	WSA_WAIT_EVENT_0	0
+const	WSA_WAIT_IO_COMPLETION	192
+const	WSA_WAIT_TIMEOUT	258
+const	WSA_INFINITE	4294967295
+const	CF_ACCEPT	0
+const	CF_REJECT	1
+const	CF_DEFER	2
+const	SD_RECEIVE	0
+const	SD_SEND	1
+const	SD_BOTH	2
+const	SG_UNCONSTRAINED_GROUP	1
+const	SG_CONSTRAINED_GROUP	2
+const	MAX_PROTOCOL_CHAIN	7
+const	BASE_PROTOCOL	1
+const	LAYERED_PROTOCOL	0
+const	WSAPROTOCOL_LEN	255
+const	PFL_MULTIPLE_PROTO_ENTRIES	1
+const	PFL_RECOMMENDED_PROTO_ENTRY	2
+const	PFL_HIDDEN	4
+const	PFL_MATCHES_PROTOCOL_ZERO	8
+const	PFL_NETWORKDIRECT_PROVIDER	16
+const	XP1_CONNECTIONLESS	1
+const	XP1_GUARANTEED_DELIVERY	2
+const	XP1_GUARANTEED_ORDER	4
+const	XP1_MESSAGE_ORIENTED	8
+const	XP1_PSEUDO_STREAM	16
+const	XP1_GRACEFUL_CLOSE	32
+const	XP1_EXPEDITED_DATA	64
+const	XP1_CONNECT_DATA	128
+const	XP1_DISCONNECT_DATA	256
+const	XP1_SUPPORT_BROADCAST	512
+const	XP1_SUPPORT_MULTIPOINT	1024
+const	XP1_MULTIPOINT_CONTROL_PLANE	2048
+const	XP1_MULTIPOINT_DATA_PLANE	4096
+const	XP1_QOS_SUPPORTED	8192
+const	XP1_INTERRUPT	16384
+const	XP1_UNI_SEND	32768
+const	XP1_UNI_RECV	65536
+const	XP1_IFS_HANDLES	131072
+const	XP1_PARTIAL_MESSAGE	262144
+const	XP1_SAN_SUPPORT_SDP	524288
+const	BIGENDIAN	0
+const	LITTLEENDIAN	1
+const	SECURITY_PROTOCOL_NONE	0
+const	JL_SENDER_ONLY	1
+const	JL_RECEIVER_ONLY	2
+const	JL_BOTH	4
+const	WSA_FLAG_OVERLAPPED	1
+const	WSA_FLAG_MULTIPOINT_C_ROOT	2
+const	WSA_FLAG_MULTIPOINT_C_LEAF	4
+const	WSA_FLAG_MULTIPOINT_D_ROOT	8
+const	WSA_FLAG_MULTIPOINT_D_LEAF	16
+const	WSA_FLAG_ACCESS_SYSTEM_SECURITY	64
+const	WSA_FLAG_NO_HANDLE_INHERIT	128
+const	WSA_FLAG_REGISTERED_IO	256
+const	SIO_NSP_NOTIFY_CHANGE	2281701401
+const	TH_NETDEV	1
+const	TH_TAPI	2
+const	SERVICE_MULTIPLE	1
+const	NS_LOCALNAME	19
+const	RES_UNUSED_1	1
+const	RES_FLUSH_CACHE	2
+const	RES_SERVICE	4
+const	LUP_DEEP	1
+const	LUP_CONTAINERS	2
+const	LUP_NOCONTAINERS	4
+const	LUP_NEAREST	8
+const	LUP_RETURN_NAME	16
+const	LUP_RETURN_TYPE	32
+const	LUP_RETURN_VERSION	64
+const	LUP_RETURN_COMMENT	128
+const	LUP_RETURN_ADDR	256
+const	LUP_RETURN_BLOB	512
+const	LUP_RETURN_ALIASES	1024
+const	LUP_RETURN_QUERY_STRING	2048
+const	LUP_RETURN_ALL	4080
+const	LUP_RES_SERVICE	32768
+const	LUP_FLUSHCACHE	4096
+const	LUP_FLUSHPREVIOUS	8192
+const	LUP_NON_AUTHORITATIVE	16384
+const	LUP_SECURE	32768
+const	LUP_RETURN_PREFERRED_NAMES	65536
+const	LUP_DNS_ONLY	131072
+const	LUP_RETURN_RESPONSE_FLAGS	262144
+const	LUP_RESERVED_UNUSED	524288
+const	LUP_ADDRCONFIG	1048576
+const	LUP_DUAL_ADDR	2097152
+const	LUP_FILESERVER	4194304
+const	LUP_DISABLE_IDN_ENCODING	8388608
+const	LUP_API_ANSI	16777216
+const	LUP_EXTENDED_QUERYSET	33554432
+const	LUP_SECURE_WITH_FALLBACK	67108864
+const	LUP_EXCLUSIVE_CUSTOM_SERVERS	134217728
+const	LUP_REQUIRE_SECURE	268435456
+const	LUP_RETURN_TTL	536870912
+const	LUP_FORCE_CLEAR_TEXT	1073741824
+const	LUP_RESOLUTION_HANDLE	2147483648
+const	RESULT_IS_ALIAS	1
+const	RESULT_IS_ADDED	16
+const	RESULT_IS_CHANGED	32
+const	RESULT_IS_DELETED	64
+const	POLLRDNORM	256
+const	POLLRDBAND	512
+const	POLLIN	768
+const	POLLPRI	1024
+const	POLLWRNORM	16
+const	POLLOUT	16
+const	POLLWRBAND	32
+const	POLLERR	1
+const	POLLHUP	2
+const	POLLNVAL	4
+const	SOCK_NOTIFY_REGISTER_EVENT_NONE	0
+const	SOCK_NOTIFY_REGISTER_EVENT_IN	1
+const	SOCK_NOTIFY_REGISTER_EVENT_OUT	2
+const	SOCK_NOTIFY_REGISTER_EVENT_HANGUP	4
+const	SOCK_NOTIFY_REGISTER_EVENTS_ALL	7
+const	SOCK_NOTIFY_EVENT_IN	1
+const	SOCK_NOTIFY_EVENT_OUT	2
+const	SOCK_NOTIFY_EVENT_HANGUP	4
+const	SOCK_NOTIFY_EVENT_ERR	64
+const	SOCK_NOTIFY_EVENT_REMOVE	128
+const	SOCK_NOTIFY_EVENTS_ALL	199
+const	SOCK_NOTIFY_OP_NONE	0
+const	SOCK_NOTIFY_OP_ENABLE	1
+const	SOCK_NOTIFY_OP_DISABLE	2
+const	SOCK_NOTIFY_OP_REMOVE	4
+const	SOCK_NOTIFY_TRIGGER_ONESHOT	1
+const	SOCK_NOTIFY_TRIGGER_PERSISTENT	2
+const	SOCK_NOTIFY_TRIGGER_LEVEL	4
+const	SOCK_NOTIFY_TRIGGER_EDGE	8
+const	SOCK_NOTIFY_TRIGGER_ALL	15
+const	NSP_NOTIFY_IMMEDIATELY	0
+const	NSP_NOTIFY_HWND	1
+const	NSP_NOTIFY_EVENT	2
+const	NSP_NOTIFY_PORT	3
+const	NSP_NOTIFY_APC	4
+const	COMP_EQUAL	0
+const	COMP_NOTLESS	1
+const	RNRSERVICE_REGISTER	0
+const	RNRSERVICE_DEREGISTER	1
+const	RNRSERVICE_DELETE	2

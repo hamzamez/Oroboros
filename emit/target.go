@@ -220,7 +220,9 @@ type Prim struct {
 	// Outs are the cell parameters a C call writes `&r` for a result r (ADR
 	// 0131): the declaration's results, appended after its parameters, which a
 	// caller omits and the state translation fills with `out T`.
-	Outs     []int
+	Outs []int
+	// OutOpts are those of Outs declared of an Option(K), K a handle: the host writes K's address, and NULL is none (ADR 0131, 0164).
+	OutOpts  []int
 	CellList int
 	Arity    int
 
@@ -304,6 +306,10 @@ type Target struct {
 	part bool
 	// cut are the modules it left out one by one (loadpart.go): what stands above one gives it nothing, for no name of it is said
 	cut map[string]bool
+	// base names what every program loads of this target, "" where it is loaded whole: what an instance's build reads of it (ir/instcache.go)
+	base string
+	// own are the words that name a declaration only this program's part has
+	own map[string]bool
 
 	// Interface is each target module's interface, the names it marks `pub` (ADR 0078, as every module's): a member
 	// not in it is the target's own, which its definitions use and no program may name (Hides). A module that marks
@@ -984,6 +990,9 @@ func (tg *Target) cellForms() {
 		if !some {
 			ctypes, records, sets = nil, nil, nil
 		}
+		if len(p.OutOpts) > 0 {
+			tg.optionLeafPrims(outSets(p))
+		}
 		tg.Defs[mod] = append(tg.Defs[mod], core.Form{Kind: "cells", Name: local,
 			Term: core.CellDeclTerm(core.CellDecl{Params: params, Kept: kept, KeptTypes: keptTypes, KeptRecords: keptRecs, List: p.CellList, Arity: p.Arity,
 				CTypes: ctypes, Records: records, Sets: sets, Outs: p.Outs, OutSets: outSets(p), NArgs: len(p.Args), Lens: lens})})
@@ -995,7 +1004,11 @@ func (tg *Target) cellForms() {
 func outSets(p Prim) []string {
 	var out []string
 	for _, i := range p.Outs {
-		out = append(out, core.CellElem(p.Args[i]))
+		e := core.CellElem(p.Args[i])
+		if slices.Contains(p.OutOpts, i) {
+			e = "option(" + e + ")"
+		}
+		out = append(out, e)
 	}
 	return out
 }
@@ -1484,27 +1497,16 @@ func SearchPath(entry, extra string) ([]string, error) {
 // nothing — an absent layer is the empty fragment, which is `⊔`'s identity, so
 // there is no special case for it.
 func loadTargetLayers(name string, dirs []string, libDirs ...[]string) (*Target, error) {
-	return loadLayersWithout(nil, name, dirs, libDirs...)
+	return loadPart(nil, name, dirs, libDirs...)
 }
 
-// loadLayersWithout is loadTargetLayers of the files but those left out (loadpart.go).
-func loadLayersWithout(out0 []string, name string, dirs []string, libDirs ...[]string) (*Target, error) {
+// loadPart is loadTargetLayers of what a part reads (loadpart.go), nil the whole.
+func loadPart(of *part, name string, dirs []string, libDirs ...[]string) (*Target, error) {
 	var out *Target
 	var found []string
 	im := core.NewImports() // one load: its reader's imports memoized (core.Imports)
-	if len(out0) > 0 {
-		im.Without, im.Cut = map[string]bool{}, map[string]map[string]bool{}
-		for _, f := range out0 {
-			p, m, block := strings.Cut(f, blockOf)
-			switch {
-			case !block:
-				im.Without[f] = true
-			case im.Cut[p] == nil:
-				im.Cut[p] = map[string]bool{m: true}
-			default:
-				im.Cut[p][m] = true
-			}
-		}
+	if of != nil {
+		im.Without, im.Text = of.without, of.text
 	}
 	for i, d := range dirs {
 		if d == "" {
@@ -1616,14 +1618,8 @@ func loadLayersWithout(out0 []string, name string, dirs []string, libDirs ...[]s
 		}
 	}
 	out.ownLibs(dirs)
-	out.part = len(out0) > 0
-	for _, ms := range im.Cut {
-		for m := range ms {
-			if out.cut == nil {
-				out.cut = map[string]bool{}
-			}
-			out.cut[m] = true
-		}
+	if of != nil {
+		out.part, out.cut, out.base, out.own = true, of.cut, of.base, of.own
 	}
 	if err := out.finish(func(err error) error { return err }); err != nil {
 		return nil, err
@@ -2389,8 +2385,8 @@ func loadTargetFile(im *core.Imports, path, name string) (*Target, error) {
 	if err != nil {
 		return nil, err
 	}
-	if cut := im.Cut[path]; len(cut) > 0 {
-		src = []byte(withoutBlocks(string(src), cut))
+	if text, ok := im.Text[path]; ok {
+		src = []byte(text)
 	}
 	// K(ℕ*)'S PLANTED FAULTS are edits of its theory, read here as any target file is (natFaults, theorylibs-research)
 	if PlantNatBase64 && strings.HasSuffix(filepath.ToSlash(path), "windows32/model.oro") {
@@ -2991,6 +2987,10 @@ func (tg *Target) CType(set string) (ll, cross string, signed, ok bool) {
 	// address of the slot the printer allocates.
 	if core.IsCell(set) {
 		if ll, _, _, ok := tg.CType(core.CellElem(set)); ok && ll != "ptr" && ll != "void" {
+			return "ptr", "", false, true
+		}
+		// a handle's, HANDLE*: one word the host writes, as an integer is; a text's or a table's is an address the program would not know the bytes of
+		if h, ok := tg.Types[core.CellElem(set)]; ok && strings.HasSuffix(strings.TrimSpace(h), "*") {
 			return "ptr", "", false, true
 		}
 		// A STRUCT'S CELL is the address of its region (llvm.md §6b).
@@ -3656,6 +3656,10 @@ func primOf(d *core.HostDecl, path string) (Prim, error) {
 			p.Args = append(p.Args, b.Set.Name)
 		case core.TypeName(b.Set) != "": // a compound set, `Array(String)`
 			p.Args = append(p.Args, core.TypeName(b.Set))
+		case formWord(opt) == "cell" && len(opt.Kids) == 2 && formWord(opt.Kids[1]) == "option" && len(opt.Kids[1].Kids) == 2 && core.TypeName(opt.Kids[1].Kids[1]) != "":
+			// WHAT A CALL WRITES THAT MAY BE NO HANDLE, `(token ∈ Option(winnt.HANDLE), r ∈ BOOL)`, `&token`: the cell is K's, NULL before the call and where the host wrote none, so what is read of it is the retraction's (ADR 0164)
+			p.Args = append(p.Args, "cell "+core.TypeName(opt.Kids[1].Kids[1]))
+			p.OutOpts = append(p.OutOpts, len(p.Args)-1)
 		case formWord(opt) == "option" && len(opt.Kids) == 2 && core.TypeName(opt.Kids[1]) != "":
 			// AN OPTIONAL ARGUMENT, `w ∈ Option(windef.HWND)` (ADR 0146 item 5): the host takes K, and none is its NULL, the section s : Option(K) → P the declaration's definition applies (retract.go). The raw call's argument is K.
 			p.Args = append(p.Args, core.TypeName(opt.Kids[1]))

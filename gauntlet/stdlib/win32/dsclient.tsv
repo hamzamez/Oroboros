@@ -1,0 +1,6 @@
+fn	DsBrowseForContainerW	dll=dsuiext x86=4	extern int __stdcall DsBrowseForContainerW(_Inout_ PDSBROWSEINFOW pInfo)
+fn	DsBrowseForContainerA	dll=dsuiext x86=4	extern int __stdcall DsBrowseForContainerA(_Inout_ PDSBROWSEINFOA pInfo)
+fn	DsGetIcon	dll=dsuiext x86=16	extern HICON __stdcall DsGetIcon(DWORD dwFlags, LPCWSTR pszObjectClass, INT cxImage, INT cyImage)
+fn	DsGetFriendlyClassName	dll=dsuiext x86=12	extern HRESULT __stdcall DsGetFriendlyClassName(LPCWSTR pszObjectClass, _Out_writes_(cchBuffer) LPWSTR pszBuffer, UINT cchBuffer)
+type	DSBROWSEINFOW,PDSBROWSEINFOW		typedef struct { DWORD cbStruct; HWND hwndOwner; LPCWSTR pszCaption; LPCWSTR pszTitle; LPCWSTR pszRoot; LPWSTR pszPath; ULONG cchPath; DWORD dwFlags; BFFCALLBACK pfnCallback; LPARAM lParam; DWORD dwReturnFormat; LPCWSTR pUserName; LPCWSTR pPassword; LPWSTR pszObjectClass; ULONG cchObjectClass; } DSBROWSEINFOW, *PDSBROWSEINFOW
+type	DSBROWSEINFOA,PDSBROWSEINFOA		typedef struct { DWORD cbStruct; HWND hwndOwner; LPCSTR pszCaption; LPCSTR pszTitle; LPCWSTR pszRoot; LPWSTR pszPath; ULONG cchPath; DWORD dwFlags; BFFCALLBACK pfnCallback; LPARAM lParam; DWORD dwReturnFormat; LPCWSTR pUserName; LPCWSTR pPassword; LPWSTR pszObjectClass; ULONG cchObjectClass; } DSBROWSEINFOA, *PDSBROWSEINFOA

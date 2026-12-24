@@ -1,0 +1,539 @@
+// shlwapi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/shlwapi.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/shlwapi {
+    use windows/guiddef
+    use windows/minwindef
+    use windows/windef
+    use windows/winnt
+    use windows/winreg
+    pub set ASSOCF = 0..2^32-1
+    pub set ASSOCKEY = -2^31..2^31-1
+    pub set ASSOCSTR = -2^31..2^31-1
+    pub set HUSKEY = winnt.HANDLE
+    pub set PARSEDURLA = record { pszProtocol ∈ Option(String), cchProtocol ∈ minwindef.UINT, pszSuffix ∈ Option(String), cchSuffix ∈ minwindef.UINT, nScheme ∈ minwindef.UINT }
+    repr PARSEDURLA c(cbSize ∈ minwindef.DWORD = size, pszProtocol, cchProtocol, pszSuffix, cchSuffix, nScheme)
+    pub set SFBS_FLAGS = -2^31..2^31-1
+    pub set SHREGDEL_FLAGS = -2^31..2^31-1
+    pub set SHREGENUM_FLAGS = -2^31..2^31-1
+    pub set SRRF = -2^31..2^31-1
+    pub set STIF_FLAGS = -2^31..2^31-1
+    pub set URLIS = -2^31..2^31-1
+    pub fn StrCmpNA(psz1 ∈ String, psz2 ∈ String, nChar ∈ minwindef.INT) (r ∈ minwindef.INT) where nulfree(psz1) && nulfree(psz2) { host expr call StrCmpNA stdcall lib "shlwapi" }
+    pub fn StrCmpNIA(psz1 ∈ String, psz2 ∈ String, nChar ∈ minwindef.INT) (r ∈ minwindef.INT) where nulfree(psz1) && nulfree(psz2) { host expr call StrCmpNIA stdcall lib "shlwapi" }
+    pub fn StrCSpnA(pszStr ∈ String, pszSet ∈ String) (r ∈ minwindef.INT) where nulfree(pszStr) && nulfree(pszSet) { host expr call StrCSpnA stdcall lib "shlwapi" }
+    pub fn StrCSpnIA(pszStr ∈ String, pszSet ∈ String) (r ∈ minwindef.INT) where nulfree(pszStr) && nulfree(pszSet) { host expr call StrCSpnIA stdcall lib "shlwapi" }
+    pub fn StrFormatByteSizeA(dw ∈ minwindef.DWORD, pszBuf ∈ Array(0..255) inout) (r ∈ winnt.LPSTR) where len(pszBuf) <= 2^32-1 { host expr call StrFormatByteSizeA(dw, pszBuf, len(pszBuf)) stdcall lib "shlwapi" }
+    pub fn StrFormatByteSize64A(qdw ∈ winnt.LONGLONG, pszBuf ∈ Array(0..255) inout) (r ∈ winnt.LPSTR) where len(pszBuf) <= 2^32-1 { host expr call StrFormatByteSize64A(qdw, pszBuf, len(pszBuf)) stdcall lib "shlwapi" }
+    pub fn StrFormatKBSizeA(qdw ∈ winnt.LONGLONG, pszBuf ∈ Array(0..255) inout) (r ∈ winnt.LPSTR) where len(pszBuf) <= 2^32-1 { host expr call StrFormatKBSizeA(qdw, pszBuf, len(pszBuf)) stdcall lib "shlwapi" }
+    pub fn StrFromTimeIntervalA(pszOut ∈ Array(0..255) inout, dwTimeMS ∈ minwindef.DWORD, digits ∈ minwindef.INT) (r ∈ minwindef.INT) where len(pszOut) <= 2^32-1 { host expr call StrFromTimeIntervalA(pszOut, len(pszOut), dwTimeMS, digits) stdcall lib "shlwapi" }
+    pub fn StrIsIntlEqualA(fCaseSens ∈ minwindef.BOOL, pszString1 ∈ String, pszString2 ∈ String, nChar ∈ minwindef.INT) (r ∈ minwindef.BOOL) where nulfree(pszString1) && nulfree(pszString2) { host expr call StrIsIntlEqualA stdcall lib "shlwapi" }
+    pub fn StrNCatA(psz1 ∈ Array(0..255) inout, psz2 ∈ String) (r ∈ winnt.LPSTR) where nulfree(psz2) && len(psz1) <= 2^31-1 { host expr call StrNCatA(psz1, psz2, len(psz1)) stdcall lib "shlwapi" }
+    pub fn StrSpnA(psz ∈ String, pszSet ∈ String) (r ∈ minwindef.INT) where nulfree(psz) && nulfree(pszSet) { host expr call StrSpnA stdcall lib "shlwapi" }
+    pub fn StrToIntA(pszSrc ∈ String) (r ∈ minwindef.INT) where nulfree(pszSrc) { host expr call StrToIntA stdcall lib "shlwapi" }
+    pub fn StrToIntExA(pszString ∈ String, dwFlags ∈ STIF_FLAGS) (piRet ∈ minwindef.INT, r ∈ minwindef.BOOL) where nulfree(pszString) { host expr call StrToIntExA(pszString, dwFlags, &piRet) stdcall lib "shlwapi" }
+    pub fn StrToInt64ExA(pszString ∈ String, dwFlags ∈ STIF_FLAGS) (pllRet ∈ winnt.LONGLONG, r ∈ minwindef.BOOL) where nulfree(pszString) { host expr call StrToInt64ExA(pszString, dwFlags, &pllRet) stdcall lib "shlwapi" }
+    pub fn StrTrimA(psz ∈ Array(0..255) inout, pszTrimChars ∈ String) (r ∈ minwindef.BOOL) where len(psz) >= 1 && psz[len(psz)-1] == 0 && nulfree(pszTrimChars) { host expr call StrTrimA stdcall lib "shlwapi" }
+    pub fn StrCatBuffA(pszDest ∈ Array(0..255) inout, pszSrc ∈ String) (r ∈ winnt.LPSTR) where nulfree(pszSrc) && len(pszDest) <= 2^31-1 { host expr call StrCatBuffA(pszDest, pszSrc, len(pszDest)) stdcall lib "shlwapi" }
+    pub fn ChrCmpIA(w1 ∈ minwindef.WORD, w2 ∈ minwindef.WORD) (r ∈ minwindef.BOOL) { host expr call ChrCmpIA stdcall lib "shlwapi" }
+    pub fn IsCharSpaceA(wch ∈ winnt.CHAR) (r ∈ minwindef.BOOL) { host expr call IsCharSpaceA stdcall lib "shlwapi" }
+    pub fn StrCmpCA(pszStr1 ∈ String, pszStr2 ∈ String) (r ∈ minwindef.INT) where nulfree(pszStr1) && nulfree(pszStr2) { host expr call StrCmpCA stdcall lib "shlwapi" }
+    pub fn StrCmpICA(pszStr1 ∈ String, pszStr2 ∈ String) (r ∈ minwindef.INT) where nulfree(pszStr1) && nulfree(pszStr2) { host expr call StrCmpICA stdcall lib "shlwapi" }
+    pub fn StrCmpNCA(pszStr1 ∈ String, pszStr2 ∈ String, nChar ∈ minwindef.INT) (r ∈ minwindef.INT) where nulfree(pszStr1) && nulfree(pszStr2) { host expr call StrCmpNCA stdcall lib "shlwapi" }
+    pub fn StrCmpNICA(pszStr1 ∈ String, pszStr2 ∈ String, nChar ∈ minwindef.INT) (r ∈ minwindef.INT) where nulfree(pszStr1) && nulfree(pszStr2) { host expr call StrCmpNICA stdcall lib "shlwapi" }
+    pub fn IntlStrEqWorkerA(fCaseSens ∈ minwindef.BOOL, lpString1 ∈ Array(0..255), lpString2 ∈ Array(0..255), nChar ∈ minwindef.INT) (r ∈ minwindef.BOOL) where nChar >= 0 && nChar <= len(lpString1) && nChar >= 0 && nChar <= len(lpString2) ensure lpString1' == lpString1 && lpString2' == lpString2 { host expr call IntlStrEqWorkerA stdcall lib "shlwapi" }
+    pub fn PathAddBackslashA(pszPath ∈ Array(0..255) inout) (r ∈ winnt.LPSTR) where len(pszPath) >= 260 { host expr call PathAddBackslashA stdcall lib "shlwapi" }
+    pub fn PathAddExtensionA(pszPath ∈ Array(0..255) inout, pszExt ∈ String) (r ∈ minwindef.BOOL) where len(pszPath) >= 260 && nulfree(pszExt) { host expr call PathAddExtensionA stdcall lib "shlwapi" }
+    pub fn PathAddExtensionA_null(pszPath ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where len(pszPath) >= 260 { host expr call PathAddExtensionA(pszPath, NULL) stdcall lib "shlwapi" }
+    pub fn PathAppendA(pszPath ∈ Array(0..255) inout, pszMore ∈ String) (r ∈ minwindef.BOOL) where len(pszPath) >= 260 && nulfree(pszMore) { host expr call PathAppendA stdcall lib "shlwapi" }
+    pub fn PathBuildRootA(pszRoot ∈ Array(0..255) inout, iDrive ∈ minwindef.INT) (r ∈ winnt.LPSTR) where len(pszRoot) >= 4 { host expr call PathBuildRootA stdcall lib "shlwapi" }
+    pub fn PathCanonicalizeA(pszBuf ∈ Array(0..255) inout, pszPath ∈ String) (r ∈ minwindef.BOOL) where len(pszBuf) >= 260 && nulfree(pszPath) { host expr call PathCanonicalizeA stdcall lib "shlwapi" }
+    pub fn PathCombineA(pszDest ∈ Array(0..255) inout, pszDir ∈ String, pszFile ∈ String) (r ∈ winnt.LPSTR) where len(pszDest) >= 260 && nulfree(pszDir) && nulfree(pszFile) { host expr call PathCombineA stdcall lib "shlwapi" }
+    pub fn PathCombineA_null(pszDest ∈ Array(0..255) inout) (r ∈ winnt.LPSTR) where len(pszDest) >= 260 { host expr call PathCombineA(pszDest, NULL, NULL) stdcall lib "shlwapi" }
+    pub fn PathCompactPathA(hDC ∈ Option(windef.HDC), pszPath ∈ Array(0..255) inout, dx ∈ minwindef.UINT) (r ∈ minwindef.BOOL) where len(pszPath) >= 260 { host expr call PathCompactPathA stdcall lib "shlwapi" }
+    pub fn PathCompactPathExA(pszOut ∈ Array(0..255) inout, pszSrc ∈ String, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(pszSrc) && len(pszOut) <= 2^32-1 { host expr call PathCompactPathExA(pszOut, pszSrc, len(pszOut), dwFlags) stdcall lib "shlwapi" }
+    pub fn PathCommonPrefixA(pszFile1 ∈ String, pszFile2 ∈ String, achPath ∈ Array(0..255) inout) (r ∈ minwindef.INT) where nulfree(pszFile1) && nulfree(pszFile2) && len(achPath) >= 260 { host expr call PathCommonPrefixA stdcall lib "shlwapi" }
+    pub fn PathFileExistsA(pszPath ∈ String) (r ∈ minwindef.BOOL) where nulfree(pszPath) { host expr call PathFileExistsA stdcall lib "shlwapi" }
+    pub fn PathFindOnPathA(pszPath ∈ Array(0..255) inout, ppszOtherDirs ∈ Option(ptr)) (r ∈ minwindef.BOOL) where len(pszPath) >= 260 { host expr call PathFindOnPathA stdcall lib "shlwapi" }
+    pub fn PathIsLFNFileSpecA(pszName ∈ String) (r ∈ minwindef.BOOL) where nulfree(pszName) { host expr call PathIsLFNFileSpecA stdcall lib "shlwapi" }
+    pub fn PathGetCharTypeA(ch ∈ minwindef.UCHAR) (r ∈ minwindef.UINT) { host expr call PathGetCharTypeA stdcall lib "shlwapi" }
+    pub fn PathGetDriveNumberA(pszPath ∈ String) (r ∈ minwindef.INT) where nulfree(pszPath) { host expr call PathGetDriveNumberA stdcall lib "shlwapi" }
+    pub fn PathIsDirectoryA(pszPath ∈ String) (r ∈ minwindef.BOOL) where nulfree(pszPath) { host expr call PathIsDirectoryA stdcall lib "shlwapi" }
+    pub fn PathIsDirectoryEmptyA(pszPath ∈ String) (r ∈ minwindef.BOOL) where nulfree(pszPath) { host expr call PathIsDirectoryEmptyA stdcall lib "shlwapi" }
+    pub fn PathIsFileSpecA(pszPath ∈ String) (r ∈ minwindef.BOOL) where nulfree(pszPath) { host expr call PathIsFileSpecA stdcall lib "shlwapi" }
+    pub fn PathIsPrefixA(pszPrefix ∈ String, pszPath ∈ String) (r ∈ minwindef.BOOL) where nulfree(pszPrefix) && nulfree(pszPath) { host expr call PathIsPrefixA stdcall lib "shlwapi" }
+    pub fn PathIsRelativeA(pszPath ∈ String) (r ∈ minwindef.BOOL) where nulfree(pszPath) { host expr call PathIsRelativeA stdcall lib "shlwapi" }
+    pub fn PathIsRootA(pszPath ∈ String) (r ∈ minwindef.BOOL) where nulfree(pszPath) { host expr call PathIsRootA stdcall lib "shlwapi" }
+    pub fn PathIsSameRootA(pszPath1 ∈ String, pszPath2 ∈ String) (r ∈ minwindef.BOOL) where nulfree(pszPath1) && nulfree(pszPath2) { host expr call PathIsSameRootA stdcall lib "shlwapi" }
+    pub fn PathIsUNCA(pszPath ∈ String) (r ∈ minwindef.BOOL) where nulfree(pszPath) { host expr call PathIsUNCA stdcall lib "shlwapi" }
+    pub fn PathIsNetworkPathA(pszPath ∈ String) (r ∈ minwindef.BOOL) where nulfree(pszPath) { host expr call PathIsNetworkPathA stdcall lib "shlwapi" }
+    pub fn PathIsUNCServerA(pszPath ∈ String) (r ∈ minwindef.BOOL) where nulfree(pszPath) { host expr call PathIsUNCServerA stdcall lib "shlwapi" }
+    pub fn PathIsUNCServerShareA(pszPath ∈ String) (r ∈ minwindef.BOOL) where nulfree(pszPath) { host expr call PathIsUNCServerShareA stdcall lib "shlwapi" }
+    pub fn PathIsContentTypeA(pszPath ∈ String, pszContentType ∈ String) (r ∈ minwindef.BOOL) where nulfree(pszPath) && nulfree(pszContentType) { host expr call PathIsContentTypeA stdcall lib "shlwapi" }
+    pub fn PathIsURLA(pszPath ∈ String) (r ∈ minwindef.BOOL) where nulfree(pszPath) { host expr call PathIsURLA stdcall lib "shlwapi" }
+    pub fn PathMakePrettyA(pszPath ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where len(pszPath) >= 1 && pszPath[len(pszPath)-1] == 0 { host expr call PathMakePrettyA stdcall lib "shlwapi" }
+    pub fn PathMatchSpecA(pszFile ∈ String, pszSpec ∈ String) (r ∈ minwindef.BOOL) where nulfree(pszFile) && nulfree(pszSpec) { host expr call PathMatchSpecA stdcall lib "shlwapi" }
+    pub fn PathMatchSpecExA(pszFile ∈ String, pszSpec ∈ String, dwFlags ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) where nulfree(pszFile) && nulfree(pszSpec) { host expr call PathMatchSpecExA stdcall lib "shlwapi" }
+    pub fn PathParseIconLocationA(pszIconFile ∈ Array(0..255) inout) (r ∈ minwindef.INT) where len(pszIconFile) >= 1 && pszIconFile[len(pszIconFile)-1] == 0 { host expr call PathParseIconLocationA stdcall lib "shlwapi" }
+    pub fn PathQuoteSpacesA(lpsz ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where len(lpsz) >= 260 { host expr call PathQuoteSpacesA stdcall lib "shlwapi" }
+    pub fn PathRelativePathToA(pszPath ∈ Array(0..255) inout, pszFrom ∈ String, dwAttrFrom ∈ minwindef.DWORD, pszTo ∈ String, dwAttrTo ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where len(pszPath) >= 260 && nulfree(pszFrom) && nulfree(pszTo) { host expr call PathRelativePathToA stdcall lib "shlwapi" }
+    pub fn PathRemoveArgsA(pszPath ∈ Array(0..255) inout) () where len(pszPath) >= 1 && pszPath[len(pszPath)-1] == 0 { host stmt call PathRemoveArgsA stdcall lib "shlwapi" }
+    pub fn PathRemoveBackslashA(pszPath ∈ Array(0..255) inout) (r ∈ winnt.LPSTR) where len(pszPath) >= 1 && pszPath[len(pszPath)-1] == 0 { host expr call PathRemoveBackslashA stdcall lib "shlwapi" }
+    pub fn PathRemoveBlanksA(pszPath ∈ Array(0..255) inout) () where len(pszPath) >= 1 && pszPath[len(pszPath)-1] == 0 { host stmt call PathRemoveBlanksA stdcall lib "shlwapi" }
+    pub fn PathRemoveExtensionA(pszPath ∈ Array(0..255) inout) () where len(pszPath) >= 1 && pszPath[len(pszPath)-1] == 0 { host stmt call PathRemoveExtensionA stdcall lib "shlwapi" }
+    pub fn PathRemoveFileSpecA(pszPath ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where len(pszPath) >= 1 && pszPath[len(pszPath)-1] == 0 { host expr call PathRemoveFileSpecA stdcall lib "shlwapi" }
+    pub fn PathRenameExtensionA(pszPath ∈ Array(0..255) inout, pszExt ∈ String) (r ∈ minwindef.BOOL) where len(pszPath) >= 260 && nulfree(pszExt) { host expr call PathRenameExtensionA stdcall lib "shlwapi" }
+    pub fn PathSearchAndQualifyA(pszPath ∈ String, pszBuf ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where nulfree(pszPath) && len(pszBuf) <= 2^32-1 { host expr call PathSearchAndQualifyA(pszPath, pszBuf, len(pszBuf)) stdcall lib "shlwapi" }
+    pub fn PathSetDlgItemPathA(hDlg ∈ windef.HWND, id ∈ minwindef.INT, pszPath ∈ String) () where nulfree(pszPath) { host stmt call PathSetDlgItemPathA stdcall lib "shlwapi" }
+    pub fn PathStripPathA(pszPath ∈ Array(0..255) inout) () where len(pszPath) >= 1 && pszPath[len(pszPath)-1] == 0 { host stmt call PathStripPathA stdcall lib "shlwapi" }
+    pub fn PathStripToRootA(pszPath ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where len(pszPath) >= 1 && pszPath[len(pszPath)-1] == 0 { host expr call PathStripToRootA stdcall lib "shlwapi" }
+    pub fn PathUnquoteSpacesA(lpsz ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where len(lpsz) >= 1 && lpsz[len(lpsz)-1] == 0 { host expr call PathUnquoteSpacesA stdcall lib "shlwapi" }
+    pub fn PathMakeSystemFolderA(pszPath ∈ String) (r ∈ minwindef.BOOL) where nulfree(pszPath) { host expr call PathMakeSystemFolderA stdcall lib "shlwapi" }
+    pub fn PathUnmakeSystemFolderA(pszPath ∈ String) (r ∈ minwindef.BOOL) where nulfree(pszPath) { host expr call PathUnmakeSystemFolderA stdcall lib "shlwapi" }
+    pub fn PathIsSystemFolderA(pszPath ∈ String, dwAttrb ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(pszPath) { host expr call PathIsSystemFolderA stdcall lib "shlwapi" }
+    pub fn PathIsSystemFolderA_null(dwAttrb ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call PathIsSystemFolderA(NULL, dwAttrb) stdcall lib "shlwapi" }
+    pub fn PathUndecorateA(pszPath ∈ Array(0..255) inout) () where len(pszPath) >= 1 && pszPath[len(pszPath)-1] == 0 { host stmt call PathUndecorateA stdcall lib "shlwapi" }
+    pub fn PathUnExpandEnvStringsA(pszPath ∈ String, pszBuf ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where nulfree(pszPath) && len(pszBuf) <= 2^32-1 { host expr call PathUnExpandEnvStringsA(pszPath, pszBuf, len(pszBuf)) stdcall lib "shlwapi" }
+    pub fn UrlCompareA(psz1 ∈ String, psz2 ∈ String, fIgnoreSlash ∈ minwindef.BOOL) (r ∈ minwindef.INT) where nulfree(psz1) && nulfree(psz2) { host expr call UrlCompareA stdcall lib "shlwapi" }
+    pub fn UrlCombineA(pszBase ∈ String, pszRelative ∈ String, pszCombined ∈ Array(0..255) inout, pcchCombined ∈ minwindef.DWORD inout, dwFlags ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) where nulfree(pszBase) && nulfree(pszRelative) && pcchCombined <= len(pszCombined) { host expr call UrlCombineA(pszBase, pszRelative, pszCombined, &pcchCombined, dwFlags) stdcall lib "shlwapi" }
+    pub fn UrlCanonicalizeA(pszUrl ∈ String, pszCanonicalized ∈ Array(0..255) inout, pcchCanonicalized ∈ minwindef.DWORD inout, dwFlags ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) where nulfree(pszUrl) && pcchCanonicalized <= len(pszCanonicalized) { host expr call UrlCanonicalizeA(pszUrl, pszCanonicalized, &pcchCanonicalized, dwFlags) stdcall lib "shlwapi" }
+    pub fn UrlIsOpaqueA(pszURL ∈ String) (r ∈ minwindef.BOOL) where nulfree(pszURL) { host expr call UrlIsOpaqueA stdcall lib "shlwapi" }
+    pub fn UrlIsNoHistoryA(pszURL ∈ String) (r ∈ minwindef.BOOL) where nulfree(pszURL) { host expr call UrlIsNoHistoryA stdcall lib "shlwapi" }
+    pub fn UrlIsA(pszUrl ∈ String, UrlIs ∈ URLIS) (r ∈ minwindef.BOOL) where nulfree(pszUrl) { host expr call UrlIsA stdcall lib "shlwapi" }
+    pub fn UrlUnescapeA(pszUrl ∈ Array(0..255) inout, pszUnescaped ∈ Array(0..255) inout, pcchUnescaped ∈ minwindef.DWORD inout, dwFlags ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) where len(pszUrl) >= 1 && pszUrl[len(pszUrl)-1] == 0 && pcchUnescaped <= len(pszUnescaped) { host expr call UrlUnescapeA(pszUrl, pszUnescaped, &pcchUnescaped, dwFlags) stdcall lib "shlwapi" }
+    pub fn UrlEscapeA(pszUrl ∈ String, pszEscaped ∈ Array(0..255) inout, pcchEscaped ∈ minwindef.DWORD inout, dwFlags ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) where nulfree(pszUrl) && pcchEscaped <= len(pszEscaped) { host expr call UrlEscapeA(pszUrl, pszEscaped, &pcchEscaped, dwFlags) stdcall lib "shlwapi" }
+    pub fn UrlCreateFromPathA(pszPath ∈ String, pszUrl ∈ Array(0..255) inout, pcchUrl ∈ minwindef.DWORD inout, dwFlags ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) where nulfree(pszPath) && pcchUrl <= len(pszUrl) { host expr call UrlCreateFromPathA(pszPath, pszUrl, &pcchUrl, dwFlags) stdcall lib "shlwapi" }
+    pub fn PathCreateFromUrlA(pszUrl ∈ String, pszPath ∈ Array(0..255) inout, pcchPath ∈ minwindef.DWORD inout, dwFlags ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) where nulfree(pszUrl) && pcchPath <= len(pszPath) { host expr call PathCreateFromUrlA(pszUrl, pszPath, &pcchPath, dwFlags) stdcall lib "shlwapi" }
+    pub fn UrlHashA(pszUrl ∈ String, pbHash ∈ Array(0..255) inout) (r ∈ winnt.HRESULT) where nulfree(pszUrl) && len(pbHash) <= 2^32-1 { host expr call UrlHashA(pszUrl, pbHash, len(pbHash)) stdcall lib "shlwapi" }
+    pub fn UrlGetPartA(pszIn ∈ String, pszOut ∈ Array(0..255) inout, pcchOut ∈ minwindef.DWORD inout, dwPart ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) where nulfree(pszIn) && pcchOut <= len(pszOut) { host expr call UrlGetPartA(pszIn, pszOut, &pcchOut, dwPart, dwFlags) stdcall lib "shlwapi" }
+    pub fn UrlApplySchemeA(pszIn ∈ String, pszOut ∈ Array(0..255) inout, pcchOut ∈ minwindef.DWORD inout, dwFlags ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) where nulfree(pszIn) && pcchOut <= len(pszOut) { host expr call UrlApplySchemeA(pszIn, pszOut, &pcchOut, dwFlags) stdcall lib "shlwapi" }
+    pub fn HashData(pbData ∈ Array(0..255), pbHash ∈ Array(0..255) inout) (r ∈ winnt.HRESULT) where len(pbData) <= 2^32-1 && len(pbHash) <= 2^32-1 ensure pbData' == pbData { host expr call HashData(pbData, len(pbData), pbHash, len(pbHash)) stdcall lib "shlwapi" }
+    pub fn ParseURLA(pcszURL ∈ String, ppu ∈ PARSEDURLA inout) (r ∈ winnt.HRESULT) where nulfree(pcszURL) { host expr call ParseURLA(pcszURL, &ppu) stdcall lib "shlwapi" }
+    pub fn SHDeleteEmptyKeyA(hkey ∈ minwindef.HKEY, pszSubKey ∈ String) (r ∈ winreg.LSTATUS) where nulfree(pszSubKey) { host expr call SHDeleteEmptyKeyA stdcall lib "shlwapi" }
+    pub fn SHDeleteEmptyKeyA_null(hkey ∈ minwindef.HKEY) (r ∈ winreg.LSTATUS) { host expr call SHDeleteEmptyKeyA(hkey, NULL) stdcall lib "shlwapi" }
+    pub fn SHDeleteKeyA(hkey ∈ minwindef.HKEY, pszSubKey ∈ String) (r ∈ winreg.LSTATUS) where nulfree(pszSubKey) { host expr call SHDeleteKeyA stdcall lib "shlwapi" }
+    pub fn SHDeleteKeyA_null(hkey ∈ minwindef.HKEY) (r ∈ winreg.LSTATUS) { host expr call SHDeleteKeyA(hkey, NULL) stdcall lib "shlwapi" }
+    pub fn SHRegDuplicateHKey(hkey ∈ minwindef.HKEY) (r ∈ Option(minwindef.HKEY)) { host expr call SHRegDuplicateHKey stdcall lib "shlwapi" niche NULL }
+    pub fn SHDeleteValueA(hkey ∈ minwindef.HKEY, pszSubKey ∈ String, pszValue ∈ String) (r ∈ winreg.LSTATUS) where nulfree(pszSubKey) && nulfree(pszValue) { host expr call SHDeleteValueA stdcall lib "shlwapi" }
+    pub fn SHDeleteValueA_null(hkey ∈ minwindef.HKEY, pszValue ∈ String) (r ∈ winreg.LSTATUS) where nulfree(pszValue) { host expr call SHDeleteValueA(hkey, NULL, pszValue) stdcall lib "shlwapi" }
+    pub fn SHGetValueA(hkey ∈ minwindef.HKEY, pszSubKey ∈ String, pszValue ∈ String, pvData ∈ Array(0..255) inout, pcbData ∈ minwindef.DWORD inout) (pdwType ∈ minwindef.DWORD, r ∈ winreg.LSTATUS) where nulfree(pszSubKey) && nulfree(pszValue) && pcbData <= len(pvData) { host expr call SHGetValueA(hkey, pszSubKey, pszValue, &pdwType, pvData, &pcbData) stdcall lib "shlwapi" }
+    pub fn SHGetValueA_null(hkey ∈ minwindef.HKEY, pvData ∈ Array(0..255) inout, pcbData ∈ minwindef.DWORD inout) (pdwType ∈ minwindef.DWORD, r ∈ winreg.LSTATUS) where pcbData <= len(pvData) { host expr call SHGetValueA(hkey, NULL, NULL, &pdwType, pvData, &pcbData) stdcall lib "shlwapi" }
+    pub fn SHSetValueA(hkey ∈ minwindef.HKEY, pszSubKey ∈ String, pszValue ∈ String, dwType ∈ minwindef.DWORD, pvData ∈ Array(0..255)) (r ∈ winreg.LSTATUS) where nulfree(pszSubKey) && nulfree(pszValue) && len(pvData) <= 2^32-1 ensure pvData' == pvData { host expr call SHSetValueA(hkey, pszSubKey, pszValue, dwType, pvData, len(pvData)) stdcall lib "shlwapi" }
+    pub fn SHSetValueA_null(hkey ∈ minwindef.HKEY, dwType ∈ minwindef.DWORD, pvData ∈ Array(0..255)) (r ∈ winreg.LSTATUS) where len(pvData) <= 2^32-1 ensure pvData' == pvData { host expr call SHSetValueA(hkey, NULL, NULL, dwType, pvData, len(pvData)) stdcall lib "shlwapi" }
+    pub fn SHRegGetValueA(hkey ∈ minwindef.HKEY, pszSubKey ∈ String, pszValue ∈ String, srrfFlags ∈ SRRF, pvData ∈ Array(0..255) inout, pcbData ∈ minwindef.DWORD inout) (pdwType ∈ minwindef.DWORD, r ∈ winreg.LSTATUS) where nulfree(pszSubKey) && nulfree(pszValue) && pcbData <= len(pvData) { host expr call SHRegGetValueA(hkey, pszSubKey, pszValue, srrfFlags, &pdwType, pvData, &pcbData) stdcall lib "shlwapi" }
+    pub fn SHRegGetValueA_null(hkey ∈ minwindef.HKEY, srrfFlags ∈ SRRF, pvData ∈ Array(0..255) inout, pcbData ∈ minwindef.DWORD inout) (pdwType ∈ minwindef.DWORD, r ∈ winreg.LSTATUS) where pcbData <= len(pvData) { host expr call SHRegGetValueA(hkey, NULL, NULL, srrfFlags, &pdwType, pvData, &pcbData) stdcall lib "shlwapi" }
+    pub fn SHQueryValueExA(hkey ∈ minwindef.HKEY, pszValue ∈ String, pvData ∈ Array(0..255) inout, pcbData ∈ minwindef.DWORD inout) (pdwType ∈ minwindef.DWORD, r ∈ winreg.LSTATUS) where nulfree(pszValue) && pcbData <= len(pvData) { host expr call SHQueryValueExA(hkey, pszValue, NULL, &pdwType, pvData, &pcbData) stdcall lib "shlwapi" }
+    pub fn SHQueryValueExA_null(hkey ∈ minwindef.HKEY, pvData ∈ Array(0..255) inout, pcbData ∈ minwindef.DWORD inout) (pdwType ∈ minwindef.DWORD, r ∈ winreg.LSTATUS) where pcbData <= len(pvData) { host expr call SHQueryValueExA(hkey, NULL, NULL, &pdwType, pvData, &pcbData) stdcall lib "shlwapi" }
+    pub fn SHEnumKeyExA(hkey ∈ minwindef.HKEY, dwIndex ∈ minwindef.DWORD, pszName ∈ Array(0..255) inout, pcchName ∈ minwindef.DWORD inout) (r ∈ winreg.LSTATUS) where pcchName <= len(pszName) { host expr call SHEnumKeyExA(hkey, dwIndex, pszName, &pcchName) stdcall lib "shlwapi" }
+    pub fn SHEnumValueA(hkey ∈ minwindef.HKEY, dwIndex ∈ minwindef.DWORD, pszValueName ∈ Array(0..255) inout, pcchValueName ∈ minwindef.DWORD inout, pvData ∈ Array(0..255) inout, pcbData ∈ minwindef.DWORD inout) (pdwType ∈ minwindef.DWORD, r ∈ winreg.LSTATUS) where pcchValueName <= len(pszValueName) && pcbData <= len(pvData) { host expr call SHEnumValueA(hkey, dwIndex, pszValueName, &pcchValueName, &pdwType, pvData, &pcbData) stdcall lib "shlwapi" }
+    pub fn SHQueryInfoKeyA(hkey ∈ minwindef.HKEY) (pcSubKeys ∈ minwindef.DWORD, pcchMaxSubKeyLen ∈ minwindef.DWORD, pcValues ∈ minwindef.DWORD, pcchMaxValueNameLen ∈ minwindef.DWORD, r ∈ winreg.LSTATUS) { host expr call SHQueryInfoKeyA(hkey, &pcSubKeys, &pcchMaxSubKeyLen, &pcValues, &pcchMaxValueNameLen) stdcall lib "shlwapi" }
+    pub fn SHCopyKeyA(hkeySrc ∈ minwindef.HKEY, pszSrcSubKey ∈ String, hkeyDest ∈ minwindef.HKEY, fReserved ∈ minwindef.DWORD) (r ∈ winreg.LSTATUS) where nulfree(pszSrcSubKey) && fReserved == 0 { host expr call SHCopyKeyA stdcall lib "shlwapi" }
+    pub fn SHCopyKeyA_null(hkeySrc ∈ minwindef.HKEY, hkeyDest ∈ minwindef.HKEY, fReserved ∈ minwindef.DWORD) (r ∈ winreg.LSTATUS) where fReserved == 0 { host expr call SHCopyKeyA(hkeySrc, NULL, hkeyDest, fReserved) stdcall lib "shlwapi" }
+    pub fn SHRegGetPathA(hKey ∈ minwindef.HKEY, pcszSubKey ∈ String, pcszValue ∈ String, pszPath ∈ Array(0..255) inout, dwFlags ∈ minwindef.DWORD) (r ∈ winreg.LSTATUS) where nulfree(pcszSubKey) && nulfree(pcszValue) && len(pszPath) >= 260 { host expr call SHRegGetPathA stdcall lib "shlwapi" }
+    pub fn SHRegGetPathA_null(hKey ∈ minwindef.HKEY, pszPath ∈ Array(0..255) inout, dwFlags ∈ minwindef.DWORD) (r ∈ winreg.LSTATUS) where len(pszPath) >= 260 { host expr call SHRegGetPathA(hKey, NULL, NULL, pszPath, dwFlags) stdcall lib "shlwapi" }
+    pub fn SHRegSetPathA(hKey ∈ minwindef.HKEY, pcszSubKey ∈ String, pcszValue ∈ String, pcszPath ∈ String, dwFlags ∈ minwindef.DWORD) (r ∈ winreg.LSTATUS) where nulfree(pcszSubKey) && nulfree(pcszValue) && nulfree(pcszPath) { host expr call SHRegSetPathA stdcall lib "shlwapi" }
+    pub fn SHRegSetPathA_null(hKey ∈ minwindef.HKEY, pcszPath ∈ String, dwFlags ∈ minwindef.DWORD) (r ∈ winreg.LSTATUS) where nulfree(pcszPath) { host expr call SHRegSetPathA(hKey, NULL, NULL, pcszPath, dwFlags) stdcall lib "shlwapi" }
+    pub fn SHRegCreateUSKeyA(pszPath ∈ String, samDesired ∈ winreg.REGSAM, hRelativeUSKey ∈ Option(HUSKEY), dwFlags ∈ minwindef.DWORD) (phNewUSKey ∈ Option(HUSKEY), r ∈ winreg.LSTATUS) where nulfree(pszPath) { host expr call SHRegCreateUSKeyA(pszPath, samDesired, hRelativeUSKey, &phNewUSKey, dwFlags) stdcall lib "shlwapi" }
+    pub fn SHRegOpenUSKeyA(pszPath ∈ String, samDesired ∈ winreg.REGSAM, hRelativeUSKey ∈ Option(HUSKEY), fIgnoreHKCU ∈ minwindef.BOOL) (phNewUSKey ∈ Option(HUSKEY), r ∈ winreg.LSTATUS) where nulfree(pszPath) { host expr call SHRegOpenUSKeyA(pszPath, samDesired, hRelativeUSKey, &phNewUSKey, fIgnoreHKCU) stdcall lib "shlwapi" }
+    pub fn SHRegQueryUSValueA(hUSKey ∈ HUSKEY, pszValue ∈ String, pdwType ∈ Option(ptr), pvData ∈ Array(0..255) inout, pcbData ∈ minwindef.DWORD inout, fIgnoreHKCU ∈ minwindef.BOOL, pvDefaultData ∈ Array(0..255)) (r ∈ winreg.LSTATUS) where nulfree(pszValue) && pcbData <= len(pvData) && len(pvDefaultData) <= 2^32-1 ensure pvDefaultData' == pvDefaultData { host expr call SHRegQueryUSValueA(hUSKey, pszValue, pdwType, pvData, &pcbData, fIgnoreHKCU, pvDefaultData, len(pvDefaultData)) stdcall lib "shlwapi" }
+    pub fn SHRegQueryUSValueA_null(hUSKey ∈ HUSKEY, pdwType ∈ Option(ptr), pvData ∈ Array(0..255) inout, pcbData ∈ minwindef.DWORD inout, fIgnoreHKCU ∈ minwindef.BOOL, pvDefaultData ∈ Array(0..255)) (r ∈ winreg.LSTATUS) where pcbData <= len(pvData) && len(pvDefaultData) <= 2^32-1 ensure pvDefaultData' == pvDefaultData { host expr call SHRegQueryUSValueA(hUSKey, NULL, pdwType, pvData, &pcbData, fIgnoreHKCU, pvDefaultData, len(pvDefaultData)) stdcall lib "shlwapi" }
+    pub fn SHRegQueryUSValueA_pdwType(hUSKey ∈ HUSKEY, pszValue ∈ String, pdwType ∈ minwindef.DWORD inout, pvData ∈ Array(0..255) inout, pcbData ∈ minwindef.DWORD inout, fIgnoreHKCU ∈ minwindef.BOOL, pvDefaultData ∈ Array(0..255)) (r ∈ winreg.LSTATUS) where nulfree(pszValue) && pcbData <= len(pvData) && len(pvDefaultData) <= 2^32-1 ensure pvDefaultData' == pvDefaultData { host expr call SHRegQueryUSValueA(hUSKey, pszValue, &pdwType, pvData, &pcbData, fIgnoreHKCU, pvDefaultData, len(pvDefaultData)) stdcall lib "shlwapi" }
+    pub fn SHRegWriteUSValueA(hUSKey ∈ HUSKEY, pszValue ∈ String, dwType ∈ minwindef.DWORD, pvData ∈ Array(0..255), dwFlags ∈ minwindef.DWORD) (r ∈ winreg.LSTATUS) where nulfree(pszValue) && len(pvData) <= 2^32-1 ensure pvData' == pvData { host expr call SHRegWriteUSValueA(hUSKey, pszValue, dwType, pvData, len(pvData), dwFlags) stdcall lib "shlwapi" }
+    pub fn SHRegDeleteUSValueA(hUSKey ∈ HUSKEY, pszValue ∈ String, delRegFlags ∈ SHREGDEL_FLAGS) (r ∈ winreg.LSTATUS) where nulfree(pszValue) { host expr call SHRegDeleteUSValueA stdcall lib "shlwapi" }
+    pub fn SHRegDeleteEmptyUSKeyA(hUSKey ∈ HUSKEY, pszSubKey ∈ String, delRegFlags ∈ SHREGDEL_FLAGS) (r ∈ winreg.LSTATUS) where nulfree(pszSubKey) { host expr call SHRegDeleteEmptyUSKeyA stdcall lib "shlwapi" }
+    pub fn SHRegEnumUSKeyA(hUSKey ∈ HUSKEY, dwIndex ∈ minwindef.DWORD, pszName ∈ Array(0..255) inout, pcchName ∈ minwindef.DWORD inout, enumRegFlags ∈ SHREGENUM_FLAGS) (r ∈ winreg.LSTATUS) where pcchName <= len(pszName) { host expr call SHRegEnumUSKeyA(hUSKey, dwIndex, pszName, &pcchName, enumRegFlags) stdcall lib "shlwapi" }
+    pub fn SHRegEnumUSValueA(hUSkey ∈ HUSKEY, dwIndex ∈ minwindef.DWORD, pszValueName ∈ Array(0..255) inout, pcchValueName ∈ minwindef.DWORD inout, pvData ∈ Array(0..255) inout, pcbData ∈ minwindef.DWORD inout, enumRegFlags ∈ SHREGENUM_FLAGS) (pdwType ∈ minwindef.DWORD, r ∈ winreg.LSTATUS) where pcchValueName <= len(pszValueName) && pcbData <= len(pvData) { host expr call SHRegEnumUSValueA(hUSkey, dwIndex, pszValueName, &pcchValueName, &pdwType, pvData, &pcbData, enumRegFlags) stdcall lib "shlwapi" }
+    pub fn SHRegQueryInfoUSKeyA(hUSKey ∈ HUSKEY, enumRegFlags ∈ SHREGENUM_FLAGS) (pcSubKeys ∈ minwindef.DWORD, pcchMaxSubKeyLen ∈ minwindef.DWORD, pcValues ∈ minwindef.DWORD, pcchMaxValueNameLen ∈ minwindef.DWORD, r ∈ winreg.LSTATUS) { host expr call SHRegQueryInfoUSKeyA(hUSKey, &pcSubKeys, &pcchMaxSubKeyLen, &pcValues, &pcchMaxValueNameLen, enumRegFlags) stdcall lib "shlwapi" }
+    pub fn SHRegCloseUSKey(hUSKey ∈ HUSKEY) (r ∈ winreg.LSTATUS) { host expr call SHRegCloseUSKey stdcall lib "shlwapi" }
+    pub fn SHRegGetUSValueA(pszSubKey ∈ String, pszValue ∈ String, pdwType ∈ Option(ptr), pvData ∈ Array(0..255) inout, pcbData ∈ minwindef.DWORD inout, fIgnoreHKCU ∈ minwindef.BOOL, pvDefaultData ∈ Array(0..255)) (r ∈ winreg.LSTATUS) where nulfree(pszSubKey) && nulfree(pszValue) && pcbData <= len(pvData) && len(pvDefaultData) <= 2^32-1 ensure pvDefaultData' == pvDefaultData { host expr call SHRegGetUSValueA(pszSubKey, pszValue, pdwType, pvData, &pcbData, fIgnoreHKCU, pvDefaultData, len(pvDefaultData)) stdcall lib "shlwapi" }
+    pub fn SHRegGetUSValueA_null(pszSubKey ∈ String, pdwType ∈ Option(ptr), pvData ∈ Array(0..255) inout, pcbData ∈ minwindef.DWORD inout, fIgnoreHKCU ∈ minwindef.BOOL, pvDefaultData ∈ Array(0..255)) (r ∈ winreg.LSTATUS) where nulfree(pszSubKey) && pcbData <= len(pvData) && len(pvDefaultData) <= 2^32-1 ensure pvDefaultData' == pvDefaultData { host expr call SHRegGetUSValueA(pszSubKey, NULL, pdwType, pvData, &pcbData, fIgnoreHKCU, pvDefaultData, len(pvDefaultData)) stdcall lib "shlwapi" }
+    pub fn SHRegGetUSValueA_pdwType(pszSubKey ∈ String, pszValue ∈ String, pdwType ∈ minwindef.DWORD inout, pvData ∈ Array(0..255) inout, pcbData ∈ minwindef.DWORD inout, fIgnoreHKCU ∈ minwindef.BOOL, pvDefaultData ∈ Array(0..255)) (r ∈ winreg.LSTATUS) where nulfree(pszSubKey) && nulfree(pszValue) && pcbData <= len(pvData) && len(pvDefaultData) <= 2^32-1 ensure pvDefaultData' == pvDefaultData { host expr call SHRegGetUSValueA(pszSubKey, pszValue, &pdwType, pvData, &pcbData, fIgnoreHKCU, pvDefaultData, len(pvDefaultData)) stdcall lib "shlwapi" }
+    pub fn SHRegSetUSValueA(pszSubKey ∈ String, pszValue ∈ String, dwType ∈ minwindef.DWORD, pvData ∈ Array(0..255), dwFlags ∈ minwindef.DWORD) (r ∈ winreg.LSTATUS) where nulfree(pszSubKey) && nulfree(pszValue) && len(pvData) <= 2^32-1 ensure pvData' == pvData { host expr call SHRegSetUSValueA(pszSubKey, pszValue, dwType, pvData, len(pvData), dwFlags) stdcall lib "shlwapi" }
+    pub fn SHRegGetIntW(hk ∈ minwindef.HKEY, pwzKey ∈ Option(ptr), iDefault ∈ minwindef.INT) (r ∈ minwindef.INT) { host expr call SHRegGetIntW stdcall lib "shlwapi" }
+    pub fn SHRegGetBoolUSValueA(pszSubKey ∈ String, pszValue ∈ String, fIgnoreHKCU ∈ minwindef.BOOL, fDefault ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) where nulfree(pszSubKey) && nulfree(pszValue) { host expr call SHRegGetBoolUSValueA stdcall lib "shlwapi" }
+    pub fn SHRegGetBoolUSValueA_null(pszSubKey ∈ String, fIgnoreHKCU ∈ minwindef.BOOL, fDefault ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) where nulfree(pszSubKey) { host expr call SHRegGetBoolUSValueA(pszSubKey, NULL, fIgnoreHKCU, fDefault) stdcall lib "shlwapi" }
+    pub fn AssocQueryStringA(flags ∈ ASSOCF, str ∈ ASSOCSTR, pszAssoc ∈ String, pszExtra ∈ String, pszOut ∈ Array(0..255) inout, pcchOut ∈ minwindef.DWORD inout) (r ∈ winnt.HRESULT) where nulfree(pszAssoc) && nulfree(pszExtra) && pcchOut <= len(pszOut) { host expr call AssocQueryStringA(flags, str, pszAssoc, pszExtra, pszOut, &pcchOut) stdcall lib "shlwapi" }
+    pub fn AssocQueryStringA_null(flags ∈ ASSOCF, str ∈ ASSOCSTR, pszAssoc ∈ String, pszOut ∈ Array(0..255) inout, pcchOut ∈ minwindef.DWORD inout) (r ∈ winnt.HRESULT) where nulfree(pszAssoc) && pcchOut <= len(pszOut) { host expr call AssocQueryStringA(flags, str, pszAssoc, NULL, pszOut, &pcchOut) stdcall lib "shlwapi" }
+    pub fn AssocQueryStringByKeyA(flags ∈ ASSOCF, str ∈ ASSOCSTR, hkAssoc ∈ minwindef.HKEY, pszExtra ∈ String, pszOut ∈ Array(0..255) inout, pcchOut ∈ minwindef.DWORD inout) (r ∈ winnt.HRESULT) where nulfree(pszExtra) && pcchOut <= len(pszOut) { host expr call AssocQueryStringByKeyA(flags, str, hkAssoc, pszExtra, pszOut, &pcchOut) stdcall lib "shlwapi" }
+    pub fn AssocQueryStringByKeyA_null(flags ∈ ASSOCF, str ∈ ASSOCSTR, hkAssoc ∈ minwindef.HKEY, pszOut ∈ Array(0..255) inout, pcchOut ∈ minwindef.DWORD inout) (r ∈ winnt.HRESULT) where pcchOut <= len(pszOut) { host expr call AssocQueryStringByKeyA(flags, str, hkAssoc, NULL, pszOut, &pcchOut) stdcall lib "shlwapi" }
+    pub fn AssocQueryKeyA(flags ∈ ASSOCF, key ∈ ASSOCKEY, pszAssoc ∈ String, pszExtra ∈ String) (phkeyOut ∈ Option(minwindef.HKEY), r ∈ winnt.HRESULT) where nulfree(pszAssoc) && nulfree(pszExtra) { host expr call AssocQueryKeyA(flags, key, pszAssoc, pszExtra, &phkeyOut) stdcall lib "shlwapi" }
+    pub fn AssocQueryKeyA_null(flags ∈ ASSOCF, key ∈ ASSOCKEY, pszAssoc ∈ String) (phkeyOut ∈ Option(minwindef.HKEY), r ∈ winnt.HRESULT) where nulfree(pszAssoc) { host expr call AssocQueryKeyA(flags, key, pszAssoc, NULL, &phkeyOut) stdcall lib "shlwapi" }
+    pub fn GetAcceptLanguagesA(pszLanguages ∈ Array(0..255) inout, pcchLanguages ∈ minwindef.DWORD inout) (r ∈ winnt.HRESULT) where pcchLanguages <= len(pszLanguages) { host expr call GetAcceptLanguagesA(pszLanguages, &pcchLanguages) stdcall lib "shlwapi" }
+    pub fn IUnknown_AtomicRelease(ppunk ∈ Option(ptr)) () { host stmt call IUnknown_AtomicRelease stdcall lib "shlwapi" }
+    pub fn SHFormatDateTimeA(pft ∈ minwindef.FILETIME, pdwFlags ∈ Option(ptr), pszBuf ∈ Array(0..255) inout) (r ∈ minwindef.INT) where len(pszBuf) <= 2^32-1 { host expr call SHFormatDateTimeA(&pft, pdwFlags, pszBuf, len(pszBuf)) stdcall lib "shlwapi" }
+    pub fn SHFormatDateTimeA_pdwFlags(pft ∈ minwindef.FILETIME, pdwFlags ∈ minwindef.DWORD inout, pszBuf ∈ Array(0..255) inout) (r ∈ minwindef.INT) where len(pszBuf) <= 2^32-1 { host expr call SHFormatDateTimeA(&pft, &pdwFlags, pszBuf, len(pszBuf)) stdcall lib "shlwapi" }
+    pub fn SHAnsiToAnsi(pszSrc ∈ String, pszDst ∈ Array(0..255) inout) (r ∈ minwindef.INT) where nulfree(pszSrc) && len(pszDst) <= 2^31-1 { host expr call SHAnsiToAnsi(pszSrc, pszDst, len(pszDst)) stdcall lib "shlwapi" }
+    pub fn SHMessageBoxCheckA(hwnd ∈ Option(windef.HWND), pszText ∈ String, pszCaption ∈ String, uType ∈ minwindef.UINT, iDefault ∈ minwindef.INT, pszRegVal ∈ String) (r ∈ minwindef.INT) where nulfree(pszText) && nulfree(pszCaption) && nulfree(pszRegVal) { host expr call SHMessageBoxCheckA stdcall lib "shlwapi" }
+    pub fn SHSendMessageBroadcastA(uMsg ∈ minwindef.UINT, wParam ∈ minwindef.WPARAM, lParam ∈ minwindef.LPARAM) (r ∈ minwindef.LRESULT) { host expr call SHSendMessageBroadcastA stdcall lib "shlwapi" }
+    pub fn SHStripMneumonicA(pszMenu ∈ Array(0..255) inout) (r ∈ winnt.CHAR) where len(pszMenu) >= 1 && pszMenu[len(pszMenu)-1] == 0 { host expr call SHStripMneumonicA stdcall lib "shlwapi" }
+    pub fn IsOS(dwOS ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call IsOS stdcall lib "shlwapi" }
+    pub fn SHAllocShared(pvData ∈ Array(0..255), dwProcessId ∈ minwindef.DWORD) (r ∈ Option(winnt.HANDLE)) where len(pvData) <= 2^32-1 ensure pvData' == pvData { host expr call SHAllocShared(pvData, len(pvData), dwProcessId) stdcall lib "shlwapi" niche NULL }
+    pub fn SHFreeShared(hData ∈ winnt.HANDLE, dwProcessId ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call SHFreeShared stdcall lib "shlwapi" }
+    pub fn WhichPlatform() (r ∈ minwindef.UINT) { host expr call WhichPlatform stdcall lib "shlwapi" }
+    pub fn SHIsLowMemoryMachine(dwType ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call SHIsLowMemoryMachine stdcall lib "shlwapi" }
+    pub fn GetMenuPosFromID(hmenu ∈ windef.HMENU, id ∈ minwindef.UINT) (r ∈ minwindef.INT) { host expr call GetMenuPosFromID stdcall lib "shlwapi" }
+    pub fn SHGetInverseCMAP(pbMap ∈ Array(0..255) inout) (r ∈ winnt.HRESULT) where len(pbMap) <= 2^32-1 { host expr call SHGetInverseCMAP(pbMap, len(pbMap)) stdcall lib "shlwapi" }
+    pub fn SHAutoComplete(hwndEdit ∈ windef.HWND, dwFlags ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) { host expr call SHAutoComplete stdcall lib "shlwapi" }
+    pub fn SHSetThreadRef(punk ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call SHSetThreadRef stdcall lib "shlwapi" }
+    pub fn SHSkipJunction(pbc ∈ Option(ptr), pclsid ∈ guiddef.GUID) (r ∈ minwindef.BOOL) { host expr call SHSkipJunction(pbc, &pclsid) stdcall lib "shlwapi" }
+    pub fn SHReleaseThreadRef() (r ∈ winnt.HRESULT) { host expr call SHReleaseThreadRef stdcall lib "shlwapi" }
+    pub fn SHCreateShellPalette(hdc ∈ Option(windef.HDC)) (r ∈ Option(windef.HPALETTE)) { host expr call SHCreateShellPalette stdcall lib "shlwapi" niche NULL }
+    pub fn ColorRGBToHLS(clrRGB ∈ windef.COLORREF) (pwHue ∈ minwindef.WORD, pwLuminance ∈ minwindef.WORD, pwSaturation ∈ minwindef.WORD) { host stmt call ColorRGBToHLS(clrRGB, &pwHue, &pwLuminance, &pwSaturation) stdcall lib "shlwapi" }
+    pub fn ColorHLSToRGB(wHue ∈ minwindef.WORD, wLuminance ∈ minwindef.WORD, wSaturation ∈ minwindef.WORD) (r ∈ windef.COLORREF) { host expr call ColorHLSToRGB stdcall lib "shlwapi" }
+    pub fn ColorAdjustLuma(clrRGB ∈ windef.COLORREF, n ∈ minwindef.INT, fScale ∈ minwindef.BOOL) (r ∈ windef.COLORREF) { host expr call ColorAdjustLuma stdcall lib "shlwapi" }
+    pub fn IsInternetESCEnabled() (r ∈ minwindef.BOOL) { host expr call IsInternetESCEnabled stdcall lib "shlwapi" }
+    pub STIF_DEFAULT = 0
+    pub STIF_SUPPORT_HEX = 1
+    pub GCT_INVALID = 0
+    pub GCT_LFNCHAR = 1
+    pub GCT_SHORTCHAR = 2
+    pub GCT_WILD = 4
+    pub GCT_SEPARATOR = 8
+    pub PMSF_NORMAL = 0
+    pub PMSF_MULTIPLE = 1
+    pub PMSF_DONT_STRIP_SPACES = 65536
+    pub URL_UNESCAPE = 268435456
+    pub URL_ESCAPE_UNSAFE = 536870912
+    pub URL_PLUGGABLE_PROTOCOL = 1073741824
+    pub URL_WININET_COMPATIBILITY = 2147483648
+    pub URL_DONT_ESCAPE_EXTRA_INFO = 33554432
+    pub URL_DONT_UNESCAPE_EXTRA_INFO = 33554432
+    pub URL_BROWSER_MODE = 33554432
+    pub URL_ESCAPE_SPACES_ONLY = 67108864
+    pub URL_DONT_SIMPLIFY = 134217728
+    pub URL_NO_META = 134217728
+    pub URL_UNESCAPE_INPLACE = 1048576
+    pub URL_CONVERT_IF_DOSPATH = 2097152
+    pub URL_UNESCAPE_HIGH_ANSI_ONLY = 4194304
+    pub URL_INTERNAL_PATH = 8388608
+    pub URL_FILE_USE_PATHURL = 65536
+    pub URL_DONT_UNESCAPE = 131072
+    pub URL_ESCAPE_AS_UTF8 = 262144
+    pub URL_UNESCAPE_AS_UTF8 = 262144
+    pub URL_ESCAPE_ASCII_URI_COMPONENT = 524288
+    pub URL_ESCAPE_URI_COMPONENT = 786432
+    pub URL_UNESCAPE_URI_COMPONENT = 262144
+    pub URL_ESCAPE_PERCENT = 4096
+    pub URL_ESCAPE_SEGMENT_ONLY = 8192
+    pub URL_PARTFLAG_KEEPSCHEME = 1
+    pub URL_APPLY_DEFAULT = 1
+    pub URL_APPLY_GUESSSCHEME = 2
+    pub URL_APPLY_GUESSFILE = 4
+    pub URL_APPLY_FORCEAPPLY = 8
+    pub SRRF_RT_REG_NONE = 1
+    pub SRRF_RT_REG_SZ = 2
+    pub SRRF_RT_REG_EXPAND_SZ = 4
+    pub SRRF_RT_REG_BINARY = 8
+    pub SRRF_RT_REG_DWORD = 16
+    pub SRRF_RT_REG_MULTI_SZ = 32
+    pub SRRF_RT_REG_QWORD = 64
+    pub SRRF_RT_DWORD = 24
+    pub SRRF_RT_QWORD = 72
+    pub SRRF_RT_ANY = 65535
+    pub SRRF_RM_ANY = 0
+    pub SRRF_RM_NORMAL = 65536
+    pub SRRF_RM_SAFE = 131072
+    pub SRRF_RM_SAFENETWORK = 262144
+    pub SRRF_NOEXPAND = 268435456
+    pub SRRF_ZEROONFAILURE = 536870912
+    pub SRRF_NOVIRT = 1073741824
+    pub SHREGSET_HKCU = 1
+    pub SHREGSET_FORCE_HKCU = 2
+    pub SHREGSET_HKLM = 4
+    pub SHREGSET_FORCE_HKLM = 8
+    pub SHREGSET_DEFAULT = 6
+    pub SHGVSPB_PERUSER = 1
+    pub SHGVSPB_ALLUSERS = 2
+    pub SHGVSPB_PERFOLDER = 4
+    pub SHGVSPB_ALLFOLDERS = 8
+    pub SHGVSPB_INHERIT = 16
+    pub SHGVSPB_ROAM = 32
+    pub SHGVSPB_NOAUTODEFAULTS = 2147483648
+    pub SHGVSPB_FOLDER = 5
+    pub SHGVSPB_FOLDERNODEFAULTS = 2147483653
+    pub SHGVSPB_USERDEFAULTS = 9
+    pub SHGVSPB_GLOBALDEFAULTS = 10
+    pub FDTF_SHORTTIME = 1
+    pub FDTF_SHORTDATE = 2
+    pub FDTF_DEFAULT = 3
+    pub FDTF_LONGDATE = 4
+    pub FDTF_LONGTIME = 8
+    pub FDTF_RELATIVE = 16
+    pub FDTF_LTRDATE = 256
+    pub FDTF_RTLDATE = 512
+    pub FDTF_NOAUTOREADINGORDER = 1024
+    pub OS_WINDOWS = 0
+    pub OS_NT = 1
+    pub OS_WIN95ORGREATER = 2
+    pub OS_NT4ORGREATER = 3
+    pub OS_WIN98ORGREATER = 5
+    pub OS_WIN98_GOLD = 6
+    pub OS_WIN2000ORGREATER = 7
+    pub OS_WIN2000PRO = 8
+    pub OS_WIN2000SERVER = 9
+    pub OS_WIN2000ADVSERVER = 10
+    pub OS_WIN2000DATACENTER = 11
+    pub OS_WIN2000TERMINAL = 12
+    pub OS_EMBEDDED = 13
+    pub OS_TERMINALCLIENT = 14
+    pub OS_TERMINALREMOTEADMIN = 15
+    pub OS_WIN95_GOLD = 16
+    pub OS_MEORGREATER = 17
+    pub OS_XPORGREATER = 18
+    pub OS_HOME = 19
+    pub OS_PROFESSIONAL = 20
+    pub OS_DATACENTER = 21
+    pub OS_ADVSERVER = 22
+    pub OS_SERVER = 23
+    pub OS_TERMINALSERVER = 24
+    pub OS_PERSONALTERMINALSERVER = 25
+    pub OS_FASTUSERSWITCHING = 26
+    pub OS_WELCOMELOGONUI = 27
+    pub OS_DOMAINMEMBER = 28
+    pub OS_ANYSERVER = 29
+    pub OS_WOW6432 = 30
+    pub OS_WEBSERVER = 31
+    pub OS_SMALLBUSINESSSERVER = 32
+    pub OS_TABLETPC = 33
+    pub OS_SERVERADMINUI = 34
+    pub OS_MEDIACENTER = 35
+    pub OS_APPLIANCE = 36
+    pub PLATFORM_UNKNOWN = 0
+    pub PLATFORM_IE3 = 1
+    pub PLATFORM_BROWSERONLY = 1
+    pub PLATFORM_INTEGRATED = 2
+    pub ILMM_IE4 = 0
+    pub SHACF_DEFAULT = 0
+    pub SHACF_FILESYSTEM = 1
+    pub SHACF_URLALL = 6
+    pub SHACF_URLHISTORY = 2
+    pub SHACF_URLMRU = 4
+    pub SHACF_USETAB = 8
+    pub SHACF_FILESYS_ONLY = 16
+    pub SHACF_FILESYS_DIRS = 32
+    pub SHACF_VIRTUAL_NAMESPACE = 64
+    pub SHACF_AUTOSUGGEST_FORCE_ON = 268435456
+    pub SHACF_AUTOSUGGEST_FORCE_OFF = 536870912
+    pub SHACF_AUTOAPPEND_FORCE_ON = 1073741824
+    pub SHACF_AUTOAPPEND_FORCE_OFF = 2147483648
+    pub DLLVER_PLATFORM_WINDOWS = 1
+    pub DLLVER_PLATFORM_NT = 2
+    pub DLLVER_MAJOR_MASK = 18446462598732840960
+    pub DLLVER_MINOR_MASK = 281470681743360
+    pub DLLVER_BUILD_MASK = 4294901760
+    pub DLLVER_QFE_MASK = 65535
+    pub SFBS_FLAGS_ROUND_TO_NEAREST_DISPLAYED_DIGIT = 1
+    pub SFBS_FLAGS_TRUNCATE_UNDISPLAYED_DECIMAL_DIGITS = 2
+    pub URL_SCHEME_INVALID = -1
+    pub URL_SCHEME_UNKNOWN = 0
+    pub URL_SCHEME_FTP = 1
+    pub URL_SCHEME_HTTP = 2
+    pub URL_SCHEME_GOPHER = 3
+    pub URL_SCHEME_MAILTO = 4
+    pub URL_SCHEME_NEWS = 5
+    pub URL_SCHEME_NNTP = 6
+    pub URL_SCHEME_TELNET = 7
+    pub URL_SCHEME_WAIS = 8
+    pub URL_SCHEME_FILE = 9
+    pub URL_SCHEME_MK = 10
+    pub URL_SCHEME_HTTPS = 11
+    pub URL_SCHEME_SHELL = 12
+    pub URL_SCHEME_SNEWS = 13
+    pub URL_SCHEME_LOCAL = 14
+    pub URL_SCHEME_JAVASCRIPT = 15
+    pub URL_SCHEME_VBSCRIPT = 16
+    pub URL_SCHEME_ABOUT = 17
+    pub URL_SCHEME_RES = 18
+    pub URL_SCHEME_MSSHELLROOTED = 19
+    pub URL_SCHEME_MSSHELLIDLIST = 20
+    pub URL_SCHEME_MSHELP = 21
+    pub URL_SCHEME_MSSHELLDEVICE = 22
+    pub URL_SCHEME_WILDCARD = 23
+    pub URL_SCHEME_SEARCH_MS = 24
+    pub URL_SCHEME_SEARCH = 25
+    pub URL_SCHEME_KNOWNFOLDER = 26
+    pub URL_SCHEME_MAXVALUE = 27
+    pub URL_PART_NONE = 0
+    pub URL_PART_SCHEME = 1
+    pub URL_PART_HOSTNAME = 2
+    pub URL_PART_USERNAME = 3
+    pub URL_PART_PASSWORD = 4
+    pub URL_PART_PORT = 5
+    pub URL_PART_QUERY = 6
+    pub URLIS_URL = 0
+    pub URLIS_OPAQUE = 1
+    pub URLIS_NOHISTORY = 2
+    pub URLIS_FILEURL = 3
+    pub URLIS_APPLIABLE = 4
+    pub URLIS_DIRECTORY = 5
+    pub URLIS_HASQUERY = 6
+    pub SHREGDEL_DEFAULT = 0
+    pub SHREGDEL_HKCU = 1
+    pub SHREGDEL_HKLM = 16
+    pub SHREGDEL_BOTH = 17
+    pub SHREGENUM_DEFAULT = 0
+    pub SHREGENUM_HKCU = 1
+    pub SHREGENUM_HKLM = 16
+    pub SHREGENUM_BOTH = 17
+    pub ASSOCF_NONE = 0
+    pub ASSOCF_INIT_NOREMAPCLSID = 1
+    pub ASSOCF_INIT_BYEXENAME = 2
+    pub ASSOCF_OPEN_BYEXENAME = 2
+    pub ASSOCF_INIT_DEFAULTTOSTAR = 4
+    pub ASSOCF_INIT_DEFAULTTOFOLDER = 8
+    pub ASSOCF_NOUSERSETTINGS = 16
+    pub ASSOCF_NOTRUNCATE = 32
+    pub ASSOCF_VERIFY = 64
+    pub ASSOCF_REMAPRUNDLL = 128
+    pub ASSOCF_NOFIXUPS = 256
+    pub ASSOCF_IGNOREBASECLASS = 512
+    pub ASSOCF_INIT_IGNOREUNKNOWN = 1024
+    pub ASSOCF_INIT_FIXED_PROGID = 2048
+    pub ASSOCF_IS_PROTOCOL = 4096
+    pub ASSOCF_INIT_FOR_FILE = 8192
+    pub ASSOCF_IS_FULL_URI = 16384
+    pub ASSOCF_PER_MACHINE_ONLY = 32768
+    pub ASSOCF_APP_TO_APP = 65536
+    pub ASSOCSTR_COMMAND = 1
+    pub ASSOCSTR_EXECUTABLE = 2
+    pub ASSOCSTR_FRIENDLYDOCNAME = 3
+    pub ASSOCSTR_FRIENDLYAPPNAME = 4
+    pub ASSOCSTR_NOOPEN = 5
+    pub ASSOCSTR_SHELLNEWVALUE = 6
+    pub ASSOCSTR_DDECOMMAND = 7
+    pub ASSOCSTR_DDEIFEXEC = 8
+    pub ASSOCSTR_DDEAPPLICATION = 9
+    pub ASSOCSTR_DDETOPIC = 10
+    pub ASSOCSTR_INFOTIP = 11
+    pub ASSOCSTR_QUICKTIP = 12
+    pub ASSOCSTR_TILEINFO = 13
+    pub ASSOCSTR_CONTENTTYPE = 14
+    pub ASSOCSTR_DEFAULTICON = 15
+    pub ASSOCSTR_SHELLEXTENSION = 16
+    pub ASSOCSTR_DROPTARGET = 17
+    pub ASSOCSTR_DELEGATEEXECUTE = 18
+    pub ASSOCSTR_SUPPORTED_URI_PROTOCOLS = 19
+    pub ASSOCSTR_PROGID = 20
+    pub ASSOCSTR_APPID = 21
+    pub ASSOCSTR_APPPUBLISHER = 22
+    pub ASSOCSTR_APPICONREFERENCE = 23
+    pub ASSOCSTR_MAX = 24
+    pub ASSOCKEY_SHELLEXECCLASS = 1
+    pub ASSOCKEY_APP = 2
+    pub ASSOCKEY_CLASS = 3
+    pub ASSOCKEY_BASECLASS = 4
+    pub ASSOCKEY_MAX = 5
+    pub ASSOCDATA_MSIDESCRIPTOR = 1
+    pub ASSOCDATA_NOACTIVATEHANDLER = 2
+    pub ASSOCDATA_UNUSED1 = 3
+    pub ASSOCDATA_HASPERUSERASSOC = 4
+    pub ASSOCDATA_EDITFLAGS = 5
+    pub ASSOCDATA_VALUE = 6
+    pub ASSOCDATA_MAX = 7
+    pub ASSOCENUM_NONE = 0
+    pub FTA_None = 0
+    pub FTA_Exclude = 1
+    pub FTA_Show = 2
+    pub FTA_HasExtension = 4
+    pub FTA_NoEdit = 8
+    pub FTA_NoRemove = 16
+    pub FTA_NoNewVerb = 32
+    pub FTA_NoEditVerb = 64
+    pub FTA_NoRemoveVerb = 128
+    pub FTA_NoEditDesc = 256
+    pub FTA_NoEditIcon = 512
+    pub FTA_NoEditDflt = 1024
+    pub FTA_NoEditVerbCmd = 2048
+    pub FTA_NoEditVerbExe = 4096
+    pub FTA_NoDDE = 8192
+    pub FTA_NoEditMIME = 32768
+    pub FTA_OpenIsSafe = 65536
+    pub FTA_AlwaysUnsafe = 131072
+    pub FTA_NoRecentDocs = 1048576
+    pub FTA_SafeForElevation = 2097152
+    pub FTA_AlwaysUseDirectInvoke = 4194304
+    pub GLOBALCOUNTER_SEARCHMANAGER = 0
+    pub GLOBALCOUNTER_SEARCHOPTIONS = 1
+    pub GLOBALCOUNTER_FOLDERSETTINGSCHANGE = 2
+    pub GLOBALCOUNTER_RATINGS = 3
+    pub GLOBALCOUNTER_APPROVEDSITES = 4
+    pub GLOBALCOUNTER_RESTRICTIONS = 5
+    pub GLOBALCOUNTER_SHELLSETTINGSCHANGED = 6
+    pub GLOBALCOUNTER_SYSTEMPIDLCHANGE = 7
+    pub GLOBALCOUNTER_OVERLAYMANAGER = 8
+    pub GLOBALCOUNTER_QUERYASSOCIATIONS = 9
+    pub GLOBALCOUNTER_IESESSIONS = 10
+    pub GLOBALCOUNTER_IEONLY_SESSIONS = 11
+    pub GLOBALCOUNTER_APPLICATION_DESTINATIONS = 12
+    pub GLOBALCOUNTER_BITBUCKETNUMDELETERS = 14
+    pub GLOBALCOUNTER_RECYCLEDIRTYCOUNT_SHARES = 15
+    pub GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_A = 16
+    pub GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_B = 17
+    pub GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_C = 18
+    pub GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_D = 19
+    pub GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_E = 20
+    pub GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_F = 21
+    pub GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_G = 22
+    pub GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_H = 23
+    pub GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_I = 24
+    pub GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_J = 25
+    pub GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_K = 26
+    pub GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_L = 27
+    pub GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_M = 28
+    pub GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_N = 29
+    pub GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_O = 30
+    pub GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_P = 31
+    pub GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_Q = 32
+    pub GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_R = 33
+    pub GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_S = 34
+    pub GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_T = 35
+    pub GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_U = 36
+    pub GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_V = 37
+    pub GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_W = 38
+    pub GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_X = 39
+    pub GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_Y = 40
+    pub GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_Z = 41
+    pub GLOBALCOUNTER_RECYCLEBINENUM = 44
+    pub GLOBALCOUNTER_RECYCLEBINCORRUPTED = 45
+    pub GLOBALCOUNTER_RATINGS_STATECOUNTER = 46
+    pub GLOBALCOUNTER_PRIVATE_PROFILE_CACHE = 47
+    pub GLOBALCOUNTER_INTERNETTOOLBAR_LAYOUT = 48
+    pub GLOBALCOUNTER_FOLDERDEFINITION_CACHE = 49
+    pub GLOBALCOUNTER_COMMONPLACES_LIST_CACHE = 50
+    pub GLOBALCOUNTER_PRIVATE_PROFILE_CACHE_MACHINEWIDE = 51
+    pub GLOBALCOUNTER_ASSOCCHANGED = 52
+    pub GLOBALCOUNTER_APP_ITEMS_STATE_STORE_CACHE = 53
+    pub GLOBALCOUNTER_SETTINGSYNC_ENABLED = 54
+    pub GLOBALCOUNTER_APPSFOLDER_FILETYPEASSOCIATION_COUNTER = 55
+    pub GLOBALCOUNTER_USERINFOCHANGED = 56
+    pub GLOBALCOUNTER_SYNC_ENGINE_INFORMATION_CACHE_MACHINEWIDE = 57
+    pub GLOBALCOUNTER_BANNERS_DATAMODEL_CACHE_MACHINEWIDE = 58
+    pub GLOBALCOUNTER_MAXIMUMVALUE = 59
+    pub CTF_INSIST = 1
+    pub CTF_THREAD_REF = 2
+    pub CTF_PROCESS_REF = 4
+    pub CTF_COINIT_STA = 8
+    pub CTF_COINIT = 8
+    pub CTF_FREELIBANDEXIT = 16
+    pub CTF_REF_COUNTED = 32
+    pub CTF_WAIT_ALLOWCOM = 64
+    pub CTF_UNUSED = 128
+    pub CTF_INHERITWOW64 = 256
+    pub CTF_WAIT_NO_REENTRANCY = 512
+    pub CTF_KEYBOARD_LOCALE = 1024
+    pub CTF_OLEINITIALIZE = 2048
+    pub CTF_COINIT_MTA = 4096
+    pub CTF_NOADDREFLIB = 8192
+}
+// left out, STRRET: it holds a union no one member of which says it whole: StrRetToBSTR, StrRetToBufA, StrRetToStrA
+// left out, UTF-16 text: AssocGetPerceivedType, AssocIsDangerous, PathCreateFromUrlAlloc, SHAnsiToUnicode, SHCreateStreamOnFileEx, SHLoadIndirectString, SHRegGetValueFromHKCUHKLM, SHUnicodeToAnsi, SHUnicodeToUnicode, StrCatChainW, StrCatW, StrChrNIW, StrChrNW, StrCmpIW, StrCmpLogicalW, StrCmpW, StrCpyNW, StrCpyW, StrFormatByteSizeEx, StrStrNIW, StrStrNW, UrlFixupW
+// left out, a COM interface: ConnectToConnectionPoint, IStream_Copy, IStream_Read, IStream_ReadPidl, IStream_ReadStr, IStream_Reset, IStream_Size, IStream_Write, IStream_WritePidl, IStream_WriteStr, IUnknown_GetSite, IUnknown_GetWindow, IUnknown_SetSite
+// left out, a pointer to what the header does not say: QISearch, SHUnlockShared
+// left out, a pointer whose direction the header does not say: AssocCreate, IUnknown_QueryService, SHCreateStreamOnFileA, SHCreateThreadRef, SHGetThreadRef, SHGetViewStatePropertyBag, SHStrDupA
+// left out, a table of addresses: PathFindSuffixArrayA
+// left out, an address answered through a pointer: IUnknown_Set
+// left out, characters, and the header does not say where they end: wvnsprintfA
+// left out, it answers an address: PathFindExtensionA, PathFindFileNameA, PathFindNextComponentA, PathGetArgsA, PathSkipRootA, SHCreateMemStream, SHLockShared, SHOpenRegStream2A, SHOpenRegStreamA, StrChrA, StrChrIA, StrDupA, StrPBrkA, StrRChrA, StrRChrIA, StrRStrIA, StrStrA, StrStrIA, UrlGetLocationA
+// left out, it is given a function, and SAL does not say until when the host calls it: SHCreateThread, SHCreateThreadWithHandle
+// left out, it takes any number of arguments: wnsprintfA
+// left out, its DLL exports it by a number alone: SHGlobalCounterDecrement, SHGlobalCounterGetValue, SHGlobalCounterIncrement
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): AssocQueryKeyW, AssocQueryStringByKeyW, AssocQueryStringW, ChrCmpIW, GetAcceptLanguagesW, IntlStrEqWorkerW, IsCharSpaceW, ParseURLW, PathAddBackslashW, PathAddExtensionW, PathAppendW, PathBuildRootW, PathCanonicalizeW, PathCombineW, PathCommonPrefixW, PathCompactPathExW, PathCompactPathW, PathCreateFromUrlW, PathFileExistsW, PathFindExtensionW, PathFindFileNameW, PathFindNextComponentW, PathFindOnPathW, PathFindSuffixArrayW, PathGetArgsW, PathGetCharTypeW, PathGetDriveNumberW, PathIsContentTypeW, PathIsDirectoryEmptyW, PathIsDirectoryW, PathIsFileSpecW, PathIsLFNFileSpecW, PathIsNetworkPathW, PathIsPrefixW, PathIsRelativeW, PathIsRootW, PathIsSameRootW, PathIsSystemFolderW, PathIsUNCServerShareW, PathIsUNCServerW, PathIsUNCW, PathIsURLW, PathMakePrettyW, PathMakeSystemFolderW, PathMatchSpecExW, PathMatchSpecW, PathParseIconLocationW, PathQuoteSpacesW, PathRelativePathToW, PathRemoveArgsW, PathRemoveBackslashW, PathRemoveBlanksW, PathRemoveExtensionW, PathRemoveFileSpecW, PathRenameExtensionW, PathSearchAndQualifyW, PathSetDlgItemPathW, PathSkipRootW, PathStripPathW, PathStripToRootW, PathUnExpandEnvStringsW, PathUndecorateW, PathUnmakeSystemFolderW, PathUnquoteSpacesW, SHCopyKeyW, SHCreateStreamOnFileW, SHDeleteEmptyKeyW, SHDeleteKeyW, SHDeleteValueW, SHEnumKeyExW, SHEnumValueW, SHFormatDateTimeW, SHGetValueW, SHMessageBoxCheckW, SHOpenRegStream2W, SHOpenRegStreamW, SHQueryInfoKeyW, SHQueryValueExW, SHRegCreateUSKeyW, SHRegDeleteEmptyUSKeyW, SHRegDeleteUSValueW, SHRegEnumUSKeyW, SHRegEnumUSValueW, SHRegGetBoolUSValueW, SHRegGetPathW, SHRegGetUSValueW, SHRegGetValueW, SHRegOpenUSKeyW, SHRegQueryInfoUSKeyW, SHRegQueryUSValueW, SHRegSetPathW, SHRegSetUSValueW, SHRegWriteUSValueW, SHSendMessageBroadcastW, SHSetValueW, SHStrDupW, SHStripMneumonicW, StrCSpnIW, StrCSpnW, StrCatBuffW, StrChrIW, StrChrW, StrCmpCW, StrCmpICW, StrCmpNCW, StrCmpNICW, StrCmpNIW, StrCmpNW, StrDupW, StrFormatByteSizeW, StrFormatKBSizeW, StrFromTimeIntervalW, StrIsIntlEqualW, StrNCatW, StrPBrkW, StrRChrIW, StrRChrW, StrRStrIW, StrRetToBufW, StrRetToStrW, StrSpnW, StrStrIW, StrStrW, StrToInt64ExW, StrToIntExW, StrToIntW, StrTrimW, UrlApplySchemeW, UrlCanonicalizeW, UrlCombineW, UrlCompareW, UrlCreateFromPathW, UrlEscapeW, UrlGetLocationW, UrlGetPartW, UrlHashW, UrlIsNoHistoryW, UrlIsOpaqueW, UrlIsW, UrlUnescapeW, wnsprintfW, wvnsprintfW

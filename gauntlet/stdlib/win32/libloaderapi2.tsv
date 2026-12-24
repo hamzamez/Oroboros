@@ -1,0 +1,1 @@
+fn	QueryOptionalDelayLoadedAPI	dll=api-ms-win-core-libraryloader-l2-1-0 x86=16	__declspec(dllimport) BOOL __stdcall QueryOptionalDelayLoadedAPI(_In_ HMODULE hParentModule, _In_ LPCSTR lpDllName, _In_ LPCSTR lpProcName, _Reserved_ DWORD Reserved)

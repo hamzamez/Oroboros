@@ -1,0 +1,67 @@
+// usp10.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/usp10.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/usp10 {
+    use windows/minwindef
+    use windows/windef
+    use windows/winnt
+    pub fn ScriptLayout(cRuns ∈ minwindef.INT, pbLevel ∈ Array(0..255), piVisualToLogical ∈ Option(ptr), piLogicalToVisual ∈ Option(ptr)) (r ∈ winnt.HRESULT) where cRuns >= 0 && cRuns <= len(pbLevel) ensure pbLevel' == pbLevel { host expr call ScriptLayout stdcall lib "usp10" }
+    pub SCRIPT_UNDEFINED = 0
+    pub USP_E_SCRIPT_NOT_IN_FONT = -2147220992
+    pub SGCM_RTL = 1
+    pub SSA_PASSWORD = 1
+    pub SSA_TAB = 2
+    pub SSA_CLIP = 4
+    pub SSA_FIT = 8
+    pub SSA_DZWG = 16
+    pub SSA_FALLBACK = 32
+    pub SSA_BREAK = 64
+    pub SSA_GLYPHS = 128
+    pub SSA_RTL = 256
+    pub SSA_GCP = 512
+    pub SSA_HOTKEY = 1024
+    pub SSA_METAFILE = 2048
+    pub SSA_LINK = 4096
+    pub SSA_HIDEHOTKEY = 8192
+    pub SSA_HOTKEYONLY = 9216
+    pub SSA_FULLMEASURE = 67108864
+    pub SSA_LPKANSIFALLBACK = 134217728
+    pub SSA_PIDX = 268435456
+    pub SSA_LAYOUTRTL = 536870912
+    pub SSA_DONTGLYPH = 1073741824
+    pub SSA_NOKASHIDA = 2147483648
+    pub SIC_COMPLEX = 1
+    pub SIC_ASCIIDIGIT = 2
+    pub SIC_NEUTRAL = 4
+    pub SCRIPT_DIGITSUBSTITUTE_CONTEXT = 0
+    pub SCRIPT_DIGITSUBSTITUTE_NONE = 1
+    pub SCRIPT_DIGITSUBSTITUTE_NATIONAL = 2
+    pub SCRIPT_DIGITSUBSTITUTE_TRADITIONAL = 3
+    pub UNISCRIBE_OPENTYPE = 256
+    pub SCRIPT_TAG_UNKNOWN = 0
+    pub SCRIPT_JUSTIFY_NONE = 0
+    pub SCRIPT_JUSTIFY_ARABIC_BLANK = 1
+    pub SCRIPT_JUSTIFY_CHARACTER = 2
+    pub SCRIPT_JUSTIFY_RESERVED1 = 3
+    pub SCRIPT_JUSTIFY_BLANK = 4
+    pub SCRIPT_JUSTIFY_RESERVED2 = 5
+    pub SCRIPT_JUSTIFY_RESERVED3 = 6
+    pub SCRIPT_JUSTIFY_ARABIC_NORMAL = 7
+    pub SCRIPT_JUSTIFY_ARABIC_KASHIDA = 8
+    pub SCRIPT_JUSTIFY_ARABIC_ALEF = 9
+    pub SCRIPT_JUSTIFY_ARABIC_HA = 10
+    pub SCRIPT_JUSTIFY_ARABIC_RA = 11
+    pub SCRIPT_JUSTIFY_ARABIC_BA = 12
+    pub SCRIPT_JUSTIFY_ARABIC_BARA = 13
+    pub SCRIPT_JUSTIFY_ARABIC_SEEN = 14
+    pub SCRIPT_JUSTIFY_ARABIC_SEEN_M = 15
+}
+// left out, UTF-16 text: ScriptBreak, ScriptIsComplex, ScriptItemize, ScriptItemizeOpenType
+// left out, a pointer to what the header does not say: ScriptStringAnalyse, ScriptStringCPtoX, ScriptStringGetLogicalWidths, ScriptStringGetOrder, ScriptStringOut, ScriptStringValidate, ScriptStringXtoCP, ScriptString_pLogAttr, ScriptString_pSize, ScriptString_pcOutChars
+// left out, a pointer whose direction the header does not say: ScriptGetProperties
+// left out, a table of INT, and a C table here is of bytes: ScriptApplyLogicalWidth
+// left out, a table of SCRIPT_ANALYSIS, and a C table here is of bytes: ScriptGetLogicalWidths
+// left out, a table of SCRIPT_DIGITSUBSTITUTE, and a C table here is of bytes: ScriptApplyDigitSubstitution, ScriptRecordDigitSubstitution
+// left out, a table of SCRIPT_VISATTR, and a C table here is of bytes: ScriptJustify
+// left out, a table of WORD, and a C table here is of bytes: ScriptCPtoX, ScriptXtoCP
+// left out, a table of addresses: ScriptCacheGetHeight, ScriptFreeCache, ScriptGetCMap, ScriptGetFontProperties, ScriptGetGlyphABCWidth, ScriptPlace, ScriptShape, ScriptStringFree, ScriptTextOut
+// left out, an address answered through a pointer: ScriptGetFontAlternateGlyphs, ScriptGetFontFeatureTags, ScriptGetFontLanguageTags, ScriptGetFontScriptTags, ScriptPlaceOpenType, ScriptPositionSingleGlyph, ScriptShapeOpenType, ScriptSubstituteSingleGlyph

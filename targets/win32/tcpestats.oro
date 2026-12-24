@@ -1,0 +1,5 @@
+// tcpestats.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/tcpestats.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/tcpestats {
+    pub set TCP_ESTATS_TYPE = -2^31..2^31-1
+}

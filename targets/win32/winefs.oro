@@ -1,0 +1,27 @@
+// winefs.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/winefs.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/winefs {
+    use windows/basetsd
+    use windows/minwindef
+    pub set ENCRYPTION_CERTIFICATE = record { cbTotalLength ∈ minwindef.DWORD, pUserSid ∈ basetsd.ULONG_PTR, pCertBlob ∈ basetsd.ULONG_PTR }
+    repr ENCRYPTION_CERTIFICATE c(cbTotalLength, pUserSid, pCertBlob)
+    pub set ENCRYPTION_CERTIFICATE_HASH_LIST = record { nCert_Hash ∈ minwindef.DWORD, pUsers ∈ basetsd.ULONG_PTR }
+    repr ENCRYPTION_CERTIFICATE_HASH_LIST c(nCert_Hash, pUsers)
+    pub fn SetUserFileEncryptionKey(pEncryptionCertificate ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call SetUserFileEncryptionKey stdcall lib "advapi32" }
+    pub fn SetUserFileEncryptionKeyEx(pEncryptionCertificate ∈ Option(ptr), dwCapabilities ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call SetUserFileEncryptionKeyEx(pEncryptionCertificate, dwCapabilities, dwFlags, NULL) stdcall lib "advapi32" }
+    pub fn FreeEncryptedFileMetadata(pbMetadata ∈ minwindef.BYTE inout) () { host stmt call FreeEncryptedFileMetadata(&pbMetadata) stdcall lib "advapi32" }
+    pub WINEFS_SETUSERKEY_SET_CAPABILITIES = 1
+    pub EFS_COMPATIBILITY_VERSION_NCRYPT_PROTECTOR = 5
+    pub EFS_COMPATIBILITY_VERSION_PFILE_PROTECTOR = 6
+    pub EFS_SUBVER_UNKNOWN = 0
+    pub EFS_EFS_SUBVER_EFS_CERT = 1
+    pub EFS_PFILE_SUBVER_RMS = 2
+    pub EFS_PFILE_SUBVER_APPX = 3
+    pub MAX_SID_SIZE = 256
+    pub EFS_METADATA_ADD_USER = 1
+    pub EFS_METADATA_REMOVE_USER = 2
+    pub EFS_METADATA_REPLACE_USER = 4
+    pub EFS_METADATA_GENERAL_OP = 8
+}
+// left out, ENCRYPTION_CERTIFICATE_HASH_LIST: it holds an address, and a program has none to give: FreeEncryptionCertificateHashList
+// left out, UTF-16 text: AddUsersToEncryptedFile, DuplicateEncryptionInfoFile, EncryptionDisable, GetEncryptedFileMetadata, QueryRecoveryAgentsOnEncryptedFile, QueryUsersOnEncryptedFile, RemoveUsersFromEncryptedFile, SetEncryptedFileMetadata

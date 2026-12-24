@@ -1,0 +1,57 @@
+// hidpi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/hidpi.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/hidpi {
+    use windows/bcrypt
+    use windows/hidusage
+    use windows/minwindef
+    use windows/winnt
+    pub set HIDP_REPORT_TYPE = -2^31..2^31-1
+    pub set PHIDP_PREPARSED_DATA = host "_HIDP_PREPARSED_DATA*"
+    pub fn HidP_InitializeReportForID(ReportType ∈ HIDP_REPORT_TYPE, ReportID ∈ minwindef.UCHAR, PreparsedData ∈ PHIDP_PREPARSED_DATA, Report ∈ Array(0..255) inout) (r ∈ bcrypt.NTSTATUS) where len(Report) <= 2^32-1 { host expr call HidP_InitializeReportForID(ReportType, ReportID, PreparsedData, Report, len(Report)) stdcall lib "hid" }
+    pub fn HidP_MaxDataListLength(ReportType ∈ HIDP_REPORT_TYPE, PreparsedData ∈ PHIDP_PREPARSED_DATA) (r ∈ minwindef.ULONG) { host expr call HidP_MaxDataListLength stdcall lib "hid" }
+    pub fn HidP_MaxUsageListLength(ReportType ∈ HIDP_REPORT_TYPE, UsagePage ∈ hidusage.USAGE, PreparsedData ∈ PHIDP_PREPARSED_DATA) (r ∈ minwindef.ULONG) { host expr call HidP_MaxUsageListLength stdcall lib "hid" }
+    pub fn HidP_SetUsageValue(ReportType ∈ HIDP_REPORT_TYPE, UsagePage ∈ hidusage.USAGE, LinkCollection ∈ minwindef.USHORT, Usage ∈ hidusage.USAGE, UsageValue ∈ minwindef.ULONG, PreparsedData ∈ PHIDP_PREPARSED_DATA, Report ∈ Array(0..255) inout) (r ∈ bcrypt.NTSTATUS) where len(Report) <= 2^32-1 { host expr call HidP_SetUsageValue(ReportType, UsagePage, LinkCollection, Usage, UsageValue, PreparsedData, Report, len(Report)) stdcall lib "hid" }
+    pub fn HidP_SetScaledUsageValue(ReportType ∈ HIDP_REPORT_TYPE, UsagePage ∈ hidusage.USAGE, LinkCollection ∈ minwindef.USHORT, Usage ∈ hidusage.USAGE, UsageValue ∈ winnt.LONG, PreparsedData ∈ PHIDP_PREPARSED_DATA, Report ∈ Array(0..255) inout) (r ∈ bcrypt.NTSTATUS) where len(Report) <= 2^32-1 { host expr call HidP_SetScaledUsageValue(ReportType, UsagePage, LinkCollection, Usage, UsageValue, PreparsedData, Report, len(Report)) stdcall lib "hid" }
+    pub fn HidP_SetUsageValueArray(ReportType ∈ HIDP_REPORT_TYPE, UsagePage ∈ hidusage.USAGE, LinkCollection ∈ minwindef.USHORT, Usage ∈ hidusage.USAGE, UsageValue ∈ Array(0..255), PreparsedData ∈ PHIDP_PREPARSED_DATA, Report ∈ Array(0..255) inout) (r ∈ bcrypt.NTSTATUS) where len(UsageValue) <= 2^16-1 && len(Report) <= 2^32-1 ensure UsageValue' == UsageValue { host expr call HidP_SetUsageValueArray(ReportType, UsagePage, LinkCollection, Usage, UsageValue, len(UsageValue), PreparsedData, Report, len(Report)) stdcall lib "hid" }
+    pub fn HidP_GetUsageValue(ReportType ∈ HIDP_REPORT_TYPE, UsagePage ∈ hidusage.USAGE, LinkCollection ∈ minwindef.USHORT, Usage ∈ hidusage.USAGE, PreparsedData ∈ PHIDP_PREPARSED_DATA, Report ∈ Array(0..255)) (UsageValue ∈ minwindef.ULONG, r ∈ bcrypt.NTSTATUS) where len(Report) <= 2^32-1 ensure Report' == Report { host expr call HidP_GetUsageValue(ReportType, UsagePage, LinkCollection, Usage, &UsageValue, PreparsedData, Report, len(Report)) stdcall lib "hid" }
+    pub fn HidP_GetScaledUsageValue(ReportType ∈ HIDP_REPORT_TYPE, UsagePage ∈ hidusage.USAGE, LinkCollection ∈ minwindef.USHORT, Usage ∈ hidusage.USAGE, PreparsedData ∈ PHIDP_PREPARSED_DATA, Report ∈ Array(0..255)) (UsageValue ∈ winnt.LONG, r ∈ bcrypt.NTSTATUS) where len(Report) <= 2^32-1 ensure Report' == Report { host expr call HidP_GetScaledUsageValue(ReportType, UsagePage, LinkCollection, Usage, &UsageValue, PreparsedData, Report, len(Report)) stdcall lib "hid" }
+    pub fn HidP_GetUsageValueArray(ReportType ∈ HIDP_REPORT_TYPE, UsagePage ∈ hidusage.USAGE, LinkCollection ∈ minwindef.USHORT, Usage ∈ hidusage.USAGE, UsageValue ∈ Array(0..255) inout, PreparsedData ∈ PHIDP_PREPARSED_DATA, Report ∈ Array(0..255)) (r ∈ bcrypt.NTSTATUS) where len(UsageValue) <= 2^16-1 && len(Report) <= 2^32-1 ensure Report' == Report { host expr call HidP_GetUsageValueArray(ReportType, UsagePage, LinkCollection, Usage, UsageValue, len(UsageValue), PreparsedData, Report, len(Report)) stdcall lib "hid" }
+    pub HIDP_LINK_COLLECTION_ROOT = 65535
+    pub HIDP_LINK_COLLECTION_UNSPECIFIED = 0
+    pub FACILITY_HID_ERROR_CODE = 17
+    pub HIDP_STATUS_SUCCESS = 1114112
+    pub HIDP_STATUS_NULL = -2146369535
+    pub HIDP_STATUS_INVALID_PREPARSED_DATA = -1072627711
+    pub HIDP_STATUS_INVALID_REPORT_TYPE = -1072627710
+    pub HIDP_STATUS_INVALID_REPORT_LENGTH = -1072627709
+    pub HIDP_STATUS_USAGE_NOT_FOUND = -1072627708
+    pub HIDP_STATUS_VALUE_OUT_OF_RANGE = -1072627707
+    pub HIDP_STATUS_BAD_LOG_PHY_VALUES = -1072627706
+    pub HIDP_STATUS_BUFFER_TOO_SMALL = -1072627705
+    pub HIDP_STATUS_INTERNAL_ERROR = -1072627704
+    pub HIDP_STATUS_I8042_TRANS_UNKNOWN = -1072627703
+    pub HIDP_STATUS_INCOMPATIBLE_REPORT_ID = -1072627702
+    pub HIDP_STATUS_NOT_VALUE_ARRAY = -1072627701
+    pub HIDP_STATUS_IS_VALUE_ARRAY = -1072627700
+    pub HIDP_STATUS_DATA_INDEX_NOT_FOUND = -1072627699
+    pub HIDP_STATUS_DATA_INDEX_OUT_OF_RANGE = -1072627698
+    pub HIDP_STATUS_BUTTON_NOT_PRESSED = -1072627697
+    pub HIDP_STATUS_REPORT_DOES_NOT_EXIST = -1072627696
+    pub HIDP_STATUS_NOT_IMPLEMENTED = -1072627680
+    pub HIDP_STATUS_NOT_BUTTON_ARRAY = -1072627679
+    pub HIDP_STATUS_I8242_TRANS_UNKNOWN = -1072627703
+    pub HidP_Input = 0
+    pub HidP_Output = 1
+    pub HidP_Feature = 2
+    pub HidP_Keyboard_Break = 0
+    pub HidP_Keyboard_Make = 1
+}
+// left out, HIDP_CAPS: its field Reserved is an array of USHORT, and only bytes are held inside a record: HidP_GetCaps
+// left out, a table of HIDP_BUTTON_ARRAY_DATA, and a C table here is of bytes: HidP_GetButtonArray, HidP_SetButtonArray
+// left out, a table of HIDP_BUTTON_CAPS, and a C table here is of bytes: HidP_GetButtonCaps, HidP_GetSpecificButtonCaps
+// left out, a table of HIDP_DATA, and a C table here is of bytes: HidP_GetData, HidP_SetData
+// left out, a table of HIDP_EXTENDED_ATTRIBUTES, and a C table here is of bytes: HidP_GetExtendedAttributes
+// left out, a table of HIDP_LINK_COLLECTION_NODE, and a C table here is of bytes: HidP_GetLinkCollectionNodes
+// left out, a table of HIDP_VALUE_CAPS, and a C table here is of bytes: HidP_GetSpecificValueCaps, HidP_GetValueCaps
+// left out, a table of USAGE_AND_PAGE, and a C table here is of bytes: HidP_GetUsagesEx
+// left out, a table of USHORT, and a C table here is of bytes: HidP_GetUsages, HidP_SetUsages, HidP_TranslateUsagesToI8042ScanCodes, HidP_UnsetUsages, HidP_UsageListDifference

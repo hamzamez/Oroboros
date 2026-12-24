@@ -1,0 +1,69 @@
+// slpublic.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/slpublic.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/slpublic {
+    use windows/basetsd
+    use windows/guiddef
+    use windows/minwindef
+    use windows/winnt
+    pub set HSLC = host "HSLC__*"
+    pub set SLIDTYPE = -2^31..2^31-1
+    pub set SLREFERRALTYPE = -2^31..2^31-1
+    pub set SL_ACTIVATION_INFO_HEADER = record { type ∈ SL_ACTIVATION_TYPE }
+    repr SL_ACTIVATION_INFO_HEADER c(cbSize ∈ minwindef.DWORD = size, type)
+    pub set SL_ACTIVATION_TYPE = -2^31..2^31-1
+    pub set SL_GENUINE_STATE = -2^31..2^31-1
+    pub set SL_NONGENUINE_UI_OPTIONS = record { pComponentId ∈ basetsd.ULONG_PTR, hResultUI ∈ winnt.HRESULT }
+    repr SL_NONGENUINE_UI_OPTIONS c(cbSize ∈ minwindef.DWORD = size, pComponentId, hResultUI)
+    pub fn SLOpen() (phSLC ∈ Option(HSLC), r ∈ winnt.HRESULT) { host expr call SLOpen(&phSLC) stdcall lib "slc" }
+    pub fn SLClose(hSLC ∈ HSLC) (r ∈ winnt.HRESULT) { host expr call SLClose stdcall lib "slc" }
+    pub fn SLUninstallProofOfPurchase(hSLC ∈ HSLC, pPKeyId ∈ guiddef.GUID) (r ∈ winnt.HRESULT) { host expr call SLUninstallProofOfPurchase(hSLC, &pPKeyId) stdcall lib "slc" }
+    pub fn SLInstallLicense(hSLC ∈ HSLC, pbLicenseBlob ∈ Array(0..255)) (pLicenseFileId ∈ guiddef.GUID, r ∈ winnt.HRESULT) where len(pbLicenseBlob) <= 2^32-1 ensure pbLicenseBlob' == pbLicenseBlob { host expr call SLInstallLicense(hSLC, len(pbLicenseBlob), pbLicenseBlob, &pLicenseFileId) stdcall lib "slc" }
+    pub fn SLUninstallLicense(hSLC ∈ HSLC, pLicenseFileId ∈ guiddef.GUID) (r ∈ winnt.HRESULT) { host expr call SLUninstallLicense(hSLC, &pLicenseFileId) stdcall lib "slc" }
+    pub fn SLConsumeRight(hSLC ∈ HSLC, pAppId ∈ guiddef.GUID, pProductSkuId ∈ Option(ptr), pwszRightName ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call SLConsumeRight(hSLC, &pAppId, pProductSkuId, pwszRightName, NULL) stdcall lib "slc" }
+    pub fn SLConsumeRight_pProductSkuId(hSLC ∈ HSLC, pAppId ∈ guiddef.GUID, pProductSkuId ∈ guiddef.GUID, pwszRightName ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call SLConsumeRight(hSLC, &pAppId, &pProductSkuId, pwszRightName, NULL) stdcall lib "slc" }
+    pub fn SLActivateProduct(hSLC ∈ HSLC, pProductSkuId ∈ guiddef.GUID, cbAppSpecificData ∈ minwindef.UINT, pvAppSpecificData ∈ Option(ptr), pActivationInfo ∈ Option(ptr), pwszProxyServer ∈ Option(ptr), wProxyPort ∈ minwindef.WORD) (r ∈ winnt.HRESULT) { host expr call SLActivateProduct(hSLC, &pProductSkuId, cbAppSpecificData, pvAppSpecificData, pActivationInfo, pwszProxyServer, wProxyPort) stdcall lib "slcext" }
+    pub fn SLActivateProduct_pActivationInfo(hSLC ∈ HSLC, pProductSkuId ∈ guiddef.GUID, cbAppSpecificData ∈ minwindef.UINT, pvAppSpecificData ∈ Option(ptr), pActivationInfo ∈ SL_ACTIVATION_INFO_HEADER, pwszProxyServer ∈ Option(ptr), wProxyPort ∈ minwindef.WORD) (r ∈ winnt.HRESULT) { host expr call SLActivateProduct(hSLC, &pProductSkuId, cbAppSpecificData, pvAppSpecificData, &pActivationInfo, pwszProxyServer, wProxyPort) stdcall lib "slcext" }
+    pub fn SLSetCurrentProductKey(hSLC ∈ HSLC, pProductSkuId ∈ guiddef.GUID, pProductKeyId ∈ guiddef.GUID) (r ∈ winnt.HRESULT) { host expr call SLSetCurrentProductKey(hSLC, &pProductSkuId, &pProductKeyId) stdcall lib "slc" }
+    pub fn SLGetLicenseFileId(hSLC ∈ HSLC, pbLicenseBlob ∈ Array(0..255)) (pLicenseFileId ∈ guiddef.GUID, r ∈ winnt.HRESULT) where len(pbLicenseBlob) <= 2^32-1 ensure pbLicenseBlob' == pbLicenseBlob { host expr call SLGetLicenseFileId(hSLC, len(pbLicenseBlob), pbLicenseBlob, &pLicenseFileId) stdcall lib "slc" }
+    pub fn SLIsGenuineLocal(pAppId ∈ guiddef.GUID, pUIOptions ∈ Option(ptr)) (pGenuineState ∈ SL_GENUINE_STATE, r ∈ winnt.HRESULT) { host expr call SLIsGenuineLocal(&pAppId, &pGenuineState, pUIOptions) stdcall lib "slwga" }
+    pub SL_SYSTEM_STATE_REBOOT_POLICY_FOUND = 1
+    pub SL_SYSTEM_STATE_TAMPERED = 2
+    pub SL_REARM_REBOOT_REQUIRED = 1
+    pub SPP_MIGRATION_GATHER_MIGRATABLE_APPS = 1
+    pub SPP_MIGRATION_GATHER_ACTIVATED_WINDOWS_STATE = 2
+    pub SPP_MIGRATION_GATHER_ALL = 4294967295
+    pub SL_DATA_NONE = 0
+    pub SL_DATA_SZ = 1
+    pub SL_DATA_DWORD = 4
+    pub SL_DATA_BINARY = 3
+    pub SL_DATA_MULTI_SZ = 7
+    pub SL_DATA_SUM = 100
+    pub SL_ID_APPLICATION = 0
+    pub SL_ID_PRODUCT_SKU = 1
+    pub SL_ID_LICENSE_FILE = 2
+    pub SL_ID_LICENSE = 3
+    pub SL_ID_PKEY = 4
+    pub SL_ID_ALL_LICENSES = 5
+    pub SL_ID_ALL_LICENSE_FILES = 6
+    pub SL_ID_STORE_TOKEN = 7
+    pub SL_ID_LAST = 8
+    pub SL_LICENSING_STATUS_UNLICENSED = 0
+    pub SL_LICENSING_STATUS_LICENSED = 1
+    pub SL_LICENSING_STATUS_IN_GRACE_PERIOD = 2
+    pub SL_LICENSING_STATUS_NOTIFICATION = 3
+    pub SL_LICENSING_STATUS_LAST = 4
+    pub SL_ACTIVATION_TYPE_DEFAULT = 0
+    pub SL_ACTIVATION_TYPE_ACTIVE_DIRECTORY = 1
+    pub SL_REFERRALTYPE_SKUID = 0
+    pub SL_REFERRALTYPE_APPID = 1
+    pub SL_REFERRALTYPE_OVERRIDE_SKUID = 2
+    pub SL_REFERRALTYPE_OVERRIDE_APPID = 3
+    pub SL_REFERRALTYPE_BEST_MATCH = 4
+    pub SL_GEN_STATE_IS_GENUINE = 0
+    pub SL_GEN_STATE_INVALID_LICENSE = 1
+    pub SL_GEN_STATE_TAMPERED = 2
+    pub SL_GEN_STATE_OFFLINE = 3
+    pub SL_GEN_STATE_LAST = 4
+}
+// left out, UTF-16 text: SLDepositOfflineConfirmationId, SLDepositOfflineConfirmationIdEx, SLFireEvent, SLGetApplicationInformation, SLGetGenuineInformation, SLGetLicenseInformation, SLGetPKeyId, SLGetPKeyInformation, SLGetPolicyInformation, SLGetPolicyInformationDWORD, SLGetProductSkuInformation, SLGetReferralInformation, SLGetServerStatus, SLGetServiceInformation, SLGetWindowsInformation, SLGetWindowsInformationDWORD, SLInstallProofOfPurchase, SLQueryLicenseValueFromApp, SLRegisterEvent, SLSetGenuineInformation, SLUnregisterEvent
+// left out, a pointer whose direction the header does not say: SLAcquireGenuineTicket, SLGenerateOfflineInstallationId, SLGenerateOfflineInstallationIdEx, SLGetInstalledProductKeyIds, SLGetLicense, SLGetLicensingStatusInformation, SLGetSLIDList

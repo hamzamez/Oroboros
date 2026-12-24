@@ -1,0 +1,78 @@
+fn	GetDeltaInfoB	dll=msdelta x86=16	BOOL __stdcall GetDeltaInfoB(_In_ DELTA_INPUT Delta, _Out_ LPDELTA_HEADER_INFO lpHeaderInfo)
+fn	GetDeltaInfoA	dll=msdelta x86=8	BOOL __stdcall GetDeltaInfoA(_In_ LPCSTR lpDeltaName, _Out_ LPDELTA_HEADER_INFO lpHeaderInfo)
+fn	GetDeltaInfoW	dll=msdelta x86=8	BOOL __stdcall GetDeltaInfoW(_In_ LPCWSTR lpDeltaName, _Out_ LPDELTA_HEADER_INFO lpHeaderInfo)
+fn	ApplyDeltaGetReverseB	dll=msdelta x86=44	BOOL __stdcall ApplyDeltaGetReverseB(_In_ DELTA_FLAG_TYPE ApplyFlags, _In_ DELTA_INPUT Source, _In_ DELTA_INPUT Delta, _In_opt_ const FILETIME *lpReverseFileTime, _Out_ LPDELTA_OUTPUT lpTarget, _Out_ LPDELTA_OUTPUT lpTargetReverse)
+fn	ApplyDeltaB	dll=msdelta x86=36	BOOL __stdcall ApplyDeltaB(_In_ DELTA_FLAG_TYPE ApplyFlags, _In_ DELTA_INPUT Source, _In_ DELTA_INPUT Delta, _Out_ LPDELTA_OUTPUT lpTarget)
+fn	ApplyDeltaProvidedB	dll=msdelta x86=40	BOOL __stdcall ApplyDeltaProvidedB(_In_ DELTA_FLAG_TYPE ApplyFlags, _In_ DELTA_INPUT Source, _In_ DELTA_INPUT Delta, _Inout_updates_bytes_(uTargetSize) LPVOID lpTarget, _In_ SIZE_T uTargetSize)
+fn	ApplyDeltaA	dll=msdelta x86=20	BOOL __stdcall ApplyDeltaA(_In_ DELTA_FLAG_TYPE ApplyFlags, _In_ LPCSTR lpSourceName, _In_ LPCSTR lpDeltaName, _In_ LPCSTR lpTargetName)
+fn	ApplyDeltaW	dll=msdelta x86=20	BOOL __stdcall ApplyDeltaW(_In_ DELTA_FLAG_TYPE ApplyFlags, _In_ LPCWSTR lpSourceName, _In_ LPCWSTR lpDeltaName, _In_ LPCWSTR lpTargetName)
+fn	CreateDeltaB	dll=msdelta x86=96	BOOL __stdcall CreateDeltaB(_In_ DELTA_FILE_TYPE FileTypeSet, _In_ DELTA_FLAG_TYPE SetFlags, _In_ DELTA_FLAG_TYPE ResetFlags, _In_ DELTA_INPUT Source, _In_ DELTA_INPUT Target, _In_ DELTA_INPUT SourceOptions, _In_ DELTA_INPUT TargetOptions, _In_ DELTA_INPUT GlobalOptions, _In_opt_ const FILETIME *lpTargetFileTime, _In_ ALG_ID HashAlgId, _Out_ LPDELTA_OUTPUT lpDelta)
+fn	CreateDeltaA	dll=msdelta x86=64	BOOL __stdcall CreateDeltaA(_In_ DELTA_FILE_TYPE FileTypeSet, _In_ DELTA_FLAG_TYPE SetFlags, _In_ DELTA_FLAG_TYPE ResetFlags, _In_ LPCSTR lpSourceName, _In_ LPCSTR lpTargetName, _In_opt_ LPCSTR lpSourceOptionsName, _In_opt_ LPCSTR lpTargetOptionsName, _In_ DELTA_INPUT GlobalOptions, _In_opt_ const FILETIME *lpTargetFileTime, _In_ ALG_ID HashAlgId, _In_ LPCSTR lpDeltaName)
+fn	CreateDeltaW	dll=msdelta x86=64	BOOL __stdcall CreateDeltaW(_In_ DELTA_FILE_TYPE FileTypeSet, _In_ DELTA_FLAG_TYPE SetFlags, _In_ DELTA_FLAG_TYPE ResetFlags, _In_ LPCWSTR lpSourceName, _In_ LPCWSTR lpTargetName, _In_opt_ LPCWSTR lpSourceOptionsName, _In_opt_ LPCWSTR lpTargetOptionsName, _In_ DELTA_INPUT GlobalOptions, _In_opt_ const FILETIME *lpTargetFileTime, _In_ ALG_ID HashAlgId, _In_ LPCWSTR lpDeltaName)
+fn	GetDeltaSignatureB	dll=msdelta x86=28	BOOL __stdcall GetDeltaSignatureB(_In_ DELTA_FILE_TYPE FileTypeSet, _In_ ALG_ID HashAlgId, _In_ DELTA_INPUT Source, _Out_ LPDELTA_HASH lpHash)
+fn	GetDeltaSignatureA	dll=msdelta x86=20	BOOL __stdcall GetDeltaSignatureA(_In_ DELTA_FILE_TYPE FileTypeSet, _In_ ALG_ID HashAlgId, _In_ LPCSTR lpSourceName, _Out_ LPDELTA_HASH lpHash)
+fn	GetDeltaSignatureW	dll=msdelta x86=20	BOOL __stdcall GetDeltaSignatureW(_In_ DELTA_FILE_TYPE FileTypeSet, _In_ ALG_ID HashAlgId, _In_ LPCWSTR lpSourceName, _Out_ LPDELTA_HASH lpHash)
+fn	DeltaNormalizeProvidedB	dll=msdelta x86=36	BOOL __stdcall DeltaNormalizeProvidedB(_In_ DELTA_FILE_TYPE FileTypeSet, _In_ DELTA_FLAG_TYPE NormalizeFlags, _In_ DELTA_INPUT NormalizeOptions, _Inout_updates_bytes_(uSourceSize) LPVOID lpSource, _In_ SIZE_T uSourceSize)
+fn	DeltaFree	dll=msdelta x86=4	BOOL __stdcall DeltaFree(_In_ LPVOID lpMemory)
+type	DELTA_INPUT		typedef struct _DELTA_INPUT { union { LPCVOID lpcStart; LPVOID lpStart; }; SIZE_T uSize; BOOL Editable; } DELTA_INPUT
+type	DELTA_OUTPUT		typedef struct _DELTA_OUTPUT { LPVOID lpStart; SIZE_T uSize; } DELTA_OUTPUT
+type	LPDELTA_OUTPUT		typedef DELTA_OUTPUT *LPDELTA_OUTPUT
+type	DELTA_FILE_TYPE		typedef __int64 DELTA_FILE_TYPE
+type	DELTA_FLAG_TYPE		typedef __int64 DELTA_FLAG_TYPE
+type	DELTA_HASH		typedef struct _DELTA_HASH { DWORD HashSize; UCHAR HashValue[32]; } DELTA_HASH
+type	LPDELTA_HASH		typedef DELTA_HASH *LPDELTA_HASH
+type	DELTA_HEADER_INFO		typedef struct _DELTA_HEADER_INFO { DELTA_FILE_TYPE FileTypeSet; DELTA_FILE_TYPE FileType; DELTA_FLAG_TYPE Flags; SIZE_T TargetSize; FILETIME TargetFileTime; ALG_ID TargetHashAlgId; DELTA_HASH TargetHash; } DELTA_HEADER_INFO
+type	LPDELTA_HEADER_INFO		typedef DELTA_HEADER_INFO *LPDELTA_HEADER_INFO
+const	DELTA_FILE_SIZE_LIMIT	33554432
+const	DELTA_OPTIONS_SIZE_LIMIT	134217728
+const	DELTA_FILE_TYPE_RAW	1
+const	DELTA_FILE_TYPE_I386	2
+const	DELTA_FILE_TYPE_IA64	4
+const	DELTA_FILE_TYPE_AMD64	8
+const	DELTA_FILE_TYPE_CLI4_I386	16
+const	DELTA_FILE_TYPE_CLI4_AMD64	32
+const	DELTA_FILE_TYPE_CLI4_ARM	64
+const	DELTA_FILE_TYPE_CLI4_ARM64	128
+const	DELTA_FILE_TYPE_REVERSE_ANY	256
+const	DELTA_FILE_TYPE_SET_RAW_ONLY	1
+const	DELTA_FILE_TYPE_SET_EXECUTABLES_1	15
+const	DELTA_FILE_TYPE_SET_EXECUTABLES	15
+const	DELTA_FILE_TYPE_SET_EXECUTABLES_2	117
+const	DELTA_FILE_TYPE_SET_EXECUTABLES_3	245
+const	DELTA_FILE_TYPE_SET_EXECUTABLES_LATEST	245
+const	DELTA_FLAG_NONE	0
+const	DELTA_APPLY_FLAG_ALLOW_PA19	1
+const	DELTA_FLAG_E8	1
+const	DELTA_FLAG_MARK	2
+const	DELTA_FLAG_IMPORTS	4
+const	DELTA_FLAG_EXPORTS	8
+const	DELTA_FLAG_RESOURCES	16
+const	DELTA_FLAG_RELOCS	32
+const	DELTA_FLAG_I386_SMASHLOCK	64
+const	DELTA_FLAG_I386_JMPS	128
+const	DELTA_FLAG_I386_CALLS	256
+const	DELTA_FLAG_AMD64_DISASM	512
+const	DELTA_FLAG_AMD64_PDATA	1024
+const	DELTA_FLAG_IA64_DISASM	2048
+const	DELTA_FLAG_IA64_PDATA	4096
+const	DELTA_FLAG_UNBIND	8192
+const	DELTA_FLAG_CLI_DISASM	16384
+const	DELTA_FLAG_CLI_METADATA	32768
+const	DELTA_FLAG_HEADERS	65536
+const	DELTA_FLAG_IGNORE_FILE_SIZE_LIMIT	131072
+const	DELTA_FLAG_IGNORE_OPTIONS_SIZE_LIMIT	262144
+const	DELTA_FLAG_ARM_DISASM	524288
+const	DELTA_FLAG_ARM_PDATA	1048576
+const	DELTA_FLAG_CLI4_METADATA	2097152
+const	DELTA_FLAG_CLI4_DISASM	4194304
+const	DELTA_FLAG_ARM64_DISASM	8388608
+const	DELTA_FLAG_ARM64_PDATA	16777216
+const	DELTA_DEFAULT_FLAGS_RAW	0
+const	DELTA_DEFAULT_FLAGS_I386	57854
+const	DELTA_DEFAULT_FLAGS_IA64	63550
+const	DELTA_DEFAULT_FLAGS_AMD64	58942
+const	DELTA_CLI4_FLAGS_I386	6300158
+const	DELTA_CLI4_FLAGS_AMD64	6301246
+const	DELTA_CLI4_FLAGS_ARM	7872574
+const	DELTA_CLI4_FLAGS_ARM64	31465534
+const	DELTA_MAX_HASH_SIZE	32

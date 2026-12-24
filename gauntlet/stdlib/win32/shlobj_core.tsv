@@ -1,0 +1,918 @@
+fn	SHGetMalloc	dll=shell32 x86=4	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall SHGetMalloc(IMalloc **ppMalloc)
+fn	SHAlloc	dll=shell32 x86=4	extern __declspec(dllimport) void *__stdcall SHAlloc(SIZE_T cb)
+fn	SHFree	dll=shell32 x86=4	extern __declspec(dllimport) void __stdcall SHFree(_In_opt_ void *pv)
+fn	SHGetIconOverlayIndexA	dll=shell32 x86=8	extern __declspec(dllimport) int __stdcall SHGetIconOverlayIndexA(_In_opt_ LPCSTR pszIconPath, int iIconIndex)
+fn	SHGetIconOverlayIndexW	dll=shell32 x86=8	extern __declspec(dllimport) int __stdcall SHGetIconOverlayIndexW(_In_opt_ LPCWSTR pszIconPath, int iIconIndex)
+fn	ILClone	dll=shell32 x86=4	extern __declspec(dllimport) LPITEMIDLIST __stdcall ILClone(_In_ LPCITEMIDLIST pidl)
+fn	ILCloneFirst	dll=shell32 x86=4	extern __declspec(dllimport) LPITEMIDLIST __stdcall ILCloneFirst(_In_ LPCITEMIDLIST pidl)
+fn	ILCombine	dll=shell32 x86=8	extern __declspec(dllimport) LPITEMIDLIST __stdcall ILCombine(_In_opt_ LPCITEMIDLIST pidl1, _In_opt_ LPCITEMIDLIST pidl2)
+fn	ILFree	dll=shell32 x86=4	extern __declspec(dllimport) void __stdcall ILFree(_In_opt_ LPITEMIDLIST pidl)
+fn	ILGetNext	dll=shell32 x86=4	extern __declspec(dllimport) LPITEMIDLIST __stdcall ILGetNext(_In_opt_ LPCITEMIDLIST pidl)
+fn	ILGetSize	dll=shell32 x86=4	extern __declspec(dllimport) UINT __stdcall ILGetSize(_In_opt_ LPCITEMIDLIST pidl)
+fn	ILFindChild	dll=shell32 x86=8	extern __declspec(dllimport) LPITEMIDLIST __stdcall ILFindChild(_In_ LPITEMIDLIST pidlParent, _In_ LPCITEMIDLIST pidlChild)
+fn	ILFindLastID	dll=shell32 x86=4	extern __declspec(dllimport) LPITEMIDLIST __stdcall ILFindLastID(_In_ LPCITEMIDLIST pidl)
+fn	ILRemoveLastID	dll=shell32 x86=4	extern __declspec(dllimport) BOOL __stdcall ILRemoveLastID(_Inout_opt_ LPITEMIDLIST pidl)
+fn	ILIsEqual	dll=shell32 x86=8	extern __declspec(dllimport) BOOL __stdcall ILIsEqual(_In_ LPCITEMIDLIST pidl1, _In_ LPCITEMIDLIST pidl2)
+fn	ILIsParent	dll=shell32 x86=12	extern __declspec(dllimport) BOOL __stdcall ILIsParent(_In_ LPCITEMIDLIST pidl1, _In_ LPCITEMIDLIST pidl2, BOOL fImmediate)
+fn	ILSaveToStream	dll=shell32 x86=8	extern __declspec(dllimport) HRESULT __stdcall ILSaveToStream(_In_ IStream *pstm, _In_ LPCITEMIDLIST pidl)
+fn	ILLoadFromStreamEx	dll=shell32 x86=8	extern __declspec(dllimport) HRESULT __stdcall ILLoadFromStreamEx(_In_ IStream *pstm, LPITEMIDLIST *pidl)
+fn	ILCreateFromPathA	dll=shell32 x86=4	extern __declspec(dllimport) LPITEMIDLIST __stdcall ILCreateFromPathA(_In_ PCSTR pszPath)
+fn	ILCreateFromPathW	dll=shell32 x86=4	extern __declspec(dllimport) LPITEMIDLIST __stdcall ILCreateFromPathW(_In_ PCWSTR pszPath)
+fn	SHILCreateFromPath	dll=shell32 x86=12	extern __declspec(dllimport) HRESULT __stdcall SHILCreateFromPath(_In_ PCWSTR pszPath, LPITEMIDLIST *ppidl, _Inout_opt_ DWORD *rgfInOut)
+fn	ILAppendID	dll=shell32 x86=12	extern __declspec(dllimport) LPITEMIDLIST __stdcall ILAppendID(_In_opt_ LPITEMIDLIST pidl, _In_ LPCSHITEMID pmkid, BOOL fAppend)
+fn	SHGetPathFromIDListEx	dll=shell32 x86=16	extern __declspec(dllimport) BOOL __stdcall SHGetPathFromIDListEx(_In_ LPCITEMIDLIST pidl, _Out_writes_(cchPath) PWSTR pszPath, DWORD cchPath, GPFIDL_FLAGS uOpts)
+fn	SHGetPathFromIDListA	dll=shell32 x86=8	_Success_(return != 0) extern __declspec(dllimport) BOOL __stdcall SHGetPathFromIDListA(_In_ LPCITEMIDLIST pidl, _Out_writes_(260) LPSTR pszPath)
+fn	SHGetPathFromIDListW	dll=shell32 x86=8	_Success_(return != 0) extern __declspec(dllimport) BOOL __stdcall SHGetPathFromIDListW(_In_ LPCITEMIDLIST pidl, _Out_writes_(260) LPWSTR pszPath)
+fn	SHCreateDirectory	dll=shell32 x86=8	extern __declspec(dllimport) int __stdcall SHCreateDirectory(_In_opt_ HWND hwnd, _In_ PCWSTR pszPath)
+fn	SHCreateDirectoryExA	dll=shell32 x86=12	extern __declspec(dllimport) int __stdcall SHCreateDirectoryExA(_In_opt_ HWND hwnd, _In_ LPCSTR pszPath, _In_opt_ const SECURITY_ATTRIBUTES *psa)
+fn	SHCreateDirectoryExW	dll=shell32 x86=12	extern __declspec(dllimport) int __stdcall SHCreateDirectoryExW(_In_opt_ HWND hwnd, _In_ LPCWSTR pszPath, _In_opt_ const SECURITY_ATTRIBUTES *psa)
+fn	SHOpenFolderAndSelectItems	dll=shell32 x86=16	extern __declspec(dllimport) HRESULT __stdcall SHOpenFolderAndSelectItems(_In_ LPCITEMIDLIST pidlFolder, UINT cidl, _In_reads_opt_(cidl) LPCITEMIDLIST *apidl, DWORD dwFlags)
+fn	SHCreateShellItem	dll=shell32 x86=16	extern __declspec(dllimport) HRESULT __stdcall SHCreateShellItem(_In_opt_ LPCITEMIDLIST pidlParent, _In_opt_ IShellFolder *psfParent, _In_ LPCITEMIDLIST pidl, IShellItem **ppsi)
+fn	SHGetSpecialFolderLocation	dll=shell32 x86=12	_Check_return_ extern HRESULT __stdcall SHGetSpecialFolderLocation(_Reserved_ HWND hwnd, _In_ int csidl, LPITEMIDLIST *ppidl)
+fn	SHCloneSpecialIDList	dll=shell32 x86=12	extern __declspec(dllimport) LPITEMIDLIST __stdcall SHCloneSpecialIDList(_Reserved_ HWND hwnd, _In_ int csidl, _In_ BOOL fCreate)
+fn	SHGetSpecialFolderPathA	dll=shell32 x86=16	_Success_(return != 0) extern __declspec(dllimport) BOOL __stdcall SHGetSpecialFolderPathA(_Reserved_ HWND hwnd, _Out_writes_(260) LPSTR pszPath, _In_ int csidl, _In_ BOOL fCreate)
+fn	SHGetSpecialFolderPathW	dll=shell32 x86=16	_Success_(return != 0) extern __declspec(dllimport) BOOL __stdcall SHGetSpecialFolderPathW(_Reserved_ HWND hwnd, _Out_writes_(260) LPWSTR pszPath, _In_ int csidl, _In_ BOOL fCreate)
+fn	SHFlushSFCache	dll=shell32 x86=0	extern __declspec(dllimport) void __stdcall SHFlushSFCache(void)
+fn	SHGetFolderPathA	x86=20 no=it is in several DLLs, shell32.dll and shfolder.dll	extern __declspec(dllimport) HRESULT __stdcall SHGetFolderPathA(_Reserved_ HWND hwnd, _In_ int csidl, _In_opt_ HANDLE hToken, _In_ DWORD dwFlags, _Out_writes_(260) LPSTR pszPath)
+fn	SHGetFolderPathW	x86=20 no=it is in several DLLs, shell32.dll and shfolder.dll	extern __declspec(dllimport) HRESULT __stdcall SHGetFolderPathW(_Reserved_ HWND hwnd, _In_ int csidl, _In_opt_ HANDLE hToken, _In_ DWORD dwFlags, _Out_writes_(260) LPWSTR pszPath)
+fn	SHGetFolderLocation	dll=shell32 x86=20	extern __declspec(dllimport) HRESULT __stdcall SHGetFolderLocation(_Reserved_ HWND hwnd, _In_ int csidl, _In_opt_ HANDLE hToken, _In_ DWORD dwFlags, LPITEMIDLIST *ppidl)
+fn	SHSetFolderPathA	dll=shell32 x86=16	extern HRESULT __stdcall SHSetFolderPathA(_In_ int csidl, _In_opt_ HANDLE hToken, _In_ DWORD dwFlags, _In_ LPCSTR pszPath)
+fn	SHSetFolderPathW	dll=shell32 x86=16	extern HRESULT __stdcall SHSetFolderPathW(_In_ int csidl, _In_opt_ HANDLE hToken, _In_ DWORD dwFlags, _In_ LPCWSTR pszPath)
+fn	SHGetFolderPathAndSubDirA	dll=shell32 x86=24	extern HRESULT __stdcall SHGetFolderPathAndSubDirA(_Reserved_ HWND hwnd, _In_ int csidl, _In_opt_ HANDLE hToken, _In_ DWORD dwFlags, _In_opt_ LPCSTR pszSubDir, _Out_writes_(260) LPSTR pszPath)
+fn	SHGetFolderPathAndSubDirW	dll=shell32 x86=24	extern HRESULT __stdcall SHGetFolderPathAndSubDirW(_Reserved_ HWND hwnd, _In_ int csidl, _In_opt_ HANDLE hToken, _In_ DWORD dwFlags, _In_opt_ LPCWSTR pszSubDir, _Out_writes_(260) LPWSTR pszPath)
+fn	SHGetKnownFolderIDList	dll=shell32 x86=16	extern HRESULT __stdcall SHGetKnownFolderIDList(_In_ const KNOWNFOLDERID *const rfid, _In_ DWORD dwFlags, _In_opt_ HANDLE hToken, LPITEMIDLIST *ppidl)
+fn	SHSetKnownFolderPath	dll=shell32 x86=16	extern HRESULT __stdcall SHSetKnownFolderPath(_In_ const KNOWNFOLDERID *const rfid, _In_ DWORD dwFlags, _In_opt_ HANDLE hToken, _In_ PCWSTR pszPath)
+fn	SHGetKnownFolderPath	dll=shell32 x86=16	extern HRESULT __stdcall SHGetKnownFolderPath(_In_ const KNOWNFOLDERID *const rfid, _In_ DWORD dwFlags, _In_opt_ HANDLE hToken, PWSTR *ppszPath)
+fn	SHGetKnownFolderItem	dll=shell32 x86=20	extern HRESULT __stdcall SHGetKnownFolderItem(_In_ const KNOWNFOLDERID *const rfid, _In_ KNOWN_FOLDER_FLAG flags, _In_opt_ HANDLE hToken, _In_ const IID *const riid, void **ppv)
+fn	SHGetSetFolderCustomSettings	dll=shell32 x86=12	extern __declspec(dllimport) HRESULT __stdcall SHGetSetFolderCustomSettings(_Inout_ LPSHFOLDERCUSTOMSETTINGS pfcs, _In_ PCWSTR pszPath, DWORD dwReadWrite)
+fn	SHBrowseForFolderA	dll=shell32 x86=4	extern __declspec(dllimport) LPITEMIDLIST __stdcall SHBrowseForFolderA(_In_ LPBROWSEINFOA lpbi)
+fn	SHBrowseForFolderW	dll=shell32 x86=4	extern __declspec(dllimport) LPITEMIDLIST __stdcall SHBrowseForFolderW(_In_ LPBROWSEINFOW lpbi)
+fn	SHLoadInProc	dll=shell32 x86=4	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall SHLoadInProc(_In_ const IID *const rclsid)
+fn	SHGetDesktopFolder	dll=shell32 x86=4	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall SHGetDesktopFolder(IShellFolder **ppshf)
+fn	SHChangeNotify	dll=shell32 x86=16	extern __declspec(dllimport) void __stdcall SHChangeNotify(LONG wEventId, UINT uFlags, _In_opt_ LPCVOID dwItem1, _In_opt_ LPCVOID dwItem2)
+fn	SHAddToRecentDocs	dll=shell32 x86=8	extern __declspec(dllimport) void __stdcall SHAddToRecentDocs(UINT uFlags, _In_opt_ LPCVOID pv)
+fn	SHHandleUpdateImage	dll=shell32 x86=4	extern __declspec(dllimport) int __stdcall SHHandleUpdateImage(_In_ LPCITEMIDLIST pidlExtra)
+fn	SHUpdateImageA	dll=shell32 x86=16	extern __declspec(dllimport) void __stdcall SHUpdateImageA(_In_ LPCSTR pszHashItem, int iIndex, UINT uFlags, int iImageIndex)
+fn	SHUpdateImageW	dll=shell32 x86=16	extern __declspec(dllimport) void __stdcall SHUpdateImageW(_In_ LPCWSTR pszHashItem, int iIndex, UINT uFlags, int iImageIndex)
+fn	SHChangeNotifyRegister	dll=shell32 x86=24	extern __declspec(dllimport) ULONG __stdcall SHChangeNotifyRegister(_In_ HWND hwnd, int fSources, LONG fEvents, UINT wMsg, int cEntries, _In_ const SHChangeNotifyEntry *pshcne)
+fn	SHChangeNotifyDeregister	dll=shell32 x86=4	extern __declspec(dllimport) BOOL __stdcall SHChangeNotifyDeregister(ULONG ulID)
+fn	SHChangeNotification_Lock	dll=shell32 x86=16	extern __declspec(dllimport) HANDLE __stdcall SHChangeNotification_Lock(_In_ HANDLE hChange, DWORD dwProcId, LPITEMIDLIST **pppidl, _Out_opt_ LONG *plEvent)
+fn	SHChangeNotification_Unlock	dll=shell32 x86=4	extern __declspec(dllimport) BOOL __stdcall SHChangeNotification_Unlock(_In_ HANDLE hLock)
+fn	SHGetRealIDL	dll=shell32 x86=12	extern __declspec(dllimport) HRESULT __stdcall SHGetRealIDL(_In_ IShellFolder *psf, _In_ LPCITEMIDLIST pidlSimple, LPITEMIDLIST *ppidlReal)
+fn	SHGetInstanceExplorer	dll=shell32 x86=4	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall SHGetInstanceExplorer(IUnknown **ppunk)
+fn	SHGetDataFromIDListA	dll=shell32 x86=20	extern __declspec(dllimport) HRESULT __stdcall SHGetDataFromIDListA(_In_ IShellFolder *psf, _In_ LPCITEMIDLIST pidl, int nFormat, _Out_writes_bytes_(cb) void *pv, int cb)
+fn	SHGetDataFromIDListW	dll=shell32 x86=20	extern __declspec(dllimport) HRESULT __stdcall SHGetDataFromIDListW(_In_ IShellFolder *psf, _In_ LPCITEMIDLIST pidl, int nFormat, _Out_writes_bytes_(cb) void *pv, int cb)
+fn	RestartDialog	dll=shell32 x86=12	extern __declspec(dllimport) int __stdcall RestartDialog(_In_opt_ HWND hwnd, _In_opt_ PCWSTR pszPrompt, DWORD dwReturn)
+fn	RestartDialogEx	dll=shell32 x86=16	extern __declspec(dllimport) int __stdcall RestartDialogEx(_In_opt_ HWND hwnd, _In_opt_ PCWSTR pszPrompt, DWORD dwReturn, DWORD dwReasonCode)
+fn	SHCoCreateInstance	dll=shell32 x86=20	extern __declspec(dllimport) HRESULT __stdcall SHCoCreateInstance(_In_opt_ PCWSTR pszCLSID, _In_opt_ const CLSID *pclsid, _In_opt_ IUnknown *pUnkOuter, _In_ const IID *const riid, void **ppv)
+fn	SHCreateDataObject	dll=shell32 x86=24	extern __declspec(dllimport) HRESULT __stdcall SHCreateDataObject(_In_opt_ LPCITEMIDLIST pidlFolder, _In_ UINT cidl, _In_reads_opt_(cidl) LPCITEMIDLIST *apidl, _In_opt_ IDataObject *pdtInner, _In_ const IID *const riid, void **ppv)
+fn	CIDLData_CreateFromIDArray	dll=shell32 x86=16	extern __declspec(dllimport) HRESULT __stdcall CIDLData_CreateFromIDArray(_In_ LPCITEMIDLIST pidlFolder, _In_ UINT cidl, _In_reads_opt_(cidl) LPCITEMIDLIST *apidl, IDataObject **ppdtobj)
+fn	SHCreateStdEnumFmtEtc	dll=shell32 x86=12	extern __declspec(dllimport) HRESULT __stdcall SHCreateStdEnumFmtEtc(_In_ UINT cfmt, _In_reads_(cfmt) const FORMATETC afmt[], IEnumFORMATETC **ppenumFormatEtc)
+fn	SHDoDragDrop	dll=shell32 x86=20	extern __declspec(dllimport) HRESULT __stdcall SHDoDragDrop(_In_opt_ HWND hwnd, _In_ IDataObject *pdata, _In_opt_ IDropSource *pdsrc, _In_ DWORD dwEffect, _Out_ DWORD *pdwEffect)
+fn	DAD_SetDragImage	dll=shell32 x86=8	extern __declspec(dllimport) BOOL __stdcall DAD_SetDragImage(HIMAGELIST him, POINT *pptOffset)
+fn	DAD_DragEnterEx	dll=shell32 x86=12	extern __declspec(dllimport) BOOL __stdcall DAD_DragEnterEx(HWND hwndTarget, const POINT ptStart)
+fn	DAD_DragEnterEx2	dll=shell32 x86=16	extern __declspec(dllimport) BOOL __stdcall DAD_DragEnterEx2(_In_ HWND hwndTarget, const POINT ptStart, _In_opt_ IDataObject *pdtObject)
+fn	DAD_ShowDragImage	dll=shell32 x86=4	extern __declspec(dllimport) BOOL __stdcall DAD_ShowDragImage(BOOL fShow)
+fn	DAD_DragMove	dll=shell32 x86=8	extern __declspec(dllimport) BOOL __stdcall DAD_DragMove(POINT pt)
+fn	DAD_DragLeave	dll=shell32 x86=0	extern __declspec(dllimport) BOOL __stdcall DAD_DragLeave(void)
+fn	DAD_AutoScroll	dll=shell32 x86=12	extern __declspec(dllimport) BOOL __stdcall DAD_AutoScroll(HWND hwnd, AUTO_SCROLL_DATA *pad, const POINT *pptNow)
+fn	ReadCabinetState	dll=shell32 x86=8	extern __declspec(dllimport) BOOL __stdcall ReadCabinetState(_Out_writes_bytes_(cLength) CABINETSTATE *pcs, int cLength)
+fn	WriteCabinetState	dll=shell32 x86=4	extern __declspec(dllimport) BOOL __stdcall WriteCabinetState(_In_ CABINETSTATE *pcs)
+fn	PathMakeUniqueName	dll=shell32 x86=20	extern __declspec(dllimport) BOOL __stdcall PathMakeUniqueName(_Out_writes_(cchMax) PWSTR pszUniqueName, UINT cchMax, _In_ PCWSTR pszTemplate, _In_opt_ PCWSTR pszLongPlate, _In_opt_ PCWSTR pszDir)
+fn	PathIsExe	dll=shell32 x86=4	extern __declspec(dllimport) BOOL __stdcall PathIsExe(_In_ PCWSTR pszPath)
+fn	PathCleanupSpec	dll=shell32 x86=8	extern __declspec(dllimport) int __stdcall PathCleanupSpec(_In_opt_ PCWSTR pszDir, _Inout_ PWSTR pszSpec)
+fn	PathResolve	dll=shell32 x86=12	extern __declspec(dllimport) int __stdcall PathResolve(_Inout_updates_(260) PWSTR pszPath, _In_opt_ PZPCWSTR dirs, UINT fFlags)
+fn	GetFileNameFromBrowse	dll=shell32 x86=28	extern __declspec(dllimport) BOOL __stdcall GetFileNameFromBrowse(_In_opt_ HWND hwnd, _Inout_updates_(cchFilePath) PWSTR pszFilePath, UINT cchFilePath, _In_opt_ PCWSTR pszWorkingDir, _In_ PCWSTR pszDefExt, _In_opt_ PCWSTR pszFilters, _In_opt_ PCWSTR pszTitle)
+fn	DriveType	dll=shell32 x86=4	extern __declspec(dllimport) int __stdcall DriveType(int iDrive)
+fn	RealDriveType	dll=shell32 x86=8	extern __declspec(dllimport) int __stdcall RealDriveType(int iDrive, BOOL fOKToHitNet)
+fn	IsNetDrive	dll=shell32 x86=4	extern __declspec(dllimport) int __stdcall IsNetDrive(int iDrive)
+fn	Shell_MergeMenus	dll=shell32 x86=24	extern __declspec(dllimport) UINT __stdcall Shell_MergeMenus(_In_ HMENU hmDst, _In_ HMENU hmSrc, UINT uInsert, UINT uIDAdjust, UINT uIDAdjustMax, ULONG uFlags)
+fn	SHObjectProperties	dll=shell32 x86=16	extern __declspec(dllimport) BOOL __stdcall SHObjectProperties(_In_opt_ HWND hwnd, _In_ DWORD shopObjectType, _In_ PCWSTR pszObjectName, _In_opt_ PCWSTR pszPropertyPage)
+fn	SHFormatDrive	dll=shell32 x86=16	extern __declspec(dllimport) DWORD __stdcall SHFormatDrive(_In_ HWND hwnd, UINT drive, UINT fmtID, UINT options)
+fn	SHDestroyPropSheetExtArray	dll=shell32 x86=4	__declspec(dllimport) void __stdcall SHDestroyPropSheetExtArray(_In_ HPSXA hpsxa)
+fn	SHAddFromPropSheetExtArray	dll=shell32 x86=12	__declspec(dllimport) UINT __stdcall SHAddFromPropSheetExtArray(_In_ HPSXA hpsxa, _In_ LPFNADDPROPSHEETPAGE lpfnAddPage, LPARAM lParam)
+fn	SHReplaceFromPropSheetExtArray	dll=shell32 x86=16	__declspec(dllimport) UINT __stdcall SHReplaceFromPropSheetExtArray(_In_ HPSXA hpsxa, UINT uPageID, _In_ LPFNADDPROPSHEETPAGE lpfnReplaceWith, LPARAM lParam)
+fn	OpenRegStream	dll=shell32 x86=16	extern __declspec(dllimport) IStream *__stdcall OpenRegStream(_In_ HKEY hkey, _In_opt_ PCWSTR pszSubkey, _In_opt_ PCWSTR pszValue, DWORD grfMode)
+fn	SHFindFiles	dll=shell32 x86=8	extern __declspec(dllimport) BOOL __stdcall SHFindFiles(_In_opt_ LPCITEMIDLIST pidlFolder, _In_opt_ LPCITEMIDLIST pidlSaveFile)
+fn	PathGetShortPath	dll=shell32 x86=4	extern __declspec(dllimport) void __stdcall PathGetShortPath(_Inout_updates_(260) PWSTR pszLongPath)
+fn	PathYetAnotherMakeUniqueName	dll=shell32 x86=16	_Success_(return != 0) extern __declspec(dllimport) BOOL __stdcall PathYetAnotherMakeUniqueName(_Out_writes_(260) PWSTR pszUniqueName, _In_ PCWSTR pszPath, _In_opt_ PCWSTR pszShort, _In_opt_ PCWSTR pszFileSpec)
+fn	Win32DeleteFile	dll=shell32 x86=4	extern __declspec(dllimport) BOOL __stdcall Win32DeleteFile(_In_ PCWSTR pszPath)
+fn	SHRestricted	dll=shell32 x86=4	extern __declspec(dllimport) DWORD __stdcall SHRestricted(RESTRICTIONS rest)
+fn	SignalFileOpen	dll=shell32 x86=4	extern __declspec(dllimport) BOOL __stdcall SignalFileOpen(_In_ LPCITEMIDLIST pidl)
+fn	AssocGetDetailsOfPropKey	dll=shell32 x86=20	extern __declspec(dllimport) HRESULT __stdcall AssocGetDetailsOfPropKey(_In_ IShellFolder *psf, _In_ LPCITEMIDLIST pidl, _In_ const PROPERTYKEY *pkey, _Out_ VARIANT *pv, _Out_opt_ BOOL *pfFoundPropKey)
+fn	SHStartNetConnectionDialogW	dll=shell32 x86=12	extern __declspec(dllimport) HRESULT __stdcall SHStartNetConnectionDialogW(_In_opt_ HWND hwnd, _In_opt_ LPCWSTR pszRemoteName, DWORD dwType)
+fn	SHDefExtractIconA	dll=shell32 x86=24	extern __declspec(dllimport) HRESULT __stdcall SHDefExtractIconA(_In_ LPCSTR pszIconFile, int iIndex, UINT uFlags, _Out_opt_ HICON *phiconLarge, _Out_opt_ HICON *phiconSmall, UINT nIconSize)
+fn	SHDefExtractIconW	dll=shell32 x86=24	extern __declspec(dllimport) HRESULT __stdcall SHDefExtractIconW(_In_ LPCWSTR pszIconFile, int iIndex, UINT uFlags, _Out_opt_ HICON *phiconLarge, _Out_opt_ HICON *phiconSmall, UINT nIconSize)
+fn	SHOpenWithDialog	dll=shell32 x86=8	extern __declspec(dllimport) HRESULT __stdcall SHOpenWithDialog(_In_opt_ HWND hwndParent, _In_ const OPENASINFO *poainfo)
+fn	Shell_GetImageLists	dll=shell32 x86=8	extern __declspec(dllimport) BOOL __stdcall Shell_GetImageLists(_Out_opt_ HIMAGELIST *phiml, _Out_opt_ HIMAGELIST *phimlSmall)
+fn	Shell_GetCachedImageIndex	dll=shell32 x86=12	extern __declspec(dllimport) int __stdcall Shell_GetCachedImageIndex(_In_ PCWSTR pwszIconPath, int iIconIndex, UINT uIconFlags)
+fn	Shell_GetCachedImageIndexA	dll=shell32 x86=12	extern __declspec(dllimport) int __stdcall Shell_GetCachedImageIndexA(_In_ LPCSTR pszIconPath, int iIconIndex, UINT uIconFlags)
+fn	Shell_GetCachedImageIndexW	dll=shell32 x86=12	extern __declspec(dllimport) int __stdcall Shell_GetCachedImageIndexW(_In_ LPCWSTR pszIconPath, int iIconIndex, UINT uIconFlags)
+fn	SHValidateUNC	dll=shell32 x86=12	extern __declspec(dllimport) BOOL __stdcall SHValidateUNC(_In_opt_ HWND hwndOwner, _Inout_ PWSTR pszFile, UINT fConnect)
+fn	PifMgr_OpenProperties	dll=shell32 x86=16	extern __declspec(dllimport) HANDLE __stdcall PifMgr_OpenProperties(_In_ PCWSTR pszApp, _In_opt_ PCWSTR pszPIF, UINT hInf, UINT flOpt)
+fn	PifMgr_GetProperties	dll=shell32 x86=20	extern __declspec(dllimport) int __stdcall PifMgr_GetProperties(_In_opt_ HANDLE hProps, _In_opt_ PCSTR pszGroup, _Out_writes_bytes_opt_(cbProps) void *lpProps, int cbProps, UINT flOpt)
+fn	PifMgr_SetProperties	dll=shell32 x86=20	extern __declspec(dllimport) int __stdcall PifMgr_SetProperties(_In_opt_ HANDLE hProps, _In_opt_ PCSTR pszGroup, _In_reads_bytes_(cbProps) const void *lpProps, int cbProps, UINT flOpt)
+fn	PifMgr_CloseProperties	dll=shell32 x86=8	extern __declspec(dllimport) HANDLE __stdcall PifMgr_CloseProperties(_In_opt_ HANDLE hProps, UINT flOpt)
+fn	SHSetInstanceExplorer	dll=shell32 x86=4	extern __declspec(dllimport) void __stdcall SHSetInstanceExplorer(_In_opt_ IUnknown *punk)
+fn	IsUserAnAdmin	dll=shell32 x86=0	extern __declspec(dllimport) BOOL __stdcall IsUserAnAdmin(void)
+fn	SHShellFolderView_Message	dll=shell32 x86=12	extern __declspec(dllimport) LRESULT __stdcall SHShellFolderView_Message(_In_ HWND hwndMain, UINT uMsg, LPARAM lParam)
+fn	SHCreateShellFolderView	dll=shell32 x86=8	extern __declspec(dllimport) HRESULT __stdcall SHCreateShellFolderView(_In_ const SFV_CREATE *pcsfv, IShellView **ppsv)
+fn	CDefFolderMenu_Create2	dll=shell32 x86=36	extern __declspec(dllimport) HRESULT __stdcall CDefFolderMenu_Create2(_In_opt_ LPCITEMIDLIST pidlFolder, _In_opt_ HWND hwnd, UINT cidl, _In_reads_opt_(cidl) LPCITEMIDLIST *apidl, _In_opt_ IShellFolder *psf, _In_opt_ LPFNDFMCALLBACK pfn, UINT nKeys, _In_reads_opt_(nKeys) const HKEY *ahkeys, IContextMenu **ppcm)
+fn	SHCreateDefaultContextMenu	dll=shell32 x86=12	extern __declspec(dllimport) HRESULT __stdcall SHCreateDefaultContextMenu(_In_ const DEFCONTEXTMENU *pdcm, _In_ const IID *const riid, void **ppv)
+fn	SHFind_InitMenuPopup	dll=shell32 x86=16	extern __declspec(dllimport) IContextMenu *__stdcall SHFind_InitMenuPopup(_In_ HMENU hmenu, _In_opt_ HWND hwndOwner, UINT idCmdFirst, UINT idCmdLast)
+fn	SHCreateShellFolderViewEx	dll=shell32 x86=8	extern __declspec(dllimport) HRESULT __stdcall SHCreateShellFolderViewEx(_In_ CSFV *pcsfv, IShellView **ppsv)
+fn	SHGetSetSettings	dll=shell32 x86=12	extern __declspec(dllimport) void __stdcall SHGetSetSettings(_Inout_opt_ LPSHELLSTATEA lpss, DWORD dwMask, BOOL bSet)
+fn	SHGetSettings	dll=shell32 x86=8	extern __declspec(dllimport) void __stdcall SHGetSettings(_Out_ SHELLFLAGSTATE *psfs, DWORD dwMask)
+fn	SHBindToParent	dll=shell32 x86=16	extern __declspec(dllimport) HRESULT __stdcall SHBindToParent(_In_ LPCITEMIDLIST pidl, _In_ const IID *const riid, void **ppv, LPCITEMIDLIST *ppidlLast)
+fn	SHBindToFolderIDListParent	dll=shell32 x86=20	extern __declspec(dllimport) HRESULT __stdcall SHBindToFolderIDListParent(_In_opt_ IShellFolder *psfRoot, _In_ LPCITEMIDLIST pidl, _In_ const IID *const riid, void **ppv, LPCITEMIDLIST *ppidlLast)
+fn	SHBindToFolderIDListParentEx	dll=shell32 x86=24	extern __declspec(dllimport) HRESULT __stdcall SHBindToFolderIDListParentEx(_In_opt_ IShellFolder *psfRoot, _In_ LPCITEMIDLIST pidl, _In_opt_ IBindCtx *ppbc, _In_ const IID *const riid, void **ppv, LPCITEMIDLIST *ppidlLast)
+fn	SHBindToObject	dll=shell32 x86=20	extern __declspec(dllimport) HRESULT __stdcall SHBindToObject(_In_opt_ IShellFolder *psf, _In_ LPCITEMIDLIST pidl, _In_opt_ IBindCtx *pbc, _In_ const IID *const riid, void **ppv)
+fn	SHParseDisplayName	dll=shell32 x86=20	extern __declspec(dllimport) HRESULT __stdcall SHParseDisplayName(_In_ PCWSTR pszName, _In_opt_ IBindCtx *pbc, LPITEMIDLIST *ppidl, _In_ SFGAOF sfgaoIn, _Out_opt_ SFGAOF *psfgaoOut)
+fn	SHPathPrepareForWriteA	dll=shell32 x86=16	extern __declspec(dllimport) HRESULT __stdcall SHPathPrepareForWriteA(_In_opt_ HWND hwnd, _In_opt_ IUnknown *punkEnableModless, _In_ LPCSTR pszPath, DWORD dwFlags)
+fn	SHPathPrepareForWriteW	dll=shell32 x86=16	extern __declspec(dllimport) HRESULT __stdcall SHPathPrepareForWriteW(_In_opt_ HWND hwnd, _In_opt_ IUnknown *punkEnableModless, _In_ LPCWSTR pszPath, DWORD dwFlags)
+fn	SHPropStgCreate	dll=shell32 x86=32	extern __declspec(dllimport) HRESULT __stdcall SHPropStgCreate(_In_ IPropertySetStorage *psstg, _In_ const IID *const fmtid, _In_opt_ const CLSID *pclsid, DWORD grfFlags, DWORD grfMode, DWORD dwDisposition, IPropertyStorage **ppstg, _Out_opt_ UINT *puCodePage)
+fn	SHPropStgReadMultiple	dll=shell32 x86=20	extern __declspec(dllimport) HRESULT __stdcall SHPropStgReadMultiple(_In_ IPropertyStorage *pps, UINT uCodePage, ULONG cpspec, _In_reads_(cpspec) PROPSPEC const rgpspec[], _Out_writes_all_(cpspec) PROPVARIANT rgvar[])
+fn	SHPropStgWriteMultiple	dll=shell32 x86=24	extern __declspec(dllimport) HRESULT __stdcall SHPropStgWriteMultiple(_In_ IPropertyStorage *pps, _Inout_opt_ UINT *puCodePage, ULONG cpspec, _In_reads_(cpspec) PROPSPEC const rgpspec[], _Inout_updates_(cpspec) PROPVARIANT rgvar[], PROPID propidNameFirst)
+fn	SHCreateFileExtractIconW	dll=shell32 x86=16	extern __declspec(dllimport) HRESULT __stdcall SHCreateFileExtractIconW(_In_ LPCWSTR pszFile, _In_ DWORD dwFileAttributes, _In_ const IID *const riid, void **ppv)
+fn	SHLimitInputEdit	dll=shell32 x86=8	extern __declspec(dllimport) HRESULT __stdcall SHLimitInputEdit(_In_ HWND hwndEdit, _In_ IShellFolder *psf)
+fn	SHGetAttributesFromDataObject	dll=shell32 x86=16	extern HRESULT __stdcall SHGetAttributesFromDataObject(_In_opt_ IDataObject *pdo, DWORD dwAttributeMask, _Out_opt_ DWORD *pdwAttributes, _Out_opt_ UINT *pcItems)
+fn	SHMapPIDLToSystemImageListIndex	dll=shell32 x86=12	extern __declspec(dllimport) int __stdcall SHMapPIDLToSystemImageListIndex(_In_ IShellFolder *pshf, _In_ LPCITEMIDLIST pidl, _Out_opt_ int *piIndexSel)
+fn	SHCLSIDFromString	dll=shell32 x86=8	extern __declspec(dllimport) HRESULT __stdcall SHCLSIDFromString(_In_ PCWSTR psz, _Out_ CLSID *pclsid)
+fn	PickIconDlg	dll=shell32 x86=16	extern __declspec(dllimport) int __stdcall PickIconDlg(_In_opt_ HWND hwnd, _Inout_updates_(cchIconPath) PWSTR pszIconPath, UINT cchIconPath, _Inout_opt_ int *piIconIndex)
+fn	StgMakeUniqueName	dll=shell32 x86=20	extern HRESULT __stdcall StgMakeUniqueName(_In_ IStorage *pstgParent, _In_ PCWSTR pszFileSpec, _In_ DWORD grfMode, _In_ const IID *const riid, void **ppv)
+type	GPFIDL_FLAGS		typedef int GPFIDL_FLAGS
+type	KNOWN_FOLDER_FLAG		typedef enum { KF_FLAG_DEFAULT = 0x00000000, KF_FLAG_FORCE_APP_DATA_REDIRECTION = 0x00080000, KF_FLAG_RETURN_FILTER_REDIRECTION_TARGET = 0x00040000, KF_FLAG_FORCE_PACKAGE_REDIRECTION = 0x00020000, KF_FLAG_NO_PACKAGE_REDIRECTION = 0x00010000, KF_FLAG_FORCE_APPCONTAINER_REDIRECTION = 0x00020000, KF_FLAG_NO_APPCONTAINER_REDIRECTION = 0x00010000, KF_FLAG_CREATE = 0x00008000, KF_FLAG_DONT_VERIFY = 0x00004000, KF_FLAG_DONT_UNEXPAND = 0x00002000, KF_FLAG_NO_ALIAS = 0x00001000, KF_FLAG_INIT = 0x00000800, KF_FLAG_DEFAULT_PATH = 0x00000400, KF_FLAG_NOT_PARENT_RELATIVE = 0x00000200, KF_FLAG_SIMPLE_IDLIST = 0x00000100, KF_FLAG_ALIAS_ONLY = 0x80000000, } KNOWN_FOLDER_FLAG
+type	SHFOLDERCUSTOMSETTINGS,LPSHFOLDERCUSTOMSETTINGS	pack=8	typedef struct { DWORD dwSize; DWORD dwMask; SHELLVIEWID *pvid; LPWSTR pszWebViewTemplate; DWORD cchWebViewTemplate; LPWSTR pszWebViewTemplateVersion; LPWSTR pszInfoTip; DWORD cchInfoTip; CLSID *pclsid; DWORD dwFlags; LPWSTR pszIconFile; DWORD cchIconFile; int iIconIndex; LPWSTR pszLogo; DWORD cchLogo; } SHFOLDERCUSTOMSETTINGS, *LPSHFOLDERCUSTOMSETTINGS
+type	BFFCALLBACK		typedef int(__stdcall *BFFCALLBACK)(HWND hwnd, UINT uMsg, LPARAM lParam, LPARAM lpData)
+type	BROWSEINFOA,PBROWSEINFOA,LPBROWSEINFOA	pack=8	typedef struct _browseinfoA { HWND hwndOwner; LPCITEMIDLIST pidlRoot; LPSTR pszDisplayName; LPCSTR lpszTitle; UINT ulFlags; BFFCALLBACK lpfn; LPARAM lParam; int iImage; } BROWSEINFOA, *PBROWSEINFOA, *LPBROWSEINFOA
+type	BROWSEINFOW,PBROWSEINFOW,LPBROWSEINFOW	pack=8	typedef struct _browseinfoW { HWND hwndOwner; LPCITEMIDLIST pidlRoot; LPWSTR pszDisplayName; LPCWSTR lpszTitle; UINT ulFlags; BFFCALLBACK lpfn; LPARAM lParam; int iImage; } BROWSEINFOW, *PBROWSEINFOW, *LPBROWSEINFOW
+type	SHChangeNotifyEntry	pack=1	typedef struct _SHChangeNotifyEntry { LPCITEMIDLIST pidl; BOOL fRecursive; } SHChangeNotifyEntry
+type	SCNRT_STATUS		typedef enum { SCNRT_ENABLE = 0, SCNRT_DISABLE = 1, } SCNRT_STATUS
+type	AUTO_SCROLL_DATA	pack=1	typedef struct { int iNextSample; DWORD dwLastScroll; BOOL bFull; POINT pts[3]; DWORD dwTimes[3]; } AUTO_SCROLL_DATA
+type	CABINETSTATE,LPCABINETSTATE	pack=1	typedef struct { WORD cLength; WORD nVersion; BOOL fFullPathTitle : 1; BOOL fSaveLocalView : 1; BOOL fNotShell : 1; BOOL fSimpleDefault : 1; BOOL fDontShowDescBar : 1; BOOL fNewWindowMode : 1; BOOL fShowCompColor : 1; BOOL fDontPrettyNames : 1; BOOL fAdminsCreateCommonGroups : 1; UINT fUnusedFlags : 7; UINT fMenuEnumFilter; } CABINETSTATE, *LPCABINETSTATE
+type	struct HPSXA__	pack=1	struct HPSXA__ { int unused; }
+type	HPSXA		typedef struct HPSXA__ *HPSXA
+type	RESTRICTIONS		typedef enum RESTRICTIONS { REST_NONE = 0x00000000, REST_NORUN = 0x00000001, REST_NOCLOSE = 0x00000002, REST_NOSAVESET = 0x00000004, REST_NOFILEMENU = 0x00000008, REST_NOSETFOLDERS = 0x00000010, REST_NOSETTASKBAR = 0x00000020, REST_NODESKTOP = 0x00000040, REST_NOFIND = 0x00000080, REST_NODRIVES = 0x00000100, REST_NODRIVEAUTORUN = 0x00000200, REST_NODRIVETYPEAUTORUN = 0x00000400, REST_NONETHOOD = 0x00000800, REST_STARTBANNER = 0x00001000, REST_RESTRICTRUN = 0x00002000, REST_NOPRINTERTABS = 0x00004000, REST_NOPRINTERDELETE = 0x00008000, REST_NOPRINTERADD = 0x00010000, REST_NOSTARTMENUSUBFOLDERS = 0x00020000, REST_MYDOCSONNET = 0x00040000, REST_NOEXITTODOS = 0x00080000, REST_ENFORCESHELLEXTSECURITY = 0x00100000, REST_LINKRESOLVEIGNORELINKINFO = 0x00200000, REST_NOCOMMONGROUPS = 0x00400000, REST_SEPARATEDESKTOPPROCESS = 0x00800000, REST_NOWEB = 0x01000000, REST_NOTRAYCONTEXTMENU = 0x02000000, REST_NOVIEWCONTEXTMENU = 0x04000000, REST_NONETCONNECTDISCONNECT = 0x08000000, REST_STARTMENULOGOFF = 0x10000000, REST_NOSETTINGSASSIST = 0x20000000, REST_NOINTERNETICON = 0x40000001, REST_NORECENTDOCSHISTORY = 0x40000002, REST_NORECENTDOCSMENU = 0x40000003, REST_NOACTIVEDESKTOP = 0x40000004, REST_NOACTIVEDESKTOPCHANGES = 0x40000005, REST_NOFAVORITESMENU = 0x40000006, REST_CLEARRECENTDOCSONEXIT = 0x40000007, REST_CLASSICSHELL = 0x40000008, REST_NOCUSTOMIZEWEBVIEW = 0x40000009, REST_NOHTMLWALLPAPER = 0x40000010, REST_NOCHANGINGWALLPAPER = 0x40000011, REST_NODESKCOMP = 0x40000012, REST_NOADDDESKCOMP = 0x40000013, REST_NODELDESKCOMP = 0x40000014, REST_NOCLOSEDESKCOMP = 0x40000015, REST_NOCLOSE_DRAGDROPBAND = 0x40000016, REST_NOMOVINGBAND = 0x40000017, REST_NOEDITDESKCOMP = 0x40000018, REST_NORESOLVESEARCH = 0x40000019, REST_NORESOLVETRACK = 0x4000001A, REST_FORCECOPYACLWITHFILE = 0x4000001B, REST_NOFORGETSOFTWAREUPDATE = 0x4000001D, REST_NOSETACTIVEDESKTOP = 0x4000001E, REST_NOUPDATEWINDOWS = 0x4000001F, REST_NOCHANGESTARMENU = 0x40000020, REST_NOFOLDEROPTIONS = 0x40000021, REST_HASFINDCOMPUTERS = 0x40000022, REST_INTELLIMENUS = 0x40000023, REST_RUNDLGMEMCHECKBOX = 0x40000024, REST_ARP_ShowPostSetup = 0x40000025, REST_NOCSC = 0x40000026, REST_NOCONTROLPANEL = 0x40000027, REST_ENUMWORKGROUP = 0x40000028, REST_ARP_NOARP = 0x40000029, REST_ARP_NOREMOVEPAGE = 0x4000002A, REST_ARP_NOADDPAGE = 0x4000002B, REST_ARP_NOWINSETUPPAGE = 0x4000002C, REST_GREYMSIADS = 0x4000002D, REST_NOCHANGEMAPPEDDRIVELABEL = 0x4000002E, REST_NOCHANGEMAPPEDDRIVECOMMENT = 0x4000002F, REST_MaxRecentDocs = 0x40000030, REST_NONETWORKCONNECTIONS = 0x40000031, REST_FORCESTARTMENULOGOFF = 0x40000032, REST_NOWEBVIEW = 0x40000033, REST_NOCUSTOMIZETHISFOLDER = 0x40000034, REST_NOENCRYPTION = 0x40000035, REST_DONTSHOWSUPERHIDDEN = 0x40000037, REST_NOSHELLSEARCHBUTTON = 0x40000038, REST_NOHARDWARETAB = 0x40000039, REST_NORUNASINSTALLPROMPT = 0x4000003A, REST_PROMPTRUNASINSTALLNETPATH = 0x4000003B, REST_NOMANAGEMYCOMPUTERVERB = 0x4000003C, REST_DISALLOWRUN = 0x4000003E, REST_NOWELCOMESCREEN = 0x4000003F, REST_RESTRICTCPL = 0x40000040, REST_DISALLOWCPL = 0x40000041, REST_NOSMBALLOONTIP = 0x40000042, REST_NOSMHELP = 0x40000043, REST_NOWINKEYS = 0x40000044, REST_NOENCRYPTONMOVE = 0x40000045, REST_NOLOCALMACHINERUN = 0x40000046, REST_NOCURRENTUSERRUN = 0x40000047, REST_NOLOCALMACHINERUNONCE = 0x40000048, REST_NOCURRENTUSERRUNONCE = 0x40000049, REST_FORCEACTIVEDESKTOPON = 0x4000004A, REST_NOVIEWONDRIVE = 0x4000004C, REST_NONETCRAWL = 0x4000004D, REST_NOSHAREDDOCUMENTS = 0x4000004E, REST_NOSMMYDOCS = 0x4000004F, REST_NOSMMYPICS = 0x40000050, REST_ALLOWBITBUCKDRIVES = 0x40000051, REST_NONLEGACYSHELLMODE = 0x40000052, REST_NOCONTROLPANELBARRICADE = 0x40000053, REST_NOSTARTPAGE = 0x40000054, REST_NOAUTOTRAYNOTIFY = 0x40000055, REST_NOTASKGROUPING = 0x40000056, REST_NOCDBURNING = 0x40000057, REST_MYCOMPNOPROP = 0x40000058, REST_MYDOCSNOPROP = 0x40000059, REST_NOSTARTPANEL = 0x4000005A, REST_NODISPLAYAPPEARANCEPAGE = 0x4000005B, REST_NOTHEMESTAB = 0x4000005C, REST_NOVISUALSTYLECHOICE = 0x4000005D, REST_NOSIZECHOICE = 0x4000005E, REST_NOCOLORCHOICE = 0x4000005F, REST_SETVISUALSTYLE = 0x40000060, REST_STARTRUNNOHOMEPATH = 0x40000061, REST_NOUSERNAMEINSTARTPANEL = 0x40000062, REST_NOMYCOMPUTERICON = 0x40000063, REST_NOSMNETWORKPLACES = 0x40000064, REST_NOSMPINNEDLIST = 0x40000065, REST_NOSMMYMUSIC = 0x40000066, REST_NOSMEJECTPC = 0x40000067, REST_NOSMMOREPROGRAMS = 0x40000068, REST_NOSMMFUPROGRAMS = 0x40000069, REST_NOTRAYITEMSDISPLAY = 0x4000006A, REST_NOTOOLBARSONTASKBAR = 0x4000006B, REST_NOSMCONFIGUREPROGRAMS = 0x4000006F, REST_HIDECLOCK = 0x40000070, REST_NOLOWDISKSPACECHECKS = 0x40000071, REST_NOENTIRENETWORK = 0x40000072, REST_NODESKTOPCLEANUP = 0x40000073, REST_BITBUCKNUKEONDELETE = 0x40000074, REST_BITBUCKCONFIRMDELETE = 0x40000075, REST_BITBUCKNOPROP = 0x40000076, REST_NODISPBACKGROUND = 0x40000077, REST_NODISPSCREENSAVEPG = 0x40000078, REST_NODISPSETTINGSPG = 0x40000079, REST_NODISPSCREENSAVEPREVIEW = 0x4000007A, REST_NODISPLAYCPL = 0x4000007B, REST_HIDERUNASVERB = 0x4000007C, REST_NOTHUMBNAILCACHE = 0x4000007D, REST_NOSTRCMPLOGICAL = 0x4000007E, REST_NOPUBLISHWIZARD = 0x4000007F, REST_NOONLINEPRINTSWIZARD = 0x40000080, REST_NOWEBSERVICES = 0x40000081, REST_ALLOWUNHASHEDWEBVIEW = 0x40000082, REST_ALLOWLEGACYWEBVIEW = 0x40000083, REST_REVERTWEBVIEWSECURITY = 0x40000084, REST_INHERITCONSOLEHANDLES = 0x40000086, REST_NOREMOTERECURSIVEEVENTS = 0x40000089, REST_NOREMOTECHANGENOTIFY = 0x40000091, REST_NOENUMENTIRENETWORK = 0x40000093, REST_NOINTERNETOPENWITH = 0x40000095, REST_DONTRETRYBADNETNAME = 0x4000009B, REST_ALLOWFILECLSIDJUNCTIONS = 0x4000009C, REST_NOUPNPINSTALL = 0x4000009D, REST_ARP_DONTGROUPPATCHES = 0x400000AC, REST_ARP_NOCHOOSEPROGRAMSPAGE = 0x400000AD, REST_NODISCONNECT = 0x41000001, REST_NOSECURITY = 0x41000002, REST_NOFILEASSOCIATE = 0x41000003, REST_ALLOWCOMMENTTOGGLE = 0x41000004, } RESTRICTIONS
+type	OPEN_AS_INFO_FLAGS		typedef int OPEN_AS_INFO_FLAGS
+type	OPENASINFO,POPENASINFO	pack=8	typedef struct _openasinfo { LPCWSTR pcszFile; LPCWSTR pcszClass; OPEN_AS_INFO_FLAGS oaifInFlags; } OPENASINFO, *POPENASINFO
+type	IShellFolderViewCB	pack=1	typedef struct IShellFolderViewCB { struct IShellFolderViewCBVtbl *lpVtbl; } IShellFolderViewCB
+type	SFV_CREATE	pack=8	typedef struct _SFV_CREATE { UINT cbSize; IShellFolder *pshf; IShellView *psvOuter; IShellFolderViewCB *psfvcb; } SFV_CREATE
+type	LPFNDFMCALLBACK		typedef HRESULT(__stdcall *LPFNDFMCALLBACK)(_In_opt_ IShellFolder *psf, _In_opt_ HWND hwnd, _In_opt_ IDataObject *pdtobj, UINT uMsg, WPARAM wParam, LPARAM lParam)
+type	DEFCONTEXTMENU	pack=8	typedef struct { HWND hwnd; IContextMenuCB *pcmcb; LPCITEMIDLIST pidlFolder; IShellFolder *psf; UINT cidl; LPCITEMIDLIST *apidl; IUnknown *punkAssociationInfo; UINT cKeys; const HKEY *aKeys; } DEFCONTEXTMENU
+type	LPFNVIEWCALLBACK		typedef HRESULT(__stdcall *LPFNVIEWCALLBACK)(_In_ IShellView *psvOuter, _In_ IShellFolder *psf, _In_ HWND hwndMain, UINT uMsg, WPARAM wParam, LPARAM lParam)
+type	CSFV,LPCSFV	pack=8	typedef struct _CSFV { UINT cbSize; IShellFolder *pshf; IShellView *psvOuter; LPCITEMIDLIST pidl; LONG lEvents; LPFNVIEWCALLBACK pfnCallback; FOLDERVIEWMODE fvm; } CSFV, *LPCSFV
+type	SHELLSTATEA,LPSHELLSTATEA	pack=1	typedef struct { BOOL fShowAllObjects : 1; BOOL fShowExtensions : 1; BOOL fNoConfirmRecycle : 1; BOOL fShowSysFiles : 1; BOOL fShowCompColor : 1; BOOL fDoubleClickInWebView : 1; BOOL fDesktopHTML : 1; BOOL fWin95Classic : 1; BOOL fDontPrettyPath : 1; BOOL fShowAttribCol : 1; BOOL fMapNetDrvBtn : 1; BOOL fShowInfoTip : 1; BOOL fHideIcons : 1; BOOL fWebView : 1; BOOL fFilter : 1; BOOL fShowSuperHidden : 1; BOOL fNoNetCrawling : 1; DWORD dwWin95Unused; UINT uWin95Unused; LONG lParamSort; int iSortDirection; UINT version; UINT uNotUsed; BOOL fSepProcess : 1; BOOL fStartPanelOn : 1; BOOL fShowStartPage : 1; BOOL fAutoCheckSelect : 1; BOOL fIconsOnly : 1; BOOL fShowTypeOverlay : 1; BOOL fShowStatusBar : 1; UINT fSpareFlags : 9; } SHELLSTATEA, *LPSHELLSTATEA
+type	SHELLFLAGSTATE,LPSHELLFLAGSTATE	pack=1	typedef struct { BOOL fShowAllObjects : 1; BOOL fShowExtensions : 1; BOOL fNoConfirmRecycle : 1; BOOL fShowSysFiles : 1; BOOL fShowCompColor : 1; BOOL fDoubleClickInWebView : 1; BOOL fDesktopHTML : 1; BOOL fWin95Classic : 1; BOOL fDontPrettyPath : 1; BOOL fShowAttribCol : 1; BOOL fMapNetDrvBtn : 1; BOOL fShowInfoTip : 1; BOOL fHideIcons : 1; BOOL fAutoCheckSelect : 1; BOOL fIconsOnly : 1; UINT fRestFlags : 1; } SHELLFLAGSTATE, *LPSHELLFLAGSTATE
+const	GIL_OPENICON	1
+const	GIL_FORSHELL	2
+const	GIL_ASYNC	32
+const	GIL_DEFAULTICON	64
+const	GIL_FORSHORTCUT	128
+const	GIL_CHECKSHIELD	512
+const	GIL_SIMULATEDOC	1
+const	GIL_PERINSTANCE	2
+const	GIL_PERCLASS	4
+const	GIL_NOTFILENAME	8
+const	GIL_DONTCACHE	16
+const	GIL_SHIELD	512
+const	GIL_FORCENOSHIELD	1024
+const	SIOM_OVERLAYINDEX	1
+const	SIOM_ICONINDEX	2
+const	SIOM_RESERVED_SHARED	0
+const	SIOM_RESERVED_LINK	1
+const	SIOM_RESERVED_SLOWFILE	2
+const	SIOM_RESERVED_DEFAULT	3
+const	OI_DEFAULT	0
+const	OI_ASYNC	4294962926
+const	IDO_SHGIOI_SHARE	268435455
+const	IDO_SHGIOI_LINK	268435454
+const	IDO_SHGIOI_SLOWFILE	4294967293
+const	IDO_SHGIOI_DEFAULT	4294967292
+const	NT_CONSOLE_PROPS_SIG	2684354562
+const	NT_FE_CONSOLE_PROPS_SIG	2684354564
+const	EXP_DARWIN_ID_SIG	2684354566
+const	EXP_SPECIAL_FOLDER_SIG	2684354565
+const	EXP_SZ_LINK_SIG	2684354561
+const	EXP_SZ_ICON_SIG	2684354567
+const	EXP_PROPERTYSTORAGE_SIG	2684354569
+const	FCIDM_SHVIEWFIRST	0
+const	FCIDM_SHVIEWLAST	32767
+const	FCIDM_BROWSERFIRST	40960
+const	FCIDM_BROWSERLAST	48896
+const	FCIDM_GLOBALFIRST	32768
+const	FCIDM_GLOBALLAST	40959
+const	FCIDM_MENU_FILE	32768
+const	FCIDM_MENU_EDIT	32832
+const	FCIDM_MENU_VIEW	32896
+const	FCIDM_MENU_VIEW_SEP_OPTIONS	32897
+const	FCIDM_MENU_TOOLS	32960
+const	FCIDM_MENU_TOOLS_SEP_GOTO	32961
+const	FCIDM_MENU_HELP	33024
+const	FCIDM_MENU_FIND	33088
+const	FCIDM_MENU_EXPLORE	33104
+const	FCIDM_MENU_FAVORITES	33136
+const	OFASI_EDIT	1
+const	OFASI_OPENDESKTOP	2
+const	CSIDL_DESKTOP	0
+const	CSIDL_INTERNET	1
+const	CSIDL_PROGRAMS	2
+const	CSIDL_CONTROLS	3
+const	CSIDL_PRINTERS	4
+const	CSIDL_PERSONAL	5
+const	CSIDL_FAVORITES	6
+const	CSIDL_STARTUP	7
+const	CSIDL_RECENT	8
+const	CSIDL_SENDTO	9
+const	CSIDL_BITBUCKET	10
+const	CSIDL_STARTMENU	11
+const	CSIDL_MYDOCUMENTS	5
+const	CSIDL_MYMUSIC	13
+const	CSIDL_MYVIDEO	14
+const	CSIDL_DESKTOPDIRECTORY	16
+const	CSIDL_DRIVES	17
+const	CSIDL_NETWORK	18
+const	CSIDL_NETHOOD	19
+const	CSIDL_FONTS	20
+const	CSIDL_TEMPLATES	21
+const	CSIDL_COMMON_STARTMENU	22
+const	CSIDL_COMMON_PROGRAMS	23
+const	CSIDL_COMMON_STARTUP	24
+const	CSIDL_COMMON_DESKTOPDIRECTORY	25
+const	CSIDL_APPDATA	26
+const	CSIDL_PRINTHOOD	27
+const	CSIDL_LOCAL_APPDATA	28
+const	CSIDL_ALTSTARTUP	29
+const	CSIDL_COMMON_ALTSTARTUP	30
+const	CSIDL_COMMON_FAVORITES	31
+const	CSIDL_INTERNET_CACHE	32
+const	CSIDL_COOKIES	33
+const	CSIDL_HISTORY	34
+const	CSIDL_COMMON_APPDATA	35
+const	CSIDL_WINDOWS	36
+const	CSIDL_SYSTEM	37
+const	CSIDL_PROGRAM_FILES	38
+const	CSIDL_MYPICTURES	39
+const	CSIDL_PROFILE	40
+const	CSIDL_SYSTEMX86	41
+const	CSIDL_PROGRAM_FILESX86	42
+const	CSIDL_PROGRAM_FILES_COMMON	43
+const	CSIDL_PROGRAM_FILES_COMMONX86	44
+const	CSIDL_COMMON_TEMPLATES	45
+const	CSIDL_COMMON_DOCUMENTS	46
+const	CSIDL_COMMON_ADMINTOOLS	47
+const	CSIDL_ADMINTOOLS	48
+const	CSIDL_CONNECTIONS	49
+const	CSIDL_COMMON_MUSIC	53
+const	CSIDL_COMMON_PICTURES	54
+const	CSIDL_COMMON_VIDEO	55
+const	CSIDL_RESOURCES	56
+const	CSIDL_RESOURCES_LOCALIZED	57
+const	CSIDL_COMMON_OEM_LINKS	58
+const	CSIDL_CDBURN_AREA	59
+const	CSIDL_COMPUTERSNEARME	61
+const	CSIDL_FLAG_CREATE	32768
+const	CSIDL_FLAG_DONT_VERIFY	16384
+const	CSIDL_FLAG_DONT_UNEXPAND	8192
+const	CSIDL_FLAG_NO_ALIAS	4096
+const	CSIDL_FLAG_PER_USER_INIT	2048
+const	CSIDL_FLAG_MASK	65280
+const	FCS_READ	1
+const	FCS_FORCEWRITE	2
+const	FCS_WRITE	3
+const	FCS_FLAG_DRAGDROP	2
+const	FCSM_VIEWID	1
+const	FCSM_WEBVIEWTEMPLATE	2
+const	FCSM_INFOTIP	4
+const	FCSM_CLSID	8
+const	FCSM_ICONFILE	16
+const	FCSM_LOGO	32
+const	FCSM_FLAGS	64
+const	BIF_RETURNONLYFSDIRS	1
+const	BIF_DONTGOBELOWDOMAIN	2
+const	BIF_STATUSTEXT	4
+const	BIF_RETURNFSANCESTORS	8
+const	BIF_EDITBOX	16
+const	BIF_VALIDATE	32
+const	BIF_NEWDIALOGSTYLE	64
+const	BIF_USENEWUI	80
+const	BIF_BROWSEINCLUDEURLS	128
+const	BIF_UAHINT	256
+const	BIF_NONEWFOLDERBUTTON	512
+const	BIF_NOTRANSLATETARGETS	1024
+const	BIF_BROWSEFORCOMPUTER	4096
+const	BIF_BROWSEFORPRINTER	8192
+const	BIF_BROWSEINCLUDEFILES	16384
+const	BIF_SHAREABLE	32768
+const	BIF_BROWSEFILEJUNCTIONS	65536
+const	BFFM_INITIALIZED	1
+const	BFFM_SELCHANGED	2
+const	BFFM_VALIDATEFAILEDA	3
+const	BFFM_VALIDATEFAILEDW	4
+const	BFFM_IUNKNOWN	5
+const	BFFM_SETSTATUSTEXTA	1124
+const	BFFM_ENABLEOK	1125
+const	BFFM_SETSELECTIONA	1126
+const	BFFM_SETSELECTIONW	1127
+const	BFFM_SETSTATUSTEXTW	1128
+const	BFFM_SETOKTEXT	1129
+const	BFFM_SETEXPANDED	1130
+const	BFFM_SETSTATUSTEXT	1124
+const	BFFM_SETSELECTION	1126
+const	BFFM_VALIDATEFAILED	3
+const	CMDID_INTSHORTCUTCREATE	1
+const	PROGDLG_NORMAL	0
+const	PROGDLG_MODAL	1
+const	PROGDLG_AUTOTIME	2
+const	PROGDLG_NOTIME	4
+const	PROGDLG_NOMINIMIZE	8
+const	PROGDLG_NOPROGRESSBAR	16
+const	PROGDLG_MARQUEEPROGRESS	32
+const	PROGDLG_NOCANCEL	64
+const	PDTIMER_RESET	1
+const	PDTIMER_PAUSE	2
+const	PDTIMER_RESUME	3
+const	COMPONENT_TOP	1073741823
+const	COMP_TYPE_HTMLDOC	0
+const	COMP_TYPE_PICTURE	1
+const	COMP_TYPE_WEBSITE	2
+const	COMP_TYPE_CONTROL	3
+const	COMP_TYPE_CFHTML	4
+const	COMP_TYPE_MAX	4
+const	IS_NORMAL	1
+const	IS_FULLSCREEN	2
+const	IS_SPLIT	4
+const	IS_VALIDSIZESTATEBITS	7
+const	IS_VALIDSTATEBITS	3221225479
+const	AD_APPLY_SAVE	1
+const	AD_APPLY_HTMLGEN	2
+const	AD_APPLY_REFRESH	4
+const	AD_APPLY_ALL	7
+const	AD_APPLY_FORCE	8
+const	AD_APPLY_BUFFERED_REFRESH	16
+const	AD_APPLY_DYNAMICREFRESH	32
+const	AD_GETWP_BMP	0
+const	AD_GETWP_IMAGE	1
+const	AD_GETWP_LAST_APPLIED	2
+const	WPSTYLE_CENTER	0
+const	WPSTYLE_TILE	1
+const	WPSTYLE_STRETCH	2
+const	WPSTYLE_KEEPASPECT	3
+const	WPSTYLE_CROPTOFIT	4
+const	WPSTYLE_SPAN	5
+const	WPSTYLE_MAX	6
+const	COMP_ELEM_TYPE	1
+const	COMP_ELEM_CHECKED	2
+const	COMP_ELEM_DIRTY	4
+const	COMP_ELEM_NOSCROLL	8
+const	COMP_ELEM_POS_LEFT	16
+const	COMP_ELEM_POS_TOP	32
+const	COMP_ELEM_SIZE_WIDTH	64
+const	COMP_ELEM_SIZE_HEIGHT	128
+const	COMP_ELEM_POS_ZINDEX	256
+const	COMP_ELEM_SOURCE	512
+const	COMP_ELEM_FRIENDLYNAME	1024
+const	COMP_ELEM_SUBSCRIBEDURL	2048
+const	COMP_ELEM_ORIGINAL_CSI	4096
+const	COMP_ELEM_RESTORED_CSI	8192
+const	COMP_ELEM_CURITEMSTATE	16384
+const	COMP_ELEM_ALL	32767
+const	ADDURL_SILENT	1
+const	COMPONENT_DEFAULT_LEFT	65535
+const	COMPONENT_DEFAULT_TOP	65535
+const	MAX_COLUMN_NAME_LEN	80
+const	MAX_COLUMN_DESC_LEN	128
+const	DVASPECT_SHORTNAME	2
+const	DVASPECT_COPY	3
+const	DVASPECT_LINK	4
+const	SHCNRF_InterruptLevel	1
+const	SHCNRF_ShellLevel	2
+const	SHCNRF_RecursiveInterrupt	4096
+const	SHCNRF_NewDelivery	32768
+const	SHCNE_RENAMEITEM	1
+const	SHCNE_CREATE	2
+const	SHCNE_DELETE	4
+const	SHCNE_MKDIR	8
+const	SHCNE_RMDIR	16
+const	SHCNE_MEDIAINSERTED	32
+const	SHCNE_MEDIAREMOVED	64
+const	SHCNE_DRIVEREMOVED	128
+const	SHCNE_DRIVEADD	256
+const	SHCNE_NETSHARE	512
+const	SHCNE_NETUNSHARE	1024
+const	SHCNE_ATTRIBUTES	2048
+const	SHCNE_UPDATEDIR	4096
+const	SHCNE_UPDATEITEM	8192
+const	SHCNE_SERVERDISCONNECT	16384
+const	SHCNE_UPDATEIMAGE	32768
+const	SHCNE_DRIVEADDGUI	65536
+const	SHCNE_RENAMEFOLDER	131072
+const	SHCNE_FREESPACE	262144
+const	SHCNE_EXTENDED_EVENT	67108864
+const	SHCNE_ASSOCCHANGED	134217728
+const	SHCNE_DISKEVENTS	145439
+const	SHCNE_GLOBALEVENTS	201687520
+const	SHCNE_ALLEVENTS	2147483647
+const	SHCNE_INTERRUPT	2147483648
+const	SHCNEE_ORDERCHANGED	2
+const	SHCNEE_MSI_CHANGE	4
+const	SHCNEE_MSI_UNINSTALL	5
+const	SHCNF_IDLIST	0
+const	SHCNF_PATHA	1
+const	SHCNF_PRINTERA	2
+const	SHCNF_DWORD	3
+const	SHCNF_PATHW	5
+const	SHCNF_PRINTERW	6
+const	SHCNF_TYPE	255
+const	SHCNF_FLUSH	4096
+const	SHCNF_FLUSHNOWAIT	12288
+const	SHCNF_NOTIFYRECURSIVE	65536
+const	SHCNF_PATH	1
+const	SHCNF_PRINTER	2
+const	QITIPF_DEFAULT	0
+const	QITIPF_USENAME	1
+const	QITIPF_LINKNOTARGET	2
+const	QITIPF_LINKUSETARGET	4
+const	QITIPF_USESLOWTIP	8
+const	QITIPF_SINGLELINE	16
+const	QIF_CACHED	1
+const	QIF_DONTEXPANDFOLDER	2
+const	SHARD_PATH	2
+const	SHGDFIL_FINDDATA	1
+const	SHGDFIL_NETRESOURCE	2
+const	SHGDFIL_DESCRIPTIONID	3
+const	SHDID_ROOT_REGITEM	1
+const	SHDID_FS_FILE	2
+const	SHDID_FS_DIRECTORY	3
+const	SHDID_FS_OTHER	4
+const	SHDID_COMPUTER_DRIVE35	5
+const	SHDID_COMPUTER_DRIVE525	6
+const	SHDID_COMPUTER_REMOVABLE	7
+const	SHDID_COMPUTER_FIXED	8
+const	SHDID_COMPUTER_NETDRIVE	9
+const	SHDID_COMPUTER_CDROM	10
+const	SHDID_COMPUTER_RAMDISK	11
+const	SHDID_COMPUTER_OTHER	12
+const	SHDID_NET_DOMAIN	13
+const	SHDID_NET_SERVER	14
+const	SHDID_NET_SHARE	15
+const	SHDID_NET_RESTOFNET	16
+const	SHDID_NET_OTHER	17
+const	SHDID_COMPUTER_IMAGING	18
+const	SHDID_COMPUTER_AUDIO	19
+const	SHDID_COMPUTER_SHAREDDOCS	20
+const	SHDID_MOBILE_DEVICE	21
+const	SHDID_REMOTE_DESKTOP_DRIVE	22
+const	PRF_VERIFYEXISTS	1
+const	PRF_TRYPROGRAMEXTENSIONS	3
+const	PRF_FIRSTDIRDEF	4
+const	PRF_DONTFINDLNK	8
+const	PRF_REQUIREABSOLUTE	16
+const	NUM_POINTS	3
+const	CABINETSTATE_VERSION	2
+const	PCS_FATAL	2147483648
+const	PCS_REPLACEDCHAR	1
+const	PCS_REMOVEDCHAR	2
+const	PCS_TRUNCATED	4
+const	PCS_PATHTOOLONG	8
+const	MM_ADDSEPARATOR	1
+const	MM_SUBMENUSHAVEIDS	2
+const	MM_DONTREMOVESEPS	4
+const	SHOP_PRINTERNAME	1
+const	SHOP_FILEPATH	2
+const	SHOP_VOLUMEGUID	4
+const	SHFMT_ID_DEFAULT	65535
+const	SHFMT_OPT_FULL	1
+const	SHFMT_OPT_SYSONLY	2
+const	SHFMT_ERROR	4294967295
+const	SHFMT_CANCEL	4294967294
+const	SHFMT_NOFORMAT	4294967293
+const	VALIDATEUNC_CONNECT	1
+const	VALIDATEUNC_NOUI	2
+const	VALIDATEUNC_PRINT	4
+const	VALIDATEUNC_PERSIST	8
+const	VALIDATEUNC_VALID	15
+const	PIFNAMESIZE	30
+const	PIFSTARTLOCSIZE	63
+const	PIFDEFPATHSIZE	64
+const	PIFPARAMSSIZE	64
+const	PIFSHPROGSIZE	64
+const	PIFSHDATASIZE	64
+const	PIFDEFFILESIZE	80
+const	PIFMAXFILEPATH	260
+const	QCMINFO_PLACE_BEFORE	0
+const	QCMINFO_PLACE_AFTER	1
+const	SFVM_MERGEMENU	1
+const	SFVM_INVOKECOMMAND	2
+const	SFVM_GETHELPTEXT	3
+const	SFVM_GETTOOLTIPTEXT	4
+const	SFVM_GETBUTTONINFO	5
+const	SFVM_GETBUTTONS	6
+const	SFVM_INITMENUPOPUP	7
+const	SFVM_FSNOTIFY	14
+const	SFVM_WINDOWCREATED	15
+const	SFVM_GETDETAILSOF	23
+const	SFVM_COLUMNCLICK	24
+const	SFVM_QUERYFSNOTIFY	25
+const	SFVM_DEFITEMCOUNT	26
+const	SFVM_DEFVIEWMODE	27
+const	SFVM_UNMERGEMENU	28
+const	SFVM_UPDATESTATUSBAR	31
+const	SFVM_BACKGROUNDENUM	32
+const	SFVM_DIDDRAGDROP	36
+const	SFVM_SETISFV	39
+const	SFVM_THISIDLIST	41
+const	SFVM_ADDPROPERTYPAGES	47
+const	SFVM_BACKGROUNDENUMDONE	48
+const	SFVM_GETNOTIFY	49
+const	SFVM_GETSORTDEFAULTS	53
+const	SFVM_SIZE	57
+const	SFVM_GETZONE	58
+const	SFVM_GETPANE	59
+const	SFVM_GETHELPTOPIC	63
+const	SFVM_GETANIMATION	68
+const	SFVSOC_INVALIDATE_ALL	1
+const	SFVSOC_NOSCROLL	2
+const	SFVS_SELECT_NONE	0
+const	SFVS_SELECT_ALLITEMS	1
+const	SFVS_SELECT_INVERT	2
+const	DFM_MERGECONTEXTMENU	1
+const	DFM_INVOKECOMMAND	2
+const	DFM_GETHELPTEXT	5
+const	DFM_WM_MEASUREITEM	6
+const	DFM_WM_DRAWITEM	7
+const	DFM_WM_INITMENUPOPUP	8
+const	DFM_VALIDATECMD	9
+const	DFM_MERGECONTEXTMENU_TOP	10
+const	DFM_GETHELPTEXTW	11
+const	DFM_INVOKECOMMANDEX	12
+const	DFM_MAPCOMMANDNAME	13
+const	DFM_GETDEFSTATICID	14
+const	DFM_GETVERBW	15
+const	DFM_GETVERBA	16
+const	DFM_MERGECONTEXTMENU_BOTTOM	17
+const	DFM_MODIFYQCMFLAGS	18
+const	DFM_CMD_DELETE	4294967295
+const	DFM_CMD_MOVE	4294967294
+const	DFM_CMD_COPY	4294967293
+const	DFM_CMD_LINK	4294967292
+const	DFM_CMD_PROPERTIES	4294967291
+const	DFM_CMD_NEWFOLDER	4294967290
+const	DFM_CMD_PASTE	4294967289
+const	DFM_CMD_VIEWLIST	4294967288
+const	DFM_CMD_VIEWDETAILS	4294967287
+const	DFM_CMD_PASTELINK	4294967286
+const	DFM_CMD_PASTESPECIAL	4294967285
+const	DFM_CMD_MODALPROP	4294967284
+const	DFM_CMD_RENAME	4294967283
+const	PID_IS_URL	2
+const	PID_IS_NAME	4
+const	PID_IS_WORKINGDIR	5
+const	PID_IS_HOTKEY	6
+const	PID_IS_SHOWCMD	7
+const	PID_IS_ICONINDEX	8
+const	PID_IS_ICONFILE	9
+const	PID_IS_WHATSNEW	10
+const	PID_IS_AUTHOR	11
+const	PID_IS_DESCRIPTION	12
+const	PID_IS_COMMENT	13
+const	PID_IS_ROAMED	15
+const	PID_INTSITE_WHATSNEW	2
+const	PID_INTSITE_AUTHOR	3
+const	PID_INTSITE_LASTVISIT	4
+const	PID_INTSITE_LASTMOD	5
+const	PID_INTSITE_VISITCOUNT	6
+const	PID_INTSITE_DESCRIPTION	7
+const	PID_INTSITE_COMMENT	8
+const	PID_INTSITE_FLAGS	9
+const	PID_INTSITE_CONTENTLEN	10
+const	PID_INTSITE_CONTENTCODE	11
+const	PID_INTSITE_RECURSE	12
+const	PID_INTSITE_WATCH	13
+const	PID_INTSITE_SUBSCRIPTION	14
+const	PID_INTSITE_URL	15
+const	PID_INTSITE_TITLE	16
+const	PID_INTSITE_CODEPAGE	18
+const	PID_INTSITE_TRACKING	19
+const	PID_INTSITE_ICONINDEX	20
+const	PID_INTSITE_ICONFILE	21
+const	PID_INTSITE_ROAMED	34
+const	PIDISF_RECENTLYCHANGED	1
+const	PIDISF_CACHEDSTICKY	2
+const	PIDISF_CACHEIMAGES	16
+const	PIDISF_FOLLOWALLLINKS	32
+const	PIDISM_GLOBAL	0
+const	PIDISM_WATCH	1
+const	PIDISM_DONTWATCH	2
+const	PIDISR_UP_TO_DATE	0
+const	PIDISR_NEEDS_ADD	1
+const	PIDISR_NEEDS_UPDATE	2
+const	PIDISR_NEEDS_DELETE	3
+const	SHELLSTATEVERSION_IE4	9
+const	SHELLSTATEVERSION_WIN2K	10
+const	SHELLSTATE_SIZE_WIN95	12
+const	SHELLSTATE_SIZE_NT4	20
+const	SHELLSTATE_SIZE_IE4	24
+const	SHELLSTATE_SIZE_WIN2K	32
+const	SSF_SHOWALLOBJECTS	1
+const	SSF_SHOWEXTENSIONS	2
+const	SSF_HIDDENFILEEXTS	4
+const	SSF_SERVERADMINUI	4
+const	SSF_SHOWCOMPCOLOR	8
+const	SSF_SORTCOLUMNS	16
+const	SSF_SHOWSYSFILES	32
+const	SSF_DOUBLECLICKINWEBVIEW	128
+const	SSF_SHOWATTRIBCOL	256
+const	SSF_DESKTOPHTML	512
+const	SSF_WIN95CLASSIC	1024
+const	SSF_DONTPRETTYPATH	2048
+const	SSF_SHOWINFOTIP	8192
+const	SSF_MAPNETDRVBUTTON	4096
+const	SSF_NOCONFIRMRECYCLE	32768
+const	SSF_HIDEICONS	16384
+const	SSF_FILTER	65536
+const	SSF_WEBVIEW	131072
+const	SSF_SHOWSUPERHIDDEN	262144
+const	SSF_SEPPROCESS	524288
+const	SSF_NONETCRAWLING	1048576
+const	SSF_STARTPANELON	2097152
+const	SSF_SHOWSTARTPAGE	4194304
+const	SSF_AUTOCHECKSELECT	8388608
+const	SSF_ICONSONLY	16777216
+const	SSF_SHOWTYPEOVERLAY	33554432
+const	SSF_SHOWSTATUSBAR	67108864
+const	SHPPFW_NONE	0
+const	SHPPFW_DEFAULT	1
+const	SHPPFW_DIRCREATE	1
+const	SHPPFW_ASKDIRCREATE	2
+const	SHPPFW_IGNOREFILENAME	4
+const	SHPPFW_NOWRITECHECK	8
+const	SHPPFW_MEDIACHECKONLY	16
+const	SLDF_DEFAULT	0
+const	SLDF_HAS_ID_LIST	1
+const	SLDF_HAS_LINK_INFO	2
+const	SLDF_HAS_NAME	4
+const	SLDF_HAS_RELPATH	8
+const	SLDF_HAS_WORKINGDIR	16
+const	SLDF_HAS_ARGS	32
+const	SLDF_HAS_ICONLOCATION	64
+const	SLDF_UNICODE	128
+const	SLDF_FORCE_NO_LINKINFO	256
+const	SLDF_HAS_EXP_SZ	512
+const	SLDF_RUN_IN_SEPARATE	1024
+const	SLDF_HAS_DARWINID	4096
+const	SLDF_RUNAS_USER	8192
+const	SLDF_HAS_EXP_ICON_SZ	16384
+const	SLDF_NO_PIDL_ALIAS	32768
+const	SLDF_FORCE_UNCNAME	65536
+const	SLDF_RUN_WITH_SHIMLAYER	131072
+const	SLDF_FORCE_NO_LINKTRACK	262144
+const	SLDF_ENABLE_TARGET_METADATA	524288
+const	SLDF_DISABLE_LINK_PATH_TRACKING	1048576
+const	SLDF_DISABLE_KNOWNFOLDER_RELATIVE_TRACKING	2097152
+const	SLDF_NO_KF_ALIAS	4194304
+const	SLDF_ALLOW_LINK_TO_LINK	8388608
+const	SLDF_UNALIAS_ON_SAVE	16777216
+const	SLDF_PREFER_ENVIRONMENT_PATH	33554432
+const	SLDF_KEEP_LOCAL_IDLIST_FOR_UNC_TARGET	67108864
+const	SLDF_PERSIST_VOLUME_ID_RELATIVE	134217728
+const	SLDF_VALID	268433407
+const	SLDF_RESERVED	-2147483648
+const	GPFIDL_DEFAULT	0
+const	GPFIDL_ALTNAME	1
+const	GPFIDL_UNCPRINTER	2
+const	SHGFP_TYPE_CURRENT	0
+const	SHGFP_TYPE_DEFAULT	1
+const	KF_FLAG_DEFAULT	0
+const	KF_FLAG_FORCE_APP_DATA_REDIRECTION	524288
+const	KF_FLAG_RETURN_FILTER_REDIRECTION_TARGET	262144
+const	KF_FLAG_FORCE_PACKAGE_REDIRECTION	131072
+const	KF_FLAG_NO_PACKAGE_REDIRECTION	65536
+const	KF_FLAG_FORCE_APPCONTAINER_REDIRECTION	131072
+const	KF_FLAG_NO_APPCONTAINER_REDIRECTION	65536
+const	KF_FLAG_CREATE	32768
+const	KF_FLAG_DONT_VERIFY	16384
+const	KF_FLAG_DONT_UNEXPAND	8192
+const	KF_FLAG_NO_ALIAS	4096
+const	KF_FLAG_INIT	2048
+const	KF_FLAG_DEFAULT_PATH	1024
+const	KF_FLAG_NOT_PARENT_RELATIVE	512
+const	KF_FLAG_SIMPLE_IDLIST	256
+const	KF_FLAG_ALIAS_ONLY	-2147483648
+const	ISHCUTCMDID_DOWNLOADICON	0
+const	ISHCUTCMDID_INTSHORTCUTCREATE	1
+const	ISHCUTCMDID_COMMITHISTORY	2
+const	ISHCUTCMDID_SETUSERAWURL	3
+const	ACLO_NONE	0
+const	ACLO_CURRENTDIR	1
+const	ACLO_MYCOMPUTER	2
+const	ACLO_DESKTOP	4
+const	ACLO_FAVORITES	8
+const	ACLO_FILESYSONLY	16
+const	ACLO_FILESYSDIRS	32
+const	ACLO_VIRTUALNAMESPACE	64
+const	DTI_ADDUI_DEFAULT	0
+const	DTI_ADDUI_DISPSUBWIZARD	1
+const	DTI_ADDUI_POSITIONITEM	2
+const	FD_CLSID	1
+const	FD_SIZEPOINT	2
+const	FD_ATTRIBUTES	4
+const	FD_CREATETIME	8
+const	FD_ACCESSTIME	16
+const	FD_WRITESTIME	32
+const	FD_FILESIZE	64
+const	FD_PROGRESSUI	16384
+const	FD_LINKUI	32768
+const	FD_UNICODE	-2147483648
+const	DROPIMAGE_INVALID	-1
+const	DROPIMAGE_NONE	0
+const	DROPIMAGE_COPY	1
+const	DROPIMAGE_MOVE	2
+const	DROPIMAGE_LINK	4
+const	DROPIMAGE_LABEL	6
+const	DROPIMAGE_WARNING	7
+const	DROPIMAGE_NOIMAGE	8
+const	SHARD_PIDL	1
+const	SHARD_PATHA	2
+const	SHARD_PATHW	3
+const	SHARD_APPIDINFO	4
+const	SHARD_APPIDINFOIDLIST	5
+const	SHARD_LINK	6
+const	SHARD_APPIDINFOLINK	7
+const	SHARD_SHELLITEM	8
+const	SCNRT_ENABLE	0
+const	SCNRT_DISABLE	1
+const	REST_NONE	0
+const	REST_NORUN	1
+const	REST_NOCLOSE	2
+const	REST_NOSAVESET	4
+const	REST_NOFILEMENU	8
+const	REST_NOSETFOLDERS	16
+const	REST_NOSETTASKBAR	32
+const	REST_NODESKTOP	64
+const	REST_NOFIND	128
+const	REST_NODRIVES	256
+const	REST_NODRIVEAUTORUN	512
+const	REST_NODRIVETYPEAUTORUN	1024
+const	REST_NONETHOOD	2048
+const	REST_STARTBANNER	4096
+const	REST_RESTRICTRUN	8192
+const	REST_NOPRINTERTABS	16384
+const	REST_NOPRINTERDELETE	32768
+const	REST_NOPRINTERADD	65536
+const	REST_NOSTARTMENUSUBFOLDERS	131072
+const	REST_MYDOCSONNET	262144
+const	REST_NOEXITTODOS	524288
+const	REST_ENFORCESHELLEXTSECURITY	1048576
+const	REST_LINKRESOLVEIGNORELINKINFO	2097152
+const	REST_NOCOMMONGROUPS	4194304
+const	REST_SEPARATEDESKTOPPROCESS	8388608
+const	REST_NOWEB	16777216
+const	REST_NOTRAYCONTEXTMENU	33554432
+const	REST_NOVIEWCONTEXTMENU	67108864
+const	REST_NONETCONNECTDISCONNECT	134217728
+const	REST_STARTMENULOGOFF	268435456
+const	REST_NOSETTINGSASSIST	536870912
+const	REST_NOINTERNETICON	1073741825
+const	REST_NORECENTDOCSHISTORY	1073741826
+const	REST_NORECENTDOCSMENU	1073741827
+const	REST_NOACTIVEDESKTOP	1073741828
+const	REST_NOACTIVEDESKTOPCHANGES	1073741829
+const	REST_NOFAVORITESMENU	1073741830
+const	REST_CLEARRECENTDOCSONEXIT	1073741831
+const	REST_CLASSICSHELL	1073741832
+const	REST_NOCUSTOMIZEWEBVIEW	1073741833
+const	REST_NOHTMLWALLPAPER	1073741840
+const	REST_NOCHANGINGWALLPAPER	1073741841
+const	REST_NODESKCOMP	1073741842
+const	REST_NOADDDESKCOMP	1073741843
+const	REST_NODELDESKCOMP	1073741844
+const	REST_NOCLOSEDESKCOMP	1073741845
+const	REST_NOCLOSE_DRAGDROPBAND	1073741846
+const	REST_NOMOVINGBAND	1073741847
+const	REST_NOEDITDESKCOMP	1073741848
+const	REST_NORESOLVESEARCH	1073741849
+const	REST_NORESOLVETRACK	1073741850
+const	REST_FORCECOPYACLWITHFILE	1073741851
+const	REST_NOFORGETSOFTWAREUPDATE	1073741853
+const	REST_NOSETACTIVEDESKTOP	1073741854
+const	REST_NOUPDATEWINDOWS	1073741855
+const	REST_NOCHANGESTARMENU	1073741856
+const	REST_NOFOLDEROPTIONS	1073741857
+const	REST_HASFINDCOMPUTERS	1073741858
+const	REST_INTELLIMENUS	1073741859
+const	REST_RUNDLGMEMCHECKBOX	1073741860
+const	REST_ARP_ShowPostSetup	1073741861
+const	REST_NOCSC	1073741862
+const	REST_NOCONTROLPANEL	1073741863
+const	REST_ENUMWORKGROUP	1073741864
+const	REST_ARP_NOARP	1073741865
+const	REST_ARP_NOREMOVEPAGE	1073741866
+const	REST_ARP_NOADDPAGE	1073741867
+const	REST_ARP_NOWINSETUPPAGE	1073741868
+const	REST_GREYMSIADS	1073741869
+const	REST_NOCHANGEMAPPEDDRIVELABEL	1073741870
+const	REST_NOCHANGEMAPPEDDRIVECOMMENT	1073741871
+const	REST_MaxRecentDocs	1073741872
+const	REST_NONETWORKCONNECTIONS	1073741873
+const	REST_FORCESTARTMENULOGOFF	1073741874
+const	REST_NOWEBVIEW	1073741875
+const	REST_NOCUSTOMIZETHISFOLDER	1073741876
+const	REST_NOENCRYPTION	1073741877
+const	REST_DONTSHOWSUPERHIDDEN	1073741879
+const	REST_NOSHELLSEARCHBUTTON	1073741880
+const	REST_NOHARDWARETAB	1073741881
+const	REST_NORUNASINSTALLPROMPT	1073741882
+const	REST_PROMPTRUNASINSTALLNETPATH	1073741883
+const	REST_NOMANAGEMYCOMPUTERVERB	1073741884
+const	REST_DISALLOWRUN	1073741886
+const	REST_NOWELCOMESCREEN	1073741887
+const	REST_RESTRICTCPL	1073741888
+const	REST_DISALLOWCPL	1073741889
+const	REST_NOSMBALLOONTIP	1073741890
+const	REST_NOSMHELP	1073741891
+const	REST_NOWINKEYS	1073741892
+const	REST_NOENCRYPTONMOVE	1073741893
+const	REST_NOLOCALMACHINERUN	1073741894
+const	REST_NOCURRENTUSERRUN	1073741895
+const	REST_NOLOCALMACHINERUNONCE	1073741896
+const	REST_NOCURRENTUSERRUNONCE	1073741897
+const	REST_FORCEACTIVEDESKTOPON	1073741898
+const	REST_NOVIEWONDRIVE	1073741900
+const	REST_NONETCRAWL	1073741901
+const	REST_NOSHAREDDOCUMENTS	1073741902
+const	REST_NOSMMYDOCS	1073741903
+const	REST_NOSMMYPICS	1073741904
+const	REST_ALLOWBITBUCKDRIVES	1073741905
+const	REST_NONLEGACYSHELLMODE	1073741906
+const	REST_NOCONTROLPANELBARRICADE	1073741907
+const	REST_NOSTARTPAGE	1073741908
+const	REST_NOAUTOTRAYNOTIFY	1073741909
+const	REST_NOTASKGROUPING	1073741910
+const	REST_NOCDBURNING	1073741911
+const	REST_MYCOMPNOPROP	1073741912
+const	REST_MYDOCSNOPROP	1073741913
+const	REST_NOSTARTPANEL	1073741914
+const	REST_NODISPLAYAPPEARANCEPAGE	1073741915
+const	REST_NOTHEMESTAB	1073741916
+const	REST_NOVISUALSTYLECHOICE	1073741917
+const	REST_NOSIZECHOICE	1073741918
+const	REST_NOCOLORCHOICE	1073741919
+const	REST_SETVISUALSTYLE	1073741920
+const	REST_STARTRUNNOHOMEPATH	1073741921
+const	REST_NOUSERNAMEINSTARTPANEL	1073741922
+const	REST_NOMYCOMPUTERICON	1073741923
+const	REST_NOSMNETWORKPLACES	1073741924
+const	REST_NOSMPINNEDLIST	1073741925
+const	REST_NOSMMYMUSIC	1073741926
+const	REST_NOSMEJECTPC	1073741927
+const	REST_NOSMMOREPROGRAMS	1073741928
+const	REST_NOSMMFUPROGRAMS	1073741929
+const	REST_NOTRAYITEMSDISPLAY	1073741930
+const	REST_NOTOOLBARSONTASKBAR	1073741931
+const	REST_NOSMCONFIGUREPROGRAMS	1073741935
+const	REST_HIDECLOCK	1073741936
+const	REST_NOLOWDISKSPACECHECKS	1073741937
+const	REST_NOENTIRENETWORK	1073741938
+const	REST_NODESKTOPCLEANUP	1073741939
+const	REST_BITBUCKNUKEONDELETE	1073741940
+const	REST_BITBUCKCONFIRMDELETE	1073741941
+const	REST_BITBUCKNOPROP	1073741942
+const	REST_NODISPBACKGROUND	1073741943
+const	REST_NODISPSCREENSAVEPG	1073741944
+const	REST_NODISPSETTINGSPG	1073741945
+const	REST_NODISPSCREENSAVEPREVIEW	1073741946
+const	REST_NODISPLAYCPL	1073741947
+const	REST_HIDERUNASVERB	1073741948
+const	REST_NOTHUMBNAILCACHE	1073741949
+const	REST_NOSTRCMPLOGICAL	1073741950
+const	REST_NOPUBLISHWIZARD	1073741951
+const	REST_NOONLINEPRINTSWIZARD	1073741952
+const	REST_NOWEBSERVICES	1073741953
+const	REST_ALLOWUNHASHEDWEBVIEW	1073741954
+const	REST_ALLOWLEGACYWEBVIEW	1073741955
+const	REST_REVERTWEBVIEWSECURITY	1073741956
+const	REST_INHERITCONSOLEHANDLES	1073741958
+const	REST_NOREMOTERECURSIVEEVENTS	1073741961
+const	REST_NOREMOTECHANGENOTIFY	1073741969
+const	REST_NOENUMENTIRENETWORK	1073741971
+const	REST_NOINTERNETOPENWITH	1073741973
+const	REST_DONTRETRYBADNETNAME	1073741979
+const	REST_ALLOWFILECLSIDJUNCTIONS	1073741980
+const	REST_NOUPNPINSTALL	1073741981
+const	REST_ARP_DONTGROUPPATCHES	1073741996
+const	REST_ARP_NOCHOOSEPROGRAMSPAGE	1073741997
+const	REST_NODISCONNECT	1090519041
+const	REST_NOSECURITY	1090519042
+const	REST_NOFILEASSOCIATE	1090519043
+const	REST_ALLOWCOMMENTTOGGLE	1090519044
+const	OAIF_ALLOW_REGISTRATION	1
+const	OAIF_REGISTER_EXT	2
+const	OAIF_EXEC	4
+const	OAIF_FORCE_REGISTRATION	8
+const	OAIF_HIDE_REGISTRATION	32
+const	OAIF_URL_PROTOCOL	64
+const	OAIF_FILE_IS_URI	128
+const	IESHORTCUT_NEWBROWSER	1
+const	IESHORTCUT_OPENNEWTAB	2
+const	IESHORTCUT_FORCENAVIGATE	4
+const	IESHORTCUT_BACKGROUNDTAB	8

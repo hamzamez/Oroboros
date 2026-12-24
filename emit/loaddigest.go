@@ -125,9 +125,28 @@ var PlantDigestNotDropped bool
 // dropDigest forgets the digest where n is a declaration the load held.
 func (tg *Target) dropDigest(n string) {
 	if tg.dom != nil && tg.dom.keys["Prims"][n] && !PlantDigestNotDropped {
-		tg.digest = ""
+		tg.digest, tg.base = "", ""
 	}
 }
+
+// DigestFor names what an answer reads of the target, where all it names of it is in text: what every program loads, the same for each (partFor's base), or, where a word of text is a declaration this program's part alone has,
+// the whole of the load. What every program loads is closed, so a text that says no other name reads nothing else. An instance of the target's own theories says none: its text is "".
+func (tg *Target) DigestFor(text string) string {
+	if tg.base == "" || tg.dom == nil || PlantPartOutsideKey {
+		return tg.LoadedDigest()
+	}
+	own := false
+	if !PlantBaseForEveryText {
+		wordsOf(text, func(w string) { own = own || tg.own[w] })
+	}
+	if own {
+		return tg.LoadedDigest()
+	}
+	return tg.base
+}
+
+// PlantBaseForEveryText keys every stored answer on what all programs load, whatever its text names (TestAnInstanceIsStoredForEveryPart).
+var PlantBaseForEveryText bool
 
 func (tg *Target) loadedDigest() string {
 	h := sha256.New()

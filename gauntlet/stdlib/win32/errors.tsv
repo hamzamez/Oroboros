@@ -1,0 +1,4 @@
+fn	AMGetErrorTextA	dll=quartz x86=12	__declspec(dllimport) DWORD __stdcall AMGetErrorTextA(HRESULT hr, _Out_writes_(MaxLen) LPSTR pbuffer, DWORD MaxLen)
+fn	AMGetErrorTextW	dll=quartz x86=12	__declspec(dllimport) DWORD __stdcall AMGetErrorTextW(HRESULT hr, _Out_writes_(MaxLen) LPWSTR pbuffer, DWORD MaxLen)
+const	VFW_FIRST_CODE	512
+const	MAX_ERROR_TEXT_LEN	160

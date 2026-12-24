@@ -1,0 +1,264 @@
+fn	ChangeServiceConfigA	dll=advapi32 x86=44	__declspec(dllimport) BOOL __stdcall ChangeServiceConfigA(_In_ SC_HANDLE hService, _In_ DWORD dwServiceType, _In_ DWORD dwStartType, _In_ DWORD dwErrorControl, _In_opt_ LPCSTR lpBinaryPathName, _In_opt_ LPCSTR lpLoadOrderGroup, _Out_opt_ LPDWORD lpdwTagId, _In_opt_ LPCSTR lpDependencies, _In_opt_ LPCSTR lpServiceStartName, _In_opt_ LPCSTR lpPassword, _In_opt_ LPCSTR lpDisplayName)
+fn	ChangeServiceConfigW	dll=advapi32 x86=44	__declspec(dllimport) BOOL __stdcall ChangeServiceConfigW(_In_ SC_HANDLE hService, _In_ DWORD dwServiceType, _In_ DWORD dwStartType, _In_ DWORD dwErrorControl, _In_opt_ LPCWSTR lpBinaryPathName, _In_opt_ LPCWSTR lpLoadOrderGroup, _Out_opt_ LPDWORD lpdwTagId, _In_opt_ LPCWSTR lpDependencies, _In_opt_ LPCWSTR lpServiceStartName, _In_opt_ LPCWSTR lpPassword, _In_opt_ LPCWSTR lpDisplayName)
+fn	ChangeServiceConfig2A	dll=advapi32 x86=12	__declspec(dllimport) BOOL __stdcall ChangeServiceConfig2A(_In_ SC_HANDLE hService, _In_ DWORD dwInfoLevel, _In_opt_ LPVOID lpInfo)
+fn	ChangeServiceConfig2W	dll=advapi32 x86=12	__declspec(dllimport) BOOL __stdcall ChangeServiceConfig2W(_In_ SC_HANDLE hService, _In_ DWORD dwInfoLevel, _In_opt_ LPVOID lpInfo)
+fn	CloseServiceHandle	dll=advapi32 x86=4	__declspec(dllimport) BOOL __stdcall CloseServiceHandle(_In_ SC_HANDLE hSCObject)
+fn	ControlService	dll=advapi32 x86=12	__declspec(dllimport) BOOL __stdcall ControlService(_In_ SC_HANDLE hService, _In_ DWORD dwControl, _Out_ LPSERVICE_STATUS lpServiceStatus)
+fn	CreateServiceA	dll=advapi32 x86=52	_Must_inspect_result_ __declspec(dllimport) SC_HANDLE __stdcall CreateServiceA(_In_ SC_HANDLE hSCManager, _In_ LPCSTR lpServiceName, _In_opt_ LPCSTR lpDisplayName, _In_ DWORD dwDesiredAccess, _In_ DWORD dwServiceType, _In_ DWORD dwStartType, _In_ DWORD dwErrorControl, _In_opt_ LPCSTR lpBinaryPathName, _In_opt_ LPCSTR lpLoadOrderGroup, _Out_opt_ LPDWORD lpdwTagId, _In_opt_ LPCSTR lpDependencies, _In_opt_ LPCSTR lpServiceStartName, _In_opt_ LPCSTR lpPassword)
+fn	CreateServiceW	dll=advapi32 x86=52	_Must_inspect_result_ __declspec(dllimport) SC_HANDLE __stdcall CreateServiceW(_In_ SC_HANDLE hSCManager, _In_ LPCWSTR lpServiceName, _In_opt_ LPCWSTR lpDisplayName, _In_ DWORD dwDesiredAccess, _In_ DWORD dwServiceType, _In_ DWORD dwStartType, _In_ DWORD dwErrorControl, _In_opt_ LPCWSTR lpBinaryPathName, _In_opt_ LPCWSTR lpLoadOrderGroup, _Out_opt_ LPDWORD lpdwTagId, _In_opt_ LPCWSTR lpDependencies, _In_opt_ LPCWSTR lpServiceStartName, _In_opt_ LPCWSTR lpPassword)
+fn	DeleteService	dll=advapi32 x86=4	__declspec(dllimport) BOOL __stdcall DeleteService(_In_ SC_HANDLE hService)
+fn	EnumDependentServicesA	dll=advapi32 x86=24	_Must_inspect_result_ __declspec(dllimport) BOOL __stdcall EnumDependentServicesA(_In_ SC_HANDLE hService, _In_ DWORD dwServiceState, _Out_writes_bytes_opt_(cbBufSize) LPENUM_SERVICE_STATUSA lpServices, _In_ DWORD cbBufSize, _Out_ LPDWORD pcbBytesNeeded, _Out_ LPDWORD lpServicesReturned)
+fn	EnumDependentServicesW	dll=advapi32 x86=24	_Must_inspect_result_ __declspec(dllimport) BOOL __stdcall EnumDependentServicesW(_In_ SC_HANDLE hService, _In_ DWORD dwServiceState, _Out_writes_bytes_opt_(cbBufSize) LPENUM_SERVICE_STATUSW lpServices, _In_ DWORD cbBufSize, _Out_ LPDWORD pcbBytesNeeded, _Out_ LPDWORD lpServicesReturned)
+fn	EnumServicesStatusA	dll=advapi32 x86=32	_Must_inspect_result_ __declspec(dllimport) BOOL __stdcall EnumServicesStatusA(_In_ SC_HANDLE hSCManager, _In_ DWORD dwServiceType, _In_ DWORD dwServiceState, _Out_writes_bytes_opt_(cbBufSize) LPENUM_SERVICE_STATUSA lpServices, _In_ DWORD cbBufSize, _Out_ LPDWORD pcbBytesNeeded, _Out_ LPDWORD lpServicesReturned, _Inout_opt_ LPDWORD lpResumeHandle)
+fn	EnumServicesStatusW	dll=advapi32 x86=32	_Must_inspect_result_ __declspec(dllimport) BOOL __stdcall EnumServicesStatusW(_In_ SC_HANDLE hSCManager, _In_ DWORD dwServiceType, _In_ DWORD dwServiceState, _Out_writes_bytes_opt_(cbBufSize) LPENUM_SERVICE_STATUSW lpServices, _In_ DWORD cbBufSize, _Out_ LPDWORD pcbBytesNeeded, _Out_ LPDWORD lpServicesReturned, _Inout_opt_ LPDWORD lpResumeHandle)
+fn	EnumServicesStatusExA	dll=advapi32 x86=40	_Must_inspect_result_ __declspec(dllimport) BOOL __stdcall EnumServicesStatusExA(_In_ SC_HANDLE hSCManager, _In_ SC_ENUM_TYPE InfoLevel, _In_ DWORD dwServiceType, _In_ DWORD dwServiceState, _Out_writes_bytes_opt_(cbBufSize) LPBYTE lpServices, _In_ DWORD cbBufSize, _Out_ LPDWORD pcbBytesNeeded, _Out_ LPDWORD lpServicesReturned, _Inout_opt_ LPDWORD lpResumeHandle, _In_opt_ LPCSTR pszGroupName)
+fn	EnumServicesStatusExW	dll=advapi32 x86=40	_Must_inspect_result_ __declspec(dllimport) BOOL __stdcall EnumServicesStatusExW(_In_ SC_HANDLE hSCManager, _In_ SC_ENUM_TYPE InfoLevel, _In_ DWORD dwServiceType, _In_ DWORD dwServiceState, _Out_writes_bytes_opt_(cbBufSize) LPBYTE lpServices, _In_ DWORD cbBufSize, _Out_ LPDWORD pcbBytesNeeded, _Out_ LPDWORD lpServicesReturned, _Inout_opt_ LPDWORD lpResumeHandle, _In_opt_ LPCWSTR pszGroupName)
+fn	GetServiceKeyNameA	dll=advapi32 x86=16	_Must_inspect_result_ __declspec(dllimport) BOOL __stdcall GetServiceKeyNameA(_In_ SC_HANDLE hSCManager, _In_ LPCSTR lpDisplayName, _Out_writes_opt_(*lpcchBuffer) LPSTR lpServiceName, _Inout_ LPDWORD lpcchBuffer)
+fn	GetServiceKeyNameW	dll=advapi32 x86=16	_Must_inspect_result_ __declspec(dllimport) BOOL __stdcall GetServiceKeyNameW(_In_ SC_HANDLE hSCManager, _In_ LPCWSTR lpDisplayName, _Out_writes_opt_(*lpcchBuffer) LPWSTR lpServiceName, _Inout_ LPDWORD lpcchBuffer)
+fn	GetServiceDisplayNameA	dll=advapi32 x86=16	_Must_inspect_result_ __declspec(dllimport) BOOL __stdcall GetServiceDisplayNameA(_In_ SC_HANDLE hSCManager, _In_ LPCSTR lpServiceName, _Out_writes_opt_(*lpcchBuffer) LPSTR lpDisplayName, _Inout_ LPDWORD lpcchBuffer)
+fn	GetServiceDisplayNameW	dll=advapi32 x86=16	_Must_inspect_result_ __declspec(dllimport) BOOL __stdcall GetServiceDisplayNameW(_In_ SC_HANDLE hSCManager, _In_ LPCWSTR lpServiceName, _Out_writes_opt_(*lpcchBuffer) LPWSTR lpDisplayName, _Inout_ LPDWORD lpcchBuffer)
+fn	LockServiceDatabase	dll=advapi32 x86=4	__declspec(dllimport) SC_LOCK __stdcall LockServiceDatabase(_In_ SC_HANDLE hSCManager)
+fn	NotifyBootConfigStatus	dll=advapi32 x86=4	__declspec(dllimport) BOOL __stdcall NotifyBootConfigStatus(_In_ BOOL BootAcceptable)
+fn	OpenSCManagerA	dll=advapi32 x86=12	_Must_inspect_result_ __declspec(dllimport) SC_HANDLE __stdcall OpenSCManagerA(_In_opt_ LPCSTR lpMachineName, _In_opt_ LPCSTR lpDatabaseName, _In_ DWORD dwDesiredAccess)
+fn	OpenSCManagerW	dll=advapi32 x86=12	_Must_inspect_result_ __declspec(dllimport) SC_HANDLE __stdcall OpenSCManagerW(_In_opt_ LPCWSTR lpMachineName, _In_opt_ LPCWSTR lpDatabaseName, _In_ DWORD dwDesiredAccess)
+fn	OpenServiceA	dll=advapi32 x86=12	_Must_inspect_result_ __declspec(dllimport) SC_HANDLE __stdcall OpenServiceA(_In_ SC_HANDLE hSCManager, _In_ LPCSTR lpServiceName, _In_ DWORD dwDesiredAccess)
+fn	OpenServiceW	dll=advapi32 x86=12	_Must_inspect_result_ __declspec(dllimport) SC_HANDLE __stdcall OpenServiceW(_In_ SC_HANDLE hSCManager, _In_ LPCWSTR lpServiceName, _In_ DWORD dwDesiredAccess)
+fn	QueryServiceConfigA	dll=advapi32 x86=16	_Must_inspect_result_ __declspec(dllimport) BOOL __stdcall QueryServiceConfigA(_In_ SC_HANDLE hService, _Out_writes_bytes_opt_(cbBufSize) LPQUERY_SERVICE_CONFIGA lpServiceConfig, _In_ DWORD cbBufSize, _Out_ LPDWORD pcbBytesNeeded)
+fn	QueryServiceConfigW	dll=advapi32 x86=16	_Must_inspect_result_ __declspec(dllimport) BOOL __stdcall QueryServiceConfigW(_In_ SC_HANDLE hService, _Out_writes_bytes_opt_(cbBufSize) LPQUERY_SERVICE_CONFIGW lpServiceConfig, _In_ DWORD cbBufSize, _Out_ LPDWORD pcbBytesNeeded)
+fn	QueryServiceConfig2A	dll=advapi32 x86=20	_Must_inspect_result_ __declspec(dllimport) BOOL __stdcall QueryServiceConfig2A(_In_ SC_HANDLE hService, _In_ DWORD dwInfoLevel, _Out_writes_bytes_opt_(cbBufSize) LPBYTE lpBuffer, _In_ DWORD cbBufSize, _Out_ LPDWORD pcbBytesNeeded)
+fn	QueryServiceConfig2W	dll=advapi32 x86=20	_Must_inspect_result_ __declspec(dllimport) BOOL __stdcall QueryServiceConfig2W(_In_ SC_HANDLE hService, _In_ DWORD dwInfoLevel, _Out_writes_bytes_opt_(cbBufSize) LPBYTE lpBuffer, _In_ DWORD cbBufSize, _Out_ LPDWORD pcbBytesNeeded)
+fn	QueryServiceLockStatusA	dll=advapi32 x86=16	_Must_inspect_result_ __declspec(dllimport) BOOL __stdcall QueryServiceLockStatusA(_In_ SC_HANDLE hSCManager, _Out_writes_bytes_opt_(cbBufSize) LPQUERY_SERVICE_LOCK_STATUSA lpLockStatus, _In_ DWORD cbBufSize, _Out_ LPDWORD pcbBytesNeeded)
+fn	QueryServiceLockStatusW	dll=advapi32 x86=16	_Must_inspect_result_ __declspec(dllimport) BOOL __stdcall QueryServiceLockStatusW(_In_ SC_HANDLE hSCManager, _Out_writes_bytes_opt_(cbBufSize) LPQUERY_SERVICE_LOCK_STATUSW lpLockStatus, _In_ DWORD cbBufSize, _Out_ LPDWORD pcbBytesNeeded)
+fn	QueryServiceObjectSecurity	dll=advapi32 x86=20	_Must_inspect_result_ __declspec(dllimport) BOOL __stdcall QueryServiceObjectSecurity(_In_ SC_HANDLE hService, _In_ SECURITY_INFORMATION dwSecurityInformation, _Out_writes_bytes_opt_(cbBufSize) PSECURITY_DESCRIPTOR lpSecurityDescriptor, _In_ DWORD cbBufSize, _Out_ LPDWORD pcbBytesNeeded)
+fn	QueryServiceStatus	dll=advapi32 x86=8	_Must_inspect_result_ __declspec(dllimport) BOOL __stdcall QueryServiceStatus(_In_ SC_HANDLE hService, _Out_ LPSERVICE_STATUS lpServiceStatus)
+fn	QueryServiceStatusEx	dll=advapi32 x86=20	_Must_inspect_result_ __declspec(dllimport) BOOL __stdcall QueryServiceStatusEx(_In_ SC_HANDLE hService, _In_ SC_STATUS_TYPE InfoLevel, _Out_writes_bytes_opt_(cbBufSize) LPBYTE lpBuffer, _In_ DWORD cbBufSize, _Out_ LPDWORD pcbBytesNeeded)
+fn	RegisterServiceCtrlHandlerA	dll=advapi32 x86=8	_Must_inspect_result_ __declspec(dllimport) SERVICE_STATUS_HANDLE __stdcall RegisterServiceCtrlHandlerA(_In_ LPCSTR lpServiceName, _In_ LPHANDLER_FUNCTION lpHandlerProc)
+fn	RegisterServiceCtrlHandlerW	dll=advapi32 x86=8	_Must_inspect_result_ __declspec(dllimport) SERVICE_STATUS_HANDLE __stdcall RegisterServiceCtrlHandlerW(_In_ LPCWSTR lpServiceName, _In_ LPHANDLER_FUNCTION lpHandlerProc)
+fn	RegisterServiceCtrlHandlerExA	dll=advapi32 x86=12	_Must_inspect_result_ __declspec(dllimport) SERVICE_STATUS_HANDLE __stdcall RegisterServiceCtrlHandlerExA(_In_ LPCSTR lpServiceName, _In_ LPHANDLER_FUNCTION_EX lpHandlerProc, _In_opt_ LPVOID lpContext)
+fn	RegisterServiceCtrlHandlerExW	dll=advapi32 x86=12	_Must_inspect_result_ __declspec(dllimport) SERVICE_STATUS_HANDLE __stdcall RegisterServiceCtrlHandlerExW(_In_ LPCWSTR lpServiceName, _In_ LPHANDLER_FUNCTION_EX lpHandlerProc, _In_opt_ LPVOID lpContext)
+fn	SetServiceObjectSecurity	dll=advapi32 x86=12	__declspec(dllimport) BOOL __stdcall SetServiceObjectSecurity(_In_ SC_HANDLE hService, _In_ SECURITY_INFORMATION dwSecurityInformation, _In_ PSECURITY_DESCRIPTOR lpSecurityDescriptor)
+fn	SetServiceStatus	dll=advapi32 x86=8	__declspec(dllimport) BOOL __stdcall SetServiceStatus(_In_ SERVICE_STATUS_HANDLE hServiceStatus, _In_ LPSERVICE_STATUS lpServiceStatus)
+fn	StartServiceCtrlDispatcherA	dll=advapi32 x86=4	__declspec(dllimport) BOOL __stdcall StartServiceCtrlDispatcherA(_In_ const SERVICE_TABLE_ENTRYA *lpServiceStartTable)
+fn	StartServiceCtrlDispatcherW	dll=advapi32 x86=4	__declspec(dllimport) BOOL __stdcall StartServiceCtrlDispatcherW(_In_ const SERVICE_TABLE_ENTRYW *lpServiceStartTable)
+fn	StartServiceA	dll=advapi32 x86=12	__declspec(dllimport) BOOL __stdcall StartServiceA(_In_ SC_HANDLE hService, _In_ DWORD dwNumServiceArgs, _In_reads_opt_(dwNumServiceArgs) LPCSTR *lpServiceArgVectors)
+fn	StartServiceW	dll=advapi32 x86=12	__declspec(dllimport) BOOL __stdcall StartServiceW(_In_ SC_HANDLE hService, _In_ DWORD dwNumServiceArgs, _In_reads_opt_(dwNumServiceArgs) LPCWSTR *lpServiceArgVectors)
+fn	UnlockServiceDatabase	dll=advapi32 x86=4	__declspec(dllimport) BOOL __stdcall UnlockServiceDatabase(_In_ SC_LOCK ScLock)
+fn	NotifyServiceStatusChangeA	dll=advapi32 x86=12	__declspec(dllimport) DWORD __stdcall NotifyServiceStatusChangeA(_In_ SC_HANDLE hService, _In_ DWORD dwNotifyMask, _In_ PSERVICE_NOTIFYA pNotifyBuffer)
+fn	NotifyServiceStatusChangeW	dll=advapi32 x86=12	__declspec(dllimport) DWORD __stdcall NotifyServiceStatusChangeW(_In_ SC_HANDLE hService, _In_ DWORD dwNotifyMask, _In_ PSERVICE_NOTIFYW pNotifyBuffer)
+fn	ControlServiceExA	dll=advapi32 x86=16	__declspec(dllimport) BOOL __stdcall ControlServiceExA(_In_ SC_HANDLE hService, _In_ DWORD dwControl, _In_ DWORD dwInfoLevel, _Inout_ PVOID pControlParams)
+fn	ControlServiceExW	dll=advapi32 x86=16	__declspec(dllimport) BOOL __stdcall ControlServiceExW(_In_ SC_HANDLE hService, _In_ DWORD dwControl, _In_ DWORD dwInfoLevel, _Inout_ PVOID pControlParams)
+fn	QueryServiceDynamicInformation	dll=advapi32 x86=12	__declspec(dllimport) BOOL __stdcall QueryServiceDynamicInformation(_In_ SERVICE_STATUS_HANDLE hServiceStatus, _In_ DWORD dwInfoLevel, PVOID *ppDynamicInfo)
+fn	WaitServiceState	dll=advapi32 x86=16	__declspec(dllimport) DWORD __stdcall WaitServiceState(_In_ SC_HANDLE hService, _In_ DWORD dwNotify, _In_opt_ DWORD dwTimeout, _In_opt_ HANDLE hCancelEvent)
+fn	GetServiceRegistryStateKey	dll=api-ms-win-service-core-l1-1-3 x86=16	_Must_inspect_result_ DWORD __stdcall GetServiceRegistryStateKey(_In_ SERVICE_STATUS_HANDLE ServiceStatusHandle, _In_ SERVICE_REGISTRY_STATE_TYPE StateType, _In_ DWORD AccessMask, _Out_ HKEY *ServiceStateKey)
+fn	GetServiceDirectory	dll=api-ms-win-service-core-l1-1-4 x86=20	_Must_inspect_result_ DWORD __stdcall GetServiceDirectory(_In_ SERVICE_STATUS_HANDLE hServiceStatus, _In_ SERVICE_DIRECTORY_TYPE eDirectoryType, _Out_writes_opt_(cchPathBufferLength) PWCHAR lpPathBuffer, _In_ DWORD cchPathBufferLength, _Out_ DWORD *lpcchRequiredBufferLength)
+fn	GetSharedServiceRegistryStateKey	dll=api-ms-win-service-core-l1-1-5 x86=16	_Must_inspect_result_ DWORD __stdcall GetSharedServiceRegistryStateKey(_In_ SC_HANDLE ServiceHandle, _In_ SERVICE_SHARED_REGISTRY_STATE_TYPE StateType, _In_ DWORD AccessMask, _Out_ HKEY *ServiceStateKey)
+fn	GetSharedServiceDirectory	dll=api-ms-win-service-core-l1-1-5 x86=20	_Must_inspect_result_ DWORD __stdcall GetSharedServiceDirectory(_In_ SC_HANDLE ServiceHandle, _In_ SERVICE_SHARED_DIRECTORY_TYPE DirectoryType, _Out_writes_to_opt_(PathBufferLength, *RequiredBufferLength) PWCHAR PathBuffer, _In_ DWORD PathBufferLength, _Out_ DWORD *RequiredBufferLength)
+type	struct SC_HANDLE__		struct SC_HANDLE__ { int unused; }
+type	SC_HANDLE		typedef struct SC_HANDLE__ *SC_HANDLE
+type	LPSC_HANDLE		typedef SC_HANDLE *LPSC_HANDLE
+type	struct SERVICE_STATUS_HANDLE__		struct SERVICE_STATUS_HANDLE__ { int unused; }
+type	SERVICE_STATUS_HANDLE		typedef struct SERVICE_STATUS_HANDLE__ *SERVICE_STATUS_HANDLE
+type	SC_STATUS_TYPE		typedef enum _SC_STATUS_TYPE { SC_STATUS_PROCESS_INFO = 0 } SC_STATUS_TYPE
+type	SC_ENUM_TYPE		typedef enum _SC_ENUM_TYPE { SC_ENUM_PROCESS_INFO = 0 } SC_ENUM_TYPE
+type	SERVICE_STATUS,LPSERVICE_STATUS		typedef struct _SERVICE_STATUS { DWORD dwServiceType; DWORD dwCurrentState; DWORD dwControlsAccepted; DWORD dwWin32ExitCode; DWORD dwServiceSpecificExitCode; DWORD dwCheckPoint; DWORD dwWaitHint; } SERVICE_STATUS, *LPSERVICE_STATUS
+type	SERVICE_STATUS_PROCESS,LPSERVICE_STATUS_PROCESS		typedef struct _SERVICE_STATUS_PROCESS { DWORD dwServiceType; DWORD dwCurrentState; DWORD dwControlsAccepted; DWORD dwWin32ExitCode; DWORD dwServiceSpecificExitCode; DWORD dwCheckPoint; DWORD dwWaitHint; DWORD dwProcessId; DWORD dwServiceFlags; } SERVICE_STATUS_PROCESS, *LPSERVICE_STATUS_PROCESS
+type	ENUM_SERVICE_STATUSA,LPENUM_SERVICE_STATUSA		typedef struct _ENUM_SERVICE_STATUSA { LPSTR lpServiceName; LPSTR lpDisplayName; SERVICE_STATUS ServiceStatus; } ENUM_SERVICE_STATUSA, *LPENUM_SERVICE_STATUSA
+type	ENUM_SERVICE_STATUSW,LPENUM_SERVICE_STATUSW		typedef struct _ENUM_SERVICE_STATUSW { LPWSTR lpServiceName; LPWSTR lpDisplayName; SERVICE_STATUS ServiceStatus; } ENUM_SERVICE_STATUSW, *LPENUM_SERVICE_STATUSW
+type	SC_LOCK		typedef LPVOID SC_LOCK
+type	QUERY_SERVICE_LOCK_STATUSA,LPQUERY_SERVICE_LOCK_STATUSA		typedef struct _QUERY_SERVICE_LOCK_STATUSA { DWORD fIsLocked; LPSTR lpLockOwner; DWORD dwLockDuration; } QUERY_SERVICE_LOCK_STATUSA, *LPQUERY_SERVICE_LOCK_STATUSA
+type	QUERY_SERVICE_LOCK_STATUSW,LPQUERY_SERVICE_LOCK_STATUSW		typedef struct _QUERY_SERVICE_LOCK_STATUSW { DWORD fIsLocked; LPWSTR lpLockOwner; DWORD dwLockDuration; } QUERY_SERVICE_LOCK_STATUSW, *LPQUERY_SERVICE_LOCK_STATUSW
+type	QUERY_SERVICE_CONFIGA,LPQUERY_SERVICE_CONFIGA		typedef struct _QUERY_SERVICE_CONFIGA { DWORD dwServiceType; DWORD dwStartType; DWORD dwErrorControl; LPSTR lpBinaryPathName; LPSTR lpLoadOrderGroup; DWORD dwTagId; LPSTR lpDependencies; LPSTR lpServiceStartName; LPSTR lpDisplayName; } QUERY_SERVICE_CONFIGA, *LPQUERY_SERVICE_CONFIGA
+type	QUERY_SERVICE_CONFIGW,LPQUERY_SERVICE_CONFIGW		typedef struct _QUERY_SERVICE_CONFIGW { DWORD dwServiceType; DWORD dwStartType; DWORD dwErrorControl; LPWSTR lpBinaryPathName; LPWSTR lpLoadOrderGroup; DWORD dwTagId; LPWSTR lpDependencies; LPWSTR lpServiceStartName; LPWSTR lpDisplayName; } QUERY_SERVICE_CONFIGW, *LPQUERY_SERVICE_CONFIGW
+type	LPSERVICE_MAIN_FUNCTIONW		typedef void(__stdcall *LPSERVICE_MAIN_FUNCTIONW)(DWORD dwNumServicesArgs, LPWSTR *lpServiceArgVectors)
+type	LPSERVICE_MAIN_FUNCTIONA		typedef void(__stdcall *LPSERVICE_MAIN_FUNCTIONA)(DWORD dwNumServicesArgs, LPSTR *lpServiceArgVectors)
+type	SERVICE_TABLE_ENTRYA,LPSERVICE_TABLE_ENTRYA		typedef struct _SERVICE_TABLE_ENTRYA { LPSTR lpServiceName; LPSERVICE_MAIN_FUNCTIONA lpServiceProc; } SERVICE_TABLE_ENTRYA, *LPSERVICE_TABLE_ENTRYA
+type	SERVICE_TABLE_ENTRYW,LPSERVICE_TABLE_ENTRYW		typedef struct _SERVICE_TABLE_ENTRYW { LPWSTR lpServiceName; LPSERVICE_MAIN_FUNCTIONW lpServiceProc; } SERVICE_TABLE_ENTRYW, *LPSERVICE_TABLE_ENTRYW
+type	LPHANDLER_FUNCTION		typedef void(__stdcall *LPHANDLER_FUNCTION)(DWORD dwControl)
+type	LPHANDLER_FUNCTION_EX		typedef DWORD(__stdcall *LPHANDLER_FUNCTION_EX)(DWORD dwControl, DWORD dwEventType, LPVOID lpEventData, LPVOID lpContext)
+type	PFN_SC_NOTIFY_CALLBACK		typedef void(__stdcall *PFN_SC_NOTIFY_CALLBACK)(_In_ PVOID pParameter)
+type	SERVICE_NOTIFY_2A,PSERVICE_NOTIFY_2A		typedef struct _SERVICE_NOTIFY_2A { DWORD dwVersion; PFN_SC_NOTIFY_CALLBACK pfnNotifyCallback; PVOID pContext; DWORD dwNotificationStatus; SERVICE_STATUS_PROCESS ServiceStatus; DWORD dwNotificationTriggered; LPSTR pszServiceNames; } SERVICE_NOTIFY_2A, *PSERVICE_NOTIFY_2A
+type	SERVICE_NOTIFY_2W,PSERVICE_NOTIFY_2W		typedef struct _SERVICE_NOTIFY_2W { DWORD dwVersion; PFN_SC_NOTIFY_CALLBACK pfnNotifyCallback; PVOID pContext; DWORD dwNotificationStatus; SERVICE_STATUS_PROCESS ServiceStatus; DWORD dwNotificationTriggered; LPWSTR pszServiceNames; } SERVICE_NOTIFY_2W, *PSERVICE_NOTIFY_2W
+type	SERVICE_NOTIFYA,PSERVICE_NOTIFYA		typedef SERVICE_NOTIFY_2A SERVICE_NOTIFYA, *PSERVICE_NOTIFYA
+type	SERVICE_NOTIFYW,PSERVICE_NOTIFYW		typedef SERVICE_NOTIFY_2W SERVICE_NOTIFYW, *PSERVICE_NOTIFYW
+type	SERVICE_REGISTRY_STATE_TYPE		typedef enum SERVICE_REGISTRY_STATE_TYPE { ServiceRegistryStateParameters = 0, ServiceRegistryStatePersistent = 1, MaxServiceRegistryStateType = 2, } SERVICE_REGISTRY_STATE_TYPE
+type	SERVICE_DIRECTORY_TYPE		typedef enum SERVICE_DIRECTORY_TYPE { ServiceDirectoryPersistentState = 0, ServiceDirectoryTypeMax = 1, } SERVICE_DIRECTORY_TYPE
+type	SERVICE_SHARED_REGISTRY_STATE_TYPE		typedef enum SERVICE_SHARED_REGISTRY_STATE_TYPE { ServiceSharedRegistryPersistentState = 0 } SERVICE_SHARED_REGISTRY_STATE_TYPE
+type	SERVICE_SHARED_DIRECTORY_TYPE		typedef enum SERVICE_SHARED_DIRECTORY_TYPE { ServiceSharedDirectoryPersistentState = 0 } SERVICE_SHARED_DIRECTORY_TYPE
+const	SC_GROUP_IDENTIFIERW	43
+const	SC_GROUP_IDENTIFIERA	43
+const	SC_GROUP_IDENTIFIER	43
+const	SERVICE_NO_CHANGE	4294967295
+const	SERVICE_ACTIVE	1
+const	SERVICE_INACTIVE	2
+const	SERVICE_STATE_ALL	3
+const	SERVICE_CONTROL_STOP	1
+const	SERVICE_CONTROL_PAUSE	2
+const	SERVICE_CONTROL_CONTINUE	3
+const	SERVICE_CONTROL_INTERROGATE	4
+const	SERVICE_CONTROL_SHUTDOWN	5
+const	SERVICE_CONTROL_PARAMCHANGE	6
+const	SERVICE_CONTROL_NETBINDADD	7
+const	SERVICE_CONTROL_NETBINDREMOVE	8
+const	SERVICE_CONTROL_NETBINDENABLE	9
+const	SERVICE_CONTROL_NETBINDDISABLE	10
+const	SERVICE_CONTROL_DEVICEEVENT	11
+const	SERVICE_CONTROL_HARDWAREPROFILECHANGE	12
+const	SERVICE_CONTROL_POWEREVENT	13
+const	SERVICE_CONTROL_SESSIONCHANGE	14
+const	SERVICE_CONTROL_PRESHUTDOWN	15
+const	SERVICE_CONTROL_TIMECHANGE	16
+const	SERVICE_CONTROL_TRIGGEREVENT	32
+const	SERVICE_CONTROL_LOWRESOURCES	96
+const	SERVICE_CONTROL_SYSTEMLOWRESOURCES	97
+const	SERVICE_STOPPED	1
+const	SERVICE_START_PENDING	2
+const	SERVICE_STOP_PENDING	3
+const	SERVICE_RUNNING	4
+const	SERVICE_CONTINUE_PENDING	5
+const	SERVICE_PAUSE_PENDING	6
+const	SERVICE_PAUSED	7
+const	SERVICE_ACCEPT_STOP	1
+const	SERVICE_ACCEPT_PAUSE_CONTINUE	2
+const	SERVICE_ACCEPT_SHUTDOWN	4
+const	SERVICE_ACCEPT_PARAMCHANGE	8
+const	SERVICE_ACCEPT_NETBINDCHANGE	16
+const	SERVICE_ACCEPT_HARDWAREPROFILECHANGE	32
+const	SERVICE_ACCEPT_POWEREVENT	64
+const	SERVICE_ACCEPT_SESSIONCHANGE	128
+const	SERVICE_ACCEPT_PRESHUTDOWN	256
+const	SERVICE_ACCEPT_TIMECHANGE	512
+const	SERVICE_ACCEPT_TRIGGEREVENT	1024
+const	SERVICE_ACCEPT_USER_LOGOFF	2048
+const	SERVICE_ACCEPT_LOWRESOURCES	8192
+const	SERVICE_ACCEPT_SYSTEMLOWRESOURCES	16384
+const	SC_MANAGER_CONNECT	1
+const	SC_MANAGER_CREATE_SERVICE	2
+const	SC_MANAGER_ENUMERATE_SERVICE	4
+const	SC_MANAGER_LOCK	8
+const	SC_MANAGER_QUERY_LOCK_STATUS	16
+const	SC_MANAGER_MODIFY_BOOT_CONFIG	32
+const	SC_MANAGER_ALL_ACCESS	983103
+const	SERVICE_QUERY_CONFIG	1
+const	SERVICE_CHANGE_CONFIG	2
+const	SERVICE_QUERY_STATUS	4
+const	SERVICE_ENUMERATE_DEPENDENTS	8
+const	SERVICE_START	16
+const	SERVICE_STOP	32
+const	SERVICE_PAUSE_CONTINUE	64
+const	SERVICE_INTERROGATE	128
+const	SERVICE_USER_DEFINED_CONTROL	256
+const	SERVICE_ALL_ACCESS	983551
+const	SERVICE_RUNS_IN_SYSTEM_PROCESS	1
+const	SERVICE_CONFIG_DESCRIPTION	1
+const	SERVICE_CONFIG_FAILURE_ACTIONS	2
+const	SERVICE_CONFIG_DELAYED_AUTO_START_INFO	3
+const	SERVICE_CONFIG_FAILURE_ACTIONS_FLAG	4
+const	SERVICE_CONFIG_SERVICE_SID_INFO	5
+const	SERVICE_CONFIG_REQUIRED_PRIVILEGES_INFO	6
+const	SERVICE_CONFIG_PRESHUTDOWN_INFO	7
+const	SERVICE_CONFIG_TRIGGER_INFO	8
+const	SERVICE_CONFIG_PREFERRED_NODE	9
+const	SERVICE_CONFIG_LAUNCH_PROTECTED	12
+const	SERVICE_NOTIFY_STATUS_CHANGE_1	1
+const	SERVICE_NOTIFY_STATUS_CHANGE_2	2
+const	SERVICE_NOTIFY_STATUS_CHANGE	2
+const	SERVICE_NOTIFY_STOPPED	1
+const	SERVICE_NOTIFY_START_PENDING	2
+const	SERVICE_NOTIFY_STOP_PENDING	4
+const	SERVICE_NOTIFY_RUNNING	8
+const	SERVICE_NOTIFY_CONTINUE_PENDING	16
+const	SERVICE_NOTIFY_PAUSE_PENDING	32
+const	SERVICE_NOTIFY_PAUSED	64
+const	SERVICE_NOTIFY_CREATED	128
+const	SERVICE_NOTIFY_DELETED	256
+const	SERVICE_NOTIFY_DELETE_PENDING	512
+const	SERVICE_STOP_REASON_FLAG_MIN	0
+const	SERVICE_STOP_REASON_FLAG_UNPLANNED	268435456
+const	SERVICE_STOP_REASON_FLAG_CUSTOM	536870912
+const	SERVICE_STOP_REASON_FLAG_PLANNED	1073741824
+const	SERVICE_STOP_REASON_FLAG_MAX	2147483648
+const	SERVICE_STOP_REASON_MAJOR_MIN	0
+const	SERVICE_STOP_REASON_MAJOR_OTHER	65536
+const	SERVICE_STOP_REASON_MAJOR_HARDWARE	131072
+const	SERVICE_STOP_REASON_MAJOR_OPERATINGSYSTEM	196608
+const	SERVICE_STOP_REASON_MAJOR_SOFTWARE	262144
+const	SERVICE_STOP_REASON_MAJOR_APPLICATION	327680
+const	SERVICE_STOP_REASON_MAJOR_NONE	393216
+const	SERVICE_STOP_REASON_MAJOR_MAX	458752
+const	SERVICE_STOP_REASON_MAJOR_MIN_CUSTOM	4194304
+const	SERVICE_STOP_REASON_MAJOR_MAX_CUSTOM	16711680
+const	SERVICE_STOP_REASON_MINOR_MIN	0
+const	SERVICE_STOP_REASON_MINOR_OTHER	1
+const	SERVICE_STOP_REASON_MINOR_MAINTENANCE	2
+const	SERVICE_STOP_REASON_MINOR_INSTALLATION	3
+const	SERVICE_STOP_REASON_MINOR_UPGRADE	4
+const	SERVICE_STOP_REASON_MINOR_RECONFIG	5
+const	SERVICE_STOP_REASON_MINOR_HUNG	6
+const	SERVICE_STOP_REASON_MINOR_UNSTABLE	7
+const	SERVICE_STOP_REASON_MINOR_DISK	8
+const	SERVICE_STOP_REASON_MINOR_NETWORKCARD	9
+const	SERVICE_STOP_REASON_MINOR_ENVIRONMENT	10
+const	SERVICE_STOP_REASON_MINOR_HARDWARE_DRIVER	11
+const	SERVICE_STOP_REASON_MINOR_OTHERDRIVER	12
+const	SERVICE_STOP_REASON_MINOR_SERVICEPACK	13
+const	SERVICE_STOP_REASON_MINOR_SOFTWARE_UPDATE	14
+const	SERVICE_STOP_REASON_MINOR_SECURITYFIX	15
+const	SERVICE_STOP_REASON_MINOR_SECURITY	16
+const	SERVICE_STOP_REASON_MINOR_NETWORK_CONNECTIVITY	17
+const	SERVICE_STOP_REASON_MINOR_WMI	18
+const	SERVICE_STOP_REASON_MINOR_SERVICEPACK_UNINSTALL	19
+const	SERVICE_STOP_REASON_MINOR_SOFTWARE_UPDATE_UNINSTALL	20
+const	SERVICE_STOP_REASON_MINOR_SECURITYFIX_UNINSTALL	21
+const	SERVICE_STOP_REASON_MINOR_MMC	22
+const	SERVICE_STOP_REASON_MINOR_NONE	23
+const	SERVICE_STOP_REASON_MINOR_MEMOTYLIMIT	24
+const	SERVICE_STOP_REASON_MINOR_MAX	25
+const	SERVICE_STOP_REASON_MINOR_MIN_CUSTOM	256
+const	SERVICE_STOP_REASON_MINOR_MAX_CUSTOM	65535
+const	SERVICE_CONTROL_STATUS_REASON_INFO	1
+const	SERVICE_SID_TYPE_NONE	0
+const	SERVICE_SID_TYPE_UNRESTRICTED	1
+const	SERVICE_SID_TYPE_RESTRICTED	3
+const	SERVICE_TRIGGER_TYPE_DEVICE_INTERFACE_ARRIVAL	1
+const	SERVICE_TRIGGER_TYPE_IP_ADDRESS_AVAILABILITY	2
+const	SERVICE_TRIGGER_TYPE_DOMAIN_JOIN	3
+const	SERVICE_TRIGGER_TYPE_FIREWALL_PORT_EVENT	4
+const	SERVICE_TRIGGER_TYPE_GROUP_POLICY	5
+const	SERVICE_TRIGGER_TYPE_NETWORK_ENDPOINT	6
+const	SERVICE_TRIGGER_TYPE_CUSTOM_SYSTEM_STATE_CHANGE	7
+const	SERVICE_TRIGGER_TYPE_CUSTOM	20
+const	SERVICE_TRIGGER_TYPE_AGGREGATE	30
+const	SERVICE_TRIGGER_DATA_TYPE_BINARY	1
+const	SERVICE_TRIGGER_DATA_TYPE_STRING	2
+const	SERVICE_TRIGGER_DATA_TYPE_LEVEL	3
+const	SERVICE_TRIGGER_DATA_TYPE_KEYWORD_ANY	4
+const	SERVICE_TRIGGER_DATA_TYPE_KEYWORD_ALL	5
+const	SERVICE_START_REASON_DEMAND	1
+const	SERVICE_START_REASON_AUTO	2
+const	SERVICE_START_REASON_TRIGGER	4
+const	SERVICE_START_REASON_RESTART_ON_FAILURE	8
+const	SERVICE_START_REASON_DELAYEDAUTO	16
+const	SERVICE_DYNAMIC_INFORMATION_LEVEL_START_REASON	1
+const	SERVICE_LAUNCH_PROTECTED_NONE	0
+const	SERVICE_LAUNCH_PROTECTED_WINDOWS	1
+const	SERVICE_LAUNCH_PROTECTED_WINDOWS_LIGHT	2
+const	SERVICE_LAUNCH_PROTECTED_ANTIMALWARE_LIGHT	3
+const	SERVICE_TRIGGER_ACTION_SERVICE_START	1
+const	SERVICE_TRIGGER_ACTION_SERVICE_STOP	2
+const	SC_ACTION_NONE	0
+const	SC_ACTION_RESTART	1
+const	SC_ACTION_REBOOT	2
+const	SC_ACTION_RUN_COMMAND	3
+const	SC_ACTION_OWN_RESTART	4
+const	SC_STATUS_PROCESS_INFO	0
+const	SC_ENUM_PROCESS_INFO	0
+const	SC_EVENT_DATABASE_CHANGE	0
+const	SC_EVENT_PROPERTY_CHANGE	1
+const	SC_EVENT_STATUS_CHANGE	2
+const	ServiceRegistryStateParameters	0
+const	ServiceRegistryStatePersistent	1
+const	MaxServiceRegistryStateType	2
+const	ServiceDirectoryPersistentState	0
+const	ServiceDirectoryTypeMax	1
+const	ServiceSharedRegistryPersistentState	0
+const	ServiceSharedDirectoryPersistentState	0

@@ -1,0 +1,1026 @@
+// setupapi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/setupapi.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/setupapi {
+    use windows/basetsd
+    use windows/commctrl
+    use windows/devpropdef
+    use windows/guiddef
+    use windows/minwindef
+    use windows/spapidef
+    use windows/windef
+    use windows/winnt
+    use windows/winreg
+    pub set DI_FUNCTION = 0..2^32-1
+    pub set HDEVINFO = host "HDEVINFO__*"
+    pub set HDSKSPC = host "HDSKSPC__*"
+    pub set HINF = host "HINF__*"
+    pub set HSPFILELOG = host "HSPFILELOG__*"
+    pub set HSPFILEQ = host "HSPFILEQ__*"
+    pub set INFCONTEXT = record { Inf ∈ basetsd.ULONG_PTR, CurrentInf ∈ basetsd.ULONG_PTR, Section ∈ minwindef.UINT, Line ∈ minwindef.UINT }
+    repr INFCONTEXT c(Inf, CurrentInf, Section, Line) pack(ILP32 : 1)
+    pub set SP_ALTPLATFORM_INFO_V2 = record { Platform ∈ minwindef.DWORD, MajorVersion ∈ minwindef.DWORD, MinorVersion ∈ minwindef.DWORD, ProcessorArchitecture ∈ minwindef.WORD, Reserved ∈ minwindef.WORD, FirstValidatedMajorVersion ∈ minwindef.DWORD, FirstValidatedMinorVersion ∈ minwindef.DWORD }
+    repr SP_ALTPLATFORM_INFO_V2 c(cbSize ∈ minwindef.DWORD = size, Platform, MajorVersion, MinorVersion, ProcessorArchitecture, Reserved, FirstValidatedMajorVersion, FirstValidatedMinorVersion) pack(ILP32 : 1)
+    pub set SP_BACKUP_QUEUE_PARAMS_V2_A = record { FullInfPath ∈ Array(0..255), FilenameOffset ∈ minwindef.INT, ReinstallInstance ∈ Array(0..255) }
+    repr SP_BACKUP_QUEUE_PARAMS_V2_A c(cbSize ∈ minwindef.DWORD = size, FullInfPath[260], FilenameOffset, ReinstallInstance[260]) pack(ILP32 : 1)
+    pub set SP_CLASSIMAGELIST_DATA = record { ImageList ∈ Option(commctrl.HIMAGELIST), Reserved ∈ basetsd.ULONG_PTR }
+    repr SP_CLASSIMAGELIST_DATA c(cbSize ∈ minwindef.DWORD = size, ImageList, Reserved) pack(ILP32 : 1)
+    pub set SP_CLASSINSTALL_HEADER = record { InstallFunction ∈ DI_FUNCTION }
+    repr SP_CLASSINSTALL_HEADER c(cbSize ∈ minwindef.DWORD = size, InstallFunction) pack(ILP32 : 1)
+    pub set SP_DEVICE_INTERFACE_DATA = record { InterfaceClassGuid ∈ guiddef.GUID, Flags ∈ minwindef.DWORD, Reserved ∈ basetsd.ULONG_PTR }
+    repr SP_DEVICE_INTERFACE_DATA c(cbSize ∈ minwindef.DWORD = size, InterfaceClassGuid, Flags, Reserved) pack(ILP32 : 1)
+    pub set SP_DEVINFO_DATA = record { ClassGuid ∈ guiddef.GUID, DevInst ∈ minwindef.DWORD, Reserved ∈ basetsd.ULONG_PTR }
+    repr SP_DEVINFO_DATA c(cbSize ∈ minwindef.DWORD = size, ClassGuid, DevInst, Reserved) pack(ILP32 : 1)
+    pub set SP_DEVINFO_LIST_DETAIL_DATA_A = record { ClassGuid ∈ guiddef.GUID, RemoteMachineHandle ∈ Option(winnt.HANDLE), RemoteMachineName ∈ Array(0..255) }
+    repr SP_DEVINFO_LIST_DETAIL_DATA_A c(cbSize ∈ minwindef.DWORD = size, ClassGuid, RemoteMachineHandle, RemoteMachineName[263]) pack(ILP32 : 1)
+    pub set SP_DEVINSTALL_PARAMS_A = record { Flags ∈ minwindef.DWORD, FlagsEx ∈ minwindef.DWORD, hwndParent ∈ Option(windef.HWND), InstallMsgHandler ∈ basetsd.ULONG_PTR, InstallMsgHandlerContext ∈ basetsd.ULONG_PTR, FileQueue ∈ Option(HSPFILEQ), ClassInstallReserved ∈ basetsd.ULONG_PTR, Reserved ∈ minwindef.DWORD, DriverPath ∈ Array(0..255) }
+    repr SP_DEVINSTALL_PARAMS_A c(cbSize ∈ minwindef.DWORD = size, Flags, FlagsEx, hwndParent, InstallMsgHandler, InstallMsgHandlerContext, FileQueue, ClassInstallReserved, Reserved, DriverPath[260]) pack(ILP32 : 1)
+    pub set SP_DRVINFO_DATA_V2_A = record { DriverType ∈ minwindef.DWORD, Reserved ∈ basetsd.ULONG_PTR, Description ∈ Array(0..255), MfgName ∈ Array(0..255), ProviderName ∈ Array(0..255), DriverDate ∈ minwindef.FILETIME, DriverVersion ∈ winnt.DWORDLONG }
+    repr SP_DRVINFO_DATA_V2_A c(cbSize ∈ minwindef.DWORD = size, DriverType, Reserved, Description[256], MfgName[256], ProviderName[256], DriverDate, DriverVersion) pack(ILP32 : 1)
+    pub set SP_DRVINSTALL_PARAMS = record { Rank ∈ minwindef.DWORD, Flags ∈ minwindef.DWORD, PrivateData ∈ basetsd.DWORD_PTR, Reserved ∈ minwindef.DWORD }
+    repr SP_DRVINSTALL_PARAMS c(cbSize ∈ minwindef.DWORD = size, Rank, Flags, PrivateData, Reserved) pack(ILP32 : 1)
+    pub set SP_FILE_COPY_PARAMS_A = record { QueueHandle ∈ Option(HSPFILEQ), SourceRootPath ∈ Option(String), SourcePath ∈ Option(String), SourceFilename ∈ Option(String), SourceDescription ∈ Option(String), SourceTagfile ∈ Option(String), TargetDirectory ∈ Option(String), TargetFilename ∈ Option(String), CopyStyle ∈ minwindef.DWORD, LayoutInf ∈ Option(HINF), SecurityDescriptor ∈ Option(String) }
+    repr SP_FILE_COPY_PARAMS_A c(cbSize ∈ minwindef.DWORD = size, QueueHandle, SourceRootPath, SourcePath, SourceFilename, SourceDescription, SourceTagfile, TargetDirectory, TargetFilename, CopyStyle, LayoutInf, SecurityDescriptor) pack(ILP32 : 1)
+    pub set SP_INF_SIGNER_INFO_V2_A = record { CatalogFile ∈ Array(0..255), DigitalSigner ∈ Array(0..255), DigitalSignerVersion ∈ Array(0..255), SignerScore ∈ minwindef.DWORD }
+    repr SP_INF_SIGNER_INFO_V2_A c(cbSize ∈ minwindef.DWORD = size, CatalogFile[260], DigitalSigner[260], DigitalSignerVersion[260], SignerScore) pack(ILP32 : 1)
+    pub set SetupFileLogInfo = -2^31..2^31-1
+    pub fn SetupGetInfDriverStoreLocationA(FileName ∈ String, AlternatePlatformInfo ∈ Option(ptr), LocaleName ∈ String, ReturnBuffer ∈ Array(0..255) inout) (RequiredSize ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nulfree(FileName) && nulfree(LocaleName) && len(ReturnBuffer) <= 2^32-1 { host expr call SetupGetInfDriverStoreLocationA(FileName, AlternatePlatformInfo, LocaleName, ReturnBuffer, len(ReturnBuffer), &RequiredSize) stdcall lib "setupapi" }
+    pub fn SetupGetInfDriverStoreLocationA_null(FileName ∈ String, AlternatePlatformInfo ∈ Option(ptr), ReturnBuffer ∈ Array(0..255) inout) (RequiredSize ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nulfree(FileName) && len(ReturnBuffer) <= 2^32-1 { host expr call SetupGetInfDriverStoreLocationA(FileName, AlternatePlatformInfo, NULL, ReturnBuffer, len(ReturnBuffer), &RequiredSize) stdcall lib "setupapi" }
+    pub fn SetupGetInfDriverStoreLocationA_AlternatePlatformInfo(FileName ∈ String, AlternatePlatformInfo ∈ SP_ALTPLATFORM_INFO_V2, LocaleName ∈ String, ReturnBuffer ∈ Array(0..255) inout) (RequiredSize ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nulfree(FileName) && nulfree(LocaleName) && len(ReturnBuffer) <= 2^32-1 { host expr call SetupGetInfDriverStoreLocationA(FileName, &AlternatePlatformInfo, LocaleName, ReturnBuffer, len(ReturnBuffer), &RequiredSize) stdcall lib "setupapi" }
+    pub fn SetupGetInfPublishedNameA(DriverStoreLocation ∈ String, ReturnBuffer ∈ Array(0..255) inout) (RequiredSize ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nulfree(DriverStoreLocation) && len(ReturnBuffer) <= 2^32-1 { host expr call SetupGetInfPublishedNameA(DriverStoreLocation, ReturnBuffer, len(ReturnBuffer), &RequiredSize) stdcall lib "setupapi" }
+    pub fn SetupGetInfFileListA(DirectoryPath ∈ String, InfStyle ∈ minwindef.DWORD, ReturnBuffer ∈ Array(0..255) inout) (RequiredSize ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nulfree(DirectoryPath) && len(ReturnBuffer) <= 2^32-1 { host expr call SetupGetInfFileListA(DirectoryPath, InfStyle, ReturnBuffer, len(ReturnBuffer), &RequiredSize) stdcall lib "setupapi" }
+    pub fn SetupGetInfFileListA_null(InfStyle ∈ minwindef.DWORD, ReturnBuffer ∈ Array(0..255) inout) (RequiredSize ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(ReturnBuffer) <= 2^32-1 { host expr call SetupGetInfFileListA(NULL, InfStyle, ReturnBuffer, len(ReturnBuffer), &RequiredSize) stdcall lib "setupapi" }
+    pub fn SetupOpenInfFileA(FileName ∈ String, InfClass ∈ String, InfStyle ∈ minwindef.DWORD) (ErrorLine ∈ minwindef.UINT, r ∈ Option(HINF)) where nulfree(FileName) && nulfree(InfClass) { host expr call SetupOpenInfFileA(FileName, InfClass, InfStyle, &ErrorLine) stdcall lib "setupapi" niche -1 }
+    pub fn SetupOpenInfFileA_null(FileName ∈ String, InfStyle ∈ minwindef.DWORD) (ErrorLine ∈ minwindef.UINT, r ∈ Option(HINF)) where nulfree(FileName) { host expr call SetupOpenInfFileA(FileName, NULL, InfStyle, &ErrorLine) stdcall lib "setupapi" niche -1 }
+    pub fn SetupOpenMasterInf() (r ∈ Option(HINF)) { host expr call SetupOpenMasterInf stdcall lib "setupapi" niche -1 }
+    pub fn SetupOpenAppendInfFileA(FileName ∈ String, InfHandle ∈ HINF) (ErrorLine ∈ minwindef.UINT, r ∈ minwindef.BOOL) where nulfree(FileName) { host expr call SetupOpenAppendInfFileA(FileName, InfHandle, &ErrorLine) stdcall lib "setupapi" }
+    pub fn SetupOpenAppendInfFileA_null(InfHandle ∈ HINF) (ErrorLine ∈ minwindef.UINT, r ∈ minwindef.BOOL) { host expr call SetupOpenAppendInfFileA(NULL, InfHandle, &ErrorLine) stdcall lib "setupapi" }
+    pub fn SetupCloseInfFile(InfHandle ∈ HINF) () { host stmt call SetupCloseInfFile stdcall lib "setupapi" }
+    pub fn SetupFindFirstLineA(InfHandle ∈ HINF, Section ∈ String, Key ∈ String) (Context ∈ INFCONTEXT, r ∈ minwindef.BOOL) where nulfree(Section) && nulfree(Key) { host expr call SetupFindFirstLineA(InfHandle, Section, Key, &Context) stdcall lib "setupapi" }
+    pub fn SetupFindFirstLineA_null(InfHandle ∈ HINF, Section ∈ String) (Context ∈ INFCONTEXT, r ∈ minwindef.BOOL) where nulfree(Section) { host expr call SetupFindFirstLineA(InfHandle, Section, NULL, &Context) stdcall lib "setupapi" }
+    pub fn SetupGetLineByIndexA(InfHandle ∈ HINF, Section ∈ String, Index ∈ minwindef.DWORD) (Context ∈ INFCONTEXT, r ∈ minwindef.BOOL) where nulfree(Section) { host expr call SetupGetLineByIndexA(InfHandle, Section, Index, &Context) stdcall lib "setupapi" }
+    pub fn SetupGetLineCountA(InfHandle ∈ HINF, Section ∈ String) (r ∈ winnt.LONG) where nulfree(Section) { host expr call SetupGetLineCountA stdcall lib "setupapi" }
+    pub fn SetupGetLineTextA(Context ∈ Option(ptr), InfHandle ∈ Option(HINF), Section ∈ String, Key ∈ String, ReturnBuffer ∈ Array(0..255) inout) (RequiredSize ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nulfree(Section) && nulfree(Key) && len(ReturnBuffer) <= 2^32-1 { host expr call SetupGetLineTextA(Context, InfHandle, Section, Key, ReturnBuffer, len(ReturnBuffer), &RequiredSize) stdcall lib "setupapi" }
+    pub fn SetupGetLineTextA_null(Context ∈ Option(ptr), InfHandle ∈ Option(HINF), ReturnBuffer ∈ Array(0..255) inout) (RequiredSize ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(ReturnBuffer) <= 2^32-1 { host expr call SetupGetLineTextA(Context, InfHandle, NULL, NULL, ReturnBuffer, len(ReturnBuffer), &RequiredSize) stdcall lib "setupapi" }
+    pub fn SetupGetFileCompressionInfoExA(SourceFileName ∈ String, ActualSourceFileNameBuffer ∈ Array(0..255)) (RequiredBufferLen ∈ minwindef.DWORD, SourceFileSize ∈ minwindef.DWORD, TargetFileSize ∈ minwindef.DWORD, CompressionType ∈ minwindef.UINT, r ∈ minwindef.BOOL) where nulfree(SourceFileName) && len(ActualSourceFileNameBuffer) <= 2^32-1 ensure ActualSourceFileNameBuffer' == ActualSourceFileNameBuffer { host expr call SetupGetFileCompressionInfoExA(SourceFileName, ActualSourceFileNameBuffer, len(ActualSourceFileNameBuffer), &RequiredBufferLen, &SourceFileSize, &TargetFileSize, &CompressionType) stdcall lib "setupapi" }
+    pub fn SetupDecompressOrCopyFileA(SourceFileName ∈ String, TargetFileName ∈ String, CompressionType ∈ Option(ptr)) (r ∈ minwindef.DWORD) where nulfree(SourceFileName) && nulfree(TargetFileName) { host expr call SetupDecompressOrCopyFileA stdcall lib "setupapi" }
+    pub fn SetupDecompressOrCopyFileA_CompressionType(SourceFileName ∈ String, TargetFileName ∈ String, CompressionType ∈ minwindef.UINT inout) (r ∈ minwindef.DWORD) where nulfree(SourceFileName) && nulfree(TargetFileName) { host expr call SetupDecompressOrCopyFileA(SourceFileName, TargetFileName, &CompressionType) stdcall lib "setupapi" }
+    pub fn SetupGetSourceFileLocationA(InfHandle ∈ HINF, InfContext ∈ Option(ptr), FileName ∈ String, ReturnBuffer ∈ Array(0..255) inout) (SourceId ∈ minwindef.UINT, RequiredSize ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nulfree(FileName) && len(ReturnBuffer) <= 2^32-1 { host expr call SetupGetSourceFileLocationA(InfHandle, InfContext, FileName, &SourceId, ReturnBuffer, len(ReturnBuffer), &RequiredSize) stdcall lib "setupapi" }
+    pub fn SetupGetSourceFileLocationA_null(InfHandle ∈ HINF, InfContext ∈ Option(ptr), ReturnBuffer ∈ Array(0..255) inout) (SourceId ∈ minwindef.UINT, RequiredSize ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(ReturnBuffer) <= 2^32-1 { host expr call SetupGetSourceFileLocationA(InfHandle, InfContext, NULL, &SourceId, ReturnBuffer, len(ReturnBuffer), &RequiredSize) stdcall lib "setupapi" }
+    pub fn SetupGetSourceFileSizeA(InfHandle ∈ HINF, InfContext ∈ Option(ptr), FileName ∈ String, Section ∈ String, RoundingFactor ∈ minwindef.UINT) (FileSize ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nulfree(FileName) && nulfree(Section) { host expr call SetupGetSourceFileSizeA(InfHandle, InfContext, FileName, Section, &FileSize, RoundingFactor) stdcall lib "setupapi" }
+    pub fn SetupGetSourceFileSizeA_null(InfHandle ∈ HINF, InfContext ∈ Option(ptr), RoundingFactor ∈ minwindef.UINT) (FileSize ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call SetupGetSourceFileSizeA(InfHandle, InfContext, NULL, NULL, &FileSize, RoundingFactor) stdcall lib "setupapi" }
+    pub fn SetupGetTargetPathA(InfHandle ∈ HINF, InfContext ∈ Option(ptr), Section ∈ String, ReturnBuffer ∈ Array(0..255) inout) (RequiredSize ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nulfree(Section) && len(ReturnBuffer) <= 2^32-1 { host expr call SetupGetTargetPathA(InfHandle, InfContext, Section, ReturnBuffer, len(ReturnBuffer), &RequiredSize) stdcall lib "setupapi" }
+    pub fn SetupGetTargetPathA_null(InfHandle ∈ HINF, InfContext ∈ Option(ptr), ReturnBuffer ∈ Array(0..255) inout) (RequiredSize ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(ReturnBuffer) <= 2^32-1 { host expr call SetupGetTargetPathA(InfHandle, InfContext, NULL, ReturnBuffer, len(ReturnBuffer), &RequiredSize) stdcall lib "setupapi" }
+    pub fn SetupCancelTemporarySourceList() (r ∈ minwindef.BOOL) { host expr call SetupCancelTemporarySourceList stdcall lib "setupapi" }
+    pub fn SetupAddToSourceListA(Flags ∈ minwindef.DWORD, Source ∈ String) (r ∈ minwindef.BOOL) where nulfree(Source) { host expr call SetupAddToSourceListA stdcall lib "setupapi" }
+    pub fn SetupRemoveFromSourceListA(Flags ∈ minwindef.DWORD, Source ∈ String) (r ∈ minwindef.BOOL) where nulfree(Source) { host expr call SetupRemoveFromSourceListA stdcall lib "setupapi" }
+    pub fn SetupPromptForDiskA(hwndParent ∈ windef.HWND, DialogTitle ∈ String, DiskName ∈ String, PathToSource ∈ String, FileSought ∈ String, TagFile ∈ String, DiskPromptStyle ∈ minwindef.DWORD, PathBuffer ∈ Array(0..255) inout) (PathRequiredSize ∈ minwindef.DWORD, r ∈ minwindef.UINT) where nulfree(DialogTitle) && nulfree(DiskName) && nulfree(PathToSource) && nulfree(FileSought) && nulfree(TagFile) && len(PathBuffer) <= 2^32-1 { host expr call SetupPromptForDiskA(hwndParent, DialogTitle, DiskName, PathToSource, FileSought, TagFile, DiskPromptStyle, PathBuffer, len(PathBuffer), &PathRequiredSize) stdcall lib "setupapi" }
+    pub fn SetupPromptForDiskA_null(hwndParent ∈ windef.HWND, FileSought ∈ String, DiskPromptStyle ∈ minwindef.DWORD, PathBuffer ∈ Array(0..255) inout) (PathRequiredSize ∈ minwindef.DWORD, r ∈ minwindef.UINT) where nulfree(FileSought) && len(PathBuffer) <= 2^32-1 { host expr call SetupPromptForDiskA(hwndParent, NULL, NULL, NULL, FileSought, NULL, DiskPromptStyle, PathBuffer, len(PathBuffer), &PathRequiredSize) stdcall lib "setupapi" }
+    pub fn SetupCopyErrorA(hwndParent ∈ windef.HWND, DialogTitle ∈ String, DiskName ∈ String, PathToSource ∈ String, SourceFile ∈ String, TargetPathFile ∈ String, Win32ErrorCode ∈ minwindef.UINT, Style ∈ minwindef.DWORD, PathBuffer ∈ Array(0..255) inout) (PathRequiredSize ∈ minwindef.DWORD, r ∈ minwindef.UINT) where nulfree(DialogTitle) && nulfree(DiskName) && nulfree(PathToSource) && nulfree(SourceFile) && nulfree(TargetPathFile) && len(PathBuffer) <= 2^32-1 { host expr call SetupCopyErrorA(hwndParent, DialogTitle, DiskName, PathToSource, SourceFile, TargetPathFile, Win32ErrorCode, Style, PathBuffer, len(PathBuffer), &PathRequiredSize) stdcall lib "setupapi" }
+    pub fn SetupCopyErrorA_null(hwndParent ∈ windef.HWND, PathToSource ∈ String, SourceFile ∈ String, Win32ErrorCode ∈ minwindef.UINT, Style ∈ minwindef.DWORD, PathBuffer ∈ Array(0..255) inout) (PathRequiredSize ∈ minwindef.DWORD, r ∈ minwindef.UINT) where nulfree(PathToSource) && nulfree(SourceFile) && len(PathBuffer) <= 2^32-1 { host expr call SetupCopyErrorA(hwndParent, NULL, NULL, PathToSource, SourceFile, NULL, Win32ErrorCode, Style, PathBuffer, len(PathBuffer), &PathRequiredSize) stdcall lib "setupapi" }
+    pub fn SetupRenameErrorA(hwndParent ∈ windef.HWND, DialogTitle ∈ String, SourceFile ∈ String, TargetFile ∈ String, Win32ErrorCode ∈ minwindef.UINT, Style ∈ minwindef.DWORD) (r ∈ minwindef.UINT) where nulfree(DialogTitle) && nulfree(SourceFile) && nulfree(TargetFile) { host expr call SetupRenameErrorA stdcall lib "setupapi" }
+    pub fn SetupRenameErrorA_null(hwndParent ∈ windef.HWND, SourceFile ∈ String, TargetFile ∈ String, Win32ErrorCode ∈ minwindef.UINT, Style ∈ minwindef.DWORD) (r ∈ minwindef.UINT) where nulfree(SourceFile) && nulfree(TargetFile) { host expr call SetupRenameErrorA(hwndParent, NULL, SourceFile, TargetFile, Win32ErrorCode, Style) stdcall lib "setupapi" }
+    pub fn SetupDeleteErrorA(hwndParent ∈ windef.HWND, DialogTitle ∈ String, File ∈ String, Win32ErrorCode ∈ minwindef.UINT, Style ∈ minwindef.DWORD) (r ∈ minwindef.UINT) where nulfree(DialogTitle) && nulfree(File) { host expr call SetupDeleteErrorA stdcall lib "setupapi" }
+    pub fn SetupDeleteErrorA_null(hwndParent ∈ windef.HWND, File ∈ String, Win32ErrorCode ∈ minwindef.UINT, Style ∈ minwindef.DWORD) (r ∈ minwindef.UINT) where nulfree(File) { host expr call SetupDeleteErrorA(hwndParent, NULL, File, Win32ErrorCode, Style) stdcall lib "setupapi" }
+    pub fn SetupBackupErrorA(hwndParent ∈ windef.HWND, DialogTitle ∈ String, SourceFile ∈ String, TargetFile ∈ String, Win32ErrorCode ∈ minwindef.UINT, Style ∈ minwindef.DWORD) (r ∈ minwindef.UINT) where nulfree(DialogTitle) && nulfree(SourceFile) && nulfree(TargetFile) { host expr call SetupBackupErrorA stdcall lib "setupapi" }
+    pub fn SetupBackupErrorA_null(hwndParent ∈ windef.HWND, SourceFile ∈ String, Win32ErrorCode ∈ minwindef.UINT, Style ∈ minwindef.DWORD) (r ∈ minwindef.UINT) where nulfree(SourceFile) { host expr call SetupBackupErrorA(hwndParent, NULL, SourceFile, NULL, Win32ErrorCode, Style) stdcall lib "setupapi" }
+    pub fn SetupSetDirectoryIdA(InfHandle ∈ HINF, Id ∈ minwindef.DWORD, Directory ∈ String) (r ∈ minwindef.BOOL) where nulfree(Directory) { host expr call SetupSetDirectoryIdA stdcall lib "setupapi" }
+    pub fn SetupSetDirectoryIdA_null(InfHandle ∈ HINF, Id ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call SetupSetDirectoryIdA(InfHandle, Id, NULL) stdcall lib "setupapi" }
+    pub fn SetupSetDirectoryIdExA(InfHandle ∈ HINF, Id ∈ minwindef.DWORD, Directory ∈ String, Flags ∈ minwindef.DWORD, Reserved1 ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(Directory) && Reserved1 == 0 { host expr call SetupSetDirectoryIdExA(InfHandle, Id, Directory, Flags, Reserved1, NULL) stdcall lib "setupapi" }
+    pub fn SetupSetDirectoryIdExA_null(InfHandle ∈ HINF, Id ∈ minwindef.DWORD, Flags ∈ minwindef.DWORD, Reserved1 ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where Reserved1 == 0 { host expr call SetupSetDirectoryIdExA(InfHandle, Id, NULL, Flags, Reserved1, NULL) stdcall lib "setupapi" }
+    pub fn SetupGetSourceInfoA(InfHandle ∈ HINF, SourceId ∈ minwindef.UINT, InfoDesired ∈ minwindef.UINT, ReturnBuffer ∈ Array(0..255) inout) (RequiredSize ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(ReturnBuffer) <= 2^32-1 { host expr call SetupGetSourceInfoA(InfHandle, SourceId, InfoDesired, ReturnBuffer, len(ReturnBuffer), &RequiredSize) stdcall lib "setupapi" }
+    pub fn SetupInstallFileA(InfHandle ∈ Option(HINF), InfContext ∈ Option(ptr), SourceFile ∈ String, SourcePathRoot ∈ String, DestinationName ∈ String, CopyStyle ∈ minwindef.DWORD, CopyMsgHandler ∈ Option(ptr), Context ∈ Option(ptr)) (r ∈ minwindef.BOOL) where nulfree(SourceFile) && nulfree(SourcePathRoot) && nulfree(DestinationName) { host expr call SetupInstallFileA stdcall lib "setupapi" }
+    pub fn SetupInstallFileA_null(InfHandle ∈ Option(HINF), InfContext ∈ Option(ptr), CopyStyle ∈ minwindef.DWORD, CopyMsgHandler ∈ Option(ptr), Context ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call SetupInstallFileA(InfHandle, InfContext, NULL, NULL, NULL, CopyStyle, CopyMsgHandler, Context) stdcall lib "setupapi" }
+    pub fn SetupInstallFileExA(InfHandle ∈ Option(HINF), InfContext ∈ Option(ptr), SourceFile ∈ String, SourcePathRoot ∈ String, DestinationName ∈ String, CopyStyle ∈ minwindef.DWORD, CopyMsgHandler ∈ Option(ptr), Context ∈ Option(ptr)) (FileWasInUse ∈ minwindef.BOOL, r ∈ minwindef.BOOL) where nulfree(SourceFile) && nulfree(SourcePathRoot) && nulfree(DestinationName) { host expr call SetupInstallFileExA(InfHandle, InfContext, SourceFile, SourcePathRoot, DestinationName, CopyStyle, CopyMsgHandler, Context, &FileWasInUse) stdcall lib "setupapi" }
+    pub fn SetupInstallFileExA_null(InfHandle ∈ Option(HINF), InfContext ∈ Option(ptr), CopyStyle ∈ minwindef.DWORD, CopyMsgHandler ∈ Option(ptr), Context ∈ Option(ptr)) (FileWasInUse ∈ minwindef.BOOL, r ∈ minwindef.BOOL) { host expr call SetupInstallFileExA(InfHandle, InfContext, NULL, NULL, NULL, CopyStyle, CopyMsgHandler, Context, &FileWasInUse) stdcall lib "setupapi" }
+    pub fn SetupOpenFileQueue() (r ∈ Option(HSPFILEQ)) { host expr call SetupOpenFileQueue stdcall lib "setupapi" niche -1 }
+    pub fn SetupCloseFileQueue(QueueHandle ∈ HSPFILEQ) (r ∈ minwindef.BOOL) { host expr call SetupCloseFileQueue stdcall lib "setupapi" }
+    pub fn SetupSetFileQueueAlternatePlatformA(QueueHandle ∈ HSPFILEQ, AlternatePlatformInfo ∈ Option(ptr), AlternateDefaultCatalogFile ∈ String) (r ∈ minwindef.BOOL) where nulfree(AlternateDefaultCatalogFile) { host expr call SetupSetFileQueueAlternatePlatformA stdcall lib "setupapi" }
+    pub fn SetupSetFileQueueAlternatePlatformA_null(QueueHandle ∈ HSPFILEQ, AlternatePlatformInfo ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call SetupSetFileQueueAlternatePlatformA(QueueHandle, AlternatePlatformInfo, NULL) stdcall lib "setupapi" }
+    pub fn SetupSetFileQueueAlternatePlatformA_AlternatePlatformInfo(QueueHandle ∈ HSPFILEQ, AlternatePlatformInfo ∈ SP_ALTPLATFORM_INFO_V2, AlternateDefaultCatalogFile ∈ String) (r ∈ minwindef.BOOL) where nulfree(AlternateDefaultCatalogFile) { host expr call SetupSetFileQueueAlternatePlatformA(QueueHandle, &AlternatePlatformInfo, AlternateDefaultCatalogFile) stdcall lib "setupapi" }
+    pub fn SetupSetPlatformPathOverrideA(Override ∈ String) (r ∈ minwindef.BOOL) where nulfree(Override) { host expr call SetupSetPlatformPathOverrideA stdcall lib "setupapi" }
+    pub fn SetupSetPlatformPathOverrideA_null() (r ∈ minwindef.BOOL) { host expr call SetupSetPlatformPathOverrideA(NULL) stdcall lib "setupapi" }
+    pub fn SetupQueueCopyA(QueueHandle ∈ HSPFILEQ, SourceRootPath ∈ String, SourcePath ∈ String, SourceFilename ∈ String, SourceDescription ∈ String, SourceTagfile ∈ String, TargetDirectory ∈ String, TargetFilename ∈ String, CopyStyle ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(SourceRootPath) && nulfree(SourcePath) && nulfree(SourceFilename) && nulfree(SourceDescription) && nulfree(SourceTagfile) && nulfree(TargetDirectory) && nulfree(TargetFilename) { host expr call SetupQueueCopyA stdcall lib "setupapi" }
+    pub fn SetupQueueCopyA_null(QueueHandle ∈ HSPFILEQ, SourceFilename ∈ String, TargetDirectory ∈ String, CopyStyle ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(SourceFilename) && nulfree(TargetDirectory) { host expr call SetupQueueCopyA(QueueHandle, NULL, NULL, SourceFilename, NULL, NULL, TargetDirectory, NULL, CopyStyle) stdcall lib "setupapi" }
+    pub fn SetupQueueCopyIndirectA(CopyParams ∈ SP_FILE_COPY_PARAMS_A) (r ∈ minwindef.BOOL) { host expr call SetupQueueCopyIndirectA(&CopyParams) stdcall lib "setupapi" }
+    pub fn SetupQueueDefaultCopyA(QueueHandle ∈ HSPFILEQ, InfHandle ∈ HINF, SourceRootPath ∈ String, SourceFilename ∈ String, TargetFilename ∈ String, CopyStyle ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(SourceRootPath) && nulfree(SourceFilename) && nulfree(TargetFilename) { host expr call SetupQueueDefaultCopyA stdcall lib "setupapi" }
+    pub fn SetupQueueDefaultCopyA_null(QueueHandle ∈ HSPFILEQ, InfHandle ∈ HINF, SourceFilename ∈ String, CopyStyle ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(SourceFilename) { host expr call SetupQueueDefaultCopyA(QueueHandle, InfHandle, NULL, SourceFilename, NULL, CopyStyle) stdcall lib "setupapi" }
+    pub fn SetupQueueCopySectionA(QueueHandle ∈ HSPFILEQ, SourceRootPath ∈ String, InfHandle ∈ HINF, ListInfHandle ∈ Option(HINF), Section ∈ String, CopyStyle ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(SourceRootPath) && nulfree(Section) { host expr call SetupQueueCopySectionA stdcall lib "setupapi" }
+    pub fn SetupQueueCopySectionA_null(QueueHandle ∈ HSPFILEQ, InfHandle ∈ HINF, ListInfHandle ∈ Option(HINF), Section ∈ String, CopyStyle ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(Section) { host expr call SetupQueueCopySectionA(QueueHandle, NULL, InfHandle, ListInfHandle, Section, CopyStyle) stdcall lib "setupapi" }
+    pub fn SetupQueueDeleteA(QueueHandle ∈ HSPFILEQ, PathPart1 ∈ String, PathPart2 ∈ String) (r ∈ minwindef.BOOL) where nulfree(PathPart1) && nulfree(PathPart2) { host expr call SetupQueueDeleteA stdcall lib "setupapi" }
+    pub fn SetupQueueDeleteA_null(QueueHandle ∈ HSPFILEQ, PathPart1 ∈ String) (r ∈ minwindef.BOOL) where nulfree(PathPart1) { host expr call SetupQueueDeleteA(QueueHandle, PathPart1, NULL) stdcall lib "setupapi" }
+    pub fn SetupQueueDeleteSectionA(QueueHandle ∈ HSPFILEQ, InfHandle ∈ HINF, ListInfHandle ∈ Option(HINF), Section ∈ String) (r ∈ minwindef.BOOL) where nulfree(Section) { host expr call SetupQueueDeleteSectionA stdcall lib "setupapi" }
+    pub fn SetupQueueRenameA(QueueHandle ∈ HSPFILEQ, SourcePath ∈ String, SourceFilename ∈ String, TargetPath ∈ String, TargetFilename ∈ String) (r ∈ minwindef.BOOL) where nulfree(SourcePath) && nulfree(SourceFilename) && nulfree(TargetPath) && nulfree(TargetFilename) { host expr call SetupQueueRenameA stdcall lib "setupapi" }
+    pub fn SetupQueueRenameA_null(QueueHandle ∈ HSPFILEQ, SourcePath ∈ String, TargetFilename ∈ String) (r ∈ minwindef.BOOL) where nulfree(SourcePath) && nulfree(TargetFilename) { host expr call SetupQueueRenameA(QueueHandle, SourcePath, NULL, NULL, TargetFilename) stdcall lib "setupapi" }
+    pub fn SetupQueueRenameSectionA(QueueHandle ∈ HSPFILEQ, InfHandle ∈ HINF, ListInfHandle ∈ Option(HINF), Section ∈ String) (r ∈ minwindef.BOOL) where nulfree(Section) { host expr call SetupQueueRenameSectionA stdcall lib "setupapi" }
+    pub fn SetupScanFileQueueA(FileQueue ∈ HSPFILEQ, Flags ∈ minwindef.DWORD, Window ∈ Option(windef.HWND), CallbackRoutine ∈ Option(ptr), CallbackContext ∈ Option(ptr)) (Result ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call SetupScanFileQueueA(FileQueue, Flags, Window, CallbackRoutine, CallbackContext, &Result) stdcall lib "setupapi" }
+    pub fn SetupGetFileQueueCount(FileQueue ∈ HSPFILEQ, SubQueueFileOp ∈ minwindef.UINT) (NumOperations ∈ minwindef.UINT, r ∈ minwindef.BOOL) { host expr call SetupGetFileQueueCount(FileQueue, SubQueueFileOp, &NumOperations) stdcall lib "setupapi" }
+    pub fn SetupGetFileQueueFlags(FileQueue ∈ HSPFILEQ) (Flags ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call SetupGetFileQueueFlags(FileQueue, &Flags) stdcall lib "setupapi" }
+    pub fn SetupSetFileQueueFlags(FileQueue ∈ HSPFILEQ, FlagMask ∈ minwindef.DWORD, Flags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call SetupSetFileQueueFlags stdcall lib "setupapi" }
+    pub fn SetupCopyOEMInfA(SourceInfFileName ∈ String, OEMSourceMediaLocation ∈ String, OEMSourceMediaType ∈ minwindef.DWORD, CopyStyle ∈ minwindef.DWORD, DestinationInfFileName ∈ Array(0..255) inout, DestinationInfFileNameComponent ∈ Option(ptr)) (RequiredSize ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nulfree(SourceInfFileName) && nulfree(OEMSourceMediaLocation) && len(DestinationInfFileName) <= 2^32-1 { host expr call SetupCopyOEMInfA(SourceInfFileName, OEMSourceMediaLocation, OEMSourceMediaType, CopyStyle, DestinationInfFileName, len(DestinationInfFileName), &RequiredSize, DestinationInfFileNameComponent) stdcall lib "setupapi" }
+    pub fn SetupCopyOEMInfA_null(SourceInfFileName ∈ String, OEMSourceMediaType ∈ minwindef.DWORD, CopyStyle ∈ minwindef.DWORD, DestinationInfFileName ∈ Array(0..255) inout, DestinationInfFileNameComponent ∈ Option(ptr)) (RequiredSize ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nulfree(SourceInfFileName) && len(DestinationInfFileName) <= 2^32-1 { host expr call SetupCopyOEMInfA(SourceInfFileName, NULL, OEMSourceMediaType, CopyStyle, DestinationInfFileName, len(DestinationInfFileName), &RequiredSize, DestinationInfFileNameComponent) stdcall lib "setupapi" }
+    pub fn SetupUninstallOEMInfA(InfFileName ∈ String, Flags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(InfFileName) { host expr call SetupUninstallOEMInfA(InfFileName, Flags, NULL) stdcall lib "setupapi" }
+    pub fn SetupUninstallNewlyCopiedInfs(FileQueue ∈ HSPFILEQ, Flags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call SetupUninstallNewlyCopiedInfs(FileQueue, Flags, NULL) stdcall lib "setupapi" }
+    pub fn SetupCreateDiskSpaceListA(Reserved2 ∈ minwindef.DWORD, Flags ∈ minwindef.UINT) (r ∈ Option(HDSKSPC)) where Reserved2 == 0 { host expr call SetupCreateDiskSpaceListA(NULL, Reserved2, Flags) stdcall lib "setupapi" niche NULL }
+    pub fn SetupDuplicateDiskSpaceListA(DiskSpace ∈ HDSKSPC, Reserved2 ∈ minwindef.DWORD, Flags ∈ minwindef.UINT) (r ∈ Option(HDSKSPC)) where Reserved2 == 0 { host expr call SetupDuplicateDiskSpaceListA(DiskSpace, NULL, Reserved2, Flags) stdcall lib "setupapi" niche NULL }
+    pub fn SetupDestroyDiskSpaceList(DiskSpace ∈ HDSKSPC) (r ∈ minwindef.BOOL) { host expr call SetupDestroyDiskSpaceList stdcall lib "setupapi" }
+    pub fn SetupQueryDrivesInDiskSpaceListA(DiskSpace ∈ HDSKSPC, ReturnBuffer ∈ Array(0..255) inout) (RequiredSize ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(ReturnBuffer) <= 2^32-1 { host expr call SetupQueryDrivesInDiskSpaceListA(DiskSpace, ReturnBuffer, len(ReturnBuffer), &RequiredSize) stdcall lib "setupapi" }
+    pub fn SetupQuerySpaceRequiredOnDriveA(DiskSpace ∈ HDSKSPC, DriveSpec ∈ String, Reserved2 ∈ minwindef.UINT) (SpaceRequired ∈ winnt.LONGLONG, r ∈ minwindef.BOOL) where nulfree(DriveSpec) && Reserved2 == 0 { host expr call SetupQuerySpaceRequiredOnDriveA(DiskSpace, DriveSpec, &SpaceRequired, NULL, Reserved2) stdcall lib "setupapi" }
+    pub fn SetupAdjustDiskSpaceListA(DiskSpace ∈ HDSKSPC, DriveRoot ∈ String, Amount ∈ winnt.LONGLONG, Reserved2 ∈ minwindef.UINT) (r ∈ minwindef.BOOL) where nulfree(DriveRoot) && Reserved2 == 0 { host expr call SetupAdjustDiskSpaceListA(DiskSpace, DriveRoot, Amount, NULL, Reserved2) stdcall lib "setupapi" }
+    pub fn SetupAddToDiskSpaceListA(DiskSpace ∈ HDSKSPC, TargetFilespec ∈ String, FileSize ∈ winnt.LONGLONG, Operation ∈ minwindef.UINT, Reserved2 ∈ minwindef.UINT) (r ∈ minwindef.BOOL) where nulfree(TargetFilespec) && Reserved2 == 0 { host expr call SetupAddToDiskSpaceListA(DiskSpace, TargetFilespec, FileSize, Operation, NULL, Reserved2) stdcall lib "setupapi" }
+    pub fn SetupAddSectionToDiskSpaceListA(DiskSpace ∈ HDSKSPC, InfHandle ∈ HINF, ListInfHandle ∈ Option(HINF), SectionName ∈ String, Operation ∈ minwindef.UINT, Reserved2 ∈ minwindef.UINT) (r ∈ minwindef.BOOL) where nulfree(SectionName) && Reserved2 == 0 { host expr call SetupAddSectionToDiskSpaceListA(DiskSpace, InfHandle, ListInfHandle, SectionName, Operation, NULL, Reserved2) stdcall lib "setupapi" }
+    pub fn SetupAddInstallSectionToDiskSpaceListA(DiskSpace ∈ HDSKSPC, InfHandle ∈ HINF, LayoutInfHandle ∈ Option(HINF), SectionName ∈ String, Reserved2 ∈ minwindef.UINT) (r ∈ minwindef.BOOL) where nulfree(SectionName) && Reserved2 == 0 { host expr call SetupAddInstallSectionToDiskSpaceListA(DiskSpace, InfHandle, LayoutInfHandle, SectionName, NULL, Reserved2) stdcall lib "setupapi" }
+    pub fn SetupRemoveFromDiskSpaceListA(DiskSpace ∈ HDSKSPC, TargetFilespec ∈ String, Operation ∈ minwindef.UINT, Reserved2 ∈ minwindef.UINT) (r ∈ minwindef.BOOL) where nulfree(TargetFilespec) && Reserved2 == 0 { host expr call SetupRemoveFromDiskSpaceListA(DiskSpace, TargetFilespec, Operation, NULL, Reserved2) stdcall lib "setupapi" }
+    pub fn SetupRemoveSectionFromDiskSpaceListA(DiskSpace ∈ HDSKSPC, InfHandle ∈ HINF, ListInfHandle ∈ Option(HINF), SectionName ∈ String, Operation ∈ minwindef.UINT, Reserved2 ∈ minwindef.UINT) (r ∈ minwindef.BOOL) where nulfree(SectionName) && Reserved2 == 0 { host expr call SetupRemoveSectionFromDiskSpaceListA(DiskSpace, InfHandle, ListInfHandle, SectionName, Operation, NULL, Reserved2) stdcall lib "setupapi" }
+    pub fn SetupRemoveInstallSectionFromDiskSpaceListA(DiskSpace ∈ HDSKSPC, InfHandle ∈ HINF, LayoutInfHandle ∈ Option(HINF), SectionName ∈ String, Reserved2 ∈ minwindef.UINT) (r ∈ minwindef.BOOL) where nulfree(SectionName) && Reserved2 == 0 { host expr call SetupRemoveInstallSectionFromDiskSpaceListA(DiskSpace, InfHandle, LayoutInfHandle, SectionName, NULL, Reserved2) stdcall lib "setupapi" }
+    pub fn SetupPromptReboot(FileQueue ∈ Option(HSPFILEQ), Owner ∈ Option(windef.HWND), ScanOnly ∈ minwindef.BOOL) (r ∈ minwindef.INT) { host expr call SetupPromptReboot stdcall lib "setupapi" }
+    pub fn SetupInstallFromInfSectionA(Owner ∈ Option(windef.HWND), InfHandle ∈ HINF, SectionName ∈ String, Flags ∈ minwindef.UINT, RelativeKeyRoot ∈ Option(minwindef.HKEY), SourceRootPath ∈ String, CopyFlags ∈ minwindef.UINT, MsgHandler ∈ Option(ptr), Context ∈ Option(ptr), DeviceInfoSet ∈ Option(HDEVINFO), DeviceInfoData ∈ Option(ptr)) (r ∈ minwindef.BOOL) where nulfree(SectionName) && nulfree(SourceRootPath) { host expr call SetupInstallFromInfSectionA stdcall lib "setupapi" }
+    pub fn SetupInstallFromInfSectionA_null(Owner ∈ Option(windef.HWND), InfHandle ∈ HINF, SectionName ∈ String, Flags ∈ minwindef.UINT, RelativeKeyRoot ∈ Option(minwindef.HKEY), CopyFlags ∈ minwindef.UINT, MsgHandler ∈ Option(ptr), Context ∈ Option(ptr), DeviceInfoSet ∈ Option(HDEVINFO), DeviceInfoData ∈ Option(ptr)) (r ∈ minwindef.BOOL) where nulfree(SectionName) { host expr call SetupInstallFromInfSectionA(Owner, InfHandle, SectionName, Flags, RelativeKeyRoot, NULL, CopyFlags, MsgHandler, Context, DeviceInfoSet, DeviceInfoData) stdcall lib "setupapi" }
+    pub fn SetupInstallFromInfSectionA_DeviceInfoData(Owner ∈ Option(windef.HWND), InfHandle ∈ HINF, SectionName ∈ String, Flags ∈ minwindef.UINT, RelativeKeyRoot ∈ Option(minwindef.HKEY), SourceRootPath ∈ String, CopyFlags ∈ minwindef.UINT, MsgHandler ∈ Option(ptr), Context ∈ Option(ptr), DeviceInfoSet ∈ Option(HDEVINFO), DeviceInfoData ∈ SP_DEVINFO_DATA) (r ∈ minwindef.BOOL) where nulfree(SectionName) && nulfree(SourceRootPath) { host expr call SetupInstallFromInfSectionA(Owner, InfHandle, SectionName, Flags, RelativeKeyRoot, SourceRootPath, CopyFlags, MsgHandler, Context, DeviceInfoSet, &DeviceInfoData) stdcall lib "setupapi" }
+    pub fn SetupInstallFilesFromInfSectionA(InfHandle ∈ HINF, LayoutInfHandle ∈ Option(HINF), FileQueue ∈ HSPFILEQ, SectionName ∈ String, SourceRootPath ∈ String, CopyFlags ∈ minwindef.UINT) (r ∈ minwindef.BOOL) where nulfree(SectionName) && nulfree(SourceRootPath) { host expr call SetupInstallFilesFromInfSectionA stdcall lib "setupapi" }
+    pub fn SetupInstallFilesFromInfSectionA_null(InfHandle ∈ HINF, LayoutInfHandle ∈ Option(HINF), FileQueue ∈ HSPFILEQ, SectionName ∈ String, CopyFlags ∈ minwindef.UINT) (r ∈ minwindef.BOOL) where nulfree(SectionName) { host expr call SetupInstallFilesFromInfSectionA(InfHandle, LayoutInfHandle, FileQueue, SectionName, NULL, CopyFlags) stdcall lib "setupapi" }
+    pub fn SetupInstallServicesFromInfSectionA(InfHandle ∈ HINF, SectionName ∈ String, Flags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(SectionName) { host expr call SetupInstallServicesFromInfSectionA stdcall lib "setupapi" }
+    pub fn SetupInstallServicesFromInfSectionExA(InfHandle ∈ HINF, SectionName ∈ String, Flags ∈ minwindef.DWORD, DeviceInfoSet ∈ Option(HDEVINFO), DeviceInfoData ∈ Option(ptr)) (r ∈ minwindef.BOOL) where nulfree(SectionName) { host expr call SetupInstallServicesFromInfSectionExA(InfHandle, SectionName, Flags, DeviceInfoSet, DeviceInfoData, NULL, NULL) stdcall lib "setupapi" }
+    pub fn SetupInstallServicesFromInfSectionExA_DeviceInfoData(InfHandle ∈ HINF, SectionName ∈ String, Flags ∈ minwindef.DWORD, DeviceInfoSet ∈ Option(HDEVINFO), DeviceInfoData ∈ SP_DEVINFO_DATA) (r ∈ minwindef.BOOL) where nulfree(SectionName) { host expr call SetupInstallServicesFromInfSectionExA(InfHandle, SectionName, Flags, DeviceInfoSet, &DeviceInfoData, NULL, NULL) stdcall lib "setupapi" }
+    pub fn InstallHinfSectionA(Window ∈ windef.HWND, ModuleHandle ∈ minwindef.HINSTANCE, CommandLine ∈ String, ShowCommand ∈ minwindef.INT) () where nulfree(CommandLine) { host stmt call InstallHinfSectionA stdcall lib "setupapi" }
+    pub fn SetupInitializeFileLogA(LogFileName ∈ String, Flags ∈ minwindef.DWORD) (r ∈ Option(HSPFILELOG)) where nulfree(LogFileName) { host expr call SetupInitializeFileLogA stdcall lib "setupapi" niche -1 }
+    pub fn SetupInitializeFileLogA_null(Flags ∈ minwindef.DWORD) (r ∈ Option(HSPFILELOG)) { host expr call SetupInitializeFileLogA(NULL, Flags) stdcall lib "setupapi" niche -1 }
+    pub fn SetupTerminateFileLog(FileLogHandle ∈ HSPFILELOG) (r ∈ minwindef.BOOL) { host expr call SetupTerminateFileLog stdcall lib "setupapi" }
+    pub fn SetupLogFileA(FileLogHandle ∈ HSPFILELOG, LogSectionName ∈ String, SourceFilename ∈ String, TargetFilename ∈ String, Checksum ∈ minwindef.DWORD, DiskTagfile ∈ String, DiskDescription ∈ String, OtherInfo ∈ String, Flags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(LogSectionName) && nulfree(SourceFilename) && nulfree(TargetFilename) && nulfree(DiskTagfile) && nulfree(DiskDescription) && nulfree(OtherInfo) { host expr call SetupLogFileA stdcall lib "setupapi" }
+    pub fn SetupLogFileA_null(FileLogHandle ∈ HSPFILELOG, SourceFilename ∈ String, TargetFilename ∈ String, Checksum ∈ minwindef.DWORD, Flags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(SourceFilename) && nulfree(TargetFilename) { host expr call SetupLogFileA(FileLogHandle, NULL, SourceFilename, TargetFilename, Checksum, NULL, NULL, NULL, Flags) stdcall lib "setupapi" }
+    pub fn SetupRemoveFileLogEntryA(FileLogHandle ∈ HSPFILELOG, LogSectionName ∈ String, TargetFilename ∈ String) (r ∈ minwindef.BOOL) where nulfree(LogSectionName) && nulfree(TargetFilename) { host expr call SetupRemoveFileLogEntryA stdcall lib "setupapi" }
+    pub fn SetupRemoveFileLogEntryA_null(FileLogHandle ∈ HSPFILELOG) (r ∈ minwindef.BOOL) { host expr call SetupRemoveFileLogEntryA(FileLogHandle, NULL, NULL) stdcall lib "setupapi" }
+    pub fn SetupQueryFileLogA(FileLogHandle ∈ HSPFILELOG, LogSectionName ∈ String, TargetFilename ∈ String, DesiredInfo ∈ SetupFileLogInfo, DataOut ∈ Array(0..255) inout) (RequiredSize ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nulfree(LogSectionName) && nulfree(TargetFilename) && len(DataOut) <= 2^32-1 { host expr call SetupQueryFileLogA(FileLogHandle, LogSectionName, TargetFilename, DesiredInfo, DataOut, len(DataOut), &RequiredSize) stdcall lib "setupapi" }
+    pub fn SetupQueryFileLogA_null(FileLogHandle ∈ HSPFILELOG, TargetFilename ∈ String, DesiredInfo ∈ SetupFileLogInfo, DataOut ∈ Array(0..255) inout) (RequiredSize ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nulfree(TargetFilename) && len(DataOut) <= 2^32-1 { host expr call SetupQueryFileLogA(FileLogHandle, NULL, TargetFilename, DesiredInfo, DataOut, len(DataOut), &RequiredSize) stdcall lib "setupapi" }
+    pub fn SetupOpenLog(Erase ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) { host expr call SetupOpenLog stdcall lib "setupapi" }
+    pub fn SetupLogErrorA(MessageString ∈ String, Severity ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(MessageString) { host expr call SetupLogErrorA stdcall lib "setupapi" }
+    pub fn SetupCloseLog() () { host stmt call SetupCloseLog stdcall lib "setupapi" }
+    pub fn SetupGetThreadLogToken() (r ∈ spapidef.SP_LOG_TOKEN) { host expr call SetupGetThreadLogToken stdcall lib "setupapi" }
+    pub fn SetupSetThreadLogToken(LogToken ∈ spapidef.SP_LOG_TOKEN) () { host stmt call SetupSetThreadLogToken stdcall lib "setupapi" }
+    pub fn SetupGetBackupInformationA(QueueHandle ∈ HSPFILEQ, BackupParams ∈ SP_BACKUP_QUEUE_PARAMS_V2_A inout) (r ∈ minwindef.BOOL) { host expr call SetupGetBackupInformationA(QueueHandle, &BackupParams) stdcall lib "setupapi" }
+    pub fn SetupPrepareQueueForRestoreA(QueueHandle ∈ HSPFILEQ, BackupPath ∈ String, RestoreFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(BackupPath) { host expr call SetupPrepareQueueForRestoreA stdcall lib "setupapi" }
+    pub fn SetupSetNonInteractiveMode(NonInteractiveFlag ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) { host expr call SetupSetNonInteractiveMode stdcall lib "setupapi" }
+    pub fn SetupGetNonInteractiveMode() (r ∈ minwindef.BOOL) { host expr call SetupGetNonInteractiveMode stdcall lib "setupapi" }
+    pub fn SetupDiCreateDeviceInfoList(ClassGuid ∈ Option(ptr), hwndParent ∈ Option(windef.HWND)) (r ∈ Option(HDEVINFO)) { host expr call SetupDiCreateDeviceInfoList stdcall lib "setupapi" niche -1 }
+    pub fn SetupDiCreateDeviceInfoList_ClassGuid(ClassGuid ∈ guiddef.GUID, hwndParent ∈ Option(windef.HWND)) (r ∈ Option(HDEVINFO)) { host expr call SetupDiCreateDeviceInfoList(&ClassGuid, hwndParent) stdcall lib "setupapi" niche -1 }
+    pub fn SetupDiCreateDeviceInfoListExA(ClassGuid ∈ Option(ptr), hwndParent ∈ Option(windef.HWND), MachineName ∈ String) (r ∈ Option(HDEVINFO)) where nulfree(MachineName) { host expr call SetupDiCreateDeviceInfoListExA(ClassGuid, hwndParent, MachineName, NULL) stdcall lib "setupapi" niche -1 }
+    pub fn SetupDiCreateDeviceInfoListExA_null(ClassGuid ∈ Option(ptr), hwndParent ∈ Option(windef.HWND)) (r ∈ Option(HDEVINFO)) { host expr call SetupDiCreateDeviceInfoListExA(ClassGuid, hwndParent, NULL, NULL) stdcall lib "setupapi" niche -1 }
+    pub fn SetupDiCreateDeviceInfoListExA_ClassGuid(ClassGuid ∈ guiddef.GUID, hwndParent ∈ Option(windef.HWND), MachineName ∈ String) (r ∈ Option(HDEVINFO)) where nulfree(MachineName) { host expr call SetupDiCreateDeviceInfoListExA(&ClassGuid, hwndParent, MachineName, NULL) stdcall lib "setupapi" niche -1 }
+    pub fn SetupDiGetDeviceInfoListClass(DeviceInfoSet ∈ HDEVINFO) (ClassGuid ∈ guiddef.GUID, r ∈ minwindef.BOOL) { host expr call SetupDiGetDeviceInfoListClass(DeviceInfoSet, &ClassGuid) stdcall lib "setupapi" }
+    pub fn SetupDiGetDeviceInfoListDetailA(DeviceInfoSet ∈ HDEVINFO) (DeviceInfoSetDetailData ∈ SP_DEVINFO_LIST_DETAIL_DATA_A, r ∈ minwindef.BOOL) { host expr call SetupDiGetDeviceInfoListDetailA(DeviceInfoSet, &DeviceInfoSetDetailData) stdcall lib "setupapi" }
+    pub fn SetupDiCreateDeviceInfoA(DeviceInfoSet ∈ HDEVINFO, DeviceName ∈ String, ClassGuid ∈ guiddef.GUID, DeviceDescription ∈ String, hwndParent ∈ Option(windef.HWND), CreationFlags ∈ minwindef.DWORD) (DeviceInfoData ∈ SP_DEVINFO_DATA, r ∈ minwindef.BOOL) where nulfree(DeviceName) && nulfree(DeviceDescription) { host expr call SetupDiCreateDeviceInfoA(DeviceInfoSet, DeviceName, &ClassGuid, DeviceDescription, hwndParent, CreationFlags, &DeviceInfoData) stdcall lib "setupapi" }
+    pub fn SetupDiCreateDeviceInfoA_null(DeviceInfoSet ∈ HDEVINFO, DeviceName ∈ String, ClassGuid ∈ guiddef.GUID, hwndParent ∈ Option(windef.HWND), CreationFlags ∈ minwindef.DWORD) (DeviceInfoData ∈ SP_DEVINFO_DATA, r ∈ minwindef.BOOL) where nulfree(DeviceName) { host expr call SetupDiCreateDeviceInfoA(DeviceInfoSet, DeviceName, &ClassGuid, NULL, hwndParent, CreationFlags, &DeviceInfoData) stdcall lib "setupapi" }
+    pub fn SetupDiOpenDeviceInfoA(DeviceInfoSet ∈ HDEVINFO, DeviceInstanceId ∈ String, hwndParent ∈ Option(windef.HWND), OpenFlags ∈ minwindef.DWORD) (DeviceInfoData ∈ SP_DEVINFO_DATA, r ∈ minwindef.BOOL) where nulfree(DeviceInstanceId) { host expr call SetupDiOpenDeviceInfoA(DeviceInfoSet, DeviceInstanceId, hwndParent, OpenFlags, &DeviceInfoData) stdcall lib "setupapi" }
+    pub fn SetupDiGetDeviceInstanceIdA(DeviceInfoSet ∈ HDEVINFO, DeviceInfoData ∈ SP_DEVINFO_DATA, DeviceInstanceId ∈ Array(0..255) inout) (RequiredSize ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(DeviceInstanceId) <= 2^32-1 { host expr call SetupDiGetDeviceInstanceIdA(DeviceInfoSet, &DeviceInfoData, DeviceInstanceId, len(DeviceInstanceId), &RequiredSize) stdcall lib "setupapi" }
+    pub fn SetupDiDeleteDeviceInfo(DeviceInfoSet ∈ HDEVINFO, DeviceInfoData ∈ SP_DEVINFO_DATA) (r ∈ minwindef.BOOL) { host expr call SetupDiDeleteDeviceInfo(DeviceInfoSet, &DeviceInfoData) stdcall lib "setupapi" }
+    pub fn SetupDiEnumDeviceInfo(DeviceInfoSet ∈ HDEVINFO, MemberIndex ∈ minwindef.DWORD) (DeviceInfoData ∈ SP_DEVINFO_DATA, r ∈ minwindef.BOOL) { host expr call SetupDiEnumDeviceInfo(DeviceInfoSet, MemberIndex, &DeviceInfoData) stdcall lib "setupapi" }
+    pub fn SetupDiDestroyDeviceInfoList(DeviceInfoSet ∈ HDEVINFO) (r ∈ minwindef.BOOL) { host expr call SetupDiDestroyDeviceInfoList stdcall lib "setupapi" }
+    pub fn SetupDiEnumDeviceInterfaces(DeviceInfoSet ∈ HDEVINFO, DeviceInfoData ∈ Option(ptr), InterfaceClassGuid ∈ guiddef.GUID, MemberIndex ∈ minwindef.DWORD) (DeviceInterfaceData ∈ SP_DEVICE_INTERFACE_DATA, r ∈ minwindef.BOOL) { host expr call SetupDiEnumDeviceInterfaces(DeviceInfoSet, DeviceInfoData, &InterfaceClassGuid, MemberIndex, &DeviceInterfaceData) stdcall lib "setupapi" }
+    pub fn SetupDiEnumDeviceInterfaces_DeviceInfoData(DeviceInfoSet ∈ HDEVINFO, DeviceInfoData ∈ SP_DEVINFO_DATA, InterfaceClassGuid ∈ guiddef.GUID, MemberIndex ∈ minwindef.DWORD) (DeviceInterfaceData ∈ SP_DEVICE_INTERFACE_DATA, r ∈ minwindef.BOOL) { host expr call SetupDiEnumDeviceInterfaces(DeviceInfoSet, &DeviceInfoData, &InterfaceClassGuid, MemberIndex, &DeviceInterfaceData) stdcall lib "setupapi" }
+    pub fn SetupDiCreateDeviceInterfaceA(DeviceInfoSet ∈ HDEVINFO, DeviceInfoData ∈ SP_DEVINFO_DATA, InterfaceClassGuid ∈ guiddef.GUID, ReferenceString ∈ String, CreationFlags ∈ minwindef.DWORD) (DeviceInterfaceData ∈ SP_DEVICE_INTERFACE_DATA, r ∈ minwindef.BOOL) where nulfree(ReferenceString) { host expr call SetupDiCreateDeviceInterfaceA(DeviceInfoSet, &DeviceInfoData, &InterfaceClassGuid, ReferenceString, CreationFlags, &DeviceInterfaceData) stdcall lib "setupapi" }
+    pub fn SetupDiCreateDeviceInterfaceA_null(DeviceInfoSet ∈ HDEVINFO, DeviceInfoData ∈ SP_DEVINFO_DATA, InterfaceClassGuid ∈ guiddef.GUID, CreationFlags ∈ minwindef.DWORD) (DeviceInterfaceData ∈ SP_DEVICE_INTERFACE_DATA, r ∈ minwindef.BOOL) { host expr call SetupDiCreateDeviceInterfaceA(DeviceInfoSet, &DeviceInfoData, &InterfaceClassGuid, NULL, CreationFlags, &DeviceInterfaceData) stdcall lib "setupapi" }
+    pub fn SetupDiOpenDeviceInterfaceA(DeviceInfoSet ∈ HDEVINFO, DevicePath ∈ String, OpenFlags ∈ minwindef.DWORD) (DeviceInterfaceData ∈ SP_DEVICE_INTERFACE_DATA, r ∈ minwindef.BOOL) where nulfree(DevicePath) { host expr call SetupDiOpenDeviceInterfaceA(DeviceInfoSet, DevicePath, OpenFlags, &DeviceInterfaceData) stdcall lib "setupapi" }
+    pub fn SetupDiGetDeviceInterfaceAlias(DeviceInfoSet ∈ HDEVINFO, DeviceInterfaceData ∈ SP_DEVICE_INTERFACE_DATA, AliasInterfaceClassGuid ∈ guiddef.GUID) (AliasDeviceInterfaceData ∈ SP_DEVICE_INTERFACE_DATA, r ∈ minwindef.BOOL) { host expr call SetupDiGetDeviceInterfaceAlias(DeviceInfoSet, &DeviceInterfaceData, &AliasInterfaceClassGuid, &AliasDeviceInterfaceData) stdcall lib "setupapi" }
+    pub fn SetupDiDeleteDeviceInterfaceData(DeviceInfoSet ∈ HDEVINFO, DeviceInterfaceData ∈ SP_DEVICE_INTERFACE_DATA) (r ∈ minwindef.BOOL) { host expr call SetupDiDeleteDeviceInterfaceData(DeviceInfoSet, &DeviceInterfaceData) stdcall lib "setupapi" }
+    pub fn SetupDiRemoveDeviceInterface(DeviceInfoSet ∈ HDEVINFO, DeviceInterfaceData ∈ SP_DEVICE_INTERFACE_DATA inout) (r ∈ minwindef.BOOL) { host expr call SetupDiRemoveDeviceInterface(DeviceInfoSet, &DeviceInterfaceData) stdcall lib "setupapi" }
+    pub fn SetupDiGetDeviceInterfaceDetailA(DeviceInfoSet ∈ HDEVINFO, DeviceInterfaceData ∈ SP_DEVICE_INTERFACE_DATA, DeviceInterfaceDetailData ∈ Array(0..255) inout) (RequiredSize ∈ minwindef.DWORD, DeviceInfoData ∈ SP_DEVINFO_DATA, r ∈ minwindef.BOOL) where len(DeviceInterfaceDetailData) <= 2^32-1 { host expr call SetupDiGetDeviceInterfaceDetailA(DeviceInfoSet, &DeviceInterfaceData, DeviceInterfaceDetailData, len(DeviceInterfaceDetailData), &RequiredSize, &DeviceInfoData) stdcall lib "setupapi" }
+    pub fn SetupDiInstallDeviceInterfaces(DeviceInfoSet ∈ HDEVINFO, DeviceInfoData ∈ SP_DEVINFO_DATA) (r ∈ minwindef.BOOL) { host expr call SetupDiInstallDeviceInterfaces(DeviceInfoSet, &DeviceInfoData) stdcall lib "setupapi" }
+    pub fn SetupDiSetDeviceInterfaceDefault(DeviceInfoSet ∈ HDEVINFO, DeviceInterfaceData ∈ SP_DEVICE_INTERFACE_DATA inout, Flags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call SetupDiSetDeviceInterfaceDefault(DeviceInfoSet, &DeviceInterfaceData, Flags, NULL) stdcall lib "setupapi" }
+    pub fn SetupDiRegisterDeviceInfo(DeviceInfoSet ∈ HDEVINFO, DeviceInfoData ∈ SP_DEVINFO_DATA inout, Flags ∈ minwindef.DWORD, CompareProc ∈ Option(ptr), CompareContext ∈ Option(ptr)) (DupDeviceInfoData ∈ SP_DEVINFO_DATA, r ∈ minwindef.BOOL) { host expr call SetupDiRegisterDeviceInfo(DeviceInfoSet, &DeviceInfoData, Flags, CompareProc, CompareContext, &DupDeviceInfoData) stdcall lib "setupapi" }
+    pub fn SetupDiBuildDriverInfoList(DeviceInfoSet ∈ HDEVINFO, DeviceInfoData ∈ Option(ptr), DriverType ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call SetupDiBuildDriverInfoList stdcall lib "setupapi" }
+    pub fn SetupDiBuildDriverInfoList_DeviceInfoData(DeviceInfoSet ∈ HDEVINFO, DeviceInfoData ∈ SP_DEVINFO_DATA inout, DriverType ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call SetupDiBuildDriverInfoList(DeviceInfoSet, &DeviceInfoData, DriverType) stdcall lib "setupapi" }
+    pub fn SetupDiCancelDriverInfoSearch(DeviceInfoSet ∈ HDEVINFO) (r ∈ minwindef.BOOL) { host expr call SetupDiCancelDriverInfoSearch stdcall lib "setupapi" }
+    pub fn SetupDiEnumDriverInfoA(DeviceInfoSet ∈ HDEVINFO, DeviceInfoData ∈ Option(ptr), DriverType ∈ minwindef.DWORD, MemberIndex ∈ minwindef.DWORD) (DriverInfoData ∈ SP_DRVINFO_DATA_V2_A, r ∈ minwindef.BOOL) { host expr call SetupDiEnumDriverInfoA(DeviceInfoSet, DeviceInfoData, DriverType, MemberIndex, &DriverInfoData) stdcall lib "setupapi" }
+    pub fn SetupDiEnumDriverInfoA_DeviceInfoData(DeviceInfoSet ∈ HDEVINFO, DeviceInfoData ∈ SP_DEVINFO_DATA, DriverType ∈ minwindef.DWORD, MemberIndex ∈ minwindef.DWORD) (DriverInfoData ∈ SP_DRVINFO_DATA_V2_A, r ∈ minwindef.BOOL) { host expr call SetupDiEnumDriverInfoA(DeviceInfoSet, &DeviceInfoData, DriverType, MemberIndex, &DriverInfoData) stdcall lib "setupapi" }
+    pub fn SetupDiGetSelectedDriverA(DeviceInfoSet ∈ HDEVINFO, DeviceInfoData ∈ Option(ptr)) (DriverInfoData ∈ SP_DRVINFO_DATA_V2_A, r ∈ minwindef.BOOL) { host expr call SetupDiGetSelectedDriverA(DeviceInfoSet, DeviceInfoData, &DriverInfoData) stdcall lib "setupapi" }
+    pub fn SetupDiGetSelectedDriverA_DeviceInfoData(DeviceInfoSet ∈ HDEVINFO, DeviceInfoData ∈ SP_DEVINFO_DATA) (DriverInfoData ∈ SP_DRVINFO_DATA_V2_A, r ∈ minwindef.BOOL) { host expr call SetupDiGetSelectedDriverA(DeviceInfoSet, &DeviceInfoData, &DriverInfoData) stdcall lib "setupapi" }
+    pub fn SetupDiSetSelectedDriverA(DeviceInfoSet ∈ HDEVINFO, DeviceInfoData ∈ Option(ptr), DriverInfoData ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call SetupDiSetSelectedDriverA stdcall lib "setupapi" }
+    pub fn SetupDiSetSelectedDriverA_DeviceInfoData(DeviceInfoSet ∈ HDEVINFO, DeviceInfoData ∈ SP_DEVINFO_DATA inout, DriverInfoData ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call SetupDiSetSelectedDriverA(DeviceInfoSet, &DeviceInfoData, DriverInfoData) stdcall lib "setupapi" }
+    pub fn SetupDiSetSelectedDriverA_DriverInfoData(DeviceInfoSet ∈ HDEVINFO, DeviceInfoData ∈ Option(ptr), DriverInfoData ∈ SP_DRVINFO_DATA_V2_A inout) (r ∈ minwindef.BOOL) { host expr call SetupDiSetSelectedDriverA(DeviceInfoSet, DeviceInfoData, &DriverInfoData) stdcall lib "setupapi" }
+    pub fn SetupDiGetDriverInfoDetailA(DeviceInfoSet ∈ HDEVINFO, DeviceInfoData ∈ Option(ptr), DriverInfoData ∈ SP_DRVINFO_DATA_V2_A, DriverInfoDetailData ∈ Array(0..255) inout) (RequiredSize ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(DriverInfoDetailData) <= 2^32-1 { host expr call SetupDiGetDriverInfoDetailA(DeviceInfoSet, DeviceInfoData, &DriverInfoData, DriverInfoDetailData, len(DriverInfoDetailData), &RequiredSize) stdcall lib "setupapi" }
+    pub fn SetupDiGetDriverInfoDetailA_DeviceInfoData(DeviceInfoSet ∈ HDEVINFO, DeviceInfoData ∈ SP_DEVINFO_DATA, DriverInfoData ∈ SP_DRVINFO_DATA_V2_A, DriverInfoDetailData ∈ Array(0..255) inout) (RequiredSize ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(DriverInfoDetailData) <= 2^32-1 { host expr call SetupDiGetDriverInfoDetailA(DeviceInfoSet, &DeviceInfoData, &DriverInfoData, DriverInfoDetailData, len(DriverInfoDetailData), &RequiredSize) stdcall lib "setupapi" }
+    pub fn SetupDiDestroyDriverInfoList(DeviceInfoSet ∈ HDEVINFO, DeviceInfoData ∈ Option(ptr), DriverType ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call SetupDiDestroyDriverInfoList stdcall lib "setupapi" }
+    pub fn SetupDiDestroyDriverInfoList_DeviceInfoData(DeviceInfoSet ∈ HDEVINFO, DeviceInfoData ∈ SP_DEVINFO_DATA, DriverType ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call SetupDiDestroyDriverInfoList(DeviceInfoSet, &DeviceInfoData, DriverType) stdcall lib "setupapi" }
+    pub fn SetupDiGetClassDevsA(ClassGuid ∈ Option(ptr), Enumerator ∈ String, hwndParent ∈ Option(windef.HWND), Flags ∈ minwindef.DWORD) (r ∈ Option(HDEVINFO)) where nulfree(Enumerator) { host expr call SetupDiGetClassDevsA stdcall lib "setupapi" niche -1 }
+    pub fn SetupDiGetClassDevsA_null(ClassGuid ∈ Option(ptr), hwndParent ∈ Option(windef.HWND), Flags ∈ minwindef.DWORD) (r ∈ Option(HDEVINFO)) { host expr call SetupDiGetClassDevsA(ClassGuid, NULL, hwndParent, Flags) stdcall lib "setupapi" niche -1 }
+    pub fn SetupDiGetClassDevsA_ClassGuid(ClassGuid ∈ guiddef.GUID, Enumerator ∈ String, hwndParent ∈ Option(windef.HWND), Flags ∈ minwindef.DWORD) (r ∈ Option(HDEVINFO)) where nulfree(Enumerator) { host expr call SetupDiGetClassDevsA(&ClassGuid, Enumerator, hwndParent, Flags) stdcall lib "setupapi" niche -1 }
+    pub fn SetupDiGetClassDevsExA(ClassGuid ∈ Option(ptr), Enumerator ∈ String, hwndParent ∈ Option(windef.HWND), Flags ∈ minwindef.DWORD, DeviceInfoSet ∈ Option(HDEVINFO), MachineName ∈ String) (r ∈ Option(HDEVINFO)) where nulfree(Enumerator) && nulfree(MachineName) { host expr call SetupDiGetClassDevsExA(ClassGuid, Enumerator, hwndParent, Flags, DeviceInfoSet, MachineName, NULL) stdcall lib "setupapi" niche -1 }
+    pub fn SetupDiGetClassDevsExA_null(ClassGuid ∈ Option(ptr), hwndParent ∈ Option(windef.HWND), Flags ∈ minwindef.DWORD, DeviceInfoSet ∈ Option(HDEVINFO)) (r ∈ Option(HDEVINFO)) { host expr call SetupDiGetClassDevsExA(ClassGuid, NULL, hwndParent, Flags, DeviceInfoSet, NULL, NULL) stdcall lib "setupapi" niche -1 }
+    pub fn SetupDiGetClassDevsExA_ClassGuid(ClassGuid ∈ guiddef.GUID, Enumerator ∈ String, hwndParent ∈ Option(windef.HWND), Flags ∈ minwindef.DWORD, DeviceInfoSet ∈ Option(HDEVINFO), MachineName ∈ String) (r ∈ Option(HDEVINFO)) where nulfree(Enumerator) && nulfree(MachineName) { host expr call SetupDiGetClassDevsExA(&ClassGuid, Enumerator, hwndParent, Flags, DeviceInfoSet, MachineName, NULL) stdcall lib "setupapi" niche -1 }
+    pub fn SetupDiGetINFClassA(InfName ∈ String, ClassName ∈ Array(0..255) inout) (ClassGuid ∈ guiddef.GUID, RequiredSize ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nulfree(InfName) && len(ClassName) <= 2^32-1 { host expr call SetupDiGetINFClassA(InfName, &ClassGuid, ClassName, len(ClassName), &RequiredSize) stdcall lib "setupapi" }
+    pub fn SetupDiGetClassDescriptionA(ClassGuid ∈ guiddef.GUID, ClassDescription ∈ Array(0..255) inout) (RequiredSize ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(ClassDescription) <= 2^32-1 { host expr call SetupDiGetClassDescriptionA(&ClassGuid, ClassDescription, len(ClassDescription), &RequiredSize) stdcall lib "setupapi" }
+    pub fn SetupDiGetClassDescriptionExA(ClassGuid ∈ guiddef.GUID, ClassDescription ∈ Array(0..255) inout, MachineName ∈ String) (RequiredSize ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(ClassDescription) <= 2^32-1 && nulfree(MachineName) { host expr call SetupDiGetClassDescriptionExA(&ClassGuid, ClassDescription, len(ClassDescription), &RequiredSize, MachineName, NULL) stdcall lib "setupapi" }
+    pub fn SetupDiGetClassDescriptionExA_null(ClassGuid ∈ guiddef.GUID, ClassDescription ∈ Array(0..255) inout) (RequiredSize ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(ClassDescription) <= 2^32-1 { host expr call SetupDiGetClassDescriptionExA(&ClassGuid, ClassDescription, len(ClassDescription), &RequiredSize, NULL, NULL) stdcall lib "setupapi" }
+    pub fn SetupDiCallClassInstaller(InstallFunction ∈ DI_FUNCTION, DeviceInfoSet ∈ HDEVINFO, DeviceInfoData ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call SetupDiCallClassInstaller stdcall lib "setupapi" }
+    pub fn SetupDiCallClassInstaller_DeviceInfoData(InstallFunction ∈ DI_FUNCTION, DeviceInfoSet ∈ HDEVINFO, DeviceInfoData ∈ SP_DEVINFO_DATA) (r ∈ minwindef.BOOL) { host expr call SetupDiCallClassInstaller(InstallFunction, DeviceInfoSet, &DeviceInfoData) stdcall lib "setupapi" }
+    pub fn SetupDiSelectDevice(DeviceInfoSet ∈ HDEVINFO, DeviceInfoData ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call SetupDiSelectDevice stdcall lib "setupapi" }
+    pub fn SetupDiSelectDevice_DeviceInfoData(DeviceInfoSet ∈ HDEVINFO, DeviceInfoData ∈ SP_DEVINFO_DATA inout) (r ∈ minwindef.BOOL) { host expr call SetupDiSelectDevice(DeviceInfoSet, &DeviceInfoData) stdcall lib "setupapi" }
+    pub fn SetupDiSelectBestCompatDrv(DeviceInfoSet ∈ HDEVINFO, DeviceInfoData ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call SetupDiSelectBestCompatDrv stdcall lib "setupapi" }
+    pub fn SetupDiSelectBestCompatDrv_DeviceInfoData(DeviceInfoSet ∈ HDEVINFO, DeviceInfoData ∈ SP_DEVINFO_DATA inout) (r ∈ minwindef.BOOL) { host expr call SetupDiSelectBestCompatDrv(DeviceInfoSet, &DeviceInfoData) stdcall lib "setupapi" }
+    pub fn SetupDiInstallDevice(DeviceInfoSet ∈ HDEVINFO, DeviceInfoData ∈ SP_DEVINFO_DATA inout) (r ∈ minwindef.BOOL) { host expr call SetupDiInstallDevice(DeviceInfoSet, &DeviceInfoData) stdcall lib "setupapi" }
+    pub fn SetupDiInstallDriverFiles(DeviceInfoSet ∈ HDEVINFO, DeviceInfoData ∈ SP_DEVINFO_DATA) (r ∈ minwindef.BOOL) { host expr call SetupDiInstallDriverFiles(DeviceInfoSet, &DeviceInfoData) stdcall lib "setupapi" }
+    pub fn SetupDiRegisterCoDeviceInstallers(DeviceInfoSet ∈ HDEVINFO, DeviceInfoData ∈ SP_DEVINFO_DATA) (r ∈ minwindef.BOOL) { host expr call SetupDiRegisterCoDeviceInstallers(DeviceInfoSet, &DeviceInfoData) stdcall lib "setupapi" }
+    pub fn SetupDiRemoveDevice(DeviceInfoSet ∈ HDEVINFO, DeviceInfoData ∈ SP_DEVINFO_DATA inout) (r ∈ minwindef.BOOL) { host expr call SetupDiRemoveDevice(DeviceInfoSet, &DeviceInfoData) stdcall lib "setupapi" }
+    pub fn SetupDiUnremoveDevice(DeviceInfoSet ∈ HDEVINFO, DeviceInfoData ∈ SP_DEVINFO_DATA inout) (r ∈ minwindef.BOOL) { host expr call SetupDiUnremoveDevice(DeviceInfoSet, &DeviceInfoData) stdcall lib "setupapi" }
+    pub fn SetupDiRestartDevices(DeviceInfoSet ∈ HDEVINFO, DeviceInfoData ∈ SP_DEVINFO_DATA inout) (r ∈ minwindef.BOOL) { host expr call SetupDiRestartDevices(DeviceInfoSet, &DeviceInfoData) stdcall lib "setupapi" }
+    pub fn SetupDiChangeState(DeviceInfoSet ∈ HDEVINFO, DeviceInfoData ∈ SP_DEVINFO_DATA inout) (r ∈ minwindef.BOOL) { host expr call SetupDiChangeState(DeviceInfoSet, &DeviceInfoData) stdcall lib "setupapi" }
+    pub fn SetupDiInstallClassA(hwndParent ∈ Option(windef.HWND), InfFileName ∈ String, Flags ∈ minwindef.DWORD, FileQueue ∈ Option(HSPFILEQ)) (r ∈ minwindef.BOOL) where nulfree(InfFileName) { host expr call SetupDiInstallClassA stdcall lib "setupapi" }
+    pub fn SetupDiInstallClassExA(hwndParent ∈ Option(windef.HWND), InfFileName ∈ String, Flags ∈ minwindef.DWORD, FileQueue ∈ Option(HSPFILEQ), InterfaceClassGuid ∈ Option(ptr)) (r ∈ minwindef.BOOL) where nulfree(InfFileName) { host expr call SetupDiInstallClassExA(hwndParent, InfFileName, Flags, FileQueue, InterfaceClassGuid, NULL, NULL) stdcall lib "setupapi" }
+    pub fn SetupDiInstallClassExA_null(hwndParent ∈ Option(windef.HWND), Flags ∈ minwindef.DWORD, FileQueue ∈ Option(HSPFILEQ), InterfaceClassGuid ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call SetupDiInstallClassExA(hwndParent, NULL, Flags, FileQueue, InterfaceClassGuid, NULL, NULL) stdcall lib "setupapi" }
+    pub fn SetupDiInstallClassExA_InterfaceClassGuid(hwndParent ∈ Option(windef.HWND), InfFileName ∈ String, Flags ∈ minwindef.DWORD, FileQueue ∈ Option(HSPFILEQ), InterfaceClassGuid ∈ guiddef.GUID) (r ∈ minwindef.BOOL) where nulfree(InfFileName) { host expr call SetupDiInstallClassExA(hwndParent, InfFileName, Flags, FileQueue, &InterfaceClassGuid, NULL, NULL) stdcall lib "setupapi" }
+    pub fn SetupDiOpenClassRegKey(ClassGuid ∈ Option(ptr), samDesired ∈ winreg.REGSAM) (r ∈ Option(minwindef.HKEY)) { host expr call SetupDiOpenClassRegKey stdcall lib "setupapi" niche -1 }
+    pub fn SetupDiOpenClassRegKey_ClassGuid(ClassGuid ∈ guiddef.GUID, samDesired ∈ winreg.REGSAM) (r ∈ Option(minwindef.HKEY)) { host expr call SetupDiOpenClassRegKey(&ClassGuid, samDesired) stdcall lib "setupapi" niche -1 }
+    pub fn SetupDiOpenClassRegKeyExA(ClassGuid ∈ Option(ptr), samDesired ∈ winreg.REGSAM, Flags ∈ minwindef.DWORD, MachineName ∈ String) (r ∈ Option(minwindef.HKEY)) where nulfree(MachineName) { host expr call SetupDiOpenClassRegKeyExA(ClassGuid, samDesired, Flags, MachineName, NULL) stdcall lib "setupapi" niche -1 }
+    pub fn SetupDiOpenClassRegKeyExA_null(ClassGuid ∈ Option(ptr), samDesired ∈ winreg.REGSAM, Flags ∈ minwindef.DWORD) (r ∈ Option(minwindef.HKEY)) { host expr call SetupDiOpenClassRegKeyExA(ClassGuid, samDesired, Flags, NULL, NULL) stdcall lib "setupapi" niche -1 }
+    pub fn SetupDiOpenClassRegKeyExA_ClassGuid(ClassGuid ∈ guiddef.GUID, samDesired ∈ winreg.REGSAM, Flags ∈ minwindef.DWORD, MachineName ∈ String) (r ∈ Option(minwindef.HKEY)) where nulfree(MachineName) { host expr call SetupDiOpenClassRegKeyExA(&ClassGuid, samDesired, Flags, MachineName, NULL) stdcall lib "setupapi" niche -1 }
+    pub fn SetupDiCreateDeviceInterfaceRegKeyA(DeviceInfoSet ∈ HDEVINFO, DeviceInterfaceData ∈ SP_DEVICE_INTERFACE_DATA, Reserved ∈ minwindef.DWORD, samDesired ∈ winreg.REGSAM, InfHandle ∈ Option(HINF), InfSectionName ∈ String) (r ∈ Option(minwindef.HKEY)) where Reserved == 0 && nulfree(InfSectionName) { host expr call SetupDiCreateDeviceInterfaceRegKeyA(DeviceInfoSet, &DeviceInterfaceData, Reserved, samDesired, InfHandle, InfSectionName) stdcall lib "setupapi" niche -1 }
+    pub fn SetupDiCreateDeviceInterfaceRegKeyA_null(DeviceInfoSet ∈ HDEVINFO, DeviceInterfaceData ∈ SP_DEVICE_INTERFACE_DATA, Reserved ∈ minwindef.DWORD, samDesired ∈ winreg.REGSAM, InfHandle ∈ Option(HINF)) (r ∈ Option(minwindef.HKEY)) where Reserved == 0 { host expr call SetupDiCreateDeviceInterfaceRegKeyA(DeviceInfoSet, &DeviceInterfaceData, Reserved, samDesired, InfHandle, NULL) stdcall lib "setupapi" niche -1 }
+    pub fn SetupDiOpenDeviceInterfaceRegKey(DeviceInfoSet ∈ HDEVINFO, DeviceInterfaceData ∈ SP_DEVICE_INTERFACE_DATA, Reserved ∈ minwindef.DWORD, samDesired ∈ winreg.REGSAM) (r ∈ Option(minwindef.HKEY)) where Reserved == 0 { host expr call SetupDiOpenDeviceInterfaceRegKey(DeviceInfoSet, &DeviceInterfaceData, Reserved, samDesired) stdcall lib "setupapi" niche -1 }
+    pub fn SetupDiDeleteDeviceInterfaceRegKey(DeviceInfoSet ∈ HDEVINFO, DeviceInterfaceData ∈ SP_DEVICE_INTERFACE_DATA, Reserved ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where Reserved == 0 { host expr call SetupDiDeleteDeviceInterfaceRegKey(DeviceInfoSet, &DeviceInterfaceData, Reserved) stdcall lib "setupapi" }
+    pub fn SetupDiCreateDevRegKeyA(DeviceInfoSet ∈ HDEVINFO, DeviceInfoData ∈ SP_DEVINFO_DATA, Scope ∈ minwindef.DWORD, HwProfile ∈ minwindef.DWORD, KeyType ∈ minwindef.DWORD, InfHandle ∈ Option(HINF), InfSectionName ∈ String) (r ∈ Option(minwindef.HKEY)) where nulfree(InfSectionName) { host expr call SetupDiCreateDevRegKeyA(DeviceInfoSet, &DeviceInfoData, Scope, HwProfile, KeyType, InfHandle, InfSectionName) stdcall lib "setupapi" niche -1 }
+    pub fn SetupDiCreateDevRegKeyA_null(DeviceInfoSet ∈ HDEVINFO, DeviceInfoData ∈ SP_DEVINFO_DATA, Scope ∈ minwindef.DWORD, HwProfile ∈ minwindef.DWORD, KeyType ∈ minwindef.DWORD, InfHandle ∈ Option(HINF)) (r ∈ Option(minwindef.HKEY)) { host expr call SetupDiCreateDevRegKeyA(DeviceInfoSet, &DeviceInfoData, Scope, HwProfile, KeyType, InfHandle, NULL) stdcall lib "setupapi" niche -1 }
+    pub fn SetupDiOpenDevRegKey(DeviceInfoSet ∈ HDEVINFO, DeviceInfoData ∈ SP_DEVINFO_DATA, Scope ∈ minwindef.DWORD, HwProfile ∈ minwindef.DWORD, KeyType ∈ minwindef.DWORD, samDesired ∈ winreg.REGSAM) (r ∈ Option(minwindef.HKEY)) { host expr call SetupDiOpenDevRegKey(DeviceInfoSet, &DeviceInfoData, Scope, HwProfile, KeyType, samDesired) stdcall lib "setupapi" niche -1 }
+    pub fn SetupDiDeleteDevRegKey(DeviceInfoSet ∈ HDEVINFO, DeviceInfoData ∈ SP_DEVINFO_DATA, Scope ∈ minwindef.DWORD, HwProfile ∈ minwindef.DWORD, KeyType ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call SetupDiDeleteDevRegKey(DeviceInfoSet, &DeviceInfoData, Scope, HwProfile, KeyType) stdcall lib "setupapi" }
+    pub fn SetupDiGetDevicePropertyW(DeviceInfoSet ∈ HDEVINFO, DeviceInfoData ∈ SP_DEVINFO_DATA, PropertyKey ∈ devpropdef.DEVPROPKEY, PropertyBuffer ∈ Array(0..255) inout, Flags ∈ minwindef.DWORD) (PropertyType ∈ devpropdef.DEVPROPTYPE, RequiredSize ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(PropertyBuffer) <= 2^32-1 { host expr call SetupDiGetDevicePropertyW(DeviceInfoSet, &DeviceInfoData, &PropertyKey, &PropertyType, PropertyBuffer, len(PropertyBuffer), &RequiredSize, Flags) stdcall lib "setupapi" }
+    pub fn SetupDiSetDevicePropertyW(DeviceInfoSet ∈ HDEVINFO, DeviceInfoData ∈ SP_DEVINFO_DATA, PropertyKey ∈ devpropdef.DEVPROPKEY, PropertyType ∈ devpropdef.DEVPROPTYPE, PropertyBuffer ∈ Array(0..255), Flags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where len(PropertyBuffer) <= 2^32-1 ensure PropertyBuffer' == PropertyBuffer { host expr call SetupDiSetDevicePropertyW(DeviceInfoSet, &DeviceInfoData, &PropertyKey, PropertyType, PropertyBuffer, len(PropertyBuffer), Flags) stdcall lib "setupapi" }
+    pub fn SetupDiGetDeviceInterfacePropertyW(DeviceInfoSet ∈ HDEVINFO, DeviceInterfaceData ∈ SP_DEVICE_INTERFACE_DATA, PropertyKey ∈ devpropdef.DEVPROPKEY, PropertyBuffer ∈ Array(0..255) inout, Flags ∈ minwindef.DWORD) (PropertyType ∈ devpropdef.DEVPROPTYPE, RequiredSize ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(PropertyBuffer) <= 2^32-1 { host expr call SetupDiGetDeviceInterfacePropertyW(DeviceInfoSet, &DeviceInterfaceData, &PropertyKey, &PropertyType, PropertyBuffer, len(PropertyBuffer), &RequiredSize, Flags) stdcall lib "setupapi" }
+    pub fn SetupDiSetDeviceInterfacePropertyW(DeviceInfoSet ∈ HDEVINFO, DeviceInterfaceData ∈ SP_DEVICE_INTERFACE_DATA, PropertyKey ∈ devpropdef.DEVPROPKEY, PropertyType ∈ devpropdef.DEVPROPTYPE, PropertyBuffer ∈ Array(0..255), Flags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where len(PropertyBuffer) <= 2^32-1 ensure PropertyBuffer' == PropertyBuffer { host expr call SetupDiSetDeviceInterfacePropertyW(DeviceInfoSet, &DeviceInterfaceData, &PropertyKey, PropertyType, PropertyBuffer, len(PropertyBuffer), Flags) stdcall lib "setupapi" }
+    pub fn SetupDiGetClassPropertyW(ClassGuid ∈ guiddef.GUID, PropertyKey ∈ devpropdef.DEVPROPKEY, PropertyBuffer ∈ Array(0..255) inout, Flags ∈ minwindef.DWORD) (PropertyType ∈ devpropdef.DEVPROPTYPE, RequiredSize ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(PropertyBuffer) <= 2^32-1 { host expr call SetupDiGetClassPropertyW(&ClassGuid, &PropertyKey, &PropertyType, PropertyBuffer, len(PropertyBuffer), &RequiredSize, Flags) stdcall lib "setupapi" }
+    pub fn SetupDiGetClassPropertyExW(ClassGuid ∈ guiddef.GUID, PropertyKey ∈ devpropdef.DEVPROPKEY, PropertyBuffer ∈ Array(0..255) inout, Flags ∈ minwindef.DWORD, MachineName ∈ Option(ptr)) (PropertyType ∈ devpropdef.DEVPROPTYPE, RequiredSize ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(PropertyBuffer) <= 2^32-1 { host expr call SetupDiGetClassPropertyExW(&ClassGuid, &PropertyKey, &PropertyType, PropertyBuffer, len(PropertyBuffer), &RequiredSize, Flags, MachineName, NULL) stdcall lib "setupapi" }
+    pub fn SetupDiSetClassPropertyW(ClassGuid ∈ guiddef.GUID, PropertyKey ∈ devpropdef.DEVPROPKEY, PropertyType ∈ devpropdef.DEVPROPTYPE, PropertyBuffer ∈ Array(0..255), Flags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where len(PropertyBuffer) <= 2^32-1 ensure PropertyBuffer' == PropertyBuffer { host expr call SetupDiSetClassPropertyW(&ClassGuid, &PropertyKey, PropertyType, PropertyBuffer, len(PropertyBuffer), Flags) stdcall lib "setupapi" }
+    pub fn SetupDiSetClassPropertyExW(ClassGuid ∈ guiddef.GUID, PropertyKey ∈ devpropdef.DEVPROPKEY, PropertyType ∈ devpropdef.DEVPROPTYPE, PropertyBuffer ∈ Array(0..255), Flags ∈ minwindef.DWORD, MachineName ∈ Option(ptr)) (r ∈ minwindef.BOOL) where len(PropertyBuffer) <= 2^32-1 ensure PropertyBuffer' == PropertyBuffer { host expr call SetupDiSetClassPropertyExW(&ClassGuid, &PropertyKey, PropertyType, PropertyBuffer, len(PropertyBuffer), Flags, MachineName, NULL) stdcall lib "setupapi" }
+    pub fn SetupDiGetDeviceRegistryPropertyA(DeviceInfoSet ∈ HDEVINFO, DeviceInfoData ∈ SP_DEVINFO_DATA, Property ∈ minwindef.DWORD, PropertyBuffer ∈ Array(0..255) inout) (PropertyRegDataType ∈ minwindef.DWORD, RequiredSize ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(PropertyBuffer) <= 2^32-1 { host expr call SetupDiGetDeviceRegistryPropertyA(DeviceInfoSet, &DeviceInfoData, Property, &PropertyRegDataType, PropertyBuffer, len(PropertyBuffer), &RequiredSize) stdcall lib "setupapi" }
+    pub fn SetupDiGetClassRegistryPropertyA(ClassGuid ∈ guiddef.GUID, Property ∈ minwindef.DWORD, PropertyBuffer ∈ Array(0..255) inout, MachineName ∈ String) (PropertyRegDataType ∈ minwindef.DWORD, RequiredSize ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(PropertyBuffer) <= 2^32-1 && nulfree(MachineName) { host expr call SetupDiGetClassRegistryPropertyA(&ClassGuid, Property, &PropertyRegDataType, PropertyBuffer, len(PropertyBuffer), &RequiredSize, MachineName, NULL) stdcall lib "setupapi" }
+    pub fn SetupDiGetClassRegistryPropertyA_null(ClassGuid ∈ guiddef.GUID, Property ∈ minwindef.DWORD, PropertyBuffer ∈ Array(0..255) inout) (PropertyRegDataType ∈ minwindef.DWORD, RequiredSize ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(PropertyBuffer) <= 2^32-1 { host expr call SetupDiGetClassRegistryPropertyA(&ClassGuid, Property, &PropertyRegDataType, PropertyBuffer, len(PropertyBuffer), &RequiredSize, NULL, NULL) stdcall lib "setupapi" }
+    pub fn SetupDiSetDeviceRegistryPropertyA(DeviceInfoSet ∈ HDEVINFO, DeviceInfoData ∈ SP_DEVINFO_DATA inout, Property ∈ minwindef.DWORD, PropertyBuffer ∈ Array(0..255)) (r ∈ minwindef.BOOL) where len(PropertyBuffer) <= 2^32-1 ensure PropertyBuffer' == PropertyBuffer { host expr call SetupDiSetDeviceRegistryPropertyA(DeviceInfoSet, &DeviceInfoData, Property, PropertyBuffer, len(PropertyBuffer)) stdcall lib "setupapi" }
+    pub fn SetupDiSetClassRegistryPropertyA(ClassGuid ∈ guiddef.GUID, Property ∈ minwindef.DWORD, PropertyBuffer ∈ Array(0..255), MachineName ∈ String) (r ∈ minwindef.BOOL) where len(PropertyBuffer) <= 2^32-1 && nulfree(MachineName) ensure PropertyBuffer' == PropertyBuffer { host expr call SetupDiSetClassRegistryPropertyA(&ClassGuid, Property, PropertyBuffer, len(PropertyBuffer), MachineName, NULL) stdcall lib "setupapi" }
+    pub fn SetupDiSetClassRegistryPropertyA_null(ClassGuid ∈ guiddef.GUID, Property ∈ minwindef.DWORD, PropertyBuffer ∈ Array(0..255)) (r ∈ minwindef.BOOL) where len(PropertyBuffer) <= 2^32-1 ensure PropertyBuffer' == PropertyBuffer { host expr call SetupDiSetClassRegistryPropertyA(&ClassGuid, Property, PropertyBuffer, len(PropertyBuffer), NULL, NULL) stdcall lib "setupapi" }
+    pub fn SetupDiGetDeviceInstallParamsA(DeviceInfoSet ∈ HDEVINFO, DeviceInfoData ∈ Option(ptr)) (DeviceInstallParams ∈ SP_DEVINSTALL_PARAMS_A, r ∈ minwindef.BOOL) { host expr call SetupDiGetDeviceInstallParamsA(DeviceInfoSet, DeviceInfoData, &DeviceInstallParams) stdcall lib "setupapi" }
+    pub fn SetupDiGetDeviceInstallParamsA_DeviceInfoData(DeviceInfoSet ∈ HDEVINFO, DeviceInfoData ∈ SP_DEVINFO_DATA) (DeviceInstallParams ∈ SP_DEVINSTALL_PARAMS_A, r ∈ minwindef.BOOL) { host expr call SetupDiGetDeviceInstallParamsA(DeviceInfoSet, &DeviceInfoData, &DeviceInstallParams) stdcall lib "setupapi" }
+    pub fn SetupDiGetClassInstallParamsA(DeviceInfoSet ∈ HDEVINFO, DeviceInfoData ∈ Option(ptr), ClassInstallParams ∈ Array(0..255) inout) (RequiredSize ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(ClassInstallParams) <= 2^32-1 { host expr call SetupDiGetClassInstallParamsA(DeviceInfoSet, DeviceInfoData, ClassInstallParams, len(ClassInstallParams), &RequiredSize) stdcall lib "setupapi" }
+    pub fn SetupDiGetClassInstallParamsA_DeviceInfoData(DeviceInfoSet ∈ HDEVINFO, DeviceInfoData ∈ SP_DEVINFO_DATA, ClassInstallParams ∈ Array(0..255) inout) (RequiredSize ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(ClassInstallParams) <= 2^32-1 { host expr call SetupDiGetClassInstallParamsA(DeviceInfoSet, &DeviceInfoData, ClassInstallParams, len(ClassInstallParams), &RequiredSize) stdcall lib "setupapi" }
+    pub fn SetupDiSetClassInstallParamsA(DeviceInfoSet ∈ HDEVINFO, DeviceInfoData ∈ Option(ptr), ClassInstallParams ∈ Array(0..255)) (r ∈ minwindef.BOOL) where len(ClassInstallParams) <= 2^32-1 ensure ClassInstallParams' == ClassInstallParams { host expr call SetupDiSetClassInstallParamsA(DeviceInfoSet, DeviceInfoData, ClassInstallParams, len(ClassInstallParams)) stdcall lib "setupapi" }
+    pub fn SetupDiSetClassInstallParamsA_DeviceInfoData(DeviceInfoSet ∈ HDEVINFO, DeviceInfoData ∈ SP_DEVINFO_DATA, ClassInstallParams ∈ Array(0..255)) (r ∈ minwindef.BOOL) where len(ClassInstallParams) <= 2^32-1 ensure ClassInstallParams' == ClassInstallParams { host expr call SetupDiSetClassInstallParamsA(DeviceInfoSet, &DeviceInfoData, ClassInstallParams, len(ClassInstallParams)) stdcall lib "setupapi" }
+    pub fn SetupDiGetDriverInstallParamsA(DeviceInfoSet ∈ HDEVINFO, DeviceInfoData ∈ Option(ptr), DriverInfoData ∈ SP_DRVINFO_DATA_V2_A) (DriverInstallParams ∈ SP_DRVINSTALL_PARAMS, r ∈ minwindef.BOOL) { host expr call SetupDiGetDriverInstallParamsA(DeviceInfoSet, DeviceInfoData, &DriverInfoData, &DriverInstallParams) stdcall lib "setupapi" }
+    pub fn SetupDiGetDriverInstallParamsA_DeviceInfoData(DeviceInfoSet ∈ HDEVINFO, DeviceInfoData ∈ SP_DEVINFO_DATA, DriverInfoData ∈ SP_DRVINFO_DATA_V2_A) (DriverInstallParams ∈ SP_DRVINSTALL_PARAMS, r ∈ minwindef.BOOL) { host expr call SetupDiGetDriverInstallParamsA(DeviceInfoSet, &DeviceInfoData, &DriverInfoData, &DriverInstallParams) stdcall lib "setupapi" }
+    pub fn SetupDiSetDriverInstallParamsA(DeviceInfoSet ∈ HDEVINFO, DeviceInfoData ∈ Option(ptr), DriverInfoData ∈ SP_DRVINFO_DATA_V2_A, DriverInstallParams ∈ SP_DRVINSTALL_PARAMS) (r ∈ minwindef.BOOL) { host expr call SetupDiSetDriverInstallParamsA(DeviceInfoSet, DeviceInfoData, &DriverInfoData, &DriverInstallParams) stdcall lib "setupapi" }
+    pub fn SetupDiSetDriverInstallParamsA_DeviceInfoData(DeviceInfoSet ∈ HDEVINFO, DeviceInfoData ∈ SP_DEVINFO_DATA, DriverInfoData ∈ SP_DRVINFO_DATA_V2_A, DriverInstallParams ∈ SP_DRVINSTALL_PARAMS) (r ∈ minwindef.BOOL) { host expr call SetupDiSetDriverInstallParamsA(DeviceInfoSet, &DeviceInfoData, &DriverInfoData, &DriverInstallParams) stdcall lib "setupapi" }
+    pub fn SetupDiLoadClassIcon(ClassGuid ∈ guiddef.GUID) (LargeIcon ∈ Option(windef.HICON), MiniIconIndex ∈ minwindef.INT, r ∈ minwindef.BOOL) { host expr call SetupDiLoadClassIcon(&ClassGuid, &LargeIcon, &MiniIconIndex) stdcall lib "setupapi" }
+    pub fn SetupDiLoadDeviceIcon(DeviceInfoSet ∈ HDEVINFO, DeviceInfoData ∈ SP_DEVINFO_DATA, cxIcon ∈ minwindef.UINT, cyIcon ∈ minwindef.UINT, Flags ∈ minwindef.DWORD) (hIcon ∈ Option(windef.HICON), r ∈ minwindef.BOOL) { host expr call SetupDiLoadDeviceIcon(DeviceInfoSet, &DeviceInfoData, cxIcon, cyIcon, Flags, &hIcon) stdcall lib "setupapi" }
+    pub fn SetupDiDrawMiniIcon(hdc ∈ windef.HDC, rc ∈ windef.RECT, MiniIconIndex ∈ minwindef.INT, Flags ∈ minwindef.DWORD) (r ∈ minwindef.INT) { host expr call SetupDiDrawMiniIcon stdcall lib "setupapi" }
+    pub fn SetupDiGetClassBitmapIndex(ClassGuid ∈ Option(ptr)) (MiniIconIndex ∈ minwindef.INT, r ∈ minwindef.BOOL) { host expr call SetupDiGetClassBitmapIndex(ClassGuid, &MiniIconIndex) stdcall lib "setupapi" }
+    pub fn SetupDiGetClassBitmapIndex_ClassGuid(ClassGuid ∈ guiddef.GUID) (MiniIconIndex ∈ minwindef.INT, r ∈ minwindef.BOOL) { host expr call SetupDiGetClassBitmapIndex(&ClassGuid, &MiniIconIndex) stdcall lib "setupapi" }
+    pub fn SetupDiGetClassImageList() (ClassImageListData ∈ SP_CLASSIMAGELIST_DATA, r ∈ minwindef.BOOL) { host expr call SetupDiGetClassImageList(&ClassImageListData) stdcall lib "setupapi" }
+    pub fn SetupDiGetClassImageListExA(MachineName ∈ String) (ClassImageListData ∈ SP_CLASSIMAGELIST_DATA, r ∈ minwindef.BOOL) where nulfree(MachineName) { host expr call SetupDiGetClassImageListExA(&ClassImageListData, MachineName, NULL) stdcall lib "setupapi" }
+    pub fn SetupDiGetClassImageListExA_null() (ClassImageListData ∈ SP_CLASSIMAGELIST_DATA, r ∈ minwindef.BOOL) { host expr call SetupDiGetClassImageListExA(&ClassImageListData, NULL, NULL) stdcall lib "setupapi" }
+    pub fn SetupDiGetClassImageIndex(ClassImageListData ∈ SP_CLASSIMAGELIST_DATA, ClassGuid ∈ guiddef.GUID) (ImageIndex ∈ minwindef.INT, r ∈ minwindef.BOOL) { host expr call SetupDiGetClassImageIndex(&ClassImageListData, &ClassGuid, &ImageIndex) stdcall lib "setupapi" }
+    pub fn SetupDiDestroyClassImageList(ClassImageListData ∈ SP_CLASSIMAGELIST_DATA) (r ∈ minwindef.BOOL) { host expr call SetupDiDestroyClassImageList(&ClassImageListData) stdcall lib "setupapi" }
+    pub fn SetupDiAskForOEMDisk(DeviceInfoSet ∈ HDEVINFO, DeviceInfoData ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call SetupDiAskForOEMDisk stdcall lib "setupapi" }
+    pub fn SetupDiAskForOEMDisk_DeviceInfoData(DeviceInfoSet ∈ HDEVINFO, DeviceInfoData ∈ SP_DEVINFO_DATA) (r ∈ minwindef.BOOL) { host expr call SetupDiAskForOEMDisk(DeviceInfoSet, &DeviceInfoData) stdcall lib "setupapi" }
+    pub fn SetupDiSelectOEMDrv(hwndParent ∈ Option(windef.HWND), DeviceInfoSet ∈ HDEVINFO, DeviceInfoData ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call SetupDiSelectOEMDrv stdcall lib "setupapi" }
+    pub fn SetupDiSelectOEMDrv_DeviceInfoData(hwndParent ∈ Option(windef.HWND), DeviceInfoSet ∈ HDEVINFO, DeviceInfoData ∈ SP_DEVINFO_DATA inout) (r ∈ minwindef.BOOL) { host expr call SetupDiSelectOEMDrv(hwndParent, DeviceInfoSet, &DeviceInfoData) stdcall lib "setupapi" }
+    pub fn SetupDiClassNameFromGuidA(ClassGuid ∈ guiddef.GUID, ClassName ∈ Array(0..255) inout) (RequiredSize ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(ClassName) <= 2^32-1 { host expr call SetupDiClassNameFromGuidA(&ClassGuid, ClassName, len(ClassName), &RequiredSize) stdcall lib "setupapi" }
+    pub fn SetupDiClassNameFromGuidExA(ClassGuid ∈ guiddef.GUID, ClassName ∈ Array(0..255) inout, MachineName ∈ String) (RequiredSize ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(ClassName) <= 2^32-1 && nulfree(MachineName) { host expr call SetupDiClassNameFromGuidExA(&ClassGuid, ClassName, len(ClassName), &RequiredSize, MachineName, NULL) stdcall lib "setupapi" }
+    pub fn SetupDiClassNameFromGuidExA_null(ClassGuid ∈ guiddef.GUID, ClassName ∈ Array(0..255) inout) (RequiredSize ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(ClassName) <= 2^32-1 { host expr call SetupDiClassNameFromGuidExA(&ClassGuid, ClassName, len(ClassName), &RequiredSize, NULL, NULL) stdcall lib "setupapi" }
+    pub fn SetupDiGetHwProfileFriendlyNameA(HwProfile ∈ minwindef.DWORD, FriendlyName ∈ Array(0..255) inout) (RequiredSize ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(FriendlyName) <= 2^32-1 { host expr call SetupDiGetHwProfileFriendlyNameA(HwProfile, FriendlyName, len(FriendlyName), &RequiredSize) stdcall lib "setupapi" }
+    pub fn SetupDiGetHwProfileFriendlyNameExA(HwProfile ∈ minwindef.DWORD, FriendlyName ∈ Array(0..255) inout, MachineName ∈ String) (RequiredSize ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(FriendlyName) <= 2^32-1 && nulfree(MachineName) { host expr call SetupDiGetHwProfileFriendlyNameExA(HwProfile, FriendlyName, len(FriendlyName), &RequiredSize, MachineName, NULL) stdcall lib "setupapi" }
+    pub fn SetupDiGetHwProfileFriendlyNameExA_null(HwProfile ∈ minwindef.DWORD, FriendlyName ∈ Array(0..255) inout) (RequiredSize ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(FriendlyName) <= 2^32-1 { host expr call SetupDiGetHwProfileFriendlyNameExA(HwProfile, FriendlyName, len(FriendlyName), &RequiredSize, NULL, NULL) stdcall lib "setupapi" }
+    pub fn SetupDiGetSelectedDevice(DeviceInfoSet ∈ HDEVINFO) (DeviceInfoData ∈ SP_DEVINFO_DATA, r ∈ minwindef.BOOL) { host expr call SetupDiGetSelectedDevice(DeviceInfoSet, &DeviceInfoData) stdcall lib "setupapi" }
+    pub fn SetupDiSetSelectedDevice(DeviceInfoSet ∈ HDEVINFO, DeviceInfoData ∈ SP_DEVINFO_DATA) (r ∈ minwindef.BOOL) { host expr call SetupDiSetSelectedDevice(DeviceInfoSet, &DeviceInfoData) stdcall lib "setupapi" }
+    pub fn SetupDiGetActualSectionToInstallA(InfHandle ∈ HINF, InfSectionName ∈ String, InfSectionWithExt ∈ Array(0..255) inout, Extension ∈ Option(ptr)) (RequiredSize ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nulfree(InfSectionName) && len(InfSectionWithExt) <= 2^32-1 { host expr call SetupDiGetActualSectionToInstallA(InfHandle, InfSectionName, InfSectionWithExt, len(InfSectionWithExt), &RequiredSize, Extension) stdcall lib "setupapi" }
+    pub fn SetupDiGetActualSectionToInstallExA(InfHandle ∈ HINF, InfSectionName ∈ String, AlternatePlatformInfo ∈ Option(ptr), InfSectionWithExt ∈ Array(0..255) inout, Extension ∈ Option(ptr)) (RequiredSize ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nulfree(InfSectionName) && len(InfSectionWithExt) <= 2^32-1 { host expr call SetupDiGetActualSectionToInstallExA(InfHandle, InfSectionName, AlternatePlatformInfo, InfSectionWithExt, len(InfSectionWithExt), &RequiredSize, Extension, NULL) stdcall lib "setupapi" }
+    pub fn SetupDiGetActualSectionToInstallExA_AlternatePlatformInfo(InfHandle ∈ HINF, InfSectionName ∈ String, AlternatePlatformInfo ∈ SP_ALTPLATFORM_INFO_V2, InfSectionWithExt ∈ Array(0..255) inout, Extension ∈ Option(ptr)) (RequiredSize ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nulfree(InfSectionName) && len(InfSectionWithExt) <= 2^32-1 { host expr call SetupDiGetActualSectionToInstallExA(InfHandle, InfSectionName, &AlternatePlatformInfo, InfSectionWithExt, len(InfSectionWithExt), &RequiredSize, Extension, NULL) stdcall lib "setupapi" }
+    pub fn SetupEnumInfSectionsA(InfHandle ∈ HINF, Index ∈ minwindef.UINT, Buffer ∈ Array(0..255) inout) (SizeNeeded ∈ minwindef.UINT, r ∈ minwindef.BOOL) where len(Buffer) <= 2^32-1 { host expr call SetupEnumInfSectionsA(InfHandle, Index, Buffer, len(Buffer), &SizeNeeded) stdcall lib "setupapi" }
+    pub fn SetupVerifyInfFileA(InfName ∈ String, AltPlatformInfo ∈ Option(ptr), InfSignerInfo ∈ SP_INF_SIGNER_INFO_V2_A inout) (r ∈ minwindef.BOOL) where nulfree(InfName) { host expr call SetupVerifyInfFileA(InfName, AltPlatformInfo, &InfSignerInfo) stdcall lib "setupapi" }
+    pub fn SetupVerifyInfFileA_AltPlatformInfo(InfName ∈ String, AltPlatformInfo ∈ SP_ALTPLATFORM_INFO_V2, InfSignerInfo ∈ SP_INF_SIGNER_INFO_V2_A inout) (r ∈ minwindef.BOOL) where nulfree(InfName) { host expr call SetupVerifyInfFileA(InfName, &AltPlatformInfo, &InfSignerInfo) stdcall lib "setupapi" }
+    pub fn SetupDiGetCustomDevicePropertyA(DeviceInfoSet ∈ HDEVINFO, DeviceInfoData ∈ SP_DEVINFO_DATA, CustomPropertyName ∈ String, Flags ∈ minwindef.DWORD, PropertyBuffer ∈ Array(0..255) inout) (PropertyRegDataType ∈ minwindef.DWORD, RequiredSize ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nulfree(CustomPropertyName) && len(PropertyBuffer) <= 2^32-1 { host expr call SetupDiGetCustomDevicePropertyA(DeviceInfoSet, &DeviceInfoData, CustomPropertyName, Flags, &PropertyRegDataType, PropertyBuffer, len(PropertyBuffer), &RequiredSize) stdcall lib "setupapi" }
+    pub fn SetupConfigureWmiFromInfSectionA(InfHandle ∈ HINF, SectionName ∈ String, Flags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(SectionName) { host expr call SetupConfigureWmiFromInfSectionA stdcall lib "setupapi" }
+    pub LINE_LEN = 256
+    pub MAX_INF_STRING_LENGTH = 4096
+    pub MAX_INF_SECTION_NAME_LENGTH = 255
+    pub MAX_TITLE_LEN = 60
+    pub MAX_INSTRUCTION_LEN = 256
+    pub MAX_LABEL_LEN = 30
+    pub MAX_SERVICE_NAME_LEN = 256
+    pub MAX_SUBTITLE_LEN = 256
+    pub SP_MAX_MACHINENAME_LENGTH = 263
+    pub SP_ALTPLATFORM_FLAGS_VERSION_RANGE = 1
+    pub SP_ALTPLATFORM_FLAGS_SUITE_MASK = 2
+    pub INF_STYLE_NONE = 0
+    pub INF_STYLE_OLDNT = 1
+    pub INF_STYLE_WIN4 = 2
+    pub INF_STYLE_CACHE_ENABLE = 16
+    pub INF_STYLE_CACHE_DISABLE = 32
+    pub INF_STYLE_CACHE_IGNORE = 64
+    pub DIRID_ABSOLUTE = -1
+    pub DIRID_ABSOLUTE_16BIT = 65535
+    pub DIRID_NULL = 0
+    pub DIRID_SRCPATH = 1
+    pub DIRID_WINDOWS = 10
+    pub DIRID_SYSTEM = 11
+    pub DIRID_DRIVERS = 12
+    pub DIRID_IOSUBSYS = 12
+    pub DIRID_DRIVER_STORE = 13
+    pub DIRID_INF = 17
+    pub DIRID_HELP = 18
+    pub DIRID_FONTS = 20
+    pub DIRID_VIEWERS = 21
+    pub DIRID_COLOR = 23
+    pub DIRID_APPS = 24
+    pub DIRID_SHARED = 25
+    pub DIRID_BOOT = 30
+    pub DIRID_SYSTEM16 = 50
+    pub DIRID_SPOOL = 51
+    pub DIRID_SPOOLDRIVERS = 52
+    pub DIRID_USERPROFILE = 53
+    pub DIRID_LOADER = 54
+    pub DIRID_PRINTPROCESSOR = 55
+    pub DIRID_DEFAULT = 11
+    pub DIRID_COMMON_STARTMENU = 16406
+    pub DIRID_COMMON_PROGRAMS = 16407
+    pub DIRID_COMMON_STARTUP = 16408
+    pub DIRID_COMMON_DESKTOPDIRECTORY = 16409
+    pub DIRID_COMMON_FAVORITES = 16415
+    pub DIRID_COMMON_APPDATA = 16419
+    pub DIRID_PROGRAM_FILES = 16422
+    pub DIRID_SYSTEM_X86 = 16425
+    pub DIRID_PROGRAM_FILES_X86 = 16426
+    pub DIRID_PROGRAM_FILES_COMMON = 16427
+    pub DIRID_PROGRAM_FILES_COMMONX86 = 16428
+    pub DIRID_COMMON_TEMPLATES = 16429
+    pub DIRID_COMMON_DOCUMENTS = 16430
+    pub DIRID_USER = 32768
+    pub SPFILENOTIFY_STARTQUEUE = 1
+    pub SPFILENOTIFY_ENDQUEUE = 2
+    pub SPFILENOTIFY_STARTSUBQUEUE = 3
+    pub SPFILENOTIFY_ENDSUBQUEUE = 4
+    pub SPFILENOTIFY_STARTDELETE = 5
+    pub SPFILENOTIFY_ENDDELETE = 6
+    pub SPFILENOTIFY_DELETEERROR = 7
+    pub SPFILENOTIFY_STARTRENAME = 8
+    pub SPFILENOTIFY_ENDRENAME = 9
+    pub SPFILENOTIFY_RENAMEERROR = 10
+    pub SPFILENOTIFY_STARTCOPY = 11
+    pub SPFILENOTIFY_ENDCOPY = 12
+    pub SPFILENOTIFY_COPYERROR = 13
+    pub SPFILENOTIFY_NEEDMEDIA = 14
+    pub SPFILENOTIFY_QUEUESCAN = 15
+    pub SPFILENOTIFY_CABINETINFO = 16
+    pub SPFILENOTIFY_FILEINCABINET = 17
+    pub SPFILENOTIFY_NEEDNEWCABINET = 18
+    pub SPFILENOTIFY_FILEEXTRACTED = 19
+    pub SPFILENOTIFY_FILEOPDELAYED = 20
+    pub SPFILENOTIFY_STARTBACKUP = 21
+    pub SPFILENOTIFY_BACKUPERROR = 22
+    pub SPFILENOTIFY_ENDBACKUP = 23
+    pub SPFILENOTIFY_QUEUESCAN_EX = 24
+    pub SPFILENOTIFY_STARTREGISTRATION = 25
+    pub SPFILENOTIFY_ENDREGISTRATION = 32
+    pub SPFILENOTIFY_QUEUESCAN_SIGNERINFO = 64
+    pub SPFILENOTIFY_LANGMISMATCH = 65536
+    pub SPFILENOTIFY_TARGETEXISTS = 131072
+    pub SPFILENOTIFY_TARGETNEWER = 262144
+    pub FILEOP_COPY = 0
+    pub FILEOP_RENAME = 1
+    pub FILEOP_DELETE = 2
+    pub FILEOP_BACKUP = 3
+    pub FILEOP_ABORT = 0
+    pub FILEOP_DOIT = 1
+    pub FILEOP_SKIP = 2
+    pub FILEOP_RETRY = 1
+    pub FILEOP_NEWPATH = 4
+    pub COPYFLG_WARN_IF_SKIP = 1
+    pub COPYFLG_NOSKIP = 2
+    pub COPYFLG_NOVERSIONCHECK = 4
+    pub COPYFLG_FORCE_FILE_IN_USE = 8
+    pub COPYFLG_NO_OVERWRITE = 16
+    pub COPYFLG_NO_VERSION_DIALOG = 32
+    pub COPYFLG_OVERWRITE_OLDER_ONLY = 64
+    pub COPYFLG_PROTECTED_WINDOWS_DRIVER_FILE = 256
+    pub COPYFLG_REPLACEONLY = 1024
+    pub COPYFLG_NODECOMP = 2048
+    pub COPYFLG_REPLACE_BOOT_FILE = 4096
+    pub COPYFLG_NOPRUNE = 8192
+    pub COPYFLG_IN_USE_TRY_RENAME = 16384
+    pub DELFLG_IN_USE = 1
+    pub DELFLG_IN_USE1 = 65536
+    pub SPREG_SUCCESS = 0
+    pub SPREG_LOADLIBRARY = 1
+    pub SPREG_GETPROCADDR = 2
+    pub SPREG_REGSVR = 3
+    pub SPREG_DLLINSTALL = 4
+    pub SPREG_TIMEOUT = 5
+    pub SPREG_UNKNOWN = 4294967295
+    pub SPINT_ACTIVE = 1
+    pub SPINT_DEFAULT = 2
+    pub SPINT_REMOVED = 4
+    pub SPID_ACTIVE = 1
+    pub SPID_DEFAULT = 2
+    pub SPID_REMOVED = 4
+    pub DIF_SELECTDEVICE = 1
+    pub DIF_INSTALLDEVICE = 2
+    pub DIF_ASSIGNRESOURCES = 3
+    pub DIF_PROPERTIES = 4
+    pub DIF_REMOVE = 5
+    pub DIF_FIRSTTIMESETUP = 6
+    pub DIF_FOUNDDEVICE = 7
+    pub DIF_SELECTCLASSDRIVERS = 8
+    pub DIF_VALIDATECLASSDRIVERS = 9
+    pub DIF_INSTALLCLASSDRIVERS = 10
+    pub DIF_CALCDISKSPACE = 11
+    pub DIF_DESTROYPRIVATEDATA = 12
+    pub DIF_VALIDATEDRIVER = 13
+    pub DIF_DETECT = 15
+    pub DIF_INSTALLWIZARD = 16
+    pub DIF_DESTROYWIZARDDATA = 17
+    pub DIF_PROPERTYCHANGE = 18
+    pub DIF_ENABLECLASS = 19
+    pub DIF_DETECTVERIFY = 20
+    pub DIF_INSTALLDEVICEFILES = 21
+    pub DIF_UNREMOVE = 22
+    pub DIF_SELECTBESTCOMPATDRV = 23
+    pub DIF_ALLOW_INSTALL = 24
+    pub DIF_REGISTERDEVICE = 25
+    pub DIF_NEWDEVICEWIZARD_PRESELECT = 26
+    pub DIF_NEWDEVICEWIZARD_SELECT = 27
+    pub DIF_NEWDEVICEWIZARD_PREANALYZE = 28
+    pub DIF_NEWDEVICEWIZARD_POSTANALYZE = 29
+    pub DIF_NEWDEVICEWIZARD_FINISHINSTALL = 30
+    pub DIF_UNUSED1 = 31
+    pub DIF_INSTALLINTERFACES = 32
+    pub DIF_DETECTCANCEL = 33
+    pub DIF_REGISTER_COINSTALLERS = 34
+    pub DIF_ADDPROPERTYPAGE_ADVANCED = 35
+    pub DIF_ADDPROPERTYPAGE_BASIC = 36
+    pub DIF_RESERVED1 = 37
+    pub DIF_TROUBLESHOOTER = 38
+    pub DIF_POWERMESSAGEWAKE = 39
+    pub DIF_ADDREMOTEPROPERTYPAGE_ADVANCED = 40
+    pub DIF_UPDATEDRIVER_UI = 41
+    pub DIF_FINISHINSTALL_ACTION = 42
+    pub DIF_RESERVED2 = 48
+    pub DIF_MOVEDEVICE = 14
+    pub DI_SHOWOEM = 1
+    pub DI_SHOWCOMPAT = 2
+    pub DI_SHOWCLASS = 4
+    pub DI_SHOWALL = 7
+    pub DI_NOVCP = 8
+    pub DI_DIDCOMPAT = 16
+    pub DI_DIDCLASS = 32
+    pub DI_AUTOASSIGNRES = 64
+    pub DI_NEEDRESTART = 128
+    pub DI_NEEDREBOOT = 256
+    pub DI_NOBROWSE = 512
+    pub DI_MULTMFGS = 1024
+    pub DI_DISABLED = 2048
+    pub DI_GENERALPAGE_ADDED = 4096
+    pub DI_RESOURCEPAGE_ADDED = 8192
+    pub DI_PROPERTIES_CHANGE = 16384
+    pub DI_INF_IS_SORTED = 32768
+    pub DI_ENUMSINGLEINF = 65536
+    pub DI_DONOTCALLCONFIGMG = 131072
+    pub DI_INSTALLDISABLED = 262144
+    pub DI_COMPAT_FROM_CLASS = 524288
+    pub DI_CLASSINSTALLPARAMS = 1048576
+    pub DI_NODI_DEFAULTACTION = 2097152
+    pub DI_QUIETINSTALL = 8388608
+    pub DI_NOFILECOPY = 16777216
+    pub DI_FORCECOPY = 33554432
+    pub DI_DRIVERPAGE_ADDED = 67108864
+    pub DI_USECI_SELECTSTRINGS = 134217728
+    pub DI_OVERRIDE_INFFLAGS = 268435456
+    pub DI_PROPS_NOCHANGEUSAGE = 536870912
+    pub DI_NOSELECTICONS = 1073741824
+    pub DI_NOWRITE_IDS = 2147483648
+    pub DI_FLAGSEX_RESERVED2 = 1
+    pub DI_FLAGSEX_RESERVED3 = 2
+    pub DI_FLAGSEX_CI_FAILED = 4
+    pub DI_FLAGSEX_FINISHINSTALL_ACTION = 8
+    pub DI_FLAGSEX_DIDINFOLIST = 16
+    pub DI_FLAGSEX_DIDCOMPATINFO = 32
+    pub DI_FLAGSEX_FILTERCLASSES = 64
+    pub DI_FLAGSEX_SETFAILEDINSTALL = 128
+    pub DI_FLAGSEX_DEVICECHANGE = 256
+    pub DI_FLAGSEX_ALWAYSWRITEIDS = 512
+    pub DI_FLAGSEX_PROPCHANGE_PENDING = 1024
+    pub DI_FLAGSEX_ALLOWEXCLUDEDDRVS = 2048
+    pub DI_FLAGSEX_NOUIONQUERYREMOVE = 4096
+    pub DI_FLAGSEX_USECLASSFORCOMPAT = 8192
+    pub DI_FLAGSEX_RESERVED4 = 16384
+    pub DI_FLAGSEX_NO_DRVREG_MODIFY = 32768
+    pub DI_FLAGSEX_IN_SYSTEM_SETUP = 65536
+    pub DI_FLAGSEX_INET_DRIVER = 131072
+    pub DI_FLAGSEX_APPENDDRIVERLIST = 262144
+    pub DI_FLAGSEX_PREINSTALLBACKUP = 524288
+    pub DI_FLAGSEX_BACKUPONREPLACE = 1048576
+    pub DI_FLAGSEX_DRIVERLIST_FROM_URL = 2097152
+    pub DI_FLAGSEX_RESERVED1 = 4194304
+    pub DI_FLAGSEX_EXCLUDE_OLD_INET_DRIVERS = 8388608
+    pub DI_FLAGSEX_POWERPAGE_ADDED = 16777216
+    pub DI_FLAGSEX_FILTERSIMILARDRIVERS = 33554432
+    pub DI_FLAGSEX_INSTALLEDDRIVER = 67108864
+    pub DI_FLAGSEX_NO_CLASSLIST_NODE_MERGE = 134217728
+    pub DI_FLAGSEX_ALTPLATFORM_DRVSEARCH = 268435456
+    pub DI_FLAGSEX_RESTART_DEVICE_ONLY = 536870912
+    pub DI_FLAGSEX_RECURSIVESEARCH = 1073741824
+    pub DI_FLAGSEX_SEARCH_PUBLISHED_INFS = 2147483648
+    pub ENABLECLASS_QUERY = 0
+    pub ENABLECLASS_SUCCESS = 1
+    pub ENABLECLASS_FAILURE = 2
+    pub DICS_ENABLE = 1
+    pub DICS_DISABLE = 2
+    pub DICS_PROPCHANGE = 3
+    pub DICS_START = 4
+    pub DICS_STOP = 5
+    pub DICS_FLAG_GLOBAL = 1
+    pub DICS_FLAG_CONFIGSPECIFIC = 2
+    pub DICS_FLAG_CONFIGGENERAL = 4
+    pub DI_REMOVEDEVICE_GLOBAL = 1
+    pub DI_REMOVEDEVICE_CONFIGSPECIFIC = 2
+    pub DI_UNREMOVEDEVICE_CONFIGSPECIFIC = 2
+    pub MAX_INSTALLWIZARD_DYNAPAGES = 20
+    pub NDW_INSTALLFLAG_DIDFACTDEFS = 1
+    pub NDW_INSTALLFLAG_HARDWAREALLREADYIN = 2
+    pub NDW_INSTALLFLAG_NEEDRESTART = 128
+    pub NDW_INSTALLFLAG_NEEDREBOOT = 256
+    pub NDW_INSTALLFLAG_NEEDSHUTDOWN = 512
+    pub NDW_INSTALLFLAG_EXPRESSINTRO = 1024
+    pub NDW_INSTALLFLAG_SKIPISDEVINSTALLED = 2048
+    pub NDW_INSTALLFLAG_NODETECTEDDEVS = 4096
+    pub NDW_INSTALLFLAG_INSTALLSPECIFIC = 8192
+    pub NDW_INSTALLFLAG_SKIPCLASSLIST = 16384
+    pub NDW_INSTALLFLAG_CI_PICKED_OEM = 32768
+    pub NDW_INSTALLFLAG_PCMCIAMODE = 65536
+    pub NDW_INSTALLFLAG_PCMCIADEVICE = 131072
+    pub NDW_INSTALLFLAG_USERCANCEL = 262144
+    pub NDW_INSTALLFLAG_KNOWNCLASS = 524288
+    pub DYNAWIZ_FLAG_PAGESADDED = 1
+    pub DYNAWIZ_FLAG_ANALYZE_HANDLECONFLICT = 8
+    pub DYNAWIZ_FLAG_INSTALLDET_NEXT = 2
+    pub DYNAWIZ_FLAG_INSTALLDET_PREV = 4
+    pub MIN_IDD_DYNAWIZ_RESOURCE_ID = 10000
+    pub MAX_IDD_DYNAWIZ_RESOURCE_ID = 11000
+    pub IDD_DYNAWIZ_FIRSTPAGE = 10000
+    pub IDD_DYNAWIZ_SELECT_PREVPAGE = 10001
+    pub IDD_DYNAWIZ_SELECT_NEXTPAGE = 10002
+    pub IDD_DYNAWIZ_ANALYZE_PREVPAGE = 10003
+    pub IDD_DYNAWIZ_ANALYZE_NEXTPAGE = 10004
+    pub IDD_DYNAWIZ_SELECTDEV_PAGE = 10009
+    pub IDD_DYNAWIZ_ANALYZEDEV_PAGE = 10010
+    pub IDD_DYNAWIZ_INSTALLDETECTEDDEVS_PAGE = 10011
+    pub IDD_DYNAWIZ_SELECTCLASS_PAGE = 10012
+    pub IDD_DYNAWIZ_INSTALLDETECTED_PREVPAGE = 10006
+    pub IDD_DYNAWIZ_INSTALLDETECTED_NEXTPAGE = 10007
+    pub IDD_DYNAWIZ_INSTALLDETECTED_NODEVS = 10008
+    pub DNF_DUPDESC = 1
+    pub DNF_OLDDRIVER = 2
+    pub DNF_EXCLUDEFROMLIST = 4
+    pub DNF_NODRIVER = 8
+    pub DNF_LEGACYINF = 16
+    pub DNF_CLASS_DRIVER = 32
+    pub DNF_COMPATIBLE_DRIVER = 64
+    pub DNF_INET_DRIVER = 128
+    pub DNF_UNUSED1 = 256
+    pub DNF_UNUSED2 = 512
+    pub DNF_OLD_INET_DRIVER = 1024
+    pub DNF_BAD_DRIVER = 2048
+    pub DNF_DUPPROVIDER = 4096
+    pub DNF_INF_IS_SIGNED = 8192
+    pub DNF_OEM_F6_INF = 16384
+    pub DNF_DUPDRIVERVER = 32768
+    pub DNF_BASIC_DRIVER = 65536
+    pub DNF_AUTHENTICODE_SIGNED = 131072
+    pub DNF_INSTALLEDDRIVER = 262144
+    pub DNF_ALWAYSEXCLUDEFROMLIST = 524288
+    pub DNF_INBOX_DRIVER = 1048576
+    pub DNF_REQUESTADDITIONALSOFTWARE = 2097152
+    pub DNF_UNUSED_22 = 4194304
+    pub DNF_UNUSED_23 = 8388608
+    pub DNF_UNUSED_24 = 16777216
+    pub DNF_UNUSED_25 = 33554432
+    pub DNF_UNUSED_26 = 67108864
+    pub DNF_UNUSED_27 = 134217728
+    pub DNF_UNUSED_28 = 268435456
+    pub DNF_UNUSED_29 = 536870912
+    pub DNF_UNUSED_30 = 1073741824
+    pub DNF_UNUSED_31 = 2147483648
+    pub DRIVER_HARDWAREID_RANK = 4095
+    pub DRIVER_HARDWAREID_MASK = 2147487743
+    pub DRIVER_UNTRUSTED_RANK = 2147483648
+    pub DRIVER_W9X_SUSPECT_RANK = 3221225472
+    pub SPPSR_SELECT_DEVICE_RESOURCES = 1
+    pub SPPSR_ENUM_BASIC_DEVICE_PROPERTIES = 2
+    pub SPPSR_ENUM_ADV_DEVICE_PROPERTIES = 3
+    pub ERROR_EXPECTED_SECTION_NAME = 3758096384
+    pub ERROR_BAD_SECTION_NAME_LINE = 3758096385
+    pub ERROR_SECTION_NAME_TOO_LONG = 3758096386
+    pub ERROR_GENERAL_SYNTAX = 3758096387
+    pub ERROR_WRONG_INF_STYLE = 3758096640
+    pub ERROR_SECTION_NOT_FOUND = 3758096641
+    pub ERROR_LINE_NOT_FOUND = 3758096642
+    pub ERROR_NO_BACKUP = 3758096643
+    pub ERROR_NO_ASSOCIATED_CLASS = 3758096896
+    pub ERROR_CLASS_MISMATCH = 3758096897
+    pub ERROR_DUPLICATE_FOUND = 3758096898
+    pub ERROR_NO_DRIVER_SELECTED = 3758096899
+    pub ERROR_KEY_DOES_NOT_EXIST = 3758096900
+    pub ERROR_INVALID_DEVINST_NAME = 3758096901
+    pub ERROR_INVALID_CLASS = 3758096902
+    pub ERROR_DEVINST_ALREADY_EXISTS = 3758096903
+    pub ERROR_DEVINFO_NOT_REGISTERED = 3758096904
+    pub ERROR_INVALID_REG_PROPERTY = 3758096905
+    pub ERROR_NO_INF = 3758096906
+    pub ERROR_NO_SUCH_DEVINST = 3758096907
+    pub ERROR_CANT_LOAD_CLASS_ICON = 3758096908
+    pub ERROR_INVALID_CLASS_INSTALLER = 3758096909
+    pub ERROR_DI_DO_DEFAULT = 3758096910
+    pub ERROR_DI_NOFILECOPY = 3758096911
+    pub ERROR_INVALID_HWPROFILE = 3758096912
+    pub ERROR_NO_DEVICE_SELECTED = 3758096913
+    pub ERROR_DEVINFO_LIST_LOCKED = 3758096914
+    pub ERROR_DEVINFO_DATA_LOCKED = 3758096915
+    pub ERROR_DI_BAD_PATH = 3758096916
+    pub ERROR_NO_CLASSINSTALL_PARAMS = 3758096917
+    pub ERROR_FILEQUEUE_LOCKED = 3758096918
+    pub ERROR_BAD_SERVICE_INSTALLSECT = 3758096919
+    pub ERROR_NO_CLASS_DRIVER_LIST = 3758096920
+    pub ERROR_NO_ASSOCIATED_SERVICE = 3758096921
+    pub ERROR_NO_DEFAULT_DEVICE_INTERFACE = 3758096922
+    pub ERROR_DEVICE_INTERFACE_ACTIVE = 3758096923
+    pub ERROR_DEVICE_INTERFACE_REMOVED = 3758096924
+    pub ERROR_BAD_INTERFACE_INSTALLSECT = 3758096925
+    pub ERROR_NO_SUCH_INTERFACE_CLASS = 3758096926
+    pub ERROR_INVALID_REFERENCE_STRING = 3758096927
+    pub ERROR_INVALID_MACHINENAME = 3758096928
+    pub ERROR_REMOTE_COMM_FAILURE = 3758096929
+    pub ERROR_MACHINE_UNAVAILABLE = 3758096930
+    pub ERROR_NO_CONFIGMGR_SERVICES = 3758096931
+    pub ERROR_INVALID_PROPPAGE_PROVIDER = 3758096932
+    pub ERROR_NO_SUCH_DEVICE_INTERFACE = 3758096933
+    pub ERROR_DI_POSTPROCESSING_REQUIRED = 3758096934
+    pub ERROR_INVALID_COINSTALLER = 3758096935
+    pub ERROR_NO_COMPAT_DRIVERS = 3758096936
+    pub ERROR_NO_DEVICE_ICON = 3758096937
+    pub ERROR_INVALID_INF_LOGCONFIG = 3758096938
+    pub ERROR_DI_DONT_INSTALL = 3758096939
+    pub ERROR_INVALID_FILTER_DRIVER = 3758096940
+    pub ERROR_NON_WINDOWS_NT_DRIVER = 3758096941
+    pub ERROR_NON_WINDOWS_DRIVER = 3758096942
+    pub ERROR_NO_CATALOG_FOR_OEM_INF = 3758096943
+    pub ERROR_DEVINSTALL_QUEUE_NONNATIVE = 3758096944
+    pub ERROR_NOT_DISABLEABLE = 3758096945
+    pub ERROR_CANT_REMOVE_DEVINST = 3758096946
+    pub ERROR_INVALID_TARGET = 3758096947
+    pub ERROR_DRIVER_NONNATIVE = 3758096948
+    pub ERROR_IN_WOW64 = 3758096949
+    pub ERROR_SET_SYSTEM_RESTORE_POINT = 3758096950
+    pub ERROR_SCE_DISABLED = 3758096952
+    pub ERROR_UNKNOWN_EXCEPTION = 3758096953
+    pub ERROR_PNP_REGISTRY_ERROR = 3758096954
+    pub ERROR_REMOTE_REQUEST_UNSUPPORTED = 3758096955
+    pub ERROR_NOT_AN_INSTALLED_OEM_INF = 3758096956
+    pub ERROR_INF_IN_USE_BY_DEVICES = 3758096957
+    pub ERROR_DI_FUNCTION_OBSOLETE = 3758096958
+    pub ERROR_NO_AUTHENTICODE_CATALOG = 3758096959
+    pub ERROR_AUTHENTICODE_DISALLOWED = 3758096960
+    pub ERROR_AUTHENTICODE_TRUSTED_PUBLISHER = 3758096961
+    pub ERROR_AUTHENTICODE_TRUST_NOT_ESTABLISHED = 3758096962
+    pub ERROR_AUTHENTICODE_PUBLISHER_NOT_TRUSTED = 3758096963
+    pub ERROR_SIGNATURE_OSATTRIBUTE_MISMATCH = 3758096964
+    pub ERROR_ONLY_VALIDATE_VIA_AUTHENTICODE = 3758096965
+    pub ERROR_DEVICE_INSTALLER_NOT_READY = 3758096966
+    pub ERROR_DRIVER_STORE_ADD_FAILED = 3758096967
+    pub ERROR_DEVICE_INSTALL_BLOCKED = 3758096968
+    pub ERROR_DRIVER_INSTALL_BLOCKED = 3758096969
+    pub ERROR_WRONG_INF_TYPE = 3758096970
+    pub ERROR_FILE_HASH_NOT_IN_CATALOG = 3758096971
+    pub ERROR_DRIVER_STORE_DELETE_FAILED = 3758096972
+    pub ERROR_UNRECOVERABLE_STACK_OVERFLOW = 3758097152
+    pub EXCEPTION_SPAPI_UNRECOVERABLE_STACK_OVERFLOW = 3758097152
+    pub ERROR_NO_DEFAULT_INTERFACE_DEVICE = 3758096922
+    pub ERROR_INTERFACE_DEVICE_ACTIVE = 3758096923
+    pub ERROR_INTERFACE_DEVICE_REMOVED = 3758096924
+    pub ERROR_NO_SUCH_INTERFACE_DEVICE = 3758096933
+    pub ERROR_NOT_INSTALLED = 3758100480
+    pub INFINFO_INF_SPEC_IS_HINF = 1
+    pub INFINFO_INF_NAME_IS_ABSOLUTE = 2
+    pub INFINFO_DEFAULT_SEARCH = 3
+    pub INFINFO_REVERSE_DEFAULT_SEARCH = 4
+    pub INFINFO_INF_PATH_LIST_SEARCH = 5
+    pub FILE_COMPRESSION_NONE = 0
+    pub FILE_COMPRESSION_WINLZA = 1
+    pub FILE_COMPRESSION_MSZIP = 2
+    pub FILE_COMPRESSION_NTCAB = 3
+    pub SRCLIST_TEMPORARY = 1
+    pub SRCLIST_NOBROWSE = 2
+    pub SRCLIST_SYSTEM = 16
+    pub SRCLIST_USER = 32
+    pub SRCLIST_SYSIFADMIN = 64
+    pub SRCLIST_SUBDIRS = 256
+    pub SRCLIST_APPEND = 512
+    pub SRCLIST_NOSTRIPPLATFORM = 1024
+    pub IDF_NOBROWSE = 1
+    pub IDF_NOSKIP = 2
+    pub IDF_NODETAILS = 4
+    pub IDF_NOCOMPRESSED = 8
+    pub IDF_CHECKFIRST = 256
+    pub IDF_NOBEEP = 512
+    pub IDF_NOFOREGROUND = 1024
+    pub IDF_WARNIFSKIP = 2048
+    pub IDF_NOREMOVABLEMEDIAPROMPT = 4096
+    pub IDF_USEDISKNAMEASPROMPT = 8192
+    pub IDF_OEMDISK = 2147483648
+    pub DPROMPT_SUCCESS = 0
+    pub DPROMPT_CANCEL = 1
+    pub DPROMPT_SKIPFILE = 2
+    pub DPROMPT_BUFFERTOOSMALL = 3
+    pub DPROMPT_OUTOFMEMORY = 4
+    pub SETDIRID_NOT_FULL_PATH = 1
+    pub SRCINFO_PATH = 1
+    pub SRCINFO_TAGFILE = 2
+    pub SRCINFO_DESCRIPTION = 3
+    pub SRCINFO_FLAGS = 4
+    pub SRCINFO_TAGFILE2 = 5
+    pub SRC_FLAGS_CABFILE = 16
+    pub SP_COPY_DELETESOURCE = 1
+    pub SP_COPY_REPLACEONLY = 2
+    pub SP_COPY_NEWER = 4
+    pub SP_COPY_NEWER_OR_SAME = 4
+    pub SP_COPY_NOOVERWRITE = 8
+    pub SP_COPY_NODECOMP = 16
+    pub SP_COPY_LANGUAGEAWARE = 32
+    pub SP_COPY_SOURCE_ABSOLUTE = 64
+    pub SP_COPY_SOURCEPATH_ABSOLUTE = 128
+    pub SP_COPY_IN_USE_NEEDS_REBOOT = 256
+    pub SP_COPY_FORCE_IN_USE = 512
+    pub SP_COPY_NOSKIP = 1024
+    pub SP_FLAG_CABINETCONTINUATION = 2048
+    pub SP_COPY_FORCE_NOOVERWRITE = 4096
+    pub SP_COPY_FORCE_NEWER = 8192
+    pub SP_COPY_WARNIFSKIP = 16384
+    pub SP_COPY_NOBROWSE = 32768
+    pub SP_COPY_NEWER_ONLY = 65536
+    pub SP_COPY_RESERVED = 131072
+    pub SP_COPY_OEMINF_CATALOG_ONLY = 262144
+    pub SP_COPY_REPLACE_BOOT_FILE = 524288
+    pub SP_COPY_NOPRUNE = 1048576
+    pub SP_COPY_OEM_F6_INF = 2097152
+    pub SP_COPY_ALREADYDECOMP = 4194304
+    pub SP_COPY_WINDOWS_SIGNED = 16777216
+    pub SP_COPY_PNPLOCKED = 33554432
+    pub SP_COPY_IN_USE_TRY_RENAME = 67108864
+    pub SP_COPY_INBOX_INF = 134217728
+    pub SP_COPY_HARDLINK = 268435456
+    pub SP_BACKUP_BACKUPPASS = 1
+    pub SP_BACKUP_DEMANDPASS = 2
+    pub SP_BACKUP_SPECIAL = 4
+    pub SP_BACKUP_BOOTFILE = 8
+    pub SPQ_SCAN_FILE_PRESENCE = 1
+    pub SPQ_SCAN_FILE_VALIDITY = 2
+    pub SPQ_SCAN_USE_CALLBACK = 4
+    pub SPQ_SCAN_USE_CALLBACKEX = 8
+    pub SPQ_SCAN_INFORM_USER = 16
+    pub SPQ_SCAN_PRUNE_COPY_QUEUE = 32
+    pub SPQ_SCAN_USE_CALLBACK_SIGNERINFO = 64
+    pub SPQ_SCAN_PRUNE_DELREN = 128
+    pub SPQ_SCAN_FILE_PRESENCE_WITHOUT_SOURCE = 256
+    pub SPQ_SCAN_FILE_COMPARISON = 512
+    pub SPQ_SCAN_ACTIVATE_DRP = 1024
+    pub SPQ_SCAN_USE_OEM_CATALOGS = 2048
+    pub SPQ_DELAYED_COPY = 1
+    pub SPQ_FLAG_BACKUP_AWARE = 1
+    pub SPQ_FLAG_ABORT_IF_UNSIGNED = 2
+    pub SPQ_FLAG_FILES_MODIFIED = 4
+    pub SPQ_FLAG_DO_SHUFFLEMOVE = 8
+    pub SPQ_FLAG_VALID = 15
+    pub SPOST_NONE = 0
+    pub SPOST_PATH = 1
+    pub SPOST_URL = 2
+    pub SPOST_MAX = 3
+    pub SUOI_FORCEDELETE = 1
+    pub SUOI_INTERNAL1 = 2
+    pub SPDSL_IGNORE_DISK = 1
+    pub SPDSL_DISALLOW_NEGATIVE_ADJUST = 2
+    pub SPFILEQ_FILE_IN_USE = 1
+    pub SPFILEQ_REBOOT_RECOMMENDED = 2
+    pub SPFILEQ_REBOOT_IN_PROGRESS = 4
+    pub FLG_ADDREG_DELREG_BIT = 32768
+    pub FLG_ADDREG_BINVALUETYPE = 1
+    pub FLG_ADDREG_NOCLOBBER = 2
+    pub FLG_ADDREG_DELVAL = 4
+    pub FLG_ADDREG_APPEND = 8
+    pub FLG_ADDREG_KEYONLY = 16
+    pub FLG_ADDREG_OVERWRITEONLY = 32
+    pub FLG_ADDREG_64BITKEY = 4096
+    pub FLG_ADDREG_KEYONLY_COMMON = 8192
+    pub FLG_ADDREG_32BITKEY = 16384
+    pub FLG_ADDREG_TYPE_MASK = 4294901761
+    pub FLG_ADDREG_TYPE_SZ = 0
+    pub FLG_ADDREG_TYPE_MULTI_SZ = 65536
+    pub FLG_ADDREG_TYPE_EXPAND_SZ = 131072
+    pub FLG_ADDREG_TYPE_BINARY = 1
+    pub FLG_ADDREG_TYPE_DWORD = 65537
+    pub FLG_ADDREG_TYPE_NONE = 131073
+    pub FLG_ADDREG_TYPE_QWORD = 720897
+    pub FLG_DELREG_VALUE = 0
+    pub FLG_DELREG_TYPE_MASK = 4294901761
+    pub FLG_DELREG_TYPE_SZ = 0
+    pub FLG_DELREG_TYPE_MULTI_SZ = 65536
+    pub FLG_DELREG_TYPE_EXPAND_SZ = 131072
+    pub FLG_DELREG_TYPE_BINARY = 1
+    pub FLG_DELREG_TYPE_DWORD = 65537
+    pub FLG_DELREG_TYPE_NONE = 131073
+    pub FLG_DELREG_64BITKEY = 4096
+    pub FLG_DELREG_KEYONLY_COMMON = 8192
+    pub FLG_DELREG_32BITKEY = 16384
+    pub FLG_DELREG_OPERATION_MASK = 254
+    pub FLG_DELREG_MULTI_SZ_DELSTRING = 98306
+    pub FLG_DELREG_TYPE_QWORD = 720897
+    pub FLG_BITREG_CLEARBITS = 0
+    pub FLG_BITREG_SETBITS = 1
+    pub FLG_BITREG_64BITKEY = 4096
+    pub FLG_BITREG_32BITKEY = 16384
+    pub FLG_INI2REG_64BITKEY = 4096
+    pub FLG_INI2REG_32BITKEY = 16384
+    pub FLG_REGSVR_DLLREGISTER = 1
+    pub FLG_REGSVR_DLLINSTALL = 2
+    pub FLG_PROFITEM_CURRENTUSER = 1
+    pub FLG_PROFITEM_DELETE = 2
+    pub FLG_PROFITEM_GROUP = 4
+    pub FLG_PROFITEM_CSIDL = 8
+    pub FLG_ADDPROPERTY_NOCLOBBER = 1
+    pub FLG_ADDPROPERTY_OVERWRITEONLY = 2
+    pub FLG_ADDPROPERTY_APPEND = 4
+    pub FLG_ADDPROPERTY_OR = 8
+    pub FLG_ADDPROPERTY_AND = 16
+    pub FLG_DELPROPERTY_MULTI_SZ_DELSTRING = 1
+    pub SPINST_LOGCONFIG = 1
+    pub SPINST_INIFILES = 2
+    pub SPINST_REGISTRY = 4
+    pub SPINST_INI2REG = 8
+    pub SPINST_FILES = 16
+    pub SPINST_BITREG = 32
+    pub SPINST_REGSVR = 64
+    pub SPINST_UNREGSVR = 128
+    pub SPINST_PROFILEITEMS = 256
+    pub SPINST_COPYINF = 512
+    pub SPINST_PROPERTIES = 1024
+    pub SPINST_ALL = 2047
+    pub SPINST_SINGLESECTION = 65536
+    pub SPINST_LOGCONFIG_IS_FORCED = 131072
+    pub SPINST_LOGCONFIGS_ARE_OVERRIDES = 262144
+    pub SPINST_REGISTERCALLBACKAWARE = 524288
+    pub SPINST_DEVICEINSTALL = 1048576
+    pub SPSVCINST_TAGTOFRONT = 1
+    pub SPSVCINST_ASSOCSERVICE = 2
+    pub SPSVCINST_DELETEEVENTLOGENTRY = 4
+    pub SPSVCINST_NOCLOBBER_DISPLAYNAME = 8
+    pub SPSVCINST_NOCLOBBER_STARTTYPE = 16
+    pub SPSVCINST_NOCLOBBER_ERRORCONTROL = 32
+    pub SPSVCINST_NOCLOBBER_LOADORDERGROUP = 64
+    pub SPSVCINST_NOCLOBBER_DEPENDENCIES = 128
+    pub SPSVCINST_NOCLOBBER_DESCRIPTION = 256
+    pub SPSVCINST_STOPSERVICE = 512
+    pub SPSVCINST_CLOBBER_SECURITY = 1024
+    pub SPSVCINST_STARTSERVICE = 2048
+    pub SPSVCINST_NOCLOBBER_REQUIREDPRIVILEGES = 4096
+    pub SPSVCINST_NOCLOBBER_TRIGGERS = 8192
+    pub SPSVCINST_NOCLOBBER_SERVICESIDTYPE = 16384
+    pub SPSVCINST_NOCLOBBER_DELAYEDAUTOSTART = 32768
+    pub SPSVCINST_UNIQUE_NAME = 65536
+    pub SPSVCINST_NOCLOBBER_FAILUREACTIONS = 131072
+    pub SPSVCINST_NOCLOBBER_BOOTFLAGS = 262144
+    pub SPFILELOG_SYSTEMLOG = 1
+    pub SPFILELOG_FORCENEW = 2
+    pub SPFILELOG_QUERYONLY = 4
+    pub SPFILELOG_OEMFILE = 1
+    pub LogSevInformation = 0
+    pub LogSevWarning = 1
+    pub LogSevError = 2
+    pub LogSevFatalError = 3
+    pub LogSevMaximum = 4
+    pub DICD_GENERATE_ID = 1
+    pub DICD_INHERIT_CLASSDRVS = 2
+    pub DIOD_INHERIT_CLASSDRVS = 2
+    pub DIOD_CANCEL_REMOVE = 4
+    pub DIODI_NO_ADD = 1
+    pub SPRDI_FIND_DUPS = 1
+    pub SPDIT_NODRIVER = 0
+    pub SPDIT_CLASSDRIVER = 1
+    pub SPDIT_COMPATDRIVER = 2
+    pub DIGCF_DEFAULT = 1
+    pub DIGCF_PRESENT = 2
+    pub DIGCF_ALLCLASSES = 4
+    pub DIGCF_PROFILE = 8
+    pub DIGCF_DEVICEINTERFACE = 16
+    pub DIGCF_INTERFACEDEVICE = 16
+    pub DIBCI_NOINSTALLCLASS = 1
+    pub DIBCI_NODISPLAYCLASS = 2
+    pub DIOCR_INSTALLER = 1
+    pub DIOCR_INTERFACE = 2
+    pub DIREG_DEV = 1
+    pub DIREG_DRV = 2
+    pub DIREG_BOTH = 4
+    pub DICLASSPROP_INSTALLER = 1
+    pub DICLASSPROP_INTERFACE = 2
+    pub SPDRP_DEVICEDESC = 0
+    pub SPDRP_HARDWAREID = 1
+    pub SPDRP_COMPATIBLEIDS = 2
+    pub SPDRP_UNUSED0 = 3
+    pub SPDRP_SERVICE = 4
+    pub SPDRP_UNUSED1 = 5
+    pub SPDRP_UNUSED2 = 6
+    pub SPDRP_CLASS = 7
+    pub SPDRP_CLASSGUID = 8
+    pub SPDRP_DRIVER = 9
+    pub SPDRP_CONFIGFLAGS = 10
+    pub SPDRP_MFG = 11
+    pub SPDRP_FRIENDLYNAME = 12
+    pub SPDRP_LOCATION_INFORMATION = 13
+    pub SPDRP_PHYSICAL_DEVICE_OBJECT_NAME = 14
+    pub SPDRP_CAPABILITIES = 15
+    pub SPDRP_UI_NUMBER = 16
+    pub SPDRP_UPPERFILTERS = 17
+    pub SPDRP_LOWERFILTERS = 18
+    pub SPDRP_BUSTYPEGUID = 19
+    pub SPDRP_LEGACYBUSTYPE = 20
+    pub SPDRP_BUSNUMBER = 21
+    pub SPDRP_ENUMERATOR_NAME = 22
+    pub SPDRP_SECURITY = 23
+    pub SPDRP_SECURITY_SDS = 24
+    pub SPDRP_DEVTYPE = 25
+    pub SPDRP_EXCLUSIVE = 26
+    pub SPDRP_CHARACTERISTICS = 27
+    pub SPDRP_ADDRESS = 28
+    pub SPDRP_UI_NUMBER_DESC_FORMAT = 29
+    pub SPDRP_DEVICE_POWER_DATA = 30
+    pub SPDRP_REMOVAL_POLICY = 31
+    pub SPDRP_REMOVAL_POLICY_HW_DEFAULT = 32
+    pub SPDRP_REMOVAL_POLICY_OVERRIDE = 33
+    pub SPDRP_INSTALL_STATE = 34
+    pub SPDRP_LOCATION_PATHS = 35
+    pub SPDRP_BASE_CONTAINERID = 36
+    pub SPDRP_MAXIMUM_PROPERTY = 37
+    pub SPCRP_UPPERFILTERS = 17
+    pub SPCRP_LOWERFILTERS = 18
+    pub SPCRP_SECURITY = 23
+    pub SPCRP_SECURITY_SDS = 24
+    pub SPCRP_DEVTYPE = 25
+    pub SPCRP_EXCLUSIVE = 26
+    pub SPCRP_CHARACTERISTICS = 27
+    pub SPCRP_MAXIMUM_PROPERTY = 28
+    pub DMI_MASK = 1
+    pub DMI_BKCOLOR = 2
+    pub DMI_USERECT = 4
+    pub DIGCDP_FLAG_BASIC = 1
+    pub DIGCDP_FLAG_ADVANCED = 2
+    pub DIGCDP_FLAG_REMOTE_BASIC = 3
+    pub DIGCDP_FLAG_REMOTE_ADVANCED = 4
+    pub IDI_RESOURCEFIRST = 159
+    pub IDI_RESOURCE = 159
+    pub IDI_RESOURCELAST = 161
+    pub IDI_RESOURCEOVERLAYFIRST = 161
+    pub IDI_RESOURCEOVERLAYLAST = 161
+    pub IDI_CONFLICT = 161
+    pub IDI_CLASSICON_OVERLAYFIRST = 500
+    pub IDI_CLASSICON_OVERLAYLAST = 502
+    pub IDI_PROBLEM_OVL = 500
+    pub IDI_DISABLED_OVL = 501
+    pub IDI_FORCED_OVL = 502
+    pub SPWPT_SELECTDEVICE = 1
+    pub SPWP_USE_DEVINFO_DATA = 1
+    pub SIGNERSCORE_UNKNOWN = 4278190080
+    pub SIGNERSCORE_W9X_SUSPECT = 3221225472
+    pub SIGNERSCORE_UNSIGNED = 2147483648
+    pub SIGNERSCORE_AUTHENTICODE = 251658240
+    pub SIGNERSCORE_WHQL = 218103813
+    pub SIGNERSCORE_UNCLASSIFIED = 218103812
+    pub SIGNERSCORE_INBOX = 218103811
+    pub SIGNERSCORE_LOGO_STANDARD = 218103810
+    pub SIGNERSCORE_LOGO_PREMIUM = 218103809
+    pub SIGNERSCORE_MASK = 4278190080
+    pub SIGNERSCORE_SIGNED_MASK = 4026531840
+    pub DICUSTOMDEVPROP_MERGE_MULTISZ = 1
+    pub SCWMI_CLOBBER_SECURITY = 1
+    pub SetupFileLogSourceFilename = 0
+    pub SetupFileLogChecksum = 1
+    pub SetupFileLogDiskTagfile = 2
+    pub SetupFileLogDiskDescription = 3
+    pub SetupFileLogOtherInfo = 4
+    pub SetupFileLogMax = 5
+}
+// left out, INFCONTEXT: it holds an address, and a program has none to give: SetupDiGetActualModelsSectionA, SetupFindNextLine, SetupFindNextMatchLineA, SetupGetBinaryField, SetupGetFieldCount, SetupGetIntField, SetupGetMultiSzFieldA, SetupGetStringFieldA, SetupWriteTextLogInfLine
+// left out, PROPSHEETHEADERA_V2: it holds a union no one member of which says it whole: SetupDiGetClassDevPropertySheetsA
+// left out, SP_DEVINSTALL_PARAMS_A: it holds an address, and a program has none to give: SetupDiSetDeviceInstallParamsA
+// left out, SP_INF_INFORMATION: its last field, VersionData, is as long as the rest of it: SetupQueryInfFileInformationA, SetupQueryInfOriginalFileInformationA, SetupQueryInfVersionInformationA
+// left out, SP_INSTALLWIZARD_DATA: its field DynamicPages is an array of HPROPSHEETPAGE, and only bytes are held inside a record: SetupDiGetWizardPage
+// left out, a pointer to what the header does not say: SetupDefaultQueueCallbackA, SetupGetInfInformationA, SetupTermDefaultQueueCallback
+// left out, a pointer whose direction the header does not say: SetupQuerySourceListA
+// left out, a table of DEVPROPKEY, and a C table here is of bytes: SetupDiGetClassPropertyKeys, SetupDiGetClassPropertyKeysExW, SetupDiGetDeviceInterfacePropertyKeys, SetupDiGetDevicePropertyKeys
+// left out, a table of DWORD, and a C table here is of bytes: SetupDiGetHwProfileList, SetupDiGetHwProfileListExA
+// left out, a table of GUID, and a C table here is of bytes: SetupDiBuildClassInfoList, SetupDiBuildClassInfoListExA, SetupDiClassGuidsFromNameA, SetupDiClassGuidsFromNameExA
+// left out, a table of addresses: SetupSetSourceListA
+// left out, an address answered through a pointer: SetupFreeSourceListA, SetupGetFileCompressionInfoA
+// left out, it answers an address: SetupInitDefaultQueueCallback, SetupInitDefaultQueueCallbackEx
+// left out, it is given a function, and SAL does not say until when the host calls it: SetupCommitFileQueueA, SetupIterateCabinetA
+// left out, it takes any number of arguments: SetupWriteTextLog, SetupWriteTextLogError
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): InstallHinfSectionW, SetupAddInstallSectionToDiskSpaceListW, SetupAddSectionToDiskSpaceListW, SetupAddToDiskSpaceListW, SetupAddToSourceListW, SetupAdjustDiskSpaceListW, SetupBackupErrorW, SetupCommitFileQueueW, SetupConfigureWmiFromInfSectionW, SetupCopyErrorW, SetupCopyOEMInfW, SetupCreateDiskSpaceListW, SetupDecompressOrCopyFileW, SetupDefaultQueueCallbackW, SetupDeleteErrorW, SetupDiBuildClassInfoListExW, SetupDiClassGuidsFromNameExW, SetupDiClassGuidsFromNameW, SetupDiClassNameFromGuidExW, SetupDiClassNameFromGuidW, SetupDiCreateDevRegKeyW, SetupDiCreateDeviceInfoListExW, SetupDiCreateDeviceInfoW, SetupDiCreateDeviceInterfaceRegKeyW, SetupDiCreateDeviceInterfaceW, SetupDiEnumDriverInfoW, SetupDiGetActualModelsSectionW, SetupDiGetActualSectionToInstallExW, SetupDiGetActualSectionToInstallW, SetupDiGetClassDescriptionExW, SetupDiGetClassDescriptionW, SetupDiGetClassDevPropertySheetsW, SetupDiGetClassDevsExW, SetupDiGetClassDevsW, SetupDiGetClassImageListExW, SetupDiGetClassInstallParamsW, SetupDiGetClassRegistryPropertyW, SetupDiGetCustomDevicePropertyW, SetupDiGetDeviceInfoListDetailW, SetupDiGetDeviceInstallParamsW, SetupDiGetDeviceInstanceIdW, SetupDiGetDeviceInterfaceDetailW, SetupDiGetDeviceRegistryPropertyW, SetupDiGetDriverInfoDetailW, SetupDiGetDriverInstallParamsW, SetupDiGetHwProfileFriendlyNameExW, SetupDiGetHwProfileFriendlyNameW, SetupDiGetHwProfileListExW, SetupDiGetINFClassW, SetupDiGetSelectedDriverW, SetupDiInstallClassExW, SetupDiInstallClassW, SetupDiOpenClassRegKeyExW, SetupDiOpenDeviceInfoW, SetupDiOpenDeviceInterfaceW, SetupDiSetClassInstallParamsW, SetupDiSetClassRegistryPropertyW, SetupDiSetDeviceInstallParamsW, SetupDiSetDeviceRegistryPropertyW, SetupDiSetDriverInstallParamsW, SetupDiSetSelectedDriverW, SetupDuplicateDiskSpaceListW, SetupEnumInfSectionsW, SetupFindFirstLineW, SetupFindNextMatchLineW, SetupFreeSourceListW, SetupGetBackupInformationW, SetupGetFileCompressionInfoExW, SetupGetFileCompressionInfoW, SetupGetInfDriverStoreLocationW, SetupGetInfFileListW, SetupGetInfInformationW, SetupGetInfPublishedNameW, SetupGetLineByIndexW, SetupGetLineCountW, SetupGetLineTextW, SetupGetMultiSzFieldW, SetupGetSourceFileLocationW, SetupGetSourceFileSizeW, SetupGetSourceInfoW, SetupGetStringFieldW, SetupGetTargetPathW, SetupInitializeFileLogW, SetupInstallFileExW, SetupInstallFileW, SetupInstallFilesFromInfSectionW, SetupInstallFromInfSectionW, SetupInstallServicesFromInfSectionExW, SetupInstallServicesFromInfSectionW, SetupIterateCabinetW, SetupLogErrorW, SetupLogFileW, SetupOpenAppendInfFileW, SetupOpenInfFileW, SetupPrepareQueueForRestoreW, SetupPromptForDiskW, SetupQueryDrivesInDiskSpaceListW, SetupQueryFileLogW, SetupQueryInfFileInformationW, SetupQueryInfOriginalFileInformationW, SetupQueryInfVersionInformationW, SetupQuerySourceListW, SetupQuerySpaceRequiredOnDriveW, SetupQueueCopyIndirectW, SetupQueueCopySectionW, SetupQueueCopyW, SetupQueueDefaultCopyW, SetupQueueDeleteSectionW, SetupQueueDeleteW, SetupQueueRenameSectionW, SetupQueueRenameW, SetupRemoveFileLogEntryW, SetupRemoveFromDiskSpaceListW, SetupRemoveFromSourceListW, SetupRemoveInstallSectionFromDiskSpaceListW, SetupRemoveSectionFromDiskSpaceListW, SetupRenameErrorW, SetupScanFileQueueW, SetupSetDirectoryIdExW, SetupSetDirectoryIdW, SetupSetFileQueueAlternatePlatformW, SetupSetPlatformPathOverrideW, SetupSetSourceListW, SetupUninstallOEMInfW, SetupVerifyInfFileW

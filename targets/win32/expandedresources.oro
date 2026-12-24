@@ -1,0 +1,9 @@
+// expandedresources.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/expandedresources.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/expandedresources {
+    use windows/minwindef
+    use windows/winnt
+    pub fn HasExpandedResources() (hasExpandedResources ∈ minwindef.BOOL, r ∈ winnt.HRESULT) { host expr call HasExpandedResources(&hasExpandedResources) stdcall lib "api-ms-win-gaming-expandedresources-l1-1-0" }
+    pub fn GetExpandedResourceExclusiveCpuCount() (exclusiveCpuCount ∈ minwindef.ULONG, r ∈ winnt.HRESULT) { host expr call GetExpandedResourceExclusiveCpuCount(&exclusiveCpuCount) stdcall lib "api-ms-win-gaming-expandedresources-l1-1-0" }
+    pub fn ReleaseExclusiveCpuSets() (r ∈ winnt.HRESULT) { host expr call ReleaseExclusiveCpuSets stdcall lib "api-ms-win-gaming-expandedresources-l1-1-0" }
+}

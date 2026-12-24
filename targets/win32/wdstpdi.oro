@@ -1,0 +1,12 @@
+// wdstpdi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/wdstpdi.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/wdstpdi {
+    use windows/minwindef
+    use windows/winnt
+    pub set TRANSPORTPROVIDER_CALLBACK_ID = -2^31..2^31-1
+    pub set WDS_MC_SEVERITY = 0..2^32-1
+}
+// left out, UTF-16 text: WdsTransportServerTraceV
+// left out, a pointer to what the header does not say: WdsTransportServerCompleteRead, WdsTransportServerFreeBuffer, WdsTransportServerRegisterCallback
+// left out, it answers an address: WdsTransportServerAllocateBuffer
+// left out, it takes any number of arguments: WdsTransportServerTrace

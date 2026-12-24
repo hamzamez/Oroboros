@@ -1,0 +1,479 @@
+fn	AcquireCredentialsHandleW	dll=secur32 x86=36	__declspec(dllimport) SECURITY_STATUS __stdcall AcquireCredentialsHandleW(_In_opt_ LPWSTR pszPrincipal, _In_ LPWSTR pszPackage, _In_ unsigned long fCredentialUse, _In_opt_ void *pvLogonId, _In_opt_ void *pAuthData, _In_opt_ SEC_GET_KEY_FN pGetKeyFn, _In_opt_ void *pvGetKeyArgument, _Out_ PCredHandle phCredential, _Out_opt_ PTimeStamp ptsExpiry)
+fn	AcquireCredentialsHandleA	dll=secur32 x86=36	SECURITY_STATUS __stdcall AcquireCredentialsHandleA(_In_opt_ LPSTR pszPrincipal, _In_ LPSTR pszPackage, _In_ unsigned long fCredentialUse, _In_opt_ void *pvLogonId, _In_opt_ void *pAuthData, _In_opt_ SEC_GET_KEY_FN pGetKeyFn, _In_opt_ void *pvGetKeyArgument, _Out_ PCredHandle phCredential, _Out_opt_ PTimeStamp ptsExpiry)
+fn	FreeCredentialsHandle	dll=secur32 x86=4	__declspec(dllimport) SECURITY_STATUS __stdcall FreeCredentialsHandle(_In_ PCredHandle phCredential)
+fn	AddCredentialsW	dll=secur32 x86=32	__declspec(dllimport) SECURITY_STATUS __stdcall AddCredentialsW(_In_ PCredHandle hCredentials, _In_opt_ LPWSTR pszPrincipal, _In_ LPWSTR pszPackage, _In_ unsigned long fCredentialUse, _In_opt_ void *pAuthData, _In_opt_ SEC_GET_KEY_FN pGetKeyFn, _In_opt_ void *pvGetKeyArgument, _Out_opt_ PTimeStamp ptsExpiry)
+fn	AddCredentialsA	dll=secur32 x86=32	SECURITY_STATUS __stdcall AddCredentialsA(_In_ PCredHandle hCredentials, _In_opt_ LPSTR pszPrincipal, _In_ LPSTR pszPackage, _In_ unsigned long fCredentialUse, _In_opt_ void *pAuthData, _In_opt_ SEC_GET_KEY_FN pGetKeyFn, _In_opt_ void *pvGetKeyArgument, _Out_opt_ PTimeStamp ptsExpiry)
+fn	ChangeAccountPasswordW	dll=secur32 x86=32	SECURITY_STATUS __stdcall ChangeAccountPasswordW(_In_ SEC_WCHAR *pszPackageName, _In_ SEC_WCHAR *pszDomainName, _In_ SEC_WCHAR *pszAccountName, _In_ SEC_WCHAR *pszOldPassword, _In_ SEC_WCHAR *pszNewPassword, _In_ BOOLEAN bImpersonating, _In_ unsigned long dwReserved, _Inout_ PSecBufferDesc pOutput)
+fn	ChangeAccountPasswordA	dll=secur32 x86=32	SECURITY_STATUS __stdcall ChangeAccountPasswordA(_In_ SEC_CHAR *pszPackageName, _In_ SEC_CHAR *pszDomainName, _In_ SEC_CHAR *pszAccountName, _In_ SEC_CHAR *pszOldPassword, _In_ SEC_CHAR *pszNewPassword, _In_ BOOLEAN bImpersonating, _In_ unsigned long dwReserved, _Inout_ PSecBufferDesc pOutput)
+fn	InitializeSecurityContextW	dll=secur32 x86=48	__declspec(dllimport) SECURITY_STATUS __stdcall InitializeSecurityContextW(_In_opt_ PCredHandle phCredential, _In_opt_ PCtxtHandle phContext, _In_opt_ SEC_WCHAR *pszTargetName, _In_ unsigned long fContextReq, _In_ unsigned long Reserved1, _In_ unsigned long TargetDataRep, _In_opt_ PSecBufferDesc pInput, _In_ unsigned long Reserved2, _Inout_opt_ PCtxtHandle phNewContext, _Inout_opt_ PSecBufferDesc pOutput, _Out_ unsigned long *pfContextAttr, _Out_opt_ PTimeStamp ptsExpiry)
+fn	InitializeSecurityContextA	dll=secur32 x86=48	SECURITY_STATUS __stdcall InitializeSecurityContextA(_In_opt_ PCredHandle phCredential, _In_opt_ PCtxtHandle phContext, _In_opt_ SEC_CHAR *pszTargetName, _In_ unsigned long fContextReq, _In_ unsigned long Reserved1, _In_ unsigned long TargetDataRep, _In_opt_ PSecBufferDesc pInput, _In_ unsigned long Reserved2, _Inout_opt_ PCtxtHandle phNewContext, _Inout_opt_ PSecBufferDesc pOutput, _Out_ unsigned long *pfContextAttr, _Out_opt_ PTimeStamp ptsExpiry)
+fn	AcceptSecurityContext	dll=secur32 x86=36	__declspec(dllimport) SECURITY_STATUS __stdcall AcceptSecurityContext(_In_opt_ PCredHandle phCredential, _In_opt_ PCtxtHandle phContext, _In_opt_ PSecBufferDesc pInput, _In_ unsigned long fContextReq, _In_ unsigned long TargetDataRep, _Inout_opt_ PCtxtHandle phNewContext, _Inout_opt_ PSecBufferDesc pOutput, _Out_ unsigned long *pfContextAttr, _Out_opt_ PTimeStamp ptsExpiry)
+fn	CompleteAuthToken	dll=secur32 x86=8	SECURITY_STATUS __stdcall CompleteAuthToken(_In_ PCtxtHandle phContext, _In_ PSecBufferDesc pToken)
+fn	ImpersonateSecurityContext	dll=secur32 x86=4	__declspec(dllimport) _Check_return_ SECURITY_STATUS __stdcall ImpersonateSecurityContext(_In_ PCtxtHandle phContext)
+fn	RevertSecurityContext	dll=secur32 x86=4	__declspec(dllimport) SECURITY_STATUS __stdcall RevertSecurityContext(_In_ PCtxtHandle phContext)
+fn	QuerySecurityContextToken	dll=secur32 x86=8	__declspec(dllimport) SECURITY_STATUS __stdcall QuerySecurityContextToken(_In_ PCtxtHandle phContext, _Out_ void **Token)
+fn	DeleteSecurityContext	dll=secur32 x86=4	__declspec(dllimport) SECURITY_STATUS __stdcall DeleteSecurityContext(_In_ PCtxtHandle phContext)
+fn	ApplyControlToken	dll=secur32 x86=8	__declspec(dllimport) SECURITY_STATUS __stdcall ApplyControlToken(_In_ PCtxtHandle phContext, _In_ PSecBufferDesc pInput)
+fn	QueryContextAttributesW	dll=secur32 x86=12	__declspec(dllimport) SECURITY_STATUS __stdcall QueryContextAttributesW(_In_ PCtxtHandle phContext, _In_ unsigned long ulAttribute, _Out_ void *pBuffer)
+fn	QueryContextAttributesExW	dll=sspicli x86=16	SECURITY_STATUS __stdcall QueryContextAttributesExW(_In_ PCtxtHandle phContext, _In_ unsigned long ulAttribute, _Out_writes_bytes_(cbBuffer) void *pBuffer, _In_ unsigned long cbBuffer)
+fn	QueryContextAttributesA	dll=secur32 x86=12	SECURITY_STATUS __stdcall QueryContextAttributesA(_In_ PCtxtHandle phContext, _In_ unsigned long ulAttribute, _Out_ void *pBuffer)
+fn	QueryContextAttributesExA	dll=sspicli x86=16	SECURITY_STATUS __stdcall QueryContextAttributesExA(_In_ PCtxtHandle phContext, _In_ unsigned long ulAttribute, _Out_writes_bytes_(cbBuffer) void *pBuffer, _In_ unsigned long cbBuffer)
+fn	SetContextAttributesW	dll=secur32 x86=16	SECURITY_STATUS __stdcall SetContextAttributesW(_In_ PCtxtHandle phContext, _In_ unsigned long ulAttribute, _In_reads_bytes_(cbBuffer) void *pBuffer, _In_ unsigned long cbBuffer)
+fn	SetContextAttributesA	dll=secur32 x86=16	SECURITY_STATUS __stdcall SetContextAttributesA(_In_ PCtxtHandle phContext, _In_ unsigned long ulAttribute, _In_reads_bytes_(cbBuffer) void *pBuffer, _In_ unsigned long cbBuffer)
+fn	QueryCredentialsAttributesW	dll=secur32 x86=12	__declspec(dllimport) SECURITY_STATUS __stdcall QueryCredentialsAttributesW(_In_ PCredHandle phCredential, _In_ unsigned long ulAttribute, _Inout_ void *pBuffer)
+fn	QueryCredentialsAttributesExW	dll=sspicli x86=16	SECURITY_STATUS __stdcall QueryCredentialsAttributesExW(_In_ PCredHandle phCredential, _In_ unsigned long ulAttribute, _Inout_updates_bytes_(cbBuffer) void *pBuffer, _In_ unsigned long cbBuffer)
+fn	QueryCredentialsAttributesA	dll=secur32 x86=12	SECURITY_STATUS __stdcall QueryCredentialsAttributesA(_In_ PCredHandle phCredential, _In_ unsigned long ulAttribute, _Inout_ void *pBuffer)
+fn	QueryCredentialsAttributesExA	dll=sspicli x86=16	SECURITY_STATUS __stdcall QueryCredentialsAttributesExA(_In_ PCredHandle phCredential, _In_ unsigned long ulAttribute, _Inout_updates_bytes_(cbBuffer) void *pBuffer, _In_ unsigned long cbBuffer)
+fn	SetCredentialsAttributesW	dll=secur32 x86=16	__declspec(dllimport) SECURITY_STATUS __stdcall SetCredentialsAttributesW(_In_ PCredHandle phCredential, _In_ unsigned long ulAttribute, _In_reads_bytes_(cbBuffer) void *pBuffer, _In_ unsigned long cbBuffer)
+fn	SetCredentialsAttributesA	dll=secur32 x86=16	SECURITY_STATUS __stdcall SetCredentialsAttributesA(_In_ PCredHandle phCredential, _In_ unsigned long ulAttribute, _In_reads_bytes_(cbBuffer) void *pBuffer, _In_ unsigned long cbBuffer)
+fn	FreeContextBuffer	dll=secur32 x86=4	SECURITY_STATUS __stdcall FreeContextBuffer(_Inout_ PVOID pvContextBuffer)
+fn	SecAllocateAndSetIPAddress	dll=sspicli x86=12	SECURITY_STATUS __stdcall SecAllocateAndSetIPAddress(_In_reads_bytes_(cchIpAddress) PUCHAR lpIpAddress, _In_ ULONG cchIpAddress, _Out_ int *FreeCallContext)
+fn	SecAllocateAndSetCallTarget	dll=sspicli x86=16	SECURITY_STATUS __stdcall SecAllocateAndSetCallTarget(_In_reads_bytes_opt_(cchIpAddress) PUCHAR lpIpAddress, _In_ ULONG cchIpAddress, _In_opt_ LPWSTR TargetName, _Out_ int *FreeCallContext)
+fn	SecFreeCallContext	dll=sspicli x86=0	void __stdcall SecFreeCallContext(void)
+fn	MakeSignature	dll=secur32 x86=16	__declspec(dllimport) SECURITY_STATUS __stdcall MakeSignature(_In_ PCtxtHandle phContext, _In_ unsigned long fQOP, _In_ PSecBufferDesc pMessage, _In_ unsigned long MessageSeqNo)
+fn	VerifySignature	dll=secur32 x86=16	__declspec(dllimport) SECURITY_STATUS __stdcall VerifySignature(_In_ PCtxtHandle phContext, _In_ PSecBufferDesc pMessage, _In_ unsigned long MessageSeqNo, _Out_ unsigned long *pfQOP)
+fn	EncryptMessage	dll=secur32 x86=16	SECURITY_STATUS __stdcall EncryptMessage(_In_ PCtxtHandle phContext, _In_ unsigned long fQOP, _In_ PSecBufferDesc pMessage, _In_ unsigned long MessageSeqNo)
+fn	DecryptMessage	dll=secur32 x86=16	SECURITY_STATUS __stdcall DecryptMessage(_In_ PCtxtHandle phContext, _In_ PSecBufferDesc pMessage, _In_ unsigned long MessageSeqNo, _Out_opt_ unsigned long *pfQOP)
+fn	EnumerateSecurityPackagesW	dll=secur32 x86=8	__declspec(dllimport) SECURITY_STATUS __stdcall EnumerateSecurityPackagesW(_Out_ unsigned long *pcPackages, PSecPkgInfoW *ppPackageInfo)
+fn	EnumerateSecurityPackagesA	dll=secur32 x86=8	SECURITY_STATUS __stdcall EnumerateSecurityPackagesA(_Out_ unsigned long *pcPackages, PSecPkgInfoA *ppPackageInfo)
+fn	QuerySecurityPackageInfoW	dll=secur32 x86=8	__declspec(dllimport) SECURITY_STATUS __stdcall QuerySecurityPackageInfoW(_In_ LPWSTR pszPackageName, PSecPkgInfoW *ppPackageInfo)
+fn	QuerySecurityPackageInfoA	dll=secur32 x86=8	SECURITY_STATUS __stdcall QuerySecurityPackageInfoA(_In_ LPSTR pszPackageName, PSecPkgInfoA *ppPackageInfo)
+fn	ExportSecurityContext	dll=secur32 x86=16	__declspec(dllimport) SECURITY_STATUS __stdcall ExportSecurityContext(_In_ PCtxtHandle phContext, _In_ ULONG fFlags, _Out_ PSecBuffer pPackedContext, _Out_ void **pToken)
+fn	ImportSecurityContextW	dll=secur32 x86=16	__declspec(dllimport) SECURITY_STATUS __stdcall ImportSecurityContextW(_In_ LPWSTR pszPackage, _In_ PSecBuffer pPackedContext, _In_ void *Token, _Out_ PCtxtHandle phContext)
+fn	ImportSecurityContextA	dll=secur32 x86=16	SECURITY_STATUS __stdcall ImportSecurityContextA(_In_ LPSTR pszPackage, _In_ PSecBuffer pPackedContext, _In_ void *Token, _Out_ PCtxtHandle phContext)
+fn	InitSecurityInterfaceA	dll=secur32 x86=0	PSecurityFunctionTableA __stdcall InitSecurityInterfaceA(void)
+fn	InitSecurityInterfaceW	dll=secur32 x86=0	__declspec(dllimport) PSecurityFunctionTableW __stdcall InitSecurityInterfaceW(void)
+fn	SaslEnumerateProfilesA	dll=secur32 x86=8	SECURITY_STATUS __stdcall SaslEnumerateProfilesA(LPSTR *ProfileList, _Out_ ULONG *ProfileCount)
+fn	SaslEnumerateProfilesW	dll=secur32 x86=8	SECURITY_STATUS __stdcall SaslEnumerateProfilesW(LPWSTR *ProfileList, _Out_ ULONG *ProfileCount)
+fn	SaslGetProfilePackageA	dll=secur32 x86=8	SECURITY_STATUS __stdcall SaslGetProfilePackageA(_In_ LPSTR ProfileName, PSecPkgInfoA *PackageInfo)
+fn	SaslGetProfilePackageW	dll=secur32 x86=8	SECURITY_STATUS __stdcall SaslGetProfilePackageW(_In_ LPWSTR ProfileName, PSecPkgInfoW *PackageInfo)
+fn	SaslIdentifyPackageA	dll=secur32 x86=8	SECURITY_STATUS __stdcall SaslIdentifyPackageA(_In_ PSecBufferDesc pInput, PSecPkgInfoA *PackageInfo)
+fn	SaslIdentifyPackageW	dll=secur32 x86=8	SECURITY_STATUS __stdcall SaslIdentifyPackageW(_In_ PSecBufferDesc pInput, PSecPkgInfoW *PackageInfo)
+fn	SaslInitializeSecurityContextW	dll=secur32 x86=48	SECURITY_STATUS __stdcall SaslInitializeSecurityContextW(_In_opt_ PCredHandle phCredential, _In_opt_ PCtxtHandle phContext, _In_opt_ LPWSTR pszTargetName, _In_ unsigned long fContextReq, _In_ unsigned long Reserved1, _In_ unsigned long TargetDataRep, _In_opt_ PSecBufferDesc pInput, _In_ unsigned long Reserved2, _Inout_opt_ PCtxtHandle phNewContext, _Inout_opt_ PSecBufferDesc pOutput, _Out_ unsigned long *pfContextAttr, _Out_opt_ PTimeStamp ptsExpiry)
+fn	SaslInitializeSecurityContextA	dll=secur32 x86=48	SECURITY_STATUS __stdcall SaslInitializeSecurityContextA(_In_opt_ PCredHandle phCredential, _In_opt_ PCtxtHandle phContext, _In_opt_ LPSTR pszTargetName, _In_ unsigned long fContextReq, _In_ unsigned long Reserved1, _In_ unsigned long TargetDataRep, _In_opt_ PSecBufferDesc pInput, _In_ unsigned long Reserved2, _Inout_opt_ PCtxtHandle phNewContext, _Inout_opt_ PSecBufferDesc pOutput, _Out_ unsigned long *pfContextAttr, _Out_opt_ PTimeStamp ptsExpiry)
+fn	SaslAcceptSecurityContext	dll=secur32 x86=36	SECURITY_STATUS __stdcall SaslAcceptSecurityContext(_In_opt_ PCredHandle phCredential, _In_opt_ PCtxtHandle phContext, _In_opt_ PSecBufferDesc pInput, _In_ unsigned long fContextReq, _In_ unsigned long TargetDataRep, _Inout_opt_ PCtxtHandle phNewContext, _Inout_opt_ PSecBufferDesc pOutput, _Out_ unsigned long *pfContextAttr, _Out_opt_ PTimeStamp ptsExpiry)
+fn	SaslSetContextOption	dll=secur32 x86=16	SECURITY_STATUS __stdcall SaslSetContextOption(_In_ PCtxtHandle ContextHandle, _In_ ULONG Option, _In_ PVOID Value, _In_ ULONG Size)
+fn	SaslGetContextOption	dll=secur32 x86=20	SECURITY_STATUS __stdcall SaslGetContextOption(_In_ PCtxtHandle ContextHandle, _In_ ULONG Option, _Out_ PVOID Value, _In_ ULONG Size, _Out_opt_ PULONG Needed)
+fn	SspiPromptForCredentialsW	dll=credui x86=32	unsigned long __stdcall SspiPromptForCredentialsW(_In_ PCWSTR pszTargetName, _In_opt_ PVOID pUiInfo, _In_ unsigned long dwAuthError, _In_ PCWSTR pszPackage, _In_opt_ PSEC_WINNT_AUTH_IDENTITY_OPAQUE pInputAuthIdentity, PSEC_WINNT_AUTH_IDENTITY_OPAQUE *ppAuthIdentity, _Inout_opt_ int *pfSave, _In_ unsigned long dwFlags)
+fn	SspiPromptForCredentialsA	dll=credui x86=32	unsigned long __stdcall SspiPromptForCredentialsA(_In_ PCSTR pszTargetName, _In_opt_ PVOID pUiInfo, _In_ unsigned long dwAuthError, _In_ PCSTR pszPackage, _In_opt_ PSEC_WINNT_AUTH_IDENTITY_OPAQUE pInputAuthIdentity, PSEC_WINNT_AUTH_IDENTITY_OPAQUE *ppAuthIdentity, _Inout_opt_ int *pfSave, _In_ unsigned long dwFlags)
+fn	SspiPrepareForCredRead	dll=secur32 x86=16	SECURITY_STATUS __stdcall SspiPrepareForCredRead(_In_ PSEC_WINNT_AUTH_IDENTITY_OPAQUE AuthIdentity, _In_ PCWSTR pszTargetName, _Out_ PULONG pCredmanCredentialType, PCWSTR *ppszCredmanTargetName)
+fn	SspiPrepareForCredWrite	dll=secur32 x86=28	SECURITY_STATUS __stdcall SspiPrepareForCredWrite(_In_ PSEC_WINNT_AUTH_IDENTITY_OPAQUE AuthIdentity, _In_opt_ PCWSTR pszTargetName, _Out_ PULONG pCredmanCredentialType, PCWSTR *ppszCredmanTargetName, PCWSTR *ppszCredmanUserName, PUCHAR *ppCredentialBlob, _Out_ PULONG pCredentialBlobSize)
+fn	SspiEncryptAuthIdentity	dll=secur32 x86=4	SECURITY_STATUS __stdcall SspiEncryptAuthIdentity(_Inout_ PSEC_WINNT_AUTH_IDENTITY_OPAQUE AuthData)
+fn	SspiEncryptAuthIdentityEx	dll=sspicli x86=8	SECURITY_STATUS __stdcall SspiEncryptAuthIdentityEx(_In_ ULONG Options, _Inout_ PSEC_WINNT_AUTH_IDENTITY_OPAQUE AuthData)
+fn	SspiDecryptAuthIdentity	dll=secur32 x86=4	SECURITY_STATUS __stdcall SspiDecryptAuthIdentity(_Inout_ PSEC_WINNT_AUTH_IDENTITY_OPAQUE EncryptedAuthData)
+fn	SspiDecryptAuthIdentityEx	dll=sspicli x86=8	SECURITY_STATUS __stdcall SspiDecryptAuthIdentityEx(_In_ ULONG Options, _Inout_ PSEC_WINNT_AUTH_IDENTITY_OPAQUE EncryptedAuthData)
+fn	SspiIsAuthIdentityEncrypted	dll=secur32 x86=4	BOOLEAN __stdcall SspiIsAuthIdentityEncrypted(_In_ PSEC_WINNT_AUTH_IDENTITY_OPAQUE EncryptedAuthData)
+fn	SspiEncodeAuthIdentityAsStrings	dll=secur32 x86=16	SECURITY_STATUS __stdcall SspiEncodeAuthIdentityAsStrings(_In_ PSEC_WINNT_AUTH_IDENTITY_OPAQUE pAuthIdentity, PCWSTR *ppszUserName, PCWSTR *ppszDomainName, PCWSTR *ppszPackedCredentialsString)
+fn	SspiValidateAuthIdentity	dll=secur32 x86=4	SECURITY_STATUS __stdcall SspiValidateAuthIdentity(_In_ PSEC_WINNT_AUTH_IDENTITY_OPAQUE AuthData)
+fn	SspiCopyAuthIdentity	dll=secur32 x86=8	SECURITY_STATUS __stdcall SspiCopyAuthIdentity(_In_ PSEC_WINNT_AUTH_IDENTITY_OPAQUE AuthData, PSEC_WINNT_AUTH_IDENTITY_OPAQUE *AuthDataCopy)
+fn	SspiFreeAuthIdentity	dll=secur32 x86=4	void __stdcall SspiFreeAuthIdentity(_In_opt_ _SA_annotes3(SAL_name, "__drv_freesMem", "", "2") _GrouP_(_Post_ _SA_annotes1(SAL_NeedsRelease, __no) _SAL_nop_impl_) PSEC_WINNT_AUTH_IDENTITY_OPAQUE AuthData)
+fn	SspiZeroAuthIdentity	dll=secur32 x86=4	void __stdcall SspiZeroAuthIdentity(_In_opt_ PSEC_WINNT_AUTH_IDENTITY_OPAQUE AuthData)
+fn	SspiLocalFree	dll=secur32 x86=4	void __stdcall SspiLocalFree(_In_opt_ PVOID DataBuffer)
+fn	SspiEncodeStringsAsAuthIdentity	dll=secur32 x86=16	SECURITY_STATUS __stdcall SspiEncodeStringsAsAuthIdentity(_In_opt_ PCWSTR pszUserName, _In_opt_ PCWSTR pszDomainName, _In_opt_ PCWSTR pszPackedCredentialsString, PSEC_WINNT_AUTH_IDENTITY_OPAQUE *ppAuthIdentity)
+fn	SspiCompareAuthIdentities	dll=secur32 x86=16	SECURITY_STATUS __stdcall SspiCompareAuthIdentities(_In_opt_ PSEC_WINNT_AUTH_IDENTITY_OPAQUE AuthIdentity1, _In_opt_ PSEC_WINNT_AUTH_IDENTITY_OPAQUE AuthIdentity2, _Out_opt_ PBOOLEAN SameSuppliedUser, _Out_opt_ PBOOLEAN SameSuppliedIdentity)
+fn	SspiMarshalAuthIdentity	dll=secur32 x86=12	SECURITY_STATUS __stdcall SspiMarshalAuthIdentity(_In_ PSEC_WINNT_AUTH_IDENTITY_OPAQUE AuthIdentity, _Out_ unsigned long *AuthIdentityLength, char **AuthIdentityByteArray)
+fn	SspiUnmarshalAuthIdentity	dll=secur32 x86=12	SECURITY_STATUS __stdcall SspiUnmarshalAuthIdentity(_In_ unsigned long AuthIdentityLength, _In_reads_bytes_(AuthIdentityLength) char *AuthIdentityByteArray, PSEC_WINNT_AUTH_IDENTITY_OPAQUE *ppAuthIdentity)
+fn	SspiIsPromptingNeeded	dll=credui x86=4	BOOLEAN __stdcall SspiIsPromptingNeeded(_In_ unsigned long ErrorOrNtStatus)
+fn	SspiGetTargetHostName	dll=secur32 x86=8	SECURITY_STATUS __stdcall SspiGetTargetHostName(_In_ PCWSTR pszTargetName, PWSTR *pszHostName)
+fn	SspiExcludePackage	dll=secur32 x86=12	SECURITY_STATUS __stdcall SspiExcludePackage(_In_opt_ PSEC_WINNT_AUTH_IDENTITY_OPAQUE AuthIdentity, _In_ PCWSTR pszPackageName, PSEC_WINNT_AUTH_IDENTITY_OPAQUE *ppNewAuthIdentity)
+fn	SspiSetChannelBindingFlags	dll=sspicli x86=8	SECURITY_STATUS __stdcall SspiSetChannelBindingFlags(_Inout_ SecPkgContext_Bindings *pBindings, unsigned long flags)
+fn	AddSecurityPackageA	dll=secur32 x86=8	SECURITY_STATUS __stdcall AddSecurityPackageA(_In_ LPSTR pszPackageName, _In_opt_ PSECURITY_PACKAGE_OPTIONS pOptions)
+fn	AddSecurityPackageW	dll=secur32 x86=8	SECURITY_STATUS __stdcall AddSecurityPackageW(_In_ LPWSTR pszPackageName, _In_opt_ PSECURITY_PACKAGE_OPTIONS pOptions)
+fn	DeleteSecurityPackageA	dll=secur32 x86=4	SECURITY_STATUS __stdcall DeleteSecurityPackageA(_In_ LPSTR pszPackageName)
+fn	DeleteSecurityPackageW	dll=secur32 x86=4	SECURITY_STATUS __stdcall DeleteSecurityPackageW(_In_ LPWSTR pszPackageName)
+type	SEC_WCHAR		typedef WCHAR SEC_WCHAR
+type	SEC_CHAR		typedef CHAR SEC_CHAR
+type	PCredHandle		typedef PSecHandle PCredHandle
+type	PCtxtHandle		typedef PSecHandle PCtxtHandle
+type	_SECURITY_INTEGER,SECURITY_INTEGER,PSECURITY_INTEGER		typedef LARGE_INTEGER _SECURITY_INTEGER, SECURITY_INTEGER, *PSECURITY_INTEGER
+type	PTimeStamp		typedef SECURITY_INTEGER *PTimeStamp
+type	SecPkgInfoW,PSecPkgInfoW		typedef struct _SecPkgInfoW { unsigned long fCapabilities; unsigned short wVersion; unsigned short wRPCID; unsigned long cbMaxToken; SEC_WCHAR *Name; SEC_WCHAR *Comment; } SecPkgInfoW, *PSecPkgInfoW
+type	SecPkgInfoA,PSecPkgInfoA		typedef struct _SecPkgInfoA { unsigned long fCapabilities; unsigned short wVersion; unsigned short wRPCID; unsigned long cbMaxToken; SEC_CHAR *Name; SEC_CHAR *Comment; } SecPkgInfoA, *PSecPkgInfoA
+type	SecBuffer,PSecBuffer		typedef struct _SecBuffer { unsigned long cbBuffer; unsigned long BufferType; _Field_size_bytes_(cbBuffer) void *pvBuffer; } SecBuffer, *PSecBuffer
+type	SecBufferDesc,PSecBufferDesc		typedef struct _SecBufferDesc { unsigned long ulVersion; unsigned long cBuffers; _Field_size_(cBuffers) PSecBuffer pBuffers; } SecBufferDesc, *PSecBufferDesc
+type	SEC_CHANNEL_BINDINGS,PSEC_CHANNEL_BINDINGS		typedef struct _SEC_CHANNEL_BINDINGS { unsigned long dwInitiatorAddrType; unsigned long cbInitiatorLength; unsigned long dwInitiatorOffset; unsigned long dwAcceptorAddrType; unsigned long cbAcceptorLength; unsigned long dwAcceptorOffset; unsigned long cbApplicationDataLength; unsigned long dwApplicationDataOffset; } SEC_CHANNEL_BINDINGS, *PSEC_CHANNEL_BINDINGS
+type	SecPkgContext_Bindings,PSecPkgContext_Bindings		typedef struct _SecPkgContext_Bindings { unsigned long BindingsLength; _Field_size_bytes_(BindingsLength) SEC_CHANNEL_BINDINGS *Bindings; } SecPkgContext_Bindings, *PSecPkgContext_Bindings
+type	SEC_GET_KEY_FN		typedef void(__stdcall *SEC_GET_KEY_FN)(void *Arg, void *Principal, unsigned long KeyVer, void **Key, SECURITY_STATUS *Status)
+type	ACQUIRE_CREDENTIALS_HANDLE_FN_W		typedef SECURITY_STATUS(__stdcall *ACQUIRE_CREDENTIALS_HANDLE_FN_W)(SEC_WCHAR *, SEC_WCHAR *, unsigned long, void *, void *, SEC_GET_KEY_FN, void *, PCredHandle, PTimeStamp)
+type	ACQUIRE_CREDENTIALS_HANDLE_FN_A		typedef SECURITY_STATUS(__stdcall *ACQUIRE_CREDENTIALS_HANDLE_FN_A)(SEC_CHAR *, SEC_CHAR *, unsigned long, void *, void *, SEC_GET_KEY_FN, void *, PCredHandle, PTimeStamp)
+type	FREE_CREDENTIALS_HANDLE_FN		typedef SECURITY_STATUS(__stdcall *FREE_CREDENTIALS_HANDLE_FN)(PCredHandle)
+type	ADD_CREDENTIALS_FN_W		typedef SECURITY_STATUS(__stdcall *ADD_CREDENTIALS_FN_W)(PCredHandle, SEC_WCHAR *, SEC_WCHAR *, unsigned long, void *, SEC_GET_KEY_FN, void *, PTimeStamp)
+type	ADD_CREDENTIALS_FN_A		typedef SECURITY_STATUS(__stdcall *ADD_CREDENTIALS_FN_A)(PCredHandle, SEC_CHAR *, SEC_CHAR *, unsigned long, void *, SEC_GET_KEY_FN, void *, PTimeStamp)
+type	CHANGE_PASSWORD_FN_W		typedef SECURITY_STATUS(__stdcall *CHANGE_PASSWORD_FN_W)(SEC_WCHAR *, SEC_WCHAR *, SEC_WCHAR *, SEC_WCHAR *, SEC_WCHAR *, BOOLEAN, unsigned long, PSecBufferDesc)
+type	CHANGE_PASSWORD_FN_A		typedef SECURITY_STATUS(__stdcall *CHANGE_PASSWORD_FN_A)(SEC_CHAR *, SEC_CHAR *, SEC_CHAR *, SEC_CHAR *, SEC_CHAR *, BOOLEAN, unsigned long, PSecBufferDesc)
+type	INITIALIZE_SECURITY_CONTEXT_FN_W		typedef SECURITY_STATUS(__stdcall *INITIALIZE_SECURITY_CONTEXT_FN_W)(PCredHandle, PCtxtHandle, SEC_WCHAR *, unsigned long, unsigned long, unsigned long, PSecBufferDesc, unsigned long, PCtxtHandle, PSecBufferDesc, unsigned long *, PTimeStamp)
+type	INITIALIZE_SECURITY_CONTEXT_FN_A		typedef SECURITY_STATUS(__stdcall *INITIALIZE_SECURITY_CONTEXT_FN_A)(PCredHandle, PCtxtHandle, SEC_CHAR *, unsigned long, unsigned long, unsigned long, PSecBufferDesc, unsigned long, PCtxtHandle, PSecBufferDesc, unsigned long *, PTimeStamp)
+type	ACCEPT_SECURITY_CONTEXT_FN		typedef SECURITY_STATUS(__stdcall *ACCEPT_SECURITY_CONTEXT_FN)(PCredHandle, PCtxtHandle, PSecBufferDesc, unsigned long, unsigned long, PCtxtHandle, PSecBufferDesc, unsigned long *, PTimeStamp)
+type	COMPLETE_AUTH_TOKEN_FN		typedef SECURITY_STATUS(__stdcall *COMPLETE_AUTH_TOKEN_FN)(PCtxtHandle, PSecBufferDesc)
+type	IMPERSONATE_SECURITY_CONTEXT_FN		typedef SECURITY_STATUS(__stdcall *IMPERSONATE_SECURITY_CONTEXT_FN)(PCtxtHandle)
+type	REVERT_SECURITY_CONTEXT_FN		typedef SECURITY_STATUS(__stdcall *REVERT_SECURITY_CONTEXT_FN)(PCtxtHandle)
+type	QUERY_SECURITY_CONTEXT_TOKEN_FN		typedef SECURITY_STATUS(__stdcall *QUERY_SECURITY_CONTEXT_TOKEN_FN)(PCtxtHandle, void **)
+type	DELETE_SECURITY_CONTEXT_FN		typedef SECURITY_STATUS(__stdcall *DELETE_SECURITY_CONTEXT_FN)(PCtxtHandle)
+type	APPLY_CONTROL_TOKEN_FN		typedef SECURITY_STATUS(__stdcall *APPLY_CONTROL_TOKEN_FN)(PCtxtHandle, PSecBufferDesc)
+type	QUERY_CONTEXT_ATTRIBUTES_FN_W		typedef SECURITY_STATUS(__stdcall *QUERY_CONTEXT_ATTRIBUTES_FN_W)(PCtxtHandle, unsigned long, void *)
+type	QUERY_CONTEXT_ATTRIBUTES_EX_FN_W		typedef SECURITY_STATUS(__stdcall *QUERY_CONTEXT_ATTRIBUTES_EX_FN_W)(PCtxtHandle, unsigned long, void *, unsigned long)
+type	QUERY_CONTEXT_ATTRIBUTES_FN_A		typedef SECURITY_STATUS(__stdcall *QUERY_CONTEXT_ATTRIBUTES_FN_A)(PCtxtHandle, unsigned long, void *)
+type	QUERY_CONTEXT_ATTRIBUTES_EX_FN_A		typedef SECURITY_STATUS(__stdcall *QUERY_CONTEXT_ATTRIBUTES_EX_FN_A)(PCtxtHandle, unsigned long, void *, unsigned long)
+type	SET_CONTEXT_ATTRIBUTES_FN_W		typedef SECURITY_STATUS(__stdcall *SET_CONTEXT_ATTRIBUTES_FN_W)(PCtxtHandle, unsigned long, void *, unsigned long)
+type	SET_CONTEXT_ATTRIBUTES_FN_A		typedef SECURITY_STATUS(__stdcall *SET_CONTEXT_ATTRIBUTES_FN_A)(PCtxtHandle, unsigned long, void *, unsigned long)
+type	QUERY_CREDENTIALS_ATTRIBUTES_FN_W		typedef SECURITY_STATUS(__stdcall *QUERY_CREDENTIALS_ATTRIBUTES_FN_W)(PCredHandle, unsigned long, void *)
+type	QUERY_CREDENTIALS_ATTRIBUTES_EX_FN_W		typedef SECURITY_STATUS(__stdcall *QUERY_CREDENTIALS_ATTRIBUTES_EX_FN_W)(PCredHandle, unsigned long, void *, unsigned long)
+type	QUERY_CREDENTIALS_ATTRIBUTES_FN_A		typedef SECURITY_STATUS(__stdcall *QUERY_CREDENTIALS_ATTRIBUTES_FN_A)(PCredHandle, unsigned long, void *)
+type	QUERY_CREDENTIALS_ATTRIBUTES_EX_FN_A		typedef SECURITY_STATUS(__stdcall *QUERY_CREDENTIALS_ATTRIBUTES_EX_FN_A)(PCredHandle, unsigned long, void *, unsigned long)
+type	SET_CREDENTIALS_ATTRIBUTES_FN_W		typedef SECURITY_STATUS(__stdcall *SET_CREDENTIALS_ATTRIBUTES_FN_W)(PCredHandle, unsigned long, void *, unsigned long)
+type	SET_CREDENTIALS_ATTRIBUTES_FN_A		typedef SECURITY_STATUS(__stdcall *SET_CREDENTIALS_ATTRIBUTES_FN_A)(PCredHandle, unsigned long, void *, unsigned long)
+type	FREE_CONTEXT_BUFFER_FN		typedef SECURITY_STATUS(__stdcall *FREE_CONTEXT_BUFFER_FN)(_Inout_ PVOID)
+type	MAKE_SIGNATURE_FN		typedef SECURITY_STATUS(__stdcall *MAKE_SIGNATURE_FN)(PCtxtHandle, unsigned long, PSecBufferDesc, unsigned long)
+type	VERIFY_SIGNATURE_FN		typedef SECURITY_STATUS(__stdcall *VERIFY_SIGNATURE_FN)(PCtxtHandle, PSecBufferDesc, unsigned long, unsigned long *)
+type	ENCRYPT_MESSAGE_FN		typedef SECURITY_STATUS(__stdcall *ENCRYPT_MESSAGE_FN)(PCtxtHandle, unsigned long, PSecBufferDesc, unsigned long)
+type	DECRYPT_MESSAGE_FN		typedef SECURITY_STATUS(__stdcall *DECRYPT_MESSAGE_FN)(PCtxtHandle, PSecBufferDesc, unsigned long, unsigned long *)
+type	ENUMERATE_SECURITY_PACKAGES_FN_W		typedef SECURITY_STATUS(__stdcall *ENUMERATE_SECURITY_PACKAGES_FN_W)(unsigned long *, PSecPkgInfoW *)
+type	ENUMERATE_SECURITY_PACKAGES_FN_A		typedef SECURITY_STATUS(__stdcall *ENUMERATE_SECURITY_PACKAGES_FN_A)(unsigned long *, PSecPkgInfoA *)
+type	QUERY_SECURITY_PACKAGE_INFO_FN_W		typedef SECURITY_STATUS(__stdcall *QUERY_SECURITY_PACKAGE_INFO_FN_W)(SEC_WCHAR *, PSecPkgInfoW *)
+type	QUERY_SECURITY_PACKAGE_INFO_FN_A		typedef SECURITY_STATUS(__stdcall *QUERY_SECURITY_PACKAGE_INFO_FN_A)(SEC_CHAR *, PSecPkgInfoA *)
+type	EXPORT_SECURITY_CONTEXT_FN		typedef SECURITY_STATUS(__stdcall *EXPORT_SECURITY_CONTEXT_FN)(PCtxtHandle, ULONG, PSecBuffer, void **)
+type	IMPORT_SECURITY_CONTEXT_FN_W		typedef SECURITY_STATUS(__stdcall *IMPORT_SECURITY_CONTEXT_FN_W)(SEC_WCHAR *, PSecBuffer, void *, PCtxtHandle)
+type	IMPORT_SECURITY_CONTEXT_FN_A		typedef SECURITY_STATUS(__stdcall *IMPORT_SECURITY_CONTEXT_FN_A)(SEC_CHAR *, PSecBuffer, void *, PCtxtHandle)
+type	SecurityFunctionTableW,PSecurityFunctionTableW		typedef struct _SECURITY_FUNCTION_TABLE_W { unsigned long dwVersion; ENUMERATE_SECURITY_PACKAGES_FN_W EnumerateSecurityPackagesW; QUERY_CREDENTIALS_ATTRIBUTES_FN_W QueryCredentialsAttributesW; ACQUIRE_CREDENTIALS_HANDLE_FN_W AcquireCredentialsHandleW; FREE_CREDENTIALS_HANDLE_FN FreeCredentialsHandle; void *Reserved2; INITIALIZE_SECURITY_CONTEXT_FN_W InitializeSecurityContextW; ACCEPT_SECURITY_CONTEXT_FN AcceptSecurityContext; COMPLETE_AUTH_TOKEN_FN CompleteAuthToken; DELETE_SECURITY_CONTEXT_FN DeleteSecurityContext; APPLY_CONTROL_TOKEN_FN ApplyControlToken; QUERY_CONTEXT_ATTRIBUTES_FN_W QueryContextAttributesW; IMPERSONATE_SECURITY_CONTEXT_FN ImpersonateSecurityContext; REVERT_SECURITY_CONTEXT_FN RevertSecurityContext; MAKE_SIGNATURE_FN MakeSignature; VERIFY_SIGNATURE_FN VerifySignature; FREE_CONTEXT_BUFFER_FN FreeContextBuffer; QUERY_SECURITY_PACKAGE_INFO_FN_W QuerySecurityPackageInfoW; void *Reserved3; void *Reserved4; EXPORT_SECURITY_CONTEXT_FN ExportSecurityContext; IMPORT_SECURITY_CONTEXT_FN_W ImportSecurityContextW; ADD_CREDENTIALS_FN_W AddCredentialsW; void *Reserved8; QUERY_SECURITY_CONTEXT_TOKEN_FN QuerySecurityContextToken; ENCRYPT_MESSAGE_FN EncryptMessage; DECRYPT_MESSAGE_FN DecryptMessage; SET_CONTEXT_ATTRIBUTES_FN_W SetContextAttributesW; SET_CREDENTIALS_ATTRIBUTES_FN_W SetCredentialsAttributesW; CHANGE_PASSWORD_FN_W ChangeAccountPasswordW; QUERY_CONTEXT_ATTRIBUTES_EX_FN_W QueryContextAttributesExW; QUERY_CREDENTIALS_ATTRIBUTES_EX_FN_W QueryCredentialsAttributesExW; } SecurityFunctionTableW, *PSecurityFunctionTableW
+type	SecurityFunctionTableA,PSecurityFunctionTableA		typedef struct _SECURITY_FUNCTION_TABLE_A { unsigned long dwVersion; ENUMERATE_SECURITY_PACKAGES_FN_A EnumerateSecurityPackagesA; QUERY_CREDENTIALS_ATTRIBUTES_FN_A QueryCredentialsAttributesA; ACQUIRE_CREDENTIALS_HANDLE_FN_A AcquireCredentialsHandleA; FREE_CREDENTIALS_HANDLE_FN FreeCredentialsHandle; void *Reserved2; INITIALIZE_SECURITY_CONTEXT_FN_A InitializeSecurityContextA; ACCEPT_SECURITY_CONTEXT_FN AcceptSecurityContext; COMPLETE_AUTH_TOKEN_FN CompleteAuthToken; DELETE_SECURITY_CONTEXT_FN DeleteSecurityContext; APPLY_CONTROL_TOKEN_FN ApplyControlToken; QUERY_CONTEXT_ATTRIBUTES_FN_A QueryContextAttributesA; IMPERSONATE_SECURITY_CONTEXT_FN ImpersonateSecurityContext; REVERT_SECURITY_CONTEXT_FN RevertSecurityContext; MAKE_SIGNATURE_FN MakeSignature; VERIFY_SIGNATURE_FN VerifySignature; FREE_CONTEXT_BUFFER_FN FreeContextBuffer; QUERY_SECURITY_PACKAGE_INFO_FN_A QuerySecurityPackageInfoA; void *Reserved3; void *Reserved4; EXPORT_SECURITY_CONTEXT_FN ExportSecurityContext; IMPORT_SECURITY_CONTEXT_FN_A ImportSecurityContextA; ADD_CREDENTIALS_FN_A AddCredentialsA; void *Reserved8; QUERY_SECURITY_CONTEXT_TOKEN_FN QuerySecurityContextToken; ENCRYPT_MESSAGE_FN EncryptMessage; DECRYPT_MESSAGE_FN DecryptMessage; SET_CONTEXT_ATTRIBUTES_FN_A SetContextAttributesA; SET_CREDENTIALS_ATTRIBUTES_FN_A SetCredentialsAttributesA; CHANGE_PASSWORD_FN_A ChangeAccountPasswordA; QUERY_CONTEXT_ATTRIBUTES_EX_FN_A QueryContextAttributesExA; QUERY_CREDENTIALS_ATTRIBUTES_EX_FN_A QueryCredentialsAttributesExA; } SecurityFunctionTableA, *PSecurityFunctionTableA
+type	PSEC_WINNT_AUTH_IDENTITY_OPAQUE		typedef PVOID PSEC_WINNT_AUTH_IDENTITY_OPAQUE
+type	SECURITY_PACKAGE_OPTIONS,PSECURITY_PACKAGE_OPTIONS		typedef struct _SECURITY_PACKAGE_OPTIONS { unsigned long Size; unsigned long Type; unsigned long Flags; unsigned long SignatureSize; void *Signature; } SECURITY_PACKAGE_OPTIONS, *PSECURITY_PACKAGE_OPTIONS
+const	ISSP_LEVEL	32
+const	ISSP_MODE	1
+const	SECPKG_FLAG_INTEGRITY	1
+const	SECPKG_FLAG_PRIVACY	2
+const	SECPKG_FLAG_TOKEN_ONLY	4
+const	SECPKG_FLAG_DATAGRAM	8
+const	SECPKG_FLAG_CONNECTION	16
+const	SECPKG_FLAG_MULTI_REQUIRED	32
+const	SECPKG_FLAG_CLIENT_ONLY	64
+const	SECPKG_FLAG_EXTENDED_ERROR	128
+const	SECPKG_FLAG_IMPERSONATION	256
+const	SECPKG_FLAG_ACCEPT_WIN32_NAME	512
+const	SECPKG_FLAG_STREAM	1024
+const	SECPKG_FLAG_NEGOTIABLE	2048
+const	SECPKG_FLAG_GSS_COMPATIBLE	4096
+const	SECPKG_FLAG_LOGON	8192
+const	SECPKG_FLAG_ASCII_BUFFERS	16384
+const	SECPKG_FLAG_FRAGMENT	32768
+const	SECPKG_FLAG_MUTUAL_AUTH	65536
+const	SECPKG_FLAG_DELEGATION	131072
+const	SECPKG_FLAG_READONLY_WITH_CHECKSUM	262144
+const	SECPKG_FLAG_RESTRICTED_TOKENS	524288
+const	SECPKG_FLAG_NEGO_EXTENDER	1048576
+const	SECPKG_FLAG_NEGOTIABLE2	2097152
+const	SECPKG_FLAG_APPCONTAINER_PASSTHROUGH	4194304
+const	SECPKG_FLAG_APPCONTAINER_CHECKS	8388608
+const	SECPKG_FLAG_CREDENTIAL_ISOLATION_ENABLED	16777216
+const	SECPKG_FLAG_APPLY_LOOPBACK	33554432
+const	SECPKG_ID_NONE	65535
+const	SECPKG_CALLFLAGS_APPCONTAINER	1
+const	SECPKG_CALLFLAGS_APPCONTAINER_AUTHCAPABLE	2
+const	SECPKG_CALLFLAGS_FORCE_SUPPLIED	4
+const	SECPKG_CALLFLAGS_APPCONTAINER_UPNCAPABLE	8
+const	SECBUFFER_VERSION	0
+const	SECBUFFER_EMPTY	0
+const	SECBUFFER_DATA	1
+const	SECBUFFER_TOKEN	2
+const	SECBUFFER_PKG_PARAMS	3
+const	SECBUFFER_MISSING	4
+const	SECBUFFER_EXTRA	5
+const	SECBUFFER_STREAM_TRAILER	6
+const	SECBUFFER_STREAM_HEADER	7
+const	SECBUFFER_NEGOTIATION_INFO	8
+const	SECBUFFER_PADDING	9
+const	SECBUFFER_STREAM	10
+const	SECBUFFER_MECHLIST	11
+const	SECBUFFER_MECHLIST_SIGNATURE	12
+const	SECBUFFER_TARGET	13
+const	SECBUFFER_CHANNEL_BINDINGS	14
+const	SECBUFFER_CHANGE_PASS_RESPONSE	15
+const	SECBUFFER_TARGET_HOST	16
+const	SECBUFFER_ALERT	17
+const	SECBUFFER_APPLICATION_PROTOCOLS	18
+const	SECBUFFER_SRTP_PROTECTION_PROFILES	19
+const	SECBUFFER_SRTP_MASTER_KEY_IDENTIFIER	20
+const	SECBUFFER_TOKEN_BINDING	21
+const	SECBUFFER_PRESHARED_KEY	22
+const	SECBUFFER_PRESHARED_KEY_IDENTITY	23
+const	SECBUFFER_DTLS_MTU	24
+const	SECBUFFER_SEND_GENERIC_TLS_EXTENSION	25
+const	SECBUFFER_SUBSCRIBE_GENERIC_TLS_EXTENSION	26
+const	SECBUFFER_FLAGS	27
+const	SECBUFFER_TRAFFIC_SECRETS	28
+const	SECBUFFER_CERTIFICATE_REQUEST_CONTEXT	29
+const	SECBUFFER_CHANNEL_BINDINGS_RESULT	30
+const	SECBUFFER_APP_SESSION_STATE	31
+const	SECBUFFER_SESSION_TICKET	32
+const	SECBUFFER_ATTRMASK	4026531840
+const	SECBUFFER_READONLY	2147483648
+const	SECBUFFER_READONLY_WITH_CHECKSUM	268435456
+const	SECBUFFER_RESERVED	1610612736
+const	SEC_CHANNEL_BINDINGS_EX_MAGIC	1480933955
+const	SEC_CHANNEL_BINDINGS_AUDIT_BINDINGS	1
+const	SEC_CHANNEL_BINDINGS_VALID_FLAGS	1
+const	SEC_CHANNEL_BINDINGS_RESULT_CLIENT_SUPPORT	1
+const	SEC_CHANNEL_BINDINGS_RESULT_ABSENT	2
+const	SEC_CHANNEL_BINDINGS_RESULT_NOTVALID_MISMATCH	4
+const	SEC_CHANNEL_BINDINGS_RESULT_NOTVALID_MISSING	8
+const	SEC_CHANNEL_BINDINGS_RESULT_VALID_MATCHED	16
+const	SEC_CHANNEL_BINDINGS_RESULT_VALID_PROXY	32
+const	SEC_CHANNEL_BINDINGS_RESULT_VALID_MISSING	64
+const	SEC_CHANNEL_BINDINGS_RESULT_VALID	112
+const	SEC_CHANNEL_BINDINGS_RESULT_NOTVALID	12
+const	SECURITY_NATIVE_DREP	16
+const	SECURITY_NETWORK_DREP	0
+const	SECPKG_CRED_INBOUND	1
+const	SECPKG_CRED_OUTBOUND	2
+const	SECPKG_CRED_BOTH	3
+const	SECPKG_CRED_DEFAULT	4
+const	SECPKG_CRED_RESERVED	4026531840
+const	SECPKG_CRED_AUTOLOGON_RESTRICTED	16
+const	SECPKG_CRED_PROCESS_POLICY_ONLY	32
+const	SECPKG_CRED_KERB_ANCHOR_DS_VERSION	64
+const	ISC_REQ_DELEGATE	1
+const	ISC_REQ_MUTUAL_AUTH	2
+const	ISC_REQ_REPLAY_DETECT	4
+const	ISC_REQ_SEQUENCE_DETECT	8
+const	ISC_REQ_CONFIDENTIALITY	16
+const	ISC_REQ_USE_SESSION_KEY	32
+const	ISC_REQ_PROMPT_FOR_CREDS	64
+const	ISC_REQ_USE_SUPPLIED_CREDS	128
+const	ISC_REQ_ALLOCATE_MEMORY	256
+const	ISC_REQ_USE_DCE_STYLE	512
+const	ISC_REQ_DATAGRAM	1024
+const	ISC_REQ_CONNECTION	2048
+const	ISC_REQ_CALL_LEVEL	4096
+const	ISC_REQ_FRAGMENT_SUPPLIED	8192
+const	ISC_REQ_EXTENDED_ERROR	16384
+const	ISC_REQ_STREAM	32768
+const	ISC_REQ_INTEGRITY	65536
+const	ISC_REQ_IDENTIFY	131072
+const	ISC_REQ_NULL_SESSION	262144
+const	ISC_REQ_MANUAL_CRED_VALIDATION	524288
+const	ISC_REQ_RESERVED1	1048576
+const	ISC_REQ_FRAGMENT_TO_FIT	2097152
+const	ISC_REQ_FORWARD_CREDENTIALS	4194304
+const	ISC_REQ_NO_INTEGRITY	8388608
+const	ISC_REQ_USE_HTTP_STYLE	16777216
+const	ISC_REQ_UNVERIFIED_TARGET_NAME	536870912
+const	ISC_REQ_CONFIDENTIALITY_ONLY	1073741824
+const	ISC_REQ_MESSAGES	4294967296
+const	ISC_REQ_DEFERRED_CRED_VALIDATION	8589934592
+const	ISC_REQ_NO_POST_HANDSHAKE_AUTH	17179869184
+const	ISC_REQ_REUSE_SESSION_TICKETS	34359738368
+const	ISC_REQ_EXPLICIT_SESSION	68719476736
+const	ISC_RET_DELEGATE	1
+const	ISC_RET_MUTUAL_AUTH	2
+const	ISC_RET_REPLAY_DETECT	4
+const	ISC_RET_SEQUENCE_DETECT	8
+const	ISC_RET_CONFIDENTIALITY	16
+const	ISC_RET_USE_SESSION_KEY	32
+const	ISC_RET_USED_COLLECTED_CREDS	64
+const	ISC_RET_USED_SUPPLIED_CREDS	128
+const	ISC_RET_ALLOCATED_MEMORY	256
+const	ISC_RET_USED_DCE_STYLE	512
+const	ISC_RET_DATAGRAM	1024
+const	ISC_RET_CONNECTION	2048
+const	ISC_RET_INTERMEDIATE_RETURN	4096
+const	ISC_RET_CALL_LEVEL	8192
+const	ISC_RET_EXTENDED_ERROR	16384
+const	ISC_RET_STREAM	32768
+const	ISC_RET_INTEGRITY	65536
+const	ISC_RET_IDENTIFY	131072
+const	ISC_RET_NULL_SESSION	262144
+const	ISC_RET_MANUAL_CRED_VALIDATION	524288
+const	ISC_RET_RESERVED1	1048576
+const	ISC_RET_FRAGMENT_ONLY	2097152
+const	ISC_RET_FORWARD_CREDENTIALS	4194304
+const	ISC_RET_USED_HTTP_STYLE	16777216
+const	ISC_RET_NO_ADDITIONAL_TOKEN	33554432
+const	ISC_RET_REAUTHENTICATION	134217728
+const	ISC_RET_CONFIDENTIALITY_ONLY	1073741824
+const	ISC_RET_MESSAGES	4294967296
+const	ISC_RET_DEFERRED_CRED_VALIDATION	8589934592
+const	ISC_RET_NO_POST_HANDSHAKE_AUTH	17179869184
+const	ISC_RET_REUSE_SESSION_TICKETS	34359738368
+const	ISC_RET_EXPLICIT_SESSION	68719476736
+const	ASC_REQ_DELEGATE	1
+const	ASC_REQ_MUTUAL_AUTH	2
+const	ASC_REQ_REPLAY_DETECT	4
+const	ASC_REQ_SEQUENCE_DETECT	8
+const	ASC_REQ_CONFIDENTIALITY	16
+const	ASC_REQ_USE_SESSION_KEY	32
+const	ASC_REQ_SESSION_TICKET	64
+const	ASC_REQ_ALLOCATE_MEMORY	256
+const	ASC_REQ_USE_DCE_STYLE	512
+const	ASC_REQ_DATAGRAM	1024
+const	ASC_REQ_CONNECTION	2048
+const	ASC_REQ_CALL_LEVEL	4096
+const	ASC_REQ_FRAGMENT_SUPPLIED	8192
+const	ASC_REQ_EXTENDED_ERROR	32768
+const	ASC_REQ_STREAM	65536
+const	ASC_REQ_INTEGRITY	131072
+const	ASC_REQ_LICENSING	262144
+const	ASC_REQ_IDENTIFY	524288
+const	ASC_REQ_ALLOW_NULL_SESSION	1048576
+const	ASC_REQ_ALLOW_NON_USER_LOGONS	2097152
+const	ASC_REQ_ALLOW_CONTEXT_REPLAY	4194304
+const	ASC_REQ_FRAGMENT_TO_FIT	8388608
+const	ASC_REQ_NO_TOKEN	16777216
+const	ASC_REQ_PROXY_BINDINGS	67108864
+const	ASC_REQ_ALLOW_MISSING_BINDINGS	268435456
+const	ASC_REQ_MESSAGES	4294967296
+const	ASC_REQ_EXPLICIT_SESSION	68719476736
+const	ASC_RET_DELEGATE	1
+const	ASC_RET_MUTUAL_AUTH	2
+const	ASC_RET_REPLAY_DETECT	4
+const	ASC_RET_SEQUENCE_DETECT	8
+const	ASC_RET_CONFIDENTIALITY	16
+const	ASC_RET_USE_SESSION_KEY	32
+const	ASC_RET_SESSION_TICKET	64
+const	ASC_RET_ALLOCATED_MEMORY	256
+const	ASC_RET_USED_DCE_STYLE	512
+const	ASC_RET_DATAGRAM	1024
+const	ASC_RET_CONNECTION	2048
+const	ASC_RET_CALL_LEVEL	8192
+const	ASC_RET_THIRD_LEG_FAILED	16384
+const	ASC_RET_EXTENDED_ERROR	32768
+const	ASC_RET_STREAM	65536
+const	ASC_RET_INTEGRITY	131072
+const	ASC_RET_LICENSING	262144
+const	ASC_RET_IDENTIFY	524288
+const	ASC_RET_NULL_SESSION	1048576
+const	ASC_RET_ALLOW_NON_USER_LOGONS	2097152
+const	ASC_RET_ALLOW_CONTEXT_REPLAY	4194304
+const	ASC_RET_FRAGMENT_ONLY	8388608
+const	ASC_RET_NO_TOKEN	16777216
+const	ASC_RET_NO_ADDITIONAL_TOKEN	33554432
+const	ASC_RET_MESSAGES	4294967296
+const	ASC_RET_REUSE_SESSION_TICKETS	34359738368
+const	ASC_RET_EXPLICIT_SESSION	68719476736
+const	SECPKG_CRED_ATTR_NAMES	1
+const	SECPKG_CRED_ATTR_SSI_PROVIDER	2
+const	SECPKG_CRED_ATTR_KDC_PROXY_SETTINGS	3
+const	SECPKG_CRED_ATTR_KDC_NETWORK_SETTINGS	3
+const	SECPKG_CRED_ATTR_CERT	4
+const	SECPKG_CRED_ATTR_PAC_BYPASS	5
+const	KDC_PROXY_SETTINGS_V1	1
+const	KDC_NETWORK_SETTINGS_V2	2
+const	KDC_PROXY_SETTINGS_FLAGS_FORCEPROXY	1
+const	KDC_NETWORK_SETTINGS_FLAGS_FORCEPROXY	1
+const	KDC_NETWORK_SETTINGS_FLAGS_CONFIGURE_PROXY	2147483648
+const	KDC_NETWORK_SETTINGS_FLAGS_CONFIGURE_DISCOVERY	1073741824
+const	KDC_NETWORK_DISCOVERY_FLAGS_DS13_REQUIRED	2147483648
+const	SECPKG_ATTR_SIZES	0
+const	SECPKG_ATTR_NAMES	1
+const	SECPKG_ATTR_LIFESPAN	2
+const	SECPKG_ATTR_DCE_INFO	3
+const	SECPKG_ATTR_STREAM_SIZES	4
+const	SECPKG_ATTR_KEY_INFO	5
+const	SECPKG_ATTR_AUTHORITY	6
+const	SECPKG_ATTR_PROTO_INFO	7
+const	SECPKG_ATTR_PASSWORD_EXPIRY	8
+const	SECPKG_ATTR_SESSION_KEY	9
+const	SECPKG_ATTR_PACKAGE_INFO	10
+const	SECPKG_ATTR_USER_FLAGS	11
+const	SECPKG_ATTR_NEGOTIATION_INFO	12
+const	SECPKG_ATTR_NATIVE_NAMES	13
+const	SECPKG_ATTR_FLAGS	14
+const	SECPKG_ATTR_USE_VALIDATED	15
+const	SECPKG_ATTR_CREDENTIAL_NAME	16
+const	SECPKG_ATTR_TARGET_INFORMATION	17
+const	SECPKG_ATTR_ACCESS_TOKEN	18
+const	SECPKG_ATTR_TARGET	19
+const	SECPKG_ATTR_AUTHENTICATION_ID	20
+const	SECPKG_ATTR_LOGOFF_TIME	21
+const	SECPKG_ATTR_NEGO_KEYS	22
+const	SECPKG_ATTR_PROMPTING_NEEDED	24
+const	SECPKG_ATTR_UNIQUE_BINDINGS	25
+const	SECPKG_ATTR_ENDPOINT_BINDINGS	26
+const	SECPKG_ATTR_CLIENT_SPECIFIED_TARGET	27
+const	SECPKG_ATTR_LAST_CLIENT_TOKEN_STATUS	30
+const	SECPKG_ATTR_NEGO_PKG_INFO	31
+const	SECPKG_ATTR_NEGO_STATUS	32
+const	SECPKG_ATTR_CONTEXT_DELETED	33
+const	SECPKG_ATTR_DTLS_MTU	34
+const	SECPKG_ATTR_DATAGRAM_SIZES	4
+const	SECPKG_ATTR_SUBJECT_SECURITY_ATTRIBUTES	128
+const	SECPKG_ATTR_APPLICATION_PROTOCOL	35
+const	SECPKG_ATTR_NEGOTIATED_TLS_EXTENSIONS	36
+const	SECPKG_ATTR_IS_LOOPBACK	37
+const	SECPKG_ATTR_NEGO_INFO_FLAG_NO_KERBEROS	1
+const	SECPKG_ATTR_NEGO_INFO_FLAG_NO_NTLM	2
+const	SECPKG_NEGOTIATION_COMPLETE	0
+const	SECPKG_NEGOTIATION_OPTIMISTIC	1
+const	SECPKG_NEGOTIATION_IN_PROGRESS	2
+const	SECPKG_NEGOTIATION_DIRECT	3
+const	SECPKG_NEGOTIATION_TRY_MULTICRED	4
+const	MAX_PROTOCOL_ID_SIZE	255
+const	SECPKG_CONTEXT_EXPORT_RESET_NEW	1
+const	SECPKG_CONTEXT_EXPORT_DELETE_OLD	2
+const	SECPKG_CONTEXT_EXPORT_TO_KERNEL	4
+const	SECQOP_WRAP_NO_ENCRYPT	2147483649
+const	SECQOP_WRAP_OOB_DATA	1073741824
+const	SECURITY_SUPPORT_PROVIDER_INTERFACE_VERSION	1
+const	SECURITY_SUPPORT_PROVIDER_INTERFACE_VERSION_2	2
+const	SECURITY_SUPPORT_PROVIDER_INTERFACE_VERSION_3	3
+const	SECURITY_SUPPORT_PROVIDER_INTERFACE_VERSION_4	4
+const	SECURITY_SUPPORT_PROVIDER_INTERFACE_VERSION_5	5
+const	SASL_OPTION_SEND_SIZE	1
+const	SASL_OPTION_RECV_SIZE	2
+const	SASL_OPTION_AUTHZ_STRING	3
+const	SASL_OPTION_AUTHZ_PROCESSING	4
+const	SEC_WINNT_AUTH_IDENTITY_VERSION_2	513
+const	SEC_WINNT_AUTH_IDENTITY_VERSION	512
+const	SEC_WINNT_AUTH_IDENTITY_FLAGS_PROCESS_ENCRYPTED	16
+const	SEC_WINNT_AUTH_IDENTITY_FLAGS_SYSTEM_PROTECTED	32
+const	SEC_WINNT_AUTH_IDENTITY_FLAGS_USER_PROTECTED	64
+const	SEC_WINNT_AUTH_IDENTITY_FLAGS_SYSTEM_ENCRYPTED	128
+const	SEC_WINNT_AUTH_IDENTITY_FLAGS_RESERVED	65536
+const	SEC_WINNT_AUTH_IDENTITY_FLAGS_NULL_USER	131072
+const	SEC_WINNT_AUTH_IDENTITY_FLAGS_NULL_DOMAIN	262144
+const	SEC_WINNT_AUTH_IDENTITY_FLAGS_ID_PROVIDER	524288
+const	SEC_WINNT_AUTH_IDENTITY_FLAGS_SSPIPFC_USE_MASK	4278190080
+const	SEC_WINNT_AUTH_IDENTITY_FLAGS_SSPIPFC_CREDPROV_DO_NOT_SAVE	2147483648
+const	SEC_WINNT_AUTH_IDENTITY_FLAGS_SSPIPFC_SAVE_CRED_BY_CALLER	2147483648
+const	SEC_WINNT_AUTH_IDENTITY_FLAGS_SSPIPFC_SAVE_CRED_CHECKED	1073741824
+const	SEC_WINNT_AUTH_IDENTITY_FLAGS_SSPIPFC_NO_CHECKBOX	536870912
+const	SEC_WINNT_AUTH_IDENTITY_FLAGS_SSPIPFC_CREDPROV_DO_NOT_LOAD	268435456
+const	SEC_WINNT_AUTH_IDENTITY_FLAGS_VALID_SSPIPFC_FLAGS	4026531840
+const	SSPIPFC_CREDPROV_DO_NOT_SAVE	1
+const	SSPIPFC_SAVE_CRED_BY_CALLER	1
+const	SSPIPFC_NO_CHECKBOX	2
+const	SSPIPFC_CREDPROV_DO_NOT_LOAD	4
+const	SSPIPFC_USE_CREDUIBROKER	8
+const	SSPIPFC_VALID_FLAGS	15
+const	SEC_WINNT_AUTH_IDENTITY_ENCRYPT_SAME_LOGON	1
+const	SEC_WINNT_AUTH_IDENTITY_ENCRYPT_SAME_PROCESS	2
+const	SEC_WINNT_AUTH_IDENTITY_ENCRYPT_FOR_SYSTEM	4
+const	SEC_WINNT_AUTH_IDENTITY_MARSHALLED	4
+const	SEC_WINNT_AUTH_IDENTITY_ONLY	8
+const	SECPKG_OPTIONS_TYPE_UNKNOWN	0
+const	SECPKG_OPTIONS_TYPE_LSA	1
+const	SECPKG_OPTIONS_TYPE_SSPI	2
+const	SECPKG_OPTIONS_PERMANENT	1
+const	SecApplicationProtocolNegotiationExt_None	0
+const	SecApplicationProtocolNegotiationExt_NPN	1
+const	SecApplicationProtocolNegotiationExt_ALPN	2
+const	SecTrafficSecret_None	0
+const	SecTrafficSecret_Client	1
+const	SecTrafficSecret_Server	2
+const	SecPkgCredClass_None	0
+const	SecPkgCredClass_Ephemeral	10
+const	SecPkgCredClass_PersistedGeneric	20
+const	SecPkgCredClass_PersistedSpecific	30
+const	SecPkgCredClass_Explicit	40
+const	SecPkgAttrLastClientTokenYes	0
+const	SecPkgAttrLastClientTokenNo	1
+const	SecPkgAttrLastClientTokenMaybe	2
+const	SecApplicationProtocolNegotiationStatus_None	0
+const	SecApplicationProtocolNegotiationStatus_Success	1
+const	SecApplicationProtocolNegotiationStatus_SelectedClientOnly	2
+const	SecFull	0
+const	SecService	1
+const	SecTree	2
+const	SecDirectory	3
+const	SecObject	4
+const	Sasl_AuthZIDForbidden	0
+const	Sasl_AuthZIDProcessed	1

@@ -1,0 +1,108 @@
+// t2embapi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/t2embapi.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/t2embapi {
+    use windows/basetsd
+    use windows/minwindef
+    use windows/windef
+    use windows/winnt
+    pub set TTVALIDATIONTESTSPARAMS = record { ulStructSize ∈ minwindef.DWORD, lTestFromSize ∈ winnt.LONG, lTestToSize ∈ winnt.LONG, ulCharSet ∈ minwindef.DWORD, usReserved1 ∈ minwindef.WORD, usCharCodeCount ∈ minwindef.WORD, pusCharCodeSet ∈ basetsd.ULONG_PTR }
+    repr TTVALIDATIONTESTSPARAMS c(ulStructSize, lTestFromSize, lTestToSize, ulCharSet, usReserved1, usCharCodeCount, pusCharCodeSet)
+    pub set TTVALIDATIONTESTSPARAMSEX = record { ulStructSize ∈ minwindef.DWORD, lTestFromSize ∈ winnt.LONG, lTestToSize ∈ winnt.LONG, ulCharSet ∈ minwindef.DWORD, usReserved1 ∈ minwindef.WORD, usCharCodeCount ∈ minwindef.WORD, pulCharCodeSet ∈ basetsd.ULONG_PTR }
+    repr TTVALIDATIONTESTSPARAMSEX c(ulStructSize, lTestFromSize, lTestToSize, ulCharSet, usReserved1, usCharCodeCount, pulCharCodeSet)
+    pub fn TTDeleteEmbeddedFont(hFontReference ∈ winnt.HANDLE, ulFlags ∈ minwindef.ULONG) (pulStatus ∈ minwindef.ULONG, r ∈ winnt.LONG) { host expr call TTDeleteEmbeddedFont(hFontReference, ulFlags, &pulStatus) stdcall lib "t2embed" }
+    pub fn TTGetEmbeddingType(hDC ∈ windef.HDC) (pulEmbedType ∈ minwindef.ULONG, r ∈ winnt.LONG) { host expr call TTGetEmbeddingType(hDC, &pulEmbedType) stdcall lib "t2embed" }
+    pub fn TTIsEmbeddingEnabled(hDC ∈ windef.HDC) (pbEnabled ∈ minwindef.BOOL, r ∈ winnt.LONG) { host expr call TTIsEmbeddingEnabled(hDC, &pbEnabled) stdcall lib "t2embed" }
+    pub fn TTIsEmbeddingEnabledForFacename(lpszFacename ∈ String) (pbEnabled ∈ minwindef.BOOL, r ∈ winnt.LONG) where nulfree(lpszFacename) { host expr call TTIsEmbeddingEnabledForFacename(lpszFacename, &pbEnabled) stdcall lib "t2embed" }
+    pub fn TTEnableEmbeddingForFacename(lpszFacename ∈ String, bEnable ∈ minwindef.BOOL) (r ∈ winnt.LONG) where nulfree(lpszFacename) { host expr call TTEnableEmbeddingForFacename stdcall lib "t2embed" }
+    pub CHARSET_UNICODE = 1
+    pub CHARSET_DEFAULT = 1
+    pub CHARSET_SYMBOL = 2
+    pub CHARSET_GLYPHIDX = 3
+    pub EMBED_PREVIEWPRINT = 1
+    pub EMBED_EDITABLE = 2
+    pub EMBED_INSTALLABLE = 3
+    pub EMBED_NOEMBEDDING = 4
+    pub LICENSE_INSTALLABLE = 0
+    pub LICENSE_DEFAULT = 0
+    pub LICENSE_NOEMBEDDING = 2
+    pub LICENSE_PREVIEWPRINT = 4
+    pub LICENSE_EDITABLE = 8
+    pub TTEMBED_RAW = 0
+    pub TTEMBED_SUBSET = 1
+    pub TTEMBED_TTCOMPRESSED = 4
+    pub TTEMBED_FAILIFVARIATIONSIMULATED = 16
+    pub TTEMBED_EMBEDEUDC = 32
+    pub TTEMBED_WEBOBJECT = 128
+    pub TTEMBED_XORENCRYPTDATA = 268435456
+    pub TTEMBED_VARIATIONSIMULATED = 1
+    pub TTEMBED_EUDCEMBEDDED = 2
+    pub TTEMBED_SUBSETCANCEL = 4
+    pub TTLOAD_PRIVATE = 1
+    pub TTLOAD_EUDC_OVERWRITE = 2
+    pub TTLOAD_FONT_SUBSETTED = 1
+    pub TTLOAD_FONT_IN_SYSSTARTUP = 2
+    pub TTLOAD_EUDC_SET = 4
+    pub TTDELETE_DONTREMOVEFONT = 1
+    pub E_NONE = 0
+    pub E_API_NOTIMPL = 1
+    pub E_CHARCODECOUNTINVALID = 2
+    pub E_CHARCODESETINVALID = 3
+    pub E_DEVICETRUETYPEFONT = 4
+    pub E_HDCINVALID = 6
+    pub E_NOFREEMEMORY = 7
+    pub E_FONTREFERENCEINVALID = 8
+    pub E_NOTATRUETYPEFONT = 10
+    pub E_ERRORACCESSINGFONTDATA = 12
+    pub E_ERRORACCESSINGFACENAME = 13
+    pub E_ERRORUNICODECONVERSION = 17
+    pub E_ERRORCONVERTINGCHARS = 18
+    pub E_EXCEPTION = 19
+    pub E_RESERVEDPARAMNOTNULL = 20
+    pub E_CHARSETINVALID = 21
+    pub E_FILE_NOT_FOUND = 23
+    pub E_TTC_INDEX_OUT_OF_RANGE = 24
+    pub E_INPUTPARAMINVALID = 25
+    pub E_ERRORCOMPRESSINGFONTDATA = 256
+    pub E_FONTDATAINVALID = 258
+    pub E_NAMECHANGEFAILED = 259
+    pub E_FONTNOTEMBEDDABLE = 260
+    pub E_PRIVSINVALID = 261
+    pub E_SUBSETTINGFAILED = 262
+    pub E_READFROMSTREAMFAILED = 263
+    pub E_SAVETOSTREAMFAILED = 264
+    pub E_NOOS2 = 265
+    pub E_T2NOFREEMEMORY = 266
+    pub E_ERRORREADINGFONTDATA = 267
+    pub E_FLAGSINVALID = 268
+    pub E_ERRORCREATINGFONTFILE = 269
+    pub E_FONTALREADYEXISTS = 270
+    pub E_FONTNAMEALREADYEXISTS = 271
+    pub E_FONTINSTALLFAILED = 272
+    pub E_ERRORDECOMPRESSINGFONTDATA = 273
+    pub E_ERRORACCESSINGEXCLUDELIST = 274
+    pub E_FACENAMEINVALID = 275
+    pub E_STREAMINVALID = 276
+    pub E_STATUSINVALID = 277
+    pub E_PRIVSTATUSINVALID = 278
+    pub E_PERMISSIONSINVALID = 279
+    pub E_PBENABLEDINVALID = 280
+    pub E_SUBSETTINGEXCEPTION = 281
+    pub E_SUBSTRING_TEST_FAIL = 282
+    pub E_FONTVARIATIONSIMULATED = 283
+    pub E_FONTFAMILYNAMENOTINFULL = 285
+    pub E_ADDFONTFAILED = 512
+    pub E_COULDNTCREATETEMPFILE = 513
+    pub E_FONTFILECREATEFAILED = 515
+    pub E_WINDOWSAPI = 516
+    pub E_FONTFILENOTFOUND = 517
+    pub E_RESOURCEFILECREATEFAILED = 518
+    pub E_ERROREXPANDINGFONTDATA = 519
+    pub E_ERRORGETTINGDC = 520
+    pub E_EXCEPTIONINDECOMPRESSION = 521
+    pub E_EXCEPTIONINCOMPRESSION = 522
+}
+// left out, TTVALIDATIONTESTSPARAMS: it holds an address, and a program has none to give: TTRunValidationTests
+// left out, TTVALIDATIONTESTSPARAMSEX: it holds an address, and a program has none to give: TTRunValidationTestsEx
+// left out, a handle of the program's written again through a pointer: TTGetNewFontName
+// left out, a table of USHORT, and a C table here is of bytes: TTCharToUnicode
+// left out, it is given a function, and SAL does not say until when the host calls it: TTEmbedFont, TTEmbedFontEx, TTEmbedFontFromFileA, TTGetEmbeddedFontInfo, TTLoadEmbeddedFont

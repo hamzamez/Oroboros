@@ -1,0 +1,53 @@
+fn	RmStartSession	dll=rstrtmgr x86=12	DWORD __stdcall RmStartSession(_Out_ DWORD *pSessionHandle, _Reserved_ DWORD dwSessionFlags, _Out_writes_(sizeof(GUID) *2 + 1) WCHAR strSessionKey[])
+fn	RmJoinSession	dll=rstrtmgr x86=8	DWORD __stdcall RmJoinSession(_Out_ DWORD *pSessionHandle, _In_reads_(sizeof(GUID) *2 + 1) const WCHAR strSessionKey[])
+fn	RmEndSession	dll=rstrtmgr x86=4	DWORD __stdcall RmEndSession(_In_ DWORD dwSessionHandle)
+fn	RmRegisterResources	dll=rstrtmgr x86=28	DWORD __stdcall RmRegisterResources(_In_ DWORD dwSessionHandle, _In_ UINT nFiles, _In_reads_opt_(nFiles) LPCWSTR rgsFileNames[], _In_ UINT nApplications, _In_reads_opt_(nApplications) RM_UNIQUE_PROCESS rgApplications[], _In_ UINT nServices, _In_reads_opt_(nServices) LPCWSTR rgsServiceNames[])
+fn	RmGetList	dll=rstrtmgr x86=20	DWORD __stdcall RmGetList(_In_ DWORD dwSessionHandle, _Out_ UINT *pnProcInfoNeeded, _Inout_ UINT *pnProcInfo, _Inout_updates_opt_(*pnProcInfo) RM_PROCESS_INFO rgAffectedApps[], _Out_ LPDWORD lpdwRebootReasons)
+fn	RmShutdown	dll=rstrtmgr x86=12	DWORD __stdcall RmShutdown(_In_ DWORD dwSessionHandle, _In_ ULONG lActionFlags, _In_opt_ RM_WRITE_STATUS_CALLBACK fnStatus)
+fn	RmRestart	dll=rstrtmgr x86=12	DWORD __stdcall RmRestart(_In_ DWORD dwSessionHandle, _Reserved_ DWORD dwRestartFlags, _In_opt_ RM_WRITE_STATUS_CALLBACK fnStatus)
+fn	RmCancelCurrentTask	dll=rstrtmgr x86=4	DWORD __stdcall RmCancelCurrentTask(_In_ DWORD dwSessionHandle)
+fn	RmAddFilter	dll=rstrtmgr x86=20	DWORD __stdcall RmAddFilter(_In_ DWORD dwSessionHandle, _In_opt_ LPCWSTR strModuleName, _In_opt_ RM_UNIQUE_PROCESS *pProcess, _In_opt_ LPCWSTR strServiceShortName, _In_ RM_FILTER_ACTION FilterAction)
+fn	RmRemoveFilter	dll=rstrtmgr x86=16	DWORD __stdcall RmRemoveFilter(_In_ DWORD dwSessionHandle, _In_opt_ LPCWSTR strModuleName, _In_opt_ RM_UNIQUE_PROCESS *pProcess, _In_opt_ LPCWSTR strServiceShortName)
+fn	RmGetFilterList	dll=rstrtmgr x86=16	DWORD __stdcall RmGetFilterList(_In_ DWORD dwSessionHandle, _Out_writes_bytes_opt_(cbFilterBuf) PBYTE pbFilterBuf, _In_ DWORD cbFilterBuf, _Out_ LPDWORD cbFilterBufNeeded)
+type	RM_APP_TYPE		typedef enum _RM_APP_TYPE { RmUnknownApp = 0, RmMainWindow = 1, RmOtherWindow = 2, RmService = 3, RmExplorer = 4, RmConsole = 5, RmCritical = 1000 } RM_APP_TYPE
+type	RM_UNIQUE_PROCESS,PRM_UNIQUE_PROCESS		typedef struct _RM_UNIQUE_PROCESS { DWORD dwProcessId; FILETIME ProcessStartTime; } RM_UNIQUE_PROCESS, *PRM_UNIQUE_PROCESS
+type	RM_PROCESS_INFO,PRM_PROCESS_INFO		typedef struct _RM_PROCESS_INFO { RM_UNIQUE_PROCESS Process; WCHAR strAppName[255 + 1]; WCHAR strServiceShortName[63 + 1]; RM_APP_TYPE ApplicationType; ULONG AppStatus; DWORD TSSessionId; BOOL bRestartable; } RM_PROCESS_INFO, *PRM_PROCESS_INFO
+type	RM_FILTER_ACTION		typedef enum _RM_FILTER_ACTION { RmInvalidFilterAction = 0, RmNoRestart = 1, RmNoShutdown = 2 } RM_FILTER_ACTION
+type	RM_WRITE_STATUS_CALLBACK		typedef void(*RM_WRITE_STATUS_CALLBACK)(_In_ UINT nPercentComplete)
+const	RM_SESSION_KEY_LEN	16
+const	CCH_RM_SESSION_KEY	32
+const	CCH_RM_MAX_APP_NAME	255
+const	CCH_RM_MAX_SVC_NAME	63
+const	RM_INVALID_TS_SESSION	-1
+const	RM_INVALID_PROCESS	-1
+const	RmUnknownApp	0
+const	RmMainWindow	1
+const	RmOtherWindow	2
+const	RmService	3
+const	RmExplorer	4
+const	RmConsole	5
+const	RmCritical	1000
+const	RmForceShutdown	1
+const	RmShutdownOnlyRegistered	16
+const	RmStatusUnknown	0
+const	RmStatusRunning	1
+const	RmStatusStopped	2
+const	RmStatusStoppedOther	4
+const	RmStatusRestarted	8
+const	RmStatusErrorOnStop	16
+const	RmStatusErrorOnRestart	32
+const	RmStatusShutdownMasked	64
+const	RmStatusRestartMasked	128
+const	RmRebootReasonNone	0
+const	RmRebootReasonPermissionDenied	1
+const	RmRebootReasonSessionMismatch	2
+const	RmRebootReasonCriticalProcess	4
+const	RmRebootReasonCriticalService	8
+const	RmRebootReasonDetectedSelf	16
+const	RmFilterTriggerInvalid	0
+const	RmFilterTriggerFile	1
+const	RmFilterTriggerProcess	2
+const	RmFilterTriggerService	3
+const	RmInvalidFilterAction	0
+const	RmNoRestart	1
+const	RmNoShutdown	2

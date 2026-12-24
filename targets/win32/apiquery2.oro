@@ -1,0 +1,8 @@
+// apiquery2.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/apiquery2.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/apiquery2 {
+    use windows/basetsd
+    use windows/minwindef
+    pub fn IsApiSetImplemented(Contract ∈ String) (r ∈ minwindef.BOOL) where nulfree(Contract) { host expr call IsApiSetImplemented stdcall lib "api-ms-win-core-apiquery-l2-1-0" }
+}
+// left out, UTF-16 text: GetApiSetModuleBaseName

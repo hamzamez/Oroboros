@@ -1,0 +1,303 @@
+fn	HBA_RegisterLibrary	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl HBA_RegisterLibrary(PHBA_ENTRYPOINTS entrypoints)
+fn	HBA_RegisterLibraryV2	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl HBA_RegisterLibraryV2(PHBA_ENTRYPOINTSV2 entrypoints)
+fn	HBA_GetVersion	dll=hbaapi x86=c	HBA_UINT32 __declspec(dllimport) __cdecl HBA_GetVersion()
+fn	HBA_LoadLibrary	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl HBA_LoadLibrary()
+fn	HBA_FreeLibrary	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl HBA_FreeLibrary()
+fn	HBA_GetNumberOfAdapters	dll=hbaapi x86=c	HBA_UINT32 __declspec(dllimport) __cdecl HBA_GetNumberOfAdapters()
+fn	HBA_GetAdapterName	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl HBA_GetAdapterName(_In_ HBA_UINT32 AdapterIndex, _Inout_updates_(MAX_NAME) PSTR AdapterName)
+fn	HBA_OpenAdapter	dll=hbaapi x86=c	HBA_HANDLE __declspec(dllimport) __cdecl HBA_OpenAdapter(_In_ PSTR AdapterName)
+fn	HBA_CloseAdapter	dll=hbaapi x86=c	void __declspec(dllimport) __cdecl HBA_CloseAdapter(HBA_HANDLE handle)
+fn	HBA_GetAdapterAttributes	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl HBA_GetAdapterAttributes(HBA_HANDLE Handle, HBA_ADAPTERATTRIBUTES *HbaAttributes)
+fn	HBA_GetAdapterPortAttributes	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl HBA_GetAdapterPortAttributes(HBA_HANDLE Handle, HBA_UINT32 PortIndex, HBA_PORTATTRIBUTES *PortAttributes)
+fn	HBA_GetPortStatistics	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl HBA_GetPortStatistics(HBA_HANDLE Handle, HBA_UINT32 PortIndex, HBA_PORTSTATISTICS *PortStatistics)
+fn	HBA_GetDiscoveredPortAttributes	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl HBA_GetDiscoveredPortAttributes(HBA_HANDLE Handle, HBA_UINT32 PortIndex, HBA_UINT32 DiscoveredPortIndex, HBA_PORTATTRIBUTES *PortAttributes)
+fn	HBA_GetPortAttributesByWWN	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl HBA_GetPortAttributesByWWN(HBA_HANDLE Handle, HBA_WWN PortWWN, HBA_PORTATTRIBUTES *PortAttributes)
+fn	HBA_SendCTPassThru	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl HBA_SendCTPassThru(HBA_HANDLE Handle, void *pReqBuffer, HBA_UINT32 ReqBufferSize, void *pRspBuffer, HBA_UINT32 RspBufferSize)
+fn	HBA_GetEventBuffer	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl HBA_GetEventBuffer(HBA_HANDLE Handle, PHBA_EVENTINFO EventBuffer, HBA_UINT32 *EventCount)
+fn	HBA_SetRNIDMgmtInfo	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl HBA_SetRNIDMgmtInfo(HBA_HANDLE Handle, HBA_MGMTINFO *pInfo)
+fn	HBA_GetRNIDMgmtInfo	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl HBA_GetRNIDMgmtInfo(HBA_HANDLE Handle, HBA_MGMTINFO *pInfo)
+fn	HBA_SendRNID	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl HBA_SendRNID(HBA_HANDLE Handle, HBA_WWN Wwn, HBA_WWNTYPE WnnType, void *pRspBuffer, HBA_UINT32 *RspBufferSize)
+fn	HBA_GetFcpTargetMapping	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl HBA_GetFcpTargetMapping(HBA_HANDLE Handle, PHBA_FCPTARGETMAPPING Mapping)
+fn	HBA_GetFcpPersistentBinding	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl HBA_GetFcpPersistentBinding(HBA_HANDLE Handle, PHBA_FCPBINDING Binding)
+fn	HBA_SendScsiInquiry	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl HBA_SendScsiInquiry(HBA_HANDLE Handle, HBA_WWN PortWWN, HBA_UINT64 FcLUN, HBA_UINT8 EVPD, HBA_UINT32 PageCode, void *pRspBuffer, HBA_UINT32 RspBufferSize, void *pSenseBuffer, HBA_UINT32 SenseBufferSize)
+fn	HBA_SendReportLUNs	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl HBA_SendReportLUNs(HBA_HANDLE Handle, HBA_WWN PortWWN, void *pRspBuffer, HBA_UINT32 RspBufferSize, void *pSenseBuffer, HBA_UINT32 SenseBufferSize)
+fn	HBA_SendReadCapacity	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl HBA_SendReadCapacity(HBA_HANDLE Handle, HBA_WWN PortWWN, HBA_UINT64 FcLUN, void *pRspBuffer, HBA_UINT32 RspBufferSize, void *pSenseBuffer, HBA_UINT32 SenseBufferSize)
+fn	HBA_RefreshInformation	dll=hbaapi x86=c	void __declspec(dllimport) __cdecl HBA_RefreshInformation(HBA_HANDLE Handle)
+fn	HBA_ResetStatistics	dll=hbaapi x86=c	void __declspec(dllimport) __cdecl HBA_ResetStatistics(HBA_HANDLE Handle, HBA_UINT32 PortIndex)
+fn	HBA_RemoveCallback	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl HBA_RemoveCallback(HBA_CALLBACKHANDLE callbackHandle)
+fn	HBA_RegisterForAdapterAddEvents	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl HBA_RegisterForAdapterAddEvents(void(*callback)(void *pData, HBA_WWN PortWWN, HBA_UINT32 eventType), void *pUserData, HBA_CALLBACKHANDLE *pCallbackHandle)
+fn	HBA_RegisterForAdapterEvents	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl HBA_RegisterForAdapterEvents(void(*callback)(void *pData, HBA_WWN PortWWN, HBA_UINT32 eventType), void *pUserData, HBA_HANDLE Handle, HBA_CALLBACKHANDLE *pCallbackHandle)
+fn	HBA_RegisterForAdapterPortEvents	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl HBA_RegisterForAdapterPortEvents(void(*callback)(void *pData, HBA_WWN PortWWN, HBA_UINT32 eventType, HBA_UINT32 fabricPortID), void *UserData, HBA_HANDLE Handle, HBA_WWN PortWWN, HBA_CALLBACKHANDLE *pCallbackHandle)
+fn	HBA_RegisterForAdapterPortStatEvents	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl HBA_RegisterForAdapterPortStatEvents(void(*callback)(void *pData, HBA_WWN PortWWN, HBA_UINT32 eventType), void *pUserData, HBA_HANDLE Handle, HBA_WWN PortWWN, HBA_PORTSTATISTICS stats, HBA_UINT32 statType, HBA_CALLBACKHANDLE *pCallbackHandle)
+fn	HBA_RegisterForTargetEvents	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl HBA_RegisterForTargetEvents(void(*callback)(void *pData, HBA_WWN hbaPortWWN, HBA_WWN discoveredPortWWN, HBA_UINT32 eventType), void *pUserData, HBA_HANDLE Handle, HBA_WWN HbaPortWWN, HBA_WWN DiscoveredPortWWN, HBA_CALLBACKHANDLE *pCallbackHandle, HBA_UINT32 AllTargets)
+fn	HBA_RegisterForLinkEvents	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl HBA_RegisterForLinkEvents(void(*callback)(void *data, HBA_WWN adapterWWN, HBA_UINT32 eventType, void *pRLIRBuffer, HBA_UINT32 RLIRBufferSize), void *userData, void *pRLIRBuffer, HBA_UINT32 RLIRBufferSize, HBA_HANDLE Handle, HBA_CALLBACKHANDLE *pCallbackHandle)
+fn	HBA_OpenAdapterByWWN	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl HBA_OpenAdapterByWWN(HBA_HANDLE *HbaHandle, HBA_WWN Wwn)
+fn	HBA_RefreshAdapterConfiguration	dll=hbaapi x86=c	void __declspec(dllimport) __cdecl HBA_RefreshAdapterConfiguration()
+fn	HBA_SendCTPassThruV2	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl HBA_SendCTPassThruV2(HBA_HANDLE Handle, HBA_WWN HbaPortWWN, void *pReqBuffer, HBA_UINT32 ReqBufferSize, void *pRspBuffer, HBA_UINT32 *pRspBufferSize)
+fn	HBA_SendRNIDV2	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl HBA_SendRNIDV2(HBA_HANDLE Handle, HBA_WWN HbaPortWWN, HBA_WWN DestWWN, HBA_UINT32 DestFCID, HBA_UINT32 NodeIdDataFormat, void *pRspBuffer, HBA_UINT32 *pRspBufferSize)
+fn	HBA_SendRPL	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl HBA_SendRPL(HBA_HANDLE Handle, HBA_WWN HbaPortWWN, HBA_WWN Agent_wwn, HBA_UINT32 Agent_domain, HBA_UINT32 PortIndex, void *pRspBuffer, HBA_UINT32 *pRspBufferSize)
+fn	HBA_SendRPS	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl HBA_SendRPS(HBA_HANDLE Handle, HBA_WWN HbaPortWWN, HBA_WWN Agent_wwn, HBA_UINT32 Agent_domain, HBA_WWN Object_wwn, HBA_UINT32 Object_port_number, void *pRspBuffer, HBA_UINT32 *pRspBufferSize)
+fn	HBA_SendSRL	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl HBA_SendSRL(HBA_HANDLE Handle, HBA_WWN HbaPortWWN, HBA_WWN Wwn, HBA_UINT32 Domain, void *pRspBuffer, HBA_UINT32 *pRspBufferSize)
+fn	HBA_SendLIRR	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl HBA_SendLIRR(HBA_HANDLE Handle, HBA_WWN SourceWWN, HBA_WWN DestWWN, HBA_UINT8 Function, HBA_UINT8 Type, void *pRspBuffer, HBA_UINT32 *pRspBufferSize)
+fn	HBA_SendRLS	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl HBA_SendRLS(HBA_HANDLE HbaHandle, HBA_WWN HbaPortWWN, HBA_WWN DestWWN, void *pRspBuffer, HBA_UINT32 *pRspBufferSize)
+fn	HBA_GetFC4Statistics	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl HBA_GetFC4Statistics(HBA_HANDLE Handle, HBA_WWN PortWWN, HBA_UINT8 FC4type, HBA_FC4STATISTICS *Statistics)
+fn	HBA_GetFCPStatistics	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl HBA_GetFCPStatistics(HBA_HANDLE Handle, const HBA_SCSIID *Lunit, HBA_FC4STATISTICS *Statistics)
+fn	HBA_GetWrapperLibraryAttributes	dll=hbaapi x86=c	HBA_UINT32 __declspec(dllimport) __cdecl HBA_GetWrapperLibraryAttributes(HBA_LIBRARYATTRIBUTES *Attributes)
+fn	HBA_GetVendorLibraryAttributes	dll=hbaapi x86=c	HBA_UINT32 __declspec(dllimport) __cdecl HBA_GetVendorLibraryAttributes(HBA_UINT32 AdapterIndex, HBA_LIBRARYATTRIBUTES *Attributes)
+fn	HBA_ScsiReadCapacityV2	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl HBA_ScsiReadCapacityV2(HBA_HANDLE HbaHandle, HBA_WWN HbaPortWWN, HBA_WWN DiscoveredPortWWN, HBA_UINT64 FcLUN, void *pRespBuffer, HBA_UINT32 *pRespBufferSize, HBA_UINT8 *pScsiStatus, void *pSenseBuffer, HBA_UINT32 *pSenseBufferSize)
+fn	HBA_ScsiReportLUNsV2	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl HBA_ScsiReportLUNsV2(HBA_HANDLE Hbahandle, HBA_WWN HbaPortWWN, HBA_WWN DiscoveredPortWWN, void *pRespBuffer, HBA_UINT32 *pRespBufferSize, HBA_UINT8 *pScsiStatus, void *pSenseBuffer, HBA_UINT32 *pSenseBufferSize)
+fn	HBA_ScsiInquiryV2	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl HBA_ScsiInquiryV2(HBA_HANDLE HbaHandle, HBA_WWN HbaPortWWN, HBA_WWN DiscoveredPortWWN, HBA_UINT64 FcLUN, HBA_UINT8 CDB_Byte1, HBA_UINT8 CDB_Byte2, void *pRespBuffer, HBA_UINT32 *pRespBufferSize, HBA_UINT8 *pScsiStatus, void *pSenseBuffer, HBA_UINT32 *pSenseBufferSize)
+fn	HBA_GetFcpTargetMappingV2	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl HBA_GetFcpTargetMappingV2(HBA_HANDLE HbaHandle, HBA_WWN HbaPortWWN, HBA_FCPTARGETMAPPINGV2 *Mapping)
+fn	HBA_GetBindingCapability	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl HBA_GetBindingCapability(HBA_HANDLE Handle, HBA_WWN HbaPortWWN, HBA_BIND_CAPABILITY *Flags)
+fn	HBA_GetBindingSupport	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl HBA_GetBindingSupport(HBA_HANDLE Handle, HBA_WWN HbaPortWWN, HBA_BIND_CAPABILITY *Flags)
+fn	HBA_SetBindingSupport	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl HBA_SetBindingSupport(HBA_HANDLE Handle, HBA_WWN HbaPortWWN, HBA_BIND_CAPABILITY Flags)
+fn	HBA_GetPersistentBindingV2	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl HBA_GetPersistentBindingV2(HBA_HANDLE Handle, HBA_WWN HbaPortWWN, PHBA_FCPBINDING2 Binding)
+fn	HBA_SetPersistentBindingV2	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl HBA_SetPersistentBindingV2(HBA_HANDLE Handle, HBA_WWN HbaPortWWN, PHBA_FCPBINDING2 Binding)
+fn	HBA_RemovePersistentBinding	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl HBA_RemovePersistentBinding(HBA_HANDLE Handle, HBA_WWN HbaPortWWN, PHBA_FCPBINDING2 Binding)
+fn	HBA_RemoveAllPersistentBindings	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl HBA_RemoveAllPersistentBindings(HBA_HANDLE Handle, HBA_WWN HbaPortWWN)
+fn	SMHBA_GetVersion	dll=hbaapi x86=c	HBA_UINT32 __declspec(dllimport) __cdecl SMHBA_GetVersion()
+fn	SMHBA_RegisterLibrary	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl SMHBA_RegisterLibrary(PSMHBA_ENTRYPOINTS entrypoints)
+fn	SMHBA_GetWrapperLibraryAttributes	dll=hbaapi x86=c	HBA_UINT32 __declspec(dllimport) __cdecl SMHBA_GetWrapperLibraryAttributes(SMHBA_LIBRARYATTRIBUTES *Attributes)
+fn	SMHBA_GetVendorLibraryAttributes	dll=hbaapi x86=c	HBA_UINT32 __declspec(dllimport) __cdecl SMHBA_GetVendorLibraryAttributes(HBA_UINT32 AdapterIndex, SMHBA_LIBRARYATTRIBUTES *Attributes)
+fn	SMHBA_GetProtocolStatistics	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl SMHBA_GetProtocolStatistics(HBA_HANDLE Handle, HBA_UINT32 PortIndex, HBA_UINT32 ProtocolType, SMHBA_PROTOCOLSTATISTICS *ProtocolStatistics)
+fn	SMHBA_GetNumberOfPorts	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl SMHBA_GetNumberOfPorts(HBA_HANDLE Handle, HBA_UINT32 *NumberOfPorts)
+fn	SMHBA_GetAdapterAttributes	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl SMHBA_GetAdapterAttributes(HBA_HANDLE Handle, SMHBA_ADAPTERATTRIBUTES *AdapterAttributes)
+fn	SMHBA_GetPhyStatistics	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl SMHBA_GetPhyStatistics(HBA_HANDLE Handle, HBA_UINT32 PortIndex, HBA_UINT32 PhyIndex, SMHBA_PHYSTATISTICS *PhyStatistics)
+fn	SMHBA_GetDiscoveredPortAttributes	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl SMHBA_GetDiscoveredPortAttributes(HBA_HANDLE Handle, HBA_UINT32 PortIndex, HBA_UINT32 DiscoveredPortIndex, SMHBA_PORTATTRIBUTES *PortAttributes)
+fn	SMHBA_GetPortAttributesByWWN	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl SMHBA_GetPortAttributesByWWN(HBA_HANDLE Handle, HBA_WWN PortWWN, HBA_WWN DomainPortWWN, SMHBA_PORTATTRIBUTES *PortAttributes)
+fn	SMHBA_GetPortType	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl SMHBA_GetPortType(HBA_HANDLE Handle, HBA_UINT32 PortIndex, HBA_PORTTYPE *PortType)
+fn	SMHBA_GetAdapterPortAttributes	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl SMHBA_GetAdapterPortAttributes(HBA_HANDLE Handle, HBA_UINT32 PortIndex, SMHBA_PORTATTRIBUTES *PortAttributes)
+fn	SMHBA_GetFCPhyAttributes	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl SMHBA_GetFCPhyAttributes(HBA_HANDLE Handle, HBA_UINT32 PortIndex, HBA_UINT32 PhyIndex, SMHBA_FC_PHY *PhyType)
+fn	SMHBA_GetSASPhyAttributes	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl SMHBA_GetSASPhyAttributes(HBA_HANDLE Handle, HBA_UINT32 PortIndex, HBA_UINT32 PhyIndex, SMHBA_SAS_PHY *PhyType)
+fn	SMHBA_GetLUNStatistics	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl SMHBA_GetLUNStatistics(HBA_HANDLE Handle, const HBA_SCSIID *Lunit, SMHBA_PROTOCOLSTATISTICS *ProtocolStatistics)
+fn	SMHBA_GetTargetMapping	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl SMHBA_GetTargetMapping(HBA_HANDLE HbaHandle, HBA_WWN HbaPortWWN, HBA_WWN DomainPortWWN, SMHBA_TARGETMAPPING *Mapping)
+fn	SMHBA_GetBindingCapability	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl SMHBA_GetBindingCapability(HBA_HANDLE Handle, HBA_WWN HbaPortWWN, HBA_WWN DomainPortWWN, SMHBA_BIND_CAPABILITY *Flags)
+fn	SMHBA_GetBindingSupport	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl SMHBA_GetBindingSupport(HBA_HANDLE Handle, HBA_WWN HbaPortWWN, HBA_WWN DomainPortWWN, SMHBA_BIND_CAPABILITY *Flags)
+fn	SMHBA_SetBindingSupport	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl SMHBA_SetBindingSupport(HBA_HANDLE Handle, HBA_WWN HbaPortWWN, HBA_WWN DomainPortWWN, SMHBA_BIND_CAPABILITY Flags)
+fn	SMHBA_GetPersistentBinding	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl SMHBA_GetPersistentBinding(HBA_HANDLE Handle, HBA_WWN HbaPortWWN, HBA_WWN DomainPortWWN, SMHBA_BINDING *Binding)
+fn	SMHBA_SetPersistentBinding	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl SMHBA_SetPersistentBinding(HBA_HANDLE Handle, HBA_WWN HbaPortWWN, HBA_WWN DomainPortWWN, SMHBA_BINDING *Binding)
+fn	SMHBA_RemovePersistentBinding	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl SMHBA_RemovePersistentBinding(HBA_HANDLE Handle, HBA_WWN HbaPortWWN, HBA_WWN DomainPortWWN, const SMHBA_BINDING *Binding)
+fn	SMHBA_RemoveAllPersistentBindings	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl SMHBA_RemoveAllPersistentBindings(HBA_HANDLE Handle, HBA_WWN HbaPortWWN, HBA_WWN DomainPortWWN)
+fn	SMHBA_ScsiInquiry	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl SMHBA_ScsiInquiry(HBA_HANDLE HbaHandle, HBA_WWN HbaPortWWN, HBA_WWN DiscoveredPortWWN, HBA_WWN DomainPortWWN, HBA_SCSILUN SmhbaLUN, HBA_UINT8 CDB_Byte1, HBA_UINT8 CDB_Byte2, void *pRespBuffer, HBA_UINT32 *pRespBufferSize, HBA_UINT8 *pScsiStatus, void *pSenseBuffer, HBA_UINT32 *pSenseBufferSize)
+fn	SMHBA_ScsiReportLuns	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl SMHBA_ScsiReportLuns(HBA_HANDLE Hbahandle, HBA_WWN HbaPortWWN, HBA_WWN DiscoveredPortWWN, HBA_WWN DomainPortWWN, void *pRespBuffer, HBA_UINT32 *pRespBufferSize, HBA_UINT8 *pScsiStatus, void *pSenseBuffer, HBA_UINT32 *pSenseBufferSize)
+fn	SMHBA_ScsiReadCapacity	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl SMHBA_ScsiReadCapacity(HBA_HANDLE HbaHandle, HBA_WWN HbaPortWWN, HBA_WWN DiscoveredPortWWN, HBA_WWN DomainPortWWN, HBA_SCSILUN SmhbaLUN, void *pRespBuffer, HBA_UINT32 *pRespBufferSize, HBA_UINT8 *pScsiStatus, void *pSenseBuffer, HBA_UINT32 *pSenseBufferSize)
+fn	SMHBA_SendTEST	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl SMHBA_SendTEST(HBA_HANDLE Handle, HBA_WWN HbaPortWWN, HBA_WWN DestWWN, HBA_UINT32 DestFCID, void *ReqBuffer, HBA_UINT32 ReqBufferSize)
+fn	SMHBA_SendECHO	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl SMHBA_SendECHO(HBA_HANDLE Handle, HBA_WWN HbaPortWWN, HBA_WWN DestWWN, HBA_UINT32 DestFCID, void *ReqBuffer, HBA_UINT32 ReqBufferSize, void *RspBuffer, HBA_UINT32 *RspBufferSize)
+fn	SMHBA_SendSMPPassThru	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl SMHBA_SendSMPPassThru(HBA_HANDLE Handle, HBA_WWN HbaPortWWN, HBA_WWN DestPortWWN, HBA_WWN DomainPortWWN, void *ReqBuffer, HBA_UINT32 ReqBufferSize, void *RspBuffer, HBA_UINT32 *RspBufferSize)
+fn	SMHBA_RegisterForAdapterAddEvents	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl SMHBA_RegisterForAdapterAddEvents(void(*callback)(void *pData, HBA_WWN PortWWN, HBA_UINT32 eventType), void *pUserData, HBA_CALLBACKHANDLE *pCallbackHandle)
+fn	SMHBA_RegisterForAdapterEvents	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl SMHBA_RegisterForAdapterEvents(void(*callback)(void *pData, HBA_WWN PortWWN, HBA_UINT32 eventType), void *pUserData, HBA_HANDLE Handle, HBA_CALLBACKHANDLE *pCallbackHandle)
+fn	SMHBA_RegisterForAdapterPortEvents	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl SMHBA_RegisterForAdapterPortEvents(void(*callback)(void *pData, HBA_WWN PortWWN, HBA_UINT32 eventType, HBA_UINT32 fabricPortID), void *pUserData, HBA_HANDLE Handle, HBA_WWN PortWWN, HBA_UINT32 SpecificEventType, HBA_CALLBACKHANDLE *pCallbackHandle)
+fn	SMHBA_RegisterForAdapterPortStatEvents	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl SMHBA_RegisterForAdapterPortStatEvents(void(*callback)(void *pData, HBA_WWN PortWWN, HBA_UINT32 ProtocolType, HBA_UINT32 EventType), void *pUserData, HBA_HANDLE Handle, HBA_WWN PortWWN, HBA_UINT32 ProtocolType, SMHBA_PROTOCOLSTATISTICS Stats, HBA_UINT32 StatType, HBA_CALLBACKHANDLE *pCallbackHandle)
+fn	SMHBA_RegisterForAdapterPhyStatEvents	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl SMHBA_RegisterForAdapterPhyStatEvents(void(*callback)(void *pData, HBA_WWN PortWWN, HBA_UINT32 PhyIndex, HBA_UINT32 EventType), void *pUserData, HBA_HANDLE Handle, HBA_WWN PortWWN, HBA_UINT32 PhyIndex, SMHBA_PHYSTATISTICS Stats, HBA_UINT32 StatType, HBA_CALLBACKHANDLE *pCallbackHandle)
+fn	SMHBA_RegisterForTargetEvents	dll=hbaapi x86=c	HBA_STATUS __declspec(dllimport) __cdecl SMHBA_RegisterForTargetEvents(void(*callback)(void *pData, HBA_WWN HbaPortWWN, HBA_WWN DiscoveredPortWWN, HBA_WWN DomainPortWWN, HBA_UINT32 EventType), void *pUserData, HBA_HANDLE Handle, HBA_WWN HbaPortWWN, HBA_WWN DiscoveredPortWWN, HBA_WWN DomainPortWWN, HBA_CALLBACKHANDLE *pCallbackHandle, HBA_UINT32 AllTargets)
+type	HBA_UINT64		typedef ULONGLONG HBA_UINT64
+type	HBA_INT64		typedef LONGLONG HBA_INT64
+type	HBA_UINT32		typedef ULONG HBA_UINT32
+type	HBA_UINT16		typedef USHORT HBA_UINT16
+type	HBA_UINT8		typedef UCHAR HBA_UINT8
+type	HBA_HANDLE		typedef HBA_UINT32 HBA_HANDLE
+type	HBA_STATUS		typedef HBA_UINT32 HBA_STATUS
+type	HBA_BOOLEAN		typedef HBA_UINT8 HBA_BOOLEAN
+type	HBA_PORTTYPE		typedef HBA_UINT32 HBA_PORTTYPE
+type	HBA_PORTSTATE		typedef HBA_UINT32 HBA_PORTSTATE
+type	HBA_PORTSPEED		typedef HBA_UINT32 HBA_PORTSPEED
+type	HBA_FCPHYSPEED,HBA_SASPHYSPEED,HBA_PHYSPEED		typedef HBA_UINT32 HBA_FCPHYSPEED, HBA_SASPHYSPEED, HBA_PHYSPEED
+type	HBA_FCPHYTYPE		typedef HBA_UINT8 HBA_FCPHYTYPE
+type	HBA_WWN,PHBA_WWN		typedef struct HBA_wwn { HBA_UINT8 wwn[8]; } HBA_WWN, *PHBA_WWN
+type	SMHBA_FC_PHY,PSMHBA_FC_PHY		typedef struct SMHBA_FC_Phy { HBA_FCPHYSPEED PhySupportSpeed; HBA_FCPHYSPEED PhySpeed; HBA_FCPHYTYPE PhyType; HBA_UINT32 MaxFrameSize; } SMHBA_FC_PHY, *PSMHBA_FC_PHY
+type	SMHBA_SAS_PHY,PSMHBA_SAS_PHY		typedef struct SMHBA_SAS_Phy { HBA_UINT8 PhyIdentifier; HBA_SASPHYSPEED NegotiatedLinkRate; HBA_SASPHYSPEED ProgrammedMinLinkRate; HBA_SASPHYSPEED HardwareMinLinkRate; HBA_SASPHYSPEED ProgrammedMaxLinkRate; HBA_SASPHYSPEED HardwareMaxLinkRate; HBA_WWN domainPortWWN; } SMHBA_SAS_PHY, *PSMHBA_SAS_PHY
+type	HBA_COS		typedef HBA_UINT32 HBA_COS
+type	HBA_FC4TYPES,PHBA_FC4TYPES		typedef struct HBA_fc4types { HBA_UINT8 bits[32]; } HBA_FC4TYPES, *PHBA_FC4TYPES
+type	HBA_ADAPTERATTRIBUTES,PHBA_ADAPTERATTRIBUTES		typedef struct HBA_AdapterAttributes { char Manufacturer[64]; char SerialNumber[64]; char Model[256]; char ModelDescription[256]; HBA_WWN NodeWWN; char NodeSymbolicName[256]; char HardwareVersion[256]; char DriverVersion[256]; char OptionROMVersion[256]; char FirmwareVersion[256]; HBA_UINT32 VendorSpecificID; HBA_UINT32 NumberOfPorts; char DriverName[256]; } HBA_ADAPTERATTRIBUTES, *PHBA_ADAPTERATTRIBUTES
+type	SMHBA_ADAPTERATTRIBUTES,PSMHBA_ADAPTERATTRIBUTES		typedef struct SMHBA_AdapterAttributes { char Manufacturer[64]; char SerialNumber[64]; char Model[256]; char ModelDescription[256]; char HardwareVersion[256]; char DriverVersion[256]; char OptionROMVersion[256]; char FirmwareVersion[256]; HBA_UINT32 VendorSpecificID; char DriverName[256]; char HBASymbolicName[256]; char RedundantOptionROMVersion[256]; char RedundantFirmwareVersion[256]; } SMHBA_ADAPTERATTRIBUTES, *PSMHBA_ADAPTERATTRIBUTES
+type	HBA_PORTATTRIBUTES,PHBA_PORTATTRIBUTES		typedef struct HBA_PortAttributes { HBA_WWN NodeWWN; HBA_WWN PortWWN; HBA_UINT32 PortFcId; HBA_PORTTYPE PortType; HBA_PORTSTATE PortState; HBA_COS PortSupportedClassofService; HBA_FC4TYPES PortSupportedFc4Types; HBA_FC4TYPES PortActiveFc4Types; char PortSymbolicName[256]; char OSDeviceName[256]; HBA_PORTSPEED PortSupportedSpeed; HBA_PORTSPEED PortSpeed; HBA_UINT32 PortMaxFrameSize; HBA_WWN FabricName; HBA_UINT32 NumberofDiscoveredPorts; } HBA_PORTATTRIBUTES, *PHBA_PORTATTRIBUTES
+type	HBA_SASPORTPROTOCOL		typedef HBA_UINT32 HBA_SASPORTPROTOCOL
+type	SMHBA_FC_PORT,PSMHBA_FC_PORT		typedef struct SMHBA_FC_Port { HBA_WWN NodeWWN; HBA_WWN PortWWN; HBA_UINT32 FcId; HBA_COS PortSupportedClassofService; HBA_FC4TYPES PortSupportedFc4Types; HBA_FC4TYPES PortActiveFc4Types; HBA_WWN FabricName; char PortSymbolicName[256]; HBA_UINT32 NumberofDiscoveredPorts; HBA_UINT8 NumberofPhys; } SMHBA_FC_PORT, *PSMHBA_FC_PORT
+type	SMHBA_SAS_PORT,PSMHBA_SAS_PORT		typedef struct SMHBA_SAS_Port { HBA_SASPORTPROTOCOL PortProtocol; HBA_WWN LocalSASAddress; HBA_WWN AttachedSASAddress; HBA_UINT32 NumberofDiscoveredPorts; HBA_UINT32 NumberofPhys; } SMHBA_SAS_PORT, *PSMHBA_SAS_PORT
+type	SMHBA_PORT,PSMHBA_PORT		typedef union SMHBA_Port { SMHBA_FC_PORT *FCPort; SMHBA_SAS_PORT *SASPort; } SMHBA_PORT, *PSMHBA_PORT
+type	SMHBA_PORTATTRIBUTES,PSMHBA_PORTATTRIBUTES		typedef struct SMHBA_PortAttributes { HBA_PORTTYPE PortType; HBA_PORTSTATE PortState; char OSDeviceName[256]; SMHBA_PORT PortSpecificAttribute; } SMHBA_PORTATTRIBUTES, *PSMHBA_PORTATTRIBUTES
+type	HBA_PORTSTATISTICS,PHBA_PORTSTATISTICS		typedef struct HBA_PortStatistics { HBA_INT64 SecondsSinceLastReset; HBA_INT64 TxFrames; HBA_INT64 TxWords; HBA_INT64 RxFrames; HBA_INT64 RxWords; HBA_INT64 LIPCount; HBA_INT64 NOSCount; HBA_INT64 ErrorFrames; HBA_INT64 DumpedFrames; HBA_INT64 LinkFailureCount; HBA_INT64 LossOfSyncCount; HBA_INT64 LossOfSignalCount; HBA_INT64 PrimitiveSeqProtocolErrCount; HBA_INT64 InvalidTxWordCount; HBA_INT64 InvalidCRCCount; } HBA_PORTSTATISTICS, *PHBA_PORTSTATISTICS
+type	HBA_FC4STATISTICS,PHBA_FC4STATISTICS		typedef struct HBA_FC4Statistics { HBA_INT64 InputRequests; HBA_INT64 OutputRequests; HBA_INT64 ControlRequests; HBA_INT64 InputMegabytes; HBA_INT64 OutputMegabytes; } HBA_FC4STATISTICS, *PHBA_FC4STATISTICS
+type	SMHBA_PROTOCOLSTATISTICS,PSMHBA_PROTOCOLSTATISTICS		typedef struct SMHBA_ProtocolStatistics { HBA_INT64 SecondsSinceLastReset; HBA_INT64 InputRequests; HBA_INT64 OutputRequests; HBA_INT64 ControlRequests; HBA_INT64 InputMegabytes; HBA_INT64 OutputMegabytes; } SMHBA_PROTOCOLSTATISTICS, *PSMHBA_PROTOCOLSTATISTICS
+type	SMHBA_SASPHYSTATISTICS,PSMHBA_SASPHYSTATISTICS		typedef struct SMHBA_SASPhyStatistics { HBA_INT64 SecondsSinceLastReset; HBA_INT64 TxFrames; HBA_INT64 TxWords; HBA_INT64 RxFrames; HBA_INT64 RxWords; HBA_INT64 InvalidDwordCount; HBA_INT64 RunningDisparityErrorCount; HBA_INT64 LossofDwordSyncCount; HBA_INT64 PhyResetProblemCount; } SMHBA_SASPHYSTATISTICS, *PSMHBA_SASPHYSTATISTICS
+type	SMHBA_FCPHYSTATISTICS,PSMHBA_FCPHYSTATISTICS		typedef HBA_PORTSTATISTICS SMHBA_FCPHYSTATISTICS, *PSMHBA_FCPHYSTATISTICS
+type	SMHBA_PHYSTATISTICS,PSMHBA_PHYSTATISTICS		typedef union SMHBA_PhyStatistics { SMHBA_SASPHYSTATISTICS *SASPhyStatistics; SMHBA_FCPHYSTATISTICS *FCPhyStatistics; } SMHBA_PHYSTATISTICS, *PSMHBA_PHYSTATISTICS
+type	HBA_FCPBINDINGTYPE		typedef enum HBA_fcpbindingtype { TO_D_ID, TO_WWN, TO_OTHER } HBA_FCPBINDINGTYPE
+type	HBA_BIND_CAPABILITY		typedef HBA_UINT32 HBA_BIND_CAPABILITY
+type	HBA_BIND_TYPE		typedef HBA_UINT32 HBA_BIND_TYPE
+type	HBA_LUID,PHBA_LUID		typedef struct HBA_LUID { char buffer[256]; } HBA_LUID, *PHBA_LUID
+type	HBA_SCSIID,PHBA_SCSIID		typedef struct HBA_ScsiId { char OSDeviceName[256]; HBA_UINT32 ScsiBusNumber; HBA_UINT32 ScsiTargetNumber; HBA_UINT32 ScsiOSLun; } HBA_SCSIID, *PHBA_SCSIID
+type	HBA_FCPID,PHBA_FCPID		typedef struct HBA_FcpId { HBA_UINT32 FcId; HBA_WWN NodeWWN; HBA_WWN PortWWN; HBA_UINT64 FcpLun; } HBA_FCPID, *PHBA_FCPID
+type	HBA_FCPSCSIENTRY,PHBA_FCPSCSIENTRY		typedef struct HBA_FcpScsiEntry { HBA_SCSIID ScsiId; HBA_FCPID FcpId; } HBA_FCPSCSIENTRY, *PHBA_FCPSCSIENTRY
+type	HBA_FCPSCSIENTRYV2,PHBA_FCPSCSIENTRYV2		typedef struct HBA_FcpScsiEntryV2 { HBA_SCSIID ScsiId; HBA_FCPID FcpId; HBA_LUID LUID; } HBA_FCPSCSIENTRYV2, *PHBA_FCPSCSIENTRYV2
+type	HBA_FCPTARGETMAPPING,PHBA_FCPTARGETMAPPING		typedef struct HBA_FCPTargetMapping { HBA_UINT32 NumberOfEntries; HBA_FCPSCSIENTRY entry[1]; } HBA_FCPTARGETMAPPING, *PHBA_FCPTARGETMAPPING
+type	HBA_FCPTARGETMAPPINGV2,PHBA_FCPTARGETMAPPINGV2		typedef struct HBA_FCPTargetMappingV2 { HBA_UINT32 NumberOfEntries; HBA_FCPSCSIENTRYV2 entry[1]; } HBA_FCPTARGETMAPPINGV2, *PHBA_FCPTARGETMAPPINGV2
+type	HBA_FCPBINDINGENTRY,PHBA_FCPBINDINGENTRY		typedef struct HBA_FCPBindingEntry { HBA_FCPBINDINGTYPE type; HBA_SCSIID ScsiId; HBA_FCPID FcpId; HBA_UINT32 FcId; } HBA_FCPBINDINGENTRY, *PHBA_FCPBINDINGENTRY
+type	HBA_FCPBINDING,PHBA_FCPBINDING		typedef struct HBA_FCPBinding { HBA_UINT32 NumberOfEntries; HBA_FCPBINDINGENTRY entry[1]; } HBA_FCPBINDING, *PHBA_FCPBINDING
+type	HBA_FCPBINDINGENTRY2,PHBA_FCPBINDINGENTRY2		typedef struct HBA_FCPBindingEntry2 { HBA_BIND_TYPE type; HBA_SCSIID ScsiId; HBA_FCPID FcpId; HBA_LUID LUID; HBA_STATUS Status; } HBA_FCPBINDINGENTRY2, *PHBA_FCPBINDINGENTRY2
+type	HBA_FCPBINDING2,PHBA_FCPBINDING2		typedef struct HBA_FCPBinding2 { HBA_UINT32 NumberOfEntries; HBA_FCPBINDINGENTRY2 entry[1]; } HBA_FCPBINDING2, *PHBA_FCPBINDING2
+type	SMHBA_BIND_CAPABILITY		typedef HBA_UINT32 SMHBA_BIND_CAPABILITY
+type	SMHBA_BIND_TYPE		typedef HBA_UINT32 SMHBA_BIND_TYPE
+type	SMHBA_SCSIID,PSMHBA_SCSIID		typedef struct SMHBA_ScsiId { char OSDeviceName[256]; HBA_UINT32 ScsiBusNumber; HBA_UINT32 ScsiTargetNumber; HBA_UINT32 ScsiOSLun; } SMHBA_SCSIID, *PSMHBA_SCSIID
+type	SMHBA_LUID,PSMHBA_LUID		typedef struct SMHBA_LUID { char buffer[256]; } SMHBA_LUID, *PSMHBA_LUID
+type	HBA_SCSILUN		typedef HBA_UINT64 HBA_SCSILUN
+type	SMHBA_PORTLUN,PSMHBA_PORTLUN		typedef struct SMHBA_PORTLUN { HBA_WWN PortWWN; HBA_WWN domainPortWWN; HBA_SCSILUN TargetLun; } SMHBA_PORTLUN, *PSMHBA_PORTLUN
+type	SMHBA_SCSIENTRY,PSMHBA_SCSIENTRY		typedef struct SMHBA_ScsiEntry { SMHBA_SCSIID ScsiId; SMHBA_PORTLUN PortLun; SMHBA_LUID LUID; } SMHBA_SCSIENTRY, *PSMHBA_SCSIENTRY
+type	SMHBA_TARGETMAPPING,PSMHBA_TARGETMAPPING		typedef struct SMHBA_TargetMapping { HBA_UINT32 NumberOfEntries; SMHBA_SCSIENTRY entry[1]; } SMHBA_TARGETMAPPING, *PSMHBA_TARGETMAPPING
+type	SMHBA_BINDINGENTRY,PSMHBA_BINDINGENTRY		typedef struct SMHBA_BindingEntry { SMHBA_BIND_TYPE type; SMHBA_SCSIID ScsiId; SMHBA_PORTLUN PortLun; SMHBA_LUID LUID; HBA_STATUS Status; } SMHBA_BINDINGENTRY, *PSMHBA_BINDINGENTRY
+type	SMHBA_BINDING,PSMHBA_BINDING		typedef struct SMHBA_Binding { HBA_UINT32 NumberOfEntries; SMHBA_BINDINGENTRY entry[1]; } SMHBA_BINDING, *PSMHBA_BINDING
+type	HBA_WWNTYPE		typedef enum HBA_wwntype { NODE_WWN, PORT_WWN } HBA_WWNTYPE
+type	HBA_MGMTINFO,PHBA_MGMTINFO		typedef struct HBA_MgmtInfo { HBA_WWN wwn; HBA_UINT32 unittype; HBA_UINT32 PortId; HBA_UINT32 NumberOfAttachedNodes; HBA_UINT16 IPVersion; HBA_UINT16 UDPPort; HBA_UINT8 IPAddress[16]; HBA_UINT16 reserved; HBA_UINT16 TopologyDiscoveryFlags; } HBA_MGMTINFO, *PHBA_MGMTINFO
+type	HBA_LINK_EVENTINFO,PHBA_LINK_EVENTINFO		typedef struct HBA_Link_EventInfo { HBA_UINT32 PortFcId; HBA_UINT32 Reserved[3]; } HBA_LINK_EVENTINFO, *PHBA_LINK_EVENTINFO
+type	HBA_RSCN_EVENTINFO,PHBA_RSCN_EVENTINFO		typedef struct HBA_RSCN_EventInfo { HBA_UINT32 PortFcId; HBA_UINT32 NPortPage; HBA_UINT32 Reserved[2]; } HBA_RSCN_EVENTINFO, *PHBA_RSCN_EVENTINFO
+type	HBA_PTY_EVENTINFO,PHBA_PTY_EVENTINFO		typedef struct HBA_Pty_EventInfo { HBA_UINT32 PtyData[4]; } HBA_PTY_EVENTINFO, *PHBA_PTY_EVENTINFO
+type	HBA_EVENTINFO,PHBA_EVENTINFO		typedef struct HBA_EventInfo { HBA_UINT32 EventCode; union { HBA_LINK_EVENTINFO Link_EventInfo; HBA_RSCN_EVENTINFO RSCN_EventInfo; HBA_PTY_EVENTINFO Pty_EventInfo; } Event; } HBA_EVENTINFO, *PHBA_EVENTINFO
+type	PHBA_ENTRYPOINTS		typedef PVOID PHBA_ENTRYPOINTS
+type	PHBA_ENTRYPOINTSV2		typedef PVOID PHBA_ENTRYPOINTSV2
+type	PSMHBA_ENTRYPOINTS		typedef PVOID PSMHBA_ENTRYPOINTS
+type	HBA_CALLBACKHANDLE		typedef void *HBA_CALLBACKHANDLE
+type	HBA_LIBRARYATTRIBUTES,PHBA_LIBRARYATTRIBUTES		typedef struct HBA_LibraryAttributes { HBA_BOOLEAN final; char LibPath[256]; char VName[256]; char VVersion[256]; struct tm build_date; } HBA_LIBRARYATTRIBUTES, *PHBA_LIBRARYATTRIBUTES
+type	SMHBA_LIBRARYATTRIBUTES,PSMHBA_LIBRARYATTRIBUTES		typedef struct SMHBA_LibraryAttributes { char LibPath[256]; char VName[256]; char VVersion[256]; struct { int tm_mday; int tm_mon; int tm_year; } build_date; } SMHBA_LIBRARYATTRIBUTES, *PSMHBA_LIBRARYATTRIBUTES
+const	HBA_VERSION	2
+const	HBA_STATUS_OK	0
+const	HBA_STATUS_ERROR	1
+const	HBA_STATUS_ERROR_NOT_SUPPORTED	2
+const	HBA_STATUS_ERROR_INVALID_HANDLE	3
+const	HBA_STATUS_ERROR_ARG	4
+const	HBA_STATUS_ERROR_ILLEGAL_WWN	5
+const	HBA_STATUS_ERROR_ILLEGAL_INDEX	6
+const	HBA_STATUS_ERROR_MORE_DATA	7
+const	HBA_STATUS_ERROR_STALE_DATA	8
+const	HBA_STATUS_SCSI_CHECK_CONDITION	9
+const	HBA_STATUS_ERROR_BUSY	10
+const	HBA_STATUS_ERROR_TRY_AGAIN	11
+const	HBA_STATUS_ERROR_UNAVAILABLE	12
+const	HBA_STATUS_ERROR_ELS_REJECT	13
+const	HBA_STATUS_ERROR_INVALID_LUN	14
+const	HBA_STATUS_ERROR_INCOMPATIBLE	15
+const	HBA_STATUS_ERROR_AMBIGUOUS_WWN	16
+const	HBA_STATUS_ERROR_LOCAL_BUS	17
+const	HBA_STATUS_ERROR_LOCAL_TARGET	18
+const	HBA_STATUS_ERROR_LOCAL_LUN	19
+const	HBA_STATUS_ERROR_LOCAL_SCSIID_BOUND	20
+const	HBA_STATUS_ERROR_TARGET_FCID	21
+const	HBA_STATUS_ERROR_TARGET_NODE_WWN	22
+const	HBA_STATUS_ERROR_TARGET_PORT_WWN	23
+const	HBA_STATUS_ERROR_TARGET_LUN	24
+const	HBA_STATUS_ERROR_TARGET_LUID	25
+const	HBA_STATUS_ERROR_NO_SUCH_BINDING	26
+const	HBA_STATUS_ERROR_NOT_A_TARGET	27
+const	HBA_STATUS_ERROR_UNSUPPORTED_FC4	28
+const	HBA_STATUS_ERROR_INCAPABLE	29
+const	HBA_STATUS_ERROR_TARGET_BUSY	30
+const	HBA_STATUS_ERROR_NOT_LOADED	31
+const	HBA_STATUS_ERROR_ALREADY_LOADED	32
+const	HBA_STATUS_ERROR_ILLEGAL_FCID	33
+const	HBA_STATUS_ERROR_NOT_ASCSIDEVICE	34
+const	HBA_STATUS_ERROR_INVALID_PROTOCOL_TYPE	35
+const	HBA_STATUS_ERROR_BAD_EVENT_TYPE	36
+const	HBA_PORTTYPE_UNKNOWN	1
+const	HBA_PORTTYPE_OTHER	2
+const	HBA_PORTTYPE_NOTPRESENT	3
+const	HBA_PORTTYPE_NPORT	5
+const	HBA_PORTTYPE_NLPORT	6
+const	HBA_PORTTYPE_FLPORT	7
+const	HBA_PORTTYPE_FPORT	8
+const	HBA_PORTTYPE_EPORT	9
+const	HBA_PORTTYPE_GPORT	10
+const	HBA_PORTTYPE_LPORT	20
+const	HBA_PORTTYPE_PTP	21
+const	HBA_PORTTYPE_SASDEVICE	30
+const	HBA_PORTTYPE_SATADEVICE	31
+const	HBA_PORTTYPE_SASEXPANDER	32
+const	HBA_PORTSTATE_UNKNOWN	1
+const	HBA_PORTSTATE_ONLINE	2
+const	HBA_PORTSTATE_OFFLINE	3
+const	HBA_PORTSTATE_BYPASSED	4
+const	HBA_PORTSTATE_DIAGNOSTICS	5
+const	HBA_PORTSTATE_LINKDOWN	6
+const	HBA_PORTSTATE_ERROR	7
+const	HBA_PORTSTATE_LOOPBACK	8
+const	HBA_PORTSTATE_DEGRADED	9
+const	HBA_PORTSPEED_UNKNOWN	0
+const	HBA_PORTSPEED_1GBIT	1
+const	HBA_PORTSPEED_2GBIT	2
+const	HBA_PORTSPEED_10GBIT	4
+const	HBA_PORTSPEED_4GBIT	8
+const	HBA_FCSPEED_UNKNOWN	0
+const	HBA_FCPHYSPEED_8GBIT	16
+const	HBA_FCPHYSPEED_16GBIT	32
+const	HBA_PORTSPEED_NOT_NEGOTIATED	32768
+const	HBA_FCPHYTYPE_UNKNOWN	1
+const	HBA_FCPHYTYPE_OPTICAL	2
+const	HBA_FCPHYTYPE_COPPER	4
+const	HBA_SASSTATE_UNKNOWN	0
+const	HBA_SASSTATE_DISABLED	1
+const	HBA_SASSTATE_FAILED	2
+const	HBA_SASSTATE_SATASPINUP	3
+const	HBA_SASSTATE_SATAPORTSEL	4
+const	HBA_SASSPEED_1_5GBIT	8
+const	HBA_SASSPEED_3GBIT	9
+const	HBA_SASPORTPROTOCOL_SSP	1
+const	HBA_SASPORTPROTOCOL_STP	2
+const	HBA_SASPORTPROTOCOL_SMP	4
+const	HBA_SASPORTPROTOCOL_SATA	8
+const	HBA_CAN_BIND_TO_D_ID	1
+const	HBA_CAN_BIND_TO_WWPN	2
+const	HBA_CAN_BIND_TO_WWNN	4
+const	HBA_CAN_BIND_TO_LUID	8
+const	HBA_CAN_BIND_ANY_LUNS	1024
+const	HBA_CAN_BIND_TARGETS	2048
+const	HBA_CAN_BIND_AUTOMAP	4096
+const	HBA_CAN_BIND_CONFIGURED	8192
+const	HBA_BIND_TO_D_ID	1
+const	HBA_BIND_TO_WWPN	2
+const	HBA_BIND_TO_WWNN	4
+const	HBA_BIND_TO_LUID	8
+const	HBA_BIND_TARGETS	2048
+const	SMHBA_CAN_BIND_TO_WWPN	1
+const	SMHBA_CAN_BIND_TO_LUID	2
+const	SMHBA_CAN_BIND_ANY_LUNS	1024
+const	SMHBA_CAN_BIND_AUTOMAP	2048
+const	SMHBA_BIND_TO_WWPN	1
+const	SMHBA_BIND_TO_LUID	2
+const	HBA_EVENT_LIP_OCCURRED	1
+const	HBA_EVENT_LINK_UP	2
+const	HBA_EVENT_LINK_DOWN	3
+const	HBA_EVENT_LIP_RESET_OCCURRED	4
+const	HBA_EVENT_RSCN	5
+const	HBA_EVENT_PROPRIETARY	65535
+const	HBA_EVENT_ADAPTER_UNKNOWN	256
+const	HBA_EVENT_ADAPTER_ADD	257
+const	HBA_EVENT_ADAPTER_REMOVE	258
+const	HBA_EVENT_ADAPTER_CHANGE	259
+const	HBA_EVENT_PORT_UNKNOWN	512
+const	HBA_EVENT_PORT_OFFLINE	513
+const	HBA_EVENT_PORT_ONLINE	514
+const	HBA_EVENT_PORT_NEW_TARGETS	515
+const	HBA_EVENT_PORT_FABRIC	516
+const	HBA_EVENT_PORT_BROADCAST_CHANGE	517
+const	HBA_EVENT_PORT_BROADCAST_D24_0	518
+const	HBA_EVENT_PORT_BROADCAST_D27_4	519
+const	HBA_EVENT_PORT_BROADCAST_SES	520
+const	HBA_EVENT_PORT_BROADCAST_D01_4	521
+const	HBA_EVENT_PORT_BROADCAST_D04_7	522
+const	HBA_EVENT_PORT_BROADCAST_D16_7	523
+const	HBA_EVENT_PORT_BROADCAST_D29_7	524
+const	HBA_EVENT_PORT_ALL	767
+const	HBA_EVENT_PORT_STAT_THRESHOLD	769
+const	HBA_EVENT_PORT_STAT_GROWTH	770
+const	HBA_EVENT_PHY_STAT_THRESHOLD	849
+const	HBA_EVENT_PHY_STAT_GROWTH	850
+const	HBA_EVENT_TARGET_UNKNOWN	1024
+const	HBA_EVENT_TARGET_OFFLINE	1025
+const	HBA_EVENT_TARGET_ONLINE	1026
+const	HBA_EVENT_TARGET_REMOVED	1027
+const	HBA_EVENT_LINK_UNKNOWN	1280
+const	HBA_EVENT_LINK_INCIDENT	1281
+const	SMHBA_VERSION	1
+const	TO_D_ID	0
+const	TO_WWN	1
+const	TO_OTHER	2
+const	NODE_WWN	0
+const	PORT_WWN	1

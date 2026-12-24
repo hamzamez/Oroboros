@@ -22,3 +22,21 @@ module windows/processenv {
         host expr call GetEnvironmentVariableA stdcall lib "kernel32"
     }
 }
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/processenv {
+    use windows/minwindef
+    use windows/winnt
+    pub fn SetStdHandle(nStdHandle ∈ minwindef.DWORD, hHandle ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call SetStdHandle stdcall lib "kernel32" }
+    pub fn SetStdHandleEx(nStdHandle ∈ minwindef.DWORD, hHandle ∈ winnt.HANDLE) (phPrevValue ∈ Option(winnt.HANDLE), r ∈ minwindef.BOOL) { host expr call SetStdHandleEx(nStdHandle, hHandle, &phPrevValue) stdcall lib "kernel32" }
+    pub fn SetEnvironmentVariableA(lpName ∈ String, lpValue ∈ String) (r ∈ minwindef.BOOL) where nulfree(lpName) && nulfree(lpValue) { host expr call SetEnvironmentVariableA stdcall lib "kernel32" }
+    pub fn SetEnvironmentVariableA_null(lpName ∈ String) (r ∈ minwindef.BOOL) where nulfree(lpName) { host expr call SetEnvironmentVariableA(lpName, NULL) stdcall lib "kernel32" }
+    pub fn ExpandEnvironmentStringsA(lpSrc ∈ String, lpDst ∈ Array(0..255) inout) (r ∈ minwindef.DWORD) where nulfree(lpSrc) && len(lpDst) <= 2^32-1 { host expr call ExpandEnvironmentStringsA(lpSrc, lpDst, len(lpDst)) stdcall lib "kernel32" }
+    pub fn SetCurrentDirectoryA(lpPathName ∈ String) (r ∈ minwindef.BOOL) where nulfree(lpPathName) { host expr call SetCurrentDirectoryA stdcall lib "kernel32" }
+    pub fn GetCurrentDirectoryA(lpBuffer ∈ Array(0..255) inout) (r ∈ minwindef.DWORD) where len(lpBuffer) <= 2^32-1 { host expr call GetCurrentDirectoryA(len(lpBuffer), lpBuffer) stdcall lib "kernel32" }
+    pub fn SearchPathA(lpPath ∈ String, lpFileName ∈ String, lpExtension ∈ String, lpBuffer ∈ Array(0..255) inout, lpFilePart ∈ Option(ptr)) (r ∈ minwindef.DWORD) where nulfree(lpPath) && nulfree(lpFileName) && nulfree(lpExtension) && len(lpBuffer) <= 2^32-1 { host expr call SearchPathA(lpPath, lpFileName, lpExtension, len(lpBuffer), lpBuffer, lpFilePart) stdcall lib "kernel32" }
+    pub fn SearchPathA_null(lpFileName ∈ String, lpBuffer ∈ Array(0..255) inout, lpFilePart ∈ Option(ptr)) (r ∈ minwindef.DWORD) where nulfree(lpFileName) && len(lpBuffer) <= 2^32-1 { host expr call SearchPathA(NULL, lpFileName, NULL, len(lpBuffer), lpBuffer, lpFilePart) stdcall lib "kernel32" }
+    pub fn NeedCurrentDirectoryForExePathA(ExeName ∈ String) (r ∈ minwindef.BOOL) where nulfree(ExeName) { host expr call NeedCurrentDirectoryForExePathA stdcall lib "kernel32" }
+}
+// left out, a list of strings, each and the whole ended by a zero: FreeEnvironmentStringsA
+// left out, it answers an address: GetEnvironmentStrings, GetEnvironmentStringsW
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): ExpandEnvironmentStringsW, FreeEnvironmentStringsW, GetCommandLineW, GetCurrentDirectoryW, GetEnvironmentVariableW, NeedCurrentDirectoryForExePathW, SearchPathW, SetCurrentDirectoryW, SetEnvironmentStringsW, SetEnvironmentVariableW

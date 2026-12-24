@@ -1,0 +1,171 @@
+fn	GetCurrentPackageId	dll=kernel32 x86=8	__declspec(dllimport) _Success_(return == 0L) LONG __stdcall GetCurrentPackageId(_Inout_ UINT32 *bufferLength, _Out_writes_bytes_opt_(*bufferLength) BYTE *buffer)
+fn	GetCurrentPackageFullName	dll=kernel32 x86=8	__declspec(dllimport) _Success_(return == 0L) LONG __stdcall GetCurrentPackageFullName(_Inout_ UINT32 *packageFullNameLength, _Out_writes_opt_(*packageFullNameLength) PWSTR packageFullName)
+fn	GetCurrentPackageFamilyName	dll=kernel32 x86=8	__declspec(dllimport) _Success_(return == 0L) LONG __stdcall GetCurrentPackageFamilyName(_Inout_ UINT32 *packageFamilyNameLength, _Out_writes_opt_(*packageFamilyNameLength) PWSTR packageFamilyName)
+fn	GetCurrentPackagePath	dll=kernel32 x86=8	__declspec(dllimport) _Success_(return == 0L) LONG __stdcall GetCurrentPackagePath(_Inout_ UINT32 *pathLength, _Out_writes_opt_(*pathLength) PWSTR path)
+fn	GetPackageId	dll=kernel32 x86=12	__declspec(dllimport) _Success_(return == 0L) LONG __stdcall GetPackageId(_In_ HANDLE hProcess, _Inout_ UINT32 *bufferLength, _Out_writes_bytes_opt_(*bufferLength) BYTE *buffer)
+fn	GetPackageFullName	dll=kernel32 x86=12	__declspec(dllimport) _Success_(return == 0L) LONG __stdcall GetPackageFullName(_In_ HANDLE hProcess, _Inout_ UINT32 *packageFullNameLength, _Out_writes_opt_(*packageFullNameLength) PWSTR packageFullName)
+fn	GetPackageFullNameFromToken	dll=api-ms-win-appmodel-runtime-l1-1-1 x86=12	__declspec(dllimport) _Check_return_ _Success_(return == 0L) LONG __stdcall GetPackageFullNameFromToken(_In_ HANDLE token, _Inout_ UINT32 *packageFullNameLength, _Out_writes_opt_(*packageFullNameLength) PWSTR packageFullName)
+fn	GetPackageFamilyName	dll=kernel32 x86=12	__declspec(dllimport) _Success_(return == 0L) LONG __stdcall GetPackageFamilyName(_In_ HANDLE hProcess, _Inout_ UINT32 *packageFamilyNameLength, _Out_writes_opt_(*packageFamilyNameLength) PWSTR packageFamilyName)
+fn	GetPackageFamilyNameFromToken	dll=api-ms-win-appmodel-runtime-l1-1-1 x86=12	__declspec(dllimport) _Check_return_ _Success_(return == 0L) LONG __stdcall GetPackageFamilyNameFromToken(_In_ HANDLE token, _Inout_ UINT32 *packageFamilyNameLength, _Out_writes_opt_(*packageFamilyNameLength) PWSTR packageFamilyName)
+fn	GetPackagePath	dll=kernel32 x86=16	__declspec(dllimport) _Success_(return == 0L) LONG __stdcall GetPackagePath(_In_ const PACKAGE_ID *packageId, _Reserved_ const UINT32 reserved, _Inout_ UINT32 *pathLength, _Out_writes_opt_(*pathLength) PWSTR path)
+fn	GetPackagePathByFullName	dll=kernel32 x86=12	__declspec(dllimport) _Success_(return == 0L) LONG __stdcall GetPackagePathByFullName(_In_ PCWSTR packageFullName, _Inout_ UINT32 *pathLength, _Out_writes_opt_(*pathLength) PWSTR path)
+fn	GetStagedPackagePathByFullName	dll=kernel32 x86=12	__declspec(dllimport) _Success_(return == 0L) LONG __stdcall GetStagedPackagePathByFullName(_In_ PCWSTR packageFullName, _Inout_ UINT32 *pathLength, _Out_writes_opt_(*pathLength) PWSTR path)
+fn	GetPackagePathByFullName2	dll=api-ms-win-appmodel-runtime-l1-1-3 x86=16	__declspec(dllimport) _Success_(return == 0L) LONG __stdcall GetPackagePathByFullName2(_In_ PCWSTR packageFullName, _In_ PackagePathType packagePathType, _Inout_ UINT32 *pathLength, _Out_writes_opt_(*pathLength) PWSTR path)
+fn	GetStagedPackagePathByFullName2	dll=api-ms-win-appmodel-runtime-l1-1-3 x86=16	__declspec(dllimport) _Success_(return == 0L) LONG __stdcall GetStagedPackagePathByFullName2(_In_ PCWSTR packageFullName, _In_ PackagePathType packagePathType, _Inout_ UINT32 *pathLength, _Out_writes_opt_(*pathLength) PWSTR path)
+fn	GetCurrentPackageInfo2	dll=api-ms-win-appmodel-runtime-l1-1-3 x86=20	__declspec(dllimport) _Success_(return == 0L) LONG __stdcall GetCurrentPackageInfo2(_In_ const UINT32 flags, _In_ PackagePathType packagePathType, _Inout_ UINT32 *bufferLength, _Out_writes_bytes_opt_(*bufferLength) BYTE *buffer, _Out_opt_ UINT32 *count)
+fn	GetCurrentPackagePath2	dll=api-ms-win-appmodel-runtime-l1-1-3 x86=12	__declspec(dllimport) _Success_(return == 0L) LONG __stdcall GetCurrentPackagePath2(_In_ PackagePathType packagePathType, _Inout_ UINT32 *pathLength, _Out_writes_opt_(*pathLength) PWSTR path)
+fn	GetCurrentApplicationUserModelId	dll=kernel32 x86=8	__declspec(dllimport) _Success_(return == 0L) LONG __stdcall GetCurrentApplicationUserModelId(_Inout_ UINT32 *applicationUserModelIdLength, _Out_writes_opt_(*applicationUserModelIdLength) PWSTR applicationUserModelId)
+fn	GetApplicationUserModelId	dll=kernel32 x86=12	__declspec(dllimport) _Success_(return == 0L) LONG __stdcall GetApplicationUserModelId(_In_ HANDLE hProcess, _Inout_ UINT32 *applicationUserModelIdLength, _Out_writes_opt_(*applicationUserModelIdLength) PWSTR applicationUserModelId)
+fn	GetApplicationUserModelIdFromToken	dll=api-ms-win-appmodel-runtime-l1-1-1 x86=12	__declspec(dllimport) _Check_return_ _Success_(return == 0L) LONG __stdcall GetApplicationUserModelIdFromToken(_In_ HANDLE token, _Inout_ UINT32 *applicationUserModelIdLength, _Out_writes_opt_(*applicationUserModelIdLength) PWSTR applicationUserModelId)
+fn	VerifyPackageFullName	dll=api-ms-win-appmodel-runtime-l1-1-1 x86=4	__declspec(dllimport) _Check_return_ _Success_(return == 0L) LONG __stdcall VerifyPackageFullName(_In_ PCWSTR packageFullName)
+fn	VerifyPackageFamilyName	dll=api-ms-win-appmodel-runtime-l1-1-1 x86=4	__declspec(dllimport) _Check_return_ _Success_(return == 0L) LONG __stdcall VerifyPackageFamilyName(_In_ PCWSTR packageFamilyName)
+fn	VerifyPackageId	dll=api-ms-win-appmodel-runtime-l1-1-1 x86=4	__declspec(dllimport) _Check_return_ _Success_(return == 0L) LONG __stdcall VerifyPackageId(_In_ const PACKAGE_ID *packageId)
+fn	VerifyApplicationUserModelId	dll=api-ms-win-appmodel-runtime-l1-1-1 x86=4	__declspec(dllimport) _Check_return_ _Success_(return == 0L) LONG __stdcall VerifyApplicationUserModelId(_In_ PCWSTR applicationUserModelId)
+fn	VerifyPackageRelativeApplicationId	dll=api-ms-win-appmodel-runtime-l1-1-1 x86=4	__declspec(dllimport) _Check_return_ _Success_(return == 0L) LONG __stdcall VerifyPackageRelativeApplicationId(_In_ PCWSTR packageRelativeApplicationId)
+fn	PackageIdFromFullName	dll=kernel32 x86=16	__declspec(dllimport) _Check_return_ _Success_(return == 0L) LONG __stdcall PackageIdFromFullName(_In_ PCWSTR packageFullName, _In_ const UINT32 flags, _Inout_ UINT32 *bufferLength, _Out_writes_bytes_opt_(*bufferLength) BYTE *buffer)
+fn	PackageFullNameFromId	dll=kernel32 x86=12	__declspec(dllimport) _Check_return_ _Success_(return == 0L) LONG __stdcall PackageFullNameFromId(_In_ const PACKAGE_ID *packageId, _Inout_ UINT32 *packageFullNameLength, _Out_writes_opt_(*packageFullNameLength) PWSTR packageFullName)
+fn	PackageFamilyNameFromId	dll=kernel32 x86=12	__declspec(dllimport) _Check_return_ _Success_(return == 0L) LONG __stdcall PackageFamilyNameFromId(_In_ const PACKAGE_ID *packageId, _Inout_ UINT32 *packageFamilyNameLength, _Out_writes_opt_(*packageFamilyNameLength) PWSTR packageFamilyName)
+fn	PackageFamilyNameFromFullName	dll=kernel32 x86=12	__declspec(dllimport) _Check_return_ _Success_(return == 0L) LONG __stdcall PackageFamilyNameFromFullName(_In_ PCWSTR packageFullName, _Inout_ UINT32 *packageFamilyNameLength, _Out_writes_opt_(*packageFamilyNameLength) PWSTR packageFamilyName)
+fn	PackageNameAndPublisherIdFromFamilyName	dll=kernel32 x86=20	__declspec(dllimport) _Check_return_ _Success_(return == 0L) LONG __stdcall PackageNameAndPublisherIdFromFamilyName(_In_ PCWSTR packageFamilyName, _Inout_ UINT32 *packageNameLength, _Out_writes_opt_(*packageNameLength) PWSTR packageName, _Inout_ UINT32 *packagePublisherIdLength, _Out_writes_opt_(*packagePublisherIdLength) PWSTR packagePublisherId)
+fn	FormatApplicationUserModelId	dll=kernel32 x86=16	__declspec(dllimport) _Check_return_ _Success_(return == 0L) LONG __stdcall FormatApplicationUserModelId(_In_ PCWSTR packageFamilyName, _In_ PCWSTR packageRelativeApplicationId, _Inout_ UINT32 *applicationUserModelIdLength, _Out_writes_opt_(*applicationUserModelIdLength) PWSTR applicationUserModelId)
+fn	ParseApplicationUserModelId	dll=kernel32 x86=20	__declspec(dllimport) _Check_return_ _Success_(return == 0L) LONG __stdcall ParseApplicationUserModelId(_In_ PCWSTR applicationUserModelId, _Inout_ UINT32 *packageFamilyNameLength, _Out_writes_opt_(*packageFamilyNameLength) PWSTR packageFamilyName, _Inout_ UINT32 *packageRelativeApplicationIdLength, _Out_writes_opt_(*packageRelativeApplicationIdLength) PWSTR packageRelativeApplicationId)
+fn	GetPackagesByPackageFamily	dll=kernel32 x86=20	__declspec(dllimport) _Check_return_ _Success_(return == 0L) _On_failure_(_Unchanged_(*count)) _On_failure_(_Unchanged_(*bufferLength)) LONG __stdcall GetPackagesByPackageFamily(_In_ PCWSTR packageFamilyName, _Inout_ UINT32 *count, _Out_writes_opt_(*count) PWSTR *packageFullNames, _Inout_ UINT32 *bufferLength, _Out_writes_opt_(*bufferLength) WCHAR *buffer)
+fn	FindPackagesByPackageFamily	dll=kernel32 x86=28	__declspec(dllimport) _Check_return_ _Success_(return == 0L) _On_failure_(_Unchanged_(*count)) _On_failure_(_Unchanged_(*bufferLength)) LONG __stdcall FindPackagesByPackageFamily(_In_ PCWSTR packageFamilyName, _In_ UINT32 packageFilters, _Inout_ UINT32 *count, _Out_writes_opt_(*count) PWSTR *packageFullNames, _Inout_ UINT32 *bufferLength, _Out_writes_opt_(*bufferLength) WCHAR *buffer, _Out_writes_opt_(*count) UINT32 *packageProperties)
+fn	GetStagedPackageOrigin	dll=api-ms-win-appmodel-runtime-l1-1-1 x86=8	__declspec(dllimport) _Check_return_ _Success_(return == 0L) LONG __stdcall GetStagedPackageOrigin(_In_ PCWSTR packageFullName, _Out_ PackageOrigin *origin)
+fn	GetStagedPackageOrigin2	dll=api-ms-win-appmodel-runtime-l1-1-7 x86=8	__declspec(dllimport) _Check_return_ _Success_((((HRESULT)(return)) >= 0)) HRESULT __stdcall GetStagedPackageOrigin2(_In_ PCWSTR packageFullName, _Out_ PackageOrigin2 *origin)
+fn	IsPackageFeatureSupported	dll=api-ms-win-appmodel-runtime-l1-1-7 x86=4	__declspec(dllimport) BOOL __stdcall IsPackageFeatureSupported(_In_ AppModelPackageFeature feature)
+fn	GetCurrentPackageInfo	dll=kernel32 x86=16	__declspec(dllimport) _Success_(return == 0L) LONG __stdcall GetCurrentPackageInfo(_In_ const UINT32 flags, _Inout_ UINT32 *bufferLength, _Out_writes_bytes_opt_(*bufferLength) BYTE *buffer, _Out_opt_ UINT32 *count)
+fn	OpenPackageInfoByFullName	dll=kernel32 x86=12	__declspec(dllimport) _Success_(return == 0L) LONG __stdcall OpenPackageInfoByFullName(_In_ PCWSTR packageFullName, _Reserved_ const UINT32 reserved, _Out_ PACKAGE_INFO_REFERENCE *packageInfoReference)
+fn	OpenPackageInfoByFullNameForUser	dll=api-ms-win-appmodel-runtime-l1-1-1 x86=16	__declspec(dllimport) _Check_return_ _Success_(return == 0L) LONG __stdcall OpenPackageInfoByFullNameForUser(_In_opt_ PSID userSid, _In_ PCWSTR packageFullName, _Reserved_ const UINT32 reserved, _Out_ PACKAGE_INFO_REFERENCE *packageInfoReference)
+fn	ClosePackageInfo	dll=kernel32 x86=4	__declspec(dllimport) _Success_(return == 0L) LONG __stdcall ClosePackageInfo(_In_ PACKAGE_INFO_REFERENCE packageInfoReference)
+fn	GetPackageInfo	dll=kernel32 x86=20	__declspec(dllimport) _Success_(return == 0L) LONG __stdcall GetPackageInfo(_In_ PACKAGE_INFO_REFERENCE packageInfoReference, _In_ const UINT32 flags, _Inout_ UINT32 *bufferLength, _Out_writes_bytes_opt_(*bufferLength) BYTE *buffer, _Out_opt_ UINT32 *count)
+fn	GetPackageApplicationIds	dll=kernel32 x86=16	__declspec(dllimport) _Success_(return == 0L) LONG __stdcall GetPackageApplicationIds(_In_ PACKAGE_INFO_REFERENCE packageInfoReference, _Inout_ UINT32 *bufferLength, _Out_writes_bytes_opt_(*bufferLength) BYTE *buffer, _Out_opt_ UINT32 *count)
+fn	GetPackageInfo2	dll=api-ms-win-appmodel-runtime-l1-1-3 x86=24	__declspec(dllimport) _Success_(return == 0L) LONG __stdcall GetPackageInfo2(_In_ PACKAGE_INFO_REFERENCE packageInfoReference, _In_ const UINT32 flags, _In_ PackagePathType packagePathType, _Inout_ UINT32 *bufferLength, _Out_writes_bytes_opt_(*bufferLength) BYTE *buffer, _Out_opt_ UINT32 *count)
+fn	CheckIsMSIXPackage	dll=api-ms-win-appmodel-runtime-l1-1-4 x86=8	__declspec(dllimport) _Check_return_ HRESULT __stdcall CheckIsMSIXPackage(_In_ PCWSTR packageFullName, _Out_ BOOL *isMSIXPackage)
+fn	TryCreatePackageDependency	dll=api-ms-win-appmodel-runtime-l1-1-5 x86=36	__declspec(dllimport) HRESULT __stdcall TryCreatePackageDependency(PSID user, _In_ PCWSTR packageFamilyName, PACKAGE_VERSION minVersion, PackageDependencyProcessorArchitectures packageDependencyProcessorArchitectures, PackageDependencyLifetimeKind lifetimeKind, PCWSTR lifetimeArtifact, CreatePackageDependencyOptions options, PWSTR *packageDependencyId)
+fn	TryCreatePackageDependency2	dll=api-ms-win-appmodel-runtime-l1-1-7 x86=40	__declspec(dllimport) HRESULT __stdcall TryCreatePackageDependency2(PSID user, _In_ PCWSTR packageFamilyName, PACKAGE_VERSION minVersion, PackageDependencyProcessorArchitectures packageDependencyProcessorArchitectures, PackageDependencyLifetimeKind lifetimeKind, PCWSTR lifetimeArtifact, CreatePackageDependencyOptions options, const FILETIME *lifetimeExpiration, PWSTR *packageDependencyId)
+fn	DeletePackageDependency	dll=api-ms-win-appmodel-runtime-l1-1-5 x86=4	__declspec(dllimport) HRESULT __stdcall DeletePackageDependency(_In_ PCWSTR packageDependencyId)
+fn	AddPackageDependency	dll=api-ms-win-appmodel-runtime-l1-1-5 x86=20	__declspec(dllimport) HRESULT __stdcall AddPackageDependency(_In_ PCWSTR packageDependencyId, INT32 rank, AddPackageDependencyOptions options, _Out_ PACKAGEDEPENDENCY_CONTEXT *packageDependencyContext, PWSTR *packageFullName)
+fn	AddPackageDependency2	dll=api-ms-win-appmodel-runtime-l1-1-7 x86=20	__declspec(dllimport) HRESULT __stdcall AddPackageDependency2(_In_ PCWSTR packageDependencyId, INT32 rank, AddPackageDependencyOptions2 options, _Out_ PACKAGEDEPENDENCY_CONTEXT *packageDependencyContext, PWSTR *packageFullName)
+fn	RemovePackageDependency	dll=api-ms-win-appmodel-runtime-l1-1-5 x86=4	__declspec(dllimport) HRESULT __stdcall RemovePackageDependency(_In_ PACKAGEDEPENDENCY_CONTEXT packageDependencyContext)
+fn	GetResolvedPackageFullNameForPackageDependency	dll=api-ms-win-appmodel-runtime-l1-1-5 x86=8	__declspec(dllimport) HRESULT __stdcall GetResolvedPackageFullNameForPackageDependency(_In_ PCWSTR packageDependencyId, PWSTR *packageFullName)
+fn	GetResolvedPackageFullNameForPackageDependency2	dll=api-ms-win-appmodel-runtime-l1-1-7 x86=8	__declspec(dllimport) HRESULT __stdcall GetResolvedPackageFullNameForPackageDependency2(_In_ PCWSTR packageDependencyId, PWSTR *packageFullName)
+fn	GetIdForPackageDependencyContext	dll=api-ms-win-appmodel-runtime-l1-1-5 x86=8	__declspec(dllimport) HRESULT __stdcall GetIdForPackageDependencyContext(_In_ PACKAGEDEPENDENCY_CONTEXT packageDependencyContext, PWSTR *packageDependencyId)
+fn	GetPackageGraphRevisionId	dll=api-ms-win-appmodel-runtime-l1-1-6 x86=0	__declspec(dllimport) UINT32 __stdcall GetPackageGraphRevisionId()
+fn	FindPackageDependency	dll=api-ms-win-appmodel-runtime-l1-1-7 x86=12	__declspec(dllimport) HRESULT __stdcall FindPackageDependency(_In_ const FindPackageDependencyCriteria *findPackageDependencyCriteria, _Out_ UINT32 *packageDependencyIdsCount, PWSTR **packageDependencyIds)
+fn	GetPackageDependencyInformation	dll=api-ms-win-appmodel-runtime-l1-1-7 x86=36	__declspec(dllimport) HRESULT __stdcall GetPackageDependencyInformation(_In_ PCWSTR packageDependencyId, PSID *user, PWSTR *packageFamilyName, _Out_opt_ PACKAGE_VERSION *minVersion, _Out_opt_ PackageDependencyProcessorArchitectures *packageDependencyProcessorArchitectures, _Out_opt_ PackageDependencyLifetimeKind *lifetimeKind, PWSTR *lifetimeArtifact, _Out_opt_ CreatePackageDependencyOptions *options, _Out_opt_ FILETIME *lifetimeExpiration)
+fn	GetProcessesUsingPackageDependency	dll=api-ms-win-appmodel-runtime-l1-1-7 x86=20	__declspec(dllimport) HRESULT __stdcall GetProcessesUsingPackageDependency(_In_ PCWSTR packageDependencyId, _In_opt_ PSID user, _In_ BOOL scopeIsSystem, _Out_ UINT32 *processIdsCount, DWORD **processIds)
+fn	AppPolicyGetLifecycleManagement	dll=kernel32 x86=8	__declspec(dllimport) _Check_return_ _Success_(return == 0L) LONG __stdcall AppPolicyGetLifecycleManagement(_In_ HANDLE processToken, _Out_ AppPolicyLifecycleManagement *policy)
+fn	AppPolicyGetWindowingModel	dll=kernel32 x86=8	__declspec(dllimport) _Check_return_ _Success_(return == 0L) LONG __stdcall AppPolicyGetWindowingModel(_In_ HANDLE processToken, _Out_ AppPolicyWindowingModel *policy)
+fn	AppPolicyGetMediaFoundationCodecLoading	dll=kernel32 x86=8	__declspec(dllimport) _Check_return_ _Success_(return == 0L) LONG __stdcall AppPolicyGetMediaFoundationCodecLoading(_In_ HANDLE processToken, _Out_ AppPolicyMediaFoundationCodecLoading *policy)
+fn	AppPolicyGetClrCompat	dll=kernel32 x86=8	__declspec(dllimport) _Check_return_ _Success_(return == 0L) LONG __stdcall AppPolicyGetClrCompat(_In_ HANDLE processToken, _Out_ AppPolicyClrCompat *policy)
+fn	AppPolicyGetThreadInitializationType	dll=kernel32 x86=8	__declspec(dllimport) _Check_return_ _Success_(return == 0L) LONG __stdcall AppPolicyGetThreadInitializationType(_In_ HANDLE processToken, _Out_ AppPolicyThreadInitializationType *policy)
+fn	AppPolicyGetShowDeveloperDiagnostic	dll=kernel32 x86=8	__declspec(dllimport) _Check_return_ _Success_(return == 0L) LONG __stdcall AppPolicyGetShowDeveloperDiagnostic(_In_ HANDLE processToken, _Out_ AppPolicyShowDeveloperDiagnostic *policy)
+fn	AppPolicyGetProcessTerminationMethod	dll=kernel32 x86=8	__declspec(dllimport) _Check_return_ _Success_(return == 0L) LONG __stdcall AppPolicyGetProcessTerminationMethod(_In_ HANDLE processToken, _Out_ AppPolicyProcessTerminationMethod *policy)
+fn	AppPolicyGetCreateFileAccess	dll=kernel32 x86=8	__declspec(dllimport) _Check_return_ _Success_(return == 0L) LONG __stdcall AppPolicyGetCreateFileAccess(_In_ HANDLE processToken, _Out_ AppPolicyCreateFileAccess *policy)
+type	PACKAGE_VERSION	pack=4	typedef struct PACKAGE_VERSION { union { UINT64 Version; struct { USHORT Revision; USHORT Build; USHORT Minor; USHORT Major; }; }; } PACKAGE_VERSION
+type	PACKAGE_ID	pack=4	typedef struct PACKAGE_ID { UINT32 reserved; UINT32 processorArchitecture; PACKAGE_VERSION version; PWSTR name; PWSTR publisher; PWSTR resourceId; PWSTR publisherId; } PACKAGE_ID
+type	PackagePathType		typedef enum PackagePathType { PackagePathType_Install = 0, PackagePathType_Mutable = 1, PackagePathType_Effective = 2, PackagePathType_MachineExternal = 3, PackagePathType_UserExternal = 4, PackagePathType_EffectiveExternal = 5 } PackagePathType
+type	PackageOrigin		typedef enum PackageOrigin { PackageOrigin_Unknown = 0, PackageOrigin_Unsigned = 1, PackageOrigin_Inbox = 2, PackageOrigin_Store = 3, PackageOrigin_DeveloperUnsigned = 4, PackageOrigin_DeveloperSigned = 5, PackageOrigin_LineOfBusiness = 6, PackageOrigin_SignedSBOM = 7 } PackageOrigin
+type	PackageOrigin2		typedef enum _PackageOrigin2 { PackageOrigin2_Unknown = 0, PackageOrigin2_Unsigned = 1, PackageOrigin2_Inbox = 2, PackageOrigin2_Store = 3, PackageOrigin2_DeveloperUnsigned = 4, PackageOrigin2_DeveloperSigned = 5, PackageOrigin2_LineOfBusiness = 6, PackageOrigin2_SignedSBOM = 7, } PackageOrigin2
+type	AppModelPackageFeature		typedef enum AppModelPackageFeature { AppModelPackageFeature_SignedSBOM = 1, } AppModelPackageFeature
+type	PACKAGE_INFO_REFERENCE		typedef struct _PACKAGE_INFO_REFERENCE { void *reserved; } *PACKAGE_INFO_REFERENCE
+type	CreatePackageDependencyOptions		typedef enum CreatePackageDependencyOptions { CreatePackageDependencyOptions_None = 0, CreatePackageDependencyOptions_DoNotVerifyDependencyResolution = 0x00000001, CreatePackageDependencyOptions_ScopeIsSystem = 0x00000002, } CreatePackageDependencyOptions
+type	PackageDependencyLifetimeKind		typedef enum PackageDependencyLifetimeKind { PackageDependencyLifetimeKind_Process = 0, PackageDependencyLifetimeKind_FilePath = 1, PackageDependencyLifetimeKind_RegistryKey = 2, } PackageDependencyLifetimeKind
+type	AddPackageDependencyOptions		typedef enum AddPackageDependencyOptions { AddPackageDependencyOptions_None = 0, AddPackageDependencyOptions_PrependIfRankCollision = 0x00000001, } AddPackageDependencyOptions
+type	AddPackageDependencyOptions2		typedef enum AddPackageDependencyOptions2 { AddPackageDependencyOptions2_None = 0, AddPackageDependencyOptions2_PrependIfRankCollision = 0x00000001, AddPackageDependencyOptions2_SpecifiedPackageFamilyOnly = 0x00000002, } AddPackageDependencyOptions2
+type	PackageDependencyProcessorArchitectures		typedef enum PackageDependencyProcessorArchitectures { PackageDependencyProcessorArchitectures_None = 0, PackageDependencyProcessorArchitectures_Neutral = 0x00000001, PackageDependencyProcessorArchitectures_X86 = 0x00000002, PackageDependencyProcessorArchitectures_X64 = 0x00000004, PackageDependencyProcessorArchitectures_Arm = 0x00000008, PackageDependencyProcessorArchitectures_Arm64 = 0x00000010, PackageDependencyProcessorArchitectures_X86A64 = 0x00000020, } PackageDependencyProcessorArchitectures
+type	struct PACKAGEDEPENDENCY_CONTEXT__		struct PACKAGEDEPENDENCY_CONTEXT__ { int unused; }
+type	PACKAGEDEPENDENCY_CONTEXT		typedef struct PACKAGEDEPENDENCY_CONTEXT__ *PACKAGEDEPENDENCY_CONTEXT
+type	FindPackageDependencyCriteria		typedef struct FindPackageDependencyCriteria { PSID User; BOOL ScopeIsSystem; PCWSTR PackageFamilyName; } FindPackageDependencyCriteria
+type	AppPolicyLifecycleManagement		typedef enum AppPolicyLifecycleManagement { AppPolicyLifecycleManagement_Unmanaged = 0, AppPolicyLifecycleManagement_Managed = 1 } AppPolicyLifecycleManagement
+type	AppPolicyWindowingModel		typedef enum AppPolicyWindowingModel { AppPolicyWindowingModel_None = 0, AppPolicyWindowingModel_Universal = 1, AppPolicyWindowingModel_ClassicDesktop = 2, AppPolicyWindowingModel_ClassicPhone = 3 } AppPolicyWindowingModel
+type	AppPolicyMediaFoundationCodecLoading		typedef enum AppPolicyMediaFoundationCodecLoading { AppPolicyMediaFoundationCodecLoading_All = 0, AppPolicyMediaFoundationCodecLoading_InboxOnly = 1 } AppPolicyMediaFoundationCodecLoading
+type	AppPolicyClrCompat		typedef enum AppPolicyClrCompat { AppPolicyClrCompat_Other = 0, AppPolicyClrCompat_ClassicDesktop = 1, AppPolicyClrCompat_Universal = 2, AppPolicyClrCompat_PackagedDesktop = 3 } AppPolicyClrCompat
+type	AppPolicyThreadInitializationType		typedef enum AppPolicyThreadInitializationType { AppPolicyThreadInitializationType_None = 0, AppPolicyThreadInitializationType_InitializeWinRT = 1, } AppPolicyThreadInitializationType
+type	AppPolicyShowDeveloperDiagnostic		typedef enum AppPolicyShowDeveloperDiagnostic { AppPolicyShowDeveloperDiagnostic_None = 0, AppPolicyShowDeveloperDiagnostic_ShowUI = 1, } AppPolicyShowDeveloperDiagnostic
+type	AppPolicyProcessTerminationMethod		typedef enum AppPolicyProcessTerminationMethod { AppPolicyProcessTerminationMethod_ExitProcess = 0, AppPolicyProcessTerminationMethod_TerminateProcess = 1, } AppPolicyProcessTerminationMethod
+type	AppPolicyCreateFileAccess		typedef enum AppPolicyCreateFileAccess { AppPolicyCreateFileAccess_Full = 0, AppPolicyCreateFileAccess_Limited = 1, } AppPolicyCreateFileAccess
+const	PACKAGE_PROPERTY_FRAMEWORK	1
+const	PACKAGE_PROPERTY_RESOURCE	2
+const	PACKAGE_PROPERTY_BUNDLE	4
+const	PACKAGE_PROPERTY_OPTIONAL	8
+const	PACKAGE_FILTER_HEAD	16
+const	PACKAGE_FILTER_DIRECT	32
+const	PACKAGE_FILTER_RESOURCE	64
+const	PACKAGE_FILTER_BUNDLE	128
+const	PACKAGE_INFORMATION_BASIC	0
+const	PACKAGE_INFORMATION_FULL	256
+const	PACKAGE_PROPERTY_DEVELOPMENT_MODE	65536
+const	PACKAGE_FILTER_OPTIONAL	131072
+const	PACKAGE_PROPERTY_IS_IN_RELATED_SET	262144
+const	PACKAGE_FILTER_IS_IN_RELATED_SET	262144
+const	PACKAGE_PROPERTY_STATIC	524288
+const	PACKAGE_FILTER_STATIC	524288
+const	PACKAGE_PROPERTY_DYNAMIC	1048576
+const	PACKAGE_FILTER_DYNAMIC	1048576
+const	PACKAGE_PROPERTY_HOSTRUNTIME	2097152
+const	PACKAGE_FILTER_HOSTRUNTIME	2097152
+const	PACKAGE_FILTER_ALL_LOADED	0
+const	PACKAGE_DEPENDENCY_RANK_DEFAULT	0
+const	PackagePathType_Install	0
+const	PackagePathType_Mutable	1
+const	PackagePathType_Effective	2
+const	PackagePathType_MachineExternal	3
+const	PackagePathType_UserExternal	4
+const	PackagePathType_EffectiveExternal	5
+const	PackageOrigin_Unknown	0
+const	PackageOrigin_Unsigned	1
+const	PackageOrigin_Inbox	2
+const	PackageOrigin_Store	3
+const	PackageOrigin_DeveloperUnsigned	4
+const	PackageOrigin_DeveloperSigned	5
+const	PackageOrigin_LineOfBusiness	6
+const	PackageOrigin_SignedSBOM	7
+const	PackageOrigin2_Unknown	0
+const	PackageOrigin2_Unsigned	1
+const	PackageOrigin2_Inbox	2
+const	PackageOrigin2_Store	3
+const	PackageOrigin2_DeveloperUnsigned	4
+const	PackageOrigin2_DeveloperSigned	5
+const	PackageOrigin2_LineOfBusiness	6
+const	PackageOrigin2_SignedSBOM	7
+const	AppModelPackageFeature_SignedSBOM	1
+const	CreatePackageDependencyOptions_None	0
+const	CreatePackageDependencyOptions_DoNotVerifyDependencyResolution	1
+const	CreatePackageDependencyOptions_ScopeIsSystem	2
+const	PackageDependencyLifetimeKind_Process	0
+const	PackageDependencyLifetimeKind_FilePath	1
+const	PackageDependencyLifetimeKind_RegistryKey	2
+const	AddPackageDependencyOptions_None	0
+const	AddPackageDependencyOptions_PrependIfRankCollision	1
+const	AddPackageDependencyOptions2_None	0
+const	AddPackageDependencyOptions2_PrependIfRankCollision	1
+const	AddPackageDependencyOptions2_SpecifiedPackageFamilyOnly	2
+const	PackageDependencyProcessorArchitectures_None	0
+const	PackageDependencyProcessorArchitectures_Neutral	1
+const	PackageDependencyProcessorArchitectures_X86	2
+const	PackageDependencyProcessorArchitectures_X64	4
+const	PackageDependencyProcessorArchitectures_Arm	8
+const	PackageDependencyProcessorArchitectures_Arm64	16
+const	PackageDependencyProcessorArchitectures_X86A64	32
+const	AppPolicyLifecycleManagement_Unmanaged	0
+const	AppPolicyLifecycleManagement_Managed	1
+const	AppPolicyWindowingModel_None	0
+const	AppPolicyWindowingModel_Universal	1
+const	AppPolicyWindowingModel_ClassicDesktop	2
+const	AppPolicyWindowingModel_ClassicPhone	3
+const	AppPolicyMediaFoundationCodecLoading_All	0
+const	AppPolicyMediaFoundationCodecLoading_InboxOnly	1
+const	AppPolicyClrCompat_Other	0
+const	AppPolicyClrCompat_ClassicDesktop	1
+const	AppPolicyClrCompat_Universal	2
+const	AppPolicyClrCompat_PackagedDesktop	3
+const	AppPolicyThreadInitializationType_None	0
+const	AppPolicyThreadInitializationType_InitializeWinRT	1
+const	AppPolicyShowDeveloperDiagnostic_None	0
+const	AppPolicyShowDeveloperDiagnostic_ShowUI	1
+const	AppPolicyProcessTerminationMethod_ExitProcess	0
+const	AppPolicyProcessTerminationMethod_TerminateProcess	1
+const	AppPolicyCreateFileAccess_Full	0
+const	AppPolicyCreateFileAccess_Limited	1

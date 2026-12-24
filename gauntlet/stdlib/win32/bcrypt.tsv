@@ -1,0 +1,232 @@
+fn	BCryptOpenAlgorithmProvider	dll=bcrypt x86=16	_Must_inspect_result_ NTSTATUS __stdcall BCryptOpenAlgorithmProvider(_Out_ BCRYPT_ALG_HANDLE *phAlgorithm, _In_z_ LPCWSTR pszAlgId, _In_opt_z_ LPCWSTR pszImplementation, _In_ ULONG dwFlags)
+fn	BCryptEnumAlgorithms	dll=bcrypt x86=16	_Must_inspect_result_ NTSTATUS __stdcall BCryptEnumAlgorithms(_In_ ULONG dwAlgOperations, _Out_ ULONG *pAlgCount, _Out_ BCRYPT_ALGORITHM_IDENTIFIER **ppAlgList, _In_ ULONG dwFlags)
+fn	BCryptEnumProviders	dll=bcrypt x86=16	_Must_inspect_result_ NTSTATUS __stdcall BCryptEnumProviders(_In_z_ LPCWSTR pszAlgId, _Out_ ULONG *pImplCount, _Out_ BCRYPT_PROVIDER_NAME **ppImplList, _In_ ULONG dwFlags)
+fn	BCryptGetProperty	dll=bcrypt x86=24	_Must_inspect_result_ NTSTATUS __stdcall BCryptGetProperty(_In_ BCRYPT_HANDLE hObject, _In_z_ LPCWSTR pszProperty, _Out_writes_bytes_to_opt_(cbOutput, *pcbResult) PUCHAR pbOutput, _In_ ULONG cbOutput, _Out_ ULONG *pcbResult, _In_ ULONG dwFlags)
+fn	BCryptSetProperty	dll=bcrypt x86=20	_Must_inspect_result_ NTSTATUS __stdcall BCryptSetProperty(_Inout_ BCRYPT_HANDLE hObject, _In_z_ LPCWSTR pszProperty, _In_reads_bytes_(cbInput) PUCHAR pbInput, _In_ ULONG cbInput, _In_ ULONG dwFlags)
+fn	BCryptCloseAlgorithmProvider	dll=bcrypt x86=8	NTSTATUS __stdcall BCryptCloseAlgorithmProvider(_Inout_ BCRYPT_ALG_HANDLE hAlgorithm, _In_ ULONG dwFlags)
+fn	BCryptFreeBuffer	dll=bcrypt x86=4	void __stdcall BCryptFreeBuffer(_In_ PVOID pvBuffer)
+fn	BCryptGenerateSymmetricKey	dll=bcrypt x86=28	_Must_inspect_result_ NTSTATUS __stdcall BCryptGenerateSymmetricKey(_Inout_ BCRYPT_ALG_HANDLE hAlgorithm, _Out_ BCRYPT_KEY_HANDLE *phKey, _Out_writes_bytes_all_opt_(cbKeyObject) PUCHAR pbKeyObject, _In_ ULONG cbKeyObject, _In_reads_bytes_(cbSecret) PUCHAR pbSecret, _In_ ULONG cbSecret, _In_ ULONG dwFlags)
+fn	BCryptGenerateKeyPair	dll=bcrypt x86=16	_Must_inspect_result_ NTSTATUS __stdcall BCryptGenerateKeyPair(_Inout_ BCRYPT_ALG_HANDLE hAlgorithm, _Out_ BCRYPT_KEY_HANDLE *phKey, _In_ ULONG dwLength, _In_ ULONG dwFlags)
+fn	BCryptEncrypt	dll=bcrypt x86=40	_Must_inspect_result_ NTSTATUS __stdcall BCryptEncrypt(_Inout_ BCRYPT_KEY_HANDLE hKey, _In_reads_bytes_opt_(cbInput) PUCHAR pbInput, _In_ ULONG cbInput, _In_opt_ void *pPaddingInfo, _Inout_updates_bytes_opt_(cbIV) PUCHAR pbIV, _In_ ULONG cbIV, _Out_writes_bytes_to_opt_(cbOutput, *pcbResult) PUCHAR pbOutput, _In_ ULONG cbOutput, _Out_ ULONG *pcbResult, _In_ ULONG dwFlags)
+fn	BCryptDecrypt	dll=bcrypt x86=40	_Must_inspect_result_ NTSTATUS __stdcall BCryptDecrypt(_Inout_ BCRYPT_KEY_HANDLE hKey, _In_reads_bytes_opt_(cbInput) PUCHAR pbInput, _In_ ULONG cbInput, _In_opt_ void *pPaddingInfo, _Inout_updates_bytes_opt_(cbIV) PUCHAR pbIV, _In_ ULONG cbIV, _Out_writes_bytes_to_opt_(cbOutput, *pcbResult) PUCHAR pbOutput, _In_ ULONG cbOutput, _Out_ ULONG *pcbResult, _In_ ULONG dwFlags)
+fn	BCryptExportKey	dll=bcrypt x86=28	_Must_inspect_result_ NTSTATUS __stdcall BCryptExportKey(_In_ BCRYPT_KEY_HANDLE hKey, _In_opt_ BCRYPT_KEY_HANDLE hExportKey, _In_z_ LPCWSTR pszBlobType, _Out_writes_bytes_to_opt_(cbOutput, *pcbResult) PUCHAR pbOutput, _In_ ULONG cbOutput, _Out_ ULONG *pcbResult, _In_ ULONG dwFlags)
+fn	BCryptImportKey	dll=bcrypt x86=36	_Must_inspect_result_ NTSTATUS __stdcall BCryptImportKey(_In_ BCRYPT_ALG_HANDLE hAlgorithm, _In_opt_ BCRYPT_KEY_HANDLE hImportKey, _In_z_ LPCWSTR pszBlobType, _Out_ BCRYPT_KEY_HANDLE *phKey, _Out_writes_bytes_all_opt_(cbKeyObject) PUCHAR pbKeyObject, _In_ ULONG cbKeyObject, _In_reads_bytes_(cbInput) PUCHAR pbInput, _In_ ULONG cbInput, _In_ ULONG dwFlags)
+fn	BCryptImportKeyPair	dll=bcrypt x86=28	_Must_inspect_result_ NTSTATUS __stdcall BCryptImportKeyPair(_In_ BCRYPT_ALG_HANDLE hAlgorithm, _In_opt_ BCRYPT_KEY_HANDLE hImportKey, _In_z_ LPCWSTR pszBlobType, _Out_ BCRYPT_KEY_HANDLE *phKey, _In_reads_bytes_(cbInput) PUCHAR pbInput, _In_ ULONG cbInput, _In_ ULONG dwFlags)
+fn	BCryptDuplicateKey	dll=bcrypt x86=20	_Must_inspect_result_ NTSTATUS __stdcall BCryptDuplicateKey(_In_ BCRYPT_KEY_HANDLE hKey, _Out_ BCRYPT_KEY_HANDLE *phNewKey, _Out_writes_bytes_all_opt_(cbKeyObject) PUCHAR pbKeyObject, _In_ ULONG cbKeyObject, _In_ ULONG dwFlags)
+fn	BCryptFinalizeKeyPair	dll=bcrypt x86=8	_Must_inspect_result_ NTSTATUS __stdcall BCryptFinalizeKeyPair(_Inout_ BCRYPT_KEY_HANDLE hKey, _In_ ULONG dwFlags)
+fn	BCryptDestroyKey	dll=bcrypt x86=4	NTSTATUS __stdcall BCryptDestroyKey(_Inout_ BCRYPT_KEY_HANDLE hKey)
+fn	BCryptDestroySecret	dll=bcrypt x86=4	NTSTATUS __stdcall BCryptDestroySecret(_Inout_ BCRYPT_SECRET_HANDLE hSecret)
+fn	BCryptSignHash	dll=bcrypt x86=32	_Must_inspect_result_ NTSTATUS __stdcall BCryptSignHash(_In_ BCRYPT_KEY_HANDLE hKey, _In_opt_ void *pPaddingInfo, _In_reads_bytes_(cbInput) PUCHAR pbInput, _In_ ULONG cbInput, _Out_writes_bytes_to_opt_(cbOutput, *pcbResult) PUCHAR pbOutput, _In_ ULONG cbOutput, _Out_ ULONG *pcbResult, _In_ ULONG dwFlags)
+fn	BCryptVerifySignature	dll=bcrypt x86=28	_Must_inspect_result_ NTSTATUS __stdcall BCryptVerifySignature(_In_ BCRYPT_KEY_HANDLE hKey, _In_opt_ void *pPaddingInfo, _In_reads_bytes_(cbHash) PUCHAR pbHash, _In_ ULONG cbHash, _In_reads_bytes_(cbSignature) PUCHAR pbSignature, _In_ ULONG cbSignature, _In_ ULONG dwFlags)
+fn	BCryptSecretAgreement	dll=bcrypt x86=16	_Must_inspect_result_ NTSTATUS __stdcall BCryptSecretAgreement(_In_ BCRYPT_KEY_HANDLE hPrivKey, _In_ BCRYPT_KEY_HANDLE hPubKey, _Out_ BCRYPT_SECRET_HANDLE *phAgreedSecret, _In_ ULONG dwFlags)
+fn	BCryptDeriveKey	dll=bcrypt x86=28	_Must_inspect_result_ NTSTATUS __stdcall BCryptDeriveKey(_In_ BCRYPT_SECRET_HANDLE hSharedSecret, _In_z_ LPCWSTR pwszKDF, _In_opt_ BCryptBufferDesc *pParameterList, _Out_writes_bytes_to_opt_(cbDerivedKey, *pcbResult) PUCHAR pbDerivedKey, _In_ ULONG cbDerivedKey, _Out_ ULONG *pcbResult, _In_ ULONG dwFlags)
+fn	BCryptKeyDerivation	dll=bcrypt x86=24	_Must_inspect_result_ NTSTATUS __stdcall BCryptKeyDerivation(_In_ BCRYPT_KEY_HANDLE hKey, _In_opt_ BCryptBufferDesc *pParameterList, _Out_writes_bytes_to_(cbDerivedKey, *pcbResult) PUCHAR pbDerivedKey, _In_ ULONG cbDerivedKey, _Out_ ULONG *pcbResult, _In_ ULONG dwFlags)
+fn	BCryptCreateHash	dll=bcrypt x86=28	_Must_inspect_result_ NTSTATUS __stdcall BCryptCreateHash(_Inout_ BCRYPT_ALG_HANDLE hAlgorithm, _Out_ BCRYPT_HASH_HANDLE *phHash, _Out_writes_bytes_all_opt_(cbHashObject) PUCHAR pbHashObject, _In_ ULONG cbHashObject, _In_reads_bytes_opt_(cbSecret) PUCHAR pbSecret, _In_ ULONG cbSecret, _In_ ULONG dwFlags)
+fn	BCryptHashData	dll=bcrypt x86=16	_Must_inspect_result_ NTSTATUS __stdcall BCryptHashData(_Inout_ BCRYPT_HASH_HANDLE hHash, _In_reads_bytes_(cbInput) PUCHAR pbInput, _In_ ULONG cbInput, _In_ ULONG dwFlags)
+fn	BCryptFinishHash	dll=bcrypt x86=16	_Must_inspect_result_ NTSTATUS __stdcall BCryptFinishHash(_Inout_ BCRYPT_HASH_HANDLE hHash, _Out_writes_bytes_all_(cbOutput) PUCHAR pbOutput, _In_ ULONG cbOutput, _In_ ULONG dwFlags)
+fn	BCryptCreateMultiHash	dll=bcrypt x86=32	_Must_inspect_result_ NTSTATUS __stdcall BCryptCreateMultiHash(_Inout_ BCRYPT_ALG_HANDLE hAlgorithm, _Out_ BCRYPT_HASH_HANDLE *phHash, _In_ ULONG nHashes, _Out_writes_bytes_all_opt_(cbHashObject) PUCHAR pbHashObject, _In_ ULONG cbHashObject, _In_reads_bytes_opt_(cbSecret) PUCHAR pbSecret, _In_ ULONG cbSecret, _In_ ULONG dwFlags)
+fn	BCryptProcessMultiOperations	dll=bcrypt x86=20	_Must_inspect_result_ NTSTATUS __stdcall BCryptProcessMultiOperations(_Inout_ BCRYPT_HANDLE hObject, _In_ BCRYPT_MULTI_OPERATION_TYPE operationType, _In_reads_bytes_(cbOperations) PVOID pOperations, _In_ ULONG cbOperations, _In_ ULONG dwFlags)
+fn	BCryptDuplicateHash	dll=bcrypt x86=20	_Must_inspect_result_ NTSTATUS __stdcall BCryptDuplicateHash(_In_ BCRYPT_HASH_HANDLE hHash, _Out_ BCRYPT_HASH_HANDLE *phNewHash, _Out_writes_bytes_all_opt_(cbHashObject) PUCHAR pbHashObject, _In_ ULONG cbHashObject, _In_ ULONG dwFlags)
+fn	BCryptDestroyHash	dll=bcrypt x86=4	NTSTATUS __stdcall BCryptDestroyHash(_Inout_ BCRYPT_HASH_HANDLE hHash)
+fn	BCryptHash	dll=bcrypt x86=28	NTSTATUS __stdcall BCryptHash(_Inout_ BCRYPT_ALG_HANDLE hAlgorithm, _In_reads_bytes_opt_(cbSecret) PUCHAR pbSecret, _In_ ULONG cbSecret, _In_reads_bytes_(cbInput) PUCHAR pbInput, _In_ ULONG cbInput, _Out_writes_bytes_all_(cbOutput) PUCHAR pbOutput, _In_ ULONG cbOutput)
+fn	BCryptGenRandom	dll=bcrypt x86=16	_Must_inspect_result_ NTSTATUS __stdcall BCryptGenRandom(_In_opt_ BCRYPT_ALG_HANDLE hAlgorithm, _Out_writes_bytes_(cbBuffer) PUCHAR pbBuffer, _In_ ULONG cbBuffer, _In_ ULONG dwFlags)
+fn	BCryptDeriveKeyCapi	dll=bcrypt x86=20	_Must_inspect_result_ NTSTATUS __stdcall BCryptDeriveKeyCapi(_In_ BCRYPT_HASH_HANDLE hHash, _In_opt_ BCRYPT_ALG_HANDLE hTargetAlg, _Out_writes_bytes_(cbDerivedKey) PUCHAR pbDerivedKey, _In_ ULONG cbDerivedKey, _In_ ULONG dwFlags)
+fn	BCryptDeriveKeyPBKDF2	dll=bcrypt x86=40	_Must_inspect_result_ NTSTATUS __stdcall BCryptDeriveKeyPBKDF2(_In_ BCRYPT_ALG_HANDLE hPrf, _In_reads_bytes_opt_(cbPassword) PUCHAR pbPassword, _In_ ULONG cbPassword, _In_reads_bytes_opt_(cbSalt) PUCHAR pbSalt, _In_ ULONG cbSalt, _In_ ULONGLONG cIterations, _Out_writes_bytes_(cbDerivedKey) PUCHAR pbDerivedKey, _In_ ULONG cbDerivedKey, _In_ ULONG dwFlags)
+fn	BCryptEncapsulate	dll=bcrypt x86=32	_Must_inspect_result_ NTSTATUS __stdcall BCryptEncapsulate(_In_ BCRYPT_KEY_HANDLE hKey, _Out_writes_bytes_to_opt_(cbSecretKey, *pcbSecretKey) PUCHAR pbSecretKey, _In_ ULONG cbSecretKey, _Out_ ULONG *pcbSecretKey, _Out_writes_bytes_to_opt_(cbCipherText, *pcbCipherText) PUCHAR pbCipherText, _In_ ULONG cbCipherText, _Out_ ULONG *pcbCipherText, _In_ ULONG dwFlags)
+fn	BCryptDecapsulate	dll=bcrypt x86=28	_Must_inspect_result_ NTSTATUS __stdcall BCryptDecapsulate(_In_ BCRYPT_KEY_HANDLE hKey, _In_reads_bytes_(cbCipherText) PUCHAR pbCipherText, _In_ ULONG cbCipherText, _Out_writes_bytes_to_opt_(cbSecretKey, *pcbSecretKey) PUCHAR pbSecretKey, _In_ ULONG cbSecretKey, _Out_ ULONG *pcbSecretKey, _In_ ULONG dwFlags)
+fn	BCryptQueryProviderRegistration	dll=bcrypt x86=20	_Must_inspect_result_ NTSTATUS __stdcall BCryptQueryProviderRegistration(_In_z_ LPCWSTR pszProvider, _In_ ULONG dwMode, _In_ ULONG dwInterface, _Inout_ ULONG *pcbBuffer, PCRYPT_PROVIDER_REG *ppBuffer)
+fn	BCryptEnumRegisteredProviders	dll=bcrypt x86=8	_Must_inspect_result_ NTSTATUS __stdcall BCryptEnumRegisteredProviders(_Inout_ ULONG *pcbBuffer, PCRYPT_PROVIDERS *ppBuffer)
+fn	BCryptCreateContext	dll=bcrypt x86=12	_Must_inspect_result_ NTSTATUS __stdcall BCryptCreateContext(_In_ ULONG dwTable, _In_z_ LPCWSTR pszContext, _In_opt_ PCRYPT_CONTEXT_CONFIG pConfig)
+fn	BCryptDeleteContext	dll=bcrypt x86=8	_Must_inspect_result_ NTSTATUS __stdcall BCryptDeleteContext(_In_ ULONG dwTable, _In_z_ LPCWSTR pszContext)
+fn	BCryptEnumContexts	dll=bcrypt x86=12	_Must_inspect_result_ NTSTATUS __stdcall BCryptEnumContexts(_In_ ULONG dwTable, _Inout_ ULONG *pcbBuffer, PCRYPT_CONTEXTS *ppBuffer)
+fn	BCryptConfigureContext	dll=bcrypt x86=12	_Must_inspect_result_ NTSTATUS __stdcall BCryptConfigureContext(_In_ ULONG dwTable, _In_z_ LPCWSTR pszContext, _In_ PCRYPT_CONTEXT_CONFIG pConfig)
+fn	BCryptQueryContextConfiguration	dll=bcrypt x86=16	_Must_inspect_result_ NTSTATUS __stdcall BCryptQueryContextConfiguration(_In_ ULONG dwTable, _In_z_ LPCWSTR pszContext, _Inout_ ULONG *pcbBuffer, PCRYPT_CONTEXT_CONFIG *ppBuffer)
+fn	BCryptAddContextFunction	dll=bcrypt x86=20	_Must_inspect_result_ NTSTATUS __stdcall BCryptAddContextFunction(_In_ ULONG dwTable, _In_z_ LPCWSTR pszContext, _In_ ULONG dwInterface, _In_z_ LPCWSTR pszFunction, _In_ ULONG dwPosition)
+fn	BCryptRemoveContextFunction	dll=bcrypt x86=16	_Must_inspect_result_ NTSTATUS __stdcall BCryptRemoveContextFunction(_In_ ULONG dwTable, _In_z_ LPCWSTR pszContext, _In_ ULONG dwInterface, _In_z_ LPCWSTR pszFunction)
+fn	BCryptEnumContextFunctions	dll=bcrypt x86=20	_Must_inspect_result_ NTSTATUS __stdcall BCryptEnumContextFunctions(_In_ ULONG dwTable, _In_z_ LPCWSTR pszContext, _In_ ULONG dwInterface, _Inout_ ULONG *pcbBuffer, PCRYPT_CONTEXT_FUNCTIONS *ppBuffer)
+fn	BCryptConfigureContextFunction	dll=bcrypt x86=20	_Must_inspect_result_ NTSTATUS __stdcall BCryptConfigureContextFunction(_In_ ULONG dwTable, _In_z_ LPCWSTR pszContext, _In_ ULONG dwInterface, _In_z_ LPCWSTR pszFunction, _In_ PCRYPT_CONTEXT_FUNCTION_CONFIG pConfig)
+fn	BCryptQueryContextFunctionConfiguration	dll=bcrypt x86=24	_Must_inspect_result_ NTSTATUS __stdcall BCryptQueryContextFunctionConfiguration(_In_ ULONG dwTable, _In_z_ LPCWSTR pszContext, _In_ ULONG dwInterface, _In_z_ LPCWSTR pszFunction, _Inout_ ULONG *pcbBuffer, PCRYPT_CONTEXT_FUNCTION_CONFIG *ppBuffer)
+fn	BCryptEnumContextFunctionProviders	dll=bcrypt x86=24	_Must_inspect_result_ NTSTATUS __stdcall BCryptEnumContextFunctionProviders(_In_ ULONG dwTable, _In_z_ LPCWSTR pszContext, _In_ ULONG dwInterface, _In_z_ LPCWSTR pszFunction, _Inout_ ULONG *pcbBuffer, PCRYPT_CONTEXT_FUNCTION_PROVIDERS *ppBuffer)
+fn	BCryptSetContextFunctionProperty	dll=bcrypt x86=28	_Must_inspect_result_ NTSTATUS __stdcall BCryptSetContextFunctionProperty(_In_ ULONG dwTable, _In_z_ LPCWSTR pszContext, _In_ ULONG dwInterface, _In_z_ LPCWSTR pszFunction, _In_z_ LPCWSTR pszProperty, _In_ ULONG cbValue, _In_reads_bytes_opt_(cbValue) PUCHAR pbValue)
+fn	BCryptQueryContextFunctionProperty	dll=bcrypt x86=28	_Must_inspect_result_ NTSTATUS __stdcall BCryptQueryContextFunctionProperty(_In_ ULONG dwTable, _In_z_ LPCWSTR pszContext, _In_ ULONG dwInterface, _In_z_ LPCWSTR pszFunction, _In_z_ LPCWSTR pszProperty, _Inout_ ULONG *pcbValue, PUCHAR *ppbValue)
+fn	BCryptRegisterConfigChangeNotify	dll=bcrypt x86=4	_Must_inspect_result_ NTSTATUS __stdcall BCryptRegisterConfigChangeNotify(_Out_ HANDLE *phEvent)
+fn	BCryptUnregisterConfigChangeNotify	dll=bcrypt x86=4	NTSTATUS __stdcall BCryptUnregisterConfigChangeNotify(_In_ HANDLE hEvent)
+fn	BCryptResolveProviders	dll=bcrypt x86=32	_Must_inspect_result_ NTSTATUS __stdcall BCryptResolveProviders(_In_opt_z_ LPCWSTR pszContext, _In_opt_ ULONG dwInterface, _In_opt_z_ LPCWSTR pszFunction, _In_opt_z_ LPCWSTR pszProvider, _In_ ULONG dwMode, _In_ ULONG dwFlags, _Inout_ ULONG *pcbBuffer, PCRYPT_PROVIDER_REFS *ppBuffer)
+fn	BCryptGetFipsAlgorithmMode	dll=bcrypt x86=4	NTSTATUS __stdcall BCryptGetFipsAlgorithmMode(_Out_ BOOLEAN *pfEnabled)
+type	NTSTATUS		typedef _Return_type_success_(return >= 0) LONG NTSTATUS
+type	PNTSTATUS		typedef NTSTATUS *PNTSTATUS
+type	BCryptBuffer,PBCryptBuffer		typedef struct _BCryptBuffer { ULONG cbBuffer; ULONG BufferType; PVOID pvBuffer; } BCryptBuffer, *PBCryptBuffer
+type	BCryptBufferDesc,PBCryptBufferDesc		typedef struct _BCryptBufferDesc { ULONG ulVersion; ULONG cBuffers; PBCryptBuffer pBuffers; } BCryptBufferDesc, *PBCryptBufferDesc
+type	BCRYPT_HANDLE		typedef PVOID BCRYPT_HANDLE
+type	BCRYPT_ALG_HANDLE		typedef PVOID BCRYPT_ALG_HANDLE
+type	BCRYPT_KEY_HANDLE		typedef PVOID BCRYPT_KEY_HANDLE
+type	BCRYPT_HASH_HANDLE		typedef PVOID BCRYPT_HASH_HANDLE
+type	BCRYPT_SECRET_HANDLE		typedef PVOID BCRYPT_SECRET_HANDLE
+type	BCRYPT_MULTI_OPERATION_TYPE		typedef enum { BCRYPT_OPERATION_TYPE_HASH = 1, } BCRYPT_MULTI_OPERATION_TYPE
+type	BCRYPT_ALGORITHM_IDENTIFIER		typedef struct _BCRYPT_ALGORITHM_IDENTIFIER { LPWSTR pszName; ULONG dwClass; ULONG dwFlags; } BCRYPT_ALGORITHM_IDENTIFIER
+type	BCRYPT_PROVIDER_NAME		typedef struct _BCRYPT_PROVIDER_NAME { LPWSTR pszProviderName; } BCRYPT_PROVIDER_NAME
+type	CRYPT_INTERFACE_REG,PCRYPT_INTERFACE_REG		typedef struct _CRYPT_INTERFACE_REG { ULONG dwInterface; ULONG dwFlags; ULONG cFunctions; PWSTR *rgpszFunctions; } CRYPT_INTERFACE_REG, *PCRYPT_INTERFACE_REG
+type	CRYPT_IMAGE_REG,PCRYPT_IMAGE_REG		typedef struct _CRYPT_IMAGE_REG { PWSTR pszImage; ULONG cInterfaces; PCRYPT_INTERFACE_REG *rgpInterfaces; } CRYPT_IMAGE_REG, *PCRYPT_IMAGE_REG
+type	CRYPT_PROVIDER_REG,PCRYPT_PROVIDER_REG		typedef struct _CRYPT_PROVIDER_REG { ULONG cAliases; PWSTR *rgpszAliases; PCRYPT_IMAGE_REG pUM; PCRYPT_IMAGE_REG pKM; } CRYPT_PROVIDER_REG, *PCRYPT_PROVIDER_REG
+type	CRYPT_PROVIDERS,PCRYPT_PROVIDERS		typedef struct _CRYPT_PROVIDERS { ULONG cProviders; PWSTR *rgpszProviders; } CRYPT_PROVIDERS, *PCRYPT_PROVIDERS
+type	CRYPT_CONTEXT_CONFIG,PCRYPT_CONTEXT_CONFIG		typedef struct _CRYPT_CONTEXT_CONFIG { ULONG dwFlags; ULONG dwReserved; } CRYPT_CONTEXT_CONFIG, *PCRYPT_CONTEXT_CONFIG
+type	CRYPT_CONTEXT_FUNCTION_CONFIG,PCRYPT_CONTEXT_FUNCTION_CONFIG		typedef struct _CRYPT_CONTEXT_FUNCTION_CONFIG { ULONG dwFlags; ULONG dwReserved; } CRYPT_CONTEXT_FUNCTION_CONFIG, *PCRYPT_CONTEXT_FUNCTION_CONFIG
+type	CRYPT_CONTEXTS,PCRYPT_CONTEXTS		typedef struct _CRYPT_CONTEXTS { ULONG cContexts; PWSTR *rgpszContexts; } CRYPT_CONTEXTS, *PCRYPT_CONTEXTS
+type	CRYPT_CONTEXT_FUNCTIONS,PCRYPT_CONTEXT_FUNCTIONS		typedef struct _CRYPT_CONTEXT_FUNCTIONS { ULONG cFunctions; PWSTR *rgpszFunctions; } CRYPT_CONTEXT_FUNCTIONS, *PCRYPT_CONTEXT_FUNCTIONS
+type	CRYPT_CONTEXT_FUNCTION_PROVIDERS,PCRYPT_CONTEXT_FUNCTION_PROVIDERS		typedef struct _CRYPT_CONTEXT_FUNCTION_PROVIDERS { ULONG cProviders; PWSTR *rgpszProviders; } CRYPT_CONTEXT_FUNCTION_PROVIDERS, *PCRYPT_CONTEXT_FUNCTION_PROVIDERS
+type	CRYPT_PROPERTY_REF,PCRYPT_PROPERTY_REF		typedef struct _CRYPT_PROPERTY_REF { PWSTR pszProperty; ULONG cbValue; PUCHAR pbValue; } CRYPT_PROPERTY_REF, *PCRYPT_PROPERTY_REF
+type	CRYPT_IMAGE_REF,PCRYPT_IMAGE_REF		typedef struct _CRYPT_IMAGE_REF { PWSTR pszImage; ULONG dwFlags; } CRYPT_IMAGE_REF, *PCRYPT_IMAGE_REF
+type	CRYPT_PROVIDER_REF,PCRYPT_PROVIDER_REF		typedef struct _CRYPT_PROVIDER_REF { ULONG dwInterface; PWSTR pszFunction; PWSTR pszProvider; ULONG cProperties; PCRYPT_PROPERTY_REF *rgpProperties; PCRYPT_IMAGE_REF pUM; PCRYPT_IMAGE_REF pKM; } CRYPT_PROVIDER_REF, *PCRYPT_PROVIDER_REF
+type	CRYPT_PROVIDER_REFS,PCRYPT_PROVIDER_REFS		typedef struct _CRYPT_PROVIDER_REFS { ULONG cProviders; PCRYPT_PROVIDER_REF *rgpProviders; } CRYPT_PROVIDER_REFS, *PCRYPT_PROVIDER_REFS
+const	BCRYPT_OBJECT_ALIGNMENT	16
+const	KDF_HASH_ALGORITHM	0
+const	KDF_SECRET_PREPEND	1
+const	KDF_SECRET_APPEND	2
+const	KDF_HMAC_KEY	3
+const	KDF_TLS_PRF_LABEL	4
+const	KDF_TLS_PRF_SEED	5
+const	KDF_SECRET_HANDLE	6
+const	KDF_TLS_PRF_PROTOCOL	7
+const	KDF_ALGORITHMID	8
+const	KDF_PARTYUINFO	9
+const	KDF_PARTYVINFO	10
+const	KDF_SUPPPUBINFO	11
+const	KDF_SUPPPRIVINFO	12
+const	KDF_LABEL	13
+const	KDF_CONTEXT	14
+const	KDF_SALT	15
+const	KDF_ITERATION_COUNT	16
+const	KDF_GENERIC_PARAMETER	17
+const	KDF_KEYBITLENGTH	18
+const	KDF_HKDF_SALT	19
+const	KDF_HKDF_INFO	20
+const	KDF_USE_SECRET_AS_HMAC_KEY_FLAG	1
+const	BCRYPT_AUTHENTICATED_CIPHER_MODE_INFO_VERSION	1
+const	BCRYPT_AUTH_MODE_CHAIN_CALLS_FLAG	1
+const	BCRYPT_AUTH_MODE_IN_PROGRESS_FLAG	2
+const	BCRYPT_PKCS11_RSA_AES_WRAP_BLOB_MAGIC	1464877394
+const	BCRYPT_SUPPORTED_PAD_ROUTER	1
+const	BCRYPT_SUPPORTED_PAD_PKCS1_ENC	2
+const	BCRYPT_SUPPORTED_PAD_PKCS1_SIG	4
+const	BCRYPT_SUPPORTED_PAD_OAEP	8
+const	BCRYPT_SUPPORTED_PAD_PSS	16
+const	BCRYPT_PROV_DISPATCH	1
+const	BCRYPT_BLOCK_PADDING	1
+const	BCRYPT_GENERATE_IV	32
+const	BCRYPT_PAD_NONE	1
+const	BCRYPT_PAD_PKCS1	2
+const	BCRYPT_PAD_OAEP	4
+const	BCRYPT_PAD_PSS	8
+const	BCRYPT_PAD_PKCS1_OPTIONAL_HASH_OID	16
+const	BCRYPT_PAD_PQDSA	32
+const	BCRYPT_MLDSA_EXTERNAL_MU	64
+const	BCRYPTBUFFER_VERSION	0
+const	BCRYPT_RSAPUBLIC_MAGIC	826364754
+const	BCRYPT_RSAPRIVATE_MAGIC	843141970
+const	BCRYPT_RSAFULLPRIVATE_MAGIC	859919186
+const	BCRYPT_ECDH_PUBLIC_P256_MAGIC	827016005
+const	BCRYPT_ECDH_PRIVATE_P256_MAGIC	843793221
+const	BCRYPT_ECDH_PUBLIC_P384_MAGIC	860570437
+const	BCRYPT_ECDH_PRIVATE_P384_MAGIC	877347653
+const	BCRYPT_ECDH_PUBLIC_P521_MAGIC	894124869
+const	BCRYPT_ECDH_PRIVATE_P521_MAGIC	910902085
+const	BCRYPT_ECDH_PUBLIC_GENERIC_MAGIC	1347109701
+const	BCRYPT_ECDH_PRIVATE_GENERIC_MAGIC	1447772997
+const	BCRYPT_ECDSA_PUBLIC_P256_MAGIC	827540293
+const	BCRYPT_ECDSA_PRIVATE_P256_MAGIC	844317509
+const	BCRYPT_ECDSA_PUBLIC_P384_MAGIC	861094725
+const	BCRYPT_ECDSA_PRIVATE_P384_MAGIC	877871941
+const	BCRYPT_ECDSA_PUBLIC_P521_MAGIC	894649157
+const	BCRYPT_ECDSA_PRIVATE_P521_MAGIC	911426373
+const	BCRYPT_ECDSA_PUBLIC_GENERIC_MAGIC	1346650949
+const	BCRYPT_ECDSA_PRIVATE_GENERIC_MAGIC	1447314245
+const	BCRYPT_ECC_FULLKEY_BLOB_V1	1
+const	BCRYPT_DH_PUBLIC_MAGIC	1112557636
+const	BCRYPT_DH_PRIVATE_MAGIC	1448101956
+const	BCRYPT_DH_PARAMETERS_MAGIC	1297107012
+const	BCRYPT_DSA_PUBLIC_MAGIC	1112560452
+const	BCRYPT_DSA_PRIVATE_MAGIC	1448104772
+const	BCRYPT_DSA_PUBLIC_MAGIC_V2	843206724
+const	BCRYPT_DSA_PRIVATE_MAGIC_V2	844517444
+const	BCRYPT_KEY_DATA_BLOB_MAGIC	1296188491
+const	BCRYPT_KEY_DATA_BLOB_VERSION1	1
+const	BCRYPT_MLDSA_PUBLIC_MAGIC	1263555396
+const	BCRYPT_MLDSA_PRIVATE_MAGIC	1263752004
+const	BCRYPT_MLDSA_PRIVATE_SEED_MAGIC	1397969732
+const	BCRYPT_SLHDSA_PUBLIC_MAGIC	1263552595
+const	BCRYPT_SLHDSA_PRIVATE_MAGIC	1263749203
+const	BCRYPT_LMS_PUBLIC_MAGIC	1263553868
+const	BCRYPT_XMSS_PUBLIC_MAGIC	1263553880
+const	BCRYPT_MLKEM_PUBLIC_MAGIC	1347112013
+const	BCRYPT_MLKEM_PRIVATE_MAGIC	1380666445
+const	BCRYPT_MLKEM_PRIVATE_SEED_MAGIC	1397443661
+const	BCRYPT_COMPOSITE_MLDSA_PUBLIC_MAGIC	1263553859
+const	BCRYPT_COMPOSITE_MLDSA_PRIVATE_MAGIC	1263750467
+const	BCRYPT_COMPOSITE_MLKEM_PUBLIC_MAGIC	1347112259
+const	BCRYPT_COMPOSITE_MLKEM_PRIVATE_LAMPS_MAGIC	1380666691
+const	BCRYPT_COMPOSITE_MLKEM_PRIVATE_MAGIC	1380666691
+const	BCRYPT_COMPOSITE_MLKEM_PRIVATE_IRTF_SEED_MAGIC	1397443907
+const	BCRYPT_DSA_PARAMETERS_MAGIC	1297109828
+const	BCRYPT_DSA_PARAMETERS_MAGIC_V2	843927620
+const	BCRYPT_ECC_PARAMETERS_MAGIC	1346585413
+const	BCRYPT_CIPHER_INTERFACE	1
+const	BCRYPT_HASH_INTERFACE	2
+const	BCRYPT_ASYMMETRIC_ENCRYPTION_INTERFACE	3
+const	BCRYPT_SECRET_AGREEMENT_INTERFACE	4
+const	BCRYPT_SIGNATURE_INTERFACE	5
+const	BCRYPT_RNG_INTERFACE	6
+const	BCRYPT_KEY_DERIVATION_INTERFACE	7
+const	BCRYPT_KEY_ENCAPSULATION_INTERFACE	8
+const	BCRYPT_ALG_HANDLE_HMAC_FLAG	8
+const	BCRYPT_HASH_REUSABLE_FLAG	32
+const	BCRYPT_CAPI_AES_FLAG	16
+const	BCRYPT_MULTI_FLAG	64
+const	BCRYPT_HASH_DONT_RESET_FLAG	1
+const	BCRYPT_TLS_CBC_HMAC_VERIFY_FLAG	4
+const	BCRYPT_BUFFERS_LOCKED_FLAG	64
+const	BCRYPT_EXTENDED_KEYSIZE	128
+const	BCRYPT_ENABLE_INCOMPATIBLE_FIPS_CHECKS	256
+const	BCRYPT_CIPHER_OPERATION	1
+const	BCRYPT_HASH_OPERATION	2
+const	BCRYPT_ASYMMETRIC_ENCRYPTION_OPERATION	4
+const	BCRYPT_SECRET_AGREEMENT_OPERATION	8
+const	BCRYPT_SIGNATURE_OPERATION	16
+const	BCRYPT_RNG_OPERATION	32
+const	BCRYPT_KEY_DERIVATION_OPERATION	64
+const	BCRYPT_KEY_ENCAPSULATION_OPERATION	128
+const	BCRYPT_PUBLIC_KEY_FLAG	1
+const	BCRYPT_PRIVATE_KEY_FLAG	2
+const	BCRYPT_NO_KEY_VALIDATION	8
+const	BCRYPT_KEY_VALIDATION_RANGE	16
+const	BCRYPT_KEY_VALIDATION_RANGE_AND_ORDER	24
+const	BCRYPT_KEY_VALIDATION_REGENERATE	32
+const	BCRYPT_RNG_USE_ENTROPY_IN_BUFFER	1
+const	BCRYPT_USE_SYSTEM_PREFERRED_RNG	2
+const	BCRYPT_HASH_INTERFACE_MAJORVERSION_2	2
+const	CRYPT_MIN_DEPENDENCIES	1
+const	CRYPT_PROCESS_ISOLATE	65536
+const	CRYPT_UM	1
+const	CRYPT_KM	2
+const	CRYPT_MM	3
+const	CRYPT_ANY	4
+const	CRYPT_OVERWRITE	1
+const	CRYPT_LOCAL	1
+const	CRYPT_DOMAIN	2
+const	CRYPT_EXCLUSIVE	1
+const	CRYPT_OVERRIDE	65536
+const	CRYPT_ALL_FUNCTIONS	1
+const	CRYPT_ALL_PROVIDERS	2
+const	CRYPT_PRIORITY_TOP	0
+const	CRYPT_PRIORITY_BOTTOM	4294967295
+const	BCRYPT_ECC_PRIME_SHORT_WEIERSTRASS_CURVE	1
+const	BCRYPT_ECC_PRIME_TWISTED_EDWARDS_CURVE	2
+const	BCRYPT_ECC_PRIME_MONTGOMERY_CURVE	3
+const	BCRYPT_NO_CURVE_GENERATION_ALG_ID	0
+const	DSA_HASH_ALGORITHM_SHA1	0
+const	DSA_HASH_ALGORITHM_SHA256	1
+const	DSA_HASH_ALGORITHM_SHA512	2
+const	DSA_FIPS186_2	0
+const	DSA_FIPS186_3	1
+const	BCRYPT_HASH_OPERATION_HASH_DATA	1
+const	BCRYPT_HASH_OPERATION_FINISH_HASH	2
+const	BCRYPT_OPERATION_TYPE_HASH	1

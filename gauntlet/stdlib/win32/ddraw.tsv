@@ -1,0 +1,13 @@
+fn	DirectDrawEnumerateW	dll=ddraw x86=8	extern _Check_return_ HRESULT __stdcall DirectDrawEnumerateW(LPDDENUMCALLBACKW lpCallback, LPVOID lpContext)
+fn	DirectDrawEnumerateA	dll=ddraw x86=8	extern _Check_return_ HRESULT __stdcall DirectDrawEnumerateA(LPDDENUMCALLBACKA lpCallback, LPVOID lpContext)
+fn	DirectDrawEnumerateExW	dll=ddraw x86=12	extern HRESULT __stdcall DirectDrawEnumerateExW(LPDDENUMCALLBACKEXW lpCallback, LPVOID lpContext, DWORD dwFlags)
+fn	DirectDrawEnumerateExA	dll=ddraw x86=12	extern HRESULT __stdcall DirectDrawEnumerateExA(LPDDENUMCALLBACKEXA lpCallback, LPVOID lpContext, DWORD dwFlags)
+fn	DirectDrawCreate	dll=ddraw x86=12	extern _Check_return_ HRESULT __stdcall DirectDrawCreate(GUID *lpGUID, LPDIRECTDRAW *lplpDD, IUnknown *pUnkOuter)
+fn	DirectDrawCreateEx	dll=ddraw x86=16	extern HRESULT __stdcall DirectDrawCreateEx(GUID *lpGuid, LPVOID *lplpDD, const IID *const iid, IUnknown *pUnkOuter)
+fn	DirectDrawCreateClipper	dll=ddraw x86=12	extern _Check_return_ HRESULT __stdcall DirectDrawCreateClipper(DWORD dwFlags, LPDIRECTDRAWCLIPPER *lplpDDClipper, IUnknown *pUnkOuter)
+type	LPDIRECTDRAW		typedef struct IDirectDraw *LPDIRECTDRAW
+type	LPDIRECTDRAWCLIPPER		typedef struct IDirectDrawClipper *LPDIRECTDRAWCLIPPER
+type	LPDDENUMCALLBACKA		typedef BOOL(__stdcall *LPDDENUMCALLBACKA)(GUID *, LPSTR, LPSTR, LPVOID)
+type	LPDDENUMCALLBACKW		typedef BOOL(__stdcall *LPDDENUMCALLBACKW)(GUID *, LPWSTR, LPWSTR, LPVOID)
+type	LPDDENUMCALLBACKEXA		typedef BOOL(__stdcall *LPDDENUMCALLBACKEXA)(GUID *, LPSTR, LPSTR, LPVOID, HMONITOR)
+type	LPDDENUMCALLBACKEXW		typedef BOOL(__stdcall *LPDDENUMCALLBACKEXW)(GUID *, LPWSTR, LPWSTR, LPVOID, HMONITOR)

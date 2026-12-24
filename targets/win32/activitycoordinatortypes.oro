@@ -1,0 +1,10 @@
+// activitycoordinatortypes.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/activitycoordinatortypes.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/activitycoordinatortypes {
+    pub set ACTIVITY_COORDINATOR_CONDITION = -2^31..2^31-1
+    pub set ACTIVITY_COORDINATOR_NOTIFICATION = -2^31..2^31-1
+    pub set ACTIVITY_COORDINATOR_POLICY = host "ACTIVITY_COORDINATOR_POLICY__*"
+    pub set ACTIVITY_COORDINATOR_POLICY_TEMPLATE = -2^31..2^31-1
+    pub set ACTIVITY_COORDINATOR_RESOURCE = -2^31..2^31-1
+    pub set ACTIVITY_COORDINATOR_SUBSCRIPTION = host "ACTIVITY_COORDINATOR_SUBSCRIPTION__*"
+}

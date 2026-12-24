@@ -1,0 +1,934 @@
+// wininet.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/wininet.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/wininet {
+    use windows/basetsd
+    use windows/minwinbase
+    use windows/minwindef
+    use windows/windef
+    use windows/winnt
+    pub set GOPHER_FIND_DATAA = record { DisplayString ∈ Array(0..255), GopherType ∈ minwindef.DWORD, SizeLow ∈ minwindef.DWORD, SizeHigh ∈ minwindef.DWORD, LastModificationTime ∈ minwindef.FILETIME, Locator ∈ Array(0..255) }
+    repr GOPHER_FIND_DATAA c(DisplayString[129], GopherType, SizeLow, SizeHigh, LastModificationTime, Locator[654])
+    pub set GROUPID = -2^63..2^63-1
+    pub set HINTERNET = host "HINTERNET__*"
+    pub set INTERNET_BUFFERSA = record { Next ∈ basetsd.ULONG_PTR, lpcszHeader ∈ basetsd.ULONG_PTR, dwHeadersLength ∈ minwindef.DWORD, dwHeadersTotal ∈ minwindef.DWORD, lpvBuffer ∈ basetsd.ULONG_PTR, dwBufferLength ∈ minwindef.DWORD, dwBufferTotal ∈ minwindef.DWORD, dwOffsetLow ∈ minwindef.DWORD, dwOffsetHigh ∈ minwindef.DWORD }
+    repr INTERNET_BUFFERSA c(dwStructSize ∈ minwindef.DWORD = size, Next, lpcszHeader, dwHeadersLength, dwHeadersTotal, lpvBuffer, dwBufferLength, dwBufferTotal, dwOffsetLow, dwOffsetHigh)
+    pub set INTERNET_CACHE_ENTRY_INFOA = record { lpszSourceUrlName ∈ Option(String), lpszLocalFileName ∈ Option(String), CacheEntryType ∈ minwindef.DWORD, dwUseCount ∈ minwindef.DWORD, dwHitRate ∈ minwindef.DWORD, dwSizeLow ∈ minwindef.DWORD, dwSizeHigh ∈ minwindef.DWORD, LastModifiedTime ∈ minwindef.FILETIME, ExpireTime ∈ minwindef.FILETIME, LastAccessTime ∈ minwindef.FILETIME, LastSyncTime ∈ minwindef.FILETIME, lpHeaderInfo ∈ Option(String), dwHeaderInfoSize ∈ minwindef.DWORD, lpszFileExtension ∈ Option(String), dwReserved ∈ minwindef.DWORD }
+    repr INTERNET_CACHE_ENTRY_INFOA c(dwStructSize ∈ minwindef.DWORD = size, lpszSourceUrlName, lpszLocalFileName, CacheEntryType, dwUseCount, dwHitRate, dwSizeLow, dwSizeHigh, LastModifiedTime, ExpireTime, LastAccessTime, LastSyncTime, lpHeaderInfo, dwHeaderInfoSize, lpszFileExtension, dwReserved)
+    pub set INTERNET_COOKIE2 = record { pwszName ∈ basetsd.ULONG_PTR, pwszValue ∈ basetsd.ULONG_PTR, pwszDomain ∈ basetsd.ULONG_PTR, pwszPath ∈ basetsd.ULONG_PTR, dwFlags ∈ minwindef.DWORD, ftExpires ∈ minwindef.FILETIME, fExpiresSet ∈ minwindef.BOOL }
+    repr INTERNET_COOKIE2 c(pwszName, pwszValue, pwszDomain, pwszPath, dwFlags, ftExpires, fExpiresSet)
+    pub set INTERNET_PORT = 0..2^16-1
+    pub set INTERNET_SCHEME = -2^31..2^31-1
+    pub set URL_COMPONENTSA = record { lpszScheme ∈ Option(String), dwSchemeLength ∈ minwindef.DWORD, nScheme ∈ INTERNET_SCHEME, lpszHostName ∈ Option(String), dwHostNameLength ∈ minwindef.DWORD, nPort ∈ INTERNET_PORT, lpszUserName ∈ Option(String), dwUserNameLength ∈ minwindef.DWORD, lpszPassword ∈ Option(String), dwPasswordLength ∈ minwindef.DWORD, lpszUrlPath ∈ Option(String), dwUrlPathLength ∈ minwindef.DWORD, lpszExtraInfo ∈ Option(String), dwExtraInfoLength ∈ minwindef.DWORD }
+    repr URL_COMPONENTSA c(dwStructSize ∈ minwindef.DWORD = size, lpszScheme, dwSchemeLength, nScheme, lpszHostName, dwHostNameLength, nPort, lpszUserName, dwUserNameLength, lpszPassword, dwPasswordLength, lpszUrlPath, dwUrlPathLength, lpszExtraInfo, dwExtraInfoLength)
+    pub set WPAD_CACHE_DELETE = -2^31..2^31-1
+    pub fn InternetTimeFromSystemTimeA(pst ∈ minwinbase.SYSTEMTIME, dwRFC ∈ minwindef.DWORD, lpszTime ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where len(lpszTime) <= 2^32-1 { host expr call InternetTimeFromSystemTimeA(&pst, dwRFC, lpszTime, len(lpszTime)) stdcall lib "wininet" }
+    pub fn InternetTimeFromSystemTime(pst ∈ minwinbase.SYSTEMTIME, dwRFC ∈ minwindef.DWORD, lpszTime ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where len(lpszTime) <= 2^32-1 { host expr call InternetTimeFromSystemTime(&pst, dwRFC, lpszTime, len(lpszTime)) stdcall lib "wininet" }
+    pub fn InternetTimeToSystemTimeA(lpszTime ∈ String, dwReserved ∈ minwindef.DWORD) (pst ∈ minwinbase.SYSTEMTIME, r ∈ minwindef.BOOL) where nulfree(lpszTime) && dwReserved == 0 { host expr call InternetTimeToSystemTimeA(lpszTime, &pst, dwReserved) stdcall lib "wininet" }
+    pub fn InternetTimeToSystemTime(lpszTime ∈ String, dwReserved ∈ minwindef.DWORD) (pst ∈ minwinbase.SYSTEMTIME, r ∈ minwindef.BOOL) where nulfree(lpszTime) && dwReserved == 0 { host expr call InternetTimeToSystemTime(lpszTime, &pst, dwReserved) stdcall lib "wininet" }
+    pub fn InternetCrackUrlA(lpszUrl ∈ Array(0..255), dwFlags ∈ minwindef.DWORD, lpUrlComponents ∈ URL_COMPONENTSA inout) (r ∈ minwindef.BOOL) where len(lpszUrl) <= 2^32-1 ensure lpszUrl' == lpszUrl { host expr call InternetCrackUrlA(lpszUrl, len(lpszUrl), dwFlags, &lpUrlComponents) stdcall lib "wininet" }
+    pub fn InternetCreateUrlA(lpUrlComponents ∈ URL_COMPONENTSA, dwFlags ∈ minwindef.DWORD, lpszUrl ∈ Array(0..255) inout, lpdwUrlLength ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where lpdwUrlLength <= len(lpszUrl) { host expr call InternetCreateUrlA(&lpUrlComponents, dwFlags, lpszUrl, &lpdwUrlLength) stdcall lib "wininet" }
+    pub fn InternetCanonicalizeUrlA(lpszUrl ∈ String, lpszBuffer ∈ Array(0..255) inout, lpdwBufferLength ∈ minwindef.DWORD inout, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(lpszUrl) && lpdwBufferLength <= len(lpszBuffer) { host expr call InternetCanonicalizeUrlA(lpszUrl, lpszBuffer, &lpdwBufferLength, dwFlags) stdcall lib "wininet" }
+    pub fn InternetCombineUrlA(lpszBaseUrl ∈ String, lpszRelativeUrl ∈ String, lpszBuffer ∈ Array(0..255) inout, lpdwBufferLength ∈ minwindef.DWORD inout, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(lpszBaseUrl) && nulfree(lpszRelativeUrl) && lpdwBufferLength <= len(lpszBuffer) { host expr call InternetCombineUrlA(lpszBaseUrl, lpszRelativeUrl, lpszBuffer, &lpdwBufferLength, dwFlags) stdcall lib "wininet" }
+    pub fn InternetOpenA(lpszAgent ∈ String, dwAccessType ∈ minwindef.DWORD, lpszProxy ∈ String, lpszProxyBypass ∈ String, dwFlags ∈ minwindef.DWORD) (r ∈ Option(HINTERNET)) where nulfree(lpszAgent) && nulfree(lpszProxy) && nulfree(lpszProxyBypass) { host expr call InternetOpenA stdcall lib "wininet" niche NULL }
+    pub fn InternetOpenA_null(dwAccessType ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD) (r ∈ Option(HINTERNET)) { host expr call InternetOpenA(NULL, dwAccessType, NULL, NULL, dwFlags) stdcall lib "wininet" niche NULL }
+    pub fn InternetCloseHandle(hInternet ∈ HINTERNET) (r ∈ minwindef.BOOL) { host expr call InternetCloseHandle stdcall lib "wininet" }
+    pub fn InternetConnectA(hInternet ∈ HINTERNET, lpszServerName ∈ String, nServerPort ∈ INTERNET_PORT, lpszUserName ∈ String, lpszPassword ∈ String, dwService ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD, dwContext ∈ basetsd.DWORD_PTR) (r ∈ Option(HINTERNET)) where nulfree(lpszServerName) && nulfree(lpszUserName) && nulfree(lpszPassword) { host expr call InternetConnectA stdcall lib "wininet" niche NULL }
+    pub fn InternetConnectA_null(hInternet ∈ HINTERNET, lpszServerName ∈ String, nServerPort ∈ INTERNET_PORT, dwService ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD, dwContext ∈ basetsd.DWORD_PTR) (r ∈ Option(HINTERNET)) where nulfree(lpszServerName) { host expr call InternetConnectA(hInternet, lpszServerName, nServerPort, NULL, NULL, dwService, dwFlags, dwContext) stdcall lib "wininet" niche NULL }
+    pub fn InternetOpenUrlA(hInternet ∈ HINTERNET, lpszUrl ∈ String, lpszHeaders ∈ Array(0..255), dwFlags ∈ minwindef.DWORD, dwContext ∈ basetsd.DWORD_PTR) (r ∈ Option(HINTERNET)) where nulfree(lpszUrl) && len(lpszHeaders) <= 2^32-1 ensure lpszHeaders' == lpszHeaders { host expr call InternetOpenUrlA(hInternet, lpszUrl, lpszHeaders, len(lpszHeaders), dwFlags, dwContext) stdcall lib "wininet" niche NULL }
+    pub fn InternetReadFile(hFile ∈ HINTERNET, lpBuffer ∈ Array(0..255) inout) (lpdwNumberOfBytesRead ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(lpBuffer) <= 2^32-1 { host expr call InternetReadFile(hFile, lpBuffer, len(lpBuffer), &lpdwNumberOfBytesRead) stdcall lib "wininet" }
+    pub fn InternetReadFileExA(hFile ∈ HINTERNET, dwFlags ∈ minwindef.DWORD, dwContext ∈ basetsd.DWORD_PTR) (lpBuffersOut ∈ INTERNET_BUFFERSA, r ∈ minwindef.BOOL) { host expr call InternetReadFileExA(hFile, &lpBuffersOut, dwFlags, dwContext) stdcall lib "wininet" }
+    pub fn InternetSetFilePointer(hFile ∈ HINTERNET, lDistanceToMove ∈ winnt.LONG, lpDistanceToMoveHigh ∈ Option(ptr), dwMoveMethod ∈ minwindef.DWORD, dwContext ∈ basetsd.DWORD_PTR) (r ∈ minwindef.DWORD) where dwContext == 0 { host expr call InternetSetFilePointer stdcall lib "wininet" }
+    pub fn InternetSetFilePointer_lpDistanceToMoveHigh(hFile ∈ HINTERNET, lDistanceToMove ∈ winnt.LONG, lpDistanceToMoveHigh ∈ winnt.LONG inout, dwMoveMethod ∈ minwindef.DWORD, dwContext ∈ basetsd.DWORD_PTR) (r ∈ minwindef.DWORD) where dwContext == 0 { host expr call InternetSetFilePointer(hFile, lDistanceToMove, &lpDistanceToMoveHigh, dwMoveMethod, dwContext) stdcall lib "wininet" }
+    pub fn InternetWriteFile(hFile ∈ HINTERNET, lpBuffer ∈ Array(0..255)) (lpdwNumberOfBytesWritten ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(lpBuffer) <= 2^32-1 ensure lpBuffer' == lpBuffer { host expr call InternetWriteFile(hFile, lpBuffer, len(lpBuffer), &lpdwNumberOfBytesWritten) stdcall lib "wininet" }
+    pub fn InternetQueryDataAvailable(hFile ∈ HINTERNET, dwFlags ∈ minwindef.DWORD, dwContext ∈ basetsd.DWORD_PTR) (lpdwNumberOfBytesAvailable ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call InternetQueryDataAvailable(hFile, &lpdwNumberOfBytesAvailable, dwFlags, dwContext) stdcall lib "wininet" }
+    pub fn InternetQueryOptionA(hInternet ∈ Option(HINTERNET), dwOption ∈ minwindef.DWORD, lpBuffer ∈ Array(0..255) inout, lpdwBufferLength ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where lpdwBufferLength <= len(lpBuffer) { host expr call InternetQueryOptionA(hInternet, dwOption, lpBuffer, &lpdwBufferLength) stdcall lib "wininet" }
+    pub fn InternetSetOptionA(hInternet ∈ Option(HINTERNET), dwOption ∈ minwindef.DWORD, lpBuffer ∈ Option(ptr), dwBufferLength ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call InternetSetOptionA stdcall lib "wininet" }
+    pub fn InternetSetOptionExA(hInternet ∈ Option(HINTERNET), dwOption ∈ minwindef.DWORD, lpBuffer ∈ Option(ptr), dwBufferLength ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call InternetSetOptionExA stdcall lib "wininet" }
+    pub fn InternetLockRequestFile(hInternet ∈ HINTERNET) (lphLockRequestInfo ∈ Option(winnt.HANDLE), r ∈ minwindef.BOOL) { host expr call InternetLockRequestFile(hInternet, &lphLockRequestInfo) stdcall lib "wininet" }
+    pub fn InternetUnlockRequestFile(hLockRequestInfo ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call InternetUnlockRequestFile stdcall lib "wininet" }
+    pub fn InternetGetLastResponseInfoA(lpszBuffer ∈ Array(0..255) inout, lpdwBufferLength ∈ minwindef.DWORD inout) (lpdwError ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where lpdwBufferLength <= len(lpszBuffer) { host expr call InternetGetLastResponseInfoA(&lpdwError, lpszBuffer, &lpdwBufferLength) stdcall lib "wininet" }
+    pub fn FtpFindFirstFileA(hConnect ∈ HINTERNET, lpszSearchFile ∈ String, dwFlags ∈ minwindef.DWORD, dwContext ∈ basetsd.DWORD_PTR) (lpFindFileData ∈ minwinbase.WIN32_FIND_DATAA, r ∈ Option(HINTERNET)) where nulfree(lpszSearchFile) { host expr call FtpFindFirstFileA(hConnect, lpszSearchFile, &lpFindFileData, dwFlags, dwContext) stdcall lib "wininet" niche NULL }
+    pub fn FtpFindFirstFileA_null(hConnect ∈ HINTERNET, dwFlags ∈ minwindef.DWORD, dwContext ∈ basetsd.DWORD_PTR) (lpFindFileData ∈ minwinbase.WIN32_FIND_DATAA, r ∈ Option(HINTERNET)) { host expr call FtpFindFirstFileA(hConnect, NULL, &lpFindFileData, dwFlags, dwContext) stdcall lib "wininet" niche NULL }
+    pub fn FtpGetFileA(hConnect ∈ HINTERNET, lpszRemoteFile ∈ String, lpszNewFile ∈ String, fFailIfExists ∈ minwindef.BOOL, dwFlagsAndAttributes ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD, dwContext ∈ basetsd.DWORD_PTR) (r ∈ minwindef.BOOL) where nulfree(lpszRemoteFile) && nulfree(lpszNewFile) { host expr call FtpGetFileA stdcall lib "wininet" }
+    pub fn FtpPutFileA(hConnect ∈ HINTERNET, lpszLocalFile ∈ String, lpszNewRemoteFile ∈ String, dwFlags ∈ minwindef.DWORD, dwContext ∈ basetsd.DWORD_PTR) (r ∈ minwindef.BOOL) where nulfree(lpszLocalFile) && nulfree(lpszNewRemoteFile) { host expr call FtpPutFileA stdcall lib "wininet" }
+    pub fn FtpDeleteFileA(hConnect ∈ HINTERNET, lpszFileName ∈ String) (r ∈ minwindef.BOOL) where nulfree(lpszFileName) { host expr call FtpDeleteFileA stdcall lib "wininet" }
+    pub fn FtpRenameFileA(hConnect ∈ HINTERNET, lpszExisting ∈ String, lpszNew ∈ String) (r ∈ minwindef.BOOL) where nulfree(lpszExisting) && nulfree(lpszNew) { host expr call FtpRenameFileA stdcall lib "wininet" }
+    pub fn FtpOpenFileA(hConnect ∈ HINTERNET, lpszFileName ∈ String, dwAccess ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD, dwContext ∈ basetsd.DWORD_PTR) (r ∈ Option(HINTERNET)) where nulfree(lpszFileName) { host expr call FtpOpenFileA stdcall lib "wininet" niche NULL }
+    pub fn FtpCreateDirectoryA(hConnect ∈ HINTERNET, lpszDirectory ∈ String) (r ∈ minwindef.BOOL) where nulfree(lpszDirectory) { host expr call FtpCreateDirectoryA stdcall lib "wininet" }
+    pub fn FtpRemoveDirectoryA(hConnect ∈ HINTERNET, lpszDirectory ∈ String) (r ∈ minwindef.BOOL) where nulfree(lpszDirectory) { host expr call FtpRemoveDirectoryA stdcall lib "wininet" }
+    pub fn FtpSetCurrentDirectoryA(hConnect ∈ HINTERNET, lpszDirectory ∈ String) (r ∈ minwindef.BOOL) where nulfree(lpszDirectory) { host expr call FtpSetCurrentDirectoryA stdcall lib "wininet" }
+    pub fn FtpGetCurrentDirectoryA(hConnect ∈ HINTERNET, lpszCurrentDirectory ∈ Array(0..255) inout, lpdwCurrentDirectory ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where lpdwCurrentDirectory <= len(lpszCurrentDirectory) { host expr call FtpGetCurrentDirectoryA(hConnect, lpszCurrentDirectory, &lpdwCurrentDirectory) stdcall lib "wininet" }
+    pub fn FtpCommandA(hConnect ∈ HINTERNET, fExpectResponse ∈ minwindef.BOOL, dwFlags ∈ minwindef.DWORD, lpszCommand ∈ String, dwContext ∈ basetsd.DWORD_PTR) (phFtpCommand ∈ Option(HINTERNET), r ∈ minwindef.BOOL) where nulfree(lpszCommand) { host expr call FtpCommandA(hConnect, fExpectResponse, dwFlags, lpszCommand, dwContext, &phFtpCommand) stdcall lib "wininet" }
+    pub fn FtpGetFileSize(hFile ∈ HINTERNET) (lpdwFileSizeHigh ∈ minwindef.DWORD, r ∈ minwindef.DWORD) { host expr call FtpGetFileSize(hFile, &lpdwFileSizeHigh) stdcall lib "wininet" }
+    pub fn GopherCreateLocatorA(lpszHost ∈ String, nServerPort ∈ INTERNET_PORT, lpszDisplayString ∈ String, lpszSelectorString ∈ String, dwGopherType ∈ minwindef.DWORD, lpszLocator ∈ Array(0..255) inout, lpdwBufferLength ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where nulfree(lpszHost) && nulfree(lpszDisplayString) && nulfree(lpszSelectorString) && lpdwBufferLength <= len(lpszLocator) { host expr call GopherCreateLocatorA(lpszHost, nServerPort, lpszDisplayString, lpszSelectorString, dwGopherType, lpszLocator, &lpdwBufferLength) stdcall lib "wininet" }
+    pub fn GopherCreateLocatorA_null(lpszHost ∈ String, nServerPort ∈ INTERNET_PORT, dwGopherType ∈ minwindef.DWORD, lpszLocator ∈ Array(0..255) inout, lpdwBufferLength ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where nulfree(lpszHost) && lpdwBufferLength <= len(lpszLocator) { host expr call GopherCreateLocatorA(lpszHost, nServerPort, NULL, NULL, dwGopherType, lpszLocator, &lpdwBufferLength) stdcall lib "wininet" }
+    pub fn GopherGetLocatorTypeA(lpszLocator ∈ String) (lpdwGopherType ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nulfree(lpszLocator) { host expr call GopherGetLocatorTypeA(lpszLocator, &lpdwGopherType) stdcall lib "wininet" }
+    pub fn GopherFindFirstFileA(hConnect ∈ HINTERNET, lpszLocator ∈ String, lpszSearchString ∈ String, dwFlags ∈ minwindef.DWORD, dwContext ∈ basetsd.DWORD_PTR) (lpFindData ∈ GOPHER_FIND_DATAA, r ∈ Option(HINTERNET)) where nulfree(lpszLocator) && nulfree(lpszSearchString) { host expr call GopherFindFirstFileA(hConnect, lpszLocator, lpszSearchString, &lpFindData, dwFlags, dwContext) stdcall lib "wininet" niche NULL }
+    pub fn GopherFindFirstFileA_null(hConnect ∈ HINTERNET, dwFlags ∈ minwindef.DWORD, dwContext ∈ basetsd.DWORD_PTR) (lpFindData ∈ GOPHER_FIND_DATAA, r ∈ Option(HINTERNET)) { host expr call GopherFindFirstFileA(hConnect, NULL, NULL, &lpFindData, dwFlags, dwContext) stdcall lib "wininet" niche NULL }
+    pub fn GopherOpenFileA(hConnect ∈ HINTERNET, lpszLocator ∈ String, lpszView ∈ String, dwFlags ∈ minwindef.DWORD, dwContext ∈ basetsd.DWORD_PTR) (r ∈ Option(HINTERNET)) where nulfree(lpszLocator) && nulfree(lpszView) { host expr call GopherOpenFileA stdcall lib "wininet" niche NULL }
+    pub fn GopherOpenFileA_null(hConnect ∈ HINTERNET, lpszLocator ∈ String, dwFlags ∈ minwindef.DWORD, dwContext ∈ basetsd.DWORD_PTR) (r ∈ Option(HINTERNET)) where nulfree(lpszLocator) { host expr call GopherOpenFileA(hConnect, lpszLocator, NULL, dwFlags, dwContext) stdcall lib "wininet" niche NULL }
+    pub fn HttpOpenRequestA(hConnect ∈ HINTERNET, lpszVerb ∈ String, lpszObjectName ∈ String, lpszVersion ∈ String, lpszReferrer ∈ String, lplpszAcceptTypes ∈ Option(ptr), dwFlags ∈ minwindef.DWORD, dwContext ∈ basetsd.DWORD_PTR) (r ∈ Option(HINTERNET)) where nulfree(lpszVerb) && nulfree(lpszObjectName) && nulfree(lpszVersion) && nulfree(lpszReferrer) { host expr call HttpOpenRequestA stdcall lib "wininet" niche NULL }
+    pub fn HttpOpenRequestA_null(hConnect ∈ HINTERNET, lplpszAcceptTypes ∈ Option(ptr), dwFlags ∈ minwindef.DWORD, dwContext ∈ basetsd.DWORD_PTR) (r ∈ Option(HINTERNET)) { host expr call HttpOpenRequestA(hConnect, NULL, NULL, NULL, NULL, lplpszAcceptTypes, dwFlags, dwContext) stdcall lib "wininet" niche NULL }
+    pub fn HttpAddRequestHeadersA(hRequest ∈ HINTERNET, lpszHeaders ∈ String, dwHeadersLength ∈ minwindef.DWORD, dwModifiers ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(lpszHeaders) { host expr call HttpAddRequestHeadersA stdcall lib "wininet" }
+    pub fn HttpSendRequestA(hRequest ∈ HINTERNET, lpszHeaders ∈ Array(0..255), lpOptional ∈ Array(0..255)) (r ∈ minwindef.BOOL) where len(lpszHeaders) <= 2^32-1 && len(lpOptional) <= 2^32-1 ensure lpszHeaders' == lpszHeaders && lpOptional' == lpOptional { host expr call HttpSendRequestA(hRequest, lpszHeaders, len(lpszHeaders), lpOptional, len(lpOptional)) stdcall lib "wininet" }
+    pub fn HttpSendRequestExA(hRequest ∈ HINTERNET, lpBuffersIn ∈ Option(ptr), dwFlags ∈ minwindef.DWORD, dwContext ∈ basetsd.DWORD_PTR) (lpBuffersOut ∈ INTERNET_BUFFERSA, r ∈ minwindef.BOOL) { host expr call HttpSendRequestExA(hRequest, lpBuffersIn, &lpBuffersOut, dwFlags, dwContext) stdcall lib "wininet" }
+    pub fn HttpEndRequestA(hRequest ∈ HINTERNET, dwFlags ∈ minwindef.DWORD, dwContext ∈ basetsd.DWORD_PTR) (lpBuffersOut ∈ INTERNET_BUFFERSA, r ∈ minwindef.BOOL) { host expr call HttpEndRequestA(hRequest, &lpBuffersOut, dwFlags, dwContext) stdcall lib "wininet" }
+    pub fn HttpQueryInfoA(hRequest ∈ HINTERNET, dwInfoLevel ∈ minwindef.DWORD, lpBuffer ∈ Array(0..255) inout, lpdwBufferLength ∈ minwindef.DWORD inout, lpdwIndex ∈ Option(ptr)) (r ∈ minwindef.BOOL) where lpdwBufferLength <= len(lpBuffer) { host expr call HttpQueryInfoA(hRequest, dwInfoLevel, lpBuffer, &lpdwBufferLength, lpdwIndex) stdcall lib "wininet" }
+    pub fn HttpQueryInfoA_lpdwIndex(hRequest ∈ HINTERNET, dwInfoLevel ∈ minwindef.DWORD, lpBuffer ∈ Array(0..255) inout, lpdwBufferLength ∈ minwindef.DWORD inout, lpdwIndex ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where lpdwBufferLength <= len(lpBuffer) { host expr call HttpQueryInfoA(hRequest, dwInfoLevel, lpBuffer, &lpdwBufferLength, &lpdwIndex) stdcall lib "wininet" }
+    pub fn InternetSetCookieA(lpszUrl ∈ String, lpszCookieName ∈ String, lpszCookieData ∈ String) (r ∈ minwindef.BOOL) where nulfree(lpszUrl) && nulfree(lpszCookieName) && nulfree(lpszCookieData) { host expr call InternetSetCookieA stdcall lib "wininet" }
+    pub fn InternetSetCookieA_null(lpszUrl ∈ String, lpszCookieData ∈ String) (r ∈ minwindef.BOOL) where nulfree(lpszUrl) && nulfree(lpszCookieData) { host expr call InternetSetCookieA(lpszUrl, NULL, lpszCookieData) stdcall lib "wininet" }
+    pub fn InternetGetCookieA(lpszUrl ∈ String, lpszCookieName ∈ String, lpszCookieData ∈ Array(0..255) inout, lpdwSize ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where nulfree(lpszUrl) && nulfree(lpszCookieName) && lpdwSize <= len(lpszCookieData) { host expr call InternetGetCookieA(lpszUrl, lpszCookieName, lpszCookieData, &lpdwSize) stdcall lib "wininet" }
+    pub fn InternetGetCookieA_null(lpszUrl ∈ String, lpszCookieData ∈ Array(0..255) inout, lpdwSize ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where nulfree(lpszUrl) && lpdwSize <= len(lpszCookieData) { host expr call InternetGetCookieA(lpszUrl, NULL, lpszCookieData, &lpdwSize) stdcall lib "wininet" }
+    pub fn InternetSetCookieExA(lpszUrl ∈ String, lpszCookieName ∈ String, lpszCookieData ∈ String, dwFlags ∈ minwindef.DWORD, dwReserved ∈ basetsd.DWORD_PTR) (r ∈ minwindef.DWORD) where nulfree(lpszUrl) && nulfree(lpszCookieName) && nulfree(lpszCookieData) { host expr call InternetSetCookieExA stdcall lib "wininet" }
+    pub fn InternetSetCookieExA_null(lpszUrl ∈ String, lpszCookieData ∈ String, dwFlags ∈ minwindef.DWORD, dwReserved ∈ basetsd.DWORD_PTR) (r ∈ minwindef.DWORD) where nulfree(lpszUrl) && nulfree(lpszCookieData) { host expr call InternetSetCookieExA(lpszUrl, NULL, lpszCookieData, dwFlags, dwReserved) stdcall lib "wininet" }
+    pub fn InternetGetCookieExA(lpszUrl ∈ String, lpszCookieName ∈ String, lpszCookieData ∈ Array(0..255), lpdwSize ∈ minwindef.DWORD inout, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(lpszUrl) && nulfree(lpszCookieName) && lpdwSize <= len(lpszCookieData) ensure lpszCookieData' == lpszCookieData { host expr call InternetGetCookieExA(lpszUrl, lpszCookieName, lpszCookieData, &lpdwSize, dwFlags, NULL) stdcall lib "wininet" }
+    pub fn InternetGetCookieExA_null(lpszUrl ∈ String, lpszCookieData ∈ Array(0..255), lpdwSize ∈ minwindef.DWORD inout, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(lpszUrl) && lpdwSize <= len(lpszCookieData) ensure lpszCookieData' == lpszCookieData { host expr call InternetGetCookieExA(lpszUrl, NULL, lpszCookieData, &lpdwSize, dwFlags, NULL) stdcall lib "wininet" }
+    pub fn InternetFreeCookies(pCookies ∈ Option(ptr), dwCookieCount ∈ minwindef.DWORD) () { host stmt call InternetFreeCookies stdcall lib "wininet" }
+    pub fn InternetAttemptConnect(dwReserved ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call InternetAttemptConnect stdcall lib "wininet" }
+    pub fn InternetCheckConnectionA(lpszUrl ∈ String, dwFlags ∈ minwindef.DWORD, dwReserved ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(lpszUrl) { host expr call InternetCheckConnectionA stdcall lib "wininet" }
+    pub fn ResumeSuspendedDownload(hRequest ∈ HINTERNET, dwResultCode ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call ResumeSuspendedDownload stdcall lib "wininet" }
+    pub fn InternetErrorDlg(hWnd ∈ windef.HWND, hRequest ∈ Option(HINTERNET), dwError ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD, lppvData ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call InternetErrorDlg stdcall lib "wininet" }
+    pub fn InternetConfirmZoneCrossingA(hWnd ∈ windef.HWND, szUrlPrev ∈ String, szUrlNew ∈ String, bPost ∈ minwindef.BOOL) (r ∈ minwindef.DWORD) where nulfree(szUrlPrev) && nulfree(szUrlNew) { host expr call InternetConfirmZoneCrossingA stdcall lib "wininet" }
+    pub fn InternetConfirmZoneCrossing(hWnd ∈ windef.HWND, szUrlPrev ∈ String, szUrlNew ∈ String, bPost ∈ minwindef.BOOL) (r ∈ minwindef.DWORD) where nulfree(szUrlPrev) && nulfree(szUrlNew) { host expr call InternetConfirmZoneCrossing stdcall lib "wininet" }
+    pub fn CreateUrlCacheEntryA(lpszUrlName ∈ String, dwExpectedFileSize ∈ minwindef.DWORD, lpszFileExtension ∈ String, lpszFileName ∈ Array(0..255) inout, dwReserved ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(lpszUrlName) && nulfree(lpszFileExtension) && len(lpszFileName) >= 260 { host expr call CreateUrlCacheEntryA stdcall lib "wininet" }
+    pub fn CreateUrlCacheEntryA_null(lpszUrlName ∈ String, dwExpectedFileSize ∈ minwindef.DWORD, lpszFileName ∈ Array(0..255) inout, dwReserved ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(lpszUrlName) && len(lpszFileName) >= 260 { host expr call CreateUrlCacheEntryA(lpszUrlName, dwExpectedFileSize, NULL, lpszFileName, dwReserved) stdcall lib "wininet" }
+    pub fn CommitUrlCacheEntryA(lpszUrlName ∈ String, lpszLocalFileName ∈ String, ExpireTime ∈ minwindef.FILETIME, LastModifiedTime ∈ minwindef.FILETIME, CacheEntryType ∈ minwindef.DWORD, lpHeaderInfo ∈ Array(0..255), lpszOriginalUrl ∈ String) (r ∈ minwindef.BOOL) where nulfree(lpszUrlName) && nulfree(lpszLocalFileName) && len(lpHeaderInfo) <= 2^32-1 && nulfree(lpszOriginalUrl) ensure lpHeaderInfo' == lpHeaderInfo { host expr call CommitUrlCacheEntryA(lpszUrlName, lpszLocalFileName, ExpireTime, LastModifiedTime, CacheEntryType, lpHeaderInfo, len(lpHeaderInfo), NULL, lpszOriginalUrl) stdcall lib "wininet" }
+    pub fn CommitUrlCacheEntryA_null(lpszUrlName ∈ String, ExpireTime ∈ minwindef.FILETIME, LastModifiedTime ∈ minwindef.FILETIME, CacheEntryType ∈ minwindef.DWORD, lpHeaderInfo ∈ Array(0..255)) (r ∈ minwindef.BOOL) where nulfree(lpszUrlName) && len(lpHeaderInfo) <= 2^32-1 ensure lpHeaderInfo' == lpHeaderInfo { host expr call CommitUrlCacheEntryA(lpszUrlName, NULL, ExpireTime, LastModifiedTime, CacheEntryType, lpHeaderInfo, len(lpHeaderInfo), NULL, NULL) stdcall lib "wininet" }
+    pub fn RetrieveUrlCacheEntryFileA(lpszUrlName ∈ String, lpCacheEntryInfo ∈ Array(0..255) inout, lpcbCacheEntryInfo ∈ minwindef.DWORD inout, dwReserved ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(lpszUrlName) && lpcbCacheEntryInfo <= len(lpCacheEntryInfo) && dwReserved == 0 { host expr call RetrieveUrlCacheEntryFileA(lpszUrlName, lpCacheEntryInfo, &lpcbCacheEntryInfo, dwReserved) stdcall lib "wininet" }
+    pub fn UnlockUrlCacheEntryFileA(lpszUrlName ∈ String, dwReserved ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(lpszUrlName) && dwReserved == 0 { host expr call UnlockUrlCacheEntryFileA stdcall lib "wininet" }
+    pub fn UnlockUrlCacheEntryFile(lpszUrlName ∈ String, dwReserved ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(lpszUrlName) && dwReserved == 0 { host expr call UnlockUrlCacheEntryFile stdcall lib "wininet" }
+    pub fn RetrieveUrlCacheEntryStreamA(lpszUrlName ∈ String, lpCacheEntryInfo ∈ Array(0..255) inout, lpcbCacheEntryInfo ∈ minwindef.DWORD inout, fRandomRead ∈ minwindef.BOOL, dwReserved ∈ minwindef.DWORD) (r ∈ Option(winnt.HANDLE)) where nulfree(lpszUrlName) && lpcbCacheEntryInfo <= len(lpCacheEntryInfo) && dwReserved == 0 { host expr call RetrieveUrlCacheEntryStreamA(lpszUrlName, lpCacheEntryInfo, &lpcbCacheEntryInfo, fRandomRead, dwReserved) stdcall lib "wininet" niche NULL }
+    pub fn ReadUrlCacheEntryStream(hUrlCacheStream ∈ winnt.HANDLE, dwLocation ∈ minwindef.DWORD, lpBuffer ∈ Array(0..255) inout, lpdwLen ∈ minwindef.DWORD inout, Reserved ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where lpdwLen <= len(lpBuffer) && Reserved == 0 { host expr call ReadUrlCacheEntryStream(hUrlCacheStream, dwLocation, lpBuffer, &lpdwLen, Reserved) stdcall lib "wininet" }
+    pub fn ReadUrlCacheEntryStreamEx(hUrlCacheStream ∈ winnt.HANDLE, qwLocation ∈ winnt.DWORDLONG, lpBuffer ∈ Array(0..255) inout, lpdwLen ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where lpdwLen <= len(lpBuffer) { host expr call ReadUrlCacheEntryStreamEx(hUrlCacheStream, qwLocation, lpBuffer, &lpdwLen) stdcall lib "wininet" }
+    pub fn UnlockUrlCacheEntryStream(hUrlCacheStream ∈ winnt.HANDLE, Reserved ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where Reserved == 0 { host expr call UnlockUrlCacheEntryStream stdcall lib "wininet" }
+    pub fn GetUrlCacheEntryInfoA(lpszUrlName ∈ String, lpCacheEntryInfo ∈ Array(0..255) inout, lpcbCacheEntryInfo ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where nulfree(lpszUrlName) && lpcbCacheEntryInfo <= len(lpCacheEntryInfo) { host expr call GetUrlCacheEntryInfoA(lpszUrlName, lpCacheEntryInfo, &lpcbCacheEntryInfo) stdcall lib "wininet" }
+    pub fn FindFirstUrlCacheGroup(dwFlags ∈ minwindef.DWORD, dwFilter ∈ minwindef.DWORD, dwSearchCondition ∈ minwindef.DWORD) (lpGroupId ∈ GROUPID, r ∈ Option(winnt.HANDLE)) where dwSearchCondition == 0 { host expr call FindFirstUrlCacheGroup(dwFlags, dwFilter, NULL, dwSearchCondition, &lpGroupId, NULL) stdcall lib "wininet" niche NULL }
+    pub fn FindNextUrlCacheGroup(hFind ∈ winnt.HANDLE) (lpGroupId ∈ GROUPID, r ∈ minwindef.BOOL) { host expr call FindNextUrlCacheGroup(hFind, &lpGroupId, NULL) stdcall lib "wininet" }
+    pub fn GetUrlCacheGroupAttributeA(gid ∈ GROUPID, dwFlags ∈ minwindef.DWORD, dwAttributes ∈ minwindef.DWORD, lpGroupInfo ∈ Array(0..255) inout, lpcbGroupInfo ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where dwFlags == 0 && lpcbGroupInfo <= len(lpGroupInfo) { host expr call GetUrlCacheGroupAttributeA(gid, dwFlags, dwAttributes, lpGroupInfo, &lpcbGroupInfo, NULL) stdcall lib "wininet" }
+    pub fn GetUrlCacheEntryInfoExA(lpszUrl ∈ String, lpCacheEntryInfo ∈ Array(0..255) inout, lpcbCacheEntryInfo ∈ minwindef.DWORD inout, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(lpszUrl) && lpcbCacheEntryInfo <= len(lpCacheEntryInfo) { host expr call GetUrlCacheEntryInfoExA(lpszUrl, lpCacheEntryInfo, &lpcbCacheEntryInfo, NULL, NULL, NULL, dwFlags) stdcall lib "wininet" }
+    pub fn SetUrlCacheEntryInfoA(lpszUrlName ∈ String, lpCacheEntryInfo ∈ INTERNET_CACHE_ENTRY_INFOA, dwFieldControl ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(lpszUrlName) { host expr call SetUrlCacheEntryInfoA(lpszUrlName, &lpCacheEntryInfo, dwFieldControl) stdcall lib "wininet" }
+    pub fn CreateUrlCacheGroup(dwFlags ∈ minwindef.DWORD) (r ∈ GROUPID) { host expr call CreateUrlCacheGroup(dwFlags, NULL) stdcall lib "wininet" }
+    pub fn DeleteUrlCacheGroup(GroupId ∈ GROUPID, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call DeleteUrlCacheGroup(GroupId, dwFlags, NULL) stdcall lib "wininet" }
+    pub fn SetUrlCacheEntryGroupA(lpszUrlName ∈ String, dwFlags ∈ minwindef.DWORD, GroupId ∈ GROUPID, cbGroupAttributes ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(lpszUrlName) && cbGroupAttributes == 0 { host expr call SetUrlCacheEntryGroupA(lpszUrlName, dwFlags, GroupId, NULL, cbGroupAttributes, NULL) stdcall lib "wininet" }
+    pub fn SetUrlCacheEntryGroup(lpszUrlName ∈ String, dwFlags ∈ minwindef.DWORD, GroupId ∈ GROUPID, cbGroupAttributes ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(lpszUrlName) && cbGroupAttributes == 0 { host expr call SetUrlCacheEntryGroup(lpszUrlName, dwFlags, GroupId, NULL, cbGroupAttributes, NULL) stdcall lib "wininet" }
+    pub fn FindFirstUrlCacheEntryExA(lpszUrlSearchPattern ∈ String, dwFlags ∈ minwindef.DWORD, dwFilter ∈ minwindef.DWORD, GroupId ∈ GROUPID, lpFirstCacheEntryInfo ∈ Array(0..255) inout, lpcbCacheEntryInfo ∈ minwindef.DWORD inout) (r ∈ Option(winnt.HANDLE)) where nulfree(lpszUrlSearchPattern) && lpcbCacheEntryInfo <= len(lpFirstCacheEntryInfo) { host expr call FindFirstUrlCacheEntryExA(lpszUrlSearchPattern, dwFlags, dwFilter, GroupId, lpFirstCacheEntryInfo, &lpcbCacheEntryInfo, NULL, NULL, NULL) stdcall lib "wininet" niche NULL }
+    pub fn FindFirstUrlCacheEntryExA_null(dwFlags ∈ minwindef.DWORD, dwFilter ∈ minwindef.DWORD, GroupId ∈ GROUPID, lpFirstCacheEntryInfo ∈ Array(0..255) inout, lpcbCacheEntryInfo ∈ minwindef.DWORD inout) (r ∈ Option(winnt.HANDLE)) where lpcbCacheEntryInfo <= len(lpFirstCacheEntryInfo) { host expr call FindFirstUrlCacheEntryExA(NULL, dwFlags, dwFilter, GroupId, lpFirstCacheEntryInfo, &lpcbCacheEntryInfo, NULL, NULL, NULL) stdcall lib "wininet" niche NULL }
+    pub fn FindNextUrlCacheEntryExA(hEnumHandle ∈ winnt.HANDLE, lpNextCacheEntryInfo ∈ Array(0..255) inout, lpcbCacheEntryInfo ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where lpcbCacheEntryInfo <= len(lpNextCacheEntryInfo) { host expr call FindNextUrlCacheEntryExA(hEnumHandle, lpNextCacheEntryInfo, &lpcbCacheEntryInfo, NULL, NULL, NULL) stdcall lib "wininet" }
+    pub fn FindFirstUrlCacheEntryA(lpszUrlSearchPattern ∈ String, lpFirstCacheEntryInfo ∈ Array(0..255) inout, lpcbCacheEntryInfo ∈ minwindef.DWORD inout) (r ∈ Option(winnt.HANDLE)) where nulfree(lpszUrlSearchPattern) && lpcbCacheEntryInfo <= len(lpFirstCacheEntryInfo) { host expr call FindFirstUrlCacheEntryA(lpszUrlSearchPattern, lpFirstCacheEntryInfo, &lpcbCacheEntryInfo) stdcall lib "wininet" niche NULL }
+    pub fn FindFirstUrlCacheEntryA_null(lpFirstCacheEntryInfo ∈ Array(0..255) inout, lpcbCacheEntryInfo ∈ minwindef.DWORD inout) (r ∈ Option(winnt.HANDLE)) where lpcbCacheEntryInfo <= len(lpFirstCacheEntryInfo) { host expr call FindFirstUrlCacheEntryA(NULL, lpFirstCacheEntryInfo, &lpcbCacheEntryInfo) stdcall lib "wininet" niche NULL }
+    pub fn FindNextUrlCacheEntryA(hEnumHandle ∈ winnt.HANDLE, lpNextCacheEntryInfo ∈ Array(0..255) inout, lpcbCacheEntryInfo ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where lpcbCacheEntryInfo <= len(lpNextCacheEntryInfo) { host expr call FindNextUrlCacheEntryA(hEnumHandle, lpNextCacheEntryInfo, &lpcbCacheEntryInfo) stdcall lib "wininet" }
+    pub fn FindCloseUrlCache(hEnumHandle ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call FindCloseUrlCache stdcall lib "wininet" }
+    pub fn DeleteUrlCacheEntryA(lpszUrlName ∈ String) (r ∈ minwindef.BOOL) where nulfree(lpszUrlName) { host expr call DeleteUrlCacheEntryA stdcall lib "wininet" }
+    pub fn DeleteUrlCacheEntry(lpszUrlName ∈ String) (r ∈ minwindef.BOOL) where nulfree(lpszUrlName) { host expr call DeleteUrlCacheEntry stdcall lib "wininet" }
+    pub fn InternetDialA(hwndParent ∈ windef.HWND, lpszConnectoid ∈ String, dwFlags ∈ minwindef.DWORD, dwReserved ∈ minwindef.DWORD) (lpdwConnection ∈ basetsd.DWORD_PTR, r ∈ minwindef.DWORD) where nulfree(lpszConnectoid) && dwReserved == 0 { host expr call InternetDialA(hwndParent, lpszConnectoid, dwFlags, &lpdwConnection, dwReserved) stdcall lib "wininet" }
+    pub fn InternetDialA_null(hwndParent ∈ windef.HWND, dwFlags ∈ minwindef.DWORD, dwReserved ∈ minwindef.DWORD) (lpdwConnection ∈ basetsd.DWORD_PTR, r ∈ minwindef.DWORD) where dwReserved == 0 { host expr call InternetDialA(hwndParent, NULL, dwFlags, &lpdwConnection, dwReserved) stdcall lib "wininet" }
+    pub fn InternetDial(hwndParent ∈ windef.HWND, lpszConnectoid ∈ String, dwFlags ∈ minwindef.DWORD, dwReserved ∈ minwindef.DWORD) (lpdwConnection ∈ minwindef.DWORD, r ∈ minwindef.DWORD) where nulfree(lpszConnectoid) { host expr call InternetDial(hwndParent, lpszConnectoid, dwFlags, &lpdwConnection, dwReserved) stdcall lib "wininet" }
+    pub fn InternetDial_null(hwndParent ∈ windef.HWND, dwFlags ∈ minwindef.DWORD, dwReserved ∈ minwindef.DWORD) (lpdwConnection ∈ minwindef.DWORD, r ∈ minwindef.DWORD) { host expr call InternetDial(hwndParent, NULL, dwFlags, &lpdwConnection, dwReserved) stdcall lib "wininet" }
+    pub fn InternetHangUp(dwConnection ∈ basetsd.DWORD_PTR, dwReserved ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) where dwReserved == 0 { host expr call InternetHangUp stdcall lib "wininet" }
+    pub fn InternetGoOnlineA(lpszURL ∈ String, hwndParent ∈ windef.HWND, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(lpszURL) { host expr call InternetGoOnlineA stdcall lib "wininet" }
+    pub fn InternetGoOnlineA_null(hwndParent ∈ windef.HWND, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call InternetGoOnlineA(NULL, hwndParent, dwFlags) stdcall lib "wininet" }
+    pub fn InternetGoOnline(lpszURL ∈ String, hwndParent ∈ windef.HWND, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(lpszURL) { host expr call InternetGoOnline stdcall lib "wininet" }
+    pub fn InternetGoOnline_null(hwndParent ∈ windef.HWND, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call InternetGoOnline(NULL, hwndParent, dwFlags) stdcall lib "wininet" }
+    pub fn InternetAutodial(dwFlags ∈ minwindef.DWORD, hwndParent ∈ Option(windef.HWND)) (r ∈ minwindef.BOOL) { host expr call InternetAutodial stdcall lib "wininet" }
+    pub fn InternetAutodialHangup(dwReserved ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where dwReserved == 0 { host expr call InternetAutodialHangup stdcall lib "wininet" }
+    pub fn InternetGetConnectedState(dwReserved ∈ minwindef.DWORD) (lpdwFlags ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where dwReserved == 0 { host expr call InternetGetConnectedState(&lpdwFlags, dwReserved) stdcall lib "wininet" }
+    pub fn InternetGetConnectedStateExA(lpszConnectionName ∈ Array(0..255) inout, dwReserved ∈ minwindef.DWORD) (lpdwFlags ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(lpszConnectionName) <= 2^32-1 && dwReserved == 0 { host expr call InternetGetConnectedStateExA(&lpdwFlags, lpszConnectionName, len(lpszConnectionName), dwReserved) stdcall lib "wininet" }
+    pub fn DeleteWpadCacheForNetworks(a1 ∈ WPAD_CACHE_DELETE) (r ∈ minwindef.BOOL) { host expr call DeleteWpadCacheForNetworks stdcall lib "wininet" }
+    pub fn InternetInitializeAutoProxyDll(dwReserved ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call InternetInitializeAutoProxyDll stdcall lib "wininet" }
+    pub fn DetectAutoProxyUrl(pszAutoProxyUrl ∈ Array(0..255) inout, dwDetectFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where len(pszAutoProxyUrl) <= 2^32-1 { host expr call DetectAutoProxyUrl(pszAutoProxyUrl, len(pszAutoProxyUrl), dwDetectFlags) stdcall lib "wininet" }
+    pub fn InternetGetConnectedStateEx(lpszConnectionName ∈ Array(0..255) inout, dwReserved ∈ minwindef.DWORD) (lpdwFlags ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(lpszConnectionName) <= 2^32-1 { host expr call InternetGetConnectedStateEx(&lpdwFlags, lpszConnectionName, len(lpszConnectionName), dwReserved) stdcall lib "wininet" }
+    pub fn InternetSetDialStateA(lpszConnectoid ∈ String, dwState ∈ minwindef.DWORD, dwReserved ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(lpszConnectoid) && dwReserved == 0 { host expr call InternetSetDialStateA stdcall lib "wininet" }
+    pub fn InternetSetDialStateA_null(dwState ∈ minwindef.DWORD, dwReserved ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where dwReserved == 0 { host expr call InternetSetDialStateA(NULL, dwState, dwReserved) stdcall lib "wininet" }
+    pub fn InternetSetDialState(lpszConnectoid ∈ String, dwState ∈ minwindef.DWORD, dwReserved ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(lpszConnectoid) { host expr call InternetSetDialState stdcall lib "wininet" }
+    pub fn InternetSetDialState_null(dwState ∈ minwindef.DWORD, dwReserved ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call InternetSetDialState(NULL, dwState, dwReserved) stdcall lib "wininet" }
+    pub fn InternetSetPerSiteCookieDecisionA(pchHostName ∈ String, dwDecision ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(pchHostName) { host expr call InternetSetPerSiteCookieDecisionA stdcall lib "wininet" }
+    pub fn InternetGetPerSiteCookieDecisionA(pchHostName ∈ String) (pResult ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nulfree(pchHostName) { host expr call InternetGetPerSiteCookieDecisionA(pchHostName, &pResult) stdcall lib "wininet" }
+    pub fn InternetClearAllPerSiteCookieDecisions() (r ∈ minwindef.BOOL) { host expr call InternetClearAllPerSiteCookieDecisions stdcall lib "wininet" }
+    pub fn InternetEnumPerSiteCookieDecisionA(pszSiteName ∈ Array(0..255) inout, pcSiteNameSize ∈ minwindef.DWORD inout, dwIndex ∈ minwindef.DWORD) (pdwDecision ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where pcSiteNameSize <= len(pszSiteName) { host expr call InternetEnumPerSiteCookieDecisionA(pszSiteName, &pcSiteNameSize, &pdwDecision, dwIndex) stdcall lib "wininet" }
+    pub fn PrivacySetZonePreferenceW(dwZone ∈ minwindef.DWORD, dwType ∈ minwindef.DWORD, dwTemplate ∈ minwindef.DWORD, pszPreference ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call PrivacySetZonePreferenceW stdcall lib "wininet" }
+    pub fn PrivacyGetZonePreferenceW(dwZone ∈ minwindef.DWORD, dwType ∈ minwindef.DWORD, pszBuffer ∈ Option(ptr), pdwBufferLength ∈ minwindef.DWORD inout) (pdwTemplate ∈ minwindef.DWORD, r ∈ minwindef.DWORD) { host expr call PrivacyGetZonePreferenceW(dwZone, dwType, &pdwTemplate, pszBuffer, &pdwBufferLength) stdcall lib "wininet" }
+    pub INTERNET_INVALID_PORT_NUMBER = 0
+    pub INTERNET_DEFAULT_FTP_PORT = 21
+    pub INTERNET_DEFAULT_GOPHER_PORT = 70
+    pub INTERNET_DEFAULT_HTTP_PORT = 80
+    pub INTERNET_DEFAULT_HTTPS_PORT = 443
+    pub INTERNET_DEFAULT_SOCKS_PORT = 1080
+    pub INTERNET_MAX_HOST_NAME_LENGTH = 256
+    pub INTERNET_MAX_USER_NAME_LENGTH = 128
+    pub INTERNET_MAX_PASSWORD_LENGTH = 128
+    pub INTERNET_MAX_PORT_NUMBER_LENGTH = 5
+    pub INTERNET_MAX_PORT_NUMBER_VALUE = 65535
+    pub INTERNET_MAX_PATH_LENGTH = 2048
+    pub INTERNET_MAX_SCHEME_LENGTH = 32
+    pub INTERNET_KEEP_ALIVE_UNKNOWN = 4294967295
+    pub INTERNET_KEEP_ALIVE_ENABLED = 1
+    pub INTERNET_KEEP_ALIVE_DISABLED = 0
+    pub INTERNET_REQFLAG_FROM_CACHE = 1
+    pub INTERNET_REQFLAG_ASYNC = 2
+    pub INTERNET_REQFLAG_VIA_PROXY = 4
+    pub INTERNET_REQFLAG_NO_HEADERS = 8
+    pub INTERNET_REQFLAG_PASSIVE = 16
+    pub INTERNET_REQFLAG_CACHE_WRITE_DISABLED = 64
+    pub INTERNET_REQFLAG_NET_TIMEOUT = 128
+    pub INTERNET_FLAG_IDN_DIRECT = 1
+    pub INTERNET_FLAG_IDN_PROXY = 2
+    pub INTERNET_FLAG_RELOAD = 2147483648
+    pub INTERNET_FLAG_RAW_DATA = 1073741824
+    pub INTERNET_FLAG_EXISTING_CONNECT = 536870912
+    pub INTERNET_FLAG_ASYNC = 268435456
+    pub INTERNET_FLAG_PASSIVE = 134217728
+    pub INTERNET_FLAG_NO_CACHE_WRITE = 67108864
+    pub INTERNET_FLAG_DONT_CACHE = 67108864
+    pub INTERNET_FLAG_MAKE_PERSISTENT = 33554432
+    pub INTERNET_FLAG_FROM_CACHE = 16777216
+    pub INTERNET_FLAG_OFFLINE = 16777216
+    pub INTERNET_FLAG_SECURE = 8388608
+    pub INTERNET_FLAG_KEEP_CONNECTION = 4194304
+    pub INTERNET_FLAG_NO_AUTO_REDIRECT = 2097152
+    pub INTERNET_FLAG_READ_PREFETCH = 1048576
+    pub INTERNET_FLAG_NO_COOKIES = 524288
+    pub INTERNET_FLAG_NO_AUTH = 262144
+    pub INTERNET_FLAG_RESTRICTED_ZONE = 131072
+    pub INTERNET_FLAG_CACHE_IF_NET_FAIL = 65536
+    pub INTERNET_FLAG_IGNORE_REDIRECT_TO_HTTP = 32768
+    pub INTERNET_FLAG_IGNORE_REDIRECT_TO_HTTPS = 16384
+    pub INTERNET_FLAG_IGNORE_CERT_DATE_INVALID = 8192
+    pub INTERNET_FLAG_IGNORE_CERT_CN_INVALID = 4096
+    pub INTERNET_FLAG_RESYNCHRONIZE = 2048
+    pub INTERNET_FLAG_HYPERLINK = 1024
+    pub INTERNET_FLAG_NO_UI = 512
+    pub INTERNET_FLAG_PRAGMA_NOCACHE = 256
+    pub INTERNET_FLAG_CACHE_ASYNC = 128
+    pub INTERNET_FLAG_FORMS_SUBMIT = 64
+    pub INTERNET_FLAG_FWD_BACK = 32
+    pub INTERNET_FLAG_NEED_FILE = 16
+    pub INTERNET_FLAG_MUST_CACHE_REQUEST = 16
+    pub INTERNET_FLAG_TRANSFER_ASCII = 1
+    pub INTERNET_FLAG_TRANSFER_BINARY = 2
+    pub SECURITY_INTERNET_MASK = 61440
+    pub SECURITY_IGNORE_ERROR_MASK = 78208
+    pub INTERNET_FLAGS_MASK = 4294967291
+    pub INTERNET_ERROR_MASK_INSERT_CDROM = 1
+    pub INTERNET_ERROR_MASK_COMBINED_SEC_CERT = 2
+    pub INTERNET_ERROR_MASK_NEED_MSN_SSPI_PKG = 4
+    pub INTERNET_ERROR_MASK_LOGIN_FAILURE_DISPLAY_ENTITY_BODY = 8
+    pub INTERNET_OPTIONS_MASK = 4
+    pub WININET_API_FLAG_ASYNC = 1
+    pub WININET_API_FLAG_SYNC = 4
+    pub WININET_API_FLAG_USE_CONTEXT = 8
+    pub INTERNET_NO_CALLBACK = 0
+    pub IDSI_FLAG_KEEP_ALIVE = 1
+    pub IDSI_FLAG_SECURE = 2
+    pub IDSI_FLAG_PROXY = 4
+    pub IDSI_FLAG_TUNNEL = 8
+    pub INTERNET_PER_CONN_FLAGS = 1
+    pub INTERNET_PER_CONN_PROXY_SERVER = 2
+    pub INTERNET_PER_CONN_PROXY_BYPASS = 3
+    pub INTERNET_PER_CONN_AUTOCONFIG_URL = 4
+    pub INTERNET_PER_CONN_AUTODISCOVERY_FLAGS = 5
+    pub INTERNET_PER_CONN_AUTOCONFIG_SECONDARY_URL = 6
+    pub INTERNET_PER_CONN_AUTOCONFIG_RELOAD_DELAY_MINS = 7
+    pub INTERNET_PER_CONN_AUTOCONFIG_LAST_DETECT_TIME = 8
+    pub INTERNET_PER_CONN_AUTOCONFIG_LAST_DETECT_URL = 9
+    pub INTERNET_PER_CONN_FLAGS_UI = 10
+    pub PROXY_TYPE_DIRECT = 1
+    pub PROXY_TYPE_PROXY = 2
+    pub PROXY_TYPE_AUTO_PROXY_URL = 4
+    pub PROXY_TYPE_AUTO_DETECT = 8
+    pub AUTO_PROXY_FLAG_USER_SET = 1
+    pub AUTO_PROXY_FLAG_ALWAYS_DETECT = 2
+    pub AUTO_PROXY_FLAG_DETECTION_RUN = 4
+    pub AUTO_PROXY_FLAG_MIGRATED = 8
+    pub AUTO_PROXY_FLAG_DONT_CACHE_PROXY_RESULT = 16
+    pub AUTO_PROXY_FLAG_CACHE_INIT_RUN = 32
+    pub AUTO_PROXY_FLAG_DETECTION_SUSPECT = 64
+    pub ISO_FORCE_DISCONNECTED = 1
+    pub INTERNET_RFC1123_FORMAT = 0
+    pub INTERNET_RFC1123_BUFSIZE = 30
+    pub ICU_ESCAPE = 2147483648
+    pub ICU_USERNAME = 1073741824
+    pub ICU_NO_ENCODE = 536870912
+    pub ICU_DECODE = 268435456
+    pub ICU_NO_META = 134217728
+    pub ICU_ENCODE_SPACES_ONLY = 67108864
+    pub ICU_BROWSER_MODE = 33554432
+    pub ICU_ENCODE_PERCENT = 4096
+    pub INTERNET_OPEN_TYPE_PRECONFIG = 0
+    pub INTERNET_OPEN_TYPE_DIRECT = 1
+    pub INTERNET_OPEN_TYPE_PROXY = 3
+    pub INTERNET_OPEN_TYPE_PRECONFIG_WITH_NO_AUTOPROXY = 4
+    pub PRE_CONFIG_INTERNET_ACCESS = 0
+    pub LOCAL_INTERNET_ACCESS = 1
+    pub CERN_PROXY_INTERNET_ACCESS = 3
+    pub INTERNET_SERVICE_FTP = 1
+    pub INTERNET_SERVICE_GOPHER = 2
+    pub INTERNET_SERVICE_HTTP = 3
+    pub IRF_ASYNC = 1
+    pub IRF_SYNC = 4
+    pub IRF_USE_CONTEXT = 8
+    pub IRF_NO_WAIT = 8
+    pub ISO_GLOBAL = 1
+    pub ISO_REGISTRY = 2
+    pub ISO_VALID_FLAGS = 3
+    pub INTERNET_OPTION_CALLBACK = 1
+    pub INTERNET_OPTION_CONNECT_TIMEOUT = 2
+    pub INTERNET_OPTION_CONNECT_RETRIES = 3
+    pub INTERNET_OPTION_CONNECT_BACKOFF = 4
+    pub INTERNET_OPTION_SEND_TIMEOUT = 5
+    pub INTERNET_OPTION_CONTROL_SEND_TIMEOUT = 5
+    pub INTERNET_OPTION_RECEIVE_TIMEOUT = 6
+    pub INTERNET_OPTION_CONTROL_RECEIVE_TIMEOUT = 6
+    pub INTERNET_OPTION_DATA_SEND_TIMEOUT = 7
+    pub INTERNET_OPTION_DATA_RECEIVE_TIMEOUT = 8
+    pub INTERNET_OPTION_HANDLE_TYPE = 9
+    pub INTERNET_OPTION_LISTEN_TIMEOUT = 11
+    pub INTERNET_OPTION_READ_BUFFER_SIZE = 12
+    pub INTERNET_OPTION_WRITE_BUFFER_SIZE = 13
+    pub INTERNET_OPTION_ASYNC_ID = 15
+    pub INTERNET_OPTION_ASYNC_PRIORITY = 16
+    pub INTERNET_OPTION_PARENT_HANDLE = 21
+    pub INTERNET_OPTION_KEEP_CONNECTION = 22
+    pub INTERNET_OPTION_REQUEST_FLAGS = 23
+    pub INTERNET_OPTION_EXTENDED_ERROR = 24
+    pub INTERNET_OPTION_OFFLINE_MODE = 26
+    pub INTERNET_OPTION_CACHE_STREAM_HANDLE = 27
+    pub INTERNET_OPTION_USERNAME = 28
+    pub INTERNET_OPTION_PASSWORD = 29
+    pub INTERNET_OPTION_ASYNC = 30
+    pub INTERNET_OPTION_SECURITY_FLAGS = 31
+    pub INTERNET_OPTION_SECURITY_CERTIFICATE_STRUCT = 32
+    pub INTERNET_OPTION_DATAFILE_NAME = 33
+    pub INTERNET_OPTION_URL = 34
+    pub INTERNET_OPTION_SECURITY_CERTIFICATE = 35
+    pub INTERNET_OPTION_SECURITY_KEY_BITNESS = 36
+    pub INTERNET_OPTION_REFRESH = 37
+    pub INTERNET_OPTION_PROXY = 38
+    pub INTERNET_OPTION_SETTINGS_CHANGED = 39
+    pub INTERNET_OPTION_VERSION = 40
+    pub INTERNET_OPTION_USER_AGENT = 41
+    pub INTERNET_OPTION_END_BROWSER_SESSION = 42
+    pub INTERNET_OPTION_PROXY_USERNAME = 43
+    pub INTERNET_OPTION_PROXY_PASSWORD = 44
+    pub INTERNET_OPTION_CONTEXT_VALUE = 45
+    pub INTERNET_OPTION_CONNECT_LIMIT = 46
+    pub INTERNET_OPTION_SECURITY_SELECT_CLIENT_CERT = 47
+    pub INTERNET_OPTION_POLICY = 48
+    pub INTERNET_OPTION_DISCONNECTED_TIMEOUT = 49
+    pub INTERNET_OPTION_CONNECTED_STATE = 50
+    pub INTERNET_OPTION_IDLE_STATE = 51
+    pub INTERNET_OPTION_OFFLINE_SEMANTICS = 52
+    pub INTERNET_OPTION_SECONDARY_CACHE_KEY = 53
+    pub INTERNET_OPTION_CALLBACK_FILTER = 54
+    pub INTERNET_OPTION_CONNECT_TIME = 55
+    pub INTERNET_OPTION_SEND_THROUGHPUT = 56
+    pub INTERNET_OPTION_RECEIVE_THROUGHPUT = 57
+    pub INTERNET_OPTION_REQUEST_PRIORITY = 58
+    pub INTERNET_OPTION_HTTP_VERSION = 59
+    pub INTERNET_OPTION_RESET_URLCACHE_SESSION = 60
+    pub INTERNET_OPTION_ERROR_MASK = 62
+    pub INTERNET_OPTION_FROM_CACHE_TIMEOUT = 63
+    pub INTERNET_OPTION_BYPASS_EDITED_ENTRY = 64
+    pub INTERNET_OPTION_HTTP_DECODING = 65
+    pub INTERNET_OPTION_DIAGNOSTIC_SOCKET_INFO = 67
+    pub INTERNET_OPTION_CODEPAGE = 68
+    pub INTERNET_OPTION_CACHE_TIMESTAMPS = 69
+    pub INTERNET_OPTION_DISABLE_AUTODIAL = 70
+    pub INTERNET_OPTION_MAX_CONNS_PER_SERVER = 73
+    pub INTERNET_OPTION_MAX_CONNS_PER_1_0_SERVER = 74
+    pub INTERNET_OPTION_PER_CONNECTION_OPTION = 75
+    pub INTERNET_OPTION_DIGEST_AUTH_UNLOAD = 76
+    pub INTERNET_OPTION_IGNORE_OFFLINE = 77
+    pub INTERNET_OPTION_IDENTITY = 78
+    pub INTERNET_OPTION_REMOVE_IDENTITY = 79
+    pub INTERNET_OPTION_ALTER_IDENTITY = 80
+    pub INTERNET_OPTION_SUPPRESS_BEHAVIOR = 81
+    pub INTERNET_OPTION_AUTODIAL_MODE = 82
+    pub INTERNET_OPTION_AUTODIAL_CONNECTION = 83
+    pub INTERNET_OPTION_CLIENT_CERT_CONTEXT = 84
+    pub INTERNET_OPTION_AUTH_FLAGS = 85
+    pub INTERNET_OPTION_COOKIES_3RD_PARTY = 86
+    pub INTERNET_OPTION_DISABLE_PASSPORT_AUTH = 87
+    pub INTERNET_OPTION_SEND_UTF8_SERVERNAME_TO_PROXY = 88
+    pub INTERNET_OPTION_EXEMPT_CONNECTION_LIMIT = 89
+    pub INTERNET_OPTION_ENABLE_PASSPORT_AUTH = 90
+    pub INTERNET_OPTION_HIBERNATE_INACTIVE_WORKER_THREADS = 91
+    pub INTERNET_OPTION_ACTIVATE_WORKER_THREADS = 92
+    pub INTERNET_OPTION_RESTORE_WORKER_THREAD_DEFAULTS = 93
+    pub INTERNET_OPTION_SOCKET_SEND_BUFFER_LENGTH = 94
+    pub INTERNET_OPTION_PROXY_SETTINGS_CHANGED = 95
+    pub INTERNET_OPTION_DATAFILE_EXT = 96
+    pub INTERNET_OPTION_CODEPAGE_PATH = 100
+    pub INTERNET_OPTION_CODEPAGE_EXTRA = 101
+    pub INTERNET_OPTION_IDN = 102
+    pub INTERNET_OPTION_MAX_CONNS_PER_PROXY = 103
+    pub INTERNET_OPTION_SUPPRESS_SERVER_AUTH = 104
+    pub INTERNET_OPTION_SERVER_CERT_CHAIN_CONTEXT = 105
+    pub INTERNET_OPTION_ENABLE_REDIRECT_CACHE_READ = 122
+    pub INTERNET_OPTION_COMPRESSED_CONTENT_LENGTH = 147
+    pub INTERNET_OPTION_ENABLE_HTTP_PROTOCOL = 148
+    pub INTERNET_OPTION_HTTP_PROTOCOL_USED = 149
+    pub INTERNET_OPTION_ENCODE_EXTRA = 155
+    pub INTERNET_OPTION_HSTS = 157
+    pub INTERNET_OPTION_ENTERPRISE_CONTEXT = 159
+    pub INTERNET_OPTION_CONNECTION_FILTER = 162
+    pub INTERNET_OPTION_REFERER_TOKEN_BINDING_HOSTNAME = 163
+    pub INTERNET_OPTION_TOKEN_BINDING_PUBLIC_KEY = 181
+    pub INTERNET_OPTION_COOKIES_SAME_SITE_LEVEL = 187
+    pub INTERNET_OPTION_REQUEST_ANNOTATION = 193
+    pub INTERNET_FIRST_OPTION = 1
+    pub INTERNET_LAST_OPTION = 193
+    pub INTERNET_PRIORITY_FOREGROUND = 1000
+    pub HTTP_COOKIES_SAME_SITE_LEVEL_UNKNOWN = 0
+    pub HTTP_COOKIES_SAME_SITE_LEVEL_SAME_SITE = 1
+    pub HTTP_COOKIES_SAME_SITE_LEVEL_CROSS_SITE_LAX = 2
+    pub HTTP_COOKIES_SAME_SITE_LEVEL_CROSS_SITE = 3
+    pub HTTP_COOKIES_SAME_SITE_LEVEL_MAX = 3
+    pub HTTP_PROTOCOL_FLAG_HTTP2 = 2
+    pub HTTP_PROTOCOL_MASK = 2
+    pub INTERNET_OPTION_REQUEST_ANNOTATION_MAX_LENGTH = 64000
+    pub INTERNET_HANDLE_TYPE_INTERNET = 1
+    pub INTERNET_HANDLE_TYPE_CONNECT_FTP = 2
+    pub INTERNET_HANDLE_TYPE_CONNECT_GOPHER = 3
+    pub INTERNET_HANDLE_TYPE_CONNECT_HTTP = 4
+    pub INTERNET_HANDLE_TYPE_FTP_FIND = 5
+    pub INTERNET_HANDLE_TYPE_FTP_FIND_HTML = 6
+    pub INTERNET_HANDLE_TYPE_FTP_FILE = 7
+    pub INTERNET_HANDLE_TYPE_FTP_FILE_HTML = 8
+    pub INTERNET_HANDLE_TYPE_GOPHER_FIND = 9
+    pub INTERNET_HANDLE_TYPE_GOPHER_FIND_HTML = 10
+    pub INTERNET_HANDLE_TYPE_GOPHER_FILE = 11
+    pub INTERNET_HANDLE_TYPE_GOPHER_FILE_HTML = 12
+    pub INTERNET_HANDLE_TYPE_HTTP_REQUEST = 13
+    pub INTERNET_HANDLE_TYPE_FILE_REQUEST = 14
+    pub AUTH_FLAG_DISABLE_NEGOTIATE = 1
+    pub AUTH_FLAG_ENABLE_NEGOTIATE = 2
+    pub AUTH_FLAG_DISABLE_BASIC_CLEARCHANNEL = 4
+    pub AUTH_FLAG_DISABLE_SERVER_AUTH = 8
+    pub SECURITY_FLAG_SECURE = 1
+    pub SECURITY_FLAG_STRENGTH_WEAK = 268435456
+    pub SECURITY_FLAG_STRENGTH_MEDIUM = 1073741824
+    pub SECURITY_FLAG_STRENGTH_STRONG = 536870912
+    pub SECURITY_FLAG_UNKNOWNBIT = 2147483648
+    pub SECURITY_FLAG_FORTEZZA = 134217728
+    pub SECURITY_FLAG_NORMALBITNESS = 268435456
+    pub SECURITY_FLAG_SSL = 2
+    pub SECURITY_FLAG_SSL3 = 4
+    pub SECURITY_FLAG_PCT = 8
+    pub SECURITY_FLAG_PCT4 = 16
+    pub SECURITY_FLAG_IETFSSL4 = 32
+    pub SECURITY_FLAG_40BIT = 268435456
+    pub SECURITY_FLAG_128BIT = 536870912
+    pub SECURITY_FLAG_56BIT = 1073741824
+    pub SECURITY_FLAG_IGNORE_REVOCATION = 128
+    pub SECURITY_FLAG_IGNORE_UNKNOWN_CA = 256
+    pub SECURITY_FLAG_IGNORE_WRONG_USAGE = 512
+    pub SECURITY_FLAG_IGNORE_CERT_CN_INVALID = 4096
+    pub SECURITY_FLAG_IGNORE_CERT_DATE_INVALID = 8192
+    pub SECURITY_FLAG_IGNORE_REDIRECT_TO_HTTPS = 16384
+    pub SECURITY_FLAG_IGNORE_REDIRECT_TO_HTTP = 32768
+    pub SECURITY_FLAG_IGNORE_WEAK_SIGNATURE = 65536
+    pub SECURITY_SET_MASK = 78720
+    pub SECURITY_FLAG_OPT_IN_WEAK_SIGNATURE = 131072
+    pub AUTODIAL_MODE_NEVER = 1
+    pub AUTODIAL_MODE_ALWAYS = 2
+    pub AUTODIAL_MODE_NO_NETWORK_PRESENT = 4
+    pub INTERNET_STATUS_RESOLVING_NAME = 10
+    pub INTERNET_STATUS_NAME_RESOLVED = 11
+    pub INTERNET_STATUS_CONNECTING_TO_SERVER = 20
+    pub INTERNET_STATUS_CONNECTED_TO_SERVER = 21
+    pub INTERNET_STATUS_SENDING_REQUEST = 30
+    pub INTERNET_STATUS_REQUEST_SENT = 31
+    pub INTERNET_STATUS_RECEIVING_RESPONSE = 40
+    pub INTERNET_STATUS_RESPONSE_RECEIVED = 41
+    pub INTERNET_STATUS_CTL_RESPONSE_RECEIVED = 42
+    pub INTERNET_STATUS_PREFETCH = 43
+    pub INTERNET_STATUS_CLOSING_CONNECTION = 50
+    pub INTERNET_STATUS_CONNECTION_CLOSED = 51
+    pub INTERNET_STATUS_HANDLE_CREATED = 60
+    pub INTERNET_STATUS_HANDLE_CLOSING = 70
+    pub INTERNET_STATUS_DETECTING_PROXY = 80
+    pub INTERNET_STATUS_REQUEST_COMPLETE = 100
+    pub INTERNET_STATUS_REDIRECT = 110
+    pub INTERNET_STATUS_INTERMEDIATE_RESPONSE = 120
+    pub INTERNET_STATUS_USER_INPUT_REQUIRED = 140
+    pub INTERNET_STATUS_STATE_CHANGE = 200
+    pub INTERNET_STATUS_COOKIE_SENT = 320
+    pub INTERNET_STATUS_COOKIE_RECEIVED = 321
+    pub INTERNET_STATUS_PRIVACY_IMPACTED = 324
+    pub INTERNET_STATUS_P3P_HEADER = 325
+    pub INTERNET_STATUS_P3P_POLICYREF = 326
+    pub INTERNET_STATUS_COOKIE_HISTORY = 327
+    pub INTERNET_STATE_CONNECTED = 1
+    pub INTERNET_STATE_DISCONNECTED = 2
+    pub INTERNET_STATE_DISCONNECTED_BY_USER = 16
+    pub INTERNET_STATE_IDLE = 256
+    pub INTERNET_STATE_BUSY = 512
+    pub FTP_TRANSFER_TYPE_UNKNOWN = 0
+    pub FTP_TRANSFER_TYPE_ASCII = 1
+    pub FTP_TRANSFER_TYPE_BINARY = 2
+    pub FTP_TRANSFER_TYPE_MASK = 3
+    pub MAX_GOPHER_DISPLAY_TEXT = 128
+    pub MAX_GOPHER_SELECTOR_TEXT = 256
+    pub MAX_GOPHER_HOST_NAME = 256
+    pub MAX_GOPHER_LOCATOR_LENGTH = 653
+    pub GOPHER_TYPE_TEXT_FILE = 1
+    pub GOPHER_TYPE_DIRECTORY = 2
+    pub GOPHER_TYPE_CSO = 4
+    pub GOPHER_TYPE_ERROR = 8
+    pub GOPHER_TYPE_MAC_BINHEX = 16
+    pub GOPHER_TYPE_DOS_ARCHIVE = 32
+    pub GOPHER_TYPE_UNIX_UUENCODED = 64
+    pub GOPHER_TYPE_INDEX_SERVER = 128
+    pub GOPHER_TYPE_TELNET = 256
+    pub GOPHER_TYPE_BINARY = 512
+    pub GOPHER_TYPE_REDUNDANT = 1024
+    pub GOPHER_TYPE_TN3270 = 2048
+    pub GOPHER_TYPE_GIF = 4096
+    pub GOPHER_TYPE_IMAGE = 8192
+    pub GOPHER_TYPE_BITMAP = 16384
+    pub GOPHER_TYPE_MOVIE = 32768
+    pub GOPHER_TYPE_SOUND = 65536
+    pub GOPHER_TYPE_HTML = 131072
+    pub GOPHER_TYPE_PDF = 262144
+    pub GOPHER_TYPE_CALENDAR = 524288
+    pub GOPHER_TYPE_INLINE = 1048576
+    pub GOPHER_TYPE_UNKNOWN = 536870912
+    pub GOPHER_TYPE_ASK = 1073741824
+    pub GOPHER_TYPE_GOPHER_PLUS = 2147483648
+    pub GOPHER_TYPE_FILE_MASK = 2093681
+    pub MAX_GOPHER_CATEGORY_NAME = 128
+    pub MAX_GOPHER_ATTRIBUTE_NAME = 128
+    pub MIN_GOPHER_ATTRIBUTE_LENGTH = 256
+    pub GOPHER_ATTRIBUTE_ID_BASE = 2882325504
+    pub GOPHER_CATEGORY_ID_ALL = 2882325505
+    pub GOPHER_CATEGORY_ID_INFO = 2882325506
+    pub GOPHER_CATEGORY_ID_ADMIN = 2882325507
+    pub GOPHER_CATEGORY_ID_VIEWS = 2882325508
+    pub GOPHER_CATEGORY_ID_ABSTRACT = 2882325509
+    pub GOPHER_CATEGORY_ID_VERONICA = 2882325510
+    pub GOPHER_CATEGORY_ID_ASK = 2882325511
+    pub GOPHER_CATEGORY_ID_UNKNOWN = 2882325512
+    pub GOPHER_ATTRIBUTE_ID_ALL = 2882325513
+    pub GOPHER_ATTRIBUTE_ID_ADMIN = 2882325514
+    pub GOPHER_ATTRIBUTE_ID_MOD_DATE = 2882325515
+    pub GOPHER_ATTRIBUTE_ID_TTL = 2882325516
+    pub GOPHER_ATTRIBUTE_ID_SCORE = 2882325517
+    pub GOPHER_ATTRIBUTE_ID_RANGE = 2882325518
+    pub GOPHER_ATTRIBUTE_ID_SITE = 2882325519
+    pub GOPHER_ATTRIBUTE_ID_ORG = 2882325520
+    pub GOPHER_ATTRIBUTE_ID_LOCATION = 2882325521
+    pub GOPHER_ATTRIBUTE_ID_GEOG = 2882325522
+    pub GOPHER_ATTRIBUTE_ID_TIMEZONE = 2882325523
+    pub GOPHER_ATTRIBUTE_ID_PROVIDER = 2882325524
+    pub GOPHER_ATTRIBUTE_ID_VERSION = 2882325525
+    pub GOPHER_ATTRIBUTE_ID_ABSTRACT = 2882325526
+    pub GOPHER_ATTRIBUTE_ID_VIEW = 2882325527
+    pub GOPHER_ATTRIBUTE_ID_TREEWALK = 2882325528
+    pub GOPHER_ATTRIBUTE_ID_UNKNOWN = 2882325529
+    pub HTTP_MAJOR_VERSION = 1
+    pub HTTP_MINOR_VERSION = 0
+    pub HTTP_QUERY_MIME_VERSION = 0
+    pub HTTP_QUERY_CONTENT_TYPE = 1
+    pub HTTP_QUERY_CONTENT_TRANSFER_ENCODING = 2
+    pub HTTP_QUERY_CONTENT_ID = 3
+    pub HTTP_QUERY_CONTENT_DESCRIPTION = 4
+    pub HTTP_QUERY_CONTENT_LENGTH = 5
+    pub HTTP_QUERY_CONTENT_LANGUAGE = 6
+    pub HTTP_QUERY_ALLOW = 7
+    pub HTTP_QUERY_PUBLIC = 8
+    pub HTTP_QUERY_DATE = 9
+    pub HTTP_QUERY_EXPIRES = 10
+    pub HTTP_QUERY_LAST_MODIFIED = 11
+    pub HTTP_QUERY_MESSAGE_ID = 12
+    pub HTTP_QUERY_URI = 13
+    pub HTTP_QUERY_DERIVED_FROM = 14
+    pub HTTP_QUERY_COST = 15
+    pub HTTP_QUERY_LINK = 16
+    pub HTTP_QUERY_PRAGMA = 17
+    pub HTTP_QUERY_VERSION = 18
+    pub HTTP_QUERY_STATUS_CODE = 19
+    pub HTTP_QUERY_STATUS_TEXT = 20
+    pub HTTP_QUERY_RAW_HEADERS = 21
+    pub HTTP_QUERY_RAW_HEADERS_CRLF = 22
+    pub HTTP_QUERY_CONNECTION = 23
+    pub HTTP_QUERY_ACCEPT = 24
+    pub HTTP_QUERY_ACCEPT_CHARSET = 25
+    pub HTTP_QUERY_ACCEPT_ENCODING = 26
+    pub HTTP_QUERY_ACCEPT_LANGUAGE = 27
+    pub HTTP_QUERY_AUTHORIZATION = 28
+    pub HTTP_QUERY_CONTENT_ENCODING = 29
+    pub HTTP_QUERY_FORWARDED = 30
+    pub HTTP_QUERY_FROM = 31
+    pub HTTP_QUERY_IF_MODIFIED_SINCE = 32
+    pub HTTP_QUERY_LOCATION = 33
+    pub HTTP_QUERY_ORIG_URI = 34
+    pub HTTP_QUERY_REFERER = 35
+    pub HTTP_QUERY_RETRY_AFTER = 36
+    pub HTTP_QUERY_SERVER = 37
+    pub HTTP_QUERY_TITLE = 38
+    pub HTTP_QUERY_USER_AGENT = 39
+    pub HTTP_QUERY_WWW_AUTHENTICATE = 40
+    pub HTTP_QUERY_PROXY_AUTHENTICATE = 41
+    pub HTTP_QUERY_ACCEPT_RANGES = 42
+    pub HTTP_QUERY_SET_COOKIE = 43
+    pub HTTP_QUERY_COOKIE = 44
+    pub HTTP_QUERY_REQUEST_METHOD = 45
+    pub HTTP_QUERY_REFRESH = 46
+    pub HTTP_QUERY_CONTENT_DISPOSITION = 47
+    pub HTTP_QUERY_AGE = 48
+    pub HTTP_QUERY_CACHE_CONTROL = 49
+    pub HTTP_QUERY_CONTENT_BASE = 50
+    pub HTTP_QUERY_CONTENT_LOCATION = 51
+    pub HTTP_QUERY_CONTENT_MD5 = 52
+    pub HTTP_QUERY_CONTENT_RANGE = 53
+    pub HTTP_QUERY_ETAG = 54
+    pub HTTP_QUERY_HOST = 55
+    pub HTTP_QUERY_IF_MATCH = 56
+    pub HTTP_QUERY_IF_NONE_MATCH = 57
+    pub HTTP_QUERY_IF_RANGE = 58
+    pub HTTP_QUERY_IF_UNMODIFIED_SINCE = 59
+    pub HTTP_QUERY_MAX_FORWARDS = 60
+    pub HTTP_QUERY_PROXY_AUTHORIZATION = 61
+    pub HTTP_QUERY_RANGE = 62
+    pub HTTP_QUERY_TRANSFER_ENCODING = 63
+    pub HTTP_QUERY_UPGRADE = 64
+    pub HTTP_QUERY_VARY = 65
+    pub HTTP_QUERY_VIA = 66
+    pub HTTP_QUERY_WARNING = 67
+    pub HTTP_QUERY_EXPECT = 68
+    pub HTTP_QUERY_PROXY_CONNECTION = 69
+    pub HTTP_QUERY_UNLESS_MODIFIED_SINCE = 70
+    pub HTTP_QUERY_ECHO_REQUEST = 71
+    pub HTTP_QUERY_ECHO_REPLY = 72
+    pub HTTP_QUERY_ECHO_HEADERS = 73
+    pub HTTP_QUERY_ECHO_HEADERS_CRLF = 74
+    pub HTTP_QUERY_PROXY_SUPPORT = 75
+    pub HTTP_QUERY_AUTHENTICATION_INFO = 76
+    pub HTTP_QUERY_PASSPORT_URLS = 77
+    pub HTTP_QUERY_PASSPORT_CONFIG = 78
+    pub HTTP_QUERY_X_CONTENT_TYPE_OPTIONS = 79
+    pub HTTP_QUERY_P3P = 80
+    pub HTTP_QUERY_X_P2P_PEERDIST = 81
+    pub HTTP_QUERY_TRANSLATE = 82
+    pub HTTP_QUERY_X_UA_COMPATIBLE = 83
+    pub HTTP_QUERY_DEFAULT_STYLE = 84
+    pub HTTP_QUERY_X_FRAME_OPTIONS = 85
+    pub HTTP_QUERY_X_XSS_PROTECTION = 86
+    pub HTTP_QUERY_SET_COOKIE2 = 87
+    pub HTTP_QUERY_DO_NOT_TRACK = 88
+    pub HTTP_QUERY_KEEP_ALIVE = 89
+    pub HTTP_QUERY_HTTP2_SETTINGS = 90
+    pub HTTP_QUERY_STRICT_TRANSPORT_SECURITY = 91
+    pub HTTP_QUERY_TOKEN_BINDING = 92
+    pub HTTP_QUERY_INCLUDE_REFERRED_TOKEN_BINDING_ID = 93
+    pub HTTP_QUERY_INCLUDE_REFERER_TOKEN_BINDING_ID = 93
+    pub HTTP_QUERY_PUBLIC_KEY_PINS = 94
+    pub HTTP_QUERY_PUBLIC_KEY_PINS_REPORT_ONLY = 95
+    pub HTTP_QUERY_MAX = 95
+    pub HTTP_QUERY_CUSTOM = 65535
+    pub HTTP_QUERY_FLAG_REQUEST_HEADERS = 2147483648
+    pub HTTP_QUERY_FLAG_SYSTEMTIME = 1073741824
+    pub HTTP_QUERY_FLAG_NUMBER = 536870912
+    pub HTTP_QUERY_FLAG_COALESCE = 268435456
+    pub HTTP_QUERY_FLAG_NUMBER64 = 134217728
+    pub HTTP_QUERY_FLAG_COALESCE_WITH_COMMA = 67108864
+    pub HTTP_QUERY_MODIFIER_FLAGS_MASK = 4227858432
+    pub HTTP_QUERY_HEADER_MASK = 67108863
+    pub HTTP_STATUS_CONTINUE = 100
+    pub HTTP_STATUS_SWITCH_PROTOCOLS = 101
+    pub HTTP_STATUS_OK = 200
+    pub HTTP_STATUS_CREATED = 201
+    pub HTTP_STATUS_ACCEPTED = 202
+    pub HTTP_STATUS_PARTIAL = 203
+    pub HTTP_STATUS_NO_CONTENT = 204
+    pub HTTP_STATUS_RESET_CONTENT = 205
+    pub HTTP_STATUS_PARTIAL_CONTENT = 206
+    pub HTTP_STATUS_AMBIGUOUS = 300
+    pub HTTP_STATUS_MOVED = 301
+    pub HTTP_STATUS_REDIRECT = 302
+    pub HTTP_STATUS_REDIRECT_METHOD = 303
+    pub HTTP_STATUS_NOT_MODIFIED = 304
+    pub HTTP_STATUS_USE_PROXY = 305
+    pub HTTP_STATUS_REDIRECT_KEEP_VERB = 307
+    pub HTTP_STATUS_PERMANENT_REDIRECT = 308
+    pub HTTP_STATUS_BAD_REQUEST = 400
+    pub HTTP_STATUS_DENIED = 401
+    pub HTTP_STATUS_PAYMENT_REQ = 402
+    pub HTTP_STATUS_FORBIDDEN = 403
+    pub HTTP_STATUS_NOT_FOUND = 404
+    pub HTTP_STATUS_BAD_METHOD = 405
+    pub HTTP_STATUS_NONE_ACCEPTABLE = 406
+    pub HTTP_STATUS_PROXY_AUTH_REQ = 407
+    pub HTTP_STATUS_REQUEST_TIMEOUT = 408
+    pub HTTP_STATUS_CONFLICT = 409
+    pub HTTP_STATUS_GONE = 410
+    pub HTTP_STATUS_LENGTH_REQUIRED = 411
+    pub HTTP_STATUS_PRECOND_FAILED = 412
+    pub HTTP_STATUS_REQUEST_TOO_LARGE = 413
+    pub HTTP_STATUS_URI_TOO_LONG = 414
+    pub HTTP_STATUS_UNSUPPORTED_MEDIA = 415
+    pub HTTP_STATUS_MISDIRECTED_REQUEST = 421
+    pub HTTP_STATUS_RETRY_WITH = 449
+    pub HTTP_STATUS_SERVER_ERROR = 500
+    pub HTTP_STATUS_NOT_SUPPORTED = 501
+    pub HTTP_STATUS_BAD_GATEWAY = 502
+    pub HTTP_STATUS_SERVICE_UNAVAIL = 503
+    pub HTTP_STATUS_GATEWAY_TIMEOUT = 504
+    pub HTTP_STATUS_VERSION_NOT_SUP = 505
+    pub HTTP_STATUS_FIRST = 100
+    pub HTTP_STATUS_LAST = 505
+    pub HTTP_ADDREQ_INDEX_MASK = 65535
+    pub HTTP_ADDREQ_FLAGS_MASK = 4294901760
+    pub HTTP_ADDREQ_FLAG_ADD_IF_NEW = 268435456
+    pub HTTP_ADDREQ_FLAG_ADD = 536870912
+    pub HTTP_ADDREQ_FLAG_COALESCE_WITH_COMMA = 1073741824
+    pub HTTP_ADDREQ_FLAG_COALESCE_WITH_SEMICOLON = 16777216
+    pub HTTP_ADDREQ_FLAG_COALESCE = 1073741824
+    pub HTTP_ADDREQ_FLAG_REPLACE = 2147483648
+    pub HSR_ASYNC = 1
+    pub HSR_SYNC = 4
+    pub HSR_USE_CONTEXT = 8
+    pub HSR_INITIATE = 8
+    pub HSR_DOWNLOAD = 16
+    pub HSR_CHUNKED = 32
+    pub INTERNET_COOKIE_IS_SECURE = 1
+    pub INTERNET_COOKIE_IS_SESSION = 2
+    pub INTERNET_COOKIE_THIRD_PARTY = 16
+    pub INTERNET_COOKIE_PROMPT_REQUIRED = 32
+    pub INTERNET_COOKIE_EVALUATE_P3P = 64
+    pub INTERNET_COOKIE_APPLY_P3P = 128
+    pub INTERNET_COOKIE_P3P_ENABLED = 256
+    pub INTERNET_COOKIE_IS_RESTRICTED = 512
+    pub INTERNET_COOKIE_IE6 = 1024
+    pub INTERNET_COOKIE_IS_LEGACY = 2048
+    pub INTERNET_COOKIE_NON_SCRIPT = 4096
+    pub INTERNET_COOKIE_HTTPONLY = 8192
+    pub INTERNET_COOKIE_HOST_ONLY = 16384
+    pub INTERNET_COOKIE_APPLY_HOST_ONLY = 32768
+    pub INTERNET_COOKIE_HOST_ONLY_APPLIED = 524288
+    pub INTERNET_COOKIE_SAME_SITE_STRICT = 1048576
+    pub INTERNET_COOKIE_SAME_SITE_LAX = 2097152
+    pub INTERNET_COOKIE_SAME_SITE_LEVEL_CROSS_SITE = 4194304
+    pub FLAG_ICC_FORCE_CONNECTION = 1
+    pub FLAGS_ERROR_UI_FILTER_FOR_ERRORS = 1
+    pub FLAGS_ERROR_UI_FLAGS_CHANGE_OPTIONS = 2
+    pub FLAGS_ERROR_UI_FLAGS_GENERATE_DATA = 4
+    pub FLAGS_ERROR_UI_FLAGS_NO_UI = 8
+    pub FLAGS_ERROR_UI_SERIALIZE_DIALOGS = 16
+    pub INTERNET_ERROR_BASE = 12000
+    pub ERROR_INTERNET_OUT_OF_HANDLES = 12001
+    pub ERROR_INTERNET_TIMEOUT = 12002
+    pub ERROR_INTERNET_EXTENDED_ERROR = 12003
+    pub ERROR_INTERNET_INTERNAL_ERROR = 12004
+    pub ERROR_INTERNET_INVALID_URL = 12005
+    pub ERROR_INTERNET_UNRECOGNIZED_SCHEME = 12006
+    pub ERROR_INTERNET_NAME_NOT_RESOLVED = 12007
+    pub ERROR_INTERNET_PROTOCOL_NOT_FOUND = 12008
+    pub ERROR_INTERNET_INVALID_OPTION = 12009
+    pub ERROR_INTERNET_BAD_OPTION_LENGTH = 12010
+    pub ERROR_INTERNET_OPTION_NOT_SETTABLE = 12011
+    pub ERROR_INTERNET_SHUTDOWN = 12012
+    pub ERROR_INTERNET_INCORRECT_USER_NAME = 12013
+    pub ERROR_INTERNET_INCORRECT_PASSWORD = 12014
+    pub ERROR_INTERNET_LOGIN_FAILURE = 12015
+    pub ERROR_INTERNET_INVALID_OPERATION = 12016
+    pub ERROR_INTERNET_OPERATION_CANCELLED = 12017
+    pub ERROR_INTERNET_INCORRECT_HANDLE_TYPE = 12018
+    pub ERROR_INTERNET_INCORRECT_HANDLE_STATE = 12019
+    pub ERROR_INTERNET_NOT_PROXY_REQUEST = 12020
+    pub ERROR_INTERNET_REGISTRY_VALUE_NOT_FOUND = 12021
+    pub ERROR_INTERNET_BAD_REGISTRY_PARAMETER = 12022
+    pub ERROR_INTERNET_NO_DIRECT_ACCESS = 12023
+    pub ERROR_INTERNET_NO_CONTEXT = 12024
+    pub ERROR_INTERNET_NO_CALLBACK = 12025
+    pub ERROR_INTERNET_REQUEST_PENDING = 12026
+    pub ERROR_INTERNET_INCORRECT_FORMAT = 12027
+    pub ERROR_INTERNET_ITEM_NOT_FOUND = 12028
+    pub ERROR_INTERNET_CANNOT_CONNECT = 12029
+    pub ERROR_INTERNET_CONNECTION_ABORTED = 12030
+    pub ERROR_INTERNET_CONNECTION_RESET = 12031
+    pub ERROR_INTERNET_FORCE_RETRY = 12032
+    pub ERROR_INTERNET_INVALID_PROXY_REQUEST = 12033
+    pub ERROR_INTERNET_NEED_UI = 12034
+    pub ERROR_INTERNET_HANDLE_EXISTS = 12036
+    pub ERROR_INTERNET_SEC_CERT_DATE_INVALID = 12037
+    pub ERROR_INTERNET_SEC_CERT_CN_INVALID = 12038
+    pub ERROR_INTERNET_HTTP_TO_HTTPS_ON_REDIR = 12039
+    pub ERROR_INTERNET_HTTPS_TO_HTTP_ON_REDIR = 12040
+    pub ERROR_INTERNET_MIXED_SECURITY = 12041
+    pub ERROR_INTERNET_CHG_POST_IS_NON_SECURE = 12042
+    pub ERROR_INTERNET_POST_IS_NON_SECURE = 12043
+    pub ERROR_INTERNET_CLIENT_AUTH_CERT_NEEDED = 12044
+    pub ERROR_INTERNET_INVALID_CA = 12045
+    pub ERROR_INTERNET_CLIENT_AUTH_NOT_SETUP = 12046
+    pub ERROR_INTERNET_ASYNC_THREAD_FAILED = 12047
+    pub ERROR_INTERNET_REDIRECT_SCHEME_CHANGE = 12048
+    pub ERROR_INTERNET_DIALOG_PENDING = 12049
+    pub ERROR_INTERNET_RETRY_DIALOG = 12050
+    pub ERROR_INTERNET_HTTPS_HTTP_SUBMIT_REDIR = 12052
+    pub ERROR_INTERNET_INSERT_CDROM = 12053
+    pub ERROR_INTERNET_FORTEZZA_LOGIN_NEEDED = 12054
+    pub ERROR_INTERNET_SEC_CERT_ERRORS = 12055
+    pub ERROR_INTERNET_SEC_CERT_NO_REV = 12056
+    pub ERROR_INTERNET_SEC_CERT_REV_FAILED = 12057
+    pub ERROR_HTTP_HSTS_REDIRECT_REQUIRED = 12060
+    pub ERROR_INTERNET_SEC_CERT_WEAK_SIGNATURE = 12062
+    pub ERROR_FTP_TRANSFER_IN_PROGRESS = 12110
+    pub ERROR_FTP_DROPPED = 12111
+    pub ERROR_FTP_NO_PASSIVE_MODE = 12112
+    pub ERROR_GOPHER_PROTOCOL_ERROR = 12130
+    pub ERROR_GOPHER_NOT_FILE = 12131
+    pub ERROR_GOPHER_DATA_ERROR = 12132
+    pub ERROR_GOPHER_END_OF_DATA = 12133
+    pub ERROR_GOPHER_INVALID_LOCATOR = 12134
+    pub ERROR_GOPHER_INCORRECT_LOCATOR_TYPE = 12135
+    pub ERROR_GOPHER_NOT_GOPHER_PLUS = 12136
+    pub ERROR_GOPHER_ATTRIBUTE_NOT_FOUND = 12137
+    pub ERROR_GOPHER_UNKNOWN_LOCATOR = 12138
+    pub ERROR_HTTP_HEADER_NOT_FOUND = 12150
+    pub ERROR_HTTP_DOWNLEVEL_SERVER = 12151
+    pub ERROR_HTTP_INVALID_SERVER_RESPONSE = 12152
+    pub ERROR_HTTP_INVALID_HEADER = 12153
+    pub ERROR_HTTP_INVALID_QUERY_REQUEST = 12154
+    pub ERROR_HTTP_HEADER_ALREADY_EXISTS = 12155
+    pub ERROR_HTTP_REDIRECT_FAILED = 12156
+    pub ERROR_HTTP_NOT_REDIRECTED = 12160
+    pub ERROR_HTTP_COOKIE_NEEDS_CONFIRMATION = 12161
+    pub ERROR_HTTP_COOKIE_DECLINED = 12162
+    pub ERROR_HTTP_REDIRECT_NEEDS_CONFIRMATION = 12168
+    pub ERROR_INTERNET_SECURITY_CHANNEL_ERROR = 12157
+    pub ERROR_INTERNET_UNABLE_TO_CACHE_FILE = 12158
+    pub ERROR_INTERNET_TCPIP_NOT_INSTALLED = 12159
+    pub ERROR_INTERNET_DISCONNECTED = 12163
+    pub ERROR_INTERNET_SERVER_UNREACHABLE = 12164
+    pub ERROR_INTERNET_PROXY_SERVER_UNREACHABLE = 12165
+    pub ERROR_INTERNET_BAD_AUTO_PROXY_SCRIPT = 12166
+    pub ERROR_INTERNET_UNABLE_TO_DOWNLOAD_SCRIPT = 12167
+    pub ERROR_INTERNET_SEC_INVALID_CERT = 12169
+    pub ERROR_INTERNET_SEC_CERT_REVOKED = 12170
+    pub ERROR_INTERNET_FAILED_DUETOSECURITYCHECK = 12171
+    pub ERROR_INTERNET_NOT_INITIALIZED = 12172
+    pub ERROR_INTERNET_NEED_MSN_SSPI_PKG = 12173
+    pub ERROR_INTERNET_LOGIN_FAILURE_DISPLAY_ENTITY_BODY = 12174
+    pub ERROR_INTERNET_DECODING_FAILED = 12175
+    pub ERROR_INTERNET_CLIENT_AUTH_CERT_NEEDED_PROXY = 12187
+    pub ERROR_INTERNET_SECURE_FAILURE_PROXY = 12188
+    pub ERROR_INTERNET_HTTP_PROTOCOL_MISMATCH = 12190
+    pub ERROR_INTERNET_GLOBAL_CALLBACK_FAILED = 12191
+    pub ERROR_INTERNET_FEATURE_DISABLED = 12192
+    pub INTERNET_ERROR_LAST = 12192
+    pub NORMAL_CACHE_ENTRY = 1
+    pub STICKY_CACHE_ENTRY = 4
+    pub EDITED_CACHE_ENTRY = 8
+    pub TRACK_OFFLINE_CACHE_ENTRY = 16
+    pub TRACK_ONLINE_CACHE_ENTRY = 32
+    pub SPARSE_CACHE_ENTRY = 65536
+    pub COOKIE_CACHE_ENTRY = 1048576
+    pub URLHISTORY_CACHE_ENTRY = 2097152
+    pub URLCACHE_FIND_DEFAULT_FILTER = 3145781
+    pub CACHEGROUP_ATTRIBUTE_GET_ALL = 4294967295
+    pub CACHEGROUP_ATTRIBUTE_BASIC = 1
+    pub CACHEGROUP_ATTRIBUTE_FLAG = 2
+    pub CACHEGROUP_ATTRIBUTE_TYPE = 4
+    pub CACHEGROUP_ATTRIBUTE_QUOTA = 8
+    pub CACHEGROUP_ATTRIBUTE_GROUPNAME = 16
+    pub CACHEGROUP_ATTRIBUTE_STORAGE = 32
+    pub CACHEGROUP_FLAG_NONPURGEABLE = 1
+    pub CACHEGROUP_FLAG_GIDONLY = 4
+    pub CACHEGROUP_FLAG_FLUSHURL_ONDELETE = 2
+    pub CACHEGROUP_SEARCH_ALL = 0
+    pub CACHEGROUP_SEARCH_BYURL = 1
+    pub CACHEGROUP_TYPE_INVALID = 1
+    pub CACHEGROUP_READWRITE_MASK = 60
+    pub GROUPNAME_MAX_LENGTH = 120
+    pub GROUP_OWNER_STORAGE_SIZE = 4
+    pub CACHE_ENTRY_ATTRIBUTE_FC = 4
+    pub CACHE_ENTRY_HITRATE_FC = 16
+    pub CACHE_ENTRY_MODTIME_FC = 64
+    pub CACHE_ENTRY_EXPTIME_FC = 128
+    pub CACHE_ENTRY_ACCTIME_FC = 256
+    pub CACHE_ENTRY_SYNCTIME_FC = 512
+    pub CACHE_ENTRY_HEADERINFO_FC = 1024
+    pub CACHE_ENTRY_EXEMPT_DELTA_FC = 2048
+    pub INTERNET_CACHE_GROUP_ADD = 0
+    pub INTERNET_CACHE_GROUP_REMOVE = 1
+    pub INTERNET_DIAL_FORCE_PROMPT = 8192
+    pub INTERNET_DIAL_SHOW_OFFLINE = 16384
+    pub INTERNET_DIAL_UNATTENDED = 32768
+    pub INTERENT_GOONLINE_REFRESH = 1
+    pub INTERENT_GOONLINE_NOPROMPT = 2
+    pub INTERENT_GOONLINE_MASK = 3
+    pub INTERNET_AUTODIAL_FORCE_ONLINE = 1
+    pub INTERNET_AUTODIAL_FORCE_UNATTENDED = 2
+    pub INTERNET_AUTODIAL_FAILIFSECURITYCHECK = 4
+    pub INTERNET_AUTODIAL_OVERRIDE_NET_PRESENT = 8
+    pub INTERNET_AUTODIAL_FLAGS_MASK = 15
+    pub PROXY_AUTO_DETECT_TYPE_DHCP = 1
+    pub PROXY_AUTO_DETECT_TYPE_DNS_A = 2
+    pub INTERNET_CONNECTION_MODEM = 1
+    pub INTERNET_CONNECTION_LAN = 2
+    pub INTERNET_CONNECTION_PROXY = 4
+    pub INTERNET_CONNECTION_MODEM_BUSY = 8
+    pub INTERNET_RAS_INSTALLED = 16
+    pub INTERNET_CONNECTION_OFFLINE = 32
+    pub INTERNET_CONNECTION_CONFIGURED = 64
+    pub INTERNET_CUSTOMDIAL_CONNECT = 0
+    pub INTERNET_CUSTOMDIAL_UNATTENDED = 1
+    pub INTERNET_CUSTOMDIAL_DISCONNECT = 2
+    pub INTERNET_CUSTOMDIAL_SHOWOFFLINE = 4
+    pub INTERNET_CUSTOMDIAL_SAFE_FOR_UNATTENDED = 1
+    pub INTERNET_CUSTOMDIAL_WILL_SUPPLY_STATE = 2
+    pub INTERNET_CUSTOMDIAL_CAN_HANGUP = 4
+    pub INTERNET_DIALSTATE_DISCONNECTED = 1
+    pub INTERNET_IDENTITY_FLAG_PRIVATE_CACHE = 1
+    pub INTERNET_IDENTITY_FLAG_SHARED_CACHE = 2
+    pub INTERNET_IDENTITY_FLAG_CLEAR_DATA = 4
+    pub INTERNET_IDENTITY_FLAG_CLEAR_COOKIES = 8
+    pub INTERNET_IDENTITY_FLAG_CLEAR_HISTORY = 16
+    pub INTERNET_IDENTITY_FLAG_CLEAR_CONTENT = 32
+    pub INTERNET_SUPPRESS_RESET_ALL = 0
+    pub INTERNET_SUPPRESS_COOKIE_POLICY = 1
+    pub INTERNET_SUPPRESS_COOKIE_POLICY_RESET = 2
+    pub PRIVACY_TEMPLATE_NO_COOKIES = 0
+    pub PRIVACY_TEMPLATE_HIGH = 1
+    pub PRIVACY_TEMPLATE_MEDIUM_HIGH = 2
+    pub PRIVACY_TEMPLATE_MEDIUM = 3
+    pub PRIVACY_TEMPLATE_MEDIUM_LOW = 4
+    pub PRIVACY_TEMPLATE_LOW = 5
+    pub PRIVACY_TEMPLATE_CUSTOM = 100
+    pub PRIVACY_TEMPLATE_ADVANCED = 101
+    pub PRIVACY_TEMPLATE_MAX = 5
+    pub PRIVACY_TYPE_FIRST_PARTY = 0
+    pub PRIVACY_TYPE_THIRD_PARTY = 1
+    pub INTERNET_SCHEME_PARTIAL = -2
+    pub INTERNET_SCHEME_UNKNOWN = -1
+    pub INTERNET_SCHEME_DEFAULT = 0
+    pub INTERNET_SCHEME_FTP = 1
+    pub INTERNET_SCHEME_GOPHER = 2
+    pub INTERNET_SCHEME_HTTP = 3
+    pub INTERNET_SCHEME_HTTPS = 4
+    pub INTERNET_SCHEME_FILE = 5
+    pub INTERNET_SCHEME_NEWS = 6
+    pub INTERNET_SCHEME_MAILTO = 7
+    pub INTERNET_SCHEME_SOCKS = 8
+    pub INTERNET_SCHEME_JAVASCRIPT = 9
+    pub INTERNET_SCHEME_VBSCRIPT = 10
+    pub INTERNET_SCHEME_RES = 11
+    pub INTERNET_SCHEME_FIRST = 1
+    pub INTERNET_SCHEME_LAST = 11
+    pub COOKIE_STATE_UNKNOWN = 0
+    pub COOKIE_STATE_ACCEPT = 1
+    pub COOKIE_STATE_PROMPT = 2
+    pub COOKIE_STATE_LEASH = 3
+    pub COOKIE_STATE_DOWNGRADE = 4
+    pub COOKIE_STATE_REJECT = 5
+    pub COOKIE_STATE_MAX = 5
+    pub WPAD_CACHE_DELETE_CURRENT = 0
+    pub WPAD_CACHE_DELETE_ALL = 1
+}
+// left out, INTERNET_CACHE_GROUP_INFOA: its field dwOwnerStorage is an array of DWORD, and only bytes are held inside a record: SetUrlCacheGroupAttributeA
+// left out, UTF-16 text: CreateMD5SSOHash, FtpGetFileEx, FtpPutFileEx, HttpIsHostHstsEnabled, InternetGetCookieEx2, InternetSetCookieEx2
+// left out, a pointer to what the header does not say: InternetFindNextFileA
+// left out, a pointer whose direction the header does not say: GopherGetAttributeA
+// left out, it answers an address: InternetSetStatusCallback, InternetSetStatusCallbackA
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): CommitUrlCacheEntryW, CreateUrlCacheEntryW, DeleteUrlCacheEntryW, FindFirstUrlCacheEntryExW, FindFirstUrlCacheEntryW, FindNextUrlCacheEntryExW, FindNextUrlCacheEntryW, FtpCommandW, FtpCreateDirectoryW, FtpDeleteFileW, FtpFindFirstFileW, FtpGetCurrentDirectoryW, FtpGetFileW, FtpOpenFileW, FtpPutFileW, FtpRemoveDirectoryW, FtpRenameFileW, FtpSetCurrentDirectoryW, GetUrlCacheEntryInfoExW, GetUrlCacheEntryInfoW, GetUrlCacheGroupAttributeW, GopherCreateLocatorW, GopherFindFirstFileW, GopherGetAttributeW, GopherGetLocatorTypeW, GopherOpenFileW, HttpAddRequestHeadersW, HttpEndRequestW, HttpOpenRequestW, HttpQueryInfoW, HttpSendRequestExW, HttpSendRequestW, InternetCanonicalizeUrlW, InternetCheckConnectionW, InternetCombineUrlW, InternetConfirmZoneCrossingW, InternetConnectW, InternetCrackUrlW, InternetCreateUrlW, InternetDialW, InternetEnumPerSiteCookieDecisionW, InternetFindNextFileW, InternetGetConnectedStateExW, InternetGetCookieExW, InternetGetCookieW, InternetGetLastResponseInfoW, InternetGetPerSiteCookieDecisionW, InternetGoOnlineW, InternetOpenUrlW, InternetOpenW, InternetQueryOptionW, InternetReadFileExW, InternetSetCookieExW, InternetSetCookieW, InternetSetDialStateW, InternetSetOptionExW, InternetSetOptionW, InternetSetPerSiteCookieDecisionW, InternetSetStatusCallbackW, InternetTimeFromSystemTimeW, InternetTimeToSystemTimeW, RetrieveUrlCacheEntryFileW, RetrieveUrlCacheEntryStreamW, SetUrlCacheEntryGroupW, SetUrlCacheEntryInfoW, SetUrlCacheGroupAttributeW, UnlockUrlCacheEntryFileW

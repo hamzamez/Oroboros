@@ -1,0 +1,4 @@
+fn	DebugConnect	dll=dbgeng x86=12	extern HRESULT __stdcall DebugConnect(_In_ PCSTR RemoteOptions, _In_ const IID *const InterfaceId, _Out_ PVOID *Interface)
+fn	DebugConnectWide	dll=dbgeng x86=12	extern HRESULT __stdcall DebugConnectWide(_In_ PCWSTR RemoteOptions, _In_ const IID *const InterfaceId, _Out_ PVOID *Interface)
+fn	DebugCreate	dll=dbgeng x86=8	extern HRESULT __stdcall DebugCreate(_In_ const IID *const InterfaceId, _Out_ PVOID *Interface)
+fn	DebugCreateEx	dll=dbgeng x86=12	extern HRESULT __stdcall DebugCreateEx(_In_ const IID *const InterfaceId, _In_ DWORD DbgEngOptions, _Out_ PVOID *Interface)

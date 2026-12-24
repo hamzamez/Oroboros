@@ -1,0 +1,310 @@
+// ntdsapi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/ntdsapi.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/ntdsapi {
+    use windows/basetsd
+    use windows/guiddef
+    use windows/minwindef
+    use windows/rpcdce
+    use windows/winnt
+    pub set DS_KCC_TASKID = -2^31..2^31-1
+    pub set DS_NAME_FLAGS = -2^31..2^31-1
+    pub set DS_NAME_FORMAT = -2^31..2^31-1
+    pub set DS_NAME_RESULTA = record { cItems ∈ minwindef.DWORD, rItems ∈ basetsd.ULONG_PTR }
+    repr DS_NAME_RESULTA c(cItems, rItems)
+    pub set DS_REPL_INFO_TYPE = -2^31..2^31-1
+    pub set DS_SCHEMA_GUID_MAPA = record { guid ∈ guiddef.GUID, guidType ∈ minwindef.DWORD, pName ∈ Option(String) }
+    repr DS_SCHEMA_GUID_MAPA c(guid, guidType, pName)
+    pub set DS_SITE_COST_INFO = record { errorCode ∈ minwindef.DWORD, cost ∈ minwindef.DWORD }
+    repr DS_SITE_COST_INFO c(errorCode, cost)
+    pub set DS_SPN_NAME_TYPE = -2^31..2^31-1
+    pub set DS_SPN_WRITE_OP = -2^31..2^31-1
+    pub fn DsBindA(DomainControllerName ∈ String, DnsDomainName ∈ String) (phDS ∈ Option(winnt.HANDLE), r ∈ minwindef.DWORD) where nulfree(DomainControllerName) && nulfree(DnsDomainName) { host expr call DsBindA(DomainControllerName, DnsDomainName, &phDS) stdcall lib "ntdsapi" }
+    pub fn DsBindA_null() (phDS ∈ Option(winnt.HANDLE), r ∈ minwindef.DWORD) { host expr call DsBindA(NULL, NULL, &phDS) stdcall lib "ntdsapi" }
+    pub fn DsBindWithCredA(DomainControllerName ∈ String, DnsDomainName ∈ String, AuthIdentity ∈ Option(rpcdce.RPC_AUTH_IDENTITY_HANDLE)) (phDS ∈ Option(winnt.HANDLE), r ∈ minwindef.DWORD) where nulfree(DomainControllerName) && nulfree(DnsDomainName) { host expr call DsBindWithCredA(DomainControllerName, DnsDomainName, AuthIdentity, &phDS) stdcall lib "ntdsapi" }
+    pub fn DsBindWithCredA_null(AuthIdentity ∈ Option(rpcdce.RPC_AUTH_IDENTITY_HANDLE)) (phDS ∈ Option(winnt.HANDLE), r ∈ minwindef.DWORD) { host expr call DsBindWithCredA(NULL, NULL, AuthIdentity, &phDS) stdcall lib "ntdsapi" }
+    pub fn DsBindWithSpnA(DomainControllerName ∈ String, DnsDomainName ∈ String, AuthIdentity ∈ Option(rpcdce.RPC_AUTH_IDENTITY_HANDLE), ServicePrincipalName ∈ String) (phDS ∈ Option(winnt.HANDLE), r ∈ minwindef.DWORD) where nulfree(DomainControllerName) && nulfree(DnsDomainName) && nulfree(ServicePrincipalName) { host expr call DsBindWithSpnA(DomainControllerName, DnsDomainName, AuthIdentity, ServicePrincipalName, &phDS) stdcall lib "ntdsapi" }
+    pub fn DsBindWithSpnA_null(AuthIdentity ∈ Option(rpcdce.RPC_AUTH_IDENTITY_HANDLE)) (phDS ∈ Option(winnt.HANDLE), r ∈ minwindef.DWORD) { host expr call DsBindWithSpnA(NULL, NULL, AuthIdentity, NULL, &phDS) stdcall lib "ntdsapi" }
+    pub fn DsBindWithSpnExA(DomainControllerName ∈ String, DnsDomainName ∈ String, AuthIdentity ∈ Option(rpcdce.RPC_AUTH_IDENTITY_HANDLE), ServicePrincipalName ∈ String, BindFlags ∈ minwindef.DWORD) (phDS ∈ Option(winnt.HANDLE), r ∈ minwindef.DWORD) where nulfree(DomainControllerName) && nulfree(DnsDomainName) && nulfree(ServicePrincipalName) { host expr call DsBindWithSpnExA(DomainControllerName, DnsDomainName, AuthIdentity, ServicePrincipalName, BindFlags, &phDS) stdcall lib "ntdsapi" }
+    pub fn DsBindWithSpnExA_null(AuthIdentity ∈ Option(rpcdce.RPC_AUTH_IDENTITY_HANDLE), BindFlags ∈ minwindef.DWORD) (phDS ∈ Option(winnt.HANDLE), r ∈ minwindef.DWORD) { host expr call DsBindWithSpnExA(NULL, NULL, AuthIdentity, NULL, BindFlags, &phDS) stdcall lib "ntdsapi" }
+    pub fn DsBindByInstanceA(ServerName ∈ String, Annotation ∈ String, InstanceGuid ∈ Option(ptr), DnsDomainName ∈ String, AuthIdentity ∈ Option(rpcdce.RPC_AUTH_IDENTITY_HANDLE), ServicePrincipalName ∈ String, BindFlags ∈ minwindef.DWORD) (phDS ∈ Option(winnt.HANDLE), r ∈ minwindef.DWORD) where nulfree(ServerName) && nulfree(Annotation) && nulfree(DnsDomainName) && nulfree(ServicePrincipalName) { host expr call DsBindByInstanceA(ServerName, Annotation, InstanceGuid, DnsDomainName, AuthIdentity, ServicePrincipalName, BindFlags, &phDS) stdcall lib "ntdsapi" }
+    pub fn DsBindByInstanceA_null(InstanceGuid ∈ Option(ptr), AuthIdentity ∈ Option(rpcdce.RPC_AUTH_IDENTITY_HANDLE), BindFlags ∈ minwindef.DWORD) (phDS ∈ Option(winnt.HANDLE), r ∈ minwindef.DWORD) { host expr call DsBindByInstanceA(NULL, NULL, InstanceGuid, NULL, AuthIdentity, NULL, BindFlags, &phDS) stdcall lib "ntdsapi" }
+    pub fn DsBindByInstanceA_InstanceGuid(ServerName ∈ String, Annotation ∈ String, InstanceGuid ∈ guiddef.GUID, DnsDomainName ∈ String, AuthIdentity ∈ Option(rpcdce.RPC_AUTH_IDENTITY_HANDLE), ServicePrincipalName ∈ String, BindFlags ∈ minwindef.DWORD) (phDS ∈ Option(winnt.HANDLE), r ∈ minwindef.DWORD) where nulfree(ServerName) && nulfree(Annotation) && nulfree(DnsDomainName) && nulfree(ServicePrincipalName) { host expr call DsBindByInstanceA(ServerName, Annotation, &InstanceGuid, DnsDomainName, AuthIdentity, ServicePrincipalName, BindFlags, &phDS) stdcall lib "ntdsapi" }
+    pub fn DsBindToISTGA(SiteName ∈ String) (phDS ∈ Option(winnt.HANDLE), r ∈ minwindef.DWORD) where nulfree(SiteName) { host expr call DsBindToISTGA(SiteName, &phDS) stdcall lib "ntdsapi" }
+    pub fn DsBindToISTGA_null() (phDS ∈ Option(winnt.HANDLE), r ∈ minwindef.DWORD) { host expr call DsBindToISTGA(NULL, &phDS) stdcall lib "ntdsapi" }
+    pub fn DsBindingSetTimeout(hDS ∈ winnt.HANDLE, cTimeoutSecs ∈ minwindef.ULONG) (r ∈ minwindef.DWORD) { host expr call DsBindingSetTimeout stdcall lib "ntdsapi" }
+    pub fn DsMakePasswordCredentialsA(User ∈ String, Domain ∈ String, Password ∈ String) (pAuthIdentity ∈ Option(rpcdce.RPC_AUTH_IDENTITY_HANDLE), r ∈ minwindef.DWORD) where nulfree(User) && nulfree(Domain) && nulfree(Password) { host expr call DsMakePasswordCredentialsA(User, Domain, Password, &pAuthIdentity) stdcall lib "ntdsapi" }
+    pub fn DsMakePasswordCredentialsA_null() (pAuthIdentity ∈ Option(rpcdce.RPC_AUTH_IDENTITY_HANDLE), r ∈ minwindef.DWORD) { host expr call DsMakePasswordCredentialsA(NULL, NULL, NULL, &pAuthIdentity) stdcall lib "ntdsapi" }
+    pub fn DsFreePasswordCredentials(AuthIdentity ∈ rpcdce.RPC_AUTH_IDENTITY_HANDLE) () { host stmt call DsFreePasswordCredentials stdcall lib "ntdsapi" }
+    pub fn DsClientMakeSpnForTargetServerA(ServiceClass ∈ String, ServiceName ∈ String, pcSpnLength ∈ minwindef.DWORD inout, pszSpn ∈ Array(0..255) inout) (r ∈ minwindef.DWORD) where nulfree(ServiceClass) && nulfree(ServiceName) && pcSpnLength <= len(pszSpn) { host expr call DsClientMakeSpnForTargetServerA(ServiceClass, ServiceName, &pcSpnLength, pszSpn) stdcall lib "ntdsapi" }
+    pub fn DsServerRegisterSpnA(Operation ∈ DS_SPN_WRITE_OP, ServiceClass ∈ String, UserObjectDN ∈ String) (r ∈ minwindef.DWORD) where nulfree(ServiceClass) && nulfree(UserObjectDN) { host expr call DsServerRegisterSpnA stdcall lib "ntdsapi" }
+    pub fn DsServerRegisterSpnA_null(Operation ∈ DS_SPN_WRITE_OP, ServiceClass ∈ String) (r ∈ minwindef.DWORD) where nulfree(ServiceClass) { host expr call DsServerRegisterSpnA(Operation, ServiceClass, NULL) stdcall lib "ntdsapi" }
+    pub fn DsReplicaSyncA(hDS ∈ winnt.HANDLE, NameContext ∈ String, pUuidDsaSrc ∈ guiddef.GUID, Options ∈ minwindef.ULONG) (r ∈ minwindef.DWORD) where nulfree(NameContext) { host expr call DsReplicaSyncA(hDS, NameContext, &pUuidDsaSrc, Options) stdcall lib "ntdsapi" }
+    pub fn DsReplicaAddA(hDS ∈ winnt.HANDLE, NameContext ∈ String, SourceDsaDn ∈ String, TransportDn ∈ String, SourceDsaAddress ∈ String, pSchedule ∈ Option(ptr), Options ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) where nulfree(NameContext) && nulfree(SourceDsaDn) && nulfree(TransportDn) && nulfree(SourceDsaAddress) { host expr call DsReplicaAddA stdcall lib "ntdsapi" }
+    pub fn DsReplicaDelA(hDS ∈ winnt.HANDLE, NameContext ∈ String, DsaSrc ∈ String, Options ∈ minwindef.ULONG) (r ∈ minwindef.DWORD) where nulfree(NameContext) && nulfree(DsaSrc) { host expr call DsReplicaDelA stdcall lib "ntdsapi" }
+    pub fn DsReplicaModifyA(hDS ∈ winnt.HANDLE, NameContext ∈ String, pUuidSourceDsa ∈ Option(ptr), SourceDsaAddress ∈ String, pSchedule ∈ Option(ptr), ReplicaFlags ∈ minwindef.DWORD, ModifyFields ∈ minwindef.DWORD, Options ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) where nulfree(NameContext) && nulfree(SourceDsaAddress) && ReplicaFlags == 0 { host expr call DsReplicaModifyA(hDS, NameContext, pUuidSourceDsa, NULL, SourceDsaAddress, pSchedule, ReplicaFlags, ModifyFields, Options) stdcall lib "ntdsapi" }
+    pub fn DsReplicaModifyA_pUuidSourceDsa(hDS ∈ winnt.HANDLE, NameContext ∈ String, pUuidSourceDsa ∈ guiddef.GUID, SourceDsaAddress ∈ String, pSchedule ∈ Option(ptr), ReplicaFlags ∈ minwindef.DWORD, ModifyFields ∈ minwindef.DWORD, Options ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) where nulfree(NameContext) && nulfree(SourceDsaAddress) && ReplicaFlags == 0 { host expr call DsReplicaModifyA(hDS, NameContext, &pUuidSourceDsa, NULL, SourceDsaAddress, pSchedule, ReplicaFlags, ModifyFields, Options) stdcall lib "ntdsapi" }
+    pub fn DsReplicaUpdateRefsA(hDS ∈ winnt.HANDLE, NameContext ∈ String, DsaDest ∈ String, pUuidDsaDest ∈ guiddef.GUID, Options ∈ minwindef.ULONG) (r ∈ minwindef.DWORD) where nulfree(NameContext) && nulfree(DsaDest) { host expr call DsReplicaUpdateRefsA(hDS, NameContext, DsaDest, &pUuidDsaDest, Options) stdcall lib "ntdsapi" }
+    pub fn DsRemoveDsServerA(hDs ∈ winnt.HANDLE, ServerDN ∈ String, DomainDN ∈ String, fCommit ∈ minwindef.BOOL) (fLastDcInDomain ∈ minwindef.BOOL, r ∈ minwindef.DWORD) where nulfree(ServerDN) && nulfree(DomainDN) { host expr call DsRemoveDsServerA(hDs, ServerDN, DomainDN, &fLastDcInDomain, fCommit) stdcall lib "ntdsapi" }
+    pub fn DsRemoveDsServerA_null(hDs ∈ winnt.HANDLE, ServerDN ∈ String, fCommit ∈ minwindef.BOOL) (fLastDcInDomain ∈ minwindef.BOOL, r ∈ minwindef.DWORD) where nulfree(ServerDN) { host expr call DsRemoveDsServerA(hDs, ServerDN, NULL, &fLastDcInDomain, fCommit) stdcall lib "ntdsapi" }
+    pub fn DsRemoveDsDomainA(hDs ∈ winnt.HANDLE, DomainDN ∈ String) (r ∈ minwindef.DWORD) where nulfree(DomainDN) { host expr call DsRemoveDsDomainA stdcall lib "ntdsapi" }
+    pub fn DsQuerySitesFree(rgSiteInfo ∈ DS_SITE_COST_INFO) () { host stmt call DsQuerySitesFree(&rgSiteInfo) stdcall lib "ntdsapi" }
+    pub fn DsFreeSchemaGuidMapA(pGuidMap ∈ DS_SCHEMA_GUID_MAPA) () { host stmt call DsFreeSchemaGuidMapA(&pGuidMap) stdcall lib "ntdsapi" }
+    pub fn DsReplicaConsistencyCheck(hDS ∈ winnt.HANDLE, TaskID ∈ DS_KCC_TASKID, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call DsReplicaConsistencyCheck stdcall lib "ntdsapi" }
+    pub fn DsReplicaVerifyObjectsA(hDS ∈ winnt.HANDLE, NameContext ∈ String, pUuidDsaSrc ∈ guiddef.GUID, ulOptions ∈ minwindef.ULONG) (r ∈ minwindef.DWORD) where nulfree(NameContext) { host expr call DsReplicaVerifyObjectsA(hDS, NameContext, &pUuidDsaSrc, ulOptions) stdcall lib "ntdsapi" }
+    pub fn DsAddSidHistoryA(hDS ∈ winnt.HANDLE, Flags ∈ minwindef.DWORD, SrcDomain ∈ String, SrcPrincipal ∈ String, SrcDomainController ∈ String, SrcDomainCreds ∈ Option(rpcdce.RPC_AUTH_IDENTITY_HANDLE), DstDomain ∈ String, DstPrincipal ∈ String) (r ∈ minwindef.DWORD) where Flags == 0 && nulfree(SrcDomain) && nulfree(SrcPrincipal) && nulfree(SrcDomainController) && nulfree(DstDomain) && nulfree(DstPrincipal) { host expr call DsAddSidHistoryA stdcall lib "ntdsapi" }
+    pub fn DsAddSidHistoryA_null(hDS ∈ winnt.HANDLE, Flags ∈ minwindef.DWORD, SrcDomain ∈ String, SrcPrincipal ∈ String, SrcDomainCreds ∈ Option(rpcdce.RPC_AUTH_IDENTITY_HANDLE), DstDomain ∈ String, DstPrincipal ∈ String) (r ∈ minwindef.DWORD) where Flags == 0 && nulfree(SrcDomain) && nulfree(SrcPrincipal) && nulfree(DstDomain) && nulfree(DstPrincipal) { host expr call DsAddSidHistoryA(hDS, Flags, SrcDomain, SrcPrincipal, NULL, SrcDomainCreds, DstDomain, DstPrincipal) stdcall lib "ntdsapi" }
+    pub fn DsInheritSecurityIdentityA(hDS ∈ winnt.HANDLE, Flags ∈ minwindef.DWORD, SrcPrincipal ∈ String, DstPrincipal ∈ String) (r ∈ minwindef.DWORD) where Flags == 0 && nulfree(SrcPrincipal) && nulfree(DstPrincipal) { host expr call DsInheritSecurityIdentityA stdcall lib "ntdsapi" }
+    pub DS_BEHAVIOR_WIN2000 = 0
+    pub DS_BEHAVIOR_WIN2003_WITH_MIXED_DOMAINS = 1
+    pub DS_BEHAVIOR_WIN2003 = 2
+    pub DS_BEHAVIOR_WIN2008 = 3
+    pub DS_BEHAVIOR_WIN2008R2 = 4
+    pub DS_BEHAVIOR_WIN2012 = 5
+    pub DS_BEHAVIOR_WIN2012R2 = 6
+    pub DS_BEHAVIOR_WIN2016 = 7
+    pub DS_BEHAVIOR_WIN2025 = 10
+    pub DS_BEHAVIOR_LONGHORN = 3
+    pub DS_BEHAVIOR_WIN7 = 4
+    pub DS_BEHAVIOR_WIN8 = 5
+    pub DS_BEHAVIOR_WINBLUE = 6
+    pub DS_BEHAVIOR_WINTHRESHOLD = 7
+    pub DS_DEFAULT_LOCALE = 1033
+    pub DS_DEFAULT_LOCALE_COMPARE_FLAGS = 200707
+    pub DS_DOMAIN_SIMPLE_NAME = 8
+    pub DS_ENTERPRISE_SIMPLE_NAME = 8
+    pub DS_NAME_LEGAL_FLAGS = 1
+    pub NTDSAPI_BIND_ALLOW_DELEGATION = 1
+    pub NTDSAPI_BIND_FIND_BINDING = 2
+    pub NTDSAPI_BIND_FORCE_KERBEROS = 4
+    pub DS_REPSYNC_ASYNCHRONOUS_OPERATION = 1
+    pub DS_REPSYNC_WRITEABLE = 2
+    pub DS_REPSYNC_PERIODIC = 4
+    pub DS_REPSYNC_INTERSITE_MESSAGING = 8
+    pub DS_REPSYNC_FULL = 32
+    pub DS_REPSYNC_URGENT = 64
+    pub DS_REPSYNC_NO_DISCARD = 128
+    pub DS_REPSYNC_FORCE = 256
+    pub DS_REPSYNC_ADD_REFERENCE = 512
+    pub DS_REPSYNC_NEVER_COMPLETED = 1024
+    pub DS_REPSYNC_TWO_WAY = 2048
+    pub DS_REPSYNC_NEVER_NOTIFY = 4096
+    pub DS_REPSYNC_INITIAL = 8192
+    pub DS_REPSYNC_USE_COMPRESSION = 16384
+    pub DS_REPSYNC_ABANDONED = 32768
+    pub DS_REPSYNC_SELECT_SECRETS = 32768
+    pub DS_REPSYNC_INITIAL_IN_PROGRESS = 65536
+    pub DS_REPSYNC_PARTIAL_ATTRIBUTE_SET = 131072
+    pub DS_REPSYNC_REQUEUE = 262144
+    pub DS_REPSYNC_NOTIFICATION = 524288
+    pub DS_REPSYNC_ASYNCHRONOUS_REPLICA = 1048576
+    pub DS_REPSYNC_CRITICAL = 2097152
+    pub DS_REPSYNC_FULL_IN_PROGRESS = 4194304
+    pub DS_REPSYNC_PREEMPTED = 8388608
+    pub DS_REPSYNC_NONGC_RO_REPLICA = 16777216
+    pub DS_REPADD_ASYNCHRONOUS_OPERATION = 1
+    pub DS_REPADD_WRITEABLE = 2
+    pub DS_REPADD_INITIAL = 4
+    pub DS_REPADD_PERIODIC = 8
+    pub DS_REPADD_INTERSITE_MESSAGING = 16
+    pub DS_REPADD_ASYNCHRONOUS_REPLICA = 32
+    pub DS_REPADD_DISABLE_NOTIFICATION = 64
+    pub DS_REPADD_DISABLE_PERIODIC = 128
+    pub DS_REPADD_USE_COMPRESSION = 256
+    pub DS_REPADD_NEVER_NOTIFY = 512
+    pub DS_REPADD_TWO_WAY = 1024
+    pub DS_REPADD_CRITICAL = 2048
+    pub DS_REPADD_SELECT_SECRETS = 4096
+    pub DS_REPADD_NONGC_RO_REPLICA = 16777216
+    pub DS_REPDEL_ASYNCHRONOUS_OPERATION = 1
+    pub DS_REPDEL_WRITEABLE = 2
+    pub DS_REPDEL_INTERSITE_MESSAGING = 4
+    pub DS_REPDEL_IGNORE_ERRORS = 8
+    pub DS_REPDEL_LOCAL_ONLY = 16
+    pub DS_REPDEL_NO_SOURCE = 32
+    pub DS_REPDEL_REF_OK = 64
+    pub DS_REPMOD_ASYNCHRONOUS_OPERATION = 1
+    pub DS_REPMOD_WRITEABLE = 2
+    pub DS_REPMOD_UPDATE_FLAGS = 1
+    pub DS_REPMOD_UPDATE_INSTANCE = 2
+    pub DS_REPMOD_UPDATE_ADDRESS = 2
+    pub DS_REPMOD_UPDATE_SCHEDULE = 4
+    pub DS_REPMOD_UPDATE_RESULT = 8
+    pub DS_REPMOD_UPDATE_TRANSPORT = 16
+    pub DS_REPUPD_ASYNCHRONOUS_OPERATION = 1
+    pub DS_REPUPD_WRITEABLE = 2
+    pub DS_REPUPD_ADD_REFERENCE = 4
+    pub DS_REPUPD_DELETE_REFERENCE = 8
+    pub DS_REPUPD_REFERENCE_GCSPN = 16
+    pub DS_INSTANCETYPE_IS_NC_HEAD = 1
+    pub DS_INSTANCETYPE_NC_IS_WRITEABLE = 4
+    pub DS_INSTANCETYPE_NC_COMING = 16
+    pub DS_INSTANCETYPE_NC_GOING = 32
+    pub NTDSDSA_OPT_IS_GC = 1
+    pub NTDSDSA_OPT_DISABLE_INBOUND_REPL = 2
+    pub NTDSDSA_OPT_DISABLE_OUTBOUND_REPL = 4
+    pub NTDSDSA_OPT_DISABLE_NTDSCONN_XLATE = 8
+    pub NTDSDSA_OPT_DISABLE_SPN_REGISTRATION = 16
+    pub NTDSDSA_OPT_GENERATE_OWN_TOPO = 32
+    pub NTDSDSA_OPT_BLOCK_RPC = 64
+    pub NTDSCONN_OPT_IS_GENERATED = 1
+    pub NTDSCONN_OPT_TWOWAY_SYNC = 2
+    pub NTDSCONN_OPT_OVERRIDE_NOTIFY_DEFAULT = 4
+    pub NTDSCONN_OPT_USE_NOTIFY = 8
+    pub NTDSCONN_OPT_DISABLE_INTERSITE_COMPRESSION = 16
+    pub NTDSCONN_OPT_USER_OWNED_SCHEDULE = 32
+    pub NTDSCONN_OPT_RODC_TOPOLOGY = 64
+    pub NTDSCONN_KCC_NO_REASON = 0
+    pub NTDSCONN_KCC_GC_TOPOLOGY = 1
+    pub NTDSCONN_KCC_RING_TOPOLOGY = 2
+    pub NTDSCONN_KCC_MINIMIZE_HOPS_TOPOLOGY = 4
+    pub NTDSCONN_KCC_STALE_SERVERS_TOPOLOGY = 8
+    pub NTDSCONN_KCC_OSCILLATING_CONNECTION_TOPOLOGY = 16
+    pub NTDSCONN_KCC_INTERSITE_GC_TOPOLOGY = 32
+    pub NTDSCONN_KCC_INTERSITE_TOPOLOGY = 64
+    pub NTDSCONN_KCC_SERVER_FAILOVER_TOPOLOGY = 128
+    pub NTDSCONN_KCC_SITE_FAILOVER_TOPOLOGY = 256
+    pub NTDSCONN_KCC_REDUNDANT_SERVER_TOPOLOGY = 512
+    pub FRSCONN_PRIORITY_MASK = 1879048192
+    pub FRSCONN_MAX_PRIORITY = 8
+    pub NTDSCONN_OPT_IGNORE_SCHEDULE_MASK = 2147483648
+    pub NTDSSETTINGS_OPT_IS_AUTO_TOPOLOGY_DISABLED = 1
+    pub NTDSSETTINGS_OPT_IS_TOPL_CLEANUP_DISABLED = 2
+    pub NTDSSETTINGS_OPT_IS_TOPL_MIN_HOPS_DISABLED = 4
+    pub NTDSSETTINGS_OPT_IS_TOPL_DETECT_STALE_DISABLED = 8
+    pub NTDSSETTINGS_OPT_IS_INTER_SITE_AUTO_TOPOLOGY_DISABLED = 16
+    pub NTDSSETTINGS_OPT_IS_GROUP_CACHING_ENABLED = 32
+    pub NTDSSETTINGS_OPT_FORCE_KCC_WHISTLER_BEHAVIOR = 64
+    pub NTDSSETTINGS_OPT_FORCE_KCC_W2K_ELECTION = 128
+    pub NTDSSETTINGS_OPT_IS_RAND_BH_SELECTION_DISABLED = 256
+    pub NTDSSETTINGS_OPT_IS_SCHEDULE_HASHING_ENABLED = 512
+    pub NTDSSETTINGS_OPT_IS_REDUNDANT_SERVER_TOPOLOGY_ENABLED = 1024
+    pub NTDSSETTINGS_OPT_W2K3_IGNORE_SCHEDULES = 2048
+    pub NTDSSETTINGS_OPT_W2K3_BRIDGES_REQUIRED = 4096
+    pub NTDSSETTINGS_DEFAULT_SERVER_REDUNDANCY = 2
+    pub NTDSTRANSPORT_OPT_IGNORE_SCHEDULES = 1
+    pub NTDSTRANSPORT_OPT_BRIDGES_REQUIRED = 2
+    pub NTDSSITECONN_OPT_USE_NOTIFY = 1
+    pub NTDSSITECONN_OPT_TWOWAY_SYNC = 2
+    pub NTDSSITECONN_OPT_DISABLE_COMPRESSION = 4
+    pub NTDSSITELINK_OPT_USE_NOTIFY = 1
+    pub NTDSSITELINK_OPT_TWOWAY_SYNC = 2
+    pub NTDSSITELINK_OPT_DISABLE_COMPRESSION = 4
+    pub DS_REPSYNCALL_NO_OPTIONS = 0
+    pub DS_REPSYNCALL_ABORT_IF_SERVER_UNAVAILABLE = 1
+    pub DS_REPSYNCALL_SYNC_ADJACENT_SERVERS_ONLY = 2
+    pub DS_REPSYNCALL_ID_SERVERS_BY_DN = 4
+    pub DS_REPSYNCALL_DO_NOT_SYNC = 8
+    pub DS_REPSYNCALL_SKIP_INITIAL_CHECK = 16
+    pub DS_REPSYNCALL_PUSH_CHANGES_OUTWARD = 32
+    pub DS_REPSYNCALL_CROSS_SITE_BOUNDARIES = 64
+    pub DS_LIST_DSA_OBJECT_FOR_SERVER = 0
+    pub DS_LIST_DNS_HOST_NAME_FOR_SERVER = 1
+    pub DS_LIST_ACCOUNT_OBJECT_FOR_SERVER = 2
+    pub DS_ROLE_SCHEMA_OWNER = 0
+    pub DS_ROLE_DOMAIN_OWNER = 1
+    pub DS_ROLE_PDC_OWNER = 2
+    pub DS_ROLE_RID_OWNER = 3
+    pub DS_ROLE_INFRASTRUCTURE_OWNER = 4
+    pub DS_SCHEMA_GUID_NOT_FOUND = 0
+    pub DS_SCHEMA_GUID_ATTR = 1
+    pub DS_SCHEMA_GUID_ATTR_SET = 2
+    pub DS_SCHEMA_GUID_CLASS = 3
+    pub DS_SCHEMA_GUID_CONTROL_RIGHT = 4
+    pub DS_KCC_FLAG_ASYNC_OP = 1
+    pub DS_KCC_FLAG_DAMPED = 2
+    pub DS_EXIST_ADVISORY_MODE = 1
+    pub DS_REPL_INFO_FLAG_IMPROVE_LINKED_ATTRS = 1
+    pub DS_REPL_NBR_WRITEABLE = 16
+    pub DS_REPL_NBR_SYNC_ON_STARTUP = 32
+    pub DS_REPL_NBR_DO_SCHEDULED_SYNCS = 64
+    pub DS_REPL_NBR_USE_ASYNC_INTERSITE_TRANSPORT = 128
+    pub DS_REPL_NBR_TWO_WAY_SYNC = 512
+    pub DS_REPL_NBR_NONGC_RO_REPLICA = 1024
+    pub DS_REPL_NBR_RETURN_OBJECT_PARENTS = 2048
+    pub DS_REPL_NBR_SELECT_SECRETS = 4096
+    pub DS_REPL_NBR_FULL_SYNC_IN_PROGRESS = 65536
+    pub DS_REPL_NBR_FULL_SYNC_NEXT_PACKET = 131072
+    pub DS_REPL_NBR_GCSPN = 1048576
+    pub DS_REPL_NBR_NEVER_SYNCED = 2097152
+    pub DS_REPL_NBR_PREEMPTED = 16777216
+    pub DS_REPL_NBR_IGNORE_CHANGE_NOTIFICATIONS = 67108864
+    pub DS_REPL_NBR_DISABLE_SCHEDULED_SYNC = 134217728
+    pub DS_REPL_NBR_COMPRESS_CHANGES = 268435456
+    pub DS_REPL_NBR_NO_CHANGE_NOTIFICATIONS = 536870912
+    pub DS_REPL_NBR_PARTIAL_ATTRIBUTE_SET = 1073741824
+    pub DS_REPL_NBR_MODIFIABLE_MASK = 1006633568
+    pub ADAM_REPL_AUTHENTICATION_MODE_NEGOTIATE_PASS_THROUGH = 0
+    pub ADAM_REPL_AUTHENTICATION_MODE_NEGOTIATE = 1
+    pub ADAM_REPL_AUTHENTICATION_MODE_MUTUAL_AUTH_REQUIRED = 2
+    pub FLAG_FOREST_OPTIONAL_FEATURE = 1
+    pub FLAG_DOMAIN_OPTIONAL_FEATURE = 2
+    pub FLAG_DISABLABLE_OPTIONAL_FEATURE = 4
+    pub FLAG_SERVER_OPTIONAL_FEATURE = 8
+    pub DS_UNKNOWN_NAME = 0
+    pub DS_FQDN_1779_NAME = 1
+    pub DS_NT4_ACCOUNT_NAME = 2
+    pub DS_DISPLAY_NAME = 3
+    pub DS_UNIQUE_ID_NAME = 6
+    pub DS_CANONICAL_NAME = 7
+    pub DS_USER_PRINCIPAL_NAME = 8
+    pub DS_CANONICAL_NAME_EX = 9
+    pub DS_SERVICE_PRINCIPAL_NAME = 10
+    pub DS_SID_OR_SID_HISTORY_NAME = 11
+    pub DS_DNS_DOMAIN_NAME = 12
+    pub DS_NAME_NO_FLAGS = 0
+    pub DS_NAME_FLAG_SYNTACTICAL_ONLY = 1
+    pub DS_NAME_FLAG_EVAL_AT_DC = 2
+    pub DS_NAME_FLAG_GCVERIFY = 4
+    pub DS_NAME_FLAG_TRUST_REFERRAL = 8
+    pub DS_NAME_NO_ERROR = 0
+    pub DS_NAME_ERROR_RESOLVING = 1
+    pub DS_NAME_ERROR_NOT_FOUND = 2
+    pub DS_NAME_ERROR_NOT_UNIQUE = 3
+    pub DS_NAME_ERROR_NO_MAPPING = 4
+    pub DS_NAME_ERROR_DOMAIN_ONLY = 5
+    pub DS_NAME_ERROR_NO_SYNTACTICAL_MAPPING = 6
+    pub DS_NAME_ERROR_TRUST_REFERRAL = 7
+    pub DS_SPN_DNS_HOST = 0
+    pub DS_SPN_DN_HOST = 1
+    pub DS_SPN_NB_HOST = 2
+    pub DS_SPN_DOMAIN = 3
+    pub DS_SPN_NB_DOMAIN = 4
+    pub DS_SPN_SERVICE = 5
+    pub DS_SPN_ADD_SPN_OP = 0
+    pub DS_SPN_REPLACE_SPN_OP = 1
+    pub DS_SPN_DELETE_SPN_OP = 2
+    pub DS_REPSYNCALL_WIN32_ERROR_CONTACTING_SERVER = 0
+    pub DS_REPSYNCALL_WIN32_ERROR_REPLICATING = 1
+    pub DS_REPSYNCALL_SERVER_UNREACHABLE = 2
+    pub DS_REPSYNCALL_EVENT_ERROR = 0
+    pub DS_REPSYNCALL_EVENT_SYNC_STARTED = 1
+    pub DS_REPSYNCALL_EVENT_SYNC_COMPLETED = 2
+    pub DS_REPSYNCALL_EVENT_FINISHED = 3
+    pub DS_KCC_TASKID_UPDATE_TOPOLOGY = 0
+    pub DS_REPL_INFO_NEIGHBORS = 0
+    pub DS_REPL_INFO_CURSORS_FOR_NC = 1
+    pub DS_REPL_INFO_METADATA_FOR_OBJ = 2
+    pub DS_REPL_INFO_KCC_DSA_CONNECT_FAILURES = 3
+    pub DS_REPL_INFO_KCC_DSA_LINK_FAILURES = 4
+    pub DS_REPL_INFO_PENDING_OPS = 5
+    pub DS_REPL_INFO_METADATA_FOR_ATTR_VALUE = 6
+    pub DS_REPL_INFO_CURSORS_2_FOR_NC = 7
+    pub DS_REPL_INFO_CURSORS_3_FOR_NC = 8
+    pub DS_REPL_INFO_METADATA_2_FOR_OBJ = 9
+    pub DS_REPL_INFO_METADATA_2_FOR_ATTR_VALUE = 10
+    pub DS_REPL_INFO_METADATA_EXT_FOR_ATTR_VALUE = 11
+    pub DS_REPL_INFO_TYPE_MAX = 12
+    pub DS_REPL_OP_TYPE_SYNC = 0
+    pub DS_REPL_OP_TYPE_ADD = 1
+    pub DS_REPL_OP_TYPE_DELETE = 2
+    pub DS_REPL_OP_TYPE_MODIFY = 3
+    pub DS_REPL_OP_TYPE_UPDATE_REFS = 4
+}
+// left out, DS_NAME_RESULTA: it holds an address, and a program has none to give: DsFreeNameResultA
+// left out, a handle of the program's written again through a pointer: DsUnBindA
+// left out, a pointer to what the header does not say: DsFreeDomainControllerInfoA, DsReplicaFreeInfo
+// left out, a pointer whose direction the header does not say: DsGetDomainControllerInfoA, DsGetSpnA, DsListDomainsInSiteA, DsListInfoForServerA, DsListRolesA, DsListServersForDomainInSiteA, DsListServersInSiteA, DsListSitesA, DsReplicaGetInfo2W, DsReplicaGetInfoW
+// left out, a table of GUID, and a C table here is of bytes: DsMapSchemaGuidsA
+// left out, a table of addresses: DsCrackNamesA, DsFreeSpnArrayA, DsQuerySitesByCostA, DsWriteAccountSpnA
+// left out, it is given a function, and SAL does not say until when the host calls it: DsReplicaSyncAllA
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): DsAddSidHistoryW, DsBindByInstanceW, DsBindToISTGW, DsBindW, DsBindWithCredW, DsBindWithSpnExW, DsBindWithSpnW, DsClientMakeSpnForTargetServerW, DsCrackNamesW, DsFreeDomainControllerInfoW, DsFreeNameResultW, DsFreeSchemaGuidMapW, DsFreeSpnArrayW, DsGetDomainControllerInfoW, DsGetSpnW, DsInheritSecurityIdentityW, DsListDomainsInSiteW, DsListInfoForServerW, DsListRolesW, DsListServersForDomainInSiteW, DsListServersInSiteW, DsListSitesW, DsMakePasswordCredentialsW, DsMapSchemaGuidsW, DsQuerySitesByCostW, DsRemoveDsDomainW, DsRemoveDsServerW, DsReplicaAddW, DsReplicaDelW, DsReplicaModifyW, DsReplicaSyncAllW, DsReplicaSyncW, DsReplicaUpdateRefsW, DsReplicaVerifyObjectsW, DsServerRegisterSpnW, DsUnBindW, DsWriteAccountSpnW

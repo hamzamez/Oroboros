@@ -1,0 +1,38 @@
+// shellscalingapi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/shellscalingapi.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/shellscalingapi {
+    use windows/basetsd
+    use windows/minwindef
+    use windows/shtypes
+    use windows/windef
+    use windows/winnt
+    pub set DISPLAY_DEVICE_TYPE = -2^31..2^31-1
+    pub set MONITOR_DPI_TYPE = -2^31..2^31-1
+    pub set PROCESS_DPI_AWARENESS = -2^31..2^31-1
+    pub set SHELL_UI_COMPONENT = -2^31..2^31-1
+    pub fn GetScaleFactorForDevice(deviceType ∈ DISPLAY_DEVICE_TYPE) (r ∈ shtypes.DEVICE_SCALE_FACTOR) { host expr call GetScaleFactorForDevice stdcall lib "api-ms-win-shcore-scaling-l1-1-0" }
+    pub fn RegisterScaleChangeNotifications(displayDevice ∈ DISPLAY_DEVICE_TYPE, hwndNotify ∈ windef.HWND, uMsgNotify ∈ minwindef.UINT) (pdwCookie ∈ minwindef.DWORD, r ∈ winnt.HRESULT) { host expr call RegisterScaleChangeNotifications(displayDevice, hwndNotify, uMsgNotify, &pdwCookie) stdcall lib "api-ms-win-shcore-scaling-l1-1-0" }
+    pub fn RevokeScaleChangeNotifications(displayDevice ∈ DISPLAY_DEVICE_TYPE, dwCookie ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) { host expr call RevokeScaleChangeNotifications stdcall lib "api-ms-win-shcore-scaling-l1-1-0" }
+    pub fn GetScaleFactorForMonitor(hMon ∈ windef.HMONITOR) (pScale ∈ shtypes.DEVICE_SCALE_FACTOR, r ∈ winnt.HRESULT) { host expr call GetScaleFactorForMonitor(hMon, &pScale) stdcall lib "api-ms-win-shcore-scaling-l1-1-1" }
+    pub fn RegisterScaleChangeEvent(hEvent ∈ winnt.HANDLE) (pdwCookie ∈ basetsd.DWORD_PTR, r ∈ winnt.HRESULT) { host expr call RegisterScaleChangeEvent(hEvent, &pdwCookie) stdcall lib "api-ms-win-shcore-scaling-l1-1-1" }
+    pub fn UnregisterScaleChangeEvent(dwCookie ∈ basetsd.DWORD_PTR) (r ∈ winnt.HRESULT) { host expr call UnregisterScaleChangeEvent stdcall lib "api-ms-win-shcore-scaling-l1-1-1" }
+    pub fn SetProcessDpiAwareness(value ∈ PROCESS_DPI_AWARENESS) (r ∈ winnt.HRESULT) { host expr call SetProcessDpiAwareness stdcall lib "api-ms-win-shcore-scaling-l1-1-1" }
+    pub fn GetProcessDpiAwareness(hprocess ∈ Option(winnt.HANDLE)) (value ∈ PROCESS_DPI_AWARENESS, r ∈ winnt.HRESULT) { host expr call GetProcessDpiAwareness(hprocess, &value) stdcall lib "api-ms-win-shcore-scaling-l1-1-1" }
+    pub fn GetDpiForMonitor(hmonitor ∈ windef.HMONITOR, dpiType ∈ MONITOR_DPI_TYPE) (dpiX ∈ minwindef.UINT, dpiY ∈ minwindef.UINT, r ∈ winnt.HRESULT) { host expr call GetDpiForMonitor(hmonitor, dpiType, &dpiX, &dpiY) stdcall lib "api-ms-win-shcore-scaling-l1-1-1" }
+    pub fn GetDpiForShellUIComponent(a1 ∈ SHELL_UI_COMPONENT) (r ∈ minwindef.UINT) { host expr call GetDpiForShellUIComponent stdcall lib "api-ms-win-shcore-scaling-l1-1-2" }
+    pub DEVICE_PRIMARY = 0
+    pub DEVICE_IMMERSIVE = 1
+    pub SCF_VALUE_NONE = 0
+    pub SCF_SCALE = 1
+    pub SCF_PHYSICAL = 2
+    pub PROCESS_DPI_UNAWARE = 0
+    pub PROCESS_SYSTEM_DPI_AWARE = 1
+    pub PROCESS_PER_MONITOR_DPI_AWARE = 2
+    pub MDT_EFFECTIVE_DPI = 0
+    pub MDT_ANGULAR_DPI = 1
+    pub MDT_RAW_DPI = 2
+    pub MDT_DEFAULT = 0
+    pub SHELL_UI_COMPONENT_TASKBARS = 0
+    pub SHELL_UI_COMPONENT_NOTIFICATIONAREA = 1
+    pub SHELL_UI_COMPONENT_DESKBAND = 2
+}

@@ -1,0 +1,76 @@
+// wdspxe.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/wdspxe.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/wdspxe {
+    use windows/basetsd
+    use windows/minwindef
+    use windows/winnt
+    pub set PXE_BOOT_ACTION = 0..2^32-1
+    pub set PXE_CALLBACK_TYPE = 0..2^32-1
+    pub set PXE_GSI_TYPE = 0..2^32-1
+    pub set PXE_PROVIDER = record { uSizeOfStruct ∈ minwindef.ULONG, pwszName ∈ basetsd.ULONG_PTR, pwszFilePath ∈ basetsd.ULONG_PTR, bIsCritical ∈ minwindef.BOOL, uIndex ∈ minwindef.ULONG }
+    repr PXE_PROVIDER c(uSizeOfStruct, pwszName, pwszFilePath, bIsCritical, uIndex)
+    pub set PXE_PROVIDER_ATTRIBUTE = 0..2^32-1
+    pub set PXE_SEVERITY = 0..2^32-1
+    pub fn PxeProviderEnumFirst() (phEnum ∈ Option(winnt.HANDLE), r ∈ minwindef.DWORD) { host expr call PxeProviderEnumFirst(&phEnum) stdcall lib "wdspxe" }
+    pub fn PxeProviderEnumClose(hEnum ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call PxeProviderEnumClose stdcall lib "wdspxe" }
+    pub fn PxeAsyncRecvDone(hClientRequest ∈ winnt.HANDLE, Action ∈ PXE_BOOT_ACTION) (r ∈ minwindef.DWORD) { host expr call PxeAsyncRecvDone stdcall lib "wdspxe" }
+    pub fn PxeProviderSetAttribute(hProvider ∈ winnt.HANDLE, Attribute ∈ PXE_PROVIDER_ATTRIBUTE, pParameterBuffer ∈ Array(0..255)) (r ∈ minwindef.DWORD) where len(pParameterBuffer) <= 2^32-1 ensure pParameterBuffer' == pParameterBuffer { host expr call PxeProviderSetAttribute(hProvider, Attribute, pParameterBuffer, len(pParameterBuffer)) stdcall lib "wdspxe" }
+    pub fn PxeDhcpInitialize(pRecvPacket ∈ Array(0..255), pReplyPacket ∈ Array(0..255) inout) (puReplyPacketLen ∈ minwindef.ULONG, r ∈ minwindef.DWORD) where len(pRecvPacket) <= 2^32-1 && len(pReplyPacket) <= 2^32-1 ensure pRecvPacket' == pRecvPacket { host expr call PxeDhcpInitialize(pRecvPacket, len(pRecvPacket), pReplyPacket, len(pReplyPacket), &puReplyPacketLen) stdcall lib "wdspxe" }
+    pub fn PxeDhcpv6Initialize(pRequest ∈ Array(0..255), pReply ∈ Array(0..255) inout) (pcbReplyUsed ∈ minwindef.ULONG, r ∈ minwindef.DWORD) where len(pRequest) <= 2^32-1 && len(pReply) <= 2^32-1 ensure pRequest' == pRequest { host expr call PxeDhcpv6Initialize(pRequest, len(pRequest), pReply, len(pReply), &pcbReplyUsed) stdcall lib "wdspxe" }
+    pub fn PxeDhcpAppendOption(pReplyPacket ∈ Array(0..255) inout, puReplyPacketLen ∈ minwindef.ULONG inout, bOption ∈ minwindef.BYTE, pValue ∈ Array(0..255)) (r ∈ minwindef.DWORD) where len(pReplyPacket) <= 2^32-1 && len(pValue) <= 2^8-1 ensure pValue' == pValue { host expr call PxeDhcpAppendOption(pReplyPacket, len(pReplyPacket), &puReplyPacketLen, bOption, len(pValue), pValue) stdcall lib "wdspxe" }
+    pub fn PxeDhcpv6AppendOption(pReply ∈ Array(0..255) inout, pcbReplyUsed ∈ minwindef.ULONG inout, wOptionType ∈ minwindef.WORD, pOption ∈ Array(0..255)) (r ∈ minwindef.DWORD) where len(pReply) <= 2^32-1 && len(pOption) <= 2^16-1 ensure pOption' == pOption { host expr call PxeDhcpv6AppendOption(pReply, len(pReply), &pcbReplyUsed, wOptionType, len(pOption), pOption) stdcall lib "wdspxe" }
+    pub fn PxeDhcpAppendOptionRaw(pReplyPacket ∈ Array(0..255) inout, puReplyPacketLen ∈ minwindef.ULONG inout, pBuffer ∈ Array(0..255)) (r ∈ minwindef.DWORD) where len(pReplyPacket) <= 2^32-1 && len(pBuffer) <= 2^16-1 ensure pBuffer' == pBuffer { host expr call PxeDhcpAppendOptionRaw(pReplyPacket, len(pReplyPacket), &puReplyPacketLen, len(pBuffer), pBuffer) stdcall lib "wdspxe" }
+    pub fn PxeDhcpv6AppendOptionRaw(pReply ∈ Array(0..255) inout, pcbReplyUsed ∈ minwindef.ULONG inout, pBuffer ∈ Array(0..255)) (r ∈ minwindef.DWORD) where len(pReply) <= 2^32-1 && len(pBuffer) <= 2^16-1 ensure pBuffer' == pBuffer { host expr call PxeDhcpv6AppendOptionRaw(pReply, len(pReply), &pcbReplyUsed, len(pBuffer), pBuffer) stdcall lib "wdspxe" }
+    pub fn PxeDhcpIsValid(pPacket ∈ Array(0..255), bRequestPacket ∈ minwindef.BOOL) (pbPxeOptionPresent ∈ minwindef.BOOL, r ∈ minwindef.DWORD) where len(pPacket) <= 2^32-1 ensure pPacket' == pPacket { host expr call PxeDhcpIsValid(pPacket, len(pPacket), bRequestPacket, &pbPxeOptionPresent) stdcall lib "wdspxe" }
+    pub fn PxeDhcpv6IsValid(pPacket ∈ Array(0..255), bRequestPacket ∈ minwindef.BOOL) (pbPxeOptionPresent ∈ minwindef.BOOL, r ∈ minwindef.DWORD) where len(pPacket) <= 2^32-1 ensure pPacket' == pPacket { host expr call PxeDhcpv6IsValid(pPacket, len(pPacket), bRequestPacket, &pbPxeOptionPresent) stdcall lib "wdspxe" }
+    pub fn PxeGetServerInfo(uInfoType ∈ PXE_GSI_TYPE, pBuffer ∈ Array(0..255) inout) (r ∈ minwindef.DWORD) where len(pBuffer) <= 2^32-1 { host expr call PxeGetServerInfo(uInfoType, pBuffer, len(pBuffer)) stdcall lib "wdspxe" }
+    pub fn PxeGetServerInfoEx(uInfoType ∈ PXE_GSI_TYPE, pBuffer ∈ Array(0..255) inout) (puBufferUsed ∈ minwindef.ULONG, r ∈ minwindef.DWORD) where len(pBuffer) <= 2^32-1 { host expr call PxeGetServerInfoEx(uInfoType, pBuffer, len(pBuffer), &puBufferUsed) stdcall lib "wdspxe" }
+    pub PXE_DHCP_SERVER_PORT = 67
+    pub PXE_DHCP_CLIENT_PORT = 68
+    pub PXE_SERVER_PORT = 4011
+    pub PXE_DHCPV6_SERVER_PORT = 547
+    pub PXE_DHCPV6_CLIENT_PORT = 546
+    pub PXE_DHCP_FILE_SIZE = 128
+    pub PXE_DHCP_SERVER_SIZE = 64
+    pub PXE_DHCP_HWAADR_SIZE = 16
+    pub PXE_DHCP_MAGIC_COOKIE_SIZE = 4
+    pub PXEDHCP_MAGIC_COOKIE = 1666417251
+    pub PXE_REG_INDEX_TOP = 0
+    pub PXE_REG_INDEX_BOTTOM = 4294967295
+    pub PXE_CALLBACK_RECV_REQUEST = 0
+    pub PXE_CALLBACK_SHUTDOWN = 1
+    pub PXE_CALLBACK_SERVICE_CONTROL = 2
+    pub PXE_CALLBACK_MAX = 3
+    pub PXE_GSI_TRACE_ENABLED = 1
+    pub PXE_GSI_SERVER_DUID = 2
+    pub PXE_MAX_ADDRESS = 16
+    pub PXE_ADDR_BROADCAST = 1
+    pub PXE_ADDR_USE_PORT = 2
+    pub PXE_ADDR_USE_ADDR = 4
+    pub PXE_ADDR_USE_DHCP_RULES = 8
+    pub PXE_DHCPV6_RELAY_HOP_COUNT_LIMIT = 32
+    pub PXE_BA_NBP = 1
+    pub PXE_BA_CUSTOM = 2
+    pub PXE_BA_IGNORE = 3
+    pub PXE_BA_REJECTED = 4
+    pub PXE_TRACE_VERBOSE = 65536
+    pub PXE_TRACE_INFO = 131072
+    pub PXE_TRACE_WARNING = 262144
+    pub PXE_TRACE_ERROR = 524288
+    pub PXE_TRACE_FATAL = 1048576
+    pub PXE_PROV_ATTR_FILTER = 0
+    pub PXE_PROV_ATTR_FILTER_IPV6 = 1
+    pub PXE_PROV_ATTR_IPV6_CAPABLE = 2
+    pub PXE_PROV_FILTER_ALL = 0
+    pub PXE_PROV_FILTER_DHCP_ONLY = 1
+    pub PXE_PROV_FILTER_PXE_ONLY = 2
+}
+// left out, PXE_ADDRESS: it holds a union no one member of which says it whole: PxeSendReply
+// left out, PXE_PROVIDER: it holds an address, and a program has none to give: PxeProviderFreeInfo
+// left out, UTF-16 text: PxeProviderQueryIndex, PxeProviderRegister, PxeProviderUnRegister, PxeTraceV
+// left out, a pointer to what the header does not say: PxePacketFree, PxeRegisterCallback
+// left out, a pointer whose direction the header does not say: PxeDhcpGetOptionValue, PxeDhcpGetVendorOptionValue, PxeDhcpv6GetOptionValue, PxeDhcpv6GetVendorOptionValue
+// left out, a table of PXE_DHCPV6_NESTED_RELAY_MESSAGE, and a C table here is of bytes: PxeDhcpv6CreateRelayRepl, PxeDhcpv6ParseRelayForw
+// left out, an address answered through a pointer: PxeProviderEnumNext
+// left out, it answers an address: PxePacketAllocate
+// left out, it takes any number of arguments: PxeTrace

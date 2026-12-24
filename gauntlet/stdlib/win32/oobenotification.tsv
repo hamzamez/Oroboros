@@ -1,0 +1,4 @@
+fn	OOBEComplete	dll=kernel32 x86=4	_Check_return_ _Success_(return != 0) BOOL __stdcall OOBEComplete(_Out_ PBOOL isOOBEComplete)
+fn	RegisterWaitUntilOOBECompleted	dll=kernel32 x86=12	_Check_return_ _Success_(return != 0) BOOL __stdcall RegisterWaitUntilOOBECompleted(_In_ OOBE_COMPLETED_CALLBACK OOBECompletedCallback, _In_opt_ PVOID CallbackContext, _Out_ PVOID *WaitHandle)
+fn	UnregisterWaitUntilOOBECompleted	dll=kernel32 x86=4	_Check_return_ _Success_(return != 0) BOOL __stdcall UnregisterWaitUntilOOBECompleted(_In_ PVOID WaitHandle)
+type	OOBE_COMPLETED_CALLBACK		typedef void(__stdcall *OOBE_COMPLETED_CALLBACK)(_In_opt_ PVOID CallbackContext)

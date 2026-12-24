@@ -1,0 +1,12 @@
+// dsound.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/dsound.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/dsound {
+    use windows/basetsd
+    use windows/minwindef
+    pub set DSCBUFFERDESC = record { dwSize ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD, dwBufferBytes ∈ minwindef.DWORD, dwReserved ∈ minwindef.DWORD, lpwfxFormat ∈ basetsd.ULONG_PTR, dwFXCount ∈ minwindef.DWORD, lpDSCFXDesc ∈ basetsd.ULONG_PTR }
+    repr DSCBUFFERDESC c(dwSize, dwFlags, dwBufferBytes, dwReserved, lpwfxFormat, dwFXCount, lpDSCFXDesc)
+}
+// left out, DSCBUFFERDESC: it holds an address, and a program has none to give: DirectSoundFullDuplexCreate
+// left out, a pointer whose direction the header does not say: DirectSoundCaptureCreate, DirectSoundCaptureCreate8, DirectSoundCreate, DirectSoundCreate8
+// left out, it is given a function, and SAL does not say until when the host calls it: DirectSoundCaptureEnumerateA, DirectSoundEnumerateA
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): DirectSoundCaptureEnumerateW, DirectSoundEnumerateW

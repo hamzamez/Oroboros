@@ -1,0 +1,5 @@
+fn	WnvOpen	dll=wnvapi x86=none	HANDLE __stdcall WnvOpen()
+fn	WnvRequestNotification	dll=wnvapi x86=none	ULONG __stdcall WnvRequestNotification(HANDLE WnvHandle, PWNV_NOTIFICATION_PARAM NotificationParam, LPOVERLAPPED Overlapped, PULONG BytesTransferred)
+type	WNV_NOTIFICATION_TYPE,PWNV_NOTIFICATION_TYPE		typedef enum _WNV_NOTIFICATION_TYPE { WnvPolicyMismatchType, WnvRedirectType, WnvObjectChangeType, WnvNotificationTypeMax } WNV_NOTIFICATION_TYPE, *PWNV_NOTIFICATION_TYPE
+type	WNV_OBJECT_HEADER,PWNV_OBJECT_HEADER		typedef struct _WNV_OBJECT_HEADER { UCHAR MajorVersion; UCHAR MinorVersion; ULONG Size; } WNV_OBJECT_HEADER, *PWNV_OBJECT_HEADER
+type	WNV_NOTIFICATION_PARAM,PWNV_NOTIFICATION_PARAM		typedef struct _WNV_NOTIFICATION_PARAM { WNV_OBJECT_HEADER Header; WNV_NOTIFICATION_TYPE NotificationType; ULONG PendingNotifications; PUCHAR Buffer; } WNV_NOTIFICATION_PARAM, *PWNV_NOTIFICATION_PARAM

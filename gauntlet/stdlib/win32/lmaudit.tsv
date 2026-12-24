@@ -1,0 +1,3 @@
+fn	NetAuditClear	dll=netapi32 x86=12	DWORD __stdcall NetAuditClear(LPCWSTR server, LPCWSTR backupfile, LPCWSTR service)
+fn	NetAuditRead	dll=netapi32 x86=44	DWORD __stdcall NetAuditRead(LPCWSTR server, LPCWSTR service, LPHLOG auditloghandle, DWORD offset, LPDWORD reserved1, DWORD reserved2, DWORD offsetflag, LPBYTE *bufptr, DWORD prefmaxlen, LPDWORD bytesread, LPDWORD totalavailable)
+fn	NetAuditWrite	dll=netapi32 x86=20	DWORD __stdcall NetAuditWrite(DWORD type, LPBYTE buf, DWORD numbytes, LPCWSTR service, LPBYTE reserved)

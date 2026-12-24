@@ -1,0 +1,2 @@
+fn	CoGetInterceptor	dll=ole32 x86=16	HRESULT __stdcall CoGetInterceptor(const IID *const iidIntercepted, IUnknown *punkOuter, const IID *const iid, void **ppv)
+fn	CoGetInterceptorFromTypeInfo	dll=ole32 x86=20	HRESULT __stdcall CoGetInterceptorFromTypeInfo(const IID *const iidIntercepted, IUnknown *punkOuter, ITypeInfo *typeInfo, const IID *const iid, void **ppv)

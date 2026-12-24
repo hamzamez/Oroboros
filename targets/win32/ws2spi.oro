@@ -1,0 +1,38 @@
+// ws2spi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/ws2spi.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/ws2spi {
+    use windows/basetsd
+    use windows/guiddef
+    use windows/minwindef
+    use windows/winnt
+    use windows/winsock2
+    pub set NSPV2_ROUTINE = record { dwMajorVersion ∈ minwindef.DWORD, dwMinorVersion ∈ minwindef.DWORD, NSPv2Startup ∈ basetsd.ULONG_PTR, NSPv2Cleanup ∈ basetsd.ULONG_PTR, NSPv2LookupServiceBegin ∈ basetsd.ULONG_PTR, NSPv2LookupServiceNextEx ∈ basetsd.ULONG_PTR, NSPv2LookupServiceEnd ∈ basetsd.ULONG_PTR, NSPv2SetServiceEx ∈ basetsd.ULONG_PTR, NSPv2ClientSessionRundown ∈ basetsd.ULONG_PTR }
+    repr NSPV2_ROUTINE c(cbSize ∈ minwindef.DWORD = size, dwMajorVersion, dwMinorVersion, NSPv2Startup, NSPv2Cleanup, NSPv2LookupServiceBegin, NSPv2LookupServiceNextEx, NSPv2LookupServiceEnd, NSPv2SetServiceEx, NSPv2ClientSessionRundown)
+    pub set WSC_PROVIDER_INFO_TYPE = -2^31..2^31-1
+    pub fn WSCEnumProtocols(lpiProtocols ∈ Option(ptr), lpProtocolBuffer ∈ Array(0..255) inout, lpdwBufferLength ∈ minwindef.DWORD inout) (lpErrno ∈ minwindef.INT, r ∈ minwindef.INT) where lpdwBufferLength <= len(lpProtocolBuffer) { host expr call WSCEnumProtocols(lpiProtocols, lpProtocolBuffer, &lpdwBufferLength, &lpErrno) stdcall lib "ws2_32" }
+    pub fn WSCEnumProtocols_lpiProtocols(lpiProtocols ∈ minwindef.INT inout, lpProtocolBuffer ∈ Array(0..255) inout, lpdwBufferLength ∈ minwindef.DWORD inout) (lpErrno ∈ minwindef.INT, r ∈ minwindef.INT) where lpdwBufferLength <= len(lpProtocolBuffer) { host expr call WSCEnumProtocols(&lpiProtocols, lpProtocolBuffer, &lpdwBufferLength, &lpErrno) stdcall lib "ws2_32" }
+    pub fn WSCDeinstallProvider(lpProviderId ∈ guiddef.GUID) (lpErrno ∈ minwindef.INT, r ∈ minwindef.INT) { host expr call WSCDeinstallProvider(&lpProviderId, &lpErrno) stdcall lib "ws2_32" }
+    pub fn WSCSetProviderInfo(lpProviderId ∈ guiddef.GUID, InfoType ∈ WSC_PROVIDER_INFO_TYPE, Info ∈ Array(0..255), InfoSize ∈ basetsd.ULONG_PTR, Flags ∈ minwindef.DWORD) (lpErrno ∈ minwindef.INT, r ∈ minwindef.INT) where InfoSize <= len(Info) ensure Info' == Info { host expr call WSCSetProviderInfo(&lpProviderId, InfoType, Info, InfoSize, Flags, &lpErrno) stdcall lib "ws2_32" }
+    pub fn WSCGetProviderInfo(lpProviderId ∈ guiddef.GUID, InfoType ∈ WSC_PROVIDER_INFO_TYPE, Info ∈ Array(0..255) inout, InfoSize ∈ basetsd.ULONG_PTR inout, Flags ∈ minwindef.DWORD) (lpErrno ∈ minwindef.INT, r ∈ minwindef.INT) where InfoSize <= len(Info) { host expr call WSCGetProviderInfo(&lpProviderId, InfoType, Info, &InfoSize, Flags, &lpErrno) stdcall lib "ws2_32" }
+    pub fn WSCUnInstallNameSpace(lpProviderId ∈ guiddef.GUID) (r ∈ minwindef.INT) { host expr call WSCUnInstallNameSpace(&lpProviderId) stdcall lib "ws2_32" }
+    pub fn WSCEnableNSProvider(lpProviderId ∈ guiddef.GUID, fEnable ∈ minwindef.BOOL) (r ∈ minwindef.INT) { host expr call WSCEnableNSProvider(&lpProviderId, fEnable) stdcall lib "ws2_32" }
+    pub fn WSAUnadvertiseProvider(puuidProviderId ∈ guiddef.GUID) (r ∈ minwindef.INT) { host expr call WSAUnadvertiseProvider(&puuidProviderId) stdcall lib "ws2_32" }
+    pub fn WSAProviderCompleteAsyncCall(hAsyncCall ∈ winnt.HANDLE, iRetCode ∈ minwindef.INT) (r ∈ minwindef.INT) { host expr call WSAProviderCompleteAsyncCall stdcall lib "ws2_32" }
+    pub WSPDESCRIPTION_LEN = 255
+    pub WSS_OPERATION_IN_PROGRESS = 259
+    pub LSP_SYSTEM = 2147483648
+    pub LSP_INSPECTOR = 1
+    pub LSP_REDIRECTOR = 2
+    pub LSP_PROXY = 4
+    pub LSP_FIREWALL = 8
+    pub LSP_INBOUND_MODIFY = 16
+    pub LSP_OUTBOUND_MODIFY = 32
+    pub LSP_CRYPTO_COMPRESS = 64
+    pub LSP_LOCAL_CACHE = 128
+    pub ProviderInfoLspCategories = 0
+    pub ProviderInfoAudit = 1
+}
+// left out, NSPV2_ROUTINE: it holds an address, and a program has none to give: WSAAdvertiseProvider
+// left out, UTF-16 text: WSCGetApplicationCategory, WSCGetProviderPath, WSCInstallNameSpace, WSCInstallNameSpaceEx, WSCInstallProvider, WSCSetApplicationCategory, WSCUpdateProvider
+// left out, lpOverlapped: its OVERLAPPED is the host's until later, and SAL does not say until when: WPUCompleteOverlappedRequest
+// left out, only x86_64 has it, and a module here is of both: WSCDeinstallProvider32, WSCEnableNSProvider32, WSCEnumNameSpaceProviders32, WSCEnumNameSpaceProvidersEx32, WSCEnumProtocols32, WSCGetProviderInfo32, WSCGetProviderPath32, WSCInstallNameSpace32, WSCInstallNameSpaceEx32, WSCInstallProvider64_32, WSCInstallProviderAndChains64_32, WSCSetProviderInfo32, WSCUnInstallNameSpace32, WSCUpdateProvider32

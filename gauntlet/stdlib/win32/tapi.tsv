@@ -1,0 +1,1156 @@
+fn	lineAccept	dll=tapi32 x86=12	LONG __stdcall lineAccept(HCALL hCall, LPCSTR lpsUserUserInfo, DWORD dwSize)
+fn	lineAddProvider	dll=tapi32 x86=12	LONG __stdcall lineAddProvider(LPCSTR lpszProviderFilename, HWND hwndOwner, LPDWORD lpdwPermanentProviderID)
+fn	lineAddProviderA	dll=tapi32 x86=12	LONG __stdcall lineAddProviderA(LPCSTR lpszProviderFilename, HWND hwndOwner, LPDWORD lpdwPermanentProviderID)
+fn	lineAddProviderW	dll=tapi32 x86=12	LONG __stdcall lineAddProviderW(LPCWSTR lpszProviderFilename, HWND hwndOwner, LPDWORD lpdwPermanentProviderID)
+fn	lineAddToConference	dll=tapi32 x86=8	LONG __stdcall lineAddToConference(HCALL hConfCall, HCALL hConsultCall)
+fn	lineAgentSpecific	dll=tapi32 x86=20	LONG __stdcall lineAgentSpecific(HLINE hLine, DWORD dwAddressID, DWORD dwAgentExtensionIDIndex, LPVOID lpParams, DWORD dwSize)
+fn	lineAnswer	dll=tapi32 x86=12	LONG __stdcall lineAnswer(HCALL hCall, LPCSTR lpsUserUserInfo, DWORD dwSize)
+fn	lineBlindTransfer	dll=tapi32 x86=12	LONG __stdcall lineBlindTransfer(HCALL hCall, LPCSTR lpszDestAddress, DWORD dwCountryCode)
+fn	lineBlindTransferA	dll=tapi32 x86=12	LONG __stdcall lineBlindTransferA(HCALL hCall, LPCSTR lpszDestAddress, DWORD dwCountryCode)
+fn	lineBlindTransferW	dll=tapi32 x86=12	LONG __stdcall lineBlindTransferW(HCALL hCall, LPCWSTR lpszDestAddressW, DWORD dwCountryCode)
+fn	lineClose	dll=tapi32 x86=4	LONG __stdcall lineClose(HLINE hLine)
+fn	lineCompleteCall	dll=tapi32 x86=16	LONG __stdcall lineCompleteCall(HCALL hCall, LPDWORD lpdwCompletionID, DWORD dwCompletionMode, DWORD dwMessageID)
+fn	lineCompleteTransfer	dll=tapi32 x86=16	LONG __stdcall lineCompleteTransfer(HCALL hCall, HCALL hConsultCall, LPHCALL lphConfCall, DWORD dwTransferMode)
+fn	lineConfigDialog	dll=tapi32 x86=12	LONG __stdcall lineConfigDialog(DWORD dwDeviceID, HWND hwndOwner, LPCSTR lpszDeviceClass)
+fn	lineConfigDialogA	dll=tapi32 x86=12	LONG __stdcall lineConfigDialogA(DWORD dwDeviceID, HWND hwndOwner, LPCSTR lpszDeviceClass)
+fn	lineConfigDialogW	dll=tapi32 x86=12	LONG __stdcall lineConfigDialogW(DWORD dwDeviceID, HWND hwndOwner, LPCWSTR lpszDeviceClass)
+fn	lineConfigDialogEdit	dll=tapi32 x86=24	LONG __stdcall lineConfigDialogEdit(DWORD dwDeviceID, HWND hwndOwner, LPCSTR lpszDeviceClass, LPVOID const lpDeviceConfigIn, DWORD dwSize, LPVARSTRING lpDeviceConfigOut)
+fn	lineConfigDialogEditA	dll=tapi32 x86=24	LONG __stdcall lineConfigDialogEditA(DWORD dwDeviceID, HWND hwndOwner, LPCSTR lpszDeviceClass, LPVOID const lpDeviceConfigIn, DWORD dwSize, LPVARSTRING lpDeviceConfigOut)
+fn	lineConfigDialogEditW	dll=tapi32 x86=24	LONG __stdcall lineConfigDialogEditW(DWORD dwDeviceID, HWND hwndOwner, LPCWSTR lpszDeviceClass, LPVOID const lpDeviceConfigIn, DWORD dwSize, LPVARSTRING lpDeviceConfigOut)
+fn	lineConfigProvider	dll=tapi32 x86=8	LONG __stdcall lineConfigProvider(HWND hwndOwner, DWORD dwPermanentProviderID)
+fn	lineCreateAgentW	dll=tapi32 x86=16	LONG __stdcall lineCreateAgentW(HLINE hLine, _In_opt_ LPCWSTR lpszAgentID, _In_opt_ LPCWSTR lpszAgentPIN, LPHAGENT lphAgent)
+fn	lineCreateAgentA	dll=tapi32 x86=16	LONG __stdcall lineCreateAgentA(HLINE hLine, _In_opt_ LPCSTR lpszAgentID, _In_opt_ LPCSTR lpszAgentPIN, LPHAGENT lphAgent)
+fn	lineCreateAgentSessionW	dll=tapi32 x86=24	LONG __stdcall lineCreateAgentSessionW(HLINE hLine, HAGENT hAgent, _In_opt_ LPCWSTR lpszAgentPIN, DWORD dwWorkingAddressID, LPGUID lpGroupID, LPHAGENTSESSION lphAgentSession)
+fn	lineCreateAgentSessionA	dll=tapi32 x86=24	LONG __stdcall lineCreateAgentSessionA(HLINE hLine, HAGENT hAgent, _In_opt_ LPCSTR lpszAgentPIN, DWORD dwWorkingAddressID, LPGUID lpGroupID, LPHAGENTSESSION lphAgentSession)
+fn	lineDeallocateCall	dll=tapi32 x86=4	LONG __stdcall lineDeallocateCall(HCALL hCall)
+fn	lineDevSpecific	dll=tapi32 x86=20	LONG __stdcall lineDevSpecific(HLINE hLine, DWORD dwAddressID, HCALL hCall, LPVOID lpParams, DWORD dwSize)
+fn	lineDevSpecificFeature	dll=tapi32 x86=16	LONG __stdcall lineDevSpecificFeature(HLINE hLine, DWORD dwFeature, LPVOID lpParams, DWORD dwSize)
+fn	lineDial	dll=tapi32 x86=12	LONG __stdcall lineDial(HCALL hCall, LPCSTR lpszDestAddress, DWORD dwCountryCode)
+fn	lineDialA	dll=tapi32 x86=12	LONG __stdcall lineDialA(HCALL hCall, LPCSTR lpszDestAddress, DWORD dwCountryCode)
+fn	lineDialW	dll=tapi32 x86=12	LONG __stdcall lineDialW(HCALL hCall, LPCWSTR lpszDestAddress, DWORD dwCountryCode)
+fn	lineDrop	dll=tapi32 x86=12	LONG __stdcall lineDrop(HCALL hCall, LPCSTR lpsUserUserInfo, DWORD dwSize)
+fn	lineForward	dll=tapi32 x86=28	LONG __stdcall lineForward(HLINE hLine, DWORD bAllAddresses, DWORD dwAddressID, LPLINEFORWARDLIST const lpForwardList, DWORD dwNumRingsNoAnswer, LPHCALL lphConsultCall, LPLINECALLPARAMS const lpCallParams)
+fn	lineForwardA	dll=tapi32 x86=28	LONG __stdcall lineForwardA(HLINE hLine, DWORD bAllAddresses, DWORD dwAddressID, LPLINEFORWARDLIST const lpForwardList, DWORD dwNumRingsNoAnswer, LPHCALL lphConsultCall, LPLINECALLPARAMS const lpCallParams)
+fn	lineForwardW	dll=tapi32 x86=28	LONG __stdcall lineForwardW(HLINE hLine, DWORD bAllAddresses, DWORD dwAddressID, LPLINEFORWARDLIST const lpForwardList, DWORD dwNumRingsNoAnswer, LPHCALL lphConsultCall, LPLINECALLPARAMS const lpCallParams)
+fn	lineGatherDigits	dll=tapi32 x86=28	LONG __stdcall lineGatherDigits(HCALL hCall, DWORD dwDigitModes, _Out_writes_opt_(dwNumDigits) LPSTR lpsDigits, DWORD dwNumDigits, LPCSTR lpszTerminationDigits, DWORD dwFirstDigitTimeout, DWORD dwInterDigitTimeout)
+fn	lineGatherDigitsA	dll=tapi32 x86=28	LONG __stdcall lineGatherDigitsA(HCALL hCall, DWORD dwDigitModes, _Out_writes_opt_(dwNumDigits) LPSTR lpsDigits, DWORD dwNumDigits, LPCSTR lpszTerminationDigits, DWORD dwFirstDigitTimeout, DWORD dwInterDigitTimeout)
+fn	lineGatherDigitsW	dll=tapi32 x86=28	LONG __stdcall lineGatherDigitsW(HCALL hCall, DWORD dwDigitModes, _Out_writes_opt_(dwNumDigits) LPWSTR lpsDigits, DWORD dwNumDigits, LPCWSTR lpszTerminationDigits, DWORD dwFirstDigitTimeout, DWORD dwInterDigitTimeout)
+fn	lineGenerateDigits	dll=tapi32 x86=16	LONG __stdcall lineGenerateDigits(HCALL hCall, DWORD dwDigitMode, LPCSTR lpszDigits, DWORD dwDuration)
+fn	lineGenerateDigitsA	dll=tapi32 x86=16	LONG __stdcall lineGenerateDigitsA(HCALL hCall, DWORD dwDigitMode, LPCSTR lpszDigits, DWORD dwDuration)
+fn	lineGenerateDigitsW	dll=tapi32 x86=16	LONG __stdcall lineGenerateDigitsW(HCALL hCall, DWORD dwDigitMode, LPCWSTR lpszDigits, DWORD dwDuration)
+fn	lineGenerateTone	dll=tapi32 x86=20	LONG __stdcall lineGenerateTone(HCALL hCall, DWORD dwToneMode, DWORD dwDuration, DWORD dwNumTones, LPLINEGENERATETONE const lpTones)
+fn	lineGetAddressCaps	dll=tapi32 x86=24	LONG __stdcall lineGetAddressCaps(HLINEAPP hLineApp, DWORD dwDeviceID, DWORD dwAddressID, DWORD dwAPIVersion, DWORD dwExtVersion, LPLINEADDRESSCAPS lpAddressCaps)
+fn	lineGetAddressCapsA	dll=tapi32 x86=24	LONG __stdcall lineGetAddressCapsA(HLINEAPP hLineApp, DWORD dwDeviceID, DWORD dwAddressID, DWORD dwAPIVersion, DWORD dwExtVersion, LPLINEADDRESSCAPS lpAddressCaps)
+fn	lineGetAddressCapsW	dll=tapi32 x86=24	LONG __stdcall lineGetAddressCapsW(HLINEAPP hLineApp, DWORD dwDeviceID, DWORD dwAddressID, DWORD dwAPIVersion, DWORD dwExtVersion, LPLINEADDRESSCAPS lpAddressCaps)
+fn	lineGetAddressID	dll=tapi32 x86=20	LONG __stdcall lineGetAddressID(HLINE hLine, LPDWORD lpdwAddressID, DWORD dwAddressMode, LPCSTR lpsAddress, DWORD dwSize)
+fn	lineGetAddressIDA	dll=tapi32 x86=20	LONG __stdcall lineGetAddressIDA(HLINE hLine, LPDWORD lpdwAddressID, DWORD dwAddressMode, LPCSTR lpsAddress, DWORD dwSize)
+fn	lineGetAddressIDW	dll=tapi32 x86=20	LONG __stdcall lineGetAddressIDW(HLINE hLine, LPDWORD lpdwAddressID, DWORD dwAddressMode, LPCWSTR lpsAddress, DWORD dwSize)
+fn	lineGetAddressStatus	dll=tapi32 x86=12	LONG __stdcall lineGetAddressStatus(HLINE hLine, DWORD dwAddressID, LPLINEADDRESSSTATUS lpAddressStatus)
+fn	lineGetAddressStatusA	dll=tapi32 x86=12	LONG __stdcall lineGetAddressStatusA(HLINE hLine, DWORD dwAddressID, LPLINEADDRESSSTATUS lpAddressStatus)
+fn	lineGetAddressStatusW	dll=tapi32 x86=12	LONG __stdcall lineGetAddressStatusW(HLINE hLine, DWORD dwAddressID, LPLINEADDRESSSTATUS lpAddressStatus)
+fn	lineGetAgentActivityListA	dll=tapi32 x86=12	LONG __stdcall lineGetAgentActivityListA(HLINE hLine, DWORD dwAddressID, LPLINEAGENTACTIVITYLIST lpAgentActivityList)
+fn	lineGetAgentActivityListW	dll=tapi32 x86=12	LONG __stdcall lineGetAgentActivityListW(HLINE hLine, DWORD dwAddressID, LPLINEAGENTACTIVITYLIST lpAgentActivityList)
+fn	lineGetAgentCapsA	dll=tapi32 x86=20	LONG __stdcall lineGetAgentCapsA(HLINEAPP hLineApp, DWORD dwDeviceID, DWORD dwAddressID, DWORD dwAppAPIVersion, LPLINEAGENTCAPS lpAgentCaps)
+fn	lineGetAgentCapsW	dll=tapi32 x86=20	LONG __stdcall lineGetAgentCapsW(HLINEAPP hLineApp, DWORD dwDeviceID, DWORD dwAddressID, DWORD dwAppAPIVersion, LPLINEAGENTCAPS lpAgentCaps)
+fn	lineGetAgentGroupListA	dll=tapi32 x86=12	LONG __stdcall lineGetAgentGroupListA(HLINE hLine, DWORD dwAddressID, LPLINEAGENTGROUPLIST lpAgentGroupList)
+fn	lineGetAgentGroupListW	dll=tapi32 x86=12	LONG __stdcall lineGetAgentGroupListW(HLINE hLine, DWORD dwAddressID, LPLINEAGENTGROUPLIST lpAgentGroupList)
+fn	lineGetAgentInfo	dll=tapi32 x86=12	LONG __stdcall lineGetAgentInfo(HLINE hLine, HAGENT hAgent, LPLINEAGENTINFO lpAgentInfo)
+fn	lineGetAgentSessionInfo	dll=tapi32 x86=12	LONG __stdcall lineGetAgentSessionInfo(HLINE hLine, HAGENTSESSION hAgentSession, LPLINEAGENTSESSIONINFO lpAgentSessionInfo)
+fn	lineGetAgentSessionList	dll=tapi32 x86=12	LONG __stdcall lineGetAgentSessionList(HLINE hLine, HAGENT hAgent, LPLINEAGENTSESSIONLIST lpAgentSessionList)
+fn	lineGetAgentStatusA	dll=tapi32 x86=12	LONG __stdcall lineGetAgentStatusA(HLINE hLine, DWORD dwAddressID, LPLINEAGENTSTATUS lpAgentStatus)
+fn	lineGetAgentStatusW	dll=tapi32 x86=12	LONG __stdcall lineGetAgentStatusW(HLINE hLine, DWORD dwAddressID, LPLINEAGENTSTATUS lpAgentStatus)
+fn	lineGetAppPriority	dll=tapi32 x86=24	LONG __stdcall lineGetAppPriority(LPCSTR lpszAppFilename, DWORD dwMediaMode, LPLINEEXTENSIONID lpExtensionID, DWORD dwRequestMode, LPVARSTRING lpExtensionName, LPDWORD lpdwPriority)
+fn	lineGetAppPriorityA	dll=tapi32 x86=24	LONG __stdcall lineGetAppPriorityA(LPCSTR lpszAppFilename, DWORD dwMediaMode, LPLINEEXTENSIONID lpExtensionID, DWORD dwRequestMode, LPVARSTRING lpExtensionName, LPDWORD lpdwPriority)
+fn	lineGetAppPriorityW	dll=tapi32 x86=24	LONG __stdcall lineGetAppPriorityW(LPCWSTR lpszAppFilename, DWORD dwMediaMode, LPLINEEXTENSIONID lpExtensionID, DWORD dwRequestMode, LPVARSTRING lpExtensionName, LPDWORD lpdwPriority)
+fn	lineGetCallInfo	dll=tapi32 x86=8	LONG __stdcall lineGetCallInfo(HCALL hCall, LPLINECALLINFO lpCallInfo)
+fn	lineGetCallInfoA	dll=tapi32 x86=8	LONG __stdcall lineGetCallInfoA(HCALL hCall, LPLINECALLINFO lpCallInfo)
+fn	lineGetCallInfoW	dll=tapi32 x86=8	LONG __stdcall lineGetCallInfoW(HCALL hCall, LPLINECALLINFO lpCallInfo)
+fn	lineGetCallStatus	dll=tapi32 x86=8	LONG __stdcall lineGetCallStatus(HCALL hCall, LPLINECALLSTATUS lpCallStatus)
+fn	lineGetConfRelatedCalls	dll=tapi32 x86=8	LONG __stdcall lineGetConfRelatedCalls(HCALL hCall, LPLINECALLLIST lpCallList)
+fn	lineGetCountry	dll=tapi32 x86=12	LONG __stdcall lineGetCountry(DWORD dwCountryID, DWORD dwAPIVersion, LPLINECOUNTRYLIST lpLineCountryList)
+fn	lineGetCountryA	dll=tapi32 x86=12	LONG __stdcall lineGetCountryA(DWORD dwCountryID, DWORD dwAPIVersion, LPLINECOUNTRYLIST lpLineCountryList)
+fn	lineGetCountryW	dll=tapi32 x86=12	LONG __stdcall lineGetCountryW(DWORD dwCountryID, DWORD dwAPIVersion, LPLINECOUNTRYLIST lpLineCountryList)
+fn	lineGetDevCaps	dll=tapi32 x86=20	LONG __stdcall lineGetDevCaps(HLINEAPP hLineApp, DWORD dwDeviceID, DWORD dwAPIVersion, DWORD dwExtVersion, LPLINEDEVCAPS lpLineDevCaps)
+fn	lineGetDevCapsA	dll=tapi32 x86=20	LONG __stdcall lineGetDevCapsA(HLINEAPP hLineApp, DWORD dwDeviceID, DWORD dwAPIVersion, DWORD dwExtVersion, LPLINEDEVCAPS lpLineDevCaps)
+fn	lineGetDevCapsW	dll=tapi32 x86=20	LONG __stdcall lineGetDevCapsW(HLINEAPP hLineApp, DWORD dwDeviceID, DWORD dwAPIVersion, DWORD dwExtVersion, LPLINEDEVCAPS lpLineDevCaps)
+fn	lineGetDevConfig	dll=tapi32 x86=12	LONG __stdcall lineGetDevConfig(DWORD dwDeviceID, LPVARSTRING lpDeviceConfig, LPCSTR lpszDeviceClass)
+fn	lineGetDevConfigA	dll=tapi32 x86=12	LONG __stdcall lineGetDevConfigA(DWORD dwDeviceID, LPVARSTRING lpDeviceConfig, LPCSTR lpszDeviceClass)
+fn	lineGetDevConfigW	dll=tapi32 x86=12	LONG __stdcall lineGetDevConfigW(DWORD dwDeviceID, LPVARSTRING lpDeviceConfig, LPCWSTR lpszDeviceClass)
+fn	lineGetGroupListA	dll=tapi32 x86=8	LONG __stdcall lineGetGroupListA(HLINE hLine, LPLINEAGENTGROUPLIST lpGroupList)
+fn	lineGetGroupListW	dll=tapi32 x86=8	LONG __stdcall lineGetGroupListW(HLINE hLine, LPLINEAGENTGROUPLIST lpGroupList)
+fn	lineGetIcon	dll=tapi32 x86=12	LONG __stdcall lineGetIcon(DWORD dwDeviceID, LPCSTR lpszDeviceClass, LPHICON lphIcon)
+fn	lineGetIconA	dll=tapi32 x86=12	LONG __stdcall lineGetIconA(DWORD dwDeviceID, LPCSTR lpszDeviceClass, LPHICON lphIcon)
+fn	lineGetIconW	dll=tapi32 x86=12	LONG __stdcall lineGetIconW(DWORD dwDeviceID, LPCWSTR lpszDeviceClass, LPHICON lphIcon)
+fn	lineGetID	dll=tapi32 x86=24	LONG __stdcall lineGetID(HLINE hLine, DWORD dwAddressID, HCALL hCall, DWORD dwSelect, LPVARSTRING lpDeviceID, LPCSTR lpszDeviceClass)
+fn	lineGetIDA	dll=tapi32 x86=24	LONG __stdcall lineGetIDA(HLINE hLine, DWORD dwAddressID, HCALL hCall, DWORD dwSelect, LPVARSTRING lpDeviceID, LPCSTR lpszDeviceClass)
+fn	lineGetIDW	dll=tapi32 x86=24	LONG __stdcall lineGetIDW(HLINE hLine, DWORD dwAddressID, HCALL hCall, DWORD dwSelect, LPVARSTRING lpDeviceID, LPCWSTR lpszDeviceClass)
+fn	lineGetLineDevStatus	dll=tapi32 x86=8	LONG __stdcall lineGetLineDevStatus(HLINE hLine, LPLINEDEVSTATUS lpLineDevStatus)
+fn	lineGetLineDevStatusA	dll=tapi32 x86=8	LONG __stdcall lineGetLineDevStatusA(HLINE hLine, LPLINEDEVSTATUS lpLineDevStatus)
+fn	lineGetLineDevStatusW	dll=tapi32 x86=8	LONG __stdcall lineGetLineDevStatusW(HLINE hLine, LPLINEDEVSTATUS lpLineDevStatus)
+fn	lineGetMessage	dll=tapi32 x86=12	LONG __stdcall lineGetMessage(HLINEAPP hLineApp, LPLINEMESSAGE lpMessage, DWORD dwTimeout)
+fn	lineGetNewCalls	dll=tapi32 x86=16	LONG __stdcall lineGetNewCalls(HLINE hLine, DWORD dwAddressID, DWORD dwSelect, LPLINECALLLIST lpCallList)
+fn	lineGetNumRings	dll=tapi32 x86=12	LONG __stdcall lineGetNumRings(HLINE hLine, DWORD dwAddressID, LPDWORD lpdwNumRings)
+fn	lineGetProviderList	dll=tapi32 x86=8	LONG __stdcall lineGetProviderList(DWORD dwAPIVersion, LPLINEPROVIDERLIST lpProviderList)
+fn	lineGetProviderListA	dll=tapi32 x86=8	LONG __stdcall lineGetProviderListA(DWORD dwAPIVersion, LPLINEPROVIDERLIST lpProviderList)
+fn	lineGetProviderListW	dll=tapi32 x86=8	LONG __stdcall lineGetProviderListW(DWORD dwAPIVersion, LPLINEPROVIDERLIST lpProviderList)
+fn	lineGetProxyStatus	dll=tapi32 x86=16	LONG __stdcall lineGetProxyStatus(HLINEAPP hLineApp, DWORD dwDeviceID, DWORD dwAppAPIVersion, LPLINEPROXYREQUESTLIST lpLineProxyReqestList)
+fn	lineGetQueueInfo	dll=tapi32 x86=12	LONG __stdcall lineGetQueueInfo(HLINE hLine, DWORD dwQueueID, LPLINEQUEUEINFO lpLineQueueInfo)
+fn	lineGetQueueListA	dll=tapi32 x86=12	LONG __stdcall lineGetQueueListA(HLINE hLine, LPGUID lpGroupID, LPLINEQUEUELIST lpQueueList)
+fn	lineGetQueueListW	dll=tapi32 x86=12	LONG __stdcall lineGetQueueListW(HLINE hLine, LPGUID lpGroupID, LPLINEQUEUELIST lpQueueList)
+fn	lineGetRequest	dll=tapi32 x86=12	LONG __stdcall lineGetRequest(HLINEAPP hLineApp, DWORD dwRequestMode, LPVOID lpRequestBuffer)
+fn	lineGetRequestA	dll=tapi32 x86=12	LONG __stdcall lineGetRequestA(HLINEAPP hLineApp, DWORD dwRequestMode, LPVOID lpRequestBuffer)
+fn	lineGetRequestW	dll=tapi32 x86=12	LONG __stdcall lineGetRequestW(HLINEAPP hLineApp, DWORD dwRequestMode, LPVOID lpRequestBuffer)
+fn	lineGetStatusMessages	dll=tapi32 x86=12	LONG __stdcall lineGetStatusMessages(HLINE hLine, LPDWORD lpdwLineStates, LPDWORD lpdwAddressStates)
+fn	lineGetTranslateCaps	dll=tapi32 x86=12	LONG __stdcall lineGetTranslateCaps(HLINEAPP hLineApp, DWORD dwAPIVersion, LPLINETRANSLATECAPS lpTranslateCaps)
+fn	lineGetTranslateCapsA	dll=tapi32 x86=12	LONG __stdcall lineGetTranslateCapsA(HLINEAPP hLineApp, DWORD dwAPIVersion, LPLINETRANSLATECAPS lpTranslateCaps)
+fn	lineGetTranslateCapsW	dll=tapi32 x86=12	LONG __stdcall lineGetTranslateCapsW(HLINEAPP hLineApp, DWORD dwAPIVersion, LPLINETRANSLATECAPS lpTranslateCaps)
+fn	lineHandoff	dll=tapi32 x86=12	LONG __stdcall lineHandoff(HCALL hCall, LPCSTR lpszFileName, DWORD dwMediaMode)
+fn	lineHandoffA	dll=tapi32 x86=12	LONG __stdcall lineHandoffA(HCALL hCall, LPCSTR lpszFileName, DWORD dwMediaMode)
+fn	lineHandoffW	dll=tapi32 x86=12	LONG __stdcall lineHandoffW(HCALL hCall, LPCWSTR lpszFileName, DWORD dwMediaMode)
+fn	lineHold	dll=tapi32 x86=4	LONG __stdcall lineHold(HCALL hCall)
+fn	lineInitialize	dll=tapi32 x86=20	LONG __stdcall lineInitialize(LPHLINEAPP lphLineApp, HINSTANCE hInstance, LINECALLBACK lpfnCallback, LPCSTR lpszAppName, LPDWORD lpdwNumDevs)
+fn	lineInitializeExA	dll=tapi32 x86=28	LONG __stdcall lineInitializeExA(LPHLINEAPP lphLineApp, HINSTANCE hInstance, LINECALLBACK lpfnCallback, LPCSTR lpszFriendlyAppName, LPDWORD lpdwNumDevs, LPDWORD lpdwAPIVersion, LPLINEINITIALIZEEXPARAMS lpLineInitializeExParams)
+fn	lineInitializeExW	dll=tapi32 x86=28	LONG __stdcall lineInitializeExW(LPHLINEAPP lphLineApp, HINSTANCE hInstance, LINECALLBACK lpfnCallback, LPCWSTR lpszFriendlyAppName, LPDWORD lpdwNumDevs, LPDWORD lpdwAPIVersion, LPLINEINITIALIZEEXPARAMS lpLineInitializeExParams)
+fn	lineMakeCall	dll=tapi32 x86=20	LONG __stdcall lineMakeCall(HLINE hLine, LPHCALL lphCall, LPCSTR lpszDestAddress, DWORD dwCountryCode, LPLINECALLPARAMS const lpCallParams)
+fn	lineMakeCallA	dll=tapi32 x86=20	LONG __stdcall lineMakeCallA(HLINE hLine, LPHCALL lphCall, LPCSTR lpszDestAddress, DWORD dwCountryCode, LPLINECALLPARAMS const lpCallParams)
+fn	lineMakeCallW	dll=tapi32 x86=20	LONG __stdcall lineMakeCallW(HLINE hLine, LPHCALL lphCall, LPCWSTR lpszDestAddress, DWORD dwCountryCode, LPLINECALLPARAMS const lpCallParams)
+fn	lineMonitorDigits	dll=tapi32 x86=8	LONG __stdcall lineMonitorDigits(HCALL hCall, DWORD dwDigitModes)
+fn	lineMonitorMedia	dll=tapi32 x86=8	LONG __stdcall lineMonitorMedia(HCALL hCall, DWORD dwMediaModes)
+fn	lineMonitorTones	dll=tapi32 x86=12	LONG __stdcall lineMonitorTones(HCALL hCall, LPLINEMONITORTONE const lpToneList, DWORD dwNumEntries)
+fn	lineNegotiateAPIVersion	dll=tapi32 x86=24	LONG __stdcall lineNegotiateAPIVersion(HLINEAPP hLineApp, DWORD dwDeviceID, DWORD dwAPILowVersion, DWORD dwAPIHighVersion, LPDWORD lpdwAPIVersion, LPLINEEXTENSIONID lpExtensionID)
+fn	lineNegotiateExtVersion	dll=tapi32 x86=24	LONG __stdcall lineNegotiateExtVersion(HLINEAPP hLineApp, DWORD dwDeviceID, DWORD dwAPIVersion, DWORD dwExtLowVersion, DWORD dwExtHighVersion, LPDWORD lpdwExtVersion)
+fn	lineOpen	dll=tapi32 x86=36	LONG __stdcall lineOpen(HLINEAPP hLineApp, DWORD dwDeviceID, LPHLINE lphLine, DWORD dwAPIVersion, DWORD dwExtVersion, DWORD_PTR dwCallbackInstance, DWORD dwPrivileges, DWORD dwMediaModes, LPLINECALLPARAMS const lpCallParams)
+fn	lineOpenA	dll=tapi32 x86=36	LONG __stdcall lineOpenA(HLINEAPP hLineApp, DWORD dwDeviceID, LPHLINE lphLine, DWORD dwAPIVersion, DWORD dwExtVersion, DWORD_PTR dwCallbackInstance, DWORD dwPrivileges, DWORD dwMediaModes, LPLINECALLPARAMS const lpCallParams)
+fn	lineOpenW	dll=tapi32 x86=36	LONG __stdcall lineOpenW(HLINEAPP hLineApp, DWORD dwDeviceID, LPHLINE lphLine, DWORD dwAPIVersion, DWORD dwExtVersion, DWORD_PTR dwCallbackInstance, DWORD dwPrivileges, DWORD dwMediaModes, LPLINECALLPARAMS const lpCallParams)
+fn	linePark	dll=tapi32 x86=16	LONG __stdcall linePark(HCALL hCall, DWORD dwParkMode, LPCSTR lpszDirAddress, LPVARSTRING lpNonDirAddress)
+fn	lineParkA	dll=tapi32 x86=16	LONG __stdcall lineParkA(HCALL hCall, DWORD dwParkMode, LPCSTR lpszDirAddress, LPVARSTRING lpNonDirAddress)
+fn	lineParkW	dll=tapi32 x86=16	LONG __stdcall lineParkW(HCALL hCall, DWORD dwParkMode, LPCWSTR lpszDirAddress, LPVARSTRING lpNonDirAddress)
+fn	linePickup	dll=tapi32 x86=20	LONG __stdcall linePickup(HLINE hLine, DWORD dwAddressID, LPHCALL lphCall, LPCSTR lpszDestAddress, LPCSTR lpszGroupID)
+fn	linePickupA	dll=tapi32 x86=20	LONG __stdcall linePickupA(HLINE hLine, DWORD dwAddressID, LPHCALL lphCall, LPCSTR lpszDestAddress, LPCSTR lpszGroupID)
+fn	linePickupW	dll=tapi32 x86=20	LONG __stdcall linePickupW(HLINE hLine, DWORD dwAddressID, LPHCALL lphCall, LPCWSTR lpszDestAddress, LPCWSTR lpszGroupID)
+fn	linePrepareAddToConference	dll=tapi32 x86=12	LONG __stdcall linePrepareAddToConference(HCALL hConfCall, LPHCALL lphConsultCall, LPLINECALLPARAMS const lpCallParams)
+fn	linePrepareAddToConferenceA	dll=tapi32 x86=12	LONG __stdcall linePrepareAddToConferenceA(HCALL hConfCall, LPHCALL lphConsultCall, LPLINECALLPARAMS const lpCallParams)
+fn	linePrepareAddToConferenceW	dll=tapi32 x86=12	LONG __stdcall linePrepareAddToConferenceW(HCALL hConfCall, LPHCALL lphConsultCall, LPLINECALLPARAMS const lpCallParams)
+fn	lineProxyMessage	dll=tapi32 x86=24	LONG __stdcall lineProxyMessage(HLINE hLine, HCALL hCall, DWORD dwMsg, DWORD dwParam1, DWORD dwParam2, DWORD dwParam3)
+fn	lineProxyResponse	dll=tapi32 x86=12	LONG __stdcall lineProxyResponse(HLINE hLine, LPLINEPROXYREQUEST lpProxyRequest, DWORD dwResult)
+fn	lineRedirect	dll=tapi32 x86=12	LONG __stdcall lineRedirect(HCALL hCall, LPCSTR lpszDestAddress, DWORD dwCountryCode)
+fn	lineRedirectA	dll=tapi32 x86=12	LONG __stdcall lineRedirectA(HCALL hCall, LPCSTR lpszDestAddress, DWORD dwCountryCode)
+fn	lineRedirectW	dll=tapi32 x86=12	LONG __stdcall lineRedirectW(HCALL hCall, LPCWSTR lpszDestAddress, DWORD dwCountryCode)
+fn	lineRegisterRequestRecipient	dll=tapi32 x86=16	LONG __stdcall lineRegisterRequestRecipient(HLINEAPP hLineApp, DWORD dwRegistrationInstance, DWORD dwRequestMode, DWORD bEnable)
+fn	lineReleaseUserUserInfo	dll=tapi32 x86=4	LONG __stdcall lineReleaseUserUserInfo(HCALL hCall)
+fn	lineRemoveFromConference	dll=tapi32 x86=4	LONG __stdcall lineRemoveFromConference(HCALL hCall)
+fn	lineRemoveProvider	dll=tapi32 x86=8	LONG __stdcall lineRemoveProvider(DWORD dwPermanentProviderID, HWND hwndOwner)
+fn	lineSecureCall	dll=tapi32 x86=4	LONG __stdcall lineSecureCall(HCALL hCall)
+fn	lineSendUserUserInfo	dll=tapi32 x86=12	LONG __stdcall lineSendUserUserInfo(HCALL hCall, LPCSTR lpsUserUserInfo, DWORD dwSize)
+fn	lineSetAgentActivity	dll=tapi32 x86=12	LONG __stdcall lineSetAgentActivity(HLINE hLine, DWORD dwAddressID, DWORD dwActivityID)
+fn	lineSetAgentGroup	dll=tapi32 x86=12	LONG __stdcall lineSetAgentGroup(HLINE hLine, DWORD dwAddressID, LPLINEAGENTGROUPLIST lpAgentGroupList)
+fn	lineSetAgentMeasurementPeriod	dll=tapi32 x86=12	LONG __stdcall lineSetAgentMeasurementPeriod(HLINE hLine, HAGENT hAgent, DWORD dwMeasurementPeriod)
+fn	lineSetAgentSessionState	dll=tapi32 x86=16	LONG __stdcall lineSetAgentSessionState(HLINE hLine, HAGENTSESSION hAgentSession, DWORD dwAgentSessionState, DWORD dwNextAgentSessionState)
+fn	lineSetAgentStateEx	dll=tapi32 x86=16	LONG __stdcall lineSetAgentStateEx(HLINE hLine, HAGENT hAgent, DWORD dwAgentState, DWORD dwNextAgentState)
+fn	lineSetAgentState	dll=tapi32 x86=16	LONG __stdcall lineSetAgentState(HLINE hLine, DWORD dwAddressID, DWORD dwAgentState, DWORD dwNextAgentState)
+fn	lineSetAppPriority	dll=tapi32 x86=24	LONG __stdcall lineSetAppPriority(LPCSTR lpszAppFilename, DWORD dwMediaMode, LPLINEEXTENSIONID lpExtensionID, DWORD dwRequestMode, LPCSTR lpszExtensionName, DWORD dwPriority)
+fn	lineSetAppPriorityA	dll=tapi32 x86=24	LONG __stdcall lineSetAppPriorityA(LPCSTR lpszAppFilename, DWORD dwMediaMode, LPLINEEXTENSIONID lpExtensionID, DWORD dwRequestMode, LPCSTR lpszExtensionName, DWORD dwPriority)
+fn	lineSetAppPriorityW	dll=tapi32 x86=24	LONG __stdcall lineSetAppPriorityW(LPCWSTR lpszAppFilename, DWORD dwMediaMode, LPLINEEXTENSIONID lpExtensionID, DWORD dwRequestMode, LPCWSTR lpszExtensionName, DWORD dwPriority)
+fn	lineSetAppSpecific	dll=tapi32 x86=8	LONG __stdcall lineSetAppSpecific(HCALL hCall, DWORD dwAppSpecific)
+fn	lineSetCallData	dll=tapi32 x86=12	LONG __stdcall lineSetCallData(HCALL hCall, LPVOID lpCallData, DWORD dwSize)
+fn	lineSetCallParams	dll=tapi32 x86=20	LONG __stdcall lineSetCallParams(HCALL hCall, DWORD dwBearerMode, DWORD dwMinRate, DWORD dwMaxRate, LPLINEDIALPARAMS const lpDialParams)
+fn	lineSetCallPrivilege	dll=tapi32 x86=8	LONG __stdcall lineSetCallPrivilege(HCALL hCall, DWORD dwCallPrivilege)
+fn	lineSetCallQualityOfService	dll=tapi32 x86=20	LONG __stdcall lineSetCallQualityOfService(HCALL hCall, LPVOID lpSendingFlowspec, DWORD dwSendingFlowspecSize, LPVOID lpReceivingFlowspec, DWORD dwReceivingFlowspecSize)
+fn	lineSetCallTreatment	dll=tapi32 x86=8	LONG __stdcall lineSetCallTreatment(HCALL hCall, DWORD dwTreatment)
+fn	lineSetCurrentLocation	dll=tapi32 x86=8	LONG __stdcall lineSetCurrentLocation(HLINEAPP hLineApp, DWORD dwLocation)
+fn	lineSetDevConfig	dll=tapi32 x86=16	LONG __stdcall lineSetDevConfig(DWORD dwDeviceID, LPVOID const lpDeviceConfig, DWORD dwSize, LPCSTR lpszDeviceClass)
+fn	lineSetDevConfigA	dll=tapi32 x86=16	LONG __stdcall lineSetDevConfigA(DWORD dwDeviceID, LPVOID const lpDeviceConfig, DWORD dwSize, LPCSTR lpszDeviceClass)
+fn	lineSetDevConfigW	dll=tapi32 x86=16	LONG __stdcall lineSetDevConfigW(DWORD dwDeviceID, LPVOID const lpDeviceConfig, DWORD dwSize, LPCWSTR lpszDeviceClass)
+fn	lineSetLineDevStatus	dll=tapi32 x86=12	LONG __stdcall lineSetLineDevStatus(HLINE hLine, DWORD dwStatusToChange, DWORD fStatus)
+fn	lineSetMediaControl	dll=tapi32 x86=48	LONG __stdcall lineSetMediaControl(HLINE hLine, DWORD dwAddressID, HCALL hCall, DWORD dwSelect, LPLINEMEDIACONTROLDIGIT const lpDigitList, DWORD dwDigitNumEntries, LPLINEMEDIACONTROLMEDIA const lpMediaList, DWORD dwMediaNumEntries, LPLINEMEDIACONTROLTONE const lpToneList, DWORD dwToneNumEntries, LPLINEMEDIACONTROLCALLSTATE const lpCallStateList, DWORD dwCallStateNumEntries)
+fn	lineSetMediaMode	dll=tapi32 x86=8	LONG __stdcall lineSetMediaMode(HCALL hCall, DWORD dwMediaModes)
+fn	lineSetQueueMeasurementPeriod	dll=tapi32 x86=12	LONG __stdcall lineSetQueueMeasurementPeriod(HLINE hLine, DWORD dwQueueID, DWORD dwMeasurementPeriod)
+fn	lineSetNumRings	dll=tapi32 x86=12	LONG __stdcall lineSetNumRings(HLINE hLine, DWORD dwAddressID, DWORD dwNumRings)
+fn	lineSetStatusMessages	dll=tapi32 x86=12	LONG __stdcall lineSetStatusMessages(HLINE hLine, DWORD dwLineStates, DWORD dwAddressStates)
+fn	lineSetTerminal	dll=tapi32 x86=28	LONG __stdcall lineSetTerminal(HLINE hLine, DWORD dwAddressID, HCALL hCall, DWORD dwSelect, DWORD dwTerminalModes, DWORD dwTerminalID, DWORD bEnable)
+fn	lineSetTollList	dll=tapi32 x86=16	LONG __stdcall lineSetTollList(HLINEAPP hLineApp, DWORD dwDeviceID, LPCSTR lpszAddressIn, DWORD dwTollListOption)
+fn	lineSetTollListA	dll=tapi32 x86=16	LONG __stdcall lineSetTollListA(HLINEAPP hLineApp, DWORD dwDeviceID, LPCSTR lpszAddressIn, DWORD dwTollListOption)
+fn	lineSetTollListW	dll=tapi32 x86=16	LONG __stdcall lineSetTollListW(HLINEAPP hLineApp, DWORD dwDeviceID, LPCWSTR lpszAddressInW, DWORD dwTollListOption)
+fn	lineSetupConference	dll=tapi32 x86=24	LONG __stdcall lineSetupConference(HCALL hCall, HLINE hLine, LPHCALL lphConfCall, LPHCALL lphConsultCall, DWORD dwNumParties, LPLINECALLPARAMS const lpCallParams)
+fn	lineSetupConferenceA	dll=tapi32 x86=24	LONG __stdcall lineSetupConferenceA(HCALL hCall, HLINE hLine, LPHCALL lphConfCall, LPHCALL lphConsultCall, DWORD dwNumParties, LPLINECALLPARAMS const lpCallParams)
+fn	lineSetupConferenceW	dll=tapi32 x86=24	LONG __stdcall lineSetupConferenceW(HCALL hCall, HLINE hLine, LPHCALL lphConfCall, LPHCALL lphConsultCall, DWORD dwNumParties, LPLINECALLPARAMS const lpCallParams)
+fn	lineSetupTransfer	dll=tapi32 x86=12	LONG __stdcall lineSetupTransfer(HCALL hCall, LPHCALL lphConsultCall, LPLINECALLPARAMS const lpCallParams)
+fn	lineSetupTransferA	dll=tapi32 x86=12	LONG __stdcall lineSetupTransferA(HCALL hCall, LPHCALL lphConsultCall, LPLINECALLPARAMS const lpCallParams)
+fn	lineSetupTransferW	dll=tapi32 x86=12	LONG __stdcall lineSetupTransferW(HCALL hCall, LPHCALL lphConsultCall, LPLINECALLPARAMS const lpCallParams)
+fn	lineShutdown	dll=tapi32 x86=4	LONG __stdcall lineShutdown(HLINEAPP hLineApp)
+fn	lineSwapHold	dll=tapi32 x86=8	LONG __stdcall lineSwapHold(HCALL hActiveCall, HCALL hHeldCall)
+fn	lineTranslateAddress	dll=tapi32 x86=28	LONG __stdcall lineTranslateAddress(HLINEAPP hLineApp, DWORD dwDeviceID, DWORD dwAPIVersion, LPCSTR lpszAddressIn, DWORD dwCard, DWORD dwTranslateOptions, LPLINETRANSLATEOUTPUT lpTranslateOutput)
+fn	lineTranslateAddressA	dll=tapi32 x86=28	LONG __stdcall lineTranslateAddressA(HLINEAPP hLineApp, DWORD dwDeviceID, DWORD dwAPIVersion, LPCSTR lpszAddressIn, DWORD dwCard, DWORD dwTranslateOptions, LPLINETRANSLATEOUTPUT lpTranslateOutput)
+fn	lineTranslateAddressW	dll=tapi32 x86=28	LONG __stdcall lineTranslateAddressW(HLINEAPP hLineApp, DWORD dwDeviceID, DWORD dwAPIVersion, LPCWSTR lpszAddressIn, DWORD dwCard, DWORD dwTranslateOptions, LPLINETRANSLATEOUTPUT lpTranslateOutput)
+fn	lineTranslateDialog	dll=tapi32 x86=20	LONG __stdcall lineTranslateDialog(HLINEAPP hLineApp, DWORD dwDeviceID, DWORD dwAPIVersion, HWND hwndOwner, LPCSTR lpszAddressIn)
+fn	lineTranslateDialogA	dll=tapi32 x86=20	LONG __stdcall lineTranslateDialogA(HLINEAPP hLineApp, DWORD dwDeviceID, DWORD dwAPIVersion, HWND hwndOwner, LPCSTR lpszAddressIn)
+fn	lineTranslateDialogW	dll=tapi32 x86=20	LONG __stdcall lineTranslateDialogW(HLINEAPP hLineApp, DWORD dwDeviceID, DWORD dwAPIVersion, HWND hwndOwner, LPCWSTR lpszAddressIn)
+fn	lineUncompleteCall	dll=tapi32 x86=8	LONG __stdcall lineUncompleteCall(HLINE hLine, DWORD dwCompletionID)
+fn	lineUnhold	dll=tapi32 x86=4	LONG __stdcall lineUnhold(HCALL hCall)
+fn	lineUnpark	dll=tapi32 x86=16	LONG __stdcall lineUnpark(HLINE hLine, DWORD dwAddressID, LPHCALL lphCall, LPCSTR lpszDestAddress)
+fn	lineUnparkA	dll=tapi32 x86=16	LONG __stdcall lineUnparkA(HLINE hLine, DWORD dwAddressID, LPHCALL lphCall, LPCSTR lpszDestAddress)
+fn	lineUnparkW	dll=tapi32 x86=16	LONG __stdcall lineUnparkW(HLINE hLine, DWORD dwAddressID, LPHCALL lphCall, LPCWSTR lpszDestAddress)
+fn	phoneClose	dll=tapi32 x86=4	LONG __stdcall phoneClose(HPHONE hPhone)
+fn	phoneConfigDialog	dll=tapi32 x86=12	LONG __stdcall phoneConfigDialog(DWORD dwDeviceID, HWND hwndOwner, LPCSTR lpszDeviceClass)
+fn	phoneConfigDialogA	dll=tapi32 x86=12	LONG __stdcall phoneConfigDialogA(DWORD dwDeviceID, HWND hwndOwner, LPCSTR lpszDeviceClass)
+fn	phoneConfigDialogW	dll=tapi32 x86=12	LONG __stdcall phoneConfigDialogW(DWORD dwDeviceID, HWND hwndOwner, LPCWSTR lpszDeviceClass)
+fn	phoneDevSpecific	dll=tapi32 x86=12	LONG __stdcall phoneDevSpecific(HPHONE hPhone, LPVOID lpParams, DWORD dwSize)
+fn	phoneGetButtonInfo	dll=tapi32 x86=12	LONG __stdcall phoneGetButtonInfo(HPHONE hPhone, DWORD dwButtonLampID, LPPHONEBUTTONINFO lpButtonInfo)
+fn	phoneGetButtonInfoA	dll=tapi32 x86=12	LONG __stdcall phoneGetButtonInfoA(HPHONE hPhone, DWORD dwButtonLampID, LPPHONEBUTTONINFO lpButtonInfo)
+fn	phoneGetButtonInfoW	dll=tapi32 x86=12	LONG __stdcall phoneGetButtonInfoW(HPHONE hPhone, DWORD dwButtonLampID, LPPHONEBUTTONINFO lpButtonInfo)
+fn	phoneGetData	dll=tapi32 x86=16	LONG __stdcall phoneGetData(HPHONE hPhone, DWORD dwDataID, LPVOID lpData, DWORD dwSize)
+fn	phoneGetDevCaps	dll=tapi32 x86=20	LONG __stdcall phoneGetDevCaps(HPHONEAPP hPhoneApp, DWORD dwDeviceID, DWORD dwAPIVersion, DWORD dwExtVersion, LPPHONECAPS lpPhoneCaps)
+fn	phoneGetDevCapsA	dll=tapi32 x86=20	LONG __stdcall phoneGetDevCapsA(HPHONEAPP hPhoneApp, DWORD dwDeviceID, DWORD dwAPIVersion, DWORD dwExtVersion, LPPHONECAPS lpPhoneCaps)
+fn	phoneGetDevCapsW	dll=tapi32 x86=20	LONG __stdcall phoneGetDevCapsW(HPHONEAPP hPhoneApp, DWORD dwDeviceID, DWORD dwAPIVersion, DWORD dwExtVersion, LPPHONECAPS lpPhoneCaps)
+fn	phoneGetDisplay	dll=tapi32 x86=8	LONG __stdcall phoneGetDisplay(HPHONE hPhone, LPVARSTRING lpDisplay)
+fn	phoneGetGain	dll=tapi32 x86=12	LONG __stdcall phoneGetGain(HPHONE hPhone, DWORD dwHookSwitchDev, LPDWORD lpdwGain)
+fn	phoneGetHookSwitch	dll=tapi32 x86=8	LONG __stdcall phoneGetHookSwitch(HPHONE hPhone, LPDWORD lpdwHookSwitchDevs)
+fn	phoneGetIcon	dll=tapi32 x86=12	LONG __stdcall phoneGetIcon(DWORD dwDeviceID, LPCSTR lpszDeviceClass, LPHICON lphIcon)
+fn	phoneGetIconA	dll=tapi32 x86=12	LONG __stdcall phoneGetIconA(DWORD dwDeviceID, LPCSTR lpszDeviceClass, LPHICON lphIcon)
+fn	phoneGetIconW	dll=tapi32 x86=12	LONG __stdcall phoneGetIconW(DWORD dwDeviceID, LPCWSTR lpszDeviceClass, LPHICON lphIcon)
+fn	phoneGetID	dll=tapi32 x86=12	LONG __stdcall phoneGetID(HPHONE hPhone, LPVARSTRING lpDeviceID, LPCSTR lpszDeviceClass)
+fn	phoneGetIDA	dll=tapi32 x86=12	LONG __stdcall phoneGetIDA(HPHONE hPhone, LPVARSTRING lpDeviceID, LPCSTR lpszDeviceClass)
+fn	phoneGetIDW	dll=tapi32 x86=12	LONG __stdcall phoneGetIDW(HPHONE hPhone, LPVARSTRING lpDeviceID, LPCWSTR lpszDeviceClass)
+fn	phoneGetLamp	dll=tapi32 x86=12	LONG __stdcall phoneGetLamp(HPHONE hPhone, DWORD dwButtonLampID, LPDWORD lpdwLampMode)
+fn	phoneGetMessage	dll=tapi32 x86=12	LONG __stdcall phoneGetMessage(HPHONEAPP hPhoneApp, LPPHONEMESSAGE lpMessage, DWORD dwTimeout)
+fn	phoneGetRing	dll=tapi32 x86=12	LONG __stdcall phoneGetRing(HPHONE hPhone, LPDWORD lpdwRingMode, LPDWORD lpdwVolume)
+fn	phoneGetStatus	dll=tapi32 x86=8	LONG __stdcall phoneGetStatus(HPHONE hPhone, LPPHONESTATUS lpPhoneStatus)
+fn	phoneGetStatusA	dll=tapi32 x86=8	LONG __stdcall phoneGetStatusA(HPHONE hPhone, LPPHONESTATUS lpPhoneStatus)
+fn	phoneGetStatusW	dll=tapi32 x86=8	LONG __stdcall phoneGetStatusW(HPHONE hPhone, LPPHONESTATUS lpPhoneStatus)
+fn	phoneGetStatusMessages	dll=tapi32 x86=16	LONG __stdcall phoneGetStatusMessages(HPHONE hPhone, LPDWORD lpdwPhoneStates, LPDWORD lpdwButtonModes, LPDWORD lpdwButtonStates)
+fn	phoneGetVolume	dll=tapi32 x86=12	LONG __stdcall phoneGetVolume(HPHONE hPhone, DWORD dwHookSwitchDev, LPDWORD lpdwVolume)
+fn	phoneInitialize	dll=tapi32 x86=20	LONG __stdcall phoneInitialize(LPHPHONEAPP lphPhoneApp, HINSTANCE hInstance, PHONECALLBACK lpfnCallback, LPCSTR lpszAppName, LPDWORD lpdwNumDevs)
+fn	phoneInitializeExA	dll=tapi32 x86=28	LONG __stdcall phoneInitializeExA(LPHPHONEAPP lphPhoneApp, HINSTANCE hInstance, PHONECALLBACK lpfnCallback, LPCSTR lpszFriendlyAppName, LPDWORD lpdwNumDevs, LPDWORD lpdwAPIVersion, LPPHONEINITIALIZEEXPARAMS lpPhoneInitializeExParams)
+fn	phoneInitializeExW	dll=tapi32 x86=28	LONG __stdcall phoneInitializeExW(LPHPHONEAPP lphPhoneApp, HINSTANCE hInstance, PHONECALLBACK lpfnCallback, LPCWSTR lpszFriendlyAppName, LPDWORD lpdwNumDevs, LPDWORD lpdwAPIVersion, LPPHONEINITIALIZEEXPARAMS lpPhoneInitializeExParams)
+fn	phoneNegotiateAPIVersion	dll=tapi32 x86=24	LONG __stdcall phoneNegotiateAPIVersion(HPHONEAPP hPhoneApp, DWORD dwDeviceID, DWORD dwAPILowVersion, DWORD dwAPIHighVersion, LPDWORD lpdwAPIVersion, LPPHONEEXTENSIONID lpExtensionID)
+fn	phoneNegotiateExtVersion	dll=tapi32 x86=24	LONG __stdcall phoneNegotiateExtVersion(HPHONEAPP hPhoneApp, DWORD dwDeviceID, DWORD dwAPIVersion, DWORD dwExtLowVersion, DWORD dwExtHighVersion, LPDWORD lpdwExtVersion)
+fn	phoneOpen	dll=tapi32 x86=28	LONG __stdcall phoneOpen(HPHONEAPP hPhoneApp, DWORD dwDeviceID, LPHPHONE lphPhone, DWORD dwAPIVersion, DWORD dwExtVersion, DWORD_PTR dwCallbackInstance, DWORD dwPrivilege)
+fn	phoneSetButtonInfo	dll=tapi32 x86=12	LONG __stdcall phoneSetButtonInfo(HPHONE hPhone, DWORD dwButtonLampID, LPPHONEBUTTONINFO const lpButtonInfo)
+fn	phoneSetButtonInfoA	dll=tapi32 x86=12	LONG __stdcall phoneSetButtonInfoA(HPHONE hPhone, DWORD dwButtonLampID, LPPHONEBUTTONINFO const lpButtonInfo)
+fn	phoneSetButtonInfoW	dll=tapi32 x86=12	LONG __stdcall phoneSetButtonInfoW(HPHONE hPhone, DWORD dwButtonLampID, LPPHONEBUTTONINFO const lpButtonInfo)
+fn	phoneSetData	dll=tapi32 x86=16	LONG __stdcall phoneSetData(HPHONE hPhone, DWORD dwDataID, LPVOID const lpData, DWORD dwSize)
+fn	phoneSetDisplay	dll=tapi32 x86=20	LONG __stdcall phoneSetDisplay(HPHONE hPhone, DWORD dwRow, DWORD dwColumn, LPCSTR lpsDisplay, DWORD dwSize)
+fn	phoneSetGain	dll=tapi32 x86=12	LONG __stdcall phoneSetGain(HPHONE hPhone, DWORD dwHookSwitchDev, DWORD dwGain)
+fn	phoneSetHookSwitch	dll=tapi32 x86=12	LONG __stdcall phoneSetHookSwitch(HPHONE hPhone, DWORD dwHookSwitchDevs, DWORD dwHookSwitchMode)
+fn	phoneSetLamp	dll=tapi32 x86=12	LONG __stdcall phoneSetLamp(HPHONE hPhone, DWORD dwButtonLampID, DWORD dwLampMode)
+fn	phoneSetRing	dll=tapi32 x86=12	LONG __stdcall phoneSetRing(HPHONE hPhone, DWORD dwRingMode, DWORD dwVolume)
+fn	phoneSetStatusMessages	dll=tapi32 x86=16	LONG __stdcall phoneSetStatusMessages(HPHONE hPhone, DWORD dwPhoneStates, DWORD dwButtonModes, DWORD dwButtonStates)
+fn	phoneSetVolume	dll=tapi32 x86=12	LONG __stdcall phoneSetVolume(HPHONE hPhone, DWORD dwHookSwitchDev, DWORD dwVolume)
+fn	phoneShutdown	dll=tapi32 x86=4	LONG __stdcall phoneShutdown(HPHONEAPP hPhoneApp)
+fn	tapiGetLocationInfo	dll=tapi32 x86=8	LONG __stdcall tapiGetLocationInfo(_Out_writes_(8) LPSTR lpszCountryCode, _Out_writes_(8) LPSTR lpszCityCode)
+fn	tapiGetLocationInfoA	dll=tapi32 x86=8	LONG __stdcall tapiGetLocationInfoA(_Out_writes_(8) LPSTR lpszCountryCode, _Out_writes_(8) LPSTR lpszCityCode)
+fn	tapiGetLocationInfoW	dll=tapi32 x86=8	LONG __stdcall tapiGetLocationInfoW(_Out_writes_(8) LPWSTR lpszCountryCodeW, _Out_writes_(8) LPWSTR lpszCityCodeW)
+fn	tapiRequestDrop	dll=tapi32 x86=8	LONG __stdcall tapiRequestDrop(HWND hwnd, WPARAM wRequestID)
+fn	tapiRequestMakeCall	dll=tapi32 x86=16	LONG __stdcall tapiRequestMakeCall(LPCSTR lpszDestAddress, LPCSTR lpszAppName, LPCSTR lpszCalledParty, LPCSTR lpszComment)
+fn	tapiRequestMakeCallA	dll=tapi32 x86=16	LONG __stdcall tapiRequestMakeCallA(LPCSTR lpszDestAddress, LPCSTR lpszAppName, LPCSTR lpszCalledParty, LPCSTR lpszComment)
+fn	tapiRequestMakeCallW	dll=tapi32 x86=16	LONG __stdcall tapiRequestMakeCallW(LPCWSTR lpszDestAddress, LPCWSTR lpszAppName, LPCWSTR lpszCalledParty, LPCWSTR lpszComment)
+fn	tapiRequestMediaCall	dll=tapi32 x86=40	LONG __stdcall tapiRequestMediaCall(HWND hwnd, WPARAM wRequestID, LPCSTR lpszDeviceClass, LPCSTR lpDeviceID, DWORD dwSize, DWORD dwSecure, LPCSTR lpszDestAddress, LPCSTR lpszAppName, LPCSTR lpszCalledParty, LPCSTR lpszComment)
+fn	tapiRequestMediaCallA	dll=tapi32 x86=40	LONG __stdcall tapiRequestMediaCallA(HWND hwnd, WPARAM wRequestID, LPCSTR lpszDeviceClass, LPCSTR lpDeviceID, DWORD dwSize, DWORD dwSecure, LPCSTR lpszDestAddress, LPCSTR lpszAppName, LPCSTR lpszCalledParty, LPCSTR lpszComment)
+fn	tapiRequestMediaCallW	dll=tapi32 x86=40	LONG __stdcall tapiRequestMediaCallW(HWND hwnd, WPARAM wRequestID, LPCWSTR lpszDeviceClass, LPCWSTR lpDeviceID, DWORD dwSize, DWORD dwSecure, LPCWSTR lpszDestAddress, LPCWSTR lpszAppName, LPCWSTR lpszCalledParty, LPCWSTR lpszComment)
+type	HCALL		typedef DWORD HCALL
+type	LPHCALL		typedef HCALL *LPHCALL
+type	HLINE		typedef DWORD HLINE
+type	LPHLINE		typedef HLINE *LPHLINE
+type	HPHONE		typedef DWORD HPHONE
+type	LPHPHONE		typedef HPHONE *LPHPHONE
+type	HLINEAPP		typedef DWORD HLINEAPP
+type	LPHLINEAPP		typedef HLINEAPP *LPHLINEAPP
+type	HPHONEAPP		typedef DWORD HPHONEAPP
+type	LPHPHONEAPP		typedef HPHONEAPP *LPHPHONEAPP
+type	HAGENTSESSION		typedef DWORD HAGENTSESSION
+type	LPHAGENTSESSION		typedef HAGENTSESSION *LPHAGENTSESSION
+type	HAGENT		typedef DWORD HAGENT
+type	LPHAGENT		typedef HAGENT *LPHAGENT
+type	LPHICON		typedef HICON *LPHICON
+type	LINECALLBACK		typedef void(__stdcall *LINECALLBACK)(DWORD hDevice, DWORD dwMessage, DWORD_PTR dwInstance, DWORD_PTR dwParam1, DWORD_PTR dwParam2, DWORD_PTR dwParam3)
+type	PHONECALLBACK		typedef void(__stdcall *PHONECALLBACK)(DWORD hDevice, DWORD dwMessage, DWORD_PTR dwInstance, DWORD_PTR dwParam1, DWORD_PTR dwParam2, DWORD_PTR dwParam3)
+type	LINEADDRESSCAPS,LPLINEADDRESSCAPS	pack=1	typedef struct lineaddresscaps_tag { DWORD dwTotalSize; DWORD dwNeededSize; DWORD dwUsedSize; DWORD dwLineDeviceID; DWORD dwAddressSize; DWORD dwAddressOffset; DWORD dwDevSpecificSize; DWORD dwDevSpecificOffset; DWORD dwAddressSharing; DWORD dwAddressStates; DWORD dwCallInfoStates; DWORD dwCallerIDFlags; DWORD dwCalledIDFlags; DWORD dwConnectedIDFlags; DWORD dwRedirectionIDFlags; DWORD dwRedirectingIDFlags; DWORD dwCallStates; DWORD dwDialToneModes; DWORD dwBusyModes; DWORD dwSpecialInfo; DWORD dwDisconnectModes; DWORD dwMaxNumActiveCalls; DWORD dwMaxNumOnHoldCalls; DWORD dwMaxNumOnHoldPendingCalls; DWORD dwMaxNumConference; DWORD dwMaxNumTransConf; DWORD dwAddrCapFlags; DWORD dwCallFeatures; DWORD dwRemoveFromConfCaps; DWORD dwRemoveFromConfState; DWORD dwTransferModes; DWORD dwParkModes; DWORD dwForwardModes; DWORD dwMaxForwardEntries; DWORD dwMaxSpecificEntries; DWORD dwMinFwdNumRings; DWORD dwMaxFwdNumRings; DWORD dwMaxCallCompletions; DWORD dwCallCompletionConds; DWORD dwCallCompletionModes; DWORD dwNumCompletionMessages; DWORD dwCompletionMsgTextEntrySize; DWORD dwCompletionMsgTextSize; DWORD dwCompletionMsgTextOffset; DWORD dwAddressFeatures; DWORD dwPredictiveAutoTransferStates; DWORD dwNumCallTreatments; DWORD dwCallTreatmentListSize; DWORD dwCallTreatmentListOffset; DWORD dwDeviceClassesSize; DWORD dwDeviceClassesOffset; DWORD dwMaxCallDataSize; DWORD dwCallFeatures2; DWORD dwMaxNoAnswerTimeout; DWORD dwConnectedModes; DWORD dwOfferingModes; DWORD dwAvailableMediaModes; } LINEADDRESSCAPS, *LPLINEADDRESSCAPS
+type	LINEADDRESSSTATUS,LPLINEADDRESSSTATUS	pack=1	typedef struct lineaddressstatus_tag { DWORD dwTotalSize; DWORD dwNeededSize; DWORD dwUsedSize; DWORD dwNumInUse; DWORD dwNumActiveCalls; DWORD dwNumOnHoldCalls; DWORD dwNumOnHoldPendCalls; DWORD dwAddressFeatures; DWORD dwNumRingsNoAnswer; DWORD dwForwardNumEntries; DWORD dwForwardSize; DWORD dwForwardOffset; DWORD dwTerminalModesSize; DWORD dwTerminalModesOffset; DWORD dwDevSpecificSize; DWORD dwDevSpecificOffset; } LINEADDRESSSTATUS, *LPLINEADDRESSSTATUS
+type	LINEAGENTACTIVITYLIST,LPLINEAGENTACTIVITYLIST	pack=1	typedef struct lineagentactivitylist_tag { DWORD dwTotalSize; DWORD dwNeededSize; DWORD dwUsedSize; DWORD dwNumEntries; DWORD dwListSize; DWORD dwListOffset; } LINEAGENTACTIVITYLIST, *LPLINEAGENTACTIVITYLIST
+type	LINEAGENTCAPS,LPLINEAGENTCAPS	pack=1	typedef struct lineagentcaps_tag { DWORD dwTotalSize; DWORD dwNeededSize; DWORD dwUsedSize; DWORD dwAgentHandlerInfoSize; DWORD dwAgentHandlerInfoOffset; DWORD dwCapsVersion; DWORD dwFeatures; DWORD dwStates; DWORD dwNextStates; DWORD dwMaxNumGroupEntries; DWORD dwAgentStatusMessages; DWORD dwNumAgentExtensionIDs; DWORD dwAgentExtensionIDListSize; DWORD dwAgentExtensionIDListOffset; GUID ProxyGUID; } LINEAGENTCAPS, *LPLINEAGENTCAPS
+type	LINEAGENTGROUPLIST,LPLINEAGENTGROUPLIST	pack=1	typedef struct lineagentgrouplist_tag { DWORD dwTotalSize; DWORD dwNeededSize; DWORD dwUsedSize; DWORD dwNumEntries; DWORD dwListSize; DWORD dwListOffset; } LINEAGENTGROUPLIST, *LPLINEAGENTGROUPLIST
+type	LINEAGENTSTATUS,LPLINEAGENTSTATUS	pack=1	typedef struct lineagentstatus_tag { DWORD dwTotalSize; DWORD dwNeededSize; DWORD dwUsedSize; DWORD dwNumEntries; DWORD dwGroupListSize; DWORD dwGroupListOffset; DWORD dwState; DWORD dwNextState; DWORD dwActivityID; DWORD dwActivitySize; DWORD dwActivityOffset; DWORD dwAgentFeatures; DWORD dwValidStates; DWORD dwValidNextStates; } LINEAGENTSTATUS, *LPLINEAGENTSTATUS
+type	LINEAGENTINFO,LPLINEAGENTINFO	pack=1	typedef struct lineagentinfo_tag { DWORD dwTotalSize; DWORD dwNeededSize; DWORD dwUsedSize; DWORD dwAgentState; DWORD dwNextAgentState; DWORD dwMeasurementPeriod; CURRENCY cyOverallCallRate; DWORD dwNumberOfACDCalls; DWORD dwNumberOfIncomingCalls; DWORD dwNumberOfOutgoingCalls; DWORD dwTotalACDTalkTime; DWORD dwTotalACDCallTime; DWORD dwTotalACDWrapUpTime; } LINEAGENTINFO, *LPLINEAGENTINFO
+type	LINEAGENTSESSIONLIST,LPLINEAGENTSESSIONLIST	pack=1	typedef struct lineagentsessionlist_tag { DWORD dwTotalSize; DWORD dwNeededSize; DWORD dwUsedSize; DWORD dwNumEntries; DWORD dwListSize; DWORD dwListOffset; } LINEAGENTSESSIONLIST, *LPLINEAGENTSESSIONLIST
+type	LINEAGENTSESSIONINFO,LPLINEAGENTSESSIONINFO	pack=1	typedef struct lineagentsessioninfo_tag { DWORD dwTotalSize; DWORD dwNeededSize; DWORD dwUsedSize; DWORD dwAgentSessionState; DWORD dwNextAgentSessionState; DATE dateSessionStartTime; DWORD dwSessionDuration; DWORD dwNumberOfCalls; DWORD dwTotalTalkTime; DWORD dwAverageTalkTime; DWORD dwTotalCallTime; DWORD dwAverageCallTime; DWORD dwTotalWrapUpTime; DWORD dwAverageWrapUpTime; CURRENCY cyACDCallRate; DWORD dwLongestTimeToAnswer; DWORD dwAverageTimeToAnswer; } LINEAGENTSESSIONINFO, *LPLINEAGENTSESSIONINFO
+type	LINEQUEUELIST,LPLINEQUEUELIST	pack=1	typedef struct linequeuelist_tag { DWORD dwTotalSize; DWORD dwNeededSize; DWORD dwUsedSize; DWORD dwNumEntries; DWORD dwListSize; DWORD dwListOffset; } LINEQUEUELIST, *LPLINEQUEUELIST
+type	LINEQUEUEINFO,LPLINEQUEUEINFO	pack=1	typedef struct linequeueinfo_tag { DWORD dwTotalSize; DWORD dwNeededSize; DWORD dwUsedSize; DWORD dwMeasurementPeriod; DWORD dwTotalCallsQueued; DWORD dwCurrentCallsQueued; DWORD dwTotalCallsAbandoned; DWORD dwTotalCallsFlowedIn; DWORD dwTotalCallsFlowedOut; DWORD dwLongestEverWaitTime; DWORD dwCurrentLongestWaitTime; DWORD dwAverageWaitTime; DWORD dwFinalDisposition; } LINEQUEUEINFO, *LPLINEQUEUEINFO
+type	LINEPROXYREQUESTLIST,LPLINEPROXYREQUESTLIST	pack=1	typedef struct lineproxyrequestlist_tag { DWORD dwTotalSize; DWORD dwNeededSize; DWORD dwUsedSize; DWORD dwNumEntries; DWORD dwListSize; DWORD dwListOffset; } LINEPROXYREQUESTLIST, *LPLINEPROXYREQUESTLIST
+type	LINEDIALPARAMS,LPLINEDIALPARAMS	pack=1	typedef struct linedialparams_tag { DWORD dwDialPause; DWORD dwDialSpeed; DWORD dwDigitDuration; DWORD dwWaitForDialtone; } LINEDIALPARAMS, *LPLINEDIALPARAMS
+type	LINECALLINFO,LPLINECALLINFO	pack=1	typedef struct linecallinfo_tag { DWORD dwTotalSize; DWORD dwNeededSize; DWORD dwUsedSize; HLINE hLine; DWORD dwLineDeviceID; DWORD dwAddressID; DWORD dwBearerMode; DWORD dwRate; DWORD dwMediaMode; DWORD dwAppSpecific; DWORD dwCallID; DWORD dwRelatedCallID; DWORD dwCallParamFlags; DWORD dwCallStates; DWORD dwMonitorDigitModes; DWORD dwMonitorMediaModes; LINEDIALPARAMS DialParams; DWORD dwOrigin; DWORD dwReason; DWORD dwCompletionID; DWORD dwNumOwners; DWORD dwNumMonitors; DWORD dwCountryCode; DWORD dwTrunk; DWORD dwCallerIDFlags; DWORD dwCallerIDSize; DWORD dwCallerIDOffset; DWORD dwCallerIDNameSize; DWORD dwCallerIDNameOffset; DWORD dwCalledIDFlags; DWORD dwCalledIDSize; DWORD dwCalledIDOffset; DWORD dwCalledIDNameSize; DWORD dwCalledIDNameOffset; DWORD dwConnectedIDFlags; DWORD dwConnectedIDSize; DWORD dwConnectedIDOffset; DWORD dwConnectedIDNameSize; DWORD dwConnectedIDNameOffset; DWORD dwRedirectionIDFlags; DWORD dwRedirectionIDSize; DWORD dwRedirectionIDOffset; DWORD dwRedirectionIDNameSize; DWORD dwRedirectionIDNameOffset; DWORD dwRedirectingIDFlags; DWORD dwRedirectingIDSize; DWORD dwRedirectingIDOffset; DWORD dwRedirectingIDNameSize; DWORD dwRedirectingIDNameOffset; DWORD dwAppNameSize; DWORD dwAppNameOffset; DWORD dwDisplayableAddressSize; DWORD dwDisplayableAddressOffset; DWORD dwCalledPartySize; DWORD dwCalledPartyOffset; DWORD dwCommentSize; DWORD dwCommentOffset; DWORD dwDisplaySize; DWORD dwDisplayOffset; DWORD dwUserUserInfoSize; DWORD dwUserUserInfoOffset; DWORD dwHighLevelCompSize; DWORD dwHighLevelCompOffset; DWORD dwLowLevelCompSize; DWORD dwLowLevelCompOffset; DWORD dwChargingInfoSize; DWORD dwChargingInfoOffset; DWORD dwTerminalModesSize; DWORD dwTerminalModesOffset; DWORD dwDevSpecificSize; DWORD dwDevSpecificOffset; DWORD dwCallTreatment; DWORD dwCallDataSize; DWORD dwCallDataOffset; DWORD dwSendingFlowspecSize; DWORD dwSendingFlowspecOffset; DWORD dwReceivingFlowspecSize; DWORD dwReceivingFlowspecOffset; DWORD dwCallerIDAddressType; DWORD dwCalledIDAddressType; DWORD dwConnectedIDAddressType; DWORD dwRedirectionIDAddressType; DWORD dwRedirectingIDAddressType; } LINECALLINFO, *LPLINECALLINFO
+type	LINECALLLIST,LPLINECALLLIST	pack=1	typedef struct linecalllist_tag { DWORD dwTotalSize; DWORD dwNeededSize; DWORD dwUsedSize; DWORD dwCallsNumEntries; DWORD dwCallsSize; DWORD dwCallsOffset; } LINECALLLIST, *LPLINECALLLIST
+type	LINECALLPARAMS,LPLINECALLPARAMS	pack=1	typedef struct linecallparams_tag { DWORD dwTotalSize; DWORD dwBearerMode; DWORD dwMinRate; DWORD dwMaxRate; DWORD dwMediaMode; DWORD dwCallParamFlags; DWORD dwAddressMode; DWORD dwAddressID; LINEDIALPARAMS DialParams; DWORD dwOrigAddressSize; DWORD dwOrigAddressOffset; DWORD dwDisplayableAddressSize; DWORD dwDisplayableAddressOffset; DWORD dwCalledPartySize; DWORD dwCalledPartyOffset; DWORD dwCommentSize; DWORD dwCommentOffset; DWORD dwUserUserInfoSize; DWORD dwUserUserInfoOffset; DWORD dwHighLevelCompSize; DWORD dwHighLevelCompOffset; DWORD dwLowLevelCompSize; DWORD dwLowLevelCompOffset; DWORD dwDevSpecificSize; DWORD dwDevSpecificOffset; DWORD dwPredictiveAutoTransferStates; DWORD dwTargetAddressSize; DWORD dwTargetAddressOffset; DWORD dwSendingFlowspecSize; DWORD dwSendingFlowspecOffset; DWORD dwReceivingFlowspecSize; DWORD dwReceivingFlowspecOffset; DWORD dwDeviceClassSize; DWORD dwDeviceClassOffset; DWORD dwDeviceConfigSize; DWORD dwDeviceConfigOffset; DWORD dwCallDataSize; DWORD dwCallDataOffset; DWORD dwNoAnswerTimeout; DWORD dwCallingPartyIDSize; DWORD dwCallingPartyIDOffset; DWORD dwAddressType; } LINECALLPARAMS, *LPLINECALLPARAMS
+type	LINECALLSTATUS,LPLINECALLSTATUS	pack=1	typedef struct linecallstatus_tag { DWORD dwTotalSize; DWORD dwNeededSize; DWORD dwUsedSize; DWORD dwCallState; DWORD dwCallStateMode; DWORD dwCallPrivilege; DWORD dwCallFeatures; DWORD dwDevSpecificSize; DWORD dwDevSpecificOffset; DWORD dwCallFeatures2; SYSTEMTIME tStateEntryTime; } LINECALLSTATUS, *LPLINECALLSTATUS
+type	LINECOUNTRYLIST,LPLINECOUNTRYLIST	pack=1	typedef struct linecountrylist_tag { DWORD dwTotalSize; DWORD dwNeededSize; DWORD dwUsedSize; DWORD dwNumCountries; DWORD dwCountryListSize; DWORD dwCountryListOffset; } LINECOUNTRYLIST, *LPLINECOUNTRYLIST
+type	LINEDEVCAPS,LPLINEDEVCAPS	pack=1	typedef struct linedevcaps_tag { DWORD dwTotalSize; DWORD dwNeededSize; DWORD dwUsedSize; DWORD dwProviderInfoSize; DWORD dwProviderInfoOffset; DWORD dwSwitchInfoSize; DWORD dwSwitchInfoOffset; DWORD dwPermanentLineID; DWORD dwLineNameSize; DWORD dwLineNameOffset; DWORD dwStringFormat; DWORD dwAddressModes; DWORD dwNumAddresses; DWORD dwBearerModes; DWORD dwMaxRate; DWORD dwMediaModes; DWORD dwGenerateToneModes; DWORD dwGenerateToneMaxNumFreq; DWORD dwGenerateDigitModes; DWORD dwMonitorToneMaxNumFreq; DWORD dwMonitorToneMaxNumEntries; DWORD dwMonitorDigitModes; DWORD dwGatherDigitsMinTimeout; DWORD dwGatherDigitsMaxTimeout; DWORD dwMedCtlDigitMaxListSize; DWORD dwMedCtlMediaMaxListSize; DWORD dwMedCtlToneMaxListSize; DWORD dwMedCtlCallStateMaxListSize; DWORD dwDevCapFlags; DWORD dwMaxNumActiveCalls; DWORD dwAnswerMode; DWORD dwRingModes; DWORD dwLineStates; DWORD dwUUIAcceptSize; DWORD dwUUIAnswerSize; DWORD dwUUIMakeCallSize; DWORD dwUUIDropSize; DWORD dwUUISendUserUserInfoSize; DWORD dwUUICallInfoSize; LINEDIALPARAMS MinDialParams; LINEDIALPARAMS MaxDialParams; LINEDIALPARAMS DefaultDialParams; DWORD dwNumTerminals; DWORD dwTerminalCapsSize; DWORD dwTerminalCapsOffset; DWORD dwTerminalTextEntrySize; DWORD dwTerminalTextSize; DWORD dwTerminalTextOffset; DWORD dwDevSpecificSize; DWORD dwDevSpecificOffset; DWORD dwLineFeatures; DWORD dwSettableDevStatus; DWORD dwDeviceClassesSize; DWORD dwDeviceClassesOffset; GUID PermanentLineGuid; DWORD dwAddressTypes; GUID ProtocolGuid; DWORD dwAvailableTracking; } LINEDEVCAPS, *LPLINEDEVCAPS
+type	LINEDEVSTATUS,LPLINEDEVSTATUS	pack=1	typedef struct linedevstatus_tag { DWORD dwTotalSize; DWORD dwNeededSize; DWORD dwUsedSize; DWORD dwNumOpens; DWORD dwOpenMediaModes; DWORD dwNumActiveCalls; DWORD dwNumOnHoldCalls; DWORD dwNumOnHoldPendCalls; DWORD dwLineFeatures; DWORD dwNumCallCompletions; DWORD dwRingMode; DWORD dwSignalLevel; DWORD dwBatteryLevel; DWORD dwRoamMode; DWORD dwDevStatusFlags; DWORD dwTerminalModesSize; DWORD dwTerminalModesOffset; DWORD dwDevSpecificSize; DWORD dwDevSpecificOffset; DWORD dwAvailableMediaModes; DWORD dwAppInfoSize; DWORD dwAppInfoOffset; } LINEDEVSTATUS, *LPLINEDEVSTATUS
+type	LINEEXTENSIONID,LPLINEEXTENSIONID	pack=1	typedef struct lineextensionid_tag { DWORD dwExtensionID0; DWORD dwExtensionID1; DWORD dwExtensionID2; DWORD dwExtensionID3; } LINEEXTENSIONID, *LPLINEEXTENSIONID
+type	LINEFORWARD,LPLINEFORWARD	pack=1	typedef struct lineforward_tag { DWORD dwForwardMode; DWORD dwCallerAddressSize; DWORD dwCallerAddressOffset; DWORD dwDestCountryCode; DWORD dwDestAddressSize; DWORD dwDestAddressOffset; DWORD dwCallerAddressType; DWORD dwDestAddressType; } LINEFORWARD, *LPLINEFORWARD
+type	LINEFORWARDLIST,LPLINEFORWARDLIST	pack=1	typedef struct lineforwardlist_tag { DWORD dwTotalSize; DWORD dwNumEntries; LINEFORWARD ForwardList[1]; } LINEFORWARDLIST, *LPLINEFORWARDLIST
+type	LINEGENERATETONE,LPLINEGENERATETONE	pack=1	typedef struct linegeneratetone_tag { DWORD dwFrequency; DWORD dwCadenceOn; DWORD dwCadenceOff; DWORD dwVolume; } LINEGENERATETONE, *LPLINEGENERATETONE
+type	LINEINITIALIZEEXPARAMS,LPLINEINITIALIZEEXPARAMS	pack=1	typedef struct lineinitializeexparams_tag { DWORD dwTotalSize; DWORD dwNeededSize; DWORD dwUsedSize; DWORD dwOptions; union { HANDLE hEvent; HANDLE hCompletionPort; } Handles; DWORD dwCompletionKey; } LINEINITIALIZEEXPARAMS, *LPLINEINITIALIZEEXPARAMS
+type	LINEMEDIACONTROLCALLSTATE,LPLINEMEDIACONTROLCALLSTATE	pack=1	typedef struct linemediacontrolcallstate_tag { DWORD dwCallStates; DWORD dwMediaControl; } LINEMEDIACONTROLCALLSTATE, *LPLINEMEDIACONTROLCALLSTATE
+type	LINEMEDIACONTROLDIGIT,LPLINEMEDIACONTROLDIGIT	pack=1	typedef struct linemediacontroldigit_tag { DWORD dwDigit; DWORD dwDigitModes; DWORD dwMediaControl; } LINEMEDIACONTROLDIGIT, *LPLINEMEDIACONTROLDIGIT
+type	LINEMEDIACONTROLMEDIA,LPLINEMEDIACONTROLMEDIA	pack=1	typedef struct linemediacontrolmedia_tag { DWORD dwMediaModes; DWORD dwDuration; DWORD dwMediaControl; } LINEMEDIACONTROLMEDIA, *LPLINEMEDIACONTROLMEDIA
+type	LINEMEDIACONTROLTONE,LPLINEMEDIACONTROLTONE	pack=1	typedef struct linemediacontroltone_tag { DWORD dwAppSpecific; DWORD dwDuration; DWORD dwFrequency1; DWORD dwFrequency2; DWORD dwFrequency3; DWORD dwMediaControl; } LINEMEDIACONTROLTONE, *LPLINEMEDIACONTROLTONE
+type	LINEMESSAGE,LPLINEMESSAGE	pack=1	typedef struct linemessage_tag { DWORD hDevice; DWORD dwMessageID; DWORD_PTR dwCallbackInstance; DWORD_PTR dwParam1; DWORD_PTR dwParam2; DWORD_PTR dwParam3; } LINEMESSAGE, *LPLINEMESSAGE
+type	LINEMONITORTONE,LPLINEMONITORTONE	pack=1	typedef struct linemonitortone_tag { DWORD dwAppSpecific; DWORD dwDuration; DWORD dwFrequency1; DWORD dwFrequency2; DWORD dwFrequency3; } LINEMONITORTONE, *LPLINEMONITORTONE
+type	LINEPROVIDERLIST,LPLINEPROVIDERLIST	pack=1	typedef struct lineproviderlist_tag { DWORD dwTotalSize; DWORD dwNeededSize; DWORD dwUsedSize; DWORD dwNumProviders; DWORD dwProviderListSize; DWORD dwProviderListOffset; } LINEPROVIDERLIST, *LPLINEPROVIDERLIST
+type	LINEPROXYREQUEST,LPLINEPROXYREQUEST	pack=1	typedef struct lineproxyrequest_tag { DWORD dwSize; DWORD dwClientMachineNameSize; DWORD dwClientMachineNameOffset; DWORD dwClientUserNameSize; DWORD dwClientUserNameOffset; DWORD dwClientAppAPIVersion; DWORD dwRequestType; union { struct { DWORD dwAddressID; LINEAGENTGROUPLIST GroupList; } SetAgentGroup; struct { DWORD dwAddressID; DWORD dwAgentState; DWORD dwNextAgentState; } SetAgentState; struct { DWORD dwAddressID; DWORD dwActivityID; } SetAgentActivity; struct { DWORD dwAddressID; LINEAGENTCAPS AgentCaps; } GetAgentCaps; struct { DWORD dwAddressID; LINEAGENTSTATUS AgentStatus; } GetAgentStatus; struct { DWORD dwAddressID; DWORD dwAgentExtensionIDIndex; DWORD dwSize; BYTE Params[1]; } AgentSpecific; struct { DWORD dwAddressID; LINEAGENTACTIVITYLIST ActivityList; } GetAgentActivityList; struct { DWORD dwAddressID; LINEAGENTGROUPLIST GroupList; } GetAgentGroupList; struct { HAGENT hAgent; DWORD dwAgentIDSize; DWORD dwAgentIDOffset; DWORD dwAgentPINSize; DWORD dwAgentPINOffset; } CreateAgent; struct { HAGENT hAgent; DWORD dwAgentState; DWORD dwNextAgentState; } SetAgentStateEx; struct { HAGENT hAgent; DWORD dwMeasurementPeriod; } SetAgentMeasurementPeriod; struct { HAGENT hAgent; LINEAGENTINFO AgentInfo; } GetAgentInfo; struct { HAGENTSESSION hAgentSession; DWORD dwAgentPINSize; DWORD dwAgentPINOffset; HAGENT hAgent; GUID GroupID; DWORD dwWorkingAddressID; } CreateAgentSession; struct { HAGENT hAgent; LINEAGENTSESSIONLIST SessionList; } GetAgentSessionList; struct { HAGENTSESSION hAgentSession; LINEAGENTSESSIONINFO SessionInfo; } GetAgentSessionInfo; struct { HAGENTSESSION hAgentSession; DWORD dwAgentSessionState; DWORD dwNextAgentSessionState; } SetAgentSessionState; struct { GUID GroupID; LINEQUEUELIST QueueList; } GetQueueList; struct { DWORD dwQueueID; DWORD dwMeasurementPeriod; } SetQueueMeasurementPeriod; struct { DWORD dwQueueID; LINEQUEUEINFO QueueInfo; } GetQueueInfo; struct { LINEAGENTGROUPLIST GroupList; } GetGroupList; }; } LINEPROXYREQUEST, *LPLINEPROXYREQUEST
+type	LINETRANSLATECAPS,LPLINETRANSLATECAPS	pack=1	typedef struct linetranslatecaps_tag { DWORD dwTotalSize; DWORD dwNeededSize; DWORD dwUsedSize; DWORD dwNumLocations; DWORD dwLocationListSize; DWORD dwLocationListOffset; DWORD dwCurrentLocationID; DWORD dwNumCards; DWORD dwCardListSize; DWORD dwCardListOffset; DWORD dwCurrentPreferredCardID; } LINETRANSLATECAPS, *LPLINETRANSLATECAPS
+type	LINETRANSLATEOUTPUT,LPLINETRANSLATEOUTPUT	pack=1	typedef struct linetranslateoutput_tag { DWORD dwTotalSize; DWORD dwNeededSize; DWORD dwUsedSize; DWORD dwDialableStringSize; DWORD dwDialableStringOffset; DWORD dwDisplayableStringSize; DWORD dwDisplayableStringOffset; DWORD dwCurrentCountry; DWORD dwDestCountry; DWORD dwTranslateResults; } LINETRANSLATEOUTPUT, *LPLINETRANSLATEOUTPUT
+type	PHONEBUTTONINFO,LPPHONEBUTTONINFO	pack=1	typedef struct phonebuttoninfo_tag { DWORD dwTotalSize; DWORD dwNeededSize; DWORD dwUsedSize; DWORD dwButtonMode; DWORD dwButtonFunction; DWORD dwButtonTextSize; DWORD dwButtonTextOffset; DWORD dwDevSpecificSize; DWORD dwDevSpecificOffset; DWORD dwButtonState; } PHONEBUTTONINFO, *LPPHONEBUTTONINFO
+type	PHONECAPS,LPPHONECAPS	pack=1	typedef struct phonecaps_tag { DWORD dwTotalSize; DWORD dwNeededSize; DWORD dwUsedSize; DWORD dwProviderInfoSize; DWORD dwProviderInfoOffset; DWORD dwPhoneInfoSize; DWORD dwPhoneInfoOffset; DWORD dwPermanentPhoneID; DWORD dwPhoneNameSize; DWORD dwPhoneNameOffset; DWORD dwStringFormat; DWORD dwPhoneStates; DWORD dwHookSwitchDevs; DWORD dwHandsetHookSwitchModes; DWORD dwSpeakerHookSwitchModes; DWORD dwHeadsetHookSwitchModes; DWORD dwVolumeFlags; DWORD dwGainFlags; DWORD dwDisplayNumRows; DWORD dwDisplayNumColumns; DWORD dwNumRingModes; DWORD dwNumButtonLamps; DWORD dwButtonModesSize; DWORD dwButtonModesOffset; DWORD dwButtonFunctionsSize; DWORD dwButtonFunctionsOffset; DWORD dwLampModesSize; DWORD dwLampModesOffset; DWORD dwNumSetData; DWORD dwSetDataSize; DWORD dwSetDataOffset; DWORD dwNumGetData; DWORD dwGetDataSize; DWORD dwGetDataOffset; DWORD dwDevSpecificSize; DWORD dwDevSpecificOffset; DWORD dwDeviceClassesSize; DWORD dwDeviceClassesOffset; DWORD dwPhoneFeatures; DWORD dwSettableHandsetHookSwitchModes; DWORD dwSettableSpeakerHookSwitchModes; DWORD dwSettableHeadsetHookSwitchModes; DWORD dwMonitoredHandsetHookSwitchModes; DWORD dwMonitoredSpeakerHookSwitchModes; DWORD dwMonitoredHeadsetHookSwitchModes; GUID PermanentPhoneGuid; } PHONECAPS, *LPPHONECAPS
+type	PHONEEXTENSIONID,LPPHONEEXTENSIONID	pack=1	typedef struct phoneextensionid_tag { DWORD dwExtensionID0; DWORD dwExtensionID1; DWORD dwExtensionID2; DWORD dwExtensionID3; } PHONEEXTENSIONID, *LPPHONEEXTENSIONID
+type	PHONEINITIALIZEEXPARAMS,LPPHONEINITIALIZEEXPARAMS	pack=1	typedef struct phoneinitializeexparams_tag { DWORD dwTotalSize; DWORD dwNeededSize; DWORD dwUsedSize; DWORD dwOptions; union { HANDLE hEvent; HANDLE hCompletionPort; } Handles; DWORD dwCompletionKey; } PHONEINITIALIZEEXPARAMS, *LPPHONEINITIALIZEEXPARAMS
+type	PHONEMESSAGE,LPPHONEMESSAGE	pack=1	typedef struct phonemessage_tag { DWORD hDevice; DWORD dwMessageID; DWORD_PTR dwCallbackInstance; DWORD_PTR dwParam1; DWORD_PTR dwParam2; DWORD_PTR dwParam3; } PHONEMESSAGE, *LPPHONEMESSAGE
+type	PHONESTATUS,LPPHONESTATUS	pack=1	typedef struct phonestatus_tag { DWORD dwTotalSize; DWORD dwNeededSize; DWORD dwUsedSize; DWORD dwStatusFlags; DWORD dwNumOwners; DWORD dwNumMonitors; DWORD dwRingMode; DWORD dwRingVolume; DWORD dwHandsetHookSwitchMode; DWORD dwHandsetVolume; DWORD dwHandsetGain; DWORD dwSpeakerHookSwitchMode; DWORD dwSpeakerVolume; DWORD dwSpeakerGain; DWORD dwHeadsetHookSwitchMode; DWORD dwHeadsetVolume; DWORD dwHeadsetGain; DWORD dwDisplaySize; DWORD dwDisplayOffset; DWORD dwLampModesSize; DWORD dwLampModesOffset; DWORD dwOwnerNameSize; DWORD dwOwnerNameOffset; DWORD dwDevSpecificSize; DWORD dwDevSpecificOffset; DWORD dwPhoneFeatures; } PHONESTATUS, *LPPHONESTATUS
+type	VARSTRING,LPVARSTRING	pack=1	typedef struct varstring_tag { DWORD dwTotalSize; DWORD dwNeededSize; DWORD dwUsedSize; DWORD dwStringFormat; DWORD dwStringSize; DWORD dwStringOffset; } VARSTRING, *LPVARSTRING
+const	LINE_ADDRESSSTATE	0
+const	LINE_CALLINFO	1
+const	LINE_CALLSTATE	2
+const	LINE_CLOSE	3
+const	LINE_DEVSPECIFIC	4
+const	LINE_DEVSPECIFICFEATURE	5
+const	LINE_GATHERDIGITS	6
+const	LINE_GENERATE	7
+const	LINE_LINEDEVSTATE	8
+const	LINE_MONITORDIGITS	9
+const	LINE_MONITORMEDIA	10
+const	LINE_MONITORTONE	11
+const	LINE_REPLY	12
+const	LINE_REQUEST	13
+const	PHONE_BUTTON	14
+const	PHONE_CLOSE	15
+const	PHONE_DEVSPECIFIC	16
+const	PHONE_REPLY	17
+const	PHONE_STATE	18
+const	LINE_CREATE	19
+const	PHONE_CREATE	20
+const	LINE_AGENTSPECIFIC	21
+const	LINE_AGENTSTATUS	22
+const	LINE_APPNEWCALL	23
+const	LINE_PROXYREQUEST	24
+const	LINE_REMOVE	25
+const	PHONE_REMOVE	26
+const	LINE_AGENTSESSIONSTATUS	27
+const	LINE_QUEUESTATUS	28
+const	LINE_AGENTSTATUSEX	29
+const	LINE_GROUPSTATUS	30
+const	LINE_PROXYSTATUS	31
+const	LINE_APPNEWCALLHUB	32
+const	LINE_CALLHUBCLOSE	33
+const	LINE_DEVSPECIFICEX	34
+const	INITIALIZE_NEGOTIATION	4294967295
+const	LINEADDRCAPFLAGS_FWDNUMRINGS	1
+const	LINEADDRCAPFLAGS_PICKUPGROUPID	2
+const	LINEADDRCAPFLAGS_SECURE	4
+const	LINEADDRCAPFLAGS_BLOCKIDDEFAULT	8
+const	LINEADDRCAPFLAGS_BLOCKIDOVERRIDE	16
+const	LINEADDRCAPFLAGS_DIALED	32
+const	LINEADDRCAPFLAGS_ORIGOFFHOOK	64
+const	LINEADDRCAPFLAGS_DESTOFFHOOK	128
+const	LINEADDRCAPFLAGS_FWDCONSULT	256
+const	LINEADDRCAPFLAGS_SETUPCONFNULL	512
+const	LINEADDRCAPFLAGS_AUTORECONNECT	1024
+const	LINEADDRCAPFLAGS_COMPLETIONID	2048
+const	LINEADDRCAPFLAGS_TRANSFERHELD	4096
+const	LINEADDRCAPFLAGS_TRANSFERMAKE	8192
+const	LINEADDRCAPFLAGS_CONFERENCEHELD	16384
+const	LINEADDRCAPFLAGS_CONFERENCEMAKE	32768
+const	LINEADDRCAPFLAGS_PARTIALDIAL	65536
+const	LINEADDRCAPFLAGS_FWDSTATUSVALID	131072
+const	LINEADDRCAPFLAGS_FWDINTEXTADDR	262144
+const	LINEADDRCAPFLAGS_FWDBUSYNAADDR	524288
+const	LINEADDRCAPFLAGS_ACCEPTTOALERT	1048576
+const	LINEADDRCAPFLAGS_CONFDROP	2097152
+const	LINEADDRCAPFLAGS_PICKUPCALLWAIT	4194304
+const	LINEADDRCAPFLAGS_PREDICTIVEDIALER	8388608
+const	LINEADDRCAPFLAGS_QUEUE	16777216
+const	LINEADDRCAPFLAGS_ROUTEPOINT	33554432
+const	LINEADDRCAPFLAGS_HOLDMAKESNEW	67108864
+const	LINEADDRCAPFLAGS_NOINTERNALCALLS	134217728
+const	LINEADDRCAPFLAGS_NOEXTERNALCALLS	268435456
+const	LINEADDRCAPFLAGS_SETCALLINGID	536870912
+const	LINEADDRCAPFLAGS_ACDGROUP	1073741824
+const	LINEADDRCAPFLAGS_NOPSTNADDRESSTRANSLATION	2147483648
+const	LINEADDRESSMODE_ADDRESSID	1
+const	LINEADDRESSMODE_DIALABLEADDR	2
+const	LINEADDRESSSHARING_PRIVATE	1
+const	LINEADDRESSSHARING_BRIDGEDEXCL	2
+const	LINEADDRESSSHARING_BRIDGEDNEW	4
+const	LINEADDRESSSHARING_BRIDGEDSHARED	8
+const	LINEADDRESSSHARING_MONITORED	16
+const	LINEADDRESSSTATE_OTHER	1
+const	LINEADDRESSSTATE_DEVSPECIFIC	2
+const	LINEADDRESSSTATE_INUSEZERO	4
+const	LINEADDRESSSTATE_INUSEONE	8
+const	LINEADDRESSSTATE_INUSEMANY	16
+const	LINEADDRESSSTATE_NUMCALLS	32
+const	LINEADDRESSSTATE_FORWARD	64
+const	LINEADDRESSSTATE_TERMINALS	128
+const	LINEADDRESSSTATE_CAPSCHANGE	256
+const	LINEADDRESSTYPE_PHONENUMBER	1
+const	LINEADDRESSTYPE_SDP	2
+const	LINEADDRESSTYPE_EMAILNAME	4
+const	LINEADDRESSTYPE_DOMAINNAME	8
+const	LINEADDRESSTYPE_IPADDRESS	16
+const	LINEADDRFEATURE_FORWARD	1
+const	LINEADDRFEATURE_MAKECALL	2
+const	LINEADDRFEATURE_PICKUP	4
+const	LINEADDRFEATURE_SETMEDIACONTROL	8
+const	LINEADDRFEATURE_SETTERMINAL	16
+const	LINEADDRFEATURE_SETUPCONF	32
+const	LINEADDRFEATURE_UNCOMPLETECALL	64
+const	LINEADDRFEATURE_UNPARK	128
+const	LINEADDRFEATURE_PICKUPHELD	256
+const	LINEADDRFEATURE_PICKUPGROUP	512
+const	LINEADDRFEATURE_PICKUPDIRECT	1024
+const	LINEADDRFEATURE_PICKUPWAITING	2048
+const	LINEADDRFEATURE_FORWARDFWD	4096
+const	LINEADDRFEATURE_FORWARDDND	8192
+const	LINEAGENTFEATURE_SETAGENTGROUP	1
+const	LINEAGENTFEATURE_SETAGENTSTATE	2
+const	LINEAGENTFEATURE_SETAGENTACTIVITY	4
+const	LINEAGENTFEATURE_AGENTSPECIFIC	8
+const	LINEAGENTFEATURE_GETAGENTACTIVITYLIST	16
+const	LINEAGENTFEATURE_GETAGENTGROUP	32
+const	LINEAGENTSTATE_LOGGEDOFF	1
+const	LINEAGENTSTATE_NOTREADY	2
+const	LINEAGENTSTATE_READY	4
+const	LINEAGENTSTATE_BUSYACD	8
+const	LINEAGENTSTATE_BUSYINCOMING	16
+const	LINEAGENTSTATE_BUSYOUTBOUND	32
+const	LINEAGENTSTATE_BUSYOTHER	64
+const	LINEAGENTSTATE_WORKINGAFTERCALL	128
+const	LINEAGENTSTATE_UNKNOWN	256
+const	LINEAGENTSTATE_UNAVAIL	512
+const	LINEAGENTSTATUS_GROUP	1
+const	LINEAGENTSTATUS_STATE	2
+const	LINEAGENTSTATUS_NEXTSTATE	4
+const	LINEAGENTSTATUS_ACTIVITY	8
+const	LINEAGENTSTATUS_ACTIVITYLIST	16
+const	LINEAGENTSTATUS_GROUPLIST	32
+const	LINEAGENTSTATUS_CAPSCHANGE	64
+const	LINEAGENTSTATUS_VALIDSTATES	128
+const	LINEAGENTSTATUS_VALIDNEXTSTATES	256
+const	LINEAGENTSTATEEX_NOTREADY	1
+const	LINEAGENTSTATEEX_READY	2
+const	LINEAGENTSTATEEX_BUSYACD	4
+const	LINEAGENTSTATEEX_BUSYINCOMING	8
+const	LINEAGENTSTATEEX_BUSYOUTGOING	16
+const	LINEAGENTSTATEEX_UNKNOWN	32
+const	LINEAGENTSTATEEX_RELEASED	64
+const	LINEAGENTSTATUSEX_NEWAGENT	1
+const	LINEAGENTSTATUSEX_STATE	2
+const	LINEAGENTSTATUSEX_UPDATEINFO	4
+const	LINEAGENTSESSIONSTATE_NOTREADY	1
+const	LINEAGENTSESSIONSTATE_READY	2
+const	LINEAGENTSESSIONSTATE_BUSYONCALL	4
+const	LINEAGENTSESSIONSTATE_BUSYWRAPUP	8
+const	LINEAGENTSESSIONSTATE_ENDED	16
+const	LINEAGENTSESSIONSTATE_RELEASED	32
+const	LINEAGENTSESSIONSTATUS_NEWSESSION	1
+const	LINEAGENTSESSIONSTATUS_STATE	2
+const	LINEAGENTSESSIONSTATUS_UPDATEINFO	4
+const	LINEQUEUESTATUS_UPDATEINFO	1
+const	LINEQUEUESTATUS_NEWQUEUE	2
+const	LINEQUEUESTATUS_QUEUEREMOVED	4
+const	LINEGROUPSTATUS_NEWGROUP	1
+const	LINEGROUPSTATUS_GROUPREMOVED	2
+const	LINEPROXYSTATUS_OPEN	1
+const	LINEPROXYSTATUS_CLOSE	2
+const	LINEPROXYSTATUS_ALLOPENFORACD	4
+const	LINEANSWERMODE_NONE	1
+const	LINEANSWERMODE_DROP	2
+const	LINEANSWERMODE_HOLD	4
+const	LINEBEARERMODE_VOICE	1
+const	LINEBEARERMODE_SPEECH	2
+const	LINEBEARERMODE_MULTIUSE	4
+const	LINEBEARERMODE_DATA	8
+const	LINEBEARERMODE_ALTSPEECHDATA	16
+const	LINEBEARERMODE_NONCALLSIGNALING	32
+const	LINEBEARERMODE_PASSTHROUGH	64
+const	LINEBEARERMODE_RESTRICTEDDATA	128
+const	LINEBUSYMODE_STATION	1
+const	LINEBUSYMODE_TRUNK	2
+const	LINEBUSYMODE_UNKNOWN	4
+const	LINEBUSYMODE_UNAVAIL	8
+const	LINECALLCOMPLCOND_BUSY	1
+const	LINECALLCOMPLCOND_NOANSWER	2
+const	LINECALLCOMPLMODE_CAMPON	1
+const	LINECALLCOMPLMODE_CALLBACK	2
+const	LINECALLCOMPLMODE_INTRUDE	4
+const	LINECALLCOMPLMODE_MESSAGE	8
+const	LINECALLFEATURE_ACCEPT	1
+const	LINECALLFEATURE_ADDTOCONF	2
+const	LINECALLFEATURE_ANSWER	4
+const	LINECALLFEATURE_BLINDTRANSFER	8
+const	LINECALLFEATURE_COMPLETECALL	16
+const	LINECALLFEATURE_COMPLETETRANSF	32
+const	LINECALLFEATURE_DIAL	64
+const	LINECALLFEATURE_DROP	128
+const	LINECALLFEATURE_GATHERDIGITS	256
+const	LINECALLFEATURE_GENERATEDIGITS	512
+const	LINECALLFEATURE_GENERATETONE	1024
+const	LINECALLFEATURE_HOLD	2048
+const	LINECALLFEATURE_MONITORDIGITS	4096
+const	LINECALLFEATURE_MONITORMEDIA	8192
+const	LINECALLFEATURE_MONITORTONES	16384
+const	LINECALLFEATURE_PARK	32768
+const	LINECALLFEATURE_PREPAREADDCONF	65536
+const	LINECALLFEATURE_REDIRECT	131072
+const	LINECALLFEATURE_REMOVEFROMCONF	262144
+const	LINECALLFEATURE_SECURECALL	524288
+const	LINECALLFEATURE_SENDUSERUSER	1048576
+const	LINECALLFEATURE_SETCALLPARAMS	2097152
+const	LINECALLFEATURE_SETMEDIACONTROL	4194304
+const	LINECALLFEATURE_SETTERMINAL	8388608
+const	LINECALLFEATURE_SETUPCONF	16777216
+const	LINECALLFEATURE_SETUPTRANSFER	33554432
+const	LINECALLFEATURE_SWAPHOLD	67108864
+const	LINECALLFEATURE_UNHOLD	134217728
+const	LINECALLFEATURE_RELEASEUSERUSERINFO	268435456
+const	LINECALLFEATURE_SETTREATMENT	536870912
+const	LINECALLFEATURE_SETQOS	1073741824
+const	LINECALLFEATURE_SETCALLDATA	2147483648
+const	LINECALLFEATURE2_NOHOLDCONFERENCE	1
+const	LINECALLFEATURE2_ONESTEPTRANSFER	2
+const	LINECALLFEATURE2_COMPLCAMPON	4
+const	LINECALLFEATURE2_COMPLCALLBACK	8
+const	LINECALLFEATURE2_COMPLINTRUDE	16
+const	LINECALLFEATURE2_COMPLMESSAGE	32
+const	LINECALLFEATURE2_TRANSFERNORM	64
+const	LINECALLFEATURE2_TRANSFERCONF	128
+const	LINECALLFEATURE2_PARKDIRECT	256
+const	LINECALLFEATURE2_PARKNONDIRECT	512
+const	LINECALLHUBTRACKING_NONE	0
+const	LINECALLHUBTRACKING_PROVIDERLEVEL	1
+const	LINECALLHUBTRACKING_ALLCALLS	2
+const	LINECALLINFOSTATE_OTHER	1
+const	LINECALLINFOSTATE_DEVSPECIFIC	2
+const	LINECALLINFOSTATE_BEARERMODE	4
+const	LINECALLINFOSTATE_RATE	8
+const	LINECALLINFOSTATE_MEDIAMODE	16
+const	LINECALLINFOSTATE_APPSPECIFIC	32
+const	LINECALLINFOSTATE_CALLID	64
+const	LINECALLINFOSTATE_RELATEDCALLID	128
+const	LINECALLINFOSTATE_ORIGIN	256
+const	LINECALLINFOSTATE_REASON	512
+const	LINECALLINFOSTATE_COMPLETIONID	1024
+const	LINECALLINFOSTATE_NUMOWNERINCR	2048
+const	LINECALLINFOSTATE_NUMOWNERDECR	4096
+const	LINECALLINFOSTATE_NUMMONITORS	8192
+const	LINECALLINFOSTATE_TRUNK	16384
+const	LINECALLINFOSTATE_CALLERID	32768
+const	LINECALLINFOSTATE_CALLEDID	65536
+const	LINECALLINFOSTATE_CONNECTEDID	131072
+const	LINECALLINFOSTATE_REDIRECTIONID	262144
+const	LINECALLINFOSTATE_REDIRECTINGID	524288
+const	LINECALLINFOSTATE_DISPLAY	1048576
+const	LINECALLINFOSTATE_USERUSERINFO	2097152
+const	LINECALLINFOSTATE_HIGHLEVELCOMP	4194304
+const	LINECALLINFOSTATE_LOWLEVELCOMP	8388608
+const	LINECALLINFOSTATE_CHARGINGINFO	16777216
+const	LINECALLINFOSTATE_TERMINAL	33554432
+const	LINECALLINFOSTATE_DIALPARAMS	67108864
+const	LINECALLINFOSTATE_MONITORMODES	134217728
+const	LINECALLINFOSTATE_TREATMENT	268435456
+const	LINECALLINFOSTATE_QOS	536870912
+const	LINECALLINFOSTATE_CALLDATA	1073741824
+const	LINECALLORIGIN_OUTBOUND	1
+const	LINECALLORIGIN_INTERNAL	2
+const	LINECALLORIGIN_EXTERNAL	4
+const	LINECALLORIGIN_UNKNOWN	16
+const	LINECALLORIGIN_UNAVAIL	32
+const	LINECALLORIGIN_CONFERENCE	64
+const	LINECALLORIGIN_INBOUND	128
+const	LINECALLPARAMFLAGS_SECURE	1
+const	LINECALLPARAMFLAGS_IDLE	2
+const	LINECALLPARAMFLAGS_BLOCKID	4
+const	LINECALLPARAMFLAGS_ORIGOFFHOOK	8
+const	LINECALLPARAMFLAGS_DESTOFFHOOK	16
+const	LINECALLPARAMFLAGS_NOHOLDCONFERENCE	32
+const	LINECALLPARAMFLAGS_PREDICTIVEDIAL	64
+const	LINECALLPARAMFLAGS_ONESTEPTRANSFER	128
+const	LINECALLPARTYID_BLOCKED	1
+const	LINECALLPARTYID_OUTOFAREA	2
+const	LINECALLPARTYID_NAME	4
+const	LINECALLPARTYID_ADDRESS	8
+const	LINECALLPARTYID_PARTIAL	16
+const	LINECALLPARTYID_UNKNOWN	32
+const	LINECALLPARTYID_UNAVAIL	64
+const	LINECALLPRIVILEGE_NONE	1
+const	LINECALLPRIVILEGE_MONITOR	2
+const	LINECALLPRIVILEGE_OWNER	4
+const	LINECALLREASON_DIRECT	1
+const	LINECALLREASON_FWDBUSY	2
+const	LINECALLREASON_FWDNOANSWER	4
+const	LINECALLREASON_FWDUNCOND	8
+const	LINECALLREASON_PICKUP	16
+const	LINECALLREASON_UNPARK	32
+const	LINECALLREASON_REDIRECT	64
+const	LINECALLREASON_CALLCOMPLETION	128
+const	LINECALLREASON_TRANSFER	256
+const	LINECALLREASON_REMINDER	512
+const	LINECALLREASON_UNKNOWN	1024
+const	LINECALLREASON_UNAVAIL	2048
+const	LINECALLREASON_INTRUDE	4096
+const	LINECALLREASON_PARKED	8192
+const	LINECALLREASON_CAMPEDON	16384
+const	LINECALLREASON_ROUTEREQUEST	32768
+const	LINECALLSELECT_LINE	1
+const	LINECALLSELECT_ADDRESS	2
+const	LINECALLSELECT_CALL	4
+const	LINECALLSELECT_DEVICEID	8
+const	LINECALLSELECT_CALLID	16
+const	LINECALLSTATE_IDLE	1
+const	LINECALLSTATE_OFFERING	2
+const	LINECALLSTATE_ACCEPTED	4
+const	LINECALLSTATE_DIALTONE	8
+const	LINECALLSTATE_DIALING	16
+const	LINECALLSTATE_RINGBACK	32
+const	LINECALLSTATE_BUSY	64
+const	LINECALLSTATE_SPECIALINFO	128
+const	LINECALLSTATE_CONNECTED	256
+const	LINECALLSTATE_PROCEEDING	512
+const	LINECALLSTATE_ONHOLD	1024
+const	LINECALLSTATE_CONFERENCED	2048
+const	LINECALLSTATE_ONHOLDPENDCONF	4096
+const	LINECALLSTATE_ONHOLDPENDTRANSFER	8192
+const	LINECALLSTATE_DISCONNECTED	16384
+const	LINECALLSTATE_UNKNOWN	32768
+const	LINECALLTREATMENT_SILENCE	1
+const	LINECALLTREATMENT_RINGBACK	2
+const	LINECALLTREATMENT_BUSY	3
+const	LINECALLTREATMENT_MUSIC	4
+const	LINECARDOPTION_PREDEFINED	1
+const	LINECARDOPTION_HIDDEN	2
+const	LINECONNECTEDMODE_ACTIVE	1
+const	LINECONNECTEDMODE_INACTIVE	2
+const	LINECONNECTEDMODE_ACTIVEHELD	4
+const	LINECONNECTEDMODE_INACTIVEHELD	8
+const	LINECONNECTEDMODE_CONFIRMED	16
+const	LINEDEVCAPFLAGS_CROSSADDRCONF	1
+const	LINEDEVCAPFLAGS_HIGHLEVCOMP	2
+const	LINEDEVCAPFLAGS_LOWLEVCOMP	4
+const	LINEDEVCAPFLAGS_MEDIACONTROL	8
+const	LINEDEVCAPFLAGS_MULTIPLEADDR	16
+const	LINEDEVCAPFLAGS_CLOSEDROP	32
+const	LINEDEVCAPFLAGS_DIALBILLING	64
+const	LINEDEVCAPFLAGS_DIALQUIET	128
+const	LINEDEVCAPFLAGS_DIALDIALTONE	256
+const	LINEDEVCAPFLAGS_MSP	512
+const	LINEDEVCAPFLAGS_CALLHUB	1024
+const	LINEDEVCAPFLAGS_CALLHUBTRACKING	2048
+const	LINEDEVCAPFLAGS_PRIVATEOBJECTS	4096
+const	LINEDEVCAPFLAGS_LOCAL	8192
+const	LINEDEVSTATE_OTHER	1
+const	LINEDEVSTATE_RINGING	2
+const	LINEDEVSTATE_CONNECTED	4
+const	LINEDEVSTATE_DISCONNECTED	8
+const	LINEDEVSTATE_MSGWAITON	16
+const	LINEDEVSTATE_MSGWAITOFF	32
+const	LINEDEVSTATE_INSERVICE	64
+const	LINEDEVSTATE_OUTOFSERVICE	128
+const	LINEDEVSTATE_MAINTENANCE	256
+const	LINEDEVSTATE_OPEN	512
+const	LINEDEVSTATE_CLOSE	1024
+const	LINEDEVSTATE_NUMCALLS	2048
+const	LINEDEVSTATE_NUMCOMPLETIONS	4096
+const	LINEDEVSTATE_TERMINALS	8192
+const	LINEDEVSTATE_ROAMMODE	16384
+const	LINEDEVSTATE_BATTERY	32768
+const	LINEDEVSTATE_SIGNAL	65536
+const	LINEDEVSTATE_DEVSPECIFIC	131072
+const	LINEDEVSTATE_REINIT	262144
+const	LINEDEVSTATE_LOCK	524288
+const	LINEDEVSTATE_CAPSCHANGE	1048576
+const	LINEDEVSTATE_CONFIGCHANGE	2097152
+const	LINEDEVSTATE_TRANSLATECHANGE	4194304
+const	LINEDEVSTATE_COMPLCANCEL	8388608
+const	LINEDEVSTATE_REMOVED	16777216
+const	LINEDEVSTATUSFLAGS_CONNECTED	1
+const	LINEDEVSTATUSFLAGS_MSGWAIT	2
+const	LINEDEVSTATUSFLAGS_INSERVICE	4
+const	LINEDEVSTATUSFLAGS_LOCKED	8
+const	LINEDIALTONEMODE_NORMAL	1
+const	LINEDIALTONEMODE_SPECIAL	2
+const	LINEDIALTONEMODE_INTERNAL	4
+const	LINEDIALTONEMODE_EXTERNAL	8
+const	LINEDIALTONEMODE_UNKNOWN	16
+const	LINEDIALTONEMODE_UNAVAIL	32
+const	LINEDIGITMODE_PULSE	1
+const	LINEDIGITMODE_DTMF	2
+const	LINEDIGITMODE_DTMFEND	4
+const	LINEDISCONNECTMODE_NORMAL	1
+const	LINEDISCONNECTMODE_UNKNOWN	2
+const	LINEDISCONNECTMODE_REJECT	4
+const	LINEDISCONNECTMODE_PICKUP	8
+const	LINEDISCONNECTMODE_FORWARDED	16
+const	LINEDISCONNECTMODE_BUSY	32
+const	LINEDISCONNECTMODE_NOANSWER	64
+const	LINEDISCONNECTMODE_BADADDRESS	128
+const	LINEDISCONNECTMODE_UNREACHABLE	256
+const	LINEDISCONNECTMODE_CONGESTION	512
+const	LINEDISCONNECTMODE_INCOMPATIBLE	1024
+const	LINEDISCONNECTMODE_UNAVAIL	2048
+const	LINEDISCONNECTMODE_NODIALTONE	4096
+const	LINEDISCONNECTMODE_NUMBERCHANGED	8192
+const	LINEDISCONNECTMODE_OUTOFORDER	16384
+const	LINEDISCONNECTMODE_TEMPFAILURE	32768
+const	LINEDISCONNECTMODE_QOSUNAVAIL	65536
+const	LINEDISCONNECTMODE_BLOCKED	131072
+const	LINEDISCONNECTMODE_DONOTDISTURB	262144
+const	LINEDISCONNECTMODE_CANCELLED	524288
+const	LINEDISCONNECTMODE_DESTINATIONBARRED	1048576
+const	LINEDISCONNECTMODE_FDNRESTRICT	2097152
+const	LINEERR_ALLOCATED	2147483649
+const	LINEERR_BADDEVICEID	2147483650
+const	LINEERR_BEARERMODEUNAVAIL	2147483651
+const	LINEERR_CALLUNAVAIL	2147483653
+const	LINEERR_COMPLETIONOVERRUN	2147483654
+const	LINEERR_CONFERENCEFULL	2147483655
+const	LINEERR_DIALBILLING	2147483656
+const	LINEERR_DIALDIALTONE	2147483657
+const	LINEERR_DIALPROMPT	2147483658
+const	LINEERR_DIALQUIET	2147483659
+const	LINEERR_INCOMPATIBLEAPIVERSION	2147483660
+const	LINEERR_INCOMPATIBLEEXTVERSION	2147483661
+const	LINEERR_INIFILECORRUPT	2147483662
+const	LINEERR_INUSE	2147483663
+const	LINEERR_INVALADDRESS	2147483664
+const	LINEERR_INVALADDRESSID	2147483665
+const	LINEERR_INVALADDRESSMODE	2147483666
+const	LINEERR_INVALADDRESSSTATE	2147483667
+const	LINEERR_INVALAPPHANDLE	2147483668
+const	LINEERR_INVALAPPNAME	2147483669
+const	LINEERR_INVALBEARERMODE	2147483670
+const	LINEERR_INVALCALLCOMPLMODE	2147483671
+const	LINEERR_INVALCALLHANDLE	2147483672
+const	LINEERR_INVALCALLPARAMS	2147483673
+const	LINEERR_INVALCALLPRIVILEGE	2147483674
+const	LINEERR_INVALCALLSELECT	2147483675
+const	LINEERR_INVALCALLSTATE	2147483676
+const	LINEERR_INVALCALLSTATELIST	2147483677
+const	LINEERR_INVALCARD	2147483678
+const	LINEERR_INVALCOMPLETIONID	2147483679
+const	LINEERR_INVALCONFCALLHANDLE	2147483680
+const	LINEERR_INVALCONSULTCALLHANDLE	2147483681
+const	LINEERR_INVALCOUNTRYCODE	2147483682
+const	LINEERR_INVALDEVICECLASS	2147483683
+const	LINEERR_INVALDEVICEHANDLE	2147483684
+const	LINEERR_INVALDIALPARAMS	2147483685
+const	LINEERR_INVALDIGITLIST	2147483686
+const	LINEERR_INVALDIGITMODE	2147483687
+const	LINEERR_INVALDIGITS	2147483688
+const	LINEERR_INVALEXTVERSION	2147483689
+const	LINEERR_INVALGROUPID	2147483690
+const	LINEERR_INVALLINEHANDLE	2147483691
+const	LINEERR_INVALLINESTATE	2147483692
+const	LINEERR_INVALLOCATION	2147483693
+const	LINEERR_INVALMEDIALIST	2147483694
+const	LINEERR_INVALMEDIAMODE	2147483695
+const	LINEERR_INVALMESSAGEID	2147483696
+const	LINEERR_INVALPARAM	2147483698
+const	LINEERR_INVALPARKID	2147483699
+const	LINEERR_INVALPARKMODE	2147483700
+const	LINEERR_INVALPOINTER	2147483701
+const	LINEERR_INVALPRIVSELECT	2147483702
+const	LINEERR_INVALRATE	2147483703
+const	LINEERR_INVALREQUESTMODE	2147483704
+const	LINEERR_INVALTERMINALID	2147483705
+const	LINEERR_INVALTERMINALMODE	2147483706
+const	LINEERR_INVALTIMEOUT	2147483707
+const	LINEERR_INVALTONE	2147483708
+const	LINEERR_INVALTONELIST	2147483709
+const	LINEERR_INVALTONEMODE	2147483710
+const	LINEERR_INVALTRANSFERMODE	2147483711
+const	LINEERR_LINEMAPPERFAILED	2147483712
+const	LINEERR_NOCONFERENCE	2147483713
+const	LINEERR_NODEVICE	2147483714
+const	LINEERR_NODRIVER	2147483715
+const	LINEERR_NOMEM	2147483716
+const	LINEERR_NOREQUEST	2147483717
+const	LINEERR_NOTOWNER	2147483718
+const	LINEERR_NOTREGISTERED	2147483719
+const	LINEERR_OPERATIONFAILED	2147483720
+const	LINEERR_OPERATIONUNAVAIL	2147483721
+const	LINEERR_RATEUNAVAIL	2147483722
+const	LINEERR_RESOURCEUNAVAIL	2147483723
+const	LINEERR_REQUESTOVERRUN	2147483724
+const	LINEERR_STRUCTURETOOSMALL	2147483725
+const	LINEERR_TARGETNOTFOUND	2147483726
+const	LINEERR_TARGETSELF	2147483727
+const	LINEERR_UNINITIALIZED	2147483728
+const	LINEERR_USERUSERINFOTOOBIG	2147483729
+const	LINEERR_REINIT	2147483730
+const	LINEERR_ADDRESSBLOCKED	2147483731
+const	LINEERR_BILLINGREJECTED	2147483732
+const	LINEERR_INVALFEATURE	2147483733
+const	LINEERR_NOMULTIPLEINSTANCE	2147483734
+const	LINEERR_INVALAGENTID	2147483735
+const	LINEERR_INVALAGENTGROUP	2147483736
+const	LINEERR_INVALPASSWORD	2147483737
+const	LINEERR_INVALAGENTSTATE	2147483738
+const	LINEERR_INVALAGENTACTIVITY	2147483739
+const	LINEERR_DIALVOICEDETECT	2147483740
+const	LINEERR_USERCANCELLED	2147483741
+const	LINEERR_INVALADDRESSTYPE	2147483742
+const	LINEERR_INVALAGENTSESSIONSTATE	2147483743
+const	LINEERR_DISCONNECTED	2147483744
+const	LINEERR_SERVICE_NOT_RUNNING	2147483745
+const	LINEFEATURE_DEVSPECIFIC	1
+const	LINEFEATURE_DEVSPECIFICFEAT	2
+const	LINEFEATURE_FORWARD	4
+const	LINEFEATURE_MAKECALL	8
+const	LINEFEATURE_SETMEDIACONTROL	16
+const	LINEFEATURE_SETTERMINAL	32
+const	LINEFEATURE_SETDEVSTATUS	64
+const	LINEFEATURE_FORWARDFWD	128
+const	LINEFEATURE_FORWARDDND	256
+const	LINEFORWARDMODE_UNCOND	1
+const	LINEFORWARDMODE_UNCONDINTERNAL	2
+const	LINEFORWARDMODE_UNCONDEXTERNAL	4
+const	LINEFORWARDMODE_UNCONDSPECIFIC	8
+const	LINEFORWARDMODE_BUSY	16
+const	LINEFORWARDMODE_BUSYINTERNAL	32
+const	LINEFORWARDMODE_BUSYEXTERNAL	64
+const	LINEFORWARDMODE_BUSYSPECIFIC	128
+const	LINEFORWARDMODE_NOANSW	256
+const	LINEFORWARDMODE_NOANSWINTERNAL	512
+const	LINEFORWARDMODE_NOANSWEXTERNAL	1024
+const	LINEFORWARDMODE_NOANSWSPECIFIC	2048
+const	LINEFORWARDMODE_BUSYNA	4096
+const	LINEFORWARDMODE_BUSYNAINTERNAL	8192
+const	LINEFORWARDMODE_BUSYNAEXTERNAL	16384
+const	LINEFORWARDMODE_BUSYNASPECIFIC	32768
+const	LINEFORWARDMODE_UNKNOWN	65536
+const	LINEFORWARDMODE_UNAVAIL	131072
+const	LINEGATHERTERM_BUFFERFULL	1
+const	LINEGATHERTERM_TERMDIGIT	2
+const	LINEGATHERTERM_FIRSTTIMEOUT	4
+const	LINEGATHERTERM_INTERTIMEOUT	8
+const	LINEGATHERTERM_CANCEL	16
+const	LINEGENERATETERM_DONE	1
+const	LINEGENERATETERM_CANCEL	2
+const	LINEINITIALIZEEXOPTION_USEHIDDENWINDOW	1
+const	LINEINITIALIZEEXOPTION_USEEVENT	2
+const	LINEINITIALIZEEXOPTION_USECOMPLETIONPORT	3
+const	LINEINITIALIZEEXOPTION_CALLHUBTRACKING	2147483648
+const	LINELOCATIONOPTION_PULSEDIAL	1
+const	LINEMAPPER	4294967295
+const	LINEMEDIACONTROL_NONE	1
+const	LINEMEDIACONTROL_START	2
+const	LINEMEDIACONTROL_RESET	4
+const	LINEMEDIACONTROL_PAUSE	8
+const	LINEMEDIACONTROL_RESUME	16
+const	LINEMEDIACONTROL_RATEUP	32
+const	LINEMEDIACONTROL_RATEDOWN	64
+const	LINEMEDIACONTROL_RATENORMAL	128
+const	LINEMEDIACONTROL_VOLUMEUP	256
+const	LINEMEDIACONTROL_VOLUMEDOWN	512
+const	LINEMEDIACONTROL_VOLUMENORMAL	1024
+const	LINEMEDIAMODE_UNKNOWN	2
+const	LINEMEDIAMODE_INTERACTIVEVOICE	4
+const	LINEMEDIAMODE_AUTOMATEDVOICE	8
+const	LINEMEDIAMODE_DATAMODEM	16
+const	LINEMEDIAMODE_G3FAX	32
+const	LINEMEDIAMODE_TDD	64
+const	LINEMEDIAMODE_G4FAX	128
+const	LINEMEDIAMODE_DIGITALDATA	256
+const	LINEMEDIAMODE_TELETEX	512
+const	LINEMEDIAMODE_VIDEOTEX	1024
+const	LINEMEDIAMODE_TELEX	2048
+const	LINEMEDIAMODE_MIXED	4096
+const	LINEMEDIAMODE_ADSI	8192
+const	LINEMEDIAMODE_VOICEVIEW	16384
+const	LINEMEDIAMODE_VIDEO	32768
+const	LAST_LINEMEDIAMODE	32768
+const	LINEOFFERINGMODE_ACTIVE	1
+const	LINEOFFERINGMODE_INACTIVE	2
+const	LINEOPENOPTION_SINGLEADDRESS	2147483648
+const	LINEOPENOPTION_PROXY	1073741824
+const	LINEPARKMODE_DIRECTED	1
+const	LINEPARKMODE_NONDIRECTED	2
+const	LINEPROXYREQUEST_SETAGENTGROUP	1
+const	LINEPROXYREQUEST_SETAGENTSTATE	2
+const	LINEPROXYREQUEST_SETAGENTACTIVITY	3
+const	LINEPROXYREQUEST_GETAGENTCAPS	4
+const	LINEPROXYREQUEST_GETAGENTSTATUS	5
+const	LINEPROXYREQUEST_AGENTSPECIFIC	6
+const	LINEPROXYREQUEST_GETAGENTACTIVITYLIST	7
+const	LINEPROXYREQUEST_GETAGENTGROUPLIST	8
+const	LINEPROXYREQUEST_CREATEAGENT	9
+const	LINEPROXYREQUEST_SETAGENTMEASUREMENTPERIOD	10
+const	LINEPROXYREQUEST_GETAGENTINFO	11
+const	LINEPROXYREQUEST_CREATEAGENTSESSION	12
+const	LINEPROXYREQUEST_GETAGENTSESSIONLIST	13
+const	LINEPROXYREQUEST_SETAGENTSESSIONSTATE	14
+const	LINEPROXYREQUEST_GETAGENTSESSIONINFO	15
+const	LINEPROXYREQUEST_GETQUEUELIST	16
+const	LINEPROXYREQUEST_SETQUEUEMEASUREMENTPERIOD	17
+const	LINEPROXYREQUEST_GETQUEUEINFO	18
+const	LINEPROXYREQUEST_GETGROUPLIST	19
+const	LINEPROXYREQUEST_SETAGENTSTATEEX	20
+const	LINEREMOVEFROMCONF_NONE	1
+const	LINEREMOVEFROMCONF_LAST	2
+const	LINEREMOVEFROMCONF_ANY	3
+const	LINEREQUESTMODE_MAKECALL	1
+const	LINEREQUESTMODE_MEDIACALL	2
+const	LINEREQUESTMODE_DROP	4
+const	LAST_LINEREQUESTMODE	2
+const	LINEROAMMODE_UNKNOWN	1
+const	LINEROAMMODE_UNAVAIL	2
+const	LINEROAMMODE_HOME	4
+const	LINEROAMMODE_ROAMA	8
+const	LINEROAMMODE_ROAMB	16
+const	LINESPECIALINFO_NOCIRCUIT	1
+const	LINESPECIALINFO_CUSTIRREG	2
+const	LINESPECIALINFO_REORDER	4
+const	LINESPECIALINFO_UNKNOWN	8
+const	LINESPECIALINFO_UNAVAIL	16
+const	LINETERMDEV_PHONE	1
+const	LINETERMDEV_HEADSET	2
+const	LINETERMDEV_SPEAKER	4
+const	LINETERMMODE_BUTTONS	1
+const	LINETERMMODE_LAMPS	2
+const	LINETERMMODE_DISPLAY	4
+const	LINETERMMODE_RINGER	8
+const	LINETERMMODE_HOOKSWITCH	16
+const	LINETERMMODE_MEDIATOLINE	32
+const	LINETERMMODE_MEDIAFROMLINE	64
+const	LINETERMMODE_MEDIABIDIRECT	128
+const	LINETERMSHARING_PRIVATE	1
+const	LINETERMSHARING_SHAREDEXCL	2
+const	LINETERMSHARING_SHAREDCONF	4
+const	LINETOLLLISTOPTION_ADD	1
+const	LINETOLLLISTOPTION_REMOVE	2
+const	LINETONEMODE_CUSTOM	1
+const	LINETONEMODE_RINGBACK	2
+const	LINETONEMODE_BUSY	4
+const	LINETONEMODE_BEEP	8
+const	LINETONEMODE_BILLING	16
+const	LINETRANSFERMODE_TRANSFER	1
+const	LINETRANSFERMODE_CONFERENCE	2
+const	LINETRANSLATEOPTION_CARDOVERRIDE	1
+const	LINETRANSLATEOPTION_CANCELCALLWAITING	2
+const	LINETRANSLATEOPTION_FORCELOCAL	4
+const	LINETRANSLATEOPTION_FORCELD	8
+const	LINETRANSLATERESULT_CANONICAL	1
+const	LINETRANSLATERESULT_INTERNATIONAL	2
+const	LINETRANSLATERESULT_LONGDISTANCE	4
+const	LINETRANSLATERESULT_LOCAL	8
+const	LINETRANSLATERESULT_INTOLLLIST	16
+const	LINETRANSLATERESULT_NOTINTOLLLIST	32
+const	LINETRANSLATERESULT_DIALBILLING	64
+const	LINETRANSLATERESULT_DIALQUIET	128
+const	LINETRANSLATERESULT_DIALDIALTONE	256
+const	LINETRANSLATERESULT_DIALPROMPT	512
+const	LINETRANSLATERESULT_VOICEDETECT	1024
+const	LINETRANSLATERESULT_NOTRANSLATION	2048
+const	PHONEBUTTONFUNCTION_UNKNOWN	0
+const	PHONEBUTTONFUNCTION_CONFERENCE	1
+const	PHONEBUTTONFUNCTION_TRANSFER	2
+const	PHONEBUTTONFUNCTION_DROP	3
+const	PHONEBUTTONFUNCTION_HOLD	4
+const	PHONEBUTTONFUNCTION_RECALL	5
+const	PHONEBUTTONFUNCTION_DISCONNECT	6
+const	PHONEBUTTONFUNCTION_CONNECT	7
+const	PHONEBUTTONFUNCTION_MSGWAITON	8
+const	PHONEBUTTONFUNCTION_MSGWAITOFF	9
+const	PHONEBUTTONFUNCTION_SELECTRING	10
+const	PHONEBUTTONFUNCTION_ABBREVDIAL	11
+const	PHONEBUTTONFUNCTION_FORWARD	12
+const	PHONEBUTTONFUNCTION_PICKUP	13
+const	PHONEBUTTONFUNCTION_RINGAGAIN	14
+const	PHONEBUTTONFUNCTION_PARK	15
+const	PHONEBUTTONFUNCTION_REJECT	16
+const	PHONEBUTTONFUNCTION_REDIRECT	17
+const	PHONEBUTTONFUNCTION_MUTE	18
+const	PHONEBUTTONFUNCTION_VOLUMEUP	19
+const	PHONEBUTTONFUNCTION_VOLUMEDOWN	20
+const	PHONEBUTTONFUNCTION_SPEAKERON	21
+const	PHONEBUTTONFUNCTION_SPEAKEROFF	22
+const	PHONEBUTTONFUNCTION_FLASH	23
+const	PHONEBUTTONFUNCTION_DATAON	24
+const	PHONEBUTTONFUNCTION_DATAOFF	25
+const	PHONEBUTTONFUNCTION_DONOTDISTURB	26
+const	PHONEBUTTONFUNCTION_INTERCOM	27
+const	PHONEBUTTONFUNCTION_BRIDGEDAPP	28
+const	PHONEBUTTONFUNCTION_BUSY	29
+const	PHONEBUTTONFUNCTION_CALLAPP	30
+const	PHONEBUTTONFUNCTION_DATETIME	31
+const	PHONEBUTTONFUNCTION_DIRECTORY	32
+const	PHONEBUTTONFUNCTION_COVER	33
+const	PHONEBUTTONFUNCTION_CALLID	34
+const	PHONEBUTTONFUNCTION_LASTNUM	35
+const	PHONEBUTTONFUNCTION_NIGHTSRV	36
+const	PHONEBUTTONFUNCTION_SENDCALLS	37
+const	PHONEBUTTONFUNCTION_MSGINDICATOR	38
+const	PHONEBUTTONFUNCTION_REPDIAL	39
+const	PHONEBUTTONFUNCTION_SETREPDIAL	40
+const	PHONEBUTTONFUNCTION_SYSTEMSPEED	41
+const	PHONEBUTTONFUNCTION_STATIONSPEED	42
+const	PHONEBUTTONFUNCTION_CAMPON	43
+const	PHONEBUTTONFUNCTION_SAVEREPEAT	44
+const	PHONEBUTTONFUNCTION_QUEUECALL	45
+const	PHONEBUTTONFUNCTION_NONE	46
+const	PHONEBUTTONFUNCTION_SEND	47
+const	PHONEBUTTONMODE_DUMMY	1
+const	PHONEBUTTONMODE_CALL	2
+const	PHONEBUTTONMODE_FEATURE	4
+const	PHONEBUTTONMODE_KEYPAD	8
+const	PHONEBUTTONMODE_LOCAL	16
+const	PHONEBUTTONMODE_DISPLAY	32
+const	PHONEBUTTONSTATE_UP	1
+const	PHONEBUTTONSTATE_DOWN	2
+const	PHONEBUTTONSTATE_UNKNOWN	4
+const	PHONEBUTTONSTATE_UNAVAIL	8
+const	PHONEERR_ALLOCATED	2415919105
+const	PHONEERR_BADDEVICEID	2415919106
+const	PHONEERR_INCOMPATIBLEAPIVERSION	2415919107
+const	PHONEERR_INCOMPATIBLEEXTVERSION	2415919108
+const	PHONEERR_INIFILECORRUPT	2415919109
+const	PHONEERR_INUSE	2415919110
+const	PHONEERR_INVALAPPHANDLE	2415919111
+const	PHONEERR_INVALAPPNAME	2415919112
+const	PHONEERR_INVALBUTTONLAMPID	2415919113
+const	PHONEERR_INVALBUTTONMODE	2415919114
+const	PHONEERR_INVALBUTTONSTATE	2415919115
+const	PHONEERR_INVALDATAID	2415919116
+const	PHONEERR_INVALDEVICECLASS	2415919117
+const	PHONEERR_INVALEXTVERSION	2415919118
+const	PHONEERR_INVALHOOKSWITCHDEV	2415919119
+const	PHONEERR_INVALHOOKSWITCHMODE	2415919120
+const	PHONEERR_INVALLAMPMODE	2415919121
+const	PHONEERR_INVALPARAM	2415919122
+const	PHONEERR_INVALPHONEHANDLE	2415919123
+const	PHONEERR_INVALPHONESTATE	2415919124
+const	PHONEERR_INVALPOINTER	2415919125
+const	PHONEERR_INVALPRIVILEGE	2415919126
+const	PHONEERR_INVALRINGMODE	2415919127
+const	PHONEERR_NODEVICE	2415919128
+const	PHONEERR_NODRIVER	2415919129
+const	PHONEERR_NOMEM	2415919130
+const	PHONEERR_NOTOWNER	2415919131
+const	PHONEERR_OPERATIONFAILED	2415919132
+const	PHONEERR_OPERATIONUNAVAIL	2415919133
+const	PHONEERR_RESOURCEUNAVAIL	2415919135
+const	PHONEERR_REQUESTOVERRUN	2415919136
+const	PHONEERR_STRUCTURETOOSMALL	2415919137
+const	PHONEERR_UNINITIALIZED	2415919138
+const	PHONEERR_REINIT	2415919139
+const	PHONEERR_DISCONNECTED	2415919140
+const	PHONEERR_SERVICE_NOT_RUNNING	2415919141
+const	PHONEFEATURE_GETBUTTONINFO	1
+const	PHONEFEATURE_GETDATA	2
+const	PHONEFEATURE_GETDISPLAY	4
+const	PHONEFEATURE_GETGAINHANDSET	8
+const	PHONEFEATURE_GETGAINSPEAKER	16
+const	PHONEFEATURE_GETGAINHEADSET	32
+const	PHONEFEATURE_GETHOOKSWITCHHANDSET	64
+const	PHONEFEATURE_GETHOOKSWITCHSPEAKER	128
+const	PHONEFEATURE_GETHOOKSWITCHHEADSET	256
+const	PHONEFEATURE_GETLAMP	512
+const	PHONEFEATURE_GETRING	1024
+const	PHONEFEATURE_GETVOLUMEHANDSET	2048
+const	PHONEFEATURE_GETVOLUMESPEAKER	4096
+const	PHONEFEATURE_GETVOLUMEHEADSET	8192
+const	PHONEFEATURE_SETBUTTONINFO	16384
+const	PHONEFEATURE_SETDATA	32768
+const	PHONEFEATURE_SETDISPLAY	65536
+const	PHONEFEATURE_SETGAINHANDSET	131072
+const	PHONEFEATURE_SETGAINSPEAKER	262144
+const	PHONEFEATURE_SETGAINHEADSET	524288
+const	PHONEFEATURE_SETHOOKSWITCHHANDSET	1048576
+const	PHONEFEATURE_SETHOOKSWITCHSPEAKER	2097152
+const	PHONEFEATURE_SETHOOKSWITCHHEADSET	4194304
+const	PHONEFEATURE_SETLAMP	8388608
+const	PHONEFEATURE_SETRING	16777216
+const	PHONEFEATURE_SETVOLUMEHANDSET	33554432
+const	PHONEFEATURE_SETVOLUMESPEAKER	67108864
+const	PHONEFEATURE_SETVOLUMEHEADSET	134217728
+const	PHONEFEATURE_GENERICPHONE	268435456
+const	PHONEHOOKSWITCHDEV_HANDSET	1
+const	PHONEHOOKSWITCHDEV_SPEAKER	2
+const	PHONEHOOKSWITCHDEV_HEADSET	4
+const	PHONEHOOKSWITCHMODE_ONHOOK	1
+const	PHONEHOOKSWITCHMODE_MIC	2
+const	PHONEHOOKSWITCHMODE_SPEAKER	4
+const	PHONEHOOKSWITCHMODE_MICSPEAKER	8
+const	PHONEHOOKSWITCHMODE_UNKNOWN	16
+const	PHONEINITIALIZEEXOPTION_USEHIDDENWINDOW	1
+const	PHONEINITIALIZEEXOPTION_USEEVENT	2
+const	PHONEINITIALIZEEXOPTION_USECOMPLETIONPORT	3
+const	PHONELAMPMODE_DUMMY	1
+const	PHONELAMPMODE_OFF	2
+const	PHONELAMPMODE_STEADY	4
+const	PHONELAMPMODE_WINK	8
+const	PHONELAMPMODE_FLASH	16
+const	PHONELAMPMODE_FLUTTER	32
+const	PHONELAMPMODE_BROKENFLUTTER	64
+const	PHONELAMPMODE_UNKNOWN	128
+const	PHONEPRIVILEGE_MONITOR	1
+const	PHONEPRIVILEGE_OWNER	2
+const	PHONESTATE_OTHER	1
+const	PHONESTATE_CONNECTED	2
+const	PHONESTATE_DISCONNECTED	4
+const	PHONESTATE_OWNER	8
+const	PHONESTATE_MONITORS	16
+const	PHONESTATE_DISPLAY	32
+const	PHONESTATE_LAMP	64
+const	PHONESTATE_RINGMODE	128
+const	PHONESTATE_RINGVOLUME	256
+const	PHONESTATE_HANDSETHOOKSWITCH	512
+const	PHONESTATE_HANDSETVOLUME	1024
+const	PHONESTATE_HANDSETGAIN	2048
+const	PHONESTATE_SPEAKERHOOKSWITCH	4096
+const	PHONESTATE_SPEAKERVOLUME	8192
+const	PHONESTATE_SPEAKERGAIN	16384
+const	PHONESTATE_HEADSETHOOKSWITCH	32768
+const	PHONESTATE_HEADSETVOLUME	65536
+const	PHONESTATE_HEADSETGAIN	131072
+const	PHONESTATE_SUSPEND	262144
+const	PHONESTATE_RESUME	524288
+const	PHONESTATE_DEVSPECIFIC	1048576
+const	PHONESTATE_REINIT	2097152
+const	PHONESTATE_CAPSCHANGE	4194304
+const	PHONESTATE_REMOVED	8388608
+const	PHONESTATUSFLAGS_CONNECTED	1
+const	PHONESTATUSFLAGS_SUSPENDED	2
+const	STRINGFORMAT_ASCII	1
+const	STRINGFORMAT_DBCS	2
+const	STRINGFORMAT_UNICODE	3
+const	STRINGFORMAT_BINARY	4
+const	TAPI_REPLY	1123
+const	TAPIERR_CONNECTED	0
+const	TAPIERR_DROPPED	-1
+const	TAPIERR_NOREQUESTRECIPIENT	-2
+const	TAPIERR_REQUESTQUEUEFULL	-3
+const	TAPIERR_INVALDESTADDRESS	-4
+const	TAPIERR_INVALWINDOWHANDLE	-5
+const	TAPIERR_INVALDEVICECLASS	-6
+const	TAPIERR_INVALDEVICEID	-7
+const	TAPIERR_DEVICECLASSUNAVAIL	-8
+const	TAPIERR_DEVICEIDUNAVAIL	-9
+const	TAPIERR_DEVICEINUSE	-10
+const	TAPIERR_DESTBUSY	-11
+const	TAPIERR_DESTNOANSWER	-12
+const	TAPIERR_DESTUNAVAIL	-13
+const	TAPIERR_UNKNOWNWINHANDLE	-14
+const	TAPIERR_UNKNOWNREQUESTID	-15
+const	TAPIERR_REQUESTFAILED	-16
+const	TAPIERR_REQUESTCANCELLED	-17
+const	TAPIERR_INVALPOINTER	-18
+const	TAPIERR_NOTADMIN	-19
+const	TAPIERR_MMCWRITELOCKED	-20
+const	TAPIERR_PROVIDERALREADYINSTALLED	-21
+const	TAPIERR_SCP_ALREADY_EXISTS	-22
+const	TAPIERR_SCP_DOES_NOT_EXIST	-23
+const	TAPIMAXDESTADDRESSSIZE	80
+const	TAPIMAXAPPNAMESIZE	40
+const	TAPIMAXCALLEDPARTYSIZE	40
+const	TAPIMAXCOMMENTSIZE	80
+const	TAPIMAXDEVICECLASSSIZE	40
+const	TAPIMAXDEVICEIDSIZE	40

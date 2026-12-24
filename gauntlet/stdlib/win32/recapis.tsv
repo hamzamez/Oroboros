@@ -1,0 +1,33 @@
+fn	CreateRecognizer	dll=inkobjcore x86=8	HRESULT __stdcall CreateRecognizer(CLSID *pCLSID, HRECOGNIZER *phrec)
+fn	DestroyRecognizer	dll=inkobjcore x86=4	HRESULT __stdcall DestroyRecognizer(HRECOGNIZER hrec)
+fn	GetRecoAttributes	dll=inkobjcore x86=8	HRESULT __stdcall GetRecoAttributes(HRECOGNIZER hrec, RECO_ATTRS *pRecoAttrs)
+fn	CreateContext	dll=inkobjcore x86=8	HRESULT __stdcall CreateContext(HRECOGNIZER hrec, HRECOCONTEXT *phrc)
+fn	DestroyContext	dll=inkobjcore x86=4	HRESULT __stdcall DestroyContext(HRECOCONTEXT hrc)
+fn	GetResultPropertyList	dll=inkobjcore x86=12	HRESULT __stdcall GetResultPropertyList(HRECOGNIZER hrec, ULONG *pPropertyCount, GUID *pPropertyGuid)
+fn	GetUnicodeRanges	dll=inkobjcore x86=12	HRESULT __stdcall GetUnicodeRanges(HRECOGNIZER hrec, ULONG *pcRanges, CHARACTER_RANGE *pcr)
+fn	AddStroke	dll=inkobjcore x86=20	HRESULT __stdcall AddStroke(HRECOCONTEXT hrc, const PACKET_DESCRIPTION *pPacketDesc, ULONG cbPacket, const BYTE *pPacket, const XFORM *pXForm)
+fn	GetBestResultString	dll=inkobjcore x86=12	HRESULT __stdcall GetBestResultString(HRECOCONTEXT hrc, _Inout_ ULONG *pcSize, _Out_writes_opt_(*pcSize) WCHAR *pwcBestResult)
+fn	SetGuide	dll=inkobjcore x86=12	HRESULT __stdcall SetGuide(HRECOCONTEXT hrc, const RECO_GUIDE *pGuide, ULONG iIndex)
+fn	AdviseInkChange	dll=inkobjcore x86=8	HRESULT __stdcall AdviseInkChange(HRECOCONTEXT hrc, BOOL bNewStroke)
+fn	EndInkInput	dll=inkobjcore x86=4	HRESULT __stdcall EndInkInput(HRECOCONTEXT hrc)
+fn	Process	dll=inkobjcore x86=8	HRESULT __stdcall Process(HRECOCONTEXT hrc, BOOL *pbPartialProcessing)
+fn	SetFactoid	dll=inkobjcore x86=12	HRESULT __stdcall SetFactoid(HRECOCONTEXT hrc, ULONG cwcFactoid, const WCHAR *pwcFactoid)
+fn	SetFlags	dll=inkobjcore x86=8	HRESULT __stdcall SetFlags(HRECOCONTEXT hrc, DWORD dwFlags)
+fn	GetLatticePtr	dll=inkobjcore x86=8	HRESULT __stdcall GetLatticePtr(HRECOCONTEXT hrc, RECO_LATTICE **ppLattice)
+fn	SetTextContext	dll=inkobjcore x86=20	HRESULT __stdcall SetTextContext(HRECOCONTEXT hrc, ULONG cwcBefore, _In_reads_(cwcBefore) const WCHAR *pwcBefore, ULONG cwcAfter, _In_reads_(cwcAfter) const WCHAR *pwcAfter)
+fn	SetEnabledUnicodeRanges	dll=inkobjcore x86=12	HRESULT __stdcall SetEnabledUnicodeRanges(HRECOCONTEXT hrc, ULONG cRanges, CHARACTER_RANGE *pcr)
+fn	IsStringSupported	dll=inkobjcore x86=12	HRESULT __stdcall IsStringSupported(HRECOCONTEXT hrc, ULONG wcString, const WCHAR *pwcString)
+fn	SetWordList	dll=inkobjcore x86=8	HRESULT __stdcall SetWordList(HRECOCONTEXT hrc, HRECOWORDLIST hwl)
+fn	GetRightSeparator	dll=inkobjcore x86=12	HRESULT __stdcall GetRightSeparator(HRECOCONTEXT hrc, _Inout_ ULONG *pcSize, _Out_writes_(*pcSize) WCHAR *pwcRightSeparator)
+fn	GetLeftSeparator	dll=inkobjcore x86=12	HRESULT __stdcall GetLeftSeparator(HRECOCONTEXT hrc, _Inout_ ULONG *pcSize, _Out_writes_(*pcSize) WCHAR *pwcLeftSeparator)
+fn	DestroyWordList	dll=inkobjcore x86=4	HRESULT __stdcall DestroyWordList(HRECOWORDLIST hwl)
+fn	AddWordsToWordList	dll=inkobjcore x86=8	HRESULT __stdcall AddWordsToWordList(HRECOWORDLIST hwl, _NullNull_terminated_ WCHAR *pwcWords)
+fn	MakeWordList	dll=inkobjcore x86=12	HRESULT __stdcall MakeWordList(HRECOGNIZER hrec, _NullNull_terminated_ WCHAR *pBuffer, HRECOWORDLIST *phwl)
+fn	GetAllRecognizers	dll=inkobjcore x86=8	HRESULT __stdcall GetAllRecognizers(CLSID **recognizerClsids, ULONG *count)
+fn	LoadCachedAttributes	dll=inkobjcore x86=20	HRESULT __stdcall LoadCachedAttributes(CLSID clsid, RECO_ATTRS *pRecoAttributes)
+type	struct HRECOCONTEXT__		struct HRECOCONTEXT__ { int unused; }
+type	HRECOCONTEXT		typedef struct HRECOCONTEXT__ *HRECOCONTEXT
+type	struct HRECOGNIZER__		struct HRECOGNIZER__ { int unused; }
+type	HRECOGNIZER		typedef struct HRECOGNIZER__ *HRECOGNIZER
+type	struct HRECOWORDLIST__		struct HRECOWORDLIST__ { int unused; }
+type	HRECOWORDLIST		typedef struct HRECOWORDLIST__ *HRECOWORDLIST

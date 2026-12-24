@@ -1,0 +1,4 @@
+fn	LoadIFilter	dll=query x86=12	extern HRESULT __stdcall LoadIFilter(PCWSTR pwcsPath, _In_ IUnknown *pUnkOuter, void **ppIUnk)
+fn	LoadIFilterEx	dll=query x86=16	extern HRESULT __stdcall LoadIFilterEx(PCWSTR pwcsPath, DWORD dwFlags, const IID *const riid, void **ppIUnk)
+fn	BindIFilterFromStorage	dll=query x86=12	extern HRESULT __stdcall BindIFilterFromStorage(_In_ IStorage *pStg, _In_ IUnknown *pUnkOuter, void **ppIUnk)
+fn	BindIFilterFromStream	dll=query x86=12	extern HRESULT __stdcall BindIFilterFromStream(_In_ IStream *pStm, _In_ IUnknown *pUnkOuter, void **ppIUnk)

@@ -1,0 +1,57 @@
+// immdev.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/immdev.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/immdev {
+    use windows/imm
+    use windows/minwindef
+    use windows/windef
+    pub fn ImmGetHotKey(a1 ∈ minwindef.DWORD) (lpuModifiers ∈ minwindef.UINT, lpuVKey ∈ minwindef.UINT, phKL ∈ Option(minwindef.HKL), r ∈ minwindef.BOOL) { host expr call ImmGetHotKey(a1, &lpuModifiers, &lpuVKey, &phKL) stdcall lib "imm32" }
+    pub fn ImmSetHotKey(a1 ∈ minwindef.DWORD, a2 ∈ minwindef.UINT, a3 ∈ minwindef.UINT, a4 ∈ minwindef.HKL) (r ∈ minwindef.BOOL) { host expr call ImmSetHotKey stdcall lib "imm32" }
+    pub fn ImmGenerateMessage(a1 ∈ imm.HIMC) (r ∈ minwindef.BOOL) { host expr call ImmGenerateMessage stdcall lib "imm32" }
+    pub fn ImmRequestMessageA(a1 ∈ imm.HIMC, a2 ∈ minwindef.WPARAM, a3 ∈ minwindef.LPARAM) (r ∈ minwindef.LRESULT) { host expr call ImmRequestMessageA stdcall lib "imm32" }
+    pub fn ImmCreateSoftKeyboard(a1 ∈ minwindef.UINT, a2 ∈ windef.HWND, a3 ∈ minwindef.INT, a4 ∈ minwindef.INT) (r ∈ Option(windef.HWND)) { host expr call ImmCreateSoftKeyboard stdcall lib "imm32" niche NULL }
+    pub fn ImmDestroySoftKeyboard(a1 ∈ windef.HWND) (r ∈ minwindef.BOOL) { host expr call ImmDestroySoftKeyboard stdcall lib "imm32" }
+    pub fn ImmShowSoftKeyboard(a1 ∈ windef.HWND, a2 ∈ minwindef.INT) (r ∈ minwindef.BOOL) { host expr call ImmShowSoftKeyboard stdcall lib "imm32" }
+    pub fn ImmUnlockIMC(a1 ∈ imm.HIMC) (r ∈ minwindef.BOOL) { host expr call ImmUnlockIMC stdcall lib "imm32" }
+    pub fn ImmGetIMCLockCount(a1 ∈ imm.HIMC) (r ∈ minwindef.DWORD) { host expr call ImmGetIMCLockCount stdcall lib "imm32" }
+    pub fn ImmCreateIMCC(a1 ∈ minwindef.DWORD) (r ∈ Option(imm.HIMCC)) { host expr call ImmCreateIMCC stdcall lib "imm32" niche NULL }
+    pub fn ImmDestroyIMCC(a1 ∈ imm.HIMCC) (r ∈ Option(imm.HIMCC)) { host expr call ImmDestroyIMCC stdcall lib "imm32" niche NULL }
+    pub fn ImmUnlockIMCC(a1 ∈ imm.HIMCC) (r ∈ minwindef.BOOL) { host expr call ImmUnlockIMCC stdcall lib "imm32" }
+    pub fn ImmGetIMCCLockCount(a1 ∈ imm.HIMCC) (r ∈ minwindef.DWORD) { host expr call ImmGetIMCCLockCount stdcall lib "imm32" }
+    pub fn ImmReSizeIMCC(a1 ∈ imm.HIMCC, a2 ∈ minwindef.DWORD) (r ∈ Option(imm.HIMCC)) { host expr call ImmReSizeIMCC stdcall lib "imm32" niche NULL }
+    pub fn ImmGetIMCCSize(a1 ∈ imm.HIMCC) (r ∈ minwindef.DWORD) { host expr call ImmGetIMCCSize stdcall lib "imm32" }
+    pub IMMGWLP_IMC = 0
+    pub IMC_SETCONVERSIONMODE = 2
+    pub IMC_SETSENTENCEMODE = 4
+    pub IMC_SETOPENSTATUS = 6
+    pub IMC_GETSOFTKBDFONT = 17
+    pub IMC_SETSOFTKBDFONT = 18
+    pub IMC_GETSOFTKBDPOS = 19
+    pub IMC_SETSOFTKBDPOS = 20
+    pub IMC_GETSOFTKBDSUBTYPE = 21
+    pub IMC_SETSOFTKBDSUBTYPE = 22
+    pub IMC_SETSOFTKBDDATA = 24
+    pub NI_CONTEXTUPDATED = 3
+    pub IME_SYSINFO_WINLOGON = 1
+    pub GCS_COMP = 56
+    pub GCS_COMPREAD = 7
+    pub GCS_RESULT = 6144
+    pub GCS_RESULTREAD = 1536
+    pub INIT_STATUSWNDPOS = 1
+    pub INIT_CONVERSION = 2
+    pub INIT_SENTENCE = 4
+    pub INIT_LOGFONT = 8
+    pub INIT_COMPFORM = 16
+    pub INIT_SOFTKBDPOS = 32
+    pub IME_PROP_END_UNLOAD = 1
+    pub IME_PROP_KBD_CHAR_FIRST = 2
+    pub IME_PROP_IGNORE_UPKEYS = 4
+    pub IME_PROP_NEED_ALTKEY = 8
+    pub IME_PROP_NO_KEYS_ON_CLOSE = 16
+    pub IME_PROP_ACCEPT_WIDE_VKEY = 32
+    pub UI_CAP_SOFTKBD = 65536
+    pub IMN_SOFTKBDDESTROYED = 17
+    pub IME_UI_CLASS_NAME_SIZE = 16
+    pub IME_ESC_STRING_BUFFER_SIZE = 80
+}
+// left out, it answers an address: ImmLockIMC, ImmLockIMCC
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): ImmRequestMessageW

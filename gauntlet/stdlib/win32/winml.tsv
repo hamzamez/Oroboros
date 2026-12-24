@@ -1,0 +1,2 @@
+fn	WinMLCreateRuntime	dll=winml x86=4	HRESULT __stdcall WinMLCreateRuntime(IWinMLRuntime **runtime)
+type	IWinMLRuntime		typedef struct IWinMLRuntime IWinMLRuntime

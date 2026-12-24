@@ -1,0 +1,67 @@
+fn	GetJobAttributes	dll=spoolss x86=12	BOOL GetJobAttributes(_In_ LPWSTR pPrinterName, _In_ LPDEVMODEW pDevmode, _Out_ PATTRIBUTE_INFO_3 pAttributeInfo)
+fn	GetJobAttributesEx	dll=spoolss x86=24	BOOL GetJobAttributesEx(_In_ LPWSTR pPrinterName, _In_ LPDEVMODEW pDevmode, _In_ DWORD dwLevel, _Out_writes_bytes_(nSize) LPBYTE pAttributeInfo, _In_ DWORD nSize, _In_ DWORD dwFlags)
+fn	CreatePrinterIC	x86=8 no=it is in several DLLs, spoolss.dll and winspool.drv	HANDLE CreatePrinterIC(_In_ HANDLE hPrinter, _In_opt_ LPDEVMODEW pDevMode)
+fn	PlayGdiScriptOnPrinterIC	x86=24 no=it is in several DLLs, spoolss.dll and winspool.drv	BOOL PlayGdiScriptOnPrinterIC(_In_ HANDLE hPrinterIC, _In_reads_bytes_(cIn) LPBYTE pIn, _In_ DWORD cIn, _Out_writes_bytes_(cOut) LPBYTE pOut, _In_ DWORD cOut, _In_ DWORD ul)
+fn	DeletePrinterIC	x86=4 no=it is in several DLLs, spoolss.dll and winspool.drv	BOOL DeletePrinterIC(_In_ HANDLE hPrinterIC)
+fn	DevQueryPrint	x86=12 no=it is in winspool.drv, and a library's name ends in .dll (ADR 0169)	BOOL DevQueryPrint(_In_ HANDLE hPrinter, _In_ LPDEVMODE pDevMode, _Out_ DWORD *pResID)
+fn	RevertToPrinterSelf	dll=spoolss x86=0	HANDLE RevertToPrinterSelf(void)
+fn	ImpersonatePrinterClient	dll=spoolss x86=4	BOOL ImpersonatePrinterClient(_In_ HANDLE hToken)
+fn	ReplyPrinterChangeNotification	dll=spoolss x86=16	BOOL ReplyPrinterChangeNotification(_In_ HANDLE hPrinter, DWORD fdwChangeFlags, _Out_opt_ PDWORD pdwResult, _In_opt_ PVOID pPrinterNotifyInfo)
+fn	ReplyPrinterChangeNotificationEx	dll=spoolss x86=20	BOOL ReplyPrinterChangeNotificationEx(_In_ HANDLE hNotify, DWORD dwColor, DWORD fdwFlags, _Out_ PDWORD pdwResult, _In_ PVOID pPrinterNotifyInfo)
+fn	PartialReplyPrinterChangeNotification	dll=spoolss x86=8	BOOL PartialReplyPrinterChangeNotification(_In_ HANDLE hPrinter, _In_opt_ PPRINTER_NOTIFY_INFO_DATA pDataSrc)
+fn	RouterAllocPrinterNotifyInfo	dll=spoolss x86=4	PPRINTER_NOTIFY_INFO RouterAllocPrinterNotifyInfo(DWORD cPrinterNotifyInfoData)
+fn	RouterFreePrinterNotifyInfo	dll=spoolss x86=4	BOOL RouterFreePrinterNotifyInfo(_In_opt_ PPRINTER_NOTIFY_INFO pInfo)
+fn	RouterAllocBidiResponseContainer	dll=spoolss x86=4	PBIDI_RESPONSE_CONTAINER RouterAllocBidiResponseContainer(_In_ DWORD Count)
+fn	RouterAllocBidiMem	dll=spoolss x86=4	PVOID RouterAllocBidiMem(_In_ size_t NumBytes)
+fn	RouterFreeBidiResponseContainer	dll=spoolss x86=4	DWORD RouterFreeBidiResponseContainer(_In_ PBIDI_RESPONSE_CONTAINER pData)
+fn	RouterFreeBidiMem	dll=spoolss x86=4	void RouterFreeBidiMem(_In_ PVOID pMemPointer)
+fn	AppendPrinterNotifyInfoData	dll=spoolss x86=12	BOOL AppendPrinterNotifyInfoData(_In_ PPRINTER_NOTIFY_INFO pInfoDest, _In_opt_ PPRINTER_NOTIFY_INFO_DATA pDataSrc, DWORD fdwFlags)
+fn	CallRouterFindFirstPrinterChangeNotification	dll=spoolss x86=20	DWORD CallRouterFindFirstPrinterChangeNotification(_In_ HANDLE hPrinterRPC, DWORD fdwFilterFlags, DWORD fdwOptions, _In_ HANDLE hNotify, _In_ PPRINTER_NOTIFY_OPTIONS pPrinterNotifyOptions)
+fn	ProvidorFindFirstPrinterChangeNotification	dll=spoolss x86=24	BOOL ProvidorFindFirstPrinterChangeNotification(_In_ HANDLE hPrinter, DWORD fdwFlags, DWORD fdwOptions, _In_ HANDLE hNotify, _In_opt_ PVOID pPrinterNotifyOptions, _Out_opt_ PVOID pvReserved1)
+fn	ProvidorFindClosePrinterChangeNotification	dll=spoolss x86=4	BOOL ProvidorFindClosePrinterChangeNotification(_In_ HANDLE hPrinter)
+fn	SpoolerFindFirstPrinterChangeNotification	dll=spoolss x86=32	BOOL SpoolerFindFirstPrinterChangeNotification(_In_ HANDLE hPrinter, DWORD fdwFilterFlags, DWORD fdwOptions, _In_ PVOID pPrinterNotifyOptions, _In_opt_ PVOID pvReserved, _In_ PVOID pNotificationConfig, _Out_opt_ PHANDLE phNotify, _Out_opt_ PHANDLE phEvent)
+fn	SpoolerFindNextPrinterChangeNotification	dll=spoolss x86=16	BOOL SpoolerFindNextPrinterChangeNotification(_In_ HANDLE hPrinter, _Out_ LPDWORD pfdwChange, _In_opt_ LPVOID pPrinterNotifyOptions, _Inout_opt_ LPVOID *ppPrinterNotifyInfo)
+fn	SpoolerRefreshPrinterChangeNotification	dll=spoolss x86=16	BOOL SpoolerRefreshPrinterChangeNotification(_In_ HANDLE hPrinter, _In_ DWORD dwColor, _In_ PPRINTER_NOTIFY_OPTIONS pOptions, _Inout_opt_ PPRINTER_NOTIFY_INFO *ppInfo)
+fn	SpoolerFreePrinterNotifyInfo	dll=spoolss x86=4	void SpoolerFreePrinterNotifyInfo(_In_ PPRINTER_NOTIFY_INFO pInfo)
+fn	SpoolerFindClosePrinterChangeNotification	dll=spoolss x86=4	BOOL SpoolerFindClosePrinterChangeNotification(_In_ HANDLE hPrinter)
+fn	SpoolerCopyFileEvent	dll=mscms x86=12	BOOL __stdcall SpoolerCopyFileEvent(_In_ LPWSTR pszPrinterName, _In_ LPWSTR pszKey, _In_ DWORD dwCopyFileEvent)
+fn	GenerateCopyFilePaths	dll=mscms x86=36	DWORD __stdcall GenerateCopyFilePaths(_In_ LPCWSTR pszPrinterName, _In_ LPCWSTR pszDirectory, _In_ LPBYTE pSplClientInfo, _In_ DWORD dwLevel, _Inout_updates_(*pcchSourceDirSize) LPWSTR pszSourceDir, _Inout_ LPDWORD pcchSourceDirSize, _Inout_updates_(*pcchTargetDirSize) LPWSTR pszTargetDir, _Inout_ LPDWORD pcchTargetDirSize, _In_ DWORD dwFlags)
+fn	SplPromptUIInUsersSession	dll=spoolss x86=16	BOOL SplPromptUIInUsersSession(_In_ HANDLE hPrinter, _In_ DWORD JobId, _In_ PSHOWUIPARAMS pUIParams, _Out_ DWORD *pResponse)
+fn	SplIsSessionZero	dll=spoolss x86=12	DWORD SplIsSessionZero(_In_ HANDLE hPrinter, _In_ DWORD JobId, _Out_ BOOL *pIsSessionZero)
+fn	AddPrintDeviceObject	dll=spoolss x86=8	HRESULT __stdcall AddPrintDeviceObject(_In_ HANDLE hPrinter, _Out_ HANDLE *phDeviceObject)
+fn	UpdatePrintDeviceObject	dll=spoolss x86=8	HRESULT __stdcall UpdatePrintDeviceObject(_In_ HANDLE hPrinter, _In_ HANDLE hDeviceObject)
+fn	RemovePrintDeviceObject	dll=spoolss x86=4	HRESULT __stdcall RemovePrintDeviceObject(_In_ HANDLE hDeviceObject)
+type	UI_TYPE		typedef enum { kMessageBox = 0 } UI_TYPE
+type	MESSAGEBOX_PARAMS,PMESSAGEBOX_PARAMS		typedef struct { DWORD cbSize; LPWSTR pTitle; LPWSTR pMessage; DWORD Style; DWORD dwTimeout; BOOL bWait; } MESSAGEBOX_PARAMS, *PMESSAGEBOX_PARAMS
+type	SHOWUIPARAMS,PSHOWUIPARAMS		typedef struct { UI_TYPE UIType; MESSAGEBOX_PARAMS MessageBoxParams; } SHOWUIPARAMS, *PSHOWUIPARAMS
+const	PRINTER_NOTIFY_STATUS_ENDPOINT	1
+const	PRINTER_NOTIFY_STATUS_POLL	2
+const	PRINTER_NOTIFY_STATUS_INFO	4
+const	ROUTER_UNKNOWN	0
+const	ROUTER_SUCCESS	1
+const	ROUTER_STOP_ROUTING	2
+const	DOC_INFO_INTERNAL_LEVEL	100
+const	SPLCLIENT_INFO_INTERNAL_LEVEL	100
+const	FILL_WITH_DEFAULTS	1
+const	PRINTER_NOTIFY_INFO_DATA_COMPACT	1
+const	COPYFILE_EVENT_SET_PRINTER_DATAEX	1
+const	COPYFILE_EVENT_DELETE_PRINTER	2
+const	COPYFILE_EVENT_ADD_PRINTER_CONNECTION	3
+const	COPYFILE_EVENT_DELETE_PRINTER_CONNECTION	4
+const	COPYFILE_EVENT_FILES_CHANGED	5
+const	COPYFILE_FLAG_CLIENT_SPOOLER	1
+const	COPYFILE_FLAG_SERVER_SPOOLER	2
+const	kInvalidJobState	0
+const	kLogJobPrinted	1
+const	kLogJobRendered	2
+const	kLogJobError	3
+const	kLogJobPipelineError	4
+const	kLogOfflineFileFull	5
+const	NOTIFICATION_COMMAND_NOTIFY	0
+const	NOTIFICATION_COMMAND_CONTEXT_ACQUIRE	1
+const	NOTIFICATION_COMMAND_CONTEXT_RELEASE	2
+const	NOTIFICATION_CONFIG_CREATE_EVENT	1
+const	NOTIFICATION_CONFIG_REGISTER_CALLBACK	2
+const	NOTIFICATION_CONFIG_EVENT_TRIGGER	4
+const	NOTIFICATION_CONFIG_ASYNC_CHANNEL	8
+const	kMessageBox	0

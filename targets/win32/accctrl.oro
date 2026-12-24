@@ -1,0 +1,16 @@
+// accctrl.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/accctrl.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/accctrl {
+    use windows/basetsd
+    use windows/minwindef
+    pub set ACCESS_MODE = -2^31..2^31-1
+    pub set EXPLICIT_ACCESS_A = record { grfAccessPermissions ∈ minwindef.DWORD, grfAccessMode ∈ ACCESS_MODE, grfInheritance ∈ minwindef.DWORD, Trustee ∈ TRUSTEE_A }
+    repr EXPLICIT_ACCESS_A c(grfAccessPermissions, grfAccessMode, grfInheritance, Trustee)
+    pub set MULTIPLE_TRUSTEE_OPERATION = -2^31..2^31-1
+    pub set PROG_INVOKE_SETTING = -2^31..2^31-1
+    pub set SE_OBJECT_TYPE = -2^31..2^31-1
+    pub set TRUSTEE_A = record { pMultipleTrustee ∈ basetsd.ULONG_PTR, MultipleTrusteeOperation ∈ MULTIPLE_TRUSTEE_OPERATION, TrusteeForm ∈ TRUSTEE_FORM, TrusteeType ∈ TRUSTEE_TYPE, ptstrName ∈ basetsd.ULONG_PTR }
+    repr TRUSTEE_A c(pMultipleTrustee, MultipleTrusteeOperation, TrusteeForm, TrusteeType, ptstrName)
+    pub set TRUSTEE_FORM = -2^31..2^31-1
+    pub set TRUSTEE_TYPE = -2^31..2^31-1
+}

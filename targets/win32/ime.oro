@@ -1,0 +1,96 @@
+// ime.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/ime.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/ime {
+    use windows/minwindef
+    use windows/windef
+    pub fn SendIMEMessageExA(a1 ∈ windef.HWND, a2 ∈ minwindef.LPARAM) (r ∈ minwindef.LRESULT) { host expr call SendIMEMessageExA stdcall lib "user32" }
+    pub IME_MAXPROCESS = 32
+    pub CP_HWND = 0
+    pub CP_OPEN = 1
+    pub CP_DIRECT = 2
+    pub CP_LEVEL = 3
+    pub VK_DBE_ALPHANUMERIC = 240
+    pub VK_DBE_KATAKANA = 241
+    pub VK_DBE_HIRAGANA = 242
+    pub VK_DBE_SBCSCHAR = 243
+    pub VK_DBE_DBCSCHAR = 244
+    pub VK_DBE_ROMAN = 245
+    pub VK_DBE_NOROMAN = 246
+    pub VK_DBE_ENTERWORDREGISTERMODE = 247
+    pub VK_DBE_ENTERIMECONFIGMODE = 248
+    pub VK_DBE_FLUSHSTRING = 249
+    pub VK_DBE_CODEINPUT = 250
+    pub VK_DBE_NOCODEINPUT = 251
+    pub VK_DBE_DETERMINESTRING = 252
+    pub VK_DBE_ENTERDLGCONVERSIONMODE = 253
+    pub MCW_DEFAULT = 0
+    pub MCW_RECT = 1
+    pub MCW_WINDOW = 2
+    pub MCW_SCREEN = 4
+    pub MCW_VERTICAL = 8
+    pub MCW_HIDDEN = 16
+    pub IME_MODE_ALPHANUMERIC = 1
+    pub IME_MODE_SBCSCHAR = 8
+    pub IME_MODE_KATAKANA = 2
+    pub IME_MODE_HIRAGANA = 4
+    pub IME_MODE_HANJACONVERT = 4
+    pub IME_MODE_DBCSCHAR = 16
+    pub IME_MODE_ROMAN = 32
+    pub IME_MODE_NOROMAN = 64
+    pub IME_MODE_CODEINPUT = 128
+    pub IME_MODE_NOCODEINPUT = 256
+    pub IME_GETIMECAPS = 3
+    pub IME_SETOPEN = 4
+    pub IME_GETOPEN = 5
+    pub IME_GETVERSION = 7
+    pub IME_SETCONVERSIONWINDOW = 8
+    pub IME_MOVEIMEWINDOW = 8
+    pub IME_SETCONVERSIONMODE = 16
+    pub IME_GETCONVERSIONMODE = 17
+    pub IME_SET_MODE = 18
+    pub IME_SENDVKEY = 19
+    pub IME_ENTERWORDREGISTERMODE = 24
+    pub IME_SETCONVERSIONFONTEX = 25
+    pub IME_BANJAtoJUNJA = 19
+    pub IME_JUNJAtoBANJA = 20
+    pub IME_JOHABtoKS = 21
+    pub IME_KStoJOHAB = 22
+    pub IMEA_INIT = 1
+    pub IMEA_NEXT = 2
+    pub IMEA_PREV = 3
+    pub IME_REQUEST_CONVERT = 1
+    pub IME_ENABLE_CONVERT = 2
+    pub INTERIM_WINDOW = 0
+    pub MODE_WINDOW = 1
+    pub HANJA_WINDOW = 2
+    pub IME_RS_ERROR = 1
+    pub IME_RS_NOIME = 2
+    pub IME_RS_TOOLONG = 5
+    pub IME_RS_ILLEGAL = 6
+    pub IME_RS_NOTFOUND = 7
+    pub IME_RS_NOROOM = 10
+    pub IME_RS_DISKERROR = 14
+    pub IME_RS_INVALID = 17
+    pub IME_RS_NEST = 18
+    pub IME_RS_SYSTEMMODAL = 19
+    pub WM_IME_REPORT = 640
+    pub IR_STRINGSTART = 256
+    pub IR_STRINGEND = 257
+    pub IR_OPENCONVERT = 288
+    pub IR_CHANGECONVERT = 289
+    pub IR_CLOSECONVERT = 290
+    pub IR_FULLCONVERT = 291
+    pub IR_IMESELECT = 304
+    pub IR_STRING = 320
+    pub IR_DBCSCHAR = 352
+    pub IR_UNDETERMINE = 368
+    pub IR_STRINGEX = 384
+    pub IR_MODEINFO = 400
+    pub WM_WNT_CONVERTREQUESTEX = 265
+    pub WM_CONVERTREQUEST = 266
+    pub WM_CONVERTRESULT = 267
+    pub WM_INTERIM = 268
+    pub WM_IMEKEYDOWN = 656
+    pub WM_IMEKEYUP = 657
+}
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): SendIMEMessageExW

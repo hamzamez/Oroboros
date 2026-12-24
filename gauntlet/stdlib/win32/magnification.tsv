@@ -1,0 +1,28 @@
+fn	MagInitialize	dll=magnification x86=0	BOOL __stdcall MagInitialize()
+fn	MagUninitialize	dll=magnification x86=0	BOOL __stdcall MagUninitialize()
+fn	MagSetWindowSource	dll=magnification x86=20	BOOL __stdcall MagSetWindowSource(HWND hwnd, RECT rect)
+fn	MagGetWindowSource	dll=magnification x86=8	BOOL __stdcall MagGetWindowSource(HWND hwnd, RECT *pRect)
+fn	MagSetWindowTransform	dll=magnification x86=8	BOOL __stdcall MagSetWindowTransform(HWND hwnd, PMAGTRANSFORM pTransform)
+fn	MagGetWindowTransform	dll=magnification x86=8	BOOL __stdcall MagGetWindowTransform(HWND hwnd, PMAGTRANSFORM pTransform)
+fn	MagSetWindowFilterList	dll=magnification x86=16	BOOL __stdcall MagSetWindowFilterList(HWND hwnd, DWORD dwFilterMode, int count, HWND *pHWND)
+fn	MagGetWindowFilterList	dll=magnification x86=16	int __stdcall MagGetWindowFilterList(HWND hwnd, DWORD *pdwFilterMode, int count, HWND *pHWND)
+fn	MagSetImageScalingCallback	dll=magnification x86=8	BOOL __stdcall MagSetImageScalingCallback(HWND hwnd, MagImageScalingCallback callback)
+fn	MagGetImageScalingCallback	dll=magnification x86=4	MagImageScalingCallback __stdcall MagGetImageScalingCallback(HWND hwnd)
+fn	MagSetColorEffect	dll=magnification x86=8	BOOL __stdcall MagSetColorEffect(HWND hwnd, PMAGCOLOREFFECT pEffect)
+fn	MagGetColorEffect	dll=magnification x86=8	BOOL __stdcall MagGetColorEffect(HWND hwnd, PMAGCOLOREFFECT pEffect)
+fn	MagSetFullscreenTransform	dll=magnification x86=12	BOOL __stdcall MagSetFullscreenTransform(_In_ float magLevel, _In_ int xOffset, _In_ int yOffset)
+fn	MagGetFullscreenTransform	dll=magnification x86=12	BOOL __stdcall MagGetFullscreenTransform(_Out_ float *pMagLevel, _Out_ int *pxOffset, _Out_ int *pyOffset)
+fn	MagSetFullscreenColorEffect	dll=magnification x86=4	BOOL __stdcall MagSetFullscreenColorEffect(_In_ PMAGCOLOREFFECT pEffect)
+fn	MagGetFullscreenColorEffect	dll=magnification x86=4	BOOL __stdcall MagGetFullscreenColorEffect(_Out_ PMAGCOLOREFFECT pEffect)
+fn	MagSetInputTransform	dll=magnification x86=12	BOOL __stdcall MagSetInputTransform(_In_ BOOL fEnabled, _In_ const LPRECT pRectSource, _In_ const LPRECT pRectDest)
+fn	MagGetInputTransform	dll=magnification x86=12	BOOL __stdcall MagGetInputTransform(_Out_ BOOL *pfEnabled, _Out_ LPRECT pRectSource, _Out_ LPRECT pRectDest)
+fn	MagShowSystemCursor	dll=magnification x86=4	BOOL __stdcall MagShowSystemCursor(_In_ BOOL fShowCursor)
+type	MAGTRANSFORM,PMAGTRANSFORM		typedef struct tagMAGTRANSFORM { float v[3][3]; } MAGTRANSFORM, *PMAGTRANSFORM
+type	MAGIMAGEHEADER,PMAGIMAGEHEADER		typedef struct tagMAGIMAGEHEADER { UINT width; UINT height; WICPixelFormatGUID format; UINT stride; UINT offset; SIZE_T cbSize; } MAGIMAGEHEADER, *PMAGIMAGEHEADER
+type	MAGCOLOREFFECT,PMAGCOLOREFFECT		typedef struct tagMAGCOLOREFFECT { float transform[5][5]; } MAGCOLOREFFECT, *PMAGCOLOREFFECT
+type	MagImageScalingCallback		typedef BOOL(__stdcall *MagImageScalingCallback)(HWND hwnd, void *srcdata, MAGIMAGEHEADER srcheader, void *destdata, MAGIMAGEHEADER destheader, RECT unclipped, RECT clipped, HRGN dirty)
+const	MS_SHOWMAGNIFIEDCURSOR	1
+const	MS_CLIPAROUNDCURSOR	2
+const	MS_INVERTCOLORS	4
+const	MW_FILTERMODE_EXCLUDE	0
+const	MW_FILTERMODE_INCLUDE	1

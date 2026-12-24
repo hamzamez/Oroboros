@@ -1,0 +1,66 @@
+// evntcons.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/evntcons.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/evntcons {
+    use windows/guiddef
+    use windows/minwindef
+    pub fn EventAccessQuery(Guid ∈ guiddef.GUID, Buffer ∈ Array(0..255) inout, BufferSize ∈ minwindef.ULONG inout) (r ∈ minwindef.ULONG) where BufferSize <= len(Buffer) { host expr call EventAccessQuery(&Guid, Buffer, &BufferSize) stdcall lib "advapi32" }
+    pub fn EventAccessRemove(Guid ∈ guiddef.GUID) (r ∈ minwindef.ULONG) { host expr call EventAccessRemove(&Guid) stdcall lib "advapi32" }
+    pub EVENT_HEADER_EXT_TYPE_RELATED_ACTIVITYID = 1
+    pub EVENT_HEADER_EXT_TYPE_SID = 2
+    pub EVENT_HEADER_EXT_TYPE_TS_ID = 3
+    pub EVENT_HEADER_EXT_TYPE_INSTANCE_INFO = 4
+    pub EVENT_HEADER_EXT_TYPE_STACK_TRACE32 = 5
+    pub EVENT_HEADER_EXT_TYPE_STACK_TRACE64 = 6
+    pub EVENT_HEADER_EXT_TYPE_PEBS_INDEX = 7
+    pub EVENT_HEADER_EXT_TYPE_PMC_COUNTERS = 8
+    pub EVENT_HEADER_EXT_TYPE_PSM_KEY = 9
+    pub EVENT_HEADER_EXT_TYPE_EVENT_KEY = 10
+    pub EVENT_HEADER_EXT_TYPE_EVENT_SCHEMA_TL = 11
+    pub EVENT_HEADER_EXT_TYPE_PROV_TRAITS = 12
+    pub EVENT_HEADER_EXT_TYPE_PROCESS_START_KEY = 13
+    pub EVENT_HEADER_EXT_TYPE_CONTROL_GUID = 14
+    pub EVENT_HEADER_EXT_TYPE_QPC_DELTA = 15
+    pub EVENT_HEADER_EXT_TYPE_CONTAINER_ID = 16
+    pub EVENT_HEADER_EXT_TYPE_STACK_KEY32 = 17
+    pub EVENT_HEADER_EXT_TYPE_STACK_KEY64 = 18
+    pub EVENT_HEADER_EXT_TYPE_MAX = 19
+    pub EVENT_HEADER_PROPERTY_XML = 1
+    pub EVENT_HEADER_PROPERTY_FORWARDED_XML = 2
+    pub EVENT_HEADER_PROPERTY_LEGACY_EVENTLOG = 4
+    pub EVENT_HEADER_PROPERTY_RELOGGABLE = 8
+    pub EVENT_HEADER_FLAG_EXTENDED_INFO = 1
+    pub EVENT_HEADER_FLAG_PRIVATE_SESSION = 2
+    pub EVENT_HEADER_FLAG_STRING_ONLY = 4
+    pub EVENT_HEADER_FLAG_TRACE_MESSAGE = 8
+    pub EVENT_HEADER_FLAG_NO_CPUTIME = 16
+    pub EVENT_HEADER_FLAG_32_BIT_HEADER = 32
+    pub EVENT_HEADER_FLAG_64_BIT_HEADER = 64
+    pub EVENT_HEADER_FLAG_DECODE_GUID = 128
+    pub EVENT_HEADER_FLAG_CLASSIC_HEADER = 256
+    pub EVENT_HEADER_FLAG_PROCESSOR_INDEX = 512
+    pub EVENT_HEADER_FLAG_RESERVED1 = 1024
+    pub EVENT_ENABLE_PROPERTY_SID = 1
+    pub EVENT_ENABLE_PROPERTY_TS_ID = 2
+    pub EVENT_ENABLE_PROPERTY_STACK_TRACE = 4
+    pub EVENT_ENABLE_PROPERTY_PSM_KEY = 8
+    pub EVENT_ENABLE_PROPERTY_IGNORE_KEYWORD_0 = 16
+    pub EVENT_ENABLE_PROPERTY_PROVIDER_GROUP = 32
+    pub EVENT_ENABLE_PROPERTY_ENABLE_KEYWORD_0 = 64
+    pub EVENT_ENABLE_PROPERTY_PROCESS_START_KEY = 128
+    pub EVENT_ENABLE_PROPERTY_EVENT_KEY = 256
+    pub EVENT_ENABLE_PROPERTY_EXCLUDE_INPRIVATE = 512
+    pub EVENT_ENABLE_PROPERTY_ENABLE_SILOS = 1024
+    pub EVENT_ENABLE_PROPERTY_SOURCE_CONTAINER_TRACKING = 2048
+    pub PROCESS_TRACE_MODE_REAL_TIME = 256
+    pub PROCESS_TRACE_MODE_RAW_TIMESTAMP = 4096
+    pub PROCESS_TRACE_MODE_EVENT_RECORD = 268435456
+    pub EtwProviderTraitTypeGroup = 1
+    pub EtwProviderTraitDecodeGuid = 2
+    pub EtwProviderTraitTypeMax = 3
+    pub EventSecuritySetDACL = 0
+    pub EventSecuritySetSACL = 1
+    pub EventSecurityAddDACL = 2
+    pub EventSecurityAddSACL = 3
+    pub EventSecurityMax = 4
+}
+// left out, an address, PSID: EventAccessControl

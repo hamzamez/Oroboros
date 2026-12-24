@@ -1,0 +1,19 @@
+fn	HdvInitializeDeviceHost	dll=vmdevicehost x86=none	HRESULT __stdcall HdvInitializeDeviceHost(_In_ HCS_SYSTEM computeSystem, _Out_ HDV_HOST *deviceHostHandle)
+fn	HdvInitializeDeviceHostEx	dll=vmdevicehost x86=none	HRESULT __stdcall HdvInitializeDeviceHostEx(_In_ HCS_SYSTEM computeSystem, _In_ HDV_DEVICE_HOST_FLAGS flags, _Out_ HDV_HOST *deviceHostHandle)
+fn	HdvTeardownDeviceHost	dll=vmdevicehost x86=none	HRESULT __stdcall HdvTeardownDeviceHost(_In_ HDV_HOST deviceHostHandle)
+fn	HdvCreateDeviceInstance	dll=vmdevicehost x86=none	HRESULT __stdcall HdvCreateDeviceInstance(_In_ HDV_HOST deviceHostHandle, _In_ HDV_DEVICE_TYPE deviceType, _In_ const GUID *deviceClassId, _In_ const GUID *deviceInstanceId, _In_ const void *deviceInterface, _In_opt_ void *deviceContext, _Out_ HDV_DEVICE *deviceHandle)
+fn	HdvReadGuestMemory	dll=vmdevicehost x86=none	HRESULT __stdcall HdvReadGuestMemory(_In_ HDV_DEVICE requestor, _In_ UINT64 guestPhysicalAddress, _In_ UINT32 byteCount, _Out_writes_(byteCount) BYTE *buffer)
+fn	HdvWriteGuestMemory	dll=vmdevicehost x86=none	HRESULT __stdcall HdvWriteGuestMemory(_In_ HDV_DEVICE requestor, _In_ UINT64 guestPhysicalAddress, _In_ UINT32 byteCount, _In_reads_(byteCount) const BYTE *buffer)
+fn	HdvCreateGuestMemoryAperture	dll=vmdevicehost x86=none	HRESULT __stdcall HdvCreateGuestMemoryAperture(_In_ HDV_DEVICE requestor, _In_ UINT64 guestPhysicalAddress, _In_ UINT32 byteCount, _In_ BOOL writeProtected, _Out_ PVOID *mappedAddress)
+fn	HdvDestroyGuestMemoryAperture	dll=vmdevicehost x86=none	HRESULT __stdcall HdvDestroyGuestMemoryAperture(_In_ HDV_DEVICE requestor, _In_ PVOID mappedAddress)
+fn	HdvDeliverGuestInterrupt	dll=vmdevicehost x86=none	HRESULT __stdcall HdvDeliverGuestInterrupt(_In_ HDV_DEVICE requestor, _In_ UINT64 msiAddress, _In_ UINT32 msiData)
+fn	HdvRegisterDoorbell	dll=vmdevicehost x86=none	HRESULT __stdcall HdvRegisterDoorbell(_In_ HDV_DEVICE requestor, _In_ HDV_PCI_BAR_SELECTOR BarIndex, _In_ UINT64 BarOffset, _In_ UINT64 TriggerValue, _In_ UINT64 Flags, _In_ HANDLE DoorbellEvent)
+fn	HdvUnregisterDoorbell	dll=vmdevicehost x86=none	HRESULT __stdcall HdvUnregisterDoorbell(_In_ HDV_DEVICE requestor, _In_ HDV_PCI_BAR_SELECTOR BarIndex, _In_ UINT64 BarOffset, _In_ UINT64 TriggerValue, _In_ UINT64 Flags)
+fn	HdvCreateSectionBackedMmioRange	dll=vmdevicehost x86=none	HRESULT __stdcall HdvCreateSectionBackedMmioRange(_In_ HDV_DEVICE requestor, _In_ HDV_PCI_BAR_SELECTOR barIndex, _In_ UINT64 offsetInPages, _In_ UINT64 lengthInPages, _In_ HDV_MMIO_MAPPING_FLAGS MappingFlags, _In_ HANDLE sectionHandle, _In_ UINT64 sectionOffsetInPages)
+fn	HdvDestroySectionBackedMmioRange	dll=vmdevicehost x86=none	HRESULT __stdcall HdvDestroySectionBackedMmioRange(_In_ HDV_DEVICE requestor, _In_ HDV_PCI_BAR_SELECTOR barIndex, _In_ UINT64 offsetInPages)
+type	HDV_HOST		typedef void *HDV_HOST
+type	HDV_DEVICE		typedef void *HDV_DEVICE
+type	HDV_DEVICE_TYPE		typedef enum HDV_DEVICE_TYPE { HdvDeviceTypeUndefined = 0, HdvDeviceTypePCI } HDV_DEVICE_TYPE
+type	HDV_DEVICE_HOST_FLAGS		typedef enum HDV_DEVICE_HOST_FLAGS { HdvDeviceHostFlagNone = 0, HdvDeviceHostFlagInitializeComSecurity = 1, } HDV_DEVICE_HOST_FLAGS
+type	HDV_PCI_BAR_SELECTOR		typedef enum HDV_PCI_BAR_SELECTOR { HDV_PCI_BAR0 = 0, HDV_PCI_BAR1, HDV_PCI_BAR2, HDV_PCI_BAR3, HDV_PCI_BAR4, HDV_PCI_BAR5 } HDV_PCI_BAR_SELECTOR
+type	HDV_MMIO_MAPPING_FLAGS		typedef enum HDV_MMIO_MAPPING_FLAGS { HdvMmioMappingFlagNone = 0x00000000, HdvMmioMappingFlagWriteable = 0x00000001, HdvMmioMappingFlagExecutable = 0x00000002 } HDV_MMIO_MAPPING_FLAGS

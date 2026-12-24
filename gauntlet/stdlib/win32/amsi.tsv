@@ -1,0 +1,42 @@
+fn	AmsiInitialize	dll=amsi x86=8	extern HRESULT __stdcall AmsiInitialize(_In_ LPCWSTR appName, HAMSICONTEXT *amsiContext)
+fn	AmsiUninitialize	dll=amsi x86=4	extern void __stdcall AmsiUninitialize(_In_ HAMSICONTEXT amsiContext)
+fn	AmsiOpenSession	dll=amsi x86=8	extern HRESULT __stdcall AmsiOpenSession(_In_ HAMSICONTEXT amsiContext, _Out_ HAMSISESSION *amsiSession)
+fn	AmsiCloseSession	dll=amsi x86=8	extern void __stdcall AmsiCloseSession(_In_ HAMSICONTEXT amsiContext, _In_ HAMSISESSION amsiSession)
+fn	AmsiScanBuffer	dll=amsi x86=24	extern HRESULT __stdcall AmsiScanBuffer(_In_ HAMSICONTEXT amsiContext, _In_reads_bytes_(length) PVOID buffer, _In_ ULONG length, _In_opt_ LPCWSTR contentName, _In_opt_ HAMSISESSION amsiSession, _Out_ AMSI_RESULT *result)
+fn	AmsiNotifyOperation	dll=amsi x86=20	extern HRESULT __stdcall AmsiNotifyOperation(_In_ HAMSICONTEXT amsiContext, _In_reads_bytes_(length) PVOID buffer, _In_ ULONG length, _In_opt_ LPCWSTR contentName, _Out_ AMSI_RESULT *result)
+fn	AmsiScanString	dll=amsi x86=20	extern HRESULT __stdcall AmsiScanString(_In_ HAMSICONTEXT amsiContext, _In_ LPCWSTR string, _In_opt_ LPCWSTR contentName, _In_opt_ HAMSISESSION amsiSession, _Out_ AMSI_RESULT *result)
+type	AMSI_RESULT		typedef enum AMSI_RESULT { AMSI_RESULT_CLEAN = 0, AMSI_RESULT_NOT_DETECTED = 1, AMSI_RESULT_BLOCKED_BY_ADMIN_START = 0x4000, AMSI_RESULT_BLOCKED_BY_ADMIN_END = 0x4fff, AMSI_RESULT_DETECTED = 32768 } AMSI_RESULT
+type	struct HAMSICONTEXT__		struct HAMSICONTEXT__ { int unused; }
+type	HAMSICONTEXT		typedef struct HAMSICONTEXT__ *HAMSICONTEXT
+type	struct HAMSISESSION__		struct HAMSISESSION__ { int unused; }
+type	HAMSISESSION		typedef struct HAMSISESSION__ *HAMSISESSION
+const	AMSI_RESULT_CLEAN	0
+const	AMSI_RESULT_NOT_DETECTED	1
+const	AMSI_RESULT_BLOCKED_BY_ADMIN_START	16384
+const	AMSI_RESULT_BLOCKED_BY_ADMIN_END	20479
+const	AMSI_RESULT_DETECTED	32768
+const	AMSI_ATTRIBUTE_APP_NAME	0
+const	AMSI_ATTRIBUTE_CONTENT_NAME	1
+const	AMSI_ATTRIBUTE_CONTENT_SIZE	2
+const	AMSI_ATTRIBUTE_CONTENT_ADDRESS	3
+const	AMSI_ATTRIBUTE_SESSION	4
+const	AMSI_ATTRIBUTE_REDIRECT_CHAIN_SIZE	5
+const	AMSI_ATTRIBUTE_REDIRECT_CHAIN_ADDRESS	6
+const	AMSI_ATTRIBUTE_ALL_SIZE	7
+const	AMSI_ATTRIBUTE_ALL_ADDRESS	8
+const	AMSI_ATTRIBUTE_QUIET	9
+const	AMSI_UAC_REQUEST_TYPE_EXE	0
+const	AMSI_UAC_REQUEST_TYPE_COM	1
+const	AMSI_UAC_REQUEST_TYPE_MSI	2
+const	AMSI_UAC_REQUEST_TYPE_AX	3
+const	AMSI_UAC_REQUEST_TYPE_PACKAGED_APP	4
+const	AMSI_UAC_REQUEST_TYPE_MAX	5
+const	AMSI_UAC_TRUST_STATE_TRUSTED	0
+const	AMSI_UAC_TRUST_STATE_UNTRUSTED	1
+const	AMSI_UAC_TRUST_STATE_BLOCKED	2
+const	AMSI_UAC_TRUST_STATE_MAX	3
+const	AMSI_UAC_MSI_ACTION_INSTALL	0
+const	AMSI_UAC_MSI_ACTION_UNINSTALL	1
+const	AMSI_UAC_MSI_ACTION_UPDATE	2
+const	AMSI_UAC_MSI_ACTION_MAINTENANCE	3
+const	AMSI_UAC_MSI_ACTION_MAX	4

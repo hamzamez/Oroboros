@@ -14,3 +14,23 @@ module windows/heapapi {
     pub fn HeapFree(h ∈ winnt.HANDLE, f ∈ minwindef.DWORD, p ∈ ptr) (r ∈ minwindef.BOOL) { host expr call HeapFree stdcall lib "kernel32" }
     pub fn HeapSize(h ∈ winnt.HANDLE, f ∈ minwindef.DWORD, p ∈ ptr) (r ∈ basetsd.SIZE_T) { host expr call HeapSize stdcall lib "kernel32" }
 }
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/heapapi {
+    use windows/basetsd
+    use windows/minwindef
+    use windows/winnt
+    pub set HEAP_SUMMARY = record { cb ∈ minwindef.DWORD, cbAllocated ∈ basetsd.SIZE_T, cbCommitted ∈ basetsd.SIZE_T, cbReserved ∈ basetsd.SIZE_T, cbMaxReserve ∈ basetsd.SIZE_T }
+    repr HEAP_SUMMARY c(cb, cbAllocated, cbCommitted, cbReserved, cbMaxReserve)
+    pub fn HeapCreate(flOptions ∈ minwindef.DWORD, dwInitialSize ∈ basetsd.SIZE_T, dwMaximumSize ∈ basetsd.SIZE_T) (r ∈ Option(winnt.HANDLE)) { host expr call HeapCreate stdcall lib "kernel32" niche NULL }
+    pub fn HeapDestroy(hHeap ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call HeapDestroy stdcall lib "kernel32" }
+    pub fn HeapCompact(hHeap ∈ winnt.HANDLE, dwFlags ∈ minwindef.DWORD) (r ∈ basetsd.SIZE_T) { host expr call HeapCompact stdcall lib "kernel32" }
+    pub fn HeapSetInformation(HeapHandle ∈ Option(winnt.HANDLE), HeapInformationClass ∈ winnt.HEAP_INFORMATION_CLASS, HeapInformation ∈ Array(0..255), HeapInformationLength ∈ basetsd.SIZE_T) (r ∈ minwindef.BOOL) where HeapInformationLength <= len(HeapInformation) ensure HeapInformation' == HeapInformation { host expr call HeapSetInformation stdcall lib "kernel32" }
+    pub fn HeapValidate(hHeap ∈ winnt.HANDLE, dwFlags ∈ minwindef.DWORD, lpMem ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call HeapValidate stdcall lib "kernel32" }
+    pub fn HeapSummary(hHeap ∈ winnt.HANDLE, dwFlags ∈ minwindef.DWORD) (lpSummary ∈ HEAP_SUMMARY, r ∈ minwindef.BOOL) { host expr call HeapSummary(hHeap, dwFlags, &lpSummary) stdcall lib "kernel32" }
+    pub fn HeapLock(hHeap ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call HeapLock stdcall lib "kernel32" }
+    pub fn HeapUnlock(hHeap ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call HeapUnlock stdcall lib "kernel32" }
+    pub fn HeapQueryInformation(HeapHandle ∈ Option(winnt.HANDLE), HeapInformationClass ∈ winnt.HEAP_INFORMATION_CLASS, HeapInformation ∈ Array(0..255) inout, HeapInformationLength ∈ basetsd.SIZE_T) (ReturnLength ∈ basetsd.ULONG_PTR, r ∈ minwindef.BOOL) where HeapInformationLength <= len(HeapInformation) { host expr call HeapQueryInformation(HeapHandle, HeapInformationClass, HeapInformation, HeapInformationLength, &ReturnLength) stdcall lib "kernel32" }
+}
+// left out, PROCESS_HEAP_ENTRY: it holds a union no one member of which says it whole: HeapWalk
+// left out, SAL says _GrouP_ of a pointer, and no more: HeapReAlloc
+// left out, a table of handles: GetProcessHeaps

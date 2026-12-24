@@ -1,0 +1,2 @@
+fn	AddDemoAppLicense	dll=oemlicense x86=8	extern HRESULT __stdcall AddDemoAppLicense(_In_ UINT cbLicenseBlob, _In_reads_bytes_(cbLicenseBlob) const BYTE *pbLicenseBlob)
+fn	RemoveDemoAppLicense	dll=oemlicense x86=4	extern HRESULT __stdcall RemoveDemoAppLicense(_In_ LPCWSTR pwszPackageFamilyName)

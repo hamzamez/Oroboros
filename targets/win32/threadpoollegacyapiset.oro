@@ -1,0 +1,14 @@
+// threadpoollegacyapiset.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/threadpoollegacyapiset.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/threadpoollegacyapiset {
+    use windows/minwindef
+    use windows/winnt
+    pub fn UnregisterWaitEx(WaitHandle ∈ winnt.HANDLE, CompletionEvent ∈ Option(winnt.HANDLE)) (r ∈ minwindef.BOOL) { host expr call UnregisterWaitEx stdcall lib "kernel32" }
+    pub fn CreateTimerQueue() (r ∈ Option(winnt.HANDLE)) { host expr call CreateTimerQueue stdcall lib "kernel32" niche NULL }
+    pub fn ChangeTimerQueueTimer(TimerQueue ∈ Option(winnt.HANDLE), Timer ∈ winnt.HANDLE, DueTime ∈ minwindef.ULONG, Period ∈ minwindef.ULONG) (r ∈ minwindef.BOOL) { host expr call ChangeTimerQueueTimer stdcall lib "kernel32" }
+    pub fn DeleteTimerQueueTimer(TimerQueue ∈ Option(winnt.HANDLE), Timer ∈ winnt.HANDLE, CompletionEvent ∈ Option(winnt.HANDLE)) (r ∈ minwindef.BOOL) { host expr call DeleteTimerQueueTimer stdcall lib "kernel32" }
+    pub fn DeleteTimerQueue(TimerQueue ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call DeleteTimerQueue stdcall lib "kernel32" }
+    pub fn DeleteTimerQueueEx(TimerQueue ∈ winnt.HANDLE, CompletionEvent ∈ Option(winnt.HANDLE)) (r ∈ minwindef.BOOL) { host expr call DeleteTimerQueueEx stdcall lib "kernel32" }
+}
+// left out, a pointer whose direction the header does not say: CreateTimerQueueTimer
+// left out, it is given a function, and SAL does not say until when the host calls it: QueueUserWorkItem

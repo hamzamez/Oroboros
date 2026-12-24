@@ -1,0 +1,20 @@
+// ks.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/ks.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/ks {
+    use windows/guiddef
+    use windows/minwindef
+    use windows/winnt
+    pub set KSALLOCATOR_FRAMING = record { OptionsFlags ∈ minwindef.ULONG, PoolType ∈ minwindef.ULONG, Frames ∈ minwindef.ULONG, FrameSize ∈ minwindef.ULONG, FileAlignment ∈ minwindef.ULONG, Reserved ∈ minwindef.ULONG }
+    repr KSALLOCATOR_FRAMING c(OptionsFlags, PoolType, Frames, FrameSize, FileAlignment, Reserved)
+    pub set KSCLOCK_CREATE = record { CreateFlags ∈ minwindef.ULONG }
+    repr KSCLOCK_CREATE c(CreateFlags)
+    pub set KSNODE_CREATE = record { CreateFlags ∈ minwindef.ULONG, Node ∈ minwindef.ULONG }
+    repr KSNODE_CREATE c(CreateFlags, Node)
+    pub fn KsCreateAllocator(ConnectionHandle ∈ winnt.HANDLE, AllocatorFraming ∈ KSALLOCATOR_FRAMING) (AllocatorHandle ∈ Option(winnt.HANDLE), r ∈ minwindef.DWORD) { host expr call KsCreateAllocator(ConnectionHandle, &AllocatorFraming, &AllocatorHandle) stdcall lib "ksuser" }
+    pub fn KsCreateClock(ConnectionHandle ∈ winnt.HANDLE, ClockCreate ∈ KSCLOCK_CREATE) (ClockHandle ∈ Option(winnt.HANDLE), r ∈ minwindef.DWORD) { host expr call KsCreateClock(ConnectionHandle, &ClockCreate, &ClockHandle) stdcall lib "ksuser" }
+    pub fn KsCreateTopologyNode(ParentHandle ∈ winnt.HANDLE, NodeCreate ∈ KSNODE_CREATE, DesiredAccess ∈ winnt.ACCESS_MASK) (NodeHandle ∈ Option(winnt.HANDLE), r ∈ minwindef.DWORD) { host expr call KsCreateTopologyNode(ParentHandle, &NodeCreate, DesiredAccess, &NodeHandle) stdcall lib "ksuser" }
+    pub fn KsCreateAllocator2(ConnectionHandle ∈ winnt.HANDLE, AllocatorFraming ∈ KSALLOCATOR_FRAMING) (AllocatorHandle ∈ Option(winnt.HANDLE), r ∈ winnt.HRESULT) { host expr call KsCreateAllocator2(ConnectionHandle, &AllocatorFraming, &AllocatorHandle) stdcall lib "ksuser" }
+    pub fn KsCreateClock2(ConnectionHandle ∈ winnt.HANDLE, ClockCreate ∈ KSCLOCK_CREATE) (ClockHandle ∈ Option(winnt.HANDLE), r ∈ winnt.HRESULT) { host expr call KsCreateClock2(ConnectionHandle, &ClockCreate, &ClockHandle) stdcall lib "ksuser" }
+    pub fn KsCreateTopologyNode2(ParentHandle ∈ winnt.HANDLE, NodeCreate ∈ KSNODE_CREATE, DesiredAccess ∈ winnt.ACCESS_MASK) (NodeHandle ∈ Option(winnt.HANDLE), r ∈ winnt.HRESULT) { host expr call KsCreateTopologyNode2(ParentHandle, &NodeCreate, DesiredAccess, &NodeHandle) stdcall lib "ksuser" }
+}
+// left out, KSPIN_CONNECT: its field Interface is a KSIDENTIFIER: its layout is one `repr` cannot say: KsCreatePin, KsCreatePin2

@@ -1,0 +1,4 @@
+fn	WICMatchMetadataContent	dll=windowscodecs x86=16	HRESULT __stdcall WICMatchMetadataContent(_In_ const GUID *const guidContainerFormat, _In_opt_ const GUID *pguidVendor, _In_ IStream *pIStream, _Out_ GUID *pguidMetadataFormat)
+fn	WICSerializeMetadataContent	dll=windowscodecs x86=16	HRESULT __stdcall WICSerializeMetadataContent(_In_ const GUID *const guidContainerFormat, _In_ IWICMetadataWriter *pIWriter, _In_ DWORD dwPersistOptions, _In_ IStream *pIStream)
+fn	WICGetMetadataContentSize	dll=windowscodecs x86=12	HRESULT __stdcall WICGetMetadataContentSize(_In_ const GUID *const guidContainerFormat, _In_ IWICMetadataWriter *pIWriter, _Out_ ULARGE_INTEGER *pcbSize)
+type	IWICMetadataWriter		typedef struct IWICMetadataWriter IWICMetadataWriter

@@ -1,0 +1,373 @@
+fn	CommandLineToArgvW	dll=shell32 x86=8	extern __declspec(dllimport) LPWSTR *__stdcall CommandLineToArgvW(_In_ LPCWSTR lpCmdLine, _Out_ int *pNumArgs)
+fn	DragQueryFileA	dll=shell32 x86=16	_Success_(return != 0) extern __declspec(dllimport) UINT __stdcall DragQueryFileA(_In_ HDROP hDrop, _In_ UINT iFile, _Out_writes_opt_(cch) LPSTR lpszFile, _In_ UINT cch)
+fn	DragQueryFileW	dll=shell32 x86=16	_Success_(return != 0) extern __declspec(dllimport) UINT __stdcall DragQueryFileW(_In_ HDROP hDrop, _In_ UINT iFile, _Out_writes_opt_(cch) LPWSTR lpszFile, _In_ UINT cch)
+fn	DragQueryPoint	dll=shell32 x86=8	extern __declspec(dllimport) BOOL __stdcall DragQueryPoint(_In_ HDROP hDrop, _Out_ POINT *ppt)
+fn	DragFinish	dll=shell32 x86=4	extern __declspec(dllimport) void __stdcall DragFinish(_In_ HDROP hDrop)
+fn	DragAcceptFiles	dll=shell32 x86=8	extern __declspec(dllimport) void __stdcall DragAcceptFiles(_In_ HWND hWnd, _In_ BOOL fAccept)
+fn	ShellExecuteA	dll=shell32 x86=24	extern __declspec(dllimport) HINSTANCE __stdcall ShellExecuteA(_In_opt_ HWND hwnd, _In_opt_ LPCSTR lpOperation, _In_ LPCSTR lpFile, _In_opt_ LPCSTR lpParameters, _In_opt_ LPCSTR lpDirectory, _In_ INT nShowCmd)
+fn	ShellExecuteW	dll=shell32 x86=24	extern __declspec(dllimport) HINSTANCE __stdcall ShellExecuteW(_In_opt_ HWND hwnd, _In_opt_ LPCWSTR lpOperation, _In_ LPCWSTR lpFile, _In_opt_ LPCWSTR lpParameters, _In_opt_ LPCWSTR lpDirectory, _In_ INT nShowCmd)
+fn	FindExecutableA	dll=shell32 x86=12	_Success_(return > 32) extern __declspec(dllimport) HINSTANCE __stdcall FindExecutableA(_In_ LPCSTR lpFile, _In_opt_ LPCSTR lpDirectory, _Out_writes_(260) LPSTR lpResult)
+fn	FindExecutableW	dll=shell32 x86=12	_Success_(return > 32) extern __declspec(dllimport) HINSTANCE __stdcall FindExecutableW(_In_ LPCWSTR lpFile, _In_opt_ LPCWSTR lpDirectory, _Out_writes_(260) LPWSTR lpResult)
+fn	ShellAboutA	dll=shell32 x86=16	extern __declspec(dllimport) INT __stdcall ShellAboutA(_In_opt_ HWND hWnd, _In_ LPCSTR szApp, _In_opt_ LPCSTR szOtherStuff, _In_opt_ HICON hIcon)
+fn	ShellAboutW	dll=shell32 x86=16	extern __declspec(dllimport) INT __stdcall ShellAboutW(_In_opt_ HWND hWnd, _In_ LPCWSTR szApp, _In_opt_ LPCWSTR szOtherStuff, _In_opt_ HICON hIcon)
+fn	DuplicateIcon	dll=shell32 x86=8	extern __declspec(dllimport) HICON __stdcall DuplicateIcon(_Reserved_ HINSTANCE hInst, _In_ HICON hIcon)
+fn	ExtractAssociatedIconA	dll=shell32 x86=12	extern __declspec(dllimport) HICON __stdcall ExtractAssociatedIconA(_Reserved_ HINSTANCE hInst, _Inout_updates_(128) LPSTR pszIconPath, _Inout_ WORD *piIcon)
+fn	ExtractAssociatedIconW	dll=shell32 x86=12	extern __declspec(dllimport) HICON __stdcall ExtractAssociatedIconW(_Reserved_ HINSTANCE hInst, _Inout_updates_(128) LPWSTR pszIconPath, _Inout_ WORD *piIcon)
+fn	ExtractAssociatedIconExA	dll=shell32 x86=16	extern __declspec(dllimport) HICON __stdcall ExtractAssociatedIconExA(_Reserved_ HINSTANCE hInst, _Inout_updates_(128) LPSTR pszIconPath, _Inout_ WORD *piIconIndex, _Inout_ WORD *piIconId)
+fn	ExtractAssociatedIconExW	dll=shell32 x86=16	extern __declspec(dllimport) HICON __stdcall ExtractAssociatedIconExW(_Reserved_ HINSTANCE hInst, _Inout_updates_(128) LPWSTR pszIconPath, _Inout_ WORD *piIconIndex, _Inout_ WORD *piIconId)
+fn	ExtractIconA	dll=shell32 x86=12	extern __declspec(dllimport) HICON __stdcall ExtractIconA(_Reserved_ HINSTANCE hInst, _In_ LPCSTR pszExeFileName, UINT nIconIndex)
+fn	ExtractIconW	dll=shell32 x86=12	extern __declspec(dllimport) HICON __stdcall ExtractIconW(_Reserved_ HINSTANCE hInst, _In_ LPCWSTR pszExeFileName, UINT nIconIndex)
+fn	SHAppBarMessage	dll=shell32 x86=8	extern __declspec(dllimport) UINT_PTR __stdcall SHAppBarMessage(_In_ DWORD dwMessage, _Inout_ PAPPBARDATA pData)
+fn	DoEnvironmentSubstA	dll=shell32 x86=8	extern __declspec(dllimport) DWORD __stdcall DoEnvironmentSubstA(_Inout_updates_(cchSrc) LPSTR pszSrc, UINT cchSrc)
+fn	DoEnvironmentSubstW	dll=shell32 x86=8	extern __declspec(dllimport) DWORD __stdcall DoEnvironmentSubstW(_Inout_updates_(cchSrc) LPWSTR pszSrc, UINT cchSrc)
+fn	ExtractIconExA	dll=shell32 x86=20	extern __declspec(dllimport) UINT __stdcall ExtractIconExA(_In_ LPCSTR lpszFile, int nIconIndex, _Out_writes_opt_(nIcons) HICON *phiconLarge, _Out_writes_opt_(nIcons) HICON *phiconSmall, UINT nIcons)
+fn	ExtractIconExW	dll=shell32 x86=20	extern __declspec(dllimport) UINT __stdcall ExtractIconExW(_In_ LPCWSTR lpszFile, int nIconIndex, _Out_writes_opt_(nIcons) HICON *phiconLarge, _Out_writes_opt_(nIcons) HICON *phiconSmall, UINT nIcons)
+fn	SHFileOperationA	dll=shell32 x86=4	extern __declspec(dllimport) int __stdcall SHFileOperationA(_Inout_ LPSHFILEOPSTRUCTA lpFileOp)
+fn	SHFileOperationW	dll=shell32 x86=4	extern __declspec(dllimport) int __stdcall SHFileOperationW(_Inout_ LPSHFILEOPSTRUCTW lpFileOp)
+fn	SHFreeNameMappings	dll=shell32 x86=4	extern __declspec(dllimport) void __stdcall SHFreeNameMappings(_In_opt_ HANDLE hNameMappings)
+fn	ShellExecuteExA	dll=shell32 x86=4	extern __declspec(dllimport) BOOL __stdcall ShellExecuteExA(_Inout_ SHELLEXECUTEINFOA *pExecInfo)
+fn	ShellExecuteExW	dll=shell32 x86=4	extern __declspec(dllimport) BOOL __stdcall ShellExecuteExW(_Inout_ SHELLEXECUTEINFOW *pExecInfo)
+fn	SHCreateProcessAsUserW	dll=shell32 x86=4	extern __declspec(dllimport) BOOL __stdcall SHCreateProcessAsUserW(_Inout_ PSHCREATEPROCESSINFOW pscpi)
+fn	SHEvaluateSystemCommandTemplate	dll=shell32 x86=16	extern __declspec(dllimport) HRESULT __stdcall SHEvaluateSystemCommandTemplate(_In_ PCWSTR pszCmdTemplate, PWSTR *ppszApplication, PWSTR *ppszCommandLine, PWSTR *ppszParameters)
+fn	AssocCreateForClasses	dll=shell32 x86=16	extern __declspec(dllimport) HRESULT __stdcall AssocCreateForClasses(_In_reads_(cClasses) const ASSOCIATIONELEMENT *rgClasses, ULONG cClasses, _In_ const IID *const riid, void **ppv)
+fn	SHQueryRecycleBinA	dll=shell32 x86=8	extern __declspec(dllimport) HRESULT __stdcall SHQueryRecycleBinA(_In_opt_ LPCSTR pszRootPath, _Inout_ LPSHQUERYRBINFO pSHQueryRBInfo)
+fn	SHQueryRecycleBinW	dll=shell32 x86=8	extern __declspec(dllimport) HRESULT __stdcall SHQueryRecycleBinW(_In_opt_ LPCWSTR pszRootPath, _Inout_ LPSHQUERYRBINFO pSHQueryRBInfo)
+fn	SHEmptyRecycleBinA	dll=shell32 x86=12	extern __declspec(dllimport) HRESULT __stdcall SHEmptyRecycleBinA(_In_opt_ HWND hwnd, _In_opt_ LPCSTR pszRootPath, DWORD dwFlags)
+fn	SHEmptyRecycleBinW	dll=shell32 x86=12	extern __declspec(dllimport) HRESULT __stdcall SHEmptyRecycleBinW(_In_opt_ HWND hwnd, _In_opt_ LPCWSTR pszRootPath, DWORD dwFlags)
+fn	SHQueryUserNotificationState	dll=shell32 x86=4	extern __declspec(dllimport) HRESULT __stdcall SHQueryUserNotificationState(_Out_ QUERY_USER_NOTIFICATION_STATE *pquns)
+fn	SHGetPropertyStoreForWindow	dll=shell32 x86=12	extern __declspec(dllimport) HRESULT __stdcall SHGetPropertyStoreForWindow(_In_ HWND hwnd, _In_ const IID *const riid, void **ppv)
+fn	Shell_NotifyIconA	dll=shell32 x86=8	extern __declspec(dllimport) BOOL __stdcall Shell_NotifyIconA(DWORD dwMessage, _In_ PNOTIFYICONDATAA lpData)
+fn	Shell_NotifyIconW	dll=shell32 x86=8	extern __declspec(dllimport) BOOL __stdcall Shell_NotifyIconW(DWORD dwMessage, _In_ PNOTIFYICONDATAW lpData)
+fn	Shell_NotifyIconGetRect	dll=shell32 x86=8	extern __declspec(dllimport) HRESULT __stdcall Shell_NotifyIconGetRect(_In_ const NOTIFYICONIDENTIFIER *identifier, _Out_ RECT *iconLocation)
+fn	SHGetFileInfoA	dll=shell32 x86=20	extern __declspec(dllimport) DWORD_PTR __stdcall SHGetFileInfoA(_In_ LPCSTR pszPath, DWORD dwFileAttributes, _Inout_updates_bytes_opt_(cbFileInfo) SHFILEINFOA *psfi, UINT cbFileInfo, UINT uFlags)
+fn	SHGetFileInfoW	dll=shell32 x86=20	extern __declspec(dllimport) DWORD_PTR __stdcall SHGetFileInfoW(_In_ LPCWSTR pszPath, DWORD dwFileAttributes, _Inout_updates_bytes_opt_(cbFileInfo) SHFILEINFOW *psfi, UINT cbFileInfo, UINT uFlags)
+fn	SHGetStockIconInfo	dll=shell32 x86=12	extern __declspec(dllimport) HRESULT __stdcall SHGetStockIconInfo(SHSTOCKICONID siid, UINT uFlags, _Inout_ SHSTOCKICONINFO *psii)
+fn	SHGetDiskFreeSpaceExA	dll=shell32 x86=16	extern __declspec(dllimport) BOOL __stdcall SHGetDiskFreeSpaceExA(_In_ LPCSTR pszDirectoryName, _Out_opt_ ULARGE_INTEGER *pulFreeBytesAvailableToCaller, _Out_opt_ ULARGE_INTEGER *pulTotalNumberOfBytes, _Out_opt_ ULARGE_INTEGER *pulTotalNumberOfFreeBytes)
+fn	SHGetDiskFreeSpaceExW	dll=shell32 x86=16	extern __declspec(dllimport) BOOL __stdcall SHGetDiskFreeSpaceExW(_In_ LPCWSTR pszDirectoryName, _Out_opt_ ULARGE_INTEGER *pulFreeBytesAvailableToCaller, _Out_opt_ ULARGE_INTEGER *pulTotalNumberOfBytes, _Out_opt_ ULARGE_INTEGER *pulTotalNumberOfFreeBytes)
+fn	SHGetNewLinkInfoA	dll=shell32 x86=20	_Success_(return != 0) extern __declspec(dllimport) BOOL __stdcall SHGetNewLinkInfoA(_In_ LPCSTR pszLinkTo, _In_ LPCSTR pszDir, _Out_writes_(260) LPSTR pszName, _Out_ BOOL *pfMustCopy, _In_ UINT uFlags)
+fn	SHGetNewLinkInfoW	dll=shell32 x86=20	_Success_(return != 0) extern __declspec(dllimport) BOOL __stdcall SHGetNewLinkInfoW(_In_ LPCWSTR pszLinkTo, _In_ LPCWSTR pszDir, _Out_writes_(260) LPWSTR pszName, _Out_ BOOL *pfMustCopy, _In_ UINT uFlags)
+fn	SHInvokePrinterCommandA	dll=shell32 x86=20	extern __declspec(dllimport) BOOL __stdcall SHInvokePrinterCommandA(_In_opt_ HWND hwnd, UINT uAction, _In_ LPCSTR lpBuf1, _In_opt_ LPCSTR lpBuf2, BOOL fModal)
+fn	SHInvokePrinterCommandW	dll=shell32 x86=20	extern __declspec(dllimport) BOOL __stdcall SHInvokePrinterCommandW(_In_opt_ HWND hwnd, UINT uAction, _In_ LPCWSTR lpBuf1, _In_opt_ LPCWSTR lpBuf2, BOOL fModal)
+fn	SHLoadNonloadedIconOverlayIdentifiers	dll=shell32 x86=0	extern __declspec(dllimport) HRESULT __stdcall SHLoadNonloadedIconOverlayIdentifiers(void)
+fn	SHIsFileAvailableOffline	dll=shell32 x86=8	extern __declspec(dllimport) HRESULT __stdcall SHIsFileAvailableOffline(_In_ PCWSTR pwszPath, _Out_opt_ DWORD *pdwStatus)
+fn	SHSetLocalizedName	dll=shell32 x86=12	extern __declspec(dllimport) HRESULT __stdcall SHSetLocalizedName(_In_ PCWSTR pszPath, _In_ PCWSTR pszResModule, int idsRes)
+fn	SHRemoveLocalizedName	dll=shell32 x86=4	extern __declspec(dllimport) HRESULT __stdcall SHRemoveLocalizedName(_In_ PCWSTR pszPath)
+fn	SHGetLocalizedName	dll=shell32 x86=16	extern __declspec(dllimport) HRESULT __stdcall SHGetLocalizedName(_In_ PCWSTR pszPath, _Out_writes_(cch) PWSTR pszResModule, UINT cch, _Out_ int *pidsRes)
+fn	ShellMessageBoxA	dll=shlwapi x86=c	extern __declspec(dllimport) int __cdecl ShellMessageBoxA(_In_opt_ HINSTANCE hAppInst, _In_opt_ HWND hWnd, _In_ LPCSTR lpcText, _In_opt_ LPCSTR lpcTitle, _In_ UINT fuStyle, ...)
+fn	ShellMessageBoxW	dll=shlwapi x86=c	extern __declspec(dllimport) int __cdecl ShellMessageBoxW(_In_opt_ HINSTANCE hAppInst, _In_opt_ HWND hWnd, _In_ LPCWSTR lpcText, _In_opt_ LPCWSTR lpcTitle, _In_ UINT fuStyle, ...)
+fn	IsLFNDriveA	dll=shell32 x86=4	extern __declspec(dllimport) BOOL __stdcall IsLFNDriveA(_In_opt_ LPCSTR pszPath)
+fn	IsLFNDriveW	dll=shell32 x86=4	extern __declspec(dllimport) BOOL __stdcall IsLFNDriveW(_In_opt_ LPCWSTR pszPath)
+fn	SHEnumerateUnreadMailAccountsW	dll=shell32 x86=16	extern HRESULT __stdcall SHEnumerateUnreadMailAccountsW(_In_opt_ HKEY hKeyUser, DWORD dwIndex, _Out_writes_(cchMailAddress) LPWSTR pszMailAddress, int cchMailAddress)
+fn	SHGetUnreadMailCountW	dll=shell32 x86=24	extern HRESULT __stdcall SHGetUnreadMailCountW(_In_opt_ HKEY hKeyUser, _In_opt_ LPCWSTR pszMailAddress, _Out_opt_ DWORD *pdwCount, _Out_opt_ FILETIME *pFileTime, _Out_writes_opt_(cchShellExecuteCommand) LPWSTR pszShellExecuteCommand, int cchShellExecuteCommand)
+fn	SHSetUnreadMailCountW	dll=shell32 x86=12	extern HRESULT __stdcall SHSetUnreadMailCountW(_In_ LPCWSTR pszMailAddress, DWORD dwCount, _In_ LPCWSTR pszShellExecuteCommand)
+fn	SHTestTokenMembership	dll=shell32 x86=8	extern BOOL __stdcall SHTestTokenMembership(_In_opt_ HANDLE hToken, ULONG ulRID)
+fn	SHGetImageList	dll=shell32 x86=12	extern __declspec(dllimport) HRESULT __stdcall SHGetImageList(_In_ int iImageList, _In_ const IID *const riid, void **ppvObj)
+fn	InitNetworkAddressControl	dll=shell32 x86=0	extern __declspec(dllimport) BOOL __stdcall InitNetworkAddressControl(void)
+fn	SHGetDriveMedia	dll=shell32 x86=8	extern HRESULT __stdcall SHGetDriveMedia(_In_ PCWSTR pszDrive, _Out_ DWORD *pdwMediaContent)
+type	struct HDROP__	pack=0/1	struct HDROP__ { int unused; }
+type	HDROP		typedef struct HDROP__ *HDROP
+type	APPBARDATA,PAPPBARDATA	pack=0/1	typedef struct _AppBarData { DWORD cbSize; HWND hWnd; UINT uCallbackMessage; UINT uEdge; RECT rc; LPARAM lParam; } APPBARDATA, *PAPPBARDATA
+type	FILEOP_FLAGS		typedef WORD FILEOP_FLAGS
+type	SHFILEOPSTRUCTA,LPSHFILEOPSTRUCTA	pack=0/1	typedef struct _SHFILEOPSTRUCTA { HWND hwnd; UINT wFunc; PCZZSTR pFrom; PCZZSTR pTo; FILEOP_FLAGS fFlags; BOOL fAnyOperationsAborted; LPVOID hNameMappings; PCSTR lpszProgressTitle; } SHFILEOPSTRUCTA, *LPSHFILEOPSTRUCTA
+type	SHFILEOPSTRUCTW,LPSHFILEOPSTRUCTW	pack=0/1	typedef struct _SHFILEOPSTRUCTW { HWND hwnd; UINT wFunc; PCZZWSTR pFrom; PCZZWSTR pTo; FILEOP_FLAGS fFlags; BOOL fAnyOperationsAborted; LPVOID hNameMappings; PCWSTR lpszProgressTitle; } SHFILEOPSTRUCTW, *LPSHFILEOPSTRUCTW
+type	SHELLEXECUTEINFOA,LPSHELLEXECUTEINFOA	pack=0/1	typedef struct _SHELLEXECUTEINFOA { DWORD cbSize; ULONG fMask; HWND hwnd; LPCSTR lpVerb; LPCSTR lpFile; LPCSTR lpParameters; LPCSTR lpDirectory; int nShow; HINSTANCE hInstApp; void *lpIDList; LPCSTR lpClass; HKEY hkeyClass; DWORD dwHotKey; union { HANDLE hIcon; HANDLE hMonitor; }; HANDLE hProcess; } SHELLEXECUTEINFOA, *LPSHELLEXECUTEINFOA
+type	SHELLEXECUTEINFOW,LPSHELLEXECUTEINFOW	pack=0/1	typedef struct _SHELLEXECUTEINFOW { DWORD cbSize; ULONG fMask; HWND hwnd; LPCWSTR lpVerb; LPCWSTR lpFile; LPCWSTR lpParameters; LPCWSTR lpDirectory; int nShow; HINSTANCE hInstApp; void *lpIDList; LPCWSTR lpClass; HKEY hkeyClass; DWORD dwHotKey; union { HANDLE hIcon; HANDLE hMonitor; }; HANDLE hProcess; } SHELLEXECUTEINFOW, *LPSHELLEXECUTEINFOW
+type	SHCREATEPROCESSINFOW,PSHCREATEPROCESSINFOW	pack=0/1	typedef struct _SHCREATEPROCESSINFOW { DWORD cbSize; ULONG fMask; HWND hwnd; LPCWSTR pszFile; LPCWSTR pszParameters; LPCWSTR pszCurrentDirectory; HANDLE hUserToken; LPSECURITY_ATTRIBUTES lpProcessAttributes; LPSECURITY_ATTRIBUTES lpThreadAttributes; BOOL bInheritHandles; DWORD dwCreationFlags; LPSTARTUPINFOW lpStartupInfo; LPPROCESS_INFORMATION lpProcessInformation; } SHCREATEPROCESSINFOW, *PSHCREATEPROCESSINFOW
+type	ASSOCCLASS		typedef enum ASSOCCLASS { ASSOCCLASS_SHELL_KEY = 0, ASSOCCLASS_PROGID_KEY, ASSOCCLASS_PROGID_STR, ASSOCCLASS_CLSID_KEY, ASSOCCLASS_CLSID_STR, ASSOCCLASS_APP_KEY, ASSOCCLASS_APP_STR, ASSOCCLASS_SYSTEM_STR, ASSOCCLASS_FOLDER, ASSOCCLASS_STAR, ASSOCCLASS_FIXED_PROGID_STR, ASSOCCLASS_PROTOCOL_STR, } ASSOCCLASS
+type	ASSOCIATIONELEMENT	pack=0/1	typedef struct ASSOCIATIONELEMENT { ASSOCCLASS ac; HKEY hkClass; PCWSTR pszClass; } ASSOCIATIONELEMENT
+type	SHQUERYRBINFO,LPSHQUERYRBINFO	pack=0/1	typedef struct _SHQUERYRBINFO { DWORD cbSize; __int64 i64Size; __int64 i64NumItems; } SHQUERYRBINFO, *LPSHQUERYRBINFO
+type	QUERY_USER_NOTIFICATION_STATE		typedef enum { QUNS_NOT_PRESENT = 1, QUNS_BUSY = 2, QUNS_RUNNING_D3D_FULL_SCREEN = 3, QUNS_PRESENTATION_MODE = 4, QUNS_ACCEPTS_NOTIFICATIONS = 5, QUNS_QUIET_TIME = 6, QUNS_APP = 7, } QUERY_USER_NOTIFICATION_STATE
+type	NOTIFYICONDATAA,PNOTIFYICONDATAA	pack=0/1	typedef struct _NOTIFYICONDATAA { DWORD cbSize; HWND hWnd; UINT uID; UINT uFlags; UINT uCallbackMessage; HICON hIcon; CHAR szTip[128]; DWORD dwState; DWORD dwStateMask; CHAR szInfo[256]; union { UINT uTimeout; UINT uVersion; }; CHAR szInfoTitle[64]; DWORD dwInfoFlags; GUID guidItem; HICON hBalloonIcon; } NOTIFYICONDATAA, *PNOTIFYICONDATAA
+type	NOTIFYICONDATAW,PNOTIFYICONDATAW	pack=0/1	typedef struct _NOTIFYICONDATAW { DWORD cbSize; HWND hWnd; UINT uID; UINT uFlags; UINT uCallbackMessage; HICON hIcon; WCHAR szTip[128]; DWORD dwState; DWORD dwStateMask; WCHAR szInfo[256]; union { UINT uTimeout; UINT uVersion; }; WCHAR szInfoTitle[64]; DWORD dwInfoFlags; GUID guidItem; HICON hBalloonIcon; } NOTIFYICONDATAW, *PNOTIFYICONDATAW
+type	NOTIFYICONIDENTIFIER,PNOTIFYICONIDENTIFIER	pack=0/1	typedef struct _NOTIFYICONIDENTIFIER { DWORD cbSize; HWND hWnd; UINT uID; GUID guidItem; } NOTIFYICONIDENTIFIER, *PNOTIFYICONIDENTIFIER
+type	SHFILEINFOA	pack=0/1	typedef struct _SHFILEINFOA { HICON hIcon; int iIcon; DWORD dwAttributes; CHAR szDisplayName[260]; CHAR szTypeName[80]; } SHFILEINFOA
+type	SHFILEINFOW	pack=0/1	typedef struct _SHFILEINFOW { HICON hIcon; int iIcon; DWORD dwAttributes; WCHAR szDisplayName[260]; WCHAR szTypeName[80]; } SHFILEINFOW
+type	SHSTOCKICONINFO	pack=0/1	typedef struct _SHSTOCKICONINFO { DWORD cbSize; HICON hIcon; int iSysImageIndex; int iIcon; WCHAR szPath[260]; } SHSTOCKICONINFO
+type	SHSTOCKICONID		typedef enum SHSTOCKICONID { SIID_DOCNOASSOC = 0, SIID_DOCASSOC = 1, SIID_APPLICATION = 2, SIID_FOLDER = 3, SIID_FOLDEROPEN = 4, SIID_DRIVE525 = 5, SIID_DRIVE35 = 6, SIID_DRIVEREMOVE = 7, SIID_DRIVEFIXED = 8, SIID_DRIVENET = 9, SIID_DRIVENETDISABLED = 10, SIID_DRIVECD = 11, SIID_DRIVERAM = 12, SIID_WORLD = 13, SIID_SERVER = 15, SIID_PRINTER = 16, SIID_MYNETWORK = 17, SIID_FIND = 22, SIID_HELP = 23, SIID_SHARE = 28, SIID_LINK = 29, SIID_SLOWFILE = 30, SIID_RECYCLER = 31, SIID_RECYCLERFULL = 32, SIID_MEDIACDAUDIO = 40, SIID_LOCK = 47, SIID_AUTOLIST = 49, SIID_PRINTERNET = 50, SIID_SERVERSHARE = 51, SIID_PRINTERFAX = 52, SIID_PRINTERFAXNET = 53, SIID_PRINTERFILE = 54, SIID_STACK = 55, SIID_MEDIASVCD = 56, SIID_STUFFEDFOLDER = 57, SIID_DRIVEUNKNOWN = 58, SIID_DRIVEDVD = 59, SIID_MEDIADVD = 60, SIID_MEDIADVDRAM = 61, SIID_MEDIADVDRW = 62, SIID_MEDIADVDR = 63, SIID_MEDIADVDROM = 64, SIID_MEDIACDAUDIOPLUS = 65, SIID_MEDIACDRW = 66, SIID_MEDIACDR = 67, SIID_MEDIACDBURN = 68, SIID_MEDIABLANKCD = 69, SIID_MEDIACDROM = 70, SIID_AUDIOFILES = 71, SIID_IMAGEFILES = 72, SIID_VIDEOFILES = 73, SIID_MIXEDFILES = 74, SIID_FOLDERBACK = 75, SIID_FOLDERFRONT = 76, SIID_SHIELD = 77, SIID_WARNING = 78, SIID_INFO = 79, SIID_ERROR = 80, SIID_KEY = 81, SIID_SOFTWARE = 82, SIID_RENAME = 83, SIID_DELETE = 84, SIID_MEDIAAUDIODVD = 85, SIID_MEDIAMOVIEDVD = 86, SIID_MEDIAENHANCEDCD = 87, SIID_MEDIAENHANCEDDVD = 88, SIID_MEDIAHDDVD = 89, SIID_MEDIABLURAY = 90, SIID_MEDIAVCD = 91, SIID_MEDIADVDPLUSR = 92, SIID_MEDIADVDPLUSRW = 93, SIID_DESKTOPPC = 94, SIID_MOBILEPC = 95, SIID_USERS = 96, SIID_MEDIASMARTMEDIA = 97, SIID_MEDIACOMPACTFLASH = 98, SIID_DEVICECELLPHONE = 99, SIID_DEVICECAMERA = 100, SIID_DEVICEVIDEOCAMERA = 101, SIID_DEVICEAUDIOPLAYER = 102, SIID_NETWORKCONNECT = 103, SIID_INTERNET = 104, SIID_ZIPFILE = 105, SIID_SETTINGS = 106, SIID_DRIVEHDDVD = 132, SIID_DRIVEBD = 133, SIID_MEDIAHDDVDROM = 134, SIID_MEDIAHDDVDR = 135, SIID_MEDIAHDDVDRAM = 136, SIID_MEDIABDROM = 137, SIID_MEDIABDR = 138, SIID_MEDIABDRE = 139, SIID_CLUSTEREDDRIVE = 140, SIID_MAX_ICONS = 181, } SHSTOCKICONID
+const	ABM_NEW	0
+const	ABM_REMOVE	1
+const	ABM_QUERYPOS	2
+const	ABM_SETPOS	3
+const	ABM_GETSTATE	4
+const	ABM_GETTASKBARPOS	5
+const	ABM_ACTIVATE	6
+const	ABM_GETAUTOHIDEBAR	7
+const	ABM_SETAUTOHIDEBAR	8
+const	ABM_WINDOWPOSCHANGED	9
+const	ABM_SETSTATE	10
+const	ABM_GETAUTOHIDEBAREX	11
+const	ABM_SETAUTOHIDEBAREX	12
+const	ABN_STATECHANGE	0
+const	ABN_POSCHANGED	1
+const	ABN_FULLSCREENAPP	2
+const	ABN_WINDOWARRANGE	3
+const	ABS_AUTOHIDE	1
+const	ABS_ALWAYSONTOP	2
+const	ABE_LEFT	0
+const	ABE_TOP	1
+const	ABE_RIGHT	2
+const	ABE_BOTTOM	3
+const	ABC_OVERLAYDESKTOPICONS	1
+const	FO_MOVE	1
+const	FO_COPY	2
+const	FO_DELETE	3
+const	FO_RENAME	4
+const	FOF_MULTIDESTFILES	1
+const	FOF_CONFIRMMOUSE	2
+const	FOF_SILENT	4
+const	FOF_RENAMEONCOLLISION	8
+const	FOF_NOCONFIRMATION	16
+const	FOF_WANTMAPPINGHANDLE	32
+const	FOF_ALLOWUNDO	64
+const	FOF_FILESONLY	128
+const	FOF_SIMPLEPROGRESS	256
+const	FOF_NOCONFIRMMKDIR	512
+const	FOF_NOERRORUI	1024
+const	FOF_NOCOPYSECURITYATTRIBS	2048
+const	FOF_NORECURSION	4096
+const	FOF_NO_CONNECTED_ELEMENTS	8192
+const	FOF_WANTNUKEWARNING	16384
+const	FOF_NORECURSEREPARSE	32768
+const	FOF_NO_UI	1556
+const	PO_DELETE	19
+const	PO_RENAME	20
+const	PO_PORTCHANGE	32
+const	PO_REN_PORT	52
+const	SE_ERR_FNF	2
+const	SE_ERR_PNF	3
+const	SE_ERR_ACCESSDENIED	5
+const	SE_ERR_OOM	8
+const	SE_ERR_DLLNOTFOUND	32
+const	SE_ERR_SHARE	26
+const	SE_ERR_ASSOCINCOMPLETE	27
+const	SE_ERR_DDETIMEOUT	28
+const	SE_ERR_DDEFAIL	29
+const	SE_ERR_DDEBUSY	30
+const	SE_ERR_NOASSOC	31
+const	SEE_MASK_DEFAULT	0
+const	SEE_MASK_CLASSNAME	1
+const	SEE_MASK_CLASSKEY	3
+const	SEE_MASK_IDLIST	4
+const	SEE_MASK_INVOKEIDLIST	12
+const	SEE_MASK_HOTKEY	32
+const	SEE_MASK_NOCLOSEPROCESS	64
+const	SEE_MASK_CONNECTNETDRV	128
+const	SEE_MASK_NOASYNC	256
+const	SEE_MASK_FLAG_DDEWAIT	256
+const	SEE_MASK_DOENVSUBST	512
+const	SEE_MASK_FLAG_NO_UI	1024
+const	SEE_MASK_UNICODE	16384
+const	SEE_MASK_NO_CONSOLE	32768
+const	SEE_MASK_ASYNCOK	1048576
+const	SEE_MASK_HMONITOR	2097152
+const	SEE_MASK_NOZONECHECKS	8388608
+const	SEE_MASK_NOQUERYCLASSSTORE	16777216
+const	SEE_MASK_WAITFORINPUTIDLE	33554432
+const	SEE_MASK_FLAG_LOG_USAGE	67108864
+const	SEE_MASK_FLAG_HINST_IS_SITE	134217728
+const	SHERB_NOCONFIRMATION	1
+const	SHERB_NOPROGRESSUI	2
+const	SHERB_NOSOUND	4
+const	NIN_SELECT	1024
+const	NINF_KEY	1
+const	NIN_KEYSELECT	1025
+const	NIN_BALLOONSHOW	1026
+const	NIN_BALLOONHIDE	1027
+const	NIN_BALLOONTIMEOUT	1028
+const	NIN_BALLOONUSERCLICK	1029
+const	NIN_POPUPOPEN	1030
+const	NIN_POPUPCLOSE	1031
+const	NIM_ADD	0
+const	NIM_MODIFY	1
+const	NIM_DELETE	2
+const	NIM_SETFOCUS	3
+const	NIM_SETVERSION	4
+const	NOTIFYICON_VERSION	3
+const	NOTIFYICON_VERSION_4	4
+const	NIF_MESSAGE	1
+const	NIF_ICON	2
+const	NIF_TIP	4
+const	NIF_STATE	8
+const	NIF_INFO	16
+const	NIF_GUID	32
+const	NIF_REALTIME	64
+const	NIF_SHOWTIP	128
+const	NIS_HIDDEN	1
+const	NIS_SHAREDICON	2
+const	NIIF_NONE	0
+const	NIIF_INFO	1
+const	NIIF_WARNING	2
+const	NIIF_ERROR	3
+const	NIIF_USER	4
+const	NIIF_ICON_MASK	15
+const	NIIF_NOSOUND	16
+const	NIIF_LARGE_ICON	32
+const	NIIF_RESPECT_QUIET_TIME	128
+const	SHGFI_ICON	256
+const	SHGFI_DISPLAYNAME	512
+const	SHGFI_TYPENAME	1024
+const	SHGFI_ATTRIBUTES	2048
+const	SHGFI_ICONLOCATION	4096
+const	SHGFI_EXETYPE	8192
+const	SHGFI_SYSICONINDEX	16384
+const	SHGFI_LINKOVERLAY	32768
+const	SHGFI_SELECTED	65536
+const	SHGFI_ATTR_SPECIFIED	131072
+const	SHGFI_LARGEICON	0
+const	SHGFI_SMALLICON	1
+const	SHGFI_OPENICON	2
+const	SHGFI_SHELLICONSIZE	4
+const	SHGFI_PIDL	8
+const	SHGFI_USEFILEATTRIBUTES	16
+const	SHGFI_ADDOVERLAYS	32
+const	SHGFI_OVERLAYINDEX	64
+const	SHGSI_ICONLOCATION	0
+const	SHGSI_ICON	256
+const	SHGSI_SYSICONINDEX	16384
+const	SHGSI_LINKOVERLAY	32768
+const	SHGSI_SELECTED	65536
+const	SHGSI_LARGEICON	0
+const	SHGSI_SMALLICON	1
+const	SHGSI_SHELLICONSIZE	4
+const	SIID_INVALID	-1
+const	SHGNLI_PIDL	1
+const	SHGNLI_PREFIXNAME	2
+const	SHGNLI_NOUNIQUE	4
+const	SHGNLI_NOLNK	8
+const	SHGNLI_NOLOCNAME	16
+const	SHGNLI_USEURLEXT	32
+const	PRINTACTION_OPEN	0
+const	PRINTACTION_PROPERTIES	1
+const	PRINTACTION_NETINSTALL	2
+const	PRINTACTION_NETINSTALLLINK	3
+const	PRINTACTION_TESTPAGE	4
+const	PRINTACTION_OPENNETPRN	5
+const	PRINTACTION_DOCUMENTDEFAULTS	6
+const	PRINTACTION_SERVERPROPERTIES	7
+const	PRINT_PROP_FORCE_NAME	1
+const	OFFLINE_STATUS_LOCAL	1
+const	OFFLINE_STATUS_REMOTE	2
+const	OFFLINE_STATUS_INCOMPLETE	4
+const	SHIL_LARGE	0
+const	SHIL_SMALL	1
+const	SHIL_EXTRALARGE	2
+const	SHIL_SYSSMALL	3
+const	SHIL_JUMBO	4
+const	SHIL_LAST	4
+const	NCM_GETADDRESS	1025
+const	NCM_SETALLOWTYPE	1026
+const	NCM_GETALLOWTYPE	1027
+const	NCM_DISPLAYERRORTIP	1028
+const	ASSOCCLASS_SHELL_KEY	0
+const	ASSOCCLASS_PROGID_KEY	1
+const	ASSOCCLASS_PROGID_STR	2
+const	ASSOCCLASS_CLSID_KEY	3
+const	ASSOCCLASS_CLSID_STR	4
+const	ASSOCCLASS_APP_KEY	5
+const	ASSOCCLASS_APP_STR	6
+const	ASSOCCLASS_SYSTEM_STR	7
+const	ASSOCCLASS_FOLDER	8
+const	ASSOCCLASS_STAR	9
+const	ASSOCCLASS_FIXED_PROGID_STR	10
+const	ASSOCCLASS_PROTOCOL_STR	11
+const	QUNS_NOT_PRESENT	1
+const	QUNS_BUSY	2
+const	QUNS_RUNNING_D3D_FULL_SCREEN	3
+const	QUNS_PRESENTATION_MODE	4
+const	QUNS_ACCEPTS_NOTIFICATIONS	5
+const	QUNS_QUIET_TIME	6
+const	QUNS_APP	7
+const	SIID_DOCNOASSOC	0
+const	SIID_DOCASSOC	1
+const	SIID_APPLICATION	2
+const	SIID_FOLDER	3
+const	SIID_FOLDEROPEN	4
+const	SIID_DRIVE525	5
+const	SIID_DRIVE35	6
+const	SIID_DRIVEREMOVE	7
+const	SIID_DRIVEFIXED	8
+const	SIID_DRIVENET	9
+const	SIID_DRIVENETDISABLED	10
+const	SIID_DRIVECD	11
+const	SIID_DRIVERAM	12
+const	SIID_WORLD	13
+const	SIID_SERVER	15
+const	SIID_PRINTER	16
+const	SIID_MYNETWORK	17
+const	SIID_FIND	22
+const	SIID_HELP	23
+const	SIID_SHARE	28
+const	SIID_LINK	29
+const	SIID_SLOWFILE	30
+const	SIID_RECYCLER	31
+const	SIID_RECYCLERFULL	32
+const	SIID_MEDIACDAUDIO	40
+const	SIID_LOCK	47
+const	SIID_AUTOLIST	49
+const	SIID_PRINTERNET	50
+const	SIID_SERVERSHARE	51
+const	SIID_PRINTERFAX	52
+const	SIID_PRINTERFAXNET	53
+const	SIID_PRINTERFILE	54
+const	SIID_STACK	55
+const	SIID_MEDIASVCD	56
+const	SIID_STUFFEDFOLDER	57
+const	SIID_DRIVEUNKNOWN	58
+const	SIID_DRIVEDVD	59
+const	SIID_MEDIADVD	60
+const	SIID_MEDIADVDRAM	61
+const	SIID_MEDIADVDRW	62
+const	SIID_MEDIADVDR	63
+const	SIID_MEDIADVDROM	64
+const	SIID_MEDIACDAUDIOPLUS	65
+const	SIID_MEDIACDRW	66
+const	SIID_MEDIACDR	67
+const	SIID_MEDIACDBURN	68
+const	SIID_MEDIABLANKCD	69
+const	SIID_MEDIACDROM	70
+const	SIID_AUDIOFILES	71
+const	SIID_IMAGEFILES	72
+const	SIID_VIDEOFILES	73
+const	SIID_MIXEDFILES	74
+const	SIID_FOLDERBACK	75
+const	SIID_FOLDERFRONT	76
+const	SIID_SHIELD	77
+const	SIID_WARNING	78
+const	SIID_INFO	79
+const	SIID_ERROR	80
+const	SIID_KEY	81
+const	SIID_SOFTWARE	82
+const	SIID_RENAME	83
+const	SIID_DELETE	84
+const	SIID_MEDIAAUDIODVD	85
+const	SIID_MEDIAMOVIEDVD	86
+const	SIID_MEDIAENHANCEDCD	87
+const	SIID_MEDIAENHANCEDDVD	88
+const	SIID_MEDIAHDDVD	89
+const	SIID_MEDIABLURAY	90
+const	SIID_MEDIAVCD	91
+const	SIID_MEDIADVDPLUSR	92
+const	SIID_MEDIADVDPLUSRW	93
+const	SIID_DESKTOPPC	94
+const	SIID_MOBILEPC	95
+const	SIID_USERS	96
+const	SIID_MEDIASMARTMEDIA	97
+const	SIID_MEDIACOMPACTFLASH	98
+const	SIID_DEVICECELLPHONE	99
+const	SIID_DEVICECAMERA	100
+const	SIID_DEVICEVIDEOCAMERA	101
+const	SIID_DEVICEAUDIOPLAYER	102
+const	SIID_NETWORKCONNECT	103
+const	SIID_INTERNET	104
+const	SIID_ZIPFILE	105
+const	SIID_SETTINGS	106
+const	SIID_DRIVEHDDVD	132
+const	SIID_DRIVEBD	133
+const	SIID_MEDIAHDDVDROM	134
+const	SIID_MEDIAHDDVDR	135
+const	SIID_MEDIAHDDVDRAM	136
+const	SIID_MEDIABDROM	137
+const	SIID_MEDIABDR	138
+const	SIID_MEDIABDRE	139
+const	SIID_CLUSTEREDDRIVE	140
+const	SIID_MAX_ICONS	181

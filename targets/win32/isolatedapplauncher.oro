@@ -1,0 +1,8 @@
+// isolatedapplauncher.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/isolatedapplauncher.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/isolatedapplauncher {
+    use windows/minwindef
+    use windows/winnt
+    pub fn IsProcessInIsolatedContainer() (isProcessInIsolatedContainer ∈ minwindef.BOOL, r ∈ winnt.HRESULT) { host expr call IsProcessInIsolatedContainer(&isProcessInIsolatedContainer) stdcall lib "api-ms-win-security-isolatedcontainer-l1-1-0" }
+}
+// left out, a pointer to what the header does not say: IsProcessInWDAGContainer

@@ -1,0 +1,205 @@
+// fwpmu.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/fwpmu.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/fwpmu {
+    use windows/basetsd
+    use windows/fwpmtypes
+    use windows/guiddef
+    use windows/ipsectypes
+    use windows/minwindef
+    use windows/winnt
+    pub fn FwpmEngineOpen0(serverName ∈ Option(ptr), authnService ∈ basetsd.UINT32, authIdentity ∈ Option(ptr), session ∈ Option(ptr)) (engineHandle ∈ Option(winnt.HANDLE), r ∈ minwindef.DWORD) { host expr call FwpmEngineOpen0(serverName, authnService, authIdentity, session, &engineHandle) stdcall lib "fwpuclnt" }
+    pub fn FwpmEngineClose0(engineHandle ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call FwpmEngineClose0 stdcall lib "fwpuclnt" }
+    pub fn FwpmEngineSetSecurityInfo0(engineHandle ∈ winnt.HANDLE, securityInfo ∈ winnt.SECURITY_INFORMATION, sidOwner ∈ Option(ptr), sidGroup ∈ Option(ptr), dacl ∈ Option(ptr), sacl ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call FwpmEngineSetSecurityInfo0 stdcall lib "fwpuclnt" }
+    pub fn FwpmEngineSetSecurityInfo0_dacl(engineHandle ∈ winnt.HANDLE, securityInfo ∈ winnt.SECURITY_INFORMATION, sidOwner ∈ Option(ptr), sidGroup ∈ Option(ptr), dacl ∈ winnt.ACL, sacl ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call FwpmEngineSetSecurityInfo0(engineHandle, securityInfo, sidOwner, sidGroup, &dacl, sacl) stdcall lib "fwpuclnt" }
+    pub fn FwpmEngineSetSecurityInfo0_sacl(engineHandle ∈ winnt.HANDLE, securityInfo ∈ winnt.SECURITY_INFORMATION, sidOwner ∈ Option(ptr), sidGroup ∈ Option(ptr), dacl ∈ Option(ptr), sacl ∈ winnt.ACL) (r ∈ minwindef.DWORD) { host expr call FwpmEngineSetSecurityInfo0(engineHandle, securityInfo, sidOwner, sidGroup, dacl, &sacl) stdcall lib "fwpuclnt" }
+    pub fn FwpmSessionCreateEnumHandle0(engineHandle ∈ winnt.HANDLE, enumTemplate ∈ Option(ptr)) (enumHandle ∈ Option(winnt.HANDLE), r ∈ minwindef.DWORD) { host expr call FwpmSessionCreateEnumHandle0(engineHandle, enumTemplate, &enumHandle) stdcall lib "fwpuclnt" }
+    pub fn FwpmSessionCreateEnumHandle0_enumTemplate(engineHandle ∈ winnt.HANDLE, enumTemplate ∈ fwpmtypes.FWPM_SESSION_ENUM_TEMPLATE0) (enumHandle ∈ Option(winnt.HANDLE), r ∈ minwindef.DWORD) { host expr call FwpmSessionCreateEnumHandle0(engineHandle, &enumTemplate, &enumHandle) stdcall lib "fwpuclnt" }
+    pub fn FwpmSessionDestroyEnumHandle0(engineHandle ∈ winnt.HANDLE, enumHandle ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call FwpmSessionDestroyEnumHandle0 stdcall lib "fwpuclnt" }
+    pub fn FwpmTransactionBegin0(engineHandle ∈ winnt.HANDLE, flags ∈ basetsd.UINT32) (r ∈ minwindef.DWORD) { host expr call FwpmTransactionBegin0 stdcall lib "fwpuclnt" }
+    pub fn FwpmTransactionCommit0(engineHandle ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call FwpmTransactionCommit0 stdcall lib "fwpuclnt" }
+    pub fn FwpmTransactionAbort0(engineHandle ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call FwpmTransactionAbort0 stdcall lib "fwpuclnt" }
+    pub fn FwpmProviderDeleteByKey0(engineHandle ∈ winnt.HANDLE, key ∈ guiddef.GUID) (r ∈ minwindef.DWORD) { host expr call FwpmProviderDeleteByKey0(engineHandle, &key) stdcall lib "fwpuclnt" }
+    pub fn FwpmProviderCreateEnumHandle0(engineHandle ∈ winnt.HANDLE, enumTemplate ∈ Option(ptr)) (enumHandle ∈ Option(winnt.HANDLE), r ∈ minwindef.DWORD) { host expr call FwpmProviderCreateEnumHandle0(engineHandle, enumTemplate, &enumHandle) stdcall lib "fwpuclnt" }
+    pub fn FwpmProviderCreateEnumHandle0_enumTemplate(engineHandle ∈ winnt.HANDLE, enumTemplate ∈ fwpmtypes.FWPM_PROVIDER_ENUM_TEMPLATE0) (enumHandle ∈ Option(winnt.HANDLE), r ∈ minwindef.DWORD) { host expr call FwpmProviderCreateEnumHandle0(engineHandle, &enumTemplate, &enumHandle) stdcall lib "fwpuclnt" }
+    pub fn FwpmProviderDestroyEnumHandle0(engineHandle ∈ winnt.HANDLE, enumHandle ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call FwpmProviderDestroyEnumHandle0 stdcall lib "fwpuclnt" }
+    pub fn FwpmProviderSetSecurityInfoByKey0(engineHandle ∈ winnt.HANDLE, key ∈ Option(ptr), securityInfo ∈ winnt.SECURITY_INFORMATION, sidOwner ∈ Option(ptr), sidGroup ∈ Option(ptr), dacl ∈ Option(ptr), sacl ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call FwpmProviderSetSecurityInfoByKey0 stdcall lib "fwpuclnt" }
+    pub fn FwpmProviderSetSecurityInfoByKey0_key(engineHandle ∈ winnt.HANDLE, key ∈ guiddef.GUID, securityInfo ∈ winnt.SECURITY_INFORMATION, sidOwner ∈ Option(ptr), sidGroup ∈ Option(ptr), dacl ∈ Option(ptr), sacl ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call FwpmProviderSetSecurityInfoByKey0(engineHandle, &key, securityInfo, sidOwner, sidGroup, dacl, sacl) stdcall lib "fwpuclnt" }
+    pub fn FwpmProviderSetSecurityInfoByKey0_dacl(engineHandle ∈ winnt.HANDLE, key ∈ Option(ptr), securityInfo ∈ winnt.SECURITY_INFORMATION, sidOwner ∈ Option(ptr), sidGroup ∈ Option(ptr), dacl ∈ winnt.ACL, sacl ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call FwpmProviderSetSecurityInfoByKey0(engineHandle, key, securityInfo, sidOwner, sidGroup, &dacl, sacl) stdcall lib "fwpuclnt" }
+    pub fn FwpmProviderSetSecurityInfoByKey0_sacl(engineHandle ∈ winnt.HANDLE, key ∈ Option(ptr), securityInfo ∈ winnt.SECURITY_INFORMATION, sidOwner ∈ Option(ptr), sidGroup ∈ Option(ptr), dacl ∈ Option(ptr), sacl ∈ winnt.ACL) (r ∈ minwindef.DWORD) { host expr call FwpmProviderSetSecurityInfoByKey0(engineHandle, key, securityInfo, sidOwner, sidGroup, dacl, &sacl) stdcall lib "fwpuclnt" }
+    pub fn FwpmProviderUnsubscribeChanges0(engineHandle ∈ winnt.HANDLE, changeHandle ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call FwpmProviderUnsubscribeChanges0 stdcall lib "fwpuclnt" }
+    pub fn FwpmProviderContextDeleteById0(engineHandle ∈ winnt.HANDLE, id ∈ basetsd.UINT64) (r ∈ minwindef.DWORD) { host expr call FwpmProviderContextDeleteById0 stdcall lib "fwpuclnt" }
+    pub fn FwpmProviderContextDeleteByKey0(engineHandle ∈ winnt.HANDLE, key ∈ guiddef.GUID) (r ∈ minwindef.DWORD) { host expr call FwpmProviderContextDeleteByKey0(engineHandle, &key) stdcall lib "fwpuclnt" }
+    pub fn FwpmProviderContextCreateEnumHandle0(engineHandle ∈ winnt.HANDLE, enumTemplate ∈ Option(ptr)) (enumHandle ∈ Option(winnt.HANDLE), r ∈ minwindef.DWORD) { host expr call FwpmProviderContextCreateEnumHandle0(engineHandle, enumTemplate, &enumHandle) stdcall lib "fwpuclnt" }
+    pub fn FwpmProviderContextDestroyEnumHandle0(engineHandle ∈ winnt.HANDLE, enumHandle ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call FwpmProviderContextDestroyEnumHandle0 stdcall lib "fwpuclnt" }
+    pub fn FwpmProviderContextSetSecurityInfoByKey0(engineHandle ∈ winnt.HANDLE, key ∈ Option(ptr), securityInfo ∈ winnt.SECURITY_INFORMATION, sidOwner ∈ Option(ptr), sidGroup ∈ Option(ptr), dacl ∈ Option(ptr), sacl ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call FwpmProviderContextSetSecurityInfoByKey0 stdcall lib "fwpuclnt" }
+    pub fn FwpmProviderContextSetSecurityInfoByKey0_key(engineHandle ∈ winnt.HANDLE, key ∈ guiddef.GUID, securityInfo ∈ winnt.SECURITY_INFORMATION, sidOwner ∈ Option(ptr), sidGroup ∈ Option(ptr), dacl ∈ Option(ptr), sacl ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call FwpmProviderContextSetSecurityInfoByKey0(engineHandle, &key, securityInfo, sidOwner, sidGroup, dacl, sacl) stdcall lib "fwpuclnt" }
+    pub fn FwpmProviderContextSetSecurityInfoByKey0_dacl(engineHandle ∈ winnt.HANDLE, key ∈ Option(ptr), securityInfo ∈ winnt.SECURITY_INFORMATION, sidOwner ∈ Option(ptr), sidGroup ∈ Option(ptr), dacl ∈ winnt.ACL, sacl ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call FwpmProviderContextSetSecurityInfoByKey0(engineHandle, key, securityInfo, sidOwner, sidGroup, &dacl, sacl) stdcall lib "fwpuclnt" }
+    pub fn FwpmProviderContextSetSecurityInfoByKey0_sacl(engineHandle ∈ winnt.HANDLE, key ∈ Option(ptr), securityInfo ∈ winnt.SECURITY_INFORMATION, sidOwner ∈ Option(ptr), sidGroup ∈ Option(ptr), dacl ∈ Option(ptr), sacl ∈ winnt.ACL) (r ∈ minwindef.DWORD) { host expr call FwpmProviderContextSetSecurityInfoByKey0(engineHandle, key, securityInfo, sidOwner, sidGroup, dacl, &sacl) stdcall lib "fwpuclnt" }
+    pub fn FwpmProviderContextUnsubscribeChanges0(engineHandle ∈ winnt.HANDLE, changeHandle ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call FwpmProviderContextUnsubscribeChanges0 stdcall lib "fwpuclnt" }
+    pub fn FwpmSubLayerDeleteByKey0(engineHandle ∈ winnt.HANDLE, key ∈ guiddef.GUID) (r ∈ minwindef.DWORD) { host expr call FwpmSubLayerDeleteByKey0(engineHandle, &key) stdcall lib "fwpuclnt" }
+    pub fn FwpmSubLayerCreateEnumHandle0(engineHandle ∈ winnt.HANDLE, enumTemplate ∈ Option(ptr)) (enumHandle ∈ Option(winnt.HANDLE), r ∈ minwindef.DWORD) { host expr call FwpmSubLayerCreateEnumHandle0(engineHandle, enumTemplate, &enumHandle) stdcall lib "fwpuclnt" }
+    pub fn FwpmSubLayerDestroyEnumHandle0(engineHandle ∈ winnt.HANDLE, enumHandle ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call FwpmSubLayerDestroyEnumHandle0 stdcall lib "fwpuclnt" }
+    pub fn FwpmSubLayerSetSecurityInfoByKey0(engineHandle ∈ winnt.HANDLE, key ∈ Option(ptr), securityInfo ∈ winnt.SECURITY_INFORMATION, sidOwner ∈ Option(ptr), sidGroup ∈ Option(ptr), dacl ∈ Option(ptr), sacl ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call FwpmSubLayerSetSecurityInfoByKey0 stdcall lib "fwpuclnt" }
+    pub fn FwpmSubLayerSetSecurityInfoByKey0_key(engineHandle ∈ winnt.HANDLE, key ∈ guiddef.GUID, securityInfo ∈ winnt.SECURITY_INFORMATION, sidOwner ∈ Option(ptr), sidGroup ∈ Option(ptr), dacl ∈ Option(ptr), sacl ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call FwpmSubLayerSetSecurityInfoByKey0(engineHandle, &key, securityInfo, sidOwner, sidGroup, dacl, sacl) stdcall lib "fwpuclnt" }
+    pub fn FwpmSubLayerSetSecurityInfoByKey0_dacl(engineHandle ∈ winnt.HANDLE, key ∈ Option(ptr), securityInfo ∈ winnt.SECURITY_INFORMATION, sidOwner ∈ Option(ptr), sidGroup ∈ Option(ptr), dacl ∈ winnt.ACL, sacl ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call FwpmSubLayerSetSecurityInfoByKey0(engineHandle, key, securityInfo, sidOwner, sidGroup, &dacl, sacl) stdcall lib "fwpuclnt" }
+    pub fn FwpmSubLayerSetSecurityInfoByKey0_sacl(engineHandle ∈ winnt.HANDLE, key ∈ Option(ptr), securityInfo ∈ winnt.SECURITY_INFORMATION, sidOwner ∈ Option(ptr), sidGroup ∈ Option(ptr), dacl ∈ Option(ptr), sacl ∈ winnt.ACL) (r ∈ minwindef.DWORD) { host expr call FwpmSubLayerSetSecurityInfoByKey0(engineHandle, key, securityInfo, sidOwner, sidGroup, dacl, &sacl) stdcall lib "fwpuclnt" }
+    pub fn FwpmSubLayerUnsubscribeChanges0(engineHandle ∈ winnt.HANDLE, changeHandle ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call FwpmSubLayerUnsubscribeChanges0 stdcall lib "fwpuclnt" }
+    pub fn FwpmLayerCreateEnumHandle0(engineHandle ∈ winnt.HANDLE, enumTemplate ∈ Option(ptr)) (enumHandle ∈ Option(winnt.HANDLE), r ∈ minwindef.DWORD) { host expr call FwpmLayerCreateEnumHandle0(engineHandle, enumTemplate, &enumHandle) stdcall lib "fwpuclnt" }
+    pub fn FwpmLayerCreateEnumHandle0_enumTemplate(engineHandle ∈ winnt.HANDLE, enumTemplate ∈ fwpmtypes.FWPM_LAYER_ENUM_TEMPLATE0) (enumHandle ∈ Option(winnt.HANDLE), r ∈ minwindef.DWORD) { host expr call FwpmLayerCreateEnumHandle0(engineHandle, &enumTemplate, &enumHandle) stdcall lib "fwpuclnt" }
+    pub fn FwpmLayerDestroyEnumHandle0(engineHandle ∈ winnt.HANDLE, enumHandle ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call FwpmLayerDestroyEnumHandle0 stdcall lib "fwpuclnt" }
+    pub fn FwpmLayerSetSecurityInfoByKey0(engineHandle ∈ winnt.HANDLE, key ∈ Option(ptr), securityInfo ∈ winnt.SECURITY_INFORMATION, sidOwner ∈ Option(ptr), sidGroup ∈ Option(ptr), dacl ∈ Option(ptr), sacl ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call FwpmLayerSetSecurityInfoByKey0 stdcall lib "fwpuclnt" }
+    pub fn FwpmLayerSetSecurityInfoByKey0_key(engineHandle ∈ winnt.HANDLE, key ∈ guiddef.GUID, securityInfo ∈ winnt.SECURITY_INFORMATION, sidOwner ∈ Option(ptr), sidGroup ∈ Option(ptr), dacl ∈ Option(ptr), sacl ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call FwpmLayerSetSecurityInfoByKey0(engineHandle, &key, securityInfo, sidOwner, sidGroup, dacl, sacl) stdcall lib "fwpuclnt" }
+    pub fn FwpmLayerSetSecurityInfoByKey0_dacl(engineHandle ∈ winnt.HANDLE, key ∈ Option(ptr), securityInfo ∈ winnt.SECURITY_INFORMATION, sidOwner ∈ Option(ptr), sidGroup ∈ Option(ptr), dacl ∈ winnt.ACL, sacl ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call FwpmLayerSetSecurityInfoByKey0(engineHandle, key, securityInfo, sidOwner, sidGroup, &dacl, sacl) stdcall lib "fwpuclnt" }
+    pub fn FwpmLayerSetSecurityInfoByKey0_sacl(engineHandle ∈ winnt.HANDLE, key ∈ Option(ptr), securityInfo ∈ winnt.SECURITY_INFORMATION, sidOwner ∈ Option(ptr), sidGroup ∈ Option(ptr), dacl ∈ Option(ptr), sacl ∈ winnt.ACL) (r ∈ minwindef.DWORD) { host expr call FwpmLayerSetSecurityInfoByKey0(engineHandle, key, securityInfo, sidOwner, sidGroup, dacl, &sacl) stdcall lib "fwpuclnt" }
+    pub fn FwpmCalloutDeleteById0(engineHandle ∈ winnt.HANDLE, id ∈ basetsd.UINT32) (r ∈ minwindef.DWORD) { host expr call FwpmCalloutDeleteById0 stdcall lib "fwpuclnt" }
+    pub fn FwpmCalloutDeleteByKey0(engineHandle ∈ winnt.HANDLE, key ∈ guiddef.GUID) (r ∈ minwindef.DWORD) { host expr call FwpmCalloutDeleteByKey0(engineHandle, &key) stdcall lib "fwpuclnt" }
+    pub fn FwpmCalloutCreateEnumHandle0(engineHandle ∈ winnt.HANDLE, enumTemplate ∈ Option(ptr)) (enumHandle ∈ Option(winnt.HANDLE), r ∈ minwindef.DWORD) { host expr call FwpmCalloutCreateEnumHandle0(engineHandle, enumTemplate, &enumHandle) stdcall lib "fwpuclnt" }
+    pub fn FwpmCalloutDestroyEnumHandle0(engineHandle ∈ winnt.HANDLE, enumHandle ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call FwpmCalloutDestroyEnumHandle0 stdcall lib "fwpuclnt" }
+    pub fn FwpmCalloutSetSecurityInfoByKey0(engineHandle ∈ winnt.HANDLE, key ∈ Option(ptr), securityInfo ∈ winnt.SECURITY_INFORMATION, sidOwner ∈ Option(ptr), sidGroup ∈ Option(ptr), dacl ∈ Option(ptr), sacl ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call FwpmCalloutSetSecurityInfoByKey0 stdcall lib "fwpuclnt" }
+    pub fn FwpmCalloutSetSecurityInfoByKey0_key(engineHandle ∈ winnt.HANDLE, key ∈ guiddef.GUID, securityInfo ∈ winnt.SECURITY_INFORMATION, sidOwner ∈ Option(ptr), sidGroup ∈ Option(ptr), dacl ∈ Option(ptr), sacl ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call FwpmCalloutSetSecurityInfoByKey0(engineHandle, &key, securityInfo, sidOwner, sidGroup, dacl, sacl) stdcall lib "fwpuclnt" }
+    pub fn FwpmCalloutSetSecurityInfoByKey0_dacl(engineHandle ∈ winnt.HANDLE, key ∈ Option(ptr), securityInfo ∈ winnt.SECURITY_INFORMATION, sidOwner ∈ Option(ptr), sidGroup ∈ Option(ptr), dacl ∈ winnt.ACL, sacl ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call FwpmCalloutSetSecurityInfoByKey0(engineHandle, key, securityInfo, sidOwner, sidGroup, &dacl, sacl) stdcall lib "fwpuclnt" }
+    pub fn FwpmCalloutSetSecurityInfoByKey0_sacl(engineHandle ∈ winnt.HANDLE, key ∈ Option(ptr), securityInfo ∈ winnt.SECURITY_INFORMATION, sidOwner ∈ Option(ptr), sidGroup ∈ Option(ptr), dacl ∈ Option(ptr), sacl ∈ winnt.ACL) (r ∈ minwindef.DWORD) { host expr call FwpmCalloutSetSecurityInfoByKey0(engineHandle, key, securityInfo, sidOwner, sidGroup, dacl, &sacl) stdcall lib "fwpuclnt" }
+    pub fn FwpmCalloutUnsubscribeChanges0(engineHandle ∈ winnt.HANDLE, changeHandle ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call FwpmCalloutUnsubscribeChanges0 stdcall lib "fwpuclnt" }
+    pub fn FwpmFilterAdd0(engineHandle ∈ winnt.HANDLE, filter ∈ ipsectypes.FWPM_FILTER0, sd ∈ Option(ptr)) (id ∈ basetsd.UINT64, r ∈ minwindef.DWORD) { host expr call FwpmFilterAdd0(engineHandle, filter, sd, &id) stdcall lib "fwpuclnt" }
+    pub fn FwpmFilterDeleteById0(engineHandle ∈ winnt.HANDLE, id ∈ basetsd.UINT64) (r ∈ minwindef.DWORD) { host expr call FwpmFilterDeleteById0 stdcall lib "fwpuclnt" }
+    pub fn FwpmFilterDeleteByKey0(engineHandle ∈ winnt.HANDLE, key ∈ guiddef.GUID) (r ∈ minwindef.DWORD) { host expr call FwpmFilterDeleteByKey0(engineHandle, &key) stdcall lib "fwpuclnt" }
+    pub fn FwpmFilterCreateEnumHandle0(engineHandle ∈ winnt.HANDLE, enumTemplate ∈ Option(ptr)) (enumHandle ∈ Option(winnt.HANDLE), r ∈ minwindef.DWORD) { host expr call FwpmFilterCreateEnumHandle0(engineHandle, enumTemplate, &enumHandle) stdcall lib "fwpuclnt" }
+    pub fn FwpmFilterDestroyEnumHandle0(engineHandle ∈ winnt.HANDLE, enumHandle ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call FwpmFilterDestroyEnumHandle0 stdcall lib "fwpuclnt" }
+    pub fn FwpmFilterSetSecurityInfoByKey0(engineHandle ∈ winnt.HANDLE, key ∈ Option(ptr), securityInfo ∈ winnt.SECURITY_INFORMATION, sidOwner ∈ Option(ptr), sidGroup ∈ Option(ptr), dacl ∈ Option(ptr), sacl ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call FwpmFilterSetSecurityInfoByKey0 stdcall lib "fwpuclnt" }
+    pub fn FwpmFilterSetSecurityInfoByKey0_key(engineHandle ∈ winnt.HANDLE, key ∈ guiddef.GUID, securityInfo ∈ winnt.SECURITY_INFORMATION, sidOwner ∈ Option(ptr), sidGroup ∈ Option(ptr), dacl ∈ Option(ptr), sacl ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call FwpmFilterSetSecurityInfoByKey0(engineHandle, &key, securityInfo, sidOwner, sidGroup, dacl, sacl) stdcall lib "fwpuclnt" }
+    pub fn FwpmFilterSetSecurityInfoByKey0_dacl(engineHandle ∈ winnt.HANDLE, key ∈ Option(ptr), securityInfo ∈ winnt.SECURITY_INFORMATION, sidOwner ∈ Option(ptr), sidGroup ∈ Option(ptr), dacl ∈ winnt.ACL, sacl ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call FwpmFilterSetSecurityInfoByKey0(engineHandle, key, securityInfo, sidOwner, sidGroup, &dacl, sacl) stdcall lib "fwpuclnt" }
+    pub fn FwpmFilterSetSecurityInfoByKey0_sacl(engineHandle ∈ winnt.HANDLE, key ∈ Option(ptr), securityInfo ∈ winnt.SECURITY_INFORMATION, sidOwner ∈ Option(ptr), sidGroup ∈ Option(ptr), dacl ∈ Option(ptr), sacl ∈ winnt.ACL) (r ∈ minwindef.DWORD) { host expr call FwpmFilterSetSecurityInfoByKey0(engineHandle, key, securityInfo, sidOwner, sidGroup, dacl, &sacl) stdcall lib "fwpuclnt" }
+    pub fn FwpmFilterUnsubscribeChanges0(engineHandle ∈ winnt.HANDLE, changeHandle ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call FwpmFilterUnsubscribeChanges0 stdcall lib "fwpuclnt" }
+    pub fn FwpmIPsecTunnelDeleteByKey0(engineHandle ∈ winnt.HANDLE, key ∈ guiddef.GUID) (r ∈ minwindef.DWORD) { host expr call FwpmIPsecTunnelDeleteByKey0(engineHandle, &key) stdcall lib "fwpuclnt" }
+    pub fn IPsecGetStatistics0(engineHandle ∈ winnt.HANDLE) (ipsecStatistics ∈ ipsectypes.IPSEC_STATISTICS0, r ∈ minwindef.DWORD) { host expr call IPsecGetStatistics0(engineHandle, &ipsecStatistics) stdcall lib "fwpuclnt" }
+    pub fn IPsecGetStatistics1(engineHandle ∈ winnt.HANDLE) (ipsecStatistics ∈ ipsectypes.IPSEC_STATISTICS1, r ∈ minwindef.DWORD) { host expr call IPsecGetStatistics1(engineHandle, &ipsecStatistics) stdcall lib "fwpuclnt" }
+    pub fn IPsecSaContextDeleteById0(engineHandle ∈ winnt.HANDLE, id ∈ basetsd.UINT64) (r ∈ minwindef.DWORD) { host expr call IPsecSaContextDeleteById0 stdcall lib "fwpuclnt" }
+    pub fn IPsecSaContextExpire0(engineHandle ∈ winnt.HANDLE, id ∈ basetsd.UINT64) (r ∈ minwindef.DWORD) { host expr call IPsecSaContextExpire0 stdcall lib "fwpuclnt" }
+    pub fn IPsecSaContextCreateEnumHandle0(engineHandle ∈ winnt.HANDLE, enumTemplate ∈ Option(ptr)) (enumHandle ∈ Option(winnt.HANDLE), r ∈ minwindef.DWORD) { host expr call IPsecSaContextCreateEnumHandle0(engineHandle, enumTemplate, &enumHandle) stdcall lib "fwpuclnt" }
+    pub fn IPsecSaContextDestroyEnumHandle0(engineHandle ∈ winnt.HANDLE, enumHandle ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call IPsecSaContextDestroyEnumHandle0 stdcall lib "fwpuclnt" }
+    pub fn IPsecSaContextUnsubscribe0(engineHandle ∈ winnt.HANDLE, eventsHandle ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call IPsecSaContextUnsubscribe0 stdcall lib "fwpuclnt" }
+    pub fn IPsecSaCreateEnumHandle0(engineHandle ∈ winnt.HANDLE, enumTemplate ∈ Option(ptr)) (enumHandle ∈ Option(winnt.HANDLE), r ∈ minwindef.DWORD) { host expr call IPsecSaCreateEnumHandle0(engineHandle, enumTemplate, &enumHandle) stdcall lib "fwpuclnt" }
+    pub fn IPsecSaCreateEnumHandle0_enumTemplate(engineHandle ∈ winnt.HANDLE, enumTemplate ∈ ipsectypes.IPSEC_SA_ENUM_TEMPLATE0) (enumHandle ∈ Option(winnt.HANDLE), r ∈ minwindef.DWORD) { host expr call IPsecSaCreateEnumHandle0(engineHandle, &enumTemplate, &enumHandle) stdcall lib "fwpuclnt" }
+    pub fn IPsecSaDestroyEnumHandle0(engineHandle ∈ winnt.HANDLE, enumHandle ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call IPsecSaDestroyEnumHandle0 stdcall lib "fwpuclnt" }
+    pub fn IPsecSaDbSetSecurityInfo0(engineHandle ∈ winnt.HANDLE, securityInfo ∈ winnt.SECURITY_INFORMATION, sidOwner ∈ Option(ptr), sidGroup ∈ Option(ptr), dacl ∈ Option(ptr), sacl ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call IPsecSaDbSetSecurityInfo0 stdcall lib "fwpuclnt" }
+    pub fn IPsecSaDbSetSecurityInfo0_dacl(engineHandle ∈ winnt.HANDLE, securityInfo ∈ winnt.SECURITY_INFORMATION, sidOwner ∈ Option(ptr), sidGroup ∈ Option(ptr), dacl ∈ winnt.ACL, sacl ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call IPsecSaDbSetSecurityInfo0(engineHandle, securityInfo, sidOwner, sidGroup, &dacl, sacl) stdcall lib "fwpuclnt" }
+    pub fn IPsecSaDbSetSecurityInfo0_sacl(engineHandle ∈ winnt.HANDLE, securityInfo ∈ winnt.SECURITY_INFORMATION, sidOwner ∈ Option(ptr), sidGroup ∈ Option(ptr), dacl ∈ Option(ptr), sacl ∈ winnt.ACL) (r ∈ minwindef.DWORD) { host expr call IPsecSaDbSetSecurityInfo0(engineHandle, securityInfo, sidOwner, sidGroup, dacl, &sacl) stdcall lib "fwpuclnt" }
+    pub fn IPsecDospGetStatistics0(engineHandle ∈ winnt.HANDLE) (idpStatistics ∈ ipsectypes.IPSEC_DOSP_STATISTICS0, r ∈ minwindef.DWORD) { host expr call IPsecDospGetStatistics0(engineHandle, &idpStatistics) stdcall lib "fwpuclnt" }
+    pub fn IPsecDospStateCreateEnumHandle0(engineHandle ∈ winnt.HANDLE, enumTemplate ∈ Option(ptr)) (enumHandle ∈ Option(winnt.HANDLE), r ∈ minwindef.DWORD) { host expr call IPsecDospStateCreateEnumHandle0(engineHandle, enumTemplate, &enumHandle) stdcall lib "fwpuclnt" }
+    pub fn IPsecDospStateCreateEnumHandle0_enumTemplate(engineHandle ∈ winnt.HANDLE, enumTemplate ∈ ipsectypes.IPSEC_DOSP_STATE_ENUM_TEMPLATE0) (enumHandle ∈ Option(winnt.HANDLE), r ∈ minwindef.DWORD) { host expr call IPsecDospStateCreateEnumHandle0(engineHandle, &enumTemplate, &enumHandle) stdcall lib "fwpuclnt" }
+    pub fn IPsecDospStateDestroyEnumHandle0(engineHandle ∈ winnt.HANDLE, enumHandle ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call IPsecDospStateDestroyEnumHandle0 stdcall lib "fwpuclnt" }
+    pub fn IPsecDospSetSecurityInfo0(engineHandle ∈ winnt.HANDLE, securityInfo ∈ winnt.SECURITY_INFORMATION, sidOwner ∈ Option(ptr), sidGroup ∈ Option(ptr), dacl ∈ Option(ptr), sacl ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call IPsecDospSetSecurityInfo0 stdcall lib "fwpuclnt" }
+    pub fn IPsecDospSetSecurityInfo0_dacl(engineHandle ∈ winnt.HANDLE, securityInfo ∈ winnt.SECURITY_INFORMATION, sidOwner ∈ Option(ptr), sidGroup ∈ Option(ptr), dacl ∈ winnt.ACL, sacl ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call IPsecDospSetSecurityInfo0(engineHandle, securityInfo, sidOwner, sidGroup, &dacl, sacl) stdcall lib "fwpuclnt" }
+    pub fn IPsecDospSetSecurityInfo0_sacl(engineHandle ∈ winnt.HANDLE, securityInfo ∈ winnt.SECURITY_INFORMATION, sidOwner ∈ Option(ptr), sidGroup ∈ Option(ptr), dacl ∈ Option(ptr), sacl ∈ winnt.ACL) (r ∈ minwindef.DWORD) { host expr call IPsecDospSetSecurityInfo0(engineHandle, securityInfo, sidOwner, sidGroup, dacl, &sacl) stdcall lib "fwpuclnt" }
+    pub fn IPsecKeyManagerUnregisterAndDelete0(engineHandle ∈ winnt.HANDLE, keyMgmtHandle ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call IPsecKeyManagerUnregisterAndDelete0 stdcall lib "fwpuclnt" }
+    pub fn IPsecKeyManagerSetSecurityInfoByKey0(engineHandle ∈ winnt.HANDLE, securityInfo ∈ winnt.SECURITY_INFORMATION, sidOwner ∈ Option(ptr), sidGroup ∈ Option(ptr), dacl ∈ Option(ptr), sacl ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call IPsecKeyManagerSetSecurityInfoByKey0(engineHandle, NULL, securityInfo, sidOwner, sidGroup, dacl, sacl) stdcall lib "fwpuclnt" }
+    pub fn IPsecKeyManagerSetSecurityInfoByKey0_dacl(engineHandle ∈ winnt.HANDLE, securityInfo ∈ winnt.SECURITY_INFORMATION, sidOwner ∈ Option(ptr), sidGroup ∈ Option(ptr), dacl ∈ winnt.ACL, sacl ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call IPsecKeyManagerSetSecurityInfoByKey0(engineHandle, NULL, securityInfo, sidOwner, sidGroup, &dacl, sacl) stdcall lib "fwpuclnt" }
+    pub fn IPsecKeyManagerSetSecurityInfoByKey0_sacl(engineHandle ∈ winnt.HANDLE, securityInfo ∈ winnt.SECURITY_INFORMATION, sidOwner ∈ Option(ptr), sidGroup ∈ Option(ptr), dacl ∈ Option(ptr), sacl ∈ winnt.ACL) (r ∈ minwindef.DWORD) { host expr call IPsecKeyManagerSetSecurityInfoByKey0(engineHandle, NULL, securityInfo, sidOwner, sidGroup, dacl, &sacl) stdcall lib "fwpuclnt" }
+    pub fn IkeextSaDeleteById0(engineHandle ∈ winnt.HANDLE, id ∈ basetsd.UINT64) (r ∈ minwindef.DWORD) { host expr call IkeextSaDeleteById0 stdcall lib "fwpuclnt" }
+    pub fn IkeextSaCreateEnumHandle0(engineHandle ∈ winnt.HANDLE, enumTemplate ∈ Option(ptr)) (enumHandle ∈ Option(winnt.HANDLE), r ∈ minwindef.DWORD) { host expr call IkeextSaCreateEnumHandle0(engineHandle, enumTemplate, &enumHandle) stdcall lib "fwpuclnt" }
+    pub fn IkeextSaDestroyEnumHandle0(engineHandle ∈ winnt.HANDLE, enumHandle ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call IkeextSaDestroyEnumHandle0 stdcall lib "fwpuclnt" }
+    pub fn IkeextSaDbSetSecurityInfo0(engineHandle ∈ winnt.HANDLE, securityInfo ∈ winnt.SECURITY_INFORMATION, sidOwner ∈ Option(ptr), sidGroup ∈ Option(ptr), dacl ∈ Option(ptr), sacl ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call IkeextSaDbSetSecurityInfo0 stdcall lib "fwpuclnt" }
+    pub fn IkeextSaDbSetSecurityInfo0_dacl(engineHandle ∈ winnt.HANDLE, securityInfo ∈ winnt.SECURITY_INFORMATION, sidOwner ∈ Option(ptr), sidGroup ∈ Option(ptr), dacl ∈ winnt.ACL, sacl ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call IkeextSaDbSetSecurityInfo0(engineHandle, securityInfo, sidOwner, sidGroup, &dacl, sacl) stdcall lib "fwpuclnt" }
+    pub fn IkeextSaDbSetSecurityInfo0_sacl(engineHandle ∈ winnt.HANDLE, securityInfo ∈ winnt.SECURITY_INFORMATION, sidOwner ∈ Option(ptr), sidGroup ∈ Option(ptr), dacl ∈ Option(ptr), sacl ∈ winnt.ACL) (r ∈ minwindef.DWORD) { host expr call IkeextSaDbSetSecurityInfo0(engineHandle, securityInfo, sidOwner, sidGroup, dacl, &sacl) stdcall lib "fwpuclnt" }
+    pub fn FwpmNetEventCreateEnumHandle0(engineHandle ∈ winnt.HANDLE, enumTemplate ∈ Option(ptr)) (enumHandle ∈ Option(winnt.HANDLE), r ∈ minwindef.DWORD) { host expr call FwpmNetEventCreateEnumHandle0(engineHandle, enumTemplate, &enumHandle) stdcall lib "fwpuclnt" }
+    pub fn FwpmNetEventDestroyEnumHandle0(engineHandle ∈ winnt.HANDLE, enumHandle ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call FwpmNetEventDestroyEnumHandle0 stdcall lib "fwpuclnt" }
+    pub fn FwpmNetEventsSetSecurityInfo0(engineHandle ∈ winnt.HANDLE, securityInfo ∈ winnt.SECURITY_INFORMATION, sidOwner ∈ Option(ptr), sidGroup ∈ Option(ptr), dacl ∈ Option(ptr), sacl ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call FwpmNetEventsSetSecurityInfo0 stdcall lib "fwpuclnt" }
+    pub fn FwpmNetEventsSetSecurityInfo0_dacl(engineHandle ∈ winnt.HANDLE, securityInfo ∈ winnt.SECURITY_INFORMATION, sidOwner ∈ Option(ptr), sidGroup ∈ Option(ptr), dacl ∈ winnt.ACL, sacl ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call FwpmNetEventsSetSecurityInfo0(engineHandle, securityInfo, sidOwner, sidGroup, &dacl, sacl) stdcall lib "fwpuclnt" }
+    pub fn FwpmNetEventsSetSecurityInfo0_sacl(engineHandle ∈ winnt.HANDLE, securityInfo ∈ winnt.SECURITY_INFORMATION, sidOwner ∈ Option(ptr), sidGroup ∈ Option(ptr), dacl ∈ Option(ptr), sacl ∈ winnt.ACL) (r ∈ minwindef.DWORD) { host expr call FwpmNetEventsSetSecurityInfo0(engineHandle, securityInfo, sidOwner, sidGroup, dacl, &sacl) stdcall lib "fwpuclnt" }
+    pub fn FwpmNetEventUnsubscribe0(engineHandle ∈ winnt.HANDLE, eventsHandle ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call FwpmNetEventUnsubscribe0 stdcall lib "fwpuclnt" }
+    pub fn FwpmDynamicKeywordUnsubscribe0(subscriptionHandle ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call FwpmDynamicKeywordUnsubscribe0 stdcall lib "fwpuclnt" }
+    pub fn FwpmSystemPortsUnsubscribe0(engineHandle ∈ Option(winnt.HANDLE), sysPortsHandle ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call FwpmSystemPortsUnsubscribe0 stdcall lib "fwpuclnt" }
+    pub fn FwpmConnectionCreateEnumHandle0(engineHandle ∈ winnt.HANDLE, enumTemplate ∈ Option(ptr)) (enumHandle ∈ Option(winnt.HANDLE), r ∈ minwindef.DWORD) { host expr call FwpmConnectionCreateEnumHandle0(engineHandle, enumTemplate, &enumHandle) stdcall lib "fwpuclnt" }
+    pub fn FwpmConnectionCreateEnumHandle0_enumTemplate(engineHandle ∈ winnt.HANDLE, enumTemplate ∈ fwpmtypes.FWPM_CONNECTION_ENUM_TEMPLATE0) (enumHandle ∈ Option(winnt.HANDLE), r ∈ minwindef.DWORD) { host expr call FwpmConnectionCreateEnumHandle0(engineHandle, &enumTemplate, &enumHandle) stdcall lib "fwpuclnt" }
+    pub fn FwpmConnectionDestroyEnumHandle0(engineHandle ∈ winnt.HANDLE, enumHandle ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call FwpmConnectionDestroyEnumHandle0 stdcall lib "fwpuclnt" }
+    pub fn FwpmConnectionSetSecurityInfo0(engineHandle ∈ winnt.HANDLE, securityInfo ∈ winnt.SECURITY_INFORMATION, sidOwner ∈ Option(ptr), sidGroup ∈ Option(ptr), dacl ∈ Option(ptr), sacl ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call FwpmConnectionSetSecurityInfo0 stdcall lib "fwpuclnt" }
+    pub fn FwpmConnectionSetSecurityInfo0_dacl(engineHandle ∈ winnt.HANDLE, securityInfo ∈ winnt.SECURITY_INFORMATION, sidOwner ∈ Option(ptr), sidGroup ∈ Option(ptr), dacl ∈ winnt.ACL, sacl ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call FwpmConnectionSetSecurityInfo0(engineHandle, securityInfo, sidOwner, sidGroup, &dacl, sacl) stdcall lib "fwpuclnt" }
+    pub fn FwpmConnectionSetSecurityInfo0_sacl(engineHandle ∈ winnt.HANDLE, securityInfo ∈ winnt.SECURITY_INFORMATION, sidOwner ∈ Option(ptr), sidGroup ∈ Option(ptr), dacl ∈ Option(ptr), sacl ∈ winnt.ACL) (r ∈ minwindef.DWORD) { host expr call FwpmConnectionSetSecurityInfo0(engineHandle, securityInfo, sidOwner, sidGroup, dacl, &sacl) stdcall lib "fwpuclnt" }
+    pub fn FwpmConnectionUnsubscribe0(engineHandle ∈ winnt.HANDLE, eventsHandle ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call FwpmConnectionUnsubscribe0 stdcall lib "fwpuclnt" }
+    pub fn FwpmvSwitchEventUnsubscribe0(engineHandle ∈ winnt.HANDLE, subscriptionHandle ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call FwpmvSwitchEventUnsubscribe0 stdcall lib "fwpuclnt" }
+    pub fn FwpmvSwitchEventsSetSecurityInfo0(engineHandle ∈ winnt.HANDLE, securityInfo ∈ winnt.SECURITY_INFORMATION, sidOwner ∈ Option(ptr), sidGroup ∈ Option(ptr), dacl ∈ Option(ptr), sacl ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call FwpmvSwitchEventsSetSecurityInfo0 stdcall lib "fwpuclnt" }
+    pub fn FwpmvSwitchEventsSetSecurityInfo0_dacl(engineHandle ∈ winnt.HANDLE, securityInfo ∈ winnt.SECURITY_INFORMATION, sidOwner ∈ Option(ptr), sidGroup ∈ Option(ptr), dacl ∈ winnt.ACL, sacl ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call FwpmvSwitchEventsSetSecurityInfo0(engineHandle, securityInfo, sidOwner, sidGroup, &dacl, sacl) stdcall lib "fwpuclnt" }
+    pub fn FwpmvSwitchEventsSetSecurityInfo0_sacl(engineHandle ∈ winnt.HANDLE, securityInfo ∈ winnt.SECURITY_INFORMATION, sidOwner ∈ Option(ptr), sidGroup ∈ Option(ptr), dacl ∈ Option(ptr), sacl ∈ winnt.ACL) (r ∈ minwindef.DWORD) { host expr call FwpmvSwitchEventsSetSecurityInfo0(engineHandle, securityInfo, sidOwner, sidGroup, dacl, &sacl) stdcall lib "fwpuclnt" }
+    pub fn FwpmConnectionPolicyDeleteByKey0(engineHandle ∈ winnt.HANDLE, key ∈ guiddef.GUID) (r ∈ minwindef.DWORD) { host expr call FwpmConnectionPolicyDeleteByKey0(engineHandle, &key) stdcall lib "fwpuclnt" }
+    pub FWPM_AUTO_WEIGHT_BITS = 60
+    pub FWPM_AUTO_WEIGHT_MAX = 1152921504606846975
+    pub FWPM_WEIGHT_RANGE_MAX = 15
+    pub FWPM_WEIGHT_RANGE_IPSEC = 0
+    pub FWPM_WEIGHT_RANGE_IKE_EXEMPTIONS = 12
+    pub FWPM_CONTEXT_IPSEC_INBOUND_PASSTHRU = 1
+    pub FWPM_CONTEXT_IPSEC_INBOUND_PERSIST_CONNECTION_SECURITY = 2
+    pub FWPM_CONTEXT_IPSEC_INBOUND_RESERVED = 18374686479671623680
+    pub FWPM_CONTEXT_IPSEC_INBOUND_SECURITY_REALM_ID = 4
+    pub FWPM_CONTEXT_IPSEC_OUTBOUND_NEGOTIATE_DISCOVER = 1
+    pub FWPM_CONTEXT_IPSEC_OUTBOUND_SUPPRESS_NEGOTIATION = 2
+    pub FWPM_CONTEXT_IPSEC_OUTBOUNDBOUND_SECURITY_REALM_ID = 4
+    pub FWPM_CONTEXT_ALE_SET_CONNECTION_REQUIRE_IPSEC_SECURITY = 2
+    pub FWPM_CONTEXT_ALE_SET_CONNECTION_LAZY_SD_EVALUATION = 4
+    pub FWPM_CONTEXT_ALE_SET_CONNECTION_REQUIRE_IPSEC_ENCRYPTION = 8
+    pub FWPM_CONTEXT_ALE_SET_CONNECTION_ALLOW_FIRST_INBOUND_PKT_UNENCRYPTED = 16
+    pub FWPM_CONTEXT_ALE_ALLOW_AUTH_FW = 32
+    pub FWPM_CONTEXT_TCP_CHIMNEY_OFFLOAD_ENABLE = 1
+    pub FWPM_CONTEXT_TCP_CHIMNEY_OFFLOAD_DISABLE = 2
+    pub FWPM_CONTEXT_RPC_AUDIT_ENABLED = 1
+    pub FWPM_CONTEXT_RPC_AUDIT_BUFFER_ENABLED = 2
+    pub FWPM_ACTRL_ADD = 1
+    pub FWPM_ACTRL_ADD_LINK = 2
+    pub FWPM_ACTRL_BEGIN_READ_TXN = 4
+    pub FWPM_ACTRL_BEGIN_WRITE_TXN = 8
+    pub FWPM_ACTRL_CLASSIFY = 16
+    pub FWPM_ACTRL_ENUM = 32
+    pub FWPM_ACTRL_OPEN = 64
+    pub FWPM_ACTRL_READ = 128
+    pub FWPM_ACTRL_READ_STATS = 256
+    pub FWPM_ACTRL_SUBSCRIBE = 512
+    pub FWPM_ACTRL_WRITE = 1024
+    pub FWPM_GENERIC_READ = 131540
+    pub FWPM_GENERIC_EXECUTE = 131616
+    pub FWPM_GENERIC_WRITE = 197643
+    pub FWPM_GENERIC_ALL = 985087
+    pub FWPM_TXN_READ_ONLY = 1
+    pub FWPM_TUNNEL_FLAG_POINT_TO_POINT = 1
+    pub FWPM_TUNNEL_FLAG_ENABLE_VIRTUAL_IF_TUNNELING = 2
+    pub FWPM_TUNNEL_FLAG_RESERVED0 = 4
+    pub IPSEC_SA_DETAILS_UPDATE_TRAFFIC = 1
+    pub IPSEC_SA_DETAILS_UPDATE_UDP_ENCAPSULATION = 2
+    pub IPSEC_SA_BUNDLE_UPDATE_FLAGS = 4
+    pub IPSEC_SA_BUNDLE_UPDATE_NAP_CONTEXT = 8
+    pub IPSEC_SA_BUNDLE_UPDATE_KEY_MODULE_STATE = 16
+    pub IPSEC_SA_BUNDLE_UPDATE_PEER_V4_PRIVATE_ADDRESS = 32
+    pub IPSEC_SA_BUNDLE_UPDATE_MM_SA_ID = 64
+    pub FWPM_NOTIFY_ADDRESSES_AUTO_RESOLVE = 1
+    pub FWPM_NOTIFY_ADDRESSES_NON_AUTO_RESOLVE = 2
+    pub FWPM_NOTIFY_ADDRESSES_ALL = 3
+    pub FWPM_NOTIFY_GRANULAR = 4
+}
+// left out, FWPM_CALLOUT0: it holds an address, and a program has none to give: FwpmCalloutAdd0
+// left out, FWPM_CALLOUT_SUBSCRIPTION0: it holds an address, and a program has none to give: FwpmCalloutSubscribeChanges0
+// left out, FWPM_CONNECTION_SUBSCRIPTION0: it holds an address, and a program has none to give: FwpmConnectionSubscribe0
+// left out, FWPM_FILTER_SUBSCRIPTION0: it holds an address, and a program has none to give: FwpmFilterSubscribeChanges0
+// left out, FWPM_NET_EVENT_SUBSCRIPTION0: it holds an address, and a program has none to give: FwpmNetEventSubscribe0, FwpmNetEventSubscribe1, FwpmNetEventSubscribe2, FwpmNetEventSubscribe3, FwpmNetEventSubscribe4
+// left out, FWPM_PROVIDER0: it holds an address, and a program has none to give: FwpmProviderAdd0
+// left out, FWPM_PROVIDER_CONTEXT0: it holds a union no one member of which says it whole: FwpmIPsecTunnelAdd0, FwpmProviderContextAdd0
+// left out, FWPM_PROVIDER_CONTEXT1: it holds a union no one member of which says it whole: FwpmIPsecTunnelAdd1, FwpmProviderContextAdd1
+// left out, FWPM_PROVIDER_CONTEXT2: it holds a union no one member of which says it whole: FwpmIPsecTunnelAdd2, FwpmProviderContextAdd2
+// left out, FWPM_PROVIDER_CONTEXT3: it holds a union no one member of which says it whole: FwpmConnectionPolicyAdd0, FwpmIPsecTunnelAdd3, FwpmProviderContextAdd3
+// left out, FWPM_PROVIDER_CONTEXT_SUBSCRIPTION0: it holds an address, and a program has none to give: FwpmProviderContextSubscribeChanges0
+// left out, FWPM_PROVIDER_SUBSCRIPTION0: it holds an address, and a program has none to give: FwpmProviderSubscribeChanges0
+// left out, FWPM_SUBLAYER0: it holds an address, and a program has none to give: FwpmSubLayerAdd0
+// left out, FWPM_SUBLAYER_SUBSCRIPTION0: it holds an address, and a program has none to give: FwpmSubLayerSubscribeChanges0
+// left out, FWP_VALUE0: it holds a union no one member of which says it whole: FwpmEngineSetOption0
+// left out, IKEEXT_STATISTICS0: its field ikeStatistics is a IKEEXT_KEYMODULE_STATISTICS0: its field errorFrequencyTable is an array of UINT32, and only bytes are held inside a record: IkeextGetStatistics0
+// left out, IKEEXT_STATISTICS1: its field ikeStatistics is a IKEEXT_KEYMODULE_STATISTICS1: its field errorFrequencyTable is an array of UINT32, and only bytes are held inside a record: IkeextGetStatistics1
+// left out, IPSEC_GETSPI0: its field inboundIpsecTraffic is a IPSEC_TRAFFIC0: it holds a union no one member of which says it whole: IPsecSaContextGetSpi0
+// left out, IPSEC_GETSPI1: its field inboundIpsecTraffic is a IPSEC_TRAFFIC1: it holds a union no one member of which says it whole: IPsecSaContextGetSpi1, IPsecSaContextSetSpi0
+// left out, IPSEC_KEY_MANAGER0: it holds an address, and a program has none to give: IPsecKeyManagerAddAndRegister0
+// left out, IPSEC_SA_BUNDLE0: it holds an address, and a program has none to give: IPsecSaContextAddInbound0, IPsecSaContextAddOutbound0
+// left out, IPSEC_SA_BUNDLE1: it holds an address, and a program has none to give: IPsecSaContextAddInbound1, IPsecSaContextAddOutbound1
+// left out, IPSEC_SA_CONTEXT1: it holds an address, and a program has none to give: IPsecSaContextUpdate0
+// left out, IPSEC_SA_CONTEXT_SUBSCRIPTION0: it holds an address, and a program has none to give: IPsecSaContextSubscribe0
+// left out, IPSEC_TRAFFIC0: it holds a union no one member of which says it whole: IPsecSaContextCreate0
+// left out, IPSEC_TRAFFIC1: it holds a union no one member of which says it whole: IPsecSaContextCreate1
+// left out, UTF-16 text: FwpmGetAppIdFromFileName0
+// left out, a pointer whose direction the header does not say: FwpmCalloutEnum0, FwpmCalloutGetById0, FwpmCalloutGetByKey0, FwpmCalloutGetSecurityInfoByKey0, FwpmCalloutSubscriptionsGet0, FwpmConnectionEnum0, FwpmConnectionGetById0, FwpmConnectionGetSecurityInfo0, FwpmEngineGetOption0, FwpmEngineGetSecurityInfo0, FwpmFilterEnum0, FwpmFilterGetById0, FwpmFilterGetByKey0, FwpmFilterGetSecurityInfoByKey0, FwpmFilterSubscriptionsGet0, FwpmLayerEnum0, FwpmLayerGetById0, FwpmLayerGetByKey0, FwpmLayerGetSecurityInfoByKey0, FwpmNetEventEnum0, FwpmNetEventEnum1, FwpmNetEventEnum2, FwpmNetEventEnum3, FwpmNetEventEnum4, FwpmNetEventEnum5, FwpmNetEventSubscriptionsGet0, FwpmNetEventsGetSecurityInfo0, FwpmProviderContextEnum0, FwpmProviderContextEnum1, FwpmProviderContextEnum2, FwpmProviderContextEnum3, FwpmProviderContextGetById0, FwpmProviderContextGetById1, FwpmProviderContextGetById2, FwpmProviderContextGetById3, FwpmProviderContextGetByKey0, FwpmProviderContextGetByKey1, FwpmProviderContextGetByKey2, FwpmProviderContextGetByKey3, FwpmProviderContextGetSecurityInfoByKey0, FwpmProviderContextSubscriptionsGet0, FwpmProviderEnum0, FwpmProviderGetByKey0, FwpmProviderGetSecurityInfoByKey0, FwpmProviderSubscriptionsGet0, FwpmSessionEnum0, FwpmSubLayerEnum0, FwpmSubLayerGetByKey0, FwpmSubLayerGetSecurityInfoByKey0, FwpmSubLayerSubscriptionsGet0, FwpmSystemPortsGet0, FwpmvSwitchEventsGetSecurityInfo0, IPsecDospGetSecurityInfo0, IPsecDospStateEnum0, IPsecKeyManagerGetSecurityInfoByKey0, IPsecKeyManagersGet0, IPsecSaContextEnum0, IPsecSaContextEnum1, IPsecSaContextGetById0, IPsecSaContextGetById1, IPsecSaContextSubscriptionsGet0, IPsecSaDbGetSecurityInfo0, IPsecSaEnum0, IPsecSaEnum1, IkeextSaDbGetSecurityInfo0, IkeextSaEnum0, IkeextSaEnum1, IkeextSaEnum2, IkeextSaGetById0, IkeextSaGetById1, IkeextSaGetById2
+// left out, an address answered through a pointer: FwpmFreeMemory0
+// left out, it is given a function, and SAL does not say until when the host calls it: FwpmDynamicKeywordSubscribe0, FwpmSystemPortsSubscribe0, FwpmvSwitchEventSubscribe0

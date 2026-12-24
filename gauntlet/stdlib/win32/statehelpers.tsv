@@ -1,0 +1,1 @@
+fn	GetRegistryValueWithFallbackW	dll=api-ms-win-core-state-helpers-l1-1-0 x86=40	__declspec(dllimport) LSTATUS __stdcall GetRegistryValueWithFallbackW(HKEY hkeyPrimary, LPCWSTR pwszPrimarySubKey, HKEY hkeyFallback, LPCWSTR pwszFallbackSubKey, PCWSTR pwszValue, DWORD dwFlags, LPDWORD pdwType, PVOID pvData, DWORD cbDataIn, LPDWORD pcbDataOut)

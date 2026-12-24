@@ -28,3 +28,25 @@ module windows/minwindef {
     pub set FILETIME = record { dwLowDateTime ∈ DWORD, dwHighDateTime ∈ DWORD }
     repr FILETIME c(dwLowDateTime, dwHighDateTime)
 }
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/minwindef {
+    use windows/basetsd
+    use windows/winnt
+    pub set FARPROC = fn() (r ∈ basetsd.INT_PTR)
+    repr FARPROC c() stdcall
+    pub set HFILE = -2^31..2^31-1
+    pub set HKEY = host "HKEY__*"
+    pub set HKL = host "HKL__*"
+    pub set HLOCAL = winnt.HANDLE
+    pub set HMETAFILE = host "HMETAFILE__*"
+    pub set HRGN = host "HRGN__*"
+    pub set HRSRC = host "HRSRC__*"
+    pub set HTASK = host "HTASK__*"
+    pub set HWINSTA = host "HWINSTA__*"
+    pub set UCHAR = 0..2^8-1
+    pub set USHORT = 0..2^16-1
+    pub STRICT = 1
+    pub MAX_PATH = 260
+    pub FALSE = 0
+    pub TRUE = 1
+}

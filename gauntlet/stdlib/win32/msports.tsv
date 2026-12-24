@@ -1,0 +1,14 @@
+fn	ComDBOpen	dll=msports x86=4	LONG __stdcall ComDBOpen(_Out_ PHCOMDB PHComDB)
+fn	ComDBClose	dll=msports x86=4	LONG __stdcall ComDBClose(_In_ HCOMDB HComDB)
+fn	ComDBGetCurrentPortUsage	dll=msports x86=20	LONG __stdcall ComDBGetCurrentPortUsage(_In_ HCOMDB HComDB, _Out_writes_bytes_opt_(BufferSize) PBYTE Buffer, _In_ DWORD BufferSize, _In_ ULONG ReportType, _Out_opt_ LPDWORD MaxPortsReported)
+fn	ComDBClaimNextFreePort	dll=msports x86=8	LONG __stdcall ComDBClaimNextFreePort(_In_ HCOMDB HComDB, _Out_ LPDWORD ComNumber)
+fn	ComDBClaimPort	dll=msports x86=16	LONG __stdcall ComDBClaimPort(_In_ HCOMDB HComDB, _In_ DWORD ComNumber, _In_ BOOL ForceClaim, _Out_opt_ PBOOL Forced)
+fn	ComDBReleasePort	dll=msports x86=8	LONG __stdcall ComDBReleasePort(_In_ HCOMDB HComDB, _In_ DWORD ComNumber)
+fn	ComDBResizeDatabase	dll=msports x86=8	LONG __stdcall ComDBResizeDatabase(_In_ HCOMDB HComDB, _In_ DWORD NewSize)
+type	struct HCOMDB__		struct HCOMDB__ { int unused; }
+type	HCOMDB		typedef struct HCOMDB__ *HCOMDB
+type	PHCOMDB		typedef HCOMDB *PHCOMDB
+const	COMDB_MIN_PORTS_ARBITRATED	256
+const	COMDB_MAX_PORTS_ARBITRATED	4096
+const	CDB_REPORT_BITS	0
+const	CDB_REPORT_BYTES	1

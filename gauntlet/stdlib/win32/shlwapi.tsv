@@ -1,0 +1,717 @@
+fn	StrChrA	dll=shlwapi x86=8	extern __declspec(dllimport) PSTR __stdcall StrChrA(_In_ PCSTR pszStart, WORD wMatch)
+fn	StrChrW	dll=shlwapi x86=8	extern __declspec(dllimport) PWSTR __stdcall StrChrW(_In_ PCWSTR pszStart, WCHAR wMatch)
+fn	StrChrIA	dll=shlwapi x86=8	extern __declspec(dllimport) PSTR __stdcall StrChrIA(_In_ PCSTR pszStart, WORD wMatch)
+fn	StrChrIW	dll=shlwapi x86=8	extern __declspec(dllimport) PWSTR __stdcall StrChrIW(_In_ PCWSTR pszStart, WCHAR wMatch)
+fn	StrChrNW	dll=shlwapi x86=12	extern __declspec(dllimport) PWSTR __stdcall StrChrNW(_In_ PCWSTR pszStart, WCHAR wMatch, UINT cchMax)
+fn	StrChrNIW	dll=shlwapi x86=12	extern __declspec(dllimport) PWSTR __stdcall StrChrNIW(_In_ PCWSTR pszStart, WCHAR wMatch, UINT cchMax)
+fn	StrCmpNA	dll=shlwapi x86=12	extern __declspec(dllimport) int __stdcall StrCmpNA(_In_ PCSTR psz1, _In_ PCSTR psz2, int nChar)
+fn	StrCmpNW	dll=shlwapi x86=12	extern __declspec(dllimport) int __stdcall StrCmpNW(_In_ PCWSTR psz1, _In_ PCWSTR psz2, int nChar)
+fn	StrCmpNIA	dll=shlwapi x86=12	extern __declspec(dllimport) int __stdcall StrCmpNIA(_In_ PCSTR psz1, _In_ PCSTR psz2, int nChar)
+fn	StrCmpNIW	dll=shlwapi x86=12	extern __declspec(dllimport) int __stdcall StrCmpNIW(_In_ PCWSTR psz1, _In_ PCWSTR psz2, int nChar)
+fn	StrCSpnA	dll=shlwapi x86=8	extern __declspec(dllimport) int __stdcall StrCSpnA(_In_ PCSTR pszStr, _In_ PCSTR pszSet)
+fn	StrCSpnW	dll=shlwapi x86=8	extern __declspec(dllimport) int __stdcall StrCSpnW(_In_ PCWSTR pszStr, _In_ PCWSTR pszSet)
+fn	StrCSpnIA	dll=shlwapi x86=8	extern __declspec(dllimport) int __stdcall StrCSpnIA(_In_ PCSTR pszStr, _In_ PCSTR pszSet)
+fn	StrCSpnIW	dll=shlwapi x86=8	extern __declspec(dllimport) int __stdcall StrCSpnIW(_In_ PCWSTR pszStr, _In_ PCWSTR pszSet)
+fn	StrDupA	dll=shlwapi x86=4	extern __declspec(dllimport) PSTR __stdcall StrDupA(_In_ PCSTR pszSrch)
+fn	StrDupW	dll=shlwapi x86=4	extern __declspec(dllimport) PWSTR __stdcall StrDupW(_In_ PCWSTR pszSrch)
+fn	StrFormatByteSizeEx	dll=shlwapi x86=20	extern __declspec(dllimport) HRESULT __stdcall StrFormatByteSizeEx(ULONGLONG ull, SFBS_FLAGS flags, _Out_writes_(cchBuf) PWSTR pszBuf, _In_range_(>, 0) UINT cchBuf)
+fn	StrFormatByteSizeA	dll=shlwapi x86=12	extern __declspec(dllimport) PSTR __stdcall StrFormatByteSizeA(DWORD dw, _Out_writes_(cchBuf) PSTR pszBuf, UINT cchBuf)
+fn	StrFormatByteSize64A	dll=shlwapi x86=16	extern __declspec(dllimport) PSTR __stdcall StrFormatByteSize64A(LONGLONG qdw, _Out_writes_(cchBuf) PSTR pszBuf, UINT cchBuf)
+fn	StrFormatByteSizeW	dll=shlwapi x86=16	extern __declspec(dllimport) PWSTR __stdcall StrFormatByteSizeW(LONGLONG qdw, _Out_writes_(cchBuf) PWSTR pszBuf, UINT cchBuf)
+fn	StrFormatKBSizeW	dll=shlwapi x86=16	extern __declspec(dllimport) PWSTR __stdcall StrFormatKBSizeW(LONGLONG qdw, _Out_writes_(cchBuf) PWSTR pszBuf, UINT cchBuf)
+fn	StrFormatKBSizeA	dll=shlwapi x86=16	extern __declspec(dllimport) PSTR __stdcall StrFormatKBSizeA(LONGLONG qdw, _Out_writes_(cchBuf) PSTR pszBuf, UINT cchBuf)
+fn	StrFromTimeIntervalA	dll=shlwapi x86=16	extern __declspec(dllimport) int __stdcall StrFromTimeIntervalA(_Out_writes_(cchMax) PSTR pszOut, UINT cchMax, DWORD dwTimeMS, int digits)
+fn	StrFromTimeIntervalW	dll=shlwapi x86=16	extern __declspec(dllimport) int __stdcall StrFromTimeIntervalW(_Out_writes_(cchMax) PWSTR pszOut, UINT cchMax, DWORD dwTimeMS, int digits)
+fn	StrIsIntlEqualA	dll=shlwapi x86=16	extern __declspec(dllimport) BOOL __stdcall StrIsIntlEqualA(BOOL fCaseSens, _In_ PCSTR pszString1, _In_ PCSTR pszString2, int nChar)
+fn	StrIsIntlEqualW	dll=shlwapi x86=16	extern __declspec(dllimport) BOOL __stdcall StrIsIntlEqualW(BOOL fCaseSens, _In_ PCWSTR pszString1, _In_ PCWSTR pszString2, int nChar)
+fn	StrNCatA	dll=shlwapi x86=12	extern __declspec(dllimport) PSTR __stdcall StrNCatA(_Inout_updates_(cchMax) PSTR psz1, PCSTR psz2, int cchMax)
+fn	StrNCatW	dll=shlwapi x86=12	extern __declspec(dllimport) PWSTR __stdcall StrNCatW(_Inout_updates_(cchMax) PWSTR psz1, PCWSTR psz2, int cchMax)
+fn	StrPBrkA	dll=shlwapi x86=8	extern __declspec(dllimport) PSTR __stdcall StrPBrkA(_In_ PCSTR psz, _In_ PCSTR pszSet)
+fn	StrPBrkW	dll=shlwapi x86=8	extern __declspec(dllimport) PWSTR __stdcall StrPBrkW(_In_ PCWSTR psz, _In_ PCWSTR pszSet)
+fn	StrRChrA	dll=shlwapi x86=12	extern __declspec(dllimport) PSTR __stdcall StrRChrA(_In_ PCSTR pszStart, _In_opt_ PCSTR pszEnd, WORD wMatch)
+fn	StrRChrW	dll=shlwapi x86=12	extern __declspec(dllimport) PWSTR __stdcall StrRChrW(_In_ PCWSTR pszStart, _In_opt_ PCWSTR pszEnd, WCHAR wMatch)
+fn	StrRChrIA	dll=shlwapi x86=12	extern __declspec(dllimport) PSTR __stdcall StrRChrIA(_In_ PCSTR pszStart, _In_opt_ PCSTR pszEnd, WORD wMatch)
+fn	StrRChrIW	dll=shlwapi x86=12	extern __declspec(dllimport) PWSTR __stdcall StrRChrIW(_In_ PCWSTR pszStart, _In_opt_ PCWSTR pszEnd, WCHAR wMatch)
+fn	StrRStrIA	dll=shlwapi x86=12	extern __declspec(dllimport) PSTR __stdcall StrRStrIA(_In_ PCSTR pszSource, _In_opt_ PCSTR pszLast, _In_ PCSTR pszSrch)
+fn	StrRStrIW	dll=shlwapi x86=12	extern __declspec(dllimport) PWSTR __stdcall StrRStrIW(_In_ PCWSTR pszSource, _In_opt_ PCWSTR pszLast, _In_ PCWSTR pszSrch)
+fn	StrSpnA	dll=shlwapi x86=8	extern __declspec(dllimport) int __stdcall StrSpnA(_In_ PCSTR psz, _In_ PCSTR pszSet)
+fn	StrSpnW	dll=shlwapi x86=8	extern __declspec(dllimport) int __stdcall StrSpnW(_In_ PCWSTR psz, _In_ PCWSTR pszSet)
+fn	StrStrA	dll=shlwapi x86=8	extern __declspec(dllimport) PSTR __stdcall StrStrA(_In_ PCSTR pszFirst, _In_ PCSTR pszSrch)
+fn	StrStrW	dll=shlwapi x86=8	extern __declspec(dllimport) PWSTR __stdcall StrStrW(_In_ PCWSTR pszFirst, _In_ PCWSTR pszSrch)
+fn	StrStrIA	dll=shlwapi x86=8	extern __declspec(dllimport) PSTR __stdcall StrStrIA(_In_ PCSTR pszFirst, _In_ PCSTR pszSrch)
+fn	StrStrIW	dll=shlwapi x86=8	extern __declspec(dllimport) PWSTR __stdcall StrStrIW(_In_ PCWSTR pszFirst, _In_ PCWSTR pszSrch)
+fn	StrStrNW	dll=shlwapi x86=12	extern __declspec(dllimport) PWSTR __stdcall StrStrNW(_In_ PCWSTR pszFirst, _In_ PCWSTR pszSrch, UINT cchMax)
+fn	StrStrNIW	dll=shlwapi x86=12	extern __declspec(dllimport) PWSTR __stdcall StrStrNIW(_In_ PCWSTR pszFirst, _In_ PCWSTR pszSrch, UINT cchMax)
+fn	StrToIntA	dll=shlwapi x86=4	extern __declspec(dllimport) int __stdcall StrToIntA(_In_ PCSTR pszSrc)
+fn	StrToIntW	dll=shlwapi x86=4	extern __declspec(dllimport) int __stdcall StrToIntW(_In_ PCWSTR pszSrc)
+fn	StrToIntExA	dll=shlwapi x86=12	extern __declspec(dllimport) BOOL __stdcall StrToIntExA(_In_ PCSTR pszString, STIF_FLAGS dwFlags, _Out_ int *piRet)
+fn	StrToIntExW	dll=shlwapi x86=12	extern __declspec(dllimport) BOOL __stdcall StrToIntExW(_In_ PCWSTR pszString, STIF_FLAGS dwFlags, _Out_ int *piRet)
+fn	StrToInt64ExA	dll=shlwapi x86=12	extern __declspec(dllimport) BOOL __stdcall StrToInt64ExA(_In_ PCSTR pszString, STIF_FLAGS dwFlags, _Out_ LONGLONG *pllRet)
+fn	StrToInt64ExW	dll=shlwapi x86=12	extern __declspec(dllimport) BOOL __stdcall StrToInt64ExW(_In_ PCWSTR pszString, STIF_FLAGS dwFlags, _Out_ LONGLONG *pllRet)
+fn	StrTrimA	dll=shlwapi x86=8	extern __declspec(dllimport) BOOL __stdcall StrTrimA(_Inout_ PSTR psz, _In_ PCSTR pszTrimChars)
+fn	StrTrimW	dll=shlwapi x86=8	extern __declspec(dllimport) BOOL __stdcall StrTrimW(_Inout_ PWSTR psz, _In_ PCWSTR pszTrimChars)
+fn	StrCatW	dll=shlwapi x86=8	extern __declspec(dllimport) PWSTR __stdcall StrCatW(_Inout_ PWSTR psz1, _In_ PCWSTR psz2)
+fn	StrCmpW	dll=shlwapi x86=8	extern __declspec(dllimport) int __stdcall StrCmpW(_In_ PCWSTR psz1, _In_ PCWSTR psz2)
+fn	StrCmpIW	dll=shlwapi x86=8	extern __declspec(dllimport) int __stdcall StrCmpIW(_In_ PCWSTR psz1, _In_ PCWSTR psz2)
+fn	StrCpyW	dll=shlwapi x86=8	extern __declspec(dllimport) PWSTR __stdcall StrCpyW(_Out_ PWSTR psz1, _In_ PCWSTR psz2)
+fn	StrCpyNW	dll=shlwapi x86=12	extern __declspec(dllimport) PWSTR __stdcall StrCpyNW(_Out_writes_(cchMax) PWSTR pszDst, _In_ PCWSTR pszSrc, int cchMax)
+fn	StrCatBuffW	dll=shlwapi x86=12	extern __declspec(dllimport) PWSTR __stdcall StrCatBuffW(_Inout_updates_(cchDestBuffSize) PWSTR pszDest, _In_ PCWSTR pszSrc, int cchDestBuffSize)
+fn	StrCatBuffA	dll=shlwapi x86=12	extern __declspec(dllimport) PSTR __stdcall StrCatBuffA(_Inout_updates_(cchDestBuffSize) PSTR pszDest, _In_ PCSTR pszSrc, int cchDestBuffSize)
+fn	ChrCmpIA	dll=shlwapi x86=8	extern __declspec(dllimport) BOOL __stdcall ChrCmpIA(WORD w1, WORD w2)
+fn	ChrCmpIW	dll=shlwapi x86=8	extern __declspec(dllimport) BOOL __stdcall ChrCmpIW(WCHAR w1, WCHAR w2)
+fn	wvnsprintfA	dll=shlwapi x86=16	extern __declspec(dllimport) int __stdcall wvnsprintfA(_Out_writes_(cchDest) PSTR pszDest, _In_ int cchDest, _In_ _Printf_format_string_ PCSTR pszFmt, _In_ va_list arglist)
+fn	wvnsprintfW	dll=shlwapi x86=16	extern __declspec(dllimport) int __stdcall wvnsprintfW(_Out_writes_(cchDest) PWSTR pszDest, _In_ int cchDest, _In_ _Printf_format_string_ PCWSTR pszFmt, _In_ va_list arglist)
+fn	wnsprintfA	dll=shlwapi x86=c	extern __declspec(dllimport) int __cdecl wnsprintfA(_Out_writes_(cchDest) PSTR pszDest, _In_ int cchDest, _In_ _Printf_format_string_ PCSTR pszFmt, ...)
+fn	wnsprintfW	dll=shlwapi x86=c	extern __declspec(dllimport) int __cdecl wnsprintfW(_Out_writes_(cchDest) PWSTR pszDest, _In_ int cchDest, _In_ _Printf_format_string_ PCWSTR pszFmt, ...)
+fn	StrRetToStrA	dll=shlwapi x86=12	extern __declspec(dllimport) HRESULT __stdcall StrRetToStrA(_Inout_ STRRET *pstr, _In_opt_ LPCITEMIDLIST pidl, LPSTR *ppsz)
+fn	StrRetToStrW	dll=shlwapi x86=12	extern __declspec(dllimport) HRESULT __stdcall StrRetToStrW(_Inout_ STRRET *pstr, _In_opt_ LPCITEMIDLIST pidl, LPWSTR *ppsz)
+fn	StrRetToBufA	dll=shlwapi x86=16	extern __declspec(dllimport) HRESULT __stdcall StrRetToBufA(_Inout_ STRRET *pstr, _In_opt_ LPCITEMIDLIST pidl, _Out_writes_(cchBuf) LPSTR pszBuf, UINT cchBuf)
+fn	StrRetToBufW	dll=shlwapi x86=16	extern __declspec(dllimport) HRESULT __stdcall StrRetToBufW(_Inout_ STRRET *pstr, _In_opt_ LPCITEMIDLIST pidl, _Out_writes_(cchBuf) LPWSTR pszBuf, UINT cchBuf)
+fn	SHStrDupA	dll=shlwapi x86=8	extern __declspec(dllimport) HRESULT __stdcall SHStrDupA(_In_ LPCSTR psz, LPWSTR *ppwsz)
+fn	SHStrDupW	dll=shlwapi x86=8	extern __declspec(dllimport) HRESULT __stdcall SHStrDupW(_In_ LPCWSTR psz, LPWSTR *ppwsz)
+fn	StrCmpLogicalW	dll=shlwapi x86=8	extern __declspec(dllimport) int __stdcall StrCmpLogicalW(_In_ PCWSTR psz1, _In_ PCWSTR psz2)
+fn	StrCatChainW	dll=shlwapi x86=16	extern __declspec(dllimport) DWORD __stdcall StrCatChainW(_Out_writes_(cchDst) PWSTR pszDst, DWORD cchDst, DWORD ichAt, _In_ PCWSTR pszSrc)
+fn	StrRetToBSTR	dll=shlwapi x86=12	extern __declspec(dllimport) HRESULT __stdcall StrRetToBSTR(_Inout_ STRRET *pstr, _In_opt_ LPCITEMIDLIST pidl, BSTR *pbstr)
+fn	SHLoadIndirectString	dll=shlwapi x86=16	extern __declspec(dllimport) HRESULT __stdcall SHLoadIndirectString(_In_ PCWSTR pszSource, _Out_writes_(cchOutBuf) PWSTR pszOutBuf, _In_ UINT cchOutBuf, _Reserved_ void **ppvReserved)
+fn	IsCharSpaceA	dll=shlwapi x86=4	extern __declspec(dllimport) BOOL __stdcall IsCharSpaceA(CHAR wch)
+fn	IsCharSpaceW	dll=shlwapi x86=4	extern __declspec(dllimport) BOOL __stdcall IsCharSpaceW(WCHAR wch)
+fn	StrCmpCA	dll=shlwapi x86=8	extern __declspec(dllimport) int __stdcall StrCmpCA(_In_ LPCSTR pszStr1, _In_ LPCSTR pszStr2)
+fn	StrCmpCW	dll=shlwapi x86=8	extern __declspec(dllimport) int __stdcall StrCmpCW(_In_ LPCWSTR pszStr1, _In_ LPCWSTR pszStr2)
+fn	StrCmpICA	dll=shlwapi x86=8	extern __declspec(dllimport) int __stdcall StrCmpICA(_In_ LPCSTR pszStr1, _In_ LPCSTR pszStr2)
+fn	StrCmpICW	dll=shlwapi x86=8	extern __declspec(dllimport) int __stdcall StrCmpICW(_In_ LPCWSTR pszStr1, _In_ LPCWSTR pszStr2)
+fn	StrCmpNCA	dll=shlwapi x86=12	extern __declspec(dllimport) int __stdcall StrCmpNCA(_In_ LPCSTR pszStr1, _In_ LPCSTR pszStr2, int nChar)
+fn	StrCmpNCW	dll=shlwapi x86=12	extern __declspec(dllimport) int __stdcall StrCmpNCW(_In_ LPCWSTR pszStr1, _In_ LPCWSTR pszStr2, int nChar)
+fn	StrCmpNICA	dll=shlwapi x86=12	extern __declspec(dllimport) int __stdcall StrCmpNICA(_In_ LPCSTR pszStr1, _In_ LPCSTR pszStr2, int nChar)
+fn	StrCmpNICW	dll=shlwapi x86=12	extern __declspec(dllimport) int __stdcall StrCmpNICW(_In_ LPCWSTR pszStr1, _In_ LPCWSTR pszStr2, int nChar)
+fn	IntlStrEqWorkerA	dll=shlwapi x86=16	extern __declspec(dllimport) BOOL __stdcall IntlStrEqWorkerA(BOOL fCaseSens, _In_reads_(nChar) LPCSTR lpString1, _In_reads_(nChar) LPCSTR lpString2, int nChar)
+fn	IntlStrEqWorkerW	dll=shlwapi x86=16	extern __declspec(dllimport) BOOL __stdcall IntlStrEqWorkerW(BOOL fCaseSens, _In_reads_(nChar) LPCWSTR lpString1, _In_reads_(nChar) LPCWSTR lpString2, int nChar)
+fn	PathAddBackslashA	dll=shlwapi x86=4	extern __declspec(dllimport) LPSTR __stdcall PathAddBackslashA(_Inout_updates_(260) LPSTR pszPath)
+fn	PathAddBackslashW	dll=shlwapi x86=4	extern __declspec(dllimport) LPWSTR __stdcall PathAddBackslashW(_Inout_updates_(260) LPWSTR pszPath)
+fn	PathAddExtensionA	dll=shlwapi x86=8	extern __declspec(dllimport) BOOL __stdcall PathAddExtensionA(_Inout_updates_(260) LPSTR pszPath, _In_opt_ LPCSTR pszExt)
+fn	PathAddExtensionW	dll=shlwapi x86=8	extern __declspec(dllimport) BOOL __stdcall PathAddExtensionW(_Inout_updates_(260) LPWSTR pszPath, _In_opt_ LPCWSTR pszExt)
+fn	PathAppendA	dll=shlwapi x86=8	extern __declspec(dllimport) BOOL __stdcall PathAppendA(_Inout_updates_(260) LPSTR pszPath, _In_ LPCSTR pszMore)
+fn	PathAppendW	dll=shlwapi x86=8	extern __declspec(dllimport) BOOL __stdcall PathAppendW(_Inout_updates_(260) LPWSTR pszPath, _In_ LPCWSTR pszMore)
+fn	PathBuildRootA	dll=shlwapi x86=8	extern __declspec(dllimport) LPSTR __stdcall PathBuildRootA(_Out_writes_(4) LPSTR pszRoot, int iDrive)
+fn	PathBuildRootW	dll=shlwapi x86=8	extern __declspec(dllimport) LPWSTR __stdcall PathBuildRootW(_Out_writes_(4) LPWSTR pszRoot, int iDrive)
+fn	PathCanonicalizeA	dll=shlwapi x86=8	extern __declspec(dllimport) BOOL __stdcall PathCanonicalizeA(_Out_writes_(260) LPSTR pszBuf, _In_ LPCSTR pszPath)
+fn	PathCanonicalizeW	dll=shlwapi x86=8	extern __declspec(dllimport) BOOL __stdcall PathCanonicalizeW(_Out_writes_(260) LPWSTR pszBuf, _In_ LPCWSTR pszPath)
+fn	PathCombineA	dll=shlwapi x86=12	extern __declspec(dllimport) LPSTR __stdcall PathCombineA(_Out_writes_(260) LPSTR pszDest, _In_opt_ LPCSTR pszDir, _In_opt_ LPCSTR pszFile)
+fn	PathCombineW	dll=shlwapi x86=12	extern __declspec(dllimport) LPWSTR __stdcall PathCombineW(_Out_writes_(260) LPWSTR pszDest, _In_opt_ LPCWSTR pszDir, _In_opt_ LPCWSTR pszFile)
+fn	PathCompactPathA	dll=shlwapi x86=12	extern __declspec(dllimport) BOOL __stdcall PathCompactPathA(_In_opt_ HDC hDC, _Inout_updates_(260) LPSTR pszPath, _In_ UINT dx)
+fn	PathCompactPathW	dll=shlwapi x86=12	extern __declspec(dllimport) BOOL __stdcall PathCompactPathW(_In_opt_ HDC hDC, _Inout_updates_(260) LPWSTR pszPath, _In_ UINT dx)
+fn	PathCompactPathExA	dll=shlwapi x86=16	extern __declspec(dllimport) BOOL __stdcall PathCompactPathExA(_Out_writes_(cchMax) LPSTR pszOut, _In_ LPCSTR pszSrc, _In_ UINT cchMax, _In_ DWORD dwFlags)
+fn	PathCompactPathExW	dll=shlwapi x86=16	extern __declspec(dllimport) BOOL __stdcall PathCompactPathExW(_Out_writes_(cchMax) LPWSTR pszOut, _In_ LPCWSTR pszSrc, _In_ UINT cchMax, _In_ DWORD dwFlags)
+fn	PathCommonPrefixA	dll=shlwapi x86=12	extern __declspec(dllimport) int __stdcall PathCommonPrefixA(_In_ LPCSTR pszFile1, _In_ LPCSTR pszFile2, _Out_writes_opt_(260) LPSTR achPath)
+fn	PathCommonPrefixW	dll=shlwapi x86=12	extern __declspec(dllimport) int __stdcall PathCommonPrefixW(_In_ LPCWSTR pszFile1, _In_ LPCWSTR pszFile2, _Out_writes_opt_(260) LPWSTR achPath)
+fn	PathFileExistsA	dll=shlwapi x86=4	extern __declspec(dllimport) BOOL __stdcall PathFileExistsA(_In_ LPCSTR pszPath)
+fn	PathFileExistsW	dll=shlwapi x86=4	extern __declspec(dllimport) BOOL __stdcall PathFileExistsW(_In_ LPCWSTR pszPath)
+fn	PathFindExtensionA	dll=shlwapi x86=4	extern __declspec(dllimport) LPSTR __stdcall PathFindExtensionA(_In_ LPCSTR pszPath)
+fn	PathFindExtensionW	dll=shlwapi x86=4	extern __declspec(dllimport) LPWSTR __stdcall PathFindExtensionW(_In_ LPCWSTR pszPath)
+fn	PathFindFileNameA	dll=shlwapi x86=4	extern __declspec(dllimport) LPSTR __stdcall PathFindFileNameA(_In_ LPCSTR pszPath)
+fn	PathFindFileNameW	dll=shlwapi x86=4	extern __declspec(dllimport) LPWSTR __stdcall PathFindFileNameW(_In_ LPCWSTR pszPath)
+fn	PathFindNextComponentA	dll=shlwapi x86=4	extern __declspec(dllimport) LPSTR __stdcall PathFindNextComponentA(_In_ LPCSTR pszPath)
+fn	PathFindNextComponentW	dll=shlwapi x86=4	extern __declspec(dllimport) LPWSTR __stdcall PathFindNextComponentW(_In_ LPCWSTR pszPath)
+fn	PathFindOnPathA	dll=shlwapi x86=8	extern __declspec(dllimport) BOOL __stdcall PathFindOnPathA(_Inout_updates_(260) LPSTR pszPath, _In_opt_ PZPCSTR ppszOtherDirs)
+fn	PathFindOnPathW	dll=shlwapi x86=8	extern __declspec(dllimport) BOOL __stdcall PathFindOnPathW(_Inout_updates_(260) LPWSTR pszPath, _In_opt_ PZPCWSTR ppszOtherDirs)
+fn	PathFindSuffixArrayA	dll=shlwapi x86=12	extern __declspec(dllimport) LPCSTR __stdcall PathFindSuffixArrayA(_In_ LPCSTR pszPath, _In_reads_(iArraySize) const LPCSTR *apszSuffix, _In_ int iArraySize)
+fn	PathFindSuffixArrayW	dll=shlwapi x86=12	extern __declspec(dllimport) LPCWSTR __stdcall PathFindSuffixArrayW(_In_ LPCWSTR pszPath, _In_reads_(iArraySize) const LPCWSTR *apszSuffix, _In_ int iArraySize)
+fn	PathGetArgsA	dll=shlwapi x86=4	extern __declspec(dllimport) LPSTR __stdcall PathGetArgsA(_In_ LPCSTR pszPath)
+fn	PathGetArgsW	dll=shlwapi x86=4	extern __declspec(dllimport) LPWSTR __stdcall PathGetArgsW(_In_ LPCWSTR pszPath)
+fn	PathIsLFNFileSpecA	dll=shlwapi x86=4	extern __declspec(dllimport) BOOL __stdcall PathIsLFNFileSpecA(_In_ LPCSTR pszName)
+fn	PathIsLFNFileSpecW	dll=shlwapi x86=4	extern __declspec(dllimport) BOOL __stdcall PathIsLFNFileSpecW(_In_ LPCWSTR pszName)
+fn	PathGetCharTypeA	dll=shlwapi x86=4	extern __declspec(dllimport) UINT __stdcall PathGetCharTypeA(_In_ UCHAR ch)
+fn	PathGetCharTypeW	dll=shlwapi x86=4	extern __declspec(dllimport) UINT __stdcall PathGetCharTypeW(_In_ WCHAR ch)
+fn	PathGetDriveNumberA	dll=shlwapi x86=4	extern __declspec(dllimport) int __stdcall PathGetDriveNumberA(_In_ LPCSTR pszPath)
+fn	PathGetDriveNumberW	dll=shlwapi x86=4	extern __declspec(dllimport) int __stdcall PathGetDriveNumberW(_In_ LPCWSTR pszPath)
+fn	PathIsDirectoryA	dll=shlwapi x86=4	extern __declspec(dllimport) BOOL __stdcall PathIsDirectoryA(_In_ LPCSTR pszPath)
+fn	PathIsDirectoryW	dll=shlwapi x86=4	extern __declspec(dllimport) BOOL __stdcall PathIsDirectoryW(_In_ LPCWSTR pszPath)
+fn	PathIsDirectoryEmptyA	dll=shlwapi x86=4	extern __declspec(dllimport) BOOL __stdcall PathIsDirectoryEmptyA(_In_ LPCSTR pszPath)
+fn	PathIsDirectoryEmptyW	dll=shlwapi x86=4	extern __declspec(dllimport) BOOL __stdcall PathIsDirectoryEmptyW(_In_ LPCWSTR pszPath)
+fn	PathIsFileSpecA	dll=shlwapi x86=4	extern __declspec(dllimport) BOOL __stdcall PathIsFileSpecA(_In_ LPCSTR pszPath)
+fn	PathIsFileSpecW	dll=shlwapi x86=4	extern __declspec(dllimport) BOOL __stdcall PathIsFileSpecW(_In_ LPCWSTR pszPath)
+fn	PathIsPrefixA	dll=shlwapi x86=8	extern __declspec(dllimport) BOOL __stdcall PathIsPrefixA(_In_ LPCSTR pszPrefix, _In_ LPCSTR pszPath)
+fn	PathIsPrefixW	dll=shlwapi x86=8	extern __declspec(dllimport) BOOL __stdcall PathIsPrefixW(_In_ LPCWSTR pszPrefix, _In_ LPCWSTR pszPath)
+fn	PathIsRelativeA	dll=shlwapi x86=4	extern __declspec(dllimport) BOOL __stdcall PathIsRelativeA(_In_ LPCSTR pszPath)
+fn	PathIsRelativeW	dll=shlwapi x86=4	extern __declspec(dllimport) BOOL __stdcall PathIsRelativeW(_In_ LPCWSTR pszPath)
+fn	PathIsRootA	dll=shlwapi x86=4	extern __declspec(dllimport) BOOL __stdcall PathIsRootA(_In_ LPCSTR pszPath)
+fn	PathIsRootW	dll=shlwapi x86=4	extern __declspec(dllimport) BOOL __stdcall PathIsRootW(_In_ LPCWSTR pszPath)
+fn	PathIsSameRootA	dll=shlwapi x86=8	extern __declspec(dllimport) BOOL __stdcall PathIsSameRootA(_In_ LPCSTR pszPath1, _In_ LPCSTR pszPath2)
+fn	PathIsSameRootW	dll=shlwapi x86=8	extern __declspec(dllimport) BOOL __stdcall PathIsSameRootW(_In_ LPCWSTR pszPath1, _In_ LPCWSTR pszPath2)
+fn	PathIsUNCA	dll=shlwapi x86=4	extern __declspec(dllimport) BOOL __stdcall PathIsUNCA(_In_ LPCSTR pszPath)
+fn	PathIsUNCW	dll=shlwapi x86=4	extern __declspec(dllimport) BOOL __stdcall PathIsUNCW(_In_ LPCWSTR pszPath)
+fn	PathIsNetworkPathA	dll=shlwapi x86=4	extern __declspec(dllimport) BOOL __stdcall PathIsNetworkPathA(_In_ LPCSTR pszPath)
+fn	PathIsNetworkPathW	dll=shlwapi x86=4	extern __declspec(dllimport) BOOL __stdcall PathIsNetworkPathW(_In_ LPCWSTR pszPath)
+fn	PathIsUNCServerA	dll=shlwapi x86=4	extern __declspec(dllimport) BOOL __stdcall PathIsUNCServerA(_In_ LPCSTR pszPath)
+fn	PathIsUNCServerW	dll=shlwapi x86=4	extern __declspec(dllimport) BOOL __stdcall PathIsUNCServerW(_In_ LPCWSTR pszPath)
+fn	PathIsUNCServerShareA	dll=shlwapi x86=4	extern __declspec(dllimport) BOOL __stdcall PathIsUNCServerShareA(_In_ LPCSTR pszPath)
+fn	PathIsUNCServerShareW	dll=shlwapi x86=4	extern __declspec(dllimport) BOOL __stdcall PathIsUNCServerShareW(_In_ LPCWSTR pszPath)
+fn	PathIsContentTypeA	dll=shlwapi x86=8	extern __declspec(dllimport) BOOL __stdcall PathIsContentTypeA(_In_ LPCSTR pszPath, _In_ LPCSTR pszContentType)
+fn	PathIsContentTypeW	dll=shlwapi x86=8	extern __declspec(dllimport) BOOL __stdcall PathIsContentTypeW(_In_ LPCWSTR pszPath, _In_ LPCWSTR pszContentType)
+fn	PathIsURLA	dll=shlwapi x86=4	extern __declspec(dllimport) BOOL __stdcall PathIsURLA(_In_ LPCSTR pszPath)
+fn	PathIsURLW	dll=shlwapi x86=4	extern __declspec(dllimport) BOOL __stdcall PathIsURLW(_In_ LPCWSTR pszPath)
+fn	PathMakePrettyA	dll=shlwapi x86=4	extern __declspec(dllimport) BOOL __stdcall PathMakePrettyA(_Inout_ LPSTR pszPath)
+fn	PathMakePrettyW	dll=shlwapi x86=4	extern __declspec(dllimport) BOOL __stdcall PathMakePrettyW(_Inout_ LPWSTR pszPath)
+fn	PathMatchSpecA	dll=shlwapi x86=8	extern __declspec(dllimport) BOOL __stdcall PathMatchSpecA(_In_ LPCSTR pszFile, _In_ LPCSTR pszSpec)
+fn	PathMatchSpecW	dll=shlwapi x86=8	extern __declspec(dllimport) BOOL __stdcall PathMatchSpecW(_In_ LPCWSTR pszFile, _In_ LPCWSTR pszSpec)
+fn	PathMatchSpecExA	dll=shlwapi x86=12	extern __declspec(dllimport) HRESULT __stdcall PathMatchSpecExA(_In_ LPCSTR pszFile, _In_ LPCSTR pszSpec, _In_ DWORD dwFlags)
+fn	PathMatchSpecExW	dll=shlwapi x86=12	extern __declspec(dllimport) HRESULT __stdcall PathMatchSpecExW(_In_ LPCWSTR pszFile, _In_ LPCWSTR pszSpec, _In_ DWORD dwFlags)
+fn	PathParseIconLocationA	dll=shlwapi x86=4	extern __declspec(dllimport) int __stdcall PathParseIconLocationA(_Inout_ LPSTR pszIconFile)
+fn	PathParseIconLocationW	dll=shlwapi x86=4	extern __declspec(dllimport) int __stdcall PathParseIconLocationW(_Inout_ LPWSTR pszIconFile)
+fn	PathQuoteSpacesA	dll=shlwapi x86=4	extern __declspec(dllimport) BOOL __stdcall PathQuoteSpacesA(_Inout_updates_(260) LPSTR lpsz)
+fn	PathQuoteSpacesW	dll=shlwapi x86=4	extern __declspec(dllimport) BOOL __stdcall PathQuoteSpacesW(_Inout_updates_(260) LPWSTR lpsz)
+fn	PathRelativePathToA	dll=shlwapi x86=20	extern __declspec(dllimport) BOOL __stdcall PathRelativePathToA(_Out_writes_(260) LPSTR pszPath, _In_ LPCSTR pszFrom, _In_ DWORD dwAttrFrom, _In_ LPCSTR pszTo, _In_ DWORD dwAttrTo)
+fn	PathRelativePathToW	dll=shlwapi x86=20	extern __declspec(dllimport) BOOL __stdcall PathRelativePathToW(_Out_writes_(260) LPWSTR pszPath, _In_ LPCWSTR pszFrom, _In_ DWORD dwAttrFrom, _In_ LPCWSTR pszTo, _In_ DWORD dwAttrTo)
+fn	PathRemoveArgsA	dll=shlwapi x86=4	extern __declspec(dllimport) void __stdcall PathRemoveArgsA(_Inout_ LPSTR pszPath)
+fn	PathRemoveArgsW	dll=shlwapi x86=4	extern __declspec(dllimport) void __stdcall PathRemoveArgsW(_Inout_ LPWSTR pszPath)
+fn	PathRemoveBackslashA	dll=shlwapi x86=4	extern __declspec(dllimport) LPSTR __stdcall PathRemoveBackslashA(_Inout_ LPSTR pszPath)
+fn	PathRemoveBackslashW	dll=shlwapi x86=4	extern __declspec(dllimport) LPWSTR __stdcall PathRemoveBackslashW(_Inout_ LPWSTR pszPath)
+fn	PathRemoveBlanksA	dll=shlwapi x86=4	extern __declspec(dllimport) void __stdcall PathRemoveBlanksA(_Inout_ LPSTR pszPath)
+fn	PathRemoveBlanksW	dll=shlwapi x86=4	extern __declspec(dllimport) void __stdcall PathRemoveBlanksW(_Inout_ LPWSTR pszPath)
+fn	PathRemoveExtensionA	dll=shlwapi x86=4	extern __declspec(dllimport) void __stdcall PathRemoveExtensionA(_Inout_ LPSTR pszPath)
+fn	PathRemoveExtensionW	dll=shlwapi x86=4	extern __declspec(dllimport) void __stdcall PathRemoveExtensionW(_Inout_ LPWSTR pszPath)
+fn	PathRemoveFileSpecA	dll=shlwapi x86=4	extern __declspec(dllimport) BOOL __stdcall PathRemoveFileSpecA(_Inout_ LPSTR pszPath)
+fn	PathRemoveFileSpecW	dll=shlwapi x86=4	extern __declspec(dllimport) BOOL __stdcall PathRemoveFileSpecW(_Inout_ LPWSTR pszPath)
+fn	PathRenameExtensionA	dll=shlwapi x86=8	extern __declspec(dllimport) BOOL __stdcall PathRenameExtensionA(_Inout_updates_(260) LPSTR pszPath, _In_ LPCSTR pszExt)
+fn	PathRenameExtensionW	dll=shlwapi x86=8	extern __declspec(dllimport) BOOL __stdcall PathRenameExtensionW(_Inout_updates_(260) LPWSTR pszPath, _In_ LPCWSTR pszExt)
+fn	PathSearchAndQualifyA	dll=shlwapi x86=12	extern __declspec(dllimport) BOOL __stdcall PathSearchAndQualifyA(_In_ LPCSTR pszPath, _Out_writes_(cchBuf) LPSTR pszBuf, _In_ UINT cchBuf)
+fn	PathSearchAndQualifyW	dll=shlwapi x86=12	extern __declspec(dllimport) BOOL __stdcall PathSearchAndQualifyW(_In_ LPCWSTR pszPath, _Out_writes_(cchBuf) LPWSTR pszBuf, _In_ UINT cchBuf)
+fn	PathSetDlgItemPathA	dll=shlwapi x86=12	extern __declspec(dllimport) void __stdcall PathSetDlgItemPathA(_In_ HWND hDlg, int id, LPCSTR pszPath)
+fn	PathSetDlgItemPathW	dll=shlwapi x86=12	extern __declspec(dllimport) void __stdcall PathSetDlgItemPathW(_In_ HWND hDlg, int id, LPCWSTR pszPath)
+fn	PathSkipRootA	dll=shlwapi x86=4	extern __declspec(dllimport) LPSTR __stdcall PathSkipRootA(_In_ LPCSTR pszPath)
+fn	PathSkipRootW	dll=shlwapi x86=4	extern __declspec(dllimport) LPWSTR __stdcall PathSkipRootW(_In_ LPCWSTR pszPath)
+fn	PathStripPathA	dll=shlwapi x86=4	extern __declspec(dllimport) void __stdcall PathStripPathA(_Inout_ LPSTR pszPath)
+fn	PathStripPathW	dll=shlwapi x86=4	extern __declspec(dllimport) void __stdcall PathStripPathW(_Inout_ LPWSTR pszPath)
+fn	PathStripToRootA	dll=shlwapi x86=4	extern __declspec(dllimport) BOOL __stdcall PathStripToRootA(_Inout_ LPSTR pszPath)
+fn	PathStripToRootW	dll=shlwapi x86=4	extern __declspec(dllimport) BOOL __stdcall PathStripToRootW(_Inout_ LPWSTR pszPath)
+fn	PathUnquoteSpacesA	dll=shlwapi x86=4	extern __declspec(dllimport) BOOL __stdcall PathUnquoteSpacesA(_Inout_ LPSTR lpsz)
+fn	PathUnquoteSpacesW	dll=shlwapi x86=4	extern __declspec(dllimport) BOOL __stdcall PathUnquoteSpacesW(_Inout_ LPWSTR lpsz)
+fn	PathMakeSystemFolderA	dll=shlwapi x86=4	extern __declspec(dllimport) BOOL __stdcall PathMakeSystemFolderA(_In_ LPCSTR pszPath)
+fn	PathMakeSystemFolderW	dll=shlwapi x86=4	extern __declspec(dllimport) BOOL __stdcall PathMakeSystemFolderW(_In_ LPCWSTR pszPath)
+fn	PathUnmakeSystemFolderA	dll=shlwapi x86=4	extern __declspec(dllimport) BOOL __stdcall PathUnmakeSystemFolderA(_In_ LPCSTR pszPath)
+fn	PathUnmakeSystemFolderW	dll=shlwapi x86=4	extern __declspec(dllimport) BOOL __stdcall PathUnmakeSystemFolderW(_In_ LPCWSTR pszPath)
+fn	PathIsSystemFolderA	dll=shlwapi x86=8	extern __declspec(dllimport) BOOL __stdcall PathIsSystemFolderA(_In_opt_ LPCSTR pszPath, _In_ DWORD dwAttrb)
+fn	PathIsSystemFolderW	dll=shlwapi x86=8	extern __declspec(dllimport) BOOL __stdcall PathIsSystemFolderW(_In_opt_ LPCWSTR pszPath, _In_ DWORD dwAttrb)
+fn	PathUndecorateA	dll=shlwapi x86=4	extern __declspec(dllimport) void __stdcall PathUndecorateA(_Inout_ LPSTR pszPath)
+fn	PathUndecorateW	dll=shlwapi x86=4	extern __declspec(dllimport) void __stdcall PathUndecorateW(_Inout_ LPWSTR pszPath)
+fn	PathUnExpandEnvStringsA	dll=shlwapi x86=12	extern __declspec(dllimport) BOOL __stdcall PathUnExpandEnvStringsA(_In_ LPCSTR pszPath, _Out_writes_(cchBuf) LPSTR pszBuf, _In_ UINT cchBuf)
+fn	PathUnExpandEnvStringsW	dll=shlwapi x86=12	extern __declspec(dllimport) BOOL __stdcall PathUnExpandEnvStringsW(_In_ LPCWSTR pszPath, _Out_writes_(cchBuf) LPWSTR pszBuf, _In_ UINT cchBuf)
+fn	UrlCompareA	dll=shlwapi x86=12	extern __declspec(dllimport) int __stdcall UrlCompareA(_In_ PCSTR psz1, _In_ PCSTR psz2, BOOL fIgnoreSlash)
+fn	UrlCompareW	dll=shlwapi x86=12	extern __declspec(dllimport) int __stdcall UrlCompareW(_In_ PCWSTR psz1, _In_ PCWSTR psz2, BOOL fIgnoreSlash)
+fn	UrlCombineA	dll=shlwapi x86=20	extern __declspec(dllimport) HRESULT __stdcall UrlCombineA(_In_ PCSTR pszBase, _In_ PCSTR pszRelative, _Out_writes_to_opt_(*pcchCombined, *pcchCombined) PSTR pszCombined, _Inout_ DWORD *pcchCombined, DWORD dwFlags)
+fn	UrlCombineW	dll=shlwapi x86=20	extern __declspec(dllimport) HRESULT __stdcall UrlCombineW(_In_ PCWSTR pszBase, _In_ PCWSTR pszRelative, _Out_writes_to_opt_(*pcchCombined, *pcchCombined) PWSTR pszCombined, _Inout_ DWORD *pcchCombined, DWORD dwFlags)
+fn	UrlCanonicalizeA	dll=shlwapi x86=16	extern __declspec(dllimport) HRESULT __stdcall UrlCanonicalizeA(_In_ PCSTR pszUrl, _Out_writes_to_(*pcchCanonicalized, *pcchCanonicalized) PSTR pszCanonicalized, _Inout_ DWORD *pcchCanonicalized, DWORD dwFlags)
+fn	UrlCanonicalizeW	dll=shlwapi x86=16	extern __declspec(dllimport) HRESULT __stdcall UrlCanonicalizeW(_In_ PCWSTR pszUrl, _Out_writes_to_(*pcchCanonicalized, *pcchCanonicalized) PWSTR pszCanonicalized, _Inout_ DWORD *pcchCanonicalized, DWORD dwFlags)
+fn	UrlIsOpaqueA	dll=shlwapi x86=4	extern __declspec(dllimport) BOOL __stdcall UrlIsOpaqueA(_In_ PCSTR pszURL)
+fn	UrlIsOpaqueW	dll=shlwapi x86=4	extern __declspec(dllimport) BOOL __stdcall UrlIsOpaqueW(_In_ PCWSTR pszURL)
+fn	UrlIsNoHistoryA	dll=shlwapi x86=4	extern __declspec(dllimport) BOOL __stdcall UrlIsNoHistoryA(_In_ PCSTR pszURL)
+fn	UrlIsNoHistoryW	dll=shlwapi x86=4	extern __declspec(dllimport) BOOL __stdcall UrlIsNoHistoryW(_In_ PCWSTR pszURL)
+fn	UrlIsA	dll=shlwapi x86=8	extern __declspec(dllimport) BOOL __stdcall UrlIsA(_In_ PCSTR pszUrl, URLIS UrlIs)
+fn	UrlIsW	dll=shlwapi x86=8	extern __declspec(dllimport) BOOL __stdcall UrlIsW(_In_ PCWSTR pszUrl, URLIS UrlIs)
+fn	UrlGetLocationA	dll=shlwapi x86=4	extern __declspec(dllimport) LPCSTR __stdcall UrlGetLocationA(_In_ PCSTR pszURL)
+fn	UrlGetLocationW	dll=shlwapi x86=4	extern __declspec(dllimport) LPCWSTR __stdcall UrlGetLocationW(_In_ PCWSTR pszURL)
+fn	UrlUnescapeA	dll=shlwapi x86=16	extern __declspec(dllimport) HRESULT __stdcall UrlUnescapeA(_Inout_ PSTR pszUrl, _Out_writes_to_opt_(*pcchUnescaped, *pcchUnescaped) PSTR pszUnescaped, _Inout_opt_ DWORD *pcchUnescaped, DWORD dwFlags)
+fn	UrlUnescapeW	dll=shlwapi x86=16	extern __declspec(dllimport) HRESULT __stdcall UrlUnescapeW(_Inout_ PWSTR pszUrl, _Out_writes_to_opt_(*pcchUnescaped, *pcchUnescaped) PWSTR pszUnescaped, _Inout_opt_ DWORD *pcchUnescaped, DWORD dwFlags)
+fn	UrlEscapeA	dll=shlwapi x86=16	extern __declspec(dllimport) HRESULT __stdcall UrlEscapeA(_In_ PCSTR pszUrl, _Out_writes_to_(*pcchEscaped, *pcchEscaped) PSTR pszEscaped, _Inout_ DWORD *pcchEscaped, DWORD dwFlags)
+fn	UrlEscapeW	dll=shlwapi x86=16	extern __declspec(dllimport) HRESULT __stdcall UrlEscapeW(_In_ PCWSTR pszUrl, _Out_writes_to_(*pcchEscaped, *pcchEscaped) PWSTR pszEscaped, _Inout_ DWORD *pcchEscaped, DWORD dwFlags)
+fn	UrlCreateFromPathA	dll=shlwapi x86=16	extern __declspec(dllimport) HRESULT __stdcall UrlCreateFromPathA(_In_ PCSTR pszPath, _Out_writes_to_(*pcchUrl, *pcchUrl) PSTR pszUrl, _Inout_ DWORD *pcchUrl, DWORD dwFlags)
+fn	UrlCreateFromPathW	dll=shlwapi x86=16	extern __declspec(dllimport) HRESULT __stdcall UrlCreateFromPathW(_In_ PCWSTR pszPath, _Out_writes_to_(*pcchUrl, *pcchUrl) PWSTR pszUrl, _Inout_ DWORD *pcchUrl, DWORD dwFlags)
+fn	PathCreateFromUrlA	dll=shlwapi x86=16	extern __declspec(dllimport) HRESULT __stdcall PathCreateFromUrlA(_In_ PCSTR pszUrl, _Out_writes_to_(*pcchPath, *pcchPath) PSTR pszPath, _Inout_ DWORD *pcchPath, DWORD dwFlags)
+fn	PathCreateFromUrlW	dll=shlwapi x86=16	extern __declspec(dllimport) HRESULT __stdcall PathCreateFromUrlW(_In_ PCWSTR pszUrl, _Out_writes_to_(*pcchPath, *pcchPath) PWSTR pszPath, _Inout_ DWORD *pcchPath, DWORD dwFlags)
+fn	PathCreateFromUrlAlloc	dll=shlwapi x86=12	extern __declspec(dllimport) HRESULT __stdcall PathCreateFromUrlAlloc(_In_ PCWSTR pszIn, PWSTR *ppszOut, DWORD dwFlags)
+fn	UrlHashA	dll=shlwapi x86=12	extern __declspec(dllimport) HRESULT __stdcall UrlHashA(_In_ PCSTR pszUrl, _Out_writes_bytes_(cbHash) BYTE *pbHash, DWORD cbHash)
+fn	UrlHashW	dll=shlwapi x86=12	extern __declspec(dllimport) HRESULT __stdcall UrlHashW(_In_ PCWSTR pszUrl, _Out_writes_bytes_(cbHash) BYTE *pbHash, DWORD cbHash)
+fn	UrlGetPartW	dll=shlwapi x86=20	extern __declspec(dllimport) HRESULT __stdcall UrlGetPartW(_In_ PCWSTR pszIn, _Out_writes_(*pcchOut) PWSTR pszOut, _Inout_ DWORD *pcchOut, DWORD dwPart, DWORD dwFlags)
+fn	UrlGetPartA	dll=shlwapi x86=20	extern __declspec(dllimport) HRESULT __stdcall UrlGetPartA(_In_ PCSTR pszIn, _Out_writes_(*pcchOut) PSTR pszOut, _Inout_ DWORD *pcchOut, DWORD dwPart, DWORD dwFlags)
+fn	UrlApplySchemeA	dll=shlwapi x86=16	extern __declspec(dllimport) HRESULT __stdcall UrlApplySchemeA(_In_ PCSTR pszIn, _Out_writes_(*pcchOut) PSTR pszOut, _Inout_ DWORD *pcchOut, DWORD dwFlags)
+fn	UrlApplySchemeW	dll=shlwapi x86=16	extern __declspec(dllimport) HRESULT __stdcall UrlApplySchemeW(_In_ PCWSTR pszIn, _Out_writes_(*pcchOut) PWSTR pszOut, _Inout_ DWORD *pcchOut, DWORD dwFlags)
+fn	HashData	dll=shlwapi x86=16	extern __declspec(dllimport) HRESULT __stdcall HashData(_In_reads_bytes_(cbData) BYTE *pbData, DWORD cbData, _Out_writes_bytes_(cbHash) BYTE *pbHash, DWORD cbHash)
+fn	UrlFixupW	dll=shlwapi x86=12	extern __declspec(dllimport) HRESULT __stdcall UrlFixupW(_In_ PCWSTR pcszUrl, _Out_writes_(cchMax) PWSTR pszTranslatedUrl, DWORD cchMax)
+fn	ParseURLA	dll=shlwapi x86=8	extern __declspec(dllimport) HRESULT __stdcall ParseURLA(_In_ LPCSTR pcszURL, _Inout_ PARSEDURLA *ppu)
+fn	ParseURLW	dll=shlwapi x86=8	extern __declspec(dllimport) HRESULT __stdcall ParseURLW(_In_ LPCWSTR pcszURL, _Inout_ PARSEDURLW *ppu)
+fn	SHDeleteEmptyKeyA	dll=shlwapi x86=8	extern __declspec(dllimport) LSTATUS __stdcall SHDeleteEmptyKeyA(_In_ HKEY hkey, _In_opt_ LPCSTR pszSubKey)
+fn	SHDeleteEmptyKeyW	dll=shlwapi x86=8	extern __declspec(dllimport) LSTATUS __stdcall SHDeleteEmptyKeyW(_In_ HKEY hkey, _In_opt_ LPCWSTR pszSubKey)
+fn	SHDeleteKeyA	dll=shlwapi x86=8	extern __declspec(dllimport) LSTATUS __stdcall SHDeleteKeyA(_In_ HKEY hkey, _In_opt_ LPCSTR pszSubKey)
+fn	SHDeleteKeyW	dll=shlwapi x86=8	extern __declspec(dllimport) LSTATUS __stdcall SHDeleteKeyW(_In_ HKEY hkey, _In_opt_ LPCWSTR pszSubKey)
+fn	SHRegDuplicateHKey	dll=shlwapi x86=4	extern __declspec(dllimport) HKEY __stdcall SHRegDuplicateHKey(_In_ HKEY hkey)
+fn	SHDeleteValueA	dll=shlwapi x86=12	extern __declspec(dllimport) LSTATUS __stdcall SHDeleteValueA(_In_ HKEY hkey, _In_opt_ LPCSTR pszSubKey, _In_ LPCSTR pszValue)
+fn	SHDeleteValueW	dll=shlwapi x86=12	extern __declspec(dllimport) LSTATUS __stdcall SHDeleteValueW(_In_ HKEY hkey, _In_opt_ LPCWSTR pszSubKey, _In_ LPCWSTR pszValue)
+fn	SHGetValueA	dll=shlwapi x86=24	extern __declspec(dllimport) LSTATUS __stdcall SHGetValueA(_In_ HKEY hkey, _In_opt_ LPCSTR pszSubKey, _In_opt_ LPCSTR pszValue, _Out_opt_ DWORD *pdwType, _Out_writes_bytes_opt_(*pcbData) void *pvData, _Inout_opt_ DWORD *pcbData)
+fn	SHGetValueW	dll=shlwapi x86=24	extern __declspec(dllimport) LSTATUS __stdcall SHGetValueW(_In_ HKEY hkey, _In_opt_ LPCWSTR pszSubKey, _In_opt_ LPCWSTR pszValue, _Out_opt_ DWORD *pdwType, _Out_writes_bytes_opt_(*pcbData) void *pvData, _Inout_opt_ DWORD *pcbData)
+fn	SHSetValueA	dll=shlwapi x86=24	extern __declspec(dllimport) LSTATUS __stdcall SHSetValueA(_In_ HKEY hkey, _In_opt_ LPCSTR pszSubKey, _In_opt_ LPCSTR pszValue, _In_ DWORD dwType, _In_reads_bytes_opt_(cbData) LPCVOID pvData, _In_ DWORD cbData)
+fn	SHSetValueW	dll=shlwapi x86=24	extern __declspec(dllimport) LSTATUS __stdcall SHSetValueW(_In_ HKEY hkey, _In_opt_ LPCWSTR pszSubKey, _In_opt_ LPCWSTR pszValue, _In_ DWORD dwType, _In_reads_bytes_opt_(cbData) LPCVOID pvData, _In_ DWORD cbData)
+fn	SHRegGetValueA	dll=shlwapi x86=28	extern __declspec(dllimport) LSTATUS __stdcall SHRegGetValueA(_In_ HKEY hkey, _In_opt_ LPCSTR pszSubKey, _In_opt_ LPCSTR pszValue, _In_ SRRF srrfFlags, _Out_opt_ DWORD *pdwType, _Out_writes_bytes_to_opt_(*pcbData, *pcbData) void *pvData, _Inout_opt_ DWORD *pcbData)
+fn	SHRegGetValueW	dll=shlwapi x86=28	extern __declspec(dllimport) LSTATUS __stdcall SHRegGetValueW(_In_ HKEY hkey, _In_opt_ LPCWSTR pszSubKey, _In_opt_ LPCWSTR pszValue, _In_ SRRF srrfFlags, _Out_opt_ DWORD *pdwType, _Out_writes_bytes_to_opt_(*pcbData, *pcbData) void *pvData, _Inout_opt_ DWORD *pcbData)
+fn	SHRegGetValueFromHKCUHKLM	dll=shlwapi x86=24	extern __declspec(dllimport) LSTATUS __stdcall SHRegGetValueFromHKCUHKLM(_In_ PCWSTR pwszKey, _In_opt_ PCWSTR pwszValue, _In_ SRRF srrfFlags, _Out_opt_ DWORD *pdwType, _Out_writes_bytes_to_opt_(*pcbData, *pcbData) void *pvData, _Inout_opt_ DWORD *pcbData)
+fn	SHQueryValueExA	dll=shlwapi x86=24	extern __declspec(dllimport) LSTATUS __stdcall SHQueryValueExA(_In_ HKEY hkey, _In_opt_ LPCSTR pszValue, _Reserved_ DWORD *pdwReserved, _Out_opt_ DWORD *pdwType, _Out_writes_bytes_to_opt_(*pcbData, *pcbData) void *pvData, _Inout_opt_ DWORD *pcbData)
+fn	SHQueryValueExW	dll=shlwapi x86=24	extern __declspec(dllimport) LSTATUS __stdcall SHQueryValueExW(_In_ HKEY hkey, _In_opt_ LPCWSTR pszValue, _Reserved_ DWORD *pdwReserved, _Out_opt_ DWORD *pdwType, _Out_writes_bytes_to_opt_(*pcbData, *pcbData) void *pvData, _Inout_opt_ DWORD *pcbData)
+fn	SHEnumKeyExA	dll=shlwapi x86=16	extern __declspec(dllimport) LSTATUS __stdcall SHEnumKeyExA(_In_ HKEY hkey, _In_ DWORD dwIndex, _Out_writes_(*pcchName) LPSTR pszName, _Inout_ LPDWORD pcchName)
+fn	SHEnumKeyExW	dll=shlwapi x86=16	extern __declspec(dllimport) LSTATUS __stdcall SHEnumKeyExW(_In_ HKEY hkey, _In_ DWORD dwIndex, _Out_writes_(*pcchName) LPWSTR pszName, _Inout_ LPDWORD pcchName)
+fn	SHEnumValueA	dll=shlwapi x86=28	extern __declspec(dllimport) LSTATUS __stdcall SHEnumValueA(_In_ HKEY hkey, _In_ DWORD dwIndex, _Out_writes_opt_(*pcchValueName) PSTR pszValueName, _Inout_opt_ LPDWORD pcchValueName, _Out_opt_ LPDWORD pdwType, _Out_writes_bytes_to_opt_(*pcbData, *pcbData) void *pvData, _Inout_opt_ LPDWORD pcbData)
+fn	SHEnumValueW	dll=shlwapi x86=28	extern __declspec(dllimport) LSTATUS __stdcall SHEnumValueW(_In_ HKEY hkey, _In_ DWORD dwIndex, _Out_writes_opt_(*pcchValueName) PWSTR pszValueName, _Inout_opt_ LPDWORD pcchValueName, _Out_opt_ LPDWORD pdwType, _Out_writes_bytes_to_opt_(*pcbData, *pcbData) void *pvData, _Inout_opt_ LPDWORD pcbData)
+fn	SHQueryInfoKeyA	dll=shlwapi x86=20	extern __declspec(dllimport) LSTATUS __stdcall SHQueryInfoKeyA(_In_ HKEY hkey, _Out_opt_ LPDWORD pcSubKeys, _Out_opt_ LPDWORD pcchMaxSubKeyLen, _Out_opt_ LPDWORD pcValues, _Out_opt_ LPDWORD pcchMaxValueNameLen)
+fn	SHQueryInfoKeyW	dll=shlwapi x86=20	extern __declspec(dllimport) LSTATUS __stdcall SHQueryInfoKeyW(_In_ HKEY hkey, _Out_opt_ LPDWORD pcSubKeys, _Out_opt_ LPDWORD pcchMaxSubKeyLen, _Out_opt_ LPDWORD pcValues, _Out_opt_ LPDWORD pcchMaxValueNameLen)
+fn	SHCopyKeyA	dll=shlwapi x86=16	extern __declspec(dllimport) LSTATUS __stdcall SHCopyKeyA(_In_ HKEY hkeySrc, _In_opt_ LPCSTR pszSrcSubKey, _In_ HKEY hkeyDest, _Reserved_ DWORD fReserved)
+fn	SHCopyKeyW	dll=shlwapi x86=16	extern __declspec(dllimport) LSTATUS __stdcall SHCopyKeyW(_In_ HKEY hkeySrc, _In_opt_ LPCWSTR pszSrcSubKey, _In_ HKEY hkeyDest, _Reserved_ DWORD fReserved)
+fn	SHRegGetPathA	dll=shlwapi x86=20	extern __declspec(dllimport) LSTATUS __stdcall SHRegGetPathA(_In_ HKEY hKey, _In_opt_ LPCSTR pcszSubKey, _In_opt_ LPCSTR pcszValue, _Out_writes_(260) LPSTR pszPath, _In_ DWORD dwFlags)
+fn	SHRegGetPathW	dll=shlwapi x86=20	extern __declspec(dllimport) LSTATUS __stdcall SHRegGetPathW(_In_ HKEY hKey, _In_opt_ LPCWSTR pcszSubKey, _In_opt_ LPCWSTR pcszValue, _Out_writes_(260) LPWSTR pszPath, _In_ DWORD dwFlags)
+fn	SHRegSetPathA	dll=shlwapi x86=20	extern __declspec(dllimport) LSTATUS __stdcall SHRegSetPathA(_In_ HKEY hKey, _In_opt_ LPCSTR pcszSubKey, _In_opt_ LPCSTR pcszValue, _In_ LPCSTR pcszPath, _In_ DWORD dwFlags)
+fn	SHRegSetPathW	dll=shlwapi x86=20	extern __declspec(dllimport) LSTATUS __stdcall SHRegSetPathW(_In_ HKEY hKey, _In_opt_ LPCWSTR pcszSubKey, _In_opt_ LPCWSTR pcszValue, _In_ LPCWSTR pcszPath, _In_ DWORD dwFlags)
+fn	SHRegCreateUSKeyA	dll=shlwapi x86=20	extern __declspec(dllimport) LSTATUS __stdcall SHRegCreateUSKeyA(_In_ LPCSTR pszPath, _In_ REGSAM samDesired, _In_opt_ HUSKEY hRelativeUSKey, _Out_ PHUSKEY phNewUSKey, _In_ DWORD dwFlags)
+fn	SHRegCreateUSKeyW	dll=shlwapi x86=20	extern __declspec(dllimport) LSTATUS __stdcall SHRegCreateUSKeyW(_In_ LPCWSTR pwzPath, _In_ REGSAM samDesired, _In_opt_ HUSKEY hRelativeUSKey, _Out_ PHUSKEY phNewUSKey, _In_ DWORD dwFlags)
+fn	SHRegOpenUSKeyA	dll=shlwapi x86=20	extern __declspec(dllimport) LSTATUS __stdcall SHRegOpenUSKeyA(_In_ LPCSTR pszPath, _In_ REGSAM samDesired, _In_opt_ HUSKEY hRelativeUSKey, _Out_ PHUSKEY phNewUSKey, _In_ BOOL fIgnoreHKCU)
+fn	SHRegOpenUSKeyW	dll=shlwapi x86=20	extern __declspec(dllimport) LSTATUS __stdcall SHRegOpenUSKeyW(_In_ LPCWSTR pwzPath, _In_ REGSAM samDesired, _In_opt_ HUSKEY hRelativeUSKey, _Out_ PHUSKEY phNewUSKey, _In_ BOOL fIgnoreHKCU)
+fn	SHRegQueryUSValueA	dll=shlwapi x86=32	extern __declspec(dllimport) LSTATUS __stdcall SHRegQueryUSValueA(_In_ HUSKEY hUSKey, _In_opt_ LPCSTR pszValue, _Inout_opt_ DWORD *pdwType, _Out_writes_bytes_to_opt_(*pcbData, *pcbData) void *pvData, _Inout_opt_ DWORD *pcbData, _In_ BOOL fIgnoreHKCU, _In_reads_bytes_opt_(dwDefaultDataSize) void *pvDefaultData, _In_opt_ DWORD dwDefaultDataSize)
+fn	SHRegQueryUSValueW	dll=shlwapi x86=32	extern __declspec(dllimport) LSTATUS __stdcall SHRegQueryUSValueW(_In_ HUSKEY hUSKey, _In_opt_ LPCWSTR pszValue, _Inout_opt_ DWORD *pdwType, _Out_writes_bytes_to_opt_(*pcbData, *pcbData) void *pvData, _Inout_opt_ DWORD *pcbData, _In_ BOOL fIgnoreHKCU, _In_reads_bytes_opt_(dwDefaultDataSize) void *pvDefaultData, _In_opt_ DWORD dwDefaultDataSize)
+fn	SHRegWriteUSValueA	dll=shlwapi x86=24	extern __declspec(dllimport) LSTATUS __stdcall SHRegWriteUSValueA(_In_ HUSKEY hUSKey, _In_ LPCSTR pszValue, _In_ DWORD dwType, _In_reads_bytes_(cbData) const void *pvData, _In_ DWORD cbData, _In_ DWORD dwFlags)
+fn	SHRegWriteUSValueW	dll=shlwapi x86=24	extern __declspec(dllimport) LSTATUS __stdcall SHRegWriteUSValueW(_In_ HUSKEY hUSKey, _In_ LPCWSTR pwzValue, _In_ DWORD dwType, _In_reads_bytes_(cbData) const void *pvData, _In_ DWORD cbData, _In_ DWORD dwFlags)
+fn	SHRegDeleteUSValueA	dll=shlwapi x86=12	extern __declspec(dllimport) LSTATUS __stdcall SHRegDeleteUSValueA(_In_ HUSKEY hUSKey, _In_ LPCSTR pszValue, _In_ SHREGDEL_FLAGS delRegFlags)
+fn	SHRegDeleteUSValueW	dll=shlwapi x86=12	extern __declspec(dllimport) LSTATUS __stdcall SHRegDeleteUSValueW(_In_ HUSKEY hUSKey, _In_ LPCWSTR pwzValue, _In_ SHREGDEL_FLAGS delRegFlags)
+fn	SHRegDeleteEmptyUSKeyW	dll=shlwapi x86=12	extern __declspec(dllimport) LSTATUS __stdcall SHRegDeleteEmptyUSKeyW(_In_ HUSKEY hUSKey, _In_ LPCWSTR pwzSubKey, _In_ SHREGDEL_FLAGS delRegFlags)
+fn	SHRegDeleteEmptyUSKeyA	dll=shlwapi x86=12	extern __declspec(dllimport) LSTATUS __stdcall SHRegDeleteEmptyUSKeyA(_In_ HUSKEY hUSKey, _In_ LPCSTR pszSubKey, _In_ SHREGDEL_FLAGS delRegFlags)
+fn	SHRegEnumUSKeyA	dll=shlwapi x86=20	extern __declspec(dllimport) LSTATUS __stdcall SHRegEnumUSKeyA(_In_ HUSKEY hUSKey, _In_ DWORD dwIndex, _Out_writes_to_(*pcchName, *pcchName) LPSTR pszName, _Inout_ LPDWORD pcchName, _In_ SHREGENUM_FLAGS enumRegFlags)
+fn	SHRegEnumUSKeyW	dll=shlwapi x86=20	extern __declspec(dllimport) LSTATUS __stdcall SHRegEnumUSKeyW(_In_ HUSKEY hUSKey, _In_ DWORD dwIndex, _Out_writes_to_(*pcchName, *pcchName) LPWSTR pwzName, _Inout_ LPDWORD pcchName, _In_ SHREGENUM_FLAGS enumRegFlags)
+fn	SHRegEnumUSValueA	dll=shlwapi x86=32	extern __declspec(dllimport) LSTATUS __stdcall SHRegEnumUSValueA(_In_ HUSKEY hUSkey, _In_ DWORD dwIndex, _Out_writes_to_(*pcchValueName, *pcchValueName) LPSTR pszValueName, _Inout_ LPDWORD pcchValueName, _Out_opt_ LPDWORD pdwType, _Out_writes_bytes_to_opt_(*pcbData, *pcbData) void *pvData, _Inout_opt_ LPDWORD pcbData, _In_ SHREGENUM_FLAGS enumRegFlags)
+fn	SHRegEnumUSValueW	dll=shlwapi x86=32	extern __declspec(dllimport) LSTATUS __stdcall SHRegEnumUSValueW(_In_ HUSKEY hUSkey, _In_ DWORD dwIndex, _Out_writes_to_(*pcchValueName, *pcchValueName) LPWSTR pszValueName, _Inout_ LPDWORD pcchValueName, _Out_opt_ LPDWORD pdwType, _Out_writes_bytes_to_opt_(*pcbData, *pcbData) void *pvData, _Inout_opt_ LPDWORD pcbData, _In_ SHREGENUM_FLAGS enumRegFlags)
+fn	SHRegQueryInfoUSKeyA	dll=shlwapi x86=24	extern __declspec(dllimport) LSTATUS __stdcall SHRegQueryInfoUSKeyA(_In_ HUSKEY hUSKey, _Out_opt_ LPDWORD pcSubKeys, _Out_opt_ LPDWORD pcchMaxSubKeyLen, _Out_opt_ LPDWORD pcValues, _Out_opt_ LPDWORD pcchMaxValueNameLen, _In_ SHREGENUM_FLAGS enumRegFlags)
+fn	SHRegQueryInfoUSKeyW	dll=shlwapi x86=24	extern __declspec(dllimport) LSTATUS __stdcall SHRegQueryInfoUSKeyW(_In_ HUSKEY hUSKey, _Out_opt_ LPDWORD pcSubKeys, _Out_opt_ LPDWORD pcchMaxSubKeyLen, _Out_opt_ LPDWORD pcValues, _Out_opt_ LPDWORD pcchMaxValueNameLen, _In_ SHREGENUM_FLAGS enumRegFlags)
+fn	SHRegCloseUSKey	dll=shlwapi x86=4	extern __declspec(dllimport) LSTATUS __stdcall SHRegCloseUSKey(_In_ HUSKEY hUSKey)
+fn	SHRegGetUSValueA	dll=shlwapi x86=32	extern LSTATUS __stdcall SHRegGetUSValueA(_In_ LPCSTR pszSubKey, _In_opt_ LPCSTR pszValue, _Inout_opt_ DWORD *pdwType, _Out_writes_bytes_to_opt_(*pcbData, *pcbData) void *pvData, _Inout_opt_ DWORD *pcbData, _In_ BOOL fIgnoreHKCU, _In_reads_bytes_opt_(dwDefaultDataSize) void *pvDefaultData, _In_ DWORD dwDefaultDataSize)
+fn	SHRegGetUSValueW	dll=shlwapi x86=32	extern LSTATUS __stdcall SHRegGetUSValueW(_In_ LPCWSTR pszSubKey, _In_opt_ LPCWSTR pszValue, _Inout_opt_ DWORD *pdwType, _Out_writes_bytes_to_opt_(*pcbData, *pcbData) void *pvData, _Inout_opt_ DWORD *pcbData, _In_ BOOL fIgnoreHKCU, _In_reads_bytes_opt_(dwDefaultDataSize) void *pvDefaultData, _In_ DWORD dwDefaultDataSize)
+fn	SHRegSetUSValueA	dll=shlwapi x86=24	extern __declspec(dllimport) LSTATUS __stdcall SHRegSetUSValueA(_In_ LPCSTR pszSubKey, _In_ LPCSTR pszValue, _In_ DWORD dwType, _In_reads_bytes_opt_(cbData) const void *pvData, _In_opt_ DWORD cbData, _In_opt_ DWORD dwFlags)
+fn	SHRegSetUSValueW	dll=shlwapi x86=24	extern __declspec(dllimport) LSTATUS __stdcall SHRegSetUSValueW(_In_ LPCWSTR pwzSubKey, _In_ LPCWSTR pwzValue, _In_ DWORD dwType, _In_reads_bytes_opt_(cbData) const void *pvData, _In_opt_ DWORD cbData, _In_opt_ DWORD dwFlags)
+fn	SHRegGetIntW	dll=shlwapi x86=12	extern __declspec(dllimport) int __stdcall SHRegGetIntW(_In_ HKEY hk, _In_opt_ PCWSTR pwzKey, _In_ int iDefault)
+fn	SHRegGetBoolUSValueA	dll=shlwapi x86=16	extern __declspec(dllimport) BOOL __stdcall SHRegGetBoolUSValueA(_In_ LPCSTR pszSubKey, _In_opt_ LPCSTR pszValue, _In_ BOOL fIgnoreHKCU, _In_ BOOL fDefault)
+fn	SHRegGetBoolUSValueW	dll=shlwapi x86=16	extern __declspec(dllimport) BOOL __stdcall SHRegGetBoolUSValueW(_In_ LPCWSTR pszSubKey, _In_opt_ LPCWSTR pszValue, _In_ BOOL fIgnoreHKCU, _In_ BOOL fDefault)
+fn	AssocCreate	dll=shlwapi x86=24	extern __declspec(dllimport) HRESULT __stdcall AssocCreate(_In_ CLSID clsid, _In_ const IID *const riid, void **ppv)
+fn	AssocQueryStringA	dll=shlwapi x86=24	extern __declspec(dllimport) HRESULT __stdcall AssocQueryStringA(_In_ ASSOCF flags, _In_ ASSOCSTR str, _In_ LPCSTR pszAssoc, _In_opt_ LPCSTR pszExtra, _Out_writes_opt_(*pcchOut) LPSTR pszOut, _Inout_ DWORD *pcchOut)
+fn	AssocQueryStringW	dll=shlwapi x86=24	extern __declspec(dllimport) HRESULT __stdcall AssocQueryStringW(_In_ ASSOCF flags, _In_ ASSOCSTR str, _In_ LPCWSTR pszAssoc, _In_opt_ LPCWSTR pszExtra, _Out_writes_opt_(*pcchOut) LPWSTR pszOut, _Inout_ DWORD *pcchOut)
+fn	AssocQueryStringByKeyA	dll=shlwapi x86=24	extern __declspec(dllimport) HRESULT __stdcall AssocQueryStringByKeyA(_In_ ASSOCF flags, _In_ ASSOCSTR str, _In_ HKEY hkAssoc, _In_opt_ LPCSTR pszExtra, _Out_writes_opt_(*pcchOut) LPSTR pszOut, _Inout_ DWORD *pcchOut)
+fn	AssocQueryStringByKeyW	dll=shlwapi x86=24	extern __declspec(dllimport) HRESULT __stdcall AssocQueryStringByKeyW(_In_ ASSOCF flags, _In_ ASSOCSTR str, _In_ HKEY hkAssoc, _In_opt_ LPCWSTR pszExtra, _Out_writes_opt_(*pcchOut) LPWSTR pszOut, _Inout_ DWORD *pcchOut)
+fn	AssocQueryKeyA	dll=shlwapi x86=20	extern __declspec(dllimport) HRESULT __stdcall AssocQueryKeyA(_In_ ASSOCF flags, _In_ ASSOCKEY key, _In_ LPCSTR pszAssoc, _In_opt_ LPCSTR pszExtra, _Out_ HKEY *phkeyOut)
+fn	AssocQueryKeyW	dll=shlwapi x86=20	extern __declspec(dllimport) HRESULT __stdcall AssocQueryKeyW(_In_ ASSOCF flags, _In_ ASSOCKEY key, _In_ LPCWSTR pszAssoc, _In_opt_ LPCWSTR pszExtra, _Out_ HKEY *phkeyOut)
+fn	AssocIsDangerous	dll=shlwapi x86=4	extern __declspec(dllimport) BOOL __stdcall AssocIsDangerous(_In_ PCWSTR pszAssoc)
+fn	AssocGetPerceivedType	dll=shlwapi x86=16	extern __declspec(dllimport) HRESULT __stdcall AssocGetPerceivedType(_In_ PCWSTR pszExt, _Out_ PERCEIVED *ptype, _Out_ PERCEIVEDFLAG *pflag, PWSTR *ppszType)
+fn	SHOpenRegStreamA	dll=shlwapi x86=16	extern __declspec(dllimport) IStream *__stdcall SHOpenRegStreamA(_In_ HKEY hkey, _In_opt_ LPCSTR pszSubkey, _In_opt_ LPCSTR pszValue, _In_ DWORD grfMode)
+fn	SHOpenRegStreamW	dll=shlwapi x86=16	extern __declspec(dllimport) IStream *__stdcall SHOpenRegStreamW(_In_ HKEY hkey, _In_opt_ LPCWSTR pszSubkey, _In_opt_ LPCWSTR pszValue, _In_ DWORD grfMode)
+fn	SHOpenRegStream2A	dll=shlwapi x86=16	extern __declspec(dllimport) IStream *__stdcall SHOpenRegStream2A(_In_ HKEY hkey, _In_opt_ LPCSTR pszSubkey, _In_opt_ LPCSTR pszValue, _In_ DWORD grfMode)
+fn	SHOpenRegStream2W	dll=shlwapi x86=16	extern __declspec(dllimport) IStream *__stdcall SHOpenRegStream2W(_In_ HKEY hkey, _In_opt_ LPCWSTR pszSubkey, _In_opt_ LPCWSTR pszValue, _In_ DWORD grfMode)
+fn	SHCreateStreamOnFileA	dll=shlwapi x86=12	extern __declspec(dllimport) HRESULT __stdcall SHCreateStreamOnFileA(_In_ LPCSTR pszFile, _In_ DWORD grfMode, IStream **ppstm)
+fn	SHCreateStreamOnFileW	dll=shlwapi x86=12	extern __declspec(dllimport) HRESULT __stdcall SHCreateStreamOnFileW(_In_ LPCWSTR pszFile, _In_ DWORD grfMode, IStream **ppstm)
+fn	SHCreateStreamOnFileEx	dll=shlwapi x86=24	extern __declspec(dllimport) HRESULT __stdcall SHCreateStreamOnFileEx(_In_ LPCWSTR pszFile, _In_ DWORD grfMode, _In_ DWORD dwAttributes, _In_ BOOL fCreate, _In_opt_ IStream *pstmTemplate, IStream **ppstm)
+fn	SHCreateMemStream	dll=shlwapi x86=8	extern __declspec(dllimport) IStream *__stdcall SHCreateMemStream(_In_reads_bytes_opt_(cbInit) const BYTE *pInit, _In_ UINT cbInit)
+fn	GetAcceptLanguagesA	dll=shlwapi x86=8	extern __declspec(dllimport) HRESULT __stdcall GetAcceptLanguagesA(_Out_writes_to_(*pcchLanguages, *pcchLanguages) LPSTR pszLanguages, _Inout_ DWORD *pcchLanguages)
+fn	GetAcceptLanguagesW	dll=shlwapi x86=8	extern __declspec(dllimport) HRESULT __stdcall GetAcceptLanguagesW(_Out_writes_to_(*pcchLanguages, *pcchLanguages) LPWSTR pszLanguages, _Inout_ DWORD *pcchLanguages)
+fn	IUnknown_Set	dll=shlwapi x86=8	extern __declspec(dllimport) void __stdcall IUnknown_Set(_Inout_ IUnknown **ppunk, _In_opt_ IUnknown *punk)
+fn	IUnknown_AtomicRelease	dll=shlwapi x86=4	extern __declspec(dllimport) void __stdcall IUnknown_AtomicRelease(_Inout_opt_ void **ppunk)
+fn	IUnknown_GetWindow	dll=shlwapi x86=8	extern __declspec(dllimport) HRESULT __stdcall IUnknown_GetWindow(_In_ IUnknown *punk, _Out_ HWND *phwnd)
+fn	IUnknown_SetSite	dll=shlwapi x86=8	extern __declspec(dllimport) HRESULT __stdcall IUnknown_SetSite(_In_ IUnknown *punk, _In_opt_ IUnknown *punkSite)
+fn	IUnknown_GetSite	dll=shlwapi x86=12	extern __declspec(dllimport) HRESULT __stdcall IUnknown_GetSite(_In_ IUnknown *punk, _In_ const IID *const riid, void **ppv)
+fn	IUnknown_QueryService	dll=shlwapi x86=16	extern __declspec(dllimport) HRESULT __stdcall IUnknown_QueryService(_In_opt_ IUnknown *punk, _In_ const GUID *const guidService, _In_ const IID *const riid, void **ppvOut)
+fn	IStream_Read	dll=shlwapi x86=12	extern __declspec(dllimport) HRESULT __stdcall IStream_Read(_In_ IStream *pstm, _Out_writes_bytes_all_(cb) void *pv, _In_ ULONG cb)
+fn	IStream_Write	dll=shlwapi x86=12	extern __declspec(dllimport) HRESULT __stdcall IStream_Write(_In_ IStream *pstm, _In_reads_bytes_(cb) const void *pv, _In_ ULONG cb)
+fn	IStream_Reset	dll=shlwapi x86=4	extern __declspec(dllimport) HRESULT __stdcall IStream_Reset(_In_ IStream *pstm)
+fn	IStream_Size	dll=shlwapi x86=8	extern __declspec(dllimport) HRESULT __stdcall IStream_Size(_In_ IStream *pstm, _Out_ ULARGE_INTEGER *pui)
+fn	ConnectToConnectionPoint	dll=shlwapi x86=24	extern __declspec(dllimport) HRESULT __stdcall ConnectToConnectionPoint(_In_opt_ IUnknown *punk, _In_ const IID *const riidEvent, BOOL fConnect, _In_ IUnknown *punkTarget, _Out_ DWORD *pdwCookie, IConnectionPoint **ppcpOut)
+fn	IStream_ReadPidl	dll=shlwapi x86=8	extern __declspec(dllimport) HRESULT __stdcall IStream_ReadPidl(_In_ IStream *pstm, LPITEMIDLIST *ppidlOut)
+fn	IStream_WritePidl	dll=shlwapi x86=8	extern __declspec(dllimport) HRESULT __stdcall IStream_WritePidl(_In_ IStream *pstm, _In_ LPCITEMIDLIST pidlWrite)
+fn	IStream_ReadStr	dll=shlwapi x86=8	extern __declspec(dllimport) HRESULT __stdcall IStream_ReadStr(_In_ IStream *pstm, PWSTR *ppsz)
+fn	IStream_WriteStr	dll=shlwapi x86=8	extern __declspec(dllimport) HRESULT __stdcall IStream_WriteStr(_In_ IStream *pstm, _In_ PCWSTR psz)
+fn	IStream_Copy	dll=shlwapi x86=12	extern __declspec(dllimport) HRESULT __stdcall IStream_Copy(_In_ IStream *pstmFrom, _In_ IStream *pstmTo, DWORD cb)
+fn	SHGetViewStatePropertyBag	dll=shlwapi x86=20	extern __declspec(dllimport) HRESULT __stdcall SHGetViewStatePropertyBag(_In_opt_ LPCITEMIDLIST pidl, _In_opt_ PCWSTR pszBagName, DWORD dwFlags, _In_ const IID *const riid, void **ppv)
+fn	SHFormatDateTimeA	dll=shlwapi x86=16	extern __declspec(dllimport) int __stdcall SHFormatDateTimeA(_In_ const FILETIME __unaligned *pft, _Inout_opt_ DWORD *pdwFlags, _Out_writes_(cchBuf) LPSTR pszBuf, UINT cchBuf)
+fn	SHFormatDateTimeW	dll=shlwapi x86=16	extern __declspec(dllimport) int __stdcall SHFormatDateTimeW(_In_ const FILETIME __unaligned *pft, _Inout_opt_ DWORD *pdwFlags, _Out_writes_(cchBuf) LPWSTR pszBuf, UINT cchBuf)
+fn	SHAnsiToUnicode	dll=shlwapi x86=12	_Success_(return > 0) extern __declspec(dllimport) int __stdcall SHAnsiToUnicode(_In_ PCSTR pszSrc, _Out_writes_(cwchBuf) PWSTR pwszDst, _In_ int cwchBuf)
+fn	SHAnsiToAnsi	dll=shlwapi x86=12	_Success_(return > 0) extern __declspec(dllimport) int __stdcall SHAnsiToAnsi(_In_ PCSTR pszSrc, _Out_writes_(cchBuf) PSTR pszDst, _In_ int cchBuf)
+fn	SHUnicodeToAnsi	dll=shlwapi x86=12	_Success_(return > 0) extern __declspec(dllimport) int __stdcall SHUnicodeToAnsi(_In_ PCWSTR pwszSrc, _Out_writes_(cchBuf) PSTR pszDst, _In_ int cchBuf)
+fn	SHUnicodeToUnicode	dll=shlwapi x86=12	_Success_(return > 0) extern __declspec(dllimport) int __stdcall SHUnicodeToUnicode(_In_ PCWSTR pwzSrc, _Out_writes_(cwchBuf) PWSTR pwzDst, _In_ int cwchBuf)
+fn	SHMessageBoxCheckA	dll=shlwapi x86=24	extern __declspec(dllimport) int __stdcall SHMessageBoxCheckA(_In_opt_ HWND hwnd, _In_ LPCSTR pszText, _In_ LPCSTR pszCaption, UINT uType, int iDefault, _In_ LPCSTR pszRegVal)
+fn	SHMessageBoxCheckW	dll=shlwapi x86=24	extern __declspec(dllimport) int __stdcall SHMessageBoxCheckW(_In_opt_ HWND hwnd, _In_ LPCWSTR pszText, _In_ LPCWSTR pszCaption, UINT uType, int iDefault, _In_ LPCWSTR pszRegVal)
+fn	SHSendMessageBroadcastA	dll=shlwapi x86=12	extern __declspec(dllimport) LRESULT __stdcall SHSendMessageBroadcastA(_In_ UINT uMsg, _In_ WPARAM wParam, _In_ LPARAM lParam)
+fn	SHSendMessageBroadcastW	dll=shlwapi x86=12	extern __declspec(dllimport) LRESULT __stdcall SHSendMessageBroadcastW(_In_ UINT uMsg, _In_ WPARAM wParam, _In_ LPARAM lParam)
+fn	SHStripMneumonicA	dll=shlwapi x86=4	extern __declspec(dllimport) CHAR __stdcall SHStripMneumonicA(_Inout_ LPSTR pszMenu)
+fn	SHStripMneumonicW	dll=shlwapi x86=4	extern __declspec(dllimport) WCHAR __stdcall SHStripMneumonicW(_Inout_ LPWSTR pszMenu)
+fn	IsOS	dll=shlwapi x86=4	extern __declspec(dllimport) BOOL __stdcall IsOS(DWORD dwOS)
+fn	SHGlobalCounterGetValue	x86=4 no=its DLL exports it by a number alone	extern __declspec(dllimport) long __stdcall SHGlobalCounterGetValue(const SHGLOBALCOUNTER id)
+fn	SHGlobalCounterIncrement	x86=4 no=its DLL exports it by a number alone	extern __declspec(dllimport) long __stdcall SHGlobalCounterIncrement(const SHGLOBALCOUNTER id)
+fn	SHGlobalCounterDecrement	x86=4 no=its DLL exports it by a number alone	extern __declspec(dllimport) long __stdcall SHGlobalCounterDecrement(const SHGLOBALCOUNTER id)
+fn	SHAllocShared	dll=shlwapi x86=12	extern __declspec(dllimport) HANDLE __stdcall SHAllocShared(_In_reads_bytes_opt_(dwSize) const void *pvData, _In_ DWORD dwSize, _In_ DWORD dwProcessId)
+fn	SHFreeShared	dll=shlwapi x86=8	extern __declspec(dllimport) BOOL __stdcall SHFreeShared(_In_ HANDLE hData, _In_ DWORD dwProcessId)
+fn	SHLockShared	dll=shlwapi x86=8	extern __declspec(dllimport) void *__stdcall SHLockShared(_In_ HANDLE hData, _In_ DWORD dwProcessId)
+fn	SHUnlockShared	dll=shlwapi x86=4	extern __declspec(dllimport) BOOL __stdcall SHUnlockShared(_In_reads_(_Inexpressible_("header-preceded")) void *pvData)
+fn	WhichPlatform	dll=shlwapi x86=0	extern __declspec(dllimport) UINT __stdcall WhichPlatform(void)
+fn	QISearch	dll=shlwapi x86=16	extern HRESULT __stdcall QISearch(_Inout_ void *that, _In_ LPCQITAB pqit, _In_ const IID *const riid, void **ppv)
+fn	SHIsLowMemoryMachine	dll=shlwapi x86=4	extern __declspec(dllimport) BOOL __stdcall SHIsLowMemoryMachine(DWORD dwType)
+fn	GetMenuPosFromID	dll=shlwapi x86=8	extern __declspec(dllimport) int __stdcall GetMenuPosFromID(_In_ HMENU hmenu, UINT id)
+fn	SHGetInverseCMAP	dll=shlwapi x86=8	extern __declspec(dllimport) HRESULT __stdcall SHGetInverseCMAP(_Out_writes_bytes_(cbMap) BYTE *pbMap, ULONG cbMap)
+fn	SHAutoComplete	dll=shlwapi x86=8	extern __declspec(dllimport) HRESULT __stdcall SHAutoComplete(_In_ HWND hwndEdit, DWORD dwFlags)
+fn	SHCreateThreadRef	dll=shlwapi x86=8	extern __declspec(dllimport) HRESULT __stdcall SHCreateThreadRef(_Inout_ LONG *pcRef, IUnknown **ppunk)
+fn	SHSetThreadRef	dll=shlwapi x86=4	extern __declspec(dllimport) HRESULT __stdcall SHSetThreadRef(_In_opt_ IUnknown *punk)
+fn	SHGetThreadRef	dll=shlwapi x86=4	extern __declspec(dllimport) HRESULT __stdcall SHGetThreadRef(IUnknown **ppunk)
+fn	SHSkipJunction	dll=shlwapi x86=8	extern __declspec(dllimport) BOOL __stdcall SHSkipJunction(_In_opt_ IBindCtx *pbc, _In_ const CLSID *pclsid)
+fn	SHCreateThread	dll=shlwapi x86=16	extern __declspec(dllimport) BOOL __stdcall SHCreateThread(_In_ LPTHREAD_START_ROUTINE pfnThreadProc, _In_opt_ void *pData, _In_ SHCT_FLAGS flags, _In_opt_ LPTHREAD_START_ROUTINE pfnCallback)
+fn	SHCreateThreadWithHandle	dll=shlwapi x86=20	extern __declspec(dllimport) BOOL __stdcall SHCreateThreadWithHandle(_In_ LPTHREAD_START_ROUTINE pfnThreadProc, _In_opt_ void *pData, _In_ SHCT_FLAGS flags, _In_opt_ LPTHREAD_START_ROUTINE pfnCallback, _Out_opt_ HANDLE *pHandle)
+fn	SHReleaseThreadRef	dll=shlwapi x86=0	extern __declspec(dllimport) HRESULT __stdcall SHReleaseThreadRef(void)
+fn	SHCreateShellPalette	dll=shlwapi x86=4	extern __declspec(dllimport) HPALETTE __stdcall SHCreateShellPalette(_In_opt_ HDC hdc)
+fn	ColorRGBToHLS	dll=shlwapi x86=16	extern __declspec(dllimport) void __stdcall ColorRGBToHLS(COLORREF clrRGB, _Out_ WORD *pwHue, _Out_ WORD *pwLuminance, _Out_ WORD *pwSaturation)
+fn	ColorHLSToRGB	dll=shlwapi x86=12	extern __declspec(dllimport) COLORREF __stdcall ColorHLSToRGB(WORD wHue, WORD wLuminance, WORD wSaturation)
+fn	ColorAdjustLuma	dll=shlwapi x86=12	extern __declspec(dllimport) COLORREF __stdcall ColorAdjustLuma(COLORREF clrRGB, int n, BOOL fScale)
+fn	IsInternetESCEnabled	dll=shlwapi x86=0	extern __declspec(dllimport) BOOL __stdcall IsInternetESCEnabled(void)
+type	SFBS_FLAGS		typedef int SFBS_FLAGS
+type	STIF_FLAGS		typedef int STIF_FLAGS
+type	URLIS		typedef enum { URLIS_URL, URLIS_OPAQUE, URLIS_NOHISTORY, URLIS_FILEURL, URLIS_APPLIABLE, URLIS_DIRECTORY, URLIS_HASQUERY, } URLIS
+type	PARSEDURLA,PPARSEDURLA	pack=8	typedef struct tagPARSEDURLA { DWORD cbSize; LPCSTR pszProtocol; UINT cchProtocol; LPCSTR pszSuffix; UINT cchSuffix; UINT nScheme; } PARSEDURLA, *PPARSEDURLA
+type	PARSEDURLW,PPARSEDURLW	pack=8	typedef struct tagPARSEDURLW { DWORD cbSize; LPCWSTR pszProtocol; UINT cchProtocol; LPCWSTR pszSuffix; UINT cchSuffix; UINT nScheme; } PARSEDURLW, *PPARSEDURLW
+type	SRRF		typedef int SRRF
+type	SHREGDEL_FLAGS		typedef enum { SHREGDEL_DEFAULT = 0x00000000, SHREGDEL_HKCU = 0x00000001, SHREGDEL_HKLM = 0x00000010, SHREGDEL_BOTH = 0x00000011, } SHREGDEL_FLAGS
+type	SHREGENUM_FLAGS		typedef enum { SHREGENUM_DEFAULT = 0x00000000, SHREGENUM_HKCU = 0x00000001, SHREGENUM_HKLM = 0x00000010, SHREGENUM_BOTH = 0x00000011, } SHREGENUM_FLAGS
+type	HUSKEY		typedef HANDLE HUSKEY
+type	PHUSKEY		typedef HUSKEY *PHUSKEY
+type	ASSOCF		typedef DWORD ASSOCF
+type	ASSOCSTR		typedef enum { ASSOCSTR_COMMAND = 1, ASSOCSTR_EXECUTABLE, ASSOCSTR_FRIENDLYDOCNAME, ASSOCSTR_FRIENDLYAPPNAME, ASSOCSTR_NOOPEN, ASSOCSTR_SHELLNEWVALUE, ASSOCSTR_DDECOMMAND, ASSOCSTR_DDEIFEXEC, ASSOCSTR_DDEAPPLICATION, ASSOCSTR_DDETOPIC, ASSOCSTR_INFOTIP, ASSOCSTR_QUICKTIP, ASSOCSTR_TILEINFO, ASSOCSTR_CONTENTTYPE, ASSOCSTR_DEFAULTICON, ASSOCSTR_SHELLEXTENSION, ASSOCSTR_DROPTARGET, ASSOCSTR_DELEGATEEXECUTE, ASSOCSTR_SUPPORTED_URI_PROTOCOLS, ASSOCSTR_PROGID, ASSOCSTR_APPID, ASSOCSTR_APPPUBLISHER, ASSOCSTR_APPICONREFERENCE, ASSOCSTR_MAX } ASSOCSTR
+type	ASSOCKEY		typedef enum { ASSOCKEY_SHELLEXECCLASS = 1, ASSOCKEY_APP, ASSOCKEY_CLASS, ASSOCKEY_BASECLASS, ASSOCKEY_MAX } ASSOCKEY
+type	SHGLOBALCOUNTER		typedef enum { GLOBALCOUNTER_SEARCHMANAGER, GLOBALCOUNTER_SEARCHOPTIONS, GLOBALCOUNTER_FOLDERSETTINGSCHANGE, GLOBALCOUNTER_RATINGS, GLOBALCOUNTER_APPROVEDSITES, GLOBALCOUNTER_RESTRICTIONS, GLOBALCOUNTER_SHELLSETTINGSCHANGED, GLOBALCOUNTER_SYSTEMPIDLCHANGE, GLOBALCOUNTER_OVERLAYMANAGER, GLOBALCOUNTER_QUERYASSOCIATIONS, GLOBALCOUNTER_IESESSIONS, GLOBALCOUNTER_IEONLY_SESSIONS, GLOBALCOUNTER_APPLICATION_DESTINATIONS, __UNUSED_RECYCLE_WAS_GLOBALCOUNTER_CSCSYNCINPROGRESS, GLOBALCOUNTER_BITBUCKETNUMDELETERS, GLOBALCOUNTER_RECYCLEDIRTYCOUNT_SHARES, GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_A, GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_B, GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_C, GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_D, GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_E, GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_F, GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_G, GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_H, GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_I, GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_J, GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_K, GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_L, GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_M, GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_N, GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_O, GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_P, GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_Q, GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_R, GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_S, GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_T, GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_U, GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_V, GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_W, GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_X, GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_Y, GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_Z, __UNUSED_RECYCLE_WAS_GLOBALCOUNTER_RECYCLEDIRTYCOUNT_SERVERDRIVE, __UNUSED_RECYCLE_WAS_GLOBALCOUNTER_RECYCLEGLOBALDIRTYCOUNT, GLOBALCOUNTER_RECYCLEBINENUM, GLOBALCOUNTER_RECYCLEBINCORRUPTED, GLOBALCOUNTER_RATINGS_STATECOUNTER, GLOBALCOUNTER_PRIVATE_PROFILE_CACHE, GLOBALCOUNTER_INTERNETTOOLBAR_LAYOUT, GLOBALCOUNTER_FOLDERDEFINITION_CACHE, GLOBALCOUNTER_COMMONPLACES_LIST_CACHE, GLOBALCOUNTER_PRIVATE_PROFILE_CACHE_MACHINEWIDE, GLOBALCOUNTER_ASSOCCHANGED, GLOBALCOUNTER_APP_ITEMS_STATE_STORE_CACHE, GLOBALCOUNTER_SETTINGSYNC_ENABLED, GLOBALCOUNTER_APPSFOLDER_FILETYPEASSOCIATION_COUNTER, GLOBALCOUNTER_USERINFOCHANGED, GLOBALCOUNTER_SYNC_ENGINE_INFORMATION_CACHE_MACHINEWIDE, GLOBALCOUNTER_BANNERS_DATAMODEL_CACHE_MACHINEWIDE, GLOBALCOUNTER_MAXIMUMVALUE } SHGLOBALCOUNTER
+type	QITAB,LPQITAB	pack=8	typedef struct { const IID *piid; DWORD dwOffset; } QITAB, *LPQITAB
+type	LPCQITAB		typedef const QITAB *LPCQITAB
+type	SHCT_FLAGS		typedef DWORD SHCT_FLAGS
+const	STIF_DEFAULT	0
+const	STIF_SUPPORT_HEX	1
+const	GCT_INVALID	0
+const	GCT_LFNCHAR	1
+const	GCT_SHORTCHAR	2
+const	GCT_WILD	4
+const	GCT_SEPARATOR	8
+const	PMSF_NORMAL	0
+const	PMSF_MULTIPLE	1
+const	PMSF_DONT_STRIP_SPACES	65536
+const	URL_UNESCAPE	268435456
+const	URL_ESCAPE_UNSAFE	536870912
+const	URL_PLUGGABLE_PROTOCOL	1073741824
+const	URL_WININET_COMPATIBILITY	2147483648
+const	URL_DONT_ESCAPE_EXTRA_INFO	33554432
+const	URL_DONT_UNESCAPE_EXTRA_INFO	33554432
+const	URL_BROWSER_MODE	33554432
+const	URL_ESCAPE_SPACES_ONLY	67108864
+const	URL_DONT_SIMPLIFY	134217728
+const	URL_NO_META	134217728
+const	URL_UNESCAPE_INPLACE	1048576
+const	URL_CONVERT_IF_DOSPATH	2097152
+const	URL_UNESCAPE_HIGH_ANSI_ONLY	4194304
+const	URL_INTERNAL_PATH	8388608
+const	URL_FILE_USE_PATHURL	65536
+const	URL_DONT_UNESCAPE	131072
+const	URL_ESCAPE_AS_UTF8	262144
+const	URL_UNESCAPE_AS_UTF8	262144
+const	URL_ESCAPE_ASCII_URI_COMPONENT	524288
+const	URL_ESCAPE_URI_COMPONENT	786432
+const	URL_UNESCAPE_URI_COMPONENT	262144
+const	URL_ESCAPE_PERCENT	4096
+const	URL_ESCAPE_SEGMENT_ONLY	8192
+const	URL_PARTFLAG_KEEPSCHEME	1
+const	URL_APPLY_DEFAULT	1
+const	URL_APPLY_GUESSSCHEME	2
+const	URL_APPLY_GUESSFILE	4
+const	URL_APPLY_FORCEAPPLY	8
+const	SRRF_RT_REG_NONE	1
+const	SRRF_RT_REG_SZ	2
+const	SRRF_RT_REG_EXPAND_SZ	4
+const	SRRF_RT_REG_BINARY	8
+const	SRRF_RT_REG_DWORD	16
+const	SRRF_RT_REG_MULTI_SZ	32
+const	SRRF_RT_REG_QWORD	64
+const	SRRF_RT_DWORD	24
+const	SRRF_RT_QWORD	72
+const	SRRF_RT_ANY	65535
+const	SRRF_RM_ANY	0
+const	SRRF_RM_NORMAL	65536
+const	SRRF_RM_SAFE	131072
+const	SRRF_RM_SAFENETWORK	262144
+const	SRRF_NOEXPAND	268435456
+const	SRRF_ZEROONFAILURE	536870912
+const	SRRF_NOVIRT	1073741824
+const	SHREGSET_HKCU	1
+const	SHREGSET_FORCE_HKCU	2
+const	SHREGSET_HKLM	4
+const	SHREGSET_FORCE_HKLM	8
+const	SHREGSET_DEFAULT	6
+const	SHGVSPB_PERUSER	1
+const	SHGVSPB_ALLUSERS	2
+const	SHGVSPB_PERFOLDER	4
+const	SHGVSPB_ALLFOLDERS	8
+const	SHGVSPB_INHERIT	16
+const	SHGVSPB_ROAM	32
+const	SHGVSPB_NOAUTODEFAULTS	2147483648
+const	SHGVSPB_FOLDER	5
+const	SHGVSPB_FOLDERNODEFAULTS	2147483653
+const	SHGVSPB_USERDEFAULTS	9
+const	SHGVSPB_GLOBALDEFAULTS	10
+const	FDTF_SHORTTIME	1
+const	FDTF_SHORTDATE	2
+const	FDTF_DEFAULT	3
+const	FDTF_LONGDATE	4
+const	FDTF_LONGTIME	8
+const	FDTF_RELATIVE	16
+const	FDTF_LTRDATE	256
+const	FDTF_RTLDATE	512
+const	FDTF_NOAUTOREADINGORDER	1024
+const	OS_WINDOWS	0
+const	OS_NT	1
+const	OS_WIN95ORGREATER	2
+const	OS_NT4ORGREATER	3
+const	OS_WIN98ORGREATER	5
+const	OS_WIN98_GOLD	6
+const	OS_WIN2000ORGREATER	7
+const	OS_WIN2000PRO	8
+const	OS_WIN2000SERVER	9
+const	OS_WIN2000ADVSERVER	10
+const	OS_WIN2000DATACENTER	11
+const	OS_WIN2000TERMINAL	12
+const	OS_EMBEDDED	13
+const	OS_TERMINALCLIENT	14
+const	OS_TERMINALREMOTEADMIN	15
+const	OS_WIN95_GOLD	16
+const	OS_MEORGREATER	17
+const	OS_XPORGREATER	18
+const	OS_HOME	19
+const	OS_PROFESSIONAL	20
+const	OS_DATACENTER	21
+const	OS_ADVSERVER	22
+const	OS_SERVER	23
+const	OS_TERMINALSERVER	24
+const	OS_PERSONALTERMINALSERVER	25
+const	OS_FASTUSERSWITCHING	26
+const	OS_WELCOMELOGONUI	27
+const	OS_DOMAINMEMBER	28
+const	OS_ANYSERVER	29
+const	OS_WOW6432	30
+const	OS_WEBSERVER	31
+const	OS_SMALLBUSINESSSERVER	32
+const	OS_TABLETPC	33
+const	OS_SERVERADMINUI	34
+const	OS_MEDIACENTER	35
+const	OS_APPLIANCE	36
+const	PLATFORM_UNKNOWN	0
+const	PLATFORM_IE3	1
+const	PLATFORM_BROWSERONLY	1
+const	PLATFORM_INTEGRATED	2
+const	ILMM_IE4	0
+const	SHACF_DEFAULT	0
+const	SHACF_FILESYSTEM	1
+const	SHACF_URLALL	6
+const	SHACF_URLHISTORY	2
+const	SHACF_URLMRU	4
+const	SHACF_USETAB	8
+const	SHACF_FILESYS_ONLY	16
+const	SHACF_FILESYS_DIRS	32
+const	SHACF_VIRTUAL_NAMESPACE	64
+const	SHACF_AUTOSUGGEST_FORCE_ON	268435456
+const	SHACF_AUTOSUGGEST_FORCE_OFF	536870912
+const	SHACF_AUTOAPPEND_FORCE_ON	1073741824
+const	SHACF_AUTOAPPEND_FORCE_OFF	2147483648
+const	DLLVER_PLATFORM_WINDOWS	1
+const	DLLVER_PLATFORM_NT	2
+const	DLLVER_MAJOR_MASK	18446462598732840960
+const	DLLVER_MINOR_MASK	281470681743360
+const	DLLVER_BUILD_MASK	4294901760
+const	DLLVER_QFE_MASK	65535
+const	SFBS_FLAGS_ROUND_TO_NEAREST_DISPLAYED_DIGIT	1
+const	SFBS_FLAGS_TRUNCATE_UNDISPLAYED_DECIMAL_DIGITS	2
+const	URL_SCHEME_INVALID	-1
+const	URL_SCHEME_UNKNOWN	0
+const	URL_SCHEME_FTP	1
+const	URL_SCHEME_HTTP	2
+const	URL_SCHEME_GOPHER	3
+const	URL_SCHEME_MAILTO	4
+const	URL_SCHEME_NEWS	5
+const	URL_SCHEME_NNTP	6
+const	URL_SCHEME_TELNET	7
+const	URL_SCHEME_WAIS	8
+const	URL_SCHEME_FILE	9
+const	URL_SCHEME_MK	10
+const	URL_SCHEME_HTTPS	11
+const	URL_SCHEME_SHELL	12
+const	URL_SCHEME_SNEWS	13
+const	URL_SCHEME_LOCAL	14
+const	URL_SCHEME_JAVASCRIPT	15
+const	URL_SCHEME_VBSCRIPT	16
+const	URL_SCHEME_ABOUT	17
+const	URL_SCHEME_RES	18
+const	URL_SCHEME_MSSHELLROOTED	19
+const	URL_SCHEME_MSSHELLIDLIST	20
+const	URL_SCHEME_MSHELP	21
+const	URL_SCHEME_MSSHELLDEVICE	22
+const	URL_SCHEME_WILDCARD	23
+const	URL_SCHEME_SEARCH_MS	24
+const	URL_SCHEME_SEARCH	25
+const	URL_SCHEME_KNOWNFOLDER	26
+const	URL_SCHEME_MAXVALUE	27
+const	URL_PART_NONE	0
+const	URL_PART_SCHEME	1
+const	URL_PART_HOSTNAME	2
+const	URL_PART_USERNAME	3
+const	URL_PART_PASSWORD	4
+const	URL_PART_PORT	5
+const	URL_PART_QUERY	6
+const	URLIS_URL	0
+const	URLIS_OPAQUE	1
+const	URLIS_NOHISTORY	2
+const	URLIS_FILEURL	3
+const	URLIS_APPLIABLE	4
+const	URLIS_DIRECTORY	5
+const	URLIS_HASQUERY	6
+const	SHREGDEL_DEFAULT	0
+const	SHREGDEL_HKCU	1
+const	SHREGDEL_HKLM	16
+const	SHREGDEL_BOTH	17
+const	SHREGENUM_DEFAULT	0
+const	SHREGENUM_HKCU	1
+const	SHREGENUM_HKLM	16
+const	SHREGENUM_BOTH	17
+const	ASSOCF_NONE	0
+const	ASSOCF_INIT_NOREMAPCLSID	1
+const	ASSOCF_INIT_BYEXENAME	2
+const	ASSOCF_OPEN_BYEXENAME	2
+const	ASSOCF_INIT_DEFAULTTOSTAR	4
+const	ASSOCF_INIT_DEFAULTTOFOLDER	8
+const	ASSOCF_NOUSERSETTINGS	16
+const	ASSOCF_NOTRUNCATE	32
+const	ASSOCF_VERIFY	64
+const	ASSOCF_REMAPRUNDLL	128
+const	ASSOCF_NOFIXUPS	256
+const	ASSOCF_IGNOREBASECLASS	512
+const	ASSOCF_INIT_IGNOREUNKNOWN	1024
+const	ASSOCF_INIT_FIXED_PROGID	2048
+const	ASSOCF_IS_PROTOCOL	4096
+const	ASSOCF_INIT_FOR_FILE	8192
+const	ASSOCF_IS_FULL_URI	16384
+const	ASSOCF_PER_MACHINE_ONLY	32768
+const	ASSOCF_APP_TO_APP	65536
+const	ASSOCSTR_COMMAND	1
+const	ASSOCSTR_EXECUTABLE	2
+const	ASSOCSTR_FRIENDLYDOCNAME	3
+const	ASSOCSTR_FRIENDLYAPPNAME	4
+const	ASSOCSTR_NOOPEN	5
+const	ASSOCSTR_SHELLNEWVALUE	6
+const	ASSOCSTR_DDECOMMAND	7
+const	ASSOCSTR_DDEIFEXEC	8
+const	ASSOCSTR_DDEAPPLICATION	9
+const	ASSOCSTR_DDETOPIC	10
+const	ASSOCSTR_INFOTIP	11
+const	ASSOCSTR_QUICKTIP	12
+const	ASSOCSTR_TILEINFO	13
+const	ASSOCSTR_CONTENTTYPE	14
+const	ASSOCSTR_DEFAULTICON	15
+const	ASSOCSTR_SHELLEXTENSION	16
+const	ASSOCSTR_DROPTARGET	17
+const	ASSOCSTR_DELEGATEEXECUTE	18
+const	ASSOCSTR_SUPPORTED_URI_PROTOCOLS	19
+const	ASSOCSTR_PROGID	20
+const	ASSOCSTR_APPID	21
+const	ASSOCSTR_APPPUBLISHER	22
+const	ASSOCSTR_APPICONREFERENCE	23
+const	ASSOCSTR_MAX	24
+const	ASSOCKEY_SHELLEXECCLASS	1
+const	ASSOCKEY_APP	2
+const	ASSOCKEY_CLASS	3
+const	ASSOCKEY_BASECLASS	4
+const	ASSOCKEY_MAX	5
+const	ASSOCDATA_MSIDESCRIPTOR	1
+const	ASSOCDATA_NOACTIVATEHANDLER	2
+const	ASSOCDATA_UNUSED1	3
+const	ASSOCDATA_HASPERUSERASSOC	4
+const	ASSOCDATA_EDITFLAGS	5
+const	ASSOCDATA_VALUE	6
+const	ASSOCDATA_MAX	7
+const	ASSOCENUM_NONE	0
+const	FTA_None	0
+const	FTA_Exclude	1
+const	FTA_Show	2
+const	FTA_HasExtension	4
+const	FTA_NoEdit	8
+const	FTA_NoRemove	16
+const	FTA_NoNewVerb	32
+const	FTA_NoEditVerb	64
+const	FTA_NoRemoveVerb	128
+const	FTA_NoEditDesc	256
+const	FTA_NoEditIcon	512
+const	FTA_NoEditDflt	1024
+const	FTA_NoEditVerbCmd	2048
+const	FTA_NoEditVerbExe	4096
+const	FTA_NoDDE	8192
+const	FTA_NoEditMIME	32768
+const	FTA_OpenIsSafe	65536
+const	FTA_AlwaysUnsafe	131072
+const	FTA_NoRecentDocs	1048576
+const	FTA_SafeForElevation	2097152
+const	FTA_AlwaysUseDirectInvoke	4194304
+const	GLOBALCOUNTER_SEARCHMANAGER	0
+const	GLOBALCOUNTER_SEARCHOPTIONS	1
+const	GLOBALCOUNTER_FOLDERSETTINGSCHANGE	2
+const	GLOBALCOUNTER_RATINGS	3
+const	GLOBALCOUNTER_APPROVEDSITES	4
+const	GLOBALCOUNTER_RESTRICTIONS	5
+const	GLOBALCOUNTER_SHELLSETTINGSCHANGED	6
+const	GLOBALCOUNTER_SYSTEMPIDLCHANGE	7
+const	GLOBALCOUNTER_OVERLAYMANAGER	8
+const	GLOBALCOUNTER_QUERYASSOCIATIONS	9
+const	GLOBALCOUNTER_IESESSIONS	10
+const	GLOBALCOUNTER_IEONLY_SESSIONS	11
+const	GLOBALCOUNTER_APPLICATION_DESTINATIONS	12
+const	GLOBALCOUNTER_BITBUCKETNUMDELETERS	14
+const	GLOBALCOUNTER_RECYCLEDIRTYCOUNT_SHARES	15
+const	GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_A	16
+const	GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_B	17
+const	GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_C	18
+const	GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_D	19
+const	GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_E	20
+const	GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_F	21
+const	GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_G	22
+const	GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_H	23
+const	GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_I	24
+const	GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_J	25
+const	GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_K	26
+const	GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_L	27
+const	GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_M	28
+const	GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_N	29
+const	GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_O	30
+const	GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_P	31
+const	GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_Q	32
+const	GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_R	33
+const	GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_S	34
+const	GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_T	35
+const	GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_U	36
+const	GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_V	37
+const	GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_W	38
+const	GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_X	39
+const	GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_Y	40
+const	GLOBALCOUNTER_RECYCLEDIRTYCOUNT_DRIVE_Z	41
+const	GLOBALCOUNTER_RECYCLEBINENUM	44
+const	GLOBALCOUNTER_RECYCLEBINCORRUPTED	45
+const	GLOBALCOUNTER_RATINGS_STATECOUNTER	46
+const	GLOBALCOUNTER_PRIVATE_PROFILE_CACHE	47
+const	GLOBALCOUNTER_INTERNETTOOLBAR_LAYOUT	48
+const	GLOBALCOUNTER_FOLDERDEFINITION_CACHE	49
+const	GLOBALCOUNTER_COMMONPLACES_LIST_CACHE	50
+const	GLOBALCOUNTER_PRIVATE_PROFILE_CACHE_MACHINEWIDE	51
+const	GLOBALCOUNTER_ASSOCCHANGED	52
+const	GLOBALCOUNTER_APP_ITEMS_STATE_STORE_CACHE	53
+const	GLOBALCOUNTER_SETTINGSYNC_ENABLED	54
+const	GLOBALCOUNTER_APPSFOLDER_FILETYPEASSOCIATION_COUNTER	55
+const	GLOBALCOUNTER_USERINFOCHANGED	56
+const	GLOBALCOUNTER_SYNC_ENGINE_INFORMATION_CACHE_MACHINEWIDE	57
+const	GLOBALCOUNTER_BANNERS_DATAMODEL_CACHE_MACHINEWIDE	58
+const	GLOBALCOUNTER_MAXIMUMVALUE	59
+const	CTF_INSIST	1
+const	CTF_THREAD_REF	2
+const	CTF_PROCESS_REF	4
+const	CTF_COINIT_STA	8
+const	CTF_COINIT	8
+const	CTF_FREELIBANDEXIT	16
+const	CTF_REF_COUNTED	32
+const	CTF_WAIT_ALLOWCOM	64
+const	CTF_UNUSED	128
+const	CTF_INHERITWOW64	256
+const	CTF_WAIT_NO_REENTRANCY	512
+const	CTF_KEYBOARD_LOCALE	1024
+const	CTF_OLEINITIALIZE	2048
+const	CTF_COINIT_MTA	4096
+const	CTF_NOADDREFLIB	8192

@@ -1,0 +1,18 @@
+// pathcch.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/pathcch.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/pathcch {
+    use windows/minwindef
+    pub fn PathCchIsRoot(pszPath ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call PathCchIsRoot stdcall lib "api-ms-win-core-path-l1-1-0" }
+    pub VOLUME_PREFIX_LEN = 10
+    pub PATHCCH_MAX_CCH = 32768
+    pub PATHCCH_NONE = 0
+    pub PATHCCH_ALLOW_LONG_PATHS = 1
+    pub PATHCCH_FORCE_ENABLE_LONG_NAME_PROCESS = 2
+    pub PATHCCH_FORCE_DISABLE_LONG_NAME_PROCESS = 4
+    pub PATHCCH_DO_NOT_NORMALIZE_SEGMENTS = 8
+    pub PATHCCH_ENSURE_IS_EXTENDED_LENGTH_PATH = 16
+    pub PATHCCH_ENSURE_TRAILING_SLASH = 32
+    pub PATHCCH_CANONICALIZE_SLASHES = 64
+}
+// left out, UTF-16 text: PathAllocCanonicalize, PathCchAddBackslash, PathCchAddBackslashEx, PathCchAddExtension, PathCchAppend, PathCchAppendEx, PathCchCanonicalize, PathCchCanonicalizeEx, PathCchCombine, PathCchCombineEx, PathCchFindExtension, PathCchRemoveBackslash, PathCchRemoveBackslashEx, PathCchRemoveExtension, PathCchRemoveFileSpec, PathCchRenameExtension, PathCchSkipRoot, PathCchStripPrefix, PathCchStripToRoot, PathIsUNCEx
+// left out, a pointer whose direction the header does not say: PathAllocCombine

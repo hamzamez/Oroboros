@@ -1,0 +1,232 @@
+// winldap.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/winldap.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/winldap {
+    use windows/minwindef
+    use windows/winnt
+    pub set LDAPSearch = host "LDAPSearch*"
+    pub set PLDAPSearch = LDAPSearch
+    pub fn ldap_count_valuesA(vals ∈ Option(ptr)) (r ∈ minwindef.ULONG) { host expr call ldap_count_valuesA lib "wldap32" }
+    pub fn ldap_count_values(vals ∈ Option(ptr)) (r ∈ minwindef.ULONG) { host expr call ldap_count_values lib "wldap32" }
+    pub fn ldap_value_freeA(vals ∈ Option(ptr)) (r ∈ minwindef.ULONG) { host expr call ldap_value_freeA lib "wldap32" }
+    pub fn ldap_value_free(vals ∈ Option(ptr)) (r ∈ minwindef.ULONG) { host expr call ldap_value_free lib "wldap32" }
+    pub fn ldap_cleanup(hInstance ∈ winnt.HANDLE) (r ∈ minwindef.ULONG) { host expr call ldap_cleanup lib "wldap32" }
+    pub fn ldap_escape_filter_elementA(sourceFilterElement ∈ Array(0..255), destFilterElement ∈ Array(0..255) inout) (r ∈ minwindef.ULONG) where len(sourceFilterElement) <= 2^32-1 && len(destFilterElement) <= 2^32-1 ensure sourceFilterElement' == sourceFilterElement { host expr call ldap_escape_filter_elementA(sourceFilterElement, len(sourceFilterElement), destFilterElement, len(destFilterElement)) lib "wldap32" }
+    pub fn ldap_escape_filter_element(sourceFilterElement ∈ Array(0..255), destFilterElement ∈ Array(0..255) inout) (r ∈ minwindef.ULONG) where len(sourceFilterElement) <= 2^32-1 && len(destFilterElement) <= 2^32-1 ensure sourceFilterElement' == sourceFilterElement { host expr call ldap_escape_filter_element(sourceFilterElement, len(sourceFilterElement), destFilterElement, len(destFilterElement)) lib "wldap32" }
+    pub fn ldap_set_dbg_flags(NewFlags ∈ minwindef.ULONG) (r ∈ minwindef.ULONG) { host expr call ldap_set_dbg_flags lib "wldap32" }
+    pub fn LdapGetLastError() (r ∈ minwindef.ULONG) { host expr call LdapGetLastError lib "wldap32" }
+    pub fn LdapMapErrorToWin32(LdapError ∈ minwindef.ULONG) (r ∈ minwindef.ULONG) { host expr call LdapMapErrorToWin32 lib "wldap32" }
+    pub LDAP_UNICODE = 0
+    pub LDAP_PORT = 389
+    pub LDAP_SSL_PORT = 636
+    pub LDAP_GC_PORT = 3268
+    pub LDAP_SSL_GC_PORT = 3269
+    pub LDAP_VERSION1 = 1
+    pub LDAP_VERSION2 = 2
+    pub LDAP_VERSION3 = 3
+    pub LDAP_VERSION = 2
+    pub LDAP_BIND_CMD = 96
+    pub LDAP_UNBIND_CMD = 66
+    pub LDAP_SEARCH_CMD = 99
+    pub LDAP_MODIFY_CMD = 102
+    pub LDAP_ADD_CMD = 104
+    pub LDAP_DELETE_CMD = 74
+    pub LDAP_MODRDN_CMD = 108
+    pub LDAP_COMPARE_CMD = 110
+    pub LDAP_ABANDON_CMD = 80
+    pub LDAP_SESSION_CMD = 113
+    pub LDAP_EXTENDED_CMD = 119
+    pub LDAP_RES_BIND = 97
+    pub LDAP_RES_SEARCH_ENTRY = 100
+    pub LDAP_RES_SEARCH_RESULT = 101
+    pub LDAP_RES_MODIFY = 103
+    pub LDAP_RES_ADD = 105
+    pub LDAP_RES_DELETE = 107
+    pub LDAP_RES_MODRDN = 109
+    pub LDAP_RES_COMPARE = 111
+    pub LDAP_RES_SESSION = 114
+    pub LDAP_RES_REFERRAL = 115
+    pub LDAP_RES_EXTENDED = 120
+    pub LDAP_RES_ANY = -1
+    pub LDAP_INVALID_CMD = 255
+    pub LDAP_INVALID_RES = 255
+    pub LDAP_AUTH_SIMPLE = 128
+    pub LDAP_AUTH_SASL = 131
+    pub LDAP_AUTH_OTHERKIND = 134
+    pub LDAP_AUTH_SICILY = 646
+    pub LDAP_AUTH_MSN = 2182
+    pub LDAP_AUTH_NTLM = 4230
+    pub LDAP_AUTH_DPA = 8326
+    pub LDAP_AUTH_NEGOTIATE = 1158
+    pub LDAP_AUTH_SSPI = 1158
+    pub LDAP_AUTH_DIGEST = 16518
+    pub LDAP_AUTH_EXTERNAL = 166
+    pub LDAP_FILTER_AND = 160
+    pub LDAP_FILTER_OR = 161
+    pub LDAP_FILTER_NOT = 162
+    pub LDAP_FILTER_EQUALITY = 163
+    pub LDAP_FILTER_SUBSTRINGS = 164
+    pub LDAP_FILTER_GE = 165
+    pub LDAP_FILTER_LE = 166
+    pub LDAP_FILTER_PRESENT = 135
+    pub LDAP_FILTER_APPROX = 168
+    pub LDAP_FILTER_EXTENSIBLE = 169
+    pub LDAP_SUBSTRING_INITIAL = 128
+    pub LDAP_SUBSTRING_ANY = 129
+    pub LDAP_SUBSTRING_FINAL = 130
+    pub LDAP_DEREF_NEVER = 0
+    pub LDAP_DEREF_SEARCHING = 1
+    pub LDAP_DEREF_FINDING = 2
+    pub LDAP_DEREF_ALWAYS = 3
+    pub LDAP_NO_LIMIT = 0
+    pub LDAP_OPT_DNS = 1
+    pub LDAP_OPT_CHASE_REFERRALS = 2
+    pub LDAP_OPT_RETURN_REFS = 4
+    pub LDAP_MOD_ADD = 0
+    pub LDAP_MOD_DELETE = 1
+    pub LDAP_MOD_REPLACE = 2
+    pub LDAP_MOD_BVALUES = 128
+    pub LDAP_OPT_API_INFO = 0
+    pub LDAP_OPT_DESC = 1
+    pub LDAP_OPT_DEREF = 2
+    pub LDAP_OPT_SIZELIMIT = 3
+    pub LDAP_OPT_TIMELIMIT = 4
+    pub LDAP_OPT_THREAD_FN_PTRS = 5
+    pub LDAP_OPT_REBIND_FN = 6
+    pub LDAP_OPT_REBIND_ARG = 7
+    pub LDAP_OPT_REFERRALS = 8
+    pub LDAP_OPT_RESTART = 9
+    pub LDAP_OPT_SSL = 10
+    pub LDAP_OPT_IO_FN_PTRS = 11
+    pub LDAP_OPT_CACHE_FN_PTRS = 13
+    pub LDAP_OPT_CACHE_STRATEGY = 14
+    pub LDAP_OPT_CACHE_ENABLE = 15
+    pub LDAP_OPT_REFERRAL_HOP_LIMIT = 16
+    pub LDAP_OPT_PROTOCOL_VERSION = 17
+    pub LDAP_OPT_VERSION = 17
+    pub LDAP_OPT_API_FEATURE_INFO = 21
+    pub LDAP_OPT_HOST_NAME = 48
+    pub LDAP_OPT_ERROR_NUMBER = 49
+    pub LDAP_OPT_ERROR_STRING = 50
+    pub LDAP_OPT_SERVER_ERROR = 51
+    pub LDAP_OPT_SERVER_EXT_ERROR = 52
+    pub LDAP_OPT_HOST_REACHABLE = 62
+    pub LDAP_OPT_PING_KEEP_ALIVE = 54
+    pub LDAP_OPT_PING_WAIT_TIME = 55
+    pub LDAP_OPT_PING_LIMIT = 56
+    pub LDAP_OPT_DNSDOMAIN_NAME = 59
+    pub LDAP_OPT_GETDSNAME_FLAGS = 61
+    pub LDAP_OPT_PROMPT_CREDENTIALS = 63
+    pub LDAP_OPT_AUTO_RECONNECT = 145
+    pub LDAP_OPT_SSPI_FLAGS = 146
+    pub LDAP_OPT_SSL_INFO = 147
+    pub LDAP_OPT_TLS = 10
+    pub LDAP_OPT_TLS_INFO = 147
+    pub LDAP_OPT_SIGN = 149
+    pub LDAP_OPT_ENCRYPT = 150
+    pub LDAP_OPT_SASL_METHOD = 151
+    pub LDAP_OPT_AREC_EXCLUSIVE = 152
+    pub LDAP_OPT_SECURITY_CONTEXT = 153
+    pub LDAP_OPT_ROOTDSE_CACHE = 154
+    pub LDAP_OPT_TCP_KEEPALIVE = 64
+    pub LDAP_OPT_FAST_CONCURRENT_BIND = 65
+    pub LDAP_OPT_SEND_TIMEOUT = 66
+    pub LDAP_OPT_SCH_FLAGS = 67
+    pub LDAP_OPT_SOCKET_BIND_ADDRESSES = 68
+    pub LDAP_OPT_CLDAP_TIMEOUT = 69
+    pub LDAP_OPT_CLDAP_TRIES = 70
+    pub LDAP_OPT_ANONYMOUS_MAX_VAL_RANGE = 71
+    pub LDAP_CHASE_SUBORDINATE_REFERRALS = 32
+    pub LDAP_CHASE_EXTERNAL_REFERRALS = 64
+    pub LDAP_SCOPE_BASE = 0
+    pub LDAP_SCOPE_ONELEVEL = 1
+    pub LDAP_SCOPE_SUBTREE = 2
+    pub LDAP_MSG_ONE = 0
+    pub LDAP_MSG_ALL = 1
+    pub LDAP_MSG_RECEIVED = 2
+    pub LBER_USE_DER = 1
+    pub LBER_USE_INDEFINITE_LEN = 2
+    pub LBER_TRANSLATE_STRINGS = 4
+    pub LAPI_MAJOR_VER1 = 1
+    pub LAPI_MINOR_VER1 = 1
+    pub LDAP_API_INFO_VERSION = 1
+    pub LDAP_API_VERSION = 2004
+    pub LDAP_VERSION_MIN = 2
+    pub LDAP_VERSION_MAX = 3
+    pub LDAP_VENDOR_VERSION = 510
+    pub LDAP_FEATURE_INFO_VERSION = 1
+    pub LDAP_API_FEATURE_VIRTUAL_LIST_VIEW = 1001
+    pub LDAP_VLVINFO_VERSION = 1
+    pub LDAP_OPT_REFERRAL_CALLBACK = 112
+    pub LDAP_OPT_CLIENT_CERTIFICATE = 128
+    pub LDAP_OPT_SERVER_CERTIFICATE = 129
+    pub LDAP_OPT_REF_DEREF_CONN_PER_MSG = 148
+    pub LDAP_SUCCESS = 0
+    pub LDAP_OPERATIONS_ERROR = 1
+    pub LDAP_PROTOCOL_ERROR = 2
+    pub LDAP_TIMELIMIT_EXCEEDED = 3
+    pub LDAP_SIZELIMIT_EXCEEDED = 4
+    pub LDAP_COMPARE_FALSE = 5
+    pub LDAP_COMPARE_TRUE = 6
+    pub LDAP_AUTH_METHOD_NOT_SUPPORTED = 7
+    pub LDAP_STRONG_AUTH_REQUIRED = 8
+    pub LDAP_REFERRAL_V2 = 9
+    pub LDAP_PARTIAL_RESULTS = 9
+    pub LDAP_REFERRAL = 10
+    pub LDAP_ADMIN_LIMIT_EXCEEDED = 11
+    pub LDAP_UNAVAILABLE_CRIT_EXTENSION = 12
+    pub LDAP_CONFIDENTIALITY_REQUIRED = 13
+    pub LDAP_SASL_BIND_IN_PROGRESS = 14
+    pub LDAP_NO_SUCH_ATTRIBUTE = 16
+    pub LDAP_UNDEFINED_TYPE = 17
+    pub LDAP_INAPPROPRIATE_MATCHING = 18
+    pub LDAP_CONSTRAINT_VIOLATION = 19
+    pub LDAP_ATTRIBUTE_OR_VALUE_EXISTS = 20
+    pub LDAP_INVALID_SYNTAX = 21
+    pub LDAP_NO_SUCH_OBJECT = 32
+    pub LDAP_ALIAS_PROBLEM = 33
+    pub LDAP_INVALID_DN_SYNTAX = 34
+    pub LDAP_IS_LEAF = 35
+    pub LDAP_ALIAS_DEREF_PROBLEM = 36
+    pub LDAP_INAPPROPRIATE_AUTH = 48
+    pub LDAP_INVALID_CREDENTIALS = 49
+    pub LDAP_INSUFFICIENT_RIGHTS = 50
+    pub LDAP_BUSY = 51
+    pub LDAP_UNAVAILABLE = 52
+    pub LDAP_UNWILLING_TO_PERFORM = 53
+    pub LDAP_LOOP_DETECT = 54
+    pub LDAP_SORT_CONTROL_MISSING = 60
+    pub LDAP_OFFSET_RANGE_ERROR = 61
+    pub LDAP_NAMING_VIOLATION = 64
+    pub LDAP_OBJECT_CLASS_VIOLATION = 65
+    pub LDAP_NOT_ALLOWED_ON_NONLEAF = 66
+    pub LDAP_NOT_ALLOWED_ON_RDN = 67
+    pub LDAP_ALREADY_EXISTS = 68
+    pub LDAP_NO_OBJECT_CLASS_MODS = 69
+    pub LDAP_RESULTS_TOO_LARGE = 70
+    pub LDAP_AFFECTS_MULTIPLE_DSAS = 71
+    pub LDAP_VIRTUAL_LIST_VIEW_ERROR = 76
+    pub LDAP_OTHER = 80
+    pub LDAP_SERVER_DOWN = 81
+    pub LDAP_LOCAL_ERROR = 82
+    pub LDAP_ENCODING_ERROR = 83
+    pub LDAP_DECODING_ERROR = 84
+    pub LDAP_TIMEOUT = 85
+    pub LDAP_AUTH_UNKNOWN = 86
+    pub LDAP_FILTER_ERROR = 87
+    pub LDAP_USER_CANCELLED = 88
+    pub LDAP_PARAM_ERROR = 89
+    pub LDAP_NO_MEMORY = 90
+    pub LDAP_CONNECT_ERROR = 91
+    pub LDAP_NOT_SUPPORTED = 92
+    pub LDAP_NO_RESULTS_RETURNED = 94
+    pub LDAP_CONTROL_NOT_FOUND = 93
+    pub LDAP_MORE_RESULTS_TO_RETURN = 95
+    pub LDAP_CLIENT_LOOP = 96
+    pub LDAP_REFERRAL_LIMIT_EXCEEDED = 97
+}
+// left out, UTF-16 text: LdapUTF8ToUnicode, LdapUnicodeToUTF8
+// left out, a pointer whose direction the header does not say: ber_bvfree, ldap_abandon, ldap_add, ldap_addA, ldap_add_ext, ldap_add_extA, ldap_add_ext_s, ldap_add_ext_sA, ldap_add_s, ldap_add_sA, ldap_bind, ldap_bindA, ldap_bind_s, ldap_bind_sA, ldap_check_filterA, ldap_close_extended_op, ldap_compare, ldap_compareA, ldap_compare_ext, ldap_compare_extA, ldap_compare_ext_s, ldap_compare_ext_sA, ldap_compare_s, ldap_compare_sA, ldap_conn_from_msg, ldap_connect, ldap_control_free, ldap_control_freeA, ldap_controls_free, ldap_controls_freeA, ldap_count_entries, ldap_count_references, ldap_count_values_len, ldap_create_page_control, ldap_create_page_controlA, ldap_create_sort_control, ldap_create_sort_controlA, ldap_create_vlv_controlA, ldap_delete, ldap_deleteA, ldap_delete_ext, ldap_delete_extA, ldap_delete_ext_s, ldap_delete_ext_sA, ldap_delete_s, ldap_delete_sA, ldap_encode_sort_controlA, ldap_extended_operation, ldap_extended_operationA, ldap_extended_operation_sA, ldap_first_attribute, ldap_first_attributeA, ldap_first_entry, ldap_first_reference, ldap_free_controls, ldap_free_controlsA, ldap_get_dn, ldap_get_dnA, ldap_get_next_page, ldap_get_next_page_s, ldap_get_option, ldap_get_optionW, ldap_get_paged_count, ldap_get_values, ldap_get_valuesA, ldap_get_values_len, ldap_get_values_lenA, ldap_modify, ldap_modifyA, ldap_modify_ext, ldap_modify_extA, ldap_modify_ext_s, ldap_modify_ext_sA, ldap_modify_s, ldap_modify_sA, ldap_modrdn, ldap_modrdn2, ldap_modrdn2A, ldap_modrdn2_s, ldap_modrdn2_sA, ldap_modrdnA, ldap_modrdn_s, ldap_modrdn_sA, ldap_msgfree, ldap_next_attribute, ldap_next_attributeA, ldap_next_entry, ldap_next_reference, ldap_parse_extended_resultA, ldap_parse_page_control, ldap_parse_page_controlA, ldap_parse_reference, ldap_parse_referenceA, ldap_parse_result, ldap_parse_resultA, ldap_parse_sort_control, ldap_parse_sort_controlA, ldap_parse_vlv_controlA, ldap_perror, ldap_rename_ext, ldap_rename_extA, ldap_rename_ext_s, ldap_rename_ext_sA, ldap_result, ldap_result2error, ldap_sasl_bindA, ldap_sasl_bind_sA, ldap_search, ldap_searchA, ldap_search_abandon_page, ldap_search_ext, ldap_search_extA, ldap_search_ext_s, ldap_search_ext_sA, ldap_search_init_page, ldap_search_init_pageA, ldap_search_s, ldap_search_sA, ldap_search_st, ldap_search_stA, ldap_set_option, ldap_set_optionW, ldap_simple_bind, ldap_simple_bindA, ldap_simple_bind_s, ldap_simple_bind_sA, ldap_start_tls_sA, ldap_startup, ldap_stop_tls_s, ldap_ufn2dn, ldap_ufn2dnA, ldap_unbind, ldap_unbind_s, ldap_value_free_len
+// left out, characters, and the header does not say where they end: ldap_memfree, ldap_memfreeA
+// left out, it answers an address: cldap_open, cldap_openA, ldap_dn2ufn, ldap_dn2ufnA, ldap_err2string, ldap_err2stringA, ldap_explode_dn, ldap_explode_dnA, ldap_init, ldap_initA, ldap_open, ldap_openA, ldap_sslinit, ldap_sslinitA
+// left out, it is given a function, and SAL does not say until when the host calls it: ldap_set_dbg_routine
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): cldap_openW, ldap_addW, ldap_add_extW, ldap_add_ext_sW, ldap_add_sW, ldap_bindW, ldap_bind_sW, ldap_check_filterW, ldap_compareW, ldap_compare_extW, ldap_compare_ext_sW, ldap_compare_sW, ldap_control_freeW, ldap_controls_freeW, ldap_count_valuesW, ldap_create_page_controlW, ldap_create_sort_controlW, ldap_create_vlv_controlW, ldap_deleteW, ldap_delete_extW, ldap_delete_ext_sW, ldap_delete_sW, ldap_dn2ufnW, ldap_encode_sort_controlW, ldap_err2stringW, ldap_escape_filter_elementW, ldap_explode_dnW, ldap_extended_operationW, ldap_extended_operation_sW, ldap_first_attributeW, ldap_free_controlsW, ldap_get_dnW, ldap_get_valuesW, ldap_get_values_lenW, ldap_initW, ldap_memfreeW, ldap_modifyW, ldap_modify_extW, ldap_modify_ext_sW, ldap_modify_sW, ldap_modrdn2W, ldap_modrdn2_sW, ldap_modrdnW, ldap_modrdn_sW, ldap_next_attributeW, ldap_openW, ldap_parse_extended_resultW, ldap_parse_page_controlW, ldap_parse_referenceW, ldap_parse_resultW, ldap_parse_sort_controlW, ldap_parse_vlv_controlW, ldap_rename_extW, ldap_rename_ext_sW, ldap_sasl_bindW, ldap_sasl_bind_sW, ldap_searchW, ldap_search_extW, ldap_search_ext_sW, ldap_search_init_pageW, ldap_search_sW, ldap_search_stW, ldap_simple_bindW, ldap_simple_bind_sW, ldap_sslinitW, ldap_start_tls_sW, ldap_ufn2dnW, ldap_value_freeW

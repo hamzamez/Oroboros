@@ -1,0 +1,168 @@
+fn	GetIScsiVersionInformation	dll=iscsidsc x86=4	ISDSC_STATUS __declspec(dllimport) __stdcall GetIScsiVersionInformation(PISCSI_VERSION_INFO VersionInfo)
+fn	GetIScsiTargetInformationW	dll=iscsidsc x86=20	ISDSC_STATUS __declspec(dllimport) __stdcall GetIScsiTargetInformationW(_In_ PWSTR TargetName, _In_opt_ PWSTR DiscoveryMechanism, TARGET_INFORMATION_CLASS InfoClass, PULONG BufferSize, PVOID Buffer)
+fn	GetIScsiTargetInformationA	dll=iscsidsc x86=20	ISDSC_STATUS __declspec(dllimport) __stdcall GetIScsiTargetInformationA(_In_ PSTR TargetName, _In_opt_ PSTR DiscoveryMechanism, TARGET_INFORMATION_CLASS InfoClass, PULONG BufferSize, PVOID Buffer)
+fn	AddIScsiConnectionW	dll=iscsidsc x86=40	ISDSC_STATUS __declspec(dllimport) __stdcall AddIScsiConnectionW(PISCSI_UNIQUE_SESSION_ID UniqueSessionId, PVOID Reserved, ULONG InitiatorPortNumber, PISCSI_TARGET_PORTALW TargetPortal, ISCSI_SECURITY_FLAGS SecurityFlags, PISCSI_LOGIN_OPTIONS LoginOptions, ULONG KeySize, _In_reads_opt_(KeySize) PCHAR Key, PISCSI_UNIQUE_CONNECTION_ID ConnectionId)
+fn	AddIScsiConnectionA	dll=iscsidsc x86=40	ISDSC_STATUS __declspec(dllimport) __stdcall AddIScsiConnectionA(PISCSI_UNIQUE_SESSION_ID UniqueSessionId, PVOID Reserved, ULONG InitiatorPortNumber, PISCSI_TARGET_PORTALA TargetPortal, ISCSI_SECURITY_FLAGS SecurityFlags, PISCSI_LOGIN_OPTIONS LoginOptions, ULONG KeySize, _In_reads_opt_(KeySize) PCHAR Key, PISCSI_UNIQUE_CONNECTION_ID ConnectionId)
+fn	RemoveIScsiConnection	dll=iscsidsc x86=8	ISDSC_STATUS __declspec(dllimport) __stdcall RemoveIScsiConnection(PISCSI_UNIQUE_SESSION_ID UniqueSessionId, PISCSI_UNIQUE_CONNECTION_ID ConnectionId)
+fn	ReportIScsiTargetsW	dll=iscsidsc x86=12	ISDSC_STATUS __declspec(dllimport) __stdcall ReportIScsiTargetsW(BOOLEAN ForceUpdate, PULONG BufferSize, _Inout_updates_opt_(*BufferSize) PWCHAR Buffer)
+fn	ReportIScsiTargetsA	dll=iscsidsc x86=12	ISDSC_STATUS __declspec(dllimport) __stdcall ReportIScsiTargetsA(BOOLEAN ForceUpdate, PULONG BufferSize, _Inout_updates_opt_(*BufferSize) PCHAR Buffer)
+fn	AddIScsiStaticTargetW	dll=iscsidsc x86=28	ISDSC_STATUS __declspec(dllimport) __stdcall AddIScsiStaticTargetW(_In_ PWSTR TargetName, _In_opt_ PWSTR TargetAlias, ISCSI_TARGET_FLAGS TargetFlags, BOOLEAN Persist, PISCSI_TARGET_MAPPINGW Mappings, PISCSI_LOGIN_OPTIONS LoginOptions, PISCSI_TARGET_PORTAL_GROUPW PortalGroup)
+fn	AddIScsiStaticTargetA	dll=iscsidsc x86=28	ISDSC_STATUS __declspec(dllimport) __stdcall AddIScsiStaticTargetA(_In_ PSTR TargetName, _In_opt_ PSTR TargetAlias, ISCSI_TARGET_FLAGS TargetFlags, BOOLEAN Persist, PISCSI_TARGET_MAPPINGA Mappings, PISCSI_LOGIN_OPTIONS LoginOptions, PISCSI_TARGET_PORTAL_GROUPA PortalGroup)
+fn	RemoveIScsiStaticTargetW	dll=iscsidsc x86=4	ISDSC_STATUS __declspec(dllimport) __stdcall RemoveIScsiStaticTargetW(_In_ PWSTR TargetName)
+fn	RemoveIScsiStaticTargetA	dll=iscsidsc x86=4	ISDSC_STATUS __declspec(dllimport) __stdcall RemoveIScsiStaticTargetA(_In_ PSTR TargetName)
+fn	AddIScsiSendTargetPortalW	dll=iscsidsc x86=24	ISDSC_STATUS __declspec(dllimport) __stdcall AddIScsiSendTargetPortalW(_In_opt_ PWSTR InitiatorInstance, ULONG InitiatorPortNumber, PISCSI_LOGIN_OPTIONS LoginOptions, ISCSI_SECURITY_FLAGS SecurityFlags, PISCSI_TARGET_PORTALW Portal)
+fn	AddIScsiSendTargetPortalA	dll=iscsidsc x86=24	ISDSC_STATUS __declspec(dllimport) __stdcall AddIScsiSendTargetPortalA(_In_opt_ PSTR InitiatorInstance, ULONG InitiatorPortNumber, PISCSI_LOGIN_OPTIONS LoginOptions, ISCSI_SECURITY_FLAGS SecurityFlags, PISCSI_TARGET_PORTALA Portal)
+fn	RemoveIScsiSendTargetPortalW	dll=iscsidsc x86=12	ISDSC_STATUS __declspec(dllimport) __stdcall RemoveIScsiSendTargetPortalW(PWSTR _In_opt_ InitiatorInstance, ULONG InitiatorPortNumber, PISCSI_TARGET_PORTALW Portal)
+fn	RemoveIScsiSendTargetPortalA	dll=iscsidsc x86=12	ISDSC_STATUS __declspec(dllimport) __stdcall RemoveIScsiSendTargetPortalA(PSTR _In_opt_ InitiatorInstance, ULONG InitiatorPortNumber, PISCSI_TARGET_PORTALA Portal)
+fn	RefreshIScsiSendTargetPortalW	dll=iscsidsc x86=12	ISDSC_STATUS __declspec(dllimport) __stdcall RefreshIScsiSendTargetPortalW(PWSTR _In_opt_ InitiatorInstance, ULONG InitiatorPortNumber, PISCSI_TARGET_PORTALW Portal)
+fn	RefreshIScsiSendTargetPortalA	dll=iscsidsc x86=12	ISDSC_STATUS __declspec(dllimport) __stdcall RefreshIScsiSendTargetPortalA(PSTR _In_opt_ InitiatorInstance, ULONG InitiatorPortNumber, PISCSI_TARGET_PORTALA Portal)
+fn	ReportIScsiSendTargetPortalsW	dll=iscsidsc x86=8	ISDSC_STATUS __declspec(dllimport) __stdcall ReportIScsiSendTargetPortalsW(PULONG PortalCount, PISCSI_TARGET_PORTAL_INFOW PortalInfo)
+fn	ReportIScsiSendTargetPortalsA	dll=iscsidsc x86=8	ISDSC_STATUS __declspec(dllimport) __stdcall ReportIScsiSendTargetPortalsA(PULONG PortalCount, PISCSI_TARGET_PORTAL_INFOA PortalInfo)
+fn	ReportIScsiSendTargetPortalsExW	dll=iscsidsc x86=12	ISDSC_STATUS __declspec(dllimport) __stdcall ReportIScsiSendTargetPortalsExW(PULONG PortalCount, PULONG PortalInfoSize, PISCSI_TARGET_PORTAL_INFO_EXW PortalInfo)
+fn	ReportIScsiSendTargetPortalsExA	dll=iscsidsc x86=12	ISDSC_STATUS __declspec(dllimport) __stdcall ReportIScsiSendTargetPortalsExA(PULONG PortalCount, PULONG PortalInfoSize, PISCSI_TARGET_PORTAL_INFO_EXA PortalInfo)
+fn	LoginIScsiTargetW	dll=iscsidsc x86=56	ISDSC_STATUS __declspec(dllimport) __stdcall LoginIScsiTargetW(_In_ PWSTR TargetName, BOOLEAN IsInformationalSession, _In_opt_ PWSTR InitiatorInstance, ULONG InitiatorPortNumber, PISCSI_TARGET_PORTALW TargetPortal, ISCSI_SECURITY_FLAGS SecurityFlags, PISCSI_TARGET_MAPPINGW Mappings, PISCSI_LOGIN_OPTIONS LoginOptions, ULONG KeySize, _In_reads_opt_(KeySize) PCHAR Key, BOOLEAN IsPersistent, PISCSI_UNIQUE_SESSION_ID UniqueSessionId, PISCSI_UNIQUE_CONNECTION_ID UniqueConnectionId)
+fn	LoginIScsiTargetA	dll=iscsidsc x86=56	ISDSC_STATUS __declspec(dllimport) __stdcall LoginIScsiTargetA(PSTR _In_ TargetName, BOOLEAN IsInformationalSession, _In_opt_ PSTR InitiatorInstance, ULONG InitiatorPortNumber, PISCSI_TARGET_PORTALA TargetPortal, ISCSI_SECURITY_FLAGS SecurityFlags, PISCSI_TARGET_MAPPINGA Mappings, PISCSI_LOGIN_OPTIONS LoginOptions, ULONG KeySize, _In_reads_opt_(KeySize) PCHAR Key, BOOLEAN IsPersistent, PISCSI_UNIQUE_SESSION_ID UniqueSessionId, PISCSI_UNIQUE_CONNECTION_ID UniqueConnectionId)
+fn	ReportIScsiPersistentLoginsW	dll=iscsidsc x86=12	ISDSC_STATUS __declspec(dllimport) __stdcall ReportIScsiPersistentLoginsW(ULONG *Count, PPERSISTENT_ISCSI_LOGIN_INFOW PersistentLoginInfo, PULONG BufferSizeInBytes)
+fn	ReportIScsiPersistentLoginsA	dll=iscsidsc x86=12	ISDSC_STATUS __declspec(dllimport) __stdcall ReportIScsiPersistentLoginsA(ULONG *Count, PPERSISTENT_ISCSI_LOGIN_INFOA PersistentLoginInfo, PULONG BufferSizeInBytes)
+fn	LogoutIScsiTarget	dll=iscsidsc x86=4	ISDSC_STATUS __declspec(dllimport) __stdcall LogoutIScsiTarget(PISCSI_UNIQUE_SESSION_ID UniqueSessionId)
+fn	RemoveIScsiPersistentTargetW	dll=iscsidsc x86=16	ISDSC_STATUS __declspec(dllimport) __stdcall RemoveIScsiPersistentTargetW(PWSTR _In_ InitiatorInstance, ULONG InitiatorPortNumber, PWSTR _In_ TargetName, PISCSI_TARGET_PORTALW Portal)
+fn	RemoveIScsiPersistentTargetA	dll=iscsidsc x86=16	ISDSC_STATUS __declspec(dllimport) __stdcall RemoveIScsiPersistentTargetA(PSTR _In_ InitiatorInstance, ULONG InitiatorPortNumber, PSTR _In_ TargetName, PISCSI_TARGET_PORTALA Portal)
+fn	SendScsiInquiry	dll=iscsidsc x86=40	ISDSC_STATUS __declspec(dllimport) __stdcall SendScsiInquiry(PISCSI_UNIQUE_SESSION_ID UniqueSessionId, ULONGLONG Lun, UCHAR EvpdCmddt, UCHAR PageCode, PUCHAR ScsiStatus, PULONG ResponseSize, PUCHAR ResponseBuffer, PULONG SenseSize, PUCHAR SenseBuffer)
+fn	SendScsiReadCapacity	dll=iscsidsc x86=32	ISDSC_STATUS __declspec(dllimport) __stdcall SendScsiReadCapacity(PISCSI_UNIQUE_SESSION_ID UniqueSessionId, ULONGLONG Lun, PUCHAR ScsiStatus, PULONG ResponseSize, PUCHAR ResponseBuffer, PULONG SenseSize, PUCHAR SenseBuffer)
+fn	SendScsiReportLuns	dll=iscsidsc x86=24	ISDSC_STATUS __declspec(dllimport) __stdcall SendScsiReportLuns(PISCSI_UNIQUE_SESSION_ID UniqueSessionId, PUCHAR ScsiStatus, PULONG ResponseSize, PUCHAR ResponseBuffer, PULONG SenseSize, PUCHAR SenseBuffer)
+fn	ReportIScsiInitiatorListW	dll=iscsidsc x86=8	ISDSC_STATUS __declspec(dllimport) __stdcall ReportIScsiInitiatorListW(ULONG *BufferSize, _Inout_updates_opt_(*BufferSize) PWCHAR Buffer)
+fn	ReportIScsiInitiatorListA	dll=iscsidsc x86=8	ISDSC_STATUS __declspec(dllimport) __stdcall ReportIScsiInitiatorListA(PULONG BufferSize, _Inout_updates_opt_(*BufferSize) PCHAR Buffer)
+fn	ReportActiveIScsiTargetMappingsW	dll=iscsidsc x86=12	ISDSC_STATUS __declspec(dllimport) __stdcall ReportActiveIScsiTargetMappingsW(PULONG BufferSize, PULONG MappingCount, PISCSI_TARGET_MAPPINGW Mappings)
+fn	ReportActiveIScsiTargetMappingsA	dll=iscsidsc x86=12	ISDSC_STATUS __declspec(dllimport) __stdcall ReportActiveIScsiTargetMappingsA(PULONG BufferSize, PULONG MappingCount, PISCSI_TARGET_MAPPINGA Mappings)
+fn	SetIScsiTunnelModeOuterAddressW	dll=iscsidsc x86=20	ISDSC_STATUS __declspec(dllimport) __stdcall SetIScsiTunnelModeOuterAddressW(_In_opt_ PWSTR InitiatorName, ULONG InitiatorPortNumber, PWSTR _In_opt_ DestinationAddress, PWSTR _In_opt_ OuterModeAddress, BOOLEAN Persist)
+fn	SetIScsiTunnelModeOuterAddressA	dll=iscsidsc x86=20	ISDSC_STATUS __declspec(dllimport) __stdcall SetIScsiTunnelModeOuterAddressA(_In_opt_ PSTR InitiatorName, ULONG InitiatorPortNumber, PSTR _In_opt_ DestinationAddress, PSTR _In_opt_ OuterModeAddress, BOOLEAN Persist)
+fn	SetIScsiIKEInfoW	dll=iscsidsc x86=16	ISDSC_STATUS __declspec(dllimport) __stdcall SetIScsiIKEInfoW(_In_opt_ PWSTR InitiatorName, ULONG InitiatorPortNumber, PIKE_AUTHENTICATION_INFORMATION AuthInfo, BOOLEAN Persist)
+fn	SetIScsiIKEInfoA	dll=iscsidsc x86=16	ISDSC_STATUS __declspec(dllimport) __stdcall SetIScsiIKEInfoA(_In_opt_ PSTR InitiatorName, ULONG InitiatorPortNumber, PIKE_AUTHENTICATION_INFORMATION AuthInfo, BOOLEAN Persist)
+fn	GetIScsiIKEInfoW	dll=iscsidsc x86=16	ISDSC_STATUS __declspec(dllimport) __stdcall GetIScsiIKEInfoW(_In_opt_ PWSTR InitiatorName, ULONG InitiatorPortNumber, PULONG Reserved, PIKE_AUTHENTICATION_INFORMATION AuthInfo)
+fn	GetIScsiIKEInfoA	dll=iscsidsc x86=16	ISDSC_STATUS __declspec(dllimport) __stdcall GetIScsiIKEInfoA(_In_opt_ PSTR InitiatorName, ULONG InitiatorPortNumber, PULONG Reserved, PIKE_AUTHENTICATION_INFORMATION AuthInfo)
+fn	SetIScsiGroupPresharedKey	dll=iscsidsc x86=12	ISDSC_STATUS __declspec(dllimport) __stdcall SetIScsiGroupPresharedKey(ULONG KeyLength, PUCHAR Key, BOOLEAN Persist)
+fn	SetIScsiInitiatorCHAPSharedSecret	dll=iscsidsc x86=8	ISDSC_STATUS __declspec(dllimport) __stdcall SetIScsiInitiatorCHAPSharedSecret(ULONG SharedSecretLength, PUCHAR SharedSecret)
+fn	SetIScsiInitiatorRADIUSSharedSecret	dll=iscsidsc x86=8	ISDSC_STATUS __declspec(dllimport) __stdcall SetIScsiInitiatorRADIUSSharedSecret(ULONG SharedSecretLength, PUCHAR SharedSecret)
+fn	SetIScsiInitiatorNodeNameW	dll=iscsidsc x86=4	ISDSC_STATUS __declspec(dllimport) __stdcall SetIScsiInitiatorNodeNameW(_In_opt_ PWSTR InitiatorNodeName)
+fn	SetIScsiInitiatorNodeNameA	dll=iscsidsc x86=4	ISDSC_STATUS __declspec(dllimport) __stdcall SetIScsiInitiatorNodeNameA(_In_opt_ PSTR InitiatorNodeName)
+fn	GetIScsiInitiatorNodeNameW	dll=iscsidsc x86=4	ISDSC_STATUS __declspec(dllimport) __stdcall GetIScsiInitiatorNodeNameW(_Out_writes_(223 + 1) PWCHAR InitiatorNodeName)
+fn	GetIScsiInitiatorNodeNameA	dll=iscsidsc x86=4	ISDSC_STATUS __declspec(dllimport) __stdcall GetIScsiInitiatorNodeNameA(_Out_writes_(223 + 1) PCHAR InitiatorNodeName)
+fn	AddISNSServerW	dll=iscsidsc x86=4	ISDSC_STATUS __declspec(dllimport) __stdcall AddISNSServerW(_In_ PWSTR Address)
+fn	AddISNSServerA	dll=iscsidsc x86=4	ISDSC_STATUS __declspec(dllimport) __stdcall AddISNSServerA(_In_ PSTR Address)
+fn	RemoveISNSServerW	dll=iscsidsc x86=4	ISDSC_STATUS __declspec(dllimport) __stdcall RemoveISNSServerW(_In_ PWSTR Address)
+fn	RemoveISNSServerA	dll=iscsidsc x86=4	ISDSC_STATUS __declspec(dllimport) __stdcall RemoveISNSServerA(_In_ PSTR Address)
+fn	RefreshISNSServerW	dll=iscsidsc x86=4	ISDSC_STATUS __declspec(dllimport) __stdcall RefreshISNSServerW(_In_ PWSTR Address)
+fn	RefreshISNSServerA	dll=iscsidsc x86=4	ISDSC_STATUS __declspec(dllimport) __stdcall RefreshISNSServerA(_In_ PSTR Address)
+fn	ReportISNSServerListW	dll=iscsidsc x86=8	ISDSC_STATUS __declspec(dllimport) __stdcall ReportISNSServerListW(PULONG BufferSizeInChar, _Out_writes_opt_(*BufferSizeInChar) PWCHAR Buffer)
+fn	ReportISNSServerListA	dll=iscsidsc x86=8	ISDSC_STATUS __declspec(dllimport) __stdcall ReportISNSServerListA(PULONG BufferSizeInChar, _Out_writes_opt_(*BufferSizeInChar) PCHAR Buffer)
+fn	GetIScsiSessionListW	dll=iscsidsc x86=12	ISDSC_STATUS __declspec(dllimport) __stdcall GetIScsiSessionListW(ULONG *BufferSize, ULONG *SessionCount, PISCSI_SESSION_INFOW SessionInfo)
+fn	GetIScsiSessionListA	dll=iscsidsc x86=12	ISDSC_STATUS __declspec(dllimport) __stdcall GetIScsiSessionListA(ULONG *BufferSize, ULONG *SessionCount, PISCSI_SESSION_INFOA SessionInfo)
+fn	GetIScsiSessionListEx	dll=iscsidsc x86=12	ISDSC_STATUS __declspec(dllimport) __stdcall GetIScsiSessionListEx(ULONG *BufferSize, ULONG *SessionCountPtr, PISCSI_SESSION_INFO_EX SessionInfo)
+fn	GetDevicesForIScsiSessionW	dll=iscsidsc x86=12	ISDSC_STATUS __declspec(dllimport) __stdcall GetDevicesForIScsiSessionW(PISCSI_UNIQUE_SESSION_ID UniqueSessionId, ULONG *DeviceCount, PISCSI_DEVICE_ON_SESSIONW Devices)
+fn	GetDevicesForIScsiSessionA	dll=iscsidsc x86=12	ISDSC_STATUS __declspec(dllimport) __stdcall GetDevicesForIScsiSessionA(PISCSI_UNIQUE_SESSION_ID UniqueSessionId, ULONG *DeviceCount, PISCSI_DEVICE_ON_SESSIONA Devices)
+fn	SetupPersistentIScsiVolumes	dll=iscsidsc x86=0	ISDSC_STATUS __declspec(dllimport) __stdcall SetupPersistentIScsiVolumes()
+fn	SetupPersistentIScsiDevices	dll=iscsidsc x86=0	ISDSC_STATUS __declspec(dllimport) __stdcall SetupPersistentIScsiDevices()
+fn	AddPersistentIScsiDeviceW	dll=iscsidsc x86=4	ISDSC_STATUS __declspec(dllimport) __stdcall AddPersistentIScsiDeviceW(_In_ PWSTR DevicePath)
+fn	AddPersistentIScsiDeviceA	dll=iscsidsc x86=4	ISDSC_STATUS __declspec(dllimport) __stdcall AddPersistentIScsiDeviceA(_In_ PSTR DevicePath)
+fn	RemovePersistentIScsiDeviceW	dll=iscsidsc x86=4	ISDSC_STATUS __declspec(dllimport) __stdcall RemovePersistentIScsiDeviceW(_In_ PWSTR DevicePath)
+fn	RemovePersistentIScsiDeviceA	dll=iscsidsc x86=4	ISDSC_STATUS __declspec(dllimport) __stdcall RemovePersistentIScsiDeviceA(_In_ PSTR DevicePath)
+fn	ClearPersistentIScsiDevices	dll=iscsidsc x86=0	ISDSC_STATUS __declspec(dllimport) __stdcall ClearPersistentIScsiDevices()
+fn	ReportPersistentIScsiDevicesW	dll=iscsidsc x86=8	ISDSC_STATUS __declspec(dllimport) __stdcall ReportPersistentIScsiDevicesW(PULONG BufferSizeInChar, _Out_writes_opt_(*BufferSizeInChar) PWCHAR Buffer)
+fn	ReportPersistentIScsiDevicesA	dll=iscsidsc x86=8	ISDSC_STATUS __declspec(dllimport) __stdcall ReportPersistentIScsiDevicesA(PULONG BufferSizeInChar, _Out_writes_opt_(*BufferSizeInChar) PCHAR Buffer)
+fn	ReportIScsiTargetPortalsW	dll=iscsidsc x86=20	ISDSC_STATUS __declspec(dllimport) __stdcall ReportIScsiTargetPortalsW(_In_opt_ PWSTR InitiatorName, PWSTR _In_ TargetName, PUSHORT TargetPortalTag, PULONG ElementCount, PISCSI_TARGET_PORTALW Portals)
+fn	ReportIScsiTargetPortalsA	dll=iscsidsc x86=20	ISDSC_STATUS __declspec(dllimport) __stdcall ReportIScsiTargetPortalsA(_In_opt_ PSTR InitiatorName, PSTR _In_ TargetName, PUSHORT TargetPortalTag, PULONG ElementCount, PISCSI_TARGET_PORTALA Portals)
+fn	AddRadiusServerW	dll=iscsidsc x86=4	ISDSC_STATUS __declspec(dllimport) __stdcall AddRadiusServerW(_In_ PWSTR Address)
+fn	AddRadiusServerA	dll=iscsidsc x86=4	ISDSC_STATUS __declspec(dllimport) __stdcall AddRadiusServerA(_In_ PSTR Address)
+fn	RemoveRadiusServerW	dll=iscsidsc x86=4	ISDSC_STATUS __declspec(dllimport) __stdcall RemoveRadiusServerW(_In_ PWSTR Address)
+fn	RemoveRadiusServerA	dll=iscsidsc x86=4	ISDSC_STATUS __declspec(dllimport) __stdcall RemoveRadiusServerA(_In_ PSTR Address)
+fn	ReportRadiusServerListW	dll=iscsidsc x86=8	ISDSC_STATUS __declspec(dllimport) __stdcall ReportRadiusServerListW(PULONG BufferSizeInChar, _Out_writes_opt_(*BufferSizeInChar) PWCHAR Buffer)
+fn	ReportRadiusServerListA	dll=iscsidsc x86=8	ISDSC_STATUS __declspec(dllimport) __stdcall ReportRadiusServerListA(PULONG BufferSizeInChar, _Out_writes_opt_(*BufferSizeInChar) PCHAR Buffer)
+type	ISCSI_SECURITY_FLAGS		typedef ULONGLONG ISCSI_SECURITY_FLAGS
+type	ISCSI_DIGEST_TYPES,PISCSI_DIGEST_TYPES		typedef enum { ISCSI_DIGEST_TYPE_NONE = 0, ISCSI_DIGEST_TYPE_CRC32C = 1 } ISCSI_DIGEST_TYPES, *PISCSI_DIGEST_TYPES
+type	ISCSI_LOGIN_FLAGS,PISCSI_LOGIN_FLAGS		typedef ULONG ISCSI_LOGIN_FLAGS, *PISCSI_LOGIN_FLAGS
+type	ISCSI_LOGIN_OPTIONS_INFO_SPECIFIED		typedef ULONG ISCSI_LOGIN_OPTIONS_INFO_SPECIFIED
+type	ISCSI_AUTH_TYPES,PISCSI_AUTH_TYPES		typedef enum { ISCSI_NO_AUTH_TYPE = 0, ISCSI_CHAP_AUTH_TYPE = 1, ISCSI_MUTUAL_CHAP_AUTH_TYPE = 2 } ISCSI_AUTH_TYPES, *PISCSI_AUTH_TYPES
+type	ISCSI_LOGIN_OPTIONS,PISCSI_LOGIN_OPTIONS		typedef struct { ULONG Version; ISCSI_LOGIN_OPTIONS_INFO_SPECIFIED InformationSpecified; ISCSI_LOGIN_FLAGS LoginFlags; ISCSI_AUTH_TYPES AuthType; ISCSI_DIGEST_TYPES HeaderDigest; ISCSI_DIGEST_TYPES DataDigest; ULONG MaximumConnections; ULONG DefaultTime2Wait; ULONG DefaultTime2Retain; ULONG UsernameLength; ULONG PasswordLength; PUCHAR Username; PUCHAR Password; } ISCSI_LOGIN_OPTIONS, *PISCSI_LOGIN_OPTIONS
+type	ISCSI_TARGET_FLAGS		typedef ULONG ISCSI_TARGET_FLAGS
+type	IKE_IDENTIFICATION_PAYLOAD_TYPE,PIKE_IDENTIFICATION_PAYLOAD_TYPE		typedef UCHAR IKE_IDENTIFICATION_PAYLOAD_TYPE, *PIKE_IDENTIFICATION_PAYLOAD_TYPE
+type	IKE_AUTHENTICATION_METHOD,PIKE_AUTHENTICATION_METHOD		typedef enum { IKE_AUTHENTICATION_PRESHARED_KEY_METHOD = 1 } IKE_AUTHENTICATION_METHOD, *PIKE_AUTHENTICATION_METHOD
+type	IKE_AUTHENTICATION_PRESHARED_KEY,PIKE_AUTHENTICATION_PRESHARED_KEY		typedef struct { ISCSI_SECURITY_FLAGS SecurityFlags; IKE_IDENTIFICATION_PAYLOAD_TYPE IdType; ULONG IdLengthInBytes; PUCHAR Id; ULONG KeyLengthInBytes; PUCHAR Key; } IKE_AUTHENTICATION_PRESHARED_KEY, *PIKE_AUTHENTICATION_PRESHARED_KEY
+type	IKE_AUTHENTICATION_INFORMATION,PIKE_AUTHENTICATION_INFORMATION		typedef struct { IKE_AUTHENTICATION_METHOD AuthMethod; union { IKE_AUTHENTICATION_PRESHARED_KEY PsKey; }; } IKE_AUTHENTICATION_INFORMATION, *PIKE_AUTHENTICATION_INFORMATION
+type	ISCSI_UNIQUE_SESSION_ID,PISCSI_UNIQUE_SESSION_ID,ISCSI_UNIQUE_CONNECTION_ID,PISCSI_UNIQUE_CONNECTION_ID		typedef struct _ISCSI_UNIQUE_SESSION_ID { ULONGLONG AdapterUnique; ULONGLONG AdapterSpecific; } ISCSI_UNIQUE_SESSION_ID, *PISCSI_UNIQUE_SESSION_ID, ISCSI_UNIQUE_CONNECTION_ID, *PISCSI_UNIQUE_CONNECTION_ID
+type	SCSI_LUN_LIST,PSCSI_LUN_LIST		typedef struct { ULONG OSLUN; ULONGLONG TargetLUN; } SCSI_LUN_LIST, *PSCSI_LUN_LIST
+type	ISCSI_TARGET_MAPPINGW,PISCSI_TARGET_MAPPINGW		typedef struct { WCHAR InitiatorName[256]; WCHAR TargetName[223 + 1]; WCHAR OSDeviceName[260]; ISCSI_UNIQUE_SESSION_ID SessionId; ULONG OSBusNumber; ULONG OSTargetNumber; ULONG LUNCount; PSCSI_LUN_LIST LUNList; } ISCSI_TARGET_MAPPINGW, *PISCSI_TARGET_MAPPINGW
+type	ISCSI_TARGET_MAPPINGA,PISCSI_TARGET_MAPPINGA		typedef struct { CHAR InitiatorName[256]; CHAR TargetName[223 + 1]; CHAR OSDeviceName[260]; ISCSI_UNIQUE_SESSION_ID SessionId; ULONG OSBusNumber; ULONG OSTargetNumber; ULONG LUNCount; PSCSI_LUN_LIST LUNList; } ISCSI_TARGET_MAPPINGA, *PISCSI_TARGET_MAPPINGA
+type	ISCSI_TARGET_PORTALW,PISCSI_TARGET_PORTALW		typedef struct { WCHAR SymbolicName[256]; WCHAR Address[256]; USHORT Socket; } ISCSI_TARGET_PORTALW, *PISCSI_TARGET_PORTALW
+type	ISCSI_TARGET_PORTALA,PISCSI_TARGET_PORTALA		typedef struct { CHAR SymbolicName[256]; CHAR Address[256]; USHORT Socket; } ISCSI_TARGET_PORTALA, *PISCSI_TARGET_PORTALA
+type	ISCSI_TARGET_PORTAL_INFOW,PISCSI_TARGET_PORTAL_INFOW		typedef struct { WCHAR InitiatorName[256]; ULONG InitiatorPortNumber; WCHAR SymbolicName[256]; WCHAR Address[256]; USHORT Socket; } ISCSI_TARGET_PORTAL_INFOW, *PISCSI_TARGET_PORTAL_INFOW
+type	ISCSI_TARGET_PORTAL_INFOA,PISCSI_TARGET_PORTAL_INFOA		typedef struct { CHAR InitiatorName[256]; ULONG InitiatorPortNumber; CHAR SymbolicName[256]; CHAR Address[256]; USHORT Socket; } ISCSI_TARGET_PORTAL_INFOA, *PISCSI_TARGET_PORTAL_INFOA
+type	ISCSI_TARGET_PORTAL_INFO_EXW,PISCSI_TARGET_PORTAL_INFO_EXW		typedef struct { WCHAR InitiatorName[256]; ULONG InitiatorPortNumber; WCHAR SymbolicName[256]; WCHAR Address[256]; USHORT Socket; ISCSI_SECURITY_FLAGS SecurityFlags; ISCSI_LOGIN_OPTIONS LoginOptions; } ISCSI_TARGET_PORTAL_INFO_EXW, *PISCSI_TARGET_PORTAL_INFO_EXW
+type	ISCSI_TARGET_PORTAL_INFO_EXA,PISCSI_TARGET_PORTAL_INFO_EXA		typedef struct { CHAR InitiatorName[256]; ULONG InitiatorPortNumber; CHAR SymbolicName[256]; CHAR Address[256]; USHORT Socket; ISCSI_SECURITY_FLAGS SecurityFlags; ISCSI_LOGIN_OPTIONS LoginOptions; } ISCSI_TARGET_PORTAL_INFO_EXA, *PISCSI_TARGET_PORTAL_INFO_EXA
+type	ISCSI_TARGET_PORTAL_GROUPW,PISCSI_TARGET_PORTAL_GROUPW		typedef struct { ULONG Count; ISCSI_TARGET_PORTALW Portals[1]; } ISCSI_TARGET_PORTAL_GROUPW, *PISCSI_TARGET_PORTAL_GROUPW
+type	ISCSI_TARGET_PORTAL_GROUPA,PISCSI_TARGET_PORTAL_GROUPA		typedef struct { ULONG Count; ISCSI_TARGET_PORTALA Portals[1]; } ISCSI_TARGET_PORTAL_GROUPA, *PISCSI_TARGET_PORTAL_GROUPA
+type	ISCSI_CONNECTION_INFOW,PISCSI_CONNECTION_INFOW		typedef struct { ISCSI_UNIQUE_CONNECTION_ID ConnectionId; PWCHAR InitiatorAddress; PWCHAR TargetAddress; USHORT InitiatorSocket; USHORT TargetSocket; UCHAR CID[2]; } ISCSI_CONNECTION_INFOW, *PISCSI_CONNECTION_INFOW
+type	ISCSI_SESSION_INFOW,PISCSI_SESSION_INFOW		typedef struct { ISCSI_UNIQUE_SESSION_ID SessionId; PWCHAR InitiatorName; PWCHAR TargetNodeName; PWCHAR TargetName; UCHAR ISID[6]; UCHAR TSID[2]; ULONG ConnectionCount; PISCSI_CONNECTION_INFOW Connections; } ISCSI_SESSION_INFOW, *PISCSI_SESSION_INFOW
+type	ISCSI_CONNECTION_INFOA,PISCSI_CONNECTION_INFOA		typedef struct { ISCSI_UNIQUE_CONNECTION_ID ConnectionId; PCHAR InitiatorAddress; PCHAR TargetAddress; USHORT InitiatorSocket; USHORT TargetSocket; UCHAR CID[2]; } ISCSI_CONNECTION_INFOA, *PISCSI_CONNECTION_INFOA
+type	ISCSI_SESSION_INFOA,PISCSI_SESSION_INFOA		typedef struct { ISCSI_UNIQUE_SESSION_ID SessionId; PCHAR InitiatorName; PCHAR TargetNodeName; PCHAR TargetName; UCHAR ISID[6]; UCHAR TSID[2]; ULONG ConnectionCount; PISCSI_CONNECTION_INFOA Connections; } ISCSI_SESSION_INFOA, *PISCSI_SESSION_INFOA
+type	ISCSI_CONNECTION_INFO_EX,PISCSI_CONNECTION_INFO_EX		typedef struct { ISCSI_UNIQUE_CONNECTION_ID ConnectionId; UCHAR State; UCHAR Protocol; UCHAR HeaderDigest; UCHAR DataDigest; ULONG MaxRecvDataSegmentLength; ISCSI_AUTH_TYPES AuthType; ULONGLONG EstimatedThroughput; ULONG MaxDatagramSize; } ISCSI_CONNECTION_INFO_EX, *PISCSI_CONNECTION_INFO_EX
+type	ISCSI_SESSION_INFO_EX,PISCSI_SESSION_INFO_EX		typedef struct { ISCSI_UNIQUE_SESSION_ID SessionId; BOOLEAN InitialR2t; BOOLEAN ImmediateData; UCHAR Type; BOOLEAN DataSequenceInOrder; BOOLEAN DataPduInOrder; UCHAR ErrorRecoveryLevel; ULONG MaxOutstandingR2t; ULONG FirstBurstLength; ULONG MaxBurstLength; ULONG MaximumConnections; ULONG ConnectionCount; PISCSI_CONNECTION_INFO_EX Connections; } ISCSI_SESSION_INFO_EX, *PISCSI_SESSION_INFO_EX
+type	ISCSI_DEVICE_ON_SESSIONW,PISCSI_DEVICE_ON_SESSIONW		typedef struct { WCHAR InitiatorName[256]; WCHAR TargetName[223 + 1]; SCSI_ADDRESS ScsiAddress; GUID DeviceInterfaceType; WCHAR DeviceInterfaceName[260]; WCHAR LegacyName[260]; STORAGE_DEVICE_NUMBER StorageDeviceNumber; DWORD DeviceInstance; } ISCSI_DEVICE_ON_SESSIONW, *PISCSI_DEVICE_ON_SESSIONW
+type	ISCSI_DEVICE_ON_SESSIONA,PISCSI_DEVICE_ON_SESSIONA		typedef struct { CHAR InitiatorName[256]; CHAR TargetName[223 + 1]; SCSI_ADDRESS ScsiAddress; GUID DeviceInterfaceType; CHAR DeviceInterfaceName[260]; CHAR LegacyName[260]; STORAGE_DEVICE_NUMBER StorageDeviceNumber; DWORD DeviceInstance; } ISCSI_DEVICE_ON_SESSIONA, *PISCSI_DEVICE_ON_SESSIONA
+type	PERSISTENT_ISCSI_LOGIN_INFOW,PPERSISTENT_ISCSI_LOGIN_INFOW		typedef struct { WCHAR TargetName[223 + 1]; BOOLEAN IsInformationalSession; WCHAR InitiatorInstance[256]; ULONG InitiatorPortNumber; ISCSI_TARGET_PORTALW TargetPortal; ISCSI_SECURITY_FLAGS SecurityFlags; PISCSI_TARGET_MAPPINGW Mappings; ISCSI_LOGIN_OPTIONS LoginOptions; } PERSISTENT_ISCSI_LOGIN_INFOW, *PPERSISTENT_ISCSI_LOGIN_INFOW
+type	PERSISTENT_ISCSI_LOGIN_INFOA,PPERSISTENT_ISCSI_LOGIN_INFOA		typedef struct { CHAR TargetName[223 + 1]; BOOLEAN IsInformationalSession; CHAR InitiatorInstance[256]; ULONG InitiatorPortNumber; ISCSI_TARGET_PORTALA TargetPortal; ISCSI_SECURITY_FLAGS SecurityFlags; PISCSI_TARGET_MAPPINGA Mappings; ISCSI_LOGIN_OPTIONS LoginOptions; } PERSISTENT_ISCSI_LOGIN_INFOA, *PPERSISTENT_ISCSI_LOGIN_INFOA
+type	TARGET_INFORMATION_CLASS,PTARGET_INFORMATION_CLASS		typedef enum { ProtocolType, TargetAlias, DiscoveryMechanisms, PortalGroups, PersistentTargetMappings, InitiatorName, TargetFlags, LoginOptions } TARGET_INFORMATION_CLASS, *PTARGET_INFORMATION_CLASS
+type	ISCSI_VERSION_INFO,PISCSI_VERSION_INFO		typedef struct { ULONG MajorVersion; ULONG MinorVersion; ULONG BuildNumber; } ISCSI_VERSION_INFO, *PISCSI_VERSION_INFO
+const	MAX_ISCSI_HBANAME_LEN	256
+const	MAX_ISCSI_NAME_LEN	223
+const	MAX_ISCSI_ALIAS_LEN	255
+const	MAX_ISCSI_PORTAL_NAME_LEN	256
+const	MAX_ISCSI_PORTAL_ALIAS_LEN	256
+const	MAX_ISCSI_TEXT_ADDRESS_LEN	256
+const	MAX_ISCSI_PORTAL_ADDRESS_LEN	256
+const	MAX_ISCSI_DISCOVERY_DOMAIN_LEN	256
+const	ISCSI_ANY_INITIATOR_PORT	4294967295
+const	ISCSI_ALL_INITIATOR_PORTS	4294967295
+const	MAX_RADIUS_ADDRESS_LEN	41
+const	ISCSI_SECURITY_FLAG_TUNNEL_MODE_PREFERRED	64
+const	ISCSI_SECURITY_FLAG_TRANSPORT_MODE_PREFERRED	32
+const	ISCSI_SECURITY_FLAG_PFS_ENABLED	16
+const	ISCSI_SECURITY_FLAG_AGGRESSIVE_MODE_ENABLED	8
+const	ISCSI_SECURITY_FLAG_MAIN_MODE_ENABLED	4
+const	ISCSI_SECURITY_FLAG_IKE_IPSEC_ENABLED	2
+const	ISCSI_SECURITY_FLAG_VALID	1
+const	ISCSI_LOGIN_FLAG_REQUIRE_IPSEC	1
+const	ISCSI_LOGIN_FLAG_MULTIPATH_ENABLED	2
+const	ISCSI_LOGIN_FLAG_RESERVED1	4
+const	ISCSI_LOGIN_FLAG_ALLOW_PORTAL_HOPPING	8
+const	ISCSI_LOGIN_FLAG_USE_RADIUS_RESPONSE	16
+const	ISCSI_LOGIN_FLAG_USE_RADIUS_VERIFICATION	32
+const	ISCSI_LOGIN_OPTIONS_HEADER_DIGEST	1
+const	ISCSI_LOGIN_OPTIONS_DATA_DIGEST	2
+const	ISCSI_LOGIN_OPTIONS_MAXIMUM_CONNECTIONS	4
+const	ISCSI_LOGIN_OPTIONS_DEFAULT_TIME_2_WAIT	8
+const	ISCSI_LOGIN_OPTIONS_DEFAULT_TIME_2_RETAIN	16
+const	ISCSI_LOGIN_OPTIONS_USERNAME	32
+const	ISCSI_LOGIN_OPTIONS_PASSWORD	64
+const	ISCSI_LOGIN_OPTIONS_AUTH_TYPE	128
+const	ISCSI_LOGIN_OPTIONS_VERSION	0
+const	ISCSI_TARGET_FLAG_HIDE_STATIC_TARGET	2
+const	ISCSI_TARGET_FLAG_MERGE_TARGET_INFORMATION	4
+const	ID_IPV4_ADDR	1
+const	ID_FQDN	2
+const	ID_USER_FQDN	3
+const	ID_IPV6_ADDR	5
+const	ISCSI_DIGEST_TYPE_NONE	0
+const	ISCSI_DIGEST_TYPE_CRC32C	1
+const	ISCSI_NO_AUTH_TYPE	0
+const	ISCSI_CHAP_AUTH_TYPE	1
+const	ISCSI_MUTUAL_CHAP_AUTH_TYPE	2
+const	IKE_AUTHENTICATION_PRESHARED_KEY_METHOD	1
+const	ISCSI_TCP_PROTOCOL_TYPE	0
+const	ProtocolType	0
+const	TargetAlias	1
+const	DiscoveryMechanisms	2
+const	PortalGroups	3
+const	PersistentTargetMappings	4
+const	InitiatorName	5
+const	TargetFlags	6
+const	LoginOptions	7

@@ -1,0 +1,3 @@
+fn	XAudio2CreateWithVersionInfo	x86=16 no=it is in several DLLs, xaudio2_8.dll and xaudio2_9.dll	extern __declspec(dllimport) HRESULT __stdcall XAudio2CreateWithVersionInfo(IXAudio2 **ppXAudio2, UINT32 Flags, XAUDIO2_PROCESSOR XAudio2Processor, DWORD ntddiVersion)
+type	IXAudio2		typedef struct IXAudio2 IXAudio2
+type	XAUDIO2_PROCESSOR		typedef UINT32 XAUDIO2_PROCESSOR

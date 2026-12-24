@@ -52,7 +52,7 @@ func proofKey(tg *emit.Target, f *Func, checked bool) (string, bool) {
 			}
 		}
 	}
-	return instanceCacheKey(tg, "proof", f.Name, b.String())
+	return instanceCacheKey(tg, "proof", f.Name, b.String(), b.String())
 }
 
 // provenBefore is whether a proof is stored under key; what it asked is counted as asked.

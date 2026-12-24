@@ -25,3 +25,6 @@ module windows/datetimeapi {
         host expr call GetTimeFormatA(l, f, &t, NULL, b, len(b)) stdcall lib "kernel32"
     }
 }
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+// left out, UTF-16 text: GetDateFormatEx, GetDurationFormatEx, GetTimeFormatEx
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): GetDateFormatW, GetTimeFormatW

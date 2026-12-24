@@ -1,0 +1,203 @@
+fn	GetIfEntry2	dll=iphlpapi x86=4	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall GetIfEntry2(_Inout_ PMIB_IF_ROW2 Row)
+fn	GetIfEntry2Ex	dll=iphlpapi x86=8	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall GetIfEntry2Ex(_In_ MIB_IF_ENTRY_LEVEL Level, _Inout_ PMIB_IF_ROW2 Row)
+fn	GetIfTable2	dll=iphlpapi x86=4	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall GetIfTable2(PMIB_IF_TABLE2 *Table)
+fn	GetIfTable2Ex	dll=iphlpapi x86=8	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall GetIfTable2Ex(_In_ MIB_IF_TABLE_LEVEL Level, PMIB_IF_TABLE2 *Table)
+fn	GetIfStackTable	dll=iphlpapi x86=4	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall GetIfStackTable(PMIB_IFSTACK_TABLE *Table)
+fn	GetInvertedIfStackTable	dll=iphlpapi x86=4	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall GetInvertedIfStackTable(PMIB_INVERTEDIFSTACK_TABLE *Table)
+fn	GetIpInterfaceEntry	dll=iphlpapi x86=4	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall GetIpInterfaceEntry(_Inout_ PMIB_IPINTERFACE_ROW Row)
+fn	GetIpInterfaceTable	dll=iphlpapi x86=8	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall GetIpInterfaceTable(_In_ ADDRESS_FAMILY Family, PMIB_IPINTERFACE_TABLE *Table)
+fn	InitializeIpInterfaceEntry	dll=iphlpapi x86=4	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) void __stdcall InitializeIpInterfaceEntry(_Inout_ PMIB_IPINTERFACE_ROW Row)
+fn	NotifyIpInterfaceChange	dll=iphlpapi x86=20	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall NotifyIpInterfaceChange(_In_ ADDRESS_FAMILY Family, _In_ PIPINTERFACE_CHANGE_CALLBACK Callback, _In_opt_ PVOID CallerContext, _In_ BOOLEAN InitialNotification, _Inout_ HANDLE *NotificationHandle)
+fn	SetIpInterfaceEntry	dll=iphlpapi x86=4	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall SetIpInterfaceEntry(_Inout_ PMIB_IPINTERFACE_ROW Row)
+fn	GetIpNetworkConnectionBandwidthEstimates	dll=iphlpapi x86=12	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall GetIpNetworkConnectionBandwidthEstimates(_In_ NET_IFINDEX InterfaceIndex, _In_ ADDRESS_FAMILY AddressFamily, _Out_ PMIB_IP_NETWORK_CONNECTION_BANDWIDTH_ESTIMATES BandwidthEstimates)
+fn	CreateUnicastIpAddressEntry	dll=iphlpapi x86=4	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall CreateUnicastIpAddressEntry(_In_ const MIB_UNICASTIPADDRESS_ROW *Row)
+fn	DeleteUnicastIpAddressEntry	dll=iphlpapi x86=4	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall DeleteUnicastIpAddressEntry(_In_ const MIB_UNICASTIPADDRESS_ROW *Row)
+fn	GetUnicastIpAddressEntry	dll=iphlpapi x86=4	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall GetUnicastIpAddressEntry(_Inout_ PMIB_UNICASTIPADDRESS_ROW Row)
+fn	GetUnicastIpAddressTable	dll=iphlpapi x86=8	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall GetUnicastIpAddressTable(_In_ ADDRESS_FAMILY Family, PMIB_UNICASTIPADDRESS_TABLE *Table)
+fn	InitializeUnicastIpAddressEntry	dll=iphlpapi x86=4	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) void __stdcall InitializeUnicastIpAddressEntry(_Out_ PMIB_UNICASTIPADDRESS_ROW Row)
+fn	NotifyUnicastIpAddressChange	dll=iphlpapi x86=20	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall NotifyUnicastIpAddressChange(_In_ ADDRESS_FAMILY Family, _In_ PUNICAST_IPADDRESS_CHANGE_CALLBACK Callback, _In_opt_ PVOID CallerContext, _In_ BOOLEAN InitialNotification, _Inout_ HANDLE *NotificationHandle)
+fn	NotifyStableUnicastIpAddressTable	dll=iphlpapi x86=20	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall NotifyStableUnicastIpAddressTable(_In_ ADDRESS_FAMILY Family, PMIB_UNICASTIPADDRESS_TABLE *Table, _In_ PSTABLE_UNICAST_IPADDRESS_TABLE_CALLBACK CallerCallback, _In_ PVOID CallerContext, _Inout_ HANDLE *NotificationHandle)
+fn	SetUnicastIpAddressEntry	dll=iphlpapi x86=4	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall SetUnicastIpAddressEntry(_In_ const MIB_UNICASTIPADDRESS_ROW *Row)
+fn	CreateAnycastIpAddressEntry	dll=iphlpapi x86=4	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall CreateAnycastIpAddressEntry(_In_ const MIB_ANYCASTIPADDRESS_ROW *Row)
+fn	DeleteAnycastIpAddressEntry	dll=iphlpapi x86=4	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall DeleteAnycastIpAddressEntry(_In_ const MIB_ANYCASTIPADDRESS_ROW *Row)
+fn	GetAnycastIpAddressEntry	dll=iphlpapi x86=4	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall GetAnycastIpAddressEntry(_Inout_ PMIB_ANYCASTIPADDRESS_ROW Row)
+fn	GetAnycastIpAddressTable	dll=iphlpapi x86=8	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall GetAnycastIpAddressTable(_In_ ADDRESS_FAMILY Family, PMIB_ANYCASTIPADDRESS_TABLE *Table)
+fn	GetMulticastIpAddressEntry	dll=iphlpapi x86=4	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall GetMulticastIpAddressEntry(_Inout_ PMIB_MULTICASTIPADDRESS_ROW Row)
+fn	GetMulticastIpAddressTable	dll=iphlpapi x86=8	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall GetMulticastIpAddressTable(_In_ ADDRESS_FAMILY Family, PMIB_MULTICASTIPADDRESS_TABLE *Table)
+fn	CreateIpForwardEntry2	dll=iphlpapi x86=4	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall CreateIpForwardEntry2(_In_ const MIB_IPFORWARD_ROW2 *Row)
+fn	DeleteIpForwardEntry2	dll=iphlpapi x86=4	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall DeleteIpForwardEntry2(_In_ const MIB_IPFORWARD_ROW2 *Row)
+fn	GetBestRoute2	dll=iphlpapi x86=28	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall GetBestRoute2(_In_opt_ NET_LUID *InterfaceLuid, _In_ NET_IFINDEX InterfaceIndex, _In_opt_ const SOCKADDR_INET *SourceAddress, _In_ const SOCKADDR_INET *DestinationAddress, _In_ ULONG AddressSortOptions, _Out_ PMIB_IPFORWARD_ROW2 BestRoute, _Out_ SOCKADDR_INET *BestSourceAddress)
+fn	GetIpForwardEntry2	dll=iphlpapi x86=4	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall GetIpForwardEntry2(_Inout_ PMIB_IPFORWARD_ROW2 Row)
+fn	GetIpForwardTable2	dll=iphlpapi x86=8	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall GetIpForwardTable2(_In_ ADDRESS_FAMILY Family, PMIB_IPFORWARD_TABLE2 *Table)
+fn	InitializeIpForwardEntry	dll=iphlpapi x86=4	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) void __stdcall InitializeIpForwardEntry(_Out_ PMIB_IPFORWARD_ROW2 Row)
+fn	NotifyRouteChange2	dll=iphlpapi x86=20	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall NotifyRouteChange2(_In_ ADDRESS_FAMILY AddressFamily, _In_ PIPFORWARD_CHANGE_CALLBACK Callback, _In_ PVOID CallerContext, _In_ BOOLEAN InitialNotification, _Inout_ HANDLE *NotificationHandle)
+fn	SetIpForwardEntry2	dll=iphlpapi x86=4	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall SetIpForwardEntry2(_In_ const MIB_IPFORWARD_ROW2 *Route)
+fn	FlushIpPathTable	dll=iphlpapi x86=4	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall FlushIpPathTable(_In_ ADDRESS_FAMILY Family)
+fn	GetIpPathEntry	dll=iphlpapi x86=4	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall GetIpPathEntry(_Inout_ PMIB_IPPATH_ROW Row)
+fn	GetIpPathTable	dll=iphlpapi x86=8	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall GetIpPathTable(_In_ ADDRESS_FAMILY Family, PMIB_IPPATH_TABLE *Table)
+fn	CreateIpNetEntry2	dll=iphlpapi x86=4	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall CreateIpNetEntry2(_In_ const MIB_IPNET_ROW2 *Row)
+fn	DeleteIpNetEntry2	dll=iphlpapi x86=4	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall DeleteIpNetEntry2(_In_ const MIB_IPNET_ROW2 *Row)
+fn	FlushIpNetTable2	dll=iphlpapi x86=8	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall FlushIpNetTable2(_In_ ADDRESS_FAMILY Family, _In_ NET_IFINDEX InterfaceIndex)
+fn	GetIpNetEntry2	dll=iphlpapi x86=4	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall GetIpNetEntry2(_Inout_ PMIB_IPNET_ROW2 Row)
+fn	GetIpNetTable2	dll=iphlpapi x86=8	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall GetIpNetTable2(_In_ ADDRESS_FAMILY Family, PMIB_IPNET_TABLE2 *Table)
+fn	ResolveIpNetEntry2	dll=iphlpapi x86=8	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall ResolveIpNetEntry2(_Inout_ PMIB_IPNET_ROW2 Row, _In_opt_ const SOCKADDR_INET *SourceAddress)
+fn	SetIpNetEntry2	dll=iphlpapi x86=4	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall SetIpNetEntry2(_In_ PMIB_IPNET_ROW2 Row)
+fn	NotifyTeredoPortChange	dll=iphlpapi x86=16	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall NotifyTeredoPortChange(_In_ PTEREDO_PORT_CHANGE_CALLBACK Callback, _In_ PVOID CallerContext, _In_ BOOLEAN InitialNotification, _Inout_ HANDLE *NotificationHandle)
+fn	GetTeredoPort	dll=iphlpapi x86=4	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall GetTeredoPort(_Out_ USHORT *Port)
+fn	CancelMibChangeNotify2	dll=iphlpapi x86=4	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) DWORD __stdcall CancelMibChangeNotify2(_In_ HANDLE NotificationHandle)
+fn	FreeMibTable	dll=iphlpapi x86=4	__declspec(dllimport) void __stdcall FreeMibTable(_In_ PVOID Memory)
+fn	CreateSortedAddressPairs	dll=iphlpapi x86=28	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall CreateSortedAddressPairs(_In_opt_ const PSOCKADDR_IN6 SourceAddressList, _In_ ULONG SourceAddressCount, _In_ const PSOCKADDR_IN6 DestinationAddressList, _In_ ULONG DestinationAddressCount, _In_ ULONG AddressSortOptions, PSOCKADDR_IN6_PAIR *SortedAddressPairList, _Out_ ULONG *SortedAddressPairCount)
+fn	ConvertCompartmentGuidToId	dll=iphlpapi x86=8	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall ConvertCompartmentGuidToId(_In_ const GUID *CompartmentGuid, _Out_ PNET_IF_COMPARTMENT_ID CompartmentId)
+fn	ConvertCompartmentIdToGuid	dll=iphlpapi x86=8	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall ConvertCompartmentIdToGuid(_In_ NET_IF_COMPARTMENT_ID CompartmentId, _Out_ GUID *CompartmentGuid)
+fn	ConvertInterfaceNameToLuidA	dll=iphlpapi x86=8	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall ConvertInterfaceNameToLuidA(_In_z_ const CHAR *InterfaceName, _Out_ NET_LUID *InterfaceLuid)
+fn	ConvertInterfaceNameToLuidW	dll=iphlpapi x86=8	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall ConvertInterfaceNameToLuidW(_In_z_ const WCHAR *InterfaceName, _Out_ NET_LUID *InterfaceLuid)
+fn	ConvertInterfaceLuidToNameA	dll=iphlpapi x86=12	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall ConvertInterfaceLuidToNameA(_In_ const NET_LUID *InterfaceLuid, _Out_writes_(Length) PSTR InterfaceName, _In_ SIZE_T Length)
+fn	ConvertInterfaceLuidToNameW	dll=iphlpapi x86=12	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall ConvertInterfaceLuidToNameW(_In_ const NET_LUID *InterfaceLuid, _Out_writes_(Length) PWSTR InterfaceName, _In_ SIZE_T Length)
+fn	ConvertInterfaceLuidToIndex	dll=iphlpapi x86=8	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall ConvertInterfaceLuidToIndex(_In_ const NET_LUID *InterfaceLuid, _Out_ PNET_IFINDEX InterfaceIndex)
+fn	ConvertInterfaceIndexToLuid	dll=iphlpapi x86=8	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall ConvertInterfaceIndexToLuid(_In_ NET_IFINDEX InterfaceIndex, _Out_ PNET_LUID InterfaceLuid)
+fn	ConvertInterfaceLuidToAlias	dll=iphlpapi x86=12	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall ConvertInterfaceLuidToAlias(_In_ const NET_LUID *InterfaceLuid, _Out_writes_(Length) PWSTR InterfaceAlias, _In_ SIZE_T Length)
+fn	ConvertInterfaceAliasToLuid	dll=iphlpapi x86=8	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall ConvertInterfaceAliasToLuid(_In_z_ const WCHAR *InterfaceAlias, _Out_ PNET_LUID InterfaceLuid)
+fn	ConvertInterfaceLuidToGuid	dll=iphlpapi x86=8	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall ConvertInterfaceLuidToGuid(_In_ const NET_LUID *InterfaceLuid, _Out_ GUID *InterfaceGuid)
+fn	ConvertInterfaceGuidToLuid	dll=iphlpapi x86=8	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall ConvertInterfaceGuidToLuid(_In_ const GUID *InterfaceGuid, _Out_ PNET_LUID InterfaceLuid)
+fn	if_nametoindex	dll=iphlpapi x86=4	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) NET_IFINDEX __stdcall if_nametoindex(_In_ PCSTR InterfaceName)
+fn	if_indextoname	dll=iphlpapi x86=8	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) PCHAR __stdcall if_indextoname(_In_ NET_IFINDEX InterfaceIndex, _Out_writes_(256) PCHAR InterfaceName)
+fn	GetCurrentThreadCompartmentId	dll=iphlpapi x86=0	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) NET_IF_COMPARTMENT_ID __stdcall GetCurrentThreadCompartmentId(void)
+fn	SetCurrentThreadCompartmentId	dll=iphlpapi x86=4	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall SetCurrentThreadCompartmentId(_In_ NET_IF_COMPARTMENT_ID CompartmentId)
+fn	GetCurrentThreadCompartmentScope	dll=iphlpapi x86=8	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) void __stdcall GetCurrentThreadCompartmentScope(_Out_ PNET_IF_COMPARTMENT_SCOPE CompartmentScope, _Out_ PNET_IF_COMPARTMENT_ID CompartmentId)
+fn	SetCurrentThreadCompartmentScope	dll=iphlpapi x86=4	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall SetCurrentThreadCompartmentScope(_In_ NET_IF_COMPARTMENT_SCOPE CompartmentScope)
+fn	GetJobCompartmentId	dll=iphlpapi x86=4	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) NET_IF_COMPARTMENT_ID __stdcall GetJobCompartmentId(_In_ HANDLE JobHandle)
+fn	SetJobCompartmentId	dll=iphlpapi x86=8	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall SetJobCompartmentId(_In_ HANDLE JobHandle, _In_ NET_IF_COMPARTMENT_ID CompartmentId)
+fn	GetSessionCompartmentId	dll=iphlpapi x86=4	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) NET_IF_COMPARTMENT_ID __stdcall GetSessionCompartmentId(_In_ ULONG SessionId)
+fn	SetSessionCompartmentId	dll=iphlpapi x86=8	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall SetSessionCompartmentId(_In_ ULONG SessionId, _In_ NET_IF_COMPARTMENT_ID CompartmentId)
+fn	GetDefaultCompartmentId	dll=iphlpapi x86=0	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) NET_IF_COMPARTMENT_ID __stdcall GetDefaultCompartmentId(void)
+fn	GetNetworkInformation	dll=iphlpapi x86=20	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall GetNetworkInformation(_In_ const NET_IF_NETWORK_GUID *NetworkGuid, _Out_ PNET_IF_COMPARTMENT_ID CompartmentId, _Out_ PULONG SiteId, _Out_writes_(Length) PWCHAR NetworkName, _In_ ULONG Length)
+fn	SetNetworkInformation	dll=iphlpapi x86=12	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall SetNetworkInformation(_In_ const NET_IF_NETWORK_GUID *NetworkGuid, _In_ NET_IF_COMPARTMENT_ID CompartmentId, _In_z_ const WCHAR *NetworkName)
+fn	ConvertLengthToIpv4Mask	dll=iphlpapi x86=8	__declspec(dllimport) DWORD __stdcall ConvertLengthToIpv4Mask(_In_ ULONG MaskLength, _Out_ PULONG Mask)
+fn	ConvertIpv4MaskToLength	dll=iphlpapi x86=8	__declspec(dllimport) DWORD __stdcall ConvertIpv4MaskToLength(_In_ ULONG Mask, _Out_ PUINT8 MaskLength)
+fn	GetDnsSettings	dll=iphlpapi x86=4	DWORD __stdcall GetDnsSettings(_Inout_ DNS_SETTINGS *Settings)
+fn	FreeDnsSettings	dll=iphlpapi x86=4	void __stdcall FreeDnsSettings(_Inout_ DNS_SETTINGS *Settings)
+fn	SetDnsSettings	dll=iphlpapi x86=4	DWORD __stdcall SetDnsSettings(_In_ const DNS_SETTINGS *Settings)
+fn	GetInterfaceDnsSettings	dll=iphlpapi x86=20	DWORD __stdcall GetInterfaceDnsSettings(_In_ GUID Interface, _Inout_ DNS_INTERFACE_SETTINGS *Settings)
+fn	FreeInterfaceDnsSettings	dll=iphlpapi x86=4	void __stdcall FreeInterfaceDnsSettings(_Inout_ DNS_INTERFACE_SETTINGS *Settings)
+fn	SetInterfaceDnsSettings	dll=iphlpapi x86=20	DWORD __stdcall SetInterfaceDnsSettings(_In_ GUID Interface, _In_ const DNS_INTERFACE_SETTINGS *Settings)
+fn	GetNetworkConnectivityHint	dll=iphlpapi x86=4	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall GetNetworkConnectivityHint(_Out_ NL_NETWORK_CONNECTIVITY_HINT *ConnectivityHint)
+fn	GetNetworkConnectivityHintForInterface	dll=iphlpapi x86=8	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall GetNetworkConnectivityHintForInterface(_In_ NET_IFINDEX InterfaceIndex, _Out_ NL_NETWORK_CONNECTIVITY_HINT *ConnectivityHint)
+fn	NotifyNetworkConnectivityHintChange	dll=iphlpapi x86=16	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall NotifyNetworkConnectivityHintChange(_In_ PNETWORK_CONNECTIVITY_HINT_CHANGE_CALLBACK Callback, _In_opt_ PVOID CallerContext, _In_ BOOLEAN InitialNotification, _Out_ PHANDLE NotificationHandle)
+fn	CreateFlVirtualInterface	dll=iphlpapi x86=4	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall CreateFlVirtualInterface(_In_ const MIB_FL_VIRTUAL_INTERFACE_ROW *Row)
+fn	DeleteFlVirtualInterface	dll=iphlpapi x86=4	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall DeleteFlVirtualInterface(_In_ const MIB_FL_VIRTUAL_INTERFACE_ROW *Row)
+fn	InitializeFlVirtualInterfaceEntry	dll=iphlpapi x86=4	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) void InitializeFlVirtualInterfaceEntry(_Out_ PMIB_FL_VIRTUAL_INTERFACE_ROW Row)
+fn	SetFlVirtualInterface	dll=iphlpapi x86=4	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall SetFlVirtualInterface(_In_ const MIB_FL_VIRTUAL_INTERFACE_ROW *Row)
+fn	GetFlVirtualInterface	dll=iphlpapi x86=4	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall GetFlVirtualInterface(_Inout_ PMIB_FL_VIRTUAL_INTERFACE_ROW Row)
+fn	GetFlVirtualInterfaceTable	dll=iphlpapi x86=8	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) _Success_(return == 0L) DWORD __stdcall GetFlVirtualInterfaceTable(_In_ ADDRESS_FAMILY Family, PMIB_FL_VIRTUAL_INTERFACE_TABLE *Table)
+type	MIB_NOTIFICATION_TYPE,PMIB_NOTIFICATION_TYPE		typedef enum _MIB_NOTIFICATION_TYPE { MibParameterNotification, MibAddInstance, MibDeleteInstance, MibInitialNotification, } MIB_NOTIFICATION_TYPE, *PMIB_NOTIFICATION_TYPE
+type	MIB_IF_ROW2,PMIB_IF_ROW2		typedef struct _MIB_IF_ROW2 { NET_LUID InterfaceLuid; NET_IFINDEX InterfaceIndex; GUID InterfaceGuid; WCHAR Alias[256 + 1]; WCHAR Description[256 + 1]; ULONG PhysicalAddressLength; UCHAR PhysicalAddress[32]; UCHAR PermanentPhysicalAddress[32]; ULONG Mtu; IFTYPE Type; TUNNEL_TYPE TunnelType; NDIS_MEDIUM MediaType; NDIS_PHYSICAL_MEDIUM PhysicalMediumType; NET_IF_ACCESS_TYPE AccessType; NET_IF_DIRECTION_TYPE DirectionType; struct { BOOLEAN HardwareInterface : 1; BOOLEAN FilterInterface : 1; BOOLEAN ConnectorPresent : 1; BOOLEAN NotAuthenticated : 1; BOOLEAN NotMediaConnected : 1; BOOLEAN Paused : 1; BOOLEAN LowPower : 1; BOOLEAN EndPointInterface : 1; } InterfaceAndOperStatusFlags; IF_OPER_STATUS OperStatus; NET_IF_ADMIN_STATUS AdminStatus; NET_IF_MEDIA_CONNECT_STATE MediaConnectState; NET_IF_NETWORK_GUID NetworkGuid; NET_IF_CONNECTION_TYPE ConnectionType; ULONG64 TransmitLinkSpeed; ULONG64 ReceiveLinkSpeed; ULONG64 InOctets; ULONG64 InUcastPkts; ULONG64 InNUcastPkts; ULONG64 InDiscards; ULONG64 InErrors; ULONG64 InUnknownProtos; ULONG64 InUcastOctets; ULONG64 InMulticastOctets; ULONG64 InBroadcastOctets; ULONG64 OutOctets; ULONG64 OutUcastPkts; ULONG64 OutNUcastPkts; ULONG64 OutDiscards; ULONG64 OutErrors; ULONG64 OutUcastOctets; ULONG64 OutMulticastOctets; ULONG64 OutBroadcastOctets; ULONG64 OutQLen; } MIB_IF_ROW2, *PMIB_IF_ROW2
+type	MIB_IF_TABLE2,PMIB_IF_TABLE2		typedef struct _MIB_IF_TABLE2 { ULONG NumEntries; MIB_IF_ROW2 Table[1]; } MIB_IF_TABLE2, *PMIB_IF_TABLE2
+type	MIB_IF_ENTRY_LEVEL,PMIB_IF_ENTRY_LEVEL		typedef enum _MIB_IF_ENTRY_LEVEL { MibIfEntryNormal = 0, MibIfEntryNormalWithoutStatistics = 2 } MIB_IF_ENTRY_LEVEL, *PMIB_IF_ENTRY_LEVEL
+type	MIB_IF_TABLE_LEVEL,PMIB_IF_TABLE_LEVEL		typedef enum _MIB_IF_TABLE_LEVEL { MibIfTableNormal, MibIfTableRaw, MibIfTableNormalWithoutStatistics } MIB_IF_TABLE_LEVEL, *PMIB_IF_TABLE_LEVEL
+type	MIB_IPINTERFACE_ROW,PMIB_IPINTERFACE_ROW		typedef struct _MIB_IPINTERFACE_ROW { ADDRESS_FAMILY Family; NET_LUID InterfaceLuid; NET_IFINDEX InterfaceIndex; ULONG MaxReassemblySize; ULONG64 InterfaceIdentifier; ULONG MinRouterAdvertisementInterval; ULONG MaxRouterAdvertisementInterval; BOOLEAN AdvertisingEnabled; BOOLEAN ForwardingEnabled; BOOLEAN WeakHostSend; BOOLEAN WeakHostReceive; BOOLEAN UseAutomaticMetric; BOOLEAN UseNeighborUnreachabilityDetection; BOOLEAN ManagedAddressConfigurationSupported; BOOLEAN OtherStatefulConfigurationSupported; BOOLEAN AdvertiseDefaultRoute; NL_ROUTER_DISCOVERY_BEHAVIOR RouterDiscoveryBehavior; ULONG DadTransmits; ULONG BaseReachableTime; ULONG RetransmitTime; ULONG PathMtuDiscoveryTimeout; NL_LINK_LOCAL_ADDRESS_BEHAVIOR LinkLocalAddressBehavior; ULONG LinkLocalAddressTimeout; ULONG ZoneIndices[ScopeLevelCount]; ULONG SitePrefixLength; ULONG Metric; ULONG NlMtu; BOOLEAN Connected; BOOLEAN SupportsWakeUpPatterns; BOOLEAN SupportsNeighborDiscovery; BOOLEAN SupportsRouterDiscovery; ULONG ReachableTime; NL_INTERFACE_OFFLOAD_ROD TransmitOffload; NL_INTERFACE_OFFLOAD_ROD ReceiveOffload; BOOLEAN DisableDefaultRoutes; } MIB_IPINTERFACE_ROW, *PMIB_IPINTERFACE_ROW
+type	MIB_IPINTERFACE_TABLE,PMIB_IPINTERFACE_TABLE		typedef struct _MIB_IPINTERFACE_TABLE { ULONG NumEntries; MIB_IPINTERFACE_ROW Table[1]; } MIB_IPINTERFACE_TABLE, *PMIB_IPINTERFACE_TABLE
+type	MIB_IFSTACK_ROW,PMIB_IFSTACK_ROW		typedef struct _MIB_IFSTACK_ROW { NET_IFINDEX HigherLayerInterfaceIndex; NET_IFINDEX LowerLayerInterfaceIndex; } MIB_IFSTACK_ROW, *PMIB_IFSTACK_ROW
+type	MIB_INVERTEDIFSTACK_ROW,PMIB_INVERTEDIFSTACK_ROW		typedef struct _MIB_INVERTEDIFSTACK_ROW { NET_IFINDEX LowerLayerInterfaceIndex; NET_IFINDEX HigherLayerInterfaceIndex; } MIB_INVERTEDIFSTACK_ROW, *PMIB_INVERTEDIFSTACK_ROW
+type	MIB_IFSTACK_TABLE,PMIB_IFSTACK_TABLE		typedef struct _MIB_IFSTACK_TABLE { ULONG NumEntries; MIB_IFSTACK_ROW Table[1]; } MIB_IFSTACK_TABLE, *PMIB_IFSTACK_TABLE
+type	MIB_INVERTEDIFSTACK_TABLE,PMIB_INVERTEDIFSTACK_TABLE		typedef struct _MIB_INVERTEDIFSTACK_TABLE { ULONG NumEntries; MIB_INVERTEDIFSTACK_ROW Table[1]; } MIB_INVERTEDIFSTACK_TABLE, *PMIB_INVERTEDIFSTACK_TABLE
+type	PIPINTERFACE_CHANGE_CALLBACK		typedef void(__stdcall *PIPINTERFACE_CHANGE_CALLBACK)(_In_ PVOID CallerContext, _In_ PMIB_IPINTERFACE_ROW Row, _In_ MIB_NOTIFICATION_TYPE NotificationType)
+type	MIB_IP_NETWORK_CONNECTION_BANDWIDTH_ESTIMATES,PMIB_IP_NETWORK_CONNECTION_BANDWIDTH_ESTIMATES		typedef struct _MIB_IP_NETWORK_CONNECTION_BANDWIDTH_ESTIMATES { NL_BANDWIDTH_INFORMATION InboundBandwidthInformation; NL_BANDWIDTH_INFORMATION OutboundBandwidthInformation; } MIB_IP_NETWORK_CONNECTION_BANDWIDTH_ESTIMATES, *PMIB_IP_NETWORK_CONNECTION_BANDWIDTH_ESTIMATES
+type	MIB_UNICASTIPADDRESS_ROW,PMIB_UNICASTIPADDRESS_ROW		typedef struct _MIB_UNICASTIPADDRESS_ROW { SOCKADDR_INET Address; NET_LUID InterfaceLuid; NET_IFINDEX InterfaceIndex; NL_PREFIX_ORIGIN PrefixOrigin; NL_SUFFIX_ORIGIN SuffixOrigin; ULONG ValidLifetime; ULONG PreferredLifetime; UINT8 OnLinkPrefixLength; BOOLEAN SkipAsSource; NL_DAD_STATE DadState; SCOPE_ID ScopeId; LARGE_INTEGER CreationTimeStamp; } MIB_UNICASTIPADDRESS_ROW, *PMIB_UNICASTIPADDRESS_ROW
+type	MIB_UNICASTIPADDRESS_TABLE,PMIB_UNICASTIPADDRESS_TABLE		typedef struct _MIB_UNICASTIPADDRESS_TABLE { ULONG NumEntries; MIB_UNICASTIPADDRESS_ROW Table[1]; } MIB_UNICASTIPADDRESS_TABLE, *PMIB_UNICASTIPADDRESS_TABLE
+type	PUNICAST_IPADDRESS_CHANGE_CALLBACK		typedef void(__stdcall *PUNICAST_IPADDRESS_CHANGE_CALLBACK)(_In_ PVOID CallerContext, _In_opt_ PMIB_UNICASTIPADDRESS_ROW Row, _In_ MIB_NOTIFICATION_TYPE NotificationType)
+type	PSTABLE_UNICAST_IPADDRESS_TABLE_CALLBACK		typedef void(__stdcall *PSTABLE_UNICAST_IPADDRESS_TABLE_CALLBACK)(_In_ PVOID CallerContext, _In_ PMIB_UNICASTIPADDRESS_TABLE AddressTable)
+type	MIB_ANYCASTIPADDRESS_ROW,PMIB_ANYCASTIPADDRESS_ROW		typedef struct _MIB_ANYCASTIPADDRESS_ROW { SOCKADDR_INET Address; NET_LUID InterfaceLuid; NET_IFINDEX InterfaceIndex; SCOPE_ID ScopeId; } MIB_ANYCASTIPADDRESS_ROW, *PMIB_ANYCASTIPADDRESS_ROW
+type	MIB_ANYCASTIPADDRESS_TABLE,PMIB_ANYCASTIPADDRESS_TABLE		typedef struct _MIB_ANYCASTIPADDRESS_TABLE { ULONG NumEntries; MIB_ANYCASTIPADDRESS_ROW Table[1]; } MIB_ANYCASTIPADDRESS_TABLE, *PMIB_ANYCASTIPADDRESS_TABLE
+type	MIB_MULTICASTIPADDRESS_ROW,PMIB_MULTICASTIPADDRESS_ROW		typedef struct _MIB_MULTICASTIPADDRESS_ROW { SOCKADDR_INET Address; NET_IFINDEX InterfaceIndex; NET_LUID InterfaceLuid; SCOPE_ID ScopeId; } MIB_MULTICASTIPADDRESS_ROW, *PMIB_MULTICASTIPADDRESS_ROW
+type	MIB_MULTICASTIPADDRESS_TABLE,PMIB_MULTICASTIPADDRESS_TABLE		typedef struct _MIB_MULTICASTIPADDRESS_TABLE { ULONG NumEntries; MIB_MULTICASTIPADDRESS_ROW Table[1]; } MIB_MULTICASTIPADDRESS_TABLE, *PMIB_MULTICASTIPADDRESS_TABLE
+type	IP_ADDRESS_PREFIX,PIP_ADDRESS_PREFIX		typedef struct _IP_ADDRESS_PREFIX { SOCKADDR_INET Prefix; UINT8 PrefixLength; } IP_ADDRESS_PREFIX, *PIP_ADDRESS_PREFIX
+type	MIB_IPFORWARD_ROW2,PMIB_IPFORWARD_ROW2		typedef struct _MIB_IPFORWARD_ROW2 { NET_LUID InterfaceLuid; NET_IFINDEX InterfaceIndex; IP_ADDRESS_PREFIX DestinationPrefix; SOCKADDR_INET NextHop; UCHAR SitePrefixLength; ULONG ValidLifetime; ULONG PreferredLifetime; ULONG Metric; NL_ROUTE_PROTOCOL Protocol; BOOLEAN Loopback; BOOLEAN AutoconfigureAddress; BOOLEAN Publish; BOOLEAN Immortal; ULONG Age; NL_ROUTE_ORIGIN Origin; } MIB_IPFORWARD_ROW2, *PMIB_IPFORWARD_ROW2
+type	MIB_IPFORWARD_TABLE2,PMIB_IPFORWARD_TABLE2		typedef struct _MIB_IPFORWARD_TABLE2 { ULONG NumEntries; MIB_IPFORWARD_ROW2 Table[1]; } MIB_IPFORWARD_TABLE2, *PMIB_IPFORWARD_TABLE2
+type	PIPFORWARD_CHANGE_CALLBACK		typedef void(__stdcall *PIPFORWARD_CHANGE_CALLBACK)(_In_ PVOID CallerContext, _In_opt_ PMIB_IPFORWARD_ROW2 Row, _In_ MIB_NOTIFICATION_TYPE NotificationType)
+type	MIB_IPPATH_ROW,PMIB_IPPATH_ROW		typedef struct _MIB_IPPATH_ROW { SOCKADDR_INET Source; SOCKADDR_INET Destination; NET_LUID InterfaceLuid; NET_IFINDEX InterfaceIndex; SOCKADDR_INET CurrentNextHop; ULONG PathMtu; ULONG RttMean; ULONG RttDeviation; union { ULONG LastReachable; ULONG LastUnreachable; }; BOOLEAN IsReachable; ULONG64 LinkTransmitSpeed; ULONG64 LinkReceiveSpeed; } MIB_IPPATH_ROW, *PMIB_IPPATH_ROW
+type	MIB_IPPATH_TABLE,PMIB_IPPATH_TABLE		typedef struct _MIB_IPPATH_TABLE { ULONG NumEntries; MIB_IPPATH_ROW Table[1]; } MIB_IPPATH_TABLE, *PMIB_IPPATH_TABLE
+type	MIB_IPNET_ROW2,PMIB_IPNET_ROW2		typedef struct _MIB_IPNET_ROW2 { SOCKADDR_INET Address; NET_IFINDEX InterfaceIndex; NET_LUID InterfaceLuid; UCHAR PhysicalAddress[32]; ULONG PhysicalAddressLength; NL_NEIGHBOR_STATE State; union { struct { BOOLEAN IsRouter : 1; BOOLEAN IsUnreachable : 1; }; UCHAR Flags; }; union { ULONG LastReachable; ULONG LastUnreachable; } ReachabilityTime; } MIB_IPNET_ROW2, *PMIB_IPNET_ROW2
+type	MIB_IPNET_TABLE2,PMIB_IPNET_TABLE2		typedef struct _MIB_IPNET_TABLE2 { ULONG NumEntries; MIB_IPNET_ROW2 Table[1]; } MIB_IPNET_TABLE2, *PMIB_IPNET_TABLE2
+type	PTEREDO_PORT_CHANGE_CALLBACK		typedef void(__stdcall *PTEREDO_PORT_CHANGE_CALLBACK)(_In_ PVOID CallerContext, _In_ USHORT Port, _Inout_ MIB_NOTIFICATION_TYPE NotificationType)
+type	DNS_SETTINGS		typedef struct _DNS_SETTINGS { ULONG Version; ULONG64 Flags; PWSTR Hostname; PWSTR Domain; PWSTR SearchList; } DNS_SETTINGS
+type	DNS_INTERFACE_SETTINGS		typedef struct _DNS_INTERFACE_SETTINGS { ULONG Version; ULONG64 Flags; PWSTR Domain; PWSTR NameServer; PWSTR SearchList; ULONG RegistrationEnabled; ULONG RegisterAdapterName; ULONG EnableLLMNR; ULONG QueryAdapterName; PWSTR ProfileNameServer; } DNS_INTERFACE_SETTINGS
+type	PNETWORK_CONNECTIVITY_HINT_CHANGE_CALLBACK		typedef void(__stdcall *PNETWORK_CONNECTIVITY_HINT_CHANGE_CALLBACK)(_In_ PVOID CallerContext, _In_ NL_NETWORK_CONNECTIVITY_HINT ConnectivityHint)
+type	NET_FL_VIRTUAL_INTERFACE_ORIGIN		typedef enum _NET_FL_VIRTUAL_INTERFACE_ORIGIN { NetFlVirtualInterfaceOriginOid, NetFlVirtualInterfaceOriginApi, NetFlVirtualInterfaceOriginDefault, } NET_FL_VIRTUAL_INTERFACE_ORIGIN
+type	NET_FL_ISOLATION_MODE		typedef enum _NET_FL_ISOLATION_MODE { NetFlIsolationModeNone, NetFlIsolationModeVlan, NetFlIsolationModeVsid, } NET_FL_ISOLATION_MODE
+type	MIB_FL_VIRTUAL_INTERFACE_ROW,PMIB_FL_VIRTUAL_INTERFACE_ROW		typedef struct _MIB_FL_VIRTUAL_INTERFACE_ROW { ADDRESS_FAMILY Family; IF_LUID IfLuid; ULONG VirtualIfId; GUID CompartmentGuid; NET_FL_ISOLATION_MODE IsolationMode; NET_FL_VIRTUAL_INTERFACE_ORIGIN Origin; IF_LUID VirtualIfLuid; IF_INDEX VirtualIfIndex; BOOLEAN AllowLocalNd; ULONG AttachedFlsnpiClients; ULONG FlsnpiClientConfigErrors; ULONG64 FlsnpiClientInjectErrors; ULONG64 FlsnpiClientCloneErrors; ULONG64 InFlsnpiIndicatedPackets; ULONG64 InFlsnpiClientReturnedPackets; ULONG64 InFlsnpiClientSilentlyDroppedPackets; ULONG64 InFlsnpiClientDroppedPackets; ULONG64 InFlsnpiClientInjectedPackets; ULONG64 InFlsnpiClientClonedPackets; ULONG64 OutFlsnpiIndicatedPackets; ULONG64 OutFlsnpiClientReturnedPackets; ULONG64 OutFlsnpiClientDroppedPackets; ULONG64 OutFlsnpiClientSilentlyDroppedPackets; ULONG64 OutFlsnpiClientInjectedPackets; ULONG64 OutFlsnpiClientClonedPackets; ULONG64 OutFlsnpiClientClonedPacketsForNbSplit; } MIB_FL_VIRTUAL_INTERFACE_ROW, *PMIB_FL_VIRTUAL_INTERFACE_ROW
+type	MIB_FL_VIRTUAL_INTERFACE_TABLE,PMIB_FL_VIRTUAL_INTERFACE_TABLE		typedef struct _MIB_FL_VIRTUAL_INTERFACE_TABLE { ULONG NumEntries; MIB_FL_VIRTUAL_INTERFACE_ROW Table[1]; } MIB_FL_VIRTUAL_INTERFACE_TABLE, *PMIB_FL_VIRTUAL_INTERFACE_TABLE
+const	MIB_INVALID_TEREDO_PORT_NUMBER	0
+const	IF_NAMESIZE	256
+const	DNS_SETTINGS_VERSION1	1
+const	DNS_SETTINGS_VERSION2	2
+const	DNS_INTERFACE_SETTINGS_VERSION1	1
+const	DNS_INTERFACE_SETTINGS_VERSION2	2
+const	DNS_INTERFACE_SETTINGS_VERSION3	3
+const	DNS_INTERFACE_SETTINGS_VERSION4	4
+const	DNS_SETTING_IPV6	1
+const	DNS_SETTING_NAMESERVER	2
+const	DNS_SETTING_SEARCHLIST	4
+const	DNS_SETTING_REGISTRATION_ENABLED	8
+const	DNS_SETTING_REGISTER_ADAPTER_NAME	16
+const	DNS_SETTING_DOMAIN	32
+const	DNS_SETTING_HOSTNAME	64
+const	DNS_SETTINGS_ENABLE_LLMNR	128
+const	DNS_SETTINGS_QUERY_ADAPTER_NAME	256
+const	DNS_SETTING_PROFILE_NAMESERVER	512
+const	DNS_SETTING_DISABLE_UNCONSTRAINED_QUERIES	1024
+const	DNS_SETTING_SUPPLEMENTAL_SEARCH_LIST	2048
+const	DNS_SETTING_DOH	4096
+const	DNS_SETTING_DOH_PROFILE	8192
+const	DNS_SETTING_ENCRYPTED_DNS_ADAPTER_FLAGS	16384
+const	DNS_SETTING_DDR	32768
+const	DNS_SETTING_DOT	65536
+const	DNS_SETTING_DOT_PROFILE	131072
+const	DNS_ENABLE_DOH	1
+const	DNS_DOH_POLICY_NOT_CONFIGURED	4
+const	DNS_DOH_POLICY_DISABLE	8
+const	DNS_DOH_POLICY_AUTO	16
+const	DNS_DOH_POLICY_REQUIRED	32
+const	DNS_ENCRYPTION_POLICY_NOT_CONFIGURED	4
+const	DNS_ENCRYPTION_POLICY_DISABLE	8
+const	DNS_ENCRYPTION_POLICY_AUTO	16
+const	DNS_ENCRYPTION_POLICY_REQUIRED	32
+const	DNS_ENABLE_DDR	64
+const	DNS_ENABLE_DOT	128
+const	DNS_DOT_POLICY_BLOCK	256
+const	DNS_DOH_POLICY_BLOCK	512
+const	DNS_ENABLE_DNR	1024
+const	DNS_SERVER_PROPERTY_VERSION1	1
+const	DNS_DOH_SERVER_SETTINGS_ENABLE_AUTO	1
+const	DNS_DOH_SERVER_SETTINGS_ENABLE	2
+const	DNS_DOH_SERVER_SETTINGS_FALLBACK_TO_UDP	4
+const	DNS_DOH_AUTO_UPGRADE_SERVER	8
+const	DNS_DOH_SERVER_SETTINGS_ENABLE_DDR	16
+const	DNS_DOH_SERVER_SETTINGS_MAKE_DDR_NON_BLOCKING	32
+const	DNS_DOT_SERVER_SETTINGS_ENABLE	1
+const	DNS_DOT_SERVER_SETTINGS_FALLBACK_TO_UDP	2
+const	DNS_DOT_AUTO_UPGRADE_SERVER	4
+const	DNS_DOT_SERVER_SETTINGS_ENABLE_AUTO	8
+const	DNS_DOT_SERVER_SETTINGS_ENABLE_DDR	16
+const	DNS_DOT_SERVER_SETTINGS_MAKE_DDR_NON_BLOCKING	32
+const	DNS_DDR_ADAPTER_ENABLE_DOH	1
+const	DNS_DDR_ADAPTER_ENABLE	1
+const	DNS_DDR_ADAPTER_ENABLE_UDP_FALLBACK	2
+const	DNS_DDR_ADAPTER_MAKE_DDR_NON_BLOCKING	4
+const	MibParameterNotification	0
+const	MibAddInstance	1
+const	MibDeleteInstance	2
+const	MibInitialNotification	3
+const	MibIfEntryNormal	0
+const	MibIfEntryNormalWithoutStatistics	2
+const	MibIfTableNormal	0
+const	MibIfTableRaw	1
+const	MibIfTableNormalWithoutStatistics	2
+const	DnsServerInvalidProperty	0
+const	DnsServerDohProperty	1
+const	DnsServerDotProperty	2
+const	NetFlVirtualInterfaceOriginOid	0
+const	NetFlVirtualInterfaceOriginApi	1
+const	NetFlVirtualInterfaceOriginDefault	2
+const	NetFlIsolationModeNone	0
+const	NetFlIsolationModeVlan	1
+const	NetFlIsolationModeVsid	2

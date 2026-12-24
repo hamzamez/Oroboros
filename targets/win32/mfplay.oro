@@ -1,0 +1,41 @@
+// mfplay.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/mfplay.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/mfplay {
+    use windows/minwindef
+    use windows/windef
+    use windows/winnt
+    pub set MFP_CREATION_OPTIONS = 0..2^32-1
+    pub fn MFPCreateMediaPlayer(pwszURL ∈ Option(ptr), fStartPlayback ∈ minwindef.BOOL, creationOptions ∈ MFP_CREATION_OPTIONS, pCallback ∈ Option(ptr), hWnd ∈ Option(windef.HWND), ppMediaPlayer ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call MFPCreateMediaPlayer stdcall lib "mfplay" }
+    pub MFP_OPTION_NONE = 0
+    pub MFP_OPTION_FREE_THREADED_CALLBACK = 1
+    pub MFP_OPTION_NO_MMCSS = 2
+    pub MFP_OPTION_NO_REMOTE_DESKTOP_OPTIMIZATION = 4
+    pub MFP_MEDIAPLAYER_STATE_EMPTY = 0
+    pub MFP_MEDIAPLAYER_STATE_STOPPED = 1
+    pub MFP_MEDIAPLAYER_STATE_PLAYING = 2
+    pub MFP_MEDIAPLAYER_STATE_PAUSED = 3
+    pub MFP_MEDIAPLAYER_STATE_SHUTDOWN = 4
+    pub MFP_MEDIAITEM_IS_LIVE = 1
+    pub MFP_MEDIAITEM_CAN_SEEK = 2
+    pub MFP_MEDIAITEM_CAN_PAUSE = 4
+    pub MFP_MEDIAITEM_HAS_SLOW_SEEK = 8
+    pub MFP_CREDENTIAL_PROMPT = 1
+    pub MFP_CREDENTIAL_SAVE = 2
+    pub MFP_CREDENTIAL_DO_NOT_CACHE = 4
+    pub MFP_CREDENTIAL_CLEAR_TEXT = 8
+    pub MFP_CREDENTIAL_PROXY = 16
+    pub MFP_CREDENTIAL_LOGGED_ON_USER = 32
+    pub MFP_EVENT_TYPE_PLAY = 0
+    pub MFP_EVENT_TYPE_PAUSE = 1
+    pub MFP_EVENT_TYPE_STOP = 2
+    pub MFP_EVENT_TYPE_POSITION_SET = 3
+    pub MFP_EVENT_TYPE_RATE_SET = 4
+    pub MFP_EVENT_TYPE_MEDIAITEM_CREATED = 5
+    pub MFP_EVENT_TYPE_MEDIAITEM_SET = 6
+    pub MFP_EVENT_TYPE_FRAME_STEP = 7
+    pub MFP_EVENT_TYPE_MEDIAITEM_CLEARED = 8
+    pub MFP_EVENT_TYPE_MF = 9
+    pub MFP_EVENT_TYPE_ERROR = 10
+    pub MFP_EVENT_TYPE_PLAYBACK_ENDED = 11
+    pub MFP_EVENT_TYPE_ACQUIRE_USER_CREDENTIAL = 12
+}

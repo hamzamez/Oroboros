@@ -1,0 +1,17 @@
+fn	DdeSetQualityOfService	dll=user32 x86=12	BOOL __stdcall DdeSetQualityOfService(HWND hwndClient, const SECURITY_QUALITY_OF_SERVICE *pqosNew, PSECURITY_QUALITY_OF_SERVICE pqosPrev)
+fn	ImpersonateDdeClientWindow	dll=user32 x86=8	BOOL __stdcall ImpersonateDdeClientWindow(HWND hWndClient, HWND hWndServer)
+fn	PackDDElParam	dll=user32 x86=12	LPARAM __stdcall PackDDElParam(_In_ UINT msg, _In_ UINT_PTR uiLo, _In_ UINT_PTR uiHi)
+fn	UnpackDDElParam	dll=user32 x86=16	BOOL __stdcall UnpackDDElParam(_In_ UINT msg, _In_ LPARAM lParam, _Out_ PUINT_PTR puiLo, _Out_ PUINT_PTR puiHi)
+fn	FreeDDElParam	dll=user32 x86=8	BOOL __stdcall FreeDDElParam(_In_ UINT msg, _In_ LPARAM lParam)
+fn	ReuseDDElParam	dll=user32 x86=20	LPARAM __stdcall ReuseDDElParam(LPARAM lParam, UINT msgIn, UINT msgOut, UINT_PTR uiLo, UINT_PTR uiHi)
+const	WM_DDE_FIRST	992
+const	WM_DDE_INITIATE	992
+const	WM_DDE_TERMINATE	993
+const	WM_DDE_ADVISE	994
+const	WM_DDE_UNADVISE	995
+const	WM_DDE_ACK	996
+const	WM_DDE_DATA	997
+const	WM_DDE_REQUEST	998
+const	WM_DDE_POKE	999
+const	WM_DDE_EXECUTE	1000
+const	WM_DDE_LAST	1000

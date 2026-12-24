@@ -1,0 +1,3 @@
+fn	HasExpandedResources	dll=api-ms-win-gaming-expandedresources-l1-1-0 x86=4	HRESULT __stdcall HasExpandedResources(_Out_ BOOL *hasExpandedResources)
+fn	GetExpandedResourceExclusiveCpuCount	dll=api-ms-win-gaming-expandedresources-l1-1-0 x86=4	HRESULT __stdcall GetExpandedResourceExclusiveCpuCount(_Out_ ULONG *exclusiveCpuCount)
+fn	ReleaseExclusiveCpuSets	dll=api-ms-win-gaming-expandedresources-l1-1-0 x86=0	HRESULT __stdcall ReleaseExclusiveCpuSets()

@@ -1,0 +1,16 @@
+// d3d12.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/d3d12.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/d3d12 {
+    use windows/basetsd
+    use windows/d3dcommon
+    use windows/guiddef
+    use windows/minwindef
+    pub set D3D12_ROOT_SIGNATURE_DESC = record { NumParameters ∈ minwindef.UINT, pParameters ∈ basetsd.ULONG_PTR, NumStaticSamplers ∈ minwindef.UINT, pStaticSamplers ∈ basetsd.ULONG_PTR, Flags ∈ D3D12_ROOT_SIGNATURE_FLAGS }
+    repr D3D12_ROOT_SIGNATURE_DESC c(NumParameters, pParameters, NumStaticSamplers, pStaticSamplers, Flags)
+    pub set D3D12_ROOT_SIGNATURE_FLAGS = -2^31..2^31-1
+    pub set D3D_ROOT_SIGNATURE_VERSION = -2^31..2^31-1
+}
+// left out, D3D12_ROOT_SIGNATURE_DESC: it holds an address, and a program has none to give: D3D12SerializeRootSignature
+// left out, D3D12_VERSIONED_ROOT_SIGNATURE_DESC: it holds a union no one member of which says it whole: D3D12SerializeVersionedRootSignature
+// left out, a pointer whose direction the header does not say: D3D12CreateDevice, D3D12EnableExperimentalFeatures, D3D12GetDebugInterface, D3D12GetInterface
+// left out, an address answered through a pointer: D3D12CreateRootSignatureDeserializer, D3D12CreateVersionedRootSignatureDeserializer

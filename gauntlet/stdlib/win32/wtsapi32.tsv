@@ -1,0 +1,230 @@
+fn	WTSStopRemoteControlSession	dll=wtsapi32 x86=4	BOOL __stdcall WTSStopRemoteControlSession(ULONG LogonId)
+fn	WTSStartRemoteControlSessionW	dll=wtsapi32 x86=16	BOOL __stdcall WTSStartRemoteControlSessionW(_In_ LPWSTR pTargetServerName, ULONG TargetLogonId, BYTE HotkeyVk, USHORT HotkeyModifiers)
+fn	WTSStartRemoteControlSessionA	dll=wtsapi32 x86=16	BOOL __stdcall WTSStartRemoteControlSessionA(_In_ LPSTR pTargetServerName, ULONG TargetLogonId, BYTE HotkeyVk, USHORT HotkeyModifiers)
+fn	WTSConnectSessionA	dll=wtsapi32 x86=16	BOOL __stdcall WTSConnectSessionA(ULONG LogonId, ULONG TargetLogonId, _In_ PSTR pPassword, BOOL bWait)
+fn	WTSConnectSessionW	dll=wtsapi32 x86=16	BOOL __stdcall WTSConnectSessionW(ULONG LogonId, ULONG TargetLogonId, _In_ PWSTR pPassword, BOOL bWait)
+fn	WTSEnumerateServersW	dll=wtsapi32 x86=20	BOOL __stdcall WTSEnumerateServersW(_In_ LPWSTR pDomainName, DWORD Reserved, DWORD Version, PWTS_SERVER_INFOW *ppServerInfo, _Out_ DWORD *pCount)
+fn	WTSEnumerateServersA	dll=wtsapi32 x86=20	BOOL __stdcall WTSEnumerateServersA(_In_ LPSTR pDomainName, DWORD Reserved, DWORD Version, PWTS_SERVER_INFOA *ppServerInfo, _Out_ DWORD *pCount)
+fn	WTSOpenServerW	dll=wtsapi32 x86=4	HANDLE __stdcall WTSOpenServerW(_In_ LPWSTR pServerName)
+fn	WTSOpenServerA	dll=wtsapi32 x86=4	HANDLE __stdcall WTSOpenServerA(_In_ LPSTR pServerName)
+fn	WTSOpenServerExW	dll=wtsapi32 x86=4	HANDLE __stdcall WTSOpenServerExW(_In_ LPWSTR pServerName)
+fn	WTSOpenServerExA	dll=wtsapi32 x86=4	HANDLE __stdcall WTSOpenServerExA(_In_ LPSTR pServerName)
+fn	WTSCloseServer	dll=wtsapi32 x86=4	void __stdcall WTSCloseServer(HANDLE hServer)
+fn	WTSEnumerateSessionsW	dll=wtsapi32 x86=20	BOOL __stdcall WTSEnumerateSessionsW(HANDLE hServer, DWORD Reserved, DWORD Version, PWTS_SESSION_INFOW *ppSessionInfo, _Out_ DWORD *pCount)
+fn	WTSEnumerateSessionsA	dll=wtsapi32 x86=20	BOOL __stdcall WTSEnumerateSessionsA(HANDLE hServer, DWORD Reserved, DWORD Version, PWTS_SESSION_INFOA *ppSessionInfo, _Out_ DWORD *pCount)
+fn	WTSEnumerateSessionsExW	dll=wtsapi32 x86=20	BOOL __stdcall WTSEnumerateSessionsExW(_In_ HANDLE hServer, _Inout_ DWORD *pLevel, _In_ DWORD Filter, PWTS_SESSION_INFO_1W *ppSessionInfo, _Out_ DWORD *pCount)
+fn	WTSEnumerateSessionsExA	dll=wtsapi32 x86=20	BOOL __stdcall WTSEnumerateSessionsExA(_In_ HANDLE hServer, _Inout_ DWORD *pLevel, _In_ DWORD Filter, PWTS_SESSION_INFO_1A *ppSessionInfo, _Out_ DWORD *pCount)
+fn	WTSEnumerateProcessesW	dll=wtsapi32 x86=20	BOOL __stdcall WTSEnumerateProcessesW(HANDLE hServer, DWORD Reserved, DWORD Version, PWTS_PROCESS_INFOW *ppProcessInfo, DWORD *pCount)
+fn	WTSEnumerateProcessesA	dll=wtsapi32 x86=20	BOOL __stdcall WTSEnumerateProcessesA(HANDLE hServer, DWORD Reserved, DWORD Version, PWTS_PROCESS_INFOA *ppProcessInfo, DWORD *pCount)
+fn	WTSTerminateProcess	dll=wtsapi32 x86=12	BOOL __stdcall WTSTerminateProcess(HANDLE hServer, DWORD ProcessId, DWORD ExitCode)
+fn	WTSQuerySessionInformationW	dll=wtsapi32 x86=20	BOOL __stdcall WTSQuerySessionInformationW(HANDLE hServer, DWORD SessionId, WTS_INFO_CLASS WTSInfoClass, LPWSTR *ppBuffer, _Out_ DWORD *pBytesReturned)
+fn	WTSQuerySessionInformationA	dll=wtsapi32 x86=20	BOOL __stdcall WTSQuerySessionInformationA(HANDLE hServer, DWORD SessionId, WTS_INFO_CLASS WTSInfoClass, LPSTR *ppBuffer, _Out_ DWORD *pBytesReturned)
+fn	WTSQueryUserConfigW	dll=wtsapi32 x86=20	BOOL __stdcall WTSQueryUserConfigW(_In_ LPWSTR pServerName, _In_ LPWSTR pUserName, WTS_CONFIG_CLASS WTSConfigClass, LPWSTR *ppBuffer, _Out_ DWORD *pBytesReturned)
+fn	WTSQueryUserConfigA	dll=wtsapi32 x86=20	BOOL __stdcall WTSQueryUserConfigA(_In_ LPSTR pServerName, _In_ LPSTR pUserName, WTS_CONFIG_CLASS WTSConfigClass, LPSTR *ppBuffer, _Out_ DWORD *pBytesReturned)
+fn	WTSSetUserConfigW	dll=wtsapi32 x86=20	BOOL __stdcall WTSSetUserConfigW(_In_ LPWSTR pServerName, _In_ LPWSTR pUserName, WTS_CONFIG_CLASS WTSConfigClass, _In_reads_bytes_(DataLength) LPWSTR pBuffer, DWORD DataLength)
+fn	WTSSetUserConfigA	dll=wtsapi32 x86=20	BOOL __stdcall WTSSetUserConfigA(_In_ LPSTR pServerName, _In_ LPSTR pUserName, WTS_CONFIG_CLASS WTSConfigClass, _In_reads_bytes_(DataLength) LPSTR pBuffer, DWORD DataLength)
+fn	WTSSendMessageW	dll=wtsapi32 x86=40	BOOL __stdcall WTSSendMessageW(HANDLE hServer, DWORD SessionId, _In_reads_bytes_(TitleLength) LPWSTR pTitle, DWORD TitleLength, _In_reads_bytes_(MessageLength) LPWSTR pMessage, DWORD MessageLength, DWORD Style, DWORD Timeout, _Out_ DWORD *pResponse, BOOL bWait)
+fn	WTSSendMessageA	dll=wtsapi32 x86=40	BOOL __stdcall WTSSendMessageA(HANDLE hServer, DWORD SessionId, _In_reads_bytes_(TitleLength) LPSTR pTitle, DWORD TitleLength, _In_reads_bytes_(MessageLength) LPSTR pMessage, DWORD MessageLength, DWORD Style, DWORD Timeout, _Out_ DWORD *pResponse, BOOL bWait)
+fn	WTSDisconnectSession	dll=wtsapi32 x86=12	BOOL __stdcall WTSDisconnectSession(HANDLE hServer, DWORD SessionId, BOOL bWait)
+fn	WTSLogoffSession	dll=wtsapi32 x86=12	BOOL __stdcall WTSLogoffSession(HANDLE hServer, DWORD SessionId, BOOL bWait)
+fn	WTSShutdownSystem	dll=wtsapi32 x86=8	BOOL __stdcall WTSShutdownSystem(HANDLE hServer, DWORD ShutdownFlag)
+fn	WTSWaitSystemEvent	dll=wtsapi32 x86=12	BOOL __stdcall WTSWaitSystemEvent(HANDLE hServer, DWORD EventMask, DWORD *pEventFlags)
+fn	WTSVirtualChannelOpen	dll=wtsapi32 x86=12	HANDLE __stdcall WTSVirtualChannelOpen(HANDLE hServer, DWORD SessionId, _In_ LPSTR pVirtualName)
+fn	WTSVirtualChannelOpenEx	dll=wtsapi32 x86=12	HANDLE __stdcall WTSVirtualChannelOpenEx(DWORD SessionId, _In_ LPSTR pVirtualName, DWORD flags)
+fn	WTSVirtualChannelClose	dll=wtsapi32 x86=4	BOOL __stdcall WTSVirtualChannelClose(HANDLE hChannelHandle)
+fn	WTSVirtualChannelRead	dll=wtsapi32 x86=20	BOOL __stdcall WTSVirtualChannelRead(HANDLE hChannelHandle, ULONG TimeOut, _Out_writes_bytes_to_(BufferSize, *pBytesRead) PCHAR Buffer, ULONG BufferSize, _Out_ PULONG pBytesRead)
+fn	WTSVirtualChannelWrite	dll=wtsapi32 x86=16	BOOL __stdcall WTSVirtualChannelWrite(HANDLE hChannelHandle, _In_reads_bytes_(Length) PCHAR Buffer, ULONG Length, _Out_ PULONG pBytesWritten)
+fn	WTSVirtualChannelPurgeInput	dll=wtsapi32 x86=4	BOOL __stdcall WTSVirtualChannelPurgeInput(HANDLE hChannelHandle)
+fn	WTSVirtualChannelPurgeOutput	dll=wtsapi32 x86=4	BOOL __stdcall WTSVirtualChannelPurgeOutput(HANDLE hChannelHandle)
+fn	WTSVirtualChannelQuery	dll=wtsapi32 x86=16	BOOL __stdcall WTSVirtualChannelQuery(HANDLE hChannelHandle, WTS_VIRTUAL_CLASS, PVOID *ppBuffer, DWORD *pBytesReturned)
+fn	WTSFreeMemory	dll=wtsapi32 x86=4	void __stdcall WTSFreeMemory(PVOID pMemory)
+fn	WTSRegisterSessionNotification	dll=wtsapi32 x86=8	BOOL __stdcall WTSRegisterSessionNotification(HWND hWnd, DWORD dwFlags)
+fn	WTSUnRegisterSessionNotification	dll=wtsapi32 x86=4	BOOL __stdcall WTSUnRegisterSessionNotification(HWND hWnd)
+fn	WTSRegisterSessionNotificationEx	x86=12 no=it is in several DLLs, winsta.dll and wtsapi32.dll	BOOL __stdcall WTSRegisterSessionNotificationEx(HANDLE hServer, HWND hWnd, DWORD dwFlags)
+fn	WTSUnRegisterSessionNotificationEx	x86=8 no=it is in several DLLs, winsta.dll and wtsapi32.dll	BOOL __stdcall WTSUnRegisterSessionNotificationEx(HANDLE hServer, HWND hWnd)
+fn	WTSQueryUserToken	dll=wtsapi32 x86=8	BOOL __stdcall WTSQueryUserToken(ULONG SessionId, PHANDLE phToken)
+fn	WTSFreeMemoryExW	dll=wtsapi32 x86=12	BOOL __stdcall WTSFreeMemoryExW(_In_ WTS_TYPE_CLASS WTSTypeClass, _In_ PVOID pMemory, _In_ ULONG NumberOfEntries)
+fn	WTSFreeMemoryExA	dll=wtsapi32 x86=12	BOOL __stdcall WTSFreeMemoryExA(_In_ WTS_TYPE_CLASS WTSTypeClass, _In_ PVOID pMemory, _In_ ULONG NumberOfEntries)
+fn	WTSEnumerateProcessesExW	dll=wtsapi32 x86=20	BOOL __stdcall WTSEnumerateProcessesExW(_In_ HANDLE hServer, _Inout_ DWORD *pLevel, _In_ DWORD SessionId, _Out_ LPWSTR *ppProcessInfo, _Out_ DWORD *pCount)
+fn	WTSEnumerateProcessesExA	dll=wtsapi32 x86=20	BOOL __stdcall WTSEnumerateProcessesExA(_In_ HANDLE hServer, _Inout_ DWORD *pLevel, _In_ DWORD SessionId, _Out_ LPSTR *ppProcessInfo, _Out_ DWORD *pCount)
+fn	WTSEnumerateListenersW	dll=wtsapi32 x86=20	BOOL __stdcall WTSEnumerateListenersW(_In_ HANDLE hServer, _In_ PVOID pReserved, _In_ DWORD Reserved, _Out_writes_opt_(*pCount) PWTSLISTENERNAMEW pListeners, _Inout_ DWORD *pCount)
+fn	WTSEnumerateListenersA	dll=wtsapi32 x86=20	BOOL __stdcall WTSEnumerateListenersA(_In_ HANDLE hServer, _In_ PVOID pReserved, _In_ DWORD Reserved, _Out_writes_opt_(*pCount) PWTSLISTENERNAMEA pListeners, _Inout_ DWORD *pCount)
+fn	WTSQueryListenerConfigW	dll=wtsapi32 x86=20	BOOL __stdcall WTSQueryListenerConfigW(_In_ HANDLE hServer, _In_ PVOID pReserved, _In_ DWORD Reserved, _In_ LPWSTR pListenerName, _Out_ PWTSLISTENERCONFIGW pBuffer)
+fn	WTSQueryListenerConfigA	dll=wtsapi32 x86=20	BOOL __stdcall WTSQueryListenerConfigA(_In_ HANDLE hServer, _In_ PVOID pReserved, _In_ DWORD Reserved, _In_ LPSTR pListenerName, _Out_ PWTSLISTENERCONFIGA pBuffer)
+fn	WTSCreateListenerW	dll=wtsapi32 x86=24	BOOL __stdcall WTSCreateListenerW(_In_ HANDLE hServer, _In_ PVOID pReserved, _In_ DWORD Reserved, _In_ LPWSTR pListenerName, _In_ PWTSLISTENERCONFIGW pBuffer, _In_ DWORD flag)
+fn	WTSCreateListenerA	dll=wtsapi32 x86=24	BOOL __stdcall WTSCreateListenerA(_In_ HANDLE hServer, _In_ PVOID pReserved, _In_ DWORD Reserved, _In_ LPSTR pListenerName, _In_ PWTSLISTENERCONFIGA pBuffer, _In_ DWORD flag)
+fn	WTSSetListenerSecurityW	dll=wtsapi32 x86=24	BOOL __stdcall WTSSetListenerSecurityW(_In_ HANDLE hServer, _In_ PVOID pReserved, _In_ DWORD Reserved, _In_ LPWSTR pListenerName, _In_ SECURITY_INFORMATION SecurityInformation, _In_ PSECURITY_DESCRIPTOR pSecurityDescriptor)
+fn	WTSSetListenerSecurityA	dll=wtsapi32 x86=24	BOOL __stdcall WTSSetListenerSecurityA(_In_ HANDLE hServer, _In_ PVOID pReserved, _In_ DWORD Reserved, _In_ LPSTR pListenerName, _In_ SECURITY_INFORMATION SecurityInformation, _In_ PSECURITY_DESCRIPTOR pSecurityDescriptor)
+fn	WTSGetListenerSecurityW	dll=wtsapi32 x86=32	BOOL __stdcall WTSGetListenerSecurityW(_In_ HANDLE hServer, _In_ PVOID pReserved, _In_ DWORD Reserved, _In_ LPWSTR pListenerName, _In_ SECURITY_INFORMATION SecurityInformation, _Out_opt_ PSECURITY_DESCRIPTOR pSecurityDescriptor, _In_ DWORD nLength, _Out_ LPDWORD lpnLengthNeeded)
+fn	WTSGetListenerSecurityA	dll=wtsapi32 x86=32	BOOL __stdcall WTSGetListenerSecurityA(_In_ HANDLE hServer, _In_ PVOID pReserved, _In_ DWORD Reserved, _In_ LPSTR pListenerName, _In_ SECURITY_INFORMATION SecurityInformation, _Out_opt_ PSECURITY_DESCRIPTOR pSecurityDescriptor, _In_ DWORD nLength, _Out_ LPDWORD lpnLengthNeeded)
+fn	WTSCloudAuthOpen	dll=wtsapi32 x86=4	WTS_CLOUD_AUTH_HANDLE __stdcall WTSCloudAuthOpen(_In_ const GUID *activityId)
+fn	WTSCloudAuthClose	dll=wtsapi32 x86=4	void __stdcall WTSCloudAuthClose(_In_ WTS_CLOUD_AUTH_HANDLE cloudAuthHandle)
+fn	WTSCloudAuthGetServerNonce	dll=wtsapi32 x86=8	BOOL __stdcall WTSCloudAuthGetServerNonce(_In_ WTS_CLOUD_AUTH_HANDLE cloudAuthHandle, PWSTR *serverNonce)
+fn	WTSCloudAuthConvertAssertionToSerializedUserCredential	dll=wtsapi32 x86=20	BOOL __stdcall WTSCloudAuthConvertAssertionToSerializedUserCredential(_In_ WTS_CLOUD_AUTH_HANDLE cloudAuthHandle, _In_reads_bytes_(assertionLength) PCSTR assertion, _In_ ULONG assertionLength, _In_z_ PCWSTR resourceId, _Out_ WTS_SERIALIZED_USER_CREDENTIAL **userCredential)
+fn	WTSCloudAuthNetworkLogonWithSerializedCredential	dll=wtsapi32 x86=12	BOOL __stdcall WTSCloudAuthNetworkLogonWithSerializedCredential(_In_ WTS_CLOUD_AUTH_HANDLE cloudAuthHandle, _In_ WTS_SERIALIZED_USER_CREDENTIAL *userCredential, _Out_ HANDLE *token)
+fn	WTSCloudAuthDuplicateSerializedUserCredential	dll=wtsapi32 x86=8	BOOL __stdcall WTSCloudAuthDuplicateSerializedUserCredential(_In_ const WTS_SERIALIZED_USER_CREDENTIAL *userCredential, _Out_ WTS_SERIALIZED_USER_CREDENTIAL **duplicatedUserCredential)
+fn	WTSEnableChildSessions	dll=wtsapi32 x86=4	BOOL WTSEnableChildSessions(BOOL bEnable)
+fn	WTSIsChildSessionsEnabled	dll=wtsapi32 x86=4	BOOL WTSIsChildSessionsEnabled(_Out_ PBOOL pbEnabled)
+fn	WTSGetChildSessionId	dll=wtsapi32 x86=4	BOOL WTSGetChildSessionId(_Out_ PULONG pSessionId)
+fn	WTSActiveSessionExists	dll=wtsapi32 x86=4	BOOL __stdcall WTSActiveSessionExists(_Out_ PBOOL pbActiveSessionExists)
+type	WTS_CONNECTSTATE_CLASS		typedef enum _WTS_CONNECTSTATE_CLASS { WTSActive, WTSConnected, WTSConnectQuery, WTSShadow, WTSDisconnected, WTSIdle, WTSListen, WTSReset, WTSDown, WTSInit, } WTS_CONNECTSTATE_CLASS
+type	WTS_SERVER_INFOW,PWTS_SERVER_INFOW		typedef struct _WTS_SERVER_INFOW { LPWSTR pServerName; } WTS_SERVER_INFOW, *PWTS_SERVER_INFOW
+type	WTS_SERVER_INFOA,PWTS_SERVER_INFOA		typedef struct _WTS_SERVER_INFOA { LPSTR pServerName; } WTS_SERVER_INFOA, *PWTS_SERVER_INFOA
+type	WTS_SESSION_INFOW,PWTS_SESSION_INFOW		typedef struct _WTS_SESSION_INFOW { DWORD SessionId; LPWSTR pWinStationName; WTS_CONNECTSTATE_CLASS State; } WTS_SESSION_INFOW, *PWTS_SESSION_INFOW
+type	WTS_SESSION_INFOA,PWTS_SESSION_INFOA		typedef struct _WTS_SESSION_INFOA { DWORD SessionId; LPSTR pWinStationName; WTS_CONNECTSTATE_CLASS State; } WTS_SESSION_INFOA, *PWTS_SESSION_INFOA
+type	WTS_SESSION_INFO_1W,PWTS_SESSION_INFO_1W		typedef struct _WTS_SESSION_INFO_1W { DWORD ExecEnvId; WTS_CONNECTSTATE_CLASS State; DWORD SessionId; LPWSTR pSessionName; LPWSTR pHostName; LPWSTR pUserName; LPWSTR pDomainName; LPWSTR pFarmName; } WTS_SESSION_INFO_1W, *PWTS_SESSION_INFO_1W
+type	WTS_SESSION_INFO_1A,PWTS_SESSION_INFO_1A		typedef struct _WTS_SESSION_INFO_1A { DWORD ExecEnvId; WTS_CONNECTSTATE_CLASS State; DWORD SessionId; LPSTR pSessionName; LPSTR pHostName; LPSTR pUserName; LPSTR pDomainName; LPSTR pFarmName; } WTS_SESSION_INFO_1A, *PWTS_SESSION_INFO_1A
+type	WTS_PROCESS_INFOW,PWTS_PROCESS_INFOW		typedef struct _WTS_PROCESS_INFOW { DWORD SessionId; DWORD ProcessId; LPWSTR pProcessName; PSID pUserSid; } WTS_PROCESS_INFOW, *PWTS_PROCESS_INFOW
+type	WTS_PROCESS_INFOA,PWTS_PROCESS_INFOA		typedef struct _WTS_PROCESS_INFOA { DWORD SessionId; DWORD ProcessId; LPSTR pProcessName; PSID pUserSid; } WTS_PROCESS_INFOA, *PWTS_PROCESS_INFOA
+type	WTS_INFO_CLASS		typedef enum _WTS_INFO_CLASS { WTSInitialProgram, WTSApplicationName, WTSWorkingDirectory, WTSOEMId, WTSSessionId, WTSUserName, WTSWinStationName, WTSDomainName, WTSConnectState, WTSClientBuildNumber, WTSClientName, WTSClientDirectory, WTSClientProductId, WTSClientHardwareId, WTSClientAddress, WTSClientDisplay, WTSClientProtocolType, WTSIdleTime, WTSLogonTime, WTSIncomingBytes, WTSOutgoingBytes, WTSIncomingFrames, WTSOutgoingFrames, WTSClientInfo, WTSSessionInfo, WTSSessionInfoEx, WTSConfigInfo, WTSValidationInfo, WTSSessionAddressV4, WTSIsRemoteSession, WTSSessionActivityId, WTSCapabilityCheck } WTS_INFO_CLASS
+type	WTS_CONFIG_CLASS		typedef enum _WTS_CONFIG_CLASS { WTSUserConfigInitialProgram, WTSUserConfigWorkingDirectory, WTSUserConfigfInheritInitialProgram, WTSUserConfigfAllowLogonTerminalServer, WTSUserConfigTimeoutSettingsConnections, WTSUserConfigTimeoutSettingsDisconnections, WTSUserConfigTimeoutSettingsIdle, WTSUserConfigfDeviceClientDrives, WTSUserConfigfDeviceClientPrinters, WTSUserConfigfDeviceClientDefaultPrinter, WTSUserConfigBrokenTimeoutSettings, WTSUserConfigReconnectSettings, WTSUserConfigModemCallbackSettings, WTSUserConfigModemCallbackPhoneNumber, WTSUserConfigShadowingSettings, WTSUserConfigTerminalServerProfilePath, WTSUserConfigTerminalServerHomeDir, WTSUserConfigTerminalServerHomeDirDrive, WTSUserConfigfTerminalServerRemoteHomeDir, WTSUserConfigUser, } WTS_CONFIG_CLASS
+type	WTS_VIRTUAL_CLASS		typedef enum _WTS_VIRTUAL_CLASS { WTSVirtualClientData, WTSVirtualFileHandle } WTS_VIRTUAL_CLASS
+type	WTS_TYPE_CLASS		typedef enum _WTS_TYPE_CLASS { WTSTypeProcessInfoLevel0, WTSTypeProcessInfoLevel1, WTSTypeSessionInfoLevel1, WTSTypeCloudAuthServerNonce, WTSTypeSerializedUserCredential } WTS_TYPE_CLASS
+type	WTSLISTENERNAMEW		typedef WCHAR WTSLISTENERNAMEW[32 + 1]
+type	PWTSLISTENERNAMEW		typedef WTSLISTENERNAMEW *PWTSLISTENERNAMEW
+type	WTSLISTENERNAMEA		typedef CHAR WTSLISTENERNAMEA[32 + 1]
+type	PWTSLISTENERNAMEA		typedef WTSLISTENERNAMEA *PWTSLISTENERNAMEA
+type	WTSLISTENERCONFIGW,PWTSLISTENERCONFIGW		typedef struct _WTSLISTENERCONFIGW { ULONG version; ULONG fEnableListener; ULONG MaxConnectionCount; ULONG fPromptForPassword; ULONG fInheritColorDepth; ULONG ColorDepth; ULONG fInheritBrokenTimeoutSettings; ULONG BrokenTimeoutSettings; ULONG fDisablePrinterRedirection; ULONG fDisableDriveRedirection; ULONG fDisableComPortRedirection; ULONG fDisableLPTPortRedirection; ULONG fDisableClipboardRedirection; ULONG fDisableAudioRedirection; ULONG fDisablePNPRedirection; ULONG fDisableDefaultMainClientPrinter; ULONG LanAdapter; ULONG PortNumber; ULONG fInheritShadowSettings; ULONG ShadowSettings; ULONG TimeoutSettingsConnection; ULONG TimeoutSettingsDisconnection; ULONG TimeoutSettingsIdle; ULONG SecurityLayer; ULONG MinEncryptionLevel; ULONG UserAuthentication; WCHAR Comment[60 + 1]; WCHAR LogonUserName[20 + 1]; WCHAR LogonDomain[17 + 1]; WCHAR WorkDirectory[260 + 1]; WCHAR InitialProgram[260 + 1]; } WTSLISTENERCONFIGW, *PWTSLISTENERCONFIGW
+type	WTSLISTENERCONFIGA,PWTSLISTENERCONFIGA		typedef struct _WTSLISTENERCONFIGA { ULONG version; ULONG fEnableListener; ULONG MaxConnectionCount; ULONG fPromptForPassword; ULONG fInheritColorDepth; ULONG ColorDepth; ULONG fInheritBrokenTimeoutSettings; ULONG BrokenTimeoutSettings; ULONG fDisablePrinterRedirection; ULONG fDisableDriveRedirection; ULONG fDisableComPortRedirection; ULONG fDisableLPTPortRedirection; ULONG fDisableClipboardRedirection; ULONG fDisableAudioRedirection; ULONG fDisablePNPRedirection; ULONG fDisableDefaultMainClientPrinter; ULONG LanAdapter; ULONG PortNumber; ULONG fInheritShadowSettings; ULONG ShadowSettings; ULONG TimeoutSettingsConnection; ULONG TimeoutSettingsDisconnection; ULONG TimeoutSettingsIdle; ULONG SecurityLayer; ULONG MinEncryptionLevel; ULONG UserAuthentication; CHAR Comment[60 + 1]; CHAR LogonUserName[20 + 1]; CHAR LogonDomain[17 + 1]; CHAR WorkDirectory[260 + 1]; CHAR InitialProgram[260 + 1]; } WTSLISTENERCONFIGA, *PWTSLISTENERCONFIGA
+type	struct WTS_CLOUD_AUTH_HANDLE__		struct WTS_CLOUD_AUTH_HANDLE__ { int unused; }
+type	WTS_CLOUD_AUTH_HANDLE		typedef struct WTS_CLOUD_AUTH_HANDLE__ *WTS_CLOUD_AUTH_HANDLE
+type	WTS_SERIALIZED_USER_CREDENTIAL,PWTS_SERIALIZED_USER_CREDENTIAL,WRDS_SERIALIZED_USER_CREDENTIAL,PWRDS_SERIALIZED_USER_CREDENTIAL		typedef struct _WTS_SERIALIZED_USER_CREDENTIAL { ULONG SerializationLength; BYTE *Serialization; } WTS_SERIALIZED_USER_CREDENTIAL, *PWTS_SERIALIZED_USER_CREDENTIAL, WRDS_SERIALIZED_USER_CREDENTIAL, *PWRDS_SERIALIZED_USER_CREDENTIAL
+const	WTS_CURRENT_SESSION	4294967295
+const	WTS_ANY_SESSION	4294967294
+const	IDASYNC	32001
+const	USERNAME_LENGTH	20
+const	CLIENTNAME_LENGTH	20
+const	CLIENTADDRESS_LENGTH	30
+const	WTS_WSD_LOGOFF	1
+const	WTS_WSD_SHUTDOWN	2
+const	WTS_WSD_REBOOT	4
+const	WTS_WSD_POWEROFF	8
+const	WTS_WSD_FASTREBOOT	16
+const	MAX_ELAPSED_TIME_LENGTH	15
+const	MAX_DATE_TIME_LENGTH	56
+const	WINSTATIONNAME_LENGTH	32
+const	DOMAIN_LENGTH	17
+const	WTS_DRIVE_LENGTH	3
+const	WTS_LISTENER_NAME_LENGTH	32
+const	WTS_COMMENT_LENGTH	60
+const	WTS_LISTENER_CREATE	1
+const	WTS_LISTENER_UPDATE	16
+const	WTS_SECURITY_QUERY_INFORMATION	1
+const	WTS_SECURITY_SET_INFORMATION	2
+const	WTS_SECURITY_RESET	4
+const	WTS_SECURITY_VIRTUAL_CHANNELS	8
+const	WTS_SECURITY_REMOTE_CONTROL	16
+const	WTS_SECURITY_LOGON	32
+const	WTS_SECURITY_LOGOFF	64
+const	WTS_SECURITY_MESSAGE	128
+const	WTS_SECURITY_CONNECT	256
+const	WTS_SECURITY_DISCONNECT	512
+const	WTS_SECURITY_GUEST_ACCESS	32
+const	WTS_SECURITY_CURRENT_GUEST_ACCESS	72
+const	WTS_SECURITY_USER_ACCESS	329
+const	WTS_SECURITY_ALL_ACCESS	983999
+const	WTS_PROTOCOL_TYPE_CONSOLE	0
+const	WTS_PROTOCOL_TYPE_ICA	1
+const	WTS_PROTOCOL_TYPE_RDP	2
+const	WTS_SESSIONSTATE_UNKNOWN	4294967295
+const	WTS_SESSIONSTATE_LOCK	0
+const	WTS_SESSIONSTATE_UNLOCK	1
+const	PRODUCTINFO_COMPANYNAME_LENGTH	256
+const	PRODUCTINFO_PRODUCTID_LENGTH	4
+const	VALIDATIONINFORMATION_LICENSE_LENGTH	16384
+const	VALIDATIONINFORMATION_HARDWAREID_LENGTH	20
+const	WTS_EVENT_NONE	0
+const	WTS_EVENT_CREATE	1
+const	WTS_EVENT_DELETE	2
+const	WTS_EVENT_RENAME	4
+const	WTS_EVENT_CONNECT	8
+const	WTS_EVENT_DISCONNECT	16
+const	WTS_EVENT_LOGON	32
+const	WTS_EVENT_LOGOFF	64
+const	WTS_EVENT_STATECHANGE	128
+const	WTS_EVENT_LICENSE	256
+const	WTS_EVENT_ALL	2147483647
+const	WTS_EVENT_FLUSH	2147483648
+const	REMOTECONTROL_KBDSHIFT_HOTKEY	1
+const	REMOTECONTROL_KBDCTRL_HOTKEY	2
+const	REMOTECONTROL_KBDALT_HOTKEY	4
+const	WTS_CHANNEL_OPTION_DYNAMIC	1
+const	WTS_CHANNEL_OPTION_DYNAMIC_PRI_LOW	0
+const	WTS_CHANNEL_OPTION_DYNAMIC_PRI_MED	2
+const	WTS_CHANNEL_OPTION_DYNAMIC_PRI_HIGH	4
+const	WTS_CHANNEL_OPTION_DYNAMIC_PRI_REAL	6
+const	WTS_CHANNEL_OPTION_DYNAMIC_NO_COMPRESS	8
+const	NOTIFY_FOR_ALL_SESSIONS	1
+const	NOTIFY_FOR_THIS_SESSION	0
+const	WTS_PROCESS_INFO_LEVEL_0	0
+const	WTS_PROCESS_INFO_LEVEL_1	1
+const	WTSActive	0
+const	WTSConnected	1
+const	WTSConnectQuery	2
+const	WTSShadow	3
+const	WTSDisconnected	4
+const	WTSIdle	5
+const	WTSListen	6
+const	WTSReset	7
+const	WTSDown	8
+const	WTSInit	9
+const	WTSInitialProgram	0
+const	WTSApplicationName	1
+const	WTSWorkingDirectory	2
+const	WTSOEMId	3
+const	WTSSessionId	4
+const	WTSUserName	5
+const	WTSWinStationName	6
+const	WTSDomainName	7
+const	WTSConnectState	8
+const	WTSClientBuildNumber	9
+const	WTSClientName	10
+const	WTSClientDirectory	11
+const	WTSClientProductId	12
+const	WTSClientHardwareId	13
+const	WTSClientAddress	14
+const	WTSClientDisplay	15
+const	WTSClientProtocolType	16
+const	WTSIdleTime	17
+const	WTSLogonTime	18
+const	WTSIncomingBytes	19
+const	WTSOutgoingBytes	20
+const	WTSIncomingFrames	21
+const	WTSOutgoingFrames	22
+const	WTSClientInfo	23
+const	WTSSessionInfo	24
+const	WTSSessionInfoEx	25
+const	WTSConfigInfo	26
+const	WTSValidationInfo	27
+const	WTSSessionAddressV4	28
+const	WTSIsRemoteSession	29
+const	WTSSessionActivityId	30
+const	WTSCapabilityCheck	31
+const	WTSUserConfigInitialProgram	0
+const	WTSUserConfigWorkingDirectory	1
+const	WTSUserConfigfInheritInitialProgram	2
+const	WTSUserConfigfAllowLogonTerminalServer	3
+const	WTSUserConfigTimeoutSettingsConnections	4
+const	WTSUserConfigTimeoutSettingsDisconnections	5
+const	WTSUserConfigTimeoutSettingsIdle	6
+const	WTSUserConfigfDeviceClientDrives	7
+const	WTSUserConfigfDeviceClientPrinters	8
+const	WTSUserConfigfDeviceClientDefaultPrinter	9
+const	WTSUserConfigBrokenTimeoutSettings	10
+const	WTSUserConfigReconnectSettings	11
+const	WTSUserConfigModemCallbackSettings	12
+const	WTSUserConfigModemCallbackPhoneNumber	13
+const	WTSUserConfigShadowingSettings	14
+const	WTSUserConfigTerminalServerProfilePath	15
+const	WTSUserConfigTerminalServerHomeDir	16
+const	WTSUserConfigTerminalServerHomeDirDrive	17
+const	WTSUserConfigfTerminalServerRemoteHomeDir	18
+const	WTSUserConfigUser	19
+const	WTSUserConfigSourceSAM	0
+const	WTSVirtualClientData	0
+const	WTSVirtualFileHandle	1
+const	WTSTypeProcessInfoLevel0	0
+const	WTSTypeProcessInfoLevel1	1
+const	WTSTypeSessionInfoLevel1	2
+const	WTSTypeCloudAuthServerNonce	3
+const	WTSTypeSerializedUserCredential	4

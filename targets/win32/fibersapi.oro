@@ -1,0 +1,11 @@
+// fibersapi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/fibersapi.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/fibersapi {
+    use windows/minwindef
+    pub fn FlsAlloc(lpCallback ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call FlsAlloc stdcall lib "kernel32" }
+    pub fn FlsSetValue(dwFlsIndex ∈ minwindef.DWORD, lpFlsData ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call FlsSetValue stdcall lib "kernel32" }
+    pub fn FlsFree(dwFlsIndex ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call FlsFree stdcall lib "kernel32" }
+    pub fn IsThreadAFiber() (r ∈ minwindef.BOOL) { host expr call IsThreadAFiber stdcall lib "kernel32" }
+    pub FLS_OUT_OF_INDEXES = 4294967295
+}
+// left out, it answers an address: FlsGetValue, FlsGetValue2

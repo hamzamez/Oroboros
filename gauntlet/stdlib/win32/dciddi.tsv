@@ -1,0 +1,4 @@
+type	DCIRVAL		typedef int DCIRVAL
+type	DCISURFACEINFO,LPDCISURFACEINFO		typedef struct _DCISURFACEINFO { DWORD dwSize; DWORD dwDCICaps; DWORD dwCompression; DWORD dwMask[3]; DWORD dwWidth; DWORD dwHeight; LONG lStride; DWORD dwBitCount; ULONG_PTR dwOffSurface; WORD wSelSurface; WORD wReserved; DWORD dwReserved1; DWORD dwReserved2; DWORD dwReserved3; DCIRVAL(__stdcall *BeginAccess)(LPVOID, LPRECT); void(__stdcall *EndAccess)(LPVOID); void(__stdcall *DestroySurface)(LPVOID); } DCISURFACEINFO, *LPDCISURFACEINFO
+type	DCIOFFSCREEN,LPDCIOFFSCREEN		typedef struct _DCIOFFSCREEN { DCISURFACEINFO dciInfo; DCIRVAL(__stdcall *Draw)(LPVOID); DCIRVAL(__stdcall *SetClipList)(LPVOID, LPRGNDATA); DCIRVAL(__stdcall *SetDestination)(LPVOID, LPRECT, LPRECT); } DCIOFFSCREEN, *LPDCIOFFSCREEN
+type	DCIOVERLAY,LPDCIOVERLAY		typedef struct _DCIOVERLAY { DCISURFACEINFO dciInfo; DWORD dwChromakeyValue; DWORD dwChromakeyMask; } DCIOVERLAY, *LPDCIOVERLAY

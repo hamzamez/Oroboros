@@ -1,0 +1,6 @@
+fn	RegisterAppInstance	dll=ntlanman x86=12	DWORD __stdcall RegisterAppInstance(_In_ HANDLE ProcessHandle, _In_ GUID *AppInstanceId, _In_ BOOL ChildrenInheritAppInstance)
+fn	RegisterAppInstanceVersion	dll=ntlanman x86=20	DWORD __stdcall RegisterAppInstanceVersion(_In_ GUID *AppInstanceId, _In_ UINT64 InstanceVersionHigh, _In_ UINT64 InstanceVersionLow)
+fn	QueryAppInstanceVersion	dll=ntlanman x86=16	DWORD __stdcall QueryAppInstanceVersion(_In_ GUID *AppInstanceId, _Out_ UINT64 *InstanceVersionHigh, _Out_ UINT64 *InstanceVersionLow, _Out_ NTSTATUS *VersionStatus)
+fn	ResetAllAppInstanceVersions	dll=ntlanman x86=0	DWORD __stdcall ResetAllAppInstanceVersions()
+fn	SetAppInstanceCsvFlags	dll=ntlanman x86=12	DWORD __stdcall SetAppInstanceCsvFlags(_In_ HANDLE ProcessHandle, _In_ ULONG Mask, _In_ ULONG Flags)
+const	SET_APPINSTANCE_CSV_FLAGS_VALID_ONLY_IF_CSV_COORDINATOR	1

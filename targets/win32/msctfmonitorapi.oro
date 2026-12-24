@@ -1,0 +1,14 @@
+// msctfmonitorapi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/msctfmonitorapi.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/msctfmonitorapi {
+    use windows/minwindef
+    use windows/winnt
+    pub fn DoMsCtfMonitor(dwFlags ∈ minwindef.DWORD, hEventForServiceStop ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call DoMsCtfMonitor stdcall lib "msctfmonitor" }
+    pub fn InitLocalMsCtfMonitor(dwFlags ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) { host expr call InitLocalMsCtfMonitor stdcall lib "msctfmonitor" }
+    pub fn UninitLocalMsCtfMonitor() (r ∈ winnt.HRESULT) { host expr call UninitLocalMsCtfMonitor stdcall lib "msctfmonitor" }
+    pub DCM_FLAGS_TASKENG = 1
+    pub DCM_FLAGS_CTFMON = 2
+    pub DCM_FLAGS_LOCALTHREADTSF = 4
+    pub ILMCM_CHECKLAYOUTANDTIPENABLED = 1
+    pub ILMCM_LANGUAGEBAROFF = 2
+}

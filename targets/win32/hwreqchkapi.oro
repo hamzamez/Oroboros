@@ -1,0 +1,11 @@
+// hwreqchkapi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/hwreqchkapi.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/hwreqchkapi {
+    use windows/minwindef
+    pub set HWREQCHK_CPU_VENDOR = -2^31..2^31-1
+    pub set HWREQCHK_PRODUCT_TYPE = -2^31..2^31-1
+    pub set HWREQCHK_TARGET_RELEASE = -2^31..2^31-1
+}
+// left out, HWREQCHK_DEVICE_HARDWARE_REQUIREMENT: its field RequirementName is an array of UTF-16, and only bytes are held inside a record: EvaluateHardwareRequirement, GetLatestHardwareRequirement
+// left out, HWREQCHK_DEVICE_HARDWARE_SYSINFO: its field ProcessorName is an array of UTF-16, and only bytes are held inside a record: GetHardwareRequirementSystemInfo
+// left out, an address answered through a pointer: GetHardwareRequirements

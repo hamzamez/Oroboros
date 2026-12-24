@@ -1,0 +1,20 @@
+// sfc.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/sfc.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/sfc {
+    use windows/minwindef
+    use windows/winnt
+    pub fn SfpVerifyFile(pszFileName ∈ String, pszError ∈ Array(0..255)) (r ∈ minwindef.BOOL) where nulfree(pszFileName) && len(pszError) <= 2^32-1 ensure pszError' == pszError { host expr call SfpVerifyFile(pszFileName, pszError, len(pszError)) stdcall lib "sfc" }
+    pub SFC_DISABLE_NORMAL = 0
+    pub SFC_DISABLE_ASK = 1
+    pub SFC_DISABLE_ONCE = 2
+    pub SFC_DISABLE_SETUP = 3
+    pub SFC_DISABLE_NOPOPUPS = 4
+    pub SFC_SCAN_NORMAL = 0
+    pub SFC_SCAN_ALWAYS = 1
+    pub SFC_SCAN_ONCE = 2
+    pub SFC_SCAN_IMMEDIATE = 3
+    pub SFC_QUOTA_DEFAULT = 50
+    pub SFC_QUOTA_ALL_FILES = 4294967295
+}
+// left out, UTF-16 text: SfcIsFileProtected, SfcIsKeyProtected
+// left out, a pointer whose direction the header does not say: SfcGetNextProtectedFile

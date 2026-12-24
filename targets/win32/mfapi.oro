@@ -1,0 +1,175 @@
+// mfapi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/mfapi.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/mfapi {
+    use windows/basetsd
+    use windows/dxgiformat
+    use windows/guiddef
+    use windows/mfobjects
+    use windows/minwindef
+    use windows/mmeapi
+    use windows/wingdi
+    use windows/winnt
+    pub set AM_MEDIA_TYPE = host "AM_MEDIA_TYPE*"
+    pub set EAllocationType = -2^31..2^31-1
+    pub set MFASYNC_WORKQUEUE_TYPE = -2^31..2^31-1
+    pub set MFWORKITEM_KEY = 0..2^64-1
+    pub set MPEG1VIDEOINFO = host "MPEG1VIDEOINFO*"
+    pub set MPEG2VIDEOINFO = host "MPEG2VIDEOINFO*"
+    pub set VIDEOINFOHEADER = host "VIDEOINFOHEADER*"
+    pub set VIDEOINFOHEADER2 = host "VIDEOINFOHEADER2*"
+    pub fn MFStartup(Version ∈ minwindef.ULONG, dwFlags ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) { host expr call MFStartup stdcall lib "mfplat" }
+    pub fn MFShutdown() (r ∈ winnt.HRESULT) { host expr call MFShutdown stdcall lib "mfplat" }
+    pub fn MFLockPlatform() (r ∈ winnt.HRESULT) { host expr call MFLockPlatform stdcall lib "mfplat" }
+    pub fn MFUnlockPlatform() (r ∈ winnt.HRESULT) { host expr call MFUnlockPlatform stdcall lib "mfplat" }
+    pub fn MFAllocateSerialWorkQueue(dwWorkQueue ∈ minwindef.DWORD) (pdwWorkQueue ∈ minwindef.DWORD, r ∈ winnt.HRESULT) { host expr call MFAllocateSerialWorkQueue(dwWorkQueue, &pdwWorkQueue) stdcall lib "mfplat" }
+    pub fn MFCancelWorkItem(Key ∈ MFWORKITEM_KEY) (r ∈ winnt.HRESULT) { host expr call MFCancelWorkItem stdcall lib "mfplat" }
+    pub fn MFGetTimerPeriodicity() (Periodicity ∈ minwindef.DWORD, r ∈ winnt.HRESULT) { host expr call MFGetTimerPeriodicity(&Periodicity) stdcall lib "mfplat" }
+    pub fn MFRemovePeriodicCallback(dwKey ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) { host expr call MFRemovePeriodicCallback stdcall lib "mfplat" }
+    pub fn MFAllocateWorkQueueEx(WorkQueueType ∈ MFASYNC_WORKQUEUE_TYPE) (pdwWorkQueue ∈ minwindef.DWORD, r ∈ winnt.HRESULT) { host expr call MFAllocateWorkQueueEx(WorkQueueType, &pdwWorkQueue) stdcall lib "mfplat" }
+    pub fn MFAllocateWorkQueue() (pdwWorkQueue ∈ minwindef.DWORD, r ∈ winnt.HRESULT) { host expr call MFAllocateWorkQueue(&pdwWorkQueue) stdcall lib "mfplat" }
+    pub fn MFLockWorkQueue(dwWorkQueue ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) { host expr call MFLockWorkQueue stdcall lib "mfplat" }
+    pub fn MFUnlockWorkQueue(dwWorkQueue ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) { host expr call MFUnlockWorkQueue stdcall lib "mfplat" }
+    pub fn MFGetWorkQueueMMCSSClass(dwWorkQueueId ∈ minwindef.DWORD, pwszClass ∈ Option(ptr), pcchClass ∈ minwindef.DWORD inout) (r ∈ winnt.HRESULT) { host expr call MFGetWorkQueueMMCSSClass(dwWorkQueueId, pwszClass, &pcchClass) stdcall lib "mfplat" }
+    pub fn MFGetWorkQueueMMCSSTaskId(dwWorkQueueId ∈ minwindef.DWORD) (pdwTaskId ∈ minwindef.DWORD, r ∈ winnt.HRESULT) { host expr call MFGetWorkQueueMMCSSTaskId(dwWorkQueueId, &pdwTaskId) stdcall lib "mfplat" }
+    pub fn MFUnregisterPlatformFromMMCSS() (r ∈ winnt.HRESULT) { host expr call MFUnregisterPlatformFromMMCSS stdcall lib "mfplat" }
+    pub fn MFGetWorkQueueMMCSSPriority(dwWorkQueueId ∈ minwindef.DWORD) (lPriority ∈ winnt.LONG, r ∈ winnt.HRESULT) { host expr call MFGetWorkQueueMMCSSPriority(dwWorkQueueId, &lPriority) stdcall lib "mfplat" }
+    pub fn MFMapDX9FormatToDXGIFormat(dx9 ∈ minwindef.DWORD) (r ∈ dxgiformat.DXGI_FORMAT) { host expr call MFMapDX9FormatToDXGIFormat stdcall lib "mfplat" }
+    pub fn MFMapDXGIFormatToDX9Format(dx11 ∈ dxgiformat.DXGI_FORMAT) (r ∈ minwindef.DWORD) { host expr call MFMapDXGIFormatToDX9Format stdcall lib "mfplat" }
+    pub fn MFUnlockDXGIDeviceManager() (r ∈ winnt.HRESULT) { host expr call MFUnlockDXGIDeviceManager stdcall lib "mfplat" }
+    pub fn MFTUnregister(clsidMFT ∈ guiddef.GUID) (r ∈ winnt.HRESULT) { host expr call MFTUnregister stdcall lib "mfplat" }
+    pub fn MFTUnregisterLocal(pClassFactory ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call MFTUnregisterLocal stdcall lib "mfplat" }
+    pub fn MFTUnregisterLocalByCLSID(clsidMFT ∈ guiddef.GUID) (r ∈ winnt.HRESULT) { host expr call MFTUnregisterLocalByCLSID stdcall lib "mfplat" }
+    pub fn MFValidateMediaTypeSize(FormatType ∈ guiddef.GUID, pBlock ∈ Array(0..255)) (r ∈ winnt.HRESULT) where len(pBlock) <= 2^32-1 ensure pBlock' == pBlock { host expr call MFValidateMediaTypeSize(FormatType, pBlock, len(pBlock)) stdcall lib "mfplat" }
+    pub fn MFCalculateBitmapImageSize(pBMIH ∈ Array(0..255)) (pcbImageSize ∈ basetsd.UINT32, pbKnown ∈ minwindef.BOOL, r ∈ winnt.HRESULT) where len(pBMIH) <= 2^32-1 ensure pBMIH' == pBMIH { host expr call MFCalculateBitmapImageSize(pBMIH, len(pBMIH), &pcbImageSize, &pbKnown) stdcall lib "mfplat" }
+    pub fn MFCalculateImageSize(guidSubtype ∈ guiddef.GUID, unWidth ∈ basetsd.UINT32, unHeight ∈ basetsd.UINT32) (pcbImageSize ∈ basetsd.UINT32, r ∈ winnt.HRESULT) { host expr call MFCalculateImageSize(&guidSubtype, unWidth, unHeight, &pcbImageSize) stdcall lib "mfplat" }
+    pub fn MFFrameRateToAverageTimePerFrame(unNumerator ∈ basetsd.UINT32, unDenominator ∈ basetsd.UINT32) (punAverageTimePerFrame ∈ basetsd.UINT64, r ∈ winnt.HRESULT) { host expr call MFFrameRateToAverageTimePerFrame(unNumerator, unDenominator, &punAverageTimePerFrame) stdcall lib "mfplat" }
+    pub fn MFAverageTimePerFrameToFrameRate(unAverageTimePerFrame ∈ basetsd.UINT64) (punNumerator ∈ basetsd.UINT32, punDenominator ∈ basetsd.UINT32, r ∈ winnt.HRESULT) { host expr call MFAverageTimePerFrameToFrameRate(unAverageTimePerFrame, &punNumerator, &punDenominator) stdcall lib "mfplat" }
+    pub fn MFGetStrideForBitmapInfoHeader(format ∈ minwindef.DWORD, dwWidth ∈ minwindef.DWORD) (pStride ∈ winnt.LONG, r ∈ winnt.HRESULT) { host expr call MFGetStrideForBitmapInfoHeader(format, dwWidth, &pStride) stdcall lib "mfplat" }
+    pub fn MFIsFormatYUV(Format ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call MFIsFormatYUV stdcall lib "evr" }
+    pub fn MFllMulDiv(a ∈ winnt.LONGLONG, b ∈ winnt.LONGLONG, c ∈ winnt.LONGLONG, d ∈ winnt.LONGLONG) (r ∈ winnt.LONGLONG) { host expr call MFllMulDiv stdcall lib "mfplat" }
+    pub fn MFGetContentProtectionSystemCLSID(guidProtectionSystemID ∈ guiddef.GUID) (pclsid ∈ guiddef.GUID, r ∈ winnt.HRESULT) { host expr call MFGetContentProtectionSystemCLSID(&guidProtectionSystemID, &pclsid) stdcall lib "mfplat" }
+    pub MF_SDK_VERSION = 2
+    pub MF_API_VERSION = 112
+    pub MF_VERSION = 131184
+    pub MFSTARTUP_NOSOCKET = 1
+    pub MFSTARTUP_LITE = 1
+    pub MFSTARTUP_FULL = 0
+    pub MF_E_DXGI_DEVICE_NOT_INITIALIZED = -2147217408
+    pub MF_E_DXGI_NEW_VIDEO_DEVICE = -2147217407
+    pub MF_E_DXGI_VIDEO_DEVICE_LOCKED = -2147217406
+    pub MF_1_BYTE_ALIGNMENT = 0
+    pub MF_2_BYTE_ALIGNMENT = 1
+    pub MF_4_BYTE_ALIGNMENT = 3
+    pub MF_8_BYTE_ALIGNMENT = 7
+    pub MF_16_BYTE_ALIGNMENT = 15
+    pub MF_32_BYTE_ALIGNMENT = 31
+    pub MF_64_BYTE_ALIGNMENT = 63
+    pub MF_128_BYTE_ALIGNMENT = 127
+    pub MF_256_BYTE_ALIGNMENT = 255
+    pub MF_512_BYTE_ALIGNMENT = 511
+    pub MF_1024_BYTE_ALIGNMENT = 1023
+    pub MF_2048_BYTE_ALIGNMENT = 2047
+    pub MF_4096_BYTE_ALIGNMENT = 4095
+    pub MF_8192_BYTE_ALIGNMENT = 8191
+    pub MFSESSIONCAP_START = 1
+    pub MFSESSIONCAP_SEEK = 2
+    pub MFSESSIONCAP_PAUSE = 4
+    pub MFSESSIONCAP_RATE_FORWARD = 16
+    pub MFSESSIONCAP_RATE_REVERSE = 32
+    pub MFSESSIONCAP_DOES_NOT_USE_NETWORK = 64
+    pub MFSampleExtension_ClosedCaption_CEA708_MAX_SIZE = 256
+    pub MACROBLOCK_FLAG_SKIP = 1
+    pub MACROBLOCK_FLAG_DIRTY = 2
+    pub MACROBLOCK_FLAG_MOTION = 4
+    pub MACROBLOCK_FLAG_VIDEO = 8
+    pub MACROBLOCK_FLAG_HAS_MOTION_VECTOR = 16
+    pub MACROBLOCK_FLAG_HAS_QP = 32
+    pub MFCAPTURE_METADATA_SCAN_RIGHT_LEFT = 1
+    pub MFCAPTURE_METADATA_SCAN_BOTTOM_TOP = 2
+    pub MFCAPTURE_METADATA_SCANLINE_VERTICAL = 4
+    pub MF_METADATAFACIALEXPRESSION_SMILE = 1
+    pub MF_METADATATIMESTAMPS_DEVICE = 1
+    pub MF_METADATATIMESTAMPS_PRESENTATION = 2
+    pub MF_HISTOGRAM_CHANNEL_Y = 1
+    pub MF_HISTOGRAM_CHANNEL_R = 2
+    pub MF_HISTOGRAM_CHANNEL_G = 4
+    pub MF_HISTOGRAM_CHANNEL_B = 8
+    pub MF_HISTOGRAM_CHANNEL_Cb = 16
+    pub MF_HISTOGRAM_CHANNEL_Cr = 32
+    pub MF_STANDARD_WORKQUEUE = 0
+    pub MF_WINDOW_WORKQUEUE = 1
+    pub MF_MULTITHREADED_WORKQUEUE = 2
+    pub MF_TOPOSTATUS_INVALID = 0
+    pub MF_TOPOSTATUS_READY = 100
+    pub MF_TOPOSTATUS_STARTED_SOURCE = 200
+    pub MF_TOPOSTATUS_DYNAMIC_CHANGED = 210
+    pub MF_TOPOSTATUS_SINK_SWITCHED = 300
+    pub MF_TOPOSTATUS_ENDED = 400
+    pub MF_SAMPLE_ENCRYPTION_PROTECTION_SCHEME_NONE = 0
+    pub MF_SAMPLE_ENCRYPTION_PROTECTION_SCHEME_AES_CTR = 1
+    pub MF_SAMPLE_ENCRYPTION_PROTECTION_SCHEME_AES_CBC = 2
+    pub CODEC_API_QP_MAP_INT8 = 0
+    pub CODEC_API_QP_MAP_INT16 = 1
+    pub CODEC_API_QP_MAP_INT32 = 2
+    pub CODEC_API_QP_MAP_UINT8 = -2147483648
+    pub CODEC_API_QP_MAP_UINT16 = -2147483647
+    pub CODEC_API_QP_MAP_UINT32 = -2147483646
+    pub MFT_ENUM_FLAG_SYNCMFT = 1
+    pub MFT_ENUM_FLAG_ASYNCMFT = 2
+    pub MFT_ENUM_FLAG_HARDWARE = 4
+    pub MFT_ENUM_FLAG_FIELDOFUSE = 8
+    pub MFT_ENUM_FLAG_LOCALMFT = 16
+    pub MFT_ENUM_FLAG_TRANSCODE_ONLY = 32
+    pub MFT_ENUM_FLAG_SORTANDFILTER = 64
+    pub MFT_ENUM_FLAG_SORTANDFILTER_APPROVED_ONLY = 192
+    pub MFT_ENUM_FLAG_SORTANDFILTER_WEB_ONLY = 320
+    pub MFT_ENUM_FLAG_SORTANDFILTER_WEB_ONLY_EDGEMODE = 576
+    pub MFT_ENUM_FLAG_UNTRUSTED_STOREMFT = 1024
+    pub MFT_ENUM_FLAG_ALL = 63
+    pub MFFrameSourceTypes_Color = 1
+    pub MFFrameSourceTypes_Infrared = 2
+    pub MFFrameSourceTypes_Depth = 4
+    pub MFFrameSourceTypes_Image = 8
+    pub MFFrameSourceTypes_Custom = 128
+    pub MFVideo3DSampleFormat_BaseView = 0
+    pub MFVideo3DSampleFormat_MultiView = 1
+    pub MFVideo3DSampleFormat_Packed_LeftRight = 2
+    pub MFVideo3DSampleFormat_Packed_TopBottom = 3
+    pub MFSampleExtension_3DVideo_MultiView = 1
+    pub MFSampleExtension_3DVideo_Packed = 0
+    pub MFVideoRotationFormat_0 = 0
+    pub MFVideoRotationFormat_90 = 90
+    pub MFVideoRotationFormat_180 = 180
+    pub MFVideoRotationFormat_270 = 270
+    pub DistanceToFocalPlane = 0
+    pub DistanceToOpticalCenter = 1
+    pub MF_DECODE_UNIT_NAL = 0
+    pub MF_DECODE_UNIT_SEI = 1
+    pub MFVideoDRMFlag_None = 0
+    pub MFVideoDRMFlag_AnalogProtected = 1
+    pub MFVideoDRMFlag_DigitallyProtected = 2
+    pub MFVideoPadFlag_PAD_TO_None = 0
+    pub MFVideoPadFlag_PAD_TO_4x3 = 1
+    pub MFVideoPadFlag_PAD_TO_16x9 = 2
+    pub MFVideoSrcContentHintFlag_None = 0
+    pub MFVideoSrcContentHintFlag_16x9 = 1
+    pub MFVideoSrcContentHintFlag_235_1 = 2
+    pub MFWaveFormatExConvertFlag_Normal = 0
+    pub MFWaveFormatExConvertFlag_ForceExtensible = 1
+    pub eAllocationTypeDynamic = 0
+    pub eAllocationTypeRT = 1
+    pub eAllocationTypePageable = 2
+    pub eAllocationTypeIgnore = 3
+}
+// left out, MFVIDEOFORMAT: its field surfaceInfo is a MFVideoSurfaceInfo: its last field, Palette, is as long as the rest of it: MFConvertColorInfoFromDXVA, MFConvertColorInfoToDXVA, MFCreateVideoMediaType, MFGetUncompressedVideoFormat, MFInitVideoFormat, MFInitVideoFormat_RGB
+// left out, UTF-16 text: MFBeginCreateFile, MFBeginRegisterWorkQueueWithMMCSS, MFBeginRegisterWorkQueueWithMMCSSEx, MFCreateFile, MFCreateMediaExtensionActivate, MFLockSharedWorkQueue, MFRegisterLocalByteStreamHandler, MFRegisterLocalSchemeHandler, MFRegisterPlatformWithMMCSS, MFTRegister, MFTRegisterLocalByCLSID
+// left out, a COM interface: MFBeginUnregisterWorkQueueWithMMCSS, MFCancelCreateFile, MFCombineSamples, MFCompareFullToPartialMediaType, MFCreateAMMediaTypeFromMFMediaType, MFCreateAsyncResult, MFCreateDXGICrossAdapterBuffer, MFCreateDXGISurfaceBuffer, MFCreateDXSurfaceBuffer, MFCreateLegacyMediaBufferOnMFMediaBuffer, MFCreateMFByteStreamWrapper, MFCreateMFVideoFormatFromMFMediaType, MFCreateMediaBufferFromMediaType, MFCreateMediaBufferWrapper, MFCreateMuxStreamAttributes, MFCreateMuxStreamMediaType, MFCreateMuxStreamSample, MFCreateWICBitmapBuffer, MFCreateWaveFormatExFromMFMediaType, MFEndCreateFile, MFEndRegisterWorkQueueWithMMCSS, MFEndUnregisterWorkQueueWithMMCSS, MFGetAttributesAsBlob, MFGetAttributesAsBlobSize, MFGetDXGIDeviceManageMode, MFGetMFTMerit, MFInitAMMediaTypeFromMFMediaType, MFInitAttributesFromBlob, MFInitMediaTypeFromAMMediaType, MFInitMediaTypeFromMFVideoFormat, MFInitMediaTypeFromMPEG1VideoInfo, MFInitMediaTypeFromMPEG2VideoInfo, MFInitMediaTypeFromVideoInfoHeader, MFInitMediaTypeFromVideoInfoHeader2, MFInitMediaTypeFromWaveFormatEx, MFInvokeCallback, MFPutWaitingWorkItem, MFPutWorkItem, MFPutWorkItem2, MFPutWorkItemEx, MFPutWorkItemEx2, MFScheduleWorkItem, MFScheduleWorkItemEx, MFSplitSample, MFTRegisterLocal, MFUnwrapMediaType, MFWrapMediaType
+// left out, a count written _Inexpressible_(abs(lDestStride) *dwLines): MFCopyImage
+// left out, a pointer to what the header does not say: MFCreateMediaTypeFromRepresentation
+// left out, a pointer whose direction the header does not say: MFCreateDXGIDeviceManager, MFCreateMediaType, MFCreateVideoSampleAllocatorEx, MFHeapFree, MFLockDXGIDeviceManager, MFTEnum, MFTEnum2, MFTEnumEx, MFTGetInfo
+// left out, a table of WORD, and a C table here is of bytes: MFConvertToFP16Array
+// left out, a table of what is not read, and a C table here is of bytes: MFConvertFromFP16Array
+// left out, an address answered through a pointer: MFCreate2DMediaBuffer, MFCreateAlignedMemoryBuffer, MFCreateAttributes, MFCreateAudioMediaType, MFCreateEventQueue, MFCreateMediaEvent, MFCreateMemoryBuffer, MFCreateSample, MFCreateTempFile, MFCreateVideoMediaTypeFromBitMapInfoHeader, MFCreateVideoMediaTypeFromBitMapInfoHeaderEx, MFCreateVideoMediaTypeFromSubtype, MFGetPluginControl
+// left out, it answers an address: MFHeapAlloc
+// left out, it is given a function, and SAL does not say until when the host calls it: MFAddPeriodicCallback
+// left out, it is in several DLLs, evr.dll and mfplat.dll: MFGetPlaneSize

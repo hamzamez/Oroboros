@@ -1,0 +1,44 @@
+// threadpoolapiset.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/threadpoolapiset.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/threadpoolapiset {
+    use windows/minwindef
+    use windows/winnt
+    pub fn CreateThreadpool() (r ∈ Option(winnt.PTP_POOL)) { host expr call CreateThreadpool(NULL) stdcall lib "kernel32" niche NULL }
+    pub fn SetThreadpoolThreadMaximum(ptpp ∈ winnt.PTP_POOL, cthrdMost ∈ minwindef.DWORD) () { host stmt call SetThreadpoolThreadMaximum stdcall lib "kernel32" }
+    pub fn SetThreadpoolThreadMinimum(ptpp ∈ winnt.PTP_POOL, cthrdMic ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call SetThreadpoolThreadMinimum stdcall lib "kernel32" }
+    pub fn SetThreadpoolStackInformation(ptpp ∈ winnt.PTP_POOL, ptpsi ∈ winnt.TP_POOL_STACK_INFORMATION) (r ∈ minwindef.BOOL) { host expr call SetThreadpoolStackInformation(ptpp, &ptpsi) stdcall lib "kernel32" }
+    pub fn QueryThreadpoolStackInformation(ptpp ∈ winnt.PTP_POOL) (ptpsi ∈ winnt.TP_POOL_STACK_INFORMATION, r ∈ minwindef.BOOL) { host expr call QueryThreadpoolStackInformation(ptpp, &ptpsi) stdcall lib "kernel32" }
+    pub fn CloseThreadpool(ptpp ∈ winnt.PTP_POOL) () { host stmt call CloseThreadpool stdcall lib "kernel32" }
+    pub fn CreateThreadpoolCleanupGroup() (r ∈ Option(winnt.PTP_CLEANUP_GROUP)) { host expr call CreateThreadpoolCleanupGroup stdcall lib "kernel32" niche NULL }
+    pub fn CloseThreadpoolCleanupGroupMembers(ptpcg ∈ winnt.PTP_CLEANUP_GROUP, fCancelPendingCallbacks ∈ minwindef.BOOL, pvCleanupContext ∈ Option(ptr)) () { host stmt call CloseThreadpoolCleanupGroupMembers stdcall lib "kernel32" }
+    pub fn CloseThreadpoolCleanupGroup(ptpcg ∈ winnt.PTP_CLEANUP_GROUP) () { host stmt call CloseThreadpoolCleanupGroup stdcall lib "kernel32" }
+    pub fn SetEventWhenCallbackReturns(pci ∈ winnt.PTP_CALLBACK_INSTANCE, evt ∈ winnt.HANDLE) () { host stmt call SetEventWhenCallbackReturns stdcall lib "kernel32" }
+    pub fn ReleaseSemaphoreWhenCallbackReturns(pci ∈ winnt.PTP_CALLBACK_INSTANCE, sem ∈ winnt.HANDLE, crel ∈ minwindef.DWORD) () { host stmt call ReleaseSemaphoreWhenCallbackReturns stdcall lib "kernel32" }
+    pub fn ReleaseMutexWhenCallbackReturns(pci ∈ winnt.PTP_CALLBACK_INSTANCE, mut ∈ winnt.HANDLE) () { host stmt call ReleaseMutexWhenCallbackReturns stdcall lib "kernel32" }
+    pub fn FreeLibraryWhenCallbackReturns(pci ∈ winnt.PTP_CALLBACK_INSTANCE, mod_ ∈ minwindef.HMODULE) () { host stmt call FreeLibraryWhenCallbackReturns stdcall lib "kernel32" }
+    pub fn CallbackMayRunLong(pci ∈ winnt.PTP_CALLBACK_INSTANCE) (r ∈ minwindef.BOOL) { host expr call CallbackMayRunLong stdcall lib "kernel32" }
+    pub fn DisassociateCurrentThreadFromCallback(pci ∈ winnt.PTP_CALLBACK_INSTANCE) () { host stmt call DisassociateCurrentThreadFromCallback stdcall lib "kernel32" }
+    pub fn SubmitThreadpoolWork(pwk ∈ winnt.PTP_WORK) () { host stmt call SubmitThreadpoolWork stdcall lib "kernel32" }
+    pub fn WaitForThreadpoolWorkCallbacks(pwk ∈ winnt.PTP_WORK, fCancelPendingCallbacks ∈ minwindef.BOOL) () { host stmt call WaitForThreadpoolWorkCallbacks stdcall lib "kernel32" }
+    pub fn CloseThreadpoolWork(pwk ∈ winnt.PTP_WORK) () { host stmt call CloseThreadpoolWork stdcall lib "kernel32" }
+    pub fn SetThreadpoolTimer(pti ∈ winnt.PTP_TIMER, pftDueTime ∈ Option(ptr), msPeriod ∈ minwindef.DWORD, msWindowLength ∈ minwindef.DWORD) () { host stmt call SetThreadpoolTimer stdcall lib "kernel32" }
+    pub fn SetThreadpoolTimer_pftDueTime(pti ∈ winnt.PTP_TIMER, pftDueTime ∈ minwindef.FILETIME, msPeriod ∈ minwindef.DWORD, msWindowLength ∈ minwindef.DWORD) () { host stmt call SetThreadpoolTimer(pti, &pftDueTime, msPeriod, msWindowLength) stdcall lib "kernel32" }
+    pub fn IsThreadpoolTimerSet(pti ∈ winnt.PTP_TIMER) (r ∈ minwindef.BOOL) { host expr call IsThreadpoolTimerSet stdcall lib "kernel32" }
+    pub fn WaitForThreadpoolTimerCallbacks(pti ∈ winnt.PTP_TIMER, fCancelPendingCallbacks ∈ minwindef.BOOL) () { host stmt call WaitForThreadpoolTimerCallbacks stdcall lib "kernel32" }
+    pub fn CloseThreadpoolTimer(pti ∈ winnt.PTP_TIMER) () { host stmt call CloseThreadpoolTimer stdcall lib "kernel32" }
+    pub fn SetThreadpoolWait(pwa ∈ winnt.PTP_WAIT, h ∈ Option(winnt.HANDLE), pftTimeout ∈ Option(ptr)) () { host stmt call SetThreadpoolWait stdcall lib "kernel32" }
+    pub fn SetThreadpoolWait_pftTimeout(pwa ∈ winnt.PTP_WAIT, h ∈ Option(winnt.HANDLE), pftTimeout ∈ minwindef.FILETIME) () { host stmt call SetThreadpoolWait(pwa, h, &pftTimeout) stdcall lib "kernel32" }
+    pub fn WaitForThreadpoolWaitCallbacks(pwa ∈ winnt.PTP_WAIT, fCancelPendingCallbacks ∈ minwindef.BOOL) () { host stmt call WaitForThreadpoolWaitCallbacks stdcall lib "kernel32" }
+    pub fn CloseThreadpoolWait(pwa ∈ winnt.PTP_WAIT) () { host stmt call CloseThreadpoolWait stdcall lib "kernel32" }
+    pub fn StartThreadpoolIo(pio ∈ winnt.PTP_IO) () { host stmt call StartThreadpoolIo stdcall lib "kernel32" }
+    pub fn CancelThreadpoolIo(pio ∈ winnt.PTP_IO) () { host stmt call CancelThreadpoolIo stdcall lib "kernel32" }
+    pub fn WaitForThreadpoolIoCallbacks(pio ∈ winnt.PTP_IO, fCancelPendingCallbacks ∈ minwindef.BOOL) () { host stmt call WaitForThreadpoolIoCallbacks stdcall lib "kernel32" }
+    pub fn CloseThreadpoolIo(pio ∈ winnt.PTP_IO) () { host stmt call CloseThreadpoolIo stdcall lib "kernel32" }
+    pub fn SetThreadpoolTimerEx(pti ∈ winnt.PTP_TIMER, pftDueTime ∈ Option(ptr), msPeriod ∈ minwindef.DWORD, msWindowLength ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call SetThreadpoolTimerEx stdcall lib "kernel32" }
+    pub fn SetThreadpoolTimerEx_pftDueTime(pti ∈ winnt.PTP_TIMER, pftDueTime ∈ minwindef.FILETIME, msPeriod ∈ minwindef.DWORD, msWindowLength ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call SetThreadpoolTimerEx(pti, &pftDueTime, msPeriod, msWindowLength) stdcall lib "kernel32" }
+    pub fn SetThreadpoolWaitEx(pwa ∈ winnt.PTP_WAIT, h ∈ Option(winnt.HANDLE), pftTimeout ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call SetThreadpoolWaitEx(pwa, h, pftTimeout, NULL) stdcall lib "kernel32" }
+    pub fn SetThreadpoolWaitEx_pftTimeout(pwa ∈ winnt.PTP_WAIT, h ∈ Option(winnt.HANDLE), pftTimeout ∈ minwindef.FILETIME) (r ∈ minwindef.BOOL) { host expr call SetThreadpoolWaitEx(pwa, h, &pftTimeout, NULL) stdcall lib "kernel32" }
+}
+// left out, RTL_CRITICAL_SECTION: it holds an address, and a program has none to give: LeaveCriticalSectionWhenCallbackReturns
+// left out, an address answered through a pointer: CreateThreadpoolTimer, CreateThreadpoolWait, CreateThreadpoolWork, TrySubmitThreadpoolCallback
+// left out, it is given a function, and SAL does not say until when the host calls it: CreateThreadpoolIo

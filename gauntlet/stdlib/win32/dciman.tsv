@@ -1,0 +1,28 @@
+fn	DCIOpenProvider	dll=dciman32 x86=0	extern HDC __stdcall DCIOpenProvider(void)
+fn	DCICloseProvider	dll=dciman32 x86=4	extern void __stdcall DCICloseProvider(HDC hdc)
+fn	DCICreatePrimary	dll=dciman32 x86=8	extern int __stdcall DCICreatePrimary(HDC hdc, LPDCISURFACEINFO *lplpSurface)
+fn	DCICreateOffscreen	dll=dciman32 x86=40	extern int __stdcall DCICreateOffscreen(HDC hdc, DWORD dwCompression, DWORD dwRedMask, DWORD dwGreenMask, DWORD dwBlueMask, DWORD dwWidth, DWORD dwHeight, DWORD dwDCICaps, DWORD dwBitCount, LPDCIOFFSCREEN *lplpSurface)
+fn	DCICreateOverlay	dll=dciman32 x86=12	extern int __stdcall DCICreateOverlay(HDC hdc, LPVOID lpOffscreenSurf, LPDCIOVERLAY *lplpSurface)
+fn	DCIEnum	dll=dciman32 x86=20	extern int __stdcall DCIEnum(HDC hdc, LPRECT lprDst, LPRECT lprSrc, LPVOID lpFnCallback, LPVOID lpContext)
+fn	DCISetSrcDestClip	dll=dciman32 x86=16	extern DCIRVAL __stdcall DCISetSrcDestClip(LPDCIOFFSCREEN pdci, LPRECT srcrc, LPRECT destrc, LPRGNDATA prd)
+fn	WinWatchOpen	dll=dciman32 x86=4	extern HWINWATCH __stdcall WinWatchOpen(HWND hwnd)
+fn	WinWatchClose	dll=dciman32 x86=4	extern void __stdcall WinWatchClose(HWINWATCH hWW)
+fn	WinWatchGetClipList	dll=dciman32 x86=16	extern UINT __stdcall WinWatchGetClipList(HWINWATCH hWW, LPRECT prc, UINT size, LPRGNDATA prd)
+fn	WinWatchDidStatusChange	dll=dciman32 x86=4	extern BOOL __stdcall WinWatchDidStatusChange(HWINWATCH hWW)
+fn	GetWindowRegionData	dll=dciman32 x86=12	extern DWORD __stdcall GetWindowRegionData(HWND hwnd, DWORD size, LPRGNDATA prd)
+fn	GetDCRegionData	dll=dciman32 x86=12	extern DWORD __stdcall GetDCRegionData(HDC hdc, DWORD size, LPRGNDATA prd)
+fn	WinWatchNotify	dll=dciman32 x86=12	extern BOOL __stdcall WinWatchNotify(HWINWATCH hWW, WINWATCHNOTIFYPROC NotifyCallback, LPARAM NotifyParam)
+fn	DCIEndAccess	dll=dciman32 x86=4	extern void __stdcall DCIEndAccess(LPDCISURFACEINFO pdci)
+fn	DCIBeginAccess	dll=dciman32 x86=20	extern DCIRVAL __stdcall DCIBeginAccess(LPDCISURFACEINFO pdci, int x, int y, int dx, int dy)
+fn	DCIDestroy	dll=dciman32 x86=4	extern void __stdcall DCIDestroy(LPDCISURFACEINFO pdci)
+fn	DCIDraw	dll=dciman32 x86=4	extern DCIRVAL __stdcall DCIDraw(LPDCIOFFSCREEN pdci)
+fn	DCISetClipList	dll=dciman32 x86=8	extern DCIRVAL __stdcall DCISetClipList(LPDCIOFFSCREEN pdci, LPRGNDATA prd)
+fn	DCISetDestination	dll=dciman32 x86=12	extern DCIRVAL __stdcall DCISetDestination(LPDCIOFFSCREEN pdci, LPRECT dst, LPRECT src)
+type	struct HWINWATCH__		struct HWINWATCH__ { int unused; }
+type	HWINWATCH		typedef struct HWINWATCH__ *HWINWATCH
+type	WINWATCHNOTIFYPROC		typedef void(__stdcall *WINWATCHNOTIFYPROC)(HWINWATCH hww, HWND hwnd, DWORD code, LPARAM lParam)
+const	WINWATCHNOTIFY_START	0
+const	WINWATCHNOTIFY_STOP	1
+const	WINWATCHNOTIFY_DESTROY	2
+const	WINWATCHNOTIFY_CHANGING	3
+const	WINWATCHNOTIFY_CHANGED	4

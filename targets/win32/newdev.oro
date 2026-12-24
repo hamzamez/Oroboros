@@ -1,0 +1,40 @@
+// newdev.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/newdev.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/newdev {
+    use windows/minwindef
+    use windows/setupapi
+    use windows/windef
+    pub fn UpdateDriverForPlugAndPlayDevicesA(hwndParent ∈ Option(windef.HWND), HardwareId ∈ String, FullInfPath ∈ String, InstallFlags ∈ minwindef.DWORD) (bRebootRequired ∈ minwindef.BOOL, r ∈ minwindef.BOOL) where nulfree(HardwareId) && nulfree(FullInfPath) { host expr call UpdateDriverForPlugAndPlayDevicesA(hwndParent, HardwareId, FullInfPath, InstallFlags, &bRebootRequired) stdcall lib "newdev" }
+    pub fn DiInstallDevice(hwndParent ∈ Option(windef.HWND), DeviceInfoSet ∈ setupapi.HDEVINFO, DeviceInfoData ∈ setupapi.SP_DEVINFO_DATA, DriverInfoData ∈ Option(ptr), Flags ∈ minwindef.DWORD) (NeedReboot ∈ minwindef.BOOL, r ∈ minwindef.BOOL) { host expr call DiInstallDevice(hwndParent, DeviceInfoSet, &DeviceInfoData, DriverInfoData, Flags, &NeedReboot) stdcall lib "newdev" }
+    pub fn DiInstallDevice_DriverInfoData(hwndParent ∈ Option(windef.HWND), DeviceInfoSet ∈ setupapi.HDEVINFO, DeviceInfoData ∈ setupapi.SP_DEVINFO_DATA, DriverInfoData ∈ setupapi.SP_DRVINFO_DATA_V2_A, Flags ∈ minwindef.DWORD) (NeedReboot ∈ minwindef.BOOL, r ∈ minwindef.BOOL) { host expr call DiInstallDevice(hwndParent, DeviceInfoSet, &DeviceInfoData, &DriverInfoData, Flags, &NeedReboot) stdcall lib "newdev" }
+    pub fn DiInstallDriverA(hwndParent ∈ Option(windef.HWND), InfPath ∈ String, Flags ∈ minwindef.DWORD) (NeedReboot ∈ minwindef.BOOL, r ∈ minwindef.BOOL) where nulfree(InfPath) { host expr call DiInstallDriverA(hwndParent, InfPath, Flags, &NeedReboot) stdcall lib "newdev" }
+    pub fn DiUninstallDevice(hwndParent ∈ windef.HWND, DeviceInfoSet ∈ setupapi.HDEVINFO, DeviceInfoData ∈ setupapi.SP_DEVINFO_DATA, Flags ∈ minwindef.DWORD) (NeedReboot ∈ minwindef.BOOL, r ∈ minwindef.BOOL) { host expr call DiUninstallDevice(hwndParent, DeviceInfoSet, &DeviceInfoData, Flags, &NeedReboot) stdcall lib "newdev" }
+    pub fn DiUninstallDriverA(hwndParent ∈ Option(windef.HWND), InfPath ∈ String, Flags ∈ minwindef.DWORD) (NeedReboot ∈ minwindef.BOOL, r ∈ minwindef.BOOL) where nulfree(InfPath) { host expr call DiUninstallDriverA(hwndParent, InfPath, Flags, &NeedReboot) stdcall lib "newdev" }
+    pub fn DiShowUpdateDevice(hwndParent ∈ Option(windef.HWND), DeviceInfoSet ∈ setupapi.HDEVINFO, DeviceInfoData ∈ setupapi.SP_DEVINFO_DATA, Flags ∈ minwindef.DWORD) (NeedReboot ∈ minwindef.BOOL, r ∈ minwindef.BOOL) { host expr call DiShowUpdateDevice(hwndParent, DeviceInfoSet, &DeviceInfoData, Flags, &NeedReboot) stdcall lib "newdev" }
+    pub fn DiRollbackDriver(DeviceInfoSet ∈ setupapi.HDEVINFO, DeviceInfoData ∈ setupapi.SP_DEVINFO_DATA, hwndParent ∈ Option(windef.HWND), Flags ∈ minwindef.DWORD) (NeedReboot ∈ minwindef.BOOL, r ∈ minwindef.BOOL) { host expr call DiRollbackDriver(DeviceInfoSet, &DeviceInfoData, hwndParent, Flags, &NeedReboot) stdcall lib "newdev" }
+    pub INSTALLFLAG_FORCE = 1
+    pub INSTALLFLAG_READONLY = 2
+    pub INSTALLFLAG_NONINTERACTIVE = 4
+    pub INSTALLFLAG_BITS = 7
+    pub DIIDFLAG_SHOWSEARCHUI = 1
+    pub DIIDFLAG_NOFINISHINSTALLUI = 2
+    pub DIIDFLAG_INSTALLNULLDRIVER = 4
+    pub DIIDFLAG_INSTALLCOPYINFDRIVERS = 8
+    pub DIIDFLAG_BITS = 15
+    pub DIIRFLAG_INF_ALREADY_COPIED = 1
+    pub DIIRFLAG_FORCE_INF = 2
+    pub DIIRFLAG_HW_USING_THE_INF = 4
+    pub DIIRFLAG_HOTPATCH = 8
+    pub DIIRFLAG_NOBACKUP = 16
+    pub DIIRFLAG_PRE_CONFIGURE_INF = 32
+    pub DIIRFLAG_INSTALL_AS_SET = 64
+    pub DIIRFLAG_BITS = 106
+    pub DIIRFLAG_SYSTEM_BITS = 127
+    pub DIURFLAG_NO_REMOVE_INF = 1
+    pub DIURFLAG_RESERVED = 2
+    pub DIURFLAG_VALID = 3
+    pub ROLLBACK_FLAG_NO_UI = 1
+    pub ROLLBACK_BITS = 1
+}
+// left out, UTF-16 text: DiShowUpdateDriver
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): DiInstallDriverW, DiUninstallDriverW, UpdateDriverForPlugAndPlayDevicesW

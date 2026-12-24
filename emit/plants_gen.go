@@ -4,7 +4,7 @@ package emit
 
 import "github.com/hamzamez/oroboros/core"
 
-// 141 planted faults, registered so that a memo can key on the active ones.
+// 145 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("emit", map[string]any{
 		"PlantATextIsAView":              &PlantATextIsAView,
@@ -16,6 +16,7 @@ func init() {
 		"PlantArrowSetUnasked":           &PlantArrowSetUnasked,
 		"PlantAxiomGivesNoNames":         &PlantAxiomGivesNoNames,
 		"PlantAxiomSubjectUnchecked":     &PlantAxiomSubjectUnchecked,
+		"PlantBaseForEveryText":          &PlantBaseForEveryText,
 		"PlantBottomFault":               &PlantBottomFault,
 		"PlantBoundUnsubstituted":        &PlantBoundUnsubstituted,
 		"PlantBoxTaken":                  &PlantBoxTaken,
@@ -31,6 +32,7 @@ func init() {
 		"PlantConstructorInherited":      &PlantConstructorInherited,
 		"PlantCopyLosesAliases":          &PlantCopyLosesAliases,
 		"PlantCopySharesSigs":            &PlantCopySharesSigs,
+		"PlantDeclarationRunsOn":         &PlantDeclarationRunsOn,
 		"PlantDeclaredSetUnasked":        &PlantDeclaredSetUnasked,
 		"PlantDecorationShort":           &PlantDecorationShort,
 		"PlantDerivedUnbound":            &PlantDerivedUnbound,
@@ -63,6 +65,7 @@ func init() {
 		"PlantGoOneImport":               &PlantGoOneImport,
 		"PlantHandleNoState":             &PlantHandleNoState,
 		"PlantHostLawUnread":             &PlantHostLawUnread,
+		"PlantIndexOldTime":              &PlantIndexOldTime,
 		"PlantInlineAsPointer":           &PlantInlineAsPointer,
 		"PlantKaratsubaFault":            &PlantKaratsubaFault,
 		"PlantKeptStructUninit":          &PlantKeptStructUninit,
@@ -105,6 +108,7 @@ func init() {
 		"PlantPairKernelHost":            &PlantPairKernelHost,
 		"PlantPartNotClosed":             &PlantPartNotClosed,
 		"PlantPartOfItsOwnName":          &PlantPartOfItsOwnName,
+		"PlantPartOutsideKey":            &PlantPartOutsideKey,
 		"PlantPartRefusalStands":         &PlantPartRefusalStands,
 		"PlantPastWordAccepted":          &PlantPastWordAccepted,
 		"PlantPayloadUnbound":            &PlantPayloadUnbound,

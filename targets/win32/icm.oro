@@ -1,0 +1,280 @@
+// icm.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/icm.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/icm {
+    use windows/basetsd
+    use windows/minwindef
+    use windows/windef
+    use windows/wingdi
+    use windows/winnt
+    pub set COLORDATATYPE = -2^31..2^31-1
+    pub set COLORPROFILESUBTYPE = -2^31..2^31-1
+    pub set COLORPROFILETYPE = -2^31..2^31-1
+    pub set HCMTRANSFORM = winnt.HANDLE
+    pub set HPROFILE = winnt.HANDLE
+    pub set HTRANSFORM = winnt.HANDLE
+    pub set NAMED_PROFILE_INFO = record { dwFlags ∈ minwindef.DWORD, dwCount ∈ minwindef.DWORD, dwCountDevCoordinates ∈ minwindef.DWORD, szPrefix ∈ Array(0..255), szSuffix ∈ Array(0..255) }
+    repr NAMED_PROFILE_INFO c(dwFlags, dwCount, dwCountDevCoordinates, szPrefix[32], szSuffix[32])
+    pub set PROFILE = record { dwType ∈ minwindef.DWORD, pProfileData ∈ basetsd.ULONG_PTR, cbDataSize ∈ minwindef.DWORD }
+    repr PROFILE c(dwType, pProfileData, cbDataSize)
+    pub set TAGTYPE = 0..2^32-1
+    pub set WCS_DEVICE_CAPABILITIES_TYPE = -2^31..2^31-1
+    pub set WCS_PROFILE_MANAGEMENT_SCOPE = -2^31..2^31-1
+    pub fn CloseColorProfile(hProfile ∈ Option(HPROFILE)) (r ∈ minwindef.BOOL) { host expr call CloseColorProfile stdcall lib "mscms" }
+    pub fn GetColorProfileFromHandle(hProfile ∈ HPROFILE, pProfile ∈ Array(0..255) inout, pcbProfile ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where pcbProfile <= len(pProfile) { host expr call GetColorProfileFromHandle(hProfile, pProfile, &pcbProfile) stdcall lib "mscms" }
+    pub fn IsColorProfileValid(hProfile ∈ HPROFILE) (pbValid ∈ minwindef.BOOL, r ∈ minwindef.BOOL) { host expr call IsColorProfileValid(hProfile, &pbValid) stdcall lib "mscms" }
+    pub fn GetCountColorProfileElements(hProfile ∈ HPROFILE) (pnElementCount ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call GetCountColorProfileElements(hProfile, &pnElementCount) stdcall lib "mscms" }
+    pub fn GetColorProfileElementTag(hProfile ∈ HPROFILE, dwIndex ∈ minwindef.DWORD) (pTag ∈ TAGTYPE, r ∈ minwindef.BOOL) { host expr call GetColorProfileElementTag(hProfile, dwIndex, &pTag) stdcall lib "mscms" }
+    pub fn IsColorProfileTagPresent(hProfile ∈ HPROFILE, tag ∈ TAGTYPE) (pbPresent ∈ minwindef.BOOL, r ∈ minwindef.BOOL) { host expr call IsColorProfileTagPresent(hProfile, tag, &pbPresent) stdcall lib "mscms" }
+    pub fn GetColorProfileElement(hProfile ∈ HPROFILE, tag ∈ TAGTYPE, dwOffset ∈ minwindef.DWORD, pcbElement ∈ minwindef.DWORD inout, pElement ∈ Array(0..255) inout) (pbReference ∈ minwindef.BOOL, r ∈ minwindef.BOOL) where pcbElement <= len(pElement) { host expr call GetColorProfileElement(hProfile, tag, dwOffset, &pcbElement, pElement, &pbReference) stdcall lib "mscms" }
+    pub fn SetColorProfileHeader(hProfile ∈ HPROFILE, pHeader ∈ Array(0..255)) (r ∈ minwindef.BOOL) where len(pHeader) >= 128 ensure pHeader' == pHeader { host expr call SetColorProfileHeader stdcall lib "mscms" }
+    pub fn SetColorProfileElementSize(hProfile ∈ HPROFILE, tagType ∈ TAGTYPE, pcbElement ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call SetColorProfileElementSize stdcall lib "mscms" }
+    pub fn SetColorProfileElementReference(hProfile ∈ HPROFILE, newTag ∈ TAGTYPE, refTag ∈ TAGTYPE) (r ∈ minwindef.BOOL) { host expr call SetColorProfileElementReference stdcall lib "mscms" }
+    pub fn GetPS2ColorSpaceArray(hProfile ∈ HPROFILE, dwIntent ∈ minwindef.DWORD, dwCSAType ∈ minwindef.DWORD, pPS2ColorSpaceArray ∈ Array(0..255) inout, pcbPS2ColorSpaceArray ∈ minwindef.DWORD inout) (pbBinary ∈ minwindef.BOOL, r ∈ minwindef.BOOL) where pcbPS2ColorSpaceArray <= len(pPS2ColorSpaceArray) { host expr call GetPS2ColorSpaceArray(hProfile, dwIntent, dwCSAType, pPS2ColorSpaceArray, &pcbPS2ColorSpaceArray, &pbBinary) stdcall lib "mscms" }
+    pub fn GetPS2ColorRenderingIntent(hProfile ∈ HPROFILE, dwIntent ∈ minwindef.DWORD, pBuffer ∈ Array(0..255) inout, pcbPS2ColorRenderingIntent ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where pcbPS2ColorRenderingIntent <= len(pBuffer) { host expr call GetPS2ColorRenderingIntent(hProfile, dwIntent, pBuffer, &pcbPS2ColorRenderingIntent) stdcall lib "mscms" }
+    pub fn GetPS2ColorRenderingDictionary(hProfile ∈ HPROFILE, dwIntent ∈ minwindef.DWORD, pPS2ColorRenderingDictionary ∈ Array(0..255) inout, pcbPS2ColorRenderingDictionary ∈ minwindef.DWORD inout, pbBinary ∈ minwindef.BOOL inout) (r ∈ minwindef.BOOL) where pcbPS2ColorRenderingDictionary <= len(pPS2ColorRenderingDictionary) { host expr call GetPS2ColorRenderingDictionary(hProfile, dwIntent, pPS2ColorRenderingDictionary, &pcbPS2ColorRenderingDictionary, &pbBinary) stdcall lib "mscms" }
+    pub fn GetNamedProfileInfo(hProfile ∈ HPROFILE, pNamedProfileInfo ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where len(pNamedProfileInfo) >= 76 { host expr call GetNamedProfileInfo stdcall lib "mscms" }
+    pub fn CreateColorTransformA(pLogColorSpace ∈ wingdi.LOGCOLORSPACEA, hDestProfile ∈ HPROFILE, hTargetProfile ∈ HPROFILE, dwFlags ∈ minwindef.DWORD) (r ∈ Option(HTRANSFORM)) { host expr call CreateColorTransformA(&pLogColorSpace, hDestProfile, hTargetProfile, dwFlags) stdcall lib "mscms" niche NULL }
+    pub fn DeleteColorTransform(hxform ∈ HTRANSFORM) (r ∈ minwindef.BOOL) { host expr call DeleteColorTransform stdcall lib "mscms" }
+    pub fn GetCMMInfo(hColorTransform ∈ HTRANSFORM, a2 ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call GetCMMInfo stdcall lib "mscms" }
+    pub fn RegisterCMMA(pMachineName ∈ String, cmmID ∈ minwindef.DWORD, pCMMdll ∈ String) (r ∈ minwindef.BOOL) where nulfree(pMachineName) && nulfree(pCMMdll) { host expr call RegisterCMMA stdcall lib "mscms" }
+    pub fn RegisterCMMA_null(cmmID ∈ minwindef.DWORD, pCMMdll ∈ String) (r ∈ minwindef.BOOL) where nulfree(pCMMdll) { host expr call RegisterCMMA(NULL, cmmID, pCMMdll) stdcall lib "mscms" }
+    pub fn UnregisterCMMA(pMachineName ∈ String, cmmID ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(pMachineName) { host expr call UnregisterCMMA stdcall lib "mscms" }
+    pub fn UnregisterCMMA_null(cmmID ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call UnregisterCMMA(NULL, cmmID) stdcall lib "mscms" }
+    pub fn SelectCMM(dwCMMType ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call SelectCMM stdcall lib "mscms" }
+    pub fn GetColorDirectoryA(pMachineName ∈ String, pBuffer ∈ Array(0..255) inout, pdwSize ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where nulfree(pMachineName) && pdwSize <= len(pBuffer) { host expr call GetColorDirectoryA(pMachineName, pBuffer, &pdwSize) stdcall lib "mscms" }
+    pub fn GetColorDirectoryA_null(pBuffer ∈ Array(0..255) inout, pdwSize ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where pdwSize <= len(pBuffer) { host expr call GetColorDirectoryA(NULL, pBuffer, &pdwSize) stdcall lib "mscms" }
+    pub fn InstallColorProfileA(pMachineName ∈ String, pProfileName ∈ String) (r ∈ minwindef.BOOL) where nulfree(pMachineName) && nulfree(pProfileName) { host expr call InstallColorProfileA stdcall lib "mscms" }
+    pub fn InstallColorProfileA_null(pProfileName ∈ String) (r ∈ minwindef.BOOL) where nulfree(pProfileName) { host expr call InstallColorProfileA(NULL, pProfileName) stdcall lib "mscms" }
+    pub fn UninstallColorProfileA(pMachineName ∈ String, pProfileName ∈ String, bDelete ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) where nulfree(pMachineName) && nulfree(pProfileName) { host expr call UninstallColorProfileA stdcall lib "mscms" }
+    pub fn UninstallColorProfileA_null(pProfileName ∈ String, bDelete ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) where nulfree(pProfileName) { host expr call UninstallColorProfileA(NULL, pProfileName, bDelete) stdcall lib "mscms" }
+    pub fn SetStandardColorSpaceProfileA(pMachineName ∈ String, dwProfileID ∈ minwindef.DWORD, pProfilename ∈ String) (r ∈ minwindef.BOOL) where nulfree(pMachineName) && nulfree(pProfilename) { host expr call SetStandardColorSpaceProfileA stdcall lib "mscms" }
+    pub fn SetStandardColorSpaceProfileA_null(dwProfileID ∈ minwindef.DWORD, pProfilename ∈ String) (r ∈ minwindef.BOOL) where nulfree(pProfilename) { host expr call SetStandardColorSpaceProfileA(NULL, dwProfileID, pProfilename) stdcall lib "mscms" }
+    pub fn GetStandardColorSpaceProfileA(pMachineName ∈ String, dwSCS ∈ minwindef.DWORD, pBuffer ∈ Array(0..255) inout, pcbSize ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where nulfree(pMachineName) && pcbSize <= len(pBuffer) { host expr call GetStandardColorSpaceProfileA(pMachineName, dwSCS, pBuffer, &pcbSize) stdcall lib "mscms" }
+    pub fn GetStandardColorSpaceProfileA_null(dwSCS ∈ minwindef.DWORD, pBuffer ∈ Array(0..255) inout, pcbSize ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where pcbSize <= len(pBuffer) { host expr call GetStandardColorSpaceProfileA(NULL, dwSCS, pBuffer, &pcbSize) stdcall lib "mscms" }
+    pub fn AssociateColorProfileWithDeviceA(pMachineName ∈ String, pProfileName ∈ String, pDeviceName ∈ String) (r ∈ minwindef.BOOL) where nulfree(pMachineName) && nulfree(pProfileName) && nulfree(pDeviceName) { host expr call AssociateColorProfileWithDeviceA stdcall lib "mscms" }
+    pub fn AssociateColorProfileWithDeviceA_null(pProfileName ∈ String, pDeviceName ∈ String) (r ∈ minwindef.BOOL) where nulfree(pProfileName) && nulfree(pDeviceName) { host expr call AssociateColorProfileWithDeviceA(NULL, pProfileName, pDeviceName) stdcall lib "mscms" }
+    pub fn DisassociateColorProfileFromDeviceA(pMachineName ∈ String, pProfileName ∈ String, pDeviceName ∈ String) (r ∈ minwindef.BOOL) where nulfree(pMachineName) && nulfree(pProfileName) && nulfree(pDeviceName) { host expr call DisassociateColorProfileFromDeviceA stdcall lib "mscms" }
+    pub fn DisassociateColorProfileFromDeviceA_null(pProfileName ∈ String, pDeviceName ∈ String) (r ∈ minwindef.BOOL) where nulfree(pProfileName) && nulfree(pDeviceName) { host expr call DisassociateColorProfileFromDeviceA(NULL, pProfileName, pDeviceName) stdcall lib "mscms" }
+    pub fn WcsGetDefaultColorProfileSize(scope ∈ WCS_PROFILE_MANAGEMENT_SCOPE, pDeviceName ∈ Option(ptr), cptColorProfileType ∈ COLORPROFILETYPE, cpstColorProfileSubType ∈ COLORPROFILESUBTYPE, dwProfileID ∈ minwindef.DWORD) (pcbProfileName ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call WcsGetDefaultColorProfileSize(scope, pDeviceName, cptColorProfileType, cpstColorProfileSubType, dwProfileID, &pcbProfileName) stdcall lib "mscms" }
+    pub fn WcsGetDefaultColorProfile(scope ∈ WCS_PROFILE_MANAGEMENT_SCOPE, pDeviceName ∈ Option(ptr), cptColorProfileType ∈ COLORPROFILETYPE, cpstColorProfileSubType ∈ COLORPROFILESUBTYPE, dwProfileID ∈ minwindef.DWORD, pProfileName ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where len(pProfileName) <= 2^32-1 { host expr call WcsGetDefaultColorProfile(scope, pDeviceName, cptColorProfileType, cpstColorProfileSubType, dwProfileID, len(pProfileName), pProfileName) stdcall lib "mscms" }
+    pub fn WcsSetDefaultColorProfile(scope ∈ WCS_PROFILE_MANAGEMENT_SCOPE, pDeviceName ∈ Option(ptr), cptColorProfileType ∈ COLORPROFILETYPE, cpstColorProfileSubType ∈ COLORPROFILESUBTYPE, dwProfileID ∈ minwindef.DWORD, pProfileName ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call WcsSetDefaultColorProfile stdcall lib "mscms" }
+    pub fn WcsSetDefaultRenderingIntent(scope ∈ WCS_PROFILE_MANAGEMENT_SCOPE, dwRenderingIntent ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call WcsSetDefaultRenderingIntent stdcall lib "mscms" }
+    pub fn WcsGetDefaultRenderingIntent(scope ∈ WCS_PROFILE_MANAGEMENT_SCOPE) (pdwRenderingIntent ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call WcsGetDefaultRenderingIntent(scope, &pdwRenderingIntent) stdcall lib "mscms" }
+    pub fn WcsTranslateColors(hColorTransform ∈ HTRANSFORM, nColors ∈ minwindef.DWORD, nInputChannels ∈ minwindef.DWORD, cdtInput ∈ COLORDATATYPE, pInputData ∈ Array(0..255), nOutputChannels ∈ minwindef.DWORD, cdtOutput ∈ COLORDATATYPE, pOutputData ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where len(pInputData) <= 2^32-1 && len(pOutputData) <= 2^32-1 ensure pInputData' == pInputData { host expr call WcsTranslateColors(hColorTransform, nColors, nInputChannels, cdtInput, len(pInputData), pInputData, nOutputChannels, cdtOutput, len(pOutputData), pOutputData) stdcall lib "mscms" }
+    pub fn WcsCheckColors(hColorTransform ∈ HTRANSFORM, nInputChannels ∈ minwindef.DWORD, cdtInput ∈ COLORDATATYPE, pInputData ∈ Array(0..255), paResult ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where len(paResult) <= 2^32-1 && len(pInputData) <= 2^32-1 ensure pInputData' == pInputData { host expr call WcsCheckColors(hColorTransform, len(paResult), nInputChannels, cdtInput, len(pInputData), pInputData, paResult) stdcall lib "mscms" }
+    pub fn CMTranslateRGB(hcmTransform ∈ HCMTRANSFORM, ColorRef ∈ windef.COLORREF, dwFlags ∈ minwindef.DWORD) (lpColorRef ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call CMTranslateRGB(hcmTransform, ColorRef, &lpColorRef, dwFlags) stdcall lib "icm32" }
+    pub fn CMDeleteTransform(hcmTransform ∈ HCMTRANSFORM) (r ∈ minwindef.BOOL) { host expr call CMDeleteTransform stdcall lib "icm32" }
+    pub fn CMGetInfo(dwInfo ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call CMGetInfo stdcall lib "icm32" }
+    pub fn CMGetNamedProfileInfo(hProfile ∈ HPROFILE, pNamedProfileInfo ∈ NAMED_PROFILE_INFO inout) (r ∈ minwindef.BOOL) { host expr call CMGetNamedProfileInfo(hProfile, &pNamedProfileInfo) stdcall lib "icm32" }
+    pub fn CMIsProfileValid(hProfile ∈ HPROFILE) (lpbValid ∈ minwindef.BOOL, r ∈ minwindef.BOOL) { host expr call CMIsProfileValid(hProfile, &lpbValid) stdcall lib "icm32" }
+    pub fn WcsCreateIccProfile(hWcsProfile ∈ HPROFILE, dwOptions ∈ minwindef.DWORD) (r ∈ Option(HPROFILE)) { host expr call WcsCreateIccProfile stdcall lib "mscms" niche NULL }
+    pub fn WcsGetCalibrationManagementState() (pbIsEnabled ∈ minwindef.BOOL, r ∈ minwindef.BOOL) { host expr call WcsGetCalibrationManagementState(&pbIsEnabled) stdcall lib "mscms" }
+    pub fn WcsSetCalibrationManagementState(bIsEnabled ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) { host expr call WcsSetCalibrationManagementState stdcall lib "mscms" }
+    pub fn ColorProfileGetDisplayUserScope(targetAdapterID ∈ winnt.LUID, sourceID ∈ basetsd.UINT32) (scope ∈ WCS_PROFILE_MANAGEMENT_SCOPE, r ∈ winnt.HRESULT) { host expr call ColorProfileGetDisplayUserScope(targetAdapterID, sourceID, &scope) stdcall lib "mscms" }
+    pub MAX_COLOR_CHANNELS = 8
+    pub INTENT_PERCEPTUAL = 0
+    pub INTENT_RELATIVE_COLORIMETRIC = 1
+    pub INTENT_SATURATION = 2
+    pub INTENT_ABSOLUTE_COLORIMETRIC = 3
+    pub CLASS_MONITOR = 1835955314
+    pub CLASS_PRINTER = 1886549106
+    pub CLASS_SCANNER = 1935896178
+    pub CLASS_LINK = 1818848875
+    pub CLASS_ABSTRACT = 1633842036
+    pub CLASS_COLORSPACE = 1936744803
+    pub CLASS_NAMED = 1852662636
+    pub CLASS_CAMP = 1667329392
+    pub CLASS_GMMP = 1735224688
+    pub SPACE_XYZ = 1482250784
+    pub SPACE_Lab = 1281450528
+    pub SPACE_Luv = 1282766368
+    pub SPACE_YCbCr = 1497588338
+    pub SPACE_Yxy = 1501067552
+    pub SPACE_RGB = 1380401696
+    pub SPACE_GRAY = 1196573017
+    pub SPACE_HSV = 1213421088
+    pub SPACE_HLS = 1212961568
+    pub SPACE_CMYK = 1129142603
+    pub SPACE_CMY = 1129142560
+    pub SPACE_2_CHANNEL = 843271250
+    pub SPACE_3_CHANNEL = 860048466
+    pub SPACE_4_CHANNEL = 876825682
+    pub SPACE_5_CHANNEL = 893602898
+    pub SPACE_6_CHANNEL = 910380114
+    pub SPACE_7_CHANNEL = 927157330
+    pub SPACE_8_CHANNEL = 943934546
+    pub FLAG_EMBEDDEDPROFILE = 1
+    pub FLAG_DEPENDENTONDATA = 2
+    pub FLAG_ENABLE_CHROMATIC_ADAPTATION = 33554432
+    pub ATTRIB_TRANSPARENCY = 1
+    pub ATTRIB_MATTE = 2
+    pub PROFILE_FILENAME = 1
+    pub PROFILE_MEMBUFFER = 2
+    pub PROFILE_READ = 1
+    pub PROFILE_READWRITE = 2
+    pub INDEX_DONT_CARE = 0
+    pub CMM_FROM_PROFILE = 0
+    pub CMM_WINDOWS_DEFAULT = 1466527264
+    pub ENUM_TYPE_VERSION = 768
+    pub ET_DEVICENAME = 1
+    pub ET_MEDIATYPE = 2
+    pub ET_DITHERMODE = 4
+    pub ET_RESOLUTION = 8
+    pub ET_CMMTYPE = 16
+    pub ET_CLASS = 32
+    pub ET_DATACOLORSPACE = 64
+    pub ET_CONNECTIONSPACE = 128
+    pub ET_SIGNATURE = 256
+    pub ET_PLATFORM = 512
+    pub ET_PROFILEFLAGS = 1024
+    pub ET_MANUFACTURER = 2048
+    pub ET_MODEL = 4096
+    pub ET_ATTRIBUTES = 8192
+    pub ET_RENDERINGINTENT = 16384
+    pub ET_CREATOR = 32768
+    pub ET_DEVICECLASS = 65536
+    pub ET_STANDARDDISPLAYCOLOR = 131072
+    pub ET_EXTENDEDDISPLAYCOLOR = 262144
+    pub PROOF_MODE = 1
+    pub NORMAL_MODE = 2
+    pub BEST_MODE = 3
+    pub ENABLE_GAMUT_CHECKING = 65536
+    pub USE_RELATIVE_COLORIMETRIC = 131072
+    pub FAST_TRANSLATE = 262144
+    pub PRESERVEBLACK = 1048576
+    pub WCS_ALWAYS = 2097152
+    pub SEQUENTIAL_TRANSFORM = 2155872256
+    pub RESERVED = 2147483648
+    pub CSA_A = 1
+    pub CSA_ABC = 2
+    pub CSA_DEF = 3
+    pub CSA_DEFG = 4
+    pub CSA_GRAY = 5
+    pub CSA_RGB = 6
+    pub CSA_CMYK = 7
+    pub CSA_Lab = 8
+    pub CMM_WIN_VERSION = 0
+    pub CMM_IDENT = 1
+    pub CMM_DRIVER_VERSION = 2
+    pub CMM_DLL_VERSION = 3
+    pub CMM_VERSION = 4
+    pub CMM_DESCRIPTION = 5
+    pub CMM_LOGOICON = 6
+    pub CMS_FORWARD = 0
+    pub CMS_BACKWARD = 1
+    pub COLOR_MATCH_VERSION = 512
+    pub CMS_DISABLEICM = 1
+    pub CMS_ENABLEPROOFING = 2
+    pub CMS_SETRENDERINTENT = 4
+    pub CMS_SETPROOFINTENT = 8
+    pub CMS_SETMONITORPROFILE = 16
+    pub CMS_SETPRINTERPROFILE = 32
+    pub CMS_SETTARGETPROFILE = 64
+    pub CMS_USEHOOK = 128
+    pub CMS_USEAPPLYCALLBACK = 256
+    pub CMS_USEDESCRIPTION = 512
+    pub CMS_DISABLEINTENT = 1024
+    pub CMS_DISABLERENDERINTENT = 2048
+    pub CMS_MONITOROVERFLOW = 2147483648
+    pub CMS_PRINTEROVERFLOW = 1073741824
+    pub CMS_TARGETOVERFLOW = 536870912
+    pub DONT_USE_EMBEDDED_WCS_PROFILES = 1
+    pub WCS_DEFAULT = 0
+    pub WCS_ICCONLY = 65536
+    pub WCS_EMBEDDED_TAG_SIGNATURE = 1297297456
+    pub WCS_EMBEDDED_TAG_TYPE_SIGNATURE = 1297297712
+    pub COLOR_GRAY = 1
+    pub COLOR_RGB = 2
+    pub COLOR_XYZ = 3
+    pub COLOR_Yxy = 4
+    pub COLOR_Lab = 5
+    pub COLOR_3_CHANNEL = 6
+    pub COLOR_CMYK = 7
+    pub COLOR_5_CHANNEL = 8
+    pub COLOR_6_CHANNEL = 9
+    pub COLOR_7_CHANNEL = 10
+    pub COLOR_8_CHANNEL = 11
+    pub COLOR_NAMED = 12
+    pub CPT_ICC = 0
+    pub CPT_DMP = 1
+    pub CPT_CAMP = 2
+    pub CPT_GMMP = 3
+    pub CPST_PERCEPTUAL = 0
+    pub CPST_RELATIVE_COLORIMETRIC = 1
+    pub CPST_SATURATION = 2
+    pub CPST_ABSOLUTE_COLORIMETRIC = 3
+    pub CPST_NONE = 4
+    pub CPST_RGB_WORKING_SPACE = 5
+    pub CPST_CUSTOM_WORKING_SPACE = 6
+    pub CPST_STANDARD_DISPLAY_COLOR_MODE = 7
+    pub CPST_EXTENDED_DISPLAY_COLOR_MODE = 8
+    pub COLOR_BYTE = 1
+    pub COLOR_WORD = 2
+    pub COLOR_FLOAT = 3
+    pub COLOR_S2DOT13FIXED = 4
+    pub COLOR_10b_R10G10B10A2 = 5
+    pub COLOR_10b_R10G10B10A2_XR = 6
+    pub COLOR_FLOAT16 = 7
+    pub BM_x555RGB = 0
+    pub BM_x555XYZ = 257
+    pub BM_x555Yxy = 258
+    pub BM_x555Lab = 259
+    pub BM_x555G3CH = 260
+    pub BM_RGBTRIPLETS = 2
+    pub BM_BGRTRIPLETS = 4
+    pub BM_XYZTRIPLETS = 513
+    pub BM_YxyTRIPLETS = 514
+    pub BM_LabTRIPLETS = 515
+    pub BM_G3CHTRIPLETS = 516
+    pub BM_5CHANNEL = 517
+    pub BM_6CHANNEL = 518
+    pub BM_7CHANNEL = 519
+    pub BM_8CHANNEL = 520
+    pub BM_GRAY = 521
+    pub BM_xRGBQUADS = 8
+    pub BM_xBGRQUADS = 16
+    pub BM_xG3CHQUADS = 772
+    pub BM_KYMCQUADS = 773
+    pub BM_CMYKQUADS = 32
+    pub BM_10b_RGB = 9
+    pub BM_10b_XYZ = 1025
+    pub BM_10b_Yxy = 1026
+    pub BM_10b_Lab = 1027
+    pub BM_10b_G3CH = 1028
+    pub BM_NAMED_INDEX = 1029
+    pub BM_16b_RGB = 10
+    pub BM_16b_XYZ = 1281
+    pub BM_16b_Yxy = 1282
+    pub BM_16b_Lab = 1283
+    pub BM_16b_G3CH = 1284
+    pub BM_16b_GRAY = 1285
+    pub BM_565RGB = 1
+    pub BM_32b_scRGB = 1537
+    pub BM_32b_scARGB = 1538
+    pub BM_S2DOT13FIXED_scRGB = 1539
+    pub BM_S2DOT13FIXED_scARGB = 1540
+    pub BM_R10G10B10A2 = 1793
+    pub BM_R10G10B10A2_XR = 1794
+    pub BM_R16G16B16A16_FLOAT = 1795
+    pub WCS_PROFILE_MANAGEMENT_SCOPE_SYSTEM_WIDE = 0
+    pub WCS_PROFILE_MANAGEMENT_SCOPE_CURRENT_USER = 1
+    pub VideoCardGammaTable = 1
+    pub MicrosoftHardwareColorV2 = 2
+}
+// left out, ENUMTYPEA: its field dwResolution is an array of DWORD, and only bytes are held inside a record: EnumColorProfilesA
+// left out, ENUMTYPEW: its field dwResolution is an array of DWORD, and only bytes are held inside a record: WcsEnumColorProfiles, WcsEnumColorProfilesSize
+// left out, LOGCOLORSPACEW: its field lcsFilename is an array of UTF-16, and only bytes are held inside a record: CMCreateProfileW, CMCreateTransformExtW, CMCreateTransformW
+// left out, PROFILE: it holds an address, and a program has none to give: OpenColorProfileA, WcsOpenColorProfileA
+// left out, PROFILEHEADER: its field phDateTime is an array of DWORD, and only bytes are held inside a record: GetColorProfileHeader
+// left out, UTF-16 text: ColorProfileAddDisplayAssociation, ColorProfileRemoveDisplayAssociation, ColorProfileSetDisplayDefaultAssociation, WcsAssociateColorProfileWithDevice, WcsDisassociateColorProfileFromDevice, WcsGetUsePerUserProfiles, WcsSetUsePerUserProfiles
+// left out, a count written sizeof(COLORMATCHSETUPA): SetupColorMatchingA
+// left out, a pointer to what the header does not say: CMCheckRGBs, CMTranslateRGBs, CMTranslateRGBsExt, CheckBitmapBits, ColorProfileGetDeviceCapabilities, SetColorProfileElement, TranslateBitmapBits
+// left out, a pointer whose direction the header does not say: ColorProfileGetDisplayDefault, ColorProfileGetDisplayList, CreateProfileFromLogColorSpaceA
+// left out, a table of COLOR, and a C table here is of bytes: CMCheckColors, CMTranslateColors, CheckColors, TranslateColors
+// left out, a table of DWORD, and a C table here is of bytes: CMConvertIndexToColorName, ConvertIndexToColorName
+// left out, a table of RGBTRIPLE, and a C table here is of bytes: CMCheckColorsInGamut
+// left out, a table of handles: CMCreateDeviceLinkProfile, CMCreateMultiProfileTransform, CreateDeviceLinkProfile, CreateMultiProfileTransform
+// left out, a table of what is not read, and a C table here is of bytes: CMConvertColorNameToIndex, ConvertColorNameToIndex
+// left out, an address answered through a pointer: CMCreateProfile
+// left out, an address, LPDEVCHARACTER: CMCreateTransform, CMCreateTransformExt
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): AssociateColorProfileWithDeviceW, CreateColorTransformW, CreateProfileFromLogColorSpaceW, DisassociateColorProfileFromDeviceW, EnumColorProfilesW, GetColorDirectoryW, GetStandardColorSpaceProfileW, InstallColorProfileW, OpenColorProfileW, RegisterCMMW, SetStandardColorSpaceProfileW, SetupColorMatchingW, UninstallColorProfileW, UnregisterCMMW, WcsOpenColorProfileW

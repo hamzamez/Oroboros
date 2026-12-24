@@ -1,0 +1,79 @@
+// wdsclientapi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/wdsclientapi.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/wdsclientapi {
+    use windows/basetsd
+    use windows/minwindef
+    use windows/winnt
+    pub set WDS_CLI_CRED = record { pwszUserName ∈ basetsd.ULONG_PTR, pwszDomain ∈ basetsd.ULONG_PTR, pwszPassword ∈ basetsd.ULONG_PTR }
+    repr WDS_CLI_CRED c(pwszUserName, pwszDomain, pwszPassword)
+    pub set WDS_CLI_IMAGE_PARAM_TYPE = -2^31..2^31-1
+    pub set WDS_CLI_IMAGE_TYPE = -2^31..2^31-1
+    pub fn WdsCliClose(Handle ∈ winnt.HANDLE) (r ∈ winnt.HRESULT) { host expr call WdsCliClose stdcall lib "wdsclientapi" }
+    pub fn WdsCliRegisterTrace(pfn ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call WdsCliRegisterTrace stdcall lib "wdsclientapi" }
+    pub fn WdsCliFindFirstImage(hSession ∈ winnt.HANDLE) (phFindHandle ∈ Option(winnt.HANDLE), r ∈ winnt.HRESULT) { host expr call WdsCliFindFirstImage(hSession, &phFindHandle) stdcall lib "wdsclientapi" }
+    pub fn WdsCliFindNextImage(Handle ∈ winnt.HANDLE) (r ∈ winnt.HRESULT) { host expr call WdsCliFindNextImage stdcall lib "wdsclientapi" }
+    pub fn WdsCliGetEnumerationFlags(Handle ∈ winnt.HANDLE) (pdwFlags ∈ minwindef.DWORD, r ∈ winnt.HRESULT) { host expr call WdsCliGetEnumerationFlags(Handle, &pdwFlags) stdcall lib "wdsclientapi" }
+    pub fn WdsCliGetImageHandleFromFindHandle(FindHandle ∈ winnt.HANDLE) (phImageHandle ∈ Option(winnt.HANDLE), r ∈ winnt.HRESULT) { host expr call WdsCliGetImageHandleFromFindHandle(FindHandle, &phImageHandle) stdcall lib "wdsclientapi" }
+    pub fn WdsCliGetImageHandleFromTransferHandle(hTransfer ∈ winnt.HANDLE) (phImageHandle ∈ Option(winnt.HANDLE), r ∈ winnt.HRESULT) { host expr call WdsCliGetImageHandleFromTransferHandle(hTransfer, &phImageHandle) stdcall lib "wdsclientapi" }
+    pub fn WdsCliAuthorizeSession(hSession ∈ winnt.HANDLE, pCred ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call WdsCliAuthorizeSession stdcall lib "wdsclientapi" }
+    pub fn WdsCliGetImageType(hIfh ∈ winnt.HANDLE) (pImageType ∈ WDS_CLI_IMAGE_TYPE, r ∈ winnt.HRESULT) { host expr call WdsCliGetImageType(hIfh, &pImageType) stdcall lib "wdsclientapi" }
+    pub fn WdsCliGetImageIndex(hIfh ∈ winnt.HANDLE) (pdwValue ∈ minwindef.DWORD, r ∈ winnt.HRESULT) { host expr call WdsCliGetImageIndex(hIfh, &pdwValue) stdcall lib "wdsclientapi" }
+    pub fn WdsCliGetImageArchitecture(hIfh ∈ winnt.HANDLE) (pdwValue ∈ minwindef.DWORD, r ∈ winnt.HRESULT) { host expr call WdsCliGetImageArchitecture(hIfh, &pdwValue) stdcall lib "wdsclientapi" }
+    pub fn WdsCliGetImageSize(hIfh ∈ winnt.HANDLE) (pullValue ∈ winnt.ULONGLONG, r ∈ winnt.HRESULT) { host expr call WdsCliGetImageSize(hIfh, &pullValue) stdcall lib "wdsclientapi" }
+    pub fn WdsCliGetImageParameter(hIfh ∈ winnt.HANDLE, ParamType ∈ WDS_CLI_IMAGE_PARAM_TYPE, pResponse ∈ Array(0..255) inout) (r ∈ winnt.HRESULT) where len(pResponse) <= 2^32-1 { host expr call WdsCliGetImageParameter(hIfh, ParamType, pResponse, len(pResponse)) stdcall lib "wdsclientapi" }
+    pub fn WdsCliGetTransferSize(hIfh ∈ winnt.HANDLE) (pullValue ∈ winnt.ULONGLONG, r ∈ winnt.HRESULT) { host expr call WdsCliGetTransferSize(hIfh, &pullValue) stdcall lib "wdsclientapi" }
+    pub fn WdsCliSetTransferBufferSize(ulSizeInBytes ∈ minwindef.ULONG) () { host stmt call WdsCliSetTransferBufferSize stdcall lib "wdsclientapi" }
+    pub fn WdsCliCancelTransfer(hTransfer ∈ winnt.HANDLE) (r ∈ winnt.HRESULT) { host expr call WdsCliCancelTransfer stdcall lib "wdsclientapi" }
+    pub fn WdsCliWaitForTransfer(hTransfer ∈ winnt.HANDLE) (r ∈ winnt.HRESULT) { host expr call WdsCliWaitForTransfer stdcall lib "wdsclientapi" }
+    pub WDS_CLI_TRANSFER_ASYNCHRONOUS = 1
+    pub WDS_CLI_NO_SPARSE_FILE = 2
+    pub WdsCliFlagEnumFilterVersion = 1
+    pub WdsCliFlagEnumFilterFirmware = 2
+    pub WDS_CLI_IMAGE_TYPE_UNKNOWN = 0
+    pub WDS_CLI_IMAGE_TYPE_WIM = 1
+    pub WDS_CLI_IMAGE_TYPE_VHD = 2
+    pub WDS_CLI_IMAGE_TYPE_VHDX = 3
+    pub WDS_CLI_FIRMWARE_UNKNOWN = 0
+    pub WDS_CLI_FIRMWARE_BIOS = 1
+    pub WDS_CLI_FIRMWARE_EFI = 2
+    pub WDS_CLI_IMAGE_PARAM_UNKNOWN = 0
+    pub WDS_CLI_IMAGE_PARAM_SPARSE_FILE = 1
+    pub WDS_CLI_IMAGE_PARAM_SUPPORTED_FIRMWARES = 2
+    pub WDS_LOG_TYPE_CLIENT_ERROR = 1
+    pub WDS_LOG_TYPE_CLIENT_STARTED = 2
+    pub WDS_LOG_TYPE_CLIENT_FINISHED = 3
+    pub WDS_LOG_TYPE_CLIENT_IMAGE_SELECTED = 4
+    pub WDS_LOG_TYPE_CLIENT_APPLY_STARTED = 5
+    pub WDS_LOG_TYPE_CLIENT_APPLY_FINISHED = 6
+    pub WDS_LOG_TYPE_CLIENT_GENERIC_MESSAGE = 7
+    pub WDS_LOG_TYPE_CLIENT_UNATTEND_MODE = 8
+    pub WDS_LOG_TYPE_CLIENT_TRANSFER_START = 9
+    pub WDS_LOG_TYPE_CLIENT_TRANSFER_END = 10
+    pub WDS_LOG_TYPE_CLIENT_TRANSFER_DOWNGRADE = 11
+    pub WDS_LOG_TYPE_CLIENT_DOMAINJOINERROR = 12
+    pub WDS_LOG_TYPE_CLIENT_POST_ACTIONS_START = 13
+    pub WDS_LOG_TYPE_CLIENT_POST_ACTIONS_END = 14
+    pub WDS_LOG_TYPE_CLIENT_APPLY_STARTED_2 = 15
+    pub WDS_LOG_TYPE_CLIENT_APPLY_FINISHED_2 = 16
+    pub WDS_LOG_TYPE_CLIENT_DOMAINJOINERROR_2 = 17
+    pub WDS_LOG_TYPE_CLIENT_DRIVER_PACKAGE_NOT_ACCESSIBLE = 18
+    pub WDS_LOG_TYPE_CLIENT_OFFLINE_DRIVER_INJECTION_START = 19
+    pub WDS_LOG_TYPE_CLIENT_OFFLINE_DRIVER_INJECTION_END = 20
+    pub WDS_LOG_TYPE_CLIENT_OFFLINE_DRIVER_INJECTION_FAILURE = 21
+    pub WDS_LOG_TYPE_CLIENT_IMAGE_SELECTED2 = 22
+    pub WDS_LOG_TYPE_CLIENT_IMAGE_SELECTED3 = 23
+    pub WDS_LOG_TYPE_CLIENT_MAX_CODE = 24
+    pub WDS_LOG_LEVEL_DISABLED = 0
+    pub WDS_LOG_LEVEL_ERROR = 1
+    pub WDS_LOG_LEVEL_WARNING = 2
+    pub WDS_LOG_LEVEL_INFO = 3
+    pub WDS_CLI_MSG_START = 0
+    pub WDS_CLI_MSG_COMPLETE = 1
+    pub WDS_CLI_MSG_PROGRESS = 2
+    pub WDS_CLI_MSG_TEXT = 3
+}
+// left out, UTF-16 text: WdsCliCreateSession, WdsCliInitializeLog, WdsCliObtainDriverPackagesEx, WdsCliTransferFile, WdsCliTransferImage
+// left out, a pointer whose direction the header does not say: WdsCliGetDriverQueryXml, WdsCliGetImageFiles, WdsCliGetImageLanguages, WdsCliObtainDriverPackages
+// left out, a table of addresses: WdsCliFreeStringArray
+// left out, an address answered through a pointer: WdsCliGetImageDescription, WdsCliGetImageGroup, WdsCliGetImageHalName, WdsCliGetImageLanguage, WdsCliGetImageLastModifiedTime, WdsCliGetImageName, WdsCliGetImageNamespace, WdsCliGetImagePath, WdsCliGetImageVersion
+// left out, it takes any number of arguments: WdsCliLog

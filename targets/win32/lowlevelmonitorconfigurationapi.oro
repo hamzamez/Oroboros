@@ -1,0 +1,18 @@
+// lowlevelmonitorconfigurationapi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/lowlevelmonitorconfigurationapi.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/lowlevelmonitorconfigurationapi {
+    use windows/minwindef
+    use windows/physicalmonitorenumerationapi
+    use windows/winnt
+    pub set MC_TIMING_REPORT = record { dwHorizontalFrequencyInHZ ∈ minwindef.DWORD, dwVerticalFrequencyInHZ ∈ minwindef.DWORD, bTimingStatusByte ∈ minwindef.BYTE }
+    repr MC_TIMING_REPORT c(dwHorizontalFrequencyInHZ, dwVerticalFrequencyInHZ, bTimingStatusByte) pack(1)
+    pub set MC_VCP_CODE_TYPE = -2^31..2^31-1
+    pub fn GetVCPFeatureAndVCPFeatureReply(hMonitor ∈ winnt.HANDLE, bVCPCode ∈ minwindef.BYTE) (pvct ∈ MC_VCP_CODE_TYPE, pdwCurrentValue ∈ minwindef.DWORD, pdwMaximumValue ∈ minwindef.DWORD, r ∈ physicalmonitorenumerationapi._BOOL) { host expr call GetVCPFeatureAndVCPFeatureReply(hMonitor, bVCPCode, &pvct, &pdwCurrentValue, &pdwMaximumValue) stdcall lib "dxva2" }
+    pub fn SetVCPFeature(hMonitor ∈ winnt.HANDLE, bVCPCode ∈ minwindef.BYTE, dwNewValue ∈ minwindef.DWORD) (r ∈ physicalmonitorenumerationapi._BOOL) { host expr call SetVCPFeature stdcall lib "dxva2" }
+    pub fn SaveCurrentSettings(hMonitor ∈ winnt.HANDLE) (r ∈ physicalmonitorenumerationapi._BOOL) { host expr call SaveCurrentSettings stdcall lib "dxva2" }
+    pub fn GetCapabilitiesStringLength(hMonitor ∈ winnt.HANDLE) (pdwCapabilitiesStringLengthInCharacters ∈ minwindef.DWORD, r ∈ physicalmonitorenumerationapi._BOOL) { host expr call GetCapabilitiesStringLength(hMonitor, &pdwCapabilitiesStringLengthInCharacters) stdcall lib "dxva2" }
+    pub fn CapabilitiesRequestAndCapabilitiesReply(hMonitor ∈ winnt.HANDLE, pszASCIICapabilitiesString ∈ Array(0..255) inout) (r ∈ physicalmonitorenumerationapi._BOOL) where len(pszASCIICapabilitiesString) <= 2^32-1 { host expr call CapabilitiesRequestAndCapabilitiesReply(hMonitor, pszASCIICapabilitiesString, len(pszASCIICapabilitiesString)) stdcall lib "dxva2" }
+    pub fn GetTimingReport(hMonitor ∈ winnt.HANDLE) (pmtrMonitorTimingReport ∈ MC_TIMING_REPORT, r ∈ physicalmonitorenumerationapi._BOOL) { host expr call GetTimingReport(hMonitor, &pmtrMonitorTimingReport) stdcall lib "dxva2" }
+    pub MC_MOMENTARY = 0
+    pub MC_SET_PARAMETER = 1
+}

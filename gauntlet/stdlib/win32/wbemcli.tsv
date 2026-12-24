@@ -1,0 +1,2 @@
+type	IWbemClassObject		typedef struct IWbemClassObject IWbemClassObject
+type	IWbemServices		typedef struct IWbemServices IWbemServices

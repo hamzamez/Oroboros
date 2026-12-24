@@ -1,0 +1,80 @@
+// winsafer.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/winsafer.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/winsafer {
+    use windows/minwindef
+    use windows/winnt
+    pub set SAFER_LEVEL_HANDLE = host "SAFER_LEVEL_HANDLE__*"
+    pub set SAFER_OBJECT_INFO_CLASS = -2^31..2^31-1
+    pub set SAFER_POLICY_INFO_CLASS = -2^31..2^31-1
+    pub fn SaferGetPolicyInformation(dwScopeId ∈ minwindef.DWORD, SaferPolicyInfoClass ∈ SAFER_POLICY_INFO_CLASS, InfoBuffer ∈ Array(0..255) inout) (InfoBufferRetSize ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(InfoBuffer) <= 2^32-1 { host expr call SaferGetPolicyInformation(dwScopeId, SaferPolicyInfoClass, len(InfoBuffer), InfoBuffer, &InfoBufferRetSize, NULL) stdcall lib "advapi32" }
+    pub fn SaferSetPolicyInformation(dwScopeId ∈ minwindef.DWORD, SaferPolicyInfoClass ∈ SAFER_POLICY_INFO_CLASS, InfoBuffer ∈ Array(0..255)) (r ∈ minwindef.BOOL) where len(InfoBuffer) <= 2^32-1 ensure InfoBuffer' == InfoBuffer { host expr call SaferSetPolicyInformation(dwScopeId, SaferPolicyInfoClass, len(InfoBuffer), InfoBuffer, NULL) stdcall lib "advapi32" }
+    pub fn SaferCloseLevel(hLevelHandle ∈ SAFER_LEVEL_HANDLE) (r ∈ minwindef.BOOL) { host expr call SaferCloseLevel stdcall lib "advapi32" }
+    pub fn SaferComputeTokenFromLevel(LevelHandle ∈ SAFER_LEVEL_HANDLE, InAccessToken ∈ Option(winnt.HANDLE), dwFlags ∈ minwindef.DWORD, lpReserved ∈ Option(ptr)) (OutAccessToken ∈ Option(winnt.HANDLE), r ∈ minwindef.BOOL) { host expr call SaferComputeTokenFromLevel(LevelHandle, InAccessToken, &OutAccessToken, dwFlags, lpReserved) stdcall lib "advapi32" }
+    pub fn SaferGetLevelInformation(LevelHandle ∈ SAFER_LEVEL_HANDLE, dwInfoType ∈ SAFER_OBJECT_INFO_CLASS, lpQueryBuffer ∈ Array(0..255) inout) (lpdwOutBufferSize ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(lpQueryBuffer) <= 2^32-1 { host expr call SaferGetLevelInformation(LevelHandle, dwInfoType, lpQueryBuffer, len(lpQueryBuffer), &lpdwOutBufferSize) stdcall lib "advapi32" }
+    pub fn SaferSetLevelInformation(LevelHandle ∈ SAFER_LEVEL_HANDLE, dwInfoType ∈ SAFER_OBJECT_INFO_CLASS, lpQueryBuffer ∈ Array(0..255)) (r ∈ minwindef.BOOL) where len(lpQueryBuffer) <= 2^32-1 ensure lpQueryBuffer' == lpQueryBuffer { host expr call SaferSetLevelInformation(LevelHandle, dwInfoType, lpQueryBuffer, len(lpQueryBuffer)) stdcall lib "advapi32" }
+    pub SAFER_SCOPEID_MACHINE = 1
+    pub SAFER_SCOPEID_USER = 2
+    pub SAFER_LEVELID_FULLYTRUSTED = 262144
+    pub SAFER_LEVELID_NORMALUSER = 131072
+    pub SAFER_LEVELID_CONSTRAINED = 65536
+    pub SAFER_LEVELID_UNTRUSTED = 4096
+    pub SAFER_LEVELID_DISALLOWED = 0
+    pub SAFER_LEVEL_OPEN = 1
+    pub SAFER_MAX_FRIENDLYNAME_SIZE = 256
+    pub SAFER_MAX_DESCRIPTION_SIZE = 256
+    pub SAFER_MAX_HASH_SIZE = 64
+    pub SAFER_TOKEN_NULL_IF_EQUAL = 1
+    pub SAFER_TOKEN_COMPARE_ONLY = 2
+    pub SAFER_TOKEN_MAKE_INERT = 4
+    pub SAFER_TOKEN_WANT_FLAGS = 8
+    pub SAFER_CRITERIA_IMAGEPATH = 1
+    pub SAFER_CRITERIA_NOSIGNEDHASH = 2
+    pub SAFER_CRITERIA_IMAGEHASH = 4
+    pub SAFER_CRITERIA_AUTHENTICODE = 8
+    pub SAFER_CRITERIA_URLZONE = 16
+    pub SAFER_CRITERIA_APPX_PACKAGE = 32
+    pub SAFER_CRITERIA_IMAGEPATH_NT = 4096
+    pub SAFER_POLICY_JOBID_MASK = 4278190080
+    pub SAFER_POLICY_JOBID_CONSTRAINED = 67108864
+    pub SAFER_POLICY_JOBID_UNTRUSTED = 50331648
+    pub SAFER_POLICY_ONLY_EXES = 65536
+    pub SAFER_POLICY_SANDBOX_INERT = 131072
+    pub SAFER_POLICY_HASH_DUPLICATE = 262144
+    pub SAFER_POLICY_ONLY_AUDIT = 4096
+    pub SAFER_POLICY_BLOCK_CLIENT_UI = 8192
+    pub SAFER_POLICY_UIFLAGS_MASK = 255
+    pub SAFER_POLICY_UIFLAGS_INFORMATION_PROMPT = 1
+    pub SAFER_POLICY_UIFLAGS_OPTION_PROMPT = 2
+    pub SAFER_POLICY_UIFLAGS_HIDDEN = 4
+    pub SaferPolicyLevelList = 1
+    pub SaferPolicyEnableTransparentEnforcement = 2
+    pub SaferPolicyDefaultLevel = 3
+    pub SaferPolicyEvaluateUserScope = 4
+    pub SaferPolicyScopeFlags = 5
+    pub SaferPolicyDefaultLevelFlags = 6
+    pub SaferPolicyAuthenticodeEnabled = 7
+    pub SaferObjectLevelId = 1
+    pub SaferObjectScopeId = 2
+    pub SaferObjectFriendlyName = 3
+    pub SaferObjectDescription = 4
+    pub SaferObjectBuiltin = 5
+    pub SaferObjectDisallowed = 6
+    pub SaferObjectDisableMaxPrivilege = 7
+    pub SaferObjectInvertDeletedPrivileges = 8
+    pub SaferObjectDeletedPrivileges = 9
+    pub SaferObjectDefaultOwner = 10
+    pub SaferObjectSidsToDisable = 11
+    pub SaferObjectRestrictedSidsInverted = 12
+    pub SaferObjectRestrictedSidsAdded = 13
+    pub SaferObjectAllIdentificationGuids = 14
+    pub SaferObjectSingleIdentification = 15
+    pub SaferObjectExtendedError = 16
+    pub SaferIdentityDefault = 0
+    pub SaferIdentityTypeImageName = 1
+    pub SaferIdentityTypeImageHash = 2
+    pub SaferIdentityTypeUrlZone = 3
+    pub SaferIdentityTypeCertificate = 4
+}
+// left out, UTF-16 text: SaferRecordEventLogEntry, SaferiIsExecutableFileType
+// left out, a pointer whose direction the header does not say: SaferCreateLevel
+// left out, a table of SAFER_CODE_PROPERTIES_V2, and a C table here is of bytes: SaferIdentifyLevel

@@ -1,0 +1,39 @@
+fn	Dhcpv6CApiInitialize	dll=dhcpcsvc6 x86=4	void __stdcall Dhcpv6CApiInitialize(LPDWORD Version)
+fn	Dhcpv6CApiCleanup	dll=dhcpcsvc6 x86=0	void __stdcall Dhcpv6CApiCleanup(void)
+fn	Dhcpv6RequestParams	dll=dhcpcsvc6 x86=32	DWORD __stdcall Dhcpv6RequestParams(BOOL forceNewInform, LPVOID reserved, _In_ LPWSTR adapterName, LPDHCPV6CAPI_CLASSID classId, DHCPV6CAPI_PARAMS_ARRAY recdParams, LPBYTE buffer, LPDWORD pSize)
+fn	Dhcpv6RequestPrefix	dll=dhcpcsvc6 x86=16	DWORD __stdcall Dhcpv6RequestPrefix(_In_ LPWSTR adapterName, LPDHCPV6CAPI_CLASSID pclassId, LPDHCPV6PrefixLeaseInformation prefixleaseInfo, _Out_ DWORD *pdwTimeToWait)
+fn	Dhcpv6RenewPrefix	dll=dhcpcsvc6 x86=20	DWORD __stdcall Dhcpv6RenewPrefix(_In_ LPWSTR adapterName, LPDHCPV6CAPI_CLASSID pclassId, LPDHCPV6PrefixLeaseInformation prefixleaseInfo, _Out_ DWORD *pdwTimeToWait, DWORD bValidatePrefix)
+fn	Dhcpv6ReleasePrefix	dll=dhcpcsvc6 x86=12	DWORD __stdcall Dhcpv6ReleasePrefix(_In_ LPWSTR adapterName, LPDHCPV6CAPI_CLASSID classId, LPDHCPV6PrefixLeaseInformation leaseInfo)
+type	DHCPV6CAPI_PARAMS,PDHCPV6CAPI_PARAMS,LPDHCPV6CAPI_PARAMS		typedef struct _DHCPV6CAPI_PARAMS { ULONG Flags; ULONG OptionId; BOOL IsVendor; LPBYTE Data; DWORD nBytesData; } DHCPV6CAPI_PARAMS, *PDHCPV6CAPI_PARAMS, *LPDHCPV6CAPI_PARAMS
+type	DHCPV6CAPI_PARAMS_ARRAY,PDHCPV6CAPI_PARAMS_ARRAY,LPDHCPV6CAPI_PARAMS_ARRAY		typedef struct _DHCPV6CAPI_PARAMS_ARRAY { ULONG nParams; LPDHCPV6CAPI_PARAMS Params; } DHCPV6CAPI_PARAMS_ARRAY, *PDHCPV6CAPI_PARAMS_ARRAY, *LPDHCPV6CAPI_PARAMS_ARRAY
+type	DHCPV6CAPI_CLASSID,PDHCPV6CAPI_CLASSID,LPDHCPV6CAPI_CLASSID		typedef struct _DHCPV6CAPI_CLASSID { ULONG Flags; _Field_size_bytes_(nBytesData) LPBYTE Data; ULONG nBytesData; } DHCPV6CAPI_CLASSID, *PDHCPV6CAPI_CLASSID, *LPDHCPV6CAPI_CLASSID
+type	StatusCode		typedef enum { STATUS_NO_ERROR, STATUS_UNSPECIFIED_FAILURE, STATUS_NO_BINDING = 3, STATUS_NOPREFIX_AVAIL = 6 } StatusCode
+type	DHCPV6Prefix,PDHCPV6Prefix,LPDHCPV6Prefix		typedef struct _DHCPV6Prefix { UCHAR prefix[16]; DWORD prefixLength; DWORD preferredLifeTime; DWORD validLifeTime; StatusCode status; } DHCPV6Prefix, *PDHCPV6Prefix, *LPDHCPV6Prefix
+type	DHCPV6PrefixLeaseInformation,PDHCPV6PrefixLeaseInformation,LPDHCPV6PrefixLeaseInformation		typedef struct _DHCPV6PrefixLeaseInformation { DWORD nPrefixes; _Field_size_(nPrefixes) LPDHCPV6Prefix prefixArray; DWORD iaid; time_t T1; time_t T2; time_t MaxLeaseExpirationTime; time_t LastRenewalTime; StatusCode status; _Field_size_bytes_(ServerIdLen) LPBYTE ServerId; DWORD ServerIdLen; } DHCPV6PrefixLeaseInformation, *PDHCPV6PrefixLeaseInformation, *LPDHCPV6PrefixLeaseInformation
+const	DHCPV6_OPTION_CLIENTID	1
+const	DHCPV6_OPTION_SERVERID	2
+const	DHCPV6_OPTION_IA_NA	3
+const	DHCPV6_OPTION_IA_TA	4
+const	DHCPV6_OPTION_ORO	6
+const	DHCPV6_OPTION_PREFERENCE	7
+const	DHCPV6_OPTION_UNICAST	12
+const	DHCPV6_OPTION_RAPID_COMMIT	14
+const	DHCPV6_OPTION_USER_CLASS	15
+const	DHCPV6_OPTION_VENDOR_CLASS	16
+const	DHCPV6_OPTION_VENDOR_OPTS	17
+const	DHCPV6_OPTION_RECONF_MSG	19
+const	DHCPV6_OPTION_SIP_SERVERS_NAMES	21
+const	DHCPV6_OPTION_SIP_SERVERS_ADDRS	22
+const	DHCPV6_OPTION_DNS_SERVERS	23
+const	DHCPV6_OPTION_DOMAIN_LIST	24
+const	DHCPV6_OPTION_IA_PD	25
+const	DHCPV6_OPTION_NIS_SERVERS	27
+const	DHCPV6_OPTION_NISP_SERVERS	28
+const	DHCPV6_OPTION_NIS_DOMAIN_NAME	29
+const	DHCPV6_OPTION_NISP_DOMAIN_NAME	30
+const	DHCPV6_OPTION_CAPTIVE_PORTAL	103
+const	DHCPV6_OPTION_DNR	144
+const	STATUS_NO_ERROR	0
+const	STATUS_UNSPECIFIED_FAILURE	1
+const	STATUS_NO_BINDING	3
+const	STATUS_NOPREFIX_AVAIL	6

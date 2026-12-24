@@ -1,0 +1,58 @@
+fn	FillConsoleOutputCharacterA	dll=kernel32 x86=20	__declspec(dllimport) BOOL __stdcall FillConsoleOutputCharacterA(_In_ HANDLE hConsoleOutput, _In_ CHAR cCharacter, _In_ DWORD nLength, _In_ COORD dwWriteCoord, _Out_ LPDWORD lpNumberOfCharsWritten)
+fn	FillConsoleOutputCharacterW	dll=kernel32 x86=20	__declspec(dllimport) BOOL __stdcall FillConsoleOutputCharacterW(_In_ HANDLE hConsoleOutput, _In_ WCHAR cCharacter, _In_ DWORD nLength, _In_ COORD dwWriteCoord, _Out_ LPDWORD lpNumberOfCharsWritten)
+fn	FillConsoleOutputAttribute	dll=kernel32 x86=20	__declspec(dllimport) BOOL __stdcall FillConsoleOutputAttribute(_In_ HANDLE hConsoleOutput, _In_ WORD wAttribute, _In_ DWORD nLength, _In_ COORD dwWriteCoord, _Out_ LPDWORD lpNumberOfAttrsWritten)
+fn	GenerateConsoleCtrlEvent	dll=kernel32 x86=8	__declspec(dllimport) BOOL __stdcall GenerateConsoleCtrlEvent(_In_ DWORD dwCtrlEvent, _In_ DWORD dwProcessGroupId)
+fn	CreateConsoleScreenBuffer	dll=kernel32 x86=20	__declspec(dllimport) HANDLE __stdcall CreateConsoleScreenBuffer(_In_ DWORD dwDesiredAccess, _In_ DWORD dwShareMode, _In_opt_ const SECURITY_ATTRIBUTES *lpSecurityAttributes, _In_ DWORD dwFlags, _Reserved_ LPVOID lpScreenBufferData)
+fn	SetConsoleActiveScreenBuffer	dll=kernel32 x86=4	__declspec(dllimport) BOOL __stdcall SetConsoleActiveScreenBuffer(_In_ HANDLE hConsoleOutput)
+fn	FlushConsoleInputBuffer	dll=kernel32 x86=4	__declspec(dllimport) BOOL __stdcall FlushConsoleInputBuffer(_In_ HANDLE hConsoleInput)
+fn	SetConsoleCP	dll=kernel32 x86=4	__declspec(dllimport) BOOL __stdcall SetConsoleCP(_In_ UINT wCodePageID)
+fn	SetConsoleOutputCP	dll=kernel32 x86=4	__declspec(dllimport) BOOL __stdcall SetConsoleOutputCP(_In_ UINT wCodePageID)
+fn	GetConsoleCursorInfo	dll=kernel32 x86=8	__declspec(dllimport) BOOL __stdcall GetConsoleCursorInfo(_In_ HANDLE hConsoleOutput, _Out_ PCONSOLE_CURSOR_INFO lpConsoleCursorInfo)
+fn	SetConsoleCursorInfo	dll=kernel32 x86=8	__declspec(dllimport) BOOL __stdcall SetConsoleCursorInfo(_In_ HANDLE hConsoleOutput, _In_ const CONSOLE_CURSOR_INFO *lpConsoleCursorInfo)
+fn	GetConsoleScreenBufferInfo	dll=kernel32 x86=8	__declspec(dllimport) BOOL __stdcall GetConsoleScreenBufferInfo(_In_ HANDLE hConsoleOutput, _Out_ PCONSOLE_SCREEN_BUFFER_INFO lpConsoleScreenBufferInfo)
+fn	GetConsoleScreenBufferInfoEx	dll=kernel32 x86=8	__declspec(dllimport) BOOL __stdcall GetConsoleScreenBufferInfoEx(_In_ HANDLE hConsoleOutput, _Inout_ PCONSOLE_SCREEN_BUFFER_INFOEX lpConsoleScreenBufferInfoEx)
+fn	SetConsoleScreenBufferInfoEx	dll=kernel32 x86=8	__declspec(dllimport) BOOL __stdcall SetConsoleScreenBufferInfoEx(_In_ HANDLE hConsoleOutput, _In_ PCONSOLE_SCREEN_BUFFER_INFOEX lpConsoleScreenBufferInfoEx)
+fn	SetConsoleScreenBufferSize	dll=kernel32 x86=8	__declspec(dllimport) BOOL __stdcall SetConsoleScreenBufferSize(_In_ HANDLE hConsoleOutput, _In_ COORD dwSize)
+fn	SetConsoleCursorPosition	dll=kernel32 x86=8	__declspec(dllimport) BOOL __stdcall SetConsoleCursorPosition(_In_ HANDLE hConsoleOutput, _In_ COORD dwCursorPosition)
+fn	GetLargestConsoleWindowSize	dll=kernel32 x86=4	__declspec(dllimport) COORD __stdcall GetLargestConsoleWindowSize(_In_ HANDLE hConsoleOutput)
+fn	SetConsoleTextAttribute	dll=kernel32 x86=8	__declspec(dllimport) BOOL __stdcall SetConsoleTextAttribute(_In_ HANDLE hConsoleOutput, _In_ WORD wAttributes)
+fn	SetConsoleWindowInfo	dll=kernel32 x86=12	__declspec(dllimport) BOOL __stdcall SetConsoleWindowInfo(_In_ HANDLE hConsoleOutput, _In_ BOOL bAbsolute, _In_ const SMALL_RECT *lpConsoleWindow)
+fn	WriteConsoleOutputCharacterA	dll=kernel32 x86=20	__declspec(dllimport) BOOL __stdcall WriteConsoleOutputCharacterA(_In_ HANDLE hConsoleOutput, _In_reads_(nLength) LPCSTR lpCharacter, _In_ DWORD nLength, _In_ COORD dwWriteCoord, _Out_ LPDWORD lpNumberOfCharsWritten)
+fn	WriteConsoleOutputCharacterW	dll=kernel32 x86=20	__declspec(dllimport) BOOL __stdcall WriteConsoleOutputCharacterW(_In_ HANDLE hConsoleOutput, _In_reads_(nLength) LPCWSTR lpCharacter, _In_ DWORD nLength, _In_ COORD dwWriteCoord, _Out_ LPDWORD lpNumberOfCharsWritten)
+fn	WriteConsoleOutputAttribute	dll=kernel32 x86=20	__declspec(dllimport) BOOL __stdcall WriteConsoleOutputAttribute(_In_ HANDLE hConsoleOutput, _In_reads_(nLength) const WORD *lpAttribute, _In_ DWORD nLength, _In_ COORD dwWriteCoord, _Out_ LPDWORD lpNumberOfAttrsWritten)
+fn	ReadConsoleOutputCharacterA	dll=kernel32 x86=20	__declspec(dllimport) BOOL __stdcall ReadConsoleOutputCharacterA(_In_ HANDLE hConsoleOutput, _Out_writes_(nLength) LPSTR lpCharacter, _In_ DWORD nLength, _In_ COORD dwReadCoord, _Out_ LPDWORD lpNumberOfCharsRead)
+fn	ReadConsoleOutputCharacterW	dll=kernel32 x86=20	__declspec(dllimport) BOOL __stdcall ReadConsoleOutputCharacterW(_In_ HANDLE hConsoleOutput, _Out_writes_(nLength) LPWSTR lpCharacter, _In_ DWORD nLength, _In_ COORD dwReadCoord, _Out_ LPDWORD lpNumberOfCharsRead)
+fn	ReadConsoleOutputAttribute	dll=kernel32 x86=20	__declspec(dllimport) BOOL __stdcall ReadConsoleOutputAttribute(_In_ HANDLE hConsoleOutput, _Out_writes_(nLength) LPWORD lpAttribute, _In_ DWORD nLength, _In_ COORD dwReadCoord, _Out_ LPDWORD lpNumberOfAttrsRead)
+fn	WriteConsoleInputA	dll=kernel32 x86=16	__declspec(dllimport) BOOL __stdcall WriteConsoleInputA(_In_ HANDLE hConsoleInput, _In_reads_(nLength) const INPUT_RECORD *lpBuffer, _In_ DWORD nLength, _Out_ LPDWORD lpNumberOfEventsWritten)
+fn	WriteConsoleInputW	dll=kernel32 x86=16	__declspec(dllimport) BOOL __stdcall WriteConsoleInputW(_In_ HANDLE hConsoleInput, _In_reads_(nLength) const INPUT_RECORD *lpBuffer, _In_ DWORD nLength, _Out_ LPDWORD lpNumberOfEventsWritten)
+fn	ScrollConsoleScreenBufferA	dll=kernel32 x86=20	__declspec(dllimport) BOOL __stdcall ScrollConsoleScreenBufferA(_In_ HANDLE hConsoleOutput, _In_ const SMALL_RECT *lpScrollRectangle, _In_opt_ const SMALL_RECT *lpClipRectangle, _In_ COORD dwDestinationOrigin, _In_ const CHAR_INFO *lpFill)
+fn	ScrollConsoleScreenBufferW	dll=kernel32 x86=20	__declspec(dllimport) BOOL __stdcall ScrollConsoleScreenBufferW(_In_ HANDLE hConsoleOutput, _In_ const SMALL_RECT *lpScrollRectangle, _In_opt_ const SMALL_RECT *lpClipRectangle, _In_ COORD dwDestinationOrigin, _In_ const CHAR_INFO *lpFill)
+fn	WriteConsoleOutputA	dll=kernel32 x86=20	__declspec(dllimport) BOOL __stdcall WriteConsoleOutputA(_In_ HANDLE hConsoleOutput, _In_reads_(dwBufferSize.X *dwBufferSize.Y) const CHAR_INFO *lpBuffer, _In_ COORD dwBufferSize, _In_ COORD dwBufferCoord, _Inout_ PSMALL_RECT lpWriteRegion)
+fn	WriteConsoleOutputW	dll=kernel32 x86=20	__declspec(dllimport) BOOL __stdcall WriteConsoleOutputW(_In_ HANDLE hConsoleOutput, _In_reads_(dwBufferSize.X *dwBufferSize.Y) const CHAR_INFO *lpBuffer, _In_ COORD dwBufferSize, _In_ COORD dwBufferCoord, _Inout_ PSMALL_RECT lpWriteRegion)
+fn	ReadConsoleOutputA	dll=kernel32 x86=20	__declspec(dllimport) BOOL __stdcall ReadConsoleOutputA(_In_ HANDLE hConsoleOutput, _Out_writes_(dwBufferSize.X *dwBufferSize.Y) PCHAR_INFO lpBuffer, _In_ COORD dwBufferSize, _In_ COORD dwBufferCoord, _Inout_ PSMALL_RECT lpReadRegion)
+fn	ReadConsoleOutputW	dll=kernel32 x86=20	__declspec(dllimport) BOOL __stdcall ReadConsoleOutputW(_In_ HANDLE hConsoleOutput, _Out_writes_(dwBufferSize.X *dwBufferSize.Y) PCHAR_INFO lpBuffer, _In_ COORD dwBufferSize, _In_ COORD dwBufferCoord, _Inout_ PSMALL_RECT lpReadRegion)
+fn	GetConsoleTitleA	dll=kernel32 x86=8	__declspec(dllimport) DWORD __stdcall GetConsoleTitleA(_Out_writes_(nSize) LPSTR lpConsoleTitle, _In_ DWORD nSize)
+fn	GetConsoleTitleW	dll=kernel32 x86=8	__declspec(dllimport) DWORD __stdcall GetConsoleTitleW(_Out_writes_(nSize) LPWSTR lpConsoleTitle, _In_ DWORD nSize)
+fn	GetConsoleOriginalTitleA	dll=kernel32 x86=8	__declspec(dllimport) DWORD __stdcall GetConsoleOriginalTitleA(_Out_writes_(nSize) LPSTR lpConsoleTitle, _In_ DWORD nSize)
+fn	GetConsoleOriginalTitleW	dll=kernel32 x86=8	__declspec(dllimport) DWORD __stdcall GetConsoleOriginalTitleW(_Out_writes_(nSize) LPWSTR lpConsoleTitle, _In_ DWORD nSize)
+fn	SetConsoleTitleA	dll=kernel32 x86=4	__declspec(dllimport) BOOL __stdcall SetConsoleTitleA(_In_ LPCSTR lpConsoleTitle)
+fn	SetConsoleTitleW	dll=kernel32 x86=4	__declspec(dllimport) BOOL __stdcall SetConsoleTitleW(_In_ LPCWSTR lpConsoleTitle)
+type	CONSOLE_CURSOR_INFO,PCONSOLE_CURSOR_INFO		typedef struct _CONSOLE_CURSOR_INFO { DWORD dwSize; BOOL bVisible; } CONSOLE_CURSOR_INFO, *PCONSOLE_CURSOR_INFO
+type	CONSOLE_SCREEN_BUFFER_INFO,PCONSOLE_SCREEN_BUFFER_INFO		typedef struct _CONSOLE_SCREEN_BUFFER_INFO { COORD dwSize; COORD dwCursorPosition; WORD wAttributes; SMALL_RECT srWindow; COORD dwMaximumWindowSize; } CONSOLE_SCREEN_BUFFER_INFO, *PCONSOLE_SCREEN_BUFFER_INFO
+type	CONSOLE_SCREEN_BUFFER_INFOEX,PCONSOLE_SCREEN_BUFFER_INFOEX		typedef struct _CONSOLE_SCREEN_BUFFER_INFOEX { ULONG cbSize; COORD dwSize; COORD dwCursorPosition; WORD wAttributes; SMALL_RECT srWindow; COORD dwMaximumWindowSize; WORD wPopupAttributes; BOOL bFullscreenSupported; COLORREF ColorTable[16]; } CONSOLE_SCREEN_BUFFER_INFOEX, *PCONSOLE_SCREEN_BUFFER_INFOEX
+const	FOREGROUND_BLUE	1
+const	FOREGROUND_GREEN	2
+const	FOREGROUND_RED	4
+const	FOREGROUND_INTENSITY	8
+const	BACKGROUND_BLUE	16
+const	BACKGROUND_GREEN	32
+const	BACKGROUND_RED	64
+const	BACKGROUND_INTENSITY	128
+const	COMMON_LVB_LEADING_BYTE	256
+const	COMMON_LVB_TRAILING_BYTE	512
+const	COMMON_LVB_GRID_HORIZONTAL	1024
+const	COMMON_LVB_GRID_LVERTICAL	2048
+const	COMMON_LVB_GRID_RVERTICAL	4096
+const	COMMON_LVB_REVERSE_VIDEO	16384
+const	COMMON_LVB_UNDERSCORE	32768
+const	COMMON_LVB_SBCSDBCS	768

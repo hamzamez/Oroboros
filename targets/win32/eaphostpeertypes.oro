@@ -1,0 +1,12 @@
+// eaphostpeertypes.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/eaphostpeertypes.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/eaphostpeertypes {
+    use windows/basetsd
+    use windows/minwindef
+    pub set EapHostPeerAuthParams = -2^31..2^31-1
+    pub set EapHostPeerMethodResult = record { fIsSuccess ∈ minwindef.BOOL, dwFailureReasonCode ∈ basetsd.UINT32, fSaveConnectionData ∈ minwindef.BOOL, dwSizeofConnectionData ∈ basetsd.UINT32, pConnectionData ∈ basetsd.ULONG_PTR, fSaveUserData ∈ minwindef.BOOL, dwSizeofUserData ∈ basetsd.UINT32, pUserData ∈ basetsd.ULONG_PTR, pAttribArray ∈ basetsd.ULONG_PTR, isolationState ∈ ISOLATION_STATE, pEapMethodInfo ∈ basetsd.ULONG_PTR, pEapError ∈ basetsd.ULONG_PTR }
+    repr EapHostPeerMethodResult c(fIsSuccess, dwFailureReasonCode, fSaveConnectionData, dwSizeofConnectionData, pConnectionData, fSaveUserData, dwSizeofUserData, pUserData, pAttribArray, isolationState, pEapMethodInfo, pEapError)
+    pub set EapHostPeerMethodResultReason = -2^31..2^31-1
+    pub set EapHostPeerResponseAction = -2^31..2^31-1
+    pub set ISOLATION_STATE = -2^31..2^31-1
+}

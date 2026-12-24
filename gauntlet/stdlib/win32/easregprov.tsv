@@ -1,0 +1,2 @@
+fn	EasRegisterEncryptionProvider	dll=easwrt x86=4	HRESULT __stdcall EasRegisterEncryptionProvider(_In_ LPCWSTR pcwzDllPath)
+fn	EasUnRegisterEncryptionProvider	dll=easwrt x86=0	HRESULT __stdcall EasUnRegisterEncryptionProvider()

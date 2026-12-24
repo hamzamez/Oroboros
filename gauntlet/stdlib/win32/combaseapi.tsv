@@ -1,0 +1,124 @@
+fn	CoGetMalloc	dll=ole32 x86=8	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall CoGetMalloc(_In_ DWORD dwMemContext, LPMALLOC *ppMalloc)
+fn	CreateStreamOnHGlobal	dll=ole32 x86=12	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall CreateStreamOnHGlobal(HGLOBAL hGlobal, _In_ BOOL fDeleteOnRelease, LPSTREAM *ppstm)
+fn	GetHGlobalFromStream	dll=ole32 x86=8	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall GetHGlobalFromStream(_In_ LPSTREAM pstm, _Out_ HGLOBAL *phglobal)
+fn	CoUninitialize	dll=ole32 x86=0	extern __declspec(dllimport) void __stdcall CoUninitialize(void)
+fn	CoGetCurrentProcess	dll=ole32 x86=0	extern __declspec(dllimport) DWORD __stdcall CoGetCurrentProcess(void)
+fn	CoInitializeEx	dll=ole32 x86=8	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall CoInitializeEx(_In_opt_ LPVOID pvReserved, _In_ DWORD dwCoInit)
+fn	CoGetCallerTID	dll=ole32 x86=4	extern __declspec(dllimport) HRESULT __stdcall CoGetCallerTID(_Out_ LPDWORD lpdwTID)
+fn	CoGetCurrentLogicalThreadId	dll=ole32 x86=4	extern __declspec(dllimport) HRESULT __stdcall CoGetCurrentLogicalThreadId(_Out_ GUID *pguid)
+fn	CoGetContextToken	dll=ole32 x86=4	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall CoGetContextToken(_Out_ ULONG_PTR *pToken)
+fn	CoGetDefaultContext	dll=ole32 x86=12	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall CoGetDefaultContext(_In_ APTTYPE aptType, _In_ const IID *const riid, void **ppv)
+fn	CoGetApartmentType	dll=ole32 x86=8	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall CoGetApartmentType(_Out_ APTTYPE *pAptType, _Out_ APTTYPEQUALIFIER *pAptQualifier)
+fn	CoDecodeProxy	dll=ole32 x86=16	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall CoDecodeProxy(_In_ DWORD dwClientPid, _In_ UINT64 ui64ProxyAddress, _Out_ PServerInformation pServerInformation)
+fn	CoIncrementMTAUsage	dll=ole32 x86=4	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall CoIncrementMTAUsage(_Out_ CO_MTA_USAGE_COOKIE *pCookie)
+fn	CoDecrementMTAUsage	dll=ole32 x86=4	extern __declspec(dllimport) HRESULT __stdcall CoDecrementMTAUsage(_In_ CO_MTA_USAGE_COOKIE Cookie)
+fn	CoAllowUnmarshalerCLSID	dll=ole32 x86=4	extern __declspec(dllimport) HRESULT __stdcall CoAllowUnmarshalerCLSID(_In_ const IID *const clsid)
+fn	CoGetObjectContext	dll=ole32 x86=8	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall CoGetObjectContext(_In_ const IID *const riid, LPVOID *ppv)
+fn	CoGetClassObject	dll=ole32 x86=20	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall CoGetClassObject(_In_ const IID *const rclsid, _In_ DWORD dwClsContext, _In_opt_ LPVOID pvReserved, _In_ const IID *const riid, LPVOID *ppv)
+fn	CoRegisterClassObject	dll=ole32 x86=20	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall CoRegisterClassObject(_In_ const IID *const rclsid, _In_ LPUNKNOWN pUnk, _In_ DWORD dwClsContext, _In_ DWORD flags, _Out_ LPDWORD lpdwRegister)
+fn	CoRevokeClassObject	dll=ole32 x86=4	extern __declspec(dllimport) HRESULT __stdcall CoRevokeClassObject(_In_ DWORD dwRegister)
+fn	CoResumeClassObjects	dll=ole32 x86=0	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall CoResumeClassObjects(void)
+fn	CoSuspendClassObjects	dll=ole32 x86=0	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall CoSuspendClassObjects(void)
+fn	CoAddRefServerProcess	dll=ole32 x86=0	extern __declspec(dllimport) ULONG __stdcall CoAddRefServerProcess(void)
+fn	CoReleaseServerProcess	dll=ole32 x86=0	extern __declspec(dllimport) ULONG __stdcall CoReleaseServerProcess(void)
+fn	CoGetPSClsid	dll=ole32 x86=8	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall CoGetPSClsid(_In_ const IID *const riid, _Out_ CLSID *pClsid)
+fn	CoRegisterPSClsid	dll=ole32 x86=8	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall CoRegisterPSClsid(_In_ const IID *const riid, _In_ const IID *const rclsid)
+fn	CoRegisterSurrogate	dll=ole32 x86=4	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall CoRegisterSurrogate(_In_ LPSURROGATE pSurrogate)
+fn	CoGetMarshalSizeMax	dll=ole32 x86=24	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall CoGetMarshalSizeMax(_Out_ ULONG *pulSize, _In_ const IID *const riid, _In_ LPUNKNOWN pUnk, _In_ DWORD dwDestContext, _In_opt_ LPVOID pvDestContext, _In_ DWORD mshlflags)
+fn	CoMarshalInterface	dll=ole32 x86=24	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall CoMarshalInterface(_In_ LPSTREAM pStm, _In_ const IID *const riid, _In_ LPUNKNOWN pUnk, _In_ DWORD dwDestContext, _In_opt_ LPVOID pvDestContext, _In_ DWORD mshlflags)
+fn	CoUnmarshalInterface	dll=ole32 x86=12	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall CoUnmarshalInterface(_In_ LPSTREAM pStm, _In_ const IID *const riid, LPVOID *ppv)
+fn	CoMarshalHresult	dll=ole32 x86=8	extern __declspec(dllimport) HRESULT __stdcall CoMarshalHresult(_In_ LPSTREAM pstm, _In_ HRESULT hresult)
+fn	CoUnmarshalHresult	dll=ole32 x86=8	extern __declspec(dllimport) HRESULT __stdcall CoUnmarshalHresult(_In_ LPSTREAM pstm, _Out_ HRESULT *phresult)
+fn	CoReleaseMarshalData	dll=ole32 x86=4	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall CoReleaseMarshalData(_In_ LPSTREAM pStm)
+fn	CoDisconnectObject	dll=ole32 x86=8	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall CoDisconnectObject(_In_ LPUNKNOWN pUnk, _In_ DWORD dwReserved)
+fn	CoLockObjectExternal	dll=ole32 x86=12	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall CoLockObjectExternal(_In_ LPUNKNOWN pUnk, _In_ BOOL fLock, _In_ BOOL fLastUnlockReleases)
+fn	CoGetStandardMarshal	dll=ole32 x86=24	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall CoGetStandardMarshal(_In_ const IID *const riid, _In_opt_ LPUNKNOWN pUnk, _In_ DWORD dwDestContext, _In_opt_ LPVOID pvDestContext, _In_ DWORD mshlflags, LPMARSHAL *ppMarshal)
+fn	CoGetStdMarshalEx	dll=ole32 x86=12	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall CoGetStdMarshalEx(_In_ LPUNKNOWN pUnkOuter, _In_ DWORD smexflags, LPUNKNOWN *ppUnkInner)
+fn	CoIsHandlerConnected	dll=ole32 x86=4	extern __declspec(dllimport) BOOL __stdcall CoIsHandlerConnected(_In_ LPUNKNOWN pUnk)
+fn	CoMarshalInterThreadInterfaceInStream	dll=ole32 x86=12	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall CoMarshalInterThreadInterfaceInStream(_In_ const IID *const riid, _In_ LPUNKNOWN pUnk, LPSTREAM *ppStm)
+fn	CoGetInterfaceAndReleaseStream	dll=ole32 x86=12	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall CoGetInterfaceAndReleaseStream(_In_ LPSTREAM pStm, _In_ const IID *const iid, LPVOID *ppv)
+fn	CoCreateFreeThreadedMarshaler	dll=ole32 x86=8	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall CoCreateFreeThreadedMarshaler(_In_opt_ LPUNKNOWN punkOuter, LPUNKNOWN *ppunkMarshal)
+fn	CoFreeUnusedLibraries	dll=ole32 x86=0	extern __declspec(dllimport) void __stdcall CoFreeUnusedLibraries(void)
+fn	CoFreeUnusedLibrariesEx	dll=ole32 x86=8	extern __declspec(dllimport) void __stdcall CoFreeUnusedLibrariesEx(_In_ DWORD dwUnloadDelay, _In_ DWORD dwReserved)
+fn	CoDisconnectContext	dll=ole32 x86=4	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall CoDisconnectContext(DWORD dwTimeout)
+fn	CoInitializeSecurity	dll=ole32 x86=36	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall CoInitializeSecurity(_In_opt_ PSECURITY_DESCRIPTOR pSecDesc, _In_ LONG cAuthSvc, _In_reads_opt_(cAuthSvc) SOLE_AUTHENTICATION_SERVICE *asAuthSvc, _In_opt_ void *pReserved1, _In_ DWORD dwAuthnLevel, _In_ DWORD dwImpLevel, _In_opt_ void *pAuthList, _In_ DWORD dwCapabilities, _In_opt_ void *pReserved3)
+fn	CoGetCallContext	dll=ole32 x86=8	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall CoGetCallContext(_In_ const IID *const riid, void **ppInterface)
+fn	CoQueryProxyBlanket	dll=ole32 x86=32	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall CoQueryProxyBlanket(_In_ IUnknown *pProxy, _Out_opt_ DWORD *pwAuthnSvc, _Out_opt_ DWORD *pAuthzSvc, LPOLESTR *pServerPrincName, _Out_opt_ DWORD *pAuthnLevel, _Out_opt_ DWORD *pImpLevel, _Out_opt_ RPC_AUTH_IDENTITY_HANDLE *pAuthInfo, _Out_opt_ DWORD *pCapabilites)
+fn	CoSetProxyBlanket	dll=ole32 x86=32	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall CoSetProxyBlanket(_In_ IUnknown *pProxy, _In_ DWORD dwAuthnSvc, _In_ DWORD dwAuthzSvc, _In_opt_ OLECHAR *pServerPrincName, _In_ DWORD dwAuthnLevel, _In_ DWORD dwImpLevel, _In_opt_ RPC_AUTH_IDENTITY_HANDLE pAuthInfo, _In_ DWORD dwCapabilities)
+fn	CoCopyProxy	dll=ole32 x86=8	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall CoCopyProxy(_In_ IUnknown *pProxy, IUnknown **ppCopy)
+fn	CoQueryClientBlanket	dll=ole32 x86=28	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall CoQueryClientBlanket(_Out_opt_ DWORD *pAuthnSvc, _Out_opt_ DWORD *pAuthzSvc, LPOLESTR *pServerPrincName, _Out_opt_ DWORD *pAuthnLevel, _Out_opt_ DWORD *pImpLevel, RPC_AUTHZ_HANDLE *pPrivs, _Inout_opt_ DWORD *pCapabilities)
+fn	CoImpersonateClient	dll=ole32 x86=0	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall CoImpersonateClient(void)
+fn	CoRevertToSelf	dll=ole32 x86=0	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall CoRevertToSelf(void)
+fn	CoQueryAuthenticationServices	dll=ole32 x86=8	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall CoQueryAuthenticationServices(_Out_ DWORD *pcAuthSvc, SOLE_AUTHENTICATION_SERVICE **asAuthSvc)
+fn	CoSwitchCallContext	dll=ole32 x86=8	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall CoSwitchCallContext(_In_opt_ IUnknown *pNewObject, IUnknown **ppOldObject)
+fn	CoCreateInstance	dll=ole32 x86=20	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall CoCreateInstance(_In_ const IID *const rclsid, _In_opt_ LPUNKNOWN pUnkOuter, _In_ DWORD dwClsContext, _In_ const IID *const riid, LPVOID *ppv)
+fn	CoCreateInstanceEx	dll=ole32 x86=24	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall CoCreateInstanceEx(_In_ const IID *const Clsid, _In_opt_ IUnknown *punkOuter, _In_ DWORD dwClsCtx, _In_opt_ COSERVERINFO *pServerInfo, _In_ DWORD dwCount, _Inout_updates_(dwCount) MULTI_QI *pResults)
+fn	CoCreateInstanceFromApp	dll=ole32 x86=24	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall CoCreateInstanceFromApp(_In_ const IID *const Clsid, _In_opt_ IUnknown *punkOuter, _In_ DWORD dwClsCtx, _In_opt_ PVOID reserved, _In_ DWORD dwCount, _Inout_updates_(dwCount) MULTI_QI *pResults)
+fn	CoRegisterActivationFilter	dll=ole32 x86=4	extern __declspec(dllimport) HRESULT __stdcall CoRegisterActivationFilter(_In_ IActivationFilter *pActivationFilter)
+fn	CoGetCancelObject	dll=ole32 x86=12	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall CoGetCancelObject(_In_ DWORD dwThreadId, _In_ const IID *const iid, void **ppUnk)
+fn	CoSetCancelObject	dll=ole32 x86=4	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall CoSetCancelObject(_In_opt_ IUnknown *pUnk)
+fn	CoCancelCall	dll=ole32 x86=8	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall CoCancelCall(_In_ DWORD dwThreadId, _In_ ULONG ulTimeout)
+fn	CoTestCancel	dll=ole32 x86=0	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall CoTestCancel(void)
+fn	CoEnableCallCancellation	dll=ole32 x86=4	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall CoEnableCallCancellation(_In_opt_ LPVOID pReserved)
+fn	CoDisableCallCancellation	dll=ole32 x86=4	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall CoDisableCallCancellation(_In_opt_ LPVOID pReserved)
+fn	StringFromCLSID	dll=ole32 x86=8	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall StringFromCLSID(_In_ const IID *const rclsid, LPOLESTR *lplpsz)
+fn	CLSIDFromString	dll=ole32 x86=8	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall CLSIDFromString(_In_ LPCOLESTR lpsz, _Out_ LPCLSID pclsid)
+fn	StringFromIID	dll=ole32 x86=8	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall StringFromIID(_In_ const IID *const rclsid, LPOLESTR *lplpsz)
+fn	IIDFromString	dll=ole32 x86=8	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall IIDFromString(_In_ LPCOLESTR lpsz, _Out_ LPIID lpiid)
+fn	ProgIDFromCLSID	dll=ole32 x86=8	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall ProgIDFromCLSID(_In_ const IID *const clsid, LPOLESTR *lplpszProgID)
+fn	CLSIDFromProgID	dll=ole32 x86=8	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall CLSIDFromProgID(_In_ LPCOLESTR lpszProgID, _Out_ LPCLSID lpclsid)
+fn	StringFromGUID2	dll=ole32 x86=12	_Check_return_ extern __declspec(dllimport) int __stdcall StringFromGUID2(_In_ const GUID *const rguid, _Out_writes_to_(cchMax, return) LPOLESTR lpsz, _In_ int cchMax)
+fn	CoCreateGuid	dll=ole32 x86=4	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall CoCreateGuid(_Out_ GUID *pguid)
+fn	PropVariantCopy	dll=ole32 x86=8	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall PropVariantCopy(_Out_ PROPVARIANT *pvarDest, _In_ const PROPVARIANT *pvarSrc)
+fn	PropVariantClear	dll=ole32 x86=4	extern __declspec(dllimport) HRESULT __stdcall PropVariantClear(_Inout_ PROPVARIANT *pvar)
+fn	FreePropVariantArray	dll=ole32 x86=8	extern __declspec(dllimport) HRESULT __stdcall FreePropVariantArray(_In_ ULONG cVariants, _Inout_updates_(cVariants) PROPVARIANT *rgvars)
+fn	CoWaitForMultipleHandles	dll=ole32 x86=20	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall CoWaitForMultipleHandles(_In_ DWORD dwFlags, _In_ DWORD dwTimeout, _In_ ULONG cHandles, _In_reads_(cHandles) LPHANDLE pHandles, _Out_ LPDWORD lpdwindex)
+fn	CoWaitForMultipleObjects	dll=ole32 x86=20	extern __declspec(dllimport) HRESULT __stdcall CoWaitForMultipleObjects(_In_ DWORD dwFlags, _In_ DWORD dwTimeout, _In_ ULONG cHandles, _In_reads_(cHandles) const HANDLE *pHandles, _Out_ LPDWORD lpdwindex)
+fn	CoGetTreatAsClass	dll=ole32 x86=8	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall CoGetTreatAsClass(_In_ const IID *const clsidOld, _Out_ LPCLSID pClsidNew)
+fn	CoInvalidateRemoteMachineBindings	dll=ole32 x86=4	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall CoInvalidateRemoteMachineBindings(_In_ LPOLESTR pszMachineName)
+fn	RoGetAgileReference	dll=ole32 x86=16	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall RoGetAgileReference(_In_ enum AgileReferenceOptions options, _In_ const IID *const riid, _In_ IUnknown *pUnk, IAgileReference **ppAgileReference)
+fn	CoTaskMemAlloc	dll=ole32 x86=4	extern __declspec(dllimport) _Ret_opt_ _Post_writable_byte_size_(cb) _SA_annotes3(SAL_name, "__drv_allocatesMem", "", "2") _GrouP_(_Post_ _SA_annotes1(SAL_NeedsRelease, __yes) _SAL_nop_impl_) _Check_return_ LPVOID __stdcall CoTaskMemAlloc(_In_ SIZE_T cb)
+fn	CoTaskMemRealloc	dll=ole32 x86=8	extern __declspec(dllimport) _Ret_opt_ _Post_writable_byte_size_(cb) LPVOID __stdcall CoTaskMemRealloc(_Pre_maybenull_ _SA_annotes3(SAL_name, "__drv_freesMem", "", "2") _GrouP_(_Post_ _SA_annotes1(SAL_NeedsRelease, __no) _SAL_nop_impl_) _Post_invalid_ LPVOID pv, _In_ SIZE_T cb)
+fn	CoTaskMemFree	dll=ole32 x86=4	extern __declspec(dllimport) void __stdcall CoTaskMemFree(_SA_annotes3(SAL_name, "_Frees_ptr_opt_", "", "2") _GrouP_(_Pre_maybenull_ _Post_ptr_invalid_ _SA_annotes3(SAL_name, "__drv_freesMem", "", "2") _GrouP_(_Post_ _SA_annotes1(SAL_NeedsRelease, __no) _SAL_nop_impl_) _SAL_nop_impl_) LPVOID pv)
+fn	CoFileTimeNow	dll=ole32 x86=4	extern __declspec(dllimport) HRESULT __stdcall CoFileTimeNow(_Out_ FILETIME *lpFileTime)
+fn	CLSIDFromProgIDEx	dll=ole32 x86=8	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall CLSIDFromProgIDEx(_In_ LPCOLESTR lpszProgID, _Out_ LPCLSID lpclsid)
+fn	CoRegisterDeviceCatalog	dll=api-ms-win-core-com-l1-1-3 x86=8	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall CoRegisterDeviceCatalog(_In_ PCWSTR deviceInstanceId, _Out_ CO_DEVICE_CATALOG_COOKIE *cookie)
+fn	CoRevokeDeviceCatalog	dll=api-ms-win-core-com-l1-1-3 x86=4	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall CoRevokeDeviceCatalog(_In_ CO_DEVICE_CATALOG_COOKIE cookie)
+type	ServerInformation,PServerInformation	pack=8	typedef struct tagServerInformation { DWORD dwServerPid; DWORD dwServerTid; UINT64 ui64ServerAddress; } ServerInformation, *PServerInformation
+type	struct CO_MTA_USAGE_COOKIE__	pack=8	struct CO_MTA_USAGE_COOKIE__ { int unused; }
+type	CO_MTA_USAGE_COOKIE		typedef struct CO_MTA_USAGE_COOKIE__ *CO_MTA_USAGE_COOKIE
+type	PROPVARIANT		typedef struct tagPROPVARIANT PROPVARIANT
+type	enum AgileReferenceOptions		enum AgileReferenceOptions { AGILEREFERENCE_DEFAULT = 0, AGILEREFERENCE_DELAYEDMARSHAL = 1, }
+type	struct CO_DEVICE_CATALOG_COOKIE__	pack=8	struct CO_DEVICE_CATALOG_COOKIE__ { int unused; }
+type	CO_DEVICE_CATALOG_COOKIE		typedef struct CO_DEVICE_CATALOG_COOKIE__ *CO_DEVICE_CATALOG_COOKIE
+const	CLSCTX_INPROC	3
+const	CLSCTX_ALL	23
+const	CLSCTX_SERVER	21
+const	COM_RIGHTS_EXECUTE	1
+const	COM_RIGHTS_EXECUTE_LOCAL	2
+const	COM_RIGHTS_EXECUTE_REMOTE	4
+const	COM_RIGHTS_ACTIVATE_LOCAL	8
+const	COM_RIGHTS_ACTIVATE_REMOTE	16
+const	COM_RIGHTS_RESERVED1	32
+const	COM_RIGHTS_RESERVED2	64
+const	CWMO_MAX_HANDLES	56
+const	REGCLS_SINGLEUSE	0
+const	REGCLS_MULTIPLEUSE	1
+const	REGCLS_MULTI_SEPARATE	2
+const	REGCLS_SUSPENDED	4
+const	REGCLS_SURROGATE	8
+const	REGCLS_AGILE	16
+const	COINITBASE_MULTITHREADED	0
+const	SMEXF_SERVER	1
+const	SMEXF_HANDLER	2
+const	COWAIT_DEFAULT	0
+const	COWAIT_WAITALL	1
+const	COWAIT_ALERTABLE	2
+const	COWAIT_INPUTAVAILABLE	4
+const	COWAIT_DISPATCH_CALLS	8
+const	COWAIT_DISPATCH_WINDOW_MESSAGES	16
+const	CWMO_DEFAULT	0
+const	CWMO_DISPATCH_CALLS	1
+const	CWMO_DISPATCH_WINDOW_MESSAGES	2
+const	AGILEREFERENCE_DEFAULT	0
+const	AGILEREFERENCE_DELAYEDMARSHAL	1

@@ -1,0 +1,55 @@
+fn	AllocConsole	dll=kernel32 x86=0	__declspec(dllimport) BOOL __stdcall AllocConsole(void)
+fn	AllocConsoleWithOptions	dll=kernel32 x86=8	__declspec(dllimport) HRESULT __stdcall AllocConsoleWithOptions(_In_opt_ PALLOC_CONSOLE_OPTIONS options, _Out_opt_ PALLOC_CONSOLE_RESULT result)
+fn	FreeConsole	dll=kernel32 x86=0	__declspec(dllimport) BOOL __stdcall FreeConsole(void)
+fn	AttachConsole	dll=kernel32 x86=4	__declspec(dllimport) BOOL __stdcall AttachConsole(_In_ DWORD dwProcessId)
+fn	GetConsoleCP	dll=kernel32 x86=0	__declspec(dllimport) UINT __stdcall GetConsoleCP(void)
+fn	GetConsoleOutputCP	dll=kernel32 x86=0	__declspec(dllimport) UINT __stdcall GetConsoleOutputCP(void)
+fn	GetConsoleMode	dll=kernel32 x86=8	__declspec(dllimport) BOOL __stdcall GetConsoleMode(_In_ HANDLE hConsoleHandle, _Out_ LPDWORD lpMode)
+fn	SetConsoleMode	dll=kernel32 x86=8	__declspec(dllimport) BOOL __stdcall SetConsoleMode(_In_ HANDLE hConsoleHandle, _In_ DWORD dwMode)
+fn	GetNumberOfConsoleInputEvents	dll=kernel32 x86=8	__declspec(dllimport) BOOL __stdcall GetNumberOfConsoleInputEvents(_In_ HANDLE hConsoleInput, _Out_ LPDWORD lpNumberOfEvents)
+fn	ReadConsoleInputA	dll=kernel32 x86=16	__declspec(dllimport) _Success_(return != 0) BOOL __stdcall ReadConsoleInputA(_In_ HANDLE hConsoleInput, _Out_writes_to_(nLength, *lpNumberOfEventsRead) PINPUT_RECORD lpBuffer, _In_ DWORD nLength, _Out_ _Deref_out_range_(<=, nLength) LPDWORD lpNumberOfEventsRead)
+fn	ReadConsoleInputW	dll=kernel32 x86=16	__declspec(dllimport) _Success_(return != 0) BOOL __stdcall ReadConsoleInputW(_In_ HANDLE hConsoleInput, _Out_writes_to_(nLength, *lpNumberOfEventsRead) PINPUT_RECORD lpBuffer, _In_ DWORD nLength, _Out_ _Deref_out_range_(<=, nLength) LPDWORD lpNumberOfEventsRead)
+fn	PeekConsoleInputA	dll=kernel32 x86=16	__declspec(dllimport) BOOL __stdcall PeekConsoleInputA(_In_ HANDLE hConsoleInput, _Out_writes_(nLength) PINPUT_RECORD lpBuffer, _In_ DWORD nLength, _Out_ LPDWORD lpNumberOfEventsRead)
+fn	PeekConsoleInputW	dll=kernel32 x86=16	__declspec(dllimport) BOOL __stdcall PeekConsoleInputW(_In_ HANDLE hConsoleInput, _Out_writes_(nLength) PINPUT_RECORD lpBuffer, _In_ DWORD nLength, _Out_ LPDWORD lpNumberOfEventsRead)
+fn	ReadConsoleA	dll=kernel32 x86=20	__declspec(dllimport) _Success_(return != 0) BOOL __stdcall ReadConsoleA(_In_ HANDLE hConsoleInput, _Out_writes_bytes_to_(nNumberOfCharsToRead *sizeof(CHAR), *lpNumberOfCharsRead *sizeof(TCHAR %)) LPVOID lpBuffer, _In_ DWORD nNumberOfCharsToRead, _Out_ _Deref_out_range_(<=, nNumberOfCharsToRead) LPDWORD lpNumberOfCharsRead, _In_opt_ PCONSOLE_READCONSOLE_CONTROL pInputControl)
+fn	ReadConsoleW	dll=kernel32 x86=20	__declspec(dllimport) _Success_(return != 0) BOOL __stdcall ReadConsoleW(_In_ HANDLE hConsoleInput, _Out_writes_bytes_to_(nNumberOfCharsToRead *sizeof(WCHAR), *lpNumberOfCharsRead *sizeof(TCHAR %)) LPVOID lpBuffer, _In_ DWORD nNumberOfCharsToRead, _Out_ _Deref_out_range_(<=, nNumberOfCharsToRead) LPDWORD lpNumberOfCharsRead, _In_opt_ PCONSOLE_READCONSOLE_CONTROL pInputControl)
+fn	WriteConsoleA	dll=kernel32 x86=20	__declspec(dllimport) BOOL __stdcall WriteConsoleA(_In_ HANDLE hConsoleOutput, _In_reads_(nNumberOfCharsToWrite) const void *lpBuffer, _In_ DWORD nNumberOfCharsToWrite, _Out_opt_ LPDWORD lpNumberOfCharsWritten, _Reserved_ LPVOID lpReserved)
+fn	WriteConsoleW	dll=kernel32 x86=20	__declspec(dllimport) BOOL __stdcall WriteConsoleW(_In_ HANDLE hConsoleOutput, _In_reads_(nNumberOfCharsToWrite) const void *lpBuffer, _In_ DWORD nNumberOfCharsToWrite, _Out_opt_ LPDWORD lpNumberOfCharsWritten, _Reserved_ LPVOID lpReserved)
+fn	SetConsoleCtrlHandler	dll=kernel32 x86=8	__declspec(dllimport) BOOL __stdcall SetConsoleCtrlHandler(_In_opt_ PHANDLER_ROUTINE HandlerRoutine, _In_ BOOL Add)
+fn	CreatePseudoConsole	dll=kernel32 x86=20	__declspec(dllimport) HRESULT __stdcall CreatePseudoConsole(_In_ COORD size, _In_ HANDLE hInput, _In_ HANDLE hOutput, _In_ DWORD dwFlags, _Out_ HPCON *phPC)
+fn	ResizePseudoConsole	dll=kernel32 x86=8	__declspec(dllimport) HRESULT __stdcall ResizePseudoConsole(_In_ HPCON hPC, _In_ COORD size)
+fn	ClosePseudoConsole	dll=kernel32 x86=4	__declspec(dllimport) void __stdcall ClosePseudoConsole(_In_ HPCON hPC)
+fn	ReleasePseudoConsole	dll=kernel32 x86=4	__declspec(dllimport) HRESULT __stdcall ReleasePseudoConsole(_In_ HPCON hPC)
+type	ALLOC_CONSOLE_MODE		typedef enum ALLOC_CONSOLE_MODE { ALLOC_CONSOLE_MODE_DEFAULT = 0, ALLOC_CONSOLE_MODE_NEW_WINDOW = 1, ALLOC_CONSOLE_MODE_NO_WINDOW = 2 } ALLOC_CONSOLE_MODE
+type	ALLOC_CONSOLE_OPTIONS,PALLOC_CONSOLE_OPTIONS		typedef struct ALLOC_CONSOLE_OPTIONS { ALLOC_CONSOLE_MODE mode; BOOL useShowWindow; WORD showWindow; } ALLOC_CONSOLE_OPTIONS, *PALLOC_CONSOLE_OPTIONS
+type	ALLOC_CONSOLE_RESULT,PALLOC_CONSOLE_RESULT		typedef enum ALLOC_CONSOLE_RESULT { ALLOC_CONSOLE_RESULT_NO_CONSOLE = 0, ALLOC_CONSOLE_RESULT_NEW_CONSOLE = 1, ALLOC_CONSOLE_RESULT_EXISTING_CONSOLE = 2 } ALLOC_CONSOLE_RESULT, *PALLOC_CONSOLE_RESULT
+type	CONSOLE_READCONSOLE_CONTROL,PCONSOLE_READCONSOLE_CONTROL		typedef struct _CONSOLE_READCONSOLE_CONTROL { ULONG nLength; ULONG nInitialChars; ULONG dwCtrlWakeupMask; ULONG dwControlKeyState; } CONSOLE_READCONSOLE_CONTROL, *PCONSOLE_READCONSOLE_CONTROL
+type	PHANDLER_ROUTINE		typedef BOOL(__stdcall *PHANDLER_ROUTINE)(_In_ DWORD CtrlType)
+const	ATTACH_PARENT_PROCESS	4294967295
+const	ENABLE_PROCESSED_INPUT	1
+const	ENABLE_LINE_INPUT	2
+const	ENABLE_ECHO_INPUT	4
+const	ENABLE_WINDOW_INPUT	8
+const	ENABLE_MOUSE_INPUT	16
+const	ENABLE_INSERT_MODE	32
+const	ENABLE_QUICK_EDIT_MODE	64
+const	ENABLE_EXTENDED_FLAGS	128
+const	ENABLE_AUTO_POSITION	256
+const	ENABLE_VIRTUAL_TERMINAL_INPUT	512
+const	ENABLE_PROCESSED_OUTPUT	1
+const	ENABLE_WRAP_AT_EOL_OUTPUT	2
+const	ENABLE_VIRTUAL_TERMINAL_PROCESSING	4
+const	DISABLE_NEWLINE_AUTO_RETURN	8
+const	ENABLE_LVB_GRID_WORLDWIDE	16
+const	CTRL_C_EVENT	0
+const	CTRL_BREAK_EVENT	1
+const	CTRL_CLOSE_EVENT	2
+const	CTRL_LOGOFF_EVENT	5
+const	CTRL_SHUTDOWN_EVENT	6
+const	PSEUDOCONSOLE_INHERIT_CURSOR	1
+const	ALLOC_CONSOLE_MODE_DEFAULT	0
+const	ALLOC_CONSOLE_MODE_NEW_WINDOW	1
+const	ALLOC_CONSOLE_MODE_NO_WINDOW	2
+const	ALLOC_CONSOLE_RESULT_NO_CONSOLE	0
+const	ALLOC_CONSOLE_RESULT_NEW_CONSOLE	1
+const	ALLOC_CONSOLE_RESULT_EXISTING_CONSOLE	2

@@ -1,0 +1,40 @@
+// wcmapi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/wcmapi.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/wcmapi {
+    use windows/guiddef
+    use windows/minwindef
+    pub set WCM_PROPERTY = -2^31..2^31-1
+    pub fn WcmSetProperty(pInterface ∈ Option(ptr), strProfileName ∈ Option(ptr), Property ∈ WCM_PROPERTY, pbData ∈ Array(0..255)) (r ∈ minwindef.DWORD) where len(pbData) <= 2^32-1 ensure pbData' == pbData { host expr call WcmSetProperty(pInterface, strProfileName, Property, NULL, len(pbData), pbData) stdcall lib "wcmapi" }
+    pub fn WcmSetProperty_pInterface(pInterface ∈ guiddef.GUID, strProfileName ∈ Option(ptr), Property ∈ WCM_PROPERTY, pbData ∈ Array(0..255)) (r ∈ minwindef.DWORD) where len(pbData) <= 2^32-1 ensure pbData' == pbData { host expr call WcmSetProperty(&pInterface, strProfileName, Property, NULL, len(pbData), pbData) stdcall lib "wcmapi" }
+    pub WCM_API_VERSION_1_0 = 1
+    pub WCM_API_VERSION = 1
+    pub WCM_UNKNOWN_DATAPLAN_STATUS = 4294967295
+    pub WCM_MAX_PROFILE_NAME = 256
+    pub wcm_global_property_domain_policy = 0
+    pub wcm_global_property_minimize_policy = 1
+    pub wcm_global_property_roaming_policy = 2
+    pub wcm_global_property_powermanagement_policy = 3
+    pub wcm_intf_property_connection_cost = 4
+    pub wcm_intf_property_dataplan_status = 5
+    pub wcm_intf_property_hotspot_profile = 6
+    pub wcm_media_unknown = 0
+    pub wcm_media_ethernet = 1
+    pub wcm_media_wlan = 2
+    pub wcm_media_mbn = 3
+    pub wcm_media_invalid = 4
+    pub wcm_media_max = 5
+    pub WCM_CONNECTION_COST_UNKNOWN = 0
+    pub WCM_CONNECTION_COST_UNRESTRICTED = 1
+    pub WCM_CONNECTION_COST_FIXED = 2
+    pub WCM_CONNECTION_COST_VARIABLE = 4
+    pub WCM_CONNECTION_COST_OVERDATALIMIT = 65536
+    pub WCM_CONNECTION_COST_CONGESTED = 131072
+    pub WCM_CONNECTION_COST_ROAMING = 262144
+    pub WCM_CONNECTION_COST_APPROACHINGDATALIMIT = 524288
+    pub WCM_CONNECTION_COST_SOURCE_DEFAULT = 0
+    pub WCM_CONNECTION_COST_SOURCE_GP = 1
+    pub WCM_CONNECTION_COST_SOURCE_USER = 2
+    pub WCM_CONNECTION_COST_SOURCE_OPERATOR = 3
+}
+// left out, WCM_PROFILE_INFO_LIST: its last field, ProfileInfo, is as long as the rest of it: WcmSetProfileList
+// left out, a pointer whose direction the header does not say: WcmFreeMemory, WcmGetProfileList, WcmQueryProperty

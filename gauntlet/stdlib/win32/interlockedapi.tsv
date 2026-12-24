@@ -1,0 +1,6 @@
+fn	InitializeSListHead	dll=kernel32 x86=4	__declspec(dllimport) void __stdcall InitializeSListHead(_Out_ PSLIST_HEADER ListHead)
+fn	InterlockedPopEntrySList	dll=kernel32 x86=4	__declspec(dllimport) PSLIST_ENTRY __stdcall InterlockedPopEntrySList(_Inout_ PSLIST_HEADER ListHead)
+fn	InterlockedPushEntrySList	dll=kernel32 x86=8	__declspec(dllimport) PSLIST_ENTRY __stdcall InterlockedPushEntrySList(_Inout_ PSLIST_HEADER ListHead, _Inout_ _SA_annotes3(SAL_name, "__drv_aliasesMem", "", "2") _GrouP_(_Post_ _SA_annotes0(SAL_IsAliased) _SAL_nop_impl_) PSLIST_ENTRY ListEntry)
+fn	InterlockedPushListSListEx	dll=kernel32 x86=16	__declspec(dllimport) PSLIST_ENTRY __stdcall InterlockedPushListSListEx(_Inout_ PSLIST_HEADER ListHead, _Inout_ PSLIST_ENTRY List, _Inout_ PSLIST_ENTRY ListEnd, _In_ ULONG Count)
+fn	InterlockedFlushSList	dll=kernel32 x86=4	__declspec(dllimport) PSLIST_ENTRY __stdcall InterlockedFlushSList(_Inout_ PSLIST_HEADER ListHead)
+fn	QueryDepthSList	dll=kernel32 x86=4	__declspec(dllimport) USHORT __stdcall QueryDepthSList(_In_ PSLIST_HEADER ListHead)

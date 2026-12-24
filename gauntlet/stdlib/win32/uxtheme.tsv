@@ -1,0 +1,203 @@
+fn	BeginPanningFeedback	dll=uxtheme x86=4	extern __declspec(dllimport) BOOL __stdcall BeginPanningFeedback(_In_ HWND hwnd)
+fn	UpdatePanningFeedback	dll=uxtheme x86=16	extern __declspec(dllimport) BOOL __stdcall UpdatePanningFeedback(_In_ HWND hwnd, _In_ LONG lTotalOverpanOffsetX, _In_ LONG lTotalOverpanOffsetY, _In_ BOOL fInInertia)
+fn	EndPanningFeedback	dll=uxtheme x86=8	extern __declspec(dllimport) BOOL __stdcall EndPanningFeedback(_In_ HWND hwnd, _In_ BOOL fAnimateBack)
+fn	GetThemeAnimationProperty	dll=uxtheme x86=28	extern __declspec(dllimport) HRESULT __stdcall GetThemeAnimationProperty(_In_ HTHEME hTheme, _In_ int iStoryboardId, _In_ int iTargetId, _In_ TA_PROPERTY eProperty, _Out_writes_bytes_to_opt_(cbSize, *pcbSizeOut) void *pvProperty, _In_ DWORD cbSize, _Out_ DWORD *pcbSizeOut)
+fn	GetThemeAnimationTransform	dll=uxtheme x86=28	extern __declspec(dllimport) HRESULT __stdcall GetThemeAnimationTransform(_In_ HTHEME hTheme, _In_ int iStoryboardId, _In_ int iTargetId, _In_ DWORD dwTransformIndex, _Out_writes_bytes_to_opt_(cbSize, *pcbSizeOut) TA_TRANSFORM *pTransform, _In_ DWORD cbSize, _Out_ DWORD *pcbSizeOut)
+fn	GetThemeTimingFunction	dll=uxtheme x86=20	extern __declspec(dllimport) HRESULT __stdcall GetThemeTimingFunction(_In_ HTHEME hTheme, _In_ int iTimingFunctionId, _Out_writes_bytes_to_opt_(cbSize, *pcbSizeOut) TA_TIMINGFUNCTION *pTimingFunction, _In_ DWORD cbSize, _Out_ DWORD *pcbSizeOut)
+fn	OpenThemeData	dll=uxtheme x86=8	extern __declspec(dllimport) HTHEME __stdcall OpenThemeData(_In_opt_ HWND hwnd, _In_ LPCWSTR pszClassList)
+fn	OpenThemeDataForDpi	dll=uxtheme x86=12	extern __declspec(dllimport) HTHEME __stdcall OpenThemeDataForDpi(_In_opt_ HWND hwnd, _In_ LPCWSTR pszClassList, _In_ UINT dpi)
+fn	OpenThemeDataEx	dll=uxtheme x86=12	extern __declspec(dllimport) HTHEME __stdcall OpenThemeDataEx(_In_opt_ HWND hwnd, _In_ LPCWSTR pszClassList, _In_ DWORD dwFlags)
+fn	CloseThemeData	dll=uxtheme x86=4	extern __declspec(dllimport) HRESULT __stdcall CloseThemeData(_In_ HTHEME hTheme)
+fn	DrawThemeBackground	dll=uxtheme x86=24	extern __declspec(dllimport) HRESULT __stdcall DrawThemeBackground(_In_ HTHEME hTheme, _In_ HDC hdc, _In_ int iPartId, _In_ int iStateId, _In_ LPCRECT pRect, _In_opt_ LPCRECT pClipRect)
+fn	DrawThemeBackgroundEx	dll=uxtheme x86=24	extern __declspec(dllimport) HRESULT __stdcall DrawThemeBackgroundEx(_In_ HTHEME hTheme, _In_ HDC hdc, _In_ int iPartId, _In_ int iStateId, _In_ LPCRECT pRect, _In_opt_ const DTBGOPTS *pOptions)
+fn	DrawThemeText	dll=uxtheme x86=36	extern __declspec(dllimport) HRESULT __stdcall DrawThemeText(_In_ HTHEME hTheme, _In_ HDC hdc, _In_ int iPartId, _In_ int iStateId, _In_reads_(cchText) LPCWSTR pszText, _In_ int cchText, _In_ DWORD dwTextFlags, _In_ DWORD dwTextFlags2, _In_ LPCRECT pRect)
+fn	GetThemeBackgroundContentRect	dll=uxtheme x86=24	extern __declspec(dllimport) HRESULT __stdcall GetThemeBackgroundContentRect(_In_ HTHEME hTheme, _In_opt_ HDC hdc, _In_ int iPartId, _In_ int iStateId, _In_ LPCRECT pBoundingRect, _Out_ LPRECT pContentRect)
+fn	GetThemeBackgroundExtent	dll=uxtheme x86=24	extern __declspec(dllimport) HRESULT __stdcall GetThemeBackgroundExtent(_In_ HTHEME hTheme, _In_opt_ HDC hdc, _In_ int iPartId, _In_ int iStateId, _In_ LPCRECT pContentRect, _Out_ LPRECT pExtentRect)
+fn	GetThemeBackgroundRegion	dll=uxtheme x86=24	extern __declspec(dllimport) HRESULT __stdcall GetThemeBackgroundRegion(_In_ HTHEME hTheme, _In_opt_ HDC hdc, _In_ int iPartId, _In_ int iStateId, _In_ LPCRECT pRect, _Out_ HRGN *pRegion)
+fn	GetThemePartSize	dll=uxtheme x86=28	extern __declspec(dllimport) HRESULT __stdcall GetThemePartSize(_In_ HTHEME hTheme, _In_opt_ HDC hdc, _In_ int iPartId, _In_ int iStateId, _In_opt_ LPCRECT prc, _In_ enum THEMESIZE eSize, _Out_ SIZE *psz)
+fn	GetThemeTextExtent	dll=uxtheme x86=36	extern __declspec(dllimport) HRESULT __stdcall GetThemeTextExtent(_In_ HTHEME hTheme, _In_ HDC hdc, _In_ int iPartId, _In_ int iStateId, _In_reads_(cchCharCount) LPCWSTR pszText, _In_ int cchCharCount, _In_ DWORD dwTextFlags, _In_opt_ LPCRECT pBoundingRect, _Out_ LPRECT pExtentRect)
+fn	GetThemeTextMetrics	dll=uxtheme x86=20	extern __declspec(dllimport) HRESULT __stdcall GetThemeTextMetrics(_In_ HTHEME hTheme, _In_ HDC hdc, _In_ int iPartId, _In_ int iStateId, _Out_ TEXTMETRICW *ptm)
+fn	HitTestThemeBackground	dll=uxtheme x86=40	extern __declspec(dllimport) HRESULT __stdcall HitTestThemeBackground(_In_ HTHEME hTheme, _In_opt_ HDC hdc, _In_ int iPartId, _In_ int iStateId, _In_ DWORD dwOptions, _In_ LPCRECT pRect, _In_opt_ HRGN hrgn, _In_ POINT ptTest, _Out_ WORD *pwHitTestCode)
+fn	DrawThemeEdge	dll=uxtheme x86=32	extern __declspec(dllimport) HRESULT __stdcall DrawThemeEdge(_In_ HTHEME hTheme, _In_ HDC hdc, _In_ int iPartId, _In_ int iStateId, _In_ LPCRECT pDestRect, _In_ UINT uEdge, _In_ UINT uFlags, _Out_opt_ LPRECT pContentRect)
+fn	DrawThemeIcon	dll=uxtheme x86=28	extern __declspec(dllimport) HRESULT __stdcall DrawThemeIcon(_In_ HTHEME hTheme, _In_ HDC hdc, _In_ int iPartId, _In_ int iStateId, _In_ LPCRECT pRect, _In_ HIMAGELIST himl, _In_ int iImageIndex)
+fn	IsThemePartDefined	dll=uxtheme x86=12	extern __declspec(dllimport) BOOL __stdcall IsThemePartDefined(_In_ HTHEME hTheme, _In_ int iPartId, _In_ int iStateId)
+fn	IsThemeBackgroundPartiallyTransparent	dll=uxtheme x86=12	extern __declspec(dllimport) BOOL __stdcall IsThemeBackgroundPartiallyTransparent(_In_ HTHEME hTheme, _In_ int iPartId, _In_ int iStateId)
+fn	GetThemeColor	dll=uxtheme x86=20	extern __declspec(dllimport) HRESULT __stdcall GetThemeColor(_In_ HTHEME hTheme, _In_ int iPartId, _In_ int iStateId, _In_ int iPropId, _Out_ COLORREF *pColor)
+fn	GetThemeMetric	dll=uxtheme x86=24	extern __declspec(dllimport) HRESULT __stdcall GetThemeMetric(_In_ HTHEME hTheme, _In_opt_ HDC hdc, _In_ int iPartId, _In_ int iStateId, _In_ int iPropId, _Out_ int *piVal)
+fn	GetThemeString	dll=uxtheme x86=24	extern __declspec(dllimport) HRESULT __stdcall GetThemeString(_In_ HTHEME hTheme, _In_ int iPartId, _In_ int iStateId, _In_ int iPropId, _Out_writes_(cchMaxBuffChars) LPWSTR pszBuff, _In_ int cchMaxBuffChars)
+fn	GetThemeBool	dll=uxtheme x86=20	extern __declspec(dllimport) HRESULT __stdcall GetThemeBool(_In_ HTHEME hTheme, _In_ int iPartId, _In_ int iStateId, _In_ int iPropId, _Out_ BOOL *pfVal)
+fn	GetThemeInt	dll=uxtheme x86=20	extern __declspec(dllimport) HRESULT __stdcall GetThemeInt(_In_ HTHEME hTheme, _In_ int iPartId, _In_ int iStateId, _In_ int iPropId, _Out_ int *piVal)
+fn	GetThemeEnumValue	dll=uxtheme x86=20	extern __declspec(dllimport) HRESULT __stdcall GetThemeEnumValue(_In_ HTHEME hTheme, _In_ int iPartId, _In_ int iStateId, _In_ int iPropId, _Out_ int *piVal)
+fn	GetThemePosition	dll=uxtheme x86=20	extern __declspec(dllimport) HRESULT __stdcall GetThemePosition(_In_ HTHEME hTheme, _In_ int iPartId, _In_ int iStateId, _In_ int iPropId, _Out_ POINT *pPoint)
+fn	GetThemeFont	dll=uxtheme x86=24	extern __declspec(dllimport) HRESULT __stdcall GetThemeFont(_In_ HTHEME hTheme, _In_opt_ HDC hdc, _In_ int iPartId, _In_ int iStateId, _In_ int iPropId, _Out_ LOGFONTW *pFont)
+fn	GetThemeRect	dll=uxtheme x86=20	extern __declspec(dllimport) HRESULT __stdcall GetThemeRect(_In_ HTHEME hTheme, _In_ int iPartId, _In_ int iStateId, _In_ int iPropId, _Out_ LPRECT pRect)
+fn	GetThemeMargins	dll=uxtheme x86=28	extern __declspec(dllimport) HRESULT __stdcall GetThemeMargins(_In_ HTHEME hTheme, _In_opt_ HDC hdc, _In_ int iPartId, _In_ int iStateId, _In_ int iPropId, _In_opt_ LPCRECT prc, _Out_ MARGINS *pMargins)
+fn	GetThemeIntList	dll=uxtheme x86=20	extern __declspec(dllimport) HRESULT __stdcall GetThemeIntList(_In_ HTHEME hTheme, _In_ int iPartId, _In_ int iStateId, _In_ int iPropId, _Out_ INTLIST *pIntList)
+fn	GetThemePropertyOrigin	dll=uxtheme x86=20	extern __declspec(dllimport) HRESULT __stdcall GetThemePropertyOrigin(_In_ HTHEME hTheme, _In_ int iPartId, _In_ int iStateId, _In_ int iPropId, _Out_ enum PROPERTYORIGIN *pOrigin)
+fn	SetWindowTheme	dll=uxtheme x86=12	extern __declspec(dllimport) HRESULT __stdcall SetWindowTheme(_In_ HWND hwnd, _In_opt_ LPCWSTR pszSubAppName, _In_opt_ LPCWSTR pszSubIdList)
+fn	GetThemeFilename	dll=uxtheme x86=24	extern __declspec(dllimport) HRESULT __stdcall GetThemeFilename(_In_ HTHEME hTheme, _In_ int iPartId, _In_ int iStateId, _In_ int iPropId, _Out_writes_(cchMaxBuffChars) LPWSTR pszThemeFileName, _In_ int cchMaxBuffChars)
+fn	GetThemeSysColor	dll=uxtheme x86=8	extern __declspec(dllimport) COLORREF __stdcall GetThemeSysColor(_In_opt_ HTHEME hTheme, _In_ int iColorId)
+fn	GetThemeSysColorBrush	dll=uxtheme x86=8	extern __declspec(dllimport) HBRUSH __stdcall GetThemeSysColorBrush(_In_opt_ HTHEME hTheme, _In_ int iColorId)
+fn	GetThemeSysBool	dll=uxtheme x86=8	extern __declspec(dllimport) BOOL __stdcall GetThemeSysBool(_In_opt_ HTHEME hTheme, _In_ int iBoolId)
+fn	GetThemeSysSize	dll=uxtheme x86=8	extern __declspec(dllimport) int __stdcall GetThemeSysSize(_In_opt_ HTHEME hTheme, _In_ int iSizeId)
+fn	GetThemeSysFont	dll=uxtheme x86=12	extern __declspec(dllimport) HRESULT __stdcall GetThemeSysFont(_In_opt_ HTHEME hTheme, _In_ int iFontId, _Out_ LOGFONTW *plf)
+fn	GetThemeSysString	dll=uxtheme x86=16	extern __declspec(dllimport) HRESULT __stdcall GetThemeSysString(_In_ HTHEME hTheme, _In_ int iStringId, _Out_writes_(cchMaxStringChars) LPWSTR pszStringBuff, _In_ int cchMaxStringChars)
+fn	GetThemeSysInt	dll=uxtheme x86=12	extern __declspec(dllimport) HRESULT __stdcall GetThemeSysInt(_In_ HTHEME hTheme, _In_ int iIntId, _Out_ int *piValue)
+fn	IsThemeActive	dll=uxtheme x86=0	extern __declspec(dllimport) BOOL __stdcall IsThemeActive(void)
+fn	IsAppThemed	dll=uxtheme x86=0	extern __declspec(dllimport) BOOL __stdcall IsAppThemed(void)
+fn	GetWindowTheme	dll=uxtheme x86=4	extern __declspec(dllimport) HTHEME __stdcall GetWindowTheme(_In_ HWND hwnd)
+fn	EnableThemeDialogTexture	dll=uxtheme x86=8	extern __declspec(dllimport) HRESULT __stdcall EnableThemeDialogTexture(_In_ HWND hwnd, _In_ DWORD dwFlags)
+fn	IsThemeDialogTextureEnabled	dll=uxtheme x86=4	extern __declspec(dllimport) BOOL __stdcall IsThemeDialogTextureEnabled(_In_ HWND hwnd)
+fn	GetThemeAppProperties	dll=uxtheme x86=0	extern __declspec(dllimport) DWORD __stdcall GetThemeAppProperties(void)
+fn	SetThemeAppProperties	dll=uxtheme x86=4	extern __declspec(dllimport) void __stdcall SetThemeAppProperties(_In_ DWORD dwFlags)
+fn	GetCurrentThemeName	dll=uxtheme x86=24	extern __declspec(dllimport) HRESULT __stdcall GetCurrentThemeName(_Out_writes_(cchMaxNameChars) LPWSTR pszThemeFileName, _In_ int cchMaxNameChars, _Out_writes_opt_(cchMaxColorChars) LPWSTR pszColorBuff, _In_ int cchMaxColorChars, _Out_writes_opt_(cchMaxSizeChars) LPWSTR pszSizeBuff, _In_ int cchMaxSizeChars)
+fn	GetThemeDocumentationProperty	dll=uxtheme x86=16	extern __declspec(dllimport) HRESULT __stdcall GetThemeDocumentationProperty(_In_ LPCWSTR pszThemeName, _In_ LPCWSTR pszPropertyName, _Out_writes_(cchMaxValChars) LPWSTR pszValueBuff, _In_ int cchMaxValChars)
+fn	DrawThemeParentBackground	dll=uxtheme x86=12	extern __declspec(dllimport) HRESULT __stdcall DrawThemeParentBackground(_In_ HWND hwnd, _In_ HDC hdc, _In_opt_ const RECT *prc)
+fn	EnableTheming	dll=uxtheme x86=4	extern __declspec(dllimport) HRESULT __stdcall EnableTheming(_In_ BOOL fEnable)
+fn	DrawThemeParentBackgroundEx	dll=uxtheme x86=16	extern __declspec(dllimport) HRESULT __stdcall DrawThemeParentBackgroundEx(_In_ HWND hwnd, _In_ HDC hdc, _In_ DWORD dwFlags, _In_opt_ const RECT *prc)
+fn	SetWindowThemeAttribute	dll=uxtheme x86=16	extern __declspec(dllimport) HRESULT __stdcall SetWindowThemeAttribute(_In_ HWND hwnd, _In_ enum WINDOWTHEMEATTRIBUTETYPE eAttribute, _In_reads_bytes_(cbAttribute) PVOID pvAttribute, _In_ DWORD cbAttribute)
+fn	DrawThemeTextEx	dll=uxtheme x86=36	extern __declspec(dllimport) HRESULT __stdcall DrawThemeTextEx(_In_ HTHEME hTheme, _In_ HDC hdc, _In_ int iPartId, _In_ int iStateId, _In_reads_(cchText) LPCWSTR pszText, _In_ int cchText, _In_ DWORD dwTextFlags, _Inout_ LPRECT pRect, _In_opt_ const DTTOPTS *pOptions)
+fn	GetThemeBitmap	dll=uxtheme x86=24	extern __declspec(dllimport) HRESULT __stdcall GetThemeBitmap(_In_ HTHEME hTheme, _In_ int iPartId, _In_ int iStateId, _In_ int iPropId, _In_ ULONG dwFlags, _Out_ HBITMAP *phBitmap)
+fn	GetThemeStream	dll=uxtheme x86=28	extern __declspec(dllimport) HRESULT __stdcall GetThemeStream(_In_ HTHEME hTheme, _In_ int iPartId, _In_ int iStateId, _In_ int iPropId, _Out_ void **ppvStream, _Out_opt_ DWORD *pcbStream, _In_opt_ HINSTANCE hInst)
+fn	BufferedPaintInit	dll=uxtheme x86=0	extern __declspec(dllimport) HRESULT __stdcall BufferedPaintInit(void)
+fn	BufferedPaintUnInit	dll=uxtheme x86=0	extern __declspec(dllimport) HRESULT __stdcall BufferedPaintUnInit(void)
+fn	BeginBufferedPaint	dll=uxtheme x86=20	extern __declspec(dllimport) _Success_(return != ((void *) 0)) HPAINTBUFFER __stdcall BeginBufferedPaint(_In_ HDC hdcTarget, _In_ const RECT *prcTarget, _In_ BP_BUFFERFORMAT dwFormat, _In_opt_ BP_PAINTPARAMS *pPaintParams, _Out_ HDC *phdc)
+fn	EndBufferedPaint	dll=uxtheme x86=8	extern __declspec(dllimport) HRESULT __stdcall EndBufferedPaint(_In_ HPAINTBUFFER hBufferedPaint, _In_ BOOL fUpdateTarget)
+fn	GetBufferedPaintTargetRect	dll=uxtheme x86=8	extern __declspec(dllimport) HRESULT __stdcall GetBufferedPaintTargetRect(_In_ HPAINTBUFFER hBufferedPaint, _Out_ RECT *prc)
+fn	GetBufferedPaintTargetDC	dll=uxtheme x86=4	extern __declspec(dllimport) HDC __stdcall GetBufferedPaintTargetDC(_In_ HPAINTBUFFER hBufferedPaint)
+fn	GetBufferedPaintDC	dll=uxtheme x86=4	extern __declspec(dllimport) HDC __stdcall GetBufferedPaintDC(_In_ HPAINTBUFFER hBufferedPaint)
+fn	GetBufferedPaintBits	dll=uxtheme x86=12	extern __declspec(dllimport) HRESULT __stdcall GetBufferedPaintBits(_In_ HPAINTBUFFER hBufferedPaint, _Out_ RGBQUAD **ppbBuffer, _Out_ int *pcxRow)
+fn	BufferedPaintClear	dll=uxtheme x86=8	extern __declspec(dllimport) HRESULT __stdcall BufferedPaintClear(_In_ HPAINTBUFFER hBufferedPaint, _In_opt_ const RECT *prc)
+fn	BufferedPaintSetAlpha	dll=uxtheme x86=12	extern __declspec(dllimport) HRESULT __stdcall BufferedPaintSetAlpha(_In_ HPAINTBUFFER hBufferedPaint, _In_opt_ const RECT *prc, _In_ BYTE alpha)
+fn	BufferedPaintStopAllAnimations	dll=uxtheme x86=4	extern __declspec(dllimport) HRESULT __stdcall BufferedPaintStopAllAnimations(_In_ HWND hwnd)
+fn	BeginBufferedAnimation	dll=uxtheme x86=32	extern __declspec(dllimport) HANIMATIONBUFFER __stdcall BeginBufferedAnimation(_In_ HWND hwnd, _In_ HDC hdcTarget, _In_ const RECT *prcTarget, _In_ BP_BUFFERFORMAT dwFormat, _In_opt_ BP_PAINTPARAMS *pPaintParams, _In_ BP_ANIMATIONPARAMS *pAnimationParams, _Out_ HDC *phdcFrom, _Out_ HDC *phdcTo)
+fn	EndBufferedAnimation	dll=uxtheme x86=8	extern __declspec(dllimport) HRESULT __stdcall EndBufferedAnimation(_In_ HANIMATIONBUFFER hbpAnimation, _In_ BOOL fUpdateTarget)
+fn	BufferedPaintRenderAnimation	dll=uxtheme x86=8	extern __declspec(dllimport) BOOL __stdcall BufferedPaintRenderAnimation(_In_ HWND hwnd, _In_ HDC hdcTarget)
+fn	IsCompositionActive	dll=uxtheme x86=0	extern __declspec(dllimport) BOOL __stdcall IsCompositionActive()
+fn	GetThemeTransitionDuration	dll=uxtheme x86=24	extern __declspec(dllimport) HRESULT __stdcall GetThemeTransitionDuration(_In_ HTHEME hTheme, _In_ int iPartId, _In_ int iStateIdFrom, _In_ int iStateIdTo, _In_ int iPropId, _Out_ DWORD *pdwDuration)
+type	TA_PROPERTY		typedef enum TA_PROPERTY { TAP_FLAGS, TAP_TRANSFORMCOUNT, TAP_STAGGERDELAY, TAP_STAGGERDELAYCAP, TAP_STAGGERDELAYFACTOR, TAP_ZORDER, } TA_PROPERTY
+type	TA_TRANSFORM_TYPE		typedef enum TA_TRANSFORM_TYPE { TATT_TRANSLATE_2D, TATT_SCALE_2D, TATT_OPACITY, TATT_CLIP, } TA_TRANSFORM_TYPE
+type	TA_TRANSFORM_FLAG		typedef enum TA_TRANSFORM_FLAG { TATF_NONE = 0x0, TATF_TARGETVALUES_USER = 0x1, TATF_HASINITIALVALUES = 0x2, TATF_HASORIGINVALUES = 0x4, } TA_TRANSFORM_FLAG
+type	TA_TRANSFORM,PTA_TRANSFORM	pack=8	typedef struct TA_TRANSFORM { TA_TRANSFORM_TYPE eTransformType; DWORD dwTimingFunctionId; DWORD dwStartTime; DWORD dwDurationTime; TA_TRANSFORM_FLAG eFlags; } TA_TRANSFORM, *PTA_TRANSFORM
+type	TA_TIMINGFUNCTION_TYPE		typedef enum TA_TIMINGFUNCTION_TYPE { TTFT_UNDEFINED, TTFT_CUBIC_BEZIER, } TA_TIMINGFUNCTION_TYPE
+type	TA_TIMINGFUNCTION,PTA_TIMINGFUNCTION	pack=8	typedef struct TA_TIMINGFUNCTION { TA_TIMINGFUNCTION_TYPE eTimingFunctionType; } TA_TIMINGFUNCTION, *PTA_TIMINGFUNCTION
+type	DTBGOPTS,PDTBGOPTS		typedef struct _DTBGOPTS { DWORD dwSize; DWORD dwFlags; RECT rcClip; } DTBGOPTS, *PDTBGOPTS
+type	enum THEMESIZE		enum THEMESIZE { TS_MIN, TS_TRUE, TS_DRAW }
+type	MARGINS,PMARGINS		typedef struct _MARGINS { int cxLeftWidth; int cxRightWidth; int cyTopHeight; int cyBottomHeight; } MARGINS, *PMARGINS
+type	INTLIST,PINTLIST		typedef struct _INTLIST { int iValueCount; int iValues[402]; } INTLIST, *PINTLIST
+type	enum PROPERTYORIGIN		enum PROPERTYORIGIN { PO_STATE, PO_PART, PO_CLASS, PO_GLOBAL, PO_NOTFOUND }
+type	enum WINDOWTHEMEATTRIBUTETYPE		enum WINDOWTHEMEATTRIBUTETYPE { WTA_NONCLIENT = 1 }
+type	DTT_CALLBACK_PROC		typedef int(__stdcall *DTT_CALLBACK_PROC)(_In_ HDC hdc, _Inout_updates_(cchText) LPWSTR pszText, _In_ int cchText, _Inout_ LPRECT prc, _In_ UINT dwFlags, _In_ LPARAM lParam)
+type	DTTOPTS,PDTTOPTS		typedef struct _DTTOPTS { DWORD dwSize; DWORD dwFlags; COLORREF crText; COLORREF crBorder; COLORREF crShadow; int iTextShadowType; POINT ptShadowOffset; int iBorderSize; int iFontPropId; int iColorPropId; int iStateId; BOOL fApplyOverlay; int iGlowSize; DTT_CALLBACK_PROC pfnDrawTextCallback; LPARAM lParam; } DTTOPTS, *PDTTOPTS
+type	HPAINTBUFFER		typedef HANDLE HPAINTBUFFER
+type	BP_BUFFERFORMAT		typedef enum _BP_BUFFERFORMAT { BPBF_COMPATIBLEBITMAP, BPBF_DIB, BPBF_TOPDOWNDIB, BPBF_TOPDOWNMONODIB } BP_BUFFERFORMAT
+type	BP_ANIMATIONSTYLE		typedef enum _BP_ANIMATIONSTYLE { BPAS_NONE, BPAS_LINEAR, BPAS_CUBIC, BPAS_SINE } BP_ANIMATIONSTYLE
+type	BP_ANIMATIONPARAMS,PBP_ANIMATIONPARAMS		typedef struct _BP_ANIMATIONPARAMS { DWORD cbSize; DWORD dwFlags; BP_ANIMATIONSTYLE style; DWORD dwDuration; } BP_ANIMATIONPARAMS, *PBP_ANIMATIONPARAMS
+type	BP_PAINTPARAMS,PBP_PAINTPARAMS		typedef struct _BP_PAINTPARAMS { DWORD cbSize; DWORD dwFlags; const RECT *prcExclude; const BLENDFUNCTION *pBlendFunction; } BP_PAINTPARAMS, *PBP_PAINTPARAMS
+type	HANIMATIONBUFFER		typedef HANDLE HANIMATIONBUFFER
+const	MAX_THEMECOLOR	64
+const	MAX_THEMESIZE	64
+const	OTD_FORCE_RECT_SIZING	1
+const	OTD_NONCLIENT	2
+const	OTD_VALIDBITS	3
+const	DTBG_CLIPRECT	1
+const	DTBG_DRAWSOLID	2
+const	DTBG_OMITBORDER	4
+const	DTBG_OMITCONTENT	8
+const	DTBG_COMPUTINGREGION	16
+const	DTBG_MIRRORDC	32
+const	DTBG_NOMIRROR	64
+const	DTBG_VALIDBITS	127
+const	DTT_GRAYED	1
+const	DTT_FLAGS2VALIDBITS	1
+const	HTTB_BACKGROUNDSEG	0
+const	HTTB_FIXEDBORDER	2
+const	HTTB_CAPTION	4
+const	HTTB_RESIZINGBORDER_LEFT	16
+const	HTTB_RESIZINGBORDER_TOP	32
+const	HTTB_RESIZINGBORDER_RIGHT	64
+const	HTTB_RESIZINGBORDER_BOTTOM	128
+const	HTTB_RESIZINGBORDER	240
+const	HTTB_SIZINGTEMPLATE	256
+const	HTTB_SYSTEMSIZINGMARGINS	512
+const	MAX_INTLIST_COUNT	402
+const	ETDT_DISABLE	1
+const	ETDT_ENABLE	2
+const	ETDT_USETABTEXTURE	4
+const	ETDT_ENABLETAB	6
+const	ETDT_USEAEROWIZARDTABTEXTURE	8
+const	ETDT_ENABLEAEROWIZARDTAB	10
+const	ETDT_VALIDBITS	15
+const	STAP_ALLOW_NONCLIENT	1
+const	STAP_ALLOW_CONTROLS	2
+const	STAP_ALLOW_WEBCONTENT	4
+const	STAP_VALIDBITS	7
+const	GBF_DIRECT	1
+const	GBF_COPY	2
+const	GBF_VALIDBITS	3
+const	DTPB_WINDOWDC	1
+const	DTPB_USECTLCOLORSTATIC	2
+const	DTPB_USEERASEBKGND	4
+const	WTNCA_NODRAWCAPTION	1
+const	WTNCA_NODRAWICON	2
+const	WTNCA_NOSYSMENU	4
+const	WTNCA_NOMIRRORHELP	8
+const	WTNCA_VALIDBITS	15
+const	DTT_TEXTCOLOR	1
+const	DTT_BORDERCOLOR	2
+const	DTT_SHADOWCOLOR	4
+const	DTT_SHADOWTYPE	8
+const	DTT_SHADOWOFFSET	16
+const	DTT_BORDERSIZE	32
+const	DTT_FONTPROP	64
+const	DTT_COLORPROP	128
+const	DTT_STATEID	256
+const	DTT_CALCRECT	512
+const	DTT_APPLYOVERLAY	1024
+const	DTT_GLOWSIZE	2048
+const	DTT_CALLBACK	4096
+const	DTT_COMPOSITED	8192
+const	DTT_VALIDBITS	12287
+const	BPBF_COMPOSITED	2
+const	BPPF_ERASE	1
+const	BPPF_NOCLIP	2
+const	BPPF_NONCLIENT	4
+const	TAP_FLAGS	0
+const	TAP_TRANSFORMCOUNT	1
+const	TAP_STAGGERDELAY	2
+const	TAP_STAGGERDELAYCAP	3
+const	TAP_STAGGERDELAYFACTOR	4
+const	TAP_ZORDER	5
+const	TAPF_NONE	0
+const	TAPF_HASSTAGGER	1
+const	TAPF_ISRTLAWARE	2
+const	TAPF_ALLOWCOLLECTION	4
+const	TAPF_HASBACKGROUND	8
+const	TAPF_HASPERSPECTIVE	16
+const	TATT_TRANSLATE_2D	0
+const	TATT_SCALE_2D	1
+const	TATT_OPACITY	2
+const	TATT_CLIP	3
+const	TATF_NONE	0
+const	TATF_TARGETVALUES_USER	1
+const	TATF_HASINITIALVALUES	2
+const	TATF_HASORIGINVALUES	4
+const	TTFT_UNDEFINED	0
+const	TTFT_CUBIC_BEZIER	1
+const	TS_MIN	0
+const	TS_TRUE	1
+const	TS_DRAW	2
+const	PO_STATE	0
+const	PO_PART	1
+const	PO_CLASS	2
+const	PO_GLOBAL	3
+const	PO_NOTFOUND	4
+const	WTA_NONCLIENT	1
+const	BPBF_COMPATIBLEBITMAP	0
+const	BPBF_DIB	1
+const	BPBF_TOPDOWNDIB	2
+const	BPBF_TOPDOWNMONODIB	3
+const	BPAS_NONE	0
+const	BPAS_LINEAR	1
+const	BPAS_CUBIC	2
+const	BPAS_SINE	3

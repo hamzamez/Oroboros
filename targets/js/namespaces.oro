@@ -15,7 +15,7 @@
 module js/Math {
     pub fn floor(a ∈ js.number) (js.number) pure { host expr "Math.floor(${a})" }
     pub fn ceil(a ∈ js.number) (js.number) pure { host expr "Math.ceil(${a})" }
-    pub fn round(a ∈ F64) (F64) pure { host expr "Math.round(${a})" }
+    pub fn round(a ∈ js.number) (js.number) pure { host expr "Math.round(${a})" }
     pub fn trunc(a ∈ js.number) (js.number) pure { host expr "Math.trunc(${a})" }
     pub fn abs(a ∈ js.number) (js.number) pure { host expr "Math.abs(${a})" }
     pub fn sign(a ∈ js.number) (js.number) pure { host expr "Math.sign(${a})" }

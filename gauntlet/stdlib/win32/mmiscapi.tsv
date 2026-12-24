@@ -1,0 +1,126 @@
+fn	CloseDriver	dll=winmm x86=12	__declspec(dllimport) LRESULT __stdcall CloseDriver(_In_ HDRVR hDriver, _In_ LPARAM lParam1, _In_ LPARAM lParam2)
+fn	OpenDriver	dll=winmm x86=12	__declspec(dllimport) HDRVR __stdcall OpenDriver(_In_ LPCWSTR szDriverName, _In_ LPCWSTR szSectionName, _In_ LPARAM lParam2)
+fn	SendDriverMessage	dll=winmm x86=16	__declspec(dllimport) LRESULT __stdcall SendDriverMessage(_In_ HDRVR hDriver, _In_ UINT message, _In_ LPARAM lParam1, _In_ LPARAM lParam2)
+fn	DrvGetModuleHandle	dll=winmm x86=4	__declspec(dllimport) HMODULE __stdcall DrvGetModuleHandle(_In_ HDRVR hDriver)
+fn	GetDriverModuleHandle	dll=winmm x86=4	__declspec(dllimport) HMODULE __stdcall GetDriverModuleHandle(_In_ HDRVR hDriver)
+fn	DefDriverProc	dll=winmm x86=20	__declspec(dllimport) LRESULT __stdcall DefDriverProc(_In_ DWORD_PTR dwDriverIdentifier, _In_ HDRVR hdrvr, _In_ UINT uMsg, _In_ LPARAM lParam1, _In_ LPARAM lParam2)
+fn	DriverCallback	dll=winmm x86=28	BOOL __stdcall DriverCallback(DWORD_PTR dwCallback, DWORD dwFlags, HDRVR hDevice, DWORD dwMsg, DWORD_PTR dwUser, DWORD_PTR dwParam1, DWORD_PTR dwParam2)
+fn	sndOpenSound	dll=api-ms-win-mm-misc-l1-1-1 x86=16	LONG __stdcall sndOpenSound(_In_ LPCWSTR EventName, _In_ LPCWSTR AppName, _In_ INT32 Flags, PHANDLE FileHandle)
+fn	mmDrvInstall	dll=winmm x86=16	UINT __stdcall mmDrvInstall(HDRVR hDriver, LPCWSTR wszDrvEntry, DRIVERMSGPROC drvMessage, UINT wFlags)
+fn	mmioStringToFOURCCA	dll=winmm x86=8	__declspec(dllimport) FOURCC __stdcall mmioStringToFOURCCA(LPCSTR sz, _In_ UINT uFlags)
+fn	mmioStringToFOURCCW	dll=winmm x86=8	__declspec(dllimport) FOURCC __stdcall mmioStringToFOURCCW(LPCWSTR sz, _In_ UINT uFlags)
+fn	mmioInstallIOProcA	dll=winmm x86=12	__declspec(dllimport) LPMMIOPROC __stdcall mmioInstallIOProcA(_In_ FOURCC fccIOProc, _In_opt_ LPMMIOPROC pIOProc, _In_ DWORD dwFlags)
+fn	mmioInstallIOProcW	dll=winmm x86=12	__declspec(dllimport) LPMMIOPROC __stdcall mmioInstallIOProcW(_In_ FOURCC fccIOProc, _In_opt_ LPMMIOPROC pIOProc, _In_ DWORD dwFlags)
+fn	mmioOpenA	dll=winmm x86=12	__declspec(dllimport) HMMIO __stdcall mmioOpenA(_Inout_updates_bytes_opt_(128) LPSTR pszFileName, _Inout_opt_ LPMMIOINFO pmmioinfo, _In_ DWORD fdwOpen)
+fn	mmioOpenW	dll=winmm x86=12	__declspec(dllimport) HMMIO __stdcall mmioOpenW(_Inout_updates_bytes_opt_(128) LPWSTR pszFileName, _Inout_opt_ LPMMIOINFO pmmioinfo, _In_ DWORD fdwOpen)
+fn	mmioRenameA	dll=winmm x86=16	__declspec(dllimport) MMRESULT __stdcall mmioRenameA(_In_ LPCSTR pszFileName, _In_ LPCSTR pszNewFileName, _In_opt_ LPCMMIOINFO pmmioinfo, _In_ DWORD fdwRename)
+fn	mmioRenameW	dll=winmm x86=16	__declspec(dllimport) MMRESULT __stdcall mmioRenameW(_In_ LPCWSTR pszFileName, _In_ LPCWSTR pszNewFileName, _In_opt_ LPCMMIOINFO pmmioinfo, _In_ DWORD fdwRename)
+fn	mmioClose	dll=winmm x86=8	__declspec(dllimport) MMRESULT __stdcall mmioClose(_In_ HMMIO hmmio, _In_ UINT fuClose)
+fn	mmioRead	dll=winmm x86=12	__declspec(dllimport) LONG __stdcall mmioRead(_In_ HMMIO hmmio, _Out_writes_bytes_(cch) HPSTR pch, _In_ LONG cch)
+fn	mmioWrite	dll=winmm x86=12	__declspec(dllimport) LONG __stdcall mmioWrite(_In_ HMMIO hmmio, _In_reads_bytes_(cch) const char *pch, _In_ LONG cch)
+fn	mmioSeek	dll=winmm x86=12	__declspec(dllimport) LONG __stdcall mmioSeek(_In_ HMMIO hmmio, _In_ LONG lOffset, _In_ int iOrigin)
+fn	mmioGetInfo	dll=winmm x86=12	__declspec(dllimport) MMRESULT __stdcall mmioGetInfo(_In_ HMMIO hmmio, _Out_ LPMMIOINFO pmmioinfo, _In_ UINT fuInfo)
+fn	mmioSetInfo	dll=winmm x86=12	__declspec(dllimport) MMRESULT __stdcall mmioSetInfo(_In_ HMMIO hmmio, _In_ LPCMMIOINFO pmmioinfo, _In_ UINT fuInfo)
+fn	mmioSetBuffer	dll=winmm x86=16	__declspec(dllimport) MMRESULT __stdcall mmioSetBuffer(_In_ HMMIO hmmio, _Out_writes_opt_(cchBuffer) LPSTR pchBuffer, _In_ LONG cchBuffer, _In_ UINT fuBuffer)
+fn	mmioFlush	dll=winmm x86=8	__declspec(dllimport) MMRESULT __stdcall mmioFlush(_In_ HMMIO hmmio, _In_ UINT fuFlush)
+fn	mmioAdvance	dll=winmm x86=12	__declspec(dllimport) MMRESULT __stdcall mmioAdvance(_In_ HMMIO hmmio, _In_opt_ LPMMIOINFO pmmioinfo, _In_ UINT fuAdvance)
+fn	mmioSendMessage	dll=winmm x86=16	__declspec(dllimport) LRESULT __stdcall mmioSendMessage(_In_ HMMIO hmmio, _In_ UINT uMsg, _In_opt_ LPARAM lParam1, _In_opt_ LPARAM lParam2)
+fn	mmioDescend	dll=winmm x86=16	__declspec(dllimport) MMRESULT __stdcall mmioDescend(_In_ HMMIO hmmio, _Inout_ LPMMCKINFO pmmcki, _In_opt_ const MMCKINFO *pmmckiParent, _In_ UINT fuDescend)
+fn	mmioAscend	dll=winmm x86=12	__declspec(dllimport) MMRESULT __stdcall mmioAscend(_In_ HMMIO hmmio, _In_ LPMMCKINFO pmmcki, _In_ UINT fuAscend)
+fn	mmioCreateChunk	dll=winmm x86=12	__declspec(dllimport) MMRESULT __stdcall mmioCreateChunk(_In_ HMMIO hmmio, _In_ LPMMCKINFO pmmcki, _In_ UINT fuCreate)
+type	DRIVERMSGPROC		typedef DWORD(__stdcall *DRIVERMSGPROC)(DWORD, DWORD, DWORD_PTR, DWORD_PTR, DWORD_PTR)
+type	FOURCC		typedef DWORD FOURCC
+type	HPSTR		typedef char *HPSTR
+type	struct HMMIO__	pack=1	struct HMMIO__ { int unused; }
+type	HMMIO		typedef struct HMMIO__ *HMMIO
+type	MMIOPROC		typedef LRESULT(__stdcall MMIOPROC)(LPSTR lpmmioinfo, UINT uMsg, LPARAM lParam1, LPARAM lParam2)
+type	LPMMIOPROC		typedef MMIOPROC *LPMMIOPROC
+type	MMIOINFO,PMMIOINFO,NPMMIOINFO,LPMMIOINFO	pack=1	typedef struct _MMIOINFO { DWORD dwFlags; FOURCC fccIOProc; LPMMIOPROC pIOProc; UINT wErrorRet; HTASK htask; LONG cchBuffer; HPSTR pchBuffer; HPSTR pchNext; HPSTR pchEndRead; HPSTR pchEndWrite; LONG lBufOffset; LONG lDiskOffset; DWORD adwInfo[3]; DWORD dwReserved1; DWORD dwReserved2; HMMIO hmmio; } MMIOINFO, *PMMIOINFO, *NPMMIOINFO, *LPMMIOINFO
+type	LPCMMIOINFO		typedef const MMIOINFO *LPCMMIOINFO
+type	MMCKINFO,PMMCKINFO,NPMMCKINFO,LPMMCKINFO	pack=1	typedef struct _MMCKINFO { FOURCC ckid; DWORD cksize; FOURCC fccType; DWORD dwDataOffset; DWORD dwFlags; } MMCKINFO, *PMMCKINFO, *NPMMCKINFO, *LPMMCKINFO
+const	DRV_LOAD	1
+const	DRV_ENABLE	2
+const	DRV_OPEN	3
+const	DRV_CLOSE	4
+const	DRV_DISABLE	5
+const	DRV_FREE	6
+const	DRV_CONFIGURE	7
+const	DRV_QUERYCONFIGURE	8
+const	DRV_INSTALL	9
+const	DRV_REMOVE	10
+const	DRV_EXITSESSION	11
+const	DRV_POWER	15
+const	DRV_RESERVED	2048
+const	DRV_USER	16384
+const	DRVCNF_CANCEL	0
+const	DRVCNF_OK	1
+const	DRVCNF_RESTART	2
+const	DRV_CANCEL	0
+const	DRV_OK	1
+const	DRV_RESTART	2
+const	DRV_MCI_FIRST	2048
+const	DRV_MCI_LAST	6143
+const	MMIOERR_BASE	256
+const	MMIOERR_FILENOTFOUND	257
+const	MMIOERR_OUTOFMEMORY	258
+const	MMIOERR_CANNOTOPEN	259
+const	MMIOERR_CANNOTCLOSE	260
+const	MMIOERR_CANNOTREAD	261
+const	MMIOERR_CANNOTWRITE	262
+const	MMIOERR_CANNOTSEEK	263
+const	MMIOERR_CANNOTEXPAND	264
+const	MMIOERR_CHUNKNOTFOUND	265
+const	MMIOERR_UNBUFFERED	266
+const	MMIOERR_PATHNOTFOUND	267
+const	MMIOERR_ACCESSDENIED	268
+const	MMIOERR_SHARINGVIOLATION	269
+const	MMIOERR_NETWORKERROR	270
+const	MMIOERR_TOOMANYOPENFILES	271
+const	MMIOERR_INVALIDFILE	272
+const	CFSEPCHAR	43
+const	MMIO_RWMODE	3
+const	MMIO_SHAREMODE	112
+const	MMIO_CREATE	4096
+const	MMIO_PARSE	256
+const	MMIO_DELETE	512
+const	MMIO_EXIST	16384
+const	MMIO_ALLOCBUF	65536
+const	MMIO_GETTEMP	131072
+const	MMIO_DIRTY	268435456
+const	MMIO_READ	0
+const	MMIO_WRITE	1
+const	MMIO_READWRITE	2
+const	MMIO_COMPAT	0
+const	MMIO_EXCLUSIVE	16
+const	MMIO_DENYWRITE	32
+const	MMIO_DENYREAD	48
+const	MMIO_DENYNONE	64
+const	MMIO_FHOPEN	16
+const	MMIO_EMPTYBUF	16
+const	MMIO_TOUPPER	16
+const	MMIO_INSTALLPROC	65536
+const	MMIO_GLOBALPROC	268435456
+const	MMIO_REMOVEPROC	131072
+const	MMIO_UNICODEPROC	16777216
+const	MMIO_FINDPROC	262144
+const	MMIO_FINDCHUNK	16
+const	MMIO_FINDRIFF	32
+const	MMIO_FINDLIST	64
+const	MMIO_CREATERIFF	32
+const	MMIO_CREATELIST	64
+const	MMIOM_READ	0
+const	MMIOM_WRITE	1
+const	MMIOM_SEEK	2
+const	MMIOM_OPEN	3
+const	MMIOM_CLOSE	4
+const	MMIOM_WRITEFLUSH	5
+const	MMIOM_RENAME	6
+const	MMIOM_USER	32768
+const	FOURCC_RIFF	1179011410
+const	FOURCC_LIST	1414744396
+const	FOURCC_DOS	542330692
+const	FOURCC_MEM	541934925
+const	SEEK_SET	0
+const	SEEK_CUR	1
+const	SEEK_END	2
+const	MMIO_DEFAULTBUFFER	8192

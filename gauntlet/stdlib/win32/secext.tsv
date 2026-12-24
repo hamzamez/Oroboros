@@ -1,0 +1,19 @@
+fn	GetUserNameExA	dll=secur32 x86=12	_Success_(return != 0) BOOLEAN __stdcall GetUserNameExA(_In_ EXTENDED_NAME_FORMAT NameFormat, _Out_writes_to_opt_(*nSize, *nSize) LPSTR lpNameBuffer, _Inout_ PULONG nSize)
+fn	GetUserNameExW	dll=secur32 x86=12	_Success_(return != 0) BOOLEAN __stdcall GetUserNameExW(_In_ EXTENDED_NAME_FORMAT NameFormat, _Out_writes_to_opt_(*nSize, *nSize) LPWSTR lpNameBuffer, _Inout_ PULONG nSize)
+fn	GetComputerObjectNameA	dll=secur32 x86=12	BOOLEAN __stdcall GetComputerObjectNameA(_In_ EXTENDED_NAME_FORMAT NameFormat, _Out_writes_to_opt_(*nSize, *nSize) LPSTR lpNameBuffer, _Inout_ PULONG nSize)
+fn	GetComputerObjectNameW	dll=secur32 x86=12	BOOLEAN __stdcall GetComputerObjectNameW(_In_ EXTENDED_NAME_FORMAT NameFormat, _Out_writes_to_opt_(*nSize, *nSize) LPWSTR lpNameBuffer, _Inout_ PULONG nSize)
+fn	TranslateNameA	dll=secur32 x86=20	BOOLEAN __stdcall TranslateNameA(_In_ LPCSTR lpAccountName, _In_ EXTENDED_NAME_FORMAT AccountNameFormat, _In_ EXTENDED_NAME_FORMAT DesiredNameFormat, _Out_writes_to_opt_(*nSize, *nSize) LPSTR lpTranslatedName, _Inout_ PULONG nSize)
+fn	TranslateNameW	dll=secur32 x86=20	BOOLEAN __stdcall TranslateNameW(_In_ LPCWSTR lpAccountName, _In_ EXTENDED_NAME_FORMAT AccountNameFormat, _In_ EXTENDED_NAME_FORMAT DesiredNameFormat, _Out_writes_to_opt_(*nSize, *nSize) LPWSTR lpTranslatedName, _Inout_ PULONG nSize)
+type	EXTENDED_NAME_FORMAT,PEXTENDED_NAME_FORMAT		typedef enum { NameUnknown = 0, NameFullyQualifiedDN = 1, NameSamCompatible = 2, NameDisplay = 3, NameUniqueId = 6, NameCanonical = 7, NameUserPrincipal = 8, NameCanonicalEx = 9, NameServicePrincipal = 10, NameDnsDomain = 12, NameGivenName = 13, NameSurname = 14 } EXTENDED_NAME_FORMAT, *PEXTENDED_NAME_FORMAT
+const	NameUnknown	0
+const	NameFullyQualifiedDN	1
+const	NameSamCompatible	2
+const	NameDisplay	3
+const	NameUniqueId	6
+const	NameCanonical	7
+const	NameUserPrincipal	8
+const	NameCanonicalEx	9
+const	NameServicePrincipal	10
+const	NameDnsDomain	12
+const	NameGivenName	13
+const	NameSurname	14

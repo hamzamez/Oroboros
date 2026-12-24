@@ -116,12 +116,12 @@ var changesNoInstance = map[string]bool{
 }
 
 // instanceCacheKey is the key of an instance of kind and name at its static arguments on tg, false where the store cannot
-// answer: off, the executable unread, or a target not sealed at a load.
-func instanceCacheKey(tg *emit.Target, kind, name, fixed string) (string, bool) {
+// answer (says is the text it is of, where that is a program's: emit.DigestFor): off, the executable unread, or a target not sealed at a load.
+func instanceCacheKey(tg *emit.Target, kind, name, fixed, says string) (string, bool) {
 	if NoCache {
 		return "", false
 	}
-	exe, d := exeHash(), tg.LoadedDigest()
+	exe, d := exeHash(), tg.DigestFor(says)
 	if exe == "" || d == "" {
 		return "", false
 	}

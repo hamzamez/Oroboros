@@ -1,0 +1,7 @@
+// guiddef.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/guiddef.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/guiddef {
+    use windows/minwindef
+    pub set GUID = record { Data1 ∈ minwindef.DWORD, Data2 ∈ minwindef.WORD, Data3 ∈ minwindef.WORD, Data4 ∈ Array(0..255) }
+    repr GUID c(Data1, Data2, Data3, Data4[8])
+}

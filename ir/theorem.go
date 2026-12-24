@@ -22,7 +22,7 @@ func Theorem(tg *emit.Target, name, text string, prove func() bool) bool {
 	if PlantTheoremKeyedByName {
 		text = ""
 	}
-	key, ok := instanceCacheKey(tg, "theorem", name, text)
+	key, ok := instanceCacheKey(tg, "theorem", name, text, text)
 	if ok {
 		if b, ok := readCached(key); ok && string(b) == "proven" {
 			CacheStats.Hits.Inc()

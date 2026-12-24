@@ -1,0 +1,33 @@
+// wdsbp.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/wdsbp.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/wdsbp {
+    use windows/minwindef
+    use windows/winnt
+    pub fn WdsBpParseInitialize(pPacket ∈ Array(0..255)) (pbPacketType ∈ minwindef.BYTE, phHandle ∈ Option(winnt.HANDLE), r ∈ minwindef.DWORD) where len(pPacket) <= 2^32-1 ensure pPacket' == pPacket { host expr call WdsBpParseInitialize(pPacket, len(pPacket), &pbPacketType, &phHandle) stdcall lib "wdsbp" }
+    pub fn WdsBpParseInitializev6(pPacket ∈ Array(0..255)) (pbPacketType ∈ minwindef.BYTE, phHandle ∈ Option(winnt.HANDLE), r ∈ minwindef.DWORD) where len(pPacket) <= 2^32-1 ensure pPacket' == pPacket { host expr call WdsBpParseInitializev6(pPacket, len(pPacket), &pbPacketType, &phHandle) stdcall lib "wdsbp" }
+    pub fn WdsBpInitialize(bPacketType ∈ minwindef.BYTE) (phHandle ∈ Option(winnt.HANDLE), r ∈ minwindef.DWORD) { host expr call WdsBpInitialize(bPacketType, &phHandle) stdcall lib "wdsbp" }
+    pub fn WdsBpCloseHandle(hHandle ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call WdsBpCloseHandle stdcall lib "wdsbp" }
+    pub fn WdsBpQueryOption(hHandle ∈ winnt.HANDLE, uOption ∈ minwindef.ULONG, pValue ∈ Array(0..255) inout) (puBytes ∈ minwindef.ULONG, r ∈ minwindef.DWORD) where len(pValue) <= 2^32-1 { host expr call WdsBpQueryOption(hHandle, uOption, len(pValue), pValue, &puBytes) stdcall lib "wdsbp" }
+    pub fn WdsBpAddOption(hHandle ∈ winnt.HANDLE, uOption ∈ minwindef.ULONG, pValue ∈ Array(0..255)) (r ∈ minwindef.DWORD) where len(pValue) <= 2^32-1 ensure pValue' == pValue { host expr call WdsBpAddOption(hHandle, uOption, len(pValue), pValue) stdcall lib "wdsbp" }
+    pub fn WdsBpGetOptionBuffer(hHandle ∈ winnt.HANDLE, pBuffer ∈ Array(0..255) inout) (puBytes ∈ minwindef.ULONG, r ∈ minwindef.DWORD) where len(pBuffer) <= 2^32-1 { host expr call WdsBpGetOptionBuffer(hHandle, len(pBuffer), pBuffer, &puBytes) stdcall lib "wdsbp" }
+    pub WDSBP_PK_TYPE_DHCP = 1
+    pub WDSBP_PK_TYPE_WDSNBP = 2
+    pub WDSBP_PK_TYPE_BCD = 4
+    pub WDSBP_PK_TYPE_DHCPV6 = 8
+    pub WDSBP_OPT_TYPE_NONE = 0
+    pub WDSBP_OPT_TYPE_BYTE = 1
+    pub WDSBP_OPT_TYPE_USHORT = 2
+    pub WDSBP_OPT_TYPE_ULONG = 3
+    pub WDSBP_OPT_TYPE_WSTR = 4
+    pub WDSBP_OPT_TYPE_STR = 5
+    pub WDSBP_OPT_TYPE_IP4 = 6
+    pub WDSBP_OPT_TYPE_IP6 = 7
+    pub WDSBP_OPTVAL_ACTION_APPROVAL = 1
+    pub WDSBP_OPTVAL_ACTION_REFERRAL = 3
+    pub WDSBP_OPTVAL_ACTION_ABORT = 5
+    pub WDSBP_OPTVAL_PXE_PROMPT_OPTIN = 1
+    pub WDSBP_OPTVAL_PXE_PROMPT_NOPROMPT = 2
+    pub WDSBP_OPTVAL_PXE_PROMPT_OPTOUT = 3
+    pub WDSBP_OPTVAL_NBP_VER_7 = 1792
+    pub WDSBP_OPTVAL_NBP_VER_8 = 2048
+}

@@ -1,0 +1,8 @@
+fn	CreateXmlReader	dll=xmllite x86=12	extern HRESULT __stdcall CreateXmlReader(_In_ const IID *const riid, void **ppvObject, _In_opt_ IMalloc *pMalloc)
+fn	CreateXmlReaderInputWithEncodingCodePage	dll=xmllite x86=24	extern HRESULT __stdcall CreateXmlReaderInputWithEncodingCodePage(_In_ void *pInputStream, _In_opt_ IMalloc *pMalloc, _In_ UINT nEncodingCodePage, _In_ BOOL fEncodingHint, _In_opt_ LPCWSTR pwszBaseUri, _Out_ IXmlReaderInput **ppInput)
+fn	CreateXmlReaderInputWithEncodingName	dll=xmllite x86=24	extern HRESULT __stdcall CreateXmlReaderInputWithEncodingName(_In_ void *pInputStream, _In_opt_ IMalloc *pMalloc, _In_ LPCWSTR pwszEncodingName, _In_ BOOL fEncodingHint, _In_opt_ LPCWSTR pwszBaseUri, _Out_ IXmlReaderInput **ppInput)
+fn	CreateXmlWriter	dll=xmllite x86=12	extern HRESULT __stdcall CreateXmlWriter(_In_ const IID *const riid, _Out_ void **ppvObject, _In_opt_ IMalloc *pMalloc)
+fn	CreateXmlWriterOutputWithEncodingCodePage	dll=xmllite x86=16	extern HRESULT __stdcall CreateXmlWriterOutputWithEncodingCodePage(_In_ void *pOutputStream, _In_opt_ IMalloc *pMalloc, _In_ UINT nEncodingCodePage, _Out_ IXmlWriterOutput **ppOutput)
+fn	CreateXmlWriterOutputWithEncodingName	dll=xmllite x86=16	extern HRESULT __stdcall CreateXmlWriterOutputWithEncodingName(_In_ void *pOutputStream, _In_opt_ IMalloc *pMalloc, _In_ LPCWSTR pwszEncodingName, _Out_ IXmlWriterOutput **ppOutput)
+type	IXmlReaderInput		typedef void IXmlReaderInput
+type	IXmlWriterOutput		typedef void IXmlWriterOutput

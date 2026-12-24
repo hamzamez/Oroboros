@@ -1,0 +1,10 @@
+// appnotify.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/appnotify.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/appnotify {
+    use windows/winnt
+    pub set PAPPCONSTRAIN_REGISTRATION = host "_APPCONSTRAIN_REGISTRATION*"
+    pub set PAPPSTATE_REGISTRATION = host "_APPSTATE_REGISTRATION*"
+    pub fn UnregisterAppStateChangeNotification(Registration ∈ PAPPSTATE_REGISTRATION) () { host stmt call UnregisterAppStateChangeNotification stdcall lib "api-ms-win-core-psm-appnotify-l1-1-0" }
+    pub fn UnregisterAppConstrainedChangeNotification(Registration ∈ PAPPCONSTRAIN_REGISTRATION) () { host stmt call UnregisterAppConstrainedChangeNotification stdcall lib "api-ms-win-core-psm-appnotify-l1-1-1" }
+}
+// left out, it is given a function, and SAL does not say until when the host calls it: RegisterAppConstrainedChangeNotification, RegisterAppStateChangeNotification

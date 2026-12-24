@@ -33,3 +33,1220 @@ module windows/winbase {
     fn GlobalAlloc(f ∈ minwindef.UINT, n ∈ basetsd.SIZE_T) (r ∈ Option(minwindef.HGLOBAL)) { host expr call GlobalAlloc stdcall lib "kernel32" niche NULL }
     fn GlobalFree(h ∈ Option(minwindef.HGLOBAL)) (r ∈ Option(minwindef.HGLOBAL)) { host expr call GlobalFree stdcall lib "kernel32" niche NULL }
 }
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/winbase {
+    use windows/basetsd
+    use windows/guiddef
+    use windows/minwinbase
+    use windows/minwindef
+    use windows/windef
+    use windows/winnt
+    pub set ACTCTXA = record { dwFlags ∈ minwindef.DWORD, lpSource ∈ Option(String), wProcessorArchitecture ∈ minwindef.USHORT, wLangId ∈ winnt.LANGID, lpAssemblyDirectory ∈ Option(String), lpResourceName ∈ Option(String), lpApplicationName ∈ Option(String), hModule ∈ Option(minwindef.HMODULE) }
+    repr ACTCTXA c(cbSize ∈ minwindef.ULONG = size, dwFlags, lpSource, wProcessorArchitecture, wLangId, lpAssemblyDirectory, lpResourceName, lpApplicationName, hModule)
+    pub set ACTCTX_SECTION_KEYED_DATA = record { ulDataFormatVersion ∈ minwindef.ULONG, lpData ∈ basetsd.ULONG_PTR, ulLength ∈ minwindef.ULONG, lpSectionGlobalData ∈ basetsd.ULONG_PTR, ulSectionGlobalDataLength ∈ minwindef.ULONG, lpSectionBase ∈ basetsd.ULONG_PTR, ulSectionTotalLength ∈ minwindef.ULONG, hActCtx ∈ Option(winnt.HANDLE), ulAssemblyRosterIndex ∈ minwindef.ULONG, ulFlags ∈ minwindef.ULONG, AssemblyMetadata ∈ ACTCTX_SECTION_KEYED_DATA_ASSEMBLY_METADATA }
+    repr ACTCTX_SECTION_KEYED_DATA c(cbSize ∈ minwindef.ULONG = size, ulDataFormatVersion, lpData, ulLength, lpSectionGlobalData, ulSectionGlobalDataLength, lpSectionBase, ulSectionTotalLength, hActCtx, ulAssemblyRosterIndex, ulFlags, AssemblyMetadata)
+    pub set ACTCTX_SECTION_KEYED_DATA_ASSEMBLY_METADATA = record { lpInformation ∈ basetsd.ULONG_PTR, lpSectionBase ∈ basetsd.ULONG_PTR, ulSectionLength ∈ minwindef.ULONG, lpSectionGlobalDataBase ∈ basetsd.ULONG_PTR, ulSectionGlobalDataLength ∈ minwindef.ULONG }
+    repr ACTCTX_SECTION_KEYED_DATA_ASSEMBLY_METADATA c(lpInformation, lpSectionBase, ulSectionLength, lpSectionGlobalDataBase, ulSectionGlobalDataLength)
+    pub set COMMTIMEOUTS = record { ReadIntervalTimeout ∈ minwindef.DWORD, ReadTotalTimeoutMultiplier ∈ minwindef.DWORD, ReadTotalTimeoutConstant ∈ minwindef.DWORD, WriteTotalTimeoutMultiplier ∈ minwindef.DWORD, WriteTotalTimeoutConstant ∈ minwindef.DWORD }
+    repr COMMTIMEOUTS c(ReadIntervalTimeout, ReadTotalTimeoutMultiplier, ReadTotalTimeoutConstant, WriteTotalTimeoutMultiplier, WriteTotalTimeoutConstant)
+    pub set DEP_SYSTEM_POLICY_TYPE = -2^31..2^31-1
+    pub set FILE_ID_TYPE = -2^31..2^31-1
+    pub set HW_PROFILE_INFOA = record { dwDockInfo ∈ minwindef.DWORD, szHwProfileGuid ∈ Array(0..255), szHwProfileName ∈ Array(0..255) }
+    repr HW_PROFILE_INFOA c(dwDockInfo, szHwProfileGuid[39], szHwProfileName[80])
+    pub set MEMORYSTATUS = record { dwLength ∈ minwindef.DWORD, dwMemoryLoad ∈ minwindef.DWORD, dwTotalPhys ∈ basetsd.SIZE_T, dwAvailPhys ∈ basetsd.SIZE_T, dwTotalPageFile ∈ basetsd.SIZE_T, dwAvailPageFile ∈ basetsd.SIZE_T, dwTotalVirtual ∈ basetsd.SIZE_T, dwAvailVirtual ∈ basetsd.SIZE_T }
+    repr MEMORYSTATUS c(dwLength, dwMemoryLoad, dwTotalPhys, dwAvailPhys, dwTotalPageFile, dwAvailPageFile, dwTotalVirtual, dwAvailVirtual)
+    pub set OFSTRUCT = record { cBytes ∈ minwindef.BYTE, fFixedDisk ∈ minwindef.BYTE, nErrCode ∈ minwindef.WORD, Reserved1 ∈ minwindef.WORD, Reserved2 ∈ minwindef.WORD, szPathName ∈ Array(0..255) }
+    repr OFSTRUCT c(cBytes, fFixedDisk, nErrCode, Reserved1, Reserved2, szPathName[128])
+    pub set OPERATION_END_PARAMETERS = record { Version ∈ minwindef.ULONG, OperationId ∈ OPERATION_ID, Flags ∈ minwindef.ULONG }
+    repr OPERATION_END_PARAMETERS c(Version, OperationId, Flags)
+    pub set OPERATION_ID = 0..2^32-1
+    pub set OPERATION_START_PARAMETERS = record { Version ∈ minwindef.ULONG, OperationId ∈ OPERATION_ID, Flags ∈ minwindef.ULONG }
+    repr OPERATION_START_PARAMETERS c(Version, OperationId, Flags)
+    pub set SYSTEM_POWER_STATUS = record { ACLineStatus ∈ minwindef.BYTE, BatteryFlag ∈ minwindef.BYTE, BatteryLifePercent ∈ minwindef.BYTE, SystemStatusFlag ∈ minwindef.BYTE, BatteryLifeTime ∈ minwindef.DWORD, BatteryFullLifeTime ∈ minwindef.DWORD }
+    repr SYSTEM_POWER_STATUS c(ACLineStatus, BatteryFlag, BatteryLifePercent, SystemStatusFlag, BatteryLifeTime, BatteryFullLifeTime)
+    pub fn GlobalReAlloc(hMem ∈ minwindef.HGLOBAL, dwBytes ∈ basetsd.SIZE_T, uFlags ∈ minwindef.UINT) (r ∈ Option(minwindef.HGLOBAL)) { host expr call GlobalReAlloc stdcall lib "kernel32" niche NULL }
+    pub fn GlobalSize(hMem ∈ minwindef.HGLOBAL) (r ∈ basetsd.SIZE_T) { host expr call GlobalSize stdcall lib "kernel32" }
+    pub fn GlobalFlags(hMem ∈ minwindef.HGLOBAL) (r ∈ minwindef.UINT) { host expr call GlobalFlags stdcall lib "kernel32" }
+    pub fn GlobalCompact(dwMinFree ∈ minwindef.DWORD) (r ∈ basetsd.SIZE_T) { host expr call GlobalCompact stdcall lib "kernel32" }
+    pub fn GlobalFix(hMem ∈ minwindef.HGLOBAL) () { host stmt call GlobalFix stdcall lib "kernel32" }
+    pub fn GlobalUnfix(hMem ∈ minwindef.HGLOBAL) () { host stmt call GlobalUnfix stdcall lib "kernel32" }
+    pub fn GlobalUnWire(hMem ∈ minwindef.HGLOBAL) (r ∈ minwindef.BOOL) { host expr call GlobalUnWire stdcall lib "kernel32" }
+    pub fn GlobalMemoryStatus() (lpBuffer ∈ MEMORYSTATUS) { host stmt call GlobalMemoryStatus(&lpBuffer) stdcall lib "kernel32" }
+    pub fn LocalAlloc(uFlags ∈ minwindef.UINT, uBytes ∈ basetsd.SIZE_T) (r ∈ Option(minwindef.HLOCAL)) { host expr call LocalAlloc stdcall lib "kernel32" niche NULL }
+    pub fn LocalReAlloc(hMem ∈ minwindef.HLOCAL, uBytes ∈ basetsd.SIZE_T, uFlags ∈ minwindef.UINT) (r ∈ Option(minwindef.HLOCAL)) { host expr call LocalReAlloc stdcall lib "kernel32" niche NULL }
+    pub fn LocalUnlock(hMem ∈ minwindef.HLOCAL) (r ∈ minwindef.BOOL) { host expr call LocalUnlock stdcall lib "kernel32" }
+    pub fn LocalSize(hMem ∈ minwindef.HLOCAL) (r ∈ basetsd.SIZE_T) { host expr call LocalSize stdcall lib "kernel32" }
+    pub fn LocalFlags(hMem ∈ minwindef.HLOCAL) (r ∈ minwindef.UINT) { host expr call LocalFlags stdcall lib "kernel32" }
+    pub fn LocalFree(hMem ∈ minwindef.HLOCAL) (r ∈ Option(minwindef.HLOCAL)) { host expr call LocalFree stdcall lib "kernel32" niche NULL }
+    pub fn LocalShrink(hMem ∈ minwindef.HLOCAL, cbNewSize ∈ minwindef.UINT) (r ∈ basetsd.SIZE_T) { host expr call LocalShrink stdcall lib "kernel32" }
+    pub fn LocalCompact(uMinFree ∈ minwindef.UINT) (r ∈ basetsd.SIZE_T) { host expr call LocalCompact stdcall lib "kernel32" }
+    pub fn GetBinaryTypeA(lpApplicationName ∈ String) (lpBinaryType ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nulfree(lpApplicationName) { host expr call GetBinaryTypeA(lpApplicationName, &lpBinaryType) stdcall lib "kernel32" }
+    pub fn GetShortPathNameA(lpszLongPath ∈ String, lpszShortPath ∈ Array(0..255) inout) (r ∈ minwindef.DWORD) where nulfree(lpszLongPath) && len(lpszShortPath) <= 2^32-1 { host expr call GetShortPathNameA(lpszLongPath, lpszShortPath, len(lpszShortPath)) stdcall lib "kernel32" }
+    pub fn GetLongPathNameTransactedA(lpszShortPath ∈ String, lpszLongPath ∈ Array(0..255) inout, hTransaction ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) where nulfree(lpszShortPath) && len(lpszLongPath) <= 2^32-1 { host expr call GetLongPathNameTransactedA(lpszShortPath, lpszLongPath, len(lpszLongPath), hTransaction) stdcall lib "kernel32" }
+    pub fn GetProcessAffinityMask(hProcess ∈ winnt.HANDLE) (lpProcessAffinityMask ∈ basetsd.ULONG_PTR, lpSystemAffinityMask ∈ basetsd.ULONG_PTR, r ∈ minwindef.BOOL) { host expr call GetProcessAffinityMask(hProcess, &lpProcessAffinityMask, &lpSystemAffinityMask) stdcall lib "kernel32" }
+    pub fn SetProcessAffinityMask(hProcess ∈ winnt.HANDLE, dwProcessAffinityMask ∈ basetsd.DWORD_PTR) (r ∈ minwindef.BOOL) { host expr call SetProcessAffinityMask stdcall lib "kernel32" }
+    pub fn GetProcessIoCounters(hProcess ∈ winnt.HANDLE) (lpIoCounters ∈ winnt.IO_COUNTERS, r ∈ minwindef.BOOL) { host expr call GetProcessIoCounters(hProcess, &lpIoCounters) stdcall lib "kernel32" }
+    pub fn FatalExit(ExitCode ∈ minwindef.INT) () { host stmt call FatalExit stdcall lib "kernel32" }
+    pub fn ConvertFiberToThread() (r ∈ minwindef.BOOL) { host expr call ConvertFiberToThread stdcall lib "kernel32" }
+    pub fn SetThreadAffinityMask(hThread ∈ winnt.HANDLE, dwThreadAffinityMask ∈ basetsd.DWORD_PTR) (r ∈ basetsd.DWORD_PTR) { host expr call SetThreadAffinityMask stdcall lib "kernel32" }
+    pub fn SetProcessDEPPolicy(dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call SetProcessDEPPolicy stdcall lib "kernel32" }
+    pub fn GetProcessDEPPolicy(hProcess ∈ winnt.HANDLE) (lpFlags ∈ minwindef.DWORD, lpPermanent ∈ minwindef.BOOL, r ∈ minwindef.BOOL) { host expr call GetProcessDEPPolicy(hProcess, &lpFlags, &lpPermanent) stdcall lib "kernel32" }
+    pub fn RequestWakeupLatency(latency ∈ winnt.LATENCY_TIME) (r ∈ minwindef.BOOL) { host expr call RequestWakeupLatency stdcall lib "kernel32" }
+    pub fn IsSystemResumeAutomatic() (r ∈ minwindef.BOOL) { host expr call IsSystemResumeAutomatic stdcall lib "kernel32" }
+    pub fn SetThreadExecutionState(esFlags ∈ winnt.EXECUTION_STATE) (r ∈ winnt.EXECUTION_STATE) { host expr call SetThreadExecutionState stdcall lib "kernel32" }
+    pub fn PowerSetRequest(PowerRequest ∈ winnt.HANDLE, RequestType ∈ winnt.POWER_REQUEST_TYPE) (r ∈ minwindef.BOOL) { host expr call PowerSetRequest stdcall lib "kernel32" }
+    pub fn PowerClearRequest(PowerRequest ∈ winnt.HANDLE, RequestType ∈ winnt.POWER_REQUEST_TYPE) (r ∈ minwindef.BOOL) { host expr call PowerClearRequest stdcall lib "kernel32" }
+    pub fn SetFileCompletionNotificationModes(FileHandle ∈ winnt.HANDLE, Flags ∈ minwindef.UCHAR) (r ∈ minwindef.BOOL) { host expr call SetFileCompletionNotificationModes stdcall lib "kernel32" }
+    pub fn DebugSetProcessKillOnExit(KillOnExit ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) { host expr call DebugSetProcessKillOnExit stdcall lib "kernel32" }
+    pub fn DebugBreakProcess(Process ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call DebugBreakProcess stdcall lib "kernel32" }
+    pub fn PulseEvent(hEvent ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call PulseEvent stdcall lib "kernel32" }
+    pub fn GlobalDeleteAtom(nAtom ∈ minwindef.ATOM) (r ∈ minwindef.ATOM) { host expr call GlobalDeleteAtom stdcall lib "kernel32" }
+    pub fn InitAtomTable(nSize ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call InitAtomTable stdcall lib "kernel32" }
+    pub fn DeleteAtom(nAtom ∈ minwindef.ATOM) (r ∈ minwindef.ATOM) { host expr call DeleteAtom stdcall lib "kernel32" }
+    pub fn SetHandleCount(uNumber ∈ minwindef.UINT) (r ∈ minwindef.UINT) { host expr call SetHandleCount stdcall lib "kernel32" }
+    pub fn RequestDeviceWakeup(hDevice ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call RequestDeviceWakeup stdcall lib "kernel32" }
+    pub fn CancelDeviceWakeupRequest(hDevice ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call CancelDeviceWakeupRequest stdcall lib "kernel32" }
+    pub fn GetDevicePowerState(hDevice ∈ winnt.HANDLE) (pfOn ∈ minwindef.BOOL, r ∈ minwindef.BOOL) { host expr call GetDevicePowerState(hDevice, &pfOn) stdcall lib "kernel32" }
+    pub fn SetMessageWaitingIndicator(hMsgIndicator ∈ winnt.HANDLE, ulMsgCount ∈ minwindef.ULONG) (r ∈ minwindef.BOOL) { host expr call SetMessageWaitingIndicator stdcall lib "kernel32" }
+    pub fn SetFileShortNameA(hFile ∈ winnt.HANDLE, lpShortName ∈ String) (r ∈ minwindef.BOOL) where nulfree(lpShortName) { host expr call SetFileShortNameA stdcall lib "kernel32" }
+    pub fn WinExec(lpCmdLine ∈ String, uCmdShow ∈ minwindef.UINT) (r ∈ minwindef.UINT) where nulfree(lpCmdLine) { host expr call WinExec stdcall lib "kernel32" }
+    pub fn ClearCommBreak(hFile ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call ClearCommBreak stdcall lib "kernel32" }
+    pub fn ClearCommError(hFile ∈ winnt.HANDLE, lpStat ∈ Option(ptr)) (lpErrors ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call ClearCommError(hFile, &lpErrors, lpStat) stdcall lib "kernel32" }
+    pub fn SetupComm(hFile ∈ winnt.HANDLE, dwInQueue ∈ minwindef.DWORD, dwOutQueue ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call SetupComm stdcall lib "kernel32" }
+    pub fn EscapeCommFunction(hFile ∈ winnt.HANDLE, dwFunc ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call EscapeCommFunction stdcall lib "kernel32" }
+    pub fn GetCommConfig(hCommDev ∈ winnt.HANDLE, lpCC ∈ Array(0..255) inout, lpdwSize ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where lpdwSize <= len(lpCC) { host expr call GetCommConfig(hCommDev, lpCC, &lpdwSize) stdcall lib "kernel32" }
+    pub fn GetCommMask(hFile ∈ winnt.HANDLE) (lpEvtMask ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call GetCommMask(hFile, &lpEvtMask) stdcall lib "kernel32" }
+    pub fn GetCommModemStatus(hFile ∈ winnt.HANDLE) (lpModemStat ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call GetCommModemStatus(hFile, &lpModemStat) stdcall lib "kernel32" }
+    pub fn GetCommTimeouts(hFile ∈ winnt.HANDLE) (lpCommTimeouts ∈ COMMTIMEOUTS, r ∈ minwindef.BOOL) { host expr call GetCommTimeouts(hFile, &lpCommTimeouts) stdcall lib "kernel32" }
+    pub fn PurgeComm(hFile ∈ winnt.HANDLE, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call PurgeComm stdcall lib "kernel32" }
+    pub fn SetCommBreak(hFile ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call SetCommBreak stdcall lib "kernel32" }
+    pub fn SetCommConfig(hCommDev ∈ winnt.HANDLE, lpCC ∈ Array(0..255)) (r ∈ minwindef.BOOL) where len(lpCC) <= 2^32-1 ensure lpCC' == lpCC { host expr call SetCommConfig(hCommDev, lpCC, len(lpCC)) stdcall lib "kernel32" }
+    pub fn SetCommMask(hFile ∈ winnt.HANDLE, dwEvtMask ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call SetCommMask stdcall lib "kernel32" }
+    pub fn SetCommTimeouts(hFile ∈ winnt.HANDLE, lpCommTimeouts ∈ COMMTIMEOUTS) (r ∈ minwindef.BOOL) { host expr call SetCommTimeouts(hFile, &lpCommTimeouts) stdcall lib "kernel32" }
+    pub fn TransmitCommChar(hFile ∈ winnt.HANDLE, cChar ∈ winnt.CHAR) (r ∈ minwindef.BOOL) { host expr call TransmitCommChar stdcall lib "kernel32" }
+    pub fn WaitCommEvent(hFile ∈ winnt.HANDLE, lpEvtMask ∈ minwindef.DWORD inout, lpOverlapped ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call WaitCommEvent(hFile, &lpEvtMask, lpOverlapped) stdcall lib "kernel32" }
+    pub fn OpenCommPort(uPortNumber ∈ minwindef.ULONG, dwDesiredAccess ∈ minwindef.DWORD, dwFlagsAndAttributes ∈ minwindef.DWORD) (r ∈ Option(winnt.HANDLE)) { host expr call OpenCommPort stdcall lib "api-ms-win-core-comm-l1-1-1" niche -1 }
+    pub fn SetTapePosition(hDevice ∈ winnt.HANDLE, dwPositionMethod ∈ minwindef.DWORD, dwPartition ∈ minwindef.DWORD, dwOffsetLow ∈ minwindef.DWORD, dwOffsetHigh ∈ minwindef.DWORD, bImmediate ∈ minwindef.BOOL) (r ∈ minwindef.DWORD) { host expr call SetTapePosition stdcall lib "kernel32" }
+    pub fn GetTapePosition(hDevice ∈ winnt.HANDLE, dwPositionType ∈ minwindef.DWORD) (lpdwPartition ∈ minwindef.DWORD, lpdwOffsetLow ∈ minwindef.DWORD, lpdwOffsetHigh ∈ minwindef.DWORD, r ∈ minwindef.DWORD) { host expr call GetTapePosition(hDevice, dwPositionType, &lpdwPartition, &lpdwOffsetLow, &lpdwOffsetHigh) stdcall lib "kernel32" }
+    pub fn PrepareTape(hDevice ∈ winnt.HANDLE, dwOperation ∈ minwindef.DWORD, bImmediate ∈ minwindef.BOOL) (r ∈ minwindef.DWORD) { host expr call PrepareTape stdcall lib "kernel32" }
+    pub fn EraseTape(hDevice ∈ winnt.HANDLE, dwEraseType ∈ minwindef.DWORD, bImmediate ∈ minwindef.BOOL) (r ∈ minwindef.DWORD) { host expr call EraseTape stdcall lib "kernel32" }
+    pub fn CreateTapePartition(hDevice ∈ winnt.HANDLE, dwPartitionMethod ∈ minwindef.DWORD, dwCount ∈ minwindef.DWORD, dwSize ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call CreateTapePartition stdcall lib "kernel32" }
+    pub fn WriteTapemark(hDevice ∈ winnt.HANDLE, dwTapemarkType ∈ minwindef.DWORD, dwTapemarkCount ∈ minwindef.DWORD, bImmediate ∈ minwindef.BOOL) (r ∈ minwindef.DWORD) { host expr call WriteTapemark stdcall lib "kernel32" }
+    pub fn GetTapeStatus(hDevice ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call GetTapeStatus stdcall lib "kernel32" }
+    pub fn GetTapeParameters(hDevice ∈ winnt.HANDLE, dwOperation ∈ minwindef.DWORD, lpdwSize ∈ minwindef.DWORD inout, lpTapeInformation ∈ Array(0..255) inout) (r ∈ minwindef.DWORD) where lpdwSize <= len(lpTapeInformation) { host expr call GetTapeParameters(hDevice, dwOperation, &lpdwSize, lpTapeInformation) stdcall lib "kernel32" }
+    pub fn MulDiv(nNumber ∈ minwindef.INT, nNumerator ∈ minwindef.INT, nDenominator ∈ minwindef.INT) (r ∈ minwindef.INT) { host expr call MulDiv stdcall lib "kernel32" }
+    pub fn GetSystemDEPPolicy() (r ∈ DEP_SYSTEM_POLICY_TYPE) { host expr call GetSystemDEPPolicy stdcall lib "kernel32" }
+    pub fn GetSystemRegistryQuota() (pdwQuotaAllowed ∈ minwindef.DWORD, pdwQuotaUsed ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call GetSystemRegistryQuota(&pdwQuotaAllowed, &pdwQuotaUsed) stdcall lib "kernel32" }
+    pub fn FileTimeToDosDateTime(lpFileTime ∈ minwindef.FILETIME) (lpFatDate ∈ minwindef.WORD, lpFatTime ∈ minwindef.WORD, r ∈ minwindef.BOOL) { host expr call FileTimeToDosDateTime(&lpFileTime, &lpFatDate, &lpFatTime) stdcall lib "kernel32" }
+    pub fn DosDateTimeToFileTime(wFatDate ∈ minwindef.WORD, wFatTime ∈ minwindef.WORD) (lpFileTime ∈ minwindef.FILETIME, r ∈ minwindef.BOOL) { host expr call DosDateTimeToFileTime(wFatDate, wFatTime, &lpFileTime) stdcall lib "kernel32" }
+    pub fn CreateMailslotA(lpName ∈ String, nMaxMessageSize ∈ minwindef.DWORD, lReadTimeout ∈ minwindef.DWORD, lpSecurityAttributes ∈ Option(ptr)) (r ∈ Option(winnt.HANDLE)) where nulfree(lpName) { host expr call CreateMailslotA stdcall lib "kernel32" niche -1 }
+    pub fn GetMailslotInfo(hMailslot ∈ winnt.HANDLE) (lpMaxMessageSize ∈ minwindef.DWORD, lpNextSize ∈ minwindef.DWORD, lpMessageCount ∈ minwindef.DWORD, lpReadTimeout ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call GetMailslotInfo(hMailslot, &lpMaxMessageSize, &lpNextSize, &lpMessageCount, &lpReadTimeout) stdcall lib "kernel32" }
+    pub fn SetMailslotInfo(hMailslot ∈ winnt.HANDLE, lReadTimeout ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call SetMailslotInfo stdcall lib "kernel32" }
+    pub fn EncryptFileA(lpFileName ∈ String) (r ∈ minwindef.BOOL) where nulfree(lpFileName) { host expr call EncryptFileA stdcall lib "advapi32" }
+    pub fn DecryptFileA(lpFileName ∈ String, dwReserved ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(lpFileName) && dwReserved == 0 { host expr call DecryptFileA stdcall lib "advapi32" }
+    pub fn FileEncryptionStatusA(lpFileName ∈ String) (lpStatus ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nulfree(lpFileName) { host expr call FileEncryptionStatusA(lpFileName, &lpStatus) stdcall lib "advapi32" }
+    pub fn lstrcmpA(lpString1 ∈ String, lpString2 ∈ String) (r ∈ minwindef.INT) where nulfree(lpString1) && nulfree(lpString2) { host expr call lstrcmpA stdcall lib "kernel32" }
+    pub fn lstrcmpiA(lpString1 ∈ String, lpString2 ∈ String) (r ∈ minwindef.INT) where nulfree(lpString1) && nulfree(lpString2) { host expr call lstrcmpiA stdcall lib "kernel32" }
+    pub fn OpenFile(lpFileName ∈ String, lpReOpenBuff ∈ OFSTRUCT inout, uStyle ∈ minwindef.UINT) (r ∈ minwindef.HFILE) where nulfree(lpFileName) { host expr call OpenFile(lpFileName, &lpReOpenBuff, uStyle) stdcall lib "kernel32" }
+    pub fn _lopen(lpPathName ∈ String, iReadWrite ∈ minwindef.INT) (r ∈ minwindef.HFILE) where nulfree(lpPathName) { host expr call _lopen stdcall lib "kernel32" }
+    pub fn _lcreat(lpPathName ∈ String, iAttribute ∈ minwindef.INT) (r ∈ minwindef.HFILE) where nulfree(lpPathName) { host expr call _lcreat stdcall lib "kernel32" }
+    pub fn _lread(hFile ∈ minwindef.HFILE, lpBuffer ∈ Array(0..255) inout) (r ∈ minwindef.UINT) where len(lpBuffer) <= 2^32-1 { host expr call _lread(hFile, lpBuffer, len(lpBuffer)) stdcall lib "kernel32" }
+    pub fn _lwrite(hFile ∈ minwindef.HFILE, lpBuffer ∈ Array(0..255)) (r ∈ minwindef.UINT) where len(lpBuffer) <= 2^32-1 ensure lpBuffer' == lpBuffer { host expr call _lwrite(hFile, lpBuffer, len(lpBuffer)) stdcall lib "kernel32" }
+    pub fn _hread(hFile ∈ minwindef.HFILE, lpBuffer ∈ Array(0..255) inout) (r ∈ winnt.LONG) where len(lpBuffer) <= 2^31-1 { host expr call _hread(hFile, lpBuffer, len(lpBuffer)) stdcall lib "kernel32" }
+    pub fn _hwrite(hFile ∈ minwindef.HFILE, lpBuffer ∈ Array(0..255)) (r ∈ winnt.LONG) where len(lpBuffer) <= 2^31-1 ensure lpBuffer' == lpBuffer { host expr call _hwrite(hFile, lpBuffer, len(lpBuffer)) stdcall lib "kernel32" }
+    pub fn _lclose(hFile ∈ minwindef.HFILE) (r ∈ minwindef.HFILE) { host expr call _lclose stdcall lib "kernel32" }
+    pub fn _llseek(hFile ∈ minwindef.HFILE, lOffset ∈ winnt.LONG, iOrigin ∈ minwindef.INT) (r ∈ winnt.LONG) { host expr call _llseek stdcall lib "kernel32" }
+    pub fn IsTextUnicode(lpv ∈ Array(0..255), lpiResult ∈ Option(ptr)) (r ∈ minwindef.BOOL) where len(lpv) <= 2^31-1 ensure lpv' == lpv { host expr call IsTextUnicode(lpv, len(lpv), lpiResult) stdcall lib "advapi32" }
+    pub fn IsTextUnicode_lpiResult(lpv ∈ Array(0..255), lpiResult ∈ minwindef.INT inout) (r ∈ minwindef.BOOL) where len(lpv) <= 2^31-1 ensure lpv' == lpv { host expr call IsTextUnicode(lpv, len(lpv), &lpiResult) stdcall lib "advapi32" }
+    pub fn OpenMutexA(dwDesiredAccess ∈ minwindef.DWORD, bInheritHandle ∈ minwindef.BOOL, lpName ∈ String) (r ∈ Option(winnt.HANDLE)) where nulfree(lpName) { host expr call OpenMutexA stdcall lib "kernel32" niche NULL }
+    pub fn CreateSemaphoreA(lpSemaphoreAttributes ∈ Option(ptr), lInitialCount ∈ winnt.LONG, lMaximumCount ∈ winnt.LONG, lpName ∈ String) (r ∈ Option(winnt.HANDLE)) where nulfree(lpName) { host expr call CreateSemaphoreA stdcall lib "kernel32" niche NULL }
+    pub fn CreateSemaphoreA_null(lpSemaphoreAttributes ∈ Option(ptr), lInitialCount ∈ winnt.LONG, lMaximumCount ∈ winnt.LONG) (r ∈ Option(winnt.HANDLE)) { host expr call CreateSemaphoreA(lpSemaphoreAttributes, lInitialCount, lMaximumCount, NULL) stdcall lib "kernel32" niche NULL }
+    pub fn OpenSemaphoreA(dwDesiredAccess ∈ minwindef.DWORD, bInheritHandle ∈ minwindef.BOOL, lpName ∈ String) (r ∈ Option(winnt.HANDLE)) where nulfree(lpName) { host expr call OpenSemaphoreA stdcall lib "kernel32" niche NULL }
+    pub fn CreateWaitableTimerA(lpTimerAttributes ∈ Option(ptr), bManualReset ∈ minwindef.BOOL, lpTimerName ∈ String) (r ∈ Option(winnt.HANDLE)) where nulfree(lpTimerName) { host expr call CreateWaitableTimerA stdcall lib "kernel32" niche NULL }
+    pub fn CreateWaitableTimerA_null(lpTimerAttributes ∈ Option(ptr), bManualReset ∈ minwindef.BOOL) (r ∈ Option(winnt.HANDLE)) { host expr call CreateWaitableTimerA(lpTimerAttributes, bManualReset, NULL) stdcall lib "kernel32" niche NULL }
+    pub fn OpenWaitableTimerA(dwDesiredAccess ∈ minwindef.DWORD, bInheritHandle ∈ minwindef.BOOL, lpTimerName ∈ String) (r ∈ Option(winnt.HANDLE)) where nulfree(lpTimerName) { host expr call OpenWaitableTimerA stdcall lib "kernel32" niche NULL }
+    pub fn CreateSemaphoreExA(lpSemaphoreAttributes ∈ Option(ptr), lInitialCount ∈ winnt.LONG, lMaximumCount ∈ winnt.LONG, lpName ∈ String, dwFlags ∈ minwindef.DWORD, dwDesiredAccess ∈ minwindef.DWORD) (r ∈ Option(winnt.HANDLE)) where nulfree(lpName) && dwFlags == 0 { host expr call CreateSemaphoreExA stdcall lib "kernel32" niche NULL }
+    pub fn CreateSemaphoreExA_null(lpSemaphoreAttributes ∈ Option(ptr), lInitialCount ∈ winnt.LONG, lMaximumCount ∈ winnt.LONG, dwFlags ∈ minwindef.DWORD, dwDesiredAccess ∈ minwindef.DWORD) (r ∈ Option(winnt.HANDLE)) where dwFlags == 0 { host expr call CreateSemaphoreExA(lpSemaphoreAttributes, lInitialCount, lMaximumCount, NULL, dwFlags, dwDesiredAccess) stdcall lib "kernel32" niche NULL }
+    pub fn CreateWaitableTimerExA(lpTimerAttributes ∈ Option(ptr), lpTimerName ∈ String, dwFlags ∈ minwindef.DWORD, dwDesiredAccess ∈ minwindef.DWORD) (r ∈ Option(winnt.HANDLE)) where nulfree(lpTimerName) { host expr call CreateWaitableTimerExA stdcall lib "kernel32" niche NULL }
+    pub fn CreateWaitableTimerExA_null(lpTimerAttributes ∈ Option(ptr), dwFlags ∈ minwindef.DWORD, dwDesiredAccess ∈ minwindef.DWORD) (r ∈ Option(winnt.HANDLE)) { host expr call CreateWaitableTimerExA(lpTimerAttributes, NULL, dwFlags, dwDesiredAccess) stdcall lib "kernel32" niche NULL }
+    pub fn CreateFileMappingA(hFile ∈ winnt.HANDLE, lpFileMappingAttributes ∈ Option(ptr), flProtect ∈ minwindef.DWORD, dwMaximumSizeHigh ∈ minwindef.DWORD, dwMaximumSizeLow ∈ minwindef.DWORD, lpName ∈ String) (r ∈ Option(winnt.HANDLE)) where nulfree(lpName) { host expr call CreateFileMappingA stdcall lib "kernel32" niche NULL }
+    pub fn CreateFileMappingA_null(hFile ∈ winnt.HANDLE, lpFileMappingAttributes ∈ Option(ptr), flProtect ∈ minwindef.DWORD, dwMaximumSizeHigh ∈ minwindef.DWORD, dwMaximumSizeLow ∈ minwindef.DWORD) (r ∈ Option(winnt.HANDLE)) { host expr call CreateFileMappingA(hFile, lpFileMappingAttributes, flProtect, dwMaximumSizeHigh, dwMaximumSizeLow, NULL) stdcall lib "kernel32" niche NULL }
+    pub fn CreateFileMappingNumaA(hFile ∈ winnt.HANDLE, lpFileMappingAttributes ∈ Option(ptr), flProtect ∈ minwindef.DWORD, dwMaximumSizeHigh ∈ minwindef.DWORD, dwMaximumSizeLow ∈ minwindef.DWORD, lpName ∈ String, nndPreferred ∈ minwindef.DWORD) (r ∈ Option(winnt.HANDLE)) where nulfree(lpName) { host expr call CreateFileMappingNumaA stdcall lib "kernel32" niche NULL }
+    pub fn CreateFileMappingNumaA_null(hFile ∈ winnt.HANDLE, lpFileMappingAttributes ∈ Option(ptr), flProtect ∈ minwindef.DWORD, dwMaximumSizeHigh ∈ minwindef.DWORD, dwMaximumSizeLow ∈ minwindef.DWORD, nndPreferred ∈ minwindef.DWORD) (r ∈ Option(winnt.HANDLE)) { host expr call CreateFileMappingNumaA(hFile, lpFileMappingAttributes, flProtect, dwMaximumSizeHigh, dwMaximumSizeLow, NULL, nndPreferred) stdcall lib "kernel32" niche NULL }
+    pub fn OpenFileMappingA(dwDesiredAccess ∈ minwindef.DWORD, bInheritHandle ∈ minwindef.BOOL, lpName ∈ String) (r ∈ Option(winnt.HANDLE)) where nulfree(lpName) { host expr call OpenFileMappingA stdcall lib "kernel32" niche NULL }
+    pub fn GetLogicalDriveStringsA(lpBuffer ∈ Array(0..255) inout) (r ∈ minwindef.DWORD) where len(lpBuffer) <= 2^32-1 { host expr call GetLogicalDriveStringsA(len(lpBuffer), lpBuffer) stdcall lib "kernel32" }
+    pub fn QueryFullProcessImageNameA(hProcess ∈ winnt.HANDLE, dwFlags ∈ minwindef.DWORD, lpExeName ∈ Array(0..255) inout, lpdwSize ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where lpdwSize <= len(lpExeName) { host expr call QueryFullProcessImageNameA(hProcess, dwFlags, lpExeName, &lpdwSize) stdcall lib "kernel32" }
+    pub fn GetFirmwareEnvironmentVariableA(lpName ∈ String, lpGuid ∈ String, pBuffer ∈ Array(0..255) inout) (r ∈ minwindef.DWORD) where nulfree(lpName) && nulfree(lpGuid) && len(pBuffer) <= 2^32-1 { host expr call GetFirmwareEnvironmentVariableA(lpName, lpGuid, pBuffer, len(pBuffer)) stdcall lib "kernel32" }
+    pub fn GetFirmwareEnvironmentVariableExA(lpName ∈ String, lpGuid ∈ String, pBuffer ∈ Array(0..255) inout) (pdwAttribubutes ∈ minwindef.DWORD, r ∈ minwindef.DWORD) where nulfree(lpName) && nulfree(lpGuid) && len(pBuffer) <= 2^32-1 { host expr call GetFirmwareEnvironmentVariableExA(lpName, lpGuid, pBuffer, len(pBuffer), &pdwAttribubutes) stdcall lib "kernel32" }
+    pub fn SetFirmwareEnvironmentVariableA(lpName ∈ String, lpGuid ∈ String, pValue ∈ Array(0..255)) (r ∈ minwindef.BOOL) where nulfree(lpName) && nulfree(lpGuid) && len(pValue) <= 2^32-1 ensure pValue' == pValue { host expr call SetFirmwareEnvironmentVariableA(lpName, lpGuid, pValue, len(pValue)) stdcall lib "kernel32" }
+    pub fn SetFirmwareEnvironmentVariableExA(lpName ∈ String, lpGuid ∈ String, pValue ∈ Array(0..255), dwAttributes ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(lpName) && nulfree(lpGuid) && len(pValue) <= 2^32-1 ensure pValue' == pValue { host expr call SetFirmwareEnvironmentVariableExA(lpName, lpGuid, pValue, len(pValue), dwAttributes) stdcall lib "kernel32" }
+    pub fn GetFirmwareType(FirmwareType ∈ winnt.FIRMWARE_TYPE inout) (r ∈ minwindef.BOOL) { host expr call GetFirmwareType(&FirmwareType) stdcall lib "kernel32" }
+    pub fn IsNativeVhdBoot() (NativeVhdBoot ∈ minwindef.BOOL, r ∈ minwindef.BOOL) { host expr call IsNativeVhdBoot(&NativeVhdBoot) stdcall lib "kernel32" }
+    pub fn FindResourceA(hModule ∈ Option(minwindef.HMODULE), lpName ∈ String, lpType ∈ String) (r ∈ Option(minwindef.HRSRC)) where nulfree(lpName) && nulfree(lpType) { host expr call FindResourceA stdcall lib "kernel32" niche NULL }
+    pub fn FindResourceExA(hModule ∈ Option(minwindef.HMODULE), lpType ∈ String, lpName ∈ String, wLanguage ∈ minwindef.WORD) (r ∈ Option(minwindef.HRSRC)) where nulfree(lpType) && nulfree(lpName) { host expr call FindResourceExA stdcall lib "kernel32" niche NULL }
+    pub fn BeginUpdateResourceA(pFileName ∈ String, bDeleteExistingResources ∈ minwindef.BOOL) (r ∈ Option(winnt.HANDLE)) where nulfree(pFileName) { host expr call BeginUpdateResourceA stdcall lib "kernel32" niche NULL }
+    pub fn UpdateResourceA(hUpdate ∈ winnt.HANDLE, lpType ∈ String, lpName ∈ String, wLanguage ∈ minwindef.WORD, lpData ∈ Array(0..255)) (r ∈ minwindef.BOOL) where nulfree(lpType) && nulfree(lpName) && len(lpData) <= 2^32-1 ensure lpData' == lpData { host expr call UpdateResourceA(hUpdate, lpType, lpName, wLanguage, lpData, len(lpData)) stdcall lib "kernel32" }
+    pub fn EndUpdateResourceA(hUpdate ∈ winnt.HANDLE, fDiscard ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) { host expr call EndUpdateResourceA stdcall lib "kernel32" }
+    pub fn GlobalAddAtomA(lpString ∈ String) (r ∈ minwindef.ATOM) where nulfree(lpString) { host expr call GlobalAddAtomA stdcall lib "kernel32" }
+    pub fn GlobalAddAtomA_null() (r ∈ minwindef.ATOM) { host expr call GlobalAddAtomA(NULL) stdcall lib "kernel32" }
+    pub fn GlobalAddAtomExA(lpString ∈ String, Flags ∈ minwindef.DWORD) (r ∈ minwindef.ATOM) where nulfree(lpString) { host expr call GlobalAddAtomExA stdcall lib "kernel32" }
+    pub fn GlobalAddAtomExA_null(Flags ∈ minwindef.DWORD) (r ∈ minwindef.ATOM) { host expr call GlobalAddAtomExA(NULL, Flags) stdcall lib "kernel32" }
+    pub fn GlobalFindAtomA(lpString ∈ String) (r ∈ minwindef.ATOM) where nulfree(lpString) { host expr call GlobalFindAtomA stdcall lib "kernel32" }
+    pub fn GlobalFindAtomA_null() (r ∈ minwindef.ATOM) { host expr call GlobalFindAtomA(NULL) stdcall lib "kernel32" }
+    pub fn GlobalGetAtomNameA(nAtom ∈ minwindef.ATOM, lpBuffer ∈ Array(0..255) inout) (r ∈ minwindef.UINT) where len(lpBuffer) <= 2^31-1 { host expr call GlobalGetAtomNameA(nAtom, lpBuffer, len(lpBuffer)) stdcall lib "kernel32" }
+    pub fn AddAtomA(lpString ∈ String) (r ∈ minwindef.ATOM) where nulfree(lpString) { host expr call AddAtomA stdcall lib "kernel32" }
+    pub fn AddAtomA_null() (r ∈ minwindef.ATOM) { host expr call AddAtomA(NULL) stdcall lib "kernel32" }
+    pub fn FindAtomA(lpString ∈ String) (r ∈ minwindef.ATOM) where nulfree(lpString) { host expr call FindAtomA stdcall lib "kernel32" }
+    pub fn FindAtomA_null() (r ∈ minwindef.ATOM) { host expr call FindAtomA(NULL) stdcall lib "kernel32" }
+    pub fn GetAtomNameA(nAtom ∈ minwindef.ATOM, lpBuffer ∈ Array(0..255) inout) (r ∈ minwindef.UINT) where len(lpBuffer) <= 2^31-1 { host expr call GetAtomNameA(nAtom, lpBuffer, len(lpBuffer)) stdcall lib "kernel32" }
+    pub fn GetProfileIntA(lpAppName ∈ String, lpKeyName ∈ String, nDefault ∈ minwindef.INT) (r ∈ minwindef.UINT) where nulfree(lpAppName) && nulfree(lpKeyName) { host expr call GetProfileIntA stdcall lib "kernel32" }
+    pub fn GetProfileStringA(lpAppName ∈ String, lpKeyName ∈ String, lpDefault ∈ String, lpReturnedString ∈ Array(0..255) inout) (r ∈ minwindef.DWORD) where nulfree(lpAppName) && nulfree(lpKeyName) && nulfree(lpDefault) && len(lpReturnedString) <= 2^32-1 { host expr call GetProfileStringA(lpAppName, lpKeyName, lpDefault, lpReturnedString, len(lpReturnedString)) stdcall lib "kernel32" }
+    pub fn GetProfileStringA_null(lpReturnedString ∈ Array(0..255) inout) (r ∈ minwindef.DWORD) where len(lpReturnedString) <= 2^32-1 { host expr call GetProfileStringA(NULL, NULL, NULL, lpReturnedString, len(lpReturnedString)) stdcall lib "kernel32" }
+    pub fn WriteProfileStringA(lpAppName ∈ String, lpKeyName ∈ String, lpString ∈ String) (r ∈ minwindef.BOOL) where nulfree(lpAppName) && nulfree(lpKeyName) && nulfree(lpString) { host expr call WriteProfileStringA stdcall lib "kernel32" }
+    pub fn WriteProfileStringA_null() (r ∈ minwindef.BOOL) { host expr call WriteProfileStringA(NULL, NULL, NULL) stdcall lib "kernel32" }
+    pub fn GetProfileSectionA(lpAppName ∈ String, lpReturnedString ∈ Array(0..255) inout) (r ∈ minwindef.DWORD) where nulfree(lpAppName) && len(lpReturnedString) <= 2^32-1 { host expr call GetProfileSectionA(lpAppName, lpReturnedString, len(lpReturnedString)) stdcall lib "kernel32" }
+    pub fn WriteProfileSectionA(lpAppName ∈ String, lpString ∈ String) (r ∈ minwindef.BOOL) where nulfree(lpAppName) && nulfree(lpString) { host expr call WriteProfileSectionA stdcall lib "kernel32" }
+    pub fn GetPrivateProfileIntA(lpAppName ∈ String, lpKeyName ∈ String, nDefault ∈ minwindef.INT, lpFileName ∈ String) (r ∈ minwindef.UINT) where nulfree(lpAppName) && nulfree(lpKeyName) && nulfree(lpFileName) { host expr call GetPrivateProfileIntA stdcall lib "kernel32" }
+    pub fn GetPrivateProfileIntA_null(lpAppName ∈ String, lpKeyName ∈ String, nDefault ∈ minwindef.INT) (r ∈ minwindef.UINT) where nulfree(lpAppName) && nulfree(lpKeyName) { host expr call GetPrivateProfileIntA(lpAppName, lpKeyName, nDefault, NULL) stdcall lib "kernel32" }
+    pub fn GetPrivateProfileStringA(lpAppName ∈ String, lpKeyName ∈ String, lpDefault ∈ String, lpReturnedString ∈ Array(0..255) inout, lpFileName ∈ String) (r ∈ minwindef.DWORD) where nulfree(lpAppName) && nulfree(lpKeyName) && nulfree(lpDefault) && len(lpReturnedString) <= 2^32-1 && nulfree(lpFileName) { host expr call GetPrivateProfileStringA(lpAppName, lpKeyName, lpDefault, lpReturnedString, len(lpReturnedString), lpFileName) stdcall lib "kernel32" }
+    pub fn GetPrivateProfileStringA_null(lpReturnedString ∈ Array(0..255) inout) (r ∈ minwindef.DWORD) where len(lpReturnedString) <= 2^32-1 { host expr call GetPrivateProfileStringA(NULL, NULL, NULL, lpReturnedString, len(lpReturnedString), NULL) stdcall lib "kernel32" }
+    pub fn WritePrivateProfileStringA(lpAppName ∈ String, lpKeyName ∈ String, lpString ∈ String, lpFileName ∈ String) (r ∈ minwindef.BOOL) where nulfree(lpAppName) && nulfree(lpKeyName) && nulfree(lpString) && nulfree(lpFileName) { host expr call WritePrivateProfileStringA stdcall lib "kernel32" }
+    pub fn WritePrivateProfileStringA_null() (r ∈ minwindef.BOOL) { host expr call WritePrivateProfileStringA(NULL, NULL, NULL, NULL) stdcall lib "kernel32" }
+    pub fn GetPrivateProfileSectionA(lpAppName ∈ String, lpReturnedString ∈ Array(0..255) inout, lpFileName ∈ String) (r ∈ minwindef.DWORD) where nulfree(lpAppName) && len(lpReturnedString) <= 2^32-1 && nulfree(lpFileName) { host expr call GetPrivateProfileSectionA(lpAppName, lpReturnedString, len(lpReturnedString), lpFileName) stdcall lib "kernel32" }
+    pub fn GetPrivateProfileSectionA_null(lpAppName ∈ String, lpReturnedString ∈ Array(0..255) inout) (r ∈ minwindef.DWORD) where nulfree(lpAppName) && len(lpReturnedString) <= 2^32-1 { host expr call GetPrivateProfileSectionA(lpAppName, lpReturnedString, len(lpReturnedString), NULL) stdcall lib "kernel32" }
+    pub fn WritePrivateProfileSectionA(lpAppName ∈ String, lpString ∈ String, lpFileName ∈ String) (r ∈ minwindef.BOOL) where nulfree(lpAppName) && nulfree(lpString) && nulfree(lpFileName) { host expr call WritePrivateProfileSectionA stdcall lib "kernel32" }
+    pub fn WritePrivateProfileSectionA_null() (r ∈ minwindef.BOOL) { host expr call WritePrivateProfileSectionA(NULL, NULL, NULL) stdcall lib "kernel32" }
+    pub fn GetPrivateProfileSectionNamesA(lpszReturnBuffer ∈ Array(0..255) inout, lpFileName ∈ String) (r ∈ minwindef.DWORD) where len(lpszReturnBuffer) <= 2^32-1 && nulfree(lpFileName) { host expr call GetPrivateProfileSectionNamesA(lpszReturnBuffer, len(lpszReturnBuffer), lpFileName) stdcall lib "kernel32" }
+    pub fn GetPrivateProfileSectionNamesA_null(lpszReturnBuffer ∈ Array(0..255) inout) (r ∈ minwindef.DWORD) where len(lpszReturnBuffer) <= 2^32-1 { host expr call GetPrivateProfileSectionNamesA(lpszReturnBuffer, len(lpszReturnBuffer), NULL) stdcall lib "kernel32" }
+    pub fn GetPrivateProfileStructA(lpszSection ∈ String, lpszKey ∈ String, lpStruct ∈ Array(0..255) inout, szFile ∈ String) (r ∈ minwindef.BOOL) where nulfree(lpszSection) && nulfree(lpszKey) && len(lpStruct) <= 2^32-1 && nulfree(szFile) { host expr call GetPrivateProfileStructA(lpszSection, lpszKey, lpStruct, len(lpStruct), szFile) stdcall lib "kernel32" }
+    pub fn GetPrivateProfileStructA_null(lpszSection ∈ String, lpszKey ∈ String, lpStruct ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where nulfree(lpszSection) && nulfree(lpszKey) && len(lpStruct) <= 2^32-1 { host expr call GetPrivateProfileStructA(lpszSection, lpszKey, lpStruct, len(lpStruct), NULL) stdcall lib "kernel32" }
+    pub fn WritePrivateProfileStructA(lpszSection ∈ String, lpszKey ∈ String, lpStruct ∈ Array(0..255), szFile ∈ String) (r ∈ minwindef.BOOL) where nulfree(lpszSection) && nulfree(lpszKey) && len(lpStruct) <= 2^32-1 && nulfree(szFile) ensure lpStruct' == lpStruct { host expr call WritePrivateProfileStructA(lpszSection, lpszKey, lpStruct, len(lpStruct), szFile) stdcall lib "kernel32" }
+    pub fn WritePrivateProfileStructA_null(lpszSection ∈ String, lpszKey ∈ String, lpStruct ∈ Array(0..255)) (r ∈ minwindef.BOOL) where nulfree(lpszSection) && nulfree(lpszKey) && len(lpStruct) <= 2^32-1 ensure lpStruct' == lpStruct { host expr call WritePrivateProfileStructA(lpszSection, lpszKey, lpStruct, len(lpStruct), NULL) stdcall lib "kernel32" }
+    pub fn SetDllDirectoryA(lpPathName ∈ String) (r ∈ minwindef.BOOL) where nulfree(lpPathName) { host expr call SetDllDirectoryA stdcall lib "kernel32" }
+    pub fn SetDllDirectoryA_null() (r ∈ minwindef.BOOL) { host expr call SetDllDirectoryA(NULL) stdcall lib "kernel32" }
+    pub fn GetDllDirectoryA(lpBuffer ∈ Array(0..255) inout) (r ∈ minwindef.DWORD) where len(lpBuffer) <= 2^32-1 { host expr call GetDllDirectoryA(len(lpBuffer), lpBuffer) stdcall lib "kernel32" }
+    pub fn SetSearchPathMode(Flags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call SetSearchPathMode stdcall lib "kernel32" }
+    pub fn CreateDirectoryExA(lpTemplateDirectory ∈ String, lpNewDirectory ∈ String, lpSecurityAttributes ∈ Option(ptr)) (r ∈ minwindef.BOOL) where nulfree(lpTemplateDirectory) && nulfree(lpNewDirectory) { host expr call CreateDirectoryExA stdcall lib "kernel32" }
+    pub fn CreateDirectoryTransactedA(lpTemplateDirectory ∈ String, lpNewDirectory ∈ String, lpSecurityAttributes ∈ Option(ptr), hTransaction ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) where nulfree(lpTemplateDirectory) && nulfree(lpNewDirectory) { host expr call CreateDirectoryTransactedA stdcall lib "kernel32" }
+    pub fn CreateDirectoryTransactedA_null(lpNewDirectory ∈ String, lpSecurityAttributes ∈ Option(ptr), hTransaction ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) where nulfree(lpNewDirectory) { host expr call CreateDirectoryTransactedA(NULL, lpNewDirectory, lpSecurityAttributes, hTransaction) stdcall lib "kernel32" }
+    pub fn RemoveDirectoryTransactedA(lpPathName ∈ String, hTransaction ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) where nulfree(lpPathName) { host expr call RemoveDirectoryTransactedA stdcall lib "kernel32" }
+    pub fn DefineDosDeviceA(dwFlags ∈ minwindef.DWORD, lpDeviceName ∈ String, lpTargetPath ∈ String) (r ∈ minwindef.BOOL) where nulfree(lpDeviceName) && nulfree(lpTargetPath) { host expr call DefineDosDeviceA stdcall lib "kernel32" }
+    pub fn DefineDosDeviceA_null(dwFlags ∈ minwindef.DWORD, lpDeviceName ∈ String) (r ∈ minwindef.BOOL) where nulfree(lpDeviceName) { host expr call DefineDosDeviceA(dwFlags, lpDeviceName, NULL) stdcall lib "kernel32" }
+    pub fn QueryDosDeviceA(lpDeviceName ∈ String, lpTargetPath ∈ Array(0..255) inout) (r ∈ minwindef.DWORD) where nulfree(lpDeviceName) && len(lpTargetPath) <= 2^32-1 { host expr call QueryDosDeviceA(lpDeviceName, lpTargetPath, len(lpTargetPath)) stdcall lib "kernel32" }
+    pub fn QueryDosDeviceA_null(lpTargetPath ∈ Array(0..255) inout) (r ∈ minwindef.DWORD) where len(lpTargetPath) <= 2^32-1 { host expr call QueryDosDeviceA(NULL, lpTargetPath, len(lpTargetPath)) stdcall lib "kernel32" }
+    pub fn CreateFileTransactedA(lpFileName ∈ String, dwDesiredAccess ∈ minwindef.DWORD, dwShareMode ∈ minwindef.DWORD, lpSecurityAttributes ∈ Option(ptr), dwCreationDisposition ∈ minwindef.DWORD, dwFlagsAndAttributes ∈ minwindef.DWORD, hTemplateFile ∈ Option(winnt.HANDLE), hTransaction ∈ winnt.HANDLE, pusMiniVersion ∈ Option(ptr)) (r ∈ Option(winnt.HANDLE)) where nulfree(lpFileName) { host expr call CreateFileTransactedA(lpFileName, dwDesiredAccess, dwShareMode, lpSecurityAttributes, dwCreationDisposition, dwFlagsAndAttributes, hTemplateFile, hTransaction, pusMiniVersion, NULL) stdcall lib "kernel32" niche -1 }
+    pub fn CreateFileTransactedA_pusMiniVersion(lpFileName ∈ String, dwDesiredAccess ∈ minwindef.DWORD, dwShareMode ∈ minwindef.DWORD, lpSecurityAttributes ∈ Option(ptr), dwCreationDisposition ∈ minwindef.DWORD, dwFlagsAndAttributes ∈ minwindef.DWORD, hTemplateFile ∈ Option(winnt.HANDLE), hTransaction ∈ winnt.HANDLE, pusMiniVersion ∈ minwindef.USHORT inout) (r ∈ Option(winnt.HANDLE)) where nulfree(lpFileName) { host expr call CreateFileTransactedA(lpFileName, dwDesiredAccess, dwShareMode, lpSecurityAttributes, dwCreationDisposition, dwFlagsAndAttributes, hTemplateFile, hTransaction, &pusMiniVersion, NULL) stdcall lib "kernel32" niche -1 }
+    pub fn ReOpenFile(hOriginalFile ∈ winnt.HANDLE, dwDesiredAccess ∈ minwindef.DWORD, dwShareMode ∈ minwindef.DWORD, dwFlagsAndAttributes ∈ minwindef.DWORD) (r ∈ Option(winnt.HANDLE)) { host expr call ReOpenFile stdcall lib "kernel32" niche -1 }
+    pub fn SetFileAttributesTransactedA(lpFileName ∈ String, dwFileAttributes ∈ minwindef.DWORD, hTransaction ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) where nulfree(lpFileName) { host expr call SetFileAttributesTransactedA stdcall lib "kernel32" }
+    pub fn GetCompressedFileSizeTransactedA(lpFileName ∈ String, hTransaction ∈ winnt.HANDLE) (lpFileSizeHigh ∈ minwindef.DWORD, r ∈ minwindef.DWORD) where nulfree(lpFileName) { host expr call GetCompressedFileSizeTransactedA(lpFileName, &lpFileSizeHigh, hTransaction) stdcall lib "kernel32" }
+    pub fn DeleteFileTransactedA(lpFileName ∈ String, hTransaction ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) where nulfree(lpFileName) { host expr call DeleteFileTransactedA stdcall lib "kernel32" }
+    pub fn CheckNameLegalDOS8Dot3A(lpName ∈ String, lpOemName ∈ Array(0..255) inout) (pbNameContainsSpaces ∈ minwindef.BOOL, pbNameLegal ∈ minwindef.BOOL, r ∈ minwindef.BOOL) where nulfree(lpName) && len(lpOemName) <= 2^32-1 { host expr call CheckNameLegalDOS8Dot3A(lpName, lpOemName, len(lpOemName), &pbNameContainsSpaces, &pbNameLegal) stdcall lib "kernel32" }
+    pub fn FindFirstFileTransactedA(lpFileName ∈ String, fInfoLevelId ∈ minwinbase.FINDEX_INFO_LEVELS, lpFindFileData ∈ Array(0..255) inout, fSearchOp ∈ minwinbase.FINDEX_SEARCH_OPS, dwAdditionalFlags ∈ minwindef.DWORD, hTransaction ∈ winnt.HANDLE) (r ∈ Option(winnt.HANDLE)) where nulfree(lpFileName) && len(lpFindFileData) >= 320 { host expr call FindFirstFileTransactedA(lpFileName, fInfoLevelId, lpFindFileData, fSearchOp, NULL, dwAdditionalFlags, hTransaction) stdcall lib "kernel32" niche -1 }
+    pub fn CopyFileA(lpExistingFileName ∈ String, lpNewFileName ∈ String, bFailIfExists ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) where nulfree(lpExistingFileName) && nulfree(lpNewFileName) { host expr call CopyFileA stdcall lib "kernel32" }
+    pub fn CopyFileExA(lpExistingFileName ∈ String, lpNewFileName ∈ String, lpProgressRoutine ∈ Option(ptr), lpData ∈ Option(ptr), pbCancel ∈ Option(ptr), dwCopyFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(lpExistingFileName) && nulfree(lpNewFileName) { host expr call CopyFileExA stdcall lib "kernel32" }
+    pub fn CopyFileExA_pbCancel(lpExistingFileName ∈ String, lpNewFileName ∈ String, lpProgressRoutine ∈ Option(ptr), lpData ∈ Option(ptr), pbCancel ∈ minwindef.BOOL inout, dwCopyFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(lpExistingFileName) && nulfree(lpNewFileName) { host expr call CopyFileExA(lpExistingFileName, lpNewFileName, lpProgressRoutine, lpData, &pbCancel, dwCopyFlags) stdcall lib "kernel32" }
+    pub fn CopyFileTransactedA(lpExistingFileName ∈ String, lpNewFileName ∈ String, lpProgressRoutine ∈ Option(ptr), lpData ∈ Option(ptr), pbCancel ∈ Option(ptr), dwCopyFlags ∈ minwindef.DWORD, hTransaction ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) where nulfree(lpExistingFileName) && nulfree(lpNewFileName) { host expr call CopyFileTransactedA stdcall lib "kernel32" }
+    pub fn CopyFileTransactedA_pbCancel(lpExistingFileName ∈ String, lpNewFileName ∈ String, lpProgressRoutine ∈ Option(ptr), lpData ∈ Option(ptr), pbCancel ∈ minwindef.BOOL inout, dwCopyFlags ∈ minwindef.DWORD, hTransaction ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) where nulfree(lpExistingFileName) && nulfree(lpNewFileName) { host expr call CopyFileTransactedA(lpExistingFileName, lpNewFileName, lpProgressRoutine, lpData, &pbCancel, dwCopyFlags, hTransaction) stdcall lib "kernel32" }
+    pub fn MoveFileA(lpExistingFileName ∈ String, lpNewFileName ∈ String) (r ∈ minwindef.BOOL) where nulfree(lpExistingFileName) && nulfree(lpNewFileName) { host expr call MoveFileA stdcall lib "kernel32" }
+    pub fn MoveFileExA(lpExistingFileName ∈ String, lpNewFileName ∈ String, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(lpExistingFileName) && nulfree(lpNewFileName) { host expr call MoveFileExA stdcall lib "kernel32" }
+    pub fn MoveFileExA_null(lpExistingFileName ∈ String, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(lpExistingFileName) { host expr call MoveFileExA(lpExistingFileName, NULL, dwFlags) stdcall lib "kernel32" }
+    pub fn MoveFileWithProgressA(lpExistingFileName ∈ String, lpNewFileName ∈ String, lpProgressRoutine ∈ Option(ptr), lpData ∈ Option(ptr), dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(lpExistingFileName) && nulfree(lpNewFileName) { host expr call MoveFileWithProgressA stdcall lib "kernel32" }
+    pub fn MoveFileWithProgressA_null(lpExistingFileName ∈ String, lpProgressRoutine ∈ Option(ptr), lpData ∈ Option(ptr), dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(lpExistingFileName) { host expr call MoveFileWithProgressA(lpExistingFileName, NULL, lpProgressRoutine, lpData, dwFlags) stdcall lib "kernel32" }
+    pub fn MoveFileTransactedA(lpExistingFileName ∈ String, lpNewFileName ∈ String, lpProgressRoutine ∈ Option(ptr), lpData ∈ Option(ptr), dwFlags ∈ minwindef.DWORD, hTransaction ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) where nulfree(lpExistingFileName) && nulfree(lpNewFileName) { host expr call MoveFileTransactedA stdcall lib "kernel32" }
+    pub fn MoveFileTransactedA_null(lpExistingFileName ∈ String, lpProgressRoutine ∈ Option(ptr), lpData ∈ Option(ptr), dwFlags ∈ minwindef.DWORD, hTransaction ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) where nulfree(lpExistingFileName) { host expr call MoveFileTransactedA(lpExistingFileName, NULL, lpProgressRoutine, lpData, dwFlags, hTransaction) stdcall lib "kernel32" }
+    pub fn ReplaceFileA(lpReplacedFileName ∈ String, lpReplacementFileName ∈ String, lpBackupFileName ∈ String, dwReplaceFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(lpReplacedFileName) && nulfree(lpReplacementFileName) && nulfree(lpBackupFileName) { host expr call ReplaceFileA(lpReplacedFileName, lpReplacementFileName, lpBackupFileName, dwReplaceFlags, NULL, NULL) stdcall lib "kernel32" }
+    pub fn ReplaceFileA_null(lpReplacedFileName ∈ String, lpReplacementFileName ∈ String, dwReplaceFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(lpReplacedFileName) && nulfree(lpReplacementFileName) { host expr call ReplaceFileA(lpReplacedFileName, lpReplacementFileName, NULL, dwReplaceFlags, NULL, NULL) stdcall lib "kernel32" }
+    pub fn CreateHardLinkA(lpFileName ∈ String, lpExistingFileName ∈ String) (r ∈ minwindef.BOOL) where nulfree(lpFileName) && nulfree(lpExistingFileName) { host expr call CreateHardLinkA(lpFileName, lpExistingFileName, NULL) stdcall lib "kernel32" }
+    pub fn CreateHardLinkTransactedA(lpFileName ∈ String, lpExistingFileName ∈ String, hTransaction ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) where nulfree(lpFileName) && nulfree(lpExistingFileName) { host expr call CreateHardLinkTransactedA(lpFileName, lpExistingFileName, NULL, hTransaction) stdcall lib "kernel32" }
+    pub fn CreateNamedPipeA(lpName ∈ String, dwOpenMode ∈ minwindef.DWORD, dwPipeMode ∈ minwindef.DWORD, nMaxInstances ∈ minwindef.DWORD, nOutBufferSize ∈ minwindef.DWORD, nInBufferSize ∈ minwindef.DWORD, nDefaultTimeOut ∈ minwindef.DWORD, lpSecurityAttributes ∈ Option(ptr)) (r ∈ Option(winnt.HANDLE)) where nulfree(lpName) { host expr call CreateNamedPipeA stdcall lib "kernel32" niche -1 }
+    pub fn GetNamedPipeHandleStateA(hNamedPipe ∈ winnt.HANDLE, lpUserName ∈ Array(0..255) inout) (lpState ∈ minwindef.DWORD, lpCurInstances ∈ minwindef.DWORD, lpMaxCollectionCount ∈ minwindef.DWORD, lpCollectDataTimeout ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(lpUserName) <= 2^32-1 { host expr call GetNamedPipeHandleStateA(hNamedPipe, &lpState, &lpCurInstances, &lpMaxCollectionCount, &lpCollectDataTimeout, lpUserName, len(lpUserName)) stdcall lib "kernel32" }
+    pub fn CallNamedPipeA(lpNamedPipeName ∈ String, lpInBuffer ∈ Array(0..255), lpOutBuffer ∈ Array(0..255) inout, nTimeOut ∈ minwindef.DWORD) (lpBytesRead ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nulfree(lpNamedPipeName) && len(lpInBuffer) <= 2^32-1 && len(lpOutBuffer) <= 2^32-1 ensure lpInBuffer' == lpInBuffer { host expr call CallNamedPipeA(lpNamedPipeName, lpInBuffer, len(lpInBuffer), lpOutBuffer, len(lpOutBuffer), &lpBytesRead, nTimeOut) stdcall lib "kernel32" }
+    pub fn WaitNamedPipeA(lpNamedPipeName ∈ String, nTimeOut ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(lpNamedPipeName) { host expr call WaitNamedPipeA stdcall lib "kernel32" }
+    pub fn GetNamedPipeClientComputerNameA(Pipe ∈ winnt.HANDLE, ClientComputerName ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where len(ClientComputerName) <= 2^32-1 { host expr call GetNamedPipeClientComputerNameA(Pipe, ClientComputerName, len(ClientComputerName)) stdcall lib "kernel32" }
+    pub fn GetNamedPipeClientProcessId(Pipe ∈ winnt.HANDLE) (ClientProcessId ∈ minwindef.ULONG, r ∈ minwindef.BOOL) { host expr call GetNamedPipeClientProcessId(Pipe, &ClientProcessId) stdcall lib "kernel32" }
+    pub fn GetNamedPipeClientSessionId(Pipe ∈ winnt.HANDLE) (ClientSessionId ∈ minwindef.ULONG, r ∈ minwindef.BOOL) { host expr call GetNamedPipeClientSessionId(Pipe, &ClientSessionId) stdcall lib "kernel32" }
+    pub fn GetNamedPipeServerProcessId(Pipe ∈ winnt.HANDLE) (ServerProcessId ∈ minwindef.ULONG, r ∈ minwindef.BOOL) { host expr call GetNamedPipeServerProcessId(Pipe, &ServerProcessId) stdcall lib "kernel32" }
+    pub fn GetNamedPipeServerSessionId(Pipe ∈ winnt.HANDLE) (ServerSessionId ∈ minwindef.ULONG, r ∈ minwindef.BOOL) { host expr call GetNamedPipeServerSessionId(Pipe, &ServerSessionId) stdcall lib "kernel32" }
+    pub fn SetVolumeLabelA(lpRootPathName ∈ String, lpVolumeName ∈ String) (r ∈ minwindef.BOOL) where nulfree(lpRootPathName) && nulfree(lpVolumeName) { host expr call SetVolumeLabelA stdcall lib "kernel32" }
+    pub fn SetVolumeLabelA_null() (r ∈ minwindef.BOOL) { host expr call SetVolumeLabelA(NULL, NULL) stdcall lib "kernel32" }
+    pub fn SetFileBandwidthReservation(hFile ∈ winnt.HANDLE, nPeriodMilliseconds ∈ minwindef.DWORD, nBytesPerPeriod ∈ minwindef.DWORD, bDiscardable ∈ minwindef.BOOL) (lpTransferSize ∈ minwindef.DWORD, lpNumOutstandingRequests ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call SetFileBandwidthReservation(hFile, nPeriodMilliseconds, nBytesPerPeriod, bDiscardable, &lpTransferSize, &lpNumOutstandingRequests) stdcall lib "kernel32" }
+    pub fn GetFileBandwidthReservation(hFile ∈ winnt.HANDLE) (lpPeriodMilliseconds ∈ minwindef.DWORD, lpBytesPerPeriod ∈ minwindef.DWORD, pDiscardable ∈ minwindef.BOOL, lpTransferSize ∈ minwindef.DWORD, lpNumOutstandingRequests ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call GetFileBandwidthReservation(hFile, &lpPeriodMilliseconds, &lpBytesPerPeriod, &pDiscardable, &lpTransferSize, &lpNumOutstandingRequests) stdcall lib "kernel32" }
+    pub fn ClearEventLogA(hEventLog ∈ winnt.HANDLE, lpBackupFileName ∈ String) (r ∈ minwindef.BOOL) where nulfree(lpBackupFileName) { host expr call ClearEventLogA stdcall lib "advapi32" }
+    pub fn ClearEventLogA_null(hEventLog ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call ClearEventLogA(hEventLog, NULL) stdcall lib "advapi32" }
+    pub fn BackupEventLogA(hEventLog ∈ winnt.HANDLE, lpBackupFileName ∈ String) (r ∈ minwindef.BOOL) where nulfree(lpBackupFileName) { host expr call BackupEventLogA stdcall lib "advapi32" }
+    pub fn CloseEventLog(hEventLog ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call CloseEventLog stdcall lib "advapi32" }
+    pub fn DeregisterEventSource(hEventLog ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call DeregisterEventSource stdcall lib "advapi32" }
+    pub fn NotifyChangeEventLog(hEventLog ∈ winnt.HANDLE, hEvent ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call NotifyChangeEventLog stdcall lib "advapi32" }
+    pub fn GetNumberOfEventLogRecords(hEventLog ∈ winnt.HANDLE) (NumberOfRecords ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call GetNumberOfEventLogRecords(hEventLog, &NumberOfRecords) stdcall lib "advapi32" }
+    pub fn GetOldestEventLogRecord(hEventLog ∈ winnt.HANDLE) (OldestRecord ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call GetOldestEventLogRecord(hEventLog, &OldestRecord) stdcall lib "advapi32" }
+    pub fn OpenEventLogA(lpUNCServerName ∈ String, lpSourceName ∈ String) (r ∈ Option(winnt.HANDLE)) where nulfree(lpUNCServerName) && nulfree(lpSourceName) { host expr call OpenEventLogA stdcall lib "advapi32" niche NULL }
+    pub fn OpenEventLogA_null(lpSourceName ∈ String) (r ∈ Option(winnt.HANDLE)) where nulfree(lpSourceName) { host expr call OpenEventLogA(NULL, lpSourceName) stdcall lib "advapi32" niche NULL }
+    pub fn RegisterEventSourceA(lpUNCServerName ∈ String, lpSourceName ∈ String) (r ∈ Option(winnt.HANDLE)) where nulfree(lpUNCServerName) && nulfree(lpSourceName) { host expr call RegisterEventSourceA stdcall lib "advapi32" niche NULL }
+    pub fn RegisterEventSourceA_null(lpSourceName ∈ String) (r ∈ Option(winnt.HANDLE)) where nulfree(lpSourceName) { host expr call RegisterEventSourceA(NULL, lpSourceName) stdcall lib "advapi32" niche NULL }
+    pub fn OpenBackupEventLogA(lpUNCServerName ∈ String, lpFileName ∈ String) (r ∈ Option(winnt.HANDLE)) where nulfree(lpUNCServerName) && nulfree(lpFileName) { host expr call OpenBackupEventLogA stdcall lib "advapi32" niche NULL }
+    pub fn OpenBackupEventLogA_null(lpFileName ∈ String) (r ∈ Option(winnt.HANDLE)) where nulfree(lpFileName) { host expr call OpenBackupEventLogA(NULL, lpFileName) stdcall lib "advapi32" niche NULL }
+    pub fn ReadEventLogA(hEventLog ∈ winnt.HANDLE, dwReadFlags ∈ minwindef.DWORD, dwRecordOffset ∈ minwindef.DWORD, lpBuffer ∈ Array(0..255) inout) (pnBytesRead ∈ minwindef.DWORD, pnMinNumberOfBytesNeeded ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(lpBuffer) <= 2^32-1 { host expr call ReadEventLogA(hEventLog, dwReadFlags, dwRecordOffset, lpBuffer, len(lpBuffer), &pnBytesRead, &pnMinNumberOfBytesNeeded) stdcall lib "advapi32" }
+    pub fn GetEventLogInformation(hEventLog ∈ winnt.HANDLE, dwInfoLevel ∈ minwindef.DWORD, lpBuffer ∈ Array(0..255) inout) (pcbBytesNeeded ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(lpBuffer) <= 2^32-1 { host expr call GetEventLogInformation(hEventLog, dwInfoLevel, lpBuffer, len(lpBuffer), &pcbBytesNeeded) stdcall lib "advapi32" }
+    pub fn OperationStart(OperationStartParams ∈ OPERATION_START_PARAMETERS) (r ∈ minwindef.BOOL) { host expr call OperationStart(&OperationStartParams) stdcall lib "advapi32" }
+    pub fn OperationEnd(OperationEndParams ∈ OPERATION_END_PARAMETERS) (r ∈ minwindef.BOOL) { host expr call OperationEnd(&OperationEndParams) stdcall lib "advapi32" }
+    pub fn GetFileSecurityA(lpFileName ∈ String, RequestedInformation ∈ winnt.SECURITY_INFORMATION, pSecurityDescriptor ∈ Array(0..255) inout) (lpnLengthNeeded ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nulfree(lpFileName) && len(pSecurityDescriptor) <= 2^32-1 { host expr call GetFileSecurityA(lpFileName, RequestedInformation, pSecurityDescriptor, len(pSecurityDescriptor), &lpnLengthNeeded) stdcall lib "advapi32" }
+    pub fn ReadDirectoryChangesW(hDirectory ∈ winnt.HANDLE, lpBuffer ∈ Array(0..255) inout, bWatchSubtree ∈ minwindef.BOOL, dwNotifyFilter ∈ minwindef.DWORD, lpOverlapped ∈ Option(ptr), lpCompletionRoutine ∈ Option(ptr)) (lpBytesReturned ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(lpBuffer) <= 2^32-1 { host expr call ReadDirectoryChangesW(hDirectory, lpBuffer, len(lpBuffer), bWatchSubtree, dwNotifyFilter, &lpBytesReturned, lpOverlapped, lpCompletionRoutine) stdcall lib "kernel32" }
+    pub fn ReadDirectoryChangesExW(hDirectory ∈ winnt.HANDLE, lpBuffer ∈ Array(0..255) inout, bWatchSubtree ∈ minwindef.BOOL, dwNotifyFilter ∈ minwindef.DWORD, lpOverlapped ∈ Option(ptr), lpCompletionRoutine ∈ Option(ptr), ReadDirectoryNotifyInformationClass ∈ minwinbase.READ_DIRECTORY_NOTIFY_INFORMATION_CLASS) (lpBytesReturned ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(lpBuffer) <= 2^32-1 { host expr call ReadDirectoryChangesExW(hDirectory, lpBuffer, len(lpBuffer), bWatchSubtree, dwNotifyFilter, &lpBytesReturned, lpOverlapped, lpCompletionRoutine, ReadDirectoryNotifyInformationClass) stdcall lib "kernel32" }
+    pub fn IsBadReadPtr(lp ∈ Option(ptr), ucb ∈ basetsd.UINT_PTR) (r ∈ minwindef.BOOL) { host expr call IsBadReadPtr stdcall lib "kernel32" }
+    pub fn IsBadWritePtr(lp ∈ Option(ptr), ucb ∈ basetsd.UINT_PTR) (r ∈ minwindef.BOOL) { host expr call IsBadWritePtr stdcall lib "kernel32" }
+    pub fn IsBadHugeReadPtr(lp ∈ Option(ptr), ucb ∈ basetsd.UINT_PTR) (r ∈ minwindef.BOOL) { host expr call IsBadHugeReadPtr stdcall lib "kernel32" }
+    pub fn IsBadHugeWritePtr(lp ∈ Option(ptr), ucb ∈ basetsd.UINT_PTR) (r ∈ minwindef.BOOL) { host expr call IsBadHugeWritePtr stdcall lib "kernel32" }
+    pub fn IsBadCodePtr(lpfn ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call IsBadCodePtr stdcall lib "kernel32" }
+    pub fn IsBadStringPtrA(lpsz ∈ String, ucchMax ∈ basetsd.UINT_PTR) (r ∈ minwindef.BOOL) where nulfree(lpsz) { host expr call IsBadStringPtrA stdcall lib "kernel32" }
+    pub fn IsBadStringPtrA_null(ucchMax ∈ basetsd.UINT_PTR) (r ∈ minwindef.BOOL) { host expr call IsBadStringPtrA(NULL, ucchMax) stdcall lib "kernel32" }
+    pub fn LookupAccountNameA(lpSystemName ∈ String, lpAccountName ∈ String, Sid ∈ Array(0..255) inout, cbSid ∈ minwindef.DWORD inout, ReferencedDomainName ∈ Array(0..255) inout, cchReferencedDomainName ∈ minwindef.DWORD inout) (peUse ∈ winnt.SID_NAME_USE, r ∈ minwindef.BOOL) where nulfree(lpSystemName) && nulfree(lpAccountName) && cbSid <= len(Sid) && cchReferencedDomainName <= len(ReferencedDomainName) { host expr call LookupAccountNameA(lpSystemName, lpAccountName, Sid, &cbSid, ReferencedDomainName, &cchReferencedDomainName, &peUse) stdcall lib "advapi32" }
+    pub fn LookupAccountNameA_null(lpAccountName ∈ String, Sid ∈ Array(0..255) inout, cbSid ∈ minwindef.DWORD inout, ReferencedDomainName ∈ Array(0..255) inout, cchReferencedDomainName ∈ minwindef.DWORD inout) (peUse ∈ winnt.SID_NAME_USE, r ∈ minwindef.BOOL) where nulfree(lpAccountName) && cbSid <= len(Sid) && cchReferencedDomainName <= len(ReferencedDomainName) { host expr call LookupAccountNameA(NULL, lpAccountName, Sid, &cbSid, ReferencedDomainName, &cchReferencedDomainName, &peUse) stdcall lib "advapi32" }
+    pub fn LookupPrivilegeValueA(lpSystemName ∈ String, lpName ∈ String) (lpLuid ∈ winnt.LUID, r ∈ minwindef.BOOL) where nulfree(lpSystemName) && nulfree(lpName) { host expr call LookupPrivilegeValueA(lpSystemName, lpName, &lpLuid) stdcall lib "advapi32" }
+    pub fn LookupPrivilegeValueA_null(lpName ∈ String) (lpLuid ∈ winnt.LUID, r ∈ minwindef.BOOL) where nulfree(lpName) { host expr call LookupPrivilegeValueA(NULL, lpName, &lpLuid) stdcall lib "advapi32" }
+    pub fn LookupPrivilegeNameA(lpSystemName ∈ String, lpLuid ∈ winnt.LUID, lpName ∈ Array(0..255) inout, cchName ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where nulfree(lpSystemName) && cchName <= len(lpName) { host expr call LookupPrivilegeNameA(lpSystemName, &lpLuid, lpName, &cchName) stdcall lib "advapi32" }
+    pub fn LookupPrivilegeNameA_null(lpLuid ∈ winnt.LUID, lpName ∈ Array(0..255) inout, cchName ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where cchName <= len(lpName) { host expr call LookupPrivilegeNameA(NULL, &lpLuid, lpName, &cchName) stdcall lib "advapi32" }
+    pub fn LookupPrivilegeDisplayNameA(lpSystemName ∈ String, lpName ∈ String, lpDisplayName ∈ Array(0..255) inout, cchDisplayName ∈ minwindef.DWORD inout) (lpLanguageId ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nulfree(lpSystemName) && nulfree(lpName) && cchDisplayName <= len(lpDisplayName) { host expr call LookupPrivilegeDisplayNameA(lpSystemName, lpName, lpDisplayName, &cchDisplayName, &lpLanguageId) stdcall lib "advapi32" }
+    pub fn LookupPrivilegeDisplayNameA_null(lpName ∈ String, lpDisplayName ∈ Array(0..255) inout, cchDisplayName ∈ minwindef.DWORD inout) (lpLanguageId ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nulfree(lpName) && cchDisplayName <= len(lpDisplayName) { host expr call LookupPrivilegeDisplayNameA(NULL, lpName, lpDisplayName, &cchDisplayName, &lpLanguageId) stdcall lib "advapi32" }
+    pub fn GetDefaultCommConfigA(lpszName ∈ String, lpCC ∈ Array(0..255) inout, lpdwSize ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where nulfree(lpszName) && lpdwSize <= len(lpCC) { host expr call GetDefaultCommConfigA(lpszName, lpCC, &lpdwSize) stdcall lib "kernel32" }
+    pub fn SetDefaultCommConfigA(lpszName ∈ String, lpCC ∈ Array(0..255)) (r ∈ minwindef.BOOL) where nulfree(lpszName) && len(lpCC) <= 2^32-1 ensure lpCC' == lpCC { host expr call SetDefaultCommConfigA(lpszName, lpCC, len(lpCC)) stdcall lib "kernel32" }
+    pub fn GetComputerNameA(lpBuffer ∈ Array(0..255) inout, nSize ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where nSize <= len(lpBuffer) { host expr call GetComputerNameA(lpBuffer, &nSize) stdcall lib "kernel32" }
+    pub fn DnsHostnameToComputerNameA(Hostname ∈ String, ComputerName ∈ Array(0..255) inout, nSize ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where nulfree(Hostname) && nSize <= len(ComputerName) { host expr call DnsHostnameToComputerNameA(Hostname, ComputerName, &nSize) stdcall lib "kernel32" }
+    pub fn GetUserNameA(lpBuffer ∈ Array(0..255) inout, pcbBuffer ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where pcbBuffer <= len(lpBuffer) { host expr call GetUserNameA(lpBuffer, &pcbBuffer) stdcall lib "advapi32" }
+    pub fn IsTokenUntrusted(TokenHandle ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call IsTokenUntrusted stdcall lib "advapi32" }
+    pub fn UnregisterWait(WaitHandle ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call UnregisterWait stdcall lib "kernel32" }
+    pub fn CancelTimerQueueTimer(TimerQueue ∈ Option(winnt.HANDLE), Timer ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call CancelTimerQueueTimer stdcall lib "kernel32" }
+    pub fn CreateBoundaryDescriptorA(Name ∈ String, Flags ∈ minwindef.ULONG) (r ∈ Option(winnt.HANDLE)) where nulfree(Name) { host expr call CreateBoundaryDescriptorA stdcall lib "kernel32" niche NULL }
+    pub fn GetCurrentHwProfileA() (lpHwProfileInfo ∈ HW_PROFILE_INFOA, r ∈ minwindef.BOOL) { host expr call GetCurrentHwProfileA(&lpHwProfileInfo) stdcall lib "advapi32" }
+    pub fn VerifyVersionInfoA(lpVersionInformation ∈ winnt.OSVERSIONINFOEXA inout, dwTypeMask ∈ minwindef.DWORD, dwlConditionMask ∈ winnt.DWORDLONG) (r ∈ minwindef.BOOL) { host expr call VerifyVersionInfoA(&lpVersionInformation, dwTypeMask, dwlConditionMask) stdcall lib "kernel32" }
+    pub fn SetSystemPowerState(fSuspend ∈ minwindef.BOOL, fForce ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) { host expr call SetSystemPowerState stdcall lib "kernel32" }
+    pub fn GetSystemPowerStatus() (lpSystemPowerStatus ∈ SYSTEM_POWER_STATUS, r ∈ minwindef.BOOL) { host expr call GetSystemPowerStatus(&lpSystemPowerStatus) stdcall lib "kernel32" }
+    pub fn CreateJobObjectA(lpJobAttributes ∈ Option(ptr), lpName ∈ String) (r ∈ Option(winnt.HANDLE)) where nulfree(lpName) { host expr call CreateJobObjectA stdcall lib "kernel32" niche NULL }
+    pub fn CreateJobObjectA_null(lpJobAttributes ∈ Option(ptr)) (r ∈ Option(winnt.HANDLE)) { host expr call CreateJobObjectA(lpJobAttributes, NULL) stdcall lib "kernel32" niche NULL }
+    pub fn OpenJobObjectA(dwDesiredAccess ∈ minwindef.DWORD, bInheritHandle ∈ minwindef.BOOL, lpName ∈ String) (r ∈ Option(winnt.HANDLE)) where nulfree(lpName) { host expr call OpenJobObjectA stdcall lib "kernel32" niche NULL }
+    pub fn FindFirstVolumeA(lpszVolumeName ∈ Array(0..255) inout) (r ∈ Option(winnt.HANDLE)) where len(lpszVolumeName) <= 2^32-1 { host expr call FindFirstVolumeA(lpszVolumeName, len(lpszVolumeName)) stdcall lib "kernel32" niche -1 }
+    pub fn FindNextVolumeA(hFindVolume ∈ winnt.HANDLE, lpszVolumeName ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where len(lpszVolumeName) <= 2^32-1 { host expr call FindNextVolumeA(hFindVolume, lpszVolumeName, len(lpszVolumeName)) stdcall lib "kernel32" }
+    pub fn FindFirstVolumeMountPointA(lpszRootPathName ∈ String, lpszVolumeMountPoint ∈ Array(0..255) inout) (r ∈ Option(winnt.HANDLE)) where nulfree(lpszRootPathName) && len(lpszVolumeMountPoint) <= 2^32-1 { host expr call FindFirstVolumeMountPointA(lpszRootPathName, lpszVolumeMountPoint, len(lpszVolumeMountPoint)) stdcall lib "kernel32" niche -1 }
+    pub fn FindNextVolumeMountPointA(hFindVolumeMountPoint ∈ winnt.HANDLE, lpszVolumeMountPoint ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where len(lpszVolumeMountPoint) <= 2^32-1 { host expr call FindNextVolumeMountPointA(hFindVolumeMountPoint, lpszVolumeMountPoint, len(lpszVolumeMountPoint)) stdcall lib "kernel32" }
+    pub fn FindVolumeMountPointClose(hFindVolumeMountPoint ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call FindVolumeMountPointClose stdcall lib "kernel32" }
+    pub fn SetVolumeMountPointA(lpszVolumeMountPoint ∈ String, lpszVolumeName ∈ String) (r ∈ minwindef.BOOL) where nulfree(lpszVolumeMountPoint) && nulfree(lpszVolumeName) { host expr call SetVolumeMountPointA stdcall lib "kernel32" }
+    pub fn DeleteVolumeMountPointA(lpszVolumeMountPoint ∈ String) (r ∈ minwindef.BOOL) where nulfree(lpszVolumeMountPoint) { host expr call DeleteVolumeMountPointA stdcall lib "kernel32" }
+    pub fn GetVolumeNameForVolumeMountPointA(lpszVolumeMountPoint ∈ String, lpszVolumeName ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where nulfree(lpszVolumeMountPoint) && len(lpszVolumeName) <= 2^32-1 { host expr call GetVolumeNameForVolumeMountPointA(lpszVolumeMountPoint, lpszVolumeName, len(lpszVolumeName)) stdcall lib "kernel32" }
+    pub fn GetVolumePathNameA(lpszFileName ∈ String, lpszVolumePathName ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where nulfree(lpszFileName) && len(lpszVolumePathName) <= 2^32-1 { host expr call GetVolumePathNameA(lpszFileName, lpszVolumePathName, len(lpszVolumePathName)) stdcall lib "kernel32" }
+    pub fn CreateActCtxA(pActCtx ∈ ACTCTXA) (r ∈ Option(winnt.HANDLE)) { host expr call CreateActCtxA(&pActCtx) stdcall lib "kernel32" niche -1 }
+    pub fn AddRefActCtx(hActCtx ∈ winnt.HANDLE) () { host stmt call AddRefActCtx stdcall lib "kernel32" }
+    pub fn ReleaseActCtx(hActCtx ∈ winnt.HANDLE) () { host stmt call ReleaseActCtx stdcall lib "kernel32" }
+    pub fn ZombifyActCtx(hActCtx ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call ZombifyActCtx stdcall lib "kernel32" }
+    pub fn ActivateActCtx(hActCtx ∈ Option(winnt.HANDLE)) (lpCookie ∈ basetsd.ULONG_PTR, r ∈ minwindef.BOOL) { host expr call ActivateActCtx(hActCtx, &lpCookie) stdcall lib "kernel32" }
+    pub fn DeactivateActCtx(dwFlags ∈ minwindef.DWORD, ulCookie ∈ basetsd.ULONG_PTR) (r ∈ minwindef.BOOL) { host expr call DeactivateActCtx stdcall lib "kernel32" }
+    pub fn FindActCtxSectionStringA(dwFlags ∈ minwindef.DWORD, ulSectionId ∈ minwindef.ULONG, lpStringToFind ∈ String) (ReturnedData ∈ ACTCTX_SECTION_KEYED_DATA, r ∈ minwindef.BOOL) where nulfree(lpStringToFind) { host expr call FindActCtxSectionStringA(dwFlags, NULL, ulSectionId, lpStringToFind, &ReturnedData) stdcall lib "kernel32" }
+    pub fn FindActCtxSectionGuid(dwFlags ∈ minwindef.DWORD, ulSectionId ∈ minwindef.ULONG, lpGuidToFind ∈ Option(ptr)) (ReturnedData ∈ ACTCTX_SECTION_KEYED_DATA, r ∈ minwindef.BOOL) { host expr call FindActCtxSectionGuid(dwFlags, NULL, ulSectionId, lpGuidToFind, &ReturnedData) stdcall lib "kernel32" }
+    pub fn FindActCtxSectionGuid_lpGuidToFind(dwFlags ∈ minwindef.DWORD, ulSectionId ∈ minwindef.ULONG, lpGuidToFind ∈ guiddef.GUID) (ReturnedData ∈ ACTCTX_SECTION_KEYED_DATA, r ∈ minwindef.BOOL) { host expr call FindActCtxSectionGuid(dwFlags, NULL, ulSectionId, &lpGuidToFind, &ReturnedData) stdcall lib "kernel32" }
+    pub fn QueryActCtxW(dwFlags ∈ minwindef.DWORD, hActCtx ∈ winnt.HANDLE, pvSubInstance ∈ Option(ptr), ulInfoClass ∈ minwindef.ULONG, pvBuffer ∈ Array(0..255) inout, cbBuffer ∈ basetsd.SIZE_T) (pcbWrittenOrRequired ∈ basetsd.SIZE_T, r ∈ minwindef.BOOL) where cbBuffer <= len(pvBuffer) { host expr call QueryActCtxW(dwFlags, hActCtx, pvSubInstance, ulInfoClass, pvBuffer, cbBuffer, &pcbWrittenOrRequired) stdcall lib "kernel32" }
+    pub fn WTSGetActiveConsoleSessionId() (r ∈ minwindef.DWORD) { host expr call WTSGetActiveConsoleSessionId stdcall lib "kernel32" }
+    pub fn GetActiveProcessorGroupCount() (r ∈ minwindef.WORD) { host expr call GetActiveProcessorGroupCount stdcall lib "kernel32" }
+    pub fn GetMaximumProcessorGroupCount() (r ∈ minwindef.WORD) { host expr call GetMaximumProcessorGroupCount stdcall lib "kernel32" }
+    pub fn GetActiveProcessorCount(GroupNumber ∈ minwindef.WORD) (r ∈ minwindef.DWORD) { host expr call GetActiveProcessorCount stdcall lib "kernel32" }
+    pub fn GetMaximumProcessorCount(GroupNumber ∈ minwindef.WORD) (r ∈ minwindef.DWORD) { host expr call GetMaximumProcessorCount stdcall lib "kernel32" }
+    pub fn GetNumaProcessorNode(Processor ∈ minwindef.UCHAR) (NodeNumber ∈ minwindef.UCHAR, r ∈ minwindef.BOOL) { host expr call GetNumaProcessorNode(Processor, &NodeNumber) stdcall lib "kernel32" }
+    pub fn GetNumaNodeNumberFromHandle(hFile ∈ winnt.HANDLE) (NodeNumber ∈ minwindef.USHORT, r ∈ minwindef.BOOL) { host expr call GetNumaNodeNumberFromHandle(hFile, &NodeNumber) stdcall lib "kernel32" }
+    pub fn GetNumaProcessorNodeEx(Processor ∈ winnt.PROCESSOR_NUMBER) (NodeNumber ∈ minwindef.USHORT, r ∈ minwindef.BOOL) { host expr call GetNumaProcessorNodeEx(&Processor, &NodeNumber) stdcall lib "kernel32" }
+    pub fn GetNumaNodeProcessorMask(Node ∈ minwindef.UCHAR) (ProcessorMask ∈ winnt.ULONGLONG, r ∈ minwindef.BOOL) { host expr call GetNumaNodeProcessorMask(Node, &ProcessorMask) stdcall lib "kernel32" }
+    pub fn GetNumaAvailableMemoryNode(Node ∈ minwindef.UCHAR) (AvailableBytes ∈ winnt.ULONGLONG, r ∈ minwindef.BOOL) { host expr call GetNumaAvailableMemoryNode(Node, &AvailableBytes) stdcall lib "kernel32" }
+    pub fn GetNumaAvailableMemoryNodeEx(Node ∈ minwindef.USHORT) (AvailableBytes ∈ winnt.ULONGLONG, r ∈ minwindef.BOOL) { host expr call GetNumaAvailableMemoryNodeEx(Node, &AvailableBytes) stdcall lib "kernel32" }
+    pub fn GetNumaProximityNode(ProximityId ∈ minwindef.ULONG) (NodeNumber ∈ minwindef.UCHAR, r ∈ minwindef.BOOL) { host expr call GetNumaProximityNode(ProximityId, &NodeNumber) stdcall lib "kernel32" }
+    pub fn UnregisterApplicationRecoveryCallback() (r ∈ winnt.HRESULT) { host expr call UnregisterApplicationRecoveryCallback stdcall lib "kernel32" }
+    pub fn RegisterApplicationRestart(pwzCommandline ∈ Option(ptr), dwFlags ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) { host expr call RegisterApplicationRestart stdcall lib "kernel32" }
+    pub fn UnregisterApplicationRestart() (r ∈ winnt.HRESULT) { host expr call UnregisterApplicationRestart stdcall lib "kernel32" }
+    pub fn GetApplicationRestartSettings(hProcess ∈ winnt.HANDLE, pwzCommandline ∈ Option(ptr), pcchSize ∈ minwindef.DWORD inout) (pdwFlags ∈ minwindef.DWORD, r ∈ winnt.HRESULT) { host expr call GetApplicationRestartSettings(hProcess, pwzCommandline, &pcchSize, &pdwFlags) stdcall lib "kernel32" }
+    pub fn ApplicationRecoveryInProgress() (pbCancelled ∈ minwindef.BOOL, r ∈ winnt.HRESULT) { host expr call ApplicationRecoveryInProgress(&pbCancelled) stdcall lib "kernel32" }
+    pub fn ApplicationRecoveryFinished(bSuccess ∈ minwindef.BOOL) () { host stmt call ApplicationRecoveryFinished stdcall lib "kernel32" }
+    pub fn GetFileInformationByHandleEx(hFile ∈ winnt.HANDLE, FileInformationClass ∈ minwinbase.FILE_INFO_BY_HANDLE_CLASS, lpFileInformation ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where len(lpFileInformation) <= 2^32-1 { host expr call GetFileInformationByHandleEx(hFile, FileInformationClass, lpFileInformation, len(lpFileInformation)) stdcall lib "kernel32" }
+    pub fn CreateSymbolicLinkA(lpSymlinkFileName ∈ String, lpTargetFileName ∈ String, dwFlags ∈ minwindef.DWORD) (r ∈ winnt.BOOLEAN) where nulfree(lpSymlinkFileName) && nulfree(lpTargetFileName) { host expr call CreateSymbolicLinkA stdcall lib "kernel32" }
+    pub fn CreateSymbolicLinkTransactedA(lpSymlinkFileName ∈ String, lpTargetFileName ∈ String, dwFlags ∈ minwindef.DWORD, hTransaction ∈ winnt.HANDLE) (r ∈ winnt.BOOLEAN) where nulfree(lpSymlinkFileName) && nulfree(lpTargetFileName) { host expr call CreateSymbolicLinkTransactedA stdcall lib "kernel32" }
+    pub fn GetEnabledXStateFeatures() (r ∈ basetsd.DWORD64) { host expr call GetEnabledXStateFeatures stdcall lib "kernel32" }
+    pub fn GetThreadEnabledXStateFeatures() (r ∈ basetsd.DWORD64) { host expr call GetThreadEnabledXStateFeatures stdcall lib "kernel32" }
+    pub fn EnableProcessOptionalXStateFeatures(Features ∈ basetsd.DWORD64) (r ∈ minwindef.BOOL) { host expr call EnableProcessOptionalXStateFeatures stdcall lib "kernel32" }
+    pub fn EnableThreadProfiling(ThreadHandle ∈ winnt.HANDLE, Flags ∈ minwindef.DWORD, HardwareCounters ∈ basetsd.DWORD64) (PerformanceDataHandle ∈ Option(winnt.HANDLE), r ∈ minwindef.DWORD) { host expr call EnableThreadProfiling(ThreadHandle, Flags, HardwareCounters, &PerformanceDataHandle) stdcall lib "kernel32" }
+    pub fn DisableThreadProfiling(PerformanceDataHandle ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call DisableThreadProfiling stdcall lib "kernel32" }
+    pub fn QueryThreadProfiling(ThreadHandle ∈ winnt.HANDLE) (Enabled ∈ winnt.BOOLEAN, r ∈ minwindef.DWORD) { host expr call QueryThreadProfiling(ThreadHandle, &Enabled) stdcall lib "kernel32" }
+    pub FILE_BEGIN = 0
+    pub FILE_CURRENT = 1
+    pub FILE_END = 2
+    pub WAIT_FAILED = 4294967295
+    pub WAIT_OBJECT_0 = 0
+    pub WAIT_ABANDONED = 128
+    pub WAIT_ABANDONED_0 = 128
+    pub WAIT_IO_COMPLETION = 192
+    pub FILE_FLAG_WRITE_THROUGH = 2147483648
+    pub FILE_FLAG_OVERLAPPED = 1073741824
+    pub FILE_FLAG_NO_BUFFERING = 536870912
+    pub FILE_FLAG_RANDOM_ACCESS = 268435456
+    pub FILE_FLAG_SEQUENTIAL_SCAN = 134217728
+    pub FILE_FLAG_DELETE_ON_CLOSE = 67108864
+    pub FILE_FLAG_BACKUP_SEMANTICS = 33554432
+    pub FILE_FLAG_POSIX_SEMANTICS = 16777216
+    pub FILE_FLAG_SESSION_AWARE = 8388608
+    pub FILE_FLAG_OPEN_REPARSE_POINT = 2097152
+    pub FILE_FLAG_OPEN_NO_RECALL = 1048576
+    pub FILE_FLAG_FIRST_PIPE_INSTANCE = 524288
+    pub FILE_FLAG_OPEN_REQUIRING_OPLOCK = 262144
+    pub FILE_FLAG_IGNORE_IMPERSONATED_DEVICEMAP = 131072
+    pub FILE_FLAG_DISALLOW_PATH_REDIRECTS = 65536
+    pub PROGRESS_CONTINUE = 0
+    pub PROGRESS_CANCEL = 1
+    pub PROGRESS_STOP = 2
+    pub PROGRESS_QUIET = 3
+    pub CALLBACK_CHUNK_FINISHED = 0
+    pub CALLBACK_STREAM_SWITCH = 1
+    pub COPY_FILE_FAIL_IF_EXISTS = 1
+    pub COPY_FILE_RESTARTABLE = 2
+    pub COPY_FILE_OPEN_SOURCE_FOR_WRITE = 4
+    pub COPY_FILE_ALLOW_DECRYPTED_DESTINATION = 8
+    pub COPY_FILE_COPY_SYMLINK = 2048
+    pub COPY_FILE_NO_BUFFERING = 4096
+    pub COPY_FILE_REQUEST_SECURITY_PRIVILEGES = 8192
+    pub COPY_FILE_RESUME_FROM_PAUSE = 16384
+    pub COPY_FILE_NO_OFFLOAD = 262144
+    pub COPY_FILE_IGNORE_EDP_BLOCK = 4194304
+    pub COPY_FILE_IGNORE_SOURCE_ENCRYPTION = 8388608
+    pub COPY_FILE_DONT_REQUEST_DEST_WRITE_DAC = 33554432
+    pub COPY_FILE_REQUEST_COMPRESSED_TRAFFIC = 268435456
+    pub COPY_FILE_OPEN_AND_COPY_REPARSE_POINT = 2097152
+    pub COPY_FILE_DIRECTORY = 128
+    pub COPY_FILE_SKIP_ALTERNATE_STREAMS = 32768
+    pub COPY_FILE_DISABLE_PRE_ALLOCATION = 67108864
+    pub COPY_FILE_ENABLE_LOW_FREE_SPACE_MODE = 134217728
+    pub COPY_FILE_ENABLE_SPARSE_COPY = 536870912
+    pub COPY_FILE_DISABLE_SPARSE_COPY = 2147483648
+    pub REPLACEFILE_WRITE_THROUGH = 1
+    pub REPLACEFILE_IGNORE_MERGE_ERRORS = 2
+    pub REPLACEFILE_IGNORE_ACL_ERRORS = 4
+    pub PIPE_ACCESS_INBOUND = 1
+    pub PIPE_ACCESS_OUTBOUND = 2
+    pub PIPE_ACCESS_DUPLEX = 3
+    pub PIPE_CLIENT_END = 0
+    pub PIPE_SERVER_END = 1
+    pub PIPE_WAIT = 0
+    pub PIPE_NOWAIT = 1
+    pub PIPE_READMODE_BYTE = 0
+    pub PIPE_READMODE_MESSAGE = 2
+    pub PIPE_TYPE_BYTE = 0
+    pub PIPE_TYPE_MESSAGE = 4
+    pub PIPE_ACCEPT_REMOTE_CLIENTS = 0
+    pub PIPE_REJECT_REMOTE_CLIENTS = 8
+    pub PIPE_UNLIMITED_INSTANCES = 255
+    pub SECURITY_ANONYMOUS = 0
+    pub SECURITY_IDENTIFICATION = 65536
+    pub SECURITY_IMPERSONATION = 131072
+    pub SECURITY_DELEGATION = 196608
+    pub SECURITY_CONTEXT_TRACKING = 262144
+    pub SECURITY_EFFECTIVE_ONLY = 524288
+    pub SECURITY_SQOS_PRESENT = 1048576
+    pub SECURITY_VALID_SQOS_FLAGS = 2031616
+    pub FAIL_FAST_GENERATE_EXCEPTION_ADDRESS = 1
+    pub FAIL_FAST_NO_HARD_ERROR_DLG = 2
+    pub SP_SERIALCOMM = 1
+    pub PST_UNSPECIFIED = 0
+    pub PST_RS232 = 1
+    pub PST_PARALLELPORT = 2
+    pub PST_RS422 = 3
+    pub PST_RS423 = 4
+    pub PST_RS449 = 5
+    pub PST_MODEM = 6
+    pub PST_FAX = 33
+    pub PST_SCANNER = 34
+    pub PST_NETWORK_BRIDGE = 256
+    pub PST_LAT = 257
+    pub PST_TCPIP_TELNET = 258
+    pub PST_X25 = 259
+    pub PCF_DTRDSR = 1
+    pub PCF_RTSCTS = 2
+    pub PCF_RLSD = 4
+    pub PCF_PARITY_CHECK = 8
+    pub PCF_XONXOFF = 16
+    pub PCF_SETXCHAR = 32
+    pub PCF_TOTALTIMEOUTS = 64
+    pub PCF_INTTIMEOUTS = 128
+    pub PCF_SPECIALCHARS = 256
+    pub PCF_16BITMODE = 512
+    pub SP_PARITY = 1
+    pub SP_BAUD = 2
+    pub SP_DATABITS = 4
+    pub SP_STOPBITS = 8
+    pub SP_HANDSHAKING = 16
+    pub SP_PARITY_CHECK = 32
+    pub SP_RLSD = 64
+    pub BAUD_075 = 1
+    pub BAUD_110 = 2
+    pub BAUD_134_5 = 4
+    pub BAUD_150 = 8
+    pub BAUD_300 = 16
+    pub BAUD_600 = 32
+    pub BAUD_1200 = 64
+    pub BAUD_1800 = 128
+    pub BAUD_2400 = 256
+    pub BAUD_4800 = 512
+    pub BAUD_7200 = 1024
+    pub BAUD_9600 = 2048
+    pub BAUD_14400 = 4096
+    pub BAUD_19200 = 8192
+    pub BAUD_38400 = 16384
+    pub BAUD_56K = 32768
+    pub BAUD_128K = 65536
+    pub BAUD_115200 = 131072
+    pub BAUD_57600 = 262144
+    pub BAUD_USER = 268435456
+    pub DATABITS_5 = 1
+    pub DATABITS_6 = 2
+    pub DATABITS_7 = 4
+    pub DATABITS_8 = 8
+    pub DATABITS_16 = 16
+    pub DATABITS_16X = 32
+    pub STOPBITS_10 = 1
+    pub STOPBITS_15 = 2
+    pub STOPBITS_20 = 4
+    pub PARITY_NONE = 256
+    pub PARITY_ODD = 512
+    pub PARITY_EVEN = 1024
+    pub PARITY_MARK = 2048
+    pub PARITY_SPACE = 4096
+    pub COMMPROP_INITIALIZED = 3879531822
+    pub DTR_CONTROL_DISABLE = 0
+    pub DTR_CONTROL_ENABLE = 1
+    pub DTR_CONTROL_HANDSHAKE = 2
+    pub RTS_CONTROL_DISABLE = 0
+    pub RTS_CONTROL_ENABLE = 1
+    pub RTS_CONTROL_HANDSHAKE = 2
+    pub RTS_CONTROL_TOGGLE = 3
+    pub GMEM_FIXED = 0
+    pub GMEM_MOVEABLE = 2
+    pub GMEM_NOCOMPACT = 16
+    pub GMEM_NODISCARD = 32
+    pub GMEM_ZEROINIT = 64
+    pub GMEM_MODIFY = 128
+    pub GMEM_DISCARDABLE = 256
+    pub GMEM_NOT_BANKED = 4096
+    pub GMEM_SHARE = 8192
+    pub GMEM_DDESHARE = 8192
+    pub GMEM_NOTIFY = 16384
+    pub GMEM_LOWER = 4096
+    pub GMEM_VALID_FLAGS = 32626
+    pub GMEM_INVALID_HANDLE = 32768
+    pub GHND = 66
+    pub GPTR = 64
+    pub GMEM_DISCARDED = 16384
+    pub GMEM_LOCKCOUNT = 255
+    pub DEBUG_PROCESS = 1
+    pub DEBUG_ONLY_THIS_PROCESS = 2
+    pub CREATE_SUSPENDED = 4
+    pub DETACHED_PROCESS = 8
+    pub CREATE_NEW_CONSOLE = 16
+    pub NORMAL_PRIORITY_CLASS = 32
+    pub IDLE_PRIORITY_CLASS = 64
+    pub HIGH_PRIORITY_CLASS = 128
+    pub REALTIME_PRIORITY_CLASS = 256
+    pub CREATE_NEW_PROCESS_GROUP = 512
+    pub CREATE_UNICODE_ENVIRONMENT = 1024
+    pub CREATE_SEPARATE_WOW_VDM = 2048
+    pub CREATE_SHARED_WOW_VDM = 4096
+    pub CREATE_FORCEDOS = 8192
+    pub BELOW_NORMAL_PRIORITY_CLASS = 16384
+    pub ABOVE_NORMAL_PRIORITY_CLASS = 32768
+    pub INHERIT_PARENT_AFFINITY = 65536
+    pub INHERIT_CALLER_PRIORITY = 131072
+    pub CREATE_PROTECTED_PROCESS = 262144
+    pub EXTENDED_STARTUPINFO_PRESENT = 524288
+    pub PROCESS_MODE_BACKGROUND_BEGIN = 1048576
+    pub PROCESS_MODE_BACKGROUND_END = 2097152
+    pub CREATE_SECURE_PROCESS = 4194304
+    pub CREATE_BREAKAWAY_FROM_JOB = 16777216
+    pub CREATE_PRESERVE_CODE_AUTHZ_LEVEL = 33554432
+    pub CREATE_DEFAULT_ERROR_MODE = 67108864
+    pub CREATE_NO_WINDOW = 134217728
+    pub PROFILE_USER = 268435456
+    pub PROFILE_KERNEL = 536870912
+    pub PROFILE_SERVER = 1073741824
+    pub CREATE_IGNORE_SYSTEM_DEFAULT = 2147483648
+    pub STACK_SIZE_PARAM_IS_A_RESERVATION = 65536
+    pub THREAD_PRIORITY_LOWEST = -2
+    pub THREAD_PRIORITY_BELOW_NORMAL = -1
+    pub THREAD_PRIORITY_NORMAL = 0
+    pub THREAD_PRIORITY_HIGHEST = 2
+    pub THREAD_PRIORITY_ABOVE_NORMAL = 1
+    pub THREAD_PRIORITY_ERROR_RETURN = 2147483647
+    pub THREAD_PRIORITY_TIME_CRITICAL = 15
+    pub THREAD_PRIORITY_IDLE = -15
+    pub THREAD_MODE_BACKGROUND_BEGIN = 65536
+    pub THREAD_MODE_BACKGROUND_END = 131072
+    pub VOLUME_NAME_DOS = 0
+    pub VOLUME_NAME_GUID = 1
+    pub VOLUME_NAME_NT = 2
+    pub VOLUME_NAME_NONE = 4
+    pub FILE_NAME_NORMALIZED = 0
+    pub FILE_NAME_OPENED = 8
+    pub DRIVE_UNKNOWN = 0
+    pub DRIVE_NO_ROOT_DIR = 1
+    pub DRIVE_REMOVABLE = 2
+    pub DRIVE_FIXED = 3
+    pub DRIVE_REMOTE = 4
+    pub DRIVE_CDROM = 5
+    pub DRIVE_RAMDISK = 6
+    pub FILE_TYPE_UNKNOWN = 0
+    pub FILE_TYPE_DISK = 1
+    pub FILE_TYPE_CHAR = 2
+    pub FILE_TYPE_PIPE = 3
+    pub FILE_TYPE_REMOTE = 32768
+    pub STD_INPUT_HANDLE = 4294967286
+    pub STD_OUTPUT_HANDLE = 4294967285
+    pub STD_ERROR_HANDLE = 4294967284
+    pub NOPARITY = 0
+    pub ODDPARITY = 1
+    pub EVENPARITY = 2
+    pub MARKPARITY = 3
+    pub SPACEPARITY = 4
+    pub ONESTOPBIT = 0
+    pub ONE5STOPBITS = 1
+    pub TWOSTOPBITS = 2
+    pub IGNORE = 0
+    pub INFINITE = 4294967295
+    pub CBR_110 = 110
+    pub CBR_300 = 300
+    pub CBR_600 = 600
+    pub CBR_1200 = 1200
+    pub CBR_2400 = 2400
+    pub CBR_4800 = 4800
+    pub CBR_9600 = 9600
+    pub CBR_14400 = 14400
+    pub CBR_19200 = 19200
+    pub CBR_38400 = 38400
+    pub CBR_56000 = 56000
+    pub CBR_57600 = 57600
+    pub CBR_115200 = 115200
+    pub CBR_128000 = 128000
+    pub CBR_256000 = 256000
+    pub CE_RXOVER = 1
+    pub CE_OVERRUN = 2
+    pub CE_RXPARITY = 4
+    pub CE_FRAME = 8
+    pub CE_BREAK = 16
+    pub CE_TXFULL = 256
+    pub CE_PTO = 512
+    pub CE_IOE = 1024
+    pub CE_DNS = 2048
+    pub CE_OOP = 4096
+    pub CE_MODE = 32768
+    pub IE_BADID = -1
+    pub IE_OPEN = -2
+    pub IE_NOPEN = -3
+    pub IE_MEMORY = -4
+    pub IE_DEFAULT = -5
+    pub IE_HARDWARE = -10
+    pub IE_BYTESIZE = -11
+    pub IE_BAUDRATE = -12
+    pub EV_RXCHAR = 1
+    pub EV_RXFLAG = 2
+    pub EV_TXEMPTY = 4
+    pub EV_CTS = 8
+    pub EV_DSR = 16
+    pub EV_RLSD = 32
+    pub EV_BREAK = 64
+    pub EV_ERR = 128
+    pub EV_RING = 256
+    pub EV_PERR = 512
+    pub EV_RX80FULL = 1024
+    pub EV_EVENT1 = 2048
+    pub EV_EVENT2 = 4096
+    pub SETXOFF = 1
+    pub SETXON = 2
+    pub SETRTS = 3
+    pub CLRRTS = 4
+    pub SETDTR = 5
+    pub CLRDTR = 6
+    pub RESETDEV = 7
+    pub SETBREAK = 8
+    pub CLRBREAK = 9
+    pub PURGE_TXABORT = 1
+    pub PURGE_RXABORT = 2
+    pub PURGE_TXCLEAR = 4
+    pub PURGE_RXCLEAR = 8
+    pub LPTx = 128
+    pub MS_CTS_ON = 16
+    pub MS_DSR_ON = 32
+    pub MS_RING_ON = 64
+    pub MS_RLSD_ON = 128
+    pub S_QUEUEEMPTY = 0
+    pub S_THRESHOLD = 1
+    pub S_ALLTHRESHOLD = 2
+    pub S_NORMAL = 0
+    pub S_LEGATO = 1
+    pub S_STACCATO = 2
+    pub S_PERIOD512 = 0
+    pub S_PERIOD1024 = 1
+    pub S_PERIOD2048 = 2
+    pub S_PERIODVOICE = 3
+    pub S_WHITE512 = 4
+    pub S_WHITE1024 = 5
+    pub S_WHITE2048 = 6
+    pub S_WHITEVOICE = 7
+    pub S_SERDVNA = -1
+    pub S_SEROFM = -2
+    pub S_SERMACT = -3
+    pub S_SERQFUL = -4
+    pub S_SERBDNT = -5
+    pub S_SERDLN = -6
+    pub S_SERDCC = -7
+    pub S_SERDTP = -8
+    pub S_SERDVL = -9
+    pub S_SERDMD = -10
+    pub S_SERDSH = -11
+    pub S_SERDPT = -12
+    pub S_SERDFQ = -13
+    pub S_SERDDR = -14
+    pub S_SERDSR = -15
+    pub S_SERDST = -16
+    pub NMPWAIT_WAIT_FOREVER = 4294967295
+    pub NMPWAIT_NOWAIT = 1
+    pub NMPWAIT_USE_DEFAULT_WAIT = 0
+    pub FS_CASE_IS_PRESERVED = 2
+    pub FS_CASE_SENSITIVE = 1
+    pub FS_UNICODE_STORED_ON_DISK = 4
+    pub FS_PERSISTENT_ACLS = 8
+    pub FS_VOL_IS_COMPRESSED = 32768
+    pub FS_FILE_COMPRESSION = 16
+    pub FS_FILE_ENCRYPTION = 131072
+    pub OF_READ = 0
+    pub OF_WRITE = 1
+    pub OF_READWRITE = 2
+    pub OF_SHARE_COMPAT = 0
+    pub OF_SHARE_EXCLUSIVE = 16
+    pub OF_SHARE_DENY_WRITE = 32
+    pub OF_SHARE_DENY_READ = 48
+    pub OF_SHARE_DENY_NONE = 64
+    pub OF_PARSE = 256
+    pub OF_DELETE = 512
+    pub OF_VERIFY = 1024
+    pub OF_CANCEL = 2048
+    pub OF_CREATE = 4096
+    pub OF_PROMPT = 8192
+    pub OF_EXIST = 16384
+    pub OF_REOPEN = 32768
+    pub OFS_MAXPATHNAME = 128
+    pub MAXINTATOM = 49152
+    pub INVALID_ATOM = 0
+    pub SCS_32BIT_BINARY = 0
+    pub SCS_DOS_BINARY = 1
+    pub SCS_WOW_BINARY = 2
+    pub SCS_PIF_BINARY = 3
+    pub SCS_POSIX_BINARY = 4
+    pub SCS_OS216_BINARY = 5
+    pub SCS_64BIT_BINARY = 6
+    pub FIBER_FLAG_FLOAT_SWITCH = 1
+    pub UMS_VERSION = 256
+    pub PROCESS_DEP_ENABLE = 1
+    pub PROCESS_DEP_DISABLE_ATL_THUNK_EMULATION = 2
+    pub FILE_SKIP_COMPLETION_PORT_ON_SUCCESS = 1
+    pub FILE_SKIP_SET_EVENT_ON_HANDLE = 2
+    pub SEM_FAILCRITICALERRORS = 1
+    pub SEM_NOGPFAULTERRORBOX = 2
+    pub SEM_NOALIGNMENTFAULTEXCEPT = 4
+    pub SEM_NOOPENFILEERRORBOX = 32768
+    pub CRITICAL_SECTION_NO_DEBUG_INFO = 16777216
+    pub HANDLE_FLAG_INHERIT = 1
+    pub HANDLE_FLAG_PROTECT_FROM_CLOSE = 2
+    pub HINSTANCE_ERROR = 32
+    pub GET_TAPE_MEDIA_INFORMATION = 0
+    pub GET_TAPE_DRIVE_INFORMATION = 1
+    pub SET_TAPE_MEDIA_INFORMATION = 0
+    pub SET_TAPE_DRIVE_INFORMATION = 1
+    pub FORMAT_MESSAGE_ALLOCATE_BUFFER = 256
+    pub FORMAT_MESSAGE_IGNORE_INSERTS = 512
+    pub FORMAT_MESSAGE_FROM_STRING = 1024
+    pub FORMAT_MESSAGE_FROM_HMODULE = 2048
+    pub FORMAT_MESSAGE_FROM_SYSTEM = 4096
+    pub FORMAT_MESSAGE_ARGUMENT_ARRAY = 8192
+    pub FORMAT_MESSAGE_MAX_WIDTH_MASK = 255
+    pub FILE_ENCRYPTABLE = 0
+    pub FILE_IS_ENCRYPTED = 1
+    pub FILE_SYSTEM_ATTR = 2
+    pub FILE_ROOT_DIR = 3
+    pub FILE_SYSTEM_DIR = 4
+    pub FILE_UNKNOWN = 5
+    pub FILE_SYSTEM_NOT_SUPPORT = 6
+    pub FILE_USER_DISALLOWED = 7
+    pub FILE_READ_ONLY = 8
+    pub FILE_DIR_DISALLOWED = 9
+    pub EFS_USE_RECOVERY_KEYS = 1
+    pub CREATE_FOR_IMPORT = 1
+    pub CREATE_FOR_DIR = 2
+    pub OVERWRITE_HIDDEN = 4
+    pub EFSRPC_SECURE_ONLY = 8
+    pub EFS_DROP_ALTERNATE_STREAMS = 16
+    pub BACKUP_INVALID = 0
+    pub BACKUP_DATA = 1
+    pub BACKUP_EA_DATA = 2
+    pub BACKUP_SECURITY_DATA = 3
+    pub BACKUP_ALTERNATE_DATA = 4
+    pub BACKUP_LINK = 5
+    pub BACKUP_PROPERTY_DATA = 6
+    pub BACKUP_OBJECT_ID = 7
+    pub BACKUP_REPARSE_DATA = 8
+    pub BACKUP_SPARSE_BLOCK = 9
+    pub BACKUP_TXFS_DATA = 10
+    pub BACKUP_GHOSTED_FILE_EXTENTS = 11
+    pub STREAM_NORMAL_ATTRIBUTE = 0
+    pub STREAM_MODIFIED_WHEN_READ = 1
+    pub STREAM_CONTAINS_SECURITY = 2
+    pub STREAM_CONTAINS_PROPERTIES = 4
+    pub STREAM_SPARSE_ATTRIBUTE = 8
+    pub STREAM_CONTAINS_GHOSTED_FILE_EXTENTS = 16
+    pub STARTF_USESHOWWINDOW = 1
+    pub STARTF_USESIZE = 2
+    pub STARTF_USEPOSITION = 4
+    pub STARTF_USECOUNTCHARS = 8
+    pub STARTF_USEFILLATTRIBUTE = 16
+    pub STARTF_RUNFULLSCREEN = 32
+    pub STARTF_FORCEONFEEDBACK = 64
+    pub STARTF_FORCEOFFFEEDBACK = 128
+    pub STARTF_USESTDHANDLES = 256
+    pub STARTF_USEHOTKEY = 512
+    pub STARTF_TITLEISLINKNAME = 2048
+    pub STARTF_TITLEISAPPID = 4096
+    pub STARTF_PREVENTPINNING = 8192
+    pub STARTF_UNTRUSTEDSOURCE = 32768
+    pub STARTF_HOLOGRAPHIC = 262144
+    pub SHUTDOWN_NORETRY = 1
+    pub PROTECTION_LEVEL_WINTCB_LIGHT = 0
+    pub PROTECTION_LEVEL_WINDOWS = 1
+    pub PROTECTION_LEVEL_WINDOWS_LIGHT = 2
+    pub PROTECTION_LEVEL_ANTIMALWARE_LIGHT = 3
+    pub PROTECTION_LEVEL_LSA_LIGHT = 4
+    pub PROTECTION_LEVEL_WINTCB = 5
+    pub PROTECTION_LEVEL_CODEGEN_LIGHT = 6
+    pub PROTECTION_LEVEL_AUTHENTICODE = 7
+    pub PROTECTION_LEVEL_PPL_APP = 8
+    pub PROTECTION_LEVEL_SAME = 4294967295
+    pub PROTECTION_LEVEL_NONE = 4294967294
+    pub PROCESS_NAME_NATIVE = 1
+    pub PROC_THREAD_ATTRIBUTE_NUMBER = 65535
+    pub PROC_THREAD_ATTRIBUTE_THREAD = 65536
+    pub PROC_THREAD_ATTRIBUTE_INPUT = 131072
+    pub PROC_THREAD_ATTRIBUTE_ADDITIVE = 262144
+    pub PROC_THREAD_ATTRIBUTE_PARENT_PROCESS = 131072
+    pub PROC_THREAD_ATTRIBUTE_HANDLE_LIST = 131074
+    pub PROC_THREAD_ATTRIBUTE_GROUP_AFFINITY = 196611
+    pub PROC_THREAD_ATTRIBUTE_PREFERRED_NODE = 131076
+    pub PROC_THREAD_ATTRIBUTE_IDEAL_PROCESSOR = 196613
+    pub PROC_THREAD_ATTRIBUTE_UMS_THREAD = 196614
+    pub PROC_THREAD_ATTRIBUTE_MITIGATION_POLICY = 131079
+    pub PROC_THREAD_ATTRIBUTE_SECURITY_CAPABILITIES = 131081
+    pub PROC_THREAD_ATTRIBUTE_PROTECTION_LEVEL = 131083
+    pub PROC_THREAD_ATTRIBUTE_PSEUDOCONSOLE = 131094
+    pub PROC_THREAD_ATTRIBUTE_MACHINE_TYPE = 131097
+    pub PROC_THREAD_ATTRIBUTE_ENABLE_OPTIONAL_XSTATE_FEATURES = 196635
+    pub PROC_THREAD_ATTRIBUTE_SVE_VECTOR_LENGTH = 131102
+    pub PROC_THREAD_ATTRIBUTE_CONTAINMENT_CONFIGURATION = 131105
+    pub PROC_THREAD_ATTRIBUTE_ISOLATION_CONFIGURATION = 131108
+    pub PROC_THREAD_ATTRIBUTE_SECURITY_ENVIRONMENT = 131107
+    pub PROCESS_CREATION_DESKTOP_APP_IDENTITY_ENABLE = 1
+    pub PROCESS_CREATION_DESKTOP_APP_IDENTITY_DISABLE = 2
+    pub PROC_THREAD_ATTRIBUTE_DESKTOP_APP_IDENTITY_POLICY = 131106
+    pub PROCESS_CREATION_MITIGATION_POLICY_DEP_ENABLE = 1
+    pub PROCESS_CREATION_MITIGATION_POLICY_DEP_ATL_THUNK_ENABLE = 2
+    pub PROCESS_CREATION_MITIGATION_POLICY_SEHOP_ENABLE = 4
+    pub PROCESS_CREATION_MITIGATION_POLICY_FORCE_RELOCATE_IMAGES_MASK = 768
+    pub PROCESS_CREATION_MITIGATION_POLICY_FORCE_RELOCATE_IMAGES_DEFER = 0
+    pub PROCESS_CREATION_MITIGATION_POLICY_FORCE_RELOCATE_IMAGES_ALWAYS_ON = 256
+    pub PROCESS_CREATION_MITIGATION_POLICY_FORCE_RELOCATE_IMAGES_ALWAYS_OFF = 512
+    pub PROCESS_CREATION_MITIGATION_POLICY_FORCE_RELOCATE_IMAGES_ALWAYS_ON_REQ_RELOCS = 768
+    pub PROCESS_CREATION_MITIGATION_POLICY_HEAP_TERMINATE_MASK = 12288
+    pub PROCESS_CREATION_MITIGATION_POLICY_HEAP_TERMINATE_DEFER = 0
+    pub PROCESS_CREATION_MITIGATION_POLICY_HEAP_TERMINATE_ALWAYS_ON = 4096
+    pub PROCESS_CREATION_MITIGATION_POLICY_HEAP_TERMINATE_ALWAYS_OFF = 8192
+    pub PROCESS_CREATION_MITIGATION_POLICY_HEAP_TERMINATE_RESERVED = 12288
+    pub PROCESS_CREATION_MITIGATION_POLICY_BOTTOM_UP_ASLR_MASK = 196608
+    pub PROCESS_CREATION_MITIGATION_POLICY_BOTTOM_UP_ASLR_DEFER = 0
+    pub PROCESS_CREATION_MITIGATION_POLICY_BOTTOM_UP_ASLR_ALWAYS_ON = 65536
+    pub PROCESS_CREATION_MITIGATION_POLICY_BOTTOM_UP_ASLR_ALWAYS_OFF = 131072
+    pub PROCESS_CREATION_MITIGATION_POLICY_BOTTOM_UP_ASLR_RESERVED = 196608
+    pub PROCESS_CREATION_MITIGATION_POLICY_HIGH_ENTROPY_ASLR_MASK = 3145728
+    pub PROCESS_CREATION_MITIGATION_POLICY_HIGH_ENTROPY_ASLR_DEFER = 0
+    pub PROCESS_CREATION_MITIGATION_POLICY_HIGH_ENTROPY_ASLR_ALWAYS_ON = 1048576
+    pub PROCESS_CREATION_MITIGATION_POLICY_HIGH_ENTROPY_ASLR_ALWAYS_OFF = 2097152
+    pub PROCESS_CREATION_MITIGATION_POLICY_HIGH_ENTROPY_ASLR_RESERVED = 3145728
+    pub PROCESS_CREATION_MITIGATION_POLICY_STRICT_HANDLE_CHECKS_MASK = 50331648
+    pub PROCESS_CREATION_MITIGATION_POLICY_STRICT_HANDLE_CHECKS_DEFER = 0
+    pub PROCESS_CREATION_MITIGATION_POLICY_STRICT_HANDLE_CHECKS_ALWAYS_ON = 16777216
+    pub PROCESS_CREATION_MITIGATION_POLICY_STRICT_HANDLE_CHECKS_ALWAYS_OFF = 33554432
+    pub PROCESS_CREATION_MITIGATION_POLICY_STRICT_HANDLE_CHECKS_RESERVED = 50331648
+    pub PROCESS_CREATION_MITIGATION_POLICY_WIN32K_SYSTEM_CALL_DISABLE_MASK = 805306368
+    pub PROCESS_CREATION_MITIGATION_POLICY_WIN32K_SYSTEM_CALL_DISABLE_DEFER = 0
+    pub PROCESS_CREATION_MITIGATION_POLICY_WIN32K_SYSTEM_CALL_DISABLE_ALWAYS_ON = 268435456
+    pub PROCESS_CREATION_MITIGATION_POLICY_WIN32K_SYSTEM_CALL_DISABLE_ALWAYS_OFF = 536870912
+    pub PROCESS_CREATION_MITIGATION_POLICY_WIN32K_SYSTEM_CALL_DISABLE_RESERVED = 805306368
+    pub PROCESS_CREATION_MITIGATION_POLICY_EXTENSION_POINT_DISABLE_MASK = 12884901888
+    pub PROCESS_CREATION_MITIGATION_POLICY_EXTENSION_POINT_DISABLE_DEFER = 0
+    pub PROCESS_CREATION_MITIGATION_POLICY_EXTENSION_POINT_DISABLE_ALWAYS_ON = 4294967296
+    pub PROCESS_CREATION_MITIGATION_POLICY_EXTENSION_POINT_DISABLE_ALWAYS_OFF = 8589934592
+    pub PROCESS_CREATION_MITIGATION_POLICY_EXTENSION_POINT_DISABLE_RESERVED = 12884901888
+    pub PROCESS_CREATION_MITIGATION_POLICY_PROHIBIT_DYNAMIC_CODE_MASK = 206158430208
+    pub PROCESS_CREATION_MITIGATION_POLICY_PROHIBIT_DYNAMIC_CODE_DEFER = 0
+    pub PROCESS_CREATION_MITIGATION_POLICY_PROHIBIT_DYNAMIC_CODE_ALWAYS_ON = 68719476736
+    pub PROCESS_CREATION_MITIGATION_POLICY_PROHIBIT_DYNAMIC_CODE_ALWAYS_OFF = 137438953472
+    pub PROCESS_CREATION_MITIGATION_POLICY_PROHIBIT_DYNAMIC_CODE_ALWAYS_ON_ALLOW_OPT_OUT = 206158430208
+    pub PROCESS_CREATION_MITIGATION_POLICY_CONTROL_FLOW_GUARD_MASK = 3298534883328
+    pub PROCESS_CREATION_MITIGATION_POLICY_CONTROL_FLOW_GUARD_DEFER = 0
+    pub PROCESS_CREATION_MITIGATION_POLICY_CONTROL_FLOW_GUARD_ALWAYS_ON = 1099511627776
+    pub PROCESS_CREATION_MITIGATION_POLICY_CONTROL_FLOW_GUARD_ALWAYS_OFF = 2199023255552
+    pub PROCESS_CREATION_MITIGATION_POLICY_CONTROL_FLOW_GUARD_EXPORT_SUPPRESSION = 3298534883328
+    pub PROCESS_CREATION_MITIGATION_POLICY_BLOCK_NON_MICROSOFT_BINARIES_MASK = 52776558133248
+    pub PROCESS_CREATION_MITIGATION_POLICY_BLOCK_NON_MICROSOFT_BINARIES_DEFER = 0
+    pub PROCESS_CREATION_MITIGATION_POLICY_BLOCK_NON_MICROSOFT_BINARIES_ALWAYS_ON = 17592186044416
+    pub PROCESS_CREATION_MITIGATION_POLICY_BLOCK_NON_MICROSOFT_BINARIES_ALWAYS_OFF = 35184372088832
+    pub PROCESS_CREATION_MITIGATION_POLICY_BLOCK_NON_MICROSOFT_BINARIES_ALLOW_STORE = 52776558133248
+    pub PROCESS_CREATION_MITIGATION_POLICY_FONT_DISABLE_MASK = 844424930131968
+    pub PROCESS_CREATION_MITIGATION_POLICY_FONT_DISABLE_DEFER = 0
+    pub PROCESS_CREATION_MITIGATION_POLICY_FONT_DISABLE_ALWAYS_ON = 281474976710656
+    pub PROCESS_CREATION_MITIGATION_POLICY_FONT_DISABLE_ALWAYS_OFF = 562949953421312
+    pub PROCESS_CREATION_MITIGATION_POLICY_AUDIT_NONSYSTEM_FONTS = 844424930131968
+    pub PROCESS_CREATION_MITIGATION_POLICY_IMAGE_LOAD_NO_REMOTE_MASK = 13510798882111488
+    pub PROCESS_CREATION_MITIGATION_POLICY_IMAGE_LOAD_NO_REMOTE_DEFER = 0
+    pub PROCESS_CREATION_MITIGATION_POLICY_IMAGE_LOAD_NO_REMOTE_ALWAYS_ON = 4503599627370496
+    pub PROCESS_CREATION_MITIGATION_POLICY_IMAGE_LOAD_NO_REMOTE_ALWAYS_OFF = 9007199254740992
+    pub PROCESS_CREATION_MITIGATION_POLICY_IMAGE_LOAD_NO_REMOTE_RESERVED = 13510798882111488
+    pub PROCESS_CREATION_MITIGATION_POLICY_IMAGE_LOAD_NO_LOW_LABEL_MASK = 216172782113783808
+    pub PROCESS_CREATION_MITIGATION_POLICY_IMAGE_LOAD_NO_LOW_LABEL_DEFER = 0
+    pub PROCESS_CREATION_MITIGATION_POLICY_IMAGE_LOAD_NO_LOW_LABEL_ALWAYS_ON = 72057594037927936
+    pub PROCESS_CREATION_MITIGATION_POLICY_IMAGE_LOAD_NO_LOW_LABEL_ALWAYS_OFF = 144115188075855872
+    pub PROCESS_CREATION_MITIGATION_POLICY_IMAGE_LOAD_NO_LOW_LABEL_RESERVED = 216172782113783808
+    pub PROCESS_CREATION_MITIGATION_POLICY_IMAGE_LOAD_PREFER_SYSTEM32_MASK = 3458764513820540928
+    pub PROCESS_CREATION_MITIGATION_POLICY_IMAGE_LOAD_PREFER_SYSTEM32_DEFER = 0
+    pub PROCESS_CREATION_MITIGATION_POLICY_IMAGE_LOAD_PREFER_SYSTEM32_ALWAYS_ON = 1152921504606846976
+    pub PROCESS_CREATION_MITIGATION_POLICY_IMAGE_LOAD_PREFER_SYSTEM32_ALWAYS_OFF = 2305843009213693952
+    pub PROCESS_CREATION_MITIGATION_POLICY_IMAGE_LOAD_PREFER_SYSTEM32_RESERVED = 3458764513820540928
+    pub PROCESS_CREATION_MITIGATION_POLICY2_LOADER_INTEGRITY_CONTINUITY_MASK = 48
+    pub PROCESS_CREATION_MITIGATION_POLICY2_LOADER_INTEGRITY_CONTINUITY_DEFER = 0
+    pub PROCESS_CREATION_MITIGATION_POLICY2_LOADER_INTEGRITY_CONTINUITY_ALWAYS_ON = 16
+    pub PROCESS_CREATION_MITIGATION_POLICY2_LOADER_INTEGRITY_CONTINUITY_ALWAYS_OFF = 32
+    pub PROCESS_CREATION_MITIGATION_POLICY2_LOADER_INTEGRITY_CONTINUITY_AUDIT = 48
+    pub PROCESS_CREATION_MITIGATION_POLICY2_STRICT_CONTROL_FLOW_GUARD_MASK = 768
+    pub PROCESS_CREATION_MITIGATION_POLICY2_STRICT_CONTROL_FLOW_GUARD_DEFER = 0
+    pub PROCESS_CREATION_MITIGATION_POLICY2_STRICT_CONTROL_FLOW_GUARD_ALWAYS_ON = 256
+    pub PROCESS_CREATION_MITIGATION_POLICY2_STRICT_CONTROL_FLOW_GUARD_ALWAYS_OFF = 512
+    pub PROCESS_CREATION_MITIGATION_POLICY2_STRICT_CONTROL_FLOW_GUARD_RESERVED = 768
+    pub PROCESS_CREATION_MITIGATION_POLICY2_MODULE_TAMPERING_PROTECTION_MASK = 12288
+    pub PROCESS_CREATION_MITIGATION_POLICY2_MODULE_TAMPERING_PROTECTION_DEFER = 0
+    pub PROCESS_CREATION_MITIGATION_POLICY2_MODULE_TAMPERING_PROTECTION_ALWAYS_ON = 4096
+    pub PROCESS_CREATION_MITIGATION_POLICY2_MODULE_TAMPERING_PROTECTION_ALWAYS_OFF = 8192
+    pub PROCESS_CREATION_MITIGATION_POLICY2_MODULE_TAMPERING_PROTECTION_NOINHERIT = 12288
+    pub PROCESS_CREATION_MITIGATION_POLICY2_RESTRICT_INDIRECT_BRANCH_PREDICTION_MASK = 196608
+    pub PROCESS_CREATION_MITIGATION_POLICY2_RESTRICT_INDIRECT_BRANCH_PREDICTION_DEFER = 0
+    pub PROCESS_CREATION_MITIGATION_POLICY2_RESTRICT_INDIRECT_BRANCH_PREDICTION_ALWAYS_ON = 65536
+    pub PROCESS_CREATION_MITIGATION_POLICY2_RESTRICT_INDIRECT_BRANCH_PREDICTION_ALWAYS_OFF = 131072
+    pub PROCESS_CREATION_MITIGATION_POLICY2_RESTRICT_INDIRECT_BRANCH_PREDICTION_RESERVED = 196608
+    pub PROCESS_CREATION_MITIGATION_POLICY2_ALLOW_DOWNGRADE_DYNAMIC_CODE_POLICY_MASK = 3145728
+    pub PROCESS_CREATION_MITIGATION_POLICY2_ALLOW_DOWNGRADE_DYNAMIC_CODE_POLICY_DEFER = 0
+    pub PROCESS_CREATION_MITIGATION_POLICY2_ALLOW_DOWNGRADE_DYNAMIC_CODE_POLICY_ALWAYS_ON = 1048576
+    pub PROCESS_CREATION_MITIGATION_POLICY2_ALLOW_DOWNGRADE_DYNAMIC_CODE_POLICY_ALWAYS_OFF = 2097152
+    pub PROCESS_CREATION_MITIGATION_POLICY2_ALLOW_DOWNGRADE_DYNAMIC_CODE_POLICY_RESERVED = 3145728
+    pub PROCESS_CREATION_MITIGATION_POLICY2_SPECULATIVE_STORE_BYPASS_DISABLE_MASK = 50331648
+    pub PROCESS_CREATION_MITIGATION_POLICY2_SPECULATIVE_STORE_BYPASS_DISABLE_DEFER = 0
+    pub PROCESS_CREATION_MITIGATION_POLICY2_SPECULATIVE_STORE_BYPASS_DISABLE_ALWAYS_ON = 16777216
+    pub PROCESS_CREATION_MITIGATION_POLICY2_SPECULATIVE_STORE_BYPASS_DISABLE_ALWAYS_OFF = 33554432
+    pub PROCESS_CREATION_MITIGATION_POLICY2_SPECULATIVE_STORE_BYPASS_DISABLE_RESERVED = 50331648
+    pub PROCESS_CREATION_MITIGATION_POLICY2_CET_USER_SHADOW_STACKS_MASK = 805306368
+    pub PROCESS_CREATION_MITIGATION_POLICY2_CET_USER_SHADOW_STACKS_DEFER = 0
+    pub PROCESS_CREATION_MITIGATION_POLICY2_CET_USER_SHADOW_STACKS_ALWAYS_ON = 268435456
+    pub PROCESS_CREATION_MITIGATION_POLICY2_CET_USER_SHADOW_STACKS_ALWAYS_OFF = 536870912
+    pub PROCESS_CREATION_MITIGATION_POLICY2_CET_USER_SHADOW_STACKS_STRICT_MODE = 805306368
+    pub PROCESS_CREATION_MITIGATION_POLICY2_USER_CET_SET_CONTEXT_IP_VALIDATION_MASK = 12884901888
+    pub PROCESS_CREATION_MITIGATION_POLICY2_USER_CET_SET_CONTEXT_IP_VALIDATION_DEFER = 0
+    pub PROCESS_CREATION_MITIGATION_POLICY2_USER_CET_SET_CONTEXT_IP_VALIDATION_ALWAYS_ON = 4294967296
+    pub PROCESS_CREATION_MITIGATION_POLICY2_USER_CET_SET_CONTEXT_IP_VALIDATION_ALWAYS_OFF = 8589934592
+    pub PROCESS_CREATION_MITIGATION_POLICY2_USER_CET_SET_CONTEXT_IP_VALIDATION_RELAXED_MODE = 12884901888
+    pub PROCESS_CREATION_MITIGATION_POLICY2_BLOCK_NON_CET_BINARIES_MASK = 206158430208
+    pub PROCESS_CREATION_MITIGATION_POLICY2_BLOCK_NON_CET_BINARIES_DEFER = 0
+    pub PROCESS_CREATION_MITIGATION_POLICY2_BLOCK_NON_CET_BINARIES_ALWAYS_ON = 68719476736
+    pub PROCESS_CREATION_MITIGATION_POLICY2_BLOCK_NON_CET_BINARIES_ALWAYS_OFF = 137438953472
+    pub PROCESS_CREATION_MITIGATION_POLICY2_BLOCK_NON_CET_BINARIES_NON_EHCONT = 206158430208
+    pub PROCESS_CREATION_MITIGATION_POLICY2_XTENDED_CONTROL_FLOW_GUARD_MASK = 3298534883328
+    pub PROCESS_CREATION_MITIGATION_POLICY2_XTENDED_CONTROL_FLOW_GUARD_DEFER = 0
+    pub PROCESS_CREATION_MITIGATION_POLICY2_XTENDED_CONTROL_FLOW_GUARD_ALWAYS_ON = 1099511627776
+    pub PROCESS_CREATION_MITIGATION_POLICY2_XTENDED_CONTROL_FLOW_GUARD_ALWAYS_OFF = 2199023255552
+    pub PROCESS_CREATION_MITIGATION_POLICY2_XTENDED_CONTROL_FLOW_GUARD_RESERVED = 3298534883328
+    pub PROCESS_CREATION_MITIGATION_POLICY2_POINTER_AUTH_USER_IP_MASK = 52776558133248
+    pub PROCESS_CREATION_MITIGATION_POLICY2_POINTER_AUTH_USER_IP_DEFER = 0
+    pub PROCESS_CREATION_MITIGATION_POLICY2_POINTER_AUTH_USER_IP_ALWAYS_ON = 17592186044416
+    pub PROCESS_CREATION_MITIGATION_POLICY2_POINTER_AUTH_USER_IP_ALWAYS_OFF = 35184372088832
+    pub PROCESS_CREATION_MITIGATION_POLICY2_POINTER_AUTH_USER_IP_RESERVED = 52776558133248
+    pub PROCESS_CREATION_MITIGATION_POLICY2_CET_DYNAMIC_APIS_OUT_OF_PROC_ONLY_MASK = 844424930131968
+    pub PROCESS_CREATION_MITIGATION_POLICY2_CET_DYNAMIC_APIS_OUT_OF_PROC_ONLY_DEFER = 0
+    pub PROCESS_CREATION_MITIGATION_POLICY2_CET_DYNAMIC_APIS_OUT_OF_PROC_ONLY_ALWAYS_ON = 281474976710656
+    pub PROCESS_CREATION_MITIGATION_POLICY2_CET_DYNAMIC_APIS_OUT_OF_PROC_ONLY_ALWAYS_OFF = 562949953421312
+    pub PROCESS_CREATION_MITIGATION_POLICY2_CET_DYNAMIC_APIS_OUT_OF_PROC_ONLY_RESERVED = 844424930131968
+    pub PROCESS_CREATION_MITIGATION_POLICY2_RESTRICT_CORE_SHARING_MASK = 13510798882111488
+    pub PROCESS_CREATION_MITIGATION_POLICY2_RESTRICT_CORE_SHARING_DEFER = 0
+    pub PROCESS_CREATION_MITIGATION_POLICY2_RESTRICT_CORE_SHARING_ALWAYS_ON = 4503599627370496
+    pub PROCESS_CREATION_MITIGATION_POLICY2_RESTRICT_CORE_SHARING_ALWAYS_OFF = 9007199254740992
+    pub PROCESS_CREATION_MITIGATION_POLICY2_RESTRICT_CORE_SHARING_RESERVED = 13510798882111488
+    pub PROCESS_CREATION_MITIGATION_POLICY2_FSCTL_SYSTEM_CALL_DISABLE_MASK = 216172782113783808
+    pub PROCESS_CREATION_MITIGATION_POLICY2_FSCTL_SYSTEM_CALL_DISABLE_DEFER = 0
+    pub PROCESS_CREATION_MITIGATION_POLICY2_FSCTL_SYSTEM_CALL_DISABLE_ALWAYS_ON = 72057594037927936
+    pub PROCESS_CREATION_MITIGATION_POLICY2_FSCTL_SYSTEM_CALL_DISABLE_ALWAYS_OFF = 144115188075855872
+    pub PROCESS_CREATION_MITIGATION_POLICY2_FSCTL_SYSTEM_CALL_DISABLE_RESERVED = 216172782113783808
+    pub PROC_THREAD_ATTRIBUTE_JOB_LIST = 131085
+    pub PROCESS_CREATION_CHILD_PROCESS_RESTRICTED = 1
+    pub PROCESS_CREATION_CHILD_PROCESS_OVERRIDE = 2
+    pub PROCESS_CREATION_CHILD_PROCESS_RESTRICTED_UNLESS_SECURE = 4
+    pub PROC_THREAD_ATTRIBUTE_CHILD_PROCESS_POLICY = 131086
+    pub PROCESS_CREATION_ALL_APPLICATION_PACKAGES_OPT_OUT = 1
+    pub PROC_THREAD_ATTRIBUTE_ALL_APPLICATION_PACKAGES_POLICY = 131087
+    pub PROC_THREAD_ATTRIBUTE_WIN32K_FILTER = 131088
+    pub PROCESS_CREATION_DESKTOP_APP_BREAKAWAY_ENABLE_PROCESS_TREE = 1
+    pub PROCESS_CREATION_DESKTOP_APP_BREAKAWAY_DISABLE_PROCESS_TREE = 2
+    pub PROCESS_CREATION_DESKTOP_APP_BREAKAWAY_OVERRIDE = 4
+    pub PROCESS_CREATION_DESKTOP_APP_TRUSTED_LAUNCH_ALLOW_WINDOWS_HOST = 8
+    pub PROC_THREAD_ATTRIBUTE_DESKTOP_APP_POLICY = 131090
+    pub PROC_THREAD_ATTRIBUTE_MITIGATION_AUDIT_POLICY = 131096
+    pub PROC_THREAD_ATTRIBUTE_COMPONENT_FILTER = 131098
+    pub PROCESS_CREATION_MITIGATION_AUDIT_POLICY2_CET_USER_SHADOW_STACKS_MASK = 805306368
+    pub PROCESS_CREATION_MITIGATION_AUDIT_POLICY2_CET_USER_SHADOW_STACKS_DEFER = 0
+    pub PROCESS_CREATION_MITIGATION_AUDIT_POLICY2_CET_USER_SHADOW_STACKS_ALWAYS_ON = 268435456
+    pub PROCESS_CREATION_MITIGATION_AUDIT_POLICY2_CET_USER_SHADOW_STACKS_ALWAYS_OFF = 536870912
+    pub PROCESS_CREATION_MITIGATION_AUDIT_POLICY2_CET_USER_SHADOW_STACKS_RESERVED = 805306368
+    pub PROCESS_CREATION_MITIGATION_AUDIT_POLICY2_USER_CET_SET_CONTEXT_IP_VALIDATION_MASK = 12884901888
+    pub PROCESS_CREATION_MITIGATION_AUDIT_POLICY2_USER_CET_SET_CONTEXT_IP_VALIDATION_DEFER = 0
+    pub PROCESS_CREATION_MITIGATION_AUDIT_POLICY2_USER_CET_SET_CONTEXT_IP_VALIDATION_ALWAYS_ON = 4294967296
+    pub PROCESS_CREATION_MITIGATION_AUDIT_POLICY2_USER_CET_SET_CONTEXT_IP_VALIDATION_ALWAYS_OFF = 8589934592
+    pub PROCESS_CREATION_MITIGATION_AUDIT_POLICY2_USER_CET_SET_CONTEXT_IP_VALIDATION_RESERVED = 12884901888
+    pub PROCESS_CREATION_MITIGATION_AUDIT_POLICY2_BLOCK_NON_CET_BINARIES_MASK = 206158430208
+    pub PROCESS_CREATION_MITIGATION_AUDIT_POLICY2_BLOCK_NON_CET_BINARIES_DEFER = 0
+    pub PROCESS_CREATION_MITIGATION_AUDIT_POLICY2_BLOCK_NON_CET_BINARIES_ALWAYS_ON = 68719476736
+    pub PROCESS_CREATION_MITIGATION_AUDIT_POLICY2_BLOCK_NON_CET_BINARIES_ALWAYS_OFF = 137438953472
+    pub PROCESS_CREATION_MITIGATION_AUDIT_POLICY2_BLOCK_NON_CET_BINARIES_RESERVED = 206158430208
+    pub PROCESS_CREATION_MITIGATION_AUDIT_POLICY2_XTENDED_CONTROL_FLOW_GUARD_MASK = 3298534883328
+    pub PROCESS_CREATION_MITIGATION_AUDIT_POLICY2_XTENDED_CONTROL_FLOW_GUARD_DEFER = 0
+    pub PROCESS_CREATION_MITIGATION_AUDIT_POLICY2_XTENDED_CONTROL_FLOW_GUARD_ALWAYS_ON = 1099511627776
+    pub PROCESS_CREATION_MITIGATION_AUDIT_POLICY2_XTENDED_CONTROL_FLOW_GUARD_ALWAYS_OFF = 2199023255552
+    pub PROCESS_CREATION_MITIGATION_AUDIT_POLICY2_XTENDED_CONTROL_FLOW_GUARD_RESERVED = 3298534883328
+    pub PROC_THREAD_ATTRIBUTE_TRUSTED_APP = 131101
+    pub ATOM_FLAG_GLOBAL = 2
+    pub BASE_SEARCH_PATH_ENABLE_SAFE_SEARCHMODE = 1
+    pub BASE_SEARCH_PATH_DISABLE_SAFE_SEARCHMODE = 65536
+    pub BASE_SEARCH_PATH_PERMANENT = 32768
+    pub BASE_SEARCH_PATH_INVALID_FLAGS = -98306
+    pub DDD_RAW_TARGET_PATH = 1
+    pub DDD_REMOVE_DEFINITION = 2
+    pub DDD_EXACT_MATCH_ON_REMOVE = 4
+    pub DDD_NO_BROADCAST_SYSTEM = 8
+    pub DDD_LUID_BROADCAST_DRIVE = 16
+    pub COPYFILE2_MESSAGE_COPY_OFFLOAD = 1
+    pub COPYFILE2_IO_CYCLE_SIZE_MIN = 4096
+    pub COPYFILE2_IO_CYCLE_SIZE_MAX = 1073741824
+    pub COPYFILE2_IO_RATE_MIN = 512
+    pub COPY_FILE2_V2_DONT_COPY_JUNCTIONS = 1
+    pub COPY_FILE2_V2_DISABLE_BLOCK_CLONING = 2
+    pub COPY_FILE2_V2_VALID_FLAGS = 3
+    pub MOVEFILE_REPLACE_EXISTING = 1
+    pub MOVEFILE_COPY_ALLOWED = 2
+    pub MOVEFILE_DELAY_UNTIL_REBOOT = 4
+    pub MOVEFILE_WRITE_THROUGH = 8
+    pub MOVEFILE_CREATE_HARDLINK = 16
+    pub MOVEFILE_FAIL_IF_NOT_TRACKABLE = 32
+    pub EVENTLOG_FULL_INFO = 0
+    pub OPERATION_API_VERSION = 1
+    pub OPERATION_START_TRACE_CURRENT_THREAD = 1
+    pub OPERATION_END_DISCARD = 1
+    pub MAX_COMPUTERNAME_LENGTH = 15
+    pub LOGON32_LOGON_INTERACTIVE = 2
+    pub LOGON32_LOGON_NETWORK = 3
+    pub LOGON32_LOGON_BATCH = 4
+    pub LOGON32_LOGON_SERVICE = 5
+    pub LOGON32_LOGON_UNLOCK = 7
+    pub LOGON32_LOGON_NETWORK_CLEARTEXT = 8
+    pub LOGON32_LOGON_NEW_CREDENTIALS = 9
+    pub LOGON32_PROVIDER_DEFAULT = 0
+    pub LOGON32_PROVIDER_WINNT35 = 1
+    pub LOGON32_PROVIDER_WINNT40 = 2
+    pub LOGON32_PROVIDER_WINNT50 = 3
+    pub LOGON32_PROVIDER_VIRTUAL = 4
+    pub LOGON_WITH_PROFILE = 1
+    pub LOGON_NETCREDENTIALS_ONLY = 2
+    pub LOGON_ZERO_PASSWORD_BUFFER = 2147483648
+    pub HW_PROFILE_GUIDLEN = 39
+    pub MAX_PROFILE_LEN = 80
+    pub DOCKINFO_UNDOCKED = 1
+    pub DOCKINFO_DOCKED = 2
+    pub DOCKINFO_USER_SUPPLIED = 4
+    pub DOCKINFO_USER_UNDOCKED = 5
+    pub DOCKINFO_USER_DOCKED = 6
+    pub TC_NORMAL = 0
+    pub TC_HARDERR = 1
+    pub TC_GP_TRAP = 2
+    pub TC_SIGNAL = 3
+    pub AC_LINE_OFFLINE = 0
+    pub AC_LINE_ONLINE = 1
+    pub AC_LINE_BACKUP_POWER = 2
+    pub AC_LINE_UNKNOWN = 255
+    pub BATTERY_FLAG_HIGH = 1
+    pub BATTERY_FLAG_LOW = 2
+    pub BATTERY_FLAG_CRITICAL = 4
+    pub BATTERY_FLAG_CHARGING = 8
+    pub BATTERY_FLAG_NO_BATTERY = 128
+    pub BATTERY_FLAG_UNKNOWN = 255
+    pub BATTERY_PERCENTAGE_UNKNOWN = 255
+    pub SYSTEM_STATUS_FLAG_POWER_SAVING_ON = 1
+    pub BATTERY_LIFE_UNKNOWN = 4294967295
+    pub ACTCTX_FLAG_PROCESSOR_ARCHITECTURE_VALID = 1
+    pub ACTCTX_FLAG_LANGID_VALID = 2
+    pub ACTCTX_FLAG_ASSEMBLY_DIRECTORY_VALID = 4
+    pub ACTCTX_FLAG_RESOURCE_NAME_VALID = 8
+    pub ACTCTX_FLAG_SET_PROCESS_DEFAULT = 16
+    pub ACTCTX_FLAG_APPLICATION_NAME_VALID = 32
+    pub ACTCTX_FLAG_SOURCE_IS_ASSEMBLYREF = 64
+    pub ACTCTX_FLAG_HMODULE_VALID = 128
+    pub DEACTIVATE_ACTCTX_FLAG_FORCE_EARLY_DEACTIVATION = 1
+    pub FIND_ACTCTX_SECTION_KEY_RETURN_HACTCTX = 1
+    pub FIND_ACTCTX_SECTION_KEY_RETURN_FLAGS = 2
+    pub FIND_ACTCTX_SECTION_KEY_RETURN_ASSEMBLY_METADATA = 4
+    pub ACTIVATION_CONTEXT_BASIC_INFORMATION_DEFINED = 1
+    pub QUERY_ACTCTX_FLAG_USE_ACTIVE_ACTCTX = 4
+    pub QUERY_ACTCTX_FLAG_ACTCTX_IS_HMODULE = 8
+    pub QUERY_ACTCTX_FLAG_ACTCTX_IS_ADDRESS = 16
+    pub QUERY_ACTCTX_FLAG_NO_ADDREF = 2147483648
+    pub RESTART_MAX_CMD_LINE = 1024
+    pub RESTART_NO_CRASH = 1
+    pub RESTART_NO_HANG = 2
+    pub RESTART_NO_PATCH = 4
+    pub RESTART_NO_REBOOT = 8
+    pub RECOVERY_DEFAULT_PING_INTERVAL = 5000
+    pub RECOVERY_MAX_PING_INTERVAL = 300000
+    pub FILE_RENAME_FLAG_REPLACE_IF_EXISTS = 1
+    pub FILE_RENAME_FLAG_POSIX_SEMANTICS = 2
+    pub FILE_RENAME_FLAG_SUPPRESS_PIN_STATE_INHERITANCE = 4
+    pub FILE_DISPOSITION_FLAG_DO_NOT_DELETE = 0
+    pub FILE_DISPOSITION_FLAG_DELETE = 1
+    pub FILE_DISPOSITION_FLAG_POSIX_SEMANTICS = 2
+    pub FILE_DISPOSITION_FLAG_FORCE_IMAGE_SECTION_CHECK = 4
+    pub FILE_DISPOSITION_FLAG_ON_CLOSE = 8
+    pub FILE_DISPOSITION_FLAG_IGNORE_READONLY_ATTRIBUTE = 16
+    pub STORAGE_INFO_FLAGS_ALIGNED_DEVICE = 1
+    pub STORAGE_INFO_FLAGS_PARTITION_ALIGNED_ON_DEVICE = 2
+    pub STORAGE_INFO_OFFSET_UNKNOWN = 4294967295
+    pub REMOTE_PROTOCOL_INFO_FLAG_LOOPBACK = 1
+    pub REMOTE_PROTOCOL_INFO_FLAG_OFFLINE = 2
+    pub REMOTE_PROTOCOL_INFO_FLAG_PERSISTENT_HANDLE = 4
+    pub RPI_FLAG_SMB2_SHARECAP_TIMEWARP = 2
+    pub RPI_FLAG_SMB2_SHARECAP_DFS = 8
+    pub RPI_FLAG_SMB2_SHARECAP_CONTINUOUS_AVAILABILITY = 16
+    pub RPI_FLAG_SMB2_SHARECAP_SCALEOUT = 32
+    pub RPI_FLAG_SMB2_SHARECAP_CLUSTER = 64
+    pub RPI_SMB2_SHAREFLAG_ENCRYPT_DATA = 1
+    pub RPI_SMB2_SHAREFLAG_COMPRESS_DATA = 2
+    pub RPI_SMB2_FLAG_SERVERCAP_DFS = 1
+    pub RPI_SMB2_FLAG_SERVERCAP_LEASING = 2
+    pub RPI_SMB2_FLAG_SERVERCAP_LARGEMTU = 4
+    pub RPI_SMB2_FLAG_SERVERCAP_MULTICHANNEL = 8
+    pub RPI_SMB2_FLAG_SERVERCAP_PERSISTENT_HANDLES = 16
+    pub RPI_SMB2_FLAG_SERVERCAP_DIRECTORY_LEASING = 32
+    pub SYMBOLIC_LINK_FLAG_DIRECTORY = 1
+    pub SYMBOLIC_LINK_FLAG_ALLOW_UNPRIVILEGED_CREATE = 2
+    pub MICROSOFT_WINDOWS_WINBASE_H_DEFINE_INTERLOCKED_CPLUSPLUS_OVERLOADS = 1
+    pub MICROSOFT_WINBASE_H_DEFINE_INTERLOCKED_CPLUSPLUS_OVERLOADS = 0
+    pub FILE_WRITE_FLAGS_NONE = 0
+    pub FILE_WRITE_FLAGS_WRITE_THROUGH = 1
+    pub FILE_FLUSH_DEFAULT = 0
+    pub FILE_FLUSH_DATA = 1
+    pub FILE_FLUSH_MIN_METADATA = 2
+    pub FILE_FLUSH_NO_SYNC = 3
+    pub DEPPolicyAlwaysOff = 0
+    pub DEPPolicyAlwaysOn = 1
+    pub DEPPolicyOptIn = 2
+    pub DEPPolicyOptOut = 3
+    pub DEPTotalPolicyCount = 4
+    pub ProcThreadAttributeParentProcess = 0
+    pub ProcThreadAttributeHandleList = 2
+    pub ProcThreadAttributeGroupAffinity = 3
+    pub ProcThreadAttributePreferredNode = 4
+    pub ProcThreadAttributeIdealProcessor = 5
+    pub ProcThreadAttributeUmsThread = 6
+    pub ProcThreadAttributeMitigationPolicy = 7
+    pub ProcThreadAttributeSecurityCapabilities = 9
+    pub ProcThreadAttributeProtectionLevel = 11
+    pub ProcThreadAttributeJobList = 13
+    pub ProcThreadAttributeChildProcessPolicy = 14
+    pub ProcThreadAttributeAllApplicationPackagesPolicy = 15
+    pub ProcThreadAttributeWin32kFilter = 16
+    pub ProcThreadAttributeSafeOpenPromptOriginClaim = 17
+    pub ProcThreadAttributeDesktopAppPolicy = 18
+    pub ProcThreadAttributePseudoConsole = 22
+    pub ProcThreadAttributeMitigationAuditPolicy = 24
+    pub ProcThreadAttributeMachineType = 25
+    pub ProcThreadAttributeComponentFilter = 26
+    pub ProcThreadAttributeEnableOptionalXStateFeatures = 27
+    pub ProcThreadAttributeTrustedApp = 29
+    pub ProcThreadAttributeSveVectorLength = 30
+    pub ProcThreadAttributeContainmentConfiguration = 33
+    pub ProcThreadAttributeDesktopAppIdentityPolicy = 34
+    pub ProcThreadAttributeSecurityEnvironment = 35
+    pub ProcThreadAttributeIsolationConfiguration = 36
+    pub COPYFILE2_CALLBACK_NONE = 0
+    pub COPYFILE2_CALLBACK_CHUNK_STARTED = 1
+    pub COPYFILE2_CALLBACK_CHUNK_FINISHED = 2
+    pub COPYFILE2_CALLBACK_STREAM_STARTED = 3
+    pub COPYFILE2_CALLBACK_STREAM_FINISHED = 4
+    pub COPYFILE2_CALLBACK_POLL_CONTINUE = 5
+    pub COPYFILE2_CALLBACK_ERROR = 6
+    pub COPYFILE2_CALLBACK_MAX = 7
+    pub COPYFILE2_PROGRESS_CONTINUE = 0
+    pub COPYFILE2_PROGRESS_CANCEL = 1
+    pub COPYFILE2_PROGRESS_STOP = 2
+    pub COPYFILE2_PROGRESS_QUIET = 3
+    pub COPYFILE2_PROGRESS_PAUSE = 4
+    pub COPYFILE2_PHASE_NONE = 0
+    pub COPYFILE2_PHASE_PREPARE_SOURCE = 1
+    pub COPYFILE2_PHASE_PREPARE_DEST = 2
+    pub COPYFILE2_PHASE_READ_SOURCE = 3
+    pub COPYFILE2_PHASE_WRITE_DESTINATION = 4
+    pub COPYFILE2_PHASE_SERVER_COPY = 5
+    pub COPYFILE2_PHASE_NAMEGRAFT_COPY = 6
+    pub COPYFILE2_PHASE_MAX = 7
+    pub IoPriorityHintVeryLow = 0
+    pub IoPriorityHintLow = 1
+    pub IoPriorityHintNormal = 2
+    pub MaximumIoPriorityHintType = 3
+    pub FileIdType = 0
+    pub ObjectIdType = 1
+    pub ExtendedFileIdType = 2
+    pub MaximumFileIdType = 3
+}
+// left out, COMMCONFIG: DCB has a field of bits: CommConfigDialogA
+// left out, COMMPROP: its last field, wcProvChar, is as long as the rest of it: GetCommProperties
+// left out, CONTEXT: it differs between x86_64 and i686: CopyContext, GetXStateFeaturesMask, LocateXStateFeature, SetXStateFeaturesMask
+// left out, CUSTOM_SYSTEM_EVENT_TRIGGER_CONFIG: it holds an address, and a program has none to give: RaiseCustomSystemEventTrigger
+// left out, DCB: DCB has a field of bits: BuildCommDCBA, BuildCommDCBAndTimeoutsA, GetCommState, SetCommState
+// left out, FILE_ID_DESCRIPTOR: it holds a union no one member of which says it whole: OpenFileById
+// left out, PERFORMANCE_DATA: its field HwCounters is an array of HARDWARE_COUNTER_DATA, and only bytes are held inside a record: ReadThreadProfilingData
+// left out, PRIVILEGE_SET: its last field, Privilege, is as long as the rest of it: PrivilegedServiceAuditAlarmA
+// left out, REASON_CONTEXT: it holds a union no one member of which says it whole: PowerCreateRequest
+// left out, STARTUPINFOA: it holds strings a program gives, and an answer of it is not read: GetStartupInfoA
+// left out, STARTUPINFOW: it holds an address, and a program has none to give: CreateProcessWithTokenW
+// left out, UTF-16 text: CopyFile2, CreateProcessWithLogonW, FindFirstFileNameTransactedW, FindFirstStreamTransactedW, GetFileInformationByName, LoadPackagedLibrary, QueryActCtxSettingsW, ReplacePartitionUnit
+// left out, WOW64_LDT_ENTRY: a struct of no name has a field of bits: Wow64GetThreadSelectorEntry
+// left out, a count written _String_length_(lpString1) + _String_length_(lpString2) + 1: lstrcatA
+// left out, a count written _String_length_(lpString2) + 1: lstrcpyA
+// left out, a count written sizeof(WIN32_FILE_ATTRIBUTE_DATA): GetFileAttributesTransactedA
+// left out, a handle of the program's written again through a pointer: AddIntegrityLabelToBoundaryDescriptor
+// left out, a list of strings, each and the whole ended by a zero: GetVolumePathNamesForVolumeNameA, SetEnvironmentStringsA
+// left out, a pointer to what the header does not say: AccessCheckByTypeAndAuditAlarmA, AccessCheckByTypeResultListAndAuditAlarmA, AccessCheckByTypeResultListAndAuditAlarmByHandleA, CloseEncryptedFileRaw, CreatePrivateNamespaceA, DeleteFiber, GlobalHandle, LoadModule, LocalHandle, ObjectCloseAuditAlarmA, ObjectDeleteAuditAlarmA, ObjectOpenAuditAlarmA, ObjectPrivilegeAuditAlarmA, OpenPrivateNamespaceA, SetTapeParameters, SwitchToFiber
+// left out, a pointer whose direction the header does not say: FormatMessageA, GetCurrentActCtx, GetFullPathNameTransactedA, LogonUserA, LogonUserExA, OpenEncryptedFileRawA, RegisterWaitForSingleObject
+// left out, a table of JOB_SET_ARRAY, and a C table here is of bytes: CreateJobSet
+// left out, a table of ULONG, and a C table here is of bytes: GetCommPorts
+// left out, a table of addresses: MapUserPhysicalPagesScatter, ReportEventA
+// left out, an address answered through a pointer: BackupRead, BackupSeek, BackupWrite, GetApplicationRecoveryCallback, InitializeContext, InitializeContext2
+// left out, an address, LPLDT_ENTRY: GetThreadSelectorEntry
+// left out, an address, PSECURITY_DESCRIPTOR: AccessCheckAndAuditAlarmA, SetFileSecurityA
+// left out, an address, PSID: AddConditionalAce, LookupAccountSidA
+// left out, it answers an address: ConvertThreadToFiber, ConvertThreadToFiberEx, GlobalWire, LocalLock, MapViewOfFileExNuma
+// left out, it is given a function, and SAL does not say until when the host calls it: AddSecureMemoryCacheCallback, BindIoCompletionCallback, CreateFiber, CreateFiberEx, EnumResourceLanguagesA, EnumResourceTypesA, ReadEncryptedFileRaw, RegisterApplicationRecoveryCallback, RemoveSecureMemoryCacheCallback, SetTimerQueueTimer, WriteEncryptedFileRaw
+// left out, only x86_64 has it, and a module here is of both: CreateUmsCompletionList, CreateUmsThreadContext, DeleteUmsCompletionList, DeleteUmsThreadContext, DequeueUmsCompletionListItems, EnterUmsSchedulingMode, ExecuteUmsThread, GetCurrentUmsThread, GetNextUmsListItem, GetUmsCompletionListEvent, GetUmsSystemThreadInformation, QueryUmsThreadInformation, SetUmsThreadInformation, UmsThreadYield
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): AddAtomW, BackupEventLogW, BeginUpdateResourceW, BuildCommDCBAndTimeoutsW, BuildCommDCBW, CheckNameLegalDOS8Dot3W, ClearEventLogW, CommConfigDialogW, CopyFileExW, CopyFileTransactedW, CopyFileW, CreateActCtxW, CreateDirectoryExW, CreateDirectoryTransactedW, CreateFileTransactedW, CreateHardLinkTransactedW, CreateHardLinkW, CreateMailslotW, CreateSymbolicLinkTransactedW, CreateSymbolicLinkW, DecryptFileW, DeleteFileTransactedW, DnsHostnameToComputerNameW, EncryptFileW, EndUpdateResourceW, EnumResourceLanguagesW, EnumResourceTypesW, FileEncryptionStatusW, FindActCtxSectionStringW, FindAtomW, FindFirstFileTransactedW, FindFirstVolumeMountPointW, FindNextVolumeMountPointW, FormatMessageW, GetAtomNameW, GetBinaryTypeW, GetCompressedFileSizeTransactedW, GetComputerNameW, GetCurrentHwProfileW, GetDefaultCommConfigW, GetDllDirectoryW, GetFileAttributesTransactedW, GetFirmwareEnvironmentVariableExW, GetFirmwareEnvironmentVariableW, GetFullPathNameTransactedW, GetLongPathNameTransactedW, GetPrivateProfileIntW, GetPrivateProfileSectionNamesW, GetPrivateProfileSectionW, GetPrivateProfileStringW, GetPrivateProfileStructW, GetProfileIntW, GetProfileSectionW, GetProfileStringW, GetUserNameW, GlobalAddAtomExW, GlobalAddAtomW, GlobalFindAtomW, GlobalGetAtomNameW, IsBadStringPtrW, LogonUserExW, LogonUserW, LookupAccountNameW, LookupAccountSidW, LookupPrivilegeDisplayNameW, LookupPrivilegeNameW, LookupPrivilegeValueW, MoveFileExW, MoveFileTransactedW, MoveFileW, MoveFileWithProgressW, OpenBackupEventLogW, OpenEncryptedFileRawW, OpenEventLogW, QueryFullProcessImageNameW, ReadEventLogW, RegisterEventSourceW, RemoveDirectoryTransactedW, ReplaceFileW, ReportEventW, SetDefaultCommConfigW, SetDllDirectoryW, SetFileAttributesTransactedW, SetFileShortNameW, SetFirmwareEnvironmentVariableExW, SetFirmwareEnvironmentVariableW, SetVolumeLabelW, SetVolumeMountPointW, UpdateResourceW, VerifyVersionInfoW, WritePrivateProfileSectionW, WritePrivateProfileStringW, WritePrivateProfileStructW, WriteProfileSectionW, WriteProfileStringW, lstrcatW, lstrcmpW, lstrcmpiW, lstrcpyW, lstrcpynW, lstrlenW

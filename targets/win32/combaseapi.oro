@@ -1,0 +1,87 @@
+// combaseapi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/combaseapi.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/combaseapi {
+    use windows/basetsd
+    use windows/guiddef
+    use windows/minwindef
+    use windows/objidlbase
+    use windows/winnt
+    pub set AgileReferenceOptions = -2^31..2^31-1
+    pub set CO_DEVICE_CATALOG_COOKIE = host "CO_DEVICE_CATALOG_COOKIE__*"
+    pub set CO_MTA_USAGE_COOKIE = host "CO_MTA_USAGE_COOKIE__*"
+    pub set ServerInformation = record { dwServerPid ∈ minwindef.DWORD, dwServerTid ∈ minwindef.DWORD, ui64ServerAddress ∈ basetsd.UINT64 }
+    repr ServerInformation c(dwServerPid, dwServerTid, ui64ServerAddress)
+    pub fn CoUninitialize() () { host stmt call CoUninitialize stdcall lib "ole32" }
+    pub fn CoGetCurrentProcess() (r ∈ minwindef.DWORD) { host expr call CoGetCurrentProcess stdcall lib "ole32" }
+    pub fn CoInitializeEx(pvReserved ∈ Option(ptr), dwCoInit ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) { host expr call CoInitializeEx stdcall lib "ole32" }
+    pub fn CoGetCallerTID() (lpdwTID ∈ minwindef.DWORD, r ∈ winnt.HRESULT) { host expr call CoGetCallerTID(&lpdwTID) stdcall lib "ole32" }
+    pub fn CoGetCurrentLogicalThreadId() (pguid ∈ guiddef.GUID, r ∈ winnt.HRESULT) { host expr call CoGetCurrentLogicalThreadId(&pguid) stdcall lib "ole32" }
+    pub fn CoGetContextToken() (pToken ∈ basetsd.ULONG_PTR, r ∈ winnt.HRESULT) { host expr call CoGetContextToken(&pToken) stdcall lib "ole32" }
+    pub fn CoGetApartmentType() (pAptType ∈ objidlbase.APTTYPE, pAptQualifier ∈ objidlbase.APTTYPEQUALIFIER, r ∈ winnt.HRESULT) { host expr call CoGetApartmentType(&pAptType, &pAptQualifier) stdcall lib "ole32" }
+    pub fn CoDecodeProxy(dwClientPid ∈ minwindef.DWORD, ui64ProxyAddress ∈ basetsd.UINT64) (pServerInformation ∈ ServerInformation, r ∈ winnt.HRESULT) { host expr call CoDecodeProxy(dwClientPid, ui64ProxyAddress, &pServerInformation) stdcall lib "ole32" }
+    pub fn CoIncrementMTAUsage() (pCookie ∈ Option(CO_MTA_USAGE_COOKIE), r ∈ winnt.HRESULT) { host expr call CoIncrementMTAUsage(&pCookie) stdcall lib "ole32" }
+    pub fn CoDecrementMTAUsage(Cookie ∈ CO_MTA_USAGE_COOKIE) (r ∈ winnt.HRESULT) { host expr call CoDecrementMTAUsage stdcall lib "ole32" }
+    pub fn CoAllowUnmarshalerCLSID(clsid ∈ guiddef.GUID) (r ∈ winnt.HRESULT) { host expr call CoAllowUnmarshalerCLSID(&clsid) stdcall lib "ole32" }
+    pub fn CoRevokeClassObject(dwRegister ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) { host expr call CoRevokeClassObject stdcall lib "ole32" }
+    pub fn CoResumeClassObjects() (r ∈ winnt.HRESULT) { host expr call CoResumeClassObjects stdcall lib "ole32" }
+    pub fn CoSuspendClassObjects() (r ∈ winnt.HRESULT) { host expr call CoSuspendClassObjects stdcall lib "ole32" }
+    pub fn CoAddRefServerProcess() (r ∈ minwindef.ULONG) { host expr call CoAddRefServerProcess stdcall lib "ole32" }
+    pub fn CoReleaseServerProcess() (r ∈ minwindef.ULONG) { host expr call CoReleaseServerProcess stdcall lib "ole32" }
+    pub fn CoGetPSClsid(riid ∈ guiddef.GUID) (pClsid ∈ guiddef.GUID, r ∈ winnt.HRESULT) { host expr call CoGetPSClsid(&riid, &pClsid) stdcall lib "ole32" }
+    pub fn CoRegisterPSClsid(riid ∈ guiddef.GUID, rclsid ∈ guiddef.GUID) (r ∈ winnt.HRESULT) { host expr call CoRegisterPSClsid(&riid, &rclsid) stdcall lib "ole32" }
+    pub fn CoFreeUnusedLibraries() () { host stmt call CoFreeUnusedLibraries stdcall lib "ole32" }
+    pub fn CoFreeUnusedLibrariesEx(dwUnloadDelay ∈ minwindef.DWORD, dwReserved ∈ minwindef.DWORD) () { host stmt call CoFreeUnusedLibrariesEx stdcall lib "ole32" }
+    pub fn CoDisconnectContext(dwTimeout ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) { host expr call CoDisconnectContext stdcall lib "ole32" }
+    pub fn CoImpersonateClient() (r ∈ winnt.HRESULT) { host expr call CoImpersonateClient stdcall lib "ole32" }
+    pub fn CoRevertToSelf() (r ∈ winnt.HRESULT) { host expr call CoRevertToSelf stdcall lib "ole32" }
+    pub fn CoSetCancelObject(pUnk ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call CoSetCancelObject stdcall lib "ole32" }
+    pub fn CoCancelCall(dwThreadId ∈ minwindef.DWORD, ulTimeout ∈ minwindef.ULONG) (r ∈ winnt.HRESULT) { host expr call CoCancelCall stdcall lib "ole32" }
+    pub fn CoTestCancel() (r ∈ winnt.HRESULT) { host expr call CoTestCancel stdcall lib "ole32" }
+    pub fn CoEnableCallCancellation(pReserved ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call CoEnableCallCancellation stdcall lib "ole32" }
+    pub fn CoDisableCallCancellation(pReserved ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call CoDisableCallCancellation stdcall lib "ole32" }
+    pub fn CoCreateGuid() (pguid ∈ guiddef.GUID, r ∈ winnt.HRESULT) { host expr call CoCreateGuid(&pguid) stdcall lib "ole32" }
+    pub fn CoGetTreatAsClass(clsidOld ∈ guiddef.GUID) (pClsidNew ∈ guiddef.GUID, r ∈ winnt.HRESULT) { host expr call CoGetTreatAsClass(&clsidOld, &pClsidNew) stdcall lib "ole32" }
+    pub fn CoFileTimeNow() (lpFileTime ∈ minwindef.FILETIME, r ∈ winnt.HRESULT) { host expr call CoFileTimeNow(&lpFileTime) stdcall lib "ole32" }
+    pub fn CoRevokeDeviceCatalog(cookie ∈ CO_DEVICE_CATALOG_COOKIE) (r ∈ winnt.HRESULT) { host expr call CoRevokeDeviceCatalog stdcall lib "api-ms-win-core-com-l1-1-3" }
+    pub CLSCTX_INPROC = 3
+    pub CLSCTX_ALL = 23
+    pub CLSCTX_SERVER = 21
+    pub COM_RIGHTS_EXECUTE = 1
+    pub COM_RIGHTS_EXECUTE_LOCAL = 2
+    pub COM_RIGHTS_EXECUTE_REMOTE = 4
+    pub COM_RIGHTS_ACTIVATE_LOCAL = 8
+    pub COM_RIGHTS_ACTIVATE_REMOTE = 16
+    pub COM_RIGHTS_RESERVED1 = 32
+    pub COM_RIGHTS_RESERVED2 = 64
+    pub CWMO_MAX_HANDLES = 56
+    pub REGCLS_SINGLEUSE = 0
+    pub REGCLS_MULTIPLEUSE = 1
+    pub REGCLS_MULTI_SEPARATE = 2
+    pub REGCLS_SUSPENDED = 4
+    pub REGCLS_SURROGATE = 8
+    pub REGCLS_AGILE = 16
+    pub COINITBASE_MULTITHREADED = 0
+    pub SMEXF_SERVER = 1
+    pub SMEXF_HANDLER = 2
+    pub COWAIT_DEFAULT = 0
+    pub COWAIT_WAITALL = 1
+    pub COWAIT_ALERTABLE = 2
+    pub COWAIT_INPUTAVAILABLE = 4
+    pub COWAIT_DISPATCH_CALLS = 8
+    pub COWAIT_DISPATCH_WINDOW_MESSAGES = 16
+    pub CWMO_DEFAULT = 0
+    pub CWMO_DISPATCH_CALLS = 1
+    pub CWMO_DISPATCH_WINDOW_MESSAGES = 2
+    pub AGILEREFERENCE_DEFAULT = 0
+    pub AGILEREFERENCE_DELAYEDMARSHAL = 1
+}
+// left out, PROPVARIANT: it differs between x86_64 and i686: PropVariantClear, PropVariantCopy
+// left out, SAL says _GrouP_ of a pointer, and no more: CoTaskMemFree
+// left out, UTF-16 text: CLSIDFromProgID, CLSIDFromProgIDEx, CLSIDFromString, CoInvalidateRemoteMachineBindings, CoRegisterDeviceCatalog, IIDFromString, StringFromGUID2
+// left out, a COM interface: CoCopyProxy, CoDisconnectObject, CoGetInterfaceAndReleaseStream, CoGetMarshalSizeMax, CoGetStdMarshalEx, CoIsHandlerConnected, CoLockObjectExternal, CoMarshalHresult, CoMarshalInterThreadInterfaceInStream, CoMarshalInterface, CoQueryProxyBlanket, CoRegisterActivationFilter, CoRegisterClassObject, CoRegisterSurrogate, CoReleaseMarshalData, CoSetProxyBlanket, CoUnmarshalHresult, CoUnmarshalInterface, GetHGlobalFromStream, RoGetAgileReference
+// left out, a pointer whose direction the header does not say: CoCreateFreeThreadedMarshaler, CoCreateInstance, CoGetCallContext, CoGetCancelObject, CoGetClassObject, CoGetDefaultContext, CoGetMalloc, CoGetObjectContext, CoGetStandardMarshal, CoQueryAuthenticationServices, CoQueryClientBlanket, CoSwitchCallContext, CreateStreamOnHGlobal, ProgIDFromCLSID, StringFromCLSID, StringFromIID
+// left out, a table of MULTI_QI, and a C table here is of bytes: CoCreateInstanceEx, CoCreateInstanceFromApp
+// left out, a table of PROPVARIANT, and a C table here is of bytes: FreePropVariantArray
+// left out, a table of SOLE_AUTHENTICATION_SERVICE, and a C table here is of bytes: CoInitializeSecurity
+// left out, a table of handles: CoWaitForMultipleHandles, CoWaitForMultipleObjects
+// left out, it answers an address: CoTaskMemAlloc, CoTaskMemRealloc

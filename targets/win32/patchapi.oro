@@ -1,0 +1,67 @@
+// patchapi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/patchapi.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/patchapi {
+    use windows/basetsd
+    use windows/minwindef
+    use windows/winnt
+    pub set PATCH_OPTION_DATA = record { SizeOfThisStruct ∈ minwindef.ULONG, SymbolOptionFlags ∈ minwindef.ULONG, NewFileSymbolPath ∈ basetsd.ULONG_PTR, OldFileSymbolPathArray ∈ basetsd.ULONG_PTR, ExtendedOptionFlags ∈ minwindef.ULONG, SymLoadCallback ∈ basetsd.ULONG_PTR, SymLoadContext ∈ basetsd.ULONG_PTR, InterleaveMapArray ∈ basetsd.ULONG_PTR, MaxLzxWindowSize ∈ minwindef.ULONG }
+    repr PATCH_OPTION_DATA c(SizeOfThisStruct, SymbolOptionFlags, NewFileSymbolPath, OldFileSymbolPathArray, ExtendedOptionFlags, SymLoadCallback, SymLoadContext, InterleaveMapArray, MaxLzxWindowSize)
+    pub fn CreatePatchFileA(OldFileName ∈ String, NewFileName ∈ String, PatchFileName ∈ String, OptionFlags ∈ minwindef.ULONG, OptionData ∈ Option(ptr)) (r ∈ minwindef.BOOL) where nulfree(OldFileName) && nulfree(NewFileName) && nulfree(PatchFileName) { host expr call CreatePatchFileA stdcall lib "mspatchc" }
+    pub fn CreatePatchFileA_null(NewFileName ∈ String, PatchFileName ∈ String, OptionFlags ∈ minwindef.ULONG, OptionData ∈ Option(ptr)) (r ∈ minwindef.BOOL) where nulfree(NewFileName) && nulfree(PatchFileName) { host expr call CreatePatchFileA(NULL, NewFileName, PatchFileName, OptionFlags, OptionData) stdcall lib "mspatchc" }
+    pub fn CreatePatchFileByHandles(OldFileHandle ∈ Option(winnt.HANDLE), NewFileHandle ∈ winnt.HANDLE, PatchFileHandle ∈ winnt.HANDLE, OptionFlags ∈ minwindef.ULONG, OptionData ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call CreatePatchFileByHandles stdcall lib "mspatchc" }
+    pub fn ExtractPatchHeaderToFileA(PatchFileName ∈ String, PatchHeaderFileName ∈ String) (r ∈ minwindef.BOOL) where nulfree(PatchFileName) && nulfree(PatchHeaderFileName) { host expr call ExtractPatchHeaderToFileA stdcall lib "mspatchc" }
+    pub fn ExtractPatchHeaderToFileByHandles(PatchFileHandle ∈ winnt.HANDLE, PatchHeaderFileHandle ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call ExtractPatchHeaderToFileByHandles stdcall lib "mspatchc" }
+    pub fn TestApplyPatchToFileA(PatchFileName ∈ String, OldFileName ∈ String, ApplyOptionFlags ∈ minwindef.ULONG) (r ∈ minwindef.BOOL) where nulfree(PatchFileName) && nulfree(OldFileName) { host expr call TestApplyPatchToFileA stdcall lib "mspatcha" }
+    pub fn TestApplyPatchToFileByHandles(PatchFileHandle ∈ winnt.HANDLE, OldFileHandle ∈ winnt.HANDLE, ApplyOptionFlags ∈ minwindef.ULONG) (r ∈ minwindef.BOOL) { host expr call TestApplyPatchToFileByHandles stdcall lib "mspatcha" }
+    pub fn TestApplyPatchToFileByBuffers(PatchFileBuffer ∈ Array(0..255), OldFileBuffer ∈ Array(0..255), ApplyOptionFlags ∈ minwindef.ULONG) (NewFileSize ∈ minwindef.ULONG, r ∈ minwindef.BOOL) where len(PatchFileBuffer) <= 2^32-1 && len(OldFileBuffer) <= 2^32-1 ensure PatchFileBuffer' == PatchFileBuffer && OldFileBuffer' == OldFileBuffer { host expr call TestApplyPatchToFileByBuffers(PatchFileBuffer, len(PatchFileBuffer), OldFileBuffer, len(OldFileBuffer), &NewFileSize, ApplyOptionFlags) stdcall lib "mspatcha" }
+    pub fn ApplyPatchToFileA(PatchFileName ∈ String, OldFileName ∈ String, NewFileName ∈ String, ApplyOptionFlags ∈ minwindef.ULONG) (r ∈ minwindef.BOOL) where nulfree(PatchFileName) && nulfree(OldFileName) && nulfree(NewFileName) { host expr call ApplyPatchToFileA stdcall lib "mspatcha" }
+    pub fn ApplyPatchToFileA_null(PatchFileName ∈ String, NewFileName ∈ String, ApplyOptionFlags ∈ minwindef.ULONG) (r ∈ minwindef.BOOL) where nulfree(PatchFileName) && nulfree(NewFileName) { host expr call ApplyPatchToFileA(PatchFileName, NULL, NewFileName, ApplyOptionFlags) stdcall lib "mspatcha" }
+    pub fn ApplyPatchToFileByHandles(PatchFileHandle ∈ winnt.HANDLE, OldFileHandle ∈ Option(winnt.HANDLE), NewFileHandle ∈ winnt.HANDLE, ApplyOptionFlags ∈ minwindef.ULONG) (r ∈ minwindef.BOOL) { host expr call ApplyPatchToFileByHandles stdcall lib "mspatcha" }
+    pub fn ApplyPatchToFileExA(PatchFileName ∈ String, OldFileName ∈ String, NewFileName ∈ String, ApplyOptionFlags ∈ minwindef.ULONG, ProgressCallback ∈ Option(ptr), CallbackContext ∈ Option(ptr)) (r ∈ minwindef.BOOL) where nulfree(PatchFileName) && nulfree(OldFileName) && nulfree(NewFileName) { host expr call ApplyPatchToFileExA stdcall lib "mspatcha" }
+    pub fn ApplyPatchToFileExA_null(PatchFileName ∈ String, NewFileName ∈ String, ApplyOptionFlags ∈ minwindef.ULONG, ProgressCallback ∈ Option(ptr), CallbackContext ∈ Option(ptr)) (r ∈ minwindef.BOOL) where nulfree(PatchFileName) && nulfree(NewFileName) { host expr call ApplyPatchToFileExA(PatchFileName, NULL, NewFileName, ApplyOptionFlags, ProgressCallback, CallbackContext) stdcall lib "mspatcha" }
+    pub fn ApplyPatchToFileByHandlesEx(PatchFileHandle ∈ winnt.HANDLE, OldFileHandle ∈ Option(winnt.HANDLE), NewFileHandle ∈ winnt.HANDLE, ApplyOptionFlags ∈ minwindef.ULONG, ProgressCallback ∈ Option(ptr), CallbackContext ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call ApplyPatchToFileByHandlesEx stdcall lib "mspatcha" }
+    pub PATCH_OPTION_USE_BEST = 0
+    pub PATCH_OPTION_USE_LZX_BEST = 3
+    pub PATCH_OPTION_USE_LZX_A = 1
+    pub PATCH_OPTION_USE_LZX_B = 2
+    pub PATCH_OPTION_USE_LZX_LARGE = 4
+    pub PATCH_OPTION_NO_BINDFIX = 65536
+    pub PATCH_OPTION_NO_LOCKFIX = 131072
+    pub PATCH_OPTION_NO_REBASE = 262144
+    pub PATCH_OPTION_FAIL_IF_SAME_FILE = 524288
+    pub PATCH_OPTION_FAIL_IF_BIGGER = 1048576
+    pub PATCH_OPTION_NO_CHECKSUM = 2097152
+    pub PATCH_OPTION_NO_RESTIMEFIX = 4194304
+    pub PATCH_OPTION_NO_TIMESTAMP = 8388608
+    pub PATCH_OPTION_SIGNATURE_MD5 = 16777216
+    pub PATCH_OPTION_INTERLEAVE_FILES = 1073741824
+    pub PATCH_OPTION_RESERVED1 = 2147483648
+    pub PATCH_OPTION_VALID_FLAGS = 3237937159
+    pub PATCH_SYMBOL_NO_IMAGEHLP = 1
+    pub PATCH_SYMBOL_NO_FAILURES = 2
+    pub PATCH_SYMBOL_UNDECORATED_TOO = 4
+    pub PATCH_SYMBOL_RESERVED1 = 2147483648
+    pub PATCH_TRANSFORM_PE_RESOURCE_2 = 256
+    pub PATCH_TRANSFORM_PE_IRELOC_2 = 512
+    pub APPLY_OPTION_FAIL_IF_EXACT = 1
+    pub APPLY_OPTION_FAIL_IF_CLOSE = 2
+    pub APPLY_OPTION_TEST_ONLY = 4
+    pub APPLY_OPTION_VALID_FLAGS = 7
+    pub ERROR_PATCH_ENCODE_FAILURE = 3222155521
+    pub ERROR_PATCH_INVALID_OPTIONS = 3222155522
+    pub ERROR_PATCH_SAME_FILE = 3222155523
+    pub ERROR_PATCH_RETAIN_RANGES_DIFFER = 3222155524
+    pub ERROR_PATCH_BIGGER_THAN_COMPRESSED = 3222155525
+    pub ERROR_PATCH_IMAGEHLP_FAILURE = 3222155526
+    pub ERROR_PATCH_DECODE_FAILURE = 3222159617
+    pub ERROR_PATCH_CORRUPT = 3222159618
+    pub ERROR_PATCH_NEWER_FORMAT = 3222159619
+    pub ERROR_PATCH_WRONG_FILE = 3222159620
+    pub ERROR_PATCH_NOT_NECESSARY = 3222159621
+    pub ERROR_PATCH_NOT_AVAILABLE = 3222159622
+}
+// left out, a table of PATCH_IGNORE_RANGE, and a C table here is of bytes: GetFilePatchSignatureA, GetFilePatchSignatureByBuffer, GetFilePatchSignatureByHandle, NormalizeFileForPatchSignature
+// left out, a table of PATCH_OLD_FILE_INFO_A, and a C table here is of bytes: CreatePatchFileExA
+// left out, a table of PATCH_OLD_FILE_INFO_H, and a C table here is of bytes: CreatePatchFileByHandlesEx
+// left out, an address answered through a pointer: ApplyPatchToFileByBuffers
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): ApplyPatchToFileExW, ApplyPatchToFileW, CreatePatchFileExW, CreatePatchFileW, ExtractPatchHeaderToFileW, GetFilePatchSignatureW, TestApplyPatchToFileW

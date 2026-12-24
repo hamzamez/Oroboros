@@ -1,0 +1,27 @@
+fn	DavAddConnection	dll=netapi32 x86=24	_Success_(return == 0L) DWORD __stdcall DavAddConnection(_Inout_ HANDLE *ConnectionHandle, _In_ LPCWSTR RemoteName, _In_opt_ LPCWSTR UserName, _In_opt_ LPCWSTR Password, _In_reads_bytes_(CertSize) PBYTE ClientCert, _In_ DWORD CertSize)
+fn	DavDeleteConnection	dll=netapi32 x86=4	_Success_(return == 0L) DWORD __stdcall DavDeleteConnection(_In_ HANDLE ConnectionHandle)
+fn	DavGetUNCFromHTTPPath	dll=netapi32 x86=12	_Success_(return == 0L) DWORD __stdcall DavGetUNCFromHTTPPath(_In_ LPCWSTR Url, _Out_writes_to_opt_(*lpSize, *lpSize) LPWSTR UncPath, _Inout_ LPDWORD lpSize)
+fn	DavGetHTTPFromUNCPath	dll=netapi32 x86=12	_Success_(return == 0L) DWORD __stdcall DavGetHTTPFromUNCPath(_In_ LPCWSTR UncPath, _Out_writes_to_opt_(*lpSize, *lpSize) LPWSTR Url, _Inout_ LPDWORD lpSize)
+fn	DavGetTheLockOwnerOfTheFile	dll=davclnt x86=12	_Success_(return == 0L) DWORD __stdcall DavGetTheLockOwnerOfTheFile(_In_ LPCWSTR FileName, _Out_writes_bytes_opt_(*LockOwnerNameLengthInBytes) PWSTR LockOwnerName, _Inout_ PULONG LockOwnerNameLengthInBytes)
+fn	DavGetExtendedError	dll=netapi32 x86=16	_Success_(return == 0L) DWORD __stdcall DavGetExtendedError(_In_ HANDLE hFile, _Out_ DWORD *ExtError, _Out_writes_(*cChSize) LPWSTR ExtErrorString, _Inout_ DWORD *cChSize)
+fn	DavFlushFile	dll=netapi32 x86=4	_Success_(return == 0L) DWORD __stdcall DavFlushFile(_In_ HANDLE hFile)
+fn	DavInvalidateCache	dll=davclnt x86=4	_Success_(return == 0L) DWORD __stdcall DavInvalidateCache(_In_ LPCWSTR URLName)
+fn	DavCancelConnectionsToServer	dll=davclnt x86=8	_Success_(return == 0L) DWORD __stdcall DavCancelConnectionsToServer(_In_ LPWSTR lpName, _In_ BOOL fForce)
+fn	DavRegisterAuthCallback	dll=davclnt x86=8	DWORD __stdcall DavRegisterAuthCallback(_In_ PFNDAVAUTHCALLBACK CallBack, _In_ ULONG Version)
+fn	DavUnregisterAuthCallback	dll=davclnt x86=4	void __stdcall DavUnregisterAuthCallback(_In_ DWORD hCallback)
+type	DAV_CALLBACK_AUTH_BLOB,PDAV_CALLBACK_AUTH_BLOB		typedef struct _DAV_CALLBACK_AUTH_BLOB { PVOID pBuffer; ULONG ulSize; ULONG ulType; } DAV_CALLBACK_AUTH_BLOB, *PDAV_CALLBACK_AUTH_BLOB
+type	DAV_CALLBACK_AUTH_UNP,PDAV_CALLBACK_AUTH_UNP		typedef struct _DAV_CALLBACK_AUTH_UNP { LPWSTR pszUserName; ULONG ulUserNameLength; LPWSTR pszPassword; ULONG ulPasswordLength; } DAV_CALLBACK_AUTH_UNP, *PDAV_CALLBACK_AUTH_UNP
+type	DAV_CALLBACK_CRED,PDAV_CALLBACK_CRED		typedef struct _DAV_CALLBACK_CRED { DAV_CALLBACK_AUTH_BLOB AuthBlob; DAV_CALLBACK_AUTH_UNP UNPBlob; BOOL bAuthBlobValid; BOOL bSave; } DAV_CALLBACK_CRED, *PDAV_CALLBACK_CRED
+type	AUTHNEXTSTEP		typedef enum { DefaultBehavior, RetryRequest, CancelRequest } AUTHNEXTSTEP
+type	PFNDAVAUTHCALLBACK_FREECRED		typedef DWORD(__stdcall *PFNDAVAUTHCALLBACK_FREECRED)(_In_ PVOID pbuffer)
+type	PFNDAVAUTHCALLBACK		typedef DWORD(__stdcall *PFNDAVAUTHCALLBACK)(_In_ LPWSTR lpwzServerName, _In_ LPWSTR lpwzRemoteName, _In_ DWORD dwAuthScheme, _In_ DWORD dwFlags, _Inout_ PDAV_CALLBACK_CRED pCallbackCred, _Inout_ AUTHNEXTSTEP *NextStep, _Out_ PFNDAVAUTHCALLBACK_FREECRED *pFreeCred)
+const	DAV_AUTHN_SCHEME_BASIC	1
+const	DAV_AUTHN_SCHEME_NTLM	2
+const	DAV_AUTHN_SCHEME_PASSPORT	4
+const	DAV_AUTHN_SCHEME_DIGEST	8
+const	DAV_AUTHN_SCHEME_NEGOTIATE	16
+const	DAV_AUTHN_SCHEME_CERT	65536
+const	DAV_AUTHN_SCHEME_FBA	1048576
+const	DefaultBehavior	0
+const	RetryRequest	1
+const	CancelRequest	2

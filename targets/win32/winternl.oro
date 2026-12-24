@@ -1,0 +1,120 @@
+// winternl.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/winternl.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/winternl {
+    use windows/bcrypt
+    use windows/minwindef
+    use windows/winnt
+    pub set KEY_SET_INFORMATION_CLASS = -2^31..2^31-1
+    pub set OBJECT_INFORMATION_CLASS = -2^31..2^31-1
+    pub set PROCESSINFOCLASS = -2^31..2^31-1
+    pub set SYSTEM_INFORMATION_CLASS = -2^31..2^31-1
+    pub set THREADINFOCLASS = -2^31..2^31-1
+    pub fn NtClose(Handle ∈ winnt.HANDLE) (r ∈ bcrypt.NTSTATUS) { host expr call NtClose stdcall lib "ntdll" }
+    pub fn NtSetInformationKey(KeyHandle ∈ winnt.HANDLE, KeySetInformationClass ∈ KEY_SET_INFORMATION_CLASS, KeySetInformation ∈ Array(0..255)) (r ∈ bcrypt.NTSTATUS) where len(KeySetInformation) <= 2^32-1 ensure KeySetInformation' == KeySetInformation { host expr call NtSetInformationKey(KeyHandle, KeySetInformationClass, KeySetInformation, len(KeySetInformation)) stdcall lib "ntdll" }
+    pub fn RtlNtStatusToDosError(Status ∈ bcrypt.NTSTATUS) (r ∈ minwindef.ULONG) { host expr call RtlNtStatusToDosError stdcall lib "ntdll" }
+    pub fn NtSetInformationThread(ThreadHandle ∈ winnt.HANDLE, ThreadInformationClass ∈ THREADINFOCLASS, ThreadInformation ∈ Array(0..255)) (r ∈ bcrypt.NTSTATUS) where len(ThreadInformation) <= 2^32-1 ensure ThreadInformation' == ThreadInformation { host expr call NtSetInformationThread(ThreadHandle, ThreadInformationClass, ThreadInformation, len(ThreadInformation)) stdcall lib "ntdll" }
+    pub fn NtQueryObject(Handle ∈ Option(winnt.HANDLE), ObjectInformationClass ∈ OBJECT_INFORMATION_CLASS, ObjectInformation ∈ Array(0..255) inout) (ReturnLength ∈ minwindef.ULONG, r ∈ bcrypt.NTSTATUS) where len(ObjectInformation) <= 2^32-1 { host expr call NtQueryObject(Handle, ObjectInformationClass, ObjectInformation, len(ObjectInformation), &ReturnLength) stdcall lib "ntdll" }
+    pub fn NtQueryTimerResolution() (MaximumTime ∈ minwindef.ULONG, MinimumTime ∈ minwindef.ULONG, CurrentTime ∈ minwindef.ULONG, r ∈ bcrypt.NTSTATUS) { host expr call NtQueryTimerResolution(&MaximumTime, &MinimumTime, &CurrentTime) stdcall lib "ntdll" }
+    pub fn RtlUnicodeToMultiByteSize(UnicodeString ∈ Array(0..255)) (BytesInMultiByteString ∈ minwindef.ULONG, r ∈ bcrypt.NTSTATUS) where len(UnicodeString) <= 2^32-1 ensure UnicodeString' == UnicodeString { host expr call RtlUnicodeToMultiByteSize(&BytesInMultiByteString, UnicodeString, len(UnicodeString)) stdcall lib "ntdll" }
+    pub CODEINTEGRITY_OPTION_ENABLED = 1
+    pub CODEINTEGRITY_OPTION_TESTSIGN = 2
+    pub CODEINTEGRITY_OPTION_UMCI_ENABLED = 4
+    pub CODEINTEGRITY_OPTION_UMCI_AUDITMODE_ENABLED = 8
+    pub CODEINTEGRITY_OPTION_UMCI_EXCLUSIONPATHS_ENABLED = 16
+    pub CODEINTEGRITY_OPTION_TEST_BUILD = 32
+    pub CODEINTEGRITY_OPTION_PREPRODUCTION_BUILD = 64
+    pub CODEINTEGRITY_OPTION_DEBUGMODE_ENABLED = 128
+    pub CODEINTEGRITY_OPTION_FLIGHT_BUILD = 256
+    pub CODEINTEGRITY_OPTION_FLIGHTING_ENABLED = 512
+    pub CODEINTEGRITY_OPTION_HVCI_KMCI_ENABLED = 1024
+    pub CODEINTEGRITY_OPTION_HVCI_KMCI_AUDITMODE_ENABLED = 2048
+    pub CODEINTEGRITY_OPTION_HVCI_KMCI_STRICTMODE_ENABLED = 4096
+    pub CODEINTEGRITY_OPTION_HVCI_IUM_ENABLED = 8192
+    pub LOGONID_CURRENT = 4294967295
+    pub OBJ_INHERIT = 2
+    pub OBJ_PERMANENT = 16
+    pub OBJ_EXCLUSIVE = 32
+    pub OBJ_CASE_INSENSITIVE = 64
+    pub OBJ_OPENIF = 128
+    pub OBJ_OPENLINK = 256
+    pub OBJ_KERNEL_HANDLE = 512
+    pub OBJ_FORCE_ACCESS_CHECK = 1024
+    pub OBJ_IGNORE_IMPERSONATED_DEVICEMAP = 2048
+    pub OBJ_DONT_REPARSE = 4096
+    pub OBJ_VALID_ATTRIBUTES = 8178
+    pub FILE_SUPERSEDE = 0
+    pub FILE_OPEN = 1
+    pub FILE_CREATE = 2
+    pub FILE_OPEN_IF = 3
+    pub FILE_OVERWRITE = 4
+    pub FILE_OVERWRITE_IF = 5
+    pub FILE_MAXIMUM_DISPOSITION = 5
+    pub FILE_DIRECTORY_FILE = 1
+    pub FILE_WRITE_THROUGH = 2
+    pub FILE_SEQUENTIAL_ONLY = 4
+    pub FILE_NO_INTERMEDIATE_BUFFERING = 8
+    pub FILE_SYNCHRONOUS_IO_ALERT = 16
+    pub FILE_SYNCHRONOUS_IO_NONALERT = 32
+    pub FILE_NON_DIRECTORY_FILE = 64
+    pub FILE_CREATE_TREE_CONNECTION = 128
+    pub FILE_COMPLETE_IF_OPLOCKED = 256
+    pub FILE_NO_EA_KNOWLEDGE = 512
+    pub FILE_OPEN_REMOTE_INSTANCE = 1024
+    pub FILE_RANDOM_ACCESS = 2048
+    pub FILE_DELETE_ON_CLOSE = 4096
+    pub FILE_OPEN_BY_FILE_ID = 8192
+    pub FILE_OPEN_FOR_BACKUP_INTENT = 16384
+    pub FILE_NO_COMPRESSION = 32768
+    pub FILE_OPEN_REQUIRING_OPLOCK = 65536
+    pub FILE_RESERVE_OPFILTER = 1048576
+    pub FILE_OPEN_REPARSE_POINT = 2097152
+    pub FILE_OPEN_NO_RECALL = 4194304
+    pub FILE_OPEN_FOR_FREE_SPACE_QUERY = 8388608
+    pub FILE_VALID_OPTION_FLAGS = 16777215
+    pub FILE_VALID_PIPE_OPTION_FLAGS = 50
+    pub FILE_VALID_MAILSLOT_OPTION_FLAGS = 50
+    pub FILE_VALID_SET_FLAGS = 54
+    pub FILE_SUPERSEDED = 0
+    pub FILE_OPENED = 1
+    pub FILE_CREATED = 2
+    pub FILE_OVERWRITTEN = 3
+    pub FILE_EXISTS = 4
+    pub FILE_DOES_NOT_EXIST = 5
+    pub FileDirectoryInformation = 1
+    pub ProcessBasicInformation = 0
+    pub ProcessDebugPort = 7
+    pub ProcessWow64Information = 26
+    pub ProcessImageFileName = 27
+    pub ProcessBreakOnTermination = 29
+    pub ThreadIsIoPending = 16
+    pub ThreadNameInformation = 38
+    pub SystemBasicInformation = 0
+    pub SystemPerformanceInformation = 2
+    pub SystemTimeOfDayInformation = 3
+    pub SystemProcessInformation = 5
+    pub SystemProcessorPerformanceInformation = 8
+    pub SystemInterruptInformation = 23
+    pub SystemExceptionInformation = 33
+    pub SystemRegistryQuotaInformation = 37
+    pub SystemLookasideInformation = 45
+    pub SystemCodeIntegrityInformation = 103
+    pub SystemPolicyInformation = 134
+    pub SystemBasicProcessInformation = 252
+    pub SystemHandleCountInformation = 253
+    pub ObjectBasicInformation = 0
+    pub ObjectTypeInformation = 2
+    pub KeyWriteTimeInformation = 0
+    pub KeyWow64FlagsInformation = 1
+    pub KeyControlFlagsInformation = 2
+    pub KeySetVirtualizationInformation = 3
+    pub KeySetDebugInformation = 4
+    pub KeySetHandleTagsInformation = 5
+    pub MaxKeySetInfoClass = 6
+    pub WinStationInformation = 8
+}
+// left out, LSA_UNICODE_STRING: it holds an address, and a program has none to give: NtRenameKey
+// left out, a pointer whose direction the header does not say: NtCreateFile, NtOpenFile, NtQueryInformationProcess, NtQueryInformationThread, NtQuerySystemInformation, NtQuerySystemTime, NtWaitForSingleObject, RtlAnsiStringToUnicodeString, RtlConvertSidToUnicodeString, RtlFreeAnsiString, RtlFreeOemString, RtlFreeUnicodeString, RtlInitAnsiString, RtlInitAnsiStringEx, RtlInitString, RtlInitStringEx, RtlInitUnicodeString, RtlIsNameLegalDOS8Dot3, RtlLocalTimeToSystemTime, RtlTimeToSecondsSince1970, RtlUnicodeStringToAnsiString, RtlUnicodeStringToOemString, RtlUniform
+// left out, a table of KEY_VALUE_ENTRY, and a C table here is of bytes: NtQueryMultipleValueKey
+// left out, a table of OBJECT_ATTRIBUTES, and a C table here is of bytes: NtNotifyChangeMultipleKeys
+// left out, characters, and the header does not say where they end: RtlCharToInteger
+// left out, it is given a function, and SAL does not say until when the host calls it: NtDeviceIoControlFile

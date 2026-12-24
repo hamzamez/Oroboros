@@ -1,0 +1,8 @@
+// profileapi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/profileapi.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/profileapi {
+    use windows/minwindef
+    use windows/winnt
+    pub fn QueryPerformanceCounter() (lpPerformanceCount ∈ winnt.LARGE_INTEGER, r ∈ minwindef.BOOL) { host expr call QueryPerformanceCounter(&lpPerformanceCount) stdcall lib "kernel32" }
+    pub fn QueryPerformanceFrequency() (lpFrequency ∈ winnt.LARGE_INTEGER, r ∈ minwindef.BOOL) { host expr call QueryPerformanceFrequency(&lpFrequency) stdcall lib "kernel32" }
+}

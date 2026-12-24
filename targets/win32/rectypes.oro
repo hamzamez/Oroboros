@@ -1,0 +1,7 @@
+// rectypes.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/rectypes.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/rectypes {
+    use windows/minwindef
+    pub set RECO_GUIDE = record { xOrigin ∈ minwindef.INT, yOrigin ∈ minwindef.INT, cxBox ∈ minwindef.INT, cyBox ∈ minwindef.INT, cxBase ∈ minwindef.INT, cyBase ∈ minwindef.INT, cHorzBox ∈ minwindef.INT, cVertBox ∈ minwindef.INT, cyMid ∈ minwindef.INT }
+    repr RECO_GUIDE c(xOrigin, yOrigin, cxBox, cyBox, cxBase, cyBase, cHorzBox, cVertBox, cyMid)
+}

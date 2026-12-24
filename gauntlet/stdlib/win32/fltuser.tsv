@@ -1,0 +1,35 @@
+fn	FilterLoad	dll=fltlib x86=4	_Must_inspect_result_ HRESULT __stdcall FilterLoad(_In_ LPCWSTR lpFilterName)
+fn	FilterUnload	dll=fltlib x86=4	_Must_inspect_result_ HRESULT __stdcall FilterUnload(_In_ LPCWSTR lpFilterName)
+fn	FilterCreate	dll=fltlib x86=8	_Must_inspect_result_ HRESULT __stdcall FilterCreate(_In_ LPCWSTR lpFilterName, HFILTER *hFilter)
+fn	FilterClose	dll=fltlib x86=4	HRESULT __stdcall FilterClose(_In_ HFILTER hFilter)
+fn	FilterInstanceCreate	dll=fltlib x86=16	_Must_inspect_result_ HRESULT __stdcall FilterInstanceCreate(_In_ LPCWSTR lpFilterName, _In_ LPCWSTR lpVolumeName, _In_opt_ LPCWSTR lpInstanceName, HFILTER_INSTANCE *hInstance)
+fn	FilterInstanceClose	dll=fltlib x86=4	HRESULT __stdcall FilterInstanceClose(_In_ HFILTER_INSTANCE hInstance)
+fn	FilterAttach	dll=fltlib x86=20	_Must_inspect_result_ HRESULT __stdcall FilterAttach(_In_ LPCWSTR lpFilterName, _In_ LPCWSTR lpVolumeName, _In_opt_ LPCWSTR lpInstanceName, _In_opt_ DWORD dwCreatedInstanceNameLength, _Out_writes_bytes_opt_(dwCreatedInstanceNameLength) LPWSTR lpCreatedInstanceName)
+fn	FilterAttachAtAltitude	dll=fltlib x86=24	_Must_inspect_result_ HRESULT __stdcall FilterAttachAtAltitude(_In_ LPCWSTR lpFilterName, _In_ LPCWSTR lpVolumeName, _In_ LPCWSTR lpAltitude, _In_opt_ LPCWSTR lpInstanceName, _In_opt_ DWORD dwCreatedInstanceNameLength, _Out_writes_bytes_opt_(dwCreatedInstanceNameLength) LPWSTR lpCreatedInstanceName)
+fn	FilterDetach	dll=fltlib x86=12	_Must_inspect_result_ HRESULT __stdcall FilterDetach(_In_ LPCWSTR lpFilterName, _In_ LPCWSTR lpVolumeName, _In_opt_ LPCWSTR lpInstanceName)
+fn	FilterFindFirst	dll=fltlib x86=20	_Must_inspect_result_ HRESULT __stdcall FilterFindFirst(_In_ FILTER_INFORMATION_CLASS dwInformationClass, _Out_writes_bytes_to_(dwBufferSize, *lpBytesReturned) LPVOID lpBuffer, _In_ DWORD dwBufferSize, _Out_ LPDWORD lpBytesReturned, _Out_ LPHANDLE lpFilterFind)
+fn	FilterFindNext	dll=fltlib x86=20	_Must_inspect_result_ HRESULT __stdcall FilterFindNext(_In_ HANDLE hFilterFind, _In_ FILTER_INFORMATION_CLASS dwInformationClass, _Out_writes_bytes_to_(dwBufferSize, *lpBytesReturned) LPVOID lpBuffer, _In_ DWORD dwBufferSize, _Out_ LPDWORD lpBytesReturned)
+fn	FilterFindClose	dll=fltlib x86=4	_Must_inspect_result_ HRESULT __stdcall FilterFindClose(_In_ HANDLE hFilterFind)
+fn	FilterVolumeFindFirst	dll=fltlib x86=20	_Must_inspect_result_ HRESULT __stdcall FilterVolumeFindFirst(_In_ FILTER_VOLUME_INFORMATION_CLASS dwInformationClass, _Out_writes_bytes_to_(dwBufferSize, *lpBytesReturned) LPVOID lpBuffer, _In_ DWORD dwBufferSize, _Out_ LPDWORD lpBytesReturned, _Out_ PHANDLE lpVolumeFind)
+fn	FilterVolumeFindNext	dll=fltlib x86=20	_Must_inspect_result_ HRESULT __stdcall FilterVolumeFindNext(_In_ HANDLE hVolumeFind, _In_ FILTER_VOLUME_INFORMATION_CLASS dwInformationClass, _Out_writes_bytes_to_(dwBufferSize, *lpBytesReturned) LPVOID lpBuffer, _In_ DWORD dwBufferSize, _Out_ LPDWORD lpBytesReturned)
+fn	FilterVolumeFindClose	dll=fltlib x86=4	HRESULT __stdcall FilterVolumeFindClose(_In_ HANDLE hVolumeFind)
+fn	FilterInstanceFindFirst	dll=fltlib x86=24	_Must_inspect_result_ HRESULT __stdcall FilterInstanceFindFirst(_In_ LPCWSTR lpFilterName, _In_ INSTANCE_INFORMATION_CLASS dwInformationClass, _Out_writes_bytes_to_(dwBufferSize, *lpBytesReturned) LPVOID lpBuffer, _In_ DWORD dwBufferSize, _Out_ LPDWORD lpBytesReturned, _Out_ LPHANDLE lpFilterInstanceFind)
+fn	FilterInstanceFindNext	dll=fltlib x86=20	_Must_inspect_result_ HRESULT __stdcall FilterInstanceFindNext(_In_ HANDLE hFilterInstanceFind, _In_ INSTANCE_INFORMATION_CLASS dwInformationClass, _Out_writes_bytes_to_(dwBufferSize, *lpBytesReturned) LPVOID lpBuffer, _In_ DWORD dwBufferSize, _Out_ LPDWORD lpBytesReturned)
+fn	FilterInstanceFindClose	dll=fltlib x86=4	_Must_inspect_result_ HRESULT __stdcall FilterInstanceFindClose(_In_ HANDLE hFilterInstanceFind)
+fn	FilterVolumeInstanceFindFirst	dll=fltlib x86=24	_Must_inspect_result_ HRESULT __stdcall FilterVolumeInstanceFindFirst(_In_ LPCWSTR lpVolumeName, _In_ INSTANCE_INFORMATION_CLASS dwInformationClass, _Out_writes_bytes_to_(dwBufferSize, *lpBytesReturned) LPVOID lpBuffer, _In_ DWORD dwBufferSize, _Out_ LPDWORD lpBytesReturned, _Out_ LPHANDLE lpVolumeInstanceFind)
+fn	FilterVolumeInstanceFindNext	dll=fltlib x86=20	_Must_inspect_result_ HRESULT __stdcall FilterVolumeInstanceFindNext(_In_ HANDLE hVolumeInstanceFind, _In_ INSTANCE_INFORMATION_CLASS dwInformationClass, _Out_writes_bytes_to_(dwBufferSize, *lpBytesReturned) LPVOID lpBuffer, _In_ DWORD dwBufferSize, _Out_ LPDWORD lpBytesReturned)
+fn	FilterVolumeInstanceFindClose	dll=fltlib x86=4	HRESULT __stdcall FilterVolumeInstanceFindClose(_In_ HANDLE hVolumeInstanceFind)
+fn	FilterGetInformation	dll=fltlib x86=20	_Must_inspect_result_ HRESULT __stdcall FilterGetInformation(_In_ HFILTER hFilter, _In_ FILTER_INFORMATION_CLASS dwInformationClass, _Out_writes_bytes_to_(dwBufferSize, *lpBytesReturned) LPVOID lpBuffer, _In_ DWORD dwBufferSize, _Out_ LPDWORD lpBytesReturned)
+fn	FilterInstanceGetInformation	dll=fltlib x86=20	_Must_inspect_result_ HRESULT __stdcall FilterInstanceGetInformation(_In_ HFILTER_INSTANCE hInstance, _In_ INSTANCE_INFORMATION_CLASS dwInformationClass, _Out_writes_bytes_to_(dwBufferSize, *lpBytesReturned) LPVOID lpBuffer, _In_ DWORD dwBufferSize, _Out_ LPDWORD lpBytesReturned)
+fn	FilterConnectCommunicationPort	dll=fltlib x86=24	_Must_inspect_result_ HRESULT __stdcall FilterConnectCommunicationPort(_In_ LPCWSTR lpPortName, _In_ DWORD dwOptions, _In_reads_bytes_opt_(wSizeOfContext) LPCVOID lpContext, _In_ WORD wSizeOfContext, _In_opt_ LPSECURITY_ATTRIBUTES lpSecurityAttributes, HANDLE *hPort)
+fn	FilterSendMessage	dll=fltlib x86=24	_Must_inspect_result_ HRESULT __stdcall FilterSendMessage(_In_ HANDLE hPort, _In_reads_bytes_(dwInBufferSize) LPVOID lpInBuffer, _In_ DWORD dwInBufferSize, _Out_writes_bytes_to_opt_(dwOutBufferSize, *lpBytesReturned) LPVOID lpOutBuffer, _In_ DWORD dwOutBufferSize, _Out_ LPDWORD lpBytesReturned)
+fn	FilterGetMessage	dll=fltlib x86=16	_Must_inspect_result_ HRESULT __stdcall FilterGetMessage(_In_ HANDLE hPort, _Out_writes_bytes_(dwMessageBufferSize) PFILTER_MESSAGE_HEADER lpMessageBuffer, _In_ DWORD dwMessageBufferSize, _Inout_opt_ LPOVERLAPPED lpOverlapped)
+fn	FilterReplyMessage	dll=fltlib x86=12	_Must_inspect_result_ HRESULT __stdcall FilterReplyMessage(_In_ HANDLE hPort, _In_reads_bytes_(dwReplyBufferSize) PFILTER_REPLY_HEADER lpReplyBuffer, _In_ DWORD dwReplyBufferSize)
+fn	FilterGetDosName	dll=fltlib x86=12	_Must_inspect_result_ HRESULT __stdcall FilterGetDosName(_In_ LPCWSTR lpVolumeName, _Out_writes_(dwDosNameBufferSize) LPWSTR lpDosName, _In_ DWORD dwDosNameBufferSize)
+const	FLT_MGR_BASELINE	1
+const	FLT_MGR_AFTER_XPSP2	1
+const	FLT_MGR_LONGHORN	1
+const	FLT_MGR_WIN7	1
+const	FLT_MGR_WIN8	1
+const	FLT_MGR_WINBLUE	1
+const	FLT_PORT_FLAG_SYNC_HANDLE	1

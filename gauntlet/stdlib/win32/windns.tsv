@@ -1,0 +1,290 @@
+fn	DnsQueryConfig	dll=dnsapi x86=24	DNS_STATUS __stdcall DnsQueryConfig(_In_ DNS_CONFIG_TYPE Config, _In_ DWORD Flag, _In_opt_ PCWSTR pwsAdapterName, _In_opt_ PVOID pReserved, _Out_writes_bytes_to_opt_(*pBufLen, *pBufLen) PVOID pBuffer, _Inout_ PDWORD pBufLen)
+fn	DnsRecordCopyEx	dll=dnsapi x86=12	PDNS_RECORD __stdcall DnsRecordCopyEx(_In_ PDNS_RECORD pRecord, _In_ DNS_CHARSET CharSetIn, _In_ DNS_CHARSET CharSetOut)
+fn	DnsRecordSetCopyEx	dll=dnsapi x86=12	PDNS_RECORD __stdcall DnsRecordSetCopyEx(_In_ PDNS_RECORD pRecordSet, _In_ DNS_CHARSET CharSetIn, _In_ DNS_CHARSET CharSetOut)
+fn	DnsRecordCompare	dll=dnsapi x86=8	BOOL __stdcall DnsRecordCompare(_In_ PDNS_RECORD pRecord1, _In_ PDNS_RECORD pRecord2)
+fn	DnsRecordSetCompare	dll=dnsapi x86=16	BOOL __stdcall DnsRecordSetCompare(_Inout_ PDNS_RECORD pRR1, _Inout_ PDNS_RECORD pRR2, PDNS_RECORD *ppDiff1, PDNS_RECORD *ppDiff2)
+fn	DnsRecordSetDetach	dll=dnsapi x86=4	PDNS_RECORD DnsRecordSetDetach(_Inout_ PDNS_RECORD pRecordList)
+fn	DnsFree	dll=dnsapi x86=8	void __stdcall DnsFree(_Pre_opt_valid_ _SA_annotes3(SAL_name, "_Frees_ptr_opt_", "", "2") _GrouP_(_Pre_maybenull_ _Post_ptr_invalid_ _SA_annotes3(SAL_name, "__drv_freesMem", "", "2") _GrouP_(_Post_ _SA_annotes1(SAL_NeedsRelease, __no) _SAL_nop_impl_) _SAL_nop_impl_) PVOID pData, _In_ DNS_FREE_TYPE FreeType)
+fn	DnsIsFlatRecord	dll=dnsapi x86=16	DNS_STATUS __stdcall DnsIsFlatRecord(_In_ PDNS_RECORD pRecord, _In_ ULONG64 ullFlags, _Out_ BOOL *pfFlat)
+fn	DnsQuery_A	dll=dnsapi x86=24	DNS_STATUS __stdcall DnsQuery_A(_In_ PCSTR pszName, _In_ WORD wType, _In_ DWORD Options, _Inout_opt_ PVOID pExtra, PDNS_RECORD *ppQueryResults, PVOID *pReserved)
+fn	DnsQuery_UTF8	dll=dnsapi x86=24	DNS_STATUS __stdcall DnsQuery_UTF8(_In_ PCSTR pszName, _In_ WORD wType, _In_ DWORD Options, _Inout_opt_ PVOID pExtra, PDNS_RECORD *ppQueryResults, PVOID *pReserved)
+fn	DnsQuery_W	dll=dnsapi x86=24	DNS_STATUS __stdcall DnsQuery_W(_In_ PCWSTR pszName, _In_ WORD wType, _In_ DWORD Options, _Inout_opt_ PVOID pExtra, PDNS_RECORD *ppQueryResults, PVOID *pReserved)
+fn	DnsFreeCustomServers	dll=dnsapi x86=8	void DnsFreeCustomServers(_Inout_ DWORD *pcServers, _Inout_ DNS_CUSTOM_SERVER **ppServers)
+fn	DnsGetApplicationSettings	dll=dnsapi x86=12	DWORD DnsGetApplicationSettings(_Out_ DWORD *pcServers, DNS_CUSTOM_SERVER **ppDefaultServers, _Out_opt_ DNS_APPLICATION_SETTINGS *pSettings)
+fn	DnsSetApplicationSettings	dll=dnsapi x86=12	DWORD DnsSetApplicationSettings(_In_ DWORD cServers, _In_reads_(cServers) const DNS_CUSTOM_SERVER *pServers, _In_opt_ const DNS_APPLICATION_SETTINGS *pSettings)
+fn	DnsQueryEx	dll=dnsapi x86=12	DNS_STATUS __stdcall DnsQueryEx(_In_ PDNS_QUERY_REQUEST pQueryRequest, _Inout_ PDNS_QUERY_RESULT pQueryResults, _Inout_opt_ PDNS_QUERY_CANCEL pCancelHandle)
+fn	DnsCancelQuery	dll=dnsapi x86=4	DNS_STATUS __stdcall DnsCancelQuery(_In_ PDNS_QUERY_CANCEL pCancelHandle)
+fn	DnsQueryRawResultFree	dll=dnsapi x86=4	void __stdcall DnsQueryRawResultFree(_SA_annotes3(SAL_name, "_Frees_ptr_opt_", "", "2") _GrouP_(_Pre_maybenull_ _Post_ptr_invalid_ _SA_annotes3(SAL_name, "__drv_freesMem", "", "2") _GrouP_(_Post_ _SA_annotes1(SAL_NeedsRelease, __no) _SAL_nop_impl_) _SAL_nop_impl_) DNS_QUERY_RAW_RESULT *queryResults)
+fn	DnsQueryRaw	dll=dnsapi x86=8	DNS_STATUS __stdcall DnsQueryRaw(_In_ DNS_QUERY_RAW_REQUEST *queryRequest, _Inout_ DNS_QUERY_RAW_CANCEL *cancelHandle)
+fn	DnsCancelQueryRaw	dll=dnsapi x86=4	DNS_STATUS __stdcall DnsCancelQueryRaw(_In_ DNS_QUERY_RAW_CANCEL *cancelHandle)
+fn	DnsAcquireContextHandle_W	dll=dnsapi x86=12	DNS_STATUS __stdcall DnsAcquireContextHandle_W(_In_ DWORD CredentialFlags, _In_opt_ PVOID Credentials, PHANDLE pContext)
+fn	DnsAcquireContextHandle_A	dll=dnsapi x86=12	DNS_STATUS __stdcall DnsAcquireContextHandle_A(_In_ DWORD CredentialFlags, _In_opt_ PVOID Credentials, PHANDLE pContext)
+fn	DnsReleaseContextHandle	dll=dnsapi x86=4	void __stdcall DnsReleaseContextHandle(_In_ HANDLE hContext)
+fn	DnsModifyRecordsInSet_W	dll=dnsapi x86=24	DNS_STATUS __stdcall DnsModifyRecordsInSet_W(_In_opt_ PDNS_RECORD pAddRecords, _In_opt_ PDNS_RECORD pDeleteRecords, _In_ DWORD Options, _In_opt_ HANDLE hCredentials, _Inout_opt_ PVOID pExtraList, _Inout_opt_ PVOID pReserved)
+fn	DnsModifyRecordsInSet_A	dll=dnsapi x86=24	DNS_STATUS __stdcall DnsModifyRecordsInSet_A(_In_opt_ PDNS_RECORD pAddRecords, _In_opt_ PDNS_RECORD pDeleteRecords, _In_ DWORD Options, _In_opt_ HANDLE hCredentials, _Inout_opt_ PVOID pExtraList, _Inout_opt_ PVOID pReserved)
+fn	DnsModifyRecordsInSet_UTF8	dll=dnsapi x86=24	DNS_STATUS __stdcall DnsModifyRecordsInSet_UTF8(_In_opt_ PDNS_RECORD pAddRecords, _In_opt_ PDNS_RECORD pDeleteRecords, _In_ DWORD Options, _In_opt_ HANDLE hCredentials, _Inout_opt_ PVOID pExtraList, _Inout_opt_ PVOID pReserved)
+fn	DnsReplaceRecordSetW	dll=dnsapi x86=20	DNS_STATUS __stdcall DnsReplaceRecordSetW(_In_ PDNS_RECORD pReplaceSet, _In_ DWORD Options, _In_opt_ HANDLE hContext, _Inout_opt_ PVOID pExtraInfo, _Inout_opt_ PVOID pReserved)
+fn	DnsReplaceRecordSetA	dll=dnsapi x86=20	DNS_STATUS __stdcall DnsReplaceRecordSetA(_In_ PDNS_RECORD pReplaceSet, _In_ DWORD Options, _In_opt_ HANDLE hContext, _Inout_opt_ PVOID pExtraInfo, _Inout_opt_ PVOID pReserved)
+fn	DnsReplaceRecordSetUTF8	dll=dnsapi x86=20	DNS_STATUS __stdcall DnsReplaceRecordSetUTF8(_In_ PDNS_RECORD pReplaceSet, _In_ DWORD Options, _In_opt_ HANDLE hContext, _Inout_opt_ PVOID pExtraInfo, _Inout_opt_ PVOID pReserved)
+fn	DnsValidateName_W	dll=dnsapi x86=8	DNS_STATUS DnsValidateName_W(_In_ PCWSTR pszName, _In_ DNS_NAME_FORMAT Format)
+fn	DnsValidateName_A	dll=dnsapi x86=8	DNS_STATUS DnsValidateName_A(_In_ PCSTR pszName, _In_ DNS_NAME_FORMAT Format)
+fn	DnsValidateName_UTF8	dll=dnsapi x86=8	DNS_STATUS DnsValidateName_UTF8(_In_ PCSTR pszName, _In_ DNS_NAME_FORMAT Format)
+fn	DnsValidateServerStatus	dll=dnsapi x86=12	DNS_STATUS DnsValidateServerStatus(_In_ PSOCKADDR server, _In_opt_ PCWSTR queryName, _Out_ PDWORD serverStatus)
+fn	DnsNameCompare_A	dll=dnsapi x86=8	BOOL __stdcall DnsNameCompare_A(_In_ PCSTR pName1, _In_ PCSTR pName2)
+fn	DnsNameCompare_W	dll=dnsapi x86=8	BOOL __stdcall DnsNameCompare_W(_In_ PCWSTR pName1, _In_ PCWSTR pName2)
+fn	DnsWriteQuestionToBuffer_W	dll=dnsapi x86=24	BOOL __stdcall DnsWriteQuestionToBuffer_W(_Inout_ PDNS_MESSAGE_BUFFER pDnsBuffer, _Inout_ PDWORD pdwBufferSize, _In_ PCWSTR pszName, _In_ WORD wType, _In_ WORD Xid, _In_ BOOL fRecursionDesired)
+fn	DnsWriteQuestionToBuffer_UTF8	dll=dnsapi x86=24	BOOL __stdcall DnsWriteQuestionToBuffer_UTF8(_Inout_ PDNS_MESSAGE_BUFFER pDnsBuffer, _Inout_ PDWORD pdwBufferSize, _In_ PCSTR pszName, _In_ WORD wType, _In_ WORD Xid, _In_ BOOL fRecursionDesired)
+fn	DnsExtractRecordsFromMessage_W	dll=dnsapi x86=12	DNS_STATUS __stdcall DnsExtractRecordsFromMessage_W(_In_ PDNS_MESSAGE_BUFFER pDnsBuffer, _In_ WORD wMessageLength, PDNS_RECORD *ppRecord)
+fn	DnsExtractRecordsFromMessage_UTF8	dll=dnsapi x86=12	DNS_STATUS __stdcall DnsExtractRecordsFromMessage_UTF8(_In_ PDNS_MESSAGE_BUFFER pDnsBuffer, _In_ WORD wMessageLength, PDNS_RECORD *ppRecord)
+fn	DnsGetProxyInformation	dll=dnsapi x86=20	DWORD __stdcall DnsGetProxyInformation(_In_ PCWSTR hostName, _Inout_ DNS_PROXY_INFORMATION *proxyInformation, _Inout_opt_ DNS_PROXY_INFORMATION *defaultProxyInformation, _In_opt_ DNS_PROXY_COMPLETION_ROUTINE completionRoutine, _In_opt_ void *completionContext)
+fn	DnsFreeProxyName	dll=dnsapi x86=4	void __stdcall DnsFreeProxyName(_SA_annotes3(SAL_name, "_Frees_ptr_opt_", "", "2") _GrouP_(_Pre_maybenull_ _Post_ptr_invalid_ _SA_annotes3(SAL_name, "__drv_freesMem", "", "2") _GrouP_(_Post_ _SA_annotes1(SAL_NeedsRelease, __no) _SAL_nop_impl_) _SAL_nop_impl_) PWSTR proxyName)
+fn	DnsConnectionGetProxyInfoForHostUrl	dll=dnsapi x86=20	DWORD DnsConnectionGetProxyInfoForHostUrl(_In_z_ PCWSTR pwszHostUrl, _In_reads_opt_(dwSelectionContextLength) BYTE *pSelectionContext, _In_ DWORD dwSelectionContextLength, _In_ DWORD dwExplicitInterfaceIndex, _Out_ DNS_CONNECTION_PROXY_INFO_EX *pProxyInfoEx)
+fn	DnsConnectionGetProxyInfoForHostUrlEx	dll=dnsapi x86=24	DWORD DnsConnectionGetProxyInfoForHostUrlEx(_In_z_ PCWSTR pwszHostUrl, _In_reads_opt_(dwSelectionContextLength) BYTE *pSelectionContext, _In_ DWORD dwSelectionContextLength, _In_ DWORD dwExplicitInterfaceIndex, _In_opt_z_ PCWSTR pwszConnectionName, _Out_ DNS_CONNECTION_PROXY_INFO_EX *pProxyInfoEx)
+fn	DnsConnectionFreeProxyInfoEx	dll=dnsapi x86=4	void DnsConnectionFreeProxyInfoEx(_Inout_ DNS_CONNECTION_PROXY_INFO_EX *pProxyInfoEx)
+fn	DnsConnectionGetProxyInfo	dll=dnsapi x86=12	DWORD DnsConnectionGetProxyInfo(_In_z_ PCWSTR pwszConnectionName, _In_ DNS_CONNECTION_PROXY_TYPE Type, _Out_ DNS_CONNECTION_PROXY_INFO *pProxyInfo)
+fn	DnsConnectionFreeProxyInfo	dll=dnsapi x86=4	void DnsConnectionFreeProxyInfo(_Inout_ DNS_CONNECTION_PROXY_INFO *pProxyInfo)
+fn	DnsConnectionSetProxyInfo	dll=dnsapi x86=12	DWORD DnsConnectionSetProxyInfo(_In_z_ PCWSTR pwszConnectionName, _In_ DNS_CONNECTION_PROXY_TYPE Type, _In_ const DNS_CONNECTION_PROXY_INFO *pProxyInfo)
+fn	DnsConnectionDeleteProxyInfo	dll=dnsapi x86=8	DWORD DnsConnectionDeleteProxyInfo(_In_z_ PCWSTR pwszConnectionName, _In_ DNS_CONNECTION_PROXY_TYPE Type)
+fn	DnsConnectionGetProxyList	dll=dnsapi x86=8	DWORD DnsConnectionGetProxyList(_In_z_ PCWSTR pwszConnectionName, _Out_ DNS_CONNECTION_PROXY_LIST *pProxyList)
+fn	DnsConnectionFreeProxyList	dll=dnsapi x86=4	void DnsConnectionFreeProxyList(_Inout_ DNS_CONNECTION_PROXY_LIST *pProxyList)
+fn	DnsConnectionGetNameList	dll=dnsapi x86=4	DWORD DnsConnectionGetNameList(_Out_ DNS_CONNECTION_NAME_LIST *pNameList)
+fn	DnsConnectionFreeNameList	dll=dnsapi x86=4	void DnsConnectionFreeNameList(_Inout_ DNS_CONNECTION_NAME_LIST *pNameList)
+fn	DnsConnectionUpdateIfIndexTable	dll=dnsapi x86=4	DWORD DnsConnectionUpdateIfIndexTable(_In_ DNS_CONNECTION_IFINDEX_LIST *pConnectionIfIndexEntries)
+fn	DnsConnectionSetPolicyEntries	dll=dnsapi x86=8	DWORD DnsConnectionSetPolicyEntries(_In_ DNS_CONNECTION_POLICY_TAG PolicyEntryTag, _In_ DNS_CONNECTION_POLICY_ENTRY_LIST *pPolicyEntryList)
+fn	DnsConnectionDeletePolicyEntries	dll=dnsapi x86=4	DWORD DnsConnectionDeletePolicyEntries(_In_ DNS_CONNECTION_POLICY_TAG PolicyEntryTag)
+fn	DnsConnectionDeletePolicyEntriesByAppSid	dll=dnsapi x86=8	DWORD DnsConnectionDeletePolicyEntriesByAppSid(_In_ DWORD cbAppSid, _In_reads_bytes_(cbAppSid) PBYTE pbAppSid)
+fn	DnsServiceConstructInstance	dll=dnsapi x86=40	PDNS_SERVICE_INSTANCE __stdcall DnsServiceConstructInstance(_In_ PCWSTR pServiceName, _In_ PCWSTR pHostName, _In_opt_ PIP4_ADDRESS pIp4, _In_opt_ PIP6_ADDRESS pIp6, _In_ WORD wPort, _In_ WORD wPriority, _In_ WORD wWeight, _In_ DWORD dwPropertiesCount, _In_reads_(dwPropertiesCount) PCWSTR *keys, _In_reads_(dwPropertiesCount) PCWSTR *values)
+fn	DnsServiceCopyInstance	dll=dnsapi x86=4	PDNS_SERVICE_INSTANCE __stdcall DnsServiceCopyInstance(_In_ PDNS_SERVICE_INSTANCE pOrig)
+fn	DnsServiceFreeInstance	dll=dnsapi x86=4	void __stdcall DnsServiceFreeInstance(_In_ PDNS_SERVICE_INSTANCE pInstance)
+fn	DnsServiceBrowse	dll=dnsapi x86=8	DNS_STATUS __stdcall DnsServiceBrowse(_In_ PDNS_SERVICE_BROWSE_REQUEST pRequest, _Inout_ PDNS_SERVICE_CANCEL pCancel)
+fn	DnsServiceBrowseCancel	dll=dnsapi x86=4	DNS_STATUS __stdcall DnsServiceBrowseCancel(_In_ PDNS_SERVICE_CANCEL pCancelHandle)
+fn	DnsServiceResolve	dll=dnsapi x86=8	DNS_STATUS __stdcall DnsServiceResolve(_In_ PDNS_SERVICE_RESOLVE_REQUEST pRequest, _Inout_ PDNS_SERVICE_CANCEL pCancel)
+fn	DnsServiceResolveCancel	dll=dnsapi x86=4	DNS_STATUS __stdcall DnsServiceResolveCancel(_In_ PDNS_SERVICE_CANCEL pCancelHandle)
+fn	DnsServiceRegister	dll=dnsapi x86=8	DWORD __stdcall DnsServiceRegister(_In_ PDNS_SERVICE_REGISTER_REQUEST pRequest, _Inout_opt_ PDNS_SERVICE_CANCEL pCancel)
+fn	DnsServiceDeRegister	dll=dnsapi x86=8	DWORD __stdcall DnsServiceDeRegister(_In_ PDNS_SERVICE_REGISTER_REQUEST pRequest, _Inout_opt_ PDNS_SERVICE_CANCEL pCancel)
+fn	DnsServiceRegisterCancel	dll=dnsapi x86=4	DWORD __stdcall DnsServiceRegisterCancel(_In_ PDNS_SERVICE_CANCEL pCancelHandle)
+fn	DnsStartMulticastQuery	dll=dnsapi x86=8	DNS_STATUS __stdcall DnsStartMulticastQuery(_In_ PMDNS_QUERY_REQUEST pQueryRequest, _Inout_ PMDNS_QUERY_HANDLE pHandle)
+fn	DnsStopMulticastQuery	dll=dnsapi x86=4	DNS_STATUS __stdcall DnsStopMulticastQuery(_Inout_ PMDNS_QUERY_HANDLE pHandle)
+type	DNS_CONFIG_TYPE		typedef enum { DnsConfigPrimaryDomainName_W, DnsConfigPrimaryDomainName_A, DnsConfigPrimaryDomainName_UTF8, DnsConfigAdapterDomainName_W, DnsConfigAdapterDomainName_A, DnsConfigAdapterDomainName_UTF8, DnsConfigDnsServerList, DnsConfigSearchList, DnsConfigAdapterInfo, DnsConfigPrimaryHostNameRegistrationEnabled, DnsConfigAdapterHostNameRegistrationEnabled, DnsConfigAddressRegistrationMaxCount, DnsConfigHostName_W, DnsConfigHostName_A, DnsConfigHostName_UTF8, DnsConfigFullHostName_W, DnsConfigFullHostName_A, DnsConfigFullHostName_UTF8, DnsConfigNameServer } DNS_CONFIG_TYPE
+type	DNS_PROXY_COMPLETION_ROUTINE		typedef void(__stdcall *DNS_PROXY_COMPLETION_ROUTINE)(_In_opt_ void *completionContext, _In_ DNS_STATUS status)
+type	DNS_PROXY_INFORMATION_TYPE		typedef enum DNS_PROXY_INFORMATION_TYPE { DNS_PROXY_INFORMATION_DIRECT, DNS_PROXY_INFORMATION_DEFAULT_SETTINGS, DNS_PROXY_INFORMATION_PROXY_NAME, DNS_PROXY_INFORMATION_DOES_NOT_EXIST } DNS_PROXY_INFORMATION_TYPE
+type	DNS_PROXY_INFORMATION		typedef struct DNS_PROXY_INFORMATION { _In_ ULONG version; _Out_ DNS_PROXY_INFORMATION_TYPE proxyInformationType; _Out_opt_ PWSTR proxyName; } DNS_PROXY_INFORMATION
+type	DNS_FREE_TYPE		typedef enum { DnsFreeFlat = 0, DnsFreeRecordList, DnsFreeParsedMessageFields } DNS_FREE_TYPE
+type	DNS_QUERY_RESULT,PDNS_QUERY_RESULT		typedef struct _DNS_QUERY_RESULT { _In_ ULONG Version; _Out_ DNS_STATUS QueryStatus; _Out_ ULONG64 QueryOptions; _Out_ PDNS_RECORD pQueryRecords; _Inout_opt_ PVOID Reserved; } DNS_QUERY_RESULT, *PDNS_QUERY_RESULT
+type	DNS_QUERY_COMPLETION_ROUTINE		typedef void __stdcall DNS_QUERY_COMPLETION_ROUTINE(_In_ PVOID pQueryContext, _Inout_ PDNS_QUERY_RESULT pQueryResults)
+type	PDNS_QUERY_COMPLETION_ROUTINE		typedef DNS_QUERY_COMPLETION_ROUTINE *PDNS_QUERY_COMPLETION_ROUTINE
+type	DNS_APPLICATION_SETTINGS		typedef struct _DNS_APPLICATION_SETTINGS { ULONG Version; ULONG64 Flags; } DNS_APPLICATION_SETTINGS
+type	DNS_QUERY_REQUEST,PDNS_QUERY_REQUEST		typedef struct _DNS_QUERY_REQUEST { _In_ ULONG Version; _In_opt_ PCWSTR QueryName; _In_ WORD QueryType; _In_ ULONG64 QueryOptions; _In_opt_ PDNS_ADDR_ARRAY pDnsServerList; _In_opt_ ULONG InterfaceIndex; _In_opt_ PDNS_QUERY_COMPLETION_ROUTINE pQueryCompletionCallback; _In_ PVOID pQueryContext; } DNS_QUERY_REQUEST, *PDNS_QUERY_REQUEST
+type	DNS_QUERY_CANCEL,PDNS_QUERY_CANCEL		typedef struct __declspec(align(8)) _DNS_QUERY_CANCEL { CHAR Reserved[32]; } DNS_QUERY_CANCEL, *PDNS_QUERY_CANCEL
+type	DNS_QUERY_RAW_RESULT		typedef struct _DNS_QUERY_RAW_RESULT { ULONG version; DNS_STATUS queryStatus; ULONG64 queryOptions; ULONG64 queryRawOptions; ULONG64 responseFlags; ULONG queryRawResponseSize; _Field_size_bytes_(queryRawResponseSize) BYTE *queryRawResponse; PDNS_RECORD queryRecords; ULONG protocol; union { SOCKADDR_INET sourceAddr; CHAR maxSa[(32)]; }; } DNS_QUERY_RAW_RESULT
+type	DNS_QUERY_RAW_COMPLETION_ROUTINE		typedef void(__stdcall *DNS_QUERY_RAW_COMPLETION_ROUTINE)(_In_ void *queryContext, _In_ DNS_QUERY_RAW_RESULT *queryResults)
+type	DNS_QUERY_RAW_REQUEST		typedef struct _DNS_QUERY_RAW_REQUEST { ULONG version; ULONG resultsVersion; ULONG dnsQueryRawSize; _Field_size_bytes_(dnsQueryRawSize) BYTE *dnsQueryRaw; PWSTR dnsQueryName; USHORT dnsQueryType; ULONG64 queryOptions; ULONG interfaceIndex; DNS_QUERY_RAW_COMPLETION_ROUTINE queryCompletionCallback; void *queryContext; ULONG64 queryRawOptions; ULONG customServersSize; _Field_size_(customServersSize) DNS_CUSTOM_SERVER *customServers; ULONG protocol; union { SOCKADDR_INET sourceAddr; CHAR maxSa[(32)]; }; } DNS_QUERY_RAW_REQUEST
+type	DNS_QUERY_RAW_CANCEL		typedef struct __declspec(align(8)) _DNS_QUERY_RAW_CANCEL { CHAR reserved[32]; } DNS_QUERY_RAW_CANCEL
+type	DNS_NAME_FORMAT		typedef enum _DNS_NAME_FORMAT { DnsNameDomain, DnsNameDomainLabel, DnsNameHostnameFull, DnsNameHostnameLabel, DnsNameWildcard, DnsNameSrvRecord, DnsNameValidateTld } DNS_NAME_FORMAT
+type	DNS_CONNECTION_PROXY_TYPE		typedef enum _DNS_CONNECTION_PROXY_TYPE { DNS_CONNECTION_PROXY_TYPE_NULL = 0, DNS_CONNECTION_PROXY_TYPE_HTTP = 1, DNS_CONNECTION_PROXY_TYPE_WAP = 2, DNS_CONNECTION_PROXY_TYPE_SOCKS4 = 4, DNS_CONNECTION_PROXY_TYPE_SOCKS5 = 5 } DNS_CONNECTION_PROXY_TYPE
+type	DNS_CONNECTION_PROXY_INFO_SWITCH		typedef enum _DNS_CONNECTION_PROXY_INFO_SWITCH { DNS_CONNECTION_PROXY_INFO_SWITCH_CONFIG = 0, DNS_CONNECTION_PROXY_INFO_SWITCH_SCRIPT, DNS_CONNECTION_PROXY_INFO_SWITCH_WPAD } DNS_CONNECTION_PROXY_INFO_SWITCH
+type	DNS_CONNECTION_PROXY_INFO,PDNS_CONNECTION_PROXY_INFO		typedef struct _DNS_CONNECTION_PROXY_INFO { DWORD Version; WCHAR *pwszFriendlyName; DWORD Flags; DNS_CONNECTION_PROXY_INFO_SWITCH Switch; union { struct _DNS_CONNECTION_PROXY_INFO_CONFIG { WCHAR *pwszServer; WCHAR *pwszUsername; WCHAR *pwszPassword; WCHAR *pwszException; WCHAR *pwszExtraInfo; WORD Port; } Config; struct _DNS_CONNECTION_PROXY_INFO_SCRIPT { WCHAR *pwszScript; WCHAR *pwszUsername; WCHAR *pwszPassword; } Script; }; } DNS_CONNECTION_PROXY_INFO, *PDNS_CONNECTION_PROXY_INFO
+type	DNS_CONNECTION_PROXY_INFO_EX,PDNS_CONNECTION_PROXY_INFO_EX		typedef struct _DNS_CONNECTION_PROXY_INFO_EX { DNS_CONNECTION_PROXY_INFO ProxyInfo; DWORD dwInterfaceIndex; WCHAR *pwszConnectionName; BOOL fDirectConfiguration; HANDLE hConnection; } DNS_CONNECTION_PROXY_INFO_EX, *PDNS_CONNECTION_PROXY_INFO_EX
+type	DNS_CONNECTION_PROXY_ELEMENT		typedef struct _DNS_CONNECTION_PROXY_ELEMENT { DNS_CONNECTION_PROXY_TYPE Type; DNS_CONNECTION_PROXY_INFO Info; } DNS_CONNECTION_PROXY_ELEMENT
+type	DNS_CONNECTION_PROXY_LIST		typedef struct _DNS_CONNECTION_PROXY_LIST { DWORD cProxies; DNS_CONNECTION_PROXY_ELEMENT *pProxies; } DNS_CONNECTION_PROXY_LIST
+type	DNS_CONNECTION_NAME		typedef struct _DNS_CONNECTION_NAME { WCHAR wszName[64 + 1]; } DNS_CONNECTION_NAME
+type	DNS_CONNECTION_NAME_LIST		typedef struct _DNS_CONNECTION_NAME_LIST { DWORD cNames; DNS_CONNECTION_NAME *pNames; } DNS_CONNECTION_NAME_LIST
+type	DNS_CONNECTION_IFINDEX_ENTRY		typedef struct _DNS_CONNECTION_IFINDEX_ENTRY { PCWSTR pwszConnectionName; DWORD dwIfIndex; } DNS_CONNECTION_IFINDEX_ENTRY
+type	DNS_CONNECTION_IFINDEX_LIST		typedef struct _DNS_CONNECTION_IFINDEX_LIST { DNS_CONNECTION_IFINDEX_ENTRY *pConnectionIfIndexEntries; DWORD nEntries; } DNS_CONNECTION_IFINDEX_LIST
+type	DNS_CONNECTION_POLICY_ENTRY,PDNS_CONNECTION_POLICY_ENTRY		typedef struct _DNS_CONNECTION_POLICY_ENTRY { PCWSTR pwszHost; PCWSTR pwszAppId; DWORD cbAppSid; PBYTE pbAppSid; DWORD nConnections; PCWSTR *ppwszConnections; DWORD dwPolicyEntryFlags; } DNS_CONNECTION_POLICY_ENTRY, *PDNS_CONNECTION_POLICY_ENTRY
+type	DNS_CONNECTION_POLICY_ENTRY_LIST		typedef struct _DNS_CONNECTION_POLICY_ENTRY_LIST { DNS_CONNECTION_POLICY_ENTRY *pPolicyEntries; DWORD nEntries; } DNS_CONNECTION_POLICY_ENTRY_LIST
+type	DNS_CONNECTION_POLICY_TAG		typedef enum { TAG_DNS_CONNECTION_POLICY_TAG_DEFAULT = 0, TAG_DNS_CONNECTION_POLICY_TAG_CONNECTION_MANAGER, TAG_DNS_CONNECTION_POLICY_TAG_WWWPT } DNS_CONNECTION_POLICY_TAG
+type	DNS_SERVICE_INSTANCE,PDNS_SERVICE_INSTANCE		typedef struct _DNS_SERVICE_INSTANCE { LPWSTR pszInstanceName; LPWSTR pszHostName; IP4_ADDRESS *ip4Address; IP6_ADDRESS *ip6Address; WORD wPort; WORD wPriority; WORD wWeight; DWORD dwPropertyCount; PWSTR *keys; PWSTR *values; DWORD dwInterfaceIndex; } DNS_SERVICE_INSTANCE, *PDNS_SERVICE_INSTANCE
+type	DNS_SERVICE_CANCEL,PDNS_SERVICE_CANCEL		typedef struct _DNS_SERVICE_CANCEL { PVOID reserved; } DNS_SERVICE_CANCEL, *PDNS_SERVICE_CANCEL
+type	DNS_SERVICE_BROWSE_CALLBACK		typedef void __stdcall DNS_SERVICE_BROWSE_CALLBACK(_In_ DWORD Status, _In_ PVOID pQueryContext, _In_ PDNS_RECORD pDnsRecord)
+type	PDNS_SERVICE_BROWSE_CALLBACK		typedef DNS_SERVICE_BROWSE_CALLBACK *PDNS_SERVICE_BROWSE_CALLBACK
+type	DNS_SERVICE_BROWSE_REQUEST,PDNS_SERVICE_BROWSE_REQUEST		typedef struct _DNS_SERVICE_BROWSE_REQUEST { ULONG Version; ULONG InterfaceIndex; PCWSTR QueryName; union { PDNS_SERVICE_BROWSE_CALLBACK pBrowseCallback; DNS_QUERY_COMPLETION_ROUTINE *pBrowseCallbackV2; }; PVOID pQueryContext; } DNS_SERVICE_BROWSE_REQUEST, *PDNS_SERVICE_BROWSE_REQUEST
+type	DNS_SERVICE_RESOLVE_COMPLETE		typedef void __stdcall DNS_SERVICE_RESOLVE_COMPLETE(_In_ DWORD Status, _In_ PVOID pQueryContext, _In_ PDNS_SERVICE_INSTANCE pInstance)
+type	PDNS_SERVICE_RESOLVE_COMPLETE		typedef DNS_SERVICE_RESOLVE_COMPLETE *PDNS_SERVICE_RESOLVE_COMPLETE
+type	DNS_SERVICE_RESOLVE_REQUEST,PDNS_SERVICE_RESOLVE_REQUEST		typedef struct _DNS_SERVICE_RESOLVE_REQUEST { ULONG Version; ULONG InterfaceIndex; PWSTR QueryName; PDNS_SERVICE_RESOLVE_COMPLETE pResolveCompletionCallback; PVOID pQueryContext; } DNS_SERVICE_RESOLVE_REQUEST, *PDNS_SERVICE_RESOLVE_REQUEST
+type	DNS_SERVICE_REGISTER_COMPLETE		typedef void __stdcall DNS_SERVICE_REGISTER_COMPLETE(_In_ DWORD Status, _In_ PVOID pQueryContext, _In_ PDNS_SERVICE_INSTANCE pInstance)
+type	PDNS_SERVICE_REGISTER_COMPLETE		typedef DNS_SERVICE_REGISTER_COMPLETE *PDNS_SERVICE_REGISTER_COMPLETE
+type	DNS_SERVICE_REGISTER_REQUEST,PDNS_SERVICE_REGISTER_REQUEST		typedef struct _DNS_SERVICE_REGISTER_REQUEST { ULONG Version; ULONG InterfaceIndex; PDNS_SERVICE_INSTANCE pServiceInstance; PDNS_SERVICE_REGISTER_COMPLETE pRegisterCompletionCallback; PVOID pQueryContext; HANDLE hCredentials; BOOL unicastEnabled; } DNS_SERVICE_REGISTER_REQUEST, *PDNS_SERVICE_REGISTER_REQUEST
+type	MDNS_QUERY_HANDLE,PMDNS_QUERY_HANDLE		typedef struct _MDNS_QUERY_HANDLE { WCHAR nameBuf[(256)]; WORD wType; PVOID pSubscription; PVOID pWnfCallbackParams; ULONG stateNameData[2]; } MDNS_QUERY_HANDLE, *PMDNS_QUERY_HANDLE
+type	MDNS_QUERY_CALLBACK		typedef void __stdcall MDNS_QUERY_CALLBACK(_In_ PVOID pQueryContext, _Inout_ PMDNS_QUERY_HANDLE pQueryHandle, _Inout_ PDNS_QUERY_RESULT pQueryResults)
+type	PMDNS_QUERY_CALLBACK		typedef MDNS_QUERY_CALLBACK *PMDNS_QUERY_CALLBACK
+type	MDNS_QUERY_REQUEST,PMDNS_QUERY_REQUEST		typedef struct _MDNS_QUERY_REQUEST { ULONG Version; ULONG ulRefCount; PCWSTR Query; WORD QueryType; ULONG64 QueryOptions; ULONG InterfaceIndex; PMDNS_QUERY_CALLBACK pQueryCallback; PVOID pQueryContext; BOOL fAnswerReceived; ULONG ulResendCount; } MDNS_QUERY_REQUEST, *PMDNS_QUERY_REQUEST
+const	IP6_ADDRESS_STRING_LENGTH	65
+const	IP6_ADDRESS_STRING_BUFFER_LENGTH	65
+const	DNS_ADDRESS_STRING_LENGTH	65
+const	DNS_PORT_HOST_ORDER	53
+const	DNS_PORT_NET_ORDER	13568
+const	INTERNET_DEFAULT_DNS_PORT	53
+const	INTERNET_DEFAULT_DOT_PORT	853
+const	DNS_MAX_IP4_REVERSE_NAME_LENGTH	31
+const	DNS_MAX_IP6_REVERSE_NAME_LENGTH	75
+const	DNS_MAX_REVERSE_NAME_LENGTH	75
+const	DNS_MAX_IP4_REVERSE_NAME_BUFFER_LENGTH	31
+const	DNS_MAX_IP6_REVERSE_NAME_BUFFER_LENGTH	75
+const	DNS_MAX_REVERSE_NAME_BUFFER_LENGTH	75
+const	DNS_MAX_TEXT_STRING_LENGTH	255
+const	DNS_OFFSET_TO_QUESTION_NAME	12
+const	DNS_COMPRESSED_QUESTION_NAME	49164
+const	DNS_OPCODE_QUERY	0
+const	DNS_OPCODE_IQUERY	1
+const	DNS_OPCODE_SERVER_STATUS	2
+const	DNS_OPCODE_UNKNOWN	3
+const	DNS_OPCODE_NOTIFY	4
+const	DNS_OPCODE_UPDATE	5
+const	DNS_RCODE_NOERROR	0
+const	DNS_RCODE_FORMERR	1
+const	DNS_RCODE_SERVFAIL	2
+const	DNS_RCODE_NXDOMAIN	3
+const	DNS_RCODE_NOTIMPL	4
+const	DNS_RCODE_REFUSED	5
+const	DNS_RCODE_YXDOMAIN	6
+const	DNS_RCODE_YXRRSET	7
+const	DNS_RCODE_NXRRSET	8
+const	DNS_RCODE_NOTAUTH	9
+const	DNS_RCODE_NOTZONE	10
+const	DNS_RCODE_MAX	15
+const	DNS_RCODE_BADVERS	16
+const	DNS_RCODE_BADSIG	16
+const	DNS_RCODE_BADKEY	17
+const	DNS_RCODE_BADTIME	18
+const	DNS_RCODE_NO_ERROR	0
+const	DNS_RCODE_FORMAT_ERROR	1
+const	DNS_RCODE_SERVER_FAILURE	2
+const	DNS_RCODE_NAME_ERROR	3
+const	DNS_RCODE_NOT_IMPLEMENTED	4
+const	DNS_CLASS_INTERNET	1
+const	DNS_CLASS_CSNET	2
+const	DNS_CLASS_CHAOS	3
+const	DNS_CLASS_HESIOD	4
+const	DNS_CLASS_NONE	254
+const	DNS_CLASS_ALL	255
+const	DNS_CLASS_ANY	255
+const	DNS_CLASS_UNICAST_RESPONSE	32768
+const	DNS_RCLASS_INTERNET	256
+const	DNS_RCLASS_CSNET	512
+const	DNS_RCLASS_CHAOS	768
+const	DNS_RCLASS_HESIOD	1024
+const	DNS_RCLASS_NONE	65024
+const	DNS_RCLASS_ALL	65280
+const	DNS_RCLASS_ANY	65280
+const	DNS_RCLASS_UNICAST_RESPONSE	128
+const	DNS_RCLASS_MDNS_CACHE_FLUSH	128
+const	DNS_WINS_FLAG_SCOPE	2147483648
+const	DNS_WINS_FLAG_LOCAL	65536
+const	DNS_CONFIG_FLAG_ALLOC	1
+const	DnsFreeRecordListDeep	1
+const	DNS_QUERY_STANDARD	0
+const	DNS_QUERY_ACCEPT_TRUNCATED_RESPONSE	1
+const	DNS_QUERY_USE_TCP_ONLY	2
+const	DNS_QUERY_NO_RECURSION	4
+const	DNS_QUERY_BYPASS_CACHE	8
+const	DNS_QUERY_NO_WIRE_QUERY	16
+const	DNS_QUERY_NO_LOCAL_NAME	32
+const	DNS_QUERY_NO_HOSTS_FILE	64
+const	DNS_QUERY_NO_NETBT	128
+const	DNS_QUERY_WIRE_ONLY	256
+const	DNS_QUERY_RETURN_MESSAGE	512
+const	DNS_QUERY_MULTICAST_ONLY	1024
+const	DNS_QUERY_NO_MULTICAST	2048
+const	DNS_QUERY_TREAT_AS_FQDN	4096
+const	DNS_QUERY_ADDRCONFIG	8192
+const	DNS_QUERY_DUAL_ADDR	16384
+const	DNS_QUERY_DONT_RESET_TTL_VALUES	1048576
+const	DNS_QUERY_DISABLE_IDN_ENCODING	2097152
+const	DNS_QUERY_APPEND_MULTILABEL	8388608
+const	DNS_QUERY_DNSSEC_OK	16777216
+const	DNS_QUERY_DNSSEC_CHECKING_DISABLED	33554432
+const	DNS_QUERY_DNSSEC_REQUIRED	67108864
+const	DNS_QUERY_RESERVED	4026531840
+const	DNS_QUERY_CACHE_ONLY	16
+const	DNS_QUERY_PARSE_ALL_RECORDS	288230376151711744
+const	DNS_QUERY_REQUEST_VERSION1	1
+const	DNS_QUERY_REQUEST_VERSION2	2
+const	DNS_QUERY_RESULTS_VERSION1	1
+const	DNS_APP_SETTINGS_VERSION1	1
+const	DNS_APP_SETTINGS_EXCLUSIVE_SERVERS	1
+const	DNS_QUERY_REQUEST_VERSION3	3
+const	DNS_PROTOCOL_UNSPECIFIED	0
+const	DNS_PROTOCOL_UDP	1
+const	DNS_PROTOCOL_TCP	2
+const	DNS_PROTOCOL_DOH	3
+const	DNS_PROTOCOL_DOT	4
+const	DNS_PROTOCOL_NO_WIRE	5
+const	DNS_QUERY_RAW_RESULTS_VERSION1	1
+const	DNS_QUERY_RAW_REQUEST_VERSION1	1
+const	DNS_QUERY_RAW_OPTION_BEST_EFFORT_PARSE	1
+const	DNS_UPDATE_SECURITY_USE_DEFAULT	0
+const	DNS_UPDATE_SECURITY_OFF	16
+const	DNS_UPDATE_SECURITY_ON	32
+const	DNS_UPDATE_SECURITY_ONLY	256
+const	DNS_UPDATE_CACHE_SECURITY_CONTEXT	512
+const	DNS_UPDATE_TEST_USE_LOCAL_SYS_ACCT	1024
+const	DNS_UPDATE_FORCE_SECURITY_NEGO	2048
+const	DNS_UPDATE_TRY_ALL_MASTER_SERVERS	4096
+const	DNS_UPDATE_SKIP_NO_UPDATE_ADAPTERS	8192
+const	DNS_UPDATE_REMOTE_SERVER	16384
+const	DNS_UPDATE_RESERVED	4294901760
+const	DNS_VALSVR_ERROR_INVALID_ADDR	1
+const	DNS_VALSVR_ERROR_INVALID_NAME	2
+const	DNS_VALSVR_ERROR_UNREACHABLE	3
+const	DNS_VALSVR_ERROR_NO_RESPONSE	4
+const	DNS_VALSVR_ERROR_NO_AUTH	5
+const	DNS_VALSVR_ERROR_REFUSED	6
+const	DNS_VALSVR_ERROR_NO_TCP	16
+const	DNS_VALSVR_ERROR_UNKNOWN	255
+const	DNS_CONNECTION_NAME_MAX_LENGTH	64
+const	DNS_CONNECTION_PROXY_INFO_CURRENT_VERSION	1
+const	DNS_CONNECTION_PROXY_INFO_SERVER_MAX_LENGTH	256
+const	DNS_CONNECTION_PROXY_INFO_FRIENDLY_NAME_MAX_LENGTH	64
+const	DNS_CONNECTION_PROXY_INFO_USERNAME_MAX_LENGTH	128
+const	DNS_CONNECTION_PROXY_INFO_PASSWORD_MAX_LENGTH	128
+const	DNS_CONNECTION_PROXY_INFO_EXCEPTION_MAX_LENGTH	1024
+const	DNS_CONNECTION_PROXY_INFO_EXTRA_INFO_MAX_LENGTH	1024
+const	DNS_CONNECTION_PROXY_INFO_FLAG_DISABLED	1
+const	DNS_CONNECTION_PROXY_INFO_FLAG_BYPASSLOCAL	2
+const	DNS_CONNECTION_POLICY_ENTRY_ONDEMAND	1
+const	DNS_CONNECTION_POLICY_ALLOW_DEFAULT_INTERFACE_SELECTION	2
+const	DnsConfigPrimaryDomainName_W	0
+const	DnsConfigPrimaryDomainName_A	1
+const	DnsConfigPrimaryDomainName_UTF8	2
+const	DnsConfigAdapterDomainName_W	3
+const	DnsConfigAdapterDomainName_A	4
+const	DnsConfigAdapterDomainName_UTF8	5
+const	DnsConfigDnsServerList	6
+const	DnsConfigSearchList	7
+const	DnsConfigAdapterInfo	8
+const	DnsConfigPrimaryHostNameRegistrationEnabled	9
+const	DnsConfigAdapterHostNameRegistrationEnabled	10
+const	DnsConfigAddressRegistrationMaxCount	11
+const	DnsConfigHostName_W	12
+const	DnsConfigHostName_A	13
+const	DnsConfigHostName_UTF8	14
+const	DnsConfigFullHostName_W	15
+const	DnsConfigFullHostName_A	16
+const	DnsConfigFullHostName_UTF8	17
+const	DnsConfigNameServer	18
+const	DNS_PROXY_INFORMATION_DIRECT	0
+const	DNS_PROXY_INFORMATION_DEFAULT_SETTINGS	1
+const	DNS_PROXY_INFORMATION_PROXY_NAME	2
+const	DNS_PROXY_INFORMATION_DOES_NOT_EXIST	3
+const	DnsFreeFlat	0
+const	DnsFreeRecordList	1
+const	DnsFreeParsedMessageFields	2
+const	DnsNameDomain	0
+const	DnsNameDomainLabel	1
+const	DnsNameHostnameFull	2
+const	DnsNameHostnameLabel	3
+const	DnsNameWildcard	4
+const	DnsNameSrvRecord	5
+const	DnsNameValidateTld	6
+const	DNS_CONNECTION_PROXY_TYPE_NULL	0
+const	DNS_CONNECTION_PROXY_TYPE_HTTP	1
+const	DNS_CONNECTION_PROXY_TYPE_WAP	2
+const	DNS_CONNECTION_PROXY_TYPE_SOCKS4	4
+const	DNS_CONNECTION_PROXY_TYPE_SOCKS5	5
+const	DNS_CONNECTION_PROXY_INFO_SWITCH_CONFIG	0
+const	DNS_CONNECTION_PROXY_INFO_SWITCH_SCRIPT	1
+const	DNS_CONNECTION_PROXY_INFO_SWITCH_WPAD	2
+const	TAG_DNS_CONNECTION_POLICY_TAG_DEFAULT	0
+const	TAG_DNS_CONNECTION_POLICY_TAG_CONNECTION_MANAGER	1
+const	TAG_DNS_CONNECTION_POLICY_TAG_WWWPT	2

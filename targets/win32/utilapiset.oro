@@ -1,0 +1,9 @@
+// utilapiset.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/utilapiset.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/utilapiset {
+    use windows/minwindef
+    use windows/winnt
+    pub fn Beep(dwFreq ∈ minwindef.DWORD, dwDuration ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call Beep stdcall lib "kernel32" }
+}
+// left out, an address answered through a pointer: DecodeRemotePointer, EncodeRemotePointer
+// left out, it answers an address: DecodePointer, DecodeSystemPointer, EncodePointer, EncodeSystemPointer

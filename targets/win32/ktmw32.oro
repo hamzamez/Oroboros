@@ -1,0 +1,19 @@
+// ktmw32.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/ktmw32.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/ktmw32 {
+    use windows/basetsd
+    use windows/guiddef
+    use windows/minwindef
+    use windows/winnt
+    pub fn CommitTransaction(TransactionHandle ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call CommitTransaction stdcall lib "ktmw32" }
+    pub fn CommitTransactionAsync(TransactionHandle ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call CommitTransactionAsync stdcall lib "ktmw32" }
+    pub fn RollbackTransaction(TransactionHandle ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call RollbackTransaction stdcall lib "ktmw32" }
+    pub fn RollbackTransactionAsync(TransactionHandle ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call RollbackTransactionAsync stdcall lib "ktmw32" }
+    pub fn SetTransactionInformation(TransactionHandle ∈ winnt.HANDLE, IsolationLevel ∈ minwindef.DWORD, IsolationFlags ∈ minwindef.DWORD, Timeout ∈ minwindef.DWORD, Description ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call SetTransactionInformation stdcall lib "ktmw32" }
+    pub fn OpenTransactionManagerById(TransactionManagerId ∈ guiddef.GUID, DesiredAccess ∈ winnt.ACCESS_MASK, OpenOptions ∈ minwindef.ULONG) (r ∈ Option(winnt.HANDLE)) { host expr call OpenTransactionManagerById(&TransactionManagerId, DesiredAccess, OpenOptions) stdcall lib "ktmw32" niche -1 }
+    pub fn RecoverTransactionManager(TransactionManagerHandle ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call RecoverTransactionManager stdcall lib "ktmw32" }
+    pub fn RecoverResourceManager(ResourceManagerHandle ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call RecoverResourceManager stdcall lib "ktmw32" }
+    pub fn SetResourceManagerCompletionPort(ResourceManagerHandle ∈ winnt.HANDLE, IoCompletionPortHandle ∈ winnt.HANDLE, CompletionKey ∈ basetsd.ULONG_PTR) (r ∈ minwindef.BOOL) { host expr call SetResourceManagerCompletionPort stdcall lib "ktmw32" }
+}
+// left out, UTF-16 text: OpenTransactionManager, RenameTransactionManager
+// left out, a pointer whose direction the header does not say: CommitComplete, CommitEnlistment, CreateEnlistment, CreateResourceManager, CreateTransaction, CreateTransactionManager, GetCurrentClockTransactionManager, GetEnlistmentId, GetEnlistmentRecoveryInformation, GetNotificationResourceManager, GetNotificationResourceManagerAsync, GetTransactionId, GetTransactionInformation, GetTransactionManagerId, OpenEnlistment, OpenResourceManager, OpenTransaction, PrePrepareComplete, PrePrepareEnlistment, PrepareComplete, PrepareEnlistment, ReadOnlyEnlistment, RecoverEnlistment, RollbackComplete, RollbackEnlistment, RollforwardTransactionManager, SetEnlistmentRecoveryInformation, SinglePhaseReject

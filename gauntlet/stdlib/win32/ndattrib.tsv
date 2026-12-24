@@ -1,0 +1,13 @@
+type	ATTRIBUTE_TYPE		typedef enum tagATTRIBUTE_TYPE { AT_INVALID = 0, AT_BOOLEAN = (AT_INVALID + 1), AT_INT8 = (AT_BOOLEAN + 1), AT_UINT8 = (AT_INT8 + 1), AT_INT16 = (AT_UINT8 + 1), AT_UINT16 = (AT_INT16 + 1), AT_INT32 = (AT_UINT16 + 1), AT_UINT32 = (AT_INT32 + 1), AT_INT64 = (AT_UINT32 + 1), AT_UINT64 = (AT_INT64 + 1), AT_STRING = (AT_UINT64 + 1), AT_GUID = (AT_STRING + 1), AT_LIFE_TIME = (AT_GUID + 1), AT_SOCKADDR = (AT_LIFE_TIME + 1), AT_OCTET_STRING = (AT_SOCKADDR + 1) } ATTRIBUTE_TYPE
+type	OCTET_STRING		typedef struct tagOCTET_STRING { DWORD dwLength; BYTE *lpValue; } OCTET_STRING
+type	LIFE_TIME		typedef struct tagLIFE_TIME { FILETIME startTime; FILETIME endTime; } LIFE_TIME
+type	DIAG_SOCKADDR		typedef struct tagSOCK_ADDR { USHORT family; CHAR data[126]; } DIAG_SOCKADDR
+type	HELPER_ATTRIBUTE		typedef struct tagHELPER_ATTRIBUTE { LPWSTR pwszName; ATTRIBUTE_TYPE type; union { BOOL Boolean; char Char; byte Byte; short Short; WORD Word; int Int; DWORD DWord; LONGLONG Int64; ULONGLONG UInt64; LPWSTR PWStr; GUID Guid; LIFE_TIME LifeTime; DIAG_SOCKADDR Address; OCTET_STRING OctetString; }; } HELPER_ATTRIBUTE
+type	REPAIR_SCOPE		typedef enum tagREPAIR_SCOPE { RS_SYSTEM = 0, RS_USER = (RS_SYSTEM + 1), RS_APPLICATION = (RS_USER + 1), RS_PROCESS = (RS_APPLICATION + 1) } REPAIR_SCOPE
+type	REPAIR_RISK		typedef enum __MIDL___MIDL_itf_ndattrib_0000_0000_0002 { RR_NOROLLBACK = 0, RR_ROLLBACK = (RR_NOROLLBACK + 1), RR_NORISK = (RR_ROLLBACK + 1) } REPAIR_RISK
+type	UI_INFO_TYPE		typedef enum __MIDL___MIDL_itf_ndattrib_0000_0000_0003 { UIT_INVALID = 0, UIT_NONE = 1, UIT_SHELL_COMMAND = (UIT_NONE + 1), UIT_HELP_PANE = (UIT_SHELL_COMMAND + 1), UIT_DUI = (UIT_HELP_PANE + 1) } UI_INFO_TYPE
+type	ShellCommandInfo		typedef struct tagShellCommandInfo { LPWSTR pwszOperation; LPWSTR pwszFile; LPWSTR pwszParameters; LPWSTR pwszDirectory; ULONG nShowCmd; } ShellCommandInfo
+type	UiInfo		typedef struct tagUiInfo { UI_INFO_TYPE type; union { LPWSTR pwzNull; ShellCommandInfo ShellInfo; LPWSTR pwzHelpUrl; LPWSTR pwzDui; }; } UiInfo
+type	RepairInfo		typedef struct tagRepairInfo { GUID guid; LPWSTR pwszClassName; LPWSTR pwszDescription; DWORD sidType; long cost; ULONG flags; REPAIR_SCOPE scope; REPAIR_RISK risk; UiInfo UiInfo; int rootCauseIndex; } RepairInfo
+type	RepairInfoEx		typedef struct tagRepairInfoEx { RepairInfo repair; USHORT repairRank; } RepairInfoEx
+type	RootCauseInfo		typedef struct tagRootCauseInfo { LPWSTR pwszDescription; GUID rootCauseID; DWORD rootCauseFlags; GUID networkInterfaceID; RepairInfoEx *pRepairs; USHORT repairCount; } RootCauseInfo

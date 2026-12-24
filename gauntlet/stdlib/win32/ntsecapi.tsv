@@ -1,0 +1,672 @@
+fn	LsaRegisterLogonProcess	dll=secur32 x86=12	_SAL2_Source_(_IRQL_requires_same_, (), _Post_ _SA_annotes0(SAL_sameIRQL)) _SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) NTSTATUS __stdcall LsaRegisterLogonProcess(_In_ PLSA_STRING LogonProcessName, _Out_ PHANDLE LsaHandle, _Out_ PLSA_OPERATIONAL_MODE SecurityMode)
+fn	LsaLogonUser	dll=secur32 x86=56	_SAL2_Source_(_IRQL_requires_same_, (), _Post_ _SA_annotes0(SAL_sameIRQL)) _SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) NTSTATUS __stdcall LsaLogonUser(_In_ HANDLE LsaHandle, _In_ PLSA_STRING OriginName, _In_ SECURITY_LOGON_TYPE LogonType, _In_ ULONG AuthenticationPackage, _In_reads_bytes_(AuthenticationInformationLength) PVOID AuthenticationInformation, _In_ ULONG AuthenticationInformationLength, _In_opt_ PTOKEN_GROUPS LocalGroups, _In_ PTOKEN_SOURCE SourceContext, _Out_ PVOID *ProfileBuffer, _Out_ PULONG ProfileBufferLength, _Inout_ PLUID LogonId, _Out_ PHANDLE Token, _Out_ PQUOTA_LIMITS Quotas, _Out_ PNTSTATUS SubStatus)
+fn	LsaLookupAuthenticationPackage	dll=secur32 x86=12	_SAL2_Source_(_IRQL_requires_same_, (), _Post_ _SA_annotes0(SAL_sameIRQL)) _SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) NTSTATUS __stdcall LsaLookupAuthenticationPackage(_In_ HANDLE LsaHandle, _In_ PLSA_STRING PackageName, _Out_ PULONG AuthenticationPackage)
+fn	LsaFreeReturnBuffer	dll=secur32 x86=4	_SAL2_Source_(_IRQL_requires_same_, (), _Post_ _SA_annotes0(SAL_sameIRQL)) NTSTATUS __stdcall LsaFreeReturnBuffer(_In_ PVOID Buffer)
+fn	LsaCallAuthenticationPackage	dll=secur32 x86=28	_SAL2_Source_(_IRQL_requires_same_, (), _Post_ _SA_annotes0(SAL_sameIRQL)) _SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) NTSTATUS __stdcall LsaCallAuthenticationPackage(_In_ HANDLE LsaHandle, _In_ ULONG AuthenticationPackage, _In_reads_bytes_(SubmitBufferLength) PVOID ProtocolSubmitBuffer, _In_ ULONG SubmitBufferLength, PVOID *ProtocolReturnBuffer, _Out_opt_ PULONG ReturnBufferLength, _Out_opt_ PNTSTATUS ProtocolStatus)
+fn	LsaDeregisterLogonProcess	dll=secur32 x86=4	_SAL2_Source_(_IRQL_requires_same_, (), _Post_ _SA_annotes0(SAL_sameIRQL)) _SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) NTSTATUS __stdcall LsaDeregisterLogonProcess(_In_ HANDLE LsaHandle)
+fn	LsaConnectUntrusted	dll=secur32 x86=4	_SAL2_Source_(_IRQL_requires_same_, (), _Post_ _SA_annotes0(SAL_sameIRQL)) _SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) NTSTATUS __stdcall LsaConnectUntrusted(_Out_ PHANDLE LsaHandle)
+fn	LsaFreeMemory	dll=advapi32 x86=4	NTSTATUS __stdcall LsaFreeMemory(_In_opt_ PVOID Buffer)
+fn	LsaClose	dll=advapi32 x86=4	NTSTATUS __stdcall LsaClose(_In_ LSA_HANDLE ObjectHandle)
+fn	LsaEnumerateLogonSessions	dll=secur32 x86=8	NTSTATUS __stdcall LsaEnumerateLogonSessions(_Out_ PULONG LogonSessionCount, _Out_ PLUID *LogonSessionList)
+fn	LsaGetLogonSessionData	dll=secur32 x86=8	NTSTATUS __stdcall LsaGetLogonSessionData(_In_ PLUID LogonId, _Out_ PSECURITY_LOGON_SESSION_DATA *ppLogonSessionData)
+fn	LsaOpenPolicy	dll=advapi32 x86=16	NTSTATUS __stdcall LsaOpenPolicy(_In_opt_ PLSA_UNICODE_STRING SystemName, _In_ PLSA_OBJECT_ATTRIBUTES ObjectAttributes, _In_ ACCESS_MASK DesiredAccess, _Out_ PLSA_HANDLE PolicyHandle)
+fn	LsaSetCAPs	dll=advapi32 x86=12	NTSTATUS __stdcall LsaSetCAPs(_In_reads_opt_(CAPDNCount) PLSA_UNICODE_STRING CAPDNs, _In_ ULONG CAPDNCount, _In_ ULONG Flags)
+fn	LsaGetAppliedCAPIDs	dll=advapi32 x86=12	NTSTATUS __stdcall LsaGetAppliedCAPIDs(_In_opt_ PLSA_UNICODE_STRING SystemName, PSID **CAPIDs, _Out_ PULONG CAPIDCount)
+fn	LsaQueryCAPs	dll=advapi32 x86=16	NTSTATUS __stdcall LsaQueryCAPs(_In_reads_opt_(CAPIDCount) PSID *CAPIDs, _In_ ULONG CAPIDCount, PCENTRAL_ACCESS_POLICY *CAPs, _Out_ PULONG CAPCount)
+fn	LsaQueryInformationPolicy	dll=advapi32 x86=12	NTSTATUS __stdcall LsaQueryInformationPolicy(_In_ LSA_HANDLE PolicyHandle, _In_ POLICY_INFORMATION_CLASS InformationClass, _Out_ PVOID *Buffer)
+fn	LsaSetInformationPolicy	dll=advapi32 x86=12	NTSTATUS __stdcall LsaSetInformationPolicy(_In_ LSA_HANDLE PolicyHandle, _In_ POLICY_INFORMATION_CLASS InformationClass, _In_ PVOID Buffer)
+fn	LsaQueryDomainInformationPolicy	dll=advapi32 x86=12	NTSTATUS __stdcall LsaQueryDomainInformationPolicy(_In_ LSA_HANDLE PolicyHandle, _In_ POLICY_DOMAIN_INFORMATION_CLASS InformationClass, _Out_ PVOID *Buffer)
+fn	LsaSetDomainInformationPolicy	dll=advapi32 x86=12	NTSTATUS __stdcall LsaSetDomainInformationPolicy(_In_ LSA_HANDLE PolicyHandle, _In_ POLICY_DOMAIN_INFORMATION_CLASS InformationClass, _In_opt_ PVOID Buffer)
+fn	LsaRegisterPolicyChangeNotification	dll=secur32 x86=8	NTSTATUS __stdcall LsaRegisterPolicyChangeNotification(_In_ POLICY_NOTIFICATION_INFORMATION_CLASS InformationClass, _In_ HANDLE NotificationEventHandle)
+fn	LsaUnregisterPolicyChangeNotification	dll=secur32 x86=8	NTSTATUS __stdcall LsaUnregisterPolicyChangeNotification(_In_ POLICY_NOTIFICATION_INFORMATION_CLASS InformationClass, _In_ HANDLE NotificationEventHandle)
+fn	LsaEnumerateTrustedDomains	dll=advapi32 x86=20	NTSTATUS __stdcall LsaEnumerateTrustedDomains(_In_ LSA_HANDLE PolicyHandle, _Inout_ PLSA_ENUMERATION_HANDLE EnumerationContext, _Out_ PVOID *Buffer, _In_ ULONG PreferedMaximumLength, _Out_ PULONG CountReturned)
+fn	LsaLookupNames	dll=advapi32 x86=20	NTSTATUS __stdcall LsaLookupNames(_In_ LSA_HANDLE PolicyHandle, _In_ ULONG Count, _In_ PLSA_UNICODE_STRING Names, _Out_ PLSA_REFERENCED_DOMAIN_LIST *ReferencedDomains, _Out_ PLSA_TRANSLATED_SID *Sids)
+fn	LsaLookupNames2	dll=advapi32 x86=24	NTSTATUS __stdcall LsaLookupNames2(_In_ LSA_HANDLE PolicyHandle, _In_ ULONG Flags, _In_ ULONG Count, _In_ PLSA_UNICODE_STRING Names, _Out_ PLSA_REFERENCED_DOMAIN_LIST *ReferencedDomains, _Out_ PLSA_TRANSLATED_SID2 *Sids)
+fn	LsaLookupSids	dll=advapi32 x86=20	NTSTATUS __stdcall LsaLookupSids(_In_ LSA_HANDLE PolicyHandle, _In_ ULONG Count, _In_ PSID *Sids, _Out_ PLSA_REFERENCED_DOMAIN_LIST *ReferencedDomains, _Out_ PLSA_TRANSLATED_NAME *Names)
+fn	LsaLookupSids2	dll=advapi32 x86=24	NTSTATUS __stdcall LsaLookupSids2(_In_ LSA_HANDLE PolicyHandle, _In_ ULONG LookupOptions, _In_ ULONG Count, _In_ PSID *Sids, _Out_ PLSA_REFERENCED_DOMAIN_LIST *ReferencedDomains, _Out_ PLSA_TRANSLATED_NAME *Names)
+fn	LsaEnumerateAccountsWithUserRight	dll=advapi32 x86=16	NTSTATUS __stdcall LsaEnumerateAccountsWithUserRight(_In_ LSA_HANDLE PolicyHandle, _In_opt_ PLSA_UNICODE_STRING UserRight, _Out_ PVOID *Buffer, _Out_ PULONG CountReturned)
+fn	LsaEnumerateAccountRights	dll=advapi32 x86=16	NTSTATUS __stdcall LsaEnumerateAccountRights(_In_ LSA_HANDLE PolicyHandle, _In_ PSID AccountSid, PLSA_UNICODE_STRING *UserRights, _Out_ PULONG CountOfRights)
+fn	LsaAddAccountRights	dll=advapi32 x86=16	NTSTATUS __stdcall LsaAddAccountRights(_In_ LSA_HANDLE PolicyHandle, _In_ PSID AccountSid, _In_reads_(CountOfRights) PLSA_UNICODE_STRING UserRights, _In_ ULONG CountOfRights)
+fn	LsaRemoveAccountRights	dll=advapi32 x86=20	NTSTATUS __stdcall LsaRemoveAccountRights(_In_ LSA_HANDLE PolicyHandle, _In_ PSID AccountSid, _In_ BOOLEAN AllRights, _In_reads_opt_(CountOfRights) PLSA_UNICODE_STRING UserRights, _In_ ULONG CountOfRights)
+fn	LsaOpenTrustedDomainByName	dll=advapi32 x86=16	NTSTATUS __stdcall LsaOpenTrustedDomainByName(_In_ LSA_HANDLE PolicyHandle, _In_ PLSA_UNICODE_STRING TrustedDomainName, _In_ ACCESS_MASK DesiredAccess, _Out_ PLSA_HANDLE TrustedDomainHandle)
+fn	LsaQueryTrustedDomainInfo	dll=advapi32 x86=16	NTSTATUS __stdcall LsaQueryTrustedDomainInfo(_In_ LSA_HANDLE PolicyHandle, _In_ PSID TrustedDomainSid, _In_ TRUSTED_INFORMATION_CLASS InformationClass, _Out_ PVOID *Buffer)
+fn	LsaSetTrustedDomainInformation	dll=advapi32 x86=16	NTSTATUS __stdcall LsaSetTrustedDomainInformation(_In_ LSA_HANDLE PolicyHandle, _In_ PSID TrustedDomainSid, _In_ TRUSTED_INFORMATION_CLASS InformationClass, _In_ PVOID Buffer)
+fn	LsaDeleteTrustedDomain	dll=advapi32 x86=8	NTSTATUS __stdcall LsaDeleteTrustedDomain(_In_ LSA_HANDLE PolicyHandle, _In_ PSID TrustedDomainSid)
+fn	LsaQueryTrustedDomainInfoByName	dll=advapi32 x86=16	NTSTATUS __stdcall LsaQueryTrustedDomainInfoByName(_In_ LSA_HANDLE PolicyHandle, _In_ PLSA_UNICODE_STRING TrustedDomainName, _In_ TRUSTED_INFORMATION_CLASS InformationClass, _Out_ PVOID *Buffer)
+fn	LsaSetTrustedDomainInfoByName	dll=advapi32 x86=16	NTSTATUS __stdcall LsaSetTrustedDomainInfoByName(_In_ LSA_HANDLE PolicyHandle, _In_ PLSA_UNICODE_STRING TrustedDomainName, _In_ TRUSTED_INFORMATION_CLASS InformationClass, _In_ PVOID Buffer)
+fn	LsaEnumerateTrustedDomainsEx	dll=advapi32 x86=20	NTSTATUS __stdcall LsaEnumerateTrustedDomainsEx(_In_ LSA_HANDLE PolicyHandle, _Inout_ PLSA_ENUMERATION_HANDLE EnumerationContext, _Out_ PVOID *Buffer, _In_ ULONG PreferedMaximumLength, _Out_ PULONG CountReturned)
+fn	LsaCreateTrustedDomainEx	dll=advapi32 x86=20	NTSTATUS __stdcall LsaCreateTrustedDomainEx(_In_ LSA_HANDLE PolicyHandle, _In_ PTRUSTED_DOMAIN_INFORMATION_EX TrustedDomainInformation, _In_ PTRUSTED_DOMAIN_AUTH_INFORMATION AuthenticationInformation, _In_ ACCESS_MASK DesiredAccess, _Out_ PLSA_HANDLE TrustedDomainHandle)
+fn	LsaQueryForestTrustInformation	dll=advapi32 x86=12	NTSTATUS __stdcall LsaQueryForestTrustInformation(_In_ LSA_HANDLE PolicyHandle, _In_ PLSA_UNICODE_STRING TrustedDomainName, _Out_ PLSA_FOREST_TRUST_INFORMATION *ForestTrustInfo)
+fn	LsaSetForestTrustInformation	dll=advapi32 x86=20	NTSTATUS __stdcall LsaSetForestTrustInformation(_In_ LSA_HANDLE PolicyHandle, _In_ PLSA_UNICODE_STRING TrustedDomainName, _In_ PLSA_FOREST_TRUST_INFORMATION ForestTrustInfo, _In_ BOOLEAN CheckOnly, _Out_ PLSA_FOREST_TRUST_COLLISION_INFORMATION *CollisionInfo)
+fn	LsaStorePrivateData	dll=advapi32 x86=12	NTSTATUS __stdcall LsaStorePrivateData(_In_ LSA_HANDLE PolicyHandle, _In_ PLSA_UNICODE_STRING KeyName, _In_opt_ PLSA_UNICODE_STRING PrivateData)
+fn	LsaRetrievePrivateData	dll=advapi32 x86=12	NTSTATUS __stdcall LsaRetrievePrivateData(_In_ LSA_HANDLE PolicyHandle, _In_ PLSA_UNICODE_STRING KeyName, _Out_ PLSA_UNICODE_STRING *PrivateData)
+fn	LsaNtStatusToWinError	dll=advapi32 x86=4	ULONG __stdcall LsaNtStatusToWinError(_In_ NTSTATUS Status)
+fn	LsaQueryForestTrustInformation2	dll=advapi32 x86=16	NTSTATUS __stdcall LsaQueryForestTrustInformation2(_In_ LSA_HANDLE PolicyHandle, _In_ PLSA_UNICODE_STRING TrustedDomainName, _In_ LSA_FOREST_TRUST_RECORD_TYPE HighestRecordType, _Out_ PLSA_FOREST_TRUST_INFORMATION2 *ForestTrustInfo)
+fn	LsaSetForestTrustInformation2	dll=advapi32 x86=24	NTSTATUS __stdcall LsaSetForestTrustInformation2(_In_ LSA_HANDLE PolicyHandle, _In_ PLSA_UNICODE_STRING TrustedDomainName, _In_ LSA_FOREST_TRUST_RECORD_TYPE HighestRecordType, _In_ PLSA_FOREST_TRUST_INFORMATION2 ForestTrustInfo, _In_ BOOLEAN CheckOnly, _Out_ PLSA_FOREST_TRUST_COLLISION_INFORMATION *CollisionInfo)
+fn	SystemFunction036	dll=advapi32 x86=8	BOOLEAN __stdcall SystemFunction036(_Out_writes_bytes_(RandomBufferLength) PVOID RandomBuffer, _In_ ULONG RandomBufferLength)
+fn	SystemFunction040	dll=advapi32 x86=12	NTSTATUS __stdcall SystemFunction040(_Inout_updates_bytes_(MemorySize) PVOID Memory, _In_ ULONG MemorySize, _In_ ULONG OptionFlags)
+fn	SystemFunction041	dll=advapi32 x86=12	NTSTATUS __stdcall SystemFunction041(_Inout_updates_bytes_(MemorySize) PVOID Memory, _In_ ULONG MemorySize, _In_ ULONG OptionFlags)
+fn	AuditSetSystemPolicy	dll=advapi32 x86=8	BOOLEAN __stdcall AuditSetSystemPolicy(_In_reads_(dwPolicyCount) PCAUDIT_POLICY_INFORMATION pAuditPolicy, _In_ ULONG dwPolicyCount)
+fn	AuditSetPerUserPolicy	dll=advapi32 x86=12	BOOLEAN __stdcall AuditSetPerUserPolicy(_In_ const PSID pSid, _In_reads_(dwPolicyCount) PCAUDIT_POLICY_INFORMATION pAuditPolicy, _In_ ULONG dwPolicyCount)
+fn	AuditQuerySystemPolicy	dll=advapi32 x86=12	_Check_return_ BOOLEAN __stdcall AuditQuerySystemPolicy(_In_reads_(dwPolicyCount) const GUID *pSubCategoryGuids, _In_ ULONG dwPolicyCount, PAUDIT_POLICY_INFORMATION *ppAuditPolicy)
+fn	AuditQueryPerUserPolicy	dll=advapi32 x86=16	_Check_return_ BOOLEAN __stdcall AuditQueryPerUserPolicy(_In_ const PSID pSid, _In_reads_(dwPolicyCount) const GUID *pSubCategoryGuids, _In_ ULONG dwPolicyCount, PAUDIT_POLICY_INFORMATION *ppAuditPolicy)
+fn	AuditEnumeratePerUserPolicy	dll=advapi32 x86=4	_Check_return_ BOOLEAN __stdcall AuditEnumeratePerUserPolicy(_Out_ PPOLICY_AUDIT_SID_ARRAY *ppAuditSidArray)
+fn	AuditComputeEffectivePolicyBySid	dll=advapi32 x86=16	_Check_return_ BOOLEAN __stdcall AuditComputeEffectivePolicyBySid(_In_ const PSID pSid, _In_reads_(dwPolicyCount) const GUID *pSubCategoryGuids, _In_ ULONG dwPolicyCount, PAUDIT_POLICY_INFORMATION *ppAuditPolicy)
+fn	AuditComputeEffectivePolicyByToken	dll=advapi32 x86=16	_Check_return_ BOOLEAN __stdcall AuditComputeEffectivePolicyByToken(_In_ HANDLE hTokenHandle, _In_reads_(dwPolicyCount) const GUID *pSubCategoryGuids, _In_ ULONG dwPolicyCount, PAUDIT_POLICY_INFORMATION *ppAuditPolicy)
+fn	AuditEnumerateCategories	dll=advapi32 x86=8	_Check_return_ BOOLEAN __stdcall AuditEnumerateCategories(GUID **ppAuditCategoriesArray, _Out_ PULONG pdwCountReturned)
+fn	AuditEnumerateSubCategories	dll=advapi32 x86=16	_Check_return_ BOOLEAN __stdcall AuditEnumerateSubCategories(_In_opt_ const GUID *pAuditCategoryGuid, _In_ BOOLEAN bRetrieveAllSubCategories, GUID **ppAuditSubCategoriesArray, _Out_ PULONG pdwCountReturned)
+fn	AuditLookupCategoryNameW	dll=advapi32 x86=8	_Check_return_ BOOLEAN __stdcall AuditLookupCategoryNameW(_In_ const GUID *pAuditCategoryGuid, PWSTR *ppszCategoryName)
+fn	AuditLookupCategoryNameA	dll=advapi32 x86=8	_Check_return_ BOOLEAN __stdcall AuditLookupCategoryNameA(_In_ const GUID *pAuditCategoryGuid, PSTR *ppszCategoryName)
+fn	AuditLookupSubCategoryNameW	dll=advapi32 x86=8	_Check_return_ BOOLEAN __stdcall AuditLookupSubCategoryNameW(_In_ const GUID *pAuditSubCategoryGuid, PWSTR *ppszSubCategoryName)
+fn	AuditLookupSubCategoryNameA	dll=advapi32 x86=8	_Check_return_ BOOLEAN __stdcall AuditLookupSubCategoryNameA(_In_ const GUID *pAuditSubCategoryGuid, PSTR *ppszSubCategoryName)
+fn	AuditLookupCategoryIdFromCategoryGuid	dll=advapi32 x86=8	BOOLEAN __stdcall AuditLookupCategoryIdFromCategoryGuid(_In_ const GUID *pAuditCategoryGuid, _Out_ PPOLICY_AUDIT_EVENT_TYPE pAuditCategoryId)
+fn	AuditLookupCategoryGuidFromCategoryId	dll=advapi32 x86=8	BOOLEAN __stdcall AuditLookupCategoryGuidFromCategoryId(_In_ POLICY_AUDIT_EVENT_TYPE AuditCategoryId, _Out_ GUID *pAuditCategoryGuid)
+fn	AuditSetSecurity	dll=advapi32 x86=8	BOOLEAN __stdcall AuditSetSecurity(_In_ SECURITY_INFORMATION SecurityInformation, _In_ PSECURITY_DESCRIPTOR pSecurityDescriptor)
+fn	AuditQuerySecurity	dll=advapi32 x86=8	_Check_return_ BOOLEAN __stdcall AuditQuerySecurity(_In_ SECURITY_INFORMATION SecurityInformation, PSECURITY_DESCRIPTOR *ppSecurityDescriptor)
+fn	AuditSetGlobalSaclW	dll=advapi32 x86=8	BOOLEAN __stdcall AuditSetGlobalSaclW(_In_ PCWSTR ObjectTypeName, _In_opt_ PACL Acl)
+fn	AuditSetGlobalSaclA	dll=advapi32 x86=8	BOOLEAN __stdcall AuditSetGlobalSaclA(_In_ PCSTR ObjectTypeName, _In_opt_ PACL Acl)
+fn	AuditQueryGlobalSaclW	dll=advapi32 x86=8	_Check_return_ BOOLEAN __stdcall AuditQueryGlobalSaclW(_In_ PCWSTR ObjectTypeName, _Out_ PACL *Acl)
+fn	AuditQueryGlobalSaclA	dll=advapi32 x86=8	_Check_return_ BOOLEAN __stdcall AuditQueryGlobalSaclA(_In_ PCSTR ObjectTypeName, _Out_ PACL *Acl)
+fn	AuditFree	dll=advapi32 x86=4	void __stdcall AuditFree(_In_ _SA_annotes3(SAL_name, "__drv_freesMem", "", "2") _GrouP_(_Post_ _SA_annotes1(SAL_NeedsRelease, __no) _SAL_nop_impl_) _Post_invalid_ PVOID Buffer)
+type	LSA_OPERATIONAL_MODE,PLSA_OPERATIONAL_MODE		typedef ULONG LSA_OPERATIONAL_MODE, *PLSA_OPERATIONAL_MODE
+type	SECURITY_LOGON_TYPE,PSECURITY_LOGON_TYPE		typedef enum _SECURITY_LOGON_TYPE { UndefinedLogonType = 0, Interactive = 2, Network, Batch, Service, Proxy, Unlock, NetworkCleartext, NewCredentials, RemoteInteractive, CachedInteractive, CachedRemoteInteractive, CachedUnlock } SECURITY_LOGON_TYPE, *PSECURITY_LOGON_TYPE
+type	POLICY_AUDIT_EVENT_TYPE,PPOLICY_AUDIT_EVENT_TYPE		typedef enum _POLICY_AUDIT_EVENT_TYPE { AuditCategorySystem = 0, AuditCategoryLogon, AuditCategoryObjectAccess, AuditCategoryPrivilegeUse, AuditCategoryDetailedTracking, AuditCategoryPolicyChange, AuditCategoryAccountManagement, AuditCategoryDirectoryServiceAccess, AuditCategoryAccountLogon } POLICY_AUDIT_EVENT_TYPE, *PPOLICY_AUDIT_EVENT_TYPE
+type	LSA_TRANSLATED_SID,PLSA_TRANSLATED_SID		typedef struct _LSA_TRANSLATED_SID { SID_NAME_USE Use; ULONG RelativeId; LONG DomainIndex; } LSA_TRANSLATED_SID, *PLSA_TRANSLATED_SID
+type	POLICY_INFORMATION_CLASS,PPOLICY_INFORMATION_CLASS		typedef enum _POLICY_INFORMATION_CLASS { PolicyAuditLogInformation = 1, PolicyAuditEventsInformation, PolicyPrimaryDomainInformation, PolicyPdAccountInformation, PolicyAccountDomainInformation, PolicyLsaServerRoleInformation, PolicyReplicaSourceInformation, PolicyDefaultQuotaInformation, PolicyModificationInformation, PolicyAuditFullSetInformation, PolicyAuditFullQueryInformation, PolicyDnsDomainInformation, PolicyDnsDomainInformationInt, PolicyLocalAccountDomainInformation, PolicyMachineAccountInformation, PolicyMachineAccountInformation2, PolicyLastEntry } POLICY_INFORMATION_CLASS, *PPOLICY_INFORMATION_CLASS
+type	POLICY_DOMAIN_INFORMATION_CLASS,PPOLICY_DOMAIN_INFORMATION_CLASS		typedef enum _POLICY_DOMAIN_INFORMATION_CLASS { PolicyDomainEfsInformation = 2, PolicyDomainKerberosTicketInformation } POLICY_DOMAIN_INFORMATION_CLASS, *PPOLICY_DOMAIN_INFORMATION_CLASS
+type	POLICY_NOTIFICATION_INFORMATION_CLASS,PPOLICY_NOTIFICATION_INFORMATION_CLASS		typedef enum _POLICY_NOTIFICATION_INFORMATION_CLASS { PolicyNotifyAuditEventsInformation = 1, PolicyNotifyAccountDomainInformation, PolicyNotifyServerRoleInformation, PolicyNotifyDnsDomainInformation, PolicyNotifyDomainEfsInformation, PolicyNotifyDomainKerberosTicketInformation, PolicyNotifyMachineAccountPasswordInformation, PolicyNotifyGlobalSaclInformation, PolicyNotifyMax } POLICY_NOTIFICATION_INFORMATION_CLASS, *PPOLICY_NOTIFICATION_INFORMATION_CLASS
+type	LSA_HANDLE,PLSA_HANDLE		typedef PVOID LSA_HANDLE, *PLSA_HANDLE
+type	TRUSTED_INFORMATION_CLASS,PTRUSTED_INFORMATION_CLASS		typedef enum _TRUSTED_INFORMATION_CLASS { TrustedDomainNameInformation = 1, TrustedControllersInformation, TrustedPosixOffsetInformation, TrustedPasswordInformation, TrustedDomainInformationBasic, TrustedDomainInformationEx, TrustedDomainAuthInformation, TrustedDomainFullInformation, TrustedDomainAuthInformationInternal, TrustedDomainFullInformationInternal, TrustedDomainInformationEx2Internal, TrustedDomainFullInformation2Internal, TrustedDomainSupportedEncryptionTypes, TrustedDomainAuthInformationInternalAes, TrustedDomainFullInformationInternalAes, } TRUSTED_INFORMATION_CLASS, *PTRUSTED_INFORMATION_CLASS
+type	TRUSTED_DOMAIN_INFORMATION_EX,PTRUSTED_DOMAIN_INFORMATION_EX		typedef struct _TRUSTED_DOMAIN_INFORMATION_EX { LSA_UNICODE_STRING Name; LSA_UNICODE_STRING FlatName; PSID Sid; ULONG TrustDirection; ULONG TrustType; ULONG TrustAttributes; } TRUSTED_DOMAIN_INFORMATION_EX, *PTRUSTED_DOMAIN_INFORMATION_EX
+type	LSA_AUTH_INFORMATION,PLSA_AUTH_INFORMATION		typedef struct _LSA_AUTH_INFORMATION { LARGE_INTEGER LastUpdateTime; ULONG AuthType; ULONG AuthInfoLength; PUCHAR AuthInfo; } LSA_AUTH_INFORMATION, *PLSA_AUTH_INFORMATION
+type	TRUSTED_DOMAIN_AUTH_INFORMATION,PTRUSTED_DOMAIN_AUTH_INFORMATION		typedef struct _TRUSTED_DOMAIN_AUTH_INFORMATION { ULONG IncomingAuthInfos; PLSA_AUTH_INFORMATION IncomingAuthenticationInformation; PLSA_AUTH_INFORMATION IncomingPreviousAuthenticationInformation; ULONG OutgoingAuthInfos; PLSA_AUTH_INFORMATION OutgoingAuthenticationInformation; PLSA_AUTH_INFORMATION OutgoingPreviousAuthenticationInformation; } TRUSTED_DOMAIN_AUTH_INFORMATION, *PTRUSTED_DOMAIN_AUTH_INFORMATION
+type	LSA_FOREST_TRUST_RECORD_TYPE		typedef enum { ForestTrustTopLevelName, ForestTrustTopLevelNameEx, ForestTrustDomainInfo, ForestTrustBinaryInfo, ForestTrustScannerInfo, ForestTrustRecordTypeLast = ForestTrustScannerInfo } LSA_FOREST_TRUST_RECORD_TYPE
+type	LSA_FOREST_TRUST_DOMAIN_INFO,PLSA_FOREST_TRUST_DOMAIN_INFO		typedef struct _LSA_FOREST_TRUST_DOMAIN_INFO { PSID Sid; LSA_UNICODE_STRING DnsName; LSA_UNICODE_STRING NetbiosName; } LSA_FOREST_TRUST_DOMAIN_INFO, *PLSA_FOREST_TRUST_DOMAIN_INFO
+type	LSA_FOREST_TRUST_SCANNER_INFO,PLSA_FOREST_TRUST_SCANNER_INFO		typedef struct _LSA_FOREST_TRUST_SCANNER_INFO { PSID DomainSid; LSA_UNICODE_STRING DnsName; LSA_UNICODE_STRING NetbiosName; } LSA_FOREST_TRUST_SCANNER_INFO, *PLSA_FOREST_TRUST_SCANNER_INFO
+type	LSA_FOREST_TRUST_BINARY_DATA,PLSA_FOREST_TRUST_BINARY_DATA		typedef struct _LSA_FOREST_TRUST_BINARY_DATA { ULONG Length; PUCHAR Buffer; } LSA_FOREST_TRUST_BINARY_DATA, *PLSA_FOREST_TRUST_BINARY_DATA
+type	LSA_FOREST_TRUST_RECORD,PLSA_FOREST_TRUST_RECORD		typedef struct _LSA_FOREST_TRUST_RECORD { ULONG Flags; LSA_FOREST_TRUST_RECORD_TYPE ForestTrustType; LARGE_INTEGER Time; union { LSA_UNICODE_STRING TopLevelName; LSA_FOREST_TRUST_DOMAIN_INFO DomainInfo; LSA_FOREST_TRUST_BINARY_DATA Data; } ForestTrustData; } LSA_FOREST_TRUST_RECORD, *PLSA_FOREST_TRUST_RECORD
+type	LSA_FOREST_TRUST_RECORD2,PLSA_FOREST_TRUST_RECORD2		typedef struct _LSA_FOREST_TRUST_RECORD2 { ULONG Flags; LSA_FOREST_TRUST_RECORD_TYPE ForestTrustType; LARGE_INTEGER Time; union { LSA_UNICODE_STRING TopLevelName; LSA_FOREST_TRUST_DOMAIN_INFO DomainInfo; LSA_FOREST_TRUST_BINARY_DATA BinaryData; LSA_FOREST_TRUST_SCANNER_INFO ScannerInfo; } ForestTrustData; } LSA_FOREST_TRUST_RECORD2, *PLSA_FOREST_TRUST_RECORD2
+type	LSA_FOREST_TRUST_INFORMATION,PLSA_FOREST_TRUST_INFORMATION		typedef struct _LSA_FOREST_TRUST_INFORMATION { ULONG RecordCount; PLSA_FOREST_TRUST_RECORD *Entries; } LSA_FOREST_TRUST_INFORMATION, *PLSA_FOREST_TRUST_INFORMATION
+type	LSA_FOREST_TRUST_INFORMATION2,PLSA_FOREST_TRUST_INFORMATION2		typedef struct _LSA_FOREST_TRUST_INFORMATION2 { ULONG RecordCount; PLSA_FOREST_TRUST_RECORD2 *Entries; } LSA_FOREST_TRUST_INFORMATION2, *PLSA_FOREST_TRUST_INFORMATION2
+type	LSA_FOREST_TRUST_COLLISION_RECORD_TYPE		typedef enum { CollisionTdo, CollisionXref, CollisionOther } LSA_FOREST_TRUST_COLLISION_RECORD_TYPE
+type	LSA_FOREST_TRUST_COLLISION_RECORD,PLSA_FOREST_TRUST_COLLISION_RECORD		typedef struct _LSA_FOREST_TRUST_COLLISION_RECORD { ULONG Index; LSA_FOREST_TRUST_COLLISION_RECORD_TYPE Type; ULONG Flags; LSA_UNICODE_STRING Name; } LSA_FOREST_TRUST_COLLISION_RECORD, *PLSA_FOREST_TRUST_COLLISION_RECORD
+type	LSA_FOREST_TRUST_COLLISION_INFORMATION,PLSA_FOREST_TRUST_COLLISION_INFORMATION		typedef struct _LSA_FOREST_TRUST_COLLISION_INFORMATION { ULONG RecordCount; PLSA_FOREST_TRUST_COLLISION_RECORD *Entries; } LSA_FOREST_TRUST_COLLISION_INFORMATION, *PLSA_FOREST_TRUST_COLLISION_INFORMATION
+type	LSA_ENUMERATION_HANDLE,PLSA_ENUMERATION_HANDLE		typedef ULONG LSA_ENUMERATION_HANDLE, *PLSA_ENUMERATION_HANDLE
+type	LSA_LAST_INTER_LOGON_INFO,PLSA_LAST_INTER_LOGON_INFO		typedef struct _LSA_LAST_INTER_LOGON_INFO { LARGE_INTEGER LastSuccessfulLogon; LARGE_INTEGER LastFailedLogon; ULONG FailedAttemptCountSinceLastSuccessfulLogon; } LSA_LAST_INTER_LOGON_INFO, *PLSA_LAST_INTER_LOGON_INFO
+type	SECURITY_LOGON_SESSION_DATA,PSECURITY_LOGON_SESSION_DATA		typedef struct _SECURITY_LOGON_SESSION_DATA { ULONG Size; LUID LogonId; LSA_UNICODE_STRING UserName; LSA_UNICODE_STRING LogonDomain; LSA_UNICODE_STRING AuthenticationPackage; ULONG LogonType; ULONG Session; PSID Sid; LARGE_INTEGER LogonTime; LSA_UNICODE_STRING LogonServer; LSA_UNICODE_STRING DnsDomainName; LSA_UNICODE_STRING Upn; ULONG UserFlags; LSA_LAST_INTER_LOGON_INFO LastLogonInfo; LSA_UNICODE_STRING LogonScript; LSA_UNICODE_STRING ProfilePath; LSA_UNICODE_STRING HomeDirectory; LSA_UNICODE_STRING HomeDirectoryDrive; LARGE_INTEGER LogoffTime; LARGE_INTEGER KickOffTime; LARGE_INTEGER PasswordLastSet; LARGE_INTEGER PasswordCanChange; LARGE_INTEGER PasswordMustChange; } SECURITY_LOGON_SESSION_DATA, *PSECURITY_LOGON_SESSION_DATA
+type	CENTRAL_ACCESS_POLICY_ENTRY,PCENTRAL_ACCESS_POLICY_ENTRY		typedef struct _CENTRAL_ACCESS_POLICY_ENTRY { LSA_UNICODE_STRING Name; LSA_UNICODE_STRING Description; LSA_UNICODE_STRING ChangeId; ULONG LengthAppliesTo; _Field_size_bytes_(LengthAppliesTo) PUCHAR AppliesTo; ULONG LengthSD; _Field_size_bytes_(LengthSD) PSECURITY_DESCRIPTOR SD; ULONG LengthStagedSD; _Field_size_bytes_(LengthStagedSD) PSECURITY_DESCRIPTOR StagedSD; ULONG Flags; } CENTRAL_ACCESS_POLICY_ENTRY, *PCENTRAL_ACCESS_POLICY_ENTRY
+type	CENTRAL_ACCESS_POLICY,PCENTRAL_ACCESS_POLICY		typedef struct _CENTRAL_ACCESS_POLICY { PSID CAPID; LSA_UNICODE_STRING Name; LSA_UNICODE_STRING Description; LSA_UNICODE_STRING ChangeId; ULONG Flags; ULONG CAPECount; _Field_size_(CAPECount) PCENTRAL_ACCESS_POLICY_ENTRY *CAPEs; } CENTRAL_ACCESS_POLICY, *PCENTRAL_ACCESS_POLICY
+type	UNICODE_STRING,PUNICODE_STRING		typedef LSA_UNICODE_STRING UNICODE_STRING, *PUNICODE_STRING
+type	SecHandle,PSecHandle		typedef struct _SecHandle { ULONG_PTR dwLower; ULONG_PTR dwUpper; } SecHandle, *PSecHandle
+type	POLICY_AUDIT_SID_ARRAY,PPOLICY_AUDIT_SID_ARRAY		typedef struct _POLICY_AUDIT_SID_ARRAY { ULONG UsersCount; PSID *UserSidArray; } POLICY_AUDIT_SID_ARRAY, *PPOLICY_AUDIT_SID_ARRAY
+type	AUDIT_POLICY_INFORMATION,PAUDIT_POLICY_INFORMATION		typedef struct _AUDIT_POLICY_INFORMATION { GUID AuditSubCategoryGuid; ULONG AuditingInformation; GUID AuditCategoryGuid; } AUDIT_POLICY_INFORMATION, *PAUDIT_POLICY_INFORMATION
+type	PCAUDIT_POLICY_INFORMATION,LPCAUDIT_POLICY_INFORMATION		typedef const PAUDIT_POLICY_INFORMATION PCAUDIT_POLICY_INFORMATION, LPCAUDIT_POLICY_INFORMATION
+const	LSA_MODE_PASSWORD_PROTECTED	1
+const	LSA_MODE_INDIVIDUAL_ACCOUNTS	2
+const	LSA_MODE_MANDATORY_ACCESS	4
+const	LSA_MODE_LOG_FULL	8
+const	SE_ADT_OBJECT_ONLY	1
+const	SE_MAX_AUDIT_PARAMETERS	32
+const	SE_MAX_GENERIC_AUDIT_PARAMETERS	28
+const	SE_ADT_PARAMETERS_SELF_RELATIVE	1
+const	SE_ADT_PARAMETERS_SEND_TO_LSA	2
+const	SE_ADT_PARAMETER_EXTENSIBLE_AUDIT	4
+const	SE_ADT_PARAMETER_GENERIC_AUDIT	8
+const	SE_ADT_PARAMETER_WRITE_SYNCHRONOUS	16
+const	POLICY_AUDIT_EVENT_UNCHANGED	0
+const	POLICY_AUDIT_EVENT_SUCCESS	1
+const	POLICY_AUDIT_EVENT_FAILURE	2
+const	POLICY_AUDIT_EVENT_NONE	4
+const	POLICY_AUDIT_EVENT_MASK	7
+const	POLICY_VIEW_LOCAL_INFORMATION	1
+const	POLICY_VIEW_AUDIT_INFORMATION	2
+const	POLICY_GET_PRIVATE_INFORMATION	4
+const	POLICY_TRUST_ADMIN	8
+const	POLICY_CREATE_ACCOUNT	16
+const	POLICY_CREATE_SECRET	32
+const	POLICY_CREATE_PRIVILEGE	64
+const	POLICY_SET_DEFAULT_QUOTA_LIMITS	128
+const	POLICY_SET_AUDIT_REQUIREMENTS	256
+const	POLICY_AUDIT_LOG_ADMIN	512
+const	POLICY_SERVER_ADMIN	1024
+const	POLICY_LOOKUP_NAMES	2048
+const	POLICY_NOTIFICATION	4096
+const	POLICY_ALL_ACCESS	987135
+const	POLICY_READ	131078
+const	POLICY_WRITE	133112
+const	POLICY_EXECUTE	133121
+const	PER_USER_POLICY_UNCHANGED	0
+const	PER_USER_AUDIT_SUCCESS_INCLUDE	1
+const	PER_USER_AUDIT_SUCCESS_EXCLUDE	2
+const	PER_USER_AUDIT_FAILURE_INCLUDE	4
+const	PER_USER_AUDIT_FAILURE_EXCLUDE	8
+const	PER_USER_AUDIT_NONE	16
+const	VALID_PER_USER_AUDIT_POLICY_FLAG	31
+const	POLICY_KERBEROS_VALIDATE_CLIENT	128
+const	LSAD_AES_CRYPT_SHA512_HASH_SIZE	64
+const	LSAD_AES_KEY_SIZE	16
+const	LSAD_AES_SALT_SIZE	16
+const	LSAD_AES_BLOCK_SIZE	16
+const	TRUST_DIRECTION_DISABLED	0
+const	TRUST_DIRECTION_INBOUND	1
+const	TRUST_DIRECTION_OUTBOUND	2
+const	TRUST_DIRECTION_BIDIRECTIONAL	3
+const	TRUST_TYPE_DOWNLEVEL	1
+const	TRUST_TYPE_UPLEVEL	2
+const	TRUST_TYPE_MIT	3
+const	TRUST_TYPE_AAD	5
+const	TRUST_ATTRIBUTE_NON_TRANSITIVE	1
+const	TRUST_ATTRIBUTE_UPLEVEL_ONLY	2
+const	TRUST_ATTRIBUTE_QUARANTINED_DOMAIN	4
+const	TRUST_ATTRIBUTE_FOREST_TRANSITIVE	8
+const	TRUST_ATTRIBUTE_CROSS_ORGANIZATION	16
+const	TRUST_ATTRIBUTE_WITHIN_FOREST	32
+const	TRUST_ATTRIBUTE_TREAT_AS_EXTERNAL	64
+const	TRUST_ATTRIBUTE_TRUST_USES_RC4_ENCRYPTION	128
+const	TRUST_ATTRIBUTE_TRUST_USES_AES_KEYS	256
+const	TRUST_ATTRIBUTE_CROSS_ORGANIZATION_NO_TGT_DELEGATION	512
+const	TRUST_ATTRIBUTE_PIM_TRUST	1024
+const	TRUST_ATTRIBUTE_CROSS_ORGANIZATION_ENABLE_TGT_DELEGATION	2048
+const	TRUST_ATTRIBUTE_DISABLE_AUTH_TARGET_VALIDATION	4096
+const	TRUST_ATTRIBUTES_VALID	4278452223
+const	TRUST_ATTRIBUTES_USER	4278190080
+const	TRUST_AUTH_TYPE_NONE	0
+const	TRUST_AUTH_TYPE_NT4OWF	1
+const	TRUST_AUTH_TYPE_CLEAR	2
+const	TRUST_AUTH_TYPE_VERSION	3
+const	LSA_FTRECORD_DISABLED_REASONS	65535
+const	LSA_TLN_DISABLED_NEW	1
+const	LSA_TLN_DISABLED_ADMIN	2
+const	LSA_TLN_DISABLED_CONFLICT	4
+const	LSA_SID_DISABLED_ADMIN	1
+const	LSA_SID_DISABLED_CONFLICT	2
+const	LSA_NB_DISABLED_ADMIN	4
+const	LSA_NB_DISABLED_CONFLICT	8
+const	LSA_SCANNER_INFO_DISABLE_AUTH_TARGET_VALIDATION	1
+const	LSA_SCANNER_INFO_ADMIN_ALL_FLAGS	1
+const	MAX_FOREST_TRUST_BINARY_DATA_SIZE	131072
+const	MAX_RECORDS_IN_FOREST_TRUST_INFO	4000
+const	MAXIMUM_CAPES_PER_CAP	127
+const	CENTRAL_ACCESS_POLICY_OWNER_RIGHTS_PRESENT_FLAG	1
+const	CENTRAL_ACCESS_POLICY_STAGED_OWNER_RIGHTS_PRESENT_FLAG	256
+const	CENTRAL_ACCESS_POLICY_STAGED_FLAG	65536
+const	CENTRAL_ACCESS_POLICY_VALID_FLAG_MASK	65793
+const	LSASETCAPS_RELOAD_FLAG	1
+const	LSASETCAPS_VALID_FLAG_MASK	1
+const	NEGOTIATE_MAX_PREFIX	32
+const	DOMAIN_PASSWORD_COMPLEX	1
+const	DOMAIN_PASSWORD_NO_ANON_CHANGE	2
+const	DOMAIN_PASSWORD_NO_CLEAR_CHANGE	4
+const	DOMAIN_LOCKOUT_ADMINS	8
+const	DOMAIN_PASSWORD_STORE_CLEARTEXT	16
+const	DOMAIN_REFUSE_PASSWORD_CHANGE	32
+const	DOMAIN_NO_LM_OWF_CHANGE	64
+const	MSV1_0_PACKAGE_NAMEW_LENGTH	74
+const	MSV1_0_CHALLENGE_LENGTH	8
+const	MSV1_0_USER_SESSION_KEY_LENGTH	16
+const	MSV1_0_LANMAN_SESSION_KEY_LENGTH	8
+const	MSV1_0_CLEARTEXT_PASSWORD_ALLOWED	2
+const	MSV1_0_UPDATE_LOGON_STATISTICS	4
+const	MSV1_0_RETURN_USER_PARAMETERS	8
+const	MSV1_0_DONT_TRY_GUEST_ACCOUNT	16
+const	MSV1_0_ALLOW_SERVER_TRUST_ACCOUNT	32
+const	MSV1_0_RETURN_PASSWORD_EXPIRY	64
+const	MSV1_0_USE_CLIENT_CHALLENGE	128
+const	MSV1_0_TRY_GUEST_ACCOUNT_ONLY	256
+const	MSV1_0_RETURN_PROFILE_PATH	512
+const	MSV1_0_TRY_SPECIFIED_DOMAIN_ONLY	1024
+const	MSV1_0_ALLOW_WORKSTATION_TRUST_ACCOUNT	2048
+const	MSV1_0_DISABLE_PERSONAL_FALLBACK	4096
+const	MSV1_0_ALLOW_FORCE_GUEST	8192
+const	MSV1_0_CLEARTEXT_PASSWORD_SUPPLIED	16384
+const	MSV1_0_USE_DOMAIN_FOR_ROUTING_ONLY	32768
+const	MSV1_0_SUBAUTHENTICATION_DLL_EX	1048576
+const	MSV1_0_ALLOW_MSVCHAPV2	65536
+const	MSV1_0_S4U2SELF	131072
+const	MSV1_0_CHECK_LOGONHOURS_FOR_S4U	262144
+const	MSV1_0_INTERNET_DOMAIN	524288
+const	MSV1_0_SUBAUTHENTICATION_DLL	4278190080
+const	MSV1_0_SUBAUTHENTICATION_DLL_SHIFT	24
+const	MSV1_0_MNS_LOGON	16777216
+const	MSV1_0_SUBAUTHENTICATION_DLL_RAS	2
+const	MSV1_0_SUBAUTHENTICATION_DLL_IIS	132
+const	MSV1_0_S4U_LOGON_FLAG_CHECK_LOGONHOURS	2
+const	LOGON_GUEST	1
+const	LOGON_NOENCRYPTION	2
+const	LOGON_CACHED_ACCOUNT	4
+const	LOGON_USED_LM_PASSWORD	8
+const	LOGON_EXTRA_SIDS	32
+const	LOGON_SUBAUTH_SESSION_KEY	64
+const	LOGON_SERVER_TRUST_ACCOUNT	128
+const	LOGON_NTLMV2_ENABLED	256
+const	LOGON_RESOURCE_GROUPS	512
+const	LOGON_PROFILE_PATH_RETURNED	1024
+const	LOGON_NT_V2	2048
+const	LOGON_LM_V2	4096
+const	LOGON_NTLM_V2	8192
+const	LOGON_OPTIMIZED	16384
+const	LOGON_WINLOGON	32768
+const	LOGON_PKINIT	65536
+const	LOGON_NO_OPTIMIZED	131072
+const	LOGON_NO_ELEVATION	262144
+const	LOGON_MANAGED_SERVICE	524288
+const	MSV1_0_SUBAUTHENTICATION_FLAGS	4278190080
+const	LOGON_GRACE_LOGON	16777216
+const	MSV1_0_OWF_PASSWORD_LENGTH	16
+const	MSV1_0_SHA_PASSWORD_LENGTH	20
+const	MSV1_0_CREDENTIAL_KEY_LENGTH	20
+const	MSV1_0_CRED_LM_PRESENT	1
+const	MSV1_0_CRED_NT_PRESENT	2
+const	MSV1_0_CRED_REMOVED	4
+const	MSV1_0_CRED_CREDKEY_PRESENT	8
+const	MSV1_0_CRED_SHA_PRESENT	16
+const	MSV1_0_CRED_VERSION	0
+const	MSV1_0_CRED_VERSION_V2	2
+const	MSV1_0_CRED_VERSION_V3	4
+const	MSV1_0_CRED_VERSION_IUM	4294901761
+const	MSV1_0_CRED_VERSION_REMOTE	4294901762
+const	MSV1_0_CRED_VERSION_ARSO	4294901763
+const	MSV1_0_CRED_VERSION_RESERVED_1	4294967294
+const	MSV1_0_CRED_VERSION_INVALID	4294967295
+const	MSV1_0_NTLM3_RESPONSE_LENGTH	16
+const	MSV1_0_NTLM3_OWF_LENGTH	16
+const	MSV1_0_MAX_NTLM3_LIFE	129600
+const	MSV1_0_MAX_AVL_SIZE	64000
+const	MSV1_0_AV_FLAG_FORCE_GUEST	1
+const	MSV1_0_AV_FLAG_MIC_HANDSHAKE_MESSAGES	2
+const	MSV1_0_AV_FLAG_UNVERIFIED_TARGET	4
+const	MSV1_0_NTLM3_INPUT_LENGTH	32
+const	MSV1_0_NTLM3_MIN_NT_RESPONSE_LENGTH	44
+const	RTL_ENCRYPT_MEMORY_SIZE	8
+const	RTL_ENCRYPT_OPTION_CROSS_PROCESS	1
+const	RTL_ENCRYPT_OPTION_SAME_LOGON	2
+const	RTL_ENCRYPT_OPTION_FOR_SYSTEM	4
+const	KERBEROS_VERSION	5
+const	KERBEROS_REVISION	6
+const	KERB_ETYPE_NULL	0
+const	KERB_ETYPE_DES_CBC_CRC	1
+const	KERB_ETYPE_DES_CBC_MD4	2
+const	KERB_ETYPE_DES_CBC_MD5	3
+const	KERB_ETYPE_AES128_CTS_HMAC_SHA1_96	17
+const	KERB_ETYPE_AES256_CTS_HMAC_SHA1_96	18
+const	KERB_ETYPE_AES128_CTS_HMAC_SHA256	19
+const	KERB_ETYPE_AES256_CTS_HMAC_SHA384	20
+const	KERB_ETYPE_RC4_MD4	-128
+const	KERB_ETYPE_RC4_PLAIN2	-129
+const	KERB_ETYPE_RC4_LM	-130
+const	KERB_ETYPE_RC4_SHA	-131
+const	KERB_ETYPE_DES_PLAIN	-132
+const	KERB_ETYPE_RC4_HMAC_OLD	-133
+const	KERB_ETYPE_RC4_PLAIN_OLD	-134
+const	KERB_ETYPE_RC4_HMAC_OLD_EXP	-135
+const	KERB_ETYPE_RC4_PLAIN_OLD_EXP	-136
+const	KERB_ETYPE_RC4_PLAIN	-140
+const	KERB_ETYPE_RC4_PLAIN_EXP	-141
+const	KERB_ETYPE_AES128_CTS_HMAC_SHA1_96_PLAIN	-148
+const	KERB_ETYPE_AES256_CTS_HMAC_SHA1_96_PLAIN	-149
+const	KERB_ETYPE_DSA_SHA1_CMS	9
+const	KERB_ETYPE_RSA_MD5_CMS	10
+const	KERB_ETYPE_RSA_SHA1_CMS	11
+const	KERB_ETYPE_RC2_CBC_ENV	12
+const	KERB_ETYPE_RSA_ENV	13
+const	KERB_ETYPE_RSA_ES_OEAP_ENV	14
+const	KERB_ETYPE_DES_EDE3_CBC_ENV	15
+const	KERB_ETYPE_DSA_SIGN	8
+const	KERB_ETYPE_RSA_PRIV	9
+const	KERB_ETYPE_RSA_PUB	10
+const	KERB_ETYPE_RSA_PUB_MD5	11
+const	KERB_ETYPE_RSA_PUB_SHA1	12
+const	KERB_ETYPE_PKCS7_PUB	13
+const	KERB_ETYPE_DES3_CBC_MD5	5
+const	KERB_ETYPE_DES3_CBC_SHA1	7
+const	KERB_ETYPE_DES3_CBC_SHA1_KD	16
+const	KERB_ETYPE_DES_CBC_MD5_NT	20
+const	KERB_ETYPE_RC4_HMAC_NT	23
+const	KERB_ETYPE_RC4_HMAC_NT_EXP	24
+const	KERB_CHECKSUM_NONE	0
+const	KERB_CHECKSUM_CRC32	1
+const	KERB_CHECKSUM_MD4	2
+const	KERB_CHECKSUM_KRB_DES_MAC	4
+const	KERB_CHECKSUM_KRB_DES_MAC_K	5
+const	KERB_CHECKSUM_MD5	7
+const	KERB_CHECKSUM_MD5_DES	8
+const	KERB_CHECKSUM_SHA1_NEW	14
+const	KERB_CHECKSUM_HMAC_SHA1_96_AES128	15
+const	KERB_CHECKSUM_HMAC_SHA1_96_AES256	16
+const	KERB_CHECKSUM_LM	-130
+const	KERB_CHECKSUM_SHA1	-131
+const	KERB_CHECKSUM_REAL_CRC32	-132
+const	KERB_CHECKSUM_DES_MAC	-133
+const	KERB_CHECKSUM_DES_MAC_MD5	-134
+const	KERB_CHECKSUM_MD25	-135
+const	KERB_CHECKSUM_RC4_MD5	-136
+const	KERB_CHECKSUM_MD5_HMAC	-137
+const	KERB_CHECKSUM_HMAC_MD5	-138
+const	KERB_CHECKSUM_SHA256	-139
+const	KERB_CHECKSUM_SHA384	-140
+const	KERB_CHECKSUM_SHA512	-141
+const	KERB_CHECKSUM_HMAC_SHA1_96_AES128_Ki	-150
+const	KERB_CHECKSUM_HMAC_SHA1_96_AES256_Ki	-151
+const	AUTH_REQ_ALLOW_FORWARDABLE	1
+const	AUTH_REQ_ALLOW_PROXIABLE	2
+const	AUTH_REQ_ALLOW_POSTDATE	4
+const	AUTH_REQ_ALLOW_RENEWABLE	8
+const	AUTH_REQ_ALLOW_NOADDRESS	16
+const	AUTH_REQ_ALLOW_ENC_TKT_IN_SKEY	32
+const	AUTH_REQ_ALLOW_VALIDATE	64
+const	AUTH_REQ_VALIDATE_CLIENT	128
+const	AUTH_REQ_OK_AS_DELEGATE	256
+const	AUTH_REQ_PREAUTH_REQUIRED	512
+const	AUTH_REQ_TRANSITIVE_TRUST	1024
+const	AUTH_REQ_ALLOW_S4U_DELEGATE	2048
+const	AUTH_REQ_PER_USER_FLAGS	79
+const	KERB_TICKET_FLAGS_reserved	2147483648
+const	KERB_TICKET_FLAGS_forwardable	1073741824
+const	KERB_TICKET_FLAGS_forwarded	536870912
+const	KERB_TICKET_FLAGS_proxiable	268435456
+const	KERB_TICKET_FLAGS_proxy	134217728
+const	KERB_TICKET_FLAGS_may_postdate	67108864
+const	KERB_TICKET_FLAGS_postdated	33554432
+const	KERB_TICKET_FLAGS_invalid	16777216
+const	KERB_TICKET_FLAGS_renewable	8388608
+const	KERB_TICKET_FLAGS_initial	4194304
+const	KERB_TICKET_FLAGS_pre_authent	2097152
+const	KERB_TICKET_FLAGS_hw_authent	1048576
+const	KERB_TICKET_FLAGS_ok_as_delegate	262144
+const	KERB_TICKET_FLAGS_name_canonicalize	65536
+const	KERB_TICKET_FLAGS_enc_pa_rep	65536
+const	KERB_TICKET_FLAGS_reserved1	1
+const	KRB_NT_UNKNOWN	0
+const	KRB_NT_PRINCIPAL	1
+const	KRB_NT_PRINCIPAL_AND_ID	-131
+const	KRB_NT_SRV_INST	2
+const	KRB_NT_SRV_INST_AND_ID	-132
+const	KRB_NT_SRV_HST	3
+const	KRB_NT_SRV_XHST	4
+const	KRB_NT_UID	5
+const	KRB_NT_ENTERPRISE_PRINCIPAL	10
+const	KRB_NT_WELLKNOWN	11
+const	KRB_NT_ENT_PRINCIPAL_AND_ID	-130
+const	KRB_NT_MS_PRINCIPAL	-128
+const	KRB_NT_MS_PRINCIPAL_AND_ID	-129
+const	KRB_NT_MS_BRANCH_ID	-133
+const	KRB_NT_X500_PRINCIPAL	6
+const	KERB_WRAP_NO_ENCRYPT	2147483649
+const	KERB_CERTIFICATE_LOGON_FLAG_CHECK_DUPLICATES	1
+const	KERB_CERTIFICATE_LOGON_FLAG_USE_CERTIFICATE_INFO	2
+const	KERB_CERTIFICATE_S4U_LOGON_FLAG_CHECK_DUPLICATES	1
+const	KERB_CERTIFICATE_S4U_LOGON_FLAG_CHECK_LOGONHOURS	2
+const	KERB_CERTIFICATE_S4U_LOGON_FLAG_FAIL_IF_NT_AUTH_POLICY_REQUIRED	4
+const	KERB_CERTIFICATE_S4U_LOGON_FLAG_IDENTIFY	8
+const	KERB_LOGON_FLAG_ALLOW_EXPIRED_TICKET	1
+const	KERB_LOGON_FLAG_REDIRECTED	2
+const	KERB_S4U_LOGON_FLAG_CHECK_LOGONHOURS	2
+const	KERB_S4U_LOGON_FLAG_IDENTIFY	8
+const	KERB_USE_DEFAULT_TICKET_FLAGS	0
+const	KERB_RETRIEVE_TICKET_DEFAULT	0
+const	KERB_RETRIEVE_TICKET_DONT_USE_CACHE	1
+const	KERB_RETRIEVE_TICKET_USE_CACHE_ONLY	2
+const	KERB_RETRIEVE_TICKET_USE_CREDHANDLE	4
+const	KERB_RETRIEVE_TICKET_AS_KERB_CRED	8
+const	KERB_RETRIEVE_TICKET_WITH_SEC_CRED	16
+const	KERB_RETRIEVE_TICKET_CACHE_TICKET	32
+const	KERB_RETRIEVE_TICKET_MAX_LIFETIME	64
+const	KERB_ETYPE_DEFAULT	0
+const	KERB_PURGE_ALL_TICKETS	1
+const	KERB_S4U2PROXY_CACHE_ENTRY_INFO_FLAG_NEGATIVE	1
+const	KERB_S4U2PROXY_CRED_FLAG_NEGATIVE	1
+const	KERB_REFRESH_POLICY_KERBEROS	1
+const	KERB_REFRESH_POLICY_KDC	2
+const	KERB_CLOUD_KERBEROS_DEBUG_DATA_VERSION	1
+const	DS_UNKNOWN_ADDRESS_TYPE	0
+const	KERB_SETPASS_USE_LOGONID	1
+const	KERB_SETPASS_USE_CREDHANDLE	2
+const	KERB_DECRYPT_FLAG_DEFAULT_KEY	1
+const	KERB_REFRESH_SCCRED_RELEASE	0
+const	KERB_REFRESH_SCCRED_GETTGT	1
+const	KERB_REQUEST_ADD_CREDENTIAL	1
+const	KERB_REQUEST_REPLACE_CREDENTIAL	2
+const	KERB_REQUEST_REMOVE_CREDENTIAL	4
+const	KERB_REQUEST_CRED_LOCAL_ACCOUNT	8
+const	KERB_TRANSFER_CRED_WITH_TICKETS	1
+const	KERB_TRANSFER_CRED_CLEANUP_CREDENTIALS	2
+const	KERB_QUERY_DOMAIN_EXTENDED_POLICIES_RESPONSE_FLAG_DAC_DISABLED	1
+const	AUDIT_SET_SYSTEM_POLICY	1
+const	AUDIT_QUERY_SYSTEM_POLICY	2
+const	AUDIT_SET_USER_POLICY	4
+const	AUDIT_QUERY_USER_POLICY	8
+const	AUDIT_ENUMERATE_USERS	16
+const	AUDIT_SET_MISC_POLICY	32
+const	AUDIT_QUERY_MISC_POLICY	64
+const	AUDIT_GENERIC_ALL	983167
+const	AUDIT_GENERIC_READ	131162
+const	AUDIT_GENERIC_WRITE	131109
+const	AUDIT_GENERIC_EXECUTE	131072
+const	PKU2U_CREDUI_CONTEXT_VERSION	4707459272237270339
+const	UndefinedLogonType	0
+const	Interactive	2
+const	Network	3
+const	Batch	4
+const	Service	5
+const	Proxy	6
+const	Unlock	7
+const	NetworkCleartext	8
+const	NewCredentials	9
+const	RemoteInteractive	10
+const	CachedInteractive	11
+const	CachedRemoteInteractive	12
+const	CachedUnlock	13
+const	SeAdtParmTypeNone	0
+const	SeAdtParmTypeString	1
+const	SeAdtParmTypeFileSpec	2
+const	SeAdtParmTypeUlong	3
+const	SeAdtParmTypeSid	4
+const	SeAdtParmTypeLogonId	5
+const	SeAdtParmTypeNoLogonId	6
+const	SeAdtParmTypeAccessMask	7
+const	SeAdtParmTypePrivs	8
+const	SeAdtParmTypeObjectTypes	9
+const	SeAdtParmTypeHexUlong	10
+const	SeAdtParmTypePtr	11
+const	SeAdtParmTypeTime	12
+const	SeAdtParmTypeGuid	13
+const	SeAdtParmTypeLuid	14
+const	SeAdtParmTypeHexInt64	15
+const	SeAdtParmTypeStringList	16
+const	SeAdtParmTypeSidList	17
+const	SeAdtParmTypeDuration	18
+const	SeAdtParmTypeUserAccountControl	19
+const	SeAdtParmTypeNoUac	20
+const	SeAdtParmTypeMessage	21
+const	SeAdtParmTypeDateTime	22
+const	SeAdtParmTypeSockAddr	23
+const	SeAdtParmTypeSD	24
+const	SeAdtParmTypeLogonHours	25
+const	SeAdtParmTypeLogonIdNoSid	26
+const	SeAdtParmTypeUlongNoConv	27
+const	SeAdtParmTypeSockAddrNoPort	28
+const	SeAdtParmTypeAccessReason	29
+const	SeAdtParmTypeStagingReason	30
+const	SeAdtParmTypeResourceAttribute	31
+const	SeAdtParmTypeClaims	32
+const	SeAdtParmTypeLogonIdAsSid	33
+const	SeAdtParmTypeMultiSzString	34
+const	SeAdtParmTypeLogonIdEx	35
+const	AuditCategorySystem	0
+const	AuditCategoryLogon	1
+const	AuditCategoryObjectAccess	2
+const	AuditCategoryPrivilegeUse	3
+const	AuditCategoryDetailedTracking	4
+const	AuditCategoryPolicyChange	5
+const	AuditCategoryAccountManagement	6
+const	AuditCategoryDirectoryServiceAccess	7
+const	AuditCategoryAccountLogon	8
+const	PolicyServerRoleBackup	2
+const	PolicyServerRolePrimary	3
+const	PolicyAuditLogInformation	1
+const	PolicyAuditEventsInformation	2
+const	PolicyPrimaryDomainInformation	3
+const	PolicyPdAccountInformation	4
+const	PolicyAccountDomainInformation	5
+const	PolicyLsaServerRoleInformation	6
+const	PolicyReplicaSourceInformation	7
+const	PolicyDefaultQuotaInformation	8
+const	PolicyModificationInformation	9
+const	PolicyAuditFullSetInformation	10
+const	PolicyAuditFullQueryInformation	11
+const	PolicyDnsDomainInformation	12
+const	PolicyDnsDomainInformationInt	13
+const	PolicyLocalAccountDomainInformation	14
+const	PolicyMachineAccountInformation	15
+const	PolicyMachineAccountInformation2	16
+const	PolicyLastEntry	17
+const	PolicyDomainEfsInformation	2
+const	PolicyDomainKerberosTicketInformation	3
+const	PolicyNotifyAuditEventsInformation	1
+const	PolicyNotifyAccountDomainInformation	2
+const	PolicyNotifyServerRoleInformation	3
+const	PolicyNotifyDnsDomainInformation	4
+const	PolicyNotifyDomainEfsInformation	5
+const	PolicyNotifyDomainKerberosTicketInformation	6
+const	PolicyNotifyMachineAccountPasswordInformation	7
+const	PolicyNotifyGlobalSaclInformation	8
+const	PolicyNotifyMax	9
+const	TrustedDomainNameInformation	1
+const	TrustedControllersInformation	2
+const	TrustedPosixOffsetInformation	3
+const	TrustedPasswordInformation	4
+const	TrustedDomainInformationBasic	5
+const	TrustedDomainInformationEx	6
+const	TrustedDomainAuthInformation	7
+const	TrustedDomainFullInformation	8
+const	TrustedDomainAuthInformationInternal	9
+const	TrustedDomainFullInformationInternal	10
+const	TrustedDomainInformationEx2Internal	11
+const	TrustedDomainFullInformation2Internal	12
+const	TrustedDomainSupportedEncryptionTypes	13
+const	TrustedDomainAuthInformationInternalAes	14
+const	TrustedDomainFullInformationInternalAes	15
+const	ForestTrustTopLevelName	0
+const	ForestTrustTopLevelNameEx	1
+const	ForestTrustDomainInfo	2
+const	ForestTrustBinaryInfo	3
+const	ForestTrustScannerInfo	4
+const	ForestTrustRecordTypeLast	4
+const	CollisionTdo	0
+const	CollisionXref	1
+const	CollisionOther	2
+const	NegEnumPackagePrefixes	0
+const	NegGetCallerName	1
+const	NegTransferCredentials	2
+const	NegMsgReserved1	3
+const	NegCallPackageMax	4
+const	MsV1_0InteractiveLogon	2
+const	MsV1_0Lm20Logon	3
+const	MsV1_0NetworkLogon	4
+const	MsV1_0SubAuthLogon	5
+const	MsV1_0WorkstationUnlockLogon	7
+const	MsV1_0S4ULogon	12
+const	MsV1_0VirtualLogon	82
+const	MsV1_0NoElevationLogon	83
+const	MsV1_0LuidLogon	84
+const	MsV1_0InteractiveProfile	2
+const	MsV1_0Lm20LogonProfile	3
+const	MsV1_0SmartCardProfile	4
+const	InvalidCredKey	0
+const	DeprecatedIUMCredKey	1
+const	DomainUserCredKey	2
+const	LocalUserCredKey	3
+const	ExternallySuppliedCredKey	4
+const	MsvAvEOL	0
+const	MsvAvNbComputerName	1
+const	MsvAvNbDomainName	2
+const	MsvAvDnsComputerName	3
+const	MsvAvDnsDomainName	4
+const	MsvAvDnsTreeName	5
+const	MsvAvFlags	6
+const	MsvAvTimestamp	7
+const	MsvAvRestrictions	8
+const	MsvAvTargetName	9
+const	MsvAvChannelBindings	10
+const	MsV1_0Lm20ChallengeRequest	0
+const	MsV1_0Lm20GetChallengeResponse	1
+const	MsV1_0EnumerateUsers	2
+const	MsV1_0GetUserInfo	3
+const	MsV1_0ReLogonUsers	4
+const	MsV1_0ChangePassword	5
+const	MsV1_0ChangeCachedPassword	6
+const	MsV1_0GenericPassthrough	7
+const	MsV1_0CacheLogon	8
+const	MsV1_0SubAuth	9
+const	MsV1_0DeriveCredential	10
+const	MsV1_0CacheLookup	11
+const	MsV1_0SetProcessOption	12
+const	MsV1_0ConfigLocalAliases	13
+const	MsV1_0ClearCachedCredentials	14
+const	MsV1_0LookupToken	15
+const	MsV1_0ValidateAuth	16
+const	MsV1_0CacheLookupEx	17
+const	MsV1_0GetCredentialKey	18
+const	MsV1_0SetThreadOption	19
+const	MsV1_0DecryptDpapiMasterKey	20
+const	MsV1_0GetStrongCredentialKey	21
+const	MsV1_0TransferCred	22
+const	MsV1_0ProvisionTbal	23
+const	MsV1_0DeleteTbalSecrets	24
+const	KerbInteractiveLogon	2
+const	KerbSmartCardLogon	6
+const	KerbWorkstationUnlockLogon	7
+const	KerbSmartCardUnlockLogon	8
+const	KerbProxyLogon	9
+const	KerbTicketLogon	10
+const	KerbTicketUnlockLogon	11
+const	KerbS4ULogon	12
+const	KerbCertificateLogon	13
+const	KerbCertificateS4ULogon	14
+const	KerbCertificateUnlockLogon	15
+const	KerbNoElevationLogon	83
+const	KerbLuidLogon	84
+const	KerbInteractiveProfile	2
+const	KerbSmartCardProfile	4
+const	KerbTicketProfile	6
+const	KerbDebugRequestMessage	0
+const	KerbQueryTicketCacheMessage	1
+const	KerbChangeMachinePasswordMessage	2
+const	KerbVerifyPacMessage	3
+const	KerbRetrieveTicketMessage	4
+const	KerbUpdateAddressesMessage	5
+const	KerbPurgeTicketCacheMessage	6
+const	KerbChangePasswordMessage	7
+const	KerbRetrieveEncodedTicketMessage	8
+const	KerbDecryptDataMessage	9
+const	KerbAddBindingCacheEntryMessage	10
+const	KerbSetPasswordMessage	11
+const	KerbSetPasswordExMessage	12
+const	KerbVerifyCredentialsMessage	13
+const	KerbQueryTicketCacheExMessage	14
+const	KerbPurgeTicketCacheExMessage	15
+const	KerbRefreshSmartcardCredentialsMessage	16
+const	KerbAddExtraCredentialsMessage	17
+const	KerbQuerySupplementalCredentialsMessage	18
+const	KerbTransferCredentialsMessage	19
+const	KerbQueryTicketCacheEx2Message	20
+const	KerbSubmitTicketMessage	21
+const	KerbAddExtraCredentialsExMessage	22
+const	KerbQueryKdcProxyCacheMessage	23
+const	KerbPurgeKdcProxyCacheMessage	24
+const	KerbQueryTicketCacheEx3Message	25
+const	KerbCleanupMachinePkinitCredsMessage	26
+const	KerbAddBindingCacheEntryExMessage	27
+const	KerbQueryBindingCacheMessage	28
+const	KerbPurgeBindingCacheMessage	29
+const	KerbPinKdcMessage	30
+const	KerbUnpinAllKdcsMessage	31
+const	KerbQueryDomainExtendedPoliciesMessage	32
+const	KerbQueryS4U2ProxyCacheMessage	33
+const	KerbRetrieveKeyTabMessage	34
+const	KerbRefreshPolicyMessage	35
+const	KerbPrintCloudKerberosDebugMessage	36
+const	KerbNetworkTicketLogonMessage	37
+const	KerbNlChangeMachinePasswordMessage	38
+const	CertHashInfo	1
+const	Pku2uCertificateS4ULogon	14

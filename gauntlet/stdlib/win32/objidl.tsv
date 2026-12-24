@@ -1,0 +1,134 @@
+fn	CLIPFORMAT_UserSize	dll=ole32 x86=12	unsigned long __stdcall CLIPFORMAT_UserSize(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) unsigned long *, unsigned long, _SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) CLIPFORMAT *)
+fn	CLIPFORMAT_UserMarshal	dll=ole32 x86=12	unsigned char *__stdcall CLIPFORMAT_UserMarshal(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) unsigned long *, _SA_annotes3(SAL_name, "__RPC__inout_xcount", "", "1.2") _Group_(_Inout_ _SAL_nop_impl_) unsigned char *, _SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) CLIPFORMAT *)
+fn	CLIPFORMAT_UserUnmarshal	dll=ole32 x86=12	unsigned char *__stdcall CLIPFORMAT_UserUnmarshal(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) unsigned long *, _SA_annotes3(SAL_name, "__RPC__in_xcount", "", "1.2") _Group_(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) _Pre_readable_size_(0) _SAL_nop_impl_) unsigned char *, _SA_annotes3(SAL_name, "__RPC__out", "", "1.2") _Group_(_Out_ _SAL_nop_impl_) CLIPFORMAT *)
+fn	CLIPFORMAT_UserFree	dll=ole32 x86=8	void __stdcall CLIPFORMAT_UserFree(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) unsigned long *, _SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) CLIPFORMAT *)
+fn	HBITMAP_UserSize	dll=ole32 x86=12	unsigned long __stdcall HBITMAP_UserSize(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) unsigned long *, unsigned long, _SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) HBITMAP *)
+fn	HBITMAP_UserMarshal	dll=ole32 x86=12	unsigned char *__stdcall HBITMAP_UserMarshal(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) unsigned long *, _SA_annotes3(SAL_name, "__RPC__inout_xcount", "", "1.2") _Group_(_Inout_ _SAL_nop_impl_) unsigned char *, _SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) HBITMAP *)
+fn	HBITMAP_UserUnmarshal	dll=ole32 x86=12	unsigned char *__stdcall HBITMAP_UserUnmarshal(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) unsigned long *, _SA_annotes3(SAL_name, "__RPC__in_xcount", "", "1.2") _Group_(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) _Pre_readable_size_(0) _SAL_nop_impl_) unsigned char *, _SA_annotes3(SAL_name, "__RPC__out", "", "1.2") _Group_(_Out_ _SAL_nop_impl_) HBITMAP *)
+fn	HBITMAP_UserFree	dll=ole32 x86=8	void __stdcall HBITMAP_UserFree(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) unsigned long *, _SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) HBITMAP *)
+fn	HDC_UserSize	dll=ole32 x86=12	unsigned long __stdcall HDC_UserSize(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) unsigned long *, unsigned long, _SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) HDC *)
+fn	HDC_UserMarshal	dll=ole32 x86=12	unsigned char *__stdcall HDC_UserMarshal(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) unsigned long *, _SA_annotes3(SAL_name, "__RPC__inout_xcount", "", "1.2") _Group_(_Inout_ _SAL_nop_impl_) unsigned char *, _SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) HDC *)
+fn	HDC_UserUnmarshal	dll=ole32 x86=12	unsigned char *__stdcall HDC_UserUnmarshal(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) unsigned long *, _SA_annotes3(SAL_name, "__RPC__in_xcount", "", "1.2") _Group_(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) _Pre_readable_size_(0) _SAL_nop_impl_) unsigned char *, _SA_annotes3(SAL_name, "__RPC__out", "", "1.2") _Group_(_Out_ _SAL_nop_impl_) HDC *)
+fn	HDC_UserFree	dll=ole32 x86=8	void __stdcall HDC_UserFree(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) unsigned long *, _SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) HDC *)
+fn	HICON_UserSize	dll=ole32 x86=12	unsigned long __stdcall HICON_UserSize(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) unsigned long *, unsigned long, _SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) HICON *)
+fn	HICON_UserMarshal	dll=ole32 x86=12	unsigned char *__stdcall HICON_UserMarshal(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) unsigned long *, _SA_annotes3(SAL_name, "__RPC__inout_xcount", "", "1.2") _Group_(_Inout_ _SAL_nop_impl_) unsigned char *, _SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) HICON *)
+fn	HICON_UserUnmarshal	dll=ole32 x86=12	unsigned char *__stdcall HICON_UserUnmarshal(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) unsigned long *, _SA_annotes3(SAL_name, "__RPC__in_xcount", "", "1.2") _Group_(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) _Pre_readable_size_(0) _SAL_nop_impl_) unsigned char *, _SA_annotes3(SAL_name, "__RPC__out", "", "1.2") _Group_(_Out_ _SAL_nop_impl_) HICON *)
+fn	HICON_UserFree	dll=ole32 x86=8	void __stdcall HICON_UserFree(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) unsigned long *, _SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) HICON *)
+fn	SNB_UserSize	dll=ole32 x86=12	unsigned long __stdcall SNB_UserSize(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) unsigned long *, unsigned long, _SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) SNB *)
+fn	SNB_UserMarshal	dll=ole32 x86=12	unsigned char *__stdcall SNB_UserMarshal(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) unsigned long *, _SA_annotes3(SAL_name, "__RPC__inout_xcount", "", "1.2") _Group_(_Inout_ _SAL_nop_impl_) unsigned char *, _SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) SNB *)
+fn	SNB_UserUnmarshal	dll=ole32 x86=12	unsigned char *__stdcall SNB_UserUnmarshal(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) unsigned long *, _SA_annotes3(SAL_name, "__RPC__in_xcount", "", "1.2") _Group_(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) _Pre_readable_size_(0) _SAL_nop_impl_) unsigned char *, _SA_annotes3(SAL_name, "__RPC__out", "", "1.2") _Group_(_Out_ _SAL_nop_impl_) SNB *)
+fn	SNB_UserFree	dll=ole32 x86=8	void __stdcall SNB_UserFree(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) unsigned long *, _SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) SNB *)
+fn	STGMEDIUM_UserSize	dll=ole32 x86=12	unsigned long __stdcall STGMEDIUM_UserSize(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) unsigned long *, unsigned long, _SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) STGMEDIUM *)
+fn	STGMEDIUM_UserMarshal	dll=ole32 x86=12	unsigned char *__stdcall STGMEDIUM_UserMarshal(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) unsigned long *, _SA_annotes3(SAL_name, "__RPC__inout_xcount", "", "1.2") _Group_(_Inout_ _SAL_nop_impl_) unsigned char *, _SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) STGMEDIUM *)
+fn	STGMEDIUM_UserUnmarshal	dll=ole32 x86=12	unsigned char *__stdcall STGMEDIUM_UserUnmarshal(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) unsigned long *, _SA_annotes3(SAL_name, "__RPC__in_xcount", "", "1.2") _Group_(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) _Pre_readable_size_(0) _SAL_nop_impl_) unsigned char *, _SA_annotes3(SAL_name, "__RPC__out", "", "1.2") _Group_(_Out_ _SAL_nop_impl_) STGMEDIUM *)
+fn	STGMEDIUM_UserFree	dll=ole32 x86=8	void __stdcall STGMEDIUM_UserFree(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) unsigned long *, _SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) STGMEDIUM *)
+fn	CLIPFORMAT_UserSize64	dll=ole32 x86=none	unsigned long __stdcall CLIPFORMAT_UserSize64(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) unsigned long *, unsigned long, _SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) CLIPFORMAT *)
+fn	CLIPFORMAT_UserMarshal64	dll=ole32 x86=none	unsigned char *__stdcall CLIPFORMAT_UserMarshal64(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) unsigned long *, _SA_annotes3(SAL_name, "__RPC__inout_xcount", "", "1.2") _Group_(_Inout_ _SAL_nop_impl_) unsigned char *, _SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) CLIPFORMAT *)
+fn	CLIPFORMAT_UserUnmarshal64	dll=ole32 x86=none	unsigned char *__stdcall CLIPFORMAT_UserUnmarshal64(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) unsigned long *, _SA_annotes3(SAL_name, "__RPC__in_xcount", "", "1.2") _Group_(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) _Pre_readable_size_(0) _SAL_nop_impl_) unsigned char *, _SA_annotes3(SAL_name, "__RPC__out", "", "1.2") _Group_(_Out_ _SAL_nop_impl_) CLIPFORMAT *)
+fn	CLIPFORMAT_UserFree64	dll=ole32 x86=none	void __stdcall CLIPFORMAT_UserFree64(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) unsigned long *, _SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) CLIPFORMAT *)
+fn	HBITMAP_UserSize64	dll=ole32 x86=none	unsigned long __stdcall HBITMAP_UserSize64(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) unsigned long *, unsigned long, _SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) HBITMAP *)
+fn	HBITMAP_UserMarshal64	dll=ole32 x86=none	unsigned char *__stdcall HBITMAP_UserMarshal64(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) unsigned long *, _SA_annotes3(SAL_name, "__RPC__inout_xcount", "", "1.2") _Group_(_Inout_ _SAL_nop_impl_) unsigned char *, _SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) HBITMAP *)
+fn	HBITMAP_UserUnmarshal64	dll=ole32 x86=none	unsigned char *__stdcall HBITMAP_UserUnmarshal64(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) unsigned long *, _SA_annotes3(SAL_name, "__RPC__in_xcount", "", "1.2") _Group_(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) _Pre_readable_size_(0) _SAL_nop_impl_) unsigned char *, _SA_annotes3(SAL_name, "__RPC__out", "", "1.2") _Group_(_Out_ _SAL_nop_impl_) HBITMAP *)
+fn	HBITMAP_UserFree64	dll=ole32 x86=none	void __stdcall HBITMAP_UserFree64(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) unsigned long *, _SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) HBITMAP *)
+fn	HDC_UserSize64	dll=ole32 x86=none	unsigned long __stdcall HDC_UserSize64(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) unsigned long *, unsigned long, _SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) HDC *)
+fn	HDC_UserMarshal64	dll=ole32 x86=none	unsigned char *__stdcall HDC_UserMarshal64(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) unsigned long *, _SA_annotes3(SAL_name, "__RPC__inout_xcount", "", "1.2") _Group_(_Inout_ _SAL_nop_impl_) unsigned char *, _SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) HDC *)
+fn	HDC_UserUnmarshal64	dll=ole32 x86=none	unsigned char *__stdcall HDC_UserUnmarshal64(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) unsigned long *, _SA_annotes3(SAL_name, "__RPC__in_xcount", "", "1.2") _Group_(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) _Pre_readable_size_(0) _SAL_nop_impl_) unsigned char *, _SA_annotes3(SAL_name, "__RPC__out", "", "1.2") _Group_(_Out_ _SAL_nop_impl_) HDC *)
+fn	HDC_UserFree64	dll=ole32 x86=none	void __stdcall HDC_UserFree64(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) unsigned long *, _SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) HDC *)
+fn	HICON_UserSize64	dll=ole32 x86=none	unsigned long __stdcall HICON_UserSize64(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) unsigned long *, unsigned long, _SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) HICON *)
+fn	HICON_UserMarshal64	dll=ole32 x86=none	unsigned char *__stdcall HICON_UserMarshal64(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) unsigned long *, _SA_annotes3(SAL_name, "__RPC__inout_xcount", "", "1.2") _Group_(_Inout_ _SAL_nop_impl_) unsigned char *, _SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) HICON *)
+fn	HICON_UserUnmarshal64	dll=ole32 x86=none	unsigned char *__stdcall HICON_UserUnmarshal64(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) unsigned long *, _SA_annotes3(SAL_name, "__RPC__in_xcount", "", "1.2") _Group_(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) _Pre_readable_size_(0) _SAL_nop_impl_) unsigned char *, _SA_annotes3(SAL_name, "__RPC__out", "", "1.2") _Group_(_Out_ _SAL_nop_impl_) HICON *)
+fn	HICON_UserFree64	dll=ole32 x86=none	void __stdcall HICON_UserFree64(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) unsigned long *, _SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) HICON *)
+fn	SNB_UserSize64	dll=ole32 x86=none	unsigned long __stdcall SNB_UserSize64(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) unsigned long *, unsigned long, _SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) SNB *)
+fn	SNB_UserMarshal64	dll=ole32 x86=none	unsigned char *__stdcall SNB_UserMarshal64(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) unsigned long *, _SA_annotes3(SAL_name, "__RPC__inout_xcount", "", "1.2") _Group_(_Inout_ _SAL_nop_impl_) unsigned char *, _SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) SNB *)
+fn	SNB_UserUnmarshal64	dll=ole32 x86=none	unsigned char *__stdcall SNB_UserUnmarshal64(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) unsigned long *, _SA_annotes3(SAL_name, "__RPC__in_xcount", "", "1.2") _Group_(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) _Pre_readable_size_(0) _SAL_nop_impl_) unsigned char *, _SA_annotes3(SAL_name, "__RPC__out", "", "1.2") _Group_(_Out_ _SAL_nop_impl_) SNB *)
+fn	SNB_UserFree64	dll=ole32 x86=none	void __stdcall SNB_UserFree64(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) unsigned long *, _SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) SNB *)
+fn	STGMEDIUM_UserSize64	dll=ole32 x86=none	unsigned long __stdcall STGMEDIUM_UserSize64(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) unsigned long *, unsigned long, _SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) STGMEDIUM *)
+fn	STGMEDIUM_UserMarshal64	dll=ole32 x86=none	unsigned char *__stdcall STGMEDIUM_UserMarshal64(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) unsigned long *, _SA_annotes3(SAL_name, "__RPC__inout_xcount", "", "1.2") _Group_(_Inout_ _SAL_nop_impl_) unsigned char *, _SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) STGMEDIUM *)
+fn	STGMEDIUM_UserUnmarshal64	dll=ole32 x86=none	unsigned char *__stdcall STGMEDIUM_UserUnmarshal64(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) unsigned long *, _SA_annotes3(SAL_name, "__RPC__in_xcount", "", "1.2") _Group_(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) _Pre_readable_size_(0) _SAL_nop_impl_) unsigned char *, _SA_annotes3(SAL_name, "__RPC__out", "", "1.2") _Group_(_Out_ _SAL_nop_impl_) STGMEDIUM *)
+fn	STGMEDIUM_UserFree64	dll=ole32 x86=none	void __stdcall STGMEDIUM_UserFree64(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) unsigned long *, _SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) STGMEDIUM *)
+type	IMallocSpy		typedef struct IMallocSpy IMallocSpy
+type	IBindCtx		typedef struct IBindCtx IBindCtx
+type	IRunningObjectTable		typedef struct IRunningObjectTable IRunningObjectTable
+type	IPersistStream		typedef struct IPersistStream IPersistStream
+type	IMoniker		typedef struct IMoniker IMoniker
+type	IStorage		typedef struct IStorage IStorage
+type	IPersistStorage		typedef struct IPersistStorage IPersistStorage
+type	ILockBytes		typedef struct ILockBytes ILockBytes
+type	IEnumFORMATETC		typedef struct IEnumFORMATETC IEnumFORMATETC
+type	IAdviseSink		typedef struct IAdviseSink IAdviseSink
+type	IDataObject		typedef struct IDataObject IDataObject
+type	IDataAdviseHolder		typedef struct IDataAdviseHolder IDataAdviseHolder
+type	IMessageFilter		typedef struct IMessageFilter IMessageFilter
+type	IFillLockBytes		typedef struct IFillLockBytes IFillLockBytes
+type	IInitializeSpy		typedef struct IInitializeSpy IInitializeSpy
+type	LPMALLOCSPY		typedef IMallocSpy *LPMALLOCSPY
+type	LPBC		typedef _SA_annotes3(SAL_name, "__RPC_unique_pointer", "", "1.2") _Group_(_Maybenull_ _SAL_nop_impl_) IBindCtx *LPBC
+type	LPBINDCTX		typedef _SA_annotes3(SAL_name, "__RPC_unique_pointer", "", "1.2") _Group_(_Maybenull_ _SAL_nop_impl_) IBindCtx *LPBINDCTX
+type	BIND_OPTS	pack=8	typedef struct tagBIND_OPTS { DWORD cbStruct; DWORD grfFlags; DWORD grfMode; DWORD dwTickCountDeadline; } BIND_OPTS
+type	LPRUNNINGOBJECTTABLE		typedef _SA_annotes3(SAL_name, "__RPC_unique_pointer", "", "1.2") _Group_(_Maybenull_ _SAL_nop_impl_) IRunningObjectTable *LPRUNNINGOBJECTTABLE
+type	LPPERSISTSTREAM		typedef _SA_annotes3(SAL_name, "__RPC_unique_pointer", "", "1.2") _Group_(_Maybenull_ _SAL_nop_impl_) IPersistStream *LPPERSISTSTREAM
+type	LPMONIKER		typedef _SA_annotes3(SAL_name, "__RPC_unique_pointer", "", "1.2") _Group_(_Maybenull_ _SAL_nop_impl_) IMoniker *LPMONIKER
+type	LPSTORAGE		typedef _SA_annotes3(SAL_name, "__RPC_unique_pointer", "", "1.2") _Group_(_Maybenull_ _SAL_nop_impl_) IStorage *LPSTORAGE
+type	SNB		typedef _Null_terminated_ LPOLESTR *SNB
+type	LPPERSISTSTORAGE		typedef _SA_annotes3(SAL_name, "__RPC_unique_pointer", "", "1.2") _Group_(_Maybenull_ _SAL_nop_impl_) IPersistStorage *LPPERSISTSTORAGE
+type	LPLOCKBYTES		typedef _SA_annotes3(SAL_name, "__RPC_unique_pointer", "", "1.2") _Group_(_Maybenull_ _SAL_nop_impl_) ILockBytes *LPLOCKBYTES
+type	LPENUMFORMATETC		typedef _SA_annotes3(SAL_name, "__RPC_unique_pointer", "", "1.2") _Group_(_Maybenull_ _SAL_nop_impl_) IEnumFORMATETC *LPENUMFORMATETC
+type	DVTARGETDEVICE	pack=8	typedef struct tagDVTARGETDEVICE { DWORD tdSize; WORD tdDriverNameOffset; WORD tdDeviceNameOffset; WORD tdPortNameOffset; WORD tdExtDevmodeOffset; BYTE tdData[1]; } DVTARGETDEVICE
+type	FORMATETC	pack=8	typedef struct tagFORMATETC { CLIPFORMAT cfFormat; DVTARGETDEVICE *ptd; DWORD dwAspect; LONG lindex; DWORD tymed; } FORMATETC
+type	LPFORMATETC		typedef struct tagFORMATETC *LPFORMATETC
+type	uSTGMEDIUM	pack=8	typedef struct tagSTGMEDIUM { DWORD tymed; union { HBITMAP hBitmap; HMETAFILEPICT hMetaFilePict; HENHMETAFILE hEnhMetaFile; HGLOBAL hGlobal; LPOLESTR lpszFileName; IStream *pstm; IStorage *pstg; }; IUnknown *pUnkForRelease; } uSTGMEDIUM
+type	STGMEDIUM		typedef uSTGMEDIUM STGMEDIUM
+type	LPSTGMEDIUM		typedef STGMEDIUM *LPSTGMEDIUM
+type	LPDATAOBJECT		typedef _SA_annotes3(SAL_name, "__RPC_unique_pointer", "", "1.2") _Group_(_Maybenull_ _SAL_nop_impl_) IDataObject *LPDATAOBJECT
+type	LPDATAADVISEHOLDER		typedef IDataAdviseHolder *LPDATAADVISEHOLDER
+type	LPMESSAGEFILTER		typedef IMessageFilter *LPMESSAGEFILTER
+const	BIND_MAYBOTHERUSER	1
+const	BIND_JUSTTESTEXISTENCE	2
+const	MKSYS_NONE	0
+const	MKSYS_GENERICCOMPOSITE	1
+const	MKSYS_FILEMONIKER	2
+const	MKSYS_ANTIMONIKER	3
+const	MKSYS_ITEMMONIKER	4
+const	MKSYS_POINTERMONIKER	5
+const	MKSYS_CLASSMONIKER	7
+const	MKSYS_OBJREFMONIKER	8
+const	MKSYS_SESSIONMONIKER	9
+const	MKSYS_LUAMONIKER	10
+const	MKRREDUCE_ONE	196608
+const	MKRREDUCE_TOUSER	131072
+const	MKRREDUCE_THROUGHUSER	65536
+const	MKRREDUCE_ALL	0
+const	ADVF_NODATA	1
+const	ADVF_PRIMEFIRST	2
+const	ADVF_ONLYONCE	4
+const	ADVF_DATAONSTOP	64
+const	ADVFCACHE_NOHANDLER	8
+const	ADVFCACHE_FORCEBUILTIN	16
+const	ADVFCACHE_ONSAVE	32
+const	TYMED_HGLOBAL	1
+const	TYMED_FILE	2
+const	TYMED_ISTREAM	4
+const	TYMED_ISTORAGE	8
+const	TYMED_GDI	16
+const	TYMED_MFPICT	32
+const	TYMED_ENHMF	64
+const	TYMED_NULL	0
+const	DATADIR_GET	1
+const	DATADIR_SET	2
+const	CALLTYPE_TOPLEVEL	1
+const	CALLTYPE_NESTED	2
+const	CALLTYPE_ASYNC	3
+const	CALLTYPE_TOPLEVEL_CALLPENDING	4
+const	CALLTYPE_ASYNC_CALLPENDING	5
+const	SERVERCALL_ISHANDLED	0
+const	SERVERCALL_REJECTED	1
+const	SERVERCALL_RETRYLATER	2
+const	PENDINGTYPE_TOPLEVEL	1
+const	PENDINGTYPE_NESTED	2
+const	PENDINGMSG_CANCELCALL	0
+const	PENDINGMSG_WAITNOPROCESS	1
+const	PENDINGMSG_WAITDEFPROCESS	2
+const	ServerApplication	0
+const	LibraryApplication	1
+const	IdleShutdown	0
+const	ForcedShutdown	1

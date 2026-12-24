@@ -1,0 +1,90 @@
+// evcoll.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/evcoll.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/evcoll {
+    use windows/minwindef
+    use windows/winnt
+    pub set EC_HANDLE = winnt.HANDLE
+    pub set EC_OBJECT_ARRAY_PROPERTY_HANDLE = winnt.HANDLE
+    pub set EC_SUBSCRIPTION_PROPERTY_ID = -2^31..2^31-1
+    pub fn EcOpenSubscriptionEnum(Flags ∈ minwindef.DWORD) (r ∈ Option(EC_HANDLE)) { host expr call EcOpenSubscriptionEnum stdcall lib "wecapi" niche NULL }
+    pub fn EcSaveSubscription(Subscription ∈ EC_HANDLE, Flags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call EcSaveSubscription stdcall lib "wecapi" }
+    pub fn EcGetObjectArraySize(ObjectArray ∈ EC_OBJECT_ARRAY_PROPERTY_HANDLE) (ObjectArraySize ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call EcGetObjectArraySize(ObjectArray, &ObjectArraySize) stdcall lib "wecapi" }
+    pub fn EcInsertObjectArrayElement(ObjectArray ∈ EC_OBJECT_ARRAY_PROPERTY_HANDLE, ArrayIndex ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call EcInsertObjectArrayElement stdcall lib "wecapi" }
+    pub fn EcRemoveObjectArrayElement(ObjectArray ∈ EC_OBJECT_ARRAY_PROPERTY_HANDLE, ArrayIndex ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call EcRemoveObjectArrayElement stdcall lib "wecapi" }
+    pub fn EcClose(Object ∈ EC_HANDLE) (r ∈ minwindef.BOOL) { host expr call EcClose stdcall lib "wecapi" }
+    pub EC_VARIANT_TYPE_MASK = 127
+    pub EC_VARIANT_TYPE_ARRAY = 128
+    pub EC_READ_ACCESS = 1
+    pub EC_WRITE_ACCESS = 2
+    pub EC_OPEN_ALWAYS = 0
+    pub EC_CREATE_NEW = 1
+    pub EC_OPEN_EXISTING = 2
+    pub EcSubscriptionEnabled = 0
+    pub EcSubscriptionEventSources = 1
+    pub EcSubscriptionEventSourceAddress = 2
+    pub EcSubscriptionEventSourceEnabled = 3
+    pub EcSubscriptionEventSourceUserName = 4
+    pub EcSubscriptionEventSourcePassword = 5
+    pub EcSubscriptionDescription = 6
+    pub EcSubscriptionURI = 7
+    pub EcSubscriptionConfigurationMode = 8
+    pub EcSubscriptionExpires = 9
+    pub EcSubscriptionQuery = 10
+    pub EcSubscriptionTransportName = 11
+    pub EcSubscriptionTransportPort = 12
+    pub EcSubscriptionDeliveryMode = 13
+    pub EcSubscriptionDeliveryMaxItems = 14
+    pub EcSubscriptionDeliveryMaxLatencyTime = 15
+    pub EcSubscriptionHeartbeatInterval = 16
+    pub EcSubscriptionLocale = 17
+    pub EcSubscriptionContentFormat = 18
+    pub EcSubscriptionLogFile = 19
+    pub EcSubscriptionPublisherName = 20
+    pub EcSubscriptionCredentialsType = 21
+    pub EcSubscriptionCommonUserName = 22
+    pub EcSubscriptionCommonPassword = 23
+    pub EcSubscriptionHostName = 24
+    pub EcSubscriptionReadExistingEvents = 25
+    pub EcSubscriptionDialect = 26
+    pub EcSubscriptionType = 27
+    pub EcSubscriptionAllowedIssuerCAs = 28
+    pub EcSubscriptionAllowedSubjects = 29
+    pub EcSubscriptionDeniedSubjects = 30
+    pub EcSubscriptionAllowedSourceDomainComputers = 31
+    pub EcSubscriptionPropertyIdEND = 32
+    pub EcSubscriptionCredDefault = 0
+    pub EcSubscriptionCredNegotiate = 1
+    pub EcSubscriptionCredDigest = 2
+    pub EcSubscriptionCredBasic = 3
+    pub EcSubscriptionCredLocalMachine = 4
+    pub EcSubscriptionTypeSourceInitiated = 0
+    pub EcSubscriptionTypeCollectorInitiated = 1
+    pub EcSubscriptionRunTimeStatusActive = 0
+    pub EcSubscriptionRunTimeStatusLastError = 1
+    pub EcSubscriptionRunTimeStatusLastErrorMessage = 2
+    pub EcSubscriptionRunTimeStatusLastErrorTime = 3
+    pub EcSubscriptionRunTimeStatusNextRetryTime = 4
+    pub EcSubscriptionRunTimeStatusEventSources = 5
+    pub EcSubscriptionRunTimeStatusLastHeartbeatTime = 6
+    pub EcSubscriptionRunTimeStatusInfoIdEND = 7
+    pub EcVarTypeNull = 0
+    pub EcVarTypeBoolean = 1
+    pub EcVarTypeUInt32 = 2
+    pub EcVarTypeDateTime = 3
+    pub EcVarTypeString = 4
+    pub EcVarObjectArrayPropertyHandle = 5
+    pub EcConfigurationModeNormal = 0
+    pub EcConfigurationModeCustom = 1
+    pub EcConfigurationModeMinLatency = 2
+    pub EcConfigurationModeMinBandwidth = 3
+    pub EcDeliveryModePull = 1
+    pub EcDeliveryModePush = 2
+    pub EcContentFormatEvents = 1
+    pub EcContentFormatRenderedText = 2
+    pub EcRuntimeStatusActiveStatusDisabled = 1
+    pub EcRuntimeStatusActiveStatusActive = 2
+    pub EcRuntimeStatusActiveStatusInactive = 3
+    pub EcRuntimeStatusActiveStatusTrying = 4
+}
+// left out, UTF-16 text: EcDeleteSubscription, EcEnumNextSubscription, EcGetSubscriptionRunTimeStatus, EcOpenSubscription, EcRetrySubscription
+// left out, a pointer whose direction the header does not say: EcGetObjectArrayProperty, EcGetSubscriptionProperty, EcSetObjectArrayProperty, EcSetSubscriptionProperty

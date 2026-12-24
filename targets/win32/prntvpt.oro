@@ -1,0 +1,25 @@
+// prntvpt.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/prntvpt.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/prntvpt {
+    use windows/minwindef
+    use windows/wingdi
+    use windows/winnt
+    pub set EPrintTicketScope = -2^31..2^31-1
+    pub set HPTPROVIDER = host "HPTPROVIDER__*"
+    pub fn PTCloseProvider(hProvider ∈ HPTPROVIDER) (r ∈ winnt.HRESULT) { host expr call PTCloseProvider stdcall lib "prntvpt" }
+    pub PRINTTICKET_ISTREAM_APIS = 1
+    pub S_PT_NO_CONFLICT = 262145
+    pub S_PT_CONFLICT_RESOLVED = 262146
+    pub E_PRINTTICKET_FORMAT = 2147745795
+    pub E_PRINTCAPABILITIES_FORMAT = 2147745796
+    pub E_DELTA_PRINTTICKET_FORMAT = 2147745797
+    pub E_PRINTDEVICECAPABILITIES_FORMAT = 2147745798
+    pub kUserDefaultDevmode = 0
+    pub kPrinterDefaultDevmode = 1
+    pub kPTPageScope = 0
+    pub kPTDocumentScope = 1
+    pub kPTJobScope = 2
+}
+// left out, UTF-16 text: PTGetPrintDeviceResources, PTOpenProvider, PTOpenProviderEx, PTQuerySchemaVersionSupport
+// left out, a COM interface: PTConvertDevModeToPrintTicket, PTConvertPrintTicketToDevMode, PTGetPrintCapabilities, PTGetPrintDeviceCapabilities, PTMergeAndValidatePrintTicket
+// left out, a pointer to what the header does not say: PTReleaseMemory

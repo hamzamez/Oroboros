@@ -1,0 +1,41 @@
+fn	K32EnumProcesses	dll=kernel32 x86=12	BOOL __stdcall K32EnumProcesses(_Out_writes_bytes_(cb) DWORD *lpidProcess, _In_ DWORD cb, _Out_ LPDWORD lpcbNeeded)
+fn	K32EnumProcessModules	dll=kernel32 x86=16	BOOL __stdcall K32EnumProcessModules(_In_ HANDLE hProcess, _Out_writes_bytes_(cb) HMODULE *lphModule, _In_ DWORD cb, _Out_ LPDWORD lpcbNeeded)
+fn	K32EnumProcessModulesEx	dll=kernel32 x86=20	BOOL __stdcall K32EnumProcessModulesEx(_In_ HANDLE hProcess, _Out_writes_bytes_(cb) HMODULE *lphModule, _In_ DWORD cb, _Out_ LPDWORD lpcbNeeded, _In_ DWORD dwFilterFlag)
+fn	K32GetModuleBaseNameA	dll=kernel32 x86=16	DWORD __stdcall K32GetModuleBaseNameA(_In_ HANDLE hProcess, _In_opt_ HMODULE hModule, _Out_writes_(nSize) LPSTR lpBaseName, _In_ DWORD nSize)
+fn	K32GetModuleBaseNameW	dll=kernel32 x86=16	DWORD __stdcall K32GetModuleBaseNameW(_In_ HANDLE hProcess, _In_opt_ HMODULE hModule, _Out_writes_(nSize) LPWSTR lpBaseName, _In_ DWORD nSize)
+fn	K32GetModuleFileNameExA	dll=kernel32 x86=16	_Success_(return != 0) _Ret_range_(1, nSize) DWORD __stdcall K32GetModuleFileNameExA(_In_opt_ HANDLE hProcess, _In_opt_ HMODULE hModule, LPSTR lpFilename, _In_ DWORD nSize)
+fn	K32GetModuleFileNameExW	dll=kernel32 x86=16	_Success_(return != 0) _Ret_range_(1, nSize) DWORD __stdcall K32GetModuleFileNameExW(_In_opt_ HANDLE hProcess, _In_opt_ HMODULE hModule, LPWSTR lpFilename, _In_ DWORD nSize)
+fn	K32GetModuleInformation	dll=kernel32 x86=16	BOOL __stdcall K32GetModuleInformation(_In_ HANDLE hProcess, _In_ HMODULE hModule, _Out_ LPMODULEINFO lpmodinfo, _In_ DWORD cb)
+fn	K32EmptyWorkingSet	dll=kernel32 x86=4	BOOL __stdcall K32EmptyWorkingSet(_In_ HANDLE hProcess)
+fn	K32InitializeProcessForWsWatch	dll=kernel32 x86=4	BOOL __stdcall K32InitializeProcessForWsWatch(_In_ HANDLE hProcess)
+fn	K32GetWsChanges	dll=kernel32 x86=12	BOOL __stdcall K32GetWsChanges(_In_ HANDLE hProcess, _Out_writes_bytes_(cb) PPSAPI_WS_WATCH_INFORMATION lpWatchInfo, _In_ DWORD cb)
+fn	K32GetWsChangesEx	dll=kernel32 x86=12	BOOL __stdcall K32GetWsChangesEx(_In_ HANDLE hProcess, _Out_writes_bytes_to_(*cb, *cb) PPSAPI_WS_WATCH_INFORMATION_EX lpWatchInfoEx, _Inout_ PDWORD cb)
+fn	K32GetMappedFileNameW	dll=kernel32 x86=16	DWORD __stdcall K32GetMappedFileNameW(_In_ HANDLE hProcess, _In_ LPVOID lpv, _Out_writes_(nSize) LPWSTR lpFilename, _In_ DWORD nSize)
+fn	K32GetMappedFileNameA	dll=kernel32 x86=16	DWORD __stdcall K32GetMappedFileNameA(_In_ HANDLE hProcess, _In_ LPVOID lpv, _Out_writes_(nSize) LPSTR lpFilename, _In_ DWORD nSize)
+fn	K32EnumDeviceDrivers	dll=kernel32 x86=12	BOOL __stdcall K32EnumDeviceDrivers(_Out_writes_bytes_(cb) LPVOID *lpImageBase, _In_ DWORD cb, _Out_ LPDWORD lpcbNeeded)
+fn	K32GetDeviceDriverBaseNameA	dll=kernel32 x86=12	DWORD __stdcall K32GetDeviceDriverBaseNameA(_In_ LPVOID ImageBase, _Out_writes_(nSize) LPSTR lpFilename, _In_ DWORD nSize)
+fn	K32GetDeviceDriverBaseNameW	dll=kernel32 x86=12	DWORD __stdcall K32GetDeviceDriverBaseNameW(_In_ LPVOID ImageBase, _Out_writes_(nSize) LPWSTR lpBaseName, _In_ DWORD nSize)
+fn	K32GetDeviceDriverFileNameA	dll=kernel32 x86=12	DWORD __stdcall K32GetDeviceDriverFileNameA(_In_ LPVOID ImageBase, _Out_writes_(nSize) LPSTR lpFilename, _In_ DWORD nSize)
+fn	K32GetDeviceDriverFileNameW	dll=kernel32 x86=12	DWORD __stdcall K32GetDeviceDriverFileNameW(_In_ LPVOID ImageBase, _Out_writes_(nSize) LPWSTR lpFilename, _In_ DWORD nSize)
+fn	K32QueryWorkingSet	dll=kernel32 x86=12	BOOL __stdcall K32QueryWorkingSet(_In_ HANDLE hProcess, _Out_writes_bytes_(cb) PVOID pv, _In_ DWORD cb)
+fn	K32QueryWorkingSetEx	dll=kernel32 x86=12	BOOL __stdcall K32QueryWorkingSetEx(_In_ HANDLE hProcess, _Out_writes_bytes_(cb) PVOID pv, _In_ DWORD cb)
+fn	K32GetProcessMemoryInfo	dll=kernel32 x86=12	BOOL __stdcall K32GetProcessMemoryInfo(_In_ HANDLE Process, _Out_writes_bytes_(cb) PPROCESS_MEMORY_COUNTERS ppsmemCounters, _In_ DWORD cb)
+fn	K32GetPerformanceInfo	dll=kernel32 x86=8	BOOL __stdcall K32GetPerformanceInfo(PPERFORMANCE_INFORMATION pPerformanceInformation, DWORD cb)
+fn	K32EnumPageFilesW	dll=kernel32 x86=8	BOOL __stdcall K32EnumPageFilesW(PENUM_PAGE_FILE_CALLBACKW pCallBackRoutine, LPVOID pContext)
+fn	K32EnumPageFilesA	dll=kernel32 x86=8	BOOL __stdcall K32EnumPageFilesA(PENUM_PAGE_FILE_CALLBACKA pCallBackRoutine, LPVOID pContext)
+fn	K32GetProcessImageFileNameA	dll=kernel32 x86=12	DWORD __stdcall K32GetProcessImageFileNameA(_In_ HANDLE hProcess, _Out_writes_(nSize) LPSTR lpImageFileName, _In_ DWORD nSize)
+fn	K32GetProcessImageFileNameW	dll=kernel32 x86=12	DWORD __stdcall K32GetProcessImageFileNameW(_In_ HANDLE hProcess, _Out_writes_(nSize) LPWSTR lpImageFileName, _In_ DWORD nSize)
+type	MODULEINFO,LPMODULEINFO		typedef struct _MODULEINFO { LPVOID lpBaseOfDll; DWORD SizeOfImage; LPVOID EntryPoint; } MODULEINFO, *LPMODULEINFO
+type	PSAPI_WS_WATCH_INFORMATION,PPSAPI_WS_WATCH_INFORMATION		typedef struct _PSAPI_WS_WATCH_INFORMATION { LPVOID FaultingPc; LPVOID FaultingVa; } PSAPI_WS_WATCH_INFORMATION, *PPSAPI_WS_WATCH_INFORMATION
+type	PSAPI_WS_WATCH_INFORMATION_EX,PPSAPI_WS_WATCH_INFORMATION_EX		typedef struct _PSAPI_WS_WATCH_INFORMATION_EX { PSAPI_WS_WATCH_INFORMATION BasicInfo; ULONG_PTR FaultingThreadId; ULONG_PTR Flags; } PSAPI_WS_WATCH_INFORMATION_EX, *PPSAPI_WS_WATCH_INFORMATION_EX
+type	PROCESS_MEMORY_COUNTERS		typedef struct _PROCESS_MEMORY_COUNTERS { DWORD cb; DWORD PageFaultCount; SIZE_T PeakWorkingSetSize; SIZE_T WorkingSetSize; SIZE_T QuotaPeakPagedPoolUsage; SIZE_T QuotaPagedPoolUsage; SIZE_T QuotaPeakNonPagedPoolUsage; SIZE_T QuotaNonPagedPoolUsage; SIZE_T PagefileUsage; SIZE_T PeakPagefileUsage; } PROCESS_MEMORY_COUNTERS
+type	PPROCESS_MEMORY_COUNTERS		typedef PROCESS_MEMORY_COUNTERS *PPROCESS_MEMORY_COUNTERS
+type	PERFORMANCE_INFORMATION,PPERFORMANCE_INFORMATION,PERFORMACE_INFORMATION,PPERFORMACE_INFORMATION		typedef struct _PERFORMANCE_INFORMATION { DWORD cb; SIZE_T CommitTotal; SIZE_T CommitLimit; SIZE_T CommitPeak; SIZE_T PhysicalTotal; SIZE_T PhysicalAvailable; SIZE_T SystemCache; SIZE_T KernelTotal; SIZE_T KernelPaged; SIZE_T KernelNonpaged; SIZE_T PageSize; DWORD HandleCount; DWORD ProcessCount; DWORD ThreadCount; } PERFORMANCE_INFORMATION, *PPERFORMANCE_INFORMATION, PERFORMACE_INFORMATION, *PPERFORMACE_INFORMATION
+type	ENUM_PAGE_FILE_INFORMATION,PENUM_PAGE_FILE_INFORMATION		typedef struct _ENUM_PAGE_FILE_INFORMATION { DWORD cb; DWORD Reserved; SIZE_T TotalSize; SIZE_T TotalInUse; SIZE_T PeakUsage; } ENUM_PAGE_FILE_INFORMATION, *PENUM_PAGE_FILE_INFORMATION
+type	PENUM_PAGE_FILE_CALLBACKW		typedef BOOL(__stdcall *PENUM_PAGE_FILE_CALLBACKW)(LPVOID pContext, PENUM_PAGE_FILE_INFORMATION pPageFileInfo, LPCWSTR lpFilename)
+type	PENUM_PAGE_FILE_CALLBACKA		typedef BOOL(__stdcall *PENUM_PAGE_FILE_CALLBACKA)(LPVOID pContext, PENUM_PAGE_FILE_INFORMATION pPageFileInfo, LPCSTR lpFilename)
+const	LIST_MODULES_DEFAULT	0
+const	LIST_MODULES_32BIT	1
+const	LIST_MODULES_64BIT	2
+const	LIST_MODULES_ALL	3
+const	PSAPI_VERSION	2

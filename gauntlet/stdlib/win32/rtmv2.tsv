@@ -1,0 +1,165 @@
+fn	RtmConvertNetAddressToIpv6AddressAndLength	dll=rtm x86=16	DWORD RtmConvertNetAddressToIpv6AddressAndLength(PRTM_NET_ADDRESS pNetAddress, PIN6_ADDR pAddress, PDWORD pLength, DWORD dwAddressSize)
+fn	RtmConvertIpv6AddressAndLengthToNetAddress	dll=rtm x86=28	DWORD RtmConvertIpv6AddressAndLengthToNetAddress(PRTM_NET_ADDRESS pNetAddress, IN6_ADDR Address, DWORD dwLength, DWORD dwAddressSize)
+fn	RtmRegisterEntity	dll=rtm x86=24	DWORD __stdcall RtmRegisterEntity(PRTM_ENTITY_INFO RtmEntityInfo, PRTM_ENTITY_EXPORT_METHODS ExportMethods, RTM_EVENT_CALLBACK EventCallback, BOOL ReserveOpaquePointer, PRTM_REGN_PROFILE RtmRegProfile, PRTM_ENTITY_HANDLE RtmRegHandle)
+fn	RtmDeregisterEntity	dll=rtm x86=4	DWORD __stdcall RtmDeregisterEntity(RTM_ENTITY_HANDLE RtmRegHandle)
+fn	RtmGetRegisteredEntities	dll=rtm x86=16	DWORD __stdcall RtmGetRegisteredEntities(RTM_ENTITY_HANDLE RtmRegHandle, PUINT NumEntities, PRTM_ENTITY_HANDLE EntityHandles, PRTM_ENTITY_INFO EntityInfos)
+fn	RtmReleaseEntities	dll=rtm x86=12	DWORD __stdcall RtmReleaseEntities(RTM_ENTITY_HANDLE RtmRegHandle, UINT NumEntities, PRTM_ENTITY_HANDLE EntityHandles)
+fn	RtmLockDestination	dll=rtm x86=16	DWORD __stdcall RtmLockDestination(RTM_ENTITY_HANDLE RtmRegHandle, RTM_DEST_HANDLE DestHandle, BOOL Exclusive, BOOL LockDest)
+fn	RtmGetOpaqueInformationPointer	dll=rtm x86=12	DWORD __stdcall RtmGetOpaqueInformationPointer(RTM_ENTITY_HANDLE RtmRegHandle, RTM_DEST_HANDLE DestHandle, PVOID *OpaqueInfoPointer)
+fn	RtmGetEntityMethods	dll=rtm x86=16	DWORD __stdcall RtmGetEntityMethods(RTM_ENTITY_HANDLE RtmRegHandle, RTM_ENTITY_HANDLE EntityHandle, PUINT NumMethods, PRTM_ENTITY_EXPORT_METHOD ExptMethods)
+fn	RtmInvokeMethod	dll=rtm x86=20	DWORD __stdcall RtmInvokeMethod(RTM_ENTITY_HANDLE RtmRegHandle, RTM_ENTITY_HANDLE EntityHandle, PRTM_ENTITY_METHOD_INPUT Input, PUINT OutputSize, PRTM_ENTITY_METHOD_OUTPUT Output)
+fn	RtmBlockMethods	dll=rtm x86=16	DWORD __stdcall RtmBlockMethods(RTM_ENTITY_HANDLE RtmRegHandle, HANDLE TargetHandle, UCHAR TargetType, DWORD BlockingFlag)
+fn	RtmGetEntityInfo	dll=rtm x86=12	DWORD __stdcall RtmGetEntityInfo(RTM_ENTITY_HANDLE RtmRegHandle, RTM_ENTITY_HANDLE EntityHandle, PRTM_ENTITY_INFO EntityInfo)
+fn	RtmGetDestInfo	dll=rtm x86=20	DWORD __stdcall RtmGetDestInfo(RTM_ENTITY_HANDLE RtmRegHandle, RTM_DEST_HANDLE DestHandle, ULONG ProtocolId, RTM_VIEW_SET TargetViews, PRTM_DEST_INFO DestInfo)
+fn	RtmGetRouteInfo	dll=rtm x86=16	DWORD __stdcall RtmGetRouteInfo(RTM_ENTITY_HANDLE RtmRegHandle, RTM_ROUTE_HANDLE RouteHandle, PRTM_ROUTE_INFO RouteInfo, PRTM_NET_ADDRESS DestAddress)
+fn	RtmGetNextHopInfo	dll=rtm x86=12	DWORD __stdcall RtmGetNextHopInfo(RTM_ENTITY_HANDLE RtmRegHandle, RTM_NEXTHOP_HANDLE NextHopHandle, PRTM_NEXTHOP_INFO NextHopInfo)
+fn	RtmReleaseEntityInfo	dll=rtm x86=8	DWORD __stdcall RtmReleaseEntityInfo(RTM_ENTITY_HANDLE RtmRegHandle, PRTM_ENTITY_INFO EntityInfo)
+fn	RtmReleaseDestInfo	dll=rtm x86=8	DWORD __stdcall RtmReleaseDestInfo(RTM_ENTITY_HANDLE RtmRegHandle, PRTM_DEST_INFO DestInfo)
+fn	RtmReleaseRouteInfo	dll=rtm x86=8	DWORD __stdcall RtmReleaseRouteInfo(RTM_ENTITY_HANDLE RtmRegHandle, PRTM_ROUTE_INFO RouteInfo)
+fn	RtmReleaseNextHopInfo	dll=rtm x86=8	DWORD __stdcall RtmReleaseNextHopInfo(RTM_ENTITY_HANDLE RtmRegHandle, PRTM_NEXTHOP_INFO NextHopInfo)
+fn	RtmAddRouteToDest	dll=rtm x86=36	DWORD __stdcall RtmAddRouteToDest(RTM_ENTITY_HANDLE RtmRegHandle, PRTM_ROUTE_HANDLE RouteHandle, PRTM_NET_ADDRESS DestAddress, PRTM_ROUTE_INFO RouteInfo, ULONG TimeToLive, RTM_ROUTE_LIST_HANDLE RouteListHandle, RTM_NOTIFY_FLAGS NotifyType, RTM_NOTIFY_HANDLE NotifyHandle, PRTM_ROUTE_CHANGE_FLAGS ChangeFlags)
+fn	RtmDeleteRouteToDest	dll=rtm x86=12	DWORD __stdcall RtmDeleteRouteToDest(RTM_ENTITY_HANDLE RtmRegHandle, RTM_ROUTE_HANDLE RouteHandle, PRTM_ROUTE_CHANGE_FLAGS ChangeFlags)
+fn	RtmHoldDestination	dll=rtm x86=16	DWORD __stdcall RtmHoldDestination(RTM_ENTITY_HANDLE RtmRegHandle, RTM_DEST_HANDLE DestHandle, RTM_VIEW_SET TargetViews, ULONG HoldTime)
+fn	RtmGetRoutePointer	dll=rtm x86=12	DWORD __stdcall RtmGetRoutePointer(RTM_ENTITY_HANDLE RtmRegHandle, RTM_ROUTE_HANDLE RouteHandle, PRTM_ROUTE_INFO *RoutePointer)
+fn	RtmLockRoute	dll=rtm x86=20	DWORD __stdcall RtmLockRoute(RTM_ENTITY_HANDLE RtmRegHandle, RTM_ROUTE_HANDLE RouteHandle, BOOL Exclusive, BOOL LockRoute, PRTM_ROUTE_INFO *RoutePointer)
+fn	RtmUpdateAndUnlockRoute	dll=rtm x86=28	DWORD __stdcall RtmUpdateAndUnlockRoute(RTM_ENTITY_HANDLE RtmRegHandle, RTM_ROUTE_HANDLE RouteHandle, ULONG TimeToLive, RTM_ROUTE_LIST_HANDLE RouteListHandle, RTM_NOTIFY_FLAGS NotifyType, RTM_NOTIFY_HANDLE NotifyHandle, PRTM_ROUTE_CHANGE_FLAGS ChangeFlags)
+fn	RtmGetExactMatchDestination	dll=rtm x86=20	DWORD __stdcall RtmGetExactMatchDestination(RTM_ENTITY_HANDLE RtmRegHandle, PRTM_NET_ADDRESS DestAddress, ULONG ProtocolId, RTM_VIEW_SET TargetViews, PRTM_DEST_INFO DestInfo)
+fn	RtmGetMostSpecificDestination	dll=rtm x86=20	DWORD __stdcall RtmGetMostSpecificDestination(RTM_ENTITY_HANDLE RtmRegHandle, PRTM_NET_ADDRESS DestAddress, ULONG ProtocolId, RTM_VIEW_SET TargetViews, PRTM_DEST_INFO DestInfo)
+fn	RtmGetLessSpecificDestination	dll=rtm x86=20	DWORD __stdcall RtmGetLessSpecificDestination(RTM_ENTITY_HANDLE RtmRegHandle, RTM_DEST_HANDLE DestHandle, ULONG ProtocolId, RTM_VIEW_SET TargetViews, PRTM_DEST_INFO DestInfo)
+fn	RtmGetExactMatchRoute	dll=rtm x86=28	DWORD __stdcall RtmGetExactMatchRoute(RTM_ENTITY_HANDLE RtmRegHandle, PRTM_NET_ADDRESS DestAddress, RTM_MATCH_FLAGS MatchingFlags, PRTM_ROUTE_INFO RouteInfo, ULONG InterfaceIndex, RTM_VIEW_SET TargetViews, PRTM_ROUTE_HANDLE RouteHandle)
+fn	RtmIsBestRoute	dll=rtm x86=12	DWORD __stdcall RtmIsBestRoute(RTM_ENTITY_HANDLE RtmRegHandle, RTM_ROUTE_HANDLE RouteHandle, PRTM_VIEW_SET BestInViews)
+fn	RtmAddNextHop	dll=rtm x86=16	DWORD __stdcall RtmAddNextHop(RTM_ENTITY_HANDLE RtmRegHandle, PRTM_NEXTHOP_INFO NextHopInfo, PRTM_NEXTHOP_HANDLE NextHopHandle, PRTM_NEXTHOP_CHANGE_FLAGS ChangeFlags)
+fn	RtmFindNextHop	dll=rtm x86=16	DWORD __stdcall RtmFindNextHop(RTM_ENTITY_HANDLE RtmRegHandle, PRTM_NEXTHOP_INFO NextHopInfo, PRTM_NEXTHOP_HANDLE NextHopHandle, PRTM_NEXTHOP_INFO *NextHopPointer)
+fn	RtmDeleteNextHop	dll=rtm x86=12	DWORD __stdcall RtmDeleteNextHop(RTM_ENTITY_HANDLE RtmRegHandle, RTM_NEXTHOP_HANDLE NextHopHandle, PRTM_NEXTHOP_INFO NextHopInfo)
+fn	RtmGetNextHopPointer	dll=rtm x86=12	DWORD __stdcall RtmGetNextHopPointer(RTM_ENTITY_HANDLE RtmRegHandle, RTM_NEXTHOP_HANDLE NextHopHandle, PRTM_NEXTHOP_INFO *NextHopPointer)
+fn	RtmLockNextHop	dll=rtm x86=20	DWORD __stdcall RtmLockNextHop(RTM_ENTITY_HANDLE RtmRegHandle, RTM_NEXTHOP_HANDLE NextHopHandle, BOOL Exclusive, BOOL LockNextHop, PRTM_NEXTHOP_INFO *NextHopPointer)
+fn	RtmCreateDestEnum	dll=rtm x86=24	DWORD __stdcall RtmCreateDestEnum(RTM_ENTITY_HANDLE RtmRegHandle, RTM_VIEW_SET TargetViews, RTM_ENUM_FLAGS EnumFlags, PRTM_NET_ADDRESS NetAddress, ULONG ProtocolId, PRTM_ENUM_HANDLE RtmEnumHandle)
+fn	RtmGetEnumDests	dll=rtm x86=16	DWORD __stdcall RtmGetEnumDests(RTM_ENTITY_HANDLE RtmRegHandle, RTM_ENUM_HANDLE EnumHandle, PUINT NumDests, PRTM_DEST_INFO DestInfos)
+fn	RtmReleaseDests	dll=rtm x86=12	DWORD __stdcall RtmReleaseDests(RTM_ENTITY_HANDLE RtmRegHandle, UINT NumDests, PRTM_DEST_INFO DestInfos)
+fn	RtmCreateRouteEnum	dll=rtm x86=36	DWORD __stdcall RtmCreateRouteEnum(RTM_ENTITY_HANDLE RtmRegHandle, RTM_DEST_HANDLE DestHandle, RTM_VIEW_SET TargetViews, RTM_ENUM_FLAGS EnumFlags, PRTM_NET_ADDRESS StartDest, RTM_MATCH_FLAGS MatchingFlags, PRTM_ROUTE_INFO CriteriaRoute, ULONG CriteriaInterface, PRTM_ENUM_HANDLE RtmEnumHandle)
+fn	RtmGetEnumRoutes	dll=rtm x86=16	DWORD __stdcall RtmGetEnumRoutes(RTM_ENTITY_HANDLE RtmRegHandle, RTM_ENUM_HANDLE EnumHandle, PUINT NumRoutes, PRTM_ROUTE_HANDLE RouteHandles)
+fn	RtmReleaseRoutes	dll=rtm x86=12	DWORD __stdcall RtmReleaseRoutes(RTM_ENTITY_HANDLE RtmRegHandle, UINT NumRoutes, PRTM_ROUTE_HANDLE RouteHandles)
+fn	RtmCreateNextHopEnum	dll=rtm x86=16	DWORD __stdcall RtmCreateNextHopEnum(RTM_ENTITY_HANDLE RtmRegHandle, RTM_ENUM_FLAGS EnumFlags, PRTM_NET_ADDRESS NetAddress, PRTM_ENUM_HANDLE RtmEnumHandle)
+fn	RtmGetEnumNextHops	dll=rtm x86=16	DWORD __stdcall RtmGetEnumNextHops(RTM_ENTITY_HANDLE RtmRegHandle, RTM_ENUM_HANDLE EnumHandle, PUINT NumNextHops, PRTM_NEXTHOP_HANDLE NextHopHandles)
+fn	RtmReleaseNextHops	dll=rtm x86=12	DWORD __stdcall RtmReleaseNextHops(RTM_ENTITY_HANDLE RtmRegHandle, UINT NumNextHops, PRTM_NEXTHOP_HANDLE NextHopHandles)
+fn	RtmDeleteEnumHandle	dll=rtm x86=8	DWORD __stdcall RtmDeleteEnumHandle(RTM_ENTITY_HANDLE RtmRegHandle, RTM_ENUM_HANDLE EnumHandle)
+fn	RtmRegisterForChangeNotification	dll=rtm x86=20	DWORD __stdcall RtmRegisterForChangeNotification(RTM_ENTITY_HANDLE RtmRegHandle, RTM_VIEW_SET TargetViews, RTM_NOTIFY_FLAGS NotifyFlags, PVOID NotifyContext, PRTM_NOTIFY_HANDLE NotifyHandle)
+fn	RtmGetChangedDests	dll=rtm x86=16	DWORD __stdcall RtmGetChangedDests(RTM_ENTITY_HANDLE RtmRegHandle, RTM_NOTIFY_HANDLE NotifyHandle, PUINT NumDests, PRTM_DEST_INFO ChangedDests)
+fn	RtmReleaseChangedDests	dll=rtm x86=16	DWORD __stdcall RtmReleaseChangedDests(RTM_ENTITY_HANDLE RtmRegHandle, RTM_NOTIFY_HANDLE NotifyHandle, UINT NumDests, PRTM_DEST_INFO ChangedDests)
+fn	RtmIgnoreChangedDests	dll=rtm x86=16	DWORD __stdcall RtmIgnoreChangedDests(RTM_ENTITY_HANDLE RtmRegHandle, RTM_NOTIFY_HANDLE NotifyHandle, UINT NumDests, PRTM_DEST_HANDLE ChangedDests)
+fn	RtmGetChangeStatus	dll=rtm x86=16	DWORD __stdcall RtmGetChangeStatus(RTM_ENTITY_HANDLE RtmRegHandle, RTM_NOTIFY_HANDLE NotifyHandle, RTM_DEST_HANDLE DestHandle, PBOOL ChangeStatus)
+fn	RtmMarkDestForChangeNotification	dll=rtm x86=16	DWORD __stdcall RtmMarkDestForChangeNotification(RTM_ENTITY_HANDLE RtmRegHandle, RTM_NOTIFY_HANDLE NotifyHandle, RTM_DEST_HANDLE DestHandle, BOOL MarkDest)
+fn	RtmIsMarkedForChangeNotification	dll=rtm x86=16	DWORD __stdcall RtmIsMarkedForChangeNotification(RTM_ENTITY_HANDLE RtmRegHandle, RTM_NOTIFY_HANDLE NotifyHandle, RTM_DEST_HANDLE DestHandle, PBOOL DestMarked)
+fn	RtmDeregisterFromChangeNotification	dll=rtm x86=8	DWORD __stdcall RtmDeregisterFromChangeNotification(RTM_ENTITY_HANDLE RtmRegHandle, RTM_NOTIFY_HANDLE NotifyHandle)
+fn	RtmCreateRouteList	dll=rtm x86=8	DWORD __stdcall RtmCreateRouteList(RTM_ENTITY_HANDLE RtmRegHandle, PRTM_ROUTE_LIST_HANDLE RouteListHandle)
+fn	RtmInsertInRouteList	dll=rtm x86=16	DWORD __stdcall RtmInsertInRouteList(RTM_ENTITY_HANDLE RtmRegHandle, RTM_ROUTE_LIST_HANDLE RouteListHandle, UINT NumRoutes, PRTM_ROUTE_HANDLE RouteHandles)
+fn	RtmCreateRouteListEnum	dll=rtm x86=12	DWORD __stdcall RtmCreateRouteListEnum(RTM_ENTITY_HANDLE RtmRegHandle, RTM_ROUTE_LIST_HANDLE RouteListHandle, PRTM_ENUM_HANDLE RtmEnumHandle)
+fn	RtmGetListEnumRoutes	dll=rtm x86=16	DWORD __stdcall RtmGetListEnumRoutes(RTM_ENTITY_HANDLE RtmRegHandle, RTM_ENUM_HANDLE EnumHandle, PUINT NumRoutes, _Out_writes_(*NumRoutes) PRTM_ROUTE_HANDLE RouteHandles)
+fn	RtmDeleteRouteList	dll=rtm x86=8	DWORD __stdcall RtmDeleteRouteList(RTM_ENTITY_HANDLE RtmRegHandle, RTM_ROUTE_LIST_HANDLE RouteListHandle)
+fn	RtmReferenceHandles	dll=rtm x86=12	DWORD __stdcall RtmReferenceHandles(RTM_ENTITY_HANDLE RtmRegHandle, UINT NumHandles, HANDLE *RtmHandles)
+type	RTM_VIEW_ID,PRTM_VIEW_ID		typedef INT RTM_VIEW_ID, *PRTM_VIEW_ID
+type	RTM_VIEW_SET,PRTM_VIEW_SET		typedef DWORD RTM_VIEW_SET, *PRTM_VIEW_SET
+type	RTM_REGN_PROFILE,PRTM_REGN_PROFILE		typedef struct _RTM_REGN_PROFILE { UINT MaxNextHopsInRoute; UINT MaxHandlesInEnum; RTM_VIEW_SET ViewsSupported; UINT NumberOfViews; } RTM_REGN_PROFILE, *PRTM_REGN_PROFILE
+type	RTM_ENTITY_HANDLE,PRTM_ENTITY_HANDLE,RTM_DEST_HANDLE,PRTM_DEST_HANDLE,RTM_ROUTE_HANDLE,PRTM_ROUTE_HANDLE,RTM_NEXTHOP_HANDLE,PRTM_NEXTHOP_HANDLE,RTM_ENUM_HANDLE,PRTM_ENUM_HANDLE,RTM_ROUTE_LIST_HANDLE,PRTM_ROUTE_LIST_HANDLE,RTM_NOTIFY_HANDLE,PRTM_NOTIFY_HANDLE		typedef HANDLE RTM_ENTITY_HANDLE, *PRTM_ENTITY_HANDLE, RTM_DEST_HANDLE, *PRTM_DEST_HANDLE, RTM_ROUTE_HANDLE, *PRTM_ROUTE_HANDLE, RTM_NEXTHOP_HANDLE, *PRTM_NEXTHOP_HANDLE, RTM_ENUM_HANDLE, *PRTM_ENUM_HANDLE, RTM_ROUTE_LIST_HANDLE, *PRTM_ROUTE_LIST_HANDLE, RTM_NOTIFY_HANDLE, *PRTM_NOTIFY_HANDLE
+type	RTM_NET_ADDRESS,PRTM_NET_ADDRESS		typedef struct _RTM_NET_ADDRESS { USHORT AddressFamily; USHORT NumBits; UCHAR AddrBits[16]; } RTM_NET_ADDRESS, *PRTM_NET_ADDRESS
+type	RTM_PREF_INFO,PRTM_PREF_INFO		typedef struct _RTM_PREF_INFO { ULONG Metric; ULONG Preference; } RTM_PREF_INFO, *PRTM_PREF_INFO
+type	RTM_NEXTHOP_LIST,PRTM_NEXTHOP_LIST		typedef struct _RTM_NEXTHOP_LIST { USHORT NumNextHops; RTM_NEXTHOP_HANDLE NextHops[1]; } RTM_NEXTHOP_LIST, *PRTM_NEXTHOP_LIST
+type	RTM_DEST_INFO,PRTM_DEST_INFO		typedef struct _RTM_DEST_INFO { RTM_DEST_HANDLE DestHandle; RTM_NET_ADDRESS DestAddress; FILETIME LastChanged; RTM_VIEW_SET BelongsToViews; UINT NumberOfViews; struct { RTM_VIEW_ID ViewId; UINT NumRoutes; RTM_ROUTE_HANDLE Route; RTM_ENTITY_HANDLE Owner; DWORD DestFlags; RTM_ROUTE_HANDLE HoldRoute; } ViewInfo[1]; } RTM_DEST_INFO, *PRTM_DEST_INFO
+type	RTM_ROUTE_INFO,PRTM_ROUTE_INFO		typedef struct _RTM_ROUTE_INFO { RTM_DEST_HANDLE DestHandle; RTM_ENTITY_HANDLE RouteOwner; RTM_NEXTHOP_HANDLE Neighbour; UCHAR State; UCHAR Flags1; USHORT Flags; RTM_PREF_INFO PrefInfo; RTM_VIEW_SET BelongsToViews; PVOID EntitySpecificInfo; RTM_NEXTHOP_LIST NextHopsList; } RTM_ROUTE_INFO, *PRTM_ROUTE_INFO
+type	RTM_NEXTHOP_INFO,PRTM_NEXTHOP_INFO		typedef struct _RTM_NEXTHOP_INFO { RTM_NET_ADDRESS NextHopAddress; RTM_ENTITY_HANDLE NextHopOwner; ULONG InterfaceIndex; USHORT State; USHORT Flags; PVOID EntitySpecificInfo; RTM_DEST_HANDLE RemoteNextHop; } RTM_NEXTHOP_INFO, *PRTM_NEXTHOP_INFO
+type	RTM_ENTITY_ID,PRTM_ENTITY_ID		typedef struct _RTM_ENTITY_ID { union { struct { ULONG EntityProtocolId; ULONG EntityInstanceId; }; ULONGLONG EntityId; }; } RTM_ENTITY_ID, *PRTM_ENTITY_ID
+type	RTM_ENTITY_INFO,PRTM_ENTITY_INFO		typedef struct _RTM_ENTITY_INFO { USHORT RtmInstanceId; USHORT AddressFamily; RTM_ENTITY_ID EntityId; } RTM_ENTITY_INFO, *PRTM_ENTITY_INFO
+type	RTM_EVENT_TYPE,PRTM_EVENT_TYPE		typedef enum _RTM_EVENT_TYPE { RTM_ENTITY_REGISTERED, RTM_ENTITY_DEREGISTERED, RTM_ROUTE_EXPIRED, RTM_CHANGE_NOTIFICATION } RTM_EVENT_TYPE, *PRTM_EVENT_TYPE
+type	_EVENT_CALLBACK		typedef DWORD(__stdcall *_EVENT_CALLBACK)(RTM_ENTITY_HANDLE RtmRegHandle, RTM_EVENT_TYPE EventType, PVOID Context1, PVOID Context2)
+type	RTM_EVENT_CALLBACK,PRTM_EVENT_CALLBACK		typedef _EVENT_CALLBACK RTM_EVENT_CALLBACK, *PRTM_EVENT_CALLBACK
+type	RTM_ENTITY_METHOD_TYPE,PRTM_ENTITY_METHOD_TYPE		typedef DWORD RTM_ENTITY_METHOD_TYPE, *PRTM_ENTITY_METHOD_TYPE
+type	RTM_ENTITY_METHOD_INPUT,PRTM_ENTITY_METHOD_INPUT		typedef struct _RTM_ENTITY_METHOD_INPUT { RTM_ENTITY_METHOD_TYPE MethodType; UINT InputSize; UCHAR InputData[1]; } RTM_ENTITY_METHOD_INPUT, *PRTM_ENTITY_METHOD_INPUT
+type	RTM_ENTITY_METHOD_OUTPUT,PRTM_ENTITY_METHOD_OUTPUT		typedef struct _RTM_ENTITY_METHOD_OUTPUT { RTM_ENTITY_METHOD_TYPE MethodType; DWORD MethodStatus; UINT OutputSize; UCHAR OutputData[1]; } RTM_ENTITY_METHOD_OUTPUT, *PRTM_ENTITY_METHOD_OUTPUT
+type	_ENTITY_METHOD		typedef void(__stdcall *_ENTITY_METHOD)(RTM_ENTITY_HANDLE CallerHandle, RTM_ENTITY_HANDLE CalleeHandle, RTM_ENTITY_METHOD_INPUT *Input, RTM_ENTITY_METHOD_OUTPUT *Output)
+type	RTM_ENTITY_EXPORT_METHOD,PRTM_ENTITY_EXPORT_METHOD		typedef _ENTITY_METHOD RTM_ENTITY_EXPORT_METHOD, *PRTM_ENTITY_EXPORT_METHOD
+type	RTM_ENTITY_EXPORT_METHODS,PRTM_ENTITY_EXPORT_METHODS		typedef struct _RTM_ENTITY_EXPORT_METHODS { UINT NumMethods; RTM_ENTITY_EXPORT_METHOD Methods[1]; } RTM_ENTITY_EXPORT_METHODS, *PRTM_ENTITY_EXPORT_METHODS
+type	RTM_ROUTE_CHANGE_FLAGS,PRTM_ROUTE_CHANGE_FLAGS		typedef DWORD RTM_ROUTE_CHANGE_FLAGS, *PRTM_ROUTE_CHANGE_FLAGS
+type	RTM_NEXTHOP_CHANGE_FLAGS,PRTM_NEXTHOP_CHANGE_FLAGS		typedef DWORD RTM_NEXTHOP_CHANGE_FLAGS, *PRTM_NEXTHOP_CHANGE_FLAGS
+type	RTM_MATCH_FLAGS,PRTM_MATCH_FLAGS		typedef DWORD RTM_MATCH_FLAGS, *PRTM_MATCH_FLAGS
+type	RTM_ENUM_FLAGS,PRTM_ENUM_FLAGS		typedef DWORD RTM_ENUM_FLAGS, *PRTM_ENUM_FLAGS
+type	RTM_NOTIFY_FLAGS,PRTM_NOTIFY_FLAGS		typedef DWORD RTM_NOTIFY_FLAGS, *PRTM_NOTIFY_FLAGS
+const	RTM_MAX_ADDRESS_SIZE	16
+const	RTM_MAX_VIEWS	32
+const	RTM_VIEW_ID_UCAST	0
+const	RTM_VIEW_ID_MCAST	1
+const	RTM_VIEW_MASK_SIZE	32
+const	RTM_VIEW_MASK_NONE	0
+const	RTM_VIEW_MASK_ANY	0
+const	RTM_VIEW_MASK_UCAST	1
+const	RTM_VIEW_MASK_MCAST	2
+const	RTM_VIEW_MASK_ALL	4294967295
+const	IPV6_ADDRESS_LEN_IN_BYTES	16
+const	RTM_DEST_FLAG_NATURAL_NET	1
+const	RTM_DEST_FLAG_FWD_ENGIN_ADD	2
+const	RTM_DEST_FLAG_DONT_FORWARD	4
+const	RTM_ROUTE_STATE_CREATED	0
+const	RTM_ROUTE_STATE_DELETING	1
+const	RTM_ROUTE_STATE_DELETED	2
+const	RTM_ROUTE_FLAGS_MARTIAN	1
+const	RTM_ROUTE_FLAGS_BLACKHOLE	2
+const	RTM_ROUTE_FLAGS_DISCARD	4
+const	RTM_ROUTE_FLAGS_INACTIVE	8
+const	RTM_ROUTE_FLAGS_LOCAL	16
+const	RTM_ROUTE_FLAGS_REMOTE	32
+const	RTM_ROUTE_FLAGS_MYSELF	64
+const	RTM_ROUTE_FLAGS_LOOPBACK	128
+const	RTM_ROUTE_FLAGS_MCAST	256
+const	RTM_ROUTE_FLAGS_LOCAL_MCAST	512
+const	RTM_ROUTE_FLAGS_LIMITED_BC	1024
+const	RTM_ROUTE_FLAGS_ZEROS_NETBC	4096
+const	RTM_ROUTE_FLAGS_ZEROS_SUBNETBC	8192
+const	RTM_ROUTE_FLAGS_ONES_NETBC	16384
+const	RTM_ROUTE_FLAGS_ONES_SUBNETBC	32768
+const	RTM_ROUTE_FLAGS_FORWARDING	15
+const	RTM_ROUTE_FLAGS_ANY_UNICAST	112
+const	RTM_ROUTE_FLAGS_ANY_MCAST	768
+const	RTM_ROUTE_FLAGS_NET_BCAST	20480
+const	RTM_NEXTHOP_STATE_CREATED	0
+const	RTM_NEXTHOP_STATE_DELETED	1
+const	RTM_NEXTHOP_FLAGS_REMOTE	1
+const	RTM_NEXTHOP_FLAGS_DOWN	2
+const	METHOD_TYPE_ALL_METHODS	4294967295
+const	METHOD_RIP2_NEIGHBOUR_ADDR	1
+const	METHOD_RIP2_OUTBOUND_INTF	2
+const	METHOD_RIP2_ROUTE_TAG	4
+const	METHOD_RIP2_ROUTE_TIMESTAMP	8
+const	METHOD_BGP4_AS_PATH	1
+const	METHOD_BGP4_PEER_ID	2
+const	METHOD_BGP4_PA_ORIGIN	4
+const	METHOD_BGP4_NEXTHOP_ATTR	8
+const	RTM_RESUME_METHODS	0
+const	RTM_BLOCK_METHODS	1
+const	RTM_ROUTE_CHANGE_FIRST	1
+const	RTM_ROUTE_CHANGE_NEW	2
+const	RTM_ROUTE_CHANGE_BEST	65536
+const	RTM_NEXTHOP_CHANGE_NEW	1
+const	RTM_MATCH_NONE	0
+const	RTM_MATCH_OWNER	1
+const	RTM_MATCH_NEIGHBOUR	2
+const	RTM_MATCH_PREF	4
+const	RTM_MATCH_NEXTHOP	8
+const	RTM_MATCH_INTERFACE	16
+const	RTM_MATCH_FULL	65535
+const	RTM_BEST_PROTOCOL	0
+const	RTM_THIS_PROTOCOL	4294967295
+const	RTM_ENUM_START	0
+const	RTM_ENUM_NEXT	1
+const	RTM_ENUM_RANGE	2
+const	RTM_ENUM_ALL_DESTS	0
+const	RTM_ENUM_OWN_DESTS	16777216
+const	RTM_ENUM_ALL_ROUTES	0
+const	RTM_ENUM_OWN_ROUTES	65536
+const	RTM_NUM_CHANGE_TYPES	3
+const	RTM_CHANGE_TYPE_ALL	1
+const	RTM_CHANGE_TYPE_BEST	2
+const	RTM_CHANGE_TYPE_FORWARDING	4
+const	RTM_NOTIFY_ONLY_MARKED_DESTS	65536
+const	RTM_ENTITY_REGISTERED	0
+const	RTM_ENTITY_DEREGISTERED	1
+const	RTM_ROUTE_EXPIRED	2
+const	RTM_CHANGE_NOTIFICATION	3

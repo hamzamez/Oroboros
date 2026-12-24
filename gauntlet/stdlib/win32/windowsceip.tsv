@@ -1,0 +1,1 @@
+fn	CeipIsOptedIn	dll=kernel32 x86=0	BOOL __stdcall CeipIsOptedIn()

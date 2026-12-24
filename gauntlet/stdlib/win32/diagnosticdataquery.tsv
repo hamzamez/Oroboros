@@ -1,0 +1,47 @@
+fn	DdqCreateSession	dll=diagnosticdataquery x86=8	extern HRESULT __stdcall DdqCreateSession(_In_ DdqAccessLevel accessLevel, _Out_ HDIAGNOSTIC_DATA_QUERY_SESSION *hSession)
+fn	DdqCloseSession	dll=diagnosticdataquery x86=4	extern HRESULT __stdcall DdqCloseSession(_In_ HDIAGNOSTIC_DATA_QUERY_SESSION hSession)
+fn	DdqGetSessionAccessLevel	dll=diagnosticdataquery x86=8	extern HRESULT __stdcall DdqGetSessionAccessLevel(_In_ HDIAGNOSTIC_DATA_QUERY_SESSION hSession, _Out_ DdqAccessLevel *accessLevel)
+fn	DdqGetDiagnosticDataAccessLevelAllowed	dll=diagnosticdataquery x86=4	extern HRESULT __stdcall DdqGetDiagnosticDataAccessLevelAllowed(_Out_ DdqAccessLevel *accessLevel)
+fn	DdqGetDiagnosticRecordStats	dll=diagnosticdataquery x86=20	extern HRESULT __stdcall DdqGetDiagnosticRecordStats(_In_ HDIAGNOSTIC_DATA_QUERY_SESSION hSession, _In_ DIAGNOSTIC_DATA_SEARCH_CRITERIA const *searchCriteria, _Out_ UINT32 *recordCount, _Out_ INT64 *minRowId, _Out_ INT64 *maxRowId)
+fn	DdqGetDiagnosticRecordPayload	dll=diagnosticdataquery x86=16	extern HRESULT __stdcall DdqGetDiagnosticRecordPayload(_In_ HDIAGNOSTIC_DATA_QUERY_SESSION hSession, _In_ INT64 rowId, _Out_ PCWSTR *payload)
+fn	DdqGetDiagnosticRecordLocaleTags	dll=diagnosticdataquery x86=12	extern HRESULT __stdcall DdqGetDiagnosticRecordLocaleTags(_In_ HDIAGNOSTIC_DATA_QUERY_SESSION hSession, _In_ PCWSTR locale, _Out_ HDIAGNOSTIC_EVENT_TAG_DESCRIPTION *hTagDescription)
+fn	DdqFreeDiagnosticRecordLocaleTags	dll=diagnosticdataquery x86=4	extern HRESULT __stdcall DdqFreeDiagnosticRecordLocaleTags(_In_ HDIAGNOSTIC_EVENT_TAG_DESCRIPTION hTagDescription)
+fn	DdqGetDiagnosticRecordLocaleTagAtIndex	dll=diagnosticdataquery x86=12	extern HRESULT __stdcall DdqGetDiagnosticRecordLocaleTagAtIndex(_In_ HDIAGNOSTIC_EVENT_TAG_DESCRIPTION hTagDescription, _In_ UINT32 index, _Out_ DIAGNOSTIC_DATA_EVENT_TAG_DESCRIPTION *tagDescription)
+fn	DdqGetDiagnosticRecordLocaleTagCount	dll=diagnosticdataquery x86=8	extern HRESULT __stdcall DdqGetDiagnosticRecordLocaleTagCount(_In_ HDIAGNOSTIC_EVENT_TAG_DESCRIPTION hTagDescription, _Out_ UINT32 *tagDescriptionCount)
+fn	DdqGetDiagnosticRecordProducers	dll=diagnosticdataquery x86=8	extern HRESULT __stdcall DdqGetDiagnosticRecordProducers(_In_ HDIAGNOSTIC_DATA_QUERY_SESSION hSession, _Out_ HDIAGNOSTIC_EVENT_PRODUCER_DESCRIPTION *hProducerDescription)
+fn	DdqFreeDiagnosticRecordProducers	dll=diagnosticdataquery x86=4	extern HRESULT __stdcall DdqFreeDiagnosticRecordProducers(_In_ HDIAGNOSTIC_EVENT_PRODUCER_DESCRIPTION hProducerDescription)
+fn	DdqGetDiagnosticRecordProducerAtIndex	dll=diagnosticdataquery x86=12	extern HRESULT __stdcall DdqGetDiagnosticRecordProducerAtIndex(_In_ HDIAGNOSTIC_EVENT_PRODUCER_DESCRIPTION hProducerDescription, _In_ UINT32 index, _Out_ DIAGNOSTIC_DATA_EVENT_PRODUCER_DESCRIPTION *producerDescription)
+fn	DdqGetDiagnosticRecordProducerCount	dll=diagnosticdataquery x86=8	extern HRESULT __stdcall DdqGetDiagnosticRecordProducerCount(_In_ HDIAGNOSTIC_EVENT_PRODUCER_DESCRIPTION hProducerDescription, _Out_ UINT32 *producerDescriptionCount)
+fn	DdqGetDiagnosticRecordProducerCategories	dll=diagnosticdataquery x86=12	extern HRESULT __stdcall DdqGetDiagnosticRecordProducerCategories(_In_ HDIAGNOSTIC_DATA_QUERY_SESSION hSession, _In_ PCWSTR producerName, _Out_ HDIAGNOSTIC_EVENT_CATEGORY_DESCRIPTION *hCategoryDescription)
+fn	DdqFreeDiagnosticRecordProducerCategories	dll=diagnosticdataquery x86=4	extern HRESULT __stdcall DdqFreeDiagnosticRecordProducerCategories(_In_ HDIAGNOSTIC_EVENT_CATEGORY_DESCRIPTION hCategoryDescription)
+fn	DdqGetDiagnosticRecordCategoryAtIndex	dll=diagnosticdataquery x86=12	extern HRESULT __stdcall DdqGetDiagnosticRecordCategoryAtIndex(_In_ HDIAGNOSTIC_EVENT_CATEGORY_DESCRIPTION hCategoryDescription, _In_ UINT32 index, _Out_ DIAGNOSTIC_DATA_EVENT_CATEGORY_DESCRIPTION *categoryDescription)
+fn	DdqGetDiagnosticRecordCategoryCount	dll=diagnosticdataquery x86=8	extern HRESULT __stdcall DdqGetDiagnosticRecordCategoryCount(_In_ HDIAGNOSTIC_EVENT_CATEGORY_DESCRIPTION hCategoryDescription, _Out_ UINT32 *categoryDescriptionCount)
+fn	DdqIsDiagnosticRecordSampledIn	dll=diagnosticdataquery x86=36	extern HRESULT __stdcall DdqIsDiagnosticRecordSampledIn(_In_ HDIAGNOSTIC_DATA_QUERY_SESSION hSession, _In_ const GUID *providerGroup, _In_opt_ const GUID *providerId, _In_ PCWSTR providerName, _In_opt_ const UINT32 *eventId, _In_ PCWSTR eventName, _In_opt_ const UINT32 *eventVersion, _In_opt_ const UINT64 *eventKeywords, _Out_ BOOL *isSampledIn)
+fn	DdqGetDiagnosticRecordPage	dll=diagnosticdataquery x86=28	extern HRESULT __stdcall DdqGetDiagnosticRecordPage(_In_ HDIAGNOSTIC_DATA_QUERY_SESSION hSession, _In_ DIAGNOSTIC_DATA_SEARCH_CRITERIA *const searchCriteria, _In_ UINT32 offset, _In_ UINT32 pageRecordCount, _In_ INT64 baseRowId, _Out_ HDIAGNOSTIC_RECORD *hRecord)
+fn	DdqFreeDiagnosticRecordPage	dll=diagnosticdataquery x86=4	extern HRESULT __stdcall DdqFreeDiagnosticRecordPage(_In_ HDIAGNOSTIC_RECORD hRecord)
+fn	DdqGetDiagnosticRecordAtIndex	dll=diagnosticdataquery x86=12	extern HRESULT __stdcall DdqGetDiagnosticRecordAtIndex(_In_ HDIAGNOSTIC_RECORD hRecord, _In_ UINT32 index, _Out_ DIAGNOSTIC_DATA_RECORD *record)
+fn	DdqGetDiagnosticRecordCount	dll=diagnosticdataquery x86=8	extern HRESULT __stdcall DdqGetDiagnosticRecordCount(_In_ HDIAGNOSTIC_RECORD hRecord, _Out_ UINT32 *recordCount)
+fn	DdqGetDiagnosticReportStoreReportCount	dll=diagnosticdataquery x86=12	extern HRESULT __stdcall DdqGetDiagnosticReportStoreReportCount(_In_ HDIAGNOSTIC_DATA_QUERY_SESSION hSession, _In_ UINT32 reportStoreType, _Out_ UINT32 *reportCount)
+fn	DdqCancelDiagnosticRecordOperation	dll=diagnosticdataquery x86=4	extern HRESULT __stdcall DdqCancelDiagnosticRecordOperation(_In_ HDIAGNOSTIC_DATA_QUERY_SESSION hSession)
+fn	DdqGetDiagnosticReport	dll=diagnosticdataquery x86=12	extern HRESULT __stdcall DdqGetDiagnosticReport(_In_ HDIAGNOSTIC_DATA_QUERY_SESSION hSession, _In_ UINT32 reportStoreType, _Out_ HDIAGNOSTIC_REPORT *hReport)
+fn	DdqFreeDiagnosticReport	dll=diagnosticdataquery x86=4	extern HRESULT __stdcall DdqFreeDiagnosticReport(_In_ HDIAGNOSTIC_REPORT hReport)
+fn	DdqGetDiagnosticReportAtIndex	dll=diagnosticdataquery x86=12	extern HRESULT __stdcall DdqGetDiagnosticReportAtIndex(_In_ HDIAGNOSTIC_REPORT hReport, _In_ UINT32 index, _Out_ DIAGNOSTIC_REPORT_DATA *report)
+fn	DdqGetDiagnosticReportCount	dll=diagnosticdataquery x86=8	extern HRESULT __stdcall DdqGetDiagnosticReportCount(_In_ HDIAGNOSTIC_REPORT hReport, _Out_ UINT32 *reportCount)
+fn	DdqExtractDiagnosticReport	dll=diagnosticdataquery x86=16	extern HRESULT __stdcall DdqExtractDiagnosticReport(_In_ HDIAGNOSTIC_DATA_QUERY_SESSION hSession, _In_ UINT32 reportStoreType, _In_ PCWSTR reportKey, _In_ PCWSTR destinationPath)
+fn	DdqGetDiagnosticRecordTagDistribution	dll=diagnosticdataquery x86=20	extern HRESULT __stdcall DdqGetDiagnosticRecordTagDistribution(_In_ HDIAGNOSTIC_DATA_QUERY_SESSION hSession, _In_reads_(producerNameCount) PCWSTR *producerNames, _In_ UINT32 producerNameCount, DIAGNOSTIC_DATA_EVENT_TAG_STATS **tagStats, _Out_ UINT32 *statCount)
+fn	DdqGetDiagnosticRecordBinaryDistribution	dll=diagnosticdataquery x86=24	extern HRESULT __stdcall DdqGetDiagnosticRecordBinaryDistribution(_In_ HDIAGNOSTIC_DATA_QUERY_SESSION hSession, _In_reads_(producerNameCount) PCWSTR *producerNames, _In_ UINT32 producerNameCount, _In_ UINT32 topNBinaries, DIAGNOSTIC_DATA_EVENT_BINARY_STATS **binaryStats, _Out_ UINT32 *statCount)
+fn	DdqGetDiagnosticRecordSummary	dll=diagnosticdataquery x86=16	extern HRESULT __stdcall DdqGetDiagnosticRecordSummary(_In_ HDIAGNOSTIC_DATA_QUERY_SESSION hSession, _In_reads_(producerNameCount) const PCWSTR *producerNames, _In_ UINT32 producerNameCount, _Out_ DIAGNOSTIC_DATA_GENERAL_STATS *generalStats)
+fn	DdqSetTranscriptConfiguration	dll=diagnosticdataquery x86=8	extern HRESULT __stdcall DdqSetTranscriptConfiguration(_In_ HDIAGNOSTIC_DATA_QUERY_SESSION hSession, _In_ const DIAGNOSTIC_DATA_EVENT_TRANSCRIPT_CONFIGURATION *desiredConfig)
+fn	DdqGetTranscriptConfiguration	dll=diagnosticdataquery x86=8	extern HRESULT __stdcall DdqGetTranscriptConfiguration(_In_ HDIAGNOSTIC_DATA_QUERY_SESSION hSession, _Out_ DIAGNOSTIC_DATA_EVENT_TRANSCRIPT_CONFIGURATION *currentConfig)
+type	struct HDIAGNOSTIC_DATA_QUERY_SESSION__		struct HDIAGNOSTIC_DATA_QUERY_SESSION__ { int unused; }
+type	HDIAGNOSTIC_DATA_QUERY_SESSION		typedef struct HDIAGNOSTIC_DATA_QUERY_SESSION__ *HDIAGNOSTIC_DATA_QUERY_SESSION
+type	struct HDIAGNOSTIC_REPORT__		struct HDIAGNOSTIC_REPORT__ { int unused; }
+type	HDIAGNOSTIC_REPORT		typedef struct HDIAGNOSTIC_REPORT__ *HDIAGNOSTIC_REPORT
+type	struct HDIAGNOSTIC_EVENT_TAG_DESCRIPTION__		struct HDIAGNOSTIC_EVENT_TAG_DESCRIPTION__ { int unused; }
+type	HDIAGNOSTIC_EVENT_TAG_DESCRIPTION		typedef struct HDIAGNOSTIC_EVENT_TAG_DESCRIPTION__ *HDIAGNOSTIC_EVENT_TAG_DESCRIPTION
+type	struct HDIAGNOSTIC_EVENT_PRODUCER_DESCRIPTION__		struct HDIAGNOSTIC_EVENT_PRODUCER_DESCRIPTION__ { int unused; }
+type	HDIAGNOSTIC_EVENT_PRODUCER_DESCRIPTION		typedef struct HDIAGNOSTIC_EVENT_PRODUCER_DESCRIPTION__ *HDIAGNOSTIC_EVENT_PRODUCER_DESCRIPTION
+type	struct HDIAGNOSTIC_EVENT_CATEGORY_DESCRIPTION__		struct HDIAGNOSTIC_EVENT_CATEGORY_DESCRIPTION__ { int unused; }
+type	HDIAGNOSTIC_EVENT_CATEGORY_DESCRIPTION		typedef struct HDIAGNOSTIC_EVENT_CATEGORY_DESCRIPTION__ *HDIAGNOSTIC_EVENT_CATEGORY_DESCRIPTION
+type	struct HDIAGNOSTIC_RECORD__		struct HDIAGNOSTIC_RECORD__ { int unused; }
+type	HDIAGNOSTIC_RECORD		typedef struct HDIAGNOSTIC_RECORD__ *HDIAGNOSTIC_RECORD

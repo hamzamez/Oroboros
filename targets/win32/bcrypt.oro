@@ -1,0 +1,201 @@
+// bcrypt.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/bcrypt.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/bcrypt {
+    use windows/basetsd
+    use windows/minwindef
+    use windows/winnt
+    pub set BCRYPT_ALG_HANDLE = host "BCRYPT_ALG_HANDLE__*"
+    pub set BCRYPT_HANDLE = host "BCRYPT_HANDLE__*"
+    pub set BCRYPT_HASH_HANDLE = host "BCRYPT_HASH_HANDLE__*"
+    pub set BCRYPT_KEY_HANDLE = host "BCRYPT_KEY_HANDLE__*"
+    pub set BCRYPT_MULTI_OPERATION_TYPE = -2^31..2^31-1
+    pub set BCRYPT_SECRET_HANDLE = host "BCRYPT_SECRET_HANDLE__*"
+    pub set BCryptBufferDesc = record { ulVersion ∈ minwindef.ULONG, cBuffers ∈ minwindef.ULONG, pBuffers ∈ basetsd.ULONG_PTR }
+    repr BCryptBufferDesc c(ulVersion, cBuffers, pBuffers)
+    pub set NTSTATUS = -2^31..2^31-1
+    pub fn BCryptCloseAlgorithmProvider(hAlgorithm ∈ BCRYPT_ALG_HANDLE, dwFlags ∈ minwindef.ULONG) (r ∈ NTSTATUS) { host expr call BCryptCloseAlgorithmProvider stdcall lib "bcrypt" }
+    pub fn BCryptGenerateSymmetricKey(hAlgorithm ∈ BCRYPT_ALG_HANDLE, pbKeyObject ∈ Array(0..255) inout, pbSecret ∈ Array(0..255), dwFlags ∈ minwindef.ULONG) (phKey ∈ Option(BCRYPT_KEY_HANDLE), r ∈ NTSTATUS) where len(pbKeyObject) <= 2^32-1 && len(pbSecret) <= 2^32-1 ensure pbSecret' == pbSecret { host expr call BCryptGenerateSymmetricKey(hAlgorithm, &phKey, pbKeyObject, len(pbKeyObject), pbSecret, len(pbSecret), dwFlags) stdcall lib "bcrypt" }
+    pub fn BCryptGenerateKeyPair(hAlgorithm ∈ BCRYPT_ALG_HANDLE, dwLength ∈ minwindef.ULONG, dwFlags ∈ minwindef.ULONG) (phKey ∈ Option(BCRYPT_KEY_HANDLE), r ∈ NTSTATUS) { host expr call BCryptGenerateKeyPair(hAlgorithm, &phKey, dwLength, dwFlags) stdcall lib "bcrypt" }
+    pub fn BCryptEncrypt(hKey ∈ BCRYPT_KEY_HANDLE, pbInput ∈ Array(0..255), pPaddingInfo ∈ Option(ptr), pbIV ∈ Array(0..255) inout, pbOutput ∈ Array(0..255) inout, dwFlags ∈ minwindef.ULONG) (pcbResult ∈ minwindef.ULONG, r ∈ NTSTATUS) where len(pbInput) <= 2^32-1 && len(pbIV) <= 2^32-1 && len(pbOutput) <= 2^32-1 ensure pbInput' == pbInput { host expr call BCryptEncrypt(hKey, pbInput, len(pbInput), pPaddingInfo, pbIV, len(pbIV), pbOutput, len(pbOutput), &pcbResult, dwFlags) stdcall lib "bcrypt" }
+    pub fn BCryptDecrypt(hKey ∈ BCRYPT_KEY_HANDLE, pbInput ∈ Array(0..255), pPaddingInfo ∈ Option(ptr), pbIV ∈ Array(0..255) inout, pbOutput ∈ Array(0..255) inout, dwFlags ∈ minwindef.ULONG) (pcbResult ∈ minwindef.ULONG, r ∈ NTSTATUS) where len(pbInput) <= 2^32-1 && len(pbIV) <= 2^32-1 && len(pbOutput) <= 2^32-1 ensure pbInput' == pbInput { host expr call BCryptDecrypt(hKey, pbInput, len(pbInput), pPaddingInfo, pbIV, len(pbIV), pbOutput, len(pbOutput), &pcbResult, dwFlags) stdcall lib "bcrypt" }
+    pub fn BCryptDuplicateKey(hKey ∈ BCRYPT_KEY_HANDLE, pbKeyObject ∈ Array(0..255) inout, dwFlags ∈ minwindef.ULONG) (phNewKey ∈ Option(BCRYPT_KEY_HANDLE), r ∈ NTSTATUS) where len(pbKeyObject) <= 2^32-1 { host expr call BCryptDuplicateKey(hKey, &phNewKey, pbKeyObject, len(pbKeyObject), dwFlags) stdcall lib "bcrypt" }
+    pub fn BCryptFinalizeKeyPair(hKey ∈ BCRYPT_KEY_HANDLE, dwFlags ∈ minwindef.ULONG) (r ∈ NTSTATUS) { host expr call BCryptFinalizeKeyPair stdcall lib "bcrypt" }
+    pub fn BCryptDestroyKey(hKey ∈ BCRYPT_KEY_HANDLE) (r ∈ NTSTATUS) { host expr call BCryptDestroyKey stdcall lib "bcrypt" }
+    pub fn BCryptDestroySecret(hSecret ∈ BCRYPT_SECRET_HANDLE) (r ∈ NTSTATUS) { host expr call BCryptDestroySecret stdcall lib "bcrypt" }
+    pub fn BCryptSignHash(hKey ∈ BCRYPT_KEY_HANDLE, pPaddingInfo ∈ Option(ptr), pbInput ∈ Array(0..255), pbOutput ∈ Array(0..255) inout, dwFlags ∈ minwindef.ULONG) (pcbResult ∈ minwindef.ULONG, r ∈ NTSTATUS) where len(pbInput) <= 2^32-1 && len(pbOutput) <= 2^32-1 ensure pbInput' == pbInput { host expr call BCryptSignHash(hKey, pPaddingInfo, pbInput, len(pbInput), pbOutput, len(pbOutput), &pcbResult, dwFlags) stdcall lib "bcrypt" }
+    pub fn BCryptVerifySignature(hKey ∈ BCRYPT_KEY_HANDLE, pPaddingInfo ∈ Option(ptr), pbHash ∈ Array(0..255), pbSignature ∈ Array(0..255), dwFlags ∈ minwindef.ULONG) (r ∈ NTSTATUS) where len(pbHash) <= 2^32-1 && len(pbSignature) <= 2^32-1 ensure pbHash' == pbHash && pbSignature' == pbSignature { host expr call BCryptVerifySignature(hKey, pPaddingInfo, pbHash, len(pbHash), pbSignature, len(pbSignature), dwFlags) stdcall lib "bcrypt" }
+    pub fn BCryptSecretAgreement(hPrivKey ∈ BCRYPT_KEY_HANDLE, hPubKey ∈ BCRYPT_KEY_HANDLE, dwFlags ∈ minwindef.ULONG) (phAgreedSecret ∈ Option(BCRYPT_SECRET_HANDLE), r ∈ NTSTATUS) { host expr call BCryptSecretAgreement(hPrivKey, hPubKey, &phAgreedSecret, dwFlags) stdcall lib "bcrypt" }
+    pub fn BCryptKeyDerivation(hKey ∈ BCRYPT_KEY_HANDLE, pParameterList ∈ Option(ptr), pbDerivedKey ∈ Array(0..255) inout, dwFlags ∈ minwindef.ULONG) (pcbResult ∈ minwindef.ULONG, r ∈ NTSTATUS) where len(pbDerivedKey) <= 2^32-1 { host expr call BCryptKeyDerivation(hKey, pParameterList, pbDerivedKey, len(pbDerivedKey), &pcbResult, dwFlags) stdcall lib "bcrypt" }
+    pub fn BCryptCreateHash(hAlgorithm ∈ BCRYPT_ALG_HANDLE, pbHashObject ∈ Array(0..255) inout, pbSecret ∈ Array(0..255), dwFlags ∈ minwindef.ULONG) (phHash ∈ Option(BCRYPT_HASH_HANDLE), r ∈ NTSTATUS) where len(pbHashObject) <= 2^32-1 && len(pbSecret) <= 2^32-1 ensure pbSecret' == pbSecret { host expr call BCryptCreateHash(hAlgorithm, &phHash, pbHashObject, len(pbHashObject), pbSecret, len(pbSecret), dwFlags) stdcall lib "bcrypt" }
+    pub fn BCryptHashData(hHash ∈ BCRYPT_HASH_HANDLE, pbInput ∈ Array(0..255), dwFlags ∈ minwindef.ULONG) (r ∈ NTSTATUS) where len(pbInput) <= 2^32-1 ensure pbInput' == pbInput { host expr call BCryptHashData(hHash, pbInput, len(pbInput), dwFlags) stdcall lib "bcrypt" }
+    pub fn BCryptFinishHash(hHash ∈ BCRYPT_HASH_HANDLE, pbOutput ∈ Array(0..255) inout, dwFlags ∈ minwindef.ULONG) (r ∈ NTSTATUS) where len(pbOutput) <= 2^32-1 { host expr call BCryptFinishHash(hHash, pbOutput, len(pbOutput), dwFlags) stdcall lib "bcrypt" }
+    pub fn BCryptCreateMultiHash(hAlgorithm ∈ BCRYPT_ALG_HANDLE, nHashes ∈ minwindef.ULONG, pbHashObject ∈ Array(0..255) inout, pbSecret ∈ Array(0..255), dwFlags ∈ minwindef.ULONG) (phHash ∈ Option(BCRYPT_HASH_HANDLE), r ∈ NTSTATUS) where len(pbHashObject) <= 2^32-1 && len(pbSecret) <= 2^32-1 ensure pbSecret' == pbSecret { host expr call BCryptCreateMultiHash(hAlgorithm, &phHash, nHashes, pbHashObject, len(pbHashObject), pbSecret, len(pbSecret), dwFlags) stdcall lib "bcrypt" }
+    pub fn BCryptProcessMultiOperations(hObject ∈ BCRYPT_HANDLE, operationType ∈ BCRYPT_MULTI_OPERATION_TYPE, pOperations ∈ Array(0..255), dwFlags ∈ minwindef.ULONG) (r ∈ NTSTATUS) where len(pOperations) <= 2^32-1 ensure pOperations' == pOperations { host expr call BCryptProcessMultiOperations(hObject, operationType, pOperations, len(pOperations), dwFlags) stdcall lib "bcrypt" }
+    pub fn BCryptDuplicateHash(hHash ∈ BCRYPT_HASH_HANDLE, pbHashObject ∈ Array(0..255) inout, dwFlags ∈ minwindef.ULONG) (phNewHash ∈ Option(BCRYPT_HASH_HANDLE), r ∈ NTSTATUS) where len(pbHashObject) <= 2^32-1 { host expr call BCryptDuplicateHash(hHash, &phNewHash, pbHashObject, len(pbHashObject), dwFlags) stdcall lib "bcrypt" }
+    pub fn BCryptDestroyHash(hHash ∈ BCRYPT_HASH_HANDLE) (r ∈ NTSTATUS) { host expr call BCryptDestroyHash stdcall lib "bcrypt" }
+    pub fn BCryptHash(hAlgorithm ∈ BCRYPT_ALG_HANDLE, pbSecret ∈ Array(0..255), pbInput ∈ Array(0..255), pbOutput ∈ Array(0..255) inout) (r ∈ NTSTATUS) where len(pbSecret) <= 2^32-1 && len(pbInput) <= 2^32-1 && len(pbOutput) <= 2^32-1 ensure pbSecret' == pbSecret && pbInput' == pbInput { host expr call BCryptHash(hAlgorithm, pbSecret, len(pbSecret), pbInput, len(pbInput), pbOutput, len(pbOutput)) stdcall lib "bcrypt" }
+    pub fn BCryptGenRandom(hAlgorithm ∈ Option(BCRYPT_ALG_HANDLE), pbBuffer ∈ Array(0..255) inout, dwFlags ∈ minwindef.ULONG) (r ∈ NTSTATUS) where len(pbBuffer) <= 2^32-1 { host expr call BCryptGenRandom(hAlgorithm, pbBuffer, len(pbBuffer), dwFlags) stdcall lib "bcrypt" }
+    pub fn BCryptDeriveKeyCapi(hHash ∈ BCRYPT_HASH_HANDLE, hTargetAlg ∈ Option(BCRYPT_ALG_HANDLE), pbDerivedKey ∈ Array(0..255) inout, dwFlags ∈ minwindef.ULONG) (r ∈ NTSTATUS) where len(pbDerivedKey) <= 2^32-1 { host expr call BCryptDeriveKeyCapi(hHash, hTargetAlg, pbDerivedKey, len(pbDerivedKey), dwFlags) stdcall lib "bcrypt" }
+    pub fn BCryptDeriveKeyPBKDF2(hPrf ∈ BCRYPT_ALG_HANDLE, pbPassword ∈ Array(0..255), pbSalt ∈ Array(0..255), cIterations ∈ winnt.ULONGLONG, pbDerivedKey ∈ Array(0..255) inout, dwFlags ∈ minwindef.ULONG) (r ∈ NTSTATUS) where len(pbPassword) <= 2^32-1 && len(pbSalt) <= 2^32-1 && len(pbDerivedKey) <= 2^32-1 ensure pbPassword' == pbPassword && pbSalt' == pbSalt { host expr call BCryptDeriveKeyPBKDF2(hPrf, pbPassword, len(pbPassword), pbSalt, len(pbSalt), cIterations, pbDerivedKey, len(pbDerivedKey), dwFlags) stdcall lib "bcrypt" }
+    pub fn BCryptEncapsulate(hKey ∈ BCRYPT_KEY_HANDLE, pbSecretKey ∈ Array(0..255) inout, pbCipherText ∈ Array(0..255) inout, dwFlags ∈ minwindef.ULONG) (pcbSecretKey ∈ minwindef.ULONG, pcbCipherText ∈ minwindef.ULONG, r ∈ NTSTATUS) where len(pbSecretKey) <= 2^32-1 && len(pbCipherText) <= 2^32-1 { host expr call BCryptEncapsulate(hKey, pbSecretKey, len(pbSecretKey), &pcbSecretKey, pbCipherText, len(pbCipherText), &pcbCipherText, dwFlags) stdcall lib "bcrypt" }
+    pub fn BCryptDecapsulate(hKey ∈ BCRYPT_KEY_HANDLE, pbCipherText ∈ Array(0..255), pbSecretKey ∈ Array(0..255) inout, dwFlags ∈ minwindef.ULONG) (pcbSecretKey ∈ minwindef.ULONG, r ∈ NTSTATUS) where len(pbCipherText) <= 2^32-1 && len(pbSecretKey) <= 2^32-1 ensure pbCipherText' == pbCipherText { host expr call BCryptDecapsulate(hKey, pbCipherText, len(pbCipherText), pbSecretKey, len(pbSecretKey), &pcbSecretKey, dwFlags) stdcall lib "bcrypt" }
+    pub fn BCryptRegisterConfigChangeNotify() (phEvent ∈ Option(winnt.HANDLE), r ∈ NTSTATUS) { host expr call BCryptRegisterConfigChangeNotify(&phEvent) stdcall lib "bcrypt" }
+    pub fn BCryptUnregisterConfigChangeNotify(hEvent ∈ winnt.HANDLE) (r ∈ NTSTATUS) { host expr call BCryptUnregisterConfigChangeNotify stdcall lib "bcrypt" }
+    pub fn BCryptGetFipsAlgorithmMode() (pfEnabled ∈ winnt.BOOLEAN, r ∈ NTSTATUS) { host expr call BCryptGetFipsAlgorithmMode(&pfEnabled) stdcall lib "bcrypt" }
+    pub BCRYPT_OBJECT_ALIGNMENT = 16
+    pub KDF_HASH_ALGORITHM = 0
+    pub KDF_SECRET_PREPEND = 1
+    pub KDF_SECRET_APPEND = 2
+    pub KDF_HMAC_KEY = 3
+    pub KDF_TLS_PRF_LABEL = 4
+    pub KDF_TLS_PRF_SEED = 5
+    pub KDF_SECRET_HANDLE = 6
+    pub KDF_TLS_PRF_PROTOCOL = 7
+    pub KDF_ALGORITHMID = 8
+    pub KDF_PARTYUINFO = 9
+    pub KDF_PARTYVINFO = 10
+    pub KDF_SUPPPUBINFO = 11
+    pub KDF_SUPPPRIVINFO = 12
+    pub KDF_LABEL = 13
+    pub KDF_CONTEXT = 14
+    pub KDF_SALT = 15
+    pub KDF_ITERATION_COUNT = 16
+    pub KDF_GENERIC_PARAMETER = 17
+    pub KDF_KEYBITLENGTH = 18
+    pub KDF_HKDF_SALT = 19
+    pub KDF_HKDF_INFO = 20
+    pub KDF_USE_SECRET_AS_HMAC_KEY_FLAG = 1
+    pub BCRYPT_AUTHENTICATED_CIPHER_MODE_INFO_VERSION = 1
+    pub BCRYPT_AUTH_MODE_CHAIN_CALLS_FLAG = 1
+    pub BCRYPT_AUTH_MODE_IN_PROGRESS_FLAG = 2
+    pub BCRYPT_PKCS11_RSA_AES_WRAP_BLOB_MAGIC = 1464877394
+    pub BCRYPT_SUPPORTED_PAD_ROUTER = 1
+    pub BCRYPT_SUPPORTED_PAD_PKCS1_ENC = 2
+    pub BCRYPT_SUPPORTED_PAD_PKCS1_SIG = 4
+    pub BCRYPT_SUPPORTED_PAD_OAEP = 8
+    pub BCRYPT_SUPPORTED_PAD_PSS = 16
+    pub BCRYPT_PROV_DISPATCH = 1
+    pub BCRYPT_BLOCK_PADDING = 1
+    pub BCRYPT_GENERATE_IV = 32
+    pub BCRYPT_PAD_NONE = 1
+    pub BCRYPT_PAD_PKCS1 = 2
+    pub BCRYPT_PAD_OAEP = 4
+    pub BCRYPT_PAD_PSS = 8
+    pub BCRYPT_PAD_PKCS1_OPTIONAL_HASH_OID = 16
+    pub BCRYPT_PAD_PQDSA = 32
+    pub BCRYPT_MLDSA_EXTERNAL_MU = 64
+    pub BCRYPTBUFFER_VERSION = 0
+    pub BCRYPT_RSAPUBLIC_MAGIC = 826364754
+    pub BCRYPT_RSAPRIVATE_MAGIC = 843141970
+    pub BCRYPT_RSAFULLPRIVATE_MAGIC = 859919186
+    pub BCRYPT_ECDH_PUBLIC_P256_MAGIC = 827016005
+    pub BCRYPT_ECDH_PRIVATE_P256_MAGIC = 843793221
+    pub BCRYPT_ECDH_PUBLIC_P384_MAGIC = 860570437
+    pub BCRYPT_ECDH_PRIVATE_P384_MAGIC = 877347653
+    pub BCRYPT_ECDH_PUBLIC_P521_MAGIC = 894124869
+    pub BCRYPT_ECDH_PRIVATE_P521_MAGIC = 910902085
+    pub BCRYPT_ECDH_PUBLIC_GENERIC_MAGIC = 1347109701
+    pub BCRYPT_ECDH_PRIVATE_GENERIC_MAGIC = 1447772997
+    pub BCRYPT_ECDSA_PUBLIC_P256_MAGIC = 827540293
+    pub BCRYPT_ECDSA_PRIVATE_P256_MAGIC = 844317509
+    pub BCRYPT_ECDSA_PUBLIC_P384_MAGIC = 861094725
+    pub BCRYPT_ECDSA_PRIVATE_P384_MAGIC = 877871941
+    pub BCRYPT_ECDSA_PUBLIC_P521_MAGIC = 894649157
+    pub BCRYPT_ECDSA_PRIVATE_P521_MAGIC = 911426373
+    pub BCRYPT_ECDSA_PUBLIC_GENERIC_MAGIC = 1346650949
+    pub BCRYPT_ECDSA_PRIVATE_GENERIC_MAGIC = 1447314245
+    pub BCRYPT_ECC_FULLKEY_BLOB_V1 = 1
+    pub BCRYPT_DH_PUBLIC_MAGIC = 1112557636
+    pub BCRYPT_DH_PRIVATE_MAGIC = 1448101956
+    pub BCRYPT_DH_PARAMETERS_MAGIC = 1297107012
+    pub BCRYPT_DSA_PUBLIC_MAGIC = 1112560452
+    pub BCRYPT_DSA_PRIVATE_MAGIC = 1448104772
+    pub BCRYPT_DSA_PUBLIC_MAGIC_V2 = 843206724
+    pub BCRYPT_DSA_PRIVATE_MAGIC_V2 = 844517444
+    pub BCRYPT_KEY_DATA_BLOB_MAGIC = 1296188491
+    pub BCRYPT_KEY_DATA_BLOB_VERSION1 = 1
+    pub BCRYPT_MLDSA_PUBLIC_MAGIC = 1263555396
+    pub BCRYPT_MLDSA_PRIVATE_MAGIC = 1263752004
+    pub BCRYPT_MLDSA_PRIVATE_SEED_MAGIC = 1397969732
+    pub BCRYPT_SLHDSA_PUBLIC_MAGIC = 1263552595
+    pub BCRYPT_SLHDSA_PRIVATE_MAGIC = 1263749203
+    pub BCRYPT_LMS_PUBLIC_MAGIC = 1263553868
+    pub BCRYPT_XMSS_PUBLIC_MAGIC = 1263553880
+    pub BCRYPT_MLKEM_PUBLIC_MAGIC = 1347112013
+    pub BCRYPT_MLKEM_PRIVATE_MAGIC = 1380666445
+    pub BCRYPT_MLKEM_PRIVATE_SEED_MAGIC = 1397443661
+    pub BCRYPT_COMPOSITE_MLDSA_PUBLIC_MAGIC = 1263553859
+    pub BCRYPT_COMPOSITE_MLDSA_PRIVATE_MAGIC = 1263750467
+    pub BCRYPT_COMPOSITE_MLKEM_PUBLIC_MAGIC = 1347112259
+    pub BCRYPT_COMPOSITE_MLKEM_PRIVATE_LAMPS_MAGIC = 1380666691
+    pub BCRYPT_COMPOSITE_MLKEM_PRIVATE_MAGIC = 1380666691
+    pub BCRYPT_COMPOSITE_MLKEM_PRIVATE_IRTF_SEED_MAGIC = 1397443907
+    pub BCRYPT_DSA_PARAMETERS_MAGIC = 1297109828
+    pub BCRYPT_DSA_PARAMETERS_MAGIC_V2 = 843927620
+    pub BCRYPT_ECC_PARAMETERS_MAGIC = 1346585413
+    pub BCRYPT_CIPHER_INTERFACE = 1
+    pub BCRYPT_HASH_INTERFACE = 2
+    pub BCRYPT_ASYMMETRIC_ENCRYPTION_INTERFACE = 3
+    pub BCRYPT_SECRET_AGREEMENT_INTERFACE = 4
+    pub BCRYPT_SIGNATURE_INTERFACE = 5
+    pub BCRYPT_RNG_INTERFACE = 6
+    pub BCRYPT_KEY_DERIVATION_INTERFACE = 7
+    pub BCRYPT_KEY_ENCAPSULATION_INTERFACE = 8
+    pub BCRYPT_ALG_HANDLE_HMAC_FLAG = 8
+    pub BCRYPT_HASH_REUSABLE_FLAG = 32
+    pub BCRYPT_CAPI_AES_FLAG = 16
+    pub BCRYPT_MULTI_FLAG = 64
+    pub BCRYPT_HASH_DONT_RESET_FLAG = 1
+    pub BCRYPT_TLS_CBC_HMAC_VERIFY_FLAG = 4
+    pub BCRYPT_BUFFERS_LOCKED_FLAG = 64
+    pub BCRYPT_EXTENDED_KEYSIZE = 128
+    pub BCRYPT_ENABLE_INCOMPATIBLE_FIPS_CHECKS = 256
+    pub BCRYPT_CIPHER_OPERATION = 1
+    pub BCRYPT_HASH_OPERATION = 2
+    pub BCRYPT_ASYMMETRIC_ENCRYPTION_OPERATION = 4
+    pub BCRYPT_SECRET_AGREEMENT_OPERATION = 8
+    pub BCRYPT_SIGNATURE_OPERATION = 16
+    pub BCRYPT_RNG_OPERATION = 32
+    pub BCRYPT_KEY_DERIVATION_OPERATION = 64
+    pub BCRYPT_KEY_ENCAPSULATION_OPERATION = 128
+    pub BCRYPT_PUBLIC_KEY_FLAG = 1
+    pub BCRYPT_PRIVATE_KEY_FLAG = 2
+    pub BCRYPT_NO_KEY_VALIDATION = 8
+    pub BCRYPT_KEY_VALIDATION_RANGE = 16
+    pub BCRYPT_KEY_VALIDATION_RANGE_AND_ORDER = 24
+    pub BCRYPT_KEY_VALIDATION_REGENERATE = 32
+    pub BCRYPT_RNG_USE_ENTROPY_IN_BUFFER = 1
+    pub BCRYPT_USE_SYSTEM_PREFERRED_RNG = 2
+    pub BCRYPT_HASH_INTERFACE_MAJORVERSION_2 = 2
+    pub CRYPT_MIN_DEPENDENCIES = 1
+    pub CRYPT_PROCESS_ISOLATE = 65536
+    pub CRYPT_UM = 1
+    pub CRYPT_KM = 2
+    pub CRYPT_MM = 3
+    pub CRYPT_ANY = 4
+    pub CRYPT_OVERWRITE = 1
+    pub CRYPT_LOCAL = 1
+    pub CRYPT_DOMAIN = 2
+    pub CRYPT_EXCLUSIVE = 1
+    pub CRYPT_OVERRIDE = 65536
+    pub CRYPT_ALL_FUNCTIONS = 1
+    pub CRYPT_ALL_PROVIDERS = 2
+    pub CRYPT_PRIORITY_TOP = 0
+    pub CRYPT_PRIORITY_BOTTOM = 4294967295
+    pub BCRYPT_ECC_PRIME_SHORT_WEIERSTRASS_CURVE = 1
+    pub BCRYPT_ECC_PRIME_TWISTED_EDWARDS_CURVE = 2
+    pub BCRYPT_ECC_PRIME_MONTGOMERY_CURVE = 3
+    pub BCRYPT_NO_CURVE_GENERATION_ALG_ID = 0
+    pub DSA_HASH_ALGORITHM_SHA1 = 0
+    pub DSA_HASH_ALGORITHM_SHA256 = 1
+    pub DSA_HASH_ALGORITHM_SHA512 = 2
+    pub DSA_FIPS186_2 = 0
+    pub DSA_FIPS186_3 = 1
+    pub BCRYPT_HASH_OPERATION_HASH_DATA = 1
+    pub BCRYPT_HASH_OPERATION_FINISH_HASH = 2
+    pub BCRYPT_OPERATION_TYPE_HASH = 1
+}
+// left out, UTF-16 text: BCryptAddContextFunction, BCryptConfigureContext, BCryptConfigureContextFunction, BCryptCreateContext, BCryptDeleteContext, BCryptDeriveKey, BCryptEnumContextFunctionProviders, BCryptEnumContextFunctions, BCryptEnumProviders, BCryptExportKey, BCryptGetProperty, BCryptImportKey, BCryptImportKeyPair, BCryptOpenAlgorithmProvider, BCryptQueryContextConfiguration, BCryptQueryContextFunctionConfiguration, BCryptQueryContextFunctionProperty, BCryptQueryProviderRegistration, BCryptRemoveContextFunction, BCryptSetContextFunctionProperty, BCryptSetProperty
+// left out, a pointer to what the header does not say: BCryptFreeBuffer
+// left out, a pointer whose direction the header does not say: BCryptEnumContexts, BCryptEnumRegisteredProviders, BCryptResolveProviders
+// left out, an address answered through a pointer: BCryptEnumAlgorithms

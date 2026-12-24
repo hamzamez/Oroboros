@@ -1,0 +1,12 @@
+// dsclient.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/dsclient.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/dsclient {
+    use windows/basetsd
+    use windows/minwindef
+    use windows/windef
+    pub set DSBROWSEINFOA = record { hwndOwner ∈ Option(windef.HWND), pszCaption ∈ basetsd.ULONG_PTR, pszTitle ∈ basetsd.ULONG_PTR, pszRoot ∈ basetsd.ULONG_PTR, pszPath ∈ basetsd.ULONG_PTR, cchPath ∈ minwindef.ULONG, dwFlags ∈ minwindef.DWORD, pfnCallback ∈ basetsd.ULONG_PTR, lParam ∈ minwindef.LPARAM, dwReturnFormat ∈ minwindef.DWORD, pUserName ∈ basetsd.ULONG_PTR, pPassword ∈ basetsd.ULONG_PTR, pszObjectClass ∈ basetsd.ULONG_PTR, cchObjectClass ∈ minwindef.ULONG }
+    repr DSBROWSEINFOA c(cbStruct ∈ minwindef.DWORD = size, hwndOwner, pszCaption, pszTitle, pszRoot, pszPath, cchPath, dwFlags, pfnCallback, lParam, dwReturnFormat, pUserName, pPassword, pszObjectClass, cchObjectClass)
+}
+// left out, DSBROWSEINFOA: it holds an address, and a program has none to give: DsBrowseForContainerA
+// left out, UTF-16 text: DsGetFriendlyClassName, DsGetIcon
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): DsBrowseForContainerW

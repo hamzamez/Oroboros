@@ -1,0 +1,24 @@
+fn	TokenBindingGenerateBinding	dll=tokenbinding x86=40	extern SECURITY_STATUS __stdcall TokenBindingGenerateBinding(_In_ TOKENBINDING_KEY_PARAMETERS_TYPE keyType, _In_ PCWSTR targetURL, _In_ TOKENBINDING_TYPE bindingType, _In_reads_bytes_(tlsEKMSize) const void *tlsEKM, _In_ DWORD tlsEKMSize, _In_ TOKENBINDING_EXTENSION_FORMAT extensionFormat, _In_ const void *extensionData, void **tokenBinding, _Out_ DWORD *tokenBindingSize, TOKENBINDING_RESULT_DATA **resultData)
+fn	TokenBindingGenerateMessage	dll=tokenbinding x86=20	extern SECURITY_STATUS __stdcall TokenBindingGenerateMessage(const void *tokenBindings[], const DWORD tokenBindingsSize[], _In_ DWORD tokenBindingsCount, void **tokenBindingMessage, _Out_ DWORD *tokenBindingMessageSize)
+fn	TokenBindingVerifyMessage	dll=tokenbinding x86=24	extern SECURITY_STATUS __stdcall TokenBindingVerifyMessage(_In_reads_bytes_(tokenBindingMessageSize) const void *tokenBindingMessage, _In_ DWORD tokenBindingMessageSize, _In_ TOKENBINDING_KEY_PARAMETERS_TYPE keyType, _In_reads_bytes_(tlsEKMSize) const void *tlsEKM, _In_ DWORD tlsEKMSize, TOKENBINDING_RESULT_LIST **resultList)
+fn	TokenBindingGetKeyTypesClient	dll=tokenbinding x86=4	extern SECURITY_STATUS __stdcall TokenBindingGetKeyTypesClient(TOKENBINDING_KEY_TYPES **keyTypes)
+fn	TokenBindingGetKeyTypesServer	dll=tokenbinding x86=4	extern SECURITY_STATUS __stdcall TokenBindingGetKeyTypesServer(TOKENBINDING_KEY_TYPES **keyTypes)
+fn	TokenBindingDeleteBinding	dll=tokenbinding x86=4	extern SECURITY_STATUS __stdcall TokenBindingDeleteBinding(_In_ PCWSTR targetURL)
+fn	TokenBindingDeleteAllBindings	dll=tokenbinding x86=0	extern SECURITY_STATUS __stdcall TokenBindingDeleteAllBindings()
+fn	TokenBindingGenerateID	dll=tokenbinding x86=16	extern SECURITY_STATUS __stdcall TokenBindingGenerateID(_In_ TOKENBINDING_KEY_PARAMETERS_TYPE keyType, _In_reads_bytes_(publicKeySize) const void *publicKey, _In_ DWORD publicKeySize, TOKENBINDING_RESULT_DATA **resultData)
+fn	TokenBindingGenerateIDForUri	dll=tokenbinding x86=12	extern SECURITY_STATUS __stdcall TokenBindingGenerateIDForUri(_In_ TOKENBINDING_KEY_PARAMETERS_TYPE keyType, _In_ PCWSTR targetUri, TOKENBINDING_RESULT_DATA **resultData)
+fn	TokenBindingGetHighestSupportedVersion	dll=tokenbinding x86=8	extern SECURITY_STATUS __stdcall TokenBindingGetHighestSupportedVersion(_Out_ BYTE *majorVersion, _Out_ BYTE *minorVersion)
+type	TOKENBINDING_TYPE		typedef enum TOKENBINDING_TYPE { TOKENBINDING_TYPE_PROVIDED = 0, TOKENBINDING_TYPE_REFERRED = 1, } TOKENBINDING_TYPE
+type	TOKENBINDING_EXTENSION_FORMAT		typedef enum TOKENBINDING_EXTENSION_FORMAT { TOKENBINDING_EXTENSION_FORMAT_UNDEFINED = 0, } TOKENBINDING_EXTENSION_FORMAT
+type	TOKENBINDING_KEY_PARAMETERS_TYPE		typedef enum TOKENBINDING_KEY_PARAMETERS_TYPE { TOKENBINDING_KEY_PARAMETERS_TYPE_RSA2048_PKCS = 0, TOKENBINDING_KEY_PARAMETERS_TYPE_RSA2048_PSS = 1, TOKENBINDING_KEY_PARAMETERS_TYPE_ECDSAP256 = 2, TOKENBINDING_KEY_PARAMETERS_TYPE_ANYEXISTING = 255, } TOKENBINDING_KEY_PARAMETERS_TYPE
+type	TOKENBINDING_IDENTIFIER	pack=1	typedef struct TOKENBINDING_IDENTIFIER { BYTE keyType; } TOKENBINDING_IDENTIFIER
+type	TOKENBINDING_RESULT_DATA		typedef struct TOKENBINDING_RESULT_DATA { TOKENBINDING_TYPE bindingType; DWORD identifierSize; TOKENBINDING_IDENTIFIER *identifierData; TOKENBINDING_EXTENSION_FORMAT extensionFormat; DWORD extensionSize; PVOID extensionData; } TOKENBINDING_RESULT_DATA
+type	TOKENBINDING_RESULT_LIST		typedef struct TOKENBINDING_RESULT_LIST { DWORD resultCount; TOKENBINDING_RESULT_DATA *resultData; } TOKENBINDING_RESULT_LIST
+type	TOKENBINDING_KEY_TYPES		typedef struct TOKENBINDING_KEY_TYPES { DWORD keyCount; TOKENBINDING_KEY_PARAMETERS_TYPE *keyType; } TOKENBINDING_KEY_TYPES
+const	TOKENBINDING_TYPE_PROVIDED	0
+const	TOKENBINDING_TYPE_REFERRED	1
+const	TOKENBINDING_EXTENSION_FORMAT_UNDEFINED	0
+const	TOKENBINDING_KEY_PARAMETERS_TYPE_RSA2048_PKCS	0
+const	TOKENBINDING_KEY_PARAMETERS_TYPE_RSA2048_PSS	1
+const	TOKENBINDING_KEY_PARAMETERS_TYPE_ECDSAP256	2
+const	TOKENBINDING_KEY_PARAMETERS_TYPE_ANYEXISTING	255

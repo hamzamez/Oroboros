@@ -1,0 +1,15 @@
+fn	D3D10CompileShader	dll=d3d10 x86=40	HRESULT __stdcall D3D10CompileShader(_In_reads_bytes_(SrcDataSize) LPCSTR pSrcData, SIZE_T SrcDataSize, _In_opt_ LPCSTR pFileName, _In_opt_ const D3D10_SHADER_MACRO *pDefines, _In_opt_ LPD3D10INCLUDE pInclude, LPCSTR pFunctionName, LPCSTR pProfile, UINT Flags, _Out_ ID3D10Blob **ppShader, _Out_opt_ ID3D10Blob **ppErrorMsgs)
+fn	D3D10DisassembleShader	dll=d3d10 x86=20	HRESULT __stdcall D3D10DisassembleShader(_In_reads_bytes_(BytecodeLength) const void *pShader, SIZE_T BytecodeLength, BOOL EnableColorCode, _In_opt_ LPCSTR pComments, _Out_ ID3D10Blob **ppDisassembly)
+fn	D3D10GetPixelShaderProfile	dll=d3d10 x86=4	LPCSTR __stdcall D3D10GetPixelShaderProfile(_In_ ID3D10Device *pDevice)
+fn	D3D10GetVertexShaderProfile	dll=d3d10 x86=4	LPCSTR __stdcall D3D10GetVertexShaderProfile(_In_ ID3D10Device *pDevice)
+fn	D3D10GetGeometryShaderProfile	dll=d3d10 x86=4	LPCSTR __stdcall D3D10GetGeometryShaderProfile(_In_ ID3D10Device *pDevice)
+fn	D3D10ReflectShader	dll=d3d10 x86=12	HRESULT __stdcall D3D10ReflectShader(_In_reads_bytes_(BytecodeLength) const void *pShaderBytecode, SIZE_T BytecodeLength, _Out_ ID3D10ShaderReflection **ppReflector)
+fn	D3D10PreprocessShader	dll=d3d10 x86=28	HRESULT __stdcall D3D10PreprocessShader(_In_reads_bytes_(SrcDataSize) LPCSTR pSrcData, SIZE_T SrcDataSize, _In_opt_ LPCSTR pFileName, _In_opt_ const D3D10_SHADER_MACRO *pDefines, _In_opt_ LPD3D10INCLUDE pInclude, _Out_ ID3D10Blob **ppShaderText, _Out_opt_ ID3D10Blob **ppErrorMsgs)
+fn	D3D10GetInputSignatureBlob	dll=d3d10 x86=12	HRESULT __stdcall D3D10GetInputSignatureBlob(_In_reads_bytes_(BytecodeLength) const void *pShaderBytecode, SIZE_T BytecodeLength, _Out_ ID3D10Blob **ppSignatureBlob)
+fn	D3D10GetOutputSignatureBlob	dll=d3d10 x86=12	HRESULT __stdcall D3D10GetOutputSignatureBlob(_In_reads_bytes_(BytecodeLength) const void *pShaderBytecode, SIZE_T BytecodeLength, _Out_ ID3D10Blob **ppSignatureBlob)
+fn	D3D10GetInputAndOutputSignatureBlob	dll=d3d10 x86=12	HRESULT __stdcall D3D10GetInputAndOutputSignatureBlob(_In_reads_bytes_(BytecodeLength) const void *pShaderBytecode, SIZE_T BytecodeLength, _Out_ ID3D10Blob **ppSignatureBlob)
+fn	D3D10GetShaderDebugInfo	dll=d3d10 x86=12	HRESULT __stdcall D3D10GetShaderDebugInfo(_In_reads_bytes_(BytecodeLength) const void *pShaderBytecode, SIZE_T BytecodeLength, _Out_ ID3D10Blob **ppDebugInfo)
+type	D3D10_SHADER_MACRO		typedef D3D_SHADER_MACRO D3D10_SHADER_MACRO
+type	ID3D10Include		typedef struct ID3DInclude ID3D10Include
+type	LPD3D10INCLUDE		typedef struct ID3DInclude *LPD3D10INCLUDE
+type	ID3D10ShaderReflection		typedef struct ID3D10ShaderReflection ID3D10ShaderReflection

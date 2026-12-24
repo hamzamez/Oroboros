@@ -1,0 +1,13 @@
+// gamingexperience.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/gamingexperience.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/gamingexperience {
+    use windows/minwindef
+    use windows/winnt
+    pub set GAMING_FULL_SCREEN_EXPERIENCE_REGISTRATION = host "GAMING_FULL_SCREEN_EXPERIENCE_REGISTRATION__*"
+    pub fn IsGamingFullScreenExperienceSupported() (r ∈ minwindef.BOOL) { host expr call IsGamingFullScreenExperienceSupported stdcall lib "api-ms-win-gaming-experience-l1-1-0" }
+    pub fn IsGamingFullScreenExperienceActive() (r ∈ minwindef.BOOL) { host expr call IsGamingFullScreenExperienceActive stdcall lib "api-ms-win-gaming-experience-l1-1-0" }
+    pub fn CanSetGamingFullScreenExperience() (r ∈ minwindef.BOOL) { host expr call CanSetGamingFullScreenExperience stdcall lib "api-ms-win-gaming-experience-l1-1-0" }
+    pub fn SetGamingFullScreenExperience(active ∈ minwindef.BOOL) (r ∈ winnt.HRESULT) { host expr call SetGamingFullScreenExperience stdcall lib "api-ms-win-gaming-experience-l1-1-0" }
+    pub fn UnregisterGamingFullScreenExperienceChangeNotification(registration ∈ GAMING_FULL_SCREEN_EXPERIENCE_REGISTRATION) () { host stmt call UnregisterGamingFullScreenExperienceChangeNotification stdcall lib "api-ms-win-gaming-experience-l1-1-0" }
+}
+// left out, it is given a function, and SAL does not say until when the host calls it: RegisterGamingFullScreenExperienceChangeNotification

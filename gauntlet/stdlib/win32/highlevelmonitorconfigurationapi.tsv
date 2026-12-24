@@ -1,0 +1,76 @@
+fn	GetMonitorCapabilities	dll=dxva2 x86=12	_BOOL __stdcall GetMonitorCapabilities(HANDLE hMonitor, _Out_ LPDWORD pdwMonitorCapabilities, _Out_ LPDWORD pdwSupportedColorTemperatures)
+fn	SaveCurrentMonitorSettings	dll=dxva2 x86=4	_BOOL __stdcall SaveCurrentMonitorSettings(HANDLE hMonitor)
+fn	GetMonitorTechnologyType	dll=dxva2 x86=8	_BOOL __stdcall GetMonitorTechnologyType(HANDLE hMonitor, LPMC_DISPLAY_TECHNOLOGY_TYPE pdtyDisplayTechnologyType)
+fn	GetMonitorBrightness	dll=dxva2 x86=16	_BOOL __stdcall GetMonitorBrightness(HANDLE hMonitor, _Out_ LPDWORD pdwMinimumBrightness, _Out_ LPDWORD pdwCurrentBrightness, _Out_ LPDWORD pdwMaximumBrightness)
+fn	GetMonitorContrast	dll=dxva2 x86=16	_BOOL __stdcall GetMonitorContrast(HANDLE hMonitor, _Out_ LPDWORD pdwMinimumContrast, _Out_ LPDWORD pdwCurrentContrast, _Out_ LPDWORD pdwMaximumContrast)
+fn	GetMonitorColorTemperature	dll=dxva2 x86=8	_BOOL __stdcall GetMonitorColorTemperature(HANDLE hMonitor, _Out_ LPMC_COLOR_TEMPERATURE pctCurrentColorTemperature)
+fn	GetMonitorRedGreenOrBlueDrive	dll=dxva2 x86=20	_BOOL __stdcall GetMonitorRedGreenOrBlueDrive(HANDLE hMonitor, MC_DRIVE_TYPE dtDriveType, _Out_ LPDWORD pdwMinimumDrive, _Out_ LPDWORD pdwCurrentDrive, _Out_ LPDWORD pdwMaximumDrive)
+fn	GetMonitorRedGreenOrBlueGain	dll=dxva2 x86=20	_BOOL __stdcall GetMonitorRedGreenOrBlueGain(HANDLE hMonitor, MC_GAIN_TYPE gtGainType, _Out_ LPDWORD pdwMinimumGain, _Out_ LPDWORD pdwCurrentGain, _Out_ LPDWORD pdwMaximumGain)
+fn	SetMonitorBrightness	dll=dxva2 x86=8	_BOOL __stdcall SetMonitorBrightness(HANDLE hMonitor, DWORD dwNewBrightness)
+fn	SetMonitorContrast	dll=dxva2 x86=8	_BOOL __stdcall SetMonitorContrast(HANDLE hMonitor, DWORD dwNewContrast)
+fn	SetMonitorColorTemperature	dll=dxva2 x86=8	_BOOL __stdcall SetMonitorColorTemperature(HANDLE hMonitor, MC_COLOR_TEMPERATURE ctCurrentColorTemperature)
+fn	SetMonitorRedGreenOrBlueDrive	dll=dxva2 x86=12	_BOOL __stdcall SetMonitorRedGreenOrBlueDrive(HANDLE hMonitor, MC_DRIVE_TYPE dtDriveType, DWORD dwNewDrive)
+fn	SetMonitorRedGreenOrBlueGain	dll=dxva2 x86=12	_BOOL __stdcall SetMonitorRedGreenOrBlueGain(HANDLE hMonitor, MC_GAIN_TYPE gtGainType, DWORD dwNewGain)
+fn	DegaussMonitor	dll=dxva2 x86=4	_BOOL __stdcall DegaussMonitor(HANDLE hMonitor)
+fn	GetMonitorDisplayAreaSize	dll=dxva2 x86=20	_BOOL __stdcall GetMonitorDisplayAreaSize(HANDLE hMonitor, MC_SIZE_TYPE stSizeType, _Out_ LPDWORD pdwMinimumWidthOrHeight, _Out_ LPDWORD pdwCurrentWidthOrHeight, _Out_ LPDWORD pdwMaximumWidthOrHeight)
+fn	GetMonitorDisplayAreaPosition	dll=dxva2 x86=20	_BOOL __stdcall GetMonitorDisplayAreaPosition(HANDLE hMonitor, MC_POSITION_TYPE ptPositionType, _Out_ LPDWORD pdwMinimumPosition, _Out_ LPDWORD pdwCurrentPosition, _Out_ LPDWORD pdwMaximumPosition)
+fn	SetMonitorDisplayAreaSize	dll=dxva2 x86=12	_BOOL __stdcall SetMonitorDisplayAreaSize(HANDLE hMonitor, MC_SIZE_TYPE stSizeType, DWORD dwNewDisplayAreaWidthOrHeight)
+fn	SetMonitorDisplayAreaPosition	dll=dxva2 x86=12	_BOOL __stdcall SetMonitorDisplayAreaPosition(HANDLE hMonitor, MC_POSITION_TYPE ptPositionType, DWORD dwNewPosition)
+fn	RestoreMonitorFactoryColorDefaults	dll=dxva2 x86=4	_BOOL __stdcall RestoreMonitorFactoryColorDefaults(HANDLE hMonitor)
+fn	RestoreMonitorFactoryDefaults	dll=dxva2 x86=4	_BOOL __stdcall RestoreMonitorFactoryDefaults(HANDLE hMonitor)
+type	MC_DISPLAY_TECHNOLOGY_TYPE,LPMC_DISPLAY_TECHNOLOGY_TYPE		typedef enum _MC_DISPLAY_TECHNOLOGY_TYPE { MC_SHADOW_MASK_CATHODE_RAY_TUBE, MC_APERTURE_GRILL_CATHODE_RAY_TUBE, MC_THIN_FILM_TRANSISTOR, MC_LIQUID_CRYSTAL_ON_SILICON, MC_PLASMA, MC_ORGANIC_LIGHT_EMITTING_DIODE, MC_ELECTROLUMINESCENT, MC_MICROELECTROMECHANICAL, MC_FIELD_EMISSION_DEVICE } MC_DISPLAY_TECHNOLOGY_TYPE, *LPMC_DISPLAY_TECHNOLOGY_TYPE
+type	MC_DRIVE_TYPE		typedef enum _MC_DRIVE_TYPE { MC_RED_DRIVE, MC_GREEN_DRIVE, MC_BLUE_DRIVE } MC_DRIVE_TYPE
+type	MC_GAIN_TYPE		typedef enum _MC_GAIN_TYPE { MC_RED_GAIN, MC_GREEN_GAIN, MC_BLUE_GAIN } MC_GAIN_TYPE
+type	MC_POSITION_TYPE		typedef enum _MC_POSITION_TYPE { MC_HORIZONTAL_POSITION, MC_VERTICAL_POSITION } MC_POSITION_TYPE
+type	MC_SIZE_TYPE		typedef enum _MC_SIZE_TYPE { MC_WIDTH, MC_HEIGHT } MC_SIZE_TYPE
+type	MC_COLOR_TEMPERATURE,LPMC_COLOR_TEMPERATURE		typedef enum _MC_COLOR_TEMPERATURE { MC_COLOR_TEMPERATURE_UNKNOWN, MC_COLOR_TEMPERATURE_4000K, MC_COLOR_TEMPERATURE_5000K, MC_COLOR_TEMPERATURE_6500K, MC_COLOR_TEMPERATURE_7500K, MC_COLOR_TEMPERATURE_8200K, MC_COLOR_TEMPERATURE_9300K, MC_COLOR_TEMPERATURE_10000K, MC_COLOR_TEMPERATURE_11500K } MC_COLOR_TEMPERATURE, *LPMC_COLOR_TEMPERATURE
+const	MC_CAPS_NONE	0
+const	MC_CAPS_MONITOR_TECHNOLOGY_TYPE	1
+const	MC_CAPS_BRIGHTNESS	2
+const	MC_CAPS_CONTRAST	4
+const	MC_CAPS_COLOR_TEMPERATURE	8
+const	MC_CAPS_RED_GREEN_BLUE_GAIN	16
+const	MC_CAPS_RED_GREEN_BLUE_DRIVE	32
+const	MC_CAPS_DEGAUSS	64
+const	MC_CAPS_DISPLAY_AREA_POSITION	128
+const	MC_CAPS_DISPLAY_AREA_SIZE	256
+const	MC_CAPS_RESTORE_FACTORY_DEFAULTS	1024
+const	MC_CAPS_RESTORE_FACTORY_COLOR_DEFAULTS	2048
+const	MC_RESTORE_FACTORY_DEFAULTS_ENABLES_MONITOR_SETTINGS	4096
+const	MC_SUPPORTED_COLOR_TEMPERATURE_NONE	0
+const	MC_SUPPORTED_COLOR_TEMPERATURE_4000K	1
+const	MC_SUPPORTED_COLOR_TEMPERATURE_5000K	2
+const	MC_SUPPORTED_COLOR_TEMPERATURE_6500K	4
+const	MC_SUPPORTED_COLOR_TEMPERATURE_7500K	8
+const	MC_SUPPORTED_COLOR_TEMPERATURE_8200K	16
+const	MC_SUPPORTED_COLOR_TEMPERATURE_9300K	32
+const	MC_SUPPORTED_COLOR_TEMPERATURE_10000K	64
+const	MC_SUPPORTED_COLOR_TEMPERATURE_11500K	128
+const	MC_SHADOW_MASK_CATHODE_RAY_TUBE	0
+const	MC_APERTURE_GRILL_CATHODE_RAY_TUBE	1
+const	MC_THIN_FILM_TRANSISTOR	2
+const	MC_LIQUID_CRYSTAL_ON_SILICON	3
+const	MC_PLASMA	4
+const	MC_ORGANIC_LIGHT_EMITTING_DIODE	5
+const	MC_ELECTROLUMINESCENT	6
+const	MC_MICROELECTROMECHANICAL	7
+const	MC_FIELD_EMISSION_DEVICE	8
+const	MC_RED_DRIVE	0
+const	MC_GREEN_DRIVE	1
+const	MC_BLUE_DRIVE	2
+const	MC_RED_GAIN	0
+const	MC_GREEN_GAIN	1
+const	MC_BLUE_GAIN	2
+const	MC_HORIZONTAL_POSITION	0
+const	MC_VERTICAL_POSITION	1
+const	MC_WIDTH	0
+const	MC_HEIGHT	1
+const	MC_COLOR_TEMPERATURE_UNKNOWN	0
+const	MC_COLOR_TEMPERATURE_4000K	1
+const	MC_COLOR_TEMPERATURE_5000K	2
+const	MC_COLOR_TEMPERATURE_6500K	3
+const	MC_COLOR_TEMPERATURE_7500K	4
+const	MC_COLOR_TEMPERATURE_8200K	5
+const	MC_COLOR_TEMPERATURE_9300K	6
+const	MC_COLOR_TEMPERATURE_10000K	7
+const	MC_COLOR_TEMPERATURE_11500K	8

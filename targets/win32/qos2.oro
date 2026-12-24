@@ -1,0 +1,53 @@
+// qos2.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/qos2.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/qos2 {
+    use windows/minwindef
+    use windows/winnt
+    use windows/winsock2
+    use windows/ws2def
+    pub set QOS_FLOWID = 0..2^32-1
+    pub set QOS_NOTIFY_FLOW = -2^31..2^31-1
+    pub set QOS_QUERY_FLOW = -2^31..2^31-1
+    pub set QOS_SET_FLOW = -2^31..2^31-1
+    pub set QOS_TRAFFIC_TYPE = -2^31..2^31-1
+    pub set QOS_VERSION = record { MajorVersion ∈ minwindef.USHORT, MinorVersion ∈ minwindef.USHORT }
+    repr QOS_VERSION c(MajorVersion, MinorVersion)
+    pub fn QOSCreateHandle(Version ∈ QOS_VERSION) (QOSHandle ∈ Option(winnt.HANDLE), r ∈ minwindef.BOOL) { host expr call QOSCreateHandle(&Version, &QOSHandle) stdcall lib "qwave" }
+    pub fn QOSCloseHandle(QOSHandle ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call QOSCloseHandle stdcall lib "qwave" }
+    pub fn QOSStartTrackingClient(QOSHandle ∈ winnt.HANDLE, DestAddr ∈ ws2def.SOCKADDR, Flags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where Flags == 0 { host expr call QOSStartTrackingClient(QOSHandle, &DestAddr, Flags) stdcall lib "qwave" }
+    pub fn QOSStopTrackingClient(QOSHandle ∈ winnt.HANDLE, DestAddr ∈ ws2def.SOCKADDR, Flags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where Flags == 0 { host expr call QOSStopTrackingClient(QOSHandle, &DestAddr, Flags) stdcall lib "qwave" }
+    pub fn QOSEnumerateFlows(QOSHandle ∈ winnt.HANDLE, Size ∈ minwindef.ULONG inout, Buffer ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where Size <= len(Buffer) { host expr call QOSEnumerateFlows(QOSHandle, &Size, Buffer) stdcall lib "qwave" }
+    pub fn QOSAddSocketToFlow(QOSHandle ∈ winnt.HANDLE, Socket ∈ winsock2.SOCKET, DestAddr ∈ Option(ptr), TrafficType ∈ QOS_TRAFFIC_TYPE, Flags ∈ minwindef.DWORD, FlowId ∈ minwindef.ULONG inout) (r ∈ minwindef.BOOL) { host expr call QOSAddSocketToFlow(QOSHandle, Socket, DestAddr, TrafficType, Flags, &FlowId) stdcall lib "qwave" }
+    pub fn QOSAddSocketToFlow_DestAddr(QOSHandle ∈ winnt.HANDLE, Socket ∈ winsock2.SOCKET, DestAddr ∈ ws2def.SOCKADDR, TrafficType ∈ QOS_TRAFFIC_TYPE, Flags ∈ minwindef.DWORD, FlowId ∈ minwindef.ULONG inout) (r ∈ minwindef.BOOL) { host expr call QOSAddSocketToFlow(QOSHandle, Socket, &DestAddr, TrafficType, Flags, &FlowId) stdcall lib "qwave" }
+    pub fn QOSRemoveSocketFromFlow(QOSHandle ∈ winnt.HANDLE, Socket ∈ winsock2.SOCKET, FlowId ∈ QOS_FLOWID, Flags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where Flags == 0 { host expr call QOSRemoveSocketFromFlow stdcall lib "qwave" }
+    pub fn QOSSetFlow(QOSHandle ∈ winnt.HANDLE, FlowId ∈ QOS_FLOWID, Operation ∈ QOS_SET_FLOW, Buffer ∈ Array(0..255), Flags ∈ minwindef.DWORD, Overlapped ∈ Option(ptr)) (r ∈ minwindef.BOOL) where len(Buffer) <= 2^32-1 && Flags == 0 ensure Buffer' == Buffer { host expr call QOSSetFlow(QOSHandle, FlowId, Operation, len(Buffer), Buffer, Flags, Overlapped) stdcall lib "qwave" }
+    pub fn QOSQueryFlow(QOSHandle ∈ winnt.HANDLE, FlowId ∈ QOS_FLOWID, Operation ∈ QOS_QUERY_FLOW, Size ∈ minwindef.ULONG inout, Buffer ∈ Array(0..255) inout, Flags ∈ minwindef.DWORD, Overlapped ∈ Option(ptr)) (r ∈ minwindef.BOOL) where Size <= len(Buffer) { host expr call QOSQueryFlow(QOSHandle, FlowId, Operation, &Size, Buffer, Flags, Overlapped) stdcall lib "qwave" }
+    pub fn QOSNotifyFlow(QOSHandle ∈ winnt.HANDLE, FlowId ∈ QOS_FLOWID, Operation ∈ QOS_NOTIFY_FLOW, Size ∈ minwindef.ULONG inout, Buffer ∈ Array(0..255) inout, Flags ∈ minwindef.DWORD, Overlapped ∈ Option(ptr)) (r ∈ minwindef.BOOL) where Size <= len(Buffer) && Flags == 0 { host expr call QOSNotifyFlow(QOSHandle, FlowId, Operation, &Size, Buffer, Flags, Overlapped) stdcall lib "qwave" }
+    pub QOS_OUTGOING_DEFAULT_MINIMUM_BANDWIDTH = 4294967295
+    pub QOS_QUERYFLOW_FRESH = 1
+    pub QOS_NON_ADAPTIVE_FLOW = 2
+    pub QOSTrafficTypeBestEffort = 0
+    pub QOSTrafficTypeBackground = 1
+    pub QOSTrafficTypeExcellentEffort = 2
+    pub QOSTrafficTypeAudioVideo = 3
+    pub QOSTrafficTypeVoice = 4
+    pub QOSTrafficTypeControl = 5
+    pub QOSSetTrafficType = 0
+    pub QOSSetOutgoingRate = 1
+    pub QOSSetOutgoingDSCPValue = 2
+    pub QOSFlowRateNotApplicable = 0
+    pub QOSFlowRateContentChange = 1
+    pub QOSFlowRateCongestion = 2
+    pub QOSFlowRateHigherContentEncoding = 3
+    pub QOSFlowRateUserCaused = 4
+    pub QOSShapeOnly = 0
+    pub QOSShapeAndMark = 1
+    pub QOSUseNonConformantMarkings = 2
+    pub QOSQueryFlowFundamentals = 0
+    pub QOSQueryPacketPriority = 1
+    pub QOSQueryOutgoingRate = 2
+    pub QOSNotifyCongested = 0
+    pub QOSNotifyUncongested = 1
+    pub QOSNotifyAvailable = 2
+}
+// left out, Overlapped: its OVERLAPPED is the host's until later, and SAL does not say until when: QOSCancel

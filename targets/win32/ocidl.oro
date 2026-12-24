@@ -1,0 +1,9 @@
+// ocidl.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/ocidl.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/ocidl {
+    use windows/minwindef
+    pub set OLE_COLOR = 0..2^32-1
+}
+// left out, a count written SAL_name: HPALETTE_UserMarshal, HPALETTE_UserUnmarshal, HRGN_UserMarshal, HRGN_UserUnmarshal
+// left out, a handle of the program's written again through a pointer: HPALETTE_UserFree, HPALETTE_UserSize, HRGN_UserFree, HRGN_UserSize
+// left out, only x86_64 has it, and a module here is of both: HPALETTE_UserFree64, HPALETTE_UserMarshal64, HPALETTE_UserSize64, HPALETTE_UserUnmarshal64, HRGN_UserFree64, HRGN_UserMarshal64, HRGN_UserSize64, HRGN_UserUnmarshal64

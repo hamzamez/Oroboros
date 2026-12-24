@@ -1,0 +1,482 @@
+fn	HttpInitialize	dll=httpapi x86=12	__declspec(dllimport) ULONG __stdcall HttpInitialize(HTTPAPI_VERSION Version, ULONG Flags, _Reserved_ PVOID pReserved)
+fn	HttpTerminate	dll=httpapi x86=8	__declspec(dllimport) ULONG __stdcall HttpTerminate(ULONG Flags, _Reserved_ PVOID pReserved)
+fn	HttpCreateHttpHandle	dll=httpapi x86=8	__declspec(dllimport) ULONG __stdcall HttpCreateHttpHandle(PHANDLE RequestQueueHandle, _Reserved_ ULONG Reserved)
+fn	HttpCreateRequestQueue	dll=httpapi x86=20	__declspec(dllimport) ULONG __stdcall HttpCreateRequestQueue(HTTPAPI_VERSION Version, PCWSTR Name, PSECURITY_ATTRIBUTES SecurityAttributes, ULONG Flags, PHANDLE RequestQueueHandle)
+fn	HttpCloseRequestQueue	dll=httpapi x86=4	__declspec(dllimport) ULONG __stdcall HttpCloseRequestQueue(HANDLE RequestQueueHandle)
+fn	HttpSetRequestQueueProperty	dll=httpapi x86=24	__declspec(dllimport) ULONG __stdcall HttpSetRequestQueueProperty(_In_ HANDLE RequestQueueHandle, _In_ HTTP_SERVER_PROPERTY Property, _In_reads_bytes_(PropertyInformationLength) PVOID PropertyInformation, _In_ ULONG PropertyInformationLength, _Reserved_ ULONG Reserved1, _Reserved_ PVOID Reserved2)
+fn	HttpQueryRequestQueueProperty	dll=httpapi x86=28	__declspec(dllimport) ULONG __stdcall HttpQueryRequestQueueProperty(_In_ HANDLE RequestQueueHandle, _In_ HTTP_SERVER_PROPERTY Property, _Out_writes_bytes_to_opt_(PropertyInformationLength, *ReturnLength) PVOID PropertyInformation, _In_ ULONG PropertyInformationLength, _Reserved_ ULONG Reserved1, _Out_opt_ PULONG ReturnLength, _Reserved_ PVOID Reserved2)
+fn	HttpSetRequestProperty	dll=httpapi x86=28	__declspec(dllimport) ULONG __stdcall HttpSetRequestProperty(_In_ HANDLE RequestQueueHandle, _In_ HTTP_OPAQUE_ID Id, _In_ HTTP_REQUEST_PROPERTY PropertyId, _In_reads_bytes_opt_(InputPropertySize) PVOID Input, _In_ ULONG InputPropertySize, _In_ LPOVERLAPPED Overlapped)
+fn	HttpQueryRequestProperty	dll=httpapi x86=40	__declspec(dllimport) ULONG __stdcall HttpQueryRequestProperty(_In_ HANDLE RequestQueueHandle, _In_ HTTP_OPAQUE_ID Id, _In_ HTTP_REQUEST_PROPERTY PropertyId, _In_reads_bytes_opt_(QualifierSize) const void *Qualifier, _In_ ULONG QualifierSize, _Out_writes_bytes_to_opt_(OutputBufferSize, *BytesReturned) PVOID Output, _In_ ULONG OutputBufferSize, _Out_opt_ PULONG BytesReturned, _In_opt_ LPOVERLAPPED Overlapped)
+fn	HttpShutdownRequestQueue	dll=httpapi x86=4	__declspec(dllimport) ULONG __stdcall HttpShutdownRequestQueue(HANDLE RequestQueueHandle)
+fn	HttpReceiveClientCertificate	dll=httpapi x86=32	__declspec(dllimport) ULONG __stdcall HttpReceiveClientCertificate(HANDLE RequestQueueHandle, HTTP_CONNECTION_ID ConnectionId, ULONG Flags, _Out_writes_bytes_to_(SslClientCertInfoSize, *BytesReceived) PHTTP_SSL_CLIENT_CERT_INFO SslClientCertInfo, ULONG SslClientCertInfoSize, _Out_opt_ PULONG BytesReceived, LPOVERLAPPED Overlapped)
+fn	HttpCreateServerSession	dll=httpapi x86=12	__declspec(dllimport) ULONG __stdcall HttpCreateServerSession(HTTPAPI_VERSION Version, PHTTP_SERVER_SESSION_ID ServerSessionId, _Reserved_ ULONG Reserved)
+fn	HttpCloseServerSession	dll=httpapi x86=8	__declspec(dllimport) ULONG __stdcall HttpCloseServerSession(HTTP_SERVER_SESSION_ID ServerSessionId)
+fn	HttpQueryServerSessionProperty	dll=httpapi x86=24	__declspec(dllimport) _Success_(return == 0L) ULONG __stdcall HttpQueryServerSessionProperty(HTTP_SERVER_SESSION_ID ServerSessionId, HTTP_SERVER_PROPERTY Property, _Out_writes_bytes_to_opt_(PropertyInformationLength, *ReturnLength) PVOID PropertyInformation, ULONG PropertyInformationLength, _Out_opt_ PULONG ReturnLength)
+fn	HttpSetServerSessionProperty	dll=httpapi x86=20	__declspec(dllimport) ULONG __stdcall HttpSetServerSessionProperty(HTTP_SERVER_SESSION_ID ServerSessionId, HTTP_SERVER_PROPERTY Property, _In_reads_bytes_(PropertyInformationLength) PVOID PropertyInformation, ULONG PropertyInformationLength)
+fn	HttpAddUrl	dll=httpapi x86=12	__declspec(dllimport) ULONG __stdcall HttpAddUrl(HANDLE RequestQueueHandle, PCWSTR FullyQualifiedUrl, _Reserved_ PVOID Reserved)
+fn	HttpRemoveUrl	dll=httpapi x86=8	__declspec(dllimport) ULONG __stdcall HttpRemoveUrl(HANDLE RequestQueueHandle, PCWSTR FullyQualifiedUrl)
+fn	HttpCreateUrlGroup	dll=httpapi x86=16	__declspec(dllimport) ULONG __stdcall HttpCreateUrlGroup(HTTP_SERVER_SESSION_ID ServerSessionId, PHTTP_URL_GROUP_ID pUrlGroupId, _Reserved_ ULONG Reserved)
+fn	HttpCloseUrlGroup	dll=httpapi x86=8	__declspec(dllimport) ULONG __stdcall HttpCloseUrlGroup(HTTP_URL_GROUP_ID UrlGroupId)
+fn	HttpAddUrlToUrlGroup	dll=httpapi x86=24	__declspec(dllimport) ULONG __stdcall HttpAddUrlToUrlGroup(HTTP_URL_GROUP_ID UrlGroupId, PCWSTR pFullyQualifiedUrl, HTTP_URL_CONTEXT UrlContext, _Reserved_ ULONG Reserved)
+fn	HttpRemoveUrlFromUrlGroup	dll=httpapi x86=16	__declspec(dllimport) ULONG __stdcall HttpRemoveUrlFromUrlGroup(HTTP_URL_GROUP_ID UrlGroupId, PCWSTR pFullyQualifiedUrl, ULONG Flags)
+fn	HttpSetUrlGroupProperty	dll=httpapi x86=20	__declspec(dllimport) ULONG __stdcall HttpSetUrlGroupProperty(HTTP_URL_GROUP_ID UrlGroupId, HTTP_SERVER_PROPERTY Property, _In_reads_bytes_(PropertyInformationLength) PVOID PropertyInformation, ULONG PropertyInformationLength)
+fn	HttpQueryUrlGroupProperty	dll=httpapi x86=24	__declspec(dllimport) _Success_(return == 0L) ULONG __stdcall HttpQueryUrlGroupProperty(HTTP_URL_GROUP_ID UrlGroupId, HTTP_SERVER_PROPERTY Property, _Out_writes_bytes_to_opt_(PropertyInformationLength, *ReturnLength) PVOID PropertyInformation, ULONG PropertyInformationLength, _Out_opt_ PULONG ReturnLength)
+fn	HttpPrepareUrl	dll=httpapi x86=16	__declspec(dllimport) ULONG __stdcall HttpPrepareUrl(_Reserved_ PVOID Reserved, _Reserved_ ULONG Flags, _In_ PCWSTR Url, PWSTR *PreparedUrl)
+fn	HttpReceiveHttpRequest	dll=httpapi x86=32	__declspec(dllimport) ULONG __stdcall HttpReceiveHttpRequest(HANDLE RequestQueueHandle, HTTP_REQUEST_ID RequestId, ULONG Flags, _Out_writes_bytes_to_(RequestBufferLength, *BytesReturned) PHTTP_REQUEST RequestBuffer, ULONG RequestBufferLength, _Out_opt_ PULONG BytesReturned, LPOVERLAPPED Overlapped)
+fn	HttpReceiveRequestEntityBody	dll=httpapi x86=32	__declspec(dllimport) ULONG __stdcall HttpReceiveRequestEntityBody(HANDLE RequestQueueHandle, HTTP_REQUEST_ID RequestId, ULONG Flags, _Out_writes_bytes_to_(EntityBufferLength, *BytesReturned) PVOID EntityBuffer, ULONG EntityBufferLength, _Out_opt_ PULONG BytesReturned, LPOVERLAPPED Overlapped)
+fn	HttpSendHttpResponse	dll=httpapi x86=44	__declspec(dllimport) ULONG __stdcall HttpSendHttpResponse(HANDLE RequestQueueHandle, HTTP_REQUEST_ID RequestId, ULONG Flags, PHTTP_RESPONSE HttpResponse, PHTTP_CACHE_POLICY CachePolicy, PULONG BytesSent, _Reserved_ PVOID Reserved1, _Reserved_ ULONG Reserved2, LPOVERLAPPED Overlapped, PHTTP_LOG_DATA LogData)
+fn	HttpSendResponseEntityBody	dll=httpapi x86=44	__declspec(dllimport) ULONG __stdcall HttpSendResponseEntityBody(HANDLE RequestQueueHandle, HTTP_REQUEST_ID RequestId, ULONG Flags, USHORT EntityChunkCount, _In_reads_opt_(EntityChunkCount) PHTTP_DATA_CHUNK EntityChunks, PULONG BytesSent, _Reserved_ PVOID Reserved1, _Reserved_ ULONG Reserved2, LPOVERLAPPED Overlapped, PHTTP_LOG_DATA LogData)
+fn	HttpDeclarePush	dll=httpapi x86=28	__declspec(dllimport) ULONG __stdcall HttpDeclarePush(_In_ HANDLE RequestQueueHandle, _In_ HTTP_REQUEST_ID RequestId, _In_ HTTP_VERB Verb, _In_ PCWSTR Path, _In_opt_ PCSTR Query, _In_opt_ PHTTP_REQUEST_HEADERS Headers)
+fn	HttpWaitForDisconnect	dll=httpapi x86=16	__declspec(dllimport) ULONG __stdcall HttpWaitForDisconnect(HANDLE RequestQueueHandle, HTTP_CONNECTION_ID ConnectionId, LPOVERLAPPED Overlapped)
+fn	HttpWaitForDisconnectEx	dll=httpapi x86=20	__declspec(dllimport) ULONG __stdcall HttpWaitForDisconnectEx(HANDLE RequestQueueHandle, HTTP_CONNECTION_ID ConnectionId, _Reserved_ ULONG Reserved, LPOVERLAPPED Overlapped)
+fn	HttpCancelHttpRequest	dll=httpapi x86=16	__declspec(dllimport) ULONG __stdcall HttpCancelHttpRequest(HANDLE RequestQueueHandle, HTTP_REQUEST_ID RequestId, LPOVERLAPPED Overlapped)
+fn	HttpWaitForDemandStart	dll=httpapi x86=8	__declspec(dllimport) ULONG __stdcall HttpWaitForDemandStart(HANDLE RequestQueueHandle, LPOVERLAPPED Overlapped)
+fn	HttpIsFeatureSupported	dll=httpapi x86=4	BOOL __stdcall HttpIsFeatureSupported(_In_ HTTP_FEATURE_ID FeatureId)
+fn	HttpDelegateRequestEx	dll=httpapi x86=32	__declspec(dllimport) ULONG __stdcall HttpDelegateRequestEx(_In_ HANDLE RequestQueueHandle, _In_ HANDLE DelegateQueueHandle, _In_ HTTP_REQUEST_ID RequestId, _In_ HTTP_URL_GROUP_ID DelegateUrlGroupId, _In_ ULONG PropertyInfoSetSize, _In_ PHTTP_DELEGATE_REQUEST_PROPERTY_INFO PropertyInfoSet)
+fn	HttpFindUrlGroupId	dll=httpapi x86=12	__declspec(dllimport) ULONG __stdcall HttpFindUrlGroupId(_In_ PCWSTR FullyQualifiedUrl, _In_ HANDLE RequestQueueHandle, _Out_ PHTTP_URL_GROUP_ID UrlGroupId)
+fn	HttpFlushResponseCache	dll=httpapi x86=16	__declspec(dllimport) ULONG __stdcall HttpFlushResponseCache(HANDLE RequestQueueHandle, PCWSTR UrlPrefix, ULONG Flags, LPOVERLAPPED Overlapped)
+fn	HttpAddFragmentToCache	dll=httpapi x86=20	__declspec(dllimport) ULONG __stdcall HttpAddFragmentToCache(HANDLE RequestQueueHandle, PCWSTR UrlPrefix, PHTTP_DATA_CHUNK DataChunk, PHTTP_CACHE_POLICY CachePolicy, LPOVERLAPPED Overlapped)
+fn	HttpReadFragmentFromCache	dll=httpapi x86=28	__declspec(dllimport) ULONG __stdcall HttpReadFragmentFromCache(HANDLE RequestQueueHandle, PCWSTR UrlPrefix, PHTTP_BYTE_RANGE ByteRange, _Out_writes_bytes_to_(BufferLength, *BytesRead) PVOID Buffer, ULONG BufferLength, _Out_opt_ PULONG BytesRead, LPOVERLAPPED Overlapped)
+fn	HttpSetServiceConfiguration	dll=httpapi x86=20	__declspec(dllimport) ULONG __stdcall HttpSetServiceConfiguration(_Reserved_ HANDLE ServiceHandle, _In_ HTTP_SERVICE_CONFIG_ID ConfigId, _In_reads_bytes_(ConfigInformationLength) PVOID pConfigInformation, _In_ ULONG ConfigInformationLength, _Reserved_ LPOVERLAPPED pOverlapped)
+fn	HttpUpdateServiceConfiguration	dll=httpapi x86=20	__declspec(dllimport) ULONG __stdcall HttpUpdateServiceConfiguration(_Reserved_ HANDLE Handle, _In_ HTTP_SERVICE_CONFIG_ID ConfigId, _In_reads_bytes_(ConfigInfoLength) PVOID ConfigInfo, _In_ ULONG ConfigInfoLength, _Reserved_ LPOVERLAPPED Overlapped)
+fn	HttpDeleteServiceConfiguration	dll=httpapi x86=20	__declspec(dllimport) ULONG __stdcall HttpDeleteServiceConfiguration(_Reserved_ HANDLE ServiceHandle, _In_ HTTP_SERVICE_CONFIG_ID ConfigId, _In_reads_bytes_(ConfigInformationLength) PVOID pConfigInformation, _In_ ULONG ConfigInformationLength, _Reserved_ LPOVERLAPPED pOverlapped)
+fn	HttpQueryServiceConfiguration	dll=httpapi x86=32	__declspec(dllimport) ULONG __stdcall HttpQueryServiceConfiguration(_Reserved_ HANDLE ServiceHandle, _In_ HTTP_SERVICE_CONFIG_ID ConfigId, _In_reads_bytes_opt_(InputLength) PVOID pInput, _In_ ULONG InputLength, _Out_writes_bytes_to_opt_(OutputLength, *pReturnLength) PVOID pOutput, _In_ ULONG OutputLength, _Out_opt_ PULONG pReturnLength, _Reserved_ LPOVERLAPPED pOverlapped)
+fn	HttpGetExtension	dll=httpapi x86=16	ULONG __stdcall HttpGetExtension(HTTPAPI_VERSION Version, ULONG Extension, PVOID Buffer, ULONG BufferSize)
+type	HTTP_SERVER_PROPERTY,PHTTP_SERVER_PROPERTY		typedef enum _HTTP_SERVER_PROPERTY { HttpServerAuthenticationProperty = 0, HttpServerLoggingProperty = 1, HttpServerQosProperty = 2, HttpServerTimeoutsProperty = 3, HttpServerQueueLengthProperty = 4, HttpServerStateProperty = 5, HttpServer503VerbosityProperty = 6, HttpServerBindingProperty = 7, HttpServerExtendedAuthenticationProperty = 8, HttpServerListenEndpointProperty = 9, HttpServerChannelBindProperty = 10, HttpServerProtectionLevelProperty = 11, HttpServerDelegationProperty = 16, HttpServerFastForwardingProperty = 18, HttpServerRequestInfoProperty = 19, } HTTP_SERVER_PROPERTY, *PHTTP_SERVER_PROPERTY
+type	HTTP_OPAQUE_ID,PHTTP_OPAQUE_ID		typedef ULONGLONG HTTP_OPAQUE_ID, *PHTTP_OPAQUE_ID
+type	HTTP_REQUEST_ID,PHTTP_REQUEST_ID		typedef HTTP_OPAQUE_ID HTTP_REQUEST_ID, *PHTTP_REQUEST_ID
+type	HTTP_CONNECTION_ID,PHTTP_CONNECTION_ID		typedef HTTP_OPAQUE_ID HTTP_CONNECTION_ID, *PHTTP_CONNECTION_ID
+type	HTTP_RAW_CONNECTION_ID,PHTTP_RAW_CONNECTION_ID		typedef HTTP_OPAQUE_ID HTTP_RAW_CONNECTION_ID, *PHTTP_RAW_CONNECTION_ID
+type	HTTP_URL_GROUP_ID,PHTTP_URL_GROUP_ID		typedef HTTP_OPAQUE_ID HTTP_URL_GROUP_ID, *PHTTP_URL_GROUP_ID
+type	HTTP_SERVER_SESSION_ID,PHTTP_SERVER_SESSION_ID		typedef HTTP_OPAQUE_ID HTTP_SERVER_SESSION_ID, *PHTTP_SERVER_SESSION_ID
+type	HTTP_BYTE_RANGE,PHTTP_BYTE_RANGE		typedef struct _HTTP_BYTE_RANGE { ULARGE_INTEGER StartingOffset; ULARGE_INTEGER Length; } HTTP_BYTE_RANGE, *PHTTP_BYTE_RANGE
+type	HTTP_VERSION,PHTTP_VERSION		typedef struct _HTTP_VERSION { USHORT MajorVersion; USHORT MinorVersion; } HTTP_VERSION, *PHTTP_VERSION
+type	HTTP_VERB,PHTTP_VERB		typedef enum _HTTP_VERB { HttpVerbUnparsed, HttpVerbUnknown, HttpVerbInvalid, HttpVerbOPTIONS, HttpVerbGET, HttpVerbHEAD, HttpVerbPOST, HttpVerbPUT, HttpVerbDELETE, HttpVerbTRACE, HttpVerbCONNECT, HttpVerbTRACK, HttpVerbMOVE, HttpVerbCOPY, HttpVerbPROPFIND, HttpVerbPROPPATCH, HttpVerbMKCOL, HttpVerbLOCK, HttpVerbUNLOCK, HttpVerbSEARCH, HttpVerbMaximum } HTTP_VERB, *PHTTP_VERB
+type	HTTP_KNOWN_HEADER,PHTTP_KNOWN_HEADER		typedef struct _HTTP_KNOWN_HEADER { USHORT RawValueLength; PCSTR pRawValue; } HTTP_KNOWN_HEADER, *PHTTP_KNOWN_HEADER
+type	HTTP_UNKNOWN_HEADER,PHTTP_UNKNOWN_HEADER		typedef struct _HTTP_UNKNOWN_HEADER { USHORT NameLength; USHORT RawValueLength; PCSTR pName; PCSTR pRawValue; } HTTP_UNKNOWN_HEADER, *PHTTP_UNKNOWN_HEADER
+type	HTTP_LOG_DATA_TYPE,PHTTP_LOG_DATA_TYPE		typedef enum _HTTP_LOG_DATA_TYPE { HttpLogDataTypeFields = 0 } HTTP_LOG_DATA_TYPE, *PHTTP_LOG_DATA_TYPE
+type	HTTP_LOG_DATA,PHTTP_LOG_DATA		typedef struct _HTTP_LOG_DATA { HTTP_LOG_DATA_TYPE Type; } HTTP_LOG_DATA, *PHTTP_LOG_DATA
+type	HTTP_WINHTTP_FAST_FORWARDING_DATA,PHTTP_WINHTTP_FAST_FORWARDING_DATA		typedef struct _HTTP_WINHTTP_FAST_FORWARDING_DATA { UCHAR Reserved[16]; } HTTP_WINHTTP_FAST_FORWARDING_DATA, *PHTTP_WINHTTP_FAST_FORWARDING_DATA
+type	HTTP_DATA_CHUNK_TYPE,PHTTP_DATA_CHUNK_TYPE		typedef enum _HTTP_DATA_CHUNK_TYPE { HttpDataChunkFromMemory, HttpDataChunkFromFileHandle, HttpDataChunkFromFragmentCache, HttpDataChunkFromFragmentCacheEx, HttpDataChunkTrailers, HttpDataChunkFromWinHttpFastForwarding, HttpDataChunkMaximum } HTTP_DATA_CHUNK_TYPE, *PHTTP_DATA_CHUNK_TYPE
+type	HTTP_DATA_CHUNK,PHTTP_DATA_CHUNK		typedef struct _HTTP_DATA_CHUNK { HTTP_DATA_CHUNK_TYPE DataChunkType; union { struct { PVOID pBuffer; ULONG BufferLength; } FromMemory; struct { HTTP_BYTE_RANGE ByteRange; HANDLE FileHandle; } FromFileHandle; struct { USHORT FragmentNameLength; PCWSTR pFragmentName; } FromFragmentCache; struct { HTTP_BYTE_RANGE ByteRange; PCWSTR pFragmentName; } FromFragmentCacheEx; struct { USHORT TrailerCount; PHTTP_UNKNOWN_HEADER pTrailers; } Trailers; struct { HTTP_WINHTTP_FAST_FORWARDING_DATA WhFastForwardingData; } FromWinHttpFastForwarding; }; } HTTP_DATA_CHUNK, *PHTTP_DATA_CHUNK
+type	HTTP_REQUEST_HEADERS,PHTTP_REQUEST_HEADERS		typedef struct _HTTP_REQUEST_HEADERS { USHORT UnknownHeaderCount; PHTTP_UNKNOWN_HEADER pUnknownHeaders; USHORT TrailerCount; PHTTP_UNKNOWN_HEADER pTrailers; HTTP_KNOWN_HEADER KnownHeaders[HttpHeaderRequestMaximum]; } HTTP_REQUEST_HEADERS, *PHTTP_REQUEST_HEADERS
+type	HTTP_RESPONSE_HEADERS,PHTTP_RESPONSE_HEADERS		typedef struct _HTTP_RESPONSE_HEADERS { USHORT UnknownHeaderCount; PHTTP_UNKNOWN_HEADER pUnknownHeaders; USHORT TrailerCount; PHTTP_UNKNOWN_HEADER pTrailers; HTTP_KNOWN_HEADER KnownHeaders[HttpHeaderResponseMaximum]; } HTTP_RESPONSE_HEADERS, *PHTTP_RESPONSE_HEADERS
+type	HTTP_DELEGATE_REQUEST_PROPERTY_ID,PHTTP_DELEGATE_REQUEST_PROPERTY_ID		typedef enum _HTTP_DELEGATE_REQUEST_PROPERTY_ID { DelegateRequestReservedProperty, DelegateRequestDelegateUrlProperty, } HTTP_DELEGATE_REQUEST_PROPERTY_ID, *PHTTP_DELEGATE_REQUEST_PROPERTY_ID
+type	HTTP_DELEGATE_REQUEST_PROPERTY_INFO,PHTTP_DELEGATE_REQUEST_PROPERTY_INFO		typedef struct _HTTP_DELEGATE_REQUEST_PROPERTY_INFO { HTTP_DELEGATE_REQUEST_PROPERTY_ID PropertyId; ULONG PropertyInfoLength; PVOID PropertyInfo; } HTTP_DELEGATE_REQUEST_PROPERTY_INFO, *PHTTP_DELEGATE_REQUEST_PROPERTY_INFO
+type	HTTP_TRANSPORT_ADDRESS,PHTTP_TRANSPORT_ADDRESS		typedef struct _HTTP_TRANSPORT_ADDRESS { PSOCKADDR pRemoteAddress; PSOCKADDR pLocalAddress; } HTTP_TRANSPORT_ADDRESS, *PHTTP_TRANSPORT_ADDRESS
+type	HTTP_COOKED_URL,PHTTP_COOKED_URL		typedef struct _HTTP_COOKED_URL { USHORT FullUrlLength; USHORT HostLength; USHORT AbsPathLength; USHORT QueryStringLength; PCWSTR pFullUrl; PCWSTR pHost; PCWSTR pAbsPath; PCWSTR pQueryString; } HTTP_COOKED_URL, *PHTTP_COOKED_URL
+type	HTTP_URL_CONTEXT		typedef ULONGLONG HTTP_URL_CONTEXT
+type	HTTP_SSL_CLIENT_CERT_INFO,PHTTP_SSL_CLIENT_CERT_INFO		typedef struct _HTTP_SSL_CLIENT_CERT_INFO { ULONG CertFlags; ULONG CertEncodedSize; PUCHAR pCertEncoded; HANDLE Token; BOOLEAN CertDeniedByMapper; } HTTP_SSL_CLIENT_CERT_INFO, *PHTTP_SSL_CLIENT_CERT_INFO
+type	HTTP_SSL_INFO,PHTTP_SSL_INFO		typedef struct _HTTP_SSL_INFO { USHORT ServerCertKeySize; USHORT ConnectionKeySize; ULONG ServerCertIssuerSize; ULONG ServerCertSubjectSize; PCSTR pServerCertIssuer; PCSTR pServerCertSubject; PHTTP_SSL_CLIENT_CERT_INFO pClientCertInfo; ULONG SslClientCertNegotiated; } HTTP_SSL_INFO, *PHTTP_SSL_INFO
+type	HTTP_REQUEST_INFO_TYPE,PHTTP_REQUEST_INFO_TYPE		typedef enum _HTTP_REQUEST_INFO_TYPE { HttpRequestInfoTypeAuth, HttpRequestInfoTypeChannelBind, HttpRequestInfoTypeSslProtocol, HttpRequestInfoTypeSslTokenBindingDraft, HttpRequestInfoTypeSslTokenBinding, HttpRequestInfoTypeRequestTiming, HttpRequestInfoTypeTcpInfoV0, HttpRequestInfoTypeRequestSizing, HttpRequestInfoTypeQuicStats, HttpRequestInfoTypeTcpInfoV1, HttpRequestInfoTypeQuicStatsV2, HttpRequestInfoTypeTcpInfoV2, HttpRequestInfoTypeTransportIdleConnectionTimeout, HttpRequestInfoTypeDscpTag, HttpRequestInfoTypeInitialPacketTtl, } HTTP_REQUEST_INFO_TYPE, *PHTTP_REQUEST_INFO_TYPE
+type	HTTP_REQUEST_INFO,PHTTP_REQUEST_INFO		typedef struct _HTTP_REQUEST_INFO { HTTP_REQUEST_INFO_TYPE InfoType; ULONG InfoLength; PVOID pInfo; } HTTP_REQUEST_INFO, *PHTTP_REQUEST_INFO
+type	HTTP_REQUEST_V1,PHTTP_REQUEST_V1		typedef struct _HTTP_REQUEST_V1 { ULONG Flags; HTTP_CONNECTION_ID ConnectionId; HTTP_REQUEST_ID RequestId; HTTP_URL_CONTEXT UrlContext; HTTP_VERSION Version; HTTP_VERB Verb; USHORT UnknownVerbLength; USHORT RawUrlLength; PCSTR pUnknownVerb; PCSTR pRawUrl; HTTP_COOKED_URL CookedUrl; HTTP_TRANSPORT_ADDRESS Address; HTTP_REQUEST_HEADERS Headers; ULONGLONG BytesReceived; USHORT EntityChunkCount; PHTTP_DATA_CHUNK pEntityChunks; HTTP_RAW_CONNECTION_ID RawConnectionId; PHTTP_SSL_INFO pSslInfo; } HTTP_REQUEST_V1, *PHTTP_REQUEST_V1
+type	HTTP_REQUEST_V2,PHTTP_REQUEST_V2		typedef struct _HTTP_REQUEST_V2 { struct _HTTP_REQUEST_V1; USHORT RequestInfoCount; PHTTP_REQUEST_INFO pRequestInfo; } HTTP_REQUEST_V2, *PHTTP_REQUEST_V2
+type	HTTP_REQUEST		typedef HTTP_REQUEST_V2 HTTP_REQUEST
+type	PHTTP_REQUEST		typedef HTTP_REQUEST *PHTTP_REQUEST
+type	HTTP_RESPONSE_V1,PHTTP_RESPONSE_V1		typedef struct _HTTP_RESPONSE_V1 { ULONG Flags; HTTP_VERSION Version; USHORT StatusCode; USHORT ReasonLength; PCSTR pReason; HTTP_RESPONSE_HEADERS Headers; USHORT EntityChunkCount; PHTTP_DATA_CHUNK pEntityChunks; } HTTP_RESPONSE_V1, *PHTTP_RESPONSE_V1
+type	HTTP_RESPONSE_INFO_TYPE,PHTTP_RESPONSE_INFO_TYPE		typedef enum _HTTP_RESPONSE_INFO_TYPE { HttpResponseInfoTypeMultipleKnownHeaders, HttpResponseInfoTypeAuthenticationProperty, HttpResponseInfoTypeQoSProperty, HttpResponseInfoTypeChannelBind } HTTP_RESPONSE_INFO_TYPE, *PHTTP_RESPONSE_INFO_TYPE
+type	HTTP_RESPONSE_INFO,PHTTP_RESPONSE_INFO		typedef struct _HTTP_RESPONSE_INFO { HTTP_RESPONSE_INFO_TYPE Type; ULONG Length; PVOID pInfo; } HTTP_RESPONSE_INFO, *PHTTP_RESPONSE_INFO
+type	HTTP_RESPONSE_V2,PHTTP_RESPONSE_V2		typedef struct _HTTP_RESPONSE_V2 { struct _HTTP_RESPONSE_V1; USHORT ResponseInfoCount; PHTTP_RESPONSE_INFO pResponseInfo; } HTTP_RESPONSE_V2, *PHTTP_RESPONSE_V2
+type	HTTP_RESPONSE		typedef HTTP_RESPONSE_V2 HTTP_RESPONSE
+type	PHTTP_RESPONSE		typedef HTTP_RESPONSE *PHTTP_RESPONSE
+type	HTTPAPI_VERSION,PHTTPAPI_VERSION		typedef struct _HTTPAPI_VERSION { USHORT HttpApiMajorVersion; USHORT HttpApiMinorVersion; } HTTPAPI_VERSION, *PHTTPAPI_VERSION
+type	HTTP_CACHE_POLICY_TYPE,PHTTP_CACHE_POLICY_TYPE		typedef enum _HTTP_CACHE_POLICY_TYPE { HttpCachePolicyNocache, HttpCachePolicyUserInvalidates, HttpCachePolicyTimeToLive, HttpCachePolicyMaximum } HTTP_CACHE_POLICY_TYPE, *PHTTP_CACHE_POLICY_TYPE
+type	HTTP_CACHE_POLICY,PHTTP_CACHE_POLICY		typedef struct _HTTP_CACHE_POLICY { HTTP_CACHE_POLICY_TYPE Policy; ULONG SecondsToLive; } HTTP_CACHE_POLICY, *PHTTP_CACHE_POLICY
+type	HTTP_SERVICE_CONFIG_ID,PHTTP_SERVICE_CONFIG_ID		typedef enum _HTTP_SERVICE_CONFIG_ID { HttpServiceConfigIPListenList, HttpServiceConfigSSLCertInfo, HttpServiceConfigUrlAclInfo, HttpServiceConfigTimeout, HttpServiceConfigCache, HttpServiceConfigSslSniCertInfo, HttpServiceConfigSslCcsCertInfo, HttpServiceConfigSetting, HttpServiceConfigSslCertInfoEx, HttpServiceConfigSslSniCertInfoEx, HttpServiceConfigSslCcsCertInfoEx, HttpServiceConfigSslScopedCcsCertInfo, HttpServiceConfigSslScopedCcsCertInfoEx, HttpServiceConfigMax } HTTP_SERVICE_CONFIG_ID, *PHTTP_SERVICE_CONFIG_ID
+type	HTTP_REQUEST_PROPERTY,PHTTP_REQUEST_PROPERTY		typedef enum _HTTP_REQUEST_PROPERTY { HttpRequestPropertyIsb, HttpRequestPropertyTcpInfoV0, HttpRequestPropertyQuicStats, HttpRequestPropertyTcpInfoV1, HttpRequestPropertySni, HttpRequestPropertyStreamError, HttpRequestPropertyWskApiTimings, HttpRequestPropertyQuicApiTimings, HttpRequestPropertyQuicStatsV2, HttpRequestPropertyQuicStreamStats, HttpRequestPropertyTcpInfoV2, HttpRequestPropertyTlsClientHello, HttpRequestPropertyTransportIdleConnectionTimeout, HttpRequestPropertyDscpTag, HttpRequestPropertyTlsCipherInfo, } HTTP_REQUEST_PROPERTY, *PHTTP_REQUEST_PROPERTY
+type	HTTP_FEATURE_ID,PHTTP_FEATURE_ID		typedef enum _HTTP_FEATURE_ID { HttpFeatureUnknown = 0, HttpFeatureResponseTrailers = 1, HttpFeatureApiTimings = 2, HttpFeatureDelegateEx = 3, HttpFeatureHttp3 = 4, HttpFeatureTlsSessionTickets = 5, HttpFeatureDisableTlsSessionId = 6, HttpFeatureTlsDualCerts = 7, HttpFeatureAutomaticChunkedEncoding = 8, HttpFeatureDedicatedReqQueueDelegationType = 9, HttpFeatureFastForwardResponse = 10, HttpFeatureCacheTlsClientHello = 11, HttpFeatureIdleConnectionTimeoutRequestProperty = 12, HttpFeatureDisableAiaFlag = 13, HttpFeatureDscp = 14, HttpFeatureQueryCipherInfo = 15, HttpFeatureQueryInitialPacketTtl = 16, HttpFeatureTlsHandshakePerformanceCounters = 17, HttpFeatureLast = 18, HttpFeaturemax = 0xFFFFFFFF, } HTTP_FEATURE_ID, *PHTTP_FEATURE_ID
+const	HTTP_INITIALIZE_SERVER	1
+const	HTTP_INITIALIZE_CONFIG	2
+const	HTTP_DEMAND_CBT	4
+const	HTTP_MAX_SERVER_QUEUE_LENGTH	2147483647
+const	HTTP_MIN_SERVER_QUEUE_LENGTH	1
+const	HTTP_MIN_ALLOWED_BANDWIDTH_THROTTLING_RATE	1024
+const	HTTP_LIMIT_INFINITE	4294967295
+const	HTTP_AUTH_ENABLE_BASIC	1
+const	HTTP_AUTH_ENABLE_DIGEST	2
+const	HTTP_AUTH_ENABLE_NTLM	4
+const	HTTP_AUTH_ENABLE_NEGOTIATE	8
+const	HTTP_AUTH_ENABLE_KERBEROS	16
+const	HTTP_AUTH_ENABLE_ALL	31
+const	HTTP_AUTH_EX_FLAG_ENABLE_KERBEROS_CREDENTIAL_CACHING	1
+const	HTTP_AUTH_EX_FLAG_CAPTURE_CREDENTIAL	2
+const	HTTP_CHANNEL_BIND_PROXY	1
+const	HTTP_CHANNEL_BIND_PROXY_COHOSTING	32
+const	HTTP_CHANNEL_BIND_NO_SERVICE_NAME_CHECK	2
+const	HTTP_CHANNEL_BIND_DOTLESS_SERVICE	4
+const	HTTP_CHANNEL_BIND_SECURE_CHANNEL_TOKEN	8
+const	HTTP_CHANNEL_BIND_CLIENT_SERVICE	16
+const	HTTP_LOG_FIELD_DATE	1
+const	HTTP_LOG_FIELD_TIME	2
+const	HTTP_LOG_FIELD_CLIENT_IP	4
+const	HTTP_LOG_FIELD_USER_NAME	8
+const	HTTP_LOG_FIELD_SITE_NAME	16
+const	HTTP_LOG_FIELD_COMPUTER_NAME	32
+const	HTTP_LOG_FIELD_SERVER_IP	64
+const	HTTP_LOG_FIELD_METHOD	128
+const	HTTP_LOG_FIELD_URI_STEM	256
+const	HTTP_LOG_FIELD_URI_QUERY	512
+const	HTTP_LOG_FIELD_STATUS	1024
+const	HTTP_LOG_FIELD_WIN32_STATUS	2048
+const	HTTP_LOG_FIELD_BYTES_SENT	4096
+const	HTTP_LOG_FIELD_BYTES_RECV	8192
+const	HTTP_LOG_FIELD_TIME_TAKEN	16384
+const	HTTP_LOG_FIELD_SERVER_PORT	32768
+const	HTTP_LOG_FIELD_USER_AGENT	65536
+const	HTTP_LOG_FIELD_COOKIE	131072
+const	HTTP_LOG_FIELD_REFERER	262144
+const	HTTP_LOG_FIELD_VERSION	524288
+const	HTTP_LOG_FIELD_HOST	1048576
+const	HTTP_LOG_FIELD_SUB_STATUS	2097152
+const	HTTP_LOG_FIELD_STREAM_ID	134217728
+const	HTTP_LOG_FIELD_STREAM_ID_EX	268435456
+const	HTTP_LOG_FIELD_TRANSPORT_TYPE	536870912
+const	HTTP_LOG_FIELD_CLIENT_PORT	4194304
+const	HTTP_LOG_FIELD_URI	8388608
+const	HTTP_LOG_FIELD_SITE_ID	16777216
+const	HTTP_LOG_FIELD_REASON	33554432
+const	HTTP_LOG_FIELD_QUEUE_NAME	67108864
+const	HTTP_LOG_FIELD_CORRELATION_ID	1073741824
+const	HTTP_LOG_FIELD_FAULT_CODE	2147483648
+const	HTTP_LOG_FIELD_EXT_FAULT_CODE_EXT	1
+const	HTTP_MIN_ALLOWED_LOG_FILE_ROLLOVER_SIZE	1048576
+const	HTTP_LOGGING_FLAG_LOCAL_TIME_ROLLOVER	1
+const	HTTP_LOGGING_FLAG_USE_UTF8_CONVERSION	2
+const	HTTP_LOGGING_FLAG_LOG_ERRORS_ONLY	4
+const	HTTP_LOGGING_FLAG_LOG_SUCCESS_ONLY	8
+const	HTTP_REQUEST_INFO_FLAG_INITIAL_TTL	1
+const	HTTP_CREATE_REQUEST_QUEUE_FLAG_OPEN_EXISTING	1
+const	HTTP_CREATE_REQUEST_QUEUE_FLAG_CONTROLLER	2
+const	HTTP_CREATE_REQUEST_QUEUE_FLAG_DELEGATION	8
+const	HTTP_RECEIVE_REQUEST_FLAG_COPY_BODY	1
+const	HTTP_RECEIVE_REQUEST_FLAG_FLUSH_BODY	2
+const	HTTP_RECEIVE_REQUEST_ENTITY_BODY_FLAG_FILL_BUFFER	1
+const	HTTP_SEND_RESPONSE_FLAG_DISCONNECT	1
+const	HTTP_SEND_RESPONSE_FLAG_MORE_DATA	2
+const	HTTP_SEND_RESPONSE_FLAG_BUFFER_DATA	4
+const	HTTP_SEND_RESPONSE_FLAG_ENABLE_NAGLING	8
+const	HTTP_SEND_RESPONSE_FLAG_PROCESS_RANGES	32
+const	HTTP_SEND_RESPONSE_FLAG_OPAQUE	64
+const	HTTP_SEND_RESPONSE_FLAG_GOAWAY	256
+const	HTTP_SEND_RESPONSE_FLAG_AUTOMATIC_CHUNKING	512
+const	HTTP_FLUSH_RESPONSE_FLAG_RECURSIVE	1
+const	HTTP_NULL_ID	0
+const	HTTP_BYTE_RANGE_TO_EOF	18446744073709551615
+const	HTTP_URL_FLAG_REMOVE_ALL	1
+const	HTTP_RECEIVE_SECURE_CHANNEL_TOKEN	1
+const	HTTP_RECEIVE_FULL_CHAIN	2
+const	HTTP_REQUEST_SIZING_INFO_FLAG_TCP_FAST_OPEN	1
+const	HTTP_REQUEST_SIZING_INFO_FLAG_TLS_SESSION_RESUMPTION	2
+const	HTTP_REQUEST_SIZING_INFO_FLAG_TLS_FALSE_START	4
+const	HTTP_REQUEST_SIZING_INFO_FLAG_FIRST_REQUEST	8
+const	HTTP_REQUEST_AUTH_FLAG_TOKEN_FOR_CACHED_CRED	1
+const	HTTP_REQUEST_FLAG_MORE_ENTITY_BODY_EXISTS	1
+const	HTTP_REQUEST_FLAG_IP_ROUTED	2
+const	HTTP_REQUEST_FLAG_HTTP2	4
+const	HTTP_REQUEST_FLAG_HTTP3	8
+const	HTTP_REQUEST_FLAG_FAST_FORWARDING_ALLOWED	16
+const	HTTP_REQUEST_FLAG_FAST_FORWARDING_RESPONSE_ALLOWED	16
+const	HTTP_RESPONSE_FLAG_MULTIPLE_ENCODINGS_AVAILABLE	1
+const	HTTP_RESPONSE_FLAG_MORE_ENTITY_BODY_EXISTS	2
+const	HTTP_RESPONSE_INFO_FLAGS_PRESERVE_ORDER	1
+const	HTTP_CERT_CHECK_MODE_NO_REVOCATION	1
+const	HTTP_CERT_CHECK_MODE_CACHED_REVOCATION	2
+const	HTTP_CERT_CHECK_MODE_USE_REVOCATION_FRESHNESS	4
+const	HTTP_CERT_CHECK_MODE_CACHED_URLS	8
+const	HTTP_CERT_CHECK_MODE_NO_AIA	16
+const	HTTP_CERT_CHECK_MODE_NO_USAGE_CHECK	65536
+const	HTTP_SSL_CERT_SHA_HASH_LENGTH	20
+const	HTTP_SSL_CERT_STORE_NAME_LENGTH	128
+const	HTTP_SERVICE_CONFIG_SSL_FLAG_USE_DS_MAPPER	1
+const	HTTP_SERVICE_CONFIG_SSL_FLAG_NEGOTIATE_CLIENT_CERT	2
+const	HTTP_SERVICE_CONFIG_SSL_FLAG_REJECT	8
+const	HTTP_SERVICE_CONFIG_SSL_FLAG_DISABLE_HTTP2	16
+const	HTTP_SERVICE_CONFIG_SSL_FLAG_DISABLE_QUIC	32
+const	HTTP_SERVICE_CONFIG_SSL_FLAG_DISABLE_TLS13	64
+const	HTTP_SERVICE_CONFIG_SSL_FLAG_DISABLE_OCSP_STAPLING	128
+const	HTTP_SERVICE_CONFIG_SSL_FLAG_ENABLE_TOKEN_BINDING	256
+const	HTTP_SERVICE_CONFIG_SSL_FLAG_LOG_EXTENDED_EVENTS	512
+const	HTTP_SERVICE_CONFIG_SSL_FLAG_DISABLE_LEGACY_TLS	1024
+const	HTTP_SERVICE_CONFIG_SSL_FLAG_ENABLE_SESSION_TICKET	2048
+const	HTTP_SERVICE_CONFIG_SSL_FLAG_DISABLE_TLS12	4096
+const	HTTP_SERVICE_CONFIG_SSL_FLAG_ENABLE_CLIENT_CORRELATION	8192
+const	HTTP_SERVICE_CONFIG_SSL_FLAG_DISABLE_SESSION_ID	16384
+const	HTTP_SERVICE_CONFIG_SSL_FLAG_ENABLE_CACHE_CLIENT_HELLO	32768
+const	HTTP_REQUEST_PROPERTY_SNI_HOST_MAX_LENGTH	255
+const	HTTP_REQUEST_PROPERTY_SNI_FLAG_SNI_USED	1
+const	HTTP_REQUEST_PROPERTY_SNI_FLAG_NO_SNI	2
+const	HTTP_QUIC_KEEPALIVE_TIMEOUT_DISABLED	4294967295
+const	HttpServerAuthenticationProperty	0
+const	HttpServerLoggingProperty	1
+const	HttpServerQosProperty	2
+const	HttpServerTimeoutsProperty	3
+const	HttpServerQueueLengthProperty	4
+const	HttpServerStateProperty	5
+const	HttpServer503VerbosityProperty	6
+const	HttpServerBindingProperty	7
+const	HttpServerExtendedAuthenticationProperty	8
+const	HttpServerListenEndpointProperty	9
+const	HttpServerChannelBindProperty	10
+const	HttpServerProtectionLevelProperty	11
+const	HttpServerDelegationProperty	16
+const	HttpServerFastForwardingProperty	18
+const	HttpServerRequestInfoProperty	19
+const	HttpEnabledStateActive	0
+const	HttpEnabledStateInactive	1
+const	Http503ResponseVerbosityBasic	0
+const	Http503ResponseVerbosityLimited	1
+const	Http503ResponseVerbosityFull	2
+const	HttpQosSettingTypeBandwidth	0
+const	HttpQosSettingTypeConnectionLimit	1
+const	HttpQosSettingTypeFlowRate	2
+const	IdleConnectionTimeout	0
+const	HeaderWaitTimeout	1
+const	HttpNone	0
+const	HttpTlsThrottle	1
+const	HttpServiceBindingTypeNone	0
+const	HttpServiceBindingTypeW	1
+const	HttpServiceBindingTypeA	2
+const	HttpAuthenticationHardeningLegacy	0
+const	HttpAuthenticationHardeningMedium	1
+const	HttpAuthenticationHardeningStrict	2
+const	HttpLoggingTypeW3C	0
+const	HttpLoggingTypeIIS	1
+const	HttpLoggingTypeNCSA	2
+const	HttpLoggingTypeRaw	3
+const	HttpLoggingRolloverSize	0
+const	HttpLoggingRolloverDaily	1
+const	HttpLoggingRolloverWeekly	2
+const	HttpLoggingRolloverMonthly	3
+const	HttpLoggingRolloverHourly	4
+const	HttpProtectionLevelUnrestricted	0
+const	HttpProtectionLevelEdgeRestricted	1
+const	HttpProtectionLevelRestricted	2
+const	HttpSchemeHttp	0
+const	HttpSchemeHttps	1
+const	HttpSchemeMaximum	2
+const	HttpVerbUnparsed	0
+const	HttpVerbUnknown	1
+const	HttpVerbInvalid	2
+const	HttpVerbOPTIONS	3
+const	HttpVerbGET	4
+const	HttpVerbHEAD	5
+const	HttpVerbPOST	6
+const	HttpVerbPUT	7
+const	HttpVerbDELETE	8
+const	HttpVerbTRACE	9
+const	HttpVerbCONNECT	10
+const	HttpVerbTRACK	11
+const	HttpVerbMOVE	12
+const	HttpVerbCOPY	13
+const	HttpVerbPROPFIND	14
+const	HttpVerbPROPPATCH	15
+const	HttpVerbMKCOL	16
+const	HttpVerbLOCK	17
+const	HttpVerbUNLOCK	18
+const	HttpVerbSEARCH	19
+const	HttpVerbMaximum	20
+const	HttpHeaderCacheControl	0
+const	HttpHeaderConnection	1
+const	HttpHeaderDate	2
+const	HttpHeaderKeepAlive	3
+const	HttpHeaderPragma	4
+const	HttpHeaderTrailer	5
+const	HttpHeaderTransferEncoding	6
+const	HttpHeaderUpgrade	7
+const	HttpHeaderVia	8
+const	HttpHeaderWarning	9
+const	HttpHeaderAllow	10
+const	HttpHeaderContentLength	11
+const	HttpHeaderContentType	12
+const	HttpHeaderContentEncoding	13
+const	HttpHeaderContentLanguage	14
+const	HttpHeaderContentLocation	15
+const	HttpHeaderContentMd5	16
+const	HttpHeaderContentRange	17
+const	HttpHeaderExpires	18
+const	HttpHeaderLastModified	19
+const	HttpHeaderAccept	20
+const	HttpHeaderAcceptCharset	21
+const	HttpHeaderAcceptEncoding	22
+const	HttpHeaderAcceptLanguage	23
+const	HttpHeaderAuthorization	24
+const	HttpHeaderCookie	25
+const	HttpHeaderExpect	26
+const	HttpHeaderFrom	27
+const	HttpHeaderHost	28
+const	HttpHeaderIfMatch	29
+const	HttpHeaderIfModifiedSince	30
+const	HttpHeaderIfNoneMatch	31
+const	HttpHeaderIfRange	32
+const	HttpHeaderIfUnmodifiedSince	33
+const	HttpHeaderMaxForwards	34
+const	HttpHeaderProxyAuthorization	35
+const	HttpHeaderReferer	36
+const	HttpHeaderRange	37
+const	HttpHeaderTe	38
+const	HttpHeaderTranslate	39
+const	HttpHeaderUserAgent	40
+const	HttpHeaderRequestMaximum	41
+const	HttpHeaderAcceptRanges	20
+const	HttpHeaderAge	21
+const	HttpHeaderEtag	22
+const	HttpHeaderLocation	23
+const	HttpHeaderProxyAuthenticate	24
+const	HttpHeaderRetryAfter	25
+const	HttpHeaderServer	26
+const	HttpHeaderSetCookie	27
+const	HttpHeaderVary	28
+const	HttpHeaderWwwAuthenticate	29
+const	HttpHeaderResponseMaximum	30
+const	HttpHeaderMaximum	41
+const	HttpLogDataTypeFields	0
+const	HttpDataChunkFromMemory	0
+const	HttpDataChunkFromFileHandle	1
+const	HttpDataChunkFromFragmentCache	2
+const	HttpDataChunkFromFragmentCacheEx	3
+const	HttpDataChunkTrailers	4
+const	HttpDataChunkFromWinHttpFastForwarding	5
+const	HttpDataChunkMaximum	6
+const	DelegateRequestReservedProperty	0
+const	DelegateRequestDelegateUrlProperty	1
+const	CreateRequestQueueExternalIdProperty	1
+const	CreateRequestQueueMax	2
+const	HttpAuthStatusSuccess	0
+const	HttpAuthStatusNotAuthenticated	1
+const	HttpAuthStatusFailure	2
+const	HttpRequestAuthTypeNone	0
+const	HttpRequestAuthTypeBasic	1
+const	HttpRequestAuthTypeDigest	2
+const	HttpRequestAuthTypeNTLM	3
+const	HttpRequestAuthTypeNegotiate	4
+const	HttpRequestAuthTypeKerberos	5
+const	HttpRequestSizingTypeTlsHandshakeLeg1ClientData	0
+const	HttpRequestSizingTypeTlsHandshakeLeg1ServerData	1
+const	HttpRequestSizingTypeTlsHandshakeLeg2ClientData	2
+const	HttpRequestSizingTypeTlsHandshakeLeg2ServerData	3
+const	HttpRequestSizingTypeHeaders	4
+const	HttpRequestSizingTypeMax	5
+const	HttpRequestTimingTypeConnectionStart	0
+const	HttpRequestTimingTypeDataStart	1
+const	HttpRequestTimingTypeTlsCertificateLoadStart	2
+const	HttpRequestTimingTypeTlsCertificateLoadEnd	3
+const	HttpRequestTimingTypeTlsHandshakeLeg1Start	4
+const	HttpRequestTimingTypeTlsHandshakeLeg1End	5
+const	HttpRequestTimingTypeTlsHandshakeLeg2Start	6
+const	HttpRequestTimingTypeTlsHandshakeLeg2End	7
+const	HttpRequestTimingTypeTlsAttributesQueryStart	8
+const	HttpRequestTimingTypeTlsAttributesQueryEnd	9
+const	HttpRequestTimingTypeTlsClientCertQueryStart	10
+const	HttpRequestTimingTypeTlsClientCertQueryEnd	11
+const	HttpRequestTimingTypeHttp2StreamStart	12
+const	HttpRequestTimingTypeHttp2HeaderDecodeStart	13
+const	HttpRequestTimingTypeHttp2HeaderDecodeEnd	14
+const	HttpRequestTimingTypeRequestHeaderParseStart	15
+const	HttpRequestTimingTypeRequestHeaderParseEnd	16
+const	HttpRequestTimingTypeRequestRoutingStart	17
+const	HttpRequestTimingTypeRequestRoutingEnd	18
+const	HttpRequestTimingTypeRequestQueuedForInspection	19
+const	HttpRequestTimingTypeRequestDeliveredForInspection	20
+const	HttpRequestTimingTypeRequestReturnedAfterInspection	21
+const	HttpRequestTimingTypeRequestQueuedForDelegation	22
+const	HttpRequestTimingTypeRequestDeliveredForDelegation	23
+const	HttpRequestTimingTypeRequestReturnedAfterDelegation	24
+const	HttpRequestTimingTypeRequestQueuedForIO	25
+const	HttpRequestTimingTypeRequestDeliveredForIO	26
+const	HttpRequestTimingTypeHttp3StreamStart	27
+const	HttpRequestTimingTypeHttp3HeaderDecodeStart	28
+const	HttpRequestTimingTypeHttp3HeaderDecodeEnd	29
+const	HttpRequestTimingTypeMax	30
+const	HttpRequestInfoTypeAuth	0
+const	HttpRequestInfoTypeChannelBind	1
+const	HttpRequestInfoTypeSslProtocol	2
+const	HttpRequestInfoTypeSslTokenBindingDraft	3
+const	HttpRequestInfoTypeSslTokenBinding	4
+const	HttpRequestInfoTypeRequestTiming	5
+const	HttpRequestInfoTypeTcpInfoV0	6
+const	HttpRequestInfoTypeRequestSizing	7
+const	HttpRequestInfoTypeQuicStats	8
+const	HttpRequestInfoTypeTcpInfoV1	9
+const	HttpRequestInfoTypeQuicStatsV2	10
+const	HttpRequestInfoTypeTcpInfoV2	11
+const	HttpRequestInfoTypeTransportIdleConnectionTimeout	12
+const	HttpRequestInfoTypeDscpTag	13
+const	HttpRequestInfoTypeInitialPacketTtl	14
+const	HttpResponseInfoTypeMultipleKnownHeaders	0
+const	HttpResponseInfoTypeAuthenticationProperty	1
+const	HttpResponseInfoTypeQoSProperty	2
+const	HttpResponseInfoTypeChannelBind	3
+const	HttpCachePolicyNocache	0
+const	HttpCachePolicyUserInvalidates	1
+const	HttpCachePolicyTimeToLive	2
+const	HttpCachePolicyMaximum	3
+const	HttpServiceConfigIPListenList	0
+const	HttpServiceConfigSSLCertInfo	1
+const	HttpServiceConfigUrlAclInfo	2
+const	HttpServiceConfigTimeout	3
+const	HttpServiceConfigCache	4
+const	HttpServiceConfigSslSniCertInfo	5
+const	HttpServiceConfigSslCcsCertInfo	6
+const	HttpServiceConfigSetting	7
+const	HttpServiceConfigSslCertInfoEx	8
+const	HttpServiceConfigSslSniCertInfoEx	9
+const	HttpServiceConfigSslCcsCertInfoEx	10
+const	HttpServiceConfigSslScopedCcsCertInfo	11
+const	HttpServiceConfigSslScopedCcsCertInfoEx	12
+const	HttpServiceConfigMax	13
+const	HttpServiceConfigQueryExact	0
+const	HttpServiceConfigQueryNext	1
+const	HttpServiceConfigQueryMax	2
+const	ExParamTypeHttp2Window	0
+const	ExParamTypeHttp2SettingsLimits	1
+const	ExParamTypeHttpPerformance	2
+const	ExParamTypeTlsRestrictions	3
+const	ExParamTypeErrorHeaders	4
+const	ExParamTypeTlsSessionTicketKeys	5
+const	ExParamTypeCertConfig	6
+const	ExParamTypeMax	7
+const	PerformanceParamSendBufferingFlags	0
+const	PerformanceParamAggressiveICW	1
+const	PerformanceParamMaxSendBufferSize	2
+const	PerformanceParamMaxConcurrentClientStreams	3
+const	PerformanceParamMaxReceiveBufferSize	4
+const	PerformanceParamDecryptOnSspiThread	5
+const	PerformanceParamMax	6
+const	MaxCacheResponseSize	0
+const	CacheRangeChunkSize	1
+const	HttpRequestPropertyIsb	0
+const	HttpRequestPropertyTcpInfoV0	1
+const	HttpRequestPropertyQuicStats	2
+const	HttpRequestPropertyTcpInfoV1	3
+const	HttpRequestPropertySni	4
+const	HttpRequestPropertyStreamError	5
+const	HttpRequestPropertyWskApiTimings	6
+const	HttpRequestPropertyQuicApiTimings	7
+const	HttpRequestPropertyQuicStatsV2	8
+const	HttpRequestPropertyQuicStreamStats	9
+const	HttpRequestPropertyTcpInfoV2	10
+const	HttpRequestPropertyTlsClientHello	11
+const	HttpRequestPropertyTransportIdleConnectionTimeout	12
+const	HttpRequestPropertyDscpTag	13
+const	HttpRequestPropertyTlsCipherInfo	14
+const	HttpFeatureUnknown	0
+const	HttpFeatureResponseTrailers	1
+const	HttpFeatureApiTimings	2
+const	HttpFeatureDelegateEx	3
+const	HttpFeatureHttp3	4
+const	HttpFeatureTlsSessionTickets	5
+const	HttpFeatureDisableTlsSessionId	6
+const	HttpFeatureTlsDualCerts	7
+const	HttpFeatureAutomaticChunkedEncoding	8
+const	HttpFeatureDedicatedReqQueueDelegationType	9
+const	HttpFeatureFastForwardResponse	10
+const	HttpFeatureCacheTlsClientHello	11
+const	HttpFeatureIdleConnectionTimeoutRequestProperty	12
+const	HttpFeatureDisableAiaFlag	13
+const	HttpFeatureDscp	14
+const	HttpFeatureQueryCipherInfo	15
+const	HttpFeatureQueryInitialPacketTtl	16
+const	HttpFeatureTlsHandshakePerformanceCounters	17
+const	HttpFeatureLast	18
+const	HttpFeaturemax	-1

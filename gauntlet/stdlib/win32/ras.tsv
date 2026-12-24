@@ -1,0 +1,387 @@
+fn	RasDialA	dll=rasapi32 x86=24	DWORD __stdcall RasDialA(_In_opt_ struct tagRASDIALEXTENSIONS *, _In_opt_ LPCSTR, _In_ struct tagRASDIALPARAMSA *, _In_ DWORD, _In_opt_ LPVOID, _Out_ HRASCONN *)
+fn	RasDialW	dll=rasapi32 x86=24	DWORD __stdcall RasDialW(_In_opt_ struct tagRASDIALEXTENSIONS *, _In_opt_ LPCWSTR, _In_ struct tagRASDIALPARAMSW *, _In_ DWORD, _In_opt_ LPVOID, _Out_ HRASCONN *)
+fn	RasEnumConnectionsA	dll=rasapi32 x86=12	DWORD __stdcall RasEnumConnectionsA(_Inout_opt_ struct tagRASCONNA *, _Inout_ LPDWORD, _Out_ LPDWORD)
+fn	RasEnumConnectionsW	dll=rasapi32 x86=12	DWORD __stdcall RasEnumConnectionsW(_Inout_opt_ struct tagRASCONNW *, _Inout_ LPDWORD, _Out_ LPDWORD)
+fn	RasEnumEntriesA	dll=rasapi32 x86=20	DWORD __stdcall RasEnumEntriesA(_In_opt_ LPCSTR, _In_opt_ LPCSTR, _Inout_opt_ struct tagRASENTRYNAMEA *, _Inout_ LPDWORD, _Out_ LPDWORD)
+fn	RasEnumEntriesW	dll=rasapi32 x86=20	DWORD __stdcall RasEnumEntriesW(_In_opt_ LPCWSTR, _In_opt_ LPCWSTR, _Inout_opt_ struct tagRASENTRYNAMEW *, _Inout_ LPDWORD, _Out_ LPDWORD)
+fn	RasGetConnectStatusA	dll=rasapi32 x86=8	DWORD __stdcall RasGetConnectStatusA(_In_ HRASCONN, _Inout_ struct tagRASCONNSTATUSA *)
+fn	RasGetConnectStatusW	dll=rasapi32 x86=8	DWORD __stdcall RasGetConnectStatusW(_In_ HRASCONN, _Inout_ struct tagRASCONNSTATUSW *)
+fn	RasGetErrorStringA	dll=rasapi32 x86=12	DWORD __stdcall RasGetErrorStringA(_In_ UINT ResourceId, _Out_writes_(InBufSize) LPSTR lpszString, _In_ DWORD InBufSize)
+fn	RasGetErrorStringW	dll=rasapi32 x86=12	DWORD __stdcall RasGetErrorStringW(_In_ UINT ResourceId, _Out_writes_(InBufSize) LPWSTR lpszString, _In_ DWORD InBufSize)
+fn	RasHangUpA	dll=rasapi32 x86=4	DWORD __stdcall RasHangUpA(_In_ HRASCONN)
+fn	RasHangUpW	dll=rasapi32 x86=4	DWORD __stdcall RasHangUpW(_In_ HRASCONN)
+fn	RasGetProjectionInfoA	dll=rasapi32 x86=16	DWORD __stdcall RasGetProjectionInfoA(_In_ HRASCONN, _In_ enum tagRASPROJECTION, _Out_ LPVOID, _Inout_ LPDWORD)
+fn	RasGetProjectionInfoW	dll=rasapi32 x86=16	DWORD __stdcall RasGetProjectionInfoW(_In_ HRASCONN, _In_ enum tagRASPROJECTION, _Out_ LPVOID, _Inout_ LPDWORD)
+fn	RasCreatePhonebookEntryA	dll=rasapi32 x86=8	DWORD __stdcall RasCreatePhonebookEntryA(_In_ HWND, _In_opt_ LPCSTR)
+fn	RasCreatePhonebookEntryW	dll=rasapi32 x86=8	DWORD __stdcall RasCreatePhonebookEntryW(_In_ HWND, _In_opt_ LPCWSTR)
+fn	RasEditPhonebookEntryA	dll=rasapi32 x86=12	DWORD __stdcall RasEditPhonebookEntryA(_In_ HWND, _In_opt_ LPCSTR, _In_ LPCSTR)
+fn	RasEditPhonebookEntryW	dll=rasapi32 x86=12	DWORD __stdcall RasEditPhonebookEntryW(_In_ HWND, _In_opt_ LPCWSTR, _In_ LPCWSTR)
+fn	RasSetEntryDialParamsA	dll=rasapi32 x86=12	DWORD __stdcall RasSetEntryDialParamsA(_In_opt_ LPCSTR, _In_ struct tagRASDIALPARAMSA *, _In_ BOOL)
+fn	RasSetEntryDialParamsW	dll=rasapi32 x86=12	DWORD __stdcall RasSetEntryDialParamsW(_In_opt_ LPCWSTR, _In_ struct tagRASDIALPARAMSW *, _In_ BOOL)
+fn	RasGetEntryDialParamsA	dll=rasapi32 x86=12	DWORD __stdcall RasGetEntryDialParamsA(_In_opt_ LPCSTR, _Inout_ struct tagRASDIALPARAMSA *, _Out_ LPBOOL)
+fn	RasGetEntryDialParamsW	dll=rasapi32 x86=12	DWORD __stdcall RasGetEntryDialParamsW(_In_opt_ LPCWSTR, _Inout_ struct tagRASDIALPARAMSW *, _Out_ LPBOOL)
+fn	RasEnumDevicesA	dll=rasapi32 x86=12	DWORD __stdcall RasEnumDevicesA(_Inout_opt_ struct tagRASDEVINFOA *, _Inout_ LPDWORD, _Out_ LPDWORD)
+fn	RasEnumDevicesW	dll=rasapi32 x86=12	DWORD __stdcall RasEnumDevicesW(_Inout_opt_ struct tagRASDEVINFOW *, _Inout_ LPDWORD, _Out_ LPDWORD)
+fn	RasGetCountryInfoA	dll=rasapi32 x86=8	DWORD __stdcall RasGetCountryInfoA(_Inout_opt_ struct RASCTRYINFO *, _Inout_ LPDWORD)
+fn	RasGetCountryInfoW	dll=rasapi32 x86=8	DWORD __stdcall RasGetCountryInfoW(_Inout_opt_ struct RASCTRYINFO *, _Inout_ LPDWORD)
+fn	RasGetEntryPropertiesA	dll=rasapi32 x86=24	DWORD __stdcall RasGetEntryPropertiesA(_In_opt_ LPCSTR, _In_ LPCSTR, _Inout_opt_ struct tagRASENTRYA *, _Inout_ LPDWORD, _Out_opt_ LPBYTE, _Inout_opt_ LPDWORD)
+fn	RasGetEntryPropertiesW	dll=rasapi32 x86=24	DWORD __stdcall RasGetEntryPropertiesW(_In_opt_ LPCWSTR, _In_ LPCWSTR, _Inout_opt_ struct tagRASENTRYW *, _Inout_ LPDWORD, _Out_opt_ LPBYTE, _Inout_opt_ LPDWORD)
+fn	RasSetEntryPropertiesA	dll=rasapi32 x86=24	DWORD __stdcall RasSetEntryPropertiesA(_In_opt_ LPCSTR, _In_ LPCSTR, _In_ struct tagRASENTRYA *, _In_ DWORD, _In_opt_ LPBYTE, _In_ DWORD)
+fn	RasSetEntryPropertiesW	dll=rasapi32 x86=24	DWORD __stdcall RasSetEntryPropertiesW(_In_opt_ LPCWSTR, _In_ LPCWSTR, _In_ struct tagRASENTRYW *, _In_ DWORD, _In_opt_ LPBYTE, _In_ DWORD)
+fn	RasRenameEntryA	dll=rasapi32 x86=12	DWORD __stdcall RasRenameEntryA(_In_opt_ LPCSTR, _In_ LPCSTR, _In_ LPCSTR)
+fn	RasRenameEntryW	dll=rasapi32 x86=12	DWORD __stdcall RasRenameEntryW(_In_opt_ LPCWSTR, _In_ LPCWSTR, _In_ LPCWSTR)
+fn	RasDeleteEntryA	dll=rasapi32 x86=8	DWORD __stdcall RasDeleteEntryA(_In_opt_ LPCSTR, _In_ LPCSTR)
+fn	RasDeleteEntryW	dll=rasapi32 x86=8	DWORD __stdcall RasDeleteEntryW(_In_opt_ LPCWSTR, _In_ LPCWSTR)
+fn	RasValidateEntryNameA	dll=rasapi32 x86=8	DWORD __stdcall RasValidateEntryNameA(_In_opt_ LPCSTR, _In_ LPCSTR)
+fn	RasValidateEntryNameW	dll=rasapi32 x86=8	DWORD __stdcall RasValidateEntryNameW(_In_opt_ LPCWSTR, _In_ LPCWSTR)
+fn	RasConnectionNotificationA	dll=rasapi32 x86=12	DWORD __stdcall RasConnectionNotificationA(_In_ HRASCONN, _In_ HANDLE, _In_ DWORD)
+fn	RasConnectionNotificationW	dll=rasapi32 x86=12	DWORD __stdcall RasConnectionNotificationW(_In_ HRASCONN, _In_ HANDLE, _In_ DWORD)
+fn	RasGetSubEntryHandleA	dll=rasapi32 x86=12	DWORD __stdcall RasGetSubEntryHandleA(_In_ HRASCONN, _In_ DWORD, _Out_ HRASCONN *)
+fn	RasGetSubEntryHandleW	dll=rasapi32 x86=12	DWORD __stdcall RasGetSubEntryHandleW(_In_ HRASCONN, _In_ DWORD, _Out_ HRASCONN *)
+fn	RasGetCredentialsA	dll=rasapi32 x86=12	DWORD __stdcall RasGetCredentialsA(_In_opt_ LPCSTR, _In_ LPCSTR, _Inout_ struct tagRASCREDENTIALSA *)
+fn	RasGetCredentialsW	dll=rasapi32 x86=12	DWORD __stdcall RasGetCredentialsW(_In_opt_ LPCWSTR, _In_ LPCWSTR, _Inout_ struct tagRASCREDENTIALSW *)
+fn	RasSetCredentialsA	dll=rasapi32 x86=16	DWORD __stdcall RasSetCredentialsA(_In_opt_ LPCSTR, _In_ LPCSTR, _In_ struct tagRASCREDENTIALSA *, _In_ BOOL)
+fn	RasSetCredentialsW	dll=rasapi32 x86=16	DWORD __stdcall RasSetCredentialsW(_In_opt_ LPCWSTR, _In_ LPCWSTR, _In_ struct tagRASCREDENTIALSW *, _In_ BOOL)
+fn	RasGetSubEntryPropertiesA	dll=rasapi32 x86=28	DWORD __stdcall RasGetSubEntryPropertiesA(_In_opt_ LPCSTR, _In_ LPCSTR, _In_ DWORD, _Inout_opt_ struct tagRASSUBENTRYA *, _Inout_opt_ LPDWORD, _Out_opt_ LPBYTE, _Inout_opt_ LPDWORD)
+fn	RasGetSubEntryPropertiesW	dll=rasapi32 x86=28	DWORD __stdcall RasGetSubEntryPropertiesW(_In_opt_ LPCWSTR, _In_ LPCWSTR, _In_ DWORD, _Inout_opt_ struct tagRASSUBENTRYW *, _Inout_opt_ LPDWORD, _Out_opt_ LPBYTE, _Inout_opt_ LPDWORD)
+fn	RasSetSubEntryPropertiesA	dll=rasapi32 x86=28	DWORD __stdcall RasSetSubEntryPropertiesA(_In_opt_ LPCSTR, _In_ LPCSTR, _In_ DWORD, _In_ struct tagRASSUBENTRYA *, _In_ DWORD, _In_opt_ LPBYTE, _In_ DWORD)
+fn	RasSetSubEntryPropertiesW	dll=rasapi32 x86=28	DWORD __stdcall RasSetSubEntryPropertiesW(_In_opt_ LPCWSTR, _In_ LPCWSTR, _In_ DWORD, _In_ struct tagRASSUBENTRYW *, _In_ DWORD, _In_opt_ LPBYTE, _In_ DWORD)
+fn	RasGetAutodialAddressA	dll=rasapi32 x86=20	DWORD __stdcall RasGetAutodialAddressA(_In_opt_ LPCSTR, _In_opt_ LPDWORD, _Inout_opt_ struct tagRASAUTODIALENTRYA *, _Inout_ LPDWORD, _Out_ LPDWORD)
+fn	RasGetAutodialAddressW	dll=rasapi32 x86=20	DWORD __stdcall RasGetAutodialAddressW(_In_opt_ LPCWSTR, _In_opt_ LPDWORD, _Inout_opt_ struct tagRASAUTODIALENTRYW *, _Inout_ LPDWORD, _Out_ LPDWORD)
+fn	RasSetAutodialAddressA	dll=rasapi32 x86=20	DWORD __stdcall RasSetAutodialAddressA(_In_opt_ LPCSTR, _In_ DWORD, _In_opt_ struct tagRASAUTODIALENTRYA *, _In_ DWORD, _In_ DWORD)
+fn	RasSetAutodialAddressW	dll=rasapi32 x86=20	DWORD __stdcall RasSetAutodialAddressW(_In_opt_ LPCWSTR, _In_ DWORD, _In_opt_ struct tagRASAUTODIALENTRYW *, _In_ DWORD, _In_ DWORD)
+fn	RasEnumAutodialAddressesA	dll=rasapi32 x86=12	DWORD __stdcall RasEnumAutodialAddressesA(_Inout_updates_bytes_opt_(*lpdwcbRasAutodialAddresses) LPSTR *lppRasAutodialAddresses, _Inout_ LPDWORD lpdwcbRasAutodialAddresses, _Out_ LPDWORD lpdwcRasAutodialAddresses)
+fn	RasEnumAutodialAddressesW	dll=rasapi32 x86=12	DWORD __stdcall RasEnumAutodialAddressesW(_Inout_updates_bytes_opt_(*lpdwcbRasAutodialAddresses) LPWSTR *lppRasAutodialAddresses, _Inout_ LPDWORD lpdwcbRasAutodialAddresses, _Out_ LPDWORD lpdwcRasAutodialAddresses)
+fn	RasGetAutodialEnableA	dll=rasapi32 x86=8	DWORD __stdcall RasGetAutodialEnableA(_In_ DWORD, _Out_ LPBOOL)
+fn	RasGetAutodialEnableW	dll=rasapi32 x86=8	DWORD __stdcall RasGetAutodialEnableW(_In_ DWORD, _Out_ LPBOOL)
+fn	RasSetAutodialEnableA	dll=rasapi32 x86=8	DWORD __stdcall RasSetAutodialEnableA(_In_ DWORD, _In_ BOOL)
+fn	RasSetAutodialEnableW	dll=rasapi32 x86=8	DWORD __stdcall RasSetAutodialEnableW(_In_ DWORD, _In_ BOOL)
+fn	RasGetAutodialParamA	dll=rasapi32 x86=12	DWORD __stdcall RasGetAutodialParamA(_In_ DWORD, _Out_ LPVOID, _Inout_ LPDWORD)
+fn	RasGetAutodialParamW	dll=rasapi32 x86=12	DWORD __stdcall RasGetAutodialParamW(_In_ DWORD, _Out_ LPVOID, _Inout_ LPDWORD)
+fn	RasSetAutodialParamA	dll=rasapi32 x86=12	DWORD __stdcall RasSetAutodialParamA(_In_ DWORD, _In_ LPVOID, _In_ DWORD)
+fn	RasSetAutodialParamW	dll=rasapi32 x86=12	DWORD __stdcall RasSetAutodialParamW(_In_ DWORD, _In_ LPVOID, _In_ DWORD)
+fn	RasGetPCscf	dll=rasapi32 x86=4	DWORD __stdcall RasGetPCscf(_Out_ LPWSTR lpszPCscf)
+fn	RasInvokeEapUI	dll=rasapi32 x86=16	DWORD __stdcall RasInvokeEapUI(_In_ HRASCONN, _In_ DWORD, _In_ struct tagRASDIALEXTENSIONS *, _In_ HWND)
+fn	RasGetLinkStatistics	dll=rasapi32 x86=12	DWORD __stdcall RasGetLinkStatistics(_In_ HRASCONN hRasConn, _In_ DWORD dwSubEntry, _Inout_ RAS_STATS *lpStatistics)
+fn	RasGetConnectionStatistics	dll=rasapi32 x86=8	DWORD __stdcall RasGetConnectionStatistics(_In_ HRASCONN hRasConn, _Inout_ RAS_STATS *lpStatistics)
+fn	RasClearLinkStatistics	dll=rasapi32 x86=8	DWORD __stdcall RasClearLinkStatistics(_In_ HRASCONN hRasConn, _In_ DWORD dwSubEntry)
+fn	RasClearConnectionStatistics	dll=rasapi32 x86=4	DWORD __stdcall RasClearConnectionStatistics(_In_ HRASCONN hRasConn)
+fn	RasGetEapUserDataA	dll=rasapi32 x86=20	DWORD __stdcall RasGetEapUserDataA(_In_opt_ HANDLE hToken, _In_opt_ LPCSTR pszPhonebook, _In_ LPCSTR pszEntry, _Out_opt_ BYTE *pbEapData, _Inout_ DWORD *pdwSizeofEapData)
+fn	RasGetEapUserDataW	dll=rasapi32 x86=20	DWORD __stdcall RasGetEapUserDataW(_In_opt_ HANDLE hToken, _In_opt_ LPCWSTR pszPhonebook, _In_ LPCWSTR pszEntry, _Out_opt_ BYTE *pbEapData, _Inout_ DWORD *pdwSizeofEapData)
+fn	RasSetEapUserDataA	dll=rasapi32 x86=20	DWORD __stdcall RasSetEapUserDataA(_In_opt_ HANDLE hToken, _In_opt_ LPCSTR pszPhonebook, _In_ LPCSTR pszEntry, _In_ BYTE *pbEapData, _In_ DWORD dwSizeofEapData)
+fn	RasSetEapUserDataW	dll=rasapi32 x86=20	DWORD __stdcall RasSetEapUserDataW(_In_opt_ HANDLE hToken, _In_opt_ LPCWSTR pszPhonebook, _In_ LPCWSTR pszEntry, _In_ BYTE *pbEapData, _In_ DWORD dwSizeofEapData)
+fn	RasGetCustomAuthDataA	dll=rasapi32 x86=16	DWORD __stdcall RasGetCustomAuthDataA(_In_opt_ LPCSTR pszPhonebook, _In_ LPCSTR pszEntry, _Out_writes_bytes_opt_(*pdwSizeofCustomAuthData) BYTE *pbCustomAuthData, _Inout_ DWORD *pdwSizeofCustomAuthData)
+fn	RasGetCustomAuthDataW	dll=rasapi32 x86=16	DWORD __stdcall RasGetCustomAuthDataW(_In_opt_ LPCWSTR pszPhonebook, _In_ LPCWSTR pszEntry, _Out_writes_bytes_opt_(*pdwSizeofCustomAuthData) BYTE *pbCustomAuthData, _Inout_ DWORD *pdwSizeofCustomAuthData)
+fn	RasSetCustomAuthDataA	dll=rasapi32 x86=16	DWORD __stdcall RasSetCustomAuthDataA(_In_opt_ LPCSTR pszPhonebook, _In_ LPCSTR pszEntry, _In_reads_bytes_(dwSizeofCustomAuthData) BYTE *pbCustomAuthData, _In_ DWORD dwSizeofCustomAuthData)
+fn	RasSetCustomAuthDataW	dll=rasapi32 x86=16	DWORD __stdcall RasSetCustomAuthDataW(_In_opt_ LPCWSTR pszPhonebook, _In_ LPCWSTR pszEntry, _In_reads_bytes_(dwSizeofCustomAuthData) BYTE *pbCustomAuthData, _In_ DWORD dwSizeofCustomAuthData)
+fn	RasGetEapUserIdentityW	dll=rasapi32 x86=20	DWORD __stdcall RasGetEapUserIdentityW(_In_opt_ LPCWSTR pszPhonebook, _In_ LPCWSTR pszEntry, _In_ DWORD dwFlags, _In_ HWND hwnd, _Out_ struct tagRASEAPUSERIDENTITYW **ppRasEapUserIdentity)
+fn	RasGetEapUserIdentityA	dll=rasapi32 x86=20	DWORD __stdcall RasGetEapUserIdentityA(_In_opt_ LPCSTR pszPhonebook, _In_ LPCSTR pszEntry, _In_ DWORD dwFlags, _In_ HWND hwnd, _Out_ struct tagRASEAPUSERIDENTITYA **ppRasEapUserIdentity)
+fn	RasFreeEapUserIdentityW	dll=rasapi32 x86=4	void __stdcall RasFreeEapUserIdentityW(_In_ struct tagRASEAPUSERIDENTITYW *pRasEapUserIdentity)
+fn	RasFreeEapUserIdentityA	dll=rasapi32 x86=4	void __stdcall RasFreeEapUserIdentityA(_In_ struct tagRASEAPUSERIDENTITYA *pRasEapUserIdentity)
+fn	RasDeleteSubEntryA	dll=rasapi32 x86=12	DWORD __stdcall RasDeleteSubEntryA(_In_opt_ LPCSTR pszPhonebook, _In_ LPCSTR pszEntry, _In_ DWORD dwSubentryId)
+fn	RasDeleteSubEntryW	dll=rasapi32 x86=12	DWORD __stdcall RasDeleteSubEntryW(_In_opt_ LPCWSTR pszPhonebook, _In_ LPCWSTR pszEntry, _In_ DWORD dwSubEntryId)
+fn	RasUpdateConnection	dll=rasapi32 x86=8	DWORD __stdcall RasUpdateConnection(_In_ HRASCONN hrasconn, _In_ struct tagRASUPDATECONN *lprasupdateconn)
+fn	RasGetProjectionInfoEx	dll=rasapi32 x86=12	DWORD __stdcall RasGetProjectionInfoEx(_In_ HRASCONN hrasconn, _Inout_opt_ PRAS_PROJECTION_INFO pRasProjection, _Inout_ LPDWORD lpdwSize)
+type	enum RASAPIVERSION		enum RASAPIVERSION { RASAPIVERSION_500 = 1, RASAPIVERSION_501, RASAPIVERSION_600, RASAPIVERSION_601, }
+type	struct RASIPADDR	pack=4	struct RASIPADDR { BYTE a; BYTE b; BYTE c; BYTE d; }
+type	RASIPV4ADDR		typedef struct in_addr RASIPV4ADDR
+type	RASIPV6ADDR		typedef struct in6_addr RASIPV6ADDR
+type	struct tagRASTUNNELENDPOINT,union 1897	x86=differs pack=4/2	struct tagRASTUNNELENDPOINT { DWORD dwType; union { RASIPV4ADDR ipv4; RASIPV6ADDR ipv6; }; }
+type	struct HRASCONN__	pack=4	struct HRASCONN__ { int unused; }
+type	HRASCONN		typedef struct HRASCONN__ *HRASCONN
+type	struct tagRASCONNW	pack=4	struct tagRASCONNW { DWORD dwSize; HRASCONN hrasconn; WCHAR szEntryName[256 + 1]; WCHAR szDeviceType[16 + 1]; WCHAR szDeviceName[128 + 1]; WCHAR szPhonebook[260]; DWORD dwSubEntry; GUID guidEntry; DWORD dwFlags; LUID luid; GUID guidCorrelationId; }
+type	struct tagRASCONNA	pack=4	struct tagRASCONNA { DWORD dwSize; HRASCONN hrasconn; CHAR szEntryName[256 + 1]; CHAR szDeviceType[16 + 1]; CHAR szDeviceName[128 + 1]; CHAR szPhonebook[260]; DWORD dwSubEntry; GUID guidEntry; DWORD dwFlags; LUID luid; GUID guidCorrelationId; }
+type	enum tagRASCONNSTATE		enum tagRASCONNSTATE { RASCS_OpenPort = 0, RASCS_PortOpened, RASCS_ConnectDevice, RASCS_DeviceConnected, RASCS_AllDevicesConnected, RASCS_Authenticate, RASCS_AuthNotify, RASCS_AuthRetry, RASCS_AuthCallback, RASCS_AuthChangePassword, RASCS_AuthProject, RASCS_AuthLinkSpeed, RASCS_AuthAck, RASCS_ReAuthenticate, RASCS_Authenticated, RASCS_PrepareForCallback, RASCS_WaitForModemReset, RASCS_WaitForCallback, RASCS_Projected, RASCS_StartAuthentication, RASCS_CallbackComplete, RASCS_LogonNetwork, RASCS_SubEntryConnected, RASCS_SubEntryDisconnected, RASCS_ApplySettings, RASCS_Interactive = 0x1000, RASCS_RetryAuthentication, RASCS_CallbackSetByCaller, RASCS_PasswordExpired, RASCS_InvokeEapUI, RASCS_Connected = 0x2000, RASCS_Disconnected }
+type	enum tagRASCONNSUBSTATE		enum tagRASCONNSUBSTATE { RASCSS_None = 0, RASCSS_Dormant, RASCSS_Reconnecting, RASCSS_Reconnected = 0x2000, }
+type	struct tagRASCONNSTATUSW	pack=4	struct tagRASCONNSTATUSW { DWORD dwSize; enum tagRASCONNSTATE rasconnstate; DWORD dwError; WCHAR szDeviceType[16 + 1]; WCHAR szDeviceName[128 + 1]; WCHAR szPhoneNumber[128 + 1]; struct tagRASTUNNELENDPOINT localEndPoint; struct tagRASTUNNELENDPOINT remoteEndPoint; enum tagRASCONNSUBSTATE rasconnsubstate; }
+type	struct tagRASCONNSTATUSA	pack=4	struct tagRASCONNSTATUSA { DWORD dwSize; enum tagRASCONNSTATE rasconnstate; DWORD dwError; CHAR szDeviceType[16 + 1]; CHAR szDeviceName[128 + 1]; CHAR szPhoneNumber[128 + 1]; struct tagRASTUNNELENDPOINT localEndPoint; struct tagRASTUNNELENDPOINT remoteEndPoint; enum tagRASCONNSUBSTATE rasconnsubstate; }
+type	struct tagRASDIALPARAMSW	pack=4	struct tagRASDIALPARAMSW { DWORD dwSize; WCHAR szEntryName[256 + 1]; WCHAR szPhoneNumber[128 + 1]; WCHAR szCallbackNumber[128 + 1]; WCHAR szUserName[256 + 1]; WCHAR szPassword[256 + 1]; WCHAR szDomain[15 + 1]; DWORD dwSubEntry; ULONG_PTR dwCallbackId; DWORD dwIfIndex; LPWSTR szEncPassword; }
+type	struct tagRASDIALPARAMSA	pack=4	struct tagRASDIALPARAMSA { DWORD dwSize; CHAR szEntryName[256 + 1]; CHAR szPhoneNumber[128 + 1]; CHAR szCallbackNumber[128 + 1]; CHAR szUserName[256 + 1]; CHAR szPassword[256 + 1]; CHAR szDomain[15 + 1]; DWORD dwSubEntry; ULONG_PTR dwCallbackId; DWORD dwIfIndex; LPSTR szEncPassword; }
+type	struct tagRASEAPINFO	pack=4	struct tagRASEAPINFO { DWORD dwSizeofEapInfo; BYTE *pbEapInfo; }
+type	RASDEVSPECIFICINFO,PRASDEVSPECIFICINFO	pack=4	typedef struct tagRASDEVSPECIFICINFO { DWORD dwSize; BYTE *pbDevSpecificInfo; } RASDEVSPECIFICINFO, *PRASDEVSPECIFICINFO
+type	struct tagRASDIALEXTENSIONS	pack=4	struct tagRASDIALEXTENSIONS { DWORD dwSize; DWORD dwfOptions; HWND hwndParent; ULONG_PTR reserved; ULONG_PTR reserved1; struct tagRASEAPINFO RasEapInfo; BOOL fSkipPppAuth; RASDEVSPECIFICINFO RasDevSpecificInfo; }
+type	struct tagRASENTRYNAMEW	pack=4	struct tagRASENTRYNAMEW { DWORD dwSize; WCHAR szEntryName[256 + 1]; DWORD dwFlags; WCHAR szPhonebookPath[260 + 1]; }
+type	struct tagRASENTRYNAMEA	pack=4	struct tagRASENTRYNAMEA { DWORD dwSize; CHAR szEntryName[256 + 1]; DWORD dwFlags; CHAR szPhonebookPath[260 + 1]; }
+type	enum tagRASPROJECTION		enum tagRASPROJECTION { RASP_Amb = 0x10000, RASP_PppNbf = 0x803F, RASP_PppIpx = 0x802B, RASP_PppIp = 0x8021, RASP_PppCcp = 0x80FD, RASP_PppLcp = 0xC021, RASP_PppIpv6 = 0x8057, }
+type	RASPPP_PROJECTION_INFO,PRASPPP_PROJECTION_INFO	pack=4	typedef struct _RASPPP_PROJECTION_INFO { DWORD dwIPv4NegotiationError; RASIPV4ADDR ipv4Address; RASIPV4ADDR ipv4ServerAddress; DWORD dwIPv4Options; DWORD dwIPv4ServerOptions; DWORD dwIPv6NegotiationError; BYTE bInterfaceIdentifier[8]; BYTE bServerInterfaceIdentifier[8]; BOOL fBundled; BOOL fMultilink; DWORD dwAuthenticationProtocol; DWORD dwAuthenticationData; DWORD dwServerAuthenticationProtocol; DWORD dwServerAuthenticationData; DWORD dwEapTypeId; DWORD dwServerEapTypeId; DWORD dwLcpOptions; DWORD dwLcpServerOptions; DWORD dwCcpError; DWORD dwCcpCompressionAlgorithm; DWORD dwCcpServerCompressionAlgorithm; DWORD dwCcpOptions; DWORD dwCcpServerOptions; } RASPPP_PROJECTION_INFO, *PRASPPP_PROJECTION_INFO
+type	RASIKEV2_PROJECTION_INFO,PRASIKEV2_PROJECTION_INFO	pack=4	typedef struct _RASIKEV2_PROJECTION_INFO { DWORD dwIPv4NegotiationError; RASIPV4ADDR ipv4Address; RASIPV4ADDR ipv4ServerAddress; DWORD dwIPv6NegotiationError; RASIPV6ADDR ipv6Address; RASIPV6ADDR ipv6ServerAddress; DWORD dwPrefixLength; DWORD dwAuthenticationProtocol; DWORD dwEapTypeId; DWORD dwFlags; DWORD dwEncryptionMethod; DWORD numIPv4ServerAddresses; RASIPV4ADDR *ipv4ServerAddresses; DWORD numIPv6ServerAddresses; RASIPV6ADDR *ipv6ServerAddresses; } RASIKEV2_PROJECTION_INFO, *PRASIKEV2_PROJECTION_INFO
+type	RASPROJECTION_INFO_TYPE		typedef enum _RASPROJECTION_INFO_TYPE { PROJECTION_INFO_TYPE_PPP = 1, PROJECTION_INFO_TYPE_IKEv2, } RASPROJECTION_INFO_TYPE
+type	IKEV2_ID_PAYLOAD_TYPE		typedef enum _IKEV2_ID_PAYLOAD_TYPE { IKEV2_ID_PAYLOAD_TYPE_INVALID = 0, IKEV2_ID_PAYLOAD_TYPE_IPV4_ADDR = 1, IKEV2_ID_PAYLOAD_TYPE_FQDN = 2, IKEV2_ID_PAYLOAD_TYPE_RFC822_ADDR = 3, IKEV2_ID_PAYLOAD_TYPE_RESERVED1 = 4, IKEV2_ID_PAYLOAD_TYPE_ID_IPV6_ADDR = 5, IKEV2_ID_PAYLOAD_TYPE_RESERVED2 = 6, IKEV2_ID_PAYLOAD_TYPE_RESERVED3 = 7, IKEV2_ID_PAYLOAD_TYPE_RESERVED4 = 8, IKEV2_ID_PAYLOAD_TYPE_DER_ASN1_DN = 9, IKEV2_ID_PAYLOAD_TYPE_DER_ASN1_GN = 10, IKEV2_ID_PAYLOAD_TYPE_KEY_ID = 11, IKEV2_ID_PAYLOAD_TYPE_MAX } IKEV2_ID_PAYLOAD_TYPE
+type	RAS_PROJECTION_INFO,PRAS_PROJECTION_INFO	pack=4	typedef struct _RAS_PROJECTION_INFO { enum RASAPIVERSION version; RASPROJECTION_INFO_TYPE type; union { RASPPP_PROJECTION_INFO ppp; RASIKEV2_PROJECTION_INFO ikev2; }; } RAS_PROJECTION_INFO, *PRAS_PROJECTION_INFO
+type	struct tagRASDEVINFOW	pack=4	struct tagRASDEVINFOW { DWORD dwSize; WCHAR szDeviceType[16 + 1]; WCHAR szDeviceName[128 + 1]; }
+type	struct tagRASDEVINFOA	pack=4	struct tagRASDEVINFOA { DWORD dwSize; CHAR szDeviceType[16 + 1]; CHAR szDeviceName[128 + 1]; }
+type	struct RASCTRYINFO	pack=4	struct RASCTRYINFO { DWORD dwSize; DWORD dwCountryID; DWORD dwNextCountryID; DWORD dwCountryCode; DWORD dwCountryNameOffset; }
+type	struct tagRASENTRYA	pack=4	struct tagRASENTRYA { DWORD dwSize; DWORD dwfOptions; DWORD dwCountryID; DWORD dwCountryCode; CHAR szAreaCode[10 + 1]; CHAR szLocalPhoneNumber[128 + 1]; DWORD dwAlternateOffset; struct RASIPADDR ipaddr; struct RASIPADDR ipaddrDns; struct RASIPADDR ipaddrDnsAlt; struct RASIPADDR ipaddrWins; struct RASIPADDR ipaddrWinsAlt; DWORD dwFrameSize; DWORD dwfNetProtocols; DWORD dwFramingProtocol; CHAR szScript[260]; CHAR szAutodialDll[260]; CHAR szAutodialFunc[260]; CHAR szDeviceType[16 + 1]; CHAR szDeviceName[128 + 1]; CHAR szX25PadType[32 + 1]; CHAR szX25Address[200 + 1]; CHAR szX25Facilities[200 + 1]; CHAR szX25UserData[200 + 1]; DWORD dwChannels; DWORD dwReserved1; DWORD dwReserved2; DWORD dwSubEntries; DWORD dwDialMode; DWORD dwDialExtraPercent; DWORD dwDialExtraSampleSeconds; DWORD dwHangUpExtraPercent; DWORD dwHangUpExtraSampleSeconds; DWORD dwIdleDisconnectSeconds; DWORD dwType; DWORD dwEncryptionType; DWORD dwCustomAuthKey; GUID guidId; CHAR szCustomDialDll[260]; DWORD dwVpnStrategy; DWORD dwfOptions2; DWORD dwfOptions3; CHAR szDnsSuffix[256]; DWORD dwTcpWindowSize; CHAR szPrerequisitePbk[260]; CHAR szPrerequisiteEntry[256 + 1]; DWORD dwRedialCount; DWORD dwRedialPause; RASIPV6ADDR ipv6addrDns; RASIPV6ADDR ipv6addrDnsAlt; DWORD dwIPv4InterfaceMetric; DWORD dwIPv6InterfaceMetric; RASIPV6ADDR ipv6addr; DWORD dwIPv6PrefixLength; DWORD dwNetworkOutageTime; CHAR szIDi[256 + 1]; CHAR szIDr[256 + 1]; BOOL fIsImsConfig; IKEV2_ID_PAYLOAD_TYPE IdiType; IKEV2_ID_PAYLOAD_TYPE IdrType; BOOL fDisableIKEv2Fragmentation; }
+type	struct tagRASENTRYW	pack=4	struct tagRASENTRYW { DWORD dwSize; DWORD dwfOptions; DWORD dwCountryID; DWORD dwCountryCode; WCHAR szAreaCode[10 + 1]; WCHAR szLocalPhoneNumber[128 + 1]; DWORD dwAlternateOffset; struct RASIPADDR ipaddr; struct RASIPADDR ipaddrDns; struct RASIPADDR ipaddrDnsAlt; struct RASIPADDR ipaddrWins; struct RASIPADDR ipaddrWinsAlt; DWORD dwFrameSize; DWORD dwfNetProtocols; DWORD dwFramingProtocol; WCHAR szScript[260]; WCHAR szAutodialDll[260]; WCHAR szAutodialFunc[260]; WCHAR szDeviceType[16 + 1]; WCHAR szDeviceName[128 + 1]; WCHAR szX25PadType[32 + 1]; WCHAR szX25Address[200 + 1]; WCHAR szX25Facilities[200 + 1]; WCHAR szX25UserData[200 + 1]; DWORD dwChannels; DWORD dwReserved1; DWORD dwReserved2; DWORD dwSubEntries; DWORD dwDialMode; DWORD dwDialExtraPercent; DWORD dwDialExtraSampleSeconds; DWORD dwHangUpExtraPercent; DWORD dwHangUpExtraSampleSeconds; DWORD dwIdleDisconnectSeconds; DWORD dwType; DWORD dwEncryptionType; DWORD dwCustomAuthKey; GUID guidId; WCHAR szCustomDialDll[260]; DWORD dwVpnStrategy; DWORD dwfOptions2; DWORD dwfOptions3; WCHAR szDnsSuffix[256]; DWORD dwTcpWindowSize; WCHAR szPrerequisitePbk[260]; WCHAR szPrerequisiteEntry[256 + 1]; DWORD dwRedialCount; DWORD dwRedialPause; RASIPV6ADDR ipv6addrDns; RASIPV6ADDR ipv6addrDnsAlt; DWORD dwIPv4InterfaceMetric; DWORD dwIPv6InterfaceMetric; RASIPV6ADDR ipv6addr; DWORD dwIPv6PrefixLength; DWORD dwNetworkOutageTime; WCHAR szIDi[256 + 1]; WCHAR szIDr[256 + 1]; BOOL fIsImsConfig; IKEV2_ID_PAYLOAD_TYPE IdiType; IKEV2_ID_PAYLOAD_TYPE IdrType; BOOL fDisableIKEv2Fragmentation; }
+type	struct tagRASSUBENTRYA	pack=4	struct tagRASSUBENTRYA { DWORD dwSize; DWORD dwfFlags; CHAR szDeviceType[16 + 1]; CHAR szDeviceName[128 + 1]; CHAR szLocalPhoneNumber[128 + 1]; DWORD dwAlternateOffset; }
+type	struct tagRASSUBENTRYW	pack=4	struct tagRASSUBENTRYW { DWORD dwSize; DWORD dwfFlags; WCHAR szDeviceType[16 + 1]; WCHAR szDeviceName[128 + 1]; WCHAR szLocalPhoneNumber[128 + 1]; DWORD dwAlternateOffset; }
+type	struct tagRASCREDENTIALSA	pack=4	struct tagRASCREDENTIALSA { DWORD dwSize; DWORD dwMask; CHAR szUserName[256 + 1]; CHAR szPassword[256 + 1]; CHAR szDomain[15 + 1]; }
+type	struct tagRASCREDENTIALSW	pack=4	struct tagRASCREDENTIALSW { DWORD dwSize; DWORD dwMask; WCHAR szUserName[256 + 1]; WCHAR szPassword[256 + 1]; WCHAR szDomain[15 + 1]; }
+type	struct tagRASAUTODIALENTRYA	pack=4	struct tagRASAUTODIALENTRYA { DWORD dwSize; DWORD dwFlags; DWORD dwDialingLocation; CHAR szEntry[256 + 1]; }
+type	struct tagRASAUTODIALENTRYW	pack=4	struct tagRASAUTODIALENTRYW { DWORD dwSize; DWORD dwFlags; DWORD dwDialingLocation; WCHAR szEntry[256 + 1]; }
+type	struct tagRASEAPUSERIDENTITYA	pack=4	struct tagRASEAPUSERIDENTITYA { CHAR szUserName[256 + 1]; DWORD dwSizeofEapInfo; BYTE pbEapInfo[1]; }
+type	struct tagRASEAPUSERIDENTITYW	pack=4	struct tagRASEAPUSERIDENTITYW { WCHAR szUserName[256 + 1]; DWORD dwSizeofEapInfo; BYTE pbEapInfo[1]; }
+type	RAS_STATS,PRAS_STATS	pack=4	typedef struct _RAS_STATS { DWORD dwSize; DWORD dwBytesXmited; DWORD dwBytesRcved; DWORD dwFramesXmited; DWORD dwFramesRcved; DWORD dwCrcErr; DWORD dwTimeoutErr; DWORD dwAlignmentErr; DWORD dwHardwareOverrunErr; DWORD dwFramingErr; DWORD dwBufferOverrunErr; DWORD dwCompressionRatioIn; DWORD dwCompressionRatioOut; DWORD dwBps; DWORD dwConnectDuration; } RAS_STATS, *PRAS_STATS
+type	struct tagRASUPDATECONN	pack=4	struct tagRASUPDATECONN { enum RASAPIVERSION version; DWORD dwSize; DWORD dwFlags; DWORD dwIfIndex; struct tagRASTUNNELENDPOINT localEndPoint; struct tagRASTUNNELENDPOINT remoteEndPoint; }
+const	RASAPIVERSION_CURRENT	4
+const	RASTUNNELENDPOINT_UNKNOWN	0
+const	RASTUNNELENDPOINT_IPv4	1
+const	RASTUNNELENDPOINT_IPv6	2
+const	RAS_MaxDeviceType	16
+const	RAS_MaxPhoneNumber	128
+const	RAS_MaxIpAddress	15
+const	RAS_MaxIpxAddress	21
+const	RAS_MaxEntryName	256
+const	RAS_MaxDeviceName	128
+const	RAS_MaxCallbackNumber	128
+const	RAS_MaxAreaCode	10
+const	RAS_MaxPadType	32
+const	RAS_MaxX25Address	200
+const	RAS_MaxFacilities	200
+const	RAS_MaxUserData	200
+const	RAS_MaxReplyMessage	1024
+const	RAS_MaxDnsSuffix	256
+const	RASCF_AllUsers	1
+const	RASCF_GlobalCreds	2
+const	RASCF_OwnerKnown	4
+const	RASCF_OwnerMatch	8
+const	RAS_MaxIDSize	256
+const	RASCS_PAUSED	4096
+const	RASCS_DONE	8192
+const	RASCSS_DONE	8192
+const	RDEOPT_UsePrefixSuffix	1
+const	RDEOPT_PausedStates	2
+const	RDEOPT_IgnoreModemSpeaker	4
+const	RDEOPT_SetModemSpeaker	8
+const	RDEOPT_IgnoreSoftwareCompression	16
+const	RDEOPT_SetSoftwareCompression	32
+const	RDEOPT_DisableConnectedUI	64
+const	RDEOPT_DisableReconnectUI	128
+const	RDEOPT_DisableReconnect	256
+const	RDEOPT_NoUser	512
+const	RDEOPT_PauseOnScript	1024
+const	RDEOPT_Router	2048
+const	RDEOPT_CustomDial	4096
+const	RDEOPT_UseCustomScripting	8192
+const	RDEOPT_InvokeAutoTriggerCredentialUI	16384
+const	RDEOPT_EapInfoCryptInCapable	32768
+const	REN_User	0
+const	REN_AllUsers	1
+const	RASIPO_VJ	1
+const	RASLCPAP_PAP	49187
+const	RASLCPAP_SPAP	49191
+const	RASLCPAP_CHAP	49699
+const	RASLCPAP_EAP	49703
+const	RASLCPAD_CHAP_MD5	5
+const	RASLCPAD_CHAP_MS	128
+const	RASLCPAD_CHAP_MSV2	129
+const	RASLCPO_PFC	1
+const	RASLCPO_ACFC	2
+const	RASLCPO_SSHF	4
+const	RASLCPO_DES_56	8
+const	RASLCPO_3_DES	16
+const	RASLCPO_AES_128	32
+const	RASLCPO_AES_256	64
+const	RASLCPO_AES_192	128
+const	RASLCPO_GCM_AES_128	256
+const	RASLCPO_GCM_AES_192	512
+const	RASLCPO_GCM_AES_256	1024
+const	RASCCPCA_MPPC	6
+const	RASCCPCA_STAC	5
+const	RASCCPO_Compression	1
+const	RASCCPO_HistoryLess	2
+const	RASCCPO_Encryption56bit	16
+const	RASCCPO_Encryption40bit	32
+const	RASCCPO_Encryption128bit	64
+const	RASIKEv2_FLAGS_MOBIKESUPPORTED	1
+const	RASIKEv2_FLAGS_BEHIND_NAT	2
+const	RASIKEv2_FLAGS_SERVERBEHIND_NAT	4
+const	RASIKEv2_AUTH_MACHINECERTIFICATES	1
+const	RASIKEv2_AUTH_EAP	2
+const	RASIKEv2_AUTH_PSK	3
+const	WM_RASDIALEVENT	52429
+const	ET_None	0
+const	ET_Require	1
+const	ET_RequireMax	2
+const	ET_Optional	3
+const	VS_Default	0
+const	VS_PptpOnly	1
+const	VS_PptpFirst	2
+const	VS_L2tpOnly	3
+const	VS_L2tpFirst	4
+const	VS_SstpOnly	5
+const	VS_SstpFirst	6
+const	VS_Ikev2Only	7
+const	VS_Ikev2First	8
+const	VS_GREOnly	9
+const	VS_PptpSstp	12
+const	VS_L2tpSstp	13
+const	VS_Ikev2Sstp	14
+const	VS_ProtocolList	15
+const	RASEO_UseCountryAndAreaCodes	1
+const	RASEO_SpecificIpAddr	2
+const	RASEO_SpecificNameServers	4
+const	RASEO_IpHeaderCompression	8
+const	RASEO_RemoteDefaultGateway	16
+const	RASEO_DisableLcpExtensions	32
+const	RASEO_TerminalBeforeDial	64
+const	RASEO_TerminalAfterDial	128
+const	RASEO_ModemLights	256
+const	RASEO_SwCompression	512
+const	RASEO_RequireEncryptedPw	1024
+const	RASEO_RequireMsEncryptedPw	2048
+const	RASEO_RequireDataEncryption	4096
+const	RASEO_NetworkLogon	8192
+const	RASEO_UseLogonCredentials	16384
+const	RASEO_PromoteAlternates	32768
+const	RASEO_SecureLocalFiles	65536
+const	RASEO_RequireEAP	131072
+const	RASEO_RequirePAP	262144
+const	RASEO_RequireSPAP	524288
+const	RASEO_Custom	1048576
+const	RASEO_PreviewPhoneNumber	2097152
+const	RASEO_SharedPhoneNumbers	8388608
+const	RASEO_PreviewUserPw	16777216
+const	RASEO_PreviewDomain	33554432
+const	RASEO_ShowDialingProgress	67108864
+const	RASEO_RequireCHAP	134217728
+const	RASEO_RequireMsCHAP	268435456
+const	RASEO_RequireMsCHAP2	536870912
+const	RASEO_RequireW95MSCHAP	1073741824
+const	RASEO_CustomScript	2147483648
+const	RASEO2_SecureFileAndPrint	1
+const	RASEO2_SecureClientForMSNet	2
+const	RASEO2_DontNegotiateMultilink	4
+const	RASEO2_DontUseRasCredentials	8
+const	RASEO2_UsePreSharedKey	16
+const	RASEO2_Internet	32
+const	RASEO2_DisableNbtOverIP	64
+const	RASEO2_UseGlobalDeviceSettings	128
+const	RASEO2_ReconnectIfDropped	256
+const	RASEO2_SharePhoneNumbers	512
+const	RASEO2_SecureRoutingCompartment	1024
+const	RASEO2_UseTypicalSettings	2048
+const	RASEO2_IPv6SpecificNameServers	4096
+const	RASEO2_IPv6RemoteDefaultGateway	8192
+const	RASEO2_RegisterIpWithDNS	16384
+const	RASEO2_UseDNSSuffixForRegistration	32768
+const	RASEO2_IPv4ExplicitMetric	65536
+const	RASEO2_IPv6ExplicitMetric	131072
+const	RASEO2_DisableIKENameEkuCheck	262144
+const	RASEO2_DisableClassBasedStaticRoute	524288
+const	RASEO2_SpecificIPv6Addr	1048576
+const	RASEO2_DisableMobility	2097152
+const	RASEO2_RequireMachineCertificates	4194304
+const	RASEO2_UsePreSharedKeyForIkev2Initiator	8388608
+const	RASEO2_UsePreSharedKeyForIkev2Responder	16777216
+const	RASEO2_CacheCredentials	33554432
+const	RASEO2_AutoTriggerCapable	67108864
+const	RASEO2_IsThirdPartyProfile	134217728
+const	RASEO2_AuthTypeIsOtp	268435456
+const	RASEO2_IsAlwaysOn	536870912
+const	RASEO2_IsPrivateNetwork	1073741824
+const	RASEO2_PlumbIKEv2TSAsRoutes	2147483648
+const	RASNP_NetBEUI	1
+const	RASNP_Ipx	2
+const	RASNP_Ip	4
+const	RASNP_Ipv6	8
+const	RASFP_Ppp	1
+const	RASFP_Slip	2
+const	RASFP_Ras	4
+const	RASET_Phone	1
+const	RASET_Vpn	2
+const	RASET_Internet	4
+const	RASET_Broadband	5
+const	RASCN_Connection	1
+const	RASCN_Disconnection	2
+const	RASCN_BandwidthAdded	4
+const	RASCN_BandwidthRemoved	8
+const	RASCN_Dormant	16
+const	RASCN_ReConnection	32
+const	RASCN_EPDGPacketArrival	64
+const	RASEDM_DialAll	1
+const	RASEDM_DialAsNeeded	2
+const	RASIDS_Disabled	4294967295
+const	RASIDS_UseGlobalValue	0
+const	RASADFLG_PositionDlg	1
+const	RASCM_UserName	1
+const	RASCM_Password	2
+const	RASCM_Domain	4
+const	RASCM_DefaultCreds	8
+const	RASCM_PreSharedKey	16
+const	RASCM_ServerPreSharedKey	32
+const	RASCM_DDMPreSharedKey	64
+const	RASADP_DisableConnectionQuery	0
+const	RASADP_LoginSessionDisable	1
+const	RASADP_SavedAddressesLimit	2
+const	RASADP_FailedConnectionTimeout	3
+const	RASADP_ConnectionQueryTimeout	4
+const	RASEAPF_NonInteractive	2
+const	RASEAPF_Logon	4
+const	RASEAPF_Preview	8
+const	RCD_SingleUser	0
+const	RCD_AllUsers	1
+const	RCD_Eap	2
+const	RCD_Logon	4
+const	RASAPIVERSION_500	1
+const	RASAPIVERSION_501	2
+const	RASAPIVERSION_600	3
+const	RASAPIVERSION_601	4
+const	RASCS_OpenPort	0
+const	RASCS_PortOpened	1
+const	RASCS_ConnectDevice	2
+const	RASCS_DeviceConnected	3
+const	RASCS_AllDevicesConnected	4
+const	RASCS_Authenticate	5
+const	RASCS_AuthNotify	6
+const	RASCS_AuthRetry	7
+const	RASCS_AuthCallback	8
+const	RASCS_AuthChangePassword	9
+const	RASCS_AuthProject	10
+const	RASCS_AuthLinkSpeed	11
+const	RASCS_AuthAck	12
+const	RASCS_ReAuthenticate	13
+const	RASCS_Authenticated	14
+const	RASCS_PrepareForCallback	15
+const	RASCS_WaitForModemReset	16
+const	RASCS_WaitForCallback	17
+const	RASCS_Projected	18
+const	RASCS_StartAuthentication	19
+const	RASCS_CallbackComplete	20
+const	RASCS_LogonNetwork	21
+const	RASCS_SubEntryConnected	22
+const	RASCS_SubEntryDisconnected	23
+const	RASCS_ApplySettings	24
+const	RASCS_Interactive	4096
+const	RASCS_RetryAuthentication	4097
+const	RASCS_CallbackSetByCaller	4098
+const	RASCS_PasswordExpired	4099
+const	RASCS_InvokeEapUI	4100
+const	RASCS_Connected	8192
+const	RASCS_Disconnected	8193
+const	RASCSS_None	0
+const	RASCSS_Dormant	1
+const	RASCSS_Reconnecting	2
+const	RASCSS_Reconnected	8192
+const	RASP_Amb	65536
+const	RASP_PppNbf	32831
+const	RASP_PppIpx	32811
+const	RASP_PppIp	32801
+const	RASP_PppCcp	33021
+const	RASP_PppLcp	49185
+const	RASP_PppIpv6	32855
+const	PROJECTION_INFO_TYPE_PPP	1
+const	PROJECTION_INFO_TYPE_IKEv2	2
+const	IKEV2_ID_PAYLOAD_TYPE_INVALID	0
+const	IKEV2_ID_PAYLOAD_TYPE_IPV4_ADDR	1
+const	IKEV2_ID_PAYLOAD_TYPE_FQDN	2
+const	IKEV2_ID_PAYLOAD_TYPE_RFC822_ADDR	3
+const	IKEV2_ID_PAYLOAD_TYPE_RESERVED1	4
+const	IKEV2_ID_PAYLOAD_TYPE_ID_IPV6_ADDR	5
+const	IKEV2_ID_PAYLOAD_TYPE_RESERVED2	6
+const	IKEV2_ID_PAYLOAD_TYPE_RESERVED3	7
+const	IKEV2_ID_PAYLOAD_TYPE_RESERVED4	8
+const	IKEV2_ID_PAYLOAD_TYPE_DER_ASN1_DN	9
+const	IKEV2_ID_PAYLOAD_TYPE_DER_ASN1_GN	10
+const	IKEV2_ID_PAYLOAD_TYPE_KEY_ID	11
+const	IKEV2_ID_PAYLOAD_TYPE_MAX	12

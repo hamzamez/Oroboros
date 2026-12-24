@@ -1,0 +1,2 @@
+type	BTH_ADDR,PBTH_ADDR		typedef ULONGLONG BTH_ADDR, *PBTH_ADDR
+type	AUTHENTICATION_REQUIREMENTS		typedef enum _AUTHENTICATION_REQUIREMENTS { MITMProtectionNotRequired = 0x00, MITMProtectionRequired = 0x01, MITMProtectionNotRequiredBonding = 0x02, MITMProtectionRequiredBonding = 0x03, MITMProtectionNotRequiredGeneralBonding = 0x04, MITMProtectionRequiredGeneralBonding = 0x05, MITMProtectionNotDefined = 0xff } AUTHENTICATION_REQUIREMENTS

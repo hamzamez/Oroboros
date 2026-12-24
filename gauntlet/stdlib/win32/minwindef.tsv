@@ -1,0 +1,60 @@
+type	PULONG		typedef ULONG *PULONG
+type	USHORT		typedef unsigned short USHORT
+type	PUSHORT		typedef USHORT *PUSHORT
+type	UCHAR		typedef unsigned char UCHAR
+type	PUCHAR		typedef UCHAR *PUCHAR
+type	DWORD		typedef unsigned long DWORD
+type	BOOL		typedef int BOOL
+type	BYTE		typedef unsigned char BYTE
+type	WORD		typedef unsigned short WORD
+type	FLOAT		typedef float FLOAT
+type	PFLOAT		typedef FLOAT *PFLOAT
+type	PBOOL		typedef BOOL *PBOOL
+type	LPBOOL		typedef BOOL *LPBOOL
+type	PBYTE		typedef BYTE *PBYTE
+type	LPBYTE		typedef BYTE *LPBYTE
+type	PINT		typedef int *PINT
+type	LPINT		typedef int *LPINT
+type	PWORD		typedef WORD *PWORD
+type	LPWORD		typedef WORD *LPWORD
+type	LPLONG		typedef long *LPLONG
+type	PDWORD		typedef DWORD *PDWORD
+type	LPDWORD		typedef DWORD *LPDWORD
+type	LPVOID		typedef void *LPVOID
+type	LPCVOID		typedef const void *LPCVOID
+type	INT		typedef int INT
+type	UINT		typedef unsigned int UINT
+type	PUINT		typedef unsigned int *PUINT
+type	WPARAM		typedef UINT_PTR WPARAM
+type	LPARAM		typedef LONG_PTR LPARAM
+type	LRESULT		typedef LONG_PTR LRESULT
+type	LPHANDLE		typedef HANDLE *LPHANDLE
+type	HGLOBAL		typedef HANDLE HGLOBAL
+type	HLOCAL		typedef HANDLE HLOCAL
+type	FARPROC	x86=differs	typedef INT_PTR(__stdcall *FARPROC)()
+type	PROC	x86=differs	typedef INT_PTR(__stdcall *PROC)()
+type	ATOM		typedef WORD ATOM
+type	struct HKEY__		struct HKEY__ { int unused; }
+type	HKEY		typedef struct HKEY__ *HKEY
+type	PHKEY		typedef HKEY *PHKEY
+type	struct HMETAFILE__		struct HMETAFILE__ { int unused; }
+type	HMETAFILE		typedef struct HMETAFILE__ *HMETAFILE
+type	struct HINSTANCE__		struct HINSTANCE__ { int unused; }
+type	HINSTANCE		typedef struct HINSTANCE__ *HINSTANCE
+type	HMODULE		typedef HINSTANCE HMODULE
+type	struct HRGN__		struct HRGN__ { int unused; }
+type	HRGN		typedef struct HRGN__ *HRGN
+type	struct HRSRC__		struct HRSRC__ { int unused; }
+type	HRSRC		typedef struct HRSRC__ *HRSRC
+type	struct HTASK__		struct HTASK__ { int unused; }
+type	HTASK		typedef struct HTASK__ *HTASK
+type	struct HWINSTA__		struct HWINSTA__ { int unused; }
+type	HWINSTA		typedef struct HWINSTA__ *HWINSTA
+type	struct HKL__		struct HKL__ { int unused; }
+type	HKL		typedef struct HKL__ *HKL
+type	HFILE		typedef int HFILE
+type	FILETIME,PFILETIME,LPFILETIME		typedef struct _FILETIME { DWORD dwLowDateTime; DWORD dwHighDateTime; } FILETIME, *PFILETIME, *LPFILETIME
+const	STRICT	1
+const	MAX_PATH	260
+const	FALSE	0
+const	TRUE	1

@@ -6,3 +6,23 @@ module windows/errhandlingapi {
 
     pub fn GetLastError() (r ∈ minwindef.DWORD) { host expr call GetLastError stdcall lib "kernel32" }
 }
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/errhandlingapi {
+    use windows/basetsd
+    use windows/minwindef
+    pub fn SetLastError(dwErrCode ∈ minwindef.DWORD) () { host stmt call SetLastError stdcall lib "kernel32" }
+    pub fn GetErrorMode() (r ∈ minwindef.UINT) { host expr call GetErrorMode stdcall lib "kernel32" }
+    pub fn SetErrorMode(uMode ∈ minwindef.UINT) (r ∈ minwindef.UINT) { host expr call SetErrorMode stdcall lib "kernel32" }
+    pub fn RaiseFailFastException(pExceptionRecord ∈ Option(ptr), pContextRecord ∈ Option(ptr), dwFlags ∈ minwindef.DWORD) () { host stmt call RaiseFailFastException stdcall lib "kernel32" }
+    pub fn FatalAppExitA(uAction ∈ minwindef.UINT, lpMessageText ∈ String) () where nulfree(lpMessageText) { host stmt call FatalAppExitA stdcall lib "kernel32" }
+    pub fn GetThreadErrorMode() (r ∈ minwindef.DWORD) { host expr call GetThreadErrorMode stdcall lib "kernel32" }
+    pub fn SetThreadErrorMode(dwNewMode ∈ minwindef.DWORD, lpOldMode ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call SetThreadErrorMode stdcall lib "kernel32" }
+    pub fn SetThreadErrorMode_lpOldMode(dwNewMode ∈ minwindef.DWORD, lpOldMode ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) { host expr call SetThreadErrorMode(dwNewMode, &lpOldMode) stdcall lib "kernel32" }
+    pub fn TerminateProcessOnMemoryExhaustion(FailedAllocationSize ∈ basetsd.SIZE_T) () { host stmt call TerminateProcessOnMemoryExhaustion stdcall lib "api-ms-win-core-errorhandling-l1-1-3" }
+}
+// left out, EXCEPTION_POINTERS: PCONTEXT differs between x86_64 and i686: UnhandledExceptionFilter
+// left out, a pointer to what the header does not say: RemoveVectoredContinueHandler, RemoveVectoredExceptionHandler
+// left out, a table of ULONG_PTR, and a C table here is of bytes: RaiseException
+// left out, it answers an address: SetUnhandledExceptionFilter
+// left out, it is given a function, and SAL does not say until when the host calls it: AddVectoredContinueHandler, AddVectoredExceptionHandler
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): FatalAppExitW

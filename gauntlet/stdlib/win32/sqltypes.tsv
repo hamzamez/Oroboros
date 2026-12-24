@@ -1,0 +1,17 @@
+type	SQLCHAR		typedef unsigned char SQLCHAR
+type	SQLINTEGER		typedef long SQLINTEGER
+type	SQLLEN	x86=none	typedef INT64 SQLLEN
+type	SQLULEN	x86=none	typedef UINT64 SQLULEN
+type	SQLSETPOSIROW	x86=none	typedef UINT64 SQLSETPOSIROW
+type	SQLPOINTER		typedef void *SQLPOINTER
+type	SQLSMALLINT		typedef short SQLSMALLINT
+type	SQLUSMALLINT		typedef unsigned short SQLUSMALLINT
+type	SQLRETURN		typedef SQLSMALLINT SQLRETURN
+type	SQLHANDLE		typedef void *SQLHANDLE
+type	SQLHENV		typedef SQLHANDLE SQLHENV
+type	SQLHDBC		typedef SQLHANDLE SQLHDBC
+type	SQLHSTMT		typedef SQLHANDLE SQLHSTMT
+type	SQLHDESC		typedef SQLHANDLE SQLHDESC
+type	RETCODE		typedef signed short RETCODE
+type	SQLHWND		typedef HWND SQLHWND
+type	SQLWCHAR		typedef wchar_t SQLWCHAR

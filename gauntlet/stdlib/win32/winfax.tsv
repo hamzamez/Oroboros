@@ -1,0 +1,207 @@
+fn	FaxConnectFaxServerA	dll=winfax x86=8	__declspec(dllimport) BOOL __stdcall FaxConnectFaxServerA(LPCSTR MachineName, LPHANDLE FaxHandle)
+fn	FaxConnectFaxServerW	dll=winfax x86=8	__declspec(dllimport) BOOL __stdcall FaxConnectFaxServerW(LPCWSTR MachineName, LPHANDLE FaxHandle)
+fn	FaxClose	dll=winfax x86=4	__declspec(dllimport) BOOL __stdcall FaxClose(HANDLE FaxHandle)
+fn	FaxOpenPort	dll=winfax x86=16	__declspec(dllimport) BOOL __stdcall FaxOpenPort(HANDLE FaxHandle, DWORD DeviceId, DWORD Flags, LPHANDLE FaxPortHandle)
+fn	FaxCompleteJobParamsA	dll=winfax x86=8	__declspec(dllimport) BOOL __stdcall FaxCompleteJobParamsA(PFAX_JOB_PARAMA *JobParams, PFAX_COVERPAGE_INFOA *CoverpageInfo)
+fn	FaxCompleteJobParamsW	dll=winfax x86=8	__declspec(dllimport) BOOL __stdcall FaxCompleteJobParamsW(PFAX_JOB_PARAMW *JobParams, PFAX_COVERPAGE_INFOW *CoverpageInfo)
+fn	FaxSendDocumentA	dll=winfax x86=20	__declspec(dllimport) BOOL __stdcall FaxSendDocumentA(HANDLE FaxHandle, LPCSTR FileName, PFAX_JOB_PARAMA JobParams, const FAX_COVERPAGE_INFOA *CoverpageInfo, LPDWORD FaxJobId)
+fn	FaxSendDocumentW	dll=winfax x86=20	__declspec(dllimport) BOOL __stdcall FaxSendDocumentW(HANDLE FaxHandle, LPCWSTR FileName, PFAX_JOB_PARAMW JobParams, const FAX_COVERPAGE_INFOW *CoverpageInfo, LPDWORD FaxJobId)
+fn	FaxSendDocumentForBroadcastA	dll=winfax x86=20	__declspec(dllimport) BOOL __stdcall FaxSendDocumentForBroadcastA(HANDLE FaxHandle, LPCSTR FileName, LPDWORD FaxJobId, PFAX_RECIPIENT_CALLBACKA FaxRecipientCallback, LPVOID Context)
+fn	FaxSendDocumentForBroadcastW	dll=winfax x86=20	__declspec(dllimport) BOOL __stdcall FaxSendDocumentForBroadcastW(HANDLE FaxHandle, LPCWSTR FileName, LPDWORD FaxJobId, PFAX_RECIPIENT_CALLBACKW FaxRecipientCallback, LPVOID Context)
+fn	FaxEnumJobsA	dll=winfax x86=12	__declspec(dllimport) BOOL __stdcall FaxEnumJobsA(HANDLE FaxHandle, PFAX_JOB_ENTRYA *JobEntry, LPDWORD JobsReturned)
+fn	FaxEnumJobsW	dll=winfax x86=12	__declspec(dllimport) BOOL __stdcall FaxEnumJobsW(HANDLE FaxHandle, PFAX_JOB_ENTRYW *JobEntry, LPDWORD JobsReturned)
+fn	FaxGetJobA	dll=winfax x86=12	__declspec(dllimport) BOOL __stdcall FaxGetJobA(HANDLE FaxHandle, DWORD JobId, PFAX_JOB_ENTRYA *JobEntry)
+fn	FaxGetJobW	dll=winfax x86=12	__declspec(dllimport) BOOL __stdcall FaxGetJobW(HANDLE FaxHandle, DWORD JobId, PFAX_JOB_ENTRYW *JobEntry)
+fn	FaxSetJobA	dll=winfax x86=16	__declspec(dllimport) BOOL __stdcall FaxSetJobA(HANDLE FaxHandle, DWORD JobId, DWORD Command, const FAX_JOB_ENTRYA *JobEntry)
+fn	FaxSetJobW	dll=winfax x86=16	__declspec(dllimport) BOOL __stdcall FaxSetJobW(HANDLE FaxHandle, DWORD JobId, DWORD Command, const FAX_JOB_ENTRYW *JobEntry)
+fn	FaxGetPageData	dll=winfax x86=24	__declspec(dllimport) BOOL __stdcall FaxGetPageData(HANDLE FaxHandle, DWORD JobId, LPBYTE *Buffer, LPDWORD BufferSize, LPDWORD ImageWidth, LPDWORD ImageHeight)
+fn	FaxGetDeviceStatusA	dll=winfax x86=8	__declspec(dllimport) BOOL __stdcall FaxGetDeviceStatusA(HANDLE FaxPortHandle, PFAX_DEVICE_STATUSA *DeviceStatus)
+fn	FaxGetDeviceStatusW	dll=winfax x86=8	__declspec(dllimport) BOOL __stdcall FaxGetDeviceStatusW(HANDLE FaxPortHandle, PFAX_DEVICE_STATUSW *DeviceStatus)
+fn	FaxAbort	dll=winfax x86=8	__declspec(dllimport) BOOL __stdcall FaxAbort(HANDLE FaxHandle, DWORD JobId)
+fn	FaxGetConfigurationA	dll=winfax x86=8	__declspec(dllimport) BOOL __stdcall FaxGetConfigurationA(HANDLE FaxHandle, PFAX_CONFIGURATIONA *FaxConfig)
+fn	FaxGetConfigurationW	dll=winfax x86=8	__declspec(dllimport) BOOL __stdcall FaxGetConfigurationW(HANDLE FaxHandle, PFAX_CONFIGURATIONW *FaxConfig)
+fn	FaxSetConfigurationA	dll=winfax x86=8	__declspec(dllimport) BOOL __stdcall FaxSetConfigurationA(HANDLE FaxHandle, const FAX_CONFIGURATIONA *FaxConfig)
+fn	FaxSetConfigurationW	dll=winfax x86=8	__declspec(dllimport) BOOL __stdcall FaxSetConfigurationW(HANDLE FaxHandle, const FAX_CONFIGURATIONW *FaxConfig)
+fn	FaxGetLoggingCategoriesA	dll=winfax x86=12	__declspec(dllimport) BOOL __stdcall FaxGetLoggingCategoriesA(HANDLE FaxHandle, PFAX_LOG_CATEGORYA *Categories, LPDWORD NumberCategories)
+fn	FaxGetLoggingCategoriesW	dll=winfax x86=12	__declspec(dllimport) BOOL __stdcall FaxGetLoggingCategoriesW(HANDLE FaxHandle, PFAX_LOG_CATEGORYW *Categories, LPDWORD NumberCategories)
+fn	FaxSetLoggingCategoriesA	dll=winfax x86=12	__declspec(dllimport) BOOL __stdcall FaxSetLoggingCategoriesA(HANDLE FaxHandle, const FAX_LOG_CATEGORYA *Categories, DWORD NumberCategories)
+fn	FaxSetLoggingCategoriesW	dll=winfax x86=12	__declspec(dllimport) BOOL __stdcall FaxSetLoggingCategoriesW(HANDLE FaxHandle, const FAX_LOG_CATEGORYW *Categories, DWORD NumberCategories)
+fn	FaxEnumPortsA	dll=winfax x86=12	__declspec(dllimport) BOOL __stdcall FaxEnumPortsA(HANDLE FaxHandle, PFAX_PORT_INFOA *PortInfo, LPDWORD PortsReturned)
+fn	FaxEnumPortsW	dll=winfax x86=12	__declspec(dllimport) BOOL __stdcall FaxEnumPortsW(HANDLE FaxHandle, PFAX_PORT_INFOW *PortInfo, LPDWORD PortsReturned)
+fn	FaxGetPortA	dll=winfax x86=8	__declspec(dllimport) BOOL __stdcall FaxGetPortA(HANDLE FaxPortHandle, PFAX_PORT_INFOA *PortInfo)
+fn	FaxGetPortW	dll=winfax x86=8	__declspec(dllimport) BOOL __stdcall FaxGetPortW(HANDLE FaxPortHandle, PFAX_PORT_INFOW *PortInfo)
+fn	FaxSetPortA	dll=winfax x86=8	__declspec(dllimport) BOOL __stdcall FaxSetPortA(HANDLE FaxPortHandle, const FAX_PORT_INFOA *PortInfo)
+fn	FaxSetPortW	dll=winfax x86=8	__declspec(dllimport) BOOL __stdcall FaxSetPortW(HANDLE FaxPortHandle, const FAX_PORT_INFOW *PortInfo)
+fn	FaxEnumRoutingMethodsA	dll=winfax x86=12	__declspec(dllimport) BOOL __stdcall FaxEnumRoutingMethodsA(HANDLE FaxPortHandle, PFAX_ROUTING_METHODA *RoutingMethod, LPDWORD MethodsReturned)
+fn	FaxEnumRoutingMethodsW	dll=winfax x86=12	__declspec(dllimport) BOOL __stdcall FaxEnumRoutingMethodsW(HANDLE FaxPortHandle, PFAX_ROUTING_METHODW *RoutingMethod, LPDWORD MethodsReturned)
+fn	FaxEnableRoutingMethodA	dll=winfax x86=12	__declspec(dllimport) BOOL __stdcall FaxEnableRoutingMethodA(HANDLE FaxPortHandle, LPCSTR RoutingGuid, BOOL Enabled)
+fn	FaxEnableRoutingMethodW	dll=winfax x86=12	__declspec(dllimport) BOOL __stdcall FaxEnableRoutingMethodW(HANDLE FaxPortHandle, LPCWSTR RoutingGuid, BOOL Enabled)
+fn	FaxEnumGlobalRoutingInfoA	dll=winfax x86=12	__declspec(dllimport) BOOL __stdcall FaxEnumGlobalRoutingInfoA(HANDLE FaxHandle, PFAX_GLOBAL_ROUTING_INFOA *RoutingInfo, LPDWORD MethodsReturned)
+fn	FaxEnumGlobalRoutingInfoW	dll=winfax x86=12	__declspec(dllimport) BOOL __stdcall FaxEnumGlobalRoutingInfoW(HANDLE FaxHandle, PFAX_GLOBAL_ROUTING_INFOW *RoutingInfo, LPDWORD MethodsReturned)
+fn	FaxSetGlobalRoutingInfoA	dll=winfax x86=8	__declspec(dllimport) BOOL __stdcall FaxSetGlobalRoutingInfoA(HANDLE FaxHandle, const FAX_GLOBAL_ROUTING_INFOA *RoutingInfo)
+fn	FaxSetGlobalRoutingInfoW	dll=winfax x86=8	__declspec(dllimport) BOOL __stdcall FaxSetGlobalRoutingInfoW(HANDLE FaxHandle, const FAX_GLOBAL_ROUTING_INFOW *RoutingInfo)
+fn	FaxGetRoutingInfoA	dll=winfax x86=16	__declspec(dllimport) BOOL __stdcall FaxGetRoutingInfoA(HANDLE FaxPortHandle, LPCSTR RoutingGuid, LPBYTE *RoutingInfoBuffer, LPDWORD RoutingInfoBufferSize)
+fn	FaxGetRoutingInfoW	dll=winfax x86=16	__declspec(dllimport) BOOL __stdcall FaxGetRoutingInfoW(HANDLE FaxPortHandle, LPCWSTR RoutingGuid, LPBYTE *RoutingInfoBuffer, LPDWORD RoutingInfoBufferSize)
+fn	FaxSetRoutingInfoA	dll=winfax x86=16	__declspec(dllimport) BOOL __stdcall FaxSetRoutingInfoA(HANDLE FaxPortHandle, LPCSTR RoutingGuid, const BYTE *RoutingInfoBuffer, DWORD RoutingInfoBufferSize)
+fn	FaxSetRoutingInfoW	dll=winfax x86=16	__declspec(dllimport) BOOL __stdcall FaxSetRoutingInfoW(HANDLE FaxPortHandle, LPCWSTR RoutingGuid, const BYTE *RoutingInfoBuffer, DWORD RoutingInfoBufferSize)
+fn	FaxInitializeEventQueue	dll=winfax x86=20	__declspec(dllimport) BOOL __stdcall FaxInitializeEventQueue(HANDLE FaxHandle, HANDLE CompletionPort, ULONG_PTR CompletionKey, HWND hWnd, UINT MessageStart)
+fn	FaxFreeBuffer	dll=winfax x86=4	__declspec(dllimport) void __stdcall FaxFreeBuffer(LPVOID Buffer)
+fn	FaxStartPrintJobA	dll=winfax x86=16	__declspec(dllimport) BOOL __stdcall FaxStartPrintJobA(LPCSTR PrinterName, const FAX_PRINT_INFOA *PrintInfo, LPDWORD FaxJobId, PFAX_CONTEXT_INFOA FaxContextInfo)
+fn	FaxStartPrintJobW	dll=winfax x86=16	__declspec(dllimport) BOOL __stdcall FaxStartPrintJobW(LPCWSTR PrinterName, const FAX_PRINT_INFOW *PrintInfo, LPDWORD FaxJobId, PFAX_CONTEXT_INFOW FaxContextInfo)
+fn	FaxPrintCoverPageA	dll=winfax x86=8	__declspec(dllimport) BOOL __stdcall FaxPrintCoverPageA(const FAX_CONTEXT_INFOA *FaxContextInfo, const FAX_COVERPAGE_INFOA *CoverPageInfo)
+fn	FaxPrintCoverPageW	dll=winfax x86=8	__declspec(dllimport) BOOL __stdcall FaxPrintCoverPageW(const FAX_CONTEXT_INFOW *FaxContextInfo, const FAX_COVERPAGE_INFOW *CoverPageInfo)
+fn	FaxRegisterServiceProviderW	dll=winfax x86=16	__declspec(dllimport) BOOL __stdcall FaxRegisterServiceProviderW(LPCWSTR DeviceProvider, LPCWSTR FriendlyName, LPCWSTR ImageName, LPCWSTR TspName)
+fn	FaxUnregisterServiceProviderW	dll=winfax x86=4	__declspec(dllimport) BOOL __stdcall FaxUnregisterServiceProviderW(LPCWSTR DeviceProvider)
+fn	FaxRegisterRoutingExtensionW	dll=winfax x86=24	__declspec(dllimport) BOOL __stdcall FaxRegisterRoutingExtensionW(HANDLE FaxHandle, LPCWSTR ExtensionName, LPCWSTR FriendlyName, LPCWSTR ImageName, PFAX_ROUTING_INSTALLATION_CALLBACKW CallBack, LPVOID Context)
+fn	FaxAccessCheck	dll=winfax x86=8	__declspec(dllimport) BOOL __stdcall FaxAccessCheck(HANDLE FaxHandle, DWORD AccessMask)
+type	FAX_LOG_CATEGORYA,PFAX_LOG_CATEGORYA		typedef struct _FAX_LOG_CATEGORYA { LPCSTR Name; DWORD Category; DWORD Level; } FAX_LOG_CATEGORYA, *PFAX_LOG_CATEGORYA
+type	FAX_LOG_CATEGORYW,PFAX_LOG_CATEGORYW		typedef struct _FAX_LOG_CATEGORYW { LPCWSTR Name; DWORD Category; DWORD Level; } FAX_LOG_CATEGORYW, *PFAX_LOG_CATEGORYW
+type	FAX_TIME,PFAX_TIME		typedef struct _FAX_TIME { WORD Hour; WORD Minute; } FAX_TIME, *PFAX_TIME
+type	FAX_CONFIGURATIONA,PFAX_CONFIGURATIONA		typedef struct _FAX_CONFIGURATIONA { DWORD SizeOfStruct; DWORD Retries; DWORD RetryDelay; DWORD DirtyDays; BOOL Branding; BOOL UseDeviceTsid; BOOL ServerCp; BOOL PauseServerQueue; FAX_TIME StartCheapTime; FAX_TIME StopCheapTime; BOOL ArchiveOutgoingFaxes; LPCSTR ArchiveDirectory; LPCSTR Reserved; } FAX_CONFIGURATIONA, *PFAX_CONFIGURATIONA
+type	FAX_CONFIGURATIONW,PFAX_CONFIGURATIONW		typedef struct _FAX_CONFIGURATIONW { DWORD SizeOfStruct; DWORD Retries; DWORD RetryDelay; DWORD DirtyDays; BOOL Branding; BOOL UseDeviceTsid; BOOL ServerCp; BOOL PauseServerQueue; FAX_TIME StartCheapTime; FAX_TIME StopCheapTime; BOOL ArchiveOutgoingFaxes; LPCWSTR ArchiveDirectory; LPCWSTR Reserved; } FAX_CONFIGURATIONW, *PFAX_CONFIGURATIONW
+type	FAX_DEVICE_STATUSA,PFAX_DEVICE_STATUSA		typedef struct _FAX_DEVICE_STATUSA { DWORD SizeOfStruct; LPCSTR CallerId; LPCSTR Csid; DWORD CurrentPage; DWORD DeviceId; LPCSTR DeviceName; LPCSTR DocumentName; DWORD JobType; LPCSTR PhoneNumber; LPCSTR RoutingString; LPCSTR SenderName; LPCSTR RecipientName; DWORD Size; FILETIME StartTime; DWORD Status; LPCSTR StatusString; FILETIME SubmittedTime; DWORD TotalPages; LPCSTR Tsid; LPCSTR UserName; } FAX_DEVICE_STATUSA, *PFAX_DEVICE_STATUSA
+type	FAX_DEVICE_STATUSW,PFAX_DEVICE_STATUSW		typedef struct _FAX_DEVICE_STATUSW { DWORD SizeOfStruct; LPCWSTR CallerId; LPCWSTR Csid; DWORD CurrentPage; DWORD DeviceId; LPCWSTR DeviceName; LPCWSTR DocumentName; DWORD JobType; LPCWSTR PhoneNumber; LPCWSTR RoutingString; LPCWSTR SenderName; LPCWSTR RecipientName; DWORD Size; FILETIME StartTime; DWORD Status; LPCWSTR StatusString; FILETIME SubmittedTime; DWORD TotalPages; LPCWSTR Tsid; LPCWSTR UserName; } FAX_DEVICE_STATUSW, *PFAX_DEVICE_STATUSW
+type	FAX_JOB_ENTRYA,PFAX_JOB_ENTRYA		typedef struct _FAX_JOB_ENTRYA { DWORD SizeOfStruct; DWORD JobId; LPCSTR UserName; DWORD JobType; DWORD QueueStatus; DWORD Status; DWORD Size; DWORD PageCount; LPCSTR RecipientNumber; LPCSTR RecipientName; LPCSTR Tsid; LPCSTR SenderName; LPCSTR SenderCompany; LPCSTR SenderDept; LPCSTR BillingCode; DWORD ScheduleAction; SYSTEMTIME ScheduleTime; DWORD DeliveryReportType; LPCSTR DeliveryReportAddress; LPCSTR DocumentName; } FAX_JOB_ENTRYA, *PFAX_JOB_ENTRYA
+type	FAX_JOB_ENTRYW,PFAX_JOB_ENTRYW		typedef struct _FAX_JOB_ENTRYW { DWORD SizeOfStruct; DWORD JobId; LPCWSTR UserName; DWORD JobType; DWORD QueueStatus; DWORD Status; DWORD Size; DWORD PageCount; LPCWSTR RecipientNumber; LPCWSTR RecipientName; LPCWSTR Tsid; LPCWSTR SenderName; LPCWSTR SenderCompany; LPCWSTR SenderDept; LPCWSTR BillingCode; DWORD ScheduleAction; SYSTEMTIME ScheduleTime; DWORD DeliveryReportType; LPCWSTR DeliveryReportAddress; LPCWSTR DocumentName; } FAX_JOB_ENTRYW, *PFAX_JOB_ENTRYW
+type	FAX_PORT_INFOA,PFAX_PORT_INFOA		typedef struct _FAX_PORT_INFOA { DWORD SizeOfStruct; DWORD DeviceId; DWORD State; DWORD Flags; DWORD Rings; DWORD Priority; LPCSTR DeviceName; LPCSTR Tsid; LPCSTR Csid; } FAX_PORT_INFOA, *PFAX_PORT_INFOA
+type	FAX_PORT_INFOW,PFAX_PORT_INFOW		typedef struct _FAX_PORT_INFOW { DWORD SizeOfStruct; DWORD DeviceId; DWORD State; DWORD Flags; DWORD Rings; DWORD Priority; LPCWSTR DeviceName; LPCWSTR Tsid; LPCWSTR Csid; } FAX_PORT_INFOW, *PFAX_PORT_INFOW
+type	FAX_ROUTING_METHODA,PFAX_ROUTING_METHODA		typedef struct _FAX_ROUTING_METHODA { DWORD SizeOfStruct; DWORD DeviceId; BOOL Enabled; LPCSTR DeviceName; LPCSTR Guid; LPCSTR FriendlyName; LPCSTR FunctionName; LPCSTR ExtensionImageName; LPCSTR ExtensionFriendlyName; } FAX_ROUTING_METHODA, *PFAX_ROUTING_METHODA
+type	FAX_ROUTING_METHODW,PFAX_ROUTING_METHODW		typedef struct _FAX_ROUTING_METHODW { DWORD SizeOfStruct; DWORD DeviceId; BOOL Enabled; LPCWSTR DeviceName; LPCWSTR Guid; LPCWSTR FriendlyName; LPCWSTR FunctionName; LPCWSTR ExtensionImageName; LPCWSTR ExtensionFriendlyName; } FAX_ROUTING_METHODW, *PFAX_ROUTING_METHODW
+type	FAX_GLOBAL_ROUTING_INFOA,PFAX_GLOBAL_ROUTING_INFOA		typedef struct _FAX_GLOBAL_ROUTING_INFOA { DWORD SizeOfStruct; DWORD Priority; LPCSTR Guid; LPCSTR FriendlyName; LPCSTR FunctionName; LPCSTR ExtensionImageName; LPCSTR ExtensionFriendlyName; } FAX_GLOBAL_ROUTING_INFOA, *PFAX_GLOBAL_ROUTING_INFOA
+type	FAX_GLOBAL_ROUTING_INFOW,PFAX_GLOBAL_ROUTING_INFOW		typedef struct _FAX_GLOBAL_ROUTING_INFOW { DWORD SizeOfStruct; DWORD Priority; LPCWSTR Guid; LPCWSTR FriendlyName; LPCWSTR FunctionName; LPCWSTR ExtensionImageName; LPCWSTR ExtensionFriendlyName; } FAX_GLOBAL_ROUTING_INFOW, *PFAX_GLOBAL_ROUTING_INFOW
+type	FAX_COVERPAGE_INFOA,PFAX_COVERPAGE_INFOA		typedef struct _FAX_COVERPAGE_INFOA { DWORD SizeOfStruct; LPCSTR CoverPageName; BOOL UseServerCoverPage; LPCSTR RecName; LPCSTR RecFaxNumber; LPCSTR RecCompany; LPCSTR RecStreetAddress; LPCSTR RecCity; LPCSTR RecState; LPCSTR RecZip; LPCSTR RecCountry; LPCSTR RecTitle; LPCSTR RecDepartment; LPCSTR RecOfficeLocation; LPCSTR RecHomePhone; LPCSTR RecOfficePhone; LPCSTR SdrName; LPCSTR SdrFaxNumber; LPCSTR SdrCompany; LPCSTR SdrAddress; LPCSTR SdrTitle; LPCSTR SdrDepartment; LPCSTR SdrOfficeLocation; LPCSTR SdrHomePhone; LPCSTR SdrOfficePhone; LPCSTR Note; LPCSTR Subject; SYSTEMTIME TimeSent; DWORD PageCount; } FAX_COVERPAGE_INFOA, *PFAX_COVERPAGE_INFOA
+type	FAX_COVERPAGE_INFOW,PFAX_COVERPAGE_INFOW		typedef struct _FAX_COVERPAGE_INFOW { DWORD SizeOfStruct; LPCWSTR CoverPageName; BOOL UseServerCoverPage; LPCWSTR RecName; LPCWSTR RecFaxNumber; LPCWSTR RecCompany; LPCWSTR RecStreetAddress; LPCWSTR RecCity; LPCWSTR RecState; LPCWSTR RecZip; LPCWSTR RecCountry; LPCWSTR RecTitle; LPCWSTR RecDepartment; LPCWSTR RecOfficeLocation; LPCWSTR RecHomePhone; LPCWSTR RecOfficePhone; LPCWSTR SdrName; LPCWSTR SdrFaxNumber; LPCWSTR SdrCompany; LPCWSTR SdrAddress; LPCWSTR SdrTitle; LPCWSTR SdrDepartment; LPCWSTR SdrOfficeLocation; LPCWSTR SdrHomePhone; LPCWSTR SdrOfficePhone; LPCWSTR Note; LPCWSTR Subject; SYSTEMTIME TimeSent; DWORD PageCount; } FAX_COVERPAGE_INFOW, *PFAX_COVERPAGE_INFOW
+type	FAX_JOB_PARAMA,PFAX_JOB_PARAMA		typedef struct _FAX_JOB_PARAMA { DWORD SizeOfStruct; LPCSTR RecipientNumber; LPCSTR RecipientName; LPCSTR Tsid; LPCSTR SenderName; LPCSTR SenderCompany; LPCSTR SenderDept; LPCSTR BillingCode; DWORD ScheduleAction; SYSTEMTIME ScheduleTime; DWORD DeliveryReportType; LPCSTR DeliveryReportAddress; LPCSTR DocumentName; HCALL CallHandle; DWORD_PTR Reserved[3]; } FAX_JOB_PARAMA, *PFAX_JOB_PARAMA
+type	FAX_JOB_PARAMW,PFAX_JOB_PARAMW		typedef struct _FAX_JOB_PARAMW { DWORD SizeOfStruct; LPCWSTR RecipientNumber; LPCWSTR RecipientName; LPCWSTR Tsid; LPCWSTR SenderName; LPCWSTR SenderCompany; LPCWSTR SenderDept; LPCWSTR BillingCode; DWORD ScheduleAction; SYSTEMTIME ScheduleTime; DWORD DeliveryReportType; LPCWSTR DeliveryReportAddress; LPCWSTR DocumentName; HCALL CallHandle; DWORD_PTR Reserved[3]; } FAX_JOB_PARAMW, *PFAX_JOB_PARAMW
+type	FAX_PRINT_INFOA,PFAX_PRINT_INFOA		typedef struct _FAX_PRINT_INFOA { DWORD SizeOfStruct; LPCSTR DocName; LPCSTR RecipientName; LPCSTR RecipientNumber; LPCSTR SenderName; LPCSTR SenderCompany; LPCSTR SenderDept; LPCSTR SenderBillingCode; LPCSTR Reserved; LPCSTR DrEmailAddress; LPCSTR OutputFileName; } FAX_PRINT_INFOA, *PFAX_PRINT_INFOA
+type	FAX_PRINT_INFOW,PFAX_PRINT_INFOW		typedef struct _FAX_PRINT_INFOW { DWORD SizeOfStruct; LPCWSTR DocName; LPCWSTR RecipientName; LPCWSTR RecipientNumber; LPCWSTR SenderName; LPCWSTR SenderCompany; LPCWSTR SenderDept; LPCWSTR SenderBillingCode; LPCWSTR Reserved; LPCWSTR DrEmailAddress; LPCWSTR OutputFileName; } FAX_PRINT_INFOW, *PFAX_PRINT_INFOW
+type	FAX_CONTEXT_INFOA,PFAX_CONTEXT_INFOA		typedef struct _FAX_CONTEXT_INFOA { DWORD SizeOfStruct; HDC hDC; CHAR ServerName[15 + 1]; } FAX_CONTEXT_INFOA, *PFAX_CONTEXT_INFOA
+type	FAX_CONTEXT_INFOW,PFAX_CONTEXT_INFOW		typedef struct _FAX_CONTEXT_INFOW { DWORD SizeOfStruct; HDC hDC; WCHAR ServerName[15 + 1]; } FAX_CONTEXT_INFOW, *PFAX_CONTEXT_INFOW
+type	PFAX_RECIPIENT_CALLBACKA		typedef BOOL(__stdcall *PFAX_RECIPIENT_CALLBACKA)(HANDLE FaxHandle, DWORD RecipientNumber, LPVOID Context, PFAX_JOB_PARAMA JobParams, PFAX_COVERPAGE_INFOA CoverpageInfo)
+type	PFAX_RECIPIENT_CALLBACKW		typedef BOOL(__stdcall *PFAX_RECIPIENT_CALLBACKW)(HANDLE FaxHandle, DWORD RecipientNumber, LPVOID Context, PFAX_JOB_PARAMW JobParams, PFAX_COVERPAGE_INFOW CoverpageInfo)
+type	PFAX_ROUTING_INSTALLATION_CALLBACKW		typedef BOOL(__stdcall *PFAX_ROUTING_INSTALLATION_CALLBACKW)(HANDLE FaxHandle, LPVOID Context, LPWSTR MethodName, LPWSTR FriendlyName, LPWSTR FunctionName, LPWSTR Guid)
+const	FAX_ERR_START	7001
+const	FAX_ERR_SRV_OUTOFMEMORY	7001
+const	FAX_ERR_GROUP_NOT_FOUND	7002
+const	FAX_ERR_BAD_GROUP_CONFIGURATION	7003
+const	FAX_ERR_GROUP_IN_USE	7004
+const	FAX_ERR_RULE_NOT_FOUND	7005
+const	FAX_ERR_NOT_NTFS	7006
+const	FAX_ERR_DIRECTORY_IN_USE	7007
+const	FAX_ERR_FILE_ACCESS_DENIED	7008
+const	FAX_ERR_MESSAGE_NOT_FOUND	7009
+const	FAX_ERR_DEVICE_NUM_LIMIT_EXCEEDED	7010
+const	FAX_ERR_NOT_SUPPORTED_ON_THIS_SKU	7011
+const	FAX_ERR_VERSION_MISMATCH	7012
+const	FAX_ERR_RECIPIENTS_LIMIT	7013
+const	FAX_ERR_END	7013
+const	FAX_E_SRV_OUTOFMEMORY	-2147214503
+const	FAX_E_GROUP_NOT_FOUND	-2147214502
+const	FAX_E_BAD_GROUP_CONFIGURATION	-2147214501
+const	FAX_E_GROUP_IN_USE	-2147214500
+const	FAX_E_RULE_NOT_FOUND	-2147214499
+const	FAX_E_NOT_NTFS	-2147214498
+const	FAX_E_DIRECTORY_IN_USE	-2147214497
+const	FAX_E_FILE_ACCESS_DENIED	-2147214496
+const	FAX_E_MESSAGE_NOT_FOUND	-2147214495
+const	FAX_E_DEVICE_NUM_LIMIT_EXCEEDED	-2147214494
+const	FAX_E_NOT_SUPPORTED_ON_THIS_SKU	-2147214493
+const	FAX_E_VERSION_MISMATCH	-2147214492
+const	FAX_E_RECIPIENTS_LIMIT	-2147214491
+const	JC_RESTART	3
+const	JT_UNKNOWN	0
+const	JT_SEND	1
+const	JT_RECEIVE	2
+const	JT_ROUTING	3
+const	JT_FAIL_RECEIVE	4
+const	JS_PENDING	0
+const	JS_INPROGRESS	1
+const	JS_DELETING	2
+const	JS_FAILED	4
+const	JS_PAUSED	8
+const	JS_NOLINE	16
+const	JS_RETRYING	32
+const	JS_RETRIES_EXCEEDED	64
+const	FPS_DIALING	536870913
+const	FPS_SENDING	536870914
+const	FPS_RECEIVING	536870916
+const	FPS_COMPLETED	536870920
+const	FPS_HANDLED	536870928
+const	FPS_UNAVAILABLE	536870944
+const	FPS_BUSY	536870976
+const	FPS_NO_ANSWER	536871040
+const	FPS_BAD_ADDRESS	536871168
+const	FPS_NO_DIAL_TONE	536871424
+const	FPS_DISCONNECTED	536871936
+const	FPS_FATAL_ERROR	536872960
+const	FPS_NOT_FAX_CALL	536875008
+const	FPS_CALL_DELAYED	536879104
+const	FPS_CALL_BLACKLISTED	536887296
+const	FPS_INITIALIZING	536903680
+const	FPS_OFFLINE	536936448
+const	FPS_RINGING	537001984
+const	FPS_AVAILABLE	537919488
+const	FPS_ABORTING	538968064
+const	FPS_ROUTING	541065216
+const	FPS_ANSWERED	545259520
+const	FPF_RECEIVE	1
+const	FPF_SEND	2
+const	FPF_VIRTUAL	4
+const	FEI_DIALING	1
+const	FEI_SENDING	2
+const	FEI_RECEIVING	3
+const	FEI_COMPLETED	4
+const	FEI_BUSY	5
+const	FEI_NO_ANSWER	6
+const	FEI_BAD_ADDRESS	7
+const	FEI_NO_DIAL_TONE	8
+const	FEI_DISCONNECTED	9
+const	FEI_FATAL_ERROR	10
+const	FEI_NOT_FAX_CALL	11
+const	FEI_CALL_DELAYED	12
+const	FEI_CALL_BLACKLISTED	13
+const	FEI_RINGING	14
+const	FEI_ABORTING	15
+const	FEI_ROUTING	16
+const	FEI_MODEM_POWERED_ON	17
+const	FEI_MODEM_POWERED_OFF	18
+const	FEI_IDLE	19
+const	FEI_FAXSVC_ENDED	20
+const	FEI_ANSWERED	21
+const	FEI_JOB_QUEUED	22
+const	FEI_DELETED	23
+const	FEI_INITIALIZING	24
+const	FEI_LINE_UNAVAILABLE	25
+const	FEI_HANDLED	26
+const	FEI_FAXSVC_STARTED	27
+const	FEI_NEVENTS	27
+const	FAX_JOB_SUBMIT	1
+const	FAX_JOB_QUERY	2
+const	FAX_CONFIG_QUERY	4
+const	FAX_CONFIG_SET	8
+const	FAX_PORT_QUERY	16
+const	FAX_PORT_SET	32
+const	FAX_JOB_MANAGE	64
+const	FAX_READ	131094
+const	FAX_WRITE	131073
+const	FAX_ALL_ACCESS	2031743
+const	FAXLOG_LEVEL_NONE	0
+const	FAXLOG_LEVEL_MIN	1
+const	FAXLOG_LEVEL_MED	2
+const	FAXLOG_LEVEL_MAX	3
+const	FAXLOG_CATEGORY_INIT	1
+const	FAXLOG_CATEGORY_OUTBOUND	2
+const	FAXLOG_CATEGORY_INBOUND	3
+const	FAXLOG_CATEGORY_UNKNOWN	4
+const	JC_UNKNOWN	0
+const	JC_DELETE	1
+const	JC_PAUSE	2
+const	JC_RESUME	3
+const	JSA_NOW	0
+const	JSA_SPECIFIC_TIME	1
+const	JSA_DISCOUNT_PERIOD	2
+const	DRT_NONE	0
+const	DRT_EMAIL	1
+const	DRT_INBOX	2
+const	PORT_OPEN_QUERY	1
+const	PORT_OPEN_MODIFY	2

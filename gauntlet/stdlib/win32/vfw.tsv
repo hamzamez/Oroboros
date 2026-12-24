@@ -1,0 +1,693 @@
+fn	VideoForWindowsVersion	dll=msvfw32 x86=0	DWORD __stdcall VideoForWindowsVersion(void)
+fn	ICInfo	dll=msvfw32 x86=12	BOOL __stdcall ICInfo(_In_ DWORD fccType, _In_ DWORD fccHandler, _Out_ ICINFO *lpicinfo)
+fn	ICInstall	dll=msvfw32 x86=20	BOOL __stdcall ICInstall(_In_ DWORD fccType, _In_ DWORD fccHandler, _In_ LPARAM lParam, _In_ LPSTR szDesc, _In_ UINT wFlags)
+fn	ICRemove	dll=msvfw32 x86=12	BOOL __stdcall ICRemove(_In_ DWORD fccType, _In_ DWORD fccHandler, _In_ UINT wFlags)
+fn	ICGetInfo	dll=msvfw32 x86=12	_Success_(return != 0) LRESULT __stdcall ICGetInfo(_In_ HIC hic, _Out_writes_bytes_to_(cb, return) ICINFO *picinfo, _In_ DWORD cb)
+fn	ICOpen	dll=msvfw32 x86=12	HIC __stdcall ICOpen(_In_ DWORD fccType, _In_ DWORD fccHandler, _In_ UINT wMode)
+fn	ICOpenFunction	dll=msvfw32 x86=16	HIC __stdcall ICOpenFunction(_In_ DWORD fccType, _In_ DWORD fccHandler, _In_ UINT wMode, _In_ FARPROC lpfnHandler)
+fn	ICClose	dll=msvfw32 x86=4	LRESULT __stdcall ICClose(_In_ HIC hic)
+fn	ICSendMessage	dll=msvfw32 x86=16	LRESULT __stdcall ICSendMessage(_In_ HIC hic, _In_ UINT msg, _In_ DWORD_PTR dw1, _In_ DWORD_PTR dw2)
+fn	ICCompress	dll=msvfw32 x86=c	DWORD __cdecl ICCompress(_In_ HIC hic, _In_ DWORD dwFlags, _In_ LPBITMAPINFOHEADER lpbiOutput, _Out_writes_bytes_(lpbiOutput->biSizeImage) LPVOID lpData, _In_ LPBITMAPINFOHEADER lpbiInput, _In_reads_bytes_(lpbiInput->biSizeImage) LPVOID lpBits, _Out_opt_ LPDWORD lpckid, _Out_opt_ LPDWORD lpdwFlags, _In_ LONG lFrameNum, _In_ DWORD dwFrameSize, _In_ DWORD dwQuality, _In_opt_ LPBITMAPINFOHEADER lpbiPrev, _In_reads_bytes_opt_(lpbiPrev->biSizeImage) LPVOID lpPrev)
+fn	ICDecompress	dll=msvfw32 x86=c	DWORD __cdecl ICDecompress(_In_ HIC hic, _In_ DWORD dwFlags, _In_ LPBITMAPINFOHEADER lpbiFormat, _In_reads_bytes_(lpbiFormat->biSizeImage) LPVOID lpData, _In_ LPBITMAPINFOHEADER lpbi, _Out_writes_bytes_(lpbi->biSizeImage) LPVOID lpBits)
+fn	ICDrawBegin	dll=msvfw32 x86=c	DWORD __cdecl ICDrawBegin(_In_ HIC hic, _In_ DWORD dwFlags, _In_opt_ HPALETTE hpal, _In_opt_ HWND hwnd, _In_opt_ HDC hdc, _In_ int xDst, _In_ int yDst, _In_ int dxDst, _In_ int dyDst, _In_ LPBITMAPINFOHEADER lpbi, _In_ int xSrc, _In_ int ySrc, _In_ int dxSrc, _In_ int dySrc, _In_ DWORD dwRate, _In_ DWORD dwScale)
+fn	ICDraw	dll=msvfw32 x86=c	DWORD __cdecl ICDraw(_In_ HIC hic, _In_ DWORD dwFlags, _In_ LPVOID lpFormat, _In_reads_bytes_opt_(cbData) LPVOID lpData, _In_ DWORD cbData, _In_ LONG lTime)
+fn	ICLocate	dll=msvfw32 x86=20	HIC __stdcall ICLocate(_In_ DWORD fccType, _In_ DWORD fccHandler, _In_ LPBITMAPINFOHEADER lpbiIn, _In_opt_ LPBITMAPINFOHEADER lpbiOut, _In_ WORD wFlags)
+fn	ICGetDisplayFormat	dll=msvfw32 x86=24	HIC __stdcall ICGetDisplayFormat(_In_opt_ HIC hic, _In_ LPBITMAPINFOHEADER lpbiIn, _Out_ LPBITMAPINFOHEADER lpbiOut, _In_ int BitDepth, _In_ int dx, _In_ int dy)
+fn	ICImageCompress	dll=msvfw32 x86=28	HANDLE __stdcall ICImageCompress(_In_ HIC hic, _In_ UINT uiFlags, _In_ LPBITMAPINFO lpbiIn, _In_ LPVOID lpBits, _In_opt_ LPBITMAPINFO lpbiOut, _In_ LONG lQuality, _Inout_opt_ LONG *plSize)
+fn	ICImageDecompress	dll=msvfw32 x86=20	HANDLE __stdcall ICImageDecompress(_In_opt_ HIC hic, _In_ UINT uiFlags, _In_ LPBITMAPINFO lpbiIn, _In_ LPVOID lpBits, _In_opt_ LPBITMAPINFO lpbiOut)
+fn	ICCompressorChoose	dll=msvfw32 x86=24	BOOL __stdcall ICCompressorChoose(_In_opt_ HWND hwnd, _In_ UINT uiFlags, _In_opt_ LPVOID pvIn, _In_opt_ LPVOID lpData, _Inout_ PCOMPVARS pc, _In_opt_ LPSTR lpszTitle)
+fn	ICSeqCompressFrameStart	dll=msvfw32 x86=8	BOOL __stdcall ICSeqCompressFrameStart(_In_ PCOMPVARS pc, _In_ LPBITMAPINFO lpbiIn)
+fn	ICSeqCompressFrameEnd	dll=msvfw32 x86=4	void __stdcall ICSeqCompressFrameEnd(_In_ PCOMPVARS pc)
+fn	ICSeqCompressFrame	dll=msvfw32 x86=20	LPVOID __stdcall ICSeqCompressFrame(_In_ PCOMPVARS pc, _Reserved_ UINT uiFlags, _In_ LPVOID lpBits, _Out_ BOOL *pfKey, _Inout_opt_ LONG *plSize)
+fn	ICCompressorFree	dll=msvfw32 x86=4	void __stdcall ICCompressorFree(_In_ PCOMPVARS pc)
+fn	DrawDibOpen	dll=msvfw32 x86=0	extern HDRAWDIB __stdcall DrawDibOpen(void)
+fn	DrawDibClose	dll=msvfw32 x86=4	extern BOOL __stdcall DrawDibClose(_In_ HDRAWDIB hdd)
+fn	DrawDibGetBuffer	dll=msvfw32 x86=16	extern LPVOID __stdcall DrawDibGetBuffer(_In_ HDRAWDIB hdd, _Out_ LPBITMAPINFOHEADER lpbi, _In_ DWORD dwSize, _In_ DWORD dwFlags)
+fn	DrawDibGetPalette	dll=msvfw32 x86=4	extern HPALETTE __stdcall DrawDibGetPalette(_In_ HDRAWDIB hdd)
+fn	DrawDibSetPalette	dll=msvfw32 x86=8	extern BOOL __stdcall DrawDibSetPalette(_In_ HDRAWDIB hdd, _In_opt_ HPALETTE hpal)
+fn	DrawDibChangePalette	dll=msvfw32 x86=16	extern BOOL __stdcall DrawDibChangePalette(_In_ HDRAWDIB hdd, _In_ int iStart, _In_ int iLen, _In_reads_(iLen) LPPALETTEENTRY lppe)
+fn	DrawDibRealize	dll=msvfw32 x86=12	extern UINT __stdcall DrawDibRealize(_In_ HDRAWDIB hdd, _In_ HDC hdc, _In_ BOOL fBackground)
+fn	DrawDibStart	dll=msvfw32 x86=8	extern BOOL __stdcall DrawDibStart(_In_ HDRAWDIB hdd, _In_ DWORD rate)
+fn	DrawDibStop	dll=msvfw32 x86=4	extern BOOL __stdcall DrawDibStop(_In_ HDRAWDIB hdd)
+fn	DrawDibBegin	dll=msvfw32 x86=32	extern BOOL __stdcall DrawDibBegin(_In_ HDRAWDIB hdd, _In_opt_ HDC hdc, _In_ int dxDst, _In_ int dyDst, _In_ LPBITMAPINFOHEADER lpbi, _In_ int dxSrc, _In_ int dySrc, _In_ UINT wFlags)
+fn	DrawDibDraw	dll=msvfw32 x86=52	extern BOOL __stdcall DrawDibDraw(_In_ HDRAWDIB hdd, _In_ HDC hdc, _In_ int xDst, _In_ int yDst, _In_ int dxDst, _In_ int dyDst, _In_opt_ LPBITMAPINFOHEADER lpbi, _In_opt_ LPVOID lpBits, _In_ int xSrc, _In_ int ySrc, _In_ int dxSrc, _In_ int dySrc, _In_ UINT wFlags)
+fn	DrawDibEnd	dll=msvfw32 x86=4	extern BOOL __stdcall DrawDibEnd(_In_ HDRAWDIB hdd)
+fn	DrawDibTime	dll=msvfw32 x86=8	BOOL __stdcall DrawDibTime(_In_ HDRAWDIB hdd, _Out_ LPDRAWDIBTIME lpddtime)
+fn	DrawDibProfileDisplay	dll=msvfw32 x86=4	LRESULT __stdcall DrawDibProfileDisplay(_In_ LPBITMAPINFOHEADER lpbi)
+fn	AVIFileInit	dll=avifil32 x86=0	extern void __stdcall AVIFileInit(void)
+fn	AVIFileExit	dll=avifil32 x86=0	extern void __stdcall AVIFileExit(void)
+fn	AVIFileAddRef	dll=avifil32 x86=4	extern ULONG __stdcall AVIFileAddRef(PAVIFILE pfile)
+fn	AVIFileRelease	dll=avifil32 x86=4	extern ULONG __stdcall AVIFileRelease(PAVIFILE pfile)
+fn	AVIFileOpenA	dll=avifil32 x86=16	extern HRESULT __stdcall AVIFileOpenA(PAVIFILE *ppfile, _In_ LPCSTR szFile, UINT uMode, _In_opt_ LPCLSID lpHandler)
+fn	AVIFileOpenW	dll=avifil32 x86=16	extern HRESULT __stdcall AVIFileOpenW(PAVIFILE *ppfile, _In_ LPCWSTR szFile, UINT uMode, _In_opt_ LPCLSID lpHandler)
+fn	AVIFileInfoW	dll=avifil32 x86=12	extern HRESULT __stdcall AVIFileInfoW(_In_ PAVIFILE pfile, _Out_writes_bytes_(lSize) LPAVIFILEINFOW pfi, _In_ LONG lSize)
+fn	AVIFileInfoA	dll=avifil32 x86=12	extern HRESULT __stdcall AVIFileInfoA(_In_ PAVIFILE pfile, _Out_writes_bytes_(lSize) LPAVIFILEINFOA pfi, _In_ LONG lSize)
+fn	AVIFileGetStream	dll=avifil32 x86=16	extern HRESULT __stdcall AVIFileGetStream(_In_ PAVIFILE pfile, PAVISTREAM *ppavi, _In_ DWORD fccType, _In_ LONG lParam)
+fn	AVIFileCreateStreamW	dll=avifil32 x86=12	extern HRESULT __stdcall AVIFileCreateStreamW(_In_ PAVIFILE pfile, PAVISTREAM *ppavi, _In_ AVISTREAMINFOW *psi)
+fn	AVIFileCreateStreamA	dll=avifil32 x86=12	extern HRESULT __stdcall AVIFileCreateStreamA(_In_ PAVIFILE pfile, PAVISTREAM *ppavi, _In_ AVISTREAMINFOA *psi)
+fn	AVIFileWriteData	dll=avifil32 x86=16	extern HRESULT __stdcall AVIFileWriteData(_In_ PAVIFILE pfile, _In_ DWORD ckid, _In_reads_bytes_(cbData) LPVOID lpData, _In_ LONG cbData)
+fn	AVIFileReadData	dll=avifil32 x86=16	extern HRESULT __stdcall AVIFileReadData(_In_ PAVIFILE pfile, _In_ DWORD ckid, _Out_writes_bytes_to_(*lpcbData, *lpcbData) LPVOID lpData, _Inout_ LONG *lpcbData)
+fn	AVIFileEndRecord	dll=avifil32 x86=4	extern HRESULT __stdcall AVIFileEndRecord(_In_ PAVIFILE pfile)
+fn	AVIStreamAddRef	dll=avifil32 x86=4	extern ULONG __stdcall AVIStreamAddRef(PAVISTREAM pavi)
+fn	AVIStreamRelease	dll=avifil32 x86=4	extern ULONG __stdcall AVIStreamRelease(PAVISTREAM pavi)
+fn	AVIStreamInfoW	dll=avifil32 x86=12	extern HRESULT __stdcall AVIStreamInfoW(_In_ PAVISTREAM pavi, _Out_writes_bytes_(lSize) LPAVISTREAMINFOW psi, _In_ LONG lSize)
+fn	AVIStreamInfoA	dll=avifil32 x86=12	extern HRESULT __stdcall AVIStreamInfoA(_In_ PAVISTREAM pavi, _Out_writes_bytes_(lSize) LPAVISTREAMINFOA psi, _In_ LONG lSize)
+fn	AVIStreamFindSample	dll=avifil32 x86=12	extern LONG __stdcall AVIStreamFindSample(_In_ PAVISTREAM pavi, _In_ LONG lPos, _In_ LONG lFlags)
+fn	AVIStreamReadFormat	dll=avifil32 x86=16	extern HRESULT __stdcall AVIStreamReadFormat(_In_ PAVISTREAM pavi, _In_ LONG lPos, _Out_writes_bytes_to_opt_(*lpcbFormat, *lpcbFormat) LPVOID lpFormat, _Inout_ LONG *lpcbFormat)
+fn	AVIStreamSetFormat	dll=avifil32 x86=16	extern HRESULT __stdcall AVIStreamSetFormat(_In_ PAVISTREAM pavi, _In_ LONG lPos, _In_reads_bytes_(cbFormat) LPVOID lpFormat, _In_ LONG cbFormat)
+fn	AVIStreamReadData	dll=avifil32 x86=16	extern HRESULT __stdcall AVIStreamReadData(_In_ PAVISTREAM pavi, _In_ DWORD fcc, _Out_writes_bytes_to_opt_(*lpcb, *lpcb) LPVOID lp, _Inout_ LONG *lpcb)
+fn	AVIStreamWriteData	dll=avifil32 x86=16	extern HRESULT __stdcall AVIStreamWriteData(_In_ PAVISTREAM pavi, _In_ DWORD fcc, _In_reads_bytes_(cb) LPVOID lp, _In_ LONG cb)
+fn	AVIStreamRead	dll=avifil32 x86=28	extern HRESULT __stdcall AVIStreamRead(_In_ PAVISTREAM pavi, _In_ LONG lStart, _In_ LONG lSamples, _Out_writes_bytes_opt_(cbBuffer) LPVOID lpBuffer, _In_ LONG cbBuffer, _Out_opt_ LONG *plBytes, _Out_opt_ LONG *plSamples)
+fn	AVIStreamWrite	dll=avifil32 x86=32	extern HRESULT __stdcall AVIStreamWrite(_In_ PAVISTREAM pavi, _In_ LONG lStart, _In_ LONG lSamples, _In_reads_bytes_(cbBuffer) LPVOID lpBuffer, _In_ LONG cbBuffer, _In_ DWORD dwFlags, _Out_opt_ LONG *plSampWritten, _Out_opt_ LONG *plBytesWritten)
+fn	AVIStreamStart	dll=avifil32 x86=4	extern LONG __stdcall AVIStreamStart(_In_ PAVISTREAM pavi)
+fn	AVIStreamLength	dll=avifil32 x86=4	extern LONG __stdcall AVIStreamLength(_In_ PAVISTREAM pavi)
+fn	AVIStreamTimeToSample	dll=avifil32 x86=8	extern LONG __stdcall AVIStreamTimeToSample(_In_ PAVISTREAM pavi, _In_ LONG lTime)
+fn	AVIStreamSampleToTime	dll=avifil32 x86=8	extern LONG __stdcall AVIStreamSampleToTime(_In_ PAVISTREAM pavi, _In_ LONG lSample)
+fn	AVIStreamBeginStreaming	dll=avifil32 x86=16	extern HRESULT __stdcall AVIStreamBeginStreaming(_In_ PAVISTREAM pavi, _In_ LONG lStart, _In_ LONG lEnd, _In_ LONG lRate)
+fn	AVIStreamEndStreaming	dll=avifil32 x86=4	extern HRESULT __stdcall AVIStreamEndStreaming(_In_ PAVISTREAM pavi)
+fn	AVIStreamGetFrameOpen	dll=avifil32 x86=8	extern PGETFRAME __stdcall AVIStreamGetFrameOpen(_In_ PAVISTREAM pavi, _In_opt_ LPBITMAPINFOHEADER lpbiWanted)
+fn	AVIStreamGetFrame	dll=avifil32 x86=8	extern LPVOID __stdcall AVIStreamGetFrame(_In_ PGETFRAME pg, _In_ LONG lPos)
+fn	AVIStreamGetFrameClose	dll=avifil32 x86=4	extern HRESULT __stdcall AVIStreamGetFrameClose(_In_ PGETFRAME pg)
+fn	AVIStreamOpenFromFileA	dll=avifil32 x86=24	extern HRESULT __stdcall AVIStreamOpenFromFileA(PAVISTREAM *ppavi, _In_ LPCSTR szFile, _In_ DWORD fccType, _In_ LONG lParam, _In_ UINT mode, _In_opt_ CLSID *pclsidHandler)
+fn	AVIStreamOpenFromFileW	dll=avifil32 x86=24	extern HRESULT __stdcall AVIStreamOpenFromFileW(PAVISTREAM *ppavi, LPCWSTR szFile, _In_ DWORD fccType, _In_ LONG lParam, _In_ UINT mode, _In_opt_ CLSID *pclsidHandler)
+fn	AVIStreamCreate	dll=avifil32 x86=16	extern HRESULT __stdcall AVIStreamCreate(PAVISTREAM *ppavi, _In_ LONG lParam1, _In_ LONG lParam2, _In_opt_ CLSID *pclsidHandler)
+fn	AVIMakeCompressedStream	dll=avifil32 x86=16	extern HRESULT __stdcall AVIMakeCompressedStream(PAVISTREAM *ppsCompressed, _In_ PAVISTREAM ppsSource, _In_ AVICOMPRESSOPTIONS *lpOptions, _In_opt_ CLSID *pclsidHandler)
+fn	AVISaveA	dll=avifil32 x86=c	extern HRESULT AVISaveA(LPCSTR szFile, _In_opt_ CLSID *pclsidHandler, _In_ AVISAVECALLBACK lpfnCallback, _In_ int nStreams, _In_ PAVISTREAM pfile, _In_ LPAVICOMPRESSOPTIONS lpOptions, ...)
+fn	AVISaveVA	dll=avifil32 x86=24	extern HRESULT __stdcall AVISaveVA(LPCSTR szFile, _In_opt_ CLSID *pclsidHandler, _In_ AVISAVECALLBACK lpfnCallback, _In_ int nStreams, _In_reads_(nStreams) PAVISTREAM *ppavi, _In_reads_(nStreams) LPAVICOMPRESSOPTIONS *plpOptions)
+fn	AVISaveW	dll=avifil32 x86=c	extern HRESULT AVISaveW(LPCWSTR szFile, _In_opt_ CLSID *pclsidHandler, _In_ AVISAVECALLBACK lpfnCallback, _In_ int nStreams, _In_ PAVISTREAM pfile, _In_ LPAVICOMPRESSOPTIONS lpOptions, ...)
+fn	AVISaveVW	dll=avifil32 x86=24	extern HRESULT __stdcall AVISaveVW(LPCWSTR szFile, _In_opt_ CLSID *pclsidHandler, _In_ AVISAVECALLBACK lpfnCallback, _In_ int nStreams, _In_reads_(nStreams) PAVISTREAM *ppavi, _In_reads_(nStreams) LPAVICOMPRESSOPTIONS *plpOptions)
+fn	AVISaveOptions	dll=avifil32 x86=20	extern INT_PTR __stdcall AVISaveOptions(_In_ HWND hwnd, _In_ UINT uiFlags, _In_ int nStreams, _In_reads_(nStreams) PAVISTREAM *ppavi, _Inout_updates_(nStreams) LPAVICOMPRESSOPTIONS *plpOptions)
+fn	AVISaveOptionsFree	dll=avifil32 x86=8	extern HRESULT __stdcall AVISaveOptionsFree(int nStreams, _In_reads_(nStreams) LPAVICOMPRESSOPTIONS *plpOptions)
+fn	AVIBuildFilterW	dll=avifil32 x86=12	extern HRESULT __stdcall AVIBuildFilterW(_Out_writes_(cbFilter) LPWSTR lpszFilter, _In_ LONG cbFilter, _In_ BOOL fSaving)
+fn	AVIBuildFilterA	dll=avifil32 x86=12	extern HRESULT __stdcall AVIBuildFilterA(_Out_writes_(cbFilter) LPSTR lpszFilter, _In_ LONG cbFilter, _In_ BOOL fSaving)
+fn	AVIMakeFileFromStreams	dll=avifil32 x86=12	extern HRESULT __stdcall AVIMakeFileFromStreams(PAVIFILE *ppfile, _In_ int nStreams, _In_reads_(nStreams) PAVISTREAM *papStreams)
+fn	AVIMakeStreamFromClipboard	dll=avifil32 x86=12	extern HRESULT __stdcall AVIMakeStreamFromClipboard(UINT cfFormat, _In_ HANDLE hGlobal, PAVISTREAM *ppstream)
+fn	AVIPutFileOnClipboard	dll=avifil32 x86=4	extern HRESULT __stdcall AVIPutFileOnClipboard(_In_ PAVIFILE pf)
+fn	AVIGetFromClipboard	dll=avifil32 x86=4	extern HRESULT __stdcall AVIGetFromClipboard(PAVIFILE *lppf)
+fn	AVIClearClipboard	dll=avifil32 x86=0	extern HRESULT __stdcall AVIClearClipboard(void)
+fn	CreateEditableStream	dll=avifil32 x86=8	extern HRESULT __stdcall CreateEditableStream(PAVISTREAM *ppsEditable, _In_ PAVISTREAM psSource)
+fn	EditStreamCut	dll=avifil32 x86=16	extern HRESULT __stdcall EditStreamCut(_In_ PAVISTREAM pavi, _Inout_ LONG *plStart, _Inout_ LONG *plLength, PAVISTREAM *ppResult)
+fn	EditStreamCopy	dll=avifil32 x86=16	extern HRESULT __stdcall EditStreamCopy(_In_ PAVISTREAM pavi, _Inout_ LONG *plStart, _Inout_ LONG *plLength, PAVISTREAM *ppResult)
+fn	EditStreamPaste	dll=avifil32 x86=24	extern HRESULT __stdcall EditStreamPaste(_In_ PAVISTREAM pavi, _Inout_ LONG *plPos, _Inout_ LONG *plLength, _In_ PAVISTREAM pstream, _In_ LONG lStart, _In_ LONG lEnd)
+fn	EditStreamClone	dll=avifil32 x86=8	extern HRESULT __stdcall EditStreamClone(_In_ PAVISTREAM pavi, PAVISTREAM *ppResult)
+fn	EditStreamSetNameA	dll=avifil32 x86=8	extern HRESULT __stdcall EditStreamSetNameA(_In_ PAVISTREAM pavi, _In_ LPCSTR lpszName)
+fn	EditStreamSetNameW	dll=avifil32 x86=8	extern HRESULT __stdcall EditStreamSetNameW(_In_ PAVISTREAM pavi, _In_ LPCWSTR lpszName)
+fn	EditStreamSetInfoW	dll=avifil32 x86=12	extern HRESULT __stdcall EditStreamSetInfoW(_In_ PAVISTREAM pavi, _In_reads_bytes_(cbInfo) LPAVISTREAMINFOW lpInfo, _In_ LONG cbInfo)
+fn	EditStreamSetInfoA	dll=avifil32 x86=12	extern HRESULT __stdcall EditStreamSetInfoA(_In_ PAVISTREAM pavi, _In_reads_bytes_(cbInfo) LPAVISTREAMINFOA lpInfo, _In_ LONG cbInfo)
+fn	MCIWndCreateA	dll=msvfw32 x86=c	HWND __cdecl MCIWndCreateA(_In_opt_ HWND hwndParent, _In_opt_ HINSTANCE hInstance, _In_ DWORD dwStyle, _In_opt_ LPCSTR szFile)
+fn	MCIWndCreateW	dll=msvfw32 x86=4	HWND __cdecl MCIWndCreateW(_In_opt_ HWND hwndParent, _In_opt_ HINSTANCE hInstance, _In_ DWORD dwStyle, _In_opt_ LPCWSTR szFile)
+fn	MCIWndRegisterClass	dll=msvfw32 x86=c	BOOL __cdecl MCIWndRegisterClass(void)
+fn	capCreateCaptureWindowA	dll=avicap32 x86=32	HWND __stdcall capCreateCaptureWindowA(LPCSTR lpszWindowName, _In_ DWORD dwStyle, _In_ int x, _In_ int y, _In_ int nWidth, _In_ int nHeight, _In_opt_ HWND hwndParent, _In_ int nID)
+fn	capGetDriverDescriptionA	dll=avicap32 x86=20	BOOL __stdcall capGetDriverDescriptionA(UINT wDriverIndex, _Out_writes_(cbName) LPSTR lpszName, _In_ int cbName, _Out_writes_(cbVer) LPSTR lpszVer, _In_ int cbVer)
+fn	capCreateCaptureWindowW	dll=avicap32 x86=32	HWND __stdcall capCreateCaptureWindowW(LPCWSTR lpszWindowName, DWORD dwStyle, _In_ int x, _In_ int y, _In_ int nWidth, _In_ int nHeight, _In_opt_ HWND hwndParent, _In_ int nID)
+fn	capGetDriverDescriptionW	dll=avicap32 x86=20	BOOL __stdcall capGetDriverDescriptionW(UINT wDriverIndex, _Out_writes_(cbName) LPWSTR lpszName, _In_ int cbName, _Out_writes_(cbVer) LPWSTR lpszVer, _In_ int cbVer)
+fn	GetOpenFileNamePreviewA	dll=msvfw32 x86=4	BOOL __stdcall GetOpenFileNamePreviewA(_Inout_ LPOPENFILENAMEA lpofn)
+fn	GetSaveFileNamePreviewA	dll=msvfw32 x86=4	BOOL __stdcall GetSaveFileNamePreviewA(_Inout_ LPOPENFILENAMEA lpofn)
+fn	GetOpenFileNamePreviewW	dll=msvfw32 x86=4	BOOL __stdcall GetOpenFileNamePreviewW(_Inout_ LPOPENFILENAMEW lpofn)
+fn	GetSaveFileNamePreviewW	dll=msvfw32 x86=4	BOOL __stdcall GetSaveFileNamePreviewW(_Inout_ LPOPENFILENAMEW lpofn)
+type	struct HIC__		struct HIC__ { int unused; }
+type	HIC		typedef struct HIC__ *HIC
+type	ICINFO		typedef struct { DWORD dwSize; DWORD fccType; DWORD fccHandler; DWORD dwFlags; DWORD dwVersion; DWORD dwVersionICM; WCHAR szName[16]; WCHAR szDescription[128]; WCHAR szDriver[128]; } ICINFO
+type	COMPVARS,PCOMPVARS		typedef struct { LONG cbSize; DWORD dwFlags; HIC hic; DWORD fccType; DWORD fccHandler; LPBITMAPINFO lpbiIn; LPBITMAPINFO lpbiOut; LPVOID lpBitsOut; LPVOID lpBitsPrev; LONG lFrame; LONG lKey; LONG lDataRate; LONG lQ; LONG lKeyCount; LPVOID lpState; LONG cbState; } COMPVARS, *PCOMPVARS
+type	HDRAWDIB		typedef HANDLE HDRAWDIB
+type	DRAWDIBTIME,LPDRAWDIBTIME		typedef struct { LONG timeCount; LONG timeDraw; LONG timeDecompress; LONG timeDither; LONG timeStretch; LONG timeBlt; LONG timeSetDIBits; } DRAWDIBTIME, *LPDRAWDIBTIME
+type	AVISTREAMINFOW,LPAVISTREAMINFOW	pack=8	typedef struct _AVISTREAMINFOW { DWORD fccType; DWORD fccHandler; DWORD dwFlags; DWORD dwCaps; WORD wPriority; WORD wLanguage; DWORD dwScale; DWORD dwRate; DWORD dwStart; DWORD dwLength; DWORD dwInitialFrames; DWORD dwSuggestedBufferSize; DWORD dwQuality; DWORD dwSampleSize; RECT rcFrame; DWORD dwEditCount; DWORD dwFormatChangeCount; WCHAR szName[64]; } AVISTREAMINFOW, *LPAVISTREAMINFOW
+type	AVISTREAMINFOA,LPAVISTREAMINFOA	pack=8	typedef struct _AVISTREAMINFOA { DWORD fccType; DWORD fccHandler; DWORD dwFlags; DWORD dwCaps; WORD wPriority; WORD wLanguage; DWORD dwScale; DWORD dwRate; DWORD dwStart; DWORD dwLength; DWORD dwInitialFrames; DWORD dwSuggestedBufferSize; DWORD dwQuality; DWORD dwSampleSize; RECT rcFrame; DWORD dwEditCount; DWORD dwFormatChangeCount; char szName[64]; } AVISTREAMINFOA, *LPAVISTREAMINFOA
+type	AVIFILEINFOW,LPAVIFILEINFOW	pack=8	typedef struct _AVIFILEINFOW { DWORD dwMaxBytesPerSec; DWORD dwFlags; DWORD dwCaps; DWORD dwStreams; DWORD dwSuggestedBufferSize; DWORD dwWidth; DWORD dwHeight; DWORD dwScale; DWORD dwRate; DWORD dwLength; DWORD dwEditCount; WCHAR szFileType[64]; } AVIFILEINFOW, *LPAVIFILEINFOW
+type	AVIFILEINFOA,LPAVIFILEINFOA	pack=8	typedef struct _AVIFILEINFOA { DWORD dwMaxBytesPerSec; DWORD dwFlags; DWORD dwCaps; DWORD dwStreams; DWORD dwSuggestedBufferSize; DWORD dwWidth; DWORD dwHeight; DWORD dwScale; DWORD dwRate; DWORD dwLength; DWORD dwEditCount; char szFileType[64]; } AVIFILEINFOA, *LPAVIFILEINFOA
+type	AVISAVECALLBACK		typedef BOOL(__stdcall *AVISAVECALLBACK)(int)
+type	AVICOMPRESSOPTIONS,LPAVICOMPRESSOPTIONS	pack=8	typedef struct { DWORD fccType; DWORD fccHandler; DWORD dwKeyFrameEvery; DWORD dwQuality; DWORD dwBytesPerSecond; DWORD dwFlags; LPVOID lpFormat; DWORD cbFormat; LPVOID lpParms; DWORD cbParms; DWORD dwInterleaveEvery; } AVICOMPRESSOPTIONS, *LPAVICOMPRESSOPTIONS
+type	IAVIStream	pack=8	typedef struct IAVIStream { struct IAVIStreamVtbl *lpVtbl; } IAVIStream
+type	PAVISTREAM		typedef IAVIStream *PAVISTREAM
+type	IAVIFile	pack=8	typedef struct IAVIFile { struct IAVIFileVtbl *lpVtbl; } IAVIFile
+type	PAVIFILE		typedef IAVIFile *PAVIFILE
+type	IGetFrame	pack=8	typedef struct IGetFrame { struct IGetFrameVtbl *lpVtbl; } IGetFrame
+type	PGETFRAME		typedef IGetFrame *PGETFRAME
+const	ICVERSION	260
+const	BI_1632	842217009
+const	ICERR_OK	0
+const	ICERR_DONTDRAW	1
+const	ICERR_NEWPALETTE	2
+const	ICERR_GOTOKEYFRAME	3
+const	ICERR_STOPDRAWING	4
+const	ICERR_UNSUPPORTED	-1
+const	ICERR_BADFORMAT	-2
+const	ICERR_MEMORY	-3
+const	ICERR_INTERNAL	-4
+const	ICERR_BADFLAGS	-5
+const	ICERR_BADPARAM	-6
+const	ICERR_BADSIZE	-7
+const	ICERR_BADHANDLE	-8
+const	ICERR_CANTUPDATE	-9
+const	ICERR_ABORT	-10
+const	ICERR_ERROR	-100
+const	ICERR_BADBITDEPTH	-200
+const	ICERR_BADIMAGESIZE	-201
+const	ICERR_CUSTOM	-400
+const	ICMODE_COMPRESS	1
+const	ICMODE_DECOMPRESS	2
+const	ICMODE_FASTDECOMPRESS	3
+const	ICMODE_QUERY	4
+const	ICMODE_FASTCOMPRESS	5
+const	ICMODE_DRAW	8
+const	AVIIF_LIST	1
+const	AVIIF_TWOCC	2
+const	AVIIF_KEYFRAME	16
+const	ICQUALITY_LOW	0
+const	ICQUALITY_HIGH	10000
+const	ICQUALITY_DEFAULT	-1
+const	ICM_USER	16384
+const	ICM_RESERVED	20480
+const	ICM_RESERVED_LOW	20480
+const	ICM_RESERVED_HIGH	24576
+const	ICM_GETSTATE	20480
+const	ICM_SETSTATE	20481
+const	ICM_GETINFO	20482
+const	ICM_CONFIGURE	20490
+const	ICM_ABOUT	20491
+const	ICM_GETERRORTEXT	20492
+const	ICM_GETFORMATNAME	20500
+const	ICM_ENUMFORMATS	20501
+const	ICM_GETDEFAULTQUALITY	20510
+const	ICM_GETQUALITY	20511
+const	ICM_SETQUALITY	20512
+const	ICM_SET	20520
+const	ICM_GET	20521
+const	ICM_FRAMERATE	1382904390
+const	ICM_KEYFRAMERATE	1383687499
+const	ICM_COMPRESS_GET_FORMAT	16388
+const	ICM_COMPRESS_GET_SIZE	16389
+const	ICM_COMPRESS_QUERY	16390
+const	ICM_COMPRESS_BEGIN	16391
+const	ICM_COMPRESS	16392
+const	ICM_COMPRESS_END	16393
+const	ICM_DECOMPRESS_GET_FORMAT	16394
+const	ICM_DECOMPRESS_QUERY	16395
+const	ICM_DECOMPRESS_BEGIN	16396
+const	ICM_DECOMPRESS	16397
+const	ICM_DECOMPRESS_END	16398
+const	ICM_DECOMPRESS_SET_PALETTE	16413
+const	ICM_DECOMPRESS_GET_PALETTE	16414
+const	ICM_DRAW_QUERY	16415
+const	ICM_DRAW_BEGIN	16399
+const	ICM_DRAW_GET_PALETTE	16400
+const	ICM_DRAW_UPDATE	16401
+const	ICM_DRAW_START	16402
+const	ICM_DRAW_STOP	16403
+const	ICM_DRAW_BITS	16404
+const	ICM_DRAW_END	16405
+const	ICM_DRAW_GETTIME	16416
+const	ICM_DRAW	16417
+const	ICM_DRAW_WINDOW	16418
+const	ICM_DRAW_SETTIME	16419
+const	ICM_DRAW_REALIZE	16420
+const	ICM_DRAW_FLUSH	16421
+const	ICM_DRAW_RENDERBUFFER	16422
+const	ICM_DRAW_START_PLAY	16423
+const	ICM_DRAW_STOP_PLAY	16424
+const	ICM_DRAW_SUGGESTFORMAT	16434
+const	ICM_DRAW_CHANGEPALETTE	16435
+const	ICM_DRAW_IDLE	16436
+const	ICM_GETBUFFERSWANTED	16425
+const	ICM_GETDEFAULTKEYFRAMERATE	16426
+const	ICM_DECOMPRESSEX_BEGIN	16444
+const	ICM_DECOMPRESSEX_QUERY	16445
+const	ICM_DECOMPRESSEX	16446
+const	ICM_DECOMPRESSEX_END	16447
+const	ICM_COMPRESS_FRAMES_INFO	16454
+const	ICM_COMPRESS_FRAMES	16455
+const	ICM_SET_STATUS_PROC	16456
+const	VIDCF_QUALITY	1
+const	VIDCF_CRUNCH	2
+const	VIDCF_TEMPORAL	4
+const	VIDCF_COMPRESSFRAMES	8
+const	VIDCF_DRAW	16
+const	VIDCF_FASTTEMPORALC	32
+const	VIDCF_FASTTEMPORALD	128
+const	ICCOMPRESS_KEYFRAME	1
+const	ICCOMPRESSFRAMES_PADDING	1
+const	ICSTATUS_START	0
+const	ICSTATUS_STATUS	1
+const	ICSTATUS_END	2
+const	ICSTATUS_ERROR	3
+const	ICSTATUS_YIELD	4
+const	ICDECOMPRESS_HURRYUP	2147483648
+const	ICDECOMPRESS_UPDATE	1073741824
+const	ICDECOMPRESS_PREROLL	536870912
+const	ICDECOMPRESS_NULLFRAME	268435456
+const	ICDECOMPRESS_NOTKEYFRAME	134217728
+const	ICDRAW_QUERY	1
+const	ICDRAW_FULLSCREEN	2
+const	ICDRAW_HDC	4
+const	ICDRAW_ANIMATE	8
+const	ICDRAW_CONTINUE	16
+const	ICDRAW_MEMORYDC	32
+const	ICDRAW_UPDATING	64
+const	ICDRAW_RENDER	128
+const	ICDRAW_BUFFER	256
+const	ICDRAW_HURRYUP	2147483648
+const	ICDRAW_UPDATE	1073741824
+const	ICDRAW_PREROLL	536870912
+const	ICDRAW_NULLFRAME	268435456
+const	ICDRAW_NOTKEYFRAME	134217728
+const	ICINSTALL_UNICODE	32768
+const	ICINSTALL_FUNCTION	1
+const	ICINSTALL_DRIVER	2
+const	ICINSTALL_HDRV	4
+const	ICINSTALL_DRIVERW	32770
+const	ICMF_CONFIGURE_QUERY	1
+const	ICMF_ABOUT_QUERY	1
+const	ICMF_COMPVARS_VALID	1
+const	ICMF_CHOOSE_KEYFRAME	1
+const	ICMF_CHOOSE_DATARATE	2
+const	ICMF_CHOOSE_PREVIEW	4
+const	ICMF_CHOOSE_ALLCOMPRESSORS	8
+const	DDF_0001	1
+const	DDF_UPDATE	2
+const	DDF_SAME_HDC	4
+const	DDF_SAME_DRAW	8
+const	DDF_DONTDRAW	16
+const	DDF_ANIMATE	32
+const	DDF_BUFFER	64
+const	DDF_JUSTDRAWIT	128
+const	DDF_FULLSCREEN	256
+const	DDF_BACKGROUNDPAL	512
+const	DDF_NOTKEYFRAME	1024
+const	DDF_HURRYUP	2048
+const	DDF_HALFTONE	4096
+const	DDF_2000	8192
+const	DDF_PREROLL	16
+const	DDF_SAME_DIB	8
+const	DDF_SAME_SIZE	8
+const	PD_CAN_DRAW_DIB	1
+const	PD_CAN_STRETCHDIB	2
+const	PD_STRETCHDIB_1_1_OK	4
+const	PD_STRETCHDIB_1_2_OK	8
+const	PD_STRETCHDIB_1_N_OK	16
+const	formtypeAVI	541677121
+const	listtypeAVIHEADER	1819436136
+const	ckidAVIMAINHDR	1751742049
+const	listtypeSTREAMHEADER	1819440243
+const	ckidSTREAMHEADER	1752331379
+const	ckidSTREAMFORMAT	1718776947
+const	ckidSTREAMHANDLERDATA	1685222515
+const	ckidSTREAMNAME	1852994675
+const	listtypeAVIMOVIE	1769369453
+const	listtypeAVIRECORD	543384946
+const	ckidAVINEWINDEX	829973609
+const	streamtypeVIDEO	1935960438
+const	streamtypeAUDIO	1935963489
+const	streamtypeMIDI	1935960429
+const	streamtypeTEXT	1937012852
+const	cktypeDIBbits	25188
+const	cktypeDIBcompressed	25444
+const	cktypePALchange	25456
+const	cktypeWAVEbytes	25207
+const	ckidAVIPADDING	1263424842
+const	AVIF_HASINDEX	16
+const	AVIF_MUSTUSEINDEX	32
+const	AVIF_ISINTERLEAVED	256
+const	AVIF_WASCAPTUREFILE	65536
+const	AVIF_COPYRIGHTED	131072
+const	AVI_HEADERSIZE	2048
+const	AVISF_DISABLED	1
+const	AVISF_VIDEO_PALCHANGES	65536
+const	AVIIF_FIRSTPART	32
+const	AVIIF_LASTPART	64
+const	AVIIF_MIDPART	96
+const	AVIIF_NOTIME	256
+const	AVIIF_COMPUSE	268369920
+const	AVIGETFRAMEF_BESTDISPLAYFMT	1
+const	AVISTREAMINFO_DISABLED	1
+const	AVISTREAMINFO_FORMATCHANGES	65536
+const	AVIFILEINFO_HASINDEX	16
+const	AVIFILEINFO_MUSTUSEINDEX	32
+const	AVIFILEINFO_ISINTERLEAVED	256
+const	AVIFILEINFO_WASCAPTUREFILE	65536
+const	AVIFILEINFO_COPYRIGHTED	131072
+const	AVIFILECAPS_CANREAD	1
+const	AVIFILECAPS_CANWRITE	2
+const	AVIFILECAPS_ALLKEYFRAMES	16
+const	AVIFILECAPS_NOCOMPRESSION	32
+const	AVICOMPRESSF_INTERLEAVE	1
+const	AVICOMPRESSF_DATARATE	2
+const	AVICOMPRESSF_KEYFRAMES	4
+const	AVICOMPRESSF_VALID	8
+const	AVIFILEHANDLER_CANREAD	1
+const	AVIFILEHANDLER_CANWRITE	2
+const	AVIFILEHANDLER_CANACCEPTNONRGB	4
+const	AVISTREAMREAD_CONVENIENT	-1
+const	FIND_DIR	15
+const	FIND_NEXT	1
+const	FIND_PREV	4
+const	FIND_FROM_START	8
+const	FIND_TYPE	240
+const	FIND_KEY	16
+const	FIND_ANY	32
+const	FIND_FORMAT	64
+const	FIND_RET	61440
+const	FIND_POS	0
+const	FIND_LENGTH	4096
+const	FIND_OFFSET	8192
+const	FIND_SIZE	12288
+const	FIND_INDEX	16384
+const	SEARCH_NEAREST	4
+const	SEARCH_BACKWARD	4
+const	SEARCH_FORWARD	1
+const	SEARCH_KEY	16
+const	SEARCH_ANY	32
+const	comptypeDIB	541215044
+const	AVIERR_OK	0
+const	AVIERR_UNSUPPORTED	-2147205019
+const	AVIERR_BADFORMAT	-2147205018
+const	AVIERR_MEMORY	-2147205017
+const	AVIERR_INTERNAL	-2147205016
+const	AVIERR_BADFLAGS	-2147205015
+const	AVIERR_BADPARAM	-2147205014
+const	AVIERR_BADSIZE	-2147205013
+const	AVIERR_BADHANDLE	-2147205012
+const	AVIERR_FILEREAD	-2147205011
+const	AVIERR_FILEWRITE	-2147205010
+const	AVIERR_FILEOPEN	-2147205009
+const	AVIERR_COMPRESSOR	-2147205008
+const	AVIERR_NOCOMPRESSOR	-2147205007
+const	AVIERR_READONLY	-2147205006
+const	AVIERR_NODATA	-2147205005
+const	AVIERR_BUFFERTOOSMALL	-2147205004
+const	AVIERR_CANTCOMPRESS	-2147205003
+const	AVIERR_USERABORT	-2147204922
+const	AVIERR_ERROR	-2147204921
+const	MCIWNDOPENF_NEW	1
+const	MCIWNDF_NOAUTOSIZEWINDOW	1
+const	MCIWNDF_NOPLAYBAR	2
+const	MCIWNDF_NOAUTOSIZEMOVIE	4
+const	MCIWNDF_NOMENU	8
+const	MCIWNDF_SHOWNAME	16
+const	MCIWNDF_SHOWPOS	32
+const	MCIWNDF_SHOWMODE	64
+const	MCIWNDF_SHOWALL	112
+const	MCIWNDF_NOTIFYMODE	256
+const	MCIWNDF_NOTIFYPOS	512
+const	MCIWNDF_NOTIFYSIZE	1024
+const	MCIWNDF_NOTIFYERROR	4096
+const	MCIWNDF_NOTIFYALL	7936
+const	MCIWNDF_NOTIFYANSI	128
+const	MCIWNDF_NOTIFYMEDIAA	2176
+const	MCIWNDF_NOTIFYMEDIAW	2048
+const	MCIWNDF_NOTIFYMEDIA	2176
+const	MCIWNDF_RECORD	8192
+const	MCIWNDF_NOERRORDLG	16384
+const	MCIWNDF_NOOPEN	32768
+const	MCIWNDM_GETDEVICEID	1124
+const	MCIWNDM_GETSTART	1127
+const	MCIWNDM_GETLENGTH	1128
+const	MCIWNDM_GETEND	1129
+const	MCIWNDM_EJECT	1131
+const	MCIWNDM_SETZOOM	1132
+const	MCIWNDM_GETZOOM	1133
+const	MCIWNDM_SETVOLUME	1134
+const	MCIWNDM_GETVOLUME	1135
+const	MCIWNDM_SETSPEED	1136
+const	MCIWNDM_GETSPEED	1137
+const	MCIWNDM_SETREPEAT	1138
+const	MCIWNDM_GETREPEAT	1139
+const	MCIWNDM_REALIZE	1142
+const	MCIWNDM_VALIDATEMEDIA	1145
+const	MCIWNDM_PLAYFROM	1146
+const	MCIWNDM_PLAYTO	1147
+const	MCIWNDM_GETPALETTE	1150
+const	MCIWNDM_SETPALETTE	1151
+const	MCIWNDM_SETTIMERS	1153
+const	MCIWNDM_SETACTIVETIMER	1154
+const	MCIWNDM_SETINACTIVETIMER	1155
+const	MCIWNDM_GETACTIVETIMER	1156
+const	MCIWNDM_GETINACTIVETIMER	1157
+const	MCIWNDM_CHANGESTYLES	1159
+const	MCIWNDM_GETSTYLES	1160
+const	MCIWNDM_GETALIAS	1161
+const	MCIWNDM_PLAYREVERSE	1163
+const	MCIWNDM_GET_SOURCE	1164
+const	MCIWNDM_PUT_SOURCE	1165
+const	MCIWNDM_GET_DEST	1166
+const	MCIWNDM_PUT_DEST	1167
+const	MCIWNDM_CAN_PLAY	1168
+const	MCIWNDM_CAN_WINDOW	1169
+const	MCIWNDM_CAN_RECORD	1170
+const	MCIWNDM_CAN_SAVE	1171
+const	MCIWNDM_CAN_EJECT	1172
+const	MCIWNDM_CAN_CONFIG	1173
+const	MCIWNDM_PALETTEKICK	1174
+const	MCIWNDM_OPENINTERFACE	1175
+const	MCIWNDM_SETOWNER	1176
+const	MCIWNDM_SENDSTRINGA	1125
+const	MCIWNDM_GETPOSITIONA	1126
+const	MCIWNDM_GETMODEA	1130
+const	MCIWNDM_SETTIMEFORMATA	1143
+const	MCIWNDM_GETTIMEFORMATA	1144
+const	MCIWNDM_GETFILENAMEA	1148
+const	MCIWNDM_GETDEVICEA	1149
+const	MCIWNDM_GETERRORA	1152
+const	MCIWNDM_NEWA	1158
+const	MCIWNDM_RETURNSTRINGA	1162
+const	MCIWNDM_OPENA	1177
+const	MCIWNDM_SENDSTRINGW	1225
+const	MCIWNDM_GETPOSITIONW	1226
+const	MCIWNDM_GETMODEW	1230
+const	MCIWNDM_SETTIMEFORMATW	1243
+const	MCIWNDM_GETTIMEFORMATW	1244
+const	MCIWNDM_GETFILENAMEW	1248
+const	MCIWNDM_GETDEVICEW	1249
+const	MCIWNDM_GETERRORW	1252
+const	MCIWNDM_NEWW	1258
+const	MCIWNDM_RETURNSTRINGW	1262
+const	MCIWNDM_OPENW	1276
+const	MCIWNDM_SENDSTRING	1125
+const	MCIWNDM_GETPOSITION	1126
+const	MCIWNDM_GETMODE	1130
+const	MCIWNDM_SETTIMEFORMAT	1143
+const	MCIWNDM_GETTIMEFORMAT	1144
+const	MCIWNDM_GETFILENAME	1148
+const	MCIWNDM_GETDEVICE	1149
+const	MCIWNDM_GETERROR	1152
+const	MCIWNDM_NEW	1158
+const	MCIWNDM_RETURNSTRING	1162
+const	MCIWNDM_OPEN	1177
+const	MCIWNDM_NOTIFYMODE	1224
+const	MCIWNDM_NOTIFYPOS	1225
+const	MCIWNDM_NOTIFYSIZE	1226
+const	MCIWNDM_NOTIFYMEDIA	1227
+const	MCIWNDM_NOTIFYERROR	1229
+const	MCIWND_START	-1
+const	MCIWND_END	-2
+const	DV_ERR_OK	0
+const	DV_ERR_BASE	1
+const	DV_ERR_NONSPECIFIC	1
+const	DV_ERR_BADFORMAT	2
+const	DV_ERR_STILLPLAYING	3
+const	DV_ERR_UNPREPARED	4
+const	DV_ERR_SYNC	5
+const	DV_ERR_TOOMANYCHANNELS	6
+const	DV_ERR_NOTDETECTED	7
+const	DV_ERR_BADINSTALL	8
+const	DV_ERR_CREATEPALETTE	9
+const	DV_ERR_SIZEFIELD	10
+const	DV_ERR_PARAM1	11
+const	DV_ERR_PARAM2	12
+const	DV_ERR_CONFIG1	13
+const	DV_ERR_CONFIG2	14
+const	DV_ERR_FLAGS	15
+const	DV_ERR_13	16
+const	DV_ERR_NOTSUPPORTED	17
+const	DV_ERR_NOMEM	18
+const	DV_ERR_ALLOCATED	19
+const	DV_ERR_BADDEVICEID	20
+const	DV_ERR_INVALHANDLE	21
+const	DV_ERR_BADERRNUM	22
+const	DV_ERR_NO_BUFFERS	23
+const	DV_ERR_MEM_CONFLICT	24
+const	DV_ERR_IO_CONFLICT	25
+const	DV_ERR_DMA_CONFLICT	26
+const	DV_ERR_INT_CONFLICT	27
+const	DV_ERR_PROTECT_ONLY	28
+const	DV_ERR_LASTERROR	28
+const	DV_ERR_USER_MSG	1001
+const	DV_VM_OPEN	976
+const	DV_VM_CLOSE	977
+const	DV_VM_DATA	978
+const	DV_VM_ERROR	979
+const	VHDR_DONE	1
+const	VHDR_PREPARED	2
+const	VHDR_INQUEUE	4
+const	VHDR_KEYFRAME	8
+const	VHDR_VALID	15
+const	VCAPS_OVERLAY	1
+const	VCAPS_SRC_CAN_CLIP	2
+const	VCAPS_DST_CAN_CLIP	4
+const	VCAPS_CAN_SCALE	8
+const	VIDEO_EXTERNALIN	1
+const	VIDEO_EXTERNALOUT	2
+const	VIDEO_IN	4
+const	VIDEO_OUT	8
+const	VIDEO_DLG_QUERY	16
+const	VIDEO_CONFIGURE_QUERY	32768
+const	VIDEO_CONFIGURE_SET	4096
+const	VIDEO_CONFIGURE_GET	8192
+const	VIDEO_CONFIGURE_QUERYSIZE	1
+const	VIDEO_CONFIGURE_CURRENT	16
+const	VIDEO_CONFIGURE_NOMINAL	32
+const	VIDEO_CONFIGURE_MIN	64
+const	VIDEO_CONFIGURE_MAX	128
+const	DVM_USER	16384
+const	DVM_CONFIGURE_START	4096
+const	DVM_CONFIGURE_END	8191
+const	DVM_PALETTE	4097
+const	DVM_FORMAT	4098
+const	DVM_PALETTERGB555	4099
+const	DVM_SRC_RECT	4100
+const	DVM_DST_RECT	4101
+const	WM_CAP_START	1024
+const	WM_CAP_UNICODE_START	1124
+const	WM_CAP_GET_CAPSTREAMPTR	1025
+const	WM_CAP_SET_CALLBACK_ERRORW	1126
+const	WM_CAP_SET_CALLBACK_STATUSW	1127
+const	WM_CAP_SET_CALLBACK_ERRORA	1026
+const	WM_CAP_SET_CALLBACK_STATUSA	1027
+const	WM_CAP_SET_CALLBACK_ERROR	1026
+const	WM_CAP_SET_CALLBACK_STATUS	1027
+const	WM_CAP_SET_CALLBACK_YIELD	1028
+const	WM_CAP_SET_CALLBACK_FRAME	1029
+const	WM_CAP_SET_CALLBACK_VIDEOSTREAM	1030
+const	WM_CAP_SET_CALLBACK_WAVESTREAM	1031
+const	WM_CAP_GET_USER_DATA	1032
+const	WM_CAP_SET_USER_DATA	1033
+const	WM_CAP_DRIVER_CONNECT	1034
+const	WM_CAP_DRIVER_DISCONNECT	1035
+const	WM_CAP_DRIVER_GET_NAMEA	1036
+const	WM_CAP_DRIVER_GET_VERSIONA	1037
+const	WM_CAP_DRIVER_GET_NAMEW	1136
+const	WM_CAP_DRIVER_GET_VERSIONW	1137
+const	WM_CAP_DRIVER_GET_NAME	1036
+const	WM_CAP_DRIVER_GET_VERSION	1037
+const	WM_CAP_DRIVER_GET_CAPS	1038
+const	WM_CAP_FILE_SET_CAPTURE_FILEA	1044
+const	WM_CAP_FILE_GET_CAPTURE_FILEA	1045
+const	WM_CAP_FILE_SAVEASA	1047
+const	WM_CAP_FILE_SAVEDIBA	1049
+const	WM_CAP_FILE_SET_CAPTURE_FILEW	1144
+const	WM_CAP_FILE_GET_CAPTURE_FILEW	1145
+const	WM_CAP_FILE_SAVEASW	1147
+const	WM_CAP_FILE_SAVEDIBW	1149
+const	WM_CAP_FILE_SET_CAPTURE_FILE	1044
+const	WM_CAP_FILE_GET_CAPTURE_FILE	1045
+const	WM_CAP_FILE_SAVEAS	1047
+const	WM_CAP_FILE_SAVEDIB	1049
+const	WM_CAP_FILE_ALLOCATE	1046
+const	WM_CAP_FILE_SET_INFOCHUNK	1048
+const	WM_CAP_EDIT_COPY	1054
+const	WM_CAP_SET_AUDIOFORMAT	1059
+const	WM_CAP_GET_AUDIOFORMAT	1060
+const	WM_CAP_DLG_VIDEOFORMAT	1065
+const	WM_CAP_DLG_VIDEOSOURCE	1066
+const	WM_CAP_DLG_VIDEODISPLAY	1067
+const	WM_CAP_GET_VIDEOFORMAT	1068
+const	WM_CAP_SET_VIDEOFORMAT	1069
+const	WM_CAP_DLG_VIDEOCOMPRESSION	1070
+const	WM_CAP_SET_PREVIEW	1074
+const	WM_CAP_SET_OVERLAY	1075
+const	WM_CAP_SET_PREVIEWRATE	1076
+const	WM_CAP_SET_SCALE	1077
+const	WM_CAP_GET_STATUS	1078
+const	WM_CAP_SET_SCROLL	1079
+const	WM_CAP_GRAB_FRAME	1084
+const	WM_CAP_GRAB_FRAME_NOSTOP	1085
+const	WM_CAP_SEQUENCE	1086
+const	WM_CAP_SEQUENCE_NOFILE	1087
+const	WM_CAP_SET_SEQUENCE_SETUP	1088
+const	WM_CAP_GET_SEQUENCE_SETUP	1089
+const	WM_CAP_SET_MCI_DEVICEA	1090
+const	WM_CAP_GET_MCI_DEVICEA	1091
+const	WM_CAP_SET_MCI_DEVICEW	1190
+const	WM_CAP_GET_MCI_DEVICEW	1191
+const	WM_CAP_SET_MCI_DEVICE	1090
+const	WM_CAP_GET_MCI_DEVICE	1091
+const	WM_CAP_STOP	1092
+const	WM_CAP_ABORT	1093
+const	WM_CAP_SINGLE_FRAME_OPEN	1094
+const	WM_CAP_SINGLE_FRAME_CLOSE	1095
+const	WM_CAP_SINGLE_FRAME	1096
+const	WM_CAP_PAL_OPENA	1104
+const	WM_CAP_PAL_SAVEA	1105
+const	WM_CAP_PAL_OPENW	1204
+const	WM_CAP_PAL_SAVEW	1205
+const	WM_CAP_PAL_OPEN	1104
+const	WM_CAP_PAL_SAVE	1105
+const	WM_CAP_PAL_PASTE	1106
+const	WM_CAP_PAL_AUTOCREATE	1107
+const	WM_CAP_PAL_MANUALCREATE	1108
+const	WM_CAP_SET_CALLBACK_CAPCONTROL	1109
+const	WM_CAP_UNICODE_END	1205
+const	WM_CAP_END	1205
+const	AVSTREAMMASTER_AUDIO	0
+const	AVSTREAMMASTER_NONE	1
+const	CONTROLCALLBACK_PREROLL	1
+const	CONTROLCALLBACK_CAPTURING	2
+const	infotypeDIGITIZATION_TIME	1414087753
+const	infotypeSMPTE_TIME	1347244873
+const	IDS_CAP_BEGIN	300
+const	IDS_CAP_END	301
+const	IDS_CAP_INFO	401
+const	IDS_CAP_OUTOFMEM	402
+const	IDS_CAP_FILEEXISTS	403
+const	IDS_CAP_ERRORPALOPEN	404
+const	IDS_CAP_ERRORPALSAVE	405
+const	IDS_CAP_ERRORDIBSAVE	406
+const	IDS_CAP_DEFAVIEXT	407
+const	IDS_CAP_DEFPALEXT	408
+const	IDS_CAP_CANTOPEN	409
+const	IDS_CAP_SEQ_MSGSTART	410
+const	IDS_CAP_SEQ_MSGSTOP	411
+const	IDS_CAP_VIDEDITERR	412
+const	IDS_CAP_READONLYFILE	413
+const	IDS_CAP_WRITEERROR	414
+const	IDS_CAP_NODISKSPACE	415
+const	IDS_CAP_SETFILESIZE	416
+const	IDS_CAP_SAVEASPERCENT	417
+const	IDS_CAP_DRIVER_ERROR	418
+const	IDS_CAP_WAVE_OPEN_ERROR	419
+const	IDS_CAP_WAVE_ALLOC_ERROR	420
+const	IDS_CAP_WAVE_PREPARE_ERROR	421
+const	IDS_CAP_WAVE_ADD_ERROR	422
+const	IDS_CAP_WAVE_SIZE_ERROR	423
+const	IDS_CAP_VIDEO_OPEN_ERROR	424
+const	IDS_CAP_VIDEO_ALLOC_ERROR	425
+const	IDS_CAP_VIDEO_PREPARE_ERROR	426
+const	IDS_CAP_VIDEO_ADD_ERROR	427
+const	IDS_CAP_VIDEO_SIZE_ERROR	428
+const	IDS_CAP_FILE_OPEN_ERROR	429
+const	IDS_CAP_FILE_WRITE_ERROR	430
+const	IDS_CAP_RECORDING_ERROR	431
+const	IDS_CAP_RECORDING_ERROR2	432
+const	IDS_CAP_AVI_INIT_ERROR	433
+const	IDS_CAP_NO_FRAME_CAP_ERROR	434
+const	IDS_CAP_NO_PALETTE_WARN	435
+const	IDS_CAP_MCI_CONTROL_ERROR	436
+const	IDS_CAP_MCI_CANT_STEP_ERROR	437
+const	IDS_CAP_NO_AUDIO_CAP_ERROR	438
+const	IDS_CAP_AVI_DRAWDIB_ERROR	439
+const	IDS_CAP_COMPRESSOR_ERROR	440
+const	IDS_CAP_AUDIO_DROP_ERROR	441
+const	IDS_CAP_AUDIO_DROP_COMPERROR	442
+const	IDS_CAP_STAT_LIVE_MODE	500
+const	IDS_CAP_STAT_OVERLAY_MODE	501
+const	IDS_CAP_STAT_CAP_INIT	502
+const	IDS_CAP_STAT_CAP_FINI	503
+const	IDS_CAP_STAT_PALETTE_BUILD	504
+const	IDS_CAP_STAT_OPTPAL_BUILD	505
+const	IDS_CAP_STAT_I_FRAMES	506
+const	IDS_CAP_STAT_L_FRAMES	507
+const	IDS_CAP_STAT_CAP_L_FRAMES	508
+const	IDS_CAP_STAT_CAP_AUDIO	509
+const	IDS_CAP_STAT_VIDEOCURRENT	510
+const	IDS_CAP_STAT_VIDEOAUDIO	511
+const	IDS_CAP_STAT_VIDEOONLY	512
+const	IDS_CAP_STAT_FRAMESDROPPED	513

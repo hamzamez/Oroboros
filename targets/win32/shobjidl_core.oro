@@ -1,0 +1,16 @@
+// shobjidl_core.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/shobjidl_core.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/shobjidl_core {
+    use windows/guiddef
+    use windows/minwindef
+    use windows/winnt
+    pub set HTHEME = winnt.HANDLE
+}
+// left out, ITEMIDLIST: its field mkid is a SHITEMID: its last field, abID, is as long as the rest of it: SHCreateItemFromIDList, SHCreateItemWithParent, SHGetNameFromIDList, SHGetPropertyStoreFromIDList
+// left out, UTF-16 text: SHAssocEnumHandlers, SHAssocEnumHandlersForProtocolByApplication, SHCreateItemFromParsingName, SHGetPropertyStoreFromParsingName, SHSimpleIDListFromPath, SetCurrentProcessExplicitAppUserModelID
+// left out, a COM interface: SHCreateItemFromRelativeName, SHCreateShellItemArrayFromDataObject, SHCreateShellItemArrayFromShellItem, SHGetIDListFromObject, SHGetItemFromDataObject, SHGetItemFromObject, SHGetTemporaryPropertyForItem, SHResolveLibrary, SHSetTemporaryPropertyForItem, SHShowManageLibraryUI
+// left out, a count written SAL_name: HMONITOR_UserMarshal, HMONITOR_UserUnmarshal
+// left out, a handle of the program's written again through a pointer: HMONITOR_UserFree, HMONITOR_UserSize
+// left out, a pointer whose direction the header does not say: GetCurrentProcessExplicitAppUserModelID, SHCreateAssociationRegistration, SHCreateDefaultExtractIcon, SHCreateItemInKnownFolder
+// left out, a table of addresses: SHCreateShellItemArray, SHCreateShellItemArrayFromIDLists
+// left out, only x86_64 has it, and a module here is of both: HMONITOR_UserFree64, HMONITOR_UserMarshal64, HMONITOR_UserSize64, HMONITOR_UserUnmarshal64

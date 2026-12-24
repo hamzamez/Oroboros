@@ -1,0 +1,2 @@
+fn	NetAlertRaise	dll=netapi32 x86=12	DWORD __stdcall NetAlertRaise(_In_ LPCWSTR AlertType, _In_ LPVOID Buffer, _In_ DWORD BufferSize)
+fn	NetAlertRaiseEx	dll=netapi32 x86=16	DWORD __stdcall NetAlertRaiseEx(_In_ LPCWSTR AlertType, _In_ LPVOID VariableInfo, _In_ DWORD VariableInfoSize, _In_ LPCWSTR ServiceName)

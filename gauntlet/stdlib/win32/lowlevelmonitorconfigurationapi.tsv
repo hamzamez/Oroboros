@@ -1,0 +1,10 @@
+fn	GetVCPFeatureAndVCPFeatureReply	dll=dxva2 x86=20	_BOOL __stdcall GetVCPFeatureAndVCPFeatureReply(HANDLE hMonitor, BYTE bVCPCode, _Out_opt_ LPMC_VCP_CODE_TYPE pvct, _Out_ LPDWORD pdwCurrentValue, _Out_opt_ LPDWORD pdwMaximumValue)
+fn	SetVCPFeature	dll=dxva2 x86=12	_BOOL __stdcall SetVCPFeature(HANDLE hMonitor, BYTE bVCPCode, DWORD dwNewValue)
+fn	SaveCurrentSettings	dll=dxva2 x86=4	_BOOL __stdcall SaveCurrentSettings(HANDLE hMonitor)
+fn	GetCapabilitiesStringLength	dll=dxva2 x86=8	_BOOL __stdcall GetCapabilitiesStringLength(HANDLE hMonitor, _Out_ LPDWORD pdwCapabilitiesStringLengthInCharacters)
+fn	CapabilitiesRequestAndCapabilitiesReply	dll=dxva2 x86=12	_BOOL __stdcall CapabilitiesRequestAndCapabilitiesReply(HANDLE hMonitor, _Out_writes_(dwCapabilitiesStringLengthInCharacters) LPSTR pszASCIICapabilitiesString, DWORD dwCapabilitiesStringLengthInCharacters)
+fn	GetTimingReport	dll=dxva2 x86=8	_BOOL __stdcall GetTimingReport(HANDLE hMonitor, _Out_ LPMC_TIMING_REPORT pmtrMonitorTimingReport)
+type	MC_TIMING_REPORT,LPMC_TIMING_REPORT	pack=1	typedef struct _MC_TIMING_REPORT { DWORD dwHorizontalFrequencyInHZ; DWORD dwVerticalFrequencyInHZ; BYTE bTimingStatusByte; } MC_TIMING_REPORT, *LPMC_TIMING_REPORT
+type	MC_VCP_CODE_TYPE,LPMC_VCP_CODE_TYPE		typedef enum _MC_VCP_CODE_TYPE { MC_MOMENTARY, MC_SET_PARAMETER } MC_VCP_CODE_TYPE, *LPMC_VCP_CODE_TYPE
+const	MC_MOMENTARY	0
+const	MC_SET_PARAMETER	1

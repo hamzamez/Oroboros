@@ -1,0 +1,307 @@
+fn	NDRCContextBinding	dll=rpcrt4 x86=4	__declspec(dllimport) RPC_BINDING_HANDLE __stdcall NDRCContextBinding(_In_ NDR_CCONTEXT CContext)
+fn	NDRCContextMarshall	dll=rpcrt4 x86=8	__declspec(dllimport) void __stdcall NDRCContextMarshall(_In_opt_ NDR_CCONTEXT CContext, _Out_ void *pBuff)
+fn	NDRCContextUnmarshall	dll=rpcrt4 x86=16	__declspec(dllimport) void __stdcall NDRCContextUnmarshall(_Inout_opt_ NDR_CCONTEXT *pCContext, _In_ RPC_BINDING_HANDLE hBinding, _In_ void *pBuff, _In_ unsigned long DataRepresentation)
+fn	NDRSContextMarshall	dll=rpcrt4 x86=12	__declspec(dllimport) void __stdcall NDRSContextMarshall(_In_ NDR_SCONTEXT CContext, _Out_ void *pBuff, _In_ NDR_RUNDOWN userRunDownIn)
+fn	NDRSContextUnmarshall	dll=rpcrt4 x86=8	__declspec(dllimport) NDR_SCONTEXT __stdcall NDRSContextUnmarshall(_In_ void *pBuff, _In_ unsigned long DataRepresentation)
+fn	NDRSContextMarshallEx	dll=rpcrt4 x86=16	__declspec(dllimport) void __stdcall NDRSContextMarshallEx(_In_ RPC_BINDING_HANDLE BindingHandle, _In_ NDR_SCONTEXT CContext, _Out_ void *pBuff, _In_ NDR_RUNDOWN userRunDownIn)
+fn	NDRSContextMarshall2	dll=rpcrt4 x86=24	__declspec(dllimport) void __stdcall NDRSContextMarshall2(_In_ RPC_BINDING_HANDLE BindingHandle, _In_ NDR_SCONTEXT CContext, _Out_ void *pBuff, _In_ NDR_RUNDOWN userRunDownIn, _In_opt_ void *CtxGuard, _In_ unsigned long Flags)
+fn	NDRSContextUnmarshallEx	dll=rpcrt4 x86=12	__declspec(dllimport) NDR_SCONTEXT __stdcall NDRSContextUnmarshallEx(_In_ RPC_BINDING_HANDLE BindingHandle, _In_ void *pBuff, _In_ unsigned long DataRepresentation)
+fn	NDRSContextUnmarshall2	dll=rpcrt4 x86=20	__declspec(dllimport) NDR_SCONTEXT __stdcall NDRSContextUnmarshall2(_In_ RPC_BINDING_HANDLE BindingHandle, _In_opt_ void *pBuff, _In_ unsigned long DataRepresentation, _In_opt_ void *CtxGuard, _In_ unsigned long Flags)
+fn	RpcSsDestroyClientContext	dll=rpcrt4 x86=4	__declspec(dllimport) void __stdcall RpcSsDestroyClientContext(_In_ void **ContextHandle)
+fn	NdrSimpleTypeMarshall	dll=rpcrt4 x86=12	__declspec(dllimport) void __stdcall NdrSimpleTypeMarshall(PMIDL_STUB_MESSAGE pStubMsg, unsigned char *pMemory, unsigned char FormatChar)
+fn	NdrPointerMarshall	dll=rpcrt4 x86=12	__declspec(dllimport) unsigned char *__stdcall NdrPointerMarshall(PMIDL_STUB_MESSAGE pStubMsg, unsigned char *pMemory, PFORMAT_STRING pFormat)
+fn	NdrSimpleStructMarshall	dll=rpcrt4 x86=12	__declspec(dllimport) unsigned char *__stdcall NdrSimpleStructMarshall(PMIDL_STUB_MESSAGE pStubMsg, unsigned char *pMemory, PFORMAT_STRING pFormat)
+fn	NdrConformantStructMarshall	dll=rpcrt4 x86=12	__declspec(dllimport) unsigned char *__stdcall NdrConformantStructMarshall(PMIDL_STUB_MESSAGE pStubMsg, unsigned char *pMemory, PFORMAT_STRING pFormat)
+fn	NdrConformantVaryingStructMarshall	dll=rpcrt4 x86=12	__declspec(dllimport) unsigned char *__stdcall NdrConformantVaryingStructMarshall(PMIDL_STUB_MESSAGE pStubMsg, unsigned char *pMemory, PFORMAT_STRING pFormat)
+fn	NdrComplexStructMarshall	dll=rpcrt4 x86=12	__declspec(dllimport) unsigned char *__stdcall NdrComplexStructMarshall(PMIDL_STUB_MESSAGE pStubMsg, unsigned char *pMemory, PFORMAT_STRING pFormat)
+fn	NdrFixedArrayMarshall	dll=rpcrt4 x86=12	__declspec(dllimport) unsigned char *__stdcall NdrFixedArrayMarshall(PMIDL_STUB_MESSAGE pStubMsg, unsigned char *pMemory, PFORMAT_STRING pFormat)
+fn	NdrConformantArrayMarshall	dll=rpcrt4 x86=12	__declspec(dllimport) unsigned char *__stdcall NdrConformantArrayMarshall(PMIDL_STUB_MESSAGE pStubMsg, unsigned char *pMemory, PFORMAT_STRING pFormat)
+fn	NdrConformantVaryingArrayMarshall	dll=rpcrt4 x86=12	__declspec(dllimport) unsigned char *__stdcall NdrConformantVaryingArrayMarshall(PMIDL_STUB_MESSAGE pStubMsg, unsigned char *pMemory, PFORMAT_STRING pFormat)
+fn	NdrVaryingArrayMarshall	dll=rpcrt4 x86=12	__declspec(dllimport) unsigned char *__stdcall NdrVaryingArrayMarshall(PMIDL_STUB_MESSAGE pStubMsg, unsigned char *pMemory, PFORMAT_STRING pFormat)
+fn	NdrComplexArrayMarshall	dll=rpcrt4 x86=12	__declspec(dllimport) unsigned char *__stdcall NdrComplexArrayMarshall(PMIDL_STUB_MESSAGE pStubMsg, unsigned char *pMemory, PFORMAT_STRING pFormat)
+fn	NdrNonConformantStringMarshall	dll=rpcrt4 x86=12	__declspec(dllimport) unsigned char *__stdcall NdrNonConformantStringMarshall(PMIDL_STUB_MESSAGE pStubMsg, unsigned char *pMemory, PFORMAT_STRING pFormat)
+fn	NdrConformantStringMarshall	dll=rpcrt4 x86=12	__declspec(dllimport) unsigned char *__stdcall NdrConformantStringMarshall(PMIDL_STUB_MESSAGE pStubMsg, unsigned char *pMemory, PFORMAT_STRING pFormat)
+fn	NdrEncapsulatedUnionMarshall	dll=rpcrt4 x86=12	__declspec(dllimport) unsigned char *__stdcall NdrEncapsulatedUnionMarshall(PMIDL_STUB_MESSAGE pStubMsg, unsigned char *pMemory, PFORMAT_STRING pFormat)
+fn	NdrNonEncapsulatedUnionMarshall	dll=rpcrt4 x86=12	__declspec(dllimport) unsigned char *__stdcall NdrNonEncapsulatedUnionMarshall(PMIDL_STUB_MESSAGE pStubMsg, unsigned char *pMemory, PFORMAT_STRING pFormat)
+fn	NdrByteCountPointerMarshall	dll=rpcrt4 x86=12	__declspec(dllimport) unsigned char *__stdcall NdrByteCountPointerMarshall(PMIDL_STUB_MESSAGE pStubMsg, unsigned char *pMemory, PFORMAT_STRING pFormat)
+fn	NdrXmitOrRepAsMarshall	dll=rpcrt4 x86=12	__declspec(dllimport) unsigned char *__stdcall NdrXmitOrRepAsMarshall(PMIDL_STUB_MESSAGE pStubMsg, unsigned char *pMemory, PFORMAT_STRING pFormat)
+fn	NdrUserMarshalMarshall	dll=rpcrt4 x86=12	__declspec(dllimport) unsigned char *__stdcall NdrUserMarshalMarshall(PMIDL_STUB_MESSAGE pStubMsg, unsigned char *pMemory, PFORMAT_STRING pFormat)
+fn	NdrInterfacePointerMarshall	dll=rpcrt4 x86=12	__declspec(dllimport) unsigned char *__stdcall NdrInterfacePointerMarshall(PMIDL_STUB_MESSAGE pStubMsg, unsigned char *pMemory, PFORMAT_STRING pFormat)
+fn	NdrClientContextMarshall	dll=rpcrt4 x86=12	__declspec(dllimport) void __stdcall NdrClientContextMarshall(PMIDL_STUB_MESSAGE pStubMsg, NDR_CCONTEXT ContextHandle, int fCheck)
+fn	NdrServerContextMarshall	dll=rpcrt4 x86=12	__declspec(dllimport) void __stdcall NdrServerContextMarshall(PMIDL_STUB_MESSAGE pStubMsg, NDR_SCONTEXT ContextHandle, NDR_RUNDOWN RundownRoutine)
+fn	NdrServerContextNewMarshall	dll=rpcrt4 x86=16	__declspec(dllimport) void __stdcall NdrServerContextNewMarshall(PMIDL_STUB_MESSAGE pStubMsg, NDR_SCONTEXT ContextHandle, NDR_RUNDOWN RundownRoutine, PFORMAT_STRING pFormat)
+fn	NdrSimpleTypeUnmarshall	dll=rpcrt4 x86=12	__declspec(dllimport) void __stdcall NdrSimpleTypeUnmarshall(PMIDL_STUB_MESSAGE pStubMsg, unsigned char *pMemory, unsigned char FormatChar)
+fn	NdrRangeUnmarshall	dll=rpcrt4 x86=16	__declspec(dllimport) unsigned char *__stdcall NdrRangeUnmarshall(PMIDL_STUB_MESSAGE pStubMsg, unsigned char **ppMemory, PFORMAT_STRING pFormat, unsigned char fMustAlloc)
+fn	NdrCorrelationInitialize	dll=rpcrt4 x86=16	__declspec(dllimport) void __stdcall NdrCorrelationInitialize(PMIDL_STUB_MESSAGE pStubMsg, void *pMemory, unsigned long CacheSize, unsigned long flags)
+fn	NdrCorrelationPass	dll=rpcrt4 x86=4	__declspec(dllimport) void __stdcall NdrCorrelationPass(PMIDL_STUB_MESSAGE pStubMsg)
+fn	NdrCorrelationFree	dll=rpcrt4 x86=4	__declspec(dllimport) void __stdcall NdrCorrelationFree(PMIDL_STUB_MESSAGE pStubMsg)
+fn	NdrPointerUnmarshall	dll=rpcrt4 x86=16	__declspec(dllimport) unsigned char *__stdcall NdrPointerUnmarshall(PMIDL_STUB_MESSAGE pStubMsg, unsigned char **ppMemory, PFORMAT_STRING pFormat, unsigned char fMustAlloc)
+fn	NdrSimpleStructUnmarshall	dll=rpcrt4 x86=16	__declspec(dllimport) unsigned char *__stdcall NdrSimpleStructUnmarshall(PMIDL_STUB_MESSAGE pStubMsg, unsigned char **ppMemory, PFORMAT_STRING pFormat, unsigned char fMustAlloc)
+fn	NdrConformantStructUnmarshall	dll=rpcrt4 x86=16	__declspec(dllimport) unsigned char *__stdcall NdrConformantStructUnmarshall(PMIDL_STUB_MESSAGE pStubMsg, unsigned char **ppMemory, PFORMAT_STRING pFormat, unsigned char fMustAlloc)
+fn	NdrConformantVaryingStructUnmarshall	dll=rpcrt4 x86=16	__declspec(dllimport) unsigned char *__stdcall NdrConformantVaryingStructUnmarshall(PMIDL_STUB_MESSAGE pStubMsg, unsigned char **ppMemory, PFORMAT_STRING pFormat, unsigned char fMustAlloc)
+fn	NdrComplexStructUnmarshall	dll=rpcrt4 x86=16	__declspec(dllimport) unsigned char *__stdcall NdrComplexStructUnmarshall(PMIDL_STUB_MESSAGE pStubMsg, unsigned char **ppMemory, PFORMAT_STRING pFormat, unsigned char fMustAlloc)
+fn	NdrFixedArrayUnmarshall	dll=rpcrt4 x86=16	__declspec(dllimport) unsigned char *__stdcall NdrFixedArrayUnmarshall(PMIDL_STUB_MESSAGE pStubMsg, unsigned char **ppMemory, PFORMAT_STRING pFormat, unsigned char fMustAlloc)
+fn	NdrConformantArrayUnmarshall	dll=rpcrt4 x86=16	__declspec(dllimport) unsigned char *__stdcall NdrConformantArrayUnmarshall(PMIDL_STUB_MESSAGE pStubMsg, unsigned char **ppMemory, PFORMAT_STRING pFormat, unsigned char fMustAlloc)
+fn	NdrConformantVaryingArrayUnmarshall	dll=rpcrt4 x86=16	__declspec(dllimport) unsigned char *__stdcall NdrConformantVaryingArrayUnmarshall(PMIDL_STUB_MESSAGE pStubMsg, unsigned char **ppMemory, PFORMAT_STRING pFormat, unsigned char fMustAlloc)
+fn	NdrVaryingArrayUnmarshall	dll=rpcrt4 x86=16	__declspec(dllimport) unsigned char *__stdcall NdrVaryingArrayUnmarshall(PMIDL_STUB_MESSAGE pStubMsg, unsigned char **ppMemory, PFORMAT_STRING pFormat, unsigned char fMustAlloc)
+fn	NdrComplexArrayUnmarshall	dll=rpcrt4 x86=16	__declspec(dllimport) unsigned char *__stdcall NdrComplexArrayUnmarshall(PMIDL_STUB_MESSAGE pStubMsg, unsigned char **ppMemory, PFORMAT_STRING pFormat, unsigned char fMustAlloc)
+fn	NdrNonConformantStringUnmarshall	dll=rpcrt4 x86=16	__declspec(dllimport) unsigned char *__stdcall NdrNonConformantStringUnmarshall(PMIDL_STUB_MESSAGE pStubMsg, unsigned char **ppMemory, PFORMAT_STRING pFormat, unsigned char fMustAlloc)
+fn	NdrConformantStringUnmarshall	dll=rpcrt4 x86=16	__declspec(dllimport) unsigned char *__stdcall NdrConformantStringUnmarshall(PMIDL_STUB_MESSAGE pStubMsg, unsigned char **ppMemory, PFORMAT_STRING pFormat, unsigned char fMustAlloc)
+fn	NdrEncapsulatedUnionUnmarshall	dll=rpcrt4 x86=16	__declspec(dllimport) unsigned char *__stdcall NdrEncapsulatedUnionUnmarshall(PMIDL_STUB_MESSAGE pStubMsg, unsigned char **ppMemory, PFORMAT_STRING pFormat, unsigned char fMustAlloc)
+fn	NdrNonEncapsulatedUnionUnmarshall	dll=rpcrt4 x86=16	__declspec(dllimport) unsigned char *__stdcall NdrNonEncapsulatedUnionUnmarshall(PMIDL_STUB_MESSAGE pStubMsg, unsigned char **ppMemory, PFORMAT_STRING pFormat, unsigned char fMustAlloc)
+fn	NdrByteCountPointerUnmarshall	dll=rpcrt4 x86=16	__declspec(dllimport) unsigned char *__stdcall NdrByteCountPointerUnmarshall(PMIDL_STUB_MESSAGE pStubMsg, unsigned char **ppMemory, PFORMAT_STRING pFormat, unsigned char fMustAlloc)
+fn	NdrXmitOrRepAsUnmarshall	dll=rpcrt4 x86=16	__declspec(dllimport) unsigned char *__stdcall NdrXmitOrRepAsUnmarshall(PMIDL_STUB_MESSAGE pStubMsg, unsigned char **ppMemory, PFORMAT_STRING pFormat, unsigned char fMustAlloc)
+fn	NdrUserMarshalUnmarshall	dll=rpcrt4 x86=16	__declspec(dllimport) unsigned char *__stdcall NdrUserMarshalUnmarshall(PMIDL_STUB_MESSAGE pStubMsg, unsigned char **ppMemory, PFORMAT_STRING pFormat, unsigned char fMustAlloc)
+fn	NdrInterfacePointerUnmarshall	dll=rpcrt4 x86=16	__declspec(dllimport) unsigned char *__stdcall NdrInterfacePointerUnmarshall(PMIDL_STUB_MESSAGE pStubMsg, unsigned char **ppMemory, PFORMAT_STRING pFormat, unsigned char fMustAlloc)
+fn	NdrClientContextUnmarshall	dll=rpcrt4 x86=12	__declspec(dllimport) void __stdcall NdrClientContextUnmarshall(PMIDL_STUB_MESSAGE pStubMsg, NDR_CCONTEXT *pContextHandle, RPC_BINDING_HANDLE BindHandle)
+fn	NdrServerContextUnmarshall	dll=rpcrt4 x86=4	__declspec(dllimport) NDR_SCONTEXT __stdcall NdrServerContextUnmarshall(PMIDL_STUB_MESSAGE pStubMsg)
+fn	NdrContextHandleInitialize	dll=rpcrt4 x86=8	__declspec(dllimport) NDR_SCONTEXT __stdcall NdrContextHandleInitialize(_In_ PMIDL_STUB_MESSAGE pStubMsg, _In_reads_(_Inexpressible_(2)) PFORMAT_STRING pFormat)
+fn	NdrServerContextNewUnmarshall	dll=rpcrt4 x86=8	__declspec(dllimport) NDR_SCONTEXT __stdcall NdrServerContextNewUnmarshall(_In_ PMIDL_STUB_MESSAGE pStubMsg, _In_reads_(_Inexpressible_(2)) PFORMAT_STRING pFormat)
+fn	NdrPointerBufferSize	dll=rpcrt4 x86=12	__declspec(dllimport) void __stdcall NdrPointerBufferSize(PMIDL_STUB_MESSAGE pStubMsg, unsigned char *pMemory, PFORMAT_STRING pFormat)
+fn	NdrSimpleStructBufferSize	dll=rpcrt4 x86=12	__declspec(dllimport) void __stdcall NdrSimpleStructBufferSize(PMIDL_STUB_MESSAGE pStubMsg, unsigned char *pMemory, PFORMAT_STRING pFormat)
+fn	NdrConformantStructBufferSize	dll=rpcrt4 x86=12	__declspec(dllimport) void __stdcall NdrConformantStructBufferSize(PMIDL_STUB_MESSAGE pStubMsg, unsigned char *pMemory, PFORMAT_STRING pFormat)
+fn	NdrConformantVaryingStructBufferSize	dll=rpcrt4 x86=12	__declspec(dllimport) void __stdcall NdrConformantVaryingStructBufferSize(PMIDL_STUB_MESSAGE pStubMsg, unsigned char *pMemory, PFORMAT_STRING pFormat)
+fn	NdrComplexStructBufferSize	dll=rpcrt4 x86=12	__declspec(dllimport) void __stdcall NdrComplexStructBufferSize(PMIDL_STUB_MESSAGE pStubMsg, unsigned char *pMemory, PFORMAT_STRING pFormat)
+fn	NdrFixedArrayBufferSize	dll=rpcrt4 x86=12	__declspec(dllimport) void __stdcall NdrFixedArrayBufferSize(PMIDL_STUB_MESSAGE pStubMsg, unsigned char *pMemory, PFORMAT_STRING pFormat)
+fn	NdrConformantArrayBufferSize	dll=rpcrt4 x86=12	__declspec(dllimport) void __stdcall NdrConformantArrayBufferSize(PMIDL_STUB_MESSAGE pStubMsg, unsigned char *pMemory, PFORMAT_STRING pFormat)
+fn	NdrConformantVaryingArrayBufferSize	dll=rpcrt4 x86=12	__declspec(dllimport) void __stdcall NdrConformantVaryingArrayBufferSize(PMIDL_STUB_MESSAGE pStubMsg, unsigned char *pMemory, PFORMAT_STRING pFormat)
+fn	NdrVaryingArrayBufferSize	dll=rpcrt4 x86=12	__declspec(dllimport) void __stdcall NdrVaryingArrayBufferSize(PMIDL_STUB_MESSAGE pStubMsg, unsigned char *pMemory, PFORMAT_STRING pFormat)
+fn	NdrComplexArrayBufferSize	dll=rpcrt4 x86=12	__declspec(dllimport) void __stdcall NdrComplexArrayBufferSize(PMIDL_STUB_MESSAGE pStubMsg, unsigned char *pMemory, PFORMAT_STRING pFormat)
+fn	NdrConformantStringBufferSize	dll=rpcrt4 x86=12	__declspec(dllimport) void __stdcall NdrConformantStringBufferSize(PMIDL_STUB_MESSAGE pStubMsg, unsigned char *pMemory, PFORMAT_STRING pFormat)
+fn	NdrNonConformantStringBufferSize	dll=rpcrt4 x86=12	__declspec(dllimport) void __stdcall NdrNonConformantStringBufferSize(PMIDL_STUB_MESSAGE pStubMsg, unsigned char *pMemory, PFORMAT_STRING pFormat)
+fn	NdrEncapsulatedUnionBufferSize	dll=rpcrt4 x86=12	__declspec(dllimport) void __stdcall NdrEncapsulatedUnionBufferSize(PMIDL_STUB_MESSAGE pStubMsg, unsigned char *pMemory, PFORMAT_STRING pFormat)
+fn	NdrNonEncapsulatedUnionBufferSize	dll=rpcrt4 x86=12	__declspec(dllimport) void __stdcall NdrNonEncapsulatedUnionBufferSize(PMIDL_STUB_MESSAGE pStubMsg, unsigned char *pMemory, PFORMAT_STRING pFormat)
+fn	NdrByteCountPointerBufferSize	dll=rpcrt4 x86=12	__declspec(dllimport) void __stdcall NdrByteCountPointerBufferSize(PMIDL_STUB_MESSAGE pStubMsg, unsigned char *pMemory, PFORMAT_STRING pFormat)
+fn	NdrXmitOrRepAsBufferSize	dll=rpcrt4 x86=12	__declspec(dllimport) void __stdcall NdrXmitOrRepAsBufferSize(PMIDL_STUB_MESSAGE pStubMsg, unsigned char *pMemory, PFORMAT_STRING pFormat)
+fn	NdrUserMarshalBufferSize	dll=rpcrt4 x86=12	__declspec(dllimport) void __stdcall NdrUserMarshalBufferSize(PMIDL_STUB_MESSAGE pStubMsg, unsigned char *pMemory, PFORMAT_STRING pFormat)
+fn	NdrInterfacePointerBufferSize	dll=rpcrt4 x86=12	__declspec(dllimport) void __stdcall NdrInterfacePointerBufferSize(PMIDL_STUB_MESSAGE pStubMsg, unsigned char *pMemory, PFORMAT_STRING pFormat)
+fn	NdrContextHandleSize	dll=rpcrt4 x86=12	__declspec(dllimport) void __stdcall NdrContextHandleSize(PMIDL_STUB_MESSAGE pStubMsg, unsigned char *pMemory, PFORMAT_STRING pFormat)
+fn	NdrPointerMemorySize	dll=rpcrt4 x86=8	__declspec(dllimport) unsigned long __stdcall NdrPointerMemorySize(PMIDL_STUB_MESSAGE pStubMsg, PFORMAT_STRING pFormat)
+fn	NdrSimpleStructMemorySize	dll=rpcrt4 x86=8	__declspec(dllimport) unsigned long __stdcall NdrSimpleStructMemorySize(PMIDL_STUB_MESSAGE pStubMsg, PFORMAT_STRING pFormat)
+fn	NdrConformantStructMemorySize	dll=rpcrt4 x86=8	__declspec(dllimport) unsigned long __stdcall NdrConformantStructMemorySize(PMIDL_STUB_MESSAGE pStubMsg, PFORMAT_STRING pFormat)
+fn	NdrConformantVaryingStructMemorySize	dll=rpcrt4 x86=8	__declspec(dllimport) unsigned long __stdcall NdrConformantVaryingStructMemorySize(PMIDL_STUB_MESSAGE pStubMsg, PFORMAT_STRING pFormat)
+fn	NdrComplexStructMemorySize	dll=rpcrt4 x86=8	__declspec(dllimport) unsigned long __stdcall NdrComplexStructMemorySize(PMIDL_STUB_MESSAGE pStubMsg, PFORMAT_STRING pFormat)
+fn	NdrFixedArrayMemorySize	dll=rpcrt4 x86=8	__declspec(dllimport) unsigned long __stdcall NdrFixedArrayMemorySize(PMIDL_STUB_MESSAGE pStubMsg, PFORMAT_STRING pFormat)
+fn	NdrConformantArrayMemorySize	dll=rpcrt4 x86=8	__declspec(dllimport) unsigned long __stdcall NdrConformantArrayMemorySize(PMIDL_STUB_MESSAGE pStubMsg, PFORMAT_STRING pFormat)
+fn	NdrConformantVaryingArrayMemorySize	dll=rpcrt4 x86=8	__declspec(dllimport) unsigned long __stdcall NdrConformantVaryingArrayMemorySize(PMIDL_STUB_MESSAGE pStubMsg, PFORMAT_STRING pFormat)
+fn	NdrVaryingArrayMemorySize	dll=rpcrt4 x86=8	__declspec(dllimport) unsigned long __stdcall NdrVaryingArrayMemorySize(PMIDL_STUB_MESSAGE pStubMsg, PFORMAT_STRING pFormat)
+fn	NdrComplexArrayMemorySize	dll=rpcrt4 x86=8	__declspec(dllimport) unsigned long __stdcall NdrComplexArrayMemorySize(PMIDL_STUB_MESSAGE pStubMsg, PFORMAT_STRING pFormat)
+fn	NdrConformantStringMemorySize	dll=rpcrt4 x86=8	__declspec(dllimport) unsigned long __stdcall NdrConformantStringMemorySize(PMIDL_STUB_MESSAGE pStubMsg, PFORMAT_STRING pFormat)
+fn	NdrNonConformantStringMemorySize	dll=rpcrt4 x86=8	__declspec(dllimport) unsigned long __stdcall NdrNonConformantStringMemorySize(PMIDL_STUB_MESSAGE pStubMsg, PFORMAT_STRING pFormat)
+fn	NdrEncapsulatedUnionMemorySize	dll=rpcrt4 x86=8	__declspec(dllimport) unsigned long __stdcall NdrEncapsulatedUnionMemorySize(PMIDL_STUB_MESSAGE pStubMsg, PFORMAT_STRING pFormat)
+fn	NdrNonEncapsulatedUnionMemorySize	dll=rpcrt4 x86=8	__declspec(dllimport) unsigned long __stdcall NdrNonEncapsulatedUnionMemorySize(PMIDL_STUB_MESSAGE pStubMsg, PFORMAT_STRING pFormat)
+fn	NdrXmitOrRepAsMemorySize	dll=rpcrt4 x86=8	__declspec(dllimport) unsigned long __stdcall NdrXmitOrRepAsMemorySize(PMIDL_STUB_MESSAGE pStubMsg, PFORMAT_STRING pFormat)
+fn	NdrUserMarshalMemorySize	dll=rpcrt4 x86=8	__declspec(dllimport) unsigned long __stdcall NdrUserMarshalMemorySize(PMIDL_STUB_MESSAGE pStubMsg, PFORMAT_STRING pFormat)
+fn	NdrInterfacePointerMemorySize	dll=rpcrt4 x86=8	__declspec(dllimport) unsigned long __stdcall NdrInterfacePointerMemorySize(PMIDL_STUB_MESSAGE pStubMsg, PFORMAT_STRING pFormat)
+fn	NdrPointerFree	dll=rpcrt4 x86=12	__declspec(dllimport) void __stdcall NdrPointerFree(PMIDL_STUB_MESSAGE pStubMsg, unsigned char *pMemory, PFORMAT_STRING pFormat)
+fn	NdrSimpleStructFree	dll=rpcrt4 x86=12	__declspec(dllimport) void __stdcall NdrSimpleStructFree(PMIDL_STUB_MESSAGE pStubMsg, unsigned char *pMemory, PFORMAT_STRING pFormat)
+fn	NdrConformantStructFree	dll=rpcrt4 x86=12	__declspec(dllimport) void __stdcall NdrConformantStructFree(PMIDL_STUB_MESSAGE pStubMsg, unsigned char *pMemory, PFORMAT_STRING pFormat)
+fn	NdrConformantVaryingStructFree	dll=rpcrt4 x86=12	__declspec(dllimport) void __stdcall NdrConformantVaryingStructFree(PMIDL_STUB_MESSAGE pStubMsg, unsigned char *pMemory, PFORMAT_STRING pFormat)
+fn	NdrComplexStructFree	dll=rpcrt4 x86=12	__declspec(dllimport) void __stdcall NdrComplexStructFree(PMIDL_STUB_MESSAGE pStubMsg, unsigned char *pMemory, PFORMAT_STRING pFormat)
+fn	NdrFixedArrayFree	dll=rpcrt4 x86=12	__declspec(dllimport) void __stdcall NdrFixedArrayFree(PMIDL_STUB_MESSAGE pStubMsg, unsigned char *pMemory, PFORMAT_STRING pFormat)
+fn	NdrConformantArrayFree	dll=rpcrt4 x86=12	__declspec(dllimport) void __stdcall NdrConformantArrayFree(PMIDL_STUB_MESSAGE pStubMsg, unsigned char *pMemory, PFORMAT_STRING pFormat)
+fn	NdrConformantVaryingArrayFree	dll=rpcrt4 x86=12	__declspec(dllimport) void __stdcall NdrConformantVaryingArrayFree(PMIDL_STUB_MESSAGE pStubMsg, unsigned char *pMemory, PFORMAT_STRING pFormat)
+fn	NdrVaryingArrayFree	dll=rpcrt4 x86=12	__declspec(dllimport) void __stdcall NdrVaryingArrayFree(PMIDL_STUB_MESSAGE pStubMsg, unsigned char *pMemory, PFORMAT_STRING pFormat)
+fn	NdrComplexArrayFree	dll=rpcrt4 x86=12	__declspec(dllimport) void __stdcall NdrComplexArrayFree(PMIDL_STUB_MESSAGE pStubMsg, unsigned char *pMemory, PFORMAT_STRING pFormat)
+fn	NdrEncapsulatedUnionFree	dll=rpcrt4 x86=12	__declspec(dllimport) void __stdcall NdrEncapsulatedUnionFree(PMIDL_STUB_MESSAGE pStubMsg, unsigned char *pMemory, PFORMAT_STRING pFormat)
+fn	NdrNonEncapsulatedUnionFree	dll=rpcrt4 x86=12	__declspec(dllimport) void __stdcall NdrNonEncapsulatedUnionFree(PMIDL_STUB_MESSAGE pStubMsg, unsigned char *pMemory, PFORMAT_STRING pFormat)
+fn	NdrByteCountPointerFree	dll=rpcrt4 x86=12	__declspec(dllimport) void __stdcall NdrByteCountPointerFree(PMIDL_STUB_MESSAGE pStubMsg, unsigned char *pMemory, PFORMAT_STRING pFormat)
+fn	NdrXmitOrRepAsFree	dll=rpcrt4 x86=12	__declspec(dllimport) void __stdcall NdrXmitOrRepAsFree(PMIDL_STUB_MESSAGE pStubMsg, unsigned char *pMemory, PFORMAT_STRING pFormat)
+fn	NdrUserMarshalFree	dll=rpcrt4 x86=12	__declspec(dllimport) void __stdcall NdrUserMarshalFree(PMIDL_STUB_MESSAGE pStubMsg, unsigned char *pMemory, PFORMAT_STRING pFormat)
+fn	NdrInterfacePointerFree	dll=rpcrt4 x86=12	__declspec(dllimport) void __stdcall NdrInterfacePointerFree(PMIDL_STUB_MESSAGE pStubMsg, unsigned char *pMemory, PFORMAT_STRING pFormat)
+fn	NdrConvert2	dll=rpcrt4 x86=12	__declspec(dllimport) void __stdcall NdrConvert2(PMIDL_STUB_MESSAGE pStubMsg, PFORMAT_STRING pFormat, long NumberParams)
+fn	NdrConvert	dll=rpcrt4 x86=8	__declspec(dllimport) void __stdcall NdrConvert(PMIDL_STUB_MESSAGE pStubMsg, PFORMAT_STRING pFormat)
+fn	NdrUserMarshalSimpleTypeConvert	dll=rpcrt4 x86=12	__declspec(dllimport) unsigned char *__stdcall NdrUserMarshalSimpleTypeConvert(unsigned long *pFlags, unsigned char *pBuffer, unsigned char FormatChar)
+fn	NdrClientInitializeNew	dll=rpcrt4 x86=16	__declspec(dllimport) void __stdcall NdrClientInitializeNew(PRPC_MESSAGE pRpcMsg, PMIDL_STUB_MESSAGE pStubMsg, PMIDL_STUB_DESC pStubDescriptor, unsigned int ProcNum)
+fn	NdrServerInitializeNew	dll=rpcrt4 x86=12	__declspec(dllimport) unsigned char *__stdcall NdrServerInitializeNew(PRPC_MESSAGE pRpcMsg, PMIDL_STUB_MESSAGE pStubMsg, PMIDL_STUB_DESC pStubDescriptor)
+fn	NdrServerInitializePartial	dll=rpcrt4 x86=16	__declspec(dllimport) void __stdcall NdrServerInitializePartial(PRPC_MESSAGE pRpcMsg, PMIDL_STUB_MESSAGE pStubMsg, PMIDL_STUB_DESC pStubDescriptor, unsigned long RequestedBufferSize)
+fn	NdrClientInitialize	dll=rpcrt4 x86=16	__declspec(dllimport) void __stdcall NdrClientInitialize(PRPC_MESSAGE pRpcMsg, PMIDL_STUB_MESSAGE pStubMsg, PMIDL_STUB_DESC pStubDescriptor, unsigned int ProcNum)
+fn	NdrServerInitialize	dll=rpcrt4 x86=12	__declspec(dllimport) unsigned char *__stdcall NdrServerInitialize(PRPC_MESSAGE pRpcMsg, PMIDL_STUB_MESSAGE pStubMsg, PMIDL_STUB_DESC pStubDescriptor)
+fn	NdrServerInitializeUnmarshall	dll=rpcrt4 x86=12	__declspec(dllimport) unsigned char *__stdcall NdrServerInitializeUnmarshall(PMIDL_STUB_MESSAGE pStubMsg, PMIDL_STUB_DESC pStubDescriptor, PRPC_MESSAGE pRpcMsg)
+fn	NdrServerInitializeMarshall	dll=rpcrt4 x86=8	__declspec(dllimport) void __stdcall NdrServerInitializeMarshall(PRPC_MESSAGE pRpcMsg, PMIDL_STUB_MESSAGE pStubMsg)
+fn	NdrGetBuffer	dll=rpcrt4 x86=12	__declspec(dllimport) unsigned char *__stdcall NdrGetBuffer(PMIDL_STUB_MESSAGE pStubMsg, unsigned long BufferLength, RPC_BINDING_HANDLE Handle)
+fn	NdrNsGetBuffer	dll=rpcrt4 x86=12	__declspec(dllimport) unsigned char *__stdcall NdrNsGetBuffer(PMIDL_STUB_MESSAGE pStubMsg, unsigned long BufferLength, RPC_BINDING_HANDLE Handle)
+fn	NdrSendReceive	dll=rpcrt4 x86=8	__declspec(dllimport) unsigned char *__stdcall NdrSendReceive(PMIDL_STUB_MESSAGE pStubMsg, unsigned char *pBufferEnd)
+fn	NdrNsSendReceive	dll=rpcrt4 x86=12	__declspec(dllimport) unsigned char *__stdcall NdrNsSendReceive(PMIDL_STUB_MESSAGE pStubMsg, unsigned char *pBufferEnd, RPC_BINDING_HANDLE *pAutoHandle)
+fn	NdrFreeBuffer	dll=rpcrt4 x86=4	__declspec(dllimport) void __stdcall NdrFreeBuffer(PMIDL_STUB_MESSAGE pStubMsg)
+fn	NdrGetDcomProtocolVersion	dll=rpcrt4 x86=8	__declspec(dllimport) HRESULT __stdcall NdrGetDcomProtocolVersion(PMIDL_STUB_MESSAGE pStubMsg, RPC_VERSION *pVersion)
+fn	NdrClientCall2	dll=rpcrt4 x86=c	CLIENT_CALL_RETURN __cdecl NdrClientCall2(PMIDL_STUB_DESC pStubDescriptor, PFORMAT_STRING pFormat, ...)
+fn	NdrAsyncClientCall	dll=rpcrt4 x86=c	CLIENT_CALL_RETURN __cdecl NdrAsyncClientCall(PMIDL_STUB_DESC pStubDescriptor, PFORMAT_STRING pFormat, ...)
+fn	NdrDcomAsyncClientCall	dll=rpcrt4 x86=c	CLIENT_CALL_RETURN __cdecl NdrDcomAsyncClientCall(PMIDL_STUB_DESC pStubDescriptor, PFORMAT_STRING pFormat, ...)
+fn	NdrAsyncServerCall	dll=rpcrt4 x86=4	__declspec(dllimport) void __stdcall NdrAsyncServerCall(PRPC_MESSAGE pRpcMsg)
+fn	NdrDcomAsyncStubCall	dll=rpcrt4 x86=16	__declspec(dllimport) long __stdcall NdrDcomAsyncStubCall(struct IRpcStubBuffer *pThis, struct IRpcChannelBuffer *pChannel, PRPC_MESSAGE pRpcMsg, unsigned long *pdwStubPhase)
+fn	NdrStubCall2	dll=rpcrt4 x86=16	__declspec(dllimport) long __stdcall NdrStubCall2(void *pThis, void *pChannel, PRPC_MESSAGE pRpcMsg, unsigned long *pdwStubPhase)
+fn	NdrServerCall2	dll=rpcrt4 x86=4	__declspec(dllimport) void __stdcall NdrServerCall2(PRPC_MESSAGE pRpcMsg)
+fn	NdrMapCommAndFaultStatus	dll=rpcrt4 x86=16	__declspec(dllimport) RPC_STATUS __stdcall NdrMapCommAndFaultStatus(PMIDL_STUB_MESSAGE pStubMsg, unsigned long *pCommStatus, unsigned long *pFaultStatus, RPC_STATUS Status)
+fn	RpcSsAllocate	dll=rpcrt4 x86=4	__declspec(dllimport) void *__stdcall RpcSsAllocate(_In_ size_t Size)
+fn	RpcSsDisableAllocate	dll=rpcrt4 x86=0	__declspec(dllimport) void __stdcall RpcSsDisableAllocate(void)
+fn	RpcSsEnableAllocate	dll=rpcrt4 x86=0	__declspec(dllimport) void __stdcall RpcSsEnableAllocate(void)
+fn	RpcSsFree	dll=rpcrt4 x86=4	__declspec(dllimport) void __stdcall RpcSsFree(_In_ void *NodeToFree)
+fn	RpcSsGetThreadHandle	dll=rpcrt4 x86=0	__declspec(dllimport) RPC_SS_THREAD_HANDLE __stdcall RpcSsGetThreadHandle(void)
+fn	RpcSsSetClientAllocFree	dll=rpcrt4 x86=8	__declspec(dllimport) void __stdcall RpcSsSetClientAllocFree(_In_ RPC_CLIENT_ALLOC *ClientAlloc, _In_ RPC_CLIENT_FREE *ClientFree)
+fn	RpcSsSetThreadHandle	dll=rpcrt4 x86=4	__declspec(dllimport) void __stdcall RpcSsSetThreadHandle(_In_ RPC_SS_THREAD_HANDLE Id)
+fn	RpcSsSwapClientAllocFree	dll=rpcrt4 x86=16	__declspec(dllimport) void __stdcall RpcSsSwapClientAllocFree(_In_ RPC_CLIENT_ALLOC *ClientAlloc, _In_ RPC_CLIENT_FREE *ClientFree, _Out_ RPC_CLIENT_ALLOC **OldClientAlloc, _Out_ RPC_CLIENT_FREE **OldClientFree)
+fn	RpcSmAllocate	dll=rpcrt4 x86=8	__declspec(dllimport) void *__stdcall RpcSmAllocate(_In_ size_t Size, _Out_ RPC_STATUS *pStatus)
+fn	RpcSmClientFree	dll=rpcrt4 x86=4	__declspec(dllimport) RPC_STATUS __stdcall RpcSmClientFree(_In_ void *pNodeToFree)
+fn	RpcSmDestroyClientContext	dll=rpcrt4 x86=4	__declspec(dllimport) RPC_STATUS __stdcall RpcSmDestroyClientContext(_In_ void **ContextHandle)
+fn	RpcSmDisableAllocate	dll=rpcrt4 x86=0	__declspec(dllimport) RPC_STATUS __stdcall RpcSmDisableAllocate(void)
+fn	RpcSmEnableAllocate	dll=rpcrt4 x86=0	__declspec(dllimport) RPC_STATUS __stdcall RpcSmEnableAllocate(void)
+fn	RpcSmFree	dll=rpcrt4 x86=4	__declspec(dllimport) RPC_STATUS __stdcall RpcSmFree(_In_ void *NodeToFree)
+fn	RpcSmGetThreadHandle	dll=rpcrt4 x86=4	__declspec(dllimport) RPC_SS_THREAD_HANDLE __stdcall RpcSmGetThreadHandle(_Out_ RPC_STATUS *pStatus)
+fn	RpcSmSetClientAllocFree	dll=rpcrt4 x86=8	__declspec(dllimport) RPC_STATUS __stdcall RpcSmSetClientAllocFree(_In_ RPC_CLIENT_ALLOC *ClientAlloc, _In_ RPC_CLIENT_FREE *ClientFree)
+fn	RpcSmSetThreadHandle	dll=rpcrt4 x86=4	__declspec(dllimport) RPC_STATUS __stdcall RpcSmSetThreadHandle(_In_ RPC_SS_THREAD_HANDLE Id)
+fn	RpcSmSwapClientAllocFree	dll=rpcrt4 x86=16	__declspec(dllimport) RPC_STATUS __stdcall RpcSmSwapClientAllocFree(_In_ RPC_CLIENT_ALLOC *ClientAlloc, _In_ RPC_CLIENT_FREE *ClientFree, _Out_ RPC_CLIENT_ALLOC **OldClientAlloc, _Out_ RPC_CLIENT_FREE **OldClientFree)
+fn	NdrRpcSsEnableAllocate	dll=rpcrt4 x86=4	__declspec(dllimport) void __stdcall NdrRpcSsEnableAllocate(PMIDL_STUB_MESSAGE pMessage)
+fn	NdrRpcSsDisableAllocate	dll=rpcrt4 x86=4	__declspec(dllimport) void __stdcall NdrRpcSsDisableAllocate(PMIDL_STUB_MESSAGE pMessage)
+fn	NdrRpcSmSetClientToOsf	dll=rpcrt4 x86=4	__declspec(dllimport) void __stdcall NdrRpcSmSetClientToOsf(PMIDL_STUB_MESSAGE pMessage)
+fn	NdrRpcSmClientAllocate	dll=rpcrt4 x86=4	__declspec(dllimport) void *__stdcall NdrRpcSmClientAllocate(_In_ size_t Size)
+fn	NdrRpcSmClientFree	dll=rpcrt4 x86=4	__declspec(dllimport) void __stdcall NdrRpcSmClientFree(_In_ void *NodeToFree)
+fn	NdrRpcSsDefaultAllocate	dll=rpcrt4 x86=4	__declspec(dllimport) void *__stdcall NdrRpcSsDefaultAllocate(_In_ size_t Size)
+fn	NdrRpcSsDefaultFree	dll=rpcrt4 x86=4	__declspec(dllimport) void __stdcall NdrRpcSsDefaultFree(_In_ void *NodeToFree)
+fn	NdrFullPointerXlatInit	dll=rpcrt4 x86=8	__declspec(dllimport) PFULL_PTR_XLAT_TABLES __stdcall NdrFullPointerXlatInit(unsigned long NumberOfPointers, XLAT_SIDE XlatSide)
+fn	NdrFullPointerXlatFree	dll=rpcrt4 x86=4	__declspec(dllimport) void __stdcall NdrFullPointerXlatFree(PFULL_PTR_XLAT_TABLES pXlatTables)
+fn	NdrAllocate	dll=rpcrt4 x86=8	__declspec(dllimport) void *__stdcall NdrAllocate(PMIDL_STUB_MESSAGE pStubMsg, size_t Len)
+fn	NdrClearOutParameters	dll=rpcrt4 x86=12	__declspec(dllimport) void __stdcall NdrClearOutParameters(PMIDL_STUB_MESSAGE pStubMsg, PFORMAT_STRING pFormat, void *ArgAddr)
+fn	NdrOleAllocate	dll=rpcrt4 x86=4	__declspec(dllimport) void *__stdcall NdrOleAllocate(_In_ size_t Size)
+fn	NdrOleFree	dll=rpcrt4 x86=4	__declspec(dllimport) void __stdcall NdrOleFree(_In_ void *NodeToFree)
+fn	NdrGetUserMarshalInfo	dll=rpcrt4 x86=12	RPC_STATUS __stdcall NdrGetUserMarshalInfo(_In_ unsigned long *pFlags, _In_ unsigned long InformationLevel, _Out_ NDR_USER_MARSHAL_INFO *pMarshalInfo)
+fn	NdrCreateServerInterfaceFromStub	dll=rpcrt4 x86=8	RPC_STATUS __stdcall NdrCreateServerInterfaceFromStub(_In_ struct IRpcStubBuffer *pStub, _Inout_ RPC_SERVER_INTERFACE *pServerIf)
+fn	NdrClientCall3	dll=rpcrt4 x86=none	CLIENT_CALL_RETURN __cdecl NdrClientCall3(MIDL_STUBLESS_PROXY_INFO *pProxyInfo, unsigned long nProcNum, void *pReturnValue, ...)
+fn	Ndr64AsyncClientCall	dll=rpcrt4 x86=none	CLIENT_CALL_RETURN __cdecl Ndr64AsyncClientCall(MIDL_STUBLESS_PROXY_INFO *pProxyInfo, unsigned long nProcNum, void *pReturnValue, ...)
+fn	Ndr64DcomAsyncClientCall	dll=rpcrt4 x86=none	CLIENT_CALL_RETURN __cdecl Ndr64DcomAsyncClientCall(MIDL_STUBLESS_PROXY_INFO *pProxyInfo, unsigned long nProcNum, void *pReturnValue, ...)
+fn	Ndr64AsyncServerCall64	dll=rpcrt4 x86=none	__declspec(dllimport) void __stdcall Ndr64AsyncServerCall64(PRPC_MESSAGE pRpcMsg)
+fn	Ndr64AsyncServerCallAll	dll=rpcrt4 x86=none	__declspec(dllimport) void __stdcall Ndr64AsyncServerCallAll(PRPC_MESSAGE pRpcMsg)
+fn	Ndr64DcomAsyncStubCall	dll=rpcrt4 x86=none	__declspec(dllimport) long __stdcall Ndr64DcomAsyncStubCall(struct IRpcStubBuffer *pThis, struct IRpcChannelBuffer *pChannel, PRPC_MESSAGE pRpcMsg, unsigned long *pdwStubPhase)
+fn	NdrStubCall3	dll=rpcrt4 x86=none	__declspec(dllimport) long __stdcall NdrStubCall3(void *pThis, void *pChannel, PRPC_MESSAGE pRpcMsg, unsigned long *pdwStubPhase)
+fn	NdrServerCallAll	dll=rpcrt4 x86=none	__declspec(dllimport) void __stdcall NdrServerCallAll(PRPC_MESSAGE pRpcMsg)
+fn	NdrServerCallNdr64	dll=rpcrt4 x86=none	__declspec(dllimport) void __stdcall NdrServerCallNdr64(PRPC_MESSAGE pRpcMsg)
+fn	NdrPartialIgnoreClientMarshall	dll=rpcrt4 x86=8	__declspec(dllimport) void __stdcall NdrPartialIgnoreClientMarshall(PMIDL_STUB_MESSAGE pStubMsg, void *pMemory)
+fn	NdrPartialIgnoreServerUnmarshall	dll=rpcrt4 x86=8	__declspec(dllimport) void __stdcall NdrPartialIgnoreServerUnmarshall(PMIDL_STUB_MESSAGE pStubMsg, void **ppMemory)
+fn	NdrPartialIgnoreClientBufferSize	dll=rpcrt4 x86=8	__declspec(dllimport) void __stdcall NdrPartialIgnoreClientBufferSize(PMIDL_STUB_MESSAGE pStubMsg, void *pMemory)
+fn	NdrPartialIgnoreServerInitialize	dll=rpcrt4 x86=12	__declspec(dllimport) void __stdcall NdrPartialIgnoreServerInitialize(PMIDL_STUB_MESSAGE pStubMsg, void **ppMemory, PFORMAT_STRING pFormat)
+fn	RpcUserFree	dll=rpcrt4 x86=8	void __stdcall RpcUserFree(handle_t AsyncHandle, void *pBuffer)
+type	byte		typedef unsigned char byte
+type	NDR_CCONTEXT		typedef void *NDR_CCONTEXT
+type	NDR_SCONTEXT	pack=8	typedef struct _NDR_SCONTEXT { void *pad[2]; void *userContext; } *NDR_SCONTEXT
+type	NDR_RUNDOWN		typedef void(__stdcall *NDR_RUNDOWN)(void *context)
+type	NDR_NOTIFY_ROUTINE		typedef void(__stdcall *NDR_NOTIFY_ROUTINE)(void)
+type	error_status_t		typedef unsigned long error_status_t
+type	EXPR_EVAL		typedef void(__stdcall *EXPR_EVAL)(struct _MIDL_STUB_MESSAGE *)
+type	PFORMAT_STRING		typedef const unsigned char *PFORMAT_STRING
+type	ARRAY_INFO,PARRAY_INFO	pack=8	typedef struct { long Dimension; unsigned long *BufferConformanceMark; unsigned long *BufferVarianceMark; unsigned long *MaxCountArray; unsigned long *OffsetArray; unsigned long *ActualCountArray; } ARRAY_INFO, *PARRAY_INFO
+type	PNDR_ASYNC_MESSAGE		typedef struct _NDR_ASYNC_MESSAGE *PNDR_ASYNC_MESSAGE
+type	PNDR_CORRELATION_INFO		typedef struct _NDR_CORRELATION_INFO *PNDR_CORRELATION_INFO
+type	MIDL_SYNTAX_INFO,PMIDL_SYNTAX_INFO		typedef struct _MIDL_SYNTAX_INFO MIDL_SYNTAX_INFO, *PMIDL_SYNTAX_INFO
+type	MIDL_STUB_MESSAGE,PMIDL_STUB_MESSAGE	pack=8	typedef struct _MIDL_STUB_MESSAGE { PRPC_MESSAGE RpcMsg; unsigned char *Buffer; unsigned char *BufferStart; unsigned char *BufferEnd; unsigned char *BufferMark; unsigned long BufferLength; unsigned long MemorySize; unsigned char *Memory; unsigned char IsClient; unsigned char Pad; unsigned short uFlags2; int ReuseBuffer; struct NDR_ALLOC_ALL_NODES_CONTEXT *pAllocAllNodesContext; struct NDR_POINTER_QUEUE_STATE *pPointerQueueState; int IgnoreEmbeddedPointers; unsigned char *PointerBufferMark; unsigned char CorrDespIncrement; unsigned char uFlags; unsigned short UniquePtrCount; ULONG_PTR MaxCount; unsigned long Offset; unsigned long ActualCount; void * (__stdcall *pfnAllocate)(size_t); void(__stdcall *pfnFree)(void *); unsigned char *StackTop; unsigned char *pPresentedType; unsigned char *pTransmitType; handle_t SavedHandle; const struct _MIDL_STUB_DESC *StubDesc; struct _FULL_PTR_XLAT_TABLES *FullPtrXlatTables; unsigned long FullPtrRefId; unsigned long PointerLength; int fInDontFree : 1; int fDontCallFreeInst : 1; int fUnused1 : 1; int fHasReturn : 1; int fHasExtensions : 1; int fHasNewCorrDesc : 1; int fIsIn : 1; int fIsOut : 1; int fIsOicf : 1; int fBufferValid : 1; int fHasMemoryValidateCallback : 1; int fInFree : 1; int fNeedMCCP : 1; int fUnused2 : 3; int fUnused3 : 16; unsigned long dwDestContext; void *pvDestContext; NDR_SCONTEXT *SavedContextHandles; long ParamNumber; struct IRpcChannelBuffer *pRpcChannelBuffer; PARRAY_INFO pArrayInfo; unsigned long *SizePtrCountArray; unsigned long *SizePtrOffsetArray; unsigned long *SizePtrLengthArray; void *pArgQueue; unsigned long dwStubPhase; void *LowStackMark; PNDR_ASYNC_MESSAGE pAsyncMsg; PNDR_CORRELATION_INFO pCorrInfo; unsigned char *pCorrMemory; void *pMemoryList; INT_PTR pCSInfo; unsigned char *ConformanceMark; unsigned char *VarianceMark; INT_PTR Unused; struct _NDR_PROC_CONTEXT *pContext; void *ContextHandleHash; void *pUserMarshalList; unsigned char *pFullPtrFormat; INT_PTR Reserved51_4; INT_PTR Reserved51_5; } MIDL_STUB_MESSAGE, *PMIDL_STUB_MESSAGE
+type	GENERIC_BINDING_ROUTINE		typedef void * (__stdcall *GENERIC_BINDING_ROUTINE)(void *)
+type	GENERIC_UNBIND_ROUTINE		typedef void(__stdcall *GENERIC_UNBIND_ROUTINE)(void *, unsigned char *)
+type	GENERIC_BINDING_ROUTINE_PAIR,PGENERIC_BINDING_ROUTINE_PAIR	pack=8	typedef struct _GENERIC_BINDING_ROUTINE_PAIR { GENERIC_BINDING_ROUTINE pfnBind; GENERIC_UNBIND_ROUTINE pfnUnbind; } GENERIC_BINDING_ROUTINE_PAIR, *PGENERIC_BINDING_ROUTINE_PAIR
+type	GENERIC_BINDING_INFO,PGENERIC_BINDING_INFO	pack=8	typedef struct __GENERIC_BINDING_INFO { void *pObj; unsigned int Size; GENERIC_BINDING_ROUTINE pfnBind; GENERIC_UNBIND_ROUTINE pfnUnbind; } GENERIC_BINDING_INFO, *PGENERIC_BINDING_INFO
+type	XMIT_HELPER_ROUTINE		typedef void(__stdcall *XMIT_HELPER_ROUTINE)(PMIDL_STUB_MESSAGE)
+type	XMIT_ROUTINE_QUINTUPLE,PXMIT_ROUTINE_QUINTUPLE	pack=8	typedef struct _XMIT_ROUTINE_QUINTUPLE { XMIT_HELPER_ROUTINE pfnTranslateToXmit; XMIT_HELPER_ROUTINE pfnTranslateFromXmit; XMIT_HELPER_ROUTINE pfnFreeXmit; XMIT_HELPER_ROUTINE pfnFreeInst; } XMIT_ROUTINE_QUINTUPLE, *PXMIT_ROUTINE_QUINTUPLE
+type	USER_MARSHAL_SIZING_ROUTINE		typedef unsigned long(__stdcall *USER_MARSHAL_SIZING_ROUTINE)(unsigned long *, unsigned long, void *)
+type	USER_MARSHAL_MARSHALLING_ROUTINE		typedef unsigned char * (__stdcall *USER_MARSHAL_MARSHALLING_ROUTINE)(unsigned long *, unsigned char *, void *)
+type	USER_MARSHAL_UNMARSHALLING_ROUTINE		typedef unsigned char * (__stdcall *USER_MARSHAL_UNMARSHALLING_ROUTINE)(unsigned long *, unsigned char *, void *)
+type	USER_MARSHAL_FREEING_ROUTINE		typedef void(__stdcall *USER_MARSHAL_FREEING_ROUTINE)(unsigned long *, void *)
+type	USER_MARSHAL_ROUTINE_QUADRUPLE	pack=8	typedef struct _USER_MARSHAL_ROUTINE_QUADRUPLE { USER_MARSHAL_SIZING_ROUTINE pfnBufferSize; USER_MARSHAL_MARSHALLING_ROUTINE pfnMarshall; USER_MARSHAL_UNMARSHALLING_ROUTINE pfnUnmarshall; USER_MARSHAL_FREEING_ROUTINE pfnFree; } USER_MARSHAL_ROUTINE_QUADRUPLE
+type	MALLOC_FREE_STRUCT	pack=8	typedef struct _MALLOC_FREE_STRUCT { void * (__stdcall *pfnAllocate)(size_t); void(__stdcall *pfnFree)(void *); } MALLOC_FREE_STRUCT
+type	COMM_FAULT_OFFSETS	pack=8	typedef struct _COMM_FAULT_OFFSETS { short CommOffset; short FaultOffset; } COMM_FAULT_OFFSETS
+type	IDL_CS_CONVERT		typedef enum _IDL_CS_CONVERT { IDL_CS_NO_CONVERT, IDL_CS_IN_PLACE_CONVERT, IDL_CS_NEW_BUFFER_CONVERT } IDL_CS_CONVERT
+type	CS_TYPE_NET_SIZE_ROUTINE		typedef void(__stdcall *CS_TYPE_NET_SIZE_ROUTINE)(RPC_BINDING_HANDLE hBinding, unsigned long ulNetworkCodeSet, unsigned long ulLocalBufferSize, IDL_CS_CONVERT *conversionType, unsigned long *pulNetworkBufferSize, error_status_t *pStatus)
+type	CS_TYPE_LOCAL_SIZE_ROUTINE		typedef void(__stdcall *CS_TYPE_LOCAL_SIZE_ROUTINE)(RPC_BINDING_HANDLE hBinding, unsigned long ulNetworkCodeSet, unsigned long ulNetworkBufferSize, IDL_CS_CONVERT *conversionType, unsigned long *pulLocalBufferSize, error_status_t *pStatus)
+type	CS_TYPE_TO_NETCS_ROUTINE		typedef void(__stdcall *CS_TYPE_TO_NETCS_ROUTINE)(RPC_BINDING_HANDLE hBinding, unsigned long ulNetworkCodeSet, void *pLocalData, unsigned long ulLocalDataLength, byte *pNetworkData, unsigned long *pulNetworkDataLength, error_status_t *pStatus)
+type	CS_TYPE_FROM_NETCS_ROUTINE		typedef void(__stdcall *CS_TYPE_FROM_NETCS_ROUTINE)(RPC_BINDING_HANDLE hBinding, unsigned long ulNetworkCodeSet, byte *pNetworkData, unsigned long ulNetworkDataLength, unsigned long ulLocalBufferSize, void *pLocalData, unsigned long *pulLocalDataLength, error_status_t *pStatus)
+type	CS_TAG_GETTING_ROUTINE		typedef void(__stdcall *CS_TAG_GETTING_ROUTINE)(RPC_BINDING_HANDLE hBinding, int fServerSide, unsigned long *pulSendingTag, unsigned long *pulDesiredReceivingTag, unsigned long *pulReceivingTag, error_status_t *pStatus)
+type	NDR_CS_SIZE_CONVERT_ROUTINES	pack=8	typedef struct _NDR_CS_SIZE_CONVERT_ROUTINES { CS_TYPE_NET_SIZE_ROUTINE pfnNetSize; CS_TYPE_TO_NETCS_ROUTINE pfnToNetCs; CS_TYPE_LOCAL_SIZE_ROUTINE pfnLocalSize; CS_TYPE_FROM_NETCS_ROUTINE pfnFromNetCs; } NDR_CS_SIZE_CONVERT_ROUTINES
+type	NDR_CS_ROUTINES	pack=8	typedef struct _NDR_CS_ROUTINES { NDR_CS_SIZE_CONVERT_ROUTINES *pSizeConvertRoutines; CS_TAG_GETTING_ROUTINE *pTagGettingRoutines; } NDR_CS_ROUTINES
+type	NDR_EXPR_DESC	pack=8	typedef struct _NDR_EXPR_DESC { const unsigned short *pOffset; PFORMAT_STRING pFormatExpr; } NDR_EXPR_DESC
+type	MIDL_STUB_DESC	pack=8	typedef struct _MIDL_STUB_DESC { void *RpcInterfaceInformation; void * (__stdcall *pfnAllocate)(size_t); void(__stdcall *pfnFree)(void *); union { handle_t *pAutoHandle; handle_t *pPrimitiveHandle; PGENERIC_BINDING_INFO pGenericBindingInfo; } IMPLICIT_HANDLE_INFO; const NDR_RUNDOWN *apfnNdrRundownRoutines; const GENERIC_BINDING_ROUTINE_PAIR *aGenericBindingRoutinePairs; const EXPR_EVAL *apfnExprEval; const XMIT_ROUTINE_QUINTUPLE *aXmitQuintuple; const unsigned char *pFormatTypes; int fCheckBounds; unsigned long Version; MALLOC_FREE_STRUCT *pMallocFreeStruct; long MIDLVersion; const COMM_FAULT_OFFSETS *CommFaultOffsets; const USER_MARSHAL_ROUTINE_QUADRUPLE *aUserMarshalQuadruple; const NDR_NOTIFY_ROUTINE *NotifyRoutineTable; ULONG_PTR mFlags; const NDR_CS_ROUTINES *CsRoutineTables; void *ProxyServerInfo; const NDR_EXPR_DESC *pExprInfo; } MIDL_STUB_DESC
+type	PMIDL_STUB_DESC		typedef const MIDL_STUB_DESC *PMIDL_STUB_DESC
+type	MIDL_METHOD_PROPERTY,PMIDL_METHOD_PROPERTY	pack=8	typedef struct _MIDL_METHOD_PROPERTY { unsigned long Id; ULONG_PTR Value; } MIDL_METHOD_PROPERTY, *PMIDL_METHOD_PROPERTY
+type	MIDL_METHOD_PROPERTY_MAP,PMIDL_METHOD_PROPERTY_MAP	pack=8	typedef struct _MIDL_METHOD_PROPERTY_MAP { unsigned long Count; const MIDL_METHOD_PROPERTY *Properties; } MIDL_METHOD_PROPERTY_MAP, *PMIDL_METHOD_PROPERTY_MAP
+type	MIDL_INTERFACE_METHOD_PROPERTIES	pack=8	typedef struct _MIDL_INTERFACE_METHOD_PROPERTIES { unsigned short MethodCount; const MIDL_METHOD_PROPERTY_MAP *const *MethodProperties; } MIDL_INTERFACE_METHOD_PROPERTIES
+type	MIDL_STUBLESS_PROXY_INFO	pack=8	typedef struct _MIDL_STUBLESS_PROXY_INFO { PMIDL_STUB_DESC pStubDesc; PFORMAT_STRING ProcFormatString; const unsigned short *FormatStringOffset; PRPC_SYNTAX_IDENTIFIER pTransferSyntax; ULONG_PTR nCount; PMIDL_SYNTAX_INFO pSyntaxInfo; } MIDL_STUBLESS_PROXY_INFO
+type	CLIENT_CALL_RETURN	pack=8	typedef union _CLIENT_CALL_RETURN { void *Pointer; LONG_PTR Simple; } CLIENT_CALL_RETURN
+type	XLAT_SIDE		typedef enum { XLAT_SERVER = 1, XLAT_CLIENT } XLAT_SIDE
+type	FULL_PTR_XLAT_TABLES,PFULL_PTR_XLAT_TABLES	pack=8	typedef struct _FULL_PTR_XLAT_TABLES { void *RefIdToPointer; void *PointerToRefId; unsigned long NextRefId; XLAT_SIDE XlatSide; } FULL_PTR_XLAT_TABLES, *PFULL_PTR_XLAT_TABLES
+type	RPC_SS_THREAD_HANDLE		typedef void *RPC_SS_THREAD_HANDLE
+type	RPC_CLIENT_ALLOC		typedef void *__stdcall RPC_CLIENT_ALLOC(_In_ size_t Size)
+type	RPC_CLIENT_FREE		typedef void __stdcall RPC_CLIENT_FREE(_In_ void *Ptr)
+type	NDR_USER_MARSHAL_INFO_LEVEL1	pack=8	typedef struct _NDR_USER_MARSHAL_INFO_LEVEL1 { _Field_size_bytes_(BufferSize) void *Buffer; unsigned long BufferSize; void * (__stdcall *pfnAllocate)(size_t); void(__stdcall *pfnFree)(void *); struct IRpcChannelBuffer *pRpcChannelBuffer; ULONG_PTR Reserved[5]; } NDR_USER_MARSHAL_INFO_LEVEL1
+type	NDR_USER_MARSHAL_INFO	pack=8	typedef struct _NDR_USER_MARSHAL_INFO { unsigned long InformationLevel; union { NDR_USER_MARSHAL_INFO_LEVEL1 Level1; }; } NDR_USER_MARSHAL_INFO
+const	NDR_CHAR_REP_MASK	15
+const	NDR_INT_REP_MASK	240
+const	NDR_FLOAT_REP_MASK	65280
+const	NDR_LITTLE_ENDIAN	16
+const	NDR_BIG_ENDIAN	0
+const	NDR_IEEE_FLOAT	0
+const	NDR_VAX_FLOAT	256
+const	NDR_IBM_FLOAT	768
+const	NDR_ASCII_CHAR	0
+const	NDR_EBCDIC_CHAR	1
+const	NDR_LOCAL_DATA_REPRESENTATION	16
+const	NDR_LOCAL_ENDIAN	16
+const	TARGET_IS_NT1012_OR_LATER	1
+const	TARGET_IS_NT102_OR_LATER	1
+const	TARGET_IS_NT100_OR_LATER	1
+const	TARGET_IS_NT63_OR_LATER	1
+const	TARGET_IS_NT62_OR_LATER	1
+const	TARGET_IS_NT61_OR_LATER	1
+const	TARGET_IS_NT60_OR_LATER	1
+const	TARGET_IS_NT51_OR_LATER	1
+const	TARGET_IS_NT50_OR_LATER	1
+const	TARGET_IS_NT40_OR_LATER	1
+const	TARGET_IS_NT351_OR_WIN95_OR_LATER	1
+const	cbNDRContext	20
+const	USER_MARSHAL_CB_SIGNATURE	1431523907
+const	USER_CALL_IS_ASYNC	256
+const	USER_CALL_NEW_CORRELATION_DESC	512
+const	USER_MARSHALUNMARSHAL_DONT_CLEANUP_UNMARSHALLED_OBJECT	32768
+const	MIDL_WINRT_TYPE_SERIALIZATION_INFO_CURRENT_VERSION	1
+const	USER_MARSHAL_FC_BYTE	1
+const	USER_MARSHAL_FC_CHAR	2
+const	USER_MARSHAL_FC_SMALL	3
+const	USER_MARSHAL_FC_USMALL	4
+const	USER_MARSHAL_FC_WCHAR	5
+const	USER_MARSHAL_FC_SHORT	6
+const	USER_MARSHAL_FC_USHORT	7
+const	USER_MARSHAL_FC_LONG	8
+const	USER_MARSHAL_FC_ULONG	9
+const	USER_MARSHAL_FC_FLOAT	10
+const	USER_MARSHAL_FC_HYPER	11
+const	USER_MARSHAL_FC_DOUBLE	12
+const	USER_MARSHAL_CB_BUFFER_SIZE	0
+const	USER_MARSHAL_CB_MARSHALL	1
+const	USER_MARSHAL_CB_UNMARSHALL	2
+const	USER_MARSHAL_CB_FREE	3
+const	IDL_CS_NO_CONVERT	0
+const	IDL_CS_IN_PLACE_CONVERT	1
+const	IDL_CS_NEW_BUFFER_CONVERT	2
+const	XLAT_SERVER	1
+const	XLAT_CLIENT	2
+const	SYSTEM_HANDLE_FILE	0
+const	SYSTEM_HANDLE_SEMAPHORE	1
+const	SYSTEM_HANDLE_EVENT	2
+const	SYSTEM_HANDLE_MUTEX	3
+const	SYSTEM_HANDLE_PROCESS	4
+const	SYSTEM_HANDLE_TOKEN	5
+const	SYSTEM_HANDLE_SECTION	6
+const	SYSTEM_HANDLE_REG_KEY	7
+const	SYSTEM_HANDLE_THREAD	8
+const	SYSTEM_HANDLE_COMPOSITION_OBJECT	9
+const	SYSTEM_HANDLE_SOCKET	10
+const	SYSTEM_HANDLE_JOB	11
+const	SYSTEM_HANDLE_PIPE	12
+const	SYSTEM_HANDLE_MAX	12
+const	SYSTEM_HANDLE_INVALID	255
+const	MidlInterceptionInfoVersionOne	1
+const	MidlWinrtTypeSerializationInfoVersionOne	1
+const	STUB_UNMARSHAL	0
+const	STUB_CALL_SERVER	1
+const	STUB_MARSHAL	2
+const	STUB_CALL_SERVER_NO_HRESULT	3
+const	PROXY_CALCSIZE	0
+const	PROXY_GETBUFFER	1
+const	PROXY_MARSHAL	2
+const	PROXY_SENDRECEIVE	3
+const	PROXY_UNMARSHAL	4

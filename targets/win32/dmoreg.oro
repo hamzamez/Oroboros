@@ -1,0 +1,14 @@
+// dmoreg.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/dmoreg.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/dmoreg {
+    use windows/guiddef
+    use windows/minwindef
+    use windows/winnt
+    pub set DMO_PARTIAL_MEDIATYPE = record { type ∈ guiddef.GUID, subtype ∈ guiddef.GUID }
+    repr DMO_PARTIAL_MEDIATYPE c(type, subtype)
+    pub fn DMOUnregister(clsidDMO ∈ guiddef.GUID, guidCategory ∈ guiddef.GUID) (r ∈ winnt.HRESULT) { host expr call DMOUnregister(&clsidDMO, &guidCategory) stdcall lib "msdmo" }
+    pub DMO_REGISTERF_IS_KEYED = 1
+    pub DMO_ENUMF_INCLUDE_KEYED = 1
+}
+// left out, UTF-16 text: DMOGetName, DMORegister
+// left out, a pointer whose direction the header does not say: DMOEnum, DMOGetTypes

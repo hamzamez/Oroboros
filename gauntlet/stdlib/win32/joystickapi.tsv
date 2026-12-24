@@ -1,0 +1,93 @@
+fn	joyGetPosEx	dll=winmm x86=8	__declspec(dllimport) MMRESULT __stdcall joyGetPosEx(_In_ UINT uJoyID, _Out_ LPJOYINFOEX pji)
+fn	joyGetNumDevs	dll=winmm x86=0	__declspec(dllimport) UINT __stdcall joyGetNumDevs(void)
+fn	joyGetDevCapsA	dll=winmm x86=12	__declspec(dllimport) MMRESULT __stdcall joyGetDevCapsA(_In_ UINT_PTR uJoyID, _Out_writes_bytes_(cbjc) LPJOYCAPSA pjc, _In_ UINT cbjc)
+fn	joyGetDevCapsW	dll=winmm x86=12	__declspec(dllimport) MMRESULT __stdcall joyGetDevCapsW(_In_ UINT_PTR uJoyID, _Out_writes_bytes_(cbjc) LPJOYCAPSW pjc, _In_ UINT cbjc)
+fn	joyGetPos	dll=winmm x86=8	__declspec(dllimport) MMRESULT __stdcall joyGetPos(_In_ UINT uJoyID, _Out_ LPJOYINFO pji)
+fn	joyGetThreshold	dll=winmm x86=8	__declspec(dllimport) MMRESULT __stdcall joyGetThreshold(_In_ UINT uJoyID, _Out_ LPUINT puThreshold)
+fn	joyReleaseCapture	dll=winmm x86=4	__declspec(dllimport) MMRESULT __stdcall joyReleaseCapture(_In_ UINT uJoyID)
+fn	joySetCapture	dll=winmm x86=16	__declspec(dllimport) MMRESULT __stdcall joySetCapture(_In_ HWND hwnd, _In_ UINT uJoyID, _In_ UINT uPeriod, _In_ BOOL fChanged)
+fn	joySetThreshold	dll=winmm x86=8	__declspec(dllimport) MMRESULT __stdcall joySetThreshold(_In_ UINT uJoyID, _In_ UINT uThreshold)
+fn	joyConfigChanged	dll=winmm x86=4	__declspec(dllimport) MMRESULT __stdcall joyConfigChanged(_In_ DWORD dwFlags)
+type	JOYCAPSA,PJOYCAPSA,NPJOYCAPSA,LPJOYCAPSA	pack=1	typedef struct tagJOYCAPSA { WORD wMid; WORD wPid; CHAR szPname[32]; UINT wXmin; UINT wXmax; UINT wYmin; UINT wYmax; UINT wZmin; UINT wZmax; UINT wNumButtons; UINT wPeriodMin; UINT wPeriodMax; UINT wRmin; UINT wRmax; UINT wUmin; UINT wUmax; UINT wVmin; UINT wVmax; UINT wCaps; UINT wMaxAxes; UINT wNumAxes; UINT wMaxButtons; CHAR szRegKey[32]; CHAR szOEMVxD[260]; } JOYCAPSA, *PJOYCAPSA, *NPJOYCAPSA, *LPJOYCAPSA
+type	JOYCAPSW,PJOYCAPSW,NPJOYCAPSW,LPJOYCAPSW	pack=1	typedef struct tagJOYCAPSW { WORD wMid; WORD wPid; WCHAR szPname[32]; UINT wXmin; UINT wXmax; UINT wYmin; UINT wYmax; UINT wZmin; UINT wZmax; UINT wNumButtons; UINT wPeriodMin; UINT wPeriodMax; UINT wRmin; UINT wRmax; UINT wUmin; UINT wUmax; UINT wVmin; UINT wVmax; UINT wCaps; UINT wMaxAxes; UINT wNumAxes; UINT wMaxButtons; WCHAR szRegKey[32]; WCHAR szOEMVxD[260]; } JOYCAPSW, *PJOYCAPSW, *NPJOYCAPSW, *LPJOYCAPSW
+type	JOYINFO,PJOYINFO,NPJOYINFO,LPJOYINFO	pack=1	typedef struct joyinfo_tag { UINT wXpos; UINT wYpos; UINT wZpos; UINT wButtons; } JOYINFO, *PJOYINFO, *NPJOYINFO, *LPJOYINFO
+type	JOYINFOEX,PJOYINFOEX,NPJOYINFOEX,LPJOYINFOEX	pack=1	typedef struct joyinfoex_tag { DWORD dwSize; DWORD dwFlags; DWORD dwXpos; DWORD dwYpos; DWORD dwZpos; DWORD dwRpos; DWORD dwUpos; DWORD dwVpos; DWORD dwButtons; DWORD dwButtonNumber; DWORD dwPOV; DWORD dwReserved1; DWORD dwReserved2; } JOYINFOEX, *PJOYINFOEX, *NPJOYINFOEX, *LPJOYINFOEX
+const	JOYERR_NOERROR	0
+const	JOYERR_PARMS	165
+const	JOYERR_NOCANDO	166
+const	JOYERR_UNPLUGGED	167
+const	JOY_BUTTON1	1
+const	JOY_BUTTON2	2
+const	JOY_BUTTON3	4
+const	JOY_BUTTON4	8
+const	JOY_BUTTON1CHG	256
+const	JOY_BUTTON2CHG	512
+const	JOY_BUTTON3CHG	1024
+const	JOY_BUTTON4CHG	2048
+const	JOY_BUTTON5	16
+const	JOY_BUTTON6	32
+const	JOY_BUTTON7	64
+const	JOY_BUTTON8	128
+const	JOY_BUTTON9	256
+const	JOY_BUTTON10	512
+const	JOY_BUTTON11	1024
+const	JOY_BUTTON12	2048
+const	JOY_BUTTON13	4096
+const	JOY_BUTTON14	8192
+const	JOY_BUTTON15	16384
+const	JOY_BUTTON16	32768
+const	JOY_BUTTON17	65536
+const	JOY_BUTTON18	131072
+const	JOY_BUTTON19	262144
+const	JOY_BUTTON20	524288
+const	JOY_BUTTON21	1048576
+const	JOY_BUTTON22	2097152
+const	JOY_BUTTON23	4194304
+const	JOY_BUTTON24	8388608
+const	JOY_BUTTON25	16777216
+const	JOY_BUTTON26	33554432
+const	JOY_BUTTON27	67108864
+const	JOY_BUTTON28	134217728
+const	JOY_BUTTON29	268435456
+const	JOY_BUTTON30	536870912
+const	JOY_BUTTON31	1073741824
+const	JOY_BUTTON32	2147483648
+const	JOY_POVCENTERED	65535
+const	JOY_POVFORWARD	0
+const	JOY_POVRIGHT	9000
+const	JOY_POVBACKWARD	18000
+const	JOY_POVLEFT	27000
+const	JOY_RETURNX	1
+const	JOY_RETURNY	2
+const	JOY_RETURNZ	4
+const	JOY_RETURNR	8
+const	JOY_RETURNU	16
+const	JOY_RETURNV	32
+const	JOY_RETURNPOV	64
+const	JOY_RETURNBUTTONS	128
+const	JOY_RETURNRAWDATA	256
+const	JOY_RETURNPOVCTS	512
+const	JOY_RETURNCENTERED	1024
+const	JOY_USEDEADZONE	2048
+const	JOY_RETURNALL	255
+const	JOY_CAL_READALWAYS	65536
+const	JOY_CAL_READXYONLY	131072
+const	JOY_CAL_READ3	262144
+const	JOY_CAL_READ4	524288
+const	JOY_CAL_READXONLY	1048576
+const	JOY_CAL_READYONLY	2097152
+const	JOY_CAL_READ5	4194304
+const	JOY_CAL_READ6	8388608
+const	JOY_CAL_READZONLY	16777216
+const	JOY_CAL_READRONLY	33554432
+const	JOY_CAL_READUONLY	67108864
+const	JOY_CAL_READVONLY	134217728
+const	JOYSTICKID1	0
+const	JOYSTICKID2	1
+const	JOYCAPS_HASZ	1
+const	JOYCAPS_HASR	2
+const	JOYCAPS_HASU	4
+const	JOYCAPS_HASV	8
+const	JOYCAPS_HASPOV	16
+const	JOYCAPS_POV4DIR	32
+const	JOYCAPS_POVCTS	64

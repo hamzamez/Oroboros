@@ -1,0 +1,189 @@
+// wtsapi32.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/wtsapi32.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/wtsapi32 {
+    use windows/basetsd
+    use windows/guiddef
+    use windows/minwindef
+    use windows/windef
+    use windows/winnt
+    pub set WTS_CLOUD_AUTH_HANDLE = host "WTS_CLOUD_AUTH_HANDLE__*"
+    pub set WTS_CONFIG_CLASS = -2^31..2^31-1
+    pub set WTS_INFO_CLASS = -2^31..2^31-1
+    pub set WTS_SERIALIZED_USER_CREDENTIAL = record { SerializationLength ∈ minwindef.ULONG, Serialization ∈ basetsd.ULONG_PTR }
+    repr WTS_SERIALIZED_USER_CREDENTIAL c(SerializationLength, Serialization)
+    pub set WTS_TYPE_CLASS = -2^31..2^31-1
+    pub set WTS_VIRTUAL_CLASS = -2^31..2^31-1
+    pub fn WTSStopRemoteControlSession(LogonId ∈ minwindef.ULONG) (r ∈ minwindef.BOOL) { host expr call WTSStopRemoteControlSession stdcall lib "wtsapi32" }
+    pub fn WTSStartRemoteControlSessionA(pTargetServerName ∈ String, TargetLogonId ∈ minwindef.ULONG, HotkeyVk ∈ minwindef.BYTE, HotkeyModifiers ∈ minwindef.USHORT) (r ∈ minwindef.BOOL) where nulfree(pTargetServerName) { host expr call WTSStartRemoteControlSessionA stdcall lib "wtsapi32" }
+    pub fn WTSConnectSessionA(LogonId ∈ minwindef.ULONG, TargetLogonId ∈ minwindef.ULONG, pPassword ∈ String, bWait ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) where nulfree(pPassword) { host expr call WTSConnectSessionA stdcall lib "wtsapi32" }
+    pub fn WTSOpenServerA(pServerName ∈ String) (r ∈ Option(winnt.HANDLE)) where nulfree(pServerName) { host expr call WTSOpenServerA stdcall lib "wtsapi32" niche NULL }
+    pub fn WTSOpenServerExA(pServerName ∈ String) (r ∈ Option(winnt.HANDLE)) where nulfree(pServerName) { host expr call WTSOpenServerExA stdcall lib "wtsapi32" niche NULL }
+    pub fn WTSCloseServer(hServer ∈ winnt.HANDLE) () { host stmt call WTSCloseServer stdcall lib "wtsapi32" }
+    pub fn WTSTerminateProcess(hServer ∈ winnt.HANDLE, ProcessId ∈ minwindef.DWORD, ExitCode ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call WTSTerminateProcess stdcall lib "wtsapi32" }
+    pub fn WTSSetUserConfigA(pServerName ∈ String, pUserName ∈ String, WTSConfigClass ∈ WTS_CONFIG_CLASS, pBuffer ∈ Array(0..255)) (r ∈ minwindef.BOOL) where nulfree(pServerName) && nulfree(pUserName) && len(pBuffer) <= 2^32-1 ensure pBuffer' == pBuffer { host expr call WTSSetUserConfigA(pServerName, pUserName, WTSConfigClass, pBuffer, len(pBuffer)) stdcall lib "wtsapi32" }
+    pub fn WTSSendMessageA(hServer ∈ winnt.HANDLE, SessionId ∈ minwindef.DWORD, pTitle ∈ Array(0..255), pMessage ∈ Array(0..255), Style ∈ minwindef.DWORD, Timeout ∈ minwindef.DWORD, bWait ∈ minwindef.BOOL) (pResponse ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(pTitle) <= 2^32-1 && len(pMessage) <= 2^32-1 ensure pTitle' == pTitle && pMessage' == pMessage { host expr call WTSSendMessageA(hServer, SessionId, pTitle, len(pTitle), pMessage, len(pMessage), Style, Timeout, &pResponse, bWait) stdcall lib "wtsapi32" }
+    pub fn WTSDisconnectSession(hServer ∈ winnt.HANDLE, SessionId ∈ minwindef.DWORD, bWait ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) { host expr call WTSDisconnectSession stdcall lib "wtsapi32" }
+    pub fn WTSLogoffSession(hServer ∈ winnt.HANDLE, SessionId ∈ minwindef.DWORD, bWait ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) { host expr call WTSLogoffSession stdcall lib "wtsapi32" }
+    pub fn WTSShutdownSystem(hServer ∈ winnt.HANDLE, ShutdownFlag ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call WTSShutdownSystem stdcall lib "wtsapi32" }
+    pub fn WTSVirtualChannelOpen(hServer ∈ winnt.HANDLE, SessionId ∈ minwindef.DWORD, pVirtualName ∈ String) (r ∈ Option(winnt.HANDLE)) where nulfree(pVirtualName) { host expr call WTSVirtualChannelOpen stdcall lib "wtsapi32" niche NULL }
+    pub fn WTSVirtualChannelOpenEx(SessionId ∈ minwindef.DWORD, pVirtualName ∈ String, flags ∈ minwindef.DWORD) (r ∈ Option(winnt.HANDLE)) where nulfree(pVirtualName) { host expr call WTSVirtualChannelOpenEx stdcall lib "wtsapi32" niche NULL }
+    pub fn WTSVirtualChannelClose(hChannelHandle ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call WTSVirtualChannelClose stdcall lib "wtsapi32" }
+    pub fn WTSVirtualChannelRead(hChannelHandle ∈ winnt.HANDLE, TimeOut ∈ minwindef.ULONG, Buffer ∈ Array(0..255) inout) (pBytesRead ∈ minwindef.ULONG, r ∈ minwindef.BOOL) where len(Buffer) <= 2^32-1 { host expr call WTSVirtualChannelRead(hChannelHandle, TimeOut, Buffer, len(Buffer), &pBytesRead) stdcall lib "wtsapi32" }
+    pub fn WTSVirtualChannelWrite(hChannelHandle ∈ winnt.HANDLE, Buffer ∈ Array(0..255)) (pBytesWritten ∈ minwindef.ULONG, r ∈ minwindef.BOOL) where len(Buffer) <= 2^32-1 ensure Buffer' == Buffer { host expr call WTSVirtualChannelWrite(hChannelHandle, Buffer, len(Buffer), &pBytesWritten) stdcall lib "wtsapi32" }
+    pub fn WTSVirtualChannelPurgeInput(hChannelHandle ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call WTSVirtualChannelPurgeInput stdcall lib "wtsapi32" }
+    pub fn WTSVirtualChannelPurgeOutput(hChannelHandle ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call WTSVirtualChannelPurgeOutput stdcall lib "wtsapi32" }
+    pub fn WTSRegisterSessionNotification(hWnd ∈ windef.HWND, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call WTSRegisterSessionNotification stdcall lib "wtsapi32" }
+    pub fn WTSUnRegisterSessionNotification(hWnd ∈ windef.HWND) (r ∈ minwindef.BOOL) { host expr call WTSUnRegisterSessionNotification stdcall lib "wtsapi32" }
+    pub fn WTSCloudAuthOpen(activityId ∈ guiddef.GUID) (r ∈ Option(WTS_CLOUD_AUTH_HANDLE)) { host expr call WTSCloudAuthOpen(&activityId) stdcall lib "wtsapi32" niche NULL }
+    pub fn WTSCloudAuthClose(cloudAuthHandle ∈ WTS_CLOUD_AUTH_HANDLE) () { host stmt call WTSCloudAuthClose stdcall lib "wtsapi32" }
+    pub fn WTSEnableChildSessions(bEnable ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) { host expr call WTSEnableChildSessions lib "wtsapi32" }
+    pub fn WTSIsChildSessionsEnabled() (pbEnabled ∈ minwindef.BOOL, r ∈ minwindef.BOOL) { host expr call WTSIsChildSessionsEnabled(&pbEnabled) lib "wtsapi32" }
+    pub fn WTSGetChildSessionId() (pSessionId ∈ minwindef.ULONG, r ∈ minwindef.BOOL) { host expr call WTSGetChildSessionId(&pSessionId) lib "wtsapi32" }
+    pub fn WTSActiveSessionExists() (pbActiveSessionExists ∈ minwindef.BOOL, r ∈ minwindef.BOOL) { host expr call WTSActiveSessionExists(&pbActiveSessionExists) stdcall lib "wtsapi32" }
+    pub WTS_CURRENT_SESSION = 4294967295
+    pub WTS_ANY_SESSION = 4294967294
+    pub IDASYNC = 32001
+    pub USERNAME_LENGTH = 20
+    pub CLIENTNAME_LENGTH = 20
+    pub CLIENTADDRESS_LENGTH = 30
+    pub WTS_WSD_LOGOFF = 1
+    pub WTS_WSD_SHUTDOWN = 2
+    pub WTS_WSD_REBOOT = 4
+    pub WTS_WSD_POWEROFF = 8
+    pub WTS_WSD_FASTREBOOT = 16
+    pub MAX_ELAPSED_TIME_LENGTH = 15
+    pub MAX_DATE_TIME_LENGTH = 56
+    pub WINSTATIONNAME_LENGTH = 32
+    pub DOMAIN_LENGTH = 17
+    pub WTS_DRIVE_LENGTH = 3
+    pub WTS_LISTENER_NAME_LENGTH = 32
+    pub WTS_COMMENT_LENGTH = 60
+    pub WTS_LISTENER_CREATE = 1
+    pub WTS_LISTENER_UPDATE = 16
+    pub WTS_SECURITY_QUERY_INFORMATION = 1
+    pub WTS_SECURITY_SET_INFORMATION = 2
+    pub WTS_SECURITY_RESET = 4
+    pub WTS_SECURITY_VIRTUAL_CHANNELS = 8
+    pub WTS_SECURITY_REMOTE_CONTROL = 16
+    pub WTS_SECURITY_LOGON = 32
+    pub WTS_SECURITY_LOGOFF = 64
+    pub WTS_SECURITY_MESSAGE = 128
+    pub WTS_SECURITY_CONNECT = 256
+    pub WTS_SECURITY_DISCONNECT = 512
+    pub WTS_SECURITY_GUEST_ACCESS = 32
+    pub WTS_SECURITY_CURRENT_GUEST_ACCESS = 72
+    pub WTS_SECURITY_USER_ACCESS = 329
+    pub WTS_SECURITY_ALL_ACCESS = 983999
+    pub WTS_PROTOCOL_TYPE_CONSOLE = 0
+    pub WTS_PROTOCOL_TYPE_ICA = 1
+    pub WTS_PROTOCOL_TYPE_RDP = 2
+    pub WTS_SESSIONSTATE_UNKNOWN = 4294967295
+    pub WTS_SESSIONSTATE_LOCK = 0
+    pub WTS_SESSIONSTATE_UNLOCK = 1
+    pub PRODUCTINFO_COMPANYNAME_LENGTH = 256
+    pub PRODUCTINFO_PRODUCTID_LENGTH = 4
+    pub VALIDATIONINFORMATION_LICENSE_LENGTH = 16384
+    pub VALIDATIONINFORMATION_HARDWAREID_LENGTH = 20
+    pub WTS_EVENT_NONE = 0
+    pub WTS_EVENT_CREATE = 1
+    pub WTS_EVENT_DELETE = 2
+    pub WTS_EVENT_RENAME = 4
+    pub WTS_EVENT_CONNECT = 8
+    pub WTS_EVENT_DISCONNECT = 16
+    pub WTS_EVENT_LOGON = 32
+    pub WTS_EVENT_LOGOFF = 64
+    pub WTS_EVENT_STATECHANGE = 128
+    pub WTS_EVENT_LICENSE = 256
+    pub WTS_EVENT_ALL = 2147483647
+    pub WTS_EVENT_FLUSH = 2147483648
+    pub REMOTECONTROL_KBDSHIFT_HOTKEY = 1
+    pub REMOTECONTROL_KBDCTRL_HOTKEY = 2
+    pub REMOTECONTROL_KBDALT_HOTKEY = 4
+    pub WTS_CHANNEL_OPTION_DYNAMIC = 1
+    pub WTS_CHANNEL_OPTION_DYNAMIC_PRI_LOW = 0
+    pub WTS_CHANNEL_OPTION_DYNAMIC_PRI_MED = 2
+    pub WTS_CHANNEL_OPTION_DYNAMIC_PRI_HIGH = 4
+    pub WTS_CHANNEL_OPTION_DYNAMIC_PRI_REAL = 6
+    pub WTS_CHANNEL_OPTION_DYNAMIC_NO_COMPRESS = 8
+    pub NOTIFY_FOR_ALL_SESSIONS = 1
+    pub NOTIFY_FOR_THIS_SESSION = 0
+    pub WTS_PROCESS_INFO_LEVEL_0 = 0
+    pub WTS_PROCESS_INFO_LEVEL_1 = 1
+    pub WTSActive = 0
+    pub WTSConnected = 1
+    pub WTSConnectQuery = 2
+    pub WTSShadow = 3
+    pub WTSDisconnected = 4
+    pub WTSIdle = 5
+    pub WTSListen = 6
+    pub WTSReset = 7
+    pub WTSDown = 8
+    pub WTSInit = 9
+    pub WTSInitialProgram = 0
+    pub WTSApplicationName = 1
+    pub WTSWorkingDirectory = 2
+    pub WTSOEMId = 3
+    pub WTSSessionId = 4
+    pub WTSUserName = 5
+    pub WTSWinStationName = 6
+    pub WTSDomainName = 7
+    pub WTSConnectState = 8
+    pub WTSClientBuildNumber = 9
+    pub WTSClientName = 10
+    pub WTSClientDirectory = 11
+    pub WTSClientProductId = 12
+    pub WTSClientHardwareId = 13
+    pub WTSClientAddress = 14
+    pub WTSClientDisplay = 15
+    pub WTSClientProtocolType = 16
+    pub WTSIdleTime = 17
+    pub WTSLogonTime = 18
+    pub WTSIncomingBytes = 19
+    pub WTSOutgoingBytes = 20
+    pub WTSIncomingFrames = 21
+    pub WTSOutgoingFrames = 22
+    pub WTSClientInfo = 23
+    pub WTSSessionInfo = 24
+    pub WTSSessionInfoEx = 25
+    pub WTSConfigInfo = 26
+    pub WTSValidationInfo = 27
+    pub WTSSessionAddressV4 = 28
+    pub WTSIsRemoteSession = 29
+    pub WTSSessionActivityId = 30
+    pub WTSCapabilityCheck = 31
+    pub WTSUserConfigInitialProgram = 0
+    pub WTSUserConfigWorkingDirectory = 1
+    pub WTSUserConfigfInheritInitialProgram = 2
+    pub WTSUserConfigfAllowLogonTerminalServer = 3
+    pub WTSUserConfigTimeoutSettingsConnections = 4
+    pub WTSUserConfigTimeoutSettingsDisconnections = 5
+    pub WTSUserConfigTimeoutSettingsIdle = 6
+    pub WTSUserConfigfDeviceClientDrives = 7
+    pub WTSUserConfigfDeviceClientPrinters = 8
+    pub WTSUserConfigfDeviceClientDefaultPrinter = 9
+    pub WTSUserConfigBrokenTimeoutSettings = 10
+    pub WTSUserConfigReconnectSettings = 11
+    pub WTSUserConfigModemCallbackSettings = 12
+    pub WTSUserConfigModemCallbackPhoneNumber = 13
+    pub WTSUserConfigShadowingSettings = 14
+    pub WTSUserConfigTerminalServerProfilePath = 15
+    pub WTSUserConfigTerminalServerHomeDir = 16
+    pub WTSUserConfigTerminalServerHomeDirDrive = 17
+    pub WTSUserConfigfTerminalServerRemoteHomeDir = 18
+    pub WTSUserConfigUser = 19
+    pub WTSUserConfigSourceSAM = 0
+    pub WTSVirtualClientData = 0
+    pub WTSVirtualFileHandle = 1
+    pub WTSTypeProcessInfoLevel0 = 0
+    pub WTSTypeProcessInfoLevel1 = 1
+    pub WTSTypeSessionInfoLevel1 = 2
+    pub WTSTypeCloudAuthServerNonce = 3
+    pub WTSTypeSerializedUserCredential = 4
+}
+// left out, UTF-16 text: WTSCloudAuthConvertAssertionToSerializedUserCredential
+// left out, WTS_SERIALIZED_USER_CREDENTIAL: it holds an address, and a program has none to give: WTSCloudAuthDuplicateSerializedUserCredential, WTSCloudAuthNetworkLogonWithSerializedCredential
+// left out, a pointer to what the header does not say: WTSCreateListenerA, WTSEnumerateListenersA, WTSFreeMemoryExA, WTSGetListenerSecurityA, WTSQueryListenerConfigA, WTSSetListenerSecurityA
+// left out, a pointer whose direction the header does not say: WTSCloudAuthGetServerNonce, WTSEnumerateProcessesA, WTSEnumerateServersA, WTSEnumerateSessionsA, WTSEnumerateSessionsExA, WTSFreeMemory, WTSQuerySessionInformationA, WTSQueryUserConfigA, WTSQueryUserToken, WTSVirtualChannelQuery, WTSWaitSystemEvent
+// left out, an address answered through a pointer: WTSEnumerateProcessesExA
+// left out, it is in several DLLs, winsta.dll and wtsapi32.dll: WTSRegisterSessionNotificationEx, WTSUnRegisterSessionNotificationEx
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): WTSConnectSessionW, WTSCreateListenerW, WTSEnumerateListenersW, WTSEnumerateProcessesExW, WTSEnumerateProcessesW, WTSEnumerateServersW, WTSEnumerateSessionsExW, WTSEnumerateSessionsW, WTSFreeMemoryExW, WTSGetListenerSecurityW, WTSOpenServerExW, WTSOpenServerW, WTSQueryListenerConfigW, WTSQuerySessionInformationW, WTSQueryUserConfigW, WTSSendMessageW, WTSSetListenerSecurityW, WTSSetUserConfigW, WTSStartRemoteControlSessionW

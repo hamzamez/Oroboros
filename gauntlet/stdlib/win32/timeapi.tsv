@@ -1,0 +1,9 @@
+fn	timeGetSystemTime	dll=winmm x86=8	__declspec(dllimport) MMRESULT __stdcall timeGetSystemTime(_Out_writes_bytes_(cbmmt) LPMMTIME pmmt, _In_ UINT cbmmt)
+fn	timeGetTime	dll=winmm x86=0	__declspec(dllimport) DWORD __stdcall timeGetTime(void)
+fn	timeGetDevCaps	dll=winmm x86=8	__declspec(dllimport) MMRESULT __stdcall timeGetDevCaps(_Out_writes_bytes_(cbtc) LPTIMECAPS ptc, _In_ UINT cbtc)
+fn	timeBeginPeriod	dll=winmm x86=4	__declspec(dllimport) MMRESULT __stdcall timeBeginPeriod(_In_ UINT uPeriod)
+fn	timeEndPeriod	dll=winmm x86=4	__declspec(dllimport) MMRESULT __stdcall timeEndPeriod(_In_ UINT uPeriod)
+type	TIMECAPS,PTIMECAPS,NPTIMECAPS,LPTIMECAPS	pack=1	typedef struct timecaps_tag { UINT wPeriodMin; UINT wPeriodMax; } TIMECAPS, *PTIMECAPS, *NPTIMECAPS, *LPTIMECAPS
+const	TIMERR_NOERROR	0
+const	TIMERR_NOCANDO	97
+const	TIMERR_STRUCT	129

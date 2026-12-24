@@ -1,0 +1,123 @@
+// mmiscapi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/mmiscapi.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/mmiscapi {
+    use windows/basetsd
+    use windows/minwindef
+    use windows/mmsyscom
+    use windows/winnt
+    pub set FOURCC = 0..2^32-1
+    pub set HMMIO = host "HMMIO__*"
+    pub set MMCKINFO = record { ckid ∈ FOURCC, cksize ∈ minwindef.DWORD, fccType ∈ FOURCC, dwDataOffset ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD }
+    repr MMCKINFO c(ckid, cksize, fccType, dwDataOffset, dwFlags) pack(1)
+    pub fn CloseDriver(hDriver ∈ mmsyscom.HDRVR, lParam1 ∈ minwindef.LPARAM, lParam2 ∈ minwindef.LPARAM) (r ∈ minwindef.LRESULT) { host expr call CloseDriver stdcall lib "winmm" }
+    pub fn SendDriverMessage(hDriver ∈ mmsyscom.HDRVR, message ∈ minwindef.UINT, lParam1 ∈ minwindef.LPARAM, lParam2 ∈ minwindef.LPARAM) (r ∈ minwindef.LRESULT) { host expr call SendDriverMessage stdcall lib "winmm" }
+    pub fn DrvGetModuleHandle(hDriver ∈ mmsyscom.HDRVR) (r ∈ Option(minwindef.HMODULE)) { host expr call DrvGetModuleHandle stdcall lib "winmm" niche NULL }
+    pub fn GetDriverModuleHandle(hDriver ∈ mmsyscom.HDRVR) (r ∈ Option(minwindef.HMODULE)) { host expr call GetDriverModuleHandle stdcall lib "winmm" niche NULL }
+    pub fn DefDriverProc(dwDriverIdentifier ∈ basetsd.DWORD_PTR, hdrvr ∈ mmsyscom.HDRVR, uMsg ∈ minwindef.UINT, lParam1 ∈ minwindef.LPARAM, lParam2 ∈ minwindef.LPARAM) (r ∈ minwindef.LRESULT) { host expr call DefDriverProc stdcall lib "winmm" }
+    pub fn DriverCallback(dwCallback ∈ basetsd.DWORD_PTR, dwFlags ∈ minwindef.DWORD, hDevice ∈ mmsyscom.HDRVR, dwMsg ∈ minwindef.DWORD, dwUser ∈ basetsd.DWORD_PTR, dwParam1 ∈ basetsd.DWORD_PTR, dwParam2 ∈ basetsd.DWORD_PTR) (r ∈ minwindef.BOOL) { host expr call DriverCallback stdcall lib "winmm" }
+    pub fn mmioStringToFOURCCA(sz ∈ String, uFlags ∈ minwindef.UINT) (r ∈ FOURCC) where nulfree(sz) { host expr call mmioStringToFOURCCA stdcall lib "winmm" }
+    pub fn mmioOpenA(pszFileName ∈ Array(0..255) inout, pmmioinfo ∈ Option(ptr), fdwOpen ∈ minwindef.DWORD) (r ∈ Option(HMMIO)) where len(pszFileName) >= 128 { host expr call mmioOpenA stdcall lib "winmm" niche NULL }
+    pub fn mmioRenameA(pszFileName ∈ String, pszNewFileName ∈ String, pmmioinfo ∈ Option(ptr), fdwRename ∈ minwindef.DWORD) (r ∈ mmsyscom.MMRESULT) where nulfree(pszFileName) && nulfree(pszNewFileName) { host expr call mmioRenameA stdcall lib "winmm" }
+    pub fn mmioClose(hmmio ∈ HMMIO, fuClose ∈ minwindef.UINT) (r ∈ mmsyscom.MMRESULT) { host expr call mmioClose stdcall lib "winmm" }
+    pub fn mmioRead(hmmio ∈ HMMIO, pch ∈ Array(0..255) inout) (r ∈ winnt.LONG) where len(pch) <= 2^31-1 { host expr call mmioRead(hmmio, pch, len(pch)) stdcall lib "winmm" }
+    pub fn mmioWrite(hmmio ∈ HMMIO, pch ∈ Array(0..255)) (r ∈ winnt.LONG) where len(pch) <= 2^31-1 ensure pch' == pch { host expr call mmioWrite(hmmio, pch, len(pch)) stdcall lib "winmm" }
+    pub fn mmioSeek(hmmio ∈ HMMIO, lOffset ∈ winnt.LONG, iOrigin ∈ minwindef.INT) (r ∈ winnt.LONG) { host expr call mmioSeek stdcall lib "winmm" }
+    pub fn mmioSetBuffer(hmmio ∈ HMMIO, pchBuffer ∈ Array(0..255) inout, fuBuffer ∈ minwindef.UINT) (r ∈ mmsyscom.MMRESULT) where len(pchBuffer) <= 2^31-1 { host expr call mmioSetBuffer(hmmio, pchBuffer, len(pchBuffer), fuBuffer) stdcall lib "winmm" }
+    pub fn mmioFlush(hmmio ∈ HMMIO, fuFlush ∈ minwindef.UINT) (r ∈ mmsyscom.MMRESULT) { host expr call mmioFlush stdcall lib "winmm" }
+    pub fn mmioAdvance(hmmio ∈ HMMIO, pmmioinfo ∈ Option(ptr), fuAdvance ∈ minwindef.UINT) (r ∈ mmsyscom.MMRESULT) { host expr call mmioAdvance stdcall lib "winmm" }
+    pub fn mmioSendMessage(hmmio ∈ HMMIO, uMsg ∈ minwindef.UINT, lParam1 ∈ minwindef.LPARAM, lParam2 ∈ minwindef.LPARAM) (r ∈ minwindef.LRESULT) { host expr call mmioSendMessage stdcall lib "winmm" }
+    pub fn mmioDescend(hmmio ∈ HMMIO, pmmcki ∈ MMCKINFO inout, pmmckiParent ∈ Option(ptr), fuDescend ∈ minwindef.UINT) (r ∈ mmsyscom.MMRESULT) { host expr call mmioDescend(hmmio, &pmmcki, pmmckiParent, fuDescend) stdcall lib "winmm" }
+    pub fn mmioDescend_pmmckiParent(hmmio ∈ HMMIO, pmmcki ∈ MMCKINFO inout, pmmckiParent ∈ MMCKINFO, fuDescend ∈ minwindef.UINT) (r ∈ mmsyscom.MMRESULT) { host expr call mmioDescend(hmmio, &pmmcki, &pmmckiParent, fuDescend) stdcall lib "winmm" }
+    pub fn mmioAscend(hmmio ∈ HMMIO, pmmcki ∈ MMCKINFO, fuAscend ∈ minwindef.UINT) (r ∈ mmsyscom.MMRESULT) { host expr call mmioAscend(hmmio, &pmmcki, fuAscend) stdcall lib "winmm" }
+    pub fn mmioCreateChunk(hmmio ∈ HMMIO, pmmcki ∈ MMCKINFO, fuCreate ∈ minwindef.UINT) (r ∈ mmsyscom.MMRESULT) { host expr call mmioCreateChunk(hmmio, &pmmcki, fuCreate) stdcall lib "winmm" }
+    pub DRV_LOAD = 1
+    pub DRV_ENABLE = 2
+    pub DRV_OPEN = 3
+    pub DRV_CLOSE = 4
+    pub DRV_DISABLE = 5
+    pub DRV_FREE = 6
+    pub DRV_CONFIGURE = 7
+    pub DRV_QUERYCONFIGURE = 8
+    pub DRV_INSTALL = 9
+    pub DRV_REMOVE = 10
+    pub DRV_EXITSESSION = 11
+    pub DRV_POWER = 15
+    pub DRV_RESERVED = 2048
+    pub DRV_USER = 16384
+    pub DRVCNF_CANCEL = 0
+    pub DRVCNF_OK = 1
+    pub DRVCNF_RESTART = 2
+    pub DRV_CANCEL = 0
+    pub DRV_OK = 1
+    pub DRV_RESTART = 2
+    pub DRV_MCI_FIRST = 2048
+    pub DRV_MCI_LAST = 6143
+    pub MMIOERR_BASE = 256
+    pub MMIOERR_FILENOTFOUND = 257
+    pub MMIOERR_OUTOFMEMORY = 258
+    pub MMIOERR_CANNOTOPEN = 259
+    pub MMIOERR_CANNOTCLOSE = 260
+    pub MMIOERR_CANNOTREAD = 261
+    pub MMIOERR_CANNOTWRITE = 262
+    pub MMIOERR_CANNOTSEEK = 263
+    pub MMIOERR_CANNOTEXPAND = 264
+    pub MMIOERR_CHUNKNOTFOUND = 265
+    pub MMIOERR_UNBUFFERED = 266
+    pub MMIOERR_PATHNOTFOUND = 267
+    pub MMIOERR_ACCESSDENIED = 268
+    pub MMIOERR_SHARINGVIOLATION = 269
+    pub MMIOERR_NETWORKERROR = 270
+    pub MMIOERR_TOOMANYOPENFILES = 271
+    pub MMIOERR_INVALIDFILE = 272
+    pub CFSEPCHAR = 43
+    pub MMIO_RWMODE = 3
+    pub MMIO_SHAREMODE = 112
+    pub MMIO_CREATE = 4096
+    pub MMIO_PARSE = 256
+    pub MMIO_DELETE = 512
+    pub MMIO_EXIST = 16384
+    pub MMIO_ALLOCBUF = 65536
+    pub MMIO_GETTEMP = 131072
+    pub MMIO_DIRTY = 268435456
+    pub MMIO_READ = 0
+    pub MMIO_WRITE = 1
+    pub MMIO_READWRITE = 2
+    pub MMIO_COMPAT = 0
+    pub MMIO_EXCLUSIVE = 16
+    pub MMIO_DENYWRITE = 32
+    pub MMIO_DENYREAD = 48
+    pub MMIO_DENYNONE = 64
+    pub MMIO_FHOPEN = 16
+    pub MMIO_EMPTYBUF = 16
+    pub MMIO_TOUPPER = 16
+    pub MMIO_INSTALLPROC = 65536
+    pub MMIO_GLOBALPROC = 268435456
+    pub MMIO_REMOVEPROC = 131072
+    pub MMIO_UNICODEPROC = 16777216
+    pub MMIO_FINDPROC = 262144
+    pub MMIO_FINDCHUNK = 16
+    pub MMIO_FINDRIFF = 32
+    pub MMIO_FINDLIST = 64
+    pub MMIO_CREATERIFF = 32
+    pub MMIO_CREATELIST = 64
+    pub MMIOM_READ = 0
+    pub MMIOM_WRITE = 1
+    pub MMIOM_SEEK = 2
+    pub MMIOM_OPEN = 3
+    pub MMIOM_CLOSE = 4
+    pub MMIOM_WRITEFLUSH = 5
+    pub MMIOM_RENAME = 6
+    pub MMIOM_USER = 32768
+    pub FOURCC_RIFF = 1179011410
+    pub FOURCC_LIST = 1414744396
+    pub FOURCC_DOS = 542330692
+    pub FOURCC_MEM = 541934925
+    pub SEEK_SET = 0
+    pub SEEK_CUR = 1
+    pub SEEK_END = 2
+    pub MMIO_DEFAULTBUFFER = 8192
+}
+// left out, MMIOINFO: its field adwInfo is an array of DWORD, and only bytes are held inside a record: mmioGetInfo, mmioSetInfo
+// left out, UTF-16 text: OpenDriver, mmDrvInstall, sndOpenSound
+// left out, it answers an address: mmioInstallIOProcA
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): mmioInstallIOProcW, mmioOpenW, mmioRenameW, mmioStringToFOURCCW

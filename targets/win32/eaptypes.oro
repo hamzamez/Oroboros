@@ -1,0 +1,23 @@
+// eaptypes.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/eaptypes.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/eaptypes {
+    use windows/basetsd
+    use windows/guiddef
+    use windows/minwindef
+    pub set EAP_ATTRIBUTES = record { dwNumberOfAttributes ∈ minwindef.DWORD, pAttribs ∈ basetsd.ULONG_PTR }
+    repr EAP_ATTRIBUTES c(dwNumberOfAttributes, pAttribs)
+    pub set EAP_CONFIG_INPUT_FIELD_ARRAY = record { dwVersion ∈ minwindef.DWORD, dwNumberOfFields ∈ minwindef.DWORD, pFields ∈ basetsd.ULONG_PTR }
+    repr EAP_CONFIG_INPUT_FIELD_ARRAY c(dwVersion, dwNumberOfFields, pFields)
+    pub set EAP_ERROR = record { dwWinError ∈ minwindef.DWORD, type ∈ EAP_METHOD_TYPE, dwReasonCode ∈ minwindef.DWORD, rootCauseGuid ∈ guiddef.GUID, repairGuid ∈ guiddef.GUID, helpLinkGuid ∈ guiddef.GUID, pRootCauseString ∈ basetsd.ULONG_PTR, pRepairString ∈ basetsd.ULONG_PTR }
+    repr EAP_ERROR c(dwWinError, type, dwReasonCode, rootCauseGuid, repairGuid, helpLinkGuid, pRootCauseString, pRepairString)
+    pub set EAP_INTERACTIVE_UI_DATA_TYPE = -2^31..2^31-1
+    pub set EAP_METHOD_INFO_ARRAY = record { dwNumberOfMethods ∈ minwindef.DWORD, pEapMethods ∈ basetsd.ULONG_PTR }
+    repr EAP_METHOD_INFO_ARRAY c(dwNumberOfMethods, pEapMethods)
+    pub set EAP_METHOD_PROPERTY_ARRAY = record { dwNumberOfProperties ∈ minwindef.DWORD, pMethodProperty ∈ basetsd.ULONG_PTR }
+    repr EAP_METHOD_PROPERTY_ARRAY c(dwNumberOfProperties, pMethodProperty)
+    pub set EAP_METHOD_TYPE = record { eapType ∈ EAP_TYPE, dwAuthorId ∈ minwindef.DWORD }
+    repr EAP_METHOD_TYPE c(eapType, dwAuthorId)
+    pub set EAP_SESSIONID = 0..2^32-1
+    pub set EAP_TYPE = record { type ∈ minwindef.BYTE, dwVendorId ∈ minwindef.DWORD, dwVendorType ∈ minwindef.DWORD }
+    repr EAP_TYPE c(type, dwVendorId, dwVendorType)
+}

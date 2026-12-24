@@ -1,0 +1,9 @@
+fn	CreateDXGIFactory	dll=dxgi x86=8	HRESULT __stdcall CreateDXGIFactory(const IID *const riid, void **ppFactory)
+fn	CreateDXGIFactory1	dll=dxgi x86=8	HRESULT __stdcall CreateDXGIFactory1(const IID *const riid, void **ppFactory)
+type	IDXGISurface		typedef struct IDXGISurface IDXGISurface
+type	IDXGIAdapter		typedef struct IDXGIAdapter IDXGIAdapter
+type	IDXGISwapChain		typedef struct IDXGISwapChain IDXGISwapChain
+type	IDXGIDevice		typedef struct IDXGIDevice IDXGIDevice
+type	DXGI_USAGE		typedef UINT DXGI_USAGE
+type	DXGI_SWAP_EFFECT		typedef enum DXGI_SWAP_EFFECT { DXGI_SWAP_EFFECT_DISCARD = 0, DXGI_SWAP_EFFECT_SEQUENTIAL = 1, DXGI_SWAP_EFFECT_FLIP_SEQUENTIAL = 3, DXGI_SWAP_EFFECT_FLIP_DISCARD = 4 } DXGI_SWAP_EFFECT
+type	DXGI_SWAP_CHAIN_DESC		typedef struct DXGI_SWAP_CHAIN_DESC { DXGI_MODE_DESC BufferDesc; DXGI_SAMPLE_DESC SampleDesc; DXGI_USAGE BufferUsage; UINT BufferCount; HWND OutputWindow; BOOL Windowed; DXGI_SWAP_EFFECT SwapEffect; UINT Flags; } DXGI_SWAP_CHAIN_DESC

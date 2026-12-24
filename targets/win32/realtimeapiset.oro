@@ -1,0 +1,17 @@
+// realtimeapiset.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/realtimeapiset.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/realtimeapiset {
+    use windows/minwindef
+    use windows/winnt
+    pub fn QueryThreadCycleTime(ThreadHandle ∈ winnt.HANDLE) (CycleTime ∈ winnt.ULONGLONG, r ∈ minwindef.BOOL) { host expr call QueryThreadCycleTime(ThreadHandle, &CycleTime) stdcall lib "kernel32" }
+    pub fn QueryProcessCycleTime(ProcessHandle ∈ winnt.HANDLE) (CycleTime ∈ winnt.ULONGLONG, r ∈ minwindef.BOOL) { host expr call QueryProcessCycleTime(ProcessHandle, &CycleTime) stdcall lib "kernel32" }
+    pub fn QueryIdleProcessorCycleTime(BufferLength ∈ minwindef.ULONG inout, ProcessorIdleCycleTime ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where BufferLength <= len(ProcessorIdleCycleTime) { host expr call QueryIdleProcessorCycleTime(&BufferLength, ProcessorIdleCycleTime) stdcall lib "kernel32" }
+    pub fn QueryIdleProcessorCycleTimeEx(Group ∈ minwindef.USHORT, BufferLength ∈ minwindef.ULONG inout, ProcessorIdleCycleTime ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where BufferLength <= len(ProcessorIdleCycleTime) { host expr call QueryIdleProcessorCycleTimeEx(Group, &BufferLength, ProcessorIdleCycleTime) stdcall lib "kernel32" }
+    pub fn QueryInterruptTimePrecise() (lpInterruptTimePrecise ∈ winnt.ULONGLONG) { host stmt call QueryInterruptTimePrecise(&lpInterruptTimePrecise) stdcall lib "api-ms-win-core-realtime-l1-1-1" }
+    pub fn QueryUnbiasedInterruptTimePrecise() (lpUnbiasedInterruptTimePrecise ∈ winnt.ULONGLONG) { host stmt call QueryUnbiasedInterruptTimePrecise(&lpUnbiasedInterruptTimePrecise) stdcall lib "api-ms-win-core-realtime-l1-1-1" }
+    pub fn QueryInterruptTime() (lpInterruptTime ∈ winnt.ULONGLONG) { host stmt call QueryInterruptTime(&lpInterruptTime) stdcall lib "api-ms-win-core-realtime-l1-1-1" }
+    pub fn QueryUnbiasedInterruptTime() (UnbiasedTime ∈ winnt.ULONGLONG, r ∈ minwindef.BOOL) { host expr call QueryUnbiasedInterruptTime(&UnbiasedTime) stdcall lib "kernel32" }
+    pub fn QueryAuxiliaryCounterFrequency() (lpAuxiliaryCounterFrequency ∈ winnt.ULONGLONG, r ∈ winnt.HRESULT) { host expr call QueryAuxiliaryCounterFrequency(&lpAuxiliaryCounterFrequency) stdcall lib "api-ms-win-core-realtime-l1-1-2" }
+    pub fn ConvertAuxiliaryCounterToPerformanceCounter(ullAuxiliaryCounterValue ∈ winnt.ULONGLONG) (lpPerformanceCounterValue ∈ winnt.ULONGLONG, lpConversionError ∈ winnt.ULONGLONG, r ∈ winnt.HRESULT) { host expr call ConvertAuxiliaryCounterToPerformanceCounter(ullAuxiliaryCounterValue, &lpPerformanceCounterValue, &lpConversionError) stdcall lib "api-ms-win-core-realtime-l1-1-2" }
+    pub fn ConvertPerformanceCounterToAuxiliaryCounter(ullPerformanceCounterValue ∈ winnt.ULONGLONG) (lpAuxiliaryCounterValue ∈ winnt.ULONGLONG, lpConversionError ∈ winnt.ULONGLONG, r ∈ winnt.HRESULT) { host expr call ConvertPerformanceCounterToAuxiliaryCounter(ullPerformanceCounterValue, &lpAuxiliaryCounterValue, &lpConversionError) stdcall lib "api-ms-win-core-realtime-l1-1-2" }
+}

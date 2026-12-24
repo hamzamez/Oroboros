@@ -211,9 +211,12 @@ func (p *parser) modelItem() (TargetForm, error) {
 	switch {
 	case p.accept("use"):
 		path := p.path()
+		// the path is a file's name, as written, and what a module calls it an identifier, spelled as each reference to it is (a program's `use` is so, jparse.go)
 		f := Form{Kind: "use", Name: path, Alias: lastSegment(path)}
 		if p.accept("as") {
-			f.Alias = p.next().text
+			f.Alias = Unspell(p.next().text)
+		} else if !PlantAliasRaw {
+			f.Alias = Unspell(f.Alias)
 		}
 		return UseForm{F: f}, nil
 	case goneWord[p.peek().text] != "" && (p.peekN(1).kind == tIdent || p.peekN(1).kind == tQuoted):
@@ -577,7 +580,7 @@ func (p *parser) hostSigRest(d *HostDecl, statics []string) error {
 		}
 	}
 	if len(outs) > 0 {
-		for k := 0; k < len(parts) && k < len(rnames) && outs[rnames[k]]; k++ {
+		for k := 0; k < len(parts) && k < len(rnames) && outs[Unspell(rnames[k])]; k++ {
 			names = append(names, Unspell(rnames[k]))
 			d.Params = append(d.Params, Binder{Unspell(rnames[k]), p.setDatum(parts[k], "inout")})
 			d.Outs = append(d.Outs, len(d.Params)-1)

@@ -1,0 +1,15 @@
+// swdevice.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/swdevice.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/swdevice {
+    use windows/guiddef
+    use windows/minwindef
+    use windows/swdevicedef
+    use windows/winnt
+    pub set HSWDEVICE = host "HSWDEVICE__*"
+    pub fn SwDeviceClose(hSwDevice ∈ HSWDEVICE) () { host stmt call SwDeviceClose stdcall lib "cfgmgr32" }
+    pub fn SwDeviceSetLifetime(hSwDevice ∈ HSWDEVICE, Lifetime ∈ swdevicedef.SW_DEVICE_LIFETIME) (r ∈ winnt.HRESULT) { host expr call SwDeviceSetLifetime stdcall lib "cfgmgr32" }
+    pub fn SwDeviceGetLifetime(hSwDevice ∈ HSWDEVICE) (pLifetime ∈ swdevicedef.SW_DEVICE_LIFETIME, r ∈ winnt.HRESULT) { host expr call SwDeviceGetLifetime(hSwDevice, &pLifetime) stdcall lib "cfgmgr32" }
+}
+// left out, UTF-16 text: SwDeviceCreate, SwDeviceInterfacePropertySet, SwDeviceInterfaceSetState
+// left out, a pointer to what the header does not say: SwMemFree
+// left out, a table of DEVPROPERTY, and a C table here is of bytes: SwDeviceInterfaceRegister, SwDevicePropertySet

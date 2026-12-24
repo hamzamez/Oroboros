@@ -1,0 +1,43 @@
+fn	CreateToolhelp32Snapshot	dll=kernel32 x86=8	HANDLE __stdcall CreateToolhelp32Snapshot(DWORD dwFlags, DWORD th32ProcessID)
+fn	Heap32ListFirst	dll=kernel32 x86=8	BOOL __stdcall Heap32ListFirst(HANDLE hSnapshot, LPHEAPLIST32 lphl)
+fn	Heap32ListNext	dll=kernel32 x86=8	BOOL __stdcall Heap32ListNext(HANDLE hSnapshot, LPHEAPLIST32 lphl)
+fn	Heap32First	dll=kernel32 x86=12	BOOL __stdcall Heap32First(LPHEAPENTRY32 lphe, DWORD th32ProcessID, ULONG_PTR th32HeapID)
+fn	Heap32Next	dll=kernel32 x86=4	BOOL __stdcall Heap32Next(LPHEAPENTRY32 lphe)
+fn	Toolhelp32ReadProcessMemory	dll=kernel32 x86=20	BOOL __stdcall Toolhelp32ReadProcessMemory(DWORD th32ProcessID, LPCVOID lpBaseAddress, LPVOID lpBuffer, SIZE_T cbRead, SIZE_T *lpNumberOfBytesRead)
+fn	Process32FirstW	dll=kernel32 x86=8	BOOL __stdcall Process32FirstW(HANDLE hSnapshot, LPPROCESSENTRY32W lppe)
+fn	Process32NextW	dll=kernel32 x86=8	BOOL __stdcall Process32NextW(HANDLE hSnapshot, LPPROCESSENTRY32W lppe)
+fn	Process32First	dll=kernel32 x86=8	BOOL __stdcall Process32First(HANDLE hSnapshot, LPPROCESSENTRY32 lppe)
+fn	Process32Next	dll=kernel32 x86=8	BOOL __stdcall Process32Next(HANDLE hSnapshot, LPPROCESSENTRY32 lppe)
+fn	Thread32First	dll=kernel32 x86=8	BOOL __stdcall Thread32First(HANDLE hSnapshot, LPTHREADENTRY32 lpte)
+fn	Thread32Next	dll=kernel32 x86=8	BOOL __stdcall Thread32Next(HANDLE hSnapshot, LPTHREADENTRY32 lpte)
+fn	Module32FirstW	dll=kernel32 x86=8	BOOL __stdcall Module32FirstW(HANDLE hSnapshot, LPMODULEENTRY32W lpme)
+fn	Module32NextW	dll=kernel32 x86=8	BOOL __stdcall Module32NextW(HANDLE hSnapshot, LPMODULEENTRY32W lpme)
+fn	Module32First	dll=kernel32 x86=8	BOOL __stdcall Module32First(HANDLE hSnapshot, LPMODULEENTRY32 lpme)
+fn	Module32Next	dll=kernel32 x86=8	BOOL __stdcall Module32Next(HANDLE hSnapshot, LPMODULEENTRY32 lpme)
+type	HEAPLIST32		typedef struct tagHEAPLIST32 { SIZE_T dwSize; DWORD th32ProcessID; ULONG_PTR th32HeapID; DWORD dwFlags; } HEAPLIST32
+type	LPHEAPLIST32		typedef HEAPLIST32 *LPHEAPLIST32
+type	HEAPENTRY32		typedef struct tagHEAPENTRY32 { SIZE_T dwSize; HANDLE hHandle; ULONG_PTR dwAddress; SIZE_T dwBlockSize; DWORD dwFlags; DWORD dwLockCount; DWORD dwResvd; DWORD th32ProcessID; ULONG_PTR th32HeapID; } HEAPENTRY32
+type	LPHEAPENTRY32		typedef HEAPENTRY32 *LPHEAPENTRY32
+type	PROCESSENTRY32W		typedef struct tagPROCESSENTRY32W { DWORD dwSize; DWORD cntUsage; DWORD th32ProcessID; ULONG_PTR th32DefaultHeapID; DWORD th32ModuleID; DWORD cntThreads; DWORD th32ParentProcessID; LONG pcPriClassBase; DWORD dwFlags; WCHAR szExeFile[260]; } PROCESSENTRY32W
+type	LPPROCESSENTRY32W		typedef PROCESSENTRY32W *LPPROCESSENTRY32W
+type	PROCESSENTRY32		typedef struct tagPROCESSENTRY32 { DWORD dwSize; DWORD cntUsage; DWORD th32ProcessID; ULONG_PTR th32DefaultHeapID; DWORD th32ModuleID; DWORD cntThreads; DWORD th32ParentProcessID; LONG pcPriClassBase; DWORD dwFlags; CHAR szExeFile[260]; } PROCESSENTRY32
+type	LPPROCESSENTRY32		typedef PROCESSENTRY32 *LPPROCESSENTRY32
+type	THREADENTRY32		typedef struct tagTHREADENTRY32 { DWORD dwSize; DWORD cntUsage; DWORD th32ThreadID; DWORD th32OwnerProcessID; LONG tpBasePri; LONG tpDeltaPri; DWORD dwFlags; } THREADENTRY32
+type	LPTHREADENTRY32		typedef THREADENTRY32 *LPTHREADENTRY32
+type	MODULEENTRY32W		typedef struct tagMODULEENTRY32W { DWORD dwSize; DWORD th32ModuleID; DWORD th32ProcessID; DWORD GlblcntUsage; DWORD ProccntUsage; BYTE *modBaseAddr; DWORD modBaseSize; HMODULE hModule; WCHAR szModule[255 + 1]; WCHAR szExePath[260]; } MODULEENTRY32W
+type	LPMODULEENTRY32W		typedef MODULEENTRY32W *LPMODULEENTRY32W
+type	MODULEENTRY32		typedef struct tagMODULEENTRY32 { DWORD dwSize; DWORD th32ModuleID; DWORD th32ProcessID; DWORD GlblcntUsage; DWORD ProccntUsage; BYTE *modBaseAddr; DWORD modBaseSize; HMODULE hModule; char szModule[255 + 1]; char szExePath[260]; } MODULEENTRY32
+type	LPMODULEENTRY32		typedef MODULEENTRY32 *LPMODULEENTRY32
+const	MAX_MODULE_NAME32	255
+const	TH32CS_SNAPHEAPLIST	1
+const	TH32CS_SNAPPROCESS	2
+const	TH32CS_SNAPTHREAD	4
+const	TH32CS_SNAPMODULE	8
+const	TH32CS_SNAPMODULE32	16
+const	TH32CS_SNAPALL	15
+const	TH32CS_INHERIT	2147483648
+const	HF32_DEFAULT	1
+const	HF32_SHARED	2
+const	LF32_FIXED	1
+const	LF32_FREE	2
+const	LF32_MOVEABLE	4

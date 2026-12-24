@@ -1,0 +1,686 @@
+fn	BRUSHOBJ_pvAllocRbrush	dll=gdi32 x86=8	__declspec(dllimport) PVOID __stdcall BRUSHOBJ_pvAllocRbrush(BRUSHOBJ *pbo, ULONG cj)
+fn	BRUSHOBJ_pvGetRbrush	dll=gdi32 x86=4	__declspec(dllimport) PVOID __stdcall BRUSHOBJ_pvGetRbrush(BRUSHOBJ *pbo)
+fn	BRUSHOBJ_ulGetBrushColor	dll=gdi32 x86=4	__declspec(dllimport) ULONG __stdcall BRUSHOBJ_ulGetBrushColor(BRUSHOBJ *pbo)
+fn	BRUSHOBJ_hGetColorTransform	dll=gdi32 x86=4	__declspec(dllimport) HANDLE __stdcall BRUSHOBJ_hGetColorTransform(BRUSHOBJ *pbo)
+fn	CLIPOBJ_cEnumStart	dll=gdi32 x86=20	__declspec(dllimport) ULONG __stdcall CLIPOBJ_cEnumStart(CLIPOBJ *pco, BOOL bAll, ULONG iType, ULONG iDirection, ULONG cLimit)
+fn	CLIPOBJ_bEnum	dll=gdi32 x86=12	__declspec(dllimport) BOOL __stdcall CLIPOBJ_bEnum(CLIPOBJ *pco, ULONG cj, ULONG *pul)
+fn	CLIPOBJ_ppoGetPath	dll=gdi32 x86=4	PATHOBJ *__stdcall CLIPOBJ_ppoGetPath(CLIPOBJ *pco)
+fn	FONTOBJ_cGetAllGlyphHandles	dll=gdi32 x86=8	ULONG __stdcall FONTOBJ_cGetAllGlyphHandles(FONTOBJ *pfo, HGLYPH *phg)
+fn	FONTOBJ_vGetInfo	dll=gdi32 x86=12	void __stdcall FONTOBJ_vGetInfo(FONTOBJ *pfo, ULONG cjSize, FONTINFO *pfi)
+fn	FONTOBJ_cGetGlyphs	dll=gdi32 x86=20	ULONG __stdcall FONTOBJ_cGetGlyphs(FONTOBJ *pfo, ULONG iMode, ULONG cGlyph, HGLYPH *phg, PVOID *ppvGlyph)
+fn	FONTOBJ_pxoGetXform	dll=gdi32 x86=4	XFORMOBJ *__stdcall FONTOBJ_pxoGetXform(_In_ FONTOBJ *pfo)
+fn	FONTOBJ_pifi	dll=gdi32 x86=4	IFIMETRICS *__stdcall FONTOBJ_pifi(_In_ FONTOBJ *pfo)
+fn	FONTOBJ_pfdg	dll=gdi32 x86=4	FD_GLYPHSET *__stdcall FONTOBJ_pfdg(FONTOBJ *pfo)
+fn	FONTOBJ_pvTrueTypeFontFile	dll=gdi32 x86=8	PVOID __stdcall FONTOBJ_pvTrueTypeFontFile(FONTOBJ *pfo, ULONG *pcjFile)
+fn	FONTOBJ_pQueryGlyphAttrs	dll=gdi32 x86=8	PFD_GLYPHATTR __stdcall FONTOBJ_pQueryGlyphAttrs(FONTOBJ *pfo, ULONG iMode)
+fn	PATHOBJ_vEnumStart	dll=gdi32 x86=4	__declspec(dllimport) void __stdcall PATHOBJ_vEnumStart(PATHOBJ *ppo)
+fn	PATHOBJ_bEnum	dll=gdi32 x86=8	__declspec(dllimport) BOOL __stdcall PATHOBJ_bEnum(PATHOBJ *ppo, PATHDATA *ppd)
+fn	PATHOBJ_vEnumStartClipLines	dll=gdi32 x86=16	__declspec(dllimport) void __stdcall PATHOBJ_vEnumStartClipLines(PATHOBJ *ppo, CLIPOBJ *pco, SURFOBJ *pso, LINEATTRS *pla)
+fn	PATHOBJ_bEnumClipLines	dll=gdi32 x86=12	__declspec(dllimport) BOOL __stdcall PATHOBJ_bEnumClipLines(PATHOBJ *ppo, ULONG cb, CLIPLINE *pcl)
+fn	PATHOBJ_vGetBounds	dll=gdi32 x86=8	__declspec(dllimport) void __stdcall PATHOBJ_vGetBounds(PATHOBJ *ppo, PRECTFX prectfx)
+fn	STROBJ_vEnumStart	dll=gdi32 x86=4	__declspec(dllimport) void __stdcall STROBJ_vEnumStart(STROBJ *pstro)
+fn	STROBJ_bEnum	dll=gdi32 x86=12	__declspec(dllimport) BOOL __stdcall STROBJ_bEnum(STROBJ *pstro, ULONG *pc, PGLYPHPOS *ppgpos)
+fn	STROBJ_bEnumPositionsOnly	dll=gdi32 x86=12	__declspec(dllimport) BOOL __stdcall STROBJ_bEnumPositionsOnly(STROBJ *pstro, ULONG *pc, PGLYPHPOS *ppgpos)
+fn	STROBJ_dwGetCodePage	dll=gdi32 x86=4	__declspec(dllimport) DWORD __stdcall STROBJ_dwGetCodePage(STROBJ *pstro)
+fn	STROBJ_bGetAdvanceWidths	dll=gdi32 x86=16	__declspec(dllimport) BOOL __stdcall STROBJ_bGetAdvanceWidths(STROBJ *pso, ULONG iFirst, ULONG c, POINTQF *pptqD)
+fn	XFORMOBJ_iGetXform	dll=gdi32 x86=8	__declspec(dllimport) ULONG __stdcall XFORMOBJ_iGetXform(_In_ XFORMOBJ *pxo, _Out_opt_ XFORML *pxform)
+fn	XFORMOBJ_bApplyXform	dll=gdi32 x86=20	__declspec(dllimport) BOOL __stdcall XFORMOBJ_bApplyXform(XFORMOBJ *pxo, ULONG iMode, ULONG cPoints, PVOID pvIn, PVOID pvOut)
+fn	XLATEOBJ_iXlate	dll=gdi32 x86=8	__declspec(dllimport) ULONG __stdcall XLATEOBJ_iXlate(XLATEOBJ *pxlo, ULONG iColor)
+fn	XLATEOBJ_piVector	dll=gdi32 x86=4	__declspec(dllimport) ULONG *__stdcall XLATEOBJ_piVector(XLATEOBJ *pxlo)
+fn	XLATEOBJ_cGetPalette	dll=gdi32 x86=16	__declspec(dllimport) ULONG __stdcall XLATEOBJ_cGetPalette(XLATEOBJ *pxlo, ULONG iPal, ULONG cPal, ULONG *pPal)
+fn	XLATEOBJ_hGetColorTransform	dll=gdi32 x86=4	__declspec(dllimport) HANDLE __stdcall XLATEOBJ_hGetColorTransform(XLATEOBJ *pxlo)
+fn	EngCreateBitmap	dll=gdi32 x86=24	__declspec(dllimport) HBITMAP __stdcall EngCreateBitmap(SIZEL sizl, LONG lWidth, ULONG iFormat, FLONG fl, PVOID pvBits)
+fn	EngCreateDeviceSurface	dll=gdi32 x86=16	__declspec(dllimport) HSURF __stdcall EngCreateDeviceSurface(DHSURF dhsurf, SIZEL sizl, ULONG iFormatCompat)
+fn	EngCreateDeviceBitmap	dll=gdi32 x86=16	__declspec(dllimport) HBITMAP __stdcall EngCreateDeviceBitmap(DHSURF dhsurf, SIZEL sizl, ULONG iFormatCompat)
+fn	EngDeleteSurface	dll=gdi32 x86=4	__declspec(dllimport) BOOL __stdcall EngDeleteSurface(HSURF hsurf)
+fn	EngLockSurface	dll=gdi32 x86=4	__declspec(dllimport) SURFOBJ *__stdcall EngLockSurface(HSURF hsurf)
+fn	EngUnlockSurface	dll=gdi32 x86=4	__declspec(dllimport) void __stdcall EngUnlockSurface(SURFOBJ *pso)
+fn	EngEraseSurface	dll=gdi32 x86=12	__declspec(dllimport) BOOL __stdcall EngEraseSurface(SURFOBJ *pso, RECTL *prcl, ULONG iColor)
+fn	EngAssociateSurface	dll=gdi32 x86=12	__declspec(dllimport) BOOL __stdcall EngAssociateSurface(HSURF hsurf, HDEV hdev, FLONG flHooks)
+fn	EngMarkBandingSurface	dll=gdi32 x86=4	__declspec(dllimport) BOOL __stdcall EngMarkBandingSurface(HSURF hsurf)
+fn	EngCheckAbort	dll=gdi32 x86=4	__declspec(dllimport) BOOL __stdcall EngCheckAbort(SURFOBJ *pso)
+fn	EngDeletePath	dll=gdi32 x86=4	__declspec(dllimport) void __stdcall EngDeletePath(PATHOBJ *ppo)
+fn	EngCreatePalette	dll=gdi32 x86=24	__declspec(dllimport) HPALETTE __stdcall EngCreatePalette(ULONG iMode, ULONG cColors, ULONG *pulColors, FLONG flRed, FLONG flGreen, FLONG flBlue)
+fn	EngDeletePalette	dll=gdi32 x86=4	__declspec(dllimport) BOOL __stdcall EngDeletePalette(HPALETTE hpal)
+fn	EngCreateClip	dll=gdi32 x86=0	__declspec(dllimport) CLIPOBJ *__stdcall EngCreateClip()
+fn	EngDeleteClip	dll=gdi32 x86=4	__declspec(dllimport) void __stdcall EngDeleteClip(_In_opt_ CLIPOBJ *pco)
+fn	EngBitBlt	dll=gdi32 x86=44	__declspec(dllimport) BOOL __stdcall EngBitBlt(_In_ SURFOBJ *psoTrg, _In_ SURFOBJ *psoSrc, _In_ SURFOBJ *psoMask, _In_ CLIPOBJ *pco, _In_ XLATEOBJ *pxlo, _In_ RECTL *prclTrg, _In_ POINTL *pptlSrc, _In_ POINTL *pptlMask, _In_ BRUSHOBJ *pbo, _In_ POINTL *pptlBrush, ROP4 rop4)
+fn	EngLineTo	dll=gdi32 x86=36	__declspec(dllimport) BOOL __stdcall EngLineTo(SURFOBJ *pso, CLIPOBJ *pco, BRUSHOBJ *pbo, LONG x1, LONG y1, LONG x2, LONG y2, RECTL *prclBounds, MIX mix)
+fn	EngStretchBlt	dll=gdi32 x86=44	__declspec(dllimport) BOOL __stdcall EngStretchBlt(SURFOBJ *psoDest, SURFOBJ *psoSrc, SURFOBJ *psoMask, CLIPOBJ *pco, XLATEOBJ *pxlo, COLORADJUSTMENT *pca, POINTL *pptlHTOrg, RECTL *prclDest, RECTL *prclSrc, POINTL *pptlMask, ULONG iMode)
+fn	EngStretchBltROP	dll=gdi32 x86=52	__declspec(dllimport) BOOL __stdcall EngStretchBltROP(SURFOBJ *psoDest, SURFOBJ *psoSrc, SURFOBJ *psoMask, CLIPOBJ *pco, XLATEOBJ *pxlo, COLORADJUSTMENT *pca, POINTL *pptlHTOrg, RECTL *prclDest, RECTL *prclSrc, POINTL *pptlMask, ULONG iMode, BRUSHOBJ *pbo, DWORD rop4)
+fn	EngAlphaBlend	dll=gdi32 x86=28	__declspec(dllimport) BOOL __stdcall EngAlphaBlend(SURFOBJ *psoDest, SURFOBJ *psoSrc, CLIPOBJ *pco, XLATEOBJ *pxlo, RECTL *prclDest, RECTL *prclSrc, BLENDOBJ *pBlendObj)
+fn	EngGradientFill	dll=gdi32 x86=40	__declspec(dllimport) BOOL __stdcall EngGradientFill(SURFOBJ *psoDest, CLIPOBJ *pco, XLATEOBJ *pxlo, TRIVERTEX *pVertex, ULONG nVertex, PVOID pMesh, ULONG nMesh, RECTL *prclExtents, POINTL *pptlDitherOrg, ULONG ulMode)
+fn	EngTransparentBlt	dll=gdi32 x86=32	__declspec(dllimport) BOOL __stdcall EngTransparentBlt(_In_ SURFOBJ *psoDst, _In_ SURFOBJ *psoSrc, _In_opt_ CLIPOBJ *pco, _In_opt_ XLATEOBJ *pxlo, _In_ RECTL *prclDst, _In_ RECTL *prclSrc, ULONG TransColor, ULONG bCalledFromBitBlt)
+fn	EngTextOut	dll=gdi32 x86=40	__declspec(dllimport) BOOL __stdcall EngTextOut(SURFOBJ *pso, STROBJ *pstro, FONTOBJ *pfo, CLIPOBJ *pco, RECTL *prclExtra, RECTL *prclOpaque, BRUSHOBJ *pboFore, BRUSHOBJ *pboOpaque, POINTL *pptlOrg, MIX mix)
+fn	EngStrokePath	dll=gdi32 x86=32	__declspec(dllimport) BOOL __stdcall EngStrokePath(SURFOBJ *pso, PATHOBJ *ppo, CLIPOBJ *pco, XFORMOBJ *pxo, BRUSHOBJ *pbo, POINTL *pptlBrushOrg, LINEATTRS *plineattrs, MIX mix)
+fn	EngFillPath	dll=gdi32 x86=28	__declspec(dllimport) BOOL __stdcall EngFillPath(SURFOBJ *pso, PATHOBJ *ppo, CLIPOBJ *pco, BRUSHOBJ *pbo, POINTL *pptlBrushOrg, MIX mix, FLONG flOptions)
+fn	EngStrokeAndFillPath	dll=gdi32 x86=40	__declspec(dllimport) BOOL __stdcall EngStrokeAndFillPath(SURFOBJ *pso, PATHOBJ *ppo, CLIPOBJ *pco, XFORMOBJ *pxo, BRUSHOBJ *pboStroke, LINEATTRS *plineattrs, BRUSHOBJ *pboFill, POINTL *pptlBrushOrg, MIX mixFill, FLONG flOptions)
+fn	EngPaint	dll=gdi32 x86=20	__declspec(dllimport) BOOL __stdcall EngPaint(SURFOBJ *pso, CLIPOBJ *pco, BRUSHOBJ *pbo, POINTL *pptlBrushOrg, MIX mix)
+fn	EngCopyBits	dll=gdi32 x86=24	__declspec(dllimport) BOOL __stdcall EngCopyBits(SURFOBJ *psoDest, SURFOBJ *psoSrc, CLIPOBJ *pco, XLATEOBJ *pxlo, RECTL *prclDest, POINTL *pptlSrc)
+fn	EngPlgBlt	dll=gdi32 x86=44	__declspec(dllimport) BOOL __stdcall EngPlgBlt(SURFOBJ *psoTrg, SURFOBJ *psoSrc, SURFOBJ *psoMsk, CLIPOBJ *pco, XLATEOBJ *pxlo, COLORADJUSTMENT *pca, POINTL *pptlBrushOrg, POINTFIX *pptfx, RECTL *prcl, POINTL *pptl, ULONG iMode)
+fn	HT_Get8BPPFormatPalette	dll=gdi32 x86=16	LONG __stdcall HT_Get8BPPFormatPalette(_Out_opt_ LPPALETTEENTRY pPaletteEntry, _In_ USHORT RedGamma, _In_ USHORT GreenGamma, _In_ USHORT BlueGamma)
+fn	HT_Get8BPPMaskPalette	dll=gdi32 x86=24	LONG __stdcall HT_Get8BPPMaskPalette(_Out_opt_ LPPALETTEENTRY pPaletteEntry, _In_ BOOL Use8BPPMaskPal, _In_ BYTE CMYMask, _In_ USHORT RedGamma, _In_ USHORT GreenGamma, _In_ USHORT BlueGamma)
+fn	EngGetPrinterDataFileName	dll=gdi32 x86=4	__declspec(dllimport) LPWSTR __stdcall EngGetPrinterDataFileName(_In_ HDEV hdev)
+fn	EngGetDriverName	dll=gdi32 x86=4	__declspec(dllimport) LPWSTR __stdcall EngGetDriverName(_In_ HDEV hdev)
+fn	EngLoadModule	dll=gdi32 x86=4	__declspec(dllimport) HANDLE __stdcall EngLoadModule(_In_ LPWSTR pwsz)
+fn	EngFindResource	dll=gdi32 x86=16	__declspec(dllimport) PVOID __stdcall EngFindResource(_In_ HANDLE h, _In_ int iName, _In_ int iType, _Out_ PULONG pulSize)
+fn	EngFreeModule	dll=gdi32 x86=4	__declspec(dllimport) void __stdcall EngFreeModule(_In_ HANDLE h)
+fn	EngCreateSemaphore	dll=gdi32 x86=0	__declspec(dllimport) HSEMAPHORE __stdcall EngCreateSemaphore(void)
+fn	EngAcquireSemaphore	dll=gdi32 x86=4	__declspec(dllimport) void __stdcall EngAcquireSemaphore(_In_ HSEMAPHORE hsem)
+fn	EngReleaseSemaphore	dll=gdi32 x86=4	__declspec(dllimport) void __stdcall EngReleaseSemaphore(_In_ HSEMAPHORE hsem)
+fn	EngDeleteSemaphore	dll=gdi32 x86=4	__declspec(dllimport) void __stdcall EngDeleteSemaphore(_In_ HSEMAPHORE hsem)
+fn	EngMultiByteToUnicodeN	dll=gdi32 x86=20	__declspec(dllimport) void __stdcall EngMultiByteToUnicodeN(_Out_writes_bytes_to_(MaxBytesInUnicodeString, *BytesInUnicodeString) LPWSTR UnicodeString, _In_ ULONG MaxBytesInUnicodeString, _Out_opt_ PULONG BytesInUnicodeString, _In_reads_bytes_(BytesInMultiByteString) PCHAR MultiByteString, _In_ ULONG BytesInMultiByteString)
+fn	EngUnicodeToMultiByteN	dll=gdi32 x86=20	__declspec(dllimport) void __stdcall EngUnicodeToMultiByteN(_Out_writes_bytes_to_(MaxBytesInMultiByteString, *BytesInMultiByteString) PCHAR MultiByteString, _In_ ULONG MaxBytesInMultiByteString, _Out_opt_ PULONG BytesInMultiByteString, _In_reads_bytes_(BytesInUnicodeString) PWSTR UnicodeString, _In_ ULONG BytesInUnicodeString)
+fn	EngQueryLocalTime	dll=gdi32 x86=4	__declspec(dllimport) void __stdcall EngQueryLocalTime(_Out_ PENG_TIME_FIELDS)
+fn	EngComputeGlyphSet	dll=gdi32 x86=12	_Success_(return != 0) __declspec(dllimport) FD_GLYPHSET *__stdcall EngComputeGlyphSet(_In_ INT nCodePage, _In_ INT nFirstChar, _In_ INT cChars)
+fn	EngMultiByteToWideChar	dll=gdi32 x86=20	__declspec(dllimport) INT __stdcall EngMultiByteToWideChar(_In_ UINT CodePage, _Out_writes_bytes_opt_(BytesInWideCharString) _Null_terminated_ LPWSTR WideCharString, _In_ INT BytesInWideCharString, _In_reads_bytes_opt_(BytesInMultiByteString) _Null_terminated_ LPSTR MultiByteString, _In_ INT BytesInMultiByteString)
+fn	EngWideCharToMultiByte	dll=gdi32 x86=20	__declspec(dllimport) INT __stdcall EngWideCharToMultiByte(_In_ UINT CodePage, _In_reads_bytes_opt_(BytesInWideCharString) _Null_terminated_ LPWSTR WideCharString, _In_ INT BytesInWideCharString, _Out_writes_bytes_opt_(BytesInMultiByteString) _Null_terminated_ LPSTR MultiByteString, _In_ INT BytesInMultiByteString)
+fn	EngGetCurrentCodePage	dll=gdi32 x86=8	__declspec(dllimport) void __stdcall EngGetCurrentCodePage(_Out_ PUSHORT OemCodePage, _Out_ PUSHORT AnsiCodePage)
+fn	EngQueryEMFInfo	dll=gdi32 x86=8	BOOL __stdcall EngQueryEMFInfo(_In_ HDEV hdev, _Out_ EMFINFO *pEMFInfo)
+type	FLOATL	x86=differs	typedef FLOAT FLOATL
+type	PTRDIFF		typedef LONG PTRDIFF
+type	FIX		typedef LONG FIX
+type	ROP4		typedef ULONG ROP4
+type	MIX		typedef ULONG MIX
+type	HGLYPH		typedef ULONG HGLYPH
+type	FLOAT_LONG,PFLOAT_LONG		typedef union _FLOAT_LONG { FLOATL e; LONG l; } FLOAT_LONG, *PFLOAT_LONG
+type	POINTFIX,PPOINTFIX		typedef struct _POINTFIX { FIX x; FIX y; } POINTFIX, *PPOINTFIX
+type	RECTFX,PRECTFX		typedef struct _RECTFX { FIX xLeft; FIX yTop; FIX xRight; FIX yBottom; } RECTFX, *PRECTFX
+type	struct HDEV__		struct HDEV__ { int unused; }
+type	HDEV		typedef struct HDEV__ *HDEV
+type	struct HSURF__		struct HSURF__ { int unused; }
+type	HSURF		typedef struct HSURF__ *HSURF
+type	struct DHSURF__		struct DHSURF__ { int unused; }
+type	DHSURF		typedef struct DHSURF__ *DHSURF
+type	struct DHPDEV__		struct DHPDEV__ { int unused; }
+type	DHPDEV		typedef struct DHPDEV__ *DHPDEV
+type	FWORD		typedef SHORT FWORD
+type	POINTQF,PPOINTQF		typedef struct _POINTQF { LARGE_INTEGER x; LARGE_INTEGER y; } POINTQF, *PPOINTQF
+type	WCRUN,PWCRUN		typedef struct _WCRUN { WCHAR wcLow; USHORT cGlyphs; HGLYPH *phg; } WCRUN, *PWCRUN
+type	FD_GLYPHSET,PFD_GLYPHSET		typedef struct _FD_GLYPHSET { ULONG cjThis; FLONG flAccel; ULONG cGlyphsSupported; ULONG cRuns; _Field_size_(cRuns) WCRUN awcrun[1]; } FD_GLYPHSET, *PFD_GLYPHSET
+type	FD_GLYPHATTR,PFD_GLYPHATTR		typedef struct _FD_GLYPHATTR { ULONG cjThis; ULONG cGlyphs; ULONG iMode; BYTE aGlyphAttr[1]; } FD_GLYPHATTR, *PFD_GLYPHATTR
+type	IFIMETRICS,PIFIMETRICS	x86=differs	typedef struct _IFIMETRICS { ULONG cjThis; ULONG cjIfiExtra; PTRDIFF dpwszFamilyName; PTRDIFF dpwszStyleName; PTRDIFF dpwszFaceName; PTRDIFF dpwszUniqueName; PTRDIFF dpFontSim; LONG lEmbedId; LONG lItalicAngle; LONG lCharBias; PTRDIFF dpCharSets; BYTE jWinCharSet; BYTE jWinPitchAndFamily; USHORT usWinWeight; ULONG flInfo; USHORT fsSelection; USHORT fsType; FWORD fwdUnitsPerEm; FWORD fwdLowestPPEm; FWORD fwdWinAscender; FWORD fwdWinDescender; FWORD fwdMacAscender; FWORD fwdMacDescender; FWORD fwdMacLineGap; FWORD fwdTypoAscender; FWORD fwdTypoDescender; FWORD fwdTypoLineGap; FWORD fwdAveCharWidth; FWORD fwdMaxCharInc; FWORD fwdCapHeight; FWORD fwdXHeight; FWORD fwdSubscriptXSize; FWORD fwdSubscriptYSize; FWORD fwdSubscriptXOffset; FWORD fwdSubscriptYOffset; FWORD fwdSuperscriptXSize; FWORD fwdSuperscriptYSize; FWORD fwdSuperscriptXOffset; FWORD fwdSuperscriptYOffset; FWORD fwdUnderscoreSize; FWORD fwdUnderscorePosition; FWORD fwdStrikeoutSize; FWORD fwdStrikeoutPosition; BYTE chFirstChar; BYTE chLastChar; BYTE chDefaultChar; BYTE chBreakChar; WCHAR wcFirstChar; WCHAR wcLastChar; WCHAR wcDefaultChar; WCHAR wcBreakChar; POINTL ptlBaseline; POINTL ptlAspect; POINTL ptlCaret; RECTL rclFontBox; BYTE achVendId[4]; ULONG cKerningPairs; ULONG ulPanoseCulture; PANOSE panose; PVOID Align; } IFIMETRICS, *PIFIMETRICS
+type	LINEATTRS,PLINEATTRS		typedef struct _LINEATTRS { FLONG fl; ULONG iJoin; ULONG iEndCap; FLOAT_LONG elWidth; FLOATL eMiterLimit; ULONG cstyle; PFLOAT_LONG pstyle; FLOAT_LONG elStyleState; } LINEATTRS, *PLINEATTRS
+type	XFORML,PXFORML		typedef struct _XFORML { FLOATL eM11; FLOATL eM12; FLOATL eM21; FLOATL eM22; FLOATL eDx; FLOATL eDy; } XFORML, *PXFORML
+type	BRUSHOBJ		typedef struct _BRUSHOBJ { ULONG iSolidColor; PVOID pvRbrush; FLONG flColorType; } BRUSHOBJ
+type	CLIPOBJ		typedef struct _CLIPOBJ { ULONG iUniq; RECTL rclBounds; BYTE iDComplexity; BYTE iFComplexity; BYTE iMode; BYTE fjOptions; } CLIPOBJ
+type	FONTOBJ		typedef struct _FONTOBJ { ULONG iUniq; ULONG iFace; ULONG cxMax; FLONG flFontType; ULONG_PTR iTTUniq; ULONG_PTR iFile; SIZE sizLogResPpi; ULONG ulStyleSize; PVOID pvConsumer; PVOID pvProducer; } FONTOBJ
+type	BLENDOBJ,PBLENDOBJ		typedef struct _BLENDOBJ { BLENDFUNCTION BlendFunction; } BLENDOBJ, *PBLENDOBJ
+type	PATHOBJ		typedef struct _PATHOBJ { FLONG fl; ULONG cCurves; } PATHOBJ
+type	SURFOBJ		typedef struct _SURFOBJ { DHSURF dhsurf; HSURF hsurf; DHPDEV dhpdev; HDEV hdev; SIZEL sizlBitmap; ULONG cjBits; _Field_size_bytes_(cjBits) PVOID pvBits; PVOID pvScan0; LONG lDelta; ULONG iUniq; ULONG iBitmapFormat; USHORT iType; USHORT fjBitmap; } SURFOBJ
+type	XFORMOBJ		typedef struct _XFORMOBJ { ULONG ulReserved; } XFORMOBJ
+type	XLATEOBJ		typedef struct _XLATEOBJ { ULONG iUniq; FLONG flXlate; USHORT iSrcType; USHORT iDstType; ULONG cEntries; ULONG *pulXlate; } XLATEOBJ
+type	GLYPHBITS		typedef struct _GLYPHBITS { POINTL ptlOrigin; SIZEL sizlBitmap; BYTE aj[1]; } GLYPHBITS
+type	GLYPHDEF		typedef union _GLYPHDEF { GLYPHBITS *pgb; PATHOBJ *ppo; } GLYPHDEF
+type	GLYPHPOS,PGLYPHPOS		typedef struct _GLYPHPOS { HGLYPH hg; GLYPHDEF *pgdf; POINTL ptl; } GLYPHPOS, *PGLYPHPOS
+type	STROBJ		typedef struct _STROBJ { ULONG cGlyphs; FLONG flAccel; ULONG ulCharInc; RECTL rclBkGround; GLYPHPOS *pgp; LPWSTR pwszOrg; } STROBJ
+type	FONTINFO,PFONTINFO		typedef struct _FONTINFO { ULONG cjThis; FLONG flCaps; ULONG cGlyphsSupported; ULONG cjMaxGlyph1; ULONG cjMaxGlyph4; ULONG cjMaxGlyph8; ULONG cjMaxGlyph32; } FONTINFO, *PFONTINFO
+type	PATHDATA,PPATHDATA		typedef struct _PATHDATA { FLONG flags; ULONG count; POINTFIX *pptfx; } PATHDATA, *PPATHDATA
+type	RUN,PRUN		typedef struct _RUN { LONG iStart; LONG iStop; } RUN, *PRUN
+type	CLIPLINE,PCLIPLINE		typedef struct _CLIPLINE { POINTFIX ptfxA; POINTFIX ptfxB; LONG lStyleState; ULONG c; RUN arun[1]; } CLIPLINE, *PCLIPLINE
+type	struct HSEMAPHORE__		struct HSEMAPHORE__ { int unused; }
+type	HSEMAPHORE		typedef struct HSEMAPHORE__ *HSEMAPHORE
+type	ENG_TIME_FIELDS,PENG_TIME_FIELDS		typedef struct _ENG_TIME_FIELDS { USHORT usYear; USHORT usMonth; USHORT usDay; USHORT usHour; USHORT usMinute; USHORT usSecond; USHORT usMilliseconds; USHORT usWeekday; } ENG_TIME_FIELDS, *PENG_TIME_FIELDS
+type	EMFINFO,PEMFINFO		typedef struct { DWORD nSize; HDC hdc; PBYTE pvEMF; PBYTE pvCurrentRecord; } EMFINFO, *PEMFINFO
+const	HGLYPH_INVALID	4294967295
+const	HFF_INVALID	0
+const	HFC_INVALID	0
+const	FD_ERROR	4294967295
+const	DDI_ERROR	4294967295
+const	FDM_TYPE_BM_SIDE_CONST	1
+const	FDM_TYPE_MAXEXT_EQUAL_BM_SIDE	2
+const	FDM_TYPE_CHAR_INC_EQUAL_BM_BASE	4
+const	FDM_TYPE_ZERO_BEARINGS	8
+const	FDM_TYPE_CONST_BEARINGS	16
+const	GS_UNICODE_HANDLES	1
+const	GS_8BIT_HANDLES	2
+const	GS_16BIT_HANDLES	4
+const	FM_VERSION_NUMBER	0
+const	FM_TYPE_LICENSED	2
+const	FM_READONLY_EMBED	4
+const	FM_EDITABLE_EMBED	8
+const	FM_NO_EMBEDDING	2
+const	FM_INFO_TECH_TRUETYPE	1
+const	FM_INFO_TECH_BITMAP	2
+const	FM_INFO_TECH_STROKE	4
+const	FM_INFO_TECH_OUTLINE_NOT_TRUETYPE	8
+const	FM_INFO_ARB_XFORMS	16
+const	FM_INFO_1BPP	32
+const	FM_INFO_4BPP	64
+const	FM_INFO_8BPP	128
+const	FM_INFO_16BPP	256
+const	FM_INFO_24BPP	512
+const	FM_INFO_32BPP	1024
+const	FM_INFO_INTEGER_WIDTH	2048
+const	FM_INFO_CONSTANT_WIDTH	4096
+const	FM_INFO_NOT_CONTIGUOUS	8192
+const	FM_INFO_TECH_MM	16384
+const	FM_INFO_RETURNS_OUTLINES	32768
+const	FM_INFO_RETURNS_STROKES	65536
+const	FM_INFO_RETURNS_BITMAPS	131072
+const	FM_INFO_DSIG	262144
+const	FM_INFO_RIGHT_HANDED	524288
+const	FM_INFO_INTEGRAL_SCALING	1048576
+const	FM_INFO_90DEGREE_ROTATIONS	2097152
+const	FM_INFO_OPTICALLY_FIXED_PITCH	4194304
+const	FM_INFO_DO_NOT_ENUMERATE	8388608
+const	FM_INFO_ISOTROPIC_SCALING_ONLY	16777216
+const	FM_INFO_ANISOTROPIC_SCALING_ONLY	33554432
+const	FM_INFO_TECH_CFF	67108864
+const	FM_INFO_FAMILY_EQUIV	134217728
+const	FM_INFO_DBCS_FIXED_PITCH	268435456
+const	FM_INFO_NONNEGATIVE_AC	536870912
+const	FM_INFO_IGNORE_TC_RA_ABLE	1073741824
+const	FM_INFO_TECH_TYPE1	2147483648
+const	MAXCHARSETS	16
+const	FM_PANOSE_CULTURE_LATIN	0
+const	FM_SEL_ITALIC	1
+const	FM_SEL_UNDERSCORE	2
+const	FM_SEL_NEGATIVE	4
+const	FM_SEL_OUTLINED	8
+const	FM_SEL_STRIKEOUT	16
+const	FM_SEL_BOLD	32
+const	FM_SEL_REGULAR	64
+const	FM_SEL_USE_TYPO_METRICS	128
+const	OPENGL_CMD	4352
+const	OPENGL_GETINFO	4353
+const	WNDOBJ_SETUP	4354
+const	DDI_DRIVER_VERSION_NT4	131072
+const	DDI_DRIVER_VERSION_SP3	131075
+const	DDI_DRIVER_VERSION_NT5	196608
+const	DDI_DRIVER_VERSION_NT5_01	196864
+const	DDI_DRIVER_VERSION_NT5_01_SP1	196865
+const	GDI_DRIVER_VERSION	16384
+const	INDEX_DrvEnablePDEV	0
+const	INDEX_DrvCompletePDEV	1
+const	INDEX_DrvDisablePDEV	2
+const	INDEX_DrvEnableSurface	3
+const	INDEX_DrvDisableSurface	4
+const	INDEX_DrvAssertMode	5
+const	INDEX_DrvOffset	6
+const	INDEX_DrvResetPDEV	7
+const	INDEX_DrvDisableDriver	8
+const	INDEX_DrvCreateDeviceBitmap	10
+const	INDEX_DrvDeleteDeviceBitmap	11
+const	INDEX_DrvRealizeBrush	12
+const	INDEX_DrvDitherColor	13
+const	INDEX_DrvStrokePath	14
+const	INDEX_DrvFillPath	15
+const	INDEX_DrvStrokeAndFillPath	16
+const	INDEX_DrvPaint	17
+const	INDEX_DrvBitBlt	18
+const	INDEX_DrvCopyBits	19
+const	INDEX_DrvStretchBlt	20
+const	INDEX_DrvSetPalette	22
+const	INDEX_DrvTextOut	23
+const	INDEX_DrvEscape	24
+const	INDEX_DrvDrawEscape	25
+const	INDEX_DrvQueryFont	26
+const	INDEX_DrvQueryFontTree	27
+const	INDEX_DrvQueryFontData	28
+const	INDEX_DrvSetPointerShape	29
+const	INDEX_DrvMovePointer	30
+const	INDEX_DrvLineTo	31
+const	INDEX_DrvSendPage	32
+const	INDEX_DrvStartPage	33
+const	INDEX_DrvEndDoc	34
+const	INDEX_DrvStartDoc	35
+const	INDEX_DrvGetGlyphMode	37
+const	INDEX_DrvSynchronize	38
+const	INDEX_DrvSaveScreenBits	40
+const	INDEX_DrvGetModes	41
+const	INDEX_DrvFree	42
+const	INDEX_DrvDestroyFont	43
+const	INDEX_DrvQueryFontCaps	44
+const	INDEX_DrvLoadFontFile	45
+const	INDEX_DrvUnloadFontFile	46
+const	INDEX_DrvFontManagement	47
+const	INDEX_DrvQueryTrueTypeTable	48
+const	INDEX_DrvQueryTrueTypeOutline	49
+const	INDEX_DrvGetTrueTypeFile	50
+const	INDEX_DrvQueryFontFile	51
+const	INDEX_DrvMovePanning	52
+const	INDEX_DrvQueryAdvanceWidths	53
+const	INDEX_DrvSetPixelFormat	54
+const	INDEX_DrvDescribePixelFormat	55
+const	INDEX_DrvSwapBuffers	56
+const	INDEX_DrvStartBanding	57
+const	INDEX_DrvNextBand	58
+const	INDEX_DrvGetDirectDrawInfo	59
+const	INDEX_DrvEnableDirectDraw	60
+const	INDEX_DrvDisableDirectDraw	61
+const	INDEX_DrvQuerySpoolType	62
+const	INDEX_DrvIcmCreateColorTransform	64
+const	INDEX_DrvIcmDeleteColorTransform	65
+const	INDEX_DrvIcmCheckBitmapBits	66
+const	INDEX_DrvIcmSetDeviceGammaRamp	67
+const	INDEX_DrvGradientFill	68
+const	INDEX_DrvStretchBltROP	69
+const	INDEX_DrvPlgBlt	70
+const	INDEX_DrvAlphaBlend	71
+const	INDEX_DrvSynthesizeFont	72
+const	INDEX_DrvGetSynthesizedFontFiles	73
+const	INDEX_DrvTransparentBlt	74
+const	INDEX_DrvQueryPerBandInfo	75
+const	INDEX_DrvQueryDeviceSupport	76
+const	INDEX_DrvReserved1	77
+const	INDEX_DrvReserved2	78
+const	INDEX_DrvReserved3	79
+const	INDEX_DrvReserved4	80
+const	INDEX_DrvReserved5	81
+const	INDEX_DrvReserved6	82
+const	INDEX_DrvReserved7	83
+const	INDEX_DrvReserved8	84
+const	INDEX_DrvDeriveSurface	85
+const	INDEX_DrvQueryGlyphAttrs	86
+const	INDEX_DrvNotify	87
+const	INDEX_DrvSynchronizeSurface	88
+const	INDEX_DrvResetDevice	89
+const	INDEX_DrvReserved9	90
+const	INDEX_DrvReserved10	91
+const	INDEX_DrvReserved11	92
+const	INDEX_DrvRenderHint	93
+const	INDEX_DrvCreateDeviceBitmapEx	94
+const	INDEX_DrvDeleteDeviceBitmapEx	95
+const	INDEX_DrvAssociateSharedSurface	96
+const	INDEX_DrvSynchronizeRedirectionBitmaps	97
+const	INDEX_DrvAccumulateD3DDirtyRect	98
+const	INDEX_DrvStartDxInterop	99
+const	INDEX_DrvEndDxInterop	100
+const	INDEX_DrvLockDisplayArea	101
+const	INDEX_DrvUnlockDisplayArea	102
+const	INDEX_DrvSurfaceComplete	103
+const	INDEX_LAST	104
+const	GCAPS_BEZIERS	1
+const	GCAPS_GEOMETRICWIDE	2
+const	GCAPS_ALTERNATEFILL	4
+const	GCAPS_WINDINGFILL	8
+const	GCAPS_HALFTONE	16
+const	GCAPS_COLOR_DITHER	32
+const	GCAPS_HORIZSTRIKE	64
+const	GCAPS_VERTSTRIKE	128
+const	GCAPS_OPAQUERECT	256
+const	GCAPS_VECTORFONT	512
+const	GCAPS_MONO_DITHER	1024
+const	GCAPS_ASYNCCHANGE	2048
+const	GCAPS_ASYNCMOVE	4096
+const	GCAPS_DONTJOURNAL	8192
+const	GCAPS_DIRECTDRAW	16384
+const	GCAPS_ARBRUSHOPAQUE	32768
+const	GCAPS_PANNING	65536
+const	GCAPS_HIGHRESTEXT	262144
+const	GCAPS_PALMANAGED	524288
+const	GCAPS_DITHERONREALIZE	2097152
+const	GCAPS_NO64BITMEMACCESS	4194304
+const	GCAPS_FORCEDITHER	8388608
+const	GCAPS_GRAY16	16777216
+const	GCAPS_ICM	33554432
+const	GCAPS_CMYKCOLOR	67108864
+const	GCAPS_LAYERED	134217728
+const	GCAPS_ARBRUSHTEXT	268435456
+const	GCAPS_SCREENPRECISION	536870912
+const	GCAPS_FONT_RASTERIZER	1073741824
+const	GCAPS_NUP	2147483648
+const	GCAPS2_JPEGSRC	1
+const	GCAPS2_xxxx	2
+const	GCAPS2_PNGSRC	8
+const	GCAPS2_CHANGEGAMMARAMP	16
+const	GCAPS2_ALPHACURSOR	32
+const	GCAPS2_SYNCFLUSH	64
+const	GCAPS2_SYNCTIMER	128
+const	GCAPS2_ICD_MULTIMON	256
+const	GCAPS2_MOUSETRAILS	512
+const	GCAPS2_RESERVED1	1024
+const	GCAPS2_REMOTEDRIVER	1024
+const	GCAPS2_EXCLUDELAYERED	2048
+const	GCAPS2_INCLUDEAPIBITMAPS	4096
+const	GCAPS2_SHOWHIDDENPOINTER	8192
+const	GCAPS2_CLEARTYPE	16384
+const	GCAPS2_ACC_DRIVER	32768
+const	GCAPS2_BITMAPEXREUSE	65536
+const	LA_GEOMETRIC	1
+const	LA_ALTERNATE	2
+const	LA_STARTGAP	4
+const	LA_STYLED	8
+const	JOIN_ROUND	0
+const	JOIN_BEVEL	1
+const	JOIN_MITER	2
+const	ENDCAP_ROUND	0
+const	ENDCAP_SQUARE	1
+const	ENDCAP_BUTT	2
+const	PRIMARY_ORDER_ABC	0
+const	PRIMARY_ORDER_ACB	1
+const	PRIMARY_ORDER_BAC	2
+const	PRIMARY_ORDER_BCA	3
+const	PRIMARY_ORDER_CBA	4
+const	PRIMARY_ORDER_CAB	5
+const	HT_PATSIZE_2x2	0
+const	HT_PATSIZE_2x2_M	1
+const	HT_PATSIZE_4x4	2
+const	HT_PATSIZE_4x4_M	3
+const	HT_PATSIZE_6x6	4
+const	HT_PATSIZE_6x6_M	5
+const	HT_PATSIZE_8x8	6
+const	HT_PATSIZE_8x8_M	7
+const	HT_PATSIZE_10x10	8
+const	HT_PATSIZE_10x10_M	9
+const	HT_PATSIZE_12x12	10
+const	HT_PATSIZE_12x12_M	11
+const	HT_PATSIZE_14x14	12
+const	HT_PATSIZE_14x14_M	13
+const	HT_PATSIZE_16x16	14
+const	HT_PATSIZE_16x16_M	15
+const	HT_PATSIZE_SUPERCELL	16
+const	HT_PATSIZE_SUPERCELL_M	17
+const	HT_PATSIZE_USER	18
+const	HT_PATSIZE_MAX_INDEX	18
+const	HT_PATSIZE_DEFAULT	17
+const	HT_USERPAT_CX_MIN	4
+const	HT_USERPAT_CX_MAX	256
+const	HT_USERPAT_CY_MIN	4
+const	HT_USERPAT_CY_MAX	256
+const	HT_FORMAT_1BPP	0
+const	HT_FORMAT_4BPP	2
+const	HT_FORMAT_4BPP_IRGB	3
+const	HT_FORMAT_8BPP	4
+const	HT_FORMAT_16BPP	5
+const	HT_FORMAT_24BPP	6
+const	HT_FORMAT_32BPP	7
+const	WINDDI_MAX_BROADCAST_CONTEXT	64
+const	HT_FLAG_SQUARE_DEVICE_PEL	1
+const	HT_FLAG_HAS_BLACK_DYE	2
+const	HT_FLAG_ADDITIVE_PRIMS	4
+const	HT_FLAG_USE_8BPP_BITMASK	8
+const	HT_FLAG_INK_HIGH_ABSORPTION	16
+const	HT_FLAG_INK_ABSORPTION_INDICES	96
+const	HT_FLAG_DO_DEVCLR_XFORM	128
+const	HT_FLAG_OUTPUT_CMY	256
+const	HT_FLAG_PRINT_DRAFT_MODE	512
+const	HT_FLAG_INVERT_8BPP_BITMASK_IDX	1024
+const	HT_FLAG_8BPP_CMY332_MASK	4278190080
+const	HT_FLAG_INK_ABSORPTION_IDX0	0
+const	HT_FLAG_INK_ABSORPTION_IDX1	32
+const	HT_FLAG_INK_ABSORPTION_IDX2	64
+const	HT_FLAG_INK_ABSORPTION_IDX3	96
+const	HT_FLAG_HIGHEST_INK_ABSORPTION	112
+const	HT_FLAG_HIGHER_INK_ABSORPTION	80
+const	HT_FLAG_HIGH_INK_ABSORPTION	48
+const	HT_FLAG_NORMAL_INK_ABSORPTION	0
+const	HT_FLAG_LOW_INK_ABSORPTION	32
+const	HT_FLAG_LOWER_INK_ABSORPTION	64
+const	HT_FLAG_LOWEST_INK_ABSORPTION	96
+const	HT_BITMASKPALRGB	809650002
+const	PPC_DEFAULT	0
+const	PPC_UNDEFINED	1
+const	PPC_RGB_ORDER_VERTICAL_STRIPES	2
+const	PPC_BGR_ORDER_VERTICAL_STRIPES	3
+const	PPC_RGB_ORDER_HORIZONTAL_STRIPES	4
+const	PPC_BGR_ORDER_HORIZONTAL_STRIPES	5
+const	PPG_DEFAULT	0
+const	PPG_SRGB	1
+const	BR_DEVICE_ICM	1
+const	BR_HOST_ICM	2
+const	BR_CMYKCOLOR	4
+const	BR_ORIGCOLOR	8
+const	FO_TYPE_RASTER	1
+const	FO_TYPE_DEVICE	2
+const	FO_TYPE_TRUETYPE	4
+const	FO_SIM_BOLD	8192
+const	FO_SIM_ITALIC	16384
+const	FO_EM_HEIGHT	32768
+const	FO_GRAY16	65536
+const	FO_NOGRAY16	131072
+const	FO_NOHINTS	262144
+const	FO_NO_CHOICE	524288
+const	FO_CFF	1048576
+const	FO_POSTSCRIPT	2097152
+const	FO_MULTIPLEMASTER	4194304
+const	FO_VERT_FACE	8388608
+const	FO_DBCS_FONT	16777216
+const	FO_NOCLEARTYPE	33554432
+const	FO_CLEARTYPE_X	268435456
+const	FO_CLEARTYPE_Y	536870912
+const	FO_CLEARTYPENATURAL_X	1073741824
+const	DC_TRIVIAL	0
+const	DC_RECT	1
+const	DC_COMPLEX	3
+const	FC_RECT	1
+const	FC_RECT4	2
+const	FC_COMPLEX	3
+const	TC_RECTANGLES	0
+const	TC_PATHOBJ	2
+const	OC_BANK_CLIP	1
+const	CT_RECTANGLES	0
+const	CD_RIGHTDOWN	0
+const	CD_LEFTDOWN	1
+const	CD_RIGHTUP	2
+const	CD_LEFTUP	3
+const	CD_ANY	4
+const	CD_LEFTWARDS	1
+const	CD_UPWARDS	2
+const	FO_HGLYPHS	0
+const	FO_GLYPHBITS	1
+const	FO_PATHOBJ	2
+const	FD_NEGATIVE_FONT	1
+const	FO_DEVICE_FONT	1
+const	FO_OUTLINE_CAPABLE	2
+const	SO_FLAG_DEFAULT_PLACEMENT	1
+const	SO_HORIZONTAL	2
+const	SO_VERTICAL	4
+const	SO_REVERSED	8
+const	SO_ZERO_BEARINGS	16
+const	SO_CHAR_INC_EQUAL_BM_BASE	32
+const	SO_MAXEXT_EQUAL_BM_SIDE	64
+const	SO_DO_NOT_SUBSTITUTE_DEVICE_FONT	128
+const	SO_GLYPHINDEX_TEXTOUT	256
+const	SO_ESC_NOT_ORIENT	512
+const	SO_DXDY	1024
+const	SO_CHARACTER_EXTRA	2048
+const	SO_BREAK_EXTRA	4096
+const	FO_ATTR_MODE_ROTATE	1
+const	PAL_INDEXED	1
+const	PAL_BITFIELDS	2
+const	PAL_RGB	4
+const	PAL_BGR	8
+const	PAL_CMYK	16
+const	PO_BEZIERS	1
+const	PO_ELLIPSE	2
+const	PO_ALL_INTEGERS	4
+const	PO_ENUM_AS_INTEGERS	8
+const	PO_WIDENED	16
+const	PD_BEGINSUBPATH	1
+const	PD_ENDSUBPATH	2
+const	PD_RESETSTYLE	4
+const	PD_CLOSEFIGURE	8
+const	PD_BEZIERS	16
+const	PD_ALL	31
+const	SGI_EXTRASPACE	0
+const	STYPE_BITMAP	0
+const	STYPE_DEVBITMAP	3
+const	BMF_1BPP	1
+const	BMF_4BPP	2
+const	BMF_8BPP	3
+const	BMF_16BPP	4
+const	BMF_24BPP	5
+const	BMF_32BPP	6
+const	BMF_4RLE	7
+const	BMF_8RLE	8
+const	BMF_JPEG	9
+const	BMF_PNG	10
+const	BMF_TOPDOWN	1
+const	BMF_NOZEROINIT	2
+const	BMF_DONTCACHE	4
+const	BMF_USERMEM	8
+const	BMF_KMSECTION	16
+const	BMF_NOTSYSMEM	32
+const	BMF_WINDOW_BLT	64
+const	BMF_UMPDMEM	128
+const	BMF_TEMP_ALPHA	256
+const	BMF_ACC_NOTIFY	32768
+const	BMF_RMT_ENTER	16384
+const	BMF_RESERVED	15872
+const	GX_IDENTITY	0
+const	GX_OFFSET	1
+const	GX_SCALE	2
+const	GX_GENERAL	3
+const	XF_LTOL	0
+const	XF_INV_LTOL	1
+const	XF_LTOFX	2
+const	XF_INV_FXTOL	3
+const	XO_TRIVIAL	1
+const	XO_TABLE	2
+const	XO_TO_MONO	4
+const	XO_FROM_CMYK	8
+const	XO_DEVICE_ICM	16
+const	XO_HOST_ICM	32
+const	XO_SRCPALETTE	1
+const	XO_DESTPALETTE	2
+const	XO_DESTDCPALETTE	3
+const	XO_SRCBITFIELDS	4
+const	XO_DESTBITFIELDS	5
+const	HOOK_BITBLT	1
+const	HOOK_STRETCHBLT	2
+const	HOOK_PLGBLT	4
+const	HOOK_TEXTOUT	8
+const	HOOK_PAINT	16
+const	HOOK_STROKEPATH	32
+const	HOOK_FILLPATH	64
+const	HOOK_STROKEANDFILLPATH	128
+const	HOOK_LINETO	256
+const	HOOK_COPYBITS	1024
+const	HOOK_MOVEPANNING	2048
+const	HOOK_SYNCHRONIZE	4096
+const	HOOK_STRETCHBLTROP	8192
+const	HOOK_SYNCHRONIZEACCESS	16384
+const	HOOK_TRANSPARENTBLT	32768
+const	HOOK_ALPHABLEND	65536
+const	HOOK_GRADIENTFILL	131072
+const	HOOK_FLAGS	243183
+const	MS_NOTSYSTEMMEMORY	1
+const	MS_SHAREDACCESS	2
+const	MS_CDDDEVICEBITMAP	4
+const	MS_REUSEDDEVICEBITMAP	8
+const	DRVQUERY_USERMODE	1
+const	HS_DDI_MAX	6
+const	DRD_SUCCESS	0
+const	DRD_ERROR	1
+const	SS_SAVE	0
+const	SS_RESTORE	1
+const	SS_FREE	2
+const	CDBEX_REDIRECTION	1
+const	CDBEX_DXINTEROP	2
+const	CDBEX_NTSHAREDSURFACEHANDLE	4
+const	CDBEX_CROSSADAPTER	8
+const	CDBEX_REUSE	16
+const	WINDDI_MAXSETPALETTECOLORS	256
+const	WINDDI_MAXSETPALETTECOLORINDEX	255
+const	DM_DEFAULT	1
+const	DM_MONOCHROME	2
+const	DCR_SOLID	0
+const	DCR_DRIVER	1
+const	DCR_HALFTONE	2
+const	RB_DITHERCOLOR	2147483648
+const	QFT_LIGATURES	1
+const	QFT_KERNPAIRS	2
+const	QFT_GLYPHSET	3
+const	QFD_GLYPHANDBITMAP	1
+const	QFD_GLYPHANDOUTLINE	2
+const	QFD_MAXEXTENTS	3
+const	QFD_TT_GLYPHANDBITMAP	4
+const	QFD_TT_GRAY1_BITMAP	5
+const	QFD_TT_GRAY2_BITMAP	6
+const	QFD_TT_GRAY4_BITMAP	8
+const	QFD_TT_GRAY8_BITMAP	9
+const	QFD_TT_MONO_BITMAP	5
+const	QC_OUTLINES	1
+const	QC_1BIT	2
+const	QC_4BIT	4
+const	QC_FONTDRIVERCAPS	7
+const	FF_SIGNATURE_VERIFIED	1
+const	FF_IGNORED_SIGNATURE	2
+const	QAW_GETWIDTHS	0
+const	QAW_GETEASYWIDTHS	1
+const	TTO_METRICS_ONLY	1
+const	TTO_QUBICS	2
+const	TTO_UNHINTED	4
+const	QFF_DESCRIPTION	1
+const	QFF_NUMFACES	2
+const	FP_ALTERNATEMODE	1
+const	FP_WINDINGMODE	2
+const	SPS_ERROR	0
+const	SPS_DECLINE	1
+const	SPS_ACCEPT_NOEXCLUDE	2
+const	SPS_ACCEPT_EXCLUDE	3
+const	SPS_ACCEPT_SYNCHRONOUS	4
+const	SPS_CHANGE	1
+const	SPS_ASYNCCHANGE	2
+const	SPS_ANIMATESTART	4
+const	SPS_ANIMATEUPDATE	8
+const	SPS_ALPHA	16
+const	SPS_RESERVED	32
+const	SPS_RESERVED1	64
+const	SPS_FLAGSMASK	255
+const	SPS_LENGTHMASK	3840
+const	SPS_FREQMASK	1044480
+const	ED_ABORTDOC	1
+const	IGRF_RGB_256BYTES	0
+const	IGRF_RGB_256WORDS	1
+const	QDS_CHECKJPEGFORMAT	0
+const	QDS_CHECKPNGFORMAT	1
+const	DSS_TIMER_EVENT	1
+const	DSS_FLUSH_EVENT	2
+const	DSS_RESERVED	4
+const	DSS_RESERVED1	8
+const	DSS_RESERVED2	16
+const	DN_ACCELERATION_LEVEL	1
+const	DN_DEVICE_ORIGIN	2
+const	DN_SLEEP_MODE	3
+const	DN_DRAWING_BEGIN	4
+const	DN_ASSOCIATE_WINDOW	5
+const	DN_COMPOSITION_CHANGED	6
+const	DN_DRAWING_BEGIN_APIBITMAP	7
+const	DN_SURFOBJ_DESTRUCTION	8
+const	WOC_RGN_CLIENT_DELTA	1
+const	WOC_RGN_CLIENT	2
+const	WOC_RGN_SURFACE_DELTA	4
+const	WOC_RGN_SURFACE	8
+const	WOC_CHANGED	16
+const	WOC_DELETE	32
+const	WOC_DRAWN	64
+const	WOC_SPRITE_OVERLAP	128
+const	WOC_SPRITE_NO_OVERLAP	256
+const	WOC_RGN_SPRITE	512
+const	WO_RGN_CLIENT_DELTA	1
+const	WO_RGN_CLIENT	2
+const	WO_RGN_SURFACE_DELTA	4
+const	WO_RGN_SURFACE	8
+const	WO_RGN_UPDATE_ALL	16
+const	WO_RGN_WINDOW	32
+const	WO_DRAW_NOTIFY	64
+const	WO_SPRITE_NOTIFY	128
+const	WO_RGN_DESKTOP_COORD	256
+const	WO_RGN_SPRITE	512
+const	EHN_RESTORED	0
+const	EHN_ERROR	1
+const	ECS_TEARDOWN	1
+const	ECS_REDRAW	2
+const	DEVHTADJF_COLOR_DEVICE	1
+const	DEVHTADJF_ADDITIVE_DEVICE	2
+const	FL_ZERO_MEMORY	1
+const	FL_NONPAGED_MEMORY	2
+const	FL_NON_SESSION	4
+const	QSA_MMX	256
+const	QSA_SSE	8192
+const	QSA_3DNOW	16384
+const	QSA_SSE1	8192
+const	QSA_SSE2	65536
+const	QSA_SSE3	524288
+const	ENG_FNT_CACHE_READ_FAULT	1
+const	ENG_FNT_CACHE_WRITE_FAULT	2
+const	DRH_APIBITMAP	1
+const	EngProcessorFeature	1
+const	EngNumberOfProcessors	2
+const	EngOptimumAvailableUserMemory	3
+const	EngOptimumAvailableSystemMemory	4
+const	QDA_RESERVED	0
+const	QDA_ACCELERATION_LEVEL	1

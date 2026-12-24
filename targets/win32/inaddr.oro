@@ -1,0 +1,7 @@
+// inaddr.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/inaddr.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/inaddr {
+    use windows/minwindef
+    pub set IN_ADDR = record { S_un ∈ minwindef.ULONG }
+    repr IN_ADDR c(S_un)
+}

@@ -1,0 +1,79 @@
+// clfs.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/clfs.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/clfs {
+    use windows/minwindef
+    use windows/winnt
+    pub set CLFS_CONTAINER_ID = 0..2^32-1
+    pub set CLFS_LOG_ARCHIVE_MODE = -2^31..2^31-1
+    pub set CLFS_SCAN_MODE = 0..2^8-1
+    pub set CLS_LSN = record { Internal ∈ winnt.ULONGLONG }
+    repr CLS_LSN c(Internal)
+    pub fn LsnEqual(plsn1 ∈ CLS_LSN, plsn2 ∈ CLS_LSN) (r ∈ winnt.BOOLEAN) { host expr call LsnEqual(&plsn1, &plsn2) stdcall lib "clfsw32" }
+    pub fn LsnLess(plsn1 ∈ CLS_LSN, plsn2 ∈ CLS_LSN) (r ∈ winnt.BOOLEAN) { host expr call LsnLess(&plsn1, &plsn2) stdcall lib "clfsw32" }
+    pub fn LsnGreater(plsn1 ∈ CLS_LSN, plsn2 ∈ CLS_LSN) (r ∈ winnt.BOOLEAN) { host expr call LsnGreater(&plsn1, &plsn2) stdcall lib "clfsw32" }
+    pub fn LsnNull(plsn ∈ CLS_LSN) (r ∈ winnt.BOOLEAN) { host expr call LsnNull(&plsn) stdcall lib "clfsw32" }
+    pub fn LsnContainer(plsn ∈ CLS_LSN) (r ∈ CLFS_CONTAINER_ID) { host expr call LsnContainer(&plsn) stdcall lib "clfsw32" }
+    pub fn LsnBlockOffset(plsn ∈ CLS_LSN) (r ∈ minwindef.ULONG) { host expr call LsnBlockOffset(&plsn) stdcall lib "clfsw32" }
+    pub fn LsnRecordSequence(plsn ∈ CLS_LSN) (r ∈ minwindef.ULONG) { host expr call LsnRecordSequence(&plsn) stdcall lib "clfsw32" }
+    pub fn LsnInvalid(plsn ∈ CLS_LSN) (r ∈ winnt.BOOLEAN) { host expr call LsnInvalid(&plsn) stdcall lib "clfsw32" }
+    pub FILE_ATTRIBUTE_DEDICATED = 256
+    pub CLFS_FLAG_NO_FLAGS = 0
+    pub CLFS_FLAG_FORCE_APPEND = 1
+    pub CLFS_FLAG_FORCE_FLUSH = 2
+    pub CLFS_FLAG_USE_RESERVATION = 4
+    pub CLFS_FLAG_REENTRANT_FILE_SYSTEM = 8
+    pub CLFS_FLAG_NON_REENTRANT_FILTER = 16
+    pub CLFS_FLAG_REENTRANT_FILTER = 32
+    pub CLFS_FLAG_IGNORE_SHARE_ACCESS = 64
+    pub CLFS_FLAG_READ_IN_PROGRESS = 128
+    pub CLFS_FLAG_MINIFILTER_LEVEL = 256
+    pub CLFS_FLAG_HIDDEN_SYSTEM_LOG = 512
+    pub CLFS_MARSHALLING_FLAG_NONE = 0
+    pub CLFS_MARSHALLING_FLAG_DISABLE_BUFF_INIT = 1
+    pub CLFS_FLAG_FILTER_INTERMEDIATE_LEVEL = 16
+    pub CLFS_FLAG_FILTER_TOP_LEVEL = 32
+    pub ClfsNullRecord = 0
+    pub ClfsDataRecord = 1
+    pub ClfsRestartRecord = 2
+    pub ClfsClientRecord = 3
+    pub ClsContainerInitializing = 1
+    pub ClsContainerInactive = 2
+    pub ClsContainerActive = 4
+    pub ClsContainerActivePendingDelete = 8
+    pub ClsContainerPendingArchive = 16
+    pub ClsContainerPendingArchiveAndDelete = 32
+    pub ClfsContainerInitializing = 1
+    pub ClfsContainerInactive = 2
+    pub ClfsContainerActive = 4
+    pub ClfsContainerActivePendingDelete = 8
+    pub ClfsContainerPendingArchive = 16
+    pub ClfsContainerPendingArchiveAndDelete = 32
+    pub CLFS_MAX_CONTAINER_INFO = 256
+    pub CLFS_SCAN_INIT = 1
+    pub CLFS_SCAN_FORWARD = 2
+    pub CLFS_SCAN_BACKWARD = 4
+    pub CLFS_SCAN_CLOSE = 8
+    pub CLFS_SCAN_INITIALIZED = 16
+    pub CLFS_SCAN_BUFFERED = 32
+    pub ClsContextNone = 0
+    pub ClsContextUndoNext = 1
+    pub ClsContextPrevious = 2
+    pub ClsContextForward = 3
+    pub ClfsContextNone = 0
+    pub ClfsContextUndoNext = 1
+    pub ClfsContextPrevious = 2
+    pub ClfsContextForward = 3
+    pub ClfsLogBasicInformation = 0
+    pub ClfsLogBasicInformationPhysical = 1
+    pub ClfsLogPhysicalNameInformation = 2
+    pub ClfsLogStreamIdentifierInformation = 3
+    pub ClfsLogSystemMarkingInformation = 4
+    pub ClfsLogPhysicalLsnInformation = 5
+    pub ClsIoStatsDefault = 0
+    pub ClsIoStatsMax = 65535
+    pub ClfsIoStatsDefault = 0
+    pub ClfsIoStatsMax = 65535
+    pub ClfsLogArchiveEnabled = 1
+    pub ClfsLogArchiveDisabled = 2
+}
+// left out, it answers a struct by value: LsnCreate, LsnIncrement

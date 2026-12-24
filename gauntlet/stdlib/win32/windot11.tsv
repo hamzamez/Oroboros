@@ -1,0 +1,6 @@
+type	DOT11_MAC_ADDRESS		typedef UCHAR DOT11_MAC_ADDRESS[6]
+type	PDOT11_MAC_ADDRESS		typedef DOT11_MAC_ADDRESS *PDOT11_MAC_ADDRESS
+type	DOT11_BSSID_LIST,PDOT11_BSSID_LIST		typedef struct DOT11_BSSID_LIST { NDIS_OBJECT_HEADER Header; ULONG uNumOfEntries; ULONG uTotalNumOfEntries; DOT11_MAC_ADDRESS BSSIDs[1]; } DOT11_BSSID_LIST, *PDOT11_BSSID_LIST
+type	DOT11_HESSID		typedef UCHAR DOT11_HESSID[6]
+type	PDOT11_HESSID		typedef DOT11_HESSID *PDOT11_HESSID
+type	DOT11_PHY_TYPE,PDOT11_PHY_TYPE		typedef enum _DOT11_PHY_TYPE { dot11_phy_type_unknown = 0, dot11_phy_type_any = dot11_phy_type_unknown, dot11_phy_type_fhss = 1, dot11_phy_type_dsss = 2, dot11_phy_type_irbaseband = 3, dot11_phy_type_ofdm = 4, dot11_phy_type_hrdsss = 5, dot11_phy_type_erp = 6, dot11_phy_type_ht = 7, dot11_phy_type_vht = 8, dot11_phy_type_dmg = 9, dot11_phy_type_he = 10, dot11_phy_type_eht = 11, dot11_phy_type_uhr = 12, dot11_phy_type_IHV_start = 0x80000000, dot11_phy_type_IHV_end = 0xffffffff } DOT11_PHY_TYPE, *PDOT11_PHY_TYPE

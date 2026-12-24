@@ -1,0 +1,20 @@
+# A function several DLLs have, and the one Microsoft's page for it names: `DLL over DLL …`. What is in several and has no line here is left out of the draft.
+cfgmgr32 over setupapi
+dbghelp over imagehlp
+secur32 over sspicli security schannel
+bcrypt over ncrypt
+netapi32 over samcli logoncli srvcli wkscli dfscli netutils schedcli
+bluetoothapis over bthprops.cpl
+mf over mfcore
+d3d10 over d3d10_1
+advapi32 over wmi wer cryptbase
+ntdsapi over dsparse
+lz32 over kernel32
+d3dcsx over d3dcsxd
+ole32 over iprop
+msdelta over dpx
+wintrust over crypt32
+kernel32 over vertdll ntdll
+ws2_32 over wsock32
+jscript9 over chakra
+mspatcha over mspatchc

@@ -1,0 +1,101 @@
+// joystickapi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/joystickapi.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/joystickapi {
+    use windows/basetsd
+    use windows/minwindef
+    use windows/mmsyscom
+    use windows/windef
+    pub set JOYINFO = record { wXpos ∈ minwindef.UINT, wYpos ∈ minwindef.UINT, wZpos ∈ minwindef.UINT, wButtons ∈ minwindef.UINT }
+    repr JOYINFO c(wXpos, wYpos, wZpos, wButtons) pack(1)
+    pub set JOYINFOEX = record { dwSize ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD, dwXpos ∈ minwindef.DWORD, dwYpos ∈ minwindef.DWORD, dwZpos ∈ minwindef.DWORD, dwRpos ∈ minwindef.DWORD, dwUpos ∈ minwindef.DWORD, dwVpos ∈ minwindef.DWORD, dwButtons ∈ minwindef.DWORD, dwButtonNumber ∈ minwindef.DWORD, dwPOV ∈ minwindef.DWORD, dwReserved1 ∈ minwindef.DWORD, dwReserved2 ∈ minwindef.DWORD }
+    repr JOYINFOEX c(dwSize, dwFlags, dwXpos, dwYpos, dwZpos, dwRpos, dwUpos, dwVpos, dwButtons, dwButtonNumber, dwPOV, dwReserved1, dwReserved2) pack(1)
+    pub fn joyGetPosEx(uJoyID ∈ minwindef.UINT) (pji ∈ JOYINFOEX, r ∈ mmsyscom.MMRESULT) { host expr call joyGetPosEx(uJoyID, &pji) stdcall lib "winmm" }
+    pub fn joyGetNumDevs() (r ∈ minwindef.UINT) { host expr call joyGetNumDevs stdcall lib "winmm" }
+    pub fn joyGetDevCapsA(uJoyID ∈ basetsd.UINT_PTR, pjc ∈ Array(0..255) inout) (r ∈ mmsyscom.MMRESULT) where len(pjc) <= 2^32-1 { host expr call joyGetDevCapsA(uJoyID, pjc, len(pjc)) stdcall lib "winmm" }
+    pub fn joyGetPos(uJoyID ∈ minwindef.UINT) (pji ∈ JOYINFO, r ∈ mmsyscom.MMRESULT) { host expr call joyGetPos(uJoyID, &pji) stdcall lib "winmm" }
+    pub fn joyGetThreshold(uJoyID ∈ minwindef.UINT) (puThreshold ∈ minwindef.UINT, r ∈ mmsyscom.MMRESULT) { host expr call joyGetThreshold(uJoyID, &puThreshold) stdcall lib "winmm" }
+    pub fn joyReleaseCapture(uJoyID ∈ minwindef.UINT) (r ∈ mmsyscom.MMRESULT) { host expr call joyReleaseCapture stdcall lib "winmm" }
+    pub fn joySetCapture(hwnd ∈ windef.HWND, uJoyID ∈ minwindef.UINT, uPeriod ∈ minwindef.UINT, fChanged ∈ minwindef.BOOL) (r ∈ mmsyscom.MMRESULT) { host expr call joySetCapture stdcall lib "winmm" }
+    pub fn joySetThreshold(uJoyID ∈ minwindef.UINT, uThreshold ∈ minwindef.UINT) (r ∈ mmsyscom.MMRESULT) { host expr call joySetThreshold stdcall lib "winmm" }
+    pub fn joyConfigChanged(dwFlags ∈ minwindef.DWORD) (r ∈ mmsyscom.MMRESULT) { host expr call joyConfigChanged stdcall lib "winmm" }
+    pub JOYERR_NOERROR = 0
+    pub JOYERR_PARMS = 165
+    pub JOYERR_NOCANDO = 166
+    pub JOYERR_UNPLUGGED = 167
+    pub JOY_BUTTON1 = 1
+    pub JOY_BUTTON2 = 2
+    pub JOY_BUTTON3 = 4
+    pub JOY_BUTTON4 = 8
+    pub JOY_BUTTON1CHG = 256
+    pub JOY_BUTTON2CHG = 512
+    pub JOY_BUTTON3CHG = 1024
+    pub JOY_BUTTON4CHG = 2048
+    pub JOY_BUTTON5 = 16
+    pub JOY_BUTTON6 = 32
+    pub JOY_BUTTON7 = 64
+    pub JOY_BUTTON8 = 128
+    pub JOY_BUTTON9 = 256
+    pub JOY_BUTTON10 = 512
+    pub JOY_BUTTON11 = 1024
+    pub JOY_BUTTON12 = 2048
+    pub JOY_BUTTON13 = 4096
+    pub JOY_BUTTON14 = 8192
+    pub JOY_BUTTON15 = 16384
+    pub JOY_BUTTON16 = 32768
+    pub JOY_BUTTON17 = 65536
+    pub JOY_BUTTON18 = 131072
+    pub JOY_BUTTON19 = 262144
+    pub JOY_BUTTON20 = 524288
+    pub JOY_BUTTON21 = 1048576
+    pub JOY_BUTTON22 = 2097152
+    pub JOY_BUTTON23 = 4194304
+    pub JOY_BUTTON24 = 8388608
+    pub JOY_BUTTON25 = 16777216
+    pub JOY_BUTTON26 = 33554432
+    pub JOY_BUTTON27 = 67108864
+    pub JOY_BUTTON28 = 134217728
+    pub JOY_BUTTON29 = 268435456
+    pub JOY_BUTTON30 = 536870912
+    pub JOY_BUTTON31 = 1073741824
+    pub JOY_BUTTON32 = 2147483648
+    pub JOY_POVCENTERED = 65535
+    pub JOY_POVFORWARD = 0
+    pub JOY_POVRIGHT = 9000
+    pub JOY_POVBACKWARD = 18000
+    pub JOY_POVLEFT = 27000
+    pub JOY_RETURNX = 1
+    pub JOY_RETURNY = 2
+    pub JOY_RETURNZ = 4
+    pub JOY_RETURNR = 8
+    pub JOY_RETURNU = 16
+    pub JOY_RETURNV = 32
+    pub JOY_RETURNPOV = 64
+    pub JOY_RETURNBUTTONS = 128
+    pub JOY_RETURNRAWDATA = 256
+    pub JOY_RETURNPOVCTS = 512
+    pub JOY_RETURNCENTERED = 1024
+    pub JOY_USEDEADZONE = 2048
+    pub JOY_RETURNALL = 255
+    pub JOY_CAL_READALWAYS = 65536
+    pub JOY_CAL_READXYONLY = 131072
+    pub JOY_CAL_READ3 = 262144
+    pub JOY_CAL_READ4 = 524288
+    pub JOY_CAL_READXONLY = 1048576
+    pub JOY_CAL_READYONLY = 2097152
+    pub JOY_CAL_READ5 = 4194304
+    pub JOY_CAL_READ6 = 8388608
+    pub JOY_CAL_READZONLY = 16777216
+    pub JOY_CAL_READRONLY = 33554432
+    pub JOY_CAL_READUONLY = 67108864
+    pub JOY_CAL_READVONLY = 134217728
+    pub JOYSTICKID1 = 0
+    pub JOYSTICKID2 = 1
+    pub JOYCAPS_HASZ = 1
+    pub JOYCAPS_HASR = 2
+    pub JOYCAPS_HASU = 4
+    pub JOYCAPS_HASV = 8
+    pub JOYCAPS_HASPOV = 16
+    pub JOYCAPS_POV4DIR = 32
+    pub JOYCAPS_POVCTS = 64
+}
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): joyGetDevCapsW

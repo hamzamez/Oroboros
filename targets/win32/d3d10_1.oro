@@ -1,0 +1,37 @@
+// d3d10_1.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/d3d10_1.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/d3d10_1 {
+    use windows/d3d10misc
+    use windows/dxgi
+    use windows/minwindef
+    use windows/winnt
+    pub set D3D10_FEATURE_LEVEL1 = -2^31..2^31-1
+    pub fn D3D10CreateDevice1(pAdapter ∈ Option(ptr), DriverType ∈ d3d10misc.D3D10_DRIVER_TYPE, Software ∈ minwindef.HMODULE, Flags ∈ minwindef.UINT, HardwareLevel ∈ D3D10_FEATURE_LEVEL1, SDKVersion ∈ minwindef.UINT, ppDevice ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call D3D10CreateDevice1 stdcall lib "d3d10_1" }
+    pub fn D3D10CreateDeviceAndSwapChain1(pAdapter ∈ Option(ptr), DriverType ∈ d3d10misc.D3D10_DRIVER_TYPE, Software ∈ minwindef.HMODULE, Flags ∈ minwindef.UINT, HardwareLevel ∈ D3D10_FEATURE_LEVEL1, SDKVersion ∈ minwindef.UINT, pSwapChainDesc ∈ Option(ptr), ppSwapChain ∈ Option(ptr), ppDevice ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call D3D10CreateDeviceAndSwapChain1 stdcall lib "d3d10_1" }
+    pub fn D3D10CreateDeviceAndSwapChain1_pSwapChainDesc(pAdapter ∈ Option(ptr), DriverType ∈ d3d10misc.D3D10_DRIVER_TYPE, Software ∈ minwindef.HMODULE, Flags ∈ minwindef.UINT, HardwareLevel ∈ D3D10_FEATURE_LEVEL1, SDKVersion ∈ minwindef.UINT, pSwapChainDesc ∈ dxgi.DXGI_SWAP_CHAIN_DESC, ppSwapChain ∈ Option(ptr), ppDevice ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call D3D10CreateDeviceAndSwapChain1(pAdapter, DriverType, Software, Flags, HardwareLevel, SDKVersion, &pSwapChainDesc, ppSwapChain, ppDevice) stdcall lib "d3d10_1" }
+    pub D3D10_1_DEFAULT_SAMPLE_MASK = 4294967295
+    pub D3D10_1_GS_INPUT_REGISTER_COUNT = 32
+    pub D3D10_1_IA_VERTEX_INPUT_STRUCTURE_ELEMENTS_COMPONENTS = 128
+    pub D3D10_1_PS_OUTPUT_MASK_REGISTER_COMPONENTS = 1
+    pub D3D10_1_PS_OUTPUT_MASK_REGISTER_COMPONENT_BIT_COUNT = 32
+    pub D3D10_1_PS_OUTPUT_MASK_REGISTER_COUNT = 1
+    pub D3D10_1_SHADER_MAJOR_VERSION = 4
+    pub D3D10_1_SHADER_MINOR_VERSION = 1
+    pub D3D10_1_SO_BUFFER_MAX_STRIDE_IN_BYTES = 2048
+    pub D3D10_1_SO_BUFFER_MAX_WRITE_WINDOW_IN_BYTES = 256
+    pub D3D10_1_SO_BUFFER_SLOT_COUNT = 4
+    pub D3D10_1_SO_MULTIPLE_BUFFER_ELEMENTS_PER_BUFFER = 1
+    pub D3D10_1_SO_SINGLE_BUFFER_COMPONENT_LIMIT = 64
+    pub D3D10_1_STANDARD_VERTEX_ELEMENT_COUNT = 32
+    pub D3D10_1_SUBPIXEL_FRACTIONAL_BIT_COUNT = 8
+    pub D3D10_1_VS_INPUT_REGISTER_COUNT = 32
+    pub D3D10_1_VS_OUTPUT_REGISTER_COUNT = 32
+    pub D3D10_1_SDK_VERSION = 32
+    pub D3D10_FEATURE_LEVEL_10_0 = 40960
+    pub D3D10_FEATURE_LEVEL_10_1 = 41216
+    pub D3D10_FEATURE_LEVEL_9_1 = 37120
+    pub D3D10_FEATURE_LEVEL_9_2 = 37376
+    pub D3D10_FEATURE_LEVEL_9_3 = 37632
+    pub D3D10_STANDARD_MULTISAMPLE_PATTERN = -1
+    pub D3D10_CENTER_MULTISAMPLE_PATTERN = -2
+}

@@ -1,0 +1,6 @@
+// propapi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/propapi.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/propapi {
+    use windows/minwindef
+    pub fn StgPropertyLengthAsVariant(pProp ∈ Array(0..255), CodePage ∈ minwindef.USHORT, bReserved ∈ minwindef.BYTE) (r ∈ minwindef.ULONG) where len(pProp) <= 2^32-1 && bReserved == 0 ensure pProp' == pProp { host expr call StgPropertyLengthAsVariant(pProp, len(pProp), CodePage, bReserved) stdcall lib "ole32" }
+}

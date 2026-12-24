@@ -1,0 +1,180 @@
+fn	PdhGetDllVersion	dll=pdh x86=4	PDH_STATUS __stdcall PdhGetDllVersion(_Out_opt_ LPDWORD lpdwVersion)
+fn	PdhOpenQueryW	dll=pdh x86=12	PDH_STATUS __stdcall PdhOpenQueryW(_In_opt_ LPCWSTR szDataSource, _In_ DWORD_PTR dwUserData, _Out_ PDH_HQUERY *phQuery)
+fn	PdhOpenQueryA	dll=pdh x86=12	PDH_STATUS __stdcall PdhOpenQueryA(_In_opt_ LPCSTR szDataSource, _In_ DWORD_PTR dwUserData, _Out_ PDH_HQUERY *phQuery)
+fn	PdhAddCounterW	dll=pdh x86=16	PDH_STATUS __stdcall PdhAddCounterW(_In_ PDH_HQUERY hQuery, _In_ LPCWSTR szFullCounterPath, _In_ DWORD_PTR dwUserData, _Out_ PDH_HCOUNTER *phCounter)
+fn	PdhAddCounterA	dll=pdh x86=16	PDH_STATUS __stdcall PdhAddCounterA(_In_ PDH_HQUERY hQuery, _In_ LPCSTR szFullCounterPath, _In_ DWORD_PTR dwUserData, _Out_ PDH_HCOUNTER *phCounter)
+fn	PdhAddEnglishCounterW	dll=pdh x86=16	PDH_STATUS __stdcall PdhAddEnglishCounterW(_In_ PDH_HQUERY hQuery, _In_ LPCWSTR szFullCounterPath, _In_ DWORD_PTR dwUserData, _Out_ PDH_HCOUNTER *phCounter)
+fn	PdhAddEnglishCounterA	dll=pdh x86=16	PDH_STATUS __stdcall PdhAddEnglishCounterA(_In_ PDH_HQUERY hQuery, _In_ LPCSTR szFullCounterPath, _In_ DWORD_PTR dwUserData, _Out_ PDH_HCOUNTER *phCounter)
+fn	PdhCollectQueryDataWithTime	dll=pdh x86=8	PDH_STATUS __stdcall PdhCollectQueryDataWithTime(_Inout_ PDH_HQUERY hQuery, _Out_ LONGLONG *pllTimeStamp)
+fn	PdhValidatePathExW	dll=pdh x86=8	PDH_STATUS __stdcall PdhValidatePathExW(_In_opt_ PDH_HLOG hDataSource, _In_ LPCWSTR szFullPathBuffer)
+fn	PdhValidatePathExA	dll=pdh x86=8	PDH_STATUS __stdcall PdhValidatePathExA(_In_opt_ PDH_HLOG hDataSource, _In_ LPCSTR szFullPathBuffer)
+fn	PdhRemoveCounter	dll=pdh x86=4	PDH_STATUS __stdcall PdhRemoveCounter(_In_ PDH_HCOUNTER hCounter)
+fn	PdhCollectQueryData	dll=pdh x86=4	PDH_STATUS __stdcall PdhCollectQueryData(_Inout_ PDH_HQUERY hQuery)
+fn	PdhCloseQuery	dll=pdh x86=4	PDH_STATUS __stdcall PdhCloseQuery(_Inout_ PDH_HQUERY hQuery)
+fn	PdhGetFormattedCounterValue	dll=pdh x86=16	PDH_STATUS __stdcall PdhGetFormattedCounterValue(_In_ PDH_HCOUNTER hCounter, _In_ DWORD dwFormat, _Out_opt_ LPDWORD lpdwType, _Out_ PPDH_FMT_COUNTERVALUE pValue)
+fn	PdhGetFormattedCounterArrayA	dll=pdh x86=20	_Success_(return == 0L) PDH_STATUS __stdcall PdhGetFormattedCounterArrayA(_In_ PDH_HCOUNTER hCounter, _In_ DWORD dwFormat, _Inout_ LPDWORD lpdwBufferSize, _Out_ LPDWORD lpdwItemCount, _Out_writes_bytes_opt_(*lpdwBufferSize) PPDH_FMT_COUNTERVALUE_ITEM_A ItemBuffer)
+fn	PdhGetFormattedCounterArrayW	dll=pdh x86=20	_Success_(return == 0L) PDH_STATUS __stdcall PdhGetFormattedCounterArrayW(_In_ PDH_HCOUNTER hCounter, _In_ DWORD dwFormat, _Inout_ LPDWORD lpdwBufferSize, _Out_ LPDWORD lpdwItemCount, _Out_writes_bytes_opt_(*lpdwBufferSize) PPDH_FMT_COUNTERVALUE_ITEM_W ItemBuffer)
+fn	PdhGetRawCounterValue	dll=pdh x86=12	PDH_STATUS __stdcall PdhGetRawCounterValue(_In_ PDH_HCOUNTER hCounter, _Out_opt_ LPDWORD lpdwType, _Out_ PPDH_RAW_COUNTER pValue)
+fn	PdhGetRawCounterArrayA	dll=pdh x86=16	_Success_(return == 0L) PDH_STATUS __stdcall PdhGetRawCounterArrayA(_In_ PDH_HCOUNTER hCounter, _Inout_ LPDWORD lpdwBufferSize, _Out_ LPDWORD lpdwItemCount, _Out_writes_bytes_opt_(*lpdwBufferSize) PPDH_RAW_COUNTER_ITEM_A ItemBuffer)
+fn	PdhGetRawCounterArrayW	dll=pdh x86=16	_Success_(return == 0L) PDH_STATUS __stdcall PdhGetRawCounterArrayW(_In_ PDH_HCOUNTER hCounter, _Inout_ LPDWORD lpdwBufferSize, _Out_ LPDWORD lpdwItemCount, _Out_writes_bytes_opt_(*lpdwBufferSize) PPDH_RAW_COUNTER_ITEM_W ItemBuffer)
+fn	PdhCalculateCounterFromRawValue	dll=pdh x86=20	PDH_STATUS __stdcall PdhCalculateCounterFromRawValue(_In_ PDH_HCOUNTER hCounter, _In_ DWORD dwFormat, _In_ PPDH_RAW_COUNTER rawValue1, _In_ PPDH_RAW_COUNTER rawValue2, _Out_ PPDH_FMT_COUNTERVALUE fmtValue)
+fn	PdhComputeCounterStatistics	dll=pdh x86=24	PDH_STATUS __stdcall PdhComputeCounterStatistics(_In_ PDH_HCOUNTER hCounter, _In_ DWORD dwFormat, _In_ DWORD dwFirstEntry, _In_ DWORD dwNumEntries, _In_ PPDH_RAW_COUNTER lpRawValueArray, _Out_ PPDH_STATISTICS data)
+fn	PdhGetCounterInfoW	dll=pdh x86=16	_Success_(return == 0L) PDH_STATUS __stdcall PdhGetCounterInfoW(_In_ PDH_HCOUNTER hCounter, _In_ BOOLEAN bRetrieveExplainText, _Inout_ LPDWORD pdwBufferSize, _Out_writes_bytes_opt_(*pdwBufferSize) PPDH_COUNTER_INFO_W lpBuffer)
+fn	PdhGetCounterInfoA	dll=pdh x86=16	_Success_(return == 0L) PDH_STATUS __stdcall PdhGetCounterInfoA(_In_ PDH_HCOUNTER hCounter, _In_ BOOLEAN bRetrieveExplainText, _Inout_ LPDWORD pdwBufferSize, _Out_writes_bytes_opt_(*pdwBufferSize) PPDH_COUNTER_INFO_A lpBuffer)
+fn	PdhSetCounterScaleFactor	dll=pdh x86=8	PDH_STATUS __stdcall PdhSetCounterScaleFactor(_Inout_ PDH_HCOUNTER hCounter, _In_ LONG lFactor)
+fn	PdhConnectMachineW	dll=pdh x86=4	PDH_STATUS __stdcall PdhConnectMachineW(_In_opt_ LPCWSTR szMachineName)
+fn	PdhConnectMachineA	dll=pdh x86=4	PDH_STATUS __stdcall PdhConnectMachineA(_In_opt_ LPCSTR szMachineName)
+fn	PdhEnumMachinesW	dll=pdh x86=12	PDH_STATUS __stdcall PdhEnumMachinesW(_In_opt_ LPCWSTR szDataSource, _Out_writes_opt_(*pcchBufferSize) PZZWSTR mszMachineList, _Inout_ LPDWORD pcchBufferSize)
+fn	PdhEnumMachinesA	dll=pdh x86=12	PDH_STATUS __stdcall PdhEnumMachinesA(_In_opt_ LPCSTR szDataSource, _Out_writes_opt_(*pcchBufferSize) PZZSTR mszMachineList, _Inout_ LPDWORD pcchBufferSize)
+fn	PdhEnumObjectsW	dll=pdh x86=24	PDH_STATUS __stdcall PdhEnumObjectsW(_In_opt_ LPCWSTR szDataSource, _In_opt_ LPCWSTR szMachineName, _Out_writes_opt_(*pcchBufferSize) PZZWSTR mszObjectList, _Inout_ LPDWORD pcchBufferSize, _In_ DWORD dwDetailLevel, _In_ BOOL bRefresh)
+fn	PdhEnumObjectsA	dll=pdh x86=24	PDH_STATUS __stdcall PdhEnumObjectsA(_In_opt_ LPCSTR szDataSource, _In_opt_ LPCSTR szMachineName, _Out_writes_opt_(*pcchBufferSize) PZZSTR mszObjectList, _Inout_ LPDWORD pcchBufferSize, _In_ DWORD dwDetailLevel, _In_ BOOL bRefresh)
+fn	PdhEnumObjectItemsW	dll=pdh x86=36	PDH_STATUS __stdcall PdhEnumObjectItemsW(_In_opt_ LPCWSTR szDataSource, _In_opt_ LPCWSTR szMachineName, _In_ LPCWSTR szObjectName, _Out_writes_opt_(*pcchCounterListLength) PZZWSTR mszCounterList, _Inout_ LPDWORD pcchCounterListLength, _Out_writes_opt_(*pcchInstanceListLength) PZZWSTR mszInstanceList, _Inout_ LPDWORD pcchInstanceListLength, _In_ DWORD dwDetailLevel, _In_ DWORD dwFlags)
+fn	PdhEnumObjectItemsA	dll=pdh x86=36	PDH_STATUS __stdcall PdhEnumObjectItemsA(_In_opt_ LPCSTR szDataSource, _In_opt_ LPCSTR szMachineName, _In_ LPCSTR szObjectName, _Out_writes_opt_(*pcchCounterListLength) PZZSTR mszCounterList, _Inout_ LPDWORD pcchCounterListLength, _Out_writes_opt_(*pcchInstanceListLength) PZZSTR mszInstanceList, _Inout_ LPDWORD pcchInstanceListLength, _In_ DWORD dwDetailLevel, _In_ DWORD dwFlags)
+fn	PdhMakeCounterPathW	dll=pdh x86=16	PDH_STATUS __stdcall PdhMakeCounterPathW(_In_ PPDH_COUNTER_PATH_ELEMENTS_W pCounterPathElements, _Out_writes_opt_(*pcchBufferSize) LPWSTR szFullPathBuffer, _Inout_ LPDWORD pcchBufferSize, _In_ DWORD dwFlags)
+fn	PdhMakeCounterPathA	dll=pdh x86=16	PDH_STATUS __stdcall PdhMakeCounterPathA(_In_ PPDH_COUNTER_PATH_ELEMENTS_A pCounterPathElements, _Out_writes_opt_(*pcchBufferSize) LPSTR szFullPathBuffer, _Inout_ LPDWORD pcchBufferSize, _In_ DWORD dwFlags)
+fn	PdhParseCounterPathW	dll=pdh x86=16	_Success_(return == 0L) PDH_STATUS __stdcall PdhParseCounterPathW(_In_ LPCWSTR szFullPathBuffer, _Out_writes_bytes_opt_(*pdwBufferSize) PPDH_COUNTER_PATH_ELEMENTS_W pCounterPathElements, _Inout_ LPDWORD pdwBufferSize, _In_ DWORD dwFlags)
+fn	PdhParseCounterPathA	dll=pdh x86=16	_Success_(return == 0L) PDH_STATUS __stdcall PdhParseCounterPathA(_In_ LPCSTR szFullPathBuffer, _Out_writes_bytes_opt_(*pdwBufferSize) PPDH_COUNTER_PATH_ELEMENTS_A pCounterPathElements, _Inout_ LPDWORD pdwBufferSize, _In_ DWORD dwFlags)
+fn	PdhParseInstanceNameW	dll=pdh x86=24	PDH_STATUS __stdcall PdhParseInstanceNameW(_In_ LPCWSTR szInstanceString, _Out_writes_opt_(*pcchInstanceNameLength) LPWSTR szInstanceName, _Inout_ LPDWORD pcchInstanceNameLength, _Out_writes_opt_(*pcchParentNameLength) LPWSTR szParentName, _Inout_ LPDWORD pcchParentNameLength, _Out_ LPDWORD lpIndex)
+fn	PdhParseInstanceNameA	dll=pdh x86=24	PDH_STATUS __stdcall PdhParseInstanceNameA(_In_ LPCSTR szInstanceString, _Out_writes_opt_(*pcchInstanceNameLength) LPSTR szInstanceName, _Inout_ LPDWORD pcchInstanceNameLength, _Out_writes_opt_(*pcchParentNameLength) LPSTR szParentName, _Inout_ LPDWORD pcchParentNameLength, _Out_ LPDWORD lpIndex)
+fn	PdhValidatePathW	dll=pdh x86=4	PDH_STATUS __stdcall PdhValidatePathW(_In_ LPCWSTR szFullPathBuffer)
+fn	PdhValidatePathA	dll=pdh x86=4	PDH_STATUS __stdcall PdhValidatePathA(_In_ LPCSTR szFullPathBuffer)
+fn	PdhGetDefaultPerfObjectW	dll=pdh x86=16	PDH_STATUS __stdcall PdhGetDefaultPerfObjectW(_In_opt_ LPCWSTR szDataSource, _In_opt_ LPCWSTR szMachineName, _Out_writes_opt_(*pcchBufferSize) LPWSTR szDefaultObjectName, _Inout_ LPDWORD pcchBufferSize)
+fn	PdhGetDefaultPerfObjectA	dll=pdh x86=16	PDH_STATUS __stdcall PdhGetDefaultPerfObjectA(_In_opt_ LPCSTR szDataSource, _In_opt_ LPCSTR szMachineName, _Out_writes_opt_(*pcchBufferSize) LPSTR szDefaultObjectName, _Inout_ LPDWORD pcchBufferSize)
+fn	PdhGetDefaultPerfCounterW	dll=pdh x86=20	PDH_STATUS __stdcall PdhGetDefaultPerfCounterW(_In_opt_ LPCWSTR szDataSource, _In_opt_ LPCWSTR szMachineName, _In_ LPCWSTR szObjectName, _Out_writes_opt_(*pcchBufferSize) LPWSTR szDefaultCounterName, _Inout_ LPDWORD pcchBufferSize)
+fn	PdhGetDefaultPerfCounterA	dll=pdh x86=20	PDH_STATUS __stdcall PdhGetDefaultPerfCounterA(_In_opt_ LPCSTR szDataSource, _In_opt_ LPCSTR szMachineName, _In_ LPCSTR szObjectName, _Out_writes_opt_(*pcchBufferSize) LPSTR szDefaultCounterName, _Inout_ LPDWORD pcchBufferSize)
+fn	PdhBrowseCountersW	dll=pdh x86=4	PDH_STATUS __stdcall PdhBrowseCountersW(_In_ PPDH_BROWSE_DLG_CONFIG_W pBrowseDlgData)
+fn	PdhBrowseCountersA	dll=pdh x86=4	PDH_STATUS __stdcall PdhBrowseCountersA(_In_ PPDH_BROWSE_DLG_CONFIG_A pBrowseDlgData)
+fn	PdhExpandCounterPathW	dll=pdh x86=12	PDH_STATUS __stdcall PdhExpandCounterPathW(_In_ LPCWSTR szWildCardPath, _Out_writes_opt_(*pcchPathListLength) PZZWSTR mszExpandedPathList, _Inout_ LPDWORD pcchPathListLength)
+fn	PdhExpandCounterPathA	dll=pdh x86=12	PDH_STATUS __stdcall PdhExpandCounterPathA(_In_ LPCSTR szWildCardPath, _Out_writes_opt_(*pcchPathListLength) PZZSTR mszExpandedPathList, _Inout_ LPDWORD pcchPathListLength)
+fn	PdhLookupPerfNameByIndexW	dll=pdh x86=16	PDH_STATUS __stdcall PdhLookupPerfNameByIndexW(_In_opt_ LPCWSTR szMachineName, _In_ DWORD dwNameIndex, _Out_writes_opt_(*pcchNameBufferSize) LPWSTR szNameBuffer, _Inout_ LPDWORD pcchNameBufferSize)
+fn	PdhLookupPerfNameByIndexA	dll=pdh x86=16	PDH_STATUS __stdcall PdhLookupPerfNameByIndexA(_In_opt_ LPCSTR szMachineName, _In_ DWORD dwNameIndex, _Out_writes_opt_(*pcchNameBufferSize) LPSTR szNameBuffer, _Inout_ LPDWORD pcchNameBufferSize)
+fn	PdhLookupPerfIndexByNameW	dll=pdh x86=12	PDH_STATUS __stdcall PdhLookupPerfIndexByNameW(_In_opt_ LPCWSTR szMachineName, _In_ LPCWSTR szNameBuffer, _Out_ LPDWORD pdwIndex)
+fn	PdhLookupPerfIndexByNameA	dll=pdh x86=12	PDH_STATUS __stdcall PdhLookupPerfIndexByNameA(_In_opt_ LPCSTR szMachineName, _In_ LPCSTR szNameBuffer, _Out_ LPDWORD pdwIndex)
+fn	PdhExpandWildCardPathA	dll=pdh x86=20	PDH_STATUS __stdcall PdhExpandWildCardPathA(_In_opt_ LPCSTR szDataSource, _In_ LPCSTR szWildCardPath, _Out_writes_opt_(*pcchPathListLength) PZZSTR mszExpandedPathList, _Inout_ LPDWORD pcchPathListLength, _In_ DWORD dwFlags)
+fn	PdhExpandWildCardPathW	dll=pdh x86=20	PDH_STATUS __stdcall PdhExpandWildCardPathW(_In_opt_ LPCWSTR szDataSource, _In_ LPCWSTR szWildCardPath, _Out_writes_opt_(*pcchPathListLength) PZZWSTR mszExpandedPathList, _Inout_ LPDWORD pcchPathListLength, _In_ DWORD dwFlags)
+fn	PdhOpenLogW	dll=pdh x86=28	PDH_STATUS __stdcall PdhOpenLogW(_In_ LPCWSTR szLogFileName, _In_ DWORD dwAccessFlags, _Inout_ LPDWORD lpdwLogType, _In_opt_ PDH_HQUERY hQuery, _In_ DWORD dwMaxSize, _In_opt_ LPCWSTR szUserCaption, _Out_ PDH_HLOG *phLog)
+fn	PdhOpenLogA	dll=pdh x86=28	PDH_STATUS __stdcall PdhOpenLogA(_In_ LPCSTR szLogFileName, _In_ DWORD dwAccessFlags, _Inout_ LPDWORD lpdwLogType, _In_opt_ PDH_HQUERY hQuery, _In_ DWORD dwMaxSize, _In_opt_ LPCSTR szUserCaption, _Out_ PDH_HLOG *phLog)
+fn	PdhUpdateLogW	dll=pdh x86=8	PDH_STATUS __stdcall PdhUpdateLogW(_In_ PDH_HLOG hLog, _In_opt_ LPCWSTR szUserString)
+fn	PdhUpdateLogA	dll=pdh x86=8	PDH_STATUS __stdcall PdhUpdateLogA(_In_ PDH_HLOG hLog, _In_opt_ LPCSTR szUserString)
+fn	PdhUpdateLogFileCatalog	dll=pdh x86=4	PDH_STATUS __stdcall PdhUpdateLogFileCatalog(_In_ PDH_HLOG hLog)
+fn	PdhGetLogFileSize	dll=pdh x86=8	PDH_STATUS __stdcall PdhGetLogFileSize(_In_ PDH_HLOG hLog, _Out_ LONGLONG *llSize)
+fn	PdhCloseLog	dll=pdh x86=8	PDH_STATUS __stdcall PdhCloseLog(_In_ PDH_HLOG hLog, _In_ DWORD dwFlags)
+fn	PdhSelectDataSourceW	dll=pdh x86=16	PDH_STATUS __stdcall PdhSelectDataSourceW(_In_ HWND hWndOwner, _In_ DWORD dwFlags, _Inout_updates_(*pcchBufferLength) LPWSTR szDataSource, _Inout_ LPDWORD pcchBufferLength)
+fn	PdhSelectDataSourceA	dll=pdh x86=16	PDH_STATUS __stdcall PdhSelectDataSourceA(_In_ HWND hWndOwner, _In_ DWORD dwFlags, _Inout_updates_(*pcchBufferLength) LPSTR szDataSource, _Inout_ LPDWORD pcchBufferLength)
+fn	PdhIsRealTimeQuery	dll=pdh x86=4	BOOL __stdcall PdhIsRealTimeQuery(_In_ PDH_HQUERY hQuery)
+fn	PdhSetQueryTimeRange	dll=pdh x86=8	PDH_STATUS __stdcall PdhSetQueryTimeRange(_In_ PDH_HQUERY hQuery, _In_ PPDH_TIME_INFO pInfo)
+fn	PdhGetDataSourceTimeRangeW	dll=pdh x86=16	_Success_(return == 0L) PDH_STATUS __stdcall PdhGetDataSourceTimeRangeW(_In_opt_ LPCWSTR szDataSource, _Out_ LPDWORD pdwNumEntries, _Out_writes_bytes_(*pdwBufferSize) PPDH_TIME_INFO pInfo, _Inout_ LPDWORD pdwBufferSize)
+fn	PdhGetDataSourceTimeRangeA	dll=pdh x86=16	_Success_(return == 0L) PDH_STATUS __stdcall PdhGetDataSourceTimeRangeA(_In_opt_ LPCSTR szDataSource, _Out_ LPDWORD pdwNumEntries, _Out_writes_bytes_(*pdwBufferSize) PPDH_TIME_INFO pInfo, _Inout_ LPDWORD pdwBufferSize)
+fn	PdhCollectQueryDataEx	dll=pdh x86=12	PDH_STATUS __stdcall PdhCollectQueryDataEx(_In_ PDH_HQUERY hQuery, _In_ DWORD dwIntervalTime, _In_ HANDLE hNewDataEvent)
+fn	PdhFormatFromRawValue	dll=pdh x86=24	PDH_STATUS __stdcall PdhFormatFromRawValue(_In_ DWORD dwCounterType, _In_ DWORD dwFormat, _In_opt_ LONGLONG *pTimeBase, _In_ PPDH_RAW_COUNTER pRawValue1, _In_ PPDH_RAW_COUNTER pRawValue2, _Out_ PPDH_FMT_COUNTERVALUE pFmtValue)
+fn	PdhGetCounterTimeBase	dll=pdh x86=8	PDH_STATUS __stdcall PdhGetCounterTimeBase(_In_ PDH_HCOUNTER hCounter, _Out_ LONGLONG *pTimeBase)
+fn	PdhReadRawLogRecord	dll=pdh x86=20	_Success_(return == 0L) PDH_STATUS __stdcall PdhReadRawLogRecord(_In_ PDH_HLOG hLog, _In_ FILETIME ftRecord, _Out_writes_bytes_opt_(*pdwBufferLength) PPDH_RAW_LOG_RECORD pRawLogRecord, _Inout_ LPDWORD pdwBufferLength)
+fn	PdhSetDefaultRealTimeDataSource	dll=pdh x86=4	PDH_STATUS __stdcall PdhSetDefaultRealTimeDataSource(_In_ DWORD dwDataSourceId)
+fn	PdhBindInputDataSourceW	dll=pdh x86=8	PDH_STATUS __stdcall PdhBindInputDataSourceW(_Out_ PDH_HLOG *phDataSource, _In_opt_ LPCWSTR LogFileNameList)
+fn	PdhBindInputDataSourceA	dll=pdh x86=8	PDH_STATUS __stdcall PdhBindInputDataSourceA(_Out_ PDH_HLOG *phDataSource, _In_opt_ LPCSTR LogFileNameList)
+fn	PdhOpenQueryH	dll=pdh x86=12	PDH_STATUS __stdcall PdhOpenQueryH(_In_opt_ PDH_HLOG hDataSource, _In_ DWORD_PTR dwUserData, _Out_ PDH_HQUERY *phQuery)
+fn	PdhEnumMachinesHW	dll=pdh x86=12	PDH_STATUS __stdcall PdhEnumMachinesHW(_In_opt_ PDH_HLOG hDataSource, _Out_writes_opt_(*pcchBufferSize) PZZWSTR mszMachineList, _Inout_ LPDWORD pcchBufferSize)
+fn	PdhEnumMachinesHA	dll=pdh x86=12	PDH_STATUS __stdcall PdhEnumMachinesHA(_In_opt_ PDH_HLOG hDataSource, _Out_writes_opt_(*pcchBufferSize) PZZSTR mszMachineList, _Inout_ LPDWORD pcchBufferSize)
+fn	PdhEnumObjectsHW	dll=pdh x86=24	PDH_STATUS __stdcall PdhEnumObjectsHW(_In_opt_ PDH_HLOG hDataSource, _In_opt_ LPCWSTR szMachineName, _Out_writes_opt_(*pcchBufferSize) PZZWSTR mszObjectList, _Inout_ LPDWORD pcchBufferSize, _In_ DWORD dwDetailLevel, _In_ BOOL bRefresh)
+fn	PdhEnumObjectsHA	dll=pdh x86=24	PDH_STATUS __stdcall PdhEnumObjectsHA(_In_opt_ PDH_HLOG hDataSource, _In_opt_ LPCSTR szMachineName, _Out_writes_opt_(*pcchBufferSize) PZZSTR mszObjectList, _Inout_ LPDWORD pcchBufferSize, _In_ DWORD dwDetailLevel, _In_ BOOL bRefresh)
+fn	PdhEnumObjectItemsHW	dll=pdh x86=36	PDH_STATUS __stdcall PdhEnumObjectItemsHW(_In_opt_ PDH_HLOG hDataSource, _In_opt_ LPCWSTR szMachineName, _In_ LPCWSTR szObjectName, _Out_writes_opt_(*pcchCounterListLength) PZZWSTR mszCounterList, _Inout_ LPDWORD pcchCounterListLength, _Out_writes_opt_(*pcchInstanceListLength) PZZWSTR mszInstanceList, _Inout_ LPDWORD pcchInstanceListLength, _In_ DWORD dwDetailLevel, _In_ DWORD dwFlags)
+fn	PdhEnumObjectItemsHA	dll=pdh x86=36	PDH_STATUS __stdcall PdhEnumObjectItemsHA(_In_opt_ PDH_HLOG hDataSource, _In_opt_ LPCSTR szMachineName, _In_ LPCSTR szObjectName, _Out_writes_opt_(*pcchCounterListLength) PZZSTR mszCounterList, _Inout_ LPDWORD pcchCounterListLength, _Out_writes_opt_(*pcchInstanceListLength) PZZSTR mszInstanceList, _Inout_ LPDWORD pcchInstanceListLength, _In_ DWORD dwDetailLevel, _In_ DWORD dwFlags)
+fn	PdhExpandWildCardPathHW	dll=pdh x86=20	PDH_STATUS __stdcall PdhExpandWildCardPathHW(_In_opt_ PDH_HLOG hDataSource, _In_ LPCWSTR szWildCardPath, _Out_writes_opt_(*pcchPathListLength) PZZWSTR mszExpandedPathList, _Inout_ LPDWORD pcchPathListLength, _In_ DWORD dwFlags)
+fn	PdhExpandWildCardPathHA	dll=pdh x86=20	PDH_STATUS __stdcall PdhExpandWildCardPathHA(_In_opt_ PDH_HLOG hDataSource, _In_ LPCSTR szWildCardPath, _Out_writes_opt_(*pcchPathListLength) PZZSTR mszExpandedPathList, _Inout_ LPDWORD pcchPathListLength, _In_ DWORD dwFlags)
+fn	PdhGetDataSourceTimeRangeH	dll=pdh x86=16	_Success_(return == 0L) PDH_STATUS __stdcall PdhGetDataSourceTimeRangeH(_Inout_opt_ PDH_HLOG hDataSource, _Out_ LPDWORD pdwNumEntries, _Out_writes_bytes_(*pdwBufferSize) PPDH_TIME_INFO pInfo, _Inout_ LPDWORD pdwBufferSize)
+fn	PdhGetDefaultPerfObjectHW	dll=pdh x86=16	PDH_STATUS __stdcall PdhGetDefaultPerfObjectHW(_In_opt_ PDH_HLOG hDataSource, _In_opt_ LPCWSTR szMachineName, _Out_writes_opt_(*pcchBufferSize) LPWSTR szDefaultObjectName, _Inout_ LPDWORD pcchBufferSize)
+fn	PdhGetDefaultPerfObjectHA	dll=pdh x86=16	PDH_STATUS __stdcall PdhGetDefaultPerfObjectHA(_In_opt_ PDH_HLOG hDataSource, _In_opt_ LPCSTR szMachineName, _Out_writes_opt_(*pcchBufferSize) LPSTR szDefaultObjectName, _Inout_ LPDWORD pcchBufferSize)
+fn	PdhGetDefaultPerfCounterHW	dll=pdh x86=20	PDH_STATUS __stdcall PdhGetDefaultPerfCounterHW(_In_opt_ PDH_HLOG hDataSource, _In_opt_ LPCWSTR szMachineName, _In_ LPCWSTR szObjectName, _Out_writes_opt_(*pcchBufferSize) LPWSTR szDefaultCounterName, _Inout_ LPDWORD pcchBufferSize)
+fn	PdhGetDefaultPerfCounterHA	dll=pdh x86=20	PDH_STATUS __stdcall PdhGetDefaultPerfCounterHA(_In_opt_ PDH_HLOG hDataSource, _In_opt_ LPCSTR szMachineName, _In_ LPCSTR szObjectName, _Out_writes_opt_(*pcchBufferSize) LPSTR szDefaultCounterName, _Inout_ LPDWORD pcchBufferSize)
+fn	PdhBrowseCountersHW	dll=pdh x86=4	PDH_STATUS __stdcall PdhBrowseCountersHW(_In_ PPDH_BROWSE_DLG_CONFIG_HW pBrowseDlgData)
+fn	PdhBrowseCountersHA	dll=pdh x86=4	PDH_STATUS __stdcall PdhBrowseCountersHA(_In_ PPDH_BROWSE_DLG_CONFIG_HA pBrowseDlgData)
+fn	PdhVerifySQLDBW	dll=pdh x86=4	PDH_STATUS __stdcall PdhVerifySQLDBW(_In_ LPCWSTR szDataSource)
+fn	PdhVerifySQLDBA	dll=pdh x86=4	PDH_STATUS __stdcall PdhVerifySQLDBA(_In_ LPCSTR szDataSource)
+fn	PdhCreateSQLTablesW	dll=pdh x86=4	PDH_STATUS __stdcall PdhCreateSQLTablesW(_In_ LPCWSTR szDataSource)
+fn	PdhCreateSQLTablesA	dll=pdh x86=4	PDH_STATUS __stdcall PdhCreateSQLTablesA(_In_ LPCSTR szDataSource)
+fn	PdhEnumLogSetNamesW	dll=pdh x86=12	PDH_STATUS __stdcall PdhEnumLogSetNamesW(_In_ LPCWSTR szDataSource, _Out_writes_opt_(*pcchBufferLength) PZZWSTR mszDataSetNameList, _Inout_ LPDWORD pcchBufferLength)
+fn	PdhEnumLogSetNamesA	dll=pdh x86=12	PDH_STATUS __stdcall PdhEnumLogSetNamesA(_In_ LPCSTR szDataSource, _Out_writes_opt_(*pcchBufferLength) PZZSTR mszDataSetNameList, _Inout_ LPDWORD pcchBufferLength)
+fn	PdhGetLogSetGUID	dll=pdh x86=12	PDH_STATUS __stdcall PdhGetLogSetGUID(_In_ PDH_HLOG hLog, _Out_opt_ GUID *pGuid, _Out_opt_ int *pRunId)
+fn	PdhSetLogSetRunID	dll=pdh x86=8	PDH_STATUS __stdcall PdhSetLogSetRunID(_Inout_ PDH_HLOG hLog, _In_ int RunId)
+type	PDH_STATUS		typedef LONG PDH_STATUS
+type	PDH_HCOUNTER		typedef HANDLE PDH_HCOUNTER
+type	PDH_HQUERY		typedef HANDLE PDH_HQUERY
+type	PDH_HLOG		typedef HANDLE PDH_HLOG
+type	PDH_RAW_COUNTER,PPDH_RAW_COUNTER		typedef struct _PDH_RAW_COUNTER { volatile DWORD CStatus; FILETIME TimeStamp; LONGLONG FirstValue; LONGLONG SecondValue; DWORD MultiCount; } PDH_RAW_COUNTER, *PPDH_RAW_COUNTER
+type	PDH_RAW_COUNTER_ITEM_A,PPDH_RAW_COUNTER_ITEM_A		typedef struct _PDH_RAW_COUNTER_ITEM_A { LPSTR szName; PDH_RAW_COUNTER RawValue; } PDH_RAW_COUNTER_ITEM_A, *PPDH_RAW_COUNTER_ITEM_A
+type	PDH_RAW_COUNTER_ITEM_W,PPDH_RAW_COUNTER_ITEM_W		typedef struct _PDH_RAW_COUNTER_ITEM_W { LPWSTR szName; PDH_RAW_COUNTER RawValue; } PDH_RAW_COUNTER_ITEM_W, *PPDH_RAW_COUNTER_ITEM_W
+type	PDH_FMT_COUNTERVALUE,PPDH_FMT_COUNTERVALUE		typedef struct _PDH_FMT_COUNTERVALUE { DWORD CStatus; union { LONG longValue; double doubleValue; LONGLONG largeValue; LPCSTR AnsiStringValue; LPCWSTR WideStringValue; }; } PDH_FMT_COUNTERVALUE, *PPDH_FMT_COUNTERVALUE
+type	PDH_FMT_COUNTERVALUE_ITEM_A,PPDH_FMT_COUNTERVALUE_ITEM_A		typedef struct _PDH_FMT_COUNTERVALUE_ITEM_A { LPSTR szName; PDH_FMT_COUNTERVALUE FmtValue; } PDH_FMT_COUNTERVALUE_ITEM_A, *PPDH_FMT_COUNTERVALUE_ITEM_A
+type	PDH_FMT_COUNTERVALUE_ITEM_W,PPDH_FMT_COUNTERVALUE_ITEM_W		typedef struct _PDH_FMT_COUNTERVALUE_ITEM_W { LPWSTR szName; PDH_FMT_COUNTERVALUE FmtValue; } PDH_FMT_COUNTERVALUE_ITEM_W, *PPDH_FMT_COUNTERVALUE_ITEM_W
+type	PDH_STATISTICS,PPDH_STATISTICS		typedef struct _PDH_STATISTICS { DWORD dwFormat; DWORD count; PDH_FMT_COUNTERVALUE min; PDH_FMT_COUNTERVALUE max; PDH_FMT_COUNTERVALUE mean; } PDH_STATISTICS, *PPDH_STATISTICS
+type	PDH_COUNTER_PATH_ELEMENTS_A,PPDH_COUNTER_PATH_ELEMENTS_A		typedef struct _PDH_COUNTER_PATH_ELEMENTS_A { LPSTR szMachineName; LPSTR szObjectName; LPSTR szInstanceName; LPSTR szParentInstance; DWORD dwInstanceIndex; LPSTR szCounterName; } PDH_COUNTER_PATH_ELEMENTS_A, *PPDH_COUNTER_PATH_ELEMENTS_A
+type	PDH_COUNTER_PATH_ELEMENTS_W,PPDH_COUNTER_PATH_ELEMENTS_W		typedef struct _PDH_COUNTER_PATH_ELEMENTS_W { LPWSTR szMachineName; LPWSTR szObjectName; LPWSTR szInstanceName; LPWSTR szParentInstance; DWORD dwInstanceIndex; LPWSTR szCounterName; } PDH_COUNTER_PATH_ELEMENTS_W, *PPDH_COUNTER_PATH_ELEMENTS_W
+type	PDH_DATA_ITEM_PATH_ELEMENTS_A,PPDH_DATA_ITEM_PATH_ELEMENTS_A		typedef struct _PDH_DATA_ITEM_PATH_ELEMENTS_A { LPSTR szMachineName; GUID ObjectGUID; DWORD dwItemId; LPSTR szInstanceName; } PDH_DATA_ITEM_PATH_ELEMENTS_A, *PPDH_DATA_ITEM_PATH_ELEMENTS_A
+type	PDH_DATA_ITEM_PATH_ELEMENTS_W,PPDH_DATA_ITEM_PATH_ELEMENTS_W		typedef struct _PDH_DATA_ITEM_PATH_ELEMENTS_W { LPWSTR szMachineName; GUID ObjectGUID; DWORD dwItemId; LPWSTR szInstanceName; } PDH_DATA_ITEM_PATH_ELEMENTS_W, *PPDH_DATA_ITEM_PATH_ELEMENTS_W
+type	PDH_COUNTER_INFO_A,PPDH_COUNTER_INFO_A		typedef struct _PDH_COUNTER_INFO_A { DWORD dwLength; DWORD dwType; DWORD CVersion; DWORD CStatus; LONG lScale; LONG lDefaultScale; DWORD_PTR dwUserData; DWORD_PTR dwQueryUserData; LPSTR szFullPath; union { PDH_DATA_ITEM_PATH_ELEMENTS_A DataItemPath; PDH_COUNTER_PATH_ELEMENTS_A CounterPath; struct { LPSTR szMachineName; LPSTR szObjectName; LPSTR szInstanceName; LPSTR szParentInstance; DWORD dwInstanceIndex; LPSTR szCounterName; }; }; LPSTR szExplainText; DWORD DataBuffer[1]; } PDH_COUNTER_INFO_A, *PPDH_COUNTER_INFO_A
+type	PDH_COUNTER_INFO_W,PPDH_COUNTER_INFO_W		typedef struct _PDH_COUNTER_INFO_W { DWORD dwLength; DWORD dwType; DWORD CVersion; DWORD CStatus; LONG lScale; LONG lDefaultScale; DWORD_PTR dwUserData; DWORD_PTR dwQueryUserData; LPWSTR szFullPath; union { PDH_DATA_ITEM_PATH_ELEMENTS_W DataItemPath; PDH_COUNTER_PATH_ELEMENTS_W CounterPath; struct { LPWSTR szMachineName; LPWSTR szObjectName; LPWSTR szInstanceName; LPWSTR szParentInstance; DWORD dwInstanceIndex; LPWSTR szCounterName; }; }; LPWSTR szExplainText; DWORD DataBuffer[1]; } PDH_COUNTER_INFO_W, *PPDH_COUNTER_INFO_W
+type	PDH_TIME_INFO,PPDH_TIME_INFO		typedef struct _PDH_TIME_INFO { LONGLONG StartTime; LONGLONG EndTime; DWORD SampleCount; } PDH_TIME_INFO, *PPDH_TIME_INFO
+type	PDH_RAW_LOG_RECORD,PPDH_RAW_LOG_RECORD		typedef struct _PDH_RAW_LOG_RECORD { DWORD dwStructureSize; DWORD dwRecordType; DWORD dwItems; UCHAR RawBytes[1]; } PDH_RAW_LOG_RECORD, *PPDH_RAW_LOG_RECORD
+type	CounterPathCallBack		typedef PDH_STATUS(__stdcall *CounterPathCallBack)(DWORD_PTR)
+type	PDH_BROWSE_DLG_CONFIG_HW,PPDH_BROWSE_DLG_CONFIG_HW		typedef struct _BrowseDlgConfig_HW { DWORD bIncludeInstanceIndex : 1, bSingleCounterPerAdd : 1, bSingleCounterPerDialog : 1, bLocalCountersOnly : 1, bWildCardInstances : 1, bHideDetailBox : 1, bInitializePath : 1, bDisableMachineSelection : 1, bIncludeCostlyObjects : 1, bShowObjectBrowser : 1, bReserved : 22; HWND hWndOwner; PDH_HLOG hDataSource; LPWSTR szReturnPathBuffer; DWORD cchReturnPathLength; CounterPathCallBack pCallBack; DWORD_PTR dwCallBackArg; PDH_STATUS CallBackStatus; DWORD dwDefaultDetailLevel; LPWSTR szDialogBoxCaption; } PDH_BROWSE_DLG_CONFIG_HW, *PPDH_BROWSE_DLG_CONFIG_HW
+type	PDH_BROWSE_DLG_CONFIG_HA,PPDH_BROWSE_DLG_CONFIG_HA		typedef struct _BrowseDlgConfig_HA { DWORD bIncludeInstanceIndex : 1, bSingleCounterPerAdd : 1, bSingleCounterPerDialog : 1, bLocalCountersOnly : 1, bWildCardInstances : 1, bHideDetailBox : 1, bInitializePath : 1, bDisableMachineSelection : 1, bIncludeCostlyObjects : 1, bShowObjectBrowser : 1, bReserved : 22; HWND hWndOwner; PDH_HLOG hDataSource; LPSTR szReturnPathBuffer; DWORD cchReturnPathLength; CounterPathCallBack pCallBack; DWORD_PTR dwCallBackArg; PDH_STATUS CallBackStatus; DWORD dwDefaultDetailLevel; LPSTR szDialogBoxCaption; } PDH_BROWSE_DLG_CONFIG_HA, *PPDH_BROWSE_DLG_CONFIG_HA
+type	PDH_BROWSE_DLG_CONFIG_W,PPDH_BROWSE_DLG_CONFIG_W		typedef struct _BrowseDlgConfig_W { DWORD bIncludeInstanceIndex : 1, bSingleCounterPerAdd : 1, bSingleCounterPerDialog : 1, bLocalCountersOnly : 1, bWildCardInstances : 1, bHideDetailBox : 1, bInitializePath : 1, bDisableMachineSelection : 1, bIncludeCostlyObjects : 1, bShowObjectBrowser : 1, bReserved : 22; HWND hWndOwner; LPWSTR szDataSource; LPWSTR szReturnPathBuffer; DWORD cchReturnPathLength; CounterPathCallBack pCallBack; DWORD_PTR dwCallBackArg; PDH_STATUS CallBackStatus; DWORD dwDefaultDetailLevel; LPWSTR szDialogBoxCaption; } PDH_BROWSE_DLG_CONFIG_W, *PPDH_BROWSE_DLG_CONFIG_W
+type	PDH_BROWSE_DLG_CONFIG_A,PPDH_BROWSE_DLG_CONFIG_A		typedef struct _BrowseDlgConfig_A { DWORD bIncludeInstanceIndex : 1, bSingleCounterPerAdd : 1, bSingleCounterPerDialog : 1, bLocalCountersOnly : 1, bWildCardInstances : 1, bHideDetailBox : 1, bInitializePath : 1, bDisableMachineSelection : 1, bIncludeCostlyObjects : 1, bShowObjectBrowser : 1, bReserved : 22; HWND hWndOwner; LPSTR szDataSource; _Field_size_(cchReturnPathLength) LPSTR szReturnPathBuffer; DWORD cchReturnPathLength; CounterPathCallBack pCallBack; DWORD_PTR dwCallBackArg; PDH_STATUS CallBackStatus; DWORD dwDefaultDetailLevel; LPSTR szDialogBoxCaption; } PDH_BROWSE_DLG_CONFIG_A, *PPDH_BROWSE_DLG_CONFIG_A
+const	PDH_CVERSION_WIN40	1024
+const	PDH_CVERSION_WIN50	1280
+const	PDH_VERSION	1283
+const	MAX_COUNTER_PATH	256
+const	PDH_MAX_COUNTER_NAME	1024
+const	PDH_MAX_INSTANCE_NAME	1024
+const	PDH_MAX_COUNTER_PATH	2048
+const	PDH_MAX_DATASOURCE_PATH	1024
+const	PDH_OBJECT_HAS_INSTANCES	1
+const	MAX_TIME_VALUE	9223372036854775807
+const	MIN_TIME_VALUE	0
+const	PDH_FMT_RAW	16
+const	PDH_FMT_ANSI	32
+const	PDH_FMT_UNICODE	64
+const	PDH_FMT_LONG	256
+const	PDH_FMT_DOUBLE	512
+const	PDH_FMT_LARGE	1024
+const	PDH_FMT_NOSCALE	4096
+const	PDH_FMT_1000	8192
+const	PDH_FMT_NODATA	16384
+const	PDH_FMT_NOCAP100	32768
+const	PERF_DETAIL_COSTLY	65536
+const	PERF_DETAIL_STANDARD	65535
+const	PDH_MAX_SCALE	7
+const	PDH_MIN_SCALE	-7
+const	PDH_PATH_WBEM_RESULT	1
+const	PDH_PATH_WBEM_INPUT	2
+const	PDH_NOEXPANDCOUNTERS	1
+const	PDH_NOEXPANDINSTANCES	2
+const	PDH_REFRESHCOUNTERS	4
+const	PDH_LOG_READ_ACCESS	65536
+const	PDH_LOG_WRITE_ACCESS	131072
+const	PDH_LOG_UPDATE_ACCESS	262144
+const	PDH_LOG_ACCESS_MASK	983040
+const	PDH_LOG_CREATE_NEW	1
+const	PDH_LOG_CREATE_ALWAYS	2
+const	PDH_LOG_OPEN_ALWAYS	3
+const	PDH_LOG_OPEN_EXISTING	4
+const	PDH_LOG_CREATE_MASK	15
+const	PDH_LOG_OPT_USER_STRING	16777216
+const	PDH_LOG_OPT_CIRCULAR	33554432
+const	PDH_LOG_OPT_MAX_IS_BYTES	67108864
+const	PDH_LOG_OPT_APPEND	134217728
+const	PDH_LOG_OPT_MASK	251658240
+const	PDH_LOG_TYPE_UNDEFINED	0
+const	PDH_LOG_TYPE_CSV	1
+const	PDH_LOG_TYPE_TSV	2
+const	PDH_LOG_TYPE_RETIRED_BIN	3
+const	PDH_LOG_TYPE_TRACE_KERNEL	4
+const	PDH_LOG_TYPE_TRACE_GENERIC	5
+const	PDH_LOG_TYPE_PERFMON	6
+const	PDH_LOG_TYPE_SQL	7
+const	PDH_LOG_TYPE_BINARY	8
+const	PDH_FLAGS_CLOSE_QUERY	1
+const	PDH_FLAGS_FILE_BROWSER_ONLY	1
+const	DATA_SOURCE_REGISTRY	1
+const	DATA_SOURCE_LOGFILE	2
+const	DATA_SOURCE_WBEM	4

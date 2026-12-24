@@ -1,0 +1,100 @@
+fn	VirtualAlloc	dll=kernel32 x86=16	__declspec(dllimport) _Ret_maybenull_ _Post_writable_byte_size_(dwSize) LPVOID __stdcall VirtualAlloc(_In_opt_ LPVOID lpAddress, _In_ SIZE_T dwSize, _In_ DWORD flAllocationType, _In_ DWORD flProtect)
+fn	VirtualProtect	dll=kernel32 x86=16	__declspec(dllimport) _Success_(return != 0) BOOL __stdcall VirtualProtect(_In_ LPVOID lpAddress, _In_ SIZE_T dwSize, _In_ DWORD flNewProtect, _Out_ PDWORD lpflOldProtect)
+fn	VirtualFree	dll=kernel32 x86=12	_Success_(return != 0) __declspec(dllimport) BOOL __stdcall VirtualFree(_Pre_notnull_ LPVOID lpAddress, _In_ SIZE_T dwSize, _In_ DWORD dwFreeType)
+fn	VirtualQuery	dll=kernel32 x86=12	__declspec(dllimport) SIZE_T __stdcall VirtualQuery(_In_opt_ LPCVOID lpAddress, _Out_writes_bytes_to_(dwLength, return) PMEMORY_BASIC_INFORMATION lpBuffer, _In_ SIZE_T dwLength)
+fn	VirtualAllocEx	dll=kernel32 x86=20	__declspec(dllimport) _Ret_maybenull_ _Post_writable_byte_size_(dwSize) LPVOID __stdcall VirtualAllocEx(_In_ HANDLE hProcess, _In_opt_ LPVOID lpAddress, _In_ SIZE_T dwSize, _In_ DWORD flAllocationType, _In_ DWORD flProtect)
+fn	VirtualProtectEx	dll=kernel32 x86=20	__declspec(dllimport) _Success_(return != 0) BOOL __stdcall VirtualProtectEx(_In_ HANDLE hProcess, _In_ LPVOID lpAddress, _In_ SIZE_T dwSize, _In_ DWORD flNewProtect, _Out_ PDWORD lpflOldProtect)
+fn	VirtualQueryEx	dll=kernel32 x86=16	__declspec(dllimport) SIZE_T __stdcall VirtualQueryEx(_In_ HANDLE hProcess, _In_opt_ LPCVOID lpAddress, _Out_writes_bytes_to_(dwLength, return) PMEMORY_BASIC_INFORMATION lpBuffer, _In_ SIZE_T dwLength)
+fn	ReadProcessMemory	dll=kernel32 x86=20	__declspec(dllimport) _Success_(return != 0) BOOL __stdcall ReadProcessMemory(_In_ HANDLE hProcess, _In_ LPCVOID lpBaseAddress, _Out_writes_bytes_to_(nSize, *lpNumberOfBytesRead) LPVOID lpBuffer, _In_ SIZE_T nSize, _Out_opt_ SIZE_T *lpNumberOfBytesRead)
+fn	WriteProcessMemory	dll=kernel32 x86=20	__declspec(dllimport) _Success_(return != 0) BOOL __stdcall WriteProcessMemory(_In_ HANDLE hProcess, _In_ LPVOID lpBaseAddress, _In_reads_bytes_(nSize) LPCVOID lpBuffer, _In_ SIZE_T nSize, _Out_opt_ SIZE_T *lpNumberOfBytesWritten)
+fn	CreateFileMappingW	dll=kernel32 x86=24	__declspec(dllimport) _Ret_maybenull_ HANDLE __stdcall CreateFileMappingW(_In_ HANDLE hFile, _In_opt_ LPSECURITY_ATTRIBUTES lpFileMappingAttributes, _In_ DWORD flProtect, _In_ DWORD dwMaximumSizeHigh, _In_ DWORD dwMaximumSizeLow, _In_opt_ LPCWSTR lpName)
+fn	OpenFileMappingW	dll=kernel32 x86=12	__declspec(dllimport) _Ret_maybenull_ HANDLE __stdcall OpenFileMappingW(_In_ DWORD dwDesiredAccess, _In_ BOOL bInheritHandle, _In_ LPCWSTR lpName)
+fn	MapViewOfFile	dll=kernel32 x86=20	__declspec(dllimport) _Ret_maybenull_ LPVOID __stdcall MapViewOfFile(_In_ HANDLE hFileMappingObject, _In_ DWORD dwDesiredAccess, _In_ DWORD dwFileOffsetHigh, _In_ DWORD dwFileOffsetLow, _In_ SIZE_T dwNumberOfBytesToMap)
+fn	MapViewOfFileEx	dll=kernel32 x86=24	__declspec(dllimport) _Ret_maybenull_ LPVOID __stdcall MapViewOfFileEx(_In_ HANDLE hFileMappingObject, _In_ DWORD dwDesiredAccess, _In_ DWORD dwFileOffsetHigh, _In_ DWORD dwFileOffsetLow, _In_ SIZE_T dwNumberOfBytesToMap, _In_opt_ LPVOID lpBaseAddress)
+fn	VirtualFreeEx	dll=kernel32 x86=16	_Success_(return != 0) __declspec(dllimport) BOOL __stdcall VirtualFreeEx(_In_ HANDLE hProcess, _Pre_notnull_ LPVOID lpAddress, _In_ SIZE_T dwSize, _In_ DWORD dwFreeType)
+fn	FlushViewOfFile	dll=kernel32 x86=8	__declspec(dllimport) BOOL __stdcall FlushViewOfFile(_In_ LPCVOID lpBaseAddress, _In_ SIZE_T dwNumberOfBytesToFlush)
+fn	UnmapViewOfFile	dll=kernel32 x86=4	__declspec(dllimport) BOOL __stdcall UnmapViewOfFile(_In_ LPCVOID lpBaseAddress)
+fn	GetLargePageMinimum	dll=kernel32 x86=0	__declspec(dllimport) SIZE_T __stdcall GetLargePageMinimum(void)
+fn	GetProcessWorkingSetSize	dll=kernel32 x86=12	__declspec(dllimport) BOOL __stdcall GetProcessWorkingSetSize(_In_ HANDLE hProcess, _Out_ PSIZE_T lpMinimumWorkingSetSize, _Out_ PSIZE_T lpMaximumWorkingSetSize)
+fn	GetProcessWorkingSetSizeEx	dll=kernel32 x86=16	__declspec(dllimport) _Success_(return != 0) BOOL __stdcall GetProcessWorkingSetSizeEx(_In_ HANDLE hProcess, _Out_ PSIZE_T lpMinimumWorkingSetSize, _Out_ PSIZE_T lpMaximumWorkingSetSize, _Out_ PDWORD Flags)
+fn	SetProcessWorkingSetSize	dll=kernel32 x86=12	__declspec(dllimport) BOOL __stdcall SetProcessWorkingSetSize(_In_ HANDLE hProcess, _In_ SIZE_T dwMinimumWorkingSetSize, _In_ SIZE_T dwMaximumWorkingSetSize)
+fn	SetProcessWorkingSetSizeEx	dll=kernel32 x86=16	__declspec(dllimport) BOOL __stdcall SetProcessWorkingSetSizeEx(_In_ HANDLE hProcess, _In_ SIZE_T dwMinimumWorkingSetSize, _In_ SIZE_T dwMaximumWorkingSetSize, _In_ DWORD Flags)
+fn	VirtualLock	dll=kernel32 x86=8	__declspec(dllimport) BOOL __stdcall VirtualLock(_In_ LPVOID lpAddress, _In_ SIZE_T dwSize)
+fn	VirtualUnlock	dll=kernel32 x86=8	__declspec(dllimport) BOOL __stdcall VirtualUnlock(_In_ LPVOID lpAddress, _In_ SIZE_T dwSize)
+fn	GetWriteWatch	dll=kernel32 x86=24	__declspec(dllimport) _Success_(return == 0) UINT __stdcall GetWriteWatch(_In_ DWORD dwFlags, _In_ PVOID lpBaseAddress, _In_ SIZE_T dwRegionSize, _Out_writes_to_opt_(*lpdwCount, *lpdwCount) PVOID *lpAddresses, _Inout_opt_ ULONG_PTR *lpdwCount, _Out_opt_ LPDWORD lpdwGranularity)
+fn	ResetWriteWatch	dll=kernel32 x86=8	__declspec(dllimport) UINT __stdcall ResetWriteWatch(_In_ LPVOID lpBaseAddress, _In_ SIZE_T dwRegionSize)
+fn	CreateMemoryResourceNotification	dll=kernel32 x86=4	__declspec(dllimport) _Ret_maybenull_ HANDLE __stdcall CreateMemoryResourceNotification(_In_ MEMORY_RESOURCE_NOTIFICATION_TYPE NotificationType)
+fn	QueryMemoryResourceNotification	dll=kernel32 x86=8	__declspec(dllimport) _Success_(return != 0) BOOL __stdcall QueryMemoryResourceNotification(_In_ HANDLE ResourceNotificationHandle, _Out_ PBOOL ResourceState)
+fn	GetSystemFileCacheSize	dll=kernel32 x86=12	__declspec(dllimport) _Success_(return != 0) BOOL __stdcall GetSystemFileCacheSize(_Out_ PSIZE_T lpMinimumFileCacheSize, _Out_ PSIZE_T lpMaximumFileCacheSize, _Out_ PDWORD lpFlags)
+fn	SetSystemFileCacheSize	dll=kernel32 x86=12	__declspec(dllimport) BOOL __stdcall SetSystemFileCacheSize(_In_ SIZE_T MinimumFileCacheSize, _In_ SIZE_T MaximumFileCacheSize, _In_ DWORD Flags)
+fn	CreateFileMappingNumaW	dll=kernel32 x86=28	__declspec(dllimport) _Ret_maybenull_ HANDLE __stdcall CreateFileMappingNumaW(_In_ HANDLE hFile, _In_opt_ LPSECURITY_ATTRIBUTES lpFileMappingAttributes, _In_ DWORD flProtect, _In_ DWORD dwMaximumSizeHigh, _In_ DWORD dwMaximumSizeLow, _In_opt_ LPCWSTR lpName, _In_ DWORD nndPreferred)
+fn	PrefetchVirtualMemory	dll=kernel32 x86=16	__declspec(dllimport) BOOL __stdcall PrefetchVirtualMemory(_In_ HANDLE hProcess, _In_ ULONG_PTR NumberOfEntries, _In_reads_(NumberOfEntries) PWIN32_MEMORY_RANGE_ENTRY VirtualAddresses, _In_ ULONG Flags)
+fn	CreateFileMappingFromApp	dll=kernel32 x86=24	__declspec(dllimport) _Ret_maybenull_ HANDLE __stdcall CreateFileMappingFromApp(_In_ HANDLE hFile, _In_opt_ PSECURITY_ATTRIBUTES SecurityAttributes, _In_ ULONG PageProtection, _In_ ULONG64 MaximumSize, _In_opt_ PCWSTR Name)
+fn	MapViewOfFileFromApp	dll=kernel32 x86=20	__declspec(dllimport) _Ret_maybenull_ PVOID __stdcall MapViewOfFileFromApp(_In_ HANDLE hFileMappingObject, _In_ ULONG DesiredAccess, _In_ ULONG64 FileOffset, _In_ SIZE_T NumberOfBytesToMap)
+fn	UnmapViewOfFileEx	dll=kernel32 x86=8	__declspec(dllimport) BOOL __stdcall UnmapViewOfFileEx(_In_ PVOID BaseAddress, _In_ ULONG UnmapFlags)
+fn	AllocateUserPhysicalPages	dll=kernel32 x86=12	__declspec(dllimport) _Success_(return != 0) BOOL __stdcall AllocateUserPhysicalPages(_In_ HANDLE hProcess, _Inout_ PULONG_PTR NumberOfPages, _Out_writes_to_(*NumberOfPages, *NumberOfPages) PULONG_PTR PageArray)
+fn	FreeUserPhysicalPages	dll=kernel32 x86=12	__declspec(dllimport) _Success_(return != 0) BOOL __stdcall FreeUserPhysicalPages(_In_ HANDLE hProcess, _Inout_ PULONG_PTR NumberOfPages, _In_reads_(*NumberOfPages) PULONG_PTR PageArray)
+fn	MapUserPhysicalPages	dll=kernel32 x86=12	__declspec(dllimport) _Success_(return != 0) BOOL __stdcall MapUserPhysicalPages(_In_ PVOID VirtualAddress, _In_ ULONG_PTR NumberOfPages, _In_reads_opt_(NumberOfPages) PULONG_PTR PageArray)
+fn	AllocateUserPhysicalPagesNuma	dll=kernel32 x86=16	__declspec(dllimport) _Success_(return != 0) BOOL __stdcall AllocateUserPhysicalPagesNuma(_In_ HANDLE hProcess, _Inout_ PULONG_PTR NumberOfPages, _Out_writes_to_(*NumberOfPages, *NumberOfPages) PULONG_PTR PageArray, _In_ DWORD nndPreferred)
+fn	VirtualAllocExNuma	dll=kernel32 x86=24	__declspec(dllimport) _Post_writable_byte_size_(dwSize) LPVOID __stdcall VirtualAllocExNuma(_In_ HANDLE hProcess, _In_opt_ LPVOID lpAddress, _In_ SIZE_T dwSize, _In_ DWORD flAllocationType, _In_ DWORD flProtect, _In_ DWORD nndPreferred)
+fn	GetMemoryErrorHandlingCapabilities	dll=kernel32 x86=4	__declspec(dllimport) _Success_(return != 0) BOOL __stdcall GetMemoryErrorHandlingCapabilities(_Out_ PULONG Capabilities)
+fn	RegisterBadMemoryNotification	dll=kernel32 x86=4	__declspec(dllimport) _Success_(return != ((void *) 0)) PVOID __stdcall RegisterBadMemoryNotification(_In_ PBAD_MEMORY_CALLBACK_ROUTINE Callback)
+fn	UnregisterBadMemoryNotification	dll=kernel32 x86=4	__declspec(dllimport) _Success_(return != 0) BOOL __stdcall UnregisterBadMemoryNotification(_In_ PVOID RegistrationHandle)
+fn	OfferVirtualMemory	dll=kernel32 x86=12	DWORD __stdcall OfferVirtualMemory(_Inout_updates_(Size) PVOID VirtualAddress, _In_ SIZE_T Size, _In_ OFFER_PRIORITY Priority)
+fn	ReclaimVirtualMemory	dll=kernel32 x86=8	DWORD __stdcall ReclaimVirtualMemory(_In_reads_(Size) void const *VirtualAddress, _In_ SIZE_T Size)
+fn	DiscardVirtualMemory	dll=kernel32 x86=8	DWORD __stdcall DiscardVirtualMemory(_Inout_updates_(Size) PVOID VirtualAddress, _In_ SIZE_T Size)
+fn	SetProcessValidCallTargets	dll=api-ms-win-core-memory-l1-1-3 x86=20	__declspec(dllimport) BOOL __stdcall SetProcessValidCallTargets(_In_ HANDLE hProcess, _In_ PVOID VirtualAddress, _In_ SIZE_T RegionSize, _In_ ULONG NumberOfOffsets, _Inout_updates_(NumberOfOffsets) PCFG_CALL_TARGET_INFO OffsetInformation)
+fn	SetProcessValidCallTargetsForMappedView	dll=api-ms-win-core-memory-l1-1-7 x86=32	__declspec(dllimport) BOOL __stdcall SetProcessValidCallTargetsForMappedView(_In_ HANDLE Process, _In_ PVOID VirtualAddress, _In_ SIZE_T RegionSize, _In_ ULONG NumberOfOffsets, _Inout_updates_(NumberOfOffsets) PCFG_CALL_TARGET_INFO OffsetInformation, _In_ HANDLE Section, _In_ ULONG64 ExpectedFileOffset)
+fn	VirtualAllocFromApp	dll=api-ms-win-core-memory-l1-1-3 x86=16	__declspec(dllimport) _Ret_maybenull_ _Post_writable_byte_size_(Size) PVOID __stdcall VirtualAllocFromApp(_In_opt_ PVOID BaseAddress, _In_ SIZE_T Size, _In_ ULONG AllocationType, _In_ ULONG Protection)
+fn	VirtualProtectFromApp	dll=api-ms-win-core-memory-l1-1-3 x86=16	__declspec(dllimport) _Success_(return != 0) BOOL __stdcall VirtualProtectFromApp(_In_ PVOID Address, _In_ SIZE_T Size, _In_ ULONG NewProtection, _Out_ PULONG OldProtection)
+fn	OpenFileMappingFromApp	dll=api-ms-win-core-memory-l1-1-3 x86=12	__declspec(dllimport) _Ret_maybenull_ HANDLE __stdcall OpenFileMappingFromApp(_In_ ULONG DesiredAccess, _In_ BOOL InheritHandle, _In_ PCWSTR Name)
+fn	QueryVirtualMemoryInformation	dll=api-ms-win-core-memory-l1-1-4 x86=24	__declspec(dllimport) _Success_(return != 0) BOOL __stdcall QueryVirtualMemoryInformation(_In_ HANDLE Process, _In_ const void *VirtualAddress, _In_ WIN32_MEMORY_INFORMATION_CLASS MemoryInformationClass, _Out_writes_bytes_(MemoryInformationSize) PVOID MemoryInformation, _In_ SIZE_T MemoryInformationSize, _Out_opt_ PSIZE_T ReturnSize)
+fn	MapViewOfFileNuma2	dll=api-ms-win-core-memory-l1-1-5 x86=36	__declspec(dllimport) _Ret_maybenull_ PVOID __stdcall MapViewOfFileNuma2(_In_ HANDLE FileMappingHandle, _In_ HANDLE ProcessHandle, _In_ ULONG64 Offset, _In_opt_ PVOID BaseAddress, _In_ SIZE_T ViewSize, _In_ ULONG AllocationType, _In_ ULONG PageProtection, _In_ ULONG PreferredNode)
+fn	UnmapViewOfFile2	dll=api-ms-win-core-memory-l1-1-5 x86=12	__declspec(dllimport) BOOL __stdcall UnmapViewOfFile2(_In_ HANDLE Process, _In_ PVOID BaseAddress, _In_ ULONG UnmapFlags)
+fn	VirtualUnlockEx	dll=api-ms-win-core-memory-l1-1-5 x86=12	__declspec(dllimport) BOOL __stdcall VirtualUnlockEx(_In_opt_ HANDLE Process, _In_ LPVOID Address, _In_ SIZE_T Size)
+fn	VirtualAlloc2	dll=api-ms-win-core-memory-l1-1-6 x86=28	__declspec(dllimport) _Ret_maybenull_ _Post_writable_byte_size_(Size) PVOID __stdcall VirtualAlloc2(_In_opt_ HANDLE Process, _In_opt_ PVOID BaseAddress, _In_ SIZE_T Size, _In_ ULONG AllocationType, _In_ ULONG PageProtection, _Inout_updates_opt_(ParameterCount) MEM_EXTENDED_PARAMETER *ExtendedParameters, _In_ ULONG ParameterCount)
+fn	MapViewOfFile3	dll=api-ms-win-core-memory-l1-1-6 x86=40	__declspec(dllimport) _Ret_maybenull_ PVOID __stdcall MapViewOfFile3(_In_ HANDLE FileMapping, _In_opt_ HANDLE Process, _In_opt_ PVOID BaseAddress, _In_ ULONG64 Offset, _In_ SIZE_T ViewSize, _In_ ULONG AllocationType, _In_ ULONG PageProtection, _Inout_updates_opt_(ParameterCount) MEM_EXTENDED_PARAMETER *ExtendedParameters, _In_ ULONG ParameterCount)
+fn	VirtualAlloc2FromApp	dll=api-ms-win-core-memory-l1-1-6 x86=28	__declspec(dllimport) _Ret_maybenull_ _Post_writable_byte_size_(Size) PVOID __stdcall VirtualAlloc2FromApp(_In_opt_ HANDLE Process, _In_opt_ PVOID BaseAddress, _In_ SIZE_T Size, _In_ ULONG AllocationType, _In_ ULONG PageProtection, _Inout_updates_opt_(ParameterCount) MEM_EXTENDED_PARAMETER *ExtendedParameters, _In_ ULONG ParameterCount)
+fn	MapViewOfFile3FromApp	dll=api-ms-win-core-memory-l1-1-6 x86=40	__declspec(dllimport) _Ret_maybenull_ PVOID __stdcall MapViewOfFile3FromApp(_In_ HANDLE FileMapping, _In_opt_ HANDLE Process, _In_opt_ PVOID BaseAddress, _In_ ULONG64 Offset, _In_ SIZE_T ViewSize, _In_ ULONG AllocationType, _In_ ULONG PageProtection, _Inout_updates_opt_(ParameterCount) MEM_EXTENDED_PARAMETER *ExtendedParameters, _In_ ULONG ParameterCount)
+fn	CreateFileMapping2	dll=api-ms-win-core-memory-l1-1-7 x86=40	__declspec(dllimport) _Ret_maybenull_ HANDLE __stdcall CreateFileMapping2(_In_ HANDLE File, _In_opt_ SECURITY_ATTRIBUTES *SecurityAttributes, _In_ ULONG DesiredAccess, _In_ ULONG PageProtection, _In_ ULONG AllocationAttributes, _In_ ULONG64 MaximumSize, _In_opt_ PCWSTR Name, _Inout_updates_opt_(ParameterCount) MEM_EXTENDED_PARAMETER *ExtendedParameters, _In_ ULONG ParameterCount)
+fn	AllocateUserPhysicalPages2	dll=api-ms-win-core-memory-l1-1-8 x86=20	__declspec(dllimport) _Success_(return != 0) BOOL __stdcall AllocateUserPhysicalPages2(_In_ HANDLE ObjectHandle, _Inout_ PULONG_PTR NumberOfPages, _Out_writes_(*NumberOfPages) PULONG_PTR PageArray, _Inout_updates_opt_(ExtendedParameterCount) PMEM_EXTENDED_PARAMETER ExtendedParameters, _In_ ULONG ExtendedParameterCount)
+fn	OpenDedicatedMemoryPartition	dll=api-ms-win-core-memory-l1-1-8 x86=20	__declspec(dllimport) HANDLE __stdcall OpenDedicatedMemoryPartition(_In_ HANDLE Partition, _In_ ULONG64 DedicatedMemoryTypeId, _In_ ACCESS_MASK DesiredAccess, _In_ BOOL InheritHandle)
+fn	QueryPartitionInformation	dll=api-ms-win-core-memory-l1-1-8 x86=16	__declspec(dllimport) _Success_(return != 0) BOOL __stdcall QueryPartitionInformation(_In_ HANDLE Partition, _In_ WIN32_MEMORY_PARTITION_INFORMATION_CLASS PartitionInformationClass, _Inout_updates_bytes_(PartitionInformationLength) PVOID PartitionInformation, _In_ ULONG PartitionInformationLength)
+fn	GetMemoryNumaClosestInitiatorNode	dll=api-ms-win-core-memory-l1-1-9 x86=8	__declspec(dllimport) _Success_(return != 0) BOOL __stdcall GetMemoryNumaClosestInitiatorNode(_In_ ULONG TargetNodeNumber, _Out_ ULONG *InitiatorNodeNumber)
+fn	GetMemoryNumaPerformanceInformation	dll=api-ms-win-core-memory-l1-1-9 x86=12	BOOL __stdcall GetMemoryNumaPerformanceInformation(_In_ ULONG NodeNumber, _In_ UCHAR DataType, WIN32_MEMORY_NUMA_PERFORMANCE_INFORMATION_OUTPUT **PerfInfo)
+type	MEMORY_RESOURCE_NOTIFICATION_TYPE		typedef enum _MEMORY_RESOURCE_NOTIFICATION_TYPE { LowMemoryResourceNotification, HighMemoryResourceNotification } MEMORY_RESOURCE_NOTIFICATION_TYPE
+type	WIN32_MEMORY_RANGE_ENTRY,PWIN32_MEMORY_RANGE_ENTRY		typedef struct _WIN32_MEMORY_RANGE_ENTRY { PVOID VirtualAddress; SIZE_T NumberOfBytes; } WIN32_MEMORY_RANGE_ENTRY, *PWIN32_MEMORY_RANGE_ENTRY
+type	BAD_MEMORY_CALLBACK_ROUTINE		_Function_class_(BAD_MEMORY_CALLBACK_ROUTINE) typedef void __stdcall BAD_MEMORY_CALLBACK_ROUTINE(void)
+type	PBAD_MEMORY_CALLBACK_ROUTINE		typedef BAD_MEMORY_CALLBACK_ROUTINE *PBAD_MEMORY_CALLBACK_ROUTINE
+type	OFFER_PRIORITY		typedef enum OFFER_PRIORITY { VmOfferPriorityVeryLow = 1, VmOfferPriorityLow, VmOfferPriorityBelowNormal, VmOfferPriorityNormal } OFFER_PRIORITY
+type	WIN32_MEMORY_INFORMATION_CLASS		typedef enum WIN32_MEMORY_INFORMATION_CLASS { MemoryRegionInfo } WIN32_MEMORY_INFORMATION_CLASS
+type	WIN32_MEMORY_PARTITION_INFORMATION_CLASS		typedef enum WIN32_MEMORY_PARTITION_INFORMATION_CLASS { MemoryPartitionInfo, MemoryPartitionDedicatedMemoryInfo } WIN32_MEMORY_PARTITION_INFORMATION_CLASS
+type	WIN32_MEMORY_NUMA_PERFORMANCE_ENTRY		typedef struct _WIN32_MEMORY_NUMA_PERFORMANCE_ENTRY { ULONG InitiatorNodeNumber; ULONG TargetNodeNumber; UCHAR DataType; struct { UCHAR MinTransferSizeToAchieveValues : 1; UCHAR NonSequentialTransfers : 1; UCHAR Reserved : 6; } Flags; ULONGLONG MinTransferSizeInBytes; ULONGLONG EntryValue; } WIN32_MEMORY_NUMA_PERFORMANCE_ENTRY
+type	WIN32_MEMORY_NUMA_PERFORMANCE_INFORMATION_OUTPUT		typedef struct _WIN32_MEMORY_NUMA_PERFORMANCE_INFORMATION_OUTPUT { ULONG EntryCount; WIN32_MEMORY_NUMA_PERFORMANCE_ENTRY PerformanceEntries[1]; } WIN32_MEMORY_NUMA_PERFORMANCE_INFORMATION_OUTPUT
+const	FILE_MAP_WRITE	2
+const	FILE_MAP_READ	4
+const	FILE_MAP_ALL_ACCESS	983071
+const	FILE_MAP_EXECUTE	32
+const	FILE_MAP_COPY	1
+const	FILE_MAP_RESERVE	2147483648
+const	FILE_MAP_TARGETS_INVALID	1073741824
+const	FILE_MAP_LARGE_PAGES	536870912
+const	FILE_CACHE_MAX_HARD_ENABLE	1
+const	FILE_CACHE_MAX_HARD_DISABLE	2
+const	FILE_CACHE_MIN_HARD_ENABLE	4
+const	FILE_CACHE_MIN_HARD_DISABLE	8
+const	MEHC_PATROL_SCRUBBER_PRESENT	1
+const	WIN32_MEMORY_NUMA_PERFORMANCE_ALL_TARGET_NODE	4294967295
+const	WIN32_MEMORY_NUMA_PERFORMANCE_READ_LATENCY	1
+const	WIN32_MEMORY_NUMA_PERFORMANCE_READ_BANDWIDTH	2
+const	WIN32_MEMORY_NUMA_PERFORMANCE_WRITE_LATENCY	4
+const	WIN32_MEMORY_NUMA_PERFORMANCE_WRITE_BANDWIDTH	8
+const	LowMemoryResourceNotification	0
+const	HighMemoryResourceNotification	1
+const	VmOfferPriorityVeryLow	1
+const	VmOfferPriorityLow	2
+const	VmOfferPriorityBelowNormal	3
+const	VmOfferPriorityNormal	4
+const	MemoryRegionInfo	0
+const	MemoryPartitionInfo	0
+const	MemoryPartitionDedicatedMemoryInfo	1

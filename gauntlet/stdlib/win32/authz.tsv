@@ -1,0 +1,133 @@
+fn	AuthzAccessCheck	dll=authz x86=36	__declspec(dllimport) BOOL __stdcall AuthzAccessCheck(_In_ DWORD Flags, _In_ AUTHZ_CLIENT_CONTEXT_HANDLE hAuthzClientContext, _In_ PAUTHZ_ACCESS_REQUEST pRequest, _In_opt_ AUTHZ_AUDIT_EVENT_HANDLE hAuditEvent, _In_ PSECURITY_DESCRIPTOR pSecurityDescriptor, _In_reads_opt_(OptionalSecurityDescriptorCount) PSECURITY_DESCRIPTOR *OptionalSecurityDescriptorArray, _In_ DWORD OptionalSecurityDescriptorCount, _Inout_ PAUTHZ_ACCESS_REPLY pReply, _Out_opt_ PAUTHZ_ACCESS_CHECK_RESULTS_HANDLE phAccessCheckResults)
+fn	AuthzCachedAccessCheck	dll=authz x86=20	__declspec(dllimport) BOOL __stdcall AuthzCachedAccessCheck(_In_ DWORD Flags, _In_ AUTHZ_ACCESS_CHECK_RESULTS_HANDLE hAccessCheckResults, _In_ PAUTHZ_ACCESS_REQUEST pRequest, _In_opt_ AUTHZ_AUDIT_EVENT_HANDLE hAuditEvent, _Inout_ PAUTHZ_ACCESS_REPLY pReply)
+fn	AuthzOpenObjectAudit	dll=authz x86=32	__declspec(dllimport) BOOL __stdcall AuthzOpenObjectAudit(_In_ DWORD Flags, _In_ AUTHZ_CLIENT_CONTEXT_HANDLE hAuthzClientContext, _In_ PAUTHZ_ACCESS_REQUEST pRequest, _In_ AUTHZ_AUDIT_EVENT_HANDLE hAuditEvent, _In_ PSECURITY_DESCRIPTOR pSecurityDescriptor, _In_reads_opt_(OptionalSecurityDescriptorCount) PSECURITY_DESCRIPTOR *OptionalSecurityDescriptorArray, _In_ DWORD OptionalSecurityDescriptorCount, _In_ PAUTHZ_ACCESS_REPLY pReply)
+fn	AuthzFreeHandle	dll=authz x86=4	__declspec(dllimport) BOOL __stdcall AuthzFreeHandle(_Inout_ AUTHZ_ACCESS_CHECK_RESULTS_HANDLE hAccessCheckResults)
+fn	AuthzInitializeResourceManager	dll=authz x86=24	__declspec(dllimport) BOOL __stdcall AuthzInitializeResourceManager(_In_ DWORD Flags, _In_opt_ PFN_AUTHZ_DYNAMIC_ACCESS_CHECK pfnDynamicAccessCheck, _In_opt_ PFN_AUTHZ_COMPUTE_DYNAMIC_GROUPS pfnComputeDynamicGroups, _In_opt_ PFN_AUTHZ_FREE_DYNAMIC_GROUPS pfnFreeDynamicGroups, _In_opt_ PCWSTR szResourceManagerName, _Out_ PAUTHZ_RESOURCE_MANAGER_HANDLE phAuthzResourceManager)
+fn	AuthzInitializeResourceManagerEx	dll=authz x86=12	__declspec(dllimport) BOOL __stdcall AuthzInitializeResourceManagerEx(_In_opt_ DWORD Flags, _In_opt_ PAUTHZ_INIT_INFO pAuthzInitInfo, _Out_ PAUTHZ_RESOURCE_MANAGER_HANDLE phAuthzResourceManager)
+fn	AuthzInitializeRemoteResourceManager	dll=authz x86=8	__declspec(dllimport) BOOL __stdcall AuthzInitializeRemoteResourceManager(_In_ PAUTHZ_RPC_INIT_INFO_CLIENT pRpcInitInfo, _Out_ PAUTHZ_RESOURCE_MANAGER_HANDLE phAuthzResourceManager)
+fn	AuthzFreeResourceManager	dll=authz x86=4	__declspec(dllimport) BOOL __stdcall AuthzFreeResourceManager(_In_ AUTHZ_RESOURCE_MANAGER_HANDLE hAuthzResourceManager)
+fn	AuthzInitializeContextFromToken	dll=authz x86=32	__declspec(dllimport) BOOL __stdcall AuthzInitializeContextFromToken(_In_ DWORD Flags, _In_ HANDLE TokenHandle, _In_ AUTHZ_RESOURCE_MANAGER_HANDLE hAuthzResourceManager, _In_opt_ PLARGE_INTEGER pExpirationTime, _In_ LUID Identifier, _In_opt_ PVOID DynamicGroupArgs, _Out_ PAUTHZ_CLIENT_CONTEXT_HANDLE phAuthzClientContext)
+fn	AuthzInitializeContextFromSid	dll=authz x86=32	__declspec(dllimport) BOOL __stdcall AuthzInitializeContextFromSid(_In_ DWORD Flags, _In_ PSID UserSid, _In_ AUTHZ_RESOURCE_MANAGER_HANDLE hAuthzResourceManager, _In_opt_ PLARGE_INTEGER pExpirationTime, _In_ LUID Identifier, _In_opt_ PVOID DynamicGroupArgs, _Out_ PAUTHZ_CLIENT_CONTEXT_HANDLE phAuthzClientContext)
+fn	AuthzInitializeContextFromAuthzContext	dll=authz x86=28	__declspec(dllimport) BOOL __stdcall AuthzInitializeContextFromAuthzContext(_In_ DWORD Flags, _In_ AUTHZ_CLIENT_CONTEXT_HANDLE hAuthzClientContext, _In_opt_ PLARGE_INTEGER pExpirationTime, _In_ LUID Identifier, _In_ PVOID DynamicGroupArgs, _Out_ PAUTHZ_CLIENT_CONTEXT_HANDLE phNewAuthzClientContext)
+fn	AuthzInitializeCompoundContext	dll=authz x86=12	__declspec(dllimport) BOOL __stdcall AuthzInitializeCompoundContext(_In_ AUTHZ_CLIENT_CONTEXT_HANDLE UserContext, _In_ AUTHZ_CLIENT_CONTEXT_HANDLE DeviceContext, _Out_ PAUTHZ_CLIENT_CONTEXT_HANDLE phCompoundContext)
+fn	AuthzAddSidsToContext	dll=authz x86=24	__declspec(dllimport) BOOL __stdcall AuthzAddSidsToContext(_In_ AUTHZ_CLIENT_CONTEXT_HANDLE hAuthzClientContext, _In_opt_ PSID_AND_ATTRIBUTES Sids, _In_ DWORD SidCount, _In_opt_ PSID_AND_ATTRIBUTES RestrictedSids, _In_ DWORD RestrictedSidCount, _Out_ PAUTHZ_CLIENT_CONTEXT_HANDLE phNewAuthzClientContext)
+fn	AuthzModifySecurityAttributes	dll=authz x86=12	__declspec(dllimport) BOOL __stdcall AuthzModifySecurityAttributes(_In_ AUTHZ_CLIENT_CONTEXT_HANDLE hAuthzClientContext, _In_ PAUTHZ_SECURITY_ATTRIBUTE_OPERATION pOperations, _In_opt_ PAUTHZ_SECURITY_ATTRIBUTES_INFORMATION pAttributes)
+fn	AuthzModifyClaims	dll=authz x86=16	__declspec(dllimport) BOOL __stdcall AuthzModifyClaims(_In_ AUTHZ_CLIENT_CONTEXT_HANDLE hAuthzClientContext, _In_ AUTHZ_CONTEXT_INFORMATION_CLASS ClaimClass, _In_ PAUTHZ_SECURITY_ATTRIBUTE_OPERATION pClaimOperations, _In_opt_ PAUTHZ_SECURITY_ATTRIBUTES_INFORMATION pClaims)
+fn	AuthzModifySids	dll=authz x86=16	__declspec(dllimport) BOOL __stdcall AuthzModifySids(_In_ AUTHZ_CLIENT_CONTEXT_HANDLE hAuthzClientContext, _In_ AUTHZ_CONTEXT_INFORMATION_CLASS SidClass, _In_ PAUTHZ_SID_OPERATION pSidOperations, _In_opt_ PTOKEN_GROUPS pSids)
+fn	AuthzSetAppContainerInformation	dll=authz x86=16	__declspec(dllimport) BOOL __stdcall AuthzSetAppContainerInformation(_In_ AUTHZ_CLIENT_CONTEXT_HANDLE hAuthzClientContext, _In_ PSID pAppContainerSid, _In_ DWORD CapabilityCount, _In_reads_opt_(CapabilityCount) PSID_AND_ATTRIBUTES pCapabilitySids)
+fn	AuthzGetInformationFromContext	dll=authz x86=20	__declspec(dllimport) BOOL __stdcall AuthzGetInformationFromContext(_In_ AUTHZ_CLIENT_CONTEXT_HANDLE hAuthzClientContext, _In_ AUTHZ_CONTEXT_INFORMATION_CLASS InfoClass, _In_ DWORD BufferSize, _Out_ PDWORD pSizeRequired, _Out_ PVOID Buffer)
+fn	AuthzFreeContext	dll=authz x86=4	__declspec(dllimport) BOOL __stdcall AuthzFreeContext(_In_ AUTHZ_CLIENT_CONTEXT_HANDLE hAuthzClientContext)
+fn	AuthzInitializeObjectAccessAuditEvent	dll=authz x86=c	__declspec(dllimport) BOOL __stdcall AuthzInitializeObjectAccessAuditEvent(_In_ DWORD Flags, _In_ AUTHZ_AUDIT_EVENT_TYPE_HANDLE hAuditEventType, _In_ PWSTR szOperationType, _In_ PWSTR szObjectType, _In_ PWSTR szObjectName, _In_ PWSTR szAdditionalInfo, _Out_ PAUTHZ_AUDIT_EVENT_HANDLE phAuditEvent, _In_ DWORD dwAdditionalParameterCount, ...)
+fn	AuthzInitializeObjectAccessAuditEvent2	dll=authz x86=c	__declspec(dllimport) BOOL __stdcall AuthzInitializeObjectAccessAuditEvent2(_In_ DWORD Flags, _In_ AUTHZ_AUDIT_EVENT_TYPE_HANDLE hAuditEventType, _In_ PWSTR szOperationType, _In_ PWSTR szObjectType, _In_ PWSTR szObjectName, _In_ PWSTR szAdditionalInfo, _In_ PWSTR szAdditionalInfo2, _Out_ PAUTHZ_AUDIT_EVENT_HANDLE phAuditEvent, _In_ DWORD dwAdditionalParameterCount, ...)
+fn	AuthzFreeAuditEvent	dll=authz x86=4	__declspec(dllimport) BOOL __stdcall AuthzFreeAuditEvent(_In_ AUTHZ_AUDIT_EVENT_HANDLE hAuditEvent)
+fn	AuthzEvaluateSacl	dll=authz x86=24	__declspec(dllimport) BOOL __stdcall AuthzEvaluateSacl(_In_ AUTHZ_CLIENT_CONTEXT_HANDLE AuthzClientContext, _In_ PAUTHZ_ACCESS_REQUEST pRequest, _In_ PACL Sacl, _In_ ACCESS_MASK GrantedAccess, _In_ BOOL AccessGranted, _Out_ PBOOL pbGenerateAudit)
+fn	AuthzInstallSecurityEventSource	dll=authz x86=8	__declspec(dllimport) BOOL __stdcall AuthzInstallSecurityEventSource(_In_ DWORD dwFlags, _In_ PAUTHZ_SOURCE_SCHEMA_REGISTRATION pRegistration)
+fn	AuthzUninstallSecurityEventSource	dll=authz x86=8	__declspec(dllimport) BOOL __stdcall AuthzUninstallSecurityEventSource(_In_ DWORD dwFlags, _In_ PCWSTR szEventSourceName)
+fn	AuthzEnumerateSecurityEventSources	dll=authz x86=16	__declspec(dllimport) BOOL __stdcall AuthzEnumerateSecurityEventSources(_In_ DWORD dwFlags, _Out_ PAUTHZ_SOURCE_SCHEMA_REGISTRATION Buffer, _Out_ PDWORD pdwCount, _Inout_ PDWORD pdwLength)
+fn	AuthzRegisterSecurityEventSource	dll=authz x86=12	__declspec(dllimport) BOOL __stdcall AuthzRegisterSecurityEventSource(_In_ DWORD dwFlags, _In_ PCWSTR szEventSourceName, _Out_ PAUTHZ_SECURITY_EVENT_PROVIDER_HANDLE phEventProvider)
+fn	AuthzUnregisterSecurityEventSource	dll=authz x86=8	__declspec(dllimport) BOOL __stdcall AuthzUnregisterSecurityEventSource(_In_ DWORD dwFlags, _Inout_ PAUTHZ_SECURITY_EVENT_PROVIDER_HANDLE phEventProvider)
+fn	AuthzReportSecurityEvent	dll=authz x86=c	__declspec(dllimport) BOOL __stdcall AuthzReportSecurityEvent(_In_ DWORD dwFlags, _Inout_ AUTHZ_SECURITY_EVENT_PROVIDER_HANDLE hEventProvider, _In_ DWORD dwAuditId, _In_opt_ PSID pUserSid, _In_ DWORD dwCount, ...)
+fn	AuthzReportSecurityEventFromParams	dll=authz x86=20	__declspec(dllimport) BOOL __stdcall AuthzReportSecurityEventFromParams(_In_ DWORD dwFlags, _Inout_ AUTHZ_SECURITY_EVENT_PROVIDER_HANDLE hEventProvider, _In_ DWORD dwAuditId, _In_opt_ PSID pUserSid, _In_ PAUDIT_PARAMS pParams)
+fn	AuthzRegisterCapChangeNotification	dll=authz x86=12	_Success_(return != 0) __declspec(dllimport) BOOL __stdcall AuthzRegisterCapChangeNotification(_Out_ PAUTHZ_CAP_CHANGE_SUBSCRIPTION_HANDLE phCapChangeSubscription, _In_ LPTHREAD_START_ROUTINE pfnCapChangeCallback, _In_opt_ PVOID pCallbackContext)
+fn	AuthzUnregisterCapChangeNotification	dll=authz x86=4	__declspec(dllimport) BOOL __stdcall AuthzUnregisterCapChangeNotification(_In_ AUTHZ_CAP_CHANGE_SUBSCRIPTION_HANDLE hCapChangeSubscription)
+fn	AuthzFreeCentralAccessPolicyCache	dll=authz x86=0	__declspec(dllimport) BOOL __stdcall AuthzFreeCentralAccessPolicyCache(void)
+type	struct AUTHZ_ACCESS_CHECK_RESULTS_HANDLE__		struct AUTHZ_ACCESS_CHECK_RESULTS_HANDLE__ { int unused; }
+type	AUTHZ_ACCESS_CHECK_RESULTS_HANDLE		typedef struct AUTHZ_ACCESS_CHECK_RESULTS_HANDLE__ *AUTHZ_ACCESS_CHECK_RESULTS_HANDLE
+type	struct AUTHZ_CLIENT_CONTEXT_HANDLE__		struct AUTHZ_CLIENT_CONTEXT_HANDLE__ { int unused; }
+type	AUTHZ_CLIENT_CONTEXT_HANDLE		typedef struct AUTHZ_CLIENT_CONTEXT_HANDLE__ *AUTHZ_CLIENT_CONTEXT_HANDLE
+type	struct AUTHZ_RESOURCE_MANAGER_HANDLE__		struct AUTHZ_RESOURCE_MANAGER_HANDLE__ { int unused; }
+type	AUTHZ_RESOURCE_MANAGER_HANDLE		typedef struct AUTHZ_RESOURCE_MANAGER_HANDLE__ *AUTHZ_RESOURCE_MANAGER_HANDLE
+type	struct AUTHZ_AUDIT_EVENT_HANDLE__		struct AUTHZ_AUDIT_EVENT_HANDLE__ { int unused; }
+type	AUTHZ_AUDIT_EVENT_HANDLE		typedef struct AUTHZ_AUDIT_EVENT_HANDLE__ *AUTHZ_AUDIT_EVENT_HANDLE
+type	struct AUTHZ_AUDIT_EVENT_TYPE_HANDLE__		struct AUTHZ_AUDIT_EVENT_TYPE_HANDLE__ { int unused; }
+type	AUTHZ_AUDIT_EVENT_TYPE_HANDLE		typedef struct AUTHZ_AUDIT_EVENT_TYPE_HANDLE__ *AUTHZ_AUDIT_EVENT_TYPE_HANDLE
+type	struct AUTHZ_SECURITY_EVENT_PROVIDER_HANDLE__		struct AUTHZ_SECURITY_EVENT_PROVIDER_HANDLE__ { int unused; }
+type	AUTHZ_SECURITY_EVENT_PROVIDER_HANDLE		typedef struct AUTHZ_SECURITY_EVENT_PROVIDER_HANDLE__ *AUTHZ_SECURITY_EVENT_PROVIDER_HANDLE
+type	struct AUTHZ_CAP_CHANGE_SUBSCRIPTION_HANDLE__		struct AUTHZ_CAP_CHANGE_SUBSCRIPTION_HANDLE__ { int unused; }
+type	AUTHZ_CAP_CHANGE_SUBSCRIPTION_HANDLE		typedef struct AUTHZ_CAP_CHANGE_SUBSCRIPTION_HANDLE__ *AUTHZ_CAP_CHANGE_SUBSCRIPTION_HANDLE
+type	PAUTHZ_ACCESS_CHECK_RESULTS_HANDLE		typedef AUTHZ_ACCESS_CHECK_RESULTS_HANDLE *PAUTHZ_ACCESS_CHECK_RESULTS_HANDLE
+type	PAUTHZ_CLIENT_CONTEXT_HANDLE		typedef AUTHZ_CLIENT_CONTEXT_HANDLE *PAUTHZ_CLIENT_CONTEXT_HANDLE
+type	PAUTHZ_RESOURCE_MANAGER_HANDLE		typedef AUTHZ_RESOURCE_MANAGER_HANDLE *PAUTHZ_RESOURCE_MANAGER_HANDLE
+type	PAUTHZ_AUDIT_EVENT_HANDLE		typedef AUTHZ_AUDIT_EVENT_HANDLE *PAUTHZ_AUDIT_EVENT_HANDLE
+type	PAUTHZ_SECURITY_EVENT_PROVIDER_HANDLE		typedef AUTHZ_SECURITY_EVENT_PROVIDER_HANDLE *PAUTHZ_SECURITY_EVENT_PROVIDER_HANDLE
+type	PAUTHZ_CAP_CHANGE_SUBSCRIPTION_HANDLE		typedef AUTHZ_CAP_CHANGE_SUBSCRIPTION_HANDLE *PAUTHZ_CAP_CHANGE_SUBSCRIPTION_HANDLE
+type	AUTHZ_ACCESS_REQUEST,PAUTHZ_ACCESS_REQUEST		typedef struct _AUTHZ_ACCESS_REQUEST { ACCESS_MASK DesiredAccess; PSID PrincipalSelfSid; POBJECT_TYPE_LIST ObjectTypeList; DWORD ObjectTypeListLength; PVOID OptionalArguments; } AUTHZ_ACCESS_REQUEST, *PAUTHZ_ACCESS_REQUEST
+type	AUTHZ_ACCESS_REPLY,PAUTHZ_ACCESS_REPLY		typedef struct _AUTHZ_ACCESS_REPLY { DWORD ResultListLength; _Field_size_(ResultListLength) PACCESS_MASK GrantedAccessMask; _Field_size_opt_(ResultListLength) PDWORD SaclEvaluationResults; _Field_size_(ResultListLength) PDWORD Error; } AUTHZ_ACCESS_REPLY, *PAUTHZ_ACCESS_REPLY
+type	PFN_AUTHZ_DYNAMIC_ACCESS_CHECK		typedef BOOL(__stdcall *PFN_AUTHZ_DYNAMIC_ACCESS_CHECK)(_In_ AUTHZ_CLIENT_CONTEXT_HANDLE hAuthzClientContext, _In_ PACE_HEADER pAce, _In_opt_ PVOID pArgs, _Inout_ PBOOL pbAceApplicable)
+type	PFN_AUTHZ_COMPUTE_DYNAMIC_GROUPS		typedef BOOL(__stdcall *PFN_AUTHZ_COMPUTE_DYNAMIC_GROUPS)(_In_ AUTHZ_CLIENT_CONTEXT_HANDLE hAuthzClientContext, _In_ PVOID Args, _Out_ PSID_AND_ATTRIBUTES *pSidAttrArray, _Out_ PDWORD pSidCount, _Out_ PSID_AND_ATTRIBUTES *pRestrictedSidAttrArray, _Out_ PDWORD pRestrictedSidCount)
+type	PFN_AUTHZ_FREE_DYNAMIC_GROUPS		typedef void(__stdcall *PFN_AUTHZ_FREE_DYNAMIC_GROUPS)(_In_ PSID_AND_ATTRIBUTES pSidAttrArray)
+type	PFN_AUTHZ_GET_CENTRAL_ACCESS_POLICY		typedef BOOL(__stdcall *PFN_AUTHZ_GET_CENTRAL_ACCESS_POLICY)(_In_ AUTHZ_CLIENT_CONTEXT_HANDLE hAuthzClientContext, _In_ PSID capid, _In_opt_ PVOID pArgs, _Out_ PBOOL pCentralAccessPolicyApplicable, _Out_ PVOID *ppCentralAccessPolicy)
+type	PFN_AUTHZ_FREE_CENTRAL_ACCESS_POLICY		typedef void(__stdcall *PFN_AUTHZ_FREE_CENTRAL_ACCESS_POLICY)(_In_ PVOID pCentralAccessPolicy)
+type	AUTHZ_SECURITY_ATTRIBUTE_FQBN_VALUE,PAUTHZ_SECURITY_ATTRIBUTE_FQBN_VALUE		typedef struct _AUTHZ_SECURITY_ATTRIBUTE_FQBN_VALUE { ULONG64 Version; PWSTR pName; } AUTHZ_SECURITY_ATTRIBUTE_FQBN_VALUE, *PAUTHZ_SECURITY_ATTRIBUTE_FQBN_VALUE
+type	AUTHZ_SECURITY_ATTRIBUTE_OCTET_STRING_VALUE,PAUTHZ_SECURITY_ATTRIBUTE_OCTET_STRING_VALUE		typedef struct _AUTHZ_SECURITY_ATTRIBUTE_OCTET_STRING_VALUE { PVOID pValue; ULONG ValueLength; } AUTHZ_SECURITY_ATTRIBUTE_OCTET_STRING_VALUE, *PAUTHZ_SECURITY_ATTRIBUTE_OCTET_STRING_VALUE
+type	AUTHZ_SECURITY_ATTRIBUTE_OPERATION,PAUTHZ_SECURITY_ATTRIBUTE_OPERATION		typedef enum { AUTHZ_SECURITY_ATTRIBUTE_OPERATION_NONE = 0, AUTHZ_SECURITY_ATTRIBUTE_OPERATION_REPLACE_ALL, AUTHZ_SECURITY_ATTRIBUTE_OPERATION_ADD, AUTHZ_SECURITY_ATTRIBUTE_OPERATION_DELETE, AUTHZ_SECURITY_ATTRIBUTE_OPERATION_REPLACE } AUTHZ_SECURITY_ATTRIBUTE_OPERATION, *PAUTHZ_SECURITY_ATTRIBUTE_OPERATION
+type	AUTHZ_SID_OPERATION,PAUTHZ_SID_OPERATION		typedef enum { AUTHZ_SID_OPERATION_NONE = 0, AUTHZ_SID_OPERATION_REPLACE_ALL, AUTHZ_SID_OPERATION_ADD, AUTHZ_SID_OPERATION_DELETE, AUTHZ_SID_OPERATION_REPLACE } AUTHZ_SID_OPERATION, *PAUTHZ_SID_OPERATION
+type	AUTHZ_SECURITY_ATTRIBUTE_V1,PAUTHZ_SECURITY_ATTRIBUTE_V1		typedef struct _AUTHZ_SECURITY_ATTRIBUTE_V1 { PWSTR pName; USHORT ValueType; USHORT Reserved; ULONG Flags; ULONG ValueCount; union { PLONG64 pInt64; PULONG64 pUint64; PWSTR *ppString; PAUTHZ_SECURITY_ATTRIBUTE_FQBN_VALUE pFqbn; PAUTHZ_SECURITY_ATTRIBUTE_OCTET_STRING_VALUE pOctetString; } Values; } AUTHZ_SECURITY_ATTRIBUTE_V1, *PAUTHZ_SECURITY_ATTRIBUTE_V1
+type	AUTHZ_SECURITY_ATTRIBUTES_INFORMATION,PAUTHZ_SECURITY_ATTRIBUTES_INFORMATION		typedef struct _AUTHZ_SECURITY_ATTRIBUTES_INFORMATION { USHORT Version; USHORT Reserved; ULONG AttributeCount; union { PAUTHZ_SECURITY_ATTRIBUTE_V1 pAttributeV1; } Attribute; } AUTHZ_SECURITY_ATTRIBUTES_INFORMATION, *PAUTHZ_SECURITY_ATTRIBUTES_INFORMATION
+type	AUTHZ_RPC_INIT_INFO_CLIENT,PAUTHZ_RPC_INIT_INFO_CLIENT		typedef struct _AUTHZ_RPC_INIT_INFO_CLIENT { USHORT version; PWSTR ObjectUuid; PWSTR ProtSeq; PWSTR NetworkAddr; PWSTR Endpoint; PWSTR Options; PWSTR ServerSpn; } AUTHZ_RPC_INIT_INFO_CLIENT, *PAUTHZ_RPC_INIT_INFO_CLIENT
+type	AUTHZ_INIT_INFO,PAUTHZ_INIT_INFO		typedef struct _AUTHZ_INIT_INFO { USHORT version; PCWSTR szResourceManagerName; PFN_AUTHZ_DYNAMIC_ACCESS_CHECK pfnDynamicAccessCheck; PFN_AUTHZ_COMPUTE_DYNAMIC_GROUPS pfnComputeDynamicGroups; PFN_AUTHZ_FREE_DYNAMIC_GROUPS pfnFreeDynamicGroups; PFN_AUTHZ_GET_CENTRAL_ACCESS_POLICY pfnGetCentralAccessPolicy; PFN_AUTHZ_FREE_CENTRAL_ACCESS_POLICY pfnFreeCentralAccessPolicy; } AUTHZ_INIT_INFO, *PAUTHZ_INIT_INFO
+type	AUTHZ_CONTEXT_INFORMATION_CLASS		typedef enum _AUTHZ_CONTEXT_INFORMATION_CLASS { AuthzContextInfoUserSid = 1, AuthzContextInfoGroupsSids, AuthzContextInfoRestrictedSids, AuthzContextInfoPrivileges, AuthzContextInfoExpirationTime, AuthzContextInfoServerContext, AuthzContextInfoIdentifier, AuthzContextInfoSource, AuthzContextInfoAll, AuthzContextInfoAuthenticationId, AuthzContextInfoSecurityAttributes, AuthzContextInfoDeviceSids, AuthzContextInfoUserClaims, AuthzContextInfoDeviceClaims, AuthzContextInfoAppContainerSid, AuthzContextInfoCapabilitySids } AUTHZ_CONTEXT_INFORMATION_CLASS
+type	AUTHZ_REGISTRATION_OBJECT_TYPE_NAME_OFFSET,PAUTHZ_REGISTRATION_OBJECT_TYPE_NAME_OFFSET		typedef struct _AUTHZ_REGISTRATION_OBJECT_TYPE_NAME_OFFSET { PWSTR szObjectTypeName; DWORD dwOffset; } AUTHZ_REGISTRATION_OBJECT_TYPE_NAME_OFFSET, *PAUTHZ_REGISTRATION_OBJECT_TYPE_NAME_OFFSET
+type	AUTHZ_SOURCE_SCHEMA_REGISTRATION,PAUTHZ_SOURCE_SCHEMA_REGISTRATION		typedef struct _AUTHZ_SOURCE_SCHEMA_REGISTRATION { DWORD dwFlags; PWSTR szEventSourceName; PWSTR szEventMessageFile; PWSTR szEventSourceXmlSchemaFile; PWSTR szEventAccessStringsFile; PWSTR szExecutableImagePath; union { PVOID pReserved; GUID *pProviderGuid; }; DWORD dwObjectTypeNameCount; AUTHZ_REGISTRATION_OBJECT_TYPE_NAME_OFFSET ObjectTypeNames[1]; } AUTHZ_SOURCE_SCHEMA_REGISTRATION, *PAUTHZ_SOURCE_SCHEMA_REGISTRATION
+const	AUTHZ_SKIP_TOKEN_GROUPS	2
+const	AUTHZ_REQUIRE_S4U_LOGON	4
+const	AUTHZ_COMPUTE_PRIVILEGES	8
+const	AUTHZ_GENERATE_SUCCESS_AUDIT	1
+const	AUTHZ_GENERATE_FAILURE_AUDIT	2
+const	AUTHZ_SECURITY_ATTRIBUTE_TYPE_INVALID	0
+const	AUTHZ_SECURITY_ATTRIBUTE_TYPE_INT64	1
+const	AUTHZ_SECURITY_ATTRIBUTE_TYPE_UINT64	2
+const	AUTHZ_SECURITY_ATTRIBUTE_TYPE_STRING	3
+const	AUTHZ_SECURITY_ATTRIBUTE_TYPE_FQBN	4
+const	AUTHZ_SECURITY_ATTRIBUTE_TYPE_SID	5
+const	AUTHZ_SECURITY_ATTRIBUTE_TYPE_BOOLEAN	6
+const	AUTHZ_SECURITY_ATTRIBUTE_TYPE_OCTET_STRING	16
+const	AUTHZ_SECURITY_ATTRIBUTE_NON_INHERITABLE	1
+const	AUTHZ_SECURITY_ATTRIBUTE_VALUE_CASE_SENSITIVE	2
+const	AUTHZ_SECURITY_ATTRIBUTE_VALID_FLAGS	3
+const	AUTHZ_SECURITY_ATTRIBUTES_INFORMATION_VERSION_V1	1
+const	AUTHZ_SECURITY_ATTRIBUTES_INFORMATION_VERSION	1
+const	AUTHZ_ACCESS_CHECK_NO_DEEP_COPY_SD	1
+const	AUTHZ_RM_FLAG_NO_AUDIT	1
+const	AUTHZ_RM_FLAG_INITIALIZE_UNDER_IMPERSONATION	2
+const	AUTHZ_RM_FLAG_NO_CENTRAL_ACCESS_POLICIES	4
+const	AUTHZ_VALID_RM_INIT_FLAGS	7
+const	AUTHZ_RPC_INIT_INFO_CLIENT_VERSION_V1	1
+const	AUTHZ_INIT_INFO_VERSION_V1	1
+const	AUTHZ_NO_SUCCESS_AUDIT	1
+const	AUTHZ_NO_FAILURE_AUDIT	2
+const	AUTHZ_NO_ALLOC_STRINGS	4
+const	AUTHZ_WPD_CATEGORY_FLAG	16
+const	AUTHZ_VALID_OBJECT_ACCESS_AUDIT_FLAGS	23
+const	AUTHZ_FLAG_ALLOW_MULTIPLE_SOURCE_INSTANCES	1
+const	AUTHZ_SECURITY_ATTRIBUTE_OPERATION_NONE	0
+const	AUTHZ_SECURITY_ATTRIBUTE_OPERATION_REPLACE_ALL	1
+const	AUTHZ_SECURITY_ATTRIBUTE_OPERATION_ADD	2
+const	AUTHZ_SECURITY_ATTRIBUTE_OPERATION_DELETE	3
+const	AUTHZ_SECURITY_ATTRIBUTE_OPERATION_REPLACE	4
+const	AUTHZ_SID_OPERATION_NONE	0
+const	AUTHZ_SID_OPERATION_REPLACE_ALL	1
+const	AUTHZ_SID_OPERATION_ADD	2
+const	AUTHZ_SID_OPERATION_DELETE	3
+const	AUTHZ_SID_OPERATION_REPLACE	4
+const	AuthzContextInfoUserSid	1
+const	AuthzContextInfoGroupsSids	2
+const	AuthzContextInfoRestrictedSids	3
+const	AuthzContextInfoPrivileges	4
+const	AuthzContextInfoExpirationTime	5
+const	AuthzContextInfoServerContext	6
+const	AuthzContextInfoIdentifier	7
+const	AuthzContextInfoSource	8
+const	AuthzContextInfoAll	9
+const	AuthzContextInfoAuthenticationId	10
+const	AuthzContextInfoSecurityAttributes	11
+const	AuthzContextInfoDeviceSids	12
+const	AuthzContextInfoUserClaims	13
+const	AuthzContextInfoDeviceClaims	14
+const	AuthzContextInfoAppContainerSid	15
+const	AuthzContextInfoCapabilitySids	16
+const	AuthzAuditEventInfoFlags	1
+const	AuthzAuditEventInfoOperationType	2
+const	AuthzAuditEventInfoObjectType	3
+const	AuthzAuditEventInfoObjectName	4
+const	AuthzAuditEventInfoAdditionalInfo	5

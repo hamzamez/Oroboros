@@ -1,0 +1,155 @@
+// dwmapi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/dwmapi.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/dwmapi {
+    use windows/basetsd
+    use windows/guiddef
+    use windows/minwindef
+    use windows/uxtheme
+    use windows/windef
+    use windows/winnt
+    pub set DWMTRANSITION_OWNEDWINDOW_TARGET = -2^31..2^31-1
+    pub set DWM_BLURBEHIND = record { dwFlags ∈ minwindef.DWORD, fEnable ∈ minwindef.BOOL, hRgnBlur ∈ Option(minwindef.HRGN), fTransitionOnMaximized ∈ minwindef.BOOL }
+    repr DWM_BLURBEHIND c(dwFlags, fEnable, hRgnBlur, fTransitionOnMaximized) pack(1)
+    pub set DWM_FRAME_COUNT = 0..2^64-1
+    pub set DWM_PRESENT_PARAMETERS = record { fQueue ∈ minwindef.BOOL, cRefreshStart ∈ DWM_FRAME_COUNT, cBuffer ∈ minwindef.UINT, fUseSourceRate ∈ minwindef.BOOL, rateSource ∈ UNSIGNED_RATIO, cRefreshesPerFrame ∈ minwindef.UINT, eSampling ∈ DWM_SOURCE_FRAME_SAMPLING }
+    repr DWM_PRESENT_PARAMETERS c(cbSize ∈ basetsd.UINT32 = size, fQueue, cRefreshStart, cBuffer, fUseSourceRate, rateSource, cRefreshesPerFrame, eSampling) pack(1)
+    pub set DWM_SHOWCONTACT = -2^31..2^31-1
+    pub set DWM_SOURCE_FRAME_SAMPLING = -2^31..2^31-1
+    pub set DWM_TAB_WINDOW_REQUIREMENTS = -2^31..2^31-1
+    pub set DWM_THUMBNAIL_PROPERTIES = record { dwFlags ∈ minwindef.DWORD, rcDestination ∈ windef.RECT, rcSource ∈ windef.RECT, opacity ∈ minwindef.BYTE, fVisible ∈ minwindef.BOOL, fSourceClientAreaOnly ∈ minwindef.BOOL }
+    repr DWM_THUMBNAIL_PROPERTIES c(dwFlags, rcDestination, rcSource, opacity, fVisible, fSourceClientAreaOnly) pack(1)
+    pub set DWM_TIMING_INFO = record { rateRefresh ∈ UNSIGNED_RATIO, qpcRefreshPeriod ∈ QPC_TIME, rateCompose ∈ UNSIGNED_RATIO, qpcVBlank ∈ QPC_TIME, cRefresh ∈ DWM_FRAME_COUNT, cDXRefresh ∈ minwindef.UINT, qpcCompose ∈ QPC_TIME, cFrame ∈ DWM_FRAME_COUNT, cDXPresent ∈ minwindef.UINT, cRefreshFrame ∈ DWM_FRAME_COUNT, cFrameSubmitted ∈ DWM_FRAME_COUNT, cDXPresentSubmitted ∈ minwindef.UINT, cFrameConfirmed ∈ DWM_FRAME_COUNT, cDXPresentConfirmed ∈ minwindef.UINT, cRefreshConfirmed ∈ DWM_FRAME_COUNT, cDXRefreshConfirmed ∈ minwindef.UINT, cFramesLate ∈ DWM_FRAME_COUNT, cFramesOutstanding ∈ minwindef.UINT, cFrameDisplayed ∈ DWM_FRAME_COUNT, qpcFrameDisplayed ∈ QPC_TIME, cRefreshFrameDisplayed ∈ DWM_FRAME_COUNT, cFrameComplete ∈ DWM_FRAME_COUNT, qpcFrameComplete ∈ QPC_TIME, cFramePending ∈ DWM_FRAME_COUNT, qpcFramePending ∈ QPC_TIME, cFramesDisplayed ∈ DWM_FRAME_COUNT, cFramesComplete ∈ DWM_FRAME_COUNT, cFramesPending ∈ DWM_FRAME_COUNT, cFramesAvailable ∈ DWM_FRAME_COUNT, cFramesDropped ∈ DWM_FRAME_COUNT, cFramesMissed ∈ DWM_FRAME_COUNT, cRefreshNextDisplayed ∈ DWM_FRAME_COUNT, cRefreshNextPresented ∈ DWM_FRAME_COUNT, cRefreshesDisplayed ∈ DWM_FRAME_COUNT, cRefreshesPresented ∈ DWM_FRAME_COUNT, cRefreshStarted ∈ DWM_FRAME_COUNT, cPixelsReceived ∈ winnt.ULONGLONG, cPixelsDrawn ∈ winnt.ULONGLONG, cBuffersEmpty ∈ DWM_FRAME_COUNT }
+    repr DWM_TIMING_INFO c(cbSize ∈ basetsd.UINT32 = size, rateRefresh, qpcRefreshPeriod, rateCompose, qpcVBlank, cRefresh, cDXRefresh, qpcCompose, cFrame, cDXPresent, cRefreshFrame, cFrameSubmitted, cDXPresentSubmitted, cFrameConfirmed, cDXPresentConfirmed, cRefreshConfirmed, cDXRefreshConfirmed, cFramesLate, cFramesOutstanding, cFrameDisplayed, qpcFrameDisplayed, cRefreshFrameDisplayed, cFrameComplete, qpcFrameComplete, cFramePending, qpcFramePending, cFramesDisplayed, cFramesComplete, cFramesPending, cFramesAvailable, cFramesDropped, cFramesMissed, cRefreshNextDisplayed, cRefreshNextPresented, cRefreshesDisplayed, cRefreshesPresented, cRefreshStarted, cPixelsReceived, cPixelsDrawn, cBuffersEmpty) pack(1)
+    pub set GESTURE_TYPE = -2^31..2^31-1
+    pub set HTHUMBNAIL = winnt.HANDLE
+    pub set QPC_TIME = 0..2^64-1
+    pub set UNSIGNED_RATIO = record { uiNumerator ∈ basetsd.UINT32, uiDenominator ∈ basetsd.UINT32 }
+    repr UNSIGNED_RATIO c(uiNumerator, uiDenominator) pack(1)
+    pub fn DwmDefWindowProc(hWnd ∈ windef.HWND, msg ∈ minwindef.UINT, wParam ∈ minwindef.WPARAM, lParam ∈ minwindef.LPARAM) (plResult ∈ minwindef.LRESULT, r ∈ minwindef.BOOL) { host expr call DwmDefWindowProc(hWnd, msg, wParam, lParam, &plResult) stdcall lib "dwmapi" }
+    pub fn DwmEnableBlurBehindWindow(hWnd ∈ windef.HWND, pBlurBehind ∈ DWM_BLURBEHIND) (r ∈ winnt.HRESULT) { host expr call DwmEnableBlurBehindWindow(hWnd, &pBlurBehind) stdcall lib "dwmapi" }
+    pub fn DwmEnableComposition(uCompositionAction ∈ minwindef.UINT) (r ∈ winnt.HRESULT) { host expr call DwmEnableComposition stdcall lib "dwmapi" }
+    pub fn DwmEnableMMCSS(fEnableMMCSS ∈ minwindef.BOOL) (r ∈ winnt.HRESULT) { host expr call DwmEnableMMCSS stdcall lib "dwmapi" }
+    pub fn DwmExtendFrameIntoClientArea(hWnd ∈ windef.HWND, pMarInset ∈ uxtheme.MARGINS) (r ∈ winnt.HRESULT) { host expr call DwmExtendFrameIntoClientArea(hWnd, &pMarInset) stdcall lib "dwmapi" }
+    pub fn DwmGetColorizationColor() (pcrColorization ∈ minwindef.DWORD, pfOpaqueBlend ∈ minwindef.BOOL, r ∈ winnt.HRESULT) { host expr call DwmGetColorizationColor(&pcrColorization, &pfOpaqueBlend) stdcall lib "dwmapi" }
+    pub fn DwmGetCompositionTimingInfo(hwnd ∈ windef.HWND) (pTimingInfo ∈ DWM_TIMING_INFO, r ∈ winnt.HRESULT) { host expr call DwmGetCompositionTimingInfo(hwnd, &pTimingInfo) stdcall lib "dwmapi" }
+    pub fn DwmGetWindowAttribute(hwnd ∈ windef.HWND, dwAttribute ∈ minwindef.DWORD, pvAttribute ∈ Array(0..255) inout) (r ∈ winnt.HRESULT) where len(pvAttribute) <= 2^32-1 { host expr call DwmGetWindowAttribute(hwnd, dwAttribute, pvAttribute, len(pvAttribute)) stdcall lib "dwmapi" }
+    pub fn DwmIsCompositionEnabled() (pfEnabled ∈ minwindef.BOOL, r ∈ winnt.HRESULT) { host expr call DwmIsCompositionEnabled(&pfEnabled) stdcall lib "dwmapi" }
+    pub fn DwmModifyPreviousDxFrameDuration(hwnd ∈ windef.HWND, cRefreshes ∈ minwindef.INT, fRelative ∈ minwindef.BOOL) (r ∈ winnt.HRESULT) { host expr call DwmModifyPreviousDxFrameDuration stdcall lib "dwmapi" }
+    pub fn DwmQueryThumbnailSourceSize(hThumbnail ∈ HTHUMBNAIL) (pSize ∈ windef.SIZE, r ∈ winnt.HRESULT) { host expr call DwmQueryThumbnailSourceSize(hThumbnail, &pSize) stdcall lib "dwmapi" }
+    pub fn DwmRegisterThumbnail(hwndDestination ∈ windef.HWND, hwndSource ∈ windef.HWND) (phThumbnailId ∈ Option(HTHUMBNAIL), r ∈ winnt.HRESULT) { host expr call DwmRegisterThumbnail(hwndDestination, hwndSource, &phThumbnailId) stdcall lib "dwmapi" }
+    pub fn DwmSetDxFrameDuration(hwnd ∈ windef.HWND, cRefreshes ∈ minwindef.INT) (r ∈ winnt.HRESULT) { host expr call DwmSetDxFrameDuration stdcall lib "dwmapi" }
+    pub fn DwmSetPresentParameters(hwnd ∈ windef.HWND, pPresentParams ∈ DWM_PRESENT_PARAMETERS inout) (r ∈ winnt.HRESULT) { host expr call DwmSetPresentParameters(hwnd, &pPresentParams) stdcall lib "dwmapi" }
+    pub fn DwmSetWindowAttribute(hwnd ∈ windef.HWND, dwAttribute ∈ minwindef.DWORD, pvAttribute ∈ Array(0..255)) (r ∈ winnt.HRESULT) where len(pvAttribute) <= 2^32-1 ensure pvAttribute' == pvAttribute { host expr call DwmSetWindowAttribute(hwnd, dwAttribute, pvAttribute, len(pvAttribute)) stdcall lib "dwmapi" }
+    pub fn DwmUnregisterThumbnail(hThumbnailId ∈ HTHUMBNAIL) (r ∈ winnt.HRESULT) { host expr call DwmUnregisterThumbnail stdcall lib "dwmapi" }
+    pub fn DwmUpdateThumbnailProperties(hThumbnailId ∈ HTHUMBNAIL, ptnProperties ∈ DWM_THUMBNAIL_PROPERTIES) (r ∈ winnt.HRESULT) { host expr call DwmUpdateThumbnailProperties(hThumbnailId, &ptnProperties) stdcall lib "dwmapi" }
+    pub fn DwmSetIconicThumbnail(hwnd ∈ windef.HWND, hbmp ∈ windef.HBITMAP, dwSITFlags ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) { host expr call DwmSetIconicThumbnail stdcall lib "dwmapi" }
+    pub fn DwmSetIconicLivePreviewBitmap(hwnd ∈ windef.HWND, hbmp ∈ windef.HBITMAP, pptClient ∈ Option(ptr), dwSITFlags ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) { host expr call DwmSetIconicLivePreviewBitmap stdcall lib "dwmapi" }
+    pub fn DwmSetIconicLivePreviewBitmap_pptClient(hwnd ∈ windef.HWND, hbmp ∈ windef.HBITMAP, pptClient ∈ windef.POINT, dwSITFlags ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) { host expr call DwmSetIconicLivePreviewBitmap(hwnd, hbmp, &pptClient, dwSITFlags) stdcall lib "dwmapi" }
+    pub fn DwmInvalidateIconicBitmaps(hwnd ∈ windef.HWND) (r ∈ winnt.HRESULT) { host expr call DwmInvalidateIconicBitmaps stdcall lib "dwmapi" }
+    pub fn DwmAttachMilContent(hwnd ∈ windef.HWND) (r ∈ winnt.HRESULT) { host expr call DwmAttachMilContent stdcall lib "dwmapi" }
+    pub fn DwmDetachMilContent(hwnd ∈ windef.HWND) (r ∈ winnt.HRESULT) { host expr call DwmDetachMilContent stdcall lib "dwmapi" }
+    pub fn DwmFlush() (r ∈ winnt.HRESULT) { host expr call DwmFlush stdcall lib "dwmapi" }
+    pub fn DwmGetGraphicsStreamClient(uIndex ∈ minwindef.UINT) (pClientUuid ∈ guiddef.GUID, r ∈ winnt.HRESULT) { host expr call DwmGetGraphicsStreamClient(uIndex, &pClientUuid) stdcall lib "dwmapi" }
+    pub fn DwmTransitionOwnedWindow(hwnd ∈ windef.HWND, target_ ∈ DWMTRANSITION_OWNEDWINDOW_TARGET) (r ∈ winnt.HRESULT) { host expr call DwmTransitionOwnedWindow stdcall lib "dwmapi" }
+    pub fn DwmTetherContact(dwPointerID ∈ minwindef.DWORD, fEnable ∈ minwindef.BOOL, ptTether ∈ windef.POINT) (r ∈ winnt.HRESULT) { host expr call DwmTetherContact stdcall lib "dwmapi" }
+    pub fn DwmShowContact(dwPointerID ∈ minwindef.DWORD, eShowContact ∈ DWM_SHOWCONTACT) (r ∈ winnt.HRESULT) { host expr call DwmShowContact stdcall lib "dwmapi" }
+    pub fn DwmGetUnmetTabRequirements(appWindow ∈ Option(windef.HWND)) (value ∈ DWM_TAB_WINDOW_REQUIREMENTS, r ∈ winnt.HRESULT) { host expr call DwmGetUnmetTabRequirements(appWindow, &value) stdcall lib "dwmapi" }
+    pub DWM_BB_ENABLE = 1
+    pub DWM_BB_BLURREGION = 2
+    pub DWM_BB_TRANSITIONONMAXIMIZED = 4
+    pub DWMWA_COLOR_DEFAULT = 4294967295
+    pub DWMWA_COLOR_NONE = 4294967294
+    pub DWM_CLOAKED_APP = 1
+    pub DWM_CLOAKED_SHELL = 2
+    pub DWM_CLOAKED_INHERITED = 4
+    pub DWM_TNP_RECTDESTINATION = 1
+    pub DWM_TNP_RECTSOURCE = 2
+    pub DWM_TNP_OPACITY = 4
+    pub DWM_TNP_VISIBLE = 8
+    pub DWM_TNP_SOURCECLIENTAREAONLY = 16
+    pub DWM_FRAME_DURATION_DEFAULT = -1
+    pub DWM_EC_DISABLECOMPOSITION = 0
+    pub DWM_EC_ENABLECOMPOSITION = 1
+    pub DWM_SIT_DISPLAYFRAME = 1
+    pub DWMWA_NCRENDERING_ENABLED = 1
+    pub DWMWA_NCRENDERING_POLICY = 2
+    pub DWMWA_TRANSITIONS_FORCEDISABLED = 3
+    pub DWMWA_ALLOW_NCPAINT = 4
+    pub DWMWA_CAPTION_BUTTON_BOUNDS = 5
+    pub DWMWA_NONCLIENT_RTL_LAYOUT = 6
+    pub DWMWA_FORCE_ICONIC_REPRESENTATION = 7
+    pub DWMWA_FLIP3D_POLICY = 8
+    pub DWMWA_EXTENDED_FRAME_BOUNDS = 9
+    pub DWMWA_HAS_ICONIC_BITMAP = 10
+    pub DWMWA_DISALLOW_PEEK = 11
+    pub DWMWA_EXCLUDED_FROM_PEEK = 12
+    pub DWMWA_CLOAK = 13
+    pub DWMWA_CLOAKED = 14
+    pub DWMWA_FREEZE_REPRESENTATION = 15
+    pub DWMWA_PASSIVE_UPDATE_MODE = 16
+    pub DWMWA_USE_HOSTBACKDROPBRUSH = 17
+    pub DWMWA_USE_IMMERSIVE_DARK_MODE = 20
+    pub DWMWA_WINDOW_CORNER_PREFERENCE = 33
+    pub DWMWA_BORDER_COLOR = 34
+    pub DWMWA_CAPTION_COLOR = 35
+    pub DWMWA_TEXT_COLOR = 36
+    pub DWMWA_VISIBLE_FRAME_BORDER_THICKNESS = 37
+    pub DWMWA_SYSTEMBACKDROP_TYPE = 38
+    pub DWMWA_REDIRECTIONBITMAP_ALPHA = 39
+    pub DWMWA_BORDER_MARGINS = 40
+    pub DWMWA_LAST = 41
+    pub DWMWCP_DEFAULT = 0
+    pub DWMWCP_DONOTROUND = 1
+    pub DWMWCP_ROUND = 2
+    pub DWMWCP_ROUNDSMALL = 3
+    pub DWMSBT_AUTO = 0
+    pub DWMSBT_NONE = 1
+    pub DWMSBT_MAINWINDOW = 2
+    pub DWMSBT_TRANSIENTWINDOW = 3
+    pub DWMSBT_TABBEDWINDOW = 4
+    pub DWMNCRP_USEWINDOWSTYLE = 0
+    pub DWMNCRP_DISABLED = 1
+    pub DWMNCRP_ENABLED = 2
+    pub DWMNCRP_LAST = 3
+    pub DWMFLIP3D_DEFAULT = 0
+    pub DWMFLIP3D_EXCLUDEBELOW = 1
+    pub DWMFLIP3D_EXCLUDEABOVE = 2
+    pub DWMFLIP3D_LAST = 3
+    pub DWM_SOURCE_FRAME_SAMPLING_POINT = 0
+    pub DWM_SOURCE_FRAME_SAMPLING_COVERAGE = 1
+    pub DWM_SOURCE_FRAME_SAMPLING_LAST = 2
+    pub DWMTRANSITION_OWNEDWINDOW_NULL = -1
+    pub DWMTRANSITION_OWNEDWINDOW_REPOSITION = 0
+    pub GT_PEN_TAP = 0
+    pub GT_PEN_DOUBLETAP = 1
+    pub GT_PEN_RIGHTTAP = 2
+    pub GT_PEN_PRESSANDHOLD = 3
+    pub GT_PEN_PRESSANDHOLDABORT = 4
+    pub GT_TOUCH_TAP = 5
+    pub GT_TOUCH_DOUBLETAP = 6
+    pub GT_TOUCH_RIGHTTAP = 7
+    pub GT_TOUCH_PRESSANDHOLD = 8
+    pub GT_TOUCH_PRESSANDHOLDABORT = 9
+    pub GT_TOUCH_PRESSANDTAP = 10
+    pub DWMSC_DOWN = 1
+    pub DWMSC_UP = 2
+    pub DWMSC_DRAG = 4
+    pub DWMSC_HOLD = 8
+    pub DWMSC_PENBARREL = 16
+    pub DWMSC_NONE = 0
+    pub DWMSC_ALL = -1
+    pub DWMTWR_NONE = 0
+    pub DWMTWR_IMPLEMENTED_BY_SYSTEM = 1
+    pub DWMTWR_WINDOW_RELATIONSHIP = 2
+    pub DWMTWR_WINDOW_STYLES = 4
+    pub DWMTWR_WINDOW_REGION = 8
+    pub DWMTWR_WINDOW_DWM_ATTRIBUTES = 16
+    pub DWMTWR_WINDOW_MARGINS = 32
+    pub DWMTWR_TABBING_ENABLED = 64
+    pub DWMTWR_USER_POLICY = 128
+    pub DWMTWR_GROUP_POLICY = 256
+    pub DWMTWR_APP_COMPAT = 512
+}
+// left out, MilMatrix3x2D: its field S_11 is a floating-point number: DwmGetGraphicsStreamTransformHint
+// left out, a table of BOOL, and a C table here is of bytes: DwmGetTransportAttributes
+// left out, a table of DWORD, and a C table here is of bytes: DwmRenderGesture

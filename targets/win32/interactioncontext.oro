@@ -1,0 +1,121 @@
+// interactioncontext.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/interactioncontext.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/interactioncontext {
+    use windows/basetsd
+    use windows/winnt
+    pub set CROSS_SLIDE_THRESHOLD = -2^31..2^31-1
+    pub set HINTERACTIONCONTEXT = host "HINTERACTIONCONTEXT__*"
+    pub set HOLD_PARAMETER = -2^31..2^31-1
+    pub set INERTIA_PARAMETER = -2^31..2^31-1
+    pub set INTERACTION_CONTEXT_PROPERTY = -2^31..2^31-1
+    pub set MOUSE_WHEEL_PARAMETER = -2^31..2^31-1
+    pub set TAP_PARAMETER = -2^31..2^31-1
+    pub set TRANSLATION_PARAMETER = -2^31..2^31-1
+    pub fn DestroyInteractionContext(interactionContext ∈ HINTERACTIONCONTEXT) (r ∈ winnt.HRESULT) { host expr call DestroyInteractionContext stdcall lib "ninput" }
+    pub fn SetPropertyInteractionContext(interactionContext ∈ HINTERACTIONCONTEXT, contextProperty ∈ INTERACTION_CONTEXT_PROPERTY, value ∈ basetsd.UINT32) (r ∈ winnt.HRESULT) { host expr call SetPropertyInteractionContext stdcall lib "ninput" }
+    pub fn ResetInteractionContext(interactionContext ∈ HINTERACTIONCONTEXT) (r ∈ winnt.HRESULT) { host expr call ResetInteractionContext stdcall lib "ninput" }
+    pub fn AddPointerInteractionContext(interactionContext ∈ HINTERACTIONCONTEXT, pointerId ∈ basetsd.UINT32) (r ∈ winnt.HRESULT) { host expr call AddPointerInteractionContext stdcall lib "ninput" }
+    pub fn RemovePointerInteractionContext(interactionContext ∈ HINTERACTIONCONTEXT, pointerId ∈ basetsd.UINT32) (r ∈ winnt.HRESULT) { host expr call RemovePointerInteractionContext stdcall lib "ninput" }
+    pub fn ProcessBufferedPacketsInteractionContext(interactionContext ∈ HINTERACTIONCONTEXT) (r ∈ winnt.HRESULT) { host expr call ProcessBufferedPacketsInteractionContext stdcall lib "ninput" }
+    pub fn ProcessInertiaInteractionContext(interactionContext ∈ HINTERACTIONCONTEXT) (r ∈ winnt.HRESULT) { host expr call ProcessInertiaInteractionContext stdcall lib "ninput" }
+    pub fn StopInteractionContext(interactionContext ∈ HINTERACTIONCONTEXT) (r ∈ winnt.HRESULT) { host expr call StopInteractionContext stdcall lib "ninput" }
+    pub INTERACTION_ID_NONE = 0
+    pub INTERACTION_ID_MANIPULATION = 1
+    pub INTERACTION_ID_TAP = 2
+    pub INTERACTION_ID_SECONDARY_TAP = 3
+    pub INTERACTION_ID_HOLD = 4
+    pub INTERACTION_ID_DRAG = 5
+    pub INTERACTION_ID_CROSS_SLIDE = 6
+    pub INTERACTION_ID_MAX = -1
+    pub INTERACTION_FLAG_NONE = 0
+    pub INTERACTION_FLAG_BEGIN = 1
+    pub INTERACTION_FLAG_END = 2
+    pub INTERACTION_FLAG_CANCEL = 4
+    pub INTERACTION_FLAG_INERTIA = 8
+    pub INTERACTION_FLAG_MAX = -1
+    pub INTERACTION_CONFIGURATION_FLAG_NONE = 0
+    pub INTERACTION_CONFIGURATION_FLAG_MANIPULATION = 1
+    pub INTERACTION_CONFIGURATION_FLAG_MANIPULATION_TRANSLATION_X = 2
+    pub INTERACTION_CONFIGURATION_FLAG_MANIPULATION_TRANSLATION_Y = 4
+    pub INTERACTION_CONFIGURATION_FLAG_MANIPULATION_ROTATION = 8
+    pub INTERACTION_CONFIGURATION_FLAG_MANIPULATION_SCALING = 16
+    pub INTERACTION_CONFIGURATION_FLAG_MANIPULATION_TRANSLATION_INERTIA = 32
+    pub INTERACTION_CONFIGURATION_FLAG_MANIPULATION_ROTATION_INERTIA = 64
+    pub INTERACTION_CONFIGURATION_FLAG_MANIPULATION_SCALING_INERTIA = 128
+    pub INTERACTION_CONFIGURATION_FLAG_MANIPULATION_RAILS_X = 256
+    pub INTERACTION_CONFIGURATION_FLAG_MANIPULATION_RAILS_Y = 512
+    pub INTERACTION_CONFIGURATION_FLAG_MANIPULATION_EXACT = 1024
+    pub INTERACTION_CONFIGURATION_FLAG_MANIPULATION_MULTIPLE_FINGER_PANNING = 2048
+    pub INTERACTION_CONFIGURATION_FLAG_CROSS_SLIDE = 1
+    pub INTERACTION_CONFIGURATION_FLAG_CROSS_SLIDE_HORIZONTAL = 2
+    pub INTERACTION_CONFIGURATION_FLAG_CROSS_SLIDE_SELECT = 4
+    pub INTERACTION_CONFIGURATION_FLAG_CROSS_SLIDE_SPEED_BUMP = 8
+    pub INTERACTION_CONFIGURATION_FLAG_CROSS_SLIDE_REARRANGE = 16
+    pub INTERACTION_CONFIGURATION_FLAG_CROSS_SLIDE_EXACT = 32
+    pub INTERACTION_CONFIGURATION_FLAG_TAP = 1
+    pub INTERACTION_CONFIGURATION_FLAG_TAP_DOUBLE = 2
+    pub INTERACTION_CONFIGURATION_FLAG_TAP_MULTIPLE_FINGER = 4
+    pub INTERACTION_CONFIGURATION_FLAG_SECONDARY_TAP = 1
+    pub INTERACTION_CONFIGURATION_FLAG_HOLD = 1
+    pub INTERACTION_CONFIGURATION_FLAG_HOLD_MOUSE = 2
+    pub INTERACTION_CONFIGURATION_FLAG_HOLD_MULTIPLE_FINGER = 4
+    pub INTERACTION_CONFIGURATION_FLAG_DRAG = 1
+    pub INTERACTION_CONFIGURATION_FLAG_MAX = -1
+    pub INERTIA_PARAMETER_TRANSLATION_DECELERATION = 1
+    pub INERTIA_PARAMETER_TRANSLATION_DISPLACEMENT = 2
+    pub INERTIA_PARAMETER_ROTATION_DECELERATION = 3
+    pub INERTIA_PARAMETER_ROTATION_ANGLE = 4
+    pub INERTIA_PARAMETER_EXPANSION_DECELERATION = 5
+    pub INERTIA_PARAMETER_EXPANSION_EXPANSION = 6
+    pub INERTIA_PARAMETER_MAX = -1
+    pub INTERACTION_STATE_IDLE = 0
+    pub INTERACTION_STATE_IN_INTERACTION = 1
+    pub INTERACTION_STATE_POSSIBLE_DOUBLE_TAP = 2
+    pub INTERACTION_STATE_MAX = -1
+    pub INTERACTION_CONTEXT_PROPERTY_MEASUREMENT_UNITS = 1
+    pub INTERACTION_CONTEXT_PROPERTY_INTERACTION_UI_FEEDBACK = 2
+    pub INTERACTION_CONTEXT_PROPERTY_FILTER_POINTERS = 3
+    pub INTERACTION_CONTEXT_PROPERTY_MAX = -1
+    pub CROSS_SLIDE_THRESHOLD_SELECT_START = 0
+    pub CROSS_SLIDE_THRESHOLD_SPEED_BUMP_START = 1
+    pub CROSS_SLIDE_THRESHOLD_SPEED_BUMP_END = 2
+    pub CROSS_SLIDE_THRESHOLD_REARRANGE_START = 3
+    pub CROSS_SLIDE_THRESHOLD_COUNT = 4
+    pub CROSS_SLIDE_THRESHOLD_MAX = -1
+    pub CROSS_SLIDE_FLAGS_NONE = 0
+    pub CROSS_SLIDE_FLAGS_SELECT = 1
+    pub CROSS_SLIDE_FLAGS_SPEED_BUMP = 2
+    pub CROSS_SLIDE_FLAGS_REARRANGE = 4
+    pub CROSS_SLIDE_FLAGS_MAX = -1
+    pub MOUSE_WHEEL_PARAMETER_CHAR_TRANSLATION_X = 1
+    pub MOUSE_WHEEL_PARAMETER_CHAR_TRANSLATION_Y = 2
+    pub MOUSE_WHEEL_PARAMETER_DELTA_SCALE = 3
+    pub MOUSE_WHEEL_PARAMETER_DELTA_ROTATION = 4
+    pub MOUSE_WHEEL_PARAMETER_PAGE_TRANSLATION_X = 5
+    pub MOUSE_WHEEL_PARAMETER_PAGE_TRANSLATION_Y = 6
+    pub MOUSE_WHEEL_PARAMETER_MAX = -1
+    pub TAP_PARAMETER_MIN_CONTACT_COUNT = 0
+    pub TAP_PARAMETER_MAX_CONTACT_COUNT = 1
+    pub TAP_PARAMETER_MAX = -1
+    pub HOLD_PARAMETER_MIN_CONTACT_COUNT = 0
+    pub HOLD_PARAMETER_MAX_CONTACT_COUNT = 1
+    pub HOLD_PARAMETER_THRESHOLD_RADIUS = 2
+    pub HOLD_PARAMETER_THRESHOLD_START_DELAY = 3
+    pub HOLD_PARAMETER_MAX = -1
+    pub TRANSLATION_PARAMETER_MIN_CONTACT_COUNT = 0
+    pub TRANSLATION_PARAMETER_MAX_CONTACT_COUNT = 1
+    pub TRANSLATION_PARAMETER_MAX = -1
+    pub MANIPULATION_RAILS_STATE_UNDECIDED = 0
+    pub MANIPULATION_RAILS_STATE_FREE = 1
+    pub MANIPULATION_RAILS_STATE_RAILED = 2
+    pub MANIPULATION_RAILS_STATE_MAX = -1
+}
+// left out, a floating-point number, which no C call takes here: GetHoldParameterInteractionContext, GetTapParameterInteractionContext, GetTranslationParameterInteractionContext, SetHoldParameterInteractionContext, SetInertiaParameterInteractionContext, SetMouseWheelParameterInteractionContext, SetPivotInteractionContext, SetTapParameterInteractionContext, SetTranslationParameterInteractionContext
+// left out, a table of CROSS_SLIDE_PARAMETER, and a C table here is of bytes: SetCrossSlideParametersInteractionContext
+// left out, a table of INTERACTION_CONTEXT_CONFIGURATION, and a C table here is of bytes: GetInteractionConfigurationInteractionContext, SetInteractionConfigurationInteractionContext
+// left out, a table of INTERACTION_STATE, and a C table here is of bytes: GetStateInteractionContext
+// left out, a table of POINTER_INFO, and a C table here is of bytes: BufferPointerPacketsInteractionContext, ProcessPointerFramesInteractionContext
+// left out, a table of UINT32, and a C table here is of bytes: GetPropertyInteractionContext
+// left out, a table of handles: CreateInteractionContext
+// left out, a table of what is not read, and a C table here is of bytes: GetCrossSlideParameterInteractionContext, GetInertiaParameterInteractionContext, GetMouseWheelParameterInteractionContext
+// left out, it is given a function, and SAL does not say until when the host calls it: RegisterOutputCallbackInteractionContext, RegisterOutputCallbackInteractionContext2

@@ -1,0 +1,72 @@
+// bluetoothapis.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/bluetoothapis.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/bluetoothapis {
+    use windows/bthdef
+    use windows/bthsdpdef
+    use windows/guiddef
+    use windows/minwinbase
+    use windows/minwindef
+    use windows/winnt
+    pub set BLUETOOTH_ADDRESS_STRUCT = record { ullLong ∈ bthdef.BTH_ADDR }
+    repr BLUETOOTH_ADDRESS_STRUCT c(ullLong)
+    pub set BLUETOOTH_AUTHENTICATION_METHOD = -2^31..2^31-1
+    pub set BLUETOOTH_DEVICE_SEARCH_PARAMS = record { dwSize ∈ minwindef.DWORD, fReturnAuthenticated ∈ minwindef.BOOL, fReturnRemembered ∈ minwindef.BOOL, fReturnUnknown ∈ minwindef.BOOL, fReturnConnected ∈ minwindef.BOOL, fIssueInquiry ∈ minwindef.BOOL, cTimeoutMultiplier ∈ minwindef.UCHAR, hRadio ∈ Option(winnt.HANDLE) }
+    repr BLUETOOTH_DEVICE_SEARCH_PARAMS c(dwSize, fReturnAuthenticated, fReturnRemembered, fReturnUnknown, fReturnConnected, fIssueInquiry, cTimeoutMultiplier, hRadio)
+    pub set BLUETOOTH_FIND_RADIO_PARAMS = record { dwSize ∈ minwindef.DWORD }
+    repr BLUETOOTH_FIND_RADIO_PARAMS c(dwSize)
+    pub set HBLUETOOTH_AUTHENTICATION_REGISTRATION = winnt.HANDLE
+    pub set HBLUETOOTH_CONTAINER_ELEMENT = winnt.HANDLE
+    pub set HBLUETOOTH_DEVICE_FIND = winnt.HANDLE
+    pub set HBLUETOOTH_RADIO_FIND = winnt.HANDLE
+    pub set SDP_ELEMENT_DATA = record { type ∈ bthsdpdef.SDP_TYPE, specificType ∈ bthsdpdef.SDP_SPECIFICTYPE, LowPart ∈ winnt.ULONGLONG, HighPart ∈ winnt.LONGLONG }
+    repr SDP_ELEMENT_DATA c(type, specificType, LowPart, HighPart)
+    pub fn BluetoothFindFirstRadio(pbtfrp ∈ BLUETOOTH_FIND_RADIO_PARAMS) (phRadio ∈ Option(winnt.HANDLE), r ∈ Option(HBLUETOOTH_RADIO_FIND)) { host expr call BluetoothFindFirstRadio(&pbtfrp, &phRadio) stdcall lib "bluetoothapis" niche NULL }
+    pub fn BluetoothFindNextRadio(hFind ∈ HBLUETOOTH_RADIO_FIND) (phRadio ∈ Option(winnt.HANDLE), r ∈ minwindef.BOOL) { host expr call BluetoothFindNextRadio(hFind, &phRadio) stdcall lib "bluetoothapis" }
+    pub fn BluetoothFindRadioClose(hFind ∈ HBLUETOOTH_RADIO_FIND) (r ∈ minwindef.BOOL) { host expr call BluetoothFindRadioClose stdcall lib "bluetoothapis" }
+    pub fn BluetoothFindDeviceClose(hFind ∈ HBLUETOOTH_DEVICE_FIND) (r ∈ minwindef.BOOL) { host expr call BluetoothFindDeviceClose stdcall lib "bluetoothapis" }
+    pub fn BluetoothRemoveDevice(pAddress ∈ BLUETOOTH_ADDRESS_STRUCT) (r ∈ minwindef.DWORD) { host expr call BluetoothRemoveDevice(&pAddress) stdcall lib "bluetoothapis" }
+    pub fn BluetoothEnableDiscovery(hRadio ∈ Option(winnt.HANDLE), fEnabled ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) { host expr call BluetoothEnableDiscovery stdcall lib "bluetoothapis" }
+    pub fn BluetoothIsDiscoverable(hRadio ∈ Option(winnt.HANDLE)) (r ∈ minwindef.BOOL) { host expr call BluetoothIsDiscoverable stdcall lib "bluetoothapis" }
+    pub fn BluetoothEnableIncomingConnections(hRadio ∈ Option(winnt.HANDLE), fEnabled ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) { host expr call BluetoothEnableIncomingConnections stdcall lib "bluetoothapis" }
+    pub fn BluetoothIsConnectable(hRadio ∈ Option(winnt.HANDLE)) (r ∈ minwindef.BOOL) { host expr call BluetoothIsConnectable stdcall lib "bluetoothapis" }
+    pub fn BluetoothRegisterForAuthentication(pbtdi ∈ Option(ptr), pfnCallback ∈ Option(ptr), pvParam ∈ Option(ptr)) (phRegHandle ∈ Option(HBLUETOOTH_AUTHENTICATION_REGISTRATION), r ∈ minwindef.DWORD) { host expr call BluetoothRegisterForAuthentication(pbtdi, &phRegHandle, pfnCallback, pvParam) stdcall lib "bluetoothapis" }
+    pub fn BluetoothRegisterForAuthenticationEx(pbtdiIn ∈ Option(ptr), pfnCallbackIn ∈ Option(ptr), pvParam ∈ Option(ptr)) (phRegHandleOut ∈ Option(HBLUETOOTH_AUTHENTICATION_REGISTRATION), r ∈ minwindef.DWORD) { host expr call BluetoothRegisterForAuthenticationEx(pbtdiIn, &phRegHandleOut, pfnCallbackIn, pvParam) stdcall lib "bluetoothapis" }
+    pub fn BluetoothUnregisterAuthentication(hRegHandle ∈ HBLUETOOTH_AUTHENTICATION_REGISTRATION) (r ∈ minwindef.BOOL) { host expr call BluetoothUnregisterAuthentication stdcall lib "bluetoothapis" }
+    pub fn BluetoothSdpGetElementData(pSdpStream ∈ Array(0..255)) (pData ∈ SDP_ELEMENT_DATA, r ∈ minwindef.DWORD) where len(pSdpStream) <= 2^32-1 ensure pSdpStream' == pSdpStream { host expr call BluetoothSdpGetElementData(pSdpStream, len(pSdpStream), &pData) stdcall lib "bluetoothapis" }
+    pub fn BluetoothSdpGetAttributeValue(pRecordStream ∈ Array(0..255), usAttributeId ∈ minwindef.USHORT) (pAttributeData ∈ SDP_ELEMENT_DATA, r ∈ minwindef.DWORD) where len(pRecordStream) <= 2^32-1 ensure pRecordStream' == pRecordStream { host expr call BluetoothSdpGetAttributeValue(pRecordStream, len(pRecordStream), usAttributeId, &pAttributeData) stdcall lib "bluetoothapis" }
+    pub fn BluetoothIsVersionAvailable(MajorVersion ∈ minwindef.UCHAR, MinorVersion ∈ minwindef.UCHAR) (r ∈ minwindef.BOOL) { host expr call BluetoothIsVersionAvailable stdcall lib "bluetoothapis" }
+    pub BLUETOOTH_MAX_NAME_SIZE = 248
+    pub BLUETOOTH_MAX_PASSKEY_SIZE = 16
+    pub BLUETOOTH_MAX_PASSKEY_BUFFER_SIZE = 17
+    pub BLUETOOTH_MAX_SERVICE_NAME_SIZE = 256
+    pub BLUETOOTH_DEVICE_NAME_SIZE = 256
+    pub BLUETOOTH_NULL_ADDRESS = 0
+    pub BLUETOOTH_SERVICE_DISABLE = 0
+    pub BLUETOOTH_SERVICE_ENABLE = 1
+    pub BLUETOOTH_SERVICE_MASK = 1
+    pub BLUETOOTH_AUTHENTICATION_METHOD_LEGACY = 1
+    pub BLUETOOTH_AUTHENTICATION_METHOD_OOB = 2
+    pub BLUETOOTH_AUTHENTICATION_METHOD_NUMERIC_COMPARISON = 3
+    pub BLUETOOTH_AUTHENTICATION_METHOD_PASSKEY_NOTIFICATION = 4
+    pub BLUETOOTH_AUTHENTICATION_METHOD_PASSKEY = 5
+    pub BLUETOOTH_IO_CAPABILITY_DISPLAYONLY = 0
+    pub BLUETOOTH_IO_CAPABILITY_DISPLAYYESNO = 1
+    pub BLUETOOTH_IO_CAPABILITY_KEYBOARDONLY = 2
+    pub BLUETOOTH_IO_CAPABILITY_NOINPUTNOOUTPUT = 3
+    pub BLUETOOTH_IO_CAPABILITY_UNDEFINED = 255
+    pub BLUETOOTH_MITM_ProtectionNotRequired = 0
+    pub BLUETOOTH_MITM_ProtectionRequired = 1
+    pub BLUETOOTH_MITM_ProtectionNotRequiredBonding = 2
+    pub BLUETOOTH_MITM_ProtectionRequiredBonding = 3
+    pub BLUETOOTH_MITM_ProtectionNotRequiredGeneralBonding = 4
+    pub BLUETOOTH_MITM_ProtectionRequiredGeneralBonding = 5
+    pub BLUETOOTH_MITM_ProtectionNotDefined = 255
+}
+// left out, BLUETOOTH_AUTHENTICATE_RESPONSE: it holds a union no one member of which says it whole: BluetoothSendAuthenticationResponseEx
+// left out, BLUETOOTH_DEVICE_INFO_STRUCT: its field szName is an array of UTF-16, and only bytes are held inside a record: BluetoothEnumerateInstalledServices, BluetoothFindFirstDevice, BluetoothFindNextDevice, BluetoothGetDeviceInfo, BluetoothSendAuthenticationResponse, BluetoothSetServiceState, BluetoothUpdateDeviceRecord
+// left out, BLUETOOTH_LOCAL_SERVICE_INFO_STRUCT: its field szName is an array of UTF-16, and only bytes are held inside a record: BluetoothSetLocalServiceInfo
+// left out, BLUETOOTH_RADIO_INFO: its field szName is an array of UTF-16, and only bytes are held inside a record: BluetoothGetRadioInfo
+// left out, UTF-16 text: BluetoothSdpGetString
+// left out, a handle of the program's written again through a pointer: BluetoothSdpGetContainerElementData
+// left out, it is given a function, and SAL does not say until when the host calls it: BluetoothSdpEnumAttributes
+// left out, it is in bthprops.cpl, and a library's name ends in .dll (ADR 0169): BluetoothAuthenticateDevice, BluetoothAuthenticateDeviceEx, BluetoothAuthenticateMultipleDevices, BluetoothDisplayDeviceProperties, BluetoothSelectDevices, BluetoothSelectDevicesFree

@@ -1,0 +1,16 @@
+// sqltypes.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/sqltypes.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/sqltypes {
+    use windows/windef
+    pub set RETCODE = -2^15..2^15-1
+    pub set SQLHANDLE = host "SQLHANDLE__*"
+    pub set SQLHDBC = SQLHANDLE
+    pub set SQLHDESC = SQLHANDLE
+    pub set SQLHENV = SQLHANDLE
+    pub set SQLHSTMT = SQLHANDLE
+    pub set SQLHWND = windef.HWND
+    pub set SQLINTEGER = -2^31..2^31-1
+    pub set SQLRETURN = -2^15..2^15-1
+    pub set SQLSMALLINT = -2^15..2^15-1
+    pub set SQLUSMALLINT = 0..2^16-1
+}

@@ -1,0 +1,16 @@
+fn	KsCreateAllocator	dll=ksuser x86=12	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) DWORD __stdcall KsCreateAllocator(_In_ HANDLE ConnectionHandle, _In_ PKSALLOCATOR_FRAMING AllocatorFraming, _Out_ PHANDLE AllocatorHandle)
+fn	KsCreateClock	dll=ksuser x86=12	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) DWORD __stdcall KsCreateClock(_In_ HANDLE ConnectionHandle, _In_ PKSCLOCK_CREATE ClockCreate, _Out_ PHANDLE ClockHandle)
+fn	KsCreatePin	dll=ksuser x86=16	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) DWORD __stdcall KsCreatePin(_In_ HANDLE FilterHandle, _In_ PKSPIN_CONNECT Connect, _In_ ACCESS_MASK DesiredAccess, _Out_ PHANDLE ConnectionHandle)
+fn	KsCreateTopologyNode	dll=ksuser x86=16	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) DWORD __stdcall KsCreateTopologyNode(_In_ HANDLE ParentHandle, _In_ PKSNODE_CREATE NodeCreate, _In_ ACCESS_MASK DesiredAccess, _Out_ PHANDLE NodeHandle)
+fn	KsCreateAllocator2	dll=ksuser x86=12	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) HRESULT __stdcall KsCreateAllocator2(_In_ HANDLE ConnectionHandle, _In_ PKSALLOCATOR_FRAMING AllocatorFraming, _Out_ PHANDLE AllocatorHandle)
+fn	KsCreateClock2	dll=ksuser x86=12	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) HRESULT __stdcall KsCreateClock2(_In_ HANDLE ConnectionHandle, _In_ PKSCLOCK_CREATE ClockCreate, _Out_ PHANDLE ClockHandle)
+fn	KsCreatePin2	dll=ksuser x86=16	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) HRESULT __stdcall KsCreatePin2(_In_ HANDLE FilterHandle, _In_ PKSPIN_CONNECT Connect, _In_ ACCESS_MASK DesiredAccess, _Out_ PHANDLE ConnectionHandle)
+fn	KsCreateTopologyNode2	dll=ksuser x86=16	_SAL2_Source_(_IRQL_requires_max_, (0), _Pre_ _SA_annotes1(SAL_maxIRQL, 0)) __declspec(dllimport) HRESULT __stdcall KsCreateTopologyNode2(_In_ HANDLE ParentHandle, _In_ PKSNODE_CREATE NodeCreate, _In_ ACCESS_MASK DesiredAccess, _Out_ PHANDLE NodeHandle)
+type	KSPRIORITY,PKSPRIORITY		typedef struct { ULONG PriorityClass; ULONG PrioritySubClass; } KSPRIORITY, *PKSPRIORITY
+type	KSIDENTIFIER,PKSIDENTIFIER		typedef struct { union { struct { GUID Set; ULONG Id; ULONG Flags; }; LONGLONG Alignment; }; } KSIDENTIFIER, *PKSIDENTIFIER
+type	KSNODE_CREATE,PKSNODE_CREATE		typedef struct { ULONG CreateFlags; ULONG Node; } KSNODE_CREATE, *PKSNODE_CREATE
+type	KSPIN_INTERFACE,PKSPIN_INTERFACE		typedef KSIDENTIFIER KSPIN_INTERFACE, *PKSPIN_INTERFACE
+type	KSPIN_MEDIUM,PKSPIN_MEDIUM		typedef KSIDENTIFIER KSPIN_MEDIUM, *PKSPIN_MEDIUM
+type	KSPIN_CONNECT,PKSPIN_CONNECT		typedef struct { KSPIN_INTERFACE Interface; KSPIN_MEDIUM Medium; ULONG PinId; HANDLE PinToHandle; KSPRIORITY Priority; } KSPIN_CONNECT, *PKSPIN_CONNECT
+type	KSALLOCATOR_FRAMING,PKSALLOCATOR_FRAMING		typedef struct { union { ULONG OptionsFlags; ULONG RequirementsFlags; }; ULONG PoolType; ULONG Frames; ULONG FrameSize; union { ULONG FileAlignment; LONG FramePitch; }; ULONG Reserved; } KSALLOCATOR_FRAMING, *PKSALLOCATOR_FRAMING
+type	KSCLOCK_CREATE,PKSCLOCK_CREATE		typedef struct { ULONG CreateFlags; } KSCLOCK_CREATE, *PKSCLOCK_CREATE

@@ -1,0 +1,19 @@
+// wow64apiset.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/wow64apiset.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/wow64apiset {
+    use windows/minwindef
+    use windows/winnt
+    pub fn Wow64EnableWow64FsRedirection(Wow64FsEnableRedirection ∈ winnt.BOOLEAN) (r ∈ winnt.BOOLEAN) { host expr call Wow64EnableWow64FsRedirection stdcall lib "kernel32" }
+    pub fn IsWow64Process(hProcess ∈ winnt.HANDLE) (Wow64Process ∈ minwindef.BOOL, r ∈ minwindef.BOOL) { host expr call IsWow64Process(hProcess, &Wow64Process) stdcall lib "kernel32" }
+    pub fn GetSystemWow64DirectoryA(lpBuffer ∈ Array(0..255) inout) (r ∈ minwindef.UINT) where len(lpBuffer) <= 2^32-1 { host expr call GetSystemWow64DirectoryA(lpBuffer, len(lpBuffer)) stdcall lib "kernel32" }
+    pub fn Wow64SetThreadDefaultGuestMachine(Machine ∈ minwindef.USHORT) (r ∈ minwindef.USHORT) { host expr call Wow64SetThreadDefaultGuestMachine stdcall lib "api-ms-win-core-wow64-l1-1-1" }
+    pub fn IsWow64Process2(hProcess ∈ winnt.HANDLE) (pProcessMachine ∈ minwindef.USHORT, pNativeMachine ∈ minwindef.USHORT, r ∈ minwindef.BOOL) { host expr call IsWow64Process2(hProcess, &pProcessMachine, &pNativeMachine) stdcall lib "kernel32" }
+    pub fn GetSystemWow64Directory2A(lpBuffer ∈ Array(0..255) inout, ImageFileMachineType ∈ minwindef.WORD) (r ∈ minwindef.UINT) where len(lpBuffer) <= 2^32-1 { host expr call GetSystemWow64Directory2A(lpBuffer, len(lpBuffer), ImageFileMachineType) stdcall lib "api-ms-win-core-wow64-l1-1-1" }
+    pub fn IsWow64GuestMachineSupported(WowGuestMachine ∈ minwindef.USHORT) (MachineIsSupported ∈ minwindef.BOOL, r ∈ winnt.HRESULT) { host expr call IsWow64GuestMachineSupported(WowGuestMachine, &MachineIsSupported) stdcall lib "kernel32" }
+    pub fn Wow64GetThreadContext(hThread ∈ winnt.HANDLE, lpContext ∈ winnt.WOW64_CONTEXT inout) (r ∈ minwindef.BOOL) { host expr call Wow64GetThreadContext(hThread, &lpContext) stdcall lib "kernel32" }
+    pub fn Wow64SetThreadContext(hThread ∈ winnt.HANDLE, lpContext ∈ winnt.WOW64_CONTEXT) (r ∈ minwindef.BOOL) { host expr call Wow64SetThreadContext(hThread, &lpContext) stdcall lib "kernel32" }
+    pub fn Wow64SuspendThread(hThread ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call Wow64SuspendThread stdcall lib "kernel32" }
+}
+// left out, a pointer to what the header does not say: Wow64RevertWow64FsRedirection
+// left out, an address answered through a pointer: Wow64DisableWow64FsRedirection
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): GetSystemWow64Directory2W, GetSystemWow64DirectoryW

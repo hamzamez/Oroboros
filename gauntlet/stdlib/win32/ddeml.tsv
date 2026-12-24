@@ -1,0 +1,174 @@
+fn	DdeInitializeA	dll=user32 x86=16	UINT __stdcall DdeInitializeA(_Inout_ LPDWORD pidInst, _In_ PFNCALLBACK pfnCallback, _In_ DWORD afCmd, _Reserved_ DWORD ulRes)
+fn	DdeInitializeW	dll=user32 x86=16	UINT __stdcall DdeInitializeW(_Inout_ LPDWORD pidInst, _In_ PFNCALLBACK pfnCallback, _In_ DWORD afCmd, _Reserved_ DWORD ulRes)
+fn	DdeUninitialize	dll=user32 x86=4	BOOL __stdcall DdeUninitialize(_In_ DWORD idInst)
+fn	DdeConnectList	dll=user32 x86=20	HCONVLIST __stdcall DdeConnectList(_In_ DWORD idInst, _In_ HSZ hszService, _In_ HSZ hszTopic, _In_ HCONVLIST hConvList, _In_opt_ PCONVCONTEXT pCC)
+fn	DdeQueryNextServer	dll=user32 x86=8	HCONV __stdcall DdeQueryNextServer(_In_ HCONVLIST hConvList, _In_ HCONV hConvPrev)
+fn	DdeDisconnectList	dll=user32 x86=4	BOOL __stdcall DdeDisconnectList(_In_ HCONVLIST hConvList)
+fn	DdeConnect	dll=user32 x86=16	HCONV __stdcall DdeConnect(_In_ DWORD idInst, _In_ HSZ hszService, _In_ HSZ hszTopic, _In_opt_ PCONVCONTEXT pCC)
+fn	DdeDisconnect	dll=user32 x86=4	BOOL __stdcall DdeDisconnect(_In_ HCONV hConv)
+fn	DdeReconnect	dll=user32 x86=4	HCONV __stdcall DdeReconnect(_In_ HCONV hConv)
+fn	DdeQueryConvInfo	dll=user32 x86=12	UINT __stdcall DdeQueryConvInfo(_In_ HCONV hConv, _In_ DWORD idTransaction, _Inout_ PCONVINFO pConvInfo)
+fn	DdeSetUserHandle	dll=user32 x86=12	BOOL __stdcall DdeSetUserHandle(_In_ HCONV hConv, _In_ DWORD id, _In_ DWORD_PTR hUser)
+fn	DdeAbandonTransaction	dll=user32 x86=12	BOOL __stdcall DdeAbandonTransaction(_In_ DWORD idInst, _In_ HCONV hConv, _In_ DWORD idTransaction)
+fn	DdePostAdvise	dll=user32 x86=12	BOOL __stdcall DdePostAdvise(_In_ DWORD idInst, _In_ HSZ hszTopic, _In_ HSZ hszItem)
+fn	DdeEnableCallback	dll=user32 x86=12	BOOL __stdcall DdeEnableCallback(_In_ DWORD idInst, _In_ HCONV hConv, _In_ UINT wCmd)
+fn	DdeImpersonateClient	dll=user32 x86=4	BOOL __stdcall DdeImpersonateClient(_In_ HCONV hConv)
+fn	DdeNameService	dll=user32 x86=16	HDDEDATA __stdcall DdeNameService(_In_ DWORD idInst, _In_opt_ HSZ hsz1, _In_opt_ HSZ hsz2, _In_ UINT afCmd)
+fn	DdeClientTransaction	dll=user32 x86=32	HDDEDATA __stdcall DdeClientTransaction(_In_opt_ LPBYTE pData, _In_ DWORD cbData, _In_ HCONV hConv, _In_opt_ HSZ hszItem, _In_ UINT wFmt, _In_ UINT wType, _In_ DWORD dwTimeout, _Out_opt_ LPDWORD pdwResult)
+fn	DdeCreateDataHandle	dll=user32 x86=28	HDDEDATA __stdcall DdeCreateDataHandle(_In_ DWORD idInst, _In_reads_bytes_opt_(cb) LPBYTE pSrc, _In_ DWORD cb, _In_ DWORD cbOff, _In_opt_ HSZ hszItem, _In_ UINT wFmt, _In_ UINT afCmd)
+fn	DdeAddData	dll=user32 x86=16	HDDEDATA __stdcall DdeAddData(_In_ HDDEDATA hData, _In_reads_bytes_(cb) LPBYTE pSrc, _In_ DWORD cb, _In_ DWORD cbOff)
+fn	DdeGetData	dll=user32 x86=16	DWORD __stdcall DdeGetData(_In_ HDDEDATA hData, _Out_writes_bytes_opt_(cbMax) LPBYTE pDst, _In_ DWORD cbMax, _In_ DWORD cbOff)
+fn	DdeAccessData	dll=user32 x86=8	LPBYTE __stdcall DdeAccessData(_In_ HDDEDATA hData, _Out_opt_ LPDWORD pcbDataSize)
+fn	DdeUnaccessData	dll=user32 x86=4	BOOL __stdcall DdeUnaccessData(_In_ HDDEDATA hData)
+fn	DdeFreeDataHandle	dll=user32 x86=4	BOOL __stdcall DdeFreeDataHandle(_In_ HDDEDATA hData)
+fn	DdeGetLastError	dll=user32 x86=4	UINT __stdcall DdeGetLastError(_In_ DWORD idInst)
+fn	DdeCreateStringHandleA	dll=user32 x86=12	HSZ __stdcall DdeCreateStringHandleA(_In_ DWORD idInst, _In_ LPCSTR psz, _In_ int iCodePage)
+fn	DdeCreateStringHandleW	dll=user32 x86=12	HSZ __stdcall DdeCreateStringHandleW(_In_ DWORD idInst, _In_ LPCWSTR psz, _In_ int iCodePage)
+fn	DdeQueryStringA	dll=user32 x86=20	DWORD __stdcall DdeQueryStringA(_In_ DWORD idInst, _In_ HSZ hsz, _Out_writes_opt_(cchMax) LPSTR psz, _In_ DWORD cchMax, _In_ int iCodePage)
+fn	DdeQueryStringW	dll=user32 x86=20	DWORD __stdcall DdeQueryStringW(_In_ DWORD idInst, _In_ HSZ hsz, _Out_writes_opt_(cchMax) LPWSTR psz, _In_ DWORD cchMax, _In_ int iCodePage)
+fn	DdeFreeStringHandle	dll=user32 x86=8	BOOL __stdcall DdeFreeStringHandle(_In_ DWORD idInst, _In_ HSZ hsz)
+fn	DdeKeepStringHandle	dll=user32 x86=8	BOOL __stdcall DdeKeepStringHandle(_In_ DWORD idInst, _In_ HSZ hsz)
+fn	DdeCmpStringHandles	dll=user32 x86=8	int __stdcall DdeCmpStringHandles(_In_ HSZ hsz1, _In_ HSZ hsz2)
+type	struct HCONVLIST__		struct HCONVLIST__ { int unused; }
+type	HCONVLIST		typedef struct HCONVLIST__ *HCONVLIST
+type	struct HCONV__		struct HCONV__ { int unused; }
+type	HCONV		typedef struct HCONV__ *HCONV
+type	struct HSZ__		struct HSZ__ { int unused; }
+type	HSZ		typedef struct HSZ__ *HSZ
+type	struct HDDEDATA__		struct HDDEDATA__ { int unused; }
+type	HDDEDATA		typedef struct HDDEDATA__ *HDDEDATA
+type	CONVCONTEXT,PCONVCONTEXT		typedef struct tagCONVCONTEXT { UINT cb; UINT wFlags; UINT wCountryID; int iCodePage; DWORD dwLangID; DWORD dwSecurity; SECURITY_QUALITY_OF_SERVICE qos; } CONVCONTEXT, *PCONVCONTEXT
+type	CONVINFO,PCONVINFO		typedef struct tagCONVINFO { DWORD cb; DWORD_PTR hUser; HCONV hConvPartner; HSZ hszSvcPartner; HSZ hszServiceReq; HSZ hszTopic; HSZ hszItem; UINT wFmt; UINT wType; UINT wStatus; UINT wConvst; UINT wLastError; HCONVLIST hConvList; CONVCONTEXT ConvCtxt; HWND hwnd; HWND hwndPartner; } CONVINFO, *PCONVINFO
+type	PFNCALLBACK		typedef HDDEDATA(__stdcall *PFNCALLBACK)(UINT wType, UINT wFmt, HCONV hConv, HSZ hsz1, HSZ hsz2, HDDEDATA hData, ULONG_PTR dwData1, ULONG_PTR dwData2)
+const	XST_NULL	0
+const	XST_INCOMPLETE	1
+const	XST_CONNECTED	2
+const	XST_INIT1	3
+const	XST_INIT2	4
+const	XST_REQSENT	5
+const	XST_DATARCVD	6
+const	XST_POKESENT	7
+const	XST_POKEACKRCVD	8
+const	XST_EXECSENT	9
+const	XST_EXECACKRCVD	10
+const	XST_ADVSENT	11
+const	XST_UNADVSENT	12
+const	XST_ADVACKRCVD	13
+const	XST_UNADVACKRCVD	14
+const	XST_ADVDATASENT	15
+const	XST_ADVDATAACKRCVD	16
+const	CADV_LATEACK	65535
+const	ST_CONNECTED	1
+const	ST_ADVISE	2
+const	ST_ISLOCAL	4
+const	ST_BLOCKED	8
+const	ST_CLIENT	16
+const	ST_TERMINATED	32
+const	ST_INLIST	64
+const	ST_BLOCKNEXT	128
+const	ST_ISSELF	256
+const	DDE_FACK	32768
+const	DDE_FBUSY	16384
+const	DDE_FDEFERUPD	16384
+const	DDE_FACKREQ	32768
+const	DDE_FRELEASE	8192
+const	DDE_FREQUESTED	4096
+const	DDE_FAPPSTATUS	255
+const	DDE_FNOTPROCESSED	0
+const	DDE_FACKRESERVED	-49408
+const	DDE_FADVRESERVED	-49153
+const	DDE_FDATRESERVED	-45057
+const	DDE_FPOKRESERVED	-8193
+const	MSGF_DDEMGR	32769
+const	CP_WINANSI	1004
+const	CP_WINUNICODE	1200
+const	CP_WINNEUTRAL	1004
+const	XTYPF_NOBLOCK	2
+const	XTYPF_NODATA	4
+const	XTYPF_ACKREQ	8
+const	XCLASS_MASK	64512
+const	XCLASS_BOOL	4096
+const	XCLASS_DATA	8192
+const	XCLASS_FLAGS	16384
+const	XCLASS_NOTIFICATION	32768
+const	XTYP_ERROR	32770
+const	XTYP_ADVDATA	16400
+const	XTYP_ADVREQ	8226
+const	XTYP_ADVSTART	4144
+const	XTYP_ADVSTOP	32832
+const	XTYP_EXECUTE	16464
+const	XTYP_CONNECT	4194
+const	XTYP_CONNECT_CONFIRM	32882
+const	XTYP_XACT_COMPLETE	32896
+const	XTYP_POKE	16528
+const	XTYP_REGISTER	32930
+const	XTYP_REQUEST	8368
+const	XTYP_DISCONNECT	32962
+const	XTYP_UNREGISTER	32978
+const	XTYP_WILDCONNECT	8418
+const	XTYP_MASK	240
+const	XTYP_SHIFT	4
+const	TIMEOUT_ASYNC	4294967295
+const	QID_SYNC	4294967295
+const	CBF_FAIL_SELFCONNECTIONS	4096
+const	CBF_FAIL_CONNECTIONS	8192
+const	CBF_FAIL_ADVISES	16384
+const	CBF_FAIL_EXECUTES	32768
+const	CBF_FAIL_POKES	65536
+const	CBF_FAIL_REQUESTS	131072
+const	CBF_FAIL_ALLSVRXACTIONS	258048
+const	CBF_SKIP_CONNECT_CONFIRMS	262144
+const	CBF_SKIP_REGISTRATIONS	524288
+const	CBF_SKIP_UNREGISTRATIONS	1048576
+const	CBF_SKIP_DISCONNECTS	2097152
+const	CBF_SKIP_ALLNOTIFICATIONS	3932160
+const	APPCMD_CLIENTONLY	16
+const	APPCMD_FILTERINITS	32
+const	APPCMD_MASK	4080
+const	APPCLASS_STANDARD	0
+const	APPCLASS_MASK	15
+const	EC_ENABLEALL	0
+const	EC_ENABLEONE	128
+const	EC_DISABLE	8
+const	EC_QUERYWAITING	2
+const	DNS_REGISTER	1
+const	DNS_UNREGISTER	2
+const	DNS_FILTERON	4
+const	DNS_FILTEROFF	8
+const	HDATA_APPOWNED	1
+const	DMLERR_NO_ERROR	0
+const	DMLERR_FIRST	16384
+const	DMLERR_ADVACKTIMEOUT	16384
+const	DMLERR_BUSY	16385
+const	DMLERR_DATAACKTIMEOUT	16386
+const	DMLERR_DLL_NOT_INITIALIZED	16387
+const	DMLERR_DLL_USAGE	16388
+const	DMLERR_EXECACKTIMEOUT	16389
+const	DMLERR_INVALIDPARAMETER	16390
+const	DMLERR_LOW_MEMORY	16391
+const	DMLERR_MEMORY_ERROR	16392
+const	DMLERR_NOTPROCESSED	16393
+const	DMLERR_NO_CONV_ESTABLISHED	16394
+const	DMLERR_POKEACKTIMEOUT	16395
+const	DMLERR_POSTMSG_FAILED	16396
+const	DMLERR_REENTRANCY	16397
+const	DMLERR_SERVER_DIED	16398
+const	DMLERR_SYS_ERROR	16399
+const	DMLERR_UNADVACKTIMEOUT	16400
+const	DMLERR_UNFOUND_QUEUE_ID	16401
+const	DMLERR_LAST	16401
+const	MH_CREATE	1
+const	MH_KEEP	2
+const	MH_DELETE	3
+const	MH_CLEANUP	4
+const	MAX_MONITORS	4
+const	APPCLASS_MONITOR	1
+const	XTYP_MONITOR	33010
+const	MF_HSZ_INFO	16777216
+const	MF_SENDMSGS	33554432
+const	MF_POSTMSGS	67108864
+const	MF_CALLBACKS	134217728
+const	MF_ERRORS	268435456
+const	MF_LINKS	536870912
+const	MF_CONV	1073741824
+const	MF_MASK	4278190080

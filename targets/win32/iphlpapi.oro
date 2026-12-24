@@ -1,0 +1,116 @@
+// iphlpapi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/iphlpapi.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/iphlpapi {
+    use windows/ipexport
+    use windows/ipmib
+    use windows/iprtrmib
+    use windows/minwindef
+    use windows/tcpestats
+    use windows/tcpmib
+    use windows/udpmib
+    use windows/winnt
+    use windows/ws2def
+    pub set HIFTIMESTAMPCHANGE = host "HIFTIMESTAMPCHANGE__*"
+    pub fn GetNumberOfInterfaces() (pdwNumIf ∈ minwindef.DWORD, r ∈ minwindef.DWORD) { host expr call GetNumberOfInterfaces(&pdwNumIf) stdcall lib "iphlpapi" }
+    pub fn GetIfTable(pIfTable ∈ Array(0..255) inout, pdwSize ∈ minwindef.ULONG inout, bOrder ∈ minwindef.BOOL) (r ∈ minwindef.DWORD) where pdwSize <= len(pIfTable) { host expr call GetIfTable(pIfTable, &pdwSize, bOrder) stdcall lib "iphlpapi" }
+    pub fn GetIpAddrTable(pIpAddrTable ∈ Array(0..255) inout, pdwSize ∈ minwindef.ULONG inout, bOrder ∈ minwindef.BOOL) (r ∈ minwindef.DWORD) where pdwSize <= len(pIpAddrTable) { host expr call GetIpAddrTable(pIpAddrTable, &pdwSize, bOrder) stdcall lib "iphlpapi" }
+    pub fn GetIpNetTable(IpNetTable ∈ Array(0..255) inout, SizePointer ∈ minwindef.ULONG inout, Order ∈ minwindef.BOOL) (r ∈ minwindef.ULONG) where SizePointer <= len(IpNetTable) { host expr call GetIpNetTable(IpNetTable, &SizePointer, Order) stdcall lib "iphlpapi" }
+    pub fn GetIpForwardTable(pIpForwardTable ∈ Array(0..255) inout, pdwSize ∈ minwindef.ULONG inout, bOrder ∈ minwindef.BOOL) (r ∈ minwindef.DWORD) where pdwSize <= len(pIpForwardTable) { host expr call GetIpForwardTable(pIpForwardTable, &pdwSize, bOrder) stdcall lib "iphlpapi" }
+    pub fn GetTcpTable(TcpTable ∈ Array(0..255) inout, SizePointer ∈ minwindef.ULONG inout, Order ∈ minwindef.BOOL) (r ∈ minwindef.ULONG) where SizePointer <= len(TcpTable) { host expr call GetTcpTable(TcpTable, &SizePointer, Order) stdcall lib "iphlpapi" }
+    pub fn GetExtendedTcpTable(pTcpTable ∈ Array(0..255) inout, pdwSize ∈ minwindef.DWORD inout, bOrder ∈ minwindef.BOOL, ulAf ∈ minwindef.ULONG, TableClass ∈ iprtrmib.TCP_TABLE_CLASS, Reserved ∈ minwindef.ULONG) (r ∈ minwindef.DWORD) where pdwSize <= len(pTcpTable) { host expr call GetExtendedTcpTable(pTcpTable, &pdwSize, bOrder, ulAf, TableClass, Reserved) stdcall lib "iphlpapi" }
+    pub fn GetUdpTable(UdpTable ∈ Array(0..255) inout, SizePointer ∈ minwindef.ULONG inout, Order ∈ minwindef.BOOL) (r ∈ minwindef.ULONG) where SizePointer <= len(UdpTable) { host expr call GetUdpTable(UdpTable, &SizePointer, Order) stdcall lib "iphlpapi" }
+    pub fn GetExtendedUdpTable(pUdpTable ∈ Array(0..255) inout, pdwSize ∈ minwindef.DWORD inout, bOrder ∈ minwindef.BOOL, ulAf ∈ minwindef.ULONG, TableClass ∈ iprtrmib.UDP_TABLE_CLASS, Reserved ∈ minwindef.ULONG) (r ∈ minwindef.DWORD) where pdwSize <= len(pUdpTable) { host expr call GetExtendedUdpTable(pUdpTable, &pdwSize, bOrder, ulAf, TableClass, Reserved) stdcall lib "iphlpapi" }
+    pub fn GetTcpTable2(TcpTable ∈ Array(0..255) inout, SizePointer ∈ minwindef.ULONG inout, Order ∈ minwindef.BOOL) (r ∈ minwindef.ULONG) where SizePointer <= len(TcpTable) { host expr call GetTcpTable2(TcpTable, &SizePointer, Order) stdcall lib "iphlpapi" }
+    pub fn GetTcp6Table(TcpTable ∈ Array(0..255) inout, SizePointer ∈ minwindef.ULONG inout, Order ∈ minwindef.BOOL) (r ∈ minwindef.ULONG) where SizePointer <= len(TcpTable) { host expr call GetTcp6Table(TcpTable, &SizePointer, Order) stdcall lib "iphlpapi" }
+    pub fn GetTcp6Table2(TcpTable ∈ Array(0..255) inout, SizePointer ∈ minwindef.ULONG inout, Order ∈ minwindef.BOOL) (r ∈ minwindef.ULONG) where SizePointer <= len(TcpTable) { host expr call GetTcp6Table2(TcpTable, &SizePointer, Order) stdcall lib "iphlpapi" }
+    pub fn GetPerTcpConnectionEStats(Row ∈ tcpmib.MIB_TCPROW_LH, EstatsType ∈ tcpestats.TCP_ESTATS_TYPE, Rw ∈ Array(0..255) inout, RwVersion ∈ minwindef.ULONG, Ros ∈ Array(0..255) inout, RosVersion ∈ minwindef.ULONG, Rod ∈ Array(0..255) inout, RodVersion ∈ minwindef.ULONG) (r ∈ minwindef.ULONG) where len(Rw) <= 2^32-1 && len(Ros) <= 2^32-1 && len(Rod) <= 2^32-1 { host expr call GetPerTcpConnectionEStats(&Row, EstatsType, Rw, RwVersion, len(Rw), Ros, RosVersion, len(Ros), Rod, RodVersion, len(Rod)) stdcall lib "iphlpapi" }
+    pub fn SetPerTcpConnectionEStats(Row ∈ tcpmib.MIB_TCPROW_LH, EstatsType ∈ tcpestats.TCP_ESTATS_TYPE, Rw ∈ Array(0..255), RwVersion ∈ minwindef.ULONG, Offset ∈ minwindef.ULONG) (r ∈ minwindef.ULONG) where len(Rw) <= 2^32-1 ensure Rw' == Rw { host expr call SetPerTcpConnectionEStats(&Row, EstatsType, Rw, RwVersion, len(Rw), Offset) stdcall lib "iphlpapi" }
+    pub fn GetUdp6Table(Udp6Table ∈ Array(0..255) inout, SizePointer ∈ minwindef.ULONG inout, Order ∈ minwindef.BOOL) (r ∈ minwindef.ULONG) where SizePointer <= len(Udp6Table) { host expr call GetUdp6Table(Udp6Table, &SizePointer, Order) stdcall lib "iphlpapi" }
+    pub fn GetOwnerModuleFromPidAndInfo(ulPid ∈ minwindef.ULONG, pInfo ∈ winnt.ULONGLONG inout, Class ∈ iprtrmib.TCPIP_OWNER_MODULE_INFO_CLASS, pBuffer ∈ Array(0..255) inout, pdwSize ∈ minwindef.DWORD inout) (r ∈ minwindef.DWORD) where pdwSize <= len(pBuffer) { host expr call GetOwnerModuleFromPidAndInfo(ulPid, &pInfo, Class, pBuffer, &pdwSize) lib "iphlpapi" }
+    pub fn GetIpStatistics() (Statistics ∈ ipmib.MIB_IPSTATS_LH, r ∈ minwindef.ULONG) { host expr call GetIpStatistics(&Statistics) stdcall lib "iphlpapi" }
+    pub fn GetIcmpStatistics() (Statistics ∈ ipmib.MIB_ICMP, r ∈ minwindef.ULONG) { host expr call GetIcmpStatistics(&Statistics) stdcall lib "iphlpapi" }
+    pub fn GetTcpStatistics() (Statistics ∈ tcpmib.MIB_TCPSTATS_LH, r ∈ minwindef.ULONG) { host expr call GetTcpStatistics(&Statistics) stdcall lib "iphlpapi" }
+    pub fn GetUdpStatistics() (Stats ∈ udpmib.MIB_UDPSTATS, r ∈ minwindef.ULONG) { host expr call GetUdpStatistics(&Stats) stdcall lib "iphlpapi" }
+    pub fn SetIpStatisticsEx(Statistics ∈ ipmib.MIB_IPSTATS_LH, Family ∈ minwindef.ULONG) (r ∈ minwindef.ULONG) { host expr call SetIpStatisticsEx(&Statistics, Family) stdcall lib "iphlpapi" }
+    pub fn GetIpStatisticsEx(Family ∈ minwindef.ULONG) (Statistics ∈ ipmib.MIB_IPSTATS_LH, r ∈ minwindef.ULONG) { host expr call GetIpStatisticsEx(&Statistics, Family) stdcall lib "iphlpapi" }
+    pub fn GetTcpStatisticsEx(Family ∈ minwindef.ULONG) (Statistics ∈ tcpmib.MIB_TCPSTATS_LH, r ∈ minwindef.ULONG) { host expr call GetTcpStatisticsEx(&Statistics, Family) stdcall lib "iphlpapi" }
+    pub fn GetUdpStatisticsEx(Family ∈ minwindef.ULONG) (Statistics ∈ udpmib.MIB_UDPSTATS, r ∈ minwindef.ULONG) { host expr call GetUdpStatisticsEx(&Statistics, Family) stdcall lib "iphlpapi" }
+    pub fn GetTcpStatisticsEx2(Family ∈ minwindef.ULONG) (Statistics ∈ tcpmib.MIB_TCPSTATS2, r ∈ minwindef.ULONG) { host expr call GetTcpStatisticsEx2(&Statistics, Family) stdcall lib "iphlpapi" }
+    pub fn GetUdpStatisticsEx2(Family ∈ minwindef.ULONG) (Statistics ∈ udpmib.MIB_UDPSTATS2, r ∈ minwindef.ULONG) { host expr call GetUdpStatisticsEx2(&Statistics, Family) stdcall lib "iphlpapi" }
+    pub fn CreateIpForwardEntry(pRoute ∈ ipmib.MIB_IPFORWARDROW) (r ∈ minwindef.DWORD) { host expr call CreateIpForwardEntry(&pRoute) stdcall lib "iphlpapi" }
+    pub fn SetIpForwardEntry(pRoute ∈ ipmib.MIB_IPFORWARDROW) (r ∈ minwindef.DWORD) { host expr call SetIpForwardEntry(&pRoute) stdcall lib "iphlpapi" }
+    pub fn DeleteIpForwardEntry(pRoute ∈ ipmib.MIB_IPFORWARDROW) (r ∈ minwindef.DWORD) { host expr call DeleteIpForwardEntry(&pRoute) stdcall lib "iphlpapi" }
+    pub fn SetIpStatistics(pIpStats ∈ ipmib.MIB_IPSTATS_LH) (r ∈ minwindef.DWORD) { host expr call SetIpStatistics(&pIpStats) stdcall lib "iphlpapi" }
+    pub fn SetIpTTL(nTTL ∈ minwindef.UINT) (r ∈ minwindef.DWORD) { host expr call SetIpTTL stdcall lib "iphlpapi" }
+    pub fn CreateIpNetEntry(pArpEntry ∈ ipmib.MIB_IPNETROW_LH) (r ∈ minwindef.DWORD) { host expr call CreateIpNetEntry(&pArpEntry) stdcall lib "iphlpapi" }
+    pub fn SetIpNetEntry(pArpEntry ∈ ipmib.MIB_IPNETROW_LH) (r ∈ minwindef.DWORD) { host expr call SetIpNetEntry(&pArpEntry) stdcall lib "iphlpapi" }
+    pub fn DeleteIpNetEntry(pArpEntry ∈ ipmib.MIB_IPNETROW_LH) (r ∈ minwindef.DWORD) { host expr call DeleteIpNetEntry(&pArpEntry) stdcall lib "iphlpapi" }
+    pub fn FlushIpNetTable(dwIfIndex ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call FlushIpNetTable stdcall lib "iphlpapi" }
+    pub fn CreateProxyArpEntry(dwAddress ∈ minwindef.DWORD, dwMask ∈ minwindef.DWORD, dwIfIndex ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call CreateProxyArpEntry stdcall lib "iphlpapi" }
+    pub fn DeleteProxyArpEntry(dwAddress ∈ minwindef.DWORD, dwMask ∈ minwindef.DWORD, dwIfIndex ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call DeleteProxyArpEntry stdcall lib "iphlpapi" }
+    pub fn SetTcpEntry(pTcpRow ∈ tcpmib.MIB_TCPROW_LH) (r ∈ minwindef.DWORD) { host expr call SetTcpEntry(&pTcpRow) stdcall lib "iphlpapi" }
+    pub fn GetInterfaceInfo(pIfTable ∈ Array(0..255) inout, dwOutBufLen ∈ minwindef.ULONG inout) (r ∈ minwindef.DWORD) where dwOutBufLen <= len(pIfTable) { host expr call GetInterfaceInfo(pIfTable, &dwOutBufLen) stdcall lib "iphlpapi" }
+    pub fn GetUniDirectionalAdapterInfo(pIPIfInfo ∈ Array(0..255) inout, dwOutBufLen ∈ minwindef.ULONG inout) (r ∈ minwindef.DWORD) where dwOutBufLen <= len(pIPIfInfo) { host expr call GetUniDirectionalAdapterInfo(pIPIfInfo, &dwOutBufLen) stdcall lib "iphlpapi" }
+    pub fn GetBestInterface(dwDestAddr ∈ ipexport.IPAddr) (pdwBestIfIndex ∈ minwindef.DWORD, r ∈ minwindef.DWORD) { host expr call GetBestInterface(dwDestAddr, &pdwBestIfIndex) stdcall lib "iphlpapi" }
+    pub fn GetBestInterfaceEx(pDestAddr ∈ ws2def.SOCKADDR) (pdwBestIfIndex ∈ minwindef.DWORD, r ∈ minwindef.DWORD) { host expr call GetBestInterfaceEx(&pDestAddr, &pdwBestIfIndex) stdcall lib "iphlpapi" }
+    pub fn GetBestRoute(dwDestAddr ∈ minwindef.DWORD, dwSourceAddr ∈ minwindef.DWORD) (pBestRoute ∈ ipmib.MIB_IPFORWARDROW, r ∈ minwindef.DWORD) { host expr call GetBestRoute(dwDestAddr, dwSourceAddr, &pBestRoute) stdcall lib "iphlpapi" }
+    pub fn AddIPAddress(Address ∈ ipexport.IPAddr, IpMask ∈ ipexport.IPMask, IfIndex ∈ minwindef.DWORD) (NTEContext ∈ minwindef.ULONG, NTEInstance ∈ minwindef.ULONG, r ∈ minwindef.DWORD) { host expr call AddIPAddress(Address, IpMask, IfIndex, &NTEContext, &NTEInstance) stdcall lib "iphlpapi" }
+    pub fn DeleteIPAddress(NTEContext ∈ minwindef.ULONG) (r ∈ minwindef.DWORD) { host expr call DeleteIPAddress stdcall lib "iphlpapi" }
+    pub fn GetNetworkParams(pFixedInfo ∈ Array(0..255) inout, pOutBufLen ∈ minwindef.ULONG inout) (r ∈ minwindef.DWORD) where pOutBufLen <= len(pFixedInfo) { host expr call GetNetworkParams(pFixedInfo, &pOutBufLen) stdcall lib "iphlpapi" }
+    pub fn GetAdaptersInfo(AdapterInfo ∈ Array(0..255) inout, SizePointer ∈ minwindef.ULONG inout) (r ∈ minwindef.ULONG) where SizePointer <= len(AdapterInfo) { host expr call GetAdaptersInfo(AdapterInfo, &SizePointer) stdcall lib "iphlpapi" }
+    pub fn GetAdaptersAddresses(Family ∈ minwindef.ULONG, Flags ∈ minwindef.ULONG, AdapterAddresses ∈ Array(0..255) inout, SizePointer ∈ minwindef.ULONG inout) (r ∈ minwindef.ULONG) where SizePointer <= len(AdapterAddresses) { host expr call GetAdaptersAddresses(Family, Flags, NULL, AdapterAddresses, &SizePointer) stdcall lib "iphlpapi" }
+    pub fn GetPerAdapterInfo(IfIndex ∈ minwindef.ULONG, pPerAdapterInfo ∈ Array(0..255) inout, pOutBufLen ∈ minwindef.ULONG inout) (r ∈ minwindef.DWORD) where pOutBufLen <= len(pPerAdapterInfo) { host expr call GetPerAdapterInfo(IfIndex, pPerAdapterInfo, &pOutBufLen) stdcall lib "iphlpapi" }
+    pub fn UnregisterInterfaceTimestampConfigChange(NotificationHandle ∈ HIFTIMESTAMPCHANGE) () { host stmt call UnregisterInterfaceTimestampConfigChange stdcall lib "iphlpapi" }
+    pub fn CancelIfTimestampConfigChange(NotificationHandle ∈ HIFTIMESTAMPCHANGE) () { host stmt call CancelIfTimestampConfigChange stdcall lib "iphlpapi" }
+    pub fn SendARP(DestIP ∈ ipexport.IPAddr, SrcIP ∈ ipexport.IPAddr, pMacAddr ∈ Array(0..255) inout, PhyAddrLen ∈ minwindef.ULONG inout) (r ∈ minwindef.DWORD) where PhyAddrLen <= len(pMacAddr) { host expr call SendARP(DestIP, SrcIP, pMacAddr, &PhyAddrLen) stdcall lib "iphlpapi" }
+    pub fn GetRTTAndHopCount(DestIpAddress ∈ ipexport.IPAddr, MaxHops ∈ minwindef.ULONG) (HopCount ∈ minwindef.ULONG, RTT ∈ minwindef.ULONG, r ∈ minwindef.BOOL) { host expr call GetRTTAndHopCount(DestIpAddress, &HopCount, MaxHops, &RTT) stdcall lib "iphlpapi" }
+    pub fn GetFriendlyIfIndex(IfIndex ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call GetFriendlyIfIndex stdcall lib "iphlpapi" }
+    pub fn GetIpErrorString(ErrorCode ∈ ipexport.IP_STATUS, Buffer ∈ Option(ptr), Size ∈ minwindef.DWORD inout) (r ∈ minwindef.DWORD) { host expr call GetIpErrorString(ErrorCode, Buffer, &Size) stdcall lib "iphlpapi" }
+    pub fn ResolveNeighbor(NetworkAddress ∈ ws2def.SOCKADDR, PhysicalAddress ∈ Array(0..255) inout, PhysicalAddressLength ∈ minwindef.ULONG inout) (r ∈ minwindef.ULONG) where PhysicalAddressLength <= len(PhysicalAddress) { host expr call ResolveNeighbor(&NetworkAddress, PhysicalAddress, &PhysicalAddressLength) stdcall lib "iphlpapi" }
+    pub fn CreatePersistentTcpPortReservation(StartPort ∈ minwindef.USHORT, NumberOfPorts ∈ minwindef.USHORT) (Token ∈ winnt.ULONGLONG, r ∈ minwindef.ULONG) { host expr call CreatePersistentTcpPortReservation(StartPort, NumberOfPorts, &Token) stdcall lib "iphlpapi" }
+    pub fn CreatePersistentUdpPortReservation(StartPort ∈ minwindef.USHORT, NumberOfPorts ∈ minwindef.USHORT) (Token ∈ winnt.ULONGLONG, r ∈ minwindef.ULONG) { host expr call CreatePersistentUdpPortReservation(StartPort, NumberOfPorts, &Token) stdcall lib "iphlpapi" }
+    pub fn DeletePersistentTcpPortReservation(StartPort ∈ minwindef.USHORT, NumberOfPorts ∈ minwindef.USHORT) (r ∈ minwindef.ULONG) { host expr call DeletePersistentTcpPortReservation stdcall lib "iphlpapi" }
+    pub fn DeletePersistentUdpPortReservation(StartPort ∈ minwindef.USHORT, NumberOfPorts ∈ minwindef.USHORT) (r ∈ minwindef.ULONG) { host expr call DeletePersistentUdpPortReservation stdcall lib "iphlpapi" }
+    pub fn LookupPersistentTcpPortReservation(StartPort ∈ minwindef.USHORT, NumberOfPorts ∈ minwindef.USHORT) (Token ∈ winnt.ULONGLONG, r ∈ minwindef.ULONG) { host expr call LookupPersistentTcpPortReservation(StartPort, NumberOfPorts, &Token) stdcall lib "iphlpapi" }
+    pub fn LookupPersistentUdpPortReservation(StartPort ∈ minwindef.USHORT, NumberOfPorts ∈ minwindef.USHORT) (Token ∈ winnt.ULONGLONG, r ∈ minwindef.ULONG) { host expr call LookupPersistentUdpPortReservation(StartPort, NumberOfPorts, &Token) stdcall lib "iphlpapi" }
+    pub NET_STRING_IPV4_ADDRESS = 1
+    pub NET_STRING_IPV4_SERVICE = 2
+    pub NET_STRING_IPV4_NETWORK = 4
+    pub NET_STRING_IPV6_ADDRESS = 8
+    pub NET_STRING_IPV6_ADDRESS_NO_SCOPE = 16
+    pub NET_STRING_IPV6_SERVICE = 32
+    pub NET_STRING_IPV6_SERVICE_NO_SCOPE = 64
+    pub NET_STRING_IPV6_NETWORK = 128
+    pub NET_STRING_NAMED_ADDRESS = 256
+    pub NET_STRING_NAMED_SERVICE = 512
+    pub NET_STRING_IP_ADDRESS = 9
+    pub NET_STRING_IP_ADDRESS_NO_SCOPE = 17
+    pub NET_STRING_IP_SERVICE = 34
+    pub NET_STRING_IP_SERVICE_NO_SCOPE = 66
+    pub NET_STRING_IP_NETWORK = 132
+    pub NET_STRING_ANY_ADDRESS = 265
+    pub NET_STRING_ANY_ADDRESS_NO_SCOPE = 273
+    pub NET_STRING_ANY_SERVICE = 546
+    pub NET_STRING_ANY_SERVICE_NO_SCOPE = 578
+    pub NET_ADDRESS_FORMAT_UNSPECIFIED = 0
+    pub NET_ADDRESS_DNS_NAME = 1
+    pub NET_ADDRESS_IPV4 = 2
+    pub NET_ADDRESS_IPV6 = 3
+}
+// left out, IP_ADAPTER_INDEX_MAP: its field Name is an array of UTF-16, and only bytes are held inside a record: IpReleaseAddress, IpRenewAddress
+// left out, MIB_ICMP_EX_XPSP1: its field icmpInStats is a MIBICMPSTATS_EX_XPSP1: its field rgdwTypeCount is an array of DWORD, and only bytes are held inside a record: GetIcmpStatisticsEx
+// left out, MIB_IFROW: its field wszName is an array of UTF-16, and only bytes are held inside a record: GetIfEntry, SetIfEntry
+// left out, MIB_TCP6ROW: its field LocalAddr is a IN6_ADDR: it holds a union no one member of which says it whole: GetPerTcp6ConnectionEStats, SetPerTcp6ConnectionEStats
+// left out, MIB_TCP6ROW_OWNER_MODULE: its field OwningModuleInfo is an array of ULONGLONG, and only bytes are held inside a record: GetOwnerModuleFromTcp6Entry
+// left out, MIB_TCPROW_OWNER_MODULE: its field OwningModuleInfo is an array of ULONGLONG, and only bytes are held inside a record: GetOwnerModuleFromTcpEntry
+// left out, MIB_UDP6ROW_OWNER_MODULE: a struct of no name has a field of bits: GetOwnerModuleFromUdp6Entry
+// left out, MIB_UDPROW_OWNER_MODULE: a struct of no name has a field of bits: GetOwnerModuleFromUdpEntry
+// left out, NET_LUID_LH: a struct of no name has a field of bits: CaptureInterfaceHardwareCrossTimestamp, GetInterfaceActiveTimestampCapabilities, GetInterfaceCurrentTimestampCapabilities, GetInterfaceHardwareTimestampCapabilities, GetInterfaceSupportedTimestampCapabilities
+// left out, UTF-16 text: GetAdapterIndex
+// left out, a pointer whose direction the header does not say: NhpAllocateAndGetInterfaceInfoFromStack
+// left out, an address answered through a pointer: NotifyIfTimestampConfigChange, RegisterInterfaceTimestampConfigChange
+// left out, it answers an address: GetAdapterOrderMap
+// left out, notifyOverlapped: its OVERLAPPED is the host's until later, and SAL does not say until when: CancelIPChangeNotify
+// left out, overlapped: its OVERLAPPED is the host's until later, and SAL does not say until when: NotifyAddrChange, NotifyRouteChange
+// left out, pOverLapped: its OVERLAPPED is the host's until later, and SAL does not say until when: DisableMediaSense
+// left out, pOverlapped: its OVERLAPPED is the host's until later, and SAL does not say until when: EnableRouter, RestoreMediaSense, UnenableRouter

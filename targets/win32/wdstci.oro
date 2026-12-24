@@ -1,0 +1,36 @@
+// wdstci.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/wdstci.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/wdstci {
+    use windows/basetsd
+    use windows/minwindef
+    use windows/winnt
+    pub set TRANSPORTCLIENT_CALLBACK_ID = -2^31..2^31-1
+    pub set WDS_TRANSPORTCLIENT_REQUEST = record { ulLength ∈ minwindef.ULONG, ulApiVersion ∈ minwindef.ULONG, ulAuthLevel ∈ minwindef.ULONG, pwszServer ∈ basetsd.ULONG_PTR, pwszNamespace ∈ basetsd.ULONG_PTR, pwszObjectName ∈ basetsd.ULONG_PTR, ulCacheSize ∈ minwindef.ULONG, ulProtocol ∈ minwindef.ULONG, pvProtocolData ∈ basetsd.ULONG_PTR, ulProtocolDataLength ∈ minwindef.ULONG }
+    repr WDS_TRANSPORTCLIENT_REQUEST c(ulLength, ulApiVersion, ulAuthLevel, pwszServer, pwszNamespace, pwszObjectName, ulCacheSize, ulProtocol, pvProtocolData, ulProtocolDataLength)
+    pub fn WdsTransportClientInitialize() (r ∈ minwindef.DWORD) { host expr call WdsTransportClientInitialize stdcall lib "wdstptc" }
+    pub fn WdsTransportClientStartSession(hSessionKey ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call WdsTransportClientStartSession stdcall lib "wdstptc" }
+    pub fn WdsTransportClientCompleteReceive(hSessionKey ∈ winnt.HANDLE, ulSize ∈ minwindef.ULONG, pullOffset ∈ winnt.ULARGE_INTEGER inout) (r ∈ minwindef.DWORD) { host expr call WdsTransportClientCompleteReceive(hSessionKey, ulSize, &pullOffset) stdcall lib "wdstptc" }
+    pub fn WdsTransportClientCancelSession(hSessionKey ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call WdsTransportClientCancelSession stdcall lib "wdstptc" }
+    pub fn WdsTransportClientCancelSessionEx(hSessionKey ∈ winnt.HANDLE, dwErrorCode ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call WdsTransportClientCancelSessionEx stdcall lib "wdstptc" }
+    pub fn WdsTransportClientWaitForCompletion(hSessionKey ∈ winnt.HANDLE, uTimeout ∈ minwindef.ULONG) (r ∈ minwindef.DWORD) { host expr call WdsTransportClientWaitForCompletion stdcall lib "wdstptc" }
+    pub fn WdsTransportClientQueryStatus(hSessionKey ∈ winnt.HANDLE) (puStatus ∈ minwindef.ULONG, puErrorCode ∈ minwindef.ULONG, r ∈ minwindef.DWORD) { host expr call WdsTransportClientQueryStatus(hSessionKey, &puStatus, &puErrorCode) stdcall lib "wdstptc" }
+    pub fn WdsTransportClientCloseSession(hSessionKey ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call WdsTransportClientCloseSession stdcall lib "wdstptc" }
+    pub fn WdsTransportClientShutdown() (r ∈ minwindef.DWORD) { host expr call WdsTransportClientShutdown stdcall lib "wdstptc" }
+    pub WDS_TRANSPORTCLIENT_CURRENT_API_VERSION = 1
+    pub WDS_TRANSPORTCLIENT_PROTOCOL_MULTICAST = 1
+    pub WDS_TRANSPORTCLIENT_AUTH = 1
+    pub WDS_TRANSPORTCLIENT_NO_AUTH = 2
+    pub WDS_TRANSPORTCLIENT_NO_CACHE = 0
+    pub WDS_TRANSPORTCLIENT_STATUS_IN_PROGRESS = 1
+    pub WDS_TRANSPORTCLIENT_STATUS_SUCCESS = 2
+    pub WDS_TRANSPORTCLIENT_STATUS_FAILURE = 3
+    pub WDS_TRANSPORTCLIENT_SESSION_START = 0
+    pub WDS_TRANSPORTCLIENT_RECEIVE_CONTENTS = 1
+    pub WDS_TRANSPORTCLIENT_SESSION_COMPLETE = 2
+    pub WDS_TRANSPORTCLIENT_RECEIVE_METADATA = 3
+    pub WDS_TRANSPORTCLIENT_SESSION_STARTEX = 4
+    pub WDS_TRANSPORTCLIENT_SESSION_NEGOTIATE = 5
+    pub WDS_TRANSPORTCLIENT_MAX_CALLBACKS = 6
+}
+// left out, WDS_TRANSPORTCLIENT_REQUEST: it holds an address, and a program has none to give: WdsTransportClientInitializeSession
+// left out, a pointer to what the header does not say: WdsTransportClientAddRefBuffer, WdsTransportClientRegisterCallback, WdsTransportClientReleaseBuffer

@@ -1,0 +1,28 @@
+// avrt.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/avrt.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/avrt {
+    use windows/guiddef
+    use windows/minwindef
+    use windows/winnt
+    pub set AVRT_PRIORITY = -2^31..2^31-1
+    pub fn AvSetMmThreadCharacteristicsA(TaskName ∈ String, TaskIndex ∈ minwindef.DWORD inout) (r ∈ Option(winnt.HANDLE)) where nulfree(TaskName) { host expr call AvSetMmThreadCharacteristicsA(TaskName, &TaskIndex) stdcall lib "avrt" niche NULL }
+    pub fn AvSetMmMaxThreadCharacteristicsA(FirstTask ∈ String, SecondTask ∈ String, TaskIndex ∈ minwindef.DWORD inout) (r ∈ Option(winnt.HANDLE)) where nulfree(FirstTask) && nulfree(SecondTask) { host expr call AvSetMmMaxThreadCharacteristicsA(FirstTask, SecondTask, &TaskIndex) stdcall lib "avrt" niche NULL }
+    pub fn AvRevertMmThreadCharacteristics(AvrtHandle ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call AvRevertMmThreadCharacteristics stdcall lib "avrt" }
+    pub fn AvSetMmThreadPriority(AvrtHandle ∈ winnt.HANDLE, Priority ∈ AVRT_PRIORITY) (r ∈ minwindef.BOOL) { host expr call AvSetMmThreadPriority stdcall lib "avrt" }
+    pub fn AvRtCreateThreadOrderingGroup(Period ∈ winnt.LARGE_INTEGER inout, ThreadOrderingGuid ∈ guiddef.GUID inout, Timeout ∈ Option(ptr)) (Context ∈ Option(winnt.HANDLE), r ∈ minwindef.BOOL) { host expr call AvRtCreateThreadOrderingGroup(&Context, &Period, &ThreadOrderingGuid, Timeout) stdcall lib "avrt" }
+    pub fn AvRtCreateThreadOrderingGroup_Timeout(Period ∈ winnt.LARGE_INTEGER inout, ThreadOrderingGuid ∈ guiddef.GUID inout, Timeout ∈ winnt.LARGE_INTEGER inout) (Context ∈ Option(winnt.HANDLE), r ∈ minwindef.BOOL) { host expr call AvRtCreateThreadOrderingGroup(&Context, &Period, &ThreadOrderingGuid, &Timeout) stdcall lib "avrt" }
+    pub fn AvRtCreateThreadOrderingGroupExA(Period ∈ winnt.LARGE_INTEGER inout, ThreadOrderingGuid ∈ guiddef.GUID inout, Timeout ∈ Option(ptr), TaskName ∈ String) (Context ∈ Option(winnt.HANDLE), r ∈ minwindef.BOOL) where nulfree(TaskName) { host expr call AvRtCreateThreadOrderingGroupExA(&Context, &Period, &ThreadOrderingGuid, Timeout, TaskName) stdcall lib "avrt" }
+    pub fn AvRtCreateThreadOrderingGroupExA_Timeout(Period ∈ winnt.LARGE_INTEGER inout, ThreadOrderingGuid ∈ guiddef.GUID inout, Timeout ∈ winnt.LARGE_INTEGER inout, TaskName ∈ String) (Context ∈ Option(winnt.HANDLE), r ∈ minwindef.BOOL) where nulfree(TaskName) { host expr call AvRtCreateThreadOrderingGroupExA(&Context, &Period, &ThreadOrderingGuid, &Timeout, TaskName) stdcall lib "avrt" }
+    pub fn AvRtJoinThreadOrderingGroup(ThreadOrderingGuid ∈ guiddef.GUID, Before ∈ minwindef.BOOL) (Context ∈ Option(winnt.HANDLE), r ∈ minwindef.BOOL) { host expr call AvRtJoinThreadOrderingGroup(&Context, &ThreadOrderingGuid, Before) stdcall lib "avrt" }
+    pub fn AvRtWaitOnThreadOrderingGroup(Context ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call AvRtWaitOnThreadOrderingGroup stdcall lib "avrt" }
+    pub fn AvRtLeaveThreadOrderingGroup(Context ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call AvRtLeaveThreadOrderingGroup stdcall lib "avrt" }
+    pub fn AvRtDeleteThreadOrderingGroup(Context ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call AvRtDeleteThreadOrderingGroup stdcall lib "avrt" }
+    pub fn AvQuerySystemResponsiveness(AvrtHandle ∈ winnt.HANDLE) (SystemResponsivenessValue ∈ minwindef.ULONG, r ∈ minwindef.BOOL) { host expr call AvQuerySystemResponsiveness(AvrtHandle, &SystemResponsivenessValue) stdcall lib "avrt" }
+    pub THREAD_ORDER_GROUP_INFINITE_TIMEOUT = -1
+    pub AVRT_PRIORITY_VERYLOW = -2
+    pub AVRT_PRIORITY_LOW = -1
+    pub AVRT_PRIORITY_NORMAL = 0
+    pub AVRT_PRIORITY_HIGH = 1
+    pub AVRT_PRIORITY_CRITICAL = 2
+}
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): AvRtCreateThreadOrderingGroupExW, AvSetMmMaxThreadCharacteristicsW, AvSetMmThreadCharacteristicsW

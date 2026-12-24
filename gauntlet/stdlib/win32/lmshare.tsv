@@ -1,0 +1,80 @@
+fn	NetShareAdd	dll=netapi32 x86=16	_Check_return_ DWORD __stdcall NetShareAdd(_In_opt_ LPWSTR servername, _In_ DWORD level, LPBYTE buf, _Out_opt_ LPDWORD parm_err)
+fn	NetShareEnum	dll=netapi32 x86=28	_Check_return_ _Success_(return == 0 || return == 234L) DWORD __stdcall NetShareEnum(_In_opt_ LPWSTR servername, _In_ DWORD level, LPBYTE *bufptr, _In_ DWORD prefmaxlen, _Out_ LPDWORD entriesread, _Out_ LPDWORD totalentries, _Inout_opt_ LPDWORD resume_handle)
+fn	NetShareEnumSticky	dll=netapi32 x86=28	_Check_return_ _Success_(return == 0 || return == 234L) DWORD __stdcall NetShareEnumSticky(_In_opt_ LPWSTR servername, _In_ DWORD level, LPBYTE *bufptr, _In_ DWORD prefmaxlen, _Out_ LPDWORD entriesread, _Out_ LPDWORD totalentries, _Inout_opt_ LPDWORD resume_handle)
+fn	NetShareGetInfo	dll=netapi32 x86=16	_Check_return_ _Success_(return == 0 || return == 234L) DWORD __stdcall NetShareGetInfo(_In_opt_ LPWSTR servername, _In_ LPWSTR netname, _In_ DWORD level, LPBYTE *bufptr)
+fn	NetShareSetInfo	dll=netapi32 x86=20	_Check_return_ DWORD __stdcall NetShareSetInfo(_In_opt_ LPWSTR servername, _In_ LPWSTR netname, _In_ DWORD level, LPBYTE buf, _Out_opt_ LPDWORD parm_err)
+fn	NetShareDel	dll=netapi32 x86=12	_Check_return_ DWORD __stdcall NetShareDel(_In_opt_ LPWSTR servername, _In_ LPWSTR netname, _Reserved_ DWORD reserved)
+fn	NetShareDelSticky	dll=netapi32 x86=12	_Check_return_ DWORD __stdcall NetShareDelSticky(_In_opt_ LPWSTR servername, _In_ LPWSTR netname, _Reserved_ DWORD reserved)
+fn	NetShareCheck	dll=netapi32 x86=12	_Check_return_ DWORD __stdcall NetShareCheck(_In_opt_ LPWSTR servername, _In_ LPWSTR device, _Out_ LPDWORD type)
+fn	NetShareDelEx	dll=netapi32 x86=12	_Check_return_ DWORD __stdcall NetShareDelEx(_In_opt_ LPWSTR servername, _In_ DWORD level, LPBYTE buf)
+fn	NetServerAliasAdd	dll=netapi32 x86=12	_Check_return_ DWORD __stdcall NetServerAliasAdd(_In_opt_ LPWSTR servername, _In_ DWORD level, _In_reads_bytes_(sizeof(SERVER_ALIAS_INFO_0)) LPBYTE buf)
+fn	NetServerAliasDel	dll=netapi32 x86=12	_Check_return_ DWORD __stdcall NetServerAliasDel(_In_opt_ LPWSTR servername, _In_ DWORD level, LPBYTE buf)
+fn	NetServerAliasEnum	dll=netapi32 x86=28	_Check_return_ _Success_(return == 0 || return == 234L) DWORD __stdcall NetServerAliasEnum(_In_opt_ LPWSTR servername, _In_ DWORD level, LPBYTE *bufptr, _In_ DWORD prefmaxlen, _Out_ LPDWORD entriesread, _Out_ LPDWORD totalentries, _Inout_opt_ LPDWORD resumehandle)
+fn	NetSessionEnum	dll=netapi32 x86=36	_Check_return_ _Success_(return == 0 || return == 234L) DWORD __stdcall NetSessionEnum(_In_opt_ LPWSTR servername, _In_opt_ LPWSTR UncClientName, _In_opt_ LPWSTR username, _In_ DWORD level, LPBYTE *bufptr, _In_ DWORD prefmaxlen, _Out_ LPDWORD entriesread, _Out_ LPDWORD totalentries, _Inout_opt_ LPDWORD resume_handle)
+fn	NetSessionDel	dll=netapi32 x86=12	_Check_return_ DWORD __stdcall NetSessionDel(_In_opt_ LPWSTR servername, _In_opt_ LPWSTR UncClientName, _In_opt_ LPWSTR username)
+fn	NetSessionGetInfo	dll=netapi32 x86=20	_Check_return_ _Success_(return == 0) DWORD __stdcall NetSessionGetInfo(_In_opt_ LPWSTR servername, _In_ LPWSTR UncClientName, _In_ LPWSTR username, _In_ DWORD level, LPBYTE *bufptr)
+fn	NetConnectionEnum	dll=netapi32 x86=32	_Check_return_ _Success_(return == 0 || return == 234L) DWORD __stdcall NetConnectionEnum(_In_opt_ LPWSTR servername, _In_ LPWSTR qualifier, _In_ DWORD level, LPBYTE *bufptr, _In_ DWORD prefmaxlen, _Out_ LPDWORD entriesread, _Out_ LPDWORD totalentries, _Inout_opt_ LPDWORD resume_handle)
+fn	NetFileClose	dll=netapi32 x86=8	_Check_return_ DWORD __stdcall NetFileClose(_In_opt_ LPWSTR servername, _In_ DWORD fileid)
+fn	NetFileEnum	dll=netapi32 x86=36	_Check_return_ _Success_(return == 0 || return == 234L) DWORD __stdcall NetFileEnum(_In_opt_ LPWSTR servername, _In_opt_ LPWSTR basepath, _In_opt_ LPWSTR username, _In_ DWORD level, LPBYTE *bufptr, _In_ DWORD prefmaxlen, _Out_ LPDWORD entriesread, _Out_ LPDWORD totalentries, _Inout_opt_ PDWORD_PTR resume_handle)
+fn	NetFileGetInfo	dll=netapi32 x86=16	_Check_return_ _Success_(return == 0) DWORD __stdcall NetFileGetInfo(_In_opt_ LPWSTR servername, _In_ DWORD fileid, _In_ DWORD level, LPBYTE *bufptr)
+const	SHARE_NETNAME_PARMNUM	1
+const	SHARE_TYPE_PARMNUM	3
+const	SHARE_REMARK_PARMNUM	4
+const	SHARE_PERMISSIONS_PARMNUM	5
+const	SHARE_MAX_USES_PARMNUM	6
+const	SHARE_CURRENT_USES_PARMNUM	7
+const	SHARE_PATH_PARMNUM	8
+const	SHARE_PASSWD_PARMNUM	9
+const	SHARE_FILE_SD_PARMNUM	501
+const	SHARE_SERVER_PARMNUM	503
+const	SHARE_QOS_POLICY_PARMNUM	504
+const	SHARE_REMARK_INFOLEVEL	1004
+const	SHARE_MAX_USES_INFOLEVEL	1006
+const	SHARE_FILE_SD_INFOLEVEL	1501
+const	SHI1_NUM_ELEMENTS	4
+const	SHI2_NUM_ELEMENTS	10
+const	STYPE_DISKTREE	0
+const	STYPE_PRINTQ	1
+const	STYPE_DEVICE	1
+const	STYPE_IPC	3
+const	STYPE_MASK	255
+const	STYPE_RESERVED1	16777216
+const	STYPE_RESERVED2	33554432
+const	STYPE_RESERVED3	67108864
+const	STYPE_RESERVED4	134217728
+const	STYPE_RESERVED5	1048576
+const	STYPE_RESERVED_ALL	1073741568
+const	STYPE_TEMPORARY	1073741824
+const	STYPE_SPECIAL	2147483648
+const	SHI_USES_UNLIMITED	4294967295
+const	SHI1005_FLAGS_DFS	1
+const	SHI1005_FLAGS_DFS_ROOT	2
+const	CSC_MASK_EXT	8240
+const	CSC_MASK	48
+const	CSC_CACHE_MANUAL_REINT	0
+const	CSC_CACHE_AUTO_REINT	16
+const	CSC_CACHE_VDO	32
+const	CSC_CACHE_NONE	48
+const	SHI1005_FLAGS_RESTRICT_EXCLUSIVE_OPENS	256
+const	SHI1005_FLAGS_FORCE_SHARED_DELETE	512
+const	SHI1005_FLAGS_ALLOW_NAMESPACE_CACHING	1024
+const	SHI1005_FLAGS_ACCESS_BASED_DIRECTORY_ENUM	2048
+const	SHI1005_FLAGS_FORCE_LEVELII_OPLOCK	4096
+const	SHI1005_FLAGS_ENABLE_HASH	8192
+const	SHI1005_FLAGS_ENABLE_CA	16384
+const	SHI1005_FLAGS_ENCRYPT_DATA	32768
+const	SHI1005_FLAGS_RESERVED	65536
+const	SHI1005_FLAGS_DISABLE_CLIENT_BUFFERING	131072
+const	SHI1005_FLAGS_IDENTITY_REMOTING	262144
+const	SHI1005_FLAGS_CLUSTER_MANAGED	524288
+const	SHI1005_FLAGS_COMPRESS_DATA	1048576
+const	SHI1005_FLAGS_ISOLATED_TRANSPORT	2097152
+const	SHI1005_FLAGS_DISABLE_DIRECTORY_HANDLE_LEASING	4194304
+const	SHI1005_VALID_FLAGS_SET	8388400
+const	SESS_GUEST	1
+const	SESS_NOENCRYPTION	2
+const	SESI1_NUM_ELEMENTS	8
+const	SESI2_NUM_ELEMENTS	9
+const	PERM_FILE_READ	1
+const	PERM_FILE_WRITE	2
+const	PERM_FILE_CREATE	4

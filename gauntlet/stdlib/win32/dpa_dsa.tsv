@@ -1,0 +1,56 @@
+fn	DSA_Create	dll=comctl32 x86=8	__declspec(dllimport) HDSA __stdcall DSA_Create(int cbItem, int cItemGrow)
+fn	DSA_Destroy	dll=comctl32 x86=4	__declspec(dllimport) BOOL __stdcall DSA_Destroy(_Inout_opt_ HDSA hdsa)
+fn	DSA_DestroyCallback	dll=comctl32 x86=12	__declspec(dllimport) void __stdcall DSA_DestroyCallback(_Inout_opt_ HDSA hdsa, _In_ PFNDAENUMCALLBACK pfnCB, _In_opt_ void *pData)
+fn	DSA_DeleteItem	dll=comctl32 x86=8	__declspec(dllimport) BOOL __stdcall DSA_DeleteItem(_Inout_ HDSA hdsa, _In_ int i)
+fn	DSA_DeleteAllItems	dll=comctl32 x86=4	__declspec(dllimport) BOOL __stdcall DSA_DeleteAllItems(_Inout_ HDSA hdsa)
+fn	DSA_EnumCallback	dll=comctl32 x86=12	__declspec(dllimport) void __stdcall DSA_EnumCallback(_In_ HDSA hdsa, _In_ PFNDAENUMCALLBACK pfnCB, _In_opt_ void *pData)
+fn	DSA_InsertItem	dll=comctl32 x86=12	__declspec(dllimport) int __stdcall DSA_InsertItem(_Inout_ HDSA hdsa, _In_ int i, _In_ const void *pitem)
+fn	DSA_GetItemPtr	dll=comctl32 x86=8	__declspec(dllimport) PVOID __stdcall DSA_GetItemPtr(_In_ HDSA hdsa, _In_ int i)
+fn	DSA_GetItem	dll=comctl32 x86=12	_Success_(return) __declspec(dllimport) BOOL __stdcall DSA_GetItem(_In_ HDSA hdsa, _In_ int i, _Out_writes_(_Inexpressible_(pdsa->cbItem)) void *pitem)
+fn	DSA_SetItem	dll=comctl32 x86=12	_Success_(return) __declspec(dllimport) BOOL __stdcall DSA_SetItem(_Inout_ HDSA hdsa, _In_ int i, _In_ const void *pitem)
+fn	DSA_Clone	dll=comctl32 x86=4	__declspec(dllimport) HDSA __stdcall DSA_Clone(_In_ HDSA hdsa)
+fn	DSA_GetSize	dll=comctl32 x86=4	__declspec(dllimport) ULONGLONG __stdcall DSA_GetSize(_In_opt_ HDSA hdsa)
+fn	DSA_Sort	dll=comctl32 x86=12	__declspec(dllimport) BOOL __stdcall DSA_Sort(_Inout_ HDSA pdsa, _In_ PFNDACOMPARE pfnCompare, _In_ LPARAM lParam)
+fn	DPA_Create	dll=comctl32 x86=4	__declspec(dllimport) HDPA __stdcall DPA_Create(int cItemGrow)
+fn	DPA_CreateEx	dll=comctl32 x86=8	__declspec(dllimport) HDPA __stdcall DPA_CreateEx(_In_ int cpGrow, _In_opt_ HANDLE hheap)
+fn	DPA_Clone	dll=comctl32 x86=8	__declspec(dllimport) HDPA __stdcall DPA_Clone(_In_ const HDPA hdpa, _Inout_opt_ HDPA hdpaNew)
+fn	DPA_Destroy	dll=comctl32 x86=4	__declspec(dllimport) BOOL __stdcall DPA_Destroy(_Inout_opt_ HDPA hdpa)
+fn	DPA_DestroyCallback	dll=comctl32 x86=12	__declspec(dllimport) void __stdcall DPA_DestroyCallback(_Inout_opt_ HDPA hdpa, _In_ PFNDAENUMCALLBACK pfnCB, _In_opt_ void *pData)
+fn	DPA_DeletePtr	dll=comctl32 x86=8	__declspec(dllimport) PVOID __stdcall DPA_DeletePtr(_Inout_ HDPA hdpa, _In_ int i)
+fn	DPA_DeleteAllPtrs	dll=comctl32 x86=4	__declspec(dllimport) BOOL __stdcall DPA_DeleteAllPtrs(_Inout_ HDPA hdpa)
+fn	DPA_EnumCallback	dll=comctl32 x86=12	__declspec(dllimport) void __stdcall DPA_EnumCallback(_In_opt_ HDPA hdpa, _In_opt_ PFNDAENUMCALLBACK pfnCB, _In_opt_ void *pData)
+fn	DPA_Grow	dll=comctl32 x86=8	__declspec(dllimport) BOOL __stdcall DPA_Grow(_Inout_ HDPA pdpa, _In_ int cp)
+fn	DPA_InsertPtr	dll=comctl32 x86=12	__declspec(dllimport) int __stdcall DPA_InsertPtr(_Inout_ HDPA hdpa, _In_ int i, _In_opt_ void *p)
+fn	DPA_SetPtr	dll=comctl32 x86=12	__declspec(dllimport) BOOL __stdcall DPA_SetPtr(_Inout_ HDPA hdpa, _In_ int i, _In_opt_ void *p)
+fn	DPA_GetPtr	dll=comctl32 x86=8	__declspec(dllimport) PVOID __stdcall DPA_GetPtr(_In_ HDPA hdpa, _In_ INT_PTR i)
+fn	DPA_GetPtrIndex	dll=comctl32 x86=8	__declspec(dllimport) int __stdcall DPA_GetPtrIndex(_In_ HDPA hdpa, _In_opt_ const void *p)
+fn	DPA_GetSize	x86=4 no=its DLL exports it by a number alone	__declspec(dllimport) ULONGLONG __stdcall DPA_GetSize(_In_opt_ HDPA hdpa)
+fn	DPA_Sort	dll=comctl32 x86=12	__declspec(dllimport) BOOL __stdcall DPA_Sort(_Inout_ HDPA hdpa, _In_ PFNDACOMPARE pfnCompare, _In_ LPARAM lParam)
+fn	DPA_LoadStream	dll=comctl32 x86=16	__declspec(dllimport) HRESULT __stdcall DPA_LoadStream(HDPA *phdpa, _In_ PFNDPASTREAM pfn, _In_ struct IStream *pstream, _In_opt_ void *pvInstData)
+fn	DPA_SaveStream	dll=comctl32 x86=16	__declspec(dllimport) HRESULT __stdcall DPA_SaveStream(_In_ HDPA hdpa, _In_ PFNDPASTREAM pfn, _In_ struct IStream *pstream, _In_opt_ void *pvInstData)
+fn	DPA_Merge	dll=comctl32 x86=24	__declspec(dllimport) BOOL __stdcall DPA_Merge(_Inout_ HDPA hdpaDest, _In_ HDPA hdpaSrc, _In_ DWORD dwFlags, _In_ PFNDACOMPARE pfnCompare, _In_ PFNDPAMERGE pfnMerge, _In_ LPARAM lParam)
+fn	DPA_Search	dll=comctl32 x86=24	__declspec(dllimport) int __stdcall DPA_Search(_In_ HDPA hdpa, _In_opt_ void *pFind, _In_ int iStart, _In_ PFNDACOMPARE pfnCompare, _In_ LPARAM lParam, _In_ UINT options)
+fn	Str_SetPtrW	dll=comctl32 x86=8	__declspec(dllimport) BOOL __stdcall Str_SetPtrW(_Inout_ LPWSTR *ppsz, _In_opt_ LPCWSTR psz)
+type	PFNDAENUMCALLBACK		typedef int(__stdcall *PFNDAENUMCALLBACK)(_In_opt_ void *p, _In_opt_ void *pData)
+type	PFNDACOMPARE		typedef int(__stdcall *PFNDACOMPARE)(_In_opt_ void *p1, _In_opt_ void *p2, _In_ LPARAM lParam)
+type	HDSA		typedef struct _DSA *HDSA
+type	HDPA		typedef struct _DPA *HDPA
+type	DPASTREAMINFO		typedef struct _DPASTREAMINFO { int iPos; void *pvItem; } DPASTREAMINFO
+type	PFNDPASTREAM		typedef HRESULT(__stdcall *PFNDPASTREAM)(_In_ DPASTREAMINFO *pinfo, _In_ struct IStream *pstream, _In_opt_ void *pvInstData)
+type	PFNDPAMERGE		typedef void * (__stdcall *PFNDPAMERGE)(_In_ UINT uMsg, _In_ void *pvDest, _In_ void *pvSrc, _In_ LPARAM lParam)
+const	DA_LAST	2147483647
+const	DA_ERR	-1
+const	DSA_APPEND	2147483647
+const	DSA_ERR	-1
+const	DPAM_SORTED	1
+const	DPAM_NORMAL	2
+const	DPAM_UNION	4
+const	DPAM_INTERSECT	8
+const	DPAMM_MERGE	1
+const	DPAMM_DELETE	2
+const	DPAMM_INSERT	3
+const	DPAS_SORTED	1
+const	DPAS_INSERTBEFORE	2
+const	DPAS_INSERTAFTER	4
+const	DPA_APPEND	2147483647
+const	DPA_ERR	-1

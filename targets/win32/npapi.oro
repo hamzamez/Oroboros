@@ -1,0 +1,80 @@
+// npapi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/npapi.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/npapi {
+    use windows/minwindef
+    use windows/windef
+    use windows/winnt
+    pub fn NPOpenEnum(dwScope ∈ minwindef.DWORD, dwType ∈ minwindef.DWORD, dwUsage ∈ minwindef.DWORD, lpNetResource ∈ Option(ptr)) (lphEnum ∈ Option(winnt.HANDLE), r ∈ minwindef.DWORD) { host expr call NPOpenEnum(dwScope, dwType, dwUsage, lpNetResource, &lphEnum) stdcall lib "davclnt" }
+    pub fn NPEnumResource(hEnum ∈ winnt.HANDLE, lpcCount ∈ minwindef.DWORD inout, lpBuffer ∈ Array(0..255) inout, lpBufferSize ∈ minwindef.DWORD inout) (r ∈ minwindef.DWORD) where lpBufferSize <= len(lpBuffer) { host expr call NPEnumResource(hEnum, &lpcCount, lpBuffer, &lpBufferSize) stdcall lib "davclnt" }
+    pub fn WNetSetLastErrorA(err ∈ minwindef.DWORD, lpError ∈ String, lpProviders ∈ String) () where nulfree(lpError) && nulfree(lpProviders) { host stmt call WNetSetLastErrorA lib "mpr" }
+    pub WNGETCON_CONNECTED = 0
+    pub WNGETCON_DISCONNECTED = 1
+    pub WNNC_SPEC_VERSION = 1
+    pub WNNC_SPEC_VERSION51 = 327681
+    pub WNNC_NET_TYPE = 2
+    pub WNNC_NET_NONE = 0
+    pub WNNC_DRIVER_VERSION = 3
+    pub WNNC_USER = 4
+    pub WNNC_USR_GETUSER = 1
+    pub WNNC_CONNECTION = 6
+    pub WNNC_CON_ADDCONNECTION = 1
+    pub WNNC_CON_CANCELCONNECTION = 2
+    pub WNNC_CON_GETCONNECTIONS = 4
+    pub WNNC_CON_ADDCONNECTION3 = 8
+    pub WNNC_CON_ADDCONNECTION4 = 16
+    pub WNNC_CON_CANCELCONNECTION2 = 32
+    pub WNNC_CON_GETPERFORMANCE = 64
+    pub WNNC_CON_DEFER = 128
+    pub WNNC_DIALOG = 8
+    pub WNNC_DLG_DEVICEMODE = 1
+    pub WNNC_DLG_PROPERTYDIALOG = 32
+    pub WNNC_DLG_SEARCHDIALOG = 64
+    pub WNNC_DLG_FORMATNETWORKNAME = 128
+    pub WNNC_DLG_PERMISSIONEDITOR = 256
+    pub WNNC_DLG_GETRESOURCEPARENT = 512
+    pub WNNC_DLG_GETRESOURCEINFORMATION = 2048
+    pub WNNC_ADMIN = 9
+    pub WNNC_ADM_GETDIRECTORYTYPE = 1
+    pub WNNC_ADM_DIRECTORYNOTIFY = 2
+    pub WNNC_ENUMERATION = 11
+    pub WNNC_ENUM_GLOBAL = 1
+    pub WNNC_ENUM_LOCAL = 2
+    pub WNNC_ENUM_CONTEXT = 4
+    pub WNNC_ENUM_SHAREABLE = 8
+    pub WNNC_START = 12
+    pub WNNC_WAIT_FOR_START = 1
+    pub WNNC_CONNECTION_FLAGS = 13
+    pub WNNC_CF_DEFAULT = 28
+    pub WNNC_CF_MAXIMUM = 392221
+    pub WNTYPE_DRIVE = 1
+    pub WNTYPE_FILE = 2
+    pub WNTYPE_PRINTER = 3
+    pub WNTYPE_COMM = 4
+    pub WNPS_FILE = 0
+    pub WNPS_DIR = 1
+    pub WNPS_MULT = 2
+    pub WNSRCH_REFRESH_FIRST_LEVEL = 1
+    pub WNDT_NORMAL = 0
+    pub WNDT_NETWORK = 1
+    pub WNDN_MKDIR = 1
+    pub WNDN_RMDIR = 2
+    pub WNDN_MVDIR = 3
+    pub WN_NETWORK_CLASS = 1
+    pub WN_CREDENTIAL_CLASS = 2
+    pub WN_PRIMARY_AUTHENT_CLASS = 4
+    pub WN_SERVICE_CLASS = 8
+    pub WN_VALID_LOGON_ACCOUNT = 1
+    pub WN_NT_PASSWORD_CHANGED = 2
+    pub NOTIFY_PRE = 1
+    pub NOTIFY_POST = 2
+    pub WNPERMC_PERM = 1
+    pub WNPERMC_AUDIT = 2
+    pub WNPERMC_OWNER = 4
+    pub WNPERM_DLG_PERM = 0
+    pub WNPERM_DLG_AUDIT = 1
+    pub WNPERM_DLG_OWNER = 2
+}
+// left out, NETRESOURCEW: it holds an address, and a program has none to give: NPAddConnection4
+// left out, UTF-16 text: NPCancelConnection2, NPGetConnection, NPGetConnection3, NPGetConnectionPerformance, NPGetPersistentUseOptionsForConnection
+// left out, it is in several DLLs, davclnt.dll and ntlanman.dll: NPAddConnection, NPAddConnection3, NPCancelConnection, NPCloseEnum, NPFormatNetworkName, NPGetCaps, NPGetResourceInformation, NPGetResourceParent, NPGetUniversalName, NPGetUser
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): WNetSetLastErrorW

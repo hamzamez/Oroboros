@@ -1,0 +1,7 @@
+fn	CreatePrivateNamespaceW	dll=kernel32 x86=12	__declspec(dllimport) HANDLE __stdcall CreatePrivateNamespaceW(_In_opt_ LPSECURITY_ATTRIBUTES lpPrivateNamespaceAttributes, _In_ LPVOID lpBoundaryDescriptor, _In_ LPCWSTR lpAliasPrefix)
+fn	OpenPrivateNamespaceW	dll=kernel32 x86=8	__declspec(dllimport) HANDLE __stdcall OpenPrivateNamespaceW(_In_ LPVOID lpBoundaryDescriptor, _In_ LPCWSTR lpAliasPrefix)
+fn	ClosePrivateNamespace	dll=kernel32 x86=8	__declspec(dllimport) BOOLEAN __stdcall ClosePrivateNamespace(_In_ HANDLE Handle, _In_ ULONG Flags)
+fn	CreateBoundaryDescriptorW	dll=kernel32 x86=8	__declspec(dllimport) HANDLE __stdcall CreateBoundaryDescriptorW(_In_ LPCWSTR Name, _In_ ULONG Flags)
+fn	AddSIDToBoundaryDescriptor	dll=kernel32 x86=8	__declspec(dllimport) BOOL __stdcall AddSIDToBoundaryDescriptor(_Inout_ HANDLE *BoundaryDescriptor, _In_ PSID RequiredSid)
+fn	DeleteBoundaryDescriptor	dll=kernel32 x86=4	__declspec(dllimport) void __stdcall DeleteBoundaryDescriptor(_In_ HANDLE BoundaryDescriptor)
+const	PRIVATE_NAMESPACE_FLAG_DESTROY	1

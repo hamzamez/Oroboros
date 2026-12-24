@@ -1,0 +1,83 @@
+fn	InitializeSRWLock	dll=kernel32 x86=4	__declspec(dllimport) void __stdcall InitializeSRWLock(_Out_ PSRWLOCK SRWLock)
+fn	ReleaseSRWLockExclusive	dll=kernel32 x86=4	__declspec(dllimport) void __stdcall ReleaseSRWLockExclusive(_Inout_ PSRWLOCK SRWLock)
+fn	ReleaseSRWLockShared	dll=kernel32 x86=4	__declspec(dllimport) void __stdcall ReleaseSRWLockShared(_Inout_ PSRWLOCK SRWLock)
+fn	AcquireSRWLockExclusive	dll=kernel32 x86=4	__declspec(dllimport) void __stdcall AcquireSRWLockExclusive(_Inout_ PSRWLOCK SRWLock)
+fn	AcquireSRWLockShared	dll=kernel32 x86=4	__declspec(dllimport) void __stdcall AcquireSRWLockShared(_Inout_ PSRWLOCK SRWLock)
+fn	TryAcquireSRWLockExclusive	dll=kernel32 x86=4	__declspec(dllimport) BOOLEAN __stdcall TryAcquireSRWLockExclusive(_Inout_ PSRWLOCK SRWLock)
+fn	TryAcquireSRWLockShared	dll=kernel32 x86=4	__declspec(dllimport) BOOLEAN __stdcall TryAcquireSRWLockShared(_Inout_ PSRWLOCK SRWLock)
+fn	InitializeCriticalSection	dll=kernel32 x86=4	__declspec(dllimport) void __stdcall InitializeCriticalSection(_Out_ LPCRITICAL_SECTION lpCriticalSection)
+fn	EnterCriticalSection	dll=kernel32 x86=4	__declspec(dllimport) void __stdcall EnterCriticalSection(_Inout_ LPCRITICAL_SECTION lpCriticalSection)
+fn	LeaveCriticalSection	dll=kernel32 x86=4	__declspec(dllimport) void __stdcall LeaveCriticalSection(_Inout_ LPCRITICAL_SECTION lpCriticalSection)
+fn	InitializeCriticalSectionAndSpinCount	dll=kernel32 x86=8	__declspec(dllimport) _Must_inspect_result_ BOOL __stdcall InitializeCriticalSectionAndSpinCount(_Out_ LPCRITICAL_SECTION lpCriticalSection, _In_ DWORD dwSpinCount)
+fn	InitializeCriticalSectionEx	dll=kernel32 x86=12	__declspec(dllimport) BOOL __stdcall InitializeCriticalSectionEx(_Out_ LPCRITICAL_SECTION lpCriticalSection, _In_ DWORD dwSpinCount, _In_ DWORD Flags)
+fn	SetCriticalSectionSpinCount	dll=kernel32 x86=8	__declspec(dllimport) DWORD __stdcall SetCriticalSectionSpinCount(_Inout_ LPCRITICAL_SECTION lpCriticalSection, _In_ DWORD dwSpinCount)
+fn	TryEnterCriticalSection	dll=kernel32 x86=4	__declspec(dllimport) BOOL __stdcall TryEnterCriticalSection(_Inout_ LPCRITICAL_SECTION lpCriticalSection)
+fn	DeleteCriticalSection	dll=kernel32 x86=4	__declspec(dllimport) void __stdcall DeleteCriticalSection(_Inout_ LPCRITICAL_SECTION lpCriticalSection)
+fn	InitOnceInitialize	dll=kernel32 x86=4	__declspec(dllimport) void __stdcall InitOnceInitialize(_Out_ PINIT_ONCE InitOnce)
+fn	InitOnceExecuteOnce	dll=kernel32 x86=16	__declspec(dllimport) BOOL __stdcall InitOnceExecuteOnce(_Inout_ PINIT_ONCE InitOnce, _In_ PINIT_ONCE_FN InitFn, _Inout_opt_ PVOID Parameter, LPVOID *Context)
+fn	InitOnceBeginInitialize	dll=kernel32 x86=16	__declspec(dllimport) BOOL __stdcall InitOnceBeginInitialize(_Inout_ LPINIT_ONCE lpInitOnce, _In_ DWORD dwFlags, _Out_ PBOOL fPending, LPVOID *lpContext)
+fn	InitOnceComplete	dll=kernel32 x86=12	__declspec(dllimport) BOOL __stdcall InitOnceComplete(_Inout_ LPINIT_ONCE lpInitOnce, _In_ DWORD dwFlags, _In_opt_ LPVOID lpContext)
+fn	InitializeConditionVariable	dll=kernel32 x86=4	__declspec(dllimport) void __stdcall InitializeConditionVariable(_Out_ PCONDITION_VARIABLE ConditionVariable)
+fn	WakeConditionVariable	dll=kernel32 x86=4	__declspec(dllimport) void __stdcall WakeConditionVariable(_Inout_ PCONDITION_VARIABLE ConditionVariable)
+fn	WakeAllConditionVariable	dll=kernel32 x86=4	__declspec(dllimport) void __stdcall WakeAllConditionVariable(_Inout_ PCONDITION_VARIABLE ConditionVariable)
+fn	SleepConditionVariableCS	dll=kernel32 x86=12	__declspec(dllimport) BOOL __stdcall SleepConditionVariableCS(_Inout_ PCONDITION_VARIABLE ConditionVariable, _Inout_ PCRITICAL_SECTION CriticalSection, _In_ DWORD dwMilliseconds)
+fn	SleepConditionVariableSRW	dll=kernel32 x86=16	__declspec(dllimport) BOOL __stdcall SleepConditionVariableSRW(_Inout_ PCONDITION_VARIABLE ConditionVariable, _Inout_ PSRWLOCK SRWLock, _In_ DWORD dwMilliseconds, _In_ ULONG Flags)
+fn	SetEvent	dll=kernel32 x86=4	__declspec(dllimport) BOOL __stdcall SetEvent(_In_ HANDLE hEvent)
+fn	ResetEvent	dll=kernel32 x86=4	__declspec(dllimport) BOOL __stdcall ResetEvent(_In_ HANDLE hEvent)
+fn	ReleaseSemaphore	dll=kernel32 x86=12	__declspec(dllimport) BOOL __stdcall ReleaseSemaphore(_In_ HANDLE hSemaphore, _In_ LONG lReleaseCount, _Out_opt_ LPLONG lpPreviousCount)
+fn	ReleaseMutex	dll=kernel32 x86=4	__declspec(dllimport) BOOL __stdcall ReleaseMutex(_In_ HANDLE hMutex)
+fn	WaitForSingleObject	dll=kernel32 x86=8	__declspec(dllimport) DWORD __stdcall WaitForSingleObject(_In_ HANDLE hHandle, _In_ DWORD dwMilliseconds)
+fn	SleepEx	dll=kernel32 x86=8	__declspec(dllimport) DWORD __stdcall SleepEx(_In_ DWORD dwMilliseconds, _In_ BOOL bAlertable)
+fn	WaitForSingleObjectEx	dll=kernel32 x86=12	__declspec(dllimport) DWORD __stdcall WaitForSingleObjectEx(_In_ HANDLE hHandle, _In_ DWORD dwMilliseconds, _In_ BOOL bAlertable)
+fn	WaitForMultipleObjectsEx	dll=kernel32 x86=20	__declspec(dllimport) DWORD __stdcall WaitForMultipleObjectsEx(_In_ DWORD nCount, _In_reads_(nCount) const HANDLE *lpHandles, _In_ BOOL bWaitAll, _In_ DWORD dwMilliseconds, _In_ BOOL bAlertable)
+fn	CreateMutexA	dll=kernel32 x86=12	__declspec(dllimport) _Ret_maybenull_ HANDLE __stdcall CreateMutexA(_In_opt_ LPSECURITY_ATTRIBUTES lpMutexAttributes, _In_ BOOL bInitialOwner, _In_opt_ LPCSTR lpName)
+fn	CreateMutexW	dll=kernel32 x86=12	__declspec(dllimport) _Ret_maybenull_ HANDLE __stdcall CreateMutexW(_In_opt_ LPSECURITY_ATTRIBUTES lpMutexAttributes, _In_ BOOL bInitialOwner, _In_opt_ LPCWSTR lpName)
+fn	OpenMutexW	dll=kernel32 x86=12	__declspec(dllimport) _Ret_maybenull_ HANDLE __stdcall OpenMutexW(_In_ DWORD dwDesiredAccess, _In_ BOOL bInheritHandle, _In_ LPCWSTR lpName)
+fn	CreateEventA	dll=kernel32 x86=16	__declspec(dllimport) _Ret_maybenull_ HANDLE __stdcall CreateEventA(_In_opt_ LPSECURITY_ATTRIBUTES lpEventAttributes, _In_ BOOL bManualReset, _In_ BOOL bInitialState, _In_opt_ LPCSTR lpName)
+fn	CreateEventW	dll=kernel32 x86=16	__declspec(dllimport) _Ret_maybenull_ HANDLE __stdcall CreateEventW(_In_opt_ LPSECURITY_ATTRIBUTES lpEventAttributes, _In_ BOOL bManualReset, _In_ BOOL bInitialState, _In_opt_ LPCWSTR lpName)
+fn	OpenEventA	dll=kernel32 x86=12	__declspec(dllimport) _Ret_maybenull_ HANDLE __stdcall OpenEventA(_In_ DWORD dwDesiredAccess, _In_ BOOL bInheritHandle, _In_ LPCSTR lpName)
+fn	OpenEventW	dll=kernel32 x86=12	__declspec(dllimport) _Ret_maybenull_ HANDLE __stdcall OpenEventW(_In_ DWORD dwDesiredAccess, _In_ BOOL bInheritHandle, _In_ LPCWSTR lpName)
+fn	OpenSemaphoreW	dll=kernel32 x86=12	__declspec(dllimport) _Ret_maybenull_ HANDLE __stdcall OpenSemaphoreW(_In_ DWORD dwDesiredAccess, _In_ BOOL bInheritHandle, _In_ LPCWSTR lpName)
+fn	OpenWaitableTimerW	dll=kernel32 x86=12	__declspec(dllimport) _Ret_maybenull_ HANDLE __stdcall OpenWaitableTimerW(_In_ DWORD dwDesiredAccess, _In_ BOOL bInheritHandle, _In_ LPCWSTR lpTimerName)
+fn	SetWaitableTimerEx	dll=kernel32 x86=28	BOOL __stdcall SetWaitableTimerEx(_In_ HANDLE hTimer, _In_ const LARGE_INTEGER *lpDueTime, _In_ LONG lPeriod, _In_opt_ PTIMERAPCROUTINE pfnCompletionRoutine, _In_opt_ LPVOID lpArgToCompletionRoutine, _In_opt_ PREASON_CONTEXT WakeContext, _In_ ULONG TolerableDelay)
+fn	SetWaitableTimer	dll=kernel32 x86=24	__declspec(dllimport) BOOL __stdcall SetWaitableTimer(_In_ HANDLE hTimer, _In_ const LARGE_INTEGER *lpDueTime, _In_ LONG lPeriod, _In_opt_ PTIMERAPCROUTINE pfnCompletionRoutine, _In_opt_ LPVOID lpArgToCompletionRoutine, _In_ BOOL fResume)
+fn	CancelWaitableTimer	dll=kernel32 x86=4	__declspec(dllimport) BOOL __stdcall CancelWaitableTimer(_In_ HANDLE hTimer)
+fn	CreateMutexExA	dll=kernel32 x86=16	__declspec(dllimport) _Ret_maybenull_ HANDLE __stdcall CreateMutexExA(_In_opt_ LPSECURITY_ATTRIBUTES lpMutexAttributes, _In_opt_ LPCSTR lpName, _In_ DWORD dwFlags, _In_ DWORD dwDesiredAccess)
+fn	CreateMutexExW	dll=kernel32 x86=16	__declspec(dllimport) _Ret_maybenull_ HANDLE __stdcall CreateMutexExW(_In_opt_ LPSECURITY_ATTRIBUTES lpMutexAttributes, _In_opt_ LPCWSTR lpName, _In_ DWORD dwFlags, _In_ DWORD dwDesiredAccess)
+fn	CreateEventExA	dll=kernel32 x86=16	__declspec(dllimport) _Ret_maybenull_ HANDLE __stdcall CreateEventExA(_In_opt_ LPSECURITY_ATTRIBUTES lpEventAttributes, _In_opt_ LPCSTR lpName, _In_ DWORD dwFlags, _In_ DWORD dwDesiredAccess)
+fn	CreateEventExW	dll=kernel32 x86=16	__declspec(dllimport) _Ret_maybenull_ HANDLE __stdcall CreateEventExW(_In_opt_ LPSECURITY_ATTRIBUTES lpEventAttributes, _In_opt_ LPCWSTR lpName, _In_ DWORD dwFlags, _In_ DWORD dwDesiredAccess)
+fn	CreateSemaphoreExW	dll=kernel32 x86=24	__declspec(dllimport) _Ret_maybenull_ HANDLE __stdcall CreateSemaphoreExW(_In_opt_ LPSECURITY_ATTRIBUTES lpSemaphoreAttributes, _In_ LONG lInitialCount, _In_ LONG lMaximumCount, _In_opt_ LPCWSTR lpName, _Reserved_ DWORD dwFlags, _In_ DWORD dwDesiredAccess)
+fn	CreateWaitableTimerExW	dll=kernel32 x86=16	__declspec(dllimport) _Ret_maybenull_ HANDLE __stdcall CreateWaitableTimerExW(_In_opt_ LPSECURITY_ATTRIBUTES lpTimerAttributes, _In_opt_ LPCWSTR lpTimerName, _In_ DWORD dwFlags, _In_ DWORD dwDesiredAccess)
+fn	EnterSynchronizationBarrier	dll=kernel32 x86=8	BOOL __stdcall EnterSynchronizationBarrier(_Inout_ LPSYNCHRONIZATION_BARRIER lpBarrier, _In_ DWORD dwFlags)
+fn	InitializeSynchronizationBarrier	dll=kernel32 x86=12	BOOL __stdcall InitializeSynchronizationBarrier(_Out_ LPSYNCHRONIZATION_BARRIER lpBarrier, _In_ LONG lTotalThreads, _In_ LONG lSpinCount)
+fn	DeleteSynchronizationBarrier	dll=kernel32 x86=4	BOOL __stdcall DeleteSynchronizationBarrier(_Inout_ LPSYNCHRONIZATION_BARRIER lpBarrier)
+fn	Sleep	dll=kernel32 x86=4	__declspec(dllimport) void __stdcall Sleep(_In_ DWORD dwMilliseconds)
+fn	WaitOnAddress	dll=vertdll x86=16	BOOL __stdcall WaitOnAddress(_In_reads_bytes_(AddressSize) volatile void *Address, _In_reads_bytes_(AddressSize) PVOID CompareAddress, _In_ SIZE_T AddressSize, _In_opt_ DWORD dwMilliseconds)
+fn	WakeByAddressSingle	dll=vertdll x86=4	void __stdcall WakeByAddressSingle(_In_ PVOID Address)
+fn	WakeByAddressAll	dll=vertdll x86=4	void __stdcall WakeByAddressAll(_In_ PVOID Address)
+fn	SignalObjectAndWait	dll=kernel32 x86=16	__declspec(dllimport) DWORD __stdcall SignalObjectAndWait(_In_ HANDLE hObjectToSignal, _In_ HANDLE hObjectToWaitOn, _In_ DWORD dwMilliseconds, _In_ BOOL bAlertable)
+fn	WaitForMultipleObjects	dll=kernel32 x86=16	__declspec(dllimport) DWORD __stdcall WaitForMultipleObjects(_In_ DWORD nCount, _In_reads_(nCount) const HANDLE *lpHandles, _In_ BOOL bWaitAll, _In_ DWORD dwMilliseconds)
+fn	CreateSemaphoreW	dll=kernel32 x86=16	__declspec(dllimport) HANDLE __stdcall CreateSemaphoreW(_In_opt_ LPSECURITY_ATTRIBUTES lpSemaphoreAttributes, _In_ LONG lInitialCount, _In_ LONG lMaximumCount, _In_opt_ LPCWSTR lpName)
+fn	CreateWaitableTimerW	dll=kernel32 x86=12	__declspec(dllimport) _Ret_maybenull_ HANDLE __stdcall CreateWaitableTimerW(_In_opt_ LPSECURITY_ATTRIBUTES lpTimerAttributes, _In_ BOOL bManualReset, _In_opt_ LPCWSTR lpTimerName)
+type	SRWLOCK,PSRWLOCK		typedef RTL_SRWLOCK SRWLOCK, *PSRWLOCK
+type	PINIT_ONCE		typedef PRTL_RUN_ONCE PINIT_ONCE
+type	LPINIT_ONCE		typedef PRTL_RUN_ONCE LPINIT_ONCE
+type	PINIT_ONCE_FN		typedef BOOL(__stdcall *PINIT_ONCE_FN)(_Inout_ PINIT_ONCE InitOnce, _Inout_opt_ PVOID Parameter, PVOID *Context)
+type	CONDITION_VARIABLE,PCONDITION_VARIABLE		typedef RTL_CONDITION_VARIABLE CONDITION_VARIABLE, *PCONDITION_VARIABLE
+type	PTIMERAPCROUTINE		typedef void(__stdcall *PTIMERAPCROUTINE)(_In_opt_ LPVOID lpArgToCompletionRoutine, _In_ DWORD dwTimerLowValue, _In_ DWORD dwTimerHighValue)
+type	LPSYNCHRONIZATION_BARRIER		typedef PRTL_BARRIER LPSYNCHRONIZATION_BARRIER
+const	INIT_ONCE_CHECK_ONLY	1
+const	INIT_ONCE_ASYNC	2
+const	INIT_ONCE_INIT_FAILED	4
+const	INIT_ONCE_CTX_RESERVED_BITS	2
+const	CONDITION_VARIABLE_LOCKMODE_SHARED	1
+const	MUTEX_MODIFY_STATE	1
+const	MUTEX_ALL_ACCESS	2031617
+const	CREATE_MUTEX_INITIAL_OWNER	1
+const	CREATE_EVENT_MANUAL_RESET	1
+const	CREATE_EVENT_INITIAL_SET	2
+const	CREATE_WAITABLE_TIMER_MANUAL_RESET	1
+const	CREATE_WAITABLE_TIMER_HIGH_RESOLUTION	2
+const	SYNCHRONIZATION_BARRIER_FLAGS_SPIN_ONLY	1
+const	SYNCHRONIZATION_BARRIER_FLAGS_BLOCK_ONLY	2
+const	SYNCHRONIZATION_BARRIER_FLAGS_NO_DELETE	4

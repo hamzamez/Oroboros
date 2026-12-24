@@ -1,0 +1,32 @@
+fn	CimCreateImage	dll=cimfs x86=16	extern HRESULT __stdcall CimCreateImage(_In_ PCWSTR imageContainingPath, _In_opt_ PCWSTR existingImageName, _In_opt_ PCWSTR newImageName, _Out_ CIMFS_IMAGE_HANDLE *cimImageHandle)
+fn	CimCreateImage2	dll=cimfs x86=20	extern HRESULT __stdcall CimCreateImage2(_In_ PCWSTR imageContainingPath, _In_ CIM_CREATE_IMAGE_FLAGS createImageFlags, _In_opt_ PCWSTR existingImageName, _In_opt_ PCWSTR newImageName, _Out_ CIMFS_IMAGE_HANDLE *cimImageHandle)
+fn	CimCreateFile	dll=cimfs x86=16	extern HRESULT __stdcall CimCreateFile(_In_ CIMFS_IMAGE_HANDLE cimImageHandle, _In_ PCWSTR imageRelativePath, _In_ const CIMFS_FILE_METADATA *fileMetadata, _Out_ CIMFS_STREAM_HANDLE *cimStreamHandle)
+fn	CimCreateAlternateStream	dll=cimfs x86=20	extern HRESULT __stdcall CimCreateAlternateStream(_In_ CIMFS_IMAGE_HANDLE cimImageHandle, _In_ PCWSTR imageRelativePath, _In_ UINT64 streamSize, _Out_ CIMFS_STREAM_HANDLE *cimStreamHandle)
+fn	CimCreateHardLink	dll=cimfs x86=12	extern HRESULT __stdcall CimCreateHardLink(_In_ CIMFS_IMAGE_HANDLE cimImageHandle, _In_ PCWSTR imageRelativePath, _In_ PCWSTR existingImageRelativePath)
+fn	CimWriteStream	dll=cimfs x86=12	extern HRESULT __stdcall CimWriteStream(_In_ CIMFS_STREAM_HANDLE cimStreamHandle, _In_reads_bytes_(bufferSize) const void *buffer, _In_ UINT32 bufferSize)
+fn	CimCloseStream	dll=cimfs x86=4	extern void __stdcall CimCloseStream(_In_ CIMFS_STREAM_HANDLE cimStreamHandle)
+fn	CimDeletePath	dll=cimfs x86=8	extern HRESULT __stdcall CimDeletePath(_In_ CIMFS_IMAGE_HANDLE cimImageHandle, _In_ PCWSTR imageRelativePath)
+fn	CimCommitImage	dll=cimfs x86=4	extern HRESULT __stdcall CimCommitImage(_In_ CIMFS_IMAGE_HANDLE cimImageHandle)
+fn	CimCloseImage	dll=cimfs x86=4	extern void __stdcall CimCloseImage(_In_ CIMFS_IMAGE_HANDLE cimImageHandle)
+fn	CimMountImage	dll=cimfs x86=16	extern HRESULT __stdcall CimMountImage(_In_ PCWSTR imageContainingPath, _In_ PCWSTR imageName, _In_ CIM_MOUNT_IMAGE_FLAGS mountImageFlags, _In_ const GUID *volumeId)
+fn	CimDismountImage	dll=cimfs x86=4	extern HRESULT __stdcall CimDismountImage(_In_ const GUID *volumeId)
+fn	CimReadFile	dll=cimfs x86=36	extern HRESULT __stdcall CimReadFile(_In_ PCWSTR imagePath, _In_ PCWSTR filePath, _In_ UINT64 offset, _Out_ void *buffer, _In_ UINT64 bufferSize, _Out_ UINT64 *bytesRead, _Out_ UINT64 *bytesRemaining)
+fn	CimGetFileStatBasicInformation	dll=cimfs x86=12	extern HRESULT __stdcall CimGetFileStatBasicInformation(_In_ PCWSTR imagePath, _In_ PCWSTR filePath, _Out_ FILE_STAT_BASIC_INFORMATION *statInfo)
+fn	CimConvertBlockImage	dll=cimfs x86=12	extern HRESULT __stdcall CimConvertBlockImage(_In_ PCWSTR imageContainingPath, _In_ PCWSTR existingImageName, _In_ PCWSTR newImageContainingPath)
+type	struct CIMFS_IMAGE_HANDLE__		struct CIMFS_IMAGE_HANDLE__ { int unused; }
+type	CIMFS_IMAGE_HANDLE		typedef struct CIMFS_IMAGE_HANDLE__ *CIMFS_IMAGE_HANDLE
+type	struct CIMFS_STREAM_HANDLE__		struct CIMFS_STREAM_HANDLE__ { int unused; }
+type	CIMFS_STREAM_HANDLE		typedef struct CIMFS_STREAM_HANDLE__ *CIMFS_STREAM_HANDLE
+type	CIM_CREATE_IMAGE_FLAGS		typedef enum CIM_CREATE_IMAGE_FLAGS { CIM_CREATE_IMAGE_NONE = 0x00000000, CIM_CREATE_DO_NOT_EXPAND_PE_IMAGES = 0x00000001, CIM_CREATE_FIXED_SIZE_CHUNKS = 0x00000002, CIM_CREATE_IMAGE_BLOCK_CIM = 0x00000004, } CIM_CREATE_IMAGE_FLAGS
+type	CIM_MOUNT_IMAGE_FLAGS		typedef enum CIM_MOUNT_IMAGE_FLAGS { CIM_MOUNT_IMAGE_NONE = 0x00000000, CIM_MOUNT_CHILD_ONLY = 0x00000001, CIM_MOUNT_ENABLE_DAX = 0x00000002, CIM_MOUNT_CACHE_FILES = 0x00000004, CIM_MOUNT_CACHE_REGIONS = 0x00000008, CIM_MOUNT_BLOCK_CIM = 0x00000010, } CIM_MOUNT_IMAGE_FLAGS
+type	CIMFS_FILE_METADATA		typedef struct _CIMFS_FILE_METADATA { UINT32 Attributes; INT64 FileSize; LARGE_INTEGER CreationTime; LARGE_INTEGER LastWriteTime; LARGE_INTEGER ChangeTime; LARGE_INTEGER LastAccessTime; _Field_size_bytes_(SecurityDescriptorSize) const void *SecurityDescriptorBuffer; UINT32 SecurityDescriptorSize; _Field_size_bytes_(ReparseDataSize) const void *ReparseDataBuffer; UINT32 ReparseDataSize; _Field_size_bytes_(EaBufferSize) const void *EaBuffer; UINT32 EaBufferSize; } CIMFS_FILE_METADATA
+const	CIM_CREATE_IMAGE_NONE	0
+const	CIM_CREATE_DO_NOT_EXPAND_PE_IMAGES	1
+const	CIM_CREATE_FIXED_SIZE_CHUNKS	2
+const	CIM_CREATE_IMAGE_BLOCK_CIM	4
+const	CIM_MOUNT_IMAGE_NONE	0
+const	CIM_MOUNT_CHILD_ONLY	1
+const	CIM_MOUNT_ENABLE_DAX	2
+const	CIM_MOUNT_CACHE_FILES	4
+const	CIM_MOUNT_CACHE_REGIONS	8
+const	CIM_MOUNT_BLOCK_CIM	16

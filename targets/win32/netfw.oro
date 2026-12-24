@@ -1,0 +1,44 @@
+// netfw.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/netfw.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/netfw {
+    use windows/basetsd
+    use windows/minwindef
+    use windows/winnt
+    pub set INET_FIREWALL_AC_BINARIES = record { count ∈ minwindef.DWORD, binaries ∈ basetsd.ULONG_PTR }
+    repr INET_FIREWALL_AC_BINARIES c(count, binaries)
+    pub set INET_FIREWALL_AC_CAPABILITIES = record { count ∈ minwindef.DWORD, capabilities ∈ basetsd.ULONG_PTR }
+    repr INET_FIREWALL_AC_CAPABILITIES c(count, capabilities)
+    pub set INET_FIREWALL_APP_CONTAINER = record { appContainerSid ∈ basetsd.ULONG_PTR, userSid ∈ basetsd.ULONG_PTR, appContainerName ∈ basetsd.ULONG_PTR, displayName ∈ basetsd.ULONG_PTR, description ∈ basetsd.ULONG_PTR, capabilities ∈ INET_FIREWALL_AC_CAPABILITIES, binaries ∈ INET_FIREWALL_AC_BINARIES, workingDirectory ∈ basetsd.ULONG_PTR, packageFullName ∈ basetsd.ULONG_PTR }
+    repr INET_FIREWALL_APP_CONTAINER c(appContainerSid, userSid, appContainerName, displayName, description, capabilities, binaries, workingDirectory, packageFullName)
+    pub fn NetworkIsolationUnregisterForAppContainerChanges(registrationObject ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call NetworkIsolationUnregisterForAppContainerChanges stdcall lib "api-ms-win-net-isolation-l1-1-0" }
+    pub NETISO_GEID_FOR_WDAG = 1
+    pub NETISO_GEID_FOR_NEUTRAL_AWARE = 2
+    pub NETISO_FLAG_FORCE_COMPUTE_BINARIES = 1
+    pub NETISO_FLAG_MAX = 2
+    pub INET_FIREWALL_AC_NONE = 0
+    pub INET_FIREWALL_AC_PACKAGE_ID_ONLY = 1
+    pub INET_FIREWALL_AC_BINARY = 2
+    pub INET_FIREWALL_AC_MAX = 4
+    pub INET_FIREWALL_AC_CHANGE_INVALID = 0
+    pub INET_FIREWALL_AC_CHANGE_CREATE = 1
+    pub INET_FIREWALL_AC_CHANGE_DELETE = 2
+    pub INET_FIREWALL_AC_CHANGE_MAX = 3
+    pub NETISO_ERROR_TYPE_NONE = 0
+    pub NETISO_ERROR_TYPE_PRIVATE_NETWORK = 1
+    pub NETISO_ERROR_TYPE_INTERNET_CLIENT = 2
+    pub NETISO_ERROR_TYPE_INTERNET_CLIENT_SERVER = 3
+    pub NETISO_ERROR_TYPE_MAX = 4
+    pub FW_DYNAMIC_KEYWORD_ORIGIN_INVALID = 0
+    pub FW_DYNAMIC_KEYWORD_ORIGIN_LOCAL = 1
+    pub FW_DYNAMIC_KEYWORD_ORIGIN_MDM = 2
+    pub FW_DYNAMIC_KEYWORD_ADDRESS_FLAGS_AUTO_RESOLVE = 1
+    pub FW_DYNAMIC_KEYWORD_ADDRESS_ENUM_FLAGS_AUTO_RESOLVE = 1
+    pub FW_DYNAMIC_KEYWORD_ADDRESS_ENUM_FLAGS_NON_AUTO_RESOLVE = 2
+    pub FW_DYNAMIC_KEYWORD_ADDRESS_ENUM_FLAGS_ALL = 3
+}
+// left out, INET_FIREWALL_APP_CONTAINER: it holds an address, and a program has none to give: NetworkIsolationFreeAppContainers
+// left out, UTF-16 text: NetworkIsolationDiagnoseConnectFailureAndGetInfo
+// left out, a pointer whose direction the header does not say: NetworkIsolationEnumAppContainers, NetworkIsolationGetAppContainerConfig
+// left out, a table of SID_AND_ATTRIBUTES, and a C table here is of bytes: NetworkIsolationSetAppContainerConfig
+// left out, an address, PSID: NetworkIsolationSetupAppContainerBinaries
+// left out, it is given a function, and SAL does not say until when the host calls it: NetworkIsolationRegisterForAppContainerChanges

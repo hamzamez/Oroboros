@@ -1,0 +1,267 @@
+fn	InitializeClusterHealthFault	dll=resutils x86=4	DWORD InitializeClusterHealthFault(_Inout_ CLUSTER_HEALTH_FAULT *clusterHealthFault)
+fn	InitializeClusterHealthFaultArray	dll=resutils x86=4	DWORD InitializeClusterHealthFaultArray(_Inout_ CLUSTER_HEALTH_FAULT_ARRAY *clusterHealthFaultArray)
+fn	FreeClusterHealthFault	dll=resutils x86=4	DWORD FreeClusterHealthFault(_Inout_ CLUSTER_HEALTH_FAULT *clusterHealthFault)
+fn	FreeClusterHealthFaultArray	dll=resutils x86=4	DWORD FreeClusterHealthFaultArray(_Inout_ CLUSTER_HEALTH_FAULT_ARRAY *clusterHealthFaultArray)
+fn	ClusGetClusterHealthFaults	dll=resutils x86=12	DWORD __stdcall ClusGetClusterHealthFaults(_In_ HCLUSTER hCluster, _Out_ CLUSTER_HEALTH_FAULT_ARRAY *objects, _In_ DWORD flags)
+fn	ClusRemoveClusterHealthFault	dll=resutils x86=12	DWORD __stdcall ClusRemoveClusterHealthFault(_In_ HCLUSTER hCluster, _In_ LPCWSTR id, _In_ DWORD flags)
+fn	ClusAddClusterHealthFault	dll=resutils x86=12	DWORD __stdcall ClusAddClusterHealthFault(_In_ HCLUSTER hCluster, _In_ CLUSTER_HEALTH_FAULT *failure, _In_ DWORD)
+fn	ResUtilStartResourceService	dll=resutils x86=8	DWORD __stdcall ResUtilStartResourceService(LPCWSTR pszServiceName, LPSC_HANDLE phServiceHandle)
+fn	ResUtilVerifyResourceService	dll=resutils x86=4	DWORD __stdcall ResUtilVerifyResourceService(LPCWSTR pszServiceName)
+fn	ResUtilStopResourceService	dll=resutils x86=4	DWORD __stdcall ResUtilStopResourceService(LPCWSTR pszServiceName)
+fn	ResUtilVerifyService	dll=resutils x86=4	DWORD __stdcall ResUtilVerifyService(SC_HANDLE hServiceHandle)
+fn	ResUtilStopService	dll=resutils x86=4	DWORD __stdcall ResUtilStopService(SC_HANDLE hServiceHandle)
+fn	ResUtilCreateDirectoryTree	dll=resutils x86=4	DWORD __stdcall ResUtilCreateDirectoryTree(LPCWSTR pszPath)
+fn	ResUtilIsPathValid	dll=resutils x86=4	BOOL __stdcall ResUtilIsPathValid(LPCWSTR pszPath)
+fn	ResUtilEnumProperties	dll=resutils x86=20	DWORD __stdcall ResUtilEnumProperties(_In_ const PRESUTIL_PROPERTY_ITEM pPropertyTable, _Out_writes_bytes_to_(cbOutPropertiesSize, *pcbBytesReturned) LPWSTR pszOutProperties, _In_ DWORD cbOutPropertiesSize, _Out_ LPDWORD pcbBytesReturned, _Out_ LPDWORD pcbRequired)
+fn	ResUtilEnumPrivateProperties	dll=resutils x86=20	DWORD __stdcall ResUtilEnumPrivateProperties(_In_ HKEY hkeyClusterKey, _Out_writes_bytes_to_(cbOutPropertiesSize, *pcbBytesReturned) LPWSTR pszOutProperties, _In_ DWORD cbOutPropertiesSize, _Out_ LPDWORD pcbBytesReturned, _Out_ LPDWORD pcbRequired)
+fn	ResUtilGetProperties	dll=resutils x86=24	DWORD __stdcall ResUtilGetProperties(_In_ HKEY hkeyClusterKey, _In_ const PRESUTIL_PROPERTY_ITEM pPropertyTable, _Out_writes_bytes_to_(cbOutPropertyListSize, *pcbBytesReturned) PVOID pOutPropertyList, _In_ DWORD cbOutPropertyListSize, _Out_ LPDWORD pcbBytesReturned, _Out_ LPDWORD pcbRequired)
+fn	ResUtilGetAllProperties	dll=resutils x86=24	DWORD __stdcall ResUtilGetAllProperties(_In_ HKEY hkeyClusterKey, _In_ const PRESUTIL_PROPERTY_ITEM pPropertyTable, _Out_writes_bytes_to_(cbOutPropertyListSize, *pcbBytesReturned) PVOID pOutPropertyList, _In_ DWORD cbOutPropertyListSize, _Out_ LPDWORD pcbBytesReturned, _Out_ LPDWORD pcbRequired)
+fn	ResUtilGetPrivateProperties	dll=resutils x86=20	DWORD __stdcall ResUtilGetPrivateProperties(_In_ HKEY hkeyClusterKey, _Out_writes_bytes_to_(cbOutPropertyListSize, *pcbBytesReturned) PVOID pOutPropertyList, _In_ DWORD cbOutPropertyListSize, _Out_ LPDWORD pcbBytesReturned, _Out_ LPDWORD pcbRequired)
+fn	ResUtilGetPropertySize	dll=resutils x86=16	DWORD __stdcall ResUtilGetPropertySize(HKEY hkeyClusterKey, const PRESUTIL_PROPERTY_ITEM pPropertyTableItem, LPDWORD pcbOutPropertyListSize, LPDWORD pnPropertyCount)
+fn	ResUtilGetProperty	dll=resutils x86=16	_Success_(return == 0L) DWORD __stdcall ResUtilGetProperty(_In_ HKEY hkeyClusterKey, _In_ const PRESUTIL_PROPERTY_ITEM pPropertyTableItem, _Inout_ PVOID *pOutPropertyItem, _Inout_ LPDWORD pcbOutPropertyItemSize)
+fn	ResUtilVerifyPropertyTable	dll=resutils x86=24	DWORD __stdcall ResUtilVerifyPropertyTable(_In_ const PRESUTIL_PROPERTY_ITEM pPropertyTable, _Reserved_ PVOID Reserved, _In_ BOOL bAllowUnknownProperties, _In_reads_bytes_(cbInPropertyListSize) const PVOID pInPropertyList, _In_ DWORD cbInPropertyListSize, _Out_opt_ LPBYTE pOutParams)
+fn	ResUtilSetPropertyTable	dll=resutils x86=28	DWORD __stdcall ResUtilSetPropertyTable(_In_ HKEY hkeyClusterKey, _In_ const PRESUTIL_PROPERTY_ITEM pPropertyTable, _Reserved_ PVOID Reserved, _In_ BOOL bAllowUnknownProperties, _In_reads_bytes_(cbInPropertyListSize) const PVOID pInPropertyList, _In_ DWORD cbInPropertyListSize, _Out_opt_ LPBYTE pOutParams)
+fn	ResUtilSetPropertyTableEx	dll=resutils x86=32	DWORD __stdcall ResUtilSetPropertyTableEx(HKEY hkeyClusterKey, const PRESUTIL_PROPERTY_ITEM pPropertyTable, PVOID Reserved, BOOL bAllowUnknownProperties, const PVOID pInPropertyList, DWORD cbInPropertyListSize, BOOL bForceWrite, LPBYTE pOutParams)
+fn	ResUtilSetPropertyParameterBlock	dll=resutils x86=28	DWORD __stdcall ResUtilSetPropertyParameterBlock(HKEY hkeyClusterKey, const PRESUTIL_PROPERTY_ITEM pPropertyTable, PVOID Reserved, const LPBYTE pInParams, const PVOID pInPropertyList, DWORD cbInPropertyListSize, LPBYTE pOutParams)
+fn	ResUtilSetPropertyParameterBlockEx	dll=resutils x86=32	DWORD __stdcall ResUtilSetPropertyParameterBlockEx(HKEY hkeyClusterKey, const PRESUTIL_PROPERTY_ITEM pPropertyTable, PVOID Reserved, const LPBYTE pInParams, const PVOID pInPropertyList, DWORD cbInPropertyListSize, BOOL bForceWrite, LPBYTE pOutParams)
+fn	ResUtilSetUnknownProperties	dll=resutils x86=16	DWORD __stdcall ResUtilSetUnknownProperties(_In_ HKEY hkeyClusterKey, _In_ const PRESUTIL_PROPERTY_ITEM pPropertyTable, _In_reads_bytes_(cbInPropertyListSize) const PVOID pInPropertyList, _In_ DWORD cbInPropertyListSize)
+fn	ResUtilGetPropertiesToParameterBlock	dll=resutils x86=20	DWORD __stdcall ResUtilGetPropertiesToParameterBlock(_In_ HKEY hkeyClusterKey, _In_ const PRESUTIL_PROPERTY_ITEM pPropertyTable, _Inout_ LPBYTE pOutParams, _In_ BOOL bCheckForRequiredProperties, LPWSTR *pszNameOfPropInError)
+fn	ResUtilPropertyListFromParameterBlock	dll=resutils x86=24	DWORD __stdcall ResUtilPropertyListFromParameterBlock(_In_ const PRESUTIL_PROPERTY_ITEM pPropertyTable, _Out_writes_bytes_to_opt_(*pcbOutPropertyListSize, *pcbBytesReturned) PVOID pOutPropertyList, _Inout_ LPDWORD pcbOutPropertyListSize, _In_ const LPBYTE pInParams, _Out_ LPDWORD pcbBytesReturned, _Out_ LPDWORD pcbRequired)
+fn	ResUtilDupParameterBlock	dll=resutils x86=12	DWORD __stdcall ResUtilDupParameterBlock(LPBYTE pOutParams, const LPBYTE pInParams, const PRESUTIL_PROPERTY_ITEM pPropertyTable)
+fn	ResUtilFreeParameterBlock	dll=resutils x86=12	void __stdcall ResUtilFreeParameterBlock(LPBYTE pOutParams, const LPBYTE pInParams, const PRESUTIL_PROPERTY_ITEM pPropertyTable)
+fn	ResUtilAddUnknownProperties	dll=resutils x86=24	DWORD __stdcall ResUtilAddUnknownProperties(HKEY hkeyClusterKey, const PRESUTIL_PROPERTY_ITEM pPropertyTable, PVOID pOutPropertyList, DWORD pcbOutPropertyListSize, LPDWORD pcbBytesReturned, LPDWORD pcbRequired)
+fn	ResUtilSetPrivatePropertyList	dll=resutils x86=12	DWORD __stdcall ResUtilSetPrivatePropertyList(_In_ HKEY hkeyClusterKey, _In_reads_bytes_(cbInPropertyListSize) const PVOID pInPropertyList, _In_ DWORD cbInPropertyListSize)
+fn	ResUtilVerifyPrivatePropertyList	dll=resutils x86=8	DWORD __stdcall ResUtilVerifyPrivatePropertyList(_In_reads_bytes_(cbInPropertyListSize) const PVOID pInPropertyList, _In_ DWORD cbInPropertyListSize)
+fn	ResUtilDupString	dll=resutils x86=4	PWSTR __stdcall ResUtilDupString(LPCWSTR pszInString)
+fn	ResUtilGetBinaryValue	dll=resutils x86=16	DWORD __stdcall ResUtilGetBinaryValue(_In_ HKEY hkeyClusterKey, _In_ LPCWSTR pszValueName, LPBYTE *ppbOutValue, _Out_ LPDWORD pcbOutValueSize)
+fn	ResUtilGetSzValue	dll=resutils x86=8	LPWSTR __stdcall ResUtilGetSzValue(HKEY hkeyClusterKey, LPCWSTR pszValueName)
+fn	ResUtilGetDwordValue	dll=resutils x86=16	DWORD __stdcall ResUtilGetDwordValue(_In_ HKEY hkeyClusterKey, _In_ LPCWSTR pszValueName, _Out_ LPDWORD pdwOutValue, _In_ DWORD dwDefaultValue)
+fn	ResUtilGetQwordValue	dll=resutils x86=20	DWORD __stdcall ResUtilGetQwordValue(_In_ HKEY hkeyClusterKey, _In_ LPCWSTR pszValueName, _Out_ PULONGLONG pqwOutValue, _In_ ULONGLONG qwDefaultValue)
+fn	ResUtilSetBinaryValue	dll=resutils x86=24	DWORD __stdcall ResUtilSetBinaryValue(_In_ HKEY hkeyClusterKey, _In_ LPCWSTR pszValueName, _In_reads_bytes_(cbNewValueSize) const LPBYTE pbNewValue, _In_ DWORD cbNewValueSize, _Inout_opt_ LPBYTE *ppbOutValue, _Inout_ LPDWORD pcbOutValueSize)
+fn	ResUtilSetSzValue	dll=resutils x86=16	DWORD __stdcall ResUtilSetSzValue(_In_ HKEY hkeyClusterKey, _In_ LPCWSTR pszValueName, _In_ LPCWSTR pszNewValue, _Inout_opt_ LPWSTR *ppszOutString)
+fn	ResUtilSetExpandSzValue	dll=resutils x86=16	DWORD __stdcall ResUtilSetExpandSzValue(_In_ HKEY hkeyClusterKey, _In_ LPCWSTR pszValueName, _In_ LPCWSTR pszNewValue, _Inout_opt_ LPWSTR *ppszOutString)
+fn	ResUtilSetMultiSzValue	dll=resutils x86=24	DWORD __stdcall ResUtilSetMultiSzValue(_In_ HKEY hkeyClusterKey, _In_ LPCWSTR pszValueName, _In_reads_bytes_(cbNewValueSize) LPCWSTR pszNewValue, _In_ DWORD cbNewValueSize, LPWSTR *ppszOutValue, _Inout_opt_ LPDWORD pcbOutValueSize)
+fn	ResUtilSetDwordValue	dll=resutils x86=16	DWORD __stdcall ResUtilSetDwordValue(HKEY hkeyClusterKey, LPCWSTR pszValueName, DWORD dwNewValue, LPDWORD pdwOutValue)
+fn	ResUtilSetQwordValue	dll=resutils x86=20	DWORD __stdcall ResUtilSetQwordValue(_In_ HKEY hkeyClusterKey, _In_ LPCWSTR pszValueName, _In_ ULONGLONG qwNewValue, _Inout_opt_ PULONGLONG pqwOutValue)
+fn	ResUtilSetValueEx	dll=resutils x86=24	DWORD __stdcall ResUtilSetValueEx(_In_ HKEY hkeyClusterKey, _In_ LPCWSTR valueName, _In_ DWORD valueType, _In_reads_bytes_(valueSize) const LPBYTE valueData, _In_ DWORD valueSize, _In_ DWORD flags)
+fn	ResUtilGetBinaryProperty	dll=resutils x86=28	DWORD __stdcall ResUtilGetBinaryProperty(LPBYTE *ppbOutValue, _Out_ LPDWORD pcbOutValueSize, _In_ const PCLUSPROP_BINARY pValueStruct, _In_reads_bytes_opt_(cbOldValueSize) const LPBYTE pbOldValue, _In_ DWORD cbOldValueSize, _Inout_ LPBYTE *ppPropertyList, _Inout_ LPDWORD pcbPropertyListSize)
+fn	ResUtilGetSzProperty	dll=resutils x86=20	DWORD __stdcall ResUtilGetSzProperty(LPWSTR *ppszOutValue, _In_ const PCLUSPROP_SZ pValueStruct, _In_opt_ LPCWSTR pszOldValue, _Inout_ LPBYTE *ppPropertyList, _Inout_ LPDWORD pcbPropertyListSize)
+fn	ResUtilGetMultiSzProperty	dll=resutils x86=28	DWORD __stdcall ResUtilGetMultiSzProperty(LPWSTR *ppszOutValue, _Out_ LPDWORD pcbOutValueSize, _In_ const PCLUSPROP_SZ pValueStruct, _In_reads_bytes_opt_(cbOldValueSize) LPCWSTR pszOldValue, _In_ DWORD cbOldValueSize, _Inout_ LPBYTE *ppPropertyList, _Inout_ LPDWORD pcbPropertyListSize)
+fn	ResUtilGetDwordProperty	dll=resutils x86=28	DWORD __stdcall ResUtilGetDwordProperty(LPDWORD pdwOutValue, const PCLUSPROP_DWORD pValueStruct, DWORD dwOldValue, DWORD dwMinimum, DWORD dwMaximum, LPBYTE *ppPropertyList, LPDWORD pcbPropertyListSize)
+fn	ResUtilGetLongProperty	dll=resutils x86=28	DWORD __stdcall ResUtilGetLongProperty(LPLONG plOutValue, const PCLUSPROP_LONG pValueStruct, LONG lOldValue, LONG lMinimum, LONG lMaximum, LPBYTE *ppPropertyList, LPDWORD pcbPropertyListSize)
+fn	ResUtilGetFileTimeProperty	dll=resutils x86=40	DWORD __stdcall ResUtilGetFileTimeProperty(LPFILETIME pftOutValue, const PCLUSPROP_FILETIME pValueStruct, FILETIME ftOldValue, FILETIME ftMinimum, FILETIME ftMaximum, LPBYTE *ppPropertyList, LPDWORD pcbPropertyListSize)
+fn	ResUtilGetEnvironmentWithNetName	dll=resutils x86=4	LPVOID __stdcall ResUtilGetEnvironmentWithNetName(_In_ HRESOURCE hResource)
+fn	ResUtilFreeEnvironment	dll=resutils x86=4	DWORD __stdcall ResUtilFreeEnvironment(LPVOID lpEnvironment)
+fn	ResUtilExpandEnvironmentStrings	dll=resutils x86=4	LPWSTR __stdcall ResUtilExpandEnvironmentStrings(LPCWSTR pszSrc)
+fn	ResUtilSetResourceServiceEnvironment	dll=resutils x86=16	DWORD __stdcall ResUtilSetResourceServiceEnvironment(LPCWSTR pszServiceName, HRESOURCE hResource, PLOG_EVENT_ROUTINE pfnLogEvent, RESOURCE_HANDLE hResourceHandle)
+fn	ResUtilRemoveResourceServiceEnvironment	dll=resutils x86=12	DWORD __stdcall ResUtilRemoveResourceServiceEnvironment(LPCWSTR pszServiceName, PLOG_EVENT_ROUTINE pfnLogEvent, RESOURCE_HANDLE hResourceHandle)
+fn	ResUtilSetResourceServiceStartParameters	dll=resutils x86=20	DWORD __stdcall ResUtilSetResourceServiceStartParameters(LPCWSTR pszServiceName, SC_HANDLE schSCMHandle, LPSC_HANDLE phService, PLOG_EVENT_ROUTINE pfnLogEvent, RESOURCE_HANDLE hResourceHandle)
+fn	ResUtilFindSzProperty	dll=resutils x86=16	DWORD __stdcall ResUtilFindSzProperty(_In_reads_bytes_(cbPropertyListSize) const PVOID pPropertyList, _In_ DWORD cbPropertyListSize, _In_ LPCWSTR pszPropertyName, LPWSTR *pszPropertyValue)
+fn	ResUtilFindExpandSzProperty	dll=resutils x86=16	DWORD __stdcall ResUtilFindExpandSzProperty(_In_reads_bytes_(cbPropertyListSize) const PVOID pPropertyList, _In_ DWORD cbPropertyListSize, _In_ LPCWSTR pszPropertyName, LPWSTR *pszPropertyValue)
+fn	ResUtilFindExpandedSzProperty	dll=resutils x86=16	DWORD __stdcall ResUtilFindExpandedSzProperty(_In_reads_bytes_(cbPropertyListSize) const PVOID pPropertyList, _In_ DWORD cbPropertyListSize, _In_ LPCWSTR pszPropertyName, LPWSTR *pszPropertyValue)
+fn	ResUtilFindDwordProperty	dll=resutils x86=16	DWORD __stdcall ResUtilFindDwordProperty(_In_reads_bytes_(cbPropertyListSize) const PVOID pPropertyList, _In_ DWORD cbPropertyListSize, _In_ LPCWSTR pszPropertyName, _Out_ LPDWORD pdwPropertyValue)
+fn	ResUtilFindBinaryProperty	dll=resutils x86=20	DWORD __stdcall ResUtilFindBinaryProperty(_In_reads_bytes_(cbPropertyListSize) const PVOID pPropertyList, _In_ DWORD cbPropertyListSize, _In_ LPCWSTR pszPropertyName, LPBYTE *pbPropertyValue, _Out_opt_ LPDWORD pcbPropertyValueSize)
+fn	ResUtilFindMultiSzProperty	dll=resutils x86=20	DWORD __stdcall ResUtilFindMultiSzProperty(_In_reads_bytes_(cbPropertyListSize) const PVOID pPropertyList, _In_ DWORD cbPropertyListSize, _In_ LPCWSTR pszPropertyName, LPWSTR *pszPropertyValue, _Out_ LPDWORD pcbPropertyValueSize)
+fn	ResUtilFindLongProperty	dll=resutils x86=16	DWORD __stdcall ResUtilFindLongProperty(_In_reads_bytes_(cbPropertyListSize) const PVOID pPropertyList, _In_ DWORD cbPropertyListSize, _In_ LPCWSTR pszPropertyName, _Out_ LPLONG plPropertyValue)
+fn	ResUtilFindULargeIntegerProperty	dll=resutils x86=16	DWORD __stdcall ResUtilFindULargeIntegerProperty(_In_reads_bytes_(cbPropertyListSize) const PVOID pPropertyList, _In_ DWORD cbPropertyListSize, _In_ LPCWSTR pszPropertyName, _Out_ ULONGLONG *plPropertyValue)
+fn	ResUtilFindFileTimeProperty	dll=resutils x86=16	DWORD __stdcall ResUtilFindFileTimeProperty(_In_reads_bytes_(cbPropertyListSize) const PVOID pPropertyList, _In_ DWORD cbPropertyListSize, _In_ LPCWSTR pszPropertyName, _Out_ LPFILETIME pftPropertyValue)
+fn	ClusWorkerCreate	dll=resutils x86=12	DWORD __stdcall ClusWorkerCreate(PCLUS_WORKER lpWorker, PWORKER_START_ROUTINE lpStartAddress, PVOID lpParameter)
+fn	ClusWorkerCheckTerminate	dll=resutils x86=4	BOOL __stdcall ClusWorkerCheckTerminate(PCLUS_WORKER lpWorker)
+fn	ClusWorkerTerminate	dll=resutils x86=4	void __stdcall ClusWorkerTerminate(_In_ PCLUS_WORKER lpWorker)
+fn	ClusWorkerTerminateEx	dll=resutils x86=12	DWORD __stdcall ClusWorkerTerminateEx(_Inout_ PCLUS_WORKER ClusWorker, _In_ DWORD TimeoutInMilliseconds, _In_ BOOL WaitOnly)
+fn	ClusWorkersTerminate	dll=resutils x86=16	DWORD ClusWorkersTerminate(_Inout_updates_(ClusWorkersCount) PCLUS_WORKER *ClusWorkers, _In_ size_t const ClusWorkersCount, _In_ DWORD TimeoutInMilliseconds, _In_ BOOL WaitOnly)
+fn	ResUtilResourcesEqual	dll=resutils x86=8	BOOL __stdcall ResUtilResourcesEqual(HRESOURCE hSelf, HRESOURCE hResource)
+fn	ResUtilResourceTypesEqual	dll=resutils x86=8	BOOL __stdcall ResUtilResourceTypesEqual(LPCWSTR lpszResourceTypeName, HRESOURCE hResource)
+fn	ResUtilIsResourceClassEqual	dll=resutils x86=8	BOOL __stdcall ResUtilIsResourceClassEqual(PCLUS_RESOURCE_CLASS_INFO prci, HRESOURCE hResource)
+fn	ResUtilEnumResources	dll=resutils x86=16	DWORD __stdcall ResUtilEnumResources(HRESOURCE hSelf, LPCWSTR lpszResTypeName, LPRESOURCE_CALLBACK pResCallBack, PVOID pParameter)
+fn	ResUtilEnumResourcesEx	dll=resutils x86=20	DWORD __stdcall ResUtilEnumResourcesEx(HCLUSTER hCluster, HRESOURCE hSelf, LPCWSTR lpszResTypeName, LPRESOURCE_CALLBACK_EX pResCallBack, PVOID pParameter)
+fn	ResUtilGetResourceDependency	dll=resutils x86=8	HRESOURCE __stdcall ResUtilGetResourceDependency(HANDLE hSelf, LPCWSTR lpszResourceType)
+fn	ResUtilGetResourceDependencyByName	dll=resutils x86=16	HRESOURCE __stdcall ResUtilGetResourceDependencyByName(HCLUSTER hCluster, HANDLE hSelf, LPCWSTR lpszResourceType, BOOL bRecurse)
+fn	ResUtilGetResourceDependencyByClass	dll=resutils x86=16	HRESOURCE __stdcall ResUtilGetResourceDependencyByClass(HCLUSTER hCluster, HANDLE hSelf, PCLUS_RESOURCE_CLASS_INFO prci, BOOL bRecurse)
+fn	ResUtilGetResourceNameDependency	dll=resutils x86=8	HRESOURCE __stdcall ResUtilGetResourceNameDependency(LPCWSTR lpszResourceName, LPCWSTR lpszResourceType)
+fn	ResUtilGetResourceDependentIPAddressProps	dll=resutils x86=28	_Success_(return == 0L) DWORD __stdcall ResUtilGetResourceDependentIPAddressProps(_In_ HRESOURCE hResource, _Out_writes_to_(*pcchAddress, *pcchAddress) LPWSTR pszAddress, _Inout_ DWORD *pcchAddress, _Out_writes_to_(*pcchSubnetMask, *pcchSubnetMask) LPWSTR pszSubnetMask, _Inout_ DWORD *pcchSubnetMask, _Out_writes_to_(*pcchNetwork, *pcchNetwork) LPWSTR pszNetwork, _Inout_ DWORD *pcchNetwork)
+fn	ResUtilFindDependentDiskResourceDriveLetter	dll=resutils x86=16	_Success_(return == 0L) DWORD __stdcall ResUtilFindDependentDiskResourceDriveLetter(_In_ HCLUSTER hCluster, _In_ HRESOURCE hResource, _Out_writes_to_(*pcchDriveLetter, *pcchDriveLetter) LPWSTR pszDriveLetter, _Inout_ DWORD *pcchDriveLetter)
+fn	ResUtilTerminateServiceProcessFromResDll	dll=resutils x86=20	DWORD __stdcall ResUtilTerminateServiceProcessFromResDll(_In_ DWORD dwServicePid, _In_ BOOL bOffline, _Out_ PDWORD pdwResourceState, _In_ PLOG_EVENT_ROUTINE pfnLogEvent, _In_ RESOURCE_HANDLE hResourceHandle)
+fn	ResUtilGetPropertyFormats	dll=resutils x86=20	DWORD __stdcall ResUtilGetPropertyFormats(_In_ const PRESUTIL_PROPERTY_ITEM pPropertyTable, _Out_writes_bytes_to_(cbPropertyFormatListSize, *pcbBytesReturned) PVOID pOutPropertyFormatList, _In_ DWORD cbPropertyFormatListSize, _Out_ LPDWORD pcbBytesReturned, _Out_ LPDWORD pcbRequired)
+fn	ResUtilGetCoreClusterResources	dll=resutils x86=16	DWORD __stdcall ResUtilGetCoreClusterResources(_In_ HCLUSTER hCluster, _Out_ HRESOURCE *phClusterNameResource, _Out_ HRESOURCE *phClusterIPAddressResource, _Out_ HRESOURCE *phClusterQuorumResource)
+fn	ResUtilGetResourceName	dll=resutils x86=12	DWORD __stdcall ResUtilGetResourceName(_In_ HRESOURCE hResource, _Out_writes_to_(*pcchResourceNameInOut, *pcchResourceNameInOut) PWSTR pszResourceName, _Inout_ DWORD *pcchResourceNameInOut)
+fn	ResUtilGetClusterRoleState	dll=resutils x86=8	_Success_(return >= 0) CLUSTER_ROLE_STATE __stdcall ResUtilGetClusterRoleState(_In_ HCLUSTER hCluster, _In_ CLUSTER_ROLE eClusterRole)
+fn	ClusterIsPathOnSharedVolume	dll=resutils x86=4	BOOL __stdcall ClusterIsPathOnSharedVolume(_In_ LPCWSTR lpszPathName)
+fn	ClusterGetVolumePathName	dll=resutils x86=12	BOOL __stdcall ClusterGetVolumePathName(_In_ LPCWSTR lpszFileName, _Out_ LPWSTR lpszVolumePathName, _In_ DWORD cchBufferLength)
+fn	ClusterGetVolumeNameForVolumeMountPoint	dll=resutils x86=12	BOOL __stdcall ClusterGetVolumeNameForVolumeMountPoint(_In_ LPCWSTR lpszVolumeMountPoint, _Out_ LPWSTR lpszVolumeName, _In_ DWORD cchBufferLength)
+fn	ClusterPrepareSharedVolumeForBackup	dll=resutils x86=20	DWORD __stdcall ClusterPrepareSharedVolumeForBackup(_In_ LPCWSTR lpszFileName, _Out_ LPWSTR lpszVolumePathName, _Inout_ LPDWORD lpcchVolumePathName, _Out_ LPWSTR lpszVolumeName, _Inout_ LPDWORD lpcchVolumeName)
+fn	ClusterClearBackupStateForSharedVolume	dll=resutils x86=4	DWORD __stdcall ClusterClearBackupStateForSharedVolume(_In_ LPCWSTR lpszVolumePathName)
+fn	ResUtilSetResourceServiceStartParametersEx	dll=resutils x86=24	DWORD __stdcall ResUtilSetResourceServiceStartParametersEx(LPCWSTR pszServiceName, SC_HANDLE schSCMHandle, LPSC_HANDLE phService, DWORD dwDesiredAccess, PLOG_EVENT_ROUTINE pfnLogEvent, RESOURCE_HANDLE hResourceHandle)
+fn	ResUtilEnumResourcesEx2	dll=resutils x86=24	DWORD __stdcall ResUtilEnumResourcesEx2(HCLUSTER hCluster, HRESOURCE hSelf, LPCWSTR lpszResTypeName, LPRESOURCE_CALLBACK_EX pResCallBack, PVOID pParameter, DWORD dwDesiredAccess)
+fn	ResUtilGetResourceDependencyEx	dll=resutils x86=12	HRESOURCE __stdcall ResUtilGetResourceDependencyEx(HANDLE hSelf, LPCWSTR lpszResourceType, DWORD dwDesiredAccess)
+fn	ResUtilGetResourceDependencyByNameEx	dll=resutils x86=20	HRESOURCE __stdcall ResUtilGetResourceDependencyByNameEx(HCLUSTER hCluster, HANDLE hSelf, LPCWSTR lpszResourceType, BOOL bRecurse, DWORD dwDesiredAccess)
+fn	ResUtilGetResourceDependencyByClassEx	dll=resutils x86=20	HRESOURCE __stdcall ResUtilGetResourceDependencyByClassEx(HCLUSTER hCluster, HANDLE hSelf, PCLUS_RESOURCE_CLASS_INFO prci, BOOL bRecurse, DWORD dwDesiredAccess)
+fn	ResUtilGetResourceNameDependencyEx	dll=resutils x86=12	HRESOURCE __stdcall ResUtilGetResourceNameDependencyEx(LPCWSTR lpszResourceName, LPCWSTR lpszResourceType, DWORD dwDesiredAccess)
+fn	ResUtilGetCoreClusterResourcesEx	dll=resutils x86=16	DWORD __stdcall ResUtilGetCoreClusterResourcesEx(_In_ HCLUSTER hClusterIn, _Out_opt_ HRESOURCE *phClusterNameResourceOut, _Out_opt_ HRESOURCE *phClusterQuorumResourceOut, _In_ DWORD dwDesiredAccess)
+fn	OpenClusterCryptProvider	dll=resutils x86=16	HCLUSCRYPTPROVIDER __stdcall OpenClusterCryptProvider(_In_ LPCWSTR lpszResource, _In_ LPCTSTR lpszProvider, _In_ DWORD dwType, _In_ DWORD dwFlags)
+fn	OpenClusterCryptProviderEx	dll=resutils x86=20	HCLUSCRYPTPROVIDER __stdcall OpenClusterCryptProviderEx(_In_ LPCWSTR lpszResource, _In_ LPCWSTR lpszKeyname, _In_ LPCTSTR lpszProvider, _In_ DWORD dwType, _In_ DWORD dwFlags)
+fn	CloseClusterCryptProvider	dll=resutils x86=4	DWORD __stdcall CloseClusterCryptProvider(_In_ HCLUSCRYPTPROVIDER hClusCryptProvider)
+fn	ClusterEncrypt	dll=resutils x86=20	DWORD __stdcall ClusterEncrypt(_In_ HCLUSCRYPTPROVIDER hClusCryptProvider, _In_reads_(cbData) PBYTE pData, _In_ DWORD cbData, PBYTE *ppData, _Out_ PDWORD pcbData)
+fn	ClusterDecrypt	dll=resutils x86=20	DWORD __stdcall ClusterDecrypt(_In_ HCLUSCRYPTPROVIDER hClusCryptProvider, _In_reads_(cbData) PBYTE pCryptInput, _In_ DWORD cbCryptInput, PBYTE *ppCryptOutput, _Out_ PDWORD pcbCryptOutput)
+fn	FreeClusterCrypt	dll=resutils x86=4	DWORD __stdcall FreeClusterCrypt(_In_ PVOID pCryptInfo)
+fn	ResUtilVerifyShutdownSafe	dll=resutils x86=12	DWORD __stdcall ResUtilVerifyShutdownSafe(_In_ DWORD flags, _In_ DWORD reason, _Out_ PDWORD pResult)
+fn	ResUtilPaxosComparer	dll=resutils x86=8	BOOL ResUtilPaxosComparer(const PaxosTagCStruct *const left, const PaxosTagCStruct *const right)
+fn	ResUtilLeftPaxosIsLessThanRight	dll=resutils x86=8	BOOL ResUtilLeftPaxosIsLessThanRight(const PaxosTagCStruct *const left, const PaxosTagCStruct *const right)
+fn	ResUtilsDeleteKeyTree	dll=resutils x86=12	DWORD ResUtilsDeleteKeyTree(HKEY key, LPCWSTR keyName, BOOL treatNoKeyAsError)
+fn	ResUtilGroupsEqual	dll=resutils x86=12	DWORD __stdcall ResUtilGroupsEqual(HGROUP hSelf, HGROUP hGroup, BOOL *pEqual)
+fn	ResUtilEnumGroups	dll=resutils x86=16	DWORD __stdcall ResUtilEnumGroups(HCLUSTER hCluster, HGROUP hSelf, LPGROUP_CALLBACK_EX pResCallBack, PVOID pParameter)
+fn	ResUtilEnumGroupsEx	dll=resutils x86=20	DWORD __stdcall ResUtilEnumGroupsEx(HCLUSTER hCluster, HGROUP hSelf, CLUSGROUP_TYPE groupType, LPGROUP_CALLBACK_EX pResCallBack, PVOID pParameter)
+fn	ResUtilDupGroup	dll=resutils x86=8	DWORD __stdcall ResUtilDupGroup(HGROUP group, HGROUP *copy)
+fn	ResUtilGetClusterGroupType	dll=resutils x86=8	DWORD __stdcall ResUtilGetClusterGroupType(HGROUP hGroup, CLUSGROUP_TYPE *groupType)
+fn	ResUtilGetCoreGroup	dll=resutils x86=4	HGROUP __stdcall ResUtilGetCoreGroup(HCLUSTER hCluster)
+fn	ResUtilResourceDepEnum	dll=resutils x86=16	DWORD __stdcall ResUtilResourceDepEnum(HRESOURCE hSelf, DWORD enumType, LPRESOURCE_CALLBACK_EX pResCallBack, PVOID pParameter)
+fn	ResUtilDupResource	dll=resutils x86=8	DWORD __stdcall ResUtilDupResource(HRESOURCE group, HRESOURCE *copy)
+fn	ResUtilGetClusterId	dll=resutils x86=8	DWORD __stdcall ResUtilGetClusterId(HCLUSTER hCluster, GUID *guid)
+fn	ResUtilNodeEnum	dll=resutils x86=12	DWORD __stdcall ResUtilNodeEnum(HCLUSTER hCluster, LPNODE_CALLBACK pNodeCallBack, PVOID pParameter)
+type	RESOURCE_HANDLE		typedef HANDLE RESOURCE_HANDLE
+type	LOG_LEVEL,PLOG_LEVEL		typedef enum LOG_LEVEL { LOG_INFORMATION, LOG_WARNING, LOG_ERROR, LOG_SEVERE } LOG_LEVEL, *PLOG_LEVEL
+type	PLOG_EVENT_ROUTINE		typedef void(_stdcall *PLOG_EVENT_ROUTINE)(RESOURCE_HANDLE ResourceHandle, LOG_LEVEL LogLevel, LPCWSTR FormatString, ...)
+type	RESUTIL_LARGEINT_DATA,PRESUTIL_LARGEINT_DATA		typedef struct RESUTIL_LARGEINT_DATA { LARGE_INTEGER Default; LARGE_INTEGER Minimum; LARGE_INTEGER Maximum; } RESUTIL_LARGEINT_DATA, *PRESUTIL_LARGEINT_DATA
+type	RESUTIL_ULARGEINT_DATA,PRESUTIL_ULARGEINT_DATA		typedef struct RESUTIL_ULARGEINT_DATA { ULARGE_INTEGER Default; ULARGE_INTEGER Minimum; ULARGE_INTEGER Maximum; } RESUTIL_ULARGEINT_DATA, *PRESUTIL_ULARGEINT_DATA
+type	RESUTIL_FILETIME_DATA,PRESUTIL_FILETIME_DATA		typedef struct RESUTIL_FILETIME_DATA { FILETIME Default; FILETIME Minimum; FILETIME Maximum; } RESUTIL_FILETIME_DATA, *PRESUTIL_FILETIME_DATA
+type	RESUTIL_PROPERTY_ITEM,PRESUTIL_PROPERTY_ITEM		typedef struct RESUTIL_PROPERTY_ITEM { LPWSTR Name; LPWSTR KeyName; DWORD Format; union { DWORD_PTR DefaultPtr; DWORD Default; LPVOID lpDefault; PRESUTIL_LARGEINT_DATA LargeIntData; PRESUTIL_ULARGEINT_DATA ULargeIntData; PRESUTIL_FILETIME_DATA FileTimeData; }; DWORD Minimum; DWORD Maximum; DWORD Flags; DWORD Offset; } RESUTIL_PROPERTY_ITEM, *PRESUTIL_PROPERTY_ITEM
+type	CLUSTER_HEALTH_FAULT,PCLUSTER_HEALTH_FAULT		typedef struct _CLUSTER_HEALTH_FAULT { LPWSTR Id; DWORD ErrorType; DWORD ErrorCode; LPWSTR Description; LPWSTR Provider; DWORD Flags; DWORD Reserved; } CLUSTER_HEALTH_FAULT, *PCLUSTER_HEALTH_FAULT
+type	CLUSTER_HEALTH_FAULT_ARRAY,PCLUSTER_HEALTH_FAULT_ARRAY		typedef struct _CLUSTER_HEALTH_FAULT_ARRAY { DWORD numFaults; CLUSTER_HEALTH_FAULT *faults; } CLUSTER_HEALTH_FAULT_ARRAY, *PCLUSTER_HEALTH_FAULT_ARRAY
+type	CLUS_WORKER,PCLUS_WORKER		typedef struct CLUS_WORKER { HANDLE hThread; BOOL Terminate; } CLUS_WORKER, *PCLUS_WORKER
+type	PWORKER_START_ROUTINE		typedef DWORD(__stdcall *PWORKER_START_ROUTINE)(PCLUS_WORKER pWorker, LPVOID lpThreadParameter)
+type	LPRESOURCE_CALLBACK		typedef DWORD(*LPRESOURCE_CALLBACK)(HRESOURCE, HRESOURCE, PVOID)
+type	LPRESOURCE_CALLBACK_EX		typedef DWORD(*LPRESOURCE_CALLBACK_EX)(HCLUSTER, HRESOURCE, HRESOURCE, PVOID)
+type	LPGROUP_CALLBACK_EX		typedef DWORD(*LPGROUP_CALLBACK_EX)(HCLUSTER, HGROUP, HGROUP, PVOID)
+type	LPNODE_CALLBACK		typedef DWORD(*LPNODE_CALLBACK)(HCLUSTER, HNODE, CLUSTER_NODE_STATE, PVOID)
+type	CLUSTER_ROLE		typedef enum _CLUSTER_ROLE { ClusterRoleDHCP, ClusterRoleDTC, ClusterRoleFileServer, ClusterRoleGenericApplication, ClusterRoleGenericScript, ClusterRoleGenericService, ClusterRoleISCSINameServer, ClusterRoleMSMQ, ClusterRoleNFS, ClusterRolePrintServer, ClusterRoleStandAloneNamespaceServer, ClusterRoleVolumeShadowCopyServiceTask, ClusterRoleWINS, ClusterRoleTaskScheduler, ClusterRoleNetworkFileSystem, ClusterRoleDFSReplicatedFolder, ClusterRoleDistributedFileSystem, ClusterRoleDistributedNetworkName, ClusterRoleFileShare, ClusterRoleFileShareWitness, ClusterRoleHardDisk, ClusterRoleIPAddress, ClusterRoleIPV6Address, ClusterRoleIPV6TunnelAddress, ClusterRoleISCSITargetServer, ClusterRoleNetworkName, ClusterRolePhysicalDisk, ClusterRoleSODAFileServer, ClusterRoleStoragePool, ClusterRoleVirtualMachine, ClusterRoleVirtualMachineConfiguration, ClusterRoleVirtualMachineReplicaBroker, ClusterRoleKeyValueStore } CLUSTER_ROLE
+type	CLUSTER_ROLE_STATE		typedef enum _CLUSTER_ROLE_STATE { ClusterRoleUnknown = - 1, ClusterRoleClustered, ClusterRoleUnclustered } CLUSTER_ROLE_STATE
+type	HCLUSCRYPTPROVIDER		typedef struct _HCLUSCRYPTPROVIDER *HCLUSCRYPTPROVIDER
+type	PaxosTagCStruct,PPaxosTagCStruct		typedef struct _PaxosTagCStruct { unsigned __int64 __padding__PaxosTagVtable; unsigned __int64 __padding__NextEpochVtable; unsigned __int64 __padding__NextEpoch_DateTimeVtable; unsigned __int64 NextEpoch_DateTime_ticks; int NextEpoch_Value; DWORD __padding__BoundryNextEpoch; unsigned __int64 __padding__EpochVtable; unsigned __int64 __padding__Epoch_DateTimeVtable; unsigned __int64 Epoch_DateTime_ticks; int Epoch_Value; DWORD __padding__BoundryEpoch; int Sequence; DWORD __padding__BoundrySequence; } PaxosTagCStruct, *PPaxosTagCStruct
+const	CLRES_VERSION_V1_00	256
+const	CLRES_VERSION_V2_00	512
+const	CLRES_VERSION_V3_00	768
+const	CLRES_VERSION_V4_00	1024
+const	ClusterResourceCannotComeOnlineOnThisNode	127
+const	ClusterResourceCannotComeOnlineOnAnyNode	126
+const	CLUSCTL_GET_OPERATION_CONTEXT_PARAMS_VERSION_1	1
+const	CLUSRESDLL_STATUS_OFFLINE_BUSY	1
+const	CLUSRESDLL_STATUS_OFFLINE_SOURCE_THROTTLED	2
+const	CLUSRESDLL_STATUS_OFFLINE_DESTINATION_THROTTLED	4
+const	CLUSRESDLL_STATUS_OFFLINE_DESTINATION_REJECTED	8
+const	CLUSRESDLL_STATUS_INSUFFICIENT_MEMORY	16
+const	CLUSRESDLL_STATUS_INSUFFICIENT_PROCESSOR	32
+const	CLUSRESDLL_STATUS_INSUFFICIENT_OTHER_RESOURCES	64
+const	CLUSRESDLL_STATUS_INVALID_PARAMETERS	128
+const	CLUSRESDLL_STATUS_NETWORK_NOT_AVAILABLE	256
+const	CLUSRESDLL_STATUS_DO_NOT_COLLECT_WER_REPORT	1073741824
+const	CLUSRESDLL_STATUS_DUMP_NOW	2147483648
+const	CLUS_RESDLL_OPEN_RECOVER_MONITOR_STATE	1
+const	CLUS_RESDLL_ONLINE_RECOVER_MONITOR_STATE	1
+const	CLUS_RESDLL_ONLINE_IGNORE_RESOURCE_STATUS	2
+const	CLUS_RESDLL_ONLINE_RETURN_TO_SOURCE_NODE_ON_ERROR	4
+const	CLUS_RESDLL_ONLINE_RESTORE_ONLINE_STATE	8
+const	CLUS_RESDLL_ONLINE_IGNORE_NETWORK_CONNECTIVITY	16
+const	CLUS_RESDLL_OFFLINE_IGNORE_RESOURCE_STATUS	1
+const	CLUS_RESDLL_OFFLINE_RETURN_TO_SOURCE_NODE_ON_ERROR	2
+const	CLUS_RESDLL_OFFLINE_QUEUE_ENABLED	4
+const	CLUS_RESDLL_OFFLINE_RETURNING_TO_SOURCE_NODE_BECAUSE_OF_ERROR	8
+const	CLUS_RESDLL_OFFLINE_DUE_TO_EMBEDDED_FAILURE	16
+const	CLUS_RESDLL_OFFLINE_IGNORE_NETWORK_CONNECTIVITY	32
+const	CLUS_RESDLL_OFFLINE_DO_NOT_UPDATE_PERSISTENT_STATE	64
+const	CLUS_RESDLL_OPEN_DONT_DELETE_TEMP_DISK	2
+const	RESTYPE_MONITOR_SHUTTING_DOWN_NODE_STOP	1
+const	RESTYPE_MONITOR_SHUTTING_DOWN_CLUSSVC_CRASH	2
+const	RESUTIL_PROPITEM_READ_ONLY	1
+const	RESUTIL_PROPITEM_REQUIRED	2
+const	RESUTIL_PROPITEM_SIGNED	4
+const	RESUTIL_PROPITEM_IN_MEMORY	8
+const	LOCKED_MODE_FLAGS_DONT_REMOVE_FROM_MOVE_QUEUE	1
+const	CLUSRES_DISABLE_WPR_WATCHDOG_FOR_ONLINE_CALLS	1
+const	CLUSRES_DISABLE_WPR_WATCHDOG_FOR_OFFLINE_CALLS	2
+const	ARM_WPR_WATCHDOG_USING_CURRENT_START_AFTER	18446744073709551615
+const	CLUSTER_HEALTH_FAULT_ARGS	7
+const	CLUSTER_HEALTH_FAULT_ID	0
+const	CLUSTER_HEALTH_FAULT_ERRORTYPE	1
+const	CLUSTER_HEALTH_FAULT_ERRORCODE	2
+const	CLUSTER_HEALTH_FAULT_DESCRIPTION	3
+const	CLUSTER_HEALTH_FAULT_PROVIDER	4
+const	CLUSTER_HEALTH_FAULT_FLAGS	5
+const	CLUSTER_HEALTH_FAULT_RESERVED	6
+const	CLUS_CREATE_CRYPT_CONTAINER_NOT_FOUND	1
+const	VmResdllContextTurnOff	0
+const	VmResdllContextSave	1
+const	VmResdllContextShutdown	2
+const	VmResdllContextShutdownForce	3
+const	VmResdllContextLiveMigration	4
+const	ResdllContextOperationTypeFailback	0
+const	ResdllContextOperationTypeDrain	1
+const	ResdllContextOperationTypeDrainFailure	2
+const	ResdllContextOperationTypeEmbeddedFailure	3
+const	ResdllContextOperationTypePreemption	4
+const	ResdllContextOperationTypeNetworkDisconnect	5
+const	ResdllContextOperationTypeNetworkDisconnectMoveRetry	6
+const	LOG_INFORMATION	0
+const	LOG_WARNING	1
+const	LOG_ERROR	2
+const	LOG_SEVERE	3
+const	ResourceExitStateContinue	0
+const	ResourceExitStateTerminate	1
+const	ResourceExitStateMax	2
+const	FAILURE_TYPE_GENERAL	0
+const	FAILURE_TYPE_EMBEDDED	1
+const	FAILURE_TYPE_NETWORK_LOSS	2
+const	ClusterResourceApplicationStateUnknown	1
+const	ClusterResourceApplicationOSHeartBeat	2
+const	ClusterResourceApplicationReady	3
+const	RmonInitializing	0
+const	RmonIdle	1
+const	RmonStartingResource	2
+const	RmonInitializingResource	3
+const	RmonOnlineResource	4
+const	RmonOfflineResource	5
+const	RmonShutdownResource	6
+const	RmonDeletingResource	7
+const	RmonIsAlivePoll	8
+const	RmonLooksAlivePoll	9
+const	RmonArbitrateResource	10
+const	RmonReleaseResource	11
+const	RmonResourceControl	12
+const	RmonResourceTypeControl	13
+const	RmonTerminateResource	14
+const	RmonDeadlocked	15
+const	ClusterRoleDHCP	0
+const	ClusterRoleDTC	1
+const	ClusterRoleFileServer	2
+const	ClusterRoleGenericApplication	3
+const	ClusterRoleGenericScript	4
+const	ClusterRoleGenericService	5
+const	ClusterRoleISCSINameServer	6
+const	ClusterRoleMSMQ	7
+const	ClusterRoleNFS	8
+const	ClusterRolePrintServer	9
+const	ClusterRoleStandAloneNamespaceServer	10
+const	ClusterRoleVolumeShadowCopyServiceTask	11
+const	ClusterRoleWINS	12
+const	ClusterRoleTaskScheduler	13
+const	ClusterRoleNetworkFileSystem	14
+const	ClusterRoleDFSReplicatedFolder	15
+const	ClusterRoleDistributedFileSystem	16
+const	ClusterRoleDistributedNetworkName	17
+const	ClusterRoleFileShare	18
+const	ClusterRoleFileShareWitness	19
+const	ClusterRoleHardDisk	20
+const	ClusterRoleIPAddress	21
+const	ClusterRoleIPV6Address	22
+const	ClusterRoleIPV6TunnelAddress	23
+const	ClusterRoleISCSITargetServer	24
+const	ClusterRoleNetworkName	25
+const	ClusterRolePhysicalDisk	26
+const	ClusterRoleSODAFileServer	27
+const	ClusterRoleStoragePool	28
+const	ClusterRoleVirtualMachine	29
+const	ClusterRoleVirtualMachineConfiguration	30
+const	ClusterRoleVirtualMachineReplicaBroker	31
+const	ClusterRoleKeyValueStore	32
+const	ClusterRoleUnknown	-1
+const	ClusterRoleClustered	0
+const	ClusterRoleUnclustered	1

@@ -1,0 +1,24 @@
+// ncryptprotect.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/ncryptprotect.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/ncryptprotect {
+    use windows/basetsd
+    use windows/minwindef
+    use windows/ncrypt
+    use windows/windef
+    pub set NCRYPT_DESCRIPTOR_HANDLE = host "NCRYPT_DESCRIPTOR_HANDLE__*"
+    pub set NCRYPT_PROTECT_STREAM_INFO = record { pfnStreamOutput ∈ basetsd.ULONG_PTR, pvCallbackCtxt ∈ basetsd.ULONG_PTR }
+    repr NCRYPT_PROTECT_STREAM_INFO c(pfnStreamOutput, pvCallbackCtxt)
+    pub set NCRYPT_PROTECT_STREAM_INFO_EX = record { pfnStreamOutput ∈ basetsd.ULONG_PTR, pvCallbackCtxt ∈ basetsd.ULONG_PTR }
+    repr NCRYPT_PROTECT_STREAM_INFO_EX c(pfnStreamOutput, pvCallbackCtxt)
+    pub set NCRYPT_STREAM_HANDLE = host "NCRYPT_STREAM_HANDLE__*"
+    pub fn NCryptCloseProtectionDescriptor(hDescriptor ∈ NCRYPT_DESCRIPTOR_HANDLE) (r ∈ ncrypt.SECURITY_STATUS) { host expr call NCryptCloseProtectionDescriptor stdcall lib "ncrypt" }
+    pub fn NCryptStreamUpdate(hStream ∈ NCRYPT_STREAM_HANDLE, pbData ∈ Array(0..255), cbData ∈ basetsd.SIZE_T, fFinal ∈ minwindef.BOOL) (r ∈ ncrypt.SECURITY_STATUS) where cbData <= len(pbData) ensure pbData' == pbData { host expr call NCryptStreamUpdate stdcall lib "ncrypt" }
+    pub fn NCryptStreamClose(hStream ∈ NCRYPT_STREAM_HANDLE) (r ∈ ncrypt.SECURITY_STATUS) { host expr call NCryptStreamClose stdcall lib "ncrypt" }
+    pub NCRYPT_NAMED_DESCRIPTOR_FLAG = 1
+    pub NCRYPT_PROTECTION_INFO_TYPE_DESCRIPTOR_STRING = 1
+    pub NCRYPT_UNPROTECT_NO_DECRYPT = 1
+}
+// left out, NCRYPT_PROTECT_STREAM_INFO: it holds an address, and a program has none to give: NCryptStreamOpenToProtect, NCryptStreamOpenToUnprotect
+// left out, NCRYPT_PROTECT_STREAM_INFO_EX: it holds an address, and a program has none to give: NCryptStreamOpenToUnprotectEx
+// left out, UTF-16 text: NCryptCreateProtectionDescriptor, NCryptQueryProtectionDescriptorName, NCryptRegisterProtectionDescriptorName
+// left out, a pointer whose direction the header does not say: NCryptGetProtectionDescriptorInfo, NCryptProtectSecret, NCryptUnprotectSecret

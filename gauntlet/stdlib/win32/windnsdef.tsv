@@ -1,0 +1,47 @@
+type	IP4_ADDRESS,PIP4_ADDRESS		typedef DWORD IP4_ADDRESS, *PIP4_ADDRESS
+type	IP6_ADDRESS,PIP6_ADDRESS	x86=differs	typedef union { QWORD IP6Qword[2]; DWORD IP6Dword[4]; WORD IP6Word[8]; BYTE IP6Byte[16]; } IP6_ADDRESS, *PIP6_ADDRESS
+type	DNS_A_DATA,PDNS_A_DATA		typedef struct { IP4_ADDRESS IpAddress; } DNS_A_DATA, *PDNS_A_DATA
+type	DNS_PTR_DATAA,PDNS_PTR_DATAA		typedef struct { PSTR pNameHost; } DNS_PTR_DATAA, *PDNS_PTR_DATAA
+type	DNS_SOA_DATAA,PDNS_SOA_DATAA		typedef struct { PSTR pNamePrimaryServer; PSTR pNameAdministrator; DWORD dwSerialNo; DWORD dwRefresh; DWORD dwRetry; DWORD dwExpire; DWORD dwDefaultTtl; } DNS_SOA_DATAA, *PDNS_SOA_DATAA
+type	DNS_MINFO_DATAA,PDNS_MINFO_DATAA		typedef struct { PSTR pNameMailbox; PSTR pNameErrorsMailbox; } DNS_MINFO_DATAA, *PDNS_MINFO_DATAA
+type	DNS_MX_DATAA,PDNS_MX_DATAA		typedef struct { PSTR pNameExchange; WORD wPreference; WORD Pad; } DNS_MX_DATAA, *PDNS_MX_DATAA
+type	DNS_TXT_DATAA,PDNS_TXT_DATAA		typedef struct { DWORD dwStringCount; PSTR pStringArray[1]; } DNS_TXT_DATAA, *PDNS_TXT_DATAA
+type	DNS_NULL_DATA,PDNS_NULL_DATA		typedef struct { DWORD dwByteCount; BYTE Data[1]; } DNS_NULL_DATA, *PDNS_NULL_DATA
+type	DNS_WKS_DATA,PDNS_WKS_DATA		typedef struct { IP4_ADDRESS IpAddress; UCHAR chProtocol; BYTE BitMask[1]; } DNS_WKS_DATA, *PDNS_WKS_DATA
+type	DNS_AAAA_DATA,PDNS_AAAA_DATA		typedef struct { IP6_ADDRESS Ip6Address; } DNS_AAAA_DATA, *PDNS_AAAA_DATA
+type	DNS_SIG_DATAA,PDNS_SIG_DATAA,DNS_RRSIG_DATAA,PDNS_RRSIG_DATAA		typedef struct { WORD wTypeCovered; BYTE chAlgorithm; BYTE chLabelCount; DWORD dwOriginalTtl; DWORD dwExpiration; DWORD dwTimeSigned; WORD wKeyTag; WORD wSignatureLength; PSTR pNameSigner; BYTE Signature[1]; } DNS_SIG_DATAA, *PDNS_SIG_DATAA, DNS_RRSIG_DATAA, *PDNS_RRSIG_DATAA
+type	DNS_KEY_DATA,PDNS_KEY_DATA,DNS_DNSKEY_DATA,PDNS_DNSKEY_DATA		typedef struct { WORD wFlags; BYTE chProtocol; BYTE chAlgorithm; WORD wKeyLength; WORD wPad; BYTE Key[1]; } DNS_KEY_DATA, *PDNS_KEY_DATA, DNS_DNSKEY_DATA, *PDNS_DNSKEY_DATA
+type	DNS_DHCID_DATA,PDNS_DHCID_DATA		typedef struct { DWORD dwByteCount; BYTE DHCID[1]; } DNS_DHCID_DATA, *PDNS_DHCID_DATA
+type	DNS_NSEC_DATAA,PDNS_NSEC_DATAA		typedef struct { PSTR pNextDomainName; WORD wTypeBitMapsLength; WORD wPad; BYTE TypeBitMaps[1]; } DNS_NSEC_DATAA, *PDNS_NSEC_DATAA
+type	DNS_NSEC3_DATA,PDNS_NSEC3_DATA		typedef struct { BYTE chAlgorithm; BYTE bFlags; WORD wIterations; BYTE bSaltLength; BYTE bHashLength; WORD wTypeBitMapsLength; BYTE chData[1]; } DNS_NSEC3_DATA, *PDNS_NSEC3_DATA
+type	DNS_NSEC3PARAM_DATA,PDNS_NSEC3PARAM_DATA		typedef struct { BYTE chAlgorithm; BYTE bFlags; WORD wIterations; BYTE bSaltLength; BYTE bPad[3]; BYTE pbSalt[1]; } DNS_NSEC3PARAM_DATA, *PDNS_NSEC3PARAM_DATA
+type	DNS_TLSA_DATA,PDNS_TLSA_DATA		typedef struct { BYTE bCertUsage; BYTE bSelector; BYTE bMatchingType; WORD bCertificateAssociationDataLength; BYTE bPad[3]; BYTE bCertificateAssociationData[1]; } DNS_TLSA_DATA, *PDNS_TLSA_DATA
+type	DNS_DS_DATA,PDNS_DS_DATA		typedef struct { WORD wKeyTag; BYTE chAlgorithm; BYTE chDigestType; WORD wDigestLength; WORD wPad; BYTE Digest[1]; } DNS_DS_DATA, *PDNS_DS_DATA
+type	DNS_OPT_DATA,PDNS_OPT_DATA		typedef struct { WORD wDataLength; WORD wPad; BYTE Data[1]; } DNS_OPT_DATA, *PDNS_OPT_DATA
+type	DNS_NXT_DATAA,PDNS_NXT_DATAA		typedef struct { PSTR pNameNext; WORD wNumTypes; WORD wTypes[1]; } DNS_NXT_DATAA, *PDNS_NXT_DATAA
+type	DNS_SRV_DATAA,PDNS_SRV_DATAA		typedef struct { PSTR pNameTarget; WORD wPriority; WORD wWeight; WORD wPort; WORD Pad; } DNS_SRV_DATAA, *PDNS_SRV_DATAA
+type	DNS_NAPTR_DATAA,PDNS_NAPTR_DATAA		typedef struct { WORD wOrder; WORD wPreference; PSTR pFlags; PSTR pService; PSTR pRegularExpression; PSTR pReplacement; } DNS_NAPTR_DATAA, *PDNS_NAPTR_DATAA
+type	DNS_ATMA_DATA,PDNS_ATMA_DATA		typedef struct { BYTE AddressType; BYTE Address[(20)]; } DNS_ATMA_DATA, *PDNS_ATMA_DATA
+type	DNS_TKEY_DATAA,PDNS_TKEY_DATAA		typedef struct { PSTR pNameAlgorithm; PBYTE pAlgorithmPacket; PBYTE pKey; PBYTE pOtherData; DWORD dwCreateTime; DWORD dwExpireTime; WORD wMode; WORD wError; WORD wKeyLength; WORD wOtherLength; UCHAR cAlgNameLength; BOOL bPacketPointers; } DNS_TKEY_DATAA, *PDNS_TKEY_DATAA
+type	DNS_TSIG_DATAA,PDNS_TSIG_DATAA		typedef struct { PSTR pNameAlgorithm; PBYTE pAlgorithmPacket; PBYTE pSignature; PBYTE pOtherData; LONGLONG i64CreateTime; WORD wFudgeTime; WORD wOriginalXid; WORD wError; WORD wSigLength; WORD wOtherLength; UCHAR cAlgNameLength; BOOL bPacketPointers; } DNS_TSIG_DATAA, *PDNS_TSIG_DATAA
+type	DNS_UNKNOWN_DATA,PDNS_UNKNOWN_DATA		typedef struct { DWORD dwByteCount; BYTE bData[1]; } DNS_UNKNOWN_DATA, *PDNS_UNKNOWN_DATA
+type	DNS_WINS_DATA,PDNS_WINS_DATA		typedef struct { DWORD dwMappingFlag; DWORD dwLookupTimeout; DWORD dwCacheTimeout; DWORD cWinsServerCount; IP4_ADDRESS WinsServers[1]; } DNS_WINS_DATA, *PDNS_WINS_DATA
+type	DNS_WINSR_DATAA,PDNS_WINSR_DATAA		typedef struct { DWORD dwMappingFlag; DWORD dwLookupTimeout; DWORD dwCacheTimeout; PSTR pNameResultDomain; } DNS_WINSR_DATAA, *PDNS_WINSR_DATAA
+type	DNS_SVCB_PARAM_MANDATORY		typedef struct _DNS_SVCB_PARAM_MANDATORY { WORD cMandatoryKeys; WORD rgwMandatoryKeys[1]; } DNS_SVCB_PARAM_MANDATORY
+type	DNS_SVCB_PARAM_ALPN_ID		typedef struct _DNS_SVCB_PARAM_ALPN_ID { BYTE cBytes; BYTE *pbId; } DNS_SVCB_PARAM_ALPN_ID
+type	DNS_SVCB_PARAM_ALPN		typedef struct _DNS_SVCB_PARAM_ALPN { WORD cIds; DNS_SVCB_PARAM_ALPN_ID rgIds[1]; } DNS_SVCB_PARAM_ALPN
+type	DNS_SVCB_PARAM_IPV4		typedef struct _DNS_SVCB_PARAM_IPV4 { WORD cIps; IP4_ADDRESS rgIps[1]; } DNS_SVCB_PARAM_IPV4
+type	DNS_SVCB_PARAM_IPV6		typedef struct _DNS_SVCB_PARAM_IPV6 { WORD cIps; IP6_ADDRESS rgIps[1]; } DNS_SVCB_PARAM_IPV6
+type	DNS_SVCB_PARAM_UNKNOWN		typedef struct _DNS_SVCB_PARAM_UNKNOWN { WORD cBytes; BYTE pbSvcParamValue[1]; } DNS_SVCB_PARAM_UNKNOWN
+type	DNS_SVCB_PARAM		typedef struct _DNS_SVCB_PARAM { WORD wSvcParamKey; union { DNS_SVCB_PARAM_IPV4 *pIpv4Hints; DNS_SVCB_PARAM_IPV6 *pIpv6Hints; DNS_SVCB_PARAM_MANDATORY *pMandatory; DNS_SVCB_PARAM_ALPN *pAlpn; WORD wPort; DNS_SVCB_PARAM_UNKNOWN *pUnknown; PSTR pszDohPath; PVOID pReserved; }; } DNS_SVCB_PARAM
+type	DNS_SVCB_DATA		typedef struct _DNS_SVCB_DATA { WORD wSvcPriority; PSTR pszTargetName; WORD cSvcParams; DNS_SVCB_PARAM *pSvcParams; } DNS_SVCB_DATA
+type	DNS_RECORD_FLAGS		typedef struct _DnsRecordFlags { DWORD Section : 2; DWORD Delete : 1; DWORD CharSet : 2; DWORD Unused : 3; DWORD Reserved : 24; } DNS_RECORD_FLAGS
+type	DNS_RECORDA,PDNS_RECORDA		typedef _Struct_size_bytes_(((LONG) __builtin_offsetof(struct _DnsRecordA, Data)) + wDataLength) struct _DnsRecordA { struct _DnsRecordA *pNext; PSTR pName; WORD wType; WORD wDataLength; union { DWORD DW; DNS_RECORD_FLAGS S; } Flags; DWORD dwTtl; DWORD dwReserved; union { DNS_A_DATA A; DNS_SOA_DATAA SOA, Soa; DNS_PTR_DATAA PTR, Ptr, NS, Ns, CNAME, Cname, DNAME, Dname, MB, Mb, MD, Md, MF, Mf, MG, Mg, MR, Mr; DNS_MINFO_DATAA MINFO, Minfo, RP, Rp; DNS_MX_DATAA MX, Mx, AFSDB, Afsdb, RT, Rt; DNS_TXT_DATAA HINFO, Hinfo, ISDN, Isdn, TXT, Txt, X25; DNS_NULL_DATA Null; DNS_WKS_DATA WKS, Wks; DNS_AAAA_DATA AAAA; DNS_KEY_DATA KEY, Key; DNS_SIG_DATAA SIG, Sig; DNS_ATMA_DATA ATMA, Atma; DNS_NXT_DATAA NXT, Nxt; DNS_SRV_DATAA SRV, Srv; DNS_NAPTR_DATAA NAPTR, Naptr; DNS_OPT_DATA OPT, Opt; DNS_DS_DATA DS, Ds; DNS_RRSIG_DATAA RRSIG, Rrsig; DNS_NSEC_DATAA NSEC, Nsec; DNS_DNSKEY_DATA DNSKEY, Dnskey; DNS_TKEY_DATAA TKEY, Tkey; DNS_TSIG_DATAA TSIG, Tsig; DNS_WINS_DATA WINS, Wins; DNS_WINSR_DATAA WINSR, WinsR, NBSTAT, Nbstat; DNS_DHCID_DATA DHCID; DNS_NSEC3_DATA NSEC3, Nsec3; DNS_NSEC3PARAM_DATA NSEC3PARAM, Nsec3Param; DNS_TLSA_DATA TLSA, Tlsa; DNS_SVCB_DATA SVCB, Svcb; DNS_UNKNOWN_DATA UNKNOWN, Unknown; PBYTE pDataPtr; } Data; } DNS_RECORDA, *PDNS_RECORDA
+type	DNS_RECORD,PDNS_RECORD		typedef DNS_RECORDA DNS_RECORD, *PDNS_RECORD
+type	DNS_STATUS		typedef LONG DNS_STATUS
+type	DNS_ADDR,PDNS_ADDR	pack=1	typedef struct _DnsAddr { CHAR MaxSa[(32)]; union { DWORD DnsAddrUserDword[8]; } Data; } DNS_ADDR, *PDNS_ADDR
+type	DNS_ADDR_ARRAY,PDNS_ADDR_ARRAY	pack=1	typedef struct _DnsAddrArray { DWORD MaxCount; DWORD AddrCount; DWORD Tag; WORD Family; WORD WordReserved; DWORD Flags; DWORD MatchFlag; DWORD Reserved1; DWORD Reserved2; DNS_ADDR AddrArray[1]; } DNS_ADDR_ARRAY, *PDNS_ADDR_ARRAY
+type	DNS_HEADER,PDNS_HEADER	pack=1	typedef struct _DNS_HEADER { WORD Xid; BYTE RecursionDesired : 1; BYTE Truncation : 1; BYTE Authoritative : 1; BYTE Opcode : 4; BYTE IsResponse : 1; BYTE ResponseCode : 4; BYTE CheckingDisabled : 1; BYTE AuthenticatedData : 1; BYTE Reserved : 1; BYTE RecursionAvailable : 1; WORD QuestionCount; WORD AnswerCount; WORD NameServerCount; WORD AdditionalCount; } DNS_HEADER, *PDNS_HEADER
+type	DNS_CHARSET		typedef enum _DNS_CHARSET { DnsCharSetUnknown, DnsCharSetUnicode, DnsCharSetUtf8, DnsCharSetAnsi, } DNS_CHARSET
+type	DNS_MESSAGE_BUFFER,PDNS_MESSAGE_BUFFER		typedef struct _DNS_MESSAGE_BUFFER { DNS_HEADER MessageHead; CHAR MessageBody[1]; } DNS_MESSAGE_BUFFER, *PDNS_MESSAGE_BUFFER
+type	DNS_CUSTOM_SERVER		typedef struct _DNS_CUSTOM_SERVER { DWORD dwServerType; ULONG64 ullFlags; union { PWSTR pwszTemplate; PWSTR pwszHostname; }; union { SOCKADDR_INET ServerAddr; CHAR MaxSa[(32)]; }; } DNS_CUSTOM_SERVER

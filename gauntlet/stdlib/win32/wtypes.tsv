@@ -1,0 +1,18 @@
+type	CLIPFORMAT		typedef WORD CLIPFORMAT
+type	HMETAFILEPICT		typedef void *HMETAFILEPICT
+type	DATE		typedef double DATE
+type	CY		typedef union tagCY { struct { ULONG Lo; LONG Hi; }; LONGLONG int64; } CY
+type	LPCY		typedef CY *LPCY
+type	DECIMAL		typedef struct tagDEC { USHORT wReserved; union { struct { BYTE scale; BYTE sign; }; USHORT signscale; }; ULONG Hi32; union { struct { ULONG Lo32; ULONG Mid32; }; ULONGLONG Lo64; }; } DECIMAL
+type	LPDECIMAL		typedef DECIMAL *LPDECIMAL
+type	BSTR		typedef OLECHAR *BSTR
+type	LPBSTR		typedef BSTR *LPBSTR
+type	VARIANT_BOOL		typedef short VARIANT_BOOL
+type	BSTRBLOB		typedef struct tagBSTRBLOB { ULONG cbSize; BYTE *pData; } BSTRBLOB
+type	CLIPDATA		typedef struct tagCLIPDATA { ULONG cbSize; LONG ulClipFmt; BYTE *pClipData; } CLIPDATA
+type	VARTYPE		typedef unsigned short VARTYPE
+type	PROPID		typedef ULONG PROPID
+type	PROPERTYKEY		typedef struct _tagpropertykey { GUID fmtid; DWORD pid; } PROPERTYKEY
+type	CSPLATFORM		typedef struct tagCSPLATFORM { DWORD dwPlatformId; DWORD dwVersionHi; DWORD dwVersionLo; DWORD dwProcessorArch; } CSPLATFORM
+type	QUERYCONTEXT		typedef struct tagQUERYCONTEXT { DWORD dwContext; CSPLATFORM Platform; LCID Locale; DWORD dwVersionHi; DWORD dwVersionLo; } QUERYCONTEXT
+type	uCLSSPEC		typedef struct __MIDL___MIDL_itf_wtypes_0000_0001_0001 { DWORD tyspec; union __MIDL___MIDL_itf_wtypes_0000_0001_0005 { CLSID clsid; LPOLESTR pFileExt; LPOLESTR pMimeType; LPOLESTR pProgId; LPOLESTR pFileName; struct { LPOLESTR pPackageName; GUID PolicyId; } ByName; struct { GUID ObjectId; GUID PolicyId; } ByObjectId; } tagged_union; } uCLSSPEC

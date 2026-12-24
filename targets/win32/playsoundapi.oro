@@ -1,0 +1,35 @@
+// playsoundapi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/playsoundapi.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/playsoundapi {
+    use windows/minwindef
+    pub fn sndPlaySoundA(pszSound ∈ String, fuSound ∈ minwindef.UINT) (r ∈ minwindef.BOOL) where nulfree(pszSound) { host expr call sndPlaySoundA stdcall lib "winmm" }
+    pub fn sndPlaySoundA_null(fuSound ∈ minwindef.UINT) (r ∈ minwindef.BOOL) { host expr call sndPlaySoundA(NULL, fuSound) stdcall lib "winmm" }
+    pub fn PlaySoundA(pszSound ∈ String, hmod ∈ Option(minwindef.HMODULE), fdwSound ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(pszSound) { host expr call PlaySoundA stdcall lib "winmm" }
+    pub fn PlaySoundA_null(hmod ∈ Option(minwindef.HMODULE), fdwSound ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call PlaySoundA(NULL, hmod, fdwSound) stdcall lib "winmm" }
+    pub SND_SYNC = 0
+    pub SND_ASYNC = 1
+    pub SND_NODEFAULT = 2
+    pub SND_MEMORY = 4
+    pub SND_LOOP = 8
+    pub SND_NOSTOP = 16
+    pub SND_NOWAIT = 8192
+    pub SND_ALIAS = 65536
+    pub SND_ALIAS_ID = 1114112
+    pub SND_FILENAME = 131072
+    pub SND_RESOURCE = 262148
+    pub SND_PURGE = 64
+    pub SND_APPLICATION = 128
+    pub SND_SENTRY = 524288
+    pub SND_RING = 1048576
+    pub SND_SYSTEM = 2097152
+    pub SND_ALIAS_START = 0
+    pub SND_ALIAS_SYSTEMASTERISK = 10835
+    pub SND_ALIAS_SYSTEMQUESTION = 16211
+    pub SND_ALIAS_SYSTEMHAND = 18515
+    pub SND_ALIAS_SYSTEMEXIT = 17747
+    pub SND_ALIAS_SYSTEMSTART = 21331
+    pub SND_ALIAS_SYSTEMWELCOME = 22355
+    pub SND_ALIAS_SYSTEMEXCLAMATION = 8531
+    pub SND_ALIAS_SYSTEMDEFAULT = 17491
+}
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): PlaySoundW, sndPlaySoundW

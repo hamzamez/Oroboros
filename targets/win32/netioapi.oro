@@ -1,0 +1,135 @@
+// netioapi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/netioapi.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/netioapi {
+    use windows/basetsd
+    use windows/guiddef
+    use windows/ifdef
+    use windows/minwindef
+    use windows/nldef
+    use windows/winnt
+    use windows/ws2def
+    pub set DNS_INTERFACE_SETTINGS = record { Version ∈ minwindef.ULONG, Flags ∈ basetsd.ULONG64, Domain ∈ basetsd.ULONG_PTR, NameServer ∈ basetsd.ULONG_PTR, SearchList ∈ basetsd.ULONG_PTR, RegistrationEnabled ∈ minwindef.ULONG, RegisterAdapterName ∈ minwindef.ULONG, EnableLLMNR ∈ minwindef.ULONG, QueryAdapterName ∈ minwindef.ULONG, ProfileNameServer ∈ basetsd.ULONG_PTR }
+    repr DNS_INTERFACE_SETTINGS c(Version, Flags, Domain, NameServer, SearchList, RegistrationEnabled, RegisterAdapterName, EnableLLMNR, QueryAdapterName, ProfileNameServer)
+    pub set DNS_SETTINGS = record { Version ∈ minwindef.ULONG, Flags ∈ basetsd.ULONG64, Hostname ∈ basetsd.ULONG_PTR, Domain ∈ basetsd.ULONG_PTR, SearchList ∈ basetsd.ULONG_PTR }
+    repr DNS_SETTINGS c(Version, Flags, Hostname, Domain, SearchList)
+    pub set MIB_IF_ENTRY_LEVEL = -2^31..2^31-1
+    pub set MIB_IF_TABLE_LEVEL = -2^31..2^31-1
+    pub set MIB_IP_NETWORK_CONNECTION_BANDWIDTH_ESTIMATES = record { InboundBandwidthInformation ∈ nldef.NL_BANDWIDTH_INFORMATION, OutboundBandwidthInformation ∈ nldef.NL_BANDWIDTH_INFORMATION }
+    repr MIB_IP_NETWORK_CONNECTION_BANDWIDTH_ESTIMATES c(InboundBandwidthInformation, OutboundBandwidthInformation)
+    pub fn GetIpNetworkConnectionBandwidthEstimates(InterfaceIndex ∈ ifdef.NET_IFINDEX, AddressFamily ∈ ws2def.ADDRESS_FAMILY) (BandwidthEstimates ∈ MIB_IP_NETWORK_CONNECTION_BANDWIDTH_ESTIMATES, r ∈ minwindef.DWORD) { host expr call GetIpNetworkConnectionBandwidthEstimates(InterfaceIndex, AddressFamily, &BandwidthEstimates) stdcall lib "iphlpapi" }
+    pub fn FlushIpPathTable(Family ∈ ws2def.ADDRESS_FAMILY) (r ∈ minwindef.DWORD) { host expr call FlushIpPathTable stdcall lib "iphlpapi" }
+    pub fn FlushIpNetTable2(Family ∈ ws2def.ADDRESS_FAMILY, InterfaceIndex ∈ ifdef.NET_IFINDEX) (r ∈ minwindef.DWORD) { host expr call FlushIpNetTable2 stdcall lib "iphlpapi" }
+    pub fn GetTeredoPort() (Port ∈ minwindef.USHORT, r ∈ minwindef.DWORD) { host expr call GetTeredoPort(&Port) stdcall lib "iphlpapi" }
+    pub fn CancelMibChangeNotify2(NotificationHandle ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call CancelMibChangeNotify2 stdcall lib "iphlpapi" }
+    pub fn ConvertCompartmentGuidToId(CompartmentGuid ∈ guiddef.GUID) (CompartmentId ∈ basetsd.UINT32, r ∈ minwindef.DWORD) { host expr call ConvertCompartmentGuidToId(&CompartmentGuid, &CompartmentId) stdcall lib "iphlpapi" }
+    pub fn ConvertCompartmentIdToGuid(CompartmentId ∈ ifdef.NET_IF_COMPARTMENT_ID) (CompartmentGuid ∈ guiddef.GUID, r ∈ minwindef.DWORD) { host expr call ConvertCompartmentIdToGuid(CompartmentId, &CompartmentGuid) stdcall lib "iphlpapi" }
+    pub fn if_nametoindex(InterfaceName ∈ String) (r ∈ ifdef.NET_IFINDEX) where nulfree(InterfaceName) { host expr call if_nametoindex stdcall lib "iphlpapi" }
+    pub fn if_indextoname(InterfaceIndex ∈ ifdef.NET_IFINDEX, InterfaceName ∈ Array(0..255) inout) (r ∈ winnt.LPSTR) where len(InterfaceName) >= 256 { host expr call if_indextoname stdcall lib "iphlpapi" }
+    pub fn GetCurrentThreadCompartmentId() (r ∈ ifdef.NET_IF_COMPARTMENT_ID) { host expr call GetCurrentThreadCompartmentId stdcall lib "iphlpapi" }
+    pub fn SetCurrentThreadCompartmentId(CompartmentId ∈ ifdef.NET_IF_COMPARTMENT_ID) (r ∈ minwindef.DWORD) { host expr call SetCurrentThreadCompartmentId stdcall lib "iphlpapi" }
+    pub fn GetCurrentThreadCompartmentScope() (CompartmentScope ∈ basetsd.UINT32, CompartmentId ∈ basetsd.UINT32) { host stmt call GetCurrentThreadCompartmentScope(&CompartmentScope, &CompartmentId) stdcall lib "iphlpapi" }
+    pub fn SetCurrentThreadCompartmentScope(CompartmentScope ∈ ifdef.NET_IF_COMPARTMENT_SCOPE) (r ∈ minwindef.DWORD) { host expr call SetCurrentThreadCompartmentScope stdcall lib "iphlpapi" }
+    pub fn GetJobCompartmentId(JobHandle ∈ winnt.HANDLE) (r ∈ ifdef.NET_IF_COMPARTMENT_ID) { host expr call GetJobCompartmentId stdcall lib "iphlpapi" }
+    pub fn SetJobCompartmentId(JobHandle ∈ winnt.HANDLE, CompartmentId ∈ ifdef.NET_IF_COMPARTMENT_ID) (r ∈ minwindef.DWORD) { host expr call SetJobCompartmentId stdcall lib "iphlpapi" }
+    pub fn GetSessionCompartmentId(SessionId ∈ minwindef.ULONG) (r ∈ ifdef.NET_IF_COMPARTMENT_ID) { host expr call GetSessionCompartmentId stdcall lib "iphlpapi" }
+    pub fn SetSessionCompartmentId(SessionId ∈ minwindef.ULONG, CompartmentId ∈ ifdef.NET_IF_COMPARTMENT_ID) (r ∈ minwindef.DWORD) { host expr call SetSessionCompartmentId stdcall lib "iphlpapi" }
+    pub fn GetDefaultCompartmentId() (r ∈ ifdef.NET_IF_COMPARTMENT_ID) { host expr call GetDefaultCompartmentId stdcall lib "iphlpapi" }
+    pub fn ConvertLengthToIpv4Mask(MaskLength ∈ minwindef.ULONG) (Mask ∈ minwindef.ULONG, r ∈ minwindef.DWORD) { host expr call ConvertLengthToIpv4Mask(MaskLength, &Mask) stdcall lib "iphlpapi" }
+    pub fn ConvertIpv4MaskToLength(Mask ∈ minwindef.ULONG) (MaskLength ∈ minwindef.BYTE, r ∈ minwindef.DWORD) { host expr call ConvertIpv4MaskToLength(Mask, &MaskLength) stdcall lib "iphlpapi" }
+    pub fn GetNetworkConnectivityHint() (ConnectivityHint ∈ nldef.NL_NETWORK_CONNECTIVITY_HINT, r ∈ minwindef.DWORD) { host expr call GetNetworkConnectivityHint(&ConnectivityHint) stdcall lib "iphlpapi" }
+    pub fn GetNetworkConnectivityHintForInterface(InterfaceIndex ∈ ifdef.NET_IFINDEX) (ConnectivityHint ∈ nldef.NL_NETWORK_CONNECTIVITY_HINT, r ∈ minwindef.DWORD) { host expr call GetNetworkConnectivityHintForInterface(InterfaceIndex, &ConnectivityHint) stdcall lib "iphlpapi" }
+    pub MIB_INVALID_TEREDO_PORT_NUMBER = 0
+    pub IF_NAMESIZE = 256
+    pub DNS_SETTINGS_VERSION1 = 1
+    pub DNS_SETTINGS_VERSION2 = 2
+    pub DNS_INTERFACE_SETTINGS_VERSION1 = 1
+    pub DNS_INTERFACE_SETTINGS_VERSION2 = 2
+    pub DNS_INTERFACE_SETTINGS_VERSION3 = 3
+    pub DNS_INTERFACE_SETTINGS_VERSION4 = 4
+    pub DNS_SETTING_IPV6 = 1
+    pub DNS_SETTING_NAMESERVER = 2
+    pub DNS_SETTING_SEARCHLIST = 4
+    pub DNS_SETTING_REGISTRATION_ENABLED = 8
+    pub DNS_SETTING_REGISTER_ADAPTER_NAME = 16
+    pub DNS_SETTING_DOMAIN = 32
+    pub DNS_SETTING_HOSTNAME = 64
+    pub DNS_SETTINGS_ENABLE_LLMNR = 128
+    pub DNS_SETTINGS_QUERY_ADAPTER_NAME = 256
+    pub DNS_SETTING_PROFILE_NAMESERVER = 512
+    pub DNS_SETTING_DISABLE_UNCONSTRAINED_QUERIES = 1024
+    pub DNS_SETTING_SUPPLEMENTAL_SEARCH_LIST = 2048
+    pub DNS_SETTING_DOH = 4096
+    pub DNS_SETTING_DOH_PROFILE = 8192
+    pub DNS_SETTING_ENCRYPTED_DNS_ADAPTER_FLAGS = 16384
+    pub DNS_SETTING_DDR = 32768
+    pub DNS_SETTING_DOT = 65536
+    pub DNS_SETTING_DOT_PROFILE = 131072
+    pub DNS_ENABLE_DOH = 1
+    pub DNS_DOH_POLICY_NOT_CONFIGURED = 4
+    pub DNS_DOH_POLICY_DISABLE = 8
+    pub DNS_DOH_POLICY_AUTO = 16
+    pub DNS_DOH_POLICY_REQUIRED = 32
+    pub DNS_ENCRYPTION_POLICY_NOT_CONFIGURED = 4
+    pub DNS_ENCRYPTION_POLICY_DISABLE = 8
+    pub DNS_ENCRYPTION_POLICY_AUTO = 16
+    pub DNS_ENCRYPTION_POLICY_REQUIRED = 32
+    pub DNS_ENABLE_DDR = 64
+    pub DNS_ENABLE_DOT = 128
+    pub DNS_DOT_POLICY_BLOCK = 256
+    pub DNS_DOH_POLICY_BLOCK = 512
+    pub DNS_ENABLE_DNR = 1024
+    pub DNS_SERVER_PROPERTY_VERSION1 = 1
+    pub DNS_DOH_SERVER_SETTINGS_ENABLE_AUTO = 1
+    pub DNS_DOH_SERVER_SETTINGS_ENABLE = 2
+    pub DNS_DOH_SERVER_SETTINGS_FALLBACK_TO_UDP = 4
+    pub DNS_DOH_AUTO_UPGRADE_SERVER = 8
+    pub DNS_DOH_SERVER_SETTINGS_ENABLE_DDR = 16
+    pub DNS_DOH_SERVER_SETTINGS_MAKE_DDR_NON_BLOCKING = 32
+    pub DNS_DOT_SERVER_SETTINGS_ENABLE = 1
+    pub DNS_DOT_SERVER_SETTINGS_FALLBACK_TO_UDP = 2
+    pub DNS_DOT_AUTO_UPGRADE_SERVER = 4
+    pub DNS_DOT_SERVER_SETTINGS_ENABLE_AUTO = 8
+    pub DNS_DOT_SERVER_SETTINGS_ENABLE_DDR = 16
+    pub DNS_DOT_SERVER_SETTINGS_MAKE_DDR_NON_BLOCKING = 32
+    pub DNS_DDR_ADAPTER_ENABLE_DOH = 1
+    pub DNS_DDR_ADAPTER_ENABLE = 1
+    pub DNS_DDR_ADAPTER_ENABLE_UDP_FALLBACK = 2
+    pub DNS_DDR_ADAPTER_MAKE_DDR_NON_BLOCKING = 4
+    pub MibParameterNotification = 0
+    pub MibAddInstance = 1
+    pub MibDeleteInstance = 2
+    pub MibInitialNotification = 3
+    pub MibIfEntryNormal = 0
+    pub MibIfEntryNormalWithoutStatistics = 2
+    pub MibIfTableNormal = 0
+    pub MibIfTableRaw = 1
+    pub MibIfTableNormalWithoutStatistics = 2
+    pub DnsServerInvalidProperty = 0
+    pub DnsServerDohProperty = 1
+    pub DnsServerDotProperty = 2
+    pub NetFlVirtualInterfaceOriginOid = 0
+    pub NetFlVirtualInterfaceOriginApi = 1
+    pub NetFlVirtualInterfaceOriginDefault = 2
+    pub NetFlIsolationModeNone = 0
+    pub NetFlIsolationModeVlan = 1
+    pub NetFlIsolationModeVsid = 2
+}
+// left out, DNS_INTERFACE_SETTINGS: it holds an address, and a program has none to give: FreeInterfaceDnsSettings, GetInterfaceDnsSettings, SetInterfaceDnsSettings
+// left out, DNS_SETTINGS: it holds an address, and a program has none to give: FreeDnsSettings, GetDnsSettings, SetDnsSettings
+// left out, MIB_ANYCASTIPADDRESS_ROW: a struct of no name has a field of bits: CreateAnycastIpAddressEntry, DeleteAnycastIpAddressEntry, GetAnycastIpAddressEntry
+// left out, MIB_FL_VIRTUAL_INTERFACE_ROW: a struct of no name has a field of bits: CreateFlVirtualInterface, DeleteFlVirtualInterface, GetFlVirtualInterface, InitializeFlVirtualInterfaceEntry, SetFlVirtualInterface
+// left out, MIB_IF_ROW2: a struct of no name has a field of bits: GetIfEntry2, GetIfEntry2Ex
+// left out, MIB_IPFORWARD_ROW2: a struct of no name has a field of bits: CreateIpForwardEntry2, DeleteIpForwardEntry2, GetIpForwardEntry2, InitializeIpForwardEntry, SetIpForwardEntry2
+// left out, MIB_IPINTERFACE_ROW: a struct of no name has a field of bits: GetIpInterfaceEntry, InitializeIpInterfaceEntry, SetIpInterfaceEntry
+// left out, MIB_IPNET_ROW2: a struct of no name has a field of bits: CreateIpNetEntry2, DeleteIpNetEntry2, GetIpNetEntry2, ResolveIpNetEntry2, SetIpNetEntry2
+// left out, MIB_IPPATH_ROW: a struct of no name has a field of bits: GetIpPathEntry
+// left out, MIB_MULTICASTIPADDRESS_ROW: a struct of no name has a field of bits: GetMulticastIpAddressEntry
+// left out, MIB_UNICASTIPADDRESS_ROW: a struct of no name has a field of bits: CreateUnicastIpAddressEntry, DeleteUnicastIpAddressEntry, GetUnicastIpAddressEntry, InitializeUnicastIpAddressEntry, SetUnicastIpAddressEntry
+// left out, NET_LUID_LH: a struct of no name has a field of bits: ConvertInterfaceGuidToLuid, ConvertInterfaceIndexToLuid, ConvertInterfaceLuidToAlias, ConvertInterfaceLuidToGuid, ConvertInterfaceLuidToIndex, ConvertInterfaceLuidToNameA, ConvertInterfaceNameToLuidA
+// left out, SOCKADDR_IN6_LH: a struct of no name has a field of bits: CreateSortedAddressPairs
+// left out, SOCKADDR_INET: a struct of no name has a field of bits: GetBestRoute2
+// left out, UTF-16 text: ConvertInterfaceAliasToLuid, GetNetworkInformation, SetNetworkInformation
+// left out, a pointer to what the header does not say: FreeMibTable
+// left out, a pointer whose direction the header does not say: GetAnycastIpAddressTable, GetFlVirtualInterfaceTable, GetIfStackTable, GetIfTable2, GetIfTable2Ex, GetInvertedIfStackTable, GetIpForwardTable2, GetIpInterfaceTable, GetIpNetTable2, GetIpPathTable, GetMulticastIpAddressTable, GetUnicastIpAddressTable, NotifyStableUnicastIpAddressTable
+// left out, it is given a function, and SAL does not say until when the host calls it: NotifyIpInterfaceChange, NotifyNetworkConnectivityHintChange, NotifyRouteChange2, NotifyTeredoPortChange, NotifyUnicastIpAddressChange
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): ConvertInterfaceLuidToNameW, ConvertInterfaceNameToLuidW

@@ -1,0 +1,24 @@
+// recapis.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/recapis.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/recapis {
+    use windows/guiddef
+    use windows/minwindef
+    use windows/rectypes
+    use windows/winnt
+    pub set HRECOCONTEXT = host "HRECOCONTEXT__*"
+    pub set HRECOGNIZER = host "HRECOGNIZER__*"
+    pub set HRECOWORDLIST = host "HRECOWORDLIST__*"
+    pub fn DestroyRecognizer(hrec ∈ HRECOGNIZER) (r ∈ winnt.HRESULT) { host expr call DestroyRecognizer stdcall lib "inkobjcore" }
+    pub fn DestroyContext(hrc ∈ HRECOCONTEXT) (r ∈ winnt.HRESULT) { host expr call DestroyContext stdcall lib "inkobjcore" }
+    pub fn GetBestResultString(hrc ∈ HRECOCONTEXT, pcSize ∈ minwindef.ULONG inout, pwcBestResult ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call GetBestResultString(hrc, &pcSize, pwcBestResult) stdcall lib "inkobjcore" }
+    pub fn SetGuide(hrc ∈ HRECOCONTEXT, pGuide ∈ rectypes.RECO_GUIDE, iIndex ∈ minwindef.ULONG) (r ∈ winnt.HRESULT) { host expr call SetGuide(hrc, &pGuide, iIndex) stdcall lib "inkobjcore" }
+    pub fn AdviseInkChange(hrc ∈ HRECOCONTEXT, bNewStroke ∈ minwindef.BOOL) (r ∈ winnt.HRESULT) { host expr call AdviseInkChange stdcall lib "inkobjcore" }
+    pub fn EndInkInput(hrc ∈ HRECOCONTEXT) (r ∈ winnt.HRESULT) { host expr call EndInkInput stdcall lib "inkobjcore" }
+    pub fn SetFlags(hrc ∈ HRECOCONTEXT, dwFlags ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) { host expr call SetFlags stdcall lib "inkobjcore" }
+    pub fn SetWordList(hrc ∈ HRECOCONTEXT, hwl ∈ HRECOWORDLIST) (r ∈ winnt.HRESULT) { host expr call SetWordList stdcall lib "inkobjcore" }
+    pub fn DestroyWordList(hwl ∈ HRECOWORDLIST) (r ∈ winnt.HRESULT) { host expr call DestroyWordList stdcall lib "inkobjcore" }
+}
+// left out, PACKET_DESCRIPTION: it holds an address, and a program has none to give: AddStroke
+// left out, UTF-16 text: GetLeftSeparator, GetRightSeparator, IsStringSupported, SetFactoid, SetTextContext
+// left out, a list of strings, each and the whole ended by a zero: AddWordsToWordList, MakeWordList
+// left out, a pointer whose direction the header does not say: CreateContext, CreateRecognizer, GetAllRecognizers, GetLatticePtr, GetRecoAttributes, GetResultPropertyList, GetUnicodeRanges, LoadCachedAttributes, Process, SetEnabledUnicodeRanges

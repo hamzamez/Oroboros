@@ -1,0 +1,38 @@
+// The process that started this one: its number, how many threads it has, and its program's file name, off a picture of the processes there are.
+use win/print
+use llvm/str
+use windows/handleapi
+use windows/processthreadsapi
+use windows/tlhelp32
+
+fn end(t) { loop i = 0 { i >= len(t) -> i; t[i] == 0 -> i; else -> again(i + 1) } }
+
+// the entry of process p in a picture, none where it has none
+fn process(shot, p) {
+    (first, any) = tlhelp32.Process32First(shot)
+    loop e = first, more = any {
+        more == 0 -> 'none
+        e.th32ProcessID == p -> 'some(e)
+        else -> { (f, m) = tlhelp32.Process32Next(shot); again(f, m) }
+    }
+}
+
+export fn main() {
+    case tlhelp32.CreateToolhelp32Snapshot(tlhelp32.TH32CS_SNAPPROCESS, 0) {
+        'none -> ignore(print.print_str("no picture"))
+        'some(shot) -> {
+            case process(shot, processthreadsapi.GetCurrentProcessId()) {
+                'none -> ignore(print.print_str("not in it"))
+                'some(me) -> case process(shot, me.th32ParentProcessID) {
+                    'none -> ignore(print.print_str("gone"))
+                    'some(e) -> {
+                        name = e.szExeFile[0:end(e.szExeFile)]
+                        ignore(print.print_str(decimal(e.th32ProcessID) ++ " " ++ (if e.cntThreads > 0 { "running " } else { "ended " })
+                            ++ (if utf8_valid(name) { str.text(name) } else { "?" })))
+                    }
+                }
+            }
+            ignore(handleapi.CloseHandle(shot))
+        }
+    }
+}

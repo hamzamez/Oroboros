@@ -1,0 +1,9 @@
+// dxgicommon.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/dxgicommon.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/dxgicommon {
+    use windows/minwindef
+    pub set DXGI_RATIONAL = record { Numerator ∈ minwindef.UINT, Denominator ∈ minwindef.UINT }
+    repr DXGI_RATIONAL c(Numerator, Denominator)
+    pub set DXGI_SAMPLE_DESC = record { Count ∈ minwindef.UINT, Quality ∈ minwindef.UINT }
+    repr DXGI_SAMPLE_DESC c(Count, Quality)
+}

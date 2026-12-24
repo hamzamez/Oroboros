@@ -1,0 +1,83 @@
+// processsnapshot.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/processsnapshot.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/processsnapshot {
+    use windows/basetsd
+    use windows/minwindef
+    use windows/winnt
+    pub set HPSS = host "HPSS__*"
+    pub set HPSSWALK = host "HPSSWALK__*"
+    pub set PSS_ALLOCATOR = record { Context ∈ basetsd.ULONG_PTR, AllocRoutine ∈ basetsd.ULONG_PTR, FreeRoutine ∈ basetsd.ULONG_PTR }
+    repr PSS_ALLOCATOR c(Context, AllocRoutine, FreeRoutine)
+    pub set PSS_CAPTURE_FLAGS = -2^31..2^31-1
+    pub set PSS_DUPLICATE_FLAGS = -2^31..2^31-1
+    pub set PSS_QUERY_INFORMATION_CLASS = -2^31..2^31-1
+    pub set PSS_WALK_INFORMATION_CLASS = -2^31..2^31-1
+    pub fn PssCaptureSnapshot(ProcessHandle ∈ winnt.HANDLE, CaptureFlags ∈ PSS_CAPTURE_FLAGS, ThreadContextFlags ∈ minwindef.DWORD) (SnapshotHandle ∈ Option(HPSS), r ∈ minwindef.DWORD) { host expr call PssCaptureSnapshot(ProcessHandle, CaptureFlags, ThreadContextFlags, &SnapshotHandle) stdcall lib "kernel32" }
+    pub fn PssFreeSnapshot(ProcessHandle ∈ winnt.HANDLE, SnapshotHandle ∈ HPSS) (r ∈ minwindef.DWORD) { host expr call PssFreeSnapshot stdcall lib "kernel32" }
+    pub fn PssQuerySnapshot(SnapshotHandle ∈ HPSS, InformationClass ∈ PSS_QUERY_INFORMATION_CLASS, Buffer ∈ Array(0..255) inout) (r ∈ minwindef.DWORD) where len(Buffer) <= 2^32-1 { host expr call PssQuerySnapshot(SnapshotHandle, InformationClass, Buffer, len(Buffer)) stdcall lib "kernel32" }
+    pub fn PssDuplicateSnapshot(SourceProcessHandle ∈ winnt.HANDLE, SnapshotHandle ∈ HPSS, TargetProcessHandle ∈ winnt.HANDLE, Flags ∈ PSS_DUPLICATE_FLAGS) (TargetSnapshotHandle ∈ Option(HPSS), r ∈ minwindef.DWORD) { host expr call PssDuplicateSnapshot(SourceProcessHandle, SnapshotHandle, TargetProcessHandle, &TargetSnapshotHandle, Flags) stdcall lib "kernel32" }
+    pub fn PssWalkMarkerCreate(Allocator ∈ Option(ptr)) (WalkMarkerHandle ∈ Option(HPSSWALK), r ∈ minwindef.DWORD) { host expr call PssWalkMarkerCreate(Allocator, &WalkMarkerHandle) stdcall lib "kernel32" }
+    pub fn PssWalkMarkerFree(WalkMarkerHandle ∈ HPSSWALK) (r ∈ minwindef.DWORD) { host expr call PssWalkMarkerFree stdcall lib "kernel32" }
+    pub fn PssWalkMarkerGetPosition(WalkMarkerHandle ∈ HPSSWALK) (Position ∈ basetsd.ULONG_PTR, r ∈ minwindef.DWORD) { host expr call PssWalkMarkerGetPosition(WalkMarkerHandle, &Position) stdcall lib "kernel32" }
+    pub fn PssWalkMarkerSetPosition(WalkMarkerHandle ∈ HPSSWALK, Position ∈ basetsd.ULONG_PTR) (r ∈ minwindef.DWORD) { host expr call PssWalkMarkerSetPosition stdcall lib "kernel32" }
+    pub fn PssWalkMarkerSeekToBeginning(WalkMarkerHandle ∈ HPSSWALK) (r ∈ minwindef.DWORD) { host expr call PssWalkMarkerSeekToBeginning stdcall lib "kernel32" }
+    pub PSS_PERF_RESOLUTION = 1000000
+    pub PSS_HANDLE_NONE = 0
+    pub PSS_HANDLE_HAVE_TYPE = 1
+    pub PSS_HANDLE_HAVE_NAME = 2
+    pub PSS_HANDLE_HAVE_BASIC_INFORMATION = 4
+    pub PSS_HANDLE_HAVE_TYPE_SPECIFIC_INFORMATION = 8
+    pub PSS_OBJECT_TYPE_UNKNOWN = 0
+    pub PSS_OBJECT_TYPE_PROCESS = 1
+    pub PSS_OBJECT_TYPE_THREAD = 2
+    pub PSS_OBJECT_TYPE_MUTANT = 3
+    pub PSS_OBJECT_TYPE_EVENT = 4
+    pub PSS_OBJECT_TYPE_SECTION = 5
+    pub PSS_OBJECT_TYPE_SEMAPHORE = 6
+    pub PSS_CAPTURE_NONE = 0
+    pub PSS_CAPTURE_VA_CLONE = 1
+    pub PSS_CAPTURE_RESERVED_00000002 = 2
+    pub PSS_CAPTURE_HANDLES = 4
+    pub PSS_CAPTURE_HANDLE_NAME_INFORMATION = 8
+    pub PSS_CAPTURE_HANDLE_BASIC_INFORMATION = 16
+    pub PSS_CAPTURE_HANDLE_TYPE_SPECIFIC_INFORMATION = 32
+    pub PSS_CAPTURE_HANDLE_TRACE = 64
+    pub PSS_CAPTURE_THREADS = 128
+    pub PSS_CAPTURE_THREAD_CONTEXT = 256
+    pub PSS_CAPTURE_THREAD_CONTEXT_EXTENDED = 512
+    pub PSS_CAPTURE_RESERVED_00000400 = 1024
+    pub PSS_CAPTURE_VA_SPACE = 2048
+    pub PSS_CAPTURE_VA_SPACE_SECTION_INFORMATION = 4096
+    pub PSS_CAPTURE_IPT_TRACE = 8192
+    pub PSS_CAPTURE_RESERVED_00004000 = 16384
+    pub PSS_CREATE_BREAKAWAY_OPTIONAL = 67108864
+    pub PSS_CREATE_BREAKAWAY = 134217728
+    pub PSS_CREATE_FORCE_BREAKAWAY = 268435456
+    pub PSS_CREATE_USE_VM_ALLOCATIONS = 536870912
+    pub PSS_CREATE_MEASURE_PERFORMANCE = 1073741824
+    pub PSS_CREATE_RELEASE_SECTION = -2147483648
+    pub PSS_QUERY_PROCESS_INFORMATION = 0
+    pub PSS_QUERY_VA_CLONE_INFORMATION = 1
+    pub PSS_QUERY_AUXILIARY_PAGES_INFORMATION = 2
+    pub PSS_QUERY_VA_SPACE_INFORMATION = 3
+    pub PSS_QUERY_HANDLE_INFORMATION = 4
+    pub PSS_QUERY_THREAD_INFORMATION = 5
+    pub PSS_QUERY_HANDLE_TRACE_INFORMATION = 6
+    pub PSS_QUERY_PERFORMANCE_COUNTERS = 7
+    pub PSS_WALK_AUXILIARY_PAGES = 0
+    pub PSS_WALK_VA_SPACE = 1
+    pub PSS_WALK_HANDLES = 2
+    pub PSS_WALK_THREADS = 3
+    pub PSS_WALK_THREAD_NAME = 4
+    pub PSS_DUPLICATE_NONE = 0
+    pub PSS_DUPLICATE_CLOSE_SOURCE = 1
+    pub PSS_PROCESS_FLAGS_NONE = 0
+    pub PSS_PROCESS_FLAGS_PROTECTED = 1
+    pub PSS_PROCESS_FLAGS_WOW64 = 2
+    pub PSS_PROCESS_FLAGS_RESERVED_03 = 4
+    pub PSS_PROCESS_FLAGS_RESERVED_04 = 8
+    pub PSS_PROCESS_FLAGS_FROZEN = 16
+    pub PSS_THREAD_FLAGS_NONE = 0
+    pub PSS_THREAD_FLAGS_TERMINATED = 1
+}
+// left out, a pointer to what the header does not say: PssWalkSnapshot

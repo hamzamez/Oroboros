@@ -1,0 +1,25 @@
+fn	SrpCreateThreadNetworkContext	dll=srpapi x86=8	extern HRESULT __stdcall SrpCreateThreadNetworkContext(_In_ PCWSTR enterpriseId, _Out_ HTHREAD_NETWORK_CONTEXT *threadNetworkContext)
+fn	SrpCloseThreadNetworkContext	dll=srpapi x86=4	extern HRESULT __stdcall SrpCloseThreadNetworkContext(_Inout_ HTHREAD_NETWORK_CONTEXT *threadNetworkContext)
+fn	SrpSetTokenEnterpriseId	dll=srpapi x86=8	extern HRESULT __stdcall SrpSetTokenEnterpriseId(_In_ HANDLE tokenHandle, _In_opt_ PCWSTR enterpriseId)
+fn	SrpGetEnterpriseIds	dll=srpapi x86=16	extern HRESULT __stdcall SrpGetEnterpriseIds(_In_ HANDLE tokenHandle, _Inout_opt_ PULONG numberOfBytes, _Out_writes_bytes_opt_(*numberOfBytes) PCWSTR *enterpriseIds, _Out_ PULONG enterpriseIdCount)
+fn	SrpEnablePermissiveModeFileEncryption	dll=srpapi x86=4	extern HRESULT __stdcall SrpEnablePermissiveModeFileEncryption(_In_opt_ PCWSTR enterpriseId)
+fn	SrpDisablePermissiveModeFileEncryption	dll=srpapi x86=0	extern HRESULT __stdcall SrpDisablePermissiveModeFileEncryption(void)
+fn	SrpGetEnterprisePolicy	dll=srpapi x86=8	extern HRESULT __stdcall SrpGetEnterprisePolicy(_In_ HANDLE tokenHandle, _Out_ ENTERPRISE_DATA_POLICIES *policyFlags)
+fn	SrpIsTokenService	dll=srpapi x86=8	NTSTATUS SrpIsTokenService(_In_ HANDLE TokenHandle, _Out_ BOOLEAN *IsTokenService)
+fn	SrpDoesPolicyAllowAppExecution	dll=srpapi x86=8	extern HRESULT __stdcall SrpDoesPolicyAllowAppExecution(_In_ const PACKAGE_ID *packageId, _Out_ BOOL *isAllowed)
+fn	SrpIsAllowed	dll=srpapi x86=4	NTSTATUS SrpIsAllowed(_In_ PSRP_REQUEST FileInfo)
+fn	SrpHostingInitialize	dll=srpapi x86=16	extern HRESULT __stdcall SrpHostingInitialize(_In_ SRPHOSTING_VERSION Version, _In_ SRPHOSTING_TYPE Type, _In_ void *pvData, _In_ ULONG cbData)
+fn	SrpHostingTerminate	dll=srpapi x86=4	void SrpHostingTerminate(_In_ SRPHOSTING_TYPE Type)
+type	HTHREAD_NETWORK_CONTEXT		typedef struct HTHREAD_NETWORK_CONTEXT { DWORD ThreadId; HANDLE ThreadContext; } HTHREAD_NETWORK_CONTEXT
+type	ENTERPRISE_DATA_POLICIES		typedef enum { ENTERPRISE_POLICY_NONE = 0x0, ENTERPRISE_POLICY_ALLOWED = 0x1, ENTERPRISE_POLICY_ENLIGHTENED = 0x2, ENTERPRISE_POLICY_EXEMPT = 0x4 } ENTERPRISE_DATA_POLICIES
+type	PSRP_REQUEST		typedef struct _SRP_REQUEST *PSRP_REQUEST
+type	SRPHOSTING_TYPE		typedef enum { SRPHOSTING_TYPE_NONE = 0, SRPHOSTING_TYPE_WINHTTP = 1, SRPHOSTING_TYPE_WININET = 2 } SRPHOSTING_TYPE
+type	SRPHOSTING_VERSION		typedef enum { SRPHOSTING_VERSION1 = 1 } SRPHOSTING_VERSION
+const	ENTERPRISE_POLICY_NONE	0
+const	ENTERPRISE_POLICY_ALLOWED	1
+const	ENTERPRISE_POLICY_ENLIGHTENED	2
+const	ENTERPRISE_POLICY_EXEMPT	4
+const	SRPHOSTING_TYPE_NONE	0
+const	SRPHOSTING_TYPE_WINHTTP	1
+const	SRPHOSTING_TYPE_WININET	2
+const	SRPHOSTING_VERSION1	1

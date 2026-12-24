@@ -1,0 +1,69 @@
+fn	GlobalMemoryStatusEx	dll=kernel32 x86=4	__declspec(dllimport) BOOL __stdcall GlobalMemoryStatusEx(_Out_ LPMEMORYSTATUSEX lpBuffer)
+fn	GetSystemInfo	dll=kernel32 x86=4	__declspec(dllimport) void __stdcall GetSystemInfo(_Out_ LPSYSTEM_INFO lpSystemInfo)
+fn	GetSystemTime	dll=kernel32 x86=4	__declspec(dllimport) void __stdcall GetSystemTime(_Out_ LPSYSTEMTIME lpSystemTime)
+fn	GetSystemTimeAsFileTime	dll=kernel32 x86=4	__declspec(dllimport) void __stdcall GetSystemTimeAsFileTime(_Out_ LPFILETIME lpSystemTimeAsFileTime)
+fn	GetLocalTime	dll=kernel32 x86=4	__declspec(dllimport) void __stdcall GetLocalTime(_Out_ LPSYSTEMTIME lpSystemTime)
+fn	IsUserCetAvailableInEnvironment	dll=kernel32 x86=4	__declspec(dllimport) BOOL __stdcall IsUserCetAvailableInEnvironment(_In_ DWORD UserCetEnvironment)
+fn	GetSystemLeapSecondInformation	dll=kernel32 x86=8	__declspec(dllimport) BOOL __stdcall GetSystemLeapSecondInformation(_Out_ PBOOL Enabled, _Out_ PDWORD Flags)
+fn	GetVersion	dll=kernel32 x86=0	__declspec(deprecated) __declspec(dllimport) _SA_annotes3(SAL_name, "__drv_preferredFunction", "", "2") _GrouP_(_Pre_ _SA_annotes2(SAL_preferredFunction, "IsWindows*", "Deprecated. Use VerifyVersionInfo* or IsWindows* macros from VersionHelpers.") _SAL_nop_impl_) DWORD __stdcall GetVersion(void)
+fn	SetLocalTime	dll=kernel32 x86=4	__declspec(dllimport) BOOL __stdcall SetLocalTime(_In_ const SYSTEMTIME *lpSystemTime)
+fn	GetTickCount	dll=kernel32 x86=0	_SA_annotes3(SAL_name, "__drv_preferredFunction", "", "2") _GrouP_(_Pre_ _SA_annotes2(SAL_preferredFunction, "GetTickCount64", "GetTickCount overflows roughly every 49 days.  Code that does not take that into account can loop indefinitely.  GetTickCount64 operates on 64 bit values and does not have that problem") _SAL_nop_impl_) __declspec(dllimport) DWORD __stdcall GetTickCount(void)
+fn	GetTickCount64	dll=kernel32 x86=0	__declspec(dllimport) ULONGLONG __stdcall GetTickCount64(void)
+fn	GetSystemTimeAdjustment	dll=kernel32 x86=12	__declspec(dllimport) _Success_(return != 0) BOOL __stdcall GetSystemTimeAdjustment(_Out_ PDWORD lpTimeAdjustment, _Out_ PDWORD lpTimeIncrement, _Out_ PBOOL lpTimeAdjustmentDisabled)
+fn	GetSystemTimeAdjustmentPrecise	dll=api-ms-win-core-sysinfo-l1-2-4 x86=12	__declspec(dllimport) _Success_(return != 0) BOOL __stdcall GetSystemTimeAdjustmentPrecise(_Out_ PDWORD64 lpTimeAdjustment, _Out_ PDWORD64 lpTimeIncrement, _Out_ PBOOL lpTimeAdjustmentDisabled)
+fn	GetSystemDirectoryA	dll=kernel32 x86=8	__declspec(dllimport) _Success_(return != 0 && return < uSize) UINT __stdcall GetSystemDirectoryA(_Out_writes_to_opt_(uSize, return + 1) LPSTR lpBuffer, _In_ UINT uSize)
+fn	GetSystemDirectoryW	dll=kernel32 x86=8	__declspec(dllimport) _Success_(return != 0 && return < uSize) UINT __stdcall GetSystemDirectoryW(_Out_writes_to_opt_(uSize, return + 1) LPWSTR lpBuffer, _In_ UINT uSize)
+fn	GetWindowsDirectoryA	dll=kernel32 x86=8	__declspec(dllimport) _Must_inspect_result_ _Success_(return != 0 && return < uSize) UINT __stdcall GetWindowsDirectoryA(_Out_writes_to_opt_(uSize, return + 1) LPSTR lpBuffer, _In_ UINT uSize)
+fn	GetWindowsDirectoryW	dll=kernel32 x86=8	__declspec(dllimport) _Must_inspect_result_ _Success_(return != 0 && return < uSize) UINT __stdcall GetWindowsDirectoryW(_Out_writes_to_opt_(uSize, return + 1) LPWSTR lpBuffer, _In_ UINT uSize)
+fn	GetSystemWindowsDirectoryA	dll=kernel32 x86=8	__declspec(dllimport) _Success_(return != 0 && return < uSize) UINT __stdcall GetSystemWindowsDirectoryA(_Out_writes_to_opt_(uSize, return + 1) LPSTR lpBuffer, _In_ UINT uSize)
+fn	GetSystemWindowsDirectoryW	dll=kernel32 x86=8	__declspec(dllimport) _Success_(return != 0 && return < uSize) UINT __stdcall GetSystemWindowsDirectoryW(_Out_writes_to_opt_(uSize, return + 1) LPWSTR lpBuffer, _In_ UINT uSize)
+fn	GetComputerNameExA	dll=kernel32 x86=12	__declspec(dllimport) _Success_(return != 0) BOOL __stdcall GetComputerNameExA(_In_ COMPUTER_NAME_FORMAT NameType, _Out_writes_to_opt_(*nSize, *nSize + 1) LPSTR lpBuffer, _Inout_ LPDWORD nSize)
+fn	GetComputerNameExW	dll=kernel32 x86=12	__declspec(dllimport) _Success_(return != 0) BOOL __stdcall GetComputerNameExW(_In_ COMPUTER_NAME_FORMAT NameType, _Out_writes_to_opt_(*nSize, *nSize + 1) LPWSTR lpBuffer, _Inout_ LPDWORD nSize)
+fn	SetComputerNameExW	dll=kernel32 x86=8	__declspec(dllimport) BOOL __stdcall SetComputerNameExW(_In_ COMPUTER_NAME_FORMAT NameType, _In_ LPCWSTR lpBuffer)
+fn	SetSystemTime	dll=kernel32 x86=4	__declspec(dllimport) BOOL __stdcall SetSystemTime(_In_ const SYSTEMTIME *lpSystemTime)
+fn	GetVersionExA	dll=kernel32 x86=4	__declspec(deprecated) __declspec(dllimport) _SA_annotes3(SAL_name, "__drv_preferredFunction", "", "2") _GrouP_(_Pre_ _SA_annotes2(SAL_preferredFunction, "IsWindows*", "Deprecated. Use VerifyVersionInfo* or IsWindows* macros from VersionHelpers.") _SAL_nop_impl_) BOOL __stdcall GetVersionExA(_Inout_ LPOSVERSIONINFOA lpVersionInformation)
+fn	GetVersionExW	dll=kernel32 x86=4	__declspec(deprecated) __declspec(dllimport) _SA_annotes3(SAL_name, "__drv_preferredFunction", "", "2") _GrouP_(_Pre_ _SA_annotes2(SAL_preferredFunction, "IsWindows*", "Deprecated. Use VerifyVersionInfo* or IsWindows* macros from VersionHelpers.") _SAL_nop_impl_) BOOL __stdcall GetVersionExW(_Inout_ LPOSVERSIONINFOW lpVersionInformation)
+fn	GetLogicalProcessorInformation	dll=kernel32 x86=8	__declspec(dllimport) BOOL __stdcall GetLogicalProcessorInformation(_Out_writes_bytes_to_opt_(*ReturnedLength, *ReturnedLength) PSYSTEM_LOGICAL_PROCESSOR_INFORMATION Buffer, _Inout_ PDWORD ReturnedLength)
+fn	GetLogicalProcessorInformationEx	dll=kernel32 x86=12	__declspec(dllimport) BOOL __stdcall GetLogicalProcessorInformationEx(_In_ LOGICAL_PROCESSOR_RELATIONSHIP RelationshipType, _Out_writes_bytes_to_opt_(*ReturnedLength, *ReturnedLength) PSYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX Buffer, _Inout_ PDWORD ReturnedLength)
+fn	GetNativeSystemInfo	dll=kernel32 x86=4	__declspec(dllimport) void __stdcall GetNativeSystemInfo(_Out_ LPSYSTEM_INFO lpSystemInfo)
+fn	GetSystemTimePreciseAsFileTime	dll=kernel32 x86=4	__declspec(dllimport) void __stdcall GetSystemTimePreciseAsFileTime(_Out_ LPFILETIME lpSystemTimeAsFileTime)
+fn	GetProductInfo	dll=kernel32 x86=20	__declspec(dllimport) BOOL __stdcall GetProductInfo(_In_ DWORD dwOSMajorVersion, _In_ DWORD dwOSMinorVersion, _In_ DWORD dwSpMajorVersion, _In_ DWORD dwSpMinorVersion, _Out_ PDWORD pdwReturnedProductType)
+fn	GetOsSafeBootMode	dll=api-ms-win-core-sysinfo-l1-2-0 x86=4	__declspec(dllimport) BOOL __stdcall GetOsSafeBootMode(_Out_ PDWORD Flags)
+fn	EnumSystemFirmwareTables	dll=kernel32 x86=12	__declspec(dllimport) UINT __stdcall EnumSystemFirmwareTables(_In_ DWORD FirmwareTableProviderSignature, _Out_writes_bytes_to_opt_(BufferSize, return) PVOID pFirmwareTableEnumBuffer, _In_ DWORD BufferSize)
+fn	GetSystemFirmwareTable	dll=kernel32 x86=16	__declspec(dllimport) UINT __stdcall GetSystemFirmwareTable(_In_ DWORD FirmwareTableProviderSignature, _In_ DWORD FirmwareTableID, _Out_writes_bytes_to_opt_(BufferSize, return) PVOID pFirmwareTableBuffer, _In_ DWORD BufferSize)
+fn	DnsHostnameToComputerNameExW	dll=kernel32 x86=12	__declspec(dllimport) _Success_(return != 0) BOOL __stdcall DnsHostnameToComputerNameExW(_In_ LPCWSTR Hostname, _Out_writes_to_opt_(*nSize, *nSize + 1) LPWSTR ComputerName, _Inout_ LPDWORD nSize)
+fn	GetPhysicallyInstalledSystemMemory	dll=kernel32 x86=4	__declspec(dllimport) _Success_(return != 0) BOOL __stdcall GetPhysicallyInstalledSystemMemory(_Out_ PULONGLONG TotalMemoryInKilobytes)
+fn	SetComputerNameEx2W	dll=kernel32 x86=12	__declspec(dllimport) BOOL __stdcall SetComputerNameEx2W(_In_ COMPUTER_NAME_FORMAT NameType, _In_ DWORD Flags, _In_ LPCWSTR lpBuffer)
+fn	SetSystemTimeAdjustment	dll=kernel32 x86=8	__declspec(dllimport) _Success_(return != 0) BOOL __stdcall SetSystemTimeAdjustment(_In_ DWORD dwTimeAdjustment, _In_ BOOL bTimeAdjustmentDisabled)
+fn	SetSystemTimeAdjustmentPrecise	dll=api-ms-win-core-sysinfo-l1-2-4 x86=12	__declspec(dllimport) _Success_(return != 0) BOOL __stdcall SetSystemTimeAdjustmentPrecise(_In_ DWORD64 dwTimeAdjustment, _In_ BOOL bTimeAdjustmentDisabled)
+fn	InstallELAMCertificateInfo	dll=kernel32 x86=4	__declspec(dllimport) BOOL __stdcall InstallELAMCertificateInfo(_In_ HANDLE ELAMFile)
+fn	GetProcessorSystemCycleTime	dll=kernel32 x86=12	__declspec(dllimport) BOOL __stdcall GetProcessorSystemCycleTime(_In_ USHORT Group, _Out_writes_bytes_to_opt_(*ReturnedLength, *ReturnedLength) PSYSTEM_PROCESSOR_CYCLE_TIME_INFORMATION Buffer, _Inout_ PDWORD ReturnedLength)
+fn	GetOsManufacturingMode	dll=api-ms-win-core-sysinfo-l1-2-3 x86=4	__declspec(dllimport) BOOL __stdcall GetOsManufacturingMode(_Out_ PBOOL pbEnabled)
+fn	GetIntegratedDisplaySize	dll=api-ms-win-core-sysinfo-l1-2-3 x86=4	__declspec(dllimport) HRESULT __stdcall GetIntegratedDisplaySize(_Out_ double *sizeInInches)
+fn	SetComputerNameA	dll=kernel32 x86=4	__declspec(dllimport) BOOL __stdcall SetComputerNameA(_In_ LPCSTR lpComputerName)
+fn	SetComputerNameW	dll=kernel32 x86=4	__declspec(dllimport) BOOL __stdcall SetComputerNameW(_In_ LPCWSTR lpComputerName)
+fn	SetComputerNameExA	dll=kernel32 x86=8	__declspec(dllimport) BOOL __stdcall SetComputerNameExA(_In_ COMPUTER_NAME_FORMAT NameType, _In_ LPCSTR lpBuffer)
+fn	GetDeveloperDriveEnablementState	dll=api-ms-win-core-sysinfo-l1-2-7 x86=0	__declspec(dllimport) DEVELOPER_DRIVE_ENABLEMENT_STATE __stdcall GetDeveloperDriveEnablementState(void)
+fn	GetRuntimeAttestationReport	dll=api-ms-win-core-sysinfo-l1-2-8 x86=24	__declspec(dllimport) BOOL __stdcall GetRuntimeAttestationReport(_In_reads_bytes_opt_(32) UCHAR *Nonce, _In_ UINT16 PackageVersion, _In_ UINT64 ReportTypesBitmap, _Out_writes_bytes_to_opt_(*ReportBufferSize, *ReportBufferSize) PVOID ReportBuffer, _Inout_ PUINT32 ReportBufferSize)
+type	SYSTEM_INFO,LPSYSTEM_INFO		typedef struct _SYSTEM_INFO { union { DWORD dwOemId; struct { WORD wProcessorArchitecture; WORD wReserved; }; }; DWORD dwPageSize; LPVOID lpMinimumApplicationAddress; LPVOID lpMaximumApplicationAddress; DWORD_PTR dwActiveProcessorMask; DWORD dwNumberOfProcessors; DWORD dwProcessorType; DWORD dwAllocationGranularity; WORD wProcessorLevel; WORD wProcessorRevision; } SYSTEM_INFO, *LPSYSTEM_INFO
+type	MEMORYSTATUSEX,LPMEMORYSTATUSEX		typedef struct _MEMORYSTATUSEX { DWORD dwLength; DWORD dwMemoryLoad; DWORDLONG ullTotalPhys; DWORDLONG ullAvailPhys; DWORDLONG ullTotalPageFile; DWORDLONG ullAvailPageFile; DWORDLONG ullTotalVirtual; DWORDLONG ullAvailVirtual; DWORDLONG ullAvailExtendedVirtual; } MEMORYSTATUSEX, *LPMEMORYSTATUSEX
+type	COMPUTER_NAME_FORMAT		typedef enum _COMPUTER_NAME_FORMAT { ComputerNameNetBIOS, ComputerNameDnsHostname, ComputerNameDnsDomain, ComputerNameDnsFullyQualified, ComputerNamePhysicalNetBIOS, ComputerNamePhysicalDnsHostname, ComputerNamePhysicalDnsDomain, ComputerNamePhysicalDnsFullyQualified, ComputerNameMax } COMPUTER_NAME_FORMAT
+type	DEVELOPER_DRIVE_ENABLEMENT_STATE		typedef enum DEVELOPER_DRIVE_ENABLEMENT_STATE { DeveloperDriveEnablementStateError, DeveloperDriveEnabled, DeveloperDriveDisabledBySystemPolicy, DeveloperDriveDisabledByGroupPolicy } DEVELOPER_DRIVE_ENABLEMENT_STATE
+const	USER_CET_ENVIRONMENT_WIN32_PROCESS	0
+const	USER_CET_ENVIRONMENT_SGX2_ENCLAVE	2
+const	USER_CET_ENVIRONMENT_VBS_ENCLAVE	16
+const	USER_CET_ENVIRONMENT_VBS_BASIC_ENCLAVE	17
+const	SCEX2_ALT_NETBIOS_NAME	1
+const	ComputerNameNetBIOS	0
+const	ComputerNameDnsHostname	1
+const	ComputerNameDnsDomain	2
+const	ComputerNameDnsFullyQualified	3
+const	ComputerNamePhysicalNetBIOS	4
+const	ComputerNamePhysicalDnsHostname	5
+const	ComputerNamePhysicalDnsDomain	6
+const	ComputerNamePhysicalDnsFullyQualified	7
+const	ComputerNameMax	8
+const	DeveloperDriveEnablementStateError	0
+const	DeveloperDriveEnabled	1
+const	DeveloperDriveDisabledBySystemPolicy	2
+const	DeveloperDriveDisabledByGroupPolicy	3

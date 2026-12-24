@@ -1,0 +1,13 @@
+fn	SwDeviceCreate	dll=cfgmgr32 x86=32	_Check_return_ HRESULT __stdcall SwDeviceCreate(_In_ PCWSTR pszEnumeratorName, _In_ PCWSTR pszParentDeviceInstance, _In_ const SW_DEVICE_CREATE_INFO *pCreateInfo, _In_ ULONG cPropertyCount, _In_reads_opt_(cPropertyCount) const DEVPROPERTY *pProperties, _In_ SW_DEVICE_CREATE_CALLBACK pCallback, _In_opt_ PVOID pContext, _Out_ PHSWDEVICE phSwDevice)
+fn	SwDeviceClose	dll=cfgmgr32 x86=4	void __stdcall SwDeviceClose(_In_ HSWDEVICE hSwDevice)
+fn	SwDeviceSetLifetime	dll=cfgmgr32 x86=8	_Check_return_ HRESULT __stdcall SwDeviceSetLifetime(_In_ HSWDEVICE hSwDevice, _In_ SW_DEVICE_LIFETIME Lifetime)
+fn	SwDeviceGetLifetime	dll=cfgmgr32 x86=8	_Check_return_ HRESULT __stdcall SwDeviceGetLifetime(_In_ HSWDEVICE hSwDevice, _Out_ PSW_DEVICE_LIFETIME pLifetime)
+fn	SwDevicePropertySet	dll=cfgmgr32 x86=12	_Check_return_ HRESULT __stdcall SwDevicePropertySet(_In_ HSWDEVICE hSwDevice, _In_ ULONG cPropertyCount, _In_reads_(cPropertyCount) const DEVPROPERTY *pProperties)
+fn	SwDeviceInterfaceRegister	dll=cfgmgr32 x86=28	_Check_return_ HRESULT __stdcall SwDeviceInterfaceRegister(_In_ HSWDEVICE hSwDevice, _In_ const GUID *pInterfaceClassGuid, _In_opt_ PCWSTR pszReferenceString, _In_ ULONG cPropertyCount, _In_reads_opt_(cPropertyCount) const DEVPROPERTY *pProperties, _In_ BOOL fEnabled, PWSTR *ppszDeviceInterfaceId)
+fn	SwMemFree	dll=cfgmgr32 x86=4	void __stdcall SwMemFree(_In_ PVOID pMem)
+fn	SwDeviceInterfaceSetState	dll=cfgmgr32 x86=12	_Check_return_ HRESULT __stdcall SwDeviceInterfaceSetState(_In_ HSWDEVICE hSwDevice, _In_ PCWSTR pszDeviceInterfaceId, _In_ BOOL fEnabled)
+fn	SwDeviceInterfacePropertySet	dll=cfgmgr32 x86=16	_Check_return_ HRESULT __stdcall SwDeviceInterfacePropertySet(_In_ HSWDEVICE hSwDevice, _In_ PCWSTR pszDeviceInterfaceId, _In_ ULONG cPropertyCount, _In_reads_(cPropertyCount) const DEVPROPERTY *pProperties)
+type	struct HSWDEVICE__		struct HSWDEVICE__ { int unused; }
+type	HSWDEVICE		typedef struct HSWDEVICE__ *HSWDEVICE
+type	PHSWDEVICE		typedef HSWDEVICE *PHSWDEVICE
+type	SW_DEVICE_CREATE_CALLBACK		typedef void(__stdcall *SW_DEVICE_CREATE_CALLBACK)(_In_ HSWDEVICE hSwDevice, _In_ HRESULT CreateResult, _In_opt_ PVOID pContext, _In_opt_ PCWSTR pszDeviceInstanceId)

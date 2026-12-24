@@ -1,0 +1,105 @@
+// rtmv2.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/rtmv2.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/rtmv2 {
+    use windows/minwindef
+    use windows/winnt
+    pub set RTM_DEST_HANDLE = winnt.HANDLE
+    pub set RTM_ENTITY_HANDLE = winnt.HANDLE
+    pub set RTM_ENUM_FLAGS = 0..2^32-1
+    pub set RTM_ENUM_HANDLE = winnt.HANDLE
+    pub set RTM_NEXTHOP_HANDLE = winnt.HANDLE
+    pub set RTM_NOTIFY_FLAGS = 0..2^32-1
+    pub set RTM_NOTIFY_HANDLE = winnt.HANDLE
+    pub set RTM_ROUTE_HANDLE = winnt.HANDLE
+    pub set RTM_ROUTE_LIST_HANDLE = winnt.HANDLE
+    pub set RTM_VIEW_SET = 0..2^32-1
+    pub fn RtmDeregisterEntity(RtmRegHandle ∈ RTM_ENTITY_HANDLE) (r ∈ minwindef.DWORD) { host expr call RtmDeregisterEntity stdcall lib "rtm" }
+    pub fn RtmLockDestination(RtmRegHandle ∈ RTM_ENTITY_HANDLE, DestHandle ∈ RTM_DEST_HANDLE, Exclusive ∈ minwindef.BOOL, LockDest ∈ minwindef.BOOL) (r ∈ minwindef.DWORD) { host expr call RtmLockDestination stdcall lib "rtm" }
+    pub fn RtmBlockMethods(RtmRegHandle ∈ RTM_ENTITY_HANDLE, TargetHandle ∈ winnt.HANDLE, TargetType ∈ minwindef.UCHAR, BlockingFlag ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call RtmBlockMethods stdcall lib "rtm" }
+    pub fn RtmHoldDestination(RtmRegHandle ∈ RTM_ENTITY_HANDLE, DestHandle ∈ RTM_DEST_HANDLE, TargetViews ∈ RTM_VIEW_SET, HoldTime ∈ minwindef.ULONG) (r ∈ minwindef.DWORD) { host expr call RtmHoldDestination stdcall lib "rtm" }
+    pub fn RtmDeleteEnumHandle(RtmRegHandle ∈ RTM_ENTITY_HANDLE, EnumHandle ∈ RTM_ENUM_HANDLE) (r ∈ minwindef.DWORD) { host expr call RtmDeleteEnumHandle stdcall lib "rtm" }
+    pub fn RtmMarkDestForChangeNotification(RtmRegHandle ∈ RTM_ENTITY_HANDLE, NotifyHandle ∈ RTM_NOTIFY_HANDLE, DestHandle ∈ RTM_DEST_HANDLE, MarkDest ∈ minwindef.BOOL) (r ∈ minwindef.DWORD) { host expr call RtmMarkDestForChangeNotification stdcall lib "rtm" }
+    pub fn RtmDeregisterFromChangeNotification(RtmRegHandle ∈ RTM_ENTITY_HANDLE, NotifyHandle ∈ RTM_NOTIFY_HANDLE) (r ∈ minwindef.DWORD) { host expr call RtmDeregisterFromChangeNotification stdcall lib "rtm" }
+    pub fn RtmDeleteRouteList(RtmRegHandle ∈ RTM_ENTITY_HANDLE, RouteListHandle ∈ RTM_ROUTE_LIST_HANDLE) (r ∈ minwindef.DWORD) { host expr call RtmDeleteRouteList stdcall lib "rtm" }
+    pub RTM_MAX_ADDRESS_SIZE = 16
+    pub RTM_MAX_VIEWS = 32
+    pub RTM_VIEW_ID_UCAST = 0
+    pub RTM_VIEW_ID_MCAST = 1
+    pub RTM_VIEW_MASK_SIZE = 32
+    pub RTM_VIEW_MASK_NONE = 0
+    pub RTM_VIEW_MASK_ANY = 0
+    pub RTM_VIEW_MASK_UCAST = 1
+    pub RTM_VIEW_MASK_MCAST = 2
+    pub RTM_VIEW_MASK_ALL = 4294967295
+    pub IPV6_ADDRESS_LEN_IN_BYTES = 16
+    pub RTM_DEST_FLAG_NATURAL_NET = 1
+    pub RTM_DEST_FLAG_FWD_ENGIN_ADD = 2
+    pub RTM_DEST_FLAG_DONT_FORWARD = 4
+    pub RTM_ROUTE_STATE_CREATED = 0
+    pub RTM_ROUTE_STATE_DELETING = 1
+    pub RTM_ROUTE_STATE_DELETED = 2
+    pub RTM_ROUTE_FLAGS_MARTIAN = 1
+    pub RTM_ROUTE_FLAGS_BLACKHOLE = 2
+    pub RTM_ROUTE_FLAGS_DISCARD = 4
+    pub RTM_ROUTE_FLAGS_INACTIVE = 8
+    pub RTM_ROUTE_FLAGS_LOCAL = 16
+    pub RTM_ROUTE_FLAGS_REMOTE = 32
+    pub RTM_ROUTE_FLAGS_MYSELF = 64
+    pub RTM_ROUTE_FLAGS_LOOPBACK = 128
+    pub RTM_ROUTE_FLAGS_MCAST = 256
+    pub RTM_ROUTE_FLAGS_LOCAL_MCAST = 512
+    pub RTM_ROUTE_FLAGS_LIMITED_BC = 1024
+    pub RTM_ROUTE_FLAGS_ZEROS_NETBC = 4096
+    pub RTM_ROUTE_FLAGS_ZEROS_SUBNETBC = 8192
+    pub RTM_ROUTE_FLAGS_ONES_NETBC = 16384
+    pub RTM_ROUTE_FLAGS_ONES_SUBNETBC = 32768
+    pub RTM_ROUTE_FLAGS_FORWARDING = 15
+    pub RTM_ROUTE_FLAGS_ANY_UNICAST = 112
+    pub RTM_ROUTE_FLAGS_ANY_MCAST = 768
+    pub RTM_ROUTE_FLAGS_NET_BCAST = 20480
+    pub RTM_NEXTHOP_STATE_CREATED = 0
+    pub RTM_NEXTHOP_STATE_DELETED = 1
+    pub RTM_NEXTHOP_FLAGS_REMOTE = 1
+    pub RTM_NEXTHOP_FLAGS_DOWN = 2
+    pub METHOD_TYPE_ALL_METHODS = 4294967295
+    pub METHOD_RIP2_NEIGHBOUR_ADDR = 1
+    pub METHOD_RIP2_OUTBOUND_INTF = 2
+    pub METHOD_RIP2_ROUTE_TAG = 4
+    pub METHOD_RIP2_ROUTE_TIMESTAMP = 8
+    pub METHOD_BGP4_AS_PATH = 1
+    pub METHOD_BGP4_PEER_ID = 2
+    pub METHOD_BGP4_PA_ORIGIN = 4
+    pub METHOD_BGP4_NEXTHOP_ATTR = 8
+    pub RTM_RESUME_METHODS = 0
+    pub RTM_BLOCK_METHODS = 1
+    pub RTM_ROUTE_CHANGE_FIRST = 1
+    pub RTM_ROUTE_CHANGE_NEW = 2
+    pub RTM_ROUTE_CHANGE_BEST = 65536
+    pub RTM_NEXTHOP_CHANGE_NEW = 1
+    pub RTM_MATCH_NONE = 0
+    pub RTM_MATCH_OWNER = 1
+    pub RTM_MATCH_NEIGHBOUR = 2
+    pub RTM_MATCH_PREF = 4
+    pub RTM_MATCH_NEXTHOP = 8
+    pub RTM_MATCH_INTERFACE = 16
+    pub RTM_MATCH_FULL = 65535
+    pub RTM_BEST_PROTOCOL = 0
+    pub RTM_THIS_PROTOCOL = 4294967295
+    pub RTM_ENUM_START = 0
+    pub RTM_ENUM_NEXT = 1
+    pub RTM_ENUM_RANGE = 2
+    pub RTM_ENUM_ALL_DESTS = 0
+    pub RTM_ENUM_OWN_DESTS = 16777216
+    pub RTM_ENUM_ALL_ROUTES = 0
+    pub RTM_ENUM_OWN_ROUTES = 65536
+    pub RTM_NUM_CHANGE_TYPES = 3
+    pub RTM_CHANGE_TYPE_ALL = 1
+    pub RTM_CHANGE_TYPE_BEST = 2
+    pub RTM_CHANGE_TYPE_FORWARDING = 4
+    pub RTM_NOTIFY_ONLY_MARKED_DESTS = 65536
+    pub RTM_ENTITY_REGISTERED = 0
+    pub RTM_ENTITY_DEREGISTERED = 1
+    pub RTM_ROUTE_EXPIRED = 2
+    pub RTM_CHANGE_NOTIFICATION = 3
+}
+// left out, a pointer whose direction the header does not say: RtmAddNextHop, RtmAddRouteToDest, RtmConvertIpv6AddressAndLengthToNetAddress, RtmConvertNetAddressToIpv6AddressAndLength, RtmCreateDestEnum, RtmCreateNextHopEnum, RtmCreateRouteEnum, RtmCreateRouteList, RtmCreateRouteListEnum, RtmDeleteNextHop, RtmDeleteRouteToDest, RtmFindNextHop, RtmGetChangeStatus, RtmGetChangedDests, RtmGetDestInfo, RtmGetEntityInfo, RtmGetEntityMethods, RtmGetEnumDests, RtmGetEnumNextHops, RtmGetEnumRoutes, RtmGetExactMatchDestination, RtmGetExactMatchRoute, RtmGetLessSpecificDestination, RtmGetListEnumRoutes, RtmGetMostSpecificDestination, RtmGetNextHopInfo, RtmGetNextHopPointer, RtmGetOpaqueInformationPointer, RtmGetRegisteredEntities, RtmGetRouteInfo, RtmGetRoutePointer, RtmIgnoreChangedDests, RtmInsertInRouteList, RtmInvokeMethod, RtmIsBestRoute, RtmIsMarkedForChangeNotification, RtmLockNextHop, RtmLockRoute, RtmReferenceHandles, RtmRegisterEntity, RtmRegisterForChangeNotification, RtmReleaseChangedDests, RtmReleaseDestInfo, RtmReleaseDests, RtmReleaseEntities, RtmReleaseEntityInfo, RtmReleaseNextHopInfo, RtmReleaseNextHops, RtmReleaseRouteInfo, RtmReleaseRoutes, RtmUpdateAndUnlockRoute

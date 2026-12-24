@@ -1,0 +1,2 @@
+fn	Netbios	dll=netapi32 x86=4	UCHAR __stdcall Netbios(PNCB pncb)
+type	NCB,PNCB	x86=differs	typedef struct _NCB { UCHAR ncb_command; UCHAR ncb_retcode; UCHAR ncb_lsn; UCHAR ncb_num; PUCHAR ncb_buffer; WORD ncb_length; UCHAR ncb_callname[16]; UCHAR ncb_name[16]; UCHAR ncb_rto; UCHAR ncb_sto; void(__stdcall *ncb_post)(struct _NCB *); UCHAR ncb_lana_num; UCHAR ncb_cmd_cplt; UCHAR ncb_reserve[18]; HANDLE ncb_event; } NCB, *PNCB

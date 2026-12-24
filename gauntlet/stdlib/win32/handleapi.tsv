@@ -1,0 +1,5 @@
+fn	CloseHandle	dll=kernel32 x86=4	__declspec(dllimport) BOOL __stdcall CloseHandle(_In_ _Post_ptr_invalid_ HANDLE hObject)
+fn	DuplicateHandle	dll=kernel32 x86=28	__declspec(dllimport) BOOL __stdcall DuplicateHandle(_In_ HANDLE hSourceProcessHandle, _In_ HANDLE hSourceHandle, _In_ HANDLE hTargetProcessHandle, LPHANDLE lpTargetHandle, _In_ DWORD dwDesiredAccess, _In_ BOOL bInheritHandle, _In_ DWORD dwOptions)
+fn	CompareObjectHandles	dll=api-ms-win-core-handle-l1-1-0 x86=8	__declspec(dllimport) BOOL __stdcall CompareObjectHandles(_In_ HANDLE hFirstObjectHandle, _In_ HANDLE hSecondObjectHandle)
+fn	GetHandleInformation	dll=kernel32 x86=8	__declspec(dllimport) BOOL __stdcall GetHandleInformation(_In_ HANDLE hObject, _Out_ LPDWORD lpdwFlags)
+fn	SetHandleInformation	dll=kernel32 x86=12	__declspec(dllimport) BOOL __stdcall SetHandleInformation(_In_ HANDLE hObject, _In_ DWORD dwMask, _In_ DWORD dwFlags)

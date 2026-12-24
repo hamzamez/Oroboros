@@ -1,0 +1,12 @@
+// wtshintapi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/wtshintapi.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/wtshintapi {
+    use windows/basetsd
+    use windows/minwindef
+    use windows/windef
+    use windows/winnt
+    pub fn WTSSetRenderHint(pRenderHintID ∈ basetsd.UINT64 inout, hwndOwner ∈ windef.HWND, renderHintType ∈ minwindef.DWORD, pHintData ∈ Array(0..255)) (r ∈ winnt.HRESULT) where len(pHintData) <= 2^32-1 ensure pHintData' == pHintData { host expr call WTSSetRenderHint(&pRenderHintID, hwndOwner, renderHintType, len(pHintData), pHintData) stdcall lib "wtsapi32" }
+    pub RENDER_HINT_CLEAR = 0
+    pub RENDER_HINT_VIDEO = 1
+    pub RENDER_HINT_MAPPEDWINDOW = 2
+}

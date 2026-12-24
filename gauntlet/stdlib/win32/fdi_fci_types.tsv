@@ -1,0 +1,3 @@
+type	ERF	pack=0/4	typedef struct { int erfOper; int erfType; BOOL fError; } ERF
+type	PERF		typedef ERF *PERF
+type	TCOMP		typedef unsigned short TCOMP

@@ -5,13 +5,17 @@ import (
 	"fmt"
 	"go/scanner"
 	"go/token"
+	"maps"
 	"os"
 	"path/filepath"
 	"reflect"
+	"regexp"
 	"slices"
+	"sort"
 	"strings"
 	"testing"
 
+	"github.com/hamzamez/oroboros/core"
 	"github.com/hamzamez/oroboros/planted"
 )
 
@@ -40,6 +44,24 @@ func strangers(tg, whole *Target, held map[string]bool) (bad []string) {
 					}
 					continue
 				}
+				if f.Name == "Interface" || f.Name == "Members" { // of a module, those the target has
+					x, y := a.MapIndex(k).Interface().(map[string]bool), map[string]bool{}
+					if z := b.MapIndex(k); z.IsValid() {
+						y = z.Interface().(map[string]bool)
+					}
+					for _, n := range otherwiseMarked(tg, k.String(), x, y) {
+						bad = append(bad, f.Name+" "+n)
+					}
+					continue
+				}
+				if x := a.MapIndex(k); f.Name == "Defs" { // of a module, those the target has
+					for j := range x.Len() {
+						if e := f.Name + " " + k.String() + " " + claimsPlace.ReplaceAllString(canonText(x.Index(j)), ""); !held[e] && tg.Defs[k.String()][j].Kind != "use" { // a library the whole's claims alone speak of is no `use` of it (spec.go)
+							bad = append(bad, e)
+						}
+					}
+					continue
+				}
 				if x := b.MapIndex(k); !x.IsValid() || !same(a.MapIndex(k), x) {
 					bad = append(bad, f.Name+" "+fmt.Sprint(k.Interface()))
 				}
@@ -54,6 +76,21 @@ func strangers(tg, whole *Target, held map[string]bool) (bad []string) {
 			if !same(a, b) {
 				bad = append(bad, f.Name)
 			}
+		}
+	}
+	return bad
+}
+
+// otherwiseMarked are the names of a module in one of two sets, the target's and the whole's, and not in the other, of those the target has.
+func otherwiseMarked(tg *Target, mod string, its, wholes map[string]bool) (bad []string) {
+	for n := range its {
+		if !wholes[n] {
+			bad = append(bad, mod+"."+n)
+		}
+	}
+	for n := range wholes {
+		if tg.Prims.Has(mod+"."+n) && !its[n] {
+			bad = append(bad, mod+"."+n)
 		}
 	}
 	return bad
@@ -84,6 +121,11 @@ func canonText(v reflect.Value) string {
 func listed(tg *Target) map[string]bool {
 	out := map[string]bool{}
 	v := reflect.ValueOf(tg).Elem()
+	for m, fs := range tg.Defs {
+		for _, f := range fs {
+			out["Defs "+m+" "+claimsPlace.ReplaceAllString(canonText(reflect.ValueOf(f)), "")] = true
+		}
+	}
 	for i := 0; i < v.NumField(); i++ {
 		if f := v.Type().Field(i); f.IsExported() && v.Field(i).Kind() == reflect.Slice {
 			for j := 0; j < v.Field(i).Len(); j++ {
@@ -110,8 +152,8 @@ func TestAPartOfATargetIsTheWholeAtItsNames(t *testing.T) {
 	}
 }
 
-// partLoader loads a target for a program that uses a module, and says what was left out.
-func partLoader(t *testing.T, target string) (load func(m string) (*Target, []string, error), differ func(*Target) []string) {
+// partLoader loads a target for a program that uses a module and has some words, and says what it read.
+func partLoader(t *testing.T, target string) (load func(m string, words ...string) (*Target, *part, error), whole *Target, differ func(*Target) []string) {
 	dir := t.TempDir()
 	dirs, libs := []string{dir, "../targets"}, []string{dir, "../lib"}
 	src := filepath.Join(dir, "p.oro")
@@ -120,18 +162,23 @@ func partLoader(t *testing.T, target string) (load func(m string) (*Target, []st
 		t.Fatal(err)
 	}
 	held := listed(whole)
-	return func(m string) (*Target, []string, error) {
-		if err := os.WriteFile(src, []byte("use "+m+"\nexport fn main() (Int) { 0 }\n"), 0o644); err != nil {
+	return func(m string, words ...string) (*Target, *part, error) {
+		if err := os.WriteFile(src, []byte("use "+m+"\nexport fn main() (Int) { 0 }\n"+strings.Join(words, " ")), 0o644); err != nil {
 			t.Fatal(err)
 		}
-		out := unmentioned(src, target, dirs, libs)
-		tg, err := loadLayersWithout(out, target, dirs, libs)
-		return tg, out, err
-	}, func(tg *Target) []string { return strangers(tg, whole, held) }
+		of := partFor(src, target, dirs, libs)
+		tg, err := loadPart(of, target, dirs, libs)
+		return tg, of, err
+	}, whole, func(tg *Target) []string { return strangers(tg, whole, held) }
 }
 
 func partsOf(t *testing.T, target string, glues []string, least int) {
-	load, differ := partLoader(t, target)
+	load, whole, differ := partLoader(t, target)
+	members := map[string][]string{} // a module's, those its axioms give it among them
+	for n := range whole.Prims.All() {
+		m := moduleOf(n)
+		members[m] = append(members[m], strings.TrimPrefix(n, m+"."))
+	}
 	var mods []string
 	for _, g := range append([]string{target}, glues...) {
 		filepath.WalkDir("../targets/"+g, func(p string, e os.DirEntry, err error) error {
@@ -147,32 +194,50 @@ func partsOf(t *testing.T, target string, glues []string, least int) {
 	if len(mods) < least {
 		t.Fatalf("%d modules of %s's are files of modules alone: too few to ask", len(mods), target)
 	}
-	n, from, left := planted.Sample(len(mods)), os.Getpid(), 0
+	n, from, left, asked := planted.Sample(len(mods)), os.Getpid(), 0, 0
 	if len(mods) > 1000 { // the browser's, an interface each and all of one shape
 		n = min(n, 60)
 	}
 	for i := range n {
 		m := mods[(from+i*len(mods)/n)%len(mods)]
-		tg, out, err := load(m)
+		// a program says one of its names, or a third of them
+		all := members[m]
+		sort.Strings(all)
+		var words []string
+		for j, w := range all {
+			if (from+i)%2 == 0 && j%3 == from%3 || j == from%len(all) {
+				words = append(words, strings.ReplaceAll(w, "-", "_"))
+			}
+		}
+		tg, of, err := load(m, words...)
 		if err != nil {
-			t.Errorf("%s: %v", m, err)
+			t.Errorf("%s, saying %.200v: %v", m, words, err)
 			continue
 		}
-		left += len(out)
-		if target == "go" && len(out) < len(mods)/2 {
-			t.Errorf("%s: only %d files are left out", m, len(out))
+		left += len(of.cut)
+		if target == "go" && len(of.cut) < len(mods)/3 {
+			t.Errorf("%s: only %d modules are left out", m, len(of.cut))
+		}
+		for _, w := range words {
+			asked++
+			if _, ok := tg.Prims.Get(m + "." + strings.ReplaceAll(w, "_", "-")); !ok && whole.Prims.Has(m+"."+strings.ReplaceAll(w, "_", "-")) {
+				t.Errorf("%s.%s is said, and the part has it not", m, w)
+			}
 		}
 		if bad := differ(tg); len(bad) > 0 {
 			t.Errorf("%s: %d entries are not the whole's: %.900s", m, len(bad), strings.Join(bad[:min(len(bad), 6)], ", "))
 		}
 	}
-	t.Logf("%d of %d modules asked, %d files left out of each", n, len(mods), left/max(n, 1))
+	if asked == 0 {
+		t.Error("no name was asked")
+	}
+	t.Logf("%d of %d modules asked, %d names of theirs, %d modules left out of each", n, len(mods), asked, left/max(n, 1))
 }
 
 // A FILE OF MODULES SIDE BY SIDE IS READ MODULE BY MODULE (browser-2026-12-24): a page that writes a node's text loads the interfaces above it and not the standard's others, each as the whole target has it. Planted: what an axiom takes from is left out with the rest.
 func TestAFileOfModulesIsReadModuleByModule(t *testing.T) {
-	load, differ := partLoader(t, "browser")
-	tg, out, err := load("browser/HTMLInputElement")
+	load, _, differ := partLoader(t, "browser")
+	tg, of, err := load("browser/HTMLInputElement", "value", "textContent", "set_textContent")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -184,18 +249,15 @@ func TestAFileOfModulesIsReadModuleByModule(t *testing.T) {
 			t.Errorf("%s is not there", n)
 		}
 	}
-	if _, ok := tg.Prims.Get("browser/HTMLCanvasElement.width"); ok || len(out) < 1000 {
-		t.Errorf("%d modules are left out, and HTMLCanvasElement's %v", len(out), !ok)
-	}
-	if text := withoutBlocks("module a/B {\n    x\n}\nmodule a/C {\n    y\n}\n", map[string]bool{"a/B": true}); text != "\n\n\nmodule a/C {\n    y\n}\n" {
-		t.Errorf("a module left out leaves the lines of the others: %q", text)
+	if _, ok := tg.Prims.Get("browser/HTMLCanvasElement.width"); ok || len(of.cut) < 1000 {
+		t.Errorf("%d modules are left out, and HTMLCanvasElement's %v", len(of.cut), !ok)
 	}
 	if !planted.Due(t) {
 		return
 	}
 	PlantAboveUnread = true
 	defer func() { PlantAboveUnread = false }()
-	if tg, _, err := load("browser/HTMLInputElement"); err == nil && len(differ(tg)) == 0 {
+	if tg, _, err := load("browser/HTMLInputElement", "value", "textContent", "set_textContent"); err == nil && len(differ(tg)) == 0 {
 		if _, ok := tg.Prims.Get("browser/HTMLInputElement.set-textContent"); ok {
 			t.Error("PlantAboveUnread: an input still has a node's text, so the test cannot fail")
 		}
@@ -206,22 +268,22 @@ func TestAPartThatIsNotClosedIsSeen(t *testing.T) {
 	if !planted.Due(t) {
 		t.Skip("the faults are planted at a merge and at night")
 	}
-	load, differ := partLoader(t, "go")
-	if tg, _, err := load("go/net/http"); err != nil || len(differ(tg)) > 0 {
+	load, _, differ := partLoader(t, "go")
+	if tg, _, err := load("go/net/http", "ListenAndServe", "Client"); err != nil || len(differ(tg)) > 0 {
 		t.Fatalf("go/net/http: %v", err)
 	}
 	PlantPartNotClosed = true
 	defer func() { PlantPartNotClosed = false }()
-	if tg, _, err := load("go/net/http"); err == nil && len(differ(tg)) == 0 {
+	if tg, _, err := load("go/net/http", "ListenAndServe", "Client"); err == nil && len(differ(tg)) == 0 {
 		t.Error("PlantPartNotClosed: go/net/http is still the whole at its names, so the test beside this one cannot fail")
 	}
 	PlantPartNotClosed = false
 
-	if _, _, err := load("go/math/rand/v2"); err != nil {
+	if _, _, err := load("go/math/rand/v2", "Shuffle", "Perm"); err != nil {
 		t.Errorf("go/math/rand/v2, which says a set of go/math/rand's by its bare name: %v", err)
 	}
 	PlantOutsideUnread = true
-	if _, _, err := load("go/math/rand/v2"); err == nil {
+	if _, _, err := load("go/math/rand/v2", "Shuffle", "Perm"); err == nil {
 		t.Error("PlantOutsideUnread: go/math/rand/v2 still loads, so what it is inside of is not asked")
 	}
 	PlantOutsideUnread = false
@@ -229,9 +291,9 @@ func TestAPartThatIsNotClosedIsSeen(t *testing.T) {
 	// a target's module that only a module of the target it glues mentions, as win32's do windows' basetsd
 	dir := t.TempDir()
 	for n, text := range map[string]string{
-		"targets/a/a.oro": "target a\nglue b\n", "targets/a/x.oro": "module a/x {\n}\n",
-		"targets/b/b.oro": "target b\n", "targets/b/y.oro": "module b/y {\n    use a/x\n}\n", "targets/b/z.oro": "module b/z {\n}\n",
-		"p.oro": "use b/y\nexport fn main() (Int) { 0 }\n",
+		"targets/a/a.oro": "target a\nglue b\n", "targets/a/x.oro": "module a/x {\n    pub fn g() (Int) { 1 }\n}\n",
+		"targets/b/b.oro": "target b\n", "targets/b/y.oro": "module b/y {\n    use a/x\n    pub fn f() (Int) { x.g() }\n}\n", "targets/b/z.oro": "module b/z {\n}\n",
+		"p.oro": "use b/y\nexport fn main() (Int) { y.f() }\n",
 	} {
 		p := filepath.Join(dir, n)
 		os.MkdirAll(filepath.Dir(p), 0o755)
@@ -240,11 +302,10 @@ func TestAPartThatIsNotClosedIsSeen(t *testing.T) {
 		}
 	}
 	out := func() (names []string) {
-		for _, p := range unmentioned(filepath.Join(dir, "p.oro"), "a", []string{filepath.Join(dir, "targets")}, nil) {
-			if !strings.Contains(p, blockOf) {
-				names = append(names, filepath.Base(p))
-			}
+		for p := range partFor(filepath.Join(dir, "p.oro"), "a", []string{filepath.Join(dir, "targets")}, nil).without {
+			names = append(names, filepath.Base(p))
 		}
+		sort.Strings(names)
 		return names
 	}
 	if got := out(); !slices.Equal(got, []string{"z.oro"}) {
@@ -314,7 +375,7 @@ func TestWhatTheCompilerNamesIsInEveryPart(t *testing.T) {
 			t.Fatal(err)
 		}
 		dirs, libs := []string{dir, "../targets"}, []string{dir, "../lib"}
-		tg, err := loadLayersWithout(unmentioned(src, target, dirs, libs), target, dirs, libs)
+		tg, err := loadPart(partFor(src, target, dirs, libs), target, dirs, libs)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -346,4 +407,127 @@ func TestWhatTheCompilerNamesIsInEveryPart(t *testing.T) {
 	if got := has("windows"); got == want {
 		t.Error("PlantCompilerUnread leaves nothing out, so this test cannot fail")
 	}
+}
+
+// A FILE TAKEN APART BY ITS LINES IS WHAT ITS READER READS (declpart-2026-12-24). Of each file of modules of every target, some declarations are kept and the reader is given what is left: it reads each kept one, on its own line, as it reads it in the whole file, and none that was left out. Planted: PlantDeclarationRunsOn.
+func TestAPartsDeclarationsAreTheReaders(t *testing.T) {
+	planted.Beside(t)
+	var files []*partFile
+	filepath.WalkDir("../targets", func(p string, e os.DirEntry, err error) error {
+		if err == nil && strings.HasSuffix(p, ".oro") {
+			b, _ := os.ReadFile(p)
+			if ms, only := modulesAlone(string(b)); only {
+				files = append(files, &partFile{path: p, mods: ms})
+			}
+		}
+		return nil
+	})
+	if len(files) < 300 {
+		t.Fatalf("%d files of modules", len(files))
+	}
+	n, from := planted.Sample(len(files)), os.Getpid()
+	kept, all := 0, 0
+	for i := range n {
+		f := files[(from+i*len(files)/n)%len(files)]
+		k, a, bad := partedAsRead(f, from%3)
+		kept, all = kept+k, all+a
+		for _, e := range bad[:min(len(bad), 3)] {
+			t.Errorf("%s: %.400s", f.path, e)
+		}
+	}
+	if kept*2 > all || kept*20 < all {
+		t.Errorf("%d declarations of %d were kept: too many or too few to ask anything", kept, all)
+	}
+	t.Logf("%d files, %d declarations of %d kept", n, kept, all)
+	if !planted.Due(t) {
+		return
+	}
+	PlantDeclarationRunsOn = true
+	defer func() { PlantDeclarationRunsOn = false }()
+	if _, _, bad := partedAsRead(&partFile{path: "../targets/go/strings.oro", mods: []string{"go/strings"}}, 0); len(bad) == 0 {
+		t.Error("PlantDeclarationRunsOn: a declaration left out with the one before it is not seen")
+	}
+}
+
+// claimsPlace is a claim's place among the file's forms, which those left out are no part of.
+var claimsPlace = regexp.MustCompile(`At:\d+;`)
+
+// partedAsRead keeps some declarations of a file, one of twelve from the k-th and what those say, and says what its reader then reads otherwise than of the whole.
+func partedAsRead(f *partFile, k int) (kept, all int, bad []string) {
+	f.of = nil
+	f.read()
+	want, named := map[string]bool{}, map[string]bool{}
+	r := &reached{words: map[string]bool{}, asked: map[string]bool{}, waiting: map[string][]*decl{}}
+	var chosen []*decl
+	i := 0
+	for _, p := range slices.Sorted(maps.Keys(f.of)) {
+		m := f.of[p]
+		m.open = true
+		for _, d := range m.decls {
+			d.kept = d.name == ""
+			if strings.HasPrefix(strings.TrimSpace(f.text[d.from:d.to]), "module ") { // written on one line it is one, its members with it
+				wordsOf(f.text[d.from:d.to], func(w string) { named[w] = true })
+			}
+			if d.name != "" {
+				named[d.name] = true
+				r.waiting[d.name] = append(r.waiting[d.name], d)
+				if i%12 == k {
+					chosen = append(chosen, d)
+				}
+				i++
+			}
+		}
+	}
+	for _, d := range chosen {
+		r.keep(d)
+	}
+	r.follow()
+	for _, m := range f.of {
+		for _, d := range m.decls {
+			if d.name != "" {
+				all++
+				if d.kept {
+					kept++
+					want[d.name] = true
+				}
+			}
+		}
+	}
+	read := func(text string, whole bool) map[string]int {
+		forms, err := core.ReadTargetFormsIn(core.NewImports(), text, f.path, "t")
+		if err != nil {
+			bad = append(bad, err.Error())
+		}
+		out := map[string]int{}
+		var walk func(at string, fs []core.TargetForm)
+		walk = func(at string, fs []core.TargetForm) {
+			for _, g := range fs {
+				if m, ok := g.(core.ModuleForm); ok {
+					walk(at+"/"+m.Path, m.Items)
+					continue
+				}
+				for _, n := range g.Names() {
+					n, _, _ = strings.Cut(n, "~") // a callback's claim, its function's
+					if whole && !named[oneSpelling(n)] && !named[core.SetJName(n)] {
+						bad = append(bad, n+" is read, and stands in no declaration of its own")
+					}
+				}
+				out[at+" "+claimsPlace.ReplaceAllString(canonText(reflect.ValueOf(g)), "")]++
+			}
+		}
+		walk("", forms)
+		return out
+	}
+	whole, part := read(f.text, true), read(f.said(), false)
+	n := 0
+	for g, c := range part {
+		if whole[g] < c {
+			bad = append(bad, "not in the whole: "+g)
+		}
+		n += c
+	}
+	if n < kept {
+		bad = append(bad, fmt.Sprintf("%d forms are read, and %d declarations were kept", n, kept))
+	}
+	return kept, all, bad
 }

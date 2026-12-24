@@ -1,0 +1,228 @@
+// ncrypt.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/ncrypt.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/ncrypt {
+    use windows/basetsd
+    use windows/bcrypt
+    use windows/minwindef
+    use windows/wincrypt
+    pub set NCRYPT_HANDLE = basetsd.ULONG_PTR
+    pub set NCRYPT_KEY_HANDLE = basetsd.ULONG_PTR
+    pub set NCRYPT_PROV_HANDLE = basetsd.ULONG_PTR
+    pub set NCRYPT_SECRET_HANDLE = basetsd.ULONG_PTR
+    pub set SECURITY_STATUS = -2^31..2^31-1
+    pub fn NCryptOpenStorageProvider(pszProviderName ∈ Option(ptr), dwFlags ∈ minwindef.DWORD) (phProvider ∈ NCRYPT_PROV_HANDLE, r ∈ SECURITY_STATUS) { host expr call NCryptOpenStorageProvider(&phProvider, pszProviderName, dwFlags) stdcall lib "ncrypt" }
+    pub fn NCryptFinalizeKey(hKey ∈ NCRYPT_KEY_HANDLE, dwFlags ∈ minwindef.DWORD) (r ∈ SECURITY_STATUS) { host expr call NCryptFinalizeKey stdcall lib "ncrypt" }
+    pub fn NCryptEncrypt(hKey ∈ NCRYPT_KEY_HANDLE, pbInput ∈ Array(0..255), pPaddingInfo ∈ Option(ptr), pbOutput ∈ Array(0..255) inout, dwFlags ∈ minwindef.DWORD) (pcbResult ∈ minwindef.DWORD, r ∈ SECURITY_STATUS) where len(pbInput) <= 2^32-1 && len(pbOutput) <= 2^32-1 ensure pbInput' == pbInput { host expr call NCryptEncrypt(hKey, pbInput, len(pbInput), pPaddingInfo, pbOutput, len(pbOutput), &pcbResult, dwFlags) stdcall lib "ncrypt" }
+    pub fn NCryptDecrypt(hKey ∈ NCRYPT_KEY_HANDLE, pbInput ∈ Array(0..255), pPaddingInfo ∈ Option(ptr), pbOutput ∈ Array(0..255) inout, dwFlags ∈ minwindef.DWORD) (pcbResult ∈ minwindef.DWORD, r ∈ SECURITY_STATUS) where len(pbInput) <= 2^32-1 && len(pbOutput) <= 2^32-1 ensure pbInput' == pbInput { host expr call NCryptDecrypt(hKey, pbInput, len(pbInput), pPaddingInfo, pbOutput, len(pbOutput), &pcbResult, dwFlags) stdcall lib "ncrypt" }
+    pub fn NCryptEncapsulate(hKey ∈ NCRYPT_KEY_HANDLE, pbSecretKey ∈ Array(0..255) inout, pbCipherText ∈ Array(0..255) inout, dwFlags ∈ minwindef.ULONG) (pcbSecretKey ∈ minwindef.ULONG, pcbCipherText ∈ minwindef.ULONG, r ∈ SECURITY_STATUS) where len(pbSecretKey) <= 2^32-1 && len(pbCipherText) <= 2^32-1 { host expr call NCryptEncapsulate(hKey, pbSecretKey, len(pbSecretKey), &pcbSecretKey, pbCipherText, len(pbCipherText), &pcbCipherText, dwFlags) stdcall lib "ncrypt" }
+    pub fn NCryptDecapsulate(hKey ∈ NCRYPT_KEY_HANDLE, pbCipherText ∈ Array(0..255), pbSecretKey ∈ Array(0..255) inout, dwFlags ∈ minwindef.ULONG) (pcbSecretKey ∈ minwindef.ULONG, r ∈ SECURITY_STATUS) where len(pbCipherText) <= 2^32-1 && len(pbSecretKey) <= 2^32-1 ensure pbCipherText' == pbCipherText { host expr call NCryptDecapsulate(hKey, pbCipherText, len(pbCipherText), pbSecretKey, len(pbSecretKey), &pcbSecretKey, dwFlags) stdcall lib "ncrypt" }
+    pub fn NCryptSignHash(hKey ∈ NCRYPT_KEY_HANDLE, pPaddingInfo ∈ Option(ptr), pbHashValue ∈ Array(0..255), pbSignature ∈ Array(0..255) inout, dwFlags ∈ minwindef.DWORD) (pcbResult ∈ minwindef.DWORD, r ∈ SECURITY_STATUS) where len(pbHashValue) <= 2^32-1 && len(pbSignature) <= 2^32-1 ensure pbHashValue' == pbHashValue { host expr call NCryptSignHash(hKey, pPaddingInfo, pbHashValue, len(pbHashValue), pbSignature, len(pbSignature), &pcbResult, dwFlags) stdcall lib "ncrypt" }
+    pub fn NCryptVerifySignature(hKey ∈ NCRYPT_KEY_HANDLE, pPaddingInfo ∈ Option(ptr), pbHashValue ∈ Array(0..255), pbSignature ∈ Array(0..255), dwFlags ∈ minwindef.DWORD) (r ∈ SECURITY_STATUS) where len(pbHashValue) <= 2^32-1 && len(pbSignature) <= 2^32-1 ensure pbHashValue' == pbHashValue && pbSignature' == pbSignature { host expr call NCryptVerifySignature(hKey, pPaddingInfo, pbHashValue, len(pbHashValue), pbSignature, len(pbSignature), dwFlags) stdcall lib "ncrypt" }
+    pub fn NCryptDeleteKey(hKey ∈ NCRYPT_KEY_HANDLE, dwFlags ∈ minwindef.DWORD) (r ∈ SECURITY_STATUS) { host expr call NCryptDeleteKey stdcall lib "ncrypt" }
+    pub fn NCryptFreeObject(hObject ∈ NCRYPT_HANDLE) (r ∈ SECURITY_STATUS) { host expr call NCryptFreeObject stdcall lib "ncrypt" }
+    pub fn NCryptIsKeyHandle(hKey ∈ NCRYPT_KEY_HANDLE) (r ∈ minwindef.BOOL) { host expr call NCryptIsKeyHandle stdcall lib "ncrypt" }
+    pub fn NCryptTranslateHandle(hLegacyProv ∈ wincrypt.HCRYPTPROV, hLegacyKey ∈ wincrypt.HCRYPTKEY, dwLegacyKeySpec ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD) (phProvider ∈ NCRYPT_PROV_HANDLE, phKey ∈ NCRYPT_KEY_HANDLE, r ∈ SECURITY_STATUS) { host expr call NCryptTranslateHandle(&phProvider, &phKey, hLegacyProv, hLegacyKey, dwLegacyKeySpec, dwFlags) stdcall lib "ncrypt" }
+    pub fn NCryptSecretAgreement(hPrivKey ∈ NCRYPT_KEY_HANDLE, hPubKey ∈ NCRYPT_KEY_HANDLE, dwFlags ∈ minwindef.DWORD) (phAgreedSecret ∈ NCRYPT_SECRET_HANDLE, r ∈ SECURITY_STATUS) { host expr call NCryptSecretAgreement(hPrivKey, hPubKey, &phAgreedSecret, dwFlags) stdcall lib "ncrypt" }
+    pub fn NCryptKeyDerivation(hKey ∈ NCRYPT_KEY_HANDLE, pParameterList ∈ Option(ptr), pbDerivedKey ∈ Array(0..255) inout, dwFlags ∈ minwindef.ULONG) (pcbResult ∈ minwindef.DWORD, r ∈ SECURITY_STATUS) where len(pbDerivedKey) <= 2^32-1 { host expr call NCryptKeyDerivation(hKey, pParameterList, pbDerivedKey, len(pbDerivedKey), &pcbResult, dwFlags) stdcall lib "ncrypt" }
+    pub fn NCryptCreateClaim(hSubjectKey ∈ NCRYPT_KEY_HANDLE, hAuthorityKey ∈ NCRYPT_KEY_HANDLE, dwClaimType ∈ minwindef.DWORD, pParameterList ∈ Option(ptr), pbClaimBlob ∈ Array(0..255) inout, dwFlags ∈ minwindef.DWORD) (pcbResult ∈ minwindef.DWORD, r ∈ SECURITY_STATUS) where len(pbClaimBlob) <= 2^32-1 { host expr call NCryptCreateClaim(hSubjectKey, hAuthorityKey, dwClaimType, pParameterList, pbClaimBlob, len(pbClaimBlob), &pcbResult, dwFlags) stdcall lib "ncrypt" }
+    pub fn NCryptVerifyClaim(hSubjectKey ∈ NCRYPT_KEY_HANDLE, hAuthorityKey ∈ NCRYPT_KEY_HANDLE, dwClaimType ∈ minwindef.DWORD, pParameterList ∈ Option(ptr), pbClaimBlob ∈ Array(0..255), dwFlags ∈ minwindef.DWORD) (pOutput ∈ bcrypt.BCryptBufferDesc, r ∈ SECURITY_STATUS) where len(pbClaimBlob) <= 2^32-1 ensure pbClaimBlob' == pbClaimBlob { host expr call NCryptVerifyClaim(hSubjectKey, hAuthorityKey, dwClaimType, pParameterList, pbClaimBlob, len(pbClaimBlob), &pOutput, dwFlags) stdcall lib "ncrypt" }
+    pub NCRYPT_MAX_KEY_NAME_LENGTH = 512
+    pub NCRYPT_MAX_ALG_ID_LENGTH = 512
+    pub NCRYPT_CIPHER_INTERFACE = 1
+    pub NCRYPT_HASH_INTERFACE = 2
+    pub NCRYPT_ASYMMETRIC_ENCRYPTION_INTERFACE = 3
+    pub NCRYPT_SECRET_AGREEMENT_INTERFACE = 4
+    pub NCRYPT_SIGNATURE_INTERFACE = 5
+    pub NCRYPT_KEY_DERIVATION_INTERFACE = 7
+    pub NCRYPT_KEY_ENCAPSULATION_INTERFACE = 8
+    pub NCRYPT_KEY_STORAGE_INTERFACE = 65537
+    pub NCRYPT_SCHANNEL_INTERFACE = 65538
+    pub NCRYPT_SCHANNEL_SIGNATURE_INTERFACE = 65539
+    pub NCRYPT_KEY_PROTECTION_INTERFACE = 65540
+    pub NCRYPTBUFFER_VERSION = 0
+    pub NCRYPTBUFFER_EMPTY = 0
+    pub NCRYPTBUFFER_DATA = 1
+    pub NCRYPTBUFFER_PROTECTION_DESCRIPTOR_STRING = 3
+    pub NCRYPTBUFFER_PROTECTION_FLAGS = 4
+    pub NCRYPTBUFFER_SSL_CLIENT_RANDOM = 20
+    pub NCRYPTBUFFER_SSL_SERVER_RANDOM = 21
+    pub NCRYPTBUFFER_SSL_HIGHEST_VERSION = 22
+    pub NCRYPTBUFFER_SSL_CLEAR_KEY = 23
+    pub NCRYPTBUFFER_SSL_KEY_ARG_DATA = 24
+    pub NCRYPTBUFFER_SSL_SESSION_HASH = 25
+    pub NCRYPTBUFFER_PKCS_OID = 40
+    pub NCRYPTBUFFER_PKCS_ALG_OID = 41
+    pub NCRYPTBUFFER_PKCS_ALG_PARAM = 42
+    pub NCRYPTBUFFER_PKCS_ALG_ID = 43
+    pub NCRYPTBUFFER_PKCS_ATTRS = 44
+    pub NCRYPTBUFFER_PKCS_KEY_NAME = 45
+    pub NCRYPTBUFFER_PKCS_SECRET = 46
+    pub NCRYPTBUFFER_CERT_BLOB = 47
+    pub NCRYPTBUFFER_CLAIM_IDBINDING_NONCE = 48
+    pub NCRYPTBUFFER_CLAIM_KEYATTESTATION_NONCE = 49
+    pub NCRYPTBUFFER_KEY_PROPERTY_FLAGS = 50
+    pub NCRYPTBUFFER_ATTESTATIONSTATEMENT_BLOB = 51
+    pub NCRYPTBUFFER_ATTESTATION_CLAIM_TYPE = 52
+    pub NCRYPTBUFFER_ATTESTATION_CLAIM_CHALLENGE_REQUIRED = 53
+    pub NCRYPTBUFFER_ECC_CURVE_NAME = 60
+    pub NCRYPTBUFFER_ECC_PARAMETERS = 61
+    pub NCRYPTBUFFER_TPM_SEAL_PASSWORD = 70
+    pub NCRYPTBUFFER_TPM_SEAL_POLICYINFO = 71
+    pub NCRYPTBUFFER_TPM_SEAL_TICKET = 72
+    pub NCRYPTBUFFER_TPM_SEAL_NO_DA_PROTECTION = 73
+    pub NCRYPTBUFFER_TPM_PLATFORM_CLAIM_PCR_MASK = 80
+    pub NCRYPTBUFFER_TPM_PLATFORM_CLAIM_NONCE = 81
+    pub NCRYPTBUFFER_TPM_PLATFORM_CLAIM_STATIC_CREATE = 82
+    pub NCRYPTBUFFER_ATTESTATION_STATEMENT_SIGNATURE_HASH = 90
+    pub NCRYPTBUFFER_ATTESTATION_STATEMENT_SIGNATURE_PADDING_SCHEME = 91
+    pub NCRYPTBUFFER_ATTESTATION_STATEMENT_SIGNATURE_PADDING_ALGO = 92
+    pub NCRYPTBUFFER_ATTESTATION_STATEMENT_SIGNATURE_PADDING_SALT_SIZE = 93
+    pub NCRYPTBUFFER_ATTESTATION_STATEMENT_SIGNATURE_PADDING_SALT = 93
+    pub NCRYPTBUFFER_ATTESTATION_STATEMENT_NONCE = 49
+    pub NCRYPTBUFFER_VBS_ATTESTATION_STATEMENT_ROOT_DETAILS = 94
+    pub NCRYPTBUFFER_VBS_ATTESTATION_STATEMENT_IDENTITY_DETAILS = 95
+    pub NCRYPTBUFFER_PKCS_AES_KEY_BITS = 96
+    pub NCRYPTBUFFER_PKCS_PADDING_ALGO = 97
+    pub NCRYPTBUFFER_PKCS_PADDING_LABEL = 98
+    pub NCRYPT_CIPHER_NO_PADDING_FLAG = 0
+    pub NCRYPT_CIPHER_BLOCK_PADDING_FLAG = 1
+    pub NCRYPT_CIPHER_OTHER_PADDING_FLAG = 2
+    pub NCRYPT_PLATFORM_ATTEST_MAGIC = 1146110288
+    pub NCRYPT_KEY_ATTEST_MAGIC = 1146110283
+    pub NCRYPT_CLAIM_AUTHORITY_ONLY = 1
+    pub NCRYPT_CLAIM_SUBJECT_ONLY = 2
+    pub NCRYPT_CLAIM_AUTHORITY_AND_SUBJECT = 3
+    pub NCRYPT_CLAIM_VBS_KEY_ATTESTATION_STATEMENT = 4
+    pub NCRYPT_CLAIM_VBS_ROOT = 5
+    pub NCRYPT_CLAIM_VBS_IDENTITY = 6
+    pub NCRYPT_CLAIM_WEB_AUTH_SUBJECT_ONLY = 258
+    pub NCRYPT_CLAIM_UNKNOWN = 4096
+    pub NCRYPT_CLAIM_PLATFORM = 65536
+    pub NCRYPT_CLAIM_WEB_AUTH_SUBJECT_ONLY_V2 = 259
+    pub NCRYPT_ISOLATED_KEY_FLAG_CREATED_IN_ISOLATION = 1
+    pub NCRYPT_ISOLATED_KEY_FLAG_IMPORT_ONLY = 2
+    pub NCRYPT_ISOLATED_KEY_FLAG_PER_BOOT_KEY = 4
+    pub NCRYPT_VBS_KEY_FLAG_CREATED_IN_ISOLATION = 1
+    pub NCRYPT_VBS_KEY_FLAG_IMPORT_ONLY = 2
+    pub NCRYPT_VBS_KEY_FLAG_PER_BOOT_KEY = 4
+    pub NCRYPT_VBS_KEY_FLAG_IMPORT_EPHEMERAL_ONLY = 8
+    pub NCRYPT_ISOLATED_KEY_ATTESTED_ATTRIBUTES_V0 = 0
+    pub NCRYPT_ISOLATED_KEY_ATTESTED_ATTRIBUTES_CURRENT_VERSION = 0
+    pub NCRYPT_VBS_KEY_ATTESTED_ATTRIBUTES_CURRENT_VERSION = 0
+    pub NCRYPT_EXPORTED_ISOLATED_KEY_HEADER_V0 = 0
+    pub NCRYPT_EXPORTED_ISOLATED_KEY_HEADER_CURRENT_VERSION = 0
+    pub NCRYPT_VBS_ROOT_ATTESTATION_HEADER_V0 = 0
+    pub NCRYPT_VBS_ROOT_ATTESTATION_HEADER_CURRENT_VERSION = 0
+    pub VBS_ROOT_ATTESTATION_HEADER_MAGIC = 1212371542
+    pub NCRYPT_VBS_IDENTITY_ATTESTATION_PADDING_V0 = 0
+    pub NCRYPT_VBS_IDENTITY_ATTESTATION_PADDING_CURRENT_VERSION = 0
+    pub NCRYPT_VBS_IDENTITY_ATTESTATION_HEADER_V0 = 0
+    pub NCRYPT_VBS_IDENTITY_ATTESTATION_HEADER_CURRENT_VERSION = 0
+    pub VBS_IDENTITY_ATTESTATION_HEADER_MAGIC = 1212369238
+    pub NCRYPT_VBS_KEY_ATTESTATION_STATEMENT_V1 = 1
+    pub NCRYPT_VBS_KEY_ATTESTATION_STATEMENT_V2 = 2
+    pub NCRYPT_VBS_KEY_ATTESTATION_STATEMENT_CURRENT_VERSION = 2
+    pub VBS_KEY_ATTESTATION_STATEMENT_MAGIC = 1396788054
+    pub NCRYPT_TPM_PLATFORM_ATTESTATION_STATEMENT_V0 = 0
+    pub NCRYPT_TPM_PLATFORM_ATTESTATION_STATEMENT_CURRENT_VERSION = 0
+    pub NCRYPT_NO_PADDING_FLAG = 1
+    pub NCRYPT_PAD_PKCS1_FLAG = 2
+    pub NCRYPT_PAD_OAEP_FLAG = 4
+    pub NCRYPT_PAD_PSS_FLAG = 8
+    pub NCRYPT_PAD_CIPHER_FLAG = 16
+    pub NCRYPT_PAD_PQDSA_FLAG = 32
+    pub NCRYPT_MLDSA_EXTERNAL_MU_FLAG = 128
+    pub NCRYPT_ATTESTATION_FLAG = 32
+    pub NCRYPT_SEALING_FLAG = 256
+    pub NCRYPT_REGISTER_NOTIFY_FLAG = 1
+    pub NCRYPT_UNREGISTER_NOTIFY_FLAG = 2
+    pub NCRYPT_NO_KEY_VALIDATION = 8
+    pub NCRYPT_MACHINE_KEY_FLAG = 32
+    pub NCRYPT_SILENT_FLAG = 64
+    pub NCRYPT_OVERWRITE_KEY_FLAG = 128
+    pub NCRYPT_WRITE_KEY_TO_LEGACY_STORE_FLAG = 512
+    pub NCRYPT_DO_NOT_FINALIZE_FLAG = 1024
+    pub NCRYPT_EXPORT_LEGACY_FLAG = 2048
+    pub NCRYPT_IGNORE_DEVICE_STATE_FLAG = 4096
+    pub NCRYPT_TREAT_NIST_AS_GENERIC_ECC_FLAG = 8192
+    pub NCRYPT_NO_CACHED_PASSWORD = 16384
+    pub NCRYPT_PROTECT_TO_LOCAL_SYSTEM = 32768
+    pub NCRYPT_REQUIRE_KDS_LRPC_BIND_FLAG = 536870912
+    pub NCRYPT_PERSIST_ONLY_FLAG = 1073741824
+    pub NCRYPT_PERSIST_FLAG = 2147483648
+    pub NCRYPT_PREFER_VIRTUAL_ISOLATION_FLAG = 65536
+    pub NCRYPT_USE_VIRTUAL_ISOLATION_FLAG = 131072
+    pub NCRYPT_USE_PER_BOOT_KEY_FLAG = 262144
+    pub NCRYPT_PREFER_VBS_FLAG = 65536
+    pub NCRYPT_REQUIRE_VBS_FLAG = 131072
+    pub NCRYPT_USE_VBS_PER_BOOT_KEY_FLAG = 262144
+    pub NCRYPT_VBS_RETURN_CLAIM_DETAILS_FLAG = 1048576
+    pub NCRYPT_CIPHER_OPERATION = 1
+    pub NCRYPT_HASH_OPERATION = 2
+    pub NCRYPT_ASYMMETRIC_ENCRYPTION_OPERATION = 4
+    pub NCRYPT_SECRET_AGREEMENT_OPERATION = 8
+    pub NCRYPT_SIGNATURE_OPERATION = 16
+    pub NCRYPT_RNG_OPERATION = 32
+    pub NCRYPT_KEY_DERIVATION_OPERATION = 64
+    pub NCRYPT_KEY_ENCAPSULATION_OPERATION = 128
+    pub NCRYPT_PCP_SDDIDK_OPERATION = 268435456
+    pub NCRYPT_AUTHORITY_KEY_FLAG = 256
+    pub NCRYPT_EXTENDED_ERRORS_FLAG = 268435456
+    pub IFX_RSA_KEYGEN_VUL_NOT_AFFECTED = 0
+    pub IFX_RSA_KEYGEN_VUL_AFFECTED_LEVEL_1 = 1
+    pub IFX_RSA_KEYGEN_VUL_AFFECTED_LEVEL_2 = 2
+    pub NCRYPT_TPM_PSS_SALT_SIZE_UNKNOWN = 0
+    pub NCRYPT_TPM_PSS_SALT_SIZE_MAXIMUM = 1
+    pub NCRYPT_TPM_PSS_SALT_SIZE_HASHSIZE = 2
+    pub NCRYPT_TPM_PAD_PSS_IGNORE_SALT = 32
+    pub NCRYPT_TPM12_PROVIDER = 65536
+    pub NCRYPT_PCP_SIGNATURE_KEY = 1
+    pub NCRYPT_PCP_ENCRYPTION_KEY = 2
+    pub NCRYPT_PCP_GENERIC_KEY = 3
+    pub NCRYPT_PCP_STORAGE_KEY = 4
+    pub NCRYPT_PCP_IDENTITY_KEY = 8
+    pub NCRYPT_PCP_HMACVERIFICATION_KEY = 16
+    pub NCRYPT_PCP_SDDIDK_KEY = 32
+    pub NCRYPT_MAX_PROPERTY_NAME = 64
+    pub NCRYPT_MAX_PROPERTY_DATA = 1048576
+    pub NCRYPT_ALLOW_EXPORT_FLAG = 1
+    pub NCRYPT_ALLOW_PLAINTEXT_EXPORT_FLAG = 2
+    pub NCRYPT_ALLOW_ARCHIVING_FLAG = 4
+    pub NCRYPT_ALLOW_PLAINTEXT_ARCHIVING_FLAG = 8
+    pub NCRYPT_ALLOW_PKCS11_RSA_AES_EXPORT_FLAG = 16
+    pub NCRYPT_IMPL_HARDWARE_FLAG = 1
+    pub NCRYPT_IMPL_SOFTWARE_FLAG = 2
+    pub NCRYPT_IMPL_REMOVABLE_FLAG = 8
+    pub NCRYPT_IMPL_HARDWARE_RNG_FLAG = 16
+    pub NCRYPT_IMPL_VIRTUAL_ISOLATION_FLAG = 32
+    pub NCRYPT_ALLOW_DECRYPT_FLAG = 1
+    pub NCRYPT_ALLOW_SIGNING_FLAG = 2
+    pub NCRYPT_ALLOW_KEY_AGREEMENT_FLAG = 4
+    pub NCRYPT_ALLOW_KEY_ENVELOPE_FLAG = 8
+    pub NCRYPT_ALLOW_KEY_IMPORT_FLAG = 8
+    pub NCRYPT_ALLOW_KEY_ATTESTATION_FLAG = 16
+    pub NCRYPT_ALLOW_KEY_IMPORT_EPHEMERAL_FLAG = 32
+    pub NCRYPT_ALLOW_ALL_USAGES = 16777215
+    pub NCRYPT_UI_PROTECT_KEY_FLAG = 1
+    pub NCRYPT_UI_FORCE_HIGH_PROTECTION_FLAG = 2
+    pub NCRYPT_UI_FINGERPRINT_PROTECTION_FLAG = 4
+    pub NCRYPT_UI_APPCONTAINER_ACCESS_MEDIUM_FLAG = 8
+    pub NCRYPT_PIN_CACHE_DISABLE_DPL_FLAG = 1
+    pub NCRYPT_PIN_CACHE_REQUIRE_GESTURE_FLAG = 1
+    pub NCRYPT_PIN_CACHE_PIN_BYTE_LENGTH = 90
+    pub NCRYPT_PIN_CACHE_APPLICATION_TICKET_BYTE_LENGTH = 90
+    pub NCRYPT_PIN_CACHE_CLEAR_FOR_CALLING_PROCESS_OPTION = 1
+    pub NCRYPT_KEY_ACCESS_POLICY_VERSION = 1
+    pub NCRYPT_ALLOW_SILENT_KEY_ACCESS = 1
+    pub NCRYPT_CIPHER_KEY_BLOB_MAGIC = 1380470851
+    pub NCRYPT_KDF_KEY_BLOB_MAGIC = 826688587
+    pub NCRYPT_PROTECTED_KEY_BLOB_MAGIC = 1263817296
+    pub NCRYPT_TPM_LOADABLE_KEY_BLOB_MIN_SIZE = 20
+    pub NCRYPT_TPM_LOADABLE_KEY_BLOB_MAGIC = 1297371211
+    pub NCRYPT_TPM_PERSISTENT_KEY_BLOB_MIN_SIZE = 12
+    pub NCRYPT_TPM_PERSISTENT_KEY_BLOB_MAGIC = 1297371211
+    pub NCRYPT_PQ_PRIVATE_BLOB_MAGIC = 1380995408
+}
+// left out, UTF-16 text: NCryptCreatePersistedKey, NCryptDeriveKey, NCryptExportKey, NCryptGetProperty, NCryptImportKey, NCryptIsAlgSupported, NCryptOpenKey, NCryptSetProperty
+// left out, a handle of the program's written again through a pointer: NCryptNotifyChangeKey
+// left out, a pointer whose direction the header does not say: NCryptEnumAlgorithms, NCryptEnumKeys, NCryptEnumStorageProviders, NCryptFreeBuffer

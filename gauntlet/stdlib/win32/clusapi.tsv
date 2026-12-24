@@ -1,0 +1,1618 @@
+fn	ClusapiSetReasonHandler	dll=clusapi x86=4	PCLUSAPI_REASON_HANDLER __stdcall ClusapiSetReasonHandler(_In_ PCLUSAPI_REASON_HANDLER lpHandler)
+fn	GetNodeClusterState	dll=clusapi x86=8	DWORD __stdcall GetNodeClusterState(_In_opt_ LPCWSTR lpszNodeName, _Out_ LPDWORD pdwClusterState)
+fn	OpenCluster	dll=clusapi x86=4	HCLUSTER __stdcall OpenCluster(_In_opt_ LPCWSTR lpszClusterName)
+fn	OpenClusterEx	dll=clusapi x86=12	HCLUSTER __stdcall OpenClusterEx(_In_opt_ LPCWSTR lpszClusterName, _In_ DWORD DesiredAccess, _Out_opt_ DWORD *GrantedAccess)
+fn	CloseCluster	dll=clusapi x86=4	BOOL __stdcall CloseCluster(_In_ HCLUSTER hCluster)
+fn	SetClusterName	dll=clusapi x86=8	DWORD __stdcall SetClusterName(_In_ HCLUSTER hCluster, _In_ LPCWSTR lpszNewClusterName)
+fn	SetClusterNameEx	dll=clusapi x86=12	DWORD __stdcall SetClusterNameEx(_In_ HCLUSTER hCluster, _In_ LPCWSTR lpszNewClusterName, _In_opt_ LPCWSTR lpszReason)
+fn	GetClusterInformation	dll=clusapi x86=16	_Success_(return == 0L) DWORD __stdcall GetClusterInformation(_In_ HCLUSTER hCluster, _Out_writes_to_(*lpcchClusterName, *lpcchClusterName + 1) LPWSTR lpszClusterName, _Inout_ LPDWORD lpcchClusterName, _Out_opt_ LPCLUSTERVERSIONINFO lpClusterInfo)
+fn	GetClusterQuorumResource	dll=clusapi x86=24	_Success_(return == 0L) DWORD __stdcall GetClusterQuorumResource(_In_ HCLUSTER hCluster, _Out_writes_to_(*lpcchResourceName, *lpcchResourceName + 1) LPWSTR lpszResourceName, _Inout_ LPDWORD lpcchResourceName, _Out_writes_to_(*lpcchDeviceName, *lpcchDeviceName + 1) LPWSTR lpszDeviceName, _Inout_ LPDWORD lpcchDeviceName, _Out_ LPDWORD lpdwMaxQuorumLogSize)
+fn	SetClusterQuorumResource	dll=clusapi x86=12	DWORD __stdcall SetClusterQuorumResource(_In_ HRESOURCE hResource, _In_opt_ LPCWSTR lpszDeviceName, _In_ DWORD dwMaxQuoLogSize)
+fn	SetClusterQuorumResourceEx	dll=clusapi x86=16	DWORD __stdcall SetClusterQuorumResourceEx(_In_ HRESOURCE hResource, _In_opt_ LPCWSTR lpszDeviceName, _In_ DWORD dwMaxQuorumLogSize, _In_opt_ LPCWSTR lpszReason)
+fn	BackupClusterDatabase	dll=clusapi x86=8	DWORD __stdcall BackupClusterDatabase(_In_ HCLUSTER hCluster, _In_ LPCWSTR lpszPathName)
+fn	RestoreClusterDatabase	dll=clusapi x86=12	DWORD __stdcall RestoreClusterDatabase(_In_ LPCWSTR lpszPathName, _In_ BOOL bForce, _In_opt_ LPCWSTR lpszQuorumDriveLetter)
+fn	SetClusterNetworkPriorityOrder	dll=clusapi x86=12	DWORD __stdcall SetClusterNetworkPriorityOrder(_In_ HCLUSTER hCluster, _In_ DWORD NetworkCount, _In_reads_(NetworkCount) HNETWORK NetworkList[])
+fn	SetClusterServiceAccountPassword	dll=clusapi x86=20	DWORD __stdcall SetClusterServiceAccountPassword(_In_ LPCWSTR lpszClusterName, _In_ LPCWSTR lpszNewPassword, _In_ DWORD dwFlags, _Out_writes_bytes_to_opt_(*lpcbReturnStatusBufferSize, *lpcbReturnStatusBufferSize) PCLUSTER_SET_PASSWORD_STATUS lpReturnStatusBuffer, _Inout_ LPDWORD lpcbReturnStatusBufferSize)
+fn	ClusterControl	dll=clusapi x86=32	DWORD __stdcall ClusterControl(_In_ HCLUSTER hCluster, _In_opt_ HNODE hHostNode, _In_ DWORD dwControlCode, _In_reads_bytes_opt_(nInBufferSize) LPVOID lpInBuffer, _In_ DWORD nInBufferSize, _Out_writes_bytes_to_opt_(nOutBufferSize, *lpBytesReturned) LPVOID lpOutBuffer, _In_ DWORD nOutBufferSize, _Out_opt_ LPDWORD lpBytesReturned)
+fn	ClusterControlEx	dll=clusapi x86=36	DWORD __stdcall ClusterControlEx(_In_ HCLUSTER hCluster, _In_opt_ HNODE hHostNode, _In_ DWORD dwControlCode, _In_reads_bytes_opt_(nInBufferSize) LPVOID lpInBuffer, _In_ DWORD nInBufferSize, _Out_writes_bytes_to_opt_(nOutBufferSize, *lpBytesReturned) LPVOID lpOutBuffer, _In_ DWORD nOutBufferSize, _Out_opt_ LPDWORD lpBytesReturned, _In_opt_ LPCWSTR lpszReason)
+fn	ClusterUpgradeFunctionalLevel	dll=clusapi x86=16	DWORD __stdcall ClusterUpgradeFunctionalLevel(_In_ HCLUSTER hCluster, _In_ BOOL perform, _In_opt_ PCLUSTER_UPGRADE_PROGRESS_CALLBACK pfnProgressCallback, _In_opt_ PVOID pvCallbackArg)
+fn	CreateClusterNotifyPortV2	dll=clusapi x86=20	HCHANGE __stdcall CreateClusterNotifyPortV2(_In_ HCHANGE hChange, _In_ HCLUSTER hCluster, _In_ NOTIFY_FILTER_AND_TYPE *Filters, _In_ DWORD dwFilterCount, _In_ DWORD_PTR dwNotifyKey)
+fn	RegisterClusterNotifyV2	dll=clusapi x86=28	DWORD __stdcall RegisterClusterNotifyV2(_In_ HCHANGE hChange, _In_ NOTIFY_FILTER_AND_TYPE Filter, _In_ HANDLE hObject, _In_ DWORD_PTR dwNotifyKey)
+fn	GetNotifyEventHandle	dll=clusapi x86=8	DWORD __stdcall GetNotifyEventHandle(_In_ HCHANGE hChange, _Out_ LPHANDLE lphTargetEvent)
+fn	GetClusterNotifyV2	dll=clusapi x86=56	_Success_(return == 0L) DWORD __stdcall GetClusterNotifyV2(_In_ HCHANGE hChange, _Out_ DWORD_PTR *lpdwNotifyKey, _Inout_opt_ PNOTIFY_FILTER_AND_TYPE pFilterAndType, _Inout_updates_bytes_opt_(*lpbBufferSize) BYTE *buffer, _Inout_opt_ LPDWORD lpbBufferSize, _Inout_updates_to_opt_(*lpcchObjectId, *lpcchObjectId + 1) LPWSTR lpszObjectId, _Inout_opt_ LPDWORD lpcchObjectId, _Inout_updates_to_opt_(*lpcchParentId, *lpcchParentId + 1) LPWSTR lpszParentId, _Inout_opt_ LPDWORD lpcchParentId, _Inout_updates_to_opt_(*lpcchName, *lpcchName + 1) LPWSTR lpszName, _Inout_opt_ LPDWORD lpcchName, _Inout_updates_to_opt_(*lpcchType, *lpcchType + 1) LPWSTR lpszType, _Inout_opt_ LPDWORD lpcchType, _In_opt_ DWORD dwMilliseconds)
+fn	CreateClusterNotifyPort	dll=clusapi x86=16	HCHANGE __stdcall CreateClusterNotifyPort(_In_ HCHANGE hChange, _In_ HCLUSTER hCluster, _In_ DWORD dwFilter, _In_ DWORD_PTR dwNotifyKey)
+fn	RegisterClusterNotify	dll=clusapi x86=16	DWORD __stdcall RegisterClusterNotify(_In_ HCHANGE hChange, _In_ DWORD dwFilterType, _In_ HANDLE hObject, _In_ DWORD_PTR dwNotifyKey)
+fn	GetClusterNotify	dll=clusapi x86=24	_Success_(return == 0L) DWORD __stdcall GetClusterNotify(_In_ HCHANGE hChange, _Out_ DWORD_PTR *lpdwNotifyKey, _Out_ LPDWORD lpdwFilterType, _Out_writes_(*lpcchName) LPWSTR lpszName, _Inout_ LPDWORD lpcchName, _In_ DWORD dwMilliseconds)
+fn	CloseClusterNotifyPort	dll=clusapi x86=4	BOOL __stdcall CloseClusterNotifyPort(_In_ HCHANGE hChange)
+fn	ClusterOpenEnum	dll=clusapi x86=8	HCLUSENUM __stdcall ClusterOpenEnum(_In_ HCLUSTER hCluster, _In_ DWORD dwType)
+fn	ClusterGetEnumCount	dll=clusapi x86=4	DWORD __stdcall ClusterGetEnumCount(_In_ HCLUSENUM hEnum)
+fn	ClusterEnum	dll=clusapi x86=20	_Success_(return == 0L) DWORD __stdcall ClusterEnum(_In_ HCLUSENUM hEnum, _In_ DWORD dwIndex, _Out_ LPDWORD lpdwType, _Out_writes_to_(*lpcchName, *lpcchName + 1) LPWSTR lpszName, _Inout_ LPDWORD lpcchName)
+fn	ClusterCloseEnum	dll=clusapi x86=4	DWORD __stdcall ClusterCloseEnum(_In_ HCLUSENUM hEnum)
+fn	ClusterOpenEnumEx	dll=clusapi x86=12	HCLUSENUMEX __stdcall ClusterOpenEnumEx(_In_ HCLUSTER hCluster, _In_ DWORD dwType, _In_opt_ PVOID pOptions)
+fn	ClusterGetEnumCountEx	dll=clusapi x86=4	DWORD __stdcall ClusterGetEnumCountEx(_In_ HCLUSENUMEX hClusterEnum)
+fn	ClusterEnumEx	dll=clusapi x86=16	DWORD __stdcall ClusterEnumEx(_In_ HCLUSENUMEX hClusterEnum, _In_ DWORD dwIndex, _Inout_ PCLUSTER_ENUM_ITEM pItem, _Inout_ LPDWORD cbItem)
+fn	ClusterCloseEnumEx	dll=clusapi x86=4	DWORD __stdcall ClusterCloseEnumEx(_In_ HCLUSENUMEX hClusterEnum)
+fn	CreateClusterGroupSet	dll=clusapi x86=8	HGROUPSET __stdcall CreateClusterGroupSet(_In_ HCLUSTER hCluster, _In_ LPCWSTR groupSetName)
+fn	OpenClusterGroupSet	dll=clusapi x86=8	HGROUPSET __stdcall OpenClusterGroupSet(_In_ HCLUSTER hCluster, _In_ LPCWSTR lpszGroupSetName)
+fn	CloseClusterGroupSet	dll=clusapi x86=4	BOOL __stdcall CloseClusterGroupSet(_In_ HGROUPSET hGroupSet)
+fn	DeleteClusterGroupSet	dll=clusapi x86=4	DWORD __stdcall DeleteClusterGroupSet(_In_ HGROUPSET hGroupSet)
+fn	DeleteClusterGroupSetEx	dll=clusapi x86=8	DWORD __stdcall DeleteClusterGroupSetEx(_In_ HGROUPSET hGroupSet, _In_opt_ LPCWSTR lpszReason)
+fn	ClusterAddGroupToGroupSet	dll=clusapi x86=8	DWORD __stdcall ClusterAddGroupToGroupSet(_In_ HGROUPSET hGroupSet, _In_ HGROUP hGroup)
+fn	ClusterAddGroupToGroupSetWithDomains	dll=clusapi x86=16	DWORD __stdcall ClusterAddGroupToGroupSetWithDomains(_In_ HGROUPSET hGroupSet, _In_ HGROUP hGroup, _In_ DWORD faultDomain, _In_ DWORD updateDomain)
+fn	ClusterAddGroupToGroupSetWithDomainsEx	dll=clusapi x86=20	DWORD __stdcall ClusterAddGroupToGroupSetWithDomainsEx(_In_ HGROUPSET hGroupSet, _In_ HGROUP hGroup, _In_ DWORD faultDomain, _In_ DWORD updateDomain, _In_opt_ LPCWSTR lpszReason)
+fn	ClusterRemoveGroupFromGroupSet	dll=clusapi x86=4	DWORD __stdcall ClusterRemoveGroupFromGroupSet(_In_ HGROUP hGroup)
+fn	ClusterRemoveGroupFromGroupSetEx	dll=clusapi x86=8	DWORD __stdcall ClusterRemoveGroupFromGroupSetEx(_In_ HGROUP hGroup, _In_opt_ LPCWSTR lpszReason)
+fn	ClusterGroupSetControl	dll=clusapi x86=32	DWORD __stdcall ClusterGroupSetControl(_In_ HGROUPSET hGroupSet, _In_opt_ HNODE hHostNode, _In_ DWORD dwControlCode, _In_reads_bytes_opt_(cbInBufferSize) LPVOID lpInBuffer, _In_ DWORD cbInBufferSize, _Out_writes_bytes_to_opt_(cbOutBufferSize, *lpBytesReturned) LPVOID lpOutBuffer, _In_ DWORD cbOutBufferSize, _Out_opt_ LPDWORD lpBytesReturned)
+fn	ClusterGroupSetControlEx	dll=clusapi x86=36	DWORD __stdcall ClusterGroupSetControlEx(_In_ HGROUPSET hGroupSet, _In_opt_ HNODE hHostNode, _In_ DWORD dwControlCode, _In_reads_bytes_opt_(cbInBufferSize) LPVOID lpInBuffer, _In_ DWORD cbInBufferSize, _Out_writes_bytes_to_opt_(cbOutBufferSize, *lpBytesReturned) LPVOID lpOutBuffer, _In_ DWORD cbOutBufferSize, _Out_opt_ LPDWORD lpBytesReturned, _In_opt_ LPCWSTR lpszReason)
+fn	AddClusterGroupDependency	dll=clusapi x86=8	DWORD __stdcall AddClusterGroupDependency(_In_ HGROUP hDependentGroup, _In_ HGROUP hProviderGroup)
+fn	AddClusterGroupDependencyEx	dll=clusapi x86=12	DWORD __stdcall AddClusterGroupDependencyEx(_In_ HGROUP hDependentGroup, _In_ HGROUP hProviderGroup, _In_opt_ LPCWSTR lpszReason)
+fn	SetGroupDependencyExpression	dll=clusapi x86=8	DWORD __stdcall SetGroupDependencyExpression(_In_ HGROUP hGroup, _In_ LPCWSTR lpszDependencyExpression)
+fn	SetGroupDependencyExpressionEx	dll=clusapi x86=12	DWORD __stdcall SetGroupDependencyExpressionEx(_In_ HGROUP hGroup, _In_ LPCWSTR lpszDependencyExpression, _In_opt_ LPCWSTR lpszReason)
+fn	RemoveClusterGroupDependency	dll=clusapi x86=8	DWORD __stdcall RemoveClusterGroupDependency(_In_ HGROUP hGroup, _In_ HGROUP hDependsOn)
+fn	RemoveClusterGroupDependencyEx	dll=clusapi x86=12	DWORD __stdcall RemoveClusterGroupDependencyEx(_In_ HGROUP hGroup, _In_ HGROUP hDependsOn, _In_opt_ LPCWSTR lpszReason)
+fn	AddClusterGroupSetDependency	dll=clusapi x86=8	DWORD __stdcall AddClusterGroupSetDependency(_In_ HGROUPSET hDependentGroupSet, _In_ HGROUPSET hProviderGroupSet)
+fn	AddClusterGroupSetDependencyEx	dll=clusapi x86=12	DWORD __stdcall AddClusterGroupSetDependencyEx(_In_ HGROUPSET hDependentGroupSet, _In_ HGROUPSET hProviderGroupSet, _In_opt_ LPCWSTR lpszReason)
+fn	SetClusterGroupSetDependencyExpression	dll=clusapi x86=8	DWORD __stdcall SetClusterGroupSetDependencyExpression(_In_ HGROUPSET hGroupSet, _In_ LPCWSTR lpszDependencyExprssion)
+fn	SetClusterGroupSetDependencyExpressionEx	dll=clusapi x86=12	DWORD __stdcall SetClusterGroupSetDependencyExpressionEx(_In_ HGROUPSET hGroupSet, _In_ LPCWSTR lpszDependencyExpression, _In_opt_ LPCWSTR lpszReason)
+fn	RemoveClusterGroupSetDependency	dll=clusapi x86=8	DWORD __stdcall RemoveClusterGroupSetDependency(_In_ HGROUPSET hGroupSet, _In_ HGROUPSET hDependsOn)
+fn	RemoveClusterGroupSetDependencyEx	dll=clusapi x86=12	DWORD __stdcall RemoveClusterGroupSetDependencyEx(_In_ HGROUPSET hGroupSet, _In_ HGROUPSET hDependsOn, _In_opt_ LPCWSTR lpszReason)
+fn	AddClusterGroupToGroupSetDependency	dll=clusapi x86=8	DWORD __stdcall AddClusterGroupToGroupSetDependency(_In_ HGROUP hDependentGroup, _In_ HGROUPSET hProviderGroupSet)
+fn	AddClusterGroupToGroupSetDependencyEx	dll=clusapi x86=12	DWORD __stdcall AddClusterGroupToGroupSetDependencyEx(_In_ HGROUP hDependentGroup, _In_ HGROUPSET hProviderGroupSet, _In_opt_ LPCWSTR lpszReason)
+fn	RemoveClusterGroupToGroupSetDependency	dll=clusapi x86=8	DWORD __stdcall RemoveClusterGroupToGroupSetDependency(_In_ HGROUP hGroup, _In_ HGROUPSET hDependsOn)
+fn	RemoveClusterGroupToGroupSetDependencyEx	dll=clusapi x86=12	DWORD __stdcall RemoveClusterGroupToGroupSetDependencyEx(_In_ HGROUP hGroup, _In_ HGROUPSET hDependsOn, _In_opt_ LPCWSTR lpszReason)
+fn	ClusterGroupSetOpenEnum	dll=clusapi x86=4	HGROUPSETENUM __stdcall ClusterGroupSetOpenEnum(HCLUSTER hCluster)
+fn	ClusterGroupSetGetEnumCount	dll=clusapi x86=4	DWORD __stdcall ClusterGroupSetGetEnumCount(HGROUPSETENUM hGroupSetEnum)
+fn	ClusterGroupSetEnum	dll=clusapi x86=16	DWORD __stdcall ClusterGroupSetEnum(_In_ HGROUPSETENUM hGroupSetEnum, _In_ DWORD dwIndex, _Out_writes_to_(*lpcchName, *lpcchName + 1) LPWSTR lpszName, _Inout_ LPDWORD lpcchName)
+fn	ClusterGroupSetCloseEnum	dll=clusapi x86=4	DWORD __stdcall ClusterGroupSetCloseEnum(HGROUPSETENUM hGroupSetEnum)
+fn	AddCrossClusterGroupSetDependency	dll=clusapi x86=12	DWORD __stdcall AddCrossClusterGroupSetDependency(_In_ HGROUPSET hDependentGroupSet, _In_ LPCWSTR lpRemoteClusterName, _In_ LPCWSTR lpRemoteGroupSetName)
+fn	RemoveCrossClusterGroupSetDependency	dll=clusapi x86=12	DWORD __stdcall RemoveCrossClusterGroupSetDependency(_In_ HGROUPSET hDependentGroupSet, _In_ LPCWSTR lpRemoteClusterName, _In_ LPCWSTR lpRemoteGroupSetName)
+fn	CreateClusterAvailabilitySet	dll=clusapi x86=12	HGROUPSET __stdcall CreateClusterAvailabilitySet(_In_ HCLUSTER hCluster, _In_ LPCWSTR lpAvailabilitySetName, _In_ PCLUSTER_AVAILABILITY_SET_CONFIG pAvailabilitySetConfig)
+fn	ClusterNodeReplacement	dll=clusapi x86=12	_Success_(return == 0L) DWORD __stdcall ClusterNodeReplacement(HCLUSTER hCluster, LPCWSTR lpszNodeNameCurrent, LPCWSTR lpszNodeNameNew)
+fn	ClusterCreateAffinityRule	dll=clusapi x86=12	DWORD __stdcall ClusterCreateAffinityRule(HCLUSTER hCluster, LPCWSTR ruleName, CLUS_AFFINITY_RULE_TYPE ruleType)
+fn	ClusterRemoveAffinityRule	dll=clusapi x86=8	DWORD __stdcall ClusterRemoveAffinityRule(HCLUSTER hCluster, LPCWSTR ruleName)
+fn	ClusterAddGroupToAffinityRule	dll=clusapi x86=12	DWORD __stdcall ClusterAddGroupToAffinityRule(HCLUSTER hCluster, LPCWSTR ruleName, HGROUP hGroup)
+fn	ClusterRemoveGroupFromAffinityRule	dll=clusapi x86=12	DWORD __stdcall ClusterRemoveGroupFromAffinityRule(HCLUSTER hCluster, LPCWSTR ruleName, HGROUP hGroup)
+fn	ClusterAffinityRuleControl	dll=clusapi x86=36	DWORD __stdcall ClusterAffinityRuleControl(_In_ HCLUSTER hCluster, _In_ LPCWSTR affinityRuleName, _In_opt_ HNODE hHostNode, _In_ DWORD dwControlCode, _In_reads_bytes_opt_(cbInBufferSize) LPVOID lpInBuffer, _In_ DWORD cbInBufferSize, _Out_writes_bytes_to_opt_(cbOutBufferSize, *lpBytesReturned) LPVOID lpOutBuffer, _In_ DWORD cbOutBufferSize, _Out_opt_ LPDWORD lpBytesReturned)
+fn	OpenClusterNode	dll=clusapi x86=8	HNODE __stdcall OpenClusterNode(_In_ HCLUSTER hCluster, _In_ LPCWSTR lpszNodeName)
+fn	OpenClusterNodeEx	dll=clusapi x86=16	HNODE __stdcall OpenClusterNodeEx(_In_ HCLUSTER hCluster, _In_opt_ LPCWSTR lpszNodeName, _In_ DWORD dwDesiredAccess, _Out_opt_ DWORD *lpdwGrantedAccess)
+fn	OpenClusterNodeById	dll=clusapi x86=8	HNODE __stdcall OpenClusterNodeById(HCLUSTER hCluster, DWORD nodeId)
+fn	CloseClusterNode	dll=clusapi x86=4	BOOL __stdcall CloseClusterNode(_In_ HNODE hNode)
+fn	GetClusterNodeState	dll=clusapi x86=4	CLUSTER_NODE_STATE __stdcall GetClusterNodeState(_In_ HNODE hNode)
+fn	GetClusterNodeId	dll=clusapi x86=12	_Success_(return == 0L) DWORD __stdcall GetClusterNodeId(_In_opt_ HNODE hNode, _Out_writes_to_(*lpcchName, *lpcchName + 1) LPWSTR lpszNodeId, _Inout_ LPDWORD lpcchName)
+fn	GetClusterFromNode	dll=clusapi x86=4	HCLUSTER __stdcall GetClusterFromNode(_In_ HNODE hNode)
+fn	PauseClusterNode	dll=clusapi x86=4	DWORD __stdcall PauseClusterNode(_In_ HNODE hNode)
+fn	ResumeClusterNode	dll=clusapi x86=4	DWORD __stdcall ResumeClusterNode(_In_ HNODE hNode)
+fn	EvictClusterNode	dll=clusapi x86=4	DWORD __stdcall EvictClusterNode(_In_ HNODE hNode)
+fn	ClusterNetInterfaceOpenEnum	dll=clusapi x86=12	HNETINTERFACEENUM __stdcall ClusterNetInterfaceOpenEnum(_In_ HCLUSTER hCluster, _In_opt_ LPCWSTR lpszNodeName, _In_opt_ LPCWSTR lpszNetworkName)
+fn	ClusterNetInterfaceEnum	dll=clusapi x86=16	DWORD __stdcall ClusterNetInterfaceEnum(_In_ HNETINTERFACEENUM hNetInterfaceEnum, _In_ DWORD dwIndex, _Out_writes_to_(*lpcchName, *lpcchName + 1) LPWSTR lpszName, _Inout_ LPDWORD lpcchName)
+fn	ClusterNetInterfaceCloseEnum	dll=clusapi x86=4	DWORD __stdcall ClusterNetInterfaceCloseEnum(_In_ HNETINTERFACEENUM hNetInterfaceEnum)
+fn	ClusterNodeOpenEnum	dll=clusapi x86=8	HNODEENUM __stdcall ClusterNodeOpenEnum(_In_ HNODE hNode, _In_ DWORD dwType)
+fn	ClusterNodeOpenEnumEx	dll=clusapi x86=12	HNODEENUMEX __stdcall ClusterNodeOpenEnumEx(_In_ HNODE hNode, _In_ DWORD dwType, _In_opt_ PVOID pOptions)
+fn	ClusterNodeGetEnumCountEx	dll=clusapi x86=4	DWORD __stdcall ClusterNodeGetEnumCountEx(_In_ HNODEENUMEX hNodeEnum)
+fn	ClusterNodeEnumEx	dll=clusapi x86=16	DWORD __stdcall ClusterNodeEnumEx(_In_ HNODEENUMEX hNodeEnum, _In_ DWORD dwIndex, _Inout_ PCLUSTER_ENUM_ITEM pItem, _Inout_ LPDWORD cbItem)
+fn	ClusterNodeCloseEnumEx	dll=clusapi x86=4	DWORD __stdcall ClusterNodeCloseEnumEx(_In_ HNODEENUMEX hNodeEnum)
+fn	ClusterNodeGetEnumCount	dll=clusapi x86=4	DWORD __stdcall ClusterNodeGetEnumCount(_In_ HNODEENUM hNodeEnum)
+fn	ClusterNodeCloseEnum	dll=clusapi x86=4	DWORD __stdcall ClusterNodeCloseEnum(_In_ HNODEENUM hNodeEnum)
+fn	ClusterNodeEnum	dll=clusapi x86=20	_Success_(return == 0L) DWORD __stdcall ClusterNodeEnum(_In_ HNODEENUM hNodeEnum, _In_ DWORD dwIndex, _Out_ LPDWORD lpdwType, _Out_writes_to_(*lpcchName, *lpcchName + 1) LPWSTR lpszName, _Inout_ LPDWORD lpcchName)
+fn	EvictClusterNodeEx	dll=clusapi x86=12	DWORD __stdcall EvictClusterNodeEx(_In_ HNODE hNode, _In_ DWORD dwTimeOut, _Out_ HRESULT *phrCleanupStatus)
+fn	EvictClusterNodeEx2	dll=clusapi x86=16	DWORD __stdcall EvictClusterNodeEx2(_In_ HNODE hNode, _In_ DWORD dwTimeout, _Out_ HRESULT *phrCleanupStatus, _In_opt_ LPCWSTR lpszReason)
+fn	GetClusterResourceTypeKey	dll=clusapi x86=12	HKEY __stdcall GetClusterResourceTypeKey(_In_ HCLUSTER hCluster, _In_ LPCWSTR lpszTypeName, _In_ REGSAM samDesired)
+fn	CreateClusterGroup	dll=clusapi x86=8	HGROUP __stdcall CreateClusterGroup(_In_ HCLUSTER hCluster, _In_ LPCWSTR lpszGroupName)
+fn	OpenClusterGroup	dll=clusapi x86=8	HGROUP __stdcall OpenClusterGroup(_In_ HCLUSTER hCluster, _In_ LPCWSTR lpszGroupName)
+fn	OpenClusterGroupEx	dll=clusapi x86=16	HGROUP __stdcall OpenClusterGroupEx(_In_ HCLUSTER hCluster, _In_opt_ LPCWSTR lpszGroupName, _In_ DWORD dwDesiredAccess, _Out_opt_ DWORD *lpdwGrantedAccess)
+fn	PauseClusterNodeEx	dll=clusapi x86=16	DWORD __stdcall PauseClusterNodeEx(_In_ HNODE hNode, _In_ BOOL bDrainNode, _In_ DWORD dwPauseFlags, _In_opt_ HNODE hNodeDrainTarget)
+fn	PauseClusterNodeEx2	dll=clusapi x86=20	DWORD __stdcall PauseClusterNodeEx2(_In_ HNODE hNode, _In_ BOOL bDrainNode, _In_ DWORD dwPauseFlags, _In_opt_ HNODE hNodeDrainTarget, _In_opt_ LPCWSTR lpszReason)
+fn	ResumeClusterNodeEx	dll=clusapi x86=12	DWORD __stdcall ResumeClusterNodeEx(_In_ HNODE hNode, _In_ CLUSTER_NODE_RESUME_FAILBACK_TYPE eResumeFailbackType, _In_ DWORD dwResumeFlagsReserved)
+fn	ResumeClusterNodeEx2	dll=clusapi x86=16	DWORD __stdcall ResumeClusterNodeEx2(_In_ HNODE hNode, _In_ CLUSTER_NODE_RESUME_FAILBACK_TYPE eResumeFailbackType, _In_ DWORD dwResumeFlagsReserved, _In_opt_ LPCWSTR lpszReason)
+fn	CreateClusterGroupEx	dll=clusapi x86=12	HGROUP __stdcall CreateClusterGroupEx(_In_ HCLUSTER hCluster, _In_ LPCWSTR lpszGroupName, _In_opt_ PCLUSTER_CREATE_GROUP_INFO pGroupInfo)
+fn	ClusterGroupOpenEnumEx	dll=clusapi x86=24	HGROUPENUMEX __stdcall ClusterGroupOpenEnumEx(_In_ HCLUSTER hCluster, _In_reads_bytes_opt_(cbProperties) LPCWSTR lpszProperties, _In_ DWORD cbProperties, _In_reads_bytes_opt_(cbRoProperties) LPCWSTR lpszRoProperties, _In_ DWORD cbRoProperties, _In_ DWORD dwFlags)
+fn	ClusterGroupGetEnumCountEx	dll=clusapi x86=4	DWORD __stdcall ClusterGroupGetEnumCountEx(_In_ HGROUPENUMEX hGroupEnumEx)
+fn	ClusterGroupEnumEx	dll=clusapi x86=16	DWORD __stdcall ClusterGroupEnumEx(_In_ HGROUPENUMEX hGroupEnumEx, _In_ DWORD dwIndex, _Inout_ PCLUSTER_GROUP_ENUM_ITEM pItem, _Inout_ LPDWORD cbItem)
+fn	ClusterGroupCloseEnumEx	dll=clusapi x86=4	DWORD __stdcall ClusterGroupCloseEnumEx(_In_ HGROUPENUMEX hGroupEnumEx)
+fn	ClusterResourceOpenEnumEx	dll=clusapi x86=24	HRESENUMEX __stdcall ClusterResourceOpenEnumEx(_In_ HCLUSTER hCluster, _In_reads_bytes_opt_(cbProperties) LPCWSTR lpszProperties, _In_ DWORD cbProperties, _In_reads_bytes_opt_(cbRoProperties) LPCWSTR lpszRoProperties, _In_ DWORD cbRoProperties, _In_ DWORD dwFlags)
+fn	ClusterResourceGetEnumCountEx	dll=clusapi x86=4	DWORD __stdcall ClusterResourceGetEnumCountEx(_In_ HRESENUMEX hResourceEnumEx)
+fn	ClusterResourceEnumEx	dll=clusapi x86=16	DWORD __stdcall ClusterResourceEnumEx(_In_ HRESENUMEX hResourceEnumEx, _In_ DWORD dwIndex, _Inout_ PCLUSTER_RESOURCE_ENUM_ITEM pItem, _Inout_ LPDWORD cbItem)
+fn	ClusterResourceCloseEnumEx	dll=clusapi x86=4	DWORD __stdcall ClusterResourceCloseEnumEx(_In_ HRESENUMEX hResourceEnumEx)
+fn	OnlineClusterGroupEx	dll=clusapi x86=20	DWORD __stdcall OnlineClusterGroupEx(_In_ HGROUP hGroup, _In_opt_ HNODE hDestinationNode, _In_ DWORD dwOnlineFlags, _In_reads_bytes_opt_(cbInBufferSize) PBYTE lpInBuffer, _In_ DWORD cbInBufferSize)
+fn	OfflineClusterGroupEx	dll=clusapi x86=16	DWORD __stdcall OfflineClusterGroupEx(_In_ HGROUP hGroup, _In_ DWORD dwOfflineFlags, _In_reads_bytes_opt_(cbInBufferSize) PBYTE lpInBuffer, _In_ DWORD cbInBufferSize)
+fn	OnlineClusterGroupEx2	dll=clusapi x86=24	DWORD __stdcall OnlineClusterGroupEx2(_In_ HGROUP hGroup, _In_opt_ HNODE hDestinationNode, _In_ DWORD dwOnlineFlags, _In_reads_bytes_opt_(cbInBufferSize) PBYTE lpInBuffer, _In_ DWORD cbInBufferSize, _In_opt_ LPCWSTR lpszReason)
+fn	OfflineClusterGroupEx2	dll=clusapi x86=20	DWORD __stdcall OfflineClusterGroupEx2(HGROUP hGroup, DWORD dwOfflineFlags, PBYTE lpInBuffer, DWORD cbInBufferSize, _In_opt_ LPCWSTR lpszReason)
+fn	OnlineClusterResourceEx	dll=clusapi x86=16	DWORD __stdcall OnlineClusterResourceEx(_In_ HRESOURCE hResource, _In_ DWORD dwOnlineFlags, _In_reads_bytes_opt_(cbInBufferSize) PBYTE lpInBuffer, _In_ DWORD cbInBufferSize)
+fn	OnlineClusterResourceEx2	dll=clusapi x86=20	DWORD __stdcall OnlineClusterResourceEx2(_In_ HRESOURCE hResource, _In_ DWORD dwOnlineFlags, _In_reads_bytes_opt_(cbInBufferSize) PBYTE lpInBuffer, _In_ DWORD cbInBufferSize, _In_opt_ LPCWSTR lpszReason)
+fn	OfflineClusterResourceEx	dll=clusapi x86=16	DWORD __stdcall OfflineClusterResourceEx(_In_ HRESOURCE hResource, _In_ DWORD dwOfflineFlags, _In_reads_bytes_opt_(cbInBufferSize) PBYTE lpInBuffer, _In_ DWORD cbInBufferSize)
+fn	OfflineClusterResourceEx2	dll=clusapi x86=20	DWORD __stdcall OfflineClusterResourceEx2(_In_ HRESOURCE hResource, _In_ DWORD dwOfflineFlags, _In_reads_bytes_opt_(cbInBufferSize) PBYTE lpInBuffer, _In_ DWORD cbInBufferSize, _In_opt_ LPCWSTR lpszReason)
+fn	MoveClusterGroupEx	dll=clusapi x86=20	DWORD __stdcall MoveClusterGroupEx(_In_ HGROUP hGroup, _In_opt_ HNODE hDestinationNode, _In_ DWORD dwMoveFlags, _In_reads_bytes_opt_(cbInBufferSize) PBYTE lpInBuffer, _In_ DWORD cbInBufferSize)
+fn	MoveClusterGroupEx2	dll=clusapi x86=24	DWORD __stdcall MoveClusterGroupEx2(_In_ HGROUP hGroup, _In_opt_ HNODE hDestinationNode, _In_ DWORD dwMoveFlags, _In_reads_bytes_opt_(cbInBufferSize) PBYTE lpInBuffer, _In_ DWORD cbInBufferSize, _In_opt_ LPCWSTR lpszReason)
+fn	CancelClusterGroupOperation	dll=clusapi x86=8	DWORD __stdcall CancelClusterGroupOperation(_In_ HGROUP hGroup, _In_ DWORD dwCancelFlags_RESERVED)
+fn	RestartClusterResource	dll=clusapi x86=8	DWORD __stdcall RestartClusterResource(_In_ HRESOURCE hResource, _In_ DWORD dwFlags)
+fn	RestartClusterResourceEx	dll=clusapi x86=12	DWORD __stdcall RestartClusterResourceEx(_In_ HRESOURCE hResource, _In_ DWORD dwFlags, _In_opt_ LPCWSTR lpszReason)
+fn	CloseClusterGroup	dll=clusapi x86=4	BOOL __stdcall CloseClusterGroup(_In_ HGROUP hGroup)
+fn	GetClusterFromGroup	dll=clusapi x86=4	HCLUSTER __stdcall GetClusterFromGroup(_In_ HGROUP hGroup)
+fn	GetClusterGroupState	dll=clusapi x86=12	_Success_(return >= 0) CLUSTER_GROUP_STATE __stdcall GetClusterGroupState(_In_ HGROUP hGroup, _Out_writes_to_opt_(*lpcchNodeName, *lpcchNodeName + 1) LPWSTR lpszNodeName, _Inout_opt_ LPDWORD lpcchNodeName)
+fn	SetClusterGroupName	dll=clusapi x86=8	DWORD __stdcall SetClusterGroupName(_In_ HGROUP hGroup, _In_ LPCWSTR lpszGroupName)
+fn	SetClusterGroupNodeList	dll=clusapi x86=12	DWORD __stdcall SetClusterGroupNodeList(_In_ HGROUP hGroup, _In_ DWORD NodeCount, _In_reads_opt_(NodeCount) HNODE NodeList[])
+fn	SetClusterGroupNameEx	dll=clusapi x86=12	DWORD __stdcall SetClusterGroupNameEx(_In_ HGROUP hGroup, _In_ LPCWSTR lpszGroupName, _In_opt_ LPCWSTR lpszReason)
+fn	SetClusterGroupNodeListEx	dll=clusapi x86=16	DWORD __stdcall SetClusterGroupNodeListEx(HGROUP hGroup, DWORD NodeCount, HNODE NodeList[], _In_opt_ LPCWSTR lpszReason)
+fn	OnlineClusterGroup	dll=clusapi x86=8	DWORD __stdcall OnlineClusterGroup(_In_ HGROUP hGroup, _In_opt_ HNODE hDestinationNode)
+fn	MoveClusterGroup	dll=clusapi x86=8	DWORD __stdcall MoveClusterGroup(_In_ HGROUP hGroup, _In_opt_ HNODE hDestinationNode)
+fn	OfflineClusterGroup	dll=clusapi x86=4	DWORD __stdcall OfflineClusterGroup(_In_ HGROUP hGroup)
+fn	DeleteClusterGroup	dll=clusapi x86=4	DWORD __stdcall DeleteClusterGroup(_In_ HGROUP hGroup)
+fn	DestroyClusterGroup	dll=clusapi x86=4	DWORD __stdcall DestroyClusterGroup(_In_ HGROUP hGroup)
+fn	DeleteClusterGroupEx	dll=clusapi x86=8	DWORD __stdcall DeleteClusterGroupEx(_In_ HGROUP hGroup, _In_opt_ LPCWSTR lpszReason)
+fn	DestroyClusterGroupEx	dll=clusapi x86=8	DWORD __stdcall DestroyClusterGroupEx(_In_ HGROUP hGroup, _In_opt_ LPCWSTR lpszReason)
+fn	ClusterGroupOpenEnum	dll=clusapi x86=8	HGROUPENUM __stdcall ClusterGroupOpenEnum(_In_ HGROUP hGroup, _In_ DWORD dwType)
+fn	ClusterGroupGetEnumCount	dll=clusapi x86=4	DWORD __stdcall ClusterGroupGetEnumCount(_In_ HGROUPENUM hGroupEnum)
+fn	ClusterGroupEnum	dll=clusapi x86=20	_Success_(return == 0L) DWORD __stdcall ClusterGroupEnum(_In_ HGROUPENUM hGroupEnum, _In_ DWORD dwIndex, _Out_ LPDWORD lpdwType, _Out_writes_to_(*lpcchName, *lpcchName + 1) LPWSTR lpszResourceName, _Inout_ LPDWORD lpcchName)
+fn	ClusterGroupCloseEnum	dll=clusapi x86=4	DWORD __stdcall ClusterGroupCloseEnum(_In_ HGROUPENUM hGroupEnum)
+fn	CreateClusterResource	dll=clusapi x86=16	HRESOURCE __stdcall CreateClusterResource(_In_ HGROUP hGroup, _In_ LPCWSTR lpszResourceName, _In_ LPCWSTR lpszResourceType, _In_ DWORD dwFlags)
+fn	CreateClusterResourceEx	dll=clusapi x86=20	HRESOURCE __stdcall CreateClusterResourceEx(_In_ HGROUP hGroup, _In_ LPCWSTR lpszResourceName, _In_ LPCWSTR lpszResourceType, _In_ DWORD dwFlags, _In_opt_ LPCWSTR lpszReason)
+fn	OpenClusterResource	dll=clusapi x86=8	HRESOURCE __stdcall OpenClusterResource(_In_ HCLUSTER hCluster, _In_ LPCWSTR lpszResourceName)
+fn	OpenClusterResourceEx	dll=clusapi x86=16	HRESOURCE __stdcall OpenClusterResourceEx(_In_ HCLUSTER hCluster, _In_opt_ LPCWSTR lpszResourceName, _In_ DWORD dwDesiredAccess, _Out_opt_ DWORD *lpdwGrantedAccess)
+fn	CloseClusterResource	dll=clusapi x86=4	BOOL __stdcall CloseClusterResource(_In_ HRESOURCE hResource)
+fn	GetClusterFromResource	dll=clusapi x86=4	HCLUSTER __stdcall GetClusterFromResource(_In_ HRESOURCE hResource)
+fn	DeleteClusterResource	dll=clusapi x86=4	DWORD __stdcall DeleteClusterResource(_In_ HRESOURCE hResource)
+fn	DeleteClusterResourceEx	dll=clusapi x86=8	DWORD __stdcall DeleteClusterResourceEx(_In_ HRESOURCE hResource, _In_opt_ LPCWSTR lpszReason)
+fn	GetClusterResourceState	dll=clusapi x86=20	_Success_(return >= 0) CLUSTER_RESOURCE_STATE __stdcall GetClusterResourceState(_In_ HRESOURCE hResource, _Out_writes_to_opt_(*lpcchNodeName, *lpcchNodeName) LPWSTR lpszNodeName, _Inout_opt_ LPDWORD lpcchNodeName, _Out_writes_to_opt_(*lpcchGroupName, *lpcchGroupName) LPWSTR lpszGroupName, _Inout_opt_ LPDWORD lpcchGroupName)
+fn	SetClusterResourceName	dll=clusapi x86=8	DWORD __stdcall SetClusterResourceName(_In_ HRESOURCE hResource, _In_ LPCWSTR lpszResourceName)
+fn	SetClusterResourceNameEx	dll=clusapi x86=12	DWORD __stdcall SetClusterResourceNameEx(_In_ HRESOURCE hResource, _In_ LPCWSTR lpszResourceName, _In_opt_ LPCWSTR lpszReason)
+fn	FailClusterResource	dll=clusapi x86=4	DWORD __stdcall FailClusterResource(_In_ HRESOURCE hResource)
+fn	FailClusterResourceEx	dll=clusapi x86=8	DWORD __stdcall FailClusterResourceEx(_In_ HRESOURCE hResource, _In_opt_ LPCWSTR lpszReason)
+fn	OnlineClusterResource	dll=clusapi x86=4	DWORD __stdcall OnlineClusterResource(_In_ HRESOURCE hResource)
+fn	OfflineClusterResource	dll=clusapi x86=4	DWORD __stdcall OfflineClusterResource(_In_ HRESOURCE hResource)
+fn	ChangeClusterResourceGroup	dll=clusapi x86=8	DWORD __stdcall ChangeClusterResourceGroup(_In_ HRESOURCE hResource, _In_ HGROUP hGroup)
+fn	ChangeClusterResourceGroupEx	dll=clusapi x86=16	DWORD __stdcall ChangeClusterResourceGroupEx(_In_ HRESOURCE hResource, _In_ HGROUP hGroup, _In_ ULONGLONG Flags)
+fn	ChangeClusterResourceGroupEx2	dll=clusapi x86=20	DWORD __stdcall ChangeClusterResourceGroupEx2(_In_ HRESOURCE hResource, _In_ HGROUP hGroup, _In_ ULONGLONG Flags, _In_opt_ LPCWSTR lpszReason)
+fn	AddClusterResourceNode	dll=clusapi x86=8	DWORD __stdcall AddClusterResourceNode(_In_ HRESOURCE hResource, _In_ HNODE hNode)
+fn	RemoveClusterResourceNode	dll=clusapi x86=8	DWORD __stdcall RemoveClusterResourceNode(_In_ HRESOURCE hResource, _In_ HNODE hNode)
+fn	AddClusterResourceNodeEx	dll=clusapi x86=12	DWORD __stdcall AddClusterResourceNodeEx(_In_ HRESOURCE hResource, _In_ HNODE hNode, _In_opt_ LPCWSTR lpszReason)
+fn	RemoveClusterResourceNodeEx	dll=clusapi x86=12	DWORD __stdcall RemoveClusterResourceNodeEx(_In_ HRESOURCE hResource, _In_ HNODE hNode, _In_opt_ LPCWSTR lpszReason)
+fn	AddClusterResourceDependency	dll=clusapi x86=8	DWORD __stdcall AddClusterResourceDependency(_In_ HRESOURCE hResource, _In_ HRESOURCE hDependsOn)
+fn	RemoveClusterResourceDependency	dll=clusapi x86=8	DWORD __stdcall RemoveClusterResourceDependency(_In_ HRESOURCE hResource, _In_ HRESOURCE hDependsOn)
+fn	AddClusterResourceDependencyEx	dll=clusapi x86=12	DWORD __stdcall AddClusterResourceDependencyEx(_In_ HRESOURCE hResource, _In_ HRESOURCE hDependsOn, _In_opt_ LPCWSTR lpszReason)
+fn	RemoveClusterResourceDependencyEx	dll=clusapi x86=12	DWORD __stdcall RemoveClusterResourceDependencyEx(_In_ HRESOURCE hResource, _In_ HRESOURCE hDependsOn, _In_opt_ LPCWSTR lpszReason)
+fn	SetClusterResourceDependencyExpression	dll=clusapi x86=8	DWORD __stdcall SetClusterResourceDependencyExpression(_In_ HRESOURCE hResource, _In_ LPCWSTR lpszDependencyExpression)
+fn	GetClusterResourceDependencyExpression	dll=clusapi x86=12	_Success_(return == 0L) DWORD __stdcall GetClusterResourceDependencyExpression(_In_ HRESOURCE hResource, _Out_writes_to_opt_(*lpcchDependencyExpression, *lpcchDependencyExpression + 1) LPWSTR lpszDependencyExpression, _Inout_ LPDWORD lpcchDependencyExpression)
+fn	AddResourceToClusterSharedVolumes	dll=clusapi x86=4	DWORD __stdcall AddResourceToClusterSharedVolumes(_In_ HRESOURCE hResource)
+fn	RemoveResourceFromClusterSharedVolumes	dll=clusapi x86=4	DWORD __stdcall RemoveResourceFromClusterSharedVolumes(_In_ HRESOURCE hResource)
+fn	IsFileOnClusterSharedVolume	dll=clusapi x86=8	DWORD __stdcall IsFileOnClusterSharedVolume(_In_ LPCWSTR lpszPathName, _Out_ PBOOL pbFileIsOnSharedVolume)
+fn	ClusterSharedVolumeSetSnapshotState	dll=clusapi x86=24	DWORD __stdcall ClusterSharedVolumeSetSnapshotState(_In_ GUID guidSnapshotSet, _In_ LPCWSTR lpszVolumeName, _In_ CLUSTER_SHARED_VOLUME_SNAPSHOT_STATE state)
+fn	CanResourceBeDependent	dll=clusapi x86=8	BOOL __stdcall CanResourceBeDependent(_In_ HRESOURCE hResource, _In_ HRESOURCE hResourceDependent)
+fn	ClusterResourceControl	dll=clusapi x86=32	_Success_(return == 0L) DWORD __stdcall ClusterResourceControl(_In_ HRESOURCE hResource, _In_opt_ HNODE hHostNode, _In_ DWORD dwControlCode, _In_reads_bytes_opt_(cbInBufferSize) LPVOID lpInBuffer, _In_ DWORD cbInBufferSize, _Out_writes_bytes_to_opt_(cbOutBufferSize, *lpBytesReturned) LPVOID lpOutBuffer, _In_ DWORD cbOutBufferSize, _Out_opt_ LPDWORD lpBytesReturned)
+fn	ClusterResourceControlAsUser	dll=clusapi x86=32	_Success_(return == 0L) DWORD __stdcall ClusterResourceControlAsUser(_In_ HRESOURCE hResource, _In_opt_ HNODE hHostNode, _In_ DWORD dwControlCode, _In_reads_bytes_opt_(cbInBufferSize) LPVOID lpInBuffer, _In_ DWORD cbInBufferSize, _Out_writes_bytes_to_opt_(cbOutBufferSize, *lpBytesReturned) LPVOID lpOutBuffer, _In_ DWORD cbOutBufferSize, _Out_opt_ LPDWORD lpBytesReturned)
+fn	ClusterResourceTypeControl	dll=clusapi x86=36	_Success_(return == 0L) DWORD __stdcall ClusterResourceTypeControl(_In_ HCLUSTER hCluster, _In_ LPCWSTR lpszResourceTypeName, _In_opt_ HNODE hHostNode, _In_ DWORD dwControlCode, _In_reads_bytes_opt_(nInBufferSize) LPVOID lpInBuffer, _In_ DWORD nInBufferSize, _Out_writes_bytes_to_opt_(nOutBufferSize, *lpBytesReturned) LPVOID lpOutBuffer, _In_ DWORD nOutBufferSize, _Out_opt_ LPDWORD lpBytesReturned)
+fn	ClusterResourceTypeControlAsUser	dll=clusapi x86=36	_Success_(return == 0L) DWORD __stdcall ClusterResourceTypeControlAsUser(_In_ HCLUSTER hCluster, _In_ LPCWSTR lpszResourceTypeName, _In_opt_ HNODE hHostNode, _In_ DWORD dwControlCode, _In_reads_bytes_opt_(nInBufferSize) LPVOID lpInBuffer, _In_ DWORD nInBufferSize, _Out_writes_bytes_to_opt_(nOutBufferSize, *lpBytesReturned) LPVOID lpOutBuffer, _In_ DWORD nOutBufferSize, _Out_opt_ LPDWORD lpBytesReturned)
+fn	ClusterGroupControl	dll=clusapi x86=32	_Success_(return == 0L) DWORD __stdcall ClusterGroupControl(_In_ HGROUP hGroup, _In_opt_ HNODE hHostNode, _In_ DWORD dwControlCode, _In_reads_bytes_opt_(nInBufferSize) LPVOID lpInBuffer, _In_ DWORD nInBufferSize, _Out_writes_bytes_to_opt_(nOutBufferSize, *lpBytesReturned) LPVOID lpOutBuffer, _In_ DWORD nOutBufferSize, _Out_opt_ LPDWORD lpBytesReturned)
+fn	ClusterResourceControlEx	dll=clusapi x86=36	DWORD __stdcall ClusterResourceControlEx(_In_ HRESOURCE hResource, _In_opt_ HNODE hHostNode, _In_ DWORD dwControlCode, _In_reads_bytes_opt_(cbInBufferSize) LPVOID lpInBuffer, _In_ DWORD cbInBufferSize, _Out_writes_bytes_to_opt_(cbOutBufferSize, *lpBytesReturned) LPVOID lpOutBuffer, _In_ DWORD cbOutBufferSize, _Out_opt_ LPDWORD lpBytesReturned, _In_opt_ LPCWSTR lpszReason)
+fn	ClusterResourceControlAsUserEx	dll=clusapi x86=36	DWORD __stdcall ClusterResourceControlAsUserEx(_In_ HRESOURCE hResource, _In_opt_ HNODE hHostNode, _In_ DWORD dwControlCode, _In_reads_bytes_opt_(cbInBufferSize) LPVOID lpInBuffer, _In_ DWORD cbInBufferSize, _Out_writes_bytes_to_opt_(cbOutBufferSize, *lpBytesReturned) LPVOID lpOutBuffer, _In_ DWORD cbOutBufferSize, _Out_opt_ LPDWORD lpBytesReturned, _In_opt_ LPCWSTR lpszReason)
+fn	ClusterResourceTypeControlEx	dll=clusapi x86=40	DWORD __stdcall ClusterResourceTypeControlEx(_In_ HCLUSTER hCluster, _In_ LPCWSTR lpszResourceTypeName, _In_opt_ HNODE hHostNode, _In_ DWORD dwControlCode, _In_reads_bytes_opt_(nInBufferSize) LPVOID lpInBuffer, _In_ DWORD nInBufferSize, _Out_writes_bytes_to_opt_(nOutBufferSize, *lpBytesReturned) LPVOID lpOutBuffer, _In_ DWORD nOutBufferSize, _Out_opt_ LPDWORD lpBytesReturned, _In_opt_ LPCWSTR lpszReason)
+fn	ClusterResourceTypeControlAsUserEx	dll=clusapi x86=40	DWORD __stdcall ClusterResourceTypeControlAsUserEx(_In_ HCLUSTER hCluster, _In_ LPCWSTR lpszResourceTypeName, _In_opt_ HNODE hHostNode, _In_ DWORD dwControlCode, _In_reads_bytes_opt_(nInBufferSize) LPVOID lpInBuffer, _In_ DWORD nInBufferSize, _Out_writes_bytes_to_opt_(nOutBufferSize, *lpBytesReturned) LPVOID lpOutBuffer, _In_ DWORD nOutBufferSize, _Out_opt_ LPDWORD lpBytesReturned, _In_opt_ LPCWSTR lpszReason)
+fn	ClusterGroupControlEx	dll=clusapi x86=36	DWORD __stdcall ClusterGroupControlEx(_In_ HGROUP hGroup, _In_opt_ HNODE hHostNode, _In_ DWORD dwControlCode, _In_reads_bytes_opt_(nInBufferSize) LPVOID lpInBuffer, _In_ DWORD nInBufferSize, _Out_writes_bytes_to_opt_(nOutBufferSize, *lpBytesReturned) LPVOID lpOutBuffer, _In_ DWORD nOutBufferSize, _Out_opt_ LPDWORD lpBytesReturned, _In_opt_ LPCWSTR lpszReason)
+fn	ClusterNodeControl	dll=clusapi x86=32	_Success_(return == 0L) DWORD __stdcall ClusterNodeControl(_In_ HNODE hNode, _In_opt_ HNODE hHostNode, _In_ DWORD dwControlCode, _In_reads_bytes_opt_(nInBufferSize) LPVOID lpInBuffer, _In_ DWORD nInBufferSize, _Out_writes_bytes_to_opt_(nOutBufferSize, *lpBytesReturned) LPVOID lpOutBuffer, _In_ DWORD nOutBufferSize, _Out_opt_ LPDWORD lpBytesReturned)
+fn	ClusterNodeControlEx	dll=clusapi x86=36	DWORD __stdcall ClusterNodeControlEx(_In_ HNODE hNode, _In_opt_ HNODE hHostNode, _In_ DWORD dwControlCode, _In_reads_bytes_opt_(nInBufferSize) LPVOID lpInBuffer, _In_ DWORD nInBufferSize, _Out_writes_bytes_to_opt_(nOutBufferSize, *lpBytesReturned) LPVOID lpOutBuffer, _In_ DWORD nOutBufferSize, _Out_opt_ LPDWORD lpBytesReturned, _In_opt_ LPCWSTR lpszReason)
+fn	GetClusterResourceNetworkName	dll=clusapi x86=12	_Success_(return != 0) BOOL __stdcall GetClusterResourceNetworkName(_In_ HRESOURCE hResource, _Out_writes_to_(*nSize, *nSize + 1) LPWSTR lpBuffer, _Inout_ LPDWORD nSize)
+fn	ClusterResourceOpenEnum	dll=clusapi x86=8	HRESENUM __stdcall ClusterResourceOpenEnum(_In_ HRESOURCE hResource, _In_ DWORD dwType)
+fn	ClusterResourceGetEnumCount	dll=clusapi x86=4	DWORD __stdcall ClusterResourceGetEnumCount(_In_ HRESENUM hResEnum)
+fn	ClusterResourceEnum	dll=clusapi x86=20	_Success_(return == 0L) DWORD __stdcall ClusterResourceEnum(_In_ HRESENUM hResEnum, _In_ DWORD dwIndex, _Out_ LPDWORD lpdwType, _Out_writes_to_(*lpcchName, *lpcchName + 1) LPWSTR lpszName, _Inout_ LPDWORD lpcchName)
+fn	ClusterResourceCloseEnum	dll=clusapi x86=4	DWORD __stdcall ClusterResourceCloseEnum(_In_ HRESENUM hResEnum)
+fn	CreateClusterResourceType	dll=clusapi x86=24	DWORD __stdcall CreateClusterResourceType(_In_ HCLUSTER hCluster, _In_ LPCWSTR lpszResourceTypeName, _In_ LPCWSTR lpszDisplayName, _In_ LPCWSTR lpszResourceTypeDll, _In_ DWORD dwLooksAlivePollInterval, _In_ DWORD dwIsAlivePollInterval)
+fn	DeleteClusterResourceType	dll=clusapi x86=8	DWORD __stdcall DeleteClusterResourceType(_In_ HCLUSTER hCluster, _In_ LPCWSTR lpszResourceTypeName)
+fn	CreateClusterResourceTypeEx	dll=clusapi x86=28	DWORD __stdcall CreateClusterResourceTypeEx(_In_ HCLUSTER hCluster, _In_ LPCWSTR lpszResourceTypeName, _In_ LPCWSTR lpszDisplayName, _In_ LPCWSTR lpszResourceTypeDll, _In_ DWORD dwLooksAlivePollInterval, _In_ DWORD dwIsAlivePollInterval, _In_opt_ LPCWSTR lpszReason)
+fn	DeleteClusterResourceTypeEx	dll=clusapi x86=12	DWORD __stdcall DeleteClusterResourceTypeEx(_In_ HCLUSTER hCluster, _In_ LPCWSTR lpszTypeName, _In_opt_ LPCWSTR lpszReason)
+fn	ClusterResourceTypeOpenEnum	dll=clusapi x86=12	HRESTYPEENUM __stdcall ClusterResourceTypeOpenEnum(_In_ HCLUSTER hCluster, _In_ LPCWSTR lpszResourceTypeName, _In_ DWORD dwType)
+fn	ClusterResourceTypeGetEnumCount	dll=clusapi x86=4	DWORD __stdcall ClusterResourceTypeGetEnumCount(_In_ HRESTYPEENUM hResTypeEnum)
+fn	ClusterResourceTypeEnum	dll=clusapi x86=20	_Success_(return == 0L) DWORD __stdcall ClusterResourceTypeEnum(_In_ HRESTYPEENUM hResTypeEnum, _In_ DWORD dwIndex, _Out_ LPDWORD lpdwType, _Out_writes_to_(*lpcchName, *lpcchName + 1) LPWSTR lpszName, _Inout_ LPDWORD lpcchName)
+fn	ClusterResourceTypeCloseEnum	dll=clusapi x86=4	DWORD __stdcall ClusterResourceTypeCloseEnum(_In_ HRESTYPEENUM hResTypeEnum)
+fn	OpenClusterNetwork	dll=clusapi x86=8	HNETWORK __stdcall OpenClusterNetwork(_In_ HCLUSTER hCluster, _In_ LPCWSTR lpszNetworkName)
+fn	OpenClusterNetworkEx	dll=clusapi x86=16	HNETWORK __stdcall OpenClusterNetworkEx(_In_ HCLUSTER hCluster, _In_opt_ LPCWSTR lpszNetworkName, _In_ DWORD dwDesiredAccess, _Out_opt_ DWORD *lpdwGrantedAccess)
+fn	CloseClusterNetwork	dll=clusapi x86=4	BOOL __stdcall CloseClusterNetwork(_In_ HNETWORK hNetwork)
+fn	GetClusterFromNetwork	dll=clusapi x86=4	HCLUSTER __stdcall GetClusterFromNetwork(_In_ HNETWORK hNetwork)
+fn	ClusterNetworkOpenEnum	dll=clusapi x86=8	HNETWORKENUM __stdcall ClusterNetworkOpenEnum(_In_ HNETWORK hNetwork, _In_ DWORD dwType)
+fn	ClusterNetworkGetEnumCount	dll=clusapi x86=4	DWORD __stdcall ClusterNetworkGetEnumCount(_In_ HNETWORKENUM hNetworkEnum)
+fn	ClusterNetworkEnum	dll=clusapi x86=20	_Success_(return == 0L) DWORD __stdcall ClusterNetworkEnum(_In_ HNETWORKENUM hNetworkEnum, _In_ DWORD dwIndex, _Out_ LPDWORD lpdwType, _Out_writes_to_(*lpcchName, *lpcchName + 1) LPWSTR lpszName, _Inout_ LPDWORD lpcchName)
+fn	ClusterNetworkCloseEnum	dll=clusapi x86=4	DWORD __stdcall ClusterNetworkCloseEnum(_In_ HNETWORKENUM hNetworkEnum)
+fn	GetClusterNetworkState	dll=clusapi x86=4	CLUSTER_NETWORK_STATE __stdcall GetClusterNetworkState(_In_ HNETWORK hNetwork)
+fn	SetClusterNetworkName	dll=clusapi x86=8	DWORD __stdcall SetClusterNetworkName(_In_ HNETWORK hNetwork, _In_ LPCWSTR lpszName)
+fn	SetClusterNetworkNameEx	dll=clusapi x86=12	DWORD __stdcall SetClusterNetworkNameEx(_In_ HNETWORK hNetwork, _In_ LPCWSTR lpszName, _In_opt_ LPCWSTR lpszReason)
+fn	GetClusterNetworkId	dll=clusapi x86=12	_Success_(return == 0L) DWORD __stdcall GetClusterNetworkId(_In_ HNETWORK hNetwork, _Out_writes_to_(*lpcchName, *lpcchName + 1) LPWSTR lpszNetworkId, _Inout_ LPDWORD lpcchName)
+fn	ClusterNetworkControl	dll=clusapi x86=32	DWORD __stdcall ClusterNetworkControl(_In_ HNETWORK hNetwork, _In_opt_ HNODE hHostNode, _In_ DWORD dwControlCode, _In_reads_bytes_opt_(nInBufferSize) LPVOID lpInBuffer, _In_ DWORD nInBufferSize, _Out_writes_bytes_to_opt_(nOutBufferSize, *lpBytesReturned) LPVOID lpOutBuffer, _In_ DWORD nOutBufferSize, _Out_opt_ LPDWORD lpBytesReturned)
+fn	ClusterNetworkControlEx	dll=clusapi x86=36	DWORD __stdcall ClusterNetworkControlEx(_In_ HNETWORK hNetwork, _In_opt_ HNODE hHostNode, _In_ DWORD dwControlCode, _In_reads_bytes_opt_(nInBufferSize) LPVOID lpInBuffer, _In_ DWORD nInBufferSize, _Out_writes_bytes_to_opt_(nOutBufferSize, *lpBytesReturned) LPVOID lpOutBuffer, _In_ DWORD nOutBufferSize, _Out_opt_ LPDWORD lpBytesReturned, _In_opt_ LPCWSTR lpszReason)
+fn	OpenClusterNetInterface	dll=clusapi x86=8	HNETINTERFACE __stdcall OpenClusterNetInterface(_In_ HCLUSTER hCluster, _In_ LPCWSTR lpszInterfaceName)
+fn	OpenClusterNetInterfaceEx	dll=clusapi x86=16	HNETINTERFACE __stdcall OpenClusterNetInterfaceEx(_In_ HCLUSTER hCluster, _In_opt_ LPCWSTR lpszInterfaceName, _In_ DWORD dwDesiredAccess, _Out_opt_ DWORD *lpdwGrantedAccess)
+fn	GetClusterNetInterface	dll=clusapi x86=20	_Success_(return == 0L) DWORD __stdcall GetClusterNetInterface(_In_ HCLUSTER hCluster, _In_ LPCWSTR lpszNodeName, _In_ LPCWSTR lpszNetworkName, _Out_writes_to_(*lpcchInterfaceName, *lpcchInterfaceName + 1) LPWSTR lpszInterfaceName, _Inout_ LPDWORD lpcchInterfaceName)
+fn	CloseClusterNetInterface	dll=clusapi x86=4	BOOL __stdcall CloseClusterNetInterface(_In_ HNETINTERFACE hNetInterface)
+fn	GetClusterFromNetInterface	dll=clusapi x86=4	HCLUSTER __stdcall GetClusterFromNetInterface(_In_ HNETINTERFACE hNetInterface)
+fn	GetClusterNetInterfaceState	dll=clusapi x86=4	CLUSTER_NETINTERFACE_STATE __stdcall GetClusterNetInterfaceState(_In_ HNETINTERFACE hNetInterface)
+fn	ClusterNetInterfaceControl	dll=clusapi x86=32	DWORD __stdcall ClusterNetInterfaceControl(_In_ HNETINTERFACE hNetInterface, _In_opt_ HNODE hHostNode, _In_ DWORD dwControlCode, _In_reads_bytes_opt_(nInBufferSize) LPVOID lpInBuffer, _In_ DWORD nInBufferSize, _Out_writes_bytes_to_opt_(nOutBufferSize, *lpBytesReturned) LPVOID lpOutBuffer, _In_ DWORD nOutBufferSize, _Out_opt_ LPDWORD lpBytesReturned)
+fn	ClusterNetInterfaceControlEx	dll=clusapi x86=36	DWORD __stdcall ClusterNetInterfaceControlEx(_In_ HNETINTERFACE hNetInterface, _In_opt_ HNODE hHostNode, _In_ DWORD dwControlCode, _In_reads_bytes_opt_(nInBufferSize) LPVOID lpInBuffer, _In_ DWORD nInBufferSize, _Out_writes_bytes_to_opt_(nOutBufferSize, *lpBytesReturned) LPVOID lpOutBuffer, _In_ DWORD nOutBufferSize, _Out_opt_ LPDWORD lpBytesReturned, _In_opt_ LPCWSTR lpszReason)
+fn	GetClusterKey	dll=clusapi x86=8	HKEY __stdcall GetClusterKey(_In_ HCLUSTER hCluster, _In_ REGSAM samDesired)
+fn	GetClusterGroupKey	dll=clusapi x86=8	HKEY __stdcall GetClusterGroupKey(_In_ HGROUP hGroup, _In_ REGSAM samDesired)
+fn	GetClusterResourceKey	dll=clusapi x86=8	HKEY __stdcall GetClusterResourceKey(_In_ HRESOURCE hResource, _In_ REGSAM samDesired)
+fn	GetClusterNodeKey	dll=clusapi x86=8	HKEY __stdcall GetClusterNodeKey(_In_ HNODE hNode, _In_ REGSAM samDesired)
+fn	GetClusterNetworkKey	dll=clusapi x86=8	HKEY __stdcall GetClusterNetworkKey(_In_ HNETWORK hNetwork, _In_ REGSAM samDesired)
+fn	GetClusterNetInterfaceKey	dll=clusapi x86=8	HKEY __stdcall GetClusterNetInterfaceKey(_In_ HNETINTERFACE hNetInterface, _In_ REGSAM samDesired)
+fn	ClusterRegCreateKey	dll=clusapi x86=28	LONG __stdcall ClusterRegCreateKey(_In_ HKEY hKey, _In_ LPCWSTR lpszSubKey, _In_ DWORD dwOptions, _In_ REGSAM samDesired, _In_opt_ LPSECURITY_ATTRIBUTES lpSecurityAttributes, _Out_ PHKEY phkResult, _Out_opt_ LPDWORD lpdwDisposition)
+fn	ClusterRegCreateKeyEx	dll=clusapi x86=32	LONG __stdcall ClusterRegCreateKeyEx(HKEY hKey, LPCWSTR lpSubKey, DWORD dwOptions, REGSAM samDesired, LPSECURITY_ATTRIBUTES lpSecurityAttributes, PHKEY phkResult, LPDWORD lpdwDisposition, _In_opt_ LPCWSTR lpszReason)
+fn	ClusterRegOpenKey	dll=clusapi x86=16	LONG __stdcall ClusterRegOpenKey(_In_ HKEY hKey, _In_ LPCWSTR lpszSubKey, _In_ REGSAM samDesired, _Out_ PHKEY phkResult)
+fn	ClusterRegDeleteKey	dll=clusapi x86=8	LONG __stdcall ClusterRegDeleteKey(_In_ HKEY hKey, _In_ LPCWSTR lpszSubKey)
+fn	ClusterRegDeleteKeyEx	dll=clusapi x86=12	LONG __stdcall ClusterRegDeleteKeyEx(_In_ HKEY hKey, _In_ LPCWSTR lpSubKey, _In_opt_ LPCWSTR lpszReason)
+fn	ClusterRegCloseKey	dll=clusapi x86=4	LONG __stdcall ClusterRegCloseKey(_In_ HKEY hKey)
+fn	ClusterRegEnumKey	dll=clusapi x86=20	_Success_(return == 0L) LONG __stdcall ClusterRegEnumKey(_In_ HKEY hKey, _In_ DWORD dwIndex, _Out_writes_to_(*lpcchName, *lpcchName + 1) LPWSTR lpszName, _Inout_ LPDWORD lpcchName, _Out_opt_ PFILETIME lpftLastWriteTime)
+fn	ClusterRegSetValue	dll=clusapi x86=20	DWORD __stdcall ClusterRegSetValue(_In_ HKEY hKey, _In_ LPCWSTR lpszValueName, _In_ DWORD dwType, _In_ const BYTE *lpData, _In_ DWORD cbData)
+fn	ClusterRegDeleteValue	dll=clusapi x86=8	DWORD __stdcall ClusterRegDeleteValue(_In_ HKEY hKey, _In_ LPCWSTR lpszValueName)
+fn	ClusterRegSetValueEx	dll=clusapi x86=24	DWORD __stdcall ClusterRegSetValueEx(_In_ HKEY hKey, _In_ LPCWSTR lpszValueName, _In_ DWORD dwType, _In_ const BYTE *lpData, _In_ DWORD cbData, _In_opt_ LPCWSTR lpszReason)
+fn	ClusterRegDeleteValueEx	dll=clusapi x86=12	DWORD __stdcall ClusterRegDeleteValueEx(_In_ HKEY hKey, _In_ LPCWSTR lpszValueName, _In_opt_ LPCWSTR lpszReason)
+fn	ClusterRegQueryValue	dll=clusapi x86=20	LONG __stdcall ClusterRegQueryValue(_In_ HKEY hKey, _In_ LPCWSTR lpszValueName, _Out_opt_ LPDWORD lpdwValueType, _Out_writes_bytes_to_opt_(*lpcbData, *lpcbData) LPBYTE lpData, _Inout_opt_ LPDWORD lpcbData)
+fn	ClusterRegEnumValue	dll=clusapi x86=28	_Success_(return == 0L) DWORD __stdcall ClusterRegEnumValue(_In_ HKEY hKey, _In_ DWORD dwIndex, _Out_writes_to_(*lpcchValueName, *lpcchValueName + 1) LPWSTR lpszValueName, _Inout_ LPDWORD lpcchValueName, _Out_opt_ LPDWORD lpdwType, _Out_writes_bytes_to_opt_(*lpcbData, *lpcbData) LPBYTE lpData, _Inout_opt_ LPDWORD lpcbData)
+fn	ClusterRegQueryInfoKey	dll=clusapi x86=32	LONG __stdcall ClusterRegQueryInfoKey(_In_ HKEY hKey, _In_ LPDWORD lpcSubKeys, _In_ LPDWORD lpcchMaxSubKeyLen, _In_ LPDWORD lpcValues, _In_ LPDWORD lpcchMaxValueNameLen, _In_ LPDWORD lpcbMaxValueLen, _In_ LPDWORD lpcbSecurityDescriptor, _In_ PFILETIME lpftLastWriteTime)
+fn	ClusterRegGetKeySecurity	dll=clusapi x86=16	LONG __stdcall ClusterRegGetKeySecurity(_In_ HKEY hKey, _In_ SECURITY_INFORMATION RequestedInformation, _Out_writes_bytes_to_(*lpcbSecurityDescriptor, *lpcbSecurityDescriptor) PSECURITY_DESCRIPTOR pSecurityDescriptor, _Inout_ LPDWORD lpcbSecurityDescriptor)
+fn	ClusterRegSetKeySecurity	dll=clusapi x86=12	LONG __stdcall ClusterRegSetKeySecurity(_In_ HKEY hKey, _In_ SECURITY_INFORMATION SecurityInformation, _In_ PSECURITY_DESCRIPTOR pSecurityDescriptor)
+fn	ClusterRegSetKeySecurityEx	dll=clusapi x86=16	LONG __stdcall ClusterRegSetKeySecurityEx(_In_ HKEY hKey, _In_ SECURITY_INFORMATION SecurityInformation, _In_ PSECURITY_DESCRIPTOR pSecurityDescriptor, _In_opt_ LPCWSTR lpszReason)
+fn	ClusterRegSyncDatabase	dll=clusapi x86=8	LONG __stdcall ClusterRegSyncDatabase(_In_ HCLUSTER hCluster, _In_ DWORD flags)
+fn	ClusterRegCreateBatch	dll=clusapi x86=8	LONG __stdcall ClusterRegCreateBatch(_In_opt_ HKEY hKey, _Out_ HREGBATCH *pHREGBATCH)
+fn	ClusterRegBatchAddCommand	dll=clusapi x86=24	LONG __stdcall ClusterRegBatchAddCommand(_In_ HREGBATCH hRegBatch, _In_ CLUSTER_REG_COMMAND dwCommand, _In_opt_ LPCWSTR wzName, _In_ DWORD dwOptions, _In_reads_bytes_opt_(cbData) void const *lpData, _In_ DWORD cbData)
+fn	ClusterRegCloseBatch	dll=clusapi x86=12	LONG __stdcall ClusterRegCloseBatch(_In_ HREGBATCH hRegBatch, _In_ BOOL bCommit, _Out_opt_ INT *failedCommandNumber)
+fn	ClusterRegCloseBatchEx	dll=clusapi x86=12	LONG __stdcall ClusterRegCloseBatchEx(_In_ HREGBATCH hRegBatch, _In_ DWORD flags, _Out_opt_ INT *failedCommandNumber)
+fn	ClusterRegBatchReadCommand	dll=clusapi x86=8	LONG __stdcall ClusterRegBatchReadCommand(_In_ HREGBATCHNOTIFICATION hBatchNotification, _Out_ CLUSTER_BATCH_COMMAND *pBatchCommand)
+fn	ClusterRegBatchCloseNotification	dll=clusapi x86=4	LONG __stdcall ClusterRegBatchCloseNotification(_In_ HREGBATCHNOTIFICATION hBatchNotification)
+fn	ClusterRegCreateBatchNotifyPort	dll=clusapi x86=8	LONG __stdcall ClusterRegCreateBatchNotifyPort(_In_ HKEY hKey, _Out_ HREGBATCHPORT *phBatchNotifyPort)
+fn	ClusterRegCloseBatchNotifyPort	dll=clusapi x86=4	LONG __stdcall ClusterRegCloseBatchNotifyPort(_In_ HREGBATCHPORT hBatchNotifyPort)
+fn	ClusterRegGetBatchNotification	dll=clusapi x86=8	LONG __stdcall ClusterRegGetBatchNotification(_In_ HREGBATCHPORT hBatchNotify, _Out_ HREGBATCHNOTIFICATION *phBatchNotification)
+fn	ClusterRegCreateReadBatch	dll=clusapi x86=8	LONG __stdcall ClusterRegCreateReadBatch(_In_ HKEY hKey, _Out_ HREGREADBATCH *phRegReadBatch)
+fn	ClusterRegReadBatchAddCommand	dll=clusapi x86=12	LONG __stdcall ClusterRegReadBatchAddCommand(_In_ HREGREADBATCH hRegReadBatch, _In_ LPCWSTR wzSubkeyName, _In_ LPCWSTR wzValueName)
+fn	ClusterRegCloseReadBatch	dll=clusapi x86=8	LONG __stdcall ClusterRegCloseReadBatch(_In_ HREGREADBATCH hRegReadBatch, _Out_ HREGREADBATCHREPLY *phRegReadBatchReply)
+fn	ClusterRegCloseReadBatchEx	dll=clusapi x86=12	LONG __stdcall ClusterRegCloseReadBatchEx(_In_ HREGREADBATCH hRegReadBatch, _In_ DWORD flags, _Out_ HREGREADBATCHREPLY *phRegReadBatchReply)
+fn	ClusterRegReadBatchReplyNextCommand	dll=clusapi x86=8	LONG __stdcall ClusterRegReadBatchReplyNextCommand(_In_ HREGREADBATCHREPLY hRegReadBatchReply, _Out_ CLUSTER_READ_BATCH_COMMAND *pBatchCommand)
+fn	ClusterRegCloseReadBatchReply	dll=clusapi x86=4	LONG __stdcall ClusterRegCloseReadBatchReply(_In_ HREGREADBATCHREPLY hRegReadBatchReply)
+fn	ClusterSetAccountAccess	dll=clusapi x86=16	DWORD __stdcall ClusterSetAccountAccess(_In_ HCLUSTER hCluster, _In_ LPCWSTR szAccountSID, _In_ DWORD dwAccess, _In_ DWORD dwControlType)
+fn	CreateCluster	dll=clusapi x86=12	HCLUSTER __stdcall CreateCluster(_In_ PCREATE_CLUSTER_CONFIG pConfig, _In_opt_ PCLUSTER_SETUP_PROGRESS_CALLBACK pfnProgressCallback, _In_opt_ PVOID pvCallbackArg)
+fn	CreateClusterNameAccount	dll=clusapi x86=16	DWORD __stdcall CreateClusterNameAccount(_In_ HCLUSTER hCluster, _In_ PCREATE_CLUSTER_NAME_ACCOUNT pConfig, _In_opt_ PCLUSTER_SETUP_PROGRESS_CALLBACK pfnProgressCallback, _In_opt_ PVOID pvCallbackArg)
+fn	RemoveClusterNameAccount	dll=clusapi x86=8	DWORD __stdcall RemoveClusterNameAccount(_In_ HCLUSTER hCluster, _In_ BOOL bDeleteComputerObjects)
+fn	RepairClusterNameAccount	dll=clusapi x86=16	DWORD __stdcall RepairClusterNameAccount(_In_ HCLUSTER hCluster, _In_ PREPAIR_CLUSTER_NAME_ACCOUNT_CONFIG pConfig, _In_opt_ PCLUSTER_SETUP_PROGRESS_CALLBACK pfnProgressCallback, _In_opt_ PVOID pvCallbackArg)
+fn	DetermineCNOResTypeFromNodelist	dll=clusapi x86=12	DWORD __stdcall DetermineCNOResTypeFromNodelist(_In_ DWORD cNodes, _In_ PCWSTR *ppszNodeNames, _Out_ CLUSTER_MGMT_POINT_RESTYPE *pCNOResType)
+fn	DetermineCNOResTypeFromCluster	dll=clusapi x86=8	DWORD __stdcall DetermineCNOResTypeFromCluster(_In_ HCLUSTER hCluster, _Out_ CLUSTER_MGMT_POINT_RESTYPE *pCNOResType)
+fn	DetermineClusterCloudTypeFromNodelist	dll=clusapi x86=12	DWORD __stdcall DetermineClusterCloudTypeFromNodelist(_In_ DWORD cNodes, _In_ PCWSTR *ppszNodeNames, _Out_ PCLUSTER_CLOUD_TYPE pCloudType)
+fn	DetermineClusterCloudTypeFromCluster	dll=clusapi x86=8	DWORD __stdcall DetermineClusterCloudTypeFromCluster(_In_ HCLUSTER hCluster, _Out_ PCLUSTER_CLOUD_TYPE pCloudType)
+fn	GetNodeCloudTypeDW	dll=clusapi x86=8	DWORD __stdcall GetNodeCloudTypeDW(_In_ PCWSTR ppszNodeName, DWORD *NodeCloudType)
+fn	RegisterClusterResourceTypeNotifyV2	dll=clusapi x86=24	DWORD __stdcall RegisterClusterResourceTypeNotifyV2(HCHANGE hChange, HCLUSTER hCluster, LONGLONG Flags, LPCWSTR resTypeName, DWORD_PTR dwNotifyKey)
+fn	AddClusterNode	dll=clusapi x86=16	HNODE __stdcall AddClusterNode(_In_ HCLUSTER hCluster, _In_ PCWSTR lpszNodeName, _In_opt_ PCLUSTER_SETUP_PROGRESS_CALLBACK pfnProgressCallback, _In_opt_ PVOID pvCallbackArg)
+fn	AddClusterStorageNode	dll=clusapi x86=24	DWORD __stdcall AddClusterStorageNode(_In_ HCLUSTER hCluster, _In_ PCWSTR lpszNodeName, _In_opt_ PCLUSTER_SETUP_PROGRESS_CALLBACK pfnProgressCallback, _In_opt_ PVOID pvCallbackArg, _In_opt_ LPCWSTR lpszClusterStorageNodeDescription, _In_opt_ LPCWSTR lpszClusterStorageNodeLocation)
+fn	AddClusterNodeEx	dll=clusapi x86=20	HNODE __stdcall AddClusterNodeEx(_In_ HCLUSTER hCluster, _In_ PCWSTR lpszNodeName, _In_ DWORD dwFlags, _In_opt_ PCLUSTER_SETUP_PROGRESS_CALLBACK pfnProgressCallback, _In_opt_ PVOID pvCallbackArg)
+fn	RemoveClusterStorageNode	dll=clusapi x86=16	DWORD __stdcall RemoveClusterStorageNode(HCLUSTER hCluster, LPCWSTR lpszClusterStorageEnclosureName, DWORD dwTimeout, DWORD dwFlags)
+fn	DestroyCluster	dll=clusapi x86=16	DWORD __stdcall DestroyCluster(_In_ HCLUSTER hCluster, _In_opt_ PCLUSTER_SETUP_PROGRESS_CALLBACK pfnProgressCallback, _In_opt_ PVOID pvCallbackArg, _In_ BOOL fdeleteVirtualComputerObjects)
+type	HCLUSTER		typedef struct _HCLUSTER *HCLUSTER
+type	HNODE		typedef struct _HNODE *HNODE
+type	HRESOURCE		typedef struct _HRESOURCE *HRESOURCE
+type	HGROUP		typedef struct _HGROUP *HGROUP
+type	HNETWORK		typedef struct _HNETWORK *HNETWORK
+type	HNETINTERFACE		typedef struct _HNETINTERFACE *HNETINTERFACE
+type	HCHANGE		typedef struct _HCHANGE *HCHANGE
+type	HCLUSENUM		typedef struct _HCLUSENUM *HCLUSENUM
+type	HGROUPENUM		typedef struct _HGROUPENUM *HGROUPENUM
+type	HRESENUM		typedef struct _HRESENUM *HRESENUM
+type	HNETWORKENUM		typedef struct _HNETWORKENUM *HNETWORKENUM
+type	HNODEENUM		typedef struct _HNODEENUM *HNODEENUM
+type	HNETINTERFACEENUM		typedef struct _HNETINTERFACEENUM *HNETINTERFACEENUM
+type	HRESTYPEENUM		typedef struct _HRESTYPEENUM *HRESTYPEENUM
+type	HREGBATCH		typedef struct _HREGBATCH *HREGBATCH
+type	HREGBATCHPORT		typedef struct _HREGBATCHPORT *HREGBATCHPORT
+type	HREGBATCHNOTIFICATION		typedef struct _HREGBATCHNOTIFICATION *HREGBATCHNOTIFICATION
+type	HREGREADBATCH		typedef struct _HREGREADBATCH *HREGREADBATCH
+type	HREGREADBATCHREPLY		typedef struct _HREGREADBATCHREPLY *HREGREADBATCHREPLY
+type	HNODEENUMEX		typedef struct _HNODEENUMEX *HNODEENUMEX
+type	HCLUSENUMEX		typedef struct _HCLUSENUMEX *HCLUSENUMEX
+type	HGROUPENUMEX		typedef struct _HGROUPENUMEX *HGROUPENUMEX
+type	HRESENUMEX		typedef struct _HRESENUMEX *HRESENUMEX
+type	HGROUPSET		typedef struct _HGROUPSET *HGROUPSET
+type	HGROUPSETENUM		typedef struct _HGROUPSETENUM *HGROUPSETENUM
+type	CLUSTERVERSIONINFO,LPCLUSTERVERSIONINFO,PCLUSTERVERSIONINFO		typedef struct CLUSTERVERSIONINFO { DWORD dwVersionInfoSize; WORD MajorVersion; WORD MinorVersion; WORD BuildNumber; WCHAR szVendorId[64]; WCHAR szCSDVersion[64]; DWORD dwClusterHighestVersion; DWORD dwClusterLowestVersion; DWORD dwFlags; DWORD dwReserved; } CLUSTERVERSIONINFO, *LPCLUSTERVERSIONINFO, *PCLUSTERVERSIONINFO
+type	CLUSTER_REG_COMMAND		typedef enum _CLUSTER_REG_COMMAND { CLUSREG_COMMAND_NONE = 0, CLUSREG_SET_VALUE = 1, CLUSREG_CREATE_KEY, CLUSREG_DELETE_KEY, CLUSREG_DELETE_VALUE, CLUSREG_SET_KEY_SECURITY, CLUSREG_VALUE_DELETED, CLUSREG_READ_KEY, CLUSREG_READ_VALUE, CLUSREG_READ_ERROR, CLUSREG_CONTROL_COMMAND, CLUSREG_CONDITION_EXISTS, CLUSREG_CONDITION_NOT_EXISTS, CLUSREG_CONDITION_IS_EQUAL, CLUSREG_CONDITION_IS_NOT_EQUAL, CLUSREG_CONDITION_IS_GREATER_THAN, CLUSREG_CONDITION_IS_LESS_THAN, CLUSREG_CONDITION_KEY_EXISTS, CLUSREG_CONDITION_KEY_NOT_EXISTS, CLUSREG_LAST_COMMAND } CLUSTER_REG_COMMAND
+type	CLUSTER_BATCH_COMMAND		typedef struct _CLUSTER_BATCH_COMMAND { CLUSTER_REG_COMMAND Command; DWORD dwOptions; LPCWSTR wzName; BYTE const *lpData; DWORD cbData; } CLUSTER_BATCH_COMMAND
+type	CLUSTER_READ_BATCH_COMMAND		typedef struct _CLUSTER_READ_BATCH_COMMAND { CLUSTER_REG_COMMAND Command; DWORD dwOptions; LPCWSTR wzSubkeyName; LPCWSTR wzValueName; BYTE const *lpData; DWORD cbData; } CLUSTER_READ_BATCH_COMMAND
+type	CLUSTER_ENUM_ITEM,PCLUSTER_ENUM_ITEM		typedef struct _CLUSTER_ENUM_ITEM { DWORD dwVersion; DWORD dwType; DWORD cbId; LPWSTR lpszId; DWORD cbName; LPWSTR lpszName; } CLUSTER_ENUM_ITEM, *PCLUSTER_ENUM_ITEM
+type	CLUSGROUP_TYPE,PCLUSGROUP_TYPE		typedef enum { ClusGroupTypeCoreCluster = 1, ClusGroupTypeAvailableStorage = 2, ClusGroupTypeTemporary = 3, ClusGroupTypeSharedVolume = 4, ClusGroupTypeStoragePool = 5, ClusGroupTypeFileServer = 100, ClusGroupTypePrintServer = 101, ClusGroupTypeDhcpServer = 102, ClusGroupTypeDtc = 103, ClusGroupTypeMsmq = 104, ClusGroupTypeWins = 105, ClusGroupTypeStandAloneDfs = 106, ClusGroupTypeGenericApplication = 107, ClusGroupTypeGenericService = 108, ClusGroupTypeGenericScript = 109, ClusGroupTypeIScsiNameService = 110, ClusGroupTypeVirtualMachine = 111, ClusGroupTypeTsSessionBroker = 112, ClusGroupTypeIScsiTarget = 113, ClusGroupTypeScaleoutFileServer = 114, ClusGroupTypeVMReplicaBroker = 115, ClusGroupTypeTaskScheduler = 116, ClusGroupTypeClusterUpdateAgent = 117, ClusGroupTypeScaleoutCluster = 118, ClusGroupTypeStorageReplica = 119, ClusGroupTypeVMReplicaCoordinator = 120, ClusGroupTypeCrossClusterOrchestrator = 121, ClusGroupTypeInfrastructureFileServer = 122, ClusGroupTypeCoreSddc = 123, ClusGroupTypeUserManager = 124, ClusGroupTypeKeyValueStoreManager = 125, ClusGroupTypeHcsVirtualMachine = 126, ClusGroupTypeMetaVirtualMachine = 127, ClusGroupTypeUnknown = 9999 } CLUSGROUP_TYPE, *PCLUSGROUP_TYPE
+type	CLUSTER_CREATE_GROUP_INFO,PCLUSTER_CREATE_GROUP_INFO		typedef struct _CLUSTER_CREATE_GROUP_INFO { DWORD dwVersion; CLUSGROUP_TYPE groupType; } CLUSTER_CREATE_GROUP_INFO, *PCLUSTER_CREATE_GROUP_INFO
+type	CLUSTER_MGMT_POINT_TYPE		typedef enum { CLUSTER_MGMT_POINT_TYPE_NONE = 0, CLUSTER_MGMT_POINT_TYPE_CNO, CLUSTER_MGMT_POINT_TYPE_DNS_ONLY, CLUSTER_MGMT_POINT_TYPE_CNO_ONLY } CLUSTER_MGMT_POINT_TYPE
+type	CLUSTER_MGMT_POINT_RESTYPE,PCLUSTER_MGMT_POINT_RESTYPE		typedef enum { CLUSTER_MGMT_POINT_RESTYPE_AUTO = 0, CLUSTER_MGMT_POINT_RESTYPE_SNN = 1, CLUSTER_MGMT_POINT_RESTYPE_DNN = 2 } CLUSTER_MGMT_POINT_RESTYPE, *PCLUSTER_MGMT_POINT_RESTYPE
+type	CLUSTER_CLOUD_TYPE,PCLUSTER_CLOUD_TYPE		typedef enum { CLUSTER_CLOUD_TYPE_NONE = 0, CLUSTER_CLOUD_TYPE_AZURE = 1, CLUSTER_CLOUD_TYPE_MIXED = 128, CLUSTER_CLOUD_TYPE_UNKNOWN = - 1 } CLUSTER_CLOUD_TYPE, *PCLUSTER_CLOUD_TYPE
+type	CLUS_AFFINITY_RULE_TYPE		typedef enum { CLUS_AFFINITY_RULE_NONE = 0, CLUS_AFFINITY_RULE_SAME_FAULT_DOMAIN = 1, CLUS_AFFINITY_RULE_SAME_NODE = 2, CLUS_AFFINITY_RULE_DIFFERENT_FAULT_DOMAIN = 3, CLUS_AFFINITY_RULE_DIFFERENT_NODE = 4, CLUS_AFFINITY_RULE_MIN = CLUS_AFFINITY_RULE_NONE, CLUS_AFFINITY_RULE_MAX = CLUS_AFFINITY_RULE_DIFFERENT_NODE, } CLUS_AFFINITY_RULE_TYPE
+type	CLUSTER_SET_PASSWORD_STATUS,PCLUSTER_SET_PASSWORD_STATUS		typedef struct CLUSTER_SET_PASSWORD_STATUS { DWORD NodeId; BOOLEAN SetAttempted; DWORD ReturnStatus; } CLUSTER_SET_PASSWORD_STATUS, *PCLUSTER_SET_PASSWORD_STATUS
+type	CLUSTER_IP_ENTRY,PCLUSTER_IP_ENTRY		typedef struct _CLUSTER_IP_ENTRY { PCWSTR lpszIpAddress; DWORD dwPrefixLength; } CLUSTER_IP_ENTRY, *PCLUSTER_IP_ENTRY
+type	CREATE_CLUSTER_CONFIG,PCREATE_CLUSTER_CONFIG		typedef struct _CREATE_CLUSTER_CONFIG { DWORD dwVersion; PCWSTR lpszClusterName; DWORD cNodes; PCWSTR *ppszNodeNames; DWORD cIpEntries; PCLUSTER_IP_ENTRY pIpEntries; BOOLEAN fEmptyCluster; CLUSTER_MGMT_POINT_TYPE managementPointType; CLUSTER_MGMT_POINT_RESTYPE managementPointResType; PCWSTR pszUserName; PCWSTR pszPassword; PCWSTR pszDomain; } CREATE_CLUSTER_CONFIG, *PCREATE_CLUSTER_CONFIG
+type	CREATE_CLUSTER_NAME_ACCOUNT,PCREATE_CLUSTER_NAME_ACCOUNT		typedef struct _CREATE_CLUSTER_NAME_ACCOUNT { DWORD dwVersion; PCWSTR lpszClusterName; DWORD dwFlags; PCWSTR pszUserName; PCWSTR pszPassword; PCWSTR pszDomain; CLUSTER_MGMT_POINT_TYPE managementPointType; CLUSTER_MGMT_POINT_RESTYPE managementPointResType; BOOLEAN bUpgradeVCOs; } CREATE_CLUSTER_NAME_ACCOUNT, *PCREATE_CLUSTER_NAME_ACCOUNT
+type	REPAIR_CLUSTER_NAME_ACCOUNT_CONFIG,PREPAIR_CLUSTER_NAME_ACCOUNT_CONFIG		typedef struct _REPAIR_CLUSTER_NAME_ACCOUNT_CONFIG { DWORD dwVersion; DWORD dwFlags; PCWSTR pszUserName; PCWSTR pszPassword; PCWSTR pszDomain; } REPAIR_CLUSTER_NAME_ACCOUNT_CONFIG, *PREPAIR_CLUSTER_NAME_ACCOUNT_CONFIG
+type	PCLUSAPI_PFN_REASON_HANDLER		typedef BOOL(__stdcall *PCLUSAPI_PFN_REASON_HANDLER)(_In_ LPVOID lpParameter, _In_ HCLUSTER hCluster, _Out_ LPWSTR szReason, _Inout_ LPDWORD lpSize)
+type	CLUSAPI_REASON_HANDLER,PCLUSAPI_REASON_HANDLER		typedef struct _CLUSAPI_REASON_HANDLER { LPVOID lpParameter; PCLUSAPI_PFN_REASON_HANDLER pfnHandler; } CLUSAPI_REASON_HANDLER, *PCLUSAPI_REASON_HANDLER
+type	CLUSTER_UPGRADE_PHASE		typedef enum _CLUSTER_UPGRADE_PHASE { ClusterUpgradePhaseInitialize = 1, ClusterUpgradePhaseValidatingUpgrade = 2, ClusterUpgradePhaseUpgradingComponents = 3, ClusterUpgradePhaseInstallingNewComponents = 4, ClusterUpgradePhaseUpgradeComplete = 5 } CLUSTER_UPGRADE_PHASE
+type	PCLUSTER_UPGRADE_PROGRESS_CALLBACK		typedef BOOL(__stdcall *PCLUSTER_UPGRADE_PROGRESS_CALLBACK)(PVOID pvCallbackArg, CLUSTER_UPGRADE_PHASE eUpgradePhase)
+type	NOTIFY_FILTER_AND_TYPE,PNOTIFY_FILTER_AND_TYPE		typedef struct _NOTIFY_FILTER_AND_TYPE { DWORD dwObjectType; LONGLONG FilterFlags; } NOTIFY_FILTER_AND_TYPE, *PNOTIFY_FILTER_AND_TYPE
+type	CLUSTER_AVAILABILITY_SET_CONFIG,PCLUSTER_AVAILABILITY_SET_CONFIG		typedef struct CLUSTER_AVAILABILITY_SET_CONFIG { DWORD dwVersion; DWORD dwUpdateDomains; DWORD dwFaultDomains; BOOL bReserveSpareNode; } CLUSTER_AVAILABILITY_SET_CONFIG, *PCLUSTER_AVAILABILITY_SET_CONFIG
+type	CLUSTER_NODE_STATE		typedef enum CLUSTER_NODE_STATE { ClusterNodeStateUnknown = - 1, ClusterNodeUp, ClusterNodeDown, ClusterNodePaused, ClusterNodeJoining } CLUSTER_NODE_STATE
+type	CLUSTER_GROUP_STATE		typedef enum CLUSTER_GROUP_STATE { ClusterGroupStateUnknown = - 1, ClusterGroupOnline, ClusterGroupOffline, ClusterGroupFailed, ClusterGroupPartialOnline, ClusterGroupPending } CLUSTER_GROUP_STATE
+type	CLUSTER_GROUP_ENUM_ITEM,PCLUSTER_GROUP_ENUM_ITEM		typedef struct _CLUSTER_GROUP_ENUM_ITEM { DWORD dwVersion; DWORD cbId; LPWSTR lpszId; DWORD cbName; LPWSTR lpszName; CLUSTER_GROUP_STATE state; DWORD cbOwnerNode; LPWSTR lpszOwnerNode; DWORD dwFlags; DWORD cbProperties; PVOID pProperties; DWORD cbRoProperties; PVOID pRoProperties; } CLUSTER_GROUP_ENUM_ITEM, *PCLUSTER_GROUP_ENUM_ITEM
+type	CLUSTER_RESOURCE_ENUM_ITEM,PCLUSTER_RESOURCE_ENUM_ITEM		typedef struct _CLUSTER_RESOURCE_ENUM_ITEM { DWORD dwVersion; DWORD cbId; LPWSTR lpszId; DWORD cbName; LPWSTR lpszName; DWORD cbOwnerGroupName; LPWSTR lpszOwnerGroupName; DWORD cbOwnerGroupId; LPWSTR lpszOwnerGroupId; DWORD cbProperties; PVOID pProperties; DWORD cbRoProperties; PVOID pRoProperties; } CLUSTER_RESOURCE_ENUM_ITEM, *PCLUSTER_RESOURCE_ENUM_ITEM
+type	CLUSTER_NODE_RESUME_FAILBACK_TYPE		typedef enum CLUSTER_NODE_RESUME_FAILBACK_TYPE { DoNotFailbackGroups = 0, FailbackGroupsImmediately, FailbackGroupsPerPolicy, ClusterNodeResumeFailbackTypeCount } CLUSTER_NODE_RESUME_FAILBACK_TYPE
+type	CLUSTER_RESOURCE_STATE		typedef enum CLUSTER_RESOURCE_STATE { ClusterResourceStateUnknown = - 1, ClusterResourceInherited, ClusterResourceInitializing, ClusterResourceOnline, ClusterResourceOffline, ClusterResourceFailed, ClusterResourcePending = 128, ClusterResourceOnlinePending, ClusterResourceOfflinePending } CLUSTER_RESOURCE_STATE
+type	CLUSTER_SHARED_VOLUME_SNAPSHOT_STATE		typedef enum CLUSTER_SHARED_VOLUME_SNAPSHOT_STATE { ClusterSharedVolumeSnapshotStateUnknown, ClusterSharedVolumePrepareForHWSnapshot, ClusterSharedVolumeHWSnapshotCompleted, ClusterSharedVolumePrepareForFreeze } CLUSTER_SHARED_VOLUME_SNAPSHOT_STATE
+type	CLUSTER_RESOURCE_CLASS		typedef enum CLUSTER_RESOURCE_CLASS { CLUS_RESCLASS_UNKNOWN = 0, CLUS_RESCLASS_STORAGE, CLUS_RESCLASS_NETWORK, CLUS_RESCLASS_USER = 32768 } CLUSTER_RESOURCE_CLASS
+type	CLUSPROP_SYNTAX,PCLUSPROP_SYNTAX		typedef union CLUSPROP_SYNTAX { DWORD dw; struct { WORD wFormat; WORD wType; }; } CLUSPROP_SYNTAX, *PCLUSPROP_SYNTAX
+type	CLUSPROP_VALUE,PCLUSPROP_VALUE		typedef struct CLUSPROP_VALUE { CLUSPROP_SYNTAX Syntax; DWORD cbLength; } CLUSPROP_VALUE, *PCLUSPROP_VALUE
+type	CLUSPROP_BINARY,PCLUSPROP_BINARY		typedef struct CLUSPROP_BINARY { CLUSPROP_VALUE; BYTE rgb[]; } CLUSPROP_BINARY, *PCLUSPROP_BINARY
+type	CLUSPROP_DWORD,PCLUSPROP_DWORD		typedef struct CLUSPROP_DWORD { CLUSPROP_VALUE; DWORD dw; } CLUSPROP_DWORD, *PCLUSPROP_DWORD
+type	CLUSPROP_LONG,PCLUSPROP_LONG		typedef struct CLUSPROP_LONG { CLUSPROP_VALUE; LONG l; } CLUSPROP_LONG, *PCLUSPROP_LONG
+type	CLUSPROP_SZ,PCLUSPROP_SZ		typedef struct CLUSPROP_SZ { CLUSPROP_VALUE; WCHAR sz[]; } CLUSPROP_SZ, *PCLUSPROP_SZ
+type	CLUSPROP_FILETIME,PCLUSPROP_FILETIME		typedef struct CLUSPROP_FILETIME { CLUSPROP_VALUE; FILETIME ft; } CLUSPROP_FILETIME, *PCLUSPROP_FILETIME
+type	CLUS_RESOURCE_CLASS_INFO,PCLUS_RESOURCE_CLASS_INFO		typedef struct CLUS_RESOURCE_CLASS_INFO { union { struct { union { DWORD dw; CLUSTER_RESOURCE_CLASS rc; }; DWORD SubClass; }; ULARGE_INTEGER li; }; } CLUS_RESOURCE_CLASS_INFO, *PCLUS_RESOURCE_CLASS_INFO
+type	CLUSTER_NETWORK_STATE		typedef enum CLUSTER_NETWORK_STATE { ClusterNetworkStateUnknown = - 1, ClusterNetworkUnavailable, ClusterNetworkDown, ClusterNetworkPartitioned, ClusterNetworkUp } CLUSTER_NETWORK_STATE
+type	CLUSTER_NETINTERFACE_STATE		typedef enum CLUSTER_NETINTERFACE_STATE { ClusterNetInterfaceStateUnknown = - 1, ClusterNetInterfaceUnavailable, ClusterNetInterfaceFailed, ClusterNetInterfaceUnreachable, ClusterNetInterfaceUp } CLUSTER_NETINTERFACE_STATE
+type	CLUSTER_SETUP_PHASE		typedef enum _CLUSTER_SETUP_PHASE { ClusterSetupPhaseInitialize = 1, ClusterSetupPhaseValidateNodeState = 100, ClusterSetupPhaseValidateNetft = 102, ClusterSetupPhaseValidateClusDisk = 103, ClusterSetupPhaseConfigureClusSvc = 104, ClusterSetupPhaseStartingClusSvc = 105, ClusterSetupPhaseQueryClusterNameAccount = 106, ClusterSetupPhaseValidateClusterNameAccount = 107, ClusterSetupPhaseCreateClusterAccount = 108, ClusterSetupPhaseConfigureClusterAccount = 109, ClusterSetupPhaseFormingCluster = 200, ClusterSetupPhaseAddClusterProperties = 201, ClusterSetupPhaseCreateResourceTypes = 202, ClusterSetupPhaseCreateGroups = 203, ClusterSetupPhaseCreateIPAddressResources = 204, ClusterSetupPhaseCreateNetworkName = 205, ClusterSetupPhaseClusterGroupOnline = 206, ClusterSetupPhaseGettingCurrentMembership = 300, ClusterSetupPhaseAddNodeToCluster = 301, ClusterSetupPhaseNodeUp = 302, ClusterSetupPhaseApplyNetworkATCIntents = 303, ClusterSetupPhaseMoveGroup = 400, ClusterSetupPhaseDeleteGroup = 401, ClusterSetupPhaseCleanupCOs = 402, ClusterSetupPhaseOfflineGroup = 403, ClusterSetupPhaseEvictNode = 404, ClusterSetupPhaseCleanupNode = 405, ClusterSetupPhaseCoreGroupCleanup = 406, ClusterSetupPhaseRepairCNOAccount = 500, ClusterSetupPhaseRepairDNSPermissions = 501, ClusterSetupPhaseFailureCleanup = 999 } CLUSTER_SETUP_PHASE
+type	CLUSTER_SETUP_PHASE_TYPE		typedef enum _CLUSTER_SETUP_PHASE_TYPE { ClusterSetupPhaseStart = 1, ClusterSetupPhaseContinue = 2, ClusterSetupPhaseEnd = 3, ClusterSetupPhaseReport = 4 } CLUSTER_SETUP_PHASE_TYPE
+type	CLUSTER_SETUP_PHASE_SEVERITY		typedef enum _CLUSTER_SETUP_PHASE_SEVERITY { ClusterSetupPhaseInformational = 1, ClusterSetupPhaseWarning = 2, ClusterSetupPhaseFatal = 3 } CLUSTER_SETUP_PHASE_SEVERITY
+type	PCLUSTER_SETUP_PROGRESS_CALLBACK		typedef BOOL(__stdcall *PCLUSTER_SETUP_PROGRESS_CALLBACK)(PVOID pvCallbackArg, CLUSTER_SETUP_PHASE eSetupPhase, CLUSTER_SETUP_PHASE_TYPE ePhaseType, CLUSTER_SETUP_PHASE_SEVERITY ePhaseSeverity, DWORD dwPercentComplete, _In_opt_ PCWSTR lpszObjectName, DWORD dwStatus)
+const	CLUSTER_VERSION_FLAG_MIXED_MODE	1
+const	CLUSTER_VERSION_UNKNOWN	4294967295
+const	NT4_MAJOR_VERSION	1
+const	NT4SP4_MAJOR_VERSION	2
+const	NT5_MAJOR_VERSION	3
+const	NT51_MAJOR_VERSION	4
+const	NT6_MAJOR_VERSION	5
+const	NT7_MAJOR_VERSION	6
+const	NT8_MAJOR_VERSION	7
+const	NT9_MAJOR_VERSION	8
+const	NT10_MAJOR_VERSION	9
+const	NT11_MAJOR_VERSION	10
+const	NT12_MAJOR_VERSION	11
+const	NT13_MAJOR_VERSION	12
+const	WS2016_TP4_UPGRADE_VERSION	6
+const	WS2016_TP5_UPGRADE_VERSION	7
+const	WS2016_RTM_UPGRADE_VERSION	8
+const	RS3_UPGRADE_VERSION	1
+const	RS4_UPGRADE_VERSION	2
+const	RS5_UPGRADE_VERSION	3
+const	NINETEEN_H1_UPGRADE_VERSION	1
+const	NINETEEN_H2_UPGRADE_VERSION	2
+const	MN_UPGRADE_VERSION	3
+const	FE_UPGRADE_VERSION	4
+const	FE_22H2_UPGRADE_VERSION	5
+const	CA_UPGRADE_VERSION	1
+const	NI_UPGRADE_VERSION	2
+const	CU_UPGRADE_VERSION	3
+const	ZN_UPGRADE_VERSION	4
+const	GA_UPGRADE_VERSION	5
+const	GE_UPGRADE_VERSION	6
+const	HCI_UPGRADE_BIT	32768
+const	CLUSAPI_VERSION_SERVER2008	1536
+const	CLUSAPI_VERSION_SERVER2008R2	1792
+const	CLUSAPI_VERSION_WINDOWS8	1793
+const	CLUSAPI_VERSION_WINDOWSBLUE	1794
+const	CLUSAPI_VERSION_WINTHRESHOLD	1795
+const	CLUSAPI_VERSION_RS3	2560
+const	CLUSAPI_VERSION_NI	2572
+const	CLUSAPI_VERSION_CU	3075
+const	CLUSAPI_VERSION_ZN	3076
+const	CLUSAPI_VERSION_GA	3077
+const	CLUSAPI_VERSION	3077
+const	CREATE_CLUSTER_VERSION	1536
+const	CREATE_CLUSTER_MAJOR_VERSION_MASK	4294967040
+const	MAX_CLUSTERNAME_LENGTH	63
+const	CLUSTER_INSTALLED	1
+const	CLUSTER_CONFIGURED	2
+const	CLUSTER_RUNNING	16
+const	CLUS_HYBRID_QUORUM	1024
+const	CLUS_NODE_MAJORITY_QUORUM	0
+const	CLUS_LEGACY_QUORUM	4194304
+const	CLUSCTL_RESOURCE_STATE_CHANGE_REASON_VERSION_1	1
+const	CLUSREG_DATABASE_SYNC_WRITE_TO_ALL_NODES	1
+const	CLUSREG_DATABASE_ISOLATE_READ	2
+const	CLUSTER_ENUM_ITEM_VERSION_1	1
+const	CLUSTER_ENUM_ITEM_VERSION	1
+const	CLUSTER_CREATE_GROUP_INFO_VERSION_1	1
+const	CLUSTER_CREATE_GROUP_INFO_VERSION	1
+const	GROUPSET_READY_SETTING_DELAY	1
+const	GROUPSET_READY_SETTING_ONLINE	2
+const	GROUPSET_READY_SETTING_OS_HEARTBEAT	3
+const	GROUPSET_READY_SETTING_APPLICATION_READY	4
+const	CLUS_GRP_MOVE_ALLOWED	0
+const	CLUS_GRP_MOVE_LOCKED	1
+const	CLUSAPI_READ_ACCESS	1
+const	CLUSAPI_CHANGE_ACCESS	2
+const	CLUSAPI_NO_ACCESS	4
+const	CLUSAPI_ALL_ACCESS	3
+const	CLUSTER_SET_ACCESS_TYPE_ALLOWED	0
+const	CLUSTER_SET_ACCESS_TYPE_DENIED	1
+const	CLUSTER_DELETE_ACCESS_CONTROL_ENTRY	2
+const	CLUSGROUPSET_STATUS_GROUPS_PENDING	1
+const	CLUSGROUPSET_STATUS_GROUPS_ONLINE	2
+const	CLUSGROUPSET_STATUS_OS_HEARTBEAT	4
+const	CLUSGROUPSET_STATUS_APPLICATION_READY	8
+const	CLUSTER_AVAILABILITY_SET_CONFIG_V1	1
+const	CLUSTER_GROUP_ENUM_ITEM_VERSION_1	1
+const	CLUSTER_GROUP_ENUM_ITEM_VERSION	1
+const	CLUSTER_RESOURCE_ENUM_ITEM_VERSION_1	1
+const	CLUSTER_RESOURCE_ENUM_ITEM_VERSION	1
+const	CLUSAPI_NODE_PAUSE_REMAIN_ON_PAUSED_NODE_ON_MOVE_ERROR	1
+const	CLUSAPI_NODE_AVOID_PLACEMENT	2
+const	CLUSAPI_NODE_PAUSE_RETRY_DRAIN_ON_FAILURE	4
+const	CLUSAPI_NODE_RESUME_FAILBACK_STORAGE	1
+const	CLUSAPI_NODE_RESUME_FAILBACK_VMS	2
+const	CLUSAPI_NODE_RESUME_FAILBACK_PINNED_VMS_ONLY	4
+const	CLUSAPI_NODE_RESUME_FAILBACK_VMS_FORCEFULLY	8
+const	CLUSGRP_STATUS_LOCKED_MODE	1
+const	CLUSGRP_STATUS_PREEMPTED	2
+const	CLUSGRP_STATUS_WAITING_IN_QUEUE_FOR_MOVE	4
+const	CLUSGRP_STATUS_PHYSICAL_RESOURCES_LACKING	8
+const	CLUSGRP_STATUS_WAITING_TO_START	16
+const	CLUSGRP_STATUS_EMBEDDED_FAILURE	32
+const	CLUSGRP_STATUS_OFFLINE_DUE_TO_ANTIAFFINITY_CONFLICT	64
+const	CLUSGRP_STATUS_NETWORK_FAILURE	128
+const	CLUSGRP_STATUS_UNMONITORED	256
+const	CLUSGRP_STATUS_OS_HEARTBEAT	512
+const	CLUSGRP_STATUS_APPLICATION_READY	1024
+const	CLUSGRP_STATUS_OFFLINE_NOT_LOCAL_DISK_OWNER	2048
+const	CLUSGRP_STATUS_WAITING_FOR_DEPENDENCIES	4096
+const	CLUSRES_STATUS_LOCKED_MODE	1
+const	CLUSRES_STATUS_EMBEDDED_FAILURE	2
+const	CLUSRES_STATUS_FAILED_DUE_TO_INSUFFICIENT_CPU	4
+const	CLUSRES_STATUS_FAILED_DUE_TO_INSUFFICIENT_MEMORY	8
+const	CLUSRES_STATUS_FAILED_DUE_TO_INSUFFICIENT_GENERIC_RESOURCES	16
+const	CLUSRES_STATUS_NETWORK_FAILURE	32
+const	CLUSRES_STATUS_UNMONITORED	64
+const	CLUSRES_STATUS_OS_HEARTBEAT	128
+const	CLUSRES_STATUS_APPLICATION_READY	256
+const	CLUSRES_STATUS_OFFLINE_NOT_LOCAL_DISK_OWNER	512
+const	CLUSAPI_GROUP_ONLINE_IGNORE_RESOURCE_STATUS	1
+const	CLUSAPI_GROUP_ONLINE_SYNCHRONOUS	2
+const	CLUSAPI_GROUP_ONLINE_BEST_POSSIBLE_NODE	4
+const	CLUSAPI_GROUP_ONLINE_IGNORE_AFFINITY_RULE	8
+const	CLUSAPI_GROUP_OFFLINE_IGNORE_RESOURCE_STATUS	1
+const	CLUSAPI_RESOURCE_ONLINE_IGNORE_RESOURCE_STATUS	1
+const	CLUSAPI_RESOURCE_ONLINE_DO_NOT_UPDATE_PERSISTENT_STATE	2
+const	CLUSAPI_RESOURCE_ONLINE_NECESSARY_FOR_QUORUM	4
+const	CLUSAPI_RESOURCE_ONLINE_BEST_POSSIBLE_NODE	8
+const	CLUSAPI_RESOURCE_ONLINE_IGNORE_AFFINITY_RULE	32
+const	CLUSAPI_RESOURCE_OFFLINE_IGNORE_RESOURCE_STATUS	1
+const	CLUSAPI_RESOURCE_OFFLINE_FORCE_WITH_TERMINATION	2
+const	CLUSAPI_RESOURCE_OFFLINE_DO_NOT_UPDATE_PERSISTENT_STATE	4
+const	CLUSAPI_RESOURCE_OFFLINE_REASON_NONE	0
+const	CLUSAPI_RESOURCE_OFFLINE_REASON_UNKNOWN	1
+const	CLUSAPI_RESOURCE_OFFLINE_REASON_MOVING	2
+const	CLUSAPI_RESOURCE_OFFLINE_REASON_USER_REQUESTED	4
+const	CLUSAPI_RESOURCE_OFFLINE_REASON_BEING_DELETED	8
+const	CLUSAPI_RESOURCE_OFFLINE_REASON_BEING_RESTARTED	16
+const	CLUSAPI_RESOURCE_OFFLINE_REASON_PREEMPTED	32
+const	CLUSAPI_RESOURCE_OFFLINE_REASON_SHUTTING_DOWN	64
+const	CLUSAPI_GROUP_MOVE_IGNORE_RESOURCE_STATUS	1
+const	CLUSAPI_GROUP_MOVE_RETURN_TO_SOURCE_NODE_ON_ERROR	2
+const	CLUSAPI_GROUP_MOVE_QUEUE_ENABLED	4
+const	CLUSAPI_GROUP_MOVE_HIGH_PRIORITY_START	8
+const	CLUSAPI_GROUP_MOVE_FAILBACK	16
+const	CLUSAPI_GROUP_MOVE_IGNORE_AFFINITY_RULE	32
+const	CLUSAPI_CHANGE_RESOURCE_GROUP_FORCE_MOVE_TO_CSV	1
+const	CLUSAPI_VALID_CHANGE_RESOURCE_GROUP_FLAGS	1
+const	GROUP_FAILURE_INFO_VERSION_1	1
+const	RESOURCE_FAILURE_INFO_VERSION_1	1
+const	CLUS_ACCESS_ANY	0
+const	CLUS_ACCESS_READ	1
+const	CLUS_ACCESS_WRITE	2
+const	CLUS_NO_MODIFY	0
+const	CLUS_MODIFY	1
+const	CLUS_NOT_GLOBAL	0
+const	CLUS_GLOBAL	1
+const	CLUSCTL_ACCESS_SHIFT	0
+const	CLUSCTL_FUNCTION_SHIFT	2
+const	CLCTL_INTERNAL_SHIFT	20
+const	CLCTL_USER_SHIFT	21
+const	CLCTL_MODIFY_SHIFT	22
+const	CLCTL_GLOBAL_SHIFT	23
+const	CLUSCTL_OBJECT_SHIFT	24
+const	CLCTL_INTERNAL_MASK	1048576
+const	CLCTL_USER_MASK	2097152
+const	CLCTL_MODIFY_MASK	4194304
+const	CLCTL_GLOBAL_MASK	8388608
+const	CLUSCTL_CONTROL_CODE_MASK	4194303
+const	CLUSCTL_OBJECT_MASK	255
+const	CLUSCTL_ACCESS_MODE_MASK	3
+const	CLCTL_CLUSTER_BASE	0
+const	CLCTL_USER_BASE	2097152
+const	BitLockerEnabled	1
+const	BitLockerDecrypted	4
+const	BitlockerEncrypted	8
+const	BitLockerDecrypting	16
+const	BitlockerEncrypting	32
+const	BitLockerPaused	64
+const	BitLockerStopped	128
+const	BitLockerFlagsAll	253
+const	RedirectedIOReasonUserRequest	1
+const	RedirectedIOReasonUnsafeFileSystemFilter	2
+const	RedirectedIOReasonUnsafeVolumeFilter	4
+const	RedirectedIOReasonFileSystemTiering	8
+const	RedirectedIOReasonBitLockerInitializing	16
+const	RedirectedIOReasonReFs	32
+const	RedirectedIOReasonMax	9223372036854775808
+const	VolumeRedirectedIOReasonNoDiskConnectivity	1
+const	VolumeRedirectedIOReasonStorageSpaceNotAttached	2
+const	VolumeRedirectedIOReasonVolumeReplicationEnabled	4
+const	VolumeRedirectedIOReasonMax	9223372036854775808
+const	MAX_OBJECTID	64
+const	MAX_CO_PASSWORD_LENGTH	16
+const	GUID_PRESENT	1
+const	CREATEDC_PRESENT	2
+const	MAX_CO_PASSWORD_LENGTHEX	127
+const	MAX_CO_PASSWORD_STORAGEEX	128
+const	MAX_CREATINGDC_LENGTH	256
+const	DNS_LENGTH	64
+const	MAINTENANCE_MODE_V2_SIG	2881155087
+const	SR_REPLICATED_PARTITION_DISALLOW_MULTINODE_IO	1
+const	CLUSCTL_RESOURCE_TYPE_STORAGE_GET_AVAILABLE_DISKS_EX2_FLAG_ADD_VOLUME_INFO	1
+const	CLUSCTL_RESOURCE_TYPE_STORAGE_GET_AVAILABLE_DISKS_EX2_FLAG_FILTER_BY_POOL	2
+const	CLUSCTL_RESOURCE_TYPE_STORAGE_GET_AVAILABLE_DISKS_EX2_FLAG_INCLUDE_NON_SHARED_DISKS	4
+const	OperationalQuorum	0
+const	ModifyQuorum	1
+const	ClusterStateNotInstalled	0
+const	ClusterStateNotConfigured	1
+const	ClusterStateNotRunning	3
+const	ClusterStateRunning	19
+const	eResourceStateChangeReasonUnknown	0
+const	eResourceStateChangeReasonMove	1
+const	eResourceStateChangeReasonFailover	2
+const	eResourceStateChangeReasonFailedMove	3
+const	eResourceStateChangeReasonShutdown	4
+const	eResourceStateChangeReasonRundown	5
+const	CLUSREG_COMMAND_NONE	0
+const	CLUSREG_SET_VALUE	1
+const	CLUSREG_CREATE_KEY	2
+const	CLUSREG_DELETE_KEY	3
+const	CLUSREG_DELETE_VALUE	4
+const	CLUSREG_SET_KEY_SECURITY	5
+const	CLUSREG_VALUE_DELETED	6
+const	CLUSREG_READ_KEY	7
+const	CLUSREG_READ_VALUE	8
+const	CLUSREG_READ_ERROR	9
+const	CLUSREG_CONTROL_COMMAND	10
+const	CLUSREG_CONDITION_EXISTS	11
+const	CLUSREG_CONDITION_NOT_EXISTS	12
+const	CLUSREG_CONDITION_IS_EQUAL	13
+const	CLUSREG_CONDITION_IS_NOT_EQUAL	14
+const	CLUSREG_CONDITION_IS_GREATER_THAN	15
+const	CLUSREG_CONDITION_IS_LESS_THAN	16
+const	CLUSREG_CONDITION_KEY_EXISTS	17
+const	CLUSREG_CONDITION_KEY_NOT_EXISTS	18
+const	CLUSREG_LAST_COMMAND	19
+const	ClusGroupTypeCoreCluster	1
+const	ClusGroupTypeAvailableStorage	2
+const	ClusGroupTypeTemporary	3
+const	ClusGroupTypeSharedVolume	4
+const	ClusGroupTypeStoragePool	5
+const	ClusGroupTypeFileServer	100
+const	ClusGroupTypePrintServer	101
+const	ClusGroupTypeDhcpServer	102
+const	ClusGroupTypeDtc	103
+const	ClusGroupTypeMsmq	104
+const	ClusGroupTypeWins	105
+const	ClusGroupTypeStandAloneDfs	106
+const	ClusGroupTypeGenericApplication	107
+const	ClusGroupTypeGenericService	108
+const	ClusGroupTypeGenericScript	109
+const	ClusGroupTypeIScsiNameService	110
+const	ClusGroupTypeVirtualMachine	111
+const	ClusGroupTypeTsSessionBroker	112
+const	ClusGroupTypeIScsiTarget	113
+const	ClusGroupTypeScaleoutFileServer	114
+const	ClusGroupTypeVMReplicaBroker	115
+const	ClusGroupTypeTaskScheduler	116
+const	ClusGroupTypeClusterUpdateAgent	117
+const	ClusGroupTypeScaleoutCluster	118
+const	ClusGroupTypeStorageReplica	119
+const	ClusGroupTypeVMReplicaCoordinator	120
+const	ClusGroupTypeCrossClusterOrchestrator	121
+const	ClusGroupTypeInfrastructureFileServer	122
+const	ClusGroupTypeCoreSddc	123
+const	ClusGroupTypeUserManager	124
+const	ClusGroupTypeKeyValueStoreManager	125
+const	ClusGroupTypeHcsVirtualMachine	126
+const	ClusGroupTypeMetaVirtualMachine	127
+const	ClusGroupTypeUnknown	9999
+const	CLUSTER_MGMT_POINT_TYPE_NONE	0
+const	CLUSTER_MGMT_POINT_TYPE_CNO	1
+const	CLUSTER_MGMT_POINT_TYPE_DNS_ONLY	2
+const	CLUSTER_MGMT_POINT_TYPE_CNO_ONLY	3
+const	CLUSTER_MGMT_POINT_RESTYPE_AUTO	0
+const	CLUSTER_MGMT_POINT_RESTYPE_SNN	1
+const	CLUSTER_MGMT_POINT_RESTYPE_DNN	2
+const	CLUSTER_CLOUD_TYPE_NONE	0
+const	CLUSTER_CLOUD_TYPE_AZURE	1
+const	CLUSTER_CLOUD_TYPE_MIXED	128
+const	CLUSTER_CLOUD_TYPE_UNKNOWN	-1
+const	CLUS_GROUP_START_ALWAYS	0
+const	CLUS_GROUP_DO_NOT_START	1
+const	CLUS_GROUP_START_ALLOWED	2
+const	CLUS_AFFINITY_RULE_NONE	0
+const	CLUS_AFFINITY_RULE_SAME_FAULT_DOMAIN	1
+const	CLUS_AFFINITY_RULE_SAME_NODE	2
+const	CLUS_AFFINITY_RULE_DIFFERENT_FAULT_DOMAIN	3
+const	CLUS_AFFINITY_RULE_DIFFERENT_NODE	4
+const	CLUS_AFFINITY_RULE_MIN	0
+const	CLUS_AFFINITY_RULE_MAX	4
+const	CLUS_ADAPTER_EXCLUSION_TYPE_IPPREFIX	0
+const	CLUS_ADAPTER_EXCLUSION_TYPE_DESCRIPTION	1
+const	CLUS_ADAPTER_EXCLUSION_TYPE_FRIENDLYNAME	2
+const	CLUSTER_QUORUM_MAINTAINED	0
+const	CLUSTER_QUORUM_LOST	1
+const	ClusterUpgradePhaseInitialize	1
+const	ClusterUpgradePhaseValidatingUpgrade	2
+const	ClusterUpgradePhaseUpgradingComponents	3
+const	ClusterUpgradePhaseInstallingNewComponents	4
+const	ClusterUpgradePhaseUpgradeComplete	5
+const	CLUSTER_CHANGE_NODE_STATE	1
+const	CLUSTER_CHANGE_NODE_DELETED	2
+const	CLUSTER_CHANGE_NODE_ADDED	4
+const	CLUSTER_CHANGE_NODE_PROPERTY	8
+const	CLUSTER_CHANGE_REGISTRY_NAME	16
+const	CLUSTER_CHANGE_REGISTRY_ATTRIBUTES	32
+const	CLUSTER_CHANGE_REGISTRY_VALUE	64
+const	CLUSTER_CHANGE_REGISTRY_SUBTREE	128
+const	CLUSTER_CHANGE_RESOURCE_STATE	256
+const	CLUSTER_CHANGE_RESOURCE_DELETED	512
+const	CLUSTER_CHANGE_RESOURCE_ADDED	1024
+const	CLUSTER_CHANGE_RESOURCE_PROPERTY	2048
+const	CLUSTER_CHANGE_GROUP_STATE	4096
+const	CLUSTER_CHANGE_GROUP_DELETED	8192
+const	CLUSTER_CHANGE_GROUP_ADDED	16384
+const	CLUSTER_CHANGE_GROUP_PROPERTY	32768
+const	CLUSTER_CHANGE_RESOURCE_TYPE_DELETED	65536
+const	CLUSTER_CHANGE_RESOURCE_TYPE_ADDED	131072
+const	CLUSTER_CHANGE_RESOURCE_TYPE_PROPERTY	262144
+const	CLUSTER_CHANGE_CLUSTER_RECONNECT	524288
+const	CLUSTER_CHANGE_NETWORK_STATE	1048576
+const	CLUSTER_CHANGE_NETWORK_DELETED	2097152
+const	CLUSTER_CHANGE_NETWORK_ADDED	4194304
+const	CLUSTER_CHANGE_NETWORK_PROPERTY	8388608
+const	CLUSTER_CHANGE_NETINTERFACE_STATE	16777216
+const	CLUSTER_CHANGE_NETINTERFACE_DELETED	33554432
+const	CLUSTER_CHANGE_NETINTERFACE_ADDED	67108864
+const	CLUSTER_CHANGE_NETINTERFACE_PROPERTY	134217728
+const	CLUSTER_CHANGE_QUORUM_STATE	268435456
+const	CLUSTER_CHANGE_CLUSTER_STATE	536870912
+const	CLUSTER_CHANGE_CLUSTER_PROPERTY	1073741824
+const	CLUSTER_CHANGE_HANDLE_CLOSE	-2147483648
+const	CLUSTER_CHANGE_ALL	-1
+const	CLUSTER_NOTIFICATIONS_V1	1
+const	CLUSTER_NOTIFICATIONS_V2	2
+const	CLUSTER_CHANGE_CLUSTER_RECONNECT_V2	1
+const	CLUSTER_CHANGE_CLUSTER_STATE_V2	2
+const	CLUSTER_CHANGE_CLUSTER_GROUP_ADDED_V2	4
+const	CLUSTER_CHANGE_CLUSTER_HANDLE_CLOSE_V2	8
+const	CLUSTER_CHANGE_CLUSTER_NETWORK_ADDED_V2	16
+const	CLUSTER_CHANGE_CLUSTER_NODE_ADDED_V2	32
+const	CLUSTER_CHANGE_CLUSTER_RESOURCE_TYPE_ADDED_V2	64
+const	CLUSTER_CHANGE_CLUSTER_COMMON_PROPERTY_V2	128
+const	CLUSTER_CHANGE_CLUSTER_PRIVATE_PROPERTY_V2	256
+const	CLUSTER_CHANGE_CLUSTER_LOST_NOTIFICATIONS_V2	512
+const	CLUSTER_CHANGE_CLUSTER_RENAME_V2	1024
+const	CLUSTER_CHANGE_CLUSTER_MEMBERSHIP_V2	2048
+const	CLUSTER_CHANGE_CLUSTER_UPGRADED_V2	4096
+const	CLUSTER_CHANGE_CLUSTER_ALL_V2	8191
+const	CLUSTER_CHANGE_GROUP_DELETED_V2	1
+const	CLUSTER_CHANGE_GROUP_COMMON_PROPERTY_V2	2
+const	CLUSTER_CHANGE_GROUP_PRIVATE_PROPERTY_V2	4
+const	CLUSTER_CHANGE_GROUP_STATE_V2	8
+const	CLUSTER_CHANGE_GROUP_OWNER_NODE_V2	16
+const	CLUSTER_CHANGE_GROUP_PREFERRED_OWNERS_V2	32
+const	CLUSTER_CHANGE_GROUP_RESOURCE_ADDED_V2	64
+const	CLUSTER_CHANGE_GROUP_RESOURCE_GAINED_V2	128
+const	CLUSTER_CHANGE_GROUP_RESOURCE_LOST_V2	256
+const	CLUSTER_CHANGE_GROUP_HANDLE_CLOSE_V2	512
+const	CLUSTER_CHANGE_GROUP_ALL_V2	1023
+const	CLUSTER_CHANGE_GROUPSET_DELETED_v2	1
+const	CLUSTER_CHANGE_GROUPSET_COMMON_PROPERTY_V2	2
+const	CLUSTER_CHANGE_GROUPSET_PRIVATE_PROPERTY_V2	4
+const	CLUSTER_CHANGE_GROUPSET_STATE_V2	8
+const	CLUSTER_CHANGE_GROUPSET_GROUP_ADDED	16
+const	CLUSTER_CHANGE_GROUPSET_GROUP_REMOVED	32
+const	CLUSTER_CHANGE_GROUPSET_DEPENDENCIES_V2	64
+const	CLUSTER_CHANGE_GROUPSET_DEPENDENTS_V2	128
+const	CLUSTER_CHANGE_GROUPSET_HANDLE_CLOSE_v2	256
+const	CLUSTER_CHANGE_GROUPSET_ALL_V2	511
+const	CLUSTER_CHANGE_RESOURCE_COMMON_PROPERTY_V2	1
+const	CLUSTER_CHANGE_RESOURCE_PRIVATE_PROPERTY_V2	2
+const	CLUSTER_CHANGE_RESOURCE_STATE_V2	4
+const	CLUSTER_CHANGE_RESOURCE_OWNER_GROUP_V2	8
+const	CLUSTER_CHANGE_RESOURCE_DEPENDENCIES_V2	16
+const	CLUSTER_CHANGE_RESOURCE_DEPENDENTS_V2	32
+const	CLUSTER_CHANGE_RESOURCE_POSSIBLE_OWNERS_V2	64
+const	CLUSTER_CHANGE_RESOURCE_DELETED_V2	128
+const	CLUSTER_CHANGE_RESOURCE_DLL_UPGRADED_V2	256
+const	CLUSTER_CHANGE_RESOURCE_HANDLE_CLOSE_V2	512
+const	CLUSTER_CHANGE_RESOURCE_TERMINAL_STATE_V2	1024
+const	CLUSTER_CHANGE_RESOURCE_ALL_V2	2047
+const	CLUSTER_CHANGE_RESOURCE_TYPE_DELETED_V2	1
+const	CLUSTER_CHANGE_RESOURCE_TYPE_COMMON_PROPERTY_V2	2
+const	CLUSTER_CHANGE_RESOURCE_TYPE_PRIVATE_PROPERTY_V2	4
+const	CLUSTER_CHANGE_RESOURCE_TYPE_POSSIBLE_OWNERS_V2	8
+const	CLUSTER_CHANGE_RESOURCE_TYPE_DLL_UPGRADED_V2	16
+const	CLUSTER_RESOURCE_TYPE_SPECIFIC_V2	32
+const	CLUSTER_CHANGE_RESOURCE_TYPE_ALL_V2	63
+const	CLUSTER_CHANGE_NETINTERFACE_DELETED_V2	1
+const	CLUSTER_CHANGE_NETINTERFACE_COMMON_PROPERTY_V2	2
+const	CLUSTER_CHANGE_NETINTERFACE_PRIVATE_PROPERTY_V2	4
+const	CLUSTER_CHANGE_NETINTERFACE_STATE_V2	8
+const	CLUSTER_CHANGE_NETINTERFACE_HANDLE_CLOSE_V2	16
+const	CLUSTER_CHANGE_NETINTERFACE_ALL_V2	31
+const	CLUSTER_CHANGE_NETWORK_DELETED_V2	1
+const	CLUSTER_CHANGE_NETWORK_COMMON_PROPERTY_V2	2
+const	CLUSTER_CHANGE_NETWORK_PRIVATE_PROPERTY_V2	4
+const	CLUSTER_CHANGE_NETWORK_STATE_V2	8
+const	CLUSTER_CHANGE_NETWORK_HANDLE_CLOSE_V2	16
+const	CLUSTER_CHANGE_NETWORK_ALL_V2	31
+const	CLUSTER_CHANGE_NODE_NETINTERFACE_ADDED_V2	1
+const	CLUSTER_CHANGE_NODE_DELETED_V2	2
+const	CLUSTER_CHANGE_NODE_COMMON_PROPERTY_V2	4
+const	CLUSTER_CHANGE_NODE_PRIVATE_PROPERTY_V2	8
+const	CLUSTER_CHANGE_NODE_STATE_V2	16
+const	CLUSTER_CHANGE_NODE_GROUP_GAINED_V2	32
+const	CLUSTER_CHANGE_NODE_GROUP_LOST_V2	64
+const	CLUSTER_CHANGE_NODE_HANDLE_CLOSE_V2	128
+const	CLUSTER_CHANGE_NODE_ALL_V2	255
+const	CLUSTER_CHANGE_REGISTRY_ATTRIBUTES_V2	1
+const	CLUSTER_CHANGE_REGISTRY_NAME_V2	2
+const	CLUSTER_CHANGE_REGISTRY_SUBTREE_V2	4
+const	CLUSTER_CHANGE_REGISTRY_VALUE_V2	8
+const	CLUSTER_CHANGE_REGISTRY_HANDLE_CLOSE_V2	16
+const	CLUSTER_CHANGE_REGISTRY_ALL_V2	31
+const	CLUSTER_CHANGE_QUORUM_STATE_V2	1
+const	CLUSTER_CHANGE_QUORUM_ALL_V2	1
+const	CLUSTER_CHANGE_SHARED_VOLUME_STATE_V2	1
+const	CLUSTER_CHANGE_SHARED_VOLUME_ADDED_V2	2
+const	CLUSTER_CHANGE_SHARED_VOLUME_REMOVED_V2	4
+const	CLUSTER_CHANGE_SHARED_VOLUME_ALL_V2	7
+const	CLUSTER_CHANGE_SPACEPORT_CUSTOM_PNP_V2	1
+const	CLUSTER_CHANGE_UPGRADE_NODE_PREPARE	1
+const	CLUSTER_CHANGE_UPGRADE_NODE_COMMIT	2
+const	CLUSTER_CHANGE_UPGRADE_NODE_POSTCOMMIT	4
+const	CLUSTER_CHANGE_UPGRADE_ALL	7
+const	CLUSTER_OBJECT_TYPE_NONE	0
+const	CLUSTER_OBJECT_TYPE_CLUSTER	1
+const	CLUSTER_OBJECT_TYPE_GROUP	2
+const	CLUSTER_OBJECT_TYPE_RESOURCE	3
+const	CLUSTER_OBJECT_TYPE_RESOURCE_TYPE	4
+const	CLUSTER_OBJECT_TYPE_NETWORK_INTERFACE	5
+const	CLUSTER_OBJECT_TYPE_NETWORK	6
+const	CLUSTER_OBJECT_TYPE_NODE	7
+const	CLUSTER_OBJECT_TYPE_REGISTRY	8
+const	CLUSTER_OBJECT_TYPE_QUORUM	9
+const	CLUSTER_OBJECT_TYPE_SHARED_VOLUME	10
+const	CLUSTER_OBJECT_TYPE_GROUPSET	13
+const	CLUSTER_OBJECT_TYPE_AFFINITYRULE	16
+const	CLUSTER_OBJECT_TYPE_FAULTDOMAIN	17
+const	CLUSTERSET_OBJECT_TYPE_NONE	0
+const	CLUSTERSET_OBJECT_TYPE_MEMBER	1
+const	CLUSTERSET_OBJECT_TYPE_WORKLOAD	2
+const	CLUSTERSET_OBJECT_TYPE_DATABASE	3
+const	CLUSTER_ENUM_NODE	1
+const	CLUSTER_ENUM_RESTYPE	2
+const	CLUSTER_ENUM_RESOURCE	4
+const	CLUSTER_ENUM_GROUP	8
+const	CLUSTER_ENUM_NETWORK	16
+const	CLUSTER_ENUM_NETINTERFACE	32
+const	CLUSTER_ENUM_CAPACITY_NODE	268435456
+const	CLUSTER_ENUM_SHARED_VOLUME_GROUP	536870912
+const	CLUSTER_ENUM_SHARED_VOLUME_RESOURCE	1073741824
+const	CLUSTER_ENUM_INTERNAL_NETWORK	-2147483648
+const	CLUSTER_ENUM_ALL	63
+const	CLUSTER_NODE_ENUM_NETINTERFACES	1
+const	CLUSTER_NODE_ENUM_GROUPS	2
+const	CLUSTER_NODE_ENUM_PREFERRED_GROUPS	4
+const	CLUSTER_NODE_ENUM_ALL	3
+const	ClusterNodeStateUnknown	-1
+const	ClusterNodeUp	0
+const	ClusterNodeDown	1
+const	ClusterNodePaused	2
+const	ClusterNodeJoining	3
+const	ClusterStorageNodeStateUnknown	0
+const	ClusterStorageNodeUp	1
+const	ClusterStorageNodeDown	2
+const	ClusterStorageNodePaused	3
+const	ClusterStorageNodeStarting	4
+const	ClusterStorageNodeStopping	5
+const	NodeDrainStatusNotInitiated	0
+const	NodeDrainStatusInProgress	1
+const	NodeDrainStatusCompleted	2
+const	NodeDrainStatusFailed	3
+const	ClusterNodeDrainStatusCount	4
+const	NodeStatusNormal	0
+const	NodeStatusIsolated	1
+const	NodeStatusQuarantined	2
+const	NodeStatusDrainInProgress	4
+const	NodeStatusDrainCompleted	8
+const	NodeStatusDrainFailed	16
+const	NodeStatusAvoidPlacement	32
+const	NodeStatusMax	51
+const	NodeFailbackStatusNotInitiated	0
+const	NodeFailbackStatusInProgress	1
+const	NodeFailbackStatusCompleted	2
+const	NodeFailbackStatusFailed	3
+const	ClusterNodeFailbackStatusCount	4
+const	CLUSTER_GROUP_ENUM_CONTAINS	1
+const	CLUSTER_GROUP_ENUM_NODES	2
+const	CLUSTER_GROUP_ENUM_ALL	3
+const	ClusterGroupStateUnknown	-1
+const	ClusterGroupOnline	0
+const	ClusterGroupOffline	1
+const	ClusterGroupFailed	2
+const	ClusterGroupPartialOnline	3
+const	ClusterGroupPending	4
+const	PriorityDisabled	0
+const	PriorityLow	1000
+const	PriorityMedium	2000
+const	PriorityHigh	3000
+const	ClusterGroupPreventFailback	0
+const	ClusterGroupAllowFailback	1
+const	ClusterGroupFailbackTypeCount	2
+const	DoNotFailbackGroups	0
+const	FailbackGroupsImmediately	1
+const	FailbackGroupsPerPolicy	2
+const	ClusterNodeResumeFailbackTypeCount	3
+const	ClusterResourceStateUnknown	-1
+const	ClusterResourceInherited	0
+const	ClusterResourceInitializing	1
+const	ClusterResourceOnline	2
+const	ClusterResourceOffline	3
+const	ClusterResourceFailed	4
+const	ClusterResourcePending	128
+const	ClusterResourceOnlinePending	129
+const	ClusterResourceOfflinePending	130
+const	ClusterResourceDontRestart	0
+const	ClusterResourceRestartNoNotify	1
+const	ClusterResourceRestartNotify	2
+const	ClusterResourceRestartActionCount	3
+const	ClusterResourceEmbeddedFailureActionNone	0
+const	ClusterResourceEmbeddedFailureActionLogOnly	1
+const	ClusterResourceEmbeddedFailureActionRecover	2
+const	CLUSTER_RESOURCE_DEFAULT_MONITOR	0
+const	CLUSTER_RESOURCE_SEPARATE_MONITOR	1
+const	CLUSTER_RESOURCE_VALID_FLAGS	1
+const	ClusterSharedVolumeSnapshotStateUnknown	0
+const	ClusterSharedVolumePrepareForHWSnapshot	1
+const	ClusterSharedVolumeHWSnapshotCompleted	2
+const	ClusterSharedVolumePrepareForFreeze	3
+const	CLUSPROP_TYPE_UNKNOWN	-1
+const	CLUSPROP_TYPE_ENDMARK	0
+const	CLUSPROP_TYPE_LIST_VALUE	1
+const	CLUSPROP_TYPE_RESCLASS	2
+const	CLUSPROP_TYPE_RESERVED1	3
+const	CLUSPROP_TYPE_NAME	4
+const	CLUSPROP_TYPE_SIGNATURE	5
+const	CLUSPROP_TYPE_SCSI_ADDRESS	6
+const	CLUSPROP_TYPE_DISK_NUMBER	7
+const	CLUSPROP_TYPE_PARTITION_INFO	8
+const	CLUSPROP_TYPE_FTSET_INFO	9
+const	CLUSPROP_TYPE_DISK_SERIALNUMBER	10
+const	CLUSPROP_TYPE_DISK_GUID	11
+const	CLUSPROP_TYPE_DISK_SIZE	12
+const	CLUSPROP_TYPE_PARTITION_INFO_EX	13
+const	CLUSPROP_TYPE_PARTITION_INFO_EX2	14
+const	CLUSPROP_TYPE_STORAGE_DEVICE_ID_DESCRIPTOR	15
+const	CLUSPROP_TYPE_USER	32768
+const	CLUSPROP_FORMAT_UNKNOWN	0
+const	CLUSPROP_FORMAT_BINARY	1
+const	CLUSPROP_FORMAT_DWORD	2
+const	CLUSPROP_FORMAT_SZ	3
+const	CLUSPROP_FORMAT_EXPAND_SZ	4
+const	CLUSPROP_FORMAT_MULTI_SZ	5
+const	CLUSPROP_FORMAT_ULARGE_INTEGER	6
+const	CLUSPROP_FORMAT_LONG	7
+const	CLUSPROP_FORMAT_EXPANDED_SZ	8
+const	CLUSPROP_FORMAT_SECURITY_DESCRIPTOR	9
+const	CLUSPROP_FORMAT_LARGE_INTEGER	10
+const	CLUSPROP_FORMAT_WORD	11
+const	CLUSPROP_FORMAT_FILETIME	12
+const	CLUSPROP_FORMAT_VALUE_LIST	13
+const	CLUSPROP_FORMAT_PROPERTY_LIST	14
+const	CLUSPROP_FORMAT_USER	32768
+const	CLUSPROP_SYNTAX_ENDMARK	0
+const	CLUSPROP_SYNTAX_NAME	262147
+const	CLUSPROP_SYNTAX_RESCLASS	131074
+const	CLUSPROP_SYNTAX_LIST_VALUE_SZ	65539
+const	CLUSPROP_SYNTAX_LIST_VALUE_EXPAND_SZ	65540
+const	CLUSPROP_SYNTAX_LIST_VALUE_DWORD	65538
+const	CLUSPROP_SYNTAX_LIST_VALUE_BINARY	65537
+const	CLUSPROP_SYNTAX_LIST_VALUE_MULTI_SZ	65541
+const	CLUSPROP_SYNTAX_LIST_VALUE_LONG	65543
+const	CLUSPROP_SYNTAX_LIST_VALUE_EXPANDED_SZ	65544
+const	CLUSPROP_SYNTAX_LIST_VALUE_SECURITY_DESCRIPTOR	65545
+const	CLUSPROP_SYNTAX_LIST_VALUE_LARGE_INTEGER	65546
+const	CLUSPROP_SYNTAX_LIST_VALUE_ULARGE_INTEGER	65542
+const	CLUSPROP_SYNTAX_LIST_VALUE_WORD	65547
+const	CLUSPROP_SYNTAX_LIST_VALUE_PROPERTY_LIST	65550
+const	CLUSPROP_SYNTAX_LIST_VALUE_FILETIME	65548
+const	CLUSPROP_SYNTAX_DISK_SIGNATURE	327682
+const	CLUSPROP_SYNTAX_SCSI_ADDRESS	393218
+const	CLUSPROP_SYNTAX_DISK_NUMBER	458754
+const	CLUSPROP_SYNTAX_PARTITION_INFO	524289
+const	CLUSPROP_SYNTAX_FTSET_INFO	589825
+const	CLUSPROP_SYNTAX_DISK_SERIALNUMBER	655363
+const	CLUSPROP_SYNTAX_DISK_GUID	720899
+const	CLUSPROP_SYNTAX_DISK_SIZE	786438
+const	CLUSPROP_SYNTAX_PARTITION_INFO_EX	851969
+const	CLUSPROP_SYNTAX_PARTITION_INFO_EX2	917505
+const	CLUSPROP_SYNTAX_STORAGE_DEVICE_ID_DESCRIPTOR	983041
+const	CLUS_OBJECT_INVALID	0
+const	CLUS_OBJECT_RESOURCE	1
+const	CLUS_OBJECT_RESOURCE_TYPE	2
+const	CLUS_OBJECT_GROUP	3
+const	CLUS_OBJECT_NODE	4
+const	CLUS_OBJECT_NETWORK	5
+const	CLUS_OBJECT_NETINTERFACE	6
+const	CLUS_OBJECT_CLUSTER	7
+const	CLUS_OBJECT_GROUPSET	8
+const	CLUS_OBJECT_AFFINITYRULE	9
+const	CLUS_OBJECT_USER	128
+const	CLCTL_UNKNOWN	0
+const	CLCTL_GET_CHARACTERISTICS	5
+const	CLCTL_GET_FLAGS	9
+const	CLCTL_GET_CLASS_INFO	13
+const	CLCTL_GET_REQUIRED_DEPENDENCIES	17
+const	CLCTL_GET_ARB_TIMEOUT	21
+const	CLCTL_GET_FAILURE_INFO	25
+const	CLCTL_GET_NAME	41
+const	CLCTL_GET_RESOURCE_TYPE	45
+const	CLCTL_GET_NODE	49
+const	CLCTL_GET_NETWORK	53
+const	CLCTL_GET_ID	57
+const	CLCTL_GET_FQDN	61
+const	CLCTL_GET_CLUSTER_SERVICE_ACCOUNT_NAME	65
+const	CLCTL_CHECK_VOTER_EVICT	69
+const	CLCTL_CHECK_VOTER_DOWN	73
+const	CLCTL_SHUTDOWN	77
+const	CLCTL_ENUM_COMMON_PROPERTIES	81
+const	CLCTL_GET_RO_COMMON_PROPERTIES	85
+const	CLCTL_GET_COMMON_PROPERTIES	89
+const	CLCTL_SET_COMMON_PROPERTIES	4194398
+const	CLCTL_VALIDATE_COMMON_PROPERTIES	97
+const	CLCTL_GET_COMMON_PROPERTY_FMTS	101
+const	CLCTL_GET_COMMON_RESOURCE_PROPERTY_FMTS	105
+const	CLCTL_CHECK_VOTER_EVICT_WITNESS	109
+const	CLCTL_CHECK_VOTER_DOWN_WITNESS	113
+const	CLCTL_ENUM_PRIVATE_PROPERTIES	121
+const	CLCTL_GET_RO_PRIVATE_PROPERTIES	125
+const	CLCTL_GET_PRIVATE_PROPERTIES	129
+const	CLCTL_SET_PRIVATE_PROPERTIES	4194438
+const	CLCTL_VALIDATE_PRIVATE_PROPERTIES	137
+const	CLCTL_GET_PRIVATE_PROPERTY_FMTS	141
+const	CLCTL_GET_PRIVATE_RESOURCE_PROPERTY_FMTS	145
+const	CLCTL_ADD_REGISTRY_CHECKPOINT	4194466
+const	CLCTL_DELETE_REGISTRY_CHECKPOINT	4194470
+const	CLCTL_GET_REGISTRY_CHECKPOINTS	169
+const	CLCTL_ADD_CRYPTO_CHECKPOINT	4194478
+const	CLCTL_DELETE_CRYPTO_CHECKPOINT	4194482
+const	CLCTL_GET_CRYPTO_CHECKPOINTS	181
+const	CLCTL_RESOURCE_UPGRADE_DLL	4194490
+const	CLCTL_ADD_REGISTRY_CHECKPOINT_64BIT	4194494
+const	CLCTL_ADD_REGISTRY_CHECKPOINT_32BIT	4194498
+const	CLCTL_GET_LOADBAL_PROCESS_LIST	201
+const	CLCTL_SET_ACCOUNT_ACCESS	4194546
+const	CLCTL_GET_NETWORK_NAME	361
+const	CLCTL_NETNAME_GET_VIRTUAL_SERVER_TOKEN	365
+const	CLCTL_NETNAME_REGISTER_DNS_RECORDS	370
+const	CLCTL_GET_DNS_NAME	373
+const	CLCTL_NETNAME_SET_PWD_INFO	378
+const	CLCTL_NETNAME_DELETE_CO	382
+const	CLCTL_NETNAME_VALIDATE_VCO	385
+const	CLCTL_NETNAME_RESET_VCO	389
+const	CLCTL_NETNAME_REPAIR_VCO	397
+const	CLCTL_STORAGE_GET_DISK_INFO	401
+const	CLCTL_STORAGE_GET_AVAILABLE_DISKS	405
+const	CLCTL_STORAGE_IS_PATH_VALID	409
+const	CLCTL_STORAGE_SYNC_CLUSDISK_DB	4194718
+const	CLCTL_STORAGE_GET_DISK_NUMBER_INFO	417
+const	CLCTL_QUERY_DELETE	441
+const	CLCTL_IPADDRESS_RENEW_LEASE	4194750
+const	CLCTL_IPADDRESS_RELEASE_LEASE	4194754
+const	CLCTL_QUERY_MAINTENANCE_MODE	481
+const	CLCTL_SET_MAINTENANCE_MODE	4194790
+const	CLCTL_STORAGE_SET_DRIVELETTER	4194794
+const	CLCTL_STORAGE_GET_DRIVELETTERS	493
+const	CLCTL_STORAGE_GET_DISK_INFO_EX	497
+const	CLCTL_STORAGE_GET_AVAILABLE_DISKS_EX	501
+const	CLCTL_STORAGE_GET_DISK_INFO_EX2	505
+const	CLCTL_STORAGE_GET_CLUSPORT_DISK_COUNT	509
+const	CLCTL_STORAGE_REMAP_DRIVELETTER	513
+const	CLCTL_STORAGE_GET_DISKID	517
+const	CLCTL_STORAGE_IS_CLUSTERABLE	521
+const	CLCTL_STORAGE_REMOVE_VM_OWNERSHIP	4194830
+const	CLCTL_STORAGE_GET_MOUNTPOINTS	529
+const	CLCTL_STORAGE_GET_DIRTY	537
+const	CLCTL_STORAGE_GET_SHARED_VOLUME_INFO	549
+const	CLCTL_STORAGE_IS_CSV_FILE	553
+const	CLCTL_STORAGE_GET_RESOURCEID	557
+const	CLCTL_VALIDATE_PATH	561
+const	CLCTL_VALIDATE_NETNAME	565
+const	CLCTL_VALIDATE_DIRECTORY	569
+const	CLCTL_BATCH_BLOCK_KEY	574
+const	CLCTL_BATCH_UNBLOCK_KEY	577
+const	CLCTL_FILESERVER_SHARE_ADD	4194886
+const	CLCTL_FILESERVER_SHARE_DEL	4194890
+const	CLCTL_FILESERVER_SHARE_MODIFY	4194894
+const	CLCTL_FILESERVER_SHARE_REPORT	593
+const	CLCTL_NETNAME_GET_OU_FOR_VCO	4194926
+const	CLCTL_ENABLE_SHARED_VOLUME_DIRECTIO	4194954
+const	CLCTL_DISABLE_SHARED_VOLUME_DIRECTIO	4194958
+const	CLCTL_GET_SHARED_VOLUME_ID	657
+const	CLCTL_SET_CSV_MAINTENANCE_MODE	4194966
+const	CLCTL_SET_SHARED_VOLUME_BACKUP_MODE	4194970
+const	CLCTL_STORAGE_GET_SHARED_VOLUME_PARTITION_NAMES	669
+const	CLCTL_STORAGE_GET_SHARED_VOLUME_STATES	4194978
+const	CLCTL_STORAGE_IS_SHARED_VOLUME	677
+const	CLCTL_GET_CLUSDB_TIMESTAMP	681
+const	CLCTL_RW_MODIFY_NOOP	4194990
+const	CLCTL_IS_QUORUM_BLOCKED	689
+const	CLCTL_POOL_GET_DRIVE_INFO	693
+const	CLCTL_GET_GUM_LOCK_OWNER	697
+const	CLCTL_GET_STUCK_NODES	701
+const	CLCTL_INJECT_GEM_FAULT	705
+const	CLCTL_INTRODUCE_GEM_REPAIR_DELAY	709
+const	CLCTL_SEND_DUMMY_GEM_MESSAGES	713
+const	CLCTL_BLOCK_GEM_SEND_RECV	717
+const	CLCTL_GET_GEMID_VECTOR	721
+const	CLCTL_ADD_CRYPTO_CHECKPOINT_EX	4195030
+const	CLCTL_GROUP_GET_LAST_MOVE_TIME	729
+const	CLCTL_SET_STORAGE_CONFIGURATION	4195042
+const	CLCTL_GET_STORAGE_CONFIGURATION	741
+const	CLCTL_GET_STORAGE_CONFIG_ATTRIBUTES	745
+const	CLCTL_REMOVE_NODE	4195054
+const	CLCTL_IS_FEATURE_INSTALLED	753
+const	CLCTL_IS_S2D_FEATURE_SUPPORTED	757
+const	CLCTL_STORAGE_GET_PHYSICAL_DISK_INFO	761
+const	CLCTL_STORAGE_GET_CLUSBFLT_PATHS	765
+const	CLCTL_STORAGE_GET_CLUSBFLT_PATHINFO	769
+const	CLCTL_CLEAR_NODE_CONNECTION_INFO	4195078
+const	CLCTL_SET_DNS_DOMAIN	4195082
+const	CTCTL_GET_ROUTESTATUS_BASIC	781
+const	CTCTL_GET_ROUTESTATUS_EXTENDED	785
+const	CTCTL_GET_FAULT_DOMAIN_STATE	789
+const	CLCTL_NETNAME_SET_PWD_INFOEX	794
+const	CLCTL_GET_NODE_NETWORK_CONNECTIVITY	797
+const	CLCTL_STORAGE_GET_AVAILABLE_DISKS_EX2_INT	8161
+const	CLCTL_CLOUD_WITNESS_RESOURCE_TYPE_VALIDATE_CREDENTIALS	8417
+const	CLCTL_CLOUD_WITNESS_RESOURCE_UPDATE_TOKEN	4202726
+const	CLCTL_RESOURCE_PREPARE_UPGRADE	4202730
+const	CLCTL_RESOURCE_UPGRADE_COMPLETED	4202734
+const	CLCTL_CLOUD_WITNESS_RESOURCE_TYPE_VALIDATE_CREDENTIALS_WITH_KEY	8433
+const	CLCTL_CLOUD_WITNESS_RESOURCE_UPDATE_KEY	4202742
+const	CLCTL_REPLICATION_ADD_REPLICATION_GROUP	8514
+const	CLCTL_REPLICATION_GET_LOG_INFO	8517
+const	CLCTL_REPLICATION_GET_ELIGIBLE_LOGDISKS	8521
+const	CLCTL_REPLICATION_GET_ELIGIBLE_TARGET_DATADISKS	8525
+const	CLCTL_REPLICATION_GET_ELIGIBLE_SOURCE_DATADISKS	8529
+const	CLCTL_REPLICATION_GET_REPLICATED_DISKS	8533
+const	CLCTL_REPLICATION_GET_REPLICA_VOLUMES	8537
+const	CLCTL_REPLICATION_GET_LOG_VOLUME	8541
+const	CLCTL_REPLICATION_GET_RESOURCE_GROUP	8545
+const	CLCTL_REPLICATION_GET_REPLICATED_PARTITION_INFO	8549
+const	CLCTL_GET_STATE_CHANGE_TIME	11613
+const	CLCTL_SET_CLUSTER_S2D_ENABLED	4205922
+const	CLCTL_SET_CLUSTER_S2D_CACHE_METADATA_RESERVE_BYTES	4205934
+const	CLCTL_GROUPSET_GET_GROUPS	11633
+const	CLCTL_GROUPSET_GET_PROVIDER_GROUPS	11637
+const	CLCTL_GROUPSET_GET_PROVIDER_GROUPSETS	11641
+const	CLCTL_GROUP_GET_PROVIDER_GROUPS	11645
+const	CLCTL_GROUP_GET_PROVIDER_GROUPSETS	11649
+const	CLCTL_GROUP_SET_CCF_FROM_MASTER	4205958
+const	CLCTL_GET_INFRASTRUCTURE_SOFS_BUFFER	11657
+const	CLCTL_SET_INFRASTRUCTURE_SOFS_BUFFER	4205966
+const	CLCTL_NOTIFY_INFRASTRUCTURE_SOFS_CHANGED	4205970
+const	CLCTL_SCALEOUT_COMMAND	4205974
+const	CLCTL_SCALEOUT_CONTROL	4205978
+const	CLCTL_SCALEOUT_GET_CLUSTERS	4205981
+const	CLCTL_RELOAD_AUTOLOGGER_CONFIG	11730
+const	CLCTL_STORAGE_RENAME_SHARED_VOLUME	11734
+const	CLCTL_STORAGE_RENAME_SHARED_VOLUME_GUID	11738
+const	CLCTL_ENUM_AFFINITY_RULE_NAMES	11741
+const	CLCTL_GET_NODES_IN_FD	11745
+const	CLCTL_FORCE_DB_FLUSH	4206054
+const	CLCTL_DELETE	5242886
+const	CLCTL_INSTALL_NODE	5242890
+const	CLCTL_EVICT_NODE	5242894
+const	CLCTL_ADD_DEPENDENCY	5242898
+const	CLCTL_REMOVE_DEPENDENCY	5242902
+const	CLCTL_ADD_OWNER	5242906
+const	CLCTL_REMOVE_OWNER	5242910
+const	CLCTL_SET_NAME	5242918
+const	CLCTL_CLUSTER_NAME_CHANGED	5242922
+const	CLCTL_CLUSTER_VERSION_CHANGED	5242926
+const	CLCTL_FIXUP_ON_UPGRADE	5242930
+const	CLCTL_STARTING_PHASE1	5242934
+const	CLCTL_STARTING_PHASE2	5242938
+const	CLCTL_HOLD_IO	5242942
+const	CLCTL_RESUME_IO	5242946
+const	CLCTL_FORCE_QUORUM	5242950
+const	CLCTL_INITIALIZE	5242954
+const	CLCTL_STATE_CHANGE_REASON	5242958
+const	CLCTL_PROVIDER_STATE_CHANGE	5242962
+const	CLCTL_LEAVING_GROUP	5242966
+const	CLCTL_JOINING_GROUP	5242970
+const	CLCTL_FSWITNESS_GET_EPOCH_INFO	1048669
+const	CLCTL_FSWITNESS_SET_EPOCH_INFO	5242978
+const	CLCTL_FSWITNESS_RELEASE_LOCK	5242982
+const	CLCTL_NETNAME_CREDS_NOTIFYCAM	5242986
+const	CLCTL_NOTIFY_QUORUM_STATUS	5243006
+const	CLCTL_NOTIFY_MONITOR_SHUTTING_DOWN	1048705
+const	CLCTL_UNDELETE	5243014
+const	CLCTL_GET_OPERATION_CONTEXT	1057001
+const	CLCTL_NOTIFY_OWNER_CHANGE	5251362
+const	CLCTL_VALIDATE_CHANGE_GROUP	1057061
+const	CLCTL_CHECK_DRAIN_VETO	1057069
+const	CLCTL_NOTIFY_DRAIN_COMPLETE	1057073
+const	CLUSCTL_RESOURCE_UNKNOWN	16777216
+const	CLUSCTL_RESOURCE_GET_CHARACTERISTICS	16777221
+const	CLUSCTL_RESOURCE_GET_FLAGS	16777225
+const	CLUSCTL_RESOURCE_GET_CLASS_INFO	16777229
+const	CLUSCTL_RESOURCE_GET_REQUIRED_DEPENDENCIES	16777233
+const	CLUSCTL_RESOURCE_GET_NAME	16777257
+const	CLUSCTL_RESOURCE_GET_ID	16777273
+const	CLUSCTL_RESOURCE_GET_RESOURCE_TYPE	16777261
+const	CLUSCTL_RESOURCE_ENUM_COMMON_PROPERTIES	16777297
+const	CLUSCTL_RESOURCE_GET_RO_COMMON_PROPERTIES	16777301
+const	CLUSCTL_RESOURCE_GET_COMMON_PROPERTIES	16777305
+const	CLUSCTL_RESOURCE_SET_COMMON_PROPERTIES	20971614
+const	CLUSCTL_RESOURCE_VALIDATE_COMMON_PROPERTIES	16777313
+const	CLUSCTL_RESOURCE_GET_COMMON_PROPERTY_FMTS	16777317
+const	CLUSCTL_RESOURCE_ENUM_PRIVATE_PROPERTIES	16777337
+const	CLUSCTL_RESOURCE_GET_RO_PRIVATE_PROPERTIES	16777341
+const	CLUSCTL_RESOURCE_GET_PRIVATE_PROPERTIES	16777345
+const	CLUSCTL_RESOURCE_SET_PRIVATE_PROPERTIES	20971654
+const	CLUSCTL_RESOURCE_VALIDATE_PRIVATE_PROPERTIES	16777353
+const	CLUSCTL_RESOURCE_GET_PRIVATE_PROPERTY_FMTS	16777357
+const	CLUSCTL_RESOURCE_ADD_REGISTRY_CHECKPOINT	20971682
+const	CLUSCTL_RESOURCE_DELETE_REGISTRY_CHECKPOINT	20971686
+const	CLUSCTL_RESOURCE_GET_REGISTRY_CHECKPOINTS	16777385
+const	CLUSCTL_RESOURCE_ADD_CRYPTO_CHECKPOINT	20971694
+const	CLUSCTL_RESOURCE_DELETE_CRYPTO_CHECKPOINT	20971698
+const	CLUSCTL_RESOURCE_ADD_CRYPTO_CHECKPOINT_EX	20972246
+const	CLUSCTL_RESOURCE_GET_CRYPTO_CHECKPOINTS	16777397
+const	CLUSCTL_RESOURCE_GET_LOADBAL_PROCESS_LIST	16777417
+const	CLUSCTL_RESOURCE_GET_NETWORK_NAME	16777577
+const	CLUSCTL_RESOURCE_NETNAME_GET_VIRTUAL_SERVER_TOKEN	16777581
+const	CLUSCTL_RESOURCE_NETNAME_SET_PWD_INFO	16777594
+const	CLUSCTL_RESOURCE_NETNAME_SET_PWD_INFOEX	16778010
+const	CLUSCTL_RESOURCE_NETNAME_DELETE_CO	16777598
+const	CLUSCTL_RESOURCE_NETNAME_VALIDATE_VCO	16777601
+const	CLUSCTL_RESOURCE_NETNAME_RESET_VCO	16777605
+const	CLUSCTL_RESOURCE_NETNAME_REPAIR_VCO	16777613
+const	CLUSCTL_RESOURCE_NETNAME_REGISTER_DNS_RECORDS	16777586
+const	CLUSCTL_RESOURCE_GET_DNS_NAME	16777589
+const	CLUSCTL_RESOURCE_STORAGE_GET_DISK_INFO	16777617
+const	CLUSCTL_RESOURCE_STORAGE_GET_DISK_NUMBER_INFO	16777633
+const	CLUSCTL_RESOURCE_STORAGE_IS_PATH_VALID	16777625
+const	CLUSCTL_RESOURCE_QUERY_DELETE	16777657
+const	CLUSCTL_RESOURCE_UPGRADE_DLL	20971706
+const	CLUSCTL_RESOURCE_IPADDRESS_RENEW_LEASE	20971966
+const	CLUSCTL_RESOURCE_IPADDRESS_RELEASE_LEASE	20971970
+const	CLUSCTL_RESOURCE_ADD_REGISTRY_CHECKPOINT_64BIT	20971710
+const	CLUSCTL_RESOURCE_ADD_REGISTRY_CHECKPOINT_32BIT	20971714
+const	CLUSCTL_RESOURCE_QUERY_MAINTENANCE_MODE	16777697
+const	CLUSCTL_RESOURCE_SET_MAINTENANCE_MODE	20972006
+const	CLUSCTL_RESOURCE_STORAGE_SET_DRIVELETTER	20972010
+const	CLUSCTL_RESOURCE_STORAGE_GET_DISK_INFO_EX	16777713
+const	CLUSCTL_RESOURCE_STORAGE_GET_DISK_INFO_EX2	16777721
+const	CLUSCTL_RESOURCE_STORAGE_GET_MOUNTPOINTS	16777745
+const	CLUSCTL_RESOURCE_STORAGE_GET_DIRTY	16777753
+const	CLUSCTL_RESOURCE_STORAGE_GET_SHARED_VOLUME_INFO	16777765
+const	CLUSCTL_RESOURCE_SET_CSV_MAINTENANCE_MODE	20972182
+const	CLUSCTL_RESOURCE_ENABLE_SHARED_VOLUME_DIRECTIO	20972170
+const	CLUSCTL_RESOURCE_DISABLE_SHARED_VOLUME_DIRECTIO	20972174
+const	CLUSCTL_RESOURCE_SET_SHARED_VOLUME_BACKUP_MODE	20972186
+const	CLUSCTL_RESOURCE_STORAGE_GET_SHARED_VOLUME_PARTITION_NAMES	16777885
+const	CLUSCTL_RESOURCE_GET_FAILURE_INFO	16777241
+const	CLUSCTL_RESOURCE_STORAGE_GET_DISKID	16777733
+const	CLUSCTL_RESOURCE_STORAGE_GET_SHARED_VOLUME_STATES	20972194
+const	CLUSCTL_RESOURCE_STORAGE_IS_SHARED_VOLUME	16777893
+const	CLUSCTL_RESOURCE_IS_QUORUM_BLOCKED	16777905
+const	CLUSCTL_RESOURCE_POOL_GET_DRIVE_INFO	16777909
+const	CLUSCTL_RESOURCE_RLUA_GET_VIRTUAL_SERVER_TOKEN	16777581
+const	CLUSCTL_RESOURCE_RLUA_SET_PWD_INFO	16777594
+const	CLUSCTL_RESOURCE_RLUA_SET_PWD_INFOEX	16778010
+const	CLUSCTL_RESOURCE_DELETE	22020102
+const	CLUSCTL_RESOURCE_UNDELETE	22020230
+const	CLUSCTL_RESOURCE_INSTALL_NODE	22020106
+const	CLUSCTL_RESOURCE_EVICT_NODE	22020110
+const	CLUSCTL_RESOURCE_ADD_DEPENDENCY	22020114
+const	CLUSCTL_RESOURCE_REMOVE_DEPENDENCY	22020118
+const	CLUSCTL_RESOURCE_ADD_OWNER	22020122
+const	CLUSCTL_RESOURCE_REMOVE_OWNER	22020126
+const	CLUSCTL_RESOURCE_SET_NAME	22020134
+const	CLUSCTL_RESOURCE_CLUSTER_NAME_CHANGED	22020138
+const	CLUSCTL_RESOURCE_CLUSTER_VERSION_CHANGED	22020142
+const	CLUSCTL_RESOURCE_FORCE_QUORUM	22020166
+const	CLUSCTL_RESOURCE_INITIALIZE	22020170
+const	CLUSCTL_RESOURCE_STATE_CHANGE_REASON	22020174
+const	CLUSCTL_RESOURCE_PROVIDER_STATE_CHANGE	22020178
+const	CLUSCTL_RESOURCE_LEAVING_GROUP	22020182
+const	CLUSCTL_RESOURCE_JOINING_GROUP	22020186
+const	CLUSCTL_RESOURCE_FSWITNESS_GET_EPOCH_INFO	17825885
+const	CLUSCTL_RESOURCE_FSWITNESS_SET_EPOCH_INFO	22020194
+const	CLUSCTL_RESOURCE_FSWITNESS_RELEASE_LOCK	22020198
+const	CLUSCTL_RESOURCE_NETNAME_CREDS_NOTIFYCAM	22020202
+const	CLUSCTL_RESOURCE_GET_OPERATION_CONTEXT	17834217
+const	CLUSCTL_RESOURCE_RW_MODIFY_NOOP	20972206
+const	CLUSCTL_RESOURCE_NOTIFY_QUORUM_STATUS	22020222
+const	CLUSCTL_RESOURCE_NOTIFY_OWNER_CHANGE	22028578
+const	CLUSCTL_RESOURCE_VALIDATE_CHANGE_GROUP	17834277
+const	CLUSCTL_RESOURCE_STORAGE_RENAME_SHARED_VOLUME	16788950
+const	CLUSCTL_RESOURCE_STORAGE_RENAME_SHARED_VOLUME_GUID	16788954
+const	CLUSCTL_CLOUD_WITNESS_RESOURCE_UPDATE_TOKEN	20979942
+const	CLUSCTL_CLOUD_WITNESS_RESOURCE_UPDATE_KEY	20979958
+const	CLUSCTL_RESOURCE_PREPARE_UPGRADE	20979946
+const	CLUSCTL_RESOURCE_UPGRADE_COMPLETED	20979950
+const	CLUSCTL_RESOURCE_GET_STATE_CHANGE_TIME	16788829
+const	CLUSCTL_RESOURCE_GET_INFRASTRUCTURE_SOFS_BUFFER	16788873
+const	CLUSCTL_RESOURCE_SET_INFRASTRUCTURE_SOFS_BUFFER	20983182
+const	CLUSCTL_RESOURCE_SCALEOUT_COMMAND	20983190
+const	CLUSCTL_RESOURCE_SCALEOUT_CONTROL	20983194
+const	CLUSCTL_RESOURCE_SCALEOUT_GET_CLUSTERS	20983197
+const	CLUSCTL_RESOURCE_CHECK_DRAIN_VETO	17834285
+const	CLUSCTL_RESOURCE_NOTIFY_DRAIN_COMPLETE	17834289
+const	CLUSCTL_RESOURCE_GET_NODES_IN_FD	16788961
+const	CLUSCTL_RESOURCE_TYPE_UNKNOWN	33554432
+const	CLUSCTL_RESOURCE_TYPE_GET_CHARACTERISTICS	33554437
+const	CLUSCTL_RESOURCE_TYPE_GET_FLAGS	33554441
+const	CLUSCTL_RESOURCE_TYPE_GET_CLASS_INFO	33554445
+const	CLUSCTL_RESOURCE_TYPE_GET_REQUIRED_DEPENDENCIES	33554449
+const	CLUSCTL_RESOURCE_TYPE_GET_ARB_TIMEOUT	33554453
+const	CLUSCTL_RESOURCE_TYPE_ENUM_COMMON_PROPERTIES	33554513
+const	CLUSCTL_RESOURCE_TYPE_GET_RO_COMMON_PROPERTIES	33554517
+const	CLUSCTL_RESOURCE_TYPE_GET_COMMON_PROPERTIES	33554521
+const	CLUSCTL_RESOURCE_TYPE_VALIDATE_COMMON_PROPERTIES	33554529
+const	CLUSCTL_RESOURCE_TYPE_SET_COMMON_PROPERTIES	37748830
+const	CLUSCTL_RESOURCE_TYPE_GET_COMMON_PROPERTY_FMTS	33554533
+const	CLUSCTL_RESOURCE_TYPE_GET_COMMON_RESOURCE_PROPERTY_FMTS	33554537
+const	CLUSCTL_RESOURCE_TYPE_ENUM_PRIVATE_PROPERTIES	33554553
+const	CLUSCTL_RESOURCE_TYPE_GET_RO_PRIVATE_PROPERTIES	33554557
+const	CLUSCTL_RESOURCE_TYPE_GET_PRIVATE_PROPERTIES	33554561
+const	CLUSCTL_RESOURCE_TYPE_SET_PRIVATE_PROPERTIES	37748870
+const	CLUSCTL_RESOURCE_TYPE_VALIDATE_PRIVATE_PROPERTIES	33554569
+const	CLUSCTL_RESOURCE_TYPE_GET_PRIVATE_PROPERTY_FMTS	33554573
+const	CLUSCTL_RESOURCE_TYPE_GET_PRIVATE_RESOURCE_PROPERTY_FMTS	33554577
+const	CLUSCTL_RESOURCE_TYPE_GET_REGISTRY_CHECKPOINTS	33554601
+const	CLUSCTL_RESOURCE_TYPE_GET_CRYPTO_CHECKPOINTS	33554613
+const	CLUSCTL_RESOURCE_TYPE_STORAGE_GET_AVAILABLE_DISKS	33554837
+const	CLUSCTL_RESOURCE_TYPE_STORAGE_SYNC_CLUSDISK_DB	37749150
+const	CLUSCTL_RESOURCE_TYPE_NETNAME_VALIDATE_NETNAME	33554997
+const	CLUSCTL_RESOURCE_TYPE_NETNAME_GET_OU_FOR_VCO	37749358
+const	CLUSCTL_RESOURCE_TYPE_GEN_APP_VALIDATE_PATH	33554993
+const	CLUSCTL_RESOURCE_TYPE_GEN_APP_VALIDATE_DIRECTORY	33555001
+const	CLUSCTL_RESOURCE_TYPE_GEN_SCRIPT_VALIDATE_PATH	33554993
+const	CLUSCTL_RESOURCE_TYPE_QUERY_DELETE	33554873
+const	CLUSCTL_RESOURCE_TYPE_STORAGE_GET_DRIVELETTERS	33554925
+const	CLUSCTL_RESOURCE_TYPE_STORAGE_GET_AVAILABLE_DISKS_EX	33554933
+const	CLUSCTL_RESOURCE_TYPE_STORAGE_REMAP_DRIVELETTER	33554945
+const	CLUSCTL_RESOURCE_TYPE_STORAGE_GET_DISKID	33554949
+const	CLUSCTL_RESOURCE_TYPE_STORAGE_GET_RESOURCEID	33554989
+const	CLUSCTL_RESOURCE_TYPE_STORAGE_IS_CLUSTERABLE	33554953
+const	CLUSCTL_RESOURCE_TYPE_STORAGE_REMOVE_VM_OWNERSHIP	37749262
+const	CLUSCTL_RESOURCE_TYPE_STORAGE_IS_CSV_FILE	16777769
+const	CLUSCTL_RESOURCE_TYPE_WITNESS_VALIDATE_PATH	33554993
+const	CLUSCTL_RESOURCE_TYPE_INSTALL_NODE	38797322
+const	CLUSCTL_RESOURCE_TYPE_EVICT_NODE	38797326
+const	CLUSCTL_RESOURCE_TYPE_CLUSTER_VERSION_CHANGED	38797358
+const	CLUSCTL_RESOURCE_TYPE_FIXUP_ON_UPGRADE	38797362
+const	CLUSCTL_RESOURCE_TYPE_STARTING_PHASE1	38797366
+const	CLUSCTL_RESOURCE_TYPE_STARTING_PHASE2	38797370
+const	CLUSCTL_RESOURCE_TYPE_HOLD_IO	38797374
+const	CLUSCTL_RESOURCE_TYPE_RESUME_IO	38797378
+const	CLUSCTL_RESOURCE_TYPE_STORAGE_GET_AVAILABLE_DISKS_EX2_INT	33562593
+const	CLUSCTL_RESOURCE_TYPE_REPLICATION_GET_ELIGIBLE_LOGDISKS	33562953
+const	CLUSCTL_RESOURCE_TYPE_REPLICATION_GET_ELIGIBLE_TARGET_DATADISKS	33562957
+const	CLUSCTL_RESOURCE_TYPE_REPLICATION_GET_ELIGIBLE_SOURCE_DATADISKS	33562961
+const	CLUSCTL_RESOURCE_TYPE_REPLICATION_GET_REPLICATED_DISKS	33562965
+const	CLUSCTL_RESOURCE_TYPE_REPLICATION_GET_REPLICA_VOLUMES	33562969
+const	CLUSCTL_RESOURCE_TYPE_REPLICATION_GET_LOG_VOLUME	33562973
+const	CLUSCTL_RESOURCE_TYPE_REPLICATION_GET_RESOURCE_GROUP	33562977
+const	CLUSCTL_RESOURCE_TYPE_REPLICATION_GET_REPLICATED_PARTITION_INFO	33562981
+const	CLUSCTL_RESOURCE_TYPE_REPLICATION_GET_LOG_INFO	33562949
+const	CLUSCTL_RESOURCE_TYPE_REPLICATION_ADD_REPLICATION_GROUP	33562946
+const	CLUSCTL_CLOUD_WITNESS_RESOURCE_TYPE_VALIDATE_CREDENTIALS	33562849
+const	CLUSCTL_CLOUD_WITNESS_RESOURCE_TYPE_VALIDATE_CREDENTIALS_WITH_KEY	33562865
+const	CLUSCTL_RESOURCE_TYPE_PREPARE_UPGRADE	37757162
+const	CLUSCTL_RESOURCE_TYPE_UPGRADE_COMPLETED	37757166
+const	CLUSCTL_RESOURCE_TYPE_NOTIFY_MONITOR_SHUTTING_DOWN	34603137
+const	CLUSCTL_RESOURCE_TYPE_CHECK_DRAIN_VETO	34611501
+const	CLUSCTL_RESOURCE_TYPE_NOTIFY_DRAIN_COMPLETE	34611505
+const	CLUSCTL_GROUP_UNKNOWN	50331648
+const	CLUSCTL_GROUP_GET_CHARACTERISTICS	50331653
+const	CLUSCTL_GROUP_GET_FLAGS	50331657
+const	CLUSCTL_GROUP_GET_NAME	50331689
+const	CLUSCTL_GROUP_GET_ID	50331705
+const	CLUSCTL_GROUP_ENUM_COMMON_PROPERTIES	50331729
+const	CLUSCTL_GROUP_GET_RO_COMMON_PROPERTIES	50331733
+const	CLUSCTL_GROUP_GET_COMMON_PROPERTIES	50331737
+const	CLUSCTL_GROUP_SET_COMMON_PROPERTIES	54526046
+const	CLUSCTL_GROUP_VALIDATE_COMMON_PROPERTIES	50331745
+const	CLUSCTL_GROUP_ENUM_PRIVATE_PROPERTIES	50331769
+const	CLUSCTL_GROUP_GET_RO_PRIVATE_PROPERTIES	50331773
+const	CLUSCTL_GROUP_GET_PRIVATE_PROPERTIES	50331777
+const	CLUSCTL_GROUP_SET_PRIVATE_PROPERTIES	54526086
+const	CLUSCTL_GROUP_VALIDATE_PRIVATE_PROPERTIES	50331785
+const	CLUSCTL_GROUP_QUERY_DELETE	50332089
+const	CLUSCTL_GROUP_GET_COMMON_PROPERTY_FMTS	50331749
+const	CLUSCTL_GROUP_GET_PRIVATE_PROPERTY_FMTS	50331789
+const	CLUSCTL_GROUP_GET_FAILURE_INFO	50331673
+const	CLUSCTL_GROUP_GET_LAST_MOVE_TIME	50332377
+const	CLUSCTL_GROUP_SET_CCF_FROM_MASTER	54537606
+const	CLUSCTL_NODE_UNKNOWN	67108864
+const	CLUSCTL_NODE_GET_CHARACTERISTICS	67108869
+const	CLUSCTL_NODE_GET_FLAGS	67108873
+const	CLUSCTL_NODE_GET_NAME	67108905
+const	CLUSCTL_NODE_GET_ID	67108921
+const	CLUSCTL_NODE_ENUM_COMMON_PROPERTIES	67108945
+const	CLUSCTL_NODE_GET_RO_COMMON_PROPERTIES	67108949
+const	CLUSCTL_NODE_GET_COMMON_PROPERTIES	67108953
+const	CLUSCTL_NODE_SET_COMMON_PROPERTIES	71303262
+const	CLUSCTL_NODE_VALIDATE_COMMON_PROPERTIES	67108961
+const	CLUSCTL_NODE_ENUM_PRIVATE_PROPERTIES	67108985
+const	CLUSCTL_NODE_GET_RO_PRIVATE_PROPERTIES	67108989
+const	CLUSCTL_NODE_GET_PRIVATE_PROPERTIES	67108993
+const	CLUSCTL_NODE_SET_PRIVATE_PROPERTIES	71303302
+const	CLUSCTL_NODE_VALIDATE_PRIVATE_PROPERTIES	67109001
+const	CLUSCTL_NODE_GET_COMMON_PROPERTY_FMTS	67108965
+const	CLUSCTL_NODE_GET_PRIVATE_PROPERTY_FMTS	67109005
+const	CLUSCTL_NODE_GET_CLUSTER_SERVICE_ACCOUNT_NAME	67108929
+const	CLUSCTL_NODE_GET_STUCK_NODES	67109565
+const	CLUSCTL_NODE_INJECT_GEM_FAULT	67109569
+const	CLUSCTL_NODE_INTRODUCE_GEM_REPAIR_DELAY	67109573
+const	CLUSCTL_NODE_SEND_DUMMY_GEM_MESSAGES	67109577
+const	CLUSCTL_NODE_BLOCK_GEM_SEND_RECV	67109581
+const	CLUSCTL_NODE_GET_GEMID_VECTOR	67109585
+const	CLUSCTL_NETWORK_UNKNOWN	83886080
+const	CLUSCTL_NETWORK_GET_CHARACTERISTICS	83886085
+const	CLUSCTL_NETWORK_GET_FLAGS	83886089
+const	CLUSCTL_NETWORK_GET_NAME	83886121
+const	CLUSCTL_NETWORK_GET_ID	83886137
+const	CLUSCTL_NETWORK_ENUM_COMMON_PROPERTIES	83886161
+const	CLUSCTL_NETWORK_GET_RO_COMMON_PROPERTIES	83886165
+const	CLUSCTL_NETWORK_GET_COMMON_PROPERTIES	83886169
+const	CLUSCTL_NETWORK_SET_COMMON_PROPERTIES	88080478
+const	CLUSCTL_NETWORK_VALIDATE_COMMON_PROPERTIES	83886177
+const	CLUSCTL_NETWORK_ENUM_PRIVATE_PROPERTIES	83886201
+const	CLUSCTL_NETWORK_GET_RO_PRIVATE_PROPERTIES	83886205
+const	CLUSCTL_NETWORK_GET_PRIVATE_PROPERTIES	83886209
+const	CLUSCTL_NETWORK_SET_PRIVATE_PROPERTIES	88080518
+const	CLUSCTL_NETWORK_VALIDATE_PRIVATE_PROPERTIES	83886217
+const	CLUSCTL_NETWORK_GET_COMMON_PROPERTY_FMTS	83886181
+const	CLUSCTL_NETWORK_GET_PRIVATE_PROPERTY_FMTS	83886221
+const	CLUSCTL_NETINTERFACE_UNKNOWN	100663296
+const	CLUSCTL_NETINTERFACE_GET_CHARACTERISTICS	100663301
+const	CLUSCTL_NETINTERFACE_GET_FLAGS	100663305
+const	CLUSCTL_NETINTERFACE_GET_NAME	100663337
+const	CLUSCTL_NETINTERFACE_GET_ID	100663353
+const	CLUSCTL_NETINTERFACE_GET_NODE	100663345
+const	CLUSCTL_NETINTERFACE_GET_NETWORK	100663349
+const	CLUSCTL_NETINTERFACE_ENUM_COMMON_PROPERTIES	100663377
+const	CLUSCTL_NETINTERFACE_GET_RO_COMMON_PROPERTIES	100663381
+const	CLUSCTL_NETINTERFACE_GET_COMMON_PROPERTIES	100663385
+const	CLUSCTL_NETINTERFACE_SET_COMMON_PROPERTIES	104857694
+const	CLUSCTL_NETINTERFACE_VALIDATE_COMMON_PROPERTIES	100663393
+const	CLUSCTL_NETINTERFACE_ENUM_PRIVATE_PROPERTIES	100663417
+const	CLUSCTL_NETINTERFACE_GET_RO_PRIVATE_PROPERTIES	100663421
+const	CLUSCTL_NETINTERFACE_GET_PRIVATE_PROPERTIES	100663425
+const	CLUSCTL_NETINTERFACE_SET_PRIVATE_PROPERTIES	104857734
+const	CLUSCTL_NETINTERFACE_VALIDATE_PRIVATE_PROPERTIES	100663433
+const	CLUSCTL_NETINTERFACE_GET_COMMON_PROPERTY_FMTS	100663397
+const	CLUSCTL_NETINTERFACE_GET_PRIVATE_PROPERTY_FMTS	100663437
+const	CLUSCTL_CLUSTER_UNKNOWN	117440512
+const	CLUSCTL_CLUSTER_GET_FQDN	117440573
+const	CLUSCTL_CLUSTER_SET_STORAGE_CONFIGURATION	121635554
+const	CLUSCTL_CLUSTER_GET_STORAGE_CONFIGURATION	117441253
+const	CLUSCTL_CLUSTER_GET_STORAGE_CONFIG_ATTRIBUTES	117441257
+const	CLUSCTL_CLUSTER_ENUM_COMMON_PROPERTIES	117440593
+const	CLUSCTL_CLUSTER_GET_RO_COMMON_PROPERTIES	117440597
+const	CLUSCTL_CLUSTER_GET_COMMON_PROPERTIES	117440601
+const	CLUSCTL_CLUSTER_SET_COMMON_PROPERTIES	121634910
+const	CLUSCTL_CLUSTER_VALIDATE_COMMON_PROPERTIES	117440609
+const	CLUSCTL_CLUSTER_ENUM_PRIVATE_PROPERTIES	117440633
+const	CLUSCTL_CLUSTER_GET_RO_PRIVATE_PROPERTIES	117440637
+const	CLUSCTL_CLUSTER_GET_PRIVATE_PROPERTIES	117440641
+const	CLUSCTL_CLUSTER_SET_PRIVATE_PROPERTIES	121634950
+const	CLUSCTL_CLUSTER_VALIDATE_PRIVATE_PROPERTIES	117440649
+const	CLUSCTL_CLUSTER_GET_COMMON_PROPERTY_FMTS	117440613
+const	CLUSCTL_CLUSTER_GET_PRIVATE_PROPERTY_FMTS	117440653
+const	CLUSCTL_CLUSTER_CHECK_VOTER_EVICT	117440581
+const	CLUSCTL_CLUSTER_CHECK_VOTER_DOWN	117440585
+const	CLUSCTL_CLUSTER_SHUTDOWN	117440589
+const	CLUSCTL_CLUSTER_BATCH_BLOCK_KEY	117441086
+const	CLUSCTL_CLUSTER_BATCH_UNBLOCK_KEY	117441089
+const	CLUSCTL_CLUSTER_GET_SHARED_VOLUME_ID	117441169
+const	CLUSCTL_CLUSTER_GET_CLUSDB_TIMESTAMP	117441193
+const	CLUSCTL_CLUSTER_GET_GUM_LOCK_OWNER	117441209
+const	CLUSCTL_CLUSTER_REMOVE_NODE	121635566
+const	CLUSCTL_CLUSTER_SET_ACCOUNT_ACCESS	121635058
+const	CLUSCTL_CLUSTER_CLEAR_NODE_CONNECTION_INFO	121635590
+const	CLUSCTL_CLUSTER_SET_DNS_DOMAIN	121635594
+const	CLUSCTL_CLUSTER_SET_CLUSTER_S2D_ENABLED	121646434
+const	CLUSCTL_CLUSTER_SET_CLUSTER_S2D_CACHE_METADATA_RESERVE_BYTES	121646446
+const	CLUSCTL_CLUSTER_STORAGE_RENAME_SHARED_VOLUME	117452246
+const	CLUSCTL_CLUSTER_STORAGE_RENAME_SHARED_VOLUME_GUID	117452250
+const	CLUSCTL_CLUSTER_RELOAD_AUTOLOGGER_CONFIG	117452242
+const	CLUSCTL_CLUSTER_ENUM_AFFINITY_RULE_NAMES	117452253
+const	CLUSCTL_CLUSTER_GET_NODES_IN_FD	117452257
+const	CLUSCTL_CLUSTER_FORCE_FLUSH_DB	121646566
+const	CLUSCTL_CLUSTER_GET_CLMUSR_TOKEN	117440877
+const	CLUSCTL_CLUSTER_CHECK_VOTER_EVICT_WITNESS	117440621
+const	CLUSCTL_CLUSTER_CHECK_VOTER_DOWN_WITNESS	117440625
+const	CLUSCTL_GROUPSET_GET_COMMON_PROPERTIES	134217817
+const	CLUSCTL_GROUPSET_GET_RO_COMMON_PROPERTIES	134217813
+const	CLUSCTL_GROUPSET_SET_COMMON_PROPERTIES	138412126
+const	CLUSCTL_GROUPSET_GET_GROUPS	134229361
+const	CLUSCTL_GROUPSET_GET_PROVIDER_GROUPS	134229365
+const	CLUSCTL_GROUPSET_GET_PROVIDER_GROUPSETS	134229369
+const	CLUSCTL_GROUP_GET_PROVIDER_GROUPS	134229373
+const	CLUSCTL_GROUP_GET_PROVIDER_GROUPSETS	134229377
+const	CLUSCTL_GROUPSET_GET_ID	134217785
+const	CLUSCTL_AFFINITYRULE_GET_COMMON_PROPERTIES	150995033
+const	CLUSCTL_AFFINITYRULE_GET_RO_COMMON_PROPERTIES	150995029
+const	CLUSCTL_AFFINITYRULE_SET_COMMON_PROPERTIES	155189342
+const	CLUSCTL_AFFINITYRULE_GET_ID	150995001
+const	CLUSCTL_AFFINITYRULE_GET_GROUPNAMES	151006577
+const	CLUS_RESCLASS_UNKNOWN	0
+const	CLUS_RESCLASS_STORAGE	1
+const	CLUS_RESCLASS_NETWORK	2
+const	CLUS_RESCLASS_USER	32768
+const	CLUS_RESSUBCLASS_SHARED	-2147483648
+const	CLUS_RESSUBCLASS_STORAGE_SHARED_BUS	-2147483648
+const	CLUS_RESSUBCLASS_STORAGE_DISK	1073741824
+const	CLUS_RESSUBCLASS_STORAGE_REPLICATION	268435456
+const	CLUS_RESSUBCLASS_NETWORK_INTERNET_PROTOCOL	-2147483648
+const	CLUS_CHAR_UNKNOWN	0
+const	CLUS_CHAR_QUORUM	1
+const	CLUS_CHAR_DELETE_REQUIRES_ALL_NODES	2
+const	CLUS_CHAR_LOCAL_QUORUM	4
+const	CLUS_CHAR_LOCAL_QUORUM_DEBUG	8
+const	CLUS_CHAR_REQUIRES_STATE_CHANGE_REASON	16
+const	CLUS_CHAR_BROADCAST_DELETE	32
+const	CLUS_CHAR_SINGLE_CLUSTER_INSTANCE	64
+const	CLUS_CHAR_SINGLE_GROUP_INSTANCE	128
+const	CLUS_CHAR_COEXIST_IN_SHARED_VOLUME_GROUP	256
+const	CLUS_CHAR_PLACEMENT_DATA	512
+const	CLUS_CHAR_MONITOR_DETACH	1024
+const	CLUS_CHAR_MONITOR_REATTACH	2048
+const	CLUS_CHAR_OPERATION_CONTEXT	4096
+const	CLUS_CHAR_CLONES	8192
+const	CLUS_CHAR_NOT_PREEMPTABLE	16384
+const	CLUS_CHAR_NOTIFY_NEW_OWNER	32768
+const	CLUS_CHAR_SUPPORTS_UNMONITORED_STATE	65536
+const	CLUS_CHAR_INFRASTRUCTURE	131072
+const	CLUS_CHAR_VETO_DRAIN	262144
+const	CLUS_CHAR_DRAIN_LOCAL_OFFLINE	524288
+const	CLUS_FLAG_CORE	1
+const	CLUSPROP_PIFLAG_STICKY	1
+const	CLUSPROP_PIFLAG_REMOVABLE	2
+const	CLUSPROP_PIFLAG_USABLE	4
+const	CLUSPROP_PIFLAG_DEFAULT_QUORUM	8
+const	CLUSPROP_PIFLAG_USABLE_FOR_CSV	16
+const	CLUSPROP_PIFLAG_ENCRYPTION_ENABLED	32
+const	CLUSPROP_PIFLAG_RAW	64
+const	CLUSPROP_PIFLAG_UNKNOWN	-2147483648
+const	VolumeStateNoFaults	0
+const	VolumeStateNoDirectIO	1
+const	VolumeStateNoAccess	2
+const	VolumeStateInMaintenance	4
+const	VolumeStateDismounted	8
+const	VolumeBackupNone	0
+const	VolumeBackupInProgress	1
+const	SharedVolumeStateUnavailable	0
+const	SharedVolumeStatePaused	1
+const	SharedVolumeStateActive	2
+const	SharedVolumeStateActiveRedirected	3
+const	SharedVolumeStateActiveVolumeRedirected	4
+const	ClusterSharedVolumeRenameInputTypeNone	0
+const	ClusterSharedVolumeRenameInputTypeVolumeOffset	1
+const	ClusterSharedVolumeRenameInputTypeVolumeId	2
+const	ClusterSharedVolumeRenameInputTypeVolumeName	3
+const	ClusterSharedVolumeRenameInputTypeVolumeGuid	4
+const	MaintenanceModeTypeDisableIsAliveCheck	1
+const	MaintenanceModeTypeOfflineResource	2
+const	MaintenanceModeTypeUnclusterResource	3
+const	CLUSPROP_IPADDR_ENABLENETBIOS_DISABLED	0
+const	CLUSPROP_IPADDR_ENABLENETBIOS_ENABLED	1
+const	CLUSPROP_IPADDR_ENABLENETBIOS_TRACK_NIC	2
+const	FILESHARE_CHANGE_NONE	0
+const	FILESHARE_CHANGE_ADD	1
+const	FILESHARE_CHANGE_DEL	2
+const	FILESHARE_CHANGE_MODIFY	3
+const	CLUSTER_RESOURCE_ENUM_DEPENDS	1
+const	CLUSTER_RESOURCE_ENUM_PROVIDES	2
+const	CLUSTER_RESOURCE_ENUM_NODES	4
+const	CLUSTER_RESOURCE_ENUM_ALL	7
+const	CLUSTER_RESOURCE_TYPE_ENUM_NODES	1
+const	CLUSTER_RESOURCE_TYPE_ENUM_RESOURCES	2
+const	CLUSTER_RESOURCE_TYPE_ENUM_ALL	3
+const	CLUSTER_NETWORK_ENUM_NETINTERFACES	1
+const	CLUSTER_NETWORK_ENUM_ALL	1
+const	ClusterNetworkStateUnknown	-1
+const	ClusterNetworkUnavailable	0
+const	ClusterNetworkDown	1
+const	ClusterNetworkPartitioned	2
+const	ClusterNetworkUp	3
+const	ClusterNetworkRoleNone	0
+const	ClusterNetworkRoleInternalUse	1
+const	ClusterNetworkRoleClientAccess	2
+const	ClusterNetworkRoleInternalAndClient	3
+const	ClusterNetInterfaceStateUnknown	-1
+const	ClusterNetInterfaceUnavailable	0
+const	ClusterNetInterfaceFailed	1
+const	ClusterNetInterfaceUnreachable	2
+const	ClusterNetInterfaceUp	3
+const	ClusterSetupPhaseInitialize	1
+const	ClusterSetupPhaseValidateNodeState	100
+const	ClusterSetupPhaseValidateNetft	102
+const	ClusterSetupPhaseValidateClusDisk	103
+const	ClusterSetupPhaseConfigureClusSvc	104
+const	ClusterSetupPhaseStartingClusSvc	105
+const	ClusterSetupPhaseQueryClusterNameAccount	106
+const	ClusterSetupPhaseValidateClusterNameAccount	107
+const	ClusterSetupPhaseCreateClusterAccount	108
+const	ClusterSetupPhaseConfigureClusterAccount	109
+const	ClusterSetupPhaseFormingCluster	200
+const	ClusterSetupPhaseAddClusterProperties	201
+const	ClusterSetupPhaseCreateResourceTypes	202
+const	ClusterSetupPhaseCreateGroups	203
+const	ClusterSetupPhaseCreateIPAddressResources	204
+const	ClusterSetupPhaseCreateNetworkName	205
+const	ClusterSetupPhaseClusterGroupOnline	206
+const	ClusterSetupPhaseGettingCurrentMembership	300
+const	ClusterSetupPhaseAddNodeToCluster	301
+const	ClusterSetupPhaseNodeUp	302
+const	ClusterSetupPhaseApplyNetworkATCIntents	303
+const	ClusterSetupPhaseMoveGroup	400
+const	ClusterSetupPhaseDeleteGroup	401
+const	ClusterSetupPhaseCleanupCOs	402
+const	ClusterSetupPhaseOfflineGroup	403
+const	ClusterSetupPhaseEvictNode	404
+const	ClusterSetupPhaseCleanupNode	405
+const	ClusterSetupPhaseCoreGroupCleanup	406
+const	ClusterSetupPhaseRepairCNOAccount	500
+const	ClusterSetupPhaseRepairDNSPermissions	501
+const	ClusterSetupPhaseFailureCleanup	999
+const	ClusterSetupPhaseStart	1
+const	ClusterSetupPhaseContinue	2
+const	ClusterSetupPhaseEnd	3
+const	ClusterSetupPhaseReport	4
+const	ClusterSetupPhaseInformational	1
+const	ClusterSetupPhaseWarning	2
+const	ClusterSetupPhaseFatal	3
+const	PLACEMENT_OPTIONS_MIN_VALUE	0
+const	PLACEMENT_OPTIONS_DEFAULT_PLACEMENT_OPTIONS	0
+const	PLACEMENT_OPTIONS_DISABLE_CSV_VM_DEPENDENCY	1
+const	PLACEMENT_OPTIONS_CONSIDER_OFFLINE_VMS	2
+const	PLACEMENT_OPTIONS_DONT_USE_MEMORY	4
+const	PLACEMENT_OPTIONS_DONT_USE_CPU	8
+const	PLACEMENT_OPTIONS_DONT_USE_LOCAL_TEMP_DISK	16
+const	PLACEMENT_OPTIONS_DONT_RESUME_VMS_WITH_EXISTING_TEMP_DISK	32
+const	PLACEMENT_OPTIONS_SAVE_VMS_WITH_LOCAL_DISK_ON_DRAIN_OVERWRITE	64
+const	PLACEMENT_OPTIONS_DONT_RESUME_AVAILABILTY_SET_VMS_WITH_EXISTING_TEMP_DISK	128
+const	PLACEMENT_OPTIONS_SAVE_AVAILABILTY_SET_VMS_WITH_LOCAL_DISK_ON_DRAIN_OVERWRITE	256
+const	PLACEMENT_OPTIONS_AVAILABILITY_SET_DOMAIN_AFFINITY	512
+const	PLACEMENT_OPTIONS_ALL	1023
+const	GRP_PLACEMENT_OPTIONS_MIN_VALUE	0
+const	GRP_PLACEMENT_OPTIONS_DEFAULT	0
+const	GRP_PLACEMENT_OPTIONS_DISABLE_AUTOBALANCING	1
+const	GRP_PLACEMENT_OPTIONS_ALL	1
+const	SrReplicatedDiskTypeNone	0
+const	SrReplicatedDiskTypeSource	1
+const	SrReplicatedDiskTypeLogSource	2
+const	SrReplicatedDiskTypeDestination	3
+const	SrReplicatedDiskTypeLogDestination	4
+const	SrReplicatedDiskTypeNotInParthership	5
+const	SrReplicatedDiskTypeLogNotInParthership	6
+const	SrReplicatedDiskTypeOther	7
+const	SrDiskReplicationEligibleNone	0
+const	SrDiskReplicationEligibleYes	1
+const	SrDiskReplicationEligibleOffline	2
+const	SrDiskReplicationEligibleNotGpt	3
+const	SrDiskReplicationEligiblePartitionLayoutMismatch	4
+const	SrDiskReplicationEligibleInsufficientFreeSpace	5
+const	SrDiskReplicationEligibleNotInSameSite	6
+const	SrDiskReplicationEligibleInSameSite	7
+const	SrDiskReplicationEligibleFileSystemNotSupported	8
+const	SrDiskReplicationEligibleAlreadyInReplication	9
+const	SrDiskReplicationEligibleSameAsSpecifiedDisk	10
+const	SrDiskReplicationEligibleOther	9999

@@ -1,0 +1,25 @@
+// featurestagingapi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/featurestagingapi.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/featurestagingapi {
+    use windows/basetsd
+    use windows/minwindef
+    use windows/winnt
+    pub set FEATURE_CHANGE_TIME = -2^31..2^31-1
+    pub set FEATURE_ENABLED_STATE = -2^31..2^31-1
+    pub set FEATURE_ERROR = record { hr ∈ winnt.HRESULT, lineNumber ∈ basetsd.UINT16, file ∈ Option(String), process ∈ Option(String), module_ ∈ Option(String), callerReturnAddressOffset ∈ basetsd.UINT32, callerModule ∈ Option(String), message ∈ Option(String), originLineNumber ∈ basetsd.UINT16, originFile ∈ Option(String), originModule ∈ Option(String), originCallerReturnAddressOffset ∈ basetsd.UINT32, originCallerModule ∈ Option(String), originName ∈ Option(String) }
+    repr FEATURE_ERROR c(hr, lineNumber, file, process, module_, callerReturnAddressOffset, callerModule, message, originLineNumber, originFile, originModule, originCallerReturnAddressOffset, originCallerModule, originName)
+    pub set FEATURE_STATE_CHANGE_SUBSCRIPTION = host "FEATURE_STATE_CHANGE_SUBSCRIPTION__*"
+    pub fn GetFeatureEnabledState(featureId ∈ basetsd.UINT32, changeTime ∈ FEATURE_CHANGE_TIME) (r ∈ FEATURE_ENABLED_STATE) { host expr call GetFeatureEnabledState lib "api-ms-win-core-featurestaging-l1-1-0" }
+    pub fn RecordFeatureUsage(featureId ∈ basetsd.UINT32, kind ∈ basetsd.UINT32, addend ∈ basetsd.UINT32, originName ∈ String) () where nulfree(originName) { host stmt call RecordFeatureUsage lib "api-ms-win-core-featurestaging-l1-1-0" }
+    pub fn RecordFeatureError(featureId ∈ basetsd.UINT32, error ∈ FEATURE_ERROR) () { host stmt call RecordFeatureError(featureId, &error) lib "api-ms-win-core-featurestaging-l1-1-0" }
+    pub fn UnsubscribeFeatureStateChangeNotification(subscription ∈ FEATURE_STATE_CHANGE_SUBSCRIPTION) () { host stmt call UnsubscribeFeatureStateChangeNotification lib "api-ms-win-core-featurestaging-l1-1-0" }
+    pub fn GetFeatureVariant(featureId ∈ basetsd.UINT32, changeTime ∈ FEATURE_CHANGE_TIME) (payloadId ∈ basetsd.UINT32, hasNotification ∈ minwindef.BOOL, r ∈ basetsd.UINT32) { host expr call GetFeatureVariant(featureId, changeTime, &payloadId, &hasNotification) lib "api-ms-win-core-featurestaging-l1-1-1" }
+    pub FEATURE_CHANGE_TIME_READ = 0
+    pub FEATURE_CHANGE_TIME_MODULE_RELOAD = 1
+    pub FEATURE_CHANGE_TIME_SESSION = 2
+    pub FEATURE_CHANGE_TIME_REBOOT = 3
+    pub FEATURE_ENABLED_STATE_DEFAULT = 0
+    pub FEATURE_ENABLED_STATE_DISABLED = 1
+    pub FEATURE_ENABLED_STATE_ENABLED = 2
+}
+// left out, a pointer whose direction the header does not say: SubscribeFeatureStateChangeNotification

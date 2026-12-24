@@ -1,0 +1,6 @@
+fn	CreateSecurityPage	dll=aclui x86=4	HPROPSHEETPAGE __declspec(dllimport) __stdcall CreateSecurityPage(_In_ LPSECURITYINFO psi)
+fn	EditSecurity	dll=aclui x86=8	BOOL __declspec(dllimport) __stdcall EditSecurity(_In_ HWND hwndOwner, _In_ LPSECURITYINFO psi)
+fn	EditSecurityAdvanced	dll=aclui x86=12	HRESULT __declspec(dllimport) __stdcall EditSecurityAdvanced(_In_ HWND hwndOwner, _In_ LPSECURITYINFO psi, _In_ SI_PAGE_TYPE uSIPage)
+type	SI_PAGE_TYPE		typedef enum _SI_PAGE_TYPE { SI_PAGE_PERM = 0, SI_PAGE_ADVPERM, SI_PAGE_AUDIT, SI_PAGE_OWNER, SI_PAGE_EFFECTIVE, SI_PAGE_TAKEOWNERSHIP, SI_PAGE_SHARE, } SI_PAGE_TYPE
+type	ISecurityInformation		typedef struct ISecurityInformation { struct ISecurityInformationVtbl *lpVtbl; } ISecurityInformation
+type	LPSECURITYINFO		typedef ISecurityInformation *LPSECURITYINFO

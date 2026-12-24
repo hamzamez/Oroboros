@@ -1,0 +1,27 @@
+fn	WdsBpParseInitialize	dll=wdsbp x86=16	DWORD __stdcall WdsBpParseInitialize(_In_reads_bytes_(uPacketLen) PVOID pPacket, _In_ ULONG uPacketLen, _Out_opt_ PBYTE pbPacketType, _Out_ HANDLE *phHandle)
+fn	WdsBpParseInitializev6	dll=wdsbp x86=16	DWORD __stdcall WdsBpParseInitializev6(_In_reads_bytes_(uPacketLen) PVOID pPacket, _In_ ULONG uPacketLen, _Out_opt_ PBYTE pbPacketType, _Out_ HANDLE *phHandle)
+fn	WdsBpInitialize	dll=wdsbp x86=8	DWORD __stdcall WdsBpInitialize(_In_ BYTE bPacketType, _Out_ HANDLE *phHandle)
+fn	WdsBpCloseHandle	dll=wdsbp x86=4	DWORD __stdcall WdsBpCloseHandle(_In_ HANDLE hHandle)
+fn	WdsBpQueryOption	dll=wdsbp x86=20	_Success_(return == 0L) DWORD __stdcall WdsBpQueryOption(_In_ HANDLE hHandle, _In_ ULONG uOption, _In_ ULONG uValueLen, _Out_writes_bytes_(uValueLen) PVOID pValue, _Out_opt_ PULONG puBytes)
+fn	WdsBpAddOption	dll=wdsbp x86=16	DWORD __stdcall WdsBpAddOption(_In_ HANDLE hHandle, _In_ ULONG uOption, _In_ ULONG uValueLen, _In_reads_bytes_(uValueLen) PVOID pValue)
+fn	WdsBpGetOptionBuffer	dll=wdsbp x86=16	_Success_(return == 0L) DWORD __stdcall WdsBpGetOptionBuffer(_In_ HANDLE hHandle, _In_ ULONG uBufferLen, _Out_writes_bytes_(uBufferLen) PVOID pBuffer, _Out_ PULONG puBytes)
+const	WDSBP_PK_TYPE_DHCP	1
+const	WDSBP_PK_TYPE_WDSNBP	2
+const	WDSBP_PK_TYPE_BCD	4
+const	WDSBP_PK_TYPE_DHCPV6	8
+const	WDSBP_OPT_TYPE_NONE	0
+const	WDSBP_OPT_TYPE_BYTE	1
+const	WDSBP_OPT_TYPE_USHORT	2
+const	WDSBP_OPT_TYPE_ULONG	3
+const	WDSBP_OPT_TYPE_WSTR	4
+const	WDSBP_OPT_TYPE_STR	5
+const	WDSBP_OPT_TYPE_IP4	6
+const	WDSBP_OPT_TYPE_IP6	7
+const	WDSBP_OPTVAL_ACTION_APPROVAL	1
+const	WDSBP_OPTVAL_ACTION_REFERRAL	3
+const	WDSBP_OPTVAL_ACTION_ABORT	5
+const	WDSBP_OPTVAL_PXE_PROMPT_OPTIN	1
+const	WDSBP_OPTVAL_PXE_PROMPT_NOPROMPT	2
+const	WDSBP_OPTVAL_PXE_PROMPT_OPTOUT	3
+const	WDSBP_OPTVAL_NBP_VER_7	1792
+const	WDSBP_OPTVAL_NBP_VER_8	2048

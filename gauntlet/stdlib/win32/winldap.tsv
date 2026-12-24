@@ -1,0 +1,454 @@
+fn	ldap_openW	dll=wldap32 x86=c	__declspec(dllimport) LDAP *__cdecl ldap_openW(_In_ const PWSTR HostName, ULONG PortNumber)
+fn	ldap_openA	dll=wldap32 x86=c	__declspec(dllimport) LDAP *__cdecl ldap_openA(_In_ const PSTR HostName, ULONG PortNumber)
+fn	ldap_initW	dll=wldap32 x86=c	__declspec(dllimport) LDAP *__cdecl ldap_initW(_In_ const PWSTR HostName, ULONG PortNumber)
+fn	ldap_initA	dll=wldap32 x86=c	__declspec(dllimport) LDAP *__cdecl ldap_initA(_In_ const PSTR HostName, ULONG PortNumber)
+fn	ldap_sslinitW	dll=wldap32 x86=c	__declspec(dllimport) LDAP *__cdecl ldap_sslinitW(_In_ PWSTR HostName, ULONG PortNumber, int secure)
+fn	ldap_sslinitA	dll=wldap32 x86=c	__declspec(dllimport) LDAP *__cdecl ldap_sslinitA(_In_ PSTR HostName, ULONG PortNumber, int secure)
+fn	ldap_connect	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_connect(LDAP *ld, struct l_timeval *timeout)
+fn	ldap_open	dll=wldap32 x86=c	__declspec(dllimport) LDAP *__cdecl ldap_open(_In_ PSTR HostName, ULONG PortNumber)
+fn	ldap_init	dll=wldap32 x86=c	__declspec(dllimport) LDAP *__cdecl ldap_init(_In_ PSTR HostName, ULONG PortNumber)
+fn	ldap_sslinit	dll=wldap32 x86=c	__declspec(dllimport) LDAP *__cdecl ldap_sslinit(_In_ PSTR HostName, ULONG PortNumber, int secure)
+fn	cldap_openW	dll=wldap32 x86=c	__declspec(dllimport) LDAP *__cdecl cldap_openW(_In_ PWSTR HostName, ULONG PortNumber)
+fn	cldap_openA	dll=wldap32 x86=c	__declspec(dllimport) LDAP *__cdecl cldap_openA(_In_ PSTR HostName, ULONG PortNumber)
+fn	cldap_open	dll=wldap32 x86=c	__declspec(dllimport) LDAP *__cdecl cldap_open(_In_ PSTR HostName, ULONG PortNumber)
+fn	ldap_unbind	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_unbind(LDAP *ld)
+fn	ldap_unbind_s	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_unbind_s(LDAP *ld)
+fn	ldap_get_option	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_get_option(LDAP *ld, int option, void *outvalue)
+fn	ldap_get_optionW	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_get_optionW(LDAP *ld, int option, void *outvalue)
+fn	ldap_set_option	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_set_option(LDAP *ld, int option, const void *invalue)
+fn	ldap_set_optionW	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_set_optionW(LDAP *ld, int option, const void *invalue)
+fn	ldap_simple_bindW	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_simple_bindW(LDAP *ld, _In_opt_ PWSTR dn, _In_opt_ PWSTR passwd)
+fn	ldap_simple_bindA	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_simple_bindA(LDAP *ld, _In_opt_ PSTR dn, _In_opt_ PSTR passwd)
+fn	ldap_simple_bind_sW	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_simple_bind_sW(LDAP *ld, _In_opt_ PWSTR dn, _In_opt_ PWSTR passwd)
+fn	ldap_simple_bind_sA	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_simple_bind_sA(LDAP *ld, _In_opt_ PSTR dn, _In_opt_ PSTR passwd)
+fn	ldap_bindW	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_bindW(LDAP *ld, _In_opt_ PWSTR dn, _In_opt_ PWCHAR cred, ULONG method)
+fn	ldap_bindA	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_bindA(LDAP *ld, _In_opt_ PSTR dn, _In_opt_ PCHAR cred, ULONG method)
+fn	ldap_bind_sW	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_bind_sW(LDAP *ld, _In_opt_ PWSTR dn, _In_opt_ PWCHAR cred, ULONG method)
+fn	ldap_bind_sA	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_bind_sA(LDAP *ld, _In_opt_ PSTR dn, _In_opt_ PCHAR cred, ULONG method)
+fn	ldap_sasl_bindA	dll=wldap32 x86=c	__declspec(dllimport) INT __cdecl ldap_sasl_bindA(LDAP *ExternalHandle, _In_ const PSTR DistName, _In_ const PSTR AuthMechanism, const BERVAL *cred, PLDAPControlA *ServerCtrls, PLDAPControlA *ClientCtrls, int *MessageNumber)
+fn	ldap_sasl_bindW	dll=wldap32 x86=c	__declspec(dllimport) INT __cdecl ldap_sasl_bindW(LDAP *ExternalHandle, _In_ const PWSTR DistName, _In_ const PWSTR AuthMechanism, const BERVAL *cred, PLDAPControlW *ServerCtrls, PLDAPControlW *ClientCtrls, int *MessageNumber)
+fn	ldap_sasl_bind_sA	dll=wldap32 x86=c	__declspec(dllimport) INT __cdecl ldap_sasl_bind_sA(LDAP *ExternalHandle, _In_ const PSTR DistName, _In_ const PSTR AuthMechanism, const BERVAL *cred, PLDAPControlA *ServerCtrls, PLDAPControlA *ClientCtrls, PBERVAL *ServerData)
+fn	ldap_sasl_bind_sW	dll=wldap32 x86=c	__declspec(dllimport) INT __cdecl ldap_sasl_bind_sW(LDAP *ExternalHandle, _In_ const PWSTR DistName, _In_ const PWSTR AuthMechanism, const BERVAL *cred, PLDAPControlW *ServerCtrls, PLDAPControlW *ClientCtrls, PBERVAL *ServerData)
+fn	ldap_simple_bind	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_simple_bind(LDAP *ld, _In_opt_ const PSTR dn, _In_opt_ const PSTR passwd)
+fn	ldap_simple_bind_s	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_simple_bind_s(LDAP *ld, _In_opt_ const PSTR dn, _In_opt_ const PSTR passwd)
+fn	ldap_bind	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_bind(LDAP *ld, _In_opt_ const PSTR dn, _In_opt_ const PCHAR cred, ULONG method)
+fn	ldap_bind_s	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_bind_s(LDAP *ld, _In_opt_ const PSTR dn, _In_opt_ const PCHAR cred, ULONG method)
+fn	ldap_searchW	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_searchW(LDAP *ld, _In_opt_ const PWSTR base, ULONG scope, _In_ const PWSTR filter, _In_ PZPWSTR attrs, ULONG attrsonly)
+fn	ldap_searchA	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_searchA(LDAP *ld, _In_opt_ const PSTR base, ULONG scope, _In_ const PSTR filter, _In_ PZPSTR attrs, ULONG attrsonly)
+fn	ldap_search_sW	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_search_sW(LDAP *ld, _In_opt_ const PWSTR base, ULONG scope, _In_ const PWSTR filter, _In_ PZPWSTR attrs, ULONG attrsonly, LDAPMessage **res)
+fn	ldap_search_sA	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_search_sA(LDAP *ld, _In_opt_ const PSTR base, ULONG scope, _In_ const PSTR filter, _In_ PZPSTR attrs, ULONG attrsonly, LDAPMessage **res)
+fn	ldap_search_stW	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_search_stW(LDAP *ld, _In_opt_ const PWSTR base, ULONG scope, _In_ const PWSTR filter, _In_ PZPWSTR attrs, ULONG attrsonly, struct l_timeval *timeout, PLDAPMessage *res)
+fn	ldap_search_stA	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_search_stA(LDAP *ld, _In_opt_ const PSTR base, ULONG scope, _In_ const PSTR filter, _In_ PZPSTR attrs, ULONG attrsonly, struct l_timeval *timeout, PLDAPMessage *res)
+fn	ldap_search_extW	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_search_extW(LDAP *ld, _In_opt_ const PWSTR base, ULONG scope, _In_ const PWSTR filter, _In_ PZPWSTR attrs, ULONG attrsonly, _In_opt_ PLDAPControlW *ServerControls, _In_opt_ PLDAPControlW *ClientControls, ULONG TimeLimit, ULONG SizeLimit, ULONG *MessageNumber)
+fn	ldap_search_extA	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_search_extA(LDAP *ld, _In_opt_ const PSTR base, ULONG scope, _In_ const PSTR filter, _In_ PZPSTR attrs, ULONG attrsonly, _In_opt_ PLDAPControlA *ServerControls, _In_opt_ PLDAPControlA *ClientControls, ULONG TimeLimit, ULONG SizeLimit, ULONG *MessageNumber)
+fn	ldap_search_ext_sW	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_search_ext_sW(LDAP *ld, _In_opt_ const PWSTR base, ULONG scope, _In_ const PWSTR filter, _In_ PZPWSTR attrs, ULONG attrsonly, _In_opt_ PLDAPControlW *ServerControls, _In_opt_ PLDAPControlW *ClientControls, struct l_timeval *timeout, ULONG SizeLimit, PLDAPMessage *res)
+fn	ldap_search_ext_sA	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_search_ext_sA(LDAP *ld, _In_opt_ const PSTR base, ULONG scope, _In_ const PSTR filter, _In_ PZPSTR attrs, ULONG attrsonly, _In_opt_ PLDAPControlA *ServerControls, _In_opt_ PLDAPControlA *ClientControls, struct l_timeval *timeout, ULONG SizeLimit, PLDAPMessage *res)
+fn	ldap_search	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_search(LDAP *ld, _In_opt_ PSTR base, ULONG scope, _In_ PSTR filter, _In_ PZPSTR attrs, ULONG attrsonly)
+fn	ldap_search_s	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_search_s(LDAP *ld, _In_opt_ PSTR base, ULONG scope, _In_ PSTR filter, _In_ PZPSTR attrs, ULONG attrsonly, PLDAPMessage *res)
+fn	ldap_search_st	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_search_st(LDAP *ld, _In_opt_ PSTR base, ULONG scope, _In_ PSTR filter, _In_ PZPSTR attrs, ULONG attrsonly, struct l_timeval *timeout, PLDAPMessage *res)
+fn	ldap_search_ext	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_search_ext(LDAP *ld, _In_opt_ PSTR base, ULONG scope, _In_ PSTR filter, _In_ PZPSTR attrs, ULONG attrsonly, _In_opt_ PLDAPControlA *ServerControls, _In_opt_ PLDAPControlA *ClientControls, ULONG TimeLimit, ULONG SizeLimit, ULONG *MessageNumber)
+fn	ldap_search_ext_s	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_search_ext_s(LDAP *ld, _In_opt_ PSTR base, ULONG scope, _In_ PSTR filter, _In_ PZPSTR attrs, ULONG attrsonly, _In_opt_ PLDAPControlA *ServerControls, _In_opt_ PLDAPControlA *ClientControls, struct l_timeval *timeout, ULONG SizeLimit, PLDAPMessage *res)
+fn	ldap_check_filterW	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_check_filterW(LDAP *ld, _In_ PWSTR SearchFilter)
+fn	ldap_check_filterA	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_check_filterA(LDAP *ld, _In_ PSTR SearchFilter)
+fn	ldap_modifyW	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_modifyW(LDAP *ld, _In_ PWSTR dn, LDAPModW *mods[])
+fn	ldap_modifyA	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_modifyA(LDAP *ld, _In_ PSTR dn, LDAPModA *mods[])
+fn	ldap_modify_sW	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_modify_sW(LDAP *ld, _In_ PWSTR dn, LDAPModW *mods[])
+fn	ldap_modify_sA	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_modify_sA(LDAP *ld, _In_ PSTR dn, LDAPModA *mods[])
+fn	ldap_modify_extW	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_modify_extW(LDAP *ld, _In_ const PWSTR dn, LDAPModW *mods[], PLDAPControlW *ServerControls, PLDAPControlW *ClientControls, ULONG *MessageNumber)
+fn	ldap_modify_extA	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_modify_extA(LDAP *ld, _In_ const PSTR dn, LDAPModA *mods[], PLDAPControlA *ServerControls, PLDAPControlA *ClientControls, ULONG *MessageNumber)
+fn	ldap_modify_ext_sW	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_modify_ext_sW(LDAP *ld, _In_ const PWSTR dn, LDAPModW *mods[], PLDAPControlW *ServerControls, PLDAPControlW *ClientControls)
+fn	ldap_modify_ext_sA	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_modify_ext_sA(LDAP *ld, _In_ const PSTR dn, LDAPModA *mods[], PLDAPControlA *ServerControls, PLDAPControlA *ClientControls)
+fn	ldap_modify	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_modify(LDAP *ld, _In_ PSTR dn, LDAPModA *mods[])
+fn	ldap_modify_s	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_modify_s(LDAP *ld, _In_ PSTR dn, LDAPModA *mods[])
+fn	ldap_modify_ext	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_modify_ext(LDAP *ld, const PSTR dn, LDAPModA *mods[], PLDAPControlA *ServerControls, PLDAPControlA *ClientControls, ULONG *MessageNumber)
+fn	ldap_modify_ext_s	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_modify_ext_s(LDAP *ld, const PSTR dn, LDAPModA *mods[], PLDAPControlA *ServerControls, PLDAPControlA *ClientControls)
+fn	ldap_modrdn2W	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_modrdn2W(LDAP *ExternalHandle, _In_ const PWSTR DistinguishedName, _In_ const PWSTR NewDistinguishedName, INT DeleteOldRdn)
+fn	ldap_modrdn2A	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_modrdn2A(LDAP *ExternalHandle, _In_ const PSTR DistinguishedName, _In_ const PSTR NewDistinguishedName, INT DeleteOldRdn)
+fn	ldap_modrdnW	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_modrdnW(LDAP *ExternalHandle, _In_ const PWSTR DistinguishedName, _In_ const PWSTR NewDistinguishedName)
+fn	ldap_modrdnA	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_modrdnA(LDAP *ExternalHandle, _In_ const PSTR DistinguishedName, _In_ const PSTR NewDistinguishedName)
+fn	ldap_modrdn2_sW	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_modrdn2_sW(LDAP *ExternalHandle, _In_ const PWSTR DistinguishedName, _In_ const PWSTR NewDistinguishedName, INT DeleteOldRdn)
+fn	ldap_modrdn2_sA	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_modrdn2_sA(LDAP *ExternalHandle, _In_ const PSTR DistinguishedName, _In_ const PSTR NewDistinguishedName, INT DeleteOldRdn)
+fn	ldap_modrdn_sW	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_modrdn_sW(LDAP *ExternalHandle, _In_ const PWSTR DistinguishedName, _In_ const PWSTR NewDistinguishedName)
+fn	ldap_modrdn_sA	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_modrdn_sA(LDAP *ExternalHandle, _In_ const PSTR DistinguishedName, _In_ const PSTR NewDistinguishedName)
+fn	ldap_modrdn2	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_modrdn2(LDAP *ExternalHandle, _In_ const PSTR DistinguishedName, _In_ const PSTR NewDistinguishedName, INT DeleteOldRdn)
+fn	ldap_modrdn	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_modrdn(LDAP *ExternalHandle, _In_ const PSTR DistinguishedName, _In_ const PSTR NewDistinguishedName)
+fn	ldap_modrdn2_s	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_modrdn2_s(LDAP *ExternalHandle, _In_ const PSTR DistinguishedName, _In_ const PSTR NewDistinguishedName, INT DeleteOldRdn)
+fn	ldap_modrdn_s	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_modrdn_s(LDAP *ExternalHandle, _In_ const PSTR DistinguishedName, _In_ const PSTR NewDistinguishedName)
+fn	ldap_rename_extW	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_rename_extW(LDAP *ld, _In_ const PWSTR dn, _In_ const PWSTR NewRDN, _In_opt_ const PWSTR NewParent, INT DeleteOldRdn, PLDAPControlW *ServerControls, PLDAPControlW *ClientControls, ULONG *MessageNumber)
+fn	ldap_rename_extA	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_rename_extA(LDAP *ld, _In_ const PSTR dn, _In_ const PSTR NewRDN, _In_opt_ const PSTR NewParent, INT DeleteOldRdn, PLDAPControlA *ServerControls, PLDAPControlA *ClientControls, ULONG *MessageNumber)
+fn	ldap_rename_ext_sW	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_rename_ext_sW(LDAP *ld, _In_ const PWSTR dn, _In_ const PWSTR NewRDN, _In_opt_ const PWSTR NewParent, INT DeleteOldRdn, PLDAPControlW *ServerControls, PLDAPControlW *ClientControls)
+fn	ldap_rename_ext_sA	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_rename_ext_sA(LDAP *ld, _In_ const PSTR dn, _In_ const PSTR NewRDN, _In_opt_ const PSTR NewParent, INT DeleteOldRdn, PLDAPControlA *ServerControls, PLDAPControlA *ClientControls)
+fn	ldap_rename_ext	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_rename_ext(LDAP *ld, const PSTR dn, const PSTR NewRDN, const PSTR NewParent, INT DeleteOldRdn, PLDAPControlA *ServerControls, PLDAPControlA *ClientControls, ULONG *MessageNumber)
+fn	ldap_rename_ext_s	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_rename_ext_s(LDAP *ld, const PSTR dn, const PSTR NewRDN, const PSTR NewParent, INT DeleteOldRdn, PLDAPControlA *ServerControls, PLDAPControlA *ClientControls)
+fn	ldap_addW	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_addW(LDAP *ld, _In_ PWSTR dn, LDAPModW *attrs[])
+fn	ldap_addA	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_addA(LDAP *ld, _In_ PSTR dn, LDAPModA *attrs[])
+fn	ldap_add_sW	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_add_sW(LDAP *ld, _In_ PWSTR dn, LDAPModW *attrs[])
+fn	ldap_add_sA	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_add_sA(LDAP *ld, _In_ PSTR dn, LDAPModA *attrs[])
+fn	ldap_add_extW	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_add_extW(LDAP *ld, _In_ const PWSTR dn, LDAPModW *attrs[], PLDAPControlW *ServerControls, PLDAPControlW *ClientControls, ULONG *MessageNumber)
+fn	ldap_add_extA	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_add_extA(LDAP *ld, _In_ const PSTR dn, LDAPModA *attrs[], PLDAPControlA *ServerControls, PLDAPControlA *ClientControls, ULONG *MessageNumber)
+fn	ldap_add_ext_sW	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_add_ext_sW(LDAP *ld, _In_ const PWSTR dn, LDAPModW *attrs[], PLDAPControlW *ServerControls, PLDAPControlW *ClientControls)
+fn	ldap_add_ext_sA	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_add_ext_sA(LDAP *ld, _In_ const PSTR dn, LDAPModA *attrs[], PLDAPControlA *ServerControls, PLDAPControlA *ClientControls)
+fn	ldap_add	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_add(LDAP *ld, _In_ PSTR dn, LDAPModA *attrs[])
+fn	ldap_add_s	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_add_s(LDAP *ld, _In_ PSTR dn, LDAPModA *attrs[])
+fn	ldap_add_ext	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_add_ext(LDAP *ld, const PSTR dn, LDAPModA *attrs[], PLDAPControlA *ServerControls, PLDAPControlA *ClientControls, ULONG *MessageNumber)
+fn	ldap_add_ext_s	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_add_ext_s(LDAP *ld, const PSTR dn, LDAPModA *attrs[], PLDAPControlA *ServerControls, PLDAPControlA *ClientControls)
+fn	ldap_compareW	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_compareW(LDAP *ld, _In_ const PWSTR dn, _In_ const PWSTR attr, _In_ PWSTR value)
+fn	ldap_compareA	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_compareA(LDAP *ld, _In_ const PSTR dn, _In_ const PSTR attr, _In_ PSTR value)
+fn	ldap_compare_sW	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_compare_sW(LDAP *ld, _In_ const PWSTR dn, _In_ const PWSTR attr, _In_ PWSTR value)
+fn	ldap_compare_sA	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_compare_sA(LDAP *ld, _In_ const PSTR dn, _In_ const PSTR attr, _In_ PSTR value)
+fn	ldap_compare	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_compare(LDAP *ld, _In_ const PSTR dn, _In_ const PSTR attr, _In_ PSTR value)
+fn	ldap_compare_s	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_compare_s(LDAP *ld, _In_ const PSTR dn, _In_ const PSTR attr, _In_ PSTR value)
+fn	ldap_compare_extW	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_compare_extW(LDAP *ld, _In_ const PWSTR dn, _In_ const PWSTR Attr, _In_opt_ const PWSTR Value, _In_opt_ struct berval *Data, PLDAPControlW *ServerControls, PLDAPControlW *ClientControls, ULONG *MessageNumber)
+fn	ldap_compare_extA	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_compare_extA(LDAP *ld, _In_ const PSTR dn, _In_ const PSTR Attr, _In_opt_ const PSTR Value, _In_opt_ struct berval *Data, PLDAPControlA *ServerControls, PLDAPControlA *ClientControls, ULONG *MessageNumber)
+fn	ldap_compare_ext_sW	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_compare_ext_sW(LDAP *ld, _In_ const PWSTR dn, _In_ const PWSTR Attr, _In_opt_ const PWSTR Value, _In_opt_ struct berval *Data, PLDAPControlW *ServerControls, PLDAPControlW *ClientControls)
+fn	ldap_compare_ext_sA	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_compare_ext_sA(LDAP *ld, _In_ const PSTR dn, _In_ const PSTR Attr, _In_opt_ const PSTR Value, _In_opt_ struct berval *Data, PLDAPControlA *ServerControls, PLDAPControlA *ClientControls)
+fn	ldap_compare_ext	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_compare_ext(LDAP *ld, const PSTR dn, const PSTR Attr, const PSTR Value, struct berval *Data, PLDAPControlA *ServerControls, PLDAPControlA *ClientControls, ULONG *MessageNumber)
+fn	ldap_compare_ext_s	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_compare_ext_s(LDAP *ld, const PSTR dn, const PSTR Attr, const PSTR Value, struct berval *Data, PLDAPControlA *ServerControls, PLDAPControlA *ClientControls)
+fn	ldap_deleteW	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_deleteW(LDAP *ld, _In_ const PWSTR dn)
+fn	ldap_deleteA	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_deleteA(LDAP *ld, _In_ const PSTR dn)
+fn	ldap_delete_sW	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_delete_sW(LDAP *ld, _In_ const PWSTR dn)
+fn	ldap_delete_sA	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_delete_sA(LDAP *ld, _In_ const PSTR dn)
+fn	ldap_delete_extW	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_delete_extW(LDAP *ld, _In_ const PWSTR dn, PLDAPControlW *ServerControls, PLDAPControlW *ClientControls, ULONG *MessageNumber)
+fn	ldap_delete_extA	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_delete_extA(LDAP *ld, _In_ const PSTR dn, PLDAPControlA *ServerControls, PLDAPControlA *ClientControls, ULONG *MessageNumber)
+fn	ldap_delete_ext_sW	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_delete_ext_sW(LDAP *ld, _In_ const PWSTR dn, PLDAPControlW *ServerControls, PLDAPControlW *ClientControls)
+fn	ldap_delete_ext_sA	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_delete_ext_sA(LDAP *ld, _In_ const PSTR dn, PLDAPControlA *ServerControls, PLDAPControlA *ClientControls)
+fn	ldap_delete	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_delete(LDAP *ld, _In_ PSTR dn)
+fn	ldap_delete_s	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_delete_s(LDAP *ld, _In_ PSTR dn)
+fn	ldap_delete_ext	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_delete_ext(LDAP *ld, const PSTR dn, PLDAPControlA *ServerControls, PLDAPControlA *ClientControls, ULONG *MessageNumber)
+fn	ldap_delete_ext_s	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_delete_ext_s(LDAP *ld, const PSTR dn, PLDAPControlA *ServerControls, PLDAPControlA *ClientControls)
+fn	ldap_abandon	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_abandon(LDAP *ld, ULONG msgid)
+fn	ldap_result	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_result(LDAP *ld, ULONG msgid, ULONG all, _In_opt_ PLDAP_TIMEVAL timeout, PLDAPMessage *res)
+fn	ldap_msgfree	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_msgfree(LDAPMessage *res)
+fn	ldap_result2error	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_result2error(LDAP *ld, LDAPMessage *res, ULONG freeit)
+fn	ldap_parse_resultW	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_parse_resultW(LDAP *Connection, LDAPMessage *ResultMessage, ULONG *ReturnCode, PWSTR *MatchedDNs, PWSTR *ErrorMessage, PZPWSTR *Referrals, PLDAPControlW **ServerControls, BOOLEAN Freeit)
+fn	ldap_parse_resultA	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_parse_resultA(LDAP *Connection, LDAPMessage *ResultMessage, ULONG *ReturnCode, PSTR *MatchedDNs, PSTR *ErrorMessage, PZPSTR *Referrals, PLDAPControlA **ServerControls, BOOLEAN Freeit)
+fn	ldap_parse_extended_resultA	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_parse_extended_resultA(LDAP *Connection, LDAPMessage *ResultMessage, PSTR *ResultOID, struct berval **ResultData, BOOLEAN Freeit)
+fn	ldap_parse_extended_resultW	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_parse_extended_resultW(LDAP *Connection, LDAPMessage *ResultMessage, PWSTR *ResultOID, struct berval **ResultData, BOOLEAN Freeit)
+fn	ldap_controls_freeA	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_controls_freeA(LDAPControlA **Controls)
+fn	ldap_control_freeA	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_control_freeA(LDAPControlA *Controls)
+fn	ldap_controls_freeW	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_controls_freeW(LDAPControlW **Control)
+fn	ldap_control_freeW	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_control_freeW(LDAPControlW *Control)
+fn	ldap_free_controlsW	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_free_controlsW(LDAPControlW **Controls)
+fn	ldap_free_controlsA	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_free_controlsA(LDAPControlA **Controls)
+fn	ldap_parse_result	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_parse_result(LDAP *Connection, LDAPMessage *ResultMessage, ULONG *ReturnCode, PSTR *MatchedDNs, PSTR *ErrorMessage, PSTR **Referrals, PLDAPControlA **ServerControls, BOOLEAN Freeit)
+fn	ldap_controls_free	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_controls_free(LDAPControlA **Controls)
+fn	ldap_control_free	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_control_free(LDAPControlA *Control)
+fn	ldap_free_controls	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_free_controls(LDAPControlA **Controls)
+fn	ldap_err2stringW	dll=wldap32 x86=c	__declspec(dllimport) PWCHAR __cdecl ldap_err2stringW(ULONG err)
+fn	ldap_err2stringA	dll=wldap32 x86=c	__declspec(dllimport) PCHAR __cdecl ldap_err2stringA(ULONG err)
+fn	ldap_err2string	dll=wldap32 x86=c	__declspec(dllimport) PCHAR __cdecl ldap_err2string(ULONG err)
+fn	ldap_perror	dll=wldap32 x86=c	__declspec(dllimport) void __cdecl ldap_perror(LDAP *ld, _In_ const PCHAR msg)
+fn	ldap_first_entry	dll=wldap32 x86=c	__declspec(dllimport) LDAPMessage *__cdecl ldap_first_entry(LDAP *ld, LDAPMessage *res)
+fn	ldap_next_entry	dll=wldap32 x86=c	__declspec(dllimport) LDAPMessage *__cdecl ldap_next_entry(LDAP *ld, LDAPMessage *entry)
+fn	ldap_count_entries	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_count_entries(LDAP *ld, LDAPMessage *res)
+fn	ldap_first_attributeW	dll=wldap32 x86=c	__declspec(dllimport) PWCHAR __cdecl ldap_first_attributeW(LDAP *ld, LDAPMessage *entry, BerElement **ptr)
+fn	ldap_first_attributeA	dll=wldap32 x86=c	__declspec(dllimport) PCHAR __cdecl ldap_first_attributeA(LDAP *ld, LDAPMessage *entry, BerElement **ptr)
+fn	ldap_first_attribute	dll=wldap32 x86=c	__declspec(dllimport) PCHAR __cdecl ldap_first_attribute(LDAP *ld, LDAPMessage *entry, BerElement **ptr)
+fn	ldap_next_attributeW	dll=wldap32 x86=c	__declspec(dllimport) PWCHAR __cdecl ldap_next_attributeW(LDAP *ld, LDAPMessage *entry, BerElement *ptr)
+fn	ldap_next_attributeA	dll=wldap32 x86=c	__declspec(dllimport) PCHAR __cdecl ldap_next_attributeA(LDAP *ld, LDAPMessage *entry, BerElement *ptr)
+fn	ldap_next_attribute	dll=wldap32 x86=c	__declspec(dllimport) PCHAR __cdecl ldap_next_attribute(LDAP *ld, LDAPMessage *entry, BerElement *ptr)
+fn	ldap_get_valuesW	dll=wldap32 x86=c	__declspec(dllimport) _Ret_maybenull_ PWCHAR *__cdecl ldap_get_valuesW(LDAP *ld, LDAPMessage *entry, _In_ const PWSTR attr)
+fn	ldap_get_valuesA	dll=wldap32 x86=c	__declspec(dllimport) _Ret_maybenull_ PCHAR *__cdecl ldap_get_valuesA(LDAP *ld, LDAPMessage *entry, _In_ const PSTR attr)
+fn	ldap_get_values	dll=wldap32 x86=c	__declspec(dllimport) _Ret_maybenull_ PCHAR *__cdecl ldap_get_values(LDAP *ld, LDAPMessage *entry, _In_ const PSTR attr)
+fn	ldap_get_values_lenW	dll=wldap32 x86=c	__declspec(dllimport) struct berval **__cdecl ldap_get_values_lenW(LDAP *ExternalHandle, LDAPMessage *Message, _In_ const PWSTR attr)
+fn	ldap_get_values_lenA	dll=wldap32 x86=c	__declspec(dllimport) struct berval **__cdecl ldap_get_values_lenA(LDAP *ExternalHandle, LDAPMessage *Message, _In_ const PSTR attr)
+fn	ldap_get_values_len	dll=wldap32 x86=c	__declspec(dllimport) struct berval **__cdecl ldap_get_values_len(LDAP *ExternalHandle, LDAPMessage *Message, _In_ const PSTR attr)
+fn	ldap_count_valuesW	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_count_valuesW(_In_opt_z_ PWCHAR *vals)
+fn	ldap_count_valuesA	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_count_valuesA(_In_opt_z_ PCHAR *vals)
+fn	ldap_count_values	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_count_values(_In_opt_z_ PCHAR *vals)
+fn	ldap_count_values_len	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_count_values_len(struct berval **vals)
+fn	ldap_value_freeW	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_value_freeW(_In_opt_z_ PWCHAR *vals)
+fn	ldap_value_freeA	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_value_freeA(_In_opt_z_ PCHAR *vals)
+fn	ldap_value_free	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_value_free(_In_opt_z_ PCHAR *vals)
+fn	ldap_value_free_len	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_value_free_len(struct berval **vals)
+fn	ldap_get_dnW	dll=wldap32 x86=c	__declspec(dllimport) PWCHAR __cdecl ldap_get_dnW(LDAP *ld, LDAPMessage *entry)
+fn	ldap_get_dnA	dll=wldap32 x86=c	__declspec(dllimport) PCHAR __cdecl ldap_get_dnA(LDAP *ld, LDAPMessage *entry)
+fn	ldap_get_dn	dll=wldap32 x86=c	__declspec(dllimport) PCHAR __cdecl ldap_get_dn(LDAP *ld, LDAPMessage *entry)
+fn	ldap_explode_dnW	dll=wldap32 x86=c	__declspec(dllimport) PWCHAR *__cdecl ldap_explode_dnW(_In_ const PWSTR dn, ULONG notypes)
+fn	ldap_explode_dnA	dll=wldap32 x86=c	__declspec(dllimport) PCHAR *__cdecl ldap_explode_dnA(_In_ const PSTR dn, ULONG notypes)
+fn	ldap_explode_dn	dll=wldap32 x86=c	__declspec(dllimport) PCHAR *__cdecl ldap_explode_dn(_In_ const PSTR dn, ULONG notypes)
+fn	ldap_dn2ufnW	dll=wldap32 x86=c	__declspec(dllimport) PWCHAR __cdecl ldap_dn2ufnW(_In_ const PWSTR dn)
+fn	ldap_dn2ufnA	dll=wldap32 x86=c	__declspec(dllimport) PCHAR __cdecl ldap_dn2ufnA(_In_ const PSTR dn)
+fn	ldap_dn2ufn	dll=wldap32 x86=c	__declspec(dllimport) PCHAR __cdecl ldap_dn2ufn(_In_ const PSTR dn)
+fn	ldap_memfreeW	dll=wldap32 x86=c	__declspec(dllimport) void __cdecl ldap_memfreeW(_In_ PWCHAR Block)
+fn	ldap_memfreeA	dll=wldap32 x86=c	__declspec(dllimport) void __cdecl ldap_memfreeA(_In_ PCHAR Block)
+fn	ber_bvfree	dll=wldap32 x86=c	__declspec(dllimport) void __cdecl ber_bvfree(struct berval *bv)
+fn	ldap_memfree	dll=wldap32 x86=c	__declspec(dllimport) void __cdecl ldap_memfree(_In_ PCHAR Block)
+fn	ldap_ufn2dnW	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_ufn2dnW(_In_ const PWSTR ufn, PWSTR *pDn)
+fn	ldap_ufn2dnA	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_ufn2dnA(_In_ const PSTR ufn, PSTR *pDn)
+fn	ldap_ufn2dn	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_ufn2dn(_In_ const PSTR ufn, PSTR *pDn)
+fn	ldap_startup	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_startup(PLDAP_VERSION_INFO version, HANDLE *Instance)
+fn	ldap_cleanup	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_cleanup(HANDLE hInstance)
+fn	ldap_escape_filter_elementW	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_escape_filter_elementW(_In_reads_bytes_(sourceLength) PCHAR sourceFilterElement, ULONG sourceLength, _Out_writes_bytes_opt_(destLength) PWCHAR destFilterElement, ULONG destLength)
+fn	ldap_escape_filter_elementA	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_escape_filter_elementA(_In_reads_bytes_(sourceLength) PCHAR sourceFilterElement, ULONG sourceLength, _Out_writes_bytes_opt_(destLength) PCHAR destFilterElement, ULONG destLength)
+fn	ldap_escape_filter_element	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_escape_filter_element(_In_reads_bytes_(sourceLength) PCHAR sourceFilterElement, ULONG sourceLength, _Out_writes_bytes_opt_(destLength) PCHAR destFilterElement, ULONG destLength)
+fn	ldap_set_dbg_flags	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_set_dbg_flags(ULONG NewFlags)
+fn	ldap_set_dbg_routine	dll=wldap32 x86=c	__declspec(dllimport) void __cdecl ldap_set_dbg_routine(DBGPRINT DebugPrintRoutine)
+fn	LdapUTF8ToUnicode	dll=wldap32 x86=c	__declspec(dllimport) int __cdecl LdapUTF8ToUnicode(_In_reads_(cchSrc) LPCSTR lpSrcStr, int cchSrc, _Out_writes_(cchDest) LPWSTR lpDestStr, int cchDest)
+fn	LdapUnicodeToUTF8	dll=wldap32 x86=c	__declspec(dllimport) int __cdecl LdapUnicodeToUTF8(_In_reads_(cchSrc) LPCWSTR lpSrcStr, int cchSrc, _Out_writes_(cchDest) LPSTR lpDestStr, int cchDest)
+fn	ldap_create_sort_controlA	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_create_sort_controlA(PLDAP ExternalHandle, PLDAPSortKeyA *SortKeys, UCHAR IsCritical, PLDAPControlA *Control)
+fn	ldap_create_sort_controlW	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_create_sort_controlW(PLDAP ExternalHandle, PLDAPSortKeyW *SortKeys, UCHAR IsCritical, PLDAPControlW *Control)
+fn	ldap_parse_sort_controlA	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_parse_sort_controlA(PLDAP ExternalHandle, PLDAPControlA *Control, ULONG *Result, PCHAR *Attribute)
+fn	ldap_parse_sort_controlW	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_parse_sort_controlW(PLDAP ExternalHandle, PLDAPControlW *Control, ULONG *Result, PWCHAR *Attribute)
+fn	ldap_create_sort_control	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_create_sort_control(PLDAP ExternalHandle, PLDAPSortKeyA *SortKeys, UCHAR IsCritical, PLDAPControlA *Control)
+fn	ldap_parse_sort_control	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_parse_sort_control(PLDAP ExternalHandle, PLDAPControlA *Control, ULONG *Result, PCHAR *Attribute)
+fn	ldap_encode_sort_controlW	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_encode_sort_controlW(PLDAP ExternalHandle, PLDAPSortKeyW *SortKeys, PLDAPControlW Control, BOOLEAN Criticality)
+fn	ldap_encode_sort_controlA	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_encode_sort_controlA(PLDAP ExternalHandle, PLDAPSortKeyA *SortKeys, PLDAPControlA Control, BOOLEAN Criticality)
+fn	ldap_create_page_controlW	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_create_page_controlW(PLDAP ExternalHandle, ULONG PageSize, struct berval *Cookie, UCHAR IsCritical, PLDAPControlW *Control)
+fn	ldap_create_page_controlA	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_create_page_controlA(PLDAP ExternalHandle, ULONG PageSize, struct berval *Cookie, UCHAR IsCritical, PLDAPControlA *Control)
+fn	ldap_parse_page_controlW	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_parse_page_controlW(PLDAP ExternalHandle, PLDAPControlW *ServerControls, ULONG *TotalCount, struct berval **Cookie)
+fn	ldap_parse_page_controlA	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_parse_page_controlA(PLDAP ExternalHandle, PLDAPControlA *ServerControls, ULONG *TotalCount, struct berval **Cookie)
+fn	ldap_create_page_control	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_create_page_control(PLDAP ExternalHandle, ULONG PageSize, struct berval *Cookie, UCHAR IsCritical, PLDAPControlA *Control)
+fn	ldap_parse_page_control	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_parse_page_control(PLDAP ExternalHandle, PLDAPControlA *ServerControls, ULONG *TotalCount, struct berval **Cookie)
+fn	ldap_search_init_pageW	dll=wldap32 x86=c	__declspec(dllimport) PLDAPSearch __cdecl ldap_search_init_pageW(PLDAP ExternalHandle, _In_ const PWSTR DistinguishedName, ULONG ScopeOfSearch, _In_ const PWSTR SearchFilter, _In_ PZPWSTR AttributeList, ULONG AttributesOnly, PLDAPControlW *ServerControls, PLDAPControlW *ClientControls, ULONG PageTimeLimit, ULONG TotalSizeLimit, PLDAPSortKeyW *SortKeys)
+fn	ldap_search_init_pageA	dll=wldap32 x86=c	__declspec(dllimport) PLDAPSearch __cdecl ldap_search_init_pageA(PLDAP ExternalHandle, _In_ const PSTR DistinguishedName, ULONG ScopeOfSearch, _In_ const PSTR SearchFilter, _In_ PZPSTR AttributeList, ULONG AttributesOnly, PLDAPControlA *ServerControls, PLDAPControlA *ClientControls, ULONG PageTimeLimit, ULONG TotalSizeLimit, PLDAPSortKeyA *SortKeys)
+fn	ldap_search_init_page	dll=wldap32 x86=c	__declspec(dllimport) PLDAPSearch __cdecl ldap_search_init_page(PLDAP ExternalHandle, const PSTR DistinguishedName, ULONG ScopeOfSearch, const PSTR SearchFilter, PZPSTR AttributeList, ULONG AttributesOnly, PLDAPControlA *ServerControls, PLDAPControlA *ClientControls, ULONG PageTimeLimit, ULONG TotalSizeLimit, PLDAPSortKeyA *SortKeys)
+fn	ldap_get_next_page	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_get_next_page(PLDAP ExternalHandle, PLDAPSearch SearchHandle, ULONG PageSize, ULONG *MessageNumber)
+fn	ldap_get_next_page_s	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_get_next_page_s(PLDAP ExternalHandle, PLDAPSearch SearchHandle, struct l_timeval *timeout, ULONG PageSize, ULONG *TotalCount, LDAPMessage **Results)
+fn	ldap_get_paged_count	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_get_paged_count(PLDAP ExternalHandle, PLDAPSearch SearchBlock, ULONG *TotalCount, PLDAPMessage Results)
+fn	ldap_search_abandon_page	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_search_abandon_page(PLDAP ExternalHandle, PLDAPSearch SearchBlock)
+fn	ldap_create_vlv_controlW	dll=wldap32 x86=c	__declspec(dllimport) INT __cdecl ldap_create_vlv_controlW(PLDAP ExternalHandle, PLDAPVLVInfo VlvInfo, UCHAR IsCritical, PLDAPControlW *Control)
+fn	ldap_create_vlv_controlA	dll=wldap32 x86=c	__declspec(dllimport) INT __cdecl ldap_create_vlv_controlA(PLDAP ExternalHandle, PLDAPVLVInfo VlvInfo, UCHAR IsCritical, PLDAPControlA *Control)
+fn	ldap_parse_vlv_controlW	dll=wldap32 x86=c	__declspec(dllimport) INT __cdecl ldap_parse_vlv_controlW(PLDAP ExternalHandle, PLDAPControlW *Control, PULONG TargetPos, PULONG ListCount, PBERVAL *Context, PINT ErrCode)
+fn	ldap_parse_vlv_controlA	dll=wldap32 x86=c	__declspec(dllimport) INT __cdecl ldap_parse_vlv_controlA(PLDAP ExternalHandle, PLDAPControlA *Control, PULONG TargetPos, PULONG ListCount, PBERVAL *Context, PINT ErrCode)
+fn	ldap_start_tls_sW	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_start_tls_sW(PLDAP ExternalHandle, PULONG ServerReturnValue, LDAPMessage **result, PLDAPControlW *ServerControls, PLDAPControlW *ClientControls)
+fn	ldap_start_tls_sA	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_start_tls_sA(PLDAP ExternalHandle, PULONG ServerReturnValue, LDAPMessage **result, PLDAPControlA *ServerControls, PLDAPControlA *ClientControls)
+fn	ldap_stop_tls_s	dll=wldap32 x86=c	__declspec(dllimport) BOOLEAN __cdecl ldap_stop_tls_s(PLDAP ExternalHandle)
+fn	ldap_first_reference	dll=wldap32 x86=c	__declspec(dllimport) LDAPMessage *__cdecl ldap_first_reference(LDAP *ld, LDAPMessage *res)
+fn	ldap_next_reference	dll=wldap32 x86=c	__declspec(dllimport) LDAPMessage *__cdecl ldap_next_reference(LDAP *ld, LDAPMessage *entry)
+fn	ldap_count_references	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_count_references(LDAP *ld, LDAPMessage *res)
+fn	ldap_parse_referenceW	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_parse_referenceW(LDAP *Connection, LDAPMessage *ResultMessage, PWCHAR **Referrals)
+fn	ldap_parse_referenceA	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_parse_referenceA(LDAP *Connection, LDAPMessage *ResultMessage, PCHAR **Referrals)
+fn	ldap_parse_reference	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_parse_reference(LDAP *Connection, LDAPMessage *ResultMessage, PCHAR **Referrals)
+fn	ldap_extended_operationW	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_extended_operationW(LDAP *ld, _In_ const PWSTR Oid, struct berval *Data, PLDAPControlW *ServerControls, PLDAPControlW *ClientControls, ULONG *MessageNumber)
+fn	ldap_extended_operationA	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_extended_operationA(LDAP *ld, _In_ const PSTR Oid, struct berval *Data, PLDAPControlA *ServerControls, PLDAPControlA *ClientControls, ULONG *MessageNumber)
+fn	ldap_extended_operation_sA	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_extended_operation_sA(LDAP *ExternalHandle, _In_ PSTR Oid, struct berval *Data, PLDAPControlA *ServerControls, PLDAPControlA *ClientControls, PCHAR *ReturnedOid, struct berval **ReturnedData)
+fn	ldap_extended_operation_sW	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_extended_operation_sW(LDAP *ExternalHandle, _In_ PWSTR Oid, struct berval *Data, PLDAPControlW *ServerControls, PLDAPControlW *ClientControls, PWCHAR *ReturnedOid, struct berval **ReturnedData)
+fn	ldap_extended_operation	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_extended_operation(LDAP *ld, const PSTR Oid, struct berval *Data, PLDAPControlA *ServerControls, PLDAPControlA *ClientControls, ULONG *MessageNumber)
+fn	ldap_close_extended_op	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl ldap_close_extended_op(LDAP *ld, ULONG MessageNumber)
+fn	LdapGetLastError	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl LdapGetLastError(void)
+fn	LdapMapErrorToWin32	dll=wldap32 x86=c	__declspec(dllimport) ULONG __cdecl LdapMapErrorToWin32(ULONG LdapError)
+fn	ldap_conn_from_msg	dll=wldap32 x86=c	__declspec(dllimport) LDAP *__cdecl ldap_conn_from_msg(LDAP *PrimaryConn, LDAPMessage *res)
+type	LDAP,PLDAP	pack=0/4	typedef struct ldap { struct { UINT_PTR sb_sd; UCHAR Reserved1[(10 *sizeof(ULONG)) + 1]; ULONG_PTR sb_naddr; UCHAR Reserved2[(6 *sizeof(ULONG))]; } ld_sb; PCHAR ld_host; ULONG ld_version; UCHAR ld_lberoptions; ULONG ld_deref; ULONG ld_timelimit; ULONG ld_sizelimit; ULONG ld_errno; PCHAR ld_matched; PCHAR ld_error; ULONG ld_msgid; UCHAR Reserved3[(6 *sizeof(ULONG)) + 1]; ULONG ld_cldaptries; ULONG ld_cldaptimeout; ULONG ld_refhoplimit; ULONG ld_options; ULONG ld_anonymousmaxvalrange; } LDAP, *PLDAP
+type	LDAP_TIMEVAL,PLDAP_TIMEVAL	pack=0/4	typedef struct l_timeval { LONG tv_sec; LONG tv_usec; } LDAP_TIMEVAL, *PLDAP_TIMEVAL
+type	LDAP_BERVAL,PLDAP_BERVAL,BERVAL,PBERVAL,BerValue	pack=0/4	typedef struct berval { ULONG bv_len; PCHAR bv_val; } LDAP_BERVAL, *PLDAP_BERVAL, BERVAL, *PBERVAL, BerValue
+type	LDAPMessage,PLDAPMessage	pack=0/4	typedef struct ldapmsg { ULONG lm_msgid; ULONG lm_msgtype; PVOID lm_ber; struct ldapmsg *lm_chain; struct ldapmsg *lm_next; ULONG lm_time; PLDAP Connection; PVOID Request; ULONG lm_returncode; USHORT lm_referral; BOOLEAN lm_chased; BOOLEAN lm_eom; BOOLEAN ConnectionReferenced; } LDAPMessage, *PLDAPMessage
+type	LDAPControlA,PLDAPControlA	pack=0/4	typedef struct ldapcontrolA { PCHAR ldctl_oid; struct berval ldctl_value; BOOLEAN ldctl_iscritical; } LDAPControlA, *PLDAPControlA
+type	LDAPControlW,PLDAPControlW	pack=0/4	typedef struct ldapcontrolW { PWCHAR ldctl_oid; struct berval ldctl_value; BOOLEAN ldctl_iscritical; } LDAPControlW, *PLDAPControlW
+type	LDAPModW,PLDAPModW	pack=0/4	typedef struct ldapmodW { ULONG mod_op; PWCHAR mod_type; union { PWCHAR *modv_strvals; struct berval **modv_bvals; } mod_vals; } LDAPModW, *PLDAPModW
+type	LDAPModA,PLDAPModA	pack=0/4	typedef struct ldapmodA { ULONG mod_op; PCHAR mod_type; union { PCHAR *modv_strvals; struct berval **modv_bvals; } mod_vals; } LDAPModA, *PLDAPModA
+type	BerElement		typedef struct berelement { PCHAR opaque; } BerElement
+type	LDAP_VERSION_INFO,PLDAP_VERSION_INFO		typedef struct ldap_version_info { ULONG lv_size; ULONG lv_major; ULONG lv_minor; } LDAP_VERSION_INFO, *PLDAP_VERSION_INFO
+type	DBGPRINT		typedef ULONG(_cdecl *DBGPRINT)(PCCH Format, ...)
+type	LDAPSearch,PLDAPSearch		typedef struct ldapsearch LDAPSearch, *PLDAPSearch
+type	LDAPSortKeyW,PLDAPSortKeyW		typedef struct ldapsortkeyW { PWCHAR sk_attrtype; PWCHAR sk_matchruleoid; BOOLEAN sk_reverseorder; } LDAPSortKeyW, *PLDAPSortKeyW
+type	LDAPSortKeyA,PLDAPSortKeyA		typedef struct ldapsortkeyA { PCHAR sk_attrtype; PCHAR sk_matchruleoid; BOOLEAN sk_reverseorder; } LDAPSortKeyA, *PLDAPSortKeyA
+type	LDAPVLVInfo,PLDAPVLVInfo		typedef struct ldapvlvinfo { int ldvlv_version; ULONG ldvlv_before_count; ULONG ldvlv_after_count; ULONG ldvlv_offset; ULONG ldvlv_count; PBERVAL ldvlv_attrvalue; PBERVAL ldvlv_context; void *ldvlv_extradata; } LDAPVLVInfo, *PLDAPVLVInfo
+const	LDAP_UNICODE	0
+const	LDAP_PORT	389
+const	LDAP_SSL_PORT	636
+const	LDAP_GC_PORT	3268
+const	LDAP_SSL_GC_PORT	3269
+const	LDAP_VERSION1	1
+const	LDAP_VERSION2	2
+const	LDAP_VERSION3	3
+const	LDAP_VERSION	2
+const	LDAP_BIND_CMD	96
+const	LDAP_UNBIND_CMD	66
+const	LDAP_SEARCH_CMD	99
+const	LDAP_MODIFY_CMD	102
+const	LDAP_ADD_CMD	104
+const	LDAP_DELETE_CMD	74
+const	LDAP_MODRDN_CMD	108
+const	LDAP_COMPARE_CMD	110
+const	LDAP_ABANDON_CMD	80
+const	LDAP_SESSION_CMD	113
+const	LDAP_EXTENDED_CMD	119
+const	LDAP_RES_BIND	97
+const	LDAP_RES_SEARCH_ENTRY	100
+const	LDAP_RES_SEARCH_RESULT	101
+const	LDAP_RES_MODIFY	103
+const	LDAP_RES_ADD	105
+const	LDAP_RES_DELETE	107
+const	LDAP_RES_MODRDN	109
+const	LDAP_RES_COMPARE	111
+const	LDAP_RES_SESSION	114
+const	LDAP_RES_REFERRAL	115
+const	LDAP_RES_EXTENDED	120
+const	LDAP_RES_ANY	-1
+const	LDAP_INVALID_CMD	255
+const	LDAP_INVALID_RES	255
+const	LDAP_AUTH_SIMPLE	128
+const	LDAP_AUTH_SASL	131
+const	LDAP_AUTH_OTHERKIND	134
+const	LDAP_AUTH_SICILY	646
+const	LDAP_AUTH_MSN	2182
+const	LDAP_AUTH_NTLM	4230
+const	LDAP_AUTH_DPA	8326
+const	LDAP_AUTH_NEGOTIATE	1158
+const	LDAP_AUTH_SSPI	1158
+const	LDAP_AUTH_DIGEST	16518
+const	LDAP_AUTH_EXTERNAL	166
+const	LDAP_FILTER_AND	160
+const	LDAP_FILTER_OR	161
+const	LDAP_FILTER_NOT	162
+const	LDAP_FILTER_EQUALITY	163
+const	LDAP_FILTER_SUBSTRINGS	164
+const	LDAP_FILTER_GE	165
+const	LDAP_FILTER_LE	166
+const	LDAP_FILTER_PRESENT	135
+const	LDAP_FILTER_APPROX	168
+const	LDAP_FILTER_EXTENSIBLE	169
+const	LDAP_SUBSTRING_INITIAL	128
+const	LDAP_SUBSTRING_ANY	129
+const	LDAP_SUBSTRING_FINAL	130
+const	LDAP_DEREF_NEVER	0
+const	LDAP_DEREF_SEARCHING	1
+const	LDAP_DEREF_FINDING	2
+const	LDAP_DEREF_ALWAYS	3
+const	LDAP_NO_LIMIT	0
+const	LDAP_OPT_DNS	1
+const	LDAP_OPT_CHASE_REFERRALS	2
+const	LDAP_OPT_RETURN_REFS	4
+const	LDAP_MOD_ADD	0
+const	LDAP_MOD_DELETE	1
+const	LDAP_MOD_REPLACE	2
+const	LDAP_MOD_BVALUES	128
+const	LDAP_OPT_API_INFO	0
+const	LDAP_OPT_DESC	1
+const	LDAP_OPT_DEREF	2
+const	LDAP_OPT_SIZELIMIT	3
+const	LDAP_OPT_TIMELIMIT	4
+const	LDAP_OPT_THREAD_FN_PTRS	5
+const	LDAP_OPT_REBIND_FN	6
+const	LDAP_OPT_REBIND_ARG	7
+const	LDAP_OPT_REFERRALS	8
+const	LDAP_OPT_RESTART	9
+const	LDAP_OPT_SSL	10
+const	LDAP_OPT_IO_FN_PTRS	11
+const	LDAP_OPT_CACHE_FN_PTRS	13
+const	LDAP_OPT_CACHE_STRATEGY	14
+const	LDAP_OPT_CACHE_ENABLE	15
+const	LDAP_OPT_REFERRAL_HOP_LIMIT	16
+const	LDAP_OPT_PROTOCOL_VERSION	17
+const	LDAP_OPT_VERSION	17
+const	LDAP_OPT_API_FEATURE_INFO	21
+const	LDAP_OPT_HOST_NAME	48
+const	LDAP_OPT_ERROR_NUMBER	49
+const	LDAP_OPT_ERROR_STRING	50
+const	LDAP_OPT_SERVER_ERROR	51
+const	LDAP_OPT_SERVER_EXT_ERROR	52
+const	LDAP_OPT_HOST_REACHABLE	62
+const	LDAP_OPT_PING_KEEP_ALIVE	54
+const	LDAP_OPT_PING_WAIT_TIME	55
+const	LDAP_OPT_PING_LIMIT	56
+const	LDAP_OPT_DNSDOMAIN_NAME	59
+const	LDAP_OPT_GETDSNAME_FLAGS	61
+const	LDAP_OPT_PROMPT_CREDENTIALS	63
+const	LDAP_OPT_AUTO_RECONNECT	145
+const	LDAP_OPT_SSPI_FLAGS	146
+const	LDAP_OPT_SSL_INFO	147
+const	LDAP_OPT_TLS	10
+const	LDAP_OPT_TLS_INFO	147
+const	LDAP_OPT_SIGN	149
+const	LDAP_OPT_ENCRYPT	150
+const	LDAP_OPT_SASL_METHOD	151
+const	LDAP_OPT_AREC_EXCLUSIVE	152
+const	LDAP_OPT_SECURITY_CONTEXT	153
+const	LDAP_OPT_ROOTDSE_CACHE	154
+const	LDAP_OPT_TCP_KEEPALIVE	64
+const	LDAP_OPT_FAST_CONCURRENT_BIND	65
+const	LDAP_OPT_SEND_TIMEOUT	66
+const	LDAP_OPT_SCH_FLAGS	67
+const	LDAP_OPT_SOCKET_BIND_ADDRESSES	68
+const	LDAP_OPT_CLDAP_TIMEOUT	69
+const	LDAP_OPT_CLDAP_TRIES	70
+const	LDAP_OPT_ANONYMOUS_MAX_VAL_RANGE	71
+const	LDAP_CHASE_SUBORDINATE_REFERRALS	32
+const	LDAP_CHASE_EXTERNAL_REFERRALS	64
+const	LDAP_SCOPE_BASE	0
+const	LDAP_SCOPE_ONELEVEL	1
+const	LDAP_SCOPE_SUBTREE	2
+const	LDAP_MSG_ONE	0
+const	LDAP_MSG_ALL	1
+const	LDAP_MSG_RECEIVED	2
+const	LBER_USE_DER	1
+const	LBER_USE_INDEFINITE_LEN	2
+const	LBER_TRANSLATE_STRINGS	4
+const	LAPI_MAJOR_VER1	1
+const	LAPI_MINOR_VER1	1
+const	LDAP_API_INFO_VERSION	1
+const	LDAP_API_VERSION	2004
+const	LDAP_VERSION_MIN	2
+const	LDAP_VERSION_MAX	3
+const	LDAP_VENDOR_VERSION	510
+const	LDAP_FEATURE_INFO_VERSION	1
+const	LDAP_API_FEATURE_VIRTUAL_LIST_VIEW	1001
+const	LDAP_VLVINFO_VERSION	1
+const	LDAP_OPT_REFERRAL_CALLBACK	112
+const	LDAP_OPT_CLIENT_CERTIFICATE	128
+const	LDAP_OPT_SERVER_CERTIFICATE	129
+const	LDAP_OPT_REF_DEREF_CONN_PER_MSG	148
+const	LDAP_SUCCESS	0
+const	LDAP_OPERATIONS_ERROR	1
+const	LDAP_PROTOCOL_ERROR	2
+const	LDAP_TIMELIMIT_EXCEEDED	3
+const	LDAP_SIZELIMIT_EXCEEDED	4
+const	LDAP_COMPARE_FALSE	5
+const	LDAP_COMPARE_TRUE	6
+const	LDAP_AUTH_METHOD_NOT_SUPPORTED	7
+const	LDAP_STRONG_AUTH_REQUIRED	8
+const	LDAP_REFERRAL_V2	9
+const	LDAP_PARTIAL_RESULTS	9
+const	LDAP_REFERRAL	10
+const	LDAP_ADMIN_LIMIT_EXCEEDED	11
+const	LDAP_UNAVAILABLE_CRIT_EXTENSION	12
+const	LDAP_CONFIDENTIALITY_REQUIRED	13
+const	LDAP_SASL_BIND_IN_PROGRESS	14
+const	LDAP_NO_SUCH_ATTRIBUTE	16
+const	LDAP_UNDEFINED_TYPE	17
+const	LDAP_INAPPROPRIATE_MATCHING	18
+const	LDAP_CONSTRAINT_VIOLATION	19
+const	LDAP_ATTRIBUTE_OR_VALUE_EXISTS	20
+const	LDAP_INVALID_SYNTAX	21
+const	LDAP_NO_SUCH_OBJECT	32
+const	LDAP_ALIAS_PROBLEM	33
+const	LDAP_INVALID_DN_SYNTAX	34
+const	LDAP_IS_LEAF	35
+const	LDAP_ALIAS_DEREF_PROBLEM	36
+const	LDAP_INAPPROPRIATE_AUTH	48
+const	LDAP_INVALID_CREDENTIALS	49
+const	LDAP_INSUFFICIENT_RIGHTS	50
+const	LDAP_BUSY	51
+const	LDAP_UNAVAILABLE	52
+const	LDAP_UNWILLING_TO_PERFORM	53
+const	LDAP_LOOP_DETECT	54
+const	LDAP_SORT_CONTROL_MISSING	60
+const	LDAP_OFFSET_RANGE_ERROR	61
+const	LDAP_NAMING_VIOLATION	64
+const	LDAP_OBJECT_CLASS_VIOLATION	65
+const	LDAP_NOT_ALLOWED_ON_NONLEAF	66
+const	LDAP_NOT_ALLOWED_ON_RDN	67
+const	LDAP_ALREADY_EXISTS	68
+const	LDAP_NO_OBJECT_CLASS_MODS	69
+const	LDAP_RESULTS_TOO_LARGE	70
+const	LDAP_AFFECTS_MULTIPLE_DSAS	71
+const	LDAP_VIRTUAL_LIST_VIEW_ERROR	76
+const	LDAP_OTHER	80
+const	LDAP_SERVER_DOWN	81
+const	LDAP_LOCAL_ERROR	82
+const	LDAP_ENCODING_ERROR	83
+const	LDAP_DECODING_ERROR	84
+const	LDAP_TIMEOUT	85
+const	LDAP_AUTH_UNKNOWN	86
+const	LDAP_FILTER_ERROR	87
+const	LDAP_USER_CANCELLED	88
+const	LDAP_PARAM_ERROR	89
+const	LDAP_NO_MEMORY	90
+const	LDAP_CONNECT_ERROR	91
+const	LDAP_NOT_SUPPORTED	92
+const	LDAP_NO_RESULTS_RETURNED	94
+const	LDAP_CONTROL_NOT_FOUND	93
+const	LDAP_MORE_RESULTS_TO_RETURN	95
+const	LDAP_CLIENT_LOOP	96
+const	LDAP_REFERRAL_LIMIT_EXCEEDED	97

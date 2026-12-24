@@ -1,0 +1,97 @@
+fn	SHChangeNotifyRegisterThread	dll=shell32 x86=4	extern void __stdcall SHChangeNotifyRegisterThread(SCNRT_STATUS status)
+fn	PathQualify	dll=shell32 x86=4	extern __declspec(dllimport) void __stdcall PathQualify(_Inout_ PWSTR psz)
+fn	PathIsSlowA	dll=shell32 x86=8	extern __declspec(dllimport) BOOL __stdcall PathIsSlowA(_In_ LPCSTR pszFile, DWORD dwAttr)
+fn	PathIsSlowW	dll=shell32 x86=8	extern __declspec(dllimport) BOOL __stdcall PathIsSlowW(_In_ LPCWSTR pszFile, DWORD dwAttr)
+fn	SHCreatePropSheetExtArray	dll=shell32 x86=12	__declspec(dllimport) HPSXA __stdcall SHCreatePropSheetExtArray(_In_ HKEY hKey, _In_opt_ PCWSTR pszSubKey, UINT max_iface)
+fn	SHOpenPropSheetW	dll=shell32 x86=28	extern __declspec(dllimport) BOOL __stdcall SHOpenPropSheetW(_In_opt_ LPCWSTR pszCaption, _In_reads_opt_(ckeys) HKEY ahkeys[], UINT ckeys, _In_opt_ const CLSID *pclsidDefault, _In_ IDataObject *pdtobj, _In_opt_ IShellBrowser *psb, _In_opt_ LPCWSTR pStartPage)
+fn	SoftwareUpdateMessageBox	dll=shdocvw x86=16	extern __declspec(dllimport) DWORD __stdcall SoftwareUpdateMessageBox(_In_opt_ HWND hWnd, _In_ PCWSTR pszDistUnit, DWORD dwFlags, _Out_opt_ LPSOFTDISTINFO psdi)
+fn	SHMultiFileProperties	dll=shell32 x86=8	extern __declspec(dllimport) HRESULT __stdcall SHMultiFileProperties(_In_ IDataObject *pdtobj, DWORD dwFlags)
+fn	SHCreateQueryCancelAutoPlayMoniker	dll=shell32 x86=4	extern __declspec(dllimport) HRESULT __stdcall SHCreateQueryCancelAutoPlayMoniker(IMoniker **ppmoniker)
+fn	ImportPrivacySettings	dll=shdocvw x86=12	extern __declspec(dllimport) BOOL __stdcall ImportPrivacySettings(_In_ PCWSTR pszFilename, _Inout_ BOOL *pfParsePrivacyPreferences, _Inout_ BOOL *pfParsePerSiteRules)
+fn	DoPrivacyDlg	dll=shdocvw x86=16	extern __declspec(dllimport) HRESULT __stdcall DoPrivacyDlg(_In_opt_ HWND hwndOwner, _In_ PCWSTR pszUrl, _In_ IEnumPrivacyRecords *pPrivacyEnum, BOOL fReportAllSites)
+type	IEnumPrivacyRecords		typedef struct IEnumPrivacyRecords IEnumPrivacyRecords
+const	FCIDM_TOOLBAR	40960
+const	FCIDM_STATUS	40961
+const	IDC_OFFLINE_HAND	103
+const	IDC_PANTOOL_HAND_OPEN	104
+const	IDC_PANTOOL_HAND_CLOSED	105
+const	PANE_NONE	4294967295
+const	PANE_ZONE	1
+const	PANE_OFFLINE	2
+const	PANE_PRINTER	3
+const	PANE_SSL	4
+const	PANE_NAVIGATION	5
+const	PANE_PROGRESS	6
+const	PANE_PRIVACY	7
+const	DWFRF_NORMAL	0
+const	DWFRF_DELETECONFIGDATA	1
+const	DWFAF_HIDDEN	1
+const	DWFAF_GROUP1	2
+const	DWFAF_GROUP2	4
+const	DWFAF_AUTOHIDE	16
+const	ISFB_MASK_STATE	1
+const	ISFB_MASK_BKCOLOR	2
+const	ISFB_MASK_VIEWMODE	4
+const	ISFB_MASK_SHELLFOLDER	8
+const	ISFB_MASK_IDLIST	16
+const	ISFB_MASK_COLORS	32
+const	ISFB_STATE_DEFAULT	0
+const	ISFB_STATE_DEBOSSED	1
+const	ISFB_STATE_ALLOWRENAME	2
+const	ISFB_STATE_NOSHOWTEXT	4
+const	ISFB_STATE_CHANNELBAR	16
+const	ISFB_STATE_QLINKSMODE	32
+const	ISFB_STATE_FULLOPEN	64
+const	ISFB_STATE_NONAMESORT	128
+const	ISFB_STATE_BTNMINSIZE	256
+const	ISFBVIEWMODE_SMALLICONS	1
+const	ISFBVIEWMODE_LARGEICONS	2
+const	DBC_GS_IDEAL	0
+const	DBC_GS_SIZEDOWN	1
+const	DBC_HIDE	0
+const	DBC_SHOW	1
+const	DBC_SHOWOBSCURE	2
+const	SSM_CLEAR	0
+const	SSM_SET	1
+const	SSM_REFRESH	2
+const	SSM_UPDATE	4
+const	SCHEME_DISPLAY	1
+const	SCHEME_EDIT	2
+const	SCHEME_LOCAL	4
+const	SCHEME_GLOBAL	8
+const	SCHEME_REFRESH	16
+const	SCHEME_UPDATE	32
+const	SCHEME_DONOTUSE	64
+const	SCHEME_CREATE	128
+const	GADOF_DIRTY	1
+const	SHCDF_UPDATEITEM	1
+const	OPENPROPS_NONE	0
+const	OPENPROPS_INHIBITPIF	32768
+const	GETPROPS_NONE	0
+const	SETPROPS_NONE	0
+const	CLOSEPROPS_NONE	0
+const	CLOSEPROPS_DISCARD	1
+const	TBIF_APPEND	0
+const	TBIF_PREPEND	1
+const	TBIF_REPLACE	2
+const	TBIF_DEFAULT	0
+const	TBIF_INTERNETBAR	65536
+const	TBIF_STANDARDTOOLBAR	131072
+const	TBIF_NOTOOLBAR	196608
+const	SFVM_REARRANGE	1
+const	SFVM_ADDOBJECT	3
+const	SFVM_REMOVEOBJECT	6
+const	SFVM_UPDATEOBJECT	7
+const	SFVM_GETSELECTEDOBJECTS	9
+const	SFVM_SETITEMPOS	14
+const	SFVM_SETCLIPBOARD	16
+const	SFVM_SETPOINTS	23
+const	SFBID_PIDLCHANGED	0
+const	DBCID_EMPTY	0
+const	DBCID_ONDRAG	1
+const	DBCID_CLSIDOFBAR	2
+const	DBCID_RESIZE	3
+const	DBCID_GETBAR	4
+const	DBCID_UPDATESIZE	5
+const	BMICON_LARGE	0
+const	BMICON_SMALL	1

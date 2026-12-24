@@ -1,0 +1,245 @@
+fn	MFStartup	dll=mfplat x86=8	extern HRESULT __stdcall MFStartup(ULONG Version, DWORD dwFlags)
+fn	MFShutdown	dll=mfplat x86=0	extern HRESULT __stdcall MFShutdown()
+fn	MFLockPlatform	dll=mfplat x86=0	extern HRESULT __stdcall MFLockPlatform()
+fn	MFUnlockPlatform	dll=mfplat x86=0	extern HRESULT __stdcall MFUnlockPlatform()
+fn	MFPutWorkItem	dll=mfplat x86=12	extern HRESULT __stdcall MFPutWorkItem(DWORD dwQueue, IMFAsyncCallback *pCallback, IUnknown *pState)
+fn	MFPutWorkItem2	dll=mfplat x86=16	extern HRESULT __stdcall MFPutWorkItem2(DWORD dwQueue, LONG Priority, _In_ IMFAsyncCallback *pCallback, _In_opt_ IUnknown *pState)
+fn	MFPutWorkItemEx	dll=mfplat x86=8	extern HRESULT __stdcall MFPutWorkItemEx(DWORD dwQueue, IMFAsyncResult *pResult)
+fn	MFPutWorkItemEx2	dll=mfplat x86=12	extern HRESULT __stdcall MFPutWorkItemEx2(DWORD dwQueue, LONG Priority, _In_ IMFAsyncResult *pResult)
+fn	MFPutWaitingWorkItem	dll=mfplat x86=16	extern HRESULT __stdcall MFPutWaitingWorkItem(HANDLE hEvent, LONG Priority, _In_ IMFAsyncResult *pResult, _Out_opt_ MFWORKITEM_KEY *pKey)
+fn	MFAllocateSerialWorkQueue	dll=mfplat x86=8	extern HRESULT __stdcall MFAllocateSerialWorkQueue(_In_ DWORD dwWorkQueue, _Out_ DWORD *pdwWorkQueue)
+fn	MFScheduleWorkItemEx	dll=mfplat x86=16	extern HRESULT __stdcall MFScheduleWorkItemEx(IMFAsyncResult *pResult, INT64 Timeout, _Out_opt_ MFWORKITEM_KEY *pKey)
+fn	MFScheduleWorkItem	dll=mfplat x86=20	extern HRESULT __stdcall MFScheduleWorkItem(IMFAsyncCallback *pCallback, IUnknown *pState, INT64 Timeout, _Out_opt_ MFWORKITEM_KEY *pKey)
+fn	MFCancelWorkItem	dll=mfplat x86=8	extern HRESULT __stdcall MFCancelWorkItem(MFWORKITEM_KEY Key)
+fn	MFGetTimerPeriodicity	dll=mfplat x86=4	extern HRESULT __stdcall MFGetTimerPeriodicity(_Out_ DWORD *Periodicity)
+fn	MFAddPeriodicCallback	dll=mfplat x86=12	extern HRESULT __stdcall MFAddPeriodicCallback(MFPERIODICCALLBACK Callback, IUnknown *pContext, _Out_opt_ DWORD *pdwKey)
+fn	MFRemovePeriodicCallback	dll=mfplat x86=4	extern HRESULT __stdcall MFRemovePeriodicCallback(DWORD dwKey)
+fn	MFAllocateWorkQueueEx	dll=mfplat x86=8	extern HRESULT __stdcall MFAllocateWorkQueueEx(_In_ MFASYNC_WORKQUEUE_TYPE WorkQueueType, _Out_ DWORD *pdwWorkQueue)
+fn	MFAllocateWorkQueue	dll=mfplat x86=4	extern HRESULT __stdcall MFAllocateWorkQueue(_Out_ DWORD *pdwWorkQueue)
+fn	MFLockWorkQueue	dll=mfplat x86=4	extern HRESULT __stdcall MFLockWorkQueue(_In_ DWORD dwWorkQueue)
+fn	MFUnlockWorkQueue	dll=mfplat x86=4	extern HRESULT __stdcall MFUnlockWorkQueue(_In_ DWORD dwWorkQueue)
+fn	MFBeginRegisterWorkQueueWithMMCSS	dll=mfplat x86=20	extern HRESULT __stdcall MFBeginRegisterWorkQueueWithMMCSS(DWORD dwWorkQueueId, _In_ LPCWSTR wszClass, DWORD dwTaskId, _In_ IMFAsyncCallback *pDoneCallback, _In_ IUnknown *pDoneState)
+fn	MFBeginRegisterWorkQueueWithMMCSSEx	dll=mfplat x86=24	extern HRESULT __stdcall MFBeginRegisterWorkQueueWithMMCSSEx(DWORD dwWorkQueueId, _In_ LPCWSTR wszClass, DWORD dwTaskId, LONG lPriority, _In_ IMFAsyncCallback *pDoneCallback, _In_ IUnknown *pDoneState)
+fn	MFEndRegisterWorkQueueWithMMCSS	dll=mfplat x86=8	extern HRESULT __stdcall MFEndRegisterWorkQueueWithMMCSS(_In_ IMFAsyncResult *pResult, _Out_ DWORD *pdwTaskId)
+fn	MFBeginUnregisterWorkQueueWithMMCSS	dll=mfplat x86=12	extern HRESULT __stdcall MFBeginUnregisterWorkQueueWithMMCSS(DWORD dwWorkQueueId, _In_ IMFAsyncCallback *pDoneCallback, _In_ IUnknown *pDoneState)
+fn	MFEndUnregisterWorkQueueWithMMCSS	dll=mfplat x86=4	extern HRESULT __stdcall MFEndUnregisterWorkQueueWithMMCSS(_In_ IMFAsyncResult *pResult)
+fn	MFGetWorkQueueMMCSSClass	dll=mfplat x86=12	extern HRESULT __stdcall MFGetWorkQueueMMCSSClass(DWORD dwWorkQueueId, _Out_writes_to_opt_(*pcchClass, *pcchClass) LPWSTR pwszClass, _Inout_ DWORD *pcchClass)
+fn	MFGetWorkQueueMMCSSTaskId	dll=mfplat x86=8	extern HRESULT __stdcall MFGetWorkQueueMMCSSTaskId(DWORD dwWorkQueueId, _Out_ LPDWORD pdwTaskId)
+fn	MFRegisterPlatformWithMMCSS	dll=mfplat x86=12	extern HRESULT __stdcall MFRegisterPlatformWithMMCSS(_In_ PCWSTR wszClass, _Inout_ DWORD *pdwTaskId, _In_ LONG lPriority)
+fn	MFUnregisterPlatformFromMMCSS	dll=mfplat x86=0	extern HRESULT __stdcall MFUnregisterPlatformFromMMCSS()
+fn	MFLockSharedWorkQueue	dll=mfplat x86=16	extern HRESULT __stdcall MFLockSharedWorkQueue(_In_ PCWSTR wszClass, _In_ LONG BasePriority, _Inout_ DWORD *pdwTaskId, _Out_ DWORD *pID)
+fn	MFGetWorkQueueMMCSSPriority	dll=mfplat x86=8	extern HRESULT __stdcall MFGetWorkQueueMMCSSPriority(DWORD dwWorkQueueId, _Out_ LONG *lPriority)
+fn	MFCreateAsyncResult	dll=mfplat x86=16	extern HRESULT __stdcall MFCreateAsyncResult(IUnknown *punkObject, IMFAsyncCallback *pCallback, IUnknown *punkState, _Out_ IMFAsyncResult **ppAsyncResult)
+fn	MFInvokeCallback	dll=mfplat x86=4	extern HRESULT __stdcall MFInvokeCallback(IMFAsyncResult *pAsyncResult)
+fn	MFCreateFile	dll=mfplat x86=20	extern HRESULT __stdcall MFCreateFile(MF_FILE_ACCESSMODE AccessMode, MF_FILE_OPENMODE OpenMode, MF_FILE_FLAGS fFlags, LPCWSTR pwszFileURL, _Out_ IMFByteStream **ppIByteStream)
+fn	MFCreateTempFile	dll=mfplat x86=16	extern HRESULT __stdcall MFCreateTempFile(MF_FILE_ACCESSMODE AccessMode, MF_FILE_OPENMODE OpenMode, MF_FILE_FLAGS fFlags, _Out_ IMFByteStream **ppIByteStream)
+fn	MFBeginCreateFile	dll=mfplat x86=28	extern HRESULT __stdcall MFBeginCreateFile(MF_FILE_ACCESSMODE AccessMode, MF_FILE_OPENMODE OpenMode, MF_FILE_FLAGS fFlags, LPCWSTR pwszFilePath, IMFAsyncCallback *pCallback, IUnknown *pState, _Out_ IUnknown **ppCancelCookie)
+fn	MFEndCreateFile	dll=mfplat x86=8	extern HRESULT __stdcall MFEndCreateFile(IMFAsyncResult *pResult, _Out_ IMFByteStream **ppFile)
+fn	MFCancelCreateFile	dll=mfplat x86=4	extern HRESULT __stdcall MFCancelCreateFile(IUnknown *pCancelCookie)
+fn	MFCreateMemoryBuffer	dll=mfplat x86=8	extern HRESULT __stdcall MFCreateMemoryBuffer(_In_ DWORD cbMaxLength, _Out_ IMFMediaBuffer **ppBuffer)
+fn	MFCreateMediaBufferWrapper	dll=mfplat x86=16	extern HRESULT __stdcall MFCreateMediaBufferWrapper(_In_ IMFMediaBuffer *pBuffer, _In_ DWORD cbOffset, _In_ DWORD dwLength, _Out_ IMFMediaBuffer **ppBuffer)
+fn	MFCreateLegacyMediaBufferOnMFMediaBuffer	dll=mfplat x86=16	extern HRESULT __stdcall MFCreateLegacyMediaBufferOnMFMediaBuffer(_In_opt_ IMFSample *pSample, _In_ IMFMediaBuffer *pMFMediaBuffer, _In_ DWORD cbOffset, IMediaBuffer **ppMediaBuffer)
+fn	MFMapDX9FormatToDXGIFormat	dll=mfplat x86=4	extern DXGI_FORMAT __stdcall MFMapDX9FormatToDXGIFormat(_In_ DWORD dx9)
+fn	MFMapDXGIFormatToDX9Format	dll=mfplat x86=4	extern DWORD __stdcall MFMapDXGIFormatToDX9Format(_In_ DXGI_FORMAT dx11)
+fn	MFLockDXGIDeviceManager	dll=mfplat x86=8	extern HRESULT __stdcall MFLockDXGIDeviceManager(_Out_opt_ UINT *pResetToken, IMFDXGIDeviceManager **ppManager)
+fn	MFUnlockDXGIDeviceManager	dll=mfplat x86=0	extern HRESULT __stdcall MFUnlockDXGIDeviceManager()
+fn	MFCreateDXSurfaceBuffer	dll=mfplat x86=16	extern HRESULT __stdcall MFCreateDXSurfaceBuffer(_In_ const IID *const riid, _In_ IUnknown *punkSurface, _In_ BOOL fBottomUpWhenLinear, IMFMediaBuffer **ppBuffer)
+fn	MFCreateWICBitmapBuffer	dll=mfplat x86=12	extern HRESULT __stdcall MFCreateWICBitmapBuffer(_In_ const IID *const riid, _In_ IUnknown *punkSurface, IMFMediaBuffer **ppBuffer)
+fn	MFCreateDXGISurfaceBuffer	dll=mfplat x86=20	extern HRESULT __stdcall MFCreateDXGISurfaceBuffer(_In_ const IID *const riid, _In_ IUnknown *punkSurface, _In_ UINT uSubresourceIndex, _In_ BOOL fBottomUpWhenLinear, IMFMediaBuffer **ppBuffer)
+fn	MFCreateDXGICrossAdapterBuffer	dll=mfplat x86=20	extern HRESULT __stdcall MFCreateDXGICrossAdapterBuffer(_In_ const IID *const riid, _In_ IUnknown *punkDevice, _In_ IMFMediaType *pMediaType, _In_ UINT uSubresource, IMFMediaBuffer **ppBuffer)
+fn	MFCreateVideoSampleAllocatorEx	dll=mfplat x86=8	extern HRESULT __stdcall MFCreateVideoSampleAllocatorEx(_In_ const IID *const riid, void **ppSampleAllocator)
+fn	MFCreateDXGIDeviceManager	dll=mfplat x86=8	extern HRESULT __stdcall MFCreateDXGIDeviceManager(_Out_ UINT *resetToken, IMFDXGIDeviceManager **ppDeviceManager)
+fn	MFGetDXGIDeviceManageMode	dll=mfplat x86=8	extern HRESULT __stdcall MFGetDXGIDeviceManageMode(_In_ IUnknown *pDeviceManager, _Out_ MF_DXGI_DEVICE_MANAGER_MODE *mode)
+fn	MFCreateAlignedMemoryBuffer	dll=mfplat x86=12	extern HRESULT __stdcall MFCreateAlignedMemoryBuffer(_In_ DWORD cbMaxLength, _In_ DWORD cbAligment, _Out_ IMFMediaBuffer **ppBuffer)
+fn	MFCreateMediaEvent	dll=mfplat x86=20	extern HRESULT __stdcall MFCreateMediaEvent(_In_ MediaEventType met, _In_ const GUID *const guidExtendedType, _In_ HRESULT hrStatus, _In_opt_ const PROPVARIANT *pvValue, _Out_ IMFMediaEvent **ppEvent)
+fn	MFCreateEventQueue	dll=mfplat x86=4	extern HRESULT __stdcall MFCreateEventQueue(_Out_ IMFMediaEventQueue **ppMediaEventQueue)
+fn	MFCreateSample	dll=mfplat x86=4	extern HRESULT __stdcall MFCreateSample(_Out_ IMFSample **ppIMFSample)
+fn	MFCreateAttributes	dll=mfplat x86=8	extern HRESULT __stdcall MFCreateAttributes(_Out_ IMFAttributes **ppMFAttributes, _In_ UINT32 cInitialSize)
+fn	MFInitAttributesFromBlob	dll=mfplat x86=12	extern HRESULT __stdcall MFInitAttributesFromBlob(_In_ IMFAttributes *pAttributes, _In_reads_bytes_(cbBufSize) const UINT8 *pBuf, _In_ UINT cbBufSize)
+fn	MFGetAttributesAsBlobSize	dll=mfplat x86=8	extern HRESULT __stdcall MFGetAttributesAsBlobSize(_In_ IMFAttributes *pAttributes, _Out_ UINT32 *pcbBufSize)
+fn	MFGetAttributesAsBlob	dll=mfplat x86=12	extern HRESULT __stdcall MFGetAttributesAsBlob(_In_ IMFAttributes *pAttributes, _Out_writes_bytes_(cbBufSize) UINT8 *pBuf, _In_ UINT cbBufSize)
+fn	MFTRegister	dll=mfplat x86=60	extern HRESULT __stdcall MFTRegister(_In_ CLSID clsidMFT, _In_ GUID guidCategory, _In_ LPWSTR pszName, _In_ UINT32 Flags, _In_ UINT32 cInputTypes, _In_reads_opt_(cInputTypes) MFT_REGISTER_TYPE_INFO *pInputTypes, _In_ UINT32 cOutputTypes, _In_reads_opt_(cOutputTypes) MFT_REGISTER_TYPE_INFO *pOutputTypes, _In_opt_ IMFAttributes *pAttributes)
+fn	MFTUnregister	dll=mfplat x86=16	extern HRESULT __stdcall MFTUnregister(_In_ CLSID clsidMFT)
+fn	MFTRegisterLocal	dll=mfplat x86=32	extern HRESULT __stdcall MFTRegisterLocal(_In_ IClassFactory *pClassFactory, _In_ const GUID *const guidCategory, _In_ LPCWSTR pszName, _In_ UINT32 Flags, _In_ UINT32 cInputTypes, _In_reads_opt_(cInputTypes) const MFT_REGISTER_TYPE_INFO *pInputTypes, _In_ UINT32 cOutputTypes, _In_reads_opt_(cOutputTypes) const MFT_REGISTER_TYPE_INFO *pOutputTypes)
+fn	MFTUnregisterLocal	dll=mfplat x86=4	extern HRESULT __stdcall MFTUnregisterLocal(_In_opt_ IClassFactory *pClassFactory)
+fn	MFTRegisterLocalByCLSID	dll=mfplat x86=32	extern HRESULT __stdcall MFTRegisterLocalByCLSID(_In_ const IID *const clisdMFT, _In_ const GUID *const guidCategory, _In_ LPCWSTR pszName, _In_ UINT32 Flags, _In_ UINT32 cInputTypes, _In_reads_opt_(cInputTypes) const MFT_REGISTER_TYPE_INFO *pInputTypes, _In_ UINT32 cOutputTypes, _In_reads_opt_(cOutputTypes) const MFT_REGISTER_TYPE_INFO *pOutputTypes)
+fn	MFTUnregisterLocalByCLSID	dll=mfplat x86=16	extern HRESULT __stdcall MFTUnregisterLocalByCLSID(_In_ CLSID clsidMFT)
+fn	MFTEnum	dll=mfplat x86=40	extern HRESULT __stdcall MFTEnum(_In_ GUID guidCategory, _In_ UINT32 Flags, _In_opt_ MFT_REGISTER_TYPE_INFO *pInputType, _In_opt_ MFT_REGISTER_TYPE_INFO *pOutputType, _In_opt_ IMFAttributes *pAttributes, CLSID **ppclsidMFT, _Out_ UINT32 *pcMFTs)
+fn	MFTEnumEx	dll=mfplat x86=36	extern HRESULT __stdcall MFTEnumEx(_In_ GUID guidCategory, _In_ UINT32 Flags, _In_opt_ const MFT_REGISTER_TYPE_INFO *pInputType, _In_opt_ const MFT_REGISTER_TYPE_INFO *pOutputType, IMFActivate ***pppMFTActivate, _Out_ UINT32 *pnumMFTActivate)
+fn	MFTEnum2	dll=mfplat x86=40	extern HRESULT __stdcall MFTEnum2(_In_ GUID guidCategory, _In_ UINT32 Flags, _In_opt_ const MFT_REGISTER_TYPE_INFO *pInputType, _In_opt_ const MFT_REGISTER_TYPE_INFO *pOutputType, _In_opt_ IMFAttributes *pAttributes, IMFActivate ***pppMFTActivate, _Out_ UINT32 *pnumMFTActivate)
+fn	MFTGetInfo	dll=mfplat x86=40	extern HRESULT __stdcall MFTGetInfo(_In_ CLSID clsidMFT, _Out_opt_ LPWSTR *pszName, MFT_REGISTER_TYPE_INFO **ppInputTypes, _Out_opt_ UINT32 *pcInputTypes, MFT_REGISTER_TYPE_INFO **ppOutputTypes, _Out_opt_ UINT32 *pcOutputTypes, IMFAttributes **ppAttributes)
+fn	MFGetPluginControl	dll=mfplat x86=4	extern HRESULT __stdcall MFGetPluginControl(_Out_ IMFPluginControl **ppPluginControl)
+fn	MFGetMFTMerit	dll=mfplat x86=16	extern HRESULT __stdcall MFGetMFTMerit(_Inout_ IUnknown *pMFT, _In_ UINT32 cbVerifier, _In_reads_bytes_(cbVerifier) const BYTE *verifier, _Out_ DWORD *merit)
+fn	MFRegisterLocalSchemeHandler	dll=mfplat x86=8	extern HRESULT __stdcall MFRegisterLocalSchemeHandler(_In_ PCWSTR szScheme, _In_ IMFActivate *pActivate)
+fn	MFRegisterLocalByteStreamHandler	dll=mfplat x86=12	extern HRESULT __stdcall MFRegisterLocalByteStreamHandler(_In_ PCWSTR szFileExtension, _In_ PCWSTR szMimeType, _In_ IMFActivate *pActivate)
+fn	MFCreateMFByteStreamWrapper	dll=mfplat x86=8	extern HRESULT __stdcall MFCreateMFByteStreamWrapper(_In_ IMFByteStream *pStream, _Out_ IMFByteStream **ppStreamWrapper)
+fn	MFCreateMediaExtensionActivate	dll=mfplat x86=16	extern HRESULT __stdcall MFCreateMediaExtensionActivate(_In_ PCWSTR szActivatableClassId, _In_opt_ IUnknown *pConfiguration, _In_ const IID *const riid, LPVOID *ppvObject)
+fn	MFCreateMuxStreamAttributes	dll=mfplat x86=8	extern HRESULT __stdcall MFCreateMuxStreamAttributes(_In_ IMFCollection *pAttributesToMux, IMFAttributes **ppMuxAttribs)
+fn	MFCreateMuxStreamMediaType	dll=mfplat x86=8	extern HRESULT __stdcall MFCreateMuxStreamMediaType(_In_ IMFCollection *pMediaTypesToMux, IMFMediaType **ppMuxMediaType)
+fn	MFCreateMuxStreamSample	dll=mfplat x86=8	extern HRESULT __stdcall MFCreateMuxStreamSample(_In_ IMFCollection *pSamplesToMux, IMFSample **ppMuxSample)
+fn	MFValidateMediaTypeSize	dll=mfplat x86=24	extern HRESULT __stdcall MFValidateMediaTypeSize(_In_ GUID FormatType, _In_reads_bytes_opt_(cbSize) UINT8 *pBlock, _In_ UINT32 cbSize)
+fn	MFCreateMediaType	dll=mfplat x86=4	extern HRESULT __stdcall MFCreateMediaType(IMFMediaType **ppMFType)
+fn	MFCreateMFVideoFormatFromMFMediaType	dll=mfplat x86=12	extern HRESULT __stdcall MFCreateMFVideoFormatFromMFMediaType(_In_ IMFMediaType *pMFType, _Out_ MFVIDEOFORMAT **ppMFVF, _Out_opt_ UINT32 *pcbSize)
+fn	MFCreateWaveFormatExFromMFMediaType	dll=mfplat x86=16	extern HRESULT __stdcall MFCreateWaveFormatExFromMFMediaType(_In_ IMFMediaType *pMFType, _Out_ WAVEFORMATEX **ppWF, _Out_opt_ UINT32 *pcbSize, _In_ UINT32 Flags)
+fn	MFInitMediaTypeFromVideoInfoHeader	dll=mfplat x86=16	extern HRESULT __stdcall MFInitMediaTypeFromVideoInfoHeader(_In_ IMFMediaType *pMFType, _In_reads_bytes_(cbBufSize) const VIDEOINFOHEADER *pVIH, _In_ UINT32 cbBufSize, _In_opt_ const GUID *pSubtype)
+fn	MFInitMediaTypeFromVideoInfoHeader2	dll=mfplat x86=16	extern HRESULT __stdcall MFInitMediaTypeFromVideoInfoHeader2(_In_ IMFMediaType *pMFType, _In_reads_bytes_(cbBufSize) const VIDEOINFOHEADER2 *pVIH2, _In_ UINT32 cbBufSize, _In_opt_ const GUID *pSubtype)
+fn	MFInitMediaTypeFromMPEG1VideoInfo	dll=mfplat x86=16	extern HRESULT __stdcall MFInitMediaTypeFromMPEG1VideoInfo(_In_ IMFMediaType *pMFType, _In_reads_bytes_(cbBufSize) const MPEG1VIDEOINFO *pMP1VI, _In_ UINT32 cbBufSize, _In_opt_ const GUID *pSubtype)
+fn	MFInitMediaTypeFromMPEG2VideoInfo	dll=mfplat x86=16	extern HRESULT __stdcall MFInitMediaTypeFromMPEG2VideoInfo(_In_ IMFMediaType *pMFType, _In_reads_bytes_(cbBufSize) const MPEG2VIDEOINFO *pMP2VI, _In_ UINT32 cbBufSize, _In_opt_ const GUID *pSubtype)
+fn	MFCalculateBitmapImageSize	dll=mfplat x86=16	extern HRESULT __stdcall MFCalculateBitmapImageSize(_In_reads_bytes_(cbBufSize) const BITMAPINFOHEADER *pBMIH, _In_ UINT32 cbBufSize, _Out_ UINT32 *pcbImageSize, _Out_opt_ BOOL *pbKnown)
+fn	MFCalculateImageSize	dll=mfplat x86=16	extern HRESULT __stdcall MFCalculateImageSize(_In_ const GUID *const guidSubtype, _In_ UINT32 unWidth, _In_ UINT32 unHeight, _Out_ UINT32 *pcbImageSize)
+fn	MFFrameRateToAverageTimePerFrame	dll=mfplat x86=12	extern HRESULT __stdcall MFFrameRateToAverageTimePerFrame(_In_ UINT32 unNumerator, _In_ UINT32 unDenominator, _Out_ UINT64 *punAverageTimePerFrame)
+fn	MFAverageTimePerFrameToFrameRate	dll=mfplat x86=16	extern HRESULT __stdcall MFAverageTimePerFrameToFrameRate(_In_ UINT64 unAverageTimePerFrame, _Out_ UINT32 *punNumerator, _Out_ UINT32 *punDenominator)
+fn	MFInitMediaTypeFromWaveFormatEx	dll=mfplat x86=12	extern HRESULT __stdcall MFInitMediaTypeFromWaveFormatEx(_In_ IMFMediaType *pMFType, _In_reads_bytes_(cbBufSize) const WAVEFORMATEX *pWaveFormat, _In_ UINT32 cbBufSize)
+fn	MFInitMediaTypeFromMFVideoFormat	dll=mfplat x86=12	extern HRESULT __stdcall MFInitMediaTypeFromMFVideoFormat(_In_ IMFMediaType *pMFType, _In_reads_bytes_(cbBufSize) const MFVIDEOFORMAT *pMFVF, _In_ UINT32 cbBufSize)
+fn	MFInitMediaTypeFromAMMediaType	dll=mfplat x86=8	extern HRESULT __stdcall MFInitMediaTypeFromAMMediaType(_In_ IMFMediaType *pMFType, _In_ const AM_MEDIA_TYPE *pAMType)
+fn	MFInitAMMediaTypeFromMFMediaType	dll=mfplat x86=24	extern HRESULT __stdcall MFInitAMMediaTypeFromMFMediaType(_In_ IMFMediaType *pMFType, _In_ GUID guidFormatBlockType, _Inout_ AM_MEDIA_TYPE *pAMType)
+fn	MFCreateAMMediaTypeFromMFMediaType	dll=mfplat x86=24	extern HRESULT __stdcall MFCreateAMMediaTypeFromMFMediaType(_In_ IMFMediaType *pMFType, _In_ GUID guidFormatBlockType, _Inout_ AM_MEDIA_TYPE **ppAMType)
+fn	MFCompareFullToPartialMediaType	dll=mfplat x86=8	extern BOOL __stdcall MFCompareFullToPartialMediaType(_In_ IMFMediaType *pMFTypeFull, _In_ IMFMediaType *pMFTypePartial)
+fn	MFWrapMediaType	dll=mfplat x86=16	extern HRESULT __stdcall MFWrapMediaType(_In_ IMFMediaType *pOrig, _In_ const GUID *const MajorType, _In_ const GUID *const SubType, _Out_ IMFMediaType **ppWrap)
+fn	MFUnwrapMediaType	dll=mfplat x86=8	extern HRESULT __stdcall MFUnwrapMediaType(_In_ IMFMediaType *pWrap, _Out_ IMFMediaType **ppOrig)
+fn	MFGetStrideForBitmapInfoHeader	dll=mfplat x86=12	extern HRESULT __stdcall MFGetStrideForBitmapInfoHeader(DWORD format, DWORD dwWidth, _Out_ LONG *pStride)
+fn	MFCreateVideoMediaType	dll=mfplat x86=8	extern HRESULT __stdcall MFCreateVideoMediaType(_In_ const MFVIDEOFORMAT *pVideoFormat, _Out_ IMFVideoMediaType **ppIVideoMediaType)
+fn	MFCreateVideoMediaTypeFromSubtype	dll=mfplat x86=8	extern HRESULT __stdcall MFCreateVideoMediaTypeFromSubtype(_In_ const GUID *pAMSubtype, _Out_ IMFVideoMediaType **ppIVideoMediaType)
+fn	MFIsFormatYUV	dll=evr x86=4	extern BOOL __stdcall MFIsFormatYUV(DWORD Format)
+fn	MFCreateVideoMediaTypeFromBitMapInfoHeader	dll=mfplat x86=48	extern HRESULT __stdcall MFCreateVideoMediaTypeFromBitMapInfoHeader(_In_ const BITMAPINFOHEADER *pbmihBitMapInfoHeader, DWORD dwPixelAspectRatioX, DWORD dwPixelAspectRatioY, MFVideoInterlaceMode InterlaceMode, QWORD VideoFlags, QWORD qwFramesPerSecondNumerator, QWORD qwFramesPerSecondDenominator, DWORD dwMaxBitRate, _Out_ IMFVideoMediaType **ppIVideoMediaType)
+fn	MFGetPlaneSize	x86=16 no=it is in several DLLs, evr.dll and mfplat.dll	extern HRESULT __stdcall MFGetPlaneSize(DWORD format, DWORD dwWidth, DWORD dwHeight, _Out_ DWORD *pdwPlaneSize)
+fn	MFCreateVideoMediaTypeFromBitMapInfoHeaderEx	dll=mfplat x86=44	extern HRESULT __stdcall MFCreateVideoMediaTypeFromBitMapInfoHeaderEx(_In_reads_bytes_(cbBitMapInfoHeader) const BITMAPINFOHEADER *pbmihBitMapInfoHeader, _In_ UINT32 cbBitMapInfoHeader, DWORD dwPixelAspectRatioX, DWORD dwPixelAspectRatioY, MFVideoInterlaceMode InterlaceMode, QWORD VideoFlags, DWORD dwFramesPerSecondNumerator, DWORD dwFramesPerSecondDenominator, DWORD dwMaxBitRate, _Out_ IMFVideoMediaType **ppIVideoMediaType)
+fn	MFCreateMediaTypeFromRepresentation	dll=mfplat x86=24	extern HRESULT __stdcall MFCreateMediaTypeFromRepresentation(GUID guidRepresentation, _In_ LPVOID pvRepresentation, _Out_ IMFMediaType **ppIMediaType)
+fn	MFCreateAudioMediaType	dll=mfplat x86=8	extern HRESULT __stdcall MFCreateAudioMediaType(_In_ const WAVEFORMATEX *pAudioFormat, _Out_ IMFAudioMediaType **ppIAudioMediaType)
+fn	MFGetUncompressedVideoFormat	dll=mfplat x86=4	DWORD __stdcall MFGetUncompressedVideoFormat(_In_ const MFVIDEOFORMAT *pVideoFormat)
+fn	MFInitVideoFormat	dll=mfplat x86=8	extern HRESULT __stdcall MFInitVideoFormat(_In_ MFVIDEOFORMAT *pVideoFormat, _In_ MFStandardVideoFormat type)
+fn	MFInitVideoFormat_RGB	dll=mfplat x86=16	extern HRESULT __stdcall MFInitVideoFormat_RGB(_In_ MFVIDEOFORMAT *pVideoFormat, _In_ DWORD dwWidth, _In_ DWORD dwHeight, _In_ DWORD D3Dfmt)
+fn	MFConvertColorInfoToDXVA	dll=mfplat x86=8	extern HRESULT __stdcall MFConvertColorInfoToDXVA(_Out_ DWORD *pdwToDXVA, _In_ const MFVIDEOFORMAT *pFromFormat)
+fn	MFConvertColorInfoFromDXVA	dll=mfplat x86=8	extern HRESULT __stdcall MFConvertColorInfoFromDXVA(_Inout_ MFVIDEOFORMAT *pToFormat, _In_ DWORD dwFromDXVA)
+fn	MFCopyImage	dll=mfplat x86=24	extern HRESULT __stdcall MFCopyImage(_Out_writes_bytes_(_Inexpressible_(abs(lDestStride) *dwLines)) BYTE *pDest, LONG lDestStride, _In_reads_bytes_(_Inexpressible_(abs(lSrcStride) *dwLines)) const BYTE *pSrc, LONG lSrcStride, _Out_range_(<=, _Inexpressible_((((abs(lSrcStride)) < (abs(lDestStride))) ? (abs(lSrcStride)) : (abs(lDestStride))))) DWORD dwWidthInBytes, DWORD dwLines)
+fn	MFConvertFromFP16Array	dll=mfplat x86=12	extern HRESULT __stdcall MFConvertFromFP16Array(_Out_writes_(dwCount) float *pDest, _In_reads_(dwCount) const WORD *pSrc, DWORD dwCount)
+fn	MFConvertToFP16Array	dll=mfplat x86=12	extern HRESULT __stdcall MFConvertToFP16Array(_Out_writes_(dwCount) WORD *pDest, _In_reads_(dwCount) const float *pSrc, DWORD dwCount)
+fn	MFCreate2DMediaBuffer	dll=mfplat x86=20	extern HRESULT __stdcall MFCreate2DMediaBuffer(_In_ DWORD dwWidth, _In_ DWORD dwHeight, _In_ DWORD dwFourCC, _In_ BOOL fBottomUp, _Out_ IMFMediaBuffer **ppBuffer)
+fn	MFCreateMediaBufferFromMediaType	dll=mfplat x86=24	extern HRESULT __stdcall MFCreateMediaBufferFromMediaType(_In_ IMFMediaType *pMediaType, _In_ LONGLONG llDuration, _In_ DWORD dwMinLength, _In_ DWORD dwMinAlignment, IMFMediaBuffer **ppBuffer)
+fn	MFHeapAlloc	dll=mfplat x86=20	extern void *__stdcall MFHeapAlloc(size_t nSize, ULONG dwFlags, _In_opt_ char *pszFile, int line, EAllocationType eat)
+fn	MFHeapFree	dll=mfplat x86=4	extern void __stdcall MFHeapFree(void *pv)
+fn	MFllMulDiv	dll=mfplat x86=32	LONGLONG __stdcall MFllMulDiv(LONGLONG a, LONGLONG b, LONGLONG c, LONGLONG d)
+fn	MFGetContentProtectionSystemCLSID	dll=mfplat x86=8	extern HRESULT __stdcall MFGetContentProtectionSystemCLSID(_In_ const GUID *const guidProtectionSystemID, _Out_ CLSID *pclsid)
+fn	MFCombineSamples	dll=mfplat x86=16	extern HRESULT __stdcall MFCombineSamples(_In_ IMFSample *pSample, _In_ IMFSample *pSampleToAdd, _In_ DWORD dwMaxMergedDurationInMS, _Out_ BOOL *pMerged)
+fn	MFSplitSample	dll=mfplat x86=16	extern HRESULT __stdcall MFSplitSample(_In_ IMFSample *pSample, _Out_writes_to_(dwOutputSampleMaxCount, *pdwOutputSampleCount) IMFSample **pOutputSamples, _In_ DWORD dwOutputSampleMaxCount, _Out_ DWORD *pdwOutputSampleCount)
+type	MFWORKITEM_KEY		typedef unsigned __int64 MFWORKITEM_KEY
+type	MFPERIODICCALLBACK		typedef void(*MFPERIODICCALLBACK)(IUnknown *pContext)
+type	MFASYNC_WORKQUEUE_TYPE		typedef enum { MF_STANDARD_WORKQUEUE = 0, MF_WINDOW_WORKQUEUE = 1, MF_MULTITHREADED_WORKQUEUE = 2, } MFASYNC_WORKQUEUE_TYPE
+type	VIDEOINFOHEADER		typedef struct tagVIDEOINFOHEADER VIDEOINFOHEADER
+type	VIDEOINFOHEADER2		typedef struct tagVIDEOINFOHEADER2 VIDEOINFOHEADER2
+type	MPEG1VIDEOINFO		typedef struct tagMPEG1VIDEOINFO MPEG1VIDEOINFO
+type	MPEG2VIDEOINFO		typedef struct tagMPEG2VIDEOINFO MPEG2VIDEOINFO
+type	AM_MEDIA_TYPE		typedef struct _AMMediaType AM_MEDIA_TYPE
+type	EAllocationType		typedef enum _EAllocationType { eAllocationTypeDynamic, eAllocationTypeRT, eAllocationTypePageable, eAllocationTypeIgnore } EAllocationType
+const	MF_SDK_VERSION	2
+const	MF_API_VERSION	112
+const	MF_VERSION	131184
+const	MFSTARTUP_NOSOCKET	1
+const	MFSTARTUP_LITE	1
+const	MFSTARTUP_FULL	0
+const	MF_E_DXGI_DEVICE_NOT_INITIALIZED	-2147217408
+const	MF_E_DXGI_NEW_VIDEO_DEVICE	-2147217407
+const	MF_E_DXGI_VIDEO_DEVICE_LOCKED	-2147217406
+const	MF_1_BYTE_ALIGNMENT	0
+const	MF_2_BYTE_ALIGNMENT	1
+const	MF_4_BYTE_ALIGNMENT	3
+const	MF_8_BYTE_ALIGNMENT	7
+const	MF_16_BYTE_ALIGNMENT	15
+const	MF_32_BYTE_ALIGNMENT	31
+const	MF_64_BYTE_ALIGNMENT	63
+const	MF_128_BYTE_ALIGNMENT	127
+const	MF_256_BYTE_ALIGNMENT	255
+const	MF_512_BYTE_ALIGNMENT	511
+const	MF_1024_BYTE_ALIGNMENT	1023
+const	MF_2048_BYTE_ALIGNMENT	2047
+const	MF_4096_BYTE_ALIGNMENT	4095
+const	MF_8192_BYTE_ALIGNMENT	8191
+const	MFSESSIONCAP_START	1
+const	MFSESSIONCAP_SEEK	2
+const	MFSESSIONCAP_PAUSE	4
+const	MFSESSIONCAP_RATE_FORWARD	16
+const	MFSESSIONCAP_RATE_REVERSE	32
+const	MFSESSIONCAP_DOES_NOT_USE_NETWORK	64
+const	MFSampleExtension_ClosedCaption_CEA708_MAX_SIZE	256
+const	MACROBLOCK_FLAG_SKIP	1
+const	MACROBLOCK_FLAG_DIRTY	2
+const	MACROBLOCK_FLAG_MOTION	4
+const	MACROBLOCK_FLAG_VIDEO	8
+const	MACROBLOCK_FLAG_HAS_MOTION_VECTOR	16
+const	MACROBLOCK_FLAG_HAS_QP	32
+const	MFCAPTURE_METADATA_SCAN_RIGHT_LEFT	1
+const	MFCAPTURE_METADATA_SCAN_BOTTOM_TOP	2
+const	MFCAPTURE_METADATA_SCANLINE_VERTICAL	4
+const	MF_METADATAFACIALEXPRESSION_SMILE	1
+const	MF_METADATATIMESTAMPS_DEVICE	1
+const	MF_METADATATIMESTAMPS_PRESENTATION	2
+const	MF_HISTOGRAM_CHANNEL_Y	1
+const	MF_HISTOGRAM_CHANNEL_R	2
+const	MF_HISTOGRAM_CHANNEL_G	4
+const	MF_HISTOGRAM_CHANNEL_B	8
+const	MF_HISTOGRAM_CHANNEL_Cb	16
+const	MF_HISTOGRAM_CHANNEL_Cr	32
+const	MF_STANDARD_WORKQUEUE	0
+const	MF_WINDOW_WORKQUEUE	1
+const	MF_MULTITHREADED_WORKQUEUE	2
+const	MF_TOPOSTATUS_INVALID	0
+const	MF_TOPOSTATUS_READY	100
+const	MF_TOPOSTATUS_STARTED_SOURCE	200
+const	MF_TOPOSTATUS_DYNAMIC_CHANGED	210
+const	MF_TOPOSTATUS_SINK_SWITCHED	300
+const	MF_TOPOSTATUS_ENDED	400
+const	MF_SAMPLE_ENCRYPTION_PROTECTION_SCHEME_NONE	0
+const	MF_SAMPLE_ENCRYPTION_PROTECTION_SCHEME_AES_CTR	1
+const	MF_SAMPLE_ENCRYPTION_PROTECTION_SCHEME_AES_CBC	2
+const	CODEC_API_QP_MAP_INT8	0
+const	CODEC_API_QP_MAP_INT16	1
+const	CODEC_API_QP_MAP_INT32	2
+const	CODEC_API_QP_MAP_UINT8	-2147483648
+const	CODEC_API_QP_MAP_UINT16	-2147483647
+const	CODEC_API_QP_MAP_UINT32	-2147483646
+const	MFT_ENUM_FLAG_SYNCMFT	1
+const	MFT_ENUM_FLAG_ASYNCMFT	2
+const	MFT_ENUM_FLAG_HARDWARE	4
+const	MFT_ENUM_FLAG_FIELDOFUSE	8
+const	MFT_ENUM_FLAG_LOCALMFT	16
+const	MFT_ENUM_FLAG_TRANSCODE_ONLY	32
+const	MFT_ENUM_FLAG_SORTANDFILTER	64
+const	MFT_ENUM_FLAG_SORTANDFILTER_APPROVED_ONLY	192
+const	MFT_ENUM_FLAG_SORTANDFILTER_WEB_ONLY	320
+const	MFT_ENUM_FLAG_SORTANDFILTER_WEB_ONLY_EDGEMODE	576
+const	MFT_ENUM_FLAG_UNTRUSTED_STOREMFT	1024
+const	MFT_ENUM_FLAG_ALL	63
+const	MFFrameSourceTypes_Color	1
+const	MFFrameSourceTypes_Infrared	2
+const	MFFrameSourceTypes_Depth	4
+const	MFFrameSourceTypes_Image	8
+const	MFFrameSourceTypes_Custom	128
+const	MFVideo3DSampleFormat_BaseView	0
+const	MFVideo3DSampleFormat_MultiView	1
+const	MFVideo3DSampleFormat_Packed_LeftRight	2
+const	MFVideo3DSampleFormat_Packed_TopBottom	3
+const	MFSampleExtension_3DVideo_MultiView	1
+const	MFSampleExtension_3DVideo_Packed	0
+const	MFVideoRotationFormat_0	0
+const	MFVideoRotationFormat_90	90
+const	MFVideoRotationFormat_180	180
+const	MFVideoRotationFormat_270	270
+const	DistanceToFocalPlane	0
+const	DistanceToOpticalCenter	1
+const	MF_DECODE_UNIT_NAL	0
+const	MF_DECODE_UNIT_SEI	1
+const	MFVideoDRMFlag_None	0
+const	MFVideoDRMFlag_AnalogProtected	1
+const	MFVideoDRMFlag_DigitallyProtected	2
+const	MFVideoPadFlag_PAD_TO_None	0
+const	MFVideoPadFlag_PAD_TO_4x3	1
+const	MFVideoPadFlag_PAD_TO_16x9	2
+const	MFVideoSrcContentHintFlag_None	0
+const	MFVideoSrcContentHintFlag_16x9	1
+const	MFVideoSrcContentHintFlag_235_1	2
+const	MFWaveFormatExConvertFlag_Normal	0
+const	MFWaveFormatExConvertFlag_ForceExtensible	1
+const	eAllocationTypeDynamic	0
+const	eAllocationTypeRT	1
+const	eAllocationTypePageable	2
+const	eAllocationTypeIgnore	3

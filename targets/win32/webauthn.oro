@@ -1,0 +1,185 @@
+// webauthn.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/webauthn.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/webauthn {
+    use windows/basetsd
+    use windows/guiddef
+    use windows/minwindef
+    use windows/windef
+    use windows/winnt
+    pub set WEBAUTHN_ASSERTION = record { dwVersion ∈ minwindef.DWORD, cbAuthenticatorData ∈ minwindef.DWORD, pbAuthenticatorData ∈ basetsd.ULONG_PTR, cbSignature ∈ minwindef.DWORD, pbSignature ∈ basetsd.ULONG_PTR, Credential ∈ WEBAUTHN_CREDENTIAL, cbUserId ∈ minwindef.DWORD, pbUserId ∈ basetsd.ULONG_PTR, Extensions ∈ WEBAUTHN_EXTENSIONS, cbCredLargeBlob ∈ minwindef.DWORD, pbCredLargeBlob ∈ basetsd.ULONG_PTR, dwCredLargeBlobStatus ∈ minwindef.DWORD, pHmacSecret ∈ basetsd.ULONG_PTR, dwUsedTransport ∈ minwindef.DWORD, cbUnsignedExtensionOutputs ∈ minwindef.DWORD, pbUnsignedExtensionOutputs ∈ basetsd.ULONG_PTR, cbClientDataJSON ∈ minwindef.DWORD, pbClientDataJSON ∈ basetsd.ULONG_PTR, cbAuthenticationResponseJSON ∈ minwindef.DWORD, pbAuthenticationResponseJSON ∈ basetsd.ULONG_PTR }
+    repr WEBAUTHN_ASSERTION c(dwVersion, cbAuthenticatorData, pbAuthenticatorData, cbSignature, pbSignature, Credential, cbUserId, pbUserId, Extensions, cbCredLargeBlob, pbCredLargeBlob, dwCredLargeBlobStatus, pHmacSecret, dwUsedTransport, cbUnsignedExtensionOutputs, pbUnsignedExtensionOutputs, cbClientDataJSON, pbClientDataJSON, cbAuthenticationResponseJSON, pbAuthenticationResponseJSON)
+    pub set WEBAUTHN_AUTHENTICATOR_DETAILS_LIST = record { cAuthenticatorDetails ∈ minwindef.DWORD, ppAuthenticatorDetails ∈ basetsd.ULONG_PTR }
+    repr WEBAUTHN_AUTHENTICATOR_DETAILS_LIST c(cAuthenticatorDetails, ppAuthenticatorDetails)
+    pub set WEBAUTHN_CREDENTIAL = record { dwVersion ∈ minwindef.DWORD, cbId ∈ minwindef.DWORD, pbId ∈ basetsd.ULONG_PTR, pwszCredentialType ∈ basetsd.ULONG_PTR }
+    repr WEBAUTHN_CREDENTIAL c(dwVersion, cbId, pbId, pwszCredentialType)
+    pub set WEBAUTHN_CREDENTIAL_ATTESTATION = record { dwVersion ∈ minwindef.DWORD, pwszFormatType ∈ basetsd.ULONG_PTR, cbAuthenticatorData ∈ minwindef.DWORD, pbAuthenticatorData ∈ basetsd.ULONG_PTR, cbAttestation ∈ minwindef.DWORD, pbAttestation ∈ basetsd.ULONG_PTR, dwAttestationDecodeType ∈ minwindef.DWORD, pvAttestationDecode ∈ basetsd.ULONG_PTR, cbAttestationObject ∈ minwindef.DWORD, pbAttestationObject ∈ basetsd.ULONG_PTR, cbCredentialId ∈ minwindef.DWORD, pbCredentialId ∈ basetsd.ULONG_PTR, Extensions ∈ WEBAUTHN_EXTENSIONS, dwUsedTransport ∈ minwindef.DWORD, bEpAtt ∈ minwindef.BOOL, bLargeBlobSupported ∈ minwindef.BOOL, bResidentKey ∈ minwindef.BOOL, bPrfEnabled ∈ minwindef.BOOL, cbUnsignedExtensionOutputs ∈ minwindef.DWORD, pbUnsignedExtensionOutputs ∈ basetsd.ULONG_PTR, pHmacSecret ∈ basetsd.ULONG_PTR, bThirdPartyPayment ∈ minwindef.BOOL, dwTransports ∈ minwindef.DWORD, cbClientDataJSON ∈ minwindef.DWORD, pbClientDataJSON ∈ basetsd.ULONG_PTR, cbRegistrationResponseJSON ∈ minwindef.DWORD, pbRegistrationResponseJSON ∈ basetsd.ULONG_PTR }
+    repr WEBAUTHN_CREDENTIAL_ATTESTATION c(dwVersion, pwszFormatType, cbAuthenticatorData, pbAuthenticatorData, cbAttestation, pbAttestation, dwAttestationDecodeType, pvAttestationDecode, cbAttestationObject, pbAttestationObject, cbCredentialId, pbCredentialId, Extensions, dwUsedTransport, bEpAtt, bLargeBlobSupported, bResidentKey, bPrfEnabled, cbUnsignedExtensionOutputs, pbUnsignedExtensionOutputs, pHmacSecret, bThirdPartyPayment, dwTransports, cbClientDataJSON, pbClientDataJSON, cbRegistrationResponseJSON, pbRegistrationResponseJSON)
+    pub set WEBAUTHN_CREDENTIAL_DETAILS_LIST = record { cCredentialDetails ∈ minwindef.DWORD, ppCredentialDetails ∈ basetsd.ULONG_PTR }
+    repr WEBAUTHN_CREDENTIAL_DETAILS_LIST c(cCredentialDetails, ppCredentialDetails)
+    pub set WEBAUTHN_EXTENSIONS = record { cExtensions ∈ minwindef.DWORD, pExtensions ∈ basetsd.ULONG_PTR }
+    repr WEBAUTHN_EXTENSIONS c(cExtensions, pExtensions)
+    pub set WEBAUTHN_GET_CREDENTIALS_OPTIONS = record { dwVersion ∈ minwindef.DWORD, pwszRpId ∈ basetsd.ULONG_PTR, bBrowserInPrivateMode ∈ minwindef.BOOL }
+    repr WEBAUTHN_GET_CREDENTIALS_OPTIONS c(dwVersion, pwszRpId, bBrowserInPrivateMode)
+    pub set WEBAUTHN_RP_ENTITY_INFORMATION = record { dwVersion ∈ minwindef.DWORD, pwszId ∈ basetsd.ULONG_PTR, pwszName ∈ basetsd.ULONG_PTR, pwszIcon ∈ basetsd.ULONG_PTR }
+    repr WEBAUTHN_RP_ENTITY_INFORMATION c(dwVersion, pwszId, pwszName, pwszIcon)
+    pub fn WebAuthNGetApiVersionNumber() (r ∈ minwindef.DWORD) { host expr call WebAuthNGetApiVersionNumber stdcall lib "webauthn" }
+    pub fn WebAuthNIsUserVerifyingPlatformAuthenticatorAvailable() (pbIsUserVerifyingPlatformAuthenticatorAvailable ∈ minwindef.BOOL, r ∈ winnt.HRESULT) { host expr call WebAuthNIsUserVerifyingPlatformAuthenticatorAvailable(&pbIsUserVerifyingPlatformAuthenticatorAvailable) stdcall lib "webauthn" }
+    pub fn WebAuthNFreeCredentialAttestation(pWebAuthNCredentialAttestation ∈ Option(ptr)) () { host stmt call WebAuthNFreeCredentialAttestation stdcall lib "webauthn" }
+    pub fn WebAuthNGetCancellationId() (pCancellationId ∈ guiddef.GUID, r ∈ winnt.HRESULT) { host expr call WebAuthNGetCancellationId(&pCancellationId) stdcall lib "webauthn" }
+    pub fn WebAuthNCancelCurrentOperation(pCancellationId ∈ guiddef.GUID) (r ∈ winnt.HRESULT) { host expr call WebAuthNCancelCurrentOperation(&pCancellationId) stdcall lib "webauthn" }
+    pub fn WebAuthNDeletePlatformCredential(pbCredentialId ∈ Array(0..255)) (r ∈ winnt.HRESULT) where len(pbCredentialId) <= 2^32-1 ensure pbCredentialId' == pbCredentialId { host expr call WebAuthNDeletePlatformCredential(len(pbCredentialId), pbCredentialId) stdcall lib "webauthn" }
+    pub fn WebAuthNGetW3CExceptionDOMError(hr ∈ winnt.HRESULT) (r ∈ winnt.HRESULT) { host expr call WebAuthNGetW3CExceptionDOMError stdcall lib "webauthn" }
+    pub WEBAUTHN_API_VERSION_1 = 1
+    pub WEBAUTHN_API_VERSION_2 = 2
+    pub WEBAUTHN_API_VERSION_3 = 3
+    pub WEBAUTHN_API_VERSION_4 = 4
+    pub WEBAUTHN_API_VERSION_5 = 5
+    pub WEBAUTHN_API_VERSION_6 = 6
+    pub WEBAUTHN_API_VERSION_7 = 7
+    pub WEBAUTHN_API_VERSION_8 = 8
+    pub WEBAUTHN_API_VERSION_9 = 9
+    pub WEBAUTHN_API_CURRENT_VERSION = 9
+    pub WEBAUTHN_RP_ENTITY_INFORMATION_VERSION_1 = 1
+    pub WEBAUTHN_RP_ENTITY_INFORMATION_CURRENT_VERSION = 1
+    pub WEBAUTHN_MAX_USER_ID_LENGTH = 64
+    pub WEBAUTHN_USER_ENTITY_INFORMATION_VERSION_1 = 1
+    pub WEBAUTHN_USER_ENTITY_INFORMATION_CURRENT_VERSION = 1
+    pub WEBAUTHN_CLIENT_DATA_CURRENT_VERSION = 1
+    pub WEBAUTHN_COSE_ALGORITHM_ECDSA_P256_WITH_SHA256 = -7
+    pub WEBAUTHN_COSE_ALGORITHM_ECDSA_P384_WITH_SHA384 = -35
+    pub WEBAUTHN_COSE_ALGORITHM_ECDSA_P521_WITH_SHA512 = -36
+    pub WEBAUTHN_COSE_ALGORITHM_RSASSA_PKCS1_V1_5_WITH_SHA256 = -257
+    pub WEBAUTHN_COSE_ALGORITHM_RSASSA_PKCS1_V1_5_WITH_SHA384 = -258
+    pub WEBAUTHN_COSE_ALGORITHM_RSASSA_PKCS1_V1_5_WITH_SHA512 = -259
+    pub WEBAUTHN_COSE_ALGORITHM_RSA_PSS_WITH_SHA256 = -37
+    pub WEBAUTHN_COSE_ALGORITHM_RSA_PSS_WITH_SHA384 = -38
+    pub WEBAUTHN_COSE_ALGORITHM_RSA_PSS_WITH_SHA512 = -39
+    pub WEBAUTHN_COSE_ALGORITHM_ML_DSA_44 = -48
+    pub WEBAUTHN_COSE_ALGORITHM_ML_DSA_65 = -49
+    pub WEBAUTHN_COSE_ALGORITHM_ML_DSA_87 = -50
+    pub WEBAUTHN_COSE_CREDENTIAL_PARAMETER_CURRENT_VERSION = 1
+    pub WEBAUTHN_CREDENTIAL_CURRENT_VERSION = 1
+    pub WEBAUTHN_CTAP_TRANSPORT_USB = 1
+    pub WEBAUTHN_CTAP_TRANSPORT_NFC = 2
+    pub WEBAUTHN_CTAP_TRANSPORT_BLE = 4
+    pub WEBAUTHN_CTAP_TRANSPORT_TEST = 8
+    pub WEBAUTHN_CTAP_TRANSPORT_INTERNAL = 16
+    pub WEBAUTHN_CTAP_TRANSPORT_HYBRID = 32
+    pub WEBAUTHN_CTAP_TRANSPORT_SMART_CARD = 64
+    pub WEBAUTHN_CTAP_TRANSPORT_FLAGS_MASK = 127
+    pub WEBAUTHN_CREDENTIAL_EX_CURRENT_VERSION = 1
+    pub CTAPCBOR_HYBRID_STORAGE_LINKED_DATA_VERSION_1 = 1
+    pub CTAPCBOR_HYBRID_STORAGE_LINKED_DATA_CURRENT_VERSION = 1
+    pub WEBAUTHN_AUTHENTICATOR_DETAILS_OPTIONS_VERSION_1 = 1
+    pub WEBAUTHN_AUTHENTICATOR_DETAILS_OPTIONS_CURRENT_VERSION = 1
+    pub WEBAUTHN_AUTHENTICATOR_DETAILS_VERSION_1 = 1
+    pub WEBAUTHN_AUTHENTICATOR_DETAILS_CURRENT_VERSION = 1
+    pub WEBAUTHN_CREDENTIAL_DETAILS_VERSION_1 = 1
+    pub WEBAUTHN_CREDENTIAL_DETAILS_VERSION_2 = 2
+    pub WEBAUTHN_CREDENTIAL_DETAILS_VERSION_3 = 3
+    pub WEBAUTHN_CREDENTIAL_DETAILS_VERSION_4 = 4
+    pub WEBAUTHN_CREDENTIAL_DETAILS_CURRENT_VERSION = 4
+    pub WEBAUTHN_GET_CREDENTIALS_OPTIONS_VERSION_1 = 1
+    pub WEBAUTHN_GET_CREDENTIALS_OPTIONS_CURRENT_VERSION = 1
+    pub WEBAUTHN_CTAP_ONE_HMAC_SECRET_LENGTH = 32
+    pub WEBAUTHN_USER_VERIFICATION_ANY = 0
+    pub WEBAUTHN_USER_VERIFICATION_OPTIONAL = 1
+    pub WEBAUTHN_USER_VERIFICATION_OPTIONAL_WITH_CREDENTIAL_ID_LIST = 2
+    pub WEBAUTHN_USER_VERIFICATION_REQUIRED = 3
+    pub WEBAUTHN_AUTHENTICATOR_ATTACHMENT_ANY = 0
+    pub WEBAUTHN_AUTHENTICATOR_ATTACHMENT_PLATFORM = 1
+    pub WEBAUTHN_AUTHENTICATOR_ATTACHMENT_CROSS_PLATFORM = 2
+    pub WEBAUTHN_AUTHENTICATOR_ATTACHMENT_CROSS_PLATFORM_U2F_V2 = 3
+    pub WEBAUTHN_USER_VERIFICATION_REQUIREMENT_ANY = 0
+    pub WEBAUTHN_USER_VERIFICATION_REQUIREMENT_REQUIRED = 1
+    pub WEBAUTHN_USER_VERIFICATION_REQUIREMENT_PREFERRED = 2
+    pub WEBAUTHN_USER_VERIFICATION_REQUIREMENT_DISCOURAGED = 3
+    pub WEBAUTHN_ATTESTATION_CONVEYANCE_PREFERENCE_ANY = 0
+    pub WEBAUTHN_ATTESTATION_CONVEYANCE_PREFERENCE_NONE = 1
+    pub WEBAUTHN_ATTESTATION_CONVEYANCE_PREFERENCE_INDIRECT = 2
+    pub WEBAUTHN_ATTESTATION_CONVEYANCE_PREFERENCE_DIRECT = 3
+    pub WEBAUTHN_ENTERPRISE_ATTESTATION_NONE = 0
+    pub WEBAUTHN_ENTERPRISE_ATTESTATION_VENDOR_FACILITATED = 1
+    pub WEBAUTHN_ENTERPRISE_ATTESTATION_PLATFORM_MANAGED = 2
+    pub WEBAUTHN_LARGE_BLOB_SUPPORT_NONE = 0
+    pub WEBAUTHN_LARGE_BLOB_SUPPORT_REQUIRED = 1
+    pub WEBAUTHN_LARGE_BLOB_SUPPORT_PREFERRED = 2
+    pub WEBAUTHN_AUTHENTICATOR_MAKE_CREDENTIAL_OPTIONS_VERSION_1 = 1
+    pub WEBAUTHN_AUTHENTICATOR_MAKE_CREDENTIAL_OPTIONS_VERSION_2 = 2
+    pub WEBAUTHN_AUTHENTICATOR_MAKE_CREDENTIAL_OPTIONS_VERSION_3 = 3
+    pub WEBAUTHN_AUTHENTICATOR_MAKE_CREDENTIAL_OPTIONS_VERSION_4 = 4
+    pub WEBAUTHN_AUTHENTICATOR_MAKE_CREDENTIAL_OPTIONS_VERSION_5 = 5
+    pub WEBAUTHN_AUTHENTICATOR_MAKE_CREDENTIAL_OPTIONS_VERSION_6 = 6
+    pub WEBAUTHN_AUTHENTICATOR_MAKE_CREDENTIAL_OPTIONS_VERSION_7 = 7
+    pub WEBAUTHN_AUTHENTICATOR_MAKE_CREDENTIAL_OPTIONS_VERSION_8 = 8
+    pub WEBAUTHN_AUTHENTICATOR_MAKE_CREDENTIAL_OPTIONS_VERSION_9 = 9
+    pub WEBAUTHN_AUTHENTICATOR_MAKE_CREDENTIAL_OPTIONS_CURRENT_VERSION = 9
+    pub WEBAUTHN_CRED_LARGE_BLOB_OPERATION_NONE = 0
+    pub WEBAUTHN_CRED_LARGE_BLOB_OPERATION_GET = 1
+    pub WEBAUTHN_CRED_LARGE_BLOB_OPERATION_SET = 2
+    pub WEBAUTHN_CRED_LARGE_BLOB_OPERATION_DELETE = 3
+    pub WEBAUTHN_AUTHENTICATOR_GET_ASSERTION_OPTIONS_VERSION_1 = 1
+    pub WEBAUTHN_AUTHENTICATOR_GET_ASSERTION_OPTIONS_VERSION_2 = 2
+    pub WEBAUTHN_AUTHENTICATOR_GET_ASSERTION_OPTIONS_VERSION_3 = 3
+    pub WEBAUTHN_AUTHENTICATOR_GET_ASSERTION_OPTIONS_VERSION_4 = 4
+    pub WEBAUTHN_AUTHENTICATOR_GET_ASSERTION_OPTIONS_VERSION_5 = 5
+    pub WEBAUTHN_AUTHENTICATOR_GET_ASSERTION_OPTIONS_VERSION_6 = 6
+    pub WEBAUTHN_AUTHENTICATOR_GET_ASSERTION_OPTIONS_VERSION_7 = 7
+    pub WEBAUTHN_AUTHENTICATOR_GET_ASSERTION_OPTIONS_VERSION_8 = 8
+    pub WEBAUTHN_AUTHENTICATOR_GET_ASSERTION_OPTIONS_VERSION_9 = 9
+    pub WEBAUTHN_AUTHENTICATOR_GET_ASSERTION_OPTIONS_CURRENT_VERSION = 9
+    pub WEBAUTHN_AUTHENTICATOR_HMAC_SECRET_VALUES_FLAG = 1048576
+    pub WEBAUTHN_ATTESTATION_DECODE_NONE = 0
+    pub WEBAUTHN_ATTESTATION_DECODE_COMMON = 1
+    pub WEBAUTHN_COMMON_ATTESTATION_CURRENT_VERSION = 1
+    pub WEBAUTHN_CREDENTIAL_ATTESTATION_VERSION_1 = 1
+    pub WEBAUTHN_CREDENTIAL_ATTESTATION_VERSION_2 = 2
+    pub WEBAUTHN_CREDENTIAL_ATTESTATION_VERSION_3 = 3
+    pub WEBAUTHN_CREDENTIAL_ATTESTATION_VERSION_4 = 4
+    pub WEBAUTHN_CREDENTIAL_ATTESTATION_VERSION_5 = 5
+    pub WEBAUTHN_CREDENTIAL_ATTESTATION_VERSION_6 = 6
+    pub WEBAUTHN_CREDENTIAL_ATTESTATION_VERSION_7 = 7
+    pub WEBAUTHN_CREDENTIAL_ATTESTATION_VERSION_8 = 8
+    pub WEBAUTHN_CREDENTIAL_ATTESTATION_CURRENT_VERSION = 8
+    pub WEBAUTHN_CRED_LARGE_BLOB_STATUS_NONE = 0
+    pub WEBAUTHN_CRED_LARGE_BLOB_STATUS_SUCCESS = 1
+    pub WEBAUTHN_CRED_LARGE_BLOB_STATUS_NOT_SUPPORTED = 2
+    pub WEBAUTHN_CRED_LARGE_BLOB_STATUS_INVALID_DATA = 3
+    pub WEBAUTHN_CRED_LARGE_BLOB_STATUS_INVALID_PARAMETER = 4
+    pub WEBAUTHN_CRED_LARGE_BLOB_STATUS_NOT_FOUND = 5
+    pub WEBAUTHN_CRED_LARGE_BLOB_STATUS_MULTIPLE_CREDENTIALS = 6
+    pub WEBAUTHN_CRED_LARGE_BLOB_STATUS_LACK_OF_SPACE = 7
+    pub WEBAUTHN_CRED_LARGE_BLOB_STATUS_PLATFORM_ERROR = 8
+    pub WEBAUTHN_CRED_LARGE_BLOB_STATUS_AUTHENTICATOR_ERROR = 9
+    pub WEBAUTHN_ASSERTION_VERSION_1 = 1
+    pub WEBAUTHN_ASSERTION_VERSION_2 = 2
+    pub WEBAUTHN_ASSERTION_VERSION_3 = 3
+    pub WEBAUTHN_ASSERTION_VERSION_4 = 4
+    pub WEBAUTHN_ASSERTION_VERSION_5 = 5
+    pub WEBAUTHN_ASSERTION_VERSION_6 = 6
+    pub WEBAUTHN_ASSERTION_CURRENT_VERSION = 6
+    pub EXPERIMENTAL_WEBAUTHN_CTAPCBOR_AUTHENTICATOR_OPTIONS_VERSION_1 = 1
+    pub EXPERIMENTAL_WEBAUTHN_CTAPCBOR_AUTHENTICATOR_OPTIONS_CURRENT_VERSION = 1
+    pub EXPERIMENTAL_WEBAUTHN_CTAPCBOR_ECC_PUBLIC_KEY_VERSION_1 = 1
+    pub EXPERIMENTAL_WEBAUTHN_CTAPCBOR_ECC_PUBLIC_KEY_CURRENT_VERSION = 1
+    pub EXPERIMENTAL_WEBAUTHN_CTAPCBOR_HMAC_SALT_EXTENSION_VERSION_1 = 1
+    pub EXPERIMENTAL_WEBAUTHN_CTAPCBOR_HMAC_SALT_EXTENSION_CURRENT_VERSION = 1
+    pub EXPERIMENTAL_WEBAUTHN_CTAPCBOR_MAKE_CREDENTIAL_REQUEST_VERSION_1 = 1
+    pub EXPERIMENTAL_WEBAUTHN_CTAPCBOR_MAKE_CREDENTIAL_REQUEST_CURRENT_VERSION = 1
+    pub EXPERIMENTAL_WEBAUTHN_CTAPCBOR_GET_ASSERTION_REQUEST_VERSION_1 = 1
+    pub EXPERIMENTAL_WEBAUTHN_CTAPCBOR_GET_ASSERTION_REQUEST_CURRENT_VERSION = 1
+    pub PluginAuthenticatorState_Unknown = 0
+    pub PluginAuthenticatorState_Disabled = 1
+    pub PluginAuthenticatorState_Enabled = 2
+    pub PerformUv = 1
+    pub GetUvCount = 2
+    pub GetPubKey = 3
+}
+// left out, UTF-16 text: WebAuthNAuthenticatorGetAssertion
+// left out, WEBAUTHN_ASSERTION: it holds an address, and a program has none to give: WebAuthNFreeAssertion
+// left out, WEBAUTHN_AUTHENTICATOR_DETAILS_LIST: it holds an address, and a program has none to give: WebAuthNFreeAuthenticatorList
+// left out, WEBAUTHN_CREDENTIAL_DETAILS_LIST: it holds an address, and a program has none to give: WebAuthNFreePlatformCredentialList
+// left out, WEBAUTHN_GET_CREDENTIALS_OPTIONS: it holds an address, and a program has none to give: WebAuthNGetPlatformCredentialList
+// left out, WEBAUTHN_RP_ENTITY_INFORMATION: it holds an address, and a program has none to give: WebAuthNAuthenticatorMakeCredential
+// left out, a pointer whose direction the header does not say: WebAuthNGetAuthenticatorList
+// left out, it answers an address: WebAuthNGetErrorName

@@ -157,7 +157,7 @@ func natCallee(tg *emit.Target, fn string) (string, error) {
 	}
 	t0 := time.Now()
 	// STORED ONCE A MACHINE (instcache.go): read where a compile before this one built it, else built and stored
-	ck, stored := instanceCacheKey(tg, "nat", fn, "")
+	ck, stored := instanceCacheKey(tg, "nat", fn, "", "")
 	f, _, err := cachedBuild(ck, stored, nil, func(*depRec) (*Func, *Legality, error) {
 		f, err := buildNatCallee(tg, fn, name)
 		return f, nil, err

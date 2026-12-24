@@ -1,0 +1,13 @@
+fn	XInputGetState	x86=8 no=it is in several DLLs, xinput1_4.dll and xinput9_1_0.dll and xinputuap.dll	DWORD __stdcall XInputGetState(_In_ DWORD dwUserIndex, _Out_ XINPUT_STATE *pState)
+fn	XInputSetState	x86=8 no=it is in several DLLs, xinput1_4.dll and xinput9_1_0.dll and xinputuap.dll	DWORD __stdcall XInputSetState(_In_ DWORD dwUserIndex, _In_ XINPUT_VIBRATION *pVibration)
+fn	XInputGetCapabilities	x86=12 no=it is in several DLLs, xinput1_4.dll and xinput9_1_0.dll and xinputuap.dll	DWORD __stdcall XInputGetCapabilities(_In_ DWORD dwUserIndex, _In_ DWORD dwFlags, _Out_ XINPUT_CAPABILITIES *pCapabilities)
+fn	XInputEnable	x86=4 no=it is in several DLLs, xinput1_4.dll and xinputuap.dll	void __stdcall XInputEnable(_In_ BOOL enable)
+fn	XInputGetAudioDeviceIds	x86=20 no=it is in several DLLs, xinput1_4.dll and xinputuap.dll	DWORD __stdcall XInputGetAudioDeviceIds(_In_ DWORD dwUserIndex, _Out_writes_opt_(*pRenderCount) LPWSTR pRenderDeviceId, _Inout_opt_ UINT *pRenderCount, _Out_writes_opt_(*pCaptureCount) LPWSTR pCaptureDeviceId, _Inout_opt_ UINT *pCaptureCount)
+fn	XInputGetBatteryInformation	x86=12 no=it is in several DLLs, xinput1_4.dll and xinputuap.dll	DWORD __stdcall XInputGetBatteryInformation(_In_ DWORD dwUserIndex, _In_ BYTE devType, _Out_ XINPUT_BATTERY_INFORMATION *pBatteryInformation)
+fn	XInputGetKeystroke	x86=12 no=it is in several DLLs, xinput1_4.dll and xinputuap.dll	DWORD __stdcall XInputGetKeystroke(_In_ DWORD dwUserIndex, _Reserved_ DWORD dwReserved, _Out_ PXINPUT_KEYSTROKE pKeystroke)
+type	XINPUT_GAMEPAD,PXINPUT_GAMEPAD		typedef struct _XINPUT_GAMEPAD { WORD wButtons; BYTE bLeftTrigger; BYTE bRightTrigger; SHORT sThumbLX; SHORT sThumbLY; SHORT sThumbRX; SHORT sThumbRY; } XINPUT_GAMEPAD, *PXINPUT_GAMEPAD
+type	XINPUT_STATE,PXINPUT_STATE		typedef struct _XINPUT_STATE { DWORD dwPacketNumber; XINPUT_GAMEPAD Gamepad; } XINPUT_STATE, *PXINPUT_STATE
+type	XINPUT_VIBRATION,PXINPUT_VIBRATION		typedef struct _XINPUT_VIBRATION { WORD wLeftMotorSpeed; WORD wRightMotorSpeed; } XINPUT_VIBRATION, *PXINPUT_VIBRATION
+type	XINPUT_CAPABILITIES,PXINPUT_CAPABILITIES		typedef struct _XINPUT_CAPABILITIES { BYTE Type; BYTE SubType; WORD Flags; XINPUT_GAMEPAD Gamepad; XINPUT_VIBRATION Vibration; } XINPUT_CAPABILITIES, *PXINPUT_CAPABILITIES
+type	XINPUT_BATTERY_INFORMATION,PXINPUT_BATTERY_INFORMATION		typedef struct _XINPUT_BATTERY_INFORMATION { BYTE BatteryType; BYTE BatteryLevel; } XINPUT_BATTERY_INFORMATION, *PXINPUT_BATTERY_INFORMATION
+type	XINPUT_KEYSTROKE,PXINPUT_KEYSTROKE		typedef struct _XINPUT_KEYSTROKE { WORD VirtualKey; WCHAR Unicode; WORD Flags; BYTE UserIndex; BYTE HidCode; } XINPUT_KEYSTROKE, *PXINPUT_KEYSTROKE

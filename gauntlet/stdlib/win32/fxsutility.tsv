@@ -1,0 +1,4 @@
+fn	CanSendToFaxRecipient	dll=fxsutility x86=0	BOOL __stdcall CanSendToFaxRecipient()
+fn	SendToFaxRecipient	dll=fxsutility x86=8	DWORD __stdcall SendToFaxRecipient(SendToMode sndMode, LPCWSTR lpFileName)
+type	SendToMode		typedef enum { SEND_TO_FAX_RECIPIENT_ATTACHMENT } SendToMode
+const	SEND_TO_FAX_RECIPIENT_ATTACHMENT	0

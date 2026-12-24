@@ -1,0 +1,9 @@
+type	va_list		typedef char *va_list
+type	size_t	x86=ptr	typedef unsigned __int64 size_t
+type	wchar_t		typedef unsigned short wchar_t
+type	EXCEPTION_DISPOSITION		typedef enum _EXCEPTION_DISPOSITION { ExceptionContinueExecution, ExceptionContinueSearch, ExceptionNestedException, ExceptionCollidedUnwind } EXCEPTION_DISPOSITION
+type	__time64_t		typedef __int64 __time64_t
+type	time_t		typedef __time64_t time_t
+type	struct tm	pack=8	struct tm { int tm_sec; int tm_min; int tm_hour; int tm_mday; int tm_mon; int tm_year; int tm_wday; int tm_yday; int tm_isdst; }
+type	FILE	pack=8	typedef struct _iobuf { void *_Placeholder; } FILE
+type	IInspectable		typedef struct IInspectable IInspectable

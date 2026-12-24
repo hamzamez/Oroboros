@@ -55,3 +55,1839 @@ module windows/wingdi {
         host expr call TextOutA(d, x, y, s, len(s)) stdcall lib "gdi32"
     }
 }
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/wingdi {
+    use windows/basetsd
+    use windows/minwindef
+    use windows/windef
+    use windows/winnt
+    pub set ABORTPROC = fn(a1 ∈ windef.HDC, a2 ∈ minwindef.INT) (r ∈ minwindef.BOOL)
+    repr ABORTPROC c(a1, a2) stdcall
+    pub set BITMAP = record { bmType ∈ winnt.LONG, bmWidth ∈ winnt.LONG, bmHeight ∈ winnt.LONG, bmWidthBytes ∈ winnt.LONG, bmPlanes ∈ minwindef.WORD, bmBitsPixel ∈ minwindef.WORD, bmBits ∈ basetsd.ULONG_PTR }
+    repr BITMAP c(bmType, bmWidth, bmHeight, bmWidthBytes, bmPlanes, bmBitsPixel, bmBits)
+    pub set BITMAPINFOHEADER = record { biSize ∈ minwindef.DWORD, biWidth ∈ winnt.LONG, biHeight ∈ winnt.LONG, biPlanes ∈ minwindef.WORD, biBitCount ∈ minwindef.WORD, biCompression ∈ minwindef.DWORD, biSizeImage ∈ minwindef.DWORD, biXPelsPerMeter ∈ winnt.LONG, biYPelsPerMeter ∈ winnt.LONG, biClrUsed ∈ minwindef.DWORD, biClrImportant ∈ minwindef.DWORD }
+    repr BITMAPINFOHEADER c(biSize, biWidth, biHeight, biPlanes, biBitCount, biCompression, biSizeImage, biXPelsPerMeter, biYPelsPerMeter, biClrUsed, biClrImportant)
+    pub set BLENDFUNCTION = record { BlendOp ∈ minwindef.BYTE, BlendFlags ∈ minwindef.BYTE, SourceConstantAlpha ∈ minwindef.BYTE, AlphaFormat ∈ minwindef.BYTE }
+    repr BLENDFUNCTION c(BlendOp, BlendFlags, SourceConstantAlpha, AlphaFormat)
+    pub set CIEXYZ = record { ciexyzX ∈ FXPT2DOT30, ciexyzY ∈ FXPT2DOT30, ciexyzZ ∈ FXPT2DOT30 }
+    repr CIEXYZ c(ciexyzX, ciexyzY, ciexyzZ)
+    pub set CIEXYZTRIPLE = record { ciexyzRed ∈ CIEXYZ, ciexyzGreen ∈ CIEXYZ, ciexyzBlue ∈ CIEXYZ }
+    repr CIEXYZTRIPLE c(ciexyzRed, ciexyzGreen, ciexyzBlue)
+    pub set COLORADJUSTMENT = record { caSize ∈ minwindef.WORD, caFlags ∈ minwindef.WORD, caIlluminantIndex ∈ minwindef.WORD, caRedGamma ∈ minwindef.WORD, caGreenGamma ∈ minwindef.WORD, caBlueGamma ∈ minwindef.WORD, caReferenceBlack ∈ minwindef.WORD, caReferenceWhite ∈ minwindef.WORD, caContrast ∈ winnt.SHORT, caBrightness ∈ winnt.SHORT, caColorfulness ∈ winnt.SHORT, caRedGreenTint ∈ winnt.SHORT }
+    repr COLORADJUSTMENT c(caSize, caFlags, caIlluminantIndex, caRedGamma, caGreenGamma, caBlueGamma, caReferenceBlack, caReferenceWhite, caContrast, caBrightness, caColorfulness, caRedGreenTint)
+    pub set DEVMODEA = record { dmDeviceName ∈ Array(0..255), dmSpecVersion ∈ minwindef.WORD, dmDriverVersion ∈ minwindef.WORD, dmSize ∈ minwindef.WORD, dmDriverExtra ∈ minwindef.WORD, dmFields ∈ minwindef.DWORD, dmPosition ∈ windef.POINTL, dmDisplayOrientation ∈ minwindef.DWORD, dmDisplayFixedOutput ∈ minwindef.DWORD, dmColor ∈ winnt.SHORT, dmDuplex ∈ winnt.SHORT, dmYResolution ∈ winnt.SHORT, dmTTOption ∈ winnt.SHORT, dmCollate ∈ winnt.SHORT, dmFormName ∈ Array(0..255), dmLogPixels ∈ minwindef.WORD, dmBitsPerPel ∈ minwindef.DWORD, dmPelsWidth ∈ minwindef.DWORD, dmPelsHeight ∈ minwindef.DWORD, dmDisplayFlags ∈ minwindef.DWORD, dmDisplayFrequency ∈ minwindef.DWORD, dmICMMethod ∈ minwindef.DWORD, dmICMIntent ∈ minwindef.DWORD, dmMediaType ∈ minwindef.DWORD, dmDitherType ∈ minwindef.DWORD, dmReserved1 ∈ minwindef.DWORD, dmReserved2 ∈ minwindef.DWORD, dmPanningWidth ∈ minwindef.DWORD, dmPanningHeight ∈ minwindef.DWORD }
+    repr DEVMODEA c(dmDeviceName[32], dmSpecVersion, dmDriverVersion, dmSize, dmDriverExtra, dmFields, dmPosition, dmDisplayOrientation, dmDisplayFixedOutput, dmColor, dmDuplex, dmYResolution, dmTTOption, dmCollate, dmFormName[32], dmLogPixels, dmBitsPerPel, dmPelsWidth, dmPelsHeight, dmDisplayFlags, dmDisplayFrequency, dmICMMethod, dmICMIntent, dmMediaType, dmDitherType, dmReserved1, dmReserved2, dmPanningWidth, dmPanningHeight)
+    pub set DISPLAYCONFIG_DEVICE_INFO_HEADER = record { type ∈ DISPLAYCONFIG_DEVICE_INFO_TYPE, size_ ∈ basetsd.UINT32, adapterId ∈ winnt.LUID, id ∈ basetsd.UINT32 }
+    repr DISPLAYCONFIG_DEVICE_INFO_HEADER c(type, size_, adapterId, id)
+    pub set DISPLAYCONFIG_DEVICE_INFO_TYPE = -2^31..2^31-1
+    pub set DISPLAY_DEVICEA = record { cb ∈ minwindef.DWORD, DeviceName ∈ Array(0..255), DeviceString ∈ Array(0..255), StateFlags ∈ minwindef.DWORD, DeviceID ∈ Array(0..255), DeviceKey ∈ Array(0..255) }
+    repr DISPLAY_DEVICEA c(cb, DeviceName[32], DeviceString[128], StateFlags, DeviceID[128], DeviceKey[128])
+    pub set ENUMLOGFONTEXA = record { elfLogFont ∈ LOGFONTA, elfFullName ∈ Array(0..255), elfStyle ∈ Array(0..255), elfScript ∈ Array(0..255) }
+    repr ENUMLOGFONTEXA c(elfLogFont, elfFullName[64], elfStyle[32], elfScript[32])
+    pub set FIXED = record { fract ∈ minwindef.WORD, value ∈ winnt.SHORT }
+    repr FIXED c(fract, value)
+    pub set FXPT2DOT30 = -2^31..2^31-1
+    pub set GCP_RESULTSA = record { lpOutString ∈ basetsd.ULONG_PTR, lpOrder ∈ basetsd.ULONG_PTR, lpDx ∈ basetsd.ULONG_PTR, lpCaretPos ∈ basetsd.ULONG_PTR, lpClass ∈ basetsd.ULONG_PTR, lpGlyphs ∈ basetsd.ULONG_PTR, nGlyphs ∈ minwindef.UINT, nMaxFit ∈ minwindef.INT }
+    repr GCP_RESULTSA c(lStructSize ∈ minwindef.DWORD = size, lpOutString, lpOrder, lpDx, lpCaretPos, lpClass, lpGlyphs, nGlyphs, nMaxFit)
+    pub set GLYPHMETRICS = record { gmBlackBoxX ∈ minwindef.UINT, gmBlackBoxY ∈ minwindef.UINT, gmptGlyphOrigin ∈ windef.POINT, gmCellIncX ∈ winnt.SHORT, gmCellIncY ∈ winnt.SHORT }
+    repr GLYPHMETRICS c(gmBlackBoxX, gmBlackBoxY, gmptGlyphOrigin, gmCellIncX, gmCellIncY)
+    pub set LCSCSTYPE = -2^31..2^31-1
+    pub set LCSGAMUTMATCH = -2^31..2^31-1
+    pub set LOGBRUSH = record { lbStyle ∈ minwindef.UINT, lbColor ∈ windef.COLORREF, lbHatch ∈ basetsd.ULONG_PTR }
+    repr LOGBRUSH c(lbStyle, lbColor, lbHatch)
+    pub set LOGCOLORSPACEA = record { lcsSignature ∈ minwindef.DWORD, lcsVersion ∈ minwindef.DWORD, lcsSize ∈ minwindef.DWORD, lcsCSType ∈ LCSCSTYPE, lcsIntent ∈ LCSGAMUTMATCH, lcsEndpoints ∈ CIEXYZTRIPLE, lcsGammaRed ∈ minwindef.DWORD, lcsGammaGreen ∈ minwindef.DWORD, lcsGammaBlue ∈ minwindef.DWORD, lcsFilename ∈ Array(0..255) }
+    repr LOGCOLORSPACEA c(lcsSignature, lcsVersion, lcsSize, lcsCSType, lcsIntent, lcsEndpoints, lcsGammaRed, lcsGammaGreen, lcsGammaBlue, lcsFilename[260])
+    pub set LOGPEN = record { lopnStyle ∈ minwindef.UINT, lopnWidth ∈ windef.POINT, lopnColor ∈ windef.COLORREF }
+    repr LOGPEN c(lopnStyle, lopnWidth, lopnColor)
+    pub set MAT2 = record { eM11 ∈ FIXED, eM12 ∈ FIXED, eM21 ∈ FIXED, eM22 ∈ FIXED }
+    repr MAT2 c(eM11, eM12, eM21, eM22)
+    pub set METAFILEPICT = record { mm ∈ winnt.LONG, xExt ∈ winnt.LONG, yExt ∈ winnt.LONG, hMF ∈ Option(minwindef.HMETAFILE) }
+    repr METAFILEPICT c(mm, xExt, yExt, hMF)
+    pub set PALETTEENTRY = record { peRed ∈ minwindef.BYTE, peGreen ∈ minwindef.BYTE, peBlue ∈ minwindef.BYTE, peFlags ∈ minwindef.BYTE }
+    repr PALETTEENTRY c(peRed, peGreen, peBlue, peFlags)
+    pub set PIXELFORMATDESCRIPTOR = record { nSize ∈ minwindef.WORD, nVersion ∈ minwindef.WORD, dwFlags ∈ minwindef.DWORD, iPixelType ∈ minwindef.BYTE, cColorBits ∈ minwindef.BYTE, cRedBits ∈ minwindef.BYTE, cRedShift ∈ minwindef.BYTE, cGreenBits ∈ minwindef.BYTE, cGreenShift ∈ minwindef.BYTE, cBlueBits ∈ minwindef.BYTE, cBlueShift ∈ minwindef.BYTE, cAlphaBits ∈ minwindef.BYTE, cAlphaShift ∈ minwindef.BYTE, cAccumBits ∈ minwindef.BYTE, cAccumRedBits ∈ minwindef.BYTE, cAccumGreenBits ∈ minwindef.BYTE, cAccumBlueBits ∈ minwindef.BYTE, cAccumAlphaBits ∈ minwindef.BYTE, cDepthBits ∈ minwindef.BYTE, cStencilBits ∈ minwindef.BYTE, cAuxBuffers ∈ minwindef.BYTE, iLayerType ∈ minwindef.BYTE, bReserved ∈ minwindef.BYTE, dwLayerMask ∈ minwindef.DWORD, dwVisibleMask ∈ minwindef.DWORD, dwDamageMask ∈ minwindef.DWORD }
+    repr PIXELFORMATDESCRIPTOR c(nSize, nVersion, dwFlags, iPixelType, cColorBits, cRedBits, cRedShift, cGreenBits, cGreenShift, cBlueBits, cBlueShift, cAlphaBits, cAlphaShift, cAccumBits, cAccumRedBits, cAccumGreenBits, cAccumBlueBits, cAccumAlphaBits, cDepthBits, cStencilBits, cAuxBuffers, iLayerType, bReserved, dwLayerMask, dwVisibleMask, dwDamageMask)
+    pub set TEXTMETRICA = record { tmHeight ∈ winnt.LONG, tmAscent ∈ winnt.LONG, tmDescent ∈ winnt.LONG, tmInternalLeading ∈ winnt.LONG, tmExternalLeading ∈ winnt.LONG, tmAveCharWidth ∈ winnt.LONG, tmMaxCharWidth ∈ winnt.LONG, tmWeight ∈ winnt.LONG, tmOverhang ∈ winnt.LONG, tmDigitizedAspectX ∈ winnt.LONG, tmDigitizedAspectY ∈ winnt.LONG, tmFirstChar ∈ minwindef.BYTE, tmLastChar ∈ minwindef.BYTE, tmDefaultChar ∈ minwindef.BYTE, tmBreakChar ∈ minwindef.BYTE, tmItalic ∈ minwindef.BYTE, tmUnderlined ∈ minwindef.BYTE, tmStruckOut ∈ minwindef.BYTE, tmPitchAndFamily ∈ minwindef.BYTE, tmCharSet ∈ minwindef.BYTE }
+    repr TEXTMETRICA c(tmHeight, tmAscent, tmDescent, tmInternalLeading, tmExternalLeading, tmAveCharWidth, tmMaxCharWidth, tmWeight, tmOverhang, tmDigitizedAspectX, tmDigitizedAspectY, tmFirstChar, tmLastChar, tmDefaultChar, tmBreakChar, tmItalic, tmUnderlined, tmStruckOut, tmPitchAndFamily, tmCharSet)
+    pub set TEXTMETRICW = record { tmHeight ∈ winnt.LONG, tmAscent ∈ winnt.LONG, tmDescent ∈ winnt.LONG, tmInternalLeading ∈ winnt.LONG, tmExternalLeading ∈ winnt.LONG, tmAveCharWidth ∈ winnt.LONG, tmMaxCharWidth ∈ winnt.LONG, tmWeight ∈ winnt.LONG, tmOverhang ∈ winnt.LONG, tmDigitizedAspectX ∈ winnt.LONG, tmDigitizedAspectY ∈ winnt.LONG, tmFirstChar ∈ winnt.WCHAR, tmLastChar ∈ winnt.WCHAR, tmDefaultChar ∈ winnt.WCHAR, tmBreakChar ∈ winnt.WCHAR, tmItalic ∈ minwindef.BYTE, tmUnderlined ∈ minwindef.BYTE, tmStruckOut ∈ minwindef.BYTE, tmPitchAndFamily ∈ minwindef.BYTE, tmCharSet ∈ minwindef.BYTE }
+    repr TEXTMETRICW c(tmHeight, tmAscent, tmDescent, tmInternalLeading, tmExternalLeading, tmAveCharWidth, tmMaxCharWidth, tmWeight, tmOverhang, tmDigitizedAspectX, tmDigitizedAspectY, tmFirstChar, tmLastChar, tmDefaultChar, tmBreakChar, tmItalic, tmUnderlined, tmStruckOut, tmPitchAndFamily, tmCharSet)
+    pub set WGLSWAP = record { hdc ∈ Option(windef.HDC), uiFlags ∈ minwindef.UINT }
+    repr WGLSWAP c(hdc, uiFlags)
+    pub fn AddFontResourceA(a1 ∈ String) (r ∈ minwindef.INT) where nulfree(a1) { host expr call AddFontResourceA stdcall lib "gdi32" }
+    pub fn Arc(hdc ∈ windef.HDC, x1 ∈ minwindef.INT, y1 ∈ minwindef.INT, x2 ∈ minwindef.INT, y2 ∈ minwindef.INT, x3 ∈ minwindef.INT, y3 ∈ minwindef.INT, x4 ∈ minwindef.INT, y4 ∈ minwindef.INT) (r ∈ minwindef.BOOL) { host expr call Arc stdcall lib "gdi32" }
+    pub fn BitBlt(hdc ∈ windef.HDC, x ∈ minwindef.INT, y ∈ minwindef.INT, cx ∈ minwindef.INT, cy ∈ minwindef.INT, hdcSrc ∈ Option(windef.HDC), x1 ∈ minwindef.INT, y1 ∈ minwindef.INT, rop ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call BitBlt stdcall lib "gdi32" }
+    pub fn CancelDC(hdc ∈ windef.HDC) (r ∈ minwindef.BOOL) { host expr call CancelDC stdcall lib "gdi32" }
+    pub fn Chord(hdc ∈ windef.HDC, x1 ∈ minwindef.INT, y1 ∈ minwindef.INT, x2 ∈ minwindef.INT, y2 ∈ minwindef.INT, x3 ∈ minwindef.INT, y3 ∈ minwindef.INT, x4 ∈ minwindef.INT, y4 ∈ minwindef.INT) (r ∈ minwindef.BOOL) { host expr call Chord stdcall lib "gdi32" }
+    pub fn ChoosePixelFormat(hdc ∈ windef.HDC, ppfd ∈ PIXELFORMATDESCRIPTOR) (r ∈ minwindef.INT) { host expr call ChoosePixelFormat(hdc, &ppfd) stdcall lib "gdi32" }
+    pub fn CloseMetaFile(hdc ∈ windef.HDC) (r ∈ Option(minwindef.HMETAFILE)) { host expr call CloseMetaFile stdcall lib "gdi32" niche NULL }
+    pub fn CombineRgn(hrgnDst ∈ Option(minwindef.HRGN), hrgnSrc1 ∈ Option(minwindef.HRGN), hrgnSrc2 ∈ Option(minwindef.HRGN), iMode ∈ minwindef.INT) (r ∈ minwindef.INT) { host expr call CombineRgn stdcall lib "gdi32" }
+    pub fn CopyMetaFileA(a1 ∈ minwindef.HMETAFILE, a2 ∈ String) (r ∈ Option(minwindef.HMETAFILE)) where nulfree(a2) { host expr call CopyMetaFileA stdcall lib "gdi32" niche NULL }
+    pub fn CopyMetaFileA_null(a1 ∈ minwindef.HMETAFILE) (r ∈ Option(minwindef.HMETAFILE)) { host expr call CopyMetaFileA(a1, NULL) stdcall lib "gdi32" niche NULL }
+    pub fn CreateBitmap(nWidth ∈ minwindef.INT, nHeight ∈ minwindef.INT, nPlanes ∈ minwindef.UINT, nBitCount ∈ minwindef.UINT, lpBits ∈ Option(ptr)) (r ∈ Option(windef.HBITMAP)) { host expr call CreateBitmap stdcall lib "gdi32" niche NULL }
+    pub fn CreateBrushIndirect(plbrush ∈ LOGBRUSH) (r ∈ Option(windef.HBRUSH)) { host expr call CreateBrushIndirect(&plbrush) stdcall lib "gdi32" niche NULL }
+    pub fn CreateCompatibleBitmap(hdc ∈ windef.HDC, cx ∈ minwindef.INT, cy ∈ minwindef.INT) (r ∈ Option(windef.HBITMAP)) { host expr call CreateCompatibleBitmap stdcall lib "gdi32" niche NULL }
+    pub fn CreateDiscardableBitmap(hdc ∈ windef.HDC, cx ∈ minwindef.INT, cy ∈ minwindef.INT) (r ∈ Option(windef.HBITMAP)) { host expr call CreateDiscardableBitmap stdcall lib "gdi32" niche NULL }
+    pub fn CreateCompatibleDC(hdc ∈ Option(windef.HDC)) (r ∈ Option(windef.HDC)) { host expr call CreateCompatibleDC stdcall lib "gdi32" niche NULL }
+    pub fn CreateDCA(pwszDriver ∈ String, pwszDevice ∈ String, pszPort ∈ String, pdm ∈ Option(ptr)) (r ∈ Option(windef.HDC)) where nulfree(pwszDriver) && nulfree(pwszDevice) && nulfree(pszPort) { host expr call CreateDCA stdcall lib "gdi32" niche NULL }
+    pub fn CreateDCA_null(pdm ∈ Option(ptr)) (r ∈ Option(windef.HDC)) { host expr call CreateDCA(NULL, NULL, NULL, pdm) stdcall lib "gdi32" niche NULL }
+    pub fn CreateDCA_pdm(pwszDriver ∈ String, pwszDevice ∈ String, pszPort ∈ String, pdm ∈ DEVMODEA) (r ∈ Option(windef.HDC)) where nulfree(pwszDriver) && nulfree(pwszDevice) && nulfree(pszPort) { host expr call CreateDCA(pwszDriver, pwszDevice, pszPort, &pdm) stdcall lib "gdi32" niche NULL }
+    pub fn CreateDIBitmap(hdc ∈ windef.HDC, pbmih ∈ Option(ptr), flInit ∈ minwindef.DWORD, pjBits ∈ Option(ptr), pbmi ∈ Option(ptr), iUsage ∈ minwindef.UINT) (r ∈ Option(windef.HBITMAP)) { host expr call CreateDIBitmap stdcall lib "gdi32" niche NULL }
+    pub fn CreateDIBitmap_pbmih(hdc ∈ windef.HDC, pbmih ∈ BITMAPINFOHEADER, flInit ∈ minwindef.DWORD, pjBits ∈ Option(ptr), pbmi ∈ Option(ptr), iUsage ∈ minwindef.UINT) (r ∈ Option(windef.HBITMAP)) { host expr call CreateDIBitmap(hdc, &pbmih, flInit, pjBits, pbmi, iUsage) stdcall lib "gdi32" niche NULL }
+    pub fn CreateDIBPatternBrush(h ∈ minwindef.HGLOBAL, iUsage ∈ minwindef.UINT) (r ∈ Option(windef.HBRUSH)) { host expr call CreateDIBPatternBrush stdcall lib "gdi32" niche NULL }
+    pub fn CreateEllipticRgn(x1 ∈ minwindef.INT, y1 ∈ minwindef.INT, x2 ∈ minwindef.INT, y2 ∈ minwindef.INT) (r ∈ Option(minwindef.HRGN)) { host expr call CreateEllipticRgn stdcall lib "gdi32" niche NULL }
+    pub fn CreateEllipticRgnIndirect(lprect ∈ windef.RECT) (r ∈ Option(minwindef.HRGN)) { host expr call CreateEllipticRgnIndirect(&lprect) stdcall lib "gdi32" niche NULL }
+    pub fn CreateFontA(cHeight ∈ minwindef.INT, cWidth ∈ minwindef.INT, cEscapement ∈ minwindef.INT, cOrientation ∈ minwindef.INT, cWeight ∈ minwindef.INT, bItalic ∈ minwindef.DWORD, bUnderline ∈ minwindef.DWORD, bStrikeOut ∈ minwindef.DWORD, iCharSet ∈ minwindef.DWORD, iOutPrecision ∈ minwindef.DWORD, iClipPrecision ∈ minwindef.DWORD, iQuality ∈ minwindef.DWORD, iPitchAndFamily ∈ minwindef.DWORD, pszFaceName ∈ String) (r ∈ Option(windef.HFONT)) where nulfree(pszFaceName) { host expr call CreateFontA stdcall lib "gdi32" niche NULL }
+    pub fn CreateFontA_null(cHeight ∈ minwindef.INT, cWidth ∈ minwindef.INT, cEscapement ∈ minwindef.INT, cOrientation ∈ minwindef.INT, cWeight ∈ minwindef.INT, bItalic ∈ minwindef.DWORD, bUnderline ∈ minwindef.DWORD, bStrikeOut ∈ minwindef.DWORD, iCharSet ∈ minwindef.DWORD, iOutPrecision ∈ minwindef.DWORD, iClipPrecision ∈ minwindef.DWORD, iQuality ∈ minwindef.DWORD, iPitchAndFamily ∈ minwindef.DWORD) (r ∈ Option(windef.HFONT)) { host expr call CreateFontA(cHeight, cWidth, cEscapement, cOrientation, cWeight, bItalic, bUnderline, bStrikeOut, iCharSet, iOutPrecision, iClipPrecision, iQuality, iPitchAndFamily, NULL) stdcall lib "gdi32" niche NULL }
+    pub fn CreateHatchBrush(iHatch ∈ minwindef.INT, color ∈ windef.COLORREF) (r ∈ Option(windef.HBRUSH)) { host expr call CreateHatchBrush stdcall lib "gdi32" niche NULL }
+    pub fn CreateICA(pszDriver ∈ String, pszDevice ∈ String, pszPort ∈ String, pdm ∈ Option(ptr)) (r ∈ Option(windef.HDC)) where nulfree(pszDriver) && nulfree(pszDevice) && nulfree(pszPort) { host expr call CreateICA stdcall lib "gdi32" niche NULL }
+    pub fn CreateICA_null(pdm ∈ Option(ptr)) (r ∈ Option(windef.HDC)) { host expr call CreateICA(NULL, NULL, NULL, pdm) stdcall lib "gdi32" niche NULL }
+    pub fn CreateICA_pdm(pszDriver ∈ String, pszDevice ∈ String, pszPort ∈ String, pdm ∈ DEVMODEA) (r ∈ Option(windef.HDC)) where nulfree(pszDriver) && nulfree(pszDevice) && nulfree(pszPort) { host expr call CreateICA(pszDriver, pszDevice, pszPort, &pdm) stdcall lib "gdi32" niche NULL }
+    pub fn CreateMetaFileA(pszFile ∈ String) (r ∈ Option(windef.HDC)) where nulfree(pszFile) { host expr call CreateMetaFileA stdcall lib "gdi32" niche NULL }
+    pub fn CreateMetaFileA_null() (r ∈ Option(windef.HDC)) { host expr call CreateMetaFileA(NULL) stdcall lib "gdi32" niche NULL }
+    pub fn CreatePen(iStyle ∈ minwindef.INT, cWidth ∈ minwindef.INT, color ∈ windef.COLORREF) (r ∈ Option(windef.HPEN)) { host expr call CreatePen stdcall lib "gdi32" niche NULL }
+    pub fn CreatePenIndirect(plpen ∈ LOGPEN) (r ∈ Option(windef.HPEN)) { host expr call CreatePenIndirect(&plpen) stdcall lib "gdi32" niche NULL }
+    pub fn CreatePatternBrush(hbm ∈ windef.HBITMAP) (r ∈ Option(windef.HBRUSH)) { host expr call CreatePatternBrush stdcall lib "gdi32" niche NULL }
+    pub fn CreateRectRgn(x1 ∈ minwindef.INT, y1 ∈ minwindef.INT, x2 ∈ minwindef.INT, y2 ∈ minwindef.INT) (r ∈ Option(minwindef.HRGN)) { host expr call CreateRectRgn stdcall lib "gdi32" niche NULL }
+    pub fn CreateRectRgnIndirect(lprect ∈ windef.RECT) (r ∈ Option(minwindef.HRGN)) { host expr call CreateRectRgnIndirect(&lprect) stdcall lib "gdi32" niche NULL }
+    pub fn CreateRoundRectRgn(x1 ∈ minwindef.INT, y1 ∈ minwindef.INT, x2 ∈ minwindef.INT, y2 ∈ minwindef.INT, w ∈ minwindef.INT, h ∈ minwindef.INT) (r ∈ Option(minwindef.HRGN)) { host expr call CreateRoundRectRgn stdcall lib "gdi32" niche NULL }
+    pub fn CreateScalableFontResourceA(fdwHidden ∈ minwindef.DWORD, lpszFont ∈ String, lpszFile ∈ String, lpszPath ∈ String) (r ∈ minwindef.BOOL) where nulfree(lpszFont) && nulfree(lpszFile) && nulfree(lpszPath) { host expr call CreateScalableFontResourceA stdcall lib "gdi32" }
+    pub fn CreateScalableFontResourceA_null(fdwHidden ∈ minwindef.DWORD, lpszFont ∈ String, lpszFile ∈ String) (r ∈ minwindef.BOOL) where nulfree(lpszFont) && nulfree(lpszFile) { host expr call CreateScalableFontResourceA(fdwHidden, lpszFont, lpszFile, NULL) stdcall lib "gdi32" }
+    pub fn CreateSolidBrush(color ∈ windef.COLORREF) (r ∈ Option(windef.HBRUSH)) { host expr call CreateSolidBrush stdcall lib "gdi32" niche NULL }
+    pub fn DeleteMetaFile(hmf ∈ minwindef.HMETAFILE) (r ∈ minwindef.BOOL) { host expr call DeleteMetaFile stdcall lib "gdi32" }
+    pub fn DescribePixelFormat(hdc ∈ windef.HDC, iPixelFormat ∈ minwindef.INT, ppfd ∈ Array(0..255) inout) (r ∈ minwindef.INT) where len(ppfd) <= 2^32-1 { host expr call DescribePixelFormat(hdc, iPixelFormat, len(ppfd), ppfd) stdcall lib "gdi32" }
+    pub fn DrawEscape(hdc ∈ windef.HDC, iEscape ∈ minwindef.INT, lpIn ∈ Array(0..255)) (r ∈ minwindef.INT) where len(lpIn) <= 2^31-1 ensure lpIn' == lpIn { host expr call DrawEscape(hdc, iEscape, len(lpIn), lpIn) stdcall lib "gdi32" }
+    pub fn Ellipse(hdc ∈ windef.HDC, left ∈ minwindef.INT, top ∈ minwindef.INT, right ∈ minwindef.INT, bottom ∈ minwindef.INT) (r ∈ minwindef.BOOL) { host expr call Ellipse stdcall lib "gdi32" }
+    pub fn EqualRgn(hrgn1 ∈ minwindef.HRGN, hrgn2 ∈ minwindef.HRGN) (r ∈ minwindef.BOOL) { host expr call EqualRgn stdcall lib "gdi32" }
+    pub fn Escape(hdc ∈ windef.HDC, iEscape ∈ minwindef.INT, pvIn ∈ Array(0..255), pvOut ∈ Option(ptr)) (r ∈ minwindef.INT) where len(pvIn) <= 2^31-1 ensure pvIn' == pvIn { host expr call Escape(hdc, iEscape, len(pvIn), pvIn, pvOut) stdcall lib "gdi32" }
+    pub fn ExtEscape(hdc ∈ windef.HDC, iEscape ∈ minwindef.INT, lpInData ∈ Array(0..255), lpOutData ∈ Array(0..255) inout) (r ∈ minwindef.INT) where len(lpInData) <= 2^31-1 && len(lpOutData) <= 2^31-1 ensure lpInData' == lpInData { host expr call ExtEscape(hdc, iEscape, len(lpInData), lpInData, len(lpOutData), lpOutData) stdcall lib "gdi32" }
+    pub fn ExcludeClipRect(hdc ∈ windef.HDC, left ∈ minwindef.INT, top ∈ minwindef.INT, right ∈ minwindef.INT, bottom ∈ minwindef.INT) (r ∈ minwindef.INT) { host expr call ExcludeClipRect stdcall lib "gdi32" }
+    pub fn ExtCreateRegion(lpx ∈ Option(ptr), lpData ∈ Array(0..255)) (r ∈ Option(minwindef.HRGN)) where len(lpData) <= 2^32-1 ensure lpData' == lpData { host expr call ExtCreateRegion(lpx, len(lpData), lpData) stdcall lib "gdi32" niche NULL }
+    pub fn ExtFloodFill(hdc ∈ windef.HDC, x ∈ minwindef.INT, y ∈ minwindef.INT, color ∈ windef.COLORREF, type ∈ minwindef.UINT) (r ∈ minwindef.BOOL) { host expr call ExtFloodFill stdcall lib "gdi32" }
+    pub fn FillRgn(hdc ∈ windef.HDC, hrgn ∈ minwindef.HRGN, hbr ∈ windef.HBRUSH) (r ∈ minwindef.BOOL) { host expr call FillRgn stdcall lib "gdi32" }
+    pub fn FloodFill(hdc ∈ windef.HDC, x ∈ minwindef.INT, y ∈ minwindef.INT, color ∈ windef.COLORREF) (r ∈ minwindef.BOOL) { host expr call FloodFill stdcall lib "gdi32" }
+    pub fn FrameRgn(hdc ∈ windef.HDC, hrgn ∈ minwindef.HRGN, hbr ∈ windef.HBRUSH, w ∈ minwindef.INT, h ∈ minwindef.INT) (r ∈ minwindef.BOOL) { host expr call FrameRgn stdcall lib "gdi32" }
+    pub fn GetROP2(hdc ∈ windef.HDC) (r ∈ minwindef.INT) { host expr call GetROP2 stdcall lib "gdi32" }
+    pub fn GetAspectRatioFilterEx(hdc ∈ windef.HDC) (lpsize ∈ windef.SIZE, r ∈ minwindef.BOOL) { host expr call GetAspectRatioFilterEx(hdc, &lpsize) stdcall lib "gdi32" }
+    pub fn GetBkColor(hdc ∈ windef.HDC) (r ∈ windef.COLORREF) { host expr call GetBkColor stdcall lib "gdi32" }
+    pub fn GetDCBrushColor(hdc ∈ windef.HDC) (r ∈ windef.COLORREF) { host expr call GetDCBrushColor stdcall lib "gdi32" }
+    pub fn GetDCPenColor(hdc ∈ windef.HDC) (r ∈ windef.COLORREF) { host expr call GetDCPenColor stdcall lib "gdi32" }
+    pub fn GetBkMode(hdc ∈ windef.HDC) (r ∈ minwindef.INT) { host expr call GetBkMode stdcall lib "gdi32" }
+    pub fn GetBitmapBits(hbit ∈ windef.HBITMAP, lpvBits ∈ Array(0..255) inout) (r ∈ winnt.LONG) where len(lpvBits) <= 2^31-1 { host expr call GetBitmapBits(hbit, len(lpvBits), lpvBits) stdcall lib "gdi32" }
+    pub fn GetBitmapDimensionEx(hbit ∈ windef.HBITMAP) (lpsize ∈ windef.SIZE, r ∈ minwindef.BOOL) { host expr call GetBitmapDimensionEx(hbit, &lpsize) stdcall lib "gdi32" }
+    pub fn GetBoundsRect(hdc ∈ windef.HDC, flags ∈ minwindef.UINT) (lprect ∈ windef.RECT, r ∈ minwindef.UINT) { host expr call GetBoundsRect(hdc, &lprect, flags) stdcall lib "gdi32" }
+    pub fn GetBrushOrgEx(hdc ∈ windef.HDC) (lppt ∈ windef.POINT, r ∈ minwindef.BOOL) { host expr call GetBrushOrgEx(hdc, &lppt) stdcall lib "gdi32" }
+    pub fn GetClipBox(hdc ∈ windef.HDC) (lprect ∈ windef.RECT, r ∈ minwindef.INT) { host expr call GetClipBox(hdc, &lprect) stdcall lib "gdi32" }
+    pub fn GetClipRgn(hdc ∈ windef.HDC, hrgn ∈ minwindef.HRGN) (r ∈ minwindef.INT) { host expr call GetClipRgn stdcall lib "gdi32" }
+    pub fn GetMetaRgn(hdc ∈ windef.HDC, hrgn ∈ minwindef.HRGN) (r ∈ minwindef.INT) { host expr call GetMetaRgn stdcall lib "gdi32" }
+    pub fn GetCurrentObject(hdc ∈ windef.HDC, type ∈ minwindef.UINT) (r ∈ Option(windef.HGDIOBJ)) { host expr call GetCurrentObject stdcall lib "gdi32" niche NULL }
+    pub fn GetCurrentPositionEx(hdc ∈ windef.HDC) (lppt ∈ windef.POINT, r ∈ minwindef.BOOL) { host expr call GetCurrentPositionEx(hdc, &lppt) stdcall lib "gdi32" }
+    pub fn GetFontData(hdc ∈ windef.HDC, dwTable ∈ minwindef.DWORD, dwOffset ∈ minwindef.DWORD, pvBuffer ∈ Array(0..255) inout) (r ∈ minwindef.DWORD) where len(pvBuffer) <= 2^32-1 { host expr call GetFontData(hdc, dwTable, dwOffset, pvBuffer, len(pvBuffer)) stdcall lib "gdi32" }
+    pub fn GetGlyphOutlineA(hdc ∈ windef.HDC, uChar ∈ minwindef.UINT, fuFormat ∈ minwindef.UINT, pvBuffer ∈ Array(0..255) inout, lpmat2 ∈ MAT2) (lpgm ∈ GLYPHMETRICS, r ∈ minwindef.DWORD) where len(pvBuffer) <= 2^32-1 { host expr call GetGlyphOutlineA(hdc, uChar, fuFormat, &lpgm, len(pvBuffer), pvBuffer, &lpmat2) stdcall lib "gdi32" }
+    pub fn GetGraphicsMode(hdc ∈ windef.HDC) (r ∈ minwindef.INT) { host expr call GetGraphicsMode stdcall lib "gdi32" }
+    pub fn GetMapMode(hdc ∈ windef.HDC) (r ∈ minwindef.INT) { host expr call GetMapMode stdcall lib "gdi32" }
+    pub fn GetMetaFileBitsEx(hMF ∈ minwindef.HMETAFILE, lpData ∈ Array(0..255) inout) (r ∈ minwindef.UINT) where len(lpData) <= 2^32-1 { host expr call GetMetaFileBitsEx(hMF, len(lpData), lpData) stdcall lib "gdi32" }
+    pub fn GetMetaFileA(lpName ∈ String) (r ∈ Option(minwindef.HMETAFILE)) where nulfree(lpName) { host expr call GetMetaFileA stdcall lib "gdi32" niche NULL }
+    pub fn GetNearestColor(hdc ∈ windef.HDC, color ∈ windef.COLORREF) (r ∈ windef.COLORREF) { host expr call GetNearestColor stdcall lib "gdi32" }
+    pub fn GetNearestPaletteIndex(h ∈ windef.HPALETTE, color ∈ windef.COLORREF) (r ∈ minwindef.UINT) { host expr call GetNearestPaletteIndex stdcall lib "gdi32" }
+    pub fn GetObjectType(h ∈ windef.HGDIOBJ) (r ∈ minwindef.DWORD) { host expr call GetObjectType stdcall lib "gdi32" }
+    pub fn GetOutlineTextMetricsA(hdc ∈ windef.HDC, potm ∈ Array(0..255) inout) (r ∈ minwindef.UINT) where len(potm) <= 2^32-1 { host expr call GetOutlineTextMetricsA(hdc, len(potm), potm) stdcall lib "gdi32" }
+    pub fn GetPixel(hdc ∈ windef.HDC, x ∈ minwindef.INT, y ∈ minwindef.INT) (r ∈ windef.COLORREF) { host expr call GetPixel stdcall lib "gdi32" }
+    pub fn GetPixelFormat(hdc ∈ windef.HDC) (r ∈ minwindef.INT) { host expr call GetPixelFormat stdcall lib "gdi32" }
+    pub fn GetPolyFillMode(hdc ∈ windef.HDC) (r ∈ minwindef.INT) { host expr call GetPolyFillMode stdcall lib "gdi32" }
+    pub fn GetRasterizerCaps(lpraststat ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where len(lpraststat) <= 2^32-1 { host expr call GetRasterizerCaps(lpraststat, len(lpraststat)) stdcall lib "gdi32" }
+    pub fn GetRandomRgn(hdc ∈ windef.HDC, hrgn ∈ minwindef.HRGN, i ∈ minwindef.INT) (r ∈ minwindef.INT) { host expr call GetRandomRgn stdcall lib "gdi32" }
+    pub fn GetRegionData(hrgn ∈ minwindef.HRGN, lpRgnData ∈ Array(0..255) inout) (r ∈ minwindef.DWORD) where len(lpRgnData) <= 2^32-1 { host expr call GetRegionData(hrgn, len(lpRgnData), lpRgnData) stdcall lib "gdi32" }
+    pub fn GetRgnBox(hrgn ∈ minwindef.HRGN) (lprc ∈ windef.RECT, r ∈ minwindef.INT) { host expr call GetRgnBox(hrgn, &lprc) stdcall lib "gdi32" }
+    pub fn GetStockObject(i ∈ minwindef.INT) (r ∈ Option(windef.HGDIOBJ)) { host expr call GetStockObject stdcall lib "gdi32" niche NULL }
+    pub fn GetStretchBltMode(hdc ∈ windef.HDC) (r ∈ minwindef.INT) { host expr call GetStretchBltMode stdcall lib "gdi32" }
+    pub fn GetSystemPaletteUse(hdc ∈ windef.HDC) (r ∈ minwindef.UINT) { host expr call GetSystemPaletteUse stdcall lib "gdi32" }
+    pub fn GetTextCharacterExtra(hdc ∈ windef.HDC) (r ∈ minwindef.INT) { host expr call GetTextCharacterExtra stdcall lib "gdi32" }
+    pub fn GetTextAlign(hdc ∈ windef.HDC) (r ∈ minwindef.UINT) { host expr call GetTextAlign stdcall lib "gdi32" }
+    pub fn GetTextColor(hdc ∈ windef.HDC) (r ∈ windef.COLORREF) { host expr call GetTextColor stdcall lib "gdi32" }
+    pub fn GetTextExtentPointA(hdc ∈ windef.HDC, lpString ∈ Array(0..255)) (lpsz ∈ windef.SIZE, r ∈ minwindef.BOOL) where len(lpString) <= 2^31-1 ensure lpString' == lpString { host expr call GetTextExtentPointA(hdc, lpString, len(lpString), &lpsz) stdcall lib "gdi32" }
+    pub fn GetTextExtentPoint32A(hdc ∈ windef.HDC, lpString ∈ Array(0..255)) (psizl ∈ windef.SIZE, r ∈ minwindef.BOOL) where len(lpString) <= 2^31-1 ensure lpString' == lpString { host expr call GetTextExtentPoint32A(hdc, lpString, len(lpString), &psizl) stdcall lib "gdi32" }
+    pub fn GetTextExtentExPointA(hdc ∈ windef.HDC, lpszString ∈ Array(0..255), cchString ∈ minwindef.INT, nMaxExtent ∈ minwindef.INT, lpnDx ∈ Option(ptr)) (lpnFit ∈ minwindef.INT, lpSize ∈ windef.SIZE, r ∈ minwindef.BOOL) where cchString >= 0 && cchString <= len(lpszString) ensure lpszString' == lpszString { host expr call GetTextExtentExPointA(hdc, lpszString, cchString, nMaxExtent, &lpnFit, lpnDx, &lpSize) stdcall lib "gdi32" }
+    pub fn GetTextCharset(hdc ∈ windef.HDC) (r ∈ minwindef.INT) { host expr call GetTextCharset stdcall lib "gdi32" }
+    pub fn GetTextCharsetInfo(hdc ∈ windef.HDC, lpSig ∈ Option(ptr), dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.INT) { host expr call GetTextCharsetInfo stdcall lib "gdi32" }
+    pub fn GetFontLanguageInfo(hdc ∈ windef.HDC) (r ∈ minwindef.DWORD) { host expr call GetFontLanguageInfo stdcall lib "gdi32" }
+    pub fn GetFontUnicodeRanges(hdc ∈ windef.HDC, lpgs ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call GetFontUnicodeRanges stdcall lib "gdi32" }
+    pub fn AddFontResourceExA(name ∈ String, fl ∈ minwindef.DWORD) (r ∈ minwindef.INT) where nulfree(name) { host expr call AddFontResourceExA(name, fl, NULL) stdcall lib "gdi32" }
+    pub fn RemoveFontResourceExA(name ∈ String, fl ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(name) { host expr call RemoveFontResourceExA(name, fl, NULL) stdcall lib "gdi32" }
+    pub fn AddFontMemResourceEx(pFileView ∈ Array(0..255), pNumFonts ∈ minwindef.DWORD inout) (r ∈ Option(winnt.HANDLE)) where len(pFileView) <= 2^32-1 ensure pFileView' == pFileView { host expr call AddFontMemResourceEx(pFileView, len(pFileView), NULL, &pNumFonts) stdcall lib "gdi32" niche NULL }
+    pub fn RemoveFontMemResourceEx(h ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call RemoveFontMemResourceEx stdcall lib "gdi32" }
+    pub fn GetViewportExtEx(hdc ∈ windef.HDC) (lpsize ∈ windef.SIZE, r ∈ minwindef.BOOL) { host expr call GetViewportExtEx(hdc, &lpsize) stdcall lib "gdi32" }
+    pub fn GetViewportOrgEx(hdc ∈ windef.HDC) (lppoint ∈ windef.POINT, r ∈ minwindef.BOOL) { host expr call GetViewportOrgEx(hdc, &lppoint) stdcall lib "gdi32" }
+    pub fn GetWindowExtEx(hdc ∈ windef.HDC) (lpsize ∈ windef.SIZE, r ∈ minwindef.BOOL) { host expr call GetWindowExtEx(hdc, &lpsize) stdcall lib "gdi32" }
+    pub fn GetWindowOrgEx(hdc ∈ windef.HDC) (lppoint ∈ windef.POINT, r ∈ minwindef.BOOL) { host expr call GetWindowOrgEx(hdc, &lppoint) stdcall lib "gdi32" }
+    pub fn IntersectClipRect(hdc ∈ windef.HDC, left ∈ minwindef.INT, top ∈ minwindef.INT, right ∈ minwindef.INT, bottom ∈ minwindef.INT) (r ∈ minwindef.INT) { host expr call IntersectClipRect stdcall lib "gdi32" }
+    pub fn InvertRgn(hdc ∈ windef.HDC, hrgn ∈ minwindef.HRGN) (r ∈ minwindef.BOOL) { host expr call InvertRgn stdcall lib "gdi32" }
+    pub fn LineTo(hdc ∈ windef.HDC, x ∈ minwindef.INT, y ∈ minwindef.INT) (r ∈ minwindef.BOOL) { host expr call LineTo stdcall lib "gdi32" }
+    pub fn MaskBlt(hdcDest ∈ windef.HDC, xDest ∈ minwindef.INT, yDest ∈ minwindef.INT, width ∈ minwindef.INT, height ∈ minwindef.INT, hdcSrc ∈ windef.HDC, xSrc ∈ minwindef.INT, ySrc ∈ minwindef.INT, hbmMask ∈ windef.HBITMAP, xMask ∈ minwindef.INT, yMask ∈ minwindef.INT, rop ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call MaskBlt stdcall lib "gdi32" }
+    pub fn OffsetClipRgn(hdc ∈ windef.HDC, x ∈ minwindef.INT, y ∈ minwindef.INT) (r ∈ minwindef.INT) { host expr call OffsetClipRgn stdcall lib "gdi32" }
+    pub fn OffsetRgn(hrgn ∈ minwindef.HRGN, x ∈ minwindef.INT, y ∈ minwindef.INT) (r ∈ minwindef.INT) { host expr call OffsetRgn stdcall lib "gdi32" }
+    pub fn PatBlt(hdc ∈ windef.HDC, x ∈ minwindef.INT, y ∈ minwindef.INT, w ∈ minwindef.INT, h ∈ minwindef.INT, rop ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call PatBlt stdcall lib "gdi32" }
+    pub fn Pie(hdc ∈ windef.HDC, left ∈ minwindef.INT, top ∈ minwindef.INT, right ∈ minwindef.INT, bottom ∈ minwindef.INT, xr1 ∈ minwindef.INT, yr1 ∈ minwindef.INT, xr2 ∈ minwindef.INT, yr2 ∈ minwindef.INT) (r ∈ minwindef.BOOL) { host expr call Pie stdcall lib "gdi32" }
+    pub fn PlayMetaFile(hdc ∈ windef.HDC, hmf ∈ minwindef.HMETAFILE) (r ∈ minwindef.BOOL) { host expr call PlayMetaFile stdcall lib "gdi32" }
+    pub fn PaintRgn(hdc ∈ windef.HDC, hrgn ∈ minwindef.HRGN) (r ∈ minwindef.BOOL) { host expr call PaintRgn stdcall lib "gdi32" }
+    pub fn PtInRegion(hrgn ∈ minwindef.HRGN, x ∈ minwindef.INT, y ∈ minwindef.INT) (r ∈ minwindef.BOOL) { host expr call PtInRegion stdcall lib "gdi32" }
+    pub fn PtVisible(hdc ∈ windef.HDC, x ∈ minwindef.INT, y ∈ minwindef.INT) (r ∈ minwindef.BOOL) { host expr call PtVisible stdcall lib "gdi32" }
+    pub fn RectInRegion(hrgn ∈ minwindef.HRGN, lprect ∈ windef.RECT) (r ∈ minwindef.BOOL) { host expr call RectInRegion(hrgn, &lprect) stdcall lib "gdi32" }
+    pub fn RectVisible(hdc ∈ windef.HDC, lprect ∈ windef.RECT) (r ∈ minwindef.BOOL) { host expr call RectVisible(hdc, &lprect) stdcall lib "gdi32" }
+    pub fn Rectangle(hdc ∈ windef.HDC, left ∈ minwindef.INT, top ∈ minwindef.INT, right ∈ minwindef.INT, bottom ∈ minwindef.INT) (r ∈ minwindef.BOOL) { host expr call Rectangle stdcall lib "gdi32" }
+    pub fn RestoreDC(hdc ∈ windef.HDC, nSavedDC ∈ minwindef.INT) (r ∈ minwindef.BOOL) { host expr call RestoreDC stdcall lib "gdi32" }
+    pub fn ResetDCA(hdc ∈ windef.HDC, lpdm ∈ DEVMODEA) (r ∈ Option(windef.HDC)) { host expr call ResetDCA(hdc, &lpdm) stdcall lib "gdi32" niche NULL }
+    pub fn RealizePalette(hdc ∈ windef.HDC) (r ∈ minwindef.UINT) { host expr call RealizePalette stdcall lib "gdi32" }
+    pub fn RemoveFontResourceA(lpFileName ∈ String) (r ∈ minwindef.BOOL) where nulfree(lpFileName) { host expr call RemoveFontResourceA stdcall lib "gdi32" }
+    pub fn RoundRect(hdc ∈ windef.HDC, left ∈ minwindef.INT, top ∈ minwindef.INT, right ∈ minwindef.INT, bottom ∈ minwindef.INT, width ∈ minwindef.INT, height ∈ minwindef.INT) (r ∈ minwindef.BOOL) { host expr call RoundRect stdcall lib "gdi32" }
+    pub fn ResizePalette(hpal ∈ windef.HPALETTE, n ∈ minwindef.UINT) (r ∈ minwindef.BOOL) { host expr call ResizePalette stdcall lib "gdi32" }
+    pub fn SaveDC(hdc ∈ windef.HDC) (r ∈ minwindef.INT) { host expr call SaveDC stdcall lib "gdi32" }
+    pub fn SelectClipRgn(hdc ∈ windef.HDC, hrgn ∈ Option(minwindef.HRGN)) (r ∈ minwindef.INT) { host expr call SelectClipRgn stdcall lib "gdi32" }
+    pub fn ExtSelectClipRgn(hdc ∈ windef.HDC, hrgn ∈ Option(minwindef.HRGN), mode ∈ minwindef.INT) (r ∈ minwindef.INT) { host expr call ExtSelectClipRgn stdcall lib "gdi32" }
+    pub fn SetMetaRgn(hdc ∈ windef.HDC) (r ∈ minwindef.INT) { host expr call SetMetaRgn stdcall lib "gdi32" }
+    pub fn SelectObject(hdc ∈ windef.HDC, h ∈ windef.HGDIOBJ) (r ∈ Option(windef.HGDIOBJ)) { host expr call SelectObject stdcall lib "gdi32" niche NULL }
+    pub fn SelectPalette(hdc ∈ windef.HDC, hPal ∈ windef.HPALETTE, bForceBkgd ∈ minwindef.BOOL) (r ∈ Option(windef.HPALETTE)) { host expr call SelectPalette stdcall lib "gdi32" niche NULL }
+    pub fn SetBkColor(hdc ∈ windef.HDC, color ∈ windef.COLORREF) (r ∈ windef.COLORREF) { host expr call SetBkColor stdcall lib "gdi32" }
+    pub fn SetDCBrushColor(hdc ∈ windef.HDC, color ∈ windef.COLORREF) (r ∈ windef.COLORREF) { host expr call SetDCBrushColor stdcall lib "gdi32" }
+    pub fn SetDCPenColor(hdc ∈ windef.HDC, color ∈ windef.COLORREF) (r ∈ windef.COLORREF) { host expr call SetDCPenColor stdcall lib "gdi32" }
+    pub fn SetBitmapBits(hbm ∈ windef.HBITMAP, pvBits ∈ Array(0..255)) (r ∈ winnt.LONG) where len(pvBits) <= 2^32-1 ensure pvBits' == pvBits { host expr call SetBitmapBits(hbm, len(pvBits), pvBits) stdcall lib "gdi32" }
+    pub fn SetBoundsRect(hdc ∈ windef.HDC, lprect ∈ Option(ptr), flags ∈ minwindef.UINT) (r ∈ minwindef.UINT) { host expr call SetBoundsRect stdcall lib "gdi32" }
+    pub fn SetBoundsRect_lprect(hdc ∈ windef.HDC, lprect ∈ windef.RECT, flags ∈ minwindef.UINT) (r ∈ minwindef.UINT) { host expr call SetBoundsRect(hdc, &lprect, flags) stdcall lib "gdi32" }
+    pub fn SetMapperFlags(hdc ∈ windef.HDC, flags ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call SetMapperFlags stdcall lib "gdi32" }
+    pub fn SetGraphicsMode(hdc ∈ windef.HDC, iMode ∈ minwindef.INT) (r ∈ minwindef.INT) { host expr call SetGraphicsMode stdcall lib "gdi32" }
+    pub fn SetMapMode(hdc ∈ windef.HDC, iMode ∈ minwindef.INT) (r ∈ minwindef.INT) { host expr call SetMapMode stdcall lib "gdi32" }
+    pub fn SetLayout(hdc ∈ windef.HDC, l ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call SetLayout stdcall lib "gdi32" }
+    pub fn GetLayout(hdc ∈ windef.HDC) (r ∈ minwindef.DWORD) { host expr call GetLayout stdcall lib "gdi32" }
+    pub fn SetMetaFileBitsEx(lpData ∈ Array(0..255)) (r ∈ Option(minwindef.HMETAFILE)) where len(lpData) <= 2^32-1 ensure lpData' == lpData { host expr call SetMetaFileBitsEx(len(lpData), lpData) stdcall lib "gdi32" niche NULL }
+    pub fn SetPixel(hdc ∈ windef.HDC, x ∈ minwindef.INT, y ∈ minwindef.INT, color ∈ windef.COLORREF) (r ∈ windef.COLORREF) { host expr call SetPixel stdcall lib "gdi32" }
+    pub fn SetPixelV(hdc ∈ windef.HDC, x ∈ minwindef.INT, y ∈ minwindef.INT, color ∈ windef.COLORREF) (r ∈ minwindef.BOOL) { host expr call SetPixelV stdcall lib "gdi32" }
+    pub fn SetPixelFormat(hdc ∈ windef.HDC, format ∈ minwindef.INT, ppfd ∈ PIXELFORMATDESCRIPTOR) (r ∈ minwindef.BOOL) { host expr call SetPixelFormat(hdc, format, &ppfd) stdcall lib "gdi32" }
+    pub fn SetPolyFillMode(hdc ∈ windef.HDC, mode ∈ minwindef.INT) (r ∈ minwindef.INT) { host expr call SetPolyFillMode stdcall lib "gdi32" }
+    pub fn StretchBlt(hdcDest ∈ windef.HDC, xDest ∈ minwindef.INT, yDest ∈ minwindef.INT, wDest ∈ minwindef.INT, hDest ∈ minwindef.INT, hdcSrc ∈ Option(windef.HDC), xSrc ∈ minwindef.INT, ySrc ∈ minwindef.INT, wSrc ∈ minwindef.INT, hSrc ∈ minwindef.INT, rop ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call StretchBlt stdcall lib "gdi32" }
+    pub fn SetRectRgn(hrgn ∈ minwindef.HRGN, left ∈ minwindef.INT, top ∈ minwindef.INT, right ∈ minwindef.INT, bottom ∈ minwindef.INT) (r ∈ minwindef.BOOL) { host expr call SetRectRgn stdcall lib "gdi32" }
+    pub fn SetROP2(hdc ∈ windef.HDC, rop2 ∈ minwindef.INT) (r ∈ minwindef.INT) { host expr call SetROP2 stdcall lib "gdi32" }
+    pub fn SetStretchBltMode(hdc ∈ windef.HDC, mode ∈ minwindef.INT) (r ∈ minwindef.INT) { host expr call SetStretchBltMode stdcall lib "gdi32" }
+    pub fn SetSystemPaletteUse(hdc ∈ windef.HDC, use_ ∈ minwindef.UINT) (r ∈ minwindef.UINT) { host expr call SetSystemPaletteUse stdcall lib "gdi32" }
+    pub fn SetTextCharacterExtra(hdc ∈ windef.HDC, extra ∈ minwindef.INT) (r ∈ minwindef.INT) { host expr call SetTextCharacterExtra stdcall lib "gdi32" }
+    pub fn SetTextColor(hdc ∈ windef.HDC, color ∈ windef.COLORREF) (r ∈ windef.COLORREF) { host expr call SetTextColor stdcall lib "gdi32" }
+    pub fn SetTextAlign(hdc ∈ windef.HDC, align ∈ minwindef.UINT) (r ∈ minwindef.UINT) { host expr call SetTextAlign stdcall lib "gdi32" }
+    pub fn SetTextJustification(hdc ∈ windef.HDC, extra ∈ minwindef.INT, count ∈ minwindef.INT) (r ∈ minwindef.BOOL) { host expr call SetTextJustification stdcall lib "gdi32" }
+    pub fn UpdateColors(hdc ∈ windef.HDC) (r ∈ minwindef.BOOL) { host expr call UpdateColors stdcall lib "gdi32" }
+    pub fn AlphaBlend(hdcDest ∈ windef.HDC, xoriginDest ∈ minwindef.INT, yoriginDest ∈ minwindef.INT, wDest ∈ minwindef.INT, hDest ∈ minwindef.INT, hdcSrc ∈ windef.HDC, xoriginSrc ∈ minwindef.INT, yoriginSrc ∈ minwindef.INT, wSrc ∈ minwindef.INT, hSrc ∈ minwindef.INT, ftn ∈ BLENDFUNCTION) (r ∈ minwindef.BOOL) { host expr call AlphaBlend stdcall lib "msimg32" }
+    pub fn TransparentBlt(hdcDest ∈ windef.HDC, xoriginDest ∈ minwindef.INT, yoriginDest ∈ minwindef.INT, wDest ∈ minwindef.INT, hDest ∈ minwindef.INT, hdcSrc ∈ windef.HDC, xoriginSrc ∈ minwindef.INT, yoriginSrc ∈ minwindef.INT, wSrc ∈ minwindef.INT, hSrc ∈ minwindef.INT, crTransparent ∈ minwindef.UINT) (r ∈ minwindef.BOOL) { host expr call TransparentBlt stdcall lib "msimg32" }
+    pub fn GdiAlphaBlend(hdcDest ∈ windef.HDC, xoriginDest ∈ minwindef.INT, yoriginDest ∈ minwindef.INT, wDest ∈ minwindef.INT, hDest ∈ minwindef.INT, hdcSrc ∈ windef.HDC, xoriginSrc ∈ minwindef.INT, yoriginSrc ∈ minwindef.INT, wSrc ∈ minwindef.INT, hSrc ∈ minwindef.INT, ftn ∈ BLENDFUNCTION) (r ∈ minwindef.BOOL) { host expr call GdiAlphaBlend stdcall lib "gdi32" }
+    pub fn GdiTransparentBlt(hdcDest ∈ windef.HDC, xoriginDest ∈ minwindef.INT, yoriginDest ∈ minwindef.INT, wDest ∈ minwindef.INT, hDest ∈ minwindef.INT, hdcSrc ∈ windef.HDC, xoriginSrc ∈ minwindef.INT, yoriginSrc ∈ minwindef.INT, wSrc ∈ minwindef.INT, hSrc ∈ minwindef.INT, crTransparent ∈ minwindef.UINT) (r ∈ minwindef.BOOL) { host expr call GdiTransparentBlt stdcall lib "gdi32" }
+    pub fn CloseEnhMetaFile(hdc ∈ windef.HDC) (r ∈ Option(windef.HENHMETAFILE)) { host expr call CloseEnhMetaFile stdcall lib "gdi32" niche NULL }
+    pub fn CopyEnhMetaFileA(hEnh ∈ windef.HENHMETAFILE, lpFileName ∈ String) (r ∈ Option(windef.HENHMETAFILE)) where nulfree(lpFileName) { host expr call CopyEnhMetaFileA stdcall lib "gdi32" niche NULL }
+    pub fn CopyEnhMetaFileA_null(hEnh ∈ windef.HENHMETAFILE) (r ∈ Option(windef.HENHMETAFILE)) { host expr call CopyEnhMetaFileA(hEnh, NULL) stdcall lib "gdi32" niche NULL }
+    pub fn CreateEnhMetaFileA(hdc ∈ Option(windef.HDC), lpFilename ∈ String, lprc ∈ Option(ptr), lpDesc ∈ String) (r ∈ Option(windef.HDC)) where nulfree(lpFilename) && nulfree(lpDesc) { host expr call CreateEnhMetaFileA stdcall lib "gdi32" niche NULL }
+    pub fn CreateEnhMetaFileA_null(hdc ∈ Option(windef.HDC), lprc ∈ Option(ptr)) (r ∈ Option(windef.HDC)) { host expr call CreateEnhMetaFileA(hdc, NULL, lprc, NULL) stdcall lib "gdi32" niche NULL }
+    pub fn CreateEnhMetaFileA_lprc(hdc ∈ Option(windef.HDC), lpFilename ∈ String, lprc ∈ windef.RECT, lpDesc ∈ String) (r ∈ Option(windef.HDC)) where nulfree(lpFilename) && nulfree(lpDesc) { host expr call CreateEnhMetaFileA(hdc, lpFilename, &lprc, lpDesc) stdcall lib "gdi32" niche NULL }
+    pub fn DeleteEnhMetaFile(hmf ∈ Option(windef.HENHMETAFILE)) (r ∈ minwindef.BOOL) { host expr call DeleteEnhMetaFile stdcall lib "gdi32" }
+    pub fn GetEnhMetaFileA(lpName ∈ String) (r ∈ Option(windef.HENHMETAFILE)) where nulfree(lpName) { host expr call GetEnhMetaFileA stdcall lib "gdi32" niche NULL }
+    pub fn GetEnhMetaFileBits(hEMF ∈ windef.HENHMETAFILE, lpData ∈ Array(0..255) inout) (r ∈ minwindef.UINT) where len(lpData) <= 2^32-1 { host expr call GetEnhMetaFileBits(hEMF, len(lpData), lpData) stdcall lib "gdi32" }
+    pub fn GetEnhMetaFileDescriptionA(hemf ∈ windef.HENHMETAFILE, lpDescription ∈ Array(0..255) inout) (r ∈ minwindef.UINT) where len(lpDescription) <= 2^32-1 { host expr call GetEnhMetaFileDescriptionA(hemf, len(lpDescription), lpDescription) stdcall lib "gdi32" }
+    pub fn GetEnhMetaFileHeader(hemf ∈ windef.HENHMETAFILE, lpEnhMetaHeader ∈ Array(0..255) inout) (r ∈ minwindef.UINT) where len(lpEnhMetaHeader) <= 2^32-1 { host expr call GetEnhMetaFileHeader(hemf, len(lpEnhMetaHeader), lpEnhMetaHeader) stdcall lib "gdi32" }
+    pub fn GetEnhMetaFilePixelFormat(hemf ∈ windef.HENHMETAFILE, ppfd ∈ Array(0..255) inout) (r ∈ minwindef.UINT) where len(ppfd) <= 2^32-1 { host expr call GetEnhMetaFilePixelFormat(hemf, len(ppfd), ppfd) stdcall lib "gdi32" }
+    pub fn GetWinMetaFileBits(hemf ∈ windef.HENHMETAFILE, pData16 ∈ Array(0..255) inout, iMapMode ∈ minwindef.INT, hdcRef ∈ windef.HDC) (r ∈ minwindef.UINT) where len(pData16) <= 2^32-1 { host expr call GetWinMetaFileBits(hemf, len(pData16), pData16, iMapMode, hdcRef) stdcall lib "gdi32" }
+    pub fn PlayEnhMetaFile(hdc ∈ windef.HDC, hmf ∈ windef.HENHMETAFILE, lprect ∈ windef.RECT) (r ∈ minwindef.BOOL) { host expr call PlayEnhMetaFile(hdc, hmf, &lprect) stdcall lib "gdi32" }
+    pub fn SetEnhMetaFileBits(pb ∈ Array(0..255)) (r ∈ Option(windef.HENHMETAFILE)) where len(pb) <= 2^32-1 ensure pb' == pb { host expr call SetEnhMetaFileBits(len(pb), pb) stdcall lib "gdi32" niche NULL }
+    pub fn SetWinMetaFileBits(lpMeta16Data ∈ Array(0..255), hdcRef ∈ Option(windef.HDC), lpMFP ∈ Option(ptr)) (r ∈ Option(windef.HENHMETAFILE)) where len(lpMeta16Data) <= 2^32-1 ensure lpMeta16Data' == lpMeta16Data { host expr call SetWinMetaFileBits(len(lpMeta16Data), lpMeta16Data, hdcRef, lpMFP) stdcall lib "gdi32" niche NULL }
+    pub fn SetWinMetaFileBits_lpMFP(lpMeta16Data ∈ Array(0..255), hdcRef ∈ Option(windef.HDC), lpMFP ∈ METAFILEPICT) (r ∈ Option(windef.HENHMETAFILE)) where len(lpMeta16Data) <= 2^32-1 ensure lpMeta16Data' == lpMeta16Data { host expr call SetWinMetaFileBits(len(lpMeta16Data), lpMeta16Data, hdcRef, &lpMFP) stdcall lib "gdi32" niche NULL }
+    pub fn GdiComment(hdc ∈ windef.HDC, lpData ∈ Array(0..255)) (r ∈ minwindef.BOOL) where len(lpData) <= 2^32-1 ensure lpData' == lpData { host expr call GdiComment(hdc, len(lpData), lpData) stdcall lib "gdi32" }
+    pub fn GetTextMetricsA(hdc ∈ windef.HDC) (lptm ∈ TEXTMETRICA, r ∈ minwindef.BOOL) { host expr call GetTextMetricsA(hdc, &lptm) stdcall lib "gdi32" }
+    pub fn ModifyWorldTransform(hdc ∈ windef.HDC, lpxf ∈ Option(ptr), mode ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call ModifyWorldTransform stdcall lib "gdi32" }
+    pub fn SetColorAdjustment(hdc ∈ windef.HDC, lpca ∈ COLORADJUSTMENT) (r ∈ minwindef.BOOL) { host expr call SetColorAdjustment(hdc, &lpca) stdcall lib "gdi32" }
+    pub fn GetColorAdjustment(hdc ∈ windef.HDC) (lpca ∈ COLORADJUSTMENT, r ∈ minwindef.BOOL) { host expr call GetColorAdjustment(hdc, &lpca) stdcall lib "gdi32" }
+    pub fn CreateHalftonePalette(hdc ∈ Option(windef.HDC)) (r ∈ Option(windef.HPALETTE)) { host expr call CreateHalftonePalette stdcall lib "gdi32" niche NULL }
+    pub fn AbortDoc(hdc ∈ windef.HDC) (r ∈ minwindef.INT) { host expr call AbortDoc stdcall lib "gdi32" }
+    pub fn AbortPath(hdc ∈ windef.HDC) (r ∈ minwindef.BOOL) { host expr call AbortPath stdcall lib "gdi32" }
+    pub fn ArcTo(hdc ∈ windef.HDC, left ∈ minwindef.INT, top ∈ minwindef.INT, right ∈ minwindef.INT, bottom ∈ minwindef.INT, xr1 ∈ minwindef.INT, yr1 ∈ minwindef.INT, xr2 ∈ minwindef.INT, yr2 ∈ minwindef.INT) (r ∈ minwindef.BOOL) { host expr call ArcTo stdcall lib "gdi32" }
+    pub fn BeginPath(hdc ∈ windef.HDC) (r ∈ minwindef.BOOL) { host expr call BeginPath stdcall lib "gdi32" }
+    pub fn CloseFigure(hdc ∈ windef.HDC) (r ∈ minwindef.BOOL) { host expr call CloseFigure stdcall lib "gdi32" }
+    pub fn EndPath(hdc ∈ windef.HDC) (r ∈ minwindef.BOOL) { host expr call EndPath stdcall lib "gdi32" }
+    pub fn FillPath(hdc ∈ windef.HDC) (r ∈ minwindef.BOOL) { host expr call FillPath stdcall lib "gdi32" }
+    pub fn FlattenPath(hdc ∈ windef.HDC) (r ∈ minwindef.BOOL) { host expr call FlattenPath stdcall lib "gdi32" }
+    pub fn GetPath(hdc ∈ windef.HDC, apt ∈ Option(ptr), aj ∈ Array(0..255) inout, cpt ∈ minwindef.INT) (r ∈ minwindef.INT) where cpt >= 0 && cpt <= len(aj) { host expr call GetPath stdcall lib "gdi32" }
+    pub fn PathToRegion(hdc ∈ windef.HDC) (r ∈ Option(minwindef.HRGN)) { host expr call PathToRegion stdcall lib "gdi32" niche NULL }
+    pub fn SelectClipPath(hdc ∈ windef.HDC, mode ∈ minwindef.INT) (r ∈ minwindef.BOOL) { host expr call SelectClipPath stdcall lib "gdi32" }
+    pub fn SetArcDirection(hdc ∈ windef.HDC, dir ∈ minwindef.INT) (r ∈ minwindef.INT) { host expr call SetArcDirection stdcall lib "gdi32" }
+    pub fn StrokeAndFillPath(hdc ∈ windef.HDC) (r ∈ minwindef.BOOL) { host expr call StrokeAndFillPath stdcall lib "gdi32" }
+    pub fn StrokePath(hdc ∈ windef.HDC) (r ∈ minwindef.BOOL) { host expr call StrokePath stdcall lib "gdi32" }
+    pub fn WidenPath(hdc ∈ windef.HDC) (r ∈ minwindef.BOOL) { host expr call WidenPath stdcall lib "gdi32" }
+    pub fn GetArcDirection(hdc ∈ windef.HDC) (r ∈ minwindef.INT) { host expr call GetArcDirection stdcall lib "gdi32" }
+    pub fn MoveToEx(hdc ∈ windef.HDC, x ∈ minwindef.INT, y ∈ minwindef.INT) (lppt ∈ windef.POINT, r ∈ minwindef.BOOL) { host expr call MoveToEx(hdc, x, y, &lppt) stdcall lib "gdi32" }
+    pub fn ExtTextOutA(hdc ∈ windef.HDC, x ∈ minwindef.INT, y ∈ minwindef.INT, options ∈ minwindef.UINT, lprect ∈ Option(ptr), lpString ∈ Array(0..255), c ∈ minwindef.UINT, lpDx ∈ Option(ptr)) (r ∈ minwindef.BOOL) where c <= len(lpString) ensure lpString' == lpString { host expr call ExtTextOutA stdcall lib "gdi32" }
+    pub fn ExtTextOutA_lprect(hdc ∈ windef.HDC, x ∈ minwindef.INT, y ∈ minwindef.INT, options ∈ minwindef.UINT, lprect ∈ windef.RECT, lpString ∈ Array(0..255), c ∈ minwindef.UINT, lpDx ∈ Option(ptr)) (r ∈ minwindef.BOOL) where c <= len(lpString) ensure lpString' == lpString { host expr call ExtTextOutA(hdc, x, y, options, &lprect, lpString, c, lpDx) stdcall lib "gdi32" }
+    pub fn SetViewportExtEx(hdc ∈ windef.HDC, x ∈ minwindef.INT, y ∈ minwindef.INT) (lpsz ∈ windef.SIZE, r ∈ minwindef.BOOL) { host expr call SetViewportExtEx(hdc, x, y, &lpsz) stdcall lib "gdi32" }
+    pub fn SetViewportOrgEx(hdc ∈ windef.HDC, x ∈ minwindef.INT, y ∈ minwindef.INT) (lppt ∈ windef.POINT, r ∈ minwindef.BOOL) { host expr call SetViewportOrgEx(hdc, x, y, &lppt) stdcall lib "gdi32" }
+    pub fn SetWindowExtEx(hdc ∈ windef.HDC, x ∈ minwindef.INT, y ∈ minwindef.INT) (lpsz ∈ windef.SIZE, r ∈ minwindef.BOOL) { host expr call SetWindowExtEx(hdc, x, y, &lpsz) stdcall lib "gdi32" }
+    pub fn SetWindowOrgEx(hdc ∈ windef.HDC, x ∈ minwindef.INT, y ∈ minwindef.INT) (lppt ∈ windef.POINT, r ∈ minwindef.BOOL) { host expr call SetWindowOrgEx(hdc, x, y, &lppt) stdcall lib "gdi32" }
+    pub fn OffsetViewportOrgEx(hdc ∈ windef.HDC, x ∈ minwindef.INT, y ∈ minwindef.INT) (lppt ∈ windef.POINT, r ∈ minwindef.BOOL) { host expr call OffsetViewportOrgEx(hdc, x, y, &lppt) stdcall lib "gdi32" }
+    pub fn OffsetWindowOrgEx(hdc ∈ windef.HDC, x ∈ minwindef.INT, y ∈ minwindef.INT) (lppt ∈ windef.POINT, r ∈ minwindef.BOOL) { host expr call OffsetWindowOrgEx(hdc, x, y, &lppt) stdcall lib "gdi32" }
+    pub fn ScaleViewportExtEx(hdc ∈ windef.HDC, xn ∈ minwindef.INT, dx ∈ minwindef.INT, yn ∈ minwindef.INT, yd ∈ minwindef.INT) (lpsz ∈ windef.SIZE, r ∈ minwindef.BOOL) { host expr call ScaleViewportExtEx(hdc, xn, dx, yn, yd, &lpsz) stdcall lib "gdi32" }
+    pub fn ScaleWindowExtEx(hdc ∈ windef.HDC, xn ∈ minwindef.INT, xd ∈ minwindef.INT, yn ∈ minwindef.INT, yd ∈ minwindef.INT) (lpsz ∈ windef.SIZE, r ∈ minwindef.BOOL) { host expr call ScaleWindowExtEx(hdc, xn, xd, yn, yd, &lpsz) stdcall lib "gdi32" }
+    pub fn SetBitmapDimensionEx(hbm ∈ windef.HBITMAP, w ∈ minwindef.INT, h ∈ minwindef.INT) (lpsz ∈ windef.SIZE, r ∈ minwindef.BOOL) { host expr call SetBitmapDimensionEx(hbm, w, h, &lpsz) stdcall lib "gdi32" }
+    pub fn SetBrushOrgEx(hdc ∈ windef.HDC, x ∈ minwindef.INT, y ∈ minwindef.INT) (lppt ∈ windef.POINT, r ∈ minwindef.BOOL) { host expr call SetBrushOrgEx(hdc, x, y, &lppt) stdcall lib "gdi32" }
+    pub fn GetTextFaceA(hdc ∈ windef.HDC, lpName ∈ Array(0..255) inout) (r ∈ minwindef.INT) where len(lpName) <= 2^31-1 { host expr call GetTextFaceA(hdc, len(lpName), lpName) stdcall lib "gdi32" }
+    pub fn GetDCOrgEx(hdc ∈ windef.HDC) (lppt ∈ windef.POINT, r ∈ minwindef.BOOL) { host expr call GetDCOrgEx(hdc, &lppt) stdcall lib "gdi32" }
+    pub fn FixBrushOrgEx(hdc ∈ windef.HDC, x ∈ minwindef.INT, y ∈ minwindef.INT, ptl ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call FixBrushOrgEx stdcall lib "gdi32" }
+    pub fn FixBrushOrgEx_ptl(hdc ∈ windef.HDC, x ∈ minwindef.INT, y ∈ minwindef.INT, ptl ∈ windef.POINT) (r ∈ minwindef.BOOL) { host expr call FixBrushOrgEx(hdc, x, y, &ptl) stdcall lib "gdi32" }
+    pub fn UnrealizeObject(h ∈ windef.HGDIOBJ) (r ∈ minwindef.BOOL) { host expr call UnrealizeObject stdcall lib "gdi32" }
+    pub fn GdiFlush() (r ∈ minwindef.BOOL) { host expr call GdiFlush stdcall lib "gdi32" }
+    pub fn GdiSetBatchLimit(dw ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call GdiSetBatchLimit stdcall lib "gdi32" }
+    pub fn GdiGetBatchLimit() (r ∈ minwindef.DWORD) { host expr call GdiGetBatchLimit stdcall lib "gdi32" }
+    pub fn SetICMMode(hdc ∈ windef.HDC, mode ∈ minwindef.INT) (r ∈ minwindef.INT) { host expr call SetICMMode stdcall lib "gdi32" }
+    pub fn GetColorSpace(hdc ∈ windef.HDC) (r ∈ Option(windef.HCOLORSPACE)) { host expr call GetColorSpace stdcall lib "gdi32" niche NULL }
+    pub fn GetLogColorSpaceA(hColorSpace ∈ windef.HCOLORSPACE, lpBuffer ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where len(lpBuffer) <= 2^32-1 { host expr call GetLogColorSpaceA(hColorSpace, lpBuffer, len(lpBuffer)) stdcall lib "gdi32" }
+    pub fn CreateColorSpaceA(lplcs ∈ LOGCOLORSPACEA) (r ∈ Option(windef.HCOLORSPACE)) { host expr call CreateColorSpaceA(&lplcs) stdcall lib "gdi32" niche NULL }
+    pub fn SetColorSpace(hdc ∈ windef.HDC, hcs ∈ windef.HCOLORSPACE) (r ∈ Option(windef.HCOLORSPACE)) { host expr call SetColorSpace stdcall lib "gdi32" niche NULL }
+    pub fn DeleteColorSpace(hcs ∈ windef.HCOLORSPACE) (r ∈ minwindef.BOOL) { host expr call DeleteColorSpace stdcall lib "gdi32" }
+    pub fn GetICMProfileA(hdc ∈ windef.HDC, pBufSize ∈ minwindef.DWORD inout, pszFilename ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where pBufSize <= len(pszFilename) { host expr call GetICMProfileA(hdc, &pBufSize, pszFilename) stdcall lib "gdi32" }
+    pub fn SetICMProfileA(hdc ∈ windef.HDC, lpFileName ∈ String) (r ∈ minwindef.BOOL) where nulfree(lpFileName) { host expr call SetICMProfileA stdcall lib "gdi32" }
+    pub fn GetDeviceGammaRamp(hdc ∈ windef.HDC, lpRamp ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where len(lpRamp) >= 1536 { host expr call GetDeviceGammaRamp stdcall lib "gdi32" }
+    pub fn SetDeviceGammaRamp(hdc ∈ windef.HDC, lpRamp ∈ Array(0..255)) (r ∈ minwindef.BOOL) where len(lpRamp) >= 1536 ensure lpRamp' == lpRamp { host expr call SetDeviceGammaRamp stdcall lib "gdi32" }
+    pub fn ColorMatchToTarget(hdc ∈ windef.HDC, hdcTarget ∈ windef.HDC, action ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call ColorMatchToTarget stdcall lib "gdi32" }
+    pub fn UpdateICMRegKeyA(reserved ∈ minwindef.DWORD, lpszCMID ∈ String, lpszFileName ∈ String, command ∈ minwindef.UINT) (r ∈ minwindef.BOOL) where reserved == 0 && nulfree(lpszCMID) && nulfree(lpszFileName) { host expr call UpdateICMRegKeyA stdcall lib "gdi32" }
+    pub fn ColorCorrectPalette(hdc ∈ windef.HDC, hPal ∈ windef.HPALETTE, deFirst ∈ minwindef.DWORD, num ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call ColorCorrectPalette stdcall lib "gdi32" }
+    pub fn wglCopyContext(a1 ∈ windef.HGLRC, a2 ∈ windef.HGLRC, a3 ∈ minwindef.UINT) (r ∈ minwindef.BOOL) { host expr call wglCopyContext stdcall lib "opengl32" }
+    pub fn wglCreateContext(a1 ∈ windef.HDC) (r ∈ Option(windef.HGLRC)) { host expr call wglCreateContext stdcall lib "opengl32" niche NULL }
+    pub fn wglCreateLayerContext(a1 ∈ windef.HDC, a2 ∈ minwindef.INT) (r ∈ Option(windef.HGLRC)) { host expr call wglCreateLayerContext stdcall lib "opengl32" niche NULL }
+    pub fn wglDeleteContext(a1 ∈ windef.HGLRC) (r ∈ minwindef.BOOL) { host expr call wglDeleteContext stdcall lib "opengl32" }
+    pub fn wglGetCurrentContext() (r ∈ Option(windef.HGLRC)) { host expr call wglGetCurrentContext stdcall lib "opengl32" niche NULL }
+    pub fn wglGetCurrentDC() (r ∈ Option(windef.HDC)) { host expr call wglGetCurrentDC stdcall lib "opengl32" niche NULL }
+    pub fn wglMakeCurrent(a1 ∈ windef.HDC, a2 ∈ windef.HGLRC) (r ∈ minwindef.BOOL) { host expr call wglMakeCurrent stdcall lib "opengl32" }
+    pub fn wglShareLists(a1 ∈ windef.HGLRC, a2 ∈ windef.HGLRC) (r ∈ minwindef.BOOL) { host expr call wglShareLists stdcall lib "opengl32" }
+    pub fn wglUseFontBitmapsA(a1 ∈ windef.HDC, a2 ∈ minwindef.DWORD, a3 ∈ minwindef.DWORD, a4 ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call wglUseFontBitmapsA stdcall lib "opengl32" }
+    pub fn SwapBuffers(a1 ∈ windef.HDC) (r ∈ minwindef.BOOL) { host expr call SwapBuffers stdcall lib "gdi32" }
+    pub fn wglSetLayerPaletteEntries(a1 ∈ windef.HDC, a2 ∈ minwindef.INT, a3 ∈ minwindef.INT, a4 ∈ minwindef.INT, a5 ∈ windef.COLORREF inout) (r ∈ minwindef.INT) { host expr call wglSetLayerPaletteEntries(a1, a2, a3, a4, &a5) stdcall lib "opengl32" }
+    pub fn wglRealizeLayerPalette(a1 ∈ windef.HDC, a2 ∈ minwindef.INT, a3 ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) { host expr call wglRealizeLayerPalette stdcall lib "opengl32" }
+    pub fn wglSwapLayerBuffers(a1 ∈ windef.HDC, a2 ∈ minwindef.UINT) (r ∈ minwindef.BOOL) { host expr call wglSwapLayerBuffers stdcall lib "opengl32" }
+    pub fn wglSwapMultipleBuffers(a1 ∈ minwindef.UINT, a2 ∈ WGLSWAP) (r ∈ minwindef.DWORD) { host expr call wglSwapMultipleBuffers(a1, &a2) stdcall lib "opengl32" }
+    pub R2_BLACK = 1
+    pub R2_NOTMERGEPEN = 2
+    pub R2_MASKNOTPEN = 3
+    pub R2_NOTCOPYPEN = 4
+    pub R2_MASKPENNOT = 5
+    pub R2_NOT = 6
+    pub R2_XORPEN = 7
+    pub R2_NOTMASKPEN = 8
+    pub R2_MASKPEN = 9
+    pub R2_NOTXORPEN = 10
+    pub R2_NOP = 11
+    pub R2_MERGENOTPEN = 12
+    pub R2_COPYPEN = 13
+    pub R2_MERGEPENNOT = 14
+    pub R2_MERGEPEN = 15
+    pub R2_WHITE = 16
+    pub R2_LAST = 16
+    pub SRCCOPY = 13369376
+    pub SRCPAINT = 15597702
+    pub SRCAND = 8913094
+    pub SRCINVERT = 6684742
+    pub SRCERASE = 4457256
+    pub NOTSRCCOPY = 3342344
+    pub NOTSRCERASE = 1114278
+    pub MERGECOPY = 12583114
+    pub MERGEPAINT = 12255782
+    pub PATCOPY = 15728673
+    pub PATPAINT = 16452105
+    pub PATINVERT = 5898313
+    pub DSTINVERT = 5570569
+    pub BLACKNESS = 66
+    pub WHITENESS = 16711778
+    pub NOMIRRORBITMAP = 2147483648
+    pub CAPTUREBLT = 1073741824
+    pub GDI_ERROR = 4294967295
+    pub ERROR = 0
+    pub NULLREGION = 1
+    pub SIMPLEREGION = 2
+    pub COMPLEXREGION = 3
+    pub RGN_ERROR = 0
+    pub RGN_AND = 1
+    pub RGN_OR = 2
+    pub RGN_XOR = 3
+    pub RGN_DIFF = 4
+    pub RGN_COPY = 5
+    pub RGN_MIN = 1
+    pub RGN_MAX = 5
+    pub BLACKONWHITE = 1
+    pub WHITEONBLACK = 2
+    pub COLORONCOLOR = 3
+    pub HALFTONE = 4
+    pub MAXSTRETCHBLTMODE = 4
+    pub STRETCH_ANDSCANS = 1
+    pub STRETCH_ORSCANS = 2
+    pub STRETCH_DELETESCANS = 3
+    pub STRETCH_HALFTONE = 4
+    pub ALTERNATE = 1
+    pub WINDING = 2
+    pub POLYFILL_LAST = 2
+    pub LAYOUT_RTL = 1
+    pub LAYOUT_BTT = 2
+    pub LAYOUT_VBH = 4
+    pub LAYOUT_ORIENTATIONMASK = 7
+    pub LAYOUT_BITMAPORIENTATIONPRESERVED = 8
+    pub TA_NOUPDATECP = 0
+    pub TA_UPDATECP = 1
+    pub TA_LEFT = 0
+    pub TA_RIGHT = 2
+    pub TA_CENTER = 6
+    pub TA_TOP = 0
+    pub TA_BOTTOM = 8
+    pub TA_BASELINE = 24
+    pub TA_RTLREADING = 256
+    pub TA_MASK = 287
+    pub VTA_BASELINE = 24
+    pub VTA_LEFT = 8
+    pub VTA_RIGHT = 0
+    pub VTA_CENTER = 6
+    pub VTA_BOTTOM = 2
+    pub VTA_TOP = 0
+    pub ETO_OPAQUE = 2
+    pub ETO_CLIPPED = 4
+    pub ETO_GLYPH_INDEX = 16
+    pub ETO_RTLREADING = 128
+    pub ETO_NUMERICSLOCAL = 1024
+    pub ETO_NUMERICSLATIN = 2048
+    pub ETO_IGNORELANGUAGE = 4096
+    pub ETO_PDY = 8192
+    pub ETO_REVERSE_INDEX_MAP = 65536
+    pub ASPECT_FILTERING = 1
+    pub DCB_RESET = 1
+    pub DCB_ACCUMULATE = 2
+    pub DCB_DIRTY = 2
+    pub DCB_SET = 3
+    pub DCB_ENABLE = 4
+    pub DCB_DISABLE = 8
+    pub META_SETBKCOLOR = 513
+    pub META_SETBKMODE = 258
+    pub META_SETMAPMODE = 259
+    pub META_SETROP2 = 260
+    pub META_SETRELABS = 261
+    pub META_SETPOLYFILLMODE = 262
+    pub META_SETSTRETCHBLTMODE = 263
+    pub META_SETTEXTCHAREXTRA = 264
+    pub META_SETTEXTCOLOR = 521
+    pub META_SETTEXTJUSTIFICATION = 522
+    pub META_SETWINDOWORG = 523
+    pub META_SETWINDOWEXT = 524
+    pub META_SETVIEWPORTORG = 525
+    pub META_SETVIEWPORTEXT = 526
+    pub META_OFFSETWINDOWORG = 527
+    pub META_SCALEWINDOWEXT = 1040
+    pub META_OFFSETVIEWPORTORG = 529
+    pub META_SCALEVIEWPORTEXT = 1042
+    pub META_LINETO = 531
+    pub META_MOVETO = 532
+    pub META_EXCLUDECLIPRECT = 1045
+    pub META_INTERSECTCLIPRECT = 1046
+    pub META_ARC = 2071
+    pub META_ELLIPSE = 1048
+    pub META_FLOODFILL = 1049
+    pub META_PIE = 2074
+    pub META_RECTANGLE = 1051
+    pub META_ROUNDRECT = 1564
+    pub META_PATBLT = 1565
+    pub META_SAVEDC = 30
+    pub META_SETPIXEL = 1055
+    pub META_OFFSETCLIPRGN = 544
+    pub META_TEXTOUT = 1313
+    pub META_BITBLT = 2338
+    pub META_STRETCHBLT = 2851
+    pub META_POLYGON = 804
+    pub META_POLYLINE = 805
+    pub META_ESCAPE = 1574
+    pub META_RESTOREDC = 295
+    pub META_FILLREGION = 552
+    pub META_FRAMEREGION = 1065
+    pub META_INVERTREGION = 298
+    pub META_PAINTREGION = 299
+    pub META_SELECTCLIPREGION = 300
+    pub META_SELECTOBJECT = 301
+    pub META_SETTEXTALIGN = 302
+    pub META_CHORD = 2096
+    pub META_SETMAPPERFLAGS = 561
+    pub META_EXTTEXTOUT = 2610
+    pub META_SETDIBTODEV = 3379
+    pub META_SELECTPALETTE = 564
+    pub META_REALIZEPALETTE = 53
+    pub META_ANIMATEPALETTE = 1078
+    pub META_SETPALENTRIES = 55
+    pub META_POLYPOLYGON = 1336
+    pub META_RESIZEPALETTE = 313
+    pub META_DIBBITBLT = 2368
+    pub META_DIBSTRETCHBLT = 2881
+    pub META_DIBCREATEPATTERNBRUSH = 322
+    pub META_STRETCHDIB = 3907
+    pub META_EXTFLOODFILL = 1352
+    pub META_SETLAYOUT = 329
+    pub META_DELETEOBJECT = 496
+    pub META_CREATEPALETTE = 247
+    pub META_CREATEPATTERNBRUSH = 505
+    pub META_CREATEPENINDIRECT = 762
+    pub META_CREATEFONTINDIRECT = 763
+    pub META_CREATEBRUSHINDIRECT = 764
+    pub META_CREATEREGION = 1791
+    pub NEWFRAME = 1
+    pub ABORTDOC = 2
+    pub NEXTBAND = 3
+    pub SETCOLORTABLE = 4
+    pub GETCOLORTABLE = 5
+    pub FLUSHOUTPUT = 6
+    pub DRAFTMODE = 7
+    pub QUERYESCSUPPORT = 8
+    pub SETABORTPROC = 9
+    pub STARTDOC = 10
+    pub ENDDOC = 11
+    pub GETPHYSPAGESIZE = 12
+    pub GETPRINTINGOFFSET = 13
+    pub GETSCALINGFACTOR = 14
+    pub MFCOMMENT = 15
+    pub GETPENWIDTH = 16
+    pub SETCOPYCOUNT = 17
+    pub SELECTPAPERSOURCE = 18
+    pub DEVICEDATA = 19
+    pub PASSTHROUGH = 19
+    pub GETTECHNOLGY = 20
+    pub GETTECHNOLOGY = 20
+    pub SETLINECAP = 21
+    pub SETLINEJOIN = 22
+    pub SETMITERLIMIT = 23
+    pub BANDINFO = 24
+    pub DRAWPATTERNRECT = 25
+    pub GETVECTORPENSIZE = 26
+    pub GETVECTORBRUSHSIZE = 27
+    pub ENABLEDUPLEX = 28
+    pub GETSETPAPERBINS = 29
+    pub GETSETPRINTORIENT = 30
+    pub ENUMPAPERBINS = 31
+    pub SETDIBSCALING = 32
+    pub EPSPRINTING = 33
+    pub ENUMPAPERMETRICS = 34
+    pub GETSETPAPERMETRICS = 35
+    pub POSTSCRIPT_DATA = 37
+    pub POSTSCRIPT_IGNORE = 38
+    pub MOUSETRAILS = 39
+    pub GETDEVICEUNITS = 42
+    pub GETEXTENDEDTEXTMETRICS = 256
+    pub GETEXTENTTABLE = 257
+    pub GETPAIRKERNTABLE = 258
+    pub GETTRACKKERNTABLE = 259
+    pub EXTTEXTOUT = 512
+    pub GETFACENAME = 513
+    pub DOWNLOADFACE = 514
+    pub ENABLERELATIVEWIDTHS = 768
+    pub ENABLEPAIRKERNING = 769
+    pub SETKERNTRACK = 770
+    pub SETALLJUSTVALUES = 771
+    pub SETCHARSET = 772
+    pub STRETCHBLT = 2048
+    pub METAFILE_DRIVER = 2049
+    pub GETSETSCREENPARAMS = 3072
+    pub QUERYDIBSUPPORT = 3073
+    pub BEGIN_PATH = 4096
+    pub CLIP_TO_PATH = 4097
+    pub END_PATH = 4098
+    pub EXT_DEVICE_CAPS = 4099
+    pub RESTORE_CTM = 4100
+    pub SAVE_CTM = 4101
+    pub SET_ARC_DIRECTION = 4102
+    pub SET_BACKGROUND_COLOR = 4103
+    pub SET_POLY_MODE = 4104
+    pub SET_SCREEN_ANGLE = 4105
+    pub SET_SPREAD = 4106
+    pub TRANSFORM_CTM = 4107
+    pub SET_CLIP_BOX = 4108
+    pub SET_BOUNDS = 4109
+    pub SET_MIRROR_MODE = 4110
+    pub OPENCHANNEL = 4110
+    pub DOWNLOADHEADER = 4111
+    pub CLOSECHANNEL = 4112
+    pub POSTSCRIPT_PASSTHROUGH = 4115
+    pub ENCAPSULATED_POSTSCRIPT = 4116
+    pub POSTSCRIPT_IDENTIFY = 4117
+    pub POSTSCRIPT_INJECTION = 4118
+    pub CHECKJPEGFORMAT = 4119
+    pub CHECKPNGFORMAT = 4120
+    pub GET_PS_FEATURESETTING = 4121
+    pub GDIPLUS_TS_QUERYVER = 4122
+    pub GDIPLUS_TS_RECORD = 4123
+    pub MILCORE_TS_QUERYVER_RESULT_FALSE = 0
+    pub MILCORE_TS_QUERYVER_RESULT_TRUE = 2147483647
+    pub SPCLPASSTHROUGH2 = 4568
+    pub PSIDENT_GDICENTRIC = 0
+    pub PSIDENT_PSCENTRIC = 1
+    pub PSINJECT_BEGINSTREAM = 1
+    pub PSINJECT_PSADOBE = 2
+    pub PSINJECT_PAGESATEND = 3
+    pub PSINJECT_PAGES = 4
+    pub PSINJECT_DOCNEEDEDRES = 5
+    pub PSINJECT_DOCSUPPLIEDRES = 6
+    pub PSINJECT_PAGEORDER = 7
+    pub PSINJECT_ORIENTATION = 8
+    pub PSINJECT_BOUNDINGBOX = 9
+    pub PSINJECT_DOCUMENTPROCESSCOLORS = 10
+    pub PSINJECT_COMMENTS = 11
+    pub PSINJECT_BEGINDEFAULTS = 12
+    pub PSINJECT_ENDDEFAULTS = 13
+    pub PSINJECT_BEGINPROLOG = 14
+    pub PSINJECT_ENDPROLOG = 15
+    pub PSINJECT_BEGINSETUP = 16
+    pub PSINJECT_ENDSETUP = 17
+    pub PSINJECT_TRAILER = 18
+    pub PSINJECT_EOF = 19
+    pub PSINJECT_ENDSTREAM = 20
+    pub PSINJECT_DOCUMENTPROCESSCOLORSATEND = 21
+    pub PSINJECT_PAGENUMBER = 100
+    pub PSINJECT_BEGINPAGESETUP = 101
+    pub PSINJECT_ENDPAGESETUP = 102
+    pub PSINJECT_PAGETRAILER = 103
+    pub PSINJECT_PLATECOLOR = 104
+    pub PSINJECT_SHOWPAGE = 105
+    pub PSINJECT_PAGEBBOX = 106
+    pub PSINJECT_ENDPAGECOMMENTS = 107
+    pub PSINJECT_VMSAVE = 200
+    pub PSINJECT_VMRESTORE = 201
+    pub PSINJECT_DLFONT = 3722304989
+    pub FEATURESETTING_NUP = 0
+    pub FEATURESETTING_OUTPUT = 1
+    pub FEATURESETTING_PSLEVEL = 2
+    pub FEATURESETTING_CUSTPAPER = 3
+    pub FEATURESETTING_MIRROR = 4
+    pub FEATURESETTING_NEGATIVE = 5
+    pub FEATURESETTING_PROTOCOL = 6
+    pub FEATURESETTING_PRIVATE_BEGIN = 4096
+    pub FEATURESETTING_PRIVATE_END = 8191
+    pub PSPROTOCOL_ASCII = 0
+    pub PSPROTOCOL_BCP = 1
+    pub PSPROTOCOL_TBCP = 2
+    pub PSPROTOCOL_BINARY = 3
+    pub QDI_SETDIBITS = 1
+    pub QDI_GETDIBITS = 2
+    pub QDI_DIBTOSCREEN = 4
+    pub QDI_STRETCHDIB = 8
+    pub SP_NOTREPORTED = 16384
+    pub SP_ERROR = -1
+    pub SP_APPABORT = -2
+    pub SP_USERABORT = -3
+    pub SP_OUTOFDISK = -4
+    pub SP_OUTOFMEMORY = -5
+    pub PR_JOBSTATUS = 0
+    pub OBJ_PEN = 1
+    pub OBJ_BRUSH = 2
+    pub OBJ_DC = 3
+    pub OBJ_METADC = 4
+    pub OBJ_PAL = 5
+    pub OBJ_FONT = 6
+    pub OBJ_BITMAP = 7
+    pub OBJ_REGION = 8
+    pub OBJ_METAFILE = 9
+    pub OBJ_MEMDC = 10
+    pub OBJ_EXTPEN = 11
+    pub OBJ_ENHMETADC = 12
+    pub OBJ_ENHMETAFILE = 13
+    pub OBJ_COLORSPACE = 14
+    pub GDI_OBJ_LAST = 14
+    pub GDI_MIN_OBJ_TYPE = 1
+    pub GDI_MAX_OBJ_TYPE = 14
+    pub MWT_IDENTITY = 1
+    pub MWT_LEFTMULTIPLY = 2
+    pub MWT_RIGHTMULTIPLY = 3
+    pub MWT_MIN = 1
+    pub MWT_MAX = 3
+    pub CS_ENABLE = 1
+    pub CS_DISABLE = 2
+    pub CS_DELETE_TRANSFORM = 3
+    pub LCS_SIGNATURE = 1347637059
+    pub LCS_sRGB = 1934772034
+    pub LCS_WINDOWS_COLOR_SPACE = 1466527264
+    pub LCS_CALIBRATED_RGB = 0
+    pub LCS_GM_BUSINESS = 1
+    pub LCS_GM_GRAPHICS = 2
+    pub LCS_GM_IMAGES = 4
+    pub LCS_GM_ABS_COLORIMETRIC = 8
+    pub CM_OUT_OF_GAMUT = 255
+    pub CM_IN_GAMUT = 0
+    pub ICM_ADDPROFILE = 1
+    pub ICM_DELETEPROFILE = 2
+    pub ICM_QUERYPROFILE = 3
+    pub ICM_SETDEFAULTPROFILE = 4
+    pub ICM_REGISTERICMATCHER = 5
+    pub ICM_UNREGISTERICMATCHER = 6
+    pub ICM_QUERYMATCH = 7
+    pub PROFILE_LINKED = 1279872587
+    pub PROFILE_EMBEDDED = 1296188740
+    pub BI_RGB = 0
+    pub BI_RLE8 = 1
+    pub BI_RLE4 = 2
+    pub BI_BITFIELDS = 3
+    pub BI_JPEG = 4
+    pub BI_PNG = 5
+    pub TCI_SRCCHARSET = 1
+    pub TCI_SRCCODEPAGE = 2
+    pub TCI_SRCFONTSIG = 3
+    pub TCI_SRCLOCALE = 4096
+    pub TMPF_FIXED_PITCH = 1
+    pub TMPF_VECTOR = 2
+    pub TMPF_DEVICE = 8
+    pub TMPF_TRUETYPE = 4
+    pub NTM_REGULAR = 64
+    pub NTM_BOLD = 32
+    pub NTM_ITALIC = 1
+    pub NTM_NONNEGATIVE_AC = 65536
+    pub NTM_PS_OPENTYPE = 131072
+    pub NTM_TT_OPENTYPE = 262144
+    pub NTM_MULTIPLEMASTER = 524288
+    pub NTM_TYPE1 = 1048576
+    pub NTM_DSIG = 2097152
+    pub LF_FACESIZE = 32
+    pub LF_FULLFACESIZE = 64
+    pub OUT_DEFAULT_PRECIS = 0
+    pub OUT_STRING_PRECIS = 1
+    pub OUT_CHARACTER_PRECIS = 2
+    pub OUT_STROKE_PRECIS = 3
+    pub OUT_TT_PRECIS = 4
+    pub OUT_DEVICE_PRECIS = 5
+    pub OUT_RASTER_PRECIS = 6
+    pub OUT_TT_ONLY_PRECIS = 7
+    pub OUT_OUTLINE_PRECIS = 8
+    pub OUT_SCREEN_OUTLINE_PRECIS = 9
+    pub OUT_PS_ONLY_PRECIS = 10
+    pub CLIP_DEFAULT_PRECIS = 0
+    pub CLIP_CHARACTER_PRECIS = 1
+    pub CLIP_STROKE_PRECIS = 2
+    pub CLIP_MASK = 15
+    pub CLIP_LH_ANGLES = 16
+    pub CLIP_TT_ALWAYS = 32
+    pub CLIP_DFA_DISABLE = 64
+    pub CLIP_EMBEDDED = 128
+    pub DEFAULT_QUALITY = 0
+    pub DRAFT_QUALITY = 1
+    pub PROOF_QUALITY = 2
+    pub NONANTIALIASED_QUALITY = 3
+    pub ANTIALIASED_QUALITY = 4
+    pub CLEARTYPE_QUALITY = 5
+    pub CLEARTYPE_NATURAL_QUALITY = 6
+    pub DEFAULT_PITCH = 0
+    pub FIXED_PITCH = 1
+    pub VARIABLE_PITCH = 2
+    pub MONO_FONT = 8
+    pub ANSI_CHARSET = 0
+    pub DEFAULT_CHARSET = 1
+    pub SYMBOL_CHARSET = 2
+    pub SHIFTJIS_CHARSET = 128
+    pub HANGEUL_CHARSET = 129
+    pub HANGUL_CHARSET = 129
+    pub GB2312_CHARSET = 134
+    pub CHINESEBIG5_CHARSET = 136
+    pub OEM_CHARSET = 255
+    pub JOHAB_CHARSET = 130
+    pub HEBREW_CHARSET = 177
+    pub ARABIC_CHARSET = 178
+    pub GREEK_CHARSET = 161
+    pub TURKISH_CHARSET = 162
+    pub VIETNAMESE_CHARSET = 163
+    pub THAI_CHARSET = 222
+    pub EASTEUROPE_CHARSET = 238
+    pub RUSSIAN_CHARSET = 204
+    pub MAC_CHARSET = 77
+    pub BALTIC_CHARSET = 186
+    pub FS_LATIN1 = 1
+    pub FS_LATIN2 = 2
+    pub FS_CYRILLIC = 4
+    pub FS_GREEK = 8
+    pub FS_TURKISH = 16
+    pub FS_HEBREW = 32
+    pub FS_ARABIC = 64
+    pub FS_BALTIC = 128
+    pub FS_VIETNAMESE = 256
+    pub FS_THAI = 65536
+    pub FS_JISJAPAN = 131072
+    pub FS_CHINESESIMP = 262144
+    pub FS_WANSUNG = 524288
+    pub FS_CHINESETRAD = 1048576
+    pub FS_JOHAB = 2097152
+    pub FS_SYMBOL = 2147483648
+    pub FF_DONTCARE = 0
+    pub FF_ROMAN = 16
+    pub FF_SWISS = 32
+    pub FF_MODERN = 48
+    pub FF_SCRIPT = 64
+    pub FF_DECORATIVE = 80
+    pub FW_DONTCARE = 0
+    pub FW_THIN = 100
+    pub FW_EXTRALIGHT = 200
+    pub FW_LIGHT = 300
+    pub FW_NORMAL = 400
+    pub FW_MEDIUM = 500
+    pub FW_SEMIBOLD = 600
+    pub FW_BOLD = 700
+    pub FW_EXTRABOLD = 800
+    pub FW_HEAVY = 900
+    pub FW_ULTRALIGHT = 200
+    pub FW_REGULAR = 400
+    pub FW_DEMIBOLD = 600
+    pub FW_ULTRABOLD = 800
+    pub FW_BLACK = 900
+    pub PANOSE_COUNT = 10
+    pub PAN_FAMILYTYPE_INDEX = 0
+    pub PAN_SERIFSTYLE_INDEX = 1
+    pub PAN_WEIGHT_INDEX = 2
+    pub PAN_PROPORTION_INDEX = 3
+    pub PAN_CONTRAST_INDEX = 4
+    pub PAN_STROKEVARIATION_INDEX = 5
+    pub PAN_ARMSTYLE_INDEX = 6
+    pub PAN_LETTERFORM_INDEX = 7
+    pub PAN_MIDLINE_INDEX = 8
+    pub PAN_XHEIGHT_INDEX = 9
+    pub PAN_CULTURE_LATIN = 0
+    pub PAN_ANY = 0
+    pub PAN_NO_FIT = 1
+    pub PAN_FAMILY_TEXT_DISPLAY = 2
+    pub PAN_FAMILY_SCRIPT = 3
+    pub PAN_FAMILY_DECORATIVE = 4
+    pub PAN_FAMILY_PICTORIAL = 5
+    pub PAN_SERIF_COVE = 2
+    pub PAN_SERIF_OBTUSE_COVE = 3
+    pub PAN_SERIF_SQUARE_COVE = 4
+    pub PAN_SERIF_OBTUSE_SQUARE_COVE = 5
+    pub PAN_SERIF_SQUARE = 6
+    pub PAN_SERIF_THIN = 7
+    pub PAN_SERIF_BONE = 8
+    pub PAN_SERIF_EXAGGERATED = 9
+    pub PAN_SERIF_TRIANGLE = 10
+    pub PAN_SERIF_NORMAL_SANS = 11
+    pub PAN_SERIF_OBTUSE_SANS = 12
+    pub PAN_SERIF_PERP_SANS = 13
+    pub PAN_SERIF_FLARED = 14
+    pub PAN_SERIF_ROUNDED = 15
+    pub PAN_WEIGHT_VERY_LIGHT = 2
+    pub PAN_WEIGHT_LIGHT = 3
+    pub PAN_WEIGHT_THIN = 4
+    pub PAN_WEIGHT_BOOK = 5
+    pub PAN_WEIGHT_MEDIUM = 6
+    pub PAN_WEIGHT_DEMI = 7
+    pub PAN_WEIGHT_BOLD = 8
+    pub PAN_WEIGHT_HEAVY = 9
+    pub PAN_WEIGHT_BLACK = 10
+    pub PAN_WEIGHT_NORD = 11
+    pub PAN_PROP_OLD_STYLE = 2
+    pub PAN_PROP_MODERN = 3
+    pub PAN_PROP_EVEN_WIDTH = 4
+    pub PAN_PROP_EXPANDED = 5
+    pub PAN_PROP_CONDENSED = 6
+    pub PAN_PROP_VERY_EXPANDED = 7
+    pub PAN_PROP_VERY_CONDENSED = 8
+    pub PAN_PROP_MONOSPACED = 9
+    pub PAN_CONTRAST_NONE = 2
+    pub PAN_CONTRAST_VERY_LOW = 3
+    pub PAN_CONTRAST_LOW = 4
+    pub PAN_CONTRAST_MEDIUM_LOW = 5
+    pub PAN_CONTRAST_MEDIUM = 6
+    pub PAN_CONTRAST_MEDIUM_HIGH = 7
+    pub PAN_CONTRAST_HIGH = 8
+    pub PAN_CONTRAST_VERY_HIGH = 9
+    pub PAN_STROKE_GRADUAL_DIAG = 2
+    pub PAN_STROKE_GRADUAL_TRAN = 3
+    pub PAN_STROKE_GRADUAL_VERT = 4
+    pub PAN_STROKE_GRADUAL_HORZ = 5
+    pub PAN_STROKE_RAPID_VERT = 6
+    pub PAN_STROKE_RAPID_HORZ = 7
+    pub PAN_STROKE_INSTANT_VERT = 8
+    pub PAN_STRAIGHT_ARMS_HORZ = 2
+    pub PAN_STRAIGHT_ARMS_WEDGE = 3
+    pub PAN_STRAIGHT_ARMS_VERT = 4
+    pub PAN_STRAIGHT_ARMS_SINGLE_SERIF = 5
+    pub PAN_STRAIGHT_ARMS_DOUBLE_SERIF = 6
+    pub PAN_BENT_ARMS_HORZ = 7
+    pub PAN_BENT_ARMS_WEDGE = 8
+    pub PAN_BENT_ARMS_VERT = 9
+    pub PAN_BENT_ARMS_SINGLE_SERIF = 10
+    pub PAN_BENT_ARMS_DOUBLE_SERIF = 11
+    pub PAN_LETT_NORMAL_CONTACT = 2
+    pub PAN_LETT_NORMAL_WEIGHTED = 3
+    pub PAN_LETT_NORMAL_BOXED = 4
+    pub PAN_LETT_NORMAL_FLATTENED = 5
+    pub PAN_LETT_NORMAL_ROUNDED = 6
+    pub PAN_LETT_NORMAL_OFF_CENTER = 7
+    pub PAN_LETT_NORMAL_SQUARE = 8
+    pub PAN_LETT_OBLIQUE_CONTACT = 9
+    pub PAN_LETT_OBLIQUE_WEIGHTED = 10
+    pub PAN_LETT_OBLIQUE_BOXED = 11
+    pub PAN_LETT_OBLIQUE_FLATTENED = 12
+    pub PAN_LETT_OBLIQUE_ROUNDED = 13
+    pub PAN_LETT_OBLIQUE_OFF_CENTER = 14
+    pub PAN_LETT_OBLIQUE_SQUARE = 15
+    pub PAN_MIDLINE_STANDARD_TRIMMED = 2
+    pub PAN_MIDLINE_STANDARD_POINTED = 3
+    pub PAN_MIDLINE_STANDARD_SERIFED = 4
+    pub PAN_MIDLINE_HIGH_TRIMMED = 5
+    pub PAN_MIDLINE_HIGH_POINTED = 6
+    pub PAN_MIDLINE_HIGH_SERIFED = 7
+    pub PAN_MIDLINE_CONSTANT_TRIMMED = 8
+    pub PAN_MIDLINE_CONSTANT_POINTED = 9
+    pub PAN_MIDLINE_CONSTANT_SERIFED = 10
+    pub PAN_MIDLINE_LOW_TRIMMED = 11
+    pub PAN_MIDLINE_LOW_POINTED = 12
+    pub PAN_MIDLINE_LOW_SERIFED = 13
+    pub PAN_XHEIGHT_CONSTANT_SMALL = 2
+    pub PAN_XHEIGHT_CONSTANT_STD = 3
+    pub PAN_XHEIGHT_CONSTANT_LARGE = 4
+    pub PAN_XHEIGHT_DUCKING_SMALL = 5
+    pub PAN_XHEIGHT_DUCKING_STD = 6
+    pub PAN_XHEIGHT_DUCKING_LARGE = 7
+    pub ELF_VENDOR_SIZE = 4
+    pub ELF_VERSION = 0
+    pub ELF_CULTURE_LATIN = 0
+    pub RASTER_FONTTYPE = 1
+    pub DEVICE_FONTTYPE = 2
+    pub TRUETYPE_FONTTYPE = 4
+    pub PC_RESERVED = 1
+    pub PC_EXPLICIT = 2
+    pub PC_NOCOLLAPSE = 4
+    pub TRANSPARENT = 1
+    pub OPAQUE = 2
+    pub BKMODE_LAST = 2
+    pub GM_COMPATIBLE = 1
+    pub GM_ADVANCED = 2
+    pub GM_LAST = 2
+    pub PT_CLOSEFIGURE = 1
+    pub PT_LINETO = 2
+    pub PT_BEZIERTO = 4
+    pub PT_MOVETO = 6
+    pub MM_TEXT = 1
+    pub MM_LOMETRIC = 2
+    pub MM_HIMETRIC = 3
+    pub MM_LOENGLISH = 4
+    pub MM_HIENGLISH = 5
+    pub MM_TWIPS = 6
+    pub MM_ISOTROPIC = 7
+    pub MM_ANISOTROPIC = 8
+    pub MM_MIN = 1
+    pub MM_MAX = 8
+    pub MM_MAX_FIXEDSCALE = 6
+    pub ABSOLUTE = 1
+    pub RELATIVE = 2
+    pub WHITE_BRUSH = 0
+    pub LTGRAY_BRUSH = 1
+    pub GRAY_BRUSH = 2
+    pub DKGRAY_BRUSH = 3
+    pub BLACK_BRUSH = 4
+    pub NULL_BRUSH = 5
+    pub HOLLOW_BRUSH = 5
+    pub WHITE_PEN = 6
+    pub BLACK_PEN = 7
+    pub NULL_PEN = 8
+    pub OEM_FIXED_FONT = 10
+    pub ANSI_FIXED_FONT = 11
+    pub ANSI_VAR_FONT = 12
+    pub SYSTEM_FONT = 13
+    pub DEVICE_DEFAULT_FONT = 14
+    pub DEFAULT_PALETTE = 15
+    pub SYSTEM_FIXED_FONT = 16
+    pub DEFAULT_GUI_FONT = 17
+    pub DC_BRUSH = 18
+    pub DC_PEN = 19
+    pub STOCK_LAST = 19
+    pub CLR_INVALID = 4294967295
+    pub BS_SOLID = 0
+    pub BS_NULL = 1
+    pub BS_HOLLOW = 1
+    pub BS_HATCHED = 2
+    pub BS_PATTERN = 3
+    pub BS_INDEXED = 4
+    pub BS_DIBPATTERN = 5
+    pub BS_DIBPATTERNPT = 6
+    pub BS_PATTERN8X8 = 7
+    pub BS_DIBPATTERN8X8 = 8
+    pub BS_MONOPATTERN = 9
+    pub HS_HORIZONTAL = 0
+    pub HS_VERTICAL = 1
+    pub HS_FDIAGONAL = 2
+    pub HS_BDIAGONAL = 3
+    pub HS_CROSS = 4
+    pub HS_DIAGCROSS = 5
+    pub HS_API_MAX = 12
+    pub PS_SOLID = 0
+    pub PS_DASH = 1
+    pub PS_DOT = 2
+    pub PS_DASHDOT = 3
+    pub PS_DASHDOTDOT = 4
+    pub PS_NULL = 5
+    pub PS_INSIDEFRAME = 6
+    pub PS_USERSTYLE = 7
+    pub PS_ALTERNATE = 8
+    pub PS_STYLE_MASK = 15
+    pub PS_ENDCAP_ROUND = 0
+    pub PS_ENDCAP_SQUARE = 256
+    pub PS_ENDCAP_FLAT = 512
+    pub PS_ENDCAP_MASK = 3840
+    pub PS_JOIN_ROUND = 0
+    pub PS_JOIN_BEVEL = 4096
+    pub PS_JOIN_MITER = 8192
+    pub PS_JOIN_MASK = 61440
+    pub PS_COSMETIC = 0
+    pub PS_GEOMETRIC = 65536
+    pub PS_TYPE_MASK = 983040
+    pub AD_COUNTERCLOCKWISE = 1
+    pub AD_CLOCKWISE = 2
+    pub DRIVERVERSION = 0
+    pub TECHNOLOGY = 2
+    pub HORZSIZE = 4
+    pub VERTSIZE = 6
+    pub HORZRES = 8
+    pub VERTRES = 10
+    pub BITSPIXEL = 12
+    pub PLANES = 14
+    pub NUMBRUSHES = 16
+    pub NUMPENS = 18
+    pub NUMMARKERS = 20
+    pub NUMFONTS = 22
+    pub NUMCOLORS = 24
+    pub PDEVICESIZE = 26
+    pub CURVECAPS = 28
+    pub LINECAPS = 30
+    pub POLYGONALCAPS = 32
+    pub TEXTCAPS = 34
+    pub CLIPCAPS = 36
+    pub RASTERCAPS = 38
+    pub ASPECTX = 40
+    pub ASPECTY = 42
+    pub ASPECTXY = 44
+    pub LOGPIXELSX = 88
+    pub LOGPIXELSY = 90
+    pub SIZEPALETTE = 104
+    pub NUMRESERVED = 106
+    pub COLORRES = 108
+    pub PHYSICALWIDTH = 110
+    pub PHYSICALHEIGHT = 111
+    pub PHYSICALOFFSETX = 112
+    pub PHYSICALOFFSETY = 113
+    pub SCALINGFACTORX = 114
+    pub SCALINGFACTORY = 115
+    pub VREFRESH = 116
+    pub DESKTOPVERTRES = 117
+    pub DESKTOPHORZRES = 118
+    pub BLTALIGNMENT = 119
+    pub SHADEBLENDCAPS = 120
+    pub COLORMGMTCAPS = 121
+    pub DT_PLOTTER = 0
+    pub DT_RASDISPLAY = 1
+    pub DT_RASPRINTER = 2
+    pub DT_RASCAMERA = 3
+    pub DT_CHARSTREAM = 4
+    pub DT_METAFILE = 5
+    pub DT_DISPFILE = 6
+    pub CC_NONE = 0
+    pub CC_CIRCLES = 1
+    pub CC_PIE = 2
+    pub CC_CHORD = 4
+    pub CC_ELLIPSES = 8
+    pub CC_WIDE = 16
+    pub CC_STYLED = 32
+    pub CC_WIDESTYLED = 64
+    pub CC_INTERIORS = 128
+    pub CC_ROUNDRECT = 256
+    pub LC_NONE = 0
+    pub LC_POLYLINE = 2
+    pub LC_MARKER = 4
+    pub LC_POLYMARKER = 8
+    pub LC_WIDE = 16
+    pub LC_STYLED = 32
+    pub LC_WIDESTYLED = 64
+    pub LC_INTERIORS = 128
+    pub PC_NONE = 0
+    pub PC_POLYGON = 1
+    pub PC_RECTANGLE = 2
+    pub PC_WINDPOLYGON = 4
+    pub PC_TRAPEZOID = 4
+    pub PC_SCANLINE = 8
+    pub PC_WIDE = 16
+    pub PC_STYLED = 32
+    pub PC_WIDESTYLED = 64
+    pub PC_INTERIORS = 128
+    pub PC_POLYPOLYGON = 256
+    pub PC_PATHS = 512
+    pub CP_NONE = 0
+    pub CP_RECTANGLE = 1
+    pub CP_REGION = 2
+    pub TC_OP_CHARACTER = 1
+    pub TC_OP_STROKE = 2
+    pub TC_CP_STROKE = 4
+    pub TC_CR_90 = 8
+    pub TC_CR_ANY = 16
+    pub TC_SF_X_YINDEP = 32
+    pub TC_SA_DOUBLE = 64
+    pub TC_SA_INTEGER = 128
+    pub TC_SA_CONTIN = 256
+    pub TC_EA_DOUBLE = 512
+    pub TC_IA_ABLE = 1024
+    pub TC_UA_ABLE = 2048
+    pub TC_SO_ABLE = 4096
+    pub TC_RA_ABLE = 8192
+    pub TC_VA_ABLE = 16384
+    pub TC_RESERVED = 32768
+    pub TC_SCROLLBLT = 65536
+    pub RC_BITBLT = 1
+    pub RC_BANDING = 2
+    pub RC_SCALING = 4
+    pub RC_BITMAP64 = 8
+    pub RC_GDI20_OUTPUT = 16
+    pub RC_GDI20_STATE = 32
+    pub RC_SAVEBITMAP = 64
+    pub RC_DI_BITMAP = 128
+    pub RC_PALETTE = 256
+    pub RC_DIBTODEV = 512
+    pub RC_BIGFONT = 1024
+    pub RC_STRETCHBLT = 2048
+    pub RC_FLOODFILL = 4096
+    pub RC_STRETCHDIB = 8192
+    pub RC_OP_DX_OUTPUT = 16384
+    pub RC_DEVBITS = 32768
+    pub SB_NONE = 0
+    pub SB_CONST_ALPHA = 1
+    pub SB_PIXEL_ALPHA = 2
+    pub SB_PREMULT_ALPHA = 4
+    pub SB_GRAD_RECT = 16
+    pub SB_GRAD_TRI = 32
+    pub CM_NONE = 0
+    pub CM_DEVICE_ICM = 1
+    pub CM_GAMMA_RAMP = 2
+    pub CM_CMYK_COLOR = 4
+    pub DIB_RGB_COLORS = 0
+    pub DIB_PAL_COLORS = 1
+    pub SYSPAL_ERROR = 0
+    pub SYSPAL_STATIC = 1
+    pub SYSPAL_NOSTATIC = 2
+    pub SYSPAL_NOSTATIC256 = 3
+    pub CBM_INIT = 4
+    pub FLOODFILLBORDER = 0
+    pub FLOODFILLSURFACE = 1
+    pub CCHDEVICENAME = 32
+    pub CCHFORMNAME = 32
+    pub DM_SPECVERSION = 1025
+    pub DM_ORIENTATION = 1
+    pub DM_PAPERSIZE = 2
+    pub DM_PAPERLENGTH = 4
+    pub DM_PAPERWIDTH = 8
+    pub DM_SCALE = 16
+    pub DM_POSITION = 32
+    pub DM_NUP = 64
+    pub DM_DISPLAYORIENTATION = 128
+    pub DM_COPIES = 256
+    pub DM_DEFAULTSOURCE = 512
+    pub DM_PRINTQUALITY = 1024
+    pub DM_COLOR = 2048
+    pub DM_DUPLEX = 4096
+    pub DM_YRESOLUTION = 8192
+    pub DM_TTOPTION = 16384
+    pub DM_COLLATE = 32768
+    pub DM_FORMNAME = 65536
+    pub DM_LOGPIXELS = 131072
+    pub DM_BITSPERPEL = 262144
+    pub DM_PELSWIDTH = 524288
+    pub DM_PELSHEIGHT = 1048576
+    pub DM_DISPLAYFLAGS = 2097152
+    pub DM_DISPLAYFREQUENCY = 4194304
+    pub DM_ICMMETHOD = 8388608
+    pub DM_ICMINTENT = 16777216
+    pub DM_MEDIATYPE = 33554432
+    pub DM_DITHERTYPE = 67108864
+    pub DM_PANNINGWIDTH = 134217728
+    pub DM_PANNINGHEIGHT = 268435456
+    pub DM_DISPLAYFIXEDOUTPUT = 536870912
+    pub DMORIENT_PORTRAIT = 1
+    pub DMORIENT_LANDSCAPE = 2
+    pub DMPAPER_FIRST = 1
+    pub DMPAPER_LETTER = 1
+    pub DMPAPER_LETTERSMALL = 2
+    pub DMPAPER_TABLOID = 3
+    pub DMPAPER_LEDGER = 4
+    pub DMPAPER_LEGAL = 5
+    pub DMPAPER_STATEMENT = 6
+    pub DMPAPER_EXECUTIVE = 7
+    pub DMPAPER_A3 = 8
+    pub DMPAPER_A4 = 9
+    pub DMPAPER_A4SMALL = 10
+    pub DMPAPER_A5 = 11
+    pub DMPAPER_B4 = 12
+    pub DMPAPER_B5 = 13
+    pub DMPAPER_FOLIO = 14
+    pub DMPAPER_QUARTO = 15
+    pub DMPAPER_10X14 = 16
+    pub DMPAPER_11X17 = 17
+    pub DMPAPER_NOTE = 18
+    pub DMPAPER_ENV_9 = 19
+    pub DMPAPER_ENV_10 = 20
+    pub DMPAPER_ENV_11 = 21
+    pub DMPAPER_ENV_12 = 22
+    pub DMPAPER_ENV_14 = 23
+    pub DMPAPER_CSHEET = 24
+    pub DMPAPER_DSHEET = 25
+    pub DMPAPER_ESHEET = 26
+    pub DMPAPER_ENV_DL = 27
+    pub DMPAPER_ENV_C5 = 28
+    pub DMPAPER_ENV_C3 = 29
+    pub DMPAPER_ENV_C4 = 30
+    pub DMPAPER_ENV_C6 = 31
+    pub DMPAPER_ENV_C65 = 32
+    pub DMPAPER_ENV_B4 = 33
+    pub DMPAPER_ENV_B5 = 34
+    pub DMPAPER_ENV_B6 = 35
+    pub DMPAPER_ENV_ITALY = 36
+    pub DMPAPER_ENV_MONARCH = 37
+    pub DMPAPER_ENV_PERSONAL = 38
+    pub DMPAPER_FANFOLD_US = 39
+    pub DMPAPER_FANFOLD_STD_GERMAN = 40
+    pub DMPAPER_FANFOLD_LGL_GERMAN = 41
+    pub DMPAPER_ISO_B4 = 42
+    pub DMPAPER_JAPANESE_POSTCARD = 43
+    pub DMPAPER_9X11 = 44
+    pub DMPAPER_10X11 = 45
+    pub DMPAPER_15X11 = 46
+    pub DMPAPER_ENV_INVITE = 47
+    pub DMPAPER_RESERVED_48 = 48
+    pub DMPAPER_RESERVED_49 = 49
+    pub DMPAPER_LETTER_EXTRA = 50
+    pub DMPAPER_LEGAL_EXTRA = 51
+    pub DMPAPER_TABLOID_EXTRA = 52
+    pub DMPAPER_A4_EXTRA = 53
+    pub DMPAPER_LETTER_TRANSVERSE = 54
+    pub DMPAPER_A4_TRANSVERSE = 55
+    pub DMPAPER_LETTER_EXTRA_TRANSVERSE = 56
+    pub DMPAPER_A_PLUS = 57
+    pub DMPAPER_B_PLUS = 58
+    pub DMPAPER_LETTER_PLUS = 59
+    pub DMPAPER_A4_PLUS = 60
+    pub DMPAPER_A5_TRANSVERSE = 61
+    pub DMPAPER_B5_TRANSVERSE = 62
+    pub DMPAPER_A3_EXTRA = 63
+    pub DMPAPER_A5_EXTRA = 64
+    pub DMPAPER_B5_EXTRA = 65
+    pub DMPAPER_A2 = 66
+    pub DMPAPER_A3_TRANSVERSE = 67
+    pub DMPAPER_A3_EXTRA_TRANSVERSE = 68
+    pub DMPAPER_DBL_JAPANESE_POSTCARD = 69
+    pub DMPAPER_A6 = 70
+    pub DMPAPER_JENV_KAKU2 = 71
+    pub DMPAPER_JENV_KAKU3 = 72
+    pub DMPAPER_JENV_CHOU3 = 73
+    pub DMPAPER_JENV_CHOU4 = 74
+    pub DMPAPER_LETTER_ROTATED = 75
+    pub DMPAPER_A3_ROTATED = 76
+    pub DMPAPER_A4_ROTATED = 77
+    pub DMPAPER_A5_ROTATED = 78
+    pub DMPAPER_B4_JIS_ROTATED = 79
+    pub DMPAPER_B5_JIS_ROTATED = 80
+    pub DMPAPER_JAPANESE_POSTCARD_ROTATED = 81
+    pub DMPAPER_DBL_JAPANESE_POSTCARD_ROTATED = 82
+    pub DMPAPER_A6_ROTATED = 83
+    pub DMPAPER_JENV_KAKU2_ROTATED = 84
+    pub DMPAPER_JENV_KAKU3_ROTATED = 85
+    pub DMPAPER_JENV_CHOU3_ROTATED = 86
+    pub DMPAPER_JENV_CHOU4_ROTATED = 87
+    pub DMPAPER_B6_JIS = 88
+    pub DMPAPER_B6_JIS_ROTATED = 89
+    pub DMPAPER_12X11 = 90
+    pub DMPAPER_JENV_YOU4 = 91
+    pub DMPAPER_JENV_YOU4_ROTATED = 92
+    pub DMPAPER_P16K = 93
+    pub DMPAPER_P32K = 94
+    pub DMPAPER_P32KBIG = 95
+    pub DMPAPER_PENV_1 = 96
+    pub DMPAPER_PENV_2 = 97
+    pub DMPAPER_PENV_3 = 98
+    pub DMPAPER_PENV_4 = 99
+    pub DMPAPER_PENV_5 = 100
+    pub DMPAPER_PENV_6 = 101
+    pub DMPAPER_PENV_7 = 102
+    pub DMPAPER_PENV_8 = 103
+    pub DMPAPER_PENV_9 = 104
+    pub DMPAPER_PENV_10 = 105
+    pub DMPAPER_P16K_ROTATED = 106
+    pub DMPAPER_P32K_ROTATED = 107
+    pub DMPAPER_P32KBIG_ROTATED = 108
+    pub DMPAPER_PENV_1_ROTATED = 109
+    pub DMPAPER_PENV_2_ROTATED = 110
+    pub DMPAPER_PENV_3_ROTATED = 111
+    pub DMPAPER_PENV_4_ROTATED = 112
+    pub DMPAPER_PENV_5_ROTATED = 113
+    pub DMPAPER_PENV_6_ROTATED = 114
+    pub DMPAPER_PENV_7_ROTATED = 115
+    pub DMPAPER_PENV_8_ROTATED = 116
+    pub DMPAPER_PENV_9_ROTATED = 117
+    pub DMPAPER_PENV_10_ROTATED = 118
+    pub DMPAPER_LAST = 118
+    pub DMPAPER_USER = 256
+    pub DMBIN_FIRST = 1
+    pub DMBIN_UPPER = 1
+    pub DMBIN_ONLYONE = 1
+    pub DMBIN_LOWER = 2
+    pub DMBIN_MIDDLE = 3
+    pub DMBIN_MANUAL = 4
+    pub DMBIN_ENVELOPE = 5
+    pub DMBIN_ENVMANUAL = 6
+    pub DMBIN_AUTO = 7
+    pub DMBIN_TRACTOR = 8
+    pub DMBIN_SMALLFMT = 9
+    pub DMBIN_LARGEFMT = 10
+    pub DMBIN_LARGECAPACITY = 11
+    pub DMBIN_CASSETTE = 14
+    pub DMBIN_FORMSOURCE = 15
+    pub DMBIN_LAST = 15
+    pub DMBIN_USER = 256
+    pub DMRES_DRAFT = -1
+    pub DMRES_LOW = -2
+    pub DMRES_MEDIUM = -3
+    pub DMRES_HIGH = -4
+    pub DMCOLOR_MONOCHROME = 1
+    pub DMCOLOR_COLOR = 2
+    pub DMDUP_SIMPLEX = 1
+    pub DMDUP_VERTICAL = 2
+    pub DMDUP_HORIZONTAL = 3
+    pub DMTT_BITMAP = 1
+    pub DMTT_DOWNLOAD = 2
+    pub DMTT_SUBDEV = 3
+    pub DMTT_DOWNLOAD_OUTLINE = 4
+    pub DMCOLLATE_FALSE = 0
+    pub DMCOLLATE_TRUE = 1
+    pub DMDO_DEFAULT = 0
+    pub DMDO_90 = 1
+    pub DMDO_180 = 2
+    pub DMDO_270 = 3
+    pub DMDFO_DEFAULT = 0
+    pub DMDFO_STRETCH = 1
+    pub DMDFO_CENTER = 2
+    pub DM_INTERLACED = 2
+    pub DMDISPLAYFLAGS_TEXTMODE = 4
+    pub DMNUP_SYSTEM = 1
+    pub DMNUP_ONEUP = 2
+    pub DMICMMETHOD_NONE = 1
+    pub DMICMMETHOD_SYSTEM = 2
+    pub DMICMMETHOD_DRIVER = 3
+    pub DMICMMETHOD_DEVICE = 4
+    pub DMICMMETHOD_USER = 256
+    pub DMICM_SATURATE = 1
+    pub DMICM_CONTRAST = 2
+    pub DMICM_COLORIMETRIC = 3
+    pub DMICM_ABS_COLORIMETRIC = 4
+    pub DMICM_USER = 256
+    pub DMMEDIA_STANDARD = 1
+    pub DMMEDIA_TRANSPARENCY = 2
+    pub DMMEDIA_GLOSSY = 3
+    pub DMMEDIA_USER = 256
+    pub DMDITHER_NONE = 1
+    pub DMDITHER_COARSE = 2
+    pub DMDITHER_FINE = 3
+    pub DMDITHER_LINEART = 4
+    pub DMDITHER_ERRORDIFFUSION = 5
+    pub DMDITHER_RESERVED6 = 6
+    pub DMDITHER_RESERVED7 = 7
+    pub DMDITHER_RESERVED8 = 8
+    pub DMDITHER_RESERVED9 = 9
+    pub DMDITHER_GRAYSCALE = 10
+    pub DMDITHER_USER = 256
+    pub DISPLAY_DEVICE_ATTACHED_TO_DESKTOP = 1
+    pub DISPLAY_DEVICE_MULTI_DRIVER = 2
+    pub DISPLAY_DEVICE_PRIMARY_DEVICE = 4
+    pub DISPLAY_DEVICE_MIRRORING_DRIVER = 8
+    pub DISPLAY_DEVICE_VGA_COMPATIBLE = 16
+    pub DISPLAY_DEVICE_REMOVABLE = 32
+    pub DISPLAY_DEVICE_ACC_DRIVER = 64
+    pub DISPLAY_DEVICE_MODESPRUNED = 134217728
+    pub DISPLAY_DEVICE_RDPUDD = 16777216
+    pub DISPLAY_DEVICE_REMOTE = 67108864
+    pub DISPLAY_DEVICE_DISCONNECT = 33554432
+    pub DISPLAY_DEVICE_TS_COMPATIBLE = 2097152
+    pub DISPLAY_DEVICE_UNSAFE_MODES_ON = 524288
+    pub DISPLAY_DEVICE_ACTIVE = 1
+    pub DISPLAY_DEVICE_ATTACHED = 2
+    pub DISPLAYCONFIG_MAXPATH = 1024
+    pub DISPLAYCONFIG_PATH_MODE_IDX_INVALID = 4294967295
+    pub DISPLAYCONFIG_PATH_TARGET_MODE_IDX_INVALID = 65535
+    pub DISPLAYCONFIG_PATH_DESKTOP_IMAGE_IDX_INVALID = 65535
+    pub DISPLAYCONFIG_PATH_SOURCE_MODE_IDX_INVALID = 65535
+    pub DISPLAYCONFIG_PATH_CLONE_GROUP_INVALID = 65535
+    pub DISPLAYCONFIG_SOURCE_IN_USE = 1
+    pub DISPLAYCONFIG_TARGET_IN_USE = 1
+    pub DISPLAYCONFIG_TARGET_FORCIBLE = 2
+    pub DISPLAYCONFIG_TARGET_FORCED_AVAILABILITY_BOOT = 4
+    pub DISPLAYCONFIG_TARGET_FORCED_AVAILABILITY_PATH = 8
+    pub DISPLAYCONFIG_TARGET_FORCED_AVAILABILITY_SYSTEM = 16
+    pub DISPLAYCONFIG_TARGET_IS_HMD = 32
+    pub DISPLAYCONFIG_PATH_ACTIVE = 1
+    pub DISPLAYCONFIG_PATH_PREFERRED_UNSCALED = 4
+    pub DISPLAYCONFIG_PATH_SUPPORT_VIRTUAL_MODE = 8
+    pub DISPLAYCONFIG_PATH_BOOST_REFRESH_RATE = 16
+    pub DISPLAYCONFIG_PATH_VALID_FLAGS = 29
+    pub QDC_ALL_PATHS = 1
+    pub QDC_ONLY_ACTIVE_PATHS = 2
+    pub QDC_DATABASE_CURRENT = 4
+    pub QDC_VIRTUAL_MODE_AWARE = 16
+    pub QDC_INCLUDE_HMD = 32
+    pub QDC_VIRTUAL_REFRESH_RATE_AWARE = 64
+    pub SDC_TOPOLOGY_INTERNAL = 1
+    pub SDC_TOPOLOGY_CLONE = 2
+    pub SDC_TOPOLOGY_EXTEND = 4
+    pub SDC_TOPOLOGY_EXTERNAL = 8
+    pub SDC_TOPOLOGY_SUPPLIED = 16
+    pub SDC_USE_DATABASE_CURRENT = 15
+    pub SDC_USE_SUPPLIED_DISPLAY_CONFIG = 32
+    pub SDC_VALIDATE = 64
+    pub SDC_APPLY = 128
+    pub SDC_NO_OPTIMIZATION = 256
+    pub SDC_SAVE_TO_DATABASE = 512
+    pub SDC_ALLOW_CHANGES = 1024
+    pub SDC_PATH_PERSIST_IF_REQUIRED = 2048
+    pub SDC_FORCE_MODE_ENUMERATION = 4096
+    pub SDC_ALLOW_PATH_ORDER_CHANGES = 8192
+    pub SDC_VIRTUAL_MODE_AWARE = 32768
+    pub SDC_VIRTUAL_REFRESH_RATE_AWARE = 131072
+    pub RDH_RECTANGLES = 1
+    pub SYSRGN = 4
+    pub GGO_METRICS = 0
+    pub GGO_BITMAP = 1
+    pub GGO_NATIVE = 2
+    pub GGO_BEZIER = 3
+    pub GGO_GRAY2_BITMAP = 4
+    pub GGO_GRAY4_BITMAP = 5
+    pub GGO_GRAY8_BITMAP = 6
+    pub GGO_GLYPH_INDEX = 128
+    pub GGO_UNHINTED = 256
+    pub TT_POLYGON_TYPE = 24
+    pub TT_PRIM_LINE = 1
+    pub TT_PRIM_QSPLINE = 2
+    pub TT_PRIM_CSPLINE = 3
+    pub GCP_DBCS = 1
+    pub GCP_REORDER = 2
+    pub GCP_USEKERNING = 8
+    pub GCP_GLYPHSHAPE = 16
+    pub GCP_LIGATE = 32
+    pub GCP_DIACRITIC = 256
+    pub GCP_KASHIDA = 1024
+    pub GCP_ERROR = 32768
+    pub FLI_MASK = 4155
+    pub GCP_JUSTIFY = 65536
+    pub FLI_GLYPHS = 262144
+    pub GCP_CLASSIN = 524288
+    pub GCP_MAXEXTENT = 1048576
+    pub GCP_JUSTIFYIN = 2097152
+    pub GCP_DISPLAYZWG = 4194304
+    pub GCP_SYMSWAPOFF = 8388608
+    pub GCP_NUMERICOVERRIDE = 16777216
+    pub GCP_NEUTRALOVERRIDE = 33554432
+    pub GCP_NUMERICSLATIN = 67108864
+    pub GCP_NUMERICSLOCAL = 134217728
+    pub GCPCLASS_LATIN = 1
+    pub GCPCLASS_HEBREW = 2
+    pub GCPCLASS_ARABIC = 2
+    pub GCPCLASS_NEUTRAL = 3
+    pub GCPCLASS_LOCALNUMBER = 4
+    pub GCPCLASS_LATINNUMBER = 5
+    pub GCPCLASS_LATINNUMERICTERMINATOR = 6
+    pub GCPCLASS_LATINNUMERICSEPARATOR = 7
+    pub GCPCLASS_NUMERICSEPARATOR = 8
+    pub GCPCLASS_PREBOUNDLTR = 128
+    pub GCPCLASS_PREBOUNDRTL = 64
+    pub GCPCLASS_POSTBOUNDLTR = 32
+    pub GCPCLASS_POSTBOUNDRTL = 16
+    pub GCPGLYPH_LINKBEFORE = 32768
+    pub GCPGLYPH_LINKAFTER = 16384
+    pub TT_AVAILABLE = 1
+    pub TT_ENABLED = 2
+    pub PFD_TYPE_RGBA = 0
+    pub PFD_TYPE_COLORINDEX = 1
+    pub PFD_MAIN_PLANE = 0
+    pub PFD_OVERLAY_PLANE = 1
+    pub PFD_UNDERLAY_PLANE = -1
+    pub PFD_DOUBLEBUFFER = 1
+    pub PFD_STEREO = 2
+    pub PFD_DRAW_TO_WINDOW = 4
+    pub PFD_DRAW_TO_BITMAP = 8
+    pub PFD_SUPPORT_GDI = 16
+    pub PFD_SUPPORT_OPENGL = 32
+    pub PFD_GENERIC_FORMAT = 64
+    pub PFD_NEED_PALETTE = 128
+    pub PFD_NEED_SYSTEM_PALETTE = 256
+    pub PFD_SWAP_EXCHANGE = 512
+    pub PFD_SWAP_COPY = 1024
+    pub PFD_SWAP_LAYER_BUFFERS = 2048
+    pub PFD_GENERIC_ACCELERATED = 4096
+    pub PFD_SUPPORT_DIRECTDRAW = 8192
+    pub PFD_DIRECT3D_ACCELERATED = 16384
+    pub PFD_SUPPORT_COMPOSITION = 32768
+    pub PFD_DEPTH_DONTCARE = 536870912
+    pub PFD_DOUBLEBUFFER_DONTCARE = 1073741824
+    pub PFD_STEREO_DONTCARE = 2147483648
+    pub DC_BINADJUST = 19
+    pub DC_EMF_COMPLIANT = 20
+    pub DC_DATATYPE_PRODUCED = 21
+    pub DC_COLLATE = 22
+    pub DC_MANUFACTURER = 23
+    pub DC_MODEL = 24
+    pub DC_PERSONALITY = 25
+    pub DC_PRINTRATE = 26
+    pub DC_PRINTRATEUNIT = 27
+    pub PRINTRATEUNIT_PPM = 1
+    pub PRINTRATEUNIT_CPS = 2
+    pub PRINTRATEUNIT_LPM = 3
+    pub PRINTRATEUNIT_IPM = 4
+    pub DC_PRINTERMEM = 28
+    pub DC_MEDIAREADY = 29
+    pub DC_STAPLE = 30
+    pub DC_PRINTRATEPPM = 31
+    pub DC_COLORDEVICE = 32
+    pub DC_NUP = 33
+    pub DC_MEDIATYPENAMES = 34
+    pub DC_MEDIATYPES = 35
+    pub DCTT_BITMAP = 1
+    pub DCTT_DOWNLOAD = 2
+    pub DCTT_SUBDEV = 4
+    pub DCTT_DOWNLOAD_OUTLINE = 8
+    pub DCBA_FACEUPNONE = 0
+    pub DCBA_FACEUPCENTER = 1
+    pub DCBA_FACEUPLEFT = 2
+    pub DCBA_FACEUPRIGHT = 3
+    pub DCBA_FACEDOWNNONE = 256
+    pub DCBA_FACEDOWNCENTER = 257
+    pub DCBA_FACEDOWNLEFT = 258
+    pub DCBA_FACEDOWNRIGHT = 259
+    pub GS_8BIT_INDICES = 1
+    pub GGI_MARK_NONEXISTING_GLYPHS = 1
+    pub STAMP_DESIGNVECTOR = 134248036
+    pub STAMP_AXESLIST = 134245473
+    pub STAMP_TRUETYPE_VARIATION = 134248052
+    pub STAMP_CFF2 = 134248035
+    pub MM_MAX_NUMAXES = 16
+    pub FR_PRIVATE = 16
+    pub FR_NOT_ENUM = 32
+    pub MM_MAX_AXES_NAMELEN = 16
+    pub AC_SRC_OVER = 0
+    pub AC_SRC_ALPHA = 1
+    pub GRADIENT_FILL_RECT_H = 0
+    pub GRADIENT_FILL_RECT_V = 1
+    pub GRADIENT_FILL_TRIANGLE = 2
+    pub GRADIENT_FILL_OP_FLAG = 255
+    pub CA_NEGATIVE = 1
+    pub CA_LOG_FILTER = 2
+    pub ILLUMINANT_DEVICE_DEFAULT = 0
+    pub ILLUMINANT_A = 1
+    pub ILLUMINANT_B = 2
+    pub ILLUMINANT_C = 3
+    pub ILLUMINANT_D50 = 4
+    pub ILLUMINANT_D55 = 5
+    pub ILLUMINANT_D65 = 6
+    pub ILLUMINANT_D75 = 7
+    pub ILLUMINANT_F2 = 8
+    pub ILLUMINANT_MAX_INDEX = 8
+    pub ILLUMINANT_TUNGSTEN = 1
+    pub ILLUMINANT_DAYLIGHT = 3
+    pub ILLUMINANT_FLUORESCENT = 8
+    pub ILLUMINANT_NTSC = 3
+    pub RGB_GAMMA_MIN = 1344
+    pub RGB_GAMMA_MAX = 65000
+    pub REFERENCE_WHITE_MIN = 6000
+    pub REFERENCE_WHITE_MAX = 10000
+    pub REFERENCE_BLACK_MIN = 0
+    pub REFERENCE_BLACK_MAX = 4000
+    pub COLOR_ADJ_MIN = -100
+    pub COLOR_ADJ_MAX = 100
+    pub DI_APPBANDING = 1
+    pub DI_ROPS_READ_DESTINATION = 2
+    pub FONTMAPPER_MAX = 10
+    pub ICM_OFF = 1
+    pub ICM_ON = 2
+    pub ICM_QUERY = 3
+    pub ICM_DONE_OUTSIDEDC = 4
+    pub ENHMETA_SIGNATURE = 1179469088
+    pub ENHMETA_STOCK_OBJECT = 2147483648
+    pub EMR_HEADER = 1
+    pub EMR_POLYBEZIER = 2
+    pub EMR_POLYGON = 3
+    pub EMR_POLYLINE = 4
+    pub EMR_POLYBEZIERTO = 5
+    pub EMR_POLYLINETO = 6
+    pub EMR_POLYPOLYLINE = 7
+    pub EMR_POLYPOLYGON = 8
+    pub EMR_SETWINDOWEXTEX = 9
+    pub EMR_SETWINDOWORGEX = 10
+    pub EMR_SETVIEWPORTEXTEX = 11
+    pub EMR_SETVIEWPORTORGEX = 12
+    pub EMR_SETBRUSHORGEX = 13
+    pub EMR_EOF = 14
+    pub EMR_SETPIXELV = 15
+    pub EMR_SETMAPPERFLAGS = 16
+    pub EMR_SETMAPMODE = 17
+    pub EMR_SETBKMODE = 18
+    pub EMR_SETPOLYFILLMODE = 19
+    pub EMR_SETROP2 = 20
+    pub EMR_SETSTRETCHBLTMODE = 21
+    pub EMR_SETTEXTALIGN = 22
+    pub EMR_SETCOLORADJUSTMENT = 23
+    pub EMR_SETTEXTCOLOR = 24
+    pub EMR_SETBKCOLOR = 25
+    pub EMR_OFFSETCLIPRGN = 26
+    pub EMR_MOVETOEX = 27
+    pub EMR_SETMETARGN = 28
+    pub EMR_EXCLUDECLIPRECT = 29
+    pub EMR_INTERSECTCLIPRECT = 30
+    pub EMR_SCALEVIEWPORTEXTEX = 31
+    pub EMR_SCALEWINDOWEXTEX = 32
+    pub EMR_SAVEDC = 33
+    pub EMR_RESTOREDC = 34
+    pub EMR_SETWORLDTRANSFORM = 35
+    pub EMR_MODIFYWORLDTRANSFORM = 36
+    pub EMR_SELECTOBJECT = 37
+    pub EMR_CREATEPEN = 38
+    pub EMR_CREATEBRUSHINDIRECT = 39
+    pub EMR_DELETEOBJECT = 40
+    pub EMR_ANGLEARC = 41
+    pub EMR_ELLIPSE = 42
+    pub EMR_RECTANGLE = 43
+    pub EMR_ROUNDRECT = 44
+    pub EMR_ARC = 45
+    pub EMR_CHORD = 46
+    pub EMR_PIE = 47
+    pub EMR_SELECTPALETTE = 48
+    pub EMR_CREATEPALETTE = 49
+    pub EMR_SETPALETTEENTRIES = 50
+    pub EMR_RESIZEPALETTE = 51
+    pub EMR_REALIZEPALETTE = 52
+    pub EMR_EXTFLOODFILL = 53
+    pub EMR_LINETO = 54
+    pub EMR_ARCTO = 55
+    pub EMR_POLYDRAW = 56
+    pub EMR_SETARCDIRECTION = 57
+    pub EMR_SETMITERLIMIT = 58
+    pub EMR_BEGINPATH = 59
+    pub EMR_ENDPATH = 60
+    pub EMR_CLOSEFIGURE = 61
+    pub EMR_FILLPATH = 62
+    pub EMR_STROKEANDFILLPATH = 63
+    pub EMR_STROKEPATH = 64
+    pub EMR_FLATTENPATH = 65
+    pub EMR_WIDENPATH = 66
+    pub EMR_SELECTCLIPPATH = 67
+    pub EMR_ABORTPATH = 68
+    pub EMR_GDICOMMENT = 70
+    pub EMR_FILLRGN = 71
+    pub EMR_FRAMERGN = 72
+    pub EMR_INVERTRGN = 73
+    pub EMR_PAINTRGN = 74
+    pub EMR_EXTSELECTCLIPRGN = 75
+    pub EMR_BITBLT = 76
+    pub EMR_STRETCHBLT = 77
+    pub EMR_MASKBLT = 78
+    pub EMR_PLGBLT = 79
+    pub EMR_SETDIBITSTODEVICE = 80
+    pub EMR_STRETCHDIBITS = 81
+    pub EMR_EXTCREATEFONTINDIRECTW = 82
+    pub EMR_EXTTEXTOUTA = 83
+    pub EMR_EXTTEXTOUTW = 84
+    pub EMR_POLYBEZIER16 = 85
+    pub EMR_POLYGON16 = 86
+    pub EMR_POLYLINE16 = 87
+    pub EMR_POLYBEZIERTO16 = 88
+    pub EMR_POLYLINETO16 = 89
+    pub EMR_POLYPOLYLINE16 = 90
+    pub EMR_POLYPOLYGON16 = 91
+    pub EMR_POLYDRAW16 = 92
+    pub EMR_CREATEMONOBRUSH = 93
+    pub EMR_CREATEDIBPATTERNBRUSHPT = 94
+    pub EMR_EXTCREATEPEN = 95
+    pub EMR_POLYTEXTOUTA = 96
+    pub EMR_POLYTEXTOUTW = 97
+    pub EMR_SETICMMODE = 98
+    pub EMR_CREATECOLORSPACE = 99
+    pub EMR_SETCOLORSPACE = 100
+    pub EMR_DELETECOLORSPACE = 101
+    pub EMR_GLSRECORD = 102
+    pub EMR_GLSBOUNDEDRECORD = 103
+    pub EMR_PIXELFORMAT = 104
+    pub EMR_RESERVED_105 = 105
+    pub EMR_RESERVED_106 = 106
+    pub EMR_RESERVED_107 = 107
+    pub EMR_RESERVED_108 = 108
+    pub EMR_RESERVED_109 = 109
+    pub EMR_RESERVED_110 = 110
+    pub EMR_COLORCORRECTPALETTE = 111
+    pub EMR_SETICMPROFILEA = 112
+    pub EMR_SETICMPROFILEW = 113
+    pub EMR_ALPHABLEND = 114
+    pub EMR_SETLAYOUT = 115
+    pub EMR_TRANSPARENTBLT = 116
+    pub EMR_RESERVED_117 = 117
+    pub EMR_GRADIENTFILL = 118
+    pub EMR_RESERVED_119 = 119
+    pub EMR_RESERVED_120 = 120
+    pub EMR_COLORMATCHTOTARGETW = 121
+    pub EMR_CREATECOLORSPACEW = 122
+    pub EMR_MIN = 1
+    pub EMR_MAX = 122
+    pub SETICMPROFILE_EMBEDED = 1
+    pub CREATECOLORSPACE_EMBEDED = 1
+    pub COLORMATCHTOTARGET_EMBEDED = 1
+    pub GDICOMMENT_IDENTIFIER = 1128875079
+    pub GDICOMMENT_WINDOWS_METAFILE = 2147483649
+    pub GDICOMMENT_BEGINGROUP = 2
+    pub GDICOMMENT_ENDGROUP = 3
+    pub GDICOMMENT_MULTIFORMATS = 1073741828
+    pub EPS_SIGNATURE = 1179865157
+    pub GDICOMMENT_UNICODE_STRING = 64
+    pub GDICOMMENT_UNICODE_END = 128
+    pub WGL_FONT_LINES = 0
+    pub WGL_FONT_POLYGONS = 1
+    pub LPD_DOUBLEBUFFER = 1
+    pub LPD_STEREO = 2
+    pub LPD_SUPPORT_GDI = 16
+    pub LPD_SUPPORT_OPENGL = 32
+    pub LPD_SHARE_DEPTH = 64
+    pub LPD_SHARE_STENCIL = 128
+    pub LPD_SHARE_ACCUM = 256
+    pub LPD_SWAP_EXCHANGE = 512
+    pub LPD_SWAP_COPY = 1024
+    pub LPD_TRANSPARENT = 4096
+    pub LPD_TYPE_RGBA = 0
+    pub LPD_TYPE_COLORINDEX = 1
+    pub WGL_SWAP_MAIN_PLANE = 1
+    pub WGL_SWAP_OVERLAY1 = 2
+    pub WGL_SWAP_OVERLAY2 = 4
+    pub WGL_SWAP_OVERLAY3 = 8
+    pub WGL_SWAP_OVERLAY4 = 16
+    pub WGL_SWAP_OVERLAY5 = 32
+    pub WGL_SWAP_OVERLAY6 = 64
+    pub WGL_SWAP_OVERLAY7 = 128
+    pub WGL_SWAP_OVERLAY8 = 256
+    pub WGL_SWAP_OVERLAY9 = 512
+    pub WGL_SWAP_OVERLAY10 = 1024
+    pub WGL_SWAP_OVERLAY11 = 2048
+    pub WGL_SWAP_OVERLAY12 = 4096
+    pub WGL_SWAP_OVERLAY13 = 8192
+    pub WGL_SWAP_OVERLAY14 = 16384
+    pub WGL_SWAP_OVERLAY15 = 32768
+    pub WGL_SWAP_UNDERLAY1 = 65536
+    pub WGL_SWAP_UNDERLAY2 = 131072
+    pub WGL_SWAP_UNDERLAY3 = 262144
+    pub WGL_SWAP_UNDERLAY4 = 524288
+    pub WGL_SWAP_UNDERLAY5 = 1048576
+    pub WGL_SWAP_UNDERLAY6 = 2097152
+    pub WGL_SWAP_UNDERLAY7 = 4194304
+    pub WGL_SWAP_UNDERLAY8 = 8388608
+    pub WGL_SWAP_UNDERLAY9 = 16777216
+    pub WGL_SWAP_UNDERLAY10 = 33554432
+    pub WGL_SWAP_UNDERLAY11 = 67108864
+    pub WGL_SWAP_UNDERLAY12 = 134217728
+    pub WGL_SWAP_UNDERLAY13 = 268435456
+    pub WGL_SWAP_UNDERLAY14 = 536870912
+    pub WGL_SWAP_UNDERLAY15 = 1073741824
+    pub WGL_SWAPMULTIPLE_MAX = 16
+    pub DISPLAYCONFIG_OUTPUT_TECHNOLOGY_OTHER = -1
+    pub DISPLAYCONFIG_OUTPUT_TECHNOLOGY_HD15 = 0
+    pub DISPLAYCONFIG_OUTPUT_TECHNOLOGY_SVIDEO = 1
+    pub DISPLAYCONFIG_OUTPUT_TECHNOLOGY_COMPOSITE_VIDEO = 2
+    pub DISPLAYCONFIG_OUTPUT_TECHNOLOGY_COMPONENT_VIDEO = 3
+    pub DISPLAYCONFIG_OUTPUT_TECHNOLOGY_DVI = 4
+    pub DISPLAYCONFIG_OUTPUT_TECHNOLOGY_HDMI = 5
+    pub DISPLAYCONFIG_OUTPUT_TECHNOLOGY_LVDS = 6
+    pub DISPLAYCONFIG_OUTPUT_TECHNOLOGY_D_JPN = 8
+    pub DISPLAYCONFIG_OUTPUT_TECHNOLOGY_SDI = 9
+    pub DISPLAYCONFIG_OUTPUT_TECHNOLOGY_DISPLAYPORT_EXTERNAL = 10
+    pub DISPLAYCONFIG_OUTPUT_TECHNOLOGY_DISPLAYPORT_EMBEDDED = 11
+    pub DISPLAYCONFIG_OUTPUT_TECHNOLOGY_UDI_EXTERNAL = 12
+    pub DISPLAYCONFIG_OUTPUT_TECHNOLOGY_UDI_EMBEDDED = 13
+    pub DISPLAYCONFIG_OUTPUT_TECHNOLOGY_SDTVDONGLE = 14
+    pub DISPLAYCONFIG_OUTPUT_TECHNOLOGY_MIRACAST = 15
+    pub DISPLAYCONFIG_OUTPUT_TECHNOLOGY_INDIRECT_WIRED = 16
+    pub DISPLAYCONFIG_OUTPUT_TECHNOLOGY_INDIRECT_VIRTUAL = 17
+    pub DISPLAYCONFIG_OUTPUT_TECHNOLOGY_DISPLAYPORT_USB_TUNNEL = 18
+    pub DISPLAYCONFIG_OUTPUT_TECHNOLOGY_INTERNAL = -2147483648
+    pub DISPLAYCONFIG_OUTPUT_TECHNOLOGY_FORCE_UINT32 = -1
+    pub DISPLAYCONFIG_SCANLINE_ORDERING_UNSPECIFIED = 0
+    pub DISPLAYCONFIG_SCANLINE_ORDERING_PROGRESSIVE = 1
+    pub DISPLAYCONFIG_SCANLINE_ORDERING_INTERLACED = 2
+    pub DISPLAYCONFIG_SCANLINE_ORDERING_INTERLACED_UPPERFIELDFIRST = 2
+    pub DISPLAYCONFIG_SCANLINE_ORDERING_INTERLACED_LOWERFIELDFIRST = 3
+    pub DISPLAYCONFIG_SCANLINE_ORDERING_FORCE_UINT32 = -1
+    pub DISPLAYCONFIG_SCALING_IDENTITY = 1
+    pub DISPLAYCONFIG_SCALING_CENTERED = 2
+    pub DISPLAYCONFIG_SCALING_STRETCHED = 3
+    pub DISPLAYCONFIG_SCALING_ASPECTRATIOCENTEREDMAX = 4
+    pub DISPLAYCONFIG_SCALING_CUSTOM = 5
+    pub DISPLAYCONFIG_SCALING_PREFERRED = 128
+    pub DISPLAYCONFIG_SCALING_FORCE_UINT32 = -1
+    pub DISPLAYCONFIG_ROTATION_IDENTITY = 1
+    pub DISPLAYCONFIG_ROTATION_ROTATE90 = 2
+    pub DISPLAYCONFIG_ROTATION_ROTATE180 = 3
+    pub DISPLAYCONFIG_ROTATION_ROTATE270 = 4
+    pub DISPLAYCONFIG_ROTATION_FORCE_UINT32 = -1
+    pub DISPLAYCONFIG_MODE_INFO_TYPE_SOURCE = 1
+    pub DISPLAYCONFIG_MODE_INFO_TYPE_TARGET = 2
+    pub DISPLAYCONFIG_MODE_INFO_TYPE_DESKTOP_IMAGE = 3
+    pub DISPLAYCONFIG_MODE_INFO_TYPE_FORCE_UINT32 = -1
+    pub DISPLAYCONFIG_PIXELFORMAT_8BPP = 1
+    pub DISPLAYCONFIG_PIXELFORMAT_16BPP = 2
+    pub DISPLAYCONFIG_PIXELFORMAT_24BPP = 3
+    pub DISPLAYCONFIG_PIXELFORMAT_32BPP = 4
+    pub DISPLAYCONFIG_PIXELFORMAT_NONGDI = 5
+    pub DISPLAYCONFIG_PIXELFORMAT_FORCE_UINT32 = -1
+    pub DISPLAYCONFIG_TOPOLOGY_INTERNAL = 1
+    pub DISPLAYCONFIG_TOPOLOGY_CLONE = 2
+    pub DISPLAYCONFIG_TOPOLOGY_EXTEND = 4
+    pub DISPLAYCONFIG_TOPOLOGY_EXTERNAL = 8
+    pub DISPLAYCONFIG_TOPOLOGY_FORCE_UINT32 = -1
+    pub DISPLAYCONFIG_DEVICE_INFO_GET_SOURCE_NAME = 1
+    pub DISPLAYCONFIG_DEVICE_INFO_GET_TARGET_NAME = 2
+    pub DISPLAYCONFIG_DEVICE_INFO_GET_TARGET_PREFERRED_MODE = 3
+    pub DISPLAYCONFIG_DEVICE_INFO_GET_ADAPTER_NAME = 4
+    pub DISPLAYCONFIG_DEVICE_INFO_SET_TARGET_PERSISTENCE = 5
+    pub DISPLAYCONFIG_DEVICE_INFO_GET_TARGET_BASE_TYPE = 6
+    pub DISPLAYCONFIG_DEVICE_INFO_GET_SUPPORT_VIRTUAL_RESOLUTION = 7
+    pub DISPLAYCONFIG_DEVICE_INFO_SET_SUPPORT_VIRTUAL_RESOLUTION = 8
+    pub DISPLAYCONFIG_DEVICE_INFO_GET_ADVANCED_COLOR_INFO = 9
+    pub DISPLAYCONFIG_DEVICE_INFO_SET_ADVANCED_COLOR_STATE = 10
+    pub DISPLAYCONFIG_DEVICE_INFO_GET_SDR_WHITE_LEVEL = 11
+    pub DISPLAYCONFIG_DEVICE_INFO_GET_MONITOR_SPECIALIZATION = 12
+    pub DISPLAYCONFIG_DEVICE_INFO_SET_MONITOR_SPECIALIZATION = 13
+    pub DISPLAYCONFIG_DEVICE_INFO_SET_RESERVED1 = 14
+    pub DISPLAYCONFIG_DEVICE_INFO_GET_ADVANCED_COLOR_INFO_2 = 15
+    pub DISPLAYCONFIG_DEVICE_INFO_SET_HDR_STATE = 16
+    pub DISPLAYCONFIG_DEVICE_INFO_SET_WCG_STATE = 17
+    pub DISPLAYCONFIG_DEVICE_INFO_FORCE_UINT32 = -1
+    pub DISPLAYCONFIG_COLOR_ENCODING_RGB = 0
+    pub DISPLAYCONFIG_COLOR_ENCODING_YCBCR444 = 1
+    pub DISPLAYCONFIG_COLOR_ENCODING_YCBCR422 = 2
+    pub DISPLAYCONFIG_COLOR_ENCODING_YCBCR420 = 3
+    pub DISPLAYCONFIG_COLOR_ENCODING_INTENSITY = 4
+    pub DISPLAYCONFIG_COLOR_ENCODING_FORCE_UINT32 = -1
+    pub DISPLAYCONFIG_ADVANCED_COLOR_MODE_SDR = 0
+    pub DISPLAYCONFIG_ADVANCED_COLOR_MODE_WCG = 1
+    pub DISPLAYCONFIG_ADVANCED_COLOR_MODE_HDR = 2
+}
+// left out, BITMAP: it holds an address, and a program has none to give: CreateBitmapIndirect
+// left out, BITMAPINFO: its last field, bmiColors, is as long as the rest of it: CreateDIBSection, StretchDIBits
+// left out, CHARSETINFO: its field fs is a FONTSIGNATURE: its field fsUsb is an array of DWORD, and only bytes are held inside a record: TranslateCharsetInfo
+// left out, ENUMLOGFONTEXDVA: its field elfDesignVector is a DESIGNVECTOR: its field dvValues is an array of LONG, and only bytes are held inside a record: CreateFontIndirectExA
+// left out, GCP_RESULTSA: it holds an address, and a program has none to give: GetCharacterPlacementA
+// left out, XFORM: its field eM11 is a floating-point number: CombineTransform, GetWorldTransform, SetWorldTransform
+// left out, a floating-point number, which no C call takes here: AngleArc, GetMiterLimit, SetMiterLimit, wglUseFontOutlinesA
+// left out, a pointer to what the header does not say: CreateDIBPatternBrushPt, SetDIBits, SetDIBitsToDevice
+// left out, a pointer whose direction the header does not say: GetDIBits, wglDescribeLayerPlane, wglGetLayerPaletteEntries
+// left out, a table of ABC, and a C table here is of bytes: GetCharABCWidthsA, GetCharABCWidthsI
+// left out, a table of ABCFLOAT, and a C table here is of bytes: GetCharABCWidthsFloatA
+// left out, a table of DWORD, and a C table here is of bytes: ExtCreatePen, PolyPolyline
+// left out, a table of HANDLETABLE, and a C table here is of bytes: PlayEnhMetaFileRecord, PlayMetaFileRecord
+// left out, a table of INT, and a C table here is of bytes: CreatePolyPolygonRgn, GetCharWidth32A, GetCharWidthA, GetCharWidthI, PolyPolygon
+// left out, a table of KERNINGPAIR, and a C table here is of bytes: GetKerningPairsA
+// left out, a table of LOGPALETTE, and a C table here is of bytes: CreatePalette
+// left out, a table of PALETTEENTRY, and a C table here is of bytes: AnimatePalette, GetEnhMetaFilePaletteEntries, GetPaletteEntries, GetSystemPaletteEntries, SetPaletteEntries
+// left out, a table of POINT, and a C table here is of bytes: CreatePolygonRgn, DPtoLP, LPtoDP, PlgBlt, PolyBezier, PolyBezierTo, PolyDraw, Polygon, Polyline, PolylineTo
+// left out, a table of POLYTEXTA, and a C table here is of bytes: PolyTextOutA
+// left out, a table of RGBQUAD, and a C table here is of bytes: GetDIBColorTable, SetDIBColorTable
+// left out, a table of RGBTRIPLE, and a C table here is of bytes: CheckColorsInGamut
+// left out, a table of TRIVERTEX, and a C table here is of bytes: GdiGradientFill, GradientFill
+// left out, a table of WORD, and a C table here is of bytes: GetGlyphIndicesA, GetTextExtentExPointI, GetTextExtentPointI
+// left out, a table of what is not read, and a C table here is of bytes: GetCharWidthFloatA
+// left out, it answers an address: wglGetProcAddress
+// left out, it is given a function, and SAL does not say until when the host calls it: EnumEnhMetaFile, EnumFontFamiliesA, EnumFontFamiliesExA, EnumFontsA, EnumICMProfilesA, EnumMetaFile, EnumObjects, LineDDA, SetAbortProc
+// left out, it is in winspool.drv, and a library's name ends in .dll (ADR 0169): DeviceCapabilitiesA
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): AddFontResourceExW, AddFontResourceW, CopyEnhMetaFileW, CopyMetaFileW, CreateColorSpaceW, CreateDCW, CreateEnhMetaFileW, CreateFontIndirectExW, CreateFontIndirectW, CreateFontW, CreateICW, CreateMetaFileW, CreateScalableFontResourceW, DeviceCapabilitiesW, EnumFontFamiliesExW, EnumFontFamiliesW, EnumFontsW, EnumICMProfilesW, ExtTextOutW, GetCharABCWidthsFloatW, GetCharABCWidthsW, GetCharWidth32W, GetCharWidthFloatW, GetCharWidthW, GetCharacterPlacementW, GetEnhMetaFileDescriptionW, GetEnhMetaFileW, GetGlyphIndicesW, GetGlyphOutlineW, GetICMProfileW, GetKerningPairsW, GetLogColorSpaceW, GetMetaFileW, GetObjectW, GetOutlineTextMetricsW, GetTextExtentExPointW, GetTextExtentPoint32W, GetTextExtentPointW, GetTextFaceW, GetTextMetricsW, PolyTextOutW, RemoveFontResourceExW, RemoveFontResourceW, ResetDCW, SetICMProfileW, StartDocW, TextOutW, UpdateICMRegKeyW, wglUseFontBitmapsW, wglUseFontOutlinesW

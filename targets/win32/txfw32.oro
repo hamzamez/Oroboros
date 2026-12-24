@@ -1,0 +1,26 @@
+// txfw32.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/txfw32.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/txfw32 {
+    use windows/clfs
+    use windows/guiddef
+    use windows/minwindef
+    use windows/winnt
+    pub set TXF_ID = record { LowPart ∈ winnt.LONGLONG, HighPart ∈ winnt.LONGLONG }
+    repr TXF_ID c(LowPart, HighPart) pack(4)
+    pub fn TxfReadMetadataInfo(FileHandle ∈ winnt.HANDLE) (TxfFileId ∈ TXF_ID, LastLsn ∈ clfs.CLS_LSN, TransactionState ∈ minwindef.ULONG, LockingTransaction ∈ guiddef.GUID, r ∈ minwindef.BOOL) { host expr call TxfReadMetadataInfo(FileHandle, &TxfFileId, &LastLsn, &TransactionState, &LockingTransaction) stdcall lib "txfw32" }
+    pub fn TxfLogRecordGetFileName(RecordBuffer ∈ Array(0..255), NameBuffer ∈ Array(0..255) inout, NameBufferLengthInBytes ∈ minwindef.ULONG inout) (TxfId ∈ TXF_ID, r ∈ minwindef.BOOL) where len(RecordBuffer) <= 2^32-1 && NameBufferLengthInBytes <= len(NameBuffer) ensure RecordBuffer' == RecordBuffer { host expr call TxfLogRecordGetFileName(RecordBuffer, len(RecordBuffer), NameBuffer, &NameBufferLengthInBytes, &TxfId) stdcall lib "txfw32" }
+    pub fn TxfSetThreadMiniVersionForCreate(MiniVersion ∈ minwindef.USHORT) () { host stmt call TxfSetThreadMiniVersionForCreate stdcall lib "txfw32" }
+    pub fn TxfGetThreadMiniVersionForCreate() (MiniVersion ∈ minwindef.USHORT) { host stmt call TxfGetThreadMiniVersionForCreate(&MiniVersion) stdcall lib "txfw32" }
+    pub TXF_LOG_RECORD_TYPE_WRITE = 1
+    pub TXF_LOG_RECORD_TYPE_TRUNCATE = 2
+    pub TXF_LOG_RECORD_TYPE_AFFECTED_FILE = 4
+    pub TXF_LOG_RECORD_GENERIC_TYPE_COMMIT = 1
+    pub TXF_LOG_RECORD_GENERIC_TYPE_ABORT = 2
+    pub TXF_LOG_RECORD_GENERIC_TYPE_PREPARE = 4
+    pub TXF_LOG_RECORD_GENERIC_TYPE_DATA = 8
+    pub TXFS_MINIVERSION_COMMITTED_VIEW = 0
+    pub TXFS_MINIVERSION_DIRTY_VIEW = 65535
+    pub TXFS_MINIVERSION_DEFAULT_VIEW = 65534
+}
+// left out, UTF-16 text: TxfLogCreateFileReadContext, TxfLogCreateRangeReadContext
+// left out, a pointer to what the header does not say: TxfLogDestroyReadContext, TxfLogReadRecords, TxfLogRecordGetGenericType

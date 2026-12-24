@@ -1,0 +1,31 @@
+// mfobjects.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/mfobjects.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/mfobjects {
+    use windows/guiddef
+    use windows/minwindef
+    use windows/windef
+    use windows/winnt
+    pub set MFNominalRange = -2^31..2^31-1
+    pub set MFOffset = record { fract ∈ minwindef.WORD, value ∈ winnt.SHORT }
+    repr MFOffset c(fract, value)
+    pub set MFRatio = record { Numerator ∈ minwindef.DWORD, Denominator ∈ minwindef.DWORD }
+    repr MFRatio c(Numerator, Denominator)
+    pub set MFVideoArea = record { OffsetX ∈ MFOffset, OffsetY ∈ MFOffset, Area ∈ windef.SIZE }
+    repr MFVideoArea c(OffsetX, OffsetY, Area)
+    pub set MFVideoChromaSubsampling = -2^31..2^31-1
+    pub set MFVideoCompressedInfo = record { AvgBitrate ∈ winnt.LONGLONG, AvgBitErrorRate ∈ winnt.LONGLONG, MaxKeyFrameSpacing ∈ minwindef.DWORD }
+    repr MFVideoCompressedInfo c(AvgBitrate, AvgBitErrorRate, MaxKeyFrameSpacing)
+    pub set MFVideoInfo = record { dwWidth ∈ minwindef.DWORD, dwHeight ∈ minwindef.DWORD, PixelAspectRatio ∈ MFRatio, SourceChromaSubsampling ∈ MFVideoChromaSubsampling, InterlaceMode ∈ MFVideoInterlaceMode, TransferFunction ∈ MFVideoTransferFunction, ColorPrimaries ∈ MFVideoPrimaries, TransferMatrix ∈ MFVideoTransferMatrix, SourceLighting ∈ MFVideoLighting, FramesPerSecond ∈ MFRatio, NominalRange ∈ MFNominalRange, GeometricAperture ∈ MFVideoArea, MinimumDisplayAperture ∈ MFVideoArea, PanScanAperture ∈ MFVideoArea, VideoFlags ∈ winnt.ULONGLONG }
+    repr MFVideoInfo c(dwWidth, dwHeight, PixelAspectRatio, SourceChromaSubsampling, InterlaceMode, TransferFunction, ColorPrimaries, TransferMatrix, SourceLighting, FramesPerSecond, NominalRange, GeometricAperture, MinimumDisplayAperture, PanScanAperture, VideoFlags)
+    pub set MFVideoInterlaceMode = -2^31..2^31-1
+    pub set MFVideoLighting = -2^31..2^31-1
+    pub set MFVideoPrimaries = -2^31..2^31-1
+    pub set MFVideoTransferFunction = -2^31..2^31-1
+    pub set MFVideoTransferMatrix = -2^31..2^31-1
+    pub set MF_FILE_ACCESSMODE = -2^31..2^31-1
+    pub set MF_FILE_FLAGS = -2^31..2^31-1
+    pub set MF_FILE_OPENMODE = -2^31..2^31-1
+    pub set MediaEventType = 0..2^32-1
+    pub set QWORD = 0..2^64-1
+}
+// left out, a COM interface: MFDeserializeAttributesFromStream, MFSerializeAttributesToStream

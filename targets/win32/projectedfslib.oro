@@ -1,0 +1,77 @@
+// projectedfslib.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/projectedfslib.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/projectedfslib {
+    use windows/basetsd
+    use windows/guiddef
+    use windows/winnt
+    pub set PRJ_CALLBACKS = host "PRJ_CALLBACKS*"
+    pub set PRJ_COMPLETE_COMMAND_EXTENDED_PARAMETERS = record { CommandType ∈ PRJ_COMPLETE_COMMAND_TYPE, DirEntryBufferHandle ∈ Option(PRJ_DIR_ENTRY_BUFFER_HANDLE) }
+    repr PRJ_COMPLETE_COMMAND_EXTENDED_PARAMETERS c(CommandType, DirEntryBufferHandle)
+    pub set PRJ_COMPLETE_COMMAND_TYPE = -2^31..2^31-1
+    pub set PRJ_DIR_ENTRY_BUFFER_HANDLE = host "PRJ_DIR_ENTRY_BUFFER_HANDLE__*"
+    pub set PRJ_NAMESPACE_VIRTUALIZATION_CONTEXT = host "PRJ_NAMESPACE_VIRTUALIZATION_CONTEXT__*"
+    pub set PRJ_VIRTUALIZATION_INSTANCE_INFO = record { InstanceID ∈ guiddef.GUID, WriteAlignment ∈ basetsd.UINT32 }
+    repr PRJ_VIRTUALIZATION_INSTANCE_INFO c(InstanceID, WriteAlignment)
+    pub fn PrjStopVirtualizing(namespaceVirtualizationContext ∈ PRJ_NAMESPACE_VIRTUALIZATION_CONTEXT) () { host stmt call PrjStopVirtualizing stdcall lib "projectedfslib" }
+    pub fn PrjClearNegativePathCache(namespaceVirtualizationContext ∈ PRJ_NAMESPACE_VIRTUALIZATION_CONTEXT) (totalEntryNumber ∈ basetsd.UINT32, r ∈ winnt.HRESULT) { host expr call PrjClearNegativePathCache(namespaceVirtualizationContext, &totalEntryNumber) stdcall lib "projectedfslib" }
+    pub fn PrjGetVirtualizationInstanceInfo(namespaceVirtualizationContext ∈ PRJ_NAMESPACE_VIRTUALIZATION_CONTEXT) (virtualizationInstanceInfo ∈ PRJ_VIRTUALIZATION_INSTANCE_INFO, r ∈ winnt.HRESULT) { host expr call PrjGetVirtualizationInstanceInfo(namespaceVirtualizationContext, &virtualizationInstanceInfo) stdcall lib "projectedfslib" }
+    pub fn PrjWriteFileData(namespaceVirtualizationContext ∈ PRJ_NAMESPACE_VIRTUALIZATION_CONTEXT, dataStreamId ∈ guiddef.GUID, buffer ∈ Array(0..255), byteOffset ∈ basetsd.UINT64) (r ∈ winnt.HRESULT) where len(buffer) <= 2^32-1 ensure buffer' == buffer { host expr call PrjWriteFileData(namespaceVirtualizationContext, &dataStreamId, buffer, byteOffset, len(buffer)) stdcall lib "projectedfslib" }
+    pub fn PrjCompleteCommand(namespaceVirtualizationContext ∈ PRJ_NAMESPACE_VIRTUALIZATION_CONTEXT, commandId ∈ basetsd.INT32, completionResult ∈ winnt.HRESULT, extendedParameters ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call PrjCompleteCommand stdcall lib "projectedfslib" }
+    pub fn PrjCompleteCommand_extendedParameters(namespaceVirtualizationContext ∈ PRJ_NAMESPACE_VIRTUALIZATION_CONTEXT, commandId ∈ basetsd.INT32, completionResult ∈ winnt.HRESULT, extendedParameters ∈ PRJ_COMPLETE_COMMAND_EXTENDED_PARAMETERS) (r ∈ winnt.HRESULT) { host expr call PrjCompleteCommand(namespaceVirtualizationContext, commandId, completionResult, &extendedParameters) stdcall lib "projectedfslib" }
+    pub PRJ_NOTIFY_NONE = 0
+    pub PRJ_NOTIFY_SUPPRESS_NOTIFICATIONS = 1
+    pub PRJ_NOTIFY_FILE_OPENED = 2
+    pub PRJ_NOTIFY_NEW_FILE_CREATED = 4
+    pub PRJ_NOTIFY_FILE_OVERWRITTEN = 8
+    pub PRJ_NOTIFY_PRE_DELETE = 16
+    pub PRJ_NOTIFY_PRE_RENAME = 32
+    pub PRJ_NOTIFY_PRE_SET_HARDLINK = 64
+    pub PRJ_NOTIFY_FILE_RENAMED = 128
+    pub PRJ_NOTIFY_HARDLINK_CREATED = 256
+    pub PRJ_NOTIFY_FILE_HANDLE_CLOSED_NO_MODIFICATION = 512
+    pub PRJ_NOTIFY_FILE_HANDLE_CLOSED_FILE_MODIFIED = 1024
+    pub PRJ_NOTIFY_FILE_HANDLE_CLOSED_FILE_DELETED = 2048
+    pub PRJ_NOTIFY_FILE_PRE_CONVERT_TO_FULL = 4096
+    pub PRJ_NOTIFY_USE_EXISTING_MASK = -1
+    pub PRJ_NOTIFICATION_FILE_OPENED = 2
+    pub PRJ_NOTIFICATION_NEW_FILE_CREATED = 4
+    pub PRJ_NOTIFICATION_FILE_OVERWRITTEN = 8
+    pub PRJ_NOTIFICATION_PRE_DELETE = 16
+    pub PRJ_NOTIFICATION_PRE_RENAME = 32
+    pub PRJ_NOTIFICATION_PRE_SET_HARDLINK = 64
+    pub PRJ_NOTIFICATION_FILE_RENAMED = 128
+    pub PRJ_NOTIFICATION_HARDLINK_CREATED = 256
+    pub PRJ_NOTIFICATION_FILE_HANDLE_CLOSED_NO_MODIFICATION = 512
+    pub PRJ_NOTIFICATION_FILE_HANDLE_CLOSED_FILE_MODIFIED = 1024
+    pub PRJ_NOTIFICATION_FILE_HANDLE_CLOSED_FILE_DELETED = 2048
+    pub PRJ_NOTIFICATION_FILE_PRE_CONVERT_TO_FULL = 4096
+    pub PRJ_EXT_INFO_TYPE_SYMLINK = 1
+    pub PRJ_FLAG_NONE = 0
+    pub PRJ_FLAG_USE_NEGATIVE_PATH_CACHE = 1
+    pub PRJ_PLACEHOLDER_ID_LENGTH = 128
+    pub PRJ_UPDATE_NONE = 0
+    pub PRJ_UPDATE_ALLOW_DIRTY_METADATA = 1
+    pub PRJ_UPDATE_ALLOW_DIRTY_DATA = 2
+    pub PRJ_UPDATE_ALLOW_TOMBSTONE = 4
+    pub PRJ_UPDATE_RESERVED1 = 8
+    pub PRJ_UPDATE_RESERVED2 = 16
+    pub PRJ_UPDATE_ALLOW_READ_ONLY = 32
+    pub PRJ_UPDATE_MAX_VAL = 64
+    pub PRJ_UPDATE_FAILURE_CAUSE_NONE = 0
+    pub PRJ_UPDATE_FAILURE_CAUSE_DIRTY_METADATA = 1
+    pub PRJ_UPDATE_FAILURE_CAUSE_DIRTY_DATA = 2
+    pub PRJ_UPDATE_FAILURE_CAUSE_TOMBSTONE = 4
+    pub PRJ_UPDATE_FAILURE_CAUSE_READ_ONLY = 8
+    pub PRJ_FILE_STATE_PLACEHOLDER = 1
+    pub PRJ_FILE_STATE_HYDRATED_PLACEHOLDER = 2
+    pub PRJ_FILE_STATE_DIRTY_PLACEHOLDER = 4
+    pub PRJ_FILE_STATE_FULL = 8
+    pub PRJ_FILE_STATE_TOMBSTONE = 16
+    pub PRJ_CB_DATA_FLAG_ENUM_RESTART_SCAN = 1
+    pub PRJ_CB_DATA_FLAG_ENUM_RETURN_SINGLE_ENTRY = 2
+    pub PRJ_COMPLETE_COMMAND_TYPE_NOTIFICATION = 1
+    pub PRJ_COMPLETE_COMMAND_TYPE_ENUMERATION = 2
+}
+// left out, UTF-16 text: PrjDeleteFile, PrjDoesNameContainWildCards, PrjFileNameCompare, PrjFileNameMatch, PrjFillDirEntryBuffer, PrjFillDirEntryBuffer2, PrjGetOnDiskFileState, PrjMarkDirectoryAsPlaceholder, PrjStartVirtualizing, PrjUpdateFileIfNeeded, PrjWritePlaceholderInfo, PrjWritePlaceholderInfo2
+// left out, a pointer to what the header does not say: PrjFreeAlignedBuffer
+// left out, it answers an address: PrjAllocateAlignedBuffer

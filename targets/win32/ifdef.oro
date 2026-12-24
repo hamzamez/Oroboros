@@ -1,0 +1,8 @@
+// ifdef.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/ifdef.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/ifdef {
+    pub set IF_INDEX = 0..2^32-1
+    pub set NET_IFINDEX = 0..2^32-1
+    pub set NET_IF_COMPARTMENT_ID = 0..2^32-1
+    pub set NET_IF_COMPARTMENT_SCOPE = 0..2^32-1
+}

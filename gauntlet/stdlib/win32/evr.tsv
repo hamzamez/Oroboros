@@ -1,0 +1,6 @@
+fn	MFCreateVideoPresenter	dll=evr x86=16	extern HRESULT __stdcall MFCreateVideoPresenter(_In_opt_ IUnknown *pOwner, const IID *const riidDevice, const IID *const riid, void **ppVideoPresenter)
+fn	MFCreateVideoMixer	dll=evr x86=16	extern HRESULT __stdcall MFCreateVideoMixer(_In_opt_ IUnknown *pOwner, const IID *const riidDevice, const IID *const riid, void **ppv)
+fn	MFCreateVideoMixerAndPresenter	dll=evr x86=24	extern HRESULT __stdcall MFCreateVideoMixerAndPresenter(_In_opt_ IUnknown *pMixerOwner, _In_opt_ IUnknown *pPresenterOwner, const IID *const riidMixer, void **ppvVideoMixer, const IID *const riidPresenter, void **ppvVideoPresenter)
+fn	MFCreateVideoRenderer	dll=mf x86=8	extern HRESULT __stdcall MFCreateVideoRenderer(const IID *const riidRenderer, void **ppVideoRenderer)
+fn	MFCreateVideoSampleFromSurface	dll=evr x86=8	extern HRESULT __stdcall MFCreateVideoSampleFromSurface(_In_ IUnknown *pUnkSurface, _Out_ IMFSample **ppSample)
+fn	MFCreateVideoSampleAllocator	dll=evr x86=8	extern HRESULT __stdcall MFCreateVideoSampleAllocator(_In_ const IID *const riid, void **ppSampleAllocator)

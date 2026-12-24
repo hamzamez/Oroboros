@@ -1,0 +1,130 @@
+fn	SCardEstablishContext	dll=winscard x86=16	extern LONG __stdcall SCardEstablishContext(_In_ DWORD dwScope, _Reserved_ LPCVOID pvReserved1, _Reserved_ LPCVOID pvReserved2, _Out_ LPSCARDCONTEXT phContext)
+fn	SCardReleaseContext	dll=winscard x86=4	extern LONG __stdcall SCardReleaseContext(_In_ SCARDCONTEXT hContext)
+fn	SCardIsValidContext	dll=winscard x86=4	extern LONG __stdcall SCardIsValidContext(_In_ SCARDCONTEXT hContext)
+fn	SCardListReaderGroupsA	dll=winscard x86=12	extern LONG __stdcall SCardListReaderGroupsA(_In_ SCARDCONTEXT hContext, _Out_writes_opt_(*pcchGroups) _Post_ _NullNull_terminated_ LPSTR mszGroups, _Inout_ LPDWORD pcchGroups)
+fn	SCardListReaderGroupsW	dll=winscard x86=12	extern LONG __stdcall SCardListReaderGroupsW(_In_ SCARDCONTEXT hContext, _Out_writes_opt_(*pcchGroups) _Post_ _NullNull_terminated_ LPWSTR mszGroups, _Inout_ LPDWORD pcchGroups)
+fn	SCardListReadersA	dll=winscard x86=16	_Success_(return == 0L) extern LONG __stdcall SCardListReadersA(_In_ SCARDCONTEXT hContext, _In_opt_ LPCSTR mszGroups, LPSTR mszReaders, _Inout_ LPDWORD pcchReaders)
+fn	SCardListReadersW	dll=winscard x86=16	_Success_(return == 0L) extern LONG __stdcall SCardListReadersW(_In_ SCARDCONTEXT hContext, _In_opt_ LPCWSTR mszGroups, LPWSTR mszReaders, _Inout_ LPDWORD pcchReaders)
+fn	SCardListCardsA	dll=winscard x86=24	_Success_(return == 0L) extern LONG __stdcall SCardListCardsA(_In_ SCARDCONTEXT hContext, _In_opt_ LPCBYTE pbAtr, _In_reads_opt_(cguidInterfaceCount) LPCGUID rgquidInterfaces, _In_ DWORD cguidInterfaceCount, CHAR *mszCards, _Inout_ LPDWORD pcchCards)
+fn	SCardListCardsW	dll=winscard x86=24	_Success_(return == 0L) extern LONG __stdcall SCardListCardsW(_In_ SCARDCONTEXT hContext, _In_opt_ LPCBYTE pbAtr, _In_reads_opt_(cguidInterfaceCount) LPCGUID rgquidInterfaces, _In_ DWORD cguidInterfaceCount, WCHAR *mszCards, _Inout_ LPDWORD pcchCards)
+fn	SCardListInterfacesA	dll=winscard x86=16	extern LONG __stdcall SCardListInterfacesA(_In_ SCARDCONTEXT hContext, _In_ LPCSTR szCard, _Out_ LPGUID pguidInterfaces, _Inout_ LPDWORD pcguidInterfaces)
+fn	SCardListInterfacesW	dll=winscard x86=16	extern LONG __stdcall SCardListInterfacesW(_In_ SCARDCONTEXT hContext, _In_ LPCWSTR szCard, _Out_ LPGUID pguidInterfaces, _Inout_ LPDWORD pcguidInterfaces)
+fn	SCardGetProviderIdA	dll=winscard x86=12	extern LONG __stdcall SCardGetProviderIdA(_In_ SCARDCONTEXT hContext, _In_ LPCSTR szCard, _Out_ LPGUID pguidProviderId)
+fn	SCardGetProviderIdW	dll=winscard x86=12	extern LONG __stdcall SCardGetProviderIdW(_In_ SCARDCONTEXT hContext, _In_ LPCWSTR szCard, _Out_ LPGUID pguidProviderId)
+fn	SCardGetCardTypeProviderNameA	dll=winscard x86=20	_Success_(return == 0L) extern LONG __stdcall SCardGetCardTypeProviderNameA(_In_ SCARDCONTEXT hContext, _In_ LPCSTR szCardName, _In_ DWORD dwProviderId, CHAR *szProvider, _Inout_ LPDWORD pcchProvider)
+fn	SCardGetCardTypeProviderNameW	dll=winscard x86=20	_Success_(return == 0L) extern LONG __stdcall SCardGetCardTypeProviderNameW(_In_ SCARDCONTEXT hContext, _In_ LPCWSTR szCardName, _In_ DWORD dwProviderId, WCHAR *szProvider, _Inout_ LPDWORD pcchProvider)
+fn	SCardIntroduceReaderGroupA	dll=winscard x86=8	extern LONG __stdcall SCardIntroduceReaderGroupA(_In_ SCARDCONTEXT hContext, _In_ LPCSTR szGroupName)
+fn	SCardIntroduceReaderGroupW	dll=winscard x86=8	extern LONG __stdcall SCardIntroduceReaderGroupW(_In_ SCARDCONTEXT hContext, _In_ LPCWSTR szGroupName)
+fn	SCardForgetReaderGroupA	dll=winscard x86=8	extern LONG __stdcall SCardForgetReaderGroupA(_In_ SCARDCONTEXT hContext, _In_ LPCSTR szGroupName)
+fn	SCardForgetReaderGroupW	dll=winscard x86=8	extern LONG __stdcall SCardForgetReaderGroupW(_In_ SCARDCONTEXT hContext, _In_ LPCWSTR szGroupName)
+fn	SCardIntroduceReaderA	dll=winscard x86=12	extern LONG __stdcall SCardIntroduceReaderA(_In_ SCARDCONTEXT hContext, _In_ LPCSTR szReaderName, _In_ LPCSTR szDeviceName)
+fn	SCardIntroduceReaderW	dll=winscard x86=12	extern LONG __stdcall SCardIntroduceReaderW(_In_ SCARDCONTEXT hContext, _In_ LPCWSTR szReaderName, _In_ LPCWSTR szDeviceName)
+fn	SCardForgetReaderA	dll=winscard x86=8	extern LONG __stdcall SCardForgetReaderA(_In_ SCARDCONTEXT hContext, _In_ LPCSTR szReaderName)
+fn	SCardForgetReaderW	dll=winscard x86=8	extern LONG __stdcall SCardForgetReaderW(_In_ SCARDCONTEXT hContext, _In_ LPCWSTR szReaderName)
+fn	SCardAddReaderToGroupA	dll=winscard x86=12	extern LONG __stdcall SCardAddReaderToGroupA(_In_ SCARDCONTEXT hContext, _In_ LPCSTR szReaderName, _In_ LPCSTR szGroupName)
+fn	SCardAddReaderToGroupW	dll=winscard x86=12	extern LONG __stdcall SCardAddReaderToGroupW(_In_ SCARDCONTEXT hContext, _In_ LPCWSTR szReaderName, _In_ LPCWSTR szGroupName)
+fn	SCardRemoveReaderFromGroupA	dll=winscard x86=12	extern LONG __stdcall SCardRemoveReaderFromGroupA(_In_ SCARDCONTEXT hContext, _In_ LPCSTR szReaderName, _In_ LPCSTR szGroupName)
+fn	SCardRemoveReaderFromGroupW	dll=winscard x86=12	extern LONG __stdcall SCardRemoveReaderFromGroupW(_In_ SCARDCONTEXT hContext, _In_ LPCWSTR szReaderName, _In_ LPCWSTR szGroupName)
+fn	SCardIntroduceCardTypeA	dll=winscard x86=32	extern LONG __stdcall SCardIntroduceCardTypeA(_In_ SCARDCONTEXT hContext, _In_ LPCSTR szCardName, _In_opt_ LPCGUID pguidPrimaryProvider, _In_opt_ LPCGUID rgguidInterfaces, _In_ DWORD dwInterfaceCount, _In_ LPCBYTE pbAtr, _In_ LPCBYTE pbAtrMask, _In_ DWORD cbAtrLen)
+fn	SCardIntroduceCardTypeW	dll=winscard x86=32	extern LONG __stdcall SCardIntroduceCardTypeW(_In_ SCARDCONTEXT hContext, _In_ LPCWSTR szCardName, _In_opt_ LPCGUID pguidPrimaryProvider, _In_opt_ LPCGUID rgguidInterfaces, _In_ DWORD dwInterfaceCount, _In_ LPCBYTE pbAtr, _In_ LPCBYTE pbAtrMask, _In_ DWORD cbAtrLen)
+fn	SCardSetCardTypeProviderNameA	dll=winscard x86=16	extern LONG __stdcall SCardSetCardTypeProviderNameA(_In_ SCARDCONTEXT hContext, _In_ LPCSTR szCardName, _In_ DWORD dwProviderId, _In_ LPCSTR szProvider)
+fn	SCardSetCardTypeProviderNameW	dll=winscard x86=16	extern LONG __stdcall SCardSetCardTypeProviderNameW(_In_ SCARDCONTEXT hContext, _In_ LPCWSTR szCardName, _In_ DWORD dwProviderId, _In_ LPCWSTR szProvider)
+fn	SCardForgetCardTypeA	dll=winscard x86=8	extern LONG __stdcall SCardForgetCardTypeA(_In_ SCARDCONTEXT hContext, _In_ LPCSTR szCardName)
+fn	SCardForgetCardTypeW	dll=winscard x86=8	extern LONG __stdcall SCardForgetCardTypeW(_In_ SCARDCONTEXT hContext, _In_ LPCWSTR szCardName)
+fn	SCardFreeMemory	dll=winscard x86=8	extern LONG __stdcall SCardFreeMemory(_In_ SCARDCONTEXT hContext, _In_ LPCVOID pvMem)
+fn	SCardAccessStartedEvent	dll=winscard x86=0	extern HANDLE __stdcall SCardAccessStartedEvent(void)
+fn	SCardReleaseStartedEvent	dll=winscard x86=0	extern void __stdcall SCardReleaseStartedEvent(void)
+fn	SCardLocateCardsA	dll=winscard x86=16	extern LONG __stdcall SCardLocateCardsA(_In_ SCARDCONTEXT hContext, _In_ LPCSTR mszCards, _Inout_ LPSCARD_READERSTATEA rgReaderStates, _In_ DWORD cReaders)
+fn	SCardLocateCardsW	dll=winscard x86=16	extern LONG __stdcall SCardLocateCardsW(_In_ SCARDCONTEXT hContext, _In_ LPCWSTR mszCards, _Inout_ LPSCARD_READERSTATEW rgReaderStates, _In_ DWORD cReaders)
+fn	SCardLocateCardsByATRA	dll=winscard x86=20	extern LONG __stdcall SCardLocateCardsByATRA(_In_ SCARDCONTEXT hContext, _In_ LPSCARD_ATRMASK rgAtrMasks, _In_ DWORD cAtrs, _Inout_ LPSCARD_READERSTATEA rgReaderStates, _In_ DWORD cReaders)
+fn	SCardLocateCardsByATRW	dll=winscard x86=20	extern LONG __stdcall SCardLocateCardsByATRW(_In_ SCARDCONTEXT hContext, _In_ LPSCARD_ATRMASK rgAtrMasks, _In_ DWORD cAtrs, _Inout_ LPSCARD_READERSTATEW rgReaderStates, _In_ DWORD cReaders)
+fn	SCardGetStatusChangeA	dll=winscard x86=16	extern LONG __stdcall SCardGetStatusChangeA(_In_ SCARDCONTEXT hContext, _In_ DWORD dwTimeout, _Inout_ LPSCARD_READERSTATEA rgReaderStates, _In_ DWORD cReaders)
+fn	SCardGetStatusChangeW	dll=winscard x86=16	extern LONG __stdcall SCardGetStatusChangeW(_In_ SCARDCONTEXT hContext, _In_ DWORD dwTimeout, _Inout_ LPSCARD_READERSTATEW rgReaderStates, _In_ DWORD cReaders)
+fn	SCardCancel	dll=winscard x86=4	extern LONG __stdcall SCardCancel(_In_ SCARDCONTEXT hContext)
+fn	SCardConnectA	dll=winscard x86=24	extern LONG __stdcall SCardConnectA(_In_ SCARDCONTEXT hContext, _In_ LPCSTR szReader, _In_ DWORD dwShareMode, _In_ DWORD dwPreferredProtocols, _Out_ LPSCARDHANDLE phCard, _Out_ LPDWORD pdwActiveProtocol)
+fn	SCardConnectW	dll=winscard x86=24	extern LONG __stdcall SCardConnectW(_In_ SCARDCONTEXT hContext, _In_ LPCWSTR szReader, _In_ DWORD dwShareMode, _In_ DWORD dwPreferredProtocols, _Out_ LPSCARDHANDLE phCard, _Out_ LPDWORD pdwActiveProtocol)
+fn	SCardReconnect	dll=winscard x86=20	extern LONG __stdcall SCardReconnect(_In_ SCARDHANDLE hCard, _In_ DWORD dwShareMode, _In_ DWORD dwPreferredProtocols, _In_ DWORD dwInitialization, _Out_opt_ LPDWORD pdwActiveProtocol)
+fn	SCardDisconnect	dll=winscard x86=8	extern LONG __stdcall SCardDisconnect(_In_ SCARDHANDLE hCard, _In_ DWORD dwDisposition)
+fn	SCardBeginTransaction	dll=winscard x86=4	extern LONG __stdcall SCardBeginTransaction(_In_ SCARDHANDLE hCard)
+fn	SCardEndTransaction	dll=winscard x86=8	extern LONG __stdcall SCardEndTransaction(_In_ SCARDHANDLE hCard, _In_ DWORD dwDisposition)
+fn	SCardState	dll=winscard x86=20	extern LONG __stdcall SCardState(_In_ SCARDHANDLE hCard, _Out_ LPDWORD pdwState, _Out_ LPDWORD pdwProtocol, _Out_writes_bytes_(*pcbAtrLen) LPBYTE pbAtr, _Inout_ LPDWORD pcbAtrLen)
+fn	SCardStatusA	dll=winscard x86=28	extern LONG __stdcall SCardStatusA(_In_ SCARDHANDLE hCard, LPSTR mszReaderNames, _Inout_opt_ LPDWORD pcchReaderLen, _Out_opt_ LPDWORD pdwState, _Out_opt_ LPDWORD pdwProtocol, LPBYTE pbAtr, _Inout_opt_ LPDWORD pcbAtrLen)
+fn	SCardStatusW	dll=winscard x86=28	extern LONG __stdcall SCardStatusW(_In_ SCARDHANDLE hCard, LPWSTR mszReaderNames, _Inout_opt_ LPDWORD pcchReaderLen, _Out_opt_ LPDWORD pdwState, _Out_opt_ LPDWORD pdwProtocol, LPBYTE pbAtr, _Inout_opt_ LPDWORD pcbAtrLen)
+fn	SCardTransmit	dll=winscard x86=28	extern LONG __stdcall SCardTransmit(_In_ SCARDHANDLE hCard, _In_ LPCSCARD_IO_REQUEST pioSendPci, _In_reads_bytes_(cbSendLength) LPCBYTE pbSendBuffer, _In_ DWORD cbSendLength, _Inout_opt_ LPSCARD_IO_REQUEST pioRecvPci, _Out_writes_bytes_(*pcbRecvLength) LPBYTE pbRecvBuffer, _Inout_ LPDWORD pcbRecvLength)
+fn	SCardGetTransmitCount	dll=winscard x86=8	extern LONG __stdcall SCardGetTransmitCount(_In_ SCARDHANDLE hCard, _Out_ LPDWORD pcTransmitCount)
+fn	SCardControl	dll=winscard x86=28	extern LONG __stdcall SCardControl(_In_ SCARDHANDLE hCard, _In_ DWORD dwControlCode, _In_reads_bytes_(cbInBufferSize) LPCVOID lpInBuffer, _In_ DWORD cbInBufferSize, _Out_writes_bytes_(cbOutBufferSize) LPVOID lpOutBuffer, _In_ DWORD cbOutBufferSize, _Out_ LPDWORD lpBytesReturned)
+fn	SCardGetAttrib	dll=winscard x86=16	extern LONG __stdcall SCardGetAttrib(_In_ SCARDHANDLE hCard, _In_ DWORD dwAttrId, _Out_writes_bytes_opt_(*pcbAttrLen) LPBYTE pbAttr, _Inout_ LPDWORD pcbAttrLen)
+fn	SCardSetAttrib	dll=winscard x86=16	extern LONG __stdcall SCardSetAttrib(_In_ SCARDHANDLE hCard, _In_ DWORD dwAttrId, _In_reads_bytes_(cbAttrLen) LPCBYTE pbAttr, _In_ DWORD cbAttrLen)
+fn	SCardUIDlgSelectCardA	dll=scarddlg x86=4	extern LONG __stdcall SCardUIDlgSelectCardA(LPOPENCARDNAME_EXA)
+fn	SCardUIDlgSelectCardW	dll=scarddlg x86=4	extern LONG __stdcall SCardUIDlgSelectCardW(LPOPENCARDNAME_EXW)
+fn	GetOpenCardNameA	dll=scarddlg x86=4	extern LONG __stdcall GetOpenCardNameA(LPOPENCARDNAMEA)
+fn	GetOpenCardNameW	dll=scarddlg x86=4	extern LONG __stdcall GetOpenCardNameW(LPOPENCARDNAMEW)
+fn	SCardDlgExtendedError	dll=scarddlg x86=0	extern LONG __stdcall SCardDlgExtendedError(void)
+fn	SCardReadCacheA	dll=winscard x86=24	extern LONG __stdcall SCardReadCacheA(_In_ SCARDCONTEXT hContext, _In_ UUID *CardIdentifier, _In_ DWORD FreshnessCounter, _In_ LPSTR LookupName, _Out_writes_bytes_(*DataLen) PBYTE Data, _Out_ DWORD *DataLen)
+fn	SCardReadCacheW	dll=winscard x86=24	extern LONG __stdcall SCardReadCacheW(_In_ SCARDCONTEXT hContext, _In_ UUID *CardIdentifier, _In_ DWORD FreshnessCounter, _In_ LPWSTR LookupName, _Out_writes_bytes_(*DataLen) PBYTE Data, _Out_ DWORD *DataLen)
+fn	SCardWriteCacheA	dll=winscard x86=24	extern LONG __stdcall SCardWriteCacheA(_In_ SCARDCONTEXT hContext, _In_ UUID *CardIdentifier, _In_ DWORD FreshnessCounter, _In_ LPSTR LookupName, _In_reads_bytes_(DataLen) PBYTE Data, _In_ DWORD DataLen)
+fn	SCardWriteCacheW	dll=winscard x86=24	extern LONG __stdcall SCardWriteCacheW(_In_ SCARDCONTEXT hContext, _In_ UUID *CardIdentifier, _In_ DWORD FreshnessCounter, _In_ LPWSTR LookupName, _In_reads_bytes_(DataLen) PBYTE Data, _In_ DWORD DataLen)
+fn	SCardGetReaderIconA	dll=winscard x86=16	_Success_(return == 0L) extern LONG __stdcall SCardGetReaderIconA(_In_ SCARDCONTEXT hContext, _In_ LPCSTR szReaderName, LPBYTE pbIcon, _Inout_ LPDWORD pcbIcon)
+fn	SCardGetReaderIconW	dll=winscard x86=16	_Success_(return == 0L) extern LONG __stdcall SCardGetReaderIconW(_In_ SCARDCONTEXT hContext, _In_ LPCWSTR szReaderName, LPBYTE pbIcon, _Inout_ LPDWORD pcbIcon)
+fn	SCardGetDeviceTypeIdA	dll=winscard x86=12	_Success_(return == 0L) extern LONG __stdcall SCardGetDeviceTypeIdA(_In_ SCARDCONTEXT hContext, _In_ LPCSTR szReaderName, _Inout_ LPDWORD pdwDeviceTypeId)
+fn	SCardGetDeviceTypeIdW	dll=winscard x86=12	_Success_(return == 0L) extern LONG __stdcall SCardGetDeviceTypeIdW(_In_ SCARDCONTEXT hContext, _In_ LPCWSTR szReaderName, _Inout_ LPDWORD pdwDeviceTypeId)
+fn	SCardGetReaderDeviceInstanceIdA	dll=winscard x86=16	_Success_(return == 0L) extern LONG __stdcall SCardGetReaderDeviceInstanceIdA(_In_ SCARDCONTEXT hContext, _In_ LPCSTR szReaderName, LPSTR szDeviceInstanceId, _Inout_ LPDWORD pcchDeviceInstanceId)
+fn	SCardGetReaderDeviceInstanceIdW	dll=winscard x86=16	_Success_(return == 0L) extern LONG __stdcall SCardGetReaderDeviceInstanceIdW(_In_ SCARDCONTEXT hContext, _In_ LPCWSTR szReaderName, LPWSTR szDeviceInstanceId, _Inout_ LPDWORD pcchDeviceInstanceId)
+fn	SCardListReadersWithDeviceInstanceIdA	dll=winscard x86=16	_Success_(return == 0L) extern LONG __stdcall SCardListReadersWithDeviceInstanceIdA(_In_ SCARDCONTEXT hContext, _In_ LPCSTR szDeviceInstanceId, LPSTR mszReaders, _Inout_ LPDWORD pcchReaders)
+fn	SCardListReadersWithDeviceInstanceIdW	dll=winscard x86=16	_Success_(return == 0L) extern LONG __stdcall SCardListReadersWithDeviceInstanceIdW(_In_ SCARDCONTEXT hContext, _In_ LPCWSTR szDeviceInstanceId, LPWSTR mszReaders, _Inout_ LPDWORD pcchReaders)
+fn	SCardAudit	dll=winscard x86=8	_Success_(return == 0L) extern LONG __stdcall SCardAudit(_In_ SCARDCONTEXT hContext, _In_ DWORD dwEvent)
+type	LPCBYTE		typedef const BYTE *LPCBYTE
+type	SCARDCONTEXT		typedef ULONG_PTR SCARDCONTEXT
+type	PSCARDCONTEXT,LPSCARDCONTEXT		typedef SCARDCONTEXT *PSCARDCONTEXT, *LPSCARDCONTEXT
+type	SCARDHANDLE		typedef ULONG_PTR SCARDHANDLE
+type	PSCARDHANDLE,LPSCARDHANDLE		typedef SCARDHANDLE *PSCARDHANDLE, *LPSCARDHANDLE
+type	SCARD_READERSTATEA,PSCARD_READERSTATEA,LPSCARD_READERSTATEA		typedef struct { LPCSTR szReader; LPVOID pvUserData; DWORD dwCurrentState; DWORD dwEventState; DWORD cbAtr; BYTE rgbAtr[36]; } SCARD_READERSTATEA, *PSCARD_READERSTATEA, *LPSCARD_READERSTATEA
+type	SCARD_READERSTATEW,PSCARD_READERSTATEW,LPSCARD_READERSTATEW		typedef struct { LPCWSTR szReader; LPVOID pvUserData; DWORD dwCurrentState; DWORD dwEventState; DWORD cbAtr; BYTE rgbAtr[36]; } SCARD_READERSTATEW, *PSCARD_READERSTATEW, *LPSCARD_READERSTATEW
+type	SCARD_ATRMASK,PSCARD_ATRMASK,LPSCARD_ATRMASK		typedef struct _SCARD_ATRMASK { DWORD cbAtr; BYTE rgbAtr[36]; BYTE rgbMask[36]; } SCARD_ATRMASK, *PSCARD_ATRMASK, *LPSCARD_ATRMASK
+type	LPOCNCONNPROCA		typedef SCARDHANDLE(__stdcall *LPOCNCONNPROCA)(_In_ SCARDCONTEXT, _In_ LPSTR, _In_ LPSTR, _In_ PVOID)
+type	LPOCNCONNPROCW		typedef SCARDHANDLE(__stdcall *LPOCNCONNPROCW)(_In_ SCARDCONTEXT, _In_ LPWSTR, _In_ LPWSTR, _In_ PVOID)
+type	LPOCNCHKPROC		typedef BOOL(__stdcall *LPOCNCHKPROC)(_In_ SCARDCONTEXT, _In_ SCARDHANDLE, _In_ PVOID)
+type	LPOCNDSCPROC		typedef void(__stdcall *LPOCNDSCPROC)(_In_ SCARDCONTEXT, _In_ SCARDHANDLE, _In_ PVOID)
+type	OPENCARD_SEARCH_CRITERIAA,POPENCARD_SEARCH_CRITERIAA,LPOPENCARD_SEARCH_CRITERIAA		typedef struct { DWORD dwStructSize; LPSTR lpstrGroupNames; DWORD nMaxGroupNames; LPCGUID rgguidInterfaces; DWORD cguidInterfaces; LPSTR lpstrCardNames; DWORD nMaxCardNames; LPOCNCHKPROC lpfnCheck; LPOCNCONNPROCA lpfnConnect; LPOCNDSCPROC lpfnDisconnect; LPVOID pvUserData; DWORD dwShareMode; DWORD dwPreferredProtocols; } OPENCARD_SEARCH_CRITERIAA, *POPENCARD_SEARCH_CRITERIAA, *LPOPENCARD_SEARCH_CRITERIAA
+type	OPENCARD_SEARCH_CRITERIAW,POPENCARD_SEARCH_CRITERIAW,LPOPENCARD_SEARCH_CRITERIAW		typedef struct { DWORD dwStructSize; LPWSTR lpstrGroupNames; DWORD nMaxGroupNames; LPCGUID rgguidInterfaces; DWORD cguidInterfaces; LPWSTR lpstrCardNames; DWORD nMaxCardNames; LPOCNCHKPROC lpfnCheck; LPOCNCONNPROCW lpfnConnect; LPOCNDSCPROC lpfnDisconnect; LPVOID pvUserData; DWORD dwShareMode; DWORD dwPreferredProtocols; } OPENCARD_SEARCH_CRITERIAW, *POPENCARD_SEARCH_CRITERIAW, *LPOPENCARD_SEARCH_CRITERIAW
+type	OPENCARDNAME_EXA,POPENCARDNAME_EXA,LPOPENCARDNAME_EXA		typedef struct { DWORD dwStructSize; SCARDCONTEXT hSCardContext; HWND hwndOwner; DWORD dwFlags; LPCSTR lpstrTitle; LPCSTR lpstrSearchDesc; HICON hIcon; POPENCARD_SEARCH_CRITERIAA pOpenCardSearchCriteria; LPOCNCONNPROCA lpfnConnect; LPVOID pvUserData; DWORD dwShareMode; DWORD dwPreferredProtocols; LPSTR lpstrRdr; DWORD nMaxRdr; LPSTR lpstrCard; DWORD nMaxCard; DWORD dwActiveProtocol; SCARDHANDLE hCardHandle; } OPENCARDNAME_EXA, *POPENCARDNAME_EXA, *LPOPENCARDNAME_EXA
+type	OPENCARDNAME_EXW,POPENCARDNAME_EXW,LPOPENCARDNAME_EXW		typedef struct { DWORD dwStructSize; SCARDCONTEXT hSCardContext; HWND hwndOwner; DWORD dwFlags; LPCWSTR lpstrTitle; LPCWSTR lpstrSearchDesc; HICON hIcon; POPENCARD_SEARCH_CRITERIAW pOpenCardSearchCriteria; LPOCNCONNPROCW lpfnConnect; LPVOID pvUserData; DWORD dwShareMode; DWORD dwPreferredProtocols; LPWSTR lpstrRdr; DWORD nMaxRdr; LPWSTR lpstrCard; DWORD nMaxCard; DWORD dwActiveProtocol; SCARDHANDLE hCardHandle; } OPENCARDNAME_EXW, *POPENCARDNAME_EXW, *LPOPENCARDNAME_EXW
+type	OPENCARDNAMEA,POPENCARDNAMEA,LPOPENCARDNAMEA		typedef struct { DWORD dwStructSize; HWND hwndOwner; SCARDCONTEXT hSCardContext; LPSTR lpstrGroupNames; DWORD nMaxGroupNames; LPSTR lpstrCardNames; DWORD nMaxCardNames; LPCGUID rgguidInterfaces; DWORD cguidInterfaces; LPSTR lpstrRdr; DWORD nMaxRdr; LPSTR lpstrCard; DWORD nMaxCard; LPCSTR lpstrTitle; DWORD dwFlags; LPVOID pvUserData; DWORD dwShareMode; DWORD dwPreferredProtocols; DWORD dwActiveProtocol; LPOCNCONNPROCA lpfnConnect; LPOCNCHKPROC lpfnCheck; LPOCNDSCPROC lpfnDisconnect; SCARDHANDLE hCardHandle; } OPENCARDNAMEA, *POPENCARDNAMEA, *LPOPENCARDNAMEA
+type	OPENCARDNAMEW,POPENCARDNAMEW,LPOPENCARDNAMEW		typedef struct { DWORD dwStructSize; HWND hwndOwner; SCARDCONTEXT hSCardContext; LPWSTR lpstrGroupNames; DWORD nMaxGroupNames; LPWSTR lpstrCardNames; DWORD nMaxCardNames; LPCGUID rgguidInterfaces; DWORD cguidInterfaces; LPWSTR lpstrRdr; DWORD nMaxRdr; LPWSTR lpstrCard; DWORD nMaxCard; LPCWSTR lpstrTitle; DWORD dwFlags; LPVOID pvUserData; DWORD dwShareMode; DWORD dwPreferredProtocols; DWORD dwActiveProtocol; LPOCNCONNPROCW lpfnConnect; LPOCNCHKPROC lpfnCheck; LPOCNDSCPROC lpfnDisconnect; SCARDHANDLE hCardHandle; } OPENCARDNAMEW, *POPENCARDNAMEW, *LPOPENCARDNAMEW
+const	SCARD_AUTOALLOCATE	4294967295
+const	SCARD_SCOPE_USER	0
+const	SCARD_SCOPE_TERMINAL	1
+const	SCARD_SCOPE_SYSTEM	2
+const	SCARD_PROVIDER_PRIMARY	1
+const	SCARD_PROVIDER_CSP	2
+const	SCARD_PROVIDER_KSP	3
+const	SCARD_STATE_UNAWARE	0
+const	SCARD_STATE_IGNORE	1
+const	SCARD_STATE_CHANGED	2
+const	SCARD_STATE_UNKNOWN	4
+const	SCARD_STATE_UNAVAILABLE	8
+const	SCARD_STATE_EMPTY	16
+const	SCARD_STATE_PRESENT	32
+const	SCARD_STATE_ATRMATCH	64
+const	SCARD_STATE_EXCLUSIVE	128
+const	SCARD_STATE_INUSE	256
+const	SCARD_STATE_MUTE	512
+const	SCARD_STATE_UNPOWERED	1024
+const	SCARD_SHARE_EXCLUSIVE	1
+const	SCARD_SHARE_SHARED	2
+const	SCARD_SHARE_DIRECT	3
+const	SCARD_LEAVE_CARD	0
+const	SCARD_RESET_CARD	1
+const	SCARD_UNPOWER_CARD	2
+const	SCARD_EJECT_CARD	3
+const	SC_DLG_MINIMAL_UI	1
+const	SC_DLG_NO_UI	2
+const	SC_DLG_FORCE_UI	4
+const	SCERR_NOCARDNAME	16384
+const	SCERR_NOGUIDS	32768
+const	SCARD_READER_SEL_AUTH_PACKAGE	4294966667
+const	SCARD_AUDIT_CHV_FAILURE	0
+const	SCARD_AUDIT_CHV_SUCCESS	1
+const	RSR_MATCH_TYPE_READER_AND_CONTAINER	1
+const	RSR_MATCH_TYPE_SERIAL_NUMBER	2
+const	RSR_MATCH_TYPE_ALL_CARDS	3

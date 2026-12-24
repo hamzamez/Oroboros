@@ -1,0 +1,3 @@
+type	SERVICETYPE		typedef ULONG SERVICETYPE
+type	FLOWSPEC,PFLOWSPEC,LPFLOWSPEC		typedef struct _flowspec { ULONG TokenRate; ULONG TokenBucketSize; ULONG PeakBandwidth; ULONG Latency; ULONG DelayVariation; SERVICETYPE ServiceType; ULONG MaxSduSize; ULONG MinimumPolicedSize; } FLOWSPEC, *PFLOWSPEC, *LPFLOWSPEC
+type	QOS_OBJECT_HDR,LPQOS_OBJECT_HDR		typedef struct { ULONG ObjectType; ULONG ObjectLength; } QOS_OBJECT_HDR, *LPQOS_OBJECT_HDR

@@ -1,0 +1,180 @@
+// ddeml.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/ddeml.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/ddeml {
+    use windows/basetsd
+    use windows/minwindef
+    use windows/windef
+    use windows/winnt
+    pub set CONVCONTEXT = record { cb ∈ minwindef.UINT, wFlags ∈ minwindef.UINT, wCountryID ∈ minwindef.UINT, iCodePage ∈ minwindef.INT, dwLangID ∈ minwindef.DWORD, dwSecurity ∈ minwindef.DWORD, qos ∈ winnt.SECURITY_QUALITY_OF_SERVICE }
+    repr CONVCONTEXT c(cb, wFlags, wCountryID, iCodePage, dwLangID, dwSecurity, qos)
+    pub set CONVINFO = record { cb ∈ minwindef.DWORD, hUser ∈ basetsd.DWORD_PTR, hConvPartner ∈ Option(HCONV), hszSvcPartner ∈ Option(HSZ), hszServiceReq ∈ Option(HSZ), hszTopic ∈ Option(HSZ), hszItem ∈ Option(HSZ), wFmt ∈ minwindef.UINT, wType ∈ minwindef.UINT, wStatus ∈ minwindef.UINT, wConvst ∈ minwindef.UINT, wLastError ∈ minwindef.UINT, hConvList ∈ Option(HCONVLIST), ConvCtxt ∈ CONVCONTEXT, hwnd ∈ Option(windef.HWND), hwndPartner ∈ Option(windef.HWND) }
+    repr CONVINFO c(cb, hUser, hConvPartner, hszSvcPartner, hszServiceReq, hszTopic, hszItem, wFmt, wType, wStatus, wConvst, wLastError, hConvList, ConvCtxt, hwnd, hwndPartner)
+    pub set HCONV = host "HCONV__*"
+    pub set HCONVLIST = host "HCONVLIST__*"
+    pub set HDDEDATA = host "HDDEDATA__*"
+    pub set HSZ = host "HSZ__*"
+    pub fn DdeUninitialize(idInst ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call DdeUninitialize stdcall lib "user32" }
+    pub fn DdeConnectList(idInst ∈ minwindef.DWORD, hszService ∈ HSZ, hszTopic ∈ HSZ, hConvList ∈ HCONVLIST, pCC ∈ Option(ptr)) (r ∈ Option(HCONVLIST)) { host expr call DdeConnectList stdcall lib "user32" niche NULL }
+    pub fn DdeConnectList_pCC(idInst ∈ minwindef.DWORD, hszService ∈ HSZ, hszTopic ∈ HSZ, hConvList ∈ HCONVLIST, pCC ∈ CONVCONTEXT) (r ∈ Option(HCONVLIST)) { host expr call DdeConnectList(idInst, hszService, hszTopic, hConvList, &pCC) stdcall lib "user32" niche NULL }
+    pub fn DdeQueryNextServer(hConvList ∈ HCONVLIST, hConvPrev ∈ HCONV) (r ∈ Option(HCONV)) { host expr call DdeQueryNextServer stdcall lib "user32" niche NULL }
+    pub fn DdeDisconnectList(hConvList ∈ HCONVLIST) (r ∈ minwindef.BOOL) { host expr call DdeDisconnectList stdcall lib "user32" }
+    pub fn DdeConnect(idInst ∈ minwindef.DWORD, hszService ∈ HSZ, hszTopic ∈ HSZ, pCC ∈ Option(ptr)) (r ∈ Option(HCONV)) { host expr call DdeConnect stdcall lib "user32" niche NULL }
+    pub fn DdeConnect_pCC(idInst ∈ minwindef.DWORD, hszService ∈ HSZ, hszTopic ∈ HSZ, pCC ∈ CONVCONTEXT) (r ∈ Option(HCONV)) { host expr call DdeConnect(idInst, hszService, hszTopic, &pCC) stdcall lib "user32" niche NULL }
+    pub fn DdeDisconnect(hConv ∈ HCONV) (r ∈ minwindef.BOOL) { host expr call DdeDisconnect stdcall lib "user32" }
+    pub fn DdeReconnect(hConv ∈ HCONV) (r ∈ Option(HCONV)) { host expr call DdeReconnect stdcall lib "user32" niche NULL }
+    pub fn DdeQueryConvInfo(hConv ∈ HCONV, idTransaction ∈ minwindef.DWORD, pConvInfo ∈ CONVINFO inout) (r ∈ minwindef.UINT) { host expr call DdeQueryConvInfo(hConv, idTransaction, &pConvInfo) stdcall lib "user32" }
+    pub fn DdeSetUserHandle(hConv ∈ HCONV, id ∈ minwindef.DWORD, hUser ∈ basetsd.DWORD_PTR) (r ∈ minwindef.BOOL) { host expr call DdeSetUserHandle stdcall lib "user32" }
+    pub fn DdeAbandonTransaction(idInst ∈ minwindef.DWORD, hConv ∈ HCONV, idTransaction ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call DdeAbandonTransaction stdcall lib "user32" }
+    pub fn DdePostAdvise(idInst ∈ minwindef.DWORD, hszTopic ∈ HSZ, hszItem ∈ HSZ) (r ∈ minwindef.BOOL) { host expr call DdePostAdvise stdcall lib "user32" }
+    pub fn DdeEnableCallback(idInst ∈ minwindef.DWORD, hConv ∈ HCONV, wCmd ∈ minwindef.UINT) (r ∈ minwindef.BOOL) { host expr call DdeEnableCallback stdcall lib "user32" }
+    pub fn DdeImpersonateClient(hConv ∈ HCONV) (r ∈ minwindef.BOOL) { host expr call DdeImpersonateClient stdcall lib "user32" }
+    pub fn DdeNameService(idInst ∈ minwindef.DWORD, hsz1 ∈ Option(HSZ), hsz2 ∈ Option(HSZ), afCmd ∈ minwindef.UINT) (r ∈ Option(HDDEDATA)) { host expr call DdeNameService stdcall lib "user32" niche NULL }
+    pub fn DdeClientTransaction(pData ∈ Option(ptr), cbData ∈ minwindef.DWORD, hConv ∈ HCONV, hszItem ∈ Option(HSZ), wFmt ∈ minwindef.UINT, wType ∈ minwindef.UINT, dwTimeout ∈ minwindef.DWORD) (pdwResult ∈ minwindef.DWORD, r ∈ Option(HDDEDATA)) { host expr call DdeClientTransaction(pData, cbData, hConv, hszItem, wFmt, wType, dwTimeout, &pdwResult) stdcall lib "user32" niche NULL }
+    pub fn DdeClientTransaction_pData(pData ∈ minwindef.BYTE inout, cbData ∈ minwindef.DWORD, hConv ∈ HCONV, hszItem ∈ Option(HSZ), wFmt ∈ minwindef.UINT, wType ∈ minwindef.UINT, dwTimeout ∈ minwindef.DWORD) (pdwResult ∈ minwindef.DWORD, r ∈ Option(HDDEDATA)) { host expr call DdeClientTransaction(&pData, cbData, hConv, hszItem, wFmt, wType, dwTimeout, &pdwResult) stdcall lib "user32" niche NULL }
+    pub fn DdeCreateDataHandle(idInst ∈ minwindef.DWORD, pSrc ∈ Array(0..255), cbOff ∈ minwindef.DWORD, hszItem ∈ Option(HSZ), wFmt ∈ minwindef.UINT, afCmd ∈ minwindef.UINT) (r ∈ Option(HDDEDATA)) where len(pSrc) <= 2^32-1 ensure pSrc' == pSrc { host expr call DdeCreateDataHandle(idInst, pSrc, len(pSrc), cbOff, hszItem, wFmt, afCmd) stdcall lib "user32" niche NULL }
+    pub fn DdeAddData(hData ∈ HDDEDATA, pSrc ∈ Array(0..255), cbOff ∈ minwindef.DWORD) (r ∈ Option(HDDEDATA)) where len(pSrc) <= 2^32-1 ensure pSrc' == pSrc { host expr call DdeAddData(hData, pSrc, len(pSrc), cbOff) stdcall lib "user32" niche NULL }
+    pub fn DdeGetData(hData ∈ HDDEDATA, pDst ∈ Array(0..255) inout, cbOff ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) where len(pDst) <= 2^32-1 { host expr call DdeGetData(hData, pDst, len(pDst), cbOff) stdcall lib "user32" }
+    pub fn DdeUnaccessData(hData ∈ HDDEDATA) (r ∈ minwindef.BOOL) { host expr call DdeUnaccessData stdcall lib "user32" }
+    pub fn DdeFreeDataHandle(hData ∈ HDDEDATA) (r ∈ minwindef.BOOL) { host expr call DdeFreeDataHandle stdcall lib "user32" }
+    pub fn DdeGetLastError(idInst ∈ minwindef.DWORD) (r ∈ minwindef.UINT) { host expr call DdeGetLastError stdcall lib "user32" }
+    pub fn DdeCreateStringHandleA(idInst ∈ minwindef.DWORD, psz ∈ String, iCodePage ∈ minwindef.INT) (r ∈ Option(HSZ)) where nulfree(psz) { host expr call DdeCreateStringHandleA stdcall lib "user32" niche NULL }
+    pub fn DdeQueryStringA(idInst ∈ minwindef.DWORD, hsz ∈ HSZ, psz ∈ Array(0..255) inout, iCodePage ∈ minwindef.INT) (r ∈ minwindef.DWORD) where len(psz) <= 2^32-1 { host expr call DdeQueryStringA(idInst, hsz, psz, len(psz), iCodePage) stdcall lib "user32" }
+    pub fn DdeFreeStringHandle(idInst ∈ minwindef.DWORD, hsz ∈ HSZ) (r ∈ minwindef.BOOL) { host expr call DdeFreeStringHandle stdcall lib "user32" }
+    pub fn DdeKeepStringHandle(idInst ∈ minwindef.DWORD, hsz ∈ HSZ) (r ∈ minwindef.BOOL) { host expr call DdeKeepStringHandle stdcall lib "user32" }
+    pub fn DdeCmpStringHandles(hsz1 ∈ HSZ, hsz2 ∈ HSZ) (r ∈ minwindef.INT) { host expr call DdeCmpStringHandles stdcall lib "user32" }
+    pub XST_NULL = 0
+    pub XST_INCOMPLETE = 1
+    pub XST_CONNECTED = 2
+    pub XST_INIT1 = 3
+    pub XST_INIT2 = 4
+    pub XST_REQSENT = 5
+    pub XST_DATARCVD = 6
+    pub XST_POKESENT = 7
+    pub XST_POKEACKRCVD = 8
+    pub XST_EXECSENT = 9
+    pub XST_EXECACKRCVD = 10
+    pub XST_ADVSENT = 11
+    pub XST_UNADVSENT = 12
+    pub XST_ADVACKRCVD = 13
+    pub XST_UNADVACKRCVD = 14
+    pub XST_ADVDATASENT = 15
+    pub XST_ADVDATAACKRCVD = 16
+    pub CADV_LATEACK = 65535
+    pub ST_CONNECTED = 1
+    pub ST_ADVISE = 2
+    pub ST_ISLOCAL = 4
+    pub ST_BLOCKED = 8
+    pub ST_CLIENT = 16
+    pub ST_TERMINATED = 32
+    pub ST_INLIST = 64
+    pub ST_BLOCKNEXT = 128
+    pub ST_ISSELF = 256
+    pub DDE_FACK = 32768
+    pub DDE_FBUSY = 16384
+    pub DDE_FDEFERUPD = 16384
+    pub DDE_FACKREQ = 32768
+    pub DDE_FRELEASE = 8192
+    pub DDE_FREQUESTED = 4096
+    pub DDE_FAPPSTATUS = 255
+    pub DDE_FNOTPROCESSED = 0
+    pub DDE_FACKRESERVED = -49408
+    pub DDE_FADVRESERVED = -49153
+    pub DDE_FDATRESERVED = -45057
+    pub DDE_FPOKRESERVED = -8193
+    pub MSGF_DDEMGR = 32769
+    pub CP_WINANSI = 1004
+    pub CP_WINUNICODE = 1200
+    pub CP_WINNEUTRAL = 1004
+    pub XTYPF_NOBLOCK = 2
+    pub XTYPF_NODATA = 4
+    pub XTYPF_ACKREQ = 8
+    pub XCLASS_MASK = 64512
+    pub XCLASS_BOOL = 4096
+    pub XCLASS_DATA = 8192
+    pub XCLASS_FLAGS = 16384
+    pub XCLASS_NOTIFICATION = 32768
+    pub XTYP_ERROR = 32770
+    pub XTYP_ADVDATA = 16400
+    pub XTYP_ADVREQ = 8226
+    pub XTYP_ADVSTART = 4144
+    pub XTYP_ADVSTOP = 32832
+    pub XTYP_EXECUTE = 16464
+    pub XTYP_CONNECT = 4194
+    pub XTYP_CONNECT_CONFIRM = 32882
+    pub XTYP_XACT_COMPLETE = 32896
+    pub XTYP_POKE = 16528
+    pub XTYP_REGISTER = 32930
+    pub XTYP_REQUEST = 8368
+    pub XTYP_DISCONNECT = 32962
+    pub XTYP_UNREGISTER = 32978
+    pub XTYP_WILDCONNECT = 8418
+    pub XTYP_MASK = 240
+    pub XTYP_SHIFT = 4
+    pub TIMEOUT_ASYNC = 4294967295
+    pub QID_SYNC = 4294967295
+    pub CBF_FAIL_SELFCONNECTIONS = 4096
+    pub CBF_FAIL_CONNECTIONS = 8192
+    pub CBF_FAIL_ADVISES = 16384
+    pub CBF_FAIL_EXECUTES = 32768
+    pub CBF_FAIL_POKES = 65536
+    pub CBF_FAIL_REQUESTS = 131072
+    pub CBF_FAIL_ALLSVRXACTIONS = 258048
+    pub CBF_SKIP_CONNECT_CONFIRMS = 262144
+    pub CBF_SKIP_REGISTRATIONS = 524288
+    pub CBF_SKIP_UNREGISTRATIONS = 1048576
+    pub CBF_SKIP_DISCONNECTS = 2097152
+    pub CBF_SKIP_ALLNOTIFICATIONS = 3932160
+    pub APPCMD_CLIENTONLY = 16
+    pub APPCMD_FILTERINITS = 32
+    pub APPCMD_MASK = 4080
+    pub APPCLASS_STANDARD = 0
+    pub APPCLASS_MASK = 15
+    pub EC_ENABLEALL = 0
+    pub EC_ENABLEONE = 128
+    pub EC_DISABLE = 8
+    pub EC_QUERYWAITING = 2
+    pub DNS_REGISTER = 1
+    pub DNS_UNREGISTER = 2
+    pub DNS_FILTERON = 4
+    pub DNS_FILTEROFF = 8
+    pub HDATA_APPOWNED = 1
+    pub DMLERR_NO_ERROR = 0
+    pub DMLERR_FIRST = 16384
+    pub DMLERR_ADVACKTIMEOUT = 16384
+    pub DMLERR_BUSY = 16385
+    pub DMLERR_DATAACKTIMEOUT = 16386
+    pub DMLERR_DLL_NOT_INITIALIZED = 16387
+    pub DMLERR_DLL_USAGE = 16388
+    pub DMLERR_EXECACKTIMEOUT = 16389
+    pub DMLERR_INVALIDPARAMETER = 16390
+    pub DMLERR_LOW_MEMORY = 16391
+    pub DMLERR_MEMORY_ERROR = 16392
+    pub DMLERR_NOTPROCESSED = 16393
+    pub DMLERR_NO_CONV_ESTABLISHED = 16394
+    pub DMLERR_POKEACKTIMEOUT = 16395
+    pub DMLERR_POSTMSG_FAILED = 16396
+    pub DMLERR_REENTRANCY = 16397
+    pub DMLERR_SERVER_DIED = 16398
+    pub DMLERR_SYS_ERROR = 16399
+    pub DMLERR_UNADVACKTIMEOUT = 16400
+    pub DMLERR_UNFOUND_QUEUE_ID = 16401
+    pub DMLERR_LAST = 16401
+    pub MH_CREATE = 1
+    pub MH_KEEP = 2
+    pub MH_DELETE = 3
+    pub MH_CLEANUP = 4
+    pub MAX_MONITORS = 4
+    pub APPCLASS_MONITOR = 1
+    pub XTYP_MONITOR = 33010
+    pub MF_HSZ_INFO = 16777216
+    pub MF_SENDMSGS = 33554432
+    pub MF_POSTMSGS = 67108864
+    pub MF_CALLBACKS = 134217728
+    pub MF_ERRORS = 268435456
+    pub MF_LINKS = 536870912
+    pub MF_CONV = 1073741824
+    pub MF_MASK = 4278190080
+}
+// left out, it answers an address: DdeAccessData
+// left out, it is given a function, and SAL does not say until when the host calls it: DdeInitializeA
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): DdeCreateStringHandleW, DdeInitializeW, DdeQueryStringW

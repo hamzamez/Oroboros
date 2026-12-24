@@ -29,7 +29,21 @@ var languageOperator = map[string]bool{"+": true, "-": true, "*": true, "/": tru
 	"=": true, "==": true, "<": true, "<=": true, ">": true, ">=": true}
 
 // asDouble is an integer given where a double is wanted, F64's or the host's: round(F64, n), which is n where |n| ≤ 2⁵³, the rounding's own obligation. A literal at F64 is converted as it is written.
+// So is a table's entry, where the table is written at a double's element.
 func (e *ev) asDouble(a Val, ty string) Val {
+	if el := core.ArrayElem(ty); el == core.F64Name || e.tg.IsHostDouble(el) {
+		if g, ok := e.read(a).(graph); ok {
+			vs, changed := make([]Val, len(g.vs)), false
+			for i, x := range g.vs {
+				vs[i] = e.asDouble(x, el)
+				changed = changed || e.sortOf(vs[i]) != e.sortOf(x)
+			}
+			if changed {
+				return graph{vs: vs}
+			}
+		}
+		return a
+	}
 	host := e.tg.IsHostDouble(ty)
 	if !host && ty != core.F64Name || e.sortOf(a) != "int" {
 		return a

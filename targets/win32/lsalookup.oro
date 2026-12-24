@@ -1,0 +1,15 @@
+// lsalookup.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/lsalookup.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/lsalookup {
+    use windows/basetsd
+    use windows/minwindef
+    use windows/winnt
+    pub set LSA_OBJECT_ATTRIBUTES = record { Length ∈ minwindef.ULONG, RootDirectory ∈ Option(winnt.HANDLE), ObjectName ∈ basetsd.ULONG_PTR, Attributes ∈ minwindef.ULONG, SecurityDescriptor ∈ basetsd.ULONG_PTR, SecurityQualityOfService ∈ basetsd.ULONG_PTR }
+    repr LSA_OBJECT_ATTRIBUTES c(Length, RootDirectory, ObjectName, Attributes, SecurityDescriptor, SecurityQualityOfService)
+    pub set LSA_STRING = record { Length ∈ minwindef.USHORT, MaximumLength ∈ minwindef.USHORT, Buffer ∈ basetsd.ULONG_PTR }
+    repr LSA_STRING c(Length, MaximumLength, Buffer)
+    pub set LSA_TRUST_INFORMATION = record { Name ∈ LSA_UNICODE_STRING, Sid ∈ basetsd.ULONG_PTR }
+    repr LSA_TRUST_INFORMATION c(Name, Sid)
+    pub set LSA_UNICODE_STRING = record { Length ∈ minwindef.USHORT, MaximumLength ∈ minwindef.USHORT, Buffer ∈ basetsd.ULONG_PTR }
+    repr LSA_UNICODE_STRING c(Length, MaximumLength, Buffer)
+}

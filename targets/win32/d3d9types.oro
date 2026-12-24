@@ -1,0 +1,5 @@
+// d3d9types.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/d3d9types.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/d3d9types {
+    pub set D3DCOLOR = 0..2^32-1
+}

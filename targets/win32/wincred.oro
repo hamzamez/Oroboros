@@ -1,0 +1,171 @@
+// wincred.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/wincred.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/wincred {
+    use windows/basetsd
+    use windows/minwindef
+    use windows/windef
+    pub set CREDENTIALA = record { Flags ∈ minwindef.DWORD, Type ∈ minwindef.DWORD, TargetName ∈ basetsd.ULONG_PTR, Comment ∈ basetsd.ULONG_PTR, LastWritten ∈ minwindef.FILETIME, CredentialBlobSize ∈ minwindef.DWORD, CredentialBlob ∈ basetsd.ULONG_PTR, Persist ∈ minwindef.DWORD, AttributeCount ∈ minwindef.DWORD, Attributes ∈ basetsd.ULONG_PTR, TargetAlias ∈ basetsd.ULONG_PTR, UserName ∈ basetsd.ULONG_PTR }
+    repr CREDENTIALA c(Flags, Type, TargetName, Comment, LastWritten, CredentialBlobSize, CredentialBlob, Persist, AttributeCount, Attributes, TargetAlias, UserName)
+    pub set CREDENTIAL_TARGET_INFORMATIONA = record { TargetName ∈ basetsd.ULONG_PTR, NetbiosServerName ∈ basetsd.ULONG_PTR, DnsServerName ∈ basetsd.ULONG_PTR, NetbiosDomainName ∈ basetsd.ULONG_PTR, DnsDomainName ∈ basetsd.ULONG_PTR, DnsTreeName ∈ basetsd.ULONG_PTR, PackageName ∈ basetsd.ULONG_PTR, Flags ∈ minwindef.ULONG, CredTypeCount ∈ minwindef.DWORD, CredTypes ∈ basetsd.ULONG_PTR }
+    repr CREDENTIAL_TARGET_INFORMATIONA c(TargetName, NetbiosServerName, DnsServerName, NetbiosDomainName, DnsDomainName, DnsTreeName, PackageName, Flags, CredTypeCount, CredTypes)
+    pub set CREDUI_INFOA = record { hwndParent ∈ Option(windef.HWND), pszMessageText ∈ Option(String), pszCaptionText ∈ Option(String), hbmBanner ∈ Option(windef.HBITMAP) }
+    repr CREDUI_INFOA c(cbSize ∈ minwindef.DWORD = size, hwndParent, pszMessageText, pszCaptionText, hbmBanner)
+    pub set CRED_MARSHAL_TYPE = -2^31..2^31-1
+    pub set CRED_PROTECTION_TYPE = -2^31..2^31-1
+    pub fn CredDeleteA(TargetName ∈ String, Type ∈ minwindef.DWORD, Flags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(TargetName) && Flags == 0 { host expr call CredDeleteA stdcall lib "advapi32" }
+    pub fn CredRenameA(OldTargetName ∈ String, NewTargetName ∈ String, Type ∈ minwindef.DWORD, Flags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(OldTargetName) && nulfree(NewTargetName) && Flags == 0 { host expr call CredRenameA stdcall lib "advapi32" }
+    pub fn CredIsMarshaledCredentialA(MarshaledCredential ∈ String) (r ∈ minwindef.BOOL) where nulfree(MarshaledCredential) { host expr call CredIsMarshaledCredentialA stdcall lib "advapi32" }
+    pub fn CredUnPackAuthenticationBufferA(dwFlags ∈ minwindef.DWORD, pAuthBuffer ∈ Array(0..255), pszUserName ∈ Array(0..255) inout, pcchlMaxUserName ∈ minwindef.DWORD inout, pszDomainName ∈ Array(0..255) inout, pcchMaxDomainName ∈ minwindef.DWORD inout, pszPassword ∈ Array(0..255) inout, pcchMaxPassword ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where len(pAuthBuffer) <= 2^32-1 && pcchlMaxUserName <= len(pszUserName) && pcchMaxDomainName <= len(pszDomainName) && pcchMaxPassword <= len(pszPassword) ensure pAuthBuffer' == pAuthBuffer { host expr call CredUnPackAuthenticationBufferA(dwFlags, pAuthBuffer, len(pAuthBuffer), pszUserName, &pcchlMaxUserName, pszDomainName, &pcchMaxDomainName, pszPassword, &pcchMaxPassword) stdcall lib "credui" }
+    pub fn CredPackAuthenticationBufferA(dwFlags ∈ minwindef.DWORD, pszUserName ∈ String, pszPassword ∈ String, pPackedCredentials ∈ Array(0..255) inout, pcbPackedCredentials ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where nulfree(pszUserName) && nulfree(pszPassword) && pcbPackedCredentials <= len(pPackedCredentials) { host expr call CredPackAuthenticationBufferA(dwFlags, pszUserName, pszPassword, pPackedCredentials, &pcbPackedCredentials) stdcall lib "credui" }
+    pub fn CredProtectA(fAsSelf ∈ minwindef.BOOL, pszCredentials ∈ Array(0..255), pszProtectedCredentials ∈ Array(0..255) inout, pcchMaxChars ∈ minwindef.DWORD inout) (ProtectionType ∈ CRED_PROTECTION_TYPE, r ∈ minwindef.BOOL) where len(pszCredentials) <= 2^32-1 && pcchMaxChars <= len(pszProtectedCredentials) ensure pszCredentials' == pszCredentials { host expr call CredProtectA(fAsSelf, pszCredentials, len(pszCredentials), pszProtectedCredentials, &pcchMaxChars, &ProtectionType) stdcall lib "advapi32" }
+    pub fn CredUnprotectA(fAsSelf ∈ minwindef.BOOL, pszProtectedCredentials ∈ Array(0..255), pszCredentials ∈ Array(0..255) inout, pcchMaxChars ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where len(pszProtectedCredentials) <= 2^32-1 && pcchMaxChars <= len(pszCredentials) ensure pszProtectedCredentials' == pszProtectedCredentials { host expr call CredUnprotectA(fAsSelf, pszProtectedCredentials, len(pszProtectedCredentials), pszCredentials, &pcchMaxChars) stdcall lib "advapi32" }
+    pub fn CredIsProtectedA(pszProtectedCredentials ∈ String) (pProtectionType ∈ CRED_PROTECTION_TYPE, r ∈ minwindef.BOOL) where nulfree(pszProtectedCredentials) { host expr call CredIsProtectedA(pszProtectedCredentials, &pProtectionType) stdcall lib "advapi32" }
+    pub fn CredUIPromptForCredentialsA(pUiInfo ∈ Option(ptr), pszTargetName ∈ String, dwAuthError ∈ minwindef.DWORD, pszUserName ∈ Array(0..255) inout, pszPassword ∈ Array(0..255) inout, save ∈ Option(ptr), dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) where nulfree(pszTargetName) && len(pszUserName) <= 2^32-1 && len(pszPassword) <= 2^32-1 { host expr call CredUIPromptForCredentialsA(pUiInfo, pszTargetName, NULL, dwAuthError, pszUserName, len(pszUserName), pszPassword, len(pszPassword), save, dwFlags) stdcall lib "credui" }
+    pub fn CredUIPromptForCredentialsA_null(pUiInfo ∈ Option(ptr), dwAuthError ∈ minwindef.DWORD, pszUserName ∈ Array(0..255) inout, pszPassword ∈ Array(0..255) inout, save ∈ Option(ptr), dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) where len(pszUserName) <= 2^32-1 && len(pszPassword) <= 2^32-1 { host expr call CredUIPromptForCredentialsA(pUiInfo, NULL, NULL, dwAuthError, pszUserName, len(pszUserName), pszPassword, len(pszPassword), save, dwFlags) stdcall lib "credui" }
+    pub fn CredUIPromptForCredentialsA_pUiInfo(pUiInfo ∈ CREDUI_INFOA, pszTargetName ∈ String, dwAuthError ∈ minwindef.DWORD, pszUserName ∈ Array(0..255) inout, pszPassword ∈ Array(0..255) inout, save ∈ Option(ptr), dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) where nulfree(pszTargetName) && len(pszUserName) <= 2^32-1 && len(pszPassword) <= 2^32-1 { host expr call CredUIPromptForCredentialsA(&pUiInfo, pszTargetName, NULL, dwAuthError, pszUserName, len(pszUserName), pszPassword, len(pszPassword), save, dwFlags) stdcall lib "credui" }
+    pub fn CredUIPromptForCredentialsA_save(pUiInfo ∈ Option(ptr), pszTargetName ∈ String, dwAuthError ∈ minwindef.DWORD, pszUserName ∈ Array(0..255) inout, pszPassword ∈ Array(0..255) inout, save ∈ minwindef.BOOL inout, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) where nulfree(pszTargetName) && len(pszUserName) <= 2^32-1 && len(pszPassword) <= 2^32-1 { host expr call CredUIPromptForCredentialsA(pUiInfo, pszTargetName, NULL, dwAuthError, pszUserName, len(pszUserName), pszPassword, len(pszPassword), &save, dwFlags) stdcall lib "credui" }
+    pub fn CredUIParseUserNameA(userName ∈ String, user ∈ Array(0..255) inout, domain ∈ Array(0..255) inout) (r ∈ minwindef.DWORD) where nulfree(userName) && len(user) <= 2^32-1 && len(domain) <= 2^32-1 { host expr call CredUIParseUserNameA(userName, user, len(user), domain, len(domain)) stdcall lib "credui" }
+    pub fn CredUICmdLinePromptForCredentialsA(pszTargetName ∈ String, dwAuthError ∈ minwindef.DWORD, UserName ∈ Array(0..255) inout, pszPassword ∈ Array(0..255) inout, pfSave ∈ Option(ptr), dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) where nulfree(pszTargetName) && len(UserName) <= 2^32-1 && len(pszPassword) <= 2^32-1 { host expr call CredUICmdLinePromptForCredentialsA(pszTargetName, NULL, dwAuthError, UserName, len(UserName), pszPassword, len(pszPassword), pfSave, dwFlags) stdcall lib "credui" }
+    pub fn CredUICmdLinePromptForCredentialsA_null(dwAuthError ∈ minwindef.DWORD, UserName ∈ Array(0..255) inout, pszPassword ∈ Array(0..255) inout, pfSave ∈ Option(ptr), dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) where len(UserName) <= 2^32-1 && len(pszPassword) <= 2^32-1 { host expr call CredUICmdLinePromptForCredentialsA(NULL, NULL, dwAuthError, UserName, len(UserName), pszPassword, len(pszPassword), pfSave, dwFlags) stdcall lib "credui" }
+    pub fn CredUICmdLinePromptForCredentialsA_pfSave(pszTargetName ∈ String, dwAuthError ∈ minwindef.DWORD, UserName ∈ Array(0..255) inout, pszPassword ∈ Array(0..255) inout, pfSave ∈ minwindef.BOOL inout, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) where nulfree(pszTargetName) && len(UserName) <= 2^32-1 && len(pszPassword) <= 2^32-1 { host expr call CredUICmdLinePromptForCredentialsA(pszTargetName, NULL, dwAuthError, UserName, len(UserName), pszPassword, len(pszPassword), &pfSave, dwFlags) stdcall lib "credui" }
+    pub fn CredUIConfirmCredentialsA(pszTargetName ∈ String, bConfirm ∈ minwindef.BOOL) (r ∈ minwindef.DWORD) where nulfree(pszTargetName) { host expr call CredUIConfirmCredentialsA stdcall lib "credui" }
+    pub STATUS_ACCESS_DENIED = -1073741790
+    pub STATUS_DOWNGRADE_DETECTED = -1073740920
+    pub STATUS_AUTHENTICATION_FIREWALL_FAILED = -1073740781
+    pub STATUS_LOGON_TYPE_NOT_GRANTED = -1073741477
+    pub STATUS_NO_SUCH_LOGON_SESSION = -1073741729
+    pub NERR_BASE = 2100
+    pub NERR_PasswordExpired = 2242
+    pub CRED_MAX_STRING_LENGTH = 256
+    pub CRED_MAX_USERNAME_LENGTH = 513
+    pub CRED_MAX_GENERIC_TARGET_NAME_LENGTH = 32767
+    pub CRED_MAX_DOMAIN_TARGET_NAME_LENGTH = 337
+    pub CRED_MAX_TARGETNAME_NAMESPACE_LENGTH = 256
+    pub CRED_MAX_TARGETNAME_ATTRIBUTE_LENGTH = 256
+    pub CRED_MAX_VALUE_SIZE = 256
+    pub CRED_MAX_ATTRIBUTES = 64
+    pub CRED_UNIVERSAL_WILDCARD_W = 42
+    pub CRED_UNIVERSAL_WILDCARD_A = 42
+    pub CRED_SESSION_WILDCARD_NAME_LENGTH = 8
+    pub CRED_TARGETNAME_DOMAIN_NAMESPACE_LENGTH = 6
+    pub CRED_TARGETNAME_LEGACYGENERIC_NAMESPACE_LENGTH = 13
+    pub CRED_TARGETNAME_NAMESPACE_SEPERATOR_W = 58
+    pub CRED_TARGETNAME_NAMESPACE_SEPERATOR_A = 58
+    pub CRED_TARGETNAME_ATTRIBUTE_SEPERATOR_W = 61
+    pub CRED_TARGETNAME_ATTRIBUTE_SEPERATOR_A = 61
+    pub CRED_TARGETNAME_DOMAIN_EXTENDED_USERNAME_SEPARATOR_W = 124
+    pub CRED_TARGETNAME_DOMAIN_EXTENDED_USERNAME_SEPARATOR_A = 124
+    pub CRED_TARGETNAME_ATTRIBUTE_TARGET_LENGTH = 6
+    pub CRED_TARGETNAME_ATTRIBUTE_NAME_LENGTH = 4
+    pub CRED_TARGETNAME_ATTRIBUTE_BATCH_LENGTH = 5
+    pub CRED_TARGETNAME_ATTRIBUTE_INTERACTIVE_LENGTH = 11
+    pub CRED_TARGETNAME_ATTRIBUTE_SERVICE_LENGTH = 7
+    pub CRED_TARGETNAME_ATTRIBUTE_NETWORK_LENGTH = 7
+    pub CRED_TARGETNAME_ATTRIBUTE_NETWORKCLEARTEXT_LENGTH = 16
+    pub CRED_TARGETNAME_ATTRIBUTE_REMOTEINTERACTIVE_LENGTH = 17
+    pub CRED_TARGETNAME_ATTRIBUTE_CACHEDINTERACTIVE_LENGTH = 17
+    pub CRED_LOGON_TYPES_MASK = 61440
+    pub CRED_FLAGS_PASSWORD_FOR_CERT = 1
+    pub CRED_FLAGS_PROMPT_NOW = 2
+    pub CRED_FLAGS_USERNAME_TARGET = 4
+    pub CRED_FLAGS_OWF_CRED_BLOB = 8
+    pub CRED_FLAGS_REQUIRE_CONFIRMATION = 16
+    pub CRED_FLAGS_WILDCARD_MATCH = 32
+    pub CRED_FLAGS_VSM_PROTECTED = 64
+    pub CRED_FLAGS_NGC_CERT = 128
+    pub CRED_FLAGS_VALID_FLAGS = 61695
+    pub CRED_FLAGS_VALID_INPUT_FLAGS = 61599
+    pub CRED_TYPE_GENERIC = 1
+    pub CRED_TYPE_DOMAIN_PASSWORD = 2
+    pub CRED_TYPE_DOMAIN_CERTIFICATE = 3
+    pub CRED_TYPE_DOMAIN_VISIBLE_PASSWORD = 4
+    pub CRED_TYPE_GENERIC_CERTIFICATE = 5
+    pub CRED_TYPE_DOMAIN_EXTENDED = 6
+    pub CRED_TYPE_MAXIMUM = 7
+    pub CRED_TYPE_MAXIMUM_EX = 1007
+    pub CRED_MAX_CREDENTIAL_BLOB_SIZE = 2560
+    pub CRED_PERSIST_NONE = 0
+    pub CRED_PERSIST_SESSION = 1
+    pub CRED_PERSIST_LOCAL_MACHINE = 2
+    pub CRED_PERSIST_ENTERPRISE = 3
+    pub CRED_TI_SERVER_FORMAT_UNKNOWN = 1
+    pub CRED_TI_DOMAIN_FORMAT_UNKNOWN = 2
+    pub CRED_TI_ONLY_PASSWORD_REQUIRED = 4
+    pub CRED_TI_USERNAME_TARGET = 8
+    pub CRED_TI_CREATE_EXPLICIT_CRED = 16
+    pub CRED_TI_WORKGROUP_MEMBER = 32
+    pub CRED_TI_DNSTREE_IS_DFS_SERVER = 64
+    pub CRED_TI_VALID_FLAGS = 61567
+    pub CERT_HASH_LENGTH = 20
+    pub CRED_PACK_PROTECTED_CREDENTIALS = 1
+    pub CRED_PACK_WOW_BUFFER = 2
+    pub CRED_PACK_GENERIC_CREDENTIALS = 4
+    pub CRED_PACK_ID_PROVIDER_CREDENTIALS = 8
+    pub CREDUI_MAX_MESSAGE_LENGTH = 1024
+    pub CREDUI_MAX_CAPTION_LENGTH = 128
+    pub CREDUI_MAX_GENERIC_TARGET_LENGTH = 32767
+    pub CREDUI_MAX_DOMAIN_TARGET_LENGTH = 337
+    pub CREDUI_MAX_USERNAME_LENGTH = 513
+    pub CREDUI_MAX_PASSWORD_LENGTH = 256
+    pub CREDUI_FLAGS_INCORRECT_PASSWORD = 1
+    pub CREDUI_FLAGS_DO_NOT_PERSIST = 2
+    pub CREDUI_FLAGS_REQUEST_ADMINISTRATOR = 4
+    pub CREDUI_FLAGS_EXCLUDE_CERTIFICATES = 8
+    pub CREDUI_FLAGS_REQUIRE_CERTIFICATE = 16
+    pub CREDUI_FLAGS_SHOW_SAVE_CHECK_BOX = 64
+    pub CREDUI_FLAGS_ALWAYS_SHOW_UI = 128
+    pub CREDUI_FLAGS_REQUIRE_SMARTCARD = 256
+    pub CREDUI_FLAGS_PASSWORD_ONLY_OK = 512
+    pub CREDUI_FLAGS_VALIDATE_USERNAME = 1024
+    pub CREDUI_FLAGS_COMPLETE_USERNAME = 2048
+    pub CREDUI_FLAGS_PERSIST = 4096
+    pub CREDUI_FLAGS_SERVER_CREDENTIAL = 16384
+    pub CREDUI_FLAGS_EXPECT_CONFIRMATION = 131072
+    pub CREDUI_FLAGS_GENERIC_CREDENTIALS = 262144
+    pub CREDUI_FLAGS_USERNAME_TARGET_CREDENTIALS = 524288
+    pub CREDUI_FLAGS_KEEP_USERNAME = 1048576
+    pub CREDUI_FLAGS_PROMPT_VALID = 1990623
+    pub CREDUIWIN_GENERIC = 1
+    pub CREDUIWIN_CHECKBOX = 2
+    pub CREDUIWIN_AUTHPACKAGE_ONLY = 16
+    pub CREDUIWIN_IN_CRED_ONLY = 32
+    pub CREDUIWIN_ENUMERATE_ADMINS = 256
+    pub CREDUIWIN_ENUMERATE_CURRENT_USER = 512
+    pub CREDUIWIN_SECURE_PROMPT = 4096
+    pub CREDUIWIN_PREPROMPTING = 8192
+    pub CREDUIWIN_PACK_32_WOW = 268435456
+    pub CREDUIWIN_USE_V2 = 64
+    pub CREDUIWIN_IGNORE_CLOUDAUTHORITY_NAME = 262144
+    pub CREDUIWIN_DOWNLEVEL_HELLO_AS_SMART_CARD = 2147483648
+    pub CREDUIWIN_VALID_FLAGS = 2416194355
+    pub BACK_BUTTON_IDENTIFY_AUTH_PACKAGE = 3402629121
+    pub CREDUI_FOOTER_LINK_AUTHPACKAGE_ID = 212664322
+    pub CREDUI_PICKERSCREEN_AUTHPACKAGE_ID = 212664323
+    pub CRED_PRESERVE_CREDENTIAL_BLOB = 1
+    pub CRED_ENUMERATE_ALL_CREDENTIALS = 1
+    pub CRED_CACHE_TARGET_INFORMATION = 1
+    pub CRED_ALLOW_NAME_RESOLUTION = 1
+    pub CRED_PROTECT_AS_SELF = 1
+    pub CRED_PROTECT_TO_SYSTEM = 2
+    pub CRED_PROTECT_VALID_FLAGS = 3
+    pub CRED_UNPROTECT_AS_SELF = 1
+    pub CRED_UNPROTECT_ALLOW_TO_SYSTEM = 2
+    pub CRED_UNPROTECT_VALID_FLAGS = 3
+    pub CertCredential = 1
+    pub UsernameTargetCredential = 2
+    pub BinaryBlobCredential = 3
+    pub UsernameForPackedCredentials = 4
+    pub BinaryBlobForSystem = 5
+    pub CredUnprotected = 0
+    pub CredUserProtection = 1
+    pub CredTrustedProtection = 2
+    pub CredForSystemProtection = 3
+}
+// left out, CREDENTIALA: it holds an address, and a program has none to give: CredWriteA
+// left out, CREDENTIAL_TARGET_INFORMATIONA: it holds an address, and a program has none to give: CredReadDomainCredentialsA, CredWriteDomainCredentialsA
+// left out, UTF-16 text: CredUIStoreSSOCredW
+// left out, a pointer to what the header does not say: CredFree, CredMarshalCredentialA
+// left out, a pointer whose direction the header does not say: CredEnumerateA, CredUIPromptForWindowsCredentialsA, CredUIReadSSOCredW
+// left out, a table of DWORD, and a C table here is of bytes: CredGetSessionTypes
+// left out, an address answered through a pointer: CredFindBestCredentialA, CredGetTargetInfoA, CredReadA, CredUnmarshalCredentialA
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): CredDeleteW, CredEnumerateW, CredFindBestCredentialW, CredGetTargetInfoW, CredIsMarshaledCredentialW, CredIsProtectedW, CredMarshalCredentialW, CredPackAuthenticationBufferW, CredProtectW, CredReadDomainCredentialsW, CredReadW, CredRenameW, CredUICmdLinePromptForCredentialsW, CredUIConfirmCredentialsW, CredUIParseUserNameW, CredUIPromptForCredentialsW, CredUIPromptForWindowsCredentialsW, CredUnPackAuthenticationBufferW, CredUnmarshalCredentialW, CredUnprotectW, CredWriteDomainCredentialsW, CredWriteW

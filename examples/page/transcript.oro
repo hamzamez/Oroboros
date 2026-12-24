@@ -27,7 +27,7 @@ fn say(id ∈ String, s ∈ String) () {
 }
 
 // a time of the film as a clock shows it, 3:07
-fn clock(t ∈ F64) (String) {
+fn clock(t ∈ js.number) (String) {
     s = Math.floor(t)
     if !js.safe(s) { "?" } else {
         n = js.word_of(s)

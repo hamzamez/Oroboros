@@ -1,0 +1,125 @@
+// oleacc.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/oleacc.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/oleacc {
+    use windows/guiddef
+    use windows/minwindef
+    use windows/windef
+    use windows/winnt
+    pub fn GetRoleTextA(lRole ∈ minwindef.DWORD, lpszRole ∈ Array(0..255) inout) (r ∈ minwindef.UINT) where len(lpszRole) <= 2^32-1 { host expr call GetRoleTextA(lRole, lpszRole, len(lpszRole)) stdcall lib "oleacc" }
+    pub fn GetStateTextA(lStateBit ∈ minwindef.DWORD, lpszState ∈ Array(0..255) inout) (r ∈ minwindef.UINT) where len(lpszState) <= 2^32-1 { host expr call GetStateTextA(lStateBit, lpszState, len(lpszState)) stdcall lib "oleacc" }
+    pub fn GetOleaccVersionInfo() (pVer ∈ minwindef.DWORD, pBuild ∈ minwindef.DWORD) { host stmt call GetOleaccVersionInfo(&pVer, &pBuild) stdcall lib "oleacc" }
+    pub fn AccSetRunningUtilityState(hwndApp ∈ windef.HWND, dwUtilityStateMask ∈ minwindef.DWORD, dwUtilityState ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) { host expr call AccSetRunningUtilityState stdcall lib "oleacc" }
+    pub fn AccNotifyTouchInteraction(hwndApp ∈ windef.HWND, hwndTarget ∈ windef.HWND, ptTarget ∈ windef.POINT) (r ∈ winnt.HRESULT) { host expr call AccNotifyTouchInteraction stdcall lib "oleacc" }
+    pub ANRUS_ON_SCREEN_KEYBOARD_ACTIVE = 1
+    pub ANRUS_TOUCH_MODIFICATION_ACTIVE = 2
+    pub ANRUS_PRIORITY_AUDIO_ACTIVE = 4
+    pub ANRUS_PRIORITY_AUDIO_ACTIVE_NODUCK = 8
+    pub ANRUS_PRIORITY_AUDIO_DYNAMIC_DUCK = 16
+    pub MSAA_MENU_SIG = 2853040141
+    pub DISPID_ACC_PARENT = -5000
+    pub DISPID_ACC_CHILDCOUNT = -5001
+    pub DISPID_ACC_CHILD = -5002
+    pub DISPID_ACC_NAME = -5003
+    pub DISPID_ACC_VALUE = -5004
+    pub DISPID_ACC_DESCRIPTION = -5005
+    pub DISPID_ACC_ROLE = -5006
+    pub DISPID_ACC_STATE = -5007
+    pub DISPID_ACC_HELP = -5008
+    pub DISPID_ACC_HELPTOPIC = -5009
+    pub DISPID_ACC_KEYBOARDSHORTCUT = -5010
+    pub DISPID_ACC_FOCUS = -5011
+    pub DISPID_ACC_SELECTION = -5012
+    pub DISPID_ACC_DEFAULTACTION = -5013
+    pub DISPID_ACC_SELECT = -5014
+    pub DISPID_ACC_LOCATION = -5015
+    pub DISPID_ACC_NAVIGATE = -5016
+    pub DISPID_ACC_HITTEST = -5017
+    pub DISPID_ACC_DODEFAULTACTION = -5018
+    pub NAVDIR_MIN = 0
+    pub NAVDIR_UP = 1
+    pub NAVDIR_DOWN = 2
+    pub NAVDIR_LEFT = 3
+    pub NAVDIR_RIGHT = 4
+    pub NAVDIR_NEXT = 5
+    pub NAVDIR_PREVIOUS = 6
+    pub NAVDIR_FIRSTCHILD = 7
+    pub NAVDIR_LASTCHILD = 8
+    pub NAVDIR_MAX = 9
+    pub SELFLAG_NONE = 0
+    pub SELFLAG_TAKEFOCUS = 1
+    pub SELFLAG_TAKESELECTION = 2
+    pub SELFLAG_EXTENDSELECTION = 4
+    pub SELFLAG_ADDSELECTION = 8
+    pub SELFLAG_REMOVESELECTION = 16
+    pub SELFLAG_VALID = 31
+    pub STATE_SYSTEM_HASPOPUP = 1073741824
+    pub ROLE_SYSTEM_TITLEBAR = 1
+    pub ROLE_SYSTEM_MENUBAR = 2
+    pub ROLE_SYSTEM_SCROLLBAR = 3
+    pub ROLE_SYSTEM_GRIP = 4
+    pub ROLE_SYSTEM_SOUND = 5
+    pub ROLE_SYSTEM_CURSOR = 6
+    pub ROLE_SYSTEM_CARET = 7
+    pub ROLE_SYSTEM_ALERT = 8
+    pub ROLE_SYSTEM_WINDOW = 9
+    pub ROLE_SYSTEM_CLIENT = 10
+    pub ROLE_SYSTEM_MENUPOPUP = 11
+    pub ROLE_SYSTEM_MENUITEM = 12
+    pub ROLE_SYSTEM_TOOLTIP = 13
+    pub ROLE_SYSTEM_APPLICATION = 14
+    pub ROLE_SYSTEM_DOCUMENT = 15
+    pub ROLE_SYSTEM_PANE = 16
+    pub ROLE_SYSTEM_CHART = 17
+    pub ROLE_SYSTEM_DIALOG = 18
+    pub ROLE_SYSTEM_BORDER = 19
+    pub ROLE_SYSTEM_GROUPING = 20
+    pub ROLE_SYSTEM_SEPARATOR = 21
+    pub ROLE_SYSTEM_TOOLBAR = 22
+    pub ROLE_SYSTEM_STATUSBAR = 23
+    pub ROLE_SYSTEM_TABLE = 24
+    pub ROLE_SYSTEM_COLUMNHEADER = 25
+    pub ROLE_SYSTEM_ROWHEADER = 26
+    pub ROLE_SYSTEM_COLUMN = 27
+    pub ROLE_SYSTEM_ROW = 28
+    pub ROLE_SYSTEM_CELL = 29
+    pub ROLE_SYSTEM_LINK = 30
+    pub ROLE_SYSTEM_HELPBALLOON = 31
+    pub ROLE_SYSTEM_CHARACTER = 32
+    pub ROLE_SYSTEM_LIST = 33
+    pub ROLE_SYSTEM_LISTITEM = 34
+    pub ROLE_SYSTEM_OUTLINE = 35
+    pub ROLE_SYSTEM_OUTLINEITEM = 36
+    pub ROLE_SYSTEM_PAGETAB = 37
+    pub ROLE_SYSTEM_PROPERTYPAGE = 38
+    pub ROLE_SYSTEM_INDICATOR = 39
+    pub ROLE_SYSTEM_GRAPHIC = 40
+    pub ROLE_SYSTEM_STATICTEXT = 41
+    pub ROLE_SYSTEM_TEXT = 42
+    pub ROLE_SYSTEM_PUSHBUTTON = 43
+    pub ROLE_SYSTEM_CHECKBUTTON = 44
+    pub ROLE_SYSTEM_RADIOBUTTON = 45
+    pub ROLE_SYSTEM_COMBOBOX = 46
+    pub ROLE_SYSTEM_DROPLIST = 47
+    pub ROLE_SYSTEM_PROGRESSBAR = 48
+    pub ROLE_SYSTEM_DIAL = 49
+    pub ROLE_SYSTEM_HOTKEYFIELD = 50
+    pub ROLE_SYSTEM_SLIDER = 51
+    pub ROLE_SYSTEM_SPINBUTTON = 52
+    pub ROLE_SYSTEM_DIAGRAM = 53
+    pub ROLE_SYSTEM_ANIMATION = 54
+    pub ROLE_SYSTEM_EQUATION = 55
+    pub ROLE_SYSTEM_BUTTONDROPDOWN = 56
+    pub ROLE_SYSTEM_BUTTONMENU = 57
+    pub ROLE_SYSTEM_BUTTONDROPDOWNGRID = 58
+    pub ROLE_SYSTEM_WHITESPACE = 59
+    pub ROLE_SYSTEM_PAGETABLIST = 60
+    pub ROLE_SYSTEM_CLOCK = 61
+    pub ROLE_SYSTEM_SPLITBUTTON = 62
+    pub ROLE_SYSTEM_IPADDRESS = 63
+    pub ROLE_SYSTEM_OUTLINEBUTTON = 64
+    pub ANNO_THIS = 0
+    pub ANNO_CONTAINER = 1
+}
+// left out, a COM interface: AccessibleChildren, LresultFromObject, WindowFromAccessibleObject
+// left out, a pointer whose direction the header does not say: AccessibleObjectFromEvent, AccessibleObjectFromPoint, AccessibleObjectFromWindow, CreateStdAccessibleObject, CreateStdAccessibleProxyA, ObjectFromLresult
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): CreateStdAccessibleProxyW, GetRoleTextW, GetStateTextW

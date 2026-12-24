@@ -1,0 +1,71 @@
+// lmshare.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/lmshare.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/lmshare {
+    use windows/minwindef
+    pub fn NetSessionDel(servername ∈ Option(ptr), UncClientName ∈ Option(ptr), username ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call NetSessionDel stdcall lib "netapi32" }
+    pub fn NetFileClose(servername ∈ Option(ptr), fileid ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call NetFileClose stdcall lib "netapi32" }
+    pub SHARE_NETNAME_PARMNUM = 1
+    pub SHARE_TYPE_PARMNUM = 3
+    pub SHARE_REMARK_PARMNUM = 4
+    pub SHARE_PERMISSIONS_PARMNUM = 5
+    pub SHARE_MAX_USES_PARMNUM = 6
+    pub SHARE_CURRENT_USES_PARMNUM = 7
+    pub SHARE_PATH_PARMNUM = 8
+    pub SHARE_PASSWD_PARMNUM = 9
+    pub SHARE_FILE_SD_PARMNUM = 501
+    pub SHARE_SERVER_PARMNUM = 503
+    pub SHARE_QOS_POLICY_PARMNUM = 504
+    pub SHARE_REMARK_INFOLEVEL = 1004
+    pub SHARE_MAX_USES_INFOLEVEL = 1006
+    pub SHARE_FILE_SD_INFOLEVEL = 1501
+    pub SHI1_NUM_ELEMENTS = 4
+    pub SHI2_NUM_ELEMENTS = 10
+    pub STYPE_DISKTREE = 0
+    pub STYPE_PRINTQ = 1
+    pub STYPE_DEVICE = 1
+    pub STYPE_IPC = 3
+    pub STYPE_MASK = 255
+    pub STYPE_RESERVED1 = 16777216
+    pub STYPE_RESERVED2 = 33554432
+    pub STYPE_RESERVED3 = 67108864
+    pub STYPE_RESERVED4 = 134217728
+    pub STYPE_RESERVED5 = 1048576
+    pub STYPE_RESERVED_ALL = 1073741568
+    pub STYPE_TEMPORARY = 1073741824
+    pub STYPE_SPECIAL = 2147483648
+    pub SHI_USES_UNLIMITED = 4294967295
+    pub SHI1005_FLAGS_DFS = 1
+    pub SHI1005_FLAGS_DFS_ROOT = 2
+    pub CSC_MASK_EXT = 8240
+    pub CSC_MASK = 48
+    pub CSC_CACHE_MANUAL_REINT = 0
+    pub CSC_CACHE_AUTO_REINT = 16
+    pub CSC_CACHE_VDO = 32
+    pub CSC_CACHE_NONE = 48
+    pub SHI1005_FLAGS_RESTRICT_EXCLUSIVE_OPENS = 256
+    pub SHI1005_FLAGS_FORCE_SHARED_DELETE = 512
+    pub SHI1005_FLAGS_ALLOW_NAMESPACE_CACHING = 1024
+    pub SHI1005_FLAGS_ACCESS_BASED_DIRECTORY_ENUM = 2048
+    pub SHI1005_FLAGS_FORCE_LEVELII_OPLOCK = 4096
+    pub SHI1005_FLAGS_ENABLE_HASH = 8192
+    pub SHI1005_FLAGS_ENABLE_CA = 16384
+    pub SHI1005_FLAGS_ENCRYPT_DATA = 32768
+    pub SHI1005_FLAGS_RESERVED = 65536
+    pub SHI1005_FLAGS_DISABLE_CLIENT_BUFFERING = 131072
+    pub SHI1005_FLAGS_IDENTITY_REMOTING = 262144
+    pub SHI1005_FLAGS_CLUSTER_MANAGED = 524288
+    pub SHI1005_FLAGS_COMPRESS_DATA = 1048576
+    pub SHI1005_FLAGS_ISOLATED_TRANSPORT = 2097152
+    pub SHI1005_FLAGS_DISABLE_DIRECTORY_HANDLE_LEASING = 4194304
+    pub SHI1005_VALID_FLAGS_SET = 8388400
+    pub SESS_GUEST = 1
+    pub SESS_NOENCRYPTION = 2
+    pub SESI1_NUM_ELEMENTS = 8
+    pub SESI2_NUM_ELEMENTS = 9
+    pub PERM_FILE_READ = 1
+    pub PERM_FILE_WRITE = 2
+    pub PERM_FILE_CREATE = 4
+}
+// left out, UTF-16 text: NetConnectionEnum, NetSessionGetInfo, NetShareCheck, NetShareDel, NetShareDelSticky, NetShareGetInfo, NetShareSetInfo
+// left out, a count written sizeof(SERVER_ALIAS_INFO_0): NetServerAliasAdd
+// left out, a pointer whose direction the header does not say: NetFileEnum, NetFileGetInfo, NetServerAliasDel, NetServerAliasEnum, NetSessionEnum, NetShareAdd, NetShareDelEx, NetShareEnum, NetShareEnumSticky

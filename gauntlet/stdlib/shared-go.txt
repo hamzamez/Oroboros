@@ -2,6 +2,7 @@
 # Checked both ways by TestEverySharedTypeIsItsHostsSentence: every type declared so has a row, every row names one, and its sentence is in `go doc` of the third column.
 # Columns, tab-separated: the set, the sentence, where. A method the sentence sets aside says `where self ↦ _ ensure self' ↦ _`: it needs the object alone.
 go.bytestring	Values of string type are immutable.	builtin.string
+go.float64	float64 is the set of all IEEE 754 64-bit floating-point numbers.	builtin.float64
 go/context.CancelCauseFunc	A CancelCauseFunc behaves like a CancelFunc but additionally sets the cancellation cause.	context.CancelCauseFunc
 go/context.CancelFunc	A CancelFunc may be called by multiple goroutines simultaneously.	context.CancelFunc
 go/context.Context	Contexts are safe for simultaneous use by multiple goroutines.	context

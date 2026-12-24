@@ -1,0 +1,7 @@
+// socketapi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/socketapi.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/socketapi {
+    use windows/minwindef
+    use windows/winnt
+    pub fn SetSocketMediaStreamingMode(value ∈ minwindef.BOOL) (r ∈ winnt.HRESULT) { host expr call SetSocketMediaStreamingMode stdcall lib "windows.networking" }
+}

@@ -1,0 +1,9 @@
+type	RECO_GUIDE		typedef struct tagRECO_GUIDE { int xOrigin; int yOrigin; int cxBox; int cyBox; int cxBase; int cyBase; int cHorzBox; int cVertBox; int cyMid; } RECO_GUIDE
+type	RECO_ATTRS		typedef struct tagRECO_ATTRS { DWORD dwRecoCapabilityFlags; WCHAR awcVendorName[32]; WCHAR awcFriendlyName[64]; WORD awLanguageId[64]; } RECO_ATTRS
+type	RECO_LATTICE_PROPERTY		typedef struct tagRECO_LATTICE_PROPERTY { GUID guidProperty; USHORT cbPropertyValue; BYTE *pPropertyValue; } RECO_LATTICE_PROPERTY
+type	RECO_LATTICE_PROPERTIES		typedef struct tagRECO_LATTICE_PROPERTIES { ULONG cProperties; RECO_LATTICE_PROPERTY **apProps; } RECO_LATTICE_PROPERTIES
+type	RECO_SCORE		typedef int RECO_SCORE
+type	RECO_LATTICE_ELEMENT		typedef struct tagRECO_LATTICE_ELEMENT { RECO_SCORE score; WORD type; BYTE *pData; ULONG ulNextColumn; ULONG ulStrokeNumber; RECO_LATTICE_PROPERTIES epProp; } RECO_LATTICE_ELEMENT
+type	RECO_LATTICE_COLUMN		typedef struct tagRECO_LATTICE_COLUMN { ULONG key; RECO_LATTICE_PROPERTIES cpProp; ULONG cStrokes; ULONG *pStrokes; ULONG cLatticeElements; RECO_LATTICE_ELEMENT *pLatticeElements; } RECO_LATTICE_COLUMN
+type	RECO_LATTICE		typedef struct tagRECO_LATTICE { ULONG ulColumnCount; RECO_LATTICE_COLUMN *pLatticeColumns; ULONG ulPropertyCount; GUID *pGuidProperties; ULONG ulBestResultColumnCount; ULONG *pulBestResultColumns; ULONG *pulBestResultIndexes; } RECO_LATTICE
+type	CHARACTER_RANGE		typedef struct tagCHARACTER_RANGE { WCHAR wcLow; USHORT cChars; } CHARACTER_RANGE

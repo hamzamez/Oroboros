@@ -36,7 +36,6 @@
 package main
 
 import (
-	"encoding/binary"
 	"flag"
 	"fmt"
 	"os"
@@ -48,6 +47,7 @@ import (
 	"strings"
 
 	"github.com/hamzamez/oroboros/gauntlet/stdlib/jdecl"
+	"github.com/hamzamez/oroboros/gauntlet/stdlib/winhdr"
 )
 
 // ------------------------------------------------------------------ the types
@@ -835,7 +835,7 @@ func main() {
 	dir := *sdk
 	if dir == "" {
 		var err error
-		dir, err = newestSDK()
+		dir, err = winhdr.NewestSDK()
 		if err != nil {
 			fmt.Fprintln(os.Stderr, err)
 			os.Exit(1)
@@ -1511,30 +1511,6 @@ func reportCallbacks(fns []fn, structs, handles, callbacks map[string]bool, alia
 		both+apiOnly+cbOnly+neither, both, apiOnly, cbOnly, neither)
 }
 
-func newestSDK() (string, error) {
-	for _, root := range []string{
-		`C:\Program Files (x86)\Windows Kits\10\Include`,
-		`C:\Program Files\Windows Kits\10\Include`,
-	} {
-		ents, err := os.ReadDir(root)
-		if err != nil {
-			continue
-		}
-		var vs []string
-		for _, e := range ents {
-			if e.IsDir() {
-				vs = append(vs, e.Name())
-			}
-		}
-		if len(vs) == 0 {
-			continue
-		}
-		sort.Strings(vs)
-		return filepath.Join(root, vs[len(vs)-1]), nil
-	}
-	return "", fmt.Errorf("no Windows SDK found; pass -sdk")
-}
-
 // llvmCall is a Win32 function's prototype as the windows target declares one
 // (ADR 0094): its sets, which ARE its C types, and its C strings' obligations.
 // Its call is the C ABI's, derived by the LLVM printer on the triple, so nothing
@@ -1673,7 +1649,7 @@ func pct(a, b int) float64 {
 	return 100 * float64(a) / float64(b)
 }
 
-func emit(dir string, fns, all []fn, structs, handles, callbacks map[string]bool, alias map[string]string, lk *linkage) error {
+func emit(dir string, fns, all []fn, structs, handles, callbacks map[string]bool, alias map[string]string, lk *winhdr.Linkage) error {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return err
 	}
@@ -1736,10 +1712,10 @@ func emit(dir string, fns, all []fn, structs, handles, callbacks map[string]bool
 				}
 			}
 			// THE LIBRARY THAT RESOLVES IT, when exactly one can be named
-			// honestly (linkage.resolve). A declaration with none still loads
+			// honestly (winhdr.Linkage.Resolve). A declaration with none still loads
 			// and still type-checks; what it cannot do is link, and that is a
 			// refusal at the linker rather than a binding to the wrong DLL.
-			lib, _ := lk.resolve(f.name)
+			lib, _ := lk.Resolve(f.name)
 			body.WriteString(jdecl.Fn{Name: f.name, Params: args, Result: res, Kind: kind,
 				Call: f.name, Conv: f.conv, Lib: lib, Where: strings.Join(d.where, " && ")}.String())
 			n++
@@ -1921,237 +1897,23 @@ var (
 	reQuoted = regexp.MustCompile(`"([^"]*)"`)
 )
 
-// archSymbols returns every symbol name an import library exports.
-func archSymbols(path string) ([]string, error) {
-	b, err := os.ReadFile(path)
-	if err != nil {
-		return nil, err
-	}
-	if len(b) < 68 || string(b[:8]) != "!<arch>\n" {
-		return nil, fmt.Errorf("%s: not a COFF archive", filepath.Base(path))
-	}
-	if nm := strings.TrimSpace(string(b[8:24])); nm != "/" {
-		return nil, fmt.Errorf("%s: first member is %q, not the linker member", filepath.Base(path), nm)
-	}
-	size, err := strconv.Atoi(strings.TrimSpace(string(b[56:66])))
-	if err != nil || 68+size > len(b) {
-		return nil, fmt.Errorf("%s: bad linker member size", filepath.Base(path))
-	}
-	c := b[68 : 68+size]
-	if len(c) < 4 {
-		return nil, fmt.Errorf("%s: empty linker member", filepath.Base(path))
-	}
-	n := int(binary.BigEndian.Uint32(c[:4]))
-	if 4+4*n > len(c) {
-		return nil, fmt.Errorf("%s: symbol count %d does not fit", filepath.Base(path), n)
-	}
-	names := c[4+4*n:]
-	out := make([]string, 0, n)
-	for s := 0; s < len(names) && len(out) < n; {
-		e := s
-		for e < len(names) && names[e] != 0 {
-			e++
-		}
-		out = append(out, string(names[s:e]))
-		s = e + 1
-	}
-	return out, nil
-}
-
-// libIndex reads every import library in the SDK and returns three things the
-// host states about itself:
-//
-//	idx    symbol -> the libraries whose linker member lists it
-//	bind   symbol -> for each library, the DLL that library binds it to
-//	dlls   library -> how many DLLs it binds to in all
-//
-// `bind` is the one that decides anything. A Windows import library is an
-// archive of SHORT IMPORT objects, each an IMPORT_OBJECT_HEADER (Sig1 0x0000,
-// Sig2 0xFFFF) followed by the symbol name and the DLL name, NUL-terminated —
-// so which DLL a name resolves to through which library is not inferred, it is
-// read. linkline-2026-09-13 first decided by counting a library's
-// `__IMPORT_DESCRIPTOR_`s, called the split bimodal, and was wrong twice: 20
-// libraries sit between 2 and 428 DLLs, and an "umbrella" like `onecore`
-// binds `MulDiv` to kernel32.dll exactly as kernel32.lib does.
-func libIndex(sdkInclude string) (map[string][]string, map[string][]binding, map[string]int, int, error) {
-	root := filepath.Dir(filepath.Dir(sdkInclude)) // …/10/Include/<ver> -> …/10
-	ver := filepath.Base(sdkInclude)
-	idx := map[string][]string{}
-	bind := map[string][]binding{}
-	dlls := map[string]int{}
-	nlib := 0
-	for _, sub := range []string{"um", "ucrt"} {
-		dir := filepath.Join(root, "Lib", ver, sub, "x64")
-		libs, _ := filepath.Glob(filepath.Join(dir, "*"))
-		sort.Strings(libs)
-		for _, l := range libs {
-			if e := strings.ToLower(filepath.Ext(l)); e != ".lib" {
-				continue
-			}
-			syms, err := archSymbols(l)
-			if err != nil {
-				continue
-			}
-			nlib++
-			base := strings.ToLower(strings.TrimSuffix(filepath.Base(l), filepath.Ext(l)))
-			seen := map[string]bool{}
-			for _, s := range syms {
-				if strings.HasPrefix(s, "__IMPORT_DESCRIPTOR_") {
-					dlls[base]++
-					continue
-				}
-				// __imp_X is the same entry point; the plain name is enough.
-				if strings.HasPrefix(s, "__imp_") || strings.HasPrefix(s, "__NULL_IMPORT") ||
-					strings.HasSuffix(s, "_NULL_THUNK_DATA") || seen[s] {
-					continue
-				}
-				seen[s] = true
-				idx[s] = append(idx[s], base)
-			}
-			shortImports(l, func(sym, dll string) {
-				bind[sym] = append(bind[sym], binding{base, strings.ToLower(dll)})
-			})
-		}
-	}
-	if nlib == 0 {
-		return nil, nil, nil, 0, fmt.Errorf("no import libraries under %s", filepath.Join(root, "Lib", ver))
-	}
-	return idx, bind, dlls, nlib, nil
-}
-
-// binding is one library's statement of which DLL a symbol resolves to.
-type binding struct{ lib, dll string }
-
-// shortImports walks every member of an archive and reports each short import
-// object's symbol and DLL. A member is 60 bytes of header, then its size in
-// bytes, padded to an even offset.
-func shortImports(path string, fn func(sym, dll string)) {
-	b, err := os.ReadFile(path)
-	if err != nil || len(b) < 8 || string(b[:8]) != "!<arch>\n" {
-		return
-	}
-	for p := 8; p+60 <= len(b); {
-		size, err := strconv.Atoi(strings.TrimSpace(string(b[p+48 : p+58])))
-		if err != nil || p+60+size > len(b) {
-			return
-		}
-		d := b[p+60 : p+60+size]
-		if len(d) >= 20 && binary.LittleEndian.Uint16(d[0:]) == 0 && binary.LittleEndian.Uint16(d[2:]) == 0xFFFF {
-			if n := int(binary.LittleEndian.Uint32(d[12:])); 20+n <= len(d) {
-				if parts := strings.SplitN(string(d[20:20+n]), "\x00", 3); len(parts) >= 2 && parts[0] != "" {
-					fn(parts[0], parts[1])
-				}
-			}
-		}
-		p += 60 + size
-		if p%2 == 1 {
-			p++
-		}
-	}
-}
-
-// apiSet says whether a DLL name is an API SET contract rather than a DLL —
-// `api-ms-win-core-…` and `ext-ms-win-…`, the host's own documented prefixes. A
-// binding to one is resolved by the loader to whatever implements the contract
-// on the machine it runs on.
-func apiSet(dll string) bool {
-	return strings.HasPrefix(dll, "api-ms-win-") || strings.HasPrefix(dll, "ext-ms-win-")
-}
-
-// linkage answers, for a generated declaration, which import library it may
-// name. It is nil when the SDK's libraries could not be read, and then no
-// declaration names one.
-type linkage struct {
-	idx  map[string][]string
-	bind map[string][]binding
-	dlls map[string]int
-	base map[string]bool
-	nlib int
-}
-
-func loadLinkage(sdkInclude string) (*linkage, error) {
+func loadLinkage(sdkInclude string) (*winhdr.Linkage, error) {
 	base, err := baseLink()
 	if err != nil {
 		return nil, err
 	}
-	idx, bind, dlls, nlib, err := libIndex(sdkInclude)
+	idx, bind, dlls, nlib, err := winhdr.LibIndex(sdkInclude)
 	if err != nil {
 		return nil, err
 	}
-	return &linkage{idx, bind, dlls, base, nlib}, nil
-}
-
-// resolve says which library a declaration of `name` may carry as its `lib`,
-// and why when it may carry none. The question is which DLL the name MEANS, and
-// the libraries answer it:
-//
-//	base      a library the target links into every program exports it: the
-//	          program already imports from that library, so naming it binds
-//	          nothing new — which is also how `kernel32` settles against
-//	          `vertdll` without anyone choosing.
-//	lib       every library that binds it names ONE real DLL. The library
-//	          named is the one binding the fewest DLLs, so kernel32.lib over
-//	          onecore.lib and avifil32.lib over vfw32.lib — the same DLL at run
-//	          time either way, and the narrower library on the line.
-//	tied      libraries bind it to DIFFERENT DLLs — `AbortPrinter` to
-//	          winspool.drv and to spoolss.dll, which is the client API and the
-//	          spooler's own side. The headers do not say which is meant, so this
-//	          names neither and the linker refuses the call.
-//	apiset    it is reachable only through an API set contract.
-//	unbound   a library lists it and no short import object binds it — a
-//	          static library, code rather than a DLL call.
-//	none      no library in the SDK lists it at all.
-func (lk *linkage) resolve(name string) (lib, why string) {
-	if lk == nil {
-		return "", "unmeasured"
-	}
-	libs := append([]string(nil), lk.idx[name]...)
-	sort.Strings(libs)
-	for _, l := range libs {
-		if lk.base[l] {
-			return l, "base"
-		}
-	}
-	real := map[string][]string{}
-	viaAPI := false
-	for _, x := range lk.bind[name] {
-		if apiSet(x.dll) {
-			viaAPI = true
-			continue
-		}
-		real[x.dll] = append(real[x.dll], x.lib)
-	}
-	switch {
-	case len(real) == 1:
-		for _, cands := range real {
-			sort.Slice(cands, func(i, j int) bool {
-				if lk.dlls[cands[i]] != lk.dlls[cands[j]] {
-					return lk.dlls[cands[i]] < lk.dlls[cands[j]]
-				}
-				return cands[i] < cands[j]
-			})
-			return cands[0], "lib"
-		}
-	case len(real) > 1:
-		var ds []string
-		for d := range real {
-			ds = append(ds, d)
-		}
-		sort.Strings(ds)
-		return "", "tied:" + strings.Join(ds, " + ")
-	case viaAPI:
-		return "", "apiset"
-	case len(libs) > 0:
-		return "", "unbound"
-	}
-	return "", "none"
+	return &winhdr.Linkage{Idx: idx, Bind: bind, DLLs: dlls, Base: base, NLib: nlib}, nil
 }
 
 // reportLinking says how many callable names the emitted link line can actually
 // reach. A name this survey counts and a program cannot link is a claim, which
 // is the same sentence win32-2026-09-08 wrote about a name counted declarable
 // and never emitted.
-func reportLinking(lk *linkage, lkErr error, callable []string, total int, model string) {
+func reportLinking(lk *winhdr.Linkage, lkErr error, callable []string, total int, model string) {
 	if lkErr != nil {
 		fmt.Printf("\nLINKING: not measured — %v\n", lkErr)
 		return
@@ -2160,7 +1922,7 @@ func reportLinking(lk *linkage, lkErr error, callable []string, total int, model
 	reach := map[string]int{}
 	ties := map[string]int{}
 	for _, n := range callable {
-		lib, why := lk.resolve(n)
+		lib, why := lk.Resolve(n)
 		switch {
 		case why == "base":
 			base++
@@ -2180,7 +1942,7 @@ func reportLinking(lk *linkage, lkErr error, callable []string, total int, model
 	}
 	links := base + withLib
 	fmt.Printf("\nLINKING, of the %d callable (%d import libraries read; the target links %d into every program)\n",
-		len(callable), lk.nlib, len(lk.base))
+		len(callable), lk.NLib, len(lk.Base))
 	fmt.Printf("  by a library the target always links:   %5d  %5.1f%%\n", base, pct(base, len(callable)))
 	fmt.Printf("  bound to ONE DLL by every library:      %5d  %5.1f%%   [declared (lib …); joins the line when used]\n",
 		withLib, pct(withLib, len(callable)))
@@ -2640,18 +2402,18 @@ cl -nologo -W0 -c probe.c
 // refinement of the other (win32org-2026-10-05). A name whose libraries bind it
 // to one real DLL has that DLL; one reachable only through an API set, or bound
 // to several, or to none, is counted apart, since it has no DLL to file it under.
-func reportOrganization(fns []fn, lk *linkage) {
+func reportOrganization(fns []fn, lk *winhdr.Linkage) {
 	dllOf := map[string]string{}
 	why := map[string]int{}
 	for _, f := range fns {
 		real := map[string]bool{}
 		viaAPI := false
-		for _, x := range lk.bind[f.name] {
-			if apiSet(x.dll) {
+		for _, x := range lk.Bind[f.name] {
+			if winhdr.APISet(x.DLL) {
 				viaAPI = true
 				continue
 			}
-			real[strings.ToLower(x.dll)] = true
+			real[strings.ToLower(x.DLL)] = true
 		}
 		switch {
 		case len(real) == 1:
@@ -2761,7 +2523,7 @@ func reportOrganization(fns []fn, lk *linkage) {
 // reportNames is -names: each listed entry point's header, verdict, arity and
 // DLL, one a line, tab-separated, by the survey's own rules, so a program's
 // surface is measured as the SDK's was (tinyretropad-2026-11-17).
-func reportNames(file string, fns []fn, verdictOf, verdict2Of map[string]string, lk *linkage, lkErr error) error {
+func reportNames(file string, fns []fn, verdictOf, verdict2Of map[string]string, lk *winhdr.Linkage, lkErr error) error {
 	b, err := os.ReadFile(file)
 	if err != nil {
 		return err
@@ -2788,7 +2550,7 @@ func reportNames(file string, fns []fn, verdictOf, verdict2Of map[string]string,
 		}
 		dll := "-"
 		if lkErr == nil {
-			lib, why := lk.resolve(n)
+			lib, why := lk.Resolve(n)
 			dll = lib
 			if lib == "" {
 				dll = why

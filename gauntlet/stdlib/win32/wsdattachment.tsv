@@ -1,0 +1,2 @@
+fn	WSDCreateOutboundAttachment	dll=wsdapi x86=4	HRESULT __stdcall WSDCreateOutboundAttachment(IWSDOutboundAttachment **ppAttachment)
+type	IWSDOutboundAttachment		typedef struct IWSDOutboundAttachment IWSDOutboundAttachment

@@ -1,0 +1,22 @@
+// davclnt.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/davclnt.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/davclnt {
+    use windows/minwindef
+    use windows/winnt
+    pub fn DavDeleteConnection(ConnectionHandle ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call DavDeleteConnection stdcall lib "netapi32" }
+    pub fn DavFlushFile(hFile ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call DavFlushFile stdcall lib "netapi32" }
+    pub fn DavUnregisterAuthCallback(hCallback ∈ minwindef.DWORD) () { host stmt call DavUnregisterAuthCallback stdcall lib "davclnt" }
+    pub DAV_AUTHN_SCHEME_BASIC = 1
+    pub DAV_AUTHN_SCHEME_NTLM = 2
+    pub DAV_AUTHN_SCHEME_PASSPORT = 4
+    pub DAV_AUTHN_SCHEME_DIGEST = 8
+    pub DAV_AUTHN_SCHEME_NEGOTIATE = 16
+    pub DAV_AUTHN_SCHEME_CERT = 65536
+    pub DAV_AUTHN_SCHEME_FBA = 1048576
+    pub DefaultBehavior = 0
+    pub RetryRequest = 1
+    pub CancelRequest = 2
+}
+// left out, UTF-16 text: DavCancelConnectionsToServer, DavGetExtendedError, DavGetHTTPFromUNCPath, DavGetTheLockOwnerOfTheFile, DavGetUNCFromHTTPPath, DavInvalidateCache
+// left out, a handle of the program's written again through a pointer: DavAddConnection
+// left out, it is given a function, and SAL does not say until when the host calls it: DavRegisterAuthCallback

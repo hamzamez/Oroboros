@@ -1,7 +1,7 @@
 # 0263 — A compile loads what its program mentions, and a refusal is the whole target's
 
 Date: 2026-12-22
-Status: Accepted, built ([loadpart](../../gauntlet/results/loadpart-2026-12-22.md)). The plan of 2026-12-22, item 3; nothing a program can see changes. Rests on [0025](0025-a-module-path-is-the-hosts.md) and [0064](0064-a-file-is-a-theory-and-a-declaration-is-a-header-and-one-body.md).
+Status: Accepted, built ([loadpart](../../gauntlet/results/loadpart-2026-12-22.md)); its unit is the declaration since [0275](0275-a-compile-loads-the-declarations-its-program-reaches.md). The plan of 2026-12-22, item 3; nothing a program can see changes. Rests on [0025](0025-a-module-path-is-the-hosts.md) and [0064](0064-a-file-is-a-theory-and-a-declaration-is-a-header-and-one-body.md).
 
 ## Context
 

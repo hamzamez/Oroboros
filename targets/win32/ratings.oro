@@ -1,0 +1,21 @@
+// ratings.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/ratings.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/ratings {
+    use windows/minwindef
+    use windows/windef
+    use windows/winnt
+    pub fn RatingEnable(hwndParent ∈ windef.HWND, pszUsername ∈ String, fEnable ∈ minwindef.BOOL) (r ∈ winnt.HRESULT) where nulfree(pszUsername) { host expr call RatingEnable stdcall lib "msrating" }
+    pub fn RatingCheckUserAccess(pszUsername ∈ String, pszURL ∈ String, pszRatingInfo ∈ String, pData ∈ Array(0..255), ppRatingDetails ∈ Option(ptr)) (r ∈ winnt.HRESULT) where nulfree(pszUsername) && nulfree(pszURL) && nulfree(pszRatingInfo) && len(pData) <= 2^32-1 ensure pData' == pData { host expr call RatingCheckUserAccess(pszUsername, pszURL, pszRatingInfo, pData, len(pData), ppRatingDetails) stdcall lib "msrating" }
+    pub fn RatingCheckUserAccess_null(pData ∈ Array(0..255), ppRatingDetails ∈ Option(ptr)) (r ∈ winnt.HRESULT) where len(pData) <= 2^32-1 ensure pData' == pData { host expr call RatingCheckUserAccess(NULL, NULL, NULL, pData, len(pData), ppRatingDetails) stdcall lib "msrating" }
+    pub fn RatingCheckUserAccessW(pszUsername ∈ Option(ptr), pszURL ∈ Option(ptr), pszRatingInfo ∈ Option(ptr), pData ∈ Array(0..255), ppRatingDetails ∈ Option(ptr)) (r ∈ winnt.HRESULT) where len(pData) <= 2^32-1 ensure pData' == pData { host expr call RatingCheckUserAccessW(pszUsername, pszURL, pszRatingInfo, pData, len(pData), ppRatingDetails) stdcall lib "msrating" }
+    pub fn RatingFreeDetails(pRatingDetails ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call RatingFreeDetails stdcall lib "msrating" }
+    pub fn RatingObtainCancel(hRatingObtainQuery ∈ winnt.HANDLE) (r ∈ winnt.HRESULT) { host expr call RatingObtainCancel stdcall lib "msrating" }
+    pub fn RatingSetupUI(hDlg ∈ windef.HWND, pszUsername ∈ String) (r ∈ winnt.HRESULT) where nulfree(pszUsername) { host expr call RatingSetupUI stdcall lib "msrating" }
+    pub fn RatingClickedOnPRFInternal(hWndOwner ∈ windef.HWND, a2 ∈ minwindef.HINSTANCE, lpszFileName ∈ String, nShow ∈ minwindef.INT) (r ∈ winnt.HRESULT) where nulfree(lpszFileName) { host expr call RatingClickedOnPRFInternal stdcall lib "msrating" }
+    pub fn RatingClickedOnRATInternal(hWndOwner ∈ windef.HWND, a2 ∈ minwindef.HINSTANCE, lpszFileName ∈ String, nShow ∈ minwindef.INT) (r ∈ winnt.HRESULT) where nulfree(lpszFileName) { host expr call RatingClickedOnRATInternal stdcall lib "msrating" }
+    pub fn RatingEnabledQuery() (r ∈ winnt.HRESULT) { host expr call RatingEnabledQuery stdcall lib "msrating" }
+    pub fn RatingInit() (r ∈ winnt.HRESULT) { host expr call RatingInit stdcall lib "msrating" }
+}
+// left out, UTF-16 text: RatingAccessDeniedDialogW, RatingAddToApprovedSites, RatingEnableW, RatingObtainQueryW, RatingSetupUIW
+// left out, a pointer to what the header does not say: RatingAccessDeniedDialog, RatingAccessDeniedDialog2, RatingAccessDeniedDialog2W
+// left out, it is given a function, and SAL does not say until when the host calls it: RatingObtainQuery

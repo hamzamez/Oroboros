@@ -1,0 +1,2 @@
+fn	NPLoadNameSpaces	x86=12 no=it is in several DLLs, mswsock.dll and wsock32.dll	INT __stdcall NPLoadNameSpaces(_Inout_ LPDWORD lpdwVersion, _Inout_updates_bytes_(*lpdwBufferLength) LPNS_ROUTINE nsrBuffer, _Inout_ LPDWORD lpdwBufferLength)
+type	NS_ROUTINE,PNS_ROUTINE,LPNS_ROUTINE		typedef struct _NS_ROUTINE { DWORD dwFunctionCount; LPFN_NSPAPI *alpfnFunctions; DWORD dwNameSpace; DWORD dwPriority; } NS_ROUTINE, *PNS_ROUTINE, *LPNS_ROUTINE

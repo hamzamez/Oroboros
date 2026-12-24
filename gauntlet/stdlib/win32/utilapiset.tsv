@@ -1,0 +1,7 @@
+fn	EncodePointer	dll=kernel32 x86=4	__declspec(dllimport) _Ret_maybenull_ PVOID __stdcall EncodePointer(_In_opt_ PVOID Ptr)
+fn	DecodePointer	dll=kernel32 x86=4	__declspec(dllimport) _Ret_maybenull_ PVOID __stdcall DecodePointer(_In_opt_ PVOID Ptr)
+fn	EncodeSystemPointer	dll=kernel32 x86=4	__declspec(dllimport) _Ret_maybenull_ PVOID __stdcall EncodeSystemPointer(_In_opt_ PVOID Ptr)
+fn	DecodeSystemPointer	dll=kernel32 x86=4	__declspec(dllimport) _Ret_maybenull_ PVOID __stdcall DecodeSystemPointer(_In_opt_ PVOID Ptr)
+fn	EncodeRemotePointer	dll=api-ms-win-core-util-l1-1-1 x86=12	__declspec(dllimport) HRESULT __stdcall EncodeRemotePointer(_In_ HANDLE ProcessHandle, _In_opt_ PVOID Ptr, _Out_ PVOID *EncodedPtr)
+fn	DecodeRemotePointer	dll=api-ms-win-core-util-l1-1-1 x86=12	__declspec(dllimport) HRESULT __stdcall DecodeRemotePointer(_In_ HANDLE ProcessHandle, _In_opt_ PVOID Ptr, _Out_ PVOID *DecodedPtr)
+fn	Beep	dll=kernel32 x86=8	__declspec(dllimport) BOOL __stdcall Beep(_In_ DWORD dwFreq, _In_ DWORD dwDuration)

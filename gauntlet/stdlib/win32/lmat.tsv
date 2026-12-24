@@ -1,0 +1,4 @@
+fn	NetScheduleJobAdd	dll=netapi32 x86=12	DWORD __stdcall NetScheduleJobAdd(LPCWSTR Servername, LPBYTE Buffer, LPDWORD JobId)
+fn	NetScheduleJobDel	dll=netapi32 x86=12	DWORD __stdcall NetScheduleJobDel(LPCWSTR Servername, DWORD MinJobId, DWORD MaxJobId)
+fn	NetScheduleJobEnum	dll=netapi32 x86=24	DWORD __stdcall NetScheduleJobEnum(LPCWSTR Servername, LPBYTE *PointerToBuffer, DWORD PrefferedMaximumLength, LPDWORD EntriesRead, LPDWORD TotalEntries, LPDWORD ResumeHandle)
+fn	NetScheduleJobGetInfo	dll=netapi32 x86=12	DWORD __stdcall NetScheduleJobGetInfo(LPCWSTR Servername, DWORD JobId, LPBYTE *PointerToBuffer)

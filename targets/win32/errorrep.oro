@@ -1,0 +1,22 @@
+// errorrep.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/errorrep.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/errorrep {
+    use windows/minwindef
+    use windows/windef
+    use windows/winnt
+    pub fn AddERExcludedApplicationA(szApplication ∈ String) (r ∈ minwindef.BOOL) where nulfree(szApplication) { host expr call AddERExcludedApplicationA stdcall lib "faultrep" }
+    pub fn WerReportHang(hwndHungApp ∈ windef.HWND, pwzHungApplicationName ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call WerReportHang stdcall lib "faultrep" }
+    pub frrvOk = 0
+    pub frrvOkManifest = 1
+    pub frrvOkQueued = 2
+    pub frrvErr = 3
+    pub frrvErrNoDW = 4
+    pub frrvErrTimeout = 5
+    pub frrvLaunchDebugger = 6
+    pub frrvOkHeadless = 7
+    pub frrvErrAnotherInstance = 8
+    pub frrvErrNoMemory = 9
+    pub frrvErrDoubleFault = 10
+}
+// left out, EXCEPTION_POINTERS: PCONTEXT differs between x86_64 and i686: ReportFault
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): AddERExcludedApplicationW

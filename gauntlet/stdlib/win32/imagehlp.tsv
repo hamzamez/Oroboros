@@ -1,0 +1,633 @@
+fn	BindImage	dll=imagehlp x86=12	BOOL __declspec(dllimport) __stdcall BindImage(_In_ PCSTR ImageName, _In_ PCSTR DllPath, _In_ PCSTR SymbolPath)
+fn	BindImageEx	dll=imagehlp x86=20	BOOL __declspec(dllimport) __stdcall BindImageEx(_In_ DWORD Flags, _In_ PCSTR ImageName, _In_ PCSTR DllPath, _In_ PCSTR SymbolPath, _In_opt_ PIMAGEHLP_STATUS_ROUTINE StatusRoutine)
+fn	ReBaseImage	dll=imagehlp x86=44	BOOL __declspec(dllimport) __stdcall ReBaseImage(_In_ PCSTR CurrentImageName, _In_ PCSTR SymbolPath, _In_ BOOL fReBase, _In_ BOOL fRebaseSysfileOk, _In_ BOOL fGoingDown, _In_ ULONG CheckImageSize, _Out_ ULONG *OldImageSize, _Out_ ULONG_PTR *OldImageBase, _Out_ ULONG *NewImageSize, _Inout_ ULONG_PTR *NewImageBase, _In_ ULONG TimeStamp)
+fn	ReBaseImage64	dll=imagehlp x86=44	BOOL __declspec(dllimport) __stdcall ReBaseImage64(_In_ PCSTR CurrentImageName, _In_ PCSTR SymbolPath, _In_ BOOL fReBase, _In_ BOOL fRebaseSysfileOk, _In_ BOOL fGoingDown, _In_ ULONG CheckImageSize, _Out_ ULONG *OldImageSize, _Out_ ULONG64 *OldImageBase, _Out_ ULONG *NewImageSize, _Inout_ ULONG64 *NewImageBase, _In_ ULONG TimeStamp)
+fn	CheckSumMappedFile	dll=imagehlp x86=16	PIMAGE_NT_HEADERS __declspec(dllimport) __stdcall CheckSumMappedFile(_In_ PVOID BaseAddress, _In_ DWORD FileLength, _Out_ PDWORD HeaderSum, _Out_ PDWORD CheckSum)
+fn	MapFileAndCheckSumA	dll=imagehlp x86=12	DWORD __declspec(dllimport) __stdcall MapFileAndCheckSumA(_In_ PCSTR Filename, _Out_ PDWORD HeaderSum, _Out_ PDWORD CheckSum)
+fn	MapFileAndCheckSumW	dll=imagehlp x86=12	DWORD __declspec(dllimport) __stdcall MapFileAndCheckSumW(_In_ PCWSTR Filename, _Out_ PDWORD HeaderSum, _Out_ PDWORD CheckSum)
+fn	GetImageConfigInformation	dll=imagehlp x86=8	BOOL __declspec(dllimport) __stdcall GetImageConfigInformation(_In_ PLOADED_IMAGE LoadedImage, _Out_ PIMAGE_LOAD_CONFIG_DIRECTORY ImageConfigInformation)
+fn	GetImageUnusedHeaderBytes	dll=imagehlp x86=8	DWORD __declspec(dllimport) __stdcall GetImageUnusedHeaderBytes(_In_ PLOADED_IMAGE LoadedImage, _Out_ PDWORD SizeUnusedHeaderBytes)
+fn	SetImageConfigInformation	dll=imagehlp x86=8	BOOL __declspec(dllimport) __stdcall SetImageConfigInformation(_Inout_ PLOADED_IMAGE LoadedImage, _In_ PIMAGE_LOAD_CONFIG_DIRECTORY ImageConfigInformation)
+fn	ImageGetDigestStream	dll=imagehlp x86=16	BOOL __declspec(dllimport) __stdcall ImageGetDigestStream(_In_ HANDLE FileHandle, _In_ DWORD DigestLevel, _In_ DIGEST_FUNCTION DigestFunction, _In_ DIGEST_HANDLE DigestHandle)
+fn	ImageAddCertificate	dll=imagehlp x86=12	_Success_(return != 0) BOOL __declspec(dllimport) __stdcall ImageAddCertificate(_In_ HANDLE FileHandle, _In_ LPWIN_CERTIFICATE Certificate, _Out_ PDWORD Index)
+fn	ImageRemoveCertificate	dll=imagehlp x86=8	BOOL __declspec(dllimport) __stdcall ImageRemoveCertificate(_In_ HANDLE FileHandle, _In_ DWORD Index)
+fn	ImageEnumerateCertificates	dll=imagehlp x86=20	_Success_(return != 0) BOOL __declspec(dllimport) __stdcall ImageEnumerateCertificates(_In_ HANDLE FileHandle, _In_ WORD TypeFilter, _Out_ PDWORD CertificateCount, _Inout_updates_opt_(IndexCount) PDWORD Indices, _In_opt_ DWORD IndexCount)
+fn	ImageGetCertificateData	dll=imagehlp x86=16	_Success_(return != 0) BOOL __declspec(dllimport) __stdcall ImageGetCertificateData(_In_ HANDLE FileHandle, _In_ DWORD CertificateIndex, _Out_ LPWIN_CERTIFICATE Certificate, _Inout_ PDWORD RequiredLength)
+fn	ImageGetCertificateHeader	dll=imagehlp x86=12	BOOL __declspec(dllimport) __stdcall ImageGetCertificateHeader(_In_ HANDLE FileHandle, _In_ DWORD CertificateIndex, _Inout_ LPWIN_CERTIFICATE Certificateheader)
+fn	ImageLoad	dll=imagehlp x86=8	PLOADED_IMAGE __declspec(dllimport) __stdcall ImageLoad(_In_ PCSTR DllName, _In_opt_ PCSTR DllPath)
+fn	ImageUnload	dll=imagehlp x86=4	BOOL __declspec(dllimport) __stdcall ImageUnload(_Inout_ PLOADED_IMAGE LoadedImage)
+fn	MapAndLoad	dll=imagehlp x86=20	BOOL __declspec(dllimport) __stdcall MapAndLoad(_In_ PCSTR ImageName, _In_opt_ PCSTR DllPath, _Out_ PLOADED_IMAGE LoadedImage, _In_ BOOL DotDll, _In_ BOOL ReadOnly)
+fn	UnMapAndLoad	dll=imagehlp x86=4	BOOL __declspec(dllimport) __stdcall UnMapAndLoad(_Inout_ PLOADED_IMAGE LoadedImage)
+fn	TouchFileTimes	dll=imagehlp x86=8	BOOL __declspec(dllimport) __stdcall TouchFileTimes(_In_ HANDLE FileHandle, _In_opt_ PSYSTEMTIME pSystemTime)
+fn	UpdateDebugInfoFile	dll=imagehlp x86=16	BOOL __declspec(dllimport) __stdcall UpdateDebugInfoFile(_In_ PCSTR ImageFileName, _In_ PCSTR SymbolPath, _Out_writes_(260 + 1) PSTR DebugFilePath, _In_ PIMAGE_NT_HEADERS32 NtHeaders)
+fn	UpdateDebugInfoFileEx	dll=imagehlp x86=20	BOOL __declspec(dllimport) __stdcall UpdateDebugInfoFileEx(_In_ PCSTR ImageFileName, _In_ PCSTR SymbolPath, _Out_writes_(260 + 1) PSTR DebugFilePath, _In_ PIMAGE_NT_HEADERS32 NtHeaders, _In_ DWORD OldCheckSum)
+fn	SymFindDebugInfoFile	dll=dbghelp x86=20	HANDLE __declspec(dllimport) __stdcall SymFindDebugInfoFile(_In_ HANDLE hProcess, _In_ PCSTR FileName, _Out_writes_(260 + 1) PSTR DebugFilePath, _In_opt_ PFIND_DEBUG_FILE_CALLBACK Callback, _In_opt_ PVOID CallerData)
+fn	SymFindDebugInfoFileW	dll=dbghelp x86=20	HANDLE __declspec(dllimport) __stdcall SymFindDebugInfoFileW(_In_ HANDLE hProcess, _In_ PCWSTR FileName, _Out_writes_(260 + 1) PWSTR DebugFilePath, _In_opt_ PFIND_DEBUG_FILE_CALLBACKW Callback, _In_opt_ PVOID CallerData)
+fn	FindDebugInfoFile	dll=dbghelp x86=12	HANDLE __declspec(dllimport) __stdcall FindDebugInfoFile(_In_ PCSTR FileName, _In_ PCSTR SymbolPath, _Out_writes_(260 + 1) PSTR DebugFilePath)
+fn	FindDebugInfoFileEx	dll=dbghelp x86=20	HANDLE __declspec(dllimport) __stdcall FindDebugInfoFileEx(_In_ PCSTR FileName, _In_ PCSTR SymbolPath, _Out_writes_(260 + 1) PSTR DebugFilePath, _In_opt_ PFIND_DEBUG_FILE_CALLBACK Callback, _In_opt_ PVOID CallerData)
+fn	FindDebugInfoFileExW	dll=dbghelp x86=20	HANDLE __declspec(dllimport) __stdcall FindDebugInfoFileExW(_In_ PCWSTR FileName, _In_ PCWSTR SymbolPath, _Out_writes_(260 + 1) PWSTR DebugFilePath, _In_opt_ PFIND_DEBUG_FILE_CALLBACKW Callback, _In_opt_ PVOID CallerData)
+fn	SymFindFileInPath	dll=dbghelp x86=40	BOOL __declspec(dllimport) __stdcall SymFindFileInPath(_In_ HANDLE hprocess, _In_opt_ PCSTR SearchPathA, _In_ PCSTR FileName, _In_opt_ PVOID id, _In_ DWORD two, _In_ DWORD three, _In_ DWORD flags, _Out_writes_(260 + 1) PSTR FoundFile, _In_opt_ PFINDFILEINPATHCALLBACK callback, _In_opt_ PVOID context)
+fn	SymFindFileInPathW	dll=dbghelp x86=40	BOOL __declspec(dllimport) __stdcall SymFindFileInPathW(_In_ HANDLE hprocess, _In_opt_ PCWSTR SearchPathA, _In_ PCWSTR FileName, _In_opt_ PVOID id, _In_ DWORD two, _In_ DWORD three, _In_ DWORD flags, _Out_writes_(260 + 1) PWSTR FoundFile, _In_opt_ PFINDFILEINPATHCALLBACKW callback, _In_opt_ PVOID context)
+fn	SymFindExecutableImage	dll=dbghelp x86=20	HANDLE __declspec(dllimport) __stdcall SymFindExecutableImage(_In_ HANDLE hProcess, _In_ PCSTR FileName, _Out_writes_(260 + 1) PSTR ImageFilePath, _In_ PFIND_EXE_FILE_CALLBACK Callback, _In_ PVOID CallerData)
+fn	SymFindExecutableImageW	dll=dbghelp x86=20	HANDLE __declspec(dllimport) __stdcall SymFindExecutableImageW(_In_ HANDLE hProcess, _In_ PCWSTR FileName, _Out_writes_(260 + 1) PWSTR ImageFilePath, _In_ PFIND_EXE_FILE_CALLBACKW Callback, _In_ PVOID CallerData)
+fn	FindExecutableImage	dll=dbghelp x86=12	HANDLE __declspec(dllimport) __stdcall FindExecutableImage(_In_ PCSTR FileName, _In_ PCSTR SymbolPath, _Out_writes_(260 + 1) PSTR ImageFilePath)
+fn	FindExecutableImageEx	dll=dbghelp x86=20	HANDLE __declspec(dllimport) __stdcall FindExecutableImageEx(_In_ PCSTR FileName, _In_ PCSTR SymbolPath, _Out_writes_(260 + 1) PSTR ImageFilePath, _In_opt_ PFIND_EXE_FILE_CALLBACK Callback, _In_opt_ PVOID CallerData)
+fn	FindExecutableImageExW	dll=dbghelp x86=20	HANDLE __declspec(dllimport) __stdcall FindExecutableImageExW(_In_ PCWSTR FileName, _In_ PCWSTR SymbolPath, _Out_writes_(260 + 1) PWSTR ImageFilePath, _In_opt_ PFIND_EXE_FILE_CALLBACKW Callback, _In_ PVOID CallerData)
+fn	ImageNtHeader	dll=dbghelp x86=4	PIMAGE_NT_HEADERS __declspec(dllimport) __stdcall ImageNtHeader(_In_ PVOID Base)
+fn	ImageDirectoryEntryToDataEx	dll=dbghelp x86=20	PVOID __declspec(dllimport) __stdcall ImageDirectoryEntryToDataEx(_In_ PVOID Base, _In_ BOOLEAN MappedAsImage, _In_ USHORT DirectoryEntry, _Out_ PULONG Size, _Out_opt_ PIMAGE_SECTION_HEADER *FoundHeader)
+fn	ImageDirectoryEntryToData	dll=dbghelp x86=16	PVOID __declspec(dllimport) __stdcall ImageDirectoryEntryToData(_In_ PVOID Base, _In_ BOOLEAN MappedAsImage, _In_ USHORT DirectoryEntry, _Out_ PULONG Size)
+fn	ImageRvaToSection	dll=dbghelp x86=12	PIMAGE_SECTION_HEADER __declspec(dllimport) __stdcall ImageRvaToSection(_In_ PIMAGE_NT_HEADERS NtHeaders, _In_ PVOID Base, _In_ ULONG Rva)
+fn	ImageRvaToVa	dll=dbghelp x86=16	PVOID __declspec(dllimport) __stdcall ImageRvaToVa(_In_ PIMAGE_NT_HEADERS NtHeaders, _In_ PVOID Base, _In_ ULONG Rva, _In_opt_ PIMAGE_SECTION_HEADER *LastRvaSection)
+fn	SearchTreeForFile	dll=dbghelp x86=12	BOOL __declspec(dllimport) __stdcall SearchTreeForFile(_In_ PCSTR RootPath, _In_ PCSTR InputPathName, _Out_writes_(260 + 1) PSTR OutputPathBuffer)
+fn	SearchTreeForFileW	dll=dbghelp x86=12	BOOL __declspec(dllimport) __stdcall SearchTreeForFileW(_In_ PCWSTR RootPath, _In_ PCWSTR InputPathName, _Out_writes_(260 + 1) PWSTR OutputPathBuffer)
+fn	EnumDirTree	dll=dbghelp x86=24	BOOL __declspec(dllimport) __stdcall EnumDirTree(_In_opt_ HANDLE hProcess, _In_ PCSTR RootPath, _In_ PCSTR InputPathName, _Out_writes_opt_(260 + 1) PSTR OutputPathBuffer, _In_opt_ PENUMDIRTREE_CALLBACK cb, _In_opt_ PVOID data)
+fn	EnumDirTreeW	dll=dbghelp x86=24	BOOL __declspec(dllimport) __stdcall EnumDirTreeW(_In_opt_ HANDLE hProcess, _In_ PCWSTR RootPath, _In_ PCWSTR InputPathName, _Out_writes_opt_(260 + 1) PWSTR OutputPathBuffer, _In_opt_ PENUMDIRTREE_CALLBACKW cb, _In_opt_ PVOID data)
+fn	MakeSureDirectoryPathExists	dll=dbghelp x86=4	BOOL __declspec(dllimport) __stdcall MakeSureDirectoryPathExists(_In_ PCSTR DirPath)
+fn	UnDecorateSymbolName	dll=dbghelp x86=16	DWORD __declspec(dllimport) __stdcall __stdcall UnDecorateSymbolName(_In_ PCSTR name, _Out_writes_(maxStringLength) PSTR outputString, _In_ DWORD maxStringLength, _In_ DWORD flags)
+fn	UnDecorateSymbolNameW	dll=dbghelp x86=16	DWORD __declspec(dllimport) __stdcall __stdcall UnDecorateSymbolNameW(_In_ PCWSTR name, _Out_writes_(maxStringLength) PWSTR outputString, _In_ DWORD maxStringLength, _In_ DWORD flags)
+fn	StackWalk64	dll=dbghelp x86=36	BOOL __declspec(dllimport) __stdcall StackWalk64(_In_ DWORD MachineType, _In_ HANDLE hProcess, _In_ HANDLE hThread, _Inout_ LPSTACKFRAME64 StackFrame, _Inout_ PVOID ContextRecord, _In_opt_ PREAD_PROCESS_MEMORY_ROUTINE64 ReadMemoryRoutine, _In_opt_ PFUNCTION_TABLE_ACCESS_ROUTINE64 FunctionTableAccessRoutine, _In_opt_ PGET_MODULE_BASE_ROUTINE64 GetModuleBaseRoutine, _In_opt_ PTRANSLATE_ADDRESS_ROUTINE64 TranslateAddress)
+fn	StackWalkEx	dll=dbghelp x86=40	BOOL __declspec(dllimport) __stdcall StackWalkEx(_In_ DWORD MachineType, _In_ HANDLE hProcess, _In_ HANDLE hThread, _Inout_ LPSTACKFRAME_EX StackFrame, _Inout_ PVOID ContextRecord, _In_opt_ PREAD_PROCESS_MEMORY_ROUTINE64 ReadMemoryRoutine, _In_opt_ PFUNCTION_TABLE_ACCESS_ROUTINE64 FunctionTableAccessRoutine, _In_opt_ PGET_MODULE_BASE_ROUTINE64 GetModuleBaseRoutine, _In_opt_ PTRANSLATE_ADDRESS_ROUTINE64 TranslateAddress, _In_ DWORD Flags)
+fn	StackWalk2	dll=dbghelp x86=44	BOOL __declspec(dllimport) __stdcall StackWalk2(_In_ DWORD MachineType, _In_ HANDLE hProcess, _In_ HANDLE hThread, _Inout_ LPSTACKFRAME_EX StackFrame, _Inout_ PVOID ContextRecord, _In_opt_ PREAD_PROCESS_MEMORY_ROUTINE64 ReadMemoryRoutine, _In_opt_ PFUNCTION_TABLE_ACCESS_ROUTINE64 FunctionTableAccessRoutine, _In_opt_ PGET_MODULE_BASE_ROUTINE64 GetModuleBaseRoutine, _In_opt_ PTRANSLATE_ADDRESS_ROUTINE64 TranslateAddress, _In_opt_ PGET_TARGET_ATTRIBUTE_VALUE64 GetTargetAttributeValue, _In_ DWORD Flags)
+fn	ImagehlpApiVersion	dll=dbghelp x86=0	LPAPI_VERSION __declspec(dllimport) __stdcall ImagehlpApiVersion(void)
+fn	ImagehlpApiVersionEx	dll=dbghelp x86=4	LPAPI_VERSION __declspec(dllimport) __stdcall ImagehlpApiVersionEx(_In_ LPAPI_VERSION AppVersion)
+fn	GetTimestampForLoadedLibrary	dll=dbghelp x86=4	DWORD __declspec(dllimport) __stdcall GetTimestampForLoadedLibrary(_In_ HMODULE Module)
+fn	SymSetParentWindow	dll=dbghelp x86=4	BOOL __declspec(dllimport) __stdcall SymSetParentWindow(_In_ HWND hwnd)
+fn	SymGetParentWindow	dll=dbghelp x86=4	BOOL __declspec(dllimport) __stdcall SymGetParentWindow(_Out_ HWND *pHwnd)
+fn	SymSetHomeDirectory	dll=dbghelp x86=8	PCHAR __declspec(dllimport) __stdcall SymSetHomeDirectory(_In_opt_ HANDLE hProcess, _In_opt_ PCSTR dir)
+fn	SymSetHomeDirectoryW	dll=dbghelp x86=8	PWSTR __declspec(dllimport) __stdcall SymSetHomeDirectoryW(_In_opt_ HANDLE hProcess, _In_opt_ PCWSTR dir)
+fn	SymGetHomeDirectory	dll=dbghelp x86=12	PCHAR __declspec(dllimport) __stdcall SymGetHomeDirectory(_In_ DWORD type, _Out_writes_(size) PSTR dir, _In_ size_t size)
+fn	SymGetHomeDirectoryW	dll=dbghelp x86=12	PWSTR __declspec(dllimport) __stdcall SymGetHomeDirectoryW(_In_ DWORD type, _Out_writes_(size) PWSTR dir, _In_ size_t size)
+fn	SymGetOmaps	dll=dbghelp x86=28	BOOL __declspec(dllimport) __stdcall SymGetOmaps(_In_ HANDLE hProcess, _In_ DWORD64 BaseOfDll, _Out_ POMAP *OmapTo, _Out_ PDWORD64 cOmapTo, _Out_ POMAP *OmapFrom, _Out_ PDWORD64 cOmapFrom)
+fn	SymSetOptions	dll=dbghelp x86=4	DWORD __declspec(dllimport) __stdcall SymSetOptions(_In_ DWORD SymOptions)
+fn	SymGetOptions	dll=dbghelp x86=0	DWORD __declspec(dllimport) __stdcall SymGetOptions(void)
+fn	SymCleanup	dll=dbghelp x86=4	BOOL __declspec(dllimport) __stdcall SymCleanup(_In_ HANDLE hProcess)
+fn	SymGetExtendedOption	dll=dbghelp x86=4	BOOL __declspec(dllimport) __stdcall SymGetExtendedOption(_In_ IMAGEHLP_EXTENDED_OPTIONS option)
+fn	SymSetExtendedOption	dll=dbghelp x86=8	BOOL __declspec(dllimport) __stdcall SymSetExtendedOption(_In_ IMAGEHLP_EXTENDED_OPTIONS option, _In_ BOOL value)
+fn	SymMatchString	dll=dbghelp x86=12	BOOL __declspec(dllimport) __stdcall SymMatchString(_In_ PCSTR string, _In_ PCSTR expression, _In_ BOOL fCase)
+fn	SymMatchStringA	dll=dbghelp x86=12	BOOL __declspec(dllimport) __stdcall SymMatchStringA(_In_ PCSTR string, _In_ PCSTR expression, _In_ BOOL fCase)
+fn	SymMatchStringW	dll=dbghelp x86=12	BOOL __declspec(dllimport) __stdcall SymMatchStringW(_In_ PCWSTR string, _In_ PCWSTR expression, _In_ BOOL fCase)
+fn	SymEnumSourceFiles	dll=dbghelp x86=24	BOOL __declspec(dllimport) __stdcall SymEnumSourceFiles(_In_ HANDLE hProcess, _In_ ULONG64 ModBase, _In_opt_ PCSTR Mask, _In_ PSYM_ENUMSOURCEFILES_CALLBACK cbSrcFiles, _In_opt_ PVOID UserContext)
+fn	SymEnumSourceFilesW	dll=dbghelp x86=24	BOOL __declspec(dllimport) __stdcall SymEnumSourceFilesW(_In_ HANDLE hProcess, _In_ ULONG64 ModBase, _In_opt_ PCWSTR Mask, _In_ PSYM_ENUMSOURCEFILES_CALLBACKW cbSrcFiles, _In_opt_ PVOID UserContext)
+fn	SymEnumerateModules64	dll=dbghelp x86=12	BOOL __declspec(dllimport) __stdcall SymEnumerateModules64(_In_ HANDLE hProcess, _In_ PSYM_ENUMMODULES_CALLBACK64 EnumModulesCallback, _In_opt_ PVOID UserContext)
+fn	SymEnumerateModulesW64	dll=dbghelp x86=12	BOOL __declspec(dllimport) __stdcall SymEnumerateModulesW64(_In_ HANDLE hProcess, _In_ PSYM_ENUMMODULES_CALLBACKW64 EnumModulesCallback, _In_opt_ PVOID UserContext)
+fn	EnumerateLoadedModulesEx	dll=dbghelp x86=12	BOOL __declspec(dllimport) __stdcall EnumerateLoadedModulesEx(_In_ HANDLE hProcess, _In_ PENUMLOADED_MODULES_CALLBACK64 EnumLoadedModulesCallback, _In_opt_ PVOID UserContext)
+fn	EnumerateLoadedModulesExW	dll=dbghelp x86=12	BOOL __declspec(dllimport) __stdcall EnumerateLoadedModulesExW(_In_ HANDLE hProcess, _In_ PENUMLOADED_MODULES_CALLBACKW64 EnumLoadedModulesCallback, _In_opt_ PVOID UserContext)
+fn	EnumerateLoadedModules64	dll=dbghelp x86=12	BOOL __declspec(dllimport) __stdcall EnumerateLoadedModules64(_In_ HANDLE hProcess, _In_ PENUMLOADED_MODULES_CALLBACK64 EnumLoadedModulesCallback, _In_opt_ PVOID UserContext)
+fn	EnumerateLoadedModulesW64	dll=dbghelp x86=12	BOOL __declspec(dllimport) __stdcall EnumerateLoadedModulesW64(_In_ HANDLE hProcess, _In_ PENUMLOADED_MODULES_CALLBACKW64 EnumLoadedModulesCallback, _In_opt_ PVOID UserContext)
+fn	SymFunctionTableAccess64	dll=dbghelp x86=12	PVOID __declspec(dllimport) __stdcall SymFunctionTableAccess64(_In_ HANDLE hProcess, _In_ DWORD64 AddrBase)
+fn	SymFunctionTableAccess64AccessRoutines	dll=dbghelp x86=20	PVOID __declspec(dllimport) __stdcall SymFunctionTableAccess64AccessRoutines(_In_ HANDLE hProcess, _In_ DWORD64 AddrBase, _In_opt_ PREAD_PROCESS_MEMORY_ROUTINE64 ReadMemoryRoutine, _In_opt_ PGET_MODULE_BASE_ROUTINE64 GetModuleBaseRoutine)
+fn	SymGetUnwindInfo	dll=dbghelp x86=20	BOOL __declspec(dllimport) __stdcall SymGetUnwindInfo(_In_ HANDLE hProcess, _In_ DWORD64 Address, _Out_writes_bytes_opt_(*Size) PVOID Buffer, _Inout_ PULONG Size)
+fn	SymGetModuleInfo64	dll=dbghelp x86=16	BOOL __declspec(dllimport) __stdcall SymGetModuleInfo64(_In_ HANDLE hProcess, _In_ DWORD64 qwAddr, _Out_ PIMAGEHLP_MODULE64 ModuleInfo)
+fn	SymGetModuleInfoW64	dll=dbghelp x86=16	BOOL __declspec(dllimport) __stdcall SymGetModuleInfoW64(_In_ HANDLE hProcess, _In_ DWORD64 qwAddr, _Out_ PIMAGEHLP_MODULEW64 ModuleInfo)
+fn	SymGetModuleBase64	dll=dbghelp x86=12	DWORD64 __declspec(dllimport) __stdcall SymGetModuleBase64(_In_ HANDLE hProcess, _In_ DWORD64 qwAddr)
+fn	SymEnumLines	dll=dbghelp x86=28	BOOL __declspec(dllimport) __stdcall SymEnumLines(_In_ HANDLE hProcess, _In_ ULONG64 Base, _In_opt_ PCSTR Obj, _In_opt_ PCSTR File, _In_ PSYM_ENUMLINES_CALLBACK EnumLinesCallback, _In_opt_ PVOID UserContext)
+fn	SymEnumLinesW	dll=dbghelp x86=28	BOOL __declspec(dllimport) __stdcall SymEnumLinesW(_In_ HANDLE hProcess, _In_ ULONG64 Base, _In_opt_ PCWSTR Obj, _In_opt_ PCWSTR File, _In_ PSYM_ENUMLINES_CALLBACKW EnumLinesCallback, _In_opt_ PVOID UserContext)
+fn	SymGetLineFromAddr64	dll=dbghelp x86=20	BOOL __declspec(dllimport) __stdcall SymGetLineFromAddr64(_In_ HANDLE hProcess, _In_ DWORD64 qwAddr, _Out_ PDWORD pdwDisplacement, _Out_ PIMAGEHLP_LINE64 Line64)
+fn	SymGetLineFromAddrW64	dll=dbghelp x86=20	BOOL __declspec(dllimport) __stdcall SymGetLineFromAddrW64(_In_ HANDLE hProcess, _In_ DWORD64 dwAddr, _Out_ PDWORD pdwDisplacement, _Out_ PIMAGEHLP_LINEW64 Line)
+fn	SymGetLineFromInlineContext	dll=dbghelp x86=32	BOOL __declspec(dllimport) __stdcall SymGetLineFromInlineContext(_In_ HANDLE hProcess, _In_ DWORD64 qwAddr, _In_ ULONG InlineContext, _In_opt_ DWORD64 qwModuleBaseAddress, _Out_ PDWORD pdwDisplacement, _Out_ PIMAGEHLP_LINE64 Line64)
+fn	SymGetLineFromInlineContextW	dll=dbghelp x86=32	BOOL __declspec(dllimport) __stdcall SymGetLineFromInlineContextW(_In_ HANDLE hProcess, _In_ DWORD64 dwAddr, _In_ ULONG InlineContext, _In_opt_ DWORD64 qwModuleBaseAddress, _Out_ PDWORD pdwDisplacement, _Out_ PIMAGEHLP_LINEW64 Line)
+fn	SymEnumSourceLines	dll=dbghelp x86=36	BOOL __declspec(dllimport) __stdcall SymEnumSourceLines(_In_ HANDLE hProcess, _In_ ULONG64 Base, _In_opt_ PCSTR Obj, _In_opt_ PCSTR File, _In_opt_ DWORD Line, _In_ DWORD Flags, _In_ PSYM_ENUMLINES_CALLBACK EnumLinesCallback, _In_opt_ PVOID UserContext)
+fn	SymEnumSourceLinesW	dll=dbghelp x86=36	BOOL __declspec(dllimport) __stdcall SymEnumSourceLinesW(_In_ HANDLE hProcess, _In_ ULONG64 Base, _In_opt_ PCWSTR Obj, _In_opt_ PCWSTR File, _In_opt_ DWORD Line, _In_ DWORD Flags, _In_ PSYM_ENUMLINES_CALLBACKW EnumLinesCallback, _In_opt_ PVOID UserContext)
+fn	SymAddrIncludeInlineTrace	dll=dbghelp x86=12	DWORD __declspec(dllimport) __stdcall SymAddrIncludeInlineTrace(_In_ HANDLE hProcess, _In_ DWORD64 Address)
+fn	SymCompareInlineTrace	dll=dbghelp x86=40	DWORD __declspec(dllimport) __stdcall SymCompareInlineTrace(_In_ HANDLE hProcess, _In_ DWORD64 Address1, _In_ DWORD InlineContext1, _In_ DWORD64 RetAddress1, _In_ DWORD64 Address2, _In_ DWORD64 RetAddress2)
+fn	SymQueryInlineTrace	dll=dbghelp x86=40	BOOL __declspec(dllimport) __stdcall SymQueryInlineTrace(_In_ HANDLE hProcess, _In_ DWORD64 StartAddress, _In_ DWORD StartContext, _In_ DWORD64 StartRetAddress, _In_ DWORD64 CurAddress, _Out_ LPDWORD CurContext, _Out_ LPDWORD CurFrameIndex)
+fn	SymGetLineFromName64	dll=dbghelp x86=24	BOOL __declspec(dllimport) __stdcall SymGetLineFromName64(_In_ HANDLE hProcess, _In_opt_ PCSTR ModuleName, _In_opt_ PCSTR FileName, _In_ DWORD dwLineNumber, _Out_ PLONG plDisplacement, _Inout_ PIMAGEHLP_LINE64 Line)
+fn	SymGetLineFromNameW64	dll=dbghelp x86=24	BOOL __declspec(dllimport) __stdcall SymGetLineFromNameW64(_In_ HANDLE hProcess, _In_opt_ PCWSTR ModuleName, _In_opt_ PCWSTR FileName, _In_ DWORD dwLineNumber, _Out_ PLONG plDisplacement, _Inout_ PIMAGEHLP_LINEW64 Line)
+fn	SymGetLineNext64	dll=dbghelp x86=8	BOOL __declspec(dllimport) __stdcall SymGetLineNext64(_In_ HANDLE hProcess, _Inout_ PIMAGEHLP_LINE64 Line)
+fn	SymGetLineNextW64	dll=dbghelp x86=8	BOOL __declspec(dllimport) __stdcall SymGetLineNextW64(_In_ HANDLE hProcess, _Inout_ PIMAGEHLP_LINEW64 Line)
+fn	SymGetLinePrev64	dll=dbghelp x86=8	BOOL __declspec(dllimport) __stdcall SymGetLinePrev64(_In_ HANDLE hProcess, _Inout_ PIMAGEHLP_LINE64 Line)
+fn	SymGetLinePrevW64	dll=dbghelp x86=8	BOOL __declspec(dllimport) __stdcall SymGetLinePrevW64(_In_ HANDLE hProcess, _Inout_ PIMAGEHLP_LINEW64 Line)
+fn	SymGetFileLineOffsets64	dll=dbghelp x86=20	ULONG __declspec(dllimport) __stdcall SymGetFileLineOffsets64(_In_ HANDLE hProcess, _In_opt_ PCSTR ModuleName, _In_ PCSTR FileName, _Out_writes_(BufferLines) PDWORD64 Buffer, _In_ ULONG BufferLines)
+fn	SymMatchFileName	dll=dbghelp x86=16	BOOL __declspec(dllimport) __stdcall SymMatchFileName(_In_ PCSTR FileName, _In_ PCSTR Match, PSTR *FileNameStop, PSTR *MatchStop)
+fn	SymMatchFileNameW	dll=dbghelp x86=16	BOOL __declspec(dllimport) __stdcall SymMatchFileNameW(_In_ PCWSTR FileName, _In_ PCWSTR Match, PWSTR *FileNameStop, PWSTR *MatchStop)
+fn	SymGetSourceFile	dll=dbghelp x86=28	BOOL __declspec(dllimport) __stdcall SymGetSourceFile(_In_ HANDLE hProcess, _In_ ULONG64 Base, _In_opt_ PCSTR Params, _In_ PCSTR FileSpec, _Out_writes_(Size) PSTR FilePath, _In_ DWORD Size)
+fn	SymGetSourceFileW	dll=dbghelp x86=28	BOOL __declspec(dllimport) __stdcall SymGetSourceFileW(_In_ HANDLE hProcess, _In_ ULONG64 Base, _In_opt_ PCWSTR Params, _In_ PCWSTR FileSpec, _Out_writes_(Size) PWSTR FilePath, _In_ DWORD Size)
+fn	SymGetSourceFileToken	dll=dbghelp x86=24	BOOL __declspec(dllimport) __stdcall SymGetSourceFileToken(_In_ HANDLE hProcess, _In_ ULONG64 Base, _In_ PCSTR FileSpec, PVOID *Token, _Out_ DWORD *Size)
+fn	SymGetSourceFileTokenByTokenName	dll=dbghelp x86=32	BOOL __declspec(dllimport) __stdcall SymGetSourceFileTokenByTokenName(_In_ HANDLE hProcess, _In_ ULONG64 Base, _In_ PCSTR FileSpec, _In_ PCSTR TokenName, _In_opt_ PCSTR TokenParameters, PVOID *Token, _Out_ DWORD *Size)
+fn	SymGetSourceFileChecksumW	dll=dbghelp x86=32	BOOL __declspec(dllimport) __stdcall SymGetSourceFileChecksumW(_In_ HANDLE hProcess, _In_ ULONG64 Base, _In_ PCWSTR FileSpec, _Out_ DWORD *pCheckSumType, _Out_writes_(checksumSize) BYTE *pChecksum, _In_ DWORD checksumSize, _Out_ DWORD *pActualBytesWritten)
+fn	SymGetSourceFileChecksum	dll=dbghelp x86=32	BOOL __declspec(dllimport) __stdcall SymGetSourceFileChecksum(_In_ HANDLE hProcess, _In_ ULONG64 Base, _In_ PCSTR FileSpec, _Out_ DWORD *pCheckSumType, _Out_writes_(checksumSize) BYTE *pChecksum, _In_ DWORD checksumSize, _Out_ DWORD *pActualBytesWritten)
+fn	SymGetSourceFileTokenW	dll=dbghelp x86=24	BOOL __declspec(dllimport) __stdcall SymGetSourceFileTokenW(_In_ HANDLE hProcess, _In_ ULONG64 Base, _In_ PCWSTR FileSpec, PVOID *Token, _Out_ DWORD *Size)
+fn	SymGetSourceFileTokenByTokenNameW	dll=dbghelp x86=32	BOOL __declspec(dllimport) __stdcall SymGetSourceFileTokenByTokenNameW(_In_ HANDLE hProcess, _In_ ULONG64 Base, _In_ PCWSTR FileSpec, _In_ PCWSTR TokenName, _In_opt_ PCWSTR TokenParameters, PVOID *Token, _Out_ DWORD *Size)
+fn	SymGetSourceFileFromToken	dll=dbghelp x86=20	BOOL __declspec(dllimport) __stdcall SymGetSourceFileFromToken(_In_ HANDLE hProcess, _In_ PVOID Token, _In_opt_ PCSTR Params, _Out_writes_(Size) PSTR FilePath, _In_ DWORD Size)
+fn	SymGetSourceFileFromTokenByTokenName	dll=dbghelp x86=24	BOOL __declspec(dllimport) __stdcall SymGetSourceFileFromTokenByTokenName(_In_ HANDLE hProcess, _In_ PVOID Token, _In_opt_ PCSTR TokenName, _In_opt_ PCSTR Params, _Out_writes_(Size) PSTR FilePath, _In_ DWORD Size)
+fn	SymGetSourceFileFromTokenW	dll=dbghelp x86=20	BOOL __declspec(dllimport) __stdcall SymGetSourceFileFromTokenW(_In_ HANDLE hProcess, _In_ PVOID Token, _In_opt_ PCWSTR Params, _Out_writes_(Size) PWSTR FilePath, _In_ DWORD Size)
+fn	SymGetSourceFileFromTokenByTokenNameW	dll=dbghelp x86=24	BOOL __declspec(dllimport) __stdcall SymGetSourceFileFromTokenByTokenNameW(_In_ HANDLE hProcess, _In_ PVOID Token, _In_opt_ PCWSTR TokenName, _In_opt_ PCWSTR Params, _Out_writes_(Size) PWSTR FilePath, _In_ DWORD Size)
+fn	SymGetSourceVarFromToken	dll=dbghelp x86=24	BOOL __declspec(dllimport) __stdcall SymGetSourceVarFromToken(_In_ HANDLE hProcess, _In_ PVOID Token, _In_opt_ PCSTR Params, _In_ PCSTR VarName, _Out_writes_(Size) PSTR Value, _In_ DWORD Size)
+fn	SymGetSourceVarFromTokenW	dll=dbghelp x86=24	BOOL __declspec(dllimport) __stdcall SymGetSourceVarFromTokenW(_In_ HANDLE hProcess, _In_ PVOID Token, _In_opt_ PCWSTR Params, _In_ PCWSTR VarName, _Out_writes_(Size) PWSTR Value, _In_ DWORD Size)
+fn	SymEnumSourceFileTokens	dll=dbghelp x86=16	BOOL __declspec(dllimport) __stdcall SymEnumSourceFileTokens(_In_ HANDLE hProcess, _In_ ULONG64 Base, _In_ PENUMSOURCEFILETOKENSCALLBACK Callback)
+fn	SymInitialize	dll=dbghelp x86=12	BOOL __declspec(dllimport) __stdcall SymInitialize(_In_ HANDLE hProcess, _In_opt_ PCSTR UserSearchPath, _In_ BOOL fInvadeProcess)
+fn	SymInitializeW	dll=dbghelp x86=12	BOOL __declspec(dllimport) __stdcall SymInitializeW(_In_ HANDLE hProcess, _In_opt_ PCWSTR UserSearchPath, _In_ BOOL fInvadeProcess)
+fn	SymGetSearchPath	dll=dbghelp x86=12	BOOL __declspec(dllimport) __stdcall SymGetSearchPath(_In_ HANDLE hProcess, _Out_writes_(SearchPathLength) PSTR SearchPathA, _In_ DWORD SearchPathLength)
+fn	SymGetSearchPathW	dll=dbghelp x86=12	BOOL __declspec(dllimport) __stdcall SymGetSearchPathW(_In_ HANDLE hProcess, _Out_writes_(SearchPathLength) PWSTR SearchPathA, _In_ DWORD SearchPathLength)
+fn	SymSetSearchPath	dll=dbghelp x86=8	BOOL __declspec(dllimport) __stdcall SymSetSearchPath(_In_ HANDLE hProcess, _In_opt_ PCSTR SearchPathA)
+fn	SymSetSearchPathW	dll=dbghelp x86=8	BOOL __declspec(dllimport) __stdcall SymSetSearchPathW(_In_ HANDLE hProcess, _In_opt_ PCWSTR SearchPathA)
+fn	SymLoadModuleEx	dll=dbghelp x86=36	DWORD64 __declspec(dllimport) __stdcall SymLoadModuleEx(_In_ HANDLE hProcess, _In_opt_ HANDLE hFile, _In_opt_ PCSTR ImageName, _In_opt_ PCSTR ModuleName, _In_ DWORD64 BaseOfDll, _In_ DWORD DllSize, _In_opt_ PMODLOAD_DATA Data, _In_opt_ DWORD Flags)
+fn	SymLoadModuleExW	dll=dbghelp x86=36	DWORD64 __declspec(dllimport) __stdcall SymLoadModuleExW(_In_ HANDLE hProcess, _In_opt_ HANDLE hFile, _In_opt_ PCWSTR ImageName, _In_opt_ PCWSTR ModuleName, _In_ DWORD64 BaseOfDll, _In_ DWORD DllSize, _In_opt_ PMODLOAD_DATA Data, _In_opt_ DWORD Flags)
+fn	SymUnloadModule64	dll=dbghelp x86=12	BOOL __declspec(dllimport) __stdcall SymUnloadModule64(_In_ HANDLE hProcess, _In_ DWORD64 BaseOfDll)
+fn	SymUnDName64	dll=dbghelp x86=12	BOOL __declspec(dllimport) __stdcall SymUnDName64(_In_ PIMAGEHLP_SYMBOL64 sym, _Out_writes_(UnDecNameLength) PSTR UnDecName, _In_ DWORD UnDecNameLength)
+fn	SymRegisterCallback64	dll=dbghelp x86=16	BOOL __declspec(dllimport) __stdcall SymRegisterCallback64(_In_ HANDLE hProcess, _In_ PSYMBOL_REGISTERED_CALLBACK64 CallbackFunction, _In_ ULONG64 UserContext)
+fn	SymRegisterCallbackW64	dll=dbghelp x86=16	BOOL __declspec(dllimport) __stdcall SymRegisterCallbackW64(_In_ HANDLE hProcess, _In_ PSYMBOL_REGISTERED_CALLBACK64 CallbackFunction, _In_ ULONG64 UserContext)
+fn	SymRegisterFunctionEntryCallback64	dll=dbghelp x86=16	BOOL __declspec(dllimport) __stdcall SymRegisterFunctionEntryCallback64(_In_ HANDLE hProcess, _In_ PSYMBOL_FUNCENTRY_CALLBACK64 CallbackFunction, _In_ ULONG64 UserContext)
+fn	SymSetContext	dll=dbghelp x86=12	BOOL __declspec(dllimport) __stdcall SymSetContext(_In_ HANDLE hProcess, _In_ PIMAGEHLP_STACK_FRAME StackFrame, _In_opt_ PIMAGEHLP_CONTEXT Context)
+fn	SymSetScopeFromAddr	dll=dbghelp x86=12	BOOL __declspec(dllimport) __stdcall SymSetScopeFromAddr(_In_ HANDLE hProcess, _In_ ULONG64 Address)
+fn	SymSetScopeFromInlineContext	dll=dbghelp x86=16	BOOL __declspec(dllimport) __stdcall SymSetScopeFromInlineContext(_In_ HANDLE hProcess, _In_ ULONG64 Address, _In_ ULONG InlineContext)
+fn	SymSetScopeFromIndex	dll=dbghelp x86=16	BOOL __declspec(dllimport) __stdcall SymSetScopeFromIndex(_In_ HANDLE hProcess, _In_ ULONG64 BaseOfDll, _In_ DWORD Index)
+fn	SymEnumProcesses	dll=dbghelp x86=8	BOOL __declspec(dllimport) __stdcall SymEnumProcesses(_In_ PSYM_ENUMPROCESSES_CALLBACK EnumProcessesCallback, _In_ PVOID UserContext)
+fn	SymFromAddr	dll=dbghelp x86=20	BOOL __declspec(dllimport) __stdcall SymFromAddr(_In_ HANDLE hProcess, _In_ DWORD64 Address, _Out_opt_ PDWORD64 Displacement, _Inout_ PSYMBOL_INFO Symbol)
+fn	SymFromAddrW	dll=dbghelp x86=20	BOOL __declspec(dllimport) __stdcall SymFromAddrW(_In_ HANDLE hProcess, _In_ DWORD64 Address, _Out_opt_ PDWORD64 Displacement, _Inout_ PSYMBOL_INFOW Symbol)
+fn	SymFromInlineContext	dll=dbghelp x86=24	BOOL __declspec(dllimport) __stdcall SymFromInlineContext(_In_ HANDLE hProcess, _In_ DWORD64 Address, _In_ ULONG InlineContext, _Out_opt_ PDWORD64 Displacement, _Inout_ PSYMBOL_INFO Symbol)
+fn	SymFromInlineContextW	dll=dbghelp x86=24	BOOL __declspec(dllimport) __stdcall SymFromInlineContextW(_In_ HANDLE hProcess, _In_ DWORD64 Address, _In_ ULONG InlineContext, _Out_opt_ PDWORD64 Displacement, _Inout_ PSYMBOL_INFOW Symbol)
+fn	SymFromToken	dll=dbghelp x86=20	BOOL __declspec(dllimport) __stdcall SymFromToken(_In_ HANDLE hProcess, _In_ DWORD64 Base, _In_ DWORD Token, _Inout_ PSYMBOL_INFO Symbol)
+fn	SymFromTokenW	dll=dbghelp x86=20	BOOL __declspec(dllimport) __stdcall SymFromTokenW(_In_ HANDLE hProcess, _In_ DWORD64 Base, _In_ DWORD Token, _Inout_ PSYMBOL_INFOW Symbol)
+fn	SymNext	dll=dbghelp x86=8	BOOL __declspec(dllimport) __stdcall SymNext(_In_ HANDLE hProcess, _Inout_ PSYMBOL_INFO si)
+fn	SymNextW	dll=dbghelp x86=8	BOOL __declspec(dllimport) __stdcall SymNextW(_In_ HANDLE hProcess, _Inout_ PSYMBOL_INFOW siw)
+fn	SymPrev	dll=dbghelp x86=8	BOOL __declspec(dllimport) __stdcall SymPrev(_In_ HANDLE hProcess, _Inout_ PSYMBOL_INFO si)
+fn	SymPrevW	dll=dbghelp x86=8	BOOL __declspec(dllimport) __stdcall SymPrevW(_In_ HANDLE hProcess, _Inout_ PSYMBOL_INFOW siw)
+fn	SymFromName	dll=dbghelp x86=12	BOOL __declspec(dllimport) __stdcall SymFromName(_In_ HANDLE hProcess, _In_ PCSTR Name, _Inout_ PSYMBOL_INFO Symbol)
+fn	SymFromNameW	dll=dbghelp x86=12	BOOL __declspec(dllimport) __stdcall SymFromNameW(_In_ HANDLE hProcess, _In_ PCWSTR Name, _Inout_ PSYMBOL_INFOW Symbol)
+fn	SymEnumSymbols	dll=dbghelp x86=24	BOOL __declspec(dllimport) __stdcall SymEnumSymbols(_In_ HANDLE hProcess, _In_ ULONG64 BaseOfDll, _In_opt_ PCSTR Mask, _In_ PSYM_ENUMERATESYMBOLS_CALLBACK EnumSymbolsCallback, _In_opt_ PVOID UserContext)
+fn	SymEnumSymbolsEx	dll=dbghelp x86=28	BOOL __declspec(dllimport) __stdcall SymEnumSymbolsEx(_In_ HANDLE hProcess, _In_ ULONG64 BaseOfDll, _In_opt_ PCSTR Mask, _In_ PSYM_ENUMERATESYMBOLS_CALLBACK EnumSymbolsCallback, _In_opt_ PVOID UserContext, _In_ DWORD Options)
+fn	SymEnumSymbolsW	dll=dbghelp x86=24	BOOL __declspec(dllimport) __stdcall SymEnumSymbolsW(_In_ HANDLE hProcess, _In_ ULONG64 BaseOfDll, _In_opt_ PCWSTR Mask, _In_ PSYM_ENUMERATESYMBOLS_CALLBACKW EnumSymbolsCallback, _In_opt_ PVOID UserContext)
+fn	SymEnumSymbolsExW	dll=dbghelp x86=28	BOOL __declspec(dllimport) __stdcall SymEnumSymbolsExW(_In_ HANDLE hProcess, _In_ ULONG64 BaseOfDll, _In_opt_ PCWSTR Mask, _In_ PSYM_ENUMERATESYMBOLS_CALLBACKW EnumSymbolsCallback, _In_opt_ PVOID UserContext, _In_ DWORD Options)
+fn	SymEnumSymbolsForAddr	dll=dbghelp x86=20	BOOL __declspec(dllimport) __stdcall SymEnumSymbolsForAddr(_In_ HANDLE hProcess, _In_ DWORD64 Address, _In_ PSYM_ENUMERATESYMBOLS_CALLBACK EnumSymbolsCallback, _In_opt_ PVOID UserContext)
+fn	SymEnumSymbolsForAddrW	dll=dbghelp x86=20	BOOL __declspec(dllimport) __stdcall SymEnumSymbolsForAddrW(_In_ HANDLE hProcess, _In_ DWORD64 Address, _In_ PSYM_ENUMERATESYMBOLS_CALLBACKW EnumSymbolsCallback, _In_opt_ PVOID UserContext)
+fn	SymSearch	dll=dbghelp x86=44	BOOL __declspec(dllimport) __stdcall SymSearch(_In_ HANDLE hProcess, _In_ ULONG64 BaseOfDll, _In_opt_ DWORD Index, _In_opt_ DWORD SymTag, _In_opt_ PCSTR Mask, _In_opt_ DWORD64 Address, _In_ PSYM_ENUMERATESYMBOLS_CALLBACK EnumSymbolsCallback, _In_opt_ PVOID UserContext, _In_ DWORD Options)
+fn	SymSearchW	dll=dbghelp x86=44	BOOL __declspec(dllimport) __stdcall SymSearchW(_In_ HANDLE hProcess, _In_ ULONG64 BaseOfDll, _In_opt_ DWORD Index, _In_opt_ DWORD SymTag, _In_opt_ PCWSTR Mask, _In_opt_ DWORD64 Address, _In_ PSYM_ENUMERATESYMBOLS_CALLBACKW EnumSymbolsCallback, _In_opt_ PVOID UserContext, _In_ DWORD Options)
+fn	SymGetScope	dll=dbghelp x86=20	BOOL __declspec(dllimport) __stdcall SymGetScope(_In_ HANDLE hProcess, _In_ ULONG64 BaseOfDll, _In_ DWORD Index, _Inout_ PSYMBOL_INFO Symbol)
+fn	SymGetScopeW	dll=dbghelp x86=20	BOOL __declspec(dllimport) __stdcall SymGetScopeW(_In_ HANDLE hProcess, _In_ ULONG64 BaseOfDll, _In_ DWORD Index, _Inout_ PSYMBOL_INFOW Symbol)
+fn	SymFromIndex	dll=dbghelp x86=20	BOOL __declspec(dllimport) __stdcall SymFromIndex(_In_ HANDLE hProcess, _In_ ULONG64 BaseOfDll, _In_ DWORD Index, _Inout_ PSYMBOL_INFO Symbol)
+fn	SymFromIndexW	dll=dbghelp x86=20	BOOL __declspec(dllimport) __stdcall SymFromIndexW(_In_ HANDLE hProcess, _In_ ULONG64 BaseOfDll, _In_ DWORD Index, _Inout_ PSYMBOL_INFOW Symbol)
+fn	SymGetTypeInfo	dll=dbghelp x86=24	BOOL __declspec(dllimport) __stdcall SymGetTypeInfo(_In_ HANDLE hProcess, _In_ DWORD64 ModBase, _In_ ULONG TypeId, _In_ IMAGEHLP_SYMBOL_TYPE_INFO GetType, _Out_ PVOID pInfo)
+fn	SymGetTypeInfoEx	dll=dbghelp x86=16	BOOL __declspec(dllimport) __stdcall SymGetTypeInfoEx(_In_ HANDLE hProcess, _In_ DWORD64 ModBase, _Inout_ PIMAGEHLP_GET_TYPE_INFO_PARAMS Params)
+fn	SymEnumTypes	dll=dbghelp x86=20	BOOL __declspec(dllimport) __stdcall SymEnumTypes(_In_ HANDLE hProcess, _In_ ULONG64 BaseOfDll, _In_ PSYM_ENUMERATESYMBOLS_CALLBACK EnumSymbolsCallback, _In_opt_ PVOID UserContext)
+fn	SymEnumTypesW	dll=dbghelp x86=20	BOOL __declspec(dllimport) __stdcall SymEnumTypesW(_In_ HANDLE hProcess, _In_ ULONG64 BaseOfDll, _In_ PSYM_ENUMERATESYMBOLS_CALLBACKW EnumSymbolsCallback, _In_opt_ PVOID UserContext)
+fn	SymEnumTypesByName	dll=dbghelp x86=24	BOOL __declspec(dllimport) __stdcall SymEnumTypesByName(_In_ HANDLE hProcess, _In_ ULONG64 BaseOfDll, _In_opt_ PCSTR mask, _In_ PSYM_ENUMERATESYMBOLS_CALLBACK EnumSymbolsCallback, _In_opt_ PVOID UserContext)
+fn	SymEnumTypesByNameW	dll=dbghelp x86=24	BOOL __declspec(dllimport) __stdcall SymEnumTypesByNameW(_In_ HANDLE hProcess, _In_ ULONG64 BaseOfDll, _In_opt_ PCWSTR mask, _In_ PSYM_ENUMERATESYMBOLS_CALLBACKW EnumSymbolsCallback, _In_opt_ PVOID UserContext)
+fn	SymGetTypeFromName	dll=dbghelp x86=20	BOOL __declspec(dllimport) __stdcall SymGetTypeFromName(_In_ HANDLE hProcess, _In_ ULONG64 BaseOfDll, _In_ PCSTR Name, _Inout_ PSYMBOL_INFO Symbol)
+fn	SymGetTypeFromNameW	dll=dbghelp x86=20	BOOL __declspec(dllimport) __stdcall SymGetTypeFromNameW(_In_ HANDLE hProcess, _In_ ULONG64 BaseOfDll, _In_ PCWSTR Name, _Inout_ PSYMBOL_INFOW Symbol)
+fn	SymAddSymbol	dll=dbghelp x86=32	BOOL __declspec(dllimport) __stdcall SymAddSymbol(_In_ HANDLE hProcess, _In_ ULONG64 BaseOfDll, _In_ PCSTR Name, _In_ DWORD64 Address, _In_ DWORD Size, _In_ DWORD Flags)
+fn	SymAddSymbolW	dll=dbghelp x86=32	BOOL __declspec(dllimport) __stdcall SymAddSymbolW(_In_ HANDLE hProcess, _In_ ULONG64 BaseOfDll, _In_ PCWSTR Name, _In_ DWORD64 Address, _In_ DWORD Size, _In_ DWORD Flags)
+fn	SymDeleteSymbol	dll=dbghelp x86=28	BOOL __declspec(dllimport) __stdcall SymDeleteSymbol(_In_ HANDLE hProcess, _In_ ULONG64 BaseOfDll, _In_opt_ PCSTR Name, _In_ DWORD64 Address, _In_ DWORD Flags)
+fn	SymDeleteSymbolW	dll=dbghelp x86=28	BOOL __declspec(dllimport) __stdcall SymDeleteSymbolW(_In_ HANDLE hProcess, _In_ ULONG64 BaseOfDll, _In_opt_ PCWSTR Name, _In_ DWORD64 Address, _In_ DWORD Flags)
+fn	SymRefreshModuleList	dll=dbghelp x86=4	BOOL __declspec(dllimport) __stdcall SymRefreshModuleList(_In_ HANDLE hProcess)
+fn	SymAddSourceStream	dll=dbghelp x86=24	BOOL __declspec(dllimport) __stdcall SymAddSourceStream(_In_ HANDLE hProcess, _In_ ULONG64 Base, _In_opt_ PCSTR StreamFile, _In_reads_bytes_opt_(Size) PBYTE Buffer, _In_ size_t Size)
+fn	SymAddSourceStreamA	dll=dbghelp x86=24	BOOL __declspec(dllimport) __stdcall SymAddSourceStreamA(_In_ HANDLE hProcess, _In_ ULONG64 Base, _In_opt_ PCSTR StreamFile, _In_reads_bytes_opt_(Size) PBYTE Buffer, _In_ size_t Size)
+fn	SymAddSourceStreamW	dll=dbghelp x86=24	BOOL __declspec(dllimport) __stdcall SymAddSourceStreamW(_In_ HANDLE hProcess, _In_ ULONG64 Base, _In_opt_ PCWSTR FileSpec, _In_reads_bytes_opt_(Size) PBYTE Buffer, _In_ size_t Size)
+fn	SymSrvIsStoreW	dll=dbghelp x86=8	BOOL __declspec(dllimport) __stdcall SymSrvIsStoreW(_In_opt_ HANDLE hProcess, _In_ PCWSTR path)
+fn	SymSrvIsStore	dll=dbghelp x86=8	BOOL __declspec(dllimport) __stdcall SymSrvIsStore(_In_opt_ HANDLE hProcess, _In_ PCSTR path)
+fn	SymSrvDeltaName	dll=dbghelp x86=20	PCSTR __declspec(dllimport) __stdcall SymSrvDeltaName(_In_ HANDLE hProcess, _In_opt_ PCSTR SymPath, _In_ PCSTR Type, _In_ PCSTR File1, _In_ PCSTR File2)
+fn	SymSrvDeltaNameW	dll=dbghelp x86=20	PCWSTR __declspec(dllimport) __stdcall SymSrvDeltaNameW(_In_ HANDLE hProcess, _In_opt_ PCWSTR SymPath, _In_ PCWSTR Type, _In_ PCWSTR File1, _In_ PCWSTR File2)
+fn	SymSrvGetSupplement	dll=dbghelp x86=16	PCSTR __declspec(dllimport) __stdcall SymSrvGetSupplement(_In_ HANDLE hProcess, _In_opt_ PCSTR SymPath, _In_ PCSTR Node, _In_ PCSTR File)
+fn	SymSrvGetSupplementW	dll=dbghelp x86=16	PCWSTR __declspec(dllimport) __stdcall SymSrvGetSupplementW(_In_ HANDLE hProcess, _In_opt_ PCWSTR SymPath, _In_ PCWSTR Node, _In_ PCWSTR File)
+fn	SymSrvGetFileIndexes	dll=dbghelp x86=20	BOOL __declspec(dllimport) __stdcall SymSrvGetFileIndexes(_In_ PCSTR File, _Out_ GUID *Id, _Out_ PDWORD Val1, _Out_opt_ PDWORD Val2, _In_ DWORD Flags)
+fn	SymSrvGetFileIndexesW	dll=dbghelp x86=20	BOOL __declspec(dllimport) __stdcall SymSrvGetFileIndexesW(_In_ PCWSTR File, _Out_ GUID *Id, _Out_ PDWORD Val1, _Out_opt_ PDWORD Val2, _In_ DWORD Flags)
+fn	SymSrvGetFileIndexStringW	dll=dbghelp x86=24	BOOL __declspec(dllimport) __stdcall SymSrvGetFileIndexStringW(_In_ HANDLE hProcess, _In_opt_ PCWSTR SrvPath, _In_ PCWSTR File, _Out_writes_(Size) PWSTR Index, _In_ size_t Size, _In_ DWORD Flags)
+fn	SymSrvGetFileIndexString	dll=dbghelp x86=24	BOOL __declspec(dllimport) __stdcall SymSrvGetFileIndexString(_In_ HANDLE hProcess, _In_opt_ PCSTR SrvPath, _In_ PCSTR File, _Out_writes_(Size) PSTR Index, _In_ size_t Size, _In_ DWORD Flags)
+fn	SymSrvGetFileIndexInfo	dll=dbghelp x86=12	BOOL __declspec(dllimport) __stdcall SymSrvGetFileIndexInfo(_In_ PCSTR File, _Out_ PSYMSRV_INDEX_INFO Info, _In_ DWORD Flags)
+fn	SymSrvGetFileIndexInfoW	dll=dbghelp x86=12	BOOL __declspec(dllimport) __stdcall SymSrvGetFileIndexInfoW(_In_ PCWSTR File, _Out_ PSYMSRV_INDEX_INFOW Info, _In_ DWORD Flags)
+fn	SymSrvStoreSupplement	dll=dbghelp x86=20	PCSTR __declspec(dllimport) __stdcall SymSrvStoreSupplement(_In_ HANDLE hProcess, _In_opt_ PCSTR SrvPath, _In_ PCSTR Node, _In_ PCSTR File, _In_ DWORD Flags)
+fn	SymSrvStoreSupplementW	dll=dbghelp x86=20	PCWSTR __declspec(dllimport) __stdcall SymSrvStoreSupplementW(_In_ HANDLE hProcess, _In_opt_ PCWSTR SymPath, _In_ PCWSTR Node, _In_ PCWSTR File, _In_ DWORD Flags)
+fn	SymSrvStoreFile	dll=dbghelp x86=16	PCSTR __declspec(dllimport) __stdcall SymSrvStoreFile(_In_ HANDLE hProcess, _In_opt_ PCSTR SrvPath, _In_ PCSTR File, _In_ DWORD Flags)
+fn	SymSrvStoreFileW	dll=dbghelp x86=16	PCWSTR __declspec(dllimport) __stdcall SymSrvStoreFileW(_In_ HANDLE hProcess, _In_opt_ PCWSTR SrvPath, _In_ PCWSTR File, _In_ DWORD Flags)
+fn	SymGetSymbolFile	dll=dbghelp x86=32	BOOL __declspec(dllimport) __stdcall SymGetSymbolFile(_In_opt_ HANDLE hProcess, _In_opt_ PCSTR SymPath, _In_ PCSTR ImageFile, _In_ DWORD Type, _Out_writes_(cSymbolFile) PSTR SymbolFile, _In_ size_t cSymbolFile, _Out_writes_(cDbgFile) PSTR DbgFile, _In_ size_t cDbgFile)
+fn	SymGetSymbolFileW	dll=dbghelp x86=32	BOOL __declspec(dllimport) __stdcall SymGetSymbolFileW(_In_opt_ HANDLE hProcess, _In_opt_ PCWSTR SymPath, _In_ PCWSTR ImageFile, _In_ DWORD Type, _Out_writes_(cSymbolFile) PWSTR SymbolFile, _In_ size_t cSymbolFile, _Out_writes_(cDbgFile) PWSTR DbgFile, _In_ size_t cDbgFile)
+fn	DbgHelpCreateUserDump	dll=dbghelp x86=12	BOOL __stdcall DbgHelpCreateUserDump(_In_opt_ LPCSTR FileName, _In_ PDBGHELP_CREATE_USER_DUMP_CALLBACK Callback, _In_opt_ PVOID UserData)
+fn	DbgHelpCreateUserDumpW	dll=dbghelp x86=12	BOOL __stdcall DbgHelpCreateUserDumpW(_In_opt_ LPCWSTR FileName, _In_ PDBGHELP_CREATE_USER_DUMP_CALLBACK Callback, _In_opt_ PVOID UserData)
+fn	SymGetSymFromAddr64	dll=dbghelp x86=20	BOOL __declspec(dllimport) __stdcall SymGetSymFromAddr64(_In_ HANDLE hProcess, _In_ DWORD64 qwAddr, _Out_opt_ PDWORD64 pdwDisplacement, _Inout_ PIMAGEHLP_SYMBOL64 Symbol)
+fn	SymGetSymFromName64	dll=dbghelp x86=12	BOOL __declspec(dllimport) __stdcall SymGetSymFromName64(_In_ HANDLE hProcess, _In_ PCSTR Name, _Inout_ PIMAGEHLP_SYMBOL64 Symbol)
+fn	FindFileInPath	dll=dbghelp x86=32	__declspec(deprecated) BOOL __declspec(dllimport) __stdcall FindFileInPath(_In_ HANDLE hprocess, _In_ PCSTR SearchPathA, _In_ PCSTR FileName, _In_ PVOID id, _In_ DWORD two, _In_ DWORD three, _In_ DWORD flags, _Out_writes_(260 + 1) PSTR FilePath)
+fn	FindFileInSearchPath	dll=dbghelp x86=28	__declspec(deprecated) BOOL __declspec(dllimport) __stdcall FindFileInSearchPath(_In_ HANDLE hprocess, _In_ PCSTR SearchPathA, _In_ PCSTR FileName, _In_ DWORD one, _In_ DWORD two, _In_ DWORD three, _Out_writes_(260 + 1) PSTR FilePath)
+fn	SymEnumSym	dll=dbghelp x86=20	__declspec(deprecated) BOOL __declspec(dllimport) __stdcall SymEnumSym(_In_ HANDLE hProcess, _In_ ULONG64 BaseOfDll, _In_ PSYM_ENUMERATESYMBOLS_CALLBACK EnumSymbolsCallback, _In_opt_ PVOID UserContext)
+fn	SymEnumerateSymbols64	dll=dbghelp x86=20	__declspec(deprecated) BOOL __declspec(dllimport) __stdcall SymEnumerateSymbols64(_In_ HANDLE hProcess, _In_ ULONG64 BaseOfDll, _In_ PSYM_ENUMSYMBOLS_CALLBACK64 EnumSymbolsCallback, _In_opt_ PVOID UserContext)
+fn	SymEnumerateSymbolsW64	dll=dbghelp x86=20	__declspec(deprecated) BOOL __declspec(dllimport) __stdcall SymEnumerateSymbolsW64(_In_ HANDLE hProcess, _In_ ULONG64 BaseOfDll, _In_ PSYM_ENUMSYMBOLS_CALLBACK64W EnumSymbolsCallback, _In_opt_ PVOID UserContext)
+fn	SymLoadModule64	dll=dbghelp x86=28	DWORD64 __declspec(dllimport) __stdcall SymLoadModule64(_In_ HANDLE hProcess, _In_opt_ HANDLE hFile, _In_opt_ PCSTR ImageName, _In_opt_ PCSTR ModuleName, _In_ DWORD64 BaseOfDll, _In_ DWORD SizeOfDll)
+fn	SymGetSymNext64	dll=dbghelp x86=8	BOOL __declspec(dllimport) __stdcall SymGetSymNext64(_In_ HANDLE hProcess, _Inout_ PIMAGEHLP_SYMBOL64 Symbol)
+fn	SymGetSymPrev64	dll=dbghelp x86=8	BOOL __declspec(dllimport) __stdcall SymGetSymPrev64(_In_ HANDLE hProcess, _Inout_ PIMAGEHLP_SYMBOL64 Symbol)
+fn	SetCheckUserInterruptShared	dll=dbghelp x86=4	void __declspec(dllimport) __stdcall SetCheckUserInterruptShared(_In_ LPCALL_BACK_USER_INTERRUPT_ROUTINE lpStartAddress)
+fn	GetSymLoadError	dll=dbghelp x86=0	DWORD __declspec(dllimport) __stdcall GetSymLoadError(void)
+fn	SetSymLoadError	dll=dbghelp x86=4	void __declspec(dllimport) __stdcall SetSymLoadError(_In_ DWORD error)
+fn	ReportSymbolLoadSummary	dll=dbghelp x86=12	BOOL __declspec(dllimport) __stdcall ReportSymbolLoadSummary(_In_ HANDLE hProcess, _In_opt_ PCWSTR pLoadModule, _In_ PDBGHELP_DATA_REPORT_STRUCT pSymbolData)
+fn	RemoveInvalidModuleList	dll=dbghelp x86=4	void __declspec(dllimport) __stdcall RemoveInvalidModuleList(_In_ HANDLE hProcess)
+fn	RangeMapCreate	dll=dbghelp x86=0	PVOID __declspec(dllimport) __stdcall RangeMapCreate(void)
+fn	RangeMapFree	dll=dbghelp x86=4	void __declspec(dllimport) __stdcall RangeMapFree(_In_opt_ PVOID RmapHandle)
+fn	RangeMapAddPeImageSections	dll=dbghelp x86=36	BOOL __declspec(dllimport) __stdcall RangeMapAddPeImageSections(_In_ PVOID RmapHandle, _In_opt_ PCWSTR ImageName, _In_reads_bytes_(MappingBytes) PVOID MappedImage, _In_ DWORD MappingBytes, _In_ DWORD64 ImageBase, _In_ DWORD64 UserTag, _In_ DWORD MappingFlags)
+fn	RangeMapRemove	dll=dbghelp x86=12	BOOL __declspec(dllimport) __stdcall RangeMapRemove(_In_ PVOID RmapHandle, _In_ DWORD64 UserTag)
+fn	RangeMapRead	dll=dbghelp x86=28	BOOL __declspec(dllimport) __stdcall RangeMapRead(_In_ PVOID RmapHandle, _In_ DWORD64 Offset, _Out_writes_bytes_to_(RequestBytes, *DoneBytes) PVOID Buffer, _In_ DWORD RequestBytes, _In_ DWORD Flags, _Out_opt_ PDWORD DoneBytes)
+fn	RangeMapWrite	dll=dbghelp x86=28	BOOL __declspec(dllimport) __stdcall RangeMapWrite(_In_ PVOID RmapHandle, _In_ DWORD64 Offset, _In_reads_bytes_(RequestBytes) PVOID Buffer, _In_ DWORD RequestBytes, _In_ DWORD Flags, _Out_opt_ PDWORD DoneBytes)
+type	LOADED_IMAGE,PLOADED_IMAGE	x86=differs pack=8	typedef struct _LOADED_IMAGE { PSTR ModuleName; HANDLE hFile; PUCHAR MappedAddress; PIMAGE_NT_HEADERS64 FileHeader; PIMAGE_SECTION_HEADER LastRvaSection; ULONG NumberOfSections; PIMAGE_SECTION_HEADER Sections; ULONG Characteristics; BOOLEAN fSystemImage; BOOLEAN fDOSImage; BOOLEAN fReadOnly; UCHAR Version; LIST_ENTRY Links; ULONG SizeOfImage; } LOADED_IMAGE, *PLOADED_IMAGE
+type	IMAGEHLP_STATUS_REASON		typedef enum _IMAGEHLP_STATUS_REASON { BindOutOfMemory, BindRvaToVaFailed, BindNoRoomInImage, BindImportModuleFailed, BindImportProcedureFailed, BindImportModule, BindImportProcedure, BindForwarder, BindForwarderNOT, BindImageModified, BindExpandFileHeaders, BindImageComplete, BindMismatchedSymbols, BindSymbolsNotUpdated, BindImportProcedure32, BindImportProcedure64, BindForwarder32, BindForwarder64, BindForwarderNOT32, BindForwarderNOT64 } IMAGEHLP_STATUS_REASON
+type	PIMAGEHLP_STATUS_ROUTINE		typedef BOOL(__stdcall *PIMAGEHLP_STATUS_ROUTINE)(_In_ IMAGEHLP_STATUS_REASON Reason, _In_ PCSTR ImageName, _In_ PCSTR DllName, _In_ ULONG_PTR Va, _In_ ULONG_PTR Parameter)
+type	DIGEST_HANDLE		typedef PVOID DIGEST_HANDLE
+type	DIGEST_FUNCTION		typedef BOOL(__stdcall *DIGEST_FUNCTION)(DIGEST_HANDLE refdata, PBYTE pData, DWORD dwLength)
+type	PFIND_DEBUG_FILE_CALLBACK		typedef BOOL(__stdcall *PFIND_DEBUG_FILE_CALLBACK)(_In_ HANDLE FileHandle, _In_ PCSTR FileName, _In_ PVOID CallerData)
+type	PFIND_DEBUG_FILE_CALLBACKW		typedef BOOL(__stdcall *PFIND_DEBUG_FILE_CALLBACKW)(_In_ HANDLE FileHandle, _In_ PCWSTR FileName, _In_ PVOID CallerData)
+type	PFINDFILEINPATHCALLBACK		typedef BOOL(__stdcall *PFINDFILEINPATHCALLBACK)(_In_ PCSTR filename, _In_ PVOID context)
+type	PFINDFILEINPATHCALLBACKW		typedef BOOL(__stdcall *PFINDFILEINPATHCALLBACKW)(_In_ PCWSTR filename, _In_ PVOID context)
+type	PFIND_EXE_FILE_CALLBACK		typedef BOOL(__stdcall *PFIND_EXE_FILE_CALLBACK)(_In_ HANDLE FileHandle, _In_ PCSTR FileName, _In_opt_ PVOID CallerData)
+type	PFIND_EXE_FILE_CALLBACKW		typedef BOOL(__stdcall *PFIND_EXE_FILE_CALLBACKW)(_In_ HANDLE FileHandle, _In_ PCWSTR FileName, _In_opt_ PVOID CallerData)
+type	PENUMDIRTREE_CALLBACK		typedef BOOL(__stdcall *PENUMDIRTREE_CALLBACK)(_In_ PCSTR FilePath, _In_opt_ PVOID CallerData)
+type	PENUMDIRTREE_CALLBACKW		typedef BOOL(__stdcall *PENUMDIRTREE_CALLBACKW)(_In_ PCWSTR FilePath, _In_opt_ PVOID CallerData)
+type	MODLOAD_DATA,PMODLOAD_DATA	pack=8	typedef struct _MODLOAD_DATA { DWORD ssize; DWORD ssig; PVOID data; DWORD size; DWORD flags; } MODLOAD_DATA, *PMODLOAD_DATA
+type	ADDRESS_MODE		typedef enum { AddrMode1616, AddrMode1632, AddrModeReal, AddrModeFlat } ADDRESS_MODE
+type	ADDRESS64,LPADDRESS64	pack=8	typedef struct _tagADDRESS64 { DWORD64 Offset; WORD Segment; ADDRESS_MODE Mode; } ADDRESS64, *LPADDRESS64
+type	KDHELP64,PKDHELP64	pack=8	typedef struct _KDHELP64 { DWORD64 Thread; DWORD ThCallbackStack; DWORD ThCallbackBStore; DWORD NextCallback; DWORD FramePointer; DWORD64 KiCallUserMode; DWORD64 KeUserCallbackDispatcher; DWORD64 SystemRangeStart; DWORD64 KiUserExceptionDispatcher; DWORD64 StackBase; DWORD64 StackLimit; DWORD BuildVersion; DWORD RetpolineStubFunctionTableSize; DWORD64 RetpolineStubFunctionTable; DWORD RetpolineStubOffset; DWORD RetpolineStubSize; DWORD64 Reserved0[2]; } KDHELP64, *PKDHELP64
+type	STACKFRAME64,LPSTACKFRAME64	pack=8	typedef struct _tagSTACKFRAME64 { ADDRESS64 AddrPC; ADDRESS64 AddrReturn; ADDRESS64 AddrFrame; ADDRESS64 AddrStack; ADDRESS64 AddrBStore; PVOID FuncTableEntry; DWORD64 Params[4]; BOOL Far; BOOL Virtual; DWORD64 Reserved[3]; KDHELP64 KdHelp; } STACKFRAME64, *LPSTACKFRAME64
+type	STACKFRAME_EX,LPSTACKFRAME_EX	pack=8	typedef struct _tagSTACKFRAME_EX { ADDRESS64 AddrPC; ADDRESS64 AddrReturn; ADDRESS64 AddrFrame; ADDRESS64 AddrStack; ADDRESS64 AddrBStore; PVOID FuncTableEntry; DWORD64 Params[4]; BOOL Far; BOOL Virtual; DWORD64 Reserved[3]; KDHELP64 KdHelp; DWORD StackFrameSize; DWORD InlineFrameContext; } STACKFRAME_EX, *LPSTACKFRAME_EX
+type	PREAD_PROCESS_MEMORY_ROUTINE64		typedef BOOL(__stdcall *PREAD_PROCESS_MEMORY_ROUTINE64)(_In_ HANDLE hProcess, _In_ DWORD64 qwBaseAddress, _Out_writes_bytes_(nSize) PVOID lpBuffer, _In_ DWORD nSize, _Out_ LPDWORD lpNumberOfBytesRead)
+type	PFUNCTION_TABLE_ACCESS_ROUTINE64		typedef PVOID(__stdcall *PFUNCTION_TABLE_ACCESS_ROUTINE64)(_In_ HANDLE ahProcess, _In_ DWORD64 AddrBase)
+type	PGET_MODULE_BASE_ROUTINE64		typedef DWORD64(__stdcall *PGET_MODULE_BASE_ROUTINE64)(_In_ HANDLE hProcess, _In_ DWORD64 Address)
+type	PTRANSLATE_ADDRESS_ROUTINE64		typedef DWORD64(__stdcall *PTRANSLATE_ADDRESS_ROUTINE64)(_In_ HANDLE hProcess, _In_ HANDLE hThread, _In_ LPADDRESS64 lpaddr)
+type	PGET_TARGET_ATTRIBUTE_VALUE64		typedef BOOL(__stdcall *PGET_TARGET_ATTRIBUTE_VALUE64)(_In_ HANDLE hProcess, _In_ DWORD Attribute, _In_ DWORD64 AttributeData, _Out_ DWORD64 *AttributeValue)
+type	API_VERSION,LPAPI_VERSION	pack=8	typedef struct API_VERSION { USHORT MajorVersion; USHORT MinorVersion; USHORT Revision; USHORT Reserved; } API_VERSION, *LPAPI_VERSION
+type	PSYM_ENUMMODULES_CALLBACK64		typedef BOOL(__stdcall *PSYM_ENUMMODULES_CALLBACK64)(_In_ PCSTR ModuleName, _In_ DWORD64 BaseOfDll, _In_opt_ PVOID UserContext)
+type	PSYM_ENUMMODULES_CALLBACKW64		typedef BOOL(__stdcall *PSYM_ENUMMODULES_CALLBACKW64)(_In_ PCWSTR ModuleName, _In_ DWORD64 BaseOfDll, _In_opt_ PVOID UserContext)
+type	PENUMLOADED_MODULES_CALLBACK64		typedef BOOL(__stdcall *PENUMLOADED_MODULES_CALLBACK64)(_In_ PCSTR ModuleName, _In_ DWORD64 ModuleBase, _In_ ULONG ModuleSize, _In_opt_ PVOID UserContext)
+type	PENUMLOADED_MODULES_CALLBACKW64		typedef BOOL(__stdcall *PENUMLOADED_MODULES_CALLBACKW64)(_In_ PCWSTR ModuleName, _In_ DWORD64 ModuleBase, _In_ ULONG ModuleSize, _In_opt_ PVOID UserContext)
+type	PSYM_ENUMSYMBOLS_CALLBACK64		typedef BOOL(__stdcall *PSYM_ENUMSYMBOLS_CALLBACK64)(_In_ PCSTR SymbolName, _In_ DWORD64 SymbolAddress, _In_ ULONG SymbolSize, _In_opt_ PVOID UserContext)
+type	PSYM_ENUMSYMBOLS_CALLBACK64W		typedef BOOL(__stdcall *PSYM_ENUMSYMBOLS_CALLBACK64W)(_In_ PCWSTR SymbolName, _In_ DWORD64 SymbolAddress, _In_ ULONG SymbolSize, _In_opt_ PVOID UserContext)
+type	PSYMBOL_REGISTERED_CALLBACK64		typedef BOOL(__stdcall *PSYMBOL_REGISTERED_CALLBACK64)(_In_ HANDLE hProcess, _In_ ULONG ActionCode, _In_opt_ ULONG64 CallbackData, _In_opt_ ULONG64 UserContext)
+type	PSYMBOL_FUNCENTRY_CALLBACK64		typedef PVOID(__stdcall *PSYMBOL_FUNCENTRY_CALLBACK64)(_In_ HANDLE hProcess, _In_ ULONG64 AddrBase, _In_ ULONG64 UserContext)
+type	SYM_TYPE		typedef enum { SymNone = 0, SymCoff, SymCv, SymPdb, SymExport, SymDeferred, SymSym, SymDia, SymVirtual, NumSymTypes } SYM_TYPE
+type	IMAGEHLP_SYMBOL64,PIMAGEHLP_SYMBOL64	pack=8	typedef struct _IMAGEHLP_SYMBOL64 { DWORD SizeOfStruct; DWORD64 Address; DWORD Size; DWORD Flags; DWORD MaxNameLength; CHAR Name[1]; } IMAGEHLP_SYMBOL64, *PIMAGEHLP_SYMBOL64
+type	IMAGEHLP_MODULE64,PIMAGEHLP_MODULE64	pack=8	typedef struct _IMAGEHLP_MODULE64 { DWORD SizeOfStruct; DWORD64 BaseOfImage; DWORD ImageSize; DWORD TimeDateStamp; DWORD CheckSum; DWORD NumSyms; SYM_TYPE SymType; CHAR ModuleName[32]; CHAR ImageName[256]; CHAR LoadedImageName[256]; CHAR LoadedPdbName[256]; DWORD CVSig; CHAR CVData[260 *3]; DWORD PdbSig; GUID PdbSig70; DWORD PdbAge; BOOL PdbUnmatched; BOOL DbgUnmatched; BOOL LineNumbers; BOOL GlobalSymbols; BOOL TypeInfo; BOOL SourceIndexed; BOOL Publics; DWORD MachineType; DWORD Reserved; } IMAGEHLP_MODULE64, *PIMAGEHLP_MODULE64
+type	IMAGEHLP_MODULEW64,PIMAGEHLP_MODULEW64	pack=8	typedef struct _IMAGEHLP_MODULEW64 { DWORD SizeOfStruct; DWORD64 BaseOfImage; DWORD ImageSize; DWORD TimeDateStamp; DWORD CheckSum; DWORD NumSyms; SYM_TYPE SymType; WCHAR ModuleName[32]; WCHAR ImageName[256]; WCHAR LoadedImageName[256]; WCHAR LoadedPdbName[256]; DWORD CVSig; WCHAR CVData[260 *3]; DWORD PdbSig; GUID PdbSig70; DWORD PdbAge; BOOL PdbUnmatched; BOOL DbgUnmatched; BOOL LineNumbers; BOOL GlobalSymbols; BOOL TypeInfo; BOOL SourceIndexed; BOOL Publics; DWORD MachineType; DWORD Reserved; } IMAGEHLP_MODULEW64, *PIMAGEHLP_MODULEW64
+type	IMAGEHLP_LINE64,PIMAGEHLP_LINE64	pack=8	typedef struct _IMAGEHLP_LINE64 { DWORD SizeOfStruct; PVOID Key; DWORD LineNumber; PCHAR FileName; DWORD64 Address; } IMAGEHLP_LINE64, *PIMAGEHLP_LINE64
+type	IMAGEHLP_LINEW64,PIMAGEHLP_LINEW64	pack=8	typedef struct _IMAGEHLP_LINEW64 { DWORD SizeOfStruct; PVOID Key; DWORD LineNumber; PWSTR FileName; DWORD64 Address; } IMAGEHLP_LINEW64, *PIMAGEHLP_LINEW64
+type	SOURCEFILE,PSOURCEFILE	pack=8	typedef struct _SOURCEFILE { DWORD64 ModBase; PCHAR FileName; } SOURCEFILE, *PSOURCEFILE
+type	SOURCEFILEW,PSOURCEFILEW	pack=8	typedef struct _SOURCEFILEW { DWORD64 ModBase; PWSTR FileName; } SOURCEFILEW, *PSOURCEFILEW
+type	OMAP,POMAP	pack=8	typedef struct _OMAP { ULONG rva; ULONG rvaTo; } OMAP, *POMAP
+type	IMAGEHLP_EXTENDED_OPTIONS		typedef enum { SYMOPT_EX_DISABLEACCESSTIMEUPDATE, SYMOPT_EX_LASTVALIDDEBUGDIRECTORY, SYMOPT_EX_NOIMPLICITPATTERNSEARCH, SYMOPT_EX_NEVERLOADSYMBOLS, SYMOPT_EX_MAX } IMAGEHLP_EXTENDED_OPTIONS
+type	PSYM_ENUMSOURCEFILES_CALLBACK		typedef BOOL(__stdcall *PSYM_ENUMSOURCEFILES_CALLBACK)(_In_ PSOURCEFILE pSourceFile, _In_opt_ PVOID UserContext)
+type	PSYM_ENUMSOURCEFILES_CALLBACKW		typedef BOOL(__stdcall *PSYM_ENUMSOURCEFILES_CALLBACKW)(_In_ PSOURCEFILEW pSourceFile, _In_opt_ PVOID UserContext)
+type	SRCCODEINFO,PSRCCODEINFO	pack=8	typedef struct _SRCCODEINFO { DWORD SizeOfStruct; PVOID Key; DWORD64 ModBase; CHAR Obj[260 + 1]; CHAR FileName[260 + 1]; DWORD LineNumber; DWORD64 Address; } SRCCODEINFO, *PSRCCODEINFO
+type	SRCCODEINFOW,PSRCCODEINFOW	pack=8	typedef struct _SRCCODEINFOW { DWORD SizeOfStruct; PVOID Key; DWORD64 ModBase; WCHAR Obj[260 + 1]; WCHAR FileName[260 + 1]; DWORD LineNumber; DWORD64 Address; } SRCCODEINFOW, *PSRCCODEINFOW
+type	PSYM_ENUMLINES_CALLBACK		typedef BOOL(__stdcall *PSYM_ENUMLINES_CALLBACK)(_In_ PSRCCODEINFO LineInfo, _In_opt_ PVOID UserContext)
+type	PSYM_ENUMLINES_CALLBACKW		typedef BOOL(__stdcall *PSYM_ENUMLINES_CALLBACKW)(_In_ PSRCCODEINFOW LineInfo, _In_opt_ PVOID UserContext)
+type	PENUMSOURCEFILETOKENSCALLBACK		typedef BOOL(__stdcall *PENUMSOURCEFILETOKENSCALLBACK)(_In_ PVOID token, _In_ size_t size)
+type	SYMBOL_INFO,PSYMBOL_INFO	pack=8	typedef struct _SYMBOL_INFO { ULONG SizeOfStruct; ULONG TypeIndex; ULONG64 Reserved[2]; ULONG Index; ULONG Size; ULONG64 ModBase; ULONG Flags; ULONG64 Value; ULONG64 Address; ULONG Register; ULONG Scope; ULONG Tag; ULONG NameLen; ULONG MaxNameLen; CHAR Name[1]; } SYMBOL_INFO, *PSYMBOL_INFO
+type	SYMBOL_INFOW,PSYMBOL_INFOW	pack=8	typedef struct _SYMBOL_INFOW { ULONG SizeOfStruct; ULONG TypeIndex; ULONG64 Reserved[2]; ULONG Index; ULONG Size; ULONG64 ModBase; ULONG Flags; ULONG64 Value; ULONG64 Address; ULONG Register; ULONG Scope; ULONG Tag; ULONG NameLen; ULONG MaxNameLen; WCHAR Name[1]; } SYMBOL_INFOW, *PSYMBOL_INFOW
+type	IMAGEHLP_STACK_FRAME,PIMAGEHLP_STACK_FRAME	pack=8	typedef struct _IMAGEHLP_STACK_FRAME { ULONG64 InstructionOffset; ULONG64 ReturnOffset; ULONG64 FrameOffset; ULONG64 StackOffset; ULONG64 BackingStoreOffset; ULONG64 FuncTableEntry; ULONG64 Params[4]; ULONG64 Reserved[5]; BOOL Virtual; ULONG Reserved2; } IMAGEHLP_STACK_FRAME, *PIMAGEHLP_STACK_FRAME
+type	IMAGEHLP_CONTEXT,PIMAGEHLP_CONTEXT		typedef void IMAGEHLP_CONTEXT, *PIMAGEHLP_CONTEXT
+type	PSYM_ENUMPROCESSES_CALLBACK		typedef BOOL(__stdcall *PSYM_ENUMPROCESSES_CALLBACK)(_In_ HANDLE hProcess, _In_ PVOID UserContext)
+type	PSYM_ENUMERATESYMBOLS_CALLBACK		typedef BOOL(__stdcall *PSYM_ENUMERATESYMBOLS_CALLBACK)(_In_ PSYMBOL_INFO pSymInfo, _In_ ULONG SymbolSize, _In_opt_ PVOID UserContext)
+type	PSYM_ENUMERATESYMBOLS_CALLBACKW		typedef BOOL(__stdcall *PSYM_ENUMERATESYMBOLS_CALLBACKW)(_In_ PSYMBOL_INFOW pSymInfo, _In_ ULONG SymbolSize, _In_opt_ PVOID UserContext)
+type	IMAGEHLP_SYMBOL_TYPE_INFO		typedef enum _IMAGEHLP_SYMBOL_TYPE_INFO { TI_GET_SYMTAG, TI_GET_SYMNAME, TI_GET_LENGTH, TI_GET_TYPE, TI_GET_TYPEID, TI_GET_BASETYPE, TI_GET_ARRAYINDEXTYPEID, TI_FINDCHILDREN, TI_GET_DATAKIND, TI_GET_ADDRESSOFFSET, TI_GET_OFFSET, TI_GET_VALUE, TI_GET_COUNT, TI_GET_CHILDRENCOUNT, TI_GET_BITPOSITION, TI_GET_VIRTUALBASECLASS, TI_GET_VIRTUALTABLESHAPEID, TI_GET_VIRTUALBASEPOINTEROFFSET, TI_GET_CLASSPARENTID, TI_GET_NESTED, TI_GET_SYMINDEX, TI_GET_LEXICALPARENT, TI_GET_ADDRESS, TI_GET_THISADJUST, TI_GET_UDTKIND, TI_IS_EQUIV_TO, TI_GET_CALLING_CONVENTION, TI_IS_CLOSE_EQUIV_TO, TI_GTIEX_REQS_VALID, TI_GET_VIRTUALBASEOFFSET, TI_GET_VIRTUALBASEDISPINDEX, TI_GET_IS_REFERENCE, TI_GET_INDIRECTVIRTUALBASECLASS, TI_GET_VIRTUALBASETABLETYPE, TI_GET_OBJECTPOINTERTYPE, TI_GET_DISCRIMINATEDUNION_TAG_TYPEID, TI_GET_DISCRIMINATEDUNION_TAG_OFFSET, TI_GET_DISCRIMINATEDUNION_TAG_RANGESCOUNT, TI_GET_DISCRIMINATEDUNION_TAG_RANGES, IMAGEHLP_SYMBOL_TYPE_INFO_MAX, } IMAGEHLP_SYMBOL_TYPE_INFO
+type	IMAGEHLP_GET_TYPE_INFO_PARAMS,PIMAGEHLP_GET_TYPE_INFO_PARAMS	pack=8	typedef struct _IMAGEHLP_GET_TYPE_INFO_PARAMS { ULONG SizeOfStruct; ULONG Flags; ULONG NumIds; PULONG TypeIds; ULONG64 TagFilter; ULONG NumReqs; IMAGEHLP_SYMBOL_TYPE_INFO *ReqKinds; PULONG_PTR ReqOffsets; PULONG ReqSizes; ULONG_PTR ReqStride; ULONG_PTR BufferSize; PVOID Buffer; ULONG EntriesMatched; ULONG EntriesFilled; ULONG64 TagsFound; ULONG64 AllReqsValid; ULONG NumReqsValid; PULONG64 ReqsValid; } IMAGEHLP_GET_TYPE_INFO_PARAMS, *PIMAGEHLP_GET_TYPE_INFO_PARAMS
+type	SYMSRV_INDEX_INFO,PSYMSRV_INDEX_INFO	pack=8	typedef struct { DWORD sizeofstruct; char file[260 + 1]; BOOL stripped; DWORD timestamp; DWORD size; char dbgfile[260 + 1]; char pdbfile[260 + 1]; GUID guid; DWORD sig; DWORD age; } SYMSRV_INDEX_INFO, *PSYMSRV_INDEX_INFO
+type	SYMSRV_INDEX_INFOW,PSYMSRV_INDEX_INFOW	pack=8	typedef struct { DWORD sizeofstruct; WCHAR file[260 + 1]; BOOL stripped; DWORD timestamp; DWORD size; WCHAR dbgfile[260 + 1]; WCHAR pdbfile[260 + 1]; GUID guid; DWORD sig; DWORD age; } SYMSRV_INDEX_INFOW, *PSYMSRV_INDEX_INFOW
+type	PDBGHELP_CREATE_USER_DUMP_CALLBACK		typedef BOOL(__stdcall *PDBGHELP_CREATE_USER_DUMP_CALLBACK)(_In_ DWORD DataType, _In_ PVOID *Data, _Out_ LPDWORD DataLength, _In_opt_ PVOID UserData)
+type	LPCALL_BACK_USER_INTERRUPT_ROUTINE		typedef ULONG(__stdcall *LPCALL_BACK_USER_INTERRUPT_ROUTINE)(void)
+type	DBGHELP_DATA_REPORT_STRUCT,PDBGHELP_DATA_REPORT_STRUCT	pack=8	typedef struct { PCWSTR pBinPathNonExist; PCWSTR pSymbolPathNonExist; } DBGHELP_DATA_REPORT_STRUCT, *PDBGHELP_DATA_REPORT_STRUCT
+const	NONGAMESPARTITIONS	1
+const	IMAGE_SEPARATION	65536
+const	MAX_SYM_NAME	2000
+const	BIND_NO_BOUND_IMPORTS	1
+const	BIND_NO_UPDATE	2
+const	BIND_ALL_IMAGES	4
+const	BIND_CACHE_IMPORT_DLLS	8
+const	BIND_REPORT_64BIT_VA	16
+const	CHECKSUM_SUCCESS	0
+const	CHECKSUM_OPEN_FAILURE	1
+const	CHECKSUM_MAP_FAILURE	2
+const	CHECKSUM_MAPVIEW_FAILURE	3
+const	CHECKSUM_UNICODE_FAILURE	4
+const	SPLITSYM_REMOVE_PRIVATE	1
+const	SPLITSYM_EXTRACT_ALL	2
+const	SPLITSYM_SYMBOLPATH_IS_SRC	4
+const	CERT_PE_IMAGE_DIGEST_DEBUG_INFO	1
+const	CERT_PE_IMAGE_DIGEST_RESOURCES	2
+const	CERT_PE_IMAGE_DIGEST_ALL_IMPORT_INFO	4
+const	CERT_PE_IMAGE_DIGEST_NON_PE_INFO	8
+const	CERT_SECTION_TYPE_ANY	255
+const	ERROR_IMAGE_NOT_STRIPPED	34816
+const	ERROR_NO_DBG_POINTER	34817
+const	ERROR_NO_PDB_POINTER	34818
+const	UNDNAME_COMPLETE	0
+const	UNDNAME_NO_LEADING_UNDERSCORES	1
+const	UNDNAME_NO_MS_KEYWORDS	2
+const	UNDNAME_NO_FUNCTION_RETURNS	4
+const	UNDNAME_NO_ALLOCATION_MODEL	8
+const	UNDNAME_NO_ALLOCATION_LANGUAGE	16
+const	UNDNAME_NO_MS_THISTYPE	32
+const	UNDNAME_NO_CV_THISTYPE	64
+const	UNDNAME_NO_THISTYPE	96
+const	UNDNAME_NO_ACCESS_SPECIFIERS	128
+const	UNDNAME_NO_THROW_SIGNATURES	256
+const	UNDNAME_NO_MEMBER_TYPE	512
+const	UNDNAME_NO_RETURN_UDT_MODEL	1024
+const	UNDNAME_32_BIT_DECODE	2048
+const	UNDNAME_NAME_ONLY	4096
+const	UNDNAME_NO_ARGUMENTS	8192
+const	UNDNAME_NO_SPECIAL_SYMS	16384
+const	DBHHEADER_DEBUGDIRS	1
+const	DBHHEADER_CVMISC	2
+const	DBHHEADER_PDBGUID	3
+const	INLINE_FRAME_CONTEXT_INIT	0
+const	INLINE_FRAME_CONTEXT_IGNORE	4294967295
+const	TARGET_ATTRIBUTE_PACMASK	1
+const	TARGET_ATTRIBUTE_PACMASK_LIVETARGET	18446744073709551615
+const	SYM_STKWALK_DEFAULT	0
+const	SYM_STKWALK_FORCE_FRAMEPTR	1
+const	SYM_STKWALK_ZEROEXTEND_PTRS	2
+const	API_VERSION_NUMBER	12
+const	SYMFLAG_VALUEPRESENT	1
+const	SYMFLAG_REGISTER	8
+const	SYMFLAG_REGREL	16
+const	SYMFLAG_FRAMEREL	32
+const	SYMFLAG_PARAMETER	64
+const	SYMFLAG_LOCAL	128
+const	SYMFLAG_CONSTANT	256
+const	SYMFLAG_EXPORT	512
+const	SYMFLAG_FORWARDER	1024
+const	SYMFLAG_FUNCTION	2048
+const	SYMFLAG_VIRTUAL	4096
+const	SYMFLAG_THUNK	8192
+const	SYMFLAG_TLSREL	16384
+const	SYMFLAG_SLOT	32768
+const	SYMFLAG_ILREL	65536
+const	SYMFLAG_METADATA	131072
+const	SYMFLAG_CLR_TOKEN	262144
+const	SYMFLAG_NULL	524288
+const	SYMFLAG_FUNC_NO_RETURN	1048576
+const	SYMFLAG_SYNTHETIC_ZEROBASE	2097152
+const	SYMFLAG_PUBLIC_CODE	4194304
+const	SYMFLAG_REGREL_ALIASINDIR	8388608
+const	SYMFLAG_FIXUP_ARM64X	16777216
+const	SYMFLAG_GLOBAL	33554432
+const	SYMFLAG_COMPLEX	67108864
+const	SYMFLAG_RESET	2147483648
+const	IMAGEHLP_MODULE_REGION_DLLBASE	1
+const	IMAGEHLP_MODULE_REGION_DLLRANGE	2
+const	IMAGEHLP_MODULE_REGION_ADDITIONAL	4
+const	IMAGEHLP_MODULE_REGION_JIT	8
+const	IMAGEHLP_MODULE_REGION_ALL	255
+const	CBA_DEFERRED_SYMBOL_LOAD_START	1
+const	CBA_DEFERRED_SYMBOL_LOAD_COMPLETE	2
+const	CBA_DEFERRED_SYMBOL_LOAD_FAILURE	3
+const	CBA_SYMBOLS_UNLOADED	4
+const	CBA_DUPLICATE_SYMBOL	5
+const	CBA_READ_MEMORY	6
+const	CBA_DEFERRED_SYMBOL_LOAD_CANCEL	7
+const	CBA_SET_OPTIONS	8
+const	CBA_EVENT	16
+const	CBA_DEFERRED_SYMBOL_LOAD_PARTIAL	32
+const	CBA_DEBUG_INFO	268435456
+const	CBA_SRCSRV_INFO	536870912
+const	CBA_SRCSRV_EVENT	1073741824
+const	CBA_UPDATE_STATUS_BAR	1342177280
+const	CBA_ENGINE_PRESENT	1610612736
+const	CBA_CHECK_ENGOPT_DISALLOW_NETWORK_PATHS	1879048192
+const	CBA_CHECK_ARM_MACHINE_THUMB_TYPE_OVERRIDE	2147483648
+const	CBA_XML_LOG	2415919104
+const	CBA_MAP_JIT_SYMBOL	2684354560
+const	EVENT_SRCSPEW_START	100
+const	EVENT_SRCSPEW	100
+const	EVENT_SRCSPEW_END	199
+const	DSLFLAG_MISMATCHED_PDB	1
+const	DSLFLAG_MISMATCHED_DBG	2
+const	FLAG_ENGINE_PRESENT	4
+const	FLAG_ENGOPT_DISALLOW_NETWORK_PATHS	8
+const	FLAG_OVERRIDE_ARM_MACHINE_TYPE	16
+const	SYMOPT_CASE_INSENSITIVE	1
+const	SYMOPT_UNDNAME	2
+const	SYMOPT_DEFERRED_LOADS	4
+const	SYMOPT_NO_CPP	8
+const	SYMOPT_LOAD_LINES	16
+const	SYMOPT_OMAP_FIND_NEAREST	32
+const	SYMOPT_LOAD_ANYTHING	64
+const	SYMOPT_IGNORE_CVREC	128
+const	SYMOPT_NO_UNQUALIFIED_LOADS	256
+const	SYMOPT_FAIL_CRITICAL_ERRORS	512
+const	SYMOPT_EXACT_SYMBOLS	1024
+const	SYMOPT_ALLOW_ABSOLUTE_SYMBOLS	2048
+const	SYMOPT_IGNORE_NT_SYMPATH	4096
+const	SYMOPT_INCLUDE_32BIT_MODULES	8192
+const	SYMOPT_PUBLICS_ONLY	16384
+const	SYMOPT_NO_PUBLICS	32768
+const	SYMOPT_AUTO_PUBLICS	65536
+const	SYMOPT_NO_IMAGE_SEARCH	131072
+const	SYMOPT_SECURE	262144
+const	SYMOPT_NO_PROMPTS	524288
+const	SYMOPT_OVERWRITE	1048576
+const	SYMOPT_IGNORE_IMAGEDIR	2097152
+const	SYMOPT_FLAT_DIRECTORY	4194304
+const	SYMOPT_FAVOR_COMPRESSED	8388608
+const	SYMOPT_ALLOW_ZERO_ADDRESS	16777216
+const	SYMOPT_DISABLE_SYMSRV_AUTODETECT	33554432
+const	SYMOPT_READONLY_CACHE	67108864
+const	SYMOPT_SYMPATH_LAST	134217728
+const	SYMOPT_DISABLE_FAST_SYMBOLS	268435456
+const	SYMOPT_DISABLE_SYMSRV_TIMEOUT	536870912
+const	SYMOPT_DISABLE_SRVSTAR_ON_STARTUP	1073741824
+const	SYMOPT_DEBUG	2147483648
+const	SYM_INLINE_COMP_ERROR	0
+const	SYM_INLINE_COMP_IDENTICAL	1
+const	SYM_INLINE_COMP_STEPIN	2
+const	SYM_INLINE_COMP_STEPOUT	3
+const	SYM_INLINE_COMP_STEPOVER	4
+const	SYM_INLINE_COMP_DIFFERENT	5
+const	ESLFLAG_FULLPATH	1
+const	ESLFLAG_NEAREST	2
+const	ESLFLAG_PREV	4
+const	ESLFLAG_NEXT	8
+const	ESLFLAG_INLINE_SITE	16
+const	SLMFLAG_VIRTUAL	1
+const	SLMFLAG_ALT_INDEX	2
+const	SLMFLAG_NO_SYMBOLS	4
+const	SYMENUM_OPTIONS_DEFAULT	1
+const	SYMENUM_OPTIONS_INLINE	2
+const	SYMSEARCH_MASKOBJS	1
+const	SYMSEARCH_RECURSE	2
+const	SYMSEARCH_GLOBALSONLY	4
+const	SYMSEARCH_ALLITEMS	8
+const	IMAGEHLP_GET_TYPE_INFO_UNCACHED	1
+const	IMAGEHLP_GET_TYPE_INFO_CHILDREN	2
+const	EXT_OUTPUT_VER	1
+const	SYMSRV_VERSION	2
+const	SSRVOPT_CALLBACK	1
+const	SSRVOPT_DWORD	2
+const	SSRVOPT_DWORDPTR	4
+const	SSRVOPT_GUIDPTR	8
+const	SSRVOPT_OLDGUIDPTR	16
+const	SSRVOPT_UNATTENDED	32
+const	SSRVOPT_NOCOPY	64
+const	SSRVOPT_GETPATH	64
+const	SSRVOPT_PARENTWIN	128
+const	SSRVOPT_PARAMTYPE	256
+const	SSRVOPT_SECURE	512
+const	SSRVOPT_TRACE	1024
+const	SSRVOPT_SETCONTEXT	2048
+const	SSRVOPT_PROXY	4096
+const	SSRVOPT_DOWNSTREAM_STORE	8192
+const	SSRVOPT_OVERWRITE	16384
+const	SSRVOPT_RESETTOU	32768
+const	SSRVOPT_CALLBACKW	65536
+const	SSRVOPT_FLAT_DEFAULT_STORE	131072
+const	SSRVOPT_PROXYW	262144
+const	SSRVOPT_MESSAGE	524288
+const	SSRVOPT_SERVICE	1048576
+const	SSRVOPT_FAVOR_COMPRESSED	2097152
+const	SSRVOPT_STRING	4194304
+const	SSRVOPT_WINHTTP	8388608
+const	SSRVOPT_WININET	16777216
+const	SSRVOPT_DONT_UNCOMPRESS	33554432
+const	SSRVOPT_DISABLE_PING_HOST	67108864
+const	SSRVOPT_DISABLE_TIMEOUT	134217728
+const	SSRVOPT_ENABLE_COMM_MSG	268435456
+const	SSRVOPT_URI_FILTER	536870912
+const	SSRVOPT_URI_TIERS	1073741824
+const	SSRVOPT_RETRY_APP_HANG	2147483648
+const	SSRVOPT_MAX	2147483648
+const	NUM_SSRVOPTS	32
+const	SSRVURI_HTTP_NORMAL	1
+const	SSRVURI_HTTP_COMPRESSED	2
+const	SSRVURI_HTTP_FILEPTR	4
+const	SSRVURI_UNC_NORMAL	16
+const	SSRVURI_UNC_COMPRESSED	32
+const	SSRVURI_UNC_FILEPTR	64
+const	SSRVURI_HTTP_MASK	15
+const	SSRVURI_UNC_MASK	240
+const	SSRVURI_ALL	255
+const	SSRVURI_NORMAL	1
+const	SSRVURI_COMPRESSED	2
+const	SSRVURI_FILEPTR	4
+const	SSRVACTION_TRACE	1
+const	SSRVACTION_QUERYCANCEL	2
+const	SSRVACTION_EVENT	3
+const	SSRVACTION_EVENTW	4
+const	SSRVACTION_SIZE	5
+const	SSRVACTION_HTTPSTATUS	6
+const	SSRVACTION_XMLOUTPUT	7
+const	SSRVACTION_CHECKSUMSTATUS	8
+const	SYMSTOREOPT_COMPRESS	1
+const	SYMSTOREOPT_OVERWRITE	2
+const	SYMSTOREOPT_RETURNINDEX	4
+const	SYMSTOREOPT_POINTER	8
+const	SYMSTOREOPT_ALT_INDEX	16
+const	SYMSTOREOPT_UNICODE	32
+const	SYMSTOREOPT_PASS_IF_EXISTS	64
+const	SYMF_OMAP_GENERATED	1
+const	SYMF_OMAP_MODIFIED	2
+const	SYMF_REGISTER	8
+const	SYMF_REGREL	16
+const	SYMF_FRAMEREL	32
+const	SYMF_PARAMETER	64
+const	SYMF_LOCAL	128
+const	SYMF_CONSTANT	256
+const	SYMF_EXPORT	512
+const	SYMF_FORWARDER	1024
+const	SYMF_FUNCTION	2048
+const	SYMF_VIRTUAL	4096
+const	SYMF_THUNK	8192
+const	SYMF_TLSREL	16384
+const	IMAGEHLP_SYMBOL_INFO_VALUEPRESENT	1
+const	IMAGEHLP_SYMBOL_INFO_REGISTER	8
+const	IMAGEHLP_SYMBOL_INFO_REGRELATIVE	16
+const	IMAGEHLP_SYMBOL_INFO_FRAMERELATIVE	32
+const	IMAGEHLP_SYMBOL_INFO_PARAMETER	64
+const	IMAGEHLP_SYMBOL_INFO_LOCAL	128
+const	IMAGEHLP_SYMBOL_INFO_CONSTANT	256
+const	IMAGEHLP_SYMBOL_FUNCTION	2048
+const	IMAGEHLP_SYMBOL_VIRTUAL	4096
+const	IMAGEHLP_SYMBOL_THUNK	8192
+const	IMAGEHLP_SYMBOL_INFO_TLSRELATIVE	16384
+const	IMAGEHLP_RMAP_MAPPED_FLAT	1
+const	IMAGEHLP_RMAP_BIG_ENDIAN	2
+const	IMAGEHLP_RMAP_IGNORE_MISCOMPARE	4
+const	IMAGEHLP_RMAP_FIXUP_ARM64X	268435456
+const	IMAGEHLP_RMAP_LOAD_RW_DATA_SECTIONS	536870912
+const	IMAGEHLP_RMAP_OMIT_SHARED_RW_DATA_SECTIONS	1073741824
+const	IMAGEHLP_RMAP_FIXUP_IMAGEBASE	2147483648
+const	BindOutOfMemory	0
+const	BindRvaToVaFailed	1
+const	BindNoRoomInImage	2
+const	BindImportModuleFailed	3
+const	BindImportProcedureFailed	4
+const	BindImportModule	5
+const	BindImportProcedure	6
+const	BindForwarder	7
+const	BindForwarderNOT	8
+const	BindImageModified	9
+const	BindExpandFileHeaders	10
+const	BindImageComplete	11
+const	BindMismatchedSymbols	12
+const	BindSymbolsNotUpdated	13
+const	BindImportProcedure32	14
+const	BindImportProcedure64	15
+const	BindForwarder32	16
+const	BindForwarder64	17
+const	BindForwarderNOT32	18
+const	BindForwarderNOT64	19
+const	AddrMode1616	0
+const	AddrMode1632	1
+const	AddrModeReal	2
+const	AddrModeFlat	3
+const	SymNone	0
+const	SymCoff	1
+const	SymCv	2
+const	SymPdb	3
+const	SymExport	4
+const	SymDeferred	5
+const	SymSym	6
+const	SymDia	7
+const	SymVirtual	8
+const	NumSymTypes	9
+const	sevInfo	0
+const	sevProblem	1
+const	sevAttn	2
+const	sevFatal	3
+const	sevMax	4
+const	hdBase	0
+const	hdSym	1
+const	hdSrc	2
+const	hdMax	3
+const	SYMOPT_EX_DISABLEACCESSTIMEUPDATE	0
+const	SYMOPT_EX_LASTVALIDDEBUGDIRECTORY	1
+const	SYMOPT_EX_NOIMPLICITPATTERNSEARCH	2
+const	SYMOPT_EX_NEVERLOADSYMBOLS	3
+const	SYMOPT_EX_MAX	4
+const	TI_GET_SYMTAG	0
+const	TI_GET_SYMNAME	1
+const	TI_GET_LENGTH	2
+const	TI_GET_TYPE	3
+const	TI_GET_TYPEID	4
+const	TI_GET_BASETYPE	5
+const	TI_GET_ARRAYINDEXTYPEID	6
+const	TI_FINDCHILDREN	7
+const	TI_GET_DATAKIND	8
+const	TI_GET_ADDRESSOFFSET	9
+const	TI_GET_OFFSET	10
+const	TI_GET_VALUE	11
+const	TI_GET_COUNT	12
+const	TI_GET_CHILDRENCOUNT	13
+const	TI_GET_BITPOSITION	14
+const	TI_GET_VIRTUALBASECLASS	15
+const	TI_GET_VIRTUALTABLESHAPEID	16
+const	TI_GET_VIRTUALBASEPOINTEROFFSET	17
+const	TI_GET_CLASSPARENTID	18
+const	TI_GET_NESTED	19
+const	TI_GET_SYMINDEX	20
+const	TI_GET_LEXICALPARENT	21
+const	TI_GET_ADDRESS	22
+const	TI_GET_THISADJUST	23
+const	TI_GET_UDTKIND	24
+const	TI_IS_EQUIV_TO	25
+const	TI_GET_CALLING_CONVENTION	26
+const	TI_IS_CLOSE_EQUIV_TO	27
+const	TI_GTIEX_REQS_VALID	28
+const	TI_GET_VIRTUALBASEOFFSET	29
+const	TI_GET_VIRTUALBASEDISPINDEX	30
+const	TI_GET_IS_REFERENCE	31
+const	TI_GET_INDIRECTVIRTUALBASECLASS	32
+const	TI_GET_VIRTUALBASETABLETYPE	33
+const	TI_GET_OBJECTPOINTERTYPE	34
+const	TI_GET_DISCRIMINATEDUNION_TAG_TYPEID	35
+const	TI_GET_DISCRIMINATEDUNION_TAG_OFFSET	36
+const	TI_GET_DISCRIMINATEDUNION_TAG_RANGESCOUNT	37
+const	TI_GET_DISCRIMINATEDUNION_TAG_RANGES	38
+const	IMAGEHLP_SYMBOL_TYPE_INFO_MAX	39
+const	sfImage	0
+const	sfDbg	1
+const	sfPdb	2
+const	sfMpd	3
+const	sfMax	4

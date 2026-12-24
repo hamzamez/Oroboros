@@ -1,0 +1,173 @@
+fn	LsaDelete	dll=advapi32 x86=4	NTSTATUS __stdcall LsaDelete(_In_ LSA_HANDLE ObjectHandle)
+fn	LsaQuerySecurityObject	dll=advapi32 x86=12	NTSTATUS __stdcall LsaQuerySecurityObject(_In_ LSA_HANDLE ObjectHandle, _In_ SECURITY_INFORMATION SecurityInformation, _Out_ PSECURITY_DESCRIPTOR *SecurityDescriptor)
+fn	LsaSetSecurityObject	dll=advapi32 x86=12	NTSTATUS __stdcall LsaSetSecurityObject(_In_ LSA_HANDLE ObjectHandle, _In_ SECURITY_INFORMATION SecurityInformation, _In_ PSECURITY_DESCRIPTOR SecurityDescriptor)
+fn	LsaOpenPolicySce	dll=advapi32 x86=16	NTSTATUS __stdcall LsaOpenPolicySce(_In_opt_ PLSA_UNICODE_STRING SystemName, _In_ PLSA_OBJECT_ATTRIBUTES ObjectAttributes, _In_ ACCESS_MASK DesiredAccess, _Out_ PLSA_HANDLE PolicyHandle)
+fn	LsaClearAuditLog	dll=advapi32 x86=4	NTSTATUS __stdcall LsaClearAuditLog(_In_ LSA_HANDLE PolicyHandle)
+fn	LsaCreateAccount	dll=advapi32 x86=16	NTSTATUS __stdcall LsaCreateAccount(_In_ LSA_HANDLE PolicyHandle, _In_ PSID AccountSid, _In_ ACCESS_MASK DesiredAccess, _Out_ PLSA_HANDLE AccountHandle)
+fn	LsaEnumerateAccounts	dll=advapi32 x86=20	NTSTATUS __stdcall LsaEnumerateAccounts(_In_ LSA_HANDLE PolicyHandle, _Inout_ PLSA_ENUMERATION_HANDLE EnumerationContext, _Out_ PVOID *Buffer, _In_ ULONG PreferedMaximumLength, _Out_ PULONG CountReturned)
+fn	LsaCreateTrustedDomain	dll=advapi32 x86=16	NTSTATUS __stdcall LsaCreateTrustedDomain(_In_ LSA_HANDLE PolicyHandle, _In_ PLSA_TRUST_INFORMATION TrustedDomainInformation, _In_ ACCESS_MASK DesiredAccess, _Out_ PLSA_HANDLE TrustedDomainHandle)
+fn	LsaEnumeratePrivileges	dll=advapi32 x86=20	NTSTATUS __stdcall LsaEnumeratePrivileges(_In_ LSA_HANDLE PolicyHandle, _Inout_ PLSA_ENUMERATION_HANDLE EnumerationContext, _Out_ PVOID *Buffer, _In_ ULONG PreferedMaximumLength, _Out_ PULONG CountReturned)
+fn	LsaCreateSecret	dll=advapi32 x86=16	NTSTATUS __stdcall LsaCreateSecret(_In_ LSA_HANDLE PolicyHandle, _In_ PLSA_UNICODE_STRING SecretName, _In_ ACCESS_MASK DesiredAccess, _Out_ PLSA_HANDLE SecretHandle)
+fn	LsaOpenAccount	dll=advapi32 x86=16	NTSTATUS __stdcall LsaOpenAccount(_In_ LSA_HANDLE PolicyHandle, _In_ PSID AccountSid, _In_ ACCESS_MASK DesiredAccess, _Out_ PLSA_HANDLE AccountHandle)
+fn	LsaEnumeratePrivilegesOfAccount	dll=advapi32 x86=8	NTSTATUS __stdcall LsaEnumeratePrivilegesOfAccount(_In_ LSA_HANDLE AccountHandle, _Out_ PPRIVILEGE_SET *Privileges)
+fn	LsaAddPrivilegesToAccount	dll=advapi32 x86=8	NTSTATUS __stdcall LsaAddPrivilegesToAccount(_In_ LSA_HANDLE AccountHandle, _In_ PPRIVILEGE_SET Privileges)
+fn	LsaRemovePrivilegesFromAccount	dll=advapi32 x86=12	NTSTATUS __stdcall LsaRemovePrivilegesFromAccount(_In_ LSA_HANDLE AccountHandle, _In_ BOOLEAN AllPrivileges, _In_opt_ PPRIVILEGE_SET Privileges)
+fn	LsaGetQuotasForAccount	dll=advapi32 x86=8	NTSTATUS __stdcall LsaGetQuotasForAccount(_In_ LSA_HANDLE AccountHandle, _Out_ PQUOTA_LIMITS QuotaLimits)
+fn	LsaSetQuotasForAccount	dll=advapi32 x86=8	NTSTATUS __stdcall LsaSetQuotasForAccount(_In_ LSA_HANDLE AccountHandle, _In_ PQUOTA_LIMITS QuotaLimits)
+fn	LsaGetSystemAccessAccount	dll=advapi32 x86=8	NTSTATUS __stdcall LsaGetSystemAccessAccount(_In_ LSA_HANDLE AccountHandle, _Out_ PULONG SystemAccess)
+fn	LsaSetSystemAccessAccount	dll=advapi32 x86=8	NTSTATUS __stdcall LsaSetSystemAccessAccount(_In_ LSA_HANDLE AccountHandle, _In_ ULONG SystemAccess)
+fn	LsaSetLocalSystemAccess	dll=advapi32 x86=4	NTSTATUS __stdcall LsaSetLocalSystemAccess(_In_ PLSA_LOCAL_ACCESSRIGHT_ASSIGNMENTS pLocalAccessRightAssignments)
+fn	LsaQueryLocalSystemAccess	dll=advapi32 x86=8	NTSTATUS __stdcall LsaQueryLocalSystemAccess(_In_ PSID AccountSid, _Out_ PULONG SystemAccessLocal)
+fn	LsaQueryLocalSystemAccessAll	dll=advapi32 x86=4	NTSTATUS __stdcall LsaQueryLocalSystemAccessAll(PLSA_LOCAL_ACCESSRIGHT_ASSIGNMENTS *ppLocalAccessRightAssignments)
+fn	LsaPurgeLocalSystemAccessTable	dll=advapi32 x86=0	NTSTATUS __stdcall LsaPurgeLocalSystemAccessTable()
+fn	LsaOpenTrustedDomain	dll=advapi32 x86=16	NTSTATUS __stdcall LsaOpenTrustedDomain(_In_ LSA_HANDLE PolicyHandle, _In_ PSID TrustedDomainSid, _In_ ACCESS_MASK DesiredAccess, _Out_ PLSA_HANDLE TrustedDomainHandle)
+fn	LsaQueryInfoTrustedDomain	dll=advapi32 x86=12	NTSTATUS __stdcall LsaQueryInfoTrustedDomain(_In_ LSA_HANDLE TrustedDomainHandle, _In_ TRUSTED_INFORMATION_CLASS InformationClass, _Out_ PVOID *Buffer)
+fn	LsaSetInformationTrustedDomain	dll=advapi32 x86=12	NTSTATUS __stdcall LsaSetInformationTrustedDomain(_In_ LSA_HANDLE TrustedDomainHandle, _In_ TRUSTED_INFORMATION_CLASS InformationClass, _In_ PVOID Buffer)
+fn	LsaOpenSecret	dll=advapi32 x86=16	NTSTATUS __stdcall LsaOpenSecret(_In_ LSA_HANDLE PolicyHandle, _In_ PLSA_UNICODE_STRING SecretName, _In_ ACCESS_MASK DesiredAccess, _Out_ PLSA_HANDLE SecretHandle)
+fn	LsaSetSecret	dll=advapi32 x86=12	NTSTATUS __stdcall LsaSetSecret(_In_ LSA_HANDLE SecretHandle, _In_opt_ PLSA_UNICODE_STRING CurrentValue, _In_opt_ PLSA_UNICODE_STRING OldValue)
+fn	LsaQuerySecret	dll=advapi32 x86=20	NTSTATUS __stdcall LsaQuerySecret(_In_ LSA_HANDLE SecretHandle, _Out_opt_ PLSA_UNICODE_STRING *CurrentValue, _Out_opt_ PLARGE_INTEGER CurrentValueSetTime, _Out_opt_ PLSA_UNICODE_STRING *OldValue, _Out_opt_ PLARGE_INTEGER OldValueSetTime)
+fn	LsaLookupPrivilegeValue	dll=advapi32 x86=12	NTSTATUS __stdcall LsaLookupPrivilegeValue(_In_ LSA_HANDLE PolicyHandle, _In_ PLSA_UNICODE_STRING Name, _Out_ PLUID Value)
+fn	LsaLookupPrivilegeName	dll=advapi32 x86=12	NTSTATUS __stdcall LsaLookupPrivilegeName(_In_ LSA_HANDLE PolicyHandle, _In_ PLUID Value, _Out_ PLSA_UNICODE_STRING *Name)
+fn	LsaLookupPrivilegeDisplayName	dll=advapi32 x86=16	NTSTATUS __stdcall LsaLookupPrivilegeDisplayName(_In_ LSA_HANDLE PolicyHandle, _In_ PLSA_UNICODE_STRING Name, _Out_ PLSA_UNICODE_STRING *DisplayName, _Out_ PSHORT LanguageReturned)
+fn	LsaGetUserName	dll=advapi32 x86=8	NTSTATUS LsaGetUserName(PLSA_UNICODE_STRING *UserName, PLSA_UNICODE_STRING *DomainName)
+fn	LsaGetRemoteUserName	dll=advapi32 x86=12	NTSTATUS LsaGetRemoteUserName(_In_opt_ PLSA_UNICODE_STRING SystemName, PLSA_UNICODE_STRING *UserName, PLSA_UNICODE_STRING *DomainName)
+fn	LsaInvokeTrustScanner	dll=advapi32 x86=16	NTSTATUS LsaInvokeTrustScanner(_In_ LSA_HANDLE PolicyHandle, _In_opt_ LPWSTR DomainName, _In_ ULONG Flags, _In_opt_ LPWSTR CompletionEvent)
+fn	LsaGetDeviceRegistrationInfo	dll=advapi32 x86=4	NTSTATUS __stdcall LsaGetDeviceRegistrationInfo(_Out_ PLSA_REGISTRATION_INFO *RegistrationInfo)
+type	LSA_LOCAL_ACCESSRIGHT_ASSIGNMENT,PLSA_LOCAL_ACCESSRIGHT_ASSIGNMENT		typedef struct _LSA_LOCAL_ACCESSRIGHT_ASSIGNMENT { PSID AccountSid; ULONG LocalSystemAccess; } LSA_LOCAL_ACCESSRIGHT_ASSIGNMENT, *PLSA_LOCAL_ACCESSRIGHT_ASSIGNMENT
+type	LSA_LOCAL_ACCESSRIGHT_ASSIGNMENTS,PLSA_LOCAL_ACCESSRIGHT_ASSIGNMENTS		typedef struct _LSA_LOCAL_ACCESSRIGHT_ASSIGNMENTS { ULONG cLocalAccessRightAssignments; PLSA_LOCAL_ACCESSRIGHT_ASSIGNMENT pLocalAccessRightAssignments; } LSA_LOCAL_ACCESSRIGHT_ASSIGNMENTS, *PLSA_LOCAL_ACCESSRIGHT_ASSIGNMENTS
+type	LSA_USER_REGISTRATION_INFO,PLSA_USER_REGISTRATION_INFO		typedef struct _LSA_USER_REGISTRATION_INFO { LSA_UNICODE_STRING Sid; LSA_UNICODE_STRING DeviceId; LSA_UNICODE_STRING Username; LSA_UNICODE_STRING Thumbprint; LARGE_INTEGER RegistrationTime; } LSA_USER_REGISTRATION_INFO, *PLSA_USER_REGISTRATION_INFO
+type	LSA_REGISTRATION_INFO,PLSA_REGISTRATION_INFO		typedef struct _LSA_REGISTRATION_INFO { ULONG RegisteredCount; PLSA_USER_REGISTRATION_INFO *UserRegistrationInfo; } LSA_REGISTRATION_INFO, *PLSA_REGISTRATION_INFO
+const	LSA_MAXIMUM_SID_COUNT	256
+const	LSA_MAXIMUM_ENUMERATION_LENGTH	32000
+const	LSA_CALL_LICENSE_SERVER	2147483648
+const	SECURITY_ACCESS_INTERACTIVE_LOGON	1
+const	SECURITY_ACCESS_NETWORK_LOGON	2
+const	SECURITY_ACCESS_BATCH_LOGON	4
+const	SECURITY_ACCESS_SERVICE_LOGON	16
+const	SECURITY_ACCESS_PROXY_LOGON	32
+const	SECURITY_ACCESS_DENY_INTERACTIVE_LOGON	64
+const	SECURITY_ACCESS_DENY_NETWORK_LOGON	128
+const	SECURITY_ACCESS_DENY_BATCH_LOGON	256
+const	SECURITY_ACCESS_DENY_SERVICE_LOGON	512
+const	SECURITY_ACCESS_REMOTE_INTERACTIVE_LOGON	1024
+const	SECURITY_ACCESS_DENY_REMOTE_INTERACTIVE_LOGON	2048
+const	SE_ADT_POLICY_AUDIT_EVENT_TYPE_EX_BEGIN	100
+const	POLICY_MODE_INTERACTIVE	1
+const	POLICY_MODE_NETWORK	2
+const	POLICY_MODE_BATCH	4
+const	POLICY_MODE_SERVICE	16
+const	POLICY_MODE_PROXY	32
+const	POLICY_MODE_DENY_INTERACTIVE	64
+const	POLICY_MODE_DENY_NETWORK	128
+const	POLICY_MODE_DENY_BATCH	256
+const	POLICY_MODE_DENY_SERVICE	512
+const	POLICY_MODE_REMOTE_INTERACTIVE	1024
+const	POLICY_MODE_DENY_REMOTE_INTERACTIVE	2048
+const	POLICY_MODE_ALL	4087
+const	POLICY_MODE_COUNT	11
+const	POLICY_MODE_ALL_NT4	55
+const	LSA_LOOKUP_ISOLATED_AS_LOCAL	2147483648
+const	LSA_LOOKUP_DISALLOW_CONNECTED_ACCOUNT_INTERNET_SID	2147483648
+const	LSA_LOOKUP_PREFER_INTERNET_NAMES	1073741824
+const	ACCOUNT_VIEW	1
+const	ACCOUNT_ADJUST_PRIVILEGES	2
+const	ACCOUNT_ADJUST_QUOTAS	4
+const	ACCOUNT_ADJUST_SYSTEM_ACCESS	8
+const	ACCOUNT_ALL_ACCESS	983055
+const	ACCOUNT_READ	131073
+const	ACCOUNT_WRITE	131086
+const	ACCOUNT_EXECUTE	131072
+const	TRUSTED_QUERY_DOMAIN_NAME	1
+const	TRUSTED_QUERY_CONTROLLERS	2
+const	TRUSTED_SET_CONTROLLERS	4
+const	TRUSTED_QUERY_POSIX	8
+const	TRUSTED_SET_POSIX	16
+const	TRUSTED_SET_AUTH	32
+const	TRUSTED_QUERY_AUTH	64
+const	TRUSTED_ALL_ACCESS	983167
+const	TRUSTED_READ	131073
+const	TRUSTED_WRITE	131124
+const	TRUSTED_EXECUTE	131082
+const	SECRET_SET_VALUE	1
+const	SECRET_QUERY_VALUE	2
+const	SECRET_ALL_ACCESS	983043
+const	SECRET_READ	131074
+const	SECRET_WRITE	131073
+const	SECRET_EXECUTE	131072
+const	LSA_GLOBAL_SECRET_PREFIX_LENGTH	2
+const	LSA_LOCAL_SECRET_PREFIX_LENGTH	2
+const	LSA_MACHINE_SECRET_PREFIX_LENGTH	2
+const	LSA_SECRET_MAXIMUM_COUNT	4096
+const	LSA_SECRET_MAXIMUM_LENGTH	512
+const	MAX_LOCAL_ACCESSRIGHT_ASSIGNMENTS	131072
+const	NEGOTIATE_ALLOW_NTLM	268435456
+const	NEGOTIATE_NEG_NTLM	536870912
+const	MAX_USER_RECORDS	1000
+const	versionbyte	1
+const	versionbyte_length	1
+const	LSAD_AES256_ENC_KEY_STRING_LENGTH	62
+const	LSAD_AES256_MAC_KEY_STRING_LENGTH	55
+const	iSystem_SecurityStateChange	100
+const	iSystem_SecuritySubsystemExtension	101
+const	iSystem_Integrity	102
+const	iSystem_IPSecDriverEvents	103
+const	iSystem_Others	104
+const	iLogon_Logon	105
+const	iLogon_Logoff	106
+const	iLogon_AccountLockout	107
+const	iLogon_IPSecMainMode	108
+const	iLogon_SpecialLogon	109
+const	iLogon_IPSecQuickMode	110
+const	iLogon_IPSecUsermode	111
+const	iLogon_Others	112
+const	iLogon_NPS	113
+const	iLogon_Claims	114
+const	iLogon_Groups	115
+const	iLogon_AccessRights	116
+const	iObjectAccess_FileSystem	117
+const	iObjectAccess_Registry	118
+const	iObjectAccess_Kernel	119
+const	iObjectAccess_Sam	120
+const	iObjectAccess_Other	121
+const	iObjectAccess_CertificationAuthority	122
+const	iObjectAccess_ApplicationGenerated	123
+const	iObjectAccess_HandleBasedAudits	124
+const	iObjectAccess_Share	125
+const	iObjectAccess_FirewallPacketDrops	126
+const	iObjectAccess_FirewallConnection	127
+const	iObjectAccess_DetailedFileShare	128
+const	iObjectAccess_RemovableStorage	129
+const	iObjectAccess_CbacStaging	130
+const	iPrivilegeUse_Sensitive	131
+const	iPrivilegeUse_NonSensitive	132
+const	iPrivilegeUse_Others	133
+const	iDetailedTracking_ProcessCreation	134
+const	iDetailedTracking_ProcessTermination	135
+const	iDetailedTracking_DpapiActivity	136
+const	iDetailedTracking_RpcCall	137
+const	iDetailedTracking_PnpActivity	138
+const	iDetailedTracking_TokenRightAdjusted	139
+const	iPolicyChange_AuditPolicy	140
+const	iPolicyChange_AuthenticationPolicy	141
+const	iPolicyChange_AuthorizationPolicy	142
+const	iPolicyChange_MpsscvRulePolicy	143
+const	iPolicyChange_WfpIPSecPolicy	144
+const	iPolicyChange_Others	145
+const	iAccountManagement_UserAccount	146
+const	iAccountManagement_ComputerAccount	147
+const	iAccountManagement_SecurityGroup	148
+const	iAccountManagement_DistributionGroup	149
+const	iAccountManagement_ApplicationGroup	150
+const	iAccountManagement_Others	151
+const	iDSAccess_DSAccess	152
+const	iDSAccess_AdAuditChanges	153
+const	iDS_Replication	154
+const	iDS_DetailedReplication	155
+const	iAccountLogon_CredentialValidation	156
+const	iAccountLogon_Kerberos	157
+const	iAccountLogon_Others	158
+const	iAccountLogon_KerbCredentialValidation	159
+const	iUnknownSubCategory	999
+const	eFromPrecomputed	1
+const	eFromClearPassword	2
+const	eFromNtOwf	3

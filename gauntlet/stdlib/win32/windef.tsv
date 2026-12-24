@@ -1,0 +1,85 @@
+type	struct HWND__		struct HWND__ { int unused; }
+type	HWND		typedef struct HWND__ *HWND
+type	struct HHOOK__		struct HHOOK__ { int unused; }
+type	HHOOK		typedef struct HHOOK__ *HHOOK
+type	HGDIOBJ		typedef void *HGDIOBJ
+type	struct HACCEL__		struct HACCEL__ { int unused; }
+type	HACCEL		typedef struct HACCEL__ *HACCEL
+type	struct HBITMAP__		struct HBITMAP__ { int unused; }
+type	HBITMAP		typedef struct HBITMAP__ *HBITMAP
+type	struct HBRUSH__		struct HBRUSH__ { int unused; }
+type	HBRUSH		typedef struct HBRUSH__ *HBRUSH
+type	struct HCOLORSPACE__		struct HCOLORSPACE__ { int unused; }
+type	HCOLORSPACE		typedef struct HCOLORSPACE__ *HCOLORSPACE
+type	struct HDC__		struct HDC__ { int unused; }
+type	HDC		typedef struct HDC__ *HDC
+type	struct HGLRC__		struct HGLRC__ { int unused; }
+type	HGLRC		typedef struct HGLRC__ *HGLRC
+type	struct HDESK__		struct HDESK__ { int unused; }
+type	HDESK		typedef struct HDESK__ *HDESK
+type	struct HENHMETAFILE__		struct HENHMETAFILE__ { int unused; }
+type	HENHMETAFILE		typedef struct HENHMETAFILE__ *HENHMETAFILE
+type	struct HFONT__		struct HFONT__ { int unused; }
+type	HFONT		typedef struct HFONT__ *HFONT
+type	struct HICON__		struct HICON__ { int unused; }
+type	HICON		typedef struct HICON__ *HICON
+type	struct HMENU__		struct HMENU__ { int unused; }
+type	HMENU		typedef struct HMENU__ *HMENU
+type	struct HPALETTE__		struct HPALETTE__ { int unused; }
+type	HPALETTE		typedef struct HPALETTE__ *HPALETTE
+type	struct HPEN__		struct HPEN__ { int unused; }
+type	HPEN		typedef struct HPEN__ *HPEN
+type	struct HWINEVENTHOOK__		struct HWINEVENTHOOK__ { int unused; }
+type	HWINEVENTHOOK		typedef struct HWINEVENTHOOK__ *HWINEVENTHOOK
+type	struct HMONITOR__		struct HMONITOR__ { int unused; }
+type	HMONITOR		typedef struct HMONITOR__ *HMONITOR
+type	HCURSOR		typedef HICON HCURSOR
+type	COLORREF		typedef DWORD COLORREF
+type	LPCOLORREF		typedef DWORD *LPCOLORREF
+type	RECT,PRECT,NPRECT,LPRECT		typedef struct tagRECT { LONG left; LONG top; LONG right; LONG bottom; } RECT, *PRECT, *NPRECT, *LPRECT
+type	LPCRECT		typedef const RECT *LPCRECT
+type	RECTL,PRECTL,LPRECTL		typedef struct _RECTL { LONG left; LONG top; LONG right; LONG bottom; } RECTL, *PRECTL, *LPRECTL
+type	POINT,PPOINT,NPPOINT,LPPOINT		typedef struct tagPOINT { LONG x; LONG y; } POINT, *PPOINT, *NPPOINT, *LPPOINT
+type	POINTL,PPOINTL		typedef struct _POINTL { LONG x; LONG y; } POINTL, *PPOINTL
+type	SIZE,PSIZE,LPSIZE		typedef struct tagSIZE { LONG cx; LONG cy; } SIZE, *PSIZE, *LPSIZE
+type	SIZEL		typedef SIZE SIZEL
+type	POINTS,PPOINTS,LPPOINTS		typedef struct tagPOINTS { SHORT x; SHORT y; } POINTS, *PPOINTS, *LPPOINTS
+type	struct DPI_AWARENESS_CONTEXT__		struct DPI_AWARENESS_CONTEXT__ { int unused; }
+type	DPI_AWARENESS_CONTEXT		typedef struct DPI_AWARENESS_CONTEXT__ *DPI_AWARENESS_CONTEXT
+type	DPI_AWARENESS		typedef enum DPI_AWARENESS { DPI_AWARENESS_INVALID = - 1, DPI_AWARENESS_UNAWARE = 0, DPI_AWARENESS_SYSTEM_AWARE = 1, DPI_AWARENESS_PER_MONITOR_AWARE = 2 } DPI_AWARENESS
+type	DPI_HOSTING_BEHAVIOR		typedef enum DPI_HOSTING_BEHAVIOR { DPI_HOSTING_BEHAVIOR_INVALID = - 1, DPI_HOSTING_BEHAVIOR_DEFAULT = 0, DPI_HOSTING_BEHAVIOR_MIXED = 1 } DPI_HOSTING_BEHAVIOR
+const	HFILE_ERROR	-1
+const	APP_LOCAL_DEVICE_ID_SIZE	32
+const	DM_UPDATE	1
+const	DM_COPY	2
+const	DM_PROMPT	4
+const	DM_MODIFY	8
+const	DM_IN_BUFFER	8
+const	DM_IN_PROMPT	4
+const	DM_OUT_BUFFER	2
+const	DM_OUT_DEFAULT	1
+const	DC_FIELDS	1
+const	DC_PAPERS	2
+const	DC_PAPERSIZE	3
+const	DC_MINEXTENT	4
+const	DC_MAXEXTENT	5
+const	DC_BINS	6
+const	DC_DUPLEX	7
+const	DC_SIZE	8
+const	DC_EXTRA	9
+const	DC_VERSION	10
+const	DC_DRIVER	11
+const	DC_BINNAMES	12
+const	DC_ENUMRESOLUTIONS	13
+const	DC_FILEDEPENDENCIES	14
+const	DC_TRUETYPE	15
+const	DC_PAPERNAMES	16
+const	DC_ORIENTATION	17
+const	DC_COPIES	18
+const	DPI_AWARENESS_INVALID	-1
+const	DPI_AWARENESS_UNAWARE	0
+const	DPI_AWARENESS_SYSTEM_AWARE	1
+const	DPI_AWARENESS_PER_MONITOR_AWARE	2
+const	DPI_HOSTING_BEHAVIOR_INVALID	-1
+const	DPI_HOSTING_BEHAVIOR_DEFAULT	0
+const	DPI_HOSTING_BEHAVIOR_MIXED	1

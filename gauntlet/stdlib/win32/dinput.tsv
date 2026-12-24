@@ -1,0 +1,1 @@
+fn	DirectInput8Create	dll=dinput8 x86=20	extern HRESULT __stdcall DirectInput8Create(HINSTANCE hinst, DWORD dwVersion, const IID *const riidltf, LPVOID *ppvOut, LPUNKNOWN punkOuter)

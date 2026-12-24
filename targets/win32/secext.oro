@@ -1,0 +1,23 @@
+// secext.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/secext.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/secext {
+    use windows/minwindef
+    use windows/winnt
+    pub set EXTENDED_NAME_FORMAT = -2^31..2^31-1
+    pub fn GetUserNameExA(NameFormat ∈ EXTENDED_NAME_FORMAT, lpNameBuffer ∈ Array(0..255) inout, nSize ∈ minwindef.ULONG inout) (r ∈ winnt.BOOLEAN) where nSize <= len(lpNameBuffer) { host expr call GetUserNameExA(NameFormat, lpNameBuffer, &nSize) stdcall lib "secur32" }
+    pub fn GetComputerObjectNameA(NameFormat ∈ EXTENDED_NAME_FORMAT, lpNameBuffer ∈ Array(0..255) inout, nSize ∈ minwindef.ULONG inout) (r ∈ winnt.BOOLEAN) where nSize <= len(lpNameBuffer) { host expr call GetComputerObjectNameA(NameFormat, lpNameBuffer, &nSize) stdcall lib "secur32" }
+    pub fn TranslateNameA(lpAccountName ∈ String, AccountNameFormat ∈ EXTENDED_NAME_FORMAT, DesiredNameFormat ∈ EXTENDED_NAME_FORMAT, lpTranslatedName ∈ Array(0..255) inout, nSize ∈ minwindef.ULONG inout) (r ∈ winnt.BOOLEAN) where nulfree(lpAccountName) && nSize <= len(lpTranslatedName) { host expr call TranslateNameA(lpAccountName, AccountNameFormat, DesiredNameFormat, lpTranslatedName, &nSize) stdcall lib "secur32" }
+    pub NameUnknown = 0
+    pub NameFullyQualifiedDN = 1
+    pub NameSamCompatible = 2
+    pub NameDisplay = 3
+    pub NameUniqueId = 6
+    pub NameCanonical = 7
+    pub NameUserPrincipal = 8
+    pub NameCanonicalEx = 9
+    pub NameServicePrincipal = 10
+    pub NameDnsDomain = 12
+    pub NameGivenName = 13
+    pub NameSurname = 14
+}
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): GetComputerObjectNameW, GetUserNameExW, TranslateNameW

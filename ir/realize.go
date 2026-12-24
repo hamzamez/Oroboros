@@ -631,7 +631,7 @@ func Instance(tg *emit.Target, def string) (*Func, error) {
 		}
 		return v.(*Func), nil
 	}
-	ck, stored := instanceCacheKey(tg, "term", def, "")
+	ck, stored := instanceCacheKey(tg, "term", def, "", "")
 	c, _, err := cachedBuild(ck, stored, tg.OwnLibs, func(rec *depRec) (*Func, *Legality, error) {
 		c, err := instance(tg, def, rec)
 		return c, nil, err
@@ -695,7 +695,7 @@ func InstanceAt(tg *emit.Target, def string, fixed map[int]int64) (*Func, error)
 		}
 		return v.(*Func), nil
 	}
-	ck, stored := instanceCacheKey(tg, "term", def, key.fixed)
+	ck, stored := instanceCacheKey(tg, "term", def, key.fixed, "")
 	c, _, err := cachedBuild(ck, stored, tg.OwnLibs, func(rec *depRec) (*Func, *Legality, error) {
 		mod := def[:lastDot(def)]
 		forms, err := core.Read("use " + mod + "\nexport fn realization_probe() { 0 }")
@@ -829,7 +829,7 @@ func termCallee(tg *emit.Target, def string) (string, error) {
 		return "", err
 	}
 	calleeMu.Unlock()
-	ck, stored := instanceCacheKey(tg, "termfn", def, "")
+	ck, stored := instanceCacheKey(tg, "termfn", def, "", "")
 	f, leg, err := cachedBuild(ck, stored, tg.OwnLibs, func(rec *depRec) (*Func, *Legality, error) { return buildTermCallee(tg, def, name, rec) })
 	calleeMu.Lock()
 	defer calleeMu.Unlock()

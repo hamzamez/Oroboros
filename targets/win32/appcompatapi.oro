@@ -1,0 +1,8 @@
+// appcompatapi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/appcompatapi.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/appcompatapi {
+    use windows/guiddef
+    use windows/minwindef
+    use windows/winnt
+    pub fn ApphelpCheckShellObject(ObjectCLSID ∈ guiddef.GUID, bShimIfNecessary ∈ minwindef.BOOL) (pullFlags ∈ winnt.ULONGLONG, r ∈ minwindef.BOOL) { host expr call ApphelpCheckShellObject(&ObjectCLSID, bShimIfNecessary, &pullFlags) stdcall lib "apphelp" }
+}

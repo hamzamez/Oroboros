@@ -1,0 +1,1 @@
+fn	GetAppContainerNamedObjectPath	dll=kernel32 x86=20	BOOL __stdcall GetAppContainerNamedObjectPath(_In_opt_ HANDLE Token, _In_opt_ PSID AppContainerSid, _In_ ULONG ObjectPathLength, _Out_writes_opt_(ObjectPathLength) LPWSTR ObjectPath, _Out_ PULONG ReturnLength)

@@ -1,0 +1,4 @@
+fn	I_RpcNsGetBuffer	dll=rpcns4 x86=4	__declspec(dllimport) RPC_STATUS __stdcall I_RpcNsGetBuffer(PRPC_MESSAGE Message)
+fn	I_RpcNsSendReceive	dll=rpcns4 x86=8	__declspec(dllimport) RPC_STATUS __stdcall I_RpcNsSendReceive(PRPC_MESSAGE Message, RPC_BINDING_HANDLE *Handle)
+fn	I_RpcNsRaiseException	dll=rpcns4 x86=8	__declspec(dllimport) _Analysis_noreturn_ void __stdcall I_RpcNsRaiseException(PRPC_MESSAGE Message, RPC_STATUS Status)
+fn	I_RpcReBindBuffer	dll=rpcns4 x86=4	__declspec(dllimport) RPC_STATUS __stdcall I_RpcReBindBuffer(PRPC_MESSAGE Message)

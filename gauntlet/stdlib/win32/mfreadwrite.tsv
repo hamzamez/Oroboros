@@ -1,0 +1,7 @@
+fn	MFCreateSourceReaderFromURL	dll=mfreadwrite x86=12	extern HRESULT __stdcall MFCreateSourceReaderFromURL(_In_ LPCWSTR pwszURL, _In_opt_ IMFAttributes *pAttributes, _Out_ IMFSourceReader **ppSourceReader)
+fn	MFCreateSourceReaderFromByteStream	dll=mfreadwrite x86=12	extern HRESULT __stdcall MFCreateSourceReaderFromByteStream(_In_ IMFByteStream *pByteStream, _In_opt_ IMFAttributes *pAttributes, _Out_ IMFSourceReader **ppSourceReader)
+fn	MFCreateSourceReaderFromMediaSource	dll=mfreadwrite x86=12	extern HRESULT __stdcall MFCreateSourceReaderFromMediaSource(_In_ IMFMediaSource *pMediaSource, _In_opt_ IMFAttributes *pAttributes, _Out_ IMFSourceReader **ppSourceReader)
+fn	MFCreateSinkWriterFromURL	dll=mfreadwrite x86=16	extern HRESULT __stdcall MFCreateSinkWriterFromURL(_In_opt_ LPCWSTR pwszOutputURL, _In_opt_ IMFByteStream *pByteStream, _In_opt_ IMFAttributes *pAttributes, _Out_ IMFSinkWriter **ppSinkWriter)
+fn	MFCreateSinkWriterFromMediaSink	dll=mfreadwrite x86=12	extern HRESULT __stdcall MFCreateSinkWriterFromMediaSink(_In_ IMFMediaSink *pMediaSink, _In_opt_ IMFAttributes *pAttributes, _Out_ IMFSinkWriter **ppSinkWriter)
+type	IMFSourceReader		typedef struct IMFSourceReader IMFSourceReader
+type	IMFSinkWriter		typedef struct IMFSinkWriter IMFSinkWriter

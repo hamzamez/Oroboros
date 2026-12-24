@@ -1,0 +1,44 @@
+// consoleapi3.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/consoleapi3.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/consoleapi3 {
+    use windows/minwindef
+    use windows/wincontypes
+    use windows/windef
+    use windows/winnt
+    pub set CONSOLE_HISTORY_INFO = record { HistoryBufferSize ∈ minwindef.UINT, NumberOfHistoryBuffers ∈ minwindef.UINT, dwFlags ∈ minwindef.DWORD }
+    repr CONSOLE_HISTORY_INFO c(cbSize ∈ minwindef.UINT = size, HistoryBufferSize, NumberOfHistoryBuffers, dwFlags)
+    pub set CONSOLE_SELECTION_INFO = record { dwFlags ∈ minwindef.DWORD, dwSelectionAnchor ∈ wincontypes.COORD, srSelection ∈ wincontypes.SMALL_RECT }
+    repr CONSOLE_SELECTION_INFO c(dwFlags, dwSelectionAnchor, srSelection)
+    pub fn GetNumberOfConsoleMouseButtons() (lpNumberOfMouseButtons ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call GetNumberOfConsoleMouseButtons(&lpNumberOfMouseButtons) stdcall lib "kernel32" }
+    pub fn GetCurrentConsoleFont(hConsoleOutput ∈ winnt.HANDLE, bMaximumWindow ∈ minwindef.BOOL) (lpConsoleCurrentFont ∈ wincontypes.CONSOLE_FONT_INFO, r ∈ minwindef.BOOL) { host expr call GetCurrentConsoleFont(hConsoleOutput, bMaximumWindow, &lpConsoleCurrentFont) stdcall lib "kernel32" }
+    pub fn GetConsoleSelectionInfo() (lpConsoleSelectionInfo ∈ CONSOLE_SELECTION_INFO, r ∈ minwindef.BOOL) { host expr call GetConsoleSelectionInfo(&lpConsoleSelectionInfo) stdcall lib "kernel32" }
+    pub fn GetConsoleHistoryInfo() (lpConsoleHistoryInfo ∈ CONSOLE_HISTORY_INFO, r ∈ minwindef.BOOL) { host expr call GetConsoleHistoryInfo(&lpConsoleHistoryInfo) stdcall lib "kernel32" }
+    pub fn SetConsoleHistoryInfo(lpConsoleHistoryInfo ∈ CONSOLE_HISTORY_INFO) (r ∈ minwindef.BOOL) { host expr call SetConsoleHistoryInfo(&lpConsoleHistoryInfo) stdcall lib "kernel32" }
+    pub fn GetConsoleDisplayMode() (lpModeFlags ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call GetConsoleDisplayMode(&lpModeFlags) stdcall lib "kernel32" }
+    pub fn SetConsoleDisplayMode(hConsoleOutput ∈ winnt.HANDLE, dwFlags ∈ minwindef.DWORD) (lpNewScreenBufferDimensions ∈ wincontypes.COORD, r ∈ minwindef.BOOL) { host expr call SetConsoleDisplayMode(hConsoleOutput, dwFlags, &lpNewScreenBufferDimensions) stdcall lib "kernel32" }
+    pub fn GetConsoleWindow() (r ∈ Option(windef.HWND)) { host expr call GetConsoleWindow stdcall lib "kernel32" niche NULL }
+    pub fn AddConsoleAliasA(Source ∈ String, Target ∈ String, ExeName ∈ String) (r ∈ minwindef.BOOL) where nulfree(Source) && nulfree(Target) && nulfree(ExeName) { host expr call AddConsoleAliasA stdcall lib "kernel32" }
+    pub fn GetConsoleAliasA(Source ∈ String, TargetBuffer ∈ Array(0..255) inout, ExeName ∈ String) (r ∈ minwindef.DWORD) where nulfree(Source) && len(TargetBuffer) <= 2^32-1 && nulfree(ExeName) { host expr call GetConsoleAliasA(Source, TargetBuffer, len(TargetBuffer), ExeName) stdcall lib "kernel32" }
+    pub fn GetConsoleAliasesLengthA(ExeName ∈ String) (r ∈ minwindef.DWORD) where nulfree(ExeName) { host expr call GetConsoleAliasesLengthA stdcall lib "kernel32" }
+    pub fn GetConsoleAliasExesLengthA() (r ∈ minwindef.DWORD) { host expr call GetConsoleAliasExesLengthA stdcall lib "kernel32" }
+    pub fn GetConsoleAliasesA(AliasBuffer ∈ Array(0..255) inout, ExeName ∈ String) (r ∈ minwindef.DWORD) where len(AliasBuffer) <= 2^32-1 && nulfree(ExeName) { host expr call GetConsoleAliasesA(AliasBuffer, len(AliasBuffer), ExeName) stdcall lib "kernel32" }
+    pub fn GetConsoleAliasExesA(ExeNameBuffer ∈ Array(0..255) inout) (r ∈ minwindef.DWORD) where len(ExeNameBuffer) <= 2^32-1 { host expr call GetConsoleAliasExesA(ExeNameBuffer, len(ExeNameBuffer)) stdcall lib "kernel32" }
+    pub fn ExpungeConsoleCommandHistoryA(ExeName ∈ String) () where nulfree(ExeName) { host stmt call ExpungeConsoleCommandHistoryA stdcall lib "kernel32" }
+    pub fn SetConsoleNumberOfCommandsA(Number ∈ minwindef.DWORD, ExeName ∈ String) (r ∈ minwindef.BOOL) where nulfree(ExeName) { host expr call SetConsoleNumberOfCommandsA stdcall lib "kernel32" }
+    pub fn GetConsoleCommandHistoryLengthA(ExeName ∈ String) (r ∈ minwindef.DWORD) where nulfree(ExeName) { host expr call GetConsoleCommandHistoryLengthA stdcall lib "kernel32" }
+    pub fn GetConsoleCommandHistoryA(Commands ∈ Array(0..255) inout, ExeName ∈ String) (r ∈ minwindef.DWORD) where len(Commands) <= 2^32-1 && nulfree(ExeName) { host expr call GetConsoleCommandHistoryA(Commands, len(Commands), ExeName) stdcall lib "kernel32" }
+    pub CONSOLE_NO_SELECTION = 0
+    pub CONSOLE_SELECTION_IN_PROGRESS = 1
+    pub CONSOLE_SELECTION_NOT_EMPTY = 2
+    pub CONSOLE_MOUSE_SELECTION = 4
+    pub CONSOLE_MOUSE_DOWN = 8
+    pub HISTORY_NO_DUP_FLAG = 1
+    pub CONSOLE_FULLSCREEN = 1
+    pub CONSOLE_FULLSCREEN_HARDWARE = 2
+    pub CONSOLE_FULLSCREEN_MODE = 1
+    pub CONSOLE_WINDOWED_MODE = 2
+}
+// left out, CONSOLE_FONT_INFOEX: its field FaceName is an array of UTF-16, and only bytes are held inside a record: GetCurrentConsoleFontEx, SetCurrentConsoleFontEx
+// left out, a table of DWORD, and a C table here is of bytes: GetConsoleProcessList
+// left out, it answers a struct by value: GetConsoleFontSize
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): AddConsoleAliasW, ExpungeConsoleCommandHistoryW, GetConsoleAliasExesLengthW, GetConsoleAliasExesW, GetConsoleAliasW, GetConsoleAliasesLengthW, GetConsoleAliasesW, GetConsoleCommandHistoryLengthW, GetConsoleCommandHistoryW, SetConsoleNumberOfCommandsW

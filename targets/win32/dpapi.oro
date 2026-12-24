@@ -1,0 +1,29 @@
+// dpapi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/dpapi.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/dpapi {
+    use windows/minwindef
+    pub fn CryptUpdateProtectedState(pOldSid ∈ Option(ptr), pwszOldPassword ∈ Option(ptr), dwFlags ∈ minwindef.DWORD) (pdwSuccessCount ∈ minwindef.DWORD, pdwFailureCount ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call CryptUpdateProtectedState(pOldSid, pwszOldPassword, dwFlags, &pdwSuccessCount, &pdwFailureCount) stdcall lib "crypt32" }
+    pub dwFORCE_KEY_PROTECTION_DISABLED = 0
+    pub dwFORCE_KEY_PROTECTION_USER_SELECT = 1
+    pub dwFORCE_KEY_PROTECTION_HIGH = 2
+    pub CRYPTPROTECT_PROMPT_ON_UNPROTECT = 1
+    pub CRYPTPROTECT_PROMPT_ON_PROTECT = 2
+    pub CRYPTPROTECT_PROMPT_RESERVED = 4
+    pub CRYPTPROTECT_PROMPT_STRONG = 8
+    pub CRYPTPROTECT_PROMPT_REQUIRE_STRONG = 16
+    pub CRYPTPROTECT_UI_FORBIDDEN = 1
+    pub CRYPTPROTECT_LOCAL_MACHINE = 4
+    pub CRYPTPROTECT_CRED_SYNC = 8
+    pub CRYPTPROTECT_AUDIT = 16
+    pub CRYPTPROTECT_NO_RECOVERY = 32
+    pub CRYPTPROTECT_VERIFY_PROTECTION = 64
+    pub CRYPTPROTECT_CRED_REGENERATE = 128
+    pub CRYPTPROTECT_FIRST_RESERVED_FLAGVAL = 268435455
+    pub CRYPTPROTECT_LAST_RESERVED_FLAGVAL = 4294967295
+    pub CRYPTPROTECTMEMORY_BLOCK_SIZE = 16
+    pub CRYPTPROTECTMEMORY_SAME_PROCESS = 0
+    pub CRYPTPROTECTMEMORY_CROSS_PROCESS = 1
+    pub CRYPTPROTECTMEMORY_SAME_LOGON = 2
+}
+// left out, CRYPT_INTEGER_BLOB: it holds an address, and a program has none to give: CryptProtectData, CryptUnprotectData
+// left out, a pointer to what the header does not say: CryptProtectMemory, CryptUnprotectMemory

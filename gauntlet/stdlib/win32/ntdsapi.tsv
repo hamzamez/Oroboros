@@ -1,0 +1,347 @@
+fn	DsBindW	dll=ntdsapi x86=12	_Check_return_ __declspec(dllimport) DWORD __stdcall DsBindW(_In_opt_ LPCWSTR DomainControllerName, _In_opt_ LPCWSTR DnsDomainName, _Out_ HANDLE *phDS)
+fn	DsBindA	dll=ntdsapi x86=12	_Check_return_ __declspec(dllimport) DWORD __stdcall DsBindA(_In_opt_ LPCSTR DomainControllerName, _In_opt_ LPCSTR DnsDomainName, _Out_ HANDLE *phDS)
+fn	DsBindWithCredW	dll=ntdsapi x86=16	_Check_return_ __declspec(dllimport) DWORD __stdcall DsBindWithCredW(_In_opt_ LPCWSTR DomainControllerName, _In_opt_ LPCWSTR DnsDomainName, _In_opt_ RPC_AUTH_IDENTITY_HANDLE AuthIdentity, _Out_ HANDLE *phDS)
+fn	DsBindWithCredA	dll=ntdsapi x86=16	_Check_return_ __declspec(dllimport) DWORD __stdcall DsBindWithCredA(_In_opt_ LPCSTR DomainControllerName, _In_opt_ LPCSTR DnsDomainName, _In_opt_ RPC_AUTH_IDENTITY_HANDLE AuthIdentity, _Out_ HANDLE *phDS)
+fn	DsBindWithSpnW	dll=ntdsapi x86=20	_Check_return_ __declspec(dllimport) DWORD __stdcall DsBindWithSpnW(_In_opt_ LPCWSTR DomainControllerName, _In_opt_ LPCWSTR DnsDomainName, _In_opt_ RPC_AUTH_IDENTITY_HANDLE AuthIdentity, _In_opt_ LPCWSTR ServicePrincipalName, _Out_ HANDLE *phDS)
+fn	DsBindWithSpnA	dll=ntdsapi x86=20	_Check_return_ __declspec(dllimport) DWORD __stdcall DsBindWithSpnA(_In_opt_ LPCSTR DomainControllerName, _In_opt_ LPCSTR DnsDomainName, _In_opt_ RPC_AUTH_IDENTITY_HANDLE AuthIdentity, _In_opt_ LPCSTR ServicePrincipalName, _Out_ HANDLE *phDS)
+fn	DsBindWithSpnExW	dll=ntdsapi x86=24	_Check_return_ __declspec(dllimport) DWORD __stdcall DsBindWithSpnExW(_In_opt_ LPCWSTR DomainControllerName, _In_opt_ LPCWSTR DnsDomainName, _In_opt_ RPC_AUTH_IDENTITY_HANDLE AuthIdentity, _In_opt_ LPCWSTR ServicePrincipalName, _In_opt_ DWORD BindFlags, _Out_ HANDLE *phDS)
+fn	DsBindWithSpnExA	dll=ntdsapi x86=24	_Check_return_ __declspec(dllimport) DWORD __stdcall DsBindWithSpnExA(_In_opt_ LPCSTR DomainControllerName, _In_opt_ LPCSTR DnsDomainName, _In_opt_ RPC_AUTH_IDENTITY_HANDLE AuthIdentity, _In_opt_ LPCSTR ServicePrincipalName, _In_opt_ DWORD BindFlags, _Out_ HANDLE *phDS)
+fn	DsBindByInstanceW	dll=ntdsapi x86=32	_Check_return_ __declspec(dllimport) DWORD __stdcall DsBindByInstanceW(_In_opt_ LPCWSTR ServerName, _In_opt_ LPCWSTR Annotation, _In_opt_ GUID *InstanceGuid, _In_opt_ LPCWSTR DnsDomainName, _In_opt_ RPC_AUTH_IDENTITY_HANDLE AuthIdentity, _In_opt_ LPCWSTR ServicePrincipalName, _In_opt_ DWORD BindFlags, _Out_ HANDLE *phDS)
+fn	DsBindByInstanceA	dll=ntdsapi x86=32	_Check_return_ __declspec(dllimport) DWORD __stdcall DsBindByInstanceA(_In_opt_ LPCSTR ServerName, _In_opt_ LPCSTR Annotation, _In_opt_ GUID *InstanceGuid, _In_opt_ LPCSTR DnsDomainName, _In_opt_ RPC_AUTH_IDENTITY_HANDLE AuthIdentity, _In_opt_ LPCSTR ServicePrincipalName, _In_opt_ DWORD BindFlags, _Out_ HANDLE *phDS)
+fn	DsBindToISTGW	dll=ntdsapi x86=8	_Check_return_ __declspec(dllimport) DWORD __stdcall DsBindToISTGW(_In_opt_ LPCWSTR SiteName, _Out_ HANDLE *phDS)
+fn	DsBindToISTGA	dll=ntdsapi x86=8	_Check_return_ __declspec(dllimport) DWORD __stdcall DsBindToISTGA(_In_opt_ LPCSTR SiteName, _Out_ HANDLE *phDS)
+fn	DsBindingSetTimeout	dll=ntdsapi x86=8	_Check_return_ __declspec(dllimport) DWORD __stdcall DsBindingSetTimeout(_In_ HANDLE hDS, _In_ ULONG cTimeoutSecs)
+fn	DsUnBindW	dll=ntdsapi x86=4	__declspec(dllimport) DWORD __stdcall DsUnBindW(_In_ HANDLE *phDS)
+fn	DsUnBindA	dll=ntdsapi x86=4	__declspec(dllimport) DWORD __stdcall DsUnBindA(_In_ HANDLE *phDS)
+fn	DsMakePasswordCredentialsW	dll=ntdsapi x86=16	_Check_return_ __declspec(dllimport) DWORD __stdcall DsMakePasswordCredentialsW(_In_opt_ LPCWSTR User, _In_opt_ LPCWSTR Domain, _In_opt_ LPCWSTR Password, _Out_ RPC_AUTH_IDENTITY_HANDLE *pAuthIdentity)
+fn	DsMakePasswordCredentialsA	dll=ntdsapi x86=16	_Check_return_ __declspec(dllimport) DWORD __stdcall DsMakePasswordCredentialsA(_In_opt_ LPCSTR User, _In_opt_ LPCSTR Domain, _In_opt_ LPCSTR Password, _Out_ RPC_AUTH_IDENTITY_HANDLE *pAuthIdentity)
+fn	DsFreePasswordCredentials	dll=ntdsapi x86=4	__declspec(dllimport) void __stdcall DsFreePasswordCredentials(_In_ RPC_AUTH_IDENTITY_HANDLE AuthIdentity)
+fn	DsCrackNamesW	dll=ntdsapi x86=28	_Check_return_ __declspec(dllimport) DWORD __stdcall DsCrackNamesW(_In_opt_ HANDLE hDS, _In_ DS_NAME_FLAGS flags, _In_ DS_NAME_FORMAT formatOffered, _In_ DS_NAME_FORMAT formatDesired, _In_ DWORD cNames, _In_reads_(cNames) const LPCWSTR *rpNames, PDS_NAME_RESULTW *ppResult)
+fn	DsCrackNamesA	dll=ntdsapi x86=28	_Check_return_ __declspec(dllimport) DWORD __stdcall DsCrackNamesA(_In_opt_ HANDLE hDS, _In_ DS_NAME_FLAGS flags, _In_ DS_NAME_FORMAT formatOffered, _In_ DS_NAME_FORMAT formatDesired, _In_ DWORD cNames, _In_reads_(cNames) const LPCSTR *rpNames, PDS_NAME_RESULTA *ppResult)
+fn	DsFreeNameResultW	dll=ntdsapi x86=4	__declspec(dllimport) void __stdcall DsFreeNameResultW(_In_ DS_NAME_RESULTW *pResult)
+fn	DsFreeNameResultA	dll=ntdsapi x86=4	__declspec(dllimport) void __stdcall DsFreeNameResultA(_In_ DS_NAME_RESULTA *pResult)
+fn	DsGetSpnA	dll=ntdsapi x86=36	_Check_return_ __declspec(dllimport) DWORD __stdcall DsGetSpnA(_In_ DS_SPN_NAME_TYPE ServiceType, _In_ LPCSTR ServiceClass, _In_opt_ LPCSTR ServiceName, _In_ USHORT InstancePort, _In_ USHORT cInstanceNames, _In_reads_opt_(cInstanceNames) LPCSTR *pInstanceNames, _In_reads_opt_(cInstanceNames) const USHORT *pInstancePorts, _Out_ DWORD *pcSpn, LPSTR **prpszSpn)
+fn	DsGetSpnW	dll=ntdsapi x86=36	_Check_return_ __declspec(dllimport) DWORD __stdcall DsGetSpnW(_In_ DS_SPN_NAME_TYPE ServiceType, _In_ LPCWSTR ServiceClass, _In_opt_ LPCWSTR ServiceName, _In_ USHORT InstancePort, _In_ USHORT cInstanceNames, _In_reads_opt_(cInstanceNames) LPCWSTR *pInstanceNames, _In_reads_opt_(cInstanceNames) const USHORT *pInstancePorts, _Out_ DWORD *pcSpn, LPWSTR **prpszSpn)
+fn	DsFreeSpnArrayA	dll=ntdsapi x86=8	__declspec(dllimport) void __stdcall DsFreeSpnArrayA(_In_ DWORD cSpn, _Inout_updates_to_(cSpn, 0) LPSTR *rpszSpn)
+fn	DsFreeSpnArrayW	dll=ntdsapi x86=8	__declspec(dllimport) void __stdcall DsFreeSpnArrayW(_In_ DWORD cSpn, _Inout_updates_to_(cSpn, 0) LPWSTR *rpszSpn)
+fn	DsWriteAccountSpnA	dll=ntdsapi x86=20	_Check_return_ __declspec(dllimport) DWORD __stdcall DsWriteAccountSpnA(_In_ HANDLE hDS, _In_ DS_SPN_WRITE_OP Operation, _In_ LPCSTR pszAccount, _In_ DWORD cSpn, _In_reads_(cSpn) LPCSTR *rpszSpn)
+fn	DsWriteAccountSpnW	dll=ntdsapi x86=20	_Check_return_ __declspec(dllimport) DWORD __stdcall DsWriteAccountSpnW(_In_ HANDLE hDS, _In_ DS_SPN_WRITE_OP Operation, _In_ LPCWSTR pszAccount, _In_ DWORD cSpn, _In_reads_(cSpn) LPCWSTR *rpszSpn)
+fn	DsClientMakeSpnForTargetServerW	dll=ntdsapi x86=16	_Check_return_ __declspec(dllimport) DWORD __stdcall DsClientMakeSpnForTargetServerW(_In_ LPCWSTR ServiceClass, _In_ LPCWSTR ServiceName, _Inout_ DWORD *pcSpnLength, _Out_writes_to_(*pcSpnLength, *pcSpnLength) LPWSTR pszSpn)
+fn	DsClientMakeSpnForTargetServerA	dll=ntdsapi x86=16	_Check_return_ __declspec(dllimport) DWORD __stdcall DsClientMakeSpnForTargetServerA(_In_ LPCSTR ServiceClass, _In_ LPCSTR ServiceName, _Inout_ DWORD *pcSpnLength, _Out_writes_to_(*pcSpnLength, *pcSpnLength) LPSTR pszSpn)
+fn	DsServerRegisterSpnA	dll=ntdsapi x86=12	_Check_return_ __declspec(dllimport) DWORD __stdcall DsServerRegisterSpnA(DS_SPN_WRITE_OP Operation, _In_ LPCSTR ServiceClass, _In_opt_ LPCSTR UserObjectDN)
+fn	DsServerRegisterSpnW	dll=ntdsapi x86=12	_Check_return_ __declspec(dllimport) DWORD __stdcall DsServerRegisterSpnW(DS_SPN_WRITE_OP Operation, _In_ LPCWSTR ServiceClass, _In_opt_ LPCWSTR UserObjectDN)
+fn	DsReplicaSyncA	dll=ntdsapi x86=16	_Check_return_ __declspec(dllimport) DWORD __stdcall DsReplicaSyncA(_In_ HANDLE hDS, _In_ LPCSTR NameContext, _In_ const UUID *pUuidDsaSrc, ULONG Options)
+fn	DsReplicaSyncW	dll=ntdsapi x86=16	_Check_return_ __declspec(dllimport) DWORD __stdcall DsReplicaSyncW(_In_ HANDLE hDS, _In_ LPCWSTR NameContext, _In_ const UUID *pUuidDsaSrc, ULONG Options)
+fn	DsReplicaAddA	dll=ntdsapi x86=28	_Check_return_ __declspec(dllimport) DWORD __stdcall DsReplicaAddA(_In_ HANDLE hDS, _In_ LPCSTR NameContext, _In_ LPCSTR SourceDsaDn, _In_ LPCSTR TransportDn, _In_ LPCSTR SourceDsaAddress, _In_opt_ const PSCHEDULE pSchedule, DWORD Options)
+fn	DsReplicaAddW	dll=ntdsapi x86=28	_Check_return_ __declspec(dllimport) DWORD __stdcall DsReplicaAddW(_In_ HANDLE hDS, _In_ LPCWSTR NameContext, _In_ LPCWSTR SourceDsaDn, _In_ LPCWSTR TransportDn, _In_ LPCWSTR SourceDsaAddress, _In_opt_ const PSCHEDULE pSchedule, DWORD Options)
+fn	DsReplicaDelA	dll=ntdsapi x86=16	_Check_return_ __declspec(dllimport) DWORD __stdcall DsReplicaDelA(_In_ HANDLE hDS, _In_ LPCSTR NameContext, _In_ LPCSTR DsaSrc, ULONG Options)
+fn	DsReplicaDelW	dll=ntdsapi x86=16	_Check_return_ __declspec(dllimport) DWORD __stdcall DsReplicaDelW(_In_ HANDLE hDS, _In_ LPCWSTR NameContext, _In_ LPCWSTR DsaSrc, ULONG Options)
+fn	DsReplicaModifyA	dll=ntdsapi x86=36	_Check_return_ __declspec(dllimport) DWORD __stdcall DsReplicaModifyA(_In_ HANDLE hDS, _In_ LPCSTR NameContext, _In_opt_ const UUID *pUuidSourceDsa, _Reserved_ LPCSTR TransportDn, _In_ LPCSTR SourceDsaAddress, _In_opt_ const PSCHEDULE pSchedule, _Reserved_ DWORD ReplicaFlags, DWORD ModifyFields, DWORD Options)
+fn	DsReplicaModifyW	dll=ntdsapi x86=36	_Check_return_ __declspec(dllimport) DWORD __stdcall DsReplicaModifyW(_In_ HANDLE hDS, _In_ LPCWSTR NameContext, _In_opt_ const UUID *pUuidSourceDsa, _Reserved_ LPCWSTR TransportDn, _In_ LPCWSTR SourceDsaAddress, _In_opt_ const PSCHEDULE pSchedule, DWORD ReplicaFlags, DWORD ModifyFields, DWORD Options)
+fn	DsReplicaUpdateRefsA	dll=ntdsapi x86=20	_Check_return_ __declspec(dllimport) DWORD __stdcall DsReplicaUpdateRefsA(_In_ HANDLE hDS, _In_ LPCSTR NameContext, _In_ LPCSTR DsaDest, _In_ const UUID *pUuidDsaDest, ULONG Options)
+fn	DsReplicaUpdateRefsW	dll=ntdsapi x86=20	_Check_return_ __declspec(dllimport) DWORD __stdcall DsReplicaUpdateRefsW(_In_ HANDLE hDS, _In_ LPCWSTR NameContext, _In_ LPCWSTR DsaDest, _In_ const UUID *pUuidDsaDest, ULONG Options)
+fn	DsReplicaSyncAllA	dll=ntdsapi x86=24	_Check_return_ __declspec(dllimport) DWORD __stdcall DsReplicaSyncAllA(_In_ HANDLE hDS, _In_ LPCSTR pszNameContext, ULONG ulFlags, BOOL(__stdcall *pFnCallBack)(LPVOID, PDS_REPSYNCALL_UPDATEA), _In_opt_ LPVOID pCallbackData, PDS_REPSYNCALL_ERRINFOA **pErrors)
+fn	DsReplicaSyncAllW	dll=ntdsapi x86=24	_Check_return_ __declspec(dllimport) DWORD __stdcall DsReplicaSyncAllW(_In_ HANDLE hDS, _In_ LPCWSTR pszNameContext, ULONG ulFlags, BOOL(__stdcall *pFnCallBack)(LPVOID, PDS_REPSYNCALL_UPDATEW), _In_opt_ LPVOID pCallbackData, PDS_REPSYNCALL_ERRINFOW **pErrors)
+fn	DsRemoveDsServerW	dll=ntdsapi x86=20	_Check_return_ __declspec(dllimport) DWORD __stdcall DsRemoveDsServerW(_In_ HANDLE hDs, _In_ LPWSTR ServerDN, _In_opt_ LPWSTR DomainDN, _Out_opt_ BOOL *fLastDcInDomain, BOOL fCommit)
+fn	DsRemoveDsServerA	dll=ntdsapi x86=20	_Check_return_ __declspec(dllimport) DWORD __stdcall DsRemoveDsServerA(_In_ HANDLE hDs, _In_ LPSTR ServerDN, _In_opt_ LPSTR DomainDN, _Out_opt_ BOOL *fLastDcInDomain, BOOL fCommit)
+fn	DsRemoveDsDomainW	dll=ntdsapi x86=8	_Check_return_ __declspec(dllimport) DWORD __stdcall DsRemoveDsDomainW(_In_ HANDLE hDs, _In_ LPWSTR DomainDN)
+fn	DsRemoveDsDomainA	dll=ntdsapi x86=8	_Check_return_ __declspec(dllimport) DWORD __stdcall DsRemoveDsDomainA(_In_ HANDLE hDs, _In_ LPSTR DomainDN)
+fn	DsListSitesA	dll=ntdsapi x86=8	_Check_return_ __declspec(dllimport) DWORD __stdcall DsListSitesA(_In_ HANDLE hDs, PDS_NAME_RESULTA *ppSites)
+fn	DsListSitesW	dll=ntdsapi x86=8	_Check_return_ __declspec(dllimport) DWORD __stdcall DsListSitesW(_In_ HANDLE hDs, PDS_NAME_RESULTW *ppSites)
+fn	DsListServersInSiteA	dll=ntdsapi x86=12	_Check_return_ __declspec(dllimport) DWORD __stdcall DsListServersInSiteA(_In_ HANDLE hDs, _In_ LPCSTR site, PDS_NAME_RESULTA *ppServers)
+fn	DsListServersInSiteW	dll=ntdsapi x86=12	_Check_return_ __declspec(dllimport) DWORD __stdcall DsListServersInSiteW(_In_ HANDLE hDs, _In_ LPCWSTR site, PDS_NAME_RESULTW *ppServers)
+fn	DsListDomainsInSiteA	dll=ntdsapi x86=12	_Check_return_ __declspec(dllimport) DWORD __stdcall DsListDomainsInSiteA(_In_ HANDLE hDs, _In_ LPCSTR site, PDS_NAME_RESULTA *ppDomains)
+fn	DsListDomainsInSiteW	dll=ntdsapi x86=12	_Check_return_ __declspec(dllimport) DWORD __stdcall DsListDomainsInSiteW(_In_ HANDLE hDs, _In_ LPCWSTR site, PDS_NAME_RESULTW *ppDomains)
+fn	DsListServersForDomainInSiteA	dll=ntdsapi x86=16	_Check_return_ __declspec(dllimport) DWORD __stdcall DsListServersForDomainInSiteA(_In_ HANDLE hDs, _In_ LPCSTR domain, _In_ LPCSTR site, PDS_NAME_RESULTA *ppServers)
+fn	DsListServersForDomainInSiteW	dll=ntdsapi x86=16	_Check_return_ __declspec(dllimport) DWORD __stdcall DsListServersForDomainInSiteW(_In_ HANDLE hDs, _In_ LPCWSTR domain, _In_ LPCWSTR site, PDS_NAME_RESULTW *ppServers)
+fn	DsListInfoForServerA	dll=ntdsapi x86=12	_Check_return_ __declspec(dllimport) DWORD __stdcall DsListInfoForServerA(_In_ HANDLE hDs, _In_ LPCSTR server, PDS_NAME_RESULTA *ppInfo)
+fn	DsListInfoForServerW	dll=ntdsapi x86=12	_Check_return_ __declspec(dllimport) DWORD __stdcall DsListInfoForServerW(_In_ HANDLE hDs, _In_ LPCWSTR server, PDS_NAME_RESULTW *ppInfo)
+fn	DsListRolesA	dll=ntdsapi x86=8	_Check_return_ __declspec(dllimport) DWORD __stdcall DsListRolesA(_In_ HANDLE hDs, PDS_NAME_RESULTA *ppRoles)
+fn	DsListRolesW	dll=ntdsapi x86=8	_Check_return_ __declspec(dllimport) DWORD __stdcall DsListRolesW(_In_ HANDLE hDs, PDS_NAME_RESULTW *ppRoles)
+fn	DsQuerySitesByCostW	dll=ntdsapi x86=24	_Check_return_ __declspec(dllimport) DWORD __stdcall DsQuerySitesByCostW(_In_ HANDLE hDS, _In_ LPWSTR pwszFromSite, _In_reads_(cToSites) LPWSTR *rgwszToSites, _In_ DWORD cToSites, _Reserved_ DWORD dwFlags, PDS_SITE_COST_INFO *prgSiteInfo)
+fn	DsQuerySitesByCostA	dll=ntdsapi x86=24	_Check_return_ __declspec(dllimport) DWORD __stdcall DsQuerySitesByCostA(_In_ HANDLE hDS, _In_ LPSTR pszFromSite, _In_reads_(cToSites) LPSTR *rgszToSites, DWORD cToSites, _Reserved_ DWORD dwFlags, PDS_SITE_COST_INFO *prgSiteInfo)
+fn	DsQuerySitesFree	dll=ntdsapi x86=4	void __stdcall DsQuerySitesFree(_In_ PDS_SITE_COST_INFO rgSiteInfo)
+fn	DsMapSchemaGuidsA	dll=ntdsapi x86=16	_Check_return_ __declspec(dllimport) DWORD __stdcall DsMapSchemaGuidsA(_In_ HANDLE hDs, DWORD cGuids, _In_reads_(cGuids) GUID *rGuids, DS_SCHEMA_GUID_MAPA **ppGuidMap)
+fn	DsFreeSchemaGuidMapA	dll=ntdsapi x86=4	__declspec(dllimport) void __stdcall DsFreeSchemaGuidMapA(_In_ PDS_SCHEMA_GUID_MAPA pGuidMap)
+fn	DsMapSchemaGuidsW	dll=ntdsapi x86=16	_Check_return_ __declspec(dllimport) DWORD __stdcall DsMapSchemaGuidsW(_In_ HANDLE hDs, DWORD cGuids, _In_reads_(cGuids) GUID *rGuids, DS_SCHEMA_GUID_MAPW **ppGuidMap)
+fn	DsFreeSchemaGuidMapW	dll=ntdsapi x86=4	__declspec(dllimport) void __stdcall DsFreeSchemaGuidMapW(_In_ PDS_SCHEMA_GUID_MAPW pGuidMap)
+fn	DsGetDomainControllerInfoA	dll=ntdsapi x86=20	_Check_return_ __declspec(dllimport) DWORD __stdcall DsGetDomainControllerInfoA(_In_ HANDLE hDs, _In_ LPCSTR DomainName, _In_ DWORD InfoLevel, _Out_ DWORD *pcOut, void **ppInfo)
+fn	DsGetDomainControllerInfoW	dll=ntdsapi x86=20	_Check_return_ __declspec(dllimport) DWORD __stdcall DsGetDomainControllerInfoW(_In_ HANDLE hDs, _In_ LPCWSTR DomainName, _In_ DWORD InfoLevel, _Out_ DWORD *pcOut, void **ppInfo)
+fn	DsFreeDomainControllerInfoA	dll=ntdsapi x86=12	__declspec(dllimport) void __stdcall DsFreeDomainControllerInfoA(DWORD InfoLevel, DWORD cInfo, _In_reads_(cInfo) void *pInfo)
+fn	DsFreeDomainControllerInfoW	dll=ntdsapi x86=12	__declspec(dllimport) void __stdcall DsFreeDomainControllerInfoW(DWORD InfoLevel, DWORD cInfo, _In_reads_(cInfo) void *pInfo)
+fn	DsReplicaConsistencyCheck	dll=ntdsapi x86=12	_Check_return_ __declspec(dllimport) DWORD __stdcall DsReplicaConsistencyCheck(_In_ HANDLE hDS, DS_KCC_TASKID TaskID, DWORD dwFlags)
+fn	DsReplicaVerifyObjectsW	dll=ntdsapi x86=16	_Check_return_ __declspec(dllimport) DWORD __stdcall DsReplicaVerifyObjectsW(_In_ HANDLE hDS, _In_ LPCWSTR NameContext, _In_ const UUID *pUuidDsaSrc, ULONG ulOptions)
+fn	DsReplicaVerifyObjectsA	dll=ntdsapi x86=16	_Check_return_ __declspec(dllimport) DWORD __stdcall DsReplicaVerifyObjectsA(_In_ HANDLE hDS, _In_ LPCSTR NameContext, _In_ const UUID *pUuidDsaSrc, ULONG ulOptions)
+fn	DsReplicaGetInfoW	dll=ntdsapi x86=20	_Check_return_ __declspec(dllimport) DWORD __stdcall DsReplicaGetInfoW(_In_ HANDLE hDS, DS_REPL_INFO_TYPE InfoType, _In_opt_ LPCWSTR pszObject, _In_opt_ UUID *puuidForSourceDsaObjGuid, void **ppInfo)
+fn	DsReplicaGetInfo2W	dll=ntdsapi x86=36	_Check_return_ __declspec(dllimport) DWORD __stdcall DsReplicaGetInfo2W(_In_ HANDLE hDS, DS_REPL_INFO_TYPE InfoType, _In_opt_ LPCWSTR pszObject, _In_opt_ UUID *puuidForSourceDsaObjGuid, _In_opt_ LPCWSTR pszAttributeName, _In_opt_ LPCWSTR pszValue, DWORD dwFlags, DWORD dwEnumerationContext, void **ppInfo)
+fn	DsReplicaFreeInfo	dll=ntdsapi x86=8	__declspec(dllimport) void __stdcall DsReplicaFreeInfo(DS_REPL_INFO_TYPE InfoType, _In_ void *pInfo)
+fn	DsAddSidHistoryW	dll=ntdsapi x86=32	_Check_return_ __declspec(dllimport) DWORD __stdcall DsAddSidHistoryW(_In_ HANDLE hDS, _Reserved_ DWORD Flags, _In_ LPCWSTR SrcDomain, _In_ LPCWSTR SrcPrincipal, _In_opt_ LPCWSTR SrcDomainController, _In_opt_ RPC_AUTH_IDENTITY_HANDLE SrcDomainCreds, _In_ LPCWSTR DstDomain, _In_ LPCWSTR DstPrincipal)
+fn	DsAddSidHistoryA	dll=ntdsapi x86=32	_Check_return_ __declspec(dllimport) DWORD __stdcall DsAddSidHistoryA(_In_ HANDLE hDS, _Reserved_ DWORD Flags, _In_ LPCSTR SrcDomain, _In_ LPCSTR SrcPrincipal, _In_opt_ LPCSTR SrcDomainController, _In_opt_ RPC_AUTH_IDENTITY_HANDLE SrcDomainCreds, _In_ LPCSTR DstDomain, _In_ LPCSTR DstPrincipal)
+fn	DsInheritSecurityIdentityW	dll=ntdsapi x86=16	_Check_return_ __declspec(dllimport) DWORD __stdcall DsInheritSecurityIdentityW(_In_ HANDLE hDS, _Reserved_ DWORD Flags, _In_ LPCWSTR SrcPrincipal, _In_ LPCWSTR DstPrincipal)
+fn	DsInheritSecurityIdentityA	dll=ntdsapi x86=16	_Check_return_ __declspec(dllimport) DWORD __stdcall DsInheritSecurityIdentityA(_In_ HANDLE hDS, _Reserved_ DWORD Flags, _In_ LPCSTR SrcPrincipal, _In_ LPCSTR DstPrincipal)
+type	DS_NAME_FORMAT		typedef enum { DS_UNKNOWN_NAME = 0, DS_FQDN_1779_NAME = 1, DS_NT4_ACCOUNT_NAME = 2, DS_DISPLAY_NAME = 3, DS_UNIQUE_ID_NAME = 6, DS_CANONICAL_NAME = 7, DS_USER_PRINCIPAL_NAME = 8, DS_CANONICAL_NAME_EX = 9, DS_SERVICE_PRINCIPAL_NAME = 10, DS_SID_OR_SID_HISTORY_NAME = 11, DS_DNS_DOMAIN_NAME = 12 } DS_NAME_FORMAT
+type	DS_NAME_FLAGS		typedef enum { DS_NAME_NO_FLAGS = 0x0, DS_NAME_FLAG_SYNTACTICAL_ONLY = 0x1, DS_NAME_FLAG_EVAL_AT_DC = 0x2, DS_NAME_FLAG_GCVERIFY = 0x4, DS_NAME_FLAG_TRUST_REFERRAL = 0x8 } DS_NAME_FLAGS
+type	DS_SPN_NAME_TYPE		typedef enum { DS_SPN_DNS_HOST = 0, DS_SPN_DN_HOST = 1, DS_SPN_NB_HOST = 2, DS_SPN_DOMAIN = 3, DS_SPN_NB_DOMAIN = 4, DS_SPN_SERVICE = 5 } DS_SPN_NAME_TYPE
+type	DS_SPN_WRITE_OP		typedef enum { DS_SPN_ADD_SPN_OP = 0, DS_SPN_REPLACE_SPN_OP = 1, DS_SPN_DELETE_SPN_OP = 2 } DS_SPN_WRITE_OP
+type	DS_NAME_RESULT_ITEMA,PDS_NAME_RESULT_ITEMA		typedef struct { DWORD status; LPSTR pDomain; LPSTR pName; } DS_NAME_RESULT_ITEMA, *PDS_NAME_RESULT_ITEMA
+type	DS_NAME_RESULTA,PDS_NAME_RESULTA		typedef struct { DWORD cItems; PDS_NAME_RESULT_ITEMA rItems; } DS_NAME_RESULTA, *PDS_NAME_RESULTA
+type	DS_NAME_RESULT_ITEMW,PDS_NAME_RESULT_ITEMW		typedef struct { DWORD status; LPWSTR pDomain; LPWSTR pName; } DS_NAME_RESULT_ITEMW, *PDS_NAME_RESULT_ITEMW
+type	DS_NAME_RESULTW,PDS_NAME_RESULTW		typedef struct { DWORD cItems; PDS_NAME_RESULT_ITEMW rItems; } DS_NAME_RESULTW, *PDS_NAME_RESULTW
+type	DS_REPSYNCALL_ERROR		typedef enum { DS_REPSYNCALL_WIN32_ERROR_CONTACTING_SERVER = 0, DS_REPSYNCALL_WIN32_ERROR_REPLICATING = 1, DS_REPSYNCALL_SERVER_UNREACHABLE = 2 } DS_REPSYNCALL_ERROR
+type	DS_REPSYNCALL_EVENT		typedef enum { DS_REPSYNCALL_EVENT_ERROR = 0, DS_REPSYNCALL_EVENT_SYNC_STARTED = 1, DS_REPSYNCALL_EVENT_SYNC_COMPLETED = 2, DS_REPSYNCALL_EVENT_FINISHED = 3 } DS_REPSYNCALL_EVENT
+type	DS_REPSYNCALL_SYNCA,PDS_REPSYNCALL_SYNCA		typedef struct { LPSTR pszSrcId; LPSTR pszDstId; LPSTR pszNC; GUID *pguidSrc; GUID *pguidDst; } DS_REPSYNCALL_SYNCA, *PDS_REPSYNCALL_SYNCA
+type	DS_REPSYNCALL_SYNCW,PDS_REPSYNCALL_SYNCW		typedef struct { LPWSTR pszSrcId; LPWSTR pszDstId; LPWSTR pszNC; GUID *pguidSrc; GUID *pguidDst; } DS_REPSYNCALL_SYNCW, *PDS_REPSYNCALL_SYNCW
+type	DS_REPSYNCALL_ERRINFOA,PDS_REPSYNCALL_ERRINFOA		typedef struct { LPSTR pszSvrId; DS_REPSYNCALL_ERROR error; DWORD dwWin32Err; LPSTR pszSrcId; } DS_REPSYNCALL_ERRINFOA, *PDS_REPSYNCALL_ERRINFOA
+type	DS_REPSYNCALL_ERRINFOW,PDS_REPSYNCALL_ERRINFOW		typedef struct { LPWSTR pszSvrId; DS_REPSYNCALL_ERROR error; DWORD dwWin32Err; LPWSTR pszSrcId; } DS_REPSYNCALL_ERRINFOW, *PDS_REPSYNCALL_ERRINFOW
+type	DS_REPSYNCALL_UPDATEA,PDS_REPSYNCALL_UPDATEA		typedef struct { DS_REPSYNCALL_EVENT event; DS_REPSYNCALL_ERRINFOA *pErrInfo; DS_REPSYNCALL_SYNCA *pSync; } DS_REPSYNCALL_UPDATEA, *PDS_REPSYNCALL_UPDATEA
+type	DS_REPSYNCALL_UPDATEW,PDS_REPSYNCALL_UPDATEW		typedef struct { DS_REPSYNCALL_EVENT event; DS_REPSYNCALL_ERRINFOW *pErrInfo; DS_REPSYNCALL_SYNCW *pSync; } DS_REPSYNCALL_UPDATEW, *PDS_REPSYNCALL_UPDATEW
+type	DS_SITE_COST_INFO,PDS_SITE_COST_INFO		typedef struct { DWORD errorCode; DWORD cost; } DS_SITE_COST_INFO, *PDS_SITE_COST_INFO
+type	DS_SCHEMA_GUID_MAPA,PDS_SCHEMA_GUID_MAPA		typedef struct { GUID guid; DWORD guidType; LPSTR pName; } DS_SCHEMA_GUID_MAPA, *PDS_SCHEMA_GUID_MAPA
+type	DS_SCHEMA_GUID_MAPW,PDS_SCHEMA_GUID_MAPW		typedef struct { GUID guid; DWORD guidType; LPWSTR pName; } DS_SCHEMA_GUID_MAPW, *PDS_SCHEMA_GUID_MAPW
+type	DS_KCC_TASKID		typedef enum { DS_KCC_TASKID_UPDATE_TOPOLOGY = 0 } DS_KCC_TASKID
+type	DS_REPL_INFO_TYPE		typedef enum _DS_REPL_INFO_TYPE { DS_REPL_INFO_NEIGHBORS = 0, DS_REPL_INFO_CURSORS_FOR_NC = 1, DS_REPL_INFO_METADATA_FOR_OBJ = 2, DS_REPL_INFO_KCC_DSA_CONNECT_FAILURES = 3, DS_REPL_INFO_KCC_DSA_LINK_FAILURES = 4, DS_REPL_INFO_PENDING_OPS = 5, DS_REPL_INFO_METADATA_FOR_ATTR_VALUE = 6, DS_REPL_INFO_CURSORS_2_FOR_NC = 7, DS_REPL_INFO_CURSORS_3_FOR_NC = 8, DS_REPL_INFO_METADATA_2_FOR_OBJ = 9, DS_REPL_INFO_METADATA_2_FOR_ATTR_VALUE = 10, DS_REPL_INFO_METADATA_EXT_FOR_ATTR_VALUE = 11, DS_REPL_INFO_TYPE_MAX } DS_REPL_INFO_TYPE
+const	DS_BEHAVIOR_WIN2000	0
+const	DS_BEHAVIOR_WIN2003_WITH_MIXED_DOMAINS	1
+const	DS_BEHAVIOR_WIN2003	2
+const	DS_BEHAVIOR_WIN2008	3
+const	DS_BEHAVIOR_WIN2008R2	4
+const	DS_BEHAVIOR_WIN2012	5
+const	DS_BEHAVIOR_WIN2012R2	6
+const	DS_BEHAVIOR_WIN2016	7
+const	DS_BEHAVIOR_WIN2025	10
+const	DS_BEHAVIOR_LONGHORN	3
+const	DS_BEHAVIOR_WIN7	4
+const	DS_BEHAVIOR_WIN8	5
+const	DS_BEHAVIOR_WINBLUE	6
+const	DS_BEHAVIOR_WINTHRESHOLD	7
+const	DS_DEFAULT_LOCALE	1033
+const	DS_DEFAULT_LOCALE_COMPARE_FLAGS	200707
+const	DS_DOMAIN_SIMPLE_NAME	8
+const	DS_ENTERPRISE_SIMPLE_NAME	8
+const	DS_NAME_LEGAL_FLAGS	1
+const	NTDSAPI_BIND_ALLOW_DELEGATION	1
+const	NTDSAPI_BIND_FIND_BINDING	2
+const	NTDSAPI_BIND_FORCE_KERBEROS	4
+const	DS_REPSYNC_ASYNCHRONOUS_OPERATION	1
+const	DS_REPSYNC_WRITEABLE	2
+const	DS_REPSYNC_PERIODIC	4
+const	DS_REPSYNC_INTERSITE_MESSAGING	8
+const	DS_REPSYNC_FULL	32
+const	DS_REPSYNC_URGENT	64
+const	DS_REPSYNC_NO_DISCARD	128
+const	DS_REPSYNC_FORCE	256
+const	DS_REPSYNC_ADD_REFERENCE	512
+const	DS_REPSYNC_NEVER_COMPLETED	1024
+const	DS_REPSYNC_TWO_WAY	2048
+const	DS_REPSYNC_NEVER_NOTIFY	4096
+const	DS_REPSYNC_INITIAL	8192
+const	DS_REPSYNC_USE_COMPRESSION	16384
+const	DS_REPSYNC_ABANDONED	32768
+const	DS_REPSYNC_SELECT_SECRETS	32768
+const	DS_REPSYNC_INITIAL_IN_PROGRESS	65536
+const	DS_REPSYNC_PARTIAL_ATTRIBUTE_SET	131072
+const	DS_REPSYNC_REQUEUE	262144
+const	DS_REPSYNC_NOTIFICATION	524288
+const	DS_REPSYNC_ASYNCHRONOUS_REPLICA	1048576
+const	DS_REPSYNC_CRITICAL	2097152
+const	DS_REPSYNC_FULL_IN_PROGRESS	4194304
+const	DS_REPSYNC_PREEMPTED	8388608
+const	DS_REPSYNC_NONGC_RO_REPLICA	16777216
+const	DS_REPADD_ASYNCHRONOUS_OPERATION	1
+const	DS_REPADD_WRITEABLE	2
+const	DS_REPADD_INITIAL	4
+const	DS_REPADD_PERIODIC	8
+const	DS_REPADD_INTERSITE_MESSAGING	16
+const	DS_REPADD_ASYNCHRONOUS_REPLICA	32
+const	DS_REPADD_DISABLE_NOTIFICATION	64
+const	DS_REPADD_DISABLE_PERIODIC	128
+const	DS_REPADD_USE_COMPRESSION	256
+const	DS_REPADD_NEVER_NOTIFY	512
+const	DS_REPADD_TWO_WAY	1024
+const	DS_REPADD_CRITICAL	2048
+const	DS_REPADD_SELECT_SECRETS	4096
+const	DS_REPADD_NONGC_RO_REPLICA	16777216
+const	DS_REPDEL_ASYNCHRONOUS_OPERATION	1
+const	DS_REPDEL_WRITEABLE	2
+const	DS_REPDEL_INTERSITE_MESSAGING	4
+const	DS_REPDEL_IGNORE_ERRORS	8
+const	DS_REPDEL_LOCAL_ONLY	16
+const	DS_REPDEL_NO_SOURCE	32
+const	DS_REPDEL_REF_OK	64
+const	DS_REPMOD_ASYNCHRONOUS_OPERATION	1
+const	DS_REPMOD_WRITEABLE	2
+const	DS_REPMOD_UPDATE_FLAGS	1
+const	DS_REPMOD_UPDATE_INSTANCE	2
+const	DS_REPMOD_UPDATE_ADDRESS	2
+const	DS_REPMOD_UPDATE_SCHEDULE	4
+const	DS_REPMOD_UPDATE_RESULT	8
+const	DS_REPMOD_UPDATE_TRANSPORT	16
+const	DS_REPUPD_ASYNCHRONOUS_OPERATION	1
+const	DS_REPUPD_WRITEABLE	2
+const	DS_REPUPD_ADD_REFERENCE	4
+const	DS_REPUPD_DELETE_REFERENCE	8
+const	DS_REPUPD_REFERENCE_GCSPN	16
+const	DS_INSTANCETYPE_IS_NC_HEAD	1
+const	DS_INSTANCETYPE_NC_IS_WRITEABLE	4
+const	DS_INSTANCETYPE_NC_COMING	16
+const	DS_INSTANCETYPE_NC_GOING	32
+const	NTDSDSA_OPT_IS_GC	1
+const	NTDSDSA_OPT_DISABLE_INBOUND_REPL	2
+const	NTDSDSA_OPT_DISABLE_OUTBOUND_REPL	4
+const	NTDSDSA_OPT_DISABLE_NTDSCONN_XLATE	8
+const	NTDSDSA_OPT_DISABLE_SPN_REGISTRATION	16
+const	NTDSDSA_OPT_GENERATE_OWN_TOPO	32
+const	NTDSDSA_OPT_BLOCK_RPC	64
+const	NTDSCONN_OPT_IS_GENERATED	1
+const	NTDSCONN_OPT_TWOWAY_SYNC	2
+const	NTDSCONN_OPT_OVERRIDE_NOTIFY_DEFAULT	4
+const	NTDSCONN_OPT_USE_NOTIFY	8
+const	NTDSCONN_OPT_DISABLE_INTERSITE_COMPRESSION	16
+const	NTDSCONN_OPT_USER_OWNED_SCHEDULE	32
+const	NTDSCONN_OPT_RODC_TOPOLOGY	64
+const	NTDSCONN_KCC_NO_REASON	0
+const	NTDSCONN_KCC_GC_TOPOLOGY	1
+const	NTDSCONN_KCC_RING_TOPOLOGY	2
+const	NTDSCONN_KCC_MINIMIZE_HOPS_TOPOLOGY	4
+const	NTDSCONN_KCC_STALE_SERVERS_TOPOLOGY	8
+const	NTDSCONN_KCC_OSCILLATING_CONNECTION_TOPOLOGY	16
+const	NTDSCONN_KCC_INTERSITE_GC_TOPOLOGY	32
+const	NTDSCONN_KCC_INTERSITE_TOPOLOGY	64
+const	NTDSCONN_KCC_SERVER_FAILOVER_TOPOLOGY	128
+const	NTDSCONN_KCC_SITE_FAILOVER_TOPOLOGY	256
+const	NTDSCONN_KCC_REDUNDANT_SERVER_TOPOLOGY	512
+const	FRSCONN_PRIORITY_MASK	1879048192
+const	FRSCONN_MAX_PRIORITY	8
+const	NTDSCONN_OPT_IGNORE_SCHEDULE_MASK	2147483648
+const	NTDSSETTINGS_OPT_IS_AUTO_TOPOLOGY_DISABLED	1
+const	NTDSSETTINGS_OPT_IS_TOPL_CLEANUP_DISABLED	2
+const	NTDSSETTINGS_OPT_IS_TOPL_MIN_HOPS_DISABLED	4
+const	NTDSSETTINGS_OPT_IS_TOPL_DETECT_STALE_DISABLED	8
+const	NTDSSETTINGS_OPT_IS_INTER_SITE_AUTO_TOPOLOGY_DISABLED	16
+const	NTDSSETTINGS_OPT_IS_GROUP_CACHING_ENABLED	32
+const	NTDSSETTINGS_OPT_FORCE_KCC_WHISTLER_BEHAVIOR	64
+const	NTDSSETTINGS_OPT_FORCE_KCC_W2K_ELECTION	128
+const	NTDSSETTINGS_OPT_IS_RAND_BH_SELECTION_DISABLED	256
+const	NTDSSETTINGS_OPT_IS_SCHEDULE_HASHING_ENABLED	512
+const	NTDSSETTINGS_OPT_IS_REDUNDANT_SERVER_TOPOLOGY_ENABLED	1024
+const	NTDSSETTINGS_OPT_W2K3_IGNORE_SCHEDULES	2048
+const	NTDSSETTINGS_OPT_W2K3_BRIDGES_REQUIRED	4096
+const	NTDSSETTINGS_DEFAULT_SERVER_REDUNDANCY	2
+const	NTDSTRANSPORT_OPT_IGNORE_SCHEDULES	1
+const	NTDSTRANSPORT_OPT_BRIDGES_REQUIRED	2
+const	NTDSSITECONN_OPT_USE_NOTIFY	1
+const	NTDSSITECONN_OPT_TWOWAY_SYNC	2
+const	NTDSSITECONN_OPT_DISABLE_COMPRESSION	4
+const	NTDSSITELINK_OPT_USE_NOTIFY	1
+const	NTDSSITELINK_OPT_TWOWAY_SYNC	2
+const	NTDSSITELINK_OPT_DISABLE_COMPRESSION	4
+const	DS_REPSYNCALL_NO_OPTIONS	0
+const	DS_REPSYNCALL_ABORT_IF_SERVER_UNAVAILABLE	1
+const	DS_REPSYNCALL_SYNC_ADJACENT_SERVERS_ONLY	2
+const	DS_REPSYNCALL_ID_SERVERS_BY_DN	4
+const	DS_REPSYNCALL_DO_NOT_SYNC	8
+const	DS_REPSYNCALL_SKIP_INITIAL_CHECK	16
+const	DS_REPSYNCALL_PUSH_CHANGES_OUTWARD	32
+const	DS_REPSYNCALL_CROSS_SITE_BOUNDARIES	64
+const	DS_LIST_DSA_OBJECT_FOR_SERVER	0
+const	DS_LIST_DNS_HOST_NAME_FOR_SERVER	1
+const	DS_LIST_ACCOUNT_OBJECT_FOR_SERVER	2
+const	DS_ROLE_SCHEMA_OWNER	0
+const	DS_ROLE_DOMAIN_OWNER	1
+const	DS_ROLE_PDC_OWNER	2
+const	DS_ROLE_RID_OWNER	3
+const	DS_ROLE_INFRASTRUCTURE_OWNER	4
+const	DS_SCHEMA_GUID_NOT_FOUND	0
+const	DS_SCHEMA_GUID_ATTR	1
+const	DS_SCHEMA_GUID_ATTR_SET	2
+const	DS_SCHEMA_GUID_CLASS	3
+const	DS_SCHEMA_GUID_CONTROL_RIGHT	4
+const	DS_KCC_FLAG_ASYNC_OP	1
+const	DS_KCC_FLAG_DAMPED	2
+const	DS_EXIST_ADVISORY_MODE	1
+const	DS_REPL_INFO_FLAG_IMPROVE_LINKED_ATTRS	1
+const	DS_REPL_NBR_WRITEABLE	16
+const	DS_REPL_NBR_SYNC_ON_STARTUP	32
+const	DS_REPL_NBR_DO_SCHEDULED_SYNCS	64
+const	DS_REPL_NBR_USE_ASYNC_INTERSITE_TRANSPORT	128
+const	DS_REPL_NBR_TWO_WAY_SYNC	512
+const	DS_REPL_NBR_NONGC_RO_REPLICA	1024
+const	DS_REPL_NBR_RETURN_OBJECT_PARENTS	2048
+const	DS_REPL_NBR_SELECT_SECRETS	4096
+const	DS_REPL_NBR_FULL_SYNC_IN_PROGRESS	65536
+const	DS_REPL_NBR_FULL_SYNC_NEXT_PACKET	131072
+const	DS_REPL_NBR_GCSPN	1048576
+const	DS_REPL_NBR_NEVER_SYNCED	2097152
+const	DS_REPL_NBR_PREEMPTED	16777216
+const	DS_REPL_NBR_IGNORE_CHANGE_NOTIFICATIONS	67108864
+const	DS_REPL_NBR_DISABLE_SCHEDULED_SYNC	134217728
+const	DS_REPL_NBR_COMPRESS_CHANGES	268435456
+const	DS_REPL_NBR_NO_CHANGE_NOTIFICATIONS	536870912
+const	DS_REPL_NBR_PARTIAL_ATTRIBUTE_SET	1073741824
+const	DS_REPL_NBR_MODIFIABLE_MASK	1006633568
+const	ADAM_REPL_AUTHENTICATION_MODE_NEGOTIATE_PASS_THROUGH	0
+const	ADAM_REPL_AUTHENTICATION_MODE_NEGOTIATE	1
+const	ADAM_REPL_AUTHENTICATION_MODE_MUTUAL_AUTH_REQUIRED	2
+const	FLAG_FOREST_OPTIONAL_FEATURE	1
+const	FLAG_DOMAIN_OPTIONAL_FEATURE	2
+const	FLAG_DISABLABLE_OPTIONAL_FEATURE	4
+const	FLAG_SERVER_OPTIONAL_FEATURE	8
+const	DS_UNKNOWN_NAME	0
+const	DS_FQDN_1779_NAME	1
+const	DS_NT4_ACCOUNT_NAME	2
+const	DS_DISPLAY_NAME	3
+const	DS_UNIQUE_ID_NAME	6
+const	DS_CANONICAL_NAME	7
+const	DS_USER_PRINCIPAL_NAME	8
+const	DS_CANONICAL_NAME_EX	9
+const	DS_SERVICE_PRINCIPAL_NAME	10
+const	DS_SID_OR_SID_HISTORY_NAME	11
+const	DS_DNS_DOMAIN_NAME	12
+const	DS_NAME_NO_FLAGS	0
+const	DS_NAME_FLAG_SYNTACTICAL_ONLY	1
+const	DS_NAME_FLAG_EVAL_AT_DC	2
+const	DS_NAME_FLAG_GCVERIFY	4
+const	DS_NAME_FLAG_TRUST_REFERRAL	8
+const	DS_NAME_NO_ERROR	0
+const	DS_NAME_ERROR_RESOLVING	1
+const	DS_NAME_ERROR_NOT_FOUND	2
+const	DS_NAME_ERROR_NOT_UNIQUE	3
+const	DS_NAME_ERROR_NO_MAPPING	4
+const	DS_NAME_ERROR_DOMAIN_ONLY	5
+const	DS_NAME_ERROR_NO_SYNTACTICAL_MAPPING	6
+const	DS_NAME_ERROR_TRUST_REFERRAL	7
+const	DS_SPN_DNS_HOST	0
+const	DS_SPN_DN_HOST	1
+const	DS_SPN_NB_HOST	2
+const	DS_SPN_DOMAIN	3
+const	DS_SPN_NB_DOMAIN	4
+const	DS_SPN_SERVICE	5
+const	DS_SPN_ADD_SPN_OP	0
+const	DS_SPN_REPLACE_SPN_OP	1
+const	DS_SPN_DELETE_SPN_OP	2
+const	DS_REPSYNCALL_WIN32_ERROR_CONTACTING_SERVER	0
+const	DS_REPSYNCALL_WIN32_ERROR_REPLICATING	1
+const	DS_REPSYNCALL_SERVER_UNREACHABLE	2
+const	DS_REPSYNCALL_EVENT_ERROR	0
+const	DS_REPSYNCALL_EVENT_SYNC_STARTED	1
+const	DS_REPSYNCALL_EVENT_SYNC_COMPLETED	2
+const	DS_REPSYNCALL_EVENT_FINISHED	3
+const	DS_KCC_TASKID_UPDATE_TOPOLOGY	0
+const	DS_REPL_INFO_NEIGHBORS	0
+const	DS_REPL_INFO_CURSORS_FOR_NC	1
+const	DS_REPL_INFO_METADATA_FOR_OBJ	2
+const	DS_REPL_INFO_KCC_DSA_CONNECT_FAILURES	3
+const	DS_REPL_INFO_KCC_DSA_LINK_FAILURES	4
+const	DS_REPL_INFO_PENDING_OPS	5
+const	DS_REPL_INFO_METADATA_FOR_ATTR_VALUE	6
+const	DS_REPL_INFO_CURSORS_2_FOR_NC	7
+const	DS_REPL_INFO_CURSORS_3_FOR_NC	8
+const	DS_REPL_INFO_METADATA_2_FOR_OBJ	9
+const	DS_REPL_INFO_METADATA_2_FOR_ATTR_VALUE	10
+const	DS_REPL_INFO_METADATA_EXT_FOR_ATTR_VALUE	11
+const	DS_REPL_INFO_TYPE_MAX	12
+const	DS_REPL_OP_TYPE_SYNC	0
+const	DS_REPL_OP_TYPE_ADD	1
+const	DS_REPL_OP_TYPE_DELETE	2
+const	DS_REPL_OP_TYPE_MODIFY	3
+const	DS_REPL_OP_TYPE_UPDATE_REFS	4

@@ -1,0 +1,137 @@
+type	SECURITY_ATTRIBUTES,PSECURITY_ATTRIBUTES,LPSECURITY_ATTRIBUTES		typedef struct _SECURITY_ATTRIBUTES { DWORD nLength; LPVOID lpSecurityDescriptor; BOOL bInheritHandle; } SECURITY_ATTRIBUTES, *PSECURITY_ATTRIBUTES, *LPSECURITY_ATTRIBUTES
+type	OVERLAPPED,LPOVERLAPPED		typedef struct _OVERLAPPED { ULONG_PTR Internal; ULONG_PTR InternalHigh; union { struct { DWORD Offset; DWORD OffsetHigh; }; PVOID Pointer; }; HANDLE hEvent; } OVERLAPPED, *LPOVERLAPPED
+type	OVERLAPPED_ENTRY,LPOVERLAPPED_ENTRY		typedef struct _OVERLAPPED_ENTRY { ULONG_PTR lpCompletionKey; LPOVERLAPPED lpOverlapped; ULONG_PTR Internal; DWORD dwNumberOfBytesTransferred; } OVERLAPPED_ENTRY, *LPOVERLAPPED_ENTRY
+type	SYSTEMTIME,PSYSTEMTIME,LPSYSTEMTIME		typedef struct _SYSTEMTIME { WORD wYear; WORD wMonth; WORD wDayOfWeek; WORD wDay; WORD wHour; WORD wMinute; WORD wSecond; WORD wMilliseconds; } SYSTEMTIME, *PSYSTEMTIME, *LPSYSTEMTIME
+type	WIN32_FIND_DATAA,PWIN32_FIND_DATAA,LPWIN32_FIND_DATAA		typedef struct _WIN32_FIND_DATAA { DWORD dwFileAttributes; FILETIME ftCreationTime; FILETIME ftLastAccessTime; FILETIME ftLastWriteTime; DWORD nFileSizeHigh; DWORD nFileSizeLow; DWORD dwReserved0; DWORD dwReserved1; _Field_z_ CHAR cFileName[260]; _Field_z_ CHAR cAlternateFileName[14]; } WIN32_FIND_DATAA, *PWIN32_FIND_DATAA, *LPWIN32_FIND_DATAA
+type	WIN32_FIND_DATAW,PWIN32_FIND_DATAW,LPWIN32_FIND_DATAW		typedef struct _WIN32_FIND_DATAW { DWORD dwFileAttributes; FILETIME ftCreationTime; FILETIME ftLastAccessTime; FILETIME ftLastWriteTime; DWORD nFileSizeHigh; DWORD nFileSizeLow; DWORD dwReserved0; DWORD dwReserved1; _Field_z_ WCHAR cFileName[260]; _Field_z_ WCHAR cAlternateFileName[14]; } WIN32_FIND_DATAW, *PWIN32_FIND_DATAW, *LPWIN32_FIND_DATAW
+type	WIN32_FIND_DATA		typedef WIN32_FIND_DATAA WIN32_FIND_DATA
+type	FINDEX_INFO_LEVELS		typedef enum _FINDEX_INFO_LEVELS { FindExInfoStandard, FindExInfoBasic, FindExInfoMaxInfoLevel } FINDEX_INFO_LEVELS
+type	FINDEX_SEARCH_OPS		typedef enum _FINDEX_SEARCH_OPS { FindExSearchNameMatch, FindExSearchLimitToDirectories, FindExSearchLimitToDevices, FindExSearchMaxSearchOp } FINDEX_SEARCH_OPS
+type	READ_DIRECTORY_NOTIFY_INFORMATION_CLASS,PREAD_DIRECTORY_NOTIFY_INFORMATION_CLASS		typedef enum _READ_DIRECTORY_NOTIFY_INFORMATION_CLASS { ReadDirectoryNotifyInformation = 1, ReadDirectoryNotifyExtendedInformation, ReadDirectoryNotifyFullInformation, ReadDirectoryNotifyMaximumInformation } READ_DIRECTORY_NOTIFY_INFORMATION_CLASS, *PREAD_DIRECTORY_NOTIFY_INFORMATION_CLASS
+type	GET_FILEEX_INFO_LEVELS		typedef enum _GET_FILEEX_INFO_LEVELS { GetFileExInfoStandard, GetFileExMaxInfoLevel } GET_FILEEX_INFO_LEVELS
+type	FILE_INFO_BY_HANDLE_CLASS,PFILE_INFO_BY_HANDLE_CLASS		typedef enum _FILE_INFO_BY_HANDLE_CLASS { FileBasicInfo, FileStandardInfo, FileNameInfo, FileRenameInfo, FileDispositionInfo, FileAllocationInfo, FileEndOfFileInfo, FileStreamInfo, FileCompressionInfo, FileAttributeTagInfo, FileIdBothDirectoryInfo, FileIdBothDirectoryRestartInfo, FileIoPriorityHintInfo, FileRemoteProtocolInfo, FileFullDirectoryInfo, FileFullDirectoryRestartInfo, FileStorageInfo, FileAlignmentInfo, FileIdInfo, FileIdExtdDirectoryInfo, FileIdExtdDirectoryRestartInfo, FileDispositionInfoEx, FileRenameInfoEx, FileCaseSensitiveInfo, FileNormalizedNameInfo, MaximumFileInfoByHandleClass } FILE_INFO_BY_HANDLE_CLASS, *PFILE_INFO_BY_HANDLE_CLASS
+type	FILE_INFO_BY_NAME_CLASS,PFILE_INFO_BY_NAME_CLASS		typedef enum _FILE_INFO_BY_NAME_CLASS { FileStatByNameInfo, FileStatLxByNameInfo, FileCaseSensitiveByNameInfo, FileStatBasicByNameInfo, MaximumFileInfoByNameClass } FILE_INFO_BY_NAME_CLASS, *PFILE_INFO_BY_NAME_CLASS
+type	PCRITICAL_SECTION		typedef PRTL_CRITICAL_SECTION PCRITICAL_SECTION
+type	LPCRITICAL_SECTION		typedef PRTL_CRITICAL_SECTION LPCRITICAL_SECTION
+type	LPOVERLAPPED_COMPLETION_ROUTINE		typedef void(__stdcall *LPOVERLAPPED_COMPLETION_ROUTINE)(_In_ DWORD dwErrorCode, _In_ DWORD dwNumberOfBytesTransfered, _Inout_ LPOVERLAPPED lpOverlapped)
+type	PROCESS_HEAP_ENTRY,LPPROCESS_HEAP_ENTRY,PPROCESS_HEAP_ENTRY		typedef struct _PROCESS_HEAP_ENTRY { PVOID lpData; DWORD cbData; BYTE cbOverhead; BYTE iRegionIndex; WORD wFlags; union { struct { HANDLE hMem; DWORD dwReserved[3]; } Block; struct { DWORD dwCommittedSize; DWORD dwUnCommittedSize; LPVOID lpFirstBlock; LPVOID lpLastBlock; } Region; }; } PROCESS_HEAP_ENTRY, *LPPROCESS_HEAP_ENTRY, *PPROCESS_HEAP_ENTRY
+type	REASON_CONTEXT,PREASON_CONTEXT		typedef struct _REASON_CONTEXT { ULONG Version; DWORD Flags; union { struct { HMODULE LocalizedReasonModule; ULONG LocalizedReasonId; ULONG ReasonStringCount; LPWSTR *ReasonStrings; } Detailed; LPWSTR SimpleReasonString; } Reason; } REASON_CONTEXT, *PREASON_CONTEXT
+type	PTHREAD_START_ROUTINE		typedef DWORD(__stdcall *PTHREAD_START_ROUTINE)(LPVOID lpThreadParameter)
+type	LPTHREAD_START_ROUTINE		typedef PTHREAD_START_ROUTINE LPTHREAD_START_ROUTINE
+type	PENCLAVE_ROUTINE		typedef LPVOID(__stdcall *PENCLAVE_ROUTINE)(LPVOID lpThreadParameter)
+type	LPENCLAVE_ROUTINE		typedef PENCLAVE_ROUTINE LPENCLAVE_ROUTINE
+type	EXCEPTION_DEBUG_INFO,LPEXCEPTION_DEBUG_INFO		typedef struct _EXCEPTION_DEBUG_INFO { EXCEPTION_RECORD ExceptionRecord; DWORD dwFirstChance; } EXCEPTION_DEBUG_INFO, *LPEXCEPTION_DEBUG_INFO
+type	CREATE_THREAD_DEBUG_INFO,LPCREATE_THREAD_DEBUG_INFO		typedef struct _CREATE_THREAD_DEBUG_INFO { HANDLE hThread; LPVOID lpThreadLocalBase; LPTHREAD_START_ROUTINE lpStartAddress; } CREATE_THREAD_DEBUG_INFO, *LPCREATE_THREAD_DEBUG_INFO
+type	CREATE_PROCESS_DEBUG_INFO,LPCREATE_PROCESS_DEBUG_INFO		typedef struct _CREATE_PROCESS_DEBUG_INFO { HANDLE hFile; HANDLE hProcess; HANDLE hThread; LPVOID lpBaseOfImage; DWORD dwDebugInfoFileOffset; DWORD nDebugInfoSize; LPVOID lpThreadLocalBase; LPTHREAD_START_ROUTINE lpStartAddress; LPVOID lpImageName; WORD fUnicode; } CREATE_PROCESS_DEBUG_INFO, *LPCREATE_PROCESS_DEBUG_INFO
+type	EXIT_THREAD_DEBUG_INFO,LPEXIT_THREAD_DEBUG_INFO		typedef struct _EXIT_THREAD_DEBUG_INFO { DWORD dwExitCode; } EXIT_THREAD_DEBUG_INFO, *LPEXIT_THREAD_DEBUG_INFO
+type	EXIT_PROCESS_DEBUG_INFO,LPEXIT_PROCESS_DEBUG_INFO		typedef struct _EXIT_PROCESS_DEBUG_INFO { DWORD dwExitCode; } EXIT_PROCESS_DEBUG_INFO, *LPEXIT_PROCESS_DEBUG_INFO
+type	LOAD_DLL_DEBUG_INFO,LPLOAD_DLL_DEBUG_INFO		typedef struct _LOAD_DLL_DEBUG_INFO { HANDLE hFile; LPVOID lpBaseOfDll; DWORD dwDebugInfoFileOffset; DWORD nDebugInfoSize; LPVOID lpImageName; WORD fUnicode; } LOAD_DLL_DEBUG_INFO, *LPLOAD_DLL_DEBUG_INFO
+type	UNLOAD_DLL_DEBUG_INFO,LPUNLOAD_DLL_DEBUG_INFO		typedef struct _UNLOAD_DLL_DEBUG_INFO { LPVOID lpBaseOfDll; } UNLOAD_DLL_DEBUG_INFO, *LPUNLOAD_DLL_DEBUG_INFO
+type	OUTPUT_DEBUG_STRING_INFO,LPOUTPUT_DEBUG_STRING_INFO		typedef struct _OUTPUT_DEBUG_STRING_INFO { LPSTR lpDebugStringData; WORD fUnicode; WORD nDebugStringLength; } OUTPUT_DEBUG_STRING_INFO, *LPOUTPUT_DEBUG_STRING_INFO
+type	RIP_INFO,LPRIP_INFO		typedef struct _RIP_INFO { DWORD dwError; DWORD dwType; } RIP_INFO, *LPRIP_INFO
+type	DEBUG_EVENT,LPDEBUG_EVENT		typedef struct _DEBUG_EVENT { DWORD dwDebugEventCode; DWORD dwProcessId; DWORD dwThreadId; union { EXCEPTION_DEBUG_INFO Exception; CREATE_THREAD_DEBUG_INFO CreateThread; CREATE_PROCESS_DEBUG_INFO CreateProcessInfo; EXIT_THREAD_DEBUG_INFO ExitThread; EXIT_PROCESS_DEBUG_INFO ExitProcess; LOAD_DLL_DEBUG_INFO LoadDll; UNLOAD_DLL_DEBUG_INFO UnloadDll; OUTPUT_DEBUG_STRING_INFO DebugString; RIP_INFO RipInfo; } u; } DEBUG_EVENT, *LPDEBUG_EVENT
+type	LPCONTEXT		typedef PCONTEXT LPCONTEXT
+const	FIND_FIRST_EX_CASE_SENSITIVE	1
+const	FIND_FIRST_EX_LARGE_FETCH	2
+const	FIND_FIRST_EX_ON_DISK_ENTRIES_ONLY	4
+const	LOCKFILE_FAIL_IMMEDIATELY	1
+const	LOCKFILE_EXCLUSIVE_LOCK	2
+const	PROCESS_HEAP_REGION	1
+const	PROCESS_HEAP_UNCOMMITTED_RANGE	2
+const	PROCESS_HEAP_ENTRY_BUSY	4
+const	PROCESS_HEAP_SEG_ALLOC	8
+const	PROCESS_HEAP_ENTRY_MOVEABLE	16
+const	PROCESS_HEAP_ENTRY_DDESHARE	32
+const	EXCEPTION_DEBUG_EVENT	1
+const	CREATE_THREAD_DEBUG_EVENT	2
+const	CREATE_PROCESS_DEBUG_EVENT	3
+const	EXIT_THREAD_DEBUG_EVENT	4
+const	EXIT_PROCESS_DEBUG_EVENT	5
+const	LOAD_DLL_DEBUG_EVENT	6
+const	UNLOAD_DLL_DEBUG_EVENT	7
+const	OUTPUT_DEBUG_STRING_EVENT	8
+const	RIP_EVENT	9
+const	STILL_ACTIVE	259
+const	EXCEPTION_ACCESS_VIOLATION	3221225477
+const	EXCEPTION_DATATYPE_MISALIGNMENT	2147483650
+const	EXCEPTION_BREAKPOINT	2147483651
+const	EXCEPTION_SINGLE_STEP	2147483652
+const	EXCEPTION_ARRAY_BOUNDS_EXCEEDED	3221225612
+const	EXCEPTION_FLT_DENORMAL_OPERAND	3221225613
+const	EXCEPTION_FLT_DIVIDE_BY_ZERO	3221225614
+const	EXCEPTION_FLT_INEXACT_RESULT	3221225615
+const	EXCEPTION_FLT_INVALID_OPERATION	3221225616
+const	EXCEPTION_FLT_OVERFLOW	3221225617
+const	EXCEPTION_FLT_STACK_CHECK	3221225618
+const	EXCEPTION_FLT_UNDERFLOW	3221225619
+const	EXCEPTION_INT_DIVIDE_BY_ZERO	3221225620
+const	EXCEPTION_INT_OVERFLOW	3221225621
+const	EXCEPTION_PRIV_INSTRUCTION	3221225622
+const	EXCEPTION_IN_PAGE_ERROR	3221225478
+const	EXCEPTION_ILLEGAL_INSTRUCTION	3221225501
+const	EXCEPTION_NONCONTINUABLE_EXCEPTION	3221225509
+const	EXCEPTION_STACK_OVERFLOW	3221225725
+const	EXCEPTION_INVALID_DISPOSITION	3221225510
+const	EXCEPTION_GUARD_PAGE	2147483649
+const	EXCEPTION_INVALID_HANDLE	3221225480
+const	CONTROL_C_EXIT	3221225786
+const	LMEM_FIXED	0
+const	LMEM_MOVEABLE	2
+const	LMEM_NOCOMPACT	16
+const	LMEM_NODISCARD	32
+const	LMEM_ZEROINIT	64
+const	LMEM_MODIFY	128
+const	LMEM_DISCARDABLE	3840
+const	LMEM_VALID_FLAGS	3954
+const	LMEM_INVALID_HANDLE	32768
+const	LHND	66
+const	LPTR	64
+const	NONZEROLHND	2
+const	NONZEROLPTR	0
+const	LMEM_DISCARDED	16384
+const	LMEM_LOCKCOUNT	255
+const	NUMA_NO_PREFERRED_NODE	4294967295
+const	FindExInfoStandard	0
+const	FindExInfoBasic	1
+const	FindExInfoMaxInfoLevel	2
+const	FindExSearchNameMatch	0
+const	FindExSearchLimitToDirectories	1
+const	FindExSearchLimitToDevices	2
+const	FindExSearchMaxSearchOp	3
+const	ReadDirectoryNotifyInformation	1
+const	ReadDirectoryNotifyExtendedInformation	2
+const	ReadDirectoryNotifyFullInformation	3
+const	ReadDirectoryNotifyMaximumInformation	4
+const	GetFileExInfoStandard	0
+const	GetFileExMaxInfoLevel	1
+const	FileBasicInfo	0
+const	FileStandardInfo	1
+const	FileNameInfo	2
+const	FileRenameInfo	3
+const	FileDispositionInfo	4
+const	FileAllocationInfo	5
+const	FileEndOfFileInfo	6
+const	FileStreamInfo	7
+const	FileCompressionInfo	8
+const	FileAttributeTagInfo	9
+const	FileIdBothDirectoryInfo	10
+const	FileIdBothDirectoryRestartInfo	11
+const	FileIoPriorityHintInfo	12
+const	FileRemoteProtocolInfo	13
+const	FileFullDirectoryInfo	14
+const	FileFullDirectoryRestartInfo	15
+const	FileStorageInfo	16
+const	FileAlignmentInfo	17
+const	FileIdInfo	18
+const	FileIdExtdDirectoryInfo	19
+const	FileIdExtdDirectoryRestartInfo	20
+const	FileDispositionInfoEx	21
+const	FileRenameInfoEx	22
+const	FileCaseSensitiveInfo	23
+const	FileNormalizedNameInfo	24
+const	MaximumFileInfoByHandleClass	25
+const	FileStatByNameInfo	0
+const	FileStatLxByNameInfo	1
+const	FileCaseSensitiveByNameInfo	2
+const	FileStatBasicByNameInfo	3
+const	MaximumFileInfoByNameClass	4

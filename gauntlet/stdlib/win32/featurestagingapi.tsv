@@ -1,0 +1,20 @@
+fn	GetFeatureEnabledState	dll=api-ms-win-core-featurestaging-l1-1-0 x86=8	extern FEATURE_ENABLED_STATE GetFeatureEnabledState(UINT32 featureId, FEATURE_CHANGE_TIME changeTime)
+fn	RecordFeatureUsage	dll=api-ms-win-core-featurestaging-l1-1-0 x86=16	extern void RecordFeatureUsage(UINT32 featureId, UINT32 kind, UINT32 addend, _In_ PCSTR originName)
+fn	RecordFeatureError	dll=api-ms-win-core-featurestaging-l1-1-0 x86=8	extern void RecordFeatureError(UINT32 featureId, _In_ const FEATURE_ERROR *error)
+fn	SubscribeFeatureStateChangeNotification	dll=api-ms-win-core-featurestaging-l1-1-0 x86=12	extern void SubscribeFeatureStateChangeNotification(FEATURE_STATE_CHANGE_SUBSCRIPTION *subscription, _In_ PFEATURE_STATE_CHANGE_CALLBACK callback, _In_opt_ void *context)
+fn	UnsubscribeFeatureStateChangeNotification	dll=api-ms-win-core-featurestaging-l1-1-0 x86=4	extern void UnsubscribeFeatureStateChangeNotification(_In_ _Post_invalid_ FEATURE_STATE_CHANGE_SUBSCRIPTION subscription)
+fn	GetFeatureVariant	dll=api-ms-win-core-featurestaging-l1-1-1 x86=16	extern UINT32 GetFeatureVariant(UINT32 featureId, FEATURE_CHANGE_TIME changeTime, _Out_ UINT32 *payloadId, _Out_ BOOL *hasNotification)
+type	FEATURE_CHANGE_TIME		typedef enum FEATURE_CHANGE_TIME { FEATURE_CHANGE_TIME_READ = 0, FEATURE_CHANGE_TIME_MODULE_RELOAD = 1, FEATURE_CHANGE_TIME_SESSION = 2, FEATURE_CHANGE_TIME_REBOOT = 3 } FEATURE_CHANGE_TIME
+type	FEATURE_ENABLED_STATE		typedef enum FEATURE_ENABLED_STATE { FEATURE_ENABLED_STATE_DEFAULT = 0, FEATURE_ENABLED_STATE_DISABLED = 1, FEATURE_ENABLED_STATE_ENABLED = 2 } FEATURE_ENABLED_STATE
+type	FEATURE_ERROR		typedef struct FEATURE_ERROR { HRESULT hr; UINT16 lineNumber; PCSTR file; PCSTR process; PCSTR module; UINT32 callerReturnAddressOffset; PCSTR callerModule; PCSTR message; UINT16 originLineNumber; PCSTR originFile; PCSTR originModule; UINT32 originCallerReturnAddressOffset; PCSTR originCallerModule; PCSTR originName; } FEATURE_ERROR
+type	struct FEATURE_STATE_CHANGE_SUBSCRIPTION__		struct FEATURE_STATE_CHANGE_SUBSCRIPTION__ { int unused; }
+type	FEATURE_STATE_CHANGE_SUBSCRIPTION		typedef struct FEATURE_STATE_CHANGE_SUBSCRIPTION__ *FEATURE_STATE_CHANGE_SUBSCRIPTION
+type	FEATURE_STATE_CHANGE_CALLBACK		typedef void __stdcall FEATURE_STATE_CHANGE_CALLBACK(_In_opt_ void *context)
+type	PFEATURE_STATE_CHANGE_CALLBACK		typedef FEATURE_STATE_CHANGE_CALLBACK *PFEATURE_STATE_CHANGE_CALLBACK
+const	FEATURE_CHANGE_TIME_READ	0
+const	FEATURE_CHANGE_TIME_MODULE_RELOAD	1
+const	FEATURE_CHANGE_TIME_SESSION	2
+const	FEATURE_CHANGE_TIME_REBOOT	3
+const	FEATURE_ENABLED_STATE_DEFAULT	0
+const	FEATURE_ENABLED_STATE_DISABLED	1
+const	FEATURE_ENABLED_STATE_ENABLED	2

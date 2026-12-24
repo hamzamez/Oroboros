@@ -12,3 +12,42 @@ module windows/basetsd {
     pub set SSIZE_T = LONG_PTR
     pub set DWORD_PTR = ULONG_PTR
 }
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/basetsd {
+    pub set DWORD64 = 0..2^64-1
+    pub set INT32 = -2^31..2^31-1
+    pub set INT64 = -2^63..2^63-1
+    pub set KAFFINITY = ULONG_PTR
+    pub set LONG64 = -2^63..2^63-1
+    pub set UINT16 = 0..2^16-1
+    pub set UINT32 = 0..2^32-1
+    pub set UINT64 = 0..2^64-1
+    pub set UINT8 = 0..2^8-1
+    pub set ULONG32 = 0..2^32-1
+    pub set ULONG64 = 0..2^64-1
+    pub MAXUINT8 = 255
+    pub MAXINT8 = 127
+    pub MININT8 = -128
+    pub MAXUINT16 = 65535
+    pub MAXINT16 = 32767
+    pub MININT16 = -32768
+    pub MAXUINT32 = 4294967295
+    pub MAXINT32 = 2147483647
+    pub MININT32 = -2147483648
+    pub MAXUINT64 = 18446744073709551615
+    pub MAXINT64 = 9223372036854775807
+    pub MININT64 = -9223372036854775808
+    pub MAXULONG32 = 4294967295
+    pub MAXLONG32 = 2147483647
+    pub MINLONG32 = -2147483648
+    pub MAXULONG64 = 18446744073709551615
+    pub MAXLONG64 = 9223372036854775807
+    pub MINLONG64 = -9223372036854775808
+    pub MAXULONGLONG = 18446744073709551615
+    pub MINLONGLONG = -9223372036854775808
+    pub MAXUINT = 4294967295
+    pub MAXINT = 2147483647
+    pub MININT = -2147483648
+    pub MAXDWORD32 = 4294967295
+    pub MAXDWORD64 = 18446744073709551615
+}

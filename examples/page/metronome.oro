@@ -31,12 +31,12 @@ fn say(id ∈ String, s ∈ String) () {
 }
 
 // the integer a double is, where it is one of lo..hi, and lo where it is not
-fn whole(x ∈ F64, lo ∈ 0..2^40, hi ∈ 0..2^40) (0..2^40) {
+fn whole(x ∈ js.number, lo ∈ 0..2^40, hi ∈ 0..2^40) (0..2^40) {
     if js.safe(x) { n = js.word_of(x); if lo <= n && n <= hi { n } else { lo } } else { lo }
 }
 
 // the sound's clock, in thousandths of a second
-fn now(c ∈ browser.AudioContext) (0..2^40) { whole(Math.floor(js.fmul(BaseAudioContext.currentTime(c), 1000)), 0, 2^40) }
+fn now(c ∈ browser.AudioContext) (0..2^40) { whole(Math.floor(js.`f*`(BaseAudioContext.currentTime(c), 1000)), 0, 2^40) }
 
 // a click of a twentieth of a second at the time `at`, falling from half as loud as may be to nothing
 fn sound(c ∈ browser.AudioContext, at ∈ 0..2^48, high ∈ Bool) () {

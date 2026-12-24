@@ -1,0 +1,23 @@
+// fci.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/fci.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/fci {
+    use windows/fdi_fci_types
+    use windows/minwindef
+    pub set HFCI = host "HFCI__*"
+    pub fn FCIDestroy(hfci ∈ HFCI) (r ∈ minwindef.BOOL) { host expr call FCIDestroy lib "cabinet" }
+    pub INCLUDED_FCI = 1
+    pub statusFile = 0
+    pub statusFolder = 1
+    pub statusCabinet = 2
+    pub FCIERR_NONE = 0
+    pub FCIERR_OPEN_SRC = 1
+    pub FCIERR_READ_SRC = 2
+    pub FCIERR_ALLOC_FAIL = 3
+    pub FCIERR_TEMP_FILE = 4
+    pub FCIERR_BAD_COMPR_TYPE = 5
+    pub FCIERR_CAB_FILE = 6
+    pub FCIERR_USER_ABORT = 7
+    pub FCIERR_MCI_FAIL = 8
+    pub FCIERR_CAB_FORMAT_LIMIT = 9
+}
+// left out, it is given a function, and SAL does not say until when the host calls it: FCIAddFile, FCICreate, FCIFlushCabinet, FCIFlushFolder

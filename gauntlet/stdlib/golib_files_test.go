@@ -77,6 +77,8 @@ func filesDebugExempt(pkg string) map[string]string {
 			out[mod+"."+m[1]] = filesAField
 		} else if strings.HasPrefix(l, "        pub fn zero()") {
 			out[mod+".zero"] = filesANew
+		} else if strings.HasPrefix(l, "        pub fn ByteOrder(self ∈ `go/debug/elf`.FileHeader)") {
+			out[mod+".ByteOrder"] = "a field read, its nil the 'none: zero's is"
 		} else if strings.HasPrefix(l, "        pub fn Val(self ∈ `go/debug/dwarf`.Entry,") {
 			out[mod+".Val"] = filesOverAny
 			out[mod+".IntVal"] = "Val at the one type of its box that is an integer"

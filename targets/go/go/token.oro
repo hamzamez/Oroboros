@@ -18,7 +18,7 @@
 //
 // A PRECONDITION ON THE STATE IS STATED by the reads: a line that LineStart is asked is one of LineCount's, and a base that AddFile
 // is given is Base or more, or negative, which means Base. Not stated: that the positions do not pass 2^63, where AddFile panics; a
-// file is at most 2^40 bytes here, so it takes 2^23 of them.
+// base given is at most 2^62 here and a file 2^40 bytes, so it takes 2^22 of them.
 //
 // WRITE AND READ are a FileSet as a value of the package's own, given to an encoder and taken from a decoder: Read(Write(s)) has the files
 // of s. Write gives the program that value, to encode as it likes. Read gives a pointer to it, for a decoder to write through, which no
@@ -165,12 +165,13 @@ module go/go/token {
         pub fn Base(self ∈ FileSet) (0..2^63-1) pure { host expr "${self}.Base()" }
         // the file, and the next one's base after it
         pub fn AddFile(self ∈ FileSet, filename ∈ bytestring, base ∈ Word, size ∈ Word) (f ∈ `go/go/token`.File)
-                where (base < 0 || base >= `go/go/token/FileSet`.Base(self)) && 0 <= size && size <= 2^40 ensure `go/go/token/File`.Size(f) == size {
+                where (base < 0 || base >= `go/go/token/FileSet`.Base(self) && base <= 2^62) && 0 <= size && size <= 2^40 ensure `go/go/token/File`.Size(f) == size {
             host expr "${self}.AddFile(${filename}, ${base}, ${size})"
         }
-        // "The caller must ensure that no pair of Files that would appear in the resulting FileSet overlap"
-        pub fn AddExistingFiles(self ∈ FileSet, files ∈ Array(`go/go/token`.File)) (Any) variadic ensure files' == files && files' ↦ _ {
-            host stmt "${self}.AddExistingFiles(${files}...)"
+        // the files, those self has already among them left as they are. "The caller must ensure that no pair of Files that would appear in the resulting
+        // FileSet overlap", or Go panics: false here, the files before the first that overlaps added
+        pub fn AddExistingFiles(self ∈ FileSet, files ∈ Array(`go/go/token`.File)) (Bool) variadic ensure files' == files && files' ↦ _ {
+            host expr "func(s *token.FileSet, fs ...*token.File) (ok bool) { defer func() { ok = recover() == nil }(); s.AddExistingFiles(fs...); return true }(${self}, ${files}...)" import "go/token"
         }
         pub fn RemoveFile(self ∈ FileSet, file ∈ `go/go/token`.File) (FileSet) { host stmt "${self}.RemoveFile(${file})" }
         // the file a place is in, or none

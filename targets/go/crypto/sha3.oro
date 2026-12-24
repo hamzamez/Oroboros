@@ -20,8 +20,9 @@
 // puts it back into a digest of the same kind, refusing another's, so a digest
 // of x is taken up again another day and written y sums as x ++ y.
 //
-// WHAT IS NOT DECLARED: SHA3's Clone, which answers a hash.Cloner, a set of
-// targets/go/hash.oro's that is not there.
+// A SPONGE READ IS NOT WRITTEN AGAIN: SHAKE's Write after a Read panics,
+// "sha3: Write after Read", and Reset begins again. Whether it was read is its
+// state, which no `where` here asks.
 module go/crypto/sha3 {
     use result
     use go/hash
@@ -79,6 +80,7 @@ module go/crypto/sha3 {
     }
     module SHAKE {
         use result
+        // before the first Read, or after a Reset: Go panics of a Write after a Read
         pub fn Write(self ∈ SHAKE, p ∈ Array(0..255)) (n ∈ 0..2^63-1, r ∈ result.Result((), error)) ensure n == len(p) && p' == p && p' ↦ _ {
             host expr "${self}.Write(${p})"
         }
@@ -98,9 +100,6 @@ module go/crypto/sha3 {
             host expr "${self}.UnmarshalBinary(${data})"
         }
     }
-    // SHA3 implements hash.Hash, and the edge is not declared: the view check
-    // compares Reset's result, the receiver handed on, which is SHA3 here and
-    // the interface there (golib-crypto-2026-11-28, owed).
     axiom SHA3 ⊆ `go/io`.Writer
     axiom SHA3 ⊆ `go/hash`.Hash
 }

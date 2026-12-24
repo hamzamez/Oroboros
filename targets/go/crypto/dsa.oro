@@ -27,7 +27,8 @@ module go/crypto/dsa {
     }
     // writes x and y; a q of fewer than 8 bits has no x of its length, and the call does not end
     pub fn GenerateKey(priv ∈ `go/crypto/dsa`.PrivateKey, rand ∈ `go/io`.Reader) (result.Result((), error)) { host expr "dsa.GenerateKey(${priv}, ${rand})" import "crypto/dsa" }
-    pub fn Sign(rand ∈ `go/io`.Reader, priv ∈ `go/crypto/dsa`.PrivateKey, hash ∈ Array(0..255)) (r ∈ big, s ∈ big, e ∈ result.Result((), error)) ensure hash' == hash && hash' ↦ _ {
+    // r and s, or an error and neither
+    pub fn Sign(rand ∈ `go/io`.Reader, priv ∈ `go/crypto/dsa`.PrivateKey, hash ∈ Array(0..255)) (result.Result(big × big, error)) ensure hash' == hash && hash' ↦ _ {
         host expr "dsa.Sign(${rand}, ${priv}, ${hash})" import "crypto/dsa"
     }
     pub fn Verify(pub_ ∈ `go/crypto/dsa`.PublicKey, hash ∈ Array(0..255), r ∈ big, s ∈ big) (Bool) pure ensure hash' ↦ _ {
@@ -41,8 +42,8 @@ module go/crypto/dsa {
     }
     module PublicKey {
         pub fn ref(params ∈ Parameters, y ∈ big) (`go/crypto/dsa`.PublicKey) { host expr "&dsa.PublicKey{Parameters: *${params}, Y: ${y}}" import "crypto/dsa" }
-        // the parameters, a copy
-        pub fn Parameters(self ∈ `go/crypto/dsa`.PublicKey) (Parameters) pure { host expr "&dsa.Parameters{P: ${self}.P, Q: ${self}.Q, G: ${self}.G}" import "crypto/dsa" }
+        // the parameters, the struct's own by its address: what GenerateParameters writes there is the key's
+        pub fn Parameters(self ∈ `go/crypto/dsa`.PublicKey) (Parameters) pure { host expr "&${self}.Parameters" }
         pub fn Y(self ∈ `go/crypto/dsa`.PublicKey) (big) pure { host expr "${self}.Y" }
     }
     module PrivateKey {

@@ -37,7 +37,8 @@ var goTools = []goTool{
 			"Position Column Filename Line Offset",
 		},
 		differs: map[string]string{
-			"Position.IsValid": "the method is the pointer's, and the declaration takes the struct, whose address the template takes",
+			"FileSet.AddExistingFiles": "Go panics of files that overlap: the template recovers, and answers false",
+			"Position.IsValid":         "the method is the pointer's, and the declaration takes the struct, whose address the template takes",
 		},
 	},
 	{file: "go/ast.oro", pkg: "go/go/ast",
@@ -266,7 +267,6 @@ var goTools = []goTool{
 			"StdSizes.Alignof":   "Go panics of a type with no size: the template recovers, and its second result is the 'none",
 			"StdSizes.Offsetsof": "Go panics of a type with no size: the template recovers, and its second result is the 'none",
 			"LookupSelection":    "Go answers the struct Selection, whose methods are its pointer's: the template takes its address, as Info.Selections holds it",
-			"VarKind.String":     "a named integer is its integer here, and the template converts it",
 		},
 	},
 	{file: "go/importer.oro", pkg: "go/go/importer",

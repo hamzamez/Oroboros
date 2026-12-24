@@ -1,0 +1,114 @@
+// What each declaration here says of its call, asked of the run: two names filled from one, a signature and a key that failed, a header of no file, a set given a file, a table an index keeps,
+// digests of a line taken before the next one is read, and two keyed. Beside it golib_sound_test.go.
+use go
+use go/bufio
+use go/bufio/Scanner
+use go/bytes
+use go/crypto/dsa
+use go/crypto/dsa/Parameters
+use go/crypto/dsa/PrivateKey
+use go/crypto/dsa/PublicKey
+use go/crypto/elliptic
+use go/crypto/elliptic/Curve
+use go/crypto/hmac
+use go/crypto/md5
+use go/crypto/rand
+use go/crypto/sha1
+use go/crypto/sha256
+use go/crypto/sha512
+use go/crypto/x509/pkix
+use go/crypto/x509/pkix/Name
+use go/debug/elf/FileHeader
+use go/encoding/hex
+use go/fmt
+use go/go/token
+use go/go/token/File
+use go/go/token/FileSet
+use go/go/types
+use go/go/types/VarKind
+use go/hash/Hash
+use go/index/suffixarray
+use go/index/suffixarray/Index
+use go/os as gos
+use go/strings
+use result
+
+none = array { "" : i ∈ 0..-1 }
+
+fn organized(names) { Name.of("n", none, none, names, none, none, none, "", none) }
+
+fn joined(n) { strings.Join(Name.Organization(n), " ") }
+
+fn names() {
+    empty = organized(none)
+    base = Name.filled(empty, Name.ToRDNSequence(organized(array { "A", "B", "C" })))
+    a = Name.filled(base, Name.ToRDNSequence(organized(array { "FIRST" })))
+    b = Name.filled(base, Name.ToRDNSequence(organized(array { "SECOND" })))
+    ignore(fmt.Println(joined(base)))
+    ignore(fmt.Println(joined(a)))
+    ignore(fmt.Println(joined(b)))
+}
+
+fn signing() {
+    k = PublicKey.ref(Parameters.ref(23, 11, 4), 1)
+    ignore(fmt.Println(case dsa.Sign(rand.Reader(), PrivateKey.ref(k, 3), sha1.Sum(utf8_encode("h"))) { result.'ok(p) -> "signed"; result.'err(e) -> "no signature" }))
+    ignore(fmt.Println(go.`==`(PublicKey.Parameters(k), PublicKey.Parameters(k))))
+    c = elliptic.P256()
+    ignore(fmt.Println(case elliptic.GenerateKey(c, strings.NewReader("")) { result.'ok(p) -> "a key"; result.'err(e) -> "no key" }))
+    ignore(fmt.Println(case elliptic.GenerateKey(c, rand.Reader()) { result.'ok((d, x, y)) -> Curve.IsOnCurve(c, x, y) && len(d) == 32; result.'err(e) -> false }))
+}
+
+fn files() {
+    f = FileSet.AddFile(token.NewFileSet(), "a", -1, 100)
+    g = FileSet.AddFile(token.NewFileSet(), "b", 50, 10)
+    h = FileSet.AddFile(token.NewFileSet(), "c", 500, 10)
+    s = token.NewFileSet()
+    ignore(fmt.Println(FileSet.AddExistingFiles(s, h, f)))
+    ignore(fmt.Println(FileSet.AddExistingFiles(s, g)))
+    ignore(fmt.Println(FileSet.Base(s)))
+}
+
+fn index() {
+    t = go.bytes_of_string("banana")
+    i = suffixarray.New(t)
+    b = bytes.NewBufferString("")
+    case Index.Write(suffixarray.New(utf8_encode("XYZXYZ")), b) {
+        result.'err(e) -> ignore(fmt.Println(e))
+        result.'ok(u) -> {
+            ignore(fmt.Println(case Index.Read(i, b) { result.'ok(w) -> len(Index.Lookup(i, utf8_encode("XYZ"), -1)); result.'err(e) -> -1 }))
+            ignore(fmt.Println(go.string_of_bytes(t)))
+        }
+    }
+}
+
+fn mac(f, key, text) {
+    h = hmac.New(f, key)
+    ignore(Hash.Write(h, text))
+    var out := array { 0 : i ∈ 0..-1 }
+    Hash.Sum(h, out)
+    ignore(fmt.Println(hex.EncodeToString(out)))
+}
+
+fn digests() {
+    s = bufio.NewScanner(gos.Stdin())
+    ignore(Scanner.Scan(s))
+    v = Scanner.Bytes(s)
+    a = md5.Sum(v)
+    b = sha1.Sum(v)
+    c = sha256.Sum256(v)
+    d = sha512.Sum512(v)
+    ignore(Scanner.Scan(s))
+    ignore(fmt.Println(hex.EncodeToString(a), hex.EncodeToString(b), hex.EncodeToString(c), hex.EncodeToString(d)))
+}
+
+export fn main() {
+    names()
+    signing()
+    ignore(fmt.Println(case FileHeader.ByteOrder(FileHeader.zero()) { 'some(o) -> "an order"; 'none -> "no order" }))
+    ignore(fmt.Println(VarKind.String(types.PackageVar)))
+    files()
+    index()
+    digests()
+    mac(sha512.NewFunc(), utf8_encode("key"), utf8_encode("text"))
+    mac(sha512.New384Func(), utf8_encode("key"), utf8_encode("text"))
+}

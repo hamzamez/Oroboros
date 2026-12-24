@@ -205,3 +205,32 @@ func TestAKeptCellIsWhatItIsGiven(t *testing.T) {
 	defer func() { judge.PlantCellFirstWrite = false }()
 	ask("two, the first taken for both", first+`(val (%3 (int 4 4)) (call f~slot0~0~get ))`+more, "")
 }
+
+// WHAT THE HOST GIVES A FUNCTION OF THE PROGRAM'S IS WHAT ITS HEADER SAYS: `Less(i ∈ 0..2^63-1, …)` had its places owed at every sort (examples/lines/merge.oro).
+func TestAFunctionsParametersAreItsHeaders(t *testing.T) {
+	with := host
+	with.Fn = func(claim string) []string { return map[string][]string{"callback h.Less": {"int 0 9"}}[claim] }
+	ask := func(said, want string) {
+		t.Helper()
+		p, err := ir.Read(`(ir 1 (target go) (stage P) (ops call fn yield)
+(func f (params) (results) (region (val (%0 (callback "h.Less")) (fn (callback "h.Less") (region (params (%1 (int ` + said + `))) (yield %1)))) (do (call h.Sort %0)) (yield))))`)
+		if err != nil {
+			t.Fatal(err)
+		}
+		r, got := judge.Read(p, with), "so"
+		if len(r.Wrong)+len(r.Owed) > 0 {
+			got = "owed"
+		}
+		if got != want {
+			t.Errorf("%s: %q, and to be %q: %v %v", said, got, want, r.Owed, r.Wrong)
+		}
+	}
+	ask("0 9", "so")
+	ask("0 5", "owed")
+	if !planted.Due(t) {
+		return
+	}
+	judge.PlantHeaderUnread = true
+	defer func() { judge.PlantHeaderUnread = false }()
+	ask("0 9", "owed")
+}

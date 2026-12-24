@@ -393,6 +393,9 @@ func fromOutside(tg *emit.Target, f *Func) error {
 					if line > 0 {
 						at = core.Where(line, f.Name) + ", "
 					}
+					if name == core.ShowName(core.AfterName) {
+						name += "(a, m, ms)"
+					}
 					err = fmt.Errorf("%s`%s` in a function the host calls later, or on another thread (%s): what is done there is outside every process, which can only send to one, "+
 						"`send(a, m)` written in the function itself (ADR 0287)", at, name, core.ShowSet(q))
 				}

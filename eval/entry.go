@@ -622,6 +622,9 @@ func (e *ev) unknown(ty string, params *[]ir.V) Val {
 		}
 		return rec{ls, vs}
 	}
+	if ty == core.UnitType && !PlantUnitUnknownOpaque { // the product of nothing has one value, and nothing of it is unknown
+		return tup{}
+	}
 	if cs := core.ProdTypes(ty); cs != nil {
 		vs := make([]Val, len(cs))
 		for i, t := range cs {
@@ -1069,3 +1072,6 @@ var PlantTableOfRangeByName bool
 
 // PlantParameterNamedInside leaves an entry's parameter to the first binder it meets, as before (TestATableHeldInTwoWaysSaysWhoAsks).
 var PlantParameterNamedInside bool
+
+// PlantUnitUnknownOpaque makes the unknown of () one opaque value, which no pattern `()` takes apart: a process whose one message is () was refused as a value applied to a function (TestAMessageMayBeNothing).
+var PlantUnitUnknownOpaque bool

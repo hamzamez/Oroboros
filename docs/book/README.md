@@ -40,7 +40,7 @@ runs every chapter, so a chapter that no longer says what the compiler gives fai
 | 13 | [`loop`](13-loop.md) | the one iteration; termination |
 | 14 | [Tables](14-tables.md) | a table is a function on `0..len-1`; an index is proven; a rule, and `alloc` |
 | 15 | [State](15-state.md) | `var`, buffers, `inout`; why a table never changes under you |
-| 16 | [Maps](16-maps.md) | a table with keys you choose, integers or text; a capacity is a promise |
+| 16 | [Maps](16-maps.md) | a table with keys you choose, integers or text; a capacity is a promise; `remove(m, k)`, a function that is lent the map |
 | 17 | [Failures](17-failures.md) | `Result`, `try`, `expect`, `relevant` |
 | | **IV. Claims and proofs** | |
 | 18 | [Claims](18-claims.md) | how a header's sets are proven: intervals, facts, invariants |
@@ -54,7 +54,7 @@ runs every chapter, so a chapter that no longer says what the compiler gives fai
 | 24 | [Memory](24-memory.md) | who may write a table, until when it may be read, when it is given back; a host's window, a buffer handed on, and reading `↦` |
 | 25 | [Calling C](25-c.md) | a C function by its prototype; structs are records; a window procedure; an export as a C function |
 | | **VII. Many at once** | |
-| 26 | [Processes](26-processes.md) | a function running on its own, messages, a death that touches no one else; `start`, `send`, `receive`, `watch`; a supervisor and a clock; a step that ends |
+| 26 | [Processes](26-processes.md) | a function running on its own, messages, a death that touches no one else; `start`, `send`, `receive`, `watch`; a supervisor; a message for later, two clocks, a message from outside; a step that ends |
 | | **VIII. Whole programs** | |
 | 27 | [A ledger](27-whole.md) | one real program read line by line |
 | 28 | [Counting words](28-words.md) | a program that collects: a map, a sort, and an argument from 1986 |
@@ -1885,6 +1885,33 @@ Rereading every chapter against the compiler of 2026-12-15 (`5dea4490`) found th
      'times(70), 'stop })` at `Array(Step)`, `'times(0..9)`, is refused *run's parameter steps is in Array(Step), and is
      given a value outside it*: neither the entry, nor `'times`, nor 70 against 0..9. Finding 353 was the same of a table in
      a tag. The chapter quotes it and says which entry it is. (`repro/finding-368/`.) **Fixed** (2026-12-24).
+369. **A process whose one message is `()` is refused as a value applied to a function** (2026-12-24, §26.8): a wait wants
+     one message, and `set Wake = 'up` is refused well, *a variant has two constructors or more: one alone says nothing its
+     payload does not*. Its payload is nothing, so the set is `()`; and `fn main() () receive () { send(self, ()); receive {
+     () -> … } }` is refused *main, line 4: a value is applied to a function*, on windows with *IR_P does not verify: W5: %2
+     is int 0 0 and flows into #send:prod()'s argument 2, which is prod()* beside it, the verifier reached. The chapter's
+     waits take a set of two, `'up ∪ 'stop`. (`repro/finding-369/`.)
+370. **A message for later in a function the host keeps is refused in words that allow it** (2026-12-24, §26.8):
+     `time.AfterFunc(d, fn() { send(me, 'rang, 50) })` is refused *`send` in a function the host calls later … which can
+     only send to one, `send(a, m)` written in the function itself*. It names `send` as what is wrong and `send` as what is
+     right, and not the time, which is the difference. The chapter says the rule and quotes nothing.
+     (`repro/finding-370/`.)
+371. **A buffer sent from a function the host keeps is refused as a window procedure's state** (2026-12-24, §26.8): with
+     `var b := array { 1, 2, 3 }`, `time.AfterFunc(d, fn() { send(me, 'rows(b)) })` is refused *a callback's state is given
+     a set where it is lent, `s ∈ S inout`, and this one is lent nowhere (ADR 0133)*. A cell read there is refused well, by
+     ADR 0267's sentence (*n is read here, and a function given to a host that may run two calls of it at once touches it
+     too*). The chapter says a `var` stays where it is and quotes nothing. (`repro/finding-371/`.)
+372. **Three refusals of `remove` end by saying that a map is a map** (2026-12-24, §16.6): `remove(club.members, 1)`, a
+     record's part, and `f = remove; f(room, 1)` are both refused *… what is given here in the map's place is a map*; and
+     where a program's own `remove(n, k)` hides the language's, `remove(room, 1)` is *remove's n: a map is a map, but 0..100
+     is required here*. The first wants "a part of a record, which is not lent yet", the second "remove is given to nobody
+     as a value", the third "a map" once. The chapter quotes the first and reads it for its first half. Beside these,
+     `remove room[k]`, the form of two days, is *"room" after a statement*, which is fair to a form no book teaches any
+     more. (`repro/finding-372/`.)
+373. **A definition may be named `case`, `var`, `fn` or `receive`** (2026-12-24, §16.6): `fn loop(n) …` and `fn if(n) …`
+     are refused, *the program defines `loop`, which is the language's own*. `fn case(n ∈ 0..9) (0..9) { n }`, and the same
+     named `var`, `fn` or `receive`, compile where nothing calls them; a call is a syntax error at its own line. The
+     chapter says only that `if` and `loop` are words. (`repro/finding-373/`.)
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

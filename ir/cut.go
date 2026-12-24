@@ -375,7 +375,7 @@ func (c *cutter) lives(u *procUnit) {
 	}
 }
 
-func sorted(m map[V]bool) []V {
+func sorted[T any](m map[V]T) []V {
 	out := make([]V, 0, len(m))
 	for v := range m {
 		out = append(out, v)

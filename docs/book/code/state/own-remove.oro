@@ -1,0 +1,6 @@
+use io
+
+// what is left of n marbles when k are taken, and never less than none
+fn remove(n ∈ 0..100, k ∈ 0..100) (0..100) { if n >= k { n - k } else { 0 } }
+
+export fn main() { io.print_int(remove(10, 3)) }

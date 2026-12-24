@@ -1,0 +1,7 @@
+use io
+
+export fn main() {
+    var club := record { name : "chess", members : map { 1 : 10, 2 : 20 } }
+    remove(club.members, 1)
+    io.print_int(len(club.members))
+}

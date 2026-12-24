@@ -1266,6 +1266,9 @@ func (e *ev) prim(name string, as []Val) Val {
 		if len(as) != 2 {
 			e.refuse("`remove` is lent a map a `var` holds and is given a key, `remove(m, k)` (docs/spec/maps.md §3.4); it is given %d argument(s)", len(as))
 		}
+		if e.sortOf(as[0]) == "map" {
+			e.refuse("`remove` is lent a map by the name of the `var` that holds it, `remove(m, k)` (docs/spec/maps.md §3.4), and this map is given by none: a record's part is not lent yet, and `remove` is given to nobody as a value")
+		}
 		e.refuse("`remove` is lent a map a `var` holds, by its name, and is given a key, `remove(m, k)` (docs/spec/maps.md §3.4); what is given here in the map's place is %s", e.kindSaid(e.read(as[0])))
 	case "map-remove":
 		return e.remove(as[0], as[1])

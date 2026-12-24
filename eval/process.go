@@ -35,6 +35,9 @@ func (e *ev) operation(name string, p emit.Prim) emit.Prim {
 
 // partsOf are the declared sets of an unknown of ty, in the order of its parts.
 func (e *ev) partsOf(ty string) []string {
+	if ty == core.UnitType && !PlantUnitUnknownOpaque {
+		return []string{unitHeld}
+	}
 	var vs []ir.V
 	e.scratch(func() { e.unknown(ty, &vs) })
 	out := make([]string, len(vs))
@@ -45,6 +48,9 @@ func (e *ev) partsOf(ty string) []string {
 	}
 	return out
 }
+
+// unitHeld is the set a message that says nothing is held in: it is counted among what waits, so it is one value, 0.
+const unitHeld = "int 0 0"
 
 // messageOf is how an element of ty is held as a message, by unknown's parts.
 func (e *ev) messageOf(ty string) *emit.Message {
@@ -90,6 +96,9 @@ func (e *ev) received() Val {
 	p := e.operation(core.ReceiveName+":"+m, emit.Prim{Results: e.partsOf(m), Msg: e.messageOf(m)})
 	var vs []ir.V
 	v := e.unknown(m, &vs)
+	if m == core.UnitType && !PlantUnitUnknownOpaque {
+		e.unknown(unitHeld, &vs)
+	}
 	e.hostN++ // another process may have run: what a slot held may be written from here
 	e.b.Call(e.cur.Region, p.Name, p, nil)
 	if n := len(e.cur.Stmts); n > 0 && !e.cur.closed {

@@ -2,6 +2,7 @@ package ir
 
 import (
 	"fmt"
+	"slices"
 	"sort"
 
 	"github.com/hamzamez/oroboros/core"
@@ -87,10 +88,7 @@ func (c *relCtx) containNumerals() {
 			if s := &r.Stmts[i]; s.Op == OIndex && len(s.Args) == 2 && c.holdsNumerals(s.Args[0]) {
 				c.numRead = append(c.numRead, elemAt{s.Res[0], c.rootOf(s.Args[0])})
 				if !(PlantNumeralReadUnborrowed && !c.w11) {
-					if c.borrowOf == nil {
-						c.borrowOf = map[V]V{}
-					}
-					c.borrowOf[s.Res[0]] = c.rootOf(s.Args[0])
+					c.lentBy(s.Res[0], c.rootOf(s.Args[0]))
 				}
 			}
 		}
@@ -139,10 +137,12 @@ func (c *relCtx) under(d *Region, at loc) bool { return depth(c.chain(at), d) >=
 
 // outlives says the borrow e of a table is used where its table may have been written since it was read.
 func (c *relCtx) outlives(e V, find func(V) V, writes []storedAt) bool {
-	tab := find(c.borrowOf[e])
+	its := func(t V) bool {
+		return slices.ContainsFunc(c.borrowOf[e], func(o V) bool { return find(o) == find(t) })
+	}
 	d := c.def[e]
 	for _, w := range writes {
-		if find(w.a) != tab && find(w.via) != tab || !c.under(d.r, w.at) || !(w.at != d && c.mayFollow(d.r, d, w.at)) {
+		if !its(w.a) && !its(w.via) || !c.under(d.r, w.at) || !(w.at != d && c.mayFollow(d.r, d, w.at)) {
 			continue
 		}
 		for m := range c.uses {

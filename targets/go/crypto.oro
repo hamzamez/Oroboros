@@ -61,7 +61,7 @@ module go/crypto {
                 ensure msg' == msg && msg' ↦ _ && r ↦ _ {
         host expr "crypto.SignMessage(${signer}, ${rand}, ${msg}, ${opts})" import "crypto"
     }
-    pub fn RegisterHash(h ∈ Hash, f ∈ `go/hash`.Factory) (Any) where number(h) >= 1 && number(h) <= 19 { host stmt "crypto.RegisterHash(${h}, ${f})" import "crypto" }
+    pub fn RegisterHash(h ∈ Hash, f ∈ `go/hash`.Factory) () where number(h) >= 1 && number(h) <= 19 { host stmt "crypto.RegisterHash(${h}, ${f})" import "crypto" }
     module Hash {
         // the length of the digest it names; 0 names none, and Go panics
         pub fn Size(self ∈ Hash) (0..64) pure where 1 <= `go/crypto`.number(self) && `go/crypto`.number(self) <= 20 { host expr "${self}.Size()" }

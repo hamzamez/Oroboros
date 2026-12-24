@@ -161,7 +161,7 @@ module go/math/bits {
     // DECLARED AS IT IS (templates-research §2): Add64 returns (uint64, uint64),
     // and its carry is a uint64 in {0, 1}, stated by its `ensure`; the IR holds it
     // in the unsigned word as the host does, and where an `int` reads it the
-    // conversion is the identity on [0, 1] (int-of-u64, ADR 0083).
+    // conversion is the identity on [0, 1] (int_of_u64, ADR 0083).
     pub fn Add64(x ∈ uint64, y ∈ uint64, carry ∈ uint64) (s ∈ uint64, c ∈ uint64) pure
         where carry <= 1 ensure c <= 1 {
         host expr "bits.Add64(uint64(${x}), uint64(${y}), uint64(${carry}))" import "math/bits"

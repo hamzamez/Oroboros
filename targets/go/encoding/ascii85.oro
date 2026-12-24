@@ -11,7 +11,7 @@
 // written and consumed, and stops where dst has fewer than 4 bytes left, so it
 // needs no precondition; off its domain it stops with CorruptInputError.
 //
-// Encode indexes dst unchecked: its `where` is MaxEncodedLen(len src) ≤ len dst.
+// Encode indexes dst unchecked: its `where` is MaxEncodedLen(len(src)) ≤ len(dst).
 module go/encoding/ascii85 {
     use result
     pub set CorruptInputError = host "ascii85.CorruptInputError"
@@ -22,13 +22,13 @@ module go/encoding/ascii85 {
     }
     // A WRITE-BORROW whose count is the bytes written.
     pub fn Encode(dst ∈ Array(0..255) inout, src ∈ Array(0..255)) (n ∈ 0..2^63-1)
-            where 5 * ((len(src) + 3) / 4) <= len(dst) ensure n <= len(dst') && len(dst') == len(dst) && src' == src {
+            where 5 * ((len(src) + 3) / 4) <= len(dst) ensure n <= len(dst') && len(dst') == len(dst) && src' == src && src' ↦ _ {
         host expr "ascii85.Encode(${dst}, ${src})" import "encoding/ascii85"
     }
     // A PARTIAL SUCCESS: the counts written and consumed, with the error.
     pub fn Decode(dst ∈ Array(0..255) inout, src ∈ Array(0..255), flush ∈ Bool)
             (ndst ∈ 0..2^63-1, nsrc ∈ 0..2^63-1, r ∈ result.Result((), error))
-            ensure ndst <= len(dst') && nsrc <= len(src) && len(dst') == len(dst) && src' == src {
+            ensure ndst <= len(dst') && nsrc <= len(src) && len(dst') == len(dst) && src' == src && src' ↦ _ {
         host expr "ascii85.Decode(${dst}, ${src}, ${flush})" import "encoding/ascii85"
     }
     pub fn NewEncoder(w ∈ `go/io`.Writer) (`go/io`.WriteCloser) {

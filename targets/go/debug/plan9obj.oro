@@ -67,7 +67,7 @@ module go/debug/plan9obj {
     }
     module Sym {
         pub fn Value(self ∈ `go/debug/plan9obj`.Sym) (0..2^64-1) pure { host expr "${self}.Value" }
-        pub fn Type(self ∈ `go/debug/plan9obj`.Sym) (-2^31..2^31-1) pure { host expr "${self}.Type" }
+        pub fn Type(self ∈ `go/debug/plan9obj`.Sym) (int32) pure { host expr "${self}.Type" }
         pub fn Name(self ∈ `go/debug/plan9obj`.Sym) (bytestring) pure { host expr "${self}.Name" }
     }
     axiom Section ⊆ `go/io`.ReaderAt

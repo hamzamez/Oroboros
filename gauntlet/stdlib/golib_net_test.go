@@ -156,7 +156,6 @@ func init() {
 			"go/database/sql/driver/Pinger go/database/sql/driver/SessionResetter go/database/sql/driver/Validator go/database/sql/driver/ConnBeginTx go/database/sql/driver/ConnPrepareContext go/database/sql/driver/ExecerContext go/database/sql/driver/QueryerContext go/database/sql/driver/StmtExecContext go/database/sql/driver/StmtQueryContext go/database/sql/driver/NamedValueChecker go/database/sql/driver/DriverContext go/database/sql/driver/Valuer go/database/sql/driver/RowsColumnTypeDatabaseTypeName go/database/sql/driver/RowsColumnTypeLength go/database/sql/driver/RowsColumnTypeNullable go/database/sql/driver/RowsColumnTypeScanType go/database/sql/driver/RowsColumnTypePrecisionScale go/database/sql/driver/RowsNextResultSet go/database/sql/driver/RowsColumnScanner")})
 
 	n = map[string]string{
-		"go/runtime/debug.NoCrashOutput":   "SetCrashOutput of a nil file, which turns it off",
 		"go/runtime/debug.NewCrashOptions": "the struct of no field, its one value",
 		"go/runtime/debug.WriteHeapDump":   "a uintptr, which the survey does not generate: declared the integer it is, as os.File.Fd is",
 		"go/runtime/debug.NewGCStats":      "a GCStats with room for n quantiles, which the survey's literal of six fields does not say",

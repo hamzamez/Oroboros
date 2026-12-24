@@ -37,7 +37,7 @@ module go/compress/gzip {
     pub fn ErrHeader() (error) pure { host expr "gzip.ErrHeader" import "compress/gzip" }
     module Writer {
         use result
-        pub fn Write(self ∈ Writer, p ∈ Array(0..255)) (0..2^63-1 × result.Result((), error)) { host expr "${self}.Write(${p})" import "compress/gzip" }
+        pub fn Write(self ∈ Writer, p ∈ Array(0..255)) (0..2^63-1 × result.Result((), error)) ensure p' == p && p' ↦ _ { host expr "${self}.Write(${p})" import "compress/gzip" }
         pub fn Flush(self ∈ Writer) (result.Result((), error)) { host expr "${self}.Flush()" import "compress/gzip" }
         pub fn Close(self ∈ Writer) (result.Result((), error)) { host expr "${self}.Close()" import "compress/gzip" }
         pub fn Reset(self ∈ Writer, w ∈ `go/io`.Writer) (Writer) { host stmt "${self}.Reset(${w})" import "compress/gzip" }

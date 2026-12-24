@@ -20,13 +20,13 @@ module go/runtime/trace {
     pub fn IsEnabled() (Bool) { host expr "trace.IsEnabled()" import "runtime/trace" }
 
     pub fn StartRegion(ctx ∈ `go/context`.Context, regionType ∈ bytestring) (Region) { host expr "trace.StartRegion(${ctx}, ${regionType})" import "runtime/trace" }
-    pub fn WithRegion(ctx ∈ `go/context`.Context, regionType ∈ bytestring, f ∈ fn() () calls 1) (`go/context`.Context) ensure f' ↦ _ {
+    pub fn WithRegion(ctx ∈ `go/context`.Context, regionType ∈ bytestring, f ∈ fn() () calls 1) () ensure f' ↦ _ {
         host stmt "trace.WithRegion(${ctx}, ${regionType}, ${f})" import "runtime/trace"
     }
     pub fn NewTask(pctx ∈ `go/context`.Context, taskType ∈ bytestring) (ctx ∈ `go/context`.Context, task ∈ Task) {
         host expr "trace.NewTask(${pctx}, ${taskType})" import "runtime/trace"
     }
-    pub fn Log(ctx ∈ `go/context`.Context, category ∈ bytestring, message ∈ bytestring) (`go/context`.Context) {
+    pub fn Log(ctx ∈ `go/context`.Context, category ∈ bytestring, message ∈ bytestring) () {
         host stmt "trace.Log(${ctx}, ${category}, ${message})" import "runtime/trace"
     }
     pub fn Logf(ctx ∈ `go/context`.Context, category ∈ bytestring, format ∈ bytestring, args ∈ Array(go.Value)) () variadic

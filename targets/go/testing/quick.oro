@@ -22,7 +22,7 @@ module go/testing/quick {
     // the zero Config: a hundred draws, times -quickchecks, from a source of its own
     pub fn NewConfig() (Config) { host expr "new(quick.Config)" import "testing/quick" }
     // one value of a Go type, 'none where Go cannot draw it
-    pub fn Value(t ∈ `go/reflect`.Type, r ∈ `go/math/rand`.Rand) (Option(`go/reflect`.Value)) { host expr "quick.Value(${t}, ${r})" import "testing/quick" comma_ok }
+    pub fn Value(t ∈ `go/reflect`.Type, rand ∈ `go/math/rand`.Rand) (Option(`go/reflect`.Value)) { host expr "quick.Value(${t}, ${rand})" import "testing/quick" comma_ok }
     // 'err a CheckError, the first argument f is false at, or a SetupError where Go cannot draw an A
     pub fn Check(A ⊆ Any) {
         fn(f ∈ fn(a ∈ A) (r ∈ Bool), config ∈ Option(Config)) (result.Result((), error)) ensure f' ↦ _ { host expr "quick.Check(${f}, ${config})" import "testing/quick" }

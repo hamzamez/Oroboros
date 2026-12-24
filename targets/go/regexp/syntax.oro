@@ -122,7 +122,7 @@ module go/regexp/syntax {
         // a group's number and name
         pub fn Cap(self ∈ `go/regexp/syntax`.Regexp) (Word) pure { host expr "${self}.Cap" }
         pub fn Name(self ∈ `go/regexp/syntax`.Regexp) (bytestring) pure { host expr "${self}.Name" }
-        pub fn CapNames(self ∈ `go/regexp/syntax`.Regexp) (r ∈ Array(bytestring)) pure ensure len(r) >= 1 { host expr "${self}.CapNames()" }
+        pub fn CapNames(self ∈ `go/regexp/syntax`.Regexp) (r ∈ Array(bytestring)) pure ensure len(r) >= 1 && r ↦ _ { host expr "${self}.CapNames()" }
         pub fn MaxCap(self ∈ `go/regexp/syntax`.Regexp) (0..2^63-1) pure { host expr "${self}.MaxCap()" }
         pub fn Equal(self ∈ `go/regexp/syntax`.Regexp, y ∈ `go/regexp/syntax`.Regexp) (Bool) pure { host expr "${self}.Equal(${y})" }
         pub fn Simplify(self ∈ `go/regexp/syntax`.Regexp) (r ∈ `go/regexp/syntax`.Regexp) pure ensure `go/regexp/syntax`.simple(r) { host expr "${self}.Simplify()" }

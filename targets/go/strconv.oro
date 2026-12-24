@@ -38,8 +38,8 @@ module go/strconv {
     // {false, true} ↔ {"false", "true"}; ParseBool also accepts 1, t, T, TRUE,
     // True and their negations, so ParseBool ∘ FormatBool = id and not conversely.
     pub fn FormatBool(b ∈ Bool) (String) pure { host expr "strconv.FormatBool(${b})" import "strconv" }
-    pub fn ParseBool(s ∈ bytestring) (result.Result(Bool, error)) pure {
-        host expr "strconv.ParseBool(${s})" import "strconv"
+    pub fn ParseBool(str ∈ bytestring) (result.Result(Bool, error)) pure {
+        host expr "strconv.ParseBool(${str})" import "strconv"
     }
     // CONSUME AND RETURN, B ⊸ B: appends, growing dst when it must.
     pub fn AppendBool(dst ∈ Array(0..255) inout, b ∈ Bool) (dst' ∈ Array(0..255)) ensure len(dst') > len(dst) {
@@ -49,7 +49,7 @@ module go/strconv {
     // ---------------------------------------------------------- integers
     // F_b, on the word and on U. formatBits panics outside 2 ≤ base ≤ 36
     // ("strconv: illegal AppendInt/FormatInt base"), so that is the precondition.
-    pub fn FormatInt(i ∈ int64, base ∈ Word) (String) pure
+    pub fn FormatInt(i ∈ -2^63..2^63-1, base ∈ Word) (String) pure
         where 2 <= base && base <= 36 {
         host expr "strconv.FormatInt(int64(${i}), ${base})" import "strconv"
     }
@@ -59,7 +59,7 @@ module go/strconv {
     }
     // F_10 on Go's int, which is the word.
     pub fn Itoa(i ∈ Word) (String) pure { host expr "strconv.Itoa(${i})" import "strconv" }
-    pub fn AppendInt(dst ∈ Array(0..255) inout, i ∈ int64, base ∈ Word) (dst' ∈ Array(0..255))
+    pub fn AppendInt(dst ∈ Array(0..255) inout, i ∈ -2^63..2^63-1, base ∈ Word) (dst' ∈ Array(0..255))
         where 2 <= base && base <= 36 ensure len(dst') > len(dst) {
         host expr "strconv.AppendInt(${dst}, int64(${i}), ${base})" import "strconv"
     }
@@ -71,7 +71,7 @@ module go/strconv {
     // P_b. No precondition: a bad base or bitSize is an ERROR value, not a panic.
     // The result is the host's int64 — the word — received as Go's int, which is
     // the same 64 bits on this target.
-    pub fn ParseInt(s ∈ bytestring, base ∈ Word, bitSize ∈ Word) (int64 × result.Result((), error)) pure {
+    pub fn ParseInt(s ∈ bytestring, base ∈ Word, bitSize ∈ Word) (-2^63..2^63-1 × result.Result((), error)) pure {
         host expr "strconv.ParseInt(${s}, ${base}, ${bitSize})" import "strconv"
     }
     // …and over U, returned as the uint64 it is.
@@ -88,18 +88,18 @@ module go/strconv {
     // The shortest decimal that rounds back (prec −1), or a fixed precision; an
     // unknown fmt byte gives "%" followed by it, and does not panic. That byte is
     // asked to be ASCII, so that the text is the language's.
-    pub fn FormatFloat(f ∈ float64, fmt ∈ uint8, prec ∈ Word, bitSize ∈ Word) (String) pure
+    pub fn FormatFloat(f ∈ float64, fmt ∈ 0..255, prec ∈ Word, bitSize ∈ Word) (String) pure
         where fmt < 128 && 64 <= bitSize && bitSize <= 64 {
         host expr "strconv.FormatFloat(${f}, uint8(${fmt}), ${prec}, ${bitSize})" import "strconv"
     }
-    pub fn AppendFloat(dst ∈ Array(0..255) inout, f ∈ float64, fmt ∈ uint8, prec ∈ Word,
+    pub fn AppendFloat(dst ∈ Array(0..255) inout, f ∈ float64, fmt ∈ 0..255, prec ∈ Word,
         bitSize ∈ Word) (dst' ∈ Array(0..255))
         where 64 <= bitSize && bitSize <= 64 ensure len(dst') > len(dst) {
         host expr "strconv.AppendFloat(${dst}, ${f}, uint8(${fmt}), ${prec}, ${bitSize})" import "strconv"
     }
     // GO'S COMPLEX NUMBER, opaque (builtin.oro): `(a+bi)`, each part as FormatFloat writes it, the second with its sign, and read back with the parentheses or without. At bitSize
     // 128 alone, two float64s, as FormatFloat is at 64, and of an ASCII fmt as it.
-    pub fn FormatComplex(c ∈ go.complex128, fmt ∈ uint8, prec ∈ Word, bitSize ∈ Word) (String) pure
+    pub fn FormatComplex(c ∈ go.complex128, fmt ∈ 0..255, prec ∈ Word, bitSize ∈ Word) (String) pure
         where fmt < 128 && 128 <= bitSize && bitSize <= 128 {
         host expr "strconv.FormatComplex(${c}, uint8(${fmt}), ${prec}, ${bitSize})" import "strconv"
     }
@@ -181,7 +181,7 @@ module go/strconv {
     // source rather than assumed. The tail is a factor of s, so it is the host's
     // string, as s is.
     pub fn UnquoteChar(s ∈ bytestring,
-        quote ∈ uint8) (result.Result(0..1114111 × Bool × bytestring, error)) pure {
+        quote ∈ 0..255) (result.Result(0..1114111 × Bool × bytestring, error)) pure {
         host expr "strconv.UnquoteChar(${s}, uint8(${quote}))" import "strconv"
     }
 

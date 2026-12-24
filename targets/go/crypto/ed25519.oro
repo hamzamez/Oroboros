@@ -33,20 +33,20 @@ module go/crypto/ed25519 {
     pub fn NewKeyFromSeed(seed ∈ Array(0..255)) (r ∈ Array(0..255)) pure where len(seed) == 32 ensure len(r) == 64 && r ↦ _ && seed' ↦ _ {
         host expr "ed25519.NewKeyFromSeed(${seed})" import "crypto/ed25519"
     }
-    pub fn Sign(priv ∈ Array(0..255), message ∈ Array(0..255)) (r ∈ Array(0..255)) pure where len(priv) == 64
-            ensure len(r) == 64 && r ↦ _ && priv' ↦ _ && message' ↦ _ {
-        host expr "ed25519.Sign(${priv}, ${message})" import "crypto/ed25519"
+    pub fn Sign(privateKey ∈ Array(0..255), message ∈ Array(0..255)) (r ∈ Array(0..255)) pure where len(privateKey) == 64
+            ensure len(r) == 64 && r ↦ _ && privateKey' ↦ _ && message' ↦ _ {
+        host expr "ed25519.Sign(${privateKey}, ${message})" import "crypto/ed25519"
     }
-    pub fn Verify(pub ∈ Array(0..255), message ∈ Array(0..255), sig ∈ Array(0..255)) (Bool) pure where len(pub) == 32 ensure pub' ↦ _ && message' ↦ _ && sig' ↦ _ {
-        host expr "ed25519.Verify(${pub}, ${message}, ${sig})" import "crypto/ed25519"
+    pub fn Verify(publicKey ∈ Array(0..255), message ∈ Array(0..255), sig ∈ Array(0..255)) (Bool) pure where len(publicKey) == 32 ensure publicKey' ↦ _ && message' ↦ _ && sig' ↦ _ {
+        host expr "ed25519.Verify(${publicKey}, ${message}, ${sig})" import "crypto/ed25519"
     }
     // a fresh pair, of 32 and 64 bytes where it did not fail
     pub fn GenerateKey(random ∈ `go/io`.Reader) (public ∈ Array(0..255), private ∈ Array(0..255), e ∈ result.Result((), error)) ensure public ↦ _ && private ↦ _ {
         host expr "ed25519.GenerateKey(${random})" import "crypto/ed25519"
     }
-    pub fn VerifyWithOptions(pub ∈ Array(0..255), message ∈ Array(0..255), sig ∈ Array(0..255), opts ∈ Options) (result.Result((), error)) pure where len(pub) == 32
-            ensure pub' ↦ _ && message' ↦ _ && sig' ↦ _ {
-        host expr "ed25519.VerifyWithOptions(${pub}, ${message}, ${sig}, ${opts})" import "crypto/ed25519"
+    pub fn VerifyWithOptions(publicKey ∈ Array(0..255), message ∈ Array(0..255), sig ∈ Array(0..255), opts ∈ Options) (result.Result((), error)) pure where len(publicKey) == 32
+            ensure publicKey' ↦ _ && message' ↦ _ && sig' ↦ _ {
+        host expr "ed25519.VerifyWithOptions(${publicKey}, ${message}, ${sig}, ${opts})" import "crypto/ed25519"
     }
     module Options {
         pub fn new(context ∈ bytestring, hash ∈ `go/crypto`.Hash) (Options) pure { host expr "(&ed25519.Options{Context: ${context}, Hash: ${hash}})" import "crypto/ed25519" }

@@ -22,7 +22,7 @@ module go/runtime/pprof {
     pub fn WriteHeapProfile(w ∈ `go/io`.Writer) (result.Result((), error)) { host expr "pprof.WriteHeapProfile(${w})" import "runtime/pprof" }
 
     pub fn Lookup(name ∈ bytestring) (Option(Profile)) { host expr "pprof.Lookup(${name})" import "runtime/pprof" }
-    pub fn Profiles() (Array(Profile)) { host expr "pprof.Profiles()" import "runtime/pprof" }
+    pub fn Profiles() (r ∈ Array(Profile)) ensure r ↦ _ { host expr "pprof.Profiles()" import "runtime/pprof" }
     // panics where the name is there, or is ""
     pub fn NewProfile(name ∈ bytestring) (Profile) { host expr "pprof.NewProfile(${name})" import "runtime/pprof" }
 
@@ -30,13 +30,13 @@ module go/runtime/pprof {
     pub fn Labels(args ∈ Array(bytestring)) (LabelSet) pure variadic where len(args) % 2 == 0 { host expr "pprof.Labels(${args}...)" import "runtime/pprof" }
     pub fn WithLabels(ctx ∈ `go/context`.Context, labels ∈ LabelSet) (`go/context`.Context) { host expr "pprof.WithLabels(${ctx}, ${labels})" import "runtime/pprof" }
     pub fn Label(ctx ∈ `go/context`.Context, key ∈ bytestring) (Option(bytestring)) pure { host expr "pprof.Label(${ctx}, ${key})" import "runtime/pprof" comma_ok }
-    pub fn SetGoroutineLabels(ctx ∈ `go/context`.Context) (`go/context`.Context) { host stmt "pprof.SetGoroutineLabels(${ctx})" import "runtime/pprof" }
+    pub fn SetGoroutineLabels(ctx ∈ `go/context`.Context) () { host stmt "pprof.SetGoroutineLabels(${ctx})" import "runtime/pprof" }
     // f is given the context with the labels
-    pub fn Do(ctx ∈ `go/context`.Context, labels ∈ LabelSet, f ∈ fn(ctx ∈ `go/context`.Context) () calls 1) (`go/context`.Context) ensure f' ↦ _ {
+    pub fn Do(ctx ∈ `go/context`.Context, labels ∈ LabelSet, f ∈ fn(ctx ∈ `go/context`.Context) () calls 1) () ensure f' ↦ _ {
         host stmt "pprof.Do(${ctx}, ${labels}, ${f})" import "runtime/pprof"
     }
     // f's answer is whether to go on
-    pub fn ForLabels(ctx ∈ `go/context`.Context, f ∈ fn(key ∈ bytestring, value ∈ bytestring) (more ∈ Bool) ordered) (`go/context`.Context) ensure f' ↦ _ {
+    pub fn ForLabels(ctx ∈ `go/context`.Context, f ∈ fn(key ∈ bytestring, value ∈ bytestring) (more ∈ Bool) ordered) () ensure f' ↦ _ {
         host stmt "pprof.ForLabels(${ctx}, ${f})" import "runtime/pprof"
     }
 
@@ -45,8 +45,8 @@ module go/runtime/pprof {
         pub fn Name(self ∈ Profile) (bytestring) pure { host expr "${self}.Name()" }
         pub fn Count(self ∈ Profile) (Word) { host expr "${self}.Count()" }
         pub fn WriteTo(self ∈ Profile, w ∈ `go/io`.Writer, debug ∈ Word) (result.Result((), error)) { host expr "${self}.WriteTo(${w}, ${debug})" }
-        // The stack that adds x, kept until x is removed; only a program's own profile. Panics where x is there, and of one of Go's six
-        pub fn Add(self ∈ Profile, x ∈ go.Value, skip ∈ Word) (Profile) { host stmt "${self}.Add(${x}, ${skip})" }
-        pub fn Remove(self ∈ Profile, x ∈ go.Value) (Profile) { host stmt "${self}.Remove(${x})" }
+        // The stack that adds value, kept until it is removed; only a program's own profile. Panics where it is there, and of one of Go's six
+        pub fn Add(self ∈ Profile, value ∈ go.Value, skip ∈ Word) (Profile) { host stmt "${self}.Add(${value}, ${skip})" }
+        pub fn Remove(self ∈ Profile, value ∈ go.Value) (Profile) { host stmt "${self}.Remove(${value})" }
     }
 }

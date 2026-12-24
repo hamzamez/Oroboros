@@ -49,7 +49,7 @@ module go/hash {
     module Hash {
         use result
         pub fn Write(self ∈ Hash, p ∈ Array(0..255)) (n ∈ 0..2^63-1, r ∈ result.Result((), error))
-                ensure n == len(p) {
+                ensure n == len(p) && p' == p && p' ↦ _ {
             host expr "${self}.Write(${p})"
         }
         // CONSUME AND RETURN: out appended to b, which may grow, by Size bytes ("Size returns the number of bytes Sum will return")
@@ -68,7 +68,7 @@ module go/hash {
     }
     module XOF {
         use result
-        pub fn Write(self ∈ XOF, p ∈ Array(0..255)) (n ∈ 0..2^63-1, r ∈ result.Result((), error)) {
+        pub fn Write(self ∈ XOF, p ∈ Array(0..255)) (n ∈ 0..2^63-1, r ∈ result.Result((), error)) ensure p' == p && p' ↦ _ {
             host expr "${self}.Write(${p})"
         }
         pub fn Read(self ∈ XOF, p ∈ Array(0..255) inout) (n ∈ 0..2^63-1, r ∈ result.Result((), error))

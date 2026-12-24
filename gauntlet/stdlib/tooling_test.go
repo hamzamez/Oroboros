@@ -2066,8 +2066,7 @@ var handDeclared = []handEntry{
 	// and Writer.Write, which the io.Writer edge demands.
 	{"go", "targets/go", "bufio.oro", []string{"go/bufio", "go/bufio/Scanner", "go/bufio/Writer", "go/bufio/Reader", "go/bufio/ReadWriter"},
 		bufioMistakes, true, map[string]string{
-			"go/bufio/Scanner.BufferOf": "Scanner.Buffer on a buffer the host makes, make([]byte, 0, size)",
-			"go/bufio.SplitFuncOf":      "a SplitFunc of the program's, its token the bounds in what it was given: paras.oro",
+			"go/bufio.SplitFuncOf": "a SplitFunc of the program's, its token the bounds in what it was given: paras.oro",
 		}, nil, nil},
 	// PROGRAM FIRST (shape-2026-10-21): what examples/lines/shape.oro calls.
 	{"go", "targets/go", "bufio.oro", []string{"go/bufio/Reader"}, bufioReaderMistakes, true, nil, nil, nil},

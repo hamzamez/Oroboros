@@ -29,7 +29,7 @@ module go/math/rand {
 
     pub fn Intn(n ∈ Word) (r ∈ 0..2^63-1) where n > 0 ensure r < n { host expr "rand.Intn(${n})" import "math/rand" }
     pub fn Int63n(n ∈ -2^63..2^63-1) (r ∈ 0..2^63-1) where n > 0 ensure r < n { host expr "rand.Int63n(int64(${n}))" import "math/rand" }
-    pub fn Int31n(n ∈ -2^31..2^31-1) (r ∈ 0..2^31-1) where n > 0 ensure r < n { host expr "rand.Int31n(int32(${n}))" import "math/rand" }
+    pub fn Int31n(n ∈ int32) (r ∈ 0..2^31-1) where n > 0 ensure r < n { host expr "rand.Int31n(int32(${n}))" import "math/rand" }
     pub fn `Int`() (0..2^63-1) { host expr "rand.Int()" import "math/rand" }
     pub fn Int63() (0..2^63-1) { host expr "rand.Int63()" import "math/rand" }
     pub fn Int31() (0..2^31-1) { host expr "rand.Int31()" import "math/rand" }
@@ -63,7 +63,7 @@ module go/math/rand {
         pub fn Seed(self ∈ Rand, seed ∈ -2^63..2^63-1) (Rand) { host stmt "${self}.Seed(int64(${seed}))" import "math/rand" }
         pub fn Intn(self ∈ Rand, n ∈ Word) (r ∈ 0..2^63-1) where n > 0 ensure r < n { host expr "${self}.Intn(${n})" import "math/rand" }
         pub fn Int63n(self ∈ Rand, n ∈ -2^63..2^63-1) (r ∈ 0..2^63-1) where n > 0 ensure r < n { host expr "${self}.Int63n(int64(${n}))" import "math/rand" }
-        pub fn Int31n(self ∈ Rand, n ∈ -2^31..2^31-1) (r ∈ 0..2^31-1) where n > 0 ensure r < n { host expr "${self}.Int31n(int32(${n}))" import "math/rand" }
+        pub fn Int31n(self ∈ Rand, n ∈ int32) (r ∈ 0..2^31-1) where n > 0 ensure r < n { host expr "${self}.Int31n(int32(${n}))" import "math/rand" }
         pub fn `Int`(self ∈ Rand) (0..2^63-1) { host expr "${self}.Int()" import "math/rand" }
         pub fn Int63(self ∈ Rand) (0..2^63-1) { host expr "${self}.Int63()" import "math/rand" }
         pub fn Int31(self ∈ Rand) (0..2^31-1) { host expr "${self}.Int31()" import "math/rand" }

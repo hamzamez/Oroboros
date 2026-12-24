@@ -38,10 +38,10 @@ module go/image/draw {
     pub Over ∈ set { 0 } = host "int(draw.Over)" import "image/draw"
     pub Src ∈ set { 1 } = host "int(draw.Src)" import "image/draw"
     pub fn FloydSteinberg() (Drawer) pure { host expr "draw.FloydSteinberg" import "image/draw" }
-    pub fn Draw(dst ∈ `go/image/draw`.Image, r ∈ image.Rectangle, src ∈ image.Image, sp ∈ image.Point, op ∈ 0..1) (`go/image/draw`.Image) {
+    pub fn Draw(dst ∈ `go/image/draw`.Image, r ∈ image.Rectangle, src ∈ image.Image, sp ∈ image.Point, op ∈ 0..1) () {
         host stmt "draw.Draw(${dst}, ${r}, ${src}, ${sp}, draw.Op(${op}))" import "image/draw"
     }
-    pub fn DrawMask(dst ∈ `go/image/draw`.Image, r ∈ image.Rectangle, src ∈ image.Image, sp ∈ image.Point, mask ∈ image.Image, mp ∈ image.Point, op ∈ 0..1) (`go/image/draw`.Image) {
+    pub fn DrawMask(dst ∈ `go/image/draw`.Image, r ∈ image.Rectangle, src ∈ image.Image, sp ∈ image.Point, mask ∈ image.Image, mp ∈ image.Point, op ∈ 0..1) () {
         host stmt "draw.DrawMask(${dst}, ${r}, ${src}, ${sp}, ${mask}, ${mp}, draw.Op(${op}))" import "image/draw"
     }
     module Op {

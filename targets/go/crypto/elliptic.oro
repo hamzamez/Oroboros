@@ -72,9 +72,9 @@ module go/crypto/elliptic {
         pub fn Double(self ∈ CurveParams, x1 ∈ big, y1 ∈ big) (x ∈ big, y ∈ big) pure where `go/crypto/elliptic`.on(self, x1, y1) || x1 == 0 && y1 == 0 ensure `go/crypto/elliptic`.on(self, x, y) || x == 0 && y == 0 {
             host expr "${self}.Double(${x1}, ${y1})"
         }
-        pub fn ScalarMult(self ∈ CurveParams, x1 ∈ big, y1 ∈ big, k ∈ Array(0..255)) (x ∈ big, y ∈ big) pure where `go/crypto/elliptic`.on(self, x1, y1) || x1 == 0 && y1 == 0
+        pub fn ScalarMult(self ∈ CurveParams, Bx ∈ big, By ∈ big, k ∈ Array(0..255)) (x ∈ big, y ∈ big) pure where `go/crypto/elliptic`.on(self, Bx, By) || Bx == 0 && By == 0
                 ensure (`go/crypto/elliptic`.on(self, x, y) || x == 0 && y == 0) && k' ↦ _ {
-            host expr "${self}.ScalarMult(${x1}, ${y1}, ${k})"
+            host expr "${self}.ScalarMult(${Bx}, ${By}, ${k})"
         }
         pub fn ScalarBaseMult(self ∈ CurveParams, k ∈ Array(0..255)) (x ∈ big, y ∈ big) pure ensure (`go/crypto/elliptic`.on(self, x, y) || x == 0 && y == 0) && k' ↦ _ {
             host expr "${self}.ScalarBaseMult(${k})"

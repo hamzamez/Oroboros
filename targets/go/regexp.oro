@@ -154,13 +154,13 @@ module go/regexp {
         pub fn Expand(self ∈ Regexp, dst ∈ Array(0..255) inout, template ∈ Array(0..255), src ∈ Array(0..255),
                 match ∈ Array(Word)) (dst' ∈ Array(0..255))
                 where (∀ k ∈ 0..len(match) / 2 - 1 : match[2 * k] <= match[2 * k + 1] && match[2 * k + 1] <= len(src))
-                ensure len(dst') >= len(dst) && template' == template && src' == src && match' == match {
+                ensure len(dst') >= len(dst) && template' == template && template' ↦ _ && src' == src && src' ↦ _ && match' == match && match' ↦ _ {
             host expr "${self}.Expand(${dst}, ${template}, ${src}, ${match})" import "regexp"
         }
         pub fn ExpandString(self ∈ Regexp, dst ∈ Array(0..255) inout, template ∈ bytestring, src ∈ bytestring,
                 match ∈ Array(Word)) (dst' ∈ Array(0..255))
                 where (∀ k ∈ 0..len(match) / 2 - 1 : match[2 * k] <= match[2 * k + 1] && match[2 * k + 1] <= len(bytes_of_string(src)))
-                ensure len(dst') >= len(dst) && match' == match {
+                ensure len(dst') >= len(dst) && match' == match && match' ↦ _ {
             host expr "${self}.ExpandString(${dst}, ${template}, ${src}, ${match})" import "regexp"
         }
         // the Regexp made the text's, its semantics leftmost-first, or left as it was where the text is no pattern

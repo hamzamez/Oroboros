@@ -35,7 +35,7 @@ module go/go/constant {
     pub fn MakeUnknown() (r ∈ `go/go/constant`.Value) pure ensure `go/go/constant/Value`.Kind(r) == 0 { host expr "constant.MakeUnknown()" import "go/constant" }
     pub fn MakeBool(b ∈ Bool) (r ∈ `go/go/constant`.Value) pure ensure `go/go/constant/Value`.Kind(r) == 1 { host expr "constant.MakeBool(${b})" import "go/constant" }
     pub fn MakeString(s ∈ bytestring) (r ∈ `go/go/constant`.Value) pure ensure `go/go/constant/Value`.Kind(r) == 2 { host expr "constant.MakeString(${s})" import "go/constant" }
-    pub fn MakeInt64(x ∈ int64) (r ∈ `go/go/constant`.Value) pure ensure `go/go/constant/Value`.Kind(r) == 3 { host expr "constant.MakeInt64(int64(${x}))" import "go/constant" }
+    pub fn MakeInt64(x ∈ -2^63..2^63-1) (r ∈ `go/go/constant`.Value) pure ensure `go/go/constant/Value`.Kind(r) == 3 { host expr "constant.MakeInt64(int64(${x}))" import "go/constant" }
     pub fn MakeUint64(x ∈ uint64) (r ∈ `go/go/constant`.Value) pure ensure `go/go/constant/Value`.Kind(r) == 3 { host expr "constant.MakeUint64(uint64(${x}))" import "go/constant" }
     // Unknown where x is not finite, and 0 where it is −0
     pub fn MakeFloat64(x ∈ float64) (r ∈ `go/go/constant`.Value) pure ensure `go/go/constant/Value`.Kind(r) == 0 || `go/go/constant/Value`.Kind(r) == 4 { host expr "constant.MakeFloat64(${x})" import "go/constant" }
@@ -63,7 +63,7 @@ module go/go/constant {
         host expr "constant.StringLen(${x})" import "go/constant"
     }
     // "If the result is not exact, its value is undefined": none
-    pub fn Int64Val(x ∈ `go/go/constant`.Value) (Option(int64)) pure
+    pub fn Int64Val(x ∈ `go/go/constant`.Value) (Option(-2^63..2^63-1)) pure
             where `go/go/constant/Value`.Kind(x) == 0 || `go/go/constant/Value`.Kind(x) == 3 {
         host expr "constant.Int64Val(${x})" import "go/constant" comma_ok
     }

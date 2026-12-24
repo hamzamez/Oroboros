@@ -63,13 +63,13 @@ module go/encoding/json {
     pub set UnsupportedValueError = host "*json.UnsupportedValueError"
 
     pub fn Valid(data ∈ Array(0..255)) (Bool) pure { host expr "json.Valid(${data})" import "encoding/json" }
-    pub fn Compact(dst ∈ `go/bytes`.Buffer, src ∈ Array(0..255)) (result.Result((), error)) ensure src' == src {
+    pub fn Compact(dst ∈ `go/bytes`.Buffer, src ∈ Array(0..255)) (result.Result((), error)) ensure src' == src && src' ↦ _ {
         host expr "json.Compact(${dst}, ${src})" import "encoding/json"
     }
-    pub fn Indent(dst ∈ `go/bytes`.Buffer, src ∈ Array(0..255), prefix ∈ bytestring, indent ∈ bytestring) (result.Result((), error)) ensure src' == src {
+    pub fn Indent(dst ∈ `go/bytes`.Buffer, src ∈ Array(0..255), prefix ∈ bytestring, indent ∈ bytestring) (result.Result((), error)) ensure src' == src && src' ↦ _ {
         host expr "json.Indent(${dst}, ${src}, ${prefix}, ${indent})" import "encoding/json"
     }
-    pub fn HTMLEscape(dst ∈ `go/bytes`.Buffer, src ∈ Array(0..255)) (`go/bytes`.Buffer) ensure src' == src {
+    pub fn HTMLEscape(dst ∈ `go/bytes`.Buffer, src ∈ Array(0..255)) () ensure src' == src && src' ↦ _ {
         host stmt "json.HTMLEscape(${dst}, ${src})" import "encoding/json"
     }
     // "Marshal returns the JSON encoding of v."

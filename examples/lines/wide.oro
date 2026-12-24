@@ -1,7 +1,7 @@
 // wide N < FILE: THE LINES LONGER THAN N CHARACTERS, each by its number and its length: what a diff or an editor chokes on, a minified script or a log's one line of JSON.
 //
 // A PROGRAM THAT NEEDS A PACKAGE: Go's bufio.Scanner with a buffer of the program's choice. A Scanner's token is under 64 KiB unless Buffer says otherwise, and the lines looked for here
-// are the ones past it: BufferOf lets one be 1 GiB, the memory growing with the longest line and no further.
+// are the ones past it: Buffer lets one be 1 GiB, the memory growing with the longest line and no further.
 //
 // Status 0 where there is none, 1 where there is one, 2 where the file cannot be read or a line is longer yet.
 use go
@@ -17,7 +17,8 @@ fn fail(e) (2..2) { ignore(fmt.Fprintln(gos.Stderr(), "wide:", e)); 2 }
 
 fn wide(limit) {
     s = bufio.NewScanner(gos.Stdin())
-    Scanner.BufferOf(s, 2^16, 2^30)
+    var buf := array { 0 : _ ∈ 0..2^16-1 }
+    Scanner.Buffer(s, buf, 2^30)
     loop at = 1, any = false {
         at >= 2^40 -> fail("a file of 2^40 lines")
         else -> if Scanner.Scan(s) {

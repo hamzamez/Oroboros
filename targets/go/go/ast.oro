@@ -27,8 +27,7 @@
 //
 // WHAT IS NOT DECLARED, and what stops it:
 //   - Visitor and Walk: a method the host calls on a value of the program's. Inspect is Walk at the visitor that is a function.
-//   - FieldFilter and NotNilFilter: a function of a reflect.Value, a set of go/reflect's own, which had none when this was written. Print
-//     is Fprint at NotNilFilter, and Fprint is declared at the two filters there are, none and NotNilFilter.
+//   - A FieldFilter of the program's own, a function of a reflect.Value: none has asked for one.
 //   - Importer and NewPackage, both deprecated: NewPackage panics of a file whose Scope is nil, which is every file parsed with
 //     SkipObjectResolution, and no `where` states a thing of each value of a host's map.
 //   - A node's literal, `&ast.Ident{…}`, and a field's write but Ident's name: a program that builds a tree asks for them first.
@@ -120,6 +119,9 @@ module go/go/ast {
     repr Expr niche host expr "%s == nil"
     repr FieldList niche host expr "%s == nil"
     repr File niche host expr "%s == nil"
+    // which fields of a node Fprint writes
+    pub set FieldFilter = host "ast.FieldFilter"
+    repr FieldFilter niche host expr "%s == nil"
     repr Ident niche host expr "%s == nil"
     repr Node niche host expr "%s == nil"
     repr Object niche host expr "%s == nil"
@@ -206,10 +208,10 @@ module go/go/ast {
 
     // ------------------------------------------------------------ the walks
     // "Inspect traverses an AST in depth-first order: It starts by calling f(node) … followed by a call of f(nil)"
-    pub fn Inspect(node ∈ Node, f ∈ fn(n ∈ Option(Node)) (Bool) ordered) (Node) ensure f' ↦ _ { host stmt "ast.Inspect(${node}, ${f})" import "go/ast" }
-    pub fn Preorder(root ∈ Node, yield ∈ fn(n ∈ Node) (Bool) ordered) (Any) ensure yield' ↦ _ { host stmt "ast.Preorder(${root})(${yield})" import "go/ast" }
+    pub fn Inspect(node ∈ Node, f ∈ fn(n ∈ Option(Node)) (Bool) ordered) () ensure f' ↦ _ { host stmt "ast.Inspect(${node}, ${f})" import "go/ast" }
+    pub fn Preorder(root ∈ Node, yield ∈ fn(n ∈ Node) (Bool) ordered) () ensure yield' ↦ _ { host stmt "ast.Preorder(${root})(${yield})" import "go/ast" }
     // stack is what is above root already, and is given with the path below it: the host may write past its end, so it is not claimed spared
-    pub fn PreorderStack(root ∈ Node, stack ∈ Array(Node), f ∈ fn(n ∈ Node, stack ∈ Array(Node)) (Bool) ordered) (Node) ensure f' ↦ _ {
+    pub fn PreorderStack(root ∈ Node, stack ∈ Array(Node), f ∈ fn(n ∈ Node, stack ∈ Array(Node)) (Bool) ordered) () ensure f' ↦ _ {
         host stmt "ast.PreorderStack(${root}, ${stack}, ${f})" import "go/ast"
     }
 
@@ -222,7 +224,7 @@ module go/go/ast {
     pub fn FilterFile(src ∈ File, f ∈ Filter) (Bool) ensure f' ↦ _ { host expr "ast.FilterFile(${src}, ${f})" import "go/ast" }
     pub fn FilterPackage(pkg ∈ Package, f ∈ Filter) (Bool) ensure f' ↦ _ { host expr "ast.FilterPackage(${pkg}, ${f})" import "go/ast" }
     // f's own positions are of fset, and lines of the file are merged in it where a duplicate goes
-    pub fn SortImports(fset ∈ `go/go/token`.FileSet, f ∈ File) (`go/go/token`.FileSet) { host stmt "ast.SortImports(${fset}, ${f})" import "go/ast" }
+    pub fn SortImports(fset ∈ `go/go/token`.FileSet, f ∈ File) () { host stmt "ast.SortImports(${fset}, ${f})" import "go/ast" }
     // a file made of the others' declarations, which it shares
     pub fn MergePackageFiles(pkg ∈ Package, mode ∈ 0..7) (File) { host expr "ast.MergePackageFiles(${pkg}, ast.MergeMode(${mode}))" import "go/ast" }
 
@@ -230,13 +232,11 @@ module go/go/ast {
     pub fn IsExported(name ∈ bytestring) (Bool) pure { host expr "ast.IsExported(${name})" import "go/ast" }
     pub fn IsGenerated(file ∈ File) (Bool) pure { host expr "ast.IsGenerated(${file})" import "go/ast" }
     pub fn Unparen(e ∈ Expr) (Expr) pure { host expr "ast.Unparen(${e})" import "go/ast" }
-    pub fn Fprint(w ∈ `go/io`.Writer, fset ∈ `go/go/token`.FileSet, x ∈ go.Value) (result.Result((), error)) {
-        host expr "ast.Fprint(${w}, ${fset}, ${x}, nil)" import "go/ast"
+    // the fields f holds of, and every one where it is 'none
+    pub fn Fprint(w ∈ `go/io`.Writer, fset ∈ `go/go/token`.FileSet, x ∈ go.Value, f ∈ Option(FieldFilter)) (result.Result((), error)) {
+        host expr "ast.Fprint(${w}, ${fset}, ${x}, ${f})" import "go/ast"
     }
-    // Fprint at the filter NotNilFilter
-    pub fn FprintNotNil(w ∈ `go/io`.Writer, fset ∈ `go/go/token`.FileSet, x ∈ go.Value) (result.Result((), error)) {
-        host expr "ast.Fprint(${w}, ${fset}, ${x}, ast.NotNilFilter)" import "go/ast"
-    }
+    pub fn NotNilFilter() (FieldFilter) pure { host expr "ast.NotNilFilter" import "go/ast" }
     pub fn Print(fset ∈ `go/go/token`.FileSet, x ∈ go.Value) (result.Result((), error)) { host expr "ast.Print(${fset}, ${x})" import "go/ast" }
     use result
 

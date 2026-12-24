@@ -195,7 +195,7 @@ module go/crypto/tls {
         // a config of the same fields, for one in use is not changed
         pub fn Clone(self ∈ Config) (Config) { host expr "${self}.Clone()" }
         // the ticket keys, the first for new tickets and each for old ones; safe while a server runs
-        pub fn SetSessionTicketKeys(self ∈ Config, keys ∈ Array(Array(0..255))) (Config) where len(keys) >= 1 && (∀ i ∈ 0..len(keys)-1 : len(keys[i]) == 32) ensure keys' == keys {
+        pub fn SetSessionTicketKeys(self ∈ Config, keys ∈ Array(Array(0..255))) (Config) where len(keys) >= 1 && (∀ i ∈ 0..len(keys)-1 : len(keys[i]) == 32) ensure keys' == keys && keys' ↦ _ {
             host stmt "func(ks [][]byte) { a := make([][32]byte, len(ks)); for i, k := range ks { a[i] = [32]byte(k) }; ${self}.SetSessionTicketKeys(a) }(${keys})"
         }
         // a session's state under the ticket keys, and back, none of a ticket no key opens
@@ -458,7 +458,7 @@ module go/crypto/tls {
         pub fn RecordHeader(self ∈ RecordHeaderError) (r ∈ Array(0..255)) pure ensure len(r) == 5 { host expr "func(h [5]byte) []byte { return h[:] }(${self}.RecordHeader)" }
     }
     module QUICConfig {
-        pub fn ref(tLSConfig ∈ Config, enableSessionEvents ∈ Bool) (QUICConfig) { host expr "&tls.QUICConfig{TLSConfig: ${tLSConfig}, EnableSessionEvents: ${enableSessionEvents}}" import "crypto/tls" }
+        pub fn ref(tlsConfig ∈ Config, enableSessionEvents ∈ Bool) (QUICConfig) { host expr "&tls.QUICConfig{TLSConfig: ${tlsConfig}, EnableSessionEvents: ${enableSessionEvents}}" import "crypto/tls" }
         pub fn TLSConfig(self ∈ QUICConfig) (Config) pure { host expr "${self}.TLSConfig" }
         // what each ClientHelloInfo's Conn is to be
         pub fn ClientHelloInfoConn(self ∈ QUICConfig) (Option(`go/net`.Conn)) pure { host expr "func() (net.Conn, bool) { c := ${self}.ClientHelloInfoConn; return c, c != nil }()" import "net" comma_ok }

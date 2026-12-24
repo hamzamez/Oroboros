@@ -71,16 +71,16 @@ module go/runtime {
     pub fn Goexit() (∅) { host stmt "runtime.Goexit()" import "runtime" }
     pub fn Breakpoint() () { host stmt "runtime.Breakpoint()" import "runtime" }
     // x is live at least until here, whatever else holds it
-    pub fn KeepAlive(x ∈ go.Value) (go.Value) { host stmt "runtime.KeepAlive(${x})" import "runtime" }
+    pub fn KeepAlive(x ∈ go.Value) () { host stmt "runtime.KeepAlive(${x})" import "runtime" }
 
     // The rates of the profiles go/runtime/pprof writes: one event in n is kept; 0 for none
-    pub fn SetBlockProfileRate(rate ∈ Word) (Word) { host stmt "runtime.SetBlockProfileRate(${rate})" import "runtime" }
+    pub fn SetBlockProfileRate(rate ∈ Word) () { host stmt "runtime.SetBlockProfileRate(${rate})" import "runtime" }
     pub fn SetMutexProfileFraction(rate ∈ Word) (Word) { host expr "runtime.SetMutexProfileFraction(${rate})" import "runtime" }
-    pub fn SetCPUProfileRate(hz ∈ Word) (Word) { host stmt "runtime.SetCPUProfileRate(${hz})" import "runtime" }
+    pub fn SetCPUProfileRate(hz ∈ Word) () { host stmt "runtime.SetCPUProfileRate(${hz})" import "runtime" }
 
     // Bytes allocated from one record to the next, on average; to be set once, as a program begins
     pub fn MemProfileRate() (Int) { host expr "runtime.MemProfileRate" import "runtime" }
-    pub fn SetMemProfileRate(rate ∈ Word) (Word) { host stmt "runtime.MemProfileRate = ${rate}" import "runtime" }
+    pub fn SetMemProfileRate(rate ∈ Word) () { host stmt "runtime.MemProfileRate = ${rate}" import "runtime" }
 
     // THE PROFILES' TABLES: p is written whole where ok, and left as it was where it has not n places
     pub fn MemProfile(p ∈ Array(MemProfileRecord) inout, inuseZero ∈ Bool) (n ∈ 0..2^63-1, ok ∈ Bool) ensure len(p') == len(p) && (!ok || n <= len(p')) {
@@ -109,7 +109,7 @@ module go/runtime {
     }
     // obj is a pointer's to the beginning of what it points at, an object as its package made it: of anything else Go ends the program
     pub fn SetFinalizer(obj ∈ go.Value, finalizer ∈ fn() () calls 0..1) () { host stmt "runtime.SetFinalizer(${obj}, func(f func()) func(any) { return func(any) { f() } }(${finalizer}))" import "runtime" }
-    pub fn NoFinalizer(obj ∈ go.Value) (go.Value) { host stmt "runtime.SetFinalizer(${obj}, nil)" import "runtime" }
+    pub fn NoFinalizer(obj ∈ go.Value) () { host stmt "runtime.SetFinalizer(${obj}, nil)" import "runtime" }
 
     pub fn StartTrace() (result.Result((), error)) { host expr "runtime.StartTrace()" import "runtime" }
     // waits for the reader to have read all there is
@@ -136,7 +136,7 @@ module go/runtime {
 
     pub fn NewMemStats() (r ∈ MemStats) ensure r ↦ _ { host expr "new(runtime.MemStats)" import "runtime" }
     // Stops the program while it reads
-    pub fn ReadMemStats(m ∈ MemStats) (MemStats) { host stmt "runtime.ReadMemStats(${m})" import "runtime" }
+    pub fn ReadMemStats(m ∈ MemStats) () { host stmt "runtime.ReadMemStats(${m})" import "runtime" }
 
     module Cleanup {
         // the call will not run, where it has not begun

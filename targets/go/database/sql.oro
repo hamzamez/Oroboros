@@ -73,7 +73,7 @@ module go/database/sql {
     // The names of the drivers registered, sorted
     pub fn Drivers() (r ∈ Array(bytestring)) ensure r ↦ _ { host expr "sql.Drivers()" import "database/sql" }
     // A name registered twice panics.
-    pub fn Register(name ∈ bytestring, driver ∈ `go/database/sql/driver`.Driver) (bytestring) { host stmt "sql.Register(${name}, ${driver})" import "database/sql" }
+    pub fn Register(name ∈ bytestring, driver ∈ `go/database/sql/driver`.Driver) () { host stmt "sql.Register(${name}, ${driver})" import "database/sql" }
     // Asks nothing of the server, which Ping does. The error is a name no driver has, or a dataSourceName the driver cannot read.
     pub fn Open(driverName ∈ bytestring, dataSourceName ∈ bytestring) (result.Result(DB, error)) {
         host expr "sql.Open(${driverName}, ${dataSourceName})" import "database/sql"
@@ -301,10 +301,10 @@ module go/database/sql {
     }
     module NullInt32 {
         use result
-        pub fn Of(v ∈ -2^31..2^31-1, valid ∈ Bool) (NullInt32) pure { host expr "sql.NullInt32{Int32: int32(${v}), Valid: ${valid}}" import "database/sql" }
+        pub fn Of(v ∈ int32, valid ∈ Bool) (NullInt32) pure { host expr "sql.NullInt32{Int32: int32(${v}), Valid: ${valid}}" import "database/sql" }
         pub fn Scan(value ∈ go.Value) (result.Result(NullInt32, error)) { host expr "func() (n sql.NullInt32, err error) { err = n.Scan(${value}); return n, err }()" import "database/sql" }
         pub fn Value(self ∈ NullInt32) (result.Result(`go/database/sql/driver`.Value, error)) { host expr "${self}.Value()" }
-        pub fn get(self ∈ NullInt32) (Option(-2^31..2^31-1)) pure { host expr "${self}.Int32, ${self}.Valid" comma_ok }
+        pub fn get(self ∈ NullInt32) (Option(int32)) pure { host expr "${self}.Int32, ${self}.Valid" comma_ok }
     }
     module NullInt64 {
         use result

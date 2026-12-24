@@ -10,11 +10,11 @@
 //
 // NONE IS PURE: each reads or sets what the process does.
 //
-// WHAT IS NOT DECLARED, and what stops it: Notify and Stop, which take a channel (concurrency-research, not built). NotifyContext says that a
+// WHAT IS NOT DECLARED, and what stops it: Notify and Stop, which take a channel: not declared yet. NotifyContext says that a
 // signal came and, by context's Cause, which; Context.Done waits for one (ADR 0265).
 module go/os/signal {
-    pub fn Ignore(sig ∈ Array(`go/os`.Signal)) () variadic ensure sig' == sig { host stmt "signal.Ignore(${sig}...)" import "os/signal" }
-    pub fn Reset(sig ∈ Array(`go/os`.Signal)) () variadic ensure sig' == sig { host stmt "signal.Reset(${sig}...)" import "os/signal" }
+    pub fn Ignore(sig ∈ Array(`go/os`.Signal)) () variadic ensure sig' == sig && sig' ↦ _ { host stmt "signal.Ignore(${sig}...)" import "os/signal" }
+    pub fn Reset(sig ∈ Array(`go/os`.Signal)) () variadic ensure sig' == sig && sig' ↦ _ { host stmt "signal.Reset(${sig}...)" import "os/signal" }
     pub fn Ignored(sig ∈ `go/os`.Signal) (Bool) { host expr "signal.Ignored(${sig})" import "os/signal" }
     // the context, and its stop, which a program calls when it no longer asks
     pub fn NotifyContext(parent ∈ `go/context`.Context, signals ∈ Array(`go/os`.Signal)) (`go/context`.Context × `go/context`.CancelFunc) variadic

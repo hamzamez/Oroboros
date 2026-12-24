@@ -251,16 +251,16 @@ module go/syscall {
     pub fn Chmod(path ∈ bytestring, mode ∈ 0..2^32-1) (result.Result((), error)) { host expr "syscall.Chmod(${path}, uint32(${mode}))" import "syscall" }
     pub fn Rmdir(path ∈ bytestring) (result.Result((), error)) { host expr "syscall.Rmdir(${path})" import "syscall" }
     pub fn Unlink(path ∈ bytestring) (result.Result((), error)) { host expr "syscall.Unlink(${path})" import "syscall" }
-    pub fn Rename(from ∈ bytestring, to ∈ bytestring) (result.Result((), error)) { host expr "syscall.Rename(${from}, ${to})" import "syscall" }
-    pub fn Link(from ∈ bytestring, to ∈ bytestring) (result.Result((), error)) { host expr "syscall.Link(${from}, ${to})" import "syscall" }
-    pub fn Symlink(from ∈ bytestring, to ∈ bytestring) (result.Result((), error)) { host expr "syscall.Symlink(${from}, ${to})" import "syscall" }
+    pub fn Rename(oldpath ∈ bytestring, newpath ∈ bytestring) (result.Result((), error)) { host expr "syscall.Rename(${oldpath}, ${newpath})" import "syscall" }
+    pub fn Link(oldpath ∈ bytestring, newpath ∈ bytestring) (result.Result((), error)) { host expr "syscall.Link(${oldpath}, ${newpath})" import "syscall" }
+    pub fn Symlink(path ∈ bytestring, link ∈ bytestring) (result.Result((), error)) { host expr "syscall.Symlink(${path}, ${link})" import "syscall" }
     pub fn Chown(path ∈ bytestring, uid ∈ Word, gid ∈ Word) (result.Result((), error)) { host expr "syscall.Chown(${path}, ${uid}, ${gid})" import "syscall" }
     pub fn Lchown(path ∈ bytestring, uid ∈ Word, gid ∈ Word) (result.Result((), error)) { host expr "syscall.Lchown(${path}, ${uid}, ${gid})" import "syscall" }
     // the first bytes of the link's own text, as many as buf has room for; n is -1 where there is an error
     pub fn Readlink(path ∈ bytestring, buf ∈ Array(0..255) inout) (n ∈ -1..2^63-1, r ∈ result.Result((), error)) ensure n <= len(buf') && len(buf') == len(buf) { host expr "syscall.Readlink(${path}, ${buf})" import "syscall" }
     // in the place of this program, which does not go on where there is no error
     pub fn Exec(argv0 ∈ bytestring, argv ∈ Array(bytestring), envv ∈ Array(bytestring)) (result.Result((), error)) { host expr "syscall.Exec(${argv0}, ${argv}, ${envv})" import "syscall" }
-    pub fn Exit(code ∈ Word) (Word) where code >= 0 && code <= 255 { host stmt "syscall.Exit(${code})" import "syscall" }
+    pub fn Exit(code ∈ Word) (∅) where code >= 0 && code <= 255 { host stmt "syscall.Exit(${code})" import "syscall" }
     // s and a NUL; an error where s has one
     pub fn ByteSliceFromString(s ∈ bytestring) (r ∈ result.Result(Array(0..255), error)) pure ensure r ↦ _ { host expr "syscall.ByteSliceFromString(${s})" import "syscall" }
 
@@ -273,12 +273,12 @@ module go/syscall {
     pub fn NsecToTimeval(nsec ∈ -2^63..2^63-1) (Timeval) pure { host expr "syscall.NsecToTimeval(int64(${nsec}))" import "syscall" }
     pub fn TimespecToNsec(ts ∈ Timespec) (-2^63..2^63-1) pure { host expr "syscall.TimespecToNsec(${ts})" import "syscall" }
     pub fn Gettimeofday(tv ∈ Timeval inout) (result.Result((), error)) { host expr "syscall.Gettimeofday(${tv})" import "syscall" }
-    pub fn Utimes(path ∈ bytestring, tv ∈ Array(Timeval)) (result.Result((), error)) where len(tv) == 2 ensure tv' == tv { host expr "syscall.Utimes(${path}, ${tv})" import "syscall" }
-    pub fn UtimesNano(path ∈ bytestring, ts ∈ Array(Timespec)) (result.Result((), error)) where len(ts) == 2 ensure ts' == ts { host expr "syscall.UtimesNano(${path}, ${ts})" import "syscall" }
+    pub fn Utimes(path ∈ bytestring, tv ∈ Array(Timeval)) (result.Result((), error)) where len(tv) == 2 ensure tv' == tv && tv' ↦ _ { host expr "syscall.Utimes(${path}, ${tv})" import "syscall" }
+    pub fn UtimesNano(path ∈ bytestring, ts ∈ Array(Timespec)) (result.Result((), error)) where len(ts) == 2 ensure ts' == ts && ts' ↦ _ { host expr "syscall.UtimesNano(${path}, ${ts})" import "syscall" }
 
     // A SOCKET'S OPTIONS, of the descriptor RawConn lends: an integer at a level (SOL_SOCKET, IPPROTO_TCP) and a name (SO_RCVBUF, TCP_NODELAY). Of a number that is no socket's, an error.
     // Go's descriptor is a Handle here, Windows' type: on another system it is an int, and this pair is not built
-    pub fn SetsockoptInt(fd ∈ go.Uintptr, level ∈ 0..2^31-1, opt ∈ 0..2^31-1, value ∈ -2^31..2^31-1) (result.Result((), error)) { host expr "syscall.SetsockoptInt(syscall.Handle(${fd}), ${level}, ${opt}, ${value})" import "syscall" }
+    pub fn SetsockoptInt(fd ∈ go.Uintptr, level ∈ 0..2^31-1, opt ∈ 0..2^31-1, value ∈ int32) (result.Result((), error)) { host expr "syscall.SetsockoptInt(syscall.Handle(${fd}), ${level}, ${opt}, ${value})" import "syscall" }
     pub fn GetsockoptInt(fd ∈ go.Uintptr, level ∈ 0..2^31-1, opt ∈ 0..2^31-1) (result.Result(Word, error)) { host expr "syscall.GetsockoptInt(syscall.Handle(${fd}), ${level}, ${opt})" import "syscall" }
 
     // the options whose value is a record
@@ -306,7 +306,7 @@ module go/syscall {
 
     // whether this program makes no socket of IPv6
     pub fn SocketDisableIPv6() (Bool) { host expr "syscall.SocketDisableIPv6" import "syscall" }
-    pub fn SetSocketDisableIPv6(v ∈ Bool) (Bool) { host stmt "syscall.SocketDisableIPv6 = ${v}" import "syscall" }
+    pub fn SetSocketDisableIPv6(v ∈ Bool) () { host stmt "syscall.SocketDisableIPv6 = ${v}" import "syscall" }
     pub fn ImplementsGetwd() (Bool) pure { host expr "syscall.ImplementsGetwd" import "syscall" }
 
     // s as a command line of Windows writes it, quoted where it has a space

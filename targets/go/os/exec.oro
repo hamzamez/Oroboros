@@ -29,10 +29,10 @@ module go/os/exec {
     pub set ExitError = host "*exec.ExitError"
     pub set Error = host "*exec.Error"
 
-    pub fn Command(name ∈ bytestring, arg ∈ Array(bytestring)) (Cmd) variadic ensure arg' == arg {
+    pub fn Command(name ∈ bytestring, arg ∈ Array(bytestring)) (Cmd) variadic ensure arg' == arg && arg' ↦ _ {
         host expr "exec.Command(${name}, ${arg}...)" import "os/exec"
     }
-    pub fn CommandContext(ctx ∈ `go/context`.Context, name ∈ bytestring, arg ∈ Array(bytestring)) (Cmd) variadic ensure arg' == arg {
+    pub fn CommandContext(ctx ∈ `go/context`.Context, name ∈ bytestring, arg ∈ Array(bytestring)) (Cmd) variadic ensure arg' == arg && arg' ↦ _ {
         host expr "exec.CommandContext(${ctx}, ${name}, ${arg}...)" import "os/exec"
     }
     pub fn LookPath(file ∈ bytestring) (result.Result(bytestring, error)) { host expr "exec.LookPath(${file})" import "os/exec" }

@@ -72,7 +72,7 @@ module go/path/filepath {
     pub fn FromSlash(path ∈ bytestring) (bytestring) pure {
         host expr "filepath.FromSlash(${path})" import "path/filepath"
     }
-    pub fn SplitList(path ∈ bytestring) (Array(bytestring)) pure {
+    pub fn SplitList(path ∈ bytestring) (r ∈ Array(bytestring)) pure ensure r ↦ _ {
         host expr "filepath.SplitList(${path})" import "path/filepath"
     }
     pub fn IsAbs(path ∈ bytestring) (Bool) pure { host expr "filepath.IsAbs(${path})" import "path/filepath" }
@@ -80,8 +80,8 @@ module go/path/filepath {
     pub fn Localize(path ∈ bytestring) (result.Result(bytestring, error)) pure {
         host expr "filepath.Localize(${path})" import "path/filepath"
     }
-    pub fn Rel(basepath ∈ bytestring, targpath ∈ bytestring) (result.Result(bytestring, error)) pure {
-        host expr "filepath.Rel(${basepath}, ${targpath})" import "path/filepath"
+    pub fn Rel(basePath ∈ bytestring, targPath ∈ bytestring) (result.Result(bytestring, error)) pure {
+        host expr "filepath.Rel(${basePath}, ${targPath})" import "path/filepath"
     }
     pub fn Match(pattern ∈ bytestring, name ∈ bytestring) (result.Result(Bool, error)) pure {
         host expr "filepath.Match(${pattern}, ${name})" import "path/filepath"

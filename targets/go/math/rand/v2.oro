@@ -49,14 +49,14 @@ module go/math/rand/v2 {
 
     pub fn NewPCG(seed1 ∈ 0..2^64-1, seed2 ∈ 0..2^64-1) (PCG) { host expr "rand.NewPCG(uint64(${seed1}), uint64(${seed2}))" import "math/rand/v2" }
     pub fn New(src ∈ `go/math/rand/v2`.Source) (`go/math/rand/v2`.Rand) { host expr "rand.New(${src})" import "math/rand/v2" }
-    pub fn NewChaCha8(seed ∈ Array(0..255)) (ChaCha8) where len(seed) == 32 ensure seed' == seed {
+    pub fn NewChaCha8(seed ∈ Array(0..255)) (ChaCha8) where len(seed) == 32 ensure seed' == seed && seed' ↦ _ {
         host expr "rand.NewChaCha8([32]uint8(${seed}))" import "math/rand/v2"
     }
 
     pub fn IntN(n ∈ Word) (r ∈ 0..2^63-1) where n > 0 ensure r < n { host expr "rand.IntN(${n})" import "math/rand/v2" }
     pub fn N(n ∈ Word) (r ∈ 0..2^63-1) where n > 0 ensure r < n { host expr "rand.N(int(${n}))" import "math/rand/v2" }
     pub fn Int64N(n ∈ -2^63..2^63-1) (r ∈ 0..2^63-1) where n > 0 ensure r < n { host expr "rand.Int64N(int64(${n}))" import "math/rand/v2" }
-    pub fn Int32N(n ∈ -2^31..2^31-1) (r ∈ 0..2^31-1) where n > 0 ensure r < n { host expr "rand.Int32N(int32(${n}))" import "math/rand/v2" }
+    pub fn Int32N(n ∈ int32) (r ∈ 0..2^31-1) where n > 0 ensure r < n { host expr "rand.Int32N(int32(${n}))" import "math/rand/v2" }
     pub fn Uint64N(n ∈ 0..2^64-1) (r ∈ 0..2^64-1) where n > 0 ensure r < n { host expr "rand.Uint64N(uint64(${n}))" import "math/rand/v2" }
     pub fn Uint32N(n ∈ 0..2^32-1) (r ∈ 0..2^32-1) where n > 0 ensure r < n { host expr "rand.Uint32N(uint32(${n}))" import "math/rand/v2" }
     pub fn UintN(n ∈ 0..2^64-1) (r ∈ 0..2^64-1) where n > 0 ensure r < n { host expr "rand.UintN(uint(${n}))" import "math/rand/v2" }
@@ -82,7 +82,7 @@ module go/math/rand/v2 {
     module ChaCha8 {
         use result
         pub fn Uint64(self ∈ ChaCha8) (0..2^64-1) { host expr "${self}.Uint64()" import "math/rand/v2" }
-        pub fn Seed(self ∈ ChaCha8, seed ∈ Array(0..255)) (ChaCha8) where len(seed) == 32 ensure seed' == seed {
+        pub fn Seed(self ∈ ChaCha8, seed ∈ Array(0..255)) (ChaCha8) where len(seed) == 32 ensure seed' == seed && seed' ↦ _ {
             host stmt "${self}.Seed([32]uint8(${seed}))" import "math/rand/v2"
         }
         // "Read reads exactly len(p) bytes into p. It always returns len(p) and a nil error."
@@ -117,7 +117,7 @@ module go/math/rand/v2 {
         pub fn Int64N(self ∈ `go/math/rand/v2`.Rand, n ∈ -2^63..2^63-1) (r ∈ 0..2^63-1) where n > 0 ensure r < n {
             host expr "${self}.Int64N(int64(${n}))" import "math/rand/v2"
         }
-        pub fn Int32N(self ∈ `go/math/rand/v2`.Rand, n ∈ -2^31..2^31-1) (r ∈ 0..2^31-1) where n > 0 ensure r < n {
+        pub fn Int32N(self ∈ `go/math/rand/v2`.Rand, n ∈ int32) (r ∈ 0..2^31-1) where n > 0 ensure r < n {
             host expr "${self}.Int32N(int32(${n}))" import "math/rand/v2"
         }
         pub fn Uint64N(self ∈ `go/math/rand/v2`.Rand, n ∈ 0..2^64-1) (r ∈ 0..2^64-1) where n > 0 ensure r < n {

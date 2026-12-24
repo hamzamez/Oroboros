@@ -223,7 +223,8 @@ fn report(q ∈ Wanted, files, n, sheet) {
                         result.'err(e) -> { say(name, e); true }
                         result.'ok(r) -> {
                             in = bufio.NewScanner(r)
-                            Scanner.BufferOf(in, 65536, line_most)
+                            var buf := array { 0 : _ ∈ 0..65535 }
+                            Scanner.Buffer(in, buf, line_most)
                             loop more = Scanner.Scan(in) {
                                 !more -> case Scanner.Err(in) { result.'err(e) -> { say(name, e); true }; result.'ok(u) -> false }
                                 else -> {

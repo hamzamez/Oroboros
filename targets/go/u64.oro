@@ -13,17 +13,17 @@
 //
 // THE NAMES, as the functions on ℤ they compute:
 //
-//   u64+ u64- u64*    (a, b) ↦ r_U(a ∘ b), ℤ/2^64's ring operations on their
+//   u64+ u64_ u64*    (a, b) ↦ r_U(a ∘ b), ℤ/2^64's ring operations on their
 //                     representatives in U: total on U × U, and equal to ℤ's
 //                     a ∘ b iff a ∘ b ∈ U. Where ir/words.go writes one, it is
 //                     a COUNTED operation: ir.Decide proves the result inside U
 //                     or refuses the program (decide.go), so there it IS ℤ's.
-//                     A program may also name one, `(go.u64+ a b)`, and then it
+//                     A program may also name one, go.`u64+`(a, b), and then it
 //                     gets the modular operation it named: uncounted, with the
 //                     set U as its result's fact, which is all the declaration
 //                     claims (TestAProgramsU64SumIsTheHostsModularSum). That is
-//                     a target-native name, and the language's ℤ/2^n is not
-//                     built (the wall hash/fnv will hit).
+//                     a target-native name; the language's own is `mod 2^64`
+//                     (ADR 0082).
 //   u64/ u64%         ℤ's truncating division on U. For a, b ∈ U and b ≠ 0 the
 //                     quotient and remainder are in U and neither wraps, so the
 //                     only precondition is the divisor's, declared below. Order
@@ -32,9 +32,9 @@
 //                     are proven in U.
 //   u64< … u64=       ℤ's order and equality on U, which is Go's unsigned
 //                     comparison.
-//   u64-of            r_U on S, Go's `uint64(x)`: the identity on [0, 2^63),
+//   u64_of            r_U on S, Go's `uint64(x)`: the identity on [0, 2^63),
 //                     x + 2^64 below it.
-//   int-of-u64        r_S on U, Go's `int(x)`: the identity on [0, 2^63),
+//   int_of_u64        r_S on U, Go's `int(x)`: the identity on [0, 2^63),
 //                     x − 2^64 above it.
 //
 // WHY A SELECTED FUNCTION COMPUTES THE LANGUAGE'S INTEGERS (ir/words.go). An

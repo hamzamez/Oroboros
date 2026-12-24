@@ -30,7 +30,7 @@ module go/net/http/httptest {
     module ResponseRecorder {
         use result
         pub fn Header(self ∈ ResponseRecorder) (`go/net/http`.Header) { host expr "${self}.Header()" }
-        pub fn Write(self ∈ ResponseRecorder, buf ∈ Array(0..255)) (0..2^63-1 × result.Result((), error)) ensure buf' == buf { host expr "${self}.Write(${buf})" }
+        pub fn Write(self ∈ ResponseRecorder, buf ∈ Array(0..255)) (0..2^63-1 × result.Result((), error)) ensure buf' == buf && buf' ↦ _ { host expr "${self}.Write(${buf})" }
         // Go panics on a code that is no status
         pub fn WriteHeader(self ∈ ResponseRecorder, code ∈ Word) (ResponseRecorder) where 100 <= code && code <= 999 { host stmt "${self}.WriteHeader(${code})" }
         pub fn WriteString(self ∈ ResponseRecorder, str ∈ bytestring) (0..2^63-1 × result.Result((), error)) { host expr "${self}.WriteString(${str})" }

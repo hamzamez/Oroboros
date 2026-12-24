@@ -1631,7 +1631,7 @@ module go/debug/elf {
     }
     module Dyn32 {
         pub fn zero() (`go/debug/elf`.Dyn32) { host expr "new(elf.Dyn32)" import "debug/elf" }
-        pub fn Tag(self ∈ `go/debug/elf`.Dyn32) (-2^31..2^31-1) pure { host expr "${self}.Tag" }
+        pub fn Tag(self ∈ `go/debug/elf`.Dyn32) (int32) pure { host expr "${self}.Tag" }
         pub fn Val(self ∈ `go/debug/elf`.Dyn32) (0..2^32-1) pure { host expr "${self}.Val" }
     }
     module Dyn64 {
@@ -1892,7 +1892,7 @@ module go/debug/elf {
         pub fn zero() (`go/debug/elf`.Rela32) { host expr "new(elf.Rela32)" import "debug/elf" }
         pub fn Off(self ∈ `go/debug/elf`.Rela32) (0..2^32-1) pure { host expr "${self}.Off" }
         pub fn Info(self ∈ `go/debug/elf`.Rela32) (0..2^32-1) pure { host expr "${self}.Info" }
-        pub fn Addend(self ∈ `go/debug/elf`.Rela32) (-2^31..2^31-1) pure { host expr "${self}.Addend" }
+        pub fn Addend(self ∈ `go/debug/elf`.Rela32) (int32) pure { host expr "${self}.Addend" }
     }
     module Rela64 {
         pub fn zero() (`go/debug/elf`.Rela64) { host expr "new(elf.Rela64)" import "debug/elf" }

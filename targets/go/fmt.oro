@@ -28,9 +28,8 @@
 // tells representations apart tells ours apart (`%x` on a table whose element
 // width the compiler chose). Println's default verb does not. Tier 2.
 //
-// PRINT, PRINTLN AND PRINTF ARE STATEMENTS: their value is their first argument,
-// and Go's (n int, err error) are discarded — the restriction composed with the
-// projection that forgets them. So a failed write to standard output is not
+// PRINT, PRINTLN AND PRINTF ARE STATEMENTS and answer (): Go's (n int, err error)
+// are discarded. So a failed write to standard output is not
 // observable through them; a program that must see it writes with
 // fmt.Fprintln(os.Stdout(), …), which hands the pair back.
 //
@@ -42,7 +41,7 @@
 // ERRORF IS NOT PURE. Each call allocates a new error, and Go's == on errors is
 // identity: with e bound once, e == e is true, and with the call duplicated,
 // Errorf(…) == Errorf(…) is false. Purity licenses duplication (ADR 0010), so a value with identity is
-// not pure, which is why `alloc` and `build` are not either.
+// not pure.
 //
 // APPEND CONSUMES ITS BUFFER AND RETURNS IT, B ⊸ B: b grown when it must, and
 // dead either way, as hex.AppendEncode's.
@@ -103,7 +102,7 @@ module go/fmt {
         pub fn ReadRune(self ∈ ScanState) (result.Result(0..1114111 × 0..4, error)) { host expr "${self}.ReadRune()" }
         pub fn UnreadRune(self ∈ ScanState) (result.Result((), error)) { host expr "${self}.UnreadRune()" }
         // the runes f holds at, after the spaces where skipSpace; Go's own table, written again at the next Token, and here a copy
-        pub fn Token(self ∈ ScanState, skipSpace ∈ Bool, f ∈ fn(c ∈ int32) (r ∈ Bool)) (Array(0..255) × result.Result((), error)) ensure f' ↦ _ {
+        pub fn Token(self ∈ ScanState, skipSpace ∈ Bool, f ∈ fn(c ∈ int32) (r ∈ Bool)) (t ∈ Array(0..255), e ∈ result.Result((), error)) ensure f' ↦ _ && t ↦ _ {
             host expr "func(b []byte, err error) ([]byte, error) { return bytes.Clone(b), err }(${self}.Token(${skipSpace}, ${f}))" import "bytes"
         }
         pub fn SkipSpace(self ∈ ScanState) (ScanState) { host stmt "${self}.SkipSpace()" }
@@ -134,15 +133,15 @@ module go/fmt {
 
     // ------------------------------------------------------------- to a buffer
     pub fn Append(b ∈ Array(0..255) inout, a ∈ Array(go.Value)) (b' ∈ Array(0..255)) variadic
-            ensure len(b') >= len(b) && a' == a {
+            ensure len(b') >= len(b) && a' == a && a' ↦ _ {
         host expr "fmt.Append(${b}, ${a}...)" import "fmt"
     }
     pub fn Appendln(b ∈ Array(0..255) inout, a ∈ Array(go.Value)) (b' ∈ Array(0..255)) variadic
-            ensure len(b') > len(b) && a' == a {
+            ensure len(b') > len(b) && a' == a && a' ↦ _ {
         host expr "fmt.Appendln(${b}, ${a}...)" import "fmt"
     }
     pub fn Appendf(b ∈ Array(0..255) inout, format ∈ bytestring,
-        a ∈ Array(go.Value)) (b' ∈ Array(0..255)) variadic ensure len(b') >= len(b) && a' == a {
+        a ∈ Array(go.Value)) (b' ∈ Array(0..255)) variadic ensure len(b') >= len(b) && a' == a && a' ↦ _ {
         host expr "fmt.Appendf(${b}, ${format}, ${a}...)" import "fmt"
     }
 

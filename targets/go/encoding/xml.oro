@@ -67,7 +67,7 @@ module go/encoding/xml {
     pub fn NewEncoder(w ∈ `go/io`.Writer) (Encoder) { host expr "xml.NewEncoder(${w})" import "encoding/xml" }
     pub fn CopyToken(t ∈ Token) (Token) { host expr "xml.CopyToken(${t})" import "encoding/xml" }
     pub fn EscapeText(w ∈ `go/io`.Writer, s ∈ Array(0..255)) (result.Result((), error)) ensure s' == s && s' ↦ _ { host expr "xml.EscapeText(${w}, ${s})" import "encoding/xml" }
-    pub fn Escape(w ∈ `go/io`.Writer, s ∈ Array(0..255)) (`go/io`.Writer) ensure s' == s && s' ↦ _ { host stmt "xml.Escape(${w}, ${s})" import "encoding/xml" }
+    pub fn Escape(w ∈ `go/io`.Writer, s ∈ Array(0..255)) () ensure s' == s && s' ↦ _ { host stmt "xml.Escape(${w}, ${s})" import "encoding/xml" }
     pub fn Marshal(v ∈ go.Value) (b ∈ result.Result(Array(0..255), error)) ensure v' == v && b ↦ _ { host expr "xml.Marshal(${v})" import "encoding/xml" }
     pub fn MarshalIndent(v ∈ go.Value, prefix ∈ bytestring, indent ∈ bytestring) (b ∈ result.Result(Array(0..255), error)) ensure v' == v && b ↦ _ {
         host expr "xml.MarshalIndent(${v}, ${prefix}, ${indent})" import "encoding/xml"

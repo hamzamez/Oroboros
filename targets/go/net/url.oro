@@ -128,7 +128,7 @@ module go/net/url {
         // Every value of a key, in the order they were added: none when it is not there
         pub fn at(self ∈ Values, key ∈ bytestring) (Array(bytestring)) { host expr "${self}[${key}]" }
         // The keys, in no order
-        pub fn keys(self ∈ Values) (Array(bytestring)) { host expr "slices.Collect(maps.Keys(${self}))" import "slices" "maps" }
+        pub fn keys(self ∈ Values) (r ∈ Array(bytestring)) ensure r ↦ _ { host expr "slices.Collect(maps.Keys(${self}))" import "slices" "maps" }
     }
     module Userinfo {
         pub fn Username(self ∈ Userinfo) (bytestring) pure { host expr "${self}.Username()" }

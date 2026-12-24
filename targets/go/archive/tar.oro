@@ -32,8 +32,8 @@ module go/archive/tar {
     pub fn HeaderOf(name ∈ bytestring, mode ∈ Word, size ∈ Word) (Header) where mode >= 0 && size >= 0 {
         host expr "&tar.Header{Name: ${name}, Mode: int64(${mode}), Size: int64(${size})}" import "archive/tar"
     }
-    pub fn FileInfoHeader(info ∈ `go/io/fs`.FileInfo, link ∈ bytestring) (r ∈ result.Result(Header, error)) ensure r ↦ _ {
-        host expr "tar.FileInfoHeader(${info}, ${link})" import "archive/tar"
+    pub fn FileInfoHeader(fi ∈ `go/io/fs`.FileInfo, link ∈ bytestring) (r ∈ result.Result(Header, error)) ensure r ↦ _ {
+        host expr "tar.FileInfoHeader(${fi}, ${link})" import "archive/tar"
     }
     // a file's metadata that knows its owners' names; Uname and Gname are asked by FileInfoHeader
     pub set FileInfoNames = host "tar.FileInfoNames"
@@ -112,7 +112,7 @@ module go/archive/tar {
     module FileInfoNames {
         use result
         pub fn Name(self ∈ FileInfoNames) (bytestring) pure { host expr "${self}.Name()" }
-        pub fn Size(self ∈ FileInfoNames) (int64) pure { host expr "${self}.Size()" }
+        pub fn Size(self ∈ FileInfoNames) (-2^63..2^63-1) pure { host expr "${self}.Size()" }
         pub fn Mode(self ∈ FileInfoNames) (`go/io/fs`.FileMode) pure { host expr "${self}.Mode()" }
         pub fn IsDir(self ∈ FileInfoNames) (Bool) pure { host expr "${self}.IsDir()" }
         pub fn ModTime(self ∈ FileInfoNames) (`go/time`.Time) pure { host expr "${self}.ModTime()" }
@@ -122,7 +122,7 @@ module go/archive/tar {
     }
     module Writer {
         use result
-        pub fn WriteHeader(self ∈ Writer, h ∈ Header) (result.Result((), error)) { host expr "${self}.WriteHeader(${h})" import "archive/tar" }
+        pub fn WriteHeader(self ∈ Writer, hdr ∈ Header) (result.Result((), error)) { host expr "${self}.WriteHeader(${hdr})" import "archive/tar" }
         pub fn Write(self ∈ Writer, b ∈ Array(0..255)) (0..2^63-1 × result.Result((), error)) ensure b' == b && b' ↦ _ {
             host expr "${self}.Write(${b})" import "archive/tar"
         }

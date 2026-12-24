@@ -176,7 +176,7 @@ module go/debug/pe {
         pub fn Close(self ∈ `go/debug/pe`.File) (result.Result((), error)) { host expr "${self}.Close()" import "debug/pe" }
         pub fn DWARF(self ∈ `go/debug/pe`.File) (result.Result(`go/debug/dwarf`.Data, error)) { host expr "${self}.DWARF()" import "debug/pe" }
         // Go's answer is the empty table and no error, whatever the file: ImportedSymbols names the library of each symbol, "Beep:KERNEL32.dll"
-        pub fn ImportedLibraries(self ∈ `go/debug/pe`.File) (result.Result(Array(bytestring), error)) { host expr "${self}.ImportedLibraries()" import "debug/pe" }
+        pub fn ImportedLibraries(self ∈ `go/debug/pe`.File) (r ∈ result.Result(Array(bytestring), error)) ensure r ↦ _ { host expr "${self}.ImportedLibraries()" import "debug/pe" }
         pub fn ImportedSymbols(self ∈ `go/debug/pe`.File) (r ∈ result.Result(Array(bytestring), error)) ensure r ↦ _ { host expr "${self}.ImportedSymbols()" import "debug/pe" }
         pub fn Section(self ∈ `go/debug/pe`.File, name ∈ bytestring) (Option(`go/debug/pe`.Section)) pure { host expr "${self}.Section(${name})" import "debug/pe" }
     }

@@ -19,7 +19,7 @@ module go/net/http/cookiejar {
         // the cookies a request to u carries, a table the call makes
         pub fn Cookies(self ∈ Jar, u ∈ `go/net/url`.URL) (r ∈ Array(`go/net/http`.Cookie)) ensure r ↦ _ { host expr "${self}.Cookies(${u})" }
         // an answer's from u; the jar keeps none of the cookies themselves
-        pub fn SetCookies(self ∈ Jar, u ∈ `go/net/url`.URL, cookies ∈ Array(`go/net/http`.Cookie)) (Jar) ensure cookies' == cookies { host stmt "${self}.SetCookies(${u}, ${cookies})" }
+        pub fn SetCookies(self ∈ Jar, u ∈ `go/net/url`.URL, cookies ∈ Array(`go/net/http`.Cookie)) (Jar) ensure cookies' == cookies && cookies' ↦ _ { host stmt "${self}.SetCookies(${u}, ${cookies})" }
     }
     axiom Jar ⊆ `go/net/http`.CookieJar
 }

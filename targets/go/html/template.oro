@@ -64,8 +64,8 @@ module go/html/template {
     pub fn HTMLEscaper(args ∈ Array(go.Value)) (bytestring) pure variadic { host expr "template.HTMLEscaper(${args}...)" import "html/template" }
     pub fn JSEscaper(args ∈ Array(go.Value)) (bytestring) pure variadic { host expr "template.JSEscaper(${args}...)" import "html/template" }
     pub fn URLQueryEscaper(args ∈ Array(go.Value)) (bytestring) pure variadic { host expr "template.URLQueryEscaper(${args}...)" import "html/template" }
-    pub fn HTMLEscape(w ∈ `go/io`.Writer, b ∈ Array(0..255)) (`go/io`.Writer) ensure b' == b && b' ↦ _ { host stmt "template.HTMLEscape(${w}, ${b})" import "html/template" }
-    pub fn JSEscape(w ∈ `go/io`.Writer, b ∈ Array(0..255)) (`go/io`.Writer) ensure b' == b && b' ↦ _ { host stmt "template.JSEscape(${w}, ${b})" import "html/template" }
+    pub fn HTMLEscape(w ∈ `go/io`.Writer, b ∈ Array(0..255)) () ensure b' == b && b' ↦ _ { host stmt "template.HTMLEscape(${w}, ${b})" import "html/template" }
+    pub fn JSEscape(w ∈ `go/io`.Writer, b ∈ Array(0..255)) () ensure b' == b && b' ↦ _ { host stmt "template.JSEscape(${w}, ${b})" import "html/template" }
     // what `if` decides: whether the value is not its type's zero, and whether that has a meaning
     pub fn IsTrue(val ∈ go.Value) (Bool × Bool) pure { host expr "template.IsTrue(${val})" import "html/template" }
 
@@ -75,8 +75,8 @@ module go/html/template {
         host expr "template.ParseFiles(${filenames}...)" import "html/template"
     }
     pub fn ParseGlob(pattern ∈ bytestring) (result.Result(Template, error)) { host expr "template.ParseGlob(${pattern})" import "html/template" }
-    pub fn ParseFS(fsys ∈ `go/io/fs`.FS, patterns ∈ Array(bytestring)) (result.Result(Template, error)) variadic ensure patterns' == patterns && patterns' ↦ _ {
-        host expr "template.ParseFS(${fsys}, ${patterns}...)" import "html/template"
+    pub fn ParseFS(fs ∈ `go/io/fs`.FS, patterns ∈ Array(bytestring)) (result.Result(Template, error)) variadic ensure patterns' == patterns && patterns' ↦ _ {
+        host expr "template.ParseFS(${fs}, ${patterns}...)" import "html/template"
     }
 
     module Template {
@@ -103,8 +103,8 @@ module go/html/template {
             host expr "${self}.ParseFiles(${filenames}...)"
         }
         pub fn ParseGlob(self ∈ `go/html/template`.Template, pattern ∈ bytestring) (result.Result(`go/html/template`.Template, error)) where self ↦ _ ensure self' ↦ _ { host expr "${self}.ParseGlob(${pattern})" }
-        pub fn ParseFS(self ∈ `go/html/template`.Template, fsys ∈ `go/io/fs`.FS, patterns ∈ Array(bytestring)) (result.Result(`go/html/template`.Template, error)) variadic where self ↦ _ ensure self' ↦ _ && patterns' == patterns && patterns' ↦ _ {
-            host expr "${self}.ParseFS(${fsys}, ${patterns}...)"
+        pub fn ParseFS(self ∈ `go/html/template`.Template, fs ∈ `go/io/fs`.FS, patterns ∈ Array(bytestring)) (result.Result(`go/html/template`.Template, error)) variadic where self ↦ _ ensure self' ↦ _ && patterns' == patterns && patterns' ↦ _ {
+            host expr "${self}.ParseFS(${fs}, ${patterns}...)"
         }
         pub fn AddParseTree(self ∈ `go/html/template`.Template, name ∈ bytestring, tree ∈ `go/text/template/parse`.Tree) (result.Result(`go/html/template`.Template, error)) where self ↦ _ ensure self' ↦ _ {
             host expr "${self}.AddParseTree(${name}, ${tree})"

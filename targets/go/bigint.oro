@@ -3,7 +3,7 @@
 // THE ALGEBRA. The set is ℤ, a `*big.Int` holding one integer exactly, and the
 // operations are the language's own on it:
 //
-//   big+ big- big*       the ring (ℤ, +, ·);
+//   big+ big_ big*       the ring (ℤ, +, ·);
 //   big/ big%            TRUNCATED division: for b ≠ 0, a = b·q + r with
 //                        |r| < |b| and r = 0 or sign r = sign a (Boute 1992,
 //                        "The Euclidean definition of the functions div and
@@ -15,34 +15,31 @@
 //                        This is the one place a bignum could silently change
 //                        an answer, and it is chosen here, not inherited;
 //   big< … big=          ℤ's order, by Cmp;
-//   big-of               the inclusion S ↪ ℤ of the signed word;
+//   big_of               the inclusion S ↪ ℤ of the signed word;
 //   big%-small           a % k with k a word: |r| < |k|, so r ∈ S whatever a
 //                        is, a fact of the arithmetic, not of this host;
-//   big-fit[-signed]     the program's one declared set, enforced (ADR 0029);
+//   big_fit[_signed]     the program's one declared set, enforced (ADR 0029);
 //   decimal              the decimal numeral, ASCII, so our `string` (ADR 0030).
 //
 // WHICH VALUES LAND HERE IS NOT THIS FILE'S DECISION. A range declared above the
 // word is ADR 0019's third escape, and ir/big.go chooses the values held
 // exactly as a least fixed point of supply and demand (ADR 0034): a value
-// proven inside S stays in the word and is widened by `big-of` where it is
+// proven inside S stays in the word and is widened by `big_of` where it is
 // used. The other direction is refused by the IR (ir/big.go's `word`): a range
 // above the word is a WIDENING, not a refinement (unbounded-rung.md §3).
 //
 // IT IS A TARGET DECLARATION, not a runtime we ship, which is the parasite
-// model: three of the four hosts have a bignum, so general-purpose.md's bar,
-// "beyond the window they cost what they would cost if we implemented them on
-// the target", is met by construction there. windows ships none, and stores
-// every value above its word in fixed limbs (emit/bignum.oro).
+// model. windows ships none, and stores every value above its word in limbs
+// (emit/bignum.oro).
 // ═══ HOW THIS TARGET STORES A BOUNDED BIG VALUE
 //
-// A range is SEMANTICS: `(int 0 (pow 2 1300))` says the value is an integer
-// in that interval, on every target. How it is STORED is this file's
-// business, as `int-repr` decides one rung down that 0..255 is a `[]byte`
-// here and a `short[]` on the JVM.
+// A range is SEMANTICS: `0..2^1300` says the value is an integer in that
+// interval, on every target. How it is STORED is this file's business, as
+// go.oro's `repr 0..255 host "byte"` is for the elements of a table.
 //
 // `math/big`, measured: 200! (examples/big/fact-limbs.oro) is 5.1 µs through
 // `math/big` against 17.8 µs on limbs, at 6 allocations against 2
-// (gotarget-2026-09-30 §14, today's compiler, `-big-repr` both ways). The
+// (gotarget-2026-09-30 §14, `-big-repr` both ways). The
 // limb library is written once for every target, so its base is 2^24 and
 // its product fits W(S), JavaScript's ±(2^53−1) (emit/bignum.oro), where
 // `math/big` uses 64-bit words and assembly. biglimb-2026-09-02 measured the
@@ -112,47 +109,43 @@ module go {
     // and of a value they keep in the unsigned word
     pub fn decimal_unsigned(x ∈ uint64) (String) pure { host expr "strconv.FormatUint(${x}, 10)" import "strconv" }
 
-    // THE REMAINDER BY A WORD IS A WORD. ir/big.go selects it for a % k with a
-    // held exactly and k proven in S, and its result is in S because |r| < |k|
-    // (ir/interval.go transfers it so). Without it a signature declaring an
-    // `int` result over `(% a 100000000)` was accepted on the limb rung and
-    // refused on this one, so SELECTING a representation changed which
-    // programs are legal (ADR 0009 at the representation boundary). It is also
-    // what decimal rendering is made of.
-    // THE RETRACTION r : ℤ ⇀ S, the partial inverse of `big-of`, defined on the
+    // THE RETRACTION r : ℤ ⇀ S, the partial inverse of `big_of`, defined on the
     // signed word S and used only where the decision proves the value inside
     // it (ADR 0079 item 4, ir/big.go's word): r ∘ ι = id, so nothing is lost.
     pub fn `big-word`(a ∈ big) (Int) pure { host expr "int(${a}.Int64())" import "math/big" }
     // and onto the unsigned word, where it is proven inside it
     pub fn `big-unsigned`(a ∈ big) (uint64) pure { host expr "${a}.Uint64()" import "math/big" }
 
+    // THE REMAINDER BY A WORD IS A WORD. ir/big.go selects it for a % k with a
+    // held exactly and k proven in S, and its result is in S because |r| < |k|
+    // (ir/interval.go transfers it so): without it a claimed `Word` over
+    // `a % 100000000` would be accepted on limbs and refused here, and a
+    // representation would change which programs are legal (ADR 0009).
     pub fn `big%-small`(a ∈ big, k ∈ Int) (Int) pure
         where `!=`(k, 0) {
         host expr "int(new(big.Int).Rem(${a}, big.NewInt(int64(${k}))).Int64())" import "math/big"
     }
 
-    // THE DECLARED BOUND, ENFORCED (ADR 0029). `(big-fit x k)` is x when
-    // 0 ≤ x < 2^k and a trap otherwise; `(big-fit-signed x k)` is x when
+    // THE DECLARED BOUND, ENFORCED (ADR 0029). big_fit(x, k) is x when
+    // 0 ≤ x < 2^k and a trap otherwise; big_fit_signed(x, k) is x when
     // |x| < 2^k. BitLen is ⌈log₂(|x| + 1)⌉, so BitLen x ≤ k ⇔ |x| < 2^k, and
     // the unsigned set adds the sign test.
     //
     // It exists because the limb rung traps when a value passes its bound (a
     // fixed width would otherwise truncate) and `math/big` is exact whatever
     // the declaration says. Without it the two representations would disagree
-    // about a legal program, and `(repr big host)` would be a choice of answer,
+    // about a legal program, and `repr big host` would be a choice of answer,
     // not of storage. BitLen and not Cmp: O(1), where a comparison against 2^k
     // costs what the operation costs (emit/biglimb.go's BigBound).
     //
-    // IMPURE, because a trap is an effect: declared pure, the reducer could
-    // substitute the check, dropping it where the value goes unused or moving
-    // it past another effect (ADR 0010 denies weakening and exchange only to
-    // impure terms).
+    // IMPURE, because a trap is an effect: declared pure, the check could be
+    // dropped where the value goes unused, or moved past another effect (ADR
+    // 0010).
     //
     // A FIT IS THE PARTIAL IDENTITY (templates-research §2): its form is the
     // identity, and its checked form the restriction, a term over the bignum's
     // sign and bit length (targets/go/lang.oro), inlined wherever it is called
-    // (ir/realize.go). A closure applied at once was the term the compiler
-    // could not see.
+    // (ir/realize.go).
     pub fn big_fit(x ∈ big, k ∈ Word) (big) { host expr "${x}" checked lang.big_fit }
     pub fn big_fit_signed(x ∈ big, k ∈ Word) (big) { host expr "${x}" checked lang.big_fit_signed }
 
@@ -165,11 +158,9 @@ module go {
     // ═══ THE DESTINATION FORMS, a Go capability (ADR 0034).
     //
     // `math/big` writes into its receiver and returns it, so a caller that
-    // owns its temporaries allocates nothing per step. Java's `BigInteger` is
-    // immutable and JavaScript's `BigInt` is a primitive, so the other hosts
-    // declare nothing here because there is nothing to declare.
+    // owns its temporaries allocates nothing per step.
     //
-    // `(big+! z x y)` is `z.Add(x, y)`: the first argument is the DESTINATION,
+    // go.`big+!`(z, x, y) is `z.Add(x, y)`: the first argument is the DESTINATION,
     // and the result is x + y, with z's old value lost. `math/big`'s contract
     // permits z to alias x or y (every operation reads its operands before
     // writing), which is what makes `acc.Mul(acc, k)` legal and is the host
@@ -177,8 +168,7 @@ module go {
     // liveness, that nothing reads z's old value afterwards.
     //
     // IMPURE, and load-bearing: an operation that writes into an object it was
-    // handed is what ADR 0010's discipline keeps in order. Declared pure, the
-    // reducer could substitute one into two places.
+    // handed is what ADR 0010's discipline keeps in order.
     pub fn `big+!`(z ∈ big, a ∈ big, b ∈ big) (big) { host expr "${z}.Add(${a}, ${b})" }
     pub fn `big-!`(z ∈ big, a ∈ big, b ∈ big) (big) { host expr "${z}.Sub(${a}, ${b})" }
     pub fn `big*!`(z ∈ big, a ∈ big, b ∈ big) (big) { host expr "${z}.Mul(${a}, ${b})" }

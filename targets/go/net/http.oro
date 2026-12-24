@@ -78,7 +78,7 @@ module go/net/http {
     pub set Server = host "*http.Server"
     pub set Transport = host "*http.Transport"
     pub set KeySet = host "map[string]bool"
-    // a function the host makes and takes, never the program's: what Transport.Proxy holds
+    // what Transport.Proxy holds: which proxy a request goes through, 'none for none. ProxyFuncOf makes the program's own
     pub set ProxyFunc = host "func(*http.Request) (*url.URL, error)"
     // a request no redirection made has no Response, a recorder's response no Request, and a request may have no Body
     repr Response niche host expr "%s == nil"
@@ -247,6 +247,7 @@ module go/net/http {
     // the proxy the environment names for the request, read once a process: an environment written after the first call is not seen
     pub fn ProxyFromEnvironment(req ∈ Request) (u ∈ Option(`go/net/url`.URL), r ∈ result.Result((), error)) { host expr "http.ProxyFromEnvironment(${req})" import "net/http" }
     pub fn ProxyURL(fixedURL ∈ `go/net/url`.URL) (ProxyFunc) { host expr "http.ProxyURL(${fixedURL})" import "net/http" }
+    pub fn ProxyFuncOf(f ∈ fn(req ∈ Request) (result.Result(Option(`go/net/url`.URL), error))) (ProxyFunc) { host expr "${f}" }
     pub fn ProxyFromEnvironmentFunc() (ProxyFunc) pure { host expr "http.ProxyFromEnvironment" import "net/http" }
     pub fn NewHeader() (r ∈ Header) ensure r ↦ _ { host expr "make(http.Header)" import "net/http" }
     pub fn NewProtocols() (r ∈ Protocols) ensure r ↦ _ { host expr "new(http.Protocols)" import "net/http" }
@@ -452,9 +453,6 @@ module go/net/http {
         pub set DialFunc = fn(ctx ∈ `go/context`.Context, network ∈ go.bytestring, addr ∈ go.bytestring) (result.Result(`go/net`.Conn, error))
         pub fn SetDialContext(self ∈ Transport, f ∈ DialFunc) (Transport) where self ↦ _ ensure self' ↦ _ { host stmt "${self}.DialContext = ${f}" }
         pub fn SetDialTLSContext(self ∈ Transport, f ∈ DialFunc) (Transport) where self ↦ _ ensure self' ↦ _ { host stmt "${self}.DialTLSContext = ${f}" }
-        // which proxy a request goes through, 'none for none
-        pub set ProxyChoice = fn(req ∈ `go/net/http`.Request) (result.Result(Option(`go/net/url`.URL), error))
-        pub fn SetProxyFunc(self ∈ Transport, f ∈ ProxyChoice) (Transport) where self ↦ _ ensure self' ↦ _ { host stmt "${self}.Proxy = ${f}" }
         pub set ProxyHeaderFunc = fn(ctx ∈ `go/context`.Context, proxyURL ∈ `go/net/url`.URL, target ∈ go.bytestring) (result.Result(`go/net/http`.Header, error))
         pub fn SetGetProxyConnectHeader(self ∈ Transport, f ∈ ProxyHeaderFunc) (Transport) where self ↦ _ ensure self' ↦ _ { host stmt "${self}.GetProxyConnectHeader = ${f}" }
         // of the proxy's answer to a CONNECT, before its status is looked at; an error is the request's

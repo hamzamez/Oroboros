@@ -1,0 +1,12 @@
+# What a declaration of the media standards says that its line does not (README.md).
+AnalyserNode.getByteFrequencyData promises	(() => { const a = new OfflineAudioContext(1, 1, 8000).createAnalyser(), b = new Uint8Array(2).fill(7); a.getByteFrequencyData(b); return b })()	0,0
+AnalyserNode.getByteTimeDomainData promises	(() => { const a = new OfflineAudioContext(1, 1, 8000).createAnalyser(), b = new Uint8Array(2).fill(7); a.getByteTimeDomainData(b); return b })()	128,128
+AudioBuffer.copyToChannel promises	(() => { const b = new AudioBuffer({numberOfChannels: 2, length: 4, sampleRate: 8000}), s = [0.5, 0.25]; b.copyToChannel(new Float32Array(s), 0); b.getChannelData(0).fill(1); return s })()	0.5,0.25
+AudioBuffer.copyToChannel3 promises	(() => { const b = new AudioBuffer({numberOfChannels: 2, length: 4, sampleRate: 8000}), s = [0.5, 0.25]; b.copyToChannel(new Float32Array(s), 0, 1); b.getChannelData(0).fill(1); return s })()	0.5,0.25
+AudioBuffer.duration pure	(() => { const b = new AudioBuffer({numberOfChannels: 2, length: 4, sampleRate: 8000}), was = b.duration; b.getChannelData(0).fill(1); b.duration = 9; return was + ' ' + b.duration })()	0.0005 0.0005
+AudioBuffer.length answers	new AudioBuffer({length: 0, sampleRate: 8000})	NotSupportedError
+AudioBuffer.length pure	(() => { const b = new AudioBuffer({numberOfChannels: 2, length: 4, sampleRate: 8000}), was = b.length; b.getChannelData(0).fill(1); b.length = 9; return was + ' ' + b.length })()	4 4
+AudioBuffer.numberOfChannels answers	new AudioBuffer({numberOfChannels: 0, length: 1, sampleRate: 8000})	NotSupportedError
+AudioBuffer.numberOfChannels pure	(() => { const b = new AudioBuffer({numberOfChannels: 2, length: 4, sampleRate: 8000}), was = b.numberOfChannels; b.getChannelData(0).fill(1); b.numberOfChannels = 9; return was + ' ' + b.numberOfChannels })()	2 2
+AudioBuffer.sampleRate pure	(() => { const b = new AudioBuffer({numberOfChannels: 2, length: 4, sampleRate: 8000}), was = b.sampleRate; b.getChannelData(0).fill(1); b.sampleRate = 9; return was + ' ' + b.sampleRate })()	8000 8000
+AudioContext.createMediaStreamSource throws	new AudioContext().createMediaStreamSource(new MediaStream())	InvalidStateError

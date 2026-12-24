@@ -69,7 +69,7 @@ fn render(hz ∈ 20..20000) () {
     c = OfflineAudioContext.new3(1, rate, rate)
     o = BaseAudioContext.createOscillator(c)
     g = BaseAudioContext.createGain(c)
-    AudioParam.set_value(OscillatorNode.frequency(o), round(F64, hz))
+    AudioParam.set_value(OscillatorNode.frequency(o), hz)
     AudioParam.set_value(GainNode.gain(g), 0.5)
     ignore(AudioNode.connect(o, g))
     ignore(AudioNode.connect(g, BaseAudioContext.destination(c)))

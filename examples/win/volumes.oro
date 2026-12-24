@@ -1,0 +1,30 @@
+// The volumes of this machine by their own names, a volume that no letter stands for among them, each with its file system where it has one.
+// A search of volumes is closed by its own function and by no other, so its handle is of its own kind.
+use win/print
+use llvm/str
+use windows/fileapi
+use windows/winbase
+
+fn text(t) (String) {
+    n = loop i = 0 { i >= len(t) -> i; t[i] == 0 -> i; else -> again(i + 1) }
+    if utf8_valid(t[0:n]) { str.text(t[0:n]) } else { "?" }
+}
+
+fn describe(name ∈ String) {
+    if nulfree(name) {
+        var label := array { 0 : _ ∈ 0..260 }
+        var system := array { 0 : _ ∈ 0..260 }
+        (_, _, _, there) = fileapi.GetVolumeInformationA(name, label, system)
+        ignore(print.print_str(name ++ " " ++ (if there != 0 { text(system) } else { "-" })))
+    } else { () }
+}
+
+export fn main() {
+    var name := array { 0 : _ ∈ 0..260 }
+    expect 'some(h) = winbase.FindFirstVolumeA(name) else "no volume"
+    loop more = 1 {
+        more == 0 -> ()
+        else -> { describe(text(name)); again(winbase.FindNextVolumeA(h, name)) }
+    }
+    ignore(fileapi.FindVolumeClose(h))
+}

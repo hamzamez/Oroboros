@@ -1,4 +1,6 @@
 // windns.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/windns.tsv.
+// Names of the domain system. DnsNameCompare_A is an equivalence: letters whatever their case, a last dot counted for nothing. DnsValidateName_A is whether a text is a name of the form asked for, by
+// its first fault: 0 where it is, and DNS_ERROR_NON_RFC_NAME where it is one but not by the RFC. DnsQuery_A answers a list held by addresses, so a name is not looked up here.
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/windns {
     use windows/basetsd

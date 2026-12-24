@@ -1,0 +1,44 @@
+// What Windows says of an error's number, each argument one, in decimal.
+//
+//   oro run examples/win/explain.oro 2 5 32
+use os
+use win/print
+use llvm/str
+use windows/winbase
+
+fn number(b) (Option(0..2^32-1)) {
+    loop i = 0, n = 0 {
+        i >= len(b) -> if len(b) == 0 { 'none } else { 'some(n) }
+        else -> {
+            digit = b[i] - 48
+            m = n * 10 + digit
+            if digit < 0 || digit > 9 || m > 2^32-1 { 'none } else { again(i + 1, m) }
+        }
+    }
+}
+
+// Windows ends its text with a full stop, a carriage return and a line feed.
+fn trimmed(b, n) {
+    loop k = n { k <= 0 -> 0; k > len(b) -> 0; b[k-1] > 32 -> k; else -> again(k - 1) }
+}
+
+fn said(id ∈ 0..2^32-1) (String) {
+    var b := array { 0 : _ ∈ 0..4095 }
+    n = winbase.FormatMessageA_system(id, 0, b)
+    k = trimmed(b, n)
+    if k == 0 { "Windows has no words for it" } else { if utf8_valid(b[0:k]) { str.text(b[0:k]) } else { "?" } }
+}
+
+export fn main() {
+    a = os.Args()
+    loop i = 1 {
+        i >= len(a) -> ()
+        else -> {
+            case number(utf8_encode(a[i])) {
+                'none -> ignore(print.print_str(a[i] ++ ": no number"))
+                'some(id) -> ignore(print.print_str(decimal(id) ++ ": " ++ said(id)))
+            }
+            again(i + 1)
+        }
+    }
+}

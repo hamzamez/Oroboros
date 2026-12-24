@@ -1,4 +1,18 @@
 // psapi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/psapi.tsv.
+//
+// WHAT A PROCESS HAS IN MEMORY, by its handle: the counts, its modules, and the processes there are, whose lists come back as the bytes of DWORDs or of addresses, with how many bytes there are.
+module windows/psapi {
+    use windows/basetsd
+    use windows/minwindef
+    use windows/winnt
+
+    // K32GetProcessMemoryInfo(process, &c, cb): cb says which struct it is, and this is the longer, which has PrivateUsage, what the process alone has committed. In bytes.
+    pub set PROCESS_MEMORY_COUNTERS_EX = record { PageFaultCount ∈ minwindef.DWORD, PeakWorkingSetSize ∈ basetsd.SIZE_T, WorkingSetSize ∈ basetsd.SIZE_T, QuotaPeakPagedPoolUsage ∈ basetsd.SIZE_T, QuotaPagedPoolUsage ∈ basetsd.SIZE_T, QuotaPeakNonPagedPoolUsage ∈ basetsd.SIZE_T, QuotaNonPagedPoolUsage ∈ basetsd.SIZE_T, PagefileUsage ∈ basetsd.SIZE_T, PeakPagefileUsage ∈ basetsd.SIZE_T, PrivateUsage ∈ basetsd.SIZE_T }
+    repr PROCESS_MEMORY_COUNTERS_EX c(cb ∈ minwindef.DWORD = size, PageFaultCount, PeakWorkingSetSize, WorkingSetSize, QuotaPeakPagedPoolUsage, QuotaPagedPoolUsage, QuotaPeakNonPagedPoolUsage, QuotaNonPagedPoolUsage, PagefileUsage, PeakPagefileUsage, PrivateUsage)
+    // by its prototype, which types the member after it (ADR 0141)
+    fn K32GetProcessMemoryInfo(process ∈ winnt.HANDLE, c ∈ ptr, cb ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call K32GetProcessMemoryInfo stdcall lib "kernel32" }
+    pub fn K32GetProcessMemoryInfo_ex(process ∈ winnt.HANDLE) (c ∈ PROCESS_MEMORY_COUNTERS_EX, r ∈ minwindef.BOOL) { host expr call K32GetProcessMemoryInfo(process, &c, size(c)) stdcall lib "kernel32" }
+}
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/psapi {
     use windows/basetsd
@@ -8,8 +22,6 @@ module windows/psapi {
     repr MODULEINFO c(lpBaseOfDll, SizeOfImage, EntryPoint)
     pub set PERFORMANCE_INFORMATION = record { CommitTotal ∈ basetsd.SIZE_T, CommitLimit ∈ basetsd.SIZE_T, CommitPeak ∈ basetsd.SIZE_T, PhysicalTotal ∈ basetsd.SIZE_T, PhysicalAvailable ∈ basetsd.SIZE_T, SystemCache ∈ basetsd.SIZE_T, KernelTotal ∈ basetsd.SIZE_T, KernelPaged ∈ basetsd.SIZE_T, KernelNonpaged ∈ basetsd.SIZE_T, PageSize ∈ basetsd.SIZE_T, HandleCount ∈ minwindef.DWORD, ProcessCount ∈ minwindef.DWORD, ThreadCount ∈ minwindef.DWORD }
     repr PERFORMANCE_INFORMATION c(cb ∈ minwindef.DWORD = size, CommitTotal, CommitLimit, CommitPeak, PhysicalTotal, PhysicalAvailable, SystemCache, KernelTotal, KernelPaged, KernelNonpaged, PageSize, HandleCount, ProcessCount, ThreadCount)
-    pub set PROCESS_MEMORY_COUNTERS = record { cb ∈ minwindef.DWORD, PageFaultCount ∈ minwindef.DWORD, PeakWorkingSetSize ∈ basetsd.SIZE_T, WorkingSetSize ∈ basetsd.SIZE_T, QuotaPeakPagedPoolUsage ∈ basetsd.SIZE_T, QuotaPagedPoolUsage ∈ basetsd.SIZE_T, QuotaPeakNonPagedPoolUsage ∈ basetsd.SIZE_T, QuotaNonPagedPoolUsage ∈ basetsd.SIZE_T, PagefileUsage ∈ basetsd.SIZE_T, PeakPagefileUsage ∈ basetsd.SIZE_T }
-    repr PROCESS_MEMORY_COUNTERS c(cb, PageFaultCount, PeakWorkingSetSize, WorkingSetSize, QuotaPeakPagedPoolUsage, QuotaPagedPoolUsage, QuotaPeakNonPagedPoolUsage, QuotaNonPagedPoolUsage, PagefileUsage, PeakPagefileUsage)
     pub set PSAPI_WS_WATCH_INFORMATION = record { FaultingPc ∈ basetsd.ULONG_PTR, FaultingVa ∈ basetsd.ULONG_PTR }
     repr PSAPI_WS_WATCH_INFORMATION c(FaultingPc, FaultingVa)
     pub set PSAPI_WS_WATCH_INFORMATION_EX = record { BasicInfo ∈ PSAPI_WS_WATCH_INFORMATION, FaultingThreadId ∈ basetsd.ULONG_PTR, Flags ∈ basetsd.ULONG_PTR }
@@ -18,6 +30,7 @@ module windows/psapi {
     pub fn K32EnumProcessModules(hProcess ∈ winnt.HANDLE, lphModule ∈ Array(0..255) inout) (lpcbNeeded ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(lphModule) <= 2^32-1 { host expr call K32EnumProcessModules(hProcess, lphModule, len(lphModule), &lpcbNeeded) stdcall lib "kernel32" }
     pub fn K32EnumProcessModulesEx(hProcess ∈ winnt.HANDLE, lphModule ∈ Array(0..255) inout, dwFilterFlag ∈ minwindef.DWORD) (lpcbNeeded ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(lphModule) <= 2^32-1 { host expr call K32EnumProcessModulesEx(hProcess, lphModule, len(lphModule), &lpcbNeeded, dwFilterFlag) stdcall lib "kernel32" }
     pub fn K32GetModuleBaseNameA(hProcess ∈ winnt.HANDLE, hModule ∈ Option(minwindef.HMODULE), lpBaseName ∈ Array(0..255) inout) (r ∈ minwindef.DWORD) where len(lpBaseName) <= 2^32-1 { host expr call K32GetModuleBaseNameA(hProcess, hModule, lpBaseName, len(lpBaseName)) stdcall lib "kernel32" }
+    pub fn K32GetModuleFileNameExA(hProcess ∈ Option(winnt.HANDLE), hModule ∈ Option(minwindef.HMODULE), lpFilename ∈ Array(0..255) inout) (r ∈ minwindef.DWORD) where len(lpFilename) <= 2^32-1 { host expr call K32GetModuleFileNameExA(hProcess, hModule, lpFilename, len(lpFilename)) stdcall lib "kernel32" }
     pub fn K32GetModuleInformation(hProcess ∈ winnt.HANDLE, hModule ∈ minwindef.HMODULE, cb ∈ minwindef.DWORD) (lpmodinfo ∈ MODULEINFO, r ∈ minwindef.BOOL) { host expr call K32GetModuleInformation(hProcess, hModule, &lpmodinfo, cb) stdcall lib "kernel32" }
     pub fn K32EmptyWorkingSet(hProcess ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call K32EmptyWorkingSet stdcall lib "kernel32" }
     pub fn K32InitializeProcessForWsWatch(hProcess ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call K32InitializeProcessForWsWatch stdcall lib "kernel32" }
@@ -26,7 +39,6 @@ module windows/psapi {
     pub fn K32EnumDeviceDrivers(lpImageBase ∈ Array(0..255) inout) (lpcbNeeded ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(lpImageBase) <= 2^32-1 { host expr call K32EnumDeviceDrivers(lpImageBase, len(lpImageBase), &lpcbNeeded) stdcall lib "kernel32" }
     pub fn K32QueryWorkingSet(hProcess ∈ winnt.HANDLE, pv ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where len(pv) <= 2^32-1 { host expr call K32QueryWorkingSet(hProcess, pv, len(pv)) stdcall lib "kernel32" }
     pub fn K32QueryWorkingSetEx(hProcess ∈ winnt.HANDLE, pv ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where len(pv) <= 2^32-1 { host expr call K32QueryWorkingSetEx(hProcess, pv, len(pv)) stdcall lib "kernel32" }
-    pub fn K32GetProcessMemoryInfo(Process ∈ winnt.HANDLE, ppsmemCounters ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where len(ppsmemCounters) <= 2^32-1 { host expr call K32GetProcessMemoryInfo(Process, ppsmemCounters, len(ppsmemCounters)) stdcall lib "kernel32" }
     pub fn K32GetPerformanceInfo(cb ∈ minwindef.DWORD) (pPerformanceInformation ∈ PERFORMANCE_INFORMATION, r ∈ minwindef.BOOL) { host expr call K32GetPerformanceInfo(&pPerformanceInformation, cb) stdcall lib "kernel32" }
     pub fn K32GetProcessImageFileNameA(hProcess ∈ winnt.HANDLE, lpImageFileName ∈ Array(0..255) inout) (r ∈ minwindef.DWORD) where len(lpImageFileName) <= 2^32-1 { host expr call K32GetProcessImageFileNameA(hProcess, lpImageFileName, len(lpImageFileName)) stdcall lib "kernel32" }
     pub LIST_MODULES_DEFAULT = 0
@@ -36,6 +48,5 @@ module windows/psapi {
     pub PSAPI_VERSION = 2
 }
 // left out, a pointer to what the header does not say: K32GetDeviceDriverBaseNameA, K32GetDeviceDriverFileNameA, K32GetMappedFileNameA
-// left out, a pointer whose direction the header does not say: K32GetModuleFileNameExA
 // left out, it is given a function, and SAL does not say until when the host calls it: K32EnumPageFilesA
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): K32EnumPageFilesW, K32GetDeviceDriverBaseNameW, K32GetDeviceDriverFileNameW, K32GetMappedFileNameW, K32GetModuleBaseNameW, K32GetModuleFileNameExW, K32GetProcessImageFileNameW

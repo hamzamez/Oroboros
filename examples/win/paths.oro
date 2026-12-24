@@ -1,0 +1,60 @@
+// paths BASE PATH…: each path as it is without its . and .. , then its folder, its name and its extension, and the way to it from the folder BASE.
+use os
+use llvm/str
+use win/print
+use windows/shlwapi
+use windows/winnt
+
+room = 260 // MAX_PATH, what these functions write into
+
+fn end(t) { loop i = 0 { i >= len(t) -> i; t[i] == 0 -> i; else -> again(i + 1) } }
+
+// the text a buffer holds, up to its first zero
+fn text(b ∈ Array(0..255)) (String) { t = b[0:end(b)]; if utf8_valid(t) { str.text(t) } else { "?" } }
+
+fn filled(p ∈ String) (r ∈ Array(0..255)) ensure len(r) == room {
+    t = str.utf8(p)
+    array { if k < len(t) && k < room - 1 { t[k] } else { 0 } : k ∈ 0..room-1 }
+}
+
+fn folder(p ∈ String) (String) { var b := filled(p); b[room - 1] := 0; ignore(shlwapi.PathRemoveFileSpecA(b)); text(b) }
+fn name(p ∈ String) (String) { var b := filled(p); b[room - 1] := 0; ignore(shlwapi.PathStripPathA(b)); text(b) }
+fn stem(p ∈ String) (String) { var b := filled(p); b[room - 1] := 0; ignore(shlwapi.PathRemoveExtensionA(b)); text(b) }
+
+// what of p is after its beginning q
+fn after(p ∈ String, q ∈ String) (String) {
+    a = str.utf8(p)
+    n = len(str.utf8(q))
+    m = len(a) - n
+    if m <= 0 { "" } else {
+        t = array { a[n + k] : k ∈ 0..m-1 }
+        if utf8_valid(t) { str.text(t) } else { "?" }
+    }
+}
+
+// b begins as p and not as zeros: a loop over a buffer of zeros that only the host writes is run on the zeros (a fault of the compiler's, gauntlet/results/windows-gui-2026-12-24.md)
+fn direct(p ∈ String) (Option(String)) where nulfree(p) {
+    var b := filled(p)
+    if shlwapi.PathCanonicalizeA(b, p) == 0 { 'none } else { 'some(text(b)) }
+}
+
+fn told(base ∈ String, p ∈ String) {
+    n = name(p)
+    s = stem(n)
+    var b := filled(p)
+    ok = if nulfree(base) && nulfree(p) { shlwapi.PathRelativePathToA(b, base, winnt.FILE_ATTRIBUTE_DIRECTORY, p, winnt.FILE_ATTRIBUTE_NORMAL) } else { 0 }
+    ignore(print.print_str(p ++ " | " ++ folder(p) ++ " | " ++ s ++ " | " ++ after(n, s) ++ " | " ++ (if ok == 0 { "no way" } else { text(b) })))
+}
+
+export fn main() {
+    av = os.Args()
+    loop k = 2 {
+        k >= len(av) -> ()
+        else -> {
+            if len(str.utf8(av[k])) >= room || !nulfree(av[k]) { ignore(print.print_str("too long")) } else {
+                case direct(av[k]) { 'none -> ignore(print.print_str("no path: " ++ av[k])); 'some(p) -> told(av[1], p) }
+            }
+            again(k + 1)
+        }
+    }
+}

@@ -1,6 +1,11 @@
 // processthreadsapi.h (ADR 0126): the process's end. UINT → ∅: it ends the
 // process, and never returns (ADR 0090). A process's exit code, its _Out_
 // LPDWORD a result (ADR 0131).
+//
+// PROCESSES AND THREADS. A handle is not the process: closing it, which is CloseHandle's, does not end one. CreateProcessA's answer has two, both the
+// program's to close, and the function answers before the new process has begun its work. A process that runs has the status STILL_ACTIVE, 259, so an end is
+// asked of WaitForSingleObject and not of the status. What GetCurrentProcess and GetCurrentThread answer is a name for whichever process asks, and is not closed.
+// A list of attributes keeps the address of each value until it is destroyed, so UpdateProcThreadAttribute gives back nothing it is lent.
 module windows/processthreadsapi {
     use windows/minwindef
     use windows/winnt
@@ -26,11 +31,11 @@ module windows/processthreadsapi {
     repr STARTUPINFOW c(cb, lpReserved ∈ ptr = 0, lpDesktop, lpTitle, dwX, dwY, dwXSize, dwYSize, dwXCountChars, dwYCountChars, dwFillAttribute, dwFlags, wShowWindow, cbReserved2, lpReserved2 ∈ ptr = 0, hStdInput, hStdOutput, hStdError)
     pub set THREAD_INFORMATION_CLASS = -2^31..2^31-1
     pub fn GetProcessTimes(hProcess ∈ winnt.HANDLE) (lpCreationTime ∈ minwindef.FILETIME, lpExitTime ∈ minwindef.FILETIME, lpKernelTime ∈ minwindef.FILETIME, lpUserTime ∈ minwindef.FILETIME, r ∈ minwindef.BOOL) { host expr call GetProcessTimes(hProcess, &lpCreationTime, &lpExitTime, &lpKernelTime, &lpUserTime) stdcall lib "kernel32" }
-    pub fn GetCurrentProcess() (r ∈ Option(winnt.HANDLE)) { host expr call GetCurrentProcess stdcall lib "kernel32" niche NULL }
+    pub fn GetCurrentProcess() (r ∈ winnt.HANDLE) { host expr call GetCurrentProcess stdcall lib "kernel32" }
     pub fn GetCurrentProcessId() (r ∈ minwindef.DWORD) { host expr call GetCurrentProcessId stdcall lib "kernel32" }
     pub fn TerminateProcess(hProcess ∈ winnt.HANDLE, uExitCode ∈ minwindef.UINT) (r ∈ minwindef.BOOL) { host expr call TerminateProcess stdcall lib "kernel32" }
     pub fn SwitchToThread() (r ∈ minwindef.BOOL) { host expr call SwitchToThread stdcall lib "kernel32" }
-    pub fn GetCurrentThread() (r ∈ Option(winnt.HANDLE)) { host expr call GetCurrentThread stdcall lib "kernel32" niche NULL }
+    pub fn GetCurrentThread() (r ∈ winnt.HANDLE) { host expr call GetCurrentThread stdcall lib "kernel32" }
     pub fn GetCurrentThreadId() (r ∈ minwindef.DWORD) { host expr call GetCurrentThreadId stdcall lib "kernel32" }
     pub fn OpenThread(dwDesiredAccess ∈ minwindef.DWORD, bInheritHandle ∈ minwindef.BOOL, dwThreadId ∈ minwindef.DWORD) (r ∈ Option(winnt.HANDLE)) { host expr call OpenThread stdcall lib "kernel32" niche NULL }
     pub fn SetThreadPriority(hThread ∈ winnt.HANDLE, nPriority ∈ minwindef.INT) (r ∈ minwindef.BOOL) { host expr call SetThreadPriority stdcall lib "kernel32" }

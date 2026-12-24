@@ -1,0 +1,97 @@
+// The files of the directory it is run in, but for its own, written as a table of a Windows Installer database, catalog.msi, and asked back in SQL: those of a kilobyte or more, by name, then how many there are and how long together.
+// The database is closed between the two, so what is asked back is what was kept.
+use win/print
+use llvm/str
+use windows/fileapi
+use windows/minwindef
+use windows/msi
+use windows/msiquery
+use windows/winerror
+use windows/winnt
+
+base = "catalog.msi"
+
+fn end(t) { loop i = 0 { i >= len(t) -> i; t[i] == 0 -> i; else -> again(i + 1) } }
+
+fn text(b, n) (String) { case { n > len(b) -> "?"; utf8_valid(b[0:n]) -> str.text(b[0:n]); else -> "?" } }
+
+fn closed(h) { ignore(msi.MsiCloseHandle(h)) }
+
+// a statement that answers no rows, given a record of its ?s, 0 for none; winerror's code
+fn run(db, sql, given) {
+    (v, r) = msiquery.MsiDatabaseOpenViewA(db, sql)
+    if r != 0 { r } else {
+        x = msiquery.MsiViewExecute(v, given)
+        ignore(msiquery.MsiViewClose(v))
+        closed(v)
+        x
+    }
+}
+
+// the files put in, how many went in and how many did not
+fn filled(db) {
+    fileapi.search("*", (0, 0), fn(acc, d) {
+        (n, lost) = acc
+        name = d.cFileName[0:end(d.cFileName)]
+        case {
+            (d.dwFileAttributes & winnt.FILE_ATTRIBUTE_DIRECTORY) != 0 -> acc
+            !utf8_valid(name) || d.nFileSizeHigh != 0 || d.nFileSizeLow > 2^31 - 1 -> (n, lost + 1)
+            else -> {
+                s = str.text(name)
+                if s == base { acc } else {
+                    rec = msiquery.MsiCreateRecord(2)
+                    a = if nulfree(s) { msiquery.MsiRecordSetStringA(rec, 1, s) } else { 1 }
+                    b = msiquery.MsiRecordSetInteger(rec, 2, d.nFileSizeLow)
+                    r = if a == 0 && b == 0 { run(db, "INSERT INTO `Files` (`Name`, `Size`) VALUES (?, ?)", rec) } else { 1 }
+                    closed(rec)
+                    if r == 0 { (n + 1, lost) } else { (n, lost + 1) }
+                }
+            }
+        }
+    })
+}
+
+fn made() {
+    ignore(fileapi.DeleteFileA(base))
+    (db, r) = msiquery.OpenDatabase(base, msiquery.MSIDBOPEN_CREATE)
+    if r != 0 { (0, 0, r) } else {
+        c = run(db, "CREATE TABLE `Files` (`Name` CHAR(255) NOT NULL, `Size` LONG NOT NULL PRIMARY KEY `Name`)", 0)
+        (n, lost) = if c == 0 { filled(db) } else { (0, 0) }
+        k = msiquery.MsiDatabaseCommit(db)
+        closed(db)
+        (n, lost, if c == 0 { k } else { c })
+    }
+}
+
+fn asked(db) {
+    (v, r) = msiquery.MsiDatabaseOpenViewA(db, "SELECT `Name`, `Size` FROM `Files` ORDER BY `Name`")
+    x = if r == 0 { msiquery.MsiViewExecute(v, 0) } else { r }
+    var b := array { 0 : k ∈ 0..1023 }
+    out = loop n = 0, all = 0, more = x == 0 {
+        !more -> (n, all)
+        else -> {
+            (rec, f) = msiquery.MsiViewFetch(v)
+            if f != 0 { again(n, all, false) } else {
+                var long := 1024
+                got = msiquery.MsiRecordGetStringA(rec, 1, b, long)
+                size = msiquery.MsiRecordGetInteger(rec, 2)
+                closed(rec)
+                if size >= 1024 { ignore(print.print_str(decimal(size) ++ " " ++ (if got == 0 { text(b, long) } else { "?" }))) }
+                again(n + 1, all + size, true)
+            }
+        }
+    }
+    closed(v)
+    out
+}
+
+export fn main() {
+    (n, lost, r) = made()
+    ignore(print.print_str(decimal(n) ++ " files written, " ++ decimal(lost) ++ " not" ++ (if r == 0 { "" } else { ", and it failed: " ++ decimal(r) })))
+    (db, o) = msiquery.OpenDatabase(base, msiquery.MSIDBOPEN_READONLY)
+    if o != 0 { ignore(print.print_str("it cannot be opened again: " ++ decimal(o))) } else {
+        (m, all) = asked(db)
+        closed(db)
+        ignore(print.print_str(decimal(m) ++ " files, " ++ decimal(all) ++ " bytes"))
+    }
+}

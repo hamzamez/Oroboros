@@ -55,6 +55,7 @@ type ev struct {
 	madeOf map[ir.V]made
 	// elemOf is the set a table's elements are in where each is a value a host gave of it, "" for a new table none is stored in
 	elemOf map[ir.V]string
+	refOf  map[ir.V]Val  // what a cell held when its reference was made, which a host's `where` speaks of (owes)
 	lenOf  map[ir.V]ir.V // a length's table
 	partOf map[ir.V]seg  // a length's part of a table (part.go)
 	shape  map[int]Val   // the shape of the buffer a tree makes, once a store has said it

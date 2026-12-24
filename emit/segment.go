@@ -152,7 +152,10 @@ func (tg *Target) restricted(q Prim, i int) (Prim, bool) {
 		}
 		return out
 	}
-	v.InStructs, v.ByValue, v.Outs = remap(q.InStructs), remap(q.ByValue), remap(q.Outs)
+	v.InStructs, v.ByValue, v.Outs, v.OptArgs = remap(q.InStructs), remap(q.ByValue), remap(q.Outs), remap(q.OptArgs)
+	if PlantSegmentOptionLost {
+		v.OptArgs = q.OptArgs
+	}
 	v.InPlace = nil
 	for _, ip := range q.InPlace {
 		v.InPlace = append(v.InPlace, InPlace{Result: ip.Result, Arg: shift(ip.Arg)})
@@ -313,7 +316,7 @@ func together(q Prim, as, of int) Prim {
 		}
 		return out
 	}
-	v.InStructs, v.ByValue, v.Outs = remap(q.InStructs), remap(q.ByValue), remap(q.Outs)
+	v.InStructs, v.ByValue, v.Outs, v.OptArgs = remap(q.InStructs), remap(q.ByValue), remap(q.Outs), remap(q.OptArgs)
 	v.Value = drop(q.Value)
 	v.InPlace = nil
 	for _, ip := range q.InPlace {
@@ -630,3 +633,6 @@ func (tg *Target) dropWholeTops() {
 		}
 	}
 }
+
+// PlantSegmentOptionLost leaves an optional argument's place where it was before the segment's two ends were put in, as before (TestAnOptionalArgumentBesideACell).
+var PlantSegmentOptionLost bool

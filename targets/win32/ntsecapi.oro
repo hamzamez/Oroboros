@@ -31,7 +31,6 @@ module windows/ntsecapi {
     pub fn AuditLookupCategoryIdFromCategoryGuid(pAuditCategoryGuid ∈ guiddef.GUID) (pAuditCategoryId ∈ POLICY_AUDIT_EVENT_TYPE, r ∈ winnt.BOOLEAN) { host expr call AuditLookupCategoryIdFromCategoryGuid(&pAuditCategoryGuid, &pAuditCategoryId) stdcall lib "advapi32" }
     pub fn AuditLookupCategoryGuidFromCategoryId(AuditCategoryId ∈ POLICY_AUDIT_EVENT_TYPE) (pAuditCategoryGuid ∈ guiddef.GUID, r ∈ winnt.BOOLEAN) { host expr call AuditLookupCategoryGuidFromCategoryId(AuditCategoryId, &pAuditCategoryGuid) stdcall lib "advapi32" }
     pub fn AuditSetGlobalSaclA(ObjectTypeName ∈ String, Acl ∈ Option(ptr)) (r ∈ winnt.BOOLEAN) where nulfree(ObjectTypeName) { host expr call AuditSetGlobalSaclA stdcall lib "advapi32" }
-    pub fn AuditSetGlobalSaclA_Acl(ObjectTypeName ∈ String, Acl ∈ winnt.ACL) (r ∈ winnt.BOOLEAN) where nulfree(ObjectTypeName) { host expr call AuditSetGlobalSaclA(ObjectTypeName, &Acl) stdcall lib "advapi32" }
     pub LSA_MODE_PASSWORD_PROTECTED = 1
     pub LSA_MODE_INDIVIDUAL_ACCOUNTS = 2
     pub LSA_MODE_MANDATORY_ACCESS = 4

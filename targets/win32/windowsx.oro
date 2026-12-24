@@ -1,0 +1,54 @@
+// windowsx.h, GDI'S OBJECTS BY KIND: its macros, each an expression over wingdi.h, written in the language and calling wingdi's declarations.
+// THE SET. HGDIOBJ is the disjoint union of six kinds, a pen, a brush, a font, a bitmap, a palette and a region, and a handle knows which it is (GetObjectType). A device context holds one object of each
+// of the first five, and SelectObject(dc, h) writes the one of h's kind and answers what was there. So at a kind K it is a function into K, and SelectK is that function: the answer's kind is the argument's.
+// THE LAWS, by SelectObject's and DeleteObject's pages. SelectK(dc, SelectK(dc, k)) puts dc back as it was. A bitmap is selected into a memory context alone, and into one at a time. What is selected is not to be deleted:
+// the one before is selected again first. A stock object need not be deleted.
+// NOT HERE. SelectObject of a region answers an integer and not a region: wingdi.SelectClipRgn is the function to use. A handle used once it was deleted is accepted, as C accepts it.
+module windows/windowsx {
+    use windows/minwindef
+    use windows/windef
+    use windows/wingdi
+
+    // THE KINDS IN HGDIOBJ AND BACK, a cast in C: the same handle, its kind said by who made it
+    fn of_pen(h ∈ windef.HPEN) (windef.HGDIOBJ) pure { host expr "getelementptr i8, ${h}, i64 0" }
+    fn of_brush(h ∈ windef.HBRUSH) (windef.HGDIOBJ) pure { host expr "getelementptr i8, ${h}, i64 0" }
+    fn of_font(h ∈ windef.HFONT) (windef.HGDIOBJ) pure { host expr "getelementptr i8, ${h}, i64 0" }
+    fn of_bitmap(h ∈ windef.HBITMAP) (windef.HGDIOBJ) pure { host expr "getelementptr i8, ${h}, i64 0" }
+    fn pen(h ∈ windef.HGDIOBJ) (windef.HPEN) pure { host expr "getelementptr i8, ${h}, i64 0" }
+    fn brush(h ∈ windef.HGDIOBJ) (windef.HBRUSH) pure { host expr "getelementptr i8, ${h}, i64 0" }
+    fn font(h ∈ windef.HGDIOBJ) (windef.HFONT) pure { host expr "getelementptr i8, ${h}, i64 0" }
+    fn bitmap(h ∈ windef.HGDIOBJ) (windef.HBITMAP) pure { host expr "getelementptr i8, ${h}, i64 0" }
+    // wingdi.DeleteObject is declared of a font, and the C function takes any of the six: each is given to it by the same cast
+    fn pen_font(h ∈ windef.HPEN) (windef.HFONT) pure { host expr "getelementptr i8, ${h}, i64 0" }
+    fn brush_font(h ∈ windef.HBRUSH) (windef.HFONT) pure { host expr "getelementptr i8, ${h}, i64 0" }
+    fn bitmap_font(h ∈ windef.HBITMAP) (windef.HFONT) pure { host expr "getelementptr i8, ${h}, i64 0" }
+    fn palette_font(h ∈ windef.HPALETTE) (windef.HFONT) pure { host expr "getelementptr i8, ${h}, i64 0" }
+    fn region_font(h ∈ minwindef.HRGN) (windef.HFONT) pure { host expr "getelementptr i8, ${h}, i64 0" }
+
+    // the object selected, and what answers is the one it replaces: none where the page says NULL, an error
+    pub fn SelectPen(dc ∈ windef.HDC, h ∈ windef.HPEN) { case wingdi.SelectObject(dc, of_pen(h)) { 'none -> 'none; 'some(o) -> 'some(pen(o)) } }
+    pub fn SelectBrush(dc ∈ windef.HDC, h ∈ windef.HBRUSH) { case wingdi.SelectObject(dc, of_brush(h)) { 'none -> 'none; 'some(o) -> 'some(brush(o)) } }
+    pub fn SelectFont(dc ∈ windef.HDC, h ∈ windef.HFONT) { case wingdi.SelectObject(dc, of_font(h)) { 'none -> 'none; 'some(o) -> 'some(font(o)) } }
+    pub fn SelectBitmap(dc ∈ windef.HDC, h ∈ windef.HBITMAP) { case wingdi.SelectObject(dc, of_bitmap(h)) { 'none -> 'none; 'some(o) -> 'some(bitmap(o)) } }
+
+    // 0 where the handle is none of GDI's, or is selected into a context
+    pub fn DeletePen(h ∈ windef.HPEN) { wingdi.DeleteObject(pen_font(h)) }
+    pub fn DeleteBrush(h ∈ windef.HBRUSH) { wingdi.DeleteObject(brush_font(h)) }
+    pub fn DeleteFont(h ∈ windef.HFONT) { wingdi.DeleteObject(h) }
+    pub fn DeleteBitmap(h ∈ windef.HBITMAP) { wingdi.DeleteObject(bitmap_font(h)) }
+    pub fn DeletePalette(h ∈ windef.HPALETTE) { wingdi.DeleteObject(palette_font(h)) }
+    pub fn DeleteRgn(h ∈ minwindef.HRGN) { wingdi.DeleteObject(region_font(h)) }
+
+    // wingdi.h's stock brushes are 0 to 5 and 18, its pens 6 to 8 and 19, its fonts 10 to 14, 16 and 17
+    pub fn GetStockBrush(i) where (0 <= i && i <= 5) || i == 18 { case wingdi.GetStockObject(i) { 'none -> 'none; 'some(o) -> 'some(brush(o)) } }
+    pub fn GetStockPen(i) where (6 <= i && i <= 8) || i == 19 { case wingdi.GetStockObject(i) { 'none -> 'none; 'some(o) -> 'some(pen(o)) } }
+    pub fn GetStockFont(i) where (10 <= i && i <= 14) || i == 16 || i == 17 { case wingdi.GetStockObject(i) { 'none -> 'none; 'some(o) -> 'some(font(o)) } }
+
+    // REGIONS ARE A BOOLEAN ALGEBRA of sets of points but for the complement, and CombineRgn its operations: r becomes a ∪ b, a ∩ b, a \ b, a △ b, or a. r may be a or b. The answer is what r is, 1 empty, 2 a
+    // rectangle, 3 more, and 0 where it fails
+    pub fn UnionRgn(r ∈ minwindef.HRGN, a ∈ minwindef.HRGN, b ∈ minwindef.HRGN) { wingdi.CombineRgn('some(r), 'some(a), 'some(b), wingdi.RGN_OR) }
+    pub fn IntersectRgn(r ∈ minwindef.HRGN, a ∈ minwindef.HRGN, b ∈ minwindef.HRGN) { wingdi.CombineRgn('some(r), 'some(a), 'some(b), wingdi.RGN_AND) }
+    pub fn SubtractRgn(r ∈ minwindef.HRGN, a ∈ minwindef.HRGN, b ∈ minwindef.HRGN) { wingdi.CombineRgn('some(r), 'some(a), 'some(b), wingdi.RGN_DIFF) }
+    pub fn XorRgn(r ∈ minwindef.HRGN, a ∈ minwindef.HRGN, b ∈ minwindef.HRGN) { wingdi.CombineRgn('some(r), 'some(a), 'some(b), wingdi.RGN_XOR) }
+    pub fn CopyRgn(r ∈ minwindef.HRGN, a ∈ minwindef.HRGN) { wingdi.CombineRgn('some(r), 'some(a), 'none, wingdi.RGN_COPY) }
+}

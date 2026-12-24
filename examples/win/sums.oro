@@ -1,0 +1,31 @@
+// The checksum of each program given to it: the one the file says it has, the one its bytes have, and whether they are the same. Of a file changed after it was linked they are not; most programs say 0, which is none.
+use os
+use win/print
+use windows/imagehlp
+
+fn why(r) {
+    case {
+        r == imagehlp.CHECKSUM_OPEN_FAILURE -> "cannot be opened"
+        r == imagehlp.CHECKSUM_MAP_FAILURE || r == imagehlp.CHECKSUM_MAPVIEW_FAILURE -> "cannot be read"
+        else -> "has a name that is no UTF-16"
+    }
+}
+
+export fn main() {
+    files = os.Args()
+    loop i = 1 {
+        i >= len(files) -> ()
+        !nulfree(files[i]) -> again(i + 1)
+        else -> {
+            (said, has, r) = imagehlp.MapFileAndCheckSumA(files[i])
+            line = case {
+                r != imagehlp.CHECKSUM_SUCCESS -> why(r)
+                said == 0 -> "says none, has " ++ decimal(has)
+                said == has -> decimal(has)
+                else -> "says " ++ decimal(said) ++ ", has " ++ decimal(has)
+            }
+            ignore(print.print_str(files[i] ++ " " ++ line))
+            again(i + 1)
+        }
+    }
+}

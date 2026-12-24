@@ -1,4 +1,5 @@
 // avrt.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/avrt.tsv.
+// THREADS THAT PLAY OR RECORD, given their time before others under a task's name, "Pro Audio" or "Playback". AvSetMmThreadCharacteristicsA answers a handle, 'none where it fails, given back by AvRevertMmThreadCharacteristics on the same thread. The index is 0 the first time a group of threads joins its task, and what it is left as for the rest of them.
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/avrt {
     use windows/guiddef

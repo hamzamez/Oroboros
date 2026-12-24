@@ -1,0 +1,51 @@
+// The devices present in this machine, counted by class, and how many of them have a problem. Nothing is changed: a list is asked for and given back.
+// A class is met where the first of its devices is, and there are at most 256 of them.
+use win/print
+use llvm/str
+use windows/cfgmgr32
+use windows/setupapi
+
+problem = 1024 // DN_HAS_PROBLEM, cfg.h's
+
+fn end(t, n) { loop i = 0 { i >= len(t) || i >= n -> i; t[i] == 0 -> i; else -> again(i + 1) } }
+
+// what a device's property says, a text, and none where it has no such property
+fn said(found, d, property) (String) {
+    var b := array { 0 : k ∈ 0..511 }
+    (kind, n, ok) = setupapi.SetupDiGetDeviceRegistryPropertyA(found, d, property, b)
+    m = end(b, n)
+    case { ok == 0 || m < 1 -> "none"; utf8_valid(b[0:m]) -> str.text(b[0:m]); else -> "?" }
+}
+
+export fn main() {
+    case setupapi.SetupDiGetClassDevsA_null('none, 'none, setupapi.DIGCF_PRESENT + setupapi.DIGCF_ALLCLASSES) {
+        'none -> ignore(print.print_str("they cannot be listed"))
+        'some(found) -> {
+            var names := array { "" : k ∈ 0..255 }
+            var many := array { 0 : k ∈ 0..255 }
+            (all, bad, classes) = loop i = 0, bad = 0, classes = 0 {
+                i >= 65536 -> (i, bad, classes)
+                else -> {
+                    (d, ok) = setupapi.SetupDiEnumDeviceInfo(found, i)
+                    if ok == 0 { (i, bad, classes) } else {
+                        name = said(found, d, setupapi.SPDRP_CLASS)
+                        (status, which, r) = cfgmgr32.CM_Get_DevNode_Status(d.DevInst, 0)
+                        b = if r == cfgmgr32.CR_SUCCESS && (status & problem) != 0 { bad + 1 } else { bad }
+                        at = loop j = 0 { j >= classes || j >= 256 -> j; names[j] == name -> j; else -> again(j + 1) }
+                        case {
+                            at >= 256 -> again(i + 1, b, classes)
+                            else -> {
+                                names[at] := name
+                                many[at] := many[at] + 1
+                                again(i + 1, b, if at >= classes { at + 1 } else { classes })
+                            }
+                        }
+                    }
+                }
+            }
+            ignore(setupapi.SetupDiDestroyDeviceInfoList(found))
+            loop j = 0 { j >= classes || j >= 256 -> (); else -> { ignore(print.print_str(decimal(many[j]) ++ " " ++ names[j])); again(j + 1) } }
+            ignore(print.print_str(decimal(all) ++ " devices, " ++ decimal(bad) ++ " with a problem"))
+        }
+    }
+}

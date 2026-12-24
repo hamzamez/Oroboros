@@ -1,0 +1,117 @@
+// chart OUT N…: the numbers as bars, side by side, in a picture written to OUT as a BMP.
+// The picture is drawn by Windows in memory and read back as its pixels. A bar is 24 wide with 4 of white on each side, the greatest number's is as high as the picture, and a grey line crosses the white each 50.
+use bytes
+use os
+use result
+use llvm/str
+use win/print
+use windows/wingdi
+use windows/windowsx
+use windows/winuser
+use windows/windef
+
+high = 200
+most = 64
+widest = 2048
+head = 54 // a BMP's two headers
+
+u16 = bytes.codec(0..2^16-1, bytes.'le)
+u32 = bytes.codec(0..2^32-1, bytes.'le)
+
+// the number its digits write, none where it is not that or is past a million
+fn number(s ∈ String) {
+    b = str.utf8(s)
+    loop i = 0, n = 0 {
+        n > 1000000 -> 'none
+        i >= len(b) -> if i > 0 { 'some(n) } else { 'none }
+        b[i] >= 48 && b[i] <= 57 -> again(i + 1, n * 10 + b[i] - 48)
+        else -> 'none
+    }
+}
+
+// v's bar's height, of a picture where top's is all of it
+fn tall(v ∈ 0..2^20, top ∈ 0..2^20) (0..high) { case { top == 0 -> 0; v >= top -> high; else -> v * high / top } }
+
+fn draw(dc, v ∈ Array(0..2^20), n ∈ 1..most) {
+    wide = 32 * n
+    ignore(wingdi.PatBlt(dc, 0, 0, wide, high, wingdi.WHITENESS))
+    case wingdi.CreatePen(wingdi.PS_SOLID, 1, 200 * 65793) {
+        'none -> ()
+        'some(grey) -> {
+            old = windowsx.SelectPen(dc, grey)
+            loop y = 50 { y >= high -> (); else -> { ignore(wingdi.MoveToEx(dc, 0, high - y)); ignore(wingdi.LineTo(dc, wide, high - y)); again(y + 50) } }
+            case old { 'some(p) -> ignore(windowsx.SelectPen(dc, p)); 'none -> () }
+            ignore(windowsx.DeletePen(grey))
+        }
+    }
+    top = loop k = 0, t = 0 { k >= len(v) || k >= n -> t; else -> again(k + 1, if v[k] > t { v[k] } else { t }) }
+    case wingdi.CreateSolidBrush(180 * 65536 + 110 * 256 + 40) {
+        'none -> ()
+        'some(blue) -> {
+            loop k = 0 {
+                k >= n || k >= len(v) -> ()
+                else -> { ignore(winuser.FillRect(dc, record { left: 32 * k + 4, top: high - tall(v[k], top), right: 32 * k + 28, bottom: high }, blue)); again(k + 1) }
+            }
+            ignore(windowsx.DeleteBrush(blue))
+        }
+    }
+}
+
+// a BMP of 32 bits a pixel: its rows are from the bottom up, and a bitmap's from the top down
+fn bmp(b ∈ Array(0..255), wide ∈ 1..widest) (Array(0..255)) {
+    row = 4 * wide
+    var f := array { 0 : _ ∈ 0..head+row*high-1 }
+    f[0] := 66
+    f[1] := 77
+    bytes.put(f, 2, u32, head + row * high)
+    bytes.put(f, 10, u32, head)
+    bytes.put(f, 14, u32, 40)
+    bytes.put(f, 18, u32, wide)
+    bytes.put(f, 22, u32, high)
+    bytes.put(f, 26, u16, 1)
+    bytes.put(f, 28, u16, 32)
+    bytes.put(f, 34, u32, row * high)
+    loop y = 0 {
+        y >= high -> ()
+        else -> {
+            loop x = 0 {
+                x >= row -> ()
+                else -> { i = (high - 1 - y) * row + x; f[head + y * row + x] := if i < len(b) { b[i] } else { 0 }; again(x + 1) }
+            }
+            again(y + 1)
+        }
+    }
+    f
+}
+
+fn chart(out, v ∈ Array(0..2^20), n ∈ 1..most) {
+    wide = 32 * n
+    expect 'some(dc) = wingdi.CreateCompatibleDC('none) else "no context"
+    expect 'some(bm) = wingdi.CreateBitmap_null(wide, high, 1, 32) else "no bitmap"
+    expect 'some(old) = windowsx.SelectBitmap(dc, bm) else "no picture"
+    draw(dc, v, n)
+    ignore(windowsx.SelectBitmap(dc, old))
+    var b := array { 0 : _ ∈ 0..4*wide*high-1 }
+    got = wingdi.GetBitmapBits(bm, b)
+    ignore(windowsx.DeleteBitmap(bm))
+    ignore(wingdi.DeleteDC(dc))
+    if got != len(b) { print.print_str("not read back") } else {
+        case os.WriteFile(out, bmp(b, wide)) {
+            result.'ok(_) -> print.print_str(out ++ ": " ++ decimal(wide) ++ " by " ++ decimal(high))
+            result.'err(_) -> print.print_str(out ++ ": not written")
+        }
+    }
+}
+
+export fn main() {
+    av = os.Args()
+    n = len(av) - 2
+    if n < 1 || n > most { ignore(print.print_str("usage: chart OUT N… (at most 64 numbers)")) } else {
+        var v := array { 0 : _ ∈ 0..most-1 }
+        good = loop k = 0, good = true {
+            k >= n -> good
+            else -> case number(av[k + 2]) { 'none -> again(k + 1, false); 'some(x) -> { v[k] := x; again(k + 1, good) } }
+        }
+        if good { ignore(chart(av[1], v, n)) } else { ignore(print.print_str("chart: a number is digits, a million at most")) }
+    }
+}

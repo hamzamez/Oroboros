@@ -4,5 +4,4 @@ module windows/mmsyscom {
     use windows/minwindef
     pub set HDRVR = host "HDRVR__*"
     pub set MMRESULT = 0..2^32-1
-    pub set MMVERSION = 0..2^32-1
 }

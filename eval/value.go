@@ -77,6 +77,8 @@ type (
 		given bool
 		// into says of each parameter that it is lent, of a function given as a method that writes what it is lent (object.go)
 		into []bool
+		// methods are, of a function given as a method, the object's own functions, by name: what is said of the object is said by them
+		methods map[string]Val
 		// domT is, of each argument, the table whose elements it is one of, `c ∈ fn(u ∈ elems(t), …)`, nil where its set is another
 		domT            []Val
 		domOf, domParam string

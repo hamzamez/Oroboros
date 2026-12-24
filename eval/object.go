@@ -1,6 +1,8 @@
 package eval
 
 import (
+	"fmt"
+	"maps"
 	"slices"
 	"strings"
 
@@ -31,6 +33,13 @@ func (e *ev) overObjects(name string, p emit.Prim, as []Val) (string, emit.Prim,
 				f = g
 			}
 			fs[k] = e.apply(glob{emit.ObjectHeld(comp, m)}, []Val{f})
+			if g, ok := fs[k].(clo); ok {
+				g.methods = map[string]Val{}
+				for j, l := range r.labels {
+					g.methods[l] = r.vs[j]
+				}
+				fs[k] = g
+			}
 		}
 		q, err := e.tg.OverObject(name, p, i)
 		if err != nil {
@@ -58,6 +67,29 @@ func (e *ev) isObject(r rec, of, where string) {
 		}
 		if ty := e.setOfVal(r.vs[k]); ty != "" && ty != "a function" {
 			e.refuse("%s a record whose %s is %s, and %s of %s is a function: `%s : fn(…) { … }`", where, m, ty, m, core.ShowSet(of), m)
+		}
+	}
+}
+
+// hostPromised assumes what a host promises of what it gives a function, the claim's `where`, in the function's body: of a method's, what is said of the object is said by its other methods.
+func (e *ev) hostPromised(q string, cs emit.CallbackSig, f Val, args []Val) {
+	if cs.Where == nil || len(args) < len(cs.Params) {
+		return
+	}
+	w, ns := cs.Given(cs.Params), slices.Clone(cs.Params)
+	if w == nil {
+		return
+	}
+	vs := e.reads_(args[:len(cs.Params)])
+	if g, ok := f.(clo); ok {
+		for _, m := range slices.Sorted(maps.Keys(g.methods)) {
+			ns, vs = append(ns, emit.AnswerOf+m), append(vs, g.methods[m])
+		}
+	}
+	e.holds(e.over(q+"#given", w, ns), vs, q, true)
+	for i, c := range whole(w) {
+		if !core.HasFormula(c) {
+			e.assumed(e.over(fmt.Sprintf("%s#given%d", q, i), c, ns), vs)
 		}
 	}
 }

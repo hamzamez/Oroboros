@@ -2,6 +2,7 @@ package emit
 
 import (
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 
@@ -105,7 +106,7 @@ func (tg *Target) lendVariants() error {
 			continue
 		}
 		for k := 1; k <= LendMost; k++ {
-			if err := tg.lendVariant(n, p, at, q, c, k); err != nil {
+			if err := tg.lendVariant(n, p, []int{at}, k); err != nil {
 				return err
 			}
 		}
@@ -113,33 +114,19 @@ func (tg *Target) lendVariants() error {
 	return nil
 }
 
-// lendVariant derives F's variant of k buffers and its claim's.
-func (tg *Target) lendVariant(n string, p Prim, at int, q string, c CallbackSig, k int) error {
-	lq := LendName(q, k)
-	lc := c
-	lc.Params = append([]string(nil), c.Params...)
-	lc.Types = append([]string(nil), c.Types...)
-	var lent []string
-	for i := 0; i < k; i++ {
-		lc.Params = append(lc.Params, fmt.Sprintf("#lp%d", i+1))
-		lc.Types = append(lc.Types, LentType)
-		lent = append(lent, LentType)
+// lendVariant derives F's variant of k buffers and the claims' of its functions, each of which is lent them all: what one writes the others read (sharedcell-2026-12-24).
+func (tg *Target) lendVariant(n string, p Prim, ats []int, k int) error {
+	lent := slices.Repeat([]string{LentType}, k)
+	for _, at := range ats {
+		tg.lendClaim(strings.TrimPrefix(p.Args[at], CallbackPrefix), k)
 	}
-	lc.Lent, lc.LentN = true, k
-	switch {
-	case k == 1 && (c.Result == "" || c.Result == core.UnitType):
-		lc.Result = LentType
-	case c.Result == "" || c.Result == core.UnitType:
-		lc.Result = "prod(" + strings.Join(lent, ", ") + ")"
-	default:
-		lc.Result = "prod(" + strings.Join(lent, ", ") + ", " + c.Result + ")"
-	}
-	tg.Callbacks[lq] = lc
 	v := p
 	v.Name = LendName(n, k)
 	v.LendOf, v.LendArg, v.LendN = n, len(p.Args), k
 	v.Args = append(append([]string(nil), p.Args...), lent...)
-	v.Args[at] = CallbackPrefix + lq
+	for _, at := range ats {
+		v.Args[at] = CallbackPrefix + LendName(strings.TrimPrefix(p.Args[at], CallbackPrefix), k)
+	}
 	if len(p.Names) > 0 {
 		v.Names = append([]string(nil), p.Names...)
 		for i := 0; i < k; i++ {
@@ -163,7 +150,29 @@ func (tg *Target) lendVariant(n string, p Prim, at int, q string, c CallbackSig,
 	v.Pure = false // it writes the buffers it is lent
 	tg.SetPrim(v.Name, v)
 	tg.Names = append(tg.Names, v.Name)
-	return tg.lendRetracted(v, at)
+	return tg.lendRetracted(v, ats[0])
+}
+
+// lendClaim is the claim q of a function lent k buffers.
+func (tg *Target) lendClaim(q string, k int) {
+	c := tg.Callbacks[q]
+	lc := c
+	lent := slices.Repeat([]string{LentType}, k)
+	lc.Params = append([]string(nil), c.Params...)
+	lc.Types = append(append([]string(nil), c.Types...), lent...)
+	for i := range k {
+		lc.Params = append(lc.Params, fmt.Sprintf("#lp%d", i+1))
+	}
+	lc.Lent, lc.LentN = true, k
+	switch {
+	case k == 1 && (c.Result == "" || c.Result == core.UnitType):
+		lc.Result = LentType
+	case c.Result == "" || c.Result == core.UnitType:
+		lc.Result = "prod(" + strings.Join(lent, ", ") + ")"
+	default:
+		lc.Result = "prod(" + strings.Join(lent, ", ") + ", " + c.Result + ")"
+	}
+	tg.Callbacks[LendName(q, k)] = lc
 }
 
 // PlantNoRetractedLend derives no variant over a raw call: a λ given to WalkDir

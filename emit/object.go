@@ -58,6 +58,21 @@ func IsObjectClaim(q string) bool {
 // declareObjects makes of each interface a program may be, its methods' claims, read from the other side: what a caller owes is given, and what it is
 // promised is owed. Before the retractions, which replace a method's result by the host's.
 func (tg *Target) declareObjects() error {
+	size := map[string]string{} // by a spec of the object alone, σ(self), the method that answers it, `Len … ensure n == places(self)`
+	for i, ms := range tg.Objects {
+		comp, _ := companionOf(i)
+		for _, m := range ms {
+			p, ok := tg.Prims.Get(comp + "." + m)
+			if !ok || len(p.Args) != 1 || p.Ensures == nil || len(p.Names) != 1 {
+				continue
+			}
+			for _, c := range conjuncts(p.Ensures) {
+				if formWord(c) == "=" && len(c.Kids) == 3 && c.Kids[1].Kind == core.KName && c.Kids[1].Name == core.ResultName && ofSelf(c.Kids[2], p.Names[0]) != "" {
+					size[i+"\x00"+ofSelf(c.Kids[2], p.Names[0])] = m
+				}
+			}
+		}
+	}
 	for _, i := range slices.Sorted(maps.Keys(tg.Objects)) {
 		comp, ok := companionOf(i)
 		if !ok {
@@ -72,6 +87,13 @@ func (tg *Target) declareObjects() error {
 			if len(p.Names) > 0 {
 				self = p.Names[0]
 			}
+			answers := func(t *core.Term) *core.Term { // σ(self) of a record is what its method answers
+				return answered(t, self, func(s string) string { return size[i+"\x00"+s] })
+			}
+			if size := size[i+"\x00"+sizeOf(p, self)]; size == m { // which it is by definition
+				p.Ensures = nil
+			}
+			p.Where, p.Ensures = answers(p.Where), answers(p.Ensures)
 			switch {
 			case len(p.Static) > 0 || p.Variadic || p.Throws || len(p.OptArgs) > 0:
 				return fmt.Errorf("`repr %s record { … %s … }`: %s's header is of any set, or of a list, or throws, and a program's function in its place is not built", core.ShowSet(i), m, m)
@@ -123,6 +145,43 @@ func (tg *Target) declareObjects() error {
 		}
 	}
 	return nil
+}
+
+// ofSelf is the spec σ of σ(self), or "".
+func ofSelf(t *core.Term, self string) string {
+	if t.Kind == core.KApp && len(t.Kids) == 2 && t.Kids[0].Kind == core.KName && t.Kids[1].Kind == core.KName && t.Kids[1].Name == self {
+		return t.Kids[0].Name
+	}
+	return ""
+}
+
+// sizeOf is the σ of a method whose whole promise is that it answers σ(self), or "".
+func sizeOf(p Prim, self string) string {
+	if t := p.Ensures; t != nil && len(p.Args) == 1 && formWord(t) == "=" && len(t.Kids) == 3 && t.Kids[1].Kind == core.KName && t.Kids[1].Name == core.ResultName {
+		return ofSelf(t.Kids[2], self)
+	}
+	return ""
+}
+
+// AnswerOf names in a method's `where` what another of the object's methods answers.
+const AnswerOf = "#answer:"
+
+func answered(t *core.Term, self string, method func(string) string) *core.Term {
+	if t == nil {
+		return nil
+	}
+	if s := ofSelf(t, self); s != "" && method(s) != "" {
+		return core.App(core.Name(AnswerOf + method(s)))
+	}
+	if len(t.Kids) == 0 {
+		return t
+	}
+	u := *t
+	u.Kids = make([]*core.Term, len(t.Kids))
+	for k, x := range t.Kids {
+		u.Kids[k] = answered(x, self, method)
+	}
+	return &u
 }
 
 // objectHeldDef is `m#owes(f, x…) R ensure φ = f(x…)`, and `m#held = λf. s ∘ (m#owes f) ∘ r` in the host's values.
@@ -343,6 +402,9 @@ func (tg *Target) OverObject(f string, p Prim, i int) (string, error) {
 		at[k] = len(v.Args)
 		v.Args, v.Names = append(v.Args, ""), append(v.Names, "")
 	}
+	if p.Kind == "stmt" && p.Value == i && p.Result == of { // it answers the object it was given, and a record is none after the call
+		v.Result = core.UnitType
+	}
 	v.Kept, v.Back = map[int]bool{}, map[string]bool{}
 	for k := range p.Kept {
 		v.Kept[k] = true
@@ -374,15 +436,17 @@ func (tg *Target) OverObject(f string, p Prim, i int) (string, error) {
 	v.Externs, v.TypeImports = append(slices.Clone(p.Externs), clause...), append(slices.Clone(p.TypeImports), imports...)
 	tg.SetPrim(name, v)
 	tg.Names = append(tg.Names, name)
-	k := 0
-	for _, a := range v.Args {
-		if strings.HasPrefix(a, CallbackPrefix) {
-			k++
+	lendable := len(p.InPlace) == 0 // what its functions write may be a buffer (lend.go), where each function of the call is in order and none is kept
+	var fns []int
+	for k, a := range v.Args {
+		if q, ok := strings.CutPrefix(a, CallbackPrefix); ok {
+			fns = append(fns, k)
+			lendable = lendable && !v.Kept[k] && tg.Callbacks[q].InOrder()
 		}
 	}
-	if q := objectClaim(of, ms[0], p.InTurn[i]); k == 1 && back && tg.Callbacks[q].InOrder() && len(p.InPlace) == 0 { // what its function writes may be a buffer (lend.go)
+	if lendable {
 		for n := 1; n <= LendMost; n++ {
-			if err := tg.lendVariant(name, v, i, q, tg.Callbacks[q], n); err != nil {
+			if err := tg.lendVariant(name, v, fns, n); err != nil {
 				return "", err
 			}
 		}

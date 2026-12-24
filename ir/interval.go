@@ -4,6 +4,7 @@ import (
 	"github.com/hamzamez/oroboros/tally"
 	"math"
 	"math/big"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -591,7 +592,8 @@ type intervals struct {
 	// lentOut is, for each lent region's `fn` value, its buffer's fixpoint,
 	// which the call it is given to hands back as b′ (emit/lend.go)
 	lentOut  map[V][]fact
-	numbered *factTable // of the records of loops' bodies (bodymemo.go)
+	together map[*Stmt][]*Stmt // the functions given to one call, by each (ofOneCall)
+	numbered *factTable        // of the records of loops' bodies (bodymemo.go)
 	// carried is what the last analysis found of the loops' bodies, evals the bodies being evaluated, left the depth of the outermost region one of them looked at (carried.go)
 	carried *carriedBodies
 	evals   []*Region
@@ -1748,7 +1750,26 @@ var PlantRoundingUnset bool
 // reached by ascending with widening after three rounds, as a loop's
 // parameters are (research §3.5). Every activation's facts are then the last
 // round's, under the fixed point.
+//
+// THE FUNCTIONS OF ONE CALL ARE ONE LOOP: the host may run any of them at each activation, so a buffer or a cell that one writes the others read as any number of
+// activations of them all left it. They are analysed together, at the last of them, where what each is lent and refers to is known. Each was judged by its own stores
+// alone, and a `Less` that read `small[age[i]]` was proven inside small whatever `Swap` stored in age (objects-2026-12-24).
 func (a *intervals) fn(s *Stmt) {
+	all := a.ofOneCall(s)
+	if len(all) > 1 {
+		if s != all[len(all)-1] {
+			for _, v := range s.Res {
+				a.fs[v] = topFact
+			}
+			return
+		}
+		s = all[0]
+		for _, x := range all {
+			if len(x.Args) > 0 {
+				s = x // one that is lent the buffers, which each is
+			}
+		}
+	}
 	body := s.Sub[0]
 	// A LENT BUFFER (emit/lend.go) is the region's last parameter and the
 	// first value of each exit: the loop variable of the host's activations,
@@ -1768,7 +1789,28 @@ func (a *intervals) fn(s *Stmt) {
 	// parameter is an element of its table, and the activations are at most
 	// B = len(a), the least over the tables
 	over, trips := a.overOf(s)
+	if len(all) > 1 { // the count is of one function's calls, and what they share the others write too
+		trips = nil
+	}
 	seed := func() {
+		for _, x := range all {
+			if x == s {
+				continue
+			}
+			o, _ := a.overOf(x)
+			for i, q := range x.Sub[0].Params {
+				if at := len(x.Sub[0].Params) - len(x.Args); len(x.Args) > 0 && i >= at && i-at < len(lent) {
+					a.fs[q] = lent[i-at]
+					continue
+				}
+				a.fs[q] = a.declared(a.f.Types[q])
+				if i < len(o) && o[i] >= 0 {
+					if t := a.fs[o[i]]; t.hasEl && !holdsTables(a.tg, a.f, o[i]) {
+						a.fs[q].v = meetIV(a.fs[q].v, t.el)
+					}
+				}
+			}
+		}
 		for i, q := range body.Params {
 			if lentAt >= 0 && i >= lentAt {
 				a.fs[q] = lent[i-lentAt]
@@ -1806,12 +1848,18 @@ func (a *intervals) fn(s *Stmt) {
 		}
 		seed()
 		y, ok := a.region(body)
+		others := a.regionsOf(all, s)
 		same := true
 		for i := range lent {
-			if !ok || len(y) <= i {
-				break
+			next := lent[i]
+			if ok && len(y) > i {
+				next = joinF(next, y[i])
 			}
-			next := joinF(lent[i], y[i])
+			for _, z := range others {
+				if len(z) > i {
+					next = joinF(next, z[i])
+				}
+			}
 			if next.hasEl && lent[i].hasEl && next.el != lent[i].el {
 				same = false
 				switch {
@@ -1855,6 +1903,7 @@ func (a *intervals) fn(s *Stmt) {
 			}
 			seed()
 			a.region(body)
+			a.regionsOf(all, s)
 		}
 	}
 	for _, v := range s.Res {
@@ -1918,6 +1967,58 @@ func (a *intervals) fn(s *Stmt) {
 		}
 		a.lentOut[s.Res[0]] = lent
 	}
+}
+
+// PlantFunctionsJudgedApart judges each function of a call by its own stores alone (TestTheFunctionsOfAnObjectAreOneLoop).
+var PlantFunctionsJudgedApart bool
+
+// ofOneCall is the functions given to the call s is given to, in the order they are made, s among them.
+func (a *intervals) ofOneCall(s *Stmt) []*Stmt {
+	if a.together == nil {
+		a.together = map[*Stmt][]*Stmt{}
+		made, order := map[V]*Stmt{}, map[*Stmt]int{}
+		a.f.Walk(func(r *Region) {
+			for i := range r.Stmts {
+				st := &r.Stmts[i]
+				if st.Op == OFn && len(st.Res) == 1 {
+					made[st.Res[0]], order[st] = st, len(order)
+					a.together[st] = []*Stmt{st}
+				}
+				if st.Op != OCall || PlantFunctionsJudgedApart {
+					continue
+				}
+				var fs []*Stmt
+				for _, x := range st.Args {
+					if f := made[x]; f != nil && !slices.Contains(fs, f) {
+						fs = append(fs, f)
+					}
+				}
+				if len(fs) > 1 {
+					slices.SortFunc(fs, func(x, y *Stmt) int { return order[x] - order[y] })
+					for _, f := range fs {
+						a.together[f] = fs
+					}
+				}
+			}
+		})
+	}
+	if fs := a.together[s]; len(fs) > 0 {
+		return fs
+	}
+	return []*Stmt{s}
+}
+
+// regionsOf analyses the bodies of the functions beside s, and gives what each leaves.
+func (a *intervals) regionsOf(all []*Stmt, s *Stmt) [][]fact {
+	var out [][]fact
+	for _, x := range all {
+		if x != s {
+			if y, ok := a.region(x.Sub[0]); ok {
+				out = append(out, y)
+			}
+		}
+	}
+	return out
 }
 
 // cellBound is Theorem 3 for a cell r the λ writes, a buffer of one element:

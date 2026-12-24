@@ -615,6 +615,7 @@ type applied struct {
 	args    []Val // the call's arguments, a callback's tables among them
 	p       emit.Prim
 	lent    []place       // the buffers a function given to it writes, in the order of their places
+	all     []int         // the buffers any of its functions writes, where it is given several: each is lent them all
 	shared  map[int]bool  // the cells one of its functions writes and another touches, where it is given several
 	refs    map[int][]dyn // and the one reference to each
 	before  []ir.V
@@ -741,6 +742,9 @@ func (e *ev) shares(c *applied, cb map[int]bool, as []Val) {
 	}
 	c.shared, c.refs = map[int]bool{}, map[int][]dyn{}
 	for id := range wrote {
+		if _, ok := e.store[id].(tab); ok {
+			c.all = append(c.all, id)
+		}
 		if by[id] > 1 {
 			c.shared[id] = true
 		}
@@ -823,7 +827,8 @@ func (e *ev) callback(c *applied, i int, ty string, f Val) ir.V {
 		}
 	}
 	// what it writes
-	var wrote []int
+	wrote := append([]int(nil), c.all...)
+	sort.Ints(wrote)
 	before := e.store
 	e.scratch(func() {
 		_, args := unknowns()
@@ -831,7 +836,7 @@ func (e *ev) callback(c *applied, i int, ty string, f Val) ir.V {
 		e.apply(f, args)
 		for id := 1; id <= e.nloc; id++ {
 			w, had := before[id]
-			if x, ok := e.store[id]; had && ok && !same(w, x, 1<<30) {
+			if x, ok := e.store[id]; had && ok && !same(w, x, 1<<30) && !slices.Contains(wrote, id) {
 				wrote = append(wrote, id)
 			}
 		}
@@ -871,7 +876,9 @@ func (e *ev) callback(c *applied, i int, ty string, f Val) ir.V {
 			lent = append(lent, id)
 		}
 	}
-	if len(lent) > 0 {
+	if len(c.lent) > 0 && len(lent) > 0 { // lent already, by another of the call's functions
+		ty = c.p.Args[i]
+	} else if len(lent) > 0 {
 		if len(lent) > emit.LendMost {
 			e.refuse("the function given to %s writes %d buffers, and a call is lent %d at most", core.ShowName(c.name), len(lent), emit.LendMost)
 		}
@@ -933,6 +940,7 @@ func (e *ev) callback(c *applied, i int, ty string, f Val) ir.V {
 			e.write(l, e.version(e.read(l), dyn{lentParams[k]}))
 		}
 		e.overTables(c, i, args)
+		e.hostPromised(q, cs, f, args)
 		v := e.apply(f, args)
 		// ITS ANSWER IS IN THE CLAIM'S RESULT (ADR 0053, 0190): the host is given s ∘ f ∘ r, and s's payload is the host's own
 		// value, of the claim's result set. 'some(3) where WalkDirFunc answers Option(error) reached go build.

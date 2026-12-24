@@ -210,10 +210,10 @@ module go/go/token {
         // the offsets where the lines start, a window that must not be written
         pub fn Lines(self ∈ File) (Array(Word)) pure { host expr "${self}.Lines()" }
         // an offset that is not after the last line's, or not before the file's end, is ignored
-        pub fn AddLine(self ∈ File, offset ∈ Word) (File) { host stmt "${self}.AddLine(${offset})" }
+        pub fn AddLine(self ∈ File, offset ∈ Word) (File) where offset >= 0 { host stmt "${self}.AddLine(${offset})" }
         pub fn MergeLine(self ∈ File, line ∈ Word) (File) where 1 <= line && line < `go/go/token/File`.LineCount(self) { host stmt "${self}.MergeLine(${line})" }
         // false where they do not ascend or one is past the file; the table is kept, so it is the file's afterwards
-        pub fn SetLines(self ∈ File, lines ∈ Array(Word)) (Bool) { host expr "${self}.SetLines(${lines})" }
+        pub fn SetLines(self ∈ File, lines ∈ Array(Word)) (Bool) where len(lines) == 0 || lines[0] >= 0 { host expr "${self}.SetLines(${lines})" }
         pub fn SetLinesForContent(self ∈ File, content ∈ Array(0..255)) (File) ensure content' == content && content' ↦ _ {
             host stmt "${self}.SetLinesForContent(${content})"
         }

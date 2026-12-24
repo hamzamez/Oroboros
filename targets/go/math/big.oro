@@ -77,10 +77,10 @@ module go/math/big {
     pub MinExp ∈ set { -2^31 } = host "big.MinExp" import "math/big"
 
     module RoundingMode {
-        pub fn String(self ∈ 0..5) (bytestring) pure { host expr "big.RoundingMode(${self}).String()" import "math/big" }
+        pub fn String(self ∈ 0..7) (bytestring) pure { host expr "big.RoundingMode(${self}).String()" import "math/big" }
     }
     module Accuracy {
-        pub fn String(self ∈ -1..1) (bytestring) pure { host expr "big.Accuracy(${self}).String()" import "math/big" }
+        pub fn String(self ∈ -1..2) (bytestring) pure { host expr "big.Accuracy(${self}).String()" import "math/big" }
     }
 
     module Int {
@@ -301,9 +301,10 @@ module go/math/big {
         pub fn SetPrec(self ∈ Float, prec ∈ 0..2^64-1) (Float) { host stmt "${self}.SetPrec(uint(${prec}))" import "math/big" }
         pub fn SetMode(self ∈ Float, mode ∈ 0..5) (Float) { host stmt "${self}.SetMode(big.RoundingMode(${mode}))" import "math/big" }
         pub fn Prec(self ∈ Float) (0..2^32-1) { host expr "${self}.Prec()" import "math/big" }
-        pub fn Mode(self ∈ Float) (0..5) { host expr "${self}.Mode()" import "math/big" }
+        // 6 or 7, and of Acc 2, after a GobDecode of bytes no Float is written as
+        pub fn Mode(self ∈ Float) (0..7) { host expr "${self}.Mode()" import "math/big" }
         // the last operation's error by its sign, Sqrt's aside, which leaves none
-        pub fn Acc(self ∈ Float) (-1..1) { host expr "${self}.Acc()" import "math/big" }
+        pub fn Acc(self ∈ Float) (-1..2) { host expr "${self}.Acc()" import "math/big" }
         // the fewest bits that say x, 0 for ±0 and ±∞
         pub fn MinPrec(self ∈ Float) (0..2^64-1) { host expr "${self}.MinPrec()" import "math/big" }
 

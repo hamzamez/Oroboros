@@ -75,7 +75,8 @@ module go/text/scanner {
         }
         pub fn Filename(self ∈ `go/text/scanner`.Position) (bytestring) pure { host expr "${self}.Filename" }
         pub fn Offset(self ∈ `go/text/scanner`.Position) (0..2^63-1) pure { host expr "${self}.Offset" }
-        pub fn Line(self ∈ `go/text/scanner`.Position) (0..2^63-1) pure { host expr "${self}.Line" }
+        // -1 of the token of a Scanner before its Init
+        pub fn Line(self ∈ `go/text/scanner`.Position) (-1..2^63-1) pure { host expr "${self}.Line" }
         pub fn Column(self ∈ `go/text/scanner`.Position) (0..2^63-1) pure { host expr "${self}.Column" }
         pub fn String(self ∈ `go/text/scanner`.Position) (bytestring) pure { host expr "${self}.String()" }
         // Go's IsValid, a pointer's method, is Line(p) > 0: whether it is a place

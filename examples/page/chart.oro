@@ -16,9 +16,6 @@ wide = 400         // the canvas, chart.html's
 floor = 200        // where the bars stand
 high = 180         // the tallest
 
-// a whole number as the canvas takes it
-fn f(n ∈ -2^31..2^31-1) (F64) { round(F64, n) }
-
 fn min(x, y) { if x < y { x } else { y } }
 fn max(x, y) { if x < y { y } else { x } }
 
@@ -54,8 +51,8 @@ fn draw(c ∈ browser.CanvasRenderingContext2D, numbers ∈ String, colour ∈ S
         loop i = 0 {
             i < n -> {
                 h = a[i] * high / top
-                cx.fillRect(c, f(i * step + step / 8), f(floor - h), f(step - step / 4), f(h))
-                cx.fillText(c, decimal(a[i]), f(i * step + step / 2), f(floor - h - 4))
+                cx.fillRect(c, i * step + step / 8, floor - h, step - step / 4, h)
+                cx.fillText(c, decimal(a[i]), i * step + step / 2, floor - h - 4)
                 again(i + 1)
             }
             else -> ()

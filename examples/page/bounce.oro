@@ -79,13 +79,11 @@ fn step(x ∈ r..right inout, y ∈ r..low inout, dx ∈ -3..3 inout, dy ∈ -3.
     y := clamp(y + dy, r, low)
 }
 
-fn f(n ∈ 0..1000) (F64) { round(F64, n) }
-
 fn draw(c ∈ browser.CanvasRenderingContext2D, ball ∈ browser.Path2D, x ∈ 0..wide, y ∈ 0..high, at ∈ 0..wide) () {
     cx.clearRect(c, 0, 0, wide, high)
-    cx.fillRect(c, f(at), high - 4, bat, 4)
+    cx.fillRect(c, at, high - 4, bat, 4)
     cx.save(c)
-    cx.translate(c, f(x), f(y))
+    cx.translate(c, x, y)
     cx.fill1_Path2D(c, ball)
     cx.restore(c)
 }

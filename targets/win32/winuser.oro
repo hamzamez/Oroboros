@@ -12,6 +12,7 @@ module windows/winuser {
     use windows/basetsd
     use windows/minwindef
     use windows/windef
+    use windows/wingdi
     use windows/winnt
 
     // typedef struct tagWINDOWPOS { HWND hwnd; HWND hwndInsertAfter; int x; int y; int
@@ -301,6 +302,20 @@ module windows/winuser {
     pub fn MessageBoxA(w ∈ Option(windef.HWND), t ∈ String, c ∈ String, u ∈ minwindef.UINT) (r ∈ minwindef.INT) where nulfree(t) && nulfree(c) ensure t' ↦ _ && c' ↦ _ { host expr call MessageBoxA stdcall lib "user32" }
     pub fn GetKeyState(k ∈ minwindef.INT) (r ∈ winnt.SHORT) { host expr call GetKeyState stdcall lib "user32" }
     pub fn GetSysColorBrush(i ∈ minwindef.INT) (r ∈ Option(windef.HBRUSH)) { host expr call GetSysColorBrush stdcall lib "user32" niche NULL }
+
+    // THE MONITORS lie in one plane, the virtual screen, whose origin is the main one's corner; a monitor is a rectangle of it.
+    // typedef BOOL(CALLBACK *MONITORENUMPROC)(HMONITOR, HDC, LPRECT, LPARAM): a monitor, the context it is asked of, and the address of a rectangle that is the host's while the call lasts, a word here, since a program reads no address:
+    // GetMonitorInfoA says the same rectangle. It answers 0 to be called no more.
+    pub set MONITORENUMPROC = fn(m ∈ windef.HMONITOR, d ∈ Option(windef.HDC), rc ∈ basetsd.ULONG_PTR) (r ∈ minwindef.BOOL) ordered
+    repr MONITORENUMPROC c(m, d, rc, ctx) stdcall
+    // struct tagMONITORINFOEXA : tagMONITORINFO { CHAR szDevice[CCHDEVICENAME]; }: MONITORINFO and the display's name, a C string
+    pub set MONITORINFOEXA = record { rcMonitor ∈ windef.RECT, rcWork ∈ windef.RECT, dwFlags ∈ minwindef.DWORD, szDevice ∈ Array(0..255) }
+    repr MONITORINFOEXA c(cbSize ∈ minwindef.DWORD = size, rcMonitor, rcWork, dwFlags, szDevice[32])
+    // BOOL GetMonitorInfoA(HMONITOR, LPMONITORINFO), which fills either struct, by the size it reads in it, and nothing else of it
+    pub fn GetMonitorInfoA(m ∈ windef.HMONITOR) (mi ∈ MONITORINFOEXA, r ∈ minwindef.BOOL) { host expr call GetMonitorInfoA(m, &mi) stdcall lib "user32" }
+    // BOOL EnumDisplaySettingsA(LPCSTR device, DWORD mode, DEVMODEA *m): mode 0, 1, … until it answers 0, or ENUM_CURRENT_SETTINGS. Of m it reads the size and how much is after it, none, and its page names the five fields it writes,
+    // dmBitsPerPel, dmPelsWidth, dmPelsHeight, dmDisplayFlags and dmDisplayFrequency. Its pixels are the display's own, where a rectangle's are the program's, scaled where the program does not say that it scales itself.
+    pub fn EnumDisplaySettingsA(d ∈ String, mode ∈ minwindef.DWORD) (m ∈ wingdi.DEVMODEA, r ∈ minwindef.BOOL) where nulfree(d) ensure d' ↦ _ { host expr call EnumDisplaySettingsA(d, mode, &m) stdcall lib "user32" }
 }
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/winuser {
@@ -353,8 +368,6 @@ module windows/winuser {
     repr LASTINPUTINFO c(cbSize ∈ minwindef.UINT = size, dwTime)
     pub set MENUINFO = record { fMask ∈ minwindef.DWORD, dwStyle ∈ minwindef.DWORD, cyMax ∈ minwindef.UINT, hbrBack ∈ Option(windef.HBRUSH), dwContextHelpID ∈ minwindef.DWORD, dwMenuData ∈ basetsd.ULONG_PTR }
     repr MENUINFO c(cbSize ∈ minwindef.DWORD = size, fMask, dwStyle, cyMax, hbrBack, dwContextHelpID, dwMenuData)
-    pub set MONITORINFO = record { rcMonitor ∈ windef.RECT, rcWork ∈ windef.RECT, dwFlags ∈ minwindef.DWORD }
-    repr MONITORINFO c(cbSize ∈ minwindef.DWORD = size, rcMonitor, rcWork, dwFlags)
     pub set MOUSEMOVEPOINT = record { x ∈ minwindef.INT, y ∈ minwindef.INT, time ∈ minwindef.DWORD, dwExtraInfo ∈ basetsd.ULONG_PTR }
     repr MOUSEMOVEPOINT c(x, y, time, dwExtraInfo)
     pub set MOVESIZE_OPERATION = -2^31..2^31-1
@@ -798,8 +811,6 @@ module windows/winuser {
     pub fn ChangeDisplaySettingsExA(lpszDeviceName ∈ String, lpDevMode ∈ Option(ptr), dwflags ∈ minwindef.DWORD, lParam ∈ Option(ptr)) (r ∈ winnt.LONG) where nulfree(lpszDeviceName) { host expr call ChangeDisplaySettingsExA(lpszDeviceName, lpDevMode, NULL, dwflags, lParam) stdcall lib "user32" }
     pub fn ChangeDisplaySettingsExA_null(lpDevMode ∈ Option(ptr), dwflags ∈ minwindef.DWORD, lParam ∈ Option(ptr)) (r ∈ winnt.LONG) { host expr call ChangeDisplaySettingsExA(NULL, lpDevMode, NULL, dwflags, lParam) stdcall lib "user32" }
     pub fn ChangeDisplaySettingsExA_lpDevMode(lpszDeviceName ∈ String, lpDevMode ∈ wingdi.DEVMODEA, dwflags ∈ minwindef.DWORD, lParam ∈ Option(ptr)) (r ∈ winnt.LONG) where nulfree(lpszDeviceName) { host expr call ChangeDisplaySettingsExA(lpszDeviceName, &lpDevMode, NULL, dwflags, lParam) stdcall lib "user32" }
-    pub fn EnumDisplaySettingsA(lpszDeviceName ∈ String, iModeNum ∈ minwindef.DWORD, lpDevMode ∈ wingdi.DEVMODEA inout) (r ∈ minwindef.BOOL) where nulfree(lpszDeviceName) { host expr call EnumDisplaySettingsA(lpszDeviceName, iModeNum, &lpDevMode) stdcall lib "user32" }
-    pub fn EnumDisplaySettingsA_null(iModeNum ∈ minwindef.DWORD, lpDevMode ∈ wingdi.DEVMODEA inout) (r ∈ minwindef.BOOL) { host expr call EnumDisplaySettingsA(NULL, iModeNum, &lpDevMode) stdcall lib "user32" }
     pub fn EnumDisplaySettingsExA(lpszDeviceName ∈ String, iModeNum ∈ minwindef.DWORD, lpDevMode ∈ wingdi.DEVMODEA inout, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(lpszDeviceName) { host expr call EnumDisplaySettingsExA(lpszDeviceName, iModeNum, &lpDevMode, dwFlags) stdcall lib "user32" }
     pub fn EnumDisplaySettingsExA_null(iModeNum ∈ minwindef.DWORD, lpDevMode ∈ wingdi.DEVMODEA inout, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call EnumDisplaySettingsExA(NULL, iModeNum, &lpDevMode, dwFlags) stdcall lib "user32" }
     pub fn EnumDisplayDevicesA(lpDevice ∈ String, iDevNum ∈ minwindef.DWORD, lpDisplayDevice ∈ wingdi.DISPLAY_DEVICEA inout, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(lpDevice) { host expr call EnumDisplayDevicesA(lpDevice, iDevNum, &lpDisplayDevice, dwFlags) stdcall lib "user32" }
@@ -816,7 +827,8 @@ module windows/winuser {
     pub fn MonitorFromPoint(pt ∈ windef.POINT, dwFlags ∈ minwindef.DWORD) (r ∈ Option(windef.HMONITOR)) { host expr call MonitorFromPoint stdcall lib "user32" niche NULL }
     pub fn MonitorFromRect(lprc ∈ windef.RECT, dwFlags ∈ minwindef.DWORD) (r ∈ Option(windef.HMONITOR)) { host expr call MonitorFromRect(&lprc, dwFlags) stdcall lib "user32" niche NULL }
     pub fn MonitorFromWindow(hwnd ∈ windef.HWND, dwFlags ∈ minwindef.DWORD) (r ∈ Option(windef.HMONITOR)) { host expr call MonitorFromWindow stdcall lib "user32" niche NULL }
-    pub fn GetMonitorInfoA(hMonitor ∈ windef.HMONITOR, lpmi ∈ MONITORINFO inout) (r ∈ minwindef.BOOL) { host expr call GetMonitorInfoA(hMonitor, &lpmi) stdcall lib "user32" }
+    pub fn EnumDisplayMonitors(hdc ∈ Option(windef.HDC), lprcClip ∈ Option(ptr), lpfnEnum ∈ MONITORENUMPROC) (r ∈ minwindef.BOOL) ensure lpfnEnum' ↦ _ { host expr call EnumDisplayMonitors(hdc, lprcClip, lpfnEnum, ctx(lpfnEnum)) stdcall lib "user32" }
+    pub fn EnumDisplayMonitors_lprcClip(hdc ∈ Option(windef.HDC), lprcClip ∈ windef.RECT, lpfnEnum ∈ MONITORENUMPROC) (r ∈ minwindef.BOOL) ensure lpfnEnum' ↦ _ { host expr call EnumDisplayMonitors(hdc, &lprcClip, lpfnEnum, ctx(lpfnEnum)) stdcall lib "user32" }
     pub fn NotifyWinEvent(event ∈ minwindef.DWORD, hwnd ∈ windef.HWND, idObject ∈ winnt.LONG, idChild ∈ winnt.LONG) () { host stmt call NotifyWinEvent stdcall lib "user32" }
     pub fn IsWinEventHookInstalled(event ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call IsWinEventHookInstalled stdcall lib "user32" }
     pub fn UnhookWinEvent(hWinEventHook ∈ windef.HWINEVENTHOOK) (r ∈ minwindef.BOOL) { host expr call UnhookWinEvent stdcall lib "user32" }
@@ -3861,7 +3873,7 @@ module windows/winuser {
 // left out, a table of handles: CascadeWindows, GetKeyboardLayoutList, MsgWaitForMultipleObjects, MsgWaitForMultipleObjectsEx, SetAdditionalForegroundBoostProcesses, TileWindows
 // left out, an address, PSECURITY_DESCRIPTOR: SetUserObjectSecurity
 // left out, it answers an address: CharNextA, CharNextExA, CharPrevA, CharPrevExA
-// left out, it is given a function, and SAL does not say until when the host calls it: CallWindowProcA, EnumDesktopsA, EnumDisplayMonitors, EnumPropsA, EnumPropsExA, EnumWindowStationsA, SendMessageCallbackA, SetWinEventHook, SetWindowsHookA, SetWindowsHookExA, UnhookWindowsHook
+// left out, it is given a function, and SAL does not say until when the host calls it: CallWindowProcA, EnumDesktopsA, EnumPropsA, EnumPropsExA, EnumWindowStationsA, SendMessageCallbackA, SetWinEventHook, SetWindowsHookA, SetWindowsHookExA, UnhookWindowsHook
 // left out, it takes any number of arguments: wsprintfA
 // left out, only x86_64 has it, and a module here is of both: GetClassLongPtrA, GetWindowLongPtrA, SetClassLongPtrA, SetWindowLongPtrA
 // left out, text answered into memory whose length the header does not say: wvsprintfA

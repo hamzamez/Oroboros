@@ -1,2 +1,5 @@
 # The windows and the drawing: what a person read on each function's page (the brief's stage 2, worker gui). The rows are prose.tsv's.
 wingdi.GetTextExtentExPointA	back		its page: it measures the string and writes the count, the extents and the size, and answers whether it did
+wingdi.DEVMODEA	size	dmSize	EnumDisplaySettingsA's page: set it to sizeof(DEVMODE) before the call
+winuser.EnumDisplayMonitors	ctx	dwData lpfnEnum	its page: "application-defined data" it passes directly to the function
+winuser.EnumDisplayMonitors	ended	lpfnEnum	its page: it calls the function once for each monitor, and answers whether it succeeded

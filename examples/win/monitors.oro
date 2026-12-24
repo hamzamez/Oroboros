@@ -1,0 +1,35 @@
+// The monitors: each one's name, where it is on the desktop and how large, what is left of it beside the taskbar, and the mode it is in: its own dots across and down, how many times a second it is drawn, and how much a
+// program's pixel is enlarged on it.
+use llvm/str
+use win/print
+use windows/windef
+use windows/winuser
+
+fn end(t) { loop i = 0 { i >= len(t) -> i; t[i] == 0 -> i; else -> again(i + 1) } }
+
+fn box(r ∈ windef.RECT) (String) { decimal(r.right - r.left) ++ "x" ++ decimal(r.bottom - r.top) ++ " at " ++ decimal(r.left) ++ "," ++ decimal(r.top) }
+
+fn told(m ∈ winuser.MONITORINFOEXA) {
+    raw = m.szDevice[0:end(m.szDevice)]
+    name = if utf8_valid(raw) { str.text(raw) } else { "?" }
+    ignore(print.print_str(name ++ (if (m.dwFlags & winuser.MONITORINFOF_PRIMARY) != 0 { ", the main one: " } else { ": " }) ++ box(m.rcMonitor) ++ ", free " ++ box(m.rcWork)))
+    if nulfree(name) {
+        (d, ok) = winuser.EnumDisplaySettingsA(name, winuser.ENUM_CURRENT_SETTINGS)
+        wide = m.rcMonitor.right - m.rcMonitor.left
+        if ok == 0 || wide <= 0 { () } else {
+            ignore(print.print_str("  " ++ decimal(d.dmPelsWidth) ++ "x" ++ decimal(d.dmPelsHeight) ++ " dots of " ++ decimal(d.dmBitsPerPel) ++ " bits, " ++ decimal(d.dmDisplayFrequency) ++ " a second, "
+                ++ decimal(d.dmPelsWidth * 100 / wide) ++ "%"))
+        }
+    } else { () }
+}
+
+export fn main() {
+    var n := 0
+    ok = winuser.EnumDisplayMonitors('none, 'none, fn(m, d, rc) {
+        (i, known) = winuser.GetMonitorInfoA(m)
+        if known != 0 { told(i) } else { () }
+        n := if n < 1000 { n + 1 } else { n }
+        1
+    })
+    ignore(print.print_str(decimal(n) ++ (if ok != 0 { " monitors" } else { " monitors, and it stopped" })))
+}

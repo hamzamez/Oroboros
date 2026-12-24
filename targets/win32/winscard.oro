@@ -2,13 +2,6 @@
 // SMART CARDS, by the readers they are put in. A context is asked for, SCardEstablishContext, and given back, SCardReleaseContext; a card in a reader is connected, spoken to by SCardTransmit in bytes, and disconnected. A context and a card are integers, and nothing here holds a program to their order.
 // A function answers 0 where it did it, SCARD_E_NO_READERS_AVAILABLE where the machine has none, SCARD_E_NO_SERVICE where the service is not running.
 // A list of names is one text, a zero after each and one more after the last. A count goes in as the room and comes out as the length, its zeros with it; a count of 2^32-1 would ask the host for memory of its own, which no table here is long enough to say.
-module windows/winscard {
-    use windows/minwindef
-    use windows/winnt
-
-    // every reader. The groups it could be asked for are such a list too, which a String is not, so they are not taken.
-    pub fn SCardListReadersA(hContext ∈ SCARDCONTEXT, mszReaders ∈ Array(0..255) inout, pcchReaders ∈ minwindef.DWORD inout) (r ∈ winnt.LONG) where pcchReaders <= len(mszReaders) { host expr call SCardListReadersA(hContext, NULL, mszReaders, &pcchReaders) stdcall lib "winscard" }
-}
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/winscard {
     use windows/basetsd
@@ -100,7 +93,7 @@ module windows/winscard {
 }
 // left out, SCARD_READERSTATEA: it holds an address, and a program has none to give: SCardGetStatusChangeA, SCardLocateCardsA, SCardLocateCardsByATRA
 // left out, a pointer to what the header does not say: SCardFreeMemory
-// left out, a pointer whose direction the header does not say: GetOpenCardNameA, SCardUIDlgSelectCardA
+// left out, a pointer whose direction the header does not say: GetOpenCardNameA, SCardListReadersA, SCardUIDlgSelectCardA
 // left out, a table of GUID, and a C table here is of bytes: SCardListCardsA
 // left out, a table whose length is known only after the call: SCardReadCacheA
 // left out, bytes, and the header does not say how many: SCardIntroduceCardTypeA

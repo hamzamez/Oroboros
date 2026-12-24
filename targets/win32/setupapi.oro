@@ -1,4 +1,8 @@
 // setupapi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/setupapi.tsv.
+// THE DEVICES OF A MACHINE, as Windows installs them. SetupDiGetClassDevsA lists those of a class, or all of them, those present or those there have ever been; SetupDiEnumDeviceInfo gives each by its index, from 0, until it answers 0; SetupDiDestroyDeviceInfoList gives the list back.
+// What is said of a device, its class, its name, its maker, is a property, asked by SetupDiGetDeviceRegistryPropertyA: bytes, with their kind and how many there are, a text with its zero.
+// An .inf file is opened by SetupOpenInfFileA, read a line and a field at a time, and closed by SetupCloseInfFile. Lists, queues and files are handles, each with its own function that gives it back, and an open that fails is 'none, the header's INVALID_HANDLE_VALUE.
+// A function whose name says install, set, create, remove, commit or register changes the machine.
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/setupapi {
     use windows/basetsd

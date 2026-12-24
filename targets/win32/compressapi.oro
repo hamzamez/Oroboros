@@ -1,4 +1,6 @@
 // compressapi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/compressapi.tsv.
+// BYTES MADE SHORTER, by one of four algorithms: MSZIP and XPRESS, XPRESS with Huffman's codes, and LZMS. A compressor is a handle, and so is a decompressor, each for its algorithm, each closed by its own function.
+// A program that does not know how much room it needs asks first: with too little, the function answers 0, handleapi's last error is ERROR_INSUFFICIENT_BUFFER, and the size it answers is the room it wants.
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/compressapi {
     use windows/basetsd

@@ -8,8 +8,7 @@ module windows/msi {
     // a file's hash of 128 bits as the four words a package's MsiFileHash table keeps, each its bytes' number, the least first
     pub set MSIFILEHASHINFO = record { HashPart1 ∈ minwindef.ULONG, HashPart2 ∈ minwindef.ULONG, HashPart3 ∈ minwindef.ULONG, HashPart4 ∈ minwindef.ULONG }
     repr MSIFILEHASHINFO c(dwFileHashInfoSize ∈ minwindef.ULONG = size, HashPart1, HashPart2, HashPart3, HashPart4)
-    pub fn MsiGetFileHashA(szFilePath ∈ String) (MSIFILEHASHINFO, minwindef.UINT) where nulfree(szFilePath) { hash(szFilePath, 0) }
-    fn hash(szFilePath ∈ String, dwOptions ∈ minwindef.DWORD) (pHash ∈ MSIFILEHASHINFO, r ∈ minwindef.UINT) where nulfree(szFilePath) && dwOptions == 0 { host expr call MsiGetFileHashA(szFilePath, dwOptions, &pHash) stdcall lib "msi" }
+    pub fn MsiGetFileHashA(szFilePath ∈ String, dwOptions ∈ minwindef.DWORD) (pHash ∈ MSIFILEHASHINFO, r ∈ minwindef.UINT) where nulfree(szFilePath) && dwOptions == 0 { host expr call MsiGetFileHashA(szFilePath, dwOptions, &pHash) stdcall lib "msi" }
 }
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/msi {

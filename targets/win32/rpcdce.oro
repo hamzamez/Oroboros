@@ -1,4 +1,6 @@
 // rpcdce.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/rpcdce.tsv.
+// REMOTE CALLS, of which what a program uses alone is the UUID: UuidCreate makes one of random bits, UuidCreateSequential one after another, and UuidFromStringA reads one, of the 36 characters without braces.
+// A function answers an RPC_STATUS, 0 where it did it. UuidCreateSequential's RPC_S_UUID_LOCAL_ONLY and RPC_S_UUID_NO_ADDRESS are of one that is no more than this machine's own. A text that RPC makes is given back by RpcStringFreeA, and is an address, which a program here has no reader for: a UUID is written by its numbers.
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/rpcdce {
     use windows/basetsd
@@ -12,8 +14,8 @@ module windows/rpcdce {
     pub set RPC_IF_HANDLE = host "RPC_IF_HANDLE__*"
     pub set RPC_IF_ID = record { Uuid ∈ guiddef.GUID, VersMajor ∈ minwindef.WORD, VersMinor ∈ minwindef.WORD }
     repr RPC_IF_ID c(Uuid, VersMajor, VersMinor)
-    pub set RPC_POLICY = record { Length ∈ minwindef.UINT, EndpointFlags ∈ minwindef.DWORD, NICFlags ∈ minwindef.DWORD }
-    repr RPC_POLICY c(Length, EndpointFlags, NICFlags)
+    pub set RPC_POLICY = record { EndpointFlags ∈ minwindef.DWORD, NICFlags ∈ minwindef.DWORD }
+    repr RPC_POLICY c(Length ∈ minwindef.UINT = size, EndpointFlags, NICFlags)
     pub set RPC_SECURITY_QOS = record { Version ∈ minwindef.DWORD, Capabilities ∈ minwindef.DWORD, IdentityTracking ∈ minwindef.DWORD, ImpersonationType ∈ minwindef.DWORD }
     repr RPC_SECURITY_QOS c(Version, Capabilities, IdentityTracking, ImpersonationType)
     pub set SEC_WINNT_AUTH_IDENTITY_W = record { User ∈ basetsd.ULONG_PTR, UserLength ∈ minwindef.DWORD, Domain ∈ basetsd.ULONG_PTR, DomainLength ∈ minwindef.DWORD, Password ∈ basetsd.ULONG_PTR, PasswordLength ∈ minwindef.DWORD, Flags ∈ minwindef.DWORD }

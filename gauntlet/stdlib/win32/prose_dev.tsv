@@ -41,3 +41,6 @@ sqlucode.SQLDataSourcesA	sal	pcbDSN _Out_opt_	its page: it receives the name's l
 sqlucode.SQLDataSourcesA	sal	pcbDescription _Out_opt_	its page: it receives the description's length, without its zero
 winnls.NLSVERSIONINFO	size	dwNLSVersionInfoSize	GetNLSVersion's page, and its Ex: set it to the structure's size in bytes
 winnls.NLSVERSIONINFOEX	size	dwNLSVersionInfoSize	GetNLSVersion's page, and its Ex: set it to the structure's size in bytes
+imagehlp.SYMSRV_INDEX_INFO	size	sizeofstruct	its page: "must be set to sizeof(SYMSRV_INDEX_INFO)"
+consoleapi.CONSOLE_READCONSOLE_CONTROL	size	nLength	its page: "Set this member to sizeof(CONSOLE_READCONSOLE_CONTROL)"
+rpcdce.RPC_POLICY	size	Length	its page: "Always set the Length equal to sizeof(RPC_POLICY)"

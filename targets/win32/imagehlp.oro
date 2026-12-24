@@ -1,4 +1,7 @@
 // imagehlp.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/imagehlp.tsv.
+// EXECUTABLES, read and changed as files: their checksums, their certificates, the debugging files beside them; and the names dbghelp's symbols have.
+// MapFileAndCheckSumA answers the checksum a file says it has and the one its bytes have, CHECKSUM_SUCCESS where it read it. None of these functions may run in two threads at a time.
+// Bind, rebase, split and touch change the file they are given.
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/imagehlp {
     use windows/basetsd
@@ -31,8 +34,8 @@ module windows/imagehlp {
     repr MODLOAD_DATA c(ssize, ssig, data, size_, flags)
     pub set PSYMBOL_REGISTERED_CALLBACK64 = fn(hProcess ∈ winnt.HANDLE, ActionCode ∈ minwindef.ULONG, CallbackData ∈ basetsd.ULONG64, UserContext ∈ basetsd.ULONG64) (r ∈ minwindef.BOOL)
     repr PSYMBOL_REGISTERED_CALLBACK64 c(hProcess, ActionCode, CallbackData, UserContext) stdcall
-    pub set SYMSRV_INDEX_INFO = record { sizeofstruct ∈ minwindef.DWORD, file ∈ Array(0..255), stripped ∈ minwindef.BOOL, timestamp ∈ minwindef.DWORD, size_ ∈ minwindef.DWORD, dbgfile ∈ Array(0..255), pdbfile ∈ Array(0..255), guid ∈ guiddef.GUID, sig ∈ minwindef.DWORD, age ∈ minwindef.DWORD }
-    repr SYMSRV_INDEX_INFO c(sizeofstruct, file[261], stripped, timestamp, size_, dbgfile[261], pdbfile[261], guid, sig, age)
+    pub set SYMSRV_INDEX_INFO = record { file ∈ Array(0..255), stripped ∈ minwindef.BOOL, timestamp ∈ minwindef.DWORD, size_ ∈ minwindef.DWORD, dbgfile ∈ Array(0..255), pdbfile ∈ Array(0..255), guid ∈ guiddef.GUID, sig ∈ minwindef.DWORD, age ∈ minwindef.DWORD }
+    repr SYMSRV_INDEX_INFO c(sizeofstruct ∈ minwindef.DWORD = size, file[261], stripped, timestamp, size_, dbgfile[261], pdbfile[261], guid, sig, age)
     pub set SYM_TYPE = -2^31..2^31-1
     pub fn BindImage(ImageName ∈ String, DllPath ∈ String, SymbolPath ∈ String) (r ∈ minwindef.BOOL) where nulfree(ImageName) && nulfree(DllPath) && nulfree(SymbolPath) { host expr call BindImage stdcall lib "imagehlp" }
     pub fn BindImageEx(Flags ∈ minwindef.DWORD, ImageName ∈ String, DllPath ∈ String, SymbolPath ∈ String, StatusRoutine ∈ Option(ptr)) (r ∈ minwindef.BOOL) where nulfree(ImageName) && nulfree(DllPath) && nulfree(SymbolPath) { host expr call BindImageEx stdcall lib "imagehlp" }

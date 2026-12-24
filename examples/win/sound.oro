@@ -12,21 +12,21 @@ export fn main() {
     says("play " ++ decimal(mmeapi.waveOutGetNumDevs()))
     loop i = 0 {
         i >= mmeapi.waveOutGetNumDevs() -> ()
-        else -> { (d, r) = mmeapi.waveOutGetDevCapsA(i); says(if r == 0 { name(d.szPname) ++ waves(d.wChannels, d.dwFormats) } else { "?" }); again(i + 1) }
+        else -> { (d, r) = mmeapi.waveOutCaps(i); says(if r == 0 { name(d.szPname) ++ waves(d.wChannels, d.dwFormats) } else { "?" }); again(i + 1) }
     }
     says("record " ++ decimal(mmeapi.waveInGetNumDevs()))
     loop i = 0 {
         i >= mmeapi.waveInGetNumDevs() -> ()
-        else -> { (d, r) = mmeapi.waveInGetDevCapsA(i); says(if r == 0 { name(d.szPname) ++ waves(d.wChannels, d.dwFormats) } else { "?" }); again(i + 1) }
+        else -> { (d, r) = mmeapi.waveInCaps(i); says(if r == 0 { name(d.szPname) ++ waves(d.wChannels, d.dwFormats) } else { "?" }); again(i + 1) }
     }
     says("midi out " ++ decimal(mmeapi.midiOutGetNumDevs()))
     loop i = 0 {
         i >= mmeapi.midiOutGetNumDevs() -> ()
-        else -> { (d, r) = mmeapi.midiOutGetDevCapsA(i); says(if r == 0 { name(d.szPname) ++ " voices " ++ decimal(d.wVoices) } else { "?" }); again(i + 1) }
+        else -> { (d, r) = mmeapi.midiOutCaps(i); says(if r == 0 { name(d.szPname) ++ " voices " ++ decimal(d.wVoices) } else { "?" }); again(i + 1) }
     }
     says("midi in " ++ decimal(mmeapi.midiInGetNumDevs()))
     loop i = 0 {
         i >= mmeapi.midiInGetNumDevs() -> ()
-        else -> { (d, r) = mmeapi.midiInGetDevCapsA(i); says(if r == 0 { name(d.szPname) } else { "?" }); again(i + 1) }
+        else -> { (d, r) = mmeapi.midiInCaps(i); says(if r == 0 { name(d.szPname) } else { "?" }); again(i + 1) }
     }
 }

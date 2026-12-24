@@ -1,6 +1,6 @@
 // mmeapi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/mmeapi.tsv.
 // SOUND BY ITS DEVICES. A machine has so many that play waves, that record them, that take or give MIDI, so many mixers and auxiliaries; each kind is counted by a function, numbered from 0, and asked what it is without being opened.
-// What a device is, its name and what it takes, is a record the function fills, whose size it is told: the size is written here, so that a program cannot say more of the record than there is. A function answers MMSYSERR_NOERROR, 0, where it did it.
+// What a device is, its name and what it takes, is a record the function fills, whose size it is told: waveOutCaps and its kin are waveOutGetDevCapsA and its kin with the size said, so that a program cannot say more of the record than there is. A function answers MMSYSERR_NOERROR, 0, where it did it.
 // Opened, a device is a handle of its kind, closed by that kind's own function.
 // A buffer given to a device is the device's until it has said it is done, after the call has answered: waveOutWrite, waveInAddBuffer, midiInAddBuffer, midiOutLongMsg and midiStreamOut and those that prepare one for them,
 // would keep what a program goes on using, so they are left out.
@@ -22,18 +22,18 @@ module windows/mmeapi {
     pub set MIXERCAPSA = record { wMid ∈ minwindef.WORD, wPid ∈ minwindef.WORD, vDriverVersion ∈ minwindef.UINT, szPname ∈ Array(0..255), fdwSupport ∈ minwindef.DWORD, cDestinations ∈ minwindef.DWORD }
     repr MIXERCAPSA c(wMid, wPid, vDriverVersion, szPname[32], fdwSupport, cDestinations) pack(1)
 
-    pub fn waveOutGetDevCapsA(uDeviceID ∈ basetsd.UINT_PTR) (WAVEOUTCAPSA, mmsyscom.MMRESULT) { plays(uDeviceID, 52) }
-    fn plays(uDeviceID ∈ basetsd.UINT_PTR, cb ∈ minwindef.UINT) (pwoc ∈ WAVEOUTCAPSA, r ∈ mmsyscom.MMRESULT) where cb == 52 { host expr call waveOutGetDevCapsA(uDeviceID, &pwoc, cb) stdcall lib "winmm" }
-    pub fn waveInGetDevCapsA(uDeviceID ∈ basetsd.UINT_PTR) (WAVEINCAPSA, mmsyscom.MMRESULT) { records(uDeviceID, 48) }
-    fn records(uDeviceID ∈ basetsd.UINT_PTR, cb ∈ minwindef.UINT) (pwic ∈ WAVEINCAPSA, r ∈ mmsyscom.MMRESULT) where cb == 48 { host expr call waveInGetDevCapsA(uDeviceID, &pwic, cb) stdcall lib "winmm" }
-    pub fn midiOutGetDevCapsA(uDeviceID ∈ basetsd.UINT_PTR) (MIDIOUTCAPSA, mmsyscom.MMRESULT) { midiPlays(uDeviceID, 52) }
-    fn midiPlays(uDeviceID ∈ basetsd.UINT_PTR, cb ∈ minwindef.UINT) (pmoc ∈ MIDIOUTCAPSA, r ∈ mmsyscom.MMRESULT) where cb == 52 { host expr call midiOutGetDevCapsA(uDeviceID, &pmoc, cb) stdcall lib "winmm" }
-    pub fn midiInGetDevCapsA(uDeviceID ∈ basetsd.UINT_PTR) (MIDIINCAPSA, mmsyscom.MMRESULT) { midiRecords(uDeviceID, 44) }
-    fn midiRecords(uDeviceID ∈ basetsd.UINT_PTR, cb ∈ minwindef.UINT) (pmic ∈ MIDIINCAPSA, r ∈ mmsyscom.MMRESULT) where cb == 44 { host expr call midiInGetDevCapsA(uDeviceID, &pmic, cb) stdcall lib "winmm" }
-    pub fn auxGetDevCapsA(uDeviceID ∈ basetsd.UINT_PTR) (AUXCAPSA, mmsyscom.MMRESULT) { auxiliary(uDeviceID, 48) }
-    fn auxiliary(uDeviceID ∈ basetsd.UINT_PTR, cb ∈ minwindef.UINT) (pac ∈ AUXCAPSA, r ∈ mmsyscom.MMRESULT) where cb == 48 { host expr call auxGetDevCapsA(uDeviceID, &pac, cb) stdcall lib "winmm" }
-    pub fn mixerGetDevCapsA(uMxId ∈ basetsd.UINT_PTR) (MIXERCAPSA, mmsyscom.MMRESULT) { mixes(uMxId, 48) }
-    fn mixes(uMxId ∈ basetsd.UINT_PTR, cb ∈ minwindef.UINT) (pmxcaps ∈ MIXERCAPSA, r ∈ mmsyscom.MMRESULT) where cb == 48 { host expr call mixerGetDevCapsA(uMxId, &pmxcaps, cb) stdcall lib "winmm" }
+    pub fn waveOutCaps(uDeviceID ∈ basetsd.UINT_PTR) (WAVEOUTCAPSA, mmsyscom.MMRESULT) { waveOutGetDevCapsA(uDeviceID, 52) }
+    fn waveOutGetDevCapsA(uDeviceID ∈ basetsd.UINT_PTR, cb ∈ minwindef.UINT) (pwoc ∈ WAVEOUTCAPSA, r ∈ mmsyscom.MMRESULT) where cb == 52 { host expr call waveOutGetDevCapsA(uDeviceID, &pwoc, cb) stdcall lib "winmm" }
+    pub fn waveInCaps(uDeviceID ∈ basetsd.UINT_PTR) (WAVEINCAPSA, mmsyscom.MMRESULT) { waveInGetDevCapsA(uDeviceID, 48) }
+    fn waveInGetDevCapsA(uDeviceID ∈ basetsd.UINT_PTR, cb ∈ minwindef.UINT) (pwic ∈ WAVEINCAPSA, r ∈ mmsyscom.MMRESULT) where cb == 48 { host expr call waveInGetDevCapsA(uDeviceID, &pwic, cb) stdcall lib "winmm" }
+    pub fn midiOutCaps(uDeviceID ∈ basetsd.UINT_PTR) (MIDIOUTCAPSA, mmsyscom.MMRESULT) { midiOutGetDevCapsA(uDeviceID, 52) }
+    fn midiOutGetDevCapsA(uDeviceID ∈ basetsd.UINT_PTR, cb ∈ minwindef.UINT) (pmoc ∈ MIDIOUTCAPSA, r ∈ mmsyscom.MMRESULT) where cb == 52 { host expr call midiOutGetDevCapsA(uDeviceID, &pmoc, cb) stdcall lib "winmm" }
+    pub fn midiInCaps(uDeviceID ∈ basetsd.UINT_PTR) (MIDIINCAPSA, mmsyscom.MMRESULT) { midiInGetDevCapsA(uDeviceID, 44) }
+    fn midiInGetDevCapsA(uDeviceID ∈ basetsd.UINT_PTR, cb ∈ minwindef.UINT) (pmic ∈ MIDIINCAPSA, r ∈ mmsyscom.MMRESULT) where cb == 44 { host expr call midiInGetDevCapsA(uDeviceID, &pmic, cb) stdcall lib "winmm" }
+    pub fn auxCaps(uDeviceID ∈ basetsd.UINT_PTR) (AUXCAPSA, mmsyscom.MMRESULT) { auxGetDevCapsA(uDeviceID, 48) }
+    fn auxGetDevCapsA(uDeviceID ∈ basetsd.UINT_PTR, cb ∈ minwindef.UINT) (pac ∈ AUXCAPSA, r ∈ mmsyscom.MMRESULT) where cb == 48 { host expr call auxGetDevCapsA(uDeviceID, &pac, cb) stdcall lib "winmm" }
+    pub fn mixerCaps(uMxId ∈ basetsd.UINT_PTR) (MIXERCAPSA, mmsyscom.MMRESULT) { mixerGetDevCapsA(uMxId, 48) }
+    fn mixerGetDevCapsA(uMxId ∈ basetsd.UINT_PTR, cb ∈ minwindef.UINT) (pmxcaps ∈ MIXERCAPSA, r ∈ mmsyscom.MMRESULT) where cb == 48 { host expr call mixerGetDevCapsA(uMxId, &pmxcaps, cb) stdcall lib "winmm" }
 
 }
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it

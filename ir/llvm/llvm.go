@@ -560,6 +560,9 @@ func (p *printer) slot(v ir.V) string {
 // load reads each joined value from its slot, where control arrives.
 func (p *printer) load(vs []ir.V) {
 	for _, v := range vs {
+		if !p.pl.Read(v) && !PlantUnreadResultStored {
+			continue
+		}
 		p.line("%%v%d = load %s, ptr %s", v, p.ty(v), p.slot(v))
 	}
 }
@@ -751,7 +754,17 @@ func (p *printer) ret(args []ir.V) {
 type target struct {
 	slots []ir.V
 	label string
+	ends  bool // it is an operation's results, not a loop's next turn
 }
+
+// unread is a result of a choice or a loop that no code reads: what an arm would give it is read by nothing either (plan's CountUses), so it was not printed and is not stored.
+// `m[k] == 'none` asks a map's tag, and its payload was stored where nothing had made it.
+func (t *target) unread(p *printer, i int) bool {
+	return t.ends && !p.pl.Read(t.slots[i]) && !PlantUnreadResultStored
+}
+
+// PlantUnreadResultStored stores it (TestAResultNobodyReadsIsNotStored).
+var PlantUnreadResultStored bool
 
 // exits is what a region's terminators mean where it stands. A tabulate's
 // body yields an element: stored at its index, then on to the next.
@@ -772,6 +785,9 @@ func (p *printer) send(t *target, args []ir.V) {
 		return
 	}
 	for i, a := range args {
+		if t.unread(p, i) {
+			continue
+		}
 		ty := p.ty(t.slots[i])
 		p.line("store %s %s, ptr %s", ty, p.asTo(a, ty, t.slots[i]), p.slot(t.slots[i]))
 	}
@@ -925,7 +941,7 @@ func (p *printer) stmt(s *ir.Stmt, x exits) {
 	case ir.OIf:
 		th, el, join := p.fresh("then"), p.fresh("else"), p.fresh("join")
 		p.line("br i1 %s, label %%%s, label %%%s", p.val(s.Args[0]), th, el)
-		y := &target{slots: s.Res, label: join}
+		y := &target{slots: s.Res, label: join, ends: true}
 		p.label(th)
 		p.region(s.Sub[0], inner(x, y))
 		p.label(el)
@@ -946,7 +962,7 @@ func (p *printer) stmt(s *ir.Stmt, x exits) {
 		p.line("br label %%%s", head)
 		p.label(head)
 		p.load(body.Params)
-		p.region(body, exits{brk: &target{slots: s.Res, label: exit}, cont: &target{slots: body.Params, label: head}})
+		p.region(body, exits{brk: &target{slots: s.Res, label: exit, ends: true}, cont: &target{slots: body.Params, label: head}})
 		p.label(exit)
 		p.load(s.Res)
 	case ir.ONew:

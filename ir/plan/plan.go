@@ -326,6 +326,7 @@ func (p *Plan) CountUses() {
 					continue
 				}
 				use(s.Args)
+				use(s.Store) // the address its table is made at (ADR 0092)
 				for _, sub := range s.Sub {
 					switch s.Op {
 					case ir.OLoop:

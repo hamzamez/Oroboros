@@ -11,6 +11,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strings"
 	"testing"
@@ -281,6 +282,10 @@ func goDoc(name string) (string, error) {
 	if strings.HasPrefix(name, "src/") {
 		b, err := os.ReadFile(filepath.Join(build.Default.GOROOT, filepath.FromSlash(name)))
 		return strings.Join(strings.Fields(string(b)), " "), err
+	}
+	if strings.HasPrefix(name, "doc/") { // the language's own specification, its marks taken off
+		b, err := os.ReadFile(filepath.Join(build.Default.GOROOT, filepath.FromSlash(name)))
+		return strings.Join(strings.Fields(regexp.MustCompile(`<[^>]*>`).ReplaceAllString(string(b), "")), " "), err
 	}
 	out, err := exec.Command("go", "doc", name).Output()
 	if err != nil {

@@ -2,6 +2,10 @@
 # Checked both ways by TestEverySharedTypeIsItsHostsSentence: every type declared so has a row, every row names one, and its sentence is in `go doc` of the third column.
 # Columns, tab-separated: the set, the sentence, where. A method the sentence sets aside says `where self ↦ _ ensure self' ↦ _`: it needs the object alone.
 go.bytestring	Values of string type are immutable.	builtin.string
+go.Chan	A single channel may be used in send statements, receive operations, and calls to the built-in functions cap and len by any number of goroutines without further synchronization.	doc/go_spec.html
+go.RecvChan	A single channel may be used in send statements, receive operations, and calls to the built-in functions cap and len by any number of goroutines without further synchronization.	doc/go_spec.html
+go.SendChan	A single channel may be used in send statements, receive operations, and calls to the built-in functions cap and len by any number of goroutines without further synchronization.	doc/go_spec.html
+go.Empty	A struct or array type has size zero if it contains no fields	doc/go_spec.html
 go.float64	float64 is the set of all IEEE 754 64-bit floating-point numbers.	builtin.float64
 go/context.CancelCauseFunc	A CancelCauseFunc behaves like a CancelFunc but additionally sets the cancellation cause.	context.CancelCauseFunc
 go/context.CancelFunc	A CancelFunc may be called by multiple goroutines simultaneously.	context.CancelFunc

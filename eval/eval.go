@@ -2184,6 +2184,9 @@ func (e *ev) apply(f Val, as []Val) Val {
 	}
 	// A STRING IS TEXT, NO TABLE (state.md §3, the book's finding 1): its indexing, as its length, is not in the language
 	if len(as) == 1 && e.sortOf(f) == "string" && !PlantStringIndexed {
+		if k, ok := as[0].(clo); ok && eliminator(k) { // nor a variant: an `Option` it was given for
+			e.noVariant(f)
+		}
 		e.refuse("an index is a table's, and a String is text, the free monoid over Unicode scalars, not a table: its length and its indexing are not in the language: utf8_encode gives its bytes (docs/spec/strings.md)")
 	}
 	if v, ok := e.ran(f, as); ok {
@@ -2324,8 +2327,7 @@ func (e *ev) apply(f Val, as []Val) Val {
 		if len(as) == 1 {
 			// a `case` on what is no variant: a host's value, a table (emit/check.go's caseOnNoVariant, ADR 0040, 0146)
 			if k, ok := as[0].(clo); ok && eliminator(k) && !PlantCaseShapeUnsaid {
-				e.refuse("a `case` reads a variant's tag and its payload, and %s is %s, which is no variant: a value of `Option(T)` "+
-					"is 'some(x) or 'none, written as such (ADR 0040, 0146)", e.showVal(f), e.hostSetOfVal(f))
+				e.noVariant(f)
 			}
 			return e.index(f, as[0])
 		}
@@ -2913,6 +2915,12 @@ func (e *ev) functionStatement(t App, as []Val) {
 			}
 		}
 	}
+}
+
+// noVariant refuses a value that is taken apart as one.
+func (e *ev) noVariant(f Val) {
+	e.refuse("a `case` reads a variant's tag and its payload, and %s is %s, which is no variant: a value of `Option(T)` "+
+		"is 'some(x) or 'none, written as such (ADR 0040, 0146)", e.showVal(f), e.hostSetOfVal(f))
 }
 
 // variantTuple is whether a tuple is a variant's value.

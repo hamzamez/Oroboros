@@ -159,7 +159,7 @@ Nearly, and not as §2 has it. In principle nothing is lost beside Erlang or Go:
 - *Waiting to send or to receive, whichever is first*, Go's `select` with both. No model of asynchronous sends has it (Palamidessi, 2003). `offer` and a `receive` are what is written.
 - *Killing a process at any moment*, and *a process on another machine* (§6, concurrency-research §8).
 
-**Open: a table in a message on windows.** On Go the collector frees what two processes read. On windows a table is released at its owner's death (ADR 0096), and a message has two. By liveness: where the sender reads it no more it is moved, for nothing; else it is copied, or counted, as Pony's collector does. Moved and copied first, the copies reported; a count when a program is slow by one. Between processes of one scheduler (§6) a count needs no atomic operation, so it is cheaper there than Pony's. Not measured.
+**Decided: a table in a message on windows is moved where it is sent once, and counted where it is sent again** (hamza, 2026-12-24, [ownership-research](ownership-research.md)); not built. On Go the collector frees what two processes read. On windows a table is released at its owner's death (ADR 0096), and a message has two. By liveness: where the sender reads it no more it is moved, for nothing; else it is copied, or counted, as Pony's collector does. Moved and copied first, the copies reported; a count when a program is slow by one. Between processes of one scheduler (§6) a count needs no atomic operation, so it is cheaper there than Pony's. Not measured.
 
 ## 11. Sources of §9 and §10
 

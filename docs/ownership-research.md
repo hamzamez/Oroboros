@@ -167,7 +167,7 @@ The frame rule stays and says what it always did: what is *not* reached is untou
 
 A place whose message has no table holds null, and giving null back does nothing, so no tag is asked. `abandon` is a jump in the lowered function: what is owned there is known while compiling, and ends on that edge as on any other. No stack is unwound.
 
-**A message with two readers.** `send(a, 'job(t)); send(b, 'job(t))` is contraction and nothing else: the last send takes t, and each before it copies. A constant's text, which is □, is copied too, or a receiver would end what is nobody's.
+**A message with two readers.** `send(a, 'job(t)); send(b, 'job(t))` is contraction and nothing else: the last send gives the share it has, and each before it splits one off, a count beside the table. A constant's text, which is □, is given with no count, and a receiver ends nothing of it.
 
 **A counted object of the host's** is the same with tokens: n references are n tokens, `AddRef` : {tok} → {tok ∗ tok}, `Release` : {tok} → {emp} (Bornat, Calcagno, O'Hearn and Parkinson 2005). One token is one resource of this table, with one owner. [com-research](com-research.md) rests on that.
 
@@ -210,23 +210,30 @@ Steps 2, 3 and 4 owe a quiet machine their times: π's digits on Go for 2, the p
 - *It buys no speed.* It buys memory in programs of processes, and that the next operation is said once.
 - *Counts everywhere*, as Koka and Lean have: every table would carry a word, and most of ours have one owner, known while compiling.
 
-## For hamza
+## What was decided
 
-1. **A table sent to two processes: copied, or counted?**
+1. **A table sent to two processes is counted** (hamza, 2026-12-24; this document had recommended a copy). A `var` never crosses, so what does is frozen, and its readers share it: that is the meaning, and on Go and the browser it is what is done. The question is who ends it on windows. A count says how many have it, the last ends it, and nothing is copied:
 
    ```oro
    send(a, 'job(t)); send(b, 'job(t))
    ```
 
-   Copied: the first send copies, the second gives t away. Counted: a word in the message says two have it, and the last ends it; nothing is copied, and the word needs no lock, the processes being on one thread. **Recommended: moved and copied**, the copy named by `oro check -v`, and a count when a program is slow by one. [messages-research](messages-research.md) §10 leaned to it, and a count later changes no program.
+   In §4's words, a frozen table is divisible into shares, and a read needs one (Bornat, Calcagno, O'Hearn and Parkinson 2005): each `send` but the last splits one off, a death gives one back, and the table ends where all are together. So step 4 is contraction by a share, and no copy. A table that is sent once is moved, and its count is never written.
 
-2. **A table that a host may keep is never given back. Is the program told?**
+2. **A table given to a function of the host's is a share given**, and three headers say what becomes of it:
 
-   ```oro
-   SetSomething(h, t)      // its declaration does not say `ensure t' ↦ _`
-   ```
+   | the function | its triple | when the table ends |
+   |---|---|---|
+   | lends | {t ↦ _} f {t ↦ _} | after the call |
+   | keeps | {t ↦ _} f {emp} | never: a share is out for good |
+   | keeps until g | {t ↦ _} f {T}, {T} g {t ↦ _} | after g |
 
-   In a loop it is a leak nobody sees, at 1,915 of Win32's declarations. Surely most of those hosts keep nothing, but nobody has read them for it. **Recommended: `oro check -v` says it**, *t is never given back: SetSomething may keep it*, and compiling says nothing, the program being correct.
+   A declaration that says nothing has the weakest of them, *keeps*, so never freeing is the one sound choice and no choice of ours. To lose a share is allowed, the logic being affine in memory, where a host's object that must be given up is linear and to lose it is refused.
+   The third row is not built, and is the memory lent until a later call of [pointers-research](pointers-research.md): `waveOutWrite(w, sound)` reads the sound until `waveOutUnprepareHeader`. It is the same rule, and joins the steps after 4; its spelling is to be designed.
+
+## For hamza
+
+A table that a host may keep is never given back. Is the program told? In a loop it is a leak nobody sees, at 1,915 of Win32's declarations. Surely most of those hosts keep nothing, but nobody has read them for it. **Recommended: `oro check -v` says it**, *t is never given back: SetSomething may keep it*, and compiling says nothing, the program being correct.
 
 ## References
 

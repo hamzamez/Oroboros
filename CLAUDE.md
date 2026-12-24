@@ -158,7 +158,7 @@ hits a wall that needs language work, stop, research it, design it.
   [keystride](gauntlet/results/keystride-2026-12-08.md), G5 since [f64text](gauntlet/results/f64text-2026-12-23.md). The files its harnesses call are listed in `gauntlet/regen.txt`, written by `bash gauntlet/regen.sh` and compared by the check.
 - **Provability**, once a definition: **11,691 of 11,693** integer operations proven inside their target's word, the two left a host map's count; **2,696 of 2,777** loops proven to end. Pinned by the check; the loops left, by
   program, are in [percount](gauntlet/results/percount-2026-12-08.md) and the results since.
-- **Host APIs**, declarable and usable: Go 88.2% / 61.0%, the JVM 81.6% / 61.0%, Win32 91.2% / 42.8%. Declared by hand and checked against the host: 9,297 of the 9,433 names of 170 Go packages
+- **Host APIs**, declarable and usable: Go 88.2% / 61.0%, the JVM 81.6% / 61.0%, Win32 91.2% / 43.3%. Declared by hand and checked against the host: 9,297 of the 9,433 names of 170 Go packages
   (`go run gauntlet/stdlib/coverage.go`, the golib results), of Win32's 131, and 5,821 drafted from the SDK's headers.
 - **What searches for faults**, in each check: random programs against their meaning (`cmd/gen/random_test.go`), random guards, bit terms and loops over integers of any size (`cmd/build`), random programs of host calls, none to reach the verifier (`cmd/gen/reach_test.go`, `ORO_REACH`), and random claims that are false,
   which must be refused (`cmd/gen/randomclaim_test.go`; `ORO_CLAIMS=20000` for a long run); proven claims changed, and what is still accepted run (`ir/changed_test.go`, `ORO_CHANGED`); and programs run, each value and each proof's premise asked of the run (`ir/factrun_test.go`, `ORO_FACTS=1000`).

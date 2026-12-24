@@ -635,12 +635,20 @@ var undirected = map[string]string{"GetOpenFileNameA": "LPOPENFILENAMEA", "GetSa
 
 // readByAPerson are functions a person declared off their pages, which say what the prototype's annotations do not: the survey reads those alone, and calls none it cannot.
 var readByAPerson = map[string]string{
-	"GetMonitorInfoA":   "either of two structs, by the size written in the first field, and the target declares the longer",
-	"LCMapStringA":      "its length is of a second call that asks for it, `_Inexpressible_`",
-	"SCardListReadersA": "its list allocated by the function or given to it, by the count's value before the call",
-	"PathAddBackslashA": "it answers an address inside the text it is given, a kind of its own here",
-	"StrCatBuffA":       "it answers the text it is given, a kind of its own here",
-	"StrNCatA":          "it answers the text it is given, a kind of its own here",
+	"GetMonitorInfoA":     "either of two structs, by the size written in the first field, and the target declares the longer",
+	"LCMapStringA":        "its length is of a second call that asks for it, `_Inexpressible_`",
+	"SCardListReadersA":   "its list allocated by the function or given to it, by the count's value before the call",
+	"PathAddBackslashA":   "it answers an address inside the text it is given, a kind of its own here",
+	"StrCatBuffA":         "it answers the text it is given, a kind of its own here",
+	"StrNCatA":            "it answers the text it is given, a kind of its own here",
+	"DrawTextA":           "its text read, or written where a flag asks, which its annotation says by a condition",
+	"DrawTextExA":         "its text read, or written where a flag asks, which its annotation says by a condition",
+	"GetDIBits":           "its header a BITMAPINFO that the annotation reads as a BITMAPINFOHEADER",
+	"SetDIBitsToDevice":   "its header a BITMAPINFO, a struct whose last field is as long as another says",
+	"StretchDIBits":       "its header a BITMAPINFO, a struct whose last field is as long as another says",
+	"ReadConsoleOutputA":  "a table of cells whose count is a product of two fields of a struct given by value",
+	"WriteConsoleOutputA": "a table of cells whose count is a product of two fields of a struct given by value",
+	"PrivilegeCheck":      "a struct whose last field is as long as another says, taken here as its bytes",
 }
 
 func TestTheSurveysModelCallsWhatTheTargetDeclares(t *testing.T) {

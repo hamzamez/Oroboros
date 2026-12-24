@@ -1347,3 +1347,57 @@ func bufferOrigins(f *ir.Func, defs map[ir.V]*ir.Stmt) func(ir.V) *ir.Stmt {
 	}
 	return func(x ir.V) *ir.Stmt { return origin(x, 0) }
 }
+
+// Words are the table literals a variadic call's list reads and
+// nothing else does (spec/variadic.md §4). Go's spec builds a variadic call's
+// slice from its arguments, and ECMA-262 spreads an array into them, so `f(a, b)` and `f([]T{a, b}...)` pass one value,
+// and such a table is printed as the host's own call, at the call: the literal is
+// pure and its elements are defined before it, so moving it to its one reader
+// moves no effect. But an element written in the literal (inline) moves with it,
+// so then the two stand in one region with no effect between (printermoves-2026-12-20).
+func (p *Plan) Words(tg *emit.Target, inline map[ir.V]bool, static bool) map[ir.V]*ir.Stmt {
+	type lit struct {
+		s *ir.Stmt
+		r *ir.Region
+		i int
+	}
+	lits := map[ir.V]lit{}
+	p.F.Walk(func(r *ir.Region) {
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			if _, constant := ir.GlobalInts(s); s.Op == ir.OArray || constant && static {
+				lits[s.Res[0]] = lit{s, r, i}
+			}
+		}
+	})
+	out := map[ir.V]*ir.Stmt{}
+	p.F.Walk(func(r *ir.Region) {
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			if s.Op != ir.OCall || !tg.Prims.At(s.Name).Variadic || len(s.Args) == 0 {
+				continue
+			}
+			w := s.Args[len(s.Args)-1]
+			if l := lits[w]; l.s != nil && p.Uses[p.Res(w)] == 1 && (l.r == r && p.Still(r, l.i, i) || !slices.ContainsFunc(l.s.Args, func(a ir.V) bool { return inline[p.Res(a)] })) {
+				out[w] = l.s
+			}
+		}
+	})
+	return out
+}
+
+// Listed is a list call's text with its elements written in the spread's place, `f(x, a, b)` for `f(x, []T{a, b}...)` and for `f(x, ...[a, b])`, and what fills it.
+func Listed(q emit.Prim, form string, before, elems []string) (string, []string) {
+	hole := q.ListHole()
+	spread := hole + "..."
+	if !strings.Contains(form, spread) {
+		spread = "..." + hole
+	}
+	switch {
+	case len(elems) > 0:
+		return strings.Replace(form, spread, hole, 1), append(before, strings.Join(elems, ", "))
+	case strings.Contains(form, ", "+spread):
+		return strings.Replace(form, ", "+spread, "", 1), before
+	}
+	return strings.Replace(form, spread, "", 1), before
+}

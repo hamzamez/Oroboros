@@ -27,7 +27,6 @@ import (
 	"math"
 	"math/big"
 	"regexp"
-	"slices"
 	"strconv"
 	"strings"
 
@@ -55,7 +54,7 @@ func Func(tg *emit.Target, f *ir.Func) (string, error) {
 	})
 	p.folded = p.fold()
 	p.inline, p.pending = p.readOnce(), map[ir.V]string{}
-	p.words = variadicWords(tg, f, p.pl, p.inline)
+	p.words = p.pl.Words(tg, p.inline, !PlantStaticWord)
 	// THE DOUBLE WORD IS ITS THEORY'S KERNEL HERE (double.go): anything else of E is ir.ExpandDouble's, never printed
 	if err := p.kernel(); err != nil {
 		return "", fmt.Errorf("%s: %w", f.Name, err)
@@ -179,44 +178,6 @@ type printer struct {
 	// folded are the closed values computed exactly, each printed as its literal (fold)
 	folded map[ir.V]*big.Int
 	defs   map[ir.V]*ir.Stmt // each value's statement
-}
-
-// variadicWords are the table literals a variadic call's list reads and
-// nothing else does (spec/variadic.md §4). Go's spec builds a variadic call's
-// slice from its arguments, so `f(a, b)` and `f([]T{a, b}...)` pass one value,
-// and such a table is printed as Go's own call, at the call: the literal is
-// pure and its elements are defined before it, so moving it to its one reader
-// moves no effect. But an element written in the literal (inline) moves with it,
-// so then the two stand in one region with no effect between (printermoves-2026-12-20).
-func variadicWords(tg *emit.Target, f *ir.Func, pl *plan.Plan, inline map[ir.V]bool) map[ir.V]*ir.Stmt {
-	type lit struct {
-		s *ir.Stmt
-		r *ir.Region
-		i int
-	}
-	lits := map[ir.V]lit{}
-	f.Walk(func(r *ir.Region) {
-		for i := range r.Stmts {
-			s := &r.Stmts[i]
-			if _, static := ir.GlobalInts(s); s.Op == ir.OArray || static && !PlantStaticWord {
-				lits[s.Res[0]] = lit{s, r, i}
-			}
-		}
-	})
-	out := map[ir.V]*ir.Stmt{}
-	f.Walk(func(r *ir.Region) {
-		for i := range r.Stmts {
-			s := &r.Stmts[i]
-			if s.Op != ir.OCall || !tg.Prims.At(s.Name).Variadic || len(s.Args) == 0 {
-				continue
-			}
-			w := s.Args[len(s.Args)-1]
-			if l := lits[w]; l.s != nil && pl.Uses[pl.Res(w)] == 1 && (l.r == r && pl.Still(r, l.i, i) || !slices.ContainsFunc(l.s.Args, func(a ir.V) bool { return inline[pl.Res(a)] })) {
-				out[w] = l.s
-			}
-		}
-	})
-	return out
 }
 
 // ---------------------------------------------------------------- types
@@ -1013,7 +974,7 @@ func (p *printer) stmt(s *ir.Stmt) {
 		// because a literal's length was not known to the refiner, which
 		// refused the program first (sumrep-2026-10-06).
 		if p.words[s.Res[0]] != nil {
-			return // printed as the variadic call's arguments (variadicWords)
+			return // printed as the variadic call's arguments (plan.Words)
 		}
 		p.define(s.Res[0], fmt.Sprintf("%s{%s}", p.typeOf(s.Res[0]), strings.Join(p.elements(s), ", ")))
 	case ir.OMap:
@@ -1129,20 +1090,11 @@ func (p *printer) call(s *ir.Stmt) {
 	p.importsOf(q)
 	written := p.form(q)
 	expr := emit.Fill(written, p.callRefs(s.Args)...)
-	// GO'S OWN VARIADIC CALL for a list written at the call (variadicWords):
+	// GO'S OWN VARIADIC CALL for a list written at the call (plan.Words):
 	// the elements in the spread's place, `f(x, a, b)` for `f(x, []T{a, b}...)`.
 	if q.Variadic && len(s.Args) > 0 && p.words[s.Args[len(s.Args)-1]] != nil {
 		lit := p.words[s.Args[len(s.Args)-1]]
-		refs := p.refs(s.Args[:len(s.Args)-1])
-		form, hole := written, q.ListHole()
-		if elems := p.elements(lit); len(elems) > 0 {
-			form = strings.Replace(form, hole+"...", hole, 1)
-			refs = append(refs, strings.Join(elems, ", "))
-		} else if strings.Contains(form, ", "+hole+"...") {
-			form = strings.Replace(form, ", "+hole+"...", "", 1)
-		} else {
-			form = strings.Replace(form, hole+"...", "", 1)
-		}
+		form, refs := plan.Listed(q, written, p.refs(s.Args[:len(s.Args)-1]), p.elements(lit))
 		expr = emit.Fill(form, refs...)
 	}
 	switch {

@@ -89,15 +89,16 @@ module js/Number {
 }
 
 // WHATWG Console (console.idl), in the browser and Node alike, checked against WebIDL and TypeScript's by
-// TestTheBrowsersDeclarationsAreItsInterfaces: `log(any... data)` a variadic, `log` and `log2` its members at one and two
-// arguments; `time(optional DOMString label)` given its label. Each returns `undefined`, the unit.
+// TestTheBrowsersDeclarationsAreItsInterfaces: `log(any... data)` a list, given as many as
+// a program writes; `time(optional DOMString label)`, its label left out or given. Each returns `undefined`, the unit.
 module js/console {
-    pub fn log(a ∈ Any) () ensure a' == a { host stmt "console.log(${a})" }
-    pub fn log2(a ∈ Any, b ∈ Any) () ensure a' == a && b' == b { host stmt "console.log(${a}, ${b})" }
-    pub fn error(a ∈ Any) () ensure a' == a { host stmt "console.error(${a})" }
-    pub fn warn(a ∈ Any) () ensure a' == a { host stmt "console.warn(${a})" }
-    pub fn time(a ∈ String) () { host stmt "console.time(${a})" }
-    pub fn timeEnd(a ∈ String) () { host stmt "console.timeEnd(${a})" }
+    pub fn log(data ∈ Array(Any)) () variadic ensure data' == data { host stmt "console.log(...${data})" }
+    pub fn error(data ∈ Array(Any)) () variadic ensure data' == data { host stmt "console.error(...${data})" }
+    pub fn warn(data ∈ Array(Any)) () variadic ensure data' == data { host stmt "console.warn(...${data})" }
+    pub fn info(data ∈ Array(Any)) () variadic ensure data' == data { host stmt "console.info(...${data})" }
+    pub fn debug(data ∈ Array(Any)) () variadic ensure data' == data { host stmt "console.debug(...${data})" }
+    pub fn time(label ∈ String optional) () { host stmt "console.time(${label})" }
+    pub fn timeEnd(label ∈ String optional) () { host stmt "console.timeEnd(${label})" }
 }
 
 // ECMA-262 §21.4. The milliseconds since 1970 began, whole, by a clock that may be set back: time what

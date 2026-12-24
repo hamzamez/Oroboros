@@ -50,6 +50,9 @@ func Func(tg *emit.Target, f *ir.Func) (string, error) {
 	p.folded = p.fold()
 	p.sized = p.sizes()
 	p.inline = p.pl.Inlinable()
+	if !PlantListSpread {
+		p.words = p.pl.Words(tg, p.inline, false)
+	}
 	out, err := p.function()
 	if err != nil {
 		return "", fmt.Errorf("%s: %w", f.Name, err)
@@ -71,10 +74,11 @@ type printer struct {
 	spare   map[*ir.Stmt]string
 	tailOp  *ir.Stmt // the loop whose exits return: the function's tail
 
-	inline  map[ir.V]bool   // values written at their use (ir/plan Inlinable)
-	pending map[ir.V]string // their expressions, until the use reads them
-	own     map[ir.V]bool   // references no host receives (ir.OwnReferences)
-	held    map[ir.V]string // a kept λ's captured variables, each held where it was made
+	words   map[ir.V]*ir.Stmt // a table written only as a list a call spreads (plan.Words)
+	inline  map[ir.V]bool     // values written at their use (ir/plan Inlinable)
+	pending map[ir.V]string   // their expressions, until the use reads them
+	own     map[ir.V]bool     // references no host receives (ir.OwnReferences)
+	held    map[ir.V]string   // a kept λ's captured variables, each held where it was made
 
 	defs   map[ir.V]*ir.Stmt // each value's statement
 	folded map[ir.V]*big.Int // the closed values, each written as its literal (laws.go)
@@ -440,6 +444,9 @@ func (p *printer) stmt(s *ir.Stmt) {
 	case ir.OLen:
 		p.define(s.Res[0], p.Len(s.Args[0], p.ref(s.Args[0])))
 	case ir.OArray:
+		if p.words[s.Res[0]] != nil {
+			return // written as the call's arguments
+		}
 		if ta := p.typed(s.Res[0]); ta != "" {
 			p.define(s.Res[0], ta+".of("+strings.Join(p.refs(s.Args), ", ")+")")
 			return
@@ -636,6 +643,9 @@ func (p *printer) stmt(s *ir.Stmt) {
 	}
 }
 
+// PlantListSpread writes a list given at a call as a table and spreads it, `console.log(...[a, b])`, as before (TestAListIsTheCallsArguments).
+var PlantListSpread bool
+
 func (p *printer) call(s *ir.Stmt) {
 	// a lending variant is its host's own call (plan.HostCall)
 	if h := plan.HostCall(p.tg, s); h.Name != s.Name {
@@ -652,6 +662,9 @@ func (p *printer) call(s *ir.Stmt) {
 		p.tg.Printed().JSImports[q.Import] = true
 	}
 	args := p.refs(s.Args)
+	if n := len(s.Args) - 1; q.Variadic && n >= 0 && p.words[s.Args[n]] != nil {
+		q.Form, args = plan.Listed(q, q.Form, args[:n], p.refs(p.words[s.Args[n]].Args))
+	}
 	switch {
 	case q.Kind == "stmt":
 		p.line("%s;", emit.Fill(q.Form, args...))

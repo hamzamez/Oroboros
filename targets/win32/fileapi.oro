@@ -117,7 +117,7 @@ module windows/fileapi {
     // that is a struct, so the class is not asked for. r is 0 where there is no such file, the reason in GetLastError.
     pub set WIN32_FILE_ATTRIBUTE_DATA = record { dwFileAttributes ∈ minwindef.DWORD, ftCreationTime ∈ minwindef.FILETIME, ftLastAccessTime ∈ minwindef.FILETIME, ftLastWriteTime ∈ minwindef.FILETIME, nFileSizeHigh ∈ minwindef.DWORD, nFileSizeLow ∈ minwindef.DWORD }
     repr WIN32_FILE_ATTRIBUTE_DATA c(dwFileAttributes, ftCreationTime, ftLastAccessTime, ftLastWriteTime, nFileSizeHigh, nFileSizeLow)
-    fn GetFileAttributesExA(p ∈ String, class ∈ minwinbase.GET_FILEEX_INFO_LEVELS, d ∈ ptr) (r ∈ minwindef.BOOL) where nulfree(p) { host expr call GetFileAttributesExA stdcall lib "kernel32" }
+    fn GetFileAttributesExA(p ∈ ptr, class ∈ minwinbase.GET_FILEEX_INFO_LEVELS, d ∈ ptr) (r ∈ minwindef.BOOL) { host expr call GetFileAttributesExA stdcall lib "kernel32" }
     pub fn GetFileAttributesExA_standard(p ∈ String) (d ∈ WIN32_FILE_ATTRIBUTE_DATA, r ∈ minwindef.BOOL) where nulfree(p) ensure p' ↦ _ { host expr call GetFileAttributesExA(p, 0, &d) stdcall lib "kernel32" }
 }
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it

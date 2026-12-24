@@ -1,0 +1,24 @@
+use io
+use go/errors
+use go/flag
+use go/strconv
+use result
+
+export fn main() {
+    var every := 5
+    flag.Var(record {
+        String : fn() { strconv.Itoa(every) },
+        Set : fn(s) {
+            (n, r) = strconv.Atoi(s)
+            case r {
+                result.'ok(_) if n >= 1 && n <= 3600 -> { every := n; result.'ok(()) }
+                else -> result.'err(errors.New("want 1 to 3600 seconds"))
+            }
+        }
+    }, "every", "seconds between two runs")
+    io.print_int(every)
+    case flag.Set("every", "60") { result.'ok(_) -> io.print_line("taken"); result.'err(_) -> io.print_line("refused") }
+    io.print_int(every)
+    case flag.Set("every", "0") { result.'ok(_) -> io.print_line("taken"); result.'err(_) -> io.print_line("refused") }
+    io.print_int(every)
+}

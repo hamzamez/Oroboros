@@ -912,6 +912,85 @@ No tag is left. `found` was made by `if n > 4`, so "the tag is `'some`'s" is tha
 payload where it is `'some` is `n` itself: the comparison is `n > 4 && n == 5`. A variant whose tag
 depends on the run is taken apart inside the choice that made it; §11.9 looks at it squarely.
 
+### A plain value where an `Option` is taken
+
+A function that takes something or nothing says so in its header, `d ∈ Option(0..9)`. A caller who
+has a digit writes `'some(7)`, and at a call that word can only be that word: a 7 given where a
+digit or nothing is taken cannot mean nothing. So **an argument that is a plain value, at a
+parameter whose set is `Option(T)`, is `'some` of itself**:
+
+<!-- file docs/book/code/data/plain.oro -->
+```oro
+use io
+
+fn shown(d ∈ Option(0..9)) (Int) { case d { 'some(v) -> v; 'none -> -1 } }
+
+export fn main() {
+    io.print_int(shown('some(7)))
+    io.print_int(shown(7))
+    io.print_int(shown('none))
+}
+```
+
+<!-- run go docs/book/code/data/plain.oro -->
+```
+7
+7
+-1
+```
+
+The word left out changes nothing of what is owed. `'some` carries a digit, so the plain value
+must be one:
+
+<!-- file docs/book/code/data/no-plain-range.oro -->
+```oro
+use io
+
+fn shown(d ∈ Option(0..9)) (Int) { case d { 'some(v) -> v; 'none -> -1 } }
+
+export fn main() {
+    io.print_int(shown(12))
+}
+```
+
+<!-- gen go docs/book/code/data/no-plain-range.oro -->
+```
+oro: main, line 6: shown's parameter `d'some` is declared in 0..9, and a call passes 12
+```
+
+`d'some` is the compiler's name for what `'some` carries in `d`; `shown('some(12))` is refused in
+the same words.
+
+This is a rule for arguments, and for nothing else. **An answer says which it is.** A function
+that answers a number on one side and `'none` on the other is refused, as §11.1's two shapes
+were:
+
+<!-- file docs/book/code/data/no-plain-answer.oro -->
+```oro
+export fn large(n ∈ 0..9) (Option(0..9)) {
+    if n > 4 { n } else { 'none }
+}
+```
+
+<!-- gen go docs/book/code/data/no-plain-answer.oro -->
+```
+oro: large, line 2: one arm of a choice gives Int and another an Option: no set holds both
+```
+
+Write `'some(n)` and it is accepted. The same holds for what a table holds, for a record's field
+(chapter 12) and for what a tag carries. The reason is the reader. At a call, the header that says
+`Option` is the one the call names. In a body, an arm that says `n` beside one that says `'none`
+reads as two different sets, and one would have to find the header to learn that it is one. Where
+a `case` will read the value, the word that the `case` matches is written.
+
+One more limit: where `T` is itself an `Option`, nothing is put. A `'none` given at
+`Option(Option(Int))` could be the outer nothing or `'some` of the inner one, and which is meant
+is the program's to say.
+
+The rule earns its place at the edge of a program. A host is full of functions that take "a text
+or nothing", "a handle or nothing" ([chapter 23](23-targets.md), [chapter 25](25-c.md)), and a
+program that has the text gives it as it is.
+
 Looking something up in a map (chapter 16) answers with it, and chapter 17's failures are the
 same shape with a reason attached to the "nothing".
 
@@ -1935,6 +2014,8 @@ payloads, and a comment asking you to check the tag before reading the union.
 - **Another module's variant** is written with the module in front: its tags `shapes.'square`,
   its set `shapes.Shape`, which is the same set there and here.
 - **`Maybe(T)`-shaped variants replace `null`.** The ready-made one is `'some(v)` and `'none`.
+- **A plain value given where an `Option(T)` is taken is `'some` of it**, at an argument and
+  nowhere else: an answer, an entry and a field say `'some(x)`.
 - **A variant whose tag is known while compiling leaves nothing.** One whose tag depends on the
   run is a tag number and one slot per kind of payload, in local variables, and the same at an
   export's result. It is never allocated.
@@ -1958,7 +2039,9 @@ The decisions behind the chapter, each with what was rejected: a tag is a quoted
 variant a union of them ([ADR 0059](../decisions/0059-a-tag-is-a-quoted-symbol-and-collections-have-one-former.md),
 [0060](../decisions/0060-j-set-operators-and-qualified-tags.md)); a variant's value at the
 program's edge is its tag and one slot per kind of payload
-([0042](../decisions/0042-a-variants-value-is-its-tag-and-its-slots.md)); a tag belongs to its own
+([0042](../decisions/0042-a-variants-value-is-its-tag-and-its-slots.md)); a plain value where an
+`Option` is taken
+([0282](../decisions/0282-a-plain-value-given-where-an-option-is-taken-is-some-of-it.md)); a tag belongs to its own
 variant's set ([0196](../decisions/0196-a-tag-is-an-element-of-its-variants-set.md)); a pattern is
 a subset and the arms a partition
 ([0162](../decisions/0162-a-pattern-is-a-subset-and-the-arms-a-partition.md)); a variant at a

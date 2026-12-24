@@ -1,0 +1,27 @@
+use io
+
+set ToWalker = 'walk(0..99) ∪ 'on(0..99) ∪ 'stop
+set ToMain   = 'at(0..99) ∪ 'ended(Ending)
+
+fn walker(to ∈ Address(ToMain)) () receive ToWalker {
+    loop {
+        receive {
+            'walk(from) -> { send(self, 'on(from)); again() }
+            'on(i) -> {
+                if i == 50 { send(to, 'at(i)) } else { send(self, 'on((i + 2) % 100)) }
+                again()
+            }
+            'stop -> ()
+        }
+    }
+}
+
+export fn main() () receive ToMain {
+    w = start(walker(self))
+    watch(w, 'ended)
+    send(w, 'walk(4))
+    receive { 'at(n) -> ignore(io.print_int(n)) }
+    send(w, 'walk(3))
+    send(w, 'stop)
+    receive { 'ended(_) -> ignore(io.print_line("stopped on its way")) }
+}

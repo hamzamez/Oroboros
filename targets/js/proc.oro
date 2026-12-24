@@ -19,3 +19,16 @@ module `proc/clock` {
     pub fn unix() (-(2^53)+1..2^53-1) { host expr "Date.now()" }
     pub fn pause(us ∈ 0..2^53-1) () { host stmt "await new Promise((go) => setTimeout(go, Math.min(Math.ceil(${us} / 1000), 2147483647)))" }
 }
+
+// Where a message from outside every process comes in (ir/outside.go, ADR 0287). A page runs one thing at a time, and a function of its own only while the program waits, so nothing is at the
+// queue at once and none can come between a look at it and the wait.
+module `proc/outside` {
+    use js
+    pub set Door = host "Object"
+    pub fn open() (Door) { host expr "({ bell: () => {} })" }
+    pub fn enter(d ∈ Door) () { host stmt "void ${d}" }
+    pub fn leave(d ∈ Door) () { host stmt "void ${d}" }
+    pub fn ring(d ∈ Door) () { host stmt "${d}.bell()" }
+    pub fn wait(d ∈ Door) () { host stmt "await new Promise((go) => { ${d}.bell = go; })" }
+    pub fn until(d ∈ Door, us ∈ 0..2^53-1) () { host stmt "await new Promise((go) => { ${d}.bell = go; setTimeout(go, Math.min(Math.ceil(${us} / 1000), 2147483647)); })" }
+}

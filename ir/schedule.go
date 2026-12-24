@@ -51,7 +51,7 @@ func Schedule(tg *emit.Target, fs map[string]*Func, main string) (*Func, error) 
 	out.Types, out.Params, out.Body, out.facts, out.final = nil, nil, nil, nil, true
 	out.last, out.bodies, out.Long, out.same = nil, nil, nil, nil
 	c := &cutter{f: &out, main: main, jumps: map[*Region]*jump{}, ren: names{}, again: map[V]Stmt{}}
-	w := &world{tg: tg, c: c, f: &out, units: map[string]*procUnit{}, ctor: map[string]int{}, spots: map[string][]spot{}, rows: map[string]int{}, msgs: map[string]int{}, live: map[V]bool{}, goSlots: map[string]int{}}
+	w := &world{tg: tg, c: c, f: &out, units: map[string]*procUnit{}, ctor: map[string]int{}, spots: map[string][]spot{}, rows: map[string]int{}, msgs: map[string]int{}, live: map[V]bool{}, outside: map[V]bool{}, goSlots: map[string]int{}}
 	if err := w.gather(fs, main); err != nil {
 		return nil, err
 	}
@@ -101,10 +101,15 @@ type world struct {
 	free V
 	cons map[string]V
 
-	saves, watches bool // a process may leave a message; one is watched
-	delays         bool // a message is sent for later
-	timers, asked  V    // those messages, the soonest first, and how many there have been, in a table of one (timers.go)
-	head           int  // the words of a row before its places
+	saves, watches bool       // a process may leave a message; one is watched
+	delays         bool       // a message is sent for later
+	timers, asked  V          // those messages, the soonest first, and how many there have been, in a table of one (timers.go)
+	open           bool       // one of its functions, the host's to call, sends
+	outside        map[V]bool // those functions
+	out            bool       // one of them is being written
+	door           V          // the target's (outside.go), and what came through it
+	came           map[string]V
+	head           int // the words of a row before its places
 	left           map[string]V
 	links, loose   V                                                // what follows each of them, by number from 1, and the first of those free, in a table of one
 	crashed        V                                                // the names of those that crashed, where one may be watched after
@@ -207,6 +212,9 @@ func (w *world) gather(fs map[string]*Func, main string) error {
 			return fmt.Errorf("no process %s", core.ShowName(n))
 		}
 		at := V(len(w.f.Types))
+		for v := range outsides(w.tg, f) {
+			w.outside[v+at] = true
+		}
 		for v, is := range buffers(w.tg, f) {
 			if is {
 				w.live[V(v)+at] = true
@@ -261,6 +269,9 @@ func (w *world) measure() {
 				n, _ := opOf(&r.Stmts[i])
 				w.watches = w.watches || n == core.WatchName
 				w.delays = w.delays || n == core.AfterName
+				if s := &r.Stmts[i]; s.Op == OFn && len(s.Res) == 1 && w.outside[s.Res[0]] {
+					w.open = w.open || slices.ContainsFunc(s.Sub, sends)
+				}
 			}
 		})
 	}
@@ -555,6 +566,9 @@ func (w *world) write(m *Func) error {
 		w.timers, w.asked = w.vec("empty", word), w.vec("empty", word)
 		w.push(word, w.asked, w.zero(word))
 	}
+	if w.open {
+		w.opens()
+	}
 	mu := w.units[w.c.main]
 	w.f.Params = mu.f.Params
 	w.begin(mu, w.f.Params)
@@ -747,7 +761,9 @@ func (w *world) take(st *doing) {
 		done = over()
 	}
 	w.branch(done, func() { // the turn is over
-		if w.delays {
+		if w.open {
+			w.hears()
+		} else if w.delays {
 			w.falls()
 		}
 		w.branch(w.op(OEq, w.vec("size", word, w.next[word]), w.zero(word)), func() {
@@ -995,6 +1011,10 @@ func (w *world) stmt(t *doing, s Stmt, to func(V) V) {
 		t.is[s.Res[0]] = w.start(w.units[of], args)
 		return
 	case core.SendName:
+		if w.out {
+			w.sendIn(w.tg.Prims.At(s.Name), args)
+			return
+		}
 		w.send(w.tg.Prims.At(s.Name), args)
 		return
 	case core.WatchName:
@@ -1010,8 +1030,9 @@ func (w *world) stmt(t *doing, s Stmt, to func(V) V) {
 		store[i] = to(v)
 	}
 	s.Store = store
-	subs := s.Sub
+	subs, out := s.Sub, w.out
 	s.Sub = nil
+	w.out = out || s.Op == OFn && len(s.Res) == 1 && w.outside[s.Res[0]]
 	for _, sub := range subs {
 		at := w.r
 		x := &Region{Params: sub.Params, Binders: sub.Binders, Pis: pis(sub, to)}
@@ -1020,6 +1041,7 @@ func (w *world) stmt(t *doing, s Stmt, to func(V) V) {
 		w.r = at
 		s.Sub = append(s.Sub, x)
 	}
+	w.out = out
 	w.add(s)
 }
 
@@ -1112,7 +1134,9 @@ func (w *world) known(v V) (int64, bool) {
 }
 
 // post is a message written down, each class's places filled.
-func (w *world) post(vs map[string][]V) {
+func (w *world) post(vs map[string][]V) { w.into(w.next, vs) }
+
+func (w *world) into(queue map[string]V, vs map[string][]V) {
 	for _, cl := range w.classes {
 		if w.msgs[cl] == 0 {
 			continue
@@ -1120,7 +1144,7 @@ func (w *world) post(vs map[string][]V) {
 		for len(vs[cl]) < w.msgs[cl] {
 			vs[cl] = append(vs[cl], w.zero(cl))
 		}
-		w.push(cl, w.next[cl], vs[cl]...)
+		w.push(cl, queue[cl], vs[cl]...)
 	}
 }
 

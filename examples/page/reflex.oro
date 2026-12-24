@@ -1,0 +1,38 @@
+// How fast is your hand? Press to begin, wait for the word, press again: the page says how long it took. Pressing before the word is too soon.
+//
+// Two things come to the one process of this program, and neither waits for the other: a press, sent by the page's own function, and the word, which the process sends itself for later. What a
+// press means is which of the three places below it is taken at, so nothing records the state of the game.
+use browser
+use browser/EventTarget
+use browser/Node
+use browser/document
+use int
+use time
+
+set Msg = 'press ∪ 'word(0..999)
+
+fn say(s ∈ String) () {
+    case document.getElementById("says") { 'none -> (); 'some(e) -> Node.set_textContent(e, s) }
+}
+
+export fn main() () receive Msg {
+    me = self
+    case document.getElementById("press") {
+        'none -> say("the page has no button")
+        'some(e) -> EventTarget.addEventListener(e, "click", fn(v) { send(me, 'press) })
+    }
+    // a word sent for a round that ended too soon still comes, and is known by its round
+    loop n = 0 {
+        say("Press to begin")
+        receive { 'press -> () }
+        say("Wait for it")
+        time.after(700 + n * 371 mod 1300, me, 'word(n))
+        in_time = receive { 'press -> false; 'word(r) if r == n -> true }
+        if in_time {
+            say("Now")
+            t = time.now()
+            receive { 'press -> say("It took " ++ int.decimal(time.now() - t) ++ " thousandths of a second") }
+        } else { say("Too soon") }
+        receive { 'press -> again((n + 1) mod 1000) }
+    }
+}

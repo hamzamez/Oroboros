@@ -39,25 +39,30 @@ func (w *world) later(p emit.Prim, args []V) {
 // falls sends those whose time has come, and waits where that is all there is to do.
 func (w *world) falls() {
 	zero := w.zero(word)
-	none := func() V { return w.op(OEq, w.vec("size", word, w.timers), zero) }
-	w.either(none(), nil, func() []V { return nil }, func() []V {
+	w.either(w.op(OEq, w.vec("size", word, w.timers), zero), nil, func() []V { return nil }, func() []V {
 		w.loop(nil, func([]V) {
 			now := w.call("proc/clock.micros")
-			w.loop(nil, func([]V) {
-				w.branch(none(), func() { w.breaks() }, func() {
-					w.branch(w.op(OGt, w.timerPart(zero, 0), now), func() { w.breaks() }, func() {
-						w.sentNow(w.timerPart(zero, 2))
-						w.soonest()
-						w.continues()
-					})
-				})
-			})
+			w.due(now)
 			w.branch(w.op(OGt, w.vec("size", word, w.next[word]), zero), func() { w.breaks() }, func() {
 				w.call("proc/clock.pause", w.op(OSub, w.timerPart(zero, 0), now)) // there is one, nothing having been sent, and the first is after now
 				w.continues()
 			})
 		})
 		return nil
+	})
+}
+
+// due sends those whose time is not after now.
+func (w *world) due(now V) {
+	zero := w.zero(word)
+	w.loop(nil, func([]V) {
+		w.branch(w.op(OEq, w.vec("size", word, w.timers), zero), func() { w.breaks() }, func() {
+			w.branch(w.op(OGt, w.timerPart(zero, 0), now), func() { w.breaks() }, func() {
+				w.sentNow(w.timerPart(zero, 2))
+				w.soonest()
+				w.continues()
+			})
+		})
 	})
 }
 

@@ -16,7 +16,7 @@ The scheduler ([processes](processes-2026-12-24.md)) is one thread with a queue 
 
 `send`, `start` and `watch` are refused in such a function, in it or in a function of the program it calls (`ir.fromOutside`), with the line and the host's function. One the host calls during the call, one after another (`ordered`), is on the process's own thread and stands: `sync.Map.Range`.
 
-Test: `TestASendFromOutsideIsRefused`, fault `PlantOutsideSends`.
+Test: `TestWhatIsDoneOutsideAProcess`, fault `PlantOutsideSends`. *Later the same day* `send` is let in there again, by a queue of its own ([outside](outside-2026-12-24.md)).
 
 ## Not built
 

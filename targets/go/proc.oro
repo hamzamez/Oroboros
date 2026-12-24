@@ -22,3 +22,16 @@ module `proc/clock` {
     pub fn unix() (-(2^53)+1..2^53-1) { host expr "int(time.Now().UnixMilli())" import "time" }
     pub fn pause(us ∈ 0..2^53-1) () { host stmt "time.Sleep(time.Duration(${us}) * time.Microsecond)" import "time" }
 }
+
+// Where a message from outside every process comes in (ir/outside.go, ADR 0287): the queue behind it is written by one goroutine at a time, between `enter` and `leave`, and the program waits
+// for the bell. The bell holds one ring, so one rung before the wait is heard, and a second of two is not needed.
+module `proc/outside` {
+    use go
+    pub set Door = host "*struct { sync.Mutex; bell chan struct{} }"
+    pub fn open() (Door) { host expr "&struct {\n\tsync.Mutex\n\tbell chan struct{}\n}{bell: make(chan struct{}, 1)}" import "sync" }
+    pub fn enter(d ∈ Door) () { host stmt "${d}.Lock()" }
+    pub fn leave(d ∈ Door) () { host stmt "${d}.Unlock()" }
+    pub fn ring(d ∈ Door) () { host stmt "select {\ncase ${d}.bell <- struct{}{}:\ndefault:\n}" }
+    pub fn wait(d ∈ Door) () { host stmt "<-${d}.bell" }
+    pub fn until(d ∈ Door, us ∈ 0..2^53-1) () { host stmt "select {\ncase <-${d}.bell:\ncase <-time.After(time.Duration(${us}) * time.Microsecond):\n}" import "time" }
+}

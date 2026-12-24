@@ -289,9 +289,9 @@ export fn main() { var b := array { 0, 0 }; ignore(start(p(b))) }
 	refused(t, "planted, anything", buffer, "")
 }
 
-// A SEND FROM OUTSIDE IS REFUSED until the outside is built (outside-research.md): a function the host runs on another thread put its message in the scheduler's queue with no lock, and 897 of
-// 20,000 came. One the host calls during the call, one after another, is on the process's own.
-func TestASendFromOutsideIsRefused(t *testing.T) {
+// A FUNCTION THE HOST KEEPS CAN SEND, AND NO MORE (ADR 0287): it is outside every process, so what touches the table of them is refused there. One the host calls during the call, one after
+// another, is on the process's own thread and does what the process may.
+func TestWhatIsDoneOutsideAProcess(t *testing.T) {
 	planted.Beside(t)
 	const timer = `use go/time
 use go/fmt
@@ -300,7 +300,11 @@ export fn main() () receive M { me = self; ignore(time.AfterFunc(1000, fn() { BO
 `
 	with := func(body string) string { return strings.Replace(timer, "BODY", body, 1) }
 	why := "in a function the host calls later, or on another thread"
-	refused(t, "a timer's", with("send(me, 'tick)"), "`send` "+why)
+	refused(t, "a timer's", with("send(me, 'tick)"), "")
+	refused(t, "for later, from there", with("send(me, 'tick, 5)"), "`send` "+why)
+	refused(t, "one of another set", with("send(me, 'tock)"), "'tock")
+	refused(t, "a buffer of Go's", "use go/bytes\nuse go/time\nset M = 'b(bytes.Buffer) ∪ 'no\nexport fn main() () receive M { me = self; ignore(time.AfterFunc(1000, fn() { send(me, 'b(bytes.NewBufferString(\"a\"))) })); receive { 'no -> () } }",
+		"send gives another process a value, `go/bytes`.Buffer")
 	refused(t, "a process begun there", strings.Replace(with("ignore(start(p(me)))"), "export", "fn p(to ∈ Address(M)) () { send(to, 'tick) }\nexport", 1), "`start` "+why)
 	refused(t, "during the call, in turn", `use go
 use go/fmt
@@ -320,7 +324,7 @@ export fn main() () receive M {
 	}
 	ir.PlantOutsideSends = true
 	defer func() { ir.PlantOutsideSends = false }()
-	refused(t, "planted, a timer's", with("send(me, 'tick)"), "")
+	refused(t, "planted, for later", with("send(me, 'tick, 5)"), "")
 }
 
 const watched = `use go/fmt

@@ -93,6 +93,7 @@ It begins with one process, `main`. One thing happens at a time:
 | *start* | p does `start(f(v))` | a new name q, doing f(v), none waiting; p has q |
 | *send* | p does `send(q, v)` | v at the end of ℒ(p, q), or nothing where q has ended; p has `()` |
 | *later* | p does `send(a, v, ms)`, a the name q | v at the end of a list of its own, ℒ of no process and q, so it arrives at any later step and in order with none. The world has no clock: that a run has it no sooner than its time, and two of one time as they were asked for, is the lowering's |
+| *outside* | the host runs a function it was given, whose `send`s are of v₁, v₂, … | each vᵢ at the end of a list of that run's own, one for each it sends to. The host may do so at any step, or never ([0287](../decisions/0287-the-outside-is-a-sender.md)), so "nothing can happen" is said only of a program that gives it no such function |
 | *arrive* | ℒ(p, q) begins with v | v is taken off it and put at the end of q's waiting |
 | *receive* | p does `receive { pᵢ -> eᵢ }` and v is the first waiting that some pᵢ matches | v out of the waiting; p goes on as eᵢ, for the first such i |
 | *watch* | p does `watch(q, m)` | (q, p, m) in 𝒲; where q has ended, m's message at the end of ℒ(q, p) instead |
@@ -162,6 +163,6 @@ What waits for nothing but its caller's question is a step under a lock ([kept-r
 | `start(keep(2, fn() { work(c) }))`, c a `var` | the function holds a `var` of the process that starts it |
 | `start(keep(2, fn() { receive { … } }))` | those are the messages of who wrote it, and another runs it |
 | `start(work(b))`, b a `var` | b is not in `Shared` |
-| `time.AfterFunc(d, fn() { send(me, 'tick) })`, and `start` or `watch` there, of any function a host keeps or may run at once with others | it runs outside every process, where the queue is not its own; a message from outside is not built ([outside-research](../outside-research.md)) |
+| `start`, `watch` or `send(a, m, ms)` in a function a host keeps or may run at once with others, or in a definition it calls | it runs outside every process, which can only send to one, `send(a, m)` written in the function itself ([0287](../decisions/0287-the-outside-is-a-sender.md)) |
 | `set T = 'node(T) ∪ 'leaf` | T is in itself, through no address |
 | a loop round a `receive` with, inside it, one that may not end | a step has to end |

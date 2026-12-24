@@ -41,7 +41,10 @@ func (tg *Target) Observer(p Prim) bool {
 	// (strings.md §10), and the differential checks that it does. The name, not
 	// the host's declaration, carries the claim, so no other string result
 	// becomes an observer.
-	if p.Name == "ascii" && p.Pure && !PlantObserverFault {
+	//
+	// utf8_valid, the predicate of V, answers a truth value, and where a target realizes it by a term of its own (LLVM's lang.v_accepts) no host form says so: on windows a live buffer asked
+	// whether it is UTF-8 was handed on (winthree-2026-12-24).
+	if (p.Name == "ascii" || p.Name == "utf8-valid") && p.Pure && !PlantObserverFault {
 		return true
 	}
 	if !p.Pure || p.Kind != "expr" || p.Form == "" {

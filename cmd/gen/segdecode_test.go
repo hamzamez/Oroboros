@@ -28,3 +28,23 @@ func TestASegmentOfTextIsNotText(t *testing.T) {
 		t.Errorf("with the claim left the whole buffer's, a segment is decoded, as it was: %v", err)
 	}
 }
+
+// A LIVE BUFFER ASKED WHETHER IT IS UTF-8 IS THE PROGRAM'S STILL, on every target (winthree-2026-12-24): windows decides it by a term of its own, and the buffer was handed on to it.
+func TestABufferAskedIfItIsTextIsKept(t *testing.T) {
+	planted.Beside(t)
+	const src = "use io\nexport fn main() {\n    var line := array { 63 : _ ∈ 0..7 }\n    line[0] := 64\n    if utf8_valid(line) { io.print_int(line[0]) } else { io.print_int(0) }\n}\n"
+	for _, target := range []string{"windows", "go", "browser"} {
+		if _, err := surfaceGen(t, target, map[string]string{"p.oro": src}); err != nil {
+			t.Errorf("%s: %v", target, err)
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	emit.PlantObserverFault = true
+	_, err := surfaceGen(t, "windows", map[string]string{"p.oro": src})
+	emit.PlantObserverFault = false
+	if err == nil || !strings.Contains(err.Error(), "handed on, to utf8_valid") {
+		t.Errorf("planted, the observer taken away: %v", err)
+	}
+}

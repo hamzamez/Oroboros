@@ -1392,6 +1392,14 @@ func (p *parser) inlineClaim(cname string, earlier []string, params []Binder) (T
 		kids = append(kids, app(Name(r), s))
 	}
 	bEnd := len(kids) // the binders and the result end here; the markers follow
+	var where *Term   // as a named claim's, before its markers; it may speak of the declaration's other parameters too, `Shuffle(n, swap ∈ fn(i, j) () where i < n && j < n)`
+	if p.accept("where") {
+		e, err := p.rawExprTerm()
+		if err != nil {
+			return nil, nil, nil, err
+		}
+		where = e
+	}
 	// THE MARKERS, `calls K` with K's upper end a table's length among them
 	var counts []string
 	for !p.peek().nl && !p.is(",") && !p.is(")") {
@@ -1440,7 +1448,7 @@ func (p *parser) inlineClaim(cname string, earlier []string, params []Binder) (T
 	if allNone {
 		elems = nil
 	}
-	return ClaimForm{Name: cname, Binders: binders(kids[2:bEnd]), Markers: kids[bEnd:]}, elems, counts, nil
+	return ClaimForm{Name: cname, Binders: binders(kids[2:bEnd]), Where: where, Markers: kids[bEnd:]}, elems, counts, nil
 }
 
 // claimSet reads a named claim's header after `set Q =`: its parameters,

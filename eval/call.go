@@ -964,6 +964,7 @@ func (e *ev) callback(c *applied, i int, ty string, f Val) ir.V {
 	}
 	ps, args := unknowns()
 	into := e.intoPlaces(d, args)
+	of := e.callOf(c, cs)
 	body := &region{Region: &ir.Region{Params: ps, T: ir.TYield}, many: true, fn: true}
 	st := ir.Stmt{Op: ir.OFn, Type: ty}
 	var lentParams []ir.V
@@ -982,7 +983,7 @@ func (e *ev) callback(c *applied, i int, ty string, f Val) ir.V {
 			e.write(l, e.version(e.read(l), dyn{lentParams[k]}))
 		}
 		e.overTables(c, i, args)
-		e.hostPromised(q, cs, f, args)
+		e.hostPromised(q, cs, f, args, of)
 		keep := e.framed(q, cs, f)
 		v := e.apply(f, args)
 		keep()

@@ -98,7 +98,8 @@ func (e *ev) framed(q string, cs emit.CallbackSig, f Val) func() {
 }
 
 // hostPromised assumes what a host promises of what it gives a function, the claim's `where`, in the function's body: of a method's, what is said of the object is said by its other methods.
-func (e *ev) hostPromised(q string, cs emit.CallbackSig, f Val, args []Val) {
+// Of a function given beside other arguments, `Shuffle(n, swap)`, it may speak of those: `where i < n`.
+func (e *ev) hostPromised(q string, cs emit.CallbackSig, f Val, args []Val, of map[string]Val) {
 	if cs.Where == nil || len(args) < len(cs.Params) {
 		return
 	}
@@ -107,6 +108,9 @@ func (e *ev) hostPromised(q string, cs emit.CallbackSig, f Val, args []Val) {
 		return
 	}
 	vs := e.reads_(args[:len(cs.Params)])
+	for _, n := range slices.Sorted(maps.Keys(of)) {
+		ns, vs = append(ns, n), append(vs, of[n])
+	}
 	if g, ok := f.(clo); ok {
 		for _, m := range slices.Sorted(maps.Keys(g.methods)) {
 			ns, vs = append(ns, emit.AnswerOf+m), append(vs, g.methods[m])
@@ -119,6 +123,23 @@ func (e *ev) hostPromised(q string, cs emit.CallbackSig, f Val, args []Val) {
 		}
 	}
 }
+
+// callOf gives the arguments of a call that a claim of one of its functions names, each as it is at the call: what a function writes later is not what the host was given.
+func (e *ev) callOf(c *applied, cs emit.CallbackSig) map[string]Val {
+	of := map[string]Val{}
+	if cs.Where == nil || PlantCallUnnamed {
+		return of
+	}
+	for k, n := range c.p.Names {
+		if k < len(c.args) && !slices.Contains(cs.Params, n) && core.Occurs(cs.Where, n) {
+			of[n] = e.read(c.args[k])
+		}
+	}
+	return of
+}
+
+// PlantCallUnnamed tells a function given to a host nothing of the call's other arguments (TestAFunctionIsToldOfItsCall).
+var PlantCallUnnamed bool
 
 // intoPlaces makes of each table a function is lent to write (`p ∈ Array(0..255) inout` in the header of the method it is) a place, which its calls lend on, and gives the places.
 func (e *ev) intoPlaces(d core.CallbackDecl, args []Val) []lentTo {

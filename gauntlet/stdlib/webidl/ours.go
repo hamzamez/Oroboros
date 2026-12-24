@@ -161,8 +161,8 @@ func (d *IDL) Of(t Type, in bool, known Known) ([]Set, string) {
 	}
 	if e, ok := arrays[t.Name]; ok {
 		s := table(prims[e])
-		if in && t.Name == "Float32Array" {
-			s.Wrap = "new Float32Array(%s)"
+		if in && (t.Name == "Float32Array" || t.Name == "Float64Array" || t.Name == "Uint8ClampedArray") { // no table of ours is one: a table of doubles is a plain array, a table of bytes a Uint8Array, and Chrome refuses either
+			s.Wrap = "new " + t.Name + "(%s)"
 		}
 		return one(s)
 	}

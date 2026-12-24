@@ -599,6 +599,9 @@ func (e *ev) computed(v Val, c *claimant) Val {
 	return of(t.x)
 }
 
+// PlantTextsUncompared leaves two texts written out to the prover, which has no rule of them: `"gc" == "gc"` did not follow (TestTwoTextsWrittenOutAreCompared).
+var PlantTextsUncompared bool
+
 // logicCompare is a comparison, a product's componentwise.
 func (e *ev) logicCompare(rel string, a, b Val) Val {
 	a, b = e.read(a), e.read(b)
@@ -619,6 +622,15 @@ func (e *ev) logicCompare(rel string, a, b Val) Val {
 					ps = append(ps, e.propOf(e.logicCompare(rel, x.vs[i], y.vs[i])))
 				}
 				return prop{ir.All(ps...)}
+			}
+		}
+		// TWO TEXTS WRITTEN OUT are one or are not, and the evaluator says which, as it does of a computation's
+		if x, ok := a.(lit); ok && x.t.Kind == core.KStr && !PlantTextsUncompared {
+			if y, ok := b.(lit); ok && y.t.Kind == core.KStr {
+				if x.t.Str == y.t.Str {
+					return prop{ir.All()}
+				}
+				return prop{ir.Any()}
 			}
 		}
 		_, p1 := a.(prop)

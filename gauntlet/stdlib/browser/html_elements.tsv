@@ -1,5 +1,4 @@
 HTMLAnchorElement	interface HTMLAnchorElement : HTMLElement {};	interface HTMLAnchorElement extends HTMLElement, HTMLHyperlinkElementUtils, HyperlinkElementUtils {
-HTMLAnchorElement.new	constructor();	new(): HTMLAnchorElement;
 HTMLAnchorElement.download	attribute DOMString download;	download: string;
 HTMLAnchorElement.ping	attribute USVString ping;	ping: string;
 HTMLAnchorElement.rel	attribute DOMString rel;	rel: string;
@@ -26,7 +25,6 @@ HTMLAnchorElement.type	attribute DOMString type;	type: string;
 HTMLAnchorElement.href	attribute USVString href;	href: string;
 HTMLAnchorElement.target	attribute DOMString target;	target: string;
 HTMLAreaElement	interface HTMLAreaElement : HTMLElement {};	interface HTMLAreaElement extends HTMLElement, HTMLHyperlinkElementUtils, HyperlinkElementUtils {
-HTMLAreaElement.new	constructor();	new(): HTMLAreaElement;
 HTMLAreaElement.alt	attribute DOMString alt;	alt: string;
 HTMLAreaElement.coords	attribute DOMString coords;	coords: string;
 HTMLAreaElement.shape	attribute DOMString shape;	shape: string;
@@ -51,17 +49,13 @@ HTMLAreaElement.type	attribute DOMString type;	type: string;
 HTMLAreaElement.href	attribute USVString href;	href: string;
 HTMLAreaElement.target	attribute DOMString target;	target: string;
 HTMLAudioElement	interface HTMLAudioElement : HTMLMediaElement {};	interface HTMLAudioElement extends HTMLMediaElement {
-HTMLAudioElement.new	constructor();	new(): HTMLAudioElement;
 HTMLBRElement	interface HTMLBRElement : HTMLElement {};	interface HTMLBRElement extends HTMLElement {
-HTMLBRElement.new	constructor();	new(): HTMLBRElement;
 HTMLBRElement.clear	attribute DOMString clear;	clear: string;
 HTMLBaseElement	interface HTMLBaseElement : HTMLElement {};	interface HTMLBaseElement extends HTMLElement {
-HTMLBaseElement.new	constructor();	new(): HTMLBaseElement;
 HTMLBaseElement.href	attribute USVString href;	href: string;
 HTMLBaseElement.target	attribute DOMString target;	target: string;
 HTMLBodyElement	interface HTMLBodyElement : HTMLElement {};	interface HTMLBodyElement extends HTMLElement, WindowEventHandlers {
 HTMLBodyElement.onorientationchange	attribute EventHandler onorientationchange;	onorientationchange: ((this: HTMLBodyElement, ev: Event) => any) | null;
-HTMLBodyElement.new	constructor();	new(): HTMLBodyElement;
 HTMLBodyElement.text	attribute [LegacyNullToEmptyString] DOMString text;	text: string;
 HTMLBodyElement.link	attribute [LegacyNullToEmptyString] DOMString link;	link: string;
 HTMLBodyElement.vLink	attribute [LegacyNullToEmptyString] DOMString vLink;	vLink: string;
@@ -89,7 +83,6 @@ HTMLBodyElement.onstorage	attribute EventHandler onstorage;	onstorage: ((this: W
 HTMLBodyElement.onunhandledrejection	attribute EventHandler onunhandledrejection;	onunhandledrejection: ((this: WindowEventHandlers, ev: PromiseRejectionEvent) => any) | null;
 HTMLBodyElement.onunload	attribute EventHandler onunload;	onunload: ((this: WindowEventHandlers, ev: Event) => any) | null;
 HTMLButtonElement	interface HTMLButtonElement : HTMLElement {};	interface HTMLButtonElement extends HTMLElement, PopoverTargetAttributes {
-HTMLButtonElement.new	constructor();	new(): HTMLButtonElement;
 HTMLButtonElement.command	attribute DOMString command;	command: string;
 HTMLButtonElement.commandForElement	attribute Element? commandForElement;	commandForElement: Element | null;
 HTMLButtonElement.disabled	attribute boolean disabled;	disabled: boolean;
@@ -112,7 +105,6 @@ HTMLButtonElement.labels	readonly attribute NodeList labels;	readonly labels: No
 HTMLButtonElement.popoverTargetElement	attribute Element? popoverTargetElement;	popoverTargetElement: Element | null;
 HTMLButtonElement.popoverTargetAction	attribute DOMString popoverTargetAction;	popoverTargetAction: string;
 HTMLCanvasElement	interface HTMLCanvasElement : HTMLElement {};	interface HTMLCanvasElement extends HTMLElement {
-HTMLCanvasElement.new	constructor();	new(): HTMLCanvasElement;
 HTMLCanvasElement.width	attribute unsigned long width;	width: number;
 HTMLCanvasElement.height	attribute unsigned long height;	height: number;
 HTMLCanvasElement.getContext	RenderingContext? getContext(DOMString contextId, optional any options = null);	getContext(contextId: "2d", options?: CanvasRenderingContext2DSettings): CanvasRenderingContext2D | null; ┃ getContext(contextId: "bitmaprenderer", options?: ImageBitmapRenderingContextSettings): ImageBitmapRenderingContext | null; ┃ getContext(contextId: "webgl", options?: WebGLContextAttributes): WebGLRenderingContext | null; ┃ getContext(contextId: "webgl2", options?: WebGLContextAttributes): WebGL2RenderingContext | null; ┃ getContext(contextId: "webgpu"): GPUCanvasContext | null; ┃ getContext(contextId: string, options?: any): RenderingContext | null;
@@ -121,20 +113,15 @@ HTMLCanvasElement.toBlob	undefined toBlob(BlobCallback callback, optional DOMStr
 HTMLCanvasElement.transferControlToOffscreen	OffscreenCanvas transferControlToOffscreen();	transferControlToOffscreen(): OffscreenCanvas;
 HTMLCanvasElement.captureStream	MediaStream captureStream(optional double frameRequestRate);	captureStream(frameRequestRate?: number): MediaStream;
 HTMLDListElement	interface HTMLDListElement : HTMLElement {};	interface HTMLDListElement extends HTMLElement {
-HTMLDListElement.new	constructor();	new(): HTMLDListElement;
 HTMLDListElement.compact	attribute boolean compact;	compact: boolean;
 HTMLDataElement	interface HTMLDataElement : HTMLElement {};	interface HTMLDataElement extends HTMLElement {
-HTMLDataElement.new	constructor();	new(): HTMLDataElement;
 HTMLDataElement.value	attribute DOMString value;	value: string;
 HTMLDataListElement	interface HTMLDataListElement : HTMLElement {};	interface HTMLDataListElement extends HTMLElement {
-HTMLDataListElement.new	constructor();	new(): HTMLDataListElement;
 HTMLDataListElement.options	readonly attribute HTMLCollection options;	readonly options: HTMLCollectionOf<HTMLOptionElement>;
 HTMLDetailsElement	interface HTMLDetailsElement : HTMLElement {};	interface HTMLDetailsElement extends HTMLElement {
-HTMLDetailsElement.new	constructor();	new(): HTMLDetailsElement;
 HTMLDetailsElement.name	attribute DOMString name;	name: string;
 HTMLDetailsElement.open	attribute boolean open;	open: boolean;
 HTMLDialogElement	interface HTMLDialogElement : HTMLElement {};	interface HTMLDialogElement extends HTMLElement {
-HTMLDialogElement.new	constructor();	new(): HTMLDialogElement;
 HTMLDialogElement.open	attribute boolean open;	open: boolean;
 HTMLDialogElement.returnValue	attribute DOMString returnValue;	returnValue: string;
 HTMLDialogElement.closedBy	attribute DOMString closedBy;	closedBy: string;
@@ -143,10 +130,8 @@ HTMLDialogElement.showModal	undefined showModal();	showModal(): void;
 HTMLDialogElement.close	undefined close(optional DOMString returnValue);	close(returnValue?: string): void;
 HTMLDialogElement.requestClose	undefined requestClose(optional DOMString returnValue);	requestClose(returnValue?: string): void;
 HTMLDirectoryElement	interface HTMLDirectoryElement : HTMLElement {};	interface HTMLDirectoryElement extends HTMLElement {
-HTMLDirectoryElement.new	constructor();	new(): HTMLDirectoryElement;
 HTMLDirectoryElement.compact	attribute boolean compact;	compact: boolean;
 HTMLDivElement	interface HTMLDivElement : HTMLElement {};	interface HTMLDivElement extends HTMLElement {
-HTMLDivElement.new	constructor();	new(): HTMLDivElement;
 HTMLDivElement.align	attribute DOMString align;	align: string;
 HTMLElement	interface HTMLElement : Element {};	interface HTMLElement extends Element, ElementCSSInlineStyle, ElementContentEditable, GlobalEventHandlers, HTMLOrSVGElement, HTMLOrSVGOrMathMLElement {
 HTMLElement.offsetParent	readonly attribute Element? offsetParent;	readonly offsetParent: Element | null;
@@ -154,7 +139,6 @@ HTMLElement.offsetTop	readonly attribute long offsetTop;	readonly offsetTop: num
 HTMLElement.offsetLeft	readonly attribute long offsetLeft;	readonly offsetLeft: number;
 HTMLElement.offsetWidth	readonly attribute long offsetWidth;	readonly offsetWidth: number;
 HTMLElement.offsetHeight	readonly attribute long offsetHeight;	readonly offsetHeight: number;
-HTMLElement.new	constructor();	new(): HTMLElement;
 HTMLElement.title	attribute DOMString title;	title: string;
 HTMLElement.lang	attribute DOMString lang;	lang: string;
 HTMLElement.translate	attribute boolean translate;	translate: boolean;
@@ -290,7 +274,6 @@ HTMLElement.tabIndex	attribute long tabIndex;	tabIndex: number;
 HTMLElement.focus	undefined focus(optional FocusOptions options = {});	focus(options?: FocusOptions): void;
 HTMLElement.blur	undefined blur();	blur(): void;
 HTMLEmbedElement	interface HTMLEmbedElement : HTMLElement {};	interface HTMLEmbedElement extends HTMLElement {
-HTMLEmbedElement.new	constructor();	new(): HTMLEmbedElement;
 HTMLEmbedElement.src	attribute USVString src;	src: string;
 HTMLEmbedElement.type	attribute DOMString type;	type: string;
 HTMLEmbedElement.width	attribute DOMString width;	width: string;
@@ -299,7 +282,6 @@ HTMLEmbedElement.getSVGDocument	Document? getSVGDocument();	getSVGDocument(): Do
 HTMLEmbedElement.align	attribute DOMString align;	align: string;
 HTMLEmbedElement.name	attribute DOMString name;	name: string;
 HTMLFieldSetElement	interface HTMLFieldSetElement : HTMLElement {};	interface HTMLFieldSetElement extends HTMLElement {
-HTMLFieldSetElement.new	constructor();	new(): HTMLFieldSetElement;
 HTMLFieldSetElement.disabled	attribute boolean disabled;	disabled: boolean;
 HTMLFieldSetElement.form	readonly attribute HTMLFormElement? form;	readonly form: HTMLFormElement | null;
 HTMLFieldSetElement.name	attribute DOMString name;	name: string;
@@ -312,12 +294,10 @@ HTMLFieldSetElement.checkValidity	boolean checkValidity();	checkValidity(): bool
 HTMLFieldSetElement.reportValidity	boolean reportValidity();	reportValidity(): boolean;
 HTMLFieldSetElement.setCustomValidity	undefined setCustomValidity(DOMString error);	setCustomValidity(error: string): void;
 HTMLFontElement	interface HTMLFontElement : HTMLElement {};	interface HTMLFontElement extends HTMLElement {
-HTMLFontElement.new	constructor();	new(): HTMLFontElement;
 HTMLFontElement.color	attribute [LegacyNullToEmptyString] DOMString color;	color: string;
 HTMLFontElement.face	attribute DOMString face;	face: string;
 HTMLFontElement.size	attribute DOMString size;	size: string;
 HTMLFormElement	interface HTMLFormElement : HTMLElement {};	interface HTMLFormElement extends HTMLElement {
-HTMLFormElement.new	constructor();	new(): HTMLFormElement;
 HTMLFormElement.acceptCharset	attribute DOMString acceptCharset;	acceptCharset: string;
 HTMLFormElement.action	attribute USVString action;	action: string;
 HTMLFormElement.autocomplete	attribute DOMString autocomplete;	autocomplete: AutoFillBase;
@@ -337,7 +317,6 @@ HTMLFormElement.reset	undefined reset();	reset(): void;
 HTMLFormElement.checkValidity	boolean checkValidity();	checkValidity(): boolean;
 HTMLFormElement.reportValidity	boolean reportValidity();	reportValidity(): boolean;
 HTMLFrameElement	interface HTMLFrameElement : HTMLElement {};	interface HTMLFrameElement extends HTMLElement {
-HTMLFrameElement.new	constructor();	new(): HTMLFrameElement;
 HTMLFrameElement.name	attribute DOMString name;	name: string;
 HTMLFrameElement.scrolling	attribute DOMString scrolling;	scrolling: string;
 HTMLFrameElement.src	attribute USVString src;	src: string;
@@ -349,7 +328,6 @@ HTMLFrameElement.contentWindow	readonly attribute WindowProxy? contentWindow;	re
 HTMLFrameElement.marginHeight	attribute [LegacyNullToEmptyString] DOMString marginHeight;	marginHeight: string;
 HTMLFrameElement.marginWidth	attribute [LegacyNullToEmptyString] DOMString marginWidth;	marginWidth: string;
 HTMLFrameSetElement	interface HTMLFrameSetElement : HTMLElement {};	interface HTMLFrameSetElement extends HTMLElement, WindowEventHandlers {
-HTMLFrameSetElement.new	constructor();	new(): HTMLFrameSetElement;
 HTMLFrameSetElement.cols	attribute DOMString cols;	cols: string;
 HTMLFrameSetElement.rows	attribute DOMString rows;	rows: string;
 HTMLFrameSetElement.ongamepadconnected	attribute EventHandler ongamepadconnected;	ongamepadconnected: ((this: WindowEventHandlers, ev: GamepadEvent) => any) | null;
@@ -373,22 +351,17 @@ HTMLFrameSetElement.onstorage	attribute EventHandler onstorage;	onstorage: ((thi
 HTMLFrameSetElement.onunhandledrejection	attribute EventHandler onunhandledrejection;	onunhandledrejection: ((this: WindowEventHandlers, ev: PromiseRejectionEvent) => any) | null;
 HTMLFrameSetElement.onunload	attribute EventHandler onunload;	onunload: ((this: WindowEventHandlers, ev: Event) => any) | null;
 HTMLHRElement	interface HTMLHRElement : HTMLElement {};	interface HTMLHRElement extends HTMLElement {
-HTMLHRElement.new	constructor();	new(): HTMLHRElement;
 HTMLHRElement.align	attribute DOMString align;	align: string;
 HTMLHRElement.color	attribute DOMString color;	color: string;
 HTMLHRElement.noShade	attribute boolean noShade;	noShade: boolean;
 HTMLHRElement.size	attribute DOMString size;	size: string;
 HTMLHRElement.width	attribute DOMString width;	width: string;
 HTMLHeadElement	interface HTMLHeadElement : HTMLElement {};	interface HTMLHeadElement extends HTMLElement {
-HTMLHeadElement.new	constructor();	new(): HTMLHeadElement;
 HTMLHeadingElement	interface HTMLHeadingElement : HTMLElement {};	interface HTMLHeadingElement extends HTMLElement {
-HTMLHeadingElement.new	constructor();	new(): HTMLHeadingElement;
 HTMLHeadingElement.align	attribute DOMString align;	align: string;
 HTMLHtmlElement	interface HTMLHtmlElement : HTMLElement {};	interface HTMLHtmlElement extends HTMLElement {
-HTMLHtmlElement.new	constructor();	new(): HTMLHtmlElement;
 HTMLHtmlElement.version	attribute DOMString version;	version: string;
 HTMLIFrameElement	interface HTMLIFrameElement : HTMLElement {};	interface HTMLIFrameElement extends HTMLElement {
-HTMLIFrameElement.new	constructor();	new(): HTMLIFrameElement;
 HTMLIFrameElement.src	attribute USVString src;	src: string;
 HTMLIFrameElement.srcdoc	attribute (TrustedHTML or DOMString) srcdoc;	srcdoc: string;
 HTMLIFrameElement.name	attribute DOMString name;	name: string;
@@ -411,7 +384,6 @@ HTMLIFrameElement.marginWidth	attribute [LegacyNullToEmptyString] DOMString marg
 HTMLImageElement	interface HTMLImageElement : HTMLElement {};	interface HTMLImageElement extends HTMLElement {
 HTMLImageElement.x	readonly attribute long x;	readonly x: number;
 HTMLImageElement.y	readonly attribute long y;	readonly y: number;
-HTMLImageElement.new	constructor();	new(): HTMLImageElement;
 HTMLImageElement.alt	attribute DOMString alt;	alt: string;
 HTMLImageElement.src	attribute USVString src;	src: string;
 HTMLImageElement.srcset	attribute USVString srcset;	srcset: string;
@@ -441,7 +413,6 @@ HTMLInputElement	interface HTMLInputElement : HTMLElement {};	interface HTMLInpu
 HTMLInputElement.webkitdirectory	attribute boolean webkitdirectory;	webkitdirectory: boolean;
 HTMLInputElement.webkitEntries	readonly attribute FrozenArray<FileSystemEntry> webkitEntries;	readonly webkitEntries: ReadonlyArray<FileSystemEntry>;
 HTMLInputElement.capture	attribute DOMString capture;	capture: string;
-HTMLInputElement.new	constructor();	new(): HTMLInputElement;
 HTMLInputElement.accept	attribute DOMString accept;	accept: string;
 HTMLInputElement.alt	attribute DOMString alt;	alt: string;
 HTMLInputElement.autocomplete	attribute DOMString autocomplete;	autocomplete: AutoFill;
@@ -501,20 +472,16 @@ HTMLInputElement.useMap	attribute DOMString useMap;	useMap: string;
 HTMLInputElement.popoverTargetElement	attribute Element? popoverTargetElement;	popoverTargetElement: Element | null;
 HTMLInputElement.popoverTargetAction	attribute DOMString popoverTargetAction;	popoverTargetAction: string;
 HTMLLIElement	interface HTMLLIElement : HTMLElement {};	interface HTMLLIElement extends HTMLElement {
-HTMLLIElement.new	constructor();	new(): HTMLLIElement;
 HTMLLIElement.value	attribute long value;	value: number;
 HTMLLIElement.type	attribute DOMString type;	type: string;
 HTMLLabelElement	interface HTMLLabelElement : HTMLElement {};	interface HTMLLabelElement extends HTMLElement {
-HTMLLabelElement.new	constructor();	new(): HTMLLabelElement;
 HTMLLabelElement.form	readonly attribute HTMLFormElement? form;	readonly form: HTMLFormElement | null;
 HTMLLabelElement.htmlFor	attribute DOMString htmlFor;	htmlFor: string;
 HTMLLabelElement.control	readonly attribute HTMLElement? control;	readonly control: HTMLElement | null;
 HTMLLegendElement	interface HTMLLegendElement : HTMLElement {};	interface HTMLLegendElement extends HTMLElement {
-HTMLLegendElement.new	constructor();	new(): HTMLLegendElement;
 HTMLLegendElement.form	readonly attribute HTMLFormElement? form;	readonly form: HTMLFormElement | null;
 HTMLLegendElement.align	attribute DOMString align;	align: string;
 HTMLLinkElement	interface HTMLLinkElement : HTMLElement {};	interface HTMLLinkElement extends HTMLElement, LinkStyle {
-HTMLLinkElement.new	constructor();	new(): HTMLLinkElement;
 HTMLLinkElement.href	attribute USVString href;	href: string;
 HTMLLinkElement.crossOrigin	attribute DOMString? crossOrigin;	crossOrigin: string | null;
 HTMLLinkElement.rel	attribute DOMString rel;	rel: string;
@@ -536,11 +503,9 @@ HTMLLinkElement.rev	attribute DOMString rev;	rev: string;
 HTMLLinkElement.target	attribute DOMString target;	target: string;
 HTMLLinkElement.sheet	readonly attribute CSSStyleSheet? sheet;	readonly sheet: CSSStyleSheet | null;
 HTMLMapElement	interface HTMLMapElement : HTMLElement {};	interface HTMLMapElement extends HTMLElement {
-HTMLMapElement.new	constructor();	new(): HTMLMapElement;
 HTMLMapElement.name	attribute DOMString name;	name: string;
 HTMLMapElement.areas	readonly attribute HTMLCollection areas;	readonly areas: HTMLCollection;
 HTMLMarqueeElement	interface HTMLMarqueeElement : HTMLElement {};	interface HTMLMarqueeElement extends HTMLElement {
-HTMLMarqueeElement.new	constructor();	new(): HTMLMarqueeElement;
 HTMLMarqueeElement.behavior	attribute DOMString behavior;	behavior: string;
 HTMLMarqueeElement.bgColor	attribute DOMString bgColor;	bgColor: string;
 HTMLMarqueeElement.direction	attribute DOMString direction;	direction: string;
@@ -606,17 +571,14 @@ HTMLMediaElement.captureStream	MediaStream captureStream();	captureStream(): Med
 HTMLMediaElement.remote	readonly attribute RemotePlayback remote;	readonly remote: RemotePlayback;
 HTMLMediaElement.disableRemotePlayback	attribute boolean disableRemotePlayback;	disableRemotePlayback: boolean;
 HTMLMenuElement	interface HTMLMenuElement : HTMLElement {};	interface HTMLMenuElement extends HTMLElement {
-HTMLMenuElement.new	constructor();	new(): HTMLMenuElement;
 HTMLMenuElement.compact	attribute boolean compact;	compact: boolean;
 HTMLMetaElement	interface HTMLMetaElement : HTMLElement {};	interface HTMLMetaElement extends HTMLElement {
-HTMLMetaElement.new	constructor();	new(): HTMLMetaElement;
 HTMLMetaElement.name	attribute DOMString name;	name: string;
 HTMLMetaElement.httpEquiv	attribute DOMString httpEquiv;	httpEquiv: string;
 HTMLMetaElement.content	attribute DOMString content;	content: string;
 HTMLMetaElement.media	attribute DOMString media;	media: string;
 HTMLMetaElement.scheme	attribute DOMString scheme;	scheme: string;
 HTMLMeterElement	interface HTMLMeterElement : HTMLElement {};	interface HTMLMeterElement extends HTMLElement {
-HTMLMeterElement.new	constructor();	new(): HTMLMeterElement;
 HTMLMeterElement.value	attribute double value;	value: number;
 HTMLMeterElement.min	attribute double min;	min: number;
 HTMLMeterElement.max	attribute double max;	max: number;
@@ -625,17 +587,14 @@ HTMLMeterElement.high	attribute double high;	high: number;
 HTMLMeterElement.optimum	attribute double optimum;	optimum: number;
 HTMLMeterElement.labels	readonly attribute NodeList labels;	readonly labels: NodeListOf<HTMLLabelElement>;
 HTMLModElement	interface HTMLModElement : HTMLElement {};	interface HTMLModElement extends HTMLElement {
-HTMLModElement.new	constructor();	new(): HTMLModElement;
 HTMLModElement.cite	attribute USVString cite;	cite: string;
 HTMLModElement.dateTime	attribute DOMString dateTime;	dateTime: string;
 HTMLOListElement	interface HTMLOListElement : HTMLElement {};	interface HTMLOListElement extends HTMLElement {
-HTMLOListElement.new	constructor();	new(): HTMLOListElement;
 HTMLOListElement.reversed	attribute boolean reversed;	reversed: boolean;
 HTMLOListElement.start	attribute long start;	start: number;
 HTMLOListElement.type	attribute DOMString type;	type: string;
 HTMLOListElement.compact	attribute boolean compact;	compact: boolean;
 HTMLObjectElement	interface HTMLObjectElement : HTMLElement {};	interface HTMLObjectElement extends HTMLElement {
-HTMLObjectElement.new	constructor();	new(): HTMLObjectElement;
 HTMLObjectElement.data	attribute USVString data;	data: string;
 HTMLObjectElement.type	attribute DOMString type;	type: string;
 HTMLObjectElement.name	attribute DOMString name;	name: string;
@@ -663,11 +622,9 @@ HTMLObjectElement.codeType	attribute DOMString codeType;	codeType: string;
 HTMLObjectElement.useMap	attribute DOMString useMap;	useMap: string;
 HTMLObjectElement.border	attribute [LegacyNullToEmptyString] DOMString border;	border: string;
 HTMLOptGroupElement	interface HTMLOptGroupElement : HTMLElement {};	interface HTMLOptGroupElement extends HTMLElement {
-HTMLOptGroupElement.new	constructor();	new(): HTMLOptGroupElement;
 HTMLOptGroupElement.disabled	attribute boolean disabled;	disabled: boolean;
 HTMLOptGroupElement.label	attribute DOMString label;	label: string;
 HTMLOptionElement	interface HTMLOptionElement : HTMLElement {};	interface HTMLOptionElement extends HTMLElement {
-HTMLOptionElement.new	constructor();	new(): HTMLOptionElement;
 HTMLOptionElement.disabled	attribute boolean disabled;	disabled: boolean;
 HTMLOptionElement.form	readonly attribute HTMLFormElement? form;	readonly form: HTMLFormElement | null;
 HTMLOptionElement.label	attribute DOMString label;	label: string;
@@ -679,7 +636,6 @@ HTMLOptionElement.index	readonly attribute long index;	readonly index: number;
 HTMLOrSVGImageElement	typedef (HTMLImageElement or SVGImageElement) HTMLOrSVGImageElement;	type HTMLOrSVGImageElement = HTMLImageElement | SVGImageElement;
 HTMLOrSVGScriptElement	typedef (HTMLScriptElement or SVGScriptElement) HTMLOrSVGScriptElement;	type HTMLOrSVGScriptElement = HTMLScriptElement | SVGScriptElement;
 HTMLOutputElement	interface HTMLOutputElement : HTMLElement {};	interface HTMLOutputElement extends HTMLElement {
-HTMLOutputElement.new	constructor();	new(): HTMLOutputElement;
 HTMLOutputElement.htmlFor	readonly attribute DOMTokenList htmlFor;	get htmlFor(): DOMTokenList; ┃ set htmlFor(value: string);
 HTMLOutputElement.form	readonly attribute HTMLFormElement? form;	readonly form: HTMLFormElement | null;
 HTMLOutputElement.name	attribute DOMString name;	name: string;
@@ -694,30 +650,23 @@ HTMLOutputElement.reportValidity	boolean reportValidity();	reportValidity(): boo
 HTMLOutputElement.setCustomValidity	undefined setCustomValidity(DOMString error);	setCustomValidity(error: string): void;
 HTMLOutputElement.labels	readonly attribute NodeList labels;	readonly labels: NodeListOf<HTMLLabelElement>;
 HTMLParagraphElement	interface HTMLParagraphElement : HTMLElement {};	interface HTMLParagraphElement extends HTMLElement {
-HTMLParagraphElement.new	constructor();	new(): HTMLParagraphElement;
 HTMLParagraphElement.align	attribute DOMString align;	align: string;
 HTMLParamElement	interface HTMLParamElement : HTMLElement {};	interface HTMLParamElement extends HTMLElement {
-HTMLParamElement.new	constructor();	new(): HTMLParamElement;
 HTMLParamElement.name	attribute DOMString name;	name: string;
 HTMLParamElement.value	attribute DOMString value;	value: string;
 HTMLParamElement.type	attribute DOMString type;	type: string;
 HTMLParamElement.valueType	attribute DOMString valueType;	valueType: string;
 HTMLPictureElement	interface HTMLPictureElement : HTMLElement {};	interface HTMLPictureElement extends HTMLElement {
-HTMLPictureElement.new	constructor();	new(): HTMLPictureElement;
 HTMLPreElement	interface HTMLPreElement : HTMLElement {};	interface HTMLPreElement extends HTMLElement {
-HTMLPreElement.new	constructor();	new(): HTMLPreElement;
 HTMLPreElement.width	attribute long width;	width: number;
 HTMLProgressElement	interface HTMLProgressElement : HTMLElement {};	interface HTMLProgressElement extends HTMLElement {
-HTMLProgressElement.new	constructor();	new(): HTMLProgressElement;
 HTMLProgressElement.value	attribute double value;	value: number;
 HTMLProgressElement.max	attribute double max;	max: number;
 HTMLProgressElement.position	readonly attribute double position;	readonly position: number;
 HTMLProgressElement.labels	readonly attribute NodeList labels;	readonly labels: NodeListOf<HTMLLabelElement>;
 HTMLQuoteElement	interface HTMLQuoteElement : HTMLElement {};	interface HTMLQuoteElement extends HTMLElement {
-HTMLQuoteElement.new	constructor();	new(): HTMLQuoteElement;
 HTMLQuoteElement.cite	attribute USVString cite;	cite: string;
 HTMLScriptElement	interface HTMLScriptElement : HTMLElement {};	interface HTMLScriptElement extends HTMLElement {
-HTMLScriptElement.new	constructor();	new(): HTMLScriptElement;
 HTMLScriptElement.type	attribute DOMString type;	type: string;
 HTMLScriptElement.src	attribute (TrustedScriptURL or USVString) src;	src: string;
 HTMLScriptElement.noModule	attribute boolean noModule;	noModule: boolean;
@@ -736,7 +685,6 @@ HTMLScriptElement.charset	attribute DOMString charset;	charset: string;
 HTMLScriptElement.event	attribute DOMString event;	event: string;
 HTMLScriptElement.htmlFor	attribute DOMString htmlFor;	htmlFor: string;
 HTMLSelectElement	interface HTMLSelectElement : HTMLElement {};	interface HTMLSelectElement extends HTMLElement {
-HTMLSelectElement.new	constructor();	new(): HTMLSelectElement;
 HTMLSelectElement.autocomplete	attribute DOMString autocomplete;	autocomplete: AutoFill;
 HTMLSelectElement.disabled	attribute boolean disabled;	disabled: boolean;
 HTMLSelectElement.form	readonly attribute HTMLFormElement? form;	readonly form: HTMLFormElement | null;
@@ -764,15 +712,12 @@ HTMLSelectElement.setCustomValidity	undefined setCustomValidity(DOMString error)
 HTMLSelectElement.showPicker	undefined showPicker();	showPicker(): void;
 HTMLSelectElement.labels	readonly attribute NodeList labels;	readonly labels: NodeListOf<HTMLLabelElement>;
 HTMLSelectedContentElement	interface HTMLSelectedContentElement : HTMLElement {};	interface HTMLSelectedContentElement extends HTMLElement {
-HTMLSelectedContentElement.new	constructor();	new(): HTMLSelectedContentElement;
 HTMLSlotElement	interface HTMLSlotElement : HTMLElement {};	interface HTMLSlotElement extends HTMLElement {
-HTMLSlotElement.new	constructor();	new(): HTMLSlotElement;
 HTMLSlotElement.name	attribute DOMString name;	name: string;
 HTMLSlotElement.assignedNodes	sequence<Node> assignedNodes(optional AssignedNodesOptions options = {});	assignedNodes(options?: AssignedNodesOptions): Node[];
 HTMLSlotElement.assignedElements	sequence<Element> assignedElements(optional AssignedNodesOptions options = {});	assignedElements(options?: AssignedNodesOptions): Element[];
 HTMLSlotElement.assign	undefined assign((Element or Text)... nodes);	assign(...nodes: (Element | Text)[]): void;
 HTMLSourceElement	interface HTMLSourceElement : HTMLElement {};	interface HTMLSourceElement extends HTMLElement {
-HTMLSourceElement.new	constructor();	new(): HTMLSourceElement;
 HTMLSourceElement.src	attribute USVString src;	src: string;
 HTMLSourceElement.type	attribute DOMString type;	type: string;
 HTMLSourceElement.srcset	attribute USVString srcset;	srcset: string;
@@ -781,19 +726,15 @@ HTMLSourceElement.media	attribute DOMString media;	media: string;
 HTMLSourceElement.width	attribute unsigned long width;	width: number;
 HTMLSourceElement.height	attribute unsigned long height;	height: number;
 HTMLSpanElement	interface HTMLSpanElement : HTMLElement {};	interface HTMLSpanElement extends HTMLElement {
-HTMLSpanElement.new	constructor();	new(): HTMLSpanElement;
 HTMLStyleElement	interface HTMLStyleElement : HTMLElement {};	interface HTMLStyleElement extends HTMLElement, LinkStyle {
-HTMLStyleElement.new	constructor();	new(): HTMLStyleElement;
 HTMLStyleElement.disabled	attribute boolean disabled;	disabled: boolean;
 HTMLStyleElement.media	attribute DOMString media;	media: string;
 HTMLStyleElement.blocking	readonly attribute DOMTokenList blocking;	get blocking(): DOMTokenList; ┃ set blocking(value: string);
 HTMLStyleElement.type	attribute DOMString type;	type: string;
 HTMLStyleElement.sheet	readonly attribute CSSStyleSheet? sheet;	readonly sheet: CSSStyleSheet | null;
 HTMLTableCaptionElement	interface HTMLTableCaptionElement : HTMLElement {};	interface HTMLTableCaptionElement extends HTMLElement {
-HTMLTableCaptionElement.new	constructor();	new(): HTMLTableCaptionElement;
 HTMLTableCaptionElement.align	attribute DOMString align;	align: string;
 HTMLTableCellElement	interface HTMLTableCellElement : HTMLElement {};	interface HTMLTableCellElement extends HTMLElement {
-HTMLTableCellElement.new	constructor();	new(): HTMLTableCellElement;
 HTMLTableCellElement.colSpan	attribute unsigned long colSpan;	colSpan: number;
 HTMLTableCellElement.rowSpan	attribute unsigned long rowSpan;	rowSpan: number;
 HTMLTableCellElement.headers	attribute DOMString headers;	headers: string;
@@ -810,7 +751,6 @@ HTMLTableCellElement.noWrap	attribute boolean noWrap;	noWrap: boolean;
 HTMLTableCellElement.vAlign	attribute DOMString vAlign;	vAlign: string;
 HTMLTableCellElement.bgColor	attribute [LegacyNullToEmptyString] DOMString bgColor;	bgColor: string;
 HTMLTableColElement	interface HTMLTableColElement : HTMLElement {};	interface HTMLTableColElement extends HTMLElement {
-HTMLTableColElement.new	constructor();	new(): HTMLTableColElement;
 HTMLTableColElement.span	attribute unsigned long span;	span: number;
 HTMLTableColElement.align	attribute DOMString align;	align: string;
 HTMLTableColElement.ch	attribute DOMString ch;	ch: string;
@@ -818,7 +758,6 @@ HTMLTableColElement.chOff	attribute DOMString chOff;	chOff: string;
 HTMLTableColElement.vAlign	attribute DOMString vAlign;	vAlign: string;
 HTMLTableColElement.width	attribute DOMString width;	width: string;
 HTMLTableElement	interface HTMLTableElement : HTMLElement {};	interface HTMLTableElement extends HTMLElement {
-HTMLTableElement.new	constructor();	new(): HTMLTableElement;
 HTMLTableElement.caption	attribute HTMLTableCaptionElement? caption;	caption: HTMLTableCaptionElement | null;
 HTMLTableElement.createCaption	HTMLTableCaptionElement createCaption();	createCaption(): HTMLTableCaptionElement;
 HTMLTableElement.deleteCaption	undefined deleteCaption();	deleteCaption(): void;
@@ -843,7 +782,6 @@ HTMLTableElement.bgColor	attribute [LegacyNullToEmptyString] DOMString bgColor;	
 HTMLTableElement.cellPadding	attribute [LegacyNullToEmptyString] DOMString cellPadding;	cellPadding: string;
 HTMLTableElement.cellSpacing	attribute [LegacyNullToEmptyString] DOMString cellSpacing;	cellSpacing: string;
 HTMLTableRowElement	interface HTMLTableRowElement : HTMLElement {};	interface HTMLTableRowElement extends HTMLElement {
-HTMLTableRowElement.new	constructor();	new(): HTMLTableRowElement;
 HTMLTableRowElement.rowIndex	readonly attribute long rowIndex;	readonly rowIndex: number;
 HTMLTableRowElement.sectionRowIndex	readonly attribute long sectionRowIndex;	readonly sectionRowIndex: number;
 HTMLTableRowElement.cells	readonly attribute HTMLCollection cells;	readonly cells: HTMLCollectionOf<HTMLTableCellElement>;
@@ -855,7 +793,6 @@ HTMLTableRowElement.chOff	attribute DOMString chOff;	chOff: string;
 HTMLTableRowElement.vAlign	attribute DOMString vAlign;	vAlign: string;
 HTMLTableRowElement.bgColor	attribute [LegacyNullToEmptyString] DOMString bgColor;	bgColor: string;
 HTMLTableSectionElement	interface HTMLTableSectionElement : HTMLElement {};	interface HTMLTableSectionElement extends HTMLElement {
-HTMLTableSectionElement.new	constructor();	new(): HTMLTableSectionElement;
 HTMLTableSectionElement.rows	readonly attribute HTMLCollection rows;	readonly rows: HTMLCollectionOf<HTMLTableRowElement>;
 HTMLTableSectionElement.insertRow	HTMLTableRowElement insertRow(optional long index = -1);	insertRow(index?: number): HTMLTableRowElement;
 HTMLTableSectionElement.deleteRow	undefined deleteRow(long index);	deleteRow(index: number): void;
@@ -864,7 +801,6 @@ HTMLTableSectionElement.ch	attribute DOMString ch;	ch: string;
 HTMLTableSectionElement.chOff	attribute DOMString chOff;	chOff: string;
 HTMLTableSectionElement.vAlign	attribute DOMString vAlign;	vAlign: string;
 HTMLTemplateElement	interface HTMLTemplateElement : HTMLElement {};	interface HTMLTemplateElement extends HTMLElement {
-HTMLTemplateElement.new	constructor();	new(): HTMLTemplateElement;
 HTMLTemplateElement.content	readonly attribute DocumentFragment content;	readonly content: DocumentFragment;
 HTMLTemplateElement.shadowRootMode	attribute DOMString shadowRootMode;	shadowRootMode: string;
 HTMLTemplateElement.shadowRootDelegatesFocus	attribute boolean shadowRootDelegatesFocus;	shadowRootDelegatesFocus: boolean;
@@ -873,7 +809,6 @@ HTMLTemplateElement.shadowRootSlotAssignment	attribute DOMString shadowRootSlotA
 HTMLTemplateElement.shadowRootClonable	attribute boolean shadowRootClonable;	shadowRootClonable: boolean;
 HTMLTemplateElement.shadowRootCustomElementRegistry	attribute DOMString shadowRootCustomElementRegistry;	shadowRootCustomElementRegistry: string;
 HTMLTextAreaElement	interface HTMLTextAreaElement : HTMLElement {};	interface HTMLTextAreaElement extends HTMLElement {
-HTMLTextAreaElement.new	constructor();	new(): HTMLTextAreaElement;
 HTMLTextAreaElement.autocomplete	attribute DOMString autocomplete;	autocomplete: AutoFill;
 HTMLTextAreaElement.cols	attribute unsigned long cols;	cols: number;
 HTMLTextAreaElement.dirName	attribute DOMString dirName;	dirName: string;
@@ -906,13 +841,10 @@ HTMLTextAreaElement.setRangeText	undefined setRangeText(DOMString replacement);	
 HTMLTextAreaElement.setRangeText	undefined setRangeText(DOMString replacement, unsigned long start, unsigned long end, optional SelectionMode selectionMode = "preserve");	setRangeText(replacement: string): void; ┃ setRangeText(replacement: string, start: number, end: number, selectionMode?: SelectionMode): void;
 HTMLTextAreaElement.setSelectionRange	undefined setSelectionRange(unsigned long start, unsigned long end, optional DOMString direction);	setSelectionRange(start: number | null, end: number | null, direction?: SelectionDirection): void;
 HTMLTimeElement	interface HTMLTimeElement : HTMLElement {};	interface HTMLTimeElement extends HTMLElement {
-HTMLTimeElement.new	constructor();	new(): HTMLTimeElement;
 HTMLTimeElement.dateTime	attribute DOMString dateTime;	dateTime: string;
 HTMLTitleElement	interface HTMLTitleElement : HTMLElement {};	interface HTMLTitleElement extends HTMLElement {
-HTMLTitleElement.new	constructor();	new(): HTMLTitleElement;
 HTMLTitleElement.text	attribute DOMString text;	text: string;
 HTMLTrackElement	interface HTMLTrackElement : HTMLElement {};	interface HTMLTrackElement extends HTMLElement {
-HTMLTrackElement.new	constructor();	new(): HTMLTrackElement;
 HTMLTrackElement.kind	attribute DOMString kind;	kind: string;
 HTMLTrackElement.src	attribute USVString src;	src: string;
 HTMLTrackElement.srclang	attribute DOMString srclang;	srclang: string;
@@ -925,12 +857,10 @@ HTMLTrackElement.ERROR	const unsigned short ERROR = 3;	readonly ERROR: 3;
 HTMLTrackElement.readyState	readonly attribute unsigned short readyState;	readonly readyState: number;
 HTMLTrackElement.track	readonly attribute TextTrack track;	readonly track: TextTrack;
 HTMLUListElement	interface HTMLUListElement : HTMLElement {};	interface HTMLUListElement extends HTMLElement {
-HTMLUListElement.new	constructor();	new(): HTMLUListElement;
 HTMLUListElement.compact	attribute boolean compact;	compact: boolean;
 HTMLUListElement.type	attribute DOMString type;	type: string;
 HTMLUnknownElement	interface HTMLUnknownElement : HTMLElement {};	interface HTMLUnknownElement extends HTMLElement {
 HTMLVideoElement	interface HTMLVideoElement : HTMLMediaElement {};	interface HTMLVideoElement extends HTMLMediaElement {
-HTMLVideoElement.new	constructor();	new(): HTMLVideoElement;
 HTMLVideoElement.width	attribute unsigned long width;	width: number;
 HTMLVideoElement.height	attribute unsigned long height;	height: number;
 HTMLVideoElement.videoWidth	readonly attribute unsigned long videoWidth;	readonly videoWidth: number;

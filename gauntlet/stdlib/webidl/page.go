@@ -350,6 +350,8 @@ module browser {
     pub fn as(T ⊆ browser.Value) {
         fn(x ∈ browser.Value) (Option(T)) pure { host expr "((x) => x instanceof ${T} ? x : null)(${x})" }
     }
+    // BYTES asks whether a value is a table of bytes, as ImageData.data is where its pixels are bytes.
+    pub fn bytes(x ∈ browser.Value) (Option(Array(0..255))) { host expr "((x) => x instanceof Uint8Array || x instanceof Uint8ClampedArray ? x : null)(${x})" }
     pub set Promise(T) = host "Promise<${T}>"
     pub set Record = host "object"
     pub set ArrayBuffer = host "ArrayBuffer"
@@ -533,6 +535,9 @@ func (pg *Page) Draft() (files, rows map[string]string, walls map[string]int, na
 				switch m.Kind {
 				case "constructor":
 					name, static = "new", true
+					if strings.Contains(m.Exts, "HTMLConstructor") { // for a class that extends the element: called, it always throws, Illegal constructor
+						continue
+					}
 				case "iterable", "maplike", "setlike", "async_iterable":
 					name = "forEach"
 				}

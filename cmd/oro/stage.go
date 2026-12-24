@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"errors"
 	"fmt"
 	"io"
@@ -14,30 +15,46 @@ import (
 
 // stage prints what is left of each export of src when all that is known is computed: the evaluator's residual, read back as the language it is (ADR 0212, ir.Reify). The thesis is visible in it, a target deciding where evaluation stops:
 // `oro stage -target=blas` stops at blas's own dot product, and `-target=go` at one loop.
+// As `oro check` does, it loads the part of the target the program mentions, and the whole where that is refused.
 func stage(w io.Writer, targetDir, src, target string, steps bool, path string, asJ bool) error {
+	var said, notes bytes.Buffer
+	part, err := stageOn(false, &said, &notes, targetDir, src, target, steps, path, asJ)
+	if err != nil && part {
+		said.Reset()
+		notes.Reset()
+		_, err = stageOn(true, &said, &notes, targetDir, src, target, steps, path, asJ)
+	}
+	_, _ = notes.WriteTo(os.Stderr)
+	if _, werr := said.WriteTo(w); err == nil {
+		err = werr
+	}
+	return err
+}
+
+func stageOn(whole bool, w, notes io.Writer, targetDir, src, target string, steps bool, path string, asJ bool) (bool, error) {
 	text, err := os.ReadFile(src)
 	if err != nil {
-		return err
+		return false, err
 	}
 	forms, err := core.ReadCompiled(string(text), src, filepath.SplitList(path))
 	if err != nil {
-		return fmt.Errorf("%s: %w", src, err)
+		return false, fmt.Errorf("%s: %w", src, err)
 	}
 	// THE TARGET IS LOADED FIRST, because it may carry definitions of its own —
 	// `D_T`, target-system.md §6.2 — and those are part of the program.
 	layers, err := emit.SearchPath(src, targetDir)
 	if err != nil {
-		return err
+		return false, err
 	}
-	tg, err := emit.LoadTargetLayers(target, layers, libDirs(src, path))
+	tg, part, err := emit.LoadTargetFor(whole, src, target, layers, libDirs(src, path))
 	if err != nil {
-		return err
+		return part, err
 	}
 	r, err := core.LoadResolved(forms, core.SearchPath(libDirs(src, path)), tg)
 	if err != nil {
-		return fmt.Errorf("%s: %w", src, err)
+		return part, fmt.Errorf("%s: %w", src, err)
 	}
-	nfs, err := eval.NormalForms(tg, r, func(s string) { fmt.Fprintf(os.Stderr, "note: %s\n", s) })
+	nfs, err := eval.NormalForms(tg, r, func(s string) { fmt.Fprintf(notes, "note: %s\n", s) })
 	// A term is printed as the core's s-expression, or under -j as J's
 	// expression for it, the notation a source file is written in.
 	show := func(t *core.Term) string {
@@ -48,7 +65,7 @@ func stage(w io.Writer, targetDir, src, target string, steps bool, path string, 
 	}
 	var own *eval.ExportError
 	if err != nil && !errors.As(err, &own) {
-		return fmt.Errorf("%s: %w", src, err) // refused on load: no export's
+		return part, fmt.Errorf("%s: %w", src, err) // refused on load: no export's
 	}
 	for i, q := range r.Exports {
 		if i > len(nfs) {
@@ -63,14 +80,14 @@ func stage(w io.Writer, targetDir, src, target string, steps bool, path string, 
 			fmt.Fprintf(w, "     %s\n  ⟶  ", show(r.Defs[q]))
 		}
 		if i == len(nfs) { // the export refused: what was printed before it stands
-			return fmt.Errorf("%s: %w", src, err)
+			return part, fmt.Errorf("%s: %w", src, err)
 		}
 		fmt.Fprintln(w, show(nfs[i]))
 	}
 	if err != nil {
-		return fmt.Errorf("%s: %w", src, err)
+		return part, fmt.Errorf("%s: %w", src, err)
 	}
-	return nil
+	return part, nil
 }
 
 // libDirs is the search path: the entry file's own directory first, so a

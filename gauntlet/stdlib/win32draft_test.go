@@ -195,13 +195,24 @@ var (
 
 // questions are those of a target: its functions, its drafted records, and the constants of its files.
 func questions(t *testing.T, target string, tg *emit.Target, m *winhdr.Model) (out []question) {
+	rows, err := winhdr.ReadRows(win32Dir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	rowed := map[string]bool{}
+	for _, r := range rows {
+		rowed[r.Header+"."+r.Name] = r.Kind == "fn"
+	}
 	seen := map[string]bool{}
 	for n, p := range tg.Prims.All() {
 		if n = declOf(n); p.CSym == "" || !strings.HasPrefix(n, "windows/") || strings.Contains(n, "#") || p.LendOf != "" {
 			continue
 		}
 		mod, base, _ := strings.Cut(strings.TrimPrefix(n, "windows/"), ".")
-		if !slices.Contains(m.Drafted()[mod], p.CSym) || seen[base] {
+		if p.CSym == "SendMessageA" && base != "SendMessageA" { // a message's own function: what its LPARAM holds is an address of the message's kind, `&c`, which C casts
+			continue
+		}
+		if !slices.Contains(m.Drafted()[mod], p.CSym) && !rowed[mod+"."+p.CSym] || seen[base] { // what a person wrote of a header read, too
 			continue
 		}
 		seen[base] = true

@@ -484,6 +484,9 @@ func (d *decl) parameter(i int) {
 	}
 	p := m.classOf(c.To)
 	narrow, wide := m.charOf(c.To)
+	if k := m.classOf(c.To); dir.Z && !wide && k.K == cInt && k.Size.S == 1 { // `_Null_terminated_ unsigned char *`, rpc's strings: a byte that ends in a zero is a character
+		narrow = true
+	}
 	if dir.OutPtr {
 		if dir.Opt {
 			null()

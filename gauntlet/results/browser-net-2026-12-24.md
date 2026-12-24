@@ -6,7 +6,7 @@ WebIDL does not: what throws, what a call keeps or writes, what is pure, and wha
 
 ## The programs
 
-Seven pages, 711 lines, in `examples/page/`. Each has a test in `cmd/build/page_NAME_test.go`, run in headless Chrome from 127.0.0.1.
+Eight pages, 762 lines, in `examples/page/`. Each has a test in `cmd/build/page_NAME_test.go`, run in headless Chrome from 127.0.0.1.
 
 | program | what it does | compared with |
 |---|---|---|
@@ -16,23 +16,21 @@ Seven pages, 711 lines, in `examples/page/`. Each has a test in `cmd/build/page_
 | feed | reads a stream piece by piece, a letter cut between two pieces; ended, cut short, stopped | what the server sent |
 | signed | verifies a message's HMAC-SHA256 | Go's `crypto/hmac` |
 | chat | a WebSocket chat that joins again when the line falls | a server of about 60 lines of Go in the test |
+| hash | a text's SHA-256 as it is typed, a late answer dropped | Go's `crypto/sha256` |
 | link | an address's host, path and parameters, and the address without its trackers | Go's `net/url` |
 
 ## What was said
 
-`gauntlet/stdlib/browser/prose_net.tsv` has 145 rows, each an expression Chrome ran. None was read in a standard.
+`gauntlet/stdlib/browser/prose_net.tsv` has 162 rows, each an expression Chrome ran. None was read in a standard.
 
 | kind | rows | where |
 |---|---|---|
-| throws | 65 | an address, a header, a label, a pattern or a key range a person or a server may give; a store that is shut or full |
-| promises | 70 | tables of octets a call copies or leaves as they were; lists nobody writes after |
+| throws | 70 | an address, a header, a label, a pattern or a key range a person or a server may give; a store that is shut or full |
+| promises | 82 | tables of octets a call copies or leaves as they were; lists nobody writes after |
 | pure | 8 | Blob's size and type, File's name and time, CryptoKey's type and extractable, URL.canParse |
 | answers | 2 | getRandomValues and encodeInto, which write the table lent to them |
 
-- 17 more rows are kept as comments, `# waits:`. Sixteen are constructors the check does not ask about; Chrome showed each by hand. The last is
-  `Headers.set`, which throws and cannot say so (below).
 - `where`, which needs no row: a redirect's status, a socket's closing code, a database's version from 1, 65,536 octets for getRandomValues.
-- `Promise.then` and `then2` say that their functions run one after another (`ordered`). Without it no page could count in one.
 - 31 files begin with what they are, their laws and what they do not say.
 
 Not said on purpose, since only a wrong program meets it: a call on a database after its transaction, a key that is none, `result` before its event,
@@ -45,46 +43,49 @@ Not said on purpose, since only a wrong program meets it: a call on a database a
 2. **A cell that functions share holds no host object**: "a kept function's state is a record of integers of the word, booleans and strings (ADR 0193)". A page
    cannot keep its present socket, database or AbortController. Written in the λ itself, the refusal says that the state "is lent nowhere (ADR 0133)", which
    is not the cause.
-3. **An ArrayBuffer cannot be read.** So no digest, signature, encrypted text, derived key or binary message can be shown. The planned page, a text's hash
-   against Go's, was not possible; signed verifies instead, whose answer is a boolean.
-4. **Promises do not compose.** `then` answers nothing: no chain, no `all`, `race` or `resolve`, a failure function at each level, and a failure lost in
+3. **Promises do not compose.** `then` answers nothing: no chain, no `all`, `race` or `resolve`, a failure function at each level, and a failure lost in
    silence where `then` is used alone. A stream's sink or source answers a promise, so none can be written.
-5. **A value of JSON is awkward to read.** There is `as` for interfaces; a text, a number and a list go through `js.typeof` and `js.at` by hand.
-6. **A module whose operation has a word of the language for a name is refused whole**, where its declaration makes a wrapper: "module browser/Cache defines keys,
-   which is the language's own". Shut: Cache, CacheStorage, CookieStore, PushSubscriptionJSON, and AudioBufferSourceOptions. `Headers.set` is why it does not
-   say that it throws.
-7. **The functions a WebAssembly module exports cannot be called**: they are in a Value.
+4. **A value of JSON is awkward to read.** There is `as` for interfaces; a text, a number and a list go through `js.typeof` and `js.at` by hand.
+5. **The functions a WebAssembly module exports cannot be called**: they are in a Value.
 
 ## Faults in the compiler
 
-- **A wrong answer.** A parameter claimed to be a table or a host's set takes a host value of another. This builds, and prints `undefined`:
-  `fn show(t ∈ Array(0..255)) () { console.log(decimal(len(t))) }` with `show(Blob.new())`. On Go too: `strings.NewReader("ab")` is taken for `Array(0..255)`,
-  and Go then refuses the text.
 - **`browser.as` of a dictionary** builds and stops at run: `browser.as(browser.JsonWebKey)(v)` is `x instanceof JsonWebKey`, a ReferenceError.
 - **A lent cell's set is lost where the λ writes it.** `fn up(t ∈ browser.EventTarget, n ∈ 1..60 inout) ()` whose listener does
   `n := if k < 30 { 2 * k } else { 60 }` is refused, 2 * k not proven; as a step of its own, `grow(n)`, it is taken.
+- **The claim of a lent cell is not known of what is read from it.** `fn next(n ∈ 0..2^50 inout) () { n := (n + 1) % 2^50 }`, called in a listener, is built, and
+  computes in `BigInt`: only the notes of the build say so. And two reads in a row are not known to be one number: `if n < 2^50 { n + 1 } else { 0 }` is refused, and
+  `k = n; if k < 2^50 { k + 1 } else { 0 }` is taken.
 - `js.get`, `js.at` and `JSON.stringify` are declared pure in `targets/js`, and read what may change; `js.get` of null throws.
 
-## Faults in the check and the generator
+## The generator
 
-- `Promise.then` needs `ordered` from `webidl/page.go`, and the check does not compare `ordered`.
-- A constructor is not asked about where its parent has one: WebSocket's, Worker's, every dictionary's with a parent.
-- `getRandomValues` and `encodeInto` write their table: `inout`.
 - A function that answers `Promise<undefined>` should answer `()`, as no promise can be made here.
 - `Response.new1` has no arm for an ArrayBuffer. `EventSource.new` throws at an address that is none; it is another's standard.
 
+## Found, and mended on `next` while this was written
+
+A header's set took a host's object of another set, `show(Blob.new())` at `Array(0..255)` printing `undefined`, the one wrong answer found; an ArrayBuffer could not be
+read; `use browser/Cache`, and four other modules, were refused whole; a promise's functions were not `ordered`; the check asked nothing of a constructor of an
+EventTarget. The first, the second and the third were met again here and are as they should be ([objectset](objectset-2026-12-24.md)).
+
 ## Checks
 
-The seven pages' tests and the declarations' test pass. Two failures were seen, when both ran at once on a loaded machine: `TestSignedInABrowser`, "WaitDelay
-expired before I/O complete", which then passed three times alone; and the declarations' test, "Chrome came to no end of the rows", which then passed
-twice alone. The second has 20 seconds of virtual time for every worker's rows, and may fail again under load.
+The declarations' test passes on this tree. Twice it had failed, "Chrome came to no end of the rows", by a row of this step: it waited for a refused connection, which takes
+real time while Chrome's clock runs on, up to 9 of the 20 seconds a run has. It waits for nothing now, and 145 rows took 0.4 s of that clock in each of six runs, where they
+had taken 1 to 9.7.
+
+The eight pages' tests pass one at a time, in 55 s. **Side by side on a loaded machine they may fail**: once, with the processor at 96% from other work, five of eight did, each by
+"WaitDelay expired before I/O complete". Chrome had ended well, and its children held its output past the 5 seconds `program` allows, which `inChrome`
+(`cmd/build/page_test.go`) takes for a failure. Taking `exec.ErrWaitDelay` for no error there, since what the page says is judged after, all eight passed side by side, once; the
+machine may have been freer. That file is not this step's, so the change is proposed and not made.
 
 Two claims were tried and withdrawn: that `encrypt` and `decrypt` by RSA-OAEP's bare name leave the octets as they were. Making the key takes real time, Chrome's
 clock runs on, and the rows came to no end. Nothing was seen against them.
 
 ## Paid and bought
 
-Bought: seven pages, 145 shown sentences, seven walls. Paid: no line of the compiler. The declarations' test took 27 to 57 s, more than
+Bought: eight pages, 162 shown sentences, five walls. Paid: no line of the compiler. The declarations' test took 27 to 57 s, more than
 its rows alone explain, and was not timed quietly. A definition lent cells and used twice is written out twice: shelf's 101 lines are about 300 of
 JavaScript, owed. Compile time was not measured.
 
@@ -92,5 +93,5 @@ JavaScript, owed. Compile time was not measured.
 
 - No page for WebRTC, though two connections in one page would have done. None for WebTransport, push, notifications, credentials or payment: each asks a person,
   a server over HTTP/3 or an account.
-- No page for workers or locks: messages and a lock were built and read, not run. The Cache is shut (wall 6).
+- No page for workers, locks or the Cache: a program of each was built and its JavaScript read, not run.
 - A service worker's own side is not declared for a program.

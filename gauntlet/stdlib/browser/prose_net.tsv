@@ -1,5 +1,4 @@
 # What fetch, storage, cryptography, sockets, streams and the performance standards say in prose (README.md). A row that asks for another frame, a file or a connection fetches meanwhile: Chrome's own clock stands still while an answer is owed.
-# THE CHECK reads no row of a constructor whose interface is below another with one, WebSocket.new below EventTarget.new, and says that no declaration has it: those are after `waits:`, shown by Chrome all the same.
 Window.localStorage throws	(async () => { let said; const f = document.createElement("iframe"); f.sandbox = "allow-scripts"; onmessage = m => said = m.data; f.srcdoc = "<script>try { localStorage; parent.postMessage('nothing', '*') } catch (e) { parent.postMessage(e.name, '*') }</script>"; document.body.append(f); while (!said) await fetch("/"); return said })()	SecurityError
 window.localStorage throws	(async () => { let said; const f = document.createElement("iframe"); f.sandbox = "allow-scripts"; onmessage = m => said = m.data; f.srcdoc = "<script>try { localStorage; parent.postMessage('nothing', '*') } catch (e) { parent.postMessage(e.name, '*') }</script>"; document.body.append(f); while (!said) await fetch("/"); return said })()	SecurityError
 Window.sessionStorage throws	(async () => { let said; const f = document.createElement("iframe"); f.sandbox = "allow-scripts"; onmessage = m => said = m.data; f.srcdoc = "<script>try { sessionStorage; parent.postMessage('nothing', '*') } catch (e) { parent.postMessage(e.name, '*') }</script>"; document.body.append(f); while (!said) await fetch("/"); return said })()	SecurityError
@@ -13,7 +12,7 @@ window.atob throws	atob("a")	InvalidCharacterError
 Window.btoa throws	btoa("€")	InvalidCharacterError
 window.btoa throws	btoa("€")	InvalidCharacterError
 Headers.append throws	new Headers().append("a", "b\nc")	TypeError
-# waits for the compiler, which takes no wrapper named `set`: Headers.set throws	new Headers().set("a", "b\nc")	TypeError
+Headers.set throws	new Headers().set("a", "b\nc")	TypeError
 Headers.new1 throws	new Headers([["a", "b\nc"]])	TypeError
 Headers.new1_Record throws	new Headers({"a b": "c"})	TypeError
 Request.new_String throws	new Request("http://")	TypeError
@@ -35,7 +34,7 @@ XMLHttpRequest.open5 throws	new XMLHttpRequest().open("GET", "http://", true, "u
 XMLHttpRequest.open5_Bool throws	new XMLHttpRequest().open("GET", "http://", true, null, "p")	SyntaxError
 XMLHttpRequest.open5_Bool_String throws	new XMLHttpRequest().open("GET", "http://", true, "u", null)	SyntaxError
 XMLHttpRequest.setRequestHeader throws	(() => { const x = new XMLHttpRequest(); x.open("GET", "/"); x.setRequestHeader("a", "b\nc") })()	SyntaxError
-# waits: WebSocket.new throws	new WebSocket("ws://")	SyntaxError
+WebSocket.new throws	new WebSocket("ws://")	SyntaxError
 WebSocket.new2 throws	new WebSocket("ws://", "chat")	SyntaxError
 WebSocket.new2_Strings throws	new WebSocket("ws://", ["chat"])	SyntaxError
 WebTransport.new throws	new WebTransport("https://")	SyntaxError
@@ -55,7 +54,7 @@ URLPattern.new2_URLPatternInit_URLPatternOptions throws	new URLPattern({ pathnam
 RTCPeerConnection.new1 throws	new RTCPeerConnection({ iceServers: [{ urls: "nowhere" }] })	SyntaxError
 RTCPeerConnection.setConfiguration1 throws	(() => { const c = new RTCPeerConnection(); try { c.setConfiguration({ iceServers: [{ urls: "nowhere" }] }) } finally { c.close() } })()	SyntaxError
 RTCIceCandidate.new1 throws	new RTCIceCandidate({ candidate: "" })	TypeError
-# waits: PaymentRequest.new throws	new PaymentRequest([{ supportedMethods: "https://a.b/pay" }], { total: { label: "t", amount: { currency: "USD", value: "ten" } } })	TypeError
+PaymentRequest.new throws	new PaymentRequest([{ supportedMethods: "https://a.b/pay" }], { total: { label: "t", amount: { currency: "USD", value: "ten" } } })	TypeError
 PaymentRequest.new3 throws	new PaymentRequest([{ supportedMethods: "https://a.b/pay" }], { total: { label: "t", amount: { currency: "USD", value: "ten" } } }, {})	TypeError
 PublicKeyCredential.parseCreationOptionsFromJSON throws	PublicKeyCredential.parseCreationOptionsFromJSON({ rp: { name: "r" }, user: { id: "!!", name: "n", displayName: "d" }, challenge: "!!", pubKeyCredParams: [] })	EncodingError
 PublicKeyCredential.parseRequestOptionsFromJSON throws	PublicKeyCredential.parseRequestOptionsFromJSON({ challenge: "!!" })	EncodingError
@@ -80,23 +79,23 @@ SubtleCrypto.importKey_String promises	(async () => { const f = async a => new U
 SubtleCrypto.unwrapKey promises	(async () => { const g = { name: "AES-GCM", iv: new Uint8Array(12) }, k = await crypto.subtle.generateKey({ name: "AES-GCM", length: 128 }, true, ["wrapKey", "unwrapKey"]), a = new Uint8Array(await crypto.subtle.wrapKey("raw", k, k, g)), was = a.join(), p = crypto.subtle.unwrapKey("raw", a, k, g, { name: "AES-GCM" }, true, ["encrypt"]), b = a.join() === was; a.fill(9); return b + " " + (await p).type })()	true secret
 SubtleCrypto.unwrapKey_String_KeyUsages promises	(async () => { const g = { name: "AES-GCM", iv: new Uint8Array(12) }, k = await crypto.subtle.generateKey({ name: "AES-GCM", length: 128 }, true, ["wrapKey", "unwrapKey"]), a = new Uint8Array(await crypto.subtle.wrapKey("raw", k, k, g)), was = a.join(), p = crypto.subtle.unwrapKey("raw", a, k, g, "AES-GCM", true, ["encrypt"]), b = a.join() === was; a.fill(9); return b + " " + (await p).type })()	true secret
 RequestInit.set_body_Ints promises	(() => { const a = Uint8Array.of(1, 2, 3), d = { }; d.body = a; return [d.body].map(x => x === a).join() + " " + a.join() })()	true 1,2,3
-# waits: AesCbcParams.new promises	(() => { const a = Uint8Array.of(1, 2, 3), d = ({ iv: a }); return [d.iv].map(x => x === a).join() + " " + a.join() })()	true 1,2,3
+AesCbcParams.new promises	(() => { const a = Uint8Array.of(1, 2, 3), d = ({ iv: a }); return [d.iv].map(x => x === a).join() + " " + a.join() })()	true 1,2,3
 AesCbcParams.set_iv promises	(() => { const a = Uint8Array.of(1, 2, 3), d = { }; d.iv = a; return [d.iv].map(x => x === a).join() + " " + a.join() })()	true 1,2,3
-# waits: AesCtrParams.new promises	(() => { const a = Uint8Array.of(1, 2, 3), d = ({ counter: a }); return [d.counter].map(x => x === a).join() + " " + a.join() })()	true 1,2,3
+AesCtrParams.new promises	(() => { const a = Uint8Array.of(1, 2, 3), d = ({ counter: a }); return [d.counter].map(x => x === a).join() + " " + a.join() })()	true 1,2,3
 AesCtrParams.set_counter promises	(() => { const a = Uint8Array.of(1, 2, 3), d = { }; d.counter = a; return [d.counter].map(x => x === a).join() + " " + a.join() })()	true 1,2,3
-# waits: AesGcmParams.new promises	(() => { const a = Uint8Array.of(1, 2, 3), d = ({ iv: a }); return [d.iv].map(x => x === a).join() + " " + a.join() })()	true 1,2,3
+AesGcmParams.new promises	(() => { const a = Uint8Array.of(1, 2, 3), d = ({ iv: a }); return [d.iv].map(x => x === a).join() + " " + a.join() })()	true 1,2,3
 AesGcmParams.set_iv promises	(() => { const a = Uint8Array.of(1, 2, 3), d = { }; d.iv = a; return [d.iv].map(x => x === a).join() + " " + a.join() })()	true 1,2,3
-# waits: Pbkdf2Params.new promises	(() => { const a = Uint8Array.of(1, 2, 3), d = ({ salt: a }); return [d.salt].map(x => x === a).join() + " " + a.join() })()	true 1,2,3
+Pbkdf2Params.new promises	(() => { const a = Uint8Array.of(1, 2, 3), d = ({ salt: a }); return [d.salt].map(x => x === a).join() + " " + a.join() })()	true 1,2,3
 Pbkdf2Params.set_salt promises	(() => { const a = Uint8Array.of(1, 2, 3), d = { }; d.salt = a; return [d.salt].map(x => x === a).join() + " " + a.join() })()	true 1,2,3
 AesGcmParams.set_additionalData promises	(() => { const a = Uint8Array.of(1, 2, 3), d = { }; d.additionalData = a; return [d.additionalData].map(x => x === a).join() + " " + a.join() })()	true 1,2,3
 RsaOaepParams.set_label promises	(() => { const a = Uint8Array.of(1, 2, 3), d = { }; d.label = a; return [d.label].map(x => x === a).join() + " " + a.join() })()	true 1,2,3
-# waits: HkdfParams.new promises	(() => { const a = Uint8Array.of(1, 2, 3), d = ({ salt: a, info: a }); return [d.salt, d.info].map(x => x === a).join() + " " + a.join() })()	true,true 1,2,3
+HkdfParams.new promises	(() => { const a = Uint8Array.of(1, 2, 3), d = ({ salt: a, info: a }); return [d.salt, d.info].map(x => x === a).join() + " " + a.join() })()	true,true 1,2,3
 HkdfParams.set_salt promises	(() => { const a = Uint8Array.of(1, 2, 3), d = { }; d.salt = a; return [d.salt].map(x => x === a).join() + " " + a.join() })()	true 1,2,3
 HkdfParams.set_info promises	(() => { const a = Uint8Array.of(1, 2, 3), d = { }; d.info = a; return [d.info].map(x => x === a).join() + " " + a.join() })()	true 1,2,3
-# waits: RsaHashedKeyAlgorithm.new promises	(() => { const a = Uint8Array.of(1, 2, 3), d = ({ publicExponent: a }); return [d.publicExponent].map(x => x === a).join() + " " + a.join() })()	true 1,2,3
-# waits: RsaHashedKeyGenParams.new promises	(() => { const a = Uint8Array.of(1, 2, 3), d = ({ publicExponent: a }); return [d.publicExponent].map(x => x === a).join() + " " + a.join() })()	true 1,2,3
-# waits: RsaKeyAlgorithm.new promises	(() => { const a = Uint8Array.of(1, 2, 3), d = ({ publicExponent: a }); return [d.publicExponent].map(x => x === a).join() + " " + a.join() })()	true 1,2,3
-# waits: RsaKeyGenParams.new promises	(() => { const a = Uint8Array.of(1, 2, 3), d = ({ publicExponent: a }); return [d.publicExponent].map(x => x === a).join() + " " + a.join() })()	true 1,2,3
+RsaHashedKeyAlgorithm.new promises	(() => { const a = Uint8Array.of(1, 2, 3), d = ({ publicExponent: a }); return [d.publicExponent].map(x => x === a).join() + " " + a.join() })()	true 1,2,3
+RsaHashedKeyGenParams.new promises	(() => { const a = Uint8Array.of(1, 2, 3), d = ({ publicExponent: a }); return [d.publicExponent].map(x => x === a).join() + " " + a.join() })()	true 1,2,3
+RsaKeyAlgorithm.new promises	(() => { const a = Uint8Array.of(1, 2, 3), d = ({ publicExponent: a }); return [d.publicExponent].map(x => x === a).join() + " " + a.join() })()	true 1,2,3
+RsaKeyGenParams.new promises	(() => { const a = Uint8Array.of(1, 2, 3), d = ({ publicExponent: a }); return [d.publicExponent].map(x => x === a).join() + " " + a.join() })()	true 1,2,3
 RsaKeyAlgorithm.set_publicExponent promises	(() => { const a = Uint8Array.of(1, 2, 3), d = { }; d.publicExponent = a; return [d.publicExponent].map(x => x === a).join() + " " + a.join() })()	true 1,2,3
 RsaKeyGenParams.set_publicExponent promises	(() => { const a = Uint8Array.of(1, 2, 3), d = { }; d.publicExponent = a; return [d.publicExponent].map(x => x === a).join() + " " + a.join() })()	true 1,2,3
 WebTransportHash.new promises	(() => { const a = Uint8Array.of(1, 2, 3), d = ({ value: a }); return [d.value].map(x => x === a).join() + " " + a.join() })()	true 1,2,3
@@ -113,15 +112,15 @@ PublicKeyCredentialDescriptor.new promises	(() => { const a = Uint8Array.of(1, 2
 PublicKeyCredentialDescriptor.set_id promises	(() => { const a = Uint8Array.of(1, 2, 3), d = { }; d.id = a; return [d.id].map(x => x === a).join() + " " + a.join() })()	true 1,2,3
 PublicKeyCredentialRequestOptions.new promises	(() => { const a = Uint8Array.of(1, 2, 3), d = ({ challenge: a }); return [d.challenge].map(x => x === a).join() + " " + a.join() })()	true 1,2,3
 PublicKeyCredentialRequestOptions.set_challenge promises	(() => { const a = Uint8Array.of(1, 2, 3), d = { }; d.challenge = a; return [d.challenge].map(x => x === a).join() + " " + a.join() })()	true 1,2,3
-# waits: PublicKeyCredentialUserEntity.new promises	(() => { const a = Uint8Array.of(1, 2, 3), d = ({ id: a }); return [d.id].map(x => x === a).join() + " " + a.join() })()	true 1,2,3
+PublicKeyCredentialUserEntity.new promises	(() => { const a = Uint8Array.of(1, 2, 3), d = ({ id: a }); return [d.id].map(x => x === a).join() + " " + a.join() })()	true 1,2,3
 PublicKeyCredentialUserEntity.set_id promises	(() => { const a = Uint8Array.of(1, 2, 3), d = { }; d.id = a; return [d.id].map(x => x === a).join() + " " + a.join() })()	true 1,2,3
 AllAcceptedCredentialsOptions.new promises	(() => { const a = Uint8Array.of(1, 2, 3), d = ({ allAcceptedCredentialIds: a }); return [d.allAcceptedCredentialIds].map(x => x === a).join() + " " + a.join() })()	true 1,2,3
 AuthenticatorAttestationResponseJSON.new promises	(() => { const a = Uint8Array.of(1, 2, 3), d = ({ transports: a }); return [d.transports].map(x => x === a).join() + " " + a.join() })()	true 1,2,3
 PublicKeyCredentialCreationOptionsJSON.new promises	(() => { const a = Uint8Array.of(1, 2, 3), d = ({ pubKeyCredParams: a }); return [d.pubKeyCredParams].map(x => x === a).join() + " " + a.join() })()	true 1,2,3
 RTCRtpCapabilities.new promises	(() => { const a = Uint8Array.of(1, 2, 3), d = ({ codecs: a, headerExtensions: a }); return [d.codecs, d.headerExtensions].map(x => x === a).join() + " " + a.join() })()	true,true 1,2,3
 RTCRtpParameters.new promises	(() => { const a = Uint8Array.of(1, 2, 3), d = ({ headerExtensions: a, codecs: a }); return [d.headerExtensions, d.codecs].map(x => x === a).join() + " " + a.join() })()	true,true 1,2,3
-# waits: RTCRtpReceiveParameters.new promises	(() => { const a = Uint8Array.of(1, 2, 3), d = ({ headerExtensions: a, codecs: a }); return [d.headerExtensions, d.codecs].map(x => x === a).join() + " " + a.join() })()	true,true 1,2,3
-# waits: RTCRtpSendParameters.new promises	(() => { const a = Uint8Array.of(1, 2, 3), d = ({ encodings: a, headerExtensions: a, codecs: a }); return [d.encodings, d.headerExtensions, d.codecs].map(x => x === a).join() + " " + a.join() })()	true,true,true 1,2,3
+RTCRtpReceiveParameters.new promises	(() => { const a = Uint8Array.of(1, 2, 3), d = ({ headerExtensions: a, codecs: a }); return [d.headerExtensions, d.codecs].map(x => x === a).join() + " " + a.join() })()	true,true 1,2,3
+RTCRtpSendParameters.new promises	(() => { const a = Uint8Array.of(1, 2, 3), d = ({ encodings: a, headerExtensions: a, codecs: a }); return [d.encodings, d.headerExtensions, d.codecs].map(x => x === a).join() + " " + a.join() })()	true,true,true 1,2,3
 TextEncoder.encode1 promises	(() => { const t = new TextEncoder(), a = t.encode("hi"); a.fill(0); return t.encode("hi").join() })()	104,105
 TextEncoder.encode promises	(() => { const t = new TextEncoder(); return t.encode() !== t.encode() && t.encode().length })()	0
 MessageEvent.ports promises	Object.isFrozen(new MessageEvent("m").ports)	true
@@ -156,9 +155,9 @@ Navigator.sendBeacon2_FormData throws	navigator.sendBeacon("http://", new FormDa
 Navigator.sendBeacon2_URLSearchParams throws	navigator.sendBeacon("http://", new URLSearchParams())	TypeError
 Navigator.sendBeacon2_String throws	navigator.sendBeacon("http://", "a")	TypeError
 Navigator.sendBeacon2_null throws	navigator.sendBeacon("http://", null)	TypeError
-# waits: SharedWorker.new throws	new SharedWorker("http://")	SyntaxError
+SharedWorker.new throws	new SharedWorker("http://")	SyntaxError
 SharedWorker.new2 throws	new SharedWorker("http://", {})	SyntaxError
-# waits: Worker.new throws	new Worker("http://")	SyntaxError
+Worker.new throws	new Worker("http://")	SyntaxError
 Worker.new2 throws	new Worker("http://", {})	SyntaxError
 SubtleCrypto.unwrapKey_String promises	(async () => { const k = await crypto.subtle.generateKey({ name: "AES-KW", length: 128 }, true, ["wrapKey", "unwrapKey"]), a = new Uint8Array(await crypto.subtle.wrapKey("raw", k, k, "AES-KW")), was = a.join(), u = ["wrapKey"], p = crypto.subtle.unwrapKey("raw", a, k, "AES-KW", { name: "AES-KW" }, true, u), b = a.join() === was; a.fill(9); u[0] = "x"; return b + " " + (await p).usages.join() })()	true wrapKey
 RTCTrackEvent.streams promises	(() => { const c = new RTCPeerConnection(), t = c.addTransceiver("audio"), e = new RTCTrackEvent("track", { receiver: t.receiver, track: t.receiver.track, transceiver: t, streams: [] }); c.close(); return Object.isFrozen(e.streams) })()	true

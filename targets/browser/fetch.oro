@@ -14,7 +14,7 @@ module browser/Headers {
     pub fn get(self ∈ browser.Headers, name ∈ String) (Option(String)) { host expr "${self}.get(${name})" }
     pub fn getSetCookie(self ∈ browser.Headers) (r ∈ Array(String)) ensure r ↦ _ { host expr "${self}.getSetCookie()" }
     pub fn has(self ∈ browser.Headers, name ∈ String) (Bool) { host expr "${self}.has(${name})" }
-    pub fn `set`(self ∈ browser.Headers, name ∈ String, value ∈ String) () { host stmt "${self}.set(${name}, ${value})" }
+    pub fn `set`(self ∈ browser.Headers, name ∈ String, value ∈ String) (result.Result((), js.Error)) throws { host stmt "${self}.set(${name}, ${value})" }
     pub fn keys(self ∈ browser.Headers) (r ∈ Array(String)) ensure r ↦ _ { host expr "Array.from(${self}.keys())" }
     pub fn forEach(self ∈ browser.Headers, callback ∈ fn(value ∈ String, key ∈ String) () ordered) () ensure callback' ↦ _ { host stmt "${self}.forEach(${callback})" }
     pub fn values(self ∈ browser.Headers) (r ∈ Array(String)) ensure r ↦ _ { host expr "Array.from(${self}.values())" }

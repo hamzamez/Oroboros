@@ -1,0 +1,51 @@
+// The SHA-256 of a text as it is typed, 64 digits in base sixteen of its octets in UTF-8. The
+// browser computes it and answers later, so an answer to what was typed before the last letter
+// is dropped. The page is hash.html beside this file:
+//
+//   oro build -target=browser -o=hash.mjs examples/page/hash.oro
+use browser
+use browser/document
+use browser/window
+use browser/Crypto
+use browser/EventTarget
+use browser/HTMLTextAreaElement
+use browser/Node
+use browser/Promise
+use browser/SubtleCrypto
+use browser/TextEncoder
+
+fn say(s ∈ String) () {
+    case document.getElementById("hash") {
+        'none -> ()
+        'some(e) -> Node.set_textContent(e, s)
+    }
+}
+
+fn digit(d ∈ 0..15) (48..102) { if d < 10 { 48 + d } else { 87 + d } }
+
+// each octet as two digits
+fn hex(b ∈ Array(0..255)) (String) where len(b) == 32 {
+    ascii(array { digit(if k % 2 == 0 { b[k / 2] / 16 } else { b[k / 2] % 16 }) : k ∈ 0..63 }, 0, 64)
+}
+
+fn next(turn ∈ 0..2^50 inout) () { t = turn; turn := if t < 2^50 { t + 1 } else { 0 } }
+
+export fn main() {
+    var turn := 0
+    case document.getElementById("text") {
+        'none -> ()
+        'some(e) -> case `browser.as`(browser.HTMLTextAreaElement)(e) {
+            'none -> ()
+            'some(box) -> EventTarget.addEventListener(box, "input", fn(_) {
+                next(turn)
+                mine = turn
+                octets = TextEncoder.encode1(TextEncoder.new(), HTMLTextAreaElement.value(box))
+                Promise.then2(browser.ArrayBuffer)(SubtleCrypto.digest_String(Crypto.subtle(window.crypto()), "SHA-256", octets), fn(b) {
+                    if turn == mine {
+                        case browser.bytes(b) { 'some(o) -> say(if len(o) == 32 { hex(o) } else { "no hash" }); 'none -> say("no hash") }
+                    } else { () }
+                }, fn(_) { say("no hash") })
+            })
+        }
+    }
+}

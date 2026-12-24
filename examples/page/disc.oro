@@ -1,0 +1,74 @@
+// A disc drawn by WebGPU. Two programs of WGSL, one that covers the canvas with a triangle
+// and one that gives a point its colour; nothing is read but the point's place, so nothing is
+// bound. Where the browser has no adapter it says so, and where a program is none, why. The
+// page is disc.html beside this file:
+//
+//   oro build -target=browser -o=disc.mjs examples/page/disc.oro
+use browser
+use browser/document
+use browser/GPU
+use browser/GPUAdapter
+use browser/GPUCanvasConfiguration
+use browser/GPUCanvasContext
+use browser/GPUColorTargetState
+use browser/GPUCommandEncoder
+use browser/GPUDevice
+use browser/GPUFragmentState
+use browser/GPULoadOp
+use browser/GPUPipelineLayoutDescriptor
+use browser/GPUQueue
+use browser/GPURenderPassColorAttachment
+use browser/GPURenderPassDescriptor
+use browser/GPURenderPassEncoder
+use browser/GPURenderPipelineDescriptor
+use browser/GPUShaderModuleDescriptor
+use browser/GPUStoreOp
+use browser/GPUVertexState
+use browser/HTMLCanvasElement
+use browser/Navigator
+use browser/Node
+use browser/Promise
+use browser/window
+
+corner = "@vertex fn corner(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f { return vec4f(f32(i & 1) * 4 - 1, f32(i >> 1) * 4 - 1, 0, 1); }"
+colour = "@fragment fn colour(@builtin(position) at: vec4f) -> @location(0) vec4f { return select(vec4f(0, 0, 0, 1), vec4f(1, 0.6, 0, 1), distance(at.xy, vec2f(32, 32)) < 24); }"
+
+fn say(s ∈ String) () {
+    case document.getElementById("why") {
+        'none -> ()
+        'some(e) -> Node.set_textContent(e, s)
+    }
+}
+
+fn paint(d ∈ browser.GPUDevice, c ∈ browser.GPUCanvasContext, format ∈ browser.GPUTextureFormat) () {
+    GPUCanvasContext.configure(c, GPUCanvasConfiguration.new(d, format))
+    m = GPUDevice.createShaderModule(d, GPUShaderModuleDescriptor.new(corner ++ colour))
+    layout = GPUDevice.createPipelineLayout(d, GPUPipelineLayoutDescriptor.new(array {}))
+    p = GPURenderPipelineDescriptor.new(GPUVertexState.new(m), layout)
+    GPURenderPipelineDescriptor.set_fragment(p, GPUFragmentState.new(array { GPUColorTargetState.new(format) }, m))
+    encoder = GPUDevice.createCommandEncoder(d)
+    to = GPURenderPassColorAttachment.new(GPUCanvasContext.getCurrentTexture(c), GPULoadOp.clear(), GPUStoreOp.store())
+    pass = GPUCommandEncoder.beginRenderPass(encoder, GPURenderPassDescriptor.new(array { to }))
+    GPURenderPassEncoder.setPipeline(pass, GPUDevice.createRenderPipeline(d, p))
+    GPURenderPassEncoder.draw(pass, 3)
+    GPURenderPassEncoder.end(pass)
+    GPUQueue.submit(GPUDevice.queue(d), array { GPUCommandEncoder.finish(encoder) })
+    say("drawn")
+}
+
+fn start() (Option(())) {
+    try 'some(e) = document.getElementById("disc"), 'some(k) = `browser.as`(browser.HTMLCanvasElement)(e),
+        'some(v) = HTMLCanvasElement.getContext(k, "webgpu"), 'some(c) = `browser.as`(browser.GPUCanvasContext)(v) {
+        gpu = Navigator.gpu(window.navigator())
+        Promise.then2(browser.Value)(GPU.requestAdapter(gpu), fn(v) {
+            case `browser.as`(browser.GPUAdapter)(v) {
+                'none -> say("no adapter")
+                'some(a) -> Promise.then2(browser.GPUDevice)(GPUAdapter.requestDevice(a),
+                    fn(d) { paint(d, c, GPU.getPreferredCanvasFormat(gpu)) }, fn(_) { say("no device") })
+            }
+        }, fn(_) { say("no adapter") })
+        'some(())
+    }
+}
+
+export fn main() { case start() { 'none -> say("no WebGPU here"); 'some(_) -> () } }

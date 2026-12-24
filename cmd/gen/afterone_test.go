@@ -82,7 +82,9 @@ func TestWhatIsKnownAfterAnArmIsNoCode(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
-	defer func() { ir.PlantTailSaidKept, llvm.PlantUnreadChoicePrinted, llvm.PlantUnreadResultStored = false, false, false }()
+	defer func() {
+		ir.PlantTailSaidKept, llvm.PlantUnreadChoicePrinted, llvm.PlantUnreadResultStored = false, false, false
+	}()
 	ir.PlantTailSaidKept = true
 	if out := text("go", tail); !strings.Contains(out, "var ") {
 		t.Errorf("planted, what is known kept at the end, and the choice is a return still:\n%s", out)

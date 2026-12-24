@@ -31,6 +31,7 @@ func TestAHeadersSetIsAskedOfAnObject(t *testing.T) {
 		{"a set above it", show("io.Reader", reader), ""},
 		{"the set of every value", show("go.Value", reader), ""},
 		{"a table of a set above", show("Array(io.Reader)", "a"), ""},
+		{"a parameter whose set is not said", head + "fn show(t) (Int) { 3 }\nexport fn f() (Int) { show(" + reader + ") }\n", ""},
 		{"a table of any value", show("Array(go.Value)", "array { "+reader+" }"), ""},
 	}, false_...))
 	if !planted.Due(t) {

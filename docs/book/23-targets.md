@@ -1123,9 +1123,7 @@ The declaration says so by what it leaves out:
 
 <!-- part targets/browser/dom.oro -->
 ```oro
-        pub fn addEventListener(self ∈ EventTarget, type ∈ String, callback ∈ EventListener) () {
-            host stmt "${self}.addEventListener(${type}, ${callback})"
-        }
+    pub fn addEventListener(self ∈ browser.EventTarget, type ∈ String, callback ∈ browser.EventListener) () { host stmt "${self}.addEventListener(${type}, ${callback})" }
 ```
 
 There is no `ensure callback' ↦ _` here, as `strings.Map` had. A declaration that does not say the

@@ -346,7 +346,7 @@ func (e *ev) in(v Val, ty, def, param string) Val {
 			e.ofItsVariant(v, e.prog.denotes(ty), where)
 			e.fits(v, e.tg.UnfoldType("", ty), where)
 			e.fitsWithin(v, ty, where)
-			if !ir.PlantHeaderTakesAnyObject { // a header's set is a claim, of an object the host made too: `f(t ∈ Array(0..255))` was given a Blob, and its length was undefined
+			if ty != "any" && !ir.PlantHeaderTakesAnyObject { // a header's set is a claim, of an object the host made too: `f(t ∈ Array(0..255))` was given a Blob, and its length was undefined
 				e.hostsOwn(v, e.prog.denotes(ty), where)
 			}
 		}

@@ -149,7 +149,7 @@ func (e *ev) ofKind(v Val, ty, where string) {
 	}
 	e.fits(v, e.tg.UnfoldType("", ty), where)
 	e.fitsWithin(v, ty, where)
-	if !ir.PlantHeaderTakesAnyObject {
+	if ty != "any" && !ir.PlantHeaderTakesAnyObject { // a parameter whose set is not said claims nothing
 		e.hostsOwn(v, ty, where)
 	}
 }

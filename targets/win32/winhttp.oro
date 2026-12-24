@@ -1,4 +1,6 @@
 // winhttp.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/winhttp.tsv.
+// HTTP for a program that is no browser: a session, a connection, a request, each a handle, and WinHttpCloseHandle takes each. Every name it is given is UTF-16, and it has no other form:
+// WinHttpOpen('none, …) opens a session with no agent's name, but WinHttpConnect and WinHttpOpenRequest are not here, so nothing is asked until there is UTF-16 text. A page can be had by winsock2.h's sockets.
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/winhttp {
     use windows/basetsd

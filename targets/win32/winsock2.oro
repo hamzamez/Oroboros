@@ -1,4 +1,11 @@
 // winsock2.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/winsock2.tsv.
+// Sockets. WSAStartup(514, w) comes first, 2.2 being the version, and WSACleanup last; w is 408 bytes, which nobody reads. A server's word is socket · bind · listen · accept*, a client's
+// socket · connect, and either's then (send | recv)* · shutdown · closesocket. The families, kinds and options are ws2def.h's, an address is a table as that file says, and its text is ws2tcpip.h's.
+// A stream is a sequence of bytes and no sequence of messages: send answers how many it took and recv how many it gave, any part of what is left, 0 where the other has shut down; so each is a
+// loop, and what they answer is bounded by asking (neither page gives the bound). SOCKET_ERROR is -1, and WSAGetLastError says why, unless another call came between.
+// A SOCKET is a number and not a kind: INVALID_SOCKET is all ones, 2^64-1 on x86_64 and 2^32-1 on i686, which no one constant is; given to connect, bind or recv it fails there.
+// Not here: WSAPoll and select (a table of records, and one of handles), WSASend and WSARecv (an address in a WSABUF), and whatever is told later by a routine.
+// WSAAsyncGetHostByName and the others of its name write their table when a message comes, after they answered: they are not to be used with a table, which is lent for the call.
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/winsock2 {
     use windows/basetsd

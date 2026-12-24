@@ -1,4 +1,10 @@
-// bcrypt.h (ADR 0126)
+// bcrypt.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/bcrypt.tsv.
+// Cryptography of the machine's own: an algorithm's handle, an object made from it (a hash, a key), and what is done with that. A program uses the algorithm handles below,
+// the header's macros by hand: they are never opened nor closed (Windows 10 on; the SHA3, CSHAKE, KMAC and SHAKE ones Windows 11 23H2 on, and the post-quantum ones, in preview, are left out).
+// Laws: BCryptHash(h, k, b, t) is the hash of b, or under an HMAC handle of k and b, and t is as long as the hash is; hashing b then c is hashing b ++ c; BCryptDecrypt under the same key and
+// the same IV undoes BCryptEncrypt, and each changes the IV it is given to the next block's. A status of 0 is success. A signature or a tag is worth nothing until its status is asked.
+// The memory of a hash or a key object is always the host's own here (NULL and 0): given, it would be the host's until the handle is destroyed, and a table is lent for a call.
+// Not here: opening a provider by its UTF-16 name, a hash of a secret made in pieces, and the padding and authentication records of RSA and GCM, which hold addresses.
 module windows/bcrypt {
     pub fn BCRYPT_MD2_ALG_HANDLE() (BCRYPT_ALG_HANDLE) pure { host expr "inttoptr i64 1 to ptr" }
     pub fn BCRYPT_MD4_ALG_HANDLE() (BCRYPT_ALG_HANDLE) pure { host expr "inttoptr i64 17 to ptr" }
@@ -71,10 +77,6 @@ module windows/bcrypt {
     pub fn BCRYPT_KMAC256_ALG_HANDLE() (BCRYPT_ALG_HANDLE) pure { host expr "inttoptr i64 1089 to ptr" }
     pub fn BCRYPT_SHAKE128_ALG_HANDLE() (BCRYPT_ALG_HANDLE) pure { host expr "inttoptr i64 1105 to ptr" }
     pub fn BCRYPT_SHAKE256_ALG_HANDLE() (BCRYPT_ALG_HANDLE) pure { host expr "inttoptr i64 1121 to ptr" }
-    pub fn BCRYPT_MLDSA_ALG_HANDLE() (BCRYPT_ALG_HANDLE) pure { host expr "inttoptr i64 1137 to ptr" }
-    pub fn BCRYPT_MLKEM_ALG_HANDLE() (BCRYPT_ALG_HANDLE) pure { host expr "inttoptr i64 1153 to ptr" }
-    pub fn BCRYPT_COMPOSITE_MLDSA_ALG_HANDLE() (BCRYPT_ALG_HANDLE) pure { host expr "inttoptr i64 1169 to ptr" }
-    pub fn BCRYPT_COMPOSITE_MLKEM_ALG_HANDLE() (BCRYPT_ALG_HANDLE) pure { host expr "inttoptr i64 1185 to ptr" }
 }
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/bcrypt {
@@ -95,7 +97,7 @@ module windows/bcrypt {
     pub fn BCryptGenerateKeyPair(hAlgorithm ∈ BCRYPT_ALG_HANDLE, dwLength ∈ minwindef.ULONG, dwFlags ∈ minwindef.ULONG) (phKey ∈ Option(BCRYPT_KEY_HANDLE), r ∈ NTSTATUS) { host expr call BCryptGenerateKeyPair(hAlgorithm, &phKey, dwLength, dwFlags) stdcall lib "bcrypt" }
     pub fn BCryptEncrypt(hKey ∈ BCRYPT_KEY_HANDLE, pbInput ∈ Array(0..255), pPaddingInfo ∈ Option(ptr), pbIV ∈ Array(0..255) inout, pbOutput ∈ Array(0..255) inout, dwFlags ∈ minwindef.ULONG) (pcbResult ∈ minwindef.ULONG, r ∈ NTSTATUS) where len(pbInput) <= 2^32-1 && len(pbIV) <= 2^32-1 && len(pbOutput) <= 2^32-1 ensure pbInput' == pbInput && pbInput' ↦ _ { host expr call BCryptEncrypt(hKey, pbInput, len(pbInput), pPaddingInfo, pbIV, len(pbIV), pbOutput, len(pbOutput), &pcbResult, dwFlags) stdcall lib "bcrypt" }
     pub fn BCryptDecrypt(hKey ∈ BCRYPT_KEY_HANDLE, pbInput ∈ Array(0..255), pPaddingInfo ∈ Option(ptr), pbIV ∈ Array(0..255) inout, pbOutput ∈ Array(0..255) inout, dwFlags ∈ minwindef.ULONG) (pcbResult ∈ minwindef.ULONG, r ∈ NTSTATUS) where len(pbInput) <= 2^32-1 && len(pbIV) <= 2^32-1 && len(pbOutput) <= 2^32-1 ensure pbInput' == pbInput && pbInput' ↦ _ { host expr call BCryptDecrypt(hKey, pbInput, len(pbInput), pPaddingInfo, pbIV, len(pbIV), pbOutput, len(pbOutput), &pcbResult, dwFlags) stdcall lib "bcrypt" }
-    pub fn BCryptDuplicateKey(hKey ∈ BCRYPT_KEY_HANDLE, pbKeyObject ∈ Array(0..255) inout, dwFlags ∈ minwindef.ULONG) (phNewKey ∈ Option(BCRYPT_KEY_HANDLE), r ∈ NTSTATUS) where len(pbKeyObject) <= 2^32-1 { host expr call BCryptDuplicateKey(hKey, &phNewKey, pbKeyObject, len(pbKeyObject), dwFlags) stdcall lib "bcrypt" }
+    pub fn BCryptDuplicateKey(hKey ∈ BCRYPT_KEY_HANDLE, cbKeyObject ∈ minwindef.ULONG, dwFlags ∈ minwindef.ULONG) (phNewKey ∈ Option(BCRYPT_KEY_HANDLE), r ∈ NTSTATUS) where cbKeyObject == 0 { host expr call BCryptDuplicateKey(hKey, &phNewKey, NULL, cbKeyObject, dwFlags) stdcall lib "bcrypt" }
     pub fn BCryptFinalizeKeyPair(hKey ∈ BCRYPT_KEY_HANDLE, dwFlags ∈ minwindef.ULONG) (r ∈ NTSTATUS) { host expr call BCryptFinalizeKeyPair stdcall lib "bcrypt" }
     pub fn BCryptDestroyKey(hKey ∈ BCRYPT_KEY_HANDLE) (r ∈ NTSTATUS) { host expr call BCryptDestroyKey stdcall lib "bcrypt" }
     pub fn BCryptDestroySecret(hSecret ∈ BCRYPT_SECRET_HANDLE) (r ∈ NTSTATUS) { host expr call BCryptDestroySecret stdcall lib "bcrypt" }
@@ -106,9 +108,9 @@ module windows/bcrypt {
     pub fn BCryptCreateHash(hAlgorithm ∈ BCRYPT_ALG_HANDLE, cbHashObject ∈ minwindef.ULONG, cbSecret ∈ minwindef.ULONG, dwFlags ∈ minwindef.ULONG) (phHash ∈ Option(BCRYPT_HASH_HANDLE), r ∈ NTSTATUS) where cbHashObject == 0 && cbSecret == 0 { host expr call BCryptCreateHash(hAlgorithm, &phHash, NULL, cbHashObject, NULL, cbSecret, dwFlags) stdcall lib "bcrypt" }
     pub fn BCryptHashData(hHash ∈ BCRYPT_HASH_HANDLE, pbInput ∈ Array(0..255), dwFlags ∈ minwindef.ULONG) (r ∈ NTSTATUS) where len(pbInput) <= 2^32-1 ensure pbInput' == pbInput && pbInput' ↦ _ { host expr call BCryptHashData(hHash, pbInput, len(pbInput), dwFlags) stdcall lib "bcrypt" }
     pub fn BCryptFinishHash(hHash ∈ BCRYPT_HASH_HANDLE, pbOutput ∈ Array(0..255) inout, dwFlags ∈ minwindef.ULONG) (r ∈ NTSTATUS) where len(pbOutput) <= 2^32-1 { host expr call BCryptFinishHash(hHash, pbOutput, len(pbOutput), dwFlags) stdcall lib "bcrypt" }
-    pub fn BCryptCreateMultiHash(hAlgorithm ∈ BCRYPT_ALG_HANDLE, nHashes ∈ minwindef.ULONG, pbHashObject ∈ Array(0..255) inout, pbSecret ∈ Array(0..255), dwFlags ∈ minwindef.ULONG) (phHash ∈ Option(BCRYPT_HASH_HANDLE), r ∈ NTSTATUS) where len(pbHashObject) <= 2^32-1 && len(pbSecret) <= 2^32-1 ensure pbSecret' == pbSecret { host expr call BCryptCreateMultiHash(hAlgorithm, &phHash, nHashes, pbHashObject, len(pbHashObject), pbSecret, len(pbSecret), dwFlags) stdcall lib "bcrypt" }
+    pub fn BCryptCreateMultiHash(hAlgorithm ∈ BCRYPT_ALG_HANDLE, nHashes ∈ minwindef.ULONG, cbHashObject ∈ minwindef.ULONG, pbSecret ∈ Array(0..255), dwFlags ∈ minwindef.ULONG) (phHash ∈ Option(BCRYPT_HASH_HANDLE), r ∈ NTSTATUS) where cbHashObject == 0 && len(pbSecret) <= 2^32-1 ensure pbSecret' == pbSecret { host expr call BCryptCreateMultiHash(hAlgorithm, &phHash, nHashes, NULL, cbHashObject, pbSecret, len(pbSecret), dwFlags) stdcall lib "bcrypt" }
     pub fn BCryptProcessMultiOperations(hObject ∈ BCRYPT_HANDLE, operationType ∈ BCRYPT_MULTI_OPERATION_TYPE, pOperations ∈ Array(0..255), dwFlags ∈ minwindef.ULONG) (r ∈ NTSTATUS) where len(pOperations) <= 2^32-1 ensure pOperations' == pOperations { host expr call BCryptProcessMultiOperations(hObject, operationType, pOperations, len(pOperations), dwFlags) stdcall lib "bcrypt" }
-    pub fn BCryptDuplicateHash(hHash ∈ BCRYPT_HASH_HANDLE, pbHashObject ∈ Array(0..255) inout, dwFlags ∈ minwindef.ULONG) (phNewHash ∈ Option(BCRYPT_HASH_HANDLE), r ∈ NTSTATUS) where len(pbHashObject) <= 2^32-1 { host expr call BCryptDuplicateHash(hHash, &phNewHash, pbHashObject, len(pbHashObject), dwFlags) stdcall lib "bcrypt" }
+    pub fn BCryptDuplicateHash(hHash ∈ BCRYPT_HASH_HANDLE, cbHashObject ∈ minwindef.ULONG, dwFlags ∈ minwindef.ULONG) (phNewHash ∈ Option(BCRYPT_HASH_HANDLE), r ∈ NTSTATUS) where cbHashObject == 0 { host expr call BCryptDuplicateHash(hHash, &phNewHash, NULL, cbHashObject, dwFlags) stdcall lib "bcrypt" }
     pub fn BCryptDestroyHash(hHash ∈ BCRYPT_HASH_HANDLE) (r ∈ NTSTATUS) { host expr call BCryptDestroyHash stdcall lib "bcrypt" }
     pub fn BCryptHash(hAlgorithm ∈ BCRYPT_ALG_HANDLE, pbSecret ∈ Array(0..255), pbInput ∈ Array(0..255), pbOutput ∈ Array(0..255) inout) (r ∈ NTSTATUS) where len(pbSecret) <= 2^32-1 && len(pbInput) <= 2^32-1 && len(pbOutput) <= 2^32-1 ensure pbSecret' == pbSecret && pbInput' == pbInput && pbSecret' ↦ _ && pbInput' ↦ _ { host expr call BCryptHash(hAlgorithm, pbSecret, len(pbSecret), pbInput, len(pbInput), pbOutput, len(pbOutput)) stdcall lib "bcrypt" }
     pub fn BCryptGenRandom(hAlgorithm ∈ Option(BCRYPT_ALG_HANDLE), pbBuffer ∈ Array(0..255) inout, dwFlags ∈ minwindef.ULONG) (r ∈ NTSTATUS) where len(pbBuffer) <= 2^32-1 { host expr call BCryptGenRandom(hAlgorithm, pbBuffer, len(pbBuffer), dwFlags) stdcall lib "bcrypt" }

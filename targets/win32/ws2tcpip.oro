@@ -1,4 +1,8 @@
 // ws2tcpip.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/ws2tcpip.tsv.
+// Addresses as text. inet_pton and inet_ntop are inverse to each other between the addresses of a family (AF_INET, 4 bytes; AF_INET6, 16; the first byte first) and
+// their usual texts: inet_ntop writes the shortest one, and a closing 0; 16 bytes hold any of IPv4 and 46 any of IPv6. inet_pton answers 1, or 0 where the text is no address, or -1 where the family is none.
+// The table of an address is 16 bytes for both, which is more than IPv4 needs: the claim is one, and the family is a value.
+// Not here: getaddrinfo, which answers a list held by addresses, so a name is not looked up; getnameinfo is its inverse, and is here.
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/ws2tcpip {
     use windows/basetsd

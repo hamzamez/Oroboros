@@ -1,25 +1,47 @@
-bcrypt.BCryptGenerateSymmetricKey	sal	pbKeyObject _Reserved_	x
-bcrypt.BCryptGenerateSymmetricKey	sal	cbKeyObject _Reserved_	x
-bcrypt.BCryptCreateHash	sal	pbHashObject _Reserved_	x
-bcrypt.BCryptCreateHash	sal	cbHashObject _Reserved_	x
-bcrypt.BCryptHash	back		x
-bcrypt.BCryptHashData	back		x
-bcrypt.BCryptGenerateSymmetricKey	back		x
-bcrypt.BCryptEncrypt	back		x
-bcrypt.BCryptDecrypt	back		x
-bcrypt.BCryptDeriveKeyPBKDF2	back		x
-bcrypt.BCryptCreateHash	sal	pbSecret _Reserved_	x
-bcrypt.BCryptCreateHash	sal	cbSecret _Reserved_	x
-winsock2.WSAStartup	sal	lpWSAData _Out_writes_bytes_(408)	x
-winsock2.ioctlsocket	sal	argp _Inout_	x
-ws2tcpip.inet_pton	sal	pAddrBuf _Out_writes_bytes_(16)	x
-ws2tcpip.inet_ntop	sal	pAddr _In_reads_bytes_(16)	x
-ws2tcpip.inet_ntop	back		x
-ws2tcpip.inet_pton	back		x
-winsock2.send	back		x
-wininet.InternetCombineUrlA	back		x
-wininet.InternetCanonicalizeUrlA	back		x
-icmpapi.IcmpSendEcho	back		x
-securitybaseapi.DuplicateToken	sal	DuplicateTokenHandle _Out_	x
-securitybaseapi.DuplicateTokenEx	sal	phNewToken _Out_	x
-winsock2.WSAPoll	sal	fdArray _Inout_updates_(fds)	x
+bcrypt.BCryptCreateHash	sal	cbHashObject _Reserved_	its page: the memory of the object is the host's until the handle is destroyed, which no table lent for a call is; NULL and 0 have the host make it and free it (Windows 7 on)
+bcrypt.BCryptCreateHash	sal	cbSecret _Reserved_	its page: a hash that is not keyed is made with NULL and 0, and refuses anything else; what it does with a secret after it answers the page does not say, so a keyed one is BCryptHash's
+bcrypt.BCryptCreateHash	sal	pbHashObject _Reserved_	its page: the memory of the object is the host's until the handle is destroyed, which no table lent for a call is; NULL and 0 have the host make it and free it (Windows 7 on)
+bcrypt.BCryptCreateHash	sal	pbSecret _Reserved_	its page: a hash that is not keyed is made with NULL and 0, and refuses anything else; what it does with a secret after it answers the page does not say, so a keyed one is BCryptHash's
+bcrypt.BCryptCreateMultiHash	sal	cbHashObject _Reserved_	its page: NULL and 0 have the host make the object itself; given, it is the host's while the hash lives, which no table lent for a call is
+bcrypt.BCryptCreateMultiHash	sal	pbHashObject _Reserved_	its page: NULL and 0 have the host make the object itself; given, it is the host's while the hash lives, which no table lent for a call is
+bcrypt.BCryptDecrypt	back		the whole result is in the output when it answers, and the chaining goes back into the IV; its page names the one memory the host keeps, the object given to BCryptCreateHash or BCryptGenerateSymmetricKey, and none of what is read here
+bcrypt.BCryptDeriveKeyPBKDF2	back		the derived key is in its table when it answers, and no handle is made that could keep the password or the salt
+bcrypt.BCryptDuplicateHash	sal	cbHashObject _Reserved_	its page: the memory of the object is the host's until the handle is destroyed, which no table lent for a call is; NULL and 0 have the host make it and free it (Windows 7 on)
+bcrypt.BCryptDuplicateHash	sal	pbHashObject _Reserved_	its page: the memory of the object is the host's until the handle is destroyed, which no table lent for a call is; NULL and 0 have the host make it and free it (Windows 7 on)
+bcrypt.BCryptDuplicateKey	sal	cbKeyObject _Reserved_	its page: the memory of the object is the host's until the handle is destroyed, which no table lent for a call is; NULL and 0 have the host make it and free it (Windows 7 on)
+bcrypt.BCryptDuplicateKey	sal	pbKeyObject _Reserved_	its page: the memory of the object is the host's until the handle is destroyed, which no table lent for a call is; NULL and 0 have the host make it and free it (Windows 7 on)
+bcrypt.BCryptEncrypt	back		the whole result is in the output when it answers, and the chaining goes back into the IV; its page names the one memory the host keeps, the object given to BCryptCreateHash or BCryptGenerateSymmetricKey, and none of what is read here
+bcrypt.BCryptGenerateSymmetricKey	back		the key is an object made from the secret's bytes; its page names the one memory the host keeps, the key object, and not the secret
+bcrypt.BCryptGenerateSymmetricKey	sal	cbKeyObject _Reserved_	its page: the memory of the object is the host's until the handle is destroyed, which no table lent for a call is; NULL and 0 have the host make it and free it (Windows 7 on)
+bcrypt.BCryptGenerateSymmetricKey	sal	pbKeyObject _Reserved_	its page: the memory of the object is the host's until the handle is destroyed, which no table lent for a call is; NULL and 0 have the host make it and free it (Windows 7 on)
+bcrypt.BCryptHash	back		its page: it creates the hash, gives it the input and finishes it, all in this call
+bcrypt.BCryptHashData	back		the input is added to the hash, which its page says is one of all the pieces; its page names the one memory the host keeps, the object given to BCryptCreateHash or BCryptGenerateSymmetricKey, and none of what is read here
+icmpapi.IcmpSendEcho	back		its page: it is synchronous, and answers after the replies or the wait
+icmpapi.IcmpSendEcho2	sal	ApcContext _Reserved_	its page: with neither an event nor a routine it answers with the replies; with one it answers at once and the replies are written later, into a table that was lent for the call
+icmpapi.IcmpSendEcho2	sal	ApcRoutine _Reserved_	its page: with neither an event nor a routine it answers with the replies; with one it answers at once and the replies are written later, into a table that was lent for the call
+icmpapi.IcmpSendEcho2	sal	Event _Reserved_	its page: with neither an event nor a routine it answers with the replies; with one it answers at once and the replies are written later, into a table that was lent for the call
+icmpapi.IcmpSendEcho2Ex	sal	ApcContext _Reserved_	its page: with neither an event nor a routine it answers with the replies; with one it answers at once and the replies are written later, into a table that was lent for the call
+icmpapi.IcmpSendEcho2Ex	sal	ApcRoutine _Reserved_	its page: with neither an event nor a routine it answers with the replies; with one it answers at once and the replies are written later, into a table that was lent for the call
+icmpapi.IcmpSendEcho2Ex	sal	Event _Reserved_	its page: with neither an event nor a routine it answers with the replies; with one it answers at once and the replies are written later, into a table that was lent for the call
+securitybaseapi.DuplicateToken	sal	DuplicateTokenHandle _Out_	its page: it receives the new token's handle, which the caller closes
+securitybaseapi.DuplicateTokenEx	sal	phNewToken _Out_	its page: it receives the new token's handle, which the caller closes
+wincrypt.CertAddCertificateContextToStore	sal	ppStoreContext _Reserved_	its page: optional, NULL where the copy the store now holds is not asked for
+wincrypt.CertAddEncodedCertificateToStore	back		its page: it makes a copy of the encoded certificate
+wincrypt.CertAddEncodedCertificateToStore	sal	ppCertContext _Reserved_	its page: optional, NULL where the context the store now holds is not asked for
+wincrypt.CertCreateCertificateContext	back		its page: the context holds a copy of the encoded certificate
+wincrypt.CertStrToNameA	sal	ppszError _Reserved_	its page: optional, NULL where the place of the error in the text is not asked for
+wincrypt.CryptFormatObject	sal	pbFormat _Out_writes_bytes_to_opt_(*pcbFormat, *pcbFormat)	its page: it receives the text, UTF-16, and pcbFormat is its room in bytes and then the bytes written
+wininet.HttpAddRequestHeadersA	sal	lpszHeaders _In_reads_(dwHeadersLength)	its page: dwHeadersLength is how many characters the headers are
+wininet.InternetCanonicalizeUrlA	back		the whole of the URL is in the buffer when it answers, and no handle is given or made that could keep its text
+wininet.InternetCombineUrlA	back		the whole of the URL is in the buffer when it answers, and no handle is given or made that could keep the two texts
+winsock2.WSAPoll	sal	fdArray _Inout_updates_(fds)	its page: fds is how many entries the array has; the header says one, and the host would read and write past it
+winsock2.WSAStartup	sal	lpWSAData _Out_writes_bytes_(408)	its page: it receives a WSADATA, which is 408 bytes on x86_64 and 400 on i686 (winsock2.h)
+winsock2.ioctlsocket	sal	argp _Inout_	its page: the command's argument, in and out
+winsock2.send	back		WSASend's page, whose blocking is send's: the bytes are copied to the transport's own buffer
+wintrust.WintrustGetRegPolicyFlags	sal	pdwPolicyFlags _Out_	its page: it receives the policy's flags
+ws2tcpip.inet_ntop	back		the whole of the text is in its buffer when it answers, and there is no handle that could keep the address
+ws2tcpip.inet_ntop	sal	pAddr _In_reads_bytes_(16)	its page: an IN_ADDR, 4 bytes, or an IN6_ADDR, 16; 16 holds either
+ws2tcpip.inet_pton	back		the whole of the address is in its buffer when it answers, and there is no handle that could keep the text
+ws2tcpip.inet_pton	sal	pAddrBuf _Out_writes_bytes_(16)	its page: it receives an IN_ADDR, 4 bytes, or an IN6_ADDR, 16; 16 holds either
+wtsapi32.WTSQueryUserToken	sal	phToken _Out_	its page: it receives the token's handle, which the caller closes
+wtsapi32.WTSWaitSystemEvent	sal	pEventFlags _Out_	its page: it receives which of the events came

@@ -10,6 +10,6 @@
 // 16·(4r + v) + (4g + b + v − r) mod 16. With d = max(r, g, b) its colour is (r, g, b)·⌊17(4d + v)⌋ / d, the cube's point scaled so that its
 // greatest channel is 17(4d + v), and 17v·(1, 1, 1) at d = 0: 16 greys, where WebSafe has 6.
 module go/image/color/palette {
-    pub fn Plan9() (Array(`go/image/color`.Color)) pure { host expr "palette.Plan9" import "image/color/palette" }
-    pub fn WebSafe() (Array(`go/image/color`.Color)) pure { host expr "palette.WebSafe" import "image/color/palette" }
+    pub fn Plan9() (r ∈ Array(`go/image/color`.Color)) pure ensure len(r) == 256 { host expr "palette.Plan9" import "image/color/palette" }
+    pub fn WebSafe() (r ∈ Array(`go/image/color`.Color)) pure ensure len(r) == 216 { host expr "palette.WebSafe" import "image/color/palette" }
 }

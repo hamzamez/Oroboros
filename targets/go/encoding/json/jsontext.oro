@@ -17,8 +17,8 @@
 //   LastToken its last letter, AppendToken the product by a letter, CONTAINS the prefix order.
 // - OPTIONS are finite partial functions from settings to their values, later ones over earlier.
 //
-// A TOKEN OR A VALUE READ is a view of the decoder's buffer, "only valid until the next Peek, Read, or Skip call": Token.Clone and
-// Value.Clone keep one longer. Go stops a program that uses such a token late; a value used late is other bytes.
+// A TOKEN READ is a view of the decoder's buffer, "only valid until the next Peek, Read, or Skip call": Token.Clone keeps one longer, and Go
+// PANICS where a program uses one late, a condition on what was read since that no `where` says. A value read is a copy.
 //
 // RESTRICTED: Float and Float32 are asked of a number's token; Go reads the strings "NaN", "Infinity" and "-Infinity" as numbers too,
 // which no `where` here says.
@@ -65,7 +65,7 @@ module go/encoding/json/jsontext {
     pub fn EndArray() (t ∈ `go/encoding/json/jsontext`.Token) pure ensure kind(t) == 93 { host expr "jsontext.EndArray" import "encoding/json/jsontext" }
     pub fn Bool(b ∈ Bool) (t ∈ `go/encoding/json/jsontext`.Token) pure ensure kind(t) == 116 || kind(t) == 102 { host expr "jsontext.Bool(${b})" import "encoding/json/jsontext" }
     pub fn Int(n ∈ -2^63..2^63-1) (t ∈ `go/encoding/json/jsontext`.Token) pure ensure kind(t) == 48 { host expr "jsontext.Int(int64(${n}))" import "encoding/json/jsontext" }
-    pub fn Uint(n ∈ 0..2^64-1) (t ∈ `go/encoding/json/jsontext`.Token) pure ensure kind(t) == 48 { host expr "jsontext.Uint(${n})" import "encoding/json/jsontext" }
+    pub fn Uint(n ∈ 0..2^64-1) (t ∈ `go/encoding/json/jsontext`.Token) pure ensure kind(t) == 48 { host expr "jsontext.Uint(uint64(${n}))" import "encoding/json/jsontext" }
     pub fn String(s ∈ bytestring) (t ∈ `go/encoding/json/jsontext`.Token) pure ensure kind(t) == 34 { host expr "jsontext.String(${s})" import "encoding/json/jsontext" }
     // a number, or a string where n is NaN or infinite
     pub fn Float(n ∈ float64) (t ∈ `go/encoding/json/jsontext`.Token) pure ensure kind(t) == 48 || kind(t) == 34 { host expr "jsontext.Float(${n})" import "encoding/json/jsontext" }
@@ -102,9 +102,11 @@ module go/encoding/json/jsontext {
     pub fn ReorderRawObjects(v ∈ Bool) (`go/encoding/json/jsontext`.Options) pure { host expr "jsontext.ReorderRawObjects(${v})" import "encoding/json/jsontext" }
     pub fn SpaceAfterColon(v ∈ Bool) (`go/encoding/json/jsontext`.Options) pure { host expr "jsontext.SpaceAfterColon(${v})" import "encoding/json/jsontext" }
     pub fn SpaceAfterComma(v ∈ Bool) (`go/encoding/json/jsontext`.Options) pure { host expr "jsontext.SpaceAfterComma(${v})" import "encoding/json/jsontext" }
-    // "The indent must be composed of only space and tab characters", or Go panics: no `where` reads a string's letters, so a literal is asked for
-    pub fn WithIndent(indent ∈ bytestring) (`go/encoding/json/jsontext`.Options) { host expr "jsontext.WithIndent(${indent})" import "encoding/json/jsontext" }
-    pub fn WithIndentPrefix(prefix ∈ bytestring) (`go/encoding/json/jsontext`.Options) { host expr "jsontext.WithIndentPrefix(${prefix})" import "encoding/json/jsontext" }
+    // "The indent must be composed of only space and tab characters", or Go panics
+    pub fn WithIndent(indent ∈ bytestring) (`go/encoding/json/jsontext`.Options)
+            where (∀ i ∈ 0..len(bytes_of_string(indent)) - 1 : bytes_of_string(indent)[i] == 32 || bytes_of_string(indent)[i] == 9) { host expr "jsontext.WithIndent(${indent})" import "encoding/json/jsontext" }
+    pub fn WithIndentPrefix(prefix ∈ bytestring) (`go/encoding/json/jsontext`.Options)
+            where (∀ i ∈ 0..len(bytes_of_string(prefix)) - 1 : bytes_of_string(prefix)[i] == 32 || bytes_of_string(prefix)[i] == 9) { host expr "jsontext.WithIndentPrefix(${prefix})" import "encoding/json/jsontext" }
 
     pub fn NewDecoder(r ∈ `go/io`.Reader, opts ∈ Array(`go/encoding/json/jsontext`.Options)) (`go/encoding/json/jsontext`.Decoder) variadic ensure opts' == opts && opts' ↦ _ { host expr "jsontext.NewDecoder(${r}, ${opts}...)" import "encoding/json/jsontext" }
     pub fn NewEncoder(w ∈ `go/io`.Writer, opts ∈ Array(`go/encoding/json/jsontext`.Options)) (`go/encoding/json/jsontext`.Encoder) variadic ensure opts' == opts && opts' ↦ _ { host expr "jsontext.NewEncoder(${w}, ${opts}...)" import "encoding/json/jsontext" }
@@ -167,7 +169,10 @@ module go/encoding/json/jsontext {
         // "PeekKind … does not advance the read offset", but reads the input, so it is not pure
         pub fn PeekKind(self ∈ `go/encoding/json/jsontext`.Decoder) (0..255) { host expr "${self}.PeekKind()" }
         pub fn ReadToken(self ∈ `go/encoding/json/jsontext`.Decoder) (result.Result(`go/encoding/json/jsontext`.Token, error)) { host expr "${self}.ReadToken()" }
-        pub fn ReadValue(self ∈ `go/encoding/json/jsontext`.Decoder) (result.Result(`go/encoding/json/jsontext`.Value, error)) { host expr "${self}.ReadValue()" }
+        // Go's is a view of the decoder's buffer, other bytes after the next read; here a copy, which stays as it was read
+        pub fn ReadValue(self ∈ `go/encoding/json/jsontext`.Decoder) (result.Result(`go/encoding/json/jsontext`.Value, error)) {
+            host expr "func(v jsontext.Value, err error) (jsontext.Value, error) { return v.Clone(), err }(${self}.ReadValue())" import "encoding/json/jsontext"
+        }
         pub fn SkipValue(self ∈ `go/encoding/json/jsontext`.Decoder) (result.Result((), error)) { host expr "${self}.SkipValue()" }
         pub fn InputOffset(self ∈ `go/encoding/json/jsontext`.Decoder) (0..2^63-1) pure { host expr "${self}.InputOffset()" }
         // a view of its buffer, of the decoder until the next Peek, Read or Skip

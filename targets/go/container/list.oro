@@ -19,10 +19,11 @@ module go/container/list {
         pub fn Init(self ∈ List) (List) { host expr "${self}.Init()" import "container/list" }
         pub fn PushBack(self ∈ List, v ∈ go.Value) (`go/container/list`.Element) { host expr "${self}.PushBack(${v})" import "container/list" }
         pub fn PushFront(self ∈ List, v ∈ go.Value) (`go/container/list`.Element) { host expr "${self}.PushFront(${v})" import "container/list" }
-        pub fn InsertBefore(self ∈ List, v ∈ go.Value, mark ∈ `go/container/list`.Element) (`go/container/list`.Element) {
+        // the element inserted, or none, and the list as it was, where mark is not one of this list's
+        pub fn InsertBefore(self ∈ List, v ∈ go.Value, mark ∈ `go/container/list`.Element) (Option(`go/container/list`.Element)) {
             host expr "${self}.InsertBefore(${v}, ${mark})" import "container/list"
         }
-        pub fn InsertAfter(self ∈ List, v ∈ go.Value, mark ∈ `go/container/list`.Element) (`go/container/list`.Element) {
+        pub fn InsertAfter(self ∈ List, v ∈ go.Value, mark ∈ `go/container/list`.Element) (Option(`go/container/list`.Element)) {
             host expr "${self}.InsertAfter(${v}, ${mark})" import "container/list"
         }
         pub fn MoveToFront(self ∈ List, e ∈ `go/container/list`.Element) (List) { host stmt "${self}.MoveToFront(${e})" import "container/list" }

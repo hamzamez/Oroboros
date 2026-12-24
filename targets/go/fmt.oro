@@ -1,7 +1,7 @@
 // Go's `fmt`: formatting and printing, under Go's names.
 //
-//   (use go/fmt)
-//   (fmt.Println x)   (fmt.Sprintf "%d of %d" i n)   ((fmt.Fprintln w x) (fn (n err) …))
+//   use go/fmt
+//   fmt.Println(x)   fmt.Sprintf("%d of %d", i, n)   (n, e) = fmt.Fprintln(w, x)
 //
 // THE ALGEBRA, BEFORE THE NAMES. fmt is one function and four uses of it:
 //
@@ -13,18 +13,17 @@
 // Every one is VARIADIC over Go's `any`, f : Value* → B, and Go's `any` is the
 // EMPTY INTERFACE, ∃X. X, a box holding a value and its type (go.oro, and
 // spec/types.md §3.3). That is a type, as the language's `any` is not, so the
-// list is a table of boxes, `(array go.Value)`, and each function is ONE
+// list is a table of boxes, `Array(go.Value)`, and each function is ONE
 // declaration under Go's own name, marked `variadic` (spec/variadic.md). A call's
 // trailing arguments are the list, as Go's spec defines a variadic call:
 //
-//   (fmt.Println x)                 Go's fmt.Println(x)
-//   (fmt.Println "n =" n "of" t)    Go's fmt.Println("n =", n, "of", t)
-//   (fmt.Println (spread xs))       Go's fmt.Println(xs...)
+//   fmt.Println(x)                  Go's fmt.Println(x)
+//   fmt.Println("n =", n, "of", t)  Go's fmt.Println("n =", n, "of", t)
+//   fmt.Println(xs...)              Go's fmt.Println(xs...)
 //
 // Every type held as one host value enters a box (types.md §3.3), so the
 // arguments are Go's `[]any{…}`, which the printer writes as Go's own call when
-// it is written at the call. The per-arity restrictions B2 and B3 stood here
-// until variadic-2026-10-08.
+// it is written at the call.
 // WHAT A BOX SHOWS: formatting through it sees the host value, so a verb that
 // tells representations apart tells ours apart (`%x` on a table whose element
 // width the compiler chose). Println's default verb does not. Tier 2.
@@ -33,17 +32,16 @@
 // and Go's (n int, err error) are discarded — the restriction composed with the
 // projection that forgets them. So a failed write to standard output is not
 // observable through them; a program that must see it writes with
-// (fmt.Fprintln (os.Stdout) …), which hands the pair back.
+// fmt.Fprintln(os.Stdout(), …), which hands the pair back.
 //
 // SPRINT'S RESULT IS THE HOST'S STRING (ADR 0030): a value may itself be host
 // bytes and %s prints them raw. THE FORMAT IS THE HOST'S STRING TOO: Go reads
 // any bytes as a format, and no result's claim depends on it being ours. It is
 // pure: equal operands, equal strings, and strings compare by content.
 //
-// ERRORF IS NOT PURE, which it was declared until gotarget-2026-09-30. Each call
-// allocates a new error, and Go's == on errors is identity: with e bound once,
-// (== e e) is true, and with the call duplicated, (== (Errorf …) (Errorf …)) is
-// false. Purity licenses duplication (ADR 0010), so a value with identity is
+// ERRORF IS NOT PURE. Each call allocates a new error, and Go's == on errors is
+// identity: with e bound once, e == e is true, and with the call duplicated,
+// Errorf(…) == Errorf(…) is false. Purity licenses duplication (ADR 0010), so a value with identity is
 // not pure, which is why `alloc` and `build` are not either.
 //
 // APPEND CONSUMES ITS BUFFER AND RETURNS IT, B ⊸ B: b grown when it must, and
@@ -51,16 +49,16 @@
 //
 // THE SCAN FAMILY IS THE INVERSE DIRECTION: it parses operands and stores each
 // through the pointer it is given, so its operands are CELLS (spec/local.md
-// §5): `(a (array (cell go.Value)))` makes every argument after the fixed ones
-// a cell of any type, its address in Go's box. A program passes cells in scope,
-// or (out τ) for a cell that lives for the one call:
+// §5): `a ∈ Array(cell(go.Value))` makes every argument after the fixed
+// ones a cell of any type, its address in Go's box. A program passes cells in scope,
+// or out S for a cell that lives for the one call:
 //
-//   ((fmt.Sscan line (out int) (out go.bytestring)) (fn (age name n e) …))
+//   (name, age, n, e) = fmt.Sscan(line, out go.bytestring, out Word)
 //
 // Its result is a PARTIAL SUCCESS, ADR 0044's shape, read off Go's documentation:
 // "returns the number of items successfully scanned. If that is less than the
 // number of arguments, err will report why", so n means something beside the
-// error, and a cell past n keeps the value it had (its zero, for (out τ)). Not
+// error, and a cell past n keeps the value it had (its zero, for out S). Not
 // pure: each stores through its operands, and Scan, Scanln, Scanf and Fscan…
 // read their input.
 //

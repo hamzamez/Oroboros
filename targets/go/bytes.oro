@@ -42,21 +42,11 @@
 // A BUFFER is a byte queue with a read cursor, data[off, len): Write appends at
 // the end, Read takes from the front, so Read after Write returns what was
 // written in order, the FIFO law; Len is len − off, Truncate(n) keeps the first
-// n unread bytes, Reset empties it. Each method changes the state, so none is
-// pure. A READER is a cursor over a fixed table: io.Reader's contract, and Seek
+// n unread bytes, Reset empties it. A method that changes the state is not
+// pure, and Len reads it. A READER is a cursor over a fixed table: io.Reader's contract, and Seek
 // moves the cursor.
 //
-// WHAT IS NOT SAID, named rather than hidden:
-//   - Repeat panics when |b|·n overflows the word: a product of two unknowns,
-//     outside the linear fragment; the `where` states n ≥ 0 alone, as strings'
-//     Repeat does.
-//   - Buffer's Grow, Truncate and Next panic on a negative or too large n: Grow
-//     and Truncate's `where` state the bounds.
-//
-// WHAT IS NOT DECLARED:
-//   - the iterators, Lines, SplitSeq, SplitAfterSeq, FieldsSeq, FieldsFuncSeq:
-//     an iter.Seq the program would call with its own yield (strings.oro's);
-//   - Title, deprecated.
+// THE ITERATORS are declared below, each its Seq applied to the yield, as strings.oro's. Title, deprecated, is not.
 module go/bytes {
     use result
     pub set Buffer = host "*bytes.Buffer"
@@ -191,7 +181,7 @@ module go/bytes {
     pub fn Runes(s ∈ Array(0..255)) (r ∈ Array(-2^31..2^31-1)) pure ensure len(r) <= len(s) {
         host expr "bytes.Runes(${s})" import "bytes"
     }
-    pub fn Repeat(b ∈ Array(0..255), count ∈ Word) (Array(0..255)) pure where count >= 0 {
+    pub fn Repeat(b ∈ Array(0..255), count ∈ Word) (Array(0..255)) pure where count >= 0 && (count < 2^15 || len(b) * count <= 2^63 - 1) { // strings' Repeat
         host expr "bytes.Repeat(${b}, ${count})" import "bytes"
     }
     pub fn Replace(s ∈ Array(0..255), old ∈ Array(0..255), new ∈ Array(0..255), n ∈ Word) (Array(0..255)) pure {
@@ -238,22 +228,21 @@ module go/bytes {
     // NewBuffer takes ownership of buf ("the caller should not use buf after
     // this call"), and the Buffer writes into its storage: a CONSUME, the table
     // copied so that nothing the program holds is written. NewBufferString and
-    // NewReader copy or only read.
+    // NewReader copy or only read. So Cap and Available are the copy's.
     pub fn NewBuffer(buf ∈ Array(0..255)) (b ∈ Buffer) ensure buf' == buf && b ↦ _ { host expr "bytes.NewBuffer(bytes.Clone(${buf}))" import "bytes" }
     pub fn NewBufferString(s ∈ bytestring) (b ∈ Buffer) ensure b ↦ _ { host expr "bytes.NewBufferString(${s})" import "bytes" }
     pub fn NewReader(b ∈ Array(0..255)) (Reader) ensure b' == b { host expr "bytes.NewReader(${b})" import "bytes" }
 
     module Buffer {
         use result
-        pub fn Len(self ∈ Buffer) (0..2^63-1) { host expr "${self}.Len()" import "bytes" }
+        pub fn Len(self ∈ Buffer) (0..2^63-1) pure { host expr "${self}.Len()" import "bytes" }
         pub fn Cap(self ∈ Buffer) (0..2^63-1) { host expr "${self}.Cap()" import "bytes" }
         pub fn Available(self ∈ Buffer) (0..2^63-1) { host expr "${self}.Available()" import "bytes" }
-        // Grow panics on a negative n. Truncate panics on n < 0 or n > Len, a
-        // bound by the buffer's state, which no `where` can name: declared at
-        // n = 0 alone, where it cannot panic, Truncate(0) emptying the unread
-        // bytes (a narrowing, as base64's WithPadding).
-        pub fn Grow(self ∈ Buffer, n ∈ Word) (Buffer) where n >= 0 { host stmt "${self}.Grow(${n})" import "bytes" }
-        pub fn Truncate(self ∈ Buffer, n ∈ Word) (Buffer) where 0 <= n && n <= 0 {
+        // Grow panics on a negative n, and on one past 2⁴⁸ bytes, the most a slice
+        // may have. Truncate keeps the first n unread bytes, and panics where
+        // there are fewer: a guard on Len, asked after the last write, says so.
+        pub fn Grow(self ∈ Buffer, n ∈ Word) (Buffer) where 0 <= n && n <= 2^47 { host stmt "${self}.Grow(${n})" import "bytes" }
+        pub fn Truncate(self ∈ Buffer, n ∈ Word) (Buffer) where n == 0 || 0 <= n && n <= `go/bytes/Buffer`.Len(self) {
             host stmt "${self}.Truncate(${n})" import "bytes"
         }
         pub fn Reset(self ∈ Buffer) (Buffer) { host stmt "${self}.Reset()" import "bytes" }

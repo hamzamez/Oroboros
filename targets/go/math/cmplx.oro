@@ -3,7 +3,7 @@
 // THE ALGEBRA. ℂ = ℝ[i]/(i² + 1), and as a set ℝ × ℝ. Go's complex128 is F64 × F64 (targets/go/builtin.oro), so each function here is one of ℂ's read at a pair of doubles and
 // answered at a near one: go doc promises no bound on the error, and none is claimed. Every function is total, NaN and infinities answered and nothing refused, and depends on
 // its arguments alone, so all are pure.
-//   - POLAR is the other chart, x = r·e^(iθ), r ≥ 0 and θ ∈ (−π, π], and RECT its inverse; ABS and PHASE are its two parts. A product multiplies the r and adds the θ;
+//   - POLAR is the other chart, x = r·e^(iθ), r ≥ 0 and θ ∈ [−π, π], −π of a negative real whose imaginary part is −0, and RECT its inverse; ABS and PHASE are its two parts. A product multiplies the r and adds the θ;
 //   - CONJ is the one automorphism of ℂ over ℝ, an involution: exact here, the sign of one part;
 //   - EXP is the homomorphism (ℂ, +) → (ℂ∖0, ·) of kernel 2πiℤ, so LOG is a choice of one of its inverses, the principal branch, Im in [−π, π], cut along the negative reals. SQRT is
 //     e^(½·Log), its real part ≥ 0; POW(x, y) is e^(y·Log x), and POW(0, 0) is 1;

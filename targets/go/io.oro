@@ -1,7 +1,7 @@
 // Go's `io`: byte streams, under Go's names.
 //
-//   (use go/io)
-//   ((io.ReadAll r) (fn (bytes err) …))    ((io.Copy w r) (fn (n err) …))
+//   use go/io
+//   (bytes, e) = io.ReadAll(r)    (n, e) = io.Copy(w, r)
 //
 // A module is a signature Σ = (S, Ω), its sorts and the operations over them. A
 // type has ONE owner (theories.md §3.2): `io`'s interfaces are declared here and
@@ -42,7 +42,7 @@
 //
 // EOF and the other errors are package VARIABLES, which the survey does not
 // generate; they are declared here, as values, since a program tests
-// `(go.== err (io.EOF))` — Go's == on two error values, identity.
+// go.`==`(err, io.EOF()) — Go's == on two error values, identity.
 //
 // THE POSITIONED HALF (golib-2026-11-28).
 // - A SEEKER is a stream with a position p ∈ ℕ: Seek(o, whence) sets p to
@@ -220,7 +220,7 @@ module go/io {
             ensure n <= len(buf') && len(buf') == len(buf) {
         host expr "io.ReadFull(${r}, ${buf})" import "io"
     }
-    pub fn ReadAtLeast(r ∈ Reader, buf ∈ Array(0..255) inout, min ∈ Int)
+    pub fn ReadAtLeast(r ∈ Reader, buf ∈ Array(0..255) inout, min ∈ Word)
             (n ∈ 0..2^63-1, e ∈ result.Result((), error)) ensure n <= len(buf') && len(buf') == len(buf) {
         host expr "io.ReadAtLeast(${r}, ${buf}, ${min})" import "io"
     }

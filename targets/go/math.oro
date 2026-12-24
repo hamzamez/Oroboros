@@ -30,7 +30,7 @@ module go/math {
     pub fn Asin(x ∈ float64) (float64) pure { host expr "math.Asin(${x})" import "math" }
     pub fn Asinh(x ∈ float64) (float64) pure { host expr "math.Asinh(${x})" import "math" }
     pub fn Atan(x ∈ float64) (float64) pure { host expr "math.Atan(${x})" import "math" }
-    pub fn Atan2(x ∈ float64, y ∈ float64) (float64) pure { host expr "math.Atan2(${x}, ${y})" import "math" }
+    pub fn Atan2(y ∈ float64, x ∈ float64) (float64) pure { host expr "math.Atan2(${y}, ${x})" import "math" }
     pub fn Atanh(x ∈ float64) (float64) pure { host expr "math.Atanh(${x})" import "math" }
     pub fn Cbrt(x ∈ float64) (float64) pure { host expr "math.Cbrt(${x})" import "math" }
     pub fn Ceil(x ∈ float64) (float64) pure { host expr "math.Ceil(${x})" import "math" }
@@ -61,7 +61,7 @@ module go/math {
     pub fn IsNaN(x ∈ float64) (Bool) pure { host expr "math.IsNaN(${x})" import "math" }
     pub fn J0(x ∈ float64) (float64) pure { host expr "math.J0(${x})" import "math" }
     pub fn J1(x ∈ float64) (float64) pure { host expr "math.J1(${x})" import "math" }
-    pub fn Jn(n ∈ Word, y ∈ float64) (float64) pure { host expr "math.Jn(${n}, ${y})" import "math" }
+    pub fn Jn(n ∈ Word, x ∈ float64) (float64) pure { host expr "math.Jn(${n}, ${x})" import "math" }
     pub fn Ldexp(x ∈ float64, exp ∈ Word) (float64) pure { host expr "math.Ldexp(${x}, ${exp})" import "math" }
     pub fn Lgamma(x ∈ float64) (float64 × Word) pure { host expr "math.Lgamma(${x})" import "math" }
     pub fn Ln10() (F64) pure { host expr "math.Ln10" import "math" }
@@ -117,5 +117,5 @@ module go/math {
     pub fn Trunc(x ∈ float64) (float64) pure { host expr "math.Trunc(${x})" import "math" }
     pub fn Y0(x ∈ float64) (float64) pure { host expr "math.Y0(${x})" import "math" }
     pub fn Y1(x ∈ float64) (float64) pure { host expr "math.Y1(${x})" import "math" }
-    pub fn Yn(n ∈ Word, y ∈ float64) (float64) pure { host expr "math.Yn(${n}, ${y})" import "math" }
+    pub fn Yn(n ∈ Word, x ∈ float64) (float64) pure { host expr "math.Yn(${n}, ${x})" import "math" }
 }

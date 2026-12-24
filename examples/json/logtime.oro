@@ -17,7 +17,6 @@ use go/bufio/Writer
 use go/encoding/json/jsontext
 use go/encoding/json/jsontext/Decoder
 use go/encoding/json/jsontext/Token
-use go/encoding/json/jsontext/Value
 use go/encoding/json/v2 as json
 use go/errors
 use go/fmt
@@ -33,7 +32,7 @@ fn fail(e) { ignore(fmt.Fprintln(gos.Stderr(), "logtime:", e)); 1 }
 fn leaf(d ∈ jsontext.Decoder, old ∈ go.Value) (go.Value × Option(error)) {
     k = Decoder.PeekKind(d)
     case {
-        k == jsontext.KindNumber -> case Decoder.ReadValue(d) { result.'ok(v) -> (Value.Clone(v), 'none); result.'err(e) -> (old, 'some(e)) }
+        k == jsontext.KindNumber -> case Decoder.ReadValue(d) { result.'ok(v) -> (v, 'none); result.'err(e) -> (old, 'some(e)) }
         k == jsontext.KindString -> case Decoder.ReadToken(d) {
             result.'ok(t) -> {
                 s = Token.String(t)

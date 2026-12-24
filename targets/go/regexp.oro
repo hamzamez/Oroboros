@@ -42,10 +42,11 @@ module go/regexp {
     pub set Regexp = host "*regexp.Regexp"
     axiom Regexp ⊆ Shared
 
-    pub fn Compile(expr ∈ bytestring) (result.Result(Regexp, error)) pure {
+    // EACH COMPILE AND EACH COPY MAKES A NEW Regexp, which Longest changes in place, so none is pure
+    pub fn Compile(expr ∈ bytestring) (result.Result(Regexp, error)) {
         host expr "regexp.Compile(${expr})" import "regexp"
     }
-    pub fn CompilePOSIX(expr ∈ bytestring) (result.Result(Regexp, error)) pure {
+    pub fn CompilePOSIX(expr ∈ bytestring) (result.Result(Regexp, error)) {
         host expr "regexp.CompilePOSIX(${expr})" import "regexp"
     }
     pub fn MatchString(pattern ∈ bytestring, s ∈ bytestring) (result.Result(Bool, error)) pure {
@@ -76,7 +77,7 @@ module go/regexp {
             host expr "${self}.SubexpIndex(${name})" import "regexp"
         }
         pub fn LiteralPrefix(self ∈ Regexp) (bytestring × Bool) pure { host expr "${self}.LiteralPrefix()" import "regexp" }
-        pub fn Copy(self ∈ Regexp) (Regexp) pure { host expr "${self}.Copy()" import "regexp" }
+        pub fn Copy(self ∈ Regexp) (Regexp) { host expr "${self}.Copy()" import "regexp" }
 
         // from here on, each match the longest from its beginning and not the first the pattern prefers: the Regexp changed in place, for all who hold it
         pub fn Longest(self ∈ Regexp) (Regexp) where self ↦ _ ensure self' ↦ _ { host stmt "${self}.Longest()" import "regexp" }
@@ -97,7 +98,7 @@ module go/regexp {
         pub fn FindStringSubmatch(self ∈ Regexp, s ∈ bytestring) (r ∈ Array(bytestring)) pure ensure r ↦ _ {
             host expr "${self}.FindStringSubmatch(${s})" import "regexp"
         }
-        pub fn FindStringSubmatchIndex(self ∈ Regexp, s ∈ bytestring) (r ∈ Array(Word)) pure ensure r ↦ _ {
+        pub fn FindStringSubmatchIndex(self ∈ Regexp, s ∈ bytestring) (r ∈ Array(Word)) pure ensure (∀ k ∈ 0..len(r) / 2 - 1 : r[2 * k] <= r[2 * k + 1] && r[2 * k + 1] <= len(bytes_of_string(s))) && r ↦ _ {
             host expr "${self}.FindStringSubmatchIndex(${s})" import "regexp"
         }
         pub fn FindAllString(self ∈ Regexp, s ∈ bytestring, n ∈ Word) (r ∈ Array(bytestring)) pure ensure r ↦ _ {
@@ -117,7 +118,7 @@ module go/regexp {
         pub fn FindSubmatch(self ∈ Regexp, b ∈ Array(0..255)) (Array(Array(0..255))) pure ensure self' ↦ _ {
             host expr "${self}.FindSubmatch(${b})" import "regexp"
         }
-        pub fn FindSubmatchIndex(self ∈ Regexp, b ∈ Array(0..255)) (r ∈ Array(Word)) pure ensure r ↦ _ {
+        pub fn FindSubmatchIndex(self ∈ Regexp, b ∈ Array(0..255)) (r ∈ Array(Word)) pure ensure (∀ k ∈ 0..len(r) / 2 - 1 : r[2 * k] <= r[2 * k + 1] && r[2 * k + 1] <= len(b)) && r ↦ _ {
             host expr "${self}.FindSubmatchIndex(${b})" import "regexp"
         }
         pub fn FindAll(self ∈ Regexp, b ∈ Array(0..255), n ∈ Word) (Array(Array(0..255))) pure ensure self' ↦ _ {
@@ -148,13 +149,18 @@ module go/regexp {
         pub fn Split(self ∈ Regexp, s ∈ bytestring, n ∈ Word) (r ∈ Array(bytestring)) pure ensure r ↦ _ {
             host expr "${self}.Split(${s}, ${n})" import "regexp"
         }
-        // CONSUME AND RETURN: the template expanded at the match, appended to dst.
+        // CONSUME AND RETURN: the template expanded at the match, appended to dst. Go PANICS where a group's places are not in src, so match's are asked
+        // for, as the two SubmatchIndex say of theirs; a row of FindAllSubmatchIndex is checked by the program.
         pub fn Expand(self ∈ Regexp, dst ∈ Array(0..255) inout, template ∈ Array(0..255), src ∈ Array(0..255),
-                match ∈ Array(Int)) (dst' ∈ Array(0..255)) ensure len(dst') >= len(dst) && template' == template && src' == src && match' == match {
+                match ∈ Array(Word)) (dst' ∈ Array(0..255))
+                where (∀ k ∈ 0..len(match) / 2 - 1 : match[2 * k] <= match[2 * k + 1] && match[2 * k + 1] <= len(src))
+                ensure len(dst') >= len(dst) && template' == template && src' == src && match' == match {
             host expr "${self}.Expand(${dst}, ${template}, ${src}, ${match})" import "regexp"
         }
         pub fn ExpandString(self ∈ Regexp, dst ∈ Array(0..255) inout, template ∈ bytestring, src ∈ bytestring,
-                match ∈ Array(Int)) (dst' ∈ Array(0..255)) ensure len(dst') >= len(dst) && match' == match {
+                match ∈ Array(Word)) (dst' ∈ Array(0..255))
+                where (∀ k ∈ 0..len(match) / 2 - 1 : match[2 * k] <= match[2 * k + 1] && match[2 * k + 1] <= len(bytes_of_string(src)))
+                ensure len(dst') >= len(dst) && match' == match {
             host expr "${self}.ExpandString(${dst}, ${template}, ${src}, ${match})" import "regexp"
         }
         // the Regexp made the text's, its semantics leftmost-first, or left as it was where the text is no pattern

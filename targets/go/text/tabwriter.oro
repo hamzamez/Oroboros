@@ -26,15 +26,16 @@ module go/text/tabwriter {
     pub Debug ∈ set { 32 } = host "tabwriter.Debug" import "text/tabwriter"
     pub Escape ∈ set { 255 } = host "tabwriter.Escape" import "text/tabwriter"
 
+    // Go panics on a negative width or padding, in NewWriter and Init
     pub fn NewWriter(output ∈ `go/io`.Writer, minwidth ∈ Word, tabwidth ∈ Word, padding ∈ Word, padchar ∈ 0..255,
-            flags ∈ 0..2^64-1) (Writer) {
+            flags ∈ 0..2^64-1) (Writer) where minwidth >= 0 && tabwidth >= 0 && padding >= 0 {
         host expr "tabwriter.NewWriter(${output}, ${minwidth}, ${tabwidth}, ${padding}, uint8(${padchar}), uint(${flags}))" import "text/tabwriter"
     }
 
     module Writer {
         use result
         pub fn Init(self ∈ Writer, output ∈ `go/io`.Writer, minwidth ∈ Word, tabwidth ∈ Word, padding ∈ Word,
-                padchar ∈ 0..255, flags ∈ 0..2^64-1) (Writer) {
+                padchar ∈ 0..255, flags ∈ 0..2^64-1) (Writer) where minwidth >= 0 && tabwidth >= 0 && padding >= 0 {
             host expr "${self}.Init(${output}, ${minwidth}, ${tabwidth}, ${padding}, uint8(${padchar}), uint(${flags}))" import "text/tabwriter"
         }
         pub fn Write(self ∈ Writer, buf ∈ Array(0..255)) (0..2^63-1 × result.Result((), error)) {

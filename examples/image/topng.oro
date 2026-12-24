@@ -93,9 +93,12 @@ export fn main() {
                 (m, format, wrong) = image.Decode(bytes.NewReader(b))
                 case wrong {
                     result.'err(e) -> { ignore(fmt.Fprintln(gos.Stderr(), "topng:", av[1], format, e)); 2 }
-                    result.'ok(_) -> case png.Encode(gos.Stdout(), m) {
-                        result.'err(e) -> { ignore(fmt.Fprintln(gos.Stderr(), "topng:", e)); 1 }
-                        result.'ok(_) -> 0
+                    result.'ok(_) -> case m {
+                        'some(p) -> case png.Encode(gos.Stdout(), p) {
+                            result.'err(e) -> { ignore(fmt.Fprintln(gos.Stderr(), "topng:", e)); 1 }
+                            result.'ok(_) -> 0
+                        }
+                        'none -> 2
                     }
                 }
             }

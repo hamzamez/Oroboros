@@ -104,6 +104,7 @@ module go/text/template {
         }
         // the embedded tree's (parse.oro): a copy of it where the template is defined, and where a node of it is
         pub fn Copy(self ∈ `go/text/template`.Template) (Option(`go/text/template/parse`.Tree)) { host expr "${self}.Copy()" }
+        // Tree.ErrorContext's (parse.oro), its panics too
         pub fn ErrorContext(self ∈ `go/text/template`.Template, n ∈ `go/text/template/parse`.Node) (bytestring × bytestring) pure { host expr "${self}.ErrorContext(${n})" }
     }
     // what Execute answers of a template it could not run, and never of a write that failed: read by errors.AsType

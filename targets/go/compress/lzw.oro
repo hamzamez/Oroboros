@@ -3,12 +3,8 @@
 //
 // THE ALGEBRA. A compressor is an injective code C : B* → B*, and its
 // decompressor D a left inverse, D ∘ C = id: what is written to the Writer
-// and closed reads back from the Reader byte for byte, whatever the level.
-// The level, from HuffmanOnly (−2) and NoCompression (0) to BestCompression
-// (9), changes C, never D ∘ C; one outside them is an error, not a panic.
-// The Writer is lazy, a bufio.Writer's action: Write buffers, Flush emits a
-// sync point, Close ends the stream (its trailer), and nothing is complete
-// until Close. Off C's image D fails with a CorruptInputError or
+// and closed reads back from the Reader byte for byte. Write buffers, and
+// Close ends the stream: nothing is complete until it. Off C's image D fails with a CorruptInputError or
 // io.ErrUnexpectedEOF. No call is pure: each Reader and Writer has state.
 //
 // THE ORDER is the bit packing, LSB (GIF) or MSB (TIFF, PDF), and LITWIDTH the

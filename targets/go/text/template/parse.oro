@@ -86,8 +86,10 @@ module go/text/template/parse {
         host expr "parse.Parse(${name}, ${text}, ${leftDelim}, ${rightDelim}, ${funcs}...)" import "text/template/parse"
     }
     pub fn NewIdentifier(ident ∈ bytestring) (IdentifierNode) { host expr "parse.NewIdentifier(${ident})" import "text/template/parse" }
-    // "whether this tree (node) is empty of everything but space or comments", of a node a list holds: Go panics on an operand's
-    pub fn IsEmptyTree(n ∈ Node) (Bool) pure { host expr "parse.IsEmptyTree(${n})" import "text/template/parse" }
+    // "whether this tree (node) is empty of everything but space or comments", of a list or a node one holds: Go panics on an operand's,
+    // and on a break or a continue
+    pub fn IsEmptyTree(n ∈ Node) (Bool) pure
+            where `go/text/template/parse/Node`.Type(n) <= 1 || 10 <= `go/text/template/parse/Node`.Type(n) && `go/text/template/parse/Node`.Type(n) <= 11 || `go/text/template/parse/Node`.Type(n) == 15 || `go/text/template/parse/Node`.Type(n) == 17 || 19 <= `go/text/template/parse/Node`.Type(n) && `go/text/template/parse/Node`.Type(n) <= 20 { host expr "parse.IsEmptyTree(${n})" import "text/template/parse" }
 
     // Go's map from a template's name to its tree
     module Trees {
@@ -110,7 +112,7 @@ module go/text/template/parse {
                 (result.Result(`go/text/template/parse`.Tree, error)) variadic ensure funcs' == funcs && funcs' ↦ _ {
             host expr "${self}.Parse(${text}, ${leftDelim}, ${rightDelim}, ${treeSet}, ${funcs}...)"
         }
-        // where a node of the tree is, name:line:byte, and its text
+        // where a node of the tree is, name:line:byte, and its text; Go panics on a node with no tree of its own, and on a place past its tree's text
         pub fn ErrorContext(self ∈ `go/text/template/parse`.Tree, n ∈ Node) (bytestring × bytestring) pure { host expr "${self}.ErrorContext(${n})" }
     }
 
@@ -142,8 +144,8 @@ module go/text/template/parse {
     module ChainNode {
         pub fn Node(self ∈ ChainNode) (`go/text/template/parse`.Node) pure { host expr "${self}.Node" }
         pub fn Field(self ∈ ChainNode) (Array(bytestring)) pure { host expr "${self}.Field" }
-        // the field, which begins with a period, at the chain's end; Go panics on another
-        pub fn Add(self ∈ ChainNode, field ∈ bytestring) (ChainNode) { host stmt "${self}.Add(${field})" }
+        // the field, a period and a name, at the chain's end; Go panics on another
+        pub fn Add(self ∈ ChainNode, field ∈ bytestring) (ChainNode) where len(bytes_of_string(field)) >= 2 && bytes_of_string(field)[0] == 46 { host stmt "${self}.Add(${field})" }
     }
     module CommandNode {
         pub fn Args(self ∈ CommandNode) (Array(Node)) pure { host expr "${self}.Args" }
@@ -153,7 +155,8 @@ module go/text/template/parse {
     }
     module IdentifierNode {
         pub fn Ident(self ∈ IdentifierNode) (bytestring) pure { host expr "${self}.Ident" }
-        pub fn SetPos(self ∈ IdentifierNode, pos ∈ Word) (IdentifierNode) { host expr "${self}.SetPos(parse.Pos(${pos}))" import "text/template/parse" }
+        // a place in the tree's text: ErrorContext panics on one past its end
+        pub fn SetPos(self ∈ IdentifierNode, pos ∈ Word) (IdentifierNode) where pos >= 0 { host expr "${self}.SetPos(parse.Pos(${pos}))" import "text/template/parse" }
         pub fn SetTree(self ∈ IdentifierNode, t ∈ `go/text/template/parse`.Tree) (IdentifierNode) { host expr "${self}.SetTree(${t})" }
     }
     module IfNode {

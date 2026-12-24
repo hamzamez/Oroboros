@@ -39,7 +39,8 @@ module go/encoding/csv {
         use result
         pub fn Read(self ∈ Reader) (t ∈ Array(bytestring), e ∈ result.Result((), error)) ensure t ↦ _ { host expr "${self}.Read()" import "encoding/csv" }
         pub fn ReadAll(self ∈ Reader) (r ∈ result.Result(Array(Array(bytestring)), error)) ensure r ↦ _ { host expr "${self}.ReadAll()" import "encoding/csv" }
-        // The line and column, 1-based, of field i of the record Read returned.
+        // The line and column, 1-based, of a field of the record the last Read answered. Go PANICS where the record has no such field, or nothing was
+        // read, a condition on the Reader's state that no `where` says.
         pub fn FieldPos(self ∈ Reader, field ∈ Word) (Word × Word) { host expr "${self}.FieldPos(${field})" import "encoding/csv" }
         pub fn InputOffset(self ∈ Reader) (0..2^63-1) { host expr "${self}.InputOffset()" import "encoding/csv" }
     }

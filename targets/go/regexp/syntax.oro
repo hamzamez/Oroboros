@@ -147,7 +147,8 @@ module go/regexp/syntax {
         pub fn Rune(self ∈ `go/regexp/syntax`.Inst) (Array(int32)) pure { host expr "${self}.Rune" }
         pub fn MatchRune(self ∈ `go/regexp/syntax`.Inst, r ∈ int32) (Bool) pure { host expr "${self}.MatchRune(int32(${r}))" }
         pub fn MatchRunePos(self ∈ `go/regexp/syntax`.Inst, r ∈ int32) (-1..2^31) pure { host expr "${self}.MatchRunePos(int32(${r}))" }
-        pub fn MatchEmptyWidth(self ∈ `go/regexp/syntax`.Inst, before ∈ int32, after ∈ int32) (Bool) pure { host expr "${self}.MatchEmptyWidth(int32(${before}), int32(${after}))" }
+        // of an InstEmptyWidth, whose Arg is one condition: Go panics on another's
+        pub fn MatchEmptyWidth(self ∈ `go/regexp/syntax`.Inst, before ∈ int32, after ∈ int32) (Bool) pure where `go/regexp/syntax/Inst`.Op(self) == 3 { host expr "${self}.MatchEmptyWidth(int32(${before}), int32(${after}))" }
         pub fn String(self ∈ `go/regexp/syntax`.Inst) (bytestring) pure { host expr "${self}.String()" }
     }
     // the names of the enumerations' numbers

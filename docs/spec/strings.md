@@ -185,6 +185,8 @@ not only of literals. A host's string is the host's type, and it enters ours thr
 
 **On the browser** ([ADR 0281](../decisions/0281-javascripts-string-is-javascripts.md)) the host's set is `js.DOMString`, U\* over the 16-bit units, `string ≤ js.DOMString` by UTF-16, the identity; `js.text` puts U+FFFD for each half of a pair on its own (`toWellFormed`), and `js.valid` is `isWellFormed`.
 
+**A `String` and a host's text are compared by `==`** ([ADR 0283](../decisions/0283-two-values-are-compared-over-the-set-both-lie-in.md)), as the host's text, which both are: `args[0] == "-v"` on Go, `KeyboardEvent.key(e) == "Enter"` on the browser. To join them, or to hold one as a `String`, takes `text`.
+
 **d, exactly.** Read the bytes left to right. A byte below 0x80 is its scalar. A byte in C2–DF, E0–EF
 or F0–F4 begins a sequence of 2, 3 or 4 bytes, whose continuation bytes must lie in the ranges of
 Unicode Table 3-7:

@@ -55,7 +55,7 @@ fn arrange(body ∈ browser.Element, column ∈ 0..1000, numbers ∈ Bool, down 
 }
 
 // an attribute that is there and says t
-fn holds(a ∈ Option(js.DOMString), t ∈ String) (Bool) { case a { 'some(s) -> js.text(s) == t; 'none -> false } }
+fn holds(a ∈ Option(js.DOMString), t ∈ String) (Bool) { case a { 'some(s) -> s == t; 'none -> false } }
 
 fn click(cities ∈ browser.HTMLTableElement, head ∈ browser.HTMLTableCellElement) () {
     down = holds(Element.ariaSort(head), "ascending")

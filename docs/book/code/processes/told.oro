@@ -1,0 +1,17 @@
+use io
+
+// q is told whom to write to, and writes 2
+fn q() () receive Address(Int) { receive { p -> send(p, 2) } }
+
+// p passes on the two numbers it is given, in the order it is given them
+fn p(screen ∈ Address(Int)) () receive Int {
+    loop k = 0 { k >= 2 -> (); else -> { receive { n -> send(screen, n) }; again(k + 1) } }
+}
+
+export fn main() () receive Int {
+    to_p = start(p(self))
+    to_q = start(q())
+    send(to_p, 1)
+    send(to_q, to_p)
+    loop k = 0 { k >= 2 -> (); else -> { receive { n -> ignore(io.print_int(n)) }; again(k + 1) } }
+}

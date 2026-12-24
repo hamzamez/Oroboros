@@ -1598,23 +1598,84 @@ target use one thread or forty.
 What the language does promise is short enough to learn by heart.
 
 1. **Between two processes, order is kept.** What `a` sent `b` first, `b` is given first.
-2. **Between different senders, nothing is said.** If `a` and `c` both send to `b`, either may
-   arrive first.
-3. **A death is told after everything the dead process sent.**
-4. **A message is lost only when the process it was for has ended.**
-5. **A death touches no one else.**
+2. **A message cannot overtake what caused it.** If `c` wrote to `b` because of something `a`
+   did after writing to `b`, then `a`'s message is given first.
+3. **Between senders that have nothing to do with each other, nothing is said.** If `a` and
+   `c` both send to `b`, and neither wrote because of the other, either may arrive first.
+4. **A death is told after everything the dead process sent.**
+5. **A message is lost only when the process it was for has ended.**
+6. **A death touches no one else.**
 
-A program is right when *every* run allowed by those five gives an answer you accept. The
-programs of this chapter were written so that every run gives the same output. In `keep.oro`,
-`main` hears from one worker at a time. In `primes.oro` every prime travels the same line. In
-`late.oro` it is the clock that decides, and the times are far apart. Where a program adds up
-what several workers send, the sum is the same in any order because `+` does not care about
-order; had it printed each number as it came, two runs could differ, and both would be
-correct runs of that program.
+### What caused it
 
-So the habit to form is this: **when two processes send to a third, ask whether the answer
-depends on who is first.** If it does and should not, the program is wrong on every target,
-including the one where it happens to pass.
+The second law wants a program. `main` sends 1 to `p`. Then it tells `q` where `p` is, and `q`,
+because it was told, sends 2 to `p`:
+
+<!-- file docs/book/code/processes/told.oro -->
+```oro
+use io
+
+// q is told whom to write to, and writes 2
+fn q() () receive Address(Int) { receive { p -> send(p, 2) } }
+
+// p passes on the two numbers it is given, in the order it is given them
+fn p(screen ∈ Address(Int)) () receive Int {
+    loop k = 0 { k >= 2 -> (); else -> { receive { n -> send(screen, n) }; again(k + 1) } }
+}
+
+export fn main() () receive Int {
+    to_p = start(p(self))
+    to_q = start(q())
+    send(to_p, 1)
+    send(to_q, to_p)
+    loop k = 0 { k >= 2 -> (); else -> { receive { n -> ignore(io.print_int(n)) }; again(k + 1) } }
+}
+```
+
+<!-- run windows docs/book/code/processes/told.oro -->
+```
+1
+2
+```
+
+The two numbers come to `p` from two senders, `main` and `q`, and the first law speaks of one
+sender only. It is the second that makes this output the only one. `q` wrote because `main`
+told it to, and `main` told it *after* sending 1. So 2 cannot pass 1, on any target, on one
+processor or forty.
+
+"Because" has an exact meaning here, which Leslie Lamport gave in 1978 under the name *happened
+before*. One thing is before another when the same process did both, in that order; or when the
+first is the sending of a message and the second is anything its receiver did after taking it;
+or when a chain of such steps leads from the one to the other. The law says: where the sending
+of one message is before the sending of another in that sense, and both are for the same
+process, they are given in that order. Not every language of processes promises it. Erlang
+promises the first law and no more; Pony promises this one too.
+
+Three things about it.
+
+- **A process's end is its last act.** So what its death caused comes after everything it
+  sent. In `keep.oro` the first worker reports job 1 and then dies on job 2; the second worker
+  exists only because of that death, so its "a worker begins" cannot come before "job 1 is
+  done", though the two lines have two senders.
+- **A message for later is on its way by itself** (§26.8). It arrives by its time, and this
+  law does not speak of it.
+- **So is a message from outside.** When the host calls is nobody's to say.
+
+### Every run
+
+A program is right when *every* run allowed by those six gives an answer you accept. The
+programs of this chapter were written so that every run gives the same output. In
+`primes.oro` each stage tells `main` its own prime, so 2 and 3 come from two senders; but 3
+was only found because the first stage passed it on, after it had reported 2, and the second
+law puts them in order. In `keep.oro` it is the same law, as above. In `rally.oro` every line
+is caused by the one before it, and `main` waits for the last. In `late.oro` it is the clock
+that decides, and the times are far apart. Where a program adds up what several workers send,
+the sum is the same in any order because `+` does not care about order; had it printed each
+number as it came, two runs could differ, and both would be correct runs of that program.
+
+So the habit to form is this: **when two processes send to a third, and neither wrote because
+of the other, ask whether the answer depends on who is first.** If it does and should not, the
+program is wrong on every target, including the one where it happens to pass.
 
 ## 26.13 What is not here
 
@@ -1677,8 +1738,9 @@ including the one where it happens to pass.
   is an input known by its set.
 - A step, the work between two `receive`s, is proven to end, or the program is refused. Long
   work counts its trips, or is cut into steps by messages to `self`.
-- Order is kept between two processes and between no others. Ask of every program whether its
-  answer depends on who was first.
+- Order is kept between two processes, and a message cannot overtake what caused it. Between
+  senders that have nothing to do with each other nothing is said: ask of every program whether
+  its answer depends on who was first.
 
 ## Not built yet, and the decisions
 
@@ -1714,7 +1776,9 @@ for the blackout, and K. Poulsen, "Tracking the blackout bug", SecurityFocus, Ap
 the program's maker says what the spoiled data did to it; C. Hewitt, P. Bishop and R. Steiger, "A Universal Modular ACTOR Formalism for
 Artificial Intelligence", IJCAI 1973; J. Armstrong, "A History of Erlang", HOPL III, 2007;
 C. A. R. Hoare, "Communicating Sequential Processes", *Communications of the ACM* 21(8), 1978,
-§6.1; M. D. McIlroy's note on the sieve, at cs.dartmouth.edu/~doug/sieve. For the leap second:
+§6.1; M. D. McIlroy's note on the sieve, at cs.dartmouth.edu/~doug/sieve. For the order of causes: L. Lamport, "Time, Clocks, and the Ordering of Events in a
+Distributed System", *Communications of the ACM* 21(7), 1978; that it is a law of this
+language is hamza's decision of 2026-12-25, and the specification's §4 is to gain it. For the leap second:
 J. Graham-Cumming, "How and why the leap second affected Cloudflare DNS", Cloudflare's blog,
 1 January 2017, and R. Cox, "Proposal: Monotonic Elapsed Time Measurements in Go" (design
 12914, January 2017), built in Go 1.9. Erlang's ports are in its reference manual, under

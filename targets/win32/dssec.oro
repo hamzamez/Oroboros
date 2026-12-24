@@ -7,5 +7,12 @@ module windows/dssec {
     use windows/winnt
     pub fn DSCreateSecurityPage(pwszObjectPath ∈ Array(0..255), pwszObjectClass ∈ Array(0..255), dwFlags ∈ minwindef.DWORD, pfnReadSD ∈ Option(ptr), pfnWriteSD ∈ Option(ptr), lpContext ∈ minwindef.LPARAM) (phPage ∈ Option(prsht.HPROPSHEETPAGE), r ∈ winnt.HRESULT) where len(pwszObjectPath) >= 2 && len(pwszObjectPath) % 2 == 0 && pwszObjectPath[len(pwszObjectPath)-1] == 0 && pwszObjectPath[len(pwszObjectPath)-2] == 0 && len(pwszObjectClass) >= 2 && len(pwszObjectClass) % 2 == 0 && pwszObjectClass[len(pwszObjectClass)-1] == 0 && pwszObjectClass[len(pwszObjectClass)-2] == 0 ensure pwszObjectPath' == pwszObjectPath && pwszObjectClass' == pwszObjectClass { host expr call DSCreateSecurityPage(pwszObjectPath, pwszObjectClass, dwFlags, &phPage, pfnReadSD, pfnWriteSD, lpContext) stdcall lib "dssec" }
     pub fn DSEditSecurity(hwndOwner ∈ windef.HWND, pwszObjectPath ∈ Array(0..255), pwszObjectClass ∈ Array(0..255), dwFlags ∈ minwindef.DWORD, pwszCaption ∈ Array(0..255), pfnReadSD ∈ Option(ptr), pfnWriteSD ∈ Option(ptr), lpContext ∈ minwindef.LPARAM) (r ∈ winnt.HRESULT) where len(pwszObjectPath) >= 2 && len(pwszObjectPath) % 2 == 0 && pwszObjectPath[len(pwszObjectPath)-1] == 0 && pwszObjectPath[len(pwszObjectPath)-2] == 0 && len(pwszObjectClass) >= 2 && len(pwszObjectClass) % 2 == 0 && pwszObjectClass[len(pwszObjectClass)-1] == 0 && pwszObjectClass[len(pwszObjectClass)-2] == 0 && len(pwszCaption) >= 2 && len(pwszCaption) % 2 == 0 && pwszCaption[len(pwszCaption)-1] == 0 && pwszCaption[len(pwszCaption)-2] == 0 ensure pwszObjectPath' == pwszObjectPath && pwszObjectClass' == pwszObjectClass && pwszCaption' == pwszCaption { host expr call DSEditSecurity stdcall lib "dssec" }
+    pub DSSI_READ_ONLY = 1
+    pub DSSI_NO_ACCESS_CHECK = 2
+    pub DSSI_NO_EDIT_SACL = 4
+    pub DSSI_NO_EDIT_OWNER = 8
+    pub DSSI_IS_ROOT = 16
+    pub DSSI_NO_FILTER = 32
+    pub DSSI_NO_READONLY_MESSAGE = 64
 }
 // left out, an address answered through a pointer: DSCreateISecurityInfoObject, DSCreateISecurityInfoObjectEx

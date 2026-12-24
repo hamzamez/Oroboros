@@ -6,4 +6,7 @@ module windows/bindlink {
     pub set CREATE_BIND_LINK_FLAGS = -2^31..2^31-1
     pub fn CreateBindLink(virtualPath ∈ Array(0..255), backingPath ∈ Array(0..255), createBindLinkFlags ∈ CREATE_BIND_LINK_FLAGS, exceptionCount ∈ basetsd.UINT32, exceptionPaths ∈ Option(ptr)) (r ∈ winnt.HRESULT) where len(virtualPath) >= 2 && len(virtualPath) % 2 == 0 && virtualPath[len(virtualPath)-1] == 0 && virtualPath[len(virtualPath)-2] == 0 && len(backingPath) >= 2 && len(backingPath) % 2 == 0 && backingPath[len(backingPath)-1] == 0 && backingPath[len(backingPath)-2] == 0 && exceptionCount == 0 ensure virtualPath' == virtualPath && backingPath' == backingPath { host expr call CreateBindLink stdcall lib "bindfltapi" }
     pub fn RemoveBindLink(virtualPath ∈ Array(0..255)) (r ∈ winnt.HRESULT) where len(virtualPath) >= 2 && len(virtualPath) % 2 == 0 && virtualPath[len(virtualPath)-1] == 0 && virtualPath[len(virtualPath)-2] == 0 ensure virtualPath' == virtualPath { host expr call RemoveBindLink stdcall lib "bindfltapi" }
+    pub CREATE_BIND_LINK_FLAG_NONE = 0
+    pub CREATE_BIND_LINK_FLAG_READ_ONLY = 1
+    pub CREATE_BIND_LINK_FLAG_MERGED = 2
 }

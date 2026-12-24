@@ -8,5 +8,30 @@ module windows/gpedit {
     pub fn DeleteAllGPOLinks(lpContainer ∈ Array(0..255)) (r ∈ winnt.HRESULT) where len(lpContainer) >= 2 && len(lpContainer) % 2 == 0 && lpContainer[len(lpContainer)-1] == 0 && lpContainer[len(lpContainer)-2] == 0 ensure lpContainer' == lpContainer { host expr call DeleteAllGPOLinks stdcall lib "gpedit" }
     pub fn ImportRSoPData(lpNameSpace ∈ Array(0..255), lpFileName ∈ Array(0..255)) (r ∈ winnt.HRESULT) where len(lpNameSpace) >= 2 && len(lpNameSpace) % 2 == 0 && lpNameSpace[len(lpNameSpace)-1] == 0 && lpNameSpace[len(lpNameSpace)-2] == 0 && len(lpFileName) >= 2 && len(lpFileName) % 2 == 0 && lpFileName[len(lpFileName)-1] == 0 && lpFileName[len(lpFileName)-2] == 0 ensure lpNameSpace' == lpNameSpace && lpFileName' == lpFileName { host expr call ImportRSoPData stdcall lib "gpedit" }
     pub fn ExportRSoPData(lpNameSpace ∈ Array(0..255), lpFileName ∈ Array(0..255)) (r ∈ winnt.HRESULT) where len(lpNameSpace) >= 2 && len(lpNameSpace) % 2 == 0 && lpNameSpace[len(lpNameSpace)-1] == 0 && lpNameSpace[len(lpNameSpace)-2] == 0 && len(lpFileName) >= 2 && len(lpFileName) % 2 == 0 && lpFileName[len(lpFileName)-1] == 0 && lpFileName[len(lpFileName)-2] == 0 ensure lpNameSpace' == lpNameSpace && lpFileName' == lpFileName { host expr call ExportRSoPData stdcall lib "gpedit" }
+    pub GPO_SECTION_ROOT = 0
+    pub GPO_SECTION_USER = 1
+    pub GPO_SECTION_MACHINE = 2
+    pub GPO_OPEN_LOAD_REGISTRY = 1
+    pub GPO_OPEN_READ_ONLY = 2
+    pub GPO_OPTION_DISABLE_USER = 1
+    pub GPO_OPTION_DISABLE_MACHINE = 2
+    pub RSOP_INFO_FLAG_DIAGNOSTIC_MODE = 1
+    pub GPO_BROWSE_DISABLENEW = 1
+    pub GPO_BROWSE_NOCOMPUTERS = 2
+    pub GPO_BROWSE_NODSGPOS = 4
+    pub GPO_BROWSE_OPENBUTTON = 8
+    pub GPO_BROWSE_INITTOALL = 16
+    pub GPO_BROWSE_NOUSERGPOS = 32
+    pub GPO_BROWSE_SENDAPPLYONEDIT = 64
+    pub GPOTypeLocal = 0
+    pub GPOTypeRemote = 1
+    pub GPOTypeDS = 2
+    pub GPOTypeLocalUser = 3
+    pub GPOTypeLocalGroup = 4
+    pub GPHintUnknown = 0
+    pub GPHintMachine = 1
+    pub GPHintSite = 2
+    pub GPHintDomain = 3
+    pub GPHintOrganizationalUnit = 4
 }
 // left out, a pointer whose direction the header does not say: BrowseForGPO

@@ -11,6 +11,65 @@ module windows/dsclient {
     repr DSBROWSEINFOW c(cbStruct ∈ minwindef.DWORD = size, hwndOwner, pszCaption, pszTitle, pszRoot, pszPath, cchPath, dwFlags, pfnCallback, lParam, dwReturnFormat, pUserName, pPassword, pszObjectClass, cchObjectClass)
     pub fn DsGetIcon(dwFlags ∈ minwindef.DWORD, pszObjectClass ∈ Array(0..255), cxImage ∈ minwindef.INT, cyImage ∈ minwindef.INT) (r ∈ Option(windef.HICON)) where len(pszObjectClass) >= 2 && len(pszObjectClass) % 2 == 0 && pszObjectClass[len(pszObjectClass)-1] == 0 && pszObjectClass[len(pszObjectClass)-2] == 0 ensure pszObjectClass' == pszObjectClass { host expr call DsGetIcon stdcall lib "dsuiext" niche NULL }
     pub fn DsGetFriendlyClassName(pszObjectClass ∈ Array(0..255), pszBuffer ∈ Array(0..255) inout, cchBuffer ∈ minwindef.UINT) (r ∈ winnt.HRESULT) where len(pszObjectClass) >= 2 && len(pszObjectClass) % 2 == 0 && pszObjectClass[len(pszObjectClass)-1] == 0 && pszObjectClass[len(pszObjectClass)-2] == 0 && 2 * cchBuffer <= len(pszBuffer) ensure pszObjectClass' == pszObjectClass { host expr call DsGetFriendlyClassName stdcall lib "dsuiext" }
+    pub DSOBJECT_ISCONTAINER = 1
+    pub DSOBJECT_READONLYPAGES = 2147483648
+    pub DSPROVIDER_UNUSED_0 = 1
+    pub DSPROVIDER_UNUSED_1 = 2
+    pub DSPROVIDER_UNUSED_2 = 4
+    pub DSPROVIDER_UNUSED_3 = 8
+    pub DSPROVIDER_ADVANCED = 16
+    pub DSPROVIDER_AD_LDS = 32
+    pub DSDSOF_HASUSERANDSERVERINFO = 1
+    pub DSDSOF_SIMPLEAUTHENTICATE = 2
+    pub DSDSOF_DONTSIGNSEAL = 4
+    pub DSDSOF_DSAVAILABLE = 1073741824
+    pub DBDTF_RETURNFQDN = 1
+    pub DBDTF_RETURNMIXEDDOMAINS = 2
+    pub DBDTF_RETURNEXTERNAL = 4
+    pub DBDTF_RETURNINBOUND = 8
+    pub DBDTF_RETURNINOUTBOUND = 16
+    pub DSSSF_SIMPLEAUTHENTICATE = 1
+    pub DSSSF_DONTSIGNSEAL = 2
+    pub DSSSF_DSAVAILABLE = 2147483648
+    pub DSGIF_ISNORMAL = 0
+    pub DSGIF_ISOPEN = 1
+    pub DSGIF_ISDISABLED = 2
+    pub DSGIF_ISMASK = 15
+    pub DSGIF_GETDEFAULTICON = 16
+    pub DSGIF_DEFAULTISCONTAINER = 32
+    pub DSICCF_IGNORETREATASLEAF = 1
+    pub DSECAF_NOTLISTED = 1
+    pub DSCCIF_HASWIZARDDIALOG = 1
+    pub DSCCIF_HASWIZARDPRIMARYPAGE = 2
+    pub DSBI_NOBUTTONS = 1
+    pub DSBI_NOLINES = 2
+    pub DSBI_NOLINESATROOT = 4
+    pub DSBI_CHECKBOXES = 256
+    pub DSBI_NOROOT = 65536
+    pub DSBI_INCLUDEHIDDEN = 131072
+    pub DSBI_EXPANDONOPEN = 262144
+    pub DSBI_ENTIREDIRECTORY = 589824
+    pub DSBI_RETURN_FORMAT = 1048576
+    pub DSBI_HASCREDENTIALS = 2097152
+    pub DSBI_IGNORETREATASLEAF = 4194304
+    pub DSBI_SIMPLEAUTHENTICATE = 8388608
+    pub DSBI_RETURNOBJECTCLASS = 16777216
+    pub DSBI_DONTSIGNSEAL = 33554432
+    pub DSB_MAX_DISPLAYNAME_CHARS = 64
+    pub DSBF_STATE = 1
+    pub DSBF_ICONLOCATION = 2
+    pub DSBF_DISPLAYNAME = 4
+    pub DSBS_CHECKED = 1
+    pub DSBS_HIDDEN = 2
+    pub DSBS_ROOT = 4
+    pub DSBM_QUERYINSERTW = 100
+    pub DSBM_QUERYINSERTA = 101
+    pub DSBM_QUERYINSERT = 101
+    pub DSBM_CHANGEIMAGESTATE = 102
+    pub DSBM_HELP = 103
+    pub DSBM_CONTEXTMENU = 104
+    pub DSBID_BANNER = 256
+    pub DSBID_CONTAINERLIST = 257
 }
 // left out, DSBROWSEINFOA: it holds an address, and a program has none to give: DsBrowseForContainerA
 // left out, DSBROWSEINFOW: it holds an address, and a program has none to give: DsBrowseForContainerW

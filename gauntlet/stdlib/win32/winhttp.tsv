@@ -63,6 +63,7 @@ fn	WinHttpUnregisterProxyChangeNotification	dll=winhttp x86=4	__declspec(dllimpo
 fn	WinHttpGetProxySettingsEx	dll=winhttp x86=16	__declspec(dllimport) DWORD __stdcall WinHttpGetProxySettingsEx(_In_ HINTERNET hResolver, _In_ WINHTTP_PROXY_SETTINGS_TYPE ProxySettingsType, _In_opt_ PWINHTTP_PROXY_SETTINGS_PARAM pProxySettingsParam, _In_opt_ DWORD_PTR pContext)
 fn	WinHttpGetProxySettingsResultEx	dll=winhttp x86=8	__declspec(dllimport) DWORD __stdcall WinHttpGetProxySettingsResultEx(_In_ HINTERNET hResolver, _Out_ PVOID pProxySettingsEx)
 fn	WinHttpFreeProxySettingsEx	dll=winhttp x86=8	__declspec(dllimport) DWORD __stdcall WinHttpFreeProxySettingsEx(_In_ WINHTTP_PROXY_SETTINGS_TYPE ProxySettingsType, _In_ PVOID pProxySettingsEx)
+type	URL_COMPONENTS,LPURL_COMPONENTS	pack=8/4	typedef struct _WINHTTP_URL_COMPONENTS { DWORD dwStructSize; LPWSTR lpszScheme; DWORD dwSchemeLength; INTERNET_SCHEME nScheme; LPWSTR lpszHostName; DWORD dwHostNameLength; INTERNET_PORT nPort; LPWSTR lpszUserName; DWORD dwUserNameLength; LPWSTR lpszPassword; DWORD dwPasswordLength; LPWSTR lpszUrlPath; DWORD dwUrlPathLength; LPWSTR lpszExtraInfo; DWORD dwExtraInfoLength; } URL_COMPONENTS, *LPURL_COMPONENTS
 type	WINHTTP_PROXY_INFO,LPWINHTTP_PROXY_INFO,PWINHTTP_PROXY_INFO	pack=8/4	typedef struct _WINHTTP_PROXY_INFO { DWORD dwAccessType; LPWSTR lpszProxy; LPWSTR lpszProxyBypass; } WINHTTP_PROXY_INFO, *LPWINHTTP_PROXY_INFO, *PWINHTTP_PROXY_INFO
 type	WINHTTP_AUTOPROXY_OPTIONS,PWINHTTP_AUTOPROXY_OPTIONS	pack=8/4	typedef struct _WINHTTP_AUTOPROXY_OPTIONS { DWORD dwFlags; DWORD dwAutoDetectFlags; LPCWSTR lpszAutoConfigUrl; LPVOID lpvReserved; DWORD dwReserved; BOOL fAutoLogonIfChallenged; } WINHTTP_AUTOPROXY_OPTIONS, *PWINHTTP_AUTOPROXY_OPTIONS
 type	WINHTTP_PROXY_RESULT_ENTRY	pack=8/4	typedef struct _WINHTTP_PROXY_RESULT_ENTRY { BOOL fProxy; BOOL fBypass; INTERNET_SCHEME ProxyScheme; PWSTR pwszProxy; INTERNET_PORT ProxyPort; } WINHTTP_PROXY_RESULT_ENTRY
@@ -490,7 +491,6 @@ const	WINHTTP_QUERY_FLAG_WIRE_ENCODING	16777216
 const	HTTP_STATUS_WEBDAV_MULTI_STATUS	207
 const	ICU_INCLUDE_DEFAULT_PORT	32768
 const	ICU_REJECT_USERPWD	16384
-const	ICU_ESCAPE_AUTHORITY	8192
 const	WINHTTP_ACCESS_TYPE_DEFAULT_PROXY	0
 const	WINHTTP_ACCESS_TYPE_NO_PROXY	1
 const	WINHTTP_ACCESS_TYPE_NAMED_PROXY	3

@@ -14,6 +14,25 @@ module windows/mrmresourceindexer {
     pub fn MrmCreateConfig(platformVersion ∈ MrmPlatformVersion, defaultQualifiers ∈ Array(0..255), outputXmlFile ∈ Array(0..255)) (r ∈ winnt.HRESULT) where len(defaultQualifiers) >= 2 && len(defaultQualifiers) % 2 == 0 && defaultQualifiers[len(defaultQualifiers)-1] == 0 && defaultQualifiers[len(defaultQualifiers)-2] == 0 && len(outputXmlFile) >= 2 && len(outputXmlFile) % 2 == 0 && outputXmlFile[len(outputXmlFile)-1] == 0 && outputXmlFile[len(outputXmlFile)-2] == 0 ensure defaultQualifiers' == defaultQualifiers && outputXmlFile' == outputXmlFile { host expr call MrmCreateConfig stdcall lib "mrmsupport" }
     pub fn MrmCreateConfig_null(platformVersion ∈ MrmPlatformVersion, outputXmlFile ∈ Array(0..255)) (r ∈ winnt.HRESULT) where len(outputXmlFile) >= 2 && len(outputXmlFile) % 2 == 0 && outputXmlFile[len(outputXmlFile)-1] == 0 && outputXmlFile[len(outputXmlFile)-2] == 0 ensure outputXmlFile' == outputXmlFile { host expr call MrmCreateConfig(platformVersion, NULL, outputXmlFile) stdcall lib "mrmsupport" }
     pub fn MrmGetPriFileContentChecksum(priFile ∈ Array(0..255)) (checksum ∈ minwindef.ULONG, r ∈ winnt.HRESULT) where len(priFile) >= 2 && len(priFile) % 2 == 0 && priFile[len(priFile)-1] == 0 && priFile[len(priFile)-2] == 0 ensure priFile' == priFile { host expr call MrmGetPriFileContentChecksum(priFile, &checksum) stdcall lib "mrmsupport" }
+    pub MrmPlatformVersion_Default = 0
+    pub MrmPlatformVersion_Windows10_0_0_0 = 17432576
+    pub MrmPlatformVersion_Windows10_0_0_5 = 17432581
+    pub MrmPackagingModeStandaloneFile = 0
+    pub MrmPackagingModeAutoSplit = 1
+    pub MrmPackagingModeResourcePack = 2
+    pub MrmPackagingOptionsNone = 0
+    pub MrmPackagingOptionsOmitSchemaFromResourcePacks = 1
+    pub MrmPackagingOptionsSplitLanguageVariants = 2
+    pub MrmDumpType_Basic = 0
+    pub MrmDumpType_Detailed = 1
+    pub MrmDumpType_Schema = 2
+    pub MrmResourceIndexerMessageSeverityVerbose = 0
+    pub MrmResourceIndexerMessageSeverityInfo = 1
+    pub MrmResourceIndexerMessageSeverityWarning = 2
+    pub MrmResourceIndexerMessageSeverityError = 3
+    pub MrmIndexerFlagsNone = 0
+    pub MrmIndexerFlagsAutoMerge = 1
+    pub MrmIndexerFlagsCreateContentChecksum = 2
 }
 // left out, MrmResourceIndexerHandle by value, and it holds a pointer: MrmCreateResourceFile, MrmCreateResourceFileInMemory, MrmCreateResourceFileWithChecksum, MrmDestroyIndexerAndMessages, MrmIndexEmbeddedData, MrmIndexFile, MrmIndexFileAutoQualifiers, MrmIndexResourceContainerAutoQualifiers, MrmIndexString, MrmPeekResourceIndexerMessages
 // left out, MrmResourceIndexerHandle: it holds an address, and a program has none to give: MrmCreateResourceIndexer, MrmCreateResourceIndexerFromPreviousPriData, MrmCreateResourceIndexerFromPreviousPriFile, MrmCreateResourceIndexerFromPreviousSchemaData, MrmCreateResourceIndexerFromPreviousSchemaFile, MrmCreateResourceIndexerWithFlags

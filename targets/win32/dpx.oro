@@ -10,6 +10,9 @@ module windows/dpx {
     pub fn DpxCheckJobExists(TargetPath ∈ Array(0..255)) (pbExists ∈ minwindef.BOOL, r ∈ winnt.HRESULT) where len(TargetPath) >= 2 && len(TargetPath) % 2 == 0 && TargetPath[len(TargetPath)-1] == 0 && TargetPath[len(TargetPath)-2] == 0 ensure TargetPath' == TargetPath { host expr call DpxCheckJobExists(TargetPath, &pbExists) stdcall lib "dpx" }
     pub fn DpxCheckJobExistsEx(TargetPath ∈ Array(0..255), ClientGuid ∈ Option(ptr)) (pbExists ∈ minwindef.BOOL, r ∈ winnt.HRESULT) where len(TargetPath) >= 2 && len(TargetPath) % 2 == 0 && TargetPath[len(TargetPath)-1] == 0 && TargetPath[len(TargetPath)-2] == 0 ensure TargetPath' == TargetPath { host expr call DpxCheckJobExistsEx(TargetPath, ClientGuid, &pbExists) stdcall lib "dpx" }
     pub fn DpxCheckJobExistsEx_ClientGuid(TargetPath ∈ Array(0..255), ClientGuid ∈ guiddef.GUID) (pbExists ∈ minwindef.BOOL, r ∈ winnt.HRESULT) where len(TargetPath) >= 2 && len(TargetPath) % 2 == 0 && TargetPath[len(TargetPath)-1] == 0 && TargetPath[len(TargetPath)-2] == 0 ensure TargetPath' == TargetPath { host expr call DpxCheckJobExistsEx(TargetPath, &ClientGuid, &pbExists) stdcall lib "dpx" }
+    pub DPX_JOB_DISPOSITION_INVALID = 0
+    pub DPX_JOB_DISPOSITION_NEW = 1
+    pub DPX_JOB_DISPOSITION_RESTORED = 2
 }
 // left out, a COM interface: DpxNewJob, DpxNewJobEx, DpxRestoreJob, DpxRestoreJobEx, DpxRestoreOrNewJob, DpxRestoreOrNewJobEx
 // left out, a pointer to what the header does not say: DpxFreeMemory

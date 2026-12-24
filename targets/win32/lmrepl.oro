@@ -14,6 +14,25 @@ module windows/lmrepl {
     pub fn NetReplImportDirLock_null(dirname ∈ Array(0..255)) (r ∈ minwindef.DWORD) where len(dirname) >= 2 && len(dirname) % 2 == 0 && dirname[len(dirname)-1] == 0 && dirname[len(dirname)-2] == 0 ensure dirname' == dirname { host expr call NetReplImportDirLock(NULL, dirname) stdcall lib "netapi32" }
     pub fn NetReplImportDirUnlock(servername ∈ Array(0..255), dirname ∈ Array(0..255), unlockforce ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) where len(servername) >= 2 && len(servername) % 2 == 0 && servername[len(servername)-1] == 0 && servername[len(servername)-2] == 0 && len(dirname) >= 2 && len(dirname) % 2 == 0 && dirname[len(dirname)-1] == 0 && dirname[len(dirname)-2] == 0 ensure servername' == servername && dirname' == dirname { host expr call NetReplImportDirUnlock stdcall lib "netapi32" }
     pub fn NetReplImportDirUnlock_null(dirname ∈ Array(0..255), unlockforce ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) where len(dirname) >= 2 && len(dirname) % 2 == 0 && dirname[len(dirname)-1] == 0 && dirname[len(dirname)-2] == 0 ensure dirname' == dirname { host expr call NetReplImportDirUnlock(NULL, dirname, unlockforce) stdcall lib "netapi32" }
+    pub REPL_ROLE_EXPORT = 1
+    pub REPL_ROLE_IMPORT = 2
+    pub REPL_ROLE_BOTH = 3
+    pub REPL_INTERVAL_INFOLEVEL = 1000
+    pub REPL_PULSE_INFOLEVEL = 1001
+    pub REPL_GUARDTIME_INFOLEVEL = 1002
+    pub REPL_RANDOM_INFOLEVEL = 1003
+    pub REPL_INTEGRITY_FILE = 1
+    pub REPL_INTEGRITY_TREE = 2
+    pub REPL_EXTENT_FILE = 1
+    pub REPL_EXTENT_TREE = 2
+    pub REPL_EXPORT_INTEGRITY_INFOLEVEL = 1000
+    pub REPL_EXPORT_EXTENT_INFOLEVEL = 1001
+    pub REPL_UNLOCK_NOFORCE = 0
+    pub REPL_UNLOCK_FORCE = 1
+    pub REPL_STATE_OK = 0
+    pub REPL_STATE_NO_MASTER = 1
+    pub REPL_STATE_NO_SYNC = 2
+    pub REPL_STATE_NEVER_REPLICATED = 3
 }
 // left out, an address answered through a pointer: NetReplExportDirEnum, NetReplExportDirGetInfo, NetReplGetInfo, NetReplImportDirEnum, NetReplImportDirGetInfo
 // left out, the header says IN or OUT of it, and not that it is one: NetReplExportDirAdd, NetReplExportDirSetInfo, NetReplImportDirAdd, NetReplSetInfo

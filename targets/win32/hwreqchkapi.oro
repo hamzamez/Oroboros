@@ -14,5 +14,24 @@ module windows/hwreqchkapi {
     pub fn EvaluateHardwareRequirement(hardwareRequirement ∈ HWREQCHK_DEVICE_HARDWARE_REQUIREMENT, constraintsEvaluated ∈ Option(ptr)) (evaluationResult ∈ minwindef.BOOL, constraintEvaluationCount ∈ minwindef.ULONG, r ∈ winnt.HRESULT) { host expr call EvaluateHardwareRequirement(&hardwareRequirement, &evaluationResult, constraintsEvaluated, &constraintEvaluationCount) stdcall lib "hwreqchk" }
     pub fn GetLatestHardwareRequirement(productType ∈ HWREQCHK_PRODUCT_TYPE) (deviceHardwareRequirement ∈ HWREQCHK_DEVICE_HARDWARE_REQUIREMENT, r ∈ winnt.HRESULT) { host expr call GetLatestHardwareRequirement(productType, &deviceHardwareRequirement) stdcall lib "hwreqchk" }
     pub fn GetHardwareRequirementSystemInfo() (deviceHardwareSystemInfo ∈ HWREQCHK_DEVICE_HARDWARE_SYSINFO, r ∈ winnt.HRESULT) { host expr call GetHardwareRequirementSystemInfo(&deviceHardwareSystemInfo) stdcall lib "hwreqchk" }
+    pub HWREQCHK_MAX_PROPERTY_VALUE = 256
+    pub HWREQCHK_MAX_HARDWARE_REQUIREMENT_NAME = 64
+    pub HWREQCHK_MAX_HARDWARE_RULE_NAME = 64
+    pub HWREQCHK_TARGET_RELEASE_INVALID = 0
+    pub HWREQCHK_TARGET_RELEASE_WIN11_VNEXT = 1
+    pub HWREQCHK_TARGET_RELEASE_WIN11_21H2 = 2
+    pub HWREQCHK_TARGET_RELEASE_WIN11_22H2 = 3
+    pub HWREQCHK_TARGET_RELEASE_SRV2022_21H2 = 4
+    pub HWREQCHK_PRODUCT_INVALID = 0
+    pub HWREQCHK_PRODUCT_DEFAULT = 1
+    pub HWREQCHK_PRODUCT_DESKTOP = 2
+    pub HWREQCHK_PRODUCT_SERVER = 3
+    pub HWREQCHK_PRODUCT_IOTENTERPRISE = 4
+    pub HWREQCHK_PRODUCT_IOT = 5
+    pub HWREQCHK_PRODUCT_IOTENTERPRISE_LTSC = 6
+    pub HWREQCHK_CPU_VENDOR_OTHER = 0
+    pub HWREQCHK_CPU_VENDOR_AMD = 1
+    pub HWREQCHK_CPU_VENDOR_INTEL = 2
+    pub HWREQCHK_CPU_VENDOR_QUALCOMM = 3
 }
 // left out, an address answered through a pointer: GetHardwareRequirements

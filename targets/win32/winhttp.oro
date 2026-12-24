@@ -8,6 +8,8 @@ module windows/winhttp {
     use windows/minwindef
     use windows/wininet
     use windows/winnt
+    pub set URL_COMPONENTS = record { lpszScheme ∈ basetsd.ULONG_PTR, dwSchemeLength ∈ minwindef.DWORD, nScheme ∈ wininet.INTERNET_SCHEME, lpszHostName ∈ basetsd.ULONG_PTR, dwHostNameLength ∈ minwindef.DWORD, nPort ∈ wininet.INTERNET_PORT, lpszUserName ∈ basetsd.ULONG_PTR, dwUserNameLength ∈ minwindef.DWORD, lpszPassword ∈ basetsd.ULONG_PTR, dwPasswordLength ∈ minwindef.DWORD, lpszUrlPath ∈ basetsd.ULONG_PTR, dwUrlPathLength ∈ minwindef.DWORD, lpszExtraInfo ∈ basetsd.ULONG_PTR, dwExtraInfoLength ∈ minwindef.DWORD }
+    repr URL_COMPONENTS c(dwStructSize ∈ minwindef.DWORD = size, lpszScheme, dwSchemeLength, nScheme, lpszHostName, dwHostNameLength, nPort, lpszUserName, dwUserNameLength, lpszPassword, dwPasswordLength, lpszUrlPath, dwUrlPathLength, lpszExtraInfo, dwExtraInfoLength)
     pub set WINHTTP_AUTOPROXY_OPTIONS = record { dwFlags ∈ minwindef.DWORD, dwAutoDetectFlags ∈ minwindef.DWORD, lpszAutoConfigUrl ∈ basetsd.ULONG_PTR, dwReserved ∈ minwindef.DWORD, fAutoLogonIfChallenged ∈ minwindef.BOOL }
     repr WINHTTP_AUTOPROXY_OPTIONS c(dwFlags, dwAutoDetectFlags, lpszAutoConfigUrl, lpvReserved ∈ ptr = 0, dwReserved, fAutoLogonIfChallenged)
     pub set WINHTTP_CONNECTION_IFINDEX_LIST = record { pConnectionIfIndexEntries ∈ basetsd.ULONG_PTR, nEntries ∈ minwindef.DWORD }
@@ -32,9 +34,6 @@ module windows/winhttp {
     pub set WINHTTP_WEB_SOCKET_BUFFER_TYPE = -2^31..2^31-1
     pub fn WinHttpTimeFromSystemTime(pst ∈ minwinbase.SYSTEMTIME, pwszTime ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where len(pwszTime) >= 62 { host expr call WinHttpTimeFromSystemTime(&pst, pwszTime) stdcall lib "winhttp" }
     pub fn WinHttpTimeToSystemTime(pwszTime ∈ Array(0..255)) (pst ∈ minwinbase.SYSTEMTIME, r ∈ minwindef.BOOL) where len(pwszTime) >= 2 && len(pwszTime) % 2 == 0 && pwszTime[len(pwszTime)-1] == 0 && pwszTime[len(pwszTime)-2] == 0 ensure pwszTime' == pwszTime { host expr call WinHttpTimeToSystemTime(pwszTime, &pst) stdcall lib "winhttp" }
-    pub fn WinHttpCrackUrl(pwszUrl ∈ Array(0..255), dwUrlLength ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD, lpUrlComponents ∈ wininet.URL_COMPONENTSA inout) (r ∈ minwindef.BOOL) where 2 * dwUrlLength <= len(pwszUrl) ensure pwszUrl' == pwszUrl { host expr call WinHttpCrackUrl(pwszUrl, dwUrlLength, dwFlags, &lpUrlComponents) stdcall lib "winhttp" }
-    pub fn WinHttpCreateUrl(lpUrlComponents ∈ wininet.URL_COMPONENTSA, dwFlags ∈ minwindef.DWORD, pwszUrl ∈ Array(0..255) inout, pdwUrlLength ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where 2 * pdwUrlLength <= len(pwszUrl) { host expr call WinHttpCreateUrl(&lpUrlComponents, dwFlags, pwszUrl, &pdwUrlLength) stdcall lib "winhttp" }
-    pub fn WinHttpCreateUrl_null(lpUrlComponents ∈ wininet.URL_COMPONENTSA, dwFlags ∈ minwindef.DWORD, pdwUrlLength ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where pdwUrlLength == 0 { host expr call WinHttpCreateUrl(&lpUrlComponents, dwFlags, NULL, &pdwUrlLength) stdcall lib "winhttp" }
     pub fn WinHttpCheckPlatform() (r ∈ minwindef.BOOL) { host expr call WinHttpCheckPlatform stdcall lib "winhttp" }
     pub fn WinHttpOpen(pszAgentW ∈ Array(0..255), dwAccessType ∈ minwindef.DWORD, pszProxyW ∈ Array(0..255), pszProxyBypassW ∈ Array(0..255), dwFlags ∈ minwindef.DWORD) (r ∈ Option(wininet.HINTERNET)) where len(pszAgentW) >= 2 && len(pszAgentW) % 2 == 0 && pszAgentW[len(pszAgentW)-1] == 0 && pszAgentW[len(pszAgentW)-2] == 0 && len(pszProxyW) >= 2 && len(pszProxyW) % 2 == 0 && pszProxyW[len(pszProxyW)-1] == 0 && pszProxyW[len(pszProxyW)-2] == 0 && len(pszProxyBypassW) >= 2 && len(pszProxyBypassW) % 2 == 0 && pszProxyBypassW[len(pszProxyBypassW)-1] == 0 && pszProxyBypassW[len(pszProxyBypassW)-2] == 0 ensure pszAgentW' == pszAgentW && pszProxyW' == pszProxyW && pszProxyBypassW' == pszProxyBypassW { host expr call WinHttpOpen stdcall lib "winhttp" niche NULL }
     pub fn WinHttpOpen_null_pszAgentW(dwAccessType ∈ minwindef.DWORD, pszProxyW ∈ Array(0..255), pszProxyBypassW ∈ Array(0..255), dwFlags ∈ minwindef.DWORD) (r ∈ Option(wininet.HINTERNET)) where len(pszProxyW) >= 2 && len(pszProxyW) % 2 == 0 && pszProxyW[len(pszProxyW)-1] == 0 && pszProxyW[len(pszProxyW)-2] == 0 && len(pszProxyBypassW) >= 2 && len(pszProxyBypassW) % 2 == 0 && pszProxyBypassW[len(pszProxyBypassW)-1] == 0 && pszProxyBypassW[len(pszProxyBypassW)-2] == 0 ensure pszProxyW' == pszProxyW && pszProxyBypassW' == pszProxyBypassW { host expr call WinHttpOpen(NULL, dwAccessType, pszProxyW, pszProxyBypassW, dwFlags) stdcall lib "winhttp" niche NULL }
@@ -480,7 +479,6 @@ module windows/winhttp {
     pub HTTP_STATUS_WEBDAV_MULTI_STATUS = 207
     pub ICU_INCLUDE_DEFAULT_PORT = 32768
     pub ICU_REJECT_USERPWD = 16384
-    pub ICU_ESCAPE_AUTHORITY = 8192
     pub WINHTTP_ACCESS_TYPE_DEFAULT_PROXY = 0
     pub WINHTTP_ACCESS_TYPE_NO_PROXY = 1
     pub WINHTTP_ACCESS_TYPE_NAMED_PROXY = 3
@@ -760,6 +758,7 @@ module windows/winhttp {
 }
 // left out, SAL says _GrouP_ of a pointer, and no more: WinHttpQueryDataAvailable
 // left out, SAL says _When_ of a pointer, and no more: WinHttpSetOption
+// left out, URL_COMPONENTS: it holds an address, and a program has none to give: WinHttpCrackUrl, WinHttpCreateUrl
 // left out, WINHTTP_AUTOPROXY_OPTIONS: it holds an address, and a program has none to give: WinHttpGetProxyForUrlEx, WinHttpGetProxyForUrlEx2
 // left out, WINHTTP_CONNECTION_IFINDEX_LIST: it holds an address, and a program has none to give: WinHttpConnectionUpdateIfIndexTable
 // left out, WINHTTP_CONNECTION_POLICY_ENTRY_LIST: it holds an address, and a program has none to give: WinHttpConnectionSetPolicyEntries

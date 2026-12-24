@@ -29,3 +29,22 @@ type	enum MrmDumpType		enum MrmDumpType { MrmDumpType_Basic = 0, MrmDumpType_Det
 type	enum MrmResourceIndexerMessageSeverity		enum MrmResourceIndexerMessageSeverity { MrmResourceIndexerMessageSeverityVerbose, MrmResourceIndexerMessageSeverityInfo, MrmResourceIndexerMessageSeverityWarning, MrmResourceIndexerMessageSeverityError }
 type	enum MrmIndexerFlags		enum MrmIndexerFlags { MrmIndexerFlagsNone = 0x0, MrmIndexerFlagsAutoMerge = 0x1, MrmIndexerFlagsCreateContentChecksum = 0x2 }
 type	struct MrmResourceIndexerMessage		struct MrmResourceIndexerMessage { enum MrmResourceIndexerMessageSeverity severity; ULONG id; PCWSTR text; }
+const	MrmPlatformVersion_Default	0
+const	MrmPlatformVersion_Windows10_0_0_0	17432576
+const	MrmPlatformVersion_Windows10_0_0_5	17432581
+const	MrmPackagingModeStandaloneFile	0
+const	MrmPackagingModeAutoSplit	1
+const	MrmPackagingModeResourcePack	2
+const	MrmPackagingOptionsNone	0
+const	MrmPackagingOptionsOmitSchemaFromResourcePacks	1
+const	MrmPackagingOptionsSplitLanguageVariants	2
+const	MrmDumpType_Basic	0
+const	MrmDumpType_Detailed	1
+const	MrmDumpType_Schema	2
+const	MrmResourceIndexerMessageSeverityVerbose	0
+const	MrmResourceIndexerMessageSeverityInfo	1
+const	MrmResourceIndexerMessageSeverityWarning	2
+const	MrmResourceIndexerMessageSeverityError	3
+const	MrmIndexerFlagsNone	0
+const	MrmIndexerFlagsAutoMerge	1
+const	MrmIndexerFlagsCreateContentChecksum	2

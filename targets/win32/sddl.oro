@@ -9,5 +9,23 @@ module windows/sddl {
     pub fn ConvertStringSidToSidA(StringSid ∈ String) (Sid ∈ Option(winnt.PSID), r ∈ minwindef.BOOL) where nulfree(StringSid) { host expr call ConvertStringSidToSidA(StringSid, &Sid) stdcall lib "advapi32" }
     pub fn ConvertStringSecurityDescriptorToSecurityDescriptorA(StringSecurityDescriptor ∈ String, StringSDRevision ∈ minwindef.DWORD) (SecurityDescriptor ∈ Option(winnt.PSECURITY_DESCRIPTOR), SecurityDescriptorSize ∈ minwindef.ULONG, r ∈ minwindef.BOOL) where nulfree(StringSecurityDescriptor) { host expr call ConvertStringSecurityDescriptorToSecurityDescriptorA(StringSecurityDescriptor, StringSDRevision, &SecurityDescriptor, &SecurityDescriptorSize) stdcall lib "advapi32" }
     pub fn ConvertSecurityDescriptorToStringSecurityDescriptorA(SecurityDescriptor ∈ winnt.PSECURITY_DESCRIPTOR, RequestedStringSDRevision ∈ minwindef.DWORD, SecurityInformation ∈ winnt.SECURITY_INFORMATION) (StringSecurityDescriptor ∈ Option(winnt.HostText), StringSecurityDescriptorLen ∈ minwindef.ULONG, r ∈ minwindef.BOOL) ensure SecurityDescriptor' ↦ _ { host expr call ConvertSecurityDescriptorToStringSecurityDescriptorA(SecurityDescriptor, RequestedStringSDRevision, SecurityInformation, &StringSecurityDescriptor, &StringSecurityDescriptorLen) stdcall lib "advapi32" }
+    pub SDDL_REVISION_1 = 1
+    pub SDDL_REVISION = 1
+    pub SDDL_ALIAS_SIZE = 2
+    pub SDDL_SEPERATORC = 59
+    pub SDDL_DELIMINATORC = 58
+    pub SDDL_ACE_BEGINC = 40
+    pub SDDL_ACE_ENDC = 41
+    pub SDDL_SPACEC = 32
+    pub SDDL_ACE_COND_BEGINC = 40
+    pub SDDL_ACE_COND_ENDC = 41
+    pub SDDL_ACE_COND_STRING_BEGINC = 34
+    pub SDDL_ACE_COND_STRING_ENDC = 34
+    pub SDDL_ACE_COND_COMPOSITEVALUE_BEGINC = 123
+    pub SDDL_ACE_COND_COMPOSITEVALUE_ENDC = 125
+    pub SDDL_ACE_COND_COMPOSITEVALUE_SEPERATORC = 44
+    pub SDDL_ACE_COND_BLOB_PREFIXC = 35
+    pub SDDL_ACE_COND_SID_BEGINC = 40
+    pub SDDL_ACE_COND_SID_ENDC = 41
 }
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): ConvertSecurityDescriptorToStringSecurityDescriptorW, ConvertSidToStringSidW, ConvertStringSecurityDescriptorToSecurityDescriptorW, ConvertStringSidToSidW

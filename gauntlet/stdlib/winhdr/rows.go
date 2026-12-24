@@ -199,6 +199,7 @@ func keyOf(d *Decl) string {
 // Gather makes the rows of the units read on both triples. The first unit that declares a name is the one it is read from.
 func Gather(units []Unit, read func(Unit, string) (*Header, error), lk, lk86 *Linkage) (rows []Row, unlinked []Row, macros []Macro, err error) {
 	fns, types := map[string]bool{}, map[string]string{} // a type's name to its text where it is first read
+	named := map[string]string{}                         // and each of its names to the same
 	seenMacro := map[string]bool{}
 	mod := func(h *Header, d *Decl) string {
 		if !h.IsSDK[d.File] {
@@ -268,8 +269,13 @@ func Gather(units []Unit, read func(Unit, string) (*Header, error), lk, lk86 *Li
 				continue
 			}
 			key := keyOf(d)
-			if key != "" && types[key] != "" && len(d.Tags) > 0 && types[key] != d.Text {
-				another[d], _, _ = strings.Cut(key, ",")
+			for _, n := range strings.Split(key, ",") { // a struct's LPURL_COMPONENTS may be a plain name's in the other
+				tag, _, body := strings.Cut(d.Text, " {")
+				if first, ok := named[n]; !ok || body && strings.HasPrefix(first, tag+" ") && !strings.Contains(first, "{") { // `typedef struct _X X` comes before what it is
+					named[n] = d.Text
+				} else if first != d.Text && body && another[d] == "" {
+					another[d] = n
+				}
 			}
 			if key == "" || types[key] != "" || whole[key] && len(d.Tags) == 0 {
 				continue

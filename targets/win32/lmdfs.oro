@@ -30,6 +30,48 @@ module windows/lmdfs {
     pub fn NetDfsSetStdContainerSecurity(MachineName ∈ Array(0..255), SecurityInformation ∈ winnt.SECURITY_INFORMATION, pSecurityDescriptor ∈ winnt.PSECURITY_DESCRIPTOR) (r ∈ minwindef.DWORD) where len(MachineName) >= 2 && len(MachineName) % 2 == 0 && MachineName[len(MachineName)-1] == 0 && MachineName[len(MachineName)-2] == 0 ensure MachineName' == MachineName { host expr call NetDfsSetStdContainerSecurity stdcall lib "netapi32" }
     pub fn NetDfsGetFtContainerSecurity(DomainName ∈ Array(0..255), SecurityInformation ∈ winnt.SECURITY_INFORMATION) (ppSecurityDescriptor ∈ Option(winnt.PSECURITY_DESCRIPTOR), lpcbSecurityDescriptor ∈ minwindef.DWORD, r ∈ minwindef.DWORD) where len(DomainName) >= 2 && len(DomainName) % 2 == 0 && DomainName[len(DomainName)-1] == 0 && DomainName[len(DomainName)-2] == 0 ensure DomainName' == DomainName { host expr call NetDfsGetFtContainerSecurity(DomainName, SecurityInformation, &ppSecurityDescriptor, &lpcbSecurityDescriptor) stdcall lib "netapi32" }
     pub fn NetDfsSetFtContainerSecurity(DomainName ∈ Array(0..255), SecurityInformation ∈ winnt.SECURITY_INFORMATION, pSecurityDescriptor ∈ winnt.PSECURITY_DESCRIPTOR) (r ∈ minwindef.DWORD) where len(DomainName) >= 2 && len(DomainName) % 2 == 0 && DomainName[len(DomainName)-1] == 0 && DomainName[len(DomainName)-2] == 0 ensure DomainName' == DomainName { host expr call NetDfsSetFtContainerSecurity stdcall lib "netapi32" }
+    pub DFS_VOLUME_STATES = 15
+    pub DFS_VOLUME_STATE_OK = 1
+    pub DFS_VOLUME_STATE_INCONSISTENT = 2
+    pub DFS_VOLUME_STATE_OFFLINE = 3
+    pub DFS_VOLUME_STATE_ONLINE = 4
+    pub DFS_VOLUME_STATE_RESYNCHRONIZE = 16
+    pub DFS_VOLUME_STATE_STANDBY = 32
+    pub DFS_VOLUME_STATE_FORCE_SYNC = 64
+    pub DFS_VOLUME_FLAVORS = 768
+    pub DFS_VOLUME_FLAVOR_UNUSED1 = 0
+    pub DFS_VOLUME_FLAVOR_STANDALONE = 256
+    pub DFS_VOLUME_FLAVOR_AD_BLOB = 512
+    pub DFS_STORAGE_FLAVOR_UNUSED2 = 768
+    pub DFS_STORAGE_STATES = 15
+    pub DFS_STORAGE_STATE_OFFLINE = 1
+    pub DFS_STORAGE_STATE_ONLINE = 2
+    pub DFS_STORAGE_STATE_ACTIVE = 4
+    pub DFS_VALID_PROPERTY_FLAGS = 63
+    pub DFS_PROPERTY_FLAG_INSITE_REFERRALS = 1
+    pub DFS_PROPERTY_FLAG_ROOT_SCALABILITY = 2
+    pub DFS_PROPERTY_FLAG_SITE_COSTING = 4
+    pub DFS_PROPERTY_FLAG_TARGET_FAILBACK = 8
+    pub DFS_PROPERTY_FLAG_CLUSTER_ENABLED = 16
+    pub DFS_PROPERTY_FLAG_ABDE = 32
+    pub DFS_ADD_VOLUME = 1
+    pub DFS_RESTORE_VOLUME = 2
+    pub NET_DFS_SETDC_FLAGS = 0
+    pub NET_DFS_SETDC_TIMEOUT = 1
+    pub NET_DFS_SETDC_INITPKT = 2
+    pub DFS_SITE_PRIMARY = 1
+    pub DFS_MOVE_FLAG_REPLACE_IF_EXISTS = 1
+    pub DFS_FORCE_REMOVE = 2147483648
+    pub DFS_NAMESPACE_CAPABILITY_ABDE = 1
+    pub DfsInvalidPriorityClass = -1
+    pub DfsSiteCostNormalPriorityClass = 0
+    pub DfsGlobalHighPriorityClass = 1
+    pub DfsSiteCostHighPriorityClass = 2
+    pub DfsSiteCostLowPriorityClass = 3
+    pub DfsGlobalLowPriorityClass = 4
+    pub DFS_NAMESPACE_VERSION_ORIGIN_COMBINED = 0
+    pub DFS_NAMESPACE_VERSION_ORIGIN_SERVER = 1
+    pub DFS_NAMESPACE_VERSION_ORIGIN_DOMAIN = 2
 }
 // left out, an address answered through a pointer: NetDfsEnum, NetDfsGetClientInfo, NetDfsGetInfo, NetDfsGetSupportedNamespaceVersion
 // left out, bytes, and the header does not say how many: NetDfsSetClientInfo, NetDfsSetInfo

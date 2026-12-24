@@ -10,3 +10,6 @@ fn	DpxCheckJobExistsEx	dll=dpx x86=12	extern HRESULT __stdcall DpxCheckJobExists
 fn	DpxRestoreOrNewJob	dll=dpx x86=12	extern HRESULT __stdcall DpxRestoreOrNewJob(_In_ LPCWSTR TargetPath, _Outptr_ IDpxJob **ppJob, _Out_ DPX_JOB_DISPOSITION *pDisposition)
 fn	DpxRestoreOrNewJobEx	dll=dpx x86=16	extern HRESULT __stdcall DpxRestoreOrNewJobEx(_In_ LPCWSTR TargetPath, _In_opt_ GUID *ClientGuid, _Outptr_ IDpxJob **ppJob, _Out_ DPX_JOB_DISPOSITION *pDisposition)
 type	DPX_JOB_DISPOSITION		typedef enum { DPX_JOB_DISPOSITION_INVALID = 0, DPX_JOB_DISPOSITION_NEW = 1, DPX_JOB_DISPOSITION_RESTORED = 2, } DPX_JOB_DISPOSITION
+const	DPX_JOB_DISPOSITION_INVALID	0
+const	DPX_JOB_DISPOSITION_NEW	1
+const	DPX_JOB_DISPOSITION_RESTORED	2

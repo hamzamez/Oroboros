@@ -1,3 +1,8 @@
 fn	RegisterLicenseKeyWithExpiration	dll=licenseprotection x86=12	extern HRESULT __stdcall RegisterLicenseKeyWithExpiration(_In_ PCWSTR licenseKey, _In_ UINT32 validityInDays, _Out_ LicenseProtectionStatus *status)
 fn	ValidateLicenseKeyProtection	dll=licenseprotection x86=16	extern HRESULT __stdcall ValidateLicenseKeyProtection(_In_ PCWSTR licenseKey, _Out_ PFILETIME notValidBefore, _Out_ PFILETIME notValidAfter, _Out_ LicenseProtectionStatus *status)
 type	LicenseProtectionStatus		typedef enum _LicenseProtectionStatus { Success, LicenseKeyNotFound, LicenseKeyUnprotected, LicenseKeyCorrupted, LicenseKeyAlreadyExists, } LicenseProtectionStatus
+const	Success	0
+const	LicenseKeyNotFound	1
+const	LicenseKeyUnprotected	2
+const	LicenseKeyCorrupted	3
+const	LicenseKeyAlreadyExists	4

@@ -1,0 +1,83 @@
+// Whether a message is signed with a secret: HMAC-SHA256, the signature 64 digits in base sixteen,
+// after `sha256=` or alone, as those who send webhooks write it. The browser's own cryptography
+// computes and compares, in a time that says nothing of where two signatures differ, and the
+// secret never leaves the page. The page is signed.html beside this file:
+//
+//   oro build -target=browser -o=signed.mjs examples/page/signed.oro
+use browser
+use browser/document
+use browser/window
+use browser/Crypto
+use browser/EventTarget
+use browser/HmacImportParams
+use browser/HTMLInputElement
+use browser/HTMLTextAreaElement
+use browser/KeyFormat
+use browser/KeyUsage
+use browser/Node
+use browser/Promise
+use browser/SubtleCrypto
+use browser/TextEncoder
+use js/String as jstext
+
+fn say(s ∈ String) () {
+    case document.getElementById("answer") {
+        'none -> ()
+        'some(e) -> Node.set_textContent(e, s)
+    }
+}
+
+// what a box of the page holds
+fn typed(id ∈ String) (String) {
+    case document.getElementById(id) {
+        'none -> ""
+        'some(e) -> case `browser.as`(browser.HTMLInputElement)(e) {
+            'some(box) -> HTMLInputElement.value(box)
+            'none -> case `browser.as`(browser.HTMLTextAreaElement)(e) { 'none -> ""; 'some(box) -> HTMLTextAreaElement.value(box) }
+        }
+    }
+}
+
+fn octets(s ∈ String) (Array(0..255)) { TextEncoder.encode1(TextEncoder.new(), s) }
+
+// a digit in base sixteen, or none
+fn digit(c ∈ 0..255) (Option(0..15)) {
+    if c >= 48 && c <= 57 { 'some(c - 48) } else if c >= 97 && c <= 102 { 'some(c - 87) } else if c >= 65 && c <= 70 { 'some(c - 55) } else { 'none }
+}
+
+fn value(c ∈ 0..255) (0..15) { case digit(c) { 'some(d) -> d; 'none -> 0 } }
+
+// the octets a text of digits writes, or none where it is no such text
+fn unhex(s ∈ String) (Option(Array(0..255))) {
+    b = octets(s)
+    all = loop i = 0 {
+        i < len(b) -> case digit(b[i]) { 'some(_) -> again(i + 1); 'none -> false }
+        else -> len(b) % 2 == 0
+    }
+    if all { 'some(array { 16 * value(b[2 * k]) + value(b[2 * k + 1]) : k ∈ 0..len(b) / 2 - 1 }) } else { 'none }
+}
+
+fn check(message ∈ String, secret ∈ String, signature ∈ Array(0..255)) () {
+    subtle = Crypto.subtle(window.crypto())
+    of = HmacImportParams.new("SHA-256", "HMAC")
+    Promise.then2(browser.CryptoKey)(SubtleCrypto.importKey(subtle, KeyFormat.raw(), octets(secret), of, false, array { KeyUsage.verify() }), fn(k) {
+        Promise.then2(Bool)(SubtleCrypto.verify_String(subtle, "HMAC", k, signature, octets(message)), fn(yes) {
+            say(if yes { "signed with this secret" } else { "not signed with this secret" })
+        }, fn(_) { say("cannot be checked") })
+    }, fn(_) { say("a secret has a letter") })
+}
+
+fn ask() () {
+    s = jstext.trim(typed("signature"))
+    case unhex(if jstext.startsWith(s, "sha256=") { jstext.slice(s, 7, 1000) } else { s }) {
+        'some(b) -> if len(b) == 32 { check(typed("message"), typed("secret"), b) } else { say("a signature is 64 digits") }
+        'none -> say("a signature is 64 digits")
+    }
+}
+
+export fn main() {
+    case document.getElementById("check") {
+        'none -> ()
+        'some(e) -> EventTarget.addEventListener(e, "click", fn(_) { ask() })
+    }
+}

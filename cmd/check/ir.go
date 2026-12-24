@@ -195,7 +195,9 @@ func (c *checker) ir() result {
 // 1938: the browser's pages, chart 12, mandel 9, tone 8, filter 7, hash 5, a number the host's `safe` decodes and its products, a digest's half bytes; servrpc 1 (hostdouble-2026-12-24).
 // 2076: Windows' 36 programs (examples/win) bring 138 on their target: `os/host.argv`'s lengths 3 in most, a number's digits as they are rendered, a counter below 2^63 by how often its loop runs, and the
 // lengths a function of Windows writes into its cell; none is a range that does not hold (wintwo-2026-12-24).
-const mostOwed = 2076
+// 4137: the five programs of examples/processes bring 2,051 (2,056 as counted outside the check), some 685 on each of three targets: the scheduler's own positions, i*size + k in the memory of its messages and its processes, which the pass that
+// makes it writes as exact by how it is built (spec/processes.md §7) and whose loops' variables have no range in the text; the other programs of the batch bring 10. What would say it is owed (not-built.md, processes-scheduler).
+const mostOwed = 4137
 
 func countEmittedN(outs []outcome) int {
 	n := 0

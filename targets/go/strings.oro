@@ -193,15 +193,15 @@ module go/strings {
     // functions (golibseq-2026-11-29).
     pub set Yield = fn(v ∈ bytestring) (more ∈ Bool) ordered
 
-    pub fn Lines(s ∈ bytestring, yield ∈ Yield) (Any) ensure yield' ↦ _ { host stmt "strings.Lines(${s})(${yield})" import "strings" }
-    pub fn SplitSeq(s ∈ bytestring, sep ∈ bytestring, yield ∈ Yield) (Any) ensure yield' ↦ _ {
+    pub fn Lines(s ∈ bytestring, yield ∈ Yield) () ensure yield' ↦ _ { host stmt "strings.Lines(${s})(${yield})" import "strings" }
+    pub fn SplitSeq(s ∈ bytestring, sep ∈ bytestring, yield ∈ Yield) () ensure yield' ↦ _ {
         host stmt "strings.SplitSeq(${s}, ${sep})(${yield})" import "strings"
     }
-    pub fn SplitAfterSeq(s ∈ bytestring, sep ∈ bytestring, yield ∈ Yield) (Any) ensure yield' ↦ _ {
+    pub fn SplitAfterSeq(s ∈ bytestring, sep ∈ bytestring, yield ∈ Yield) () ensure yield' ↦ _ {
         host stmt "strings.SplitAfterSeq(${s}, ${sep})(${yield})" import "strings"
     }
-    pub fn FieldsSeq(s ∈ bytestring, yield ∈ Yield) (Any) ensure yield' ↦ _ { host stmt "strings.FieldsSeq(${s})(${yield})" import "strings" }
-    pub fn FieldsFuncSeq(s ∈ bytestring, f ∈ RunePred, yield ∈ Yield) (Any) ensure f' ↦ _ && yield' ↦ _ {
+    pub fn FieldsSeq(s ∈ bytestring, yield ∈ Yield) () ensure yield' ↦ _ { host stmt "strings.FieldsSeq(${s})(${yield})" import "strings" }
+    pub fn FieldsFuncSeq(s ∈ bytestring, f ∈ RunePred, yield ∈ Yield) () ensure f' ↦ _ && yield' ↦ _ {
         host stmt "strings.FieldsFuncSeq(${s}, ${f})(${yield})" import "strings"
     }
     pub fn IndexFunc(s ∈ bytestring, f ∈ RunePred) (-1..2^63-1) pure ensure f' ↦ _ {

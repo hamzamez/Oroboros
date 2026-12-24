@@ -187,6 +187,16 @@ func TestAStatementThatNeverReturnsAgrees(t *testing.T) {
 	if err := agreeOne(core.Word{}, "FailNow", h, g, same, same, nil); err != nil {
 		t.Error(err)
 	}
+	w := emit.Prim{Kind: "stmt", Form: "subtle.ConstantTimeCopy(%s, %s)", Args: []string{"int", "buffer int 0 255"}, Result: "buffer int 0 255"}
+	x := w
+	x.Args, x.Result = []string{"int", "array int 0 255"}, "int"
+	if err := agreeOne(core.Word{}, "ConstantTimeCopy", w, x, same, same, nil); err != nil {
+		t.Error(err)
+	}
+	w.Result = "buffer int 0 1"
+	if agreeOne(core.Word{}, "ConstantTimeCopy", w, x, same, same, nil) == nil {
+		t.Error("planted: a statement that answers a buffer it was not given agreed")
+	}
 	g.Kind, g.Result = "expr", "bool"
 	if agreeOne(core.Word{}, "FailNow", h, g, same, same, nil) == nil {
 		t.Error("planted: a host function that answers a Boolean agreed with ∅")

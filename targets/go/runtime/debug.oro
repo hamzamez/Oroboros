@@ -36,7 +36,7 @@ module go/runtime/debug {
     pub fn FreeOSMemory() () { host stmt "debug.FreeOSMemory()" import "runtime/debug" }
 
     // Every object there is, written to the file whose descriptor is fd (File.Fd), the program stopped meanwhile: fd is no pipe this program reads, which would wait for ever
-    pub fn WriteHeapDump(fd ∈ 0..2^64-1) (0..2^64-1) { host stmt "debug.WriteHeapDump(uintptr(${fd}))" import "runtime/debug" }
+    pub fn WriteHeapDump(fd ∈ 0..2^64-1) () { host stmt "debug.WriteHeapDump(uintptr(${fd}))" import "runtime/debug" }
 
     // THE LIMITS, each answering what it was.
     pub fn SetGCPercent(percent ∈ Word) (Word) { host expr "debug.SetGCPercent(${percent})" import "runtime/debug" }
@@ -46,7 +46,7 @@ module go/runtime/debug {
     pub fn SetMaxThreads(threads ∈ Word) (Word) { host expr "debug.SetMaxThreads(${threads})" import "runtime/debug" }
     pub fn SetPanicOnFault(enabled ∈ Bool) (Bool) { host expr "debug.SetPanicOnFault(${enabled})" import "runtime/debug" }
     // "none", "single", "all", "system", "crash" or a number, GOTRACEBACK's; one that says less than it is ignored
-    pub fn SetTraceback(level ∈ bytestring) (bytestring) { host stmt "debug.SetTraceback(${level})" import "runtime/debug" }
+    pub fn SetTraceback(level ∈ bytestring) () { host stmt "debug.SetTraceback(${level})" import "runtime/debug" }
     // What a crash prints is written to f too. Go keeps a descriptor of its own, so the program may close f.
     pub fn SetCrashOutput(f ∈ `go/os`.File, opts ∈ CrashOptions) (result.Result((), error)) { host expr "debug.SetCrashOutput(${f}, ${opts})" import "runtime/debug" }
     // Its one value, a struct of no field in this release
@@ -57,7 +57,7 @@ module go/runtime/debug {
     pub fn NewGCStats(n ∈ 0..65536) (r ∈ GCStats) ensure r ↦ _ {
         host expr "(&debug.GCStats{PauseQuantiles: make([]time.Duration, ${n})})" import "runtime/debug" "time"
     }
-    pub fn ReadGCStats(stats ∈ GCStats) (GCStats) ensure stats' ↦ _ { host stmt "debug.ReadGCStats(${stats})" import "runtime/debug" }
+    pub fn ReadGCStats(stats ∈ GCStats) () ensure stats' ↦ _ { host stmt "debug.ReadGCStats(${stats})" import "runtime/debug" }
 
     module BuildInfo {
         pub fn GoVersion(self ∈ BuildInfo) (bytestring) pure { host expr "${self}.GoVersion" }

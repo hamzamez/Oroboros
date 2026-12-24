@@ -206,7 +206,7 @@ module go/crypto/x509 {
     // a copy of the machine's store of roots
     pub fn SystemCertPool() (result.Result(CertPool, error)) { host expr "x509.SystemCertPool()" import "crypto/x509" }
     // the roots of a machine that has none; a second call panics, so once in a program
-    pub fn SetFallbackRoots(roots ∈ CertPool) (CertPool) { host stmt "x509.SetFallbackRoots(${roots})" import "crypto/x509" }
+    pub fn SetFallbackRoots(roots ∈ CertPool) () { host stmt "x509.SetFallbackRoots(${roots})" import "crypto/x509" }
     pub fn ParseOID(oid ∈ bytestring) (result.Result(OID, error)) pure { host expr "x509.ParseOID(${oid})" import "crypto/x509" }
     // the older form of an identifier, of arcs each below 2^31; an error where its first two are none
     pub fn OIDFromASN1OID(asn1OID ∈ `go/encoding/asn1`.ObjectIdentifier) (result.Result(OID, error)) pure { host expr "x509.OIDFromASN1OID(${asn1OID})" import "crypto/x509" }

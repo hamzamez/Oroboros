@@ -34,11 +34,11 @@ module go/log {
     pub fn New(out ∈ `go/io`.Writer, prefix ∈ bytestring, flag ∈ Word) (Logger) { host expr "log.New(${out}, ${prefix}, ${flag})" import "log" }
     pub fn Default() (Logger) { host expr "log.Default()" import "log" }
     pub fn Flags() (Word) { host expr "log.Flags()" import "log" }
-    pub fn SetFlags(flag ∈ Word) (Word) { host stmt "log.SetFlags(${flag})" import "log" }
+    pub fn SetFlags(flag ∈ Word) () { host stmt "log.SetFlags(${flag})" import "log" }
     pub fn Prefix() (bytestring) { host expr "log.Prefix()" import "log" }
-    pub fn SetPrefix(prefix ∈ bytestring) (bytestring) { host stmt "log.SetPrefix(${prefix})" import "log" }
+    pub fn SetPrefix(prefix ∈ bytestring) () { host stmt "log.SetPrefix(${prefix})" import "log" }
     pub fn Writer() (`go/io`.Writer) { host expr "log.Writer()" import "log" }
-    pub fn SetOutput(w ∈ `go/io`.Writer) (`go/io`.Writer) { host stmt "log.SetOutput(${w})" import "log" }
+    pub fn SetOutput(w ∈ `go/io`.Writer) () { host stmt "log.SetOutput(${w})" import "log" }
     pub fn Output(calldepth ∈ Word, s ∈ bytestring) (result.Result((), error)) { host expr "log.Output(${calldepth}, ${s})" import "log" }
     // fmt's renderings of their arguments, as one line of the default Logger's (a variadic over `any`, spec/variadic.md)
     pub fn Print(v ∈ Array(go.Value)) () variadic ensure v' == v && v' ↦ _ { host stmt "log.Print(${v}...)" import "log" }

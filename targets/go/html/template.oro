@@ -64,8 +64,8 @@ module go/html/template {
     pub fn HTMLEscaper(args ∈ Array(go.Value)) (bytestring) pure variadic { host expr "template.HTMLEscaper(${args}...)" import "html/template" }
     pub fn JSEscaper(args ∈ Array(go.Value)) (bytestring) pure variadic { host expr "template.JSEscaper(${args}...)" import "html/template" }
     pub fn URLQueryEscaper(args ∈ Array(go.Value)) (bytestring) pure variadic { host expr "template.URLQueryEscaper(${args}...)" import "html/template" }
-    pub fn HTMLEscape(w ∈ `go/io`.Writer, b ∈ Array(0..255)) (`go/io`.Writer) ensure b' == b && b' ↦ _ { host stmt "template.HTMLEscape(${w}, ${b})" import "html/template" }
-    pub fn JSEscape(w ∈ `go/io`.Writer, b ∈ Array(0..255)) (`go/io`.Writer) ensure b' == b && b' ↦ _ { host stmt "template.JSEscape(${w}, ${b})" import "html/template" }
+    pub fn HTMLEscape(w ∈ `go/io`.Writer, b ∈ Array(0..255)) () ensure b' == b && b' ↦ _ { host stmt "template.HTMLEscape(${w}, ${b})" import "html/template" }
+    pub fn JSEscape(w ∈ `go/io`.Writer, b ∈ Array(0..255)) () ensure b' == b && b' ↦ _ { host stmt "template.JSEscape(${w}, ${b})" import "html/template" }
     // what `if` decides: whether the value is not its type's zero, and whether that has a meaning
     pub fn IsTrue(val ∈ go.Value) (Bool × Bool) pure { host expr "template.IsTrue(${val})" import "html/template" }
 

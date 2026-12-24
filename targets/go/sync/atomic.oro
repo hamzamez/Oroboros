@@ -70,7 +70,7 @@ module go/sync/atomic {
     // THE FUNCTIONS, a cell made with what it holds
     pub fn NewInt32Addr(v ∈ -2^31..2^31-1) (r ∈ Int32Addr) ensure r ↦ _ { host expr "new(int32(${v}))" }
     pub fn LoadInt32(addr ∈ Int32Addr) (-2^31..2^31-1) { host expr "atomic.LoadInt32(${addr})" import "sync/atomic" }
-    pub fn StoreInt32(addr ∈ Int32Addr, val ∈ -2^31..2^31-1) (Int32Addr) { host stmt "atomic.StoreInt32(${addr}, int32(${val}))" import "sync/atomic" }
+    pub fn StoreInt32(addr ∈ Int32Addr, val ∈ -2^31..2^31-1) () { host stmt "atomic.StoreInt32(${addr}, int32(${val}))" import "sync/atomic" }
     pub fn AddInt32(addr ∈ Int32Addr, delta ∈ -2^31..2^31-1) (-2^31..2^31-1) { host expr "atomic.AddInt32(${addr}, int32(${delta}))" import "sync/atomic" }
     pub fn AndInt32(addr ∈ Int32Addr, mask ∈ -2^31..2^31-1) (old ∈ -2^31..2^31-1) { host expr "atomic.AndInt32(${addr}, int32(${mask}))" import "sync/atomic" }
     pub fn OrInt32(addr ∈ Int32Addr, mask ∈ -2^31..2^31-1) (old ∈ -2^31..2^31-1) { host expr "atomic.OrInt32(${addr}, int32(${mask}))" import "sync/atomic" }
@@ -78,7 +78,7 @@ module go/sync/atomic {
     pub fn CompareAndSwapInt32(addr ∈ Int32Addr, old ∈ -2^31..2^31-1, new ∈ -2^31..2^31-1) (Bool) { host expr "atomic.CompareAndSwapInt32(${addr}, int32(${old}), int32(${new}))" import "sync/atomic" }
     pub fn NewInt64Addr(v ∈ -2^63..2^63-1) (r ∈ Int64Addr) ensure r ↦ _ { host expr "new(int64(${v}))" }
     pub fn LoadInt64(addr ∈ Int64Addr) (-2^63..2^63-1) { host expr "atomic.LoadInt64(${addr})" import "sync/atomic" }
-    pub fn StoreInt64(addr ∈ Int64Addr, val ∈ -2^63..2^63-1) (Int64Addr) { host stmt "atomic.StoreInt64(${addr}, int64(${val}))" import "sync/atomic" }
+    pub fn StoreInt64(addr ∈ Int64Addr, val ∈ -2^63..2^63-1) () { host stmt "atomic.StoreInt64(${addr}, int64(${val}))" import "sync/atomic" }
     pub fn AddInt64(addr ∈ Int64Addr, delta ∈ -2^63..2^63-1) (-2^63..2^63-1) { host expr "atomic.AddInt64(${addr}, int64(${delta}))" import "sync/atomic" }
     pub fn AndInt64(addr ∈ Int64Addr, mask ∈ -2^63..2^63-1) (old ∈ -2^63..2^63-1) { host expr "atomic.AndInt64(${addr}, int64(${mask}))" import "sync/atomic" }
     pub fn OrInt64(addr ∈ Int64Addr, mask ∈ -2^63..2^63-1) (old ∈ -2^63..2^63-1) { host expr "atomic.OrInt64(${addr}, int64(${mask}))" import "sync/atomic" }
@@ -86,7 +86,7 @@ module go/sync/atomic {
     pub fn CompareAndSwapInt64(addr ∈ Int64Addr, old ∈ -2^63..2^63-1, new ∈ -2^63..2^63-1) (Bool) { host expr "atomic.CompareAndSwapInt64(${addr}, int64(${old}), int64(${new}))" import "sync/atomic" }
     pub fn NewUint32Addr(v ∈ 0..2^32-1) (r ∈ Uint32Addr) ensure r ↦ _ { host expr "new(uint32(${v}))" }
     pub fn LoadUint32(addr ∈ Uint32Addr) (0..2^32-1) { host expr "atomic.LoadUint32(${addr})" import "sync/atomic" }
-    pub fn StoreUint32(addr ∈ Uint32Addr, val ∈ 0..2^32-1) (Uint32Addr) { host stmt "atomic.StoreUint32(${addr}, uint32(${val}))" import "sync/atomic" }
+    pub fn StoreUint32(addr ∈ Uint32Addr, val ∈ 0..2^32-1) () { host stmt "atomic.StoreUint32(${addr}, uint32(${val}))" import "sync/atomic" }
     pub fn AddUint32(addr ∈ Uint32Addr, delta ∈ 0..2^32-1) (0..2^32-1) { host expr "atomic.AddUint32(${addr}, uint32(${delta}))" import "sync/atomic" }
     pub fn AndUint32(addr ∈ Uint32Addr, mask ∈ 0..2^32-1) (old ∈ 0..2^32-1) { host expr "atomic.AndUint32(${addr}, uint32(${mask}))" import "sync/atomic" }
     pub fn OrUint32(addr ∈ Uint32Addr, mask ∈ 0..2^32-1) (old ∈ 0..2^32-1) { host expr "atomic.OrUint32(${addr}, uint32(${mask}))" import "sync/atomic" }
@@ -94,7 +94,7 @@ module go/sync/atomic {
     pub fn CompareAndSwapUint32(addr ∈ Uint32Addr, old ∈ 0..2^32-1, new ∈ 0..2^32-1) (Bool) { host expr "atomic.CompareAndSwapUint32(${addr}, uint32(${old}), uint32(${new}))" import "sync/atomic" }
     pub fn NewUint64Addr(v ∈ 0..2^64-1) (r ∈ Uint64Addr) ensure r ↦ _ { host expr "new(uint64(${v}))" }
     pub fn LoadUint64(addr ∈ Uint64Addr) (0..2^64-1) { host expr "atomic.LoadUint64(${addr})" import "sync/atomic" }
-    pub fn StoreUint64(addr ∈ Uint64Addr, val ∈ 0..2^64-1) (Uint64Addr) { host stmt "atomic.StoreUint64(${addr}, uint64(${val}))" import "sync/atomic" }
+    pub fn StoreUint64(addr ∈ Uint64Addr, val ∈ 0..2^64-1) () { host stmt "atomic.StoreUint64(${addr}, uint64(${val}))" import "sync/atomic" }
     pub fn AddUint64(addr ∈ Uint64Addr, delta ∈ 0..2^64-1) (0..2^64-1) { host expr "atomic.AddUint64(${addr}, uint64(${delta}))" import "sync/atomic" }
     pub fn AndUint64(addr ∈ Uint64Addr, mask ∈ 0..2^64-1) (old ∈ 0..2^64-1) { host expr "atomic.AndUint64(${addr}, uint64(${mask}))" import "sync/atomic" }
     pub fn OrUint64(addr ∈ Uint64Addr, mask ∈ 0..2^64-1) (old ∈ 0..2^64-1) { host expr "atomic.OrUint64(${addr}, uint64(${mask}))" import "sync/atomic" }
@@ -102,7 +102,7 @@ module go/sync/atomic {
     pub fn CompareAndSwapUint64(addr ∈ Uint64Addr, old ∈ 0..2^64-1, new ∈ 0..2^64-1) (Bool) { host expr "atomic.CompareAndSwapUint64(${addr}, uint64(${old}), uint64(${new}))" import "sync/atomic" }
     pub fn NewUintptrAddr(v ∈ 0..2^64-1) (r ∈ UintptrAddr) ensure r ↦ _ { host expr "new(uintptr(${v}))" }
     pub fn LoadUintptr(addr ∈ UintptrAddr) (0..2^64-1) { host expr "uint64(atomic.LoadUintptr(${addr}))" import "sync/atomic" }
-    pub fn StoreUintptr(addr ∈ UintptrAddr, val ∈ 0..2^64-1) (UintptrAddr) { host stmt "atomic.StoreUintptr(${addr}, uintptr(${val}))" import "sync/atomic" }
+    pub fn StoreUintptr(addr ∈ UintptrAddr, val ∈ 0..2^64-1) () { host stmt "atomic.StoreUintptr(${addr}, uintptr(${val}))" import "sync/atomic" }
     pub fn AddUintptr(addr ∈ UintptrAddr, delta ∈ 0..2^64-1) (0..2^64-1) { host expr "uint64(atomic.AddUintptr(${addr}, uintptr(${delta})))" import "sync/atomic" }
     pub fn AndUintptr(addr ∈ UintptrAddr, mask ∈ 0..2^64-1) (old ∈ 0..2^64-1) { host expr "uint64(atomic.AndUintptr(${addr}, uintptr(${mask})))" import "sync/atomic" }
     pub fn OrUintptr(addr ∈ UintptrAddr, mask ∈ 0..2^64-1) (old ∈ 0..2^64-1) { host expr "uint64(atomic.OrUintptr(${addr}, uintptr(${mask})))" import "sync/atomic" }

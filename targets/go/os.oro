@@ -288,7 +288,7 @@ module go/os {
         host expr "os.Unsetenv(${key})" import "os"
     }
     pub fn Environ() (r ∈ Array(bytestring)) ensure r ↦ _ { host expr "os.Environ()" import "os" }
-    pub fn Clearenv() (Any) { host stmt "os.Clearenv()" import "os" }
+    pub fn Clearenv() () { host stmt "os.Clearenv()" import "os" }
     // $var and ${var} replaced by the environment's values, "" when unset.
     pub fn ExpandEnv(s ∈ bytestring) (bytestring) { host expr "os.ExpandEnv(${s})" import "os" }
     // "Expand replaces ${var} or $var in the string based on the mapping function": during the call, in an order go doc does not
@@ -309,10 +309,9 @@ module go/os {
     // this is a claim beyond it. A `where`'s constant bounds on one parameter are
     // its range obligation all the same (emit/wherebounds.go, ADR 0062's bounds
     // in binder sets), decided on the IR's intervals, which bound an exit status
-    // a loop computes (examples/os/wc.oro). It does not return; a statement's
-    // value is its argument.
+    // a loop computes (examples/os/wc.oro). It never returns: its answer is in ∅.
     pub fn Args() (Array(bytestring)) pure { host expr "os.Args" import "os" }
-    pub fn Exit(code ∈ Word) (Word)
+    pub fn Exit(code ∈ Word) (∅)
         where code >= 0 && code <= 255 {
         host stmt "os.Exit(${code})" import "os"
     }

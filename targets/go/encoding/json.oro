@@ -69,7 +69,7 @@ module go/encoding/json {
     pub fn Indent(dst ∈ `go/bytes`.Buffer, src ∈ Array(0..255), prefix ∈ bytestring, indent ∈ bytestring) (result.Result((), error)) ensure src' == src {
         host expr "json.Indent(${dst}, ${src}, ${prefix}, ${indent})" import "encoding/json"
     }
-    pub fn HTMLEscape(dst ∈ `go/bytes`.Buffer, src ∈ Array(0..255)) (`go/bytes`.Buffer) ensure src' == src {
+    pub fn HTMLEscape(dst ∈ `go/bytes`.Buffer, src ∈ Array(0..255)) () ensure src' == src {
         host stmt "json.HTMLEscape(${dst}, ${src})" import "encoding/json"
     }
     // "Marshal returns the JSON encoding of v."

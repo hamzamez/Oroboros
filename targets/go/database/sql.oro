@@ -73,7 +73,7 @@ module go/database/sql {
     // The names of the drivers registered, sorted
     pub fn Drivers() (r ∈ Array(bytestring)) ensure r ↦ _ { host expr "sql.Drivers()" import "database/sql" }
     // A name registered twice panics.
-    pub fn Register(name ∈ bytestring, driver ∈ `go/database/sql/driver`.Driver) (bytestring) { host stmt "sql.Register(${name}, ${driver})" import "database/sql" }
+    pub fn Register(name ∈ bytestring, driver ∈ `go/database/sql/driver`.Driver) () { host stmt "sql.Register(${name}, ${driver})" import "database/sql" }
     // Asks nothing of the server, which Ping does. The error is a name no driver has, or a dataSourceName the driver cannot read.
     pub fn Open(driverName ∈ bytestring, dataSourceName ∈ bytestring) (result.Result(DB, error)) {
         host expr "sql.Open(${driverName}, ${dataSourceName})" import "database/sql"

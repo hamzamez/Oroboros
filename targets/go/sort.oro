@@ -90,8 +90,8 @@ module go/sort {
         host expr "func(t []string, less func(a, b string) bool) bool { return sort.SliceIsSorted(t, func(i, j int) bool { return less(t[i], t[j]) }) }(${x}, ${less})" import "sort"
     }
 
-    pub fn Sort(data ∈ Interface) (Interface) { host stmt "sort.Sort(${data})" import "sort" }
-    pub fn Stable(data ∈ Interface) (Interface) { host stmt "sort.Stable(${data})" import "sort" }
+    pub fn Sort(data ∈ Interface) () { host stmt "sort.Sort(${data})" import "sort" }
+    pub fn Stable(data ∈ Interface) () { host stmt "sort.Stable(${data})" import "sort" }
     pub fn IsSorted(data ∈ Interface) (Bool) pure { host expr "sort.IsSorted(${data})" import "sort" }
     pub fn Reverse(data ∈ Interface) (r ∈ Interface) pure ensure places(r) == places(data) { host expr "sort.Reverse(${data})" import "sort" }
 

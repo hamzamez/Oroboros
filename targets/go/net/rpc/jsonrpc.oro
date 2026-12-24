@@ -12,5 +12,5 @@ module go/net/rpc/jsonrpc {
     pub fn NewClientCodec(conn ∈ `go/io`.ReadWriteCloser) (`go/net/rpc`.ClientCodec) { host expr "jsonrpc.NewClientCodec(${conn})" import "net/rpc/jsonrpc" }
     pub fn NewServerCodec(conn ∈ `go/io`.ReadWriteCloser) (`go/net/rpc`.ServerCodec) { host expr "jsonrpc.NewServerCodec(${conn})" import "net/rpc/jsonrpc" }
     // net/rpc's own server, until the connection ends
-    pub fn ServeConn(conn ∈ `go/io`.ReadWriteCloser) (`go/io`.ReadWriteCloser) { host stmt "jsonrpc.ServeConn(${conn})" import "net/rpc/jsonrpc" }
+    pub fn ServeConn(conn ∈ `go/io`.ReadWriteCloser) () { host stmt "jsonrpc.ServeConn(${conn})" import "net/rpc/jsonrpc" }
 }

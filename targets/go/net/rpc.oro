@@ -56,9 +56,9 @@ module go/net/rpc {
     // The process's own server, as each method of a Server
     pub fn Register(rcvr ∈ go.Value) (result.Result((), error)) { host expr "rpc.Register(${rcvr})" import "net/rpc" }
     pub fn RegisterName(name ∈ bytestring, rcvr ∈ go.Value) (result.Result((), error)) { host expr "rpc.RegisterName(${name}, ${rcvr})" import "net/rpc" }
-    pub fn Accept(lis ∈ `go/net`.Listener) (`go/net`.Listener) { host stmt "rpc.Accept(${lis})" import "net/rpc" }
-    pub fn ServeConn(conn ∈ `go/io`.ReadWriteCloser) (`go/io`.ReadWriteCloser) { host stmt "rpc.ServeConn(${conn})" import "net/rpc" }
-    pub fn ServeCodec(codec ∈ ServerCodec) (ServerCodec) { host stmt "rpc.ServeCodec(${codec})" import "net/rpc" }
+    pub fn Accept(lis ∈ `go/net`.Listener) () { host stmt "rpc.Accept(${lis})" import "net/rpc" }
+    pub fn ServeConn(conn ∈ `go/io`.ReadWriteCloser) () { host stmt "rpc.ServeConn(${conn})" import "net/rpc" }
+    pub fn ServeCodec(codec ∈ ServerCodec) () { host stmt "rpc.ServeCodec(${codec})" import "net/rpc" }
     pub fn ServeRequest(codec ∈ ServerCodec) (result.Result((), error)) { host expr "rpc.ServeRequest(${codec})" import "net/rpc" }
     // on http's DefaultServeMux: a second time panics, its two paths being registered
     pub fn HandleHTTP() () { host stmt "rpc.HandleHTTP()" import "net/rpc" }

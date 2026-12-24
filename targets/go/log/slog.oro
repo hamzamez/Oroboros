@@ -114,7 +114,7 @@ module go/log/slog {
     pub fn New(h ∈ `go/log/slog`.Handler) (`go/log/slog`.Logger) { host expr "slog.New(${h})" import "log/slog" }
     pub fn Default() (`go/log/slog`.Logger) { host expr "slog.Default()" import "log/slog" }
     // l becomes the package's, and what log writes goes to it too
-    pub fn SetDefault(l ∈ `go/log/slog`.Logger) (`go/log/slog`.Logger) { host stmt "slog.SetDefault(${l})" import "log/slog" }
+    pub fn SetDefault(l ∈ `go/log/slog`.Logger) () { host stmt "slog.SetDefault(${l})" import "log/slog" }
     // log's Logger over a handler, each line a record at the level
     pub fn NewLogLogger(h ∈ `go/log/slog`.Handler, level ∈ `go/log/slog`.Level) (`go/log`.Logger) { host expr "slog.NewLogLogger(${h}, ${level})" import "log/slog" }
     // the level of what log writes to the default logger; the old one
@@ -296,7 +296,7 @@ module go/log/slog {
         pub fn Add(self ∈ RecordRef, args ∈ Array(go.Value)) () variadic ensure args' == args { host stmt "${self}.Add(${args}...)" import "log/slog" }
         pub fn AddAttrs(self ∈ RecordRef, attrs ∈ Array(`go/log/slog`.Attr)) () variadic ensure attrs' == attrs { host stmt "${self}.AddAttrs(${attrs}...)" import "log/slog" }
         // each attribute in turn, until f says there is no more wanted
-        pub fn Attrs(self ∈ `go/log/slog`.Record, f ∈ AttrPred) (Any) ensure f' ↦ _ { host stmt "${self}.Attrs(${f})" import "log/slog" }
+        pub fn Attrs(self ∈ `go/log/slog`.Record, f ∈ AttrPred) () ensure f' ↦ _ { host stmt "${self}.Attrs(${f})" import "log/slog" }
         pub fn NumAttrs(self ∈ `go/log/slog`.Record) (0..2^63-1) pure { host expr "${self}.NumAttrs()" import "log/slog" }
         pub fn Clone(self ∈ `go/log/slog`.Record) (`go/log/slog`.Record) pure { host expr "${self}.Clone()" import "log/slog" }
         // where in the program it was made, none where its pc is 0

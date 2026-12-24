@@ -206,10 +206,10 @@ module go/go/ast {
 
     // ------------------------------------------------------------ the walks
     // "Inspect traverses an AST in depth-first order: It starts by calling f(node) … followed by a call of f(nil)"
-    pub fn Inspect(node ∈ Node, f ∈ fn(n ∈ Option(Node)) (Bool) ordered) (Node) ensure f' ↦ _ { host stmt "ast.Inspect(${node}, ${f})" import "go/ast" }
-    pub fn Preorder(root ∈ Node, yield ∈ fn(n ∈ Node) (Bool) ordered) (Any) ensure yield' ↦ _ { host stmt "ast.Preorder(${root})(${yield})" import "go/ast" }
+    pub fn Inspect(node ∈ Node, f ∈ fn(n ∈ Option(Node)) (Bool) ordered) () ensure f' ↦ _ { host stmt "ast.Inspect(${node}, ${f})" import "go/ast" }
+    pub fn Preorder(root ∈ Node, yield ∈ fn(n ∈ Node) (Bool) ordered) () ensure yield' ↦ _ { host stmt "ast.Preorder(${root})(${yield})" import "go/ast" }
     // stack is what is above root already, and is given with the path below it: the host may write past its end, so it is not claimed spared
-    pub fn PreorderStack(root ∈ Node, stack ∈ Array(Node), f ∈ fn(n ∈ Node, stack ∈ Array(Node)) (Bool) ordered) (Node) ensure f' ↦ _ {
+    pub fn PreorderStack(root ∈ Node, stack ∈ Array(Node), f ∈ fn(n ∈ Node, stack ∈ Array(Node)) (Bool) ordered) () ensure f' ↦ _ {
         host stmt "ast.PreorderStack(${root}, ${stack}, ${f})" import "go/ast"
     }
 
@@ -222,7 +222,7 @@ module go/go/ast {
     pub fn FilterFile(src ∈ File, f ∈ Filter) (Bool) ensure f' ↦ _ { host expr "ast.FilterFile(${src}, ${f})" import "go/ast" }
     pub fn FilterPackage(pkg ∈ Package, f ∈ Filter) (Bool) ensure f' ↦ _ { host expr "ast.FilterPackage(${pkg}, ${f})" import "go/ast" }
     // f's own positions are of fset, and lines of the file are merged in it where a duplicate goes
-    pub fn SortImports(fset ∈ `go/go/token`.FileSet, f ∈ File) (`go/go/token`.FileSet) { host stmt "ast.SortImports(${fset}, ${f})" import "go/ast" }
+    pub fn SortImports(fset ∈ `go/go/token`.FileSet, f ∈ File) () { host stmt "ast.SortImports(${fset}, ${f})" import "go/ast" }
     // a file made of the others' declarations, which it shares
     pub fn MergePackageFiles(pkg ∈ Package, mode ∈ 0..7) (File) { host expr "ast.MergePackageFiles(${pkg}, ast.MergeMode(${mode}))" import "go/ast" }
 

@@ -45,8 +45,8 @@ module go/go/doc {
     // the three deprecated ones, of a text whose package is not known
     pub fn Synopsis(text ∈ bytestring) (bytestring) pure { host expr "doc.Synopsis(${text})" import "go/doc" }
     // Go's ToHTML at no words
-    pub fn ToHTML(w ∈ `go/io`.Writer, text ∈ bytestring) (`go/io`.Writer) { host stmt "doc.ToHTML(${w}, ${text}, nil)" import "go/doc" }
-    pub fn ToText(w ∈ `go/io`.Writer, text ∈ bytestring, prefix ∈ bytestring, codePrefix ∈ bytestring, width ∈ Word) (`go/io`.Writer) {
+    pub fn ToHTML(w ∈ `go/io`.Writer, text ∈ bytestring) () { host stmt "doc.ToHTML(${w}, ${text}, nil)" import "go/doc" }
+    pub fn ToText(w ∈ `go/io`.Writer, text ∈ bytestring, prefix ∈ bytestring, codePrefix ∈ bytestring, width ∈ Word) () {
         host stmt "doc.ToText(${w}, ${text}, ${prefix}, ${codePrefix}, ${width})" import "go/doc"
     }
 

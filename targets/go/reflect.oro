@@ -255,7 +255,7 @@ module go/reflect {
         // a struct's fields in the order they are written; a path's is of a struct at each step, or Go panics
         pub fn NumField(self ∈ `go/reflect`.Type) (0..2^63-1) pure where `go/reflect`.head(self) == 25 { host expr "${self}.NumField()" }
         pub fn Field(self ∈ `go/reflect`.Type, i ∈ 0..2^63-1) (`go/reflect`.StructField) pure where `go/reflect`.head(self) == 25 && i < `go/reflect/Type`.NumField(self) { host expr "${self}.Field(${i})" }
-        pub fn Fields(self ∈ `go/reflect`.Type, yield ∈ fn(f ∈ `go/reflect`.StructField) (more ∈ Bool) ordered) (Any) where `go/reflect`.head(self) == 25 ensure yield' ↦ _ { host stmt "${self}.Fields()(${yield})" }
+        pub fn Fields(self ∈ `go/reflect`.Type, yield ∈ fn(f ∈ `go/reflect`.StructField) (more ∈ Bool) ordered) () where `go/reflect`.head(self) == 25 ensure yield' ↦ _ { host stmt "${self}.Fields()(${yield})" }
         pub fn FieldByIndex(self ∈ `go/reflect`.Type, index ∈ Array(-2^63..2^63-1)) (`go/reflect`.StructField) pure where `go/reflect`.head(self) == 25 { host expr "${self}.FieldByIndex(${index})" }
         pub fn FieldByName(self ∈ `go/reflect`.Type, name ∈ bytestring) (Option(`go/reflect`.StructField)) pure where `go/reflect`.head(self) == 25 { host expr "${self}.FieldByName(${name})" comma_ok }
         // the one field, at the least depth that has any, whose name match takes; none where there are two
@@ -263,15 +263,15 @@ module go/reflect {
         // the exported methods, and all of an interface's, in the order of their names
         pub fn NumMethod(self ∈ `go/reflect`.Type) (0..2^63-1) pure { host expr "${self}.NumMethod()" }
         pub fn Method(self ∈ `go/reflect`.Type, i ∈ 0..2^63-1) (`go/reflect`.Method) pure where i < `go/reflect/Type`.NumMethod(self) { host expr "${self}.Method(${i})" }
-        pub fn Methods(self ∈ `go/reflect`.Type, yield ∈ fn(m ∈ `go/reflect`.Method) (more ∈ Bool) ordered) (Any) ensure yield' ↦ _ { host stmt "${self}.Methods()(${yield})" }
+        pub fn Methods(self ∈ `go/reflect`.Type, yield ∈ fn(m ∈ `go/reflect`.Method) (more ∈ Bool) ordered) () ensure yield' ↦ _ { host stmt "${self}.Methods()(${yield})" }
         pub fn MethodByName(self ∈ `go/reflect`.Type, name ∈ bytestring) (Option(`go/reflect`.Method)) pure { host expr "${self}.MethodByName(${name})" comma_ok }
         // a function's parameters and results
         pub fn NumIn(self ∈ `go/reflect`.Type) (0..2^63-1) pure where `go/reflect`.head(self) == 19 { host expr "${self}.NumIn()" }
         pub fn In(self ∈ `go/reflect`.Type, i ∈ 0..2^63-1) (`go/reflect`.Type) pure where `go/reflect`.head(self) == 19 && i < `go/reflect/Type`.NumIn(self) { host expr "${self}.In(${i})" }
-        pub fn Ins(self ∈ `go/reflect`.Type, yield ∈ fn(t ∈ `go/reflect`.Type) (more ∈ Bool) ordered) (Any) where `go/reflect`.head(self) == 19 ensure yield' ↦ _ { host stmt "${self}.Ins()(${yield})" }
+        pub fn Ins(self ∈ `go/reflect`.Type, yield ∈ fn(t ∈ `go/reflect`.Type) (more ∈ Bool) ordered) () where `go/reflect`.head(self) == 19 ensure yield' ↦ _ { host stmt "${self}.Ins()(${yield})" }
         pub fn NumOut(self ∈ `go/reflect`.Type) (0..2^63-1) pure where `go/reflect`.head(self) == 19 { host expr "${self}.NumOut()" }
         pub fn Out(self ∈ `go/reflect`.Type, i ∈ 0..2^63-1) (`go/reflect`.Type) pure where `go/reflect`.head(self) == 19 && i < `go/reflect/Type`.NumOut(self) { host expr "${self}.Out(${i})" }
-        pub fn Outs(self ∈ `go/reflect`.Type, yield ∈ fn(t ∈ `go/reflect`.Type) (more ∈ Bool) ordered) (Any) where `go/reflect`.head(self) == 19 ensure yield' ↦ _ { host stmt "${self}.Outs()(${yield})" }
+        pub fn Outs(self ∈ `go/reflect`.Type, yield ∈ fn(t ∈ `go/reflect`.Type) (more ∈ Bool) ordered) () where `go/reflect`.head(self) == 19 ensure yield' ↦ _ { host stmt "${self}.Outs()(${yield})" }
         pub fn IsVariadic(self ∈ `go/reflect`.Type) (Bool) pure where `go/reflect`.head(self) == 19 { host expr "${self}.IsVariadic()" }
         pub fn ChanDir(self ∈ `go/reflect`.Type) (1..3) pure where `go/reflect`.head(self) == 18 { host expr "int(${self}.ChanDir())" }
         // where Value.Seq and Value.Seq2 are defined
@@ -349,7 +349,7 @@ module go/reflect {
         // a field promoted through a nil pointer to an embedded struct ends the program
         pub fn FieldByName(self ∈ `go/reflect`.Value, name ∈ bytestring) (Option(`go/reflect`.Value)) pure where `go/reflect`.kind(self) == 25 { host expr "${self}.FieldByName(${name})" }
         pub fn FieldByNameFunc(self ∈ `go/reflect`.Value, match ∈ fn(name ∈ bytestring) (b ∈ Bool)) (Option(`go/reflect`.Value)) pure where `go/reflect`.kind(self) == 25 ensure match' ↦ _ { host expr "${self}.FieldByNameFunc(${match})" }
-        pub fn Fields(self ∈ `go/reflect`.Value, yield ∈ fn(f ∈ `go/reflect`.StructField, v ∈ `go/reflect`.Value) (more ∈ Bool) ordered) (Any) where `go/reflect`.kind(self) == 25 ensure yield' ↦ _ { host stmt "func(v reflect.Value, yield func(reflect.StructField, reflect.Value) bool) { v.Fields()(yield) }(${self}, ${yield})" import "reflect" }
+        pub fn Fields(self ∈ `go/reflect`.Value, yield ∈ fn(f ∈ `go/reflect`.StructField, v ∈ `go/reflect`.Value) (more ∈ Bool) ordered) () where `go/reflect`.kind(self) == 25 ensure yield' ↦ _ { host stmt "func(v reflect.Value, yield func(reflect.StructField, reflect.Value) bool) { v.Fields()(yield) }(${self}, ${yield})" import "reflect" }
         // the key is assignable to the map's keys, or Go panics; each of MapKeys is
         pub fn MapIndex(self ∈ `go/reflect`.Value, key ∈ `go/reflect`.Value) (Option(`go/reflect`.Value)) pure where `go/reflect`.kind(self) == 21 { host expr "${self}.MapIndex(${key})" }
         // in no order, another each time
@@ -357,9 +357,9 @@ module go/reflect {
         pub fn MapRange(self ∈ `go/reflect`.Value) (MapIter) where `go/reflect`.kind(self) == 21 { host expr "${self}.MapRange()" }
         // what Go's `for x := range v` gives: the numbers below an integer, a table's indices, a map's keys, what a channel receives, what a function yields. A function is
         // called and a channel received from, so each is exported, and the function is not nil
-        pub fn Seq(self ∈ `go/reflect`.Value, yield ∈ fn(x ∈ `go/reflect`.Value) (more ∈ Bool) ordered) (Any) where `go/reflect/Type`.CanSeq(`go/reflect/Value`.Type(self)) && (`go/reflect`.kind(self) != 18 || `go/reflect`.exported(self)) && (`go/reflect`.kind(self) != 19 || `go/reflect`.exported(self) && !`go/reflect/Value`.IsNil(self)) ensure yield' ↦ _ { host stmt "${self}.Seq()(${yield})" }
+        pub fn Seq(self ∈ `go/reflect`.Value, yield ∈ fn(x ∈ `go/reflect`.Value) (more ∈ Bool) ordered) () where `go/reflect/Type`.CanSeq(`go/reflect/Value`.Type(self)) && (`go/reflect`.kind(self) != 18 || `go/reflect`.exported(self)) && (`go/reflect`.kind(self) != 19 || `go/reflect`.exported(self) && !`go/reflect/Value`.IsNil(self)) ensure yield' ↦ _ { host stmt "${self}.Seq()(${yield})" }
         // `for k, x := range v`, the elements as Index gives them
-        pub fn Seq2(self ∈ `go/reflect`.Value, yield ∈ fn(k ∈ `go/reflect`.Value, x ∈ `go/reflect`.Value) (more ∈ Bool) ordered) (Any) where `go/reflect/Type`.CanSeq2(`go/reflect/Value`.Type(self)) && (`go/reflect`.kind(self) != 22 || !`go/reflect/Value`.IsNil(self)) && (`go/reflect`.kind(self) != 19 || `go/reflect`.exported(self) && !`go/reflect/Value`.IsNil(self)) ensure yield' ↦ _ { host stmt "func(v reflect.Value, yield func(reflect.Value, reflect.Value) bool) { v.Seq2()(func(i, x reflect.Value) bool { return yield(i, x.Convert(x.Type())) }) }(${self}, ${yield})" import "reflect" }
+        pub fn Seq2(self ∈ `go/reflect`.Value, yield ∈ fn(k ∈ `go/reflect`.Value, x ∈ `go/reflect`.Value) (more ∈ Bool) ordered) () where `go/reflect/Type`.CanSeq2(`go/reflect/Value`.Type(self)) && (`go/reflect`.kind(self) != 22 || !`go/reflect/Value`.IsNil(self)) && (`go/reflect`.kind(self) != 19 || `go/reflect`.exported(self) && !`go/reflect/Value`.IsNil(self)) ensure yield' ↦ _ { host stmt "func(v reflect.Value, yield func(reflect.Value, reflect.Value) bool) { v.Seq2()(func(i, x reflect.Value) bool { return yield(i, x.Convert(x.Type())) }) }(${self}, ${yield})" import "reflect" }
 
         // ------------------------------------------------------------ converted, and called
         pub fn CanConvert(self ∈ `go/reflect`.Value, t ∈ `go/reflect`.Type) (Bool) pure { host expr "${self}.CanConvert(${t})" }
@@ -371,7 +371,7 @@ module go/reflect {
         pub fn NumMethod(self ∈ `go/reflect`.Value) (0..2^63-1) pure { host expr "${self}.NumMethod()" }
         pub fn Method(self ∈ `go/reflect`.Value, i ∈ Word) (r ∈ `go/reflect`.Value) pure where 0 <= i && i < `go/reflect/Value`.NumMethod(self) && (`go/reflect`.kind(self) != 20 || !`go/reflect/Value`.IsNil(self)) ensure `go/reflect`.kind(r) == 19 && `go/reflect`.exported(r) == `go/reflect`.exported(self) { host expr "${self}.Method(${i})" }
         pub fn MethodByName(self ∈ `go/reflect`.Value, name ∈ bytestring) (Option(`go/reflect`.Value)) pure where (`go/reflect`.kind(self) != 20 || !`go/reflect/Value`.IsNil(self)) { host expr "${self}.MethodByName(${name})" }
-        pub fn Methods(self ∈ `go/reflect`.Value, yield ∈ fn(m ∈ `go/reflect`.Method, v ∈ `go/reflect`.Value) (more ∈ Bool) ordered) (Any) where (`go/reflect`.kind(self) != 20 || !`go/reflect/Value`.IsNil(self)) ensure yield' ↦ _ { host stmt "func(v reflect.Value, yield func(reflect.Method, reflect.Value) bool) { v.Methods()(yield) }(${self}, ${yield})" import "reflect" }
+        pub fn Methods(self ∈ `go/reflect`.Value, yield ∈ fn(m ∈ `go/reflect`.Method, v ∈ `go/reflect`.Value) (more ∈ Bool) ordered) () where (`go/reflect`.kind(self) != 20 || !`go/reflect/Value`.IsNil(self)) ensure yield' ↦ _ { host stmt "func(v reflect.Value, yield func(reflect.Method, reflect.Value) bool) { v.Methods()(yield) }(${self}, ${yield})" import "reflect" }
         // the arguments are as many as the function's and each assignable and exported, and the function is not nil, or Go panics. CallSlice gives a variadic one its last as the slice.
         // Each argument that is a slice is given as a copy of it: what the function writes there, Read's bytes, is lost with it
         pub fn Call(self ∈ `go/reflect`.Value, in ∈ Array(`go/reflect`.Value)) (r ∈ Array(`go/reflect`.Value)) where `go/reflect`.kind(self) == 19 && `go/reflect`.exported(self) ensure in' == in && in' ↦ _ && r ↦ _ { 

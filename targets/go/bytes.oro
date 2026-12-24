@@ -58,15 +58,15 @@ module go/bytes {
     // capacity its length, read during the call.
     pub set Yield = fn(v ∈ Array(0..255)) (more ∈ Bool) ordered
 
-    pub fn Lines(s ∈ Array(0..255), yield ∈ Yield) (Any) ensure yield' ↦ _ && s' == s { host stmt "bytes.Lines(${s})(${yield})" import "bytes" }
-    pub fn SplitSeq(s ∈ Array(0..255), sep ∈ Array(0..255), yield ∈ Yield) (Any) ensure yield' ↦ _ && s' == s && sep' == sep {
+    pub fn Lines(s ∈ Array(0..255), yield ∈ Yield) () ensure yield' ↦ _ && s' == s { host stmt "bytes.Lines(${s})(${yield})" import "bytes" }
+    pub fn SplitSeq(s ∈ Array(0..255), sep ∈ Array(0..255), yield ∈ Yield) () ensure yield' ↦ _ && s' == s && sep' == sep {
         host stmt "bytes.SplitSeq(${s}, ${sep})(${yield})" import "bytes"
     }
-    pub fn SplitAfterSeq(s ∈ Array(0..255), sep ∈ Array(0..255), yield ∈ Yield) (Any) ensure yield' ↦ _ && s' == s && sep' == sep {
+    pub fn SplitAfterSeq(s ∈ Array(0..255), sep ∈ Array(0..255), yield ∈ Yield) () ensure yield' ↦ _ && s' == s && sep' == sep {
         host stmt "bytes.SplitAfterSeq(${s}, ${sep})(${yield})" import "bytes"
     }
-    pub fn FieldsSeq(s ∈ Array(0..255), yield ∈ Yield) (Any) ensure yield' ↦ _ && s' == s { host stmt "bytes.FieldsSeq(${s})(${yield})" import "bytes" }
-    pub fn FieldsFuncSeq(s ∈ Array(0..255), f ∈ RunePred, yield ∈ Yield) (Any) ensure f' ↦ _ && yield' ↦ _ && s' == s {
+    pub fn FieldsSeq(s ∈ Array(0..255), yield ∈ Yield) () ensure yield' ↦ _ && s' == s { host stmt "bytes.FieldsSeq(${s})(${yield})" import "bytes" }
+    pub fn FieldsFuncSeq(s ∈ Array(0..255), f ∈ RunePred, yield ∈ Yield) () ensure f' ↦ _ && yield' ↦ _ && s' == s {
         host stmt "bytes.FieldsFuncSeq(${s}, ${f})(${yield})" import "bytes"
     }
 

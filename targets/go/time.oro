@@ -154,7 +154,7 @@ module go/time {
         pub fn Stop(self ∈ Ticker) () ensure self' ↦ _ { host stmt "${self}.Stop()" }
         pub fn Reset(self ∈ Ticker, d ∈ 1..2^63-1) () ensure self' ↦ _ { host stmt "${self}.Reset(time.Duration(${d}))" import "time" }
     }
-    pub fn Sleep(d ∈ -2^63..2^63-1) (-2^63..2^63-1) { host stmt "time.Sleep(time.Duration(${d}))" import "time" }
+    pub fn Sleep(d ∈ -2^63..2^63-1) () { host stmt "time.Sleep(time.Duration(${d}))" import "time" }
 
     // ------------------------------------------------------- instants by number
     pub fn Unix(sec ∈ -2^63..2^63-1, nsec ∈ -2^63..2^63-1) (Time) pure {

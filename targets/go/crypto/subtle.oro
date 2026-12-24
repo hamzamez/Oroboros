@@ -17,7 +17,7 @@
 //   narrowing of n <= |dst|.
 module go/crypto/subtle {
     // f once, during the call, with the processor's data-independent timing on where it has one: one call, one order
-    pub fn WithDataIndependentTiming(f ∈ fn() () calls 1) (Any) ensure f' ↦ _ { host stmt "subtle.WithDataIndependentTiming(${f})" import "crypto/subtle" }
+    pub fn WithDataIndependentTiming(f ∈ fn() () calls 1) () ensure f' ↦ _ { host stmt "subtle.WithDataIndependentTiming(${f})" import "crypto/subtle" }
     pub fn ConstantTimeCompare(x ∈ Array(0..255), y ∈ Array(0..255)) (0..1) pure {
         host expr "subtle.ConstantTimeCompare(${x}, ${y})" import "crypto/subtle"
     }
@@ -34,7 +34,7 @@ module go/crypto/subtle {
             where 0 <= x && x <= 2147483647 && 0 <= y && y <= 2147483647 {
         host expr "subtle.ConstantTimeLessOrEq(${x}, ${y})" import "crypto/subtle"
     }
-    pub fn ConstantTimeCopy(v ∈ Word, x ∈ Array(0..255) inout, y ∈ Array(0..255)) (Word)
+    pub fn ConstantTimeCopy(v ∈ Word, x ∈ Array(0..255) inout, y ∈ Array(0..255)) ()
             where 0 <= v && v <= 1 && len(x) == len(y) ensure len(x') == len(x) && y' == y {
         host stmt "subtle.ConstantTimeCopy(${v}, ${x}, ${y})" import "crypto/subtle"
     }

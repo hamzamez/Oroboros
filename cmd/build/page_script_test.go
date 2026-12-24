@@ -32,7 +32,7 @@ var scriptClaims = []struct{ what, oro, want string }{
 	{"String.slice counts from the end, substring from 0", `say(String.slice("abc", -2, 9) ++ " " ++ String.substring("abc", -2, 2))`, "bc ab"},
 	{"String.indexOf is an integer from -1", `say(decimal(String.indexOf("abc", "c")) ++ decimal(String.indexOf("abc", "d")))`, "2-1"},
 	{"String.split is a table", `t = String.split("a,,b", ","); say(decimal(len(t)) ++ list(t))`, "3 a  b"},
-	{"String.fields makes a new array", `a = String.fields(" a  b "); b = String.fields(" a  b "); ignore(Array.push(a, "c")); say(Array.join(a, "-") ++ " " ++ Array.join(b, "-"))`, "a-b-c a-b"},
+	{"String.fields makes a new array", `var a := String.fields(" a  b "); b = String.fields(" a  b "); if len(a) > 1 { a[1] := "c"; say(a[0] ++ "-" ++ a[1] ++ " " ++ Array.join(b, "-")) } else { () }`, "a-c a-b"},
 	{"String.repeat and padStart", `say(String.repeat("ab", 2) ++ String.repeat("ab", 0) ++ String.padStart("7", 3, "0") ++ String.padStart("7", -3, "0"))`, "abab0077"},
 	{"String.fromCharCode", `say(String.fromCharCode(233))`, "\u00e9"},
 	{"String.replace reads its marks, once", `say(String.replace("aXbX", "X", "[$&]") ++ String.replaceAll("aXbX", "X", "$$"))`, "a[X]bXa$b$"},

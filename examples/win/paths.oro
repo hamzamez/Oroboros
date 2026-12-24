@@ -25,18 +25,23 @@ fn stem(p ∈ String) (String) { var b := filled(p); b[room - 1] := 0; ignore(sh
 fn after(p ∈ String, q ∈ String) (String) {
     a = str.utf8(p)
     n = len(str.utf8(q))
-    if n > len(a) { "" } else { if utf8_valid(a[n:len(a)]) { str.text(a[n:len(a)]) } else { "?" } }
+    m = len(a) - n
+    if m <= 0 { "" } else {
+        t = array { a[n + k] : k ∈ 0..m-1 }
+        if utf8_valid(t) { str.text(t) } else { "?" }
+    }
 }
 
+// b begins as p and not as zeros: a loop over a buffer of zeros that only the host writes is run on the zeros (a fault of the compiler's, gauntlet/results/windows-gui-2026-12-24.md)
 fn direct(p ∈ String) (Option(String)) where nulfree(p) {
-    var b := array { 0 : _ ∈ 0..room-1 }
+    var b := filled(p)
     if shlwapi.PathCanonicalizeA(b, p) == 0 { 'none } else { 'some(text(b)) }
 }
 
 fn told(base ∈ String, p ∈ String) {
     n = name(p)
     s = stem(n)
-    var b := array { 0 : _ ∈ 0..room-1 }
+    var b := filled(p)
     ok = if nulfree(base) && nulfree(p) { shlwapi.PathRelativePathToA(b, base, winnt.FILE_ATTRIBUTE_DIRECTORY, p, winnt.FILE_ATTRIBUTE_NORMAL) } else { 0 }
     ignore(print.print_str(p ++ " | " ++ folder(p) ++ " | " ++ s ++ " | " ++ after(n, s) ++ " | " ++ (if ok == 0 { "no way" } else { text(b) })))
 }

@@ -6,8 +6,8 @@
 //   called after this one has ended: at the time asked or later, once, but setInterval's, and by
 //   queueMicrotask before anything else runs. What was given is taken back by its number.
 // WHAT THROWS is a URL that is none, where the page is sent or a window is opened, and one of
-// another origin, given to the history. Not said: a value that cannot be copied, a function or
-// an element, given to postMessage, structuredClone or pushState, which is a wrong program's.
+// another origin, given to the history, and a value that cannot be copied, a function or an
+// element, given to postMessage, structuredClone or pushState. Each answers a Result.
 // - A page served over plain http, but from the machine itself, is no secure context, and what a browser
 //   keeps for one is not there: Navigator.clipboard, mediaDevices, serviceWorker and their kin are
 //   'none, and a call, share or new VideoDecoder, throws. window.isSecureContext() says which it is.
@@ -31,9 +31,10 @@ module browser/BeforeUnloadEvent {
 }
 
 module browser/BroadcastChannel {
+    use result
     pub fn new(name ∈ js.DOMString) (browser.BroadcastChannel) { host expr "new BroadcastChannel(${name})" }
     pub fn name(self ∈ browser.BroadcastChannel) (js.DOMString) { host expr "${self}.name" }
-    pub fn postMessage(self ∈ browser.BroadcastChannel, message ∈ browser.Value) () { host stmt "${self}.postMessage(${message})" }
+    pub fn postMessage(self ∈ browser.BroadcastChannel, message ∈ browser.Value) (result.Result((), js.Error)) throws { host stmt "${self}.postMessage(${message})" }
     pub fn close(self ∈ browser.BroadcastChannel) () { host stmt "${self}.close()" }
     pub fn set_onmessage(self ∈ browser.BroadcastChannel, value ∈ fn(ev ∈ browser.MessageEvent) () ordered) () { host stmt "${self}.onmessage = ${value}" }
     pub fn set_onmessage_null(self ∈ browser.BroadcastChannel) () { host stmt "${self}.onmessage = null" }
@@ -86,13 +87,14 @@ module browser/CommandEventInit {
 }
 
 module browser/CustomElementRegistry {
+    use result
     pub fn new() (browser.CustomElementRegistry) { host expr "new CustomElementRegistry()" }
-    pub fn define(self ∈ browser.CustomElementRegistry, name ∈ js.DOMString, constructor ∈ browser.CustomElementConstructor, options ∈ browser.ElementDefinitionOptions optional) () { host stmt "${self}.define(${name}, ${constructor}, ${options})" }
+    pub fn define(self ∈ browser.CustomElementRegistry, name ∈ js.DOMString, constructor ∈ browser.CustomElementConstructor, options ∈ browser.ElementDefinitionOptions optional) (result.Result((), js.Error)) throws { host stmt "${self}.define(${name}, ${constructor}, ${options})" }
     pub fn get(self ∈ browser.CustomElementRegistry, name ∈ js.DOMString) (browser.Value) { host expr "${self}.get(${name})" }
     pub fn getName(self ∈ browser.CustomElementRegistry, constructor ∈ browser.CustomElementConstructor) (Option(js.DOMString)) { host expr "${self}.getName(${constructor})" }
     pub fn whenDefined(self ∈ browser.CustomElementRegistry, name ∈ js.DOMString) (browser.Promise(browser.Value)) { host expr "${self}.whenDefined(${name})" }
     pub fn upgrade(self ∈ browser.CustomElementRegistry, root ∈ browser.Node) () { host stmt "${self}.upgrade(${root})" }
-    pub fn initialize(self ∈ browser.CustomElementRegistry, root ∈ browser.Node) () { host stmt "${self}.initialize(${root})" }
+    pub fn initialize(self ∈ browser.CustomElementRegistry, root ∈ browser.Node) (result.Result((), js.Error)) throws { host stmt "${self}.initialize(${root})" }
 }
 
 module browser/CustomStateSet {
@@ -149,8 +151,9 @@ module browser/DataTransferItem {
 }
 
 module browser/DataTransferItemList {
+    use result
     pub fn length(self ∈ browser.DataTransferItemList) (0..2^32-1) { host expr "${self}.length" }
-    pub fn add2(self ∈ browser.DataTransferItemList, data ∈ js.DOMString, type ∈ js.DOMString) (Option(browser.DataTransferItem)) { host expr "${self}.add(${data}, ${type})" }
+    pub fn add2(self ∈ browser.DataTransferItemList, data ∈ js.DOMString, type ∈ js.DOMString) (result.Result(Option(browser.DataTransferItem), js.Error)) throws { host expr "${self}.add(${data}, ${type})" }
     pub fn add(self ∈ browser.DataTransferItemList, data ∈ browser.File) (Option(browser.DataTransferItem)) { host expr "${self}.add(${data})" }
     pub fn remove(self ∈ browser.DataTransferItemList, index ∈ 0..2^32-1) () { host stmt "${self}.remove(${index})" }
     pub fn clear(self ∈ browser.DataTransferItemList) () { host stmt "${self}.clear()" }
@@ -187,18 +190,19 @@ module browser/ElementDefinitionOptions {
 }
 
 module browser/ElementInternals {
+    use result
     pub fn shadowRoot(self ∈ browser.ElementInternals) (Option(browser.ShadowRoot)) { host expr "${self}.shadowRoot" }
-    pub fn setFormValue(self ∈ browser.ElementInternals, value ∈ Option(browser.File), state ∈ Option(browser.File) optional) () { host stmt "${self}.setFormValue(${value}, ${state})" }
-    pub fn setFormValue_String(self ∈ browser.ElementInternals, value ∈ js.DOMString, state ∈ Option(browser.File) optional) () { host stmt "${self}.setFormValue(${value}, ${state})" }
-    pub fn setFormValue_FormData(self ∈ browser.ElementInternals, value ∈ browser.FormData, state ∈ Option(browser.File) optional) () { host stmt "${self}.setFormValue(${value}, ${state})" }
-    pub fn form(self ∈ browser.ElementInternals) (Option(browser.HTMLFormElement)) { host expr "${self}.form" }
-    pub fn setValidity(self ∈ browser.ElementInternals, flags ∈ browser.ValidityStateFlags optional, message ∈ js.DOMString optional, anchor ∈ browser.HTMLElement optional) () { host stmt "${self}.setValidity(${flags}, ${message}, ${anchor})" }
-    pub fn willValidate(self ∈ browser.ElementInternals) (Bool) { host expr "${self}.willValidate" }
-    pub fn validity(self ∈ browser.ElementInternals) (browser.ValidityState) { host expr "${self}.validity" }
-    pub fn validationMessage(self ∈ browser.ElementInternals) (js.DOMString) { host expr "${self}.validationMessage" }
-    pub fn checkValidity(self ∈ browser.ElementInternals) (Bool) { host expr "${self}.checkValidity()" }
-    pub fn reportValidity(self ∈ browser.ElementInternals) (Bool) { host expr "${self}.reportValidity()" }
-    pub fn labels(self ∈ browser.ElementInternals) (browser.NodeList) { host expr "${self}.labels" }
+    pub fn setFormValue(self ∈ browser.ElementInternals, value ∈ Option(browser.File), state ∈ Option(browser.File) optional) (result.Result((), js.Error)) throws { host stmt "${self}.setFormValue(${value}, ${state})" }
+    pub fn setFormValue_String(self ∈ browser.ElementInternals, value ∈ js.DOMString, state ∈ Option(browser.File) optional) (result.Result((), js.Error)) throws { host stmt "${self}.setFormValue(${value}, ${state})" }
+    pub fn setFormValue_FormData(self ∈ browser.ElementInternals, value ∈ browser.FormData, state ∈ Option(browser.File) optional) (result.Result((), js.Error)) throws { host stmt "${self}.setFormValue(${value}, ${state})" }
+    pub fn form(self ∈ browser.ElementInternals) (result.Result(Option(browser.HTMLFormElement), js.Error)) throws { host expr "${self}.form" }
+    pub fn setValidity(self ∈ browser.ElementInternals, flags ∈ browser.ValidityStateFlags optional, message ∈ js.DOMString optional, anchor ∈ browser.HTMLElement optional) (result.Result((), js.Error)) throws { host stmt "${self}.setValidity(${flags}, ${message}, ${anchor})" }
+    pub fn willValidate(self ∈ browser.ElementInternals) (result.Result(Bool, js.Error)) throws { host expr "${self}.willValidate" }
+    pub fn validity(self ∈ browser.ElementInternals) (result.Result(browser.ValidityState, js.Error)) throws { host expr "${self}.validity" }
+    pub fn validationMessage(self ∈ browser.ElementInternals) (result.Result(js.DOMString, js.Error)) throws { host expr "${self}.validationMessage" }
+    pub fn checkValidity(self ∈ browser.ElementInternals) (result.Result(Bool, js.Error)) throws { host expr "${self}.checkValidity()" }
+    pub fn reportValidity(self ∈ browser.ElementInternals) (result.Result(Bool, js.Error)) throws { host expr "${self}.reportValidity()" }
+    pub fn labels(self ∈ browser.ElementInternals) (result.Result(browser.NodeList, js.Error)) throws { host expr "${self}.labels" }
     pub fn states(self ∈ browser.ElementInternals) (browser.CustomStateSet) { host expr "${self}.states" }
     pub fn role(self ∈ browser.ElementInternals) (Option(js.DOMString)) { host expr "${self}.role" }
     pub fn set_role(self ∈ browser.ElementInternals, value ∈ Option(js.DOMString)) () { host stmt "${self}.role = ${value}" }
@@ -338,7 +342,8 @@ module browser/ErrorEventInit {
 }
 
 module browser/EventSource {
-    pub fn new(url ∈ js.DOMString, eventSourceInitDict ∈ browser.EventSourceInit optional) (browser.EventSource) { host expr "new EventSource(${url}, ${eventSourceInitDict})" }
+    use result
+    pub fn new(url ∈ js.DOMString, eventSourceInitDict ∈ browser.EventSourceInit optional) (result.Result(browser.EventSource, js.Error)) throws { host expr "new EventSource(${url}, ${eventSourceInitDict})" }
     pub fn url(self ∈ browser.EventSource) (String) { host expr "${self}.url" }
     pub fn withCredentials(self ∈ browser.EventSource) (Bool) { host expr "${self}.withCredentials" }
     pub fn CONNECTING() (0..0) pure { host expr "EventSource.CONNECTING" }
@@ -407,10 +412,13 @@ module browser/HTMLFormControlsCollection {
 }
 
 module browser/HTMLOptionsCollection {
+    use result
     pub fn length(self ∈ browser.HTMLOptionsCollection) (0..2^32-1) { host expr "${self}.length" }
     pub fn set_length(self ∈ browser.HTMLOptionsCollection, value ∈ 0..2^32-1) () { host stmt "${self}.length = ${value}" }
-    pub fn add(self ∈ browser.HTMLOptionsCollection, element ∈ browser.HTMLOptionElement, before ∈ Option(browser.HTMLElement) optional) () { host stmt "${self}.add(${element}, ${before})" }
-    pub fn add_HTMLOptGroupElement(self ∈ browser.HTMLOptionsCollection, element ∈ browser.HTMLOptGroupElement, before ∈ Option(browser.HTMLElement) optional) () { host stmt "${self}.add(${element}, ${before})" }
+    pub fn add(self ∈ browser.HTMLOptionsCollection, element ∈ browser.HTMLOptionElement) () { host stmt "${self}.add(${element})" }
+    pub fn add2(self ∈ browser.HTMLOptionsCollection, element ∈ browser.HTMLOptionElement, before ∈ Option(browser.HTMLElement)) (result.Result((), js.Error)) throws { host stmt "${self}.add(${element}, ${before})" }
+    pub fn add_HTMLOptGroupElement(self ∈ browser.HTMLOptionsCollection, element ∈ browser.HTMLOptGroupElement) () { host stmt "${self}.add(${element})" }
+    pub fn add2_HTMLOptGroupElement(self ∈ browser.HTMLOptionsCollection, element ∈ browser.HTMLOptGroupElement, before ∈ Option(browser.HTMLElement)) (result.Result((), js.Error)) throws { host stmt "${self}.add(${element}, ${before})" }
     pub fn add_Int(self ∈ browser.HTMLOptionsCollection, element ∈ browser.HTMLOptionElement, before ∈ -2^31..2^31-1) () { host stmt "${self}.add(${element}, ${before})" }
     pub fn remove(self ∈ browser.HTMLOptionsCollection, index ∈ -2^31..2^31-1) () { host stmt "${self}.remove(${index})" }
     pub fn selectedIndex(self ∈ browser.HTMLOptionsCollection) (-2^31..2^31-1) { host expr "${self}.selectedIndex" }
@@ -441,9 +449,9 @@ module browser/History {
     pub fn go(self ∈ browser.History, delta ∈ -2^31..2^31-1 optional) () { host stmt "${self}.go(${delta})" }
     pub fn back(self ∈ browser.History) () { host stmt "${self}.back()" }
     pub fn forward(self ∈ browser.History) () { host stmt "${self}.forward()" }
-    pub fn pushState(self ∈ browser.History, data ∈ browser.Value, unused ∈ js.DOMString) () { host stmt "${self}.pushState(${data}, ${unused})" }
+    pub fn pushState(self ∈ browser.History, data ∈ browser.Value, unused ∈ js.DOMString) (result.Result((), js.Error)) throws { host stmt "${self}.pushState(${data}, ${unused})" }
     pub fn pushState3(self ∈ browser.History, data ∈ browser.Value, unused ∈ js.DOMString, url ∈ Option(js.DOMString)) (result.Result((), js.Error)) throws { host stmt "${self}.pushState(${data}, ${unused}, ${url})" }
-    pub fn replaceState(self ∈ browser.History, data ∈ browser.Value, unused ∈ js.DOMString) () { host stmt "${self}.replaceState(${data}, ${unused})" }
+    pub fn replaceState(self ∈ browser.History, data ∈ browser.Value, unused ∈ js.DOMString) (result.Result((), js.Error)) throws { host stmt "${self}.replaceState(${data}, ${unused})" }
     pub fn replaceState3(self ∈ browser.History, data ∈ browser.Value, unused ∈ js.DOMString, url ∈ Option(js.DOMString)) (result.Result((), js.Error)) throws { host stmt "${self}.replaceState(${data}, ${unused}, ${url})" }
 }
 
@@ -473,11 +481,11 @@ module browser/Location {
     pub fn set_href(self ∈ browser.Location, value ∈ js.DOMString) (result.Result((), js.Error)) throws { host stmt "${self}.href = ${value}" }
     pub fn origin(self ∈ browser.Location) (String) { host expr "${self}.origin" }
     pub fn protocol(self ∈ browser.Location) (String) { host expr "${self}.protocol" }
-    pub fn set_protocol(self ∈ browser.Location, value ∈ js.DOMString) () { host stmt "${self}.protocol = ${value}" }
+    pub fn set_protocol(self ∈ browser.Location, value ∈ js.DOMString) (result.Result((), js.Error)) throws { host stmt "${self}.protocol = ${value}" }
     pub fn host(self ∈ browser.Location) (String) { host expr "${self}.host" }
-    pub fn set_host(self ∈ browser.Location, value ∈ js.DOMString) () { host stmt "${self}.host = ${value}" }
+    pub fn set_host(self ∈ browser.Location, value ∈ js.DOMString) (result.Result((), js.Error)) throws { host stmt "${self}.host = ${value}" }
     pub fn hostname(self ∈ browser.Location) (String) { host expr "${self}.hostname" }
-    pub fn set_hostname(self ∈ browser.Location, value ∈ js.DOMString) () { host stmt "${self}.hostname = ${value}" }
+    pub fn set_hostname(self ∈ browser.Location, value ∈ js.DOMString) (result.Result((), js.Error)) throws { host stmt "${self}.hostname = ${value}" }
     pub fn port(self ∈ browser.Location) (String) { host expr "${self}.port" }
     pub fn set_port(self ∈ browser.Location, value ∈ js.DOMString) () { host stmt "${self}.port = ${value}" }
     pub fn pathname(self ∈ browser.Location) (String) { host expr "${self}.pathname" }
@@ -537,8 +545,9 @@ module browser/MessageEventInit {
 }
 
 module browser/MessagePort {
-    pub fn postMessage(self ∈ browser.MessagePort, message ∈ browser.Value, transfer ∈ Array(browser.Value) optional) () ensure transfer' == transfer && transfer' ↦ _ { host stmt "${self}.postMessage(${message}, ${transfer})" }
-    pub fn postMessage_StructuredSerializeOptions(self ∈ browser.MessagePort, message ∈ browser.Value, options ∈ browser.StructuredSerializeOptions) () { host stmt "${self}.postMessage(${message}, ${options})" }
+    use result
+    pub fn postMessage(self ∈ browser.MessagePort, message ∈ browser.Value, transfer ∈ Array(browser.Value) optional) (result.Result((), js.Error)) throws ensure transfer' == transfer && transfer' ↦ _ { host stmt "${self}.postMessage(${message}, ${transfer})" }
+    pub fn postMessage_StructuredSerializeOptions(self ∈ browser.MessagePort, message ∈ browser.Value, options ∈ browser.StructuredSerializeOptions) (result.Result((), js.Error)) throws { host stmt "${self}.postMessage(${message}, ${options})" }
     pub fn start(self ∈ browser.MessagePort) () { host stmt "${self}.start()" }
     pub fn close(self ∈ browser.MessagePort) () { host stmt "${self}.close()" }
     pub fn set_onmessage(self ∈ browser.MessagePort, value ∈ fn(ev ∈ browser.MessageEvent) () ordered) () { host stmt "${self}.onmessage = ${value}" }
@@ -561,6 +570,7 @@ module browser/MimeTypeArray {
 }
 
 module browser/NavigateEvent {
+    use result
     pub fn new(type ∈ js.DOMString, eventInitDict ∈ browser.NavigateEventInit) (browser.NavigateEvent) { host expr "new NavigateEvent(${type}, ${eventInitDict})" }
     pub fn navigationType(self ∈ browser.NavigateEvent) (browser.NavigationType) { host expr "${self}.navigationType" }
     pub fn destination(self ∈ browser.NavigateEvent) (browser.NavigationDestination) { host expr "${self}.destination" }
@@ -573,8 +583,8 @@ module browser/NavigateEvent {
     pub fn info(self ∈ browser.NavigateEvent) (browser.Value) { host expr "${self}.info" }
     pub fn hasUAVisualTransition(self ∈ browser.NavigateEvent) (Bool) { host expr "${self}.hasUAVisualTransition" }
     pub fn sourceElement(self ∈ browser.NavigateEvent) (Option(browser.Element)) { host expr "${self}.sourceElement" }
-    pub fn intercept(self ∈ browser.NavigateEvent, options ∈ browser.NavigationInterceptOptions optional) () { host stmt "${self}.intercept(${options})" }
-    pub fn scroll(self ∈ browser.NavigateEvent) () { host stmt "${self}.scroll()" }
+    pub fn intercept(self ∈ browser.NavigateEvent, options ∈ browser.NavigationInterceptOptions optional) (result.Result((), js.Error)) throws { host stmt "${self}.intercept(${options})" }
+    pub fn scroll(self ∈ browser.NavigateEvent) (result.Result((), js.Error)) throws { host stmt "${self}.scroll()" }
 }
 
 module browser/NavigateEventInit {
@@ -605,9 +615,10 @@ module browser/NavigateEventInit {
 }
 
 module browser/Navigation {
+    use result
     pub fn entries(self ∈ browser.Navigation) (r ∈ Array(browser.NavigationHistoryEntry)) ensure r ↦ _ { host expr "${self}.entries()" }
     pub fn currentEntry(self ∈ browser.Navigation) (Option(browser.NavigationHistoryEntry)) { host expr "${self}.currentEntry" }
-    pub fn updateCurrentEntry(self ∈ browser.Navigation, options ∈ browser.NavigationUpdateCurrentEntryOptions) () { host stmt "${self}.updateCurrentEntry(${options})" }
+    pub fn updateCurrentEntry(self ∈ browser.Navigation, options ∈ browser.NavigationUpdateCurrentEntryOptions) (result.Result((), js.Error)) throws { host stmt "${self}.updateCurrentEntry(${options})" }
     pub fn transition(self ∈ browser.Navigation) (Option(browser.NavigationTransition)) { host expr "${self}.transition" }
     pub fn activation(self ∈ browser.Navigation) (Option(browser.NavigationActivation)) { host expr "${self}.activation" }
     pub fn canGoBack(self ∈ browser.Navigation) (Bool) { host expr "${self}.canGoBack" }
@@ -709,8 +720,9 @@ module browser/NavigationOptions {
 }
 
 module browser/NavigationPrecommitController {
-    pub fn redirect(self ∈ browser.NavigationPrecommitController, url ∈ js.DOMString, options ∈ browser.NavigationNavigateOptions optional) () { host stmt "${self}.redirect(${url}, ${options})" }
-    pub fn addHandler(self ∈ browser.NavigationPrecommitController, handler ∈ browser.NavigationInterceptHandler) () { host stmt "${self}.addHandler(${handler})" }
+    use result
+    pub fn redirect(self ∈ browser.NavigationPrecommitController, url ∈ js.DOMString, options ∈ browser.NavigationNavigateOptions optional) (result.Result((), js.Error)) throws { host stmt "${self}.redirect(${url}, ${options})" }
+    pub fn addHandler(self ∈ browser.NavigationPrecommitController, handler ∈ browser.NavigationInterceptHandler) (result.Result((), js.Error)) throws { host stmt "${self}.addHandler(${handler})" }
 }
 
 module browser/NavigationReloadOptions {
@@ -777,7 +789,7 @@ module browser/Navigator {
     pub fn maxTouchPoints(self ∈ browser.Navigator) (-2^31..2^31-1) { host expr "${self}.maxTouchPoints" }
     pub fn wakeLock(self ∈ browser.Navigator) (Option(browser.WakeLock)) { host expr "(${self}.wakeLock ?? null)" }
     pub fn serial(self ∈ browser.Navigator) (Option(browser.Serial)) { host expr "(${self}.serial ?? null)" }
-    pub fn serviceWorker(self ∈ browser.Navigator) (Option(browser.ServiceWorkerContainer)) { host expr "(${self}.serviceWorker ?? null)" }
+    pub fn serviceWorker(self ∈ browser.Navigator) (result.Result(Option(browser.ServiceWorkerContainer), js.Error)) throws { host expr "(${self}.serviceWorker ?? null)" }
     pub fn vibrate(self ∈ browser.Navigator, pattern ∈ 0..2^32-1) (Bool) { host expr "${self}.vibrate(${pattern})" }
     pub fn vibrate_Ints(self ∈ browser.Navigator, pattern ∈ Array(0..2^32-1)) (Bool) ensure pattern' == pattern && pattern' ↦ _ { host expr "${self}.vibrate(${pattern})" }
     pub fn share(self ∈ browser.Navigator, data ∈ browser.ShareData optional) (result.Result(browser.Promise(browser.Value), js.Error)) throws { host expr "${self}.share(${data})" }
@@ -819,8 +831,9 @@ module browser/OffscreenRenderingContextId {
 }
 
 module browser/Origin {
+    use result
     pub fn new() (browser.Origin) { host expr "new Origin()" }
-    pub fn from(value ∈ browser.Value) (browser.Origin) { host expr "Origin.from(${value})" }
+    pub fn from(value ∈ browser.Value) (result.Result(browser.Origin, js.Error)) throws { host expr "Origin.from(${value})" }
     pub fn opaque(self ∈ browser.Origin) (Bool) { host expr "${self}.opaque" }
     pub fn isSameOrigin(self ∈ browser.Origin, other ∈ browser.Origin) (Bool) { host expr "${self}.isSameOrigin(${other})" }
     pub fn isSameSite(self ∈ browser.Origin, other ∈ browser.Origin) (Bool) { host expr "${self}.isSameSite(${other})" }
@@ -946,7 +959,9 @@ module browser/ResizeQuality {
 }
 
 module browser/Sanitizer {
-    pub fn new(configuration ∈ browser.SanitizerConfig optional) (browser.Sanitizer) { host expr "new Sanitizer(${configuration})" }
+    use result
+    pub fn new() (browser.Sanitizer) { host expr "new Sanitizer()" }
+    pub fn new1(configuration ∈ browser.SanitizerConfig) (result.Result(browser.Sanitizer, js.Error)) throws { host expr "new Sanitizer(${configuration})" }
     pub fn new_SanitizerPresets(configuration ∈ browser.SanitizerPresets) (browser.Sanitizer) { host expr "new Sanitizer(${configuration})" }
     pub fn get(self ∈ browser.Sanitizer) (browser.SanitizerConfig) { host expr "${self}.get()" }
     pub fn allowElement(self ∈ browser.Sanitizer, element ∈ js.DOMString) (Bool) { host expr "${self}.allowElement(${element})" }
@@ -1137,6 +1152,7 @@ module browser/SubmitEventInit {
 // is not read, and its `cues` are none. "cuechange" says that activeCues are others. What a list has at
 // i is not declared: `js.at(cues, i)`, asked by `browser.as` whether it is a VTTCue.
 module browser/TextTrack {
+    use result
     pub fn kind(self ∈ browser.TextTrack) (browser.TextTrackKind) { host expr "${self}.kind" }
     pub fn label(self ∈ browser.TextTrack) (js.DOMString) { host expr "${self}.label" }
     pub fn language(self ∈ browser.TextTrack) (js.DOMString) { host expr "${self}.language" }
@@ -1147,7 +1163,7 @@ module browser/TextTrack {
     pub fn cues(self ∈ browser.TextTrack) (Option(browser.TextTrackCueList)) { host expr "${self}.cues" }
     pub fn activeCues(self ∈ browser.TextTrack) (Option(browser.TextTrackCueList)) { host expr "${self}.activeCues" }
     pub fn addCue(self ∈ browser.TextTrack, cue ∈ browser.TextTrackCue) () { host stmt "${self}.addCue(${cue})" }
-    pub fn removeCue(self ∈ browser.TextTrack, cue ∈ browser.TextTrackCue) () { host stmt "${self}.removeCue(${cue})" }
+    pub fn removeCue(self ∈ browser.TextTrack, cue ∈ browser.TextTrackCue) (result.Result((), js.Error)) throws { host stmt "${self}.removeCue(${cue})" }
     pub fn set_oncuechange(self ∈ browser.TextTrack, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.oncuechange = ${value}" }
     pub fn set_oncuechange_null(self ∈ browser.TextTrack) () { host stmt "${self}.oncuechange = null" }
 }
@@ -1159,7 +1175,7 @@ module browser/TextTrackCue {
     pub fn startTime(self ∈ browser.TextTrackCue) (F64) { host expr "${self}.startTime" }
     pub fn set_startTime(self ∈ browser.TextTrackCue, value ∈ F64) () { host stmt "${self}.startTime = ${value}" }
     pub fn endTime(self ∈ browser.TextTrackCue) (js.number) { host expr "${self}.endTime" }
-    pub fn set_endTime(self ∈ browser.TextTrackCue, value ∈ js.number) () { host stmt "${self}.endTime = ${value}" }
+    pub fn set_endTime(self ∈ browser.TextTrackCue, value ∈ js.number) () where 0 <= value { host stmt "${self}.endTime = ${value}" }
     pub fn pauseOnExit(self ∈ browser.TextTrackCue) (Bool) { host expr "${self}.pauseOnExit" }
     pub fn set_pauseOnExit(self ∈ browser.TextTrackCue, value ∈ Bool) () { host stmt "${self}.pauseOnExit = ${value}" }
     pub fn set_onenter(self ∈ browser.TextTrackCue, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onenter = ${value}" }
@@ -1360,8 +1376,8 @@ module browser/Window {
     pub fn confirm(self ∈ browser.Window, message ∈ js.DOMString optional) (Bool) { host expr "${self}.confirm(${message})" }
     pub fn prompt(self ∈ browser.Window, message ∈ js.DOMString optional, default ∈ js.DOMString optional) (Option(js.DOMString)) { host expr "${self}.prompt(${message}, ${default})" }
     pub fn print(self ∈ browser.Window) () { host stmt "${self}.print()" }
-    pub fn postMessage(self ∈ browser.Window, message ∈ browser.Value, targetOrigin ∈ js.DOMString optional, transfer ∈ Array(browser.Value) optional) () ensure transfer' == transfer && transfer' ↦ _ { host stmt "${self}.postMessage(${message}, ${targetOrigin}, ${transfer})" }
-    pub fn postMessage_WindowPostMessageOptions(self ∈ browser.Window, message ∈ browser.Value, options ∈ browser.WindowPostMessageOptions) () { host stmt "${self}.postMessage(${message}, ${options})" }
+    pub fn postMessage(self ∈ browser.Window, message ∈ browser.Value, targetOrigin ∈ js.DOMString optional, transfer ∈ Array(browser.Value) optional) (result.Result((), js.Error)) throws ensure transfer' == transfer && transfer' ↦ _ { host stmt "${self}.postMessage(${message}, ${targetOrigin}, ${transfer})" }
+    pub fn postMessage_WindowPostMessageOptions(self ∈ browser.Window, message ∈ browser.Value, options ∈ browser.WindowPostMessageOptions) (result.Result((), js.Error)) throws { host stmt "${self}.postMessage(${message}, ${options})" }
     pub fn captureEvents(self ∈ browser.Window) () { host stmt "${self}.captureEvents()" }
     pub fn releaseEvents(self ∈ browser.Window) () { host stmt "${self}.releaseEvents()" }
     pub fn external(self ∈ browser.Window) (browser.External) { host expr "${self}.external" }
@@ -1656,9 +1672,9 @@ module browser/Window {
     pub fn createImageBitmap5_VideoFrame(self ∈ browser.Window, image ∈ browser.VideoFrame, sx ∈ -2^31..2^31-1, sy ∈ -2^31..2^31-1, sw ∈ -2^31..2^31-1, sh ∈ -2^31..2^31-1, options ∈ browser.ImageBitmapOptions optional) (browser.Promise(browser.ImageBitmap)) { host expr "${self}.createImageBitmap(${image}, ${sx}, ${sy}, ${sw}, ${sh}, ${options})" }
     pub fn createImageBitmap5_Blob(self ∈ browser.Window, image ∈ browser.Blob, sx ∈ -2^31..2^31-1, sy ∈ -2^31..2^31-1, sw ∈ -2^31..2^31-1, sh ∈ -2^31..2^31-1, options ∈ browser.ImageBitmapOptions optional) (browser.Promise(browser.ImageBitmap)) { host expr "${self}.createImageBitmap(${image}, ${sx}, ${sy}, ${sw}, ${sh}, ${options})" }
     pub fn createImageBitmap5_ImageData(self ∈ browser.Window, image ∈ browser.ImageData, sx ∈ -2^31..2^31-1, sy ∈ -2^31..2^31-1, sw ∈ -2^31..2^31-1, sh ∈ -2^31..2^31-1, options ∈ browser.ImageBitmapOptions optional) (browser.Promise(browser.ImageBitmap)) { host expr "${self}.createImageBitmap(${image}, ${sx}, ${sy}, ${sw}, ${sh}, ${options})" }
-    pub fn structuredClone(self ∈ browser.Window, value ∈ browser.Value, options ∈ browser.StructuredSerializeOptions optional) (browser.Value) { host expr "${self}.structuredClone(${value}, ${options})" }
+    pub fn structuredClone(self ∈ browser.Window, value ∈ browser.Value, options ∈ browser.StructuredSerializeOptions optional) (result.Result(browser.Value, js.Error)) throws { host expr "${self}.structuredClone(${value}, ${options})" }
     pub fn scheduler(self ∈ browser.Window) (browser.Scheduler) { host expr "${self}.scheduler" }
-    pub fn caches(self ∈ browser.Window) (Option(browser.CacheStorage)) { host expr "(${self}.caches ?? null)" }
+    pub fn caches(self ∈ browser.Window) (result.Result(Option(browser.CacheStorage), js.Error)) throws { host expr "(${self}.caches ?? null)" }
     pub fn crypto(self ∈ browser.Window) (browser.Crypto) { host expr "${self}.crypto" }
     pub fn requestAnimationFrame(self ∈ browser.Window, callback ∈ browser.FrameRequestCallback) (0..2^32-1) { host expr "${self}.requestAnimationFrame(${callback})" }
     pub fn cancelAnimationFrame(self ∈ browser.Window, handle ∈ 0..2^32-1) () { host stmt "${self}.cancelAnimationFrame(${handle})" }
@@ -1677,8 +1693,8 @@ module browser/Worker {
     use result
     pub fn new(scriptURL ∈ js.DOMString, options ∈ browser.WorkerOptions optional) (result.Result(browser.Worker, js.Error)) throws { host expr "new Worker(${scriptURL}, ${options})" }
     pub fn terminate(self ∈ browser.Worker) () { host stmt "${self}.terminate()" }
-    pub fn postMessage(self ∈ browser.Worker, message ∈ browser.Value, transfer ∈ Array(browser.Value) optional) () ensure transfer' == transfer && transfer' ↦ _ { host stmt "${self}.postMessage(${message}, ${transfer})" }
-    pub fn postMessage_StructuredSerializeOptions(self ∈ browser.Worker, message ∈ browser.Value, options ∈ browser.StructuredSerializeOptions) () { host stmt "${self}.postMessage(${message}, ${options})" }
+    pub fn postMessage(self ∈ browser.Worker, message ∈ browser.Value, transfer ∈ Array(browser.Value) optional) (result.Result((), js.Error)) throws ensure transfer' == transfer && transfer' ↦ _ { host stmt "${self}.postMessage(${message}, ${transfer})" }
+    pub fn postMessage_StructuredSerializeOptions(self ∈ browser.Worker, message ∈ browser.Value, options ∈ browser.StructuredSerializeOptions) (result.Result((), js.Error)) throws { host stmt "${self}.postMessage(${message}, ${options})" }
     pub fn set_onerror(self ∈ browser.Worker, value ∈ fn(ev ∈ browser.ErrorEvent) () ordered) () { host stmt "${self}.onerror = ${value}" }
     pub fn set_onerror_null(self ∈ browser.Worker) () { host stmt "${self}.onerror = null" }
     pub fn set_onmessage(self ∈ browser.Worker, value ∈ fn(ev ∈ browser.MessageEvent) () ordered) () { host stmt "${self}.onmessage = ${value}" }

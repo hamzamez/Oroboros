@@ -71,8 +71,8 @@ module browser/window {
     pub fn confirm(message ∈ js.DOMString optional) (Bool) { host expr "window.confirm(${message})" }
     pub fn prompt(message ∈ js.DOMString optional, default ∈ js.DOMString optional) (Option(js.DOMString)) { host expr "window.prompt(${message}, ${default})" }
     pub fn print() () { host stmt "window.print()" }
-    pub fn postMessage(message ∈ browser.Value, targetOrigin ∈ js.DOMString optional, transfer ∈ Array(browser.Value) optional) () ensure transfer' == transfer && transfer' ↦ _ { host stmt "window.postMessage(${message}, ${targetOrigin}, ${transfer})" }
-    pub fn postMessage_WindowPostMessageOptions(message ∈ browser.Value, options ∈ browser.WindowPostMessageOptions) () { host stmt "window.postMessage(${message}, ${options})" }
+    pub fn postMessage(message ∈ browser.Value, targetOrigin ∈ js.DOMString optional, transfer ∈ Array(browser.Value) optional) (result.Result((), js.Error)) throws ensure transfer' == transfer && transfer' ↦ _ { host stmt "window.postMessage(${message}, ${targetOrigin}, ${transfer})" }
+    pub fn postMessage_WindowPostMessageOptions(message ∈ browser.Value, options ∈ browser.WindowPostMessageOptions) (result.Result((), js.Error)) throws { host stmt "window.postMessage(${message}, ${options})" }
     pub fn captureEvents() () { host stmt "window.captureEvents()" }
     pub fn releaseEvents() () { host stmt "window.releaseEvents()" }
     pub fn external() (browser.External) { host expr "window.external" }
@@ -367,9 +367,9 @@ module browser/window {
     pub fn createImageBitmap5_VideoFrame(image ∈ browser.VideoFrame, sx ∈ -2^31..2^31-1, sy ∈ -2^31..2^31-1, sw ∈ -2^31..2^31-1, sh ∈ -2^31..2^31-1, options ∈ browser.ImageBitmapOptions optional) (browser.Promise(browser.ImageBitmap)) { host expr "window.createImageBitmap(${image}, ${sx}, ${sy}, ${sw}, ${sh}, ${options})" }
     pub fn createImageBitmap5_Blob(image ∈ browser.Blob, sx ∈ -2^31..2^31-1, sy ∈ -2^31..2^31-1, sw ∈ -2^31..2^31-1, sh ∈ -2^31..2^31-1, options ∈ browser.ImageBitmapOptions optional) (browser.Promise(browser.ImageBitmap)) { host expr "window.createImageBitmap(${image}, ${sx}, ${sy}, ${sw}, ${sh}, ${options})" }
     pub fn createImageBitmap5_ImageData(image ∈ browser.ImageData, sx ∈ -2^31..2^31-1, sy ∈ -2^31..2^31-1, sw ∈ -2^31..2^31-1, sh ∈ -2^31..2^31-1, options ∈ browser.ImageBitmapOptions optional) (browser.Promise(browser.ImageBitmap)) { host expr "window.createImageBitmap(${image}, ${sx}, ${sy}, ${sw}, ${sh}, ${options})" }
-    pub fn structuredClone(value ∈ browser.Value, options ∈ browser.StructuredSerializeOptions optional) (browser.Value) { host expr "window.structuredClone(${value}, ${options})" }
+    pub fn structuredClone(value ∈ browser.Value, options ∈ browser.StructuredSerializeOptions optional) (result.Result(browser.Value, js.Error)) throws { host expr "window.structuredClone(${value}, ${options})" }
     pub fn scheduler() (browser.Scheduler) { host expr "window.scheduler" }
-    pub fn caches() (Option(browser.CacheStorage)) { host expr "(window.caches ?? null)" }
+    pub fn caches() (result.Result(Option(browser.CacheStorage), js.Error)) throws { host expr "(window.caches ?? null)" }
     pub fn crypto() (browser.Crypto) { host expr "window.crypto" }
     pub fn requestAnimationFrame(callback ∈ browser.FrameRequestCallback) (0..2^32-1) { host expr "window.requestAnimationFrame(${callback})" }
     pub fn cancelAnimationFrame(handle ∈ 0..2^32-1) () { host stmt "window.cancelAnimationFrame(${handle})" }

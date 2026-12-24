@@ -15,6 +15,7 @@ use browser/VideoEncoder
 use browser/VideoEncoderSupport
 use browser/VideoFrame
 use browser/document
+use js
 use result
 
 fn say(e ∈ browser.Element, s ∈ String) () { Node.set_textContent(e, s) }
@@ -22,7 +23,7 @@ fn say(e ∈ browser.Element, s ∈ String) () { Node.set_textContent(e, s) }
 fn add(n ∈ 0..2^50 inout, k ∈ 0..2^32) () { m = n; n := if m < 2^49 { m + k } else { m } }
 
 // the k-th of the frames, forty thousand millionths of a second after the last
-fn frame(c ∈ browser.HTMLCanvasElement, g ∈ browser.CanvasRenderingContext2D, k ∈ 0..24) (browser.VideoFrame) {
+fn frame(c ∈ browser.HTMLCanvasElement, g ∈ browser.CanvasRenderingContext2D, k ∈ 0..24) (result.Result(browser.VideoFrame, js.Error)) {
     CanvasRenderingContext2D.set_fillStyle(g, "white")
     CanvasRenderingContext2D.fillRect(g, 0, 0, 320, 240)
     CanvasRenderingContext2D.set_fillStyle(g, "teal")
@@ -30,10 +31,18 @@ fn frame(c ∈ browser.HTMLCanvasElement, g ∈ browser.CanvasRenderingContext2D
     VideoFrame.new_HTMLCanvasElement(c, record { timestamp : 40000 * k })
 }
 
-fn write(e ∈ browser.VideoEncoder, c ∈ browser.HTMLCanvasElement, g ∈ browser.CanvasRenderingContext2D) () {
+// all of them into the encoder, which takes none once it has failed
+fn write(e ∈ browser.VideoEncoder, c ∈ browser.HTMLCanvasElement, g ∈ browser.CanvasRenderingContext2D) (result.Result((), js.Error)) {
     loop k = 0 {
-        k >= 25 -> ()
-        else -> { f = frame(c, g, k); VideoEncoder.encode(e, f); VideoFrame.close(f); again(k + 1) }
+        k >= 25 -> result.'ok(())
+        else -> case frame(c, g, k) {
+            result.'err(x) -> result.'err(x)
+            result.'ok(f) -> {
+                taken = VideoEncoder.encode(e, f)
+                VideoFrame.close(f)
+                case taken { result.'err(x) -> result.'err(x); result.'ok(_) -> again(k + 1) }
+            }
+        }
     }
 }
 
@@ -49,9 +58,11 @@ fn measure(name ∈ String, codec ∈ String, n ∈ 0..2^50 inout, c ∈ browser
                         case VideoEncoder.new(record { output : fn(chunk, _) { add(n, EncodedVideoChunk.byteLength(chunk)) }, error : fn(_) { say(cell, "failed") } }) {
                             result.'err(_) -> say(cell, "not here")
                             result.'ok(e) -> {
-                                VideoEncoder.configure(e, how)
-                                write(e, c, g)
-                                `Promise.then`(browser.Value)(VideoEncoder.flush(e), fn(_) { say(cell, decimal(n)); VideoEncoder.close(e) })
+                                went = try result.'ok(_) = VideoEncoder.configure(e, how) { write(e, c, g) }
+                                case went {
+                                    result.'err(_) -> say(cell, "failed")
+                                    result.'ok(_) -> `Promise.then`(browser.Value)(VideoEncoder.flush(e), fn(_) { say(cell, decimal(n)); ignore(VideoEncoder.close(e)) })
+                                }
                             }
                         }
                     } else { say(cell, "not here") }

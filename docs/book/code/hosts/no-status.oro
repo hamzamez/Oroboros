@@ -1,11 +1,21 @@
-use io
+use browser
 use browser/Response
+use io
+use js
+use result
+
+fn tell(made ∈ result.Result(browser.Response, js.Error)) () {
+    case made {
+        result.'err(_) -> ignore(io.print_line("no response"))
+        result.'ok(r) -> {
+            ignore(io.print_int(Response.status(r)))
+            ignore(io.print_line(Response.statusText(r)))
+            ignore(io.print_line(if Response.ok(r) { "ok" } else { "not ok" }))
+        }
+    }
+}
 
 export fn main() {
-    r = Response.new_String("no such page", record { status : "404", statusText : "Not Found" })
-    ignore(io.print_int(Response.status(r)))
-    ignore(io.print_line(Response.statusText(r)))
-    ignore(io.print_line(if Response.ok(r) { "ok" } else { "not ok" }))
-    plain = Response.new_String("here it is")
-    ignore(io.print_int(Response.status(plain)))
+    tell(Response.new_String("no such page", record { status : "404", statusText : "Not Found" }))
+    tell(Response.new_String("here it is"))
 }

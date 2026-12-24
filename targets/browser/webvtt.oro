@@ -1,7 +1,7 @@
 // WEBVTT. A cue is an interval of a film's time and a text with marks, <i>, <v Anna>; getCueAsHTML is
 // the text without them, as a piece of a page. The file's reader is the browser's: a <track> fetches
 // and parses, and skips what is no cue. A cue's `line` and `position` are a number or "auto".
-// Not declared: a `position` or a `size` outside 0 to 100, which throws IndexSizeError.
+// A `position` and a `size` are asked to be of 0 to 100 by a `where`.
 module browser/AlignSetting {
     pub fn start() (browser.AlignSetting) pure { host expr "\"start\"" }
     pub fn center() (browser.AlignSetting) pure { host expr "\"center\"" }
@@ -39,7 +39,7 @@ module browser/ScrollSetting {
 }
 
 module browser/VTTCue {
-    pub fn new(startTime ∈ F64, endTime ∈ js.number, text ∈ js.DOMString) (browser.VTTCue) { host expr "new VTTCue(${startTime}, ${endTime}, ${text})" }
+    pub fn new(startTime ∈ F64, endTime ∈ js.number, text ∈ js.DOMString) (browser.VTTCue) where 0 <= endTime { host expr "new VTTCue(${startTime}, ${endTime}, ${text})" }
     pub fn region(self ∈ browser.VTTCue) (Option(browser.VTTRegion)) { host expr "${self}.region" }
     pub fn set_region(self ∈ browser.VTTCue, value ∈ Option(browser.VTTRegion)) () { host stmt "${self}.region = ${value}" }
     pub fn vertical(self ∈ browser.VTTCue) (browser.DirectionSetting) { host expr "${self}.vertical" }
@@ -52,12 +52,12 @@ module browser/VTTCue {
     pub fn lineAlign(self ∈ browser.VTTCue) (browser.LineAlignSetting) { host expr "${self}.lineAlign" }
     pub fn set_lineAlign(self ∈ browser.VTTCue, value ∈ browser.LineAlignSetting) () { host stmt "${self}.lineAlign = ${value}" }
     pub fn position(self ∈ browser.VTTCue) (browser.Value) { host expr "${self}.position" }
-    pub fn set_position(self ∈ browser.VTTCue, value ∈ F64) () { host stmt "${self}.position = ${value}" }
+    pub fn set_position(self ∈ browser.VTTCue, value ∈ F64) () where 0 <= value && value <= 100 { host stmt "${self}.position = ${value}" }
     pub fn set_position_AutoKeyword(self ∈ browser.VTTCue, value ∈ browser.AutoKeyword) () { host stmt "${self}.position = ${value}" }
     pub fn positionAlign(self ∈ browser.VTTCue) (browser.PositionAlignSetting) { host expr "${self}.positionAlign" }
     pub fn set_positionAlign(self ∈ browser.VTTCue, value ∈ browser.PositionAlignSetting) () { host stmt "${self}.positionAlign = ${value}" }
     pub fn size(self ∈ browser.VTTCue) (F64) { host expr "${self}.size" }
-    pub fn set_size(self ∈ browser.VTTCue, value ∈ F64) () { host stmt "${self}.size = ${value}" }
+    pub fn set_size(self ∈ browser.VTTCue, value ∈ F64) () where 0 <= value && value <= 100 { host stmt "${self}.size = ${value}" }
     pub fn align(self ∈ browser.VTTCue) (browser.AlignSetting) { host expr "${self}.align" }
     pub fn set_align(self ∈ browser.VTTCue, value ∈ browser.AlignSetting) () { host stmt "${self}.align = ${value}" }
     pub fn text(self ∈ browser.VTTCue) (js.DOMString) { host expr "${self}.text" }

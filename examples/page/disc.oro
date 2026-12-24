@@ -29,6 +29,9 @@ use browser/Navigator
 use browser/Node
 use browser/Promise
 use browser/window
+use js
+use js/Error
+use result
 
 corner = "@vertex fn corner(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f { return vec4f(f32(i & 1) * 4 - 1, f32(i >> 1) * 4 - 1, 0, 1); }"
 colour = "@fragment fn colour(@builtin(position) at: vec4f) -> @location(0) vec4f { return select(vec4f(0, 0, 0, 1), vec4f(1, 0.6, 0, 1), distance(at.xy, vec2f(32, 32)) < 24); }"
@@ -41,19 +44,23 @@ fn say(s ∈ String) () {
 }
 
 fn paint(d ∈ browser.GPUDevice, c ∈ browser.GPUCanvasContext, format ∈ browser.GPUTextureFormat) () {
-    GPUCanvasContext.configure(c, GPUCanvasConfiguration.new(d, format))
     m = GPUDevice.createShaderModule(d, GPUShaderModuleDescriptor.new(corner ++ colour))
     layout = GPUDevice.createPipelineLayout(d, GPUPipelineLayoutDescriptor.new(array {}))
     p = GPURenderPipelineDescriptor.new(GPUVertexState.new(m), layout)
     GPURenderPipelineDescriptor.set_fragment(p, GPUFragmentState.new(array { GPUColorTargetState.new(format) }, m))
-    encoder = GPUDevice.createCommandEncoder(d)
-    to = GPURenderPassColorAttachment.new(GPUCanvasContext.getCurrentTexture(c), GPULoadOp.clear(), GPUStoreOp.store())
-    pass = GPUCommandEncoder.beginRenderPass(encoder, GPURenderPassDescriptor.new(array { to }))
-    GPURenderPassEncoder.setPipeline(pass, GPUDevice.createRenderPipeline(d, p))
-    GPURenderPassEncoder.draw(pass, 3)
-    GPURenderPassEncoder.end(pass)
-    GPUQueue.submit(GPUDevice.queue(d), array { GPUCommandEncoder.finish(encoder) })
-    say("drawn")
+    case (try result.'ok(_) = GPUCanvasContext.configure(c, GPUCanvasConfiguration.new(d, format)) { GPUCanvasContext.getCurrentTexture(c) }) {
+        result.'err(e) -> say(js.text(Error.message(e)))
+        result.'ok(picture) -> {
+            encoder = GPUDevice.createCommandEncoder(d)
+            to = GPURenderPassColorAttachment.new(picture, GPULoadOp.clear(), GPUStoreOp.store())
+            pass = GPUCommandEncoder.beginRenderPass(encoder, GPURenderPassDescriptor.new(array { to }))
+            GPURenderPassEncoder.setPipeline(pass, GPUDevice.createRenderPipeline(d, p))
+            GPURenderPassEncoder.draw(pass, 3)
+            GPURenderPassEncoder.end(pass)
+            GPUQueue.submit(GPUDevice.queue(d), array { GPUCommandEncoder.finish(encoder) })
+            say("drawn")
+        }
+    }
 }
 
 fn context() (Option(browser.GPUCanvasContext)) {

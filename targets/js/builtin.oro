@@ -29,6 +29,8 @@ repr shift 31 by js.`>>`, js.`&`
 repr wrap 32
 
 module js {
+    use result
+
     // THE HOST'S WORD, the set a declaration of this host writes where its host
     // type is the word (integers-boundary §5): `Int` is ℤ, and no host
     // function takes all of it
@@ -341,7 +343,8 @@ module js {
     pub fn numeral(a ∈ number) (String) pure { host expr "String(${a})" }
     pub fn Number(a ∈ Any) (Any) pure { host expr "Number(${a})" }
     pub fn Boolean(a ∈ Any) (Bool) pure { host expr "Boolean(${a})" }
-    pub fn structuredClone(a ∈ Any) (Any) ensure a' == a { host expr "structuredClone(${a})" }
+    // DataCloneError at a function, and at what holds one
+    pub fn structuredClone(a ∈ Any) (result.Result(Any, js.Error)) throws ensure a' == a { host expr "structuredClone(${a})" }
 
     // ---- indexing and construction. ONE declaration each, covering every
     // element type there is, because JavaScript containers are untyped. This is
@@ -365,13 +368,14 @@ module js {
     // `new Array(n)` and the typed arrays ARE n long. Declared as a postcondition
     // even though every argument here is typed `any` — which is exactly why the
     // reading is declared rather than read off the argument's type.
-    pub fn Array(n ∈ Any) (r ∈ Any) ensure len(r) == n { host expr "new Array(${n})" }
-    pub fn ArrayFill(n ∈ Any, x ∈ Any) (r ∈ Any)
+    // Their n is a length the standard has, where another, -1 or 0.5, is a RangeError; one larger than there is memory for throws all the same.
+    pub fn Array(n ∈ 0..2^32-1) (r ∈ Any) ensure len(r) == n { host expr "new Array(${n})" }
+    pub fn ArrayFill(n ∈ 0..2^32-1, x ∈ Any) (r ∈ Any)
         ensure len(r) == n {
         host expr "new Array(${n}).fill(${x})"
     }
-    pub fn Float64Array(n ∈ Any) (r ∈ Any) ensure len(r) == n { host expr "new Float64Array(${n})" }
-    pub fn Int32Array(n ∈ Any) (r ∈ Any) ensure len(r) == n { host expr "new Int32Array(${n})" }
+    pub fn Float64Array(n ∈ 0..2^53-1) (r ∈ Any) ensure len(r) == n { host expr "new Float64Array(${n})" }
+    pub fn Int32Array(n ∈ 0..2^53-1) (r ∈ Any) ensure len(r) == n { host expr "new Int32Array(${n})" }
     // A null-prototype object as a dictionary — baseline R4 measured Map at
     // 3.25x slower for string keys.
     pub fn object() (Any) { host expr "Object.create(null)" }

@@ -11,6 +11,7 @@ use browser/Element
 use browser/IntersectionObserver
 use browser/IntersectionObserverEntry
 use browser/Node
+use result
 
 most = 100
 each = 30
@@ -47,7 +48,7 @@ export fn main() {
         'some(list) -> case document.getElementById("end") {
             'none -> ()
             'some(end) -> {
-                watch = IntersectionObserver.new(fn(entries, me) {
+                watched = IntersectionObserver.new2(fn(entries, me) {
                     if seen(entries) {
                         more(list, n)
                         // told only of a change, so it is asked again while it still shows
@@ -55,7 +56,10 @@ export fn main() {
                         if full(n) { Node.set_textContent(end, "no more") } else { IntersectionObserver.observe(me, end) }
                     } else { () }
                 }, record { rootMargin : "100px" })
-                IntersectionObserver.observe(watch, end)
+                case watched {
+                    result.'ok(watch) -> IntersectionObserver.observe(watch, end)
+                    result.'err(_) -> () // a margin that is none: the list stays as short as it is
+                }
             }
         }
     }

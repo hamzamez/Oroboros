@@ -3,15 +3,17 @@
 // `translate`, `rotate`, `scale` answers another matrix, where its `…Self` writes this one.
 // - `inverse` of a matrix that has none is all NaN, and never throws.
 // - A rectangle's width may be negative: `left` is the lesser side, x where it was drawn from.
-// WHAT THROWS is a transform's text parsed. Not said: a list of numbers that are not 6 or 16.
+// WHAT THROWS is a transform's text parsed, and a matrix that says it is of the plane
+// and is not. A list of numbers is asked to be of 6 or 16 by a `where`.
 module browser/DOMMatrix {
     use result
     pub fn new() (browser.DOMMatrix) { host expr "new DOMMatrix()" }
     pub fn new1(init ∈ js.DOMString) (result.Result(browser.DOMMatrix, js.Error)) throws { host expr "new DOMMatrix(${init})" }
-    pub fn new_F64s(init ∈ Array(js.number)) (browser.DOMMatrix) ensure init' == init && init' ↦ _ { host expr "new DOMMatrix(${init})" }
-    pub fn fromMatrix(other ∈ browser.DOMMatrixInit optional) (browser.DOMMatrix) { host expr "DOMMatrix.fromMatrix(${other})" }
-    pub fn fromFloat32Array(array32 ∈ Array(js.number)) (browser.DOMMatrix) { host expr "DOMMatrix.fromFloat32Array(new Float32Array(${array32}))" }
-    pub fn fromFloat64Array(array64 ∈ Array(js.number)) (browser.DOMMatrix) { host expr "DOMMatrix.fromFloat64Array(new Float64Array(${array64}))" }
+    pub fn new_F64s(init ∈ Array(js.number)) (browser.DOMMatrix) where len(init) == 6 || len(init) == 16 ensure init' == init && init' ↦ _ { host expr "new DOMMatrix(${init})" }
+    pub fn fromMatrix() (browser.DOMMatrix) { host expr "DOMMatrix.fromMatrix()" }
+    pub fn fromMatrix1(other ∈ browser.DOMMatrixInit) (result.Result(browser.DOMMatrix, js.Error)) throws { host expr "DOMMatrix.fromMatrix(${other})" }
+    pub fn fromFloat32Array(array32 ∈ Array(js.number)) (browser.DOMMatrix) where len(array32) == 6 || len(array32) == 16 { host expr "DOMMatrix.fromFloat32Array(new Float32Array(${array32}))" }
+    pub fn fromFloat64Array(array64 ∈ Array(js.number)) (browser.DOMMatrix) where len(array64) == 6 || len(array64) == 16 { host expr "DOMMatrix.fromFloat64Array(new Float64Array(${array64}))" }
     pub fn a(self ∈ browser.DOMMatrix) (js.number) { host expr "${self}.a" }
     pub fn set_a(self ∈ browser.DOMMatrix, value ∈ js.number) () { host stmt "${self}.a = ${value}" }
     pub fn b(self ∈ browser.DOMMatrix) (js.number) { host expr "${self}.b" }
@@ -56,8 +58,10 @@ module browser/DOMMatrix {
     pub fn set_m43(self ∈ browser.DOMMatrix, value ∈ js.number) () { host stmt "${self}.m43 = ${value}" }
     pub fn m44(self ∈ browser.DOMMatrix) (js.number) { host expr "${self}.m44" }
     pub fn set_m44(self ∈ browser.DOMMatrix, value ∈ js.number) () { host stmt "${self}.m44 = ${value}" }
-    pub fn multiplySelf(self ∈ browser.DOMMatrix, other ∈ browser.DOMMatrixInit optional) (browser.DOMMatrix) { host expr "${self}.multiplySelf(${other})" }
-    pub fn preMultiplySelf(self ∈ browser.DOMMatrix, other ∈ browser.DOMMatrixInit optional) (browser.DOMMatrix) { host expr "${self}.preMultiplySelf(${other})" }
+    pub fn multiplySelf(self ∈ browser.DOMMatrix) (browser.DOMMatrix) { host expr "${self}.multiplySelf()" }
+    pub fn multiplySelf1(self ∈ browser.DOMMatrix, other ∈ browser.DOMMatrixInit) (result.Result(browser.DOMMatrix, js.Error)) throws { host expr "${self}.multiplySelf(${other})" }
+    pub fn preMultiplySelf(self ∈ browser.DOMMatrix) (browser.DOMMatrix) { host expr "${self}.preMultiplySelf()" }
+    pub fn preMultiplySelf1(self ∈ browser.DOMMatrix, other ∈ browser.DOMMatrixInit) (result.Result(browser.DOMMatrix, js.Error)) throws { host expr "${self}.preMultiplySelf(${other})" }
     pub fn translateSelf(self ∈ browser.DOMMatrix, tx ∈ js.number optional, ty ∈ js.number optional, tz ∈ js.number optional) (browser.DOMMatrix) { host expr "${self}.translateSelf(${tx}, ${ty}, ${tz})" }
     pub fn scaleSelf(self ∈ browser.DOMMatrix, scaleX ∈ js.number optional, scaleY ∈ js.number optional, scaleZ ∈ js.number optional, originX ∈ js.number optional, originY ∈ js.number optional, originZ ∈ js.number optional) (browser.DOMMatrix) { host expr "${self}.scaleSelf(${scaleX}, ${scaleY}, ${scaleZ}, ${originX}, ${originY}, ${originZ})" }
     pub fn scale3dSelf(self ∈ browser.DOMMatrix, scale ∈ js.number optional, originX ∈ js.number optional, originY ∈ js.number optional, originZ ∈ js.number optional) (browser.DOMMatrix) { host expr "${self}.scale3dSelf(${scale}, ${originX}, ${originY}, ${originZ})" }
@@ -130,10 +134,11 @@ module browser/DOMMatrixReadOnly {
     use result
     pub fn new() (browser.DOMMatrixReadOnly) { host expr "new DOMMatrixReadOnly()" }
     pub fn new1(init ∈ js.DOMString) (result.Result(browser.DOMMatrixReadOnly, js.Error)) throws { host expr "new DOMMatrixReadOnly(${init})" }
-    pub fn new_F64s(init ∈ Array(js.number)) (browser.DOMMatrixReadOnly) ensure init' == init && init' ↦ _ { host expr "new DOMMatrixReadOnly(${init})" }
-    pub fn fromMatrix(other ∈ browser.DOMMatrixInit optional) (browser.DOMMatrixReadOnly) { host expr "DOMMatrixReadOnly.fromMatrix(${other})" }
-    pub fn fromFloat32Array(array32 ∈ Array(js.number)) (browser.DOMMatrixReadOnly) { host expr "DOMMatrixReadOnly.fromFloat32Array(new Float32Array(${array32}))" }
-    pub fn fromFloat64Array(array64 ∈ Array(js.number)) (browser.DOMMatrixReadOnly) { host expr "DOMMatrixReadOnly.fromFloat64Array(new Float64Array(${array64}))" }
+    pub fn new_F64s(init ∈ Array(js.number)) (browser.DOMMatrixReadOnly) where len(init) == 6 || len(init) == 16 ensure init' == init && init' ↦ _ { host expr "new DOMMatrixReadOnly(${init})" }
+    pub fn fromMatrix() (browser.DOMMatrixReadOnly) { host expr "DOMMatrixReadOnly.fromMatrix()" }
+    pub fn fromMatrix1(other ∈ browser.DOMMatrixInit) (result.Result(browser.DOMMatrixReadOnly, js.Error)) throws { host expr "DOMMatrixReadOnly.fromMatrix(${other})" }
+    pub fn fromFloat32Array(array32 ∈ Array(js.number)) (browser.DOMMatrixReadOnly) where len(array32) == 6 || len(array32) == 16 { host expr "DOMMatrixReadOnly.fromFloat32Array(new Float32Array(${array32}))" }
+    pub fn fromFloat64Array(array64 ∈ Array(js.number)) (browser.DOMMatrixReadOnly) where len(array64) == 6 || len(array64) == 16 { host expr "DOMMatrixReadOnly.fromFloat64Array(new Float64Array(${array64}))" }
     pub fn a(self ∈ browser.DOMMatrixReadOnly) (js.number) { host expr "${self}.a" }
     pub fn b(self ∈ browser.DOMMatrixReadOnly) (js.number) { host expr "${self}.b" }
     pub fn c(self ∈ browser.DOMMatrixReadOnly) (js.number) { host expr "${self}.c" }
@@ -167,14 +172,15 @@ module browser/DOMMatrixReadOnly {
     pub fn rotateAxisAngle(self ∈ browser.DOMMatrixReadOnly, x ∈ js.number optional, y ∈ js.number optional, z ∈ js.number optional, angle ∈ js.number optional) (browser.DOMMatrix) { host expr "${self}.rotateAxisAngle(${x}, ${y}, ${z}, ${angle})" }
     pub fn skewX(self ∈ browser.DOMMatrixReadOnly, sx ∈ js.number optional) (browser.DOMMatrix) { host expr "${self}.skewX(${sx})" }
     pub fn skewY(self ∈ browser.DOMMatrixReadOnly, sy ∈ js.number optional) (browser.DOMMatrix) { host expr "${self}.skewY(${sy})" }
-    pub fn multiply(self ∈ browser.DOMMatrixReadOnly, other ∈ browser.DOMMatrixInit optional) (browser.DOMMatrix) { host expr "${self}.multiply(${other})" }
+    pub fn multiply(self ∈ browser.DOMMatrixReadOnly) (browser.DOMMatrix) { host expr "${self}.multiply()" }
+    pub fn multiply1(self ∈ browser.DOMMatrixReadOnly, other ∈ browser.DOMMatrixInit) (result.Result(browser.DOMMatrix, js.Error)) throws { host expr "${self}.multiply(${other})" }
     pub fn flipX(self ∈ browser.DOMMatrixReadOnly) (browser.DOMMatrix) { host expr "${self}.flipX()" }
     pub fn flipY(self ∈ browser.DOMMatrixReadOnly) (browser.DOMMatrix) { host expr "${self}.flipY()" }
     pub fn inverse(self ∈ browser.DOMMatrixReadOnly) (browser.DOMMatrix) { host expr "${self}.inverse()" }
     pub fn transformPoint(self ∈ browser.DOMMatrixReadOnly, point ∈ browser.DOMPointInit optional) (browser.DOMPoint) { host expr "${self}.transformPoint(${point})" }
     pub fn toFloat32Array(self ∈ browser.DOMMatrixReadOnly) (Array(js.number)) { host expr "${self}.toFloat32Array()" }
     pub fn toFloat64Array(self ∈ browser.DOMMatrixReadOnly) (Array(js.number)) { host expr "${self}.toFloat64Array()" }
-    pub fn toString(self ∈ browser.DOMMatrixReadOnly) (js.DOMString) { host expr "${self}.toString()" }
+    pub fn toString(self ∈ browser.DOMMatrixReadOnly) (result.Result(js.DOMString, js.Error)) throws { host expr "${self}.toString()" }
     pub fn toJSON(self ∈ browser.DOMMatrixReadOnly) (browser.Value) { host expr "${self}.toJSON()" }
 }
 
@@ -205,13 +211,15 @@ module browser/DOMPointInit {
 }
 
 module browser/DOMPointReadOnly {
+    use result
     pub fn new(x ∈ js.number optional, y ∈ js.number optional, z ∈ js.number optional, w ∈ js.number optional) (browser.DOMPointReadOnly) { host expr "new DOMPointReadOnly(${x}, ${y}, ${z}, ${w})" }
     pub fn fromPoint(other ∈ browser.DOMPointInit optional) (browser.DOMPointReadOnly) { host expr "DOMPointReadOnly.fromPoint(${other})" }
     pub fn x(self ∈ browser.DOMPointReadOnly) (js.number) { host expr "${self}.x" }
     pub fn y(self ∈ browser.DOMPointReadOnly) (js.number) { host expr "${self}.y" }
     pub fn z(self ∈ browser.DOMPointReadOnly) (js.number) { host expr "${self}.z" }
     pub fn w(self ∈ browser.DOMPointReadOnly) (js.number) { host expr "${self}.w" }
-    pub fn matrixTransform(self ∈ browser.DOMPointReadOnly, matrix ∈ browser.DOMMatrixInit optional) (browser.DOMPoint) { host expr "${self}.matrixTransform(${matrix})" }
+    pub fn matrixTransform(self ∈ browser.DOMPointReadOnly) (browser.DOMPoint) { host expr "${self}.matrixTransform()" }
+    pub fn matrixTransform1(self ∈ browser.DOMPointReadOnly, matrix ∈ browser.DOMMatrixInit) (result.Result(browser.DOMPoint, js.Error)) throws { host expr "${self}.matrixTransform(${matrix})" }
     pub fn toJSON(self ∈ browser.DOMPointReadOnly) (browser.Value) { host expr "${self}.toJSON()" }
 }
 

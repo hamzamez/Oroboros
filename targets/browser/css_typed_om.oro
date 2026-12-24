@@ -1,20 +1,20 @@
 // CSS TYPED OM: a property's value as a value and not its text: a number with a unit, or a sum, a
 // product, a least of such, over the units' dimensions. add, sub, min and max are of one
 // dimension, mul and div add and subtract dimensions, and `to` changes the unit within one.
-// WHAT THROWS is a text parsed, a property's value written as a text, and `to` of a value that
-// is not all of that unit, a calc of pixels and per cents. Not said, being a wrong program's: a
-// name that is no property, two dimensions added, a sum of nothing, an angle where a length is
-// wanted. A name of a unit is a function of CSS, CSS.px(3).
+// WHAT THROWS answers a Result: a text parsed, a name that is no property, two dimensions added, an
+// angle where a length is wanted, `to` of a value that is not all of that unit, a calc of pixels and
+// per cents. A sum of nothing is refused by a `where`. A name of a unit is a function of CSS, CSS.px(3).
 module browser/CSSKeywordValue {
-    pub fn new(value ∈ js.DOMString) (browser.CSSKeywordValue) { host expr "new CSSKeywordValue(${value})" }
+    pub fn new(value ∈ js.DOMString) (browser.CSSKeywordValue) where value != "" { host expr "new CSSKeywordValue(${value})" }
     pub fn value(self ∈ browser.CSSKeywordValue) (String) { host expr "${self}.value" }
-    pub fn set_value(self ∈ browser.CSSKeywordValue, value ∈ js.DOMString) () { host stmt "${self}.value = ${value}" }
+    pub fn set_value(self ∈ browser.CSSKeywordValue, value ∈ js.DOMString) () where value != "" { host stmt "${self}.value = ${value}" }
 }
 
 module browser/CSSMathClamp {
+    use result
     pub fn new(lower ∈ F64, value ∈ F64, upper ∈ F64) (browser.CSSMathClamp) { host expr "new CSSMathClamp(${lower}, ${value}, ${upper})" }
-    pub fn new_CSSNumericValue(lower ∈ browser.CSSNumericValue, value ∈ F64, upper ∈ F64) (browser.CSSMathClamp) { host expr "new CSSMathClamp(${lower}, ${value}, ${upper})" }
-    pub fn new_CSSNumericValue_F64(lower ∈ F64, value ∈ browser.CSSNumericValue, upper ∈ F64) (browser.CSSMathClamp) { host expr "new CSSMathClamp(${lower}, ${value}, ${upper})" }
+    pub fn new_CSSNumericValue(lower ∈ browser.CSSNumericValue, value ∈ F64, upper ∈ F64) (result.Result(browser.CSSMathClamp, js.Error)) throws { host expr "new CSSMathClamp(${lower}, ${value}, ${upper})" }
+    pub fn new_CSSNumericValue_F64(lower ∈ F64, value ∈ browser.CSSNumericValue, upper ∈ F64) (result.Result(browser.CSSMathClamp, js.Error)) throws { host expr "new CSSMathClamp(${lower}, ${value}, ${upper})" }
     pub fn lower(self ∈ browser.CSSMathClamp) (browser.CSSNumericValue) { host expr "${self}.lower" }
     pub fn value(self ∈ browser.CSSMathClamp) (browser.CSSNumericValue) { host expr "${self}.value" }
     pub fn upper(self ∈ browser.CSSMathClamp) (browser.CSSNumericValue) { host expr "${self}.upper" }
@@ -27,14 +27,16 @@ module browser/CSSMathInvert {
 }
 
 module browser/CSSMathMax {
-    pub fn new(args ∈ Array(F64)) (browser.CSSMathMax) variadic ensure args' == args && args' ↦ _ { host expr "new CSSMathMax(...${args})" }
-    pub fn new_CSSNumericValues(args ∈ Array(browser.CSSNumericValue)) (browser.CSSMathMax) variadic ensure args' == args && args' ↦ _ { host expr "new CSSMathMax(...${args})" }
+    use result
+    pub fn new(args ∈ Array(F64)) (browser.CSSMathMax) where 0 < len(args) ensure args' == args && args' ↦ _ variadic { host expr "new CSSMathMax(...${args})" }
+    pub fn new_CSSNumericValues(args ∈ Array(browser.CSSNumericValue)) (result.Result(browser.CSSMathMax, js.Error)) throws ensure args' == args && args' ↦ _ variadic { host expr "new CSSMathMax(...${args})" }
     pub fn values(self ∈ browser.CSSMathMax) (browser.CSSNumericArray) { host expr "${self}.values" }
 }
 
 module browser/CSSMathMin {
-    pub fn new(args ∈ Array(F64)) (browser.CSSMathMin) variadic ensure args' == args && args' ↦ _ { host expr "new CSSMathMin(...${args})" }
-    pub fn new_CSSNumericValues(args ∈ Array(browser.CSSNumericValue)) (browser.CSSMathMin) variadic ensure args' == args && args' ↦ _ { host expr "new CSSMathMin(...${args})" }
+    use result
+    pub fn new(args ∈ Array(F64)) (browser.CSSMathMin) where 0 < len(args) ensure args' == args && args' ↦ _ variadic { host expr "new CSSMathMin(...${args})" }
+    pub fn new_CSSNumericValues(args ∈ Array(browser.CSSNumericValue)) (result.Result(browser.CSSMathMin, js.Error)) throws ensure args' == args && args' ↦ _ variadic { host expr "new CSSMathMin(...${args})" }
     pub fn values(self ∈ browser.CSSMathMin) (browser.CSSNumericArray) { host expr "${self}.values" }
 }
 
@@ -55,14 +57,16 @@ module browser/CSSMathOperator {
 }
 
 module browser/CSSMathProduct {
-    pub fn new(args ∈ Array(F64)) (browser.CSSMathProduct) variadic ensure args' == args && args' ↦ _ { host expr "new CSSMathProduct(...${args})" }
-    pub fn new_CSSNumericValues(args ∈ Array(browser.CSSNumericValue)) (browser.CSSMathProduct) variadic ensure args' == args && args' ↦ _ { host expr "new CSSMathProduct(...${args})" }
+    use result
+    pub fn new(args ∈ Array(F64)) (browser.CSSMathProduct) where 0 < len(args) ensure args' == args && args' ↦ _ variadic { host expr "new CSSMathProduct(...${args})" }
+    pub fn new_CSSNumericValues(args ∈ Array(browser.CSSNumericValue)) (result.Result(browser.CSSMathProduct, js.Error)) throws ensure args' == args && args' ↦ _ variadic { host expr "new CSSMathProduct(...${args})" }
     pub fn values(self ∈ browser.CSSMathProduct) (browser.CSSNumericArray) { host expr "${self}.values" }
 }
 
 module browser/CSSMathSum {
-    pub fn new(args ∈ Array(F64)) (browser.CSSMathSum) variadic ensure args' == args && args' ↦ _ { host expr "new CSSMathSum(...${args})" }
-    pub fn new_CSSNumericValues(args ∈ Array(browser.CSSNumericValue)) (browser.CSSMathSum) variadic ensure args' == args && args' ↦ _ { host expr "new CSSMathSum(...${args})" }
+    use result
+    pub fn new(args ∈ Array(F64)) (browser.CSSMathSum) where 0 < len(args) ensure args' == args && args' ↦ _ variadic { host expr "new CSSMathSum(...${args})" }
+    pub fn new_CSSNumericValues(args ∈ Array(browser.CSSNumericValue)) (result.Result(browser.CSSMathSum, js.Error)) throws ensure args' == args && args' ↦ _ variadic { host expr "new CSSMathSum(...${args})" }
     pub fn values(self ∈ browser.CSSMathSum) (browser.CSSNumericArray) { host expr "${self}.values" }
 }
 
@@ -122,88 +126,94 @@ module browser/CSSNumericType {
 
 module browser/CSSNumericValue {
     use result
-    pub fn add(self ∈ browser.CSSNumericValue, values ∈ Array(F64)) (browser.CSSNumericValue) variadic ensure values' == values && values' ↦ _ { host expr "${self}.add(...${values})" }
-    pub fn add_CSSNumericValues(self ∈ browser.CSSNumericValue, values ∈ Array(browser.CSSNumericValue)) (browser.CSSNumericValue) variadic ensure values' == values && values' ↦ _ { host expr "${self}.add(...${values})" }
-    pub fn sub(self ∈ browser.CSSNumericValue, values ∈ Array(F64)) (browser.CSSNumericValue) variadic ensure values' == values && values' ↦ _ { host expr "${self}.sub(...${values})" }
-    pub fn sub_CSSNumericValues(self ∈ browser.CSSNumericValue, values ∈ Array(browser.CSSNumericValue)) (browser.CSSNumericValue) variadic ensure values' == values && values' ↦ _ { host expr "${self}.sub(...${values})" }
+    pub fn add(self ∈ browser.CSSNumericValue, values ∈ Array(F64)) (result.Result(browser.CSSNumericValue, js.Error)) throws ensure values' == values && values' ↦ _ variadic { host expr "${self}.add(...${values})" }
+    pub fn add_CSSNumericValues(self ∈ browser.CSSNumericValue, values ∈ Array(browser.CSSNumericValue)) (result.Result(browser.CSSNumericValue, js.Error)) throws ensure values' == values && values' ↦ _ variadic { host expr "${self}.add(...${values})" }
+    pub fn sub(self ∈ browser.CSSNumericValue, values ∈ Array(F64)) (result.Result(browser.CSSNumericValue, js.Error)) throws ensure values' == values && values' ↦ _ variadic { host expr "${self}.sub(...${values})" }
+    pub fn sub_CSSNumericValues(self ∈ browser.CSSNumericValue, values ∈ Array(browser.CSSNumericValue)) (result.Result(browser.CSSNumericValue, js.Error)) throws ensure values' == values && values' ↦ _ variadic { host expr "${self}.sub(...${values})" }
     pub fn mul(self ∈ browser.CSSNumericValue, values ∈ Array(F64)) (browser.CSSNumericValue) variadic ensure values' == values && values' ↦ _ { host expr "${self}.mul(...${values})" }
     pub fn mul_CSSNumericValues(self ∈ browser.CSSNumericValue, values ∈ Array(browser.CSSNumericValue)) (browser.CSSNumericValue) variadic ensure values' == values && values' ↦ _ { host expr "${self}.mul(...${values})" }
-    pub fn div(self ∈ browser.CSSNumericValue, values ∈ Array(F64)) (browser.CSSNumericValue) variadic ensure values' == values && values' ↦ _ { host expr "${self}.div(...${values})" }
-    pub fn div_CSSNumericValues(self ∈ browser.CSSNumericValue, values ∈ Array(browser.CSSNumericValue)) (browser.CSSNumericValue) variadic ensure values' == values && values' ↦ _ { host expr "${self}.div(...${values})" }
-    pub fn min(self ∈ browser.CSSNumericValue, values ∈ Array(F64)) (browser.CSSNumericValue) variadic ensure values' == values && values' ↦ _ { host expr "${self}.min(...${values})" }
-    pub fn min_CSSNumericValues(self ∈ browser.CSSNumericValue, values ∈ Array(browser.CSSNumericValue)) (browser.CSSNumericValue) variadic ensure values' == values && values' ↦ _ { host expr "${self}.min(...${values})" }
-    pub fn max(self ∈ browser.CSSNumericValue, values ∈ Array(F64)) (browser.CSSNumericValue) variadic ensure values' == values && values' ↦ _ { host expr "${self}.max(...${values})" }
-    pub fn max_CSSNumericValues(self ∈ browser.CSSNumericValue, values ∈ Array(browser.CSSNumericValue)) (browser.CSSNumericValue) variadic ensure values' == values && values' ↦ _ { host expr "${self}.max(...${values})" }
+    pub fn div(self ∈ browser.CSSNumericValue, values ∈ Array(F64)) (result.Result(browser.CSSNumericValue, js.Error)) throws ensure values' == values && values' ↦ _ variadic { host expr "${self}.div(...${values})" }
+    pub fn div_CSSNumericValues(self ∈ browser.CSSNumericValue, values ∈ Array(browser.CSSNumericValue)) (result.Result(browser.CSSNumericValue, js.Error)) throws ensure values' == values && values' ↦ _ variadic { host expr "${self}.div(...${values})" }
+    pub fn min(self ∈ browser.CSSNumericValue, values ∈ Array(F64)) (result.Result(browser.CSSNumericValue, js.Error)) throws ensure values' == values && values' ↦ _ variadic { host expr "${self}.min(...${values})" }
+    pub fn min_CSSNumericValues(self ∈ browser.CSSNumericValue, values ∈ Array(browser.CSSNumericValue)) (result.Result(browser.CSSNumericValue, js.Error)) throws ensure values' == values && values' ↦ _ variadic { host expr "${self}.min(...${values})" }
+    pub fn max(self ∈ browser.CSSNumericValue, values ∈ Array(F64)) (result.Result(browser.CSSNumericValue, js.Error)) throws ensure values' == values && values' ↦ _ variadic { host expr "${self}.max(...${values})" }
+    pub fn max_CSSNumericValues(self ∈ browser.CSSNumericValue, values ∈ Array(browser.CSSNumericValue)) (result.Result(browser.CSSNumericValue, js.Error)) throws ensure values' == values && values' ↦ _ variadic { host expr "${self}.max(...${values})" }
     pub fn equals(self ∈ browser.CSSNumericValue, value ∈ Array(F64)) (Bool) variadic ensure value' == value && value' ↦ _ { host expr "${self}.equals(...${value})" }
     pub fn equals_CSSNumericValues(self ∈ browser.CSSNumericValue, value ∈ Array(browser.CSSNumericValue)) (Bool) variadic ensure value' == value && value' ↦ _ { host expr "${self}.equals(...${value})" }
     pub fn to(self ∈ browser.CSSNumericValue, unit ∈ js.DOMString) (result.Result(browser.CSSUnitValue, js.Error)) throws { host expr "${self}.to(${unit})" }
-    pub fn toSum(self ∈ browser.CSSNumericValue, units ∈ Array(js.DOMString)) (browser.CSSMathSum) variadic ensure units' == units && units' ↦ _ { host expr "${self}.toSum(...${units})" }
+    pub fn toSum(self ∈ browser.CSSNumericValue, units ∈ Array(js.DOMString)) (result.Result(browser.CSSMathSum, js.Error)) throws ensure units' == units && units' ↦ _ variadic { host expr "${self}.toSum(...${units})" }
     pub fn type(self ∈ browser.CSSNumericValue) (browser.CSSNumericType) { host expr "${self}.type()" }
     pub fn parse(cssText ∈ js.DOMString) (result.Result(browser.CSSNumericValue, js.Error)) throws { host expr "CSSNumericValue.parse(${cssText})" }
 }
 
 module browser/CSSPerspective {
-    pub fn new(length ∈ browser.CSSNumericValue) (browser.CSSPerspective) { host expr "new CSSPerspective(${length})" }
-    pub fn new_String(length ∈ js.DOMString) (browser.CSSPerspective) { host expr "new CSSPerspective(${length})" }
-    pub fn new_CSSKeywordValue(length ∈ browser.CSSKeywordValue) (browser.CSSPerspective) { host expr "new CSSPerspective(${length})" }
+    use result
+    pub fn new(length ∈ browser.CSSNumericValue) (result.Result(browser.CSSPerspective, js.Error)) throws { host expr "new CSSPerspective(${length})" }
+    pub fn new_String(length ∈ js.DOMString) (result.Result(browser.CSSPerspective, js.Error)) throws { host expr "new CSSPerspective(${length})" }
+    pub fn new_CSSKeywordValue(length ∈ browser.CSSKeywordValue) (result.Result(browser.CSSPerspective, js.Error)) throws { host expr "new CSSPerspective(${length})" }
     pub fn length(self ∈ browser.CSSPerspective) (browser.Value) { host expr "${self}.length" }
-    pub fn set_length(self ∈ browser.CSSPerspective, value ∈ browser.CSSNumericValue) () { host stmt "${self}.length = ${value}" }
-    pub fn set_length_String(self ∈ browser.CSSPerspective, value ∈ js.DOMString) () { host stmt "${self}.length = ${value}" }
-    pub fn set_length_CSSKeywordValue(self ∈ browser.CSSPerspective, value ∈ browser.CSSKeywordValue) () { host stmt "${self}.length = ${value}" }
+    pub fn set_length(self ∈ browser.CSSPerspective, value ∈ browser.CSSNumericValue) (result.Result((), js.Error)) throws { host stmt "${self}.length = ${value}" }
+    pub fn set_length_String(self ∈ browser.CSSPerspective, value ∈ js.DOMString) (result.Result((), js.Error)) throws { host stmt "${self}.length = ${value}" }
+    pub fn set_length_CSSKeywordValue(self ∈ browser.CSSPerspective, value ∈ browser.CSSKeywordValue) (result.Result((), js.Error)) throws { host stmt "${self}.length = ${value}" }
 }
 
 module browser/CSSRotate {
-    pub fn new(angle ∈ browser.CSSNumericValue) (browser.CSSRotate) { host expr "new CSSRotate(${angle})" }
-    pub fn new4(x ∈ F64, y ∈ F64, z ∈ F64, angle ∈ browser.CSSNumericValue) (browser.CSSRotate) { host expr "new CSSRotate(${x}, ${y}, ${z}, ${angle})" }
-    pub fn new_F64(x ∈ browser.CSSNumericValue, y ∈ F64, z ∈ F64, angle ∈ browser.CSSNumericValue) (browser.CSSRotate) { host expr "new CSSRotate(${x}, ${y}, ${z}, ${angle})" }
-    pub fn new_F64_CSSNumericValue(x ∈ F64, y ∈ browser.CSSNumericValue, z ∈ F64, angle ∈ browser.CSSNumericValue) (browser.CSSRotate) { host expr "new CSSRotate(${x}, ${y}, ${z}, ${angle})" }
-    pub fn new_F64_F64(x ∈ F64, y ∈ F64, z ∈ browser.CSSNumericValue, angle ∈ browser.CSSNumericValue) (browser.CSSRotate) { host expr "new CSSRotate(${x}, ${y}, ${z}, ${angle})" }
+    use result
+    pub fn new(angle ∈ browser.CSSNumericValue) (result.Result(browser.CSSRotate, js.Error)) throws { host expr "new CSSRotate(${angle})" }
+    pub fn new4(x ∈ F64, y ∈ F64, z ∈ F64, angle ∈ browser.CSSNumericValue) (result.Result(browser.CSSRotate, js.Error)) throws { host expr "new CSSRotate(${x}, ${y}, ${z}, ${angle})" }
+    pub fn new_F64(x ∈ browser.CSSNumericValue, y ∈ F64, z ∈ F64, angle ∈ browser.CSSNumericValue) (result.Result(browser.CSSRotate, js.Error)) throws { host expr "new CSSRotate(${x}, ${y}, ${z}, ${angle})" }
+    pub fn new_F64_CSSNumericValue(x ∈ F64, y ∈ browser.CSSNumericValue, z ∈ F64, angle ∈ browser.CSSNumericValue) (result.Result(browser.CSSRotate, js.Error)) throws { host expr "new CSSRotate(${x}, ${y}, ${z}, ${angle})" }
+    pub fn new_F64_F64(x ∈ F64, y ∈ F64, z ∈ browser.CSSNumericValue, angle ∈ browser.CSSNumericValue) (result.Result(browser.CSSRotate, js.Error)) throws { host expr "new CSSRotate(${x}, ${y}, ${z}, ${angle})" }
     pub fn x(self ∈ browser.CSSRotate) (browser.Value) { host expr "${self}.x" }
     pub fn set_x(self ∈ browser.CSSRotate, value ∈ F64) () { host stmt "${self}.x = ${value}" }
-    pub fn set_x_CSSNumericValue(self ∈ browser.CSSRotate, value ∈ browser.CSSNumericValue) () { host stmt "${self}.x = ${value}" }
+    pub fn set_x_CSSNumericValue(self ∈ browser.CSSRotate, value ∈ browser.CSSNumericValue) (result.Result((), js.Error)) throws { host stmt "${self}.x = ${value}" }
     pub fn y(self ∈ browser.CSSRotate) (browser.Value) { host expr "${self}.y" }
     pub fn set_y(self ∈ browser.CSSRotate, value ∈ F64) () { host stmt "${self}.y = ${value}" }
-    pub fn set_y_CSSNumericValue(self ∈ browser.CSSRotate, value ∈ browser.CSSNumericValue) () { host stmt "${self}.y = ${value}" }
+    pub fn set_y_CSSNumericValue(self ∈ browser.CSSRotate, value ∈ browser.CSSNumericValue) (result.Result((), js.Error)) throws { host stmt "${self}.y = ${value}" }
     pub fn z(self ∈ browser.CSSRotate) (browser.Value) { host expr "${self}.z" }
     pub fn set_z(self ∈ browser.CSSRotate, value ∈ F64) () { host stmt "${self}.z = ${value}" }
-    pub fn set_z_CSSNumericValue(self ∈ browser.CSSRotate, value ∈ browser.CSSNumericValue) () { host stmt "${self}.z = ${value}" }
+    pub fn set_z_CSSNumericValue(self ∈ browser.CSSRotate, value ∈ browser.CSSNumericValue) (result.Result((), js.Error)) throws { host stmt "${self}.z = ${value}" }
     pub fn angle(self ∈ browser.CSSRotate) (browser.CSSNumericValue) { host expr "${self}.angle" }
-    pub fn set_angle(self ∈ browser.CSSRotate, value ∈ browser.CSSNumericValue) () { host stmt "${self}.angle = ${value}" }
+    pub fn set_angle(self ∈ browser.CSSRotate, value ∈ browser.CSSNumericValue) (result.Result((), js.Error)) throws { host stmt "${self}.angle = ${value}" }
 }
 
 module browser/CSSScale {
+    use result
     pub fn new(x ∈ F64, y ∈ F64, z ∈ F64 optional) (browser.CSSScale) { host expr "new CSSScale(${x}, ${y}, ${z})" }
-    pub fn new_CSSNumericValue(x ∈ browser.CSSNumericValue, y ∈ F64, z ∈ F64 optional) (browser.CSSScale) { host expr "new CSSScale(${x}, ${y}, ${z})" }
-    pub fn new_CSSNumericValue_F64(x ∈ F64, y ∈ browser.CSSNumericValue, z ∈ F64) (browser.CSSScale) { host expr "new CSSScale(${x}, ${y}, ${z})" }
+    pub fn new_CSSNumericValue(x ∈ browser.CSSNumericValue, y ∈ F64, z ∈ F64 optional) (result.Result(browser.CSSScale, js.Error)) throws { host expr "new CSSScale(${x}, ${y}, ${z})" }
+    pub fn new_CSSNumericValue_F64(x ∈ F64, y ∈ browser.CSSNumericValue, z ∈ F64) (result.Result(browser.CSSScale, js.Error)) throws { host expr "new CSSScale(${x}, ${y}, ${z})" }
     pub fn x(self ∈ browser.CSSScale) (browser.Value) { host expr "${self}.x" }
     pub fn set_x(self ∈ browser.CSSScale, value ∈ F64) () { host stmt "${self}.x = ${value}" }
-    pub fn set_x_CSSNumericValue(self ∈ browser.CSSScale, value ∈ browser.CSSNumericValue) () { host stmt "${self}.x = ${value}" }
+    pub fn set_x_CSSNumericValue(self ∈ browser.CSSScale, value ∈ browser.CSSNumericValue) (result.Result((), js.Error)) throws { host stmt "${self}.x = ${value}" }
     pub fn y(self ∈ browser.CSSScale) (browser.Value) { host expr "${self}.y" }
     pub fn set_y(self ∈ browser.CSSScale, value ∈ F64) () { host stmt "${self}.y = ${value}" }
-    pub fn set_y_CSSNumericValue(self ∈ browser.CSSScale, value ∈ browser.CSSNumericValue) () { host stmt "${self}.y = ${value}" }
+    pub fn set_y_CSSNumericValue(self ∈ browser.CSSScale, value ∈ browser.CSSNumericValue) (result.Result((), js.Error)) throws { host stmt "${self}.y = ${value}" }
     pub fn z(self ∈ browser.CSSScale) (browser.Value) { host expr "${self}.z" }
     pub fn set_z(self ∈ browser.CSSScale, value ∈ F64) () { host stmt "${self}.z = ${value}" }
-    pub fn set_z_CSSNumericValue(self ∈ browser.CSSScale, value ∈ browser.CSSNumericValue) () { host stmt "${self}.z = ${value}" }
+    pub fn set_z_CSSNumericValue(self ∈ browser.CSSScale, value ∈ browser.CSSNumericValue) (result.Result((), js.Error)) throws { host stmt "${self}.z = ${value}" }
 }
 
 module browser/CSSSkew {
-    pub fn new(ax ∈ browser.CSSNumericValue, ay ∈ browser.CSSNumericValue) (browser.CSSSkew) { host expr "new CSSSkew(${ax}, ${ay})" }
+    use result
+    pub fn new(ax ∈ browser.CSSNumericValue, ay ∈ browser.CSSNumericValue) (result.Result(browser.CSSSkew, js.Error)) throws { host expr "new CSSSkew(${ax}, ${ay})" }
     pub fn ax(self ∈ browser.CSSSkew) (browser.CSSNumericValue) { host expr "${self}.ax" }
-    pub fn set_ax(self ∈ browser.CSSSkew, value ∈ browser.CSSNumericValue) () { host stmt "${self}.ax = ${value}" }
+    pub fn set_ax(self ∈ browser.CSSSkew, value ∈ browser.CSSNumericValue) (result.Result((), js.Error)) throws { host stmt "${self}.ax = ${value}" }
     pub fn ay(self ∈ browser.CSSSkew) (browser.CSSNumericValue) { host expr "${self}.ay" }
-    pub fn set_ay(self ∈ browser.CSSSkew, value ∈ browser.CSSNumericValue) () { host stmt "${self}.ay = ${value}" }
+    pub fn set_ay(self ∈ browser.CSSSkew, value ∈ browser.CSSNumericValue) (result.Result((), js.Error)) throws { host stmt "${self}.ay = ${value}" }
 }
 
 module browser/CSSSkewX {
-    pub fn new(ax ∈ browser.CSSNumericValue) (browser.CSSSkewX) { host expr "new CSSSkewX(${ax})" }
+    use result
+    pub fn new(ax ∈ browser.CSSNumericValue) (result.Result(browser.CSSSkewX, js.Error)) throws { host expr "new CSSSkewX(${ax})" }
     pub fn ax(self ∈ browser.CSSSkewX) (browser.CSSNumericValue) { host expr "${self}.ax" }
-    pub fn set_ax(self ∈ browser.CSSSkewX, value ∈ browser.CSSNumericValue) () { host stmt "${self}.ax = ${value}" }
+    pub fn set_ax(self ∈ browser.CSSSkewX, value ∈ browser.CSSNumericValue) (result.Result((), js.Error)) throws { host stmt "${self}.ax = ${value}" }
 }
 
 module browser/CSSSkewY {
-    pub fn new(ay ∈ browser.CSSNumericValue) (browser.CSSSkewY) { host expr "new CSSSkewY(${ay})" }
+    use result
+    pub fn new(ay ∈ browser.CSSNumericValue) (result.Result(browser.CSSSkewY, js.Error)) throws { host expr "new CSSSkewY(${ay})" }
     pub fn ay(self ∈ browser.CSSSkewY) (browser.CSSNumericValue) { host expr "${self}.ay" }
-    pub fn set_ay(self ∈ browser.CSSSkewY, value ∈ browser.CSSNumericValue) () { host stmt "${self}.ay = ${value}" }
+    pub fn set_ay(self ∈ browser.CSSSkewY, value ∈ browser.CSSNumericValue) (result.Result((), js.Error)) throws { host stmt "${self}.ay = ${value}" }
 }
 
 module browser/CSSStyleValue {
@@ -214,33 +224,37 @@ module browser/CSSStyleValue {
 }
 
 module browser/CSSTransformComponent {
+    use result
     pub fn toString(self ∈ browser.CSSTransformComponent) (js.DOMString) { host expr "${self}.toString()" }
     pub fn is2D(self ∈ browser.CSSTransformComponent) (Bool) { host expr "${self}.is2D" }
     pub fn set_is2D(self ∈ browser.CSSTransformComponent, value ∈ Bool) () { host stmt "${self}.is2D = ${value}" }
-    pub fn toMatrix(self ∈ browser.CSSTransformComponent) (browser.DOMMatrix) { host expr "${self}.toMatrix()" }
+    pub fn toMatrix(self ∈ browser.CSSTransformComponent) (result.Result(browser.DOMMatrix, js.Error)) throws { host expr "${self}.toMatrix()" }
 }
 
 module browser/CSSTransformValue {
-    pub fn new(transforms ∈ Array(browser.CSSTransformComponent)) (browser.CSSTransformValue) ensure transforms' == transforms && transforms' ↦ _ { host expr "new CSSTransformValue(${transforms})" }
+    use result
+    pub fn new(transforms ∈ Array(browser.CSSTransformComponent)) (browser.CSSTransformValue) where 0 < len(transforms) ensure transforms' == transforms && transforms' ↦ _ { host expr "new CSSTransformValue(${transforms})" }
     pub fn forEach(self ∈ browser.CSSTransformValue, callback ∈ fn(value ∈ browser.CSSTransformComponent) () ordered) () ensure callback' ↦ _ { host stmt "${self}.forEach(${callback})" }
     pub fn values(self ∈ browser.CSSTransformValue) (r ∈ Array(browser.CSSTransformComponent)) ensure r ↦ _ { host expr "Array.from(${self}.values())" }
     pub fn length(self ∈ browser.CSSTransformValue) (0..2^32-1) { host expr "${self}.length" }
     pub fn is2D(self ∈ browser.CSSTransformValue) (Bool) { host expr "${self}.is2D" }
-    pub fn toMatrix(self ∈ browser.CSSTransformValue) (browser.DOMMatrix) { host expr "${self}.toMatrix()" }
+    pub fn toMatrix(self ∈ browser.CSSTransformValue) (result.Result(browser.DOMMatrix, js.Error)) throws { host expr "${self}.toMatrix()" }
 }
 
 module browser/CSSTranslate {
-    pub fn new(x ∈ browser.CSSNumericValue, y ∈ browser.CSSNumericValue, z ∈ browser.CSSNumericValue optional) (browser.CSSTranslate) { host expr "new CSSTranslate(${x}, ${y}, ${z})" }
+    use result
+    pub fn new(x ∈ browser.CSSNumericValue, y ∈ browser.CSSNumericValue, z ∈ browser.CSSNumericValue optional) (result.Result(browser.CSSTranslate, js.Error)) throws { host expr "new CSSTranslate(${x}, ${y}, ${z})" }
     pub fn x(self ∈ browser.CSSTranslate) (browser.CSSNumericValue) { host expr "${self}.x" }
-    pub fn set_x(self ∈ browser.CSSTranslate, value ∈ browser.CSSNumericValue) () { host stmt "${self}.x = ${value}" }
+    pub fn set_x(self ∈ browser.CSSTranslate, value ∈ browser.CSSNumericValue) (result.Result((), js.Error)) throws { host stmt "${self}.x = ${value}" }
     pub fn y(self ∈ browser.CSSTranslate) (browser.CSSNumericValue) { host expr "${self}.y" }
-    pub fn set_y(self ∈ browser.CSSTranslate, value ∈ browser.CSSNumericValue) () { host stmt "${self}.y = ${value}" }
+    pub fn set_y(self ∈ browser.CSSTranslate, value ∈ browser.CSSNumericValue) (result.Result((), js.Error)) throws { host stmt "${self}.y = ${value}" }
     pub fn z(self ∈ browser.CSSTranslate) (browser.CSSNumericValue) { host expr "${self}.z" }
-    pub fn set_z(self ∈ browser.CSSTranslate, value ∈ browser.CSSNumericValue) () { host stmt "${self}.z = ${value}" }
+    pub fn set_z(self ∈ browser.CSSTranslate, value ∈ browser.CSSNumericValue) (result.Result((), js.Error)) throws { host stmt "${self}.z = ${value}" }
 }
 
 module browser/CSSUnitValue {
-    pub fn new(value ∈ F64, unit ∈ js.DOMString) (browser.CSSUnitValue) { host expr "new CSSUnitValue(${value}, ${unit})" }
+    use result
+    pub fn new(value ∈ F64, unit ∈ js.DOMString) (result.Result(browser.CSSUnitValue, js.Error)) throws { host expr "new CSSUnitValue(${value}, ${unit})" }
     pub fn value(self ∈ browser.CSSUnitValue) (F64) { host expr "${self}.value" }
     pub fn set_value(self ∈ browser.CSSUnitValue, value ∈ F64) () { host stmt "${self}.value = ${value}" }
     pub fn unit(self ∈ browser.CSSUnitValue) (String) { host expr "${self}.unit" }
@@ -255,29 +269,31 @@ module browser/CSSUnparsedValue {
 }
 
 module browser/CSSVariableReferenceValue {
-    pub fn new(variable ∈ js.DOMString, fallback ∈ Option(browser.CSSUnparsedValue) optional) (browser.CSSVariableReferenceValue) { host expr "new CSSVariableReferenceValue(${variable}, ${fallback})" }
+    use result
+    pub fn new(variable ∈ js.DOMString, fallback ∈ Option(browser.CSSUnparsedValue) optional) (result.Result(browser.CSSVariableReferenceValue, js.Error)) throws { host expr "new CSSVariableReferenceValue(${variable}, ${fallback})" }
     pub fn variable(self ∈ browser.CSSVariableReferenceValue) (String) { host expr "${self}.variable" }
-    pub fn set_variable(self ∈ browser.CSSVariableReferenceValue, value ∈ js.DOMString) () { host stmt "${self}.variable = ${value}" }
+    pub fn set_variable(self ∈ browser.CSSVariableReferenceValue, value ∈ js.DOMString) (result.Result((), js.Error)) throws { host stmt "${self}.variable = ${value}" }
     pub fn fallback(self ∈ browser.CSSVariableReferenceValue) (Option(browser.CSSUnparsedValue)) { host expr "${self}.fallback" }
 }
 
 module browser/StylePropertyMap {
     use result
-    pub fn `set`(self ∈ browser.StylePropertyMap, property ∈ js.DOMString, values ∈ Array(browser.CSSStyleValue)) () variadic ensure values' == values && values' ↦ _ { host stmt "${self}.set(${property}, ...${values})" }
+    pub fn `set`(self ∈ browser.StylePropertyMap, property ∈ js.DOMString, values ∈ Array(browser.CSSStyleValue)) (result.Result((), js.Error)) throws ensure values' == values && values' ↦ _ variadic { host stmt "${self}.set(${property}, ...${values})" }
     pub fn set_Strings(self ∈ browser.StylePropertyMap, property ∈ js.DOMString, values ∈ Array(js.DOMString)) (result.Result((), js.Error)) throws ensure values' == values && values' ↦ _ variadic { host stmt "${self}.set(${property}, ...${values})" }
-    pub fn append(self ∈ browser.StylePropertyMap, property ∈ js.DOMString, values ∈ Array(browser.CSSStyleValue)) () variadic ensure values' == values && values' ↦ _ { host stmt "${self}.append(${property}, ...${values})" }
+    pub fn append(self ∈ browser.StylePropertyMap, property ∈ js.DOMString, values ∈ Array(browser.CSSStyleValue)) (result.Result((), js.Error)) throws ensure values' == values && values' ↦ _ variadic { host stmt "${self}.append(${property}, ...${values})" }
     pub fn append_Strings(self ∈ browser.StylePropertyMap, property ∈ js.DOMString, values ∈ Array(js.DOMString)) (result.Result((), js.Error)) throws ensure values' == values && values' ↦ _ variadic { host stmt "${self}.append(${property}, ...${values})" }
-    pub fn delete(self ∈ browser.StylePropertyMap, property ∈ js.DOMString) () { host stmt "${self}.delete(${property})" }
+    pub fn delete(self ∈ browser.StylePropertyMap, property ∈ js.DOMString) (result.Result((), js.Error)) throws { host stmt "${self}.delete(${property})" }
     pub fn clear(self ∈ browser.StylePropertyMap) () { host stmt "${self}.clear()" }
 }
 
 module browser/StylePropertyMapReadOnly {
+    use result
     pub fn keys(self ∈ browser.StylePropertyMapReadOnly) (r ∈ Array(String)) ensure r ↦ _ { host expr "Array.from(${self}.keys())" }
     pub fn forEach(self ∈ browser.StylePropertyMapReadOnly, callback ∈ fn(value ∈ Array(browser.CSSStyleValue), key ∈ String) () ordered) () ensure callback' ↦ _ { host stmt "${self}.forEach(${callback})" }
     pub fn values(self ∈ browser.StylePropertyMapReadOnly) (r ∈ Array(Array(browser.CSSStyleValue))) ensure r ↦ _ { host expr "Array.from(${self}.values())" }
-    pub fn get(self ∈ browser.StylePropertyMapReadOnly, property ∈ js.DOMString) (browser.Value) { host expr "${self}.get(${property})" }
-    pub fn getAll(self ∈ browser.StylePropertyMapReadOnly, property ∈ js.DOMString) (r ∈ Array(browser.CSSStyleValue)) ensure r ↦ _ { host expr "${self}.getAll(${property})" }
-    pub fn has(self ∈ browser.StylePropertyMapReadOnly, property ∈ js.DOMString) (Bool) { host expr "${self}.has(${property})" }
+    pub fn get(self ∈ browser.StylePropertyMapReadOnly, property ∈ js.DOMString) (result.Result(browser.Value, js.Error)) throws { host expr "${self}.get(${property})" }
+    pub fn getAll(self ∈ browser.StylePropertyMapReadOnly, property ∈ js.DOMString) (r ∈ result.Result(Array(browser.CSSStyleValue), js.Error)) throws ensure r ↦ _ { host expr "${self}.getAll(${property})" }
+    pub fn has(self ∈ browser.StylePropertyMapReadOnly, property ∈ js.DOMString) (result.Result(Bool, js.Error)) throws { host expr "${self}.has(${property})" }
     pub fn size(self ∈ browser.StylePropertyMapReadOnly) (0..2^32-1) { host expr "${self}.size" }
 }
 

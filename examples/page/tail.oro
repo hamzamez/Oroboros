@@ -22,6 +22,7 @@ use browser/ReadableWritablePair
 use browser/Response
 use browser/TextDecoderStream
 use js
+use result
 
 fn say(id ∈ String, s ∈ String) () {
     case document.getElementById(id) {
@@ -52,7 +53,14 @@ fn show(lines ∈ 0..2^53-1 inout, piece ∈ String) () {
 
 fn read(body ∈ browser.ReadableStream, lines ∈ 0..2^53-1 inout, over ∈ Bool inout) () {
     d = TextDecoderStream.new()
-    r = Reader.new(ReadableStream.pipeThrough(body, ReadableWritablePair.new(TextDecoderStream.readable(d), TextDecoderStream.writable(d))))
+    pieces = try result.'ok(texts) = ReadableStream.pipeThrough(body, ReadableWritablePair.new(TextDecoderStream.readable(d), TextDecoderStream.writable(d))) { Reader.new(texts) }
+    case pieces {
+        result.'ok(r) -> each(r, lines, over)
+        result.'err(_) -> say("state", "no log") // somebody reads it already
+    }
+}
+
+fn each(r ∈ browser.ReadableStreamDefaultReader, lines ∈ 0..2^53-1 inout, over ∈ Bool inout) () {
     turn = EventTarget.new()
     EventTarget.addEventListener(turn, "next", fn(_) {
         Promise.then2(browser.Value)(Reader.read(r), fn(v) {

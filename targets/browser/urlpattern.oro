@@ -8,9 +8,11 @@ module browser/URLPattern {
     pub fn new_URLPatternOptions(input ∈ js.DOMString, options ∈ browser.URLPatternOptions) (result.Result(browser.URLPattern, js.Error)) throws { host expr "new URLPattern(${input}, ${options})" }
     pub fn new_URLPatternInit_URLPatternOptions(input ∈ browser.URLPatternInit, options ∈ browser.URLPatternOptions) (result.Result(browser.URLPattern, js.Error)) throws { host expr "new URLPattern(${input}, ${options})" }
     pub fn test(self ∈ browser.URLPattern, input ∈ js.DOMString optional, baseURL ∈ js.DOMString optional) (Bool) { host expr "${self}.test(${input}, ${baseURL})" }
-    pub fn test_URLPatternInit(self ∈ browser.URLPattern, input ∈ browser.URLPatternInit, baseURL ∈ js.DOMString optional) (Bool) { host expr "${self}.test(${input}, ${baseURL})" }
+    pub fn test_URLPatternInit(self ∈ browser.URLPattern, input ∈ browser.URLPatternInit) (Bool) { host expr "${self}.test(${input})" }
+    pub fn test2_URLPatternInit(self ∈ browser.URLPattern, input ∈ browser.URLPatternInit, baseURL ∈ js.DOMString) (result.Result(Bool, js.Error)) throws { host expr "${self}.test(${input}, ${baseURL})" }
     pub fn exec(self ∈ browser.URLPattern, input ∈ js.DOMString optional, baseURL ∈ js.DOMString optional) (Option(browser.URLPatternResult)) { host expr "${self}.exec(${input}, ${baseURL})" }
-    pub fn exec_URLPatternInit(self ∈ browser.URLPattern, input ∈ browser.URLPatternInit, baseURL ∈ js.DOMString optional) (Option(browser.URLPatternResult)) { host expr "${self}.exec(${input}, ${baseURL})" }
+    pub fn exec_URLPatternInit(self ∈ browser.URLPattern, input ∈ browser.URLPatternInit) (Option(browser.URLPatternResult)) { host expr "${self}.exec(${input})" }
+    pub fn exec2_URLPatternInit(self ∈ browser.URLPattern, input ∈ browser.URLPatternInit, baseURL ∈ js.DOMString) (result.Result(Option(browser.URLPatternResult), js.Error)) throws { host expr "${self}.exec(${input}, ${baseURL})" }
     pub fn protocol(self ∈ browser.URLPattern) (String) { host expr "${self}.protocol" }
     pub fn username(self ∈ browser.URLPattern) (String) { host expr "${self}.username" }
     pub fn password(self ∈ browser.URLPattern) (String) { host expr "${self}.password" }

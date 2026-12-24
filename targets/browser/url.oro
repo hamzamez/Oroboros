@@ -36,7 +36,9 @@ module browser/URL {
 }
 
 module browser/URLSearchParams {
-    pub fn new(init ∈ Array(Array(js.DOMString)) optional) (browser.URLSearchParams) ensure init' == init && init' ↦ _ { host expr "new URLSearchParams(${init})" }
+    use result
+    pub fn new() (browser.URLSearchParams) { host expr "new URLSearchParams()" }
+    pub fn new1(init ∈ Array(Array(js.DOMString))) (result.Result(browser.URLSearchParams, js.Error)) throws ensure init' == init && init' ↦ _ { host expr "new URLSearchParams(${init})" }
     pub fn new_Record(init ∈ browser.Record) (browser.URLSearchParams) { host expr "new URLSearchParams(${init})" }
     pub fn new_String(init ∈ js.DOMString) (browser.URLSearchParams) { host expr "new URLSearchParams(${init})" }
     pub fn size(self ∈ browser.URLSearchParams) (0..2^32-1) { host expr "${self}.size" }

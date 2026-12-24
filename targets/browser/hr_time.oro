@@ -1,5 +1,6 @@
 // A clock that never goes back, in milliseconds from the page's start, a double: now is not pure. It is coarse on purpose, 5 to 100 microseconds.
 module browser/Performance {
+    use result
     pub fn eventCounts(self ∈ browser.Performance) (browser.EventCounts) { host expr "${self}.eventCounts" }
     pub fn interactionCount(self ∈ browser.Performance) (0..2^53-1) { host expr "${self}.interactionCount" }
     pub fn now(self ∈ browser.Performance) (F64) { host expr "${self}.now()" }
@@ -14,10 +15,11 @@ module browser/Performance {
     pub fn setResourceTimingBufferSize(self ∈ browser.Performance, maxSize ∈ 0..2^32-1) () { host stmt "${self}.setResourceTimingBufferSize(${maxSize})" }
     pub fn set_onresourcetimingbufferfull(self ∈ browser.Performance, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onresourcetimingbufferfull = ${value}" }
     pub fn set_onresourcetimingbufferfull_null(self ∈ browser.Performance) () { host stmt "${self}.onresourcetimingbufferfull = null" }
-    pub fn mark(self ∈ browser.Performance, markName ∈ js.DOMString, markOptions ∈ browser.PerformanceMarkOptions optional) (browser.PerformanceMark) { host expr "${self}.mark(${markName}, ${markOptions})" }
+    pub fn mark(self ∈ browser.Performance, markName ∈ js.DOMString, markOptions ∈ browser.PerformanceMarkOptions optional) (result.Result(browser.PerformanceMark, js.Error)) throws { host expr "${self}.mark(${markName}, ${markOptions})" }
     pub fn clearMarks(self ∈ browser.Performance, markName ∈ js.DOMString optional) () { host stmt "${self}.clearMarks(${markName})" }
-    pub fn measure(self ∈ browser.Performance, measureName ∈ js.DOMString, startOrMeasureOptions ∈ js.DOMString optional, endMark ∈ js.DOMString optional) (browser.PerformanceMeasure) { host expr "${self}.measure(${measureName}, ${startOrMeasureOptions}, ${endMark})" }
-    pub fn measure_PerformanceMeasureOptions(self ∈ browser.Performance, measureName ∈ js.DOMString, startOrMeasureOptions ∈ browser.PerformanceMeasureOptions, endMark ∈ js.DOMString optional) (browser.PerformanceMeasure) { host expr "${self}.measure(${measureName}, ${startOrMeasureOptions}, ${endMark})" }
+    pub fn measure(self ∈ browser.Performance, measureName ∈ js.DOMString) (browser.PerformanceMeasure) { host expr "${self}.measure(${measureName})" }
+    pub fn measure2(self ∈ browser.Performance, measureName ∈ js.DOMString, startOrMeasureOptions ∈ js.DOMString, endMark ∈ js.DOMString optional) (result.Result(browser.PerformanceMeasure, js.Error)) throws { host expr "${self}.measure(${measureName}, ${startOrMeasureOptions}, ${endMark})" }
+    pub fn measure_PerformanceMeasureOptions(self ∈ browser.Performance, measureName ∈ js.DOMString, startOrMeasureOptions ∈ browser.PerformanceMeasureOptions, endMark ∈ js.DOMString optional) (result.Result(browser.PerformanceMeasure, js.Error)) throws { host expr "${self}.measure(${measureName}, ${startOrMeasureOptions}, ${endMark})" }
     pub fn clearMeasures(self ∈ browser.Performance, measureName ∈ js.DOMString optional) () { host stmt "${self}.clearMeasures(${measureName})" }
 }
 

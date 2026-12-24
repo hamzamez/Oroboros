@@ -169,7 +169,7 @@ module browser/PaymentRequest {
 module browser/PaymentRequestUpdateEvent {
     use result
     pub fn new(type ∈ js.DOMString, eventInitDict ∈ browser.PaymentRequestUpdateEventInit optional) (result.Result(browser.PaymentRequestUpdateEvent, js.Error)) throws { host expr "new PaymentRequestUpdateEvent(${type}, ${eventInitDict})" }
-    pub fn updateWith(self ∈ browser.PaymentRequestUpdateEvent, detailsPromise ∈ browser.Promise(browser.PaymentDetailsUpdate)) () { host stmt "${self}.updateWith(${detailsPromise})" }
+    pub fn updateWith(self ∈ browser.PaymentRequestUpdateEvent, detailsPromise ∈ browser.Promise(browser.PaymentDetailsUpdate)) (result.Result((), js.Error)) throws { host stmt "${self}.updateWith(${detailsPromise})" }
 }
 
 module browser/PaymentRequestUpdateEventInit {

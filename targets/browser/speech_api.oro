@@ -1,8 +1,8 @@
 // SPEECH. An utterance is a text and how to say it, and speechSynthesis is a queue of them, each begun
 // when the last has ended; what became of it is told by its events. The voices are the system's, come
 // late, and may be none: "voiceschanged" says there are others now.
-// Recognition sends what it hears to a server in some browsers. Not declared: start while it listens
-// already, which throws InvalidStateError; "end" says that it does not.
+// Recognition sends what it hears to a server in some browsers. start while it listens already
+// throws InvalidStateError, which its answer says; "end" says that it does not.
 module browser/SpeechGrammar {
     pub fn src(self ∈ browser.SpeechGrammar) (js.DOMString) { host expr "${self}.src" }
     pub fn set_src(self ∈ browser.SpeechGrammar, value ∈ js.DOMString) () { host stmt "${self}.src = ${value}" }
@@ -36,7 +36,7 @@ module browser/SpeechRecognition {
     pub fn set_processLocally(self ∈ browser.SpeechRecognition, value ∈ Bool) () { host stmt "${self}.processLocally = ${value}" }
     pub fn phrases(self ∈ browser.SpeechRecognition) (Array(browser.SpeechRecognitionPhrase)) { host expr "${self}.phrases" }
     pub fn set_phrases(self ∈ browser.SpeechRecognition, value ∈ Array(browser.SpeechRecognitionPhrase)) () ensure value' == value && value' ↦ _ { host stmt "${self}.phrases = ${value}" }
-    pub fn start(self ∈ browser.SpeechRecognition, audioTrack ∈ browser.MediaStreamTrack optional) () { host stmt "${self}.start(${audioTrack})" }
+    pub fn start(self ∈ browser.SpeechRecognition, audioTrack ∈ browser.MediaStreamTrack optional) (result.Result((), js.Error)) throws { host stmt "${self}.start(${audioTrack})" }
     pub fn stop(self ∈ browser.SpeechRecognition) () { host stmt "${self}.stop()" }
     pub fn abort(self ∈ browser.SpeechRecognition) () { host stmt "${self}.abort()" }
     pub fn available(options ∈ browser.SpeechRecognitionOptions) (result.Result(browser.Promise(browser.SpeechRecognitionAvailabilityStatus), js.Error)) throws { host expr "SpeechRecognition.available(${options})" }

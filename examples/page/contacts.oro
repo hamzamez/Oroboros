@@ -44,8 +44,10 @@ fn typed(id ∈ String) (String) {
     }
 }
 
+fn failed(e ∈ js.Error) () { say("why", js.text(Error.name(e))) }
+
 fn why(r ∈ browser.IDBRequest) () {
-    case IDBRequest.error(r) { 'none -> (); 'some(e) -> say("why", js.text(Error.name(e))) }
+    case IDBRequest.error(r) { 'none -> (); 'some(e) -> failed(e) }
 }
 
 fn line(name ∈ String, phone ∈ String) () {
@@ -65,18 +67,19 @@ fn list(turn ∈ 0..2^53-1 inout, db ∈ browser.IDBDatabase) () {
     turn := if t < 2^53 - 1 { t + 1 } else { 0 }
     mine = turn
     w = typed("with")
-    people = IDBTransaction.objectStore(IDBDatabase.transaction(db, store), store)
-    case IDBKeyRange.bound(w, w ++ string_of(65535)) {
-        result.'err(e) -> say("why", js.text(Error.name(e)))
-        result.'ok(range) -> {
-            r = IDBObjectStore.openCursor(people, range)
+    asked = try result.'ok(reading) = IDBDatabase.transaction(db, store),
+                result.'ok(people) = IDBTransaction.objectStore(reading, store),
+                result.'ok(range) = IDBKeyRange.bound(w, w ++ string_of(65535)) { IDBObjectStore.openCursor(people, range) }
+    case asked {
+        result.'err(e) -> failed(e) // the database is closed, or its store gone
+        result.'ok(r) -> {
             say("people", "")
             IDBRequest.set_onsuccess(r, fn(_) {
                 case `browser.as`(browser.IDBCursorWithValue)(IDBRequest.result(r)) {
                     'none -> ()
                     'some(c) -> if turn == mine {
                         line(js.text(js.String(IDBCursor.key(c))), js.text(js.String(js.get(IDBCursorWithValue.value(c), "phone"))))
-                        IDBCursor.continue(c)
+                        case IDBCursor.continue(c) { result.'ok(_) -> (); result.'err(e) -> failed(e) }
                     } else { () }
                 }
             })
@@ -87,12 +90,18 @@ fn list(turn ∈ 0..2^53-1 inout, db ∈ browser.IDBDatabase) () {
 
 fn keep(turn ∈ 0..2^53-1 inout, db ∈ browser.IDBDatabase, name ∈ String, phone ∈ String) () {
     if name == "" { say("why", "a person has a name") } else {
-        t = IDBDatabase.transaction(db, store, IDBTransactionMode.readwrite())
         person = js.object()
         ignore(js.put(person, "phone", phone))
-        r = IDBObjectStore.put(IDBTransaction.objectStore(t, store), person, name)
-        IDBRequest.set_onerror(r, fn(_) { why(r) })
-        IDBTransaction.set_oncomplete(t, fn(_) { say("why", ""); list(turn, db) })
+        case IDBDatabase.transaction(db, store, IDBTransactionMode.readwrite()) {
+            result.'err(e) -> failed(e)
+            result.'ok(t) -> case (try result.'ok(people) = IDBTransaction.objectStore(t, store) { IDBObjectStore.put(people, person, name) }) {
+                result.'err(e) -> failed(e)
+                result.'ok(r) -> {
+                    IDBRequest.set_onerror(r, fn(_) { why(r) })
+                    IDBTransaction.set_oncomplete(t, fn(_) { say("why", ""); list(turn, db) })
+                }
+            }
+        }
     }
 }
 
@@ -111,7 +120,7 @@ export fn main() {
             IDBOpenDBRequest.set_onupgradeneeded(r, fn(_) {
                 case `browser.as`(browser.IDBDatabase)(IDBRequest.result(r)) {
                     'none -> ()
-                    'some(db) -> ignore(IDBDatabase.createObjectStore(db, store))
+                    'some(db) -> case IDBDatabase.createObjectStore(db, store) { result.'ok(_) -> (); result.'err(e) -> failed(e) }
                 }
             })
             IDBRequest.set_onerror(r, fn(_) { why(r) })

@@ -1,7 +1,7 @@
 // A Blob is a word of octets with a type, and never changes, so its size and type are pure; slice is a segment, from the end where a number is negative.
 // A File is a Blob with a name and a time. What is in one comes later: text, bytes and arrayBuffer promise it, and fail where the file on the disk has
 // changed or gone; stream gives pieces. FileReader is the older way, by events, one reading at a time: a second begun before the first is done throws,
-// and only a wrong program begins it.
+// which its answer says.
 module browser/Blob {
     pub fn new(blobParts ∈ Array(Array(0..255)) optional, options ∈ browser.BlobPropertyBag optional) (browser.Blob) ensure blobParts' == blobParts && blobParts' ↦ _ { host expr "new Blob(${blobParts}, ${options})" }
     pub fn new_Blobs(blobParts ∈ Array(browser.Blob), options ∈ browser.BlobPropertyBag optional) (browser.Blob) ensure blobParts' == blobParts && blobParts' ↦ _ { host expr "new Blob(${blobParts}, ${options})" }
@@ -51,11 +51,12 @@ module browser/FilePropertyBag {
 }
 
 module browser/FileReader {
+    use result
     pub fn new() (browser.FileReader) { host expr "new FileReader()" }
-    pub fn readAsArrayBuffer(self ∈ browser.FileReader, blob ∈ browser.Blob) () { host stmt "${self}.readAsArrayBuffer(${blob})" }
-    pub fn readAsBinaryString(self ∈ browser.FileReader, blob ∈ browser.Blob) () { host stmt "${self}.readAsBinaryString(${blob})" }
-    pub fn readAsText(self ∈ browser.FileReader, blob ∈ browser.Blob, encoding ∈ js.DOMString optional) () { host stmt "${self}.readAsText(${blob}, ${encoding})" }
-    pub fn readAsDataURL(self ∈ browser.FileReader, blob ∈ browser.Blob) () { host stmt "${self}.readAsDataURL(${blob})" }
+    pub fn readAsArrayBuffer(self ∈ browser.FileReader, blob ∈ browser.Blob) (result.Result((), js.Error)) throws { host stmt "${self}.readAsArrayBuffer(${blob})" }
+    pub fn readAsBinaryString(self ∈ browser.FileReader, blob ∈ browser.Blob) (result.Result((), js.Error)) throws { host stmt "${self}.readAsBinaryString(${blob})" }
+    pub fn readAsText(self ∈ browser.FileReader, blob ∈ browser.Blob, encoding ∈ js.DOMString optional) (result.Result((), js.Error)) throws { host stmt "${self}.readAsText(${blob}, ${encoding})" }
+    pub fn readAsDataURL(self ∈ browser.FileReader, blob ∈ browser.Blob) (result.Result((), js.Error)) throws { host stmt "${self}.readAsDataURL(${blob})" }
     pub fn abort(self ∈ browser.FileReader) () { host stmt "${self}.abort()" }
     pub fn EMPTY() (0..0) pure { host expr "FileReader.EMPTY" }
     pub fn LOADING() (1..1) pure { host expr "FileReader.LOADING" }

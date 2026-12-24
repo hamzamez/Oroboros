@@ -41,15 +41,17 @@ fn now(c ∈ browser.AudioContext) (0..2^40) { whole(Math.floor(js.`f*`(BaseAudi
 // a click of a twentieth of a second at the time `at`, falling from half as loud as may be to nothing
 fn sound(c ∈ browser.AudioContext, at ∈ 0..2^48, high ∈ Bool) () {
     (t, end) = (round(F64, at ÷ 1000), round(F64, (at + 50) ÷ 1000))
-    o = BaseAudioContext.createOscillator(c)
-    g = BaseAudioContext.createGain(c)
-    AudioParam.set_value(OscillatorNode.frequency(o), if high { 1500 } else { 1000 })
-    ignore(AudioParam.setValueAtTime(GainNode.gain(g), 0.5, t))
-    ignore(AudioParam.exponentialRampToValueAtTime(GainNode.gain(g), round(F64, 0.001), end))
-    ignore(AudioNode.connect(o, g))
-    ignore(AudioNode.connect(g, BaseAudioContext.destination(c)))
-    AudioScheduledSourceNode.start(o, t)
-    AudioScheduledSourceNode.stop(o, end)
+    if 0 <= t && 0 <= end { // as they are, being rounded from what is, which the prover does not follow yet
+        o = BaseAudioContext.createOscillator(c)
+        g = BaseAudioContext.createGain(c)
+        AudioParam.set_value(OscillatorNode.frequency(o), if high { 1500 } else { 1000 })
+        ignore(AudioParam.setValueAtTime(GainNode.gain(g), 0.5, t))
+        ignore(AudioParam.exponentialRampToValueAtTime(GainNode.gain(g), round(F64, 0.001), end))
+        ignore(AudioNode.connect(o, g))
+        ignore(AudioNode.connect(g, BaseAudioContext.destination(c)))
+        AudioScheduledSourceNode.start(o, t)
+        AudioScheduledSourceNode.stop(o, end)
+    } else { () }
 }
 
 // the beats before the time t are handed over, eight at the most, every fourth a higher one

@@ -79,7 +79,7 @@ fn press(r ∈ browser.MediaRecorder) () {
 fn ready(c ∈ browser.HTMLCanvasElement) () {
     m = kind()
     if m == "" { say("state", "this browser records nothing") } else {
-        case MediaRecorder.new2(HTMLCanvasElement.captureStream(c, 25), record { mimeType : m }) {
+        case (try result.'ok(film) = HTMLCanvasElement.captureStream(c, 25) { MediaRecorder.new2(film, record { mimeType : m }) }) {
             result.'err(_) -> say("state", "this browser records nothing")
             result.'ok(r) -> {
                 MediaRecorder.set_ondataavailable(r, fn(e) { keep(BlobEvent.data(e)) })

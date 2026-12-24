@@ -1,5 +1,5 @@
 // A line to a server, of messages both ways, each whole and in order. new throws at an address that is none; what comes after is events: onopen,
-// onmessage, and onclose once, whether it opened or not. onerror says nothing of why. send before onopen throws, which only a wrong program does; after
+// onmessage, and onclose once, whether it opened or not. onerror says nothing of why. send before onopen throws, and says so in its answer; after
 // the end it is dropped and counted in bufferedAmount. A message is a text or, as binaryType says, a Blob or an ArrayBuffer. close takes a code of 1000
 // or 3000 to 4999, and a reason of at most 123 octets of UTF-8, which it throws beyond.
 module browser/BinaryType {
@@ -50,8 +50,8 @@ module browser/WebSocket {
     pub fn set_onmessage_null(self ∈ browser.WebSocket) () { host stmt "${self}.onmessage = null" }
     pub fn binaryType(self ∈ browser.WebSocket) (browser.BinaryType) { host expr "${self}.binaryType" }
     pub fn set_binaryType(self ∈ browser.WebSocket, value ∈ browser.BinaryType) () { host stmt "${self}.binaryType = ${value}" }
-    pub fn send(self ∈ browser.WebSocket, data ∈ Array(0..255)) () ensure data' == data && data' ↦ _ { host stmt "${self}.send(${data})" }
-    pub fn send_Blob(self ∈ browser.WebSocket, data ∈ browser.Blob) () { host stmt "${self}.send(${data})" }
-    pub fn send_String(self ∈ browser.WebSocket, data ∈ js.DOMString) () { host stmt "${self}.send(${data})" }
+    pub fn send(self ∈ browser.WebSocket, data ∈ Array(0..255)) (result.Result((), js.Error)) throws ensure data' == data && data' ↦ _ { host stmt "${self}.send(${data})" }
+    pub fn send_Blob(self ∈ browser.WebSocket, data ∈ browser.Blob) (result.Result((), js.Error)) throws { host stmt "${self}.send(${data})" }
+    pub fn send_String(self ∈ browser.WebSocket, data ∈ js.DOMString) (result.Result((), js.Error)) throws { host stmt "${self}.send(${data})" }
 }
 

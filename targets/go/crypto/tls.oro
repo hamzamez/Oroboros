@@ -323,15 +323,16 @@ module go/crypto/tls {
         use result
         pub fn HandshakeComplete(self ∈ `go/crypto/tls`.ConnectionState) (r ∈ Bool) pure ensure r ⇔ `go/crypto/tls`.complete(self) { host expr "${self}.HandshakeComplete" }
         // length bytes of a secret both sides have and nobody else, by the label's name and the context. An empty context is one: under TLS 1.2 no
-        // context, Go's nil, gives other bytes, and no table is nil
+        // context, Go's nil, gives other bytes, and no table is nil. Under TLS 1.3 Go panics of a label past 249 bytes and of a length past 255 of the
+        // suite's digests, whose smallest is 32 bytes
         pub fn keyingMaterial(self ∈ `go/crypto/tls`.ConnectionState, label ∈ bytestring, context ∈ Array(0..255), length ∈ Word) (r ∈ result.Result(Array(0..255), error)) pure
-                where `go/crypto/tls`.complete(self) && length >= 0 ensure r ↦ _ && context' ↦ _ {
+                where `go/crypto/tls`.complete(self) && 0 <= length && length <= 8160 && len(go.bytes_of_string(label)) <= 249 ensure r ↦ _ && context' ↦ _ {
             host expr "func(s tls.ConnectionState) ([]byte, error) { return s.ExportKeyingMaterial(${label}, ${context}, ${length}) }(${self})" import "crypto/tls"
         }
         // Go's own, on a pointer to a state, which `ref` makes of a copy
         pub fn ref(self ∈ `go/crypto/tls`.ConnectionState) (r ∈ ConnectionStateRef) where `go/crypto/tls`.complete(self) { host expr "func(s tls.ConnectionState) *tls.ConnectionState { return &s }(${self})" import "crypto/tls" }
         pub fn ExportKeyingMaterial(self ∈ ConnectionStateRef, label ∈ bytestring, context ∈ Array(0..255), length ∈ Word) (r ∈ result.Result(Array(0..255), error)) pure
-                where length >= 0 ensure r ↦ _ && context' ↦ _ {
+                where 0 <= length && length <= 8160 && len(go.bytes_of_string(label)) <= 249 ensure r ↦ _ && context' ↦ _ {
             host expr "${self}.ExportKeyingMaterial(${label}, ${context}, ${length})"
         }
         pub fn Version(self ∈ `go/crypto/tls`.ConnectionState) (0..65535) pure { host expr "int(${self}.Version)" }

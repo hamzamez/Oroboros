@@ -37,7 +37,7 @@ module go/crypto/ed25519 {
             ensure len(r) == 64 && r ↦ _ && priv' ↦ _ && message' ↦ _ {
         host expr "ed25519.Sign(${priv}, ${message})" import "crypto/ed25519"
     }
-    pub fn Verify(pub ∈ Array(0..255), message ∈ Array(0..255), sig ∈ Array(0..255)) (Bool) pure where len(pub) == 32 {
+    pub fn Verify(pub ∈ Array(0..255), message ∈ Array(0..255), sig ∈ Array(0..255)) (Bool) pure where len(pub) == 32 ensure pub' ↦ _ && message' ↦ _ && sig' ↦ _ {
         host expr "ed25519.Verify(${pub}, ${message}, ${sig})" import "crypto/ed25519"
     }
     // a fresh pair, of 32 and 64 bytes where it did not fail
@@ -66,10 +66,10 @@ module go/crypto/ed25519 {
         // the key's last 32 bytes, an ed25519.PublicKey, Public here
         pub fn Public(self ∈ Array(0..255)) (`go/crypto`.PublicKey) pure where len(self) == 64 ensure self' ↦ _ { host expr "ed25519.PrivateKey(${self}).Public()" import "crypto/ed25519" }
         pub fn Equal(self ∈ Array(0..255), x ∈ `go/crypto`.PrivateKey) (Bool) pure { host expr "ed25519.PrivateKey(${self}).Equal(${x})" import "crypto/ed25519" }
-        // the variant the options name; the reader is ignored. Go keeps the key's expansion beside its first byte's address, and compares
-        // the bytes before it uses it
+        // the variant the options name; the reader is ignored. Go keeps the key's expansion beside its first byte's address, no part
+        // of the table, and compares the bytes before it uses it, here and in the package's Sign
         pub fn Sign(self ∈ Array(0..255), rand ∈ `go/io`.Reader, message ∈ Array(0..255), opts ∈ `go/crypto`.SignerOpts) (r ∈ result.Result(Array(0..255), error))
-                where len(self) == 64 ensure self' == self && message' == message && message' ↦ _ && r ↦ _ {
+                where len(self) == 64 ensure self' == self && self' ↦ _ && message' == message && message' ↦ _ && r ↦ _ {
             host expr "ed25519.PrivateKey(${self}).Sign(${rand}, ${message}, ${opts})" import "crypto/ed25519"
         }
     }

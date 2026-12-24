@@ -171,7 +171,7 @@ module go/crypto/x509 {
         host expr "x509.EncryptPEMBlock(${rand}, ${blockType}, ${data}, ${password}, x509.PEMCipher(${alg}))" import "crypto/x509"
     }
 
-    // CERTIFICATES
+    // CERTIFICATES. What a parser of one answers holds der itself, which its header does not give back: a table the program writes, or a window, is refused there
     pub fn ParseCertificate(der ∈ Array(0..255)) (r ∈ result.Result(`go/crypto/x509`.Certificate, error)) ensure r ↦ _ && der' == der {
         host expr "x509.ParseCertificate(${der})" import "crypto/x509"
     }

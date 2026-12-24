@@ -25,6 +25,9 @@ module go/index/suffixarray {
         }
         pub fn FindAllIndex(self ∈ Index, r ∈ `go/regexp`.Regexp, n ∈ Word) (m ∈ Array(Array(Word))) pure ensure m ↦ _ { host expr "${self}.FindAllIndex(${r}, ${n})" import "index/suffixarray" }
         pub fn Write(self ∈ Index, w ∈ `go/io`.Writer) (result.Result((), error)) { host expr "${self}.Write(${w})" import "index/suffixarray" }
-        pub fn Read(self ∈ Index, r ∈ `go/io`.Reader) (result.Result((), error)) { host expr "${self}.Read(${r})" import "index/suffixarray" }
+        // self is emptied first: Go reads into the memory self has, and that is the table New was given
+        pub fn Read(self ∈ Index, r ∈ `go/io`.Reader) (result.Result((), error)) {
+            host expr "func() error { *${self} = suffixarray.Index{}; return ${self}.Read(${r}) }()" import "index/suffixarray"
+        }
     }
 }

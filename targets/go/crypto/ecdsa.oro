@@ -29,12 +29,13 @@ module go/crypto/ecdsa {
     pub fn ParseUncompressedPublicKey(curve ∈ `go/crypto/elliptic`.Curve, data ∈ Array(0..255)) (result.Result(`go/crypto/ecdsa`.PublicKey, error)) pure ensure data' ↦ _ {
         host expr "ecdsa.ParseUncompressedPublicKey(${curve}, ${data})" import "crypto/ecdsa"
     }
-    pub fn Sign(rand ∈ `go/io`.Reader, priv ∈ `go/crypto/ecdsa`.PrivateKey, hash ∈ Array(0..255)) (r ∈ big, s ∈ big, e ∈ result.Result((), error)) ensure hash' == hash && hash' ↦ _ {
+    // r and s, or an error and neither
+    pub fn Sign(rand ∈ `go/io`.Reader, priv ∈ `go/crypto/ecdsa`.PrivateKey, hash ∈ Array(0..255)) (result.Result(big × big, error)) ensure hash' == hash && hash' ↦ _ {
         host expr "ecdsa.Sign(${rand}, ${priv}, ${hash})" import "crypto/ecdsa"
     }
     pub fn Verify(pub_ ∈ `go/crypto/ecdsa`.PublicKey, hash ∈ Array(0..255), r ∈ big, s ∈ big) (Bool) pure ensure hash' ↦ _ { host expr "ecdsa.Verify(${pub_}, ${hash}, ${r}, ${s})" import "crypto/ecdsa" }
     // (r, s) as ASN.1's SEQUENCE { INTEGER, INTEGER }
-    pub fn SignASN1(rand ∈ `go/io`.Reader, priv ∈ `go/crypto/ecdsa`.PrivateKey, hash ∈ Array(0..255)) (result.Result(Array(0..255), error)) ensure hash' == hash && hash' ↦ _ {
+    pub fn SignASN1(rand ∈ `go/io`.Reader, priv ∈ `go/crypto/ecdsa`.PrivateKey, hash ∈ Array(0..255)) (r ∈ result.Result(Array(0..255), error)) ensure hash' == hash && hash' ↦ _ && r ↦ _ {
         host expr "ecdsa.SignASN1(${rand}, ${priv}, ${hash})" import "crypto/ecdsa"
     }
     pub fn VerifyASN1(pub_ ∈ `go/crypto/ecdsa`.PublicKey, hash ∈ Array(0..255), sig ∈ Array(0..255)) (Bool) pure ensure hash' ↦ _ && sig' ↦ _ {

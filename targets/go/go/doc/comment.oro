@@ -64,7 +64,8 @@ module go/go/doc/comment {
         pub fn SetDocLinkURL(self ∈ `go/go/doc/comment`.Printer, f ∈ LinkFunc) (`go/go/doc/comment`.Printer) { host stmt "${self}.DocLinkURL = ${f}" }
         // 0 is 3, <h3> and ###
         pub fn HeadingLevel(self ∈ `go/go/doc/comment`.Printer) (Word) pure { host expr "${self}.HeadingLevel" }
-        pub fn SetHeadingLevel(self ∈ `go/go/doc/comment`.Printer, x ∈ Word) (`go/go/doc/comment`.Printer) { host stmt "${self}.HeadingLevel = ${x}" }
+        // Markdown writes that many #, and Go panics of more than memory holds
+        pub fn SetHeadingLevel(self ∈ `go/go/doc/comment`.Printer, x ∈ Word) (`go/go/doc/comment`.Printer) where x <= 2^30 { host stmt "${self}.HeadingLevel = ${x}" }
         // DocLink.DefaultURL's
         pub fn DocLinkBaseURL(self ∈ `go/go/doc/comment`.Printer) (bytestring) pure { host expr "${self}.DocLinkBaseURL" }
         pub fn SetDocLinkBaseURL(self ∈ `go/go/doc/comment`.Printer, x ∈ bytestring) (`go/go/doc/comment`.Printer) { host stmt "${self}.DocLinkBaseURL = ${x}" }

@@ -522,7 +522,7 @@ module go/go/types {
         pub fn String(self ∈ `go/go/types`.Var) (bytestring) pure { host expr "${self}.String()" }
     }
     module VarKind {
-        pub fn String(self ∈ Word) (bytestring) pure { host expr "types.VarKind(${self}).String()" import "go/types" }
+        pub fn String(self ∈ 0..255) (bytestring) pure { host expr "types.VarKind(${self}).String()" import "go/types" }
     }
     module Scope {
         pub fn Len(self ∈ `go/go/types`.Scope) (0..2^63-1) pure { host expr "${self}.Len()" }

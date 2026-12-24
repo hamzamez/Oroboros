@@ -26,8 +26,8 @@ module go/crypto/elliptic {
     pub fn P521() (Curve) pure { host expr "elliptic.P521()" import "crypto/elliptic" }
     // y² = x³ − 3x + B in ℤ/P, of coordinates in [0, P)
     pub fn on(c ∈ Curve, x ∈ big, y ∈ big) (Bool)
-    // a scalar in [1, N), big-endian, and its point
-    pub fn GenerateKey(curve ∈ Curve, rand ∈ `go/io`.Reader) (priv ∈ Array(0..255), x ∈ big, y ∈ big, e ∈ result.Result((), error)) ensure priv ↦ _ {
+    // a scalar in [1, N), big-endian, and its point (x, y)
+    pub fn GenerateKey(curve ∈ Curve, rand ∈ `go/io`.Reader) (r ∈ result.Result(Array(0..255) × big × big, error)) ensure r ↦ _ {
         host expr "elliptic.GenerateKey(${curve}, ${rand})" import "crypto/elliptic"
     }
     pub fn Marshal(curve ∈ Curve, x ∈ big, y ∈ big) (r ∈ Array(0..255)) pure where on(curve, x, y) || x == 0 && y == 0 ensure len(r) >= 1 && r ↦ _ {

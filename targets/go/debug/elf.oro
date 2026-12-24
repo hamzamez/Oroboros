@@ -1710,6 +1710,7 @@ module go/debug/elf {
         // the symbols but the first, which is index 0 of the file's table
         pub fn Symbols(self ∈ `go/debug/elf`.File) (r ∈ result.Result(Array(`go/debug/elf`.Symbol), error)) ensure r ↦ _ { host expr "${self}.Symbols()" import "debug/elf" }
     }
+    // a header read is a File's, whose fields File has; zero's are zeros, its byte order none. encoding/binary reads into Header32 and Header64, and refuses this one
     module FileHeader {
         pub fn zero() (`go/debug/elf`.FileHeader) { host expr "new(elf.FileHeader)" import "debug/elf" }
         pub fn Class(self ∈ `go/debug/elf`.FileHeader) (0..255) pure { host expr "${self}.Class" }
@@ -1717,7 +1718,7 @@ module go/debug/elf {
         pub fn Version(self ∈ `go/debug/elf`.FileHeader) (0..255) pure { host expr "${self}.Version" }
         pub fn OSABI(self ∈ `go/debug/elf`.FileHeader) (0..255) pure { host expr "${self}.OSABI" }
         pub fn ABIVersion(self ∈ `go/debug/elf`.FileHeader) (0..255) pure { host expr "${self}.ABIVersion" }
-        pub fn ByteOrder(self ∈ `go/debug/elf`.FileHeader) (`go/encoding/binary`.ByteOrder) pure { host expr "${self}.ByteOrder" }
+        pub fn ByteOrder(self ∈ `go/debug/elf`.FileHeader) (Option(`go/encoding/binary`.ByteOrder)) pure { host expr "func() (binary.ByteOrder, bool) { r := ${self}.ByteOrder; return r, r != nil }()" import "encoding/binary" comma_ok }
         pub fn Type(self ∈ `go/debug/elf`.FileHeader) (0..65535) pure { host expr "${self}.Type" }
         pub fn Machine(self ∈ `go/debug/elf`.FileHeader) (0..65535) pure { host expr "${self}.Machine" }
         pub fn Entry(self ∈ `go/debug/elf`.FileHeader) (0..2^64-1) pure { host expr "${self}.Entry" }

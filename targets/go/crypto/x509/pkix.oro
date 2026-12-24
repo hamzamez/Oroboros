@@ -35,8 +35,11 @@ module go/crypto/x509/pkix {
         pub fn SerialNumber(self ∈ Name) (bytestring) pure { host expr "${self}.SerialNumber" }
         pub fn StreetAddress(self ∈ Name) (Array(bytestring)) pure { host expr "${self}.StreetAddress" }
         pub fn String(self ∈ Name) (bytestring) pure { host expr "${self}.String()" }
-        // the name with a sequence's attributes added to it, Go's FillFromRDNSequence, which writes them into a name; a name is a value here
-        pub fn filled(self ∈ Name, rdns ∈ RDNSequence) (Name) pure { host expr "func() pkix.Name { n, s := ${self}, ${rdns}; n.FillFromRDNSequence(&s); return n }()" import "crypto/x509/pkix" }
+        // the name with a sequence's attributes added to it, Go's FillFromRDNSequence, which writes them into a name; a name is a value here. Go appends to the
+        // fields' slices, so each is cut to its length first: two names filled from one share no slot past its end
+        pub fn filled(self ∈ Name, rdns ∈ RDNSequence) (Name) pure {
+            host expr "func(n pkix.Name, s pkix.RDNSequence) pkix.Name { n.Names, n.Country, n.Organization, n.OrganizationalUnit = slices.Clip(n.Names), slices.Clip(n.Country), slices.Clip(n.Organization), slices.Clip(n.OrganizationalUnit); n.Locality, n.Province, n.StreetAddress, n.PostalCode = slices.Clip(n.Locality), slices.Clip(n.Province), slices.Clip(n.StreetAddress), slices.Clip(n.PostalCode); n.FillFromRDNSequence(&s); return n }(${self}, ${rdns})" import "crypto/x509/pkix" "slices"
+        }
         pub fn ToRDNSequence(self ∈ Name) (RDNSequence) pure { host expr "${self}.ToRDNSequence()" }
     }
     module RDNSequence {

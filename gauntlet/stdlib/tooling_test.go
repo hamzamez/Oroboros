@@ -1676,7 +1676,10 @@ var handDeclared = []handEntry{
 	{"go", "targets/go", "crypto/sha256.oro", []string{"go/crypto/sha256"}, nil, false, map[string]string{
 		"go/crypto/sha256.NewFunc": "New itself as a value, a constant of go/hash.Factory (2A): Go's sha256.New unapplied, which the survey does not generate",
 	}, nil, nil},
-	{"go", "targets/go", "crypto/sha512.oro", []string{"go/crypto/sha512"}, nil, false, nil, nil, nil},
+	{"go", "targets/go", "crypto/sha512.oro", []string{"go/crypto/sha512"}, nil, false, map[string]string{
+		"go/crypto/sha512.NewFunc":    "New itself as a value, a constant of go/hash.Factory (2A): Go's sha512.New unapplied, which the survey does not generate",
+		"go/crypto/sha512.New384Func": "New384 itself as a value, a constant of go/hash.Factory (2A): Go's sha512.New384 unapplied, which the survey does not generate",
+	}, nil, nil},
 	{"go", "targets/go", "crypto/sha3.oro", []string{"go/crypto/sha3", "go/crypto/sha3/SHA3", "go/crypto/sha3/SHAKE"}, nil, true, map[string]string{
 		"go/crypto/sha3.New256Func": "New256 itself as a value, a constant of go/hash.Constructor(SHA3) (2A, ADR 0220 item 4): Go's sha3.New256 unapplied, which the survey does not generate",
 	}, nil, nil},
@@ -3551,7 +3554,8 @@ func agreeOne(word core.Word, name string, h, g emit.Prim, hres, gres func(strin
 			callee = spelled + "(%s)." + strings.TrimPrefix(callee, "%s.")
 		}
 	}
-	if callee == "" || !strings.Contains(h.Form, callee) {
+	// a receiver a template names twice is written by its place
+	if callee == "" || !strings.Contains(h.Form, callee) && !(strings.HasPrefix(callee, "%s.") && strings.Contains(h.Form, "%[1]"+callee[1:])) {
 		return fmt.Errorf("%s: the template %q does not call the host's %s", name, h.Form, callee)
 	}
 	// AN IMPORT IS NEEDED ONLY BY A TEMPLATE THAT NAMES THE PACKAGE: a method

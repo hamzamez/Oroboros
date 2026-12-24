@@ -29,7 +29,7 @@ module go/crypto/rsa {
     pub fn factors(k ∈ `go/crypto/rsa`.PrivateKey) (0..2^63-1)
     pub fn GenerateKey(random ∈ `go/io`.Reader, bits ∈ Word) (result.Result(`go/crypto/rsa`.PrivateKey, error)) { host expr "rsa.GenerateKey(${random}, ${bits})" import "crypto/rsa" }
     // the digest's one signature under the key
-    pub fn SignPKCS1v15(random ∈ `go/io`.Reader, priv ∈ `go/crypto/rsa`.PrivateKey, hash ∈ `go/crypto`.Hash, hashed ∈ Array(0..255)) (result.Result(Array(0..255), error)) ensure hashed' == hashed && hashed' ↦ _ {
+    pub fn SignPKCS1v15(random ∈ `go/io`.Reader, priv ∈ `go/crypto/rsa`.PrivateKey, hash ∈ `go/crypto`.Hash, hashed ∈ Array(0..255)) (r ∈ result.Result(Array(0..255), error)) ensure hashed' == hashed && hashed' ↦ _ && r ↦ _ {
         host expr "rsa.SignPKCS1v15(${random}, ${priv}, ${hash}, ${hashed})" import "crypto/rsa"
     }
     pub fn VerifyPKCS1v15(pub_ ∈ `go/crypto/rsa`.PublicKey, hash ∈ `go/crypto`.Hash, hashed ∈ Array(0..255), sig ∈ Array(0..255)) (result.Result((), error)) pure ensure hashed' ↦ _ && sig' ↦ _ {
@@ -39,16 +39,16 @@ module go/crypto/rsa {
     pub set PSSOptions = host "*rsa.PSSOptions"
     pub fn PSSOptionsOf(saltLength ∈ Word) (PSSOptions) pure { host expr "&rsa.PSSOptions{SaltLength: ${saltLength}}" import "crypto/rsa" }
     // a digest's signature with a salt of Go's choice
-    pub fn SignPSS(random ∈ `go/io`.Reader, priv ∈ `go/crypto/rsa`.PrivateKey, hash ∈ `go/crypto`.Hash, digest ∈ Array(0..255), opts ∈ PSSOptions) (result.Result(Array(0..255), error)) ensure digest' == digest && digest' ↦ _ {
+    pub fn SignPSS(random ∈ `go/io`.Reader, priv ∈ `go/crypto/rsa`.PrivateKey, hash ∈ `go/crypto`.Hash, digest ∈ Array(0..255), opts ∈ PSSOptions) (r ∈ result.Result(Array(0..255), error)) ensure digest' == digest && digest' ↦ _ && r ↦ _ {
         host expr "rsa.SignPSS(${random}, ${priv}, ${hash}, ${digest}, ${opts})" import "crypto/rsa"
     }
     pub fn VerifyPSS(pub_ ∈ `go/crypto/rsa`.PublicKey, hash ∈ `go/crypto`.Hash, digest ∈ Array(0..255), sig ∈ Array(0..255), opts ∈ PSSOptions) (result.Result((), error)) pure ensure digest' ↦ _ && sig' ↦ _ {
         host expr "rsa.VerifyPSS(${pub_}, ${hash}, ${digest}, ${sig}, ${opts})" import "crypto/rsa"
     }
-    pub fn EncryptPKCS1v15(random ∈ `go/io`.Reader, pub_ ∈ `go/crypto/rsa`.PublicKey, msg ∈ Array(0..255)) (result.Result(Array(0..255), error)) ensure msg' == msg && msg' ↦ _ {
+    pub fn EncryptPKCS1v15(random ∈ `go/io`.Reader, pub_ ∈ `go/crypto/rsa`.PublicKey, msg ∈ Array(0..255)) (r ∈ result.Result(Array(0..255), error)) ensure msg' == msg && msg' ↦ _ && r ↦ _ {
         host expr "rsa.EncryptPKCS1v15(${random}, ${pub_}, ${msg})" import "crypto/rsa"
     }
-    pub fn DecryptPKCS1v15(random ∈ `go/io`.Reader, priv ∈ `go/crypto/rsa`.PrivateKey, ciphertext ∈ Array(0..255)) (result.Result(Array(0..255), error)) ensure ciphertext' == ciphertext && ciphertext' ↦ _ {
+    pub fn DecryptPKCS1v15(random ∈ `go/io`.Reader, priv ∈ `go/crypto/rsa`.PrivateKey, ciphertext ∈ Array(0..255)) (r ∈ result.Result(Array(0..255), error)) ensure ciphertext' == ciphertext && ciphertext' ↦ _ && r ↦ _ {
         host expr "rsa.DecryptPKCS1v15(${random}, ${priv}, ${ciphertext})" import "crypto/rsa"
     }
     // the options with their hash, which PrivateKey.Sign asks them for; PSSSaltLengthAuto takes the longest salt, and finds it when verifying

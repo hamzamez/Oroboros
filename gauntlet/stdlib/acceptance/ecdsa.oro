@@ -155,8 +155,7 @@ export fn main() {
                 i >= 5 -> k
                 else -> {
                     m = sha256.Sum256(array { (i * 31 + j) % 256 : j ∈ 0..99 })
-                    (u, v, w) = ecdsa.Sign(rand.Reader(), key, m)
-                    ours = case w { result.'ok(o) -> verified(x, y, bi.SetBytes(m), u, v); result.'err(z) -> false }
+                    ours = case ecdsa.Sign(rand.Reader(), key, m) { result.'ok((u, v)) -> verified(x, y, bi.SetBytes(m), u, v); result.'err(z) -> false }
                     (f, g) = signed(d, bi.SetBytes(m), bi.SetBytes(digest("nonce")) + i)
                     again(i + 1, if ours && ecdsa.Verify(sk.PublicKey(key), m, f, g) { k + 1 } else { k })
                 }

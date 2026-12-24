@@ -1,0 +1,53 @@
+// patient URL: THE PAGE AT URL ON THE STANDARD OUTPUT, asked for again where the server is busy: answered 503, or not reached, it waits a tenth of a second, then two, four and eight, and gives up.
+//
+//   oro run examples/net/patient.oro -- http://localhost:8080/
+//
+// The patience is in how the client sends one request, its transport, so each request of a redirection has it too and nothing that uses the client knows. A transport is one function, and Go calls it
+// from whichever goroutine asks: it holds nothing but the transport under it, which any number may use at once.
+use go/fmt
+use go/io
+use go/io/ReadCloser
+use go/net/http
+use go/net/http/Client
+use go/net/http/Request
+use go/net/http/Response
+use go/net/http/RoundTripper
+use go/os
+use go/time
+use result
+
+tries = 5
+
+fn say(why) { ignore(fmt.Fprintln(os.Stderr(), "patient:", why)) }
+
+// only a GET is asked here: a request with a body could not be sent twice, its reader read the first time
+fn patiently(under, req) {
+    loop k = 1, wait = 100 * time.Millisecond {
+        else -> {
+            r = RoundTripper.RoundTrip(under, req)
+            busy = case r { result.'err(_) -> true; result.'ok(a) -> Response.StatusCode(a) == http.StatusServiceUnavailable }
+            if !busy || k >= tries { r } else {
+                case r { result.'err(e) -> say(e); result.'ok(a) -> { ignore(ReadCloser.Close(Response.Body(a))); say("busy") } }
+                time.Sleep(wait)
+                again(k + 1, wait * 2)
+            }
+        }
+    }
+}
+
+export fn main() {
+    args = os.Args()
+    if len(args) != 2 { say("give one address"); os.Exit(2) } else {
+        under = http.DefaultTransport()
+        client = Client.SetTransport(http.NewClient(), record { RoundTrip : fn(req) { patiently(under, req) } })
+        case Client.Get(client, args[1]) {
+            result.'err(e) -> { say(e); os.Exit(1) }
+            result.'ok(a)  -> {
+                (n, e) = io.Copy(os.Stdout(), Response.Body(a))
+                ignore(ReadCloser.Close(Response.Body(a)))
+                ignore(n)
+                case e { result.'ok(_) -> (); result.'err(why) -> { say(why); os.Exit(1) } }
+            }
+        }
+    }
+}

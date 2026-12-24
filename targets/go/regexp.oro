@@ -43,10 +43,10 @@ module go/regexp {
     axiom Regexp ⊆ Shared
 
     // EACH COMPILE AND EACH COPY MAKES A NEW Regexp, which Longest changes in place, so none is pure
-    pub fn Compile(expr ∈ bytestring) (result.Result(Regexp, error)) {
+    pub fn Compile(expr ∈ bytestring) (r ∈ result.Result(Regexp, error)) ensure r ↦ _ {
         host expr "regexp.Compile(${expr})" import "regexp"
     }
-    pub fn CompilePOSIX(expr ∈ bytestring) (result.Result(Regexp, error)) {
+    pub fn CompilePOSIX(expr ∈ bytestring) (r ∈ result.Result(Regexp, error)) ensure r ↦ _ {
         host expr "regexp.CompilePOSIX(${expr})" import "regexp"
     }
     pub fn MatchString(pattern ∈ bytestring, s ∈ bytestring) (result.Result(Bool, error)) pure {
@@ -77,7 +77,7 @@ module go/regexp {
             host expr "${self}.SubexpIndex(${name})" import "regexp"
         }
         pub fn LiteralPrefix(self ∈ Regexp) (bytestring × Bool) pure { host expr "${self}.LiteralPrefix()" import "regexp" }
-        pub fn Copy(self ∈ Regexp) (Regexp) { host expr "${self}.Copy()" import "regexp" }
+        pub fn Copy(self ∈ Regexp) (r ∈ Regexp) ensure r ↦ _ { host expr "${self}.Copy()" import "regexp" }
 
         // from here on, each match the longest from its beginning and not the first the pattern prefers: the Regexp changed in place, for all who hold it
         pub fn Longest(self ∈ Regexp) (Regexp) where self ↦ _ ensure self' ↦ _ { host stmt "${self}.Longest()" import "regexp" }

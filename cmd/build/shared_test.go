@@ -26,6 +26,7 @@ use go/bytes
 use go/bytes/Buffer
 use go/os as gos
 use go/net/http
+use go/net/http/Client
 use go/time
 use result
 fn hit(n ∈ 0..2^62 inout) (0..2^62) { if n < 2^62 { n := n + 1 }; n }
@@ -198,6 +199,9 @@ export fn main() { var n := 0; var m := 0; ` + handle + `on(n, fn() { ignore(hit
 		{"given to the host inside its step", `fn wrap(n ∈ 0..9 inout) () { ` + handle + `n := 3 }) }
 export fn main() { var n := 0; wrap(n) }`, "it is given inside a step that has n", "eval.PlantKeptInsideItsStep"},
 		{"alone after it is given", `export fn main() { case regexp.Compile("a+") { result.'err(_) -> (); result.'ok(re) -> { ` + handle + `if Regexp.MatchString(re, "a") { ignore(fmt.Fprintf(w, "x")) } else { () } }); ignore(Regexp.Longest(re)) } } }`, "to itself while it runs", "ir.PlantAloneUnasked"},
+		{"another's, asked for in the function", `export fn main() { ` + handle + `ignore(Client.SetTimeout(http.DefaultClient(), 5)) }) }`, "http`.DefaultClient answers one that others may have too", "ir.PlantAnswerTakenForNew"},
+		{"another's, of two arms", `export fn main() { c = if len(gos.Args()) > 1 { http.NewClient() } else { http.DefaultClient() }; ignore(Client.SetTimeout(c, 5)) }`, "http`.DefaultClient answers one that others may have too", "ir.PlantAnswerTakenForNew"},
+		{"its own", `export fn main() { c = if len(gos.Args()) > 1 { http.NewClient() } else { http.NewClient() }; ignore(Client.SetTimeout(Client.SetTimeout(c, 5), 6)) }`, "", ""},
 		{"alone in the function", `export fn main() { case regexp.Compile("a+") { result.'err(_) -> (); result.'ok(re) -> { ` + handle + `ignore(Regexp.Longest(re)) }) } } }`, "to itself while it runs", "ir.PlantAloneUnasked"},
 	} {
 		_, err := genOut(t, sharedHead+c.src+"\n", "")

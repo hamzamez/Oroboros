@@ -74,6 +74,7 @@ module go/net/http {
     pub set ResponseController = host "*http.ResponseController"
     pub set ResponseWriter = host "http.ResponseWriter"
     pub set RoundTripper = host "http.RoundTripper"
+    repr RoundTripper record { RoundTrip }
     pub set ServeMux = host "*http.ServeMux"
     pub set Server = host "*http.Server"
     pub set Transport = host "*http.Transport"
@@ -377,7 +378,7 @@ module go/net/http {
 
     module Client {
         use result
-        pub fn new(jar ∈ `go/net/http`.CookieJar, timeout ∈ -2^63..2^63-1, transport ∈ `go/net/http`.RoundTripper) (Client) {
+        pub fn new(jar ∈ `go/net/http`.CookieJar, timeout ∈ -2^63..2^63-1, transport ∈ `go/net/http`.RoundTripper) (r ∈ Client) ensure r ↦ _ {
             host expr "(&http.Client{Jar: ${jar}, Timeout: time.Duration(${timeout}), Transport: ${transport}})" import "net/http" "time"
         }
         // the timeout is of the whole exchange, the body's reading in it, and 0 is none
@@ -421,7 +422,7 @@ module go/net/http {
         pub fn TLSClientConfig(self ∈ Transport) (Option(`go/crypto/tls`.Config)) pure { host expr "${self}.TLSClientConfig" }
         // before the first request: Go reads it then, on a goroutine of its own
         pub fn SetTLSClientConfig(self ∈ Transport, v ∈ `go/crypto/tls`.Config) (Transport) where self ↦ _ ensure self' ↦ _ { host stmt "${self}.TLSClientConfig = ${v}" }
-        pub fn Clone(self ∈ Transport) (Transport) { host expr "${self}.Clone()" }
+        pub fn Clone(self ∈ Transport) (r ∈ Transport) ensure r ↦ _ { host expr "${self}.Clone()" }
         pub fn CloseIdleConnections(self ∈ Transport) (Transport) { host stmt "${self}.CloseIdleConnections()" }
         pub fn NewClientConn(self ∈ Transport, ctx ∈ `go/context`.Context, scheme ∈ bytestring, address ∈ bytestring) (result.Result(`go/net/http`.ClientConn, error)) {
             host expr "${self}.NewClientConn(${ctx}, ${scheme}, ${address})"

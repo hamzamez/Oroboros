@@ -2,6 +2,7 @@ package ir
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/hamzamez/oroboros/core"
@@ -137,6 +138,48 @@ func heldAlone(tg *emit.Target, f *Func, kept map[V]bool) error {
 		}
 	}
 	shared, lam := map[V]bool{}, map[V]*Region{}
+	from := map[V]*Stmt{}
+	// whose is what a call answers that does not say it is new: http.DefaultClient's is every request's, whoever asks for it, though no function was given it
+	var others func(v V, n int) string
+	others = func(v V, n int) string {
+		v = root(v)
+		s := from[v]
+		if s == nil || n == 0 || PlantAnswerTakenForNew {
+			return ""
+		}
+		at := slices.Index(s.Res, v)
+		switch s.Op {
+		case OCall:
+			if p := tg.Prims.At(s.Name); p.HostCall() && !p.Gives(at) {
+				for j, x := range s.Args { // what a call answers of the one object it had to itself is that object's, `t.Parse(s)`
+					if p.Alone[j] && f.Types[x] == f.Types[v] {
+						return others(x, n-1)
+					}
+				}
+				return s.Name
+			}
+		case OIf, OLoop:
+			k := TYield
+			if s.Op == OLoop {
+				if k = TBreak; at < 0 { // a variable of the loop's: what it begins with
+					if at = slices.Index(s.Sub[0].Params, v); at >= 0 && at < len(s.Args) {
+						return others(s.Args[at], n-1)
+					}
+					return ""
+				}
+			}
+			for _, sub := range s.Sub {
+				for _, y := range exitsOf(sub, k) {
+					if at < len(y) {
+						if who := others(y[at], n-1); who != "" {
+							return who
+						}
+					}
+				}
+			}
+		}
+		return ""
+	}
 	var err error
 	var walk func(r *Region)
 	walk = func(r *Region) {
@@ -148,6 +191,14 @@ func heldAlone(tg *emit.Target, f *Func, kept map[V]bool) error {
 		}
 		for i := range r.Stmts {
 			s := &r.Stmts[i]
+			for _, v := range s.Res {
+				from[v] = s
+			}
+			if s.Op == OLoop {
+				for _, v := range s.Sub[0].Params {
+					from[v] = s
+				}
+			}
 			if s.Op == OFn && len(s.Res) == 1 {
 				lam[s.Res[0]] = s.Sub[0]
 				if !kept[s.Res[0]] {
@@ -165,11 +216,21 @@ func heldAlone(tg *emit.Target, f *Func, kept map[V]bool) error {
 						walk(lam[a])
 					} else if p.Alone[j] && shared[root(a)] && err == nil && !PlantAloneUnasked {
 						err = fmt.Errorf("%s needs %s to itself while it runs, and a function whose calls may run at once with this has it too (ADR 0267). Call it before the function is given, or make the function one of its own",
-							core.ShowName(s.Name), nameOf(f, root(a)))
+							shown(s.Name), nameOf(f, root(a)))
+					} else if who := others(a, 8); p.Alone[j] && who != "" && err == nil {
+						err = fmt.Errorf("%s needs %s to itself while it runs, and %s answers one that others may have too: its declaration does not say it is new, `ensure r ↦ _` (ADR 0267). Make one of your own",
+							shown(s.Name), nameOf(f, root(a)), shown(who))
 					}
 				}
 				if len(s.Res) == 1 && len(s.Args) > 0 && p.Kind == "stmt" && f.Types[s.Res[0]] == f.Types[s.Args[0]] {
 					same[s.Res[0]] = s.Args[0]
+				}
+				for j, x := range s.Args {
+					for k, v := range s.Res {
+						if p.Alone[j] && !p.Gives(k) && f.Types[x] == f.Types[v] {
+							same[v] = x
+						}
+					}
 				}
 			}
 			for _, sub := range s.Sub {
@@ -185,6 +246,18 @@ func heldAlone(tg *emit.Target, f *Func, kept map[V]bool) error {
 	}
 	walk(f.Body)
 	return err
+}
+
+// PlantAnswerTakenForNew takes what any call answers for the program's own, as before: a handler that sets http.DefaultClient's timeout, which every request writes at once
+// (TestWhatCallsThatOverlapHold).
+var PlantAnswerTakenForNew bool
+
+// shown is a call as the program names it, without what the compiler made of it, `SetTransport#object1`.
+func shown(name string) string {
+	if i := strings.LastIndexByte(name, '#'); i > 0 {
+		name = name[:i]
+	}
+	return core.ShowName(name)
 }
 
 // nameOf is what a value is, as the program wrote it, or nothing more than one.

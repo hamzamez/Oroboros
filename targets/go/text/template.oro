@@ -45,13 +45,13 @@ module go/text/template {
     // what `if` decides: whether the value is not its type's zero, and whether that has a meaning
     pub fn IsTrue(val ∈ go.Value) (Bool × Bool) pure { host expr "template.IsTrue(${val})" import "text/template" }
 
-    pub fn New(name ∈ bytestring) (Template) { host expr "template.New(${name})" import "text/template" }
+    pub fn New(name ∈ bytestring) (r ∈ Template) ensure r ↦ _ { host expr "template.New(${name})" import "text/template" }
     // the templates of the files, or of the files a pattern matches, the first's its result: one file at least, or an error
-    pub fn ParseFiles(filenames ∈ Array(bytestring)) (result.Result(Template, error)) variadic ensure filenames' == filenames && filenames' ↦ _ {
+    pub fn ParseFiles(filenames ∈ Array(bytestring)) (r ∈ result.Result(Template, error)) variadic ensure r ↦ _ && filenames' == filenames && filenames' ↦ _ {
         host expr "template.ParseFiles(${filenames}...)" import "text/template"
     }
-    pub fn ParseGlob(pattern ∈ bytestring) (result.Result(Template, error)) { host expr "template.ParseGlob(${pattern})" import "text/template" }
-    pub fn ParseFS(fsys ∈ `go/io/fs`.FS, patterns ∈ Array(bytestring)) (result.Result(Template, error)) variadic ensure patterns' == patterns && patterns' ↦ _ {
+    pub fn ParseGlob(pattern ∈ bytestring) (r ∈ result.Result(Template, error)) ensure r ↦ _ { host expr "template.ParseGlob(${pattern})" import "text/template" }
+    pub fn ParseFS(fsys ∈ `go/io/fs`.FS, patterns ∈ Array(bytestring)) (r ∈ result.Result(Template, error)) variadic ensure r ↦ _ && patterns' == patterns && patterns' ↦ _ {
         host expr "template.ParseFS(${fsys}, ${patterns}...)" import "text/template"
     }
     // a map from a function's name in a template to the function; `Funcs` panics where a value is no function, so a program gives its own by FuncMap.put
@@ -71,12 +71,12 @@ module go/text/template {
         pub fn Name(self ∈ `go/text/template`.Template) (bytestring) pure { host expr "${self}.Name()" }
         pub fn Tree(self ∈ `go/text/template`.Template) (Option(`go/text/template/parse`.Tree)) pure { host expr "${self}.Tree" }
         // a template of this one's set, defined by nothing yet
-        pub fn New(self ∈ `go/text/template`.Template, name ∈ bytestring) (`go/text/template`.Template) { host expr "${self}.New(${name})" }
+        pub fn New(self ∈ `go/text/template`.Template, name ∈ bytestring) (`go/text/template`.Template) where self ↦ _ ensure self' ↦ _ { host expr "${self}.New(${name})" }
         pub fn Lookup(self ∈ `go/text/template`.Template, name ∈ bytestring) (Option(`go/text/template`.Template)) pure { host expr "${self}.Lookup(${name})" }
         // the set, in no order: Go walks a map, so two answers differ, and neither call is pure
         pub fn Templates(self ∈ `go/text/template`.Template) (r ∈ Array(`go/text/template`.Template)) ensure r ↦ _ { host expr "${self}.Templates()" }
         pub fn DefinedTemplates(self ∈ `go/text/template`.Template) (bytestring) { host expr "${self}.DefinedTemplates()" }
-        pub fn Clone(self ∈ `go/text/template`.Template) (result.Result(`go/text/template`.Template, error)) { host expr "${self}.Clone()" }
+        pub fn Clone(self ∈ `go/text/template`.Template) (r ∈ result.Result(`go/text/template`.Template, error)) ensure r ↦ _ { host expr "${self}.Clone()" }
 
         // these answer the template they are given
         pub fn Delims(self ∈ `go/text/template`.Template, left ∈ bytestring, right ∈ bytestring) (`go/text/template`.Template) where self ↦ _ ensure self' ↦ _ { host expr "${self}.Delims(${left}, ${right})" }

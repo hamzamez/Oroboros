@@ -24,7 +24,7 @@ module go/net/http/cgi {
     }
     pub fn Serve(handler ∈ `go/net/http`.Handler) (result.Result((), error)) { host expr "cgi.Serve(${handler})" import "net/http/cgi" }
     // the program's path, and the prefix of the URL's path it is given the rest of
-    pub fn HandlerOf(path ∈ bytestring, root ∈ bytestring) (`go/net/http/cgi`.Handler) { host expr "&cgi.Handler{Path: ${path}, Root: ${root}}" import "net/http/cgi" }
+    pub fn HandlerOf(path ∈ bytestring, root ∈ bytestring) (r ∈ `go/net/http/cgi`.Handler) ensure r ↦ _ { host expr "&cgi.Handler{Path: ${path}, Root: ${root}}" import "net/http/cgi" }
     module Handler {
         pub fn ServeHTTP(self ∈ `go/net/http/cgi`.Handler, rw ∈ `go/net/http`.ResponseWriter, req ∈ `go/net/http`.Request) (`go/net/http/cgi`.Handler) { host stmt "${self}.ServeHTTP(${rw}, ${req})" }
         pub fn SetDir(self ∈ `go/net/http/cgi`.Handler, v ∈ bytestring) (`go/net/http/cgi`.Handler) where self ↦ _ ensure self' ↦ _ { host stmt "${self}.Dir = ${v}" }

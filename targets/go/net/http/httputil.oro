@@ -41,9 +41,9 @@ module go/net/http/httputil {
     pub fn ErrPersistEOF() (`go/net/http`.ProtocolError) pure { host expr "httputil.ErrPersistEOF" import "net/http/httputil" }
     pub fn ErrClosed() (`go/net/http`.ProtocolError) pure { host expr "httputil.ErrClosed" import "net/http/httputil" }
     pub fn ErrPipeline() (`go/net/http`.ProtocolError) pure { host expr "httputil.ErrPipeline" import "net/http/httputil" }
-    pub fn NewSingleHostReverseProxy(target ∈ `go/net/url`.URL) (ReverseProxy) { host expr "httputil.NewSingleHostReverseProxy(${target})" import "net/http/httputil" }
+    pub fn NewSingleHostReverseProxy(target ∈ `go/net/url`.URL) (r ∈ ReverseProxy) ensure r ↦ _ { host expr "httputil.NewSingleHostReverseProxy(${target})" import "net/http/httputil" }
     pub set RewriteFunc = fn(r ∈ ProxyRequest) ()
-    pub fn NewReverseProxy(rewrite ∈ RewriteFunc) (ReverseProxy) { host expr "&httputil.ReverseProxy{Rewrite: ${rewrite}}" import "net/http/httputil" }
+    pub fn NewReverseProxy(rewrite ∈ RewriteFunc) (r ∈ ReverseProxy) ensure r ↦ _ { host expr "&httputil.ReverseProxy{Rewrite: ${rewrite}}" import "net/http/httputil" }
     pub fn NewClientConn(c ∈ `go/net`.Conn, r ∈ `go/bufio`.Reader) (`go/net/http/httputil`.ClientConn) { host expr "httputil.NewClientConn(${c}, ${r})" import "net/http/httputil" }
     pub fn NewProxyClientConn(c ∈ `go/net`.Conn, r ∈ `go/bufio`.Reader) (`go/net/http/httputil`.ClientConn) { host expr "httputil.NewProxyClientConn(${c}, ${r})" import "net/http/httputil" }
     pub fn NewServerConn(c ∈ `go/net`.Conn, r ∈ `go/bufio`.Reader) (ServerConn) { host expr "httputil.NewServerConn(${c}, ${r})" import "net/http/httputil" }

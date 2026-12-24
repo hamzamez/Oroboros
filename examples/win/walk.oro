@@ -1,0 +1,54 @@
+// The files of the directory it is run in and of those inside it: each one's size, the time it was last written in UTC, and its path, then how many there are and how long together.
+// The directories waiting are a queue: a directory's entries are read by one search, and each directory among them waits its turn. A link to a directory is not entered.
+use win/print
+use llvm/str
+use windows/fileapi
+use windows/minwinbase
+use windows/timezoneapi
+use windows/winnt
+
+cap = 4096
+
+fn end(t) { loop i = 0 { i >= len(t) -> i; t[i] == 0 -> i; else -> again(i + 1) } }
+
+// the time as its digits, 20261224030948, and 0 where it is none
+fn time(d ∈ minwinbase.WIN32_FIND_DATAA) {
+    (t, ok) = timezoneapi.FileTimeToSystemTime(d.ftLastWriteTime)
+    if ok == 0 { 0 } else { ((((t.wYear * 100 + t.wMonth) * 100 + t.wDay) * 100 + t.wHour) * 100 + t.wMinute) * 100 + t.wSecond }
+}
+
+export fn main() {
+    var waiting := array { "" : k ∈ 0..cap-1 }
+    (files, bytes, lost) = loop i = 0, n = 1, files = 0, bytes = 0, lost = 0 {
+        i >= n || i >= cap -> (files, bytes, lost)
+        else -> {
+            at = waiting[i]
+            all = at ++ "*"
+            (m, f, b, l) = if !nulfree(all) { (n, files, bytes, lost + 1) } else { fileapi.search(all, (n, files, bytes, lost), fn(acc, d) {
+                (m, f, b, l) = acc
+                name = d.cFileName[0:end(d.cFileName)]
+                case {
+                    !utf8_valid(name) -> (m, f, b, l + 1)
+                    else -> {
+                        s = str.text(name)
+                        isdir = (d.dwFileAttributes & winnt.FILE_ATTRIBUTE_DIRECTORY) != 0
+                        link = (d.dwFileAttributes & winnt.FILE_ATTRIBUTE_REPARSE_POINT) != 0
+                        case {
+                            s == "." || s == ".." -> acc
+                            isdir && link -> acc
+                            isdir && m < cap -> { waiting[m] := at ++ s ++ "\\"; (m + 1, f, b, l) }
+                            isdir -> (m, f, b, l + 1)
+                            else -> {
+                                size = d.nFileSizeHigh * 2^32 + d.nFileSizeLow
+                                ignore(print.print_str(decimal(size) ++ " " ++ decimal(time(d)) ++ " " ++ at ++ s))
+                                (m, f + 1, b + size, l)
+                            }
+                        }
+                    }
+                }
+            }) }
+            again(i + 1, m, f, b, l)
+        }
+    }
+    ignore(print.print_str(decimal(files) ++ " files, " ++ decimal(bytes) ++ " bytes, " ++ decimal(lost) ++ " not read"))
+}

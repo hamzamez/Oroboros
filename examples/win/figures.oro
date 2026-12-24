@@ -1,0 +1,34 @@
+// The figures of the machine it is run on: its processors and pages, its memory, the volume it is run in, its name, and how long it has been up.
+use win/print
+use llvm/str
+use windows/fileapi
+use windows/sysinfoapi
+use windows/winnt
+
+fn says(what ∈ String, n) () { ignore(print.print_str(what ++ " " ++ decimal(n))) }
+
+fn text(b, n) (String) {
+    case { n > len(b) -> "?"; utf8_valid(b[0:n]) -> str.text(b[0:n]); else -> "?" }
+}
+
+export fn main() {
+    s = sysinfoapi.GetNativeSystemInfo()
+    says("processors", s.dwNumberOfProcessors)
+    says("page", s.dwPageSize)
+    says("granularity", s.dwAllocationGranularity)
+    (m, known) = sysinfoapi.GlobalMemoryStatusEx()
+    if known != 0 {
+        says("memory", m.ullTotalPhys)
+        ignore(print.print_str(if m.ullAvailPhys <= m.ullTotalPhys { "some of it free" } else { "more free than there is" }))
+    } else { ignore(print.print_str("memory ?")) }
+    (free, all, left, ok) = fileapi.GetDiskFreeSpaceExA_null()
+    if ok != 0 && free <= left && left <= all { says("volume", all) } else { ignore(print.print_str("volume ?")) }
+    var b := array { 0 : k ∈ 0..259 }
+    n = sysinfoapi.GetSystemDirectoryA(b)
+    ignore(print.print_str("system " ++ text(b, n)))
+    var c := array { 0 : k ∈ 0..259 }
+    var long := 260
+    named = sysinfoapi.GetComputerNameExA(sysinfoapi.ComputerNameDnsHostname, c, long)
+    ignore(print.print_str("name " ++ (if named != 0 { text(c, long) } else { "?" })))
+    says("up", sysinfoapi.GetTickCount64())
+}

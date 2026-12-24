@@ -30,14 +30,14 @@ setupapi.SetupOpenInfFileA	niche	-1	its page: INVALID_HANDLE_VALUE where it fail
 setupapi.SetupOpenMasterInf	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
 tlhelp32.CreateToolhelp32Snapshot	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
 tlhelp32.MODULEENTRY32	size	dwSize	its page: set it to sizeof(MODULEENTRY32) before Module32First
-tlhelp32.Module32First	sal	lpme _Inout_	its page: a pointer to a MODULEENTRY32 structure, whose dwSize the caller sets and which it fills
-tlhelp32.Module32Next	sal	lpme _Inout_	its page: a pointer to a MODULEENTRY32 structure, whose dwSize the caller sets and which it fills; its page marks it [out], and dwSize is read
+tlhelp32.Module32First	sal	lpme _Out_	its page: it fills the structure, and of what it is given reads dwSize alone, which the layout writes
+tlhelp32.Module32Next	sal	lpme _Out_	its page: it fills the structure, and of what it is given reads dwSize alone, which the layout writes
 tlhelp32.PROCESSENTRY32	size	dwSize	its page: set it to sizeof(PROCESSENTRY32) before Process32First
-tlhelp32.Process32First	sal	lppe _Inout_	its page: a pointer to a PROCESSENTRY32 structure, whose dwSize the caller sets and which it fills
-tlhelp32.Process32Next	sal	lppe _Inout_	its page: a pointer to a PROCESSENTRY32 structure, whose dwSize the caller sets and which it fills; its page marks it [out], and dwSize is read
+tlhelp32.Process32First	sal	lppe _Out_	its page: it fills the structure, and of what it is given reads dwSize alone, which the layout writes
+tlhelp32.Process32Next	sal	lppe _Out_	its page: it fills the structure, and of what it is given reads dwSize alone, which the layout writes
 tlhelp32.THREADENTRY32	size	dwSize	its page: set it to sizeof(THREADENTRY32) before Thread32First
-tlhelp32.Thread32First	sal	lpte _Inout_	its page: a pointer to a THREADENTRY32 structure, whose dwSize the caller sets and which it fills
-tlhelp32.Thread32Next	sal	lpte _Inout_	its page: a pointer to a THREADENTRY32 structure, whose dwSize the caller sets and which it fills; its page marks it [out], and dwSize is read
+tlhelp32.Thread32First	sal	lpte _Out_	its page: it fills the structure, and of what it is given reads dwSize alone, which the layout writes
+tlhelp32.Thread32Next	sal	lpte _Out_	its page: it fills the structure, and of what it is given reads dwSize alone, which the layout writes
 winbase.CreateActCtxA	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
 winbase.CreateFileTransactedA	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
 winbase.CreateMailslotA	niche	-1	its page: INVALID_HANDLE_VALUE where it fails

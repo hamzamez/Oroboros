@@ -228,6 +228,8 @@ type Prim struct {
 	// Said is each result's name in the header, by the claims' name of it (core.Sig.Said).
 	Said map[string]string
 	// InTurn are the parameters whose methods the host calls one after another on the caller's thread, `w ∈ Writer ordered` (ADR 0284).
+	// Objs are the objects a call is given as their functions (OverObject).
+	Objs   []Made
 	InTurn map[int]bool
 	// OutOpts are those of Outs declared of an Option(K), K a handle: the host writes K's address, and NULL is none (ADR 0131, 0164).
 	OutOpts  []int

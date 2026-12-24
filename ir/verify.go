@@ -1038,7 +1038,7 @@ func (v *verifier) stmt(s *Stmt) {
 				// `buffer any`: its type is checked as one with b′, which is
 				// its last version, and with the region's parameter (fnRegion)
 				if k := p.Lends(); k > 0 && j >= p.LendArg && j < p.LendArg+k {
-					if i := j - p.LendArg; len(s.Res) > i && v.f.Types[s.Res[i]] != v.f.Types[a] {
+					if i := j - p.LendArg; len(s.Res) > i && !sameTable(v.f.Types[s.Res[i]], v.f.Types[a]) {
 						v.add("W5: %s's b′ %%%d is %s, and the buffer it lends %%%d is %s", s.Name, s.Res[i], v.f.Types[s.Res[i]], a, v.f.Types[a])
 					}
 					continue
@@ -1433,7 +1433,7 @@ func (v *verifier) fnRegion(s *Stmt, where string) {
 	body := s.Sub[0]
 	if k := len(s.Args); operands == k && k > 0 && len(body.Params) >= k {
 		for i, x := range s.Args {
-			if lp := body.Params[len(body.Params)-k+i]; v.f.Types[lp] != v.f.Types[x] {
+			if lp := body.Params[len(body.Params)-k+i]; !sameTable(v.f.Types[lp], v.f.Types[x]) {
 				v.add("W5: %s's lent parameter %%%d is %s, and the buffer it is lent %%%d is %s", where, lp, v.f.Types[lp], x, v.f.Types[x])
 			}
 		}
@@ -1567,3 +1567,10 @@ var PlantHostEntryUnchecked bool
 // PlantUnitCallConsumes takes a host statement that answers nothing for one whose value is the buffer it is given, as before
 // (TestAHostsWalkGivesItsBufferBack).
 var PlantUnitCallConsumes bool
+
+// sameTable says two versions of a lent table have one representation. That a table was borrowed to be written, `buffer`, is said of the parameter it came in, and not of its versions: an exported
+// function's own `inout` table, written by a function its host calls, was refused as two types (objects-2026-12-24). PlantLentMarkCompared.
+func sameTable(x, y string) bool { return x == y || !PlantLentMarkCompared && unbuffer(x) == unbuffer(y) }
+
+// PlantLentMarkCompared compares the mark too (TestAnInoutParameterWrittenByAHostsFunction).
+var PlantLentMarkCompared bool

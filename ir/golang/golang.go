@@ -27,6 +27,7 @@ import (
 	"math"
 	"math/big"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -151,8 +152,12 @@ func qualifiers(text string) map[string]bool {
 var PlantTypePackageUnimported bool
 
 type printer struct {
-	helpers string            // the text of the helpers its templates bring
-	tyImps  map[string]string // a package's name in the text to its path, of each type spelled
+	objects map[*ir.Stmt][]*object // the program's own objects, by the call each is given to (object.go)
+	method  map[ir.V]*object       // and by its functions
+	cellIn  map[ir.V]*object       // and by the cells that lie in it
+	types   string                 // their types' text
+	helpers string                 // the text of the helpers its templates bring
+	tyImps  map[string]string      // a package's name in the text to its path, of each type spelled
 	// lentRet: printing a lent λ's exits, which drop the buffer's version
 	lentRet int  // how many lent buffers a λ's exits hand back first
 	unitRet bool // a λ's result is (), which Go's func has none of: its exits return nothing
@@ -525,8 +530,15 @@ func (p *printer) function() (string, error) {
 	// one variable per call site is the same function. Declared where it is
 	// used, Go moved a fresh copy to the heap on every iteration: one
 	// allocation per call more than hand-written Go (outcells-2026-10-09).
+	p.findObjects()
 	p.f.Walk(func(r *ir.Region) {
 		for i := range r.Stmts {
+			for _, o := range p.objects[&r.Stmts[i]] {
+				p.line("var %s %s", o.v, o.typ)
+			}
+			if len(r.Stmts[i].Res) == 1 && p.cellIn[r.Stmts[i].Res[0]] != nil {
+				continue // it is a field of its object
+			}
 			if s := &r.Stmts[i]; (s.Op == ir.OCellRef || s.Op == ir.OCellFresh) && p.pl.Live(s) &&
 				p.pl.Uses[p.pl.Res(s.Res[0])] > 0 {
 				p.line("var %sc %s", p.name(s.Res[0]), p.hostTy(core.CellElem(p.f.Types[s.Res[0]])))
@@ -536,7 +548,7 @@ func (p *printer) function() (string, error) {
 	p.region(p.f.Body, nil, true)
 	p.ind--
 	p.line("}")
-	return unreadSaid(p.b.String()), p.err
+	return unreadSaid(p.b.String()) + p.types, p.err
 }
 
 // loopCtx is what a loop's body needs at its exits.
@@ -1029,7 +1041,9 @@ func (p *printer) stmt(s *ir.Stmt) {
 	case ir.OLoop:
 		p.loop(s)
 	case ir.OFn:
-		p.fnLit(s)
+		if p.method[s.Res[0]] == nil { // a method is written where its object is given
+			p.fnLit(s)
+		}
 	case ir.ONew:
 		p.newBuf(s, s.Res[0])
 	case ir.ONewMap:
@@ -1053,21 +1067,29 @@ func (p *printer) stmt(s *ir.Stmt) {
 	case ir.OCellRef:
 		// THE ADDRESS OF A FRESH COPY (spec/local.md §5), as hand-written Go
 		// takes &age: Go moves the copy to the heap when the address escapes.
+		if p.cellIn[s.Res[0]] != nil {
+			p.line("%s = %s", at(p.ref(s.Res[0])), p.ref(s.Args[0]))
+			return
+		}
 		c := p.name(s.Res[0]) + "c" // declared at the function's top (function)
 		p.line("%s = %s", c, p.ref(s.Args[0]))
 		p.define(s.Res[0], "&"+c)
 	case ir.OCellFresh:
 		// A FRESH CELL HOLDS ITS TYPE'S ZERO at each call: the copy declared at
 		// the top is reset here, Go's `new(T)` without its allocation.
+		if p.cellIn[s.Res[0]] != nil {
+			p.line("%s = %s", at(p.ref(s.Res[0])), goZero(p.hostTy(s.Type)))
+			return
+		}
 		c := p.name(s.Res[0]) + "c"
 		p.line("%s = %s", c, goZero(p.hostTy(s.Type)))
 		p.define(s.Res[0], "&"+c)
 	case ir.OCellGet:
-		p.define(s.Res[0], "*"+p.ref(s.Args[0]))
+		p.define(s.Res[0], at(p.ref(s.Args[0])))
 	case ir.OCellSet:
 		// A WRITE THROUGH THE REFERENCE (ADR 0143): a λ during a call writing
 		// the caller's cell, which Go's closure reaches through the pointer
-		p.line("*%s = %s", p.ref(s.Args[0]), p.ref(s.Args[1]))
+		p.line("%s = %s", at(p.ref(s.Args[0])), p.ref(s.Args[1]))
 	}
 }
 
@@ -1101,6 +1123,7 @@ func (p *printer) staticInts(s *ir.Stmt, xs []*big.Int) []string {
 var PlantStaticWord bool
 
 func (p *printer) call(s *ir.Stmt) {
+	at0 := s
 	// a lending variant is its host's own call (plan.HostCall)
 	if h := plan.HostCall(p.tg, s); h.Name != s.Name {
 		s = &h
@@ -1113,7 +1136,13 @@ func (p *printer) call(s *ir.Stmt) {
 	if strings.HasPrefix(s.Name, emit.HandedBack) { // the host reads what it lent when the function returns
 		return
 	}
+	for _, o := range p.objects[at0] { // written here, and not by the clause
+		q.Externs = slices.DeleteFunc(slices.Clone(q.Externs), func(c string) bool { return c == o.made.Clause })
+	}
 	p.importsOf(q)
+	for _, o := range p.objects[at0] {
+		q.Form = p.objectAt(o, q.Form)
+	}
 	written := p.form(q)
 	expr := emit.Fill(written, p.callRefs(s.Args)...)
 	// GO'S OWN VARIADIC CALL for a list written at the call (plan.Words):
@@ -1554,6 +1583,13 @@ func FromFunc(tg *emit.Target, f *ir.Func) (string, error) {
 // values are the enclosing function's variables, which Go's closure reads in
 // place; Go keeps a closure the callee does not let escape on the stack.
 func (p *printer) fnLit(s *ir.Stmt) {
+	p.function_(s, func(params, result string) string {
+		return fmt.Sprintf("%s := func(%s) %s {", p.name(s.Res[0]), params, result)
+	})
+}
+
+// function_ prints it under the head given its parameters and its result.
+func (p *printer) function_(s *ir.Stmt, head func(params, result string) string) {
 	body := s.Sub[0]
 	d, _, ok := p.tg.CallbackDecl(strings.TrimPrefix(s.Type, core.CallbackPrefix))
 	if !ok || len(d.Params) != len(body.Params) {
@@ -1632,7 +1668,7 @@ func (p *printer) fnLit(s *ir.Stmt) {
 		p.rename = held
 	}
 	defer func() { p.rename = was }()
-	p.line("%s := func(%s) %s {", p.name(s.Res[0]), strings.Join(params, ", "), rt)
+	p.line("%s", head(strings.Join(params, ", "), rt))
 	p.ind++
 	for _, c := range convs {
 		p.line("%s", c)

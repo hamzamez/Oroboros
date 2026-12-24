@@ -494,13 +494,14 @@ func (tg *Target) OverObject(f string, p Prim, i int) (string, error) {
 		}
 	}
 	v.Where = others
-	made, clause, imports, err := tg.objectMade(of, ms, at, !back)
+	made, clause, imports, name_, hosts, err := tg.objectMade(of, ms, at, !back)
 	if err != nil {
 		return "", err
 	}
 	hole := fmt.Sprintf("%%[%d]s", i+1)
 	form := indexed(p.Form)
 	v.Form = strings.ReplaceAll(form, hole, made)
+	v.Objs = append(slices.Clone(p.Objs), Made{Text: made, Clause: strings.Join(clause, ""), Name: name_, Hosts: hosts, At: at, Kept: !back})
 	if !strings.Contains(form, hole) {
 		return "", fmt.Errorf("%s's text names no place for %s: a record of functions there is not built", core.ShowName(f), x)
 	}
@@ -548,10 +549,10 @@ func indexed(form string) string {
 // objectMade is the host's text of an I made of the functions at the given arguments, the clauses it needs, and the packages its types are of. In Go it is a type whose
 // methods call the functions it holds, as http.HandlerFunc. One the host keeps may be asked of a value of the type it made
 // itself, which holds none (flag.PrintDefaults makes a zero flag.Value to see what it says): it answers zeros.
-func (tg *Target) objectMade(of string, ms []string, at []int, kept bool) (text string, clauses, imports []string, err error) {
+func (tg *Target) objectMade(of string, ms []string, at []int, kept bool) (text string, clauses, imports []string, name string, hosts []string, err error) {
 	b, err := tg.ResolveBackend()
 	if err != nil {
-		return "", nil, nil, err
+		return "", nil, nil, "", nil, err
 	}
 	comp, _ := companionOf(of)
 	host := func(m string) string { // the method's name is its declaration's text's, `%s.Write(%s)`
@@ -566,9 +567,8 @@ func (tg *Target) objectMade(of string, ms []string, at []int, kept bool) (text 
 	}
 	hole := func(k int) string { return fmt.Sprintf("%%[%d]s", at[k]+1) }
 	if b != "go" {
-		return "", nil, nil, fmt.Errorf("a record of functions is given as a %s, and on target %s it is not built: it is Go's, whose interfaces ask for it", core.ShowSet(of), tg.Name)
+		return "", nil, nil, "", nil, fmt.Errorf("a record of functions is given as a %s, and on target %s it is not built: it is Go's, whose interfaces ask for it", core.ShowSet(of), tg.Name)
 	}
-	name := ""
 	for _, w := range strings.FieldsFunc(strings.TrimPrefix(of, "go/"), func(r rune) bool { return r == '/' || r == '.' }) {
 		name += strings.ToUpper(w[:1]) + w[1:]
 	}
@@ -610,6 +610,7 @@ func (tg *Target) objectMade(of string, ms []string, at []int, kept bool) (text 
 			answers = "(" + answers + ")"
 		}
 		h := host(m)
+		hosts = append(hosts, h)
 		f := named(strings.ToLower(h[:1]) + h[1:])
 		if f == h {
 			f += "_"
@@ -635,9 +636,17 @@ func (tg *Target) objectMade(of string, ms []string, at []int, kept bool) (text 
 	text = "type " + name + " struct {\n" + strings.Join(fields, "\n") + "\n}\n\n" + strings.Join(methods, "\n\n")
 	out, err := format.Source([]byte("package p\n\n" + text))
 	if err != nil {
-		return "", nil, nil, fmt.Errorf("the %s made of a record is no text of Go's: %w\n%s", core.ShowSet(of), err, text)
+		return "", nil, nil, "", nil, fmt.Errorf("the %s made of a record is no text of Go's: %w\n%s", core.ShowSet(of), err, text)
 	}
-	return "&" + name + "{" + strings.Join(holes, ", ") + "}", []string{strings.TrimSpace(strings.TrimPrefix(string(out), "package p"))}, imports, nil
+	return "&" + name + "{" + strings.Join(holes, ", ") + "}", []string{strings.TrimSpace(strings.TrimPrefix(string(out), "package p"))}, imports, name, hosts, nil
+}
+
+// Made is an object in a call's text: how it is written there with its type's clause, and by what a printer that writes the type itself writes it, the methods' names and where their functions are given.
+type Made struct {
+	Text, Clause, Name string
+	Hosts              []string
+	At                 []int
+	Kept               bool
 }
 
 // CompanionOf is the module of an interface's methods.

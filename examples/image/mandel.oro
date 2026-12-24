@@ -1,0 +1,54 @@
+// mandel OUT: THE MANDELBROT SET, a picture that is a formula and is held nowhere.
+//
+//   oro run examples/image/mandel.oro -- mandel.png
+//
+// A picture is a function from ℤ² to colours with a box it is worth asking in (Go's image.Image: ColorModel, Bounds, At). Go's PNG encoder asks it once for each pixel and writes as it goes, so the picture of 768 by 512 takes no table
+// of 393,216 greys: the encoder is given the function.
+//
+// THE FORMULA. c is in the set where z ↦ z² + c, begun at 0, stays bounded, and once |z| > 2 it does not. The numbers are integers in units of 2⁻¹², and a step is computed only where |z|² <= 4, so each part of z is at most 2¹³ and
+// its square at most 2²⁶. The grey is how many steps are taken before that fails, 0 where 255 do not show it.
+use go/fmt
+use go/image
+use go/image/color
+use go/image/color/Gray
+use go/image/png
+use go/os
+use go/os/File
+use result
+
+one = 2^12
+wide = 768
+high = 512
+
+// the grey at c = (a, b), in units of 1/one
+fn steps(a ∈ -2^13..2^12, b ∈ -2^12..2^12) (0..255) {
+    loop n = 0, x = 0, y = 0 {
+        n >= 255                      -> 0
+        x * x + y * y > 4 * one * one -> n
+        else                          -> again(n + 1, (x * x - y * y) / one + a, 2 * x * y / one + b)
+    }
+}
+
+fn write(f) {
+    png.Encode(f, record {
+        ColorModel : fn() { color.GrayModel() },
+        Bounds     : fn() { image.Rect(0, 0, wide, high) },
+        At         : fn(x, y) {
+            if 0 <= x && x < wide && 0 <= y && y < high { Gray.new(steps(x * 3 * one / wide - 2 * one, y * 2 * one / high - one)) } else { Gray.new(0) }
+        }
+    })
+}
+
+export fn main() {
+    args = os.Args()
+    if len(args) != 2 { ignore(fmt.Println("usage: mandel OUT")) } else {
+        case os.Create(args[1]) {
+            result.'err(e) -> ignore(fmt.Println("mandel:", e))
+            result.'ok(f)  -> {
+                r = write(f)
+                case File.Close(f) { result.'ok(_) -> (); result.'err(e) -> ignore(fmt.Println("mandel:", e)) }
+                case r { result.'ok(_) -> (); result.'err(e) -> ignore(fmt.Println("mandel:", e)) }
+            }
+        }
+    }
+}

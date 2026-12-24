@@ -5018,7 +5018,21 @@ func (tg *Target) SameHostType(a, b string) bool {
 	}
 	sa, oka := tg.Types[a]
 	sb, okb := tg.Types[b]
-	return oka && okb && sa != "" && sa == sb
+	return oka && okb && sa != "" && sa == sb && (PlantTypeByItsSpelling || !twoPackages(a, b, sa))
+}
+
+// PlantTypeByItsSpelling takes two packages' types of one spelling for one, as before (TestTwoPackagesTypesAreTwo).
+var PlantTypeByItsSpelling bool
+
+// twoPackages says a and b, both spelled so, are types of two packages of one name: `*rand.Rand` is math/rand's in math/rand and v2's in math/rand/v2, and a package gives a name to its own types alone. A module that names another
+// package's, os.PathError's `*fs.PathError`, is no such package, and its set is the other's.
+func twoPackages(a, b, spelled string) bool {
+	pa, pb := hostPackage(a), hostPackage(b)
+	if pa == pb {
+		return false
+	}
+	q, _, ok := strings.Cut(strings.TrimLeft(spelled, "*[]"), ".")
+	return ok && GoPackageName(pa) == q && GoPackageName(pb) == q
 }
 
 // allocSpellings are how a target may spell "give me n bytes", most preferred

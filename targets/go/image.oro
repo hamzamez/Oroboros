@@ -41,6 +41,8 @@ module go/image {
     pub set Rectangle = host "image.Rectangle"
     // the interfaces
     pub set Image = host "image.Image"
+    // what a program's own owes is its methods' headers: each pure, At of every point and not of the box alone, since Go's draw and its encoders may ask outside it
+    repr Image record { ColorModel, Bounds, At }
     repr Image niche host expr "%s == nil"
     pub set RGBA64Image = host "image.RGBA64Image"
     pub set PalettedImage = host "image.PalettedImage"

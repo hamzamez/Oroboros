@@ -32,7 +32,7 @@ module go/image/gif {
         host expr "&gif.GIF{Image: ${frames}, Delay: ${delays}, Disposal: ${disposals}, LoopCount: int(${loop})}" import "image/gif"
     }
     pub fn EncodeAll(w ∈ `go/io`.Writer ordered, g ∈ GIF) (result.Result((), error)) ensure w' ↦ _ { host expr "gif.EncodeAll(${w}, ${g})" import "image/gif" }
-    pub fn Encode(w ∈ `go/io`.Writer ordered, m ∈ `go/image`.Image, o ∈ Options) (result.Result((), error)) ensure w' ↦ _ {
+    pub fn Encode(w ∈ `go/io`.Writer ordered, m ∈ `go/image`.Image ordered, o ∈ Options) (result.Result((), error)) ensure w' ↦ _ && m' ↦ _ {
         host expr "gif.Encode(${w}, ${m}, ${o})" import "image/gif"
     }
     pub fn Decode(r ∈ `go/io`.Reader ordered) (result.Result(`go/image`.Image, error)) ensure r' ↦ _ { host expr "gif.Decode(${r})" import "image/gif" }

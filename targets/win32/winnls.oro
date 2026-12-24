@@ -33,6 +33,11 @@ module windows/winnls {
     }
 
 
+    // a text in another case, or its key of order, of which the count is bytes and not characters
+    pub fn LCMapStringA(Locale ∈ winnt.LCID, dwMapFlags ∈ minwindef.DWORD, lpSrcStr ∈ Array(0..255), lpDestStr ∈ Array(0..255) inout) (r ∈ minwindef.INT) where len(lpSrcStr) <= 2^31-1 && len(lpDestStr) <= 2^31-1 ensure lpSrcStr' == lpSrcStr {
+        host expr call LCMapStringA(Locale, dwMapFlags, lpSrcStr, len(lpSrcStr), lpDestStr, len(lpDestStr)) stdcall lib "kernel32"
+    }
+
     // a calendar's text: a month's name, a day's, an era's. CAL_RETURN_NUMBER asks for a number, and is calendarNumber's.
     pub fn GetCalendarInfoA(Locale ∈ winnt.LCID, Calendar ∈ CALID, CalType ∈ CALTYPE, lpCalData ∈ Array(0..255) inout) (r ∈ minwindef.INT) where len(lpCalData) <= 2^31-1 {
         host expr call GetCalendarInfoA(Locale, Calendar, CalType, lpCalData, len(lpCalData), NULL) stdcall lib "kernel32"
@@ -74,7 +79,6 @@ module windows/winnls {
     pub fn GetCPInfo(CodePage ∈ minwindef.UINT) (lpCPInfo ∈ CPINFO, r ∈ minwindef.BOOL) { host expr call GetCPInfo(CodePage, &lpCPInfo) stdcall lib "kernel32" }
     pub fn GetCPInfoExA(CodePage ∈ minwindef.UINT, dwFlags ∈ minwindef.DWORD) (lpCPInfoEx ∈ CPINFOEXA, r ∈ minwindef.BOOL) { host expr call GetCPInfoExA(CodePage, dwFlags, &lpCPInfoEx) stdcall lib "kernel32" }
     pub fn CompareStringA(Locale ∈ winnt.LCID, dwCmpFlags ∈ minwindef.DWORD, lpString1 ∈ Array(0..255), lpString2 ∈ Array(0..255)) (r ∈ minwindef.INT) where len(lpString1) <= 2^31-1 && len(lpString2) <= 2^31-1 ensure lpString1' == lpString1 && lpString2' == lpString2 { host expr call CompareStringA(Locale, dwCmpFlags, lpString1, len(lpString1), lpString2, len(lpString2)) stdcall lib "kernel32" }
-    pub fn LCMapStringA(Locale ∈ winnt.LCID, dwMapFlags ∈ minwindef.DWORD, lpSrcStr ∈ Array(0..255), lpDestStr ∈ Option(ptr), cchDest ∈ minwindef.INT) (r ∈ minwindef.INT) where len(lpSrcStr) <= 2^31-1 ensure lpSrcStr' == lpSrcStr { host expr call LCMapStringA(Locale, dwMapFlags, lpSrcStr, len(lpSrcStr), lpDestStr, cchDest) stdcall lib "kernel32" }
     pub fn GetLocaleInfoA(Locale ∈ winnt.LCID, LCType ∈ LCTYPE, lpLCData ∈ Array(0..255) inout) (r ∈ minwindef.INT) where len(lpLCData) <= 2^31-1 { host expr call GetLocaleInfoA(Locale, LCType, lpLCData, len(lpLCData)) stdcall lib "kernel32" }
     pub fn SetLocaleInfoA(Locale ∈ winnt.LCID, LCType ∈ LCTYPE, lpLCData ∈ String) (r ∈ minwindef.BOOL) where nulfree(lpLCData) { host expr call SetLocaleInfoA stdcall lib "kernel32" }
     pub fn SetCalendarInfoA(Locale ∈ winnt.LCID, Calendar ∈ CALID, CalType ∈ CALTYPE, lpCalData ∈ String) (r ∈ minwindef.BOOL) where nulfree(lpCalData) { host expr call SetCalendarInfoA stdcall lib "kernel32" }

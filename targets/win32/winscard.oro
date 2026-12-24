@@ -19,6 +19,7 @@ module windows/winscard {
     pub fn SCardReleaseContext(hContext ∈ SCARDCONTEXT) (r ∈ winnt.LONG) { host expr call SCardReleaseContext stdcall lib "winscard" }
     pub fn SCardIsValidContext(hContext ∈ SCARDCONTEXT) (r ∈ winnt.LONG) { host expr call SCardIsValidContext stdcall lib "winscard" }
     pub fn SCardListReaderGroupsA(hContext ∈ SCARDCONTEXT, mszGroups ∈ Option(ptr), pcchGroups ∈ minwindef.DWORD inout) (r ∈ winnt.LONG) { host expr call SCardListReaderGroupsA(hContext, mszGroups, &pcchGroups) stdcall lib "winscard" }
+    pub fn SCardListReadersA(hContext ∈ SCARDCONTEXT, mszGroups ∈ Option(ptr), mszReaders ∈ Array(0..255) inout, pcchReaders ∈ minwindef.DWORD inout) (r ∈ winnt.LONG) where pcchReaders <= len(mszReaders) { host expr call SCardListReadersA(hContext, mszGroups, mszReaders, &pcchReaders) stdcall lib "winscard" }
     pub fn SCardListInterfacesA(hContext ∈ SCARDCONTEXT, szCard ∈ String, pcguidInterfaces ∈ minwindef.DWORD inout) (pguidInterfaces ∈ guiddef.GUID, r ∈ winnt.LONG) where nulfree(szCard) { host expr call SCardListInterfacesA(hContext, szCard, &pguidInterfaces, &pcguidInterfaces) stdcall lib "winscard" }
     pub fn SCardGetProviderIdA(hContext ∈ SCARDCONTEXT, szCard ∈ String) (pguidProviderId ∈ guiddef.GUID, r ∈ winnt.LONG) where nulfree(szCard) { host expr call SCardGetProviderIdA(hContext, szCard, &pguidProviderId) stdcall lib "winscard" }
     pub fn SCardGetCardTypeProviderNameA(hContext ∈ SCARDCONTEXT, szCardName ∈ String, dwProviderId ∈ minwindef.DWORD, szProvider ∈ Array(0..255) inout, pcchProvider ∈ minwindef.DWORD inout) (r ∈ winnt.LONG) where nulfree(szCardName) && pcchProvider <= len(szProvider) { host expr call SCardGetCardTypeProviderNameA(hContext, szCardName, dwProviderId, szProvider, &pcchProvider) stdcall lib "winscard" }
@@ -94,7 +95,7 @@ module windows/winscard {
 // left out, SCARD_READERSTATEA: it holds an address, and a program has none to give: SCardGetStatusChangeA, SCardLocateCardsByATRA
 // left out, a list of strings, each and the whole ended by a zero: SCardLocateCardsA
 // left out, a pointer to what the header does not say: SCardFreeMemory
-// left out, a pointer whose direction the header does not say: GetOpenCardNameA, SCardListReadersA, SCardUIDlgSelectCardA
+// left out, a pointer whose direction the header does not say: GetOpenCardNameA, SCardUIDlgSelectCardA
 // left out, a table of GUID, and a C table here is of bytes: SCardListCardsA
 // left out, a table whose length is known only after the call: SCardReadCacheA
 // left out, bytes, and the header does not say how many: SCardIntroduceCardTypeA

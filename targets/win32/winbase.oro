@@ -20,8 +20,9 @@ module windows/winbase {
     pub fn HostTextCopy(d ∈ Array(0..255) inout, t ∈ winnt.HostText, n ∈ minwindef.INT) (r ∈ winnt.LPSTR) where n >= 1 && n <= len(d) { host expr call lstrcpynA stdcall lib "kernel32" }
 
     // A UTF-16 text the host answers (winnt.HostWide): its units before the zero, and its first n − 1 units and a zero, each unit two bytes, the lower first
+    pub set WCHARS = host "WCHAR*"
     pub fn HostWideLength(t ∈ winnt.HostWide) (r ∈ minwindef.INT) { host expr call lstrlenW stdcall lib "kernel32" }
-    pub fn HostWideCopy(d ∈ Array(0..255) inout, t ∈ winnt.HostWide, n ∈ minwindef.INT) (r ∈ winnt.LPWSTR) where n >= 1 && 2 * n <= len(d) { host expr call lstrcpynW stdcall lib "kernel32" }
+    pub fn HostWideCopy(d ∈ Array(0..255) inout, t ∈ winnt.HostWide, n ∈ minwindef.INT) (r ∈ WCHARS) where n >= 1 && 2 * n <= len(d) { host expr call lstrcpynW stdcall lib "kernel32" }
 
     // A BLOCK'S BYTES, LENT FROM ITS LOCK TO ITS UNLOCK (ADR 0261 item 6, lock-research.md): LPVOID GlobalLock(HGLOBAL) answers the address of the
     // block's first byte, or NULL, and BOOL GlobalUnlock(HGLOBAL) ends it. The address is the permission: GlobalLock gives p, and GlobalUnlock takes

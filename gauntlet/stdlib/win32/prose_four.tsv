@@ -35,3 +35,11 @@ propsys.PSGetNameFromPropertyKey	text	ppszCanonicalName	its page: the property n
 shlwapi.PathCreateFromUrlAlloc	text	ppszOut	its page: a buffer that receives the file path, which the function allocates
 urlmon.FindMimeFromData	text	ppwzMimeOut	its page: the suggested MIME type, a string the caller frees
 commctrl.DrawShadowText	left	no DLL of this Windows exports it where the SDK says	exports.py: System32's comctl32.dll is version 5.82, and only version 6 has it, which a program is given by its manifest; a program that names it does not start without
+stringapiset.MultiByteToWideChar	back		its page: it answers how many units it wrote, so the work is done when it answers, and nothing is said to be kept
+stringapiset.WideCharToMultiByte	back		its page: it answers how many units it wrote, so the work is done when it answers, and nothing is said to be kept
+stringapiset.FoldStringW	back		its page: it answers how many units it wrote, so the work is done when it answers, and nothing is said to be kept
+winnls.NormalizeString	back		its page: it answers how many units it wrote, so the work is done when it answers, and nothing is said to be kept
+winnls.IdnToAscii	back		its page: it answers how many units it wrote, so the work is done when it answers, and nothing is said to be kept
+winnls.IdnToUnicode	back		its page: it answers how many units it wrote, so the work is done when it answers, and nothing is said to be kept
+winnls.IdnToNameprepUnicode	back		its page: it answers how many units it wrote, so the work is done when it answers, and nothing is said to be kept
+winnls.LCMapStringEx	back		its page: it answers how many units it wrote, so the work is done when it answers, and nothing is said to be kept

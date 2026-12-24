@@ -1,4 +1,37 @@
 // shlwapi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/shlwapi.tsv.
+//
+// PATHS, STRINGS, URLS, COLOURS AND THE REGISTRY, by the shell's light-weight library. None opens anything on the screen but SHMessageBoxCheckA.
+//
+// A PATH HERE IS A BUFFER of MAX_PATH = 260 bytes with a zero in it, or a text of less than that: what a longer text does its pages do not say, so
+// a program measures first (examples/win/paths.oro). Canonicalize, Append and Combine take . and .. away as Go's filepath.Clean does; RelativePathTo
+// is filepath.Rel, a way down with .\ before it.
+// A COLOUR (ColorRGBToHLS and back) is a COLORREF, red its low byte; hue, light and strength are of 0..240 and every quotient is rounded, so there
+// and back is near the identity and is not it: 286eb4 comes back 286fb5 (examples/win/shades.oro).
+// NOT DECLARED: what answers a place in the text it was given (PathFindExtensionA, StrStrIA, UrlGetLocationA), an address; a program finds
+// a file's name by PathStripPathA in a buffer of its own.
+module windows/shlwapi {
+    use windows/minwindef
+    use windows/windef
+    use windows/winnt
+
+    // THE BUFFER HOLDS A STRING ALREADY, which `_Inout_updates_(MAX_PATH)` does not say: its page does, "a null-terminated string", and the last
+    // byte zero is enough. AddExtension's page tells no limit of the extension's own length: the program keeps it under what is left.
+    pub fn PathAppendA(pszPath ∈ Array(0..255) inout, pszMore ∈ String) (r ∈ minwindef.BOOL) where len(pszPath) >= 260 && pszPath[len(pszPath)-1] == 0 && nulfree(pszMore) ensure pszMore' ↦ _ { host expr call PathAppendA stdcall lib "shlwapi" }
+    pub fn PathAddBackslashA(pszPath ∈ Array(0..255) inout) (r ∈ winnt.LPSTR) where len(pszPath) >= 260 && pszPath[len(pszPath)-1] == 0 { host expr call PathAddBackslashA stdcall lib "shlwapi" }
+    pub fn PathAddExtensionA(pszPath ∈ Array(0..255) inout, pszExt ∈ String) (r ∈ minwindef.BOOL) where len(pszPath) >= 260 && pszPath[len(pszPath)-1] == 0 && nulfree(pszExt) ensure pszExt' ↦ _ { host expr call PathAddExtensionA stdcall lib "shlwapi" }
+    pub fn PathRenameExtensionA(pszPath ∈ Array(0..255) inout, pszExt ∈ String) (r ∈ minwindef.BOOL) where len(pszPath) >= 260 && pszPath[len(pszPath)-1] == 0 && nulfree(pszExt) ensure pszExt' ↦ _ { host expr call PathRenameExtensionA stdcall lib "shlwapi" }
+    pub fn PathQuoteSpacesA(lpsz ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where len(lpsz) >= 260 && lpsz[len(lpsz)-1] == 0 { host expr call PathQuoteSpacesA stdcall lib "shlwapi" }
+    pub fn PathCompactPathA(hDC ∈ Option(windef.HDC), pszPath ∈ Array(0..255) inout, dx ∈ minwindef.UINT) (r ∈ minwindef.BOOL) where len(pszPath) >= 260 && pszPath[len(pszPath)-1] == 0 { host expr call PathCompactPathA stdcall lib "shlwapi" }
+    pub fn PathFindOnPathA(pszPath ∈ Array(0..255) inout, ppszOtherDirs ∈ Option(ptr)) (r ∈ minwindef.BOOL) where len(pszPath) >= 260 && pszPath[len(pszPath)-1] == 0 { host expr call PathFindOnPathA stdcall lib "shlwapi" }
+
+    // Its page: "Returns 0 through 25" for A to Z, "or -1 otherwise".
+    pub fn PathGetDriveNumberA(pszPath ∈ String) (r ∈ minwindef.INT) where nulfree(pszPath) ensure r >= -1 && r <= 25 && pszPath' ↦ _ { host expr call PathGetDriveNumberA stdcall lib "shlwapi" }
+
+    // The page of StrCatBuffA: pszDest is a string already, and what does not fit is cut. StrNCatA's cchMax is how many bytes of psz2 are added, not
+    // the buffer's size as its SAL has it: so many of them and a zero fit after a string that ends by psz1[len − 1 − cchMax].
+    pub fn StrCatBuffA(pszDest ∈ Array(0..255) inout, pszSrc ∈ String) (r ∈ winnt.LPSTR) where len(pszDest) >= 1 && pszDest[len(pszDest)-1] == 0 && nulfree(pszSrc) && len(pszDest) <= 2^31-1 { host expr call StrCatBuffA(pszDest, pszSrc, len(pszDest)) stdcall lib "shlwapi" }
+    pub fn StrNCatA(psz1 ∈ Array(0..255) inout, psz2 ∈ String, cchMax ∈ minwindef.INT) (r ∈ winnt.LPSTR) where cchMax >= 0 && cchMax < len(psz1) && psz1[len(psz1)-1-cchMax] == 0 && nulfree(psz2) { host expr call StrNCatA stdcall lib "shlwapi" }
+}
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/shlwapi {
     use windows/guiddef
@@ -18,71 +51,60 @@ module windows/shlwapi {
     pub set SRRF = -2^31..2^31-1
     pub set STIF_FLAGS = -2^31..2^31-1
     pub set URLIS = -2^31..2^31-1
-    pub fn StrCmpNA(psz1 ∈ String, psz2 ∈ String, nChar ∈ minwindef.INT) (r ∈ minwindef.INT) where nulfree(psz1) && nulfree(psz2) { host expr call StrCmpNA stdcall lib "shlwapi" }
-    pub fn StrCmpNIA(psz1 ∈ String, psz2 ∈ String, nChar ∈ minwindef.INT) (r ∈ minwindef.INT) where nulfree(psz1) && nulfree(psz2) { host expr call StrCmpNIA stdcall lib "shlwapi" }
-    pub fn StrCSpnA(pszStr ∈ String, pszSet ∈ String) (r ∈ minwindef.INT) where nulfree(pszStr) && nulfree(pszSet) { host expr call StrCSpnA stdcall lib "shlwapi" }
-    pub fn StrCSpnIA(pszStr ∈ String, pszSet ∈ String) (r ∈ minwindef.INT) where nulfree(pszStr) && nulfree(pszSet) { host expr call StrCSpnIA stdcall lib "shlwapi" }
+    pub fn StrCmpNA(psz1 ∈ String, psz2 ∈ String, nChar ∈ minwindef.INT) (r ∈ minwindef.INT) where nulfree(psz1) && nulfree(psz2) ensure psz1' ↦ _ && psz2' ↦ _ { host expr call StrCmpNA stdcall lib "shlwapi" }
+    pub fn StrCmpNIA(psz1 ∈ String, psz2 ∈ String, nChar ∈ minwindef.INT) (r ∈ minwindef.INT) where nulfree(psz1) && nulfree(psz2) ensure psz1' ↦ _ && psz2' ↦ _ { host expr call StrCmpNIA stdcall lib "shlwapi" }
+    pub fn StrCSpnA(pszStr ∈ String, pszSet ∈ String) (r ∈ minwindef.INT) where nulfree(pszStr) && nulfree(pszSet) ensure pszStr' ↦ _ && pszSet' ↦ _ { host expr call StrCSpnA stdcall lib "shlwapi" }
+    pub fn StrCSpnIA(pszStr ∈ String, pszSet ∈ String) (r ∈ minwindef.INT) where nulfree(pszStr) && nulfree(pszSet) ensure pszStr' ↦ _ && pszSet' ↦ _ { host expr call StrCSpnIA stdcall lib "shlwapi" }
     pub fn StrFormatByteSizeA(dw ∈ minwindef.DWORD, pszBuf ∈ Array(0..255) inout) (r ∈ winnt.LPSTR) where len(pszBuf) <= 2^32-1 { host expr call StrFormatByteSizeA(dw, pszBuf, len(pszBuf)) stdcall lib "shlwapi" }
     pub fn StrFormatByteSize64A(qdw ∈ winnt.LONGLONG, pszBuf ∈ Array(0..255) inout) (r ∈ winnt.LPSTR) where len(pszBuf) <= 2^32-1 { host expr call StrFormatByteSize64A(qdw, pszBuf, len(pszBuf)) stdcall lib "shlwapi" }
     pub fn StrFormatKBSizeA(qdw ∈ winnt.LONGLONG, pszBuf ∈ Array(0..255) inout) (r ∈ winnt.LPSTR) where len(pszBuf) <= 2^32-1 { host expr call StrFormatKBSizeA(qdw, pszBuf, len(pszBuf)) stdcall lib "shlwapi" }
     pub fn StrFromTimeIntervalA(pszOut ∈ Array(0..255) inout, dwTimeMS ∈ minwindef.DWORD, digits ∈ minwindef.INT) (r ∈ minwindef.INT) where len(pszOut) <= 2^32-1 { host expr call StrFromTimeIntervalA(pszOut, len(pszOut), dwTimeMS, digits) stdcall lib "shlwapi" }
     pub fn StrIsIntlEqualA(fCaseSens ∈ minwindef.BOOL, pszString1 ∈ String, pszString2 ∈ String, nChar ∈ minwindef.INT) (r ∈ minwindef.BOOL) where nulfree(pszString1) && nulfree(pszString2) { host expr call StrIsIntlEqualA stdcall lib "shlwapi" }
-    pub fn StrNCatA(psz1 ∈ Array(0..255) inout, psz2 ∈ String) (r ∈ winnt.LPSTR) where nulfree(psz2) && len(psz1) <= 2^31-1 { host expr call StrNCatA(psz1, psz2, len(psz1)) stdcall lib "shlwapi" }
-    pub fn StrSpnA(psz ∈ String, pszSet ∈ String) (r ∈ minwindef.INT) where nulfree(psz) && nulfree(pszSet) { host expr call StrSpnA stdcall lib "shlwapi" }
-    pub fn StrToIntA(pszSrc ∈ String) (r ∈ minwindef.INT) where nulfree(pszSrc) { host expr call StrToIntA stdcall lib "shlwapi" }
-    pub fn StrToIntExA(pszString ∈ String, dwFlags ∈ STIF_FLAGS) (piRet ∈ minwindef.INT, r ∈ minwindef.BOOL) where nulfree(pszString) { host expr call StrToIntExA(pszString, dwFlags, &piRet) stdcall lib "shlwapi" }
-    pub fn StrToInt64ExA(pszString ∈ String, dwFlags ∈ STIF_FLAGS) (pllRet ∈ winnt.LONGLONG, r ∈ minwindef.BOOL) where nulfree(pszString) { host expr call StrToInt64ExA(pszString, dwFlags, &pllRet) stdcall lib "shlwapi" }
-    pub fn StrTrimA(psz ∈ Array(0..255) inout, pszTrimChars ∈ String) (r ∈ minwindef.BOOL) where len(psz) >= 1 && psz[len(psz)-1] == 0 && nulfree(pszTrimChars) { host expr call StrTrimA stdcall lib "shlwapi" }
-    pub fn StrCatBuffA(pszDest ∈ Array(0..255) inout, pszSrc ∈ String) (r ∈ winnt.LPSTR) where nulfree(pszSrc) && len(pszDest) <= 2^31-1 { host expr call StrCatBuffA(pszDest, pszSrc, len(pszDest)) stdcall lib "shlwapi" }
+    pub fn StrSpnA(psz ∈ String, pszSet ∈ String) (r ∈ minwindef.INT) where nulfree(psz) && nulfree(pszSet) ensure psz' ↦ _ && pszSet' ↦ _ { host expr call StrSpnA stdcall lib "shlwapi" }
+    pub fn StrToIntA(pszSrc ∈ String) (r ∈ minwindef.INT) where nulfree(pszSrc) ensure pszSrc' ↦ _ { host expr call StrToIntA stdcall lib "shlwapi" }
+    pub fn StrToIntExA(pszString ∈ String, dwFlags ∈ STIF_FLAGS) (piRet ∈ minwindef.INT, r ∈ minwindef.BOOL) where nulfree(pszString) ensure pszString' ↦ _ { host expr call StrToIntExA(pszString, dwFlags, &piRet) stdcall lib "shlwapi" }
+    pub fn StrToInt64ExA(pszString ∈ String, dwFlags ∈ STIF_FLAGS) (pllRet ∈ winnt.LONGLONG, r ∈ minwindef.BOOL) where nulfree(pszString) ensure pszString' ↦ _ { host expr call StrToInt64ExA(pszString, dwFlags, &pllRet) stdcall lib "shlwapi" }
+    pub fn StrTrimA(psz ∈ Array(0..255) inout, pszTrimChars ∈ String) (r ∈ minwindef.BOOL) where len(psz) >= 1 && psz[len(psz)-1] == 0 && nulfree(pszTrimChars) ensure pszTrimChars' ↦ _ { host expr call StrTrimA stdcall lib "shlwapi" }
     pub fn ChrCmpIA(w1 ∈ minwindef.WORD, w2 ∈ minwindef.WORD) (r ∈ minwindef.BOOL) { host expr call ChrCmpIA stdcall lib "shlwapi" }
     pub fn IsCharSpaceA(wch ∈ winnt.CHAR) (r ∈ minwindef.BOOL) { host expr call IsCharSpaceA stdcall lib "shlwapi" }
-    pub fn StrCmpCA(pszStr1 ∈ String, pszStr2 ∈ String) (r ∈ minwindef.INT) where nulfree(pszStr1) && nulfree(pszStr2) { host expr call StrCmpCA stdcall lib "shlwapi" }
-    pub fn StrCmpICA(pszStr1 ∈ String, pszStr2 ∈ String) (r ∈ minwindef.INT) where nulfree(pszStr1) && nulfree(pszStr2) { host expr call StrCmpICA stdcall lib "shlwapi" }
+    pub fn StrCmpCA(pszStr1 ∈ String, pszStr2 ∈ String) (r ∈ minwindef.INT) where nulfree(pszStr1) && nulfree(pszStr2) ensure pszStr1' ↦ _ && pszStr2' ↦ _ { host expr call StrCmpCA stdcall lib "shlwapi" }
+    pub fn StrCmpICA(pszStr1 ∈ String, pszStr2 ∈ String) (r ∈ minwindef.INT) where nulfree(pszStr1) && nulfree(pszStr2) ensure pszStr1' ↦ _ && pszStr2' ↦ _ { host expr call StrCmpICA stdcall lib "shlwapi" }
     pub fn StrCmpNCA(pszStr1 ∈ String, pszStr2 ∈ String, nChar ∈ minwindef.INT) (r ∈ minwindef.INT) where nulfree(pszStr1) && nulfree(pszStr2) { host expr call StrCmpNCA stdcall lib "shlwapi" }
     pub fn StrCmpNICA(pszStr1 ∈ String, pszStr2 ∈ String, nChar ∈ minwindef.INT) (r ∈ minwindef.INT) where nulfree(pszStr1) && nulfree(pszStr2) { host expr call StrCmpNICA stdcall lib "shlwapi" }
     pub fn IntlStrEqWorkerA(fCaseSens ∈ minwindef.BOOL, lpString1 ∈ Array(0..255), lpString2 ∈ Array(0..255), nChar ∈ minwindef.INT) (r ∈ minwindef.BOOL) where nChar >= 0 && nChar <= len(lpString1) && nChar >= 0 && nChar <= len(lpString2) ensure lpString1' == lpString1 && lpString2' == lpString2 { host expr call IntlStrEqWorkerA stdcall lib "shlwapi" }
-    pub fn PathAddBackslashA(pszPath ∈ Array(0..255) inout) (r ∈ winnt.LPSTR) where len(pszPath) >= 260 { host expr call PathAddBackslashA stdcall lib "shlwapi" }
-    pub fn PathAddExtensionA(pszPath ∈ Array(0..255) inout, pszExt ∈ String) (r ∈ minwindef.BOOL) where len(pszPath) >= 260 && nulfree(pszExt) { host expr call PathAddExtensionA stdcall lib "shlwapi" }
-    pub fn PathAddExtensionA_null(pszPath ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where len(pszPath) >= 260 { host expr call PathAddExtensionA(pszPath, NULL) stdcall lib "shlwapi" }
-    pub fn PathAppendA(pszPath ∈ Array(0..255) inout, pszMore ∈ String) (r ∈ minwindef.BOOL) where len(pszPath) >= 260 && nulfree(pszMore) { host expr call PathAppendA stdcall lib "shlwapi" }
     pub fn PathBuildRootA(pszRoot ∈ Array(0..255) inout, iDrive ∈ minwindef.INT) (r ∈ winnt.LPSTR) where len(pszRoot) >= 4 { host expr call PathBuildRootA stdcall lib "shlwapi" }
-    pub fn PathCanonicalizeA(pszBuf ∈ Array(0..255) inout, pszPath ∈ String) (r ∈ minwindef.BOOL) where len(pszBuf) >= 260 && nulfree(pszPath) { host expr call PathCanonicalizeA stdcall lib "shlwapi" }
-    pub fn PathCombineA(pszDest ∈ Array(0..255) inout, pszDir ∈ String, pszFile ∈ String) (r ∈ winnt.LPSTR) where len(pszDest) >= 260 && nulfree(pszDir) && nulfree(pszFile) { host expr call PathCombineA stdcall lib "shlwapi" }
-    pub fn PathCombineA_null(pszDest ∈ Array(0..255) inout) (r ∈ winnt.LPSTR) where len(pszDest) >= 260 { host expr call PathCombineA(pszDest, NULL, NULL) stdcall lib "shlwapi" }
-    pub fn PathCompactPathA(hDC ∈ Option(windef.HDC), pszPath ∈ Array(0..255) inout, dx ∈ minwindef.UINT) (r ∈ minwindef.BOOL) where len(pszPath) >= 260 { host expr call PathCompactPathA stdcall lib "shlwapi" }
-    pub fn PathCompactPathExA(pszOut ∈ Array(0..255) inout, pszSrc ∈ String, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(pszSrc) && len(pszOut) <= 2^32-1 { host expr call PathCompactPathExA(pszOut, pszSrc, len(pszOut), dwFlags) stdcall lib "shlwapi" }
-    pub fn PathCommonPrefixA(pszFile1 ∈ String, pszFile2 ∈ String, achPath ∈ Array(0..255) inout) (r ∈ minwindef.INT) where nulfree(pszFile1) && nulfree(pszFile2) && len(achPath) >= 260 { host expr call PathCommonPrefixA stdcall lib "shlwapi" }
-    pub fn PathFileExistsA(pszPath ∈ String) (r ∈ minwindef.BOOL) where nulfree(pszPath) { host expr call PathFileExistsA stdcall lib "shlwapi" }
-    pub fn PathFindOnPathA(pszPath ∈ Array(0..255) inout, ppszOtherDirs ∈ Option(ptr)) (r ∈ minwindef.BOOL) where len(pszPath) >= 260 { host expr call PathFindOnPathA stdcall lib "shlwapi" }
+    pub fn PathCanonicalizeA(pszBuf ∈ Array(0..255) inout, pszPath ∈ String) (r ∈ minwindef.BOOL) where len(pszBuf) >= 260 && nulfree(pszPath) ensure pszPath' ↦ _ { host expr call PathCanonicalizeA stdcall lib "shlwapi" }
+    pub fn PathCombineA(pszDest ∈ Array(0..255) inout, pszDir ∈ String, pszFile ∈ String) (r ∈ winnt.LPSTR) where len(pszDest) >= 260 && nulfree(pszDir) && nulfree(pszFile) ensure pszDir' ↦ _ && pszFile' ↦ _ { host expr call PathCombineA stdcall lib "shlwapi" }
+    pub fn PathCombineA_null(pszDest ∈ Array(0..255) inout) (r ∈ winnt.LPSTR) where len(pszDest) >= 260 ensure pszDir' ↦ _ && pszFile' ↦ _ { host expr call PathCombineA(pszDest, NULL, NULL) stdcall lib "shlwapi" }
+    pub fn PathCompactPathExA(pszOut ∈ Array(0..255) inout, pszSrc ∈ String, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(pszSrc) && len(pszOut) <= 2^32-1 ensure pszSrc' ↦ _ { host expr call PathCompactPathExA(pszOut, pszSrc, len(pszOut), dwFlags) stdcall lib "shlwapi" }
+    pub fn PathCommonPrefixA(pszFile1 ∈ String, pszFile2 ∈ String, achPath ∈ Array(0..255) inout) (r ∈ minwindef.INT) where nulfree(pszFile1) && nulfree(pszFile2) && len(achPath) >= 260 ensure pszFile1' ↦ _ && pszFile2' ↦ _ { host expr call PathCommonPrefixA stdcall lib "shlwapi" }
+    pub fn PathFileExistsA(pszPath ∈ String) (r ∈ minwindef.BOOL) where nulfree(pszPath) ensure pszPath' ↦ _ { host expr call PathFileExistsA stdcall lib "shlwapi" }
     pub fn PathIsLFNFileSpecA(pszName ∈ String) (r ∈ minwindef.BOOL) where nulfree(pszName) { host expr call PathIsLFNFileSpecA stdcall lib "shlwapi" }
     pub fn PathGetCharTypeA(ch ∈ minwindef.UCHAR) (r ∈ minwindef.UINT) { host expr call PathGetCharTypeA stdcall lib "shlwapi" }
-    pub fn PathGetDriveNumberA(pszPath ∈ String) (r ∈ minwindef.INT) where nulfree(pszPath) { host expr call PathGetDriveNumberA stdcall lib "shlwapi" }
-    pub fn PathIsDirectoryA(pszPath ∈ String) (r ∈ minwindef.BOOL) where nulfree(pszPath) { host expr call PathIsDirectoryA stdcall lib "shlwapi" }
-    pub fn PathIsDirectoryEmptyA(pszPath ∈ String) (r ∈ minwindef.BOOL) where nulfree(pszPath) { host expr call PathIsDirectoryEmptyA stdcall lib "shlwapi" }
-    pub fn PathIsFileSpecA(pszPath ∈ String) (r ∈ minwindef.BOOL) where nulfree(pszPath) { host expr call PathIsFileSpecA stdcall lib "shlwapi" }
-    pub fn PathIsPrefixA(pszPrefix ∈ String, pszPath ∈ String) (r ∈ minwindef.BOOL) where nulfree(pszPrefix) && nulfree(pszPath) { host expr call PathIsPrefixA stdcall lib "shlwapi" }
-    pub fn PathIsRelativeA(pszPath ∈ String) (r ∈ minwindef.BOOL) where nulfree(pszPath) { host expr call PathIsRelativeA stdcall lib "shlwapi" }
-    pub fn PathIsRootA(pszPath ∈ String) (r ∈ minwindef.BOOL) where nulfree(pszPath) { host expr call PathIsRootA stdcall lib "shlwapi" }
-    pub fn PathIsSameRootA(pszPath1 ∈ String, pszPath2 ∈ String) (r ∈ minwindef.BOOL) where nulfree(pszPath1) && nulfree(pszPath2) { host expr call PathIsSameRootA stdcall lib "shlwapi" }
-    pub fn PathIsUNCA(pszPath ∈ String) (r ∈ minwindef.BOOL) where nulfree(pszPath) { host expr call PathIsUNCA stdcall lib "shlwapi" }
+    pub fn PathIsDirectoryA(pszPath ∈ String) (r ∈ minwindef.BOOL) where nulfree(pszPath) ensure pszPath' ↦ _ { host expr call PathIsDirectoryA stdcall lib "shlwapi" }
+    pub fn PathIsDirectoryEmptyA(pszPath ∈ String) (r ∈ minwindef.BOOL) where nulfree(pszPath) ensure pszPath' ↦ _ { host expr call PathIsDirectoryEmptyA stdcall lib "shlwapi" }
+    pub fn PathIsFileSpecA(pszPath ∈ String) (r ∈ minwindef.BOOL) where nulfree(pszPath) ensure pszPath' ↦ _ { host expr call PathIsFileSpecA stdcall lib "shlwapi" }
+    pub fn PathIsPrefixA(pszPrefix ∈ String, pszPath ∈ String) (r ∈ minwindef.BOOL) where nulfree(pszPrefix) && nulfree(pszPath) ensure pszPrefix' ↦ _ && pszPath' ↦ _ { host expr call PathIsPrefixA stdcall lib "shlwapi" }
+    pub fn PathIsRelativeA(pszPath ∈ String) (r ∈ minwindef.BOOL) where nulfree(pszPath) ensure pszPath' ↦ _ { host expr call PathIsRelativeA stdcall lib "shlwapi" }
+    pub fn PathIsRootA(pszPath ∈ String) (r ∈ minwindef.BOOL) where nulfree(pszPath) ensure pszPath' ↦ _ { host expr call PathIsRootA stdcall lib "shlwapi" }
+    pub fn PathIsSameRootA(pszPath1 ∈ String, pszPath2 ∈ String) (r ∈ minwindef.BOOL) where nulfree(pszPath1) && nulfree(pszPath2) ensure pszPath1' ↦ _ && pszPath2' ↦ _ { host expr call PathIsSameRootA stdcall lib "shlwapi" }
+    pub fn PathIsUNCA(pszPath ∈ String) (r ∈ minwindef.BOOL) where nulfree(pszPath) ensure pszPath' ↦ _ { host expr call PathIsUNCA stdcall lib "shlwapi" }
     pub fn PathIsNetworkPathA(pszPath ∈ String) (r ∈ minwindef.BOOL) where nulfree(pszPath) { host expr call PathIsNetworkPathA stdcall lib "shlwapi" }
-    pub fn PathIsUNCServerA(pszPath ∈ String) (r ∈ minwindef.BOOL) where nulfree(pszPath) { host expr call PathIsUNCServerA stdcall lib "shlwapi" }
+    pub fn PathIsUNCServerA(pszPath ∈ String) (r ∈ minwindef.BOOL) where nulfree(pszPath) ensure pszPath' ↦ _ { host expr call PathIsUNCServerA stdcall lib "shlwapi" }
     pub fn PathIsUNCServerShareA(pszPath ∈ String) (r ∈ minwindef.BOOL) where nulfree(pszPath) { host expr call PathIsUNCServerShareA stdcall lib "shlwapi" }
     pub fn PathIsContentTypeA(pszPath ∈ String, pszContentType ∈ String) (r ∈ minwindef.BOOL) where nulfree(pszPath) && nulfree(pszContentType) { host expr call PathIsContentTypeA stdcall lib "shlwapi" }
-    pub fn PathIsURLA(pszPath ∈ String) (r ∈ minwindef.BOOL) where nulfree(pszPath) { host expr call PathIsURLA stdcall lib "shlwapi" }
+    pub fn PathIsURLA(pszPath ∈ String) (r ∈ minwindef.BOOL) where nulfree(pszPath) ensure pszPath' ↦ _ { host expr call PathIsURLA stdcall lib "shlwapi" }
     pub fn PathMakePrettyA(pszPath ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where len(pszPath) >= 1 && pszPath[len(pszPath)-1] == 0 { host expr call PathMakePrettyA stdcall lib "shlwapi" }
-    pub fn PathMatchSpecA(pszFile ∈ String, pszSpec ∈ String) (r ∈ minwindef.BOOL) where nulfree(pszFile) && nulfree(pszSpec) { host expr call PathMatchSpecA stdcall lib "shlwapi" }
-    pub fn PathMatchSpecExA(pszFile ∈ String, pszSpec ∈ String, dwFlags ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) where nulfree(pszFile) && nulfree(pszSpec) { host expr call PathMatchSpecExA stdcall lib "shlwapi" }
+    pub fn PathMatchSpecA(pszFile ∈ String, pszSpec ∈ String) (r ∈ minwindef.BOOL) where nulfree(pszFile) && nulfree(pszSpec) ensure pszFile' ↦ _ && pszSpec' ↦ _ { host expr call PathMatchSpecA stdcall lib "shlwapi" }
+    pub fn PathMatchSpecExA(pszFile ∈ String, pszSpec ∈ String, dwFlags ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) where nulfree(pszFile) && nulfree(pszSpec) ensure pszFile' ↦ _ && pszSpec' ↦ _ { host expr call PathMatchSpecExA stdcall lib "shlwapi" }
     pub fn PathParseIconLocationA(pszIconFile ∈ Array(0..255) inout) (r ∈ minwindef.INT) where len(pszIconFile) >= 1 && pszIconFile[len(pszIconFile)-1] == 0 { host expr call PathParseIconLocationA stdcall lib "shlwapi" }
-    pub fn PathQuoteSpacesA(lpsz ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where len(lpsz) >= 260 { host expr call PathQuoteSpacesA stdcall lib "shlwapi" }
-    pub fn PathRelativePathToA(pszPath ∈ Array(0..255) inout, pszFrom ∈ String, dwAttrFrom ∈ minwindef.DWORD, pszTo ∈ String, dwAttrTo ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where len(pszPath) >= 260 && nulfree(pszFrom) && nulfree(pszTo) { host expr call PathRelativePathToA stdcall lib "shlwapi" }
+    pub fn PathRelativePathToA(pszPath ∈ Array(0..255) inout, pszFrom ∈ String, dwAttrFrom ∈ minwindef.DWORD, pszTo ∈ String, dwAttrTo ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where len(pszPath) >= 260 && nulfree(pszFrom) && nulfree(pszTo) ensure pszFrom' ↦ _ && pszTo' ↦ _ { host expr call PathRelativePathToA stdcall lib "shlwapi" }
     pub fn PathRemoveArgsA(pszPath ∈ Array(0..255) inout) () where len(pszPath) >= 1 && pszPath[len(pszPath)-1] == 0 { host stmt call PathRemoveArgsA stdcall lib "shlwapi" }
     pub fn PathRemoveBackslashA(pszPath ∈ Array(0..255) inout) (r ∈ winnt.LPSTR) where len(pszPath) >= 1 && pszPath[len(pszPath)-1] == 0 { host expr call PathRemoveBackslashA stdcall lib "shlwapi" }
     pub fn PathRemoveBlanksA(pszPath ∈ Array(0..255) inout) () where len(pszPath) >= 1 && pszPath[len(pszPath)-1] == 0 { host stmt call PathRemoveBlanksA stdcall lib "shlwapi" }
     pub fn PathRemoveExtensionA(pszPath ∈ Array(0..255) inout) () where len(pszPath) >= 1 && pszPath[len(pszPath)-1] == 0 { host stmt call PathRemoveExtensionA stdcall lib "shlwapi" }
     pub fn PathRemoveFileSpecA(pszPath ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where len(pszPath) >= 1 && pszPath[len(pszPath)-1] == 0 { host expr call PathRemoveFileSpecA stdcall lib "shlwapi" }
-    pub fn PathRenameExtensionA(pszPath ∈ Array(0..255) inout, pszExt ∈ String) (r ∈ minwindef.BOOL) where len(pszPath) >= 260 && nulfree(pszExt) { host expr call PathRenameExtensionA stdcall lib "shlwapi" }
-    pub fn PathSearchAndQualifyA(pszPath ∈ String, pszBuf ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where nulfree(pszPath) && len(pszBuf) <= 2^32-1 { host expr call PathSearchAndQualifyA(pszPath, pszBuf, len(pszBuf)) stdcall lib "shlwapi" }
+    pub fn PathSearchAndQualifyA(pszPath ∈ String, pszBuf ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where nulfree(pszPath) && len(pszBuf) <= 2^32-1 ensure pszPath' ↦ _ { host expr call PathSearchAndQualifyA(pszPath, pszBuf, len(pszBuf)) stdcall lib "shlwapi" }
     pub fn PathSetDlgItemPathA(hDlg ∈ windef.HWND, id ∈ minwindef.INT, pszPath ∈ String) () where nulfree(pszPath) { host stmt call PathSetDlgItemPathA stdcall lib "shlwapi" }
     pub fn PathStripPathA(pszPath ∈ Array(0..255) inout) () where len(pszPath) >= 1 && pszPath[len(pszPath)-1] == 0 { host stmt call PathStripPathA stdcall lib "shlwapi" }
     pub fn PathStripToRootA(pszPath ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where len(pszPath) >= 1 && pszPath[len(pszPath)-1] == 0 { host expr call PathStripToRootA stdcall lib "shlwapi" }
@@ -92,21 +114,21 @@ module windows/shlwapi {
     pub fn PathIsSystemFolderA(pszPath ∈ String, dwAttrb ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(pszPath) { host expr call PathIsSystemFolderA stdcall lib "shlwapi" }
     pub fn PathIsSystemFolderA_null(dwAttrb ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call PathIsSystemFolderA(NULL, dwAttrb) stdcall lib "shlwapi" }
     pub fn PathUndecorateA(pszPath ∈ Array(0..255) inout) () where len(pszPath) >= 1 && pszPath[len(pszPath)-1] == 0 { host stmt call PathUndecorateA stdcall lib "shlwapi" }
-    pub fn PathUnExpandEnvStringsA(pszPath ∈ String, pszBuf ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where nulfree(pszPath) && len(pszBuf) <= 2^32-1 { host expr call PathUnExpandEnvStringsA(pszPath, pszBuf, len(pszBuf)) stdcall lib "shlwapi" }
-    pub fn UrlCompareA(psz1 ∈ String, psz2 ∈ String, fIgnoreSlash ∈ minwindef.BOOL) (r ∈ minwindef.INT) where nulfree(psz1) && nulfree(psz2) { host expr call UrlCompareA stdcall lib "shlwapi" }
-    pub fn UrlCombineA(pszBase ∈ String, pszRelative ∈ String, pszCombined ∈ Array(0..255) inout, pcchCombined ∈ minwindef.DWORD inout, dwFlags ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) where nulfree(pszBase) && nulfree(pszRelative) && pcchCombined <= len(pszCombined) { host expr call UrlCombineA(pszBase, pszRelative, pszCombined, &pcchCombined, dwFlags) stdcall lib "shlwapi" }
-    pub fn UrlCanonicalizeA(pszUrl ∈ String, pszCanonicalized ∈ Array(0..255) inout, pcchCanonicalized ∈ minwindef.DWORD inout, dwFlags ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) where nulfree(pszUrl) && pcchCanonicalized <= len(pszCanonicalized) { host expr call UrlCanonicalizeA(pszUrl, pszCanonicalized, &pcchCanonicalized, dwFlags) stdcall lib "shlwapi" }
-    pub fn UrlIsOpaqueA(pszURL ∈ String) (r ∈ minwindef.BOOL) where nulfree(pszURL) { host expr call UrlIsOpaqueA stdcall lib "shlwapi" }
-    pub fn UrlIsNoHistoryA(pszURL ∈ String) (r ∈ minwindef.BOOL) where nulfree(pszURL) { host expr call UrlIsNoHistoryA stdcall lib "shlwapi" }
-    pub fn UrlIsA(pszUrl ∈ String, UrlIs ∈ URLIS) (r ∈ minwindef.BOOL) where nulfree(pszUrl) { host expr call UrlIsA stdcall lib "shlwapi" }
+    pub fn PathUnExpandEnvStringsA(pszPath ∈ String, pszBuf ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where nulfree(pszPath) && len(pszBuf) <= 2^32-1 ensure pszPath' ↦ _ { host expr call PathUnExpandEnvStringsA(pszPath, pszBuf, len(pszBuf)) stdcall lib "shlwapi" }
+    pub fn UrlCompareA(psz1 ∈ String, psz2 ∈ String, fIgnoreSlash ∈ minwindef.BOOL) (r ∈ minwindef.INT) where nulfree(psz1) && nulfree(psz2) ensure psz1' ↦ _ && psz2' ↦ _ { host expr call UrlCompareA stdcall lib "shlwapi" }
+    pub fn UrlCombineA(pszBase ∈ String, pszRelative ∈ String, pszCombined ∈ Array(0..255) inout, pcchCombined ∈ minwindef.DWORD inout, dwFlags ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) where nulfree(pszBase) && nulfree(pszRelative) && pcchCombined <= len(pszCombined) ensure pszBase' ↦ _ && pszRelative' ↦ _ { host expr call UrlCombineA(pszBase, pszRelative, pszCombined, &pcchCombined, dwFlags) stdcall lib "shlwapi" }
+    pub fn UrlCanonicalizeA(pszUrl ∈ String, pszCanonicalized ∈ Array(0..255) inout, pcchCanonicalized ∈ minwindef.DWORD inout, dwFlags ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) where nulfree(pszUrl) && pcchCanonicalized <= len(pszCanonicalized) ensure pszUrl' ↦ _ { host expr call UrlCanonicalizeA(pszUrl, pszCanonicalized, &pcchCanonicalized, dwFlags) stdcall lib "shlwapi" }
+    pub fn UrlIsOpaqueA(pszURL ∈ String) (r ∈ minwindef.BOOL) where nulfree(pszURL) ensure pszURL' ↦ _ { host expr call UrlIsOpaqueA stdcall lib "shlwapi" }
+    pub fn UrlIsNoHistoryA(pszURL ∈ String) (r ∈ minwindef.BOOL) where nulfree(pszURL) ensure pszURL' ↦ _ { host expr call UrlIsNoHistoryA stdcall lib "shlwapi" }
+    pub fn UrlIsA(pszUrl ∈ String, UrlIs ∈ URLIS) (r ∈ minwindef.BOOL) where nulfree(pszUrl) ensure pszUrl' ↦ _ { host expr call UrlIsA stdcall lib "shlwapi" }
     pub fn UrlUnescapeA(pszUrl ∈ Array(0..255) inout, pszUnescaped ∈ Array(0..255) inout, pcchUnescaped ∈ minwindef.DWORD inout, dwFlags ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) where len(pszUrl) >= 1 && pszUrl[len(pszUrl)-1] == 0 && pcchUnescaped <= len(pszUnescaped) { host expr call UrlUnescapeA(pszUrl, pszUnescaped, &pcchUnescaped, dwFlags) stdcall lib "shlwapi" }
-    pub fn UrlEscapeA(pszUrl ∈ String, pszEscaped ∈ Array(0..255) inout, pcchEscaped ∈ minwindef.DWORD inout, dwFlags ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) where nulfree(pszUrl) && pcchEscaped <= len(pszEscaped) { host expr call UrlEscapeA(pszUrl, pszEscaped, &pcchEscaped, dwFlags) stdcall lib "shlwapi" }
-    pub fn UrlCreateFromPathA(pszPath ∈ String, pszUrl ∈ Array(0..255) inout, pcchUrl ∈ minwindef.DWORD inout, dwFlags ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) where nulfree(pszPath) && pcchUrl <= len(pszUrl) { host expr call UrlCreateFromPathA(pszPath, pszUrl, &pcchUrl, dwFlags) stdcall lib "shlwapi" }
-    pub fn PathCreateFromUrlA(pszUrl ∈ String, pszPath ∈ Array(0..255) inout, pcchPath ∈ minwindef.DWORD inout, dwFlags ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) where nulfree(pszUrl) && pcchPath <= len(pszPath) { host expr call PathCreateFromUrlA(pszUrl, pszPath, &pcchPath, dwFlags) stdcall lib "shlwapi" }
+    pub fn UrlEscapeA(pszUrl ∈ String, pszEscaped ∈ Array(0..255) inout, pcchEscaped ∈ minwindef.DWORD inout, dwFlags ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) where nulfree(pszUrl) && pcchEscaped <= len(pszEscaped) ensure pszUrl' ↦ _ { host expr call UrlEscapeA(pszUrl, pszEscaped, &pcchEscaped, dwFlags) stdcall lib "shlwapi" }
+    pub fn UrlCreateFromPathA(pszPath ∈ String, pszUrl ∈ Array(0..255) inout, pcchUrl ∈ minwindef.DWORD inout, dwFlags ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) where nulfree(pszPath) && pcchUrl <= len(pszUrl) ensure pszPath' ↦ _ { host expr call UrlCreateFromPathA(pszPath, pszUrl, &pcchUrl, dwFlags) stdcall lib "shlwapi" }
+    pub fn PathCreateFromUrlA(pszUrl ∈ String, pszPath ∈ Array(0..255) inout, pcchPath ∈ minwindef.DWORD inout, dwFlags ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) where nulfree(pszUrl) && pcchPath <= len(pszPath) ensure pszUrl' ↦ _ { host expr call PathCreateFromUrlA(pszUrl, pszPath, &pcchPath, dwFlags) stdcall lib "shlwapi" }
     pub fn UrlHashA(pszUrl ∈ String, pbHash ∈ Array(0..255) inout) (r ∈ winnt.HRESULT) where nulfree(pszUrl) && len(pbHash) <= 2^32-1 { host expr call UrlHashA(pszUrl, pbHash, len(pbHash)) stdcall lib "shlwapi" }
     pub fn UrlGetPartA(pszIn ∈ String, pszOut ∈ Array(0..255) inout, pcchOut ∈ minwindef.DWORD inout, dwPart ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) where nulfree(pszIn) && pcchOut <= len(pszOut) { host expr call UrlGetPartA(pszIn, pszOut, &pcchOut, dwPart, dwFlags) stdcall lib "shlwapi" }
-    pub fn UrlApplySchemeA(pszIn ∈ String, pszOut ∈ Array(0..255) inout, pcchOut ∈ minwindef.DWORD inout, dwFlags ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) where nulfree(pszIn) && pcchOut <= len(pszOut) { host expr call UrlApplySchemeA(pszIn, pszOut, &pcchOut, dwFlags) stdcall lib "shlwapi" }
-    pub fn HashData(pbData ∈ Array(0..255), pbHash ∈ Array(0..255) inout) (r ∈ winnt.HRESULT) where len(pbData) <= 2^32-1 && len(pbHash) <= 2^32-1 ensure pbData' == pbData { host expr call HashData(pbData, len(pbData), pbHash, len(pbHash)) stdcall lib "shlwapi" }
+    pub fn UrlApplySchemeA(pszIn ∈ String, pszOut ∈ Array(0..255) inout, pcchOut ∈ minwindef.DWORD inout, dwFlags ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) where nulfree(pszIn) && pcchOut <= len(pszOut) ensure pszIn' ↦ _ { host expr call UrlApplySchemeA(pszIn, pszOut, &pcchOut, dwFlags) stdcall lib "shlwapi" }
+    pub fn HashData(pbData ∈ Array(0..255), pbHash ∈ Array(0..255) inout) (r ∈ winnt.HRESULT) where len(pbData) <= 2^32-1 && len(pbHash) <= 2^32-1 ensure pbData' == pbData && pbData' ↦ _ { host expr call HashData(pbData, len(pbData), pbHash, len(pbHash)) stdcall lib "shlwapi" }
     pub fn ParseURLA(pcszURL ∈ String, ppu ∈ PARSEDURLA inout) (r ∈ winnt.HRESULT) where nulfree(pcszURL) { host expr call ParseURLA(pcszURL, &ppu) stdcall lib "shlwapi" }
     pub fn SHDeleteEmptyKeyA(hkey ∈ minwindef.HKEY, pszSubKey ∈ String) (r ∈ winreg.LSTATUS) where nulfree(pszSubKey) { host expr call SHDeleteEmptyKeyA stdcall lib "shlwapi" }
     pub fn SHDeleteEmptyKeyA_null(hkey ∈ minwindef.HKEY) (r ∈ winreg.LSTATUS) { host expr call SHDeleteEmptyKeyA(hkey, NULL) stdcall lib "shlwapi" }
@@ -151,8 +173,8 @@ module windows/shlwapi {
     pub fn SHRegGetIntW(hk ∈ minwindef.HKEY, pwzKey ∈ Option(ptr), iDefault ∈ minwindef.INT) (r ∈ minwindef.INT) { host expr call SHRegGetIntW stdcall lib "shlwapi" }
     pub fn SHRegGetBoolUSValueA(pszSubKey ∈ String, pszValue ∈ String, fIgnoreHKCU ∈ minwindef.BOOL, fDefault ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) where nulfree(pszSubKey) && nulfree(pszValue) { host expr call SHRegGetBoolUSValueA stdcall lib "shlwapi" }
     pub fn SHRegGetBoolUSValueA_null(pszSubKey ∈ String, fIgnoreHKCU ∈ minwindef.BOOL, fDefault ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) where nulfree(pszSubKey) { host expr call SHRegGetBoolUSValueA(pszSubKey, NULL, fIgnoreHKCU, fDefault) stdcall lib "shlwapi" }
-    pub fn AssocQueryStringA(flags ∈ ASSOCF, str ∈ ASSOCSTR, pszAssoc ∈ String, pszExtra ∈ String, pszOut ∈ Array(0..255) inout, pcchOut ∈ minwindef.DWORD inout) (r ∈ winnt.HRESULT) where nulfree(pszAssoc) && nulfree(pszExtra) && pcchOut <= len(pszOut) { host expr call AssocQueryStringA(flags, str, pszAssoc, pszExtra, pszOut, &pcchOut) stdcall lib "shlwapi" }
-    pub fn AssocQueryStringA_null(flags ∈ ASSOCF, str ∈ ASSOCSTR, pszAssoc ∈ String, pszOut ∈ Array(0..255) inout, pcchOut ∈ minwindef.DWORD inout) (r ∈ winnt.HRESULT) where nulfree(pszAssoc) && pcchOut <= len(pszOut) { host expr call AssocQueryStringA(flags, str, pszAssoc, NULL, pszOut, &pcchOut) stdcall lib "shlwapi" }
+    pub fn AssocQueryStringA(flags ∈ ASSOCF, str ∈ ASSOCSTR, pszAssoc ∈ String, pszExtra ∈ String, pszOut ∈ Array(0..255) inout, pcchOut ∈ minwindef.DWORD inout) (r ∈ winnt.HRESULT) where nulfree(pszAssoc) && nulfree(pszExtra) && pcchOut <= len(pszOut) ensure pszAssoc' ↦ _ && pszExtra' ↦ _ { host expr call AssocQueryStringA(flags, str, pszAssoc, pszExtra, pszOut, &pcchOut) stdcall lib "shlwapi" }
+    pub fn AssocQueryStringA_null(flags ∈ ASSOCF, str ∈ ASSOCSTR, pszAssoc ∈ String, pszOut ∈ Array(0..255) inout, pcchOut ∈ minwindef.DWORD inout) (r ∈ winnt.HRESULT) where nulfree(pszAssoc) && pcchOut <= len(pszOut) ensure pszAssoc' ↦ _ && pszExtra' ↦ _ { host expr call AssocQueryStringA(flags, str, pszAssoc, NULL, pszOut, &pcchOut) stdcall lib "shlwapi" }
     pub fn AssocQueryStringByKeyA(flags ∈ ASSOCF, str ∈ ASSOCSTR, hkAssoc ∈ minwindef.HKEY, pszExtra ∈ String, pszOut ∈ Array(0..255) inout, pcchOut ∈ minwindef.DWORD inout) (r ∈ winnt.HRESULT) where nulfree(pszExtra) && pcchOut <= len(pszOut) { host expr call AssocQueryStringByKeyA(flags, str, hkAssoc, pszExtra, pszOut, &pcchOut) stdcall lib "shlwapi" }
     pub fn AssocQueryStringByKeyA_null(flags ∈ ASSOCF, str ∈ ASSOCSTR, hkAssoc ∈ minwindef.HKEY, pszOut ∈ Array(0..255) inout, pcchOut ∈ minwindef.DWORD inout) (r ∈ winnt.HRESULT) where pcchOut <= len(pszOut) { host expr call AssocQueryStringByKeyA(flags, str, hkAssoc, NULL, pszOut, &pcchOut) stdcall lib "shlwapi" }
     pub fn AssocQueryKeyA(flags ∈ ASSOCF, key ∈ ASSOCKEY, pszAssoc ∈ String, pszExtra ∈ String) (phkeyOut ∈ Option(minwindef.HKEY), r ∈ winnt.HRESULT) where nulfree(pszAssoc) && nulfree(pszExtra) { host expr call AssocQueryKeyA(flags, key, pszAssoc, pszExtra, &phkeyOut) stdcall lib "shlwapi" }

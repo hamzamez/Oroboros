@@ -41,7 +41,7 @@ func TestASeparationInsideAFormer(t *testing.T) {
 		{"a record's component that is not in it", three + "set R = record { id ∈ U, n ∈ 0..9 }\nfn g(r ∈ R) (0..255) { r.id[2] }\n" + head("len(b) == 2") + "g(record { id : b, n : 2 }) }",
 			"g requires r ∈ record { id ∈ set"},
 		{"a binder", three + "export fn f(n ∈ 0..9) (Int) { u ∈ Option(U) = if n > 3 { 'some(array { 1, n }) } else { 'none }; case u { 'some(b) -> b[0]; 'none -> 0 } }",
-			"the claim u is in its set is false"},
+			"the claim u is in its set is not proven"},
 		{"every element", even + evens + "export fn f() (Int) { g(array { 2 * k : k ∈ 0..9 }, 3) }", ""},
 		{"not every element", even + evens + "export fn f() (Int) { g(array { 3 * k : k ∈ 0..9 }, 3) }", "g requires t ∈ Array(set { n ∈ 0..99 : n % 2 == 0 })"},
 		{"a separation in a separation in a variant", even + inner + "export fn f() (Int) { g('some(array { 4, 8 })) }", ""},

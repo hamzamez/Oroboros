@@ -438,6 +438,15 @@ func TestEveryCallbackMarkerIsItsHostsSentence(t *testing.T) {
 	}
 	less = nil
 	for _, r := range rows {
+		if r.decl != "browser/*" {
+			less = append(less, r)
+		}
+	}
+	if len(checkMarkers(tgs, less, src)) < 1000 {
+		t.Error("the browser's functions with no row were accepted: the check cannot fail")
+	}
+	less = nil
+	for _, r := range rows {
 		if r.decl != "go/slices.EqualFunc" {
 			less = append(less, r)
 		}
@@ -562,10 +571,16 @@ func checkMarkers(tgs []*emit.Target, rows []evidenceRow, src func(string) (stri
 			}
 		}
 	}
-	given := map[string]bool{}
+	// A row of `HOST/*` is of every declaration of the host: ECMAScript's sentence is of the agent, where whatever function a page is given is run.
+	given, whole := map[string]bool{}, map[string]bool{}
+	for k := range declared {
+		d, m, _ := strings.Cut(k, "\x00")
+		host, _, _ := strings.Cut(d, "/")
+		whole[host+"/*\x00"+m] = true
+	}
 	for _, r := range rows {
 		given[r.decl+"\x00"+r.marker] = true
-		if !declared[r.decl+"\x00"+r.marker] {
+		if !declared[r.decl+"\x00"+r.marker] && !whole[r.decl+"\x00"+r.marker] {
 			errs = append(errs, fmt.Sprintf("the evidence gives %s `%s`, and no claim it takes is declared so", r.decl, r.marker))
 		}
 		if file, ok := strings.CutPrefix(r.source, "src.zip:"); ok {
@@ -596,8 +611,9 @@ func checkMarkers(tgs []*emit.Target, rows []evidenceRow, src func(string) (stri
 	}
 	sort.Strings(keys)
 	for _, k := range keys {
-		if !given[k] {
-			d, m, _ := strings.Cut(k, "\x00")
+		d, m, _ := strings.Cut(k, "\x00")
+		host, _, _ := strings.Cut(d, "/")
+		if !given[k] && !given[host+"/*\x00"+m] {
 			errs = append(errs, fmt.Sprintf("%s's callback is declared `%s`, and callbacks-hosts-evidence.txt gives "+
 				"no sentence of its host stating it", d, m))
 		}

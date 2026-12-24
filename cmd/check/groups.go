@@ -56,7 +56,7 @@ import (
 // compilerPackages are the step's packages, as `go test` patterns. eval and presburger joined it 2026-12-07: the evaluator has
 // been the compiler since 2026-12-05 and its own tests ran nowhere but TestGate, and four failed unseen, three planted faults
 // reaching their programs no more (TestEveryTestedPackageIsChecked).
-var compilerPackages = []string{"./planted/", "./core/", "./emit/", "./ir/...", "./cmd/...", "./eval/", "./presburger/", "./library/"}
+var compilerPackages = []string{"./planted/", "./core/", "./emit/", "./ir/...", "./cmd/...", "./eval/", "./presburger/", "./library/", "./gauntlet/stdlib/webidl/"}
 
 // otherSteps are the tests of the step's packages another step runs: the eval step's gate, four targets' sweep each. A
 // package holding one is run by its test list, never whole, so the test runs once.

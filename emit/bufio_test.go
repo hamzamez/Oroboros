@@ -20,7 +20,7 @@ func TestAConditionalJoinsAtTheLarger(t *testing.T) {
 		{`fn f(c ∈ Bool, b ∈ go.bytestring) (go.bytestring) { if c { "" } else { b } }`, ""},
 		{`fn f(c ∈ Bool, b ∈ go.bytestring) (go.bytestring) { if c { b } else { "" } }`, ""},
 		{`fn f(c ∈ Bool, b ∈ go.bytestring) (String) { if c { "" } else { b } }`,
-			"its header declares result String, and the body yields go.bytestring"},
+			"a value is the host's go.bytestring, but String is required here"},
 		{"fn f(c ∈ Bool, w ∈ `go/io`.Writer) (Bool) {\n    (n, e) = fmt.Fprintln(if c { gos.Stderr() } else { w }, \"x\")\n    go.err_nil(e)\n}",
 			"the branches of a conditional are `go/os`.File and `go/io`.Writer"},
 		{`fn f(c ∈ Bool) (Bool) {

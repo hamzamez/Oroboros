@@ -834,14 +834,16 @@ func TestScalarRangeIsAnInt(t *testing.T) {
 // range becoming the width of the value ITSELF. A parameter declared 0..255 is
 // an integer that happens to satisfy a bound, so it is passed in the host's own
 // word and it is `int` to every operation. Both halves are pinned here, and the
-// second half is what stops "normalise a range to int" being implemented as
+// second half, a text beside it, is what stops "normalise a range to int" being implemented as
 // "accept anything".
 func TestAScalarRangeIsAnIntNotAWidth(t *testing.T) {
 	verdicts(t, []verdictCase{
 		// it IS an int: an integer operation accepts it
 		{"0..255 at an integer operation", "use go\nexport fn sq(n ∈ 0..255) (Int) { go.`*`(n, n) }\n", ""},
-		// and no licence to accept anything: a float operation still refuses it
-		{"0..255 at a float operation", "use go\nexport fn sq(n ∈ 0..255) (F64) { go.`f*`(n, n) }\n", "which is f64"},
+		// and it is a number, which a double's operation is given as the double it is: round(F64, n), n where |n| ≤ 2⁵³ (numbers.md §6.3)
+		{"0..255 at a float operation", "use go\nexport fn sq(n ∈ 0..255) (F64) { go.`f*`(n, n) }\n", ""},
+		// and no licence to accept anything: a text is not one
+		{"a text at a float operation", "use go\nexport fn sq(s ∈ String) (F64) { go.`f*`(s, 1.0) }\n", "F64 is required here"},
 	})
 }
 

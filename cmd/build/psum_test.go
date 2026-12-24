@@ -123,7 +123,7 @@ export fn main() {
     // the latch of a function held, whoever calls it first; and a value made once
     var made := 0
     f = sync.OnceFunc(fn() { ignore(hit(made)) })
-    loop i = 0 { i >= 8 -> (); else -> { ignore(WaitGroup.Go(g, fn() { ignore(OnceFn.call(f)) })); again(i + 1) } }
+    loop i = 0 { i >= 8 -> (); else -> { ignore(WaitGroup.Go(g, fn() { ignore(onceFn.call(f)) })); again(i + 1) } }
     ignore(WaitGroup.Wait(g))
     fmt.Println(hit(made))
     h = sync.OnceValue(fn() { fmt.Println("made"); 7 })

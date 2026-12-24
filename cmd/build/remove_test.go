@@ -98,7 +98,7 @@ export fn main() () { ignore(drop(1)) }`
 		"export fn main() () { var m := map(4); m[1] := 2; remove(m) }":                                                                         "`remove(m, k)` (docs/spec/maps.md §3.4); it is given 1 argument(s)",
 		"export fn main() () { var m := map(4); m[1] := 2; remove(m[1], 1) }":                                                                   "what is given here in the map's place is an Option",
 		"export fn main() () { m = map { 1 : 2 }; remove(m, 1) }":                                                                               "what is given here, a map, is a value",
-		"export fn main() () { var p := record { m : map { 1 : 2 } }; remove(p.m, 1) }":                                                         "is lent a map a `var` holds, by its name",
+		"export fn main() () { var p := record { m : map { 1 : 2 } }; remove(p.m, 1) }":                                                         "is lent a map by the name of the `var` that holds it",
 		"fn f(m ∈ Map(Int, Int)) () { remove(m, 1) }\nexport fn main() () { var m := map(4); m[1] := 2; f(m) }":                                 "is a value, which never changes: a name bound with `=`, or a parameter without `inout`",
 		"fn f(m ∈ Map(Int, Int) inout, k ∈ 0..9) () { if k > 2 { remove(m, k) } }\nexport fn main() () { var m := map(4); m[1] := 2; f(m, 1) }": "",
 		"fn remove(x ∈ Int) (Int) { x + 1 }\nexport fn main() () { ignore(remove(3)) }":                                                         "",

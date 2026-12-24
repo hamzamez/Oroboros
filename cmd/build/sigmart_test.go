@@ -5,6 +5,8 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -208,7 +210,8 @@ func TestEveryGeneratorIsClosedByItsTriplesRuntime(t *testing.T) {
 		}
 		t.Logf("%s: %d generators and printer's forms; free %v", target, printed, found)
 		for s, by := range found {
-			if !declared[s] {
+			by = slices.DeleteFunc(by, func(n string) bool { return ownLibrary(tg, n, s) })
+			if !declared[s] && len(by) > 0 {
 				t.Errorf("%s: %v leaves %s free, and the target names no definition of it", target, by, s)
 			}
 		}
@@ -228,6 +231,12 @@ func TestEveryGeneratorIsClosedByItsTriplesRuntime(t *testing.T) {
 			}
 		}
 	}
+}
+
+// ownLibrary says n's declaration names the DLL that has s: LLVM's sine is the C library's where the triple has no instruction for it (targets/llvm/floating.oro).
+func ownLibrary(tg *emit.Target, n, s string) bool {
+	p, ok := tg.Prims.Get(n)
+	return ok && p.Lib != "" && regexp.MustCompile(`(?m)^declare dllimport [^@]*@`+s+`\(`).MatchString(p.Import)
 }
 
 // intrinsic is the name an LLVM declaration declares.

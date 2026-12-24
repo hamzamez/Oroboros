@@ -55,7 +55,12 @@ export fn main() () receive M {
 		on   *bool
 	}{{"the queue written by many at once", &ir.PlantDoorOpen}, {"nobody told", &ir.PlantNoBell}} {
 		*p.on = true
-		if out, err := runOnMayFail(t, timers, "go"); err == nil && strings.TrimSpace(out) == "20000" {
+		all := true
+		for try := 0; all && try < 5; try++ { // a race, which a full machine may not show at once
+			out, err := runOnMayFail(t, timers, "go")
+			all = err == nil && strings.TrimSpace(out) == "20000"
+		}
+		if all {
 			t.Errorf("planted, %s, and every message came", p.name)
 		}
 		*p.on = false

@@ -1,6 +1,6 @@
 # A process lowered: one loop over the places it can stop
 
-*2026-12-24. How [spec/processes.md](spec/processes.md) §7 is done, on the IR, once for every target. [concurrency-research](concurrency-research.md) §2.2 proved that a process is a step function on a record; it left open how large that function is, what the record is made of, and what a crash costs. This derives them. What is measured is said to be; nothing is built.*
+*2026-12-24. How [spec/processes.md](spec/processes.md) §7 is done, on the IR, once for every target. [concurrency-research](concurrency-research.md) §2.2 proved that a process is a step function on a record; it left open how large that function is, what the record is made of, and what a crash costs. This derives them. What is measured is said to be; §8 says what is built.*
 
 ## 1. The question
 
@@ -111,5 +111,15 @@ A target whose host cannot throw has none.
 4. **The cut** (§2 and §3), after the representations are chosen: a process is then an ordinary function of its row.
 5. **The scheduler**, on Go first, then the browser, where both free memory for us; windows after §6's first two.
 6. `watch` and the supervisor.
+
+**Built** (2026-12-24, [processes](../gauntlet/results/processes-2026-12-24.md)): 1 to 5 on Go and the browser, and `watch`. As it was built:
+
+- **The scheduler is a function of the IR, and the program's one function** (`ir/schedule.go`): a loop over what was sent, whose body is the pieces, each written once where its entry's number leads. No runtime is linked, and a target gives one module, a table that grows (`proc/vec`: ε, push, at, take, put, size, cut).
+- *One queue is two tables*: what is sent in a turn is written to the second, and at the first's end they change places. So nothing is moved to the front, and the order is that of sending.
+- *A row is one stride for every kind of process*, the greatest: a table a representation, not a table a kind and a representation. A kind of one row whose slots are variables is not made apart. Both are leads, for a program they slow.
+- *What waits for a later `receive`* is in one table for the program, each linked to the next of its process, and those to be told of an end are in the same.
+- *A name is never given twice*: a row whose names are all given is no one's again.
+- *A buffer kept across a `receive`* is `take`n out of its row, the operation §6 says the IR needs, and put back finished.
+- **Not built**: the catch of the host's own failures (§5), which end the program; a crash inside a λ given to a host, or in a table's rule; a message no arm takes, reported; a row of the dead holds its texts until it is used again.
 
 **What would show this wrong**: a process whose switch is slower than the goroutine it replaces; a program where most `receive`s leave messages behind; a host whose compiler does badly with a large switch in a loop, which the gauntlet's method would show.

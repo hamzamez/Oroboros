@@ -112,6 +112,48 @@ func (e *ev) bodyDeeds(c clo, seen map[string]bool) (did deeds) {
 	return did
 }
 
+// assigned is the places a function's text assigns, of the ones there are, its own and those of the functions it names: a guess at what it writes, asked of its staging (callback), so a wrong one costs a
+// round and no more.
+func (e *ev) assigned(f Val, seen map[int]bool, to map[int]bool) {
+	c, ok := f.(clo)
+	if !ok || seen[c.lam.id] {
+		return
+	}
+	seen[c.lam.id] = true
+	named := func(x Exp, d int) Val {
+		if v, ok := baseVar(x); ok && v.D > d && c.env != nil {
+			return c.env.at(v.D-d-1, v.I)
+		}
+		return nil
+	}
+	write := func(x Exp, d int) {
+		p, ok := named(x, d).(place)
+		if _, static := e.store[p.l].(slot); ok && !static && e.store[p.l] != nil { // a slot is read where it lies, whoever writes it
+			to[p.l] = true
+		}
+	}
+	walkExp(c.lam.Body, 0, func(x Exp, d int) bool {
+		switch t := x.(type) {
+		case Assign:
+			write(t.P, d)
+		case Var:
+			e.assigned(named(t, d), seen, to)
+		case App:
+			if g, ok := t.F.(Glob); ok && e.p.Defs[g.Name] != nil {
+				f, _ := e.global(g.Name).(clo)
+				if lent := e.modes(g.Name, f); lent != nil {
+					for i, a := range t.Args {
+						if lent(i) {
+							write(a, d)
+						}
+					}
+				}
+			}
+		}
+		return true
+	})
+}
+
 // PlantDeedsOfItsOwn reads what a definition does off its own text, a definition it calls doing nothing (TestATreesEffectIsNoLessThanItsCodes).
 var PlantDeedsOfItsOwn bool
 

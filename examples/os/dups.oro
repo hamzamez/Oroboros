@@ -78,7 +78,7 @@ export fn main() {
                                             paths[n] := p
                                             sizes[n] := length(fi.Size(info))
                                             n := n + 1
-                                        } else { over := over + 1 }
+                                        } else { over := 1 }
                                     } else { () }
                                     'none
                                 }
@@ -92,7 +92,7 @@ export fn main() {
             result.'ok(u) -> ()
             result.'err(e) -> { ignore(fmt.Fprintln(gos.Stderr(), e)); () }
         }
-        if over > 0 { ignore(fmt.Fprintln(gos.Stderr(), "dups: " ++ decimal(over) ++ " files past the first " ++ decimal(cap) ++ " not read")) } else { () }
+        if over > 0 { ignore(fmt.Fprintln(gos.Stderr(), "dups: only the first " ++ decimal(cap) ++ " files are read")) } else { () }
         // the places, sorted by size
         files = n
         sz = array { sizes[k] : k ∈ 0..files-1 }

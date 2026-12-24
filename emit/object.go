@@ -431,7 +431,7 @@ func ObjectHeld(comp, m string) string { return comp + "." + objectHeld(m) }
 
 // OverObject is F_i, F at a record of functions in its i-th argument: the first method's function stands there and the others after the last argument, so no other's place moves.
 func (tg *Target) OverObject(f string, p Prim, i int) (string, error) {
-	name := fmt.Sprintf("%s#object%d", f, i)
+	name := fmt.Sprintf("%s%s%d", f, objectMark, i)
 	if _, ok := tg.Prims.Get(name); ok {
 		return name, nil
 	}
@@ -639,6 +639,18 @@ func (tg *Target) objectMade(of string, ms []string, at []int, kept bool) (text 
 		return "", nil, nil, "", nil, fmt.Errorf("the %s made of a record is no text of Go's: %w\n%s", core.ShowSet(of), err, text)
 	}
 	return "&" + name + "{" + strings.Join(holes, ", ") + "}", []string{strings.TrimSpace(strings.TrimPrefix(string(out), "package p"))}, imports, name, hosts, nil
+}
+
+// objectMark is before the place of an object in the name of an operation at it.
+const objectMark = "#object"
+
+// HandBack is the statement by which a function gives a table it is lent back to its host, by the table's set.
+func (tg *Target) HandBack(ty string) string {
+	name := HandedBack + ":" + ty
+	if _, ok := tg.Prims.Get(name); !ok {
+		tg.SetPrim(name, Prim{Name: name, Args: []string{ty}, Result: core.UnitType, Kind: "stmt", Form: " "})
+	}
+	return name
 }
 
 // Made is an object in a call's text: how it is written there with its type's clause, and by what a printer that writes the type itself writes it, the methods' names and where their functions are given.

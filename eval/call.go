@@ -726,6 +726,11 @@ func (e *ev) shares(c *applied, cb map[int]bool, as []Val) {
 		return
 	}
 	wrote, by := map[int]bool{}, map[int]int{}
+	for i, a := range as {
+		if cb[i] && !kp.Kept[i] && !PlantFirstCallOnly {
+			e.assigned(a, map[int]bool{}, wrote)
+		}
+	}
 	for n := -1; n != len(wrote); { // until a round finds no more: what one writes another may run after (written)
 		n = len(wrote)
 		clear(by)
@@ -858,10 +863,13 @@ func (e *ev) callback(c *applied, i int, ty string, f Val) ir.V {
 	if left == nil {
 		left = map[int]bool{}
 	}
-	var wrote []int
+	if !PlantFirstCallOnly {
+		e.assigned(f, map[int]bool{}, left)
+	}
+	var wrote, touched []int
 	for n := -1; n != len(left); {
 		n = len(left)
-		wrote, _ = e.touches(f, d, left)
+		wrote, touched = e.touches(f, d, left)
 		for _, id := range wrote {
 			left[id] = true
 		}
@@ -877,7 +885,6 @@ func (e *ev) callback(c *applied, i int, ty string, f Val) ir.V {
 	sort.Ints(wrote)
 	before := e.store
 	if len(c.shared) > 0 {
-		_, touched := e.touches(f, d, left)
 		for _, id := range touched {
 			if c.shared[id] && !slices.Contains(wrote, id) {
 				if !cs.InOrder() {

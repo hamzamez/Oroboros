@@ -23,6 +23,7 @@ import (
 	"fmt"
 	"slices"
 	"sort"
+	"strconv"
 	"strings"
 
 	"github.com/hamzamez/oroboros/core"
@@ -195,6 +196,27 @@ func (tg *Target) Instantiate(f string, args []string) (string, error) {
 func (tg *Target) Instances(names []string) error {
 	for _, n := range names {
 		if _, have := tg.Prims.Get(n); have {
+			continue
+		}
+		if ty, ok := strings.CutPrefix(n, HandedBack+":"); ok {
+			tg.HandBack(ty)
+			continue
+		}
+		if f, _, ok := strings.Cut(n, objectMark); ok { // at each of its objects, F#object0#object1 (object.go)
+			if err := tg.Instances([]string{f}); err != nil {
+				return err
+			}
+			rest, _, _ := strings.Cut(n[len(f):], LendSuffix)
+			for _, at := range strings.Split(rest, objectMark)[1:] {
+				i, err := strconv.Atoi(at)
+				p, have := tg.Prims.Get(f)
+				if err != nil || !have || i >= len(p.Args) {
+					return fmt.Errorf("%s is no operation at an object", n)
+				}
+				if f, err = tg.OverObject(f, p, i); err != nil {
+					return err
+				}
+			}
 			continue
 		}
 		if f, args, ok := splitInstance(n); ok {

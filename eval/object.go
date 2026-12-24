@@ -148,10 +148,7 @@ func (e *ev) handBack(into []lentTo) {
 		if !ok || len(t.cols) != 1 {
 			e.refuse("a table a host lends to be written is one column, and this is of %d (not built)", len(t.cols))
 		}
-		name := emit.HandedBack + ":" + l.ty
-		if _, ok := e.tg.Prims.Get(name); !ok {
-			e.tg.SetPrim(name, emit.Prim{Name: name, Args: []string{l.ty}, Result: core.UnitType, Kind: "stmt", Form: " "})
-		}
+		name := e.tg.HandBack(l.ty)
 		e.b.Call(e.cur.Region, name, e.tg.Prims.At(name), []ir.V{e.atom(t)})
 	}
 }

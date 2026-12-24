@@ -217,6 +217,16 @@ only a host's claim that has one. `message` is a header with no body, a symbol o
 is the address of asks for, with its message's number. A definition the λ calls may state it in its header, and is then a function; one that does not is
 expanded where its claims need it.
 
+### 10.1 An object whose methods the host calls
+
+A host's function that takes an interface may be given a record of functions ([ADR 0284](../decisions/0284-an-object-the-host-calls-is-a-record-of-functions.md)), where the target says so, `repr I record { m₁, …, mₖ }` beside the set I. Built on Go; another target refuses it.
+
+- **The record's labels are the methods**, all and no other, each a function of as many arguments as its header has after `self`.
+- **Each function is a function given to that call**, and §2 to §9 hold of it. `w ∈ I ordered` says the methods are called one after another on the caller's thread, `ensure w' ↦ _` that they are not called once the call has returned; unsaid, they may overlap, and the object is kept.
+- **It owes its method's header read from the other side**: the parameters' sets and the `where` are given; the results' sets, the `ensure`, what is left in a table it is lent, `inout`, and `pure` are owed.
+- **A spec of the object is what a method answers**: from `Len … ensure n == places(self)`, places(self) in another's header, and in that of a function that takes the object, is `Len()` at that moment. A method whose header says `ensure places(self') == places(self)` owes that `Len()` is after it what it was before; `Len` is `pure`.
+- **What one of a call's functions writes the others read as any number of their calls leave it**: they are analysed as one loop.
+
 ## 11. Edge cases, and what each says
 
 Each answer is the compiler's, asked 2026-12-12.

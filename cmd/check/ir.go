@@ -197,7 +197,9 @@ func (c *checker) ir() result {
 // lengths a function of Windows writes into its cell; none is a range that does not hold (wintwo-2026-12-24).
 // 4137: the five programs of examples/processes bring 2,051 (2,056 as counted outside the check), some 685 on each of three targets: the scheduler's own positions, i*size + k in the memory of its messages and its processes, which the pass that
 // makes it writes as exact by how it is built (spec/processes.md §7) and whose loops' variables have no range in the text; the other programs of the batch bring 10. What would say it is owed (not-built.md, processes-scheduler).
-const mostOwed = 4137
+// 4244: examples/map/window.oro 20, the range of a map's values, which the text does not say; the rest the scheduler's positions again, in examples/processes/primes.oro, less what the program
+// that uses `remove` lost (remove-2026-12-24, processes-itself-2026-12-24).
+const mostOwed = 4244
 
 func countEmittedN(outs []outcome) int {
 	n := 0

@@ -173,7 +173,7 @@ declarations from `go/strings`, which chapter 10 used:
     pub fn ToUpper(s ∈ bytestring) (String) pure { host expr "strings.ToUpper(${s})" import "strings" }
 …
     pub fn Repeat(s ∈ bytestring, count ∈ Word) (bytestring) pure
-        where count >= 0 {
+        where count >= 0 && (count < 2^15 || len(bytes_of_string(s)) * count <= 2^63 - 1) {
         host expr "strings.Repeat(${s}, ${count})" import "strings"
     }
 ```

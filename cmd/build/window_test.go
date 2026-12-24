@@ -280,7 +280,7 @@ fn f(s ∈ go.bytestring) (Int) {
     n + 1
 `, "2", "5"},
 	} {
-		src := use + c.body + "}\nexport fn main() { loop i = 0 { i >= len(os.Args()) -> (); else -> { fmt.Println(f(strings.Repeat(\"bed\", i + 1))); again(i + 1) } } }\n" // a text of a loop's variable: one of constants is bound whatever the rule says
+		src := use + c.body + "}\nexport fn main() { loop i = 0 { i >= len(os.Args()) || i > 9 -> (); else -> { fmt.Println(f(strings.Repeat(\"bed\", i + 1))); again(i + 1) } } }\n" // a text of a loop's variable: one of constants is bound whatever the rule says
 		if out, err := runOn(t, src, "go"); err != nil || strings.Join(strings.Fields(out), " ") != c.want {
 			t.Errorf("%s: %q, %v; want %q", c.name, out, err, c.want)
 		}

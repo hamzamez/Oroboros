@@ -1750,17 +1750,17 @@ When you cannot prove it, you can **ask for the trap**. `-checked` is a flag of 
 `oro run`, `build` and `gen`, and no word of the source. Whatever the program claims and the compiler could
 not prove, an `assert`, a position in a table, a divisor, becomes a test, and the program stops when
 it runs if the test fails. For arithmetic that must stay in a word it emits the host's own checked
-arithmetic. This one squares 3 eight times and hands the result to `strings.Repeat`:
+arithmetic. This one squares 3 eight times and hands the result to `strconv.Itoa`, whose number is a word:
 
 <!-- file docs/book/code/tour/trap.oro -->
 ```oro
 use go/fmt
-use go/strings
+use go/strconv
 
 export fn main() {
     loop i = 0, p = 3 {
         i < 8 -> again(i + 1, p * p)
-        else  -> ignore(fmt.Println(strings.Repeat("=", p)))
+        else  -> ignore(fmt.Println(strconv.Itoa(p)))
     }
 }
 ```
@@ -1790,7 +1790,7 @@ panic: int overflow
 ```
 
 The sixth squaring, 3³² × 3³², left the word, and the program stopped there and printed nothing,
-which is the point: in Go without the test it repeats the sign some other number of times and goes
+which is the point: in Go without the test it prints some other number and goes
 on. The `i + 1` was proven and costs nothing; the one test is on the one multiplication nobody
 proved: Go's product wraps, and it left the word exactly when it does not divide back, or at the one
 pair, −1 and −2⁶³, where Go's own division wraps too. On JavaScript the trap is a `RangeError`, and

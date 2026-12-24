@@ -16,12 +16,12 @@ import (
 // function of the logic. Every claim is proven, run or refused.
 func TestAnOpenClaimIsRun(t *testing.T) {
 	planted.Beside(t)
-	// n is the host's argument count, 0 to the compiler's knowledge of nothing, so no claim below is proven or false while compiling
+	// n is 1, by its first argument, of which the compiler knows nothing, so no claim below is proven or false while compiling; of the count itself it knows what the arm that is chosen by it says
 	prog := func(claim string) string {
 		return "use io\nuse os\n\nfn low(t ∈ Array(0..99)) (Int) where (∀ i ∈ 0..len(t) - 1 : t[i] <= 8) { t[0] }\n" +
 			"fn half(n ∈ 0..99) (r ∈ Int) ensure 2 * r == n { n / 2 }\n" +
 			"fn up(n ∈ 0..9) (Int) { loop i = 0 invariant i * i <= 40 { i >= n -> i; else -> again(i + 1) } }\n" +
-			"export fn main() {\n    n = if len(os.Args()) > 0 { 1 } else { 0 }\n    c = len(os.Args())\n    t = alloc(array { 3 * k + n : k ∈ 0..2 })\n    " + claim + "\n    io.print_int(7)\n}\n"
+			"export fn main() {\n    a = os.Args()\n    c = len(a)\n    n = if c > 0 && a[0] != \"?\" { 1 } else { 0 }\n    t = alloc(array { 3 * k + n : k ∈ 0..2 })\n    " + claim + "\n    io.print_int(7)\n}\n"
 	}
 	cases := []struct{ what, claim, stops string }{
 		{"a ∀", "assert ∀ i ∈ 0..len(t) - 1 : t[i] <= 7", "assert ∀ i ∈ 0..len(t) - 1 : t[i] <= 6"},
@@ -76,7 +76,7 @@ func TestAnOpenClaimIsRun(t *testing.T) {
 		src := prog(c[0]) + "fn sq(k ∈ Nat) (Int) { if k == 0 { 0 } else { sq(k - 1) + 2 * k - 1 } }\n"
 		if what == "of a function of nothing" { // and a theorem is proven, whatever the flag: it is of no call, where it could be run
 			bad := src + "fn least(k ∈ Nat) () ensure sq(k) > k { if k > 0 { assert least(k - 1) } }\n"
-			if _, _, err := runChecked(t, bad, "go"); err == nil || !strings.Contains(err.Error(), "least, line 15: the body does not establish its `ensure`") {
+			if _, _, err := runChecked(t, bad, "go"); err == nil || !strings.Contains(err.Error(), "least, line 16: the body does not establish its `ensure`") {
 				t.Errorf("a false lemma under -checked: %v", err)
 			}
 		}

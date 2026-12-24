@@ -114,6 +114,11 @@ export fn main() () { ignore(drop(1)) }`
 		t.Errorf("with a removal said to take nothing, the false claim should pass, or the fault is not one: %v", err)
 	}
 	ir.PlantRemoveKeepsLength = false
+	ir.PlantMapsUnrealized = true
+	if _, err := buildOnly(t, removals("k", "i", "'some(v) -> v"), "windows"); err == nil {
+		t.Error("a map's operations left for windows' printer, which has none, and it built")
+	}
+	ir.PlantMapsUnrealized = false
 	n, s := removed(big)
 	want := strings.Join([]string{itoa(n), itoa(n), itoa(s)}, " ")
 	ir.PlantPlacesLeftOpen = true

@@ -41,6 +41,9 @@ func CheckShared(tg *emit.Target, f *Func) error {
 		}
 	})
 	if err == nil {
+		err = fromOutside(tg, f, kept)
+	}
+	if err == nil {
 		err = putIn(tg, f)
 	}
 	if err == nil {
@@ -367,6 +370,63 @@ func endlessAt(tg *emit.Target, f *Func) string {
 
 // PlantStepWithoutEnd lets a process run a step not proven to end, as before (TestAProgramWhoseStepMayNotEndIsRefused).
 var PlantStepWithoutEnd bool
+
+// fromOutside refuses a function the host runs later, or at once with others, that does what is a process's: the queue is the scheduler's, which is not then running, or is on
+// another thread, and it takes an empty queue to mean that nothing can happen. Of 20,000 timers of Go's that each sent a message 897 came (wrong-answers.md, outside-research.md §1).
+func fromOutside(tg *emit.Target, f *Func, kept map[V]bool) error {
+	var err error
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			if s.Op != OFn || err != nil || len(s.Res) != 1 || PlantOutsideSends {
+				continue
+			}
+			q := strings.TrimPrefix(s.Type, core.CallbackPrefix)
+			if _, cs, ok := tg.CallbackDecl(q); !kept[s.Res[0]] && (!ok || cs.Ordered) {
+				continue // one after another during the call, on the process's own thread
+			}
+			for _, sub := range s.Sub {
+				if name, line := sendsIn(tg, sub); name != "" {
+					at := ""
+					if line == 0 {
+						line = s.Line
+					}
+					q, _, _ = strings.Cut(q, "~") // the host's function, and not its parameter's type
+					if line > 0 {
+						at = core.Where(line, f.Name) + ", "
+					}
+					err = fmt.Errorf("%s`%s` in a function the host calls later, or on another thread (%s): what is done there is outside every process, and a message from outside is not "+
+						"built yet (outside-research.md). A message after a time is `clock.later`'s", at, name, core.ShowSet(q))
+				}
+			}
+		}
+	})
+	return err
+}
+
+// sendsIn is the first of a process's operations in r that touch the queue or the table of processes, or a function of the program that has one.
+func sendsIn(tg *emit.Target, r *Region) (name string, line int32) {
+	(&Func{Body: r}).Walk(func(r *Region) {
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			if s.Op != OCall || name != "" {
+				continue
+			}
+			for _, n := range []string{core.SendName, core.StartName, core.WatchName} {
+				if strings.HasPrefix(s.Name, n+":") || s.Name == n {
+					name, line = strings.TrimPrefix(n, "#"), s.Line
+				}
+			}
+			if p, ok := tg.Prims.Get(s.Name); ok && p.Program && p.Sends {
+				name, line = core.ShowName(s.Name), s.Line
+			}
+		}
+	})
+	return name, line
+}
+
+// PlantOutsideSends lets a function the host keeps send, as before (TestASendFromOutsideIsRefused).
+var PlantOutsideSends bool
 
 // crosses refuses to give a process, when it is started or in a message, what two may not hold at once (spec/processes.md §2): who sends keeps what it had.
 func crosses(tg *emit.Target, f *Func) error {

@@ -160,5 +160,6 @@ What waits for nothing but its caller's question is a step under a lock ([kept-r
 | `start(keep(2, fn() { work(c) }))`, c a `var` | the function holds a `var` of the process that starts it |
 | `start(keep(2, fn() { receive { … } }))` | those are the messages of who wrote it, and another runs it |
 | `start(work(b))`, b a `var` | b is not in `Shared` |
+| `time.AfterFunc(d, fn() { send(me, 'tick) })`, and `start` or `watch` there, of any function a host keeps or may run at once with others | it runs outside every process, where the queue is not its own; a message from outside is not built ([outside-research](../outside-research.md)) |
 | `set T = 'node(T) ∪ 'leaf` | T is in itself, through no address |
 | a loop round a `receive` with, inside it, one that may not end | a step has to end |

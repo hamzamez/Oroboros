@@ -97,10 +97,18 @@ func (e *namedError) Unwrap() error { return e.err }
 // name first, so that main2's is not taken for main's and a 2.
 func programNames(prefix string, r *core.Resolved) func(string) string {
 	var olds []string
-	for _, q := range r.Exports {
+	names := append([]string{}, r.Exports...)
+	if !PlantExportsNamesAlone { // a process's function and one the program keeps are units of their own too: `intervals-worker` (the book's finding 362)
+		for q := range r.Defs {
+			names = append(names, q)
+		}
+	}
+	for _, q := range names {
 		olds = append(olds, prefix+"-"+strings.TrimSuffix(q[strings.LastIndex(q, ".")+1:], core.OwnSuffix))
 	}
-	sort.Slice(olds, func(i, j int) bool { return len(olds[i]) > len(olds[j]) })
+	sort.Slice(olds, func(i, j int) bool {
+		return len(olds[i]) > len(olds[j]) || len(olds[i]) == len(olds[j]) && olds[i] < olds[j]
+	})
 	return func(t string) string {
 		if PlantPrinterNamesSaid {
 			return t
@@ -113,6 +121,9 @@ func programNames(prefix string, r *core.Resolved) func(string) string {
 		return t
 	}
 }
+
+// PlantExportsNamesAlone gives back the entry points' names alone, as before (TestABoundOfManyDigits).
+var PlantExportsNamesAlone bool
 
 // PlantPrinterNamesSaid leaves a refusal and a note with the printer's names, gen-main, as before (TestARefusalNamesTheProgramsFunction).
 var PlantPrinterNamesSaid bool

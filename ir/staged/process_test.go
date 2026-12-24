@@ -289,6 +289,40 @@ export fn main() { var b := array { 0, 0 }; ignore(start(p(b))) }
 	refused(t, "planted, anything", buffer, "")
 }
 
+// A SEND FROM OUTSIDE IS REFUSED until the outside is built (outside-research.md): a function the host runs on another thread put its message in the scheduler's queue with no lock, and 897 of
+// 20,000 came. One the host calls during the call, one after another, is on the process's own.
+func TestASendFromOutsideIsRefused(t *testing.T) {
+	planted.Beside(t)
+	const timer = `use go/time
+use go/fmt
+set M = 'tick ∪ 'no
+export fn main() () receive M { me = self; ignore(time.AfterFunc(1000, fn() { BODY })); receive { 'tick -> fmt.Println(1); 'no -> () } }
+`
+	with := func(body string) string { return strings.Replace(timer, "BODY", body, 1) }
+	why := "in a function the host calls later, or on another thread"
+	refused(t, "a timer's", with("send(me, 'tick)"), "`send` "+why)
+	refused(t, "a process begun there", strings.Replace(with("ignore(start(p(me)))"), "export", "fn p(to ∈ Address(M)) () { send(to, 'tick) }\nexport", 1), "`start` "+why)
+	refused(t, "during the call, in turn", `use go
+use go/fmt
+use go/sync
+use go/sync/Map
+set M = 'k(0..9) ∪ 'no
+export fn main() () receive M {
+    me = self
+    m = sync.NewMap()
+    ignore(Map.Store(m, 1, 2))
+    ignore(Map.Range(m, fn(k, v) { send(me, 'no); true }))
+    receive { 'k(n) -> fmt.Println(n); 'no -> fmt.Println(0) }
+}
+`, "")
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantOutsideSends = true
+	defer func() { ir.PlantOutsideSends = false }()
+	refused(t, "planted, a timer's", with("send(me, 'tick)"), "")
+}
+
 const watched = `use go/fmt
 
 set Msg = 'ended(Ending) ∪ 'done ∪ 'said(0..9)

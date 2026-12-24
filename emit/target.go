@@ -137,6 +137,8 @@ type Prim struct {
 	New []int
 	// Endless is said of a function of the program with a loop not proven to end, its own or one it calls (ir.StepsEnd)
 	Endless bool
+	// Sends is said of a function of the program that sends, starts or watches, itself or by one it calls (ir.fromOutside)
+	Sends bool
 	// WritesHeld is said of a function of the program that gives a call a reference to a cell of an object it was given (ir/keptin.go)
 	WritesHeld bool
 	// Back are the parameters, by name, whose view the call gives back, `ensure

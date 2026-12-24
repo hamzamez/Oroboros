@@ -111,9 +111,10 @@ func TestAnInstanceReadBackIsTheOneBuilt(t *testing.T) {
 	// Unjoined neither: the words of a refusal, and a function that has them is refused before anything is stored (hostjoin.go)
 	// copies neither: the definitions' bodies staged in a program's function, which the decision reads while the compile goes on, and an instance is made of terms (copies.go)
 	// bodies neither: what its last analysis found of its loops, for the next one of the same compile (carried.go)
+	// Within neither: the definition a line is in, asked where a refusal is said, and one stored has been decided (instcache.go drops it)
 	// Process neither: whose crash is the scheduler's jump, asked while a program's own function is made, and no process is an instance (schedule.go)
-	if n := reflect.TypeOf(Func{}).NumField(); n != 41 {
-		t.Errorf("Func has %d fields where the store was written for 41: store the new one (store.go) or say why not", n)
+	if n := reflect.TypeOf(Func{}).NumField(); n != 42 {
+		t.Errorf("Func has %d fields where the store was written for 42: store the new one (store.go) or say why not", n)
 	}
 	tg, err := emit.LoadTargetLayers("windows", []string{"../targets"}, []string{"../lib"})
 	if err != nil {
@@ -139,6 +140,7 @@ func TestAnInstanceReadBackIsTheOneBuilt(t *testing.T) {
 	}
 	held := false
 	for _, f := range fs {
+		f.Within = nil
 		b, err := EncodeFunc(f)
 		if err != nil {
 			t.Fatalf("%s: %v", f.Name, err)

@@ -1669,7 +1669,7 @@ var handDeclared = []handEntry{
 		"go/math/rand/v2/Rand.N":       mathGeneric,
 		"go/math/rand/v2.Shuffle":      "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
 		"go/math/rand/v2/Rand.Shuffle": "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
-	}, nil, nil},
+	}, []string{"go/math/rand/v2/Source"}, nil},
 	{"go", "targets/go", "crypto/md5.oro", []string{"go/crypto/md5"}, nil, false, nil, nil, nil},
 	{"go", "targets/go", "crypto/sha1.oro", []string{"go/crypto/sha1"}, nil, false, map[string]string{
 		"go/crypto/sha1.NewFunc": "New itself as a value, a constant of go/hash.Factory (2A): Go's sha1.New unapplied, which the survey does not generate",

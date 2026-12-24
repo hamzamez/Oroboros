@@ -2,6 +2,7 @@ package ir
 
 import (
 	"fmt"
+	"math/big"
 	"slices"
 	"strings"
 
@@ -514,13 +515,28 @@ func unprovenLine(f *Func, s *Stmt, v iv) string {
 	return said
 }
 
+// PlantEndInFull writes an end of any length digit by digit, as before: a power of 100 rounds had one of nine hundred (TestABoundOfManyDigits).
+var PlantEndInFull bool
+
+// endSaid is an interval's end: its digits, and of one no reader counts the power of two about it.
+func endSaid(n *big.Int) string {
+	if s := n.String(); len(s) <= 60 || PlantEndInFull {
+		return s
+	}
+	sign := ""
+	if n.Sign() < 0 {
+		sign = "-"
+	}
+	return fmt.Sprintf("about %s2^%d", sign, n.BitLen()-1)
+}
+
 // termShow spells an interval as the term analysis does: [lo, hi], -inf and
 // +inf.
 func termShow(a iv) string {
 	if a.bot {
 		return "[1, 0]"
 	}
-	lo, hi := a.lo.String(), a.hi.String()
+	lo, hi := endSaid(a.lo.big()), endSaid(a.hi.big())
 	if a.nlo {
 		lo = "-inf"
 	}

@@ -1,3 +1,8 @@
+// Drawings that are elements of the page: made by document.createElementNS("http://www.w3.org/2000/svg", name), placed, styled and heard as any other. An
+// attribute is read as a number by its animated value: baseVal is what is written, animVal what is seen. A length has a unit, and value is it in the drawing's own;
+// a list (points, transforms, lengths) is the attribute itself, so appendItem changes what is drawn.
+// What throws on a page that is right: a length or an angle a person wrote (SyntaxError), a point asked along a shape that has no path (InvalidStateError). Not said,
+// since only a wrong program meets it: an item past a list's end, a length in em or % of an element that is not in the page, a length of a shape not drawn.
 module browser/SVGAElement {
     pub fn target(self ∈ browser.SVGAElement) (browser.SVGAnimatedString) { host expr "${self}.target" }
     pub fn download(self ∈ browser.SVGAElement) (String) { host expr "${self}.download" }

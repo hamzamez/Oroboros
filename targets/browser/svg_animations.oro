@@ -1,3 +1,5 @@
+// An attribute that changes with time: beginElement and endElement start and stop it. When it began and how long it lasts may be nothing, and then throws: a
+// start before it has begun (InvalidStateError), a length that is indefinite (NotSupportedError).
 module browser/SVGAnimationElement {
     use result
 

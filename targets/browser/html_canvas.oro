@@ -1,3 +1,10 @@
+// A canvas's picture: a grid of pixels, and a pen that has a state (a colour, a font, a line's width, a transform, a clip) which every drawing reads and no
+// drawing changes. save keeps the state and restore gives the last kept one back, a stack; each drawing is laid over what is there. A path is made by moveTo,
+// lineTo and the rest and drawn by fill or stroke, or made apart as a Path2D. An ImageData is a table of bytes, four a pixel, row after row: getImageData gives a
+// copy, browser.bytes(ImageData.data(d)) reads it, and putImageData writes one back with no regard to the state.
+// What throws on a page that is right: a picture that could not be read is drawn (InvalidStateError), pixels are asked of a canvas on which another site's
+// picture was drawn (SecurityError), a colour a person wrote is none (SyntaxError, of a gradient; fillStyle ignores one that is none). Not said, since only a wrong
+// program meets it: a negative radius, a gradient's place outside 0..1, a canvas given away, an ImageBitmap closed.
 module browser/CanvasDirection {
     pub fn ltr() (browser.CanvasDirection) pure { host expr "\"ltr\"" }
     pub fn rtl() (browser.CanvasDirection) pure { host expr "\"rtl\"" }

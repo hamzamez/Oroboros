@@ -1,3 +1,5 @@
+// WebGL's second version: all of webgl1.oro's, whose words hold here, and arrays of attributes, textures of three dimensions, integers in shaders, buffers copied
+// to buffers and read back. getBufferSubData, as readPixels, writes the table it is given. A shader of this version begins with "#version 300 es" and nothing before.
 module browser/WebGL2RenderingContext {
     use result
 

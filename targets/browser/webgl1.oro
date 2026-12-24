@@ -1,3 +1,9 @@
+// A machine that draws triangles, driven by its state: a buffer or a texture is bound to a place and the calls after it speak of that place; two programs of
+// GLSL, compiled while the page runs, say where a corner is and what colour a point has; drawArrays runs them. The constants are numbers, one value each. What
+// is uploaded is copied, so a table given may change after; readPixels writes the table it is given, four bytes a pixel, the lowest row first.
+// Nothing throws for a mistake: it is kept, and getError answers it, once; a text that is no program is told by getShaderParameter(s, COMPILE_STATUS) and
+// getShaderInfoLog. What throws is a picture of another site given to a texture (SecurityError). A context may be lost at any time: what creates then answers 'none.
+// A buffer is given as bytes, so a corner's coordinates are bytes, or shorts written as bytes; doubles go in by a uniform.
 module browser/WebGLActiveInfo {
     pub fn size(self ∈ browser.WebGLActiveInfo) (-2^31..2^31-1) { host expr "${self}.size" }
     pub fn type(self ∈ browser.WebGLActiveInfo) (0..2^32-1) { host expr "${self}.type" }

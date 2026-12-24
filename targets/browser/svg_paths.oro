@@ -1,3 +1,5 @@
+// A path is a shape whose outline is a text of commands, its attribute d. The length and the point along it are as a shape's of svg.oro: a path that is empty has
+// length 0 and no point, so getPointAtLength throws there.
 module browser/SVGPathElement {
     use result
 

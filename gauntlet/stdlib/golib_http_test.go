@@ -49,13 +49,13 @@ func httpRow(file, children, ifaces string, exempt map[string]string) {
 }
 
 func init() {
-	httpRow("net/http.oro", "Header KeySet Cookie Client ClientConn Transport Protocols HTTP2Config Request Response PushOptions ResponseController ServeMux Server "+
+	httpRow("net/http.oro", "Header keySet Cookie Client ClientConn Transport Protocols HTTP2Config Request Response PushOptions ResponseController ServeMux Server "+
 		"CrossOriginProtection Dir ConnState MaxBytesError ProtocolError",
 		"CookieJar RoundTripper Handler ResponseWriter Flusher Hijacker Pusher FileSystem File", map[string]string{
-			"/HTTP2Config.ref /PushOptions.ref CookieOf NewClient NewProtocols NewTransport ServerOf": partLiteral,
-			"NewHeader /KeySet": hostMap,
-			"HandleFunc /ServeMux.HandleFunc HandlerOf /Client.SetCheckRedirect /ClientConn.SetStateHook /Transport.SetOnProxyConnectResponse /Transport.SetDialContext /Transport.SetDialTLSContext ProxyFuncOf /Transport.SetGetProxyConnectHeader /HTTP2Config.SetCountError " +
-				"/Server.SetConnState /Server.SetBaseContext /Server.SetConnContext /Server.RegisterOnShutdown": keptByHost,
+			"/HTTP2Config.ref /PushOptions.ref cookieOf newClient newProtocols newTransport serverOf": partLiteral,
+			"newHeader /keySet": hostMap,
+			"HandleFunc /ServeMux.HandleFunc handlerOf /Client.setCheckRedirect /ClientConn.SetStateHook /Transport.setOnProxyConnectResponse /Transport.setDialContext /Transport.setDialTLSContext proxyFuncOf /Transport.setGetProxyConnectHeader /HTTP2Config.setCountError " +
+				"/Server.setConnState /Server.setBaseContext /Server.setConnContext /Server.RegisterOnShutdown": keptByHost,
 			"/Header.WriteSubset": overMap,
 			"/Cookie.Name /Cookie.Value /Cookie.Quoted /Cookie.Path /Cookie.Domain /Cookie.Expires /Cookie.RawExpires /Cookie.MaxAge /Cookie.Secure " +
 				"/Cookie.HttpOnly /Cookie.SameSite /Cookie.Partitioned /Cookie.Raw /Cookie.Unparsed /Request.Method /Request.URL /Request.Proto " +
@@ -64,51 +64,51 @@ func init() {
 				"/Response.Status /Response.StatusCode /Response.Proto /Response.ProtoMajor /Response.ProtoMinor /Response.Header /Response.Body " +
 				"/Response.ContentLength /Response.TransferEncoding /Response.Close /Response.Uncompressed /Response.Trailer /Response.Request /Server.Addr " +
 				"/Server.Handler /MaxBytesError.Limit /ProtocolError.ErrorString /Request.TLS /Request.MultipartForm /Response.TLS /Transport.TLSClientConfig /Server.TLSConfig": fieldRead,
-			"/Cookie.SetPath /Cookie.SetDomain /Cookie.SetExpires /Cookie.SetMaxAge /Cookie.SetSecure /Cookie.SetHttpOnly /Cookie.SetSameSite " +
-				"/Transport.SetTLSClientConfig /Server.SetTLSConfig /Cookie.SetPartitioned /Cookie.SetQuoted /Client.SetTimeout /Client.SetTransport /Client.SetJar /Transport.SetProxy " +
-				"/Transport.SetTLSHandshakeTimeout /Transport.SetResponseHeaderTimeout /Transport.SetExpectContinueTimeout /Transport.SetIdleConnTimeout " +
-				"/Transport.SetDisableKeepAlives /Transport.SetDisableCompression /Transport.SetForceAttemptHTTP2 /Transport.SetMaxIdleConns " +
-				"/Transport.SetMaxIdleConnsPerHost /Transport.SetMaxConnsPerHost /Transport.SetMaxResponseHeaderBytes /Transport.SetProxyConnectHeader " +
-				"/Transport.SetWriteBufferSize /Transport.SetReadBufferSize /Transport.SetProtocols /Transport.SetHTTP2 /Request.SetMethod /Request.SetURL " +
-				"/Request.SetHeader /Request.SetBody /Request.SetGetBody /Request.SetContentLength /Request.SetClose /Request.SetHost /Request.SetRequestURI /Request.SetTrailer " +
-				"/Server.SetReadTimeout /Server.SetReadHeaderTimeout /Server.SetWriteTimeout /Server.SetIdleTimeout /Server.SetMaxHeaderBytes " +
-				"/Server.SetMaxHeaderValueCount /Server.SetErrorLog /Server.SetProtocols /Server.SetHTTP2 /Server.SetDisableGeneralOptionsHandler " +
-				"/Server.SetDisableClientPriority": fieldWrite,
-			"DirOf":                             conversion,
-			"ProxyFromEnvironmentFunc ProxyURL": functionOf,
+			"/Cookie.setPath /Cookie.setDomain /Cookie.setExpires /Cookie.setMaxAge /Cookie.setSecure /Cookie.setHttpOnly /Cookie.setSameSite " +
+				"/Transport.setTLSClientConfig /Server.setTLSConfig /Cookie.setPartitioned /Cookie.setQuoted /Client.setTimeout /Client.setTransport /Client.setJar /Transport.setProxy " +
+				"/Transport.setTLSHandshakeTimeout /Transport.setResponseHeaderTimeout /Transport.setExpectContinueTimeout /Transport.setIdleConnTimeout " +
+				"/Transport.setDisableKeepAlives /Transport.setDisableCompression /Transport.setForceAttemptHTTP2 /Transport.setMaxIdleConns " +
+				"/Transport.setMaxIdleConnsPerHost /Transport.setMaxConnsPerHost /Transport.setMaxResponseHeaderBytes /Transport.setProxyConnectHeader " +
+				"/Transport.setWriteBufferSize /Transport.setReadBufferSize /Transport.setProtocols /Transport.setHTTP2 /Request.setMethod /Request.setURL " +
+				"/Request.setHeader /Request.setBody /Request.setGetBody /Request.setContentLength /Request.setClose /Request.setHost /Request.setRequestURI /Request.setTrailer " +
+				"/Server.setReadTimeout /Server.setReadHeaderTimeout /Server.setWriteTimeout /Server.setIdleTimeout /Server.setMaxHeaderBytes " +
+				"/Server.setMaxHeaderValueCount /Server.setErrorLog /Server.setProtocols /Server.setHTTP2 /Server.setDisableGeneralOptionsHandler " +
+				"/Server.setDisableClientPriority": fieldWrite,
+			"dirOf":                             conversion,
+			"proxyFromEnvironmentFunc ProxyURL": functionOf,
 		})
-	httpRow("net/http/cgi.oro", "Env Handler", "", map[string]string{"HandlerOf": partLiteral,
-		"/Handler.SetArgs /Handler.SetDir /Handler.SetEnv /Handler.SetInheritEnv /Handler.SetLogger /Handler.SetPathLocationHandler /Handler.SetStderr": fieldWrite, "RequestFromMap": overMap, "/Env": hostMap})
-	httpRow("net/http/cookiejar.oro", "Jar", "", map[string]string{"NewOptions": partLiteral})
+	httpRow("net/http/cgi.oro", "env Handler", "", map[string]string{"handlerOf": partLiteral,
+		"/Handler.setArgs /Handler.setDir /Handler.setEnv /Handler.setInheritEnv /Handler.setLogger /Handler.setPathLocationHandler /Handler.setStderr": fieldWrite, "RequestFromMap": overMap, "/env": hostMap})
+	httpRow("net/http/cookiejar.oro", "Jar", "", map[string]string{"newOptions": partLiteral})
 	httpRow("net/http/fcgi.oro", "", "", map[string]string{"ProcessEnv": overMap})
 	httpRow("net/http/httptest.oro", "ResponseRecorder Server", "", map[string]string{
 		"/ResponseRecorder.Body /ResponseRecorder.Code /ResponseRecorder.Flushed /Server.Config /Server.EnableHTTP2 /Server.Listener /Server.URL /Server.TLS": fieldRead,
-		"/Server.SetEnableHTTP2 /Server.SetTLS": fieldWrite})
+		"/Server.setEnableHTTP2 /Server.setTLS": fieldWrite})
 	httpRow("net/http/httptrace.oro", "GotConnInfo DNSStartInfo DNSDoneInfo WroteRequestInfo ClientTrace", "", map[string]string{
-		"NewClientTrace": partLiteral,
+		"newClientTrace": partLiteral,
 		"/ClientTrace":   keptByHost,
 		"/GotConnInfo.Conn /GotConnInfo.IdleTime /GotConnInfo.Reused /GotConnInfo.WasIdle /DNSStartInfo.Host /DNSDoneInfo.Addrs /DNSDoneInfo.Coalesced " +
 			"/DNSDoneInfo.Err /WroteRequestInfo.Err": fieldRead})
 	httpRow("net/http/httputil.oro", "ReverseProxy ProxyRequest ClientConn ServerConn", "BufferPool", map[string]string{
-		"/ReverseProxy.SetBufferPool /ReverseProxy.SetErrorLog /ReverseProxy.SetFlushInterval /ReverseProxy.SetTransport": fieldWrite,
-		"NewReverseProxy /ReverseProxy.SetModifyResponse /ReverseProxy.SetErrorHandler /ReverseProxy.SetDirector":         keptByHost,
+		"/ReverseProxy.setBufferPool /ReverseProxy.setErrorLog /ReverseProxy.setFlushInterval /ReverseProxy.setTransport": fieldWrite,
+		"newReverseProxy /ReverseProxy.setModifyResponse /ReverseProxy.setErrorHandler /ReverseProxy.setDirector":         keptByHost,
 		"/ProxyRequest.In /ProxyRequest.Out": fieldRead})
 	httpRow("net/http/pprof.oro", "", "", nil)
-	httpRow("expvar.oro", "IntVar FloatVar StringVar MapVar KeyValue Func", "Var", map[string]string{
-		"/IntVar /FloatVar /StringVar /MapVar": "Go's Int, Float, String and Map under a name the language leaves free (ADR 0159), compared by TestExpvarsRenamedTypesAgree",
-		"/KeyValue.Key /KeyValue.Value":        fieldRead, "Do": callback, "FuncOf /Func.Value": keptByHost})
-	httpRow("testing.oro", "T B PB F M BenchmarkResult Metrics InternalTest InternalBenchmark InternalExample InternalFuzzTarget", "TB", map[string]string{
+	httpRow("expvar.oro", "intVar floatVar stringVar mapVar KeyValue Func", "Var", map[string]string{
+		"/intVar /floatVar /stringVar /mapVar": "Go's Int, Float, String and Map under a name the language leaves free (ADR 0159), compared by TestExpvarsRenamedTypesAgree",
+		"/KeyValue.Key /KeyValue.Value":        fieldRead, "Do": callback, "funcOf /Func.Value": keptByHost})
+	httpRow("testing.oro", "T B PB F M BenchmarkResult metrics InternalTest InternalBenchmark InternalExample InternalFuzzTarget", "TB", map[string]string{
 		"AllocsPerRun Benchmark /B.Run /B.RunParallel /F.Fuzz":                                                                                callback,
-		"MatcherOf /InternalTest.Of /InternalBenchmark.Of /InternalExample.Of /InternalFuzzTarget.Of /T.Run /T.Cleanup /B.Cleanup /F.Cleanup": keptByHost,
-		"RegexpMatcher Main RunTests RunBenchmarks RunExamples":                                                                               functionOf,
-		"Init": bareCall, "/Metrics": hostMap,
+		"matcherOf /InternalTest.of /InternalBenchmark.of /InternalExample.of /InternalFuzzTarget.of /T.Run /T.Cleanup /B.Cleanup /F.Cleanup": keptByHost,
+		"regexpMatcher Main RunTests RunBenchmarks RunExamples":                                                                               functionOf,
+		"Init": bareCall, "/metrics": hostMap,
 		"/B.N /BenchmarkResult.Bytes /BenchmarkResult.Extra /BenchmarkResult.MemAllocs /BenchmarkResult.MemBytes /BenchmarkResult.N /BenchmarkResult.T": fieldRead})
 	httpRow("testing/fstest.oro", "MapFS MapFile", "", map[string]string{
 		"/": "", "/MapFS.put /MapFS.remove": hostMap, "/MapFile.ref": partLiteral, "/MapFile.Data /MapFile.Mode /MapFile.ModTime": fieldRead})
 	httpRow("testing/iotest.oro", "", "", nil)
 	httpRow("testing/quick.oro", "Config CheckError CheckEqualError SetupError", "", map[string]string{
-		"NewConfig": partLiteral, "Check CheckEqual": callback,
-		"/Config.SetMaxCount /Config.SetMaxCountScale /Config.SetRand":                                             fieldWrite,
+		"newConfig": partLiteral, "Check CheckEqual": callback,
+		"/Config.setMaxCount /Config.setMaxCountScale /Config.setRand":                                             fieldWrite,
 		"/CheckError.Count /CheckError.In /CheckEqualError.CheckError /CheckEqualError.Out1 /CheckEqualError.Out2": fieldRead,
 		"/SetupError.new": conversion})
 	httpRow("testing/synctest.oro", "", "", map[string]string{"Test": callback, "Wait": bareCall})
@@ -140,15 +140,16 @@ func TestExpvarsRenamedTypesAgree(t *testing.T) {
 		return out
 	}
 	for _, n := range []string{"Int", "Float", "String", "Map"} {
-		hand := modulePrims(handTg, "go/expvar/"+n+"Var")
+		name := strings.ToLower(n) + "Var"
+		hand := modulePrims(handTg, "go/expvar/"+name)
 		if len(hand) < 3 {
-			t.Errorf("%sVar declares %d names", n, len(hand))
+			t.Errorf("%s declares %d names", name, len(hand))
 		}
 		for _, e := range differ(n, hand) {
 			t.Errorf("%s: %v", n, e)
 		}
 	}
-	hand := modulePrims(handTg, "go/expvar/IntVar")
+	hand := modulePrims(handTg, "go/expvar/intVar")
 	p := hand["Add"]
 	p.Form = strings.Replace(p.Form, "Add", "Set", 1)
 	hand["Add"] = p

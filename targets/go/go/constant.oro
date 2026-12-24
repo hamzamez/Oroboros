@@ -25,9 +25,9 @@ module go/go/constant {
 
     // `constant.Int` names the language's set and not the package's number, so three of the kinds are spelled with Kind
     pub Unknown ∈ set { 0 } = host "int(constant.Unknown)" import "go/constant"
-    pub BoolKind ∈ set { 1 } = host "int(constant.Bool)" import "go/constant"
-    pub StringKind ∈ set { 2 } = host "int(constant.String)" import "go/constant"
-    pub IntKind ∈ set { 3 } = host "int(constant.Int)" import "go/constant"
+    pub boolKind ∈ set { 1 } = host "int(constant.Bool)" import "go/constant"
+    pub stringKind ∈ set { 2 } = host "int(constant.String)" import "go/constant"
+    pub intKind ∈ set { 3 } = host "int(constant.Int)" import "go/constant"
     pub Float ∈ set { 4 } = host "int(constant.Float)" import "go/constant"
     pub Complex ∈ set { 5 } = host "int(constant.Complex)" import "go/constant"
 

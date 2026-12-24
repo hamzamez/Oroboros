@@ -40,31 +40,31 @@ func exempting(m map[string]string, why, module, names string) {
 
 func init() {
 	handDeclared = append(handDeclared, handEntry{host: "go", dir: "targets/go", generated: "context.oro",
-		modules: []string{"go/context", "go/context/CancelFunc", "go/context/CancelCauseFunc", "go/context/StopFunc"}, partial: true,
+		modules: []string{"go/context", "go/context/CancelFunc", "go/context/CancelCauseFunc", "go/context/stopFunc"}, partial: true,
 		exempt: map[string]string{
 			"go/context.WithValue":       "a function over Go's `any`, which the survey does not generate",
 			"go/context/CancelFunc":      "a host's function value and its application, f(), which is no name of the package's",
 			"go/context.AfterFunc":       keptFunc,
-			"go/context/StopFunc":        "a host's function value and its application, stop(), which is no name of the package's",
+			"go/context/stopFunc":        "a host's function value and its application, stop(), which is no name of the package's",
 			"go/context/CancelCauseFunc": "a host's function value and its application, f(cause), which is no name of the package's",
 		},
 		ifaces: []string{"go/context/Context"}})
 
 	n := map[string]string{
-		"go/net/InterfaceEntry": entryOf,
-		"go/net/IPAddrEntry":    entryOf,
+		"go/net/interfaceEntry": entryOf,
+		"go/net/ipAddrEntry":    entryOf,
 		"go/net/Dialer.zero":    "the zero Dialer, new(net.Dialer): the survey generates the literal with every field",
 		"go/net/Buffers.of":     conversion,
 		"go/net/Flags.bits":     conversion,
 	}
-	exempting(n, conversion, "go/net", "IPOf IPMaskOf HardwareAddrOf")
+	exempting(n, conversion, "go/net", "ipOf ipMaskOf hardwareAddrOf")
 	exempting(n, conversion, "go/net/IP", "bytes")
 	exempting(n, conversion, "go/net/IPMask", "bytes")
 	exempting(n, conversion, "go/net/HardwareAddr", "bytes")
-	exempting(n, fieldWrite, "go/net/Dialer", "SetTimeout SetDeadline SetLocalAddr SetFallbackDelay SetKeepAlive SetKeepAliveConfig SetResolver")
-	exempting(n, keptFunc, "go/net/Dialer", "SetControl SetControlContext")
-	exempting(n, keptFunc, "go/net/ListenConfig", "SetControl")
-	exempting(n, keptFunc, "go/net/Resolver", "SetDial")
+	exempting(n, fieldWrite, "go/net/Dialer", "setTimeout setDeadline setLocalAddr setFallbackDelay setKeepAlive setKeepAliveConfig setResolver")
+	exempting(n, keptFunc, "go/net/Dialer", "setControl setControlContext")
+	exempting(n, keptFunc, "go/net/ListenConfig", "setControl")
+	exempting(n, keptFunc, "go/net/Resolver", "setDial")
 	for module, names := range map[string]string{
 		"TCPAddr": "IP Port Zone", "UDPAddr": "IP Port Zone", "IPAddr": "IP Zone", "UnixAddr": "Name Net", "IPNet": "IP Mask",
 		"Interface": "Index MTU Name HardwareAddr Flags", "MX": "Host Pref", "NS": "Host", "SRV": "Target Port Priority Weight",
@@ -75,7 +75,7 @@ func init() {
 	}
 	modules := []string{"go/net"}
 	for _, m := range strings.Fields("Dialer ListenConfig KeepAliveConfig TCPConn UDPConn IPConn UnixConn TCPListener UnixListener TCPAddr UDPAddr IPAddr " +
-		"IPAddrEntry UnixAddr IP IPMask IPNet HardwareAddr Interface InterfaceEntry Flags Buffers Resolver MX NS SRV OpError DNSError DNSConfigError " +
+		"ipAddrEntry UnixAddr IP IPMask IPNet HardwareAddr Interface interfaceEntry Flags Buffers Resolver MX NS SRV OpError DNSError DNSConfigError " +
 		"AddrError ParseError UnknownNetworkError InvalidAddrError") {
 		modules = append(modules, "go/net/"+m)
 	}
@@ -95,15 +95,15 @@ func init() {
 	}
 	exempting(n, keptFunc, "go/sync", "OnceFunc OnceValue OnceValues")
 	exempting(n, keptFunc, "go/sync/WaitGroup", "Go")
-	exempting(n, zeroOf, "go/sync", "NewMap NewOnce NewPool NewMutex NewRWMutex NewWaitGroup")
+	exempting(n, zeroOf, "go/sync", "newMap newOnce newPool newMutex newRWMutex newWaitGroup")
 	exempting(n, overAny, "go/sync/Map", "Load Store LoadOrStore LoadAndDelete Delete Swap CompareAndSwap CompareAndDelete")
 	handDeclared = append(handDeclared, handEntry{host: "go", dir: "targets/go", generated: "sync.oro",
 		modules: strings.Fields("go/sync go/sync/Map go/sync/Mutex go/sync/RWMutex go/sync/WaitGroup go/sync/Cond go/sync/Once go/sync/Pool go/sync/Locker"),
 		partial: true, exempt: n})
 
 	n = map[string]string{"go/sync/atomic/Value": overAny, "go/sync/atomic/Uintptr": ofAnAddress, "go/sync/atomic/Pointer": ofAParameter}
-	exempting(n, zeroOf, "go/sync/atomic", "NewBool NewInt32 NewInt64 NewUint32 NewUint64 NewValue NewUintptr NewPointer")
-	exempting(n, "a cell with no type of its own, new(int32(v)), which the functions over a pointer are given", "go/sync/atomic", "NewInt32Addr NewInt64Addr NewUint32Addr NewUint64Addr NewUintptrAddr")
+	exempting(n, zeroOf, "go/sync/atomic", "newBool newInt32 newInt64 newUint32 newUint64 newValue newUintptr newPointer")
+	exempting(n, "a cell with no type of its own, new(int32(v)), which the functions over a pointer are given", "go/sync/atomic", "newInt32Addr newInt64Addr newUint32Addr newUint64Addr newUintptrAddr")
 	exempting(n, ofAnAddress, "go/sync/atomic", "AddUintptr AndUintptr CompareAndSwapUintptr LoadUintptr OrUintptr StoreUintptr SwapUintptr")
 	handDeclared = append(handDeclared, handEntry{host: "go", dir: "targets/go", generated: "sync/atomic.oro",
 		modules: strings.Fields("go/sync/atomic go/sync/atomic/Bool go/sync/atomic/Int32 go/sync/atomic/Int64 go/sync/atomic/Uint32 go/sync/atomic/Uint64 go/sync/atomic/Uintptr go/sync/atomic/Pointer go/sync/atomic/Value"),
@@ -118,7 +118,7 @@ func init() {
 		"MaxOpenConnections OpenConnections InUse Idle WaitCount MaxIdleClosed MaxIdleTimeClosed MaxLifetimeClosed WaitDuration")
 	for _, t := range strings.Fields("Bool Byte Float64 Int16 Int32 Int64 String Time") {
 		n["go/database/sql/Null"+t+".get"] = "its two fields as an Option, the value where Valid says it is one"
-		n["go/database/sql/Null"+t+".Of"] = "the struct's literal, its value field first and named v"
+		n["go/database/sql/Null"+t+".of"] = "the struct's literal, its value field first and named v"
 		n["go/database/sql/Null"+t+".Scan"] = "a method that writes the value it is called on, as the function it computes: the survey's is on a pointer"
 	}
 	n["go/database/sql/Null"] = "its two fields as an Option, over a type parameter: the survey generates no generic function"
@@ -145,12 +145,12 @@ func init() {
 	}
 	exempting(n, fieldRead, "go/database/sql/driver/TxOptions", "Isolation ReadOnly")
 	exempting(n, fieldRead, "go/database/sql/driver/NamedValue", "Name Ordinal Value")
-	exempting(n, "a struct's literal with a field of Go's `any`, which the survey does not generate", "go/database/sql/driver/NamedValue", "Of")
+	exempting(n, "a struct's literal with a field of Go's `any`, which the survey does not generate", "go/database/sql/driver/NamedValue", "of")
 	n["go/database/sql/driver/ScanContext"] = "the zero ScanContext, no query's: the survey generates no literal of a struct with no exported field"
-	n["go/database/sql/driver/NamedValuePtr"] = "a pointer to a value, its making and its dereference, which the survey does not generate"
+	n["go/database/sql/driver/namedValuePtr"] = "a pointer to a value, its making and its dereference, which the survey does not generate"
 	handDeclared = append(handDeclared, handEntry{host: "go", dir: "targets/go", generated: "database/sql/driver.oro",
 		modules: strings.Fields("go/database/sql/driver/Null go/database/sql/driver go/database/sql/driver/NotNull go/database/sql/driver/RowsAffected " +
-			"go/database/sql/driver/TxOptions go/database/sql/driver/NamedValue go/database/sql/driver/NamedValuePtr go/database/sql/driver/ScanContext"),
+			"go/database/sql/driver/TxOptions go/database/sql/driver/NamedValue go/database/sql/driver/namedValuePtr go/database/sql/driver/ScanContext"),
 		partial: true, exempt: n, ifaces: strings.Fields("go/database/sql/driver/Driver go/database/sql/driver/Connector go/database/sql/driver/Conn go/database/sql/driver/Stmt " +
 			"go/database/sql/driver/Tx go/database/sql/driver/Rows go/database/sql/driver/Result go/database/sql/driver/ValueConverter " +
 			"go/database/sql/driver/Pinger go/database/sql/driver/SessionResetter go/database/sql/driver/Validator go/database/sql/driver/ConnBeginTx go/database/sql/driver/ConnPrepareContext go/database/sql/driver/ExecerContext go/database/sql/driver/QueryerContext go/database/sql/driver/StmtExecContext go/database/sql/driver/StmtQueryContext go/database/sql/driver/NamedValueChecker go/database/sql/driver/DriverContext go/database/sql/driver/Valuer go/database/sql/driver/RowsColumnTypeDatabaseTypeName go/database/sql/driver/RowsColumnTypeLength go/database/sql/driver/RowsColumnTypeNullable go/database/sql/driver/RowsColumnTypeScanType go/database/sql/driver/RowsColumnTypePrecisionScale go/database/sql/driver/RowsNextResultSet go/database/sql/driver/RowsColumnScanner")})
@@ -190,7 +190,7 @@ func init() {
 	exempting(n, ofAddresses, "go/runtime/Func", "Entry FileLine")
 	exempting(n, fieldRead, "go/runtime/Frame", "Function File Line PC Entry Func")
 	exempting(n, fieldRead, "go/runtime/MemStats", "Alloc TotalAlloc Sys Lookups Mallocs Frees HeapAlloc HeapSys HeapIdle HeapInuse HeapReleased HeapObjects StackInuse StackSys MSpanInuse MSpanSys MCacheInuse MCacheSys BuckHashSys GCSys OtherSys NextGC LastGC PauseTotalNs "+
-		"PauseNs PauseEnd NumGC NumForcedGC GCCPUFraction Size SizeMallocs SizeFrees")
+		"PauseNs PauseEnd NumGC NumForcedGC GCCPUFraction size sizeMallocs sizeFrees")
 	handDeclared = append(handDeclared, handEntry{host: "go", dir: "targets/go", generated: "runtime.oro",
 		modules: strings.Fields("go/runtime go/runtime/Frames go/runtime/Frame go/runtime/Func go/runtime/MemStats go/runtime/Cleanup go/runtime/Pinner " +
 			"go/runtime/PanicNilError go/runtime/TypeAssertionError"), partial: true, exempt: n,

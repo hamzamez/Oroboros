@@ -25,7 +25,7 @@
 // says the same: `fn(p) { types.RelativeTo(pkg, p) }`.
 //
 // WHAT IS NOT DECLARED. Under Go's own names, five that the language or the target has: Array, Map and Tuple are ArrayType, MapType and TupleType
-// here, the kinds Bool and String BoolKind and StringKind. An Importer of the program's own, whose method the host would call. NewSignatureType at a receiver's type parameters.
+// here, the kinds Bool and String boolKind and stringKind. An Importer of the program's own, whose method the host would call. NewSignatureType at a receiver's type parameters.
 //
 // CONFIG.ERROR is a function the struct keeps: each error is given to it as it is found, and the check goes on, where it stops at the first without one (ADR 0267).
 // The document says nothing of the goroutine, so it is not `ordered`. CheckAll is it at the function that makes a list.
@@ -126,8 +126,8 @@ module go/go/types {
 
     // the basic kinds. `types.Int` would name the language's set and not the number, so three are spelled with Kind
     pub Invalid ∈ set { 0 } = host "int(types.Invalid)" import "go/types"
-    pub BoolKind ∈ set { 1 } = host "int(types.Bool)" import "go/types"
-    pub IntKind ∈ set { 2 } = host "int(types.Int)" import "go/types"
+    pub boolKind ∈ set { 1 } = host "int(types.Bool)" import "go/types"
+    pub intKind ∈ set { 2 } = host "int(types.Int)" import "go/types"
     pub Int8 ∈ set { 3 } = host "int(types.Int8)" import "go/types"
     pub Int16 ∈ set { 4 } = host "int(types.Int16)" import "go/types"
     pub Int32 ∈ set { 5 } = host "int(types.Int32)" import "go/types"
@@ -142,7 +142,7 @@ module go/go/types {
     pub Float64 ∈ set { 14 } = host "int(types.Float64)" import "go/types"
     pub Complex64 ∈ set { 15 } = host "int(types.Complex64)" import "go/types"
     pub Complex128 ∈ set { 16 } = host "int(types.Complex128)" import "go/types"
-    pub StringKind ∈ set { 17 } = host "int(types.String)" import "go/types"
+    pub stringKind ∈ set { 17 } = host "int(types.String)" import "go/types"
     pub UnsafePointer ∈ set { 18 } = host "int(types.UnsafePointer)" import "go/types"
     pub UntypedBool ∈ set { 19 } = host "int(types.UntypedBool)" import "go/types"
     pub UntypedInt ∈ set { 20 } = host "int(types.UntypedInt)" import "go/types"

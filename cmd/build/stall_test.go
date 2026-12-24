@@ -180,7 +180,7 @@ use go/reflect/Type
 fn say(x) { case reflect.TypeOf(x) { 'none -> fmt.Println("nil"); 'some(t) -> {
     fmt.Println(Type.String(t), Type.Name(t), Type.PkgPath(t), Kind.String(Type.Kind(t)), Type.Comparable(t), Type.Size(t))
     k = Type.Kind(t) // asked after the print: a fact of a host's object ends at a call that may write it
-    if k == reflect.MapKind { ignore(fmt.Println(Type.String(Type.Key(t)), Type.String(Type.Elem(t)))) } else if k == reflect.Slice || k == reflect.Pointer { ignore(fmt.Println(Type.String(Type.Elem(t)))) } else { () }
+    if k == reflect.mapKind { ignore(fmt.Println(Type.String(Type.Key(t)), Type.String(Type.Elem(t)))) } else if k == reflect.Slice || k == reflect.Pointer { ignore(fmt.Println(Type.String(Type.Elem(t)))) } else { () }
     ignore(fmt.Println(Type.AssignableTo(t, t), Type.ConvertibleTo(t, t))) } } }
 export fn main() {
     say(4)

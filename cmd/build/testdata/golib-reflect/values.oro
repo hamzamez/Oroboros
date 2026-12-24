@@ -37,12 +37,12 @@ fn read(v) {
     k = Value.Kind(v)
     asked(v)
     case {
-        k == reflect.BoolKind -> p(Value.Bool(v))
-        k >= reflect.IntKind && k <= reflect.Int64 -> ignore(fmt.Println(Value.Int(v), Value.OverflowInt(v, 300)))
+        k == reflect.boolKind -> p(Value.Bool(v))
+        k >= reflect.intKind && k <= reflect.Int64 -> ignore(fmt.Println(Value.Int(v), Value.OverflowInt(v, 300)))
         k >= reflect.Uint && k <= reflect.Uintptr -> ignore(fmt.Println(Value.Uint(v), Value.OverflowUint(v, 300)))
         k == reflect.Float32 || k == reflect.Float64 -> ignore(fmt.Println(Value.Float(v), Value.OverflowFloat(v, 1.0)))
         k == reflect.Complex64 || k == reflect.Complex128 -> ignore(fmt.Println(go.imag(Value.Complex(v)), Value.OverflowComplex(v, go.complex(1.0, 1.0))))
-        k == reflect.StringKind -> if 2 <= Value.Len(v) { ignore(fmt.Println(Value.Len(v), Value.String(Value.Slice(v, 1, Value.Len(v))))) } else { () }
+        k == reflect.stringKind -> if 2 <= Value.Len(v) { ignore(fmt.Println(Value.Len(v), Value.String(Value.Slice(v, 1, Value.Len(v))))) } else { () }
         k == reflect.Slice -> {
             ignore(fmt.Println(Value.Len(v), Value.Cap(v), Value.IsNil(v), Value.Pointer(v) == 0))
             if Type.Kind(Type.Elem(Value.Type(v))) == reflect.Uint8 { p(go.string_of_bytes(Value.Bytes(v))) } else { () }
@@ -55,7 +55,7 @@ fn read(v) {
 
 fn written() {
     b = place(of(true))
-    if Value.CanSet(b) && Value.Kind(b) == reflect.BoolKind { Value.SetBool(b, true); show(b); Value.SetZero(b); show(b) } else { () }
+    if Value.CanSet(b) && Value.Kind(b) == reflect.boolKind { Value.SetBool(b, true); show(b); Value.SetZero(b); show(b) } else { () }
     n = place(of(go.as_int16(1)))
     if Value.CanSet(n) && Value.Kind(n) == reflect.Int16 { Value.SetInt(n, 70000); show(n) } else { () }
     u = place(of(go.as_uint8(1)))
@@ -65,7 +65,7 @@ fn written() {
     c = place(of(go.complex(0.0, 0.0)))
     if Value.CanSet(c) && Value.Kind(c) == reflect.Complex128 { Value.SetComplex(c, go.complex(1.0, 2.0)); show(c) } else { () }
     s = place(of("a"))
-    if Value.CanSet(s) && Value.Kind(s) == reflect.StringKind { Value.SetString(s, "written"); show(s) } else { () }
+    if Value.CanSet(s) && Value.Kind(s) == reflect.stringKind { Value.SetString(s, "written"); show(s) } else { () }
     t = val("given")
     if Value.CanSet(s) { if Value.CanInterface(t) { if Type.AssignableTo(Value.Type(t), Value.Type(s)) { Value.Set(s, t); show(s) } else { () } } else { () } } else { () }
     w = array { 97, 98, 99, 100 }
@@ -132,16 +132,16 @@ fn put_at(v, i, x) {
 // an array is part of its place, and so are its elements
 fn arrays() {
     a = place(reflect.ArrayOf(2, of("a")))
-    if Value.Kind(a) == reflect.ArrayKind && 1 < Value.Len(a) {
+    if Value.Kind(a) == reflect.arrayKind && 1 < Value.Len(a) {
         e = Value.place(a, 1)
-        if Value.CanSet(e) && Value.Kind(e) == reflect.StringKind { Value.SetString(e, "set"); show(a); out(a, 1); put_array(a, val("one")) } else { () }
+        if Value.CanSet(e) && Value.Kind(e) == reflect.stringKind { Value.SetString(e, "set"); show(a); out(a, 1); put_array(a, val("one")) } else { () }
     } else { () }
     s = val(go.strings(array { "p", "q" }))
-    if Value.CanSet(a) && Value.Kind(a) == reflect.ArrayKind { if Value.CanInterface(s) && Value.Kind(s) == reflect.Slice { p(reflect.Copy(a, s)); show(a) } else { () } } else { () }
+    if Value.CanSet(a) && Value.Kind(a) == reflect.arrayKind { if Value.CanInterface(s) && Value.Kind(s) == reflect.Slice { p(reflect.Copy(a, s)); show(a) } else { () } } else { () }
 }
-fn out(a, i) { if Value.Kind(a) == reflect.ArrayKind && 0 <= i && i < Value.Len(a) { x = Value.Index(a, i); is = Value.CanSet(x); show(x); p(is) } else { () } }
+fn out(a, i) { if Value.Kind(a) == reflect.arrayKind && 0 <= i && i < Value.Len(a) { x = Value.Index(a, i); is = Value.CanSet(x); show(x); p(is) } else { () } }
 fn put_array(a, x) {
-    if Value.CanSet(a) && Value.Kind(a) == reflect.ArrayKind {
+    if Value.CanSet(a) && Value.Kind(a) == reflect.arrayKind {
         if Value.CanInterface(x) && 0 < Value.Len(a) { if Type.AssignableTo(Value.Type(x), Type.Elem(Value.Type(a))) { Value.setIndex(a, 0, x); show(a) } else { () } } else { () }
     } else { () }
 }
@@ -150,7 +150,7 @@ fn maps() {
     (kt, et) = (of("k"), of(1))
     if Type.Comparable(kt) {
         t = reflect.MapOf(kt, et)
-        if Type.Kind(t) == reflect.MapKind {
+        if Type.Kind(t) == reflect.mapKind {
             m = reflect.MakeMap(t)
             put(m, "one", 1)
             put(m, "two", 2)
@@ -167,7 +167,7 @@ fn maps() {
             loop k = 0 {
                 k < 2 && MapIter.Next(it) -> {
                     v = MapIter.Value(it)
-                    if Value.Kind(v) == reflect.IntKind { sum := (sum + Value.Int(v) % 1000 + len(Value.String(MapIter.Key(it)))) % 1000 } else { () }
+                    if Value.Kind(v) == reflect.intKind { sum := (sum + Value.Int(v) % 1000 + len(Value.String(MapIter.Key(it)))) % 1000 } else { () }
                     again(k + 1)
                 }
                 else -> ()
@@ -188,7 +188,7 @@ fn maps() {
 }
 fn put(m, k, n) {
     (a, b) = (val(k), val(n))
-    if Value.CanInterface(m) && Value.Kind(m) == reflect.MapKind { if Value.CanInterface(a) { if Value.CanInterface(b) { Value.SetMapIndex(m, a, b) } else { () } } else { () } } else { () }
+    if Value.CanInterface(m) && Value.Kind(m) == reflect.mapKind { if Value.CanInterface(a) { if Value.CanInterface(b) { Value.SetMapIndex(m, a, b) } else { () } } else { () } } else { () }
 }
 
 fn structs() {
@@ -209,7 +209,7 @@ fn structs() {
     if Value.Kind(e) == reflect.Struct {
         case Value.FieldByName(e, "Scheme") {
             'none -> ()
-            'some(f) -> if Value.CanSet(f) && Value.Kind(f) == reflect.StringKind {
+            'some(f) -> if Value.CanSet(f) && Value.Kind(f) == reflect.stringKind {
                 before = URL.Scheme(t)
                 (g, h) = (Value.String(f), Value.IsZero(f))
                 Value.SetString(f, "")
@@ -256,7 +256,7 @@ fn calls() {
 fn turned() {
     v = val(65)
     f = of(1.5)
-    if Value.CanConvert(v, f) && Value.Kind(v) == reflect.IntKind { show(Value.Convert(v, f)) } else { () }
+    if Value.CanConvert(v, f) && Value.Kind(v) == reflect.intKind { show(Value.Convert(v, f)) } else { () }
     ignore(fmt.Println(Value.CanConvert(v, reflect.TypeFor(time.Time)())))
     (a, b) = (val(65), val("65"))
     if Value.Comparable(v) { ignore(fmt.Println(Value.Equal(v, a), Value.Equal(v, b))) } else { () }

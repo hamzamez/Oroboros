@@ -255,7 +255,7 @@ func heldAlone(tg *emit.Target, f *Func, kept map[V]bool) error {
 // (TestWhatCallsThatOverlapHold).
 var PlantAnswerTakenForNew bool
 
-// shown is a call as the program names it, without what the compiler made of it, `SetTransport#object1`.
+// shown is a call as the program names it, without what the compiler made of it, `setTransport#object1`.
 func shown(name string) string {
 	if i := strings.LastIndexByte(name, '#'); i > 0 {
 		name = name[:i]

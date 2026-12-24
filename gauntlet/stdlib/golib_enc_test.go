@@ -11,11 +11,11 @@ func init() {
 	wholePackages = append(wholePackages,
 		wholePackage{"net/netip", "net/netip.oro", "", map[string]string{"MustParseAddr": panics, "MustParseAddrPort": panics, "MustParsePrefix": panics}},
 		wholePackage{"net/rpc", "net/rpc.oro", "", nil},
-		wholePackage{"net/http", "net/http.oro", "", map[string]string{"HandlerFunc.ServeHTTP": "a HandlerFunc is the program's function: HandlerOf(f) is the Handler whose ServeHTTP is f",
+		wholePackage{"net/http", "net/http.oro", "", map[string]string{"HandlerFunc.ServeHTTP": "a HandlerFunc is the program's function: handlerOf(f) is the Handler whose ServeHTTP is f",
 			"CloseNotifier": channel, "Transport.RoundTrip": "RoundTripper's, by the inclusion"}},
 		wholePackage{"database/sql", "database/sql.oro", "", nil},
 		wholePackage{"database/sql/driver", "database/sql/driver.oro", "", map[string]string{
-			"Bool": "declared as BoolConverter", "Int32": "declared as Int32Converter", "String": "declared as StringConverter",
+			"Bool": "declared as boolConverter", "Int32": "declared as int32Converter", "String": "declared as stringConverter",
 			"Execer": deprecated, "Queryer": deprecated, "ColumnConverter": deprecated}},
 		wholePackage{"crypto/dsa", "crypto/dsa.oro", "", nil},
 		wholePackage{"crypto/x509", "crypto/x509.oro", "", map[string]string{}},

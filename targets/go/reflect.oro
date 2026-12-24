@@ -41,7 +41,7 @@
 //
 // CHANNELS are here as Go's, plain calls: Recv, Send and Select wait, and a program that waits for what nobody will send ends with Go's "all goroutines are asleep".
 //
-// THE KINDS whose names are the language's own have `Kind` after them, ArrayKind, as in go/constant.
+// THE KINDS whose names are the language's own have `Kind` after them, arrayKind, as in go/constant.
 //
 // WHAT IS NOT DECLARED, and why: Value.IsValid, above; UnsafePointer, SetPointer, NewAt and SliceAt, whose unsafe.Pointer is a place with no type: NewAt(t, p) is defined where p holds a t,
 // which nothing says, and through it any memory is written, a frozen table of the program's among it; SliceHeader, StringHeader and InterfaceData, of which Go says "it cannot be used safely"
@@ -87,8 +87,8 @@ module go/reflect {
     pub fn TypeAssert(T ⊆ Any) { fn(v ∈ `go/reflect`.Value) (Option(T)) pure where `go/reflect`.exported(v) { host expr "reflect.TypeAssert[${T}](${v})" import "reflect" comma_ok } }
 
     pub Invalid ∈ set { 0 } = host "int(reflect.Invalid)" import "reflect"
-    pub BoolKind ∈ set { 1 } = host "int(reflect.Bool)" import "reflect"
-    pub IntKind ∈ set { 2 } = host "int(reflect.Int)" import "reflect"
+    pub boolKind ∈ set { 1 } = host "int(reflect.Bool)" import "reflect"
+    pub intKind ∈ set { 2 } = host "int(reflect.Int)" import "reflect"
     pub Int8 ∈ set { 3 } = host "int(reflect.Int8)" import "reflect"
     pub Int16 ∈ set { 4 } = host "int(reflect.Int16)" import "reflect"
     pub Int32 ∈ set { 5 } = host "int(reflect.Int32)" import "reflect"
@@ -103,15 +103,15 @@ module go/reflect {
     pub Float64 ∈ set { 14 } = host "int(reflect.Float64)" import "reflect"
     pub Complex64 ∈ set { 15 } = host "int(reflect.Complex64)" import "reflect"
     pub Complex128 ∈ set { 16 } = host "int(reflect.Complex128)" import "reflect"
-    pub ArrayKind ∈ set { 17 } = host "int(reflect.Array)" import "reflect"
+    pub arrayKind ∈ set { 17 } = host "int(reflect.Array)" import "reflect"
     pub Chan ∈ set { 18 } = host "int(reflect.Chan)" import "reflect"
     pub Func ∈ set { 19 } = host "int(reflect.Func)" import "reflect"
     pub Interface ∈ set { 20 } = host "int(reflect.Interface)" import "reflect"
-    pub MapKind ∈ set { 21 } = host "int(reflect.Map)" import "reflect"
+    pub mapKind ∈ set { 21 } = host "int(reflect.Map)" import "reflect"
     pub Pointer ∈ set { 22 } = host "int(reflect.Pointer)" import "reflect"
     pub Ptr ∈ set { 22 } = host "int(reflect.Ptr)" import "reflect"
     pub Slice ∈ set { 23 } = host "int(reflect.Slice)" import "reflect"
-    pub StringKind ∈ set { 24 } = host "int(reflect.String)" import "reflect"
+    pub stringKind ∈ set { 24 } = host "int(reflect.String)" import "reflect"
     pub Struct ∈ set { 25 } = host "int(reflect.Struct)" import "reflect"
     pub UnsafePointer ∈ set { 26 } = host "int(reflect.UnsafePointer)" import "reflect"
 

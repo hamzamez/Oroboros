@@ -35,11 +35,11 @@ func filesExempts(into map[string]string, module, why string, names ...string) {
 
 func init() {
 	slogEx := map[string]string{"go/log/slog.NewRecord": "its pc is a uintptr, which the survey does not generate"}
-	filesExempts(slogEx, "go/log/slog", "one of Go's conversions between a Level and its integer, which have no name", "LevelOf", "LevelInt")
-	filesExempts(slogEx, "go/log/slog", "a record's address or its copy, &r and *r, which the survey does not generate", "RefOf", "RecordOf")
+	filesExempts(slogEx, "go/log/slog", "one of Go's conversions between a Level and its integer, which have no name", "levelOf", "levelInt")
+	filesExempts(slogEx, "go/log/slog", "a record's address or its copy, &r and *r, which the survey does not generate", "refOf", "recordOf")
 	filesExempts(slogEx, "go/log/slog/HandlerOptions", filesANew, "zero")
-	filesExempts(slogEx, "go/log/slog/HandlerOptions", filesAFieldSet, "SetAddSource", "SetLevel")
-	filesExempts(slogEx, "go/log/slog/HandlerOptions", filesACallback, "SetReplaceAttr")
+	filesExempts(slogEx, "go/log/slog/HandlerOptions", filesAFieldSet, "setAddSource", "setLevel")
+	filesExempts(slogEx, "go/log/slog/HandlerOptions", filesACallback, "setReplaceAttr")
 	filesExempts(slogEx, "go/log/slog/Attr", filesANew, "none")
 	filesExempts(slogEx, "go/log/slog", filesOverAny, "Any", "AnyValue")
 	filesExempts(slogEx, "go/log/slog/Value", filesOverAny, "Any")
@@ -81,9 +81,9 @@ func filesDebugExempt(pkg string) map[string]string {
 			out[mod+".ByteOrder"] = "a field read, its nil the 'none: zero's is"
 		} else if strings.HasPrefix(l, "        pub fn Val(self ∈ `go/debug/dwarf`.Entry,") {
 			out[mod+".Val"] = filesOverAny
-			out[mod+".IntVal"] = "Val at the one type of its box that is an integer"
-		} else if strings.HasPrefix(l, "        pub fn FilesOf(self ∈ `go/debug/dwarf`.LineReader)") {
-			out["go/debug/dwarf/LineFiles"], out[mod+".FilesOf"] = "the package's own table, as a set", "Files, the table as a set of its own, since an entry of it may be nil"
+			out[mod+".intVal"] = "Val at the one type of its box that is an integer"
+		} else if strings.HasPrefix(l, "        pub fn filesOf(self ∈ `go/debug/dwarf`.LineReader)") {
+			out["go/debug/dwarf/lineFiles"], out[mod+".filesOf"] = "the package's own table, as a set", "Files, the table as a set of its own, since an entry of it may be nil"
 		}
 	}
 	return out
@@ -134,7 +134,7 @@ func init() {
 			"go/debug/dwarf/BoolType", "go/debug/dwarf/CharType", "go/debug/dwarf/Class", "go/debug/dwarf/CommonType", "go/debug/dwarf/ComplexType",
 			"go/debug/dwarf/Data", "go/debug/dwarf/DecodeError", "go/debug/dwarf/DotDotDotType", "go/debug/dwarf/Entry", "go/debug/dwarf/EnumType",
 			"go/debug/dwarf/EnumValue", "go/debug/dwarf/Field", "go/debug/dwarf/FloatType", "go/debug/dwarf/FuncType", "go/debug/dwarf/IntType",
-			"go/debug/dwarf/LineEntry", "go/debug/dwarf/LineFile", "go/debug/dwarf/LineFiles", "go/debug/dwarf/LineReader", "go/debug/dwarf/PtrType", "go/debug/dwarf/QualType",
+			"go/debug/dwarf/LineEntry", "go/debug/dwarf/LineFile", "go/debug/dwarf/lineFiles", "go/debug/dwarf/LineReader", "go/debug/dwarf/PtrType", "go/debug/dwarf/QualType",
 			"go/debug/dwarf/Reader", "go/debug/dwarf/StructField", "go/debug/dwarf/StructType", "go/debug/dwarf/Tag", "go/debug/dwarf/TypedefType",
 			"go/debug/dwarf/UcharType", "go/debug/dwarf/UintType", "go/debug/dwarf/UnspecifiedType", "go/debug/dwarf/UnsupportedType",
 			"go/debug/dwarf/VoidType",
@@ -151,21 +151,21 @@ func init() {
 	}
 	filesExempts(ex, "go/syscall", "a platform's constant, which the survey does not generate",
 		strings.Fields("EAFNOSUPPORT EALREADY ECHILD EDEADLK EDESTADDRREQ EDOM EDQUOT EFAULT EHOSTDOWN EIDRM EILSEQ EINPROGRESS EISCONN ELOOP EMLINK EMSGSIZE ENETDOWN ENETRESET ENFILE ENOBUFS ENODEV ENOEXEC ENOLCK ENOMSG ENOPROTOOPT ENOTBLK ENOTCONN ENOTSOCK ENOTTY ENXIO EOPNOTSUPP EOVERFLOW EPFNOSUPPORT EPROTONOSUPPORT EPROTOTYPE EREMOTE ESHUTDOWN ESOCKTNOSUPPORT ESPIPE ESRCH ESTALE ETOOMANYREFS ETXTBSY EUSERS EBADMSG EPROTO AF_INET6 IFF_LOOPBACK IFF_MULTICAST IPV6_JOIN_GROUP IPV6_LEAVE_GROUP IPV6_MULTICAST_HOPS IPV6_MULTICAST_IF IPV6_MULTICAST_LOOP IPV6_UNICAST_HOPS IPV6_V6ONLY IP_ADD_MEMBERSHIP IP_DROP_MEMBERSHIP IP_MULTICAST_IF IP_MULTICAST_LOOP IP_MULTICAST_TTL IP_TOS IP_TTL O_APPEND O_ASYNC O_CLOEXEC O_CREAT O_EXCL O_NOCTTY O_NONBLOCK O_SYNC O_TRUNC SOL_SOCKET SOMAXCONN SO_BROADCAST SO_DONTROUTE SO_KEEPALIVE SO_LINGER SO_RCVBUF SO_REUSEADDR SO_SNDBUF S_IFMT")...)
-	filesExempts(ex, "go/syscall", "a package VARIABLE; the survey generates functions, methods and constants", "SocketDisableIPv6", "SetSocketDisableIPv6")
+	filesExempts(ex, "go/syscall", "a package VARIABLE; the survey generates functions, methods and constants", "SocketDisableIPv6", "setSocketDisableIPv6")
 	filesExempts(ex, "go/syscall", "over the descriptor Go names with a type of each system's", "SetsockoptInt", "GetsockoptInt")
 	filesExempts(ex, "go/syscall", "a statement of no argument and no result, which the survey does not generate", "Clearenv")
-	filesExempts(ex, "go/syscall", "a conversion between an Errno or a Signal and its integer, which has no name", "ErrnoOf", "ErrnoInt", "SignalOf", "SignalInt")
+	filesExempts(ex, "go/syscall", "a conversion between an Errno or a Signal and its integer, which has no name", "errnoOf", "errnoInt", "signalOf", "signalInt")
 	filesExempts(ex, "go/syscall", "a platform's constant, which the survey does not generate",
 		strings.Fields("E2BIG EACCES EADDRINUSE EADDRNOTAVAIL EAGAIN EBADF EBUSY ECANCELED ECONNABORTED ECONNREFUSED ECONNRESET EEXIST EFBIG EHOSTUNREACH EINTR EINVAL EIO EISDIR EMFILE ENAMETOOLONG ENETUNREACH ENOMEM ENOSPC ENOSYS ENOTDIR ENOTEMPTY ENOTSUP EPERM EPIPE ERANGE EROFS ETIMEDOUT EWOULDBLOCK EXDEV SIGBUS")...)
 	filesExempts(ex, "go/syscall", "over the handle or the descriptor Go names with a type of each system's", "SetsockoptLinger", "SetsockoptIPMreq", "SetsockoptIPv6Mreq", "Getsockname",
 		"Getpeername", "Bind", "CloseHandle")
-	filesExempts(ex, "go/syscall", "a package VARIABLE, by its address", "ForkLockVar")
-	filesExempts(ex, "go/syscall", "a pointer to a byte, as go.Ref", "BytePtrFromStringOf")
+	filesExempts(ex, "go/syscall", "a package VARIABLE, by its address", "forkLockVar")
+	filesExempts(ex, "go/syscall", "a pointer to a byte, as go.Ref", "bytePtrFromStringOf")
 	filesExempts(ex, "go/syscall", "a function whose answer has a handle, which the survey does not generate: TestSyscallsRecordsAreGos calls it", "StartProcess")
 	ex["go/syscall/Rusage"] = "one system's times, which the survey, of what is Go's on every system, has none of: TestSyscallsRecordsAreGos calls them"
 	records := []string{"go/syscall/Rusage"}
-	for r, names := range map[string]string{"ProcAttr": "zero SetDir SetEnv SetFiles SetSys", "SockaddrInet4": "Of Port Addr",
-		"SockaddrInet6": "Of Port ZoneId Addr", "SockaddrUnix": "Of Name", "Linger": "Of Onoff Linger", "IPMreq": "Of", "IPv6Mreq": "Of"} {
+	for r, names := range map[string]string{"ProcAttr": "zero setDir setEnv setFiles setSys", "SockaddrInet4": "of Port Addr",
+		"SockaddrInet6": "of Port ZoneId Addr", "SockaddrUnix": "of Name", "Linger": "of Onoff Linger", "IPMreq": "of", "IPv6Mreq": "of"} {
 		records = append(records, "go/syscall/"+r)
 		filesExempts(ex, "go/syscall/"+r, "a record's literal or its field, which the survey does not generate: TestSyscallsRecordsAreGos calls them", strings.Fields(names)...)
 	}

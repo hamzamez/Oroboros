@@ -28,11 +28,11 @@ fn made() {
     one(reflect.SliceOf(s))
     a = reflect.ArrayOf(3, i)
     one(a)
-    if Type.Kind(a) == reflect.ArrayKind { ignore(fmt.Println(Type.Len(a), Type.String(Type.Elem(a)))) } else { () }
+    if Type.Kind(a) == reflect.arrayKind { ignore(fmt.Println(Type.Len(a), Type.String(Type.Elem(a)))) } else { () }
     if Type.Comparable(s) {
         m = reflect.MapOf(s, a)
         one(m)
-        if Type.Kind(m) == reflect.MapKind { ignore(fmt.Println(Type.String(Type.Key(m)), Type.String(Type.Elem(m)))) } else { () }
+        if Type.Kind(m) == reflect.mapKind { ignore(fmt.Println(Type.String(Type.Key(m)), Type.String(Type.Elem(m)))) } else { () }
     } else { () }
     if Type.Size(i) < 65536 {
         c = reflect.ChanOf(reflect.RecvDir, i)
@@ -99,7 +99,7 @@ export fn main() {
     if Type.Kind(stringer) == reflect.Interface { ignore(fmt.Println(Type.Implements(tt, stringer), Type.Implements(t, stringer))) } else { () }
     ignore(fmt.Println(Type.AssignableTo(tt, stringer), Type.AssignableTo(stringer, tt), Type.ConvertibleTo(of(1), of(1.5)), Type.ConvertibleTo(tt, of(1))))
     numbers()
-    e = ValueError.of("reflect.Value.Int", reflect.StringKind)
+    e = ValueError.of("reflect.Value.Int", reflect.stringKind)
     ignore(fmt.Println(ValueError.Error(e), ValueError.Method(e), ValueError.Kind(e)))
     ignore(fmt.Println(reflect.DeepEqual(go.strings(array { "a" }), go.strings(array { "a" })), reflect.DeepEqual(1, "1")))
 }

@@ -119,7 +119,7 @@ he abab
 	}
 	for _, c := range []struct{ body, why string }{
 		{`(m, _, e) = image.Decode(strings.NewReader("x")); ignore(e); ignore(picture.Bounds(m))`, "Option"},
-		{`ignore(color.paletteOf(array {}))`, "PaletteOf requires len(cs) >= 1"},
+		{`ignore(color.paletteOf(array {}))`, "paletteOf requires len(cs) >= 1"},
 		{`ignore(image.NewRGBA(image.Rect(0, 0, 2^29, 2^29)))`, "NewRGBA requires"},
 		{`ignore(bi.ModSqrt(1, 4))`, "ModSqrt requires p % 2 != 0, which is false"},
 		{`ignore(rand.NewZipf(rand.New(rand.NewSource(1)), math.NaN(), 1, 10))`, "F64 is required here"},

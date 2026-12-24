@@ -22,14 +22,14 @@ var textFiles = []textFile{
 	{"text/template.oro", []string{"go/text/template", "go/text/template/Template", "go/text/template/ExecError"}, []string{"go/text/template/FuncMap"}},
 	{"text/template/parse.oro", append([]string{"go/text/template/parse", "go/text/template/parse/Tree"}, prefixed("go/text/template/parse/", "Node", "Branch", "Text", "Action", "Bool", "Chain",
 		"Command", "Dot", "Field", "Identifier", "If", "List", "Nil", "Number", "Pipe", "Range", "String", "Template", "Variable", "With", "Comment", "Break", "Continue")...),
-		[]string{"go/text/template/parse/Trees", "go/text/template/parse/Node"}},
+		[]string{"go/text/template/parse/trees", "go/text/template/parse/Node"}},
 	{"net/textproto.oro", append([]string{"go/net/textproto"}, prefixed("go/net/textproto/", "", "Reader", "Writer", "Conn", "Pipeline", "MIMEHeader", "Error", "ProtocolError")...), nil},
-	{"mime.oro", []string{"go/mime", "go/mime/WordEncoder", "go/mime/WordDecoder"}, []string{"go/mime/Params"}},
+	{"mime.oro", []string{"go/mime", "go/mime/WordEncoder", "go/mime/WordDecoder"}, []string{"go/mime/params"}},
 	{"mime/multipart.oro", append([]string{"go/mime/multipart"}, prefixed("go/mime/multipart/", "", "Writer", "Reader", "Part", "Form", "FileHeader", "File")...), nil},
 	{"net/mail.oro", append([]string{"go/net/mail"}, prefixed("go/net/mail/", "", "Address", "AddressParser", "Message", "Header")...), nil},
 	{"regexp/syntax.oro", append([]string{"go/regexp/syntax"}, prefixed("go/regexp/syntax/", "", "Regexp", "Prog", "Inst", "Op", "InstOp", "ErrorCode", "Error")...), nil},
 	{"text/scanner.oro", append([]string{"go/text/scanner"}, prefixed("go/text/scanner/", "", "Scanner", "Position")...), nil},
-	{"unicode.oro", append([]string{"go/unicode"}, prefixed("go/unicode/", "", "SpecialCase", "Range16", "Range32", "CaseRange", "RangeTable")...), prefixed("go/unicode/", "", "Tables", "Aliases")},
+	{"unicode.oro", append([]string{"go/unicode"}, prefixed("go/unicode/", "", "SpecialCase", "Range16", "Range32", "CaseRange", "RangeTable")...), prefixed("go/unicode/", "", "tables", "aliases")},
 	{"fmt.oro", prefixed("go/fmt/", "", "Stringer", "GoStringer", "Formatter", "Scanner", "State", "ScanState"), nil},
 	{"html/template.oro", []string{"go/html/template", "go/html/template/Template", "go/html/template/Error"}, nil},
 }
@@ -52,15 +52,15 @@ func exemptOf(base, why, names string, into map[string]string) map[string]string
 
 func textprotoExempt() map[string]string {
 	e := exemptOf("go/net/textproto/", aField, "Reader.R Writer.W Conn.Reader Conn.Writer Conn.Pipeline Error.Code Error.Msg", nil)
-	return exemptOf("go/net/textproto/", aConv, "Writer.PrintfLine Conn.PrintfLine Conn.Cmd Pipeline.new MIMEHeader.new MIMEHeader.Keys ProtocolError.new", e)
+	return exemptOf("go/net/textproto/", aConv, "Writer.PrintfLine Conn.PrintfLine Conn.Cmd Pipeline.new MIMEHeader.new MIMEHeader.names ProtocolError.new", e)
 }
 
 func unicodeExempt() map[string]string {
 	e := exemptOf("go/unicode/", aField, "RangeTable.R16 RangeTable.R32 RangeTable.LatinOffset Range16.Lo Range16.Hi Range16.Stride Range32.Lo Range32.Hi Range32.Stride CaseRange.Lo CaseRange.Hi "+
 		"CaseRange.Delta", nil)
-	exemptOf("go/unicode/", aConv, "RangeTable.Of Range16.Of Range32.Of CaseRange.Of SpecialCase.Of", e)
-	e["go/unicode/Tables"] = "Go's map[string]*RangeTable, a type the package has no name for"
-	e["go/unicode/Aliases"] = "Go's map[string]string, a type the package has no name for"
+	exemptOf("go/unicode/", aConv, "RangeTable.of Range16.of Range32.of CaseRange.of SpecialCase.of", e)
+	e["go/unicode/tables"] = "Go's map[string]*RangeTable, a type the package has no name for"
+	e["go/unicode/aliases"] = "Go's map[string]string, a type the package has no name for"
 	return e
 }
 
@@ -77,11 +77,11 @@ func init() {
 	const field, conv = aField, aConv
 	node := "go/text/template/parse/"
 	parse := map[string]string{
-		node + "Trees": "Go's map[string]*Tree, a type the package has no name for",
+		node + "trees": "Go's map[string]*Tree, a type the package has no name for",
 		node + "Node":  "an interface whose methods answer named integers, which the interface check does not read; Go compiles each (TestTheTextPackagesTemplatesAreGo)",
 	}
 	for k, fs := range map[string]string{
-		"Tree": "Mode Name ParseName Root SetMode", "BranchNode": "Line Pipe List ElseList", "IfNode": "Line Pipe List ElseList", "RangeNode": "Line Pipe List ElseList",
+		"Tree": "Mode Name ParseName Root setMode", "BranchNode": "Line Pipe List ElseList", "IfNode": "Line Pipe List ElseList", "RangeNode": "Line Pipe List ElseList",
 		"WithNode": "Line Pipe List ElseList", "TextNode": "Text", "ActionNode": "Line Pipe", "BoolNode": "True", "ChainNode": "Field Node", "CommandNode": "Args", "FieldNode": "Ident",
 		"IdentifierNode": "Ident", "ListNode": "Nodes", "NumberNode": "IsInt IsUint IsFloat IsComplex Int64 Uint64 Float64 Complex128 Text", "PipeNode": "Line IsAssign Decl Cmds",
 		"StringNode": "Quoted Text", "TemplateNode": "Line Name Pipe", "VariableNode": "Ident", "CommentNode": "Text", "BreakNode": "Line", "ContinueNode": "Line",
@@ -94,18 +94,18 @@ func init() {
 	for _, f := range strings.Fields("ErrorCode Name Line Description Node") {
 		html["go/html/template/Error."+f] = field
 	}
-	for _, f := range strings.Fields("CSSOf HTMLOf HTMLAttrOf JSOf JSStrOf SrcsetOf URLOf IsTrue") {
+	for _, f := range strings.Fields("cssOf htmlOf htmlAttrOf jsOf jsStrOf srcsetOf urlOf IsTrue") {
 		html["go/html/template."+f] = conv
 	}
 	html["go/html/template/Template.Execute"], html["go/html/template/Template.ExecuteTemplate"] = conv, conv
-	syntax := exemptOf("go/regexp/syntax/", field, "Regexp.Op Regexp.Flags Regexp.Sub Regexp.Rune Regexp.Min Regexp.Max Regexp.Cap Regexp.Name Prog.Len Prog.At Prog.Start Prog.NumCap Inst.Op Inst.Out "+
+	syntax := exemptOf("go/regexp/syntax/", field, "Regexp.Op Regexp.Flags Regexp.Sub Regexp.Rune Regexp.Min Regexp.Max Regexp.Cap Regexp.Name Prog.size Prog.at Prog.Start Prog.NumCap Inst.Op Inst.Out "+
 		"Inst.Arg Inst.Rune Error.Code Error.Expr", nil)
 	exemptOf("go/regexp/syntax.", "a constant of a named string type, which the survey does not declare; Go compiles it at the header's type (TestTheTextPackagesTemplatesAreGo)",
 		"ErrInternalError ErrInvalidCharClass ErrInvalidCharRange ErrInvalidEscape ErrInvalidNamedCapture ErrInvalidPerlOp ErrInvalidRepeatOp ErrInvalidRepeatSize ErrInvalidUTF8 "+
 			"ErrMissingBracket ErrMissingParen ErrMissingRepeatArgument ErrTrailingBackslash ErrUnexpectedParen ErrNestingDepth ErrLarge", syntax)
-	scanner := exemptOf("go/text/scanner/", field, "Scanner.Position Scanner.ErrorCount Scanner.Mode Scanner.Whitespace Scanner.SetMode Scanner.SetWhitespace Scanner.SetFilename "+
+	scanner := exemptOf("go/text/scanner/", field, "Scanner.Position Scanner.ErrorCount Scanner.Mode Scanner.Whitespace Scanner.setMode Scanner.setWhitespace Scanner.setFilename "+
 		"Position.Filename Position.Offset Position.Line Position.Column", nil)
-	exemptOf("go/text/scanner/Scanner.", "a callback the host keeps (ADR 0193): the survey generates no function-typed parameter", "SetError SetIsIdentRune", scanner)
+	exemptOf("go/text/scanner/Scanner.", "a callback the host keeps (ADR 0193): the survey generates no function-typed parameter", "setError setIsIdentRune", scanner)
 	scanner["go/text/scanner/Position.of"] = "the struct literal as a value, where the survey's is a pointer to one"
 	scanner["go/text/scanner/Scanner.new"] = "the zero Scanner, new(scanner.Scanner): the survey writes a literal with its function fields"
 	rows := map[string]map[string]string{"regexp/syntax.oro": syntax, "text/scanner.oro": scanner,

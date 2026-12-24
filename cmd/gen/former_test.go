@@ -7,10 +7,10 @@ import (
 	"github.com/hamzamez/oroboros/emit"
 )
 
-// A TARGET'S FORMER IS A STATIC FUNCTION FROM SETS (ADR 0220 item 4): `set Constructor(H) = host "func() ${H}"` in go/hash,
-// a module, applied in a header (`h ∈ Constructor(H)` under a static H, `(Constructor(SHA3))`), in an alias
-// (`set Factory = Constructor(Hash)`), and spelled by filling its template with its arguments' spellings. A generic HKDF over
-// SHA3-256 compiles to Go's own call, and a value of Factory a Go variable must declare is `func() hash.Hash`. Planted: a
+// A TARGET'S FORMER IS A STATIC FUNCTION FROM SETS (ADR 0220 item 4): `set constructor(H) = host "func() ${H}"` in go/hash,
+// a module, applied in a header (`h ∈ constructor(H)` under a static H, `(constructor(SHA3))`), in an alias
+// (`set factory = constructor(Hash)`), and spelled by filling its template with its arguments' spellings. A generic HKDF over
+// SHA3-256 compiles to Go's own call, and a value of factory a Go variable must declare is `func() hash.Hash`. Planted: a
 // former in a module refused, as before; a former's name unresolved in an alias, which then spells nothing.
 func TestATargetsFormerIsAStaticFunction(t *testing.T) {
 	const generic = "use io\nuse go\nuse result\nuse go/crypto/hkdf\nuse go/crypto/sha3\nuse go/encoding/hex\n\nexport fn main() {\n" +
@@ -28,7 +28,7 @@ func TestATargetsFormerIsAStaticFunction(t *testing.T) {
 	}
 	code, err = onGo(t, chosen)
 	if err != nil || !strings.Contains(code, " func() hash.Hash") {
-		t.Fatalf("a Factory a variable declares: want func() hash.Hash, got %v\n%s", err, code)
+		t.Fatalf("a factory a variable declares: want func() hash.Hash, got %v\n%s", err, code)
 	}
 	emit.PlantFormerUnresolved = true
 	code, err = onGo(t, chosen)

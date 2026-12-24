@@ -30,8 +30,8 @@ func TestTheHostsSystemPackagesDoWhatTheyAreSaidTo(t *testing.T) {
 	refl := uses("reflect reflect/Value reflect/Type errors net/url")
 	cases := []struct{ name, src, out, refused string }{
 		{"net.Buffers is over a copy", main(uses("io net net/Buffers"), bytes2+"s = Buffers.of(v); (n, r) = Buffers.WriteTo(s, io.Discard()); ignore(r); ignore(fmt.Println(n, len(v[0]), len(v[1])))"), "4 2 2", ""},
-		{"os.Args is nobody's to write", main(kept, "c = cmd(); ignore(Cmd.SetArgs(c, os.Args())); into(c)"), "", "it is not this call's alone to give"},
-		{"flag.Args is a copy", main(kept, "ignore(FlagSet.Parse(flag.CommandLine(), strings.Fields(\"a b\"))); c = cmd(); ignore(Cmd.SetArgs(c, flag.Args())); into(c); first(Cmd.Args(c)); first(flag.Args())"), "zz a", ""},
+		{"os.Args is nobody's to write", main(kept, "c = cmd(); ignore(Cmd.setArgs(c, os.Args())); into(c)"), "", "it is not this call's alone to give"},
+		{"flag.Args is a copy", main(kept, "ignore(FlagSet.Parse(flag.CommandLine(), strings.Fields(\"a b\"))); c = cmd(); ignore(Cmd.setArgs(c, flag.Args())); into(c); first(Cmd.Args(c)); first(flag.Args())"), "zz a", ""},
 		{"a request not parsed has no form", main(web, req+"case Request.Form(r) { 'none -> ignore(fmt.Println(\"none\")); 'some(f) -> ignore(Values.Set(f, \"k\", \"v\")) }; ignore(Request.ParseForm(r)); "+
 			"case Request.Form(r) { 'none -> ignore(fmt.Println(\"none\")); 'some(f) -> ignore(fmt.Println(Values.Get(f, \"a\"))) }"), "none b", ""},
 		{"a form is written once it is there", main(web, req+"ignore(Values.Set(Request.Form(r), \"k\", \"v\"))"), "", "Option"},

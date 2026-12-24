@@ -114,7 +114,7 @@ func mapTypeNames(ty string, f func(string) string) string {
 			args[i] = mapTypeNames(a, f)
 		}
 		// the constructor is a name too, a target's former resolved as any set's name (ADR 0220 item 4, ADR 0073); a variant's
-		// resolves to no host set and stays as written. PlantFormerUnresolved leaves it, so `Constructor(Hash)` names nothing
+		// resolves to no host set and stays as written. PlantFormerUnresolved leaves it, so `constructor(Hash)` names nothing
 		if !PlantFormerUnresolved {
 			ctor = f(ctor)
 		}

@@ -127,7 +127,7 @@ export fn main() {
     ignore(WaitGroup.Wait(g))
     fmt.Println(hit(made))
     h = sync.OnceValue(fn() { fmt.Println("made"); 7 })
-    fmt.Println(OnceValueFn.call(h), OnceValueFn.call(h))
+    fmt.Println(onceValueFn.call(h), onceValueFn.call(h))
     q = sync.newPool()
     var next := 0
     ignore(Pool.setNew(q, fn() { hit(next) }))
@@ -198,7 +198,7 @@ export fn main() {
 		{`b = bytes.NewBufferString(""); ignore(WaitGroup.Go(g, fn() { ignore(Buffer.WriteString(b, "x")) }))`, "bytes`.Buffer"},
 		{`p = sync.newPool(); ignore(WaitGroup.Go(g, fn() { ignore(Pool.Put(p, 1)) }))`, "sync`.Pool"},
 		{`v = atomic.newValue(); ignore(WaitGroup.Go(g, fn() { ignore(Value.Store(v, 1)) }))`, "atomic`.Value"},
-		{`f = sync.OnceValue(fn() { 7 }); ignore(WaitGroup.Go(g, fn() { ignore(OnceValueFn.call(f)) }))`, "OnceValueFn"},
+		{`f = sync.OnceValue(fn() { 7 }); ignore(WaitGroup.Go(g, fn() { ignore(onceValueFn.call(f)) }))`, "onceValueFn"},
 		{`var n := 0; ignore(WaitGroup.Go(g, fn() { ignore(hit(n)) })); ignore(WaitGroup.Wait(g)); fmt.Println(n)`, "n is read here"},
 		{`var n := 0; ignore(WaitGroup.Go(g, fn() { ignore(hit(n)) })); ignore(WaitGroup.Wait(g)); fmt.Println(hit(n))`, ""},
 		{`ignore(WaitGroup.Go(g, fn() { b = bytes.NewBufferString(""); ignore(Buffer.WriteString(b, "x")) }))`, ""},

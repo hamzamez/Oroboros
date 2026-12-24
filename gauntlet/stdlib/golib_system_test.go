@@ -14,7 +14,7 @@ const (
 // weak, whose every name is over a type parameter, and structs, a type and no function, have no row: the survey has a file of neither. Go compiles and runs what cmd/build writes of weak.
 func init() {
 	n := map[string]string{"go/reflect.TypeOf": "a function over Go's `any`, which the survey does not generate", "go/reflect.DeepEqual": "a function over Go's `any`, which the survey does not generate"}
-	exempting(n, "a constant of Kind, a named type, held as its integer", "go/reflect", "Invalid BoolKind IntKind Int8 Int16 Int32 Int64 Uint Uint8 Uint16 Uint32 Uint64 Uintptr Float32 Float64 Complex64 Complex128 ArrayKind Chan Func Interface MapKind Pointer Ptr Slice StringKind Struct UnsafePointer")
+	exempting(n, "a constant of Kind, a named type, held as its integer", "go/reflect", "Invalid boolKind intKind Int8 Int16 Int32 Int64 Uint Uint8 Uint16 Uint32 Uint64 Uintptr Float32 Float64 Complex64 Complex128 arrayKind Chan Func Interface mapKind Pointer Ptr Slice stringKind Struct UnsafePointer")
 	n["go/reflect/Type"] = "an interface whose Kind is held as an integer and whose Size is a uintptr's, which the check of an interface does not read: TestTypesAreGos compares them with Go's"
 	exempting(n, "a function over a type parameter, which the survey does not generate: TestReflectsTypesAreGos and TestReflectsValuesAreGos compare it with Go's (cmd/build)", "go/reflect", "TypeFor TypeAssert")
 	exempting(n, overAny+", its slice copied: TestReflectsValuesAreGos", "go/reflect", "ValueOf")
@@ -26,11 +26,11 @@ func init() {
 	exempting(n, "a value of a Go struct by its fields, which the survey does not generate", "go/reflect/StructField", "of")
 	exempting(n, "a value of a Go struct by its fields, one name for each of the three directions, so that no other is said", "go/reflect/SelectCase", "sending receiving otherwise")
 	exempting(n, "a value of a Go struct by its fields, which the survey does not generate", "go/reflect/ValueError", "of")
-	exempting(n, conversion, "go/reflect/StructTag", "of String")
-	exempting(n, "Go's SetMapIndex of the zero Value, which is none here", "go/reflect/Value", "DeleteMapIndex")
-	exempting(n, "an element of a slice written in a copy, which the place is given: Go's is Index and Set, and writes whoever's memory it is", "go/reflect/Value", "SetIndex")
-	exempting(n, "Go's Index of an array, whose element is a place: Index here answers no place (reflect.oro, WHAT IS WRITTEN)", "go/reflect/Value", "Place")
-	exempting(n, "Go's Len of a channel, which another goroutine changes, so it is no function of the Value", "go/reflect/Value", "Buffered")
+	exempting(n, conversion, "go/reflect/StructTag", "of string")
+	exempting(n, "Go's SetMapIndex of the zero Value, which is none here", "go/reflect/Value", "deleteMapIndex")
+	exempting(n, "an element of a slice written in a copy, which the place is given: Go's is Index and Set, and writes whoever's memory it is", "go/reflect/Value", "setIndex")
+	exempting(n, "Go's Index of an array, whose element is a place: Index here answers no place (reflect.oro, WHAT IS WRITTEN)", "go/reflect/Value", "place")
+	exempting(n, "Go's Len of a channel, which another goroutine changes, so it is no function of the Value", "go/reflect/Value", "buffered")
 	exempting(n, "over a complex number, which the survey does not generate", "go/reflect/Value", "Complex OverflowComplex SetComplex")
 	exempting(n, "over Go's `any`, which the survey does not generate", "go/reflect/Value", "Interface")
 	exempting(n, ofAnAddress, "go/reflect/Value", "Pointer UnsafeAddr")

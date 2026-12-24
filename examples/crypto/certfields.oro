@@ -38,14 +38,14 @@ fn leaf(v) {
         case said {
             'some(w) -> 'some(Stringer.String(w))
             'none -> case {
-                k == reflect.StringKind -> 'some(strconv.Quote(Value.String(v)))
-                k == reflect.BoolKind -> 'some(strconv.FormatBool(Value.Bool(v)))
-                k >= reflect.IntKind && k <= reflect.Int64 -> 'some(strconv.FormatInt(Value.Int(v), 10))
+                k == reflect.stringKind -> 'some(strconv.Quote(Value.String(v)))
+                k == reflect.boolKind -> 'some(strconv.FormatBool(Value.Bool(v)))
+                k >= reflect.intKind && k <= reflect.Int64 -> 'some(strconv.FormatInt(Value.Int(v), 10))
                 k >= reflect.Uint && k <= reflect.Uintptr -> 'some(strconv.FormatUint(Value.Uint(v), 10))
                 k == reflect.Slice -> {
                     if Type.Kind(Type.Elem(t)) == reflect.Uint8 { 'some(hex.EncodeToString(Value.Bytes(v))) } else { if Value.Len(v) == 0 { 'some("[]") } else { 'none } }
                 }
-                k == reflect.Struct || k == reflect.ArrayKind || k == reflect.Interface || k == reflect.Pointer -> 'none
+                k == reflect.Struct || k == reflect.arrayKind || k == reflect.Interface || k == reflect.Pointer -> 'none
                 else -> 'some(Value.String(v))
             }
         }
@@ -54,12 +54,12 @@ fn leaf(v) {
 
 // how many parts a value has that is no leaf, and the i-th with the edge to it; v itself where there is none
 fn parts(v) {
-    case { Value.Kind(v) == reflect.Struct -> Value.NumField(v); Value.Kind(v) == reflect.ArrayKind || Value.Kind(v) == reflect.Slice -> Value.Len(v); else -> 1 }
+    case { Value.Kind(v) == reflect.Struct -> Value.NumField(v); Value.Kind(v) == reflect.arrayKind || Value.Kind(v) == reflect.Slice -> Value.Len(v); else -> 1 }
 }
 fn part(v, i) {
     case {
         Value.Kind(v) == reflect.Struct && i < Value.NumField(v) -> ("." ++ go.text(StructField.Name(Type.Field(Value.Type(v), i))), Value.Field(v, i))
-        (Value.Kind(v) == reflect.ArrayKind || Value.Kind(v) == reflect.Slice) && i < Value.Len(v) -> ("[" ++ go.text(strconv.Itoa(i)) ++ "]", Value.Index(v, i))
+        (Value.Kind(v) == reflect.arrayKind || Value.Kind(v) == reflect.Slice) && i < Value.Len(v) -> ("[" ++ go.text(strconv.Itoa(i)) ++ "]", Value.Index(v, i))
         Value.Kind(v) == reflect.Interface || Value.Kind(v) == reflect.Pointer -> ("", case Value.Elem(v) { 'some(e) -> e; 'none -> v })
         else -> ("", v)
     }

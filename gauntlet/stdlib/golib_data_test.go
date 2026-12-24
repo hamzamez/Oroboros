@@ -36,13 +36,13 @@ func init() {
 		map[string]string{
 			".HTMLAutoClose": dataVariable, ".HTMLEntity": dataVariable,
 			".Marshal": dataOverAny, ".MarshalIndent": dataOverAny, ".Unmarshal": dataOverAny,
-			".CharDataOf": dataConv, ".CommentOf": dataConv, ".DirectiveOf": dataConv,
+			".charDataOf": dataConv, ".commentOf": dataConv, ".directiveOf": dataConv,
 			"/Decoder.Decode": dataOverAny, "/Decoder.DecodeElement": dataOverAny, "/Encoder.Encode": dataOverAny, "/Encoder.EncodeElement": dataOverAny,
-			"/Decoder.SetCharsetReader": "a callback the host keeps (ADR 0267): the survey generates no function-typed parameter",
-			"/Decoder.SetStrict":        dataField, "/Decoder.SetAutoClose": dataField, "/Decoder.SetEntity": dataField, "/Decoder.SetDefaultSpace": dataField,
-			"/Entities":          "Go's map[string]string, which has no name of its own, and a map's three operations",
+			"/Decoder.setCharsetReader": "a callback the host keeps (ADR 0267): the survey generates no function-typed parameter",
+			"/Decoder.setStrict":        dataField, "/Decoder.setAutoClose": dataField, "/Decoder.setEntity": dataField, "/Decoder.setDefaultSpace": dataField,
+			"/entities":          "Go's map[string]string, which has no name of its own, and a map's three operations",
 			"/StartElement.Name": dataField, "/StartElement.Attr": dataField, "/EndElement.Name": dataField,
-			"/CharData.Text": dataConv, "/CharData.Bytes": dataConv, "/Comment.Text": dataConv, "/Comment.Bytes": dataConv, "/Directive.Text": dataConv, "/Directive.Bytes": dataConv,
+			"/CharData.text": dataConv, "/CharData.bytes": dataConv, "/Comment.text": dataConv, "/Comment.bytes": dataConv, "/Directive.text": dataConv, "/Directive.bytes": dataConv,
 			"/ProcInst.Target": dataField, "/ProcInst.Inst": dataField, "/Name.Space": dataField, "/Name.Local": dataField, "/Attr.Name": dataField, "/Attr.Value": dataField,
 			"/SyntaxError.Line": dataField, "/SyntaxError.Msg": dataField,
 			"/TagPathError.Field1": dataField, "/TagPathError.Tag1": dataField, "/TagPathError.Field2": dataField, "/TagPathError.Tag2": dataField,
@@ -54,7 +54,7 @@ func init() {
 	row("encoding/asn1.oro", "go/encoding/asn1", []string{"BitString", "ObjectIdentifier", "RawValue", "StructuralError", "SyntaxError"}, nil, map[string]string{
 		".NullBytes": dataVariable, ".NullRawValue": dataVariable,
 		".Marshal": dataOverAny, ".MarshalWithParams": dataOverAny, ".Unmarshal": dataOverAny, ".UnmarshalWithParams": dataOverAny,
-		".ObjectIdentifierOf": dataConv, ".EnumeratedOf": dataConv, "/Enumerated": dataConv, "/Flag": dataConv, "/ObjectIdentifier.Arcs": dataConv,
+		".objectIdentifierOf": dataConv, ".enumeratedOf": dataConv, "/Enumerated": dataConv, "/Flag": dataConv, "/ObjectIdentifier.arcs": dataConv,
 		"/BitString.BitLength": dataField, "/BitString.Bytes": dataField,
 		"/RawValue.Class": dataField, "/RawValue.Tag": dataField, "/RawValue.IsCompound": dataField, "/RawValue.Bytes": dataField, "/RawValue.FullBytes": dataField,
 		"/StructuralError.Msg": dataField, "/SyntaxError.Msg": dataField,
@@ -62,7 +62,7 @@ func init() {
 
 	row("encoding/gob.oro", "go/encoding/gob", []string{"Encoder", "Decoder"}, []string{"GobEncoder", "GobDecoder"}, map[string]string{
 		".Register": dataOverAny, ".RegisterName": dataOverAny,
-		"/Encoder.Encode": dataOverAny, "/Decoder.Decode": dataOverAny, "/Decoder.Skip": "Decode of nil, which discards a value",
+		"/Encoder.Encode": dataOverAny, "/Decoder.Decode": dataOverAny, "/Decoder.skip": "Decode of nil, which discards a value",
 	})
 
 	wholePackages = append(wholePackages,

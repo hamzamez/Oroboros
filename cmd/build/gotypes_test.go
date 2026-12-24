@@ -113,8 +113,8 @@ fn size(s, t) { case Sizes.Sizeof(s, t) { 'none -> ignore(fmt.Println("no size")
 export fn main() {
     ts = types.Typ()
     if len(ts) == 26 {
-        int = ts[types.IntKind]
-        str = ts[types.StringKind]
+        int = ts[types.intKind]
+        str = ts[types.stringKind]
         untyped = ts[types.UntypedInt]
         pkg = types.NewPackage("a/p", "p")
         fields = alloc(array { types.NewField(0, 'some(pkg), "N", int, false), types.NewField(0, 'some(pkg), "s", types.NewSlice(str), false) })
@@ -200,8 +200,8 @@ fn inst(x, l, a) {
 export fn main() {
     ts = types.Typ()
     if len(ts) == 26 {
-        int = ts[types.IntKind]
-        str = ts[types.StringKind]
+        int = ts[types.intKind]
+        str = ts[types.stringKind]
         pkg = types.NewPackage("a/p", "p")
         // type L[P comparable] []P
         case Scope.Lookup(types.Universe(), "comparable") {
@@ -401,15 +401,15 @@ export fn main() {
 // WHERE GO PANICS the program is refused, and with the question asked first it is not.
 func TestWhereGoTypesPanicsIsRefused(t *testing.T) {
 	t.Parallel()
-	const head = "use go/fmt\nuse go/go/types\nuse go/go/types/Type\nuse go/go/types/TupleType\nuse go/go/types/Struct\nuse go/go/types/Signature\nuse go/go/types/Var\n" +
+	const head = "use go/fmt\nuse go/go/types\nuse go/go/types/Type\nuse go/go/types/tupleType\nuse go/go/types/Struct\nuse go/go/types/Signature\nuse go/go/types/Var\n" +
 		"export fn main() {\n    ts = types.Typ()\n    if len(ts) == 26 {\n        t = ts[2]\n        v = types.NewParam(0, 'none, \"x\", t)\n        %s\n    }\n}\n"
 	asks, want := "", ""
 	for _, c := range []struct{ body, says, asked, answer string }{
-		{"ignore(types.declareNamed(0, 'none, \"A\", t))", "IsNamed", "if !types.isNamed(t) { ignore(fmt.Println(Type.String(types.declareNamed(0, 'none, \"A\", t)))) } else { ignore(fmt.Println(\"a name\")) }", "A "},
+		{"ignore(types.declareNamed(0, 'none, \"A\", t))", "isNamed", "if !types.isNamed(t) { ignore(fmt.Println(Type.String(types.declareNamed(0, 'none, \"A\", t)))) } else { ignore(fmt.Println(\"a name\")) }", "A "},
 		{"ignore(types.NewUnion(array {}))", "0 < len(terms)", "ignore(fmt.Println(Type.String(types.NewUnion(array { types.NewTerm(true, t) }))))", "~int "},
-		{"ignore(TupleType.At(types.NewTuple(v), 1))", "", "q = types.NewTuple(v)\n        if TupleType.Len(q) > 1 { ignore(TupleType.At(q, 1)) } else { ignore(fmt.Println(\"one\")) }", "one "},
-		{"ignore(types.NewSignature('none, types.NewTuple(v), types.NewTuple(v), true))", "EndsInSlice", "p = types.NewTuple(v)\n        if types.endsInSlice(p) { ignore(types.NewSignature('none, p, p, true)) } else { ignore(fmt.Println(\"no slice\")) }", "no slice "},
-		{"ignore(types.NewStruct(array { v, v }, array {}))", "DistinctFields", "vs = alloc(array { v, v })\n        if types.distinctFields(vs) { ignore(types.NewStruct(vs, array {})) } else { ignore(fmt.Println(\"twice\")) }", "twice "},
+		{"ignore(tupleType.At(types.NewTuple(v), 1))", "", "q = types.NewTuple(v)\n        if tupleType.Len(q) > 1 { ignore(tupleType.At(q, 1)) } else { ignore(fmt.Println(\"one\")) }", "one "},
+		{"ignore(types.NewSignature('none, types.NewTuple(v), types.NewTuple(v), true))", "endsInSlice", "p = types.NewTuple(v)\n        if types.endsInSlice(p) { ignore(types.NewSignature('none, p, p, true)) } else { ignore(fmt.Println(\"no slice\")) }", "no slice "},
+		{"ignore(types.NewStruct(array { v, v }, array {}))", "distinctFields", "vs = alloc(array { v, v })\n        if types.distinctFields(vs) { ignore(types.NewStruct(vs, array {})) } else { ignore(fmt.Println(\"twice\")) }", "twice "},
 	} {
 		asks, want = asks+c.asked+"\n        ", want+c.answer
 		dir := t.TempDir()

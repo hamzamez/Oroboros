@@ -39,18 +39,18 @@ fn store(place, text) {
                 result.'ok(d) -> { Value.SetInt(place, d); 'none }
                 result.'err(_) -> 'some("is a duration, 1m30s")
             }
-            k == reflect.BoolKind -> case strconv.ParseBool(text) {
+            k == reflect.boolKind -> case strconv.ParseBool(text) {
                 result.'ok(b) -> { Value.SetBool(place, b); 'none }
                 result.'err(_) -> 'some("is true or false")
             }
-            k >= reflect.IntKind && k <= reflect.Int64 -> {
+            k >= reflect.intKind && k <= reflect.Int64 -> {
                 (n, r) = strconv.ParseInt(text, 10, 64)
                 case r {
                     result.'ok(_) -> if Value.OverflowInt(place, n) { 'some("holds no such number") } else { Value.SetInt(place, n); 'none }
                     result.'err(_) -> 'some("is a whole number")
                 }
             }
-            k == reflect.StringKind -> { Value.SetString(place, text); 'none }
+            k == reflect.stringKind -> { Value.SetString(place, text); 'none }
             else -> 'some("cannot be written as text")
         }
     }

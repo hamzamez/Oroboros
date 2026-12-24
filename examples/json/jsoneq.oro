@@ -17,7 +17,7 @@ fn kind(v) {
         'none -> "null"
         'some(t) -> {
             k = Type.Kind(t)
-            if k == reflect.MapKind { "an object" } else if k == reflect.Slice { "an array" } else if k == reflect.StringKind { "a string" } else if k == reflect.BoolKind { "a Boolean" } else { "a number" }
+            if k == reflect.mapKind { "an object" } else if k == reflect.Slice { "an array" } else if k == reflect.stringKind { "a string" } else if k == reflect.boolKind { "a Boolean" } else { "a number" }
         }
     }
 }

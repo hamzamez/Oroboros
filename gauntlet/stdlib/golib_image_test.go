@@ -16,7 +16,7 @@ func writesOf(out map[string]string, names ...string) map[string]string {
 	for _, n := range names {
 		at := strings.LastIndex(n, ".")
 		for _, f := range strings.Fields(n[at+1:]) {
-			out[n[:at+1]+"Set"+f] = "a field's write, x.F = v; the survey generates no assignment"
+			out[n[:at+1]+"set"+f] = "a field's write, x.F = v; the survey generates no assignment"
 		}
 	}
 	return out

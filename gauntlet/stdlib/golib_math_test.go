@@ -32,13 +32,13 @@ func bigExempt() map[string]string {
 		"go/math/big/Float.new":    "the zero Float, new(big.Float): the survey writes a literal only for a struct with exported fields",
 		"go/math/big/Float.intOf":  "x.Int(nil), the integer the host makes: one of the program's is a value of the language, which no call writes",
 		"go/math/big/Int.divideOf": "z.Divide(x, y, r, mode) with z and r fresh: r stands between the arguments, where the rule of a fresh receiver (ADR 0219) reads an out parameter first or last",
-		"go/math/big/Float.ratOf":  "x.Rat(nil), the rational the host makes, as IntOf",
+		"go/math/big/Float.ratOf":  "x.Rat(nil), the rational the host makes, as intOf",
 	}
 	const answersIt = "the method on a new number, answered with its error: the survey's writes its receiver, and the rule of a fresh receiver (ADR 0219) reads no receiver beside another result"
-	for _, n := range strings.Fields("Int.UnmarshalTextOf Int.UnmarshalJSONOf Int.GobDecodeOf Int.ScanOf Rat.UnmarshalTextOf Rat.GobDecodeOf Rat.ScanOf") {
+	for _, n := range strings.Fields("Int.unmarshalTextOf Int.unmarshalJSONOf Int.gobDecodeOf Int.scanOf Rat.unmarshalTextOf Rat.gobDecodeOf Rat.scanOf") {
 		out["go/math/big/"+n] = answersIt
 	}
-	for _, n := range strings.Fields("BitsOf SetBitsOf") {
+	for _, n := range strings.Fields("bitsOf setBitsOf") {
 		out["go/math/big/Int."+n] = "a number's digits, copied: Go's Bits and SetBits share the number's memory, which no value of the language gives away; cmd/build's TestTheDigitsOfAnInteger"
 	}
 	for _, n := range strings.Fields("ToNearestEven ToNearestAway ToZero AwayFromZero ToNegativeInf ToPositiveInf Trunc Floor Round Ceil Below Exact Above") {

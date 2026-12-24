@@ -3595,7 +3595,7 @@ func parseType(sf core.SetForm, frag *Target, modPath, path string) error {
 	case !sf.Applied && n.Kind == core.KName:
 		frag.Types[qualify(modPath, n.Name)] = s
 	// A SET FORMER OF THE TARGET'S OWN (ADR 0220 item 4): a static function from sets to a host set, at any name in any module,
-	// `set Constructor(H) = host "func() ${H}"`; only the language's own three formers keep their place at the root.
+	// `set constructor(H) = host "func() ${H}"`; only the language's own three formers keep their place at the root.
 	case n.Kind == core.KName && len(sf.Params) >= 1 && !languageFormer(n.Name) && !PlantModuleFormerRefused:
 		if frag.Formers == nil {
 			frag.Formers = map[string]string{}

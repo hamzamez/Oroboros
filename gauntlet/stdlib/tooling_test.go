@@ -1612,10 +1612,10 @@ var handDeclared = []handEntry{
 		"go/encoding/json/Decoder.Decode":             "a function over Go's `any`, which the survey does not generate",
 		"go/encoding/json.numberOf":                   "the conversion json.Number(s), a named string type's, which the survey does not generate",
 	}, []string{"go/encoding/json/Marshaler", "go/encoding/json/Unmarshaler"}, nil},
-	{"go", "targets/go", "mime.oro", []string{"go/mime", "go/mime/Params", "go/mime/WordEncoder", "go/mime/WordDecoder"}, nil, true, map[string]string{
+	{"go", "targets/go", "mime.oro", []string{"go/mime", "go/mime/params", "go/mime/WordEncoder", "go/mime/WordDecoder"}, nil, true, map[string]string{
 		"go/mime.FormatMediaType": "its parameters Go's map[string]string, which the survey does not declare; Go compiles it at the header's types (TestTheTextPackagesTemplatesAreGo)",
 		"go/mime.ParseMediaType":  "its parameters Go's map[string]string, which the survey does not declare; Go compiles it at the header's types (TestTheTextPackagesTemplatesAreGo)",
-		"go/mime/Params":          "Go's map[string]string, a type the package has no name for",
+		"go/mime/params":          "Go's map[string]string, a type the package has no name for",
 		"go/mime.qEncoder":        "the WordEncoder value QEncoding, read as an encoder, where BEncoding and QEncoding are declared as the bytes they are",
 		"go/mime.bEncoder":        "the WordEncoder value BEncoding, read as an encoder, where BEncoding and QEncoding are declared as the bytes they are",
 		"go/mime/WordDecoder.new": "the zero decoder, new(mime.WordDecoder): the survey writes a literal with its function field",
@@ -1736,7 +1736,7 @@ var handDeclared = []handEntry{
 		"go/image.YCbCrSubsampleRatio440": "a constant of a named type whose value the manifest does not give, held as its integer",
 		"go/image.YCbCrSubsampleRatio411": "a constant of a named type whose value the manifest does not give, held as its integer",
 		"go/image.YCbCrSubsampleRatio410": "a constant of a named type whose value the manifest does not give, held as its integer",
-	}, "go/image/Point.X Y", "go/image/Rectangle.Min Max MinX MinY MaxX MaxY", "go/image/Config.ColorModel Width Height",
+	}, "go/image/Point.X Y", "go/image/Rectangle.Min Max minX minY maxX maxY", "go/image/Config.ColorModel Width Height",
 		"go/image/RGBA.Pix Stride", "go/image/RGBA64.Pix Stride", "go/image/NRGBA.Pix Stride", "go/image/NRGBA64.Pix Stride", "go/image/Alpha.Pix Stride",
 		"go/image/Alpha16.Pix Stride", "go/image/Gray.Pix Stride", "go/image/Gray16.Pix Stride", "go/image/CMYK.Pix Stride", "go/image/Paletted.Pix Stride",
 		"go/image/YCbCr.Y Cb Cr YStride CStride SubsampleRatio", "go/image/NYCbCrA.Y Cb Cr A YStride CStride AStride SubsampleRatio"), []string{"go/image/Image", "go/image/RGBA64Image", "go/image/PalettedImage"}, nil},
@@ -1800,8 +1800,8 @@ var handDeclared = []handEntry{
 	{"go", "targets/go", "math/big.oro", []string{"go/math/big", "go/math/big/Int", "go/math/big/Rat", "go/math/big/Float", "go/math/big/RoundingMode", "go/math/big/Accuracy", "go/math/big/ErrNaN"}, nil, true, bigExempt(), nil, nil},
 	{"go", "targets/go", "crypto/ecdh.oro", []string{"go/crypto/ecdh", "go/crypto/ecdh/PrivateKey", "go/crypto/ecdh/PublicKey"}, nil, true, nil, []string{"go/crypto/ecdh/Curve", "go/crypto/ecdh/KeyExchanger"}, nil},
 	{"go", "targets/go", "crypto/ed25519.oro", []string{"go/crypto/ed25519", "go/crypto/ed25519/PrivateKey", "go/crypto/ed25519/PublicKey", "go/crypto/ed25519/Options"}, nil, true,
-		whole(lacks(aConverted, "go/crypto/ed25519", "PublicOf PrivateOf", aFieldRead, "go/crypto/ed25519/Options", "Hash Context"),
-			"the key as a value of an interface, its methods the named type's, which the survey generates over the table", "go/crypto/ed25519/Public", "go/crypto/ed25519/Private"), nil, nil},
+		whole(lacks(aConverted, "go/crypto/ed25519", "publicOf secretOf", aFieldRead, "go/crypto/ed25519/Options", "Hash Context"),
+			"the key as a value of an interface, its methods the named type's, which the survey generates over the table", "go/crypto/ed25519/public", "go/crypto/ed25519/secret"), nil, nil},
 	{"go", "targets/go", "archive/zip.oro", []string{"go/archive/zip", "go/archive/zip/Writer", "go/archive/zip/Reader", "go/archive/zip/ReadCloser", "go/archive/zip/File", "go/archive/zip/FileHeader"}, nil, true,
 		writesOf(fieldsOf(map[string]string{
 			"go/archive/zip.decompressorOf": "Go's conversion of a function to a named type, which the survey does not generate",
@@ -1814,7 +1814,7 @@ var handDeclared = []handEntry{
 		"go/uuid/UUID.bytes": "Go's conversion [16]byte(u), the type's underlying array; the survey generates no conversion",
 	}, nil, nil},
 	{"go", "targets/go", "mime/multipart.oro", append([]string{"go/mime/multipart"}, prefixed("go/mime/multipart/", "", "Writer", "Reader", "Part", "Form", "FileHeader")...), nil, true,
-		exemptOf("go/mime/multipart/", aField, "Part.Header Form.Value Form.File Form.ValueNames Form.FileNames FileHeader.Filename FileHeader.Header FileHeader.Size", nil), []string{"go/mime/multipart/File"}, nil},
+		exemptOf("go/mime/multipart/", aField, "Part.Header Form.Value Form.File Form.valueNames Form.fileNames FileHeader.Filename FileHeader.Header FileHeader.Size", nil), []string{"go/mime/multipart/File"}, nil},
 	{"go", "targets/go", "image/color/palette.oro", []string{"go/image/color/palette"}, nil, true, nil, nil, nil},
 	{"go", "targets/go", "crypto/mlkem.oro", []string{"go/crypto/mlkem", "go/crypto/mlkem/DecapsulationKey768", "go/crypto/mlkem/EncapsulationKey768", "go/crypto/mlkem/DecapsulationKey1024", "go/crypto/mlkem/EncapsulationKey1024"}, nil, true, nil, nil, nil},
 	{"go", "targets/go", "crypto/elliptic.oro", []string{"go/crypto/elliptic", "go/crypto/elliptic/Curve", "go/crypto/elliptic/CurveParams"}, nil, true, map[string]string{
@@ -1866,9 +1866,9 @@ var handDeclared = []handEntry{
 		"go/crypto/ecdsa/PublicKey.Y":          aFieldRead,
 		"go/crypto/ecdsa/PublicKey.Curve":      aFieldRead,
 	}, nil, nil},
-	{"go", "targets/go", "archive/tar.oro", []string{"go/archive/tar", "go/archive/tar/Header", "go/archive/tar/Format", "go/archive/tar/Writer", "go/archive/tar/Reader", "go/archive/tar/Records"}, nil, true,
+	{"go", "targets/go", "archive/tar.oro", []string{"go/archive/tar", "go/archive/tar/Header", "go/archive/tar/Format", "go/archive/tar/Writer", "go/archive/tar/Reader", "go/archive/tar/records"}, nil, true,
 		writesOf(fieldsOf(map[string]string{
-			"go/archive/tar/Records":  "Go's map[string]string, which has no name and no method: cmd/build's TestAProgramsModelRecordsAndMatcher calls each",
+			"go/archive/tar/records":  "Go's map[string]string, which has no name and no method: cmd/build's TestAProgramsModelRecordsAndMatcher calls each",
 			"go/archive/tar.headerOf": "a regular file's header, &tar.Header{Name, Mode, Size}: the struct's literal at three of its fields, by the language's names; the survey generates it at all of them",
 		}, "go/archive/tar/Header.Name Mode Size Typeflag Linkname Uid Gid Uname Gname ModTime AccessTime ChangeTime Devmajor Devminor Format PAXRecords"), "go/archive/tar/Header.Name Mode Size Typeflag Linkname Uid Gid Uname Gname ModTime AccessTime ChangeTime Devmajor Devminor Format PAXRecords"), []string{"go/archive/tar/FileInfoNames"}, nil},
 	{"go", "targets/go", "net/netip.oro", []string{"go/net/netip", "go/net/netip/Addr", "go/net/netip/Prefix", "go/net/netip/AddrPort"}, nil, true, nil, nil, nil},
@@ -2048,7 +2048,7 @@ var handDeclared = []handEntry{
 	}, nil, nil},
 	// PROGRAM FIRST (examples/os/wc.oro): a word count's predicate, χ of
 	// Unicode's White_Space, the second package of K with a file.
-	{"go", "targets/go", "unicode.oro", append([]string{"go/unicode"}, prefixed("go/unicode/", "", "SpecialCase", "Range16", "Range32", "CaseRange", "RangeTable", "Tables", "Aliases")...), unicodeMistakes, true, unicodeExempt(), nil, nil},
+	{"go", "targets/go", "unicode.oro", append([]string{"go/unicode"}, prefixed("go/unicode/", "", "SpecialCase", "Range16", "Range32", "CaseRange", "RangeTable", "tables", "aliases")...), unicodeMistakes, true, unicodeExempt(), nil, nil},
 	// PROGRAM FIRST (observer-2026-10-21): what examples/lines/shape.oro's
 	// segments are built on. The segments themselves are checked against these by
 	// TestASegmentIsItsFunctionRestricted.

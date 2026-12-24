@@ -11,7 +11,7 @@ import (
 // WHAT HOLDS A FUNCTION THAT IS CALLED IN ORDER IS CALLED IN ORDER TOO (ADR 0284 item 8).
 //
 // `bufio.NewWriter(w ∈ Writer ordered)` promises that the writer it answers calls w's methods one after another, on the thread of whoever calls the writer. That is the program's own while the writer is the
-// program's. Given on to a host's function that may call it from another, `Cmd.SetStdout`, the promise is of the wrong thread: a cell the program's function writes and `main` reads was read with no lock.
+// program's. Given on to a host's function that may call it from another, `Cmd.setStdout`, the promise is of the wrong thread: a cell the program's function writes and `main` reads was read with no lock.
 //
 // So the values that may hold such a function are followed on from the call that keeps it: what a call answers that is given one, what else it is given and keeps it in, a table built of one, a join. One given where the
 // host takes an interface with no `ordered` is refused, as the record itself there would have its cells behind a lock. A parameter of a type of the host's own is that type's method, run where it is called.

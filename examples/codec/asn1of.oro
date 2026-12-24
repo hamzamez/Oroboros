@@ -29,10 +29,10 @@ fn known(t) {
         go.`==`(s, "asn1.BitString") -> 'some("BIT STRING")
         go.`==`(s, "asn1.RawValue") || Type.Kind(t) == reflect.Interface -> 'some("ANY")
         go.`==`(s, "time.Time") -> 'some("Time")
-        go.`==`(s, "*big.Int") || Type.Kind(t) == reflect.IntKind || Type.Kind(t) == reflect.Int64 -> 'some("INTEGER")
+        go.`==`(s, "*big.Int") || Type.Kind(t) == reflect.intKind || Type.Kind(t) == reflect.Int64 -> 'some("INTEGER")
         go.`==`(s, "[]uint8") -> 'some("OCTET STRING")
-        Type.Kind(t) == reflect.BoolKind -> 'some("BOOLEAN")
-        Type.Kind(t) == reflect.StringKind -> 'some("DirectoryString")
+        Type.Kind(t) == reflect.boolKind -> 'some("BOOLEAN")
+        Type.Kind(t) == reflect.stringKind -> 'some("DirectoryString")
         else -> 'none
     }
 }

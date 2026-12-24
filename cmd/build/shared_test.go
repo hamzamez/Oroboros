@@ -307,5 +307,10 @@ func TestWhatASharedObjectHoldsIsShared(t *testing.T) {
 		if _, err := genOut(t, src, "ir.PlantPutInUnasked"); err != nil {
 			t.Errorf("%s: refused with the fault planted, so the test cannot fail: %v", c.name, err)
 		}
+		if c.name == "a buffer in a map" { // who gets it out is not named in the program
+			if _, err := genOut(t, src, "emit.PlantPartWithoutGivers"); err != nil {
+				t.Errorf("%s: refused with who gets it out not read, so the test cannot fail: %v", c.name, err)
+			}
+		}
 	}
 }

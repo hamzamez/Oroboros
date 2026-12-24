@@ -2,6 +2,8 @@ package ir
 
 import (
 	"fmt"
+	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -19,6 +21,9 @@ var PlantVerdictWithoutClaims bool
 // PlantVerdictWithoutHost keys it without what the target says of what it calls (TestAProofsKeyHasItsCalls).
 var PlantVerdictWithoutHost bool
 
+// PlantVerdictOfASet keys it by which operations the function has, in no order, as another language's store did (TestTheStoreAnswersAsACompileFromNothing).
+var PlantVerdictOfASet bool
+
 // proofKey is what f's proof is stored under, false where nothing is stored.
 func proofKey(tg *emit.Target, f *Func, checked bool) (string, bool) {
 	if ProveHook != nil || NoCache {
@@ -30,7 +35,13 @@ func proofKey(tg *emit.Target, f *Func, checked bool) (string, bool) {
 		EraseClaims(g)
 	}
 	var b strings.Builder
-	b.WriteString(Print(&Program{Target: tg.Name, Stage: StageA, Funcs: []*Func{g}}))
+	text := Print(&Program{Target: tg.Name, Stage: StageA, Funcs: []*Func{g}})
+	if PlantVerdictOfASet {
+		ls := strings.Fields(regexp.MustCompile(`%\d+|\((int|val|region|yield)[^()]*\)|[()]`).ReplaceAllString(text, " "))
+		sort.Strings(ls)
+		text = strings.Join(slices.Compact(ls), " ")
+	}
+	b.WriteString(text)
 	fmt.Fprintf(&b, "\nchecked %v", checked)
 	if !PlantVerdictWithoutHost {
 		names := map[string]bool{}

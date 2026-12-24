@@ -41,7 +41,7 @@ module browser/TextEncoder {
     pub fn new() (browser.TextEncoder) { host expr "new TextEncoder()" }
     pub fn encode(self ∈ browser.TextEncoder) (r ∈ Array(0..255)) ensure r ↦ _ { host expr "${self}.encode()" }
     pub fn encode1(self ∈ browser.TextEncoder, input ∈ String) (r ∈ Array(0..255)) ensure r ↦ _ { host expr "${self}.encode(${input})" }
-    pub fn encodeInto(self ∈ browser.TextEncoder, source ∈ String, destination ∈ Array(0..255)) (browser.TextEncoderEncodeIntoResult) { host expr "${self}.encodeInto(${source}, ${destination})" }
+    pub fn encodeInto(self ∈ browser.TextEncoder, source ∈ String, destination ∈ Array(0..255) inout) (browser.TextEncoderEncodeIntoResult) ensure len(destination') == len(destination) && destination' ↦ _ { host expr "${self}.encodeInto(${source}, ${destination})" }
     pub fn encoding(self ∈ browser.TextEncoder) (String) { host expr "${self}.encoding" }
 }
 

@@ -1,0 +1,80 @@
+// What a web address says, as it is typed: where it leads, each parameter with its letters
+// written out, and the same address without those that only follow who opens it (utm_source and
+// the like, fbclid, gclid), as a link where it is the web's, and not a program (javascript:).
+// An address is read by the browser itself, by the rules it follows a link by, relative to the
+// page's own, and a text that is none says so. The page is link.html beside this file:
+//
+//   oro build -target=browser -o=link.mjs examples/page/link.oro
+use browser
+use browser/document
+use browser/window
+use browser/Element
+use browser/EventTarget
+use browser/HTMLInputElement
+use browser/Node
+use browser/URL
+use browser/URLSearchParams
+use js/String as jstext
+use result
+
+fn say(id ∈ String, s ∈ String) () {
+    case document.getElementById(id) {
+        'none -> ()
+        'some(e) -> Node.set_textContent(e, s)
+    }
+}
+
+fn follows(name ∈ String) (Bool) { jstext.startsWith(name, "utm_") || name == "fbclid" || name == "gclid" }
+
+// a row of the table, a name and what it is
+fn row(name ∈ String, value ∈ String) () {
+    case document.getElementById("says") {
+        'none -> ()
+        'some(rows) -> {
+            tr = document.createElement("tr")
+            th = document.createElement("th")
+            td = document.createElement("td")
+            Node.set_textContent(th, name)
+            Node.set_textContent(td, value)
+            Element.append(tr, th, td)
+            ignore(Node.appendChild(rows, tr))
+        }
+    }
+}
+
+fn show(u ∈ browser.URL) () {
+    say("where", URL.hostname(u) ++ URL.pathname(u))
+    say("says", "")
+    said = URL.searchParams(u)
+    URLSearchParams.forEach(said, fn(value, name) { row(name, value) })
+    names = URLSearchParams.keys(said)
+    loop i = 0 {
+        i < len(names) -> {
+            if follows(names[i]) { URLSearchParams.delete(said, names[i]) } else { () }
+            again(i + 1)
+        }
+        else -> ()
+    }
+    say("clean", URL.href(u))
+    case document.getElementById("clean") {
+        'none -> ()
+        'some(a) -> if URL.protocol(u) == "https:" || URL.protocol(u) == "http:" { ignore(Element.setAttribute(a, "href", URL.href(u))) } else { Element.removeAttribute(a, "href") }
+    }
+}
+
+fn read(address ∈ String) () {
+    case URL.new2(address, Node.baseURI(window.document())) {
+        result.'ok(u) -> show(u)
+        result.'err(e) -> { ignore(e); say("where", "no address"); say("says", ""); say("clean", "") }
+    }
+}
+
+export fn main() {
+    case document.getElementById("address") {
+        'none -> ()
+        'some(e) -> case `browser.as`(browser.HTMLInputElement)(e) {
+            'none -> ()
+            'some(box) -> EventTarget.addEventListener(box, "input", fn(_) { read(HTMLInputElement.value(box)) })
+        }
+    }
+}

@@ -48,7 +48,7 @@ module browser/Algorithm {
 
 module browser/Crypto {
     pub fn subtle(self ∈ browser.Crypto) (browser.SubtleCrypto) { host expr "${self}.subtle" }
-    pub fn getRandomValues(self ∈ browser.Crypto, `array` ∈ Array(0..255)) (browser.Value) where len(`array`) <= 65536 { host expr "${self}.getRandomValues(${array})" }
+    pub fn getRandomValues(self ∈ browser.Crypto, `array` ∈ Array(0..255) inout) (browser.Value) where len(`array`) <= 65536 ensure len(array') == len(`array`) && array' ↦ _ { host expr "${self}.getRandomValues(${array})" }
     pub fn randomUUID(self ∈ browser.Crypto) (String) { host expr "${self}.randomUUID()" }
 }
 

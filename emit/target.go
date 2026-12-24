@@ -5768,7 +5768,7 @@ func (tg *Target) memberOfFamily(n string, q Prim, args []CArg) error {
 	var base *Prim
 	names := make([]string, 0)
 	for m, b := range tg.Prims.All() {
-		if b.CSym == q.CSym && !b.cargsWritten && !strings.HasSuffix(m, "#seg") {
+		if b.CSym == q.CSym && strings.EqualFold(b.Lib, q.Lib) && !b.cargsWritten && !strings.HasSuffix(m, "#seg") {
 			names = append(names, m)
 		}
 	}

@@ -1620,8 +1620,12 @@ func (p *printer) cCall(q emit.Prim, s *ir.Stmt) {
 	if q.CConv == "stdcall" && (strings.HasPrefix(p.tg.Triple, "i686-") || strings.HasPrefix(p.tg.Triple, "i386-")) {
 		cc = "x86_stdcallcc "
 	}
-	p.tg.Printed().LLVMImports[fmt.Sprintf("declare %s%s%s @%s(%s)", storage, cc, ret, q.CSym, strings.Join(tys, ", "))] = true
-	call := fmt.Sprintf("call %s%s @%s(%s)", cc, ret, q.CSym, strings.Join(ops, ", "))
+	sym := p.tg.CName(q)
+	if sym != q.CSym {
+		sym = strconv.Quote(sym)
+	}
+	p.tg.Printed().LLVMImports[fmt.Sprintf("declare %s%s%s @%s(%s)", storage, cc, ret, sym, strings.Join(tys, ", "))] = true
+	call := fmt.Sprintf("call %s%s @%s(%s)", cc, ret, sym, strings.Join(ops, ", "))
 	// A CALLBACK WITH NO CONTEXT WORD finds E through its slot (fn.go):
 	// written here, and restored after, so a nested call sees its own
 	var restore []string

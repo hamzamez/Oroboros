@@ -1138,8 +1138,15 @@ func Release(tg *emit.Target, f *Func) int {
 
 	type ins = relIns
 	plan := map[*Region][]ins{}
-	for v := range owned {
-		if !c.table(v) {
+	order := sorted(owned) // in the order they are made, which of two a loop's exits hand out being the first of them
+	if PlantReleaseAnyOrder {
+		order = nil
+		for v := range owned {
+			order = append(order, v)
+		}
+	}
+	for _, v := range order {
+		if !owned[v] || !c.table(v) {
 			continue
 		}
 		d := c.def[v]
@@ -1206,6 +1213,9 @@ func Release(tg *emit.Target, f *Func) int {
 	}
 	return n
 }
+
+// PlantReleaseAnyOrder plans the releases in a map's order, as before, so one program has two texts (TestTwoTablesDieAtOneLoopsEnd).
+var PlantReleaseAnyOrder bool
 
 // relIns is a release planned in a region: of v, before its statement i (after the last where i is its length).
 type relIns struct {

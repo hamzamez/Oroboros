@@ -1,0 +1,12 @@
+bcrypt.BCryptGenerateSymmetricKey	sal	pbKeyObject _Reserved_	x
+bcrypt.BCryptGenerateSymmetricKey	sal	cbKeyObject _Reserved_	x
+bcrypt.BCryptCreateHash	sal	pbHashObject _Reserved_	x
+bcrypt.BCryptCreateHash	sal	cbHashObject _Reserved_	x
+bcrypt.BCryptHash	back		x
+bcrypt.BCryptHashData	back		x
+bcrypt.BCryptGenerateSymmetricKey	back		x
+bcrypt.BCryptEncrypt	back		x
+bcrypt.BCryptDecrypt	back		x
+bcrypt.BCryptDeriveKeyPBKDF2	back		x
+bcrypt.BCryptCreateHash	sal	pbSecret _Reserved_	x
+bcrypt.BCryptCreateHash	sal	cbSecret _Reserved_	x

@@ -1,4 +1,20 @@
-// wincrypt.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/wincrypt.tsv.
+// wincrypt.h (ADR 0126)
+module windows/wincrypt {
+    use windows/minwindef
+
+    pub set PCCERT_CONTEXT = host "CERT_CONTEXT__*"
+    fn CertEnumCertificatesInStore(hCertStore ∈ HCERTSTORE, pPrevCertContext ∈ Option(PCCERT_CONTEXT)) (r ∈ Option(PCCERT_CONTEXT)) {
+        host expr call CertEnumCertificatesInStore stdcall lib "crypt32" niche NULL
+    }
+    pub fn certificates(s, z, step) {
+        loop c = CertEnumCertificatesInStore(s, 'none), acc = z {
+            else -> case c {
+                'none -> acc
+                'some(x) -> { next = step(acc, x); again(CertEnumCertificatesInStore(s, 'some(x)), next) }
+            }
+        }
+    }
+}
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/wincrypt {
     use windows/basetsd
@@ -11,8 +27,8 @@ module windows/wincrypt {
     repr CERT_CHAIN_CONTEXT c(cbSize ∈ minwindef.DWORD = size, TrustStatus, cChain, rgpChain, cLowerQualityChainContext, rgpLowerQualityChainContext, fHasRevocationFreshnessTime, dwRevocationFreshnessTime, dwCreateFlags, ChainId)
     pub set CERT_CHAIN_ENGINE_CONFIG = record { hRestrictedRoot ∈ Option(HCERTSTORE), hRestrictedTrust ∈ Option(HCERTSTORE), hRestrictedOther ∈ Option(HCERTSTORE), cAdditionalStore ∈ minwindef.DWORD, rghAdditionalStore ∈ basetsd.ULONG_PTR, dwFlags ∈ minwindef.DWORD, dwUrlRetrievalTimeout ∈ minwindef.DWORD, MaximumCachedCertificates ∈ minwindef.DWORD, CycleDetectionModulus ∈ minwindef.DWORD, hExclusiveRoot ∈ Option(HCERTSTORE), hExclusiveTrustedPeople ∈ Option(HCERTSTORE), dwExclusiveFlags ∈ minwindef.DWORD }
     repr CERT_CHAIN_ENGINE_CONFIG c(cbSize ∈ minwindef.DWORD = size, hRestrictedRoot, hRestrictedTrust, hRestrictedOther, cAdditionalStore, rghAdditionalStore, dwFlags, dwUrlRetrievalTimeout, MaximumCachedCertificates, CycleDetectionModulus, hExclusiveRoot, hExclusiveTrustedPeople, dwExclusiveFlags)
-    pub set CERT_CONTEXT = record { dwCertEncodingType ∈ minwindef.DWORD, pbCertEncoded ∈ basetsd.ULONG_PTR, cbCertEncoded ∈ minwindef.DWORD, pCertInfo ∈ basetsd.ULONG_PTR, hCertStore ∈ Option(HCERTSTORE) }
-    repr CERT_CONTEXT c(dwCertEncodingType, pbCertEncoded, cbCertEncoded, pCertInfo, hCertStore)
+    pub set CERT_CHAIN_PARA = record { RequestedUsage ∈ CERT_USAGE_MATCH }
+    repr CERT_CHAIN_PARA c(cbSize ∈ minwindef.DWORD = size, RequestedUsage)
     pub set CERT_INFO = record { dwVersion ∈ minwindef.DWORD, SerialNumber ∈ CRYPT_INTEGER_BLOB, SignatureAlgorithm ∈ CRYPT_ALGORITHM_IDENTIFIER, Issuer ∈ CRYPT_INTEGER_BLOB, NotBefore ∈ minwindef.FILETIME, NotAfter ∈ minwindef.FILETIME, Subject ∈ CRYPT_INTEGER_BLOB, SubjectPublicKeyInfo ∈ CERT_PUBLIC_KEY_INFO, IssuerUniqueId ∈ CRYPT_BIT_BLOB, SubjectUniqueId ∈ CRYPT_BIT_BLOB, cExtension ∈ minwindef.DWORD, rgExtension ∈ basetsd.ULONG_PTR }
     repr CERT_INFO c(dwVersion, SerialNumber, SignatureAlgorithm, Issuer, NotBefore, NotAfter, Subject, SubjectPublicKeyInfo, IssuerUniqueId, SubjectUniqueId, cExtension, rgExtension)
     pub set CERT_NAME_INFO = record { cRDN ∈ minwindef.DWORD, rgRDN ∈ basetsd.ULONG_PTR }
@@ -23,6 +39,8 @@ module windows/wincrypt {
     repr CERT_SERVER_OCSP_RESPONSE_CONTEXT c(cbSize ∈ minwindef.DWORD = size, pbEncodedOcspResponse, cbEncodedOcspResponse)
     pub set CERT_TRUST_STATUS = record { dwErrorStatus ∈ minwindef.DWORD, dwInfoStatus ∈ minwindef.DWORD }
     repr CERT_TRUST_STATUS c(dwErrorStatus, dwInfoStatus)
+    pub set CERT_USAGE_MATCH = record { dwType ∈ minwindef.DWORD, Usage ∈ CTL_USAGE }
+    repr CERT_USAGE_MATCH c(dwType, Usage)
     pub set CMSG_SIGNED_ENCODE_INFO = record { cSigners ∈ minwindef.DWORD, rgSigners ∈ basetsd.ULONG_PTR, cCertEncoded ∈ minwindef.DWORD, rgCertEncoded ∈ basetsd.ULONG_PTR, cCrlEncoded ∈ minwindef.DWORD, rgCrlEncoded ∈ basetsd.ULONG_PTR }
     repr CMSG_SIGNED_ENCODE_INFO c(cbSize ∈ minwindef.DWORD = size, cSigners, rgSigners, cCertEncoded, rgCertEncoded, cCrlEncoded, rgCrlEncoded)
     pub set CMSG_STREAM_INFO = record { cbContent ∈ minwindef.DWORD, pfnStreamOutput ∈ basetsd.ULONG_PTR, pvArg ∈ basetsd.ULONG_PTR }
@@ -53,12 +71,14 @@ module windows/wincrypt {
     repr CRYPT_OID_INFO c(cbSize ∈ minwindef.DWORD = size, pszOID, pwszName, dwGroupId, dwValue, ExtraInfo)
     pub set CRYPT_PKCS8_IMPORT_PARAMS = record { PrivateKey ∈ CRYPT_INTEGER_BLOB, pResolvehCryptProvFunc ∈ basetsd.ULONG_PTR, pVoidResolveFunc ∈ basetsd.ULONG_PTR, pDecryptPrivateKeyFunc ∈ basetsd.ULONG_PTR, pVoidDecryptFunc ∈ basetsd.ULONG_PTR }
     repr CRYPT_PKCS8_IMPORT_PARAMS c(PrivateKey, pResolvehCryptProvFunc, pVoidResolveFunc, pDecryptPrivateKeyFunc, pVoidDecryptFunc)
-    pub set CRYPT_SIGN_MESSAGE_PARA = record { dwMsgEncodingType ∈ minwindef.DWORD, pSigningCert ∈ basetsd.ULONG_PTR, HashAlgorithm ∈ CRYPT_ALGORITHM_IDENTIFIER, pvHashAuxInfo ∈ basetsd.ULONG_PTR, cMsgCert ∈ minwindef.DWORD, rgpMsgCert ∈ basetsd.ULONG_PTR, cMsgCrl ∈ minwindef.DWORD, rgpMsgCrl ∈ basetsd.ULONG_PTR, cAuthAttr ∈ minwindef.DWORD, rgAuthAttr ∈ basetsd.ULONG_PTR, cUnauthAttr ∈ minwindef.DWORD, rgUnauthAttr ∈ basetsd.ULONG_PTR, dwFlags ∈ minwindef.DWORD, dwInnerContentType ∈ minwindef.DWORD }
+    pub set CRYPT_SIGN_MESSAGE_PARA = record { dwMsgEncodingType ∈ minwindef.DWORD, pSigningCert ∈ Option(PCCERT_CONTEXT), HashAlgorithm ∈ CRYPT_ALGORITHM_IDENTIFIER, pvHashAuxInfo ∈ basetsd.ULONG_PTR, cMsgCert ∈ minwindef.DWORD, rgpMsgCert ∈ basetsd.ULONG_PTR, cMsgCrl ∈ minwindef.DWORD, rgpMsgCrl ∈ basetsd.ULONG_PTR, cAuthAttr ∈ minwindef.DWORD, rgAuthAttr ∈ basetsd.ULONG_PTR, cUnauthAttr ∈ minwindef.DWORD, rgUnauthAttr ∈ basetsd.ULONG_PTR, dwFlags ∈ minwindef.DWORD, dwInnerContentType ∈ minwindef.DWORD }
     repr CRYPT_SIGN_MESSAGE_PARA c(cbSize ∈ minwindef.DWORD = size, dwMsgEncodingType, pSigningCert, HashAlgorithm, pvHashAuxInfo, cMsgCert, rgpMsgCert, cMsgCrl, rgpMsgCrl, cAuthAttr, rgAuthAttr, cUnauthAttr, rgUnauthAttr, dwFlags, dwInnerContentType)
     pub set CRYPT_VERIFY_MESSAGE_PARA = record { dwMsgAndCertEncodingType ∈ minwindef.DWORD, hCryptProv ∈ HCRYPTPROV_LEGACY, pfnGetSignerCertificate ∈ basetsd.ULONG_PTR, pvGetArg ∈ basetsd.ULONG_PTR }
     repr CRYPT_VERIFY_MESSAGE_PARA c(cbSize ∈ minwindef.DWORD = size, dwMsgAndCertEncodingType, hCryptProv, pfnGetSignerCertificate, pvGetArg)
     pub set CTL_CONTEXT = record { dwMsgAndCertEncodingType ∈ minwindef.DWORD, pbCtlEncoded ∈ basetsd.ULONG_PTR, cbCtlEncoded ∈ minwindef.DWORD, pCtlInfo ∈ basetsd.ULONG_PTR, hCertStore ∈ Option(HCERTSTORE), hCryptMsg ∈ Option(HCRYPTMSG), pbCtlContent ∈ basetsd.ULONG_PTR, cbCtlContent ∈ minwindef.DWORD }
     repr CTL_CONTEXT c(dwMsgAndCertEncodingType, pbCtlEncoded, cbCtlEncoded, pCtlInfo, hCertStore, hCryptMsg, pbCtlContent, cbCtlContent)
+    pub set CTL_ENTRY = record { SubjectIdentifier ∈ CRYPT_INTEGER_BLOB, cAttribute ∈ minwindef.DWORD, rgAttribute ∈ basetsd.ULONG_PTR }
+    repr CTL_ENTRY c(SubjectIdentifier, cAttribute, rgAttribute)
     pub set CTL_INFO = record { dwVersion ∈ minwindef.DWORD, SubjectUsage ∈ CTL_USAGE, ListIdentifier ∈ CRYPT_INTEGER_BLOB, SequenceNumber ∈ CRYPT_INTEGER_BLOB, ThisUpdate ∈ minwindef.FILETIME, NextUpdate ∈ minwindef.FILETIME, SubjectAlgorithm ∈ CRYPT_ALGORITHM_IDENTIFIER, cCTLEntry ∈ minwindef.DWORD, rgCTLEntry ∈ basetsd.ULONG_PTR, cExtension ∈ minwindef.DWORD, rgExtension ∈ basetsd.ULONG_PTR }
     repr CTL_INFO c(dwVersion, SubjectUsage, ListIdentifier, SequenceNumber, ThisUpdate, NextUpdate, SubjectAlgorithm, cCTLEntry, rgCTLEntry, cExtension, rgExtension)
     pub set CTL_USAGE = record { cUsageIdentifier ∈ minwindef.DWORD, rgpszUsageIdentifier ∈ basetsd.ULONG_PTR }
@@ -129,14 +149,28 @@ module windows/wincrypt {
     pub fn CertOpenStore(lpszStoreProvider ∈ String, dwEncodingType ∈ minwindef.DWORD, hCryptProv ∈ HCRYPTPROV_LEGACY, dwFlags ∈ minwindef.DWORD, pvPara ∈ Option(ptr)) (r ∈ Option(HCERTSTORE)) where nulfree(lpszStoreProvider) { host expr call CertOpenStore stdcall lib "crypt32" niche NULL }
     pub fn CertDuplicateStore(hCertStore ∈ HCERTSTORE) (r ∈ Option(HCERTSTORE)) { host expr call CertDuplicateStore stdcall lib "crypt32" niche NULL }
     pub fn CertCloseStore(hCertStore ∈ Option(HCERTSTORE), dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call CertCloseStore stdcall lib "crypt32" }
-    pub fn CertFreeCertificateContext(pCertContext ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call CertFreeCertificateContext stdcall lib "crypt32" }
+    pub fn CertFindCertificateInStore(hCertStore ∈ HCERTSTORE, dwCertEncodingType ∈ minwindef.DWORD, dwFindFlags ∈ minwindef.DWORD, dwFindType ∈ minwindef.DWORD, pvFindPara ∈ Option(ptr), pPrevCertContext ∈ Option(PCCERT_CONTEXT)) (r ∈ Option(PCCERT_CONTEXT)) { host expr call CertFindCertificateInStore stdcall lib "crypt32" niche NULL }
+    pub fn CertGetIssuerCertificateFromStore(hCertStore ∈ HCERTSTORE, pSubjectContext ∈ PCCERT_CONTEXT, pPrevIssuerContext ∈ Option(PCCERT_CONTEXT), pdwFlags ∈ minwindef.DWORD inout) (r ∈ Option(PCCERT_CONTEXT)) { host expr call CertGetIssuerCertificateFromStore(hCertStore, pSubjectContext, pPrevIssuerContext, &pdwFlags) stdcall lib "crypt32" niche NULL }
+    pub fn CertVerifySubjectCertificateContext(pSubject ∈ PCCERT_CONTEXT, pIssuer ∈ Option(PCCERT_CONTEXT), pdwFlags ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) { host expr call CertVerifySubjectCertificateContext(pSubject, pIssuer, &pdwFlags) stdcall lib "crypt32" }
+    pub fn CertDuplicateCertificateContext(pCertContext ∈ Option(PCCERT_CONTEXT)) (r ∈ Option(PCCERT_CONTEXT)) { host expr call CertDuplicateCertificateContext stdcall lib "crypt32" niche NULL }
+    pub fn CertCreateCertificateContext(dwCertEncodingType ∈ minwindef.DWORD, pbCertEncoded ∈ Array(0..255)) (r ∈ Option(PCCERT_CONTEXT)) where len(pbCertEncoded) <= 2^32-1 ensure pbCertEncoded' == pbCertEncoded { host expr call CertCreateCertificateContext(dwCertEncodingType, pbCertEncoded, len(pbCertEncoded)) stdcall lib "crypt32" niche NULL }
+    pub fn CertFreeCertificateContext(pCertContext ∈ Option(PCCERT_CONTEXT)) (r ∈ minwindef.BOOL) { host expr call CertFreeCertificateContext stdcall lib "crypt32" }
+    pub fn CertSetCertificateContextProperty(pCertContext ∈ PCCERT_CONTEXT, dwPropId ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD, pvData ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call CertSetCertificateContextProperty stdcall lib "crypt32" }
+    pub fn CertGetCertificateContextProperty(pCertContext ∈ PCCERT_CONTEXT, dwPropId ∈ minwindef.DWORD, pvData ∈ Array(0..255) inout, pcbData ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where pcbData <= len(pvData) { host expr call CertGetCertificateContextProperty(pCertContext, dwPropId, pvData, &pcbData) stdcall lib "crypt32" }
+    pub fn CertEnumCertificateContextProperties(pCertContext ∈ PCCERT_CONTEXT, dwPropId ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call CertEnumCertificateContextProperties stdcall lib "crypt32" }
     pub fn CertFreeCRLContext(pCrlContext ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call CertFreeCRLContext stdcall lib "crypt32" }
+    pub fn CertDeleteCertificateFromStore(pCertContext ∈ PCCERT_CONTEXT) (r ∈ minwindef.BOOL) { host expr call CertDeleteCertificateFromStore stdcall lib "crypt32" }
+    pub fn CertSerializeCertificateStoreElement(pCertContext ∈ PCCERT_CONTEXT, dwFlags ∈ minwindef.DWORD, pbElement ∈ Array(0..255) inout, pcbElement ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where pcbElement <= len(pbElement) { host expr call CertSerializeCertificateStoreElement(pCertContext, dwFlags, pbElement, &pcbElement) stdcall lib "crypt32" }
     pub fn CertFreeCTLContext(pCtlContext ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call CertFreeCTLContext stdcall lib "crypt32" }
     pub fn CertAddStoreToCollection(hCollectionStore ∈ HCERTSTORE, hSiblingStore ∈ Option(HCERTSTORE), dwUpdateFlags ∈ minwindef.DWORD, dwPriority ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call CertAddStoreToCollection stdcall lib "crypt32" }
     pub fn CertRemoveStoreFromCollection(hCollectionStore ∈ HCERTSTORE, hSiblingStore ∈ HCERTSTORE) () { host stmt call CertRemoveStoreFromCollection stdcall lib "crypt32" }
     pub fn CertControlStore(hCertStore ∈ HCERTSTORE, dwFlags ∈ minwindef.DWORD, dwCtrlType ∈ minwindef.DWORD, pvCtrlPara ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call CertControlStore stdcall lib "crypt32" }
     pub fn CertSetStoreProperty(hCertStore ∈ HCERTSTORE, dwPropId ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD, pvData ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call CertSetStoreProperty stdcall lib "crypt32" }
     pub fn CertGetStoreProperty(hCertStore ∈ HCERTSTORE, dwPropId ∈ minwindef.DWORD, pvData ∈ Array(0..255) inout, pcbData ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where pcbData <= len(pvData) { host expr call CertGetStoreProperty(hCertStore, dwPropId, pvData, &pcbData) stdcall lib "crypt32" }
+    pub fn CertGetEnhancedKeyUsage(pCertContext ∈ PCCERT_CONTEXT, dwFlags ∈ minwindef.DWORD, pUsage ∈ Array(0..255) inout, pcbUsage ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where pcbUsage <= len(pUsage) { host expr call CertGetEnhancedKeyUsage(pCertContext, dwFlags, pUsage, &pcbUsage) stdcall lib "crypt32" }
+    pub fn CertSetEnhancedKeyUsage(pCertContext ∈ PCCERT_CONTEXT, pUsage ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call CertSetEnhancedKeyUsage stdcall lib "crypt32" }
+    pub fn CertAddEnhancedKeyUsageIdentifier(pCertContext ∈ PCCERT_CONTEXT, pszUsageIdentifier ∈ String) (r ∈ minwindef.BOOL) where nulfree(pszUsageIdentifier) { host expr call CertAddEnhancedKeyUsageIdentifier stdcall lib "crypt32" }
+    pub fn CertRemoveEnhancedKeyUsageIdentifier(pCertContext ∈ PCCERT_CONTEXT, pszUsageIdentifier ∈ String) (r ∈ minwindef.BOOL) where nulfree(pszUsageIdentifier) { host expr call CertRemoveEnhancedKeyUsageIdentifier stdcall lib "crypt32" }
     pub fn CryptHashToBeSigned(hCryptProv ∈ HCRYPTPROV_LEGACY, dwCertEncodingType ∈ minwindef.DWORD, pbEncoded ∈ Array(0..255), pbComputedHash ∈ Array(0..255) inout, pcbComputedHash ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where len(pbEncoded) <= 2^32-1 && pcbComputedHash <= len(pbComputedHash) ensure pbEncoded' == pbEncoded { host expr call CryptHashToBeSigned(hCryptProv, dwCertEncodingType, pbEncoded, len(pbEncoded), pbComputedHash, &pcbComputedHash) stdcall lib "crypt32" }
     pub fn CryptHashCertificate(hCryptProv ∈ HCRYPTPROV_LEGACY, Algid ∈ ALG_ID, dwFlags ∈ minwindef.DWORD, pbEncoded ∈ Array(0..255), pbComputedHash ∈ Array(0..255) inout, pcbComputedHash ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where len(pbEncoded) <= 2^32-1 && pcbComputedHash <= len(pbComputedHash) ensure pbEncoded' == pbEncoded { host expr call CryptHashCertificate(hCryptProv, Algid, dwFlags, pbEncoded, len(pbEncoded), pbComputedHash, &pcbComputedHash) stdcall lib "crypt32" }
     pub fn CertOIDToAlgId(pszObjId ∈ String) (r ∈ minwindef.DWORD) where nulfree(pszObjId) { host expr call CertOIDToAlgId stdcall lib "crypt32" }
@@ -147,7 +181,10 @@ module windows/wincrypt {
     pub fn CryptExportPublicKeyInfoEx_null(hCryptProvOrNCryptKey ∈ HCRYPTPROV_OR_NCRYPT_KEY_HANDLE, dwKeySpec ∈ minwindef.DWORD, dwCertEncodingType ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD, pvAuxInfo ∈ Option(ptr), pInfo ∈ Array(0..255) inout, pcbInfo ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where pcbInfo <= len(pInfo) { host expr call CryptExportPublicKeyInfoEx(hCryptProvOrNCryptKey, dwKeySpec, dwCertEncodingType, NULL, dwFlags, pvAuxInfo, pInfo, &pcbInfo) stdcall lib "crypt32" }
     pub fn CryptExportPublicKeyInfoFromBCryptKeyHandle(hBCryptKey ∈ bcrypt.BCRYPT_KEY_HANDLE, dwCertEncodingType ∈ minwindef.DWORD, pszPublicKeyObjId ∈ String, dwFlags ∈ minwindef.DWORD, pvAuxInfo ∈ Option(ptr), pInfo ∈ Array(0..255) inout, pcbInfo ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where nulfree(pszPublicKeyObjId) && pcbInfo <= len(pInfo) { host expr call CryptExportPublicKeyInfoFromBCryptKeyHandle(hBCryptKey, dwCertEncodingType, pszPublicKeyObjId, dwFlags, pvAuxInfo, pInfo, &pcbInfo) stdcall lib "crypt32" }
     pub fn CryptExportPublicKeyInfoFromBCryptKeyHandle_null(hBCryptKey ∈ bcrypt.BCRYPT_KEY_HANDLE, dwCertEncodingType ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD, pvAuxInfo ∈ Option(ptr), pInfo ∈ Array(0..255) inout, pcbInfo ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where pcbInfo <= len(pInfo) { host expr call CryptExportPublicKeyInfoFromBCryptKeyHandle(hBCryptKey, dwCertEncodingType, NULL, dwFlags, pvAuxInfo, pInfo, &pcbInfo) stdcall lib "crypt32" }
+    pub fn CryptAcquireCertificatePrivateKey(pCert ∈ PCCERT_CONTEXT, dwFlags ∈ minwindef.DWORD, pvParameters ∈ Option(ptr)) (phCryptProvOrNCryptKey ∈ HCRYPTPROV_OR_NCRYPT_KEY_HANDLE, pdwKeySpec ∈ minwindef.DWORD, pfCallerFreeProvOrNCryptKey ∈ minwindef.BOOL, r ∈ minwindef.BOOL) { host expr call CryptAcquireCertificatePrivateKey(pCert, dwFlags, pvParameters, &phCryptProvOrNCryptKey, &pdwKeySpec, &pfCallerFreeProvOrNCryptKey) stdcall lib "crypt32" }
+    pub fn CryptFindCertificateKeyProvInfo(pCert ∈ PCCERT_CONTEXT, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call CryptFindCertificateKeyProvInfo(pCert, dwFlags, NULL) stdcall lib "crypt32" }
     pub fn CryptExportPKCS8(hCryptProv ∈ HCRYPTPROV, dwKeySpec ∈ minwindef.DWORD, pszPrivateKeyObjId ∈ String, dwFlags ∈ minwindef.DWORD, pvAuxInfo ∈ Option(ptr), pbPrivateKeyBlob ∈ Array(0..255) inout, pcbPrivateKeyBlob ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where nulfree(pszPrivateKeyObjId) && pcbPrivateKeyBlob <= len(pbPrivateKeyBlob) { host expr call CryptExportPKCS8(hCryptProv, dwKeySpec, pszPrivateKeyObjId, dwFlags, pvAuxInfo, pbPrivateKeyBlob, &pcbPrivateKeyBlob) stdcall lib "crypt32" }
+    pub fn CertGetNameStringA(pCertContext ∈ PCCERT_CONTEXT, dwType ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD, pvTypePara ∈ Option(ptr), pszNameString ∈ Array(0..255) inout) (r ∈ minwindef.DWORD) where len(pszNameString) <= 2^32-1 { host expr call CertGetNameStringA(pCertContext, dwType, dwFlags, pvTypePara, pszNameString, len(pszNameString)) stdcall lib "crypt32" }
     pub fn CryptGetMessageSignerCount(dwMsgEncodingType ∈ minwindef.DWORD, pbSignedBlob ∈ Array(0..255)) (r ∈ winnt.LONG) where len(pbSignedBlob) <= 2^32-1 ensure pbSignedBlob' == pbSignedBlob { host expr call CryptGetMessageSignerCount(dwMsgEncodingType, pbSignedBlob, len(pbSignedBlob)) stdcall lib "crypt32" }
     pub fn CryptGetMessageCertificates(dwMsgAndCertEncodingType ∈ minwindef.DWORD, hCryptProv ∈ HCRYPTPROV_LEGACY, dwFlags ∈ minwindef.DWORD, pbSignedBlob ∈ Array(0..255)) (r ∈ Option(HCERTSTORE)) where len(pbSignedBlob) <= 2^32-1 ensure pbSignedBlob' == pbSignedBlob { host expr call CryptGetMessageCertificates(dwMsgAndCertEncodingType, hCryptProv, dwFlags, pbSignedBlob, len(pbSignedBlob)) stdcall lib "crypt32" niche NULL }
     pub fn CryptVerifyMessageSignatureWithKey(pVerifyPara ∈ CRYPT_KEY_VERIFY_MESSAGE_PARA, pPublicKeyInfo ∈ Option(ptr), pbSignedBlob ∈ Array(0..255), pbDecoded ∈ Array(0..255) inout, pcbDecoded ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where len(pbSignedBlob) <= 2^32-1 && pcbDecoded <= len(pbDecoded) ensure pbSignedBlob' == pbSignedBlob { host expr call CryptVerifyMessageSignatureWithKey(&pVerifyPara, pPublicKeyInfo, pbSignedBlob, len(pbSignedBlob), pbDecoded, &pcbDecoded) stdcall lib "crypt32" }
@@ -1851,13 +1888,13 @@ module windows/wincrypt {
 }
 // left out, CERT_CHAIN_CONTEXT: it holds an address, and a program has none to give: CertDuplicateCertificateChain, CertFreeCertificateChain, CertOpenServerOcspResponse, CertVerifyCertificateChainPolicy
 // left out, CERT_CHAIN_ENGINE_CONFIG: it holds an address, and a program has none to give: CertCreateCertificateChainEngine
-// left out, CERT_CONTEXT: it holds an address, and a program has none to give: CertAddCertificateContextToStore, CertAddCertificateLinkToStore, CertAddEnhancedKeyUsageIdentifier, CertCreateCTLEntryFromCertificateContextProperties, CertDeleteCertificateFromStore, CertEnumCertificateContextProperties, CertFindCertificateInCRL, CertGetCertificateChain, CertGetCertificateContextProperty, CertGetEnhancedKeyUsage, CertGetIssuerCertificateFromStore, CertGetNameStringA, CertIsValidCRLForCertificate, CertRemoveEnhancedKeyUsageIdentifier, CertRetrieveLogoOrBiometricInfo, CertSerializeCertificateStoreElement, CertSetCertificateContextPropertiesFromCTLEntry, CertSetCertificateContextProperty, CertSetEnhancedKeyUsage, CertVerifySubjectCertificateContext, CryptAcquireCertificatePrivateKey, CryptFindCertificateKeyProvInfo
+// left out, CERT_CHAIN_PARA: it holds an address, and a program has none to give: CertGetCertificateChain
 // left out, CERT_INFO: it holds an address, and a program has none to give: CertCompareCertificate, CertGetIntendedKeyUsage, CertGetSubjectCertificateFromStore, CertVerifyCRLRevocation, CertVerifyTimeValidity, CertVerifyValidityNesting, CryptMsgVerifyCountersignatureEncoded
 // left out, CERT_NAME_INFO: it holds an address, and a program has none to give: CertFindRDNAttr
 // left out, CERT_PUBLIC_KEY_INFO: it holds an address, and a program has none to give: CertComparePublicKeyInfo, CertGetPublicKeyLength, CryptHashPublicKeyInfo, CryptImportPublicKeyInfo, CryptImportPublicKeyInfoEx, CryptImportPublicKeyInfoEx2, CryptVerifyCertificateSignature
 // left out, CERT_STRONG_SIGN_PARA: it holds a union no one member of which says it whole: CertIsStrongHashToSign
 // left out, CMSG_SIGNED_ENCODE_INFO: it holds an address, and a program has none to give: CryptMsgSignCTL
-// left out, CRL_CONTEXT: it holds an address, and a program has none to give: CertAddCRLContextToStore, CertAddCRLLinkToStore, CertDeleteCRLFromStore, CertEnumCRLContextProperties, CertGetCRLContextProperty, CertSerializeCRLStoreElement, CertSetCRLContextProperty
+// left out, CRL_CONTEXT: it holds an address, and a program has none to give: CertAddCRLContextToStore, CertAddCRLLinkToStore, CertDeleteCRLFromStore, CertEnumCRLContextProperties, CertFindCertificateInCRL, CertGetCRLContextProperty, CertIsValidCRLForCertificate, CertSerializeCRLStoreElement, CertSetCRLContextProperty
 // left out, CRL_INFO: it holds an address, and a program has none to give: CertVerifyCRLTimeValidity
 // left out, CRYPT_ALGORITHM_IDENTIFIER: it holds an address, and a program has none to give: CryptSignCertificate
 // left out, CRYPT_DECRYPT_MESSAGE_PARA: it holds an address, and a program has none to give: CryptDecryptAndVerifyMessageSignature, CryptDecryptMessage
@@ -1870,18 +1907,19 @@ module windows/wincrypt {
 // left out, CRYPT_SIGN_MESSAGE_PARA: it holds an address, and a program has none to give: CryptSignAndEncryptMessage, CryptSignMessage
 // left out, CRYPT_VERIFY_MESSAGE_PARA: it holds an address, and a program has none to give: CryptVerifyDetachedMessageSignature, CryptVerifyMessageSignature
 // left out, CTL_CONTEXT: it holds an address, and a program has none to give: CertAddCTLContextToStore, CertAddCTLLinkToStore, CertDeleteCTLFromStore, CertEnumCTLContextProperties, CertEnumSubjectInSortedCTL, CertGetCTLContextProperty, CertSerializeCTLStoreElement, CertSetCTLContextProperty
+// left out, CTL_ENTRY: it holds an address, and a program has none to give: CertSetCertificateContextPropertiesFromCTLEntry
 // left out, CTL_INFO: it holds an address, and a program has none to give: CryptMsgEncodeAndSignCTL
 // left out, UTF-16 text: CertIsWeakHash, CryptFindLocalizedName, CryptHashCertificate2, CryptRegisterDefaultOIDFunction, CryptRetrieveTimeStamp, CryptUnregisterDefaultOIDFunction
 // left out, a pointer to what the header does not say: CertEnumPhysicalStore, CertFindSubjectInCTL, CertRegisterPhysicalStore, CertRegisterSystemStore, CertSaveStore, CertUnregisterPhysicalStore, CertUnregisterSystemStore, CertVerifyCTLUsage, CryptEncodeObject, CryptEncodeObjectEx, CryptFindOIDInfo, CryptGetObjectUrl, CryptMsgCalculateEncodedLength, CryptMsgOpenToEncode, CryptMsgVerifyCountersignatureEncodedEx, CryptQueryObject, CryptSignAndEncodeCertificate, CryptVerifyCertificateSignatureEx
-// left out, a pointer whose direction the header does not say: CertAddEncodedCRLToStore, CertAddEncodedCTLToStore, CertAddEncodedCertificateToStore, CertAddSerializedElementToStore, CertStrToNameA, CryptDecodeMessage, CryptFormatObject, CryptGetAsyncParam, CryptGetDefaultOIDFunctionAddress, CryptGetOIDFunctionAddress, CryptRetrieveObjectByUrlA, CryptVerifyTimeStampSignature
+// left out, a pointer whose direction the header does not say: CertAddCertificateContextToStore, CertAddCertificateLinkToStore, CertAddEncodedCRLToStore, CertAddEncodedCTLToStore, CertAddEncodedCertificateToStore, CertAddSerializedElementToStore, CertRetrieveLogoOrBiometricInfo, CertStrToNameA, CryptDecodeMessage, CryptFormatObject, CryptGetAsyncParam, CryptGetDefaultOIDFunctionAddress, CryptGetOIDFunctionAddress, CryptRetrieveObjectByUrlA, CryptVerifyTimeStampSignature
 // left out, a table of CERT_EXTENSION, and a C table here is of bytes: CertFindExtension
 // left out, a table of CERT_SELECT_CRITERIA, and a C table here is of bytes: CertSelectCertificateChains
 // left out, a table of CMSG_SIGNER_ENCODE_INFO, and a C table here is of bytes: CryptMsgCountersign, CryptMsgCountersignEncoded
-// left out, a table of CRYPT_ATTRIBUTE, and a C table here is of bytes: CertFindAttribute
+// left out, a table of CRYPT_ATTRIBUTE, and a C table here is of bytes: CertCreateCTLEntryFromCertificateContextProperties, CertFindAttribute
 // left out, a table of CRYPT_OID_FUNC_ENTRY, and a C table here is of bytes: CryptInstallOIDFunctionAddress
-// left out, a table of addresses: CertGetValidUsages, CertVerifyRevocation
-// left out, a table of handles: CryptMsgGetAndVerifySigner
+// left out, a table of addresses: CertVerifyRevocation
+// left out, a table of handles: CertGetValidUsages, CryptMsgGetAndVerifySigner
 // left out, an address answered through a pointer: CertFreeCertificateChainList
-// left out, it answers an address: CertAlgIdToOID, CertCreateCRLContext, CertCreateCTLContext, CertCreateCertificateContext, CertCreateContext, CertDuplicateCRLContext, CertDuplicateCTLContext, CertDuplicateCertificateContext, CertEnumCRLsInStore, CertEnumCTLsInStore, CertEnumCertificatesInStore, CertFindCRLInStore, CertFindCTLInStore, CertFindCertificateInStore, CertFindChainInStore, CertGetCRLFromStore, CertGetServerOcspResponseContext, CryptMemAlloc, CryptMemRealloc
+// left out, it answers an address: CertAlgIdToOID, CertCreateCRLContext, CertCreateCTLContext, CertCreateContext, CertDuplicateCRLContext, CertDuplicateCTLContext, CertEnumCRLsInStore, CertEnumCTLsInStore, CertFindCRLInStore, CertFindCTLInStore, CertFindChainInStore, CertGetCRLFromStore, CertGetServerOcspResponseContext, CryptMemAlloc, CryptMemRealloc
 // left out, it is given a function, and SAL does not say until when the host calls it: CertEnumSystemStore, CertEnumSystemStoreLocation, CryptEnumKeyIdentifierProperties, CryptEnumOIDFunction, CryptEnumOIDInfo, CryptInstallCancelRetrieval, CryptSetAsyncParam
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): CertAddEncodedCertificateToSystemStoreW, CertGetNameStringW, CertNameToStrW, CertOpenSystemStoreW, CertRDNValueToStrW, CertStrToNameW, CryptAcquireContextW, CryptBinaryToStringW, CryptEnumProviderTypesW, CryptEnumProvidersW, CryptGetDefaultProviderW, CryptRetrieveObjectByUrlW, CryptSetProviderExW, CryptSetProviderW, CryptSignHashW, CryptStringToBinaryW, CryptVerifySignatureW

@@ -830,7 +830,28 @@ func loadResolved(forms []Form, resolve Resolver, th TargetTheory) (*Program, []
 			// A definition that is no entry point is reduced away, and a sum
 			// with it, as any value is: its parameter's set is a membership claim
 			// at each call (ADR 0154), and a sum needs no representation there.
+			// NOR IS A TABLE OF ONE, as a parameter or a result: to a caller of another language it is a table for the tags and one for each slot (the book's finding 363).
+			ofOne := func(ty string) bool {
+				el := ArrayElem(ty)
+				if el == "" || !m.Exports[n] || PlantVariantTableCrosses {
+					return false
+				}
+				if _, _, applied := Applied(el); applied {
+					return true
+				}
+				inst, err := m.instance(q, el, byPath)
+				return err == nil && inst != nil
+			}
+			for _, r := range append(slices.Clone(sig.Results), sig.Result) {
+				if ofOne(r) {
+					return nil, nil, nil, fmt.Errorf("%s answers %s, a table of a variant, and is an entry point: such a table crosses none yet. Inside the program a definition may answer one", ShowName(q), ShowSet(r))
+				}
+			}
 			for _, pm := range sig.Params {
+				if ofOne(pm.Type) {
+					return nil, nil, nil, fmt.Errorf("%s's parameter %s ∈ %s is a table of a variant, and %s is an entry point: such a table crosses none yet. Inside the program a definition may take one",
+						ShowName(q), ShowName(pm.Name), ShowSet(pm.Type), ShowName(q))
+				}
 				// a program's own variant, `set Light = 'red ∪ 'green`, is one as Option(T) is: the evaluator's unknown of it,
 				// its tag and slots, made it a pair of integers no caller was given (the book's finding 307). PlantOwnSumParam
 				// reads only an applied set as a variant, as before.

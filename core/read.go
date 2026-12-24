@@ -1488,6 +1488,12 @@ func TypeName(t *Term) string {
 	return ""
 }
 
+// PlantVariantTableCrosses lets a table of a variant be an entry point's, whose caller has none (TestATableOfAVariantIsASet).
+var PlantVariantTableCrosses bool
+
+// PlantVariantTableNoSet reads no set in a table of a variant that carries something, as before (TestATableOfAVariantIsASet).
+var PlantVariantTableNoSet bool
+
 // TypeTerm is TypeName extended by `(F A₁ … Aₙ)` — A TYPE CONSTRUCTOR APPLIED TO
 // ITS ARGUMENTS (spec/data.md §5.5.1). A parameterised variant declaration is
 // F : Typeⁿ → Type, and an instance is identified APPLICATIVELY, by the
@@ -1519,6 +1525,12 @@ func TypeTerm(t *Term) string {
 				parts = append(parts, e)
 			}
 			return "prod(" + strings.Join(parts, ", ") + ")"
+		}
+	}
+	// A TABLE OF A VARIANT THAT CARRIES SOMETHING, or of an Option: its entries are read here too (the book's finding 363).
+	if t != nil && t.Kind == KApp && len(t.Kids) == 2 && t.Kids[0].Kind == KName && (t.Kids[0].Name == "array" || t.Kids[0].Name == "buffer") && !PlantVariantTableNoSet {
+		if el := TypeTerm(t.Kids[1]); el != "" && !IsBuffer(el) && !prodHoldsBuffer(el) {
+			return t.Kids[0].Name + " " + el
 		}
 	}
 	if t == nil || t.Kind != KApp || len(t.Kids) < 2 || t.Kids[0].Kind != KName || typeFormers[t.Kids[0].Name] {
@@ -2081,14 +2093,6 @@ func notAType(name string, ty *Term) error {
 				what = "a notation's answer"
 			}
 			return fmt.Errorf("%s: %s is no end of a range, which is a number where the program is read, a numeral or a constant that is one: %s", ShowName(name), what, say)
-		}
-	}
-	if ty.Kind == KApp && len(ty.Kids) == 2 && ty.Kids[0].Kind == KName && ty.Kids[0].Name == "array" && ty.Kids[1].Kind == KApp {
-		// a table of a variant is a column of tags and one of each payload, which a value is and a parameter's set does not say yet (the book's finding 363)
-		if el := ty.Kids[1]; el.Kids[0].Kind == KName && (el.Kids[0].Name == "option" || strings.HasSuffix(el.Kids[0].Name, "#sets")) {
-			of := map[bool]string{true: "Option", false: ShowName(strings.TrimSuffix(el.Kids[0].Name, "#sets"))}[el.Kids[0].Name == "option"]
-			return fmt.Errorf("%s: a table of %s is no set of a parameter or an answer yet, since %s carries a value by its tag. Give a table of the tags and one of the values, or write the "+
-				"table where it is read", ShowName(name), of, of)
 		}
 	}
 	return fmt.Errorf("%s: %s is not a type", ShowName(name), shown)

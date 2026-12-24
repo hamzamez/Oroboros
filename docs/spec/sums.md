@@ -68,6 +68,9 @@ of a `case` that takes it apart. A constructor alone owes nothing: `'call(9)` is
 it is said to be in `I`. A message names the set `I`. A `pub` variant, and one with parameters of its own, write the parameter form,
 `set R(T) = 'call(T) ∪ …` and `R(0..5)` where it is claimed.
 
+**A table of a variant is a set like any other table's**, `t ∈ Array(I)`, a definition's parameter, its answer or its `inout`: a column of tags and one of each slot,
+each entry's payload in its tag's set. At an entry point it is refused, the caller being of another language, which would need a table for each column.
+
 **Two roles** may follow the tags ([errors.md](errors.md) §2, ADR 0040). `success 'c` names the constructor that is the value of the
 exception monad A + E: `try` continues on it and returns every other unchanged. `relevant` denies weakening: one of the variant's values
 must be used on every path, and `ignore(e)` is the discard made on purpose.

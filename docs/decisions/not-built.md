@@ -412,7 +412,7 @@ Each is named in its result document. Brought from CLAUDE.md as it stood on 2026
 
 Researched, and built when a program needs it. Brought from CLAUDE.md as it stood on 2026-12-13; what §7 repeats is struck here.
 
-- **a table of a variant that carries something, as a parameter's set or an answer's** ([stepends](../../gauntlet/results/stepends-2026-12-24.md), the book's finding 363): `steps ∈ Array(Step)`. Written where it is read it is a column of tags and one of each payload; at a definition's header its set is not read.
+- **a table of a variant at an entry point** ([varianttable](../../gauntlet/results/varianttable-2026-12-24.md)): inside a program it is a parameter's set, an answer's and an `inout`'s; to a caller of another language it is a table for the tags and one for each slot, which no program has asked for.
 - **Go's `go.min`, `go.max`, `go.print` and `go.println` of a table** ([jslist](../../gauntlet/results/jslist-2026-12-24.md)): a list written at the call is taken, a table made before it is not, Go having no `min(t...)`.
 - **what a definition of tables promises, where a claim applies it** (~~of a table bound first, `t = g(n); assert t[0] == 3`~~ **built**, asked of the compiler 2026-12-23) ([defpromise](../../gauntlet/results/defpromise-2026-12-22.md)): of integers it is known; of a table, `f(t)[0]` in a claim is unfolded and f's `ensure` is not taken along. Trigger: a program that needs it.
 - **a cell of a narrower integer, lent to a host** ([golib-net](../../gauntlet/results/golib-net-2026-12-22.md)): `a ∈ -2^31..2^31-1 inout` for Go's `*int32` is a

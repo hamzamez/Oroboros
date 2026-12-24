@@ -5,7 +5,6 @@
 // loop, and what they answer is bounded by asking (neither page gives the bound). SOCKET_ERROR is -1, and WSAGetLastError says why, unless another call came between.
 // A SOCKET is a number and not a kind: INVALID_SOCKET is all ones, 2^64-1 on x86_64 and 2^32-1 on i686, which no one constant is; given to connect, bind or recv it fails there.
 // Not here: WSAPoll and select (a table of records, and one of handles), WSASend and WSARecv (an address in a WSABUF), and whatever is told later by a routine.
-// WSAAsyncGetHostByName and the others of its name write their table when a message comes, after they answered: they are not to be used with a table, which is lent for the call.
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/winsock2 {
     use windows/basetsd
@@ -68,11 +67,6 @@ module windows/winsock2 {
     pub fn WSAIsBlocking() (r ∈ minwindef.BOOL) { host expr call WSAIsBlocking stdcall lib "ws2_32" }
     pub fn WSAUnhookBlockingHook() (r ∈ minwindef.INT) { host expr call WSAUnhookBlockingHook stdcall lib "ws2_32" }
     pub fn WSACancelBlockingCall() (r ∈ minwindef.INT) { host expr call WSACancelBlockingCall stdcall lib "ws2_32" }
-    pub fn WSAAsyncGetServByName(hWnd ∈ windef.HWND, wMsg ∈ u_int, name ∈ String, proto ∈ String, buf ∈ Array(0..255) inout) (r ∈ Option(winnt.HANDLE)) where nulfree(name) && nulfree(proto) && len(buf) <= 2^31-1 { host expr call WSAAsyncGetServByName(hWnd, wMsg, name, proto, buf, len(buf)) stdcall lib "ws2_32" niche NULL }
-    pub fn WSAAsyncGetProtoByName(hWnd ∈ windef.HWND, wMsg ∈ u_int, name ∈ String, buf ∈ Array(0..255) inout) (r ∈ Option(winnt.HANDLE)) where nulfree(name) && len(buf) <= 2^31-1 { host expr call WSAAsyncGetProtoByName(hWnd, wMsg, name, buf, len(buf)) stdcall lib "ws2_32" niche NULL }
-    pub fn WSAAsyncGetProtoByNumber(hWnd ∈ windef.HWND, wMsg ∈ u_int, number ∈ minwindef.INT, buf ∈ Array(0..255) inout) (r ∈ Option(winnt.HANDLE)) where len(buf) <= 2^31-1 { host expr call WSAAsyncGetProtoByNumber(hWnd, wMsg, number, buf, len(buf)) stdcall lib "ws2_32" niche NULL }
-    pub fn WSAAsyncGetHostByName(hWnd ∈ windef.HWND, wMsg ∈ u_int, name ∈ String, buf ∈ Array(0..255) inout) (r ∈ Option(winnt.HANDLE)) where nulfree(name) && len(buf) <= 2^31-1 { host expr call WSAAsyncGetHostByName(hWnd, wMsg, name, buf, len(buf)) stdcall lib "ws2_32" niche NULL }
-    pub fn WSAAsyncGetHostByAddr(hWnd ∈ windef.HWND, wMsg ∈ u_int, addr ∈ Array(0..255), type ∈ minwindef.INT, buf ∈ Array(0..255) inout) (r ∈ Option(winnt.HANDLE)) where len(addr) <= 2^31-1 && len(buf) <= 2^31-1 ensure addr' == addr { host expr call WSAAsyncGetHostByAddr(hWnd, wMsg, addr, len(addr), type, buf, len(buf)) stdcall lib "ws2_32" niche NULL }
     pub fn WSACancelAsyncRequest(hAsyncTaskHandle ∈ winnt.HANDLE) (r ∈ minwindef.INT) { host expr call WSACancelAsyncRequest stdcall lib "ws2_32" }
     pub fn WSAAsyncSelect(s ∈ SOCKET, hWnd ∈ windef.HWND, wMsg ∈ u_int, lEvent ∈ winnt.LONG) (r ∈ minwindef.INT) { host expr call WSAAsyncSelect stdcall lib "ws2_32" }
     pub fn WSAAccept(s ∈ SOCKET, addr ∈ Array(0..255) inout, addrlen ∈ minwindef.INT inout, lpfnCondition ∈ Option(ptr), dwCallbackData ∈ basetsd.DWORD_PTR) (r ∈ SOCKET) where addrlen >= 0 && addrlen <= len(addr) { host expr call WSAAccept(s, addr, &addrlen, lpfnCondition, dwCallbackData) stdcall lib "ws2_32" }
@@ -363,4 +357,5 @@ module windows/winsock2 {
 // left out, it is given a function, and SAL does not say until when the host calls it: WSASetBlockingHook
 // left out, it is in several DLLs, mswsock.dll and ws2_32.dll: ProcessSocketNotifications
 // left out, lpOverlapped: its OVERLAPPED is the host's until later, and SAL does not say until when: WSAGetOverlappedResult
+// left out, memory the host writes after the call has answered: WSAAsyncGetHostByAddr, WSAAsyncGetHostByName, WSAAsyncGetProtoByName, WSAAsyncGetProtoByNumber, WSAAsyncGetServByName
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): WSAAddressToStringW, WSAConnectByNameW, WSADuplicateSocketW, WSAEnumNameSpaceProvidersExW, WSAEnumNameSpaceProvidersW, WSAEnumProtocolsW, WSAGetServiceClassInfoW, WSAGetServiceClassNameByClassIdW, WSAInstallServiceClassW, WSALookupServiceBeginW, WSALookupServiceNextW, WSASetServiceW, WSASocketW, WSAStringToAddressW

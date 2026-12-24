@@ -100,13 +100,14 @@ module windows/securitybaseapi {
     pub SIGNING_LEVEL_FILE_CACHE_FLAG_VALIDATE_ONLY = 4
     pub SIGNING_LEVEL_MICROSOFT = 8
 }
+// left out, ACL: it is the head of a longer one, which the host reads past it: AddAccessAllowedObjectAce, AddAccessDeniedObjectAce, AddAuditAccessAce, AddAuditAccessAceEx, AddAuditAccessObjectAce, AddMandatoryAce, AddResourceAttributeAce, AddScopedPolicyIDAce, FindFirstFreeAce, GetAce, GetAppContainerAce
 // left out, PRIVILEGE_SET: its last field, Privilege, is as long as the rest of it: PrivilegeCheck
 // left out, UTF-16 text: CveEventWrite, DeriveCapabilitySidsFromName
 // left out, a count written _Inexpressible_(GetSidLengthRequired(nSubAuthorityCount)): InitializeSid
-// left out, a pointer whose direction the header does not say: AllocateAndInitializeSid, CreatePrivateObjectSecurity, CreatePrivateObjectSecurityEx, CreatePrivateObjectSecurityWithMultipleInheritance, FindFirstFreeAce, GetAce, GetAppContainerAce
+// left out, a pointer whose direction the header does not say: AllocateAndInitializeSid, CreatePrivateObjectSecurity, CreatePrivateObjectSecurityEx, CreatePrivateObjectSecurityWithMultipleInheritance
 // left out, a table of SID_AND_ATTRIBUTES, and a C table here is of bytes: CreateRestrictedToken
 // left out, a table of handles: SetCachedSigningLevel
 // left out, an address answered through a pointer: DestroyPrivateObjectSecurity
 // left out, an address, PSECURITY_DESCRIPTOR: AccessCheck, AccessCheckByType, AccessCheckByTypeResultList, ConvertToAutoInheritPrivateObjectSecurity, GetPrivateObjectSecurity, GetSecurityDescriptorControl, GetSecurityDescriptorDacl, GetSecurityDescriptorGroup, GetSecurityDescriptorLength, GetSecurityDescriptorOwner, GetSecurityDescriptorRMControl, GetSecurityDescriptorSacl, InitializeSecurityDescriptor, IsValidSecurityDescriptor, MakeAbsoluteSD, MakeSelfRelativeSD, SetKernelObjectSecurity, SetPrivateObjectSecurity, SetPrivateObjectSecurityEx, SetSecurityDescriptorControl, SetSecurityDescriptorDacl, SetSecurityDescriptorGroup, SetSecurityDescriptorOwner, SetSecurityDescriptorRMControl, SetSecurityDescriptorSacl
-// left out, an address, PSID: AddAccessAllowedObjectAce, AddAccessDeniedObjectAce, AddAuditAccessAce, AddAuditAccessAceEx, AddAuditAccessObjectAce, AddMandatoryAce, AddResourceAttributeAce, AddScopedPolicyIDAce, CheckTokenCapability, CheckTokenMembershipEx, EqualDomainSid, EqualPrefixSid, FreeSid, GetSidIdentifierAuthority, GetSidSubAuthority, GetSidSubAuthorityCount, GetWindowsAccountDomainSid
+// left out, an address, PSID: CheckTokenCapability, CheckTokenMembershipEx, EqualDomainSid, EqualPrefixSid, FreeSid, GetSidIdentifierAuthority, GetSidSubAuthority, GetSidSubAuthorityCount, GetWindowsAccountDomainSid
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): AccessCheckAndAuditAlarmW, AccessCheckByTypeAndAuditAlarmW, AccessCheckByTypeResultListAndAuditAlarmByHandleW, AccessCheckByTypeResultListAndAuditAlarmW, GetFileSecurityW, ObjectCloseAuditAlarmW, ObjectDeleteAuditAlarmW, ObjectOpenAuditAlarmW, ObjectPrivilegeAuditAlarmW, PrivilegedServiceAuditAlarmW, SetFileSecurityW

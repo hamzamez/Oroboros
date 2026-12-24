@@ -34,6 +34,12 @@ wincrypt.CryptFormatObject	sal	pbFormat _Out_writes_bytes_to_opt_(*pcbFormat, *p
 wininet.HttpAddRequestHeadersA	sal	lpszHeaders _In_reads_(dwHeadersLength)	its page: dwHeadersLength is how many characters the headers are
 wininet.InternetCanonicalizeUrlA	back		the whole of the URL is in the buffer when it answers, and no handle is given or made that could keep its text
 wininet.InternetCombineUrlA	back		the whole of the URL is in the buffer when it answers, and no handle is given or made that could keep the two texts
+winnt.ACL	head		its page: the entries of the list follow the ACL in memory, and AclSize counts them
+winsock2.WSAAsyncGetHostByAddr	later	buf	its page: it answers at once, and the buffer is written when the answer comes, before the message wMsg is posted
+winsock2.WSAAsyncGetHostByName	later	buf	its page: it answers at once, and the buffer is written when the answer comes, before the message wMsg is posted
+winsock2.WSAAsyncGetProtoByName	later	buf	its page: it answers at once, and the buffer is written when the answer comes, before the message wMsg is posted
+winsock2.WSAAsyncGetProtoByNumber	later	buf	its page: it answers at once, and the buffer is written when the answer comes, before the message wMsg is posted
+winsock2.WSAAsyncGetServByName	later	buf	its page: it answers at once, and the buffer is written when the answer comes, before the message wMsg is posted
 winsock2.WSAPoll	sal	fdArray _Inout_updates_(fds)	its page: fds is how many entries the array has; the header says one, and the host would read and write past it
 winsock2.WSAStartup	sal	lpWSAData _Out_writes_bytes_(408)	its page: it receives a WSADATA, which is 408 bytes on x86_64 and 400 on i686 (winsock2.h)
 winsock2.ioctlsocket	sal	argp _Inout_	its page: the command's argument, in and out

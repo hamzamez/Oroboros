@@ -365,6 +365,9 @@ func (d *decl) pointee(i int, c class) string {
 		if _, kept := d.m.claim(c.Mod+"."+c.Name, "kept"); kept {
 			out("%s: its %s is the host's until later, and SAL does not say until when", d.names[i], c.Name)
 		}
+		if _, head := d.m.claim(c.Mod+"."+c.Name, "head"); head {
+			out("%s: it is the head of a longer one, which the host reads past it", c.Name)
+		}
 		r := d.m.record(c)
 		if r.why != "" {
 			out("%s: %s", c.Name, r.why)
@@ -466,6 +469,9 @@ func (d *decl) parameter(i int) {
 		d.arg("NULL")
 		d.plain = false
 		return
+	}
+	if slices.Contains(m.claimsOf(d.mod+"."+d.row.Name, "later"), d.fn.Params[i].Name) {
+		out("memory the host writes after the call has answered")
 	}
 	null := func() {
 		d.add(n, "Option(ptr)")

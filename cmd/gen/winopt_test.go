@@ -1,0 +1,78 @@
+package gen
+
+import (
+	"strings"
+	"testing"
+
+	"github.com/hamzamez/oroboros/emit"
+	"github.com/hamzamez/oroboros/eval"
+	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/planted"
+)
+
+const wellKnown = `use windows/securitybaseapi as sb
+
+export fn main() (Int) {
+    var b := array { 0 : i ∈ 0..LAST }
+    var n := 68
+    sb.CreateWellKnownSid(1, 'none, b, n)
+}
+`
+
+const encrypt = `use windows/bcrypt as bc
+
+export fn f(h ∈ bc.BCRYPT_KEY_HANDLE) (Int) {
+    var b := array { 0 : i ∈ 0..63 }
+    var v := array { 0 : i ∈ 0..15 }
+    var o := array { 0 : i ∈ 0..63 }
+    (n, r) = bc.BCryptEncrypt(h, b[0:LAST], 'none, v, o, 1)
+    ignore(r)
+    n % 100
+}
+`
+
+// A HOST'S CALL WITH AN OPTIONAL ARGUMENT IS A CALL AS ANY (windows-net-2026-12-24): behind the wrapper that reads its `'none` as NULL, what its `where` says of a cell is of what the cell holds, and a
+// part of a table given beside it moves the optional one's place. The two were refused, each beside a right program.
+func TestAnOptionalArgumentBesideACell(t *testing.T) {
+	planted.Beside(t)
+	ask := func(what, src, want string) {
+		t.Helper()
+		if _, err := surfaceGen(t, "windows", map[string]string{"p.oro": src}); want == "" && err != nil || want != "" && (err == nil || !strings.Contains(err.Error(), want)) {
+			t.Errorf("%s: want %q, got %v", what, want, err)
+		}
+	}
+	at := func(src, last string) string { return strings.ReplaceAll(src, "LAST", last) }
+	ask("68 bytes, and 68 said", at(wellKnown, "67"), "")
+	ask("67 bytes, and 68 said", at(wellKnown, "66"), "68 <= len(pSid), which does not hold")
+	ask("a part of a table beside a 'none", at(encrypt, "16"), "")
+	ask("a part past its end", at(encrypt, "65"), "65 <= len(b) is false")
+	if !planted.Due(t) {
+		return
+	}
+	eval.PlantReferenceOwed = true
+	ask("of the reference", at(wellKnown, "67"), "which does not follow here")
+	eval.PlantReferenceOwed = false
+	emit.PlantSegmentOptionLost = true
+	ask("the place not moved", at(encrypt, "16"), "an integer literal is read as a table")
+	emit.PlantSegmentOptionLost = false
+}
+
+// A GUARD BUILT OF AN OUTLINED TEST'S ANSWER implies less in the text than it did (W6): the names it justified go, by the verifier's own rule, where only a guard that was the answer itself was looked at.
+func TestAGuardOfAnOutlinedTest(t *testing.T) {
+	planted.Beside(t)
+	const src = `fn whole(a ∈ Array(0..255)) { len(a) >= 8 && a[2] <= len(a) }
+
+export fn f(n ∈ 0..75, a ∈ Array(0..255)) (r ∈ 0..1) { if n == 0 || !whole(a) { 0 } else { 1 } }
+`
+	if _, err := surfaceGen(t, "windows", map[string]string{"p.oro": src}); err != nil {
+		t.Error(err)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantPiOfPartKept = true
+	defer func() { ir.PlantPiOfPartKept = false }()
+	if _, err := surfaceGen(t, "windows", map[string]string{"p.oro": src}); err == nil || !strings.Contains(err.Error(), "W6") {
+		t.Errorf("planted, the name kept: %v", err)
+	}
+}

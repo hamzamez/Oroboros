@@ -42,6 +42,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -638,7 +639,9 @@ func canPass2(p param, sh shape, f fn, structs map[string]bool, alias map[string
 		if i := strings.Index(base, "("); i >= 0 {
 			base = base[:i]
 		}
-		if n := salArg(p.sal); segmentSAL(strings.TrimSpace(base)) && n != "" {
+		if n := salArg(p.sal); segmentSAL(strings.TrimSpace(base)) && n == "MAX_PATH" {
+			return true // its size a constant of the headers: a buffer of at least so many, `where len(b) >= 260`
+		} else if segmentSAL(strings.TrimSpace(base)) && n != "" {
 			for _, q := range f.params {
 				if q.name == n {
 					return true
@@ -671,6 +674,10 @@ func canPass2(p param, sh shape, f fn, structs map[string]bool, alias map[string
 	switch base {
 	case "_Out_", "_Inout_", "_In_":
 		if pw || structOK {
+			return true
+		}
+	case "_Out_writes_bytes_": // one struct and its size beside it, `cb` where cb is its layout's
+		if n := salArg(p.sal); structOK && slices.ContainsFunc(f.params, func(q param) bool { return q.name == n }) {
 			return true
 		}
 	}

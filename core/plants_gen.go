@@ -2,7 +2,7 @@
 
 package core
 
-// 120 planted faults, registered so that a memo can key on the active ones.
+// 123 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	RegisterPlants("core", map[string]any{
 		"PlantAddressCarries":        &PlantAddressCarries,
@@ -40,6 +40,7 @@ func init() {
 		"PlantEffectInAProof":        &PlantEffectInAProof,
 		"PlantEnsureUnsaid":          &PlantEnsureUnsaid,
 		"PlantEntryBlocksAbsolute":   &PlantEntryBlocksAbsolute,
+		"PlantFarModuleTakes":        &PlantFarModuleTakes,
 		"PlantFirstSetUnread":        &PlantFirstSetUnread,
 		"PlantFoldImpure":            &PlantFoldImpure,
 		"PlantFragmentIsTarget":      &PlantFragmentIsTarget,
@@ -49,6 +50,7 @@ func init() {
 		"PlantIfArmUnchecked":        &PlantIfArmUnchecked,
 		"PlantImportsUnshared":       &PlantImportsUnshared,
 		"PlantIndexReadAfter":        &PlantIndexReadAfter,
+		"PlantInstanceNamed":         &PlantInstanceNamed,
 		"PlantLambdaClaimDropped":    &PlantLambdaClaimDropped,
 		"PlantLangSetUnbound":        &PlantLangSetUnbound,
 		"PlantLanguageBinder":        &PlantLanguageBinder,
@@ -96,6 +98,7 @@ func init() {
 		"PlantSetFnUnfolded":         &PlantSetFnUnfolded,
 		"PlantSetFnsUnimported":      &PlantSetFnsUnimported,
 		"PlantSetNamedEarly":         &PlantSetNamedEarly,
+		"PlantSetsNamedOnly":         &PlantSetsNamedOnly,
 		"PlantShorthandShownApplied": &PlantShorthandShownApplied,
 		"PlantSigAliasUnresolved":    &PlantSigAliasUnresolved,
 		"PlantSinglePieceDropped":    &PlantSinglePieceDropped,

@@ -34,6 +34,13 @@ func ShowName(n string) string {
 	if i := strings.Index(n, "#seg"); i > 0 && strings.Trim(n[i+4:], "0123456789-") == "" && !PlantVariantNamed {
 		n = n[:i]
 	}
+	// AN INSTANCE IS ITS FAMILY APPLIED (emit/instance.go), as the program wrote it: `go.send#[int 0 9]` is go.send(0..9). PlantInstanceNamed.
+	if f, as, ok := SplitInstance(n); ok && !PlantInstanceNamed {
+		for i, a := range as {
+			as[i] = ShowSet(a)
+		}
+		return ShowName(f) + "(" + strings.Join(as, ", ") + ")"
+	}
 	// A RAW CALL IS ITS DECLARATION'S HOST PRODUCT (emit/retract.go), named by
 	// the declaration a program wrote: `#raw:windows/libloaderapi:F` is
 	// windows/libloaderapi.F, RawName's dots back (a module path holds no `:`)
@@ -82,6 +89,32 @@ func ShowName(n string) string {
 		return tagJ(w)
 	}
 	return Spell(n)
+}
+
+// PlantInstanceNamed names an instance by the compiler's name for it (TestGosChannels).
+var PlantInstanceNamed bool
+
+// SplitInstance is the family and the sets an instance's name was made of, `f#[T₁,…,Tₙ]` (emit.InstanceName).
+func SplitInstance(n string) (string, []string, bool) {
+	i := strings.Index(n, "#[")
+	if i <= 0 || !strings.HasSuffix(n, "]") {
+		return "", nil, false
+	}
+	var args []string
+	depth, start, in := 0, 0, n[i+2:len(n)-1]
+	for j := 0; j < len(in); j++ { // a set's own arguments are its own: `sync.OnceValues#[go.Chan(int),prod(int, bool)]`
+		switch in[j] {
+		case '(':
+			depth++
+		case ')':
+			depth--
+		case ',':
+			if depth == 0 {
+				args, start = append(args, in[start:j]), j+1
+			}
+		}
+	}
+	return n[:i], append(args, in[start:]), true
 }
 
 // ShowNames renders each of a list of names.

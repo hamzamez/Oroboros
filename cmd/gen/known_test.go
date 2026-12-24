@@ -265,8 +265,8 @@ func TestAPayloadsSetIsTheVariantsParameter(t *testing.T) {
 	core.PlantShorthandShownApplied = true
 	_, err = genGo(t, sep)
 	core.PlantShorthandShownApplied = false
-	if err == nil || !strings.Contains(err.Error(), "#sets") {
-		t.Errorf("with the reader's instance shown, the message should name W#sets, so the witness can fail: %v", err)
+	if err == nil || !strings.Contains(err.Error(), "W(set {") {
+		t.Errorf("with the reader's instance shown, the message should name W(set {…}), so the witness can fail: %v", err)
 	}
 }
 

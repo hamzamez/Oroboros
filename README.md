@@ -135,7 +135,7 @@ list of functions:
 |---|---:|---:|
 | Go's standard library | 88.2% | 61.0% |
 | the JDK | 81.6% | 61.0% |
-| Win32 | 91.2% | 35.4%, and 30.4% callable *and* linkable; up to 46.2% as structs are declared ([hostpin](gauntlet/results/hostpin-2026-12-01.md)) |
+| Win32 | 91.2% | 42.8%, and 37.1% callable *and* linkable; up to 47.9% as structs are declared ([hostpin](gauntlet/results/hostpin-2026-12-01.md)) |
 
 "Declarable" is not "supported". A Go package is supported when every function a program needs is
 declared by hand, with its preconditions, and checked against the package's source: 9,289 of the
@@ -175,7 +175,7 @@ one may die and the others go on; and a program says nothing of threads, sizes o
 3. **What is not known, measured by hand** against Go, Erlang and [Tokio](gauntlet/results/conc-tokio-2026-12-23.md).
 4. **A specification, then the pass in the compiler**, once for every platform.
 5. **The supervisor**, a clock and a question that waits for its answer, in the library.
-6. **Go's own concurrency**, in Go's layer: `go f()`, channels, `select`.
+6. **Go's own concurrency**, in Go's layer: `go f()`, channels, `select`. Done, 2026-12-24.
 7. **A platform's own files read as the language's trees**, before items 3 to 6. A double is written as its shortest decimal on every
    platform, Windows too ([f64text](gauntlet/results/f64text-2026-12-23.md)).
 8. **The platforms' libraries whole**, beside the rest. Go's is at 9,289 of 9,433 names and the browser's is done; Windows' is being done.

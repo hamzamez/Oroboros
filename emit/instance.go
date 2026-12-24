@@ -35,13 +35,7 @@ func InstanceName(f string, args []string) string {
 }
 
 // splitInstance inverts InstanceName.
-func splitInstance(n string) (string, []string, bool) {
-	i := strings.Index(n, "#[")
-	if i <= 0 || !strings.HasSuffix(n, "]") {
-		return "", nil, false
-	}
-	return n[:i], strings.Split(n[i+2:len(n)-1], ","), true
-}
+func splitInstance(n string) (string, []string, bool) { return core.SplitInstance(n) }
 
 // IsSet reports whether n denotes a set that step 1 makes a static value: a
 // type the target declares (spec/typevalues.md §1).
@@ -103,7 +97,11 @@ func (tg *Target) Instantiate(f string, args []string) (string, error) {
 	ours := strings.HasPrefix(f, processTables) || strings.HasPrefix(f, "#raw:proc/vec:")
 	for i, sp := range p.Static {
 		a := args[i]
-		if !tg.IsSet(a) && !ours {
+		if core.OptionElem(a) != "" && !ours {
+			return "", fmt.Errorf("%s's static parameter %s is given %s, whose value is a tag and what is under it, no one value of the host's: give it a set the host has a type of",
+				core.ShowName(spelled(f)), sp.Name, core.ShowSet(a))
+		}
+		if u := tg.unboundSet(a, nil); u != "" && !ours {
 			return "", fmt.Errorf("%s's static parameter %s is given %s, which is not a set this target "+
 				"declares (spec/typevalues.md §1)", core.ShowName(spelled(f)), sp.Name, core.ShowSet(a))
 		}
@@ -119,7 +117,18 @@ func (tg *Target) Instantiate(f string, args []string) (string, error) {
 				return n
 			})
 		}
-		if bound != "" && !ours && !tg.Subsumes(a, bound) {
+		if bound == SharedSet {
+			if !tg.IsShared(a) {
+				return "", fmt.Errorf("%s applied to %s: its static parameter %s ⊆ Shared, what more than one goroutine may hold at once (ADR 0267), and nothing says it of %s",
+					core.ShowName(spelled(f)), core.ShowSet(a), sp.Name, core.ShowSet(a))
+			}
+			bound = ""
+		}
+		in := a
+		if _, _, ok := core.IntRangeBig(a); ok { // lo..hi ⊆ Int, or the set of what holds it, ⊆ B
+			in = tg.ValueType(a)
+		}
+		if bound != "" && !ours && !tg.Subsumes(in, bound) {
 			return "", fmt.Errorf("%s applied to %s: its static parameter %s ⊆ %s, and "+
 				"%s is not a subset of %s — the target declares no `axiom %s ⊆ %s` (spec/typevalues.md §5)",
 				core.ShowName(spelled(f)), core.ShowSet(a), sp.Name, core.ShowSet(bound), core.ShowSet(a),
@@ -159,7 +168,7 @@ func (tg *Target) Instantiate(f string, args []string) (string, error) {
 	for i, a := range args {
 		hole := fmt.Sprintf("%%t%d", i+1)
 		spelled := strings.Contains(q.Form, hole)
-		is := tg.ty(a)
+		is := tg.held(a)
 		if is == "" && ours { // LLVM's, the one layer whose template asks and that spells no table or map: each is an address
 			is = "ptr"
 		}

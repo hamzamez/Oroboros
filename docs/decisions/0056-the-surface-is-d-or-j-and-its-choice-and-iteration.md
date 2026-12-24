@@ -13,7 +13,7 @@ former, `array(n, f)` goes, and the set is `Array(V)`.
 
 > **Item 1 superseded by [ADR 0068](0068-j-is-the-surface.md)**: J is the surface.
 
-**State, 2026-11-23:** built with J, the surface (ADR 0068), built 2026-10-16 (jswitch-2026-10-16), with a case's patterns and guards since 2026-11-23 (ADR 0162), except loop-arm patterns; [not-built.md](not-built.md).
+**State, 2026-11-23:** built with J, the surface (ADR 0068), built 2026-10-16 (jswitch-2026-10-16), with a case's patterns and guards since 2026-11-23 (ADR 0162), and a loop's body a `case` by patterns since 2026-12-24, when a body needed no guard (`TestALoopsBodyIsACase`).
 
 ## Context
 

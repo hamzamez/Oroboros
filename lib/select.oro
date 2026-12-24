@@ -1,0 +1,37 @@
+// select: Go's own, over its channels (targets/go/builtin.oro). No other target has it, and a program of the language's processes needs none: its `receive` has an arm for each message.
+//
+//   case select.either(Int, time.Time)(numbers, time.After(1000000000)) {
+//       select.'left(n)  -> …    // 'some(k), or 'none where `numbers` is closed
+//       select.'right(_) -> …    // it took too long
+//   }
+//
+// IT IS EXTERNAL CHOICE (Hoare 1985). `either(a, b)` and `either(b, a)` are the same but for the names of the two sides, and where both can go on, which does is nobody's to say: a program that counts on one has a mistake that shows
+// one run in some. Choosing among three is not choosing twice between two, since the first choice takes what it chose; three have a goroutine each that sends to one channel.
+use go
+
+// What was received of two: 'none of one that is closed.
+pub set First(A, B) = 'left(Option(A)) ∪ 'right(Option(B))
+
+pub fn either(A, B) { fn(a, b) {
+    (second, x, y) = go.select2(A, B)(a, b)
+    if second { 'right(y) } else { 'left(x) }
+} }
+
+// v was sent, or something else was received while it could not be.
+pub set Sent(B) = 'sent ∪ 'instead(Option(B))
+
+pub fn send_or(A, B) { fn(c, v, b) {
+    (sent, y) = go.select_send(A, B)(c, v, b)
+    if sent { 'sent } else { 'instead(y) }
+} }
+
+// What can be received now, without waiting.
+pub set Now(A) = 'now(Option(A)) ∪ 'nothing
+
+pub fn poll(A) { fn(a) {
+    (now, x) = go.select_now(A)(a)
+    if now { 'now(x) } else { 'nothing }
+} }
+
+// v is sent if it can be now, and it says whether.
+pub fn offer(A) { fn(c, v) { go.select_offer(A)(c, v) } }

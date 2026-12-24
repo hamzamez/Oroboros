@@ -2307,6 +2307,17 @@ func (e *Env) scopeSet(t *Term, bound map[string]bool, where string) error {
 	return nil
 }
 
+// setFormer says a name is a function of sets: a target's own, or one of the language's that make a value a call may be of.
+func (e *Env) setFormer(n string) bool {
+	return !PlantSetsNamedOnly && e.Defs[n] == nil && !e.Prim[n] && (e.Formers[n] || SetFormer(n))
+}
+
+// SetFormer is one of the language's functions of sets, as J writes it.
+func SetFormer(n string) bool { return n == "Array" || n == "Option" || n == "Map" }
+
+// PlantSetsNamedOnly applies a declaration over sets to one with a name alone, as before (TestGosChannels).
+var PlantSetsNamedOnly bool
+
 // PlantOutTakesNoFormer refuses `out S`, S a constructor's set, as a call of what is not bound (TestAnOutCellOfAFormersSet).
 var PlantOutTakesNoFormer bool
 
@@ -2327,6 +2338,14 @@ func (e *Env) scope(t *Term, bound map[string]bool, where string) error {
 	}
 	if t.Kind == KApp && len(t.Kids) == 2 && t.Kids[0].Kind == KName && IsOut(t.Kids[0].Name) && !PlantOutTakesNoFormer {
 		return e.scopeSet(t.Kids[1], bound, where)
+	}
+	if t.Kind == KApp && t.Kids[0].Kind == KName && e.setFormer(t.Kids[0].Name) && !bound[t.Kids[0].Name] { // a set made of sets, where a declaration over sets is applied to one
+		for _, k := range t.Kids[1:] {
+			if err := e.scope(k, bound, where); err != nil {
+				return err
+			}
+		}
+		return nil
 	}
 	switch t.Kind {
 	case KInt, KDec, KStr, KBool, KBound:

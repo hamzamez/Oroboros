@@ -1,7 +1,7 @@
 # 0265 — A wait for a channel of the host's is a call that blocks
 
 Date: 2026-12-22
-Status: Accepted (hamza, 2026-12-22: "yes to both"), built ([waits](../../gauntlet/results/waits-2026-12-22.md)). Before [0081](0081-concurrency-is-typed-processes.md), and nothing of it.
+Status: Accepted (hamza, 2026-12-22: "yes to both"), built ([waits](../../gauntlet/results/waits-2026-12-22.md)). Before [0081](0081-concurrency-is-typed-processes.md), and nothing of it. **Items 1, 2 and 5 reversed by [0278](0278-gos-channels-are-values-in-gos-layer.md)**, 2026-12-24: the channel is a value and the wait its `go.receive`.
 
 ## Context
 

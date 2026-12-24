@@ -1058,6 +1058,11 @@ func (e *ev) evalAt(t Exp, en *env) Val {
 			}
 			return e.branch(e.eval(i.C, en), arm(i.A), arm(i.B))
 		}
+		if g, ok := t.F.(Glob); ok {
+			if s, ok := e.setMade(g.Name, t.Args, en); ok {
+				return s
+			}
+		}
 		if g, ok := t.F.(Glob); ok && g.Name == core.StartName && e.logic == nil {
 			return e.started(t, en)
 		}

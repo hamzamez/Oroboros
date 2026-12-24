@@ -1085,9 +1085,8 @@ func IntegersMid(v0 int, v1 int) int {
 …
     v16l, v16c := bits.Add64(v2l, uint64(((0 - int(((uint64(v4) >> 63)))) & 1)), 0)
 …
-    v27 := ((v16l >> 1))
     v31 := (v22 << 63)
-    return int(((v27 | uint64(v31))))
+    return int(((((v16l >> 1)) | uint64(v31))))
 }
 ```
 
@@ -1201,8 +1200,8 @@ small.
 ```go
 …
 func IntegersAfter(v0 int, v1 int, v2 int) int {
-    v18 := (int(((uint64(v0) + uint64(v2)))) - v1)
-    return v18
+    v15 := (int(((uint64(v0) + uint64(v2)))) - v1)
+    return v15
 }
 ```
 
@@ -1494,9 +1493,8 @@ export fn scaled(n ∈ 0..2^40) (0..2^40) { square(n) / 2^40 }
 ```go
 …
     v1h, v1l := bits.Mul64(uint64(v0), uint64(v0))
-    v8 := ((v1l >> 40))
     v12 := (int(v1h) << 24)
-    return int(((v8 | uint64(v12))))
+    return int(((((v1l >> 40)) | uint64(v12))))
 }
 ```
 
@@ -1567,7 +1565,7 @@ The same source on JavaScript, where it fits:
 ```javascript
 …
 export function integersSmall(v0) {
-    return (v0 * v0);
+    return (v0 * v0 + 0);
 }
 …
 ```

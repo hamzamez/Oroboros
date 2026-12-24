@@ -345,4 +345,42 @@ module go {
     pub fn as(I, T ⊆ I) {
         fn(x ∈ I) (Option(T)) pure { host expr "${I}(${x}).(${T})" comma_ok }
     }
+    // GOROUTINES AND CHANNELS ARE GO'S, with Go's meaning (Hoare 1978, 1985): no other target has them, and a program of the language's own processes needs none (docs/spec/processes.md). `go.go(f)` is `go f()`: f runs once, beside
+    // everything, so it is kept and holds only what is shared (ADR 0267).
+    //
+    // A CHANNEL is a word over T of at most n letters, and an end: send puts a letter at one end and waits while there are n, receive takes the first and waits while there is none; with n = 0 the two meet, and neither goes on alone.
+    // close ends it: what is in it is received still, and after it 'none, for ever. Every goroutine may hold one, and what is received may be held by who sent it still, so what goes through is `Shared` too.
+    //
+    // WHAT STOPS OR ENDS A PROGRAM: a send nobody receives waits for good, and where every goroutine waits Go ends it; a send on what is closed, and its closing again, are panics.
+    pub fn go(f ∈ fn() () calls 1..1) () { host stmt "go ${f}()" }
+    pub set Chan(T) = host "chan ${T}"
+    // one end of one: Go's `<-chan T`, received from, and `chan<- T`, sent to
+    pub set RecvChan(T) = host "<-chan ${T}"
+    pub set SendChan(T) = host "chan<- ${T}"
+    axiom Chan(T) ⊆ Shared ∩ RecvChan(T) ∩ SendChan(T)
+    axiom RecvChan(T) ⊆ Shared
+    axiom SendChan(T) ⊆ Shared
+    // what a channel carries where it says only that something happened, Go's `struct{}`: a Context's Done, closed and never sent to
+    pub set Empty = host "struct{}"
+    axiom Empty ⊆ Shared
+    pub fn chan(T ⊆ Shared) { fn(n ∈ 0..2^31-1) (Chan(T)) { host expr "make(chan ${T}, ${n})" } }
+    pub fn send(T ⊆ Shared) { fn(c ∈ SendChan(T), v ∈ T) () { host stmt "${c} <- ${v}" } }
+    pub fn receive(T ⊆ Shared) { fn(c ∈ RecvChan(T)) (Option(T)) { host expr "<-${c}" comma_ok } }
+    pub fn close(T ⊆ Shared) { fn(c ∈ SendChan(T)) () { host stmt "close(${c})" } }
+    // SELECT is external choice (Hoare 1985): of the channels that can go on it takes one, any, and waits while none can. A closed one can, for ever. The library's `select` says what is taken as a variant; these say which it was
+    // and what was received of each: 'none where that one is closed, and of the one that was not taken.
+    pub fn select2(A ⊆ Shared, B ⊆ Shared) { fn(a ∈ RecvChan(A), b ∈ RecvChan(B)) (second ∈ Bool, x ∈ Option(A), y ∈ Option(B)) {
+        host expr "func() (second bool, x ${A}, xok bool, y ${B}, yok bool) { select { case x, xok = <-${a}: case y, yok = <-${b}: second = true }; return }()" comma_ok
+    } }
+    pub fn select_send(A ⊆ Shared, B ⊆ Shared) { fn(c ∈ SendChan(A), v ∈ A, b ∈ RecvChan(B)) (sent ∈ Bool, y ∈ Option(B)) {
+        host expr "func() (sent bool, y ${B}, yok bool) { select { case ${c} <- ${v}: sent = true; case y, yok = <-${b}: }; return }()" comma_ok
+    } }
+    // whether anything could be received now: that `a` is closed can be
+    pub fn select_now(A ⊆ Shared) { fn(a ∈ RecvChan(A)) (now ∈ Bool, x ∈ Option(A)) {
+        host expr "func() (now bool, x ${A}, xok bool) { select { case x, xok = <-${a}: now = true; default: }; return }()" comma_ok
+    } }
+    // whether v could be sent now
+    pub fn select_offer(A ⊆ Shared) { fn(c ∈ SendChan(A), v ∈ A) (Bool) {
+        host expr "func() bool { select { case ${c} <- ${v}: return true; default: return false } }()"
+    } }
 }

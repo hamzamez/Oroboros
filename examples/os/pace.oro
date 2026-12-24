@@ -20,7 +20,7 @@ fn say(msg, what) { ignore(fmt.Fprintln(gos.Stderr(), msg, what)) }
 // copies r a line a tick, and answers whether it was read whole
 fn copy(t, r) {
     s = bufio.NewScanner(r)
-    n = loop n = 0 { !Scanner.Scan(s) -> n; else -> { ignore(Ticker.C(t)); fmt.Println(Scanner.Text(s)); again(n + 1) } }
+    n = loop n = 0 { !Scanner.Scan(s) -> n; else -> { ignore(go.receive(time.Time)(Ticker.C(t))); fmt.Println(Scanner.Text(s)); again(n + 1) } }
     ignore(n)
     case Scanner.Err(s) { result.'err(e) -> { say("pace:", e); false }; result.'ok(u) -> { ignore(u); true } }
 }

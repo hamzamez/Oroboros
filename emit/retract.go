@@ -109,6 +109,14 @@ func (s *shape) declNiche(n string) {
 	}
 }
 
+// commaOk marks the options the host gives as (v, ok): the answer, or each of its components that is one.
+func (s *shape) commaOk() {
+	s.flag = s.option != ""
+	for _, e := range s.elems {
+		e.commaOk()
+	}
+}
+
 // retractions replaces every declaration with a Retract result (retract.go's
 // header) by its raw host call and a definition in its module's library.
 func (tg *Target) retractions() error {
@@ -170,8 +178,8 @@ func (tg *Target) retract(q string) error {
 		}
 	}
 	if p.CommaOk {
-		// (comma-ok): the host gives the option as (v, ok) (spec/typevalues.md §7).
-		sh.flag = true
+		// (comma-ok): the host gives the option as (v, ok) (spec/typevalues.md §7), each of a product's its own (channels-2026-12-24)
+		sh.commaOk()
 	}
 	if home != mod {
 		for _, f := range tg.Defs[home] {

@@ -1345,6 +1345,9 @@ func (e *ev) setMade(n string, args []Exp, en *env) (Val, bool) {
 	if former {
 		return set{n + "(" + strings.Join(of, ", ") + ")"}, true
 	}
+	if n == "Option" { // as core.OptionElem reads it
+		return set{"option(" + of[0] + ")"}, true
+	}
 	return set{core.LangSetWord(n) + " " + strings.Join(of, " ")}, true
 }
 

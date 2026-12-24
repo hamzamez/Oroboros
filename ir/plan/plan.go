@@ -960,6 +960,9 @@ func rename(s, x, y string) string {
 
 // ---------------------------------------------------------------- inlining (β for let)
 
+// PlantUnreadReads counts what a statement nobody reads reads, so that a value read once more only there is given a variable (TestGuardsOverTheIntegers, beside golang.PlantChainPastAVariable).
+var PlantUnreadReads bool
+
 // PlantReadAtItsConsumer reads a value's site as the statement that consumes it, wherever
 // that statement is printed (TestAReadIsPrintedBeforeTheStoreThatFollowsIt).
 var PlantReadAtItsConsumer bool
@@ -1046,7 +1049,7 @@ func (p *Plan) Inlinable() map[ir.V]bool {
 	p.F.Walk(func(r *ir.Region) {
 		local := map[ir.V]int{} // reads of each value within r itself, by what is printed: an assumption reads nothing
 		for i := range r.Stmts {
-			if !p.Live(&r.Stmts[i]) {
+			if !p.Live(&r.Stmts[i]) && !PlantUnreadReads {
 				continue
 			}
 			for _, a := range r.Stmts[i].Args {
@@ -1063,7 +1066,7 @@ func (p *Plan) Inlinable() map[ir.V]bool {
 		// len(r.Stmts) for the terminator.
 		useAt := map[ir.V]int{}
 		for i := range r.Stmts {
-			if !p.Live(&r.Stmts[i]) {
+			if !p.Live(&r.Stmts[i]) && !PlantUnreadReads {
 				continue
 			}
 			for _, a := range r.Stmts[i].Args {

@@ -428,9 +428,10 @@ var published = map[string][]string{
 		// (inlinearray-2026-11-29): 22 more together; the structs ADR 0200 declared, 39 more; and
 		// 166 fewer, a pointer no longer a program's value, as an argument or a result
 		// (finding 213, noaddress-2026-12-01); the SDK of hostpin-2026-12-01, and `far`, which meant nothing
-		"callable, structs the target declares: 4408 35.4%",
-		"callable, every struct the SDK defines: 5745 46.2%",
-		"CALLABLE AND IT LINKS, today's model: 3783 30.4% of the flat API",
+		// the structs of the headers drafted off the SDK's metadata, 921 more; a buffer of MAX_PATH and a struct beside its size, read of the annotations (2026-12-24)
+		"callable, structs the target declares: 5329 42.8%",
+		"callable, every struct the SDK defines: 5966 47.9%",
+		"CALLABLE AND IT LINKS, today's model: 4611 37.1% of the flat API",
 	},
 	"jvm": { // surveys-2026-09-10, corrected by tooling-2026-09-11; a variadic its array since jvmthrows-2026-12-11
 		"4508 public types",
@@ -2038,8 +2039,8 @@ var handDeclared = []handEntry{
 		"go/time.Hour":        "a Duration constant the survey does not generate (a named type), held as its integer",
 		"go/time.AfterFunc":   keptFunc,
 		"go/time.After":       "a wait for the channel the host answers (ADR 0265), which the survey does not read",
-		"go/time/Timer.C":     "a wait for the struct's channel (ADR 0265), a field the survey does not read",
-		"go/time/Ticker.C":    "a wait for the struct's channel (ADR 0265), a field the survey does not read",
+		"go/time/Timer.C":     "the struct's channel (ADR 0265), a field the survey does not read",
+		"go/time/Ticker.C":    "the struct's channel (ADR 0265), a field the survey does not read",
 	}, nil, nil},
 	// PROGRAM FIRST (examples/os/wc.oro): a word count's predicate, χ of
 	// Unicode's White_Space, the second package of K with a file.
@@ -2980,18 +2981,6 @@ func agreeInterface(word core.Word, module string, hand map[string]emit.Prim, hr
 				g.Results = append(g.Results, hres(r))
 			}
 		}
-		// A WAIT (ADR 0265) is of a channel the host answers, and of nothing else: one of struct{} says that it is over and no more
-		answer := strings.Join(append(slices.Clone(g.Results), g.Result), " ")
-		if waits := strings.HasPrefix(h.Form, "<-"); waits != strings.Contains(answer, "chan") {
-			errs = append(errs, fmt.Errorf("%s: %s by hand, where the host's method answers %q: a wait is of a channel", n, h.Form, answer))
-			continue
-		} else if waits && strings.HasSuffix(strings.TrimSpace(answer), "chan struct") && h.Kind == "stmt" {
-			g.Result, g.Results = "", nil
-			for _, r := range emit.HostResults(h) {
-				g.Results = append(g.Results, hres(r))
-			}
-			g.Form = "<-" + g.Form
-		}
 		if err := agreeOne(word, n, h, g, hres, func(t string) string { return t }, nil); err != nil {
 			errs = append(errs, err)
 		}
@@ -3316,6 +3305,8 @@ func goToHand(t string) string {
 		return t
 	case "interface{}", "any":
 		return "any"
+	case "<-chan struct", "<-chan struct{}": // the survey stops at a type literal's brace; a Context's Done (ADR 0278)
+		return "<-chan struct{}"
 	}
 	if strings.Contains(t, ".") && !strings.ContainsAny(t, "[]*(") {
 		return t // a named host type, as the realization spells it
@@ -3373,6 +3364,9 @@ func realizationOver(tg, base *emit.Target) func(string) string {
 	return func(ty string) string {
 		if t, ok := namedClaim(tg, ty); ok {
 			return t
+		}
+		if f, _, ok := core.Applied(ty); ok && len(tg.Formers[f]) > 0 { // a set made of sets, `go.RecvChan(go.Empty)`
+			return tg.HostType(ty)
 		}
 		parts := strings.Fields(ty)
 		for i, tok := range parts {

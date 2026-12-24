@@ -26,7 +26,7 @@ fn over(ctx) { case Context.Err(ctx) { 'some(e) -> { ignore(e); true }; 'none ->
 // waits d nanoseconds, or until ctx is over
 fn wait(ctx, d) {
     (c, stop) = context.WithTimeout(ctx, d)
-    Context.Done(c)
+    ignore(go.receive(go.Empty)(Context.Done(c)))
     CancelFunc.call(stop)
 }
 

@@ -22,9 +22,9 @@ func TestACrashLeavesTheOpenArmsFacts(t *testing.T) {
 	if n := notes(); strings.Contains(n, exact) || !strings.Contains(n, "1 of 1 integer operations bounded") {
 		t.Errorf("m * m is not a word after room:\n%s", n)
 	}
-	eval.PlantCrashJoinForgets = true
+	eval.PlantCrashJoinForgets, eval.PlantAfterOneUnknown = true, true // what is known after an arm that ends says n <= ml too (guardname-2026-12-24)
 	n := notes()
-	eval.PlantCrashJoinForgets = false
+	eval.PlantCrashJoinForgets, eval.PlantAfterOneUnknown = false, false
 	if !strings.Contains(n, exact) {
 		t.Errorf("PlantCrashJoinForgets: m * m is a word still, so this test cannot see the join:\n%s", n)
 	}

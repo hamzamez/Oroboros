@@ -18,7 +18,7 @@
 // keep, on its own timer, so WithTimeout and WithDeadline are what one thread of control needs, with Err and Cause to say why a call
 // ended. Err is impure: the timer changes it between two reads.
 //
-// DONE IS A CHANNEL THAT IS CLOSED when the node is cancelled, and all a program of one thread of control does with it is wait for that: it is declared as the wait (ADR 0265, hamza), a call that blocks. A choice between two events is a node below both: a deadline within an
+// DONE IS A CHANNEL THAT IS CLOSED when the node is cancelled, and it carries nothing: `go.receive(go.Empty)(Context.Done(c))` waits for that (ADR 0278). A choice between two events is a node below both: a deadline within an
 // interrupt's context is over at whichever comes first, and Cause says which. Of a node nothing cancels, Background's, the wait does not end.
 //
 // AFTERFUNC(c, f) IS THE WAIT AS A CALL: f runs on a goroutine of its own once c is cancelled, and at once where it is already. What it answers is a function too, whose `call` says whether f will
@@ -73,8 +73,8 @@ module go/context {
     module Context {
         // "Successive calls to Deadline return the same results"
         pub fn Deadline(self ∈ Context) (Option(`go/time`.Time)) pure { host expr "${self}.Deadline()" comma_ok }
-        // until self is cancelled
-        pub fn Done(self ∈ Context) () { host stmt "<-${self}.Done()" }
+        // closed when self is cancelled, and never sent to; Go's nil, which nothing ever comes from, where self cannot be
+        pub fn Done(self ∈ Context) (go.RecvChan(go.Empty)) { host expr "${self}.Done()" }
         pub fn Err(self ∈ Context) (Option(error)) { host expr "${self}.Err()" }
         // "Successive calls to Value with the same key returns the same result"; where there is none it is Go's nil, which
         // go.as(go.Value, T) answers 'none of, whatever T

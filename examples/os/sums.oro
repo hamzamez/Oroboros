@@ -1,0 +1,44 @@
+// sums FILE… prints each file's CRC-32 beside its name, in the order they are done, four at a time: Go's own goroutines and channels (targets/go/builtin.oro, ADR 0278), so a program of Go alone.
+//
+// Two channels. `names` holds the work, and is closed when there is no more; `lines` holds what is done. Each worker takes a name while there is one, and says that it has ended by sending nothing more than an empty line: the
+// program has seen everything when it has seen that of each. No two goroutines hold anything but the channels, so there is no lock.
+use go
+use go/fmt
+use go/hash/crc32
+use go/os
+use result
+
+fn work(names ∈ go.Chan(go.bytestring), lines ∈ go.Chan(String)) () {
+    loop {
+        case go.receive(go.bytestring)(names) {
+            'none -> go.send(String)(lines, "")
+            'some(name) -> {
+                case os.ReadFile(name) {
+                    result.'ok(b)  -> go.send(String)(lines, go.text(fmt.Sprintf("%08x  %s", crc32.ChecksumIEEE(b), name)))
+                    result.'err(e) -> go.send(String)(lines, go.text(fmt.Sprintf("%v", e)))
+                }
+                again()
+            }
+        }
+    }
+}
+
+export fn main() () {
+    workers = 4
+    names = go.chan(go.bytestring)(0)
+    lines = go.chan(String)(0)
+    loop i = 0 { if i < workers { go.go(fn() { work(names, lines) }); again(i + 1) } }
+    go.go(fn() {
+        args = os.Args()
+        loop i = 1 { if i < len(args) { go.send(go.bytestring)(names, args[i]); again(i + 1) } }
+        go.close(go.bytestring)(names)
+    })
+    loop ended = 0 {
+        if ended < workers {
+            case go.receive(String)(lines) {
+                'none -> ()
+                'some(line) -> if line == "" { again(ended + 1) } else { fmt.Println(line); again(ended) }
+            }
+        }
+    }
+}

@@ -163,7 +163,8 @@ No rule is added for it: a definition over a set is a function, and β gives it 
 Go gives an optional value as a pair (v, ok), v a zero where ok is false. As a set that is E + 1, so a declaration whose result is `Option(E)`
 says `comma_ok` and the pair is read as `'some(v)` where ok and `'none` where not. It is not the niche ([errors.md](errors.md) §4.1), which
 reads absence off the value itself, even where E has one: `err.(E)` holds of a nil of type E inside an interface that is not nil, and only the
-flag tells it from none. Go's zero never reaches the program.
+flag tells it from none. Go's zero never reaches the program. Of a declaration that answers a product, it is said of each `Option` in it: `(second ∈ Bool, x ∈ Option(A), y ∈ Option(B))` is Go's
+`(second bool, x A, xok bool, y B, yok bool)` ([ADR 0278](../decisions/0278-gos-channels-are-values-in-gos-layer.md)).
 
 ## 8. Edge cases, and what each says
 

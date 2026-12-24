@@ -47,9 +47,10 @@ func TestTheDoubleWordsRing(t *testing.T) {
 		ir.PlantRunShiftUnbuilt = c.plant == &ir.PlantShiftByNothingKept
 		// and what is asked of it holds these in a word by another way (ir/demand.go, ADR 0257): the fault is fusion's
 		ir.PlantRingUnread = c.plant == &ir.PlantShiftByAConstantOnly || c.plant == &ir.PlantShiftCountComputedOnly || c.plant == &ir.PlantShiftByNothingKept
+		ir.PlantComputedAgainApart = c.plant == &ir.PlantFitOfOneWord // a product computed twice is one value, and its difference with itself no fit to ask (guardname-2026-12-24)
 		code, err = codeOf(t, "go", c.src)
 		*c.plant = false
-		ir.PlantRunShiftUnbuilt, ir.PlantRingUnread = false, false
+		ir.PlantRunShiftUnbuilt, ir.PlantRingUnread, ir.PlantComputedAgainApart = false, false, false
 		if err == nil && !strings.Contains(code, "big.") {
 			t.Errorf("%s: with the fault it is computed in words still\n%s", c.what, code)
 		}
@@ -204,9 +205,9 @@ func TestAPremiseIsHeldAlikeWhateverTheBody(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
-	ir.PlantClaimsFactLeft = true
+	ir.PlantClaimsFactLeft, ir.PlantComputedAgainApart = true, true // the premise and the body, one value where a term computed again is one (guardname-2026-12-24)
 	h, err := heldBy(t, "windows", head+"{ a + b - c - d }")
-	ir.PlantClaimsFactLeft = false
+	ir.PlantClaimsFactLeft, ir.PlantComputedAgainApart = false, false
 	if err != nil || h != inTwoWords {
 		t.Errorf("with the claim's fact left with it the premise is to be held in two words: %v, %v", h, err)
 	}

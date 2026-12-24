@@ -280,7 +280,7 @@ export fn main() () receive Int {
 
 <!-- gen go docs/book/code/processes/no-grow.oro -->
 ```
-oro: processes-count: 1 of 1 integer operation(s) cannot be proven to stay inside the word of target go, [-9223372036854775808, 9223372036854775807] and [0, 18446744073709551615]
+oro: count: 1 of 1 integer operation(s) cannot be proven to stay inside the word of target go, [-9223372036854775808, 9223372036854775807] and [0, 18446744073709551615]
   + [0, +inf] in n + `…`, line 8
 ```
 
@@ -757,7 +757,7 @@ export fn main() () receive 0..100 {
 
 <!-- gen go docs/book/code/processes/no-mean.oro -->
 ```
-oro: processes-mean, line 10: the message sent is in 0..100, which is not proven here
+oro: mean, line 10: the message sent is in 0..100, which is not proven here
   known: count <= 1000, 0 <= sum, 0 < count
   false at: count = 1, sum = 101
 ```
@@ -796,7 +796,7 @@ export fn main() () receive 0..100 {
 
 <!-- gen go docs/book/code/processes/mean.oro -->
 ```
-note: processes-mean: 3 of 3 integer operations bounded; 1 of 1 loop(s) proven terminating
+note: mean: 3 of 3 integer operations bounded; 1 of 1 loop(s) proven terminating
 ```
 
 <!-- run go docs/book/code/processes/mean.oro -->

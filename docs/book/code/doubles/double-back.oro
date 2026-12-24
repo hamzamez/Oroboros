@@ -1,0 +1,10 @@
+use io
+
+fn bit(c ∈ Bool) (0..1) { if c { 1 } else { 0 } }
+
+export fn main() {
+    io.print_int(bit(round(F64, 0.30000000000000004) == round(F64) { 0.1 + 0.2 }))
+    io.print_int(bit(round(F64, 0.3000000000000000444) == round(F64) { 0.1 + 0.2 }))
+    io.print_int(bit(round(F64, 0.3000000000000001) == round(F64) { 0.1 + 0.2 }))
+    io.print_int(bit(round(F64, 0.3) == round(F64) { 0.1 + 0.2 }))
+}

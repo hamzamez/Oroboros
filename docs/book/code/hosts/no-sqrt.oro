@@ -1,0 +1,7 @@
+use go/fmt
+use go/math
+
+export fn main() {
+    x = math.Sqrt(2)
+    if x == 2 { fmt.Println("two") } else { fmt.Println("not two") }
+}

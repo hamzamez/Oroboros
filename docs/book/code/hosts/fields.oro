@@ -1,0 +1,8 @@
+use go
+use go/strings
+use io
+
+export fn main() {
+    words = strings.Fields("one two  three")
+    if len(words) > 1 { io.print_line(go.text(words[1]) ++ "!") } else { io.print_line("too few") }
+}

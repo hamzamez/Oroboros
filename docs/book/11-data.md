@@ -1880,10 +1880,11 @@ it is written. So a shape made here and a shape made in `shapes` are values of o
 each module's functions take the other's.
 
 The `pub` is what lets the name out. A set declared without it is its module's alone, and
-`shapes.Side`, were `Side` a private set of `shapes`, is refused in the words above: *names
-shapes.Side, which is no set*. And since a block is a module (chapter 4), a `pub` set declared
-in a block `tank` of this very file is `Level` inside the block and `tank.Level` after its
-brace.
+naming it from another file is refused, as a private function is (chapter 4). A variant without
+`pub` keeps its tags to itself too: with `set Kind = 'small ∪ 'large` in a module `kinds`,
+writing `kinds.'small` outside it is refused, *module kinds defines 'small and does not make it
+`pub`*. And since a block is a module (chapter 4), a `pub` set declared in a block `tank` of
+this very file is `Level` inside the block and `tank.Level` after its brace.
 
 ---
 

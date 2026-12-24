@@ -1494,10 +1494,191 @@ operation that would produce one has an obligation instead: a sum that might ove
 divisor that might be zero. Equality on `F64` is equality of numbers, so `x == x` is always
 true and the laws of chapter 5 survive.
 
-One more limit, which is only a gap: `num.decimal` prints exact decimals, and nothing in the
-library prints a double yet. This section compared doubles with exact numerals instead, which
-tells you more: `== 0.3000000000000000444089209850062616169452667236328125` is the whole
-truth, and a printed `0.30000000000000004` is a summary of it.
+### A double's text
+
+This section has compared doubles with exact numerals and has not printed one. `num.decimal`
+is the first thing to try:
+
+<!-- file docs/book/code/doubles/no-double-places.oro -->
+```oro
+use io
+use num
+
+export fn main() {
+    io.print_line(num.decimal(round(F64, 0.1), 2))
+}
+```
+
+<!-- gen go docs/book/code/doubles/no-double-places.oro -->
+```
+oro: main: x * 100 is a number of N made from doubles and not rounded: no representation holds it yet, an exact interior is step 2 (numbers.md §5, §9); round it, round(F64, …), or write round(F64) { … }
+```
+
+The `x * 100` is `num.decimal`'s own. It finds two places by multiplying by 100, and a product
+of a double that is not rounded is what the last pages refused. There is a better reason not to
+want it, though. How many places would you ask for? The double nearest to one tenth has
+fifty-five of them, and nobody wants to read them. Two is enough for that one and too few for
+the next. A double needs a text chosen by a rule of its own.
+
+**The rule: the shortest decimal that rounds back to this double.** A double is the nearest
+double to a whole stretch of numbers, half way to its neighbour on each side. Any decimal in
+that stretch names it, and the one with the fewest digits is its text. One tenth lies in the
+stretch of the double nearest to it, and nothing shorter does, so that double is written `0.1`.
+
+The rule is Guy Steele's and Jon White's, from a paper of 1990 called *How to Print
+Floating-Point Numbers Accurately*, and it took the world a long time to follow it. Python
+printed 1.1 as `1.1000000000000001` until version 3.1, in 2009. Java printed 10²³ as
+`9.999999999999999E22`; the report was filed in 2001 and closed in JDK 19, in 2022, with an
+algorithm of Raffaello Giulietti's. The library's **`double.decimal`** is that algorithm,
+written in this language.
+
+It takes a double, and a numeral that is not one is refused as everywhere else:
+
+<!-- file docs/book/code/doubles/no-double-text.oro -->
+```oro
+use double
+use io
+
+export fn main() {
+    io.print_line(double.decimal(0.1))
+}
+```
+
+<!-- gen go docs/book/code/doubles/no-double-text.oro -->
+```
+oro: main: 0.1 is not a double, and a numeral is exact (ADR 0086): no representation holds it at a double; round it, round(F64, 0.1)
+```
+
+With the rounding said:
+
+<!-- file docs/book/code/doubles/double-text.oro -->
+```oro
+use double
+use io
+
+export fn main() {
+    io.print_line(double.decimal(round(F64, 0.1)))
+    io.print_line(double.decimal(round(F64) { 0.1 + 0.2 }))
+    io.print_line(double.decimal(round(F64, 1 ÷ 3)))
+    io.print_line(double.decimal(0.5))
+    io.print_line(double.decimal(100))
+    io.print_line(double.decimal(round(F64, 2^53 + 1)))
+    io.print_line(double.decimal(round(F64, 1e23)))
+    io.print_line(double.decimal(round(F64, 1e-7)))
+    io.print_line(double.decimal(round(F64, 5e-324)))
+}
+```
+
+<!-- run go docs/book/code/doubles/double-text.oro -->
+```
+0.1
+0.30000000000000004
+0.3333333333333333
+0.5
+100
+9007199254740992
+1e+23
+1e-7
+5e-324
+```
+
+- **`0.1`**, though the double is a little more than one tenth: one tenth rounds to it.
+- **`0.30000000000000004`**, the line every programmer has met. `0.3` is shorter, and it is
+  not this double's text, because 0.3 rounds to the double just below. Seventeen digits are
+  needed here, and seventeen are always enough.
+- **`0.3333333333333333`**: sixteen digits name the double nearest to a third.
+- **`0.5` and `100`** are doubles as they stand, so nothing is rounded, and no `.0` is added.
+- **`9007199254740992`**: 2⁵³ + 1 was rounded to 2⁵³, and that is what is printed.
+- **`1e+23`**, where Java said `9.999999999999999E22`. From 10²¹ upward the text has an
+  exponent, and below 10⁻⁶ too, as `1e-7` shows. The notation is the one JavaScript's standard
+  gives its numbers.
+- **`5e-324`** is the smallest double above zero, 2⁻¹⁰⁷⁴. Its exact value begins 4.94 and has
+  751 digits; one digit is enough to name it.
+
+**The same text on every target.** Windows computes the digits with the same library, and the
+browser prints what its own standard says, which is the same rule:
+
+<!-- run windows docs/book/code/doubles/double-text.oro -->
+```
+0.1
+0.30000000000000004
+0.3333333333333333
+0.5
+100
+9007199254740992
+1e+23
+1e-7
+5e-324
+```
+
+<!-- run browser docs/book/code/doubles/double-text.oro -->
+```
+0.1
+0.30000000000000004
+0.3333333333333333
+0.5
+100
+9007199254740992
+1e+23
+1e-7
+5e-324
+```
+
+The text is a name and not the value. What it promises is that it reads back, and that can be
+asked with this section's exact comparison:
+
+<!-- file docs/book/code/doubles/double-back.oro -->
+```oro
+use io
+
+fn bit(c ∈ Bool) (0..1) { if c { 1 } else { 0 } }
+
+export fn main() {
+    io.print_int(bit(round(F64, 0.30000000000000004) == round(F64) { 0.1 + 0.2 }))
+    io.print_int(bit(round(F64, 0.3000000000000000444) == round(F64) { 0.1 + 0.2 }))
+    io.print_int(bit(round(F64, 0.3000000000000001) == round(F64) { 0.1 + 0.2 }))
+    io.print_int(bit(round(F64, 0.3) == round(F64) { 0.1 + 0.2 }))
+}
+```
+
+<!-- run go docs/book/code/doubles/double-back.oro -->
+```
+1
+1
+0
+0
+```
+
+The printed text rounds back to the double it came from. So does a longer one, which is why
+the rule says *shortest*. The sixteen-digit decimal beside it does not, and neither does 0.3.
+
+All of that was folded while compiling. A double that arrives at run time is printed by the
+same call:
+
+<!-- file docs/book/code/doubles/mean-text.oro -->
+```oro
+use double
+
+set Small = set { x ∈ F64 : -1e100 <= x && x <= 1e100 }
+
+export fn mean_text(x ∈ Small, y ∈ Small) (String) {
+    double.decimal(round(F64) { (x + y) ÷ 2 })
+}
+```
+
+<!-- gen go docs/book/code/doubles/mean-text.oro -->
+```
+note: mean-text: 62 operation(s) or conversion(s) in the unsigned word
+note: mean-text: 132 of 132 integer operations bounded; 6 of 6 loop(s) proven terminating
+```
+
+On Go the digits are not Go's. The library reads the double's sixty-four bits as an integer
+and finds the digits by integer arithmetic, chapter 7's and chapter 8's, and the note says
+every one of its 132 operations was proven to stay in its word. No double is rounded on the
+way, so there is nothing to get slightly wrong.
+
+A double the *host* computed is another matter. Go's `math.Sqrt` may answer NaN, which this
+section said is no element of `F64`. Chapter 23 shows how such a value becomes one.
 
 ---
 
@@ -1572,6 +1753,8 @@ rounding mode. Here one third is a number like any other.
 - **A double is m × 2ᵉ with 53 bits of m; `F64` is the set of them.** 0.1 is not in it.
 - **`round(F64) { … }` is IEEE arithmetic**: every operation inside is rounded to the nearest
   double. Outside the block nothing is.
+- **`double.decimal(x)` is a double's text**: the shortest decimal that rounds back to it, the
+  same on every target. `0.30000000000000004` is that for 0.1 + 0.2 in doubles.
 - **No NaN, no infinity, no −0.** Overflow and a zero divisor are things to prove.
 
 ## Not built yet, and the decisions
@@ -1594,7 +1777,9 @@ the one place precision is lost
 ([ADR 0086](../decisions/0086-a-number-is-an-element-of-z-tenth-and-a-rounding-is-its-one-lossy-operation.md));
 the numbers are the fractions, `÷` is exact, and `fixed` names a grid
 ([0188](../decisions/0188-the-numeric-sort-is-the-field-q.md), with
-[bases-research.md](../bases-research.md) for why a number has no base). The specification is
+[bases-research.md](../bases-research.md) for why a number has no base); a double is written
+as its shortest decimal ([0274](../decisions/0274-a-double-is-written-as-its-shortest-decimal.md)).
+The specification is
 [spec/numbers.md](../spec/numbers.md).
 
 ---

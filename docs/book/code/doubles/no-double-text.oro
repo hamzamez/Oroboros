@@ -1,0 +1,6 @@
+use double
+use io
+
+export fn main() {
+    io.print_line(double.decimal(0.1))
+}

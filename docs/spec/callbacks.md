@@ -228,6 +228,8 @@ A host's function that takes an interface may be given a record of functions ([A
 - **A spec of the object is what a method answers**: from `Len … ensure n == places(self)`, places(self) in another's header, and in that of a function that takes the object, is `Len()` at that moment. A method whose header says `ensure places(self') == places(self)` owes that `Len()` is after it what it was before; `Len` is `pure`.
 - **What one of a call's functions writes the others read as any number of their calls leave it**: they are analysed as one loop.
 - **What holds a function that is called in order is called in order too**: `bufio.NewWriter` over the program's object, given to `Cmd.SetStdout`, which writes from a thread of its own, is refused (`ir/inorder.go`).
+- **A function of it may answer an object**, a record where its method answers an interface, of its own kind or another's, alone or in an `Option` or a `Result` ([ADR 0289](../decisions/0289-a-definition-may-name-itself-in-the-object-it-answers.md)). A definition that says it answers an interface may name itself inside such
+  a function, and nowhere else; it is then a function of the program, whose parameters say their sets, and has no `var` of its own.
 - **A cell such a function shares holds what is stored in it** where the program gives it no set: the least interval that every store keeps, else the host's signed word, else its unsigned one, and two reads with no write and no host's call between are one value ([slotset](../../gauntlet/results/slotset-2026-12-24.md)).
 
 ## 11. Edge cases, and what each says

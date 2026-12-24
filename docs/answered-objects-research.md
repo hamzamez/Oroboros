@@ -1,6 +1,6 @@
 # An object that answers an object
 
-*2026-12-24. Decided (hamza, 2026-12-24: a definition may name itself there, and an answered object has no cell of its own yet); not built. It goes on from [ADR 0284](decisions/0284-an-object-the-host-calls-is-a-record-of-functions.md), whose "not built" names it, and from [methods-research](methods-research.md) §7.*
+*2026-12-24. Decided (hamza, 2026-12-24: a definition may name itself there, and an answered object has no cell of its own yet); built on Go but for §6 ([ADR 0289](decisions/0289-a-definition-may-name-itself-in-the-object-it-answers.md)). It goes on from [ADR 0284](decisions/0284-an-object-the-host-calls-is-a-record-of-functions.md), whose "not built" names it, and from [methods-research](methods-research.md) §7.*
 
 **The answer in short.** It is a closure. A function of a record given to a host may answer a record, where the host's method answers an interface, and the functions of that record hold what they capture: an object is closures over the same values. No word is added. A definition whose answer is such a record may name
 itself inside the record's functions, which is no recursion that runs: the host's next call takes the next step.

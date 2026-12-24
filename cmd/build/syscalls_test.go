@@ -92,7 +92,7 @@ export fn main() {
     fmt.Println(Timeval.Nano(now) > 0)
     case syscall.ByteSliceFromString("ab") { result.'ok(s) -> fmt.Println(len(s)); result.'err(e) -> fmt.Println(e) }
     case syscall.ByteSliceFromString("a\u{0}b") { result.'ok(s) -> fmt.Println(len(s)); result.'err(e) -> fmt.Println(e) }
-    fmt.Println(syscall.EISCONN(), syscall.` + "`SO_RCVBUF`" + `(), syscall.` + "`SOCK_STREAM`" + `(), syscall.` + "`O_CREAT`" + `(), syscall.` + "`S_IFDIR`" + `, Errno.Error(syscall.ErrnoOf(syscall.ENOTEMPTY())))
+    fmt.Println(syscall.EISCONN(), syscall.` + "`SO_RCVBUF`" + `(), syscall.` + "`SOCK_STREAM`" + `, syscall.` + "`O_CREAT`" + `(), syscall.` + "`S_IFDIR`" + `, Errno.Error(syscall.ErrnoOf(syscall.ENOTEMPTY())))
     case net.Listen("tcp", "127.0.0.1:0") { result.'err(e) -> ignore(fmt.Println(e)); result.'ok(l) -> case go.as(go.Value, syscall.Conn)(l) { 'none -> (); 'some(tl) -> case Conn.SyscallConn(tl) {
         result.'err(e) -> ignore(fmt.Println(e))
         result.'ok(c) -> {

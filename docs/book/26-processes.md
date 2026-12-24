@@ -363,7 +363,7 @@ fn player(name ∈ String) () receive Ball {
 export fn main() () receive Ball {
     ada = start(player("ada"))
     bob = start(player("bob"))
-    watch(bob, 'won)
+    watch(ada, 'won)
     send(ada, 'hit(3, bob))
     receive { 'won -> (); 'hit(_, _) -> () }
 }
@@ -398,10 +398,12 @@ process, as a street address is not the house. A ball that carries the address o
 takes balls contains no ball. So **a set may name itself through `Address`, and in no other
 way.**
 
-Two more things are in that program. `watch(bob, 'won)` asks that `main` be sent `'won` when
-`bob` ends; §26.6 is about it. And notice how the program stops: `ada` and `bob` each end
+Two more things are in that program. `watch(ada, 'won)` asks that `main` be sent `'won` when
+`ada` ends; §26.6 is about it. And notice how the program stops: `ada` and `bob` each end
 when their function does, and **when `main` ends, the program ends**, whoever else is still
-running. A program that must wait for something waits for it in `main`, with a `receive`.
+running. A program that must wait for something waits for it in `main`, with a `receive`. That
+is why `main` watches `ada` and not `bob`: she is the last to speak, and a `main` that left when
+`bob` did might leave before she had said that she won.
 
 ## 26.6 A death touches no one else
 

@@ -1912,6 +1912,17 @@ Rereading every chapter against the compiler of 2026-12-15 (`5dea4490`) found th
      are refused, *the program defines `loop`, which is the language's own*. `fn case(n ∈ 0..9) (0..9) { n }`, and the same
      named `var`, `fn` or `receive`, compile where nothing calls them; a call is a syntax error at its own line. The
      chapter says only that `if` and `loop` are words. (`repro/finding-373/`.)
+374. **The chapter on processes said its programs have one output, and three had more** (2026-12-24, §26.12; found by the
+     compiler's session, parallel-research §1, which ran each program in every order the five laws allow): `rally.oro`
+     watched `bob`, so `main` could end before `ada` said that she had won, 332 orders of 1,000; `primes.oro` may tell
+     `main` of 3 before 2, each stage sending its own prime, and `keep.oro` may say that a worker begins again before job 1
+     is said to be done. No target has ever run them so. `rally` is mended, `main` watching `ada`. The other two are right
+     only by a sixth law, that what was sent because of a message arrives after it, which waits for hamza; §26.12's
+     sentence about them stands until then and is not true by the five.
+375. **A `try` that binds a plain name is refused as a constructor nobody wrote** (2026-12-24, chapter 17): `try a =
+     half(n), b = half(a) { … }`, where the book writes `try result.'ok(a) = half(n)`, is refused *try: case: 'a is not a
+     constructor of any variant type in scope*. The program wrote `a`, with no quote. com-research §1 writes its program
+     this way. (`repro/finding-375/`.)
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

@@ -538,7 +538,7 @@ type Target struct {
 	Objects objects
 	// Products are the host's sets whose elements a record of their members makes, `repr D record` (ADR 0285).
 	Products map[string]bool
-	sizesOf map[string]string // sizes, kept for the calls (OverObject)
+	sizesOf  map[string]string // sizes, kept for the calls (OverObject)
 	// Runs are how the target runs a monad its host signals out of band, by name: "throws", the exception monad's run
 	// Kl(T)(A, B) ≅ Set(A, B + E), `repr throws host expr "try { ${r}0 = ${call}; … }"` (ADR 0222).
 	Runs map[string]string

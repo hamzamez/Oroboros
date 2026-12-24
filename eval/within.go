@@ -149,6 +149,9 @@ func (e *ev) ofKind(v Val, ty, where string) {
 	}
 	e.fits(v, e.tg.UnfoldType("", ty), where)
 	e.fitsWithin(v, ty, where)
+	if !ir.PlantHeaderTakesAnyObject {
+		e.hostsOwn(v, ty, where)
+	}
 }
 
 // rowsOneSort asks a literal map's rows that its keys are of one sort, and its values, as a literal table's entries are.

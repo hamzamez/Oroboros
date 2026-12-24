@@ -149,6 +149,8 @@ type Form struct {
 	// Fragment says a target's definition is a library fragment's (`provides T M`), no declaration of the
 	// target's own layers: what the target trusts in its terms it does not trust there (address.go).
 	Fragment bool
+	// Made says a definition is the encoding the loader made of a host's declaration (emit/retract.go): the declaration's, whose name is the host's, and no text of a program's.
+	Made bool
 	// Tree is a definition's declaration tree, the value D read, where a reader made one (frontend-research step 3)
 	Tree Expr
 }

@@ -30,7 +30,7 @@ module windows/processthreadsapi {
     pub fn GetCurrentProcessId() (r ∈ minwindef.DWORD) { host expr call GetCurrentProcessId stdcall lib "kernel32" }
     pub fn TerminateProcess(hProcess ∈ winnt.HANDLE, uExitCode ∈ minwindef.UINT) (r ∈ minwindef.BOOL) { host expr call TerminateProcess stdcall lib "kernel32" }
     pub fn SwitchToThread() (r ∈ minwindef.BOOL) { host expr call SwitchToThread stdcall lib "kernel32" }
-    pub fn GetCurrentThread() (r ∈ Option(winnt.HANDLE)) { host expr call GetCurrentThread stdcall lib "kernel32" niche NULL }
+    pub fn GetCurrentThread() (r ∈ winnt.HANDLE) { host expr call GetCurrentThread stdcall lib "kernel32" }
     pub fn GetCurrentThreadId() (r ∈ minwindef.DWORD) { host expr call GetCurrentThreadId stdcall lib "kernel32" }
     pub fn OpenThread(dwDesiredAccess ∈ minwindef.DWORD, bInheritHandle ∈ minwindef.BOOL, dwThreadId ∈ minwindef.DWORD) (r ∈ Option(winnt.HANDLE)) { host expr call OpenThread stdcall lib "kernel32" niche NULL }
     pub fn SetThreadPriority(hThread ∈ winnt.HANDLE, nPriority ∈ minwindef.INT) (r ∈ minwindef.BOOL) { host expr call SetThreadPriority stdcall lib "kernel32" }

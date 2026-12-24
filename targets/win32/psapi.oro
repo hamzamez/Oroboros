@@ -30,6 +30,7 @@ module windows/psapi {
     pub fn K32EnumProcessModules(hProcess ∈ winnt.HANDLE, lphModule ∈ Array(0..255) inout) (lpcbNeeded ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(lphModule) <= 2^32-1 { host expr call K32EnumProcessModules(hProcess, lphModule, len(lphModule), &lpcbNeeded) stdcall lib "kernel32" }
     pub fn K32EnumProcessModulesEx(hProcess ∈ winnt.HANDLE, lphModule ∈ Array(0..255) inout, dwFilterFlag ∈ minwindef.DWORD) (lpcbNeeded ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(lphModule) <= 2^32-1 { host expr call K32EnumProcessModulesEx(hProcess, lphModule, len(lphModule), &lpcbNeeded, dwFilterFlag) stdcall lib "kernel32" }
     pub fn K32GetModuleBaseNameA(hProcess ∈ winnt.HANDLE, hModule ∈ Option(minwindef.HMODULE), lpBaseName ∈ Array(0..255) inout) (r ∈ minwindef.DWORD) where len(lpBaseName) <= 2^32-1 { host expr call K32GetModuleBaseNameA(hProcess, hModule, lpBaseName, len(lpBaseName)) stdcall lib "kernel32" }
+    pub fn K32GetModuleFileNameExA(hProcess ∈ Option(winnt.HANDLE), hModule ∈ Option(minwindef.HMODULE), lpFilename ∈ Array(0..255) inout) (r ∈ minwindef.DWORD) where len(lpFilename) <= 2^32-1 { host expr call K32GetModuleFileNameExA(hProcess, hModule, lpFilename, len(lpFilename)) stdcall lib "kernel32" }
     pub fn K32GetModuleInformation(hProcess ∈ winnt.HANDLE, hModule ∈ minwindef.HMODULE, cb ∈ minwindef.DWORD) (lpmodinfo ∈ MODULEINFO, r ∈ minwindef.BOOL) { host expr call K32GetModuleInformation(hProcess, hModule, &lpmodinfo, cb) stdcall lib "kernel32" }
     pub fn K32EmptyWorkingSet(hProcess ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call K32EmptyWorkingSet stdcall lib "kernel32" }
     pub fn K32InitializeProcessForWsWatch(hProcess ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call K32InitializeProcessForWsWatch stdcall lib "kernel32" }
@@ -47,6 +48,5 @@ module windows/psapi {
     pub PSAPI_VERSION = 2
 }
 // left out, a pointer to what the header does not say: K32GetDeviceDriverBaseNameA, K32GetDeviceDriverFileNameA, K32GetMappedFileNameA
-// left out, a pointer whose direction the header does not say: K32GetModuleFileNameExA
 // left out, it is given a function, and SAL does not say until when the host calls it: K32EnumPageFilesA
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): K32EnumPageFilesW, K32GetDeviceDriverBaseNameW, K32GetDeviceDriverFileNameW, K32GetMappedFileNameW, K32GetModuleBaseNameW, K32GetModuleFileNameExW, K32GetProcessImageFileNameW

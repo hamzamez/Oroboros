@@ -51,7 +51,7 @@ fn mirror(from ∈ String, to ∈ String) {
             pattern = source ++ "\\*"
             (m, f, b, l) = if !nulfree(target) || !nulfree(pattern) { (n, files, bytes, lost + 1) } else {
                 ignore(fileapi.CreateDirectoryA(target, 'none))
-                fileapi.search(pattern, (n, files, bytes, lost), fn(acc, d) {
+                fileapi.searchBasic(pattern, (n, files, bytes, lost), fn(acc, d) {
                     (m, f, b, l) = acc
                     name = d.cFileName[0:end(d.cFileName)]
                     if !utf8_valid(name) { (m, f, b, l + 1) } else {

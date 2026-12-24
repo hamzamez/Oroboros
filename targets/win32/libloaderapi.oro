@@ -7,6 +7,11 @@ module windows/libloaderapi {
 
     pub fn GetModuleHandleA(p ∈ String) (r ∈ Option(minwindef.HMODULE)) where nulfree(p) ensure p' ↦ _ { host expr call GetModuleHandleA stdcall lib "kernel32" niche NULL }
     pub fn LoadLibraryA(p ∈ String) (r ∈ Option(minwindef.HMODULE)) where nulfree(p) ensure p' ↦ _ { host expr call LoadLibraryA stdcall lib "kernel32" niche NULL }
+
+    // the path of a module's file, the program's own under 'none: at most what b holds, cut there, so n = len(b) is a path cut short
+    pub fn GetModuleFileNameA(m ∈ Option(minwindef.HMODULE), b ∈ Array(0..255) inout) (n ∈ minwindef.DWORD) where len(b) <= 2^32-1 ensure n <= len(b) {
+        host expr call GetModuleFileNameA(m, b, len(b)) stdcall lib "kernel32"
+    }
 }
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/libloaderapi {
@@ -15,7 +20,6 @@ module windows/libloaderapi {
     pub fn FreeLibrary(hLibModule ∈ minwindef.HMODULE) (r ∈ minwindef.BOOL) { host expr call FreeLibrary stdcall lib "kernel32" }
     pub fn FreeLibraryAndExitThread(hLibModule ∈ minwindef.HMODULE, dwExitCode ∈ minwindef.DWORD) (∅) { host stmt call FreeLibraryAndExitThread stdcall lib "kernel32" }
     pub fn FreeResource(hResData ∈ minwindef.HGLOBAL) (r ∈ minwindef.BOOL) { host expr call FreeResource stdcall lib "kernel32" }
-    pub fn GetModuleFileNameA(hModule ∈ Option(minwindef.HMODULE), lpFilename ∈ Array(0..255) inout) (r ∈ minwindef.DWORD) where len(lpFilename) <= 2^32-1 { host expr call GetModuleFileNameA(hModule, lpFilename, len(lpFilename)) stdcall lib "kernel32" }
     pub fn GetModuleHandleExA(dwFlags ∈ minwindef.DWORD, lpModuleName ∈ String) (phModule ∈ Option(minwindef.HMODULE), r ∈ minwindef.BOOL) where nulfree(lpModuleName) { host expr call GetModuleHandleExA(dwFlags, lpModuleName, &phModule) stdcall lib "kernel32" }
     pub fn GetModuleHandleExA_null(dwFlags ∈ minwindef.DWORD) (phModule ∈ Option(minwindef.HMODULE), r ∈ minwindef.BOOL) { host expr call GetModuleHandleExA(dwFlags, NULL, &phModule) stdcall lib "kernel32" }
     pub fn LoadLibraryExA(lpLibFileName ∈ String, dwFlags ∈ minwindef.DWORD) (r ∈ Option(minwindef.HMODULE)) where nulfree(lpLibFileName) { host expr call LoadLibraryExA(lpLibFileName, NULL, dwFlags) stdcall lib "kernel32" niche NULL }

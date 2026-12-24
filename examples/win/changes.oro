@@ -57,7 +57,7 @@ fn watch(dir, last ∈ String) {
                 ok == 0 -> { ignore(print.print_str("no more")); () }
                 got == 0 -> { ignore(print.print_str("too many to tell")); again(false) }
                 else -> again(loop at = 0, seen = false {
-                    at + 12 > got || at + 12 > len(b) -> seen
+                    at + 12 > got -> seen
                     else -> {
                         n = dword(b, at + 8)
                         name = if n <= 65535 { text(b, at + 12, n) } else { "?" }

@@ -1,0 +1,84 @@
+// A server's log shown as it is written: the answer has no end yet, so its body is read piece by
+// piece, each shown when it comes, and the lines counted. A piece ends where the network cut it,
+// inside a letter too, so the pieces go through the browser's own decoder first, whose pieces are
+// text. The state is what the reading came to: reading, ended, cut short, or stopped by the button.
+//
+// To read all is to read a piece, and then all: a function that calls itself, which the language
+// has not. The turn is the browser's: each piece shown says "next" on a target of its own, and what
+// hears it reads one more. The page is feed.html beside this file:
+//
+//   oro build -target=browser -o=feed.mjs examples/page/feed.oro
+use browser
+use browser/document
+use browser/window
+use browser/Element
+use browser/Event
+use browser/EventTarget
+use browser/Node
+use browser/Promise
+use browser/ReadableStream
+use browser/ReadableStreamDefaultReader as Reader
+use browser/ReadableWritablePair
+use browser/Response
+use browser/TextDecoderStream
+use js
+
+fn say(id ∈ String, s ∈ String) () {
+    case document.getElementById(id) {
+        'none -> ()
+        'some(e) -> Node.set_textContent(e, s)
+    }
+}
+
+// the lines a text ends
+fn ended(t ∈ String) (0..2^53-1) {
+    b = utf8_encode(t)
+    loop i = 0, n = 0 {
+        i < len(b) -> again(i + 1, if b[i] == 10 { n + 1 } else { n })
+        else -> n
+    }
+}
+
+fn show(lines ∈ 0..2^53-1 inout, piece ∈ String) () {
+    n = lines
+    k = ended(piece)
+    lines := if n < 2^53 - 1 - k { n + k } else { n }
+    say("lines", decimal(lines))
+    case document.getElementById("log") {
+        'none -> ()
+        'some(e) -> Element.append_Strings(e, piece)
+    }
+}
+
+fn read(body ∈ browser.ReadableStream, lines ∈ 0..2^53-1 inout, over ∈ Bool inout) () {
+    d = TextDecoderStream.new()
+    r = Reader.new(ReadableStream.pipeThrough(body, ReadableWritablePair.new(TextDecoderStream.readable(d), TextDecoderStream.writable(d))))
+    turn = EventTarget.new()
+    EventTarget.addEventListener(turn, "next", fn(_) {
+        Promise.then2(browser.Value)(Reader.read(r), fn(v) {
+            if js.Boolean(js.get(v, "done")) { over := true; say("state", "ended") } else {
+                show(lines, js.String(js.get(v, "value")))
+                ignore(EventTarget.dispatchEvent(turn, Event.new("next")))
+            }
+        }, fn(_) { over := true; say("state", "cut short") })
+    })
+    case document.getElementById("stop") {
+        'none -> ()
+        'some(e) -> EventTarget.addEventListener(e, "click", fn(_) {
+            if over { () } else { Promise.then(browser.Value)(Reader.cancel(r), fn(_) { say("state", "stopped") }) }
+        })
+    }
+    say("state", "reading")
+    ignore(EventTarget.dispatchEvent(turn, Event.new("next")))
+}
+
+export fn main() {
+    var lines := 0
+    var over := false
+    Promise.then2(browser.Response)(window.fetch_String("log"), fn(r) {
+        case Response.body(r) {
+            'none -> say("state", "no log")
+            'some(b) -> if Response.ok(r) { read(b, lines, over) } else { say("state", "no log") }
+        }
+    }, fn(_) { say("state", "no answer") })
+}

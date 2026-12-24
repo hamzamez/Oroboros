@@ -78,6 +78,7 @@ type relCtx struct {
 	// borrow read out of a map is stored into, whose uses are the map's too; and, after ownership, the slot span of each
 	// table released by its drop glue
 	keysIn      []keyMove
+	keyed       []storedAt // the same, and where
 	borrows     []borrowExt
 	dropOf      map[V]int
 	borrowOf    map[V][]V     // a String read out of a table's cell: its owner, the table, or each table that lent that one what it holds
@@ -355,6 +356,7 @@ func (c *relCtx) apply(m modes, s *Stmt, at loc, add func(V, use), edge func(to,
 			if s.Op == OCall { // a key's address, the text its map's from here on, and never released by its own name
 				add(a, use{at: at, kind: useMove})
 				c.keysIn = append(c.keysIn, keyMove{c.rootOf(a), o.to})
+				c.keyed = append(c.keyed, storedAt{c.rootOf(a), o.to, at})
 				break
 			}
 			// A TABLE OF BORROWS (containment-research §2): a key read out of a map stored into a table is still the map's, so the map lives while the table's storage is used, and the table owns only itself

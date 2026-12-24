@@ -24,6 +24,9 @@ var PlantSharedReleased bool
 // PlantShareAlways makes a share for every table, given back or not (TestAShareIsMadeWhereItBuys).
 var PlantShareAlways bool
 
+// PlantNoShareOfKeys leaves a map's keys as they were: one key a program reads after, or a literal's, and none is given back (TestAMapSharesItsKeys).
+var PlantNoShareOfKeys bool
+
 const (
 	shareName   = "share"
 	releaseText = "release-text"
@@ -64,20 +67,24 @@ func (c *relCtx) owedShares() []put {
 		theirs[find(c.rootOf(v))] = true
 	}
 	bytes := c.asBytes(find)
-	for _, st := range c.stored {
+	stored := slices.Clone(c.stored)
+	if !PlantNoShareOfKeys {
+		stored = append(stored, c.keyed...) // a map's keys, each an address put in a cell of its table
+	}
+	for _, st := range stored {
 		if bytes[find(st.a)] {
 			theirs[find(c.rootOf(st.via))] = true
 		}
 	}
 	mine, times := map[V]bool{}, map[storedAt]int{}
-	for _, st := range c.stored {
+	for _, st := range stored {
 		if (c.births[st.a] || made(st.a)) && !c.emptyLiteral(st.a) {
 			mine[find(c.rootOf(st.via))] = true
 		}
 		times[storedAt{a: st.a, at: st.at}]++
 	}
 	var out []put
-	for _, st := range c.stored {
+	for _, st := range stored {
 		cls := find(c.rootOf(st.via))
 		if !mine[cls] || theirs[cls] || c.emptyLiteral(st.a) {
 			continue
@@ -138,7 +145,7 @@ func (c *relCtx) boughtShares(ps []put) []put {
 	drops := c2.drops(func(v V) bool { return owned[v] })
 	var out []put
 	for _, p := range ps {
-		if v := c2.rootOf(p.via); owned[v] && drops[v] == -1 {
+		if v := c2.rootOf(p.via); owned[v] && drops[v] != 0 {
 			out = append(out, p)
 		}
 	}

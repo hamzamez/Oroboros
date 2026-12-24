@@ -171,7 +171,7 @@ module go/go/token {
         // the files, those self has already among them left as they are. "The caller must ensure that no pair of Files that would appear in the resulting
         // FileSet overlap", or Go panics: false here, the files before the first that overlaps added
         pub fn AddExistingFiles(self ∈ FileSet, files ∈ Array(`go/go/token`.File)) (Bool) variadic ensure files' == files && files' ↦ _ {
-            host expr "func(s *token.FileSet, fs ...*token.File) (ok bool) { defer func() { ok = recover() == nil }(); s.AddExistingFiles(fs...); return true }(${self}, ${files}...)" import "go/token"
+            host expr "func(s *token.FileSet, files ...*token.File) (ok bool) { defer func() { ok = recover() == nil }(); s.AddExistingFiles(files...); return true }(${self}, ${files}...)" import "go/token"
         }
         pub fn RemoveFile(self ∈ FileSet, file ∈ `go/go/token`.File) (FileSet) { host stmt "${self}.RemoveFile(${file})" }
         // the file a place is in, or none

@@ -1268,7 +1268,7 @@ func (e *ev) prim(name string, as []Val) Val {
 	}
 	// AN INTEGER IS A DOUBLE WHERE IT IS WITHIN ±2^53, F64 being a set of numbers and no other sort: at a host's F64 it is given as round(F64, n), which is n, its bound the obligation that a rounding of an integer has (numbers.md §5). A constant was
 	// converted, and one known when the program runs reached the verifier (golib's workers, browser-draw). PlantIntegerNoDouble.
-	if e.logic == nil && !e.cur.closed && p.Form != "" && !PlantIntegerNoDouble {
+	if e.logic == nil && !e.cur.closed && (p.Form != "" || p.CSym != "") && !PlantIntegerNoDouble {
 		for i := range as {
 			if i < len(p.Args) {
 				as[i] = e.asDouble(as[i], p.Args[i])

@@ -150,6 +150,13 @@ module llvm {
     // ONTO C's float, binary32 (ADR 0291): `fptrunc` rounds a double to the nearest float, and `fpext`, exact, gives back the
     // double that is it. LLVM makes `fadd float` of the pair around `fadd double` where both operands were floats.
     pub fn fsingle(x ∈ F64) (r ∈ float(2, 24, -126, 127)) pure ensure r == round(float(2, 24, -126, 127), x) { host expr "%s${#} = fptrunc ${x} to float\n${r} = fpext float %s${#} to double" }
+    // ---- the host's double and float (numbers.md §6.3, ADR 0291): what a C function answers, and the way back is num.of_double, of these two: whether it is an element of F64, and it as one. −0 is given as 0.
+    pub set double = host "double"
+    axiom double ⊆ Shared
+    pub set float = host "double"
+    axiom float ⊆ Shared
+    pub fn finite(x ∈ double) (r ∈ Bool) pure { host expr "%a${#} = call double @llvm.fabs.f64(double ${x:v})\n${r} = fcmp ole double %a${#}, 0x7FEFFFFFFFFFFFFF" import "declare double @llvm.fabs.f64(double)" }
+    pub fn f64(x ∈ double) (F64) pure where llvm.finite(x) { host expr "fadd ${x}, 0.0" }
     // N's order on F64 is IEEE's on finite doubles, which compares them as
     // reals (§5.11): `fcmp oeq` reads −0 = +0, as d does. With NaN not in F64,
     // an ordered predicate and its unordered twin agree on every pair; the

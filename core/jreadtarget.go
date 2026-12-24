@@ -1784,6 +1784,9 @@ func (p *parser) reprForm() (TargetForm, error) {
 		return f, nil
 	}
 	lo, hi, ok := IntRangeBig(s)
+	if !ok && p.is("host") { // a set of numbers held as a double, and otherwise in memory and at a C call (ADR 0291)
+		return hosted(ReprForm{Of: "memory", Name: s})
+	}
 	if !ok || lo == nil || hi == nil {
 		return nil, p.errorf("`repr` chooses how a range, `ref(T)`, `T niche`, `T record { m }`, `throws`, `big`, `shift`, `wrap`, `double`, `divide`, `scalar`, `narrow` or `segment` is held, and %s is none", ShowSet(s))
 	}

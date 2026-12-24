@@ -47,6 +47,17 @@ func (e *ev) inNumbers(v Val, ty string) *ir.Prop {
 	return ir.False
 }
 
+// owesFormat is what a number owes where the host's set of a narrower type is wanted, C's `float`: to be one of its values (ADR 0291). What the host made at that set is one.
+func (e *ev) owesFormat(v Val, ty, def, param string) {
+	g := e.tg.OwedAt(ty)
+	if g == "" {
+		return
+	}
+	if made, _ := e.hostGiven(v); made != ty {
+		e.owesNumbers(v, g, def, param)
+	}
+}
+
 // owesNumbers is a parameter's claim in a set of numbers.
 func (e *ev) owesNumbers(v Val, ty, def, param string) {
 	if def == "" || e.logic != nil || !ofNumbers(ty) {

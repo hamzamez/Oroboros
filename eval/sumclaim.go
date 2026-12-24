@@ -115,6 +115,9 @@ func (e *ev) payloads(w tup, vr variant, def, param string) Val {
 		if known {
 			for _, c := range vr.of[j] {
 				if tag.IsInt64() && tag.Int64() == c.tag {
+					if len(vr.unit) > j && vr.unit[j] {
+						ty = core.UnitType // its slot is a word, and what is given is (): 'some(()) was no Option(())
+					}
 					at := param + "'" + c.name // said as the old compiler said it: `o'some`
 					out[j+1] = e.intoSet(w.vs[j+1], ty, def, at)
 				}

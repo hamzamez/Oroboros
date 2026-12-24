@@ -69,7 +69,7 @@ func (e *ev) header(f clo, as []Val) []Val {
 			}
 		}
 		e.owesPurity(f.def, i, p, as[i])
-		out[i] = e.intoSet(as[i], p.Type, f.def, p.Name)
+		out[i] = e.intoSet(e.embedded(as[i], e.prog.denotes(p.Type)), p.Type, f.def, p.Name)
 		// AN ARROW'S DOMAIN IS OWED WHERE IT IS APPLIED (id_T ∘ f ∘ id_S): a λ given at `g ∈ fn(x ∈ 0..9) (Int)` carries the
 		// domain, and `g(500)` in the body owes 500 ∈ 0..9. Applied bare, the λ took 500 (TestAnArrowsDomainIsOwedWhereItIsApplied).
 		// PlantArrowDomainUnread.

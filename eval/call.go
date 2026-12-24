@@ -249,8 +249,23 @@ func (e *ev) placesCall(f Val, name string, as []Val, lent []int, results int, c
 	if len(val) == 1 {
 		return val[0]
 	}
+	if g, ok := f.(glob); ok {
+		return answers(e.tg.Prims.At(g.name), val)
+	}
 	return tup{vs: val}
 }
+
+// answers is what a call gives back, several values: of a host's function a product, and no variant of ours, since utf8.DecodeRuneInString's two passed for an Option(Int).
+// One of the program's own may answer a variant, its tag and its slots.
+func answers(p emit.Prim, vs []Val) Val {
+	if p.Program || PlantHostPairOfNothing {
+		return tup{vs: vs}
+	}
+	return tup{vs: vs, of: plainProduct}
+}
+
+// PlantHostPairOfNothing does not say it (TestAPairIsNoOption).
+var PlantHostPairOfNothing bool
 
 // A HOST WRITES A PLACE'S OWN STORAGE (ADR 0048: a host writes a cell through a reference to a fresh copy). What a place lent to
 // a host holds is written in place, so it must be storage the place owns: a buffer's live version. A cell holds a value, and a
@@ -452,7 +467,7 @@ func (e *ev) applyThreaded(f Val, as []Val, n int) Val {
 		}
 		out = append(out, e.known(r, ty))
 	}
-	return tup{vs: out}
+	return answers(p, out)
 }
 
 // known is a host's value of a set.
@@ -516,7 +531,7 @@ func (e *ev) reflect(p emit.Prim, res []ir.V) Val {
 		}
 		out = append(out, e.known(r, ty))
 	}
-	return tup{vs: out}
+	return answers(p, out)
 }
 
 // PlantUnitCallAValue answers a host call declared () as a value of no sort (TestAHostCallDeclaredUnitIsTheUnit).

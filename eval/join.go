@@ -122,7 +122,7 @@ func (e *ev) join(vs []Val, mark ir.V, cols *[][]Val, res *[]ir.V) Val {
 				e.refuseArms(first, v)
 			}
 		}
-		return tup{rel: owedBy(vs), vs: parts(len(f.vs), func(v Val, i int) Val {
+		return tup{rel: owedBy(vs), of: e.oneOf(first, vs), vs: parts(len(f.vs), func(v Val, i int) Val {
 			w, ok := v.(tup)
 			if !ok || len(w.vs) != len(f.vs) {
 				e.refuseArms(first, v)
@@ -1468,3 +1468,26 @@ var PlantChoicesApart bool
 // PlantNegationOfComparisonOnly writes L4's ¬c only where c is a comparison, as before: a host's test against its second
 // constant keeps the tag (TestACaseOverAChoiceIsDecidedInItsArms).
 var PlantNegationOfComparisonOnly bool
+
+// oneOf is what every arm's value is of: a variant, or a plain product. A pair chosen by an `if` was of nothing said, and `f(if c { (0, 7) } else { (1, 5) })` passed for an
+// Option(Int), its first number read as the tag (plainvalue-2026-12-24). PlantJoinedPairOfNothing.
+func (e *ev) oneOf(first Val, vs []Val) string {
+	of := ""
+	for _, v := range vs {
+		t, ok := v.(tup)
+		if !ok || PlantJoinedPairOfNothing {
+			continue
+		}
+		s := t.variantOf(e)
+		if s != "" && of != "" && s != of && e.logic == nil {
+			e.refuseArms(first, v)
+		}
+		if s != "" {
+			of = s
+		}
+	}
+	return of
+}
+
+// PlantJoinedPairOfNothing forgets it (TestAPairIsNoOption).
+var PlantJoinedPairOfNothing bool

@@ -84,7 +84,7 @@ fn draw(c ∈ browser.CanvasRenderingContext2D, ball ∈ browser.Path2D, x ∈ 0
     cx.fillRect(c, at, high - 4, bat, 4)
     cx.save(c)
     cx.translate(c, x, y)
-    cx.fill1_Path2D(c, ball)
+    cx.fill_Path2D(c, ball)
     cx.restore(c)
 }
 
@@ -110,7 +110,7 @@ export fn main() {
             var missed := 0
             EventTarget.addEventListener(window.window(), "keydown", fn(e) { press(e, true, way) })
             EventTarget.addEventListener(window.window(), "keyup", fn(e) { press(e, false, way) })
-            ignore(window.setInterval2(fn() {
+            ignore(window.setInterval(fn() {
                 held = way
                 pushed = stick()
                 step(x, y, dx, dy, at, if held != 0 { held } else { pushed }, kept, missed)

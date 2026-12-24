@@ -6,11 +6,9 @@ module browser/PushEncryptionKeyName {
 
 module browser/PushManager {
     pub fn supportedContentEncodings() (r ∈ Option(Array(String))) ensure r ↦ _ { host expr "(typeof PushManager === \"undefined\" ? null : PushManager.supportedContentEncodings)" }
-    pub fn subscribe(self ∈ browser.PushManager) (browser.Promise(browser.PushSubscription)) { host expr "${self}.subscribe()" }
-    pub fn subscribe1(self ∈ browser.PushManager, options ∈ browser.PushSubscriptionOptionsInit) (browser.Promise(browser.PushSubscription)) { host expr "${self}.subscribe(${options})" }
+    pub fn subscribe(self ∈ browser.PushManager, options ∈ browser.PushSubscriptionOptionsInit optional) (browser.Promise(browser.PushSubscription)) { host expr "${self}.subscribe(${options})" }
     pub fn getSubscription(self ∈ browser.PushManager) (browser.Promise(browser.Value)) { host expr "${self}.getSubscription()" }
-    pub fn permissionState(self ∈ browser.PushManager) (browser.Promise(browser.PermissionState)) { host expr "${self}.permissionState()" }
-    pub fn permissionState1(self ∈ browser.PushManager, options ∈ browser.PushSubscriptionOptionsInit) (browser.Promise(browser.PermissionState)) { host expr "${self}.permissionState(${options})" }
+    pub fn permissionState(self ∈ browser.PushManager, options ∈ browser.PushSubscriptionOptionsInit optional) (browser.Promise(browser.PermissionState)) { host expr "${self}.permissionState(${options})" }
 }
 
 module browser/PushSubscription {

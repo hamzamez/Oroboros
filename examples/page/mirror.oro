@@ -65,7 +65,7 @@ fn open(film ∈ browser.HTMLVideoElement) () {
 fn show(film ∈ browser.HTMLVideoElement, devices ∈ browser.MediaDevices) () {
     ask = MediaStreamConstraints.new()
     MediaStreamConstraints.set_video(ask, true)
-    p = MediaDevices.getUserMedia1(devices, ask)
+    p = MediaDevices.getUserMedia(devices, ask)
     `Promise.then2`(browser.MediaStream)(p, fn(s) {
         HTMLMediaElement.set_srcObject(film, s)
         t = MediaStream.getVideoTracks(s)

@@ -201,12 +201,16 @@ func declaration(c Call, iface, self string) string {
 		ps = append(ps, "self ∈ browser."+iface)
 	}
 	var ens []string
+	n := 0
 	for i, p := range c.Params {
 		s := c.Sets[i]
 		if s.J == "" { // null, written in the call
 			continue
 		}
 		ps = append(ps, q(p.Name)+" ∈ "+s.J)
+		if n++; n > least(c) {
+			ps[len(ps)-1] += " optional"
+		}
 		if s.Copied {
 			ens = append(ens, fmt.Sprintf("%s' == %s", q(p.Name), q(p.Name)))
 		}
@@ -288,8 +292,8 @@ func (pg *Page) own(n string, c Call) string {
 		if !ok {
 			continue
 		}
-		fits := len(up.Sets) == len(c.Sets) && pg.below(c.Res, up.Res)
-		for i := 0; fits && i < len(c.Sets); i++ {
+		fits := len(up.Sets) <= len(c.Sets) && least(c) <= least(up) && pg.below(c.Res, up.Res) // it takes every call the one above does
+		for i := 0; fits && i < len(up.Sets); i++ {
 			fits = up.Sets[i].J == c.Sets[i].J && up.Sets[i].Null == c.Sets[i].Null
 		}
 		if !fits {

@@ -38,7 +38,7 @@ fn typed(id ∈ String) (String) {
     }
 }
 
-fn octets(s ∈ String) (Array(0..255)) { TextEncoder.encode1(TextEncoder.new(), s) }
+fn octets(s ∈ String) (Array(0..255)) { TextEncoder.encode(TextEncoder.new(), s) }
 
 // a digit in base sixteen, or none
 fn digit(c ∈ 0..255) (Option(0..15)) {

@@ -7,12 +7,9 @@ module browser/URL {
     pub fn createObjectURL(obj ∈ browser.Blob) (String) { host expr "URL.createObjectURL(${obj})" }
     pub fn createObjectURL_MediaSource(obj ∈ browser.MediaSource) (String) { host expr "URL.createObjectURL(${obj})" }
     pub fn revokeObjectURL(url ∈ String) () { host stmt "URL.revokeObjectURL(${url})" }
-    pub fn new(url ∈ String) (result.Result(browser.URL, js.Error)) throws { host expr "new URL(${url})" }
-    pub fn new2(url ∈ String, base ∈ String) (result.Result(browser.URL, js.Error)) throws { host expr "new URL(${url}, ${base})" }
-    pub fn parse(url ∈ String) (Option(browser.URL)) { host expr "URL.parse(${url})" }
-    pub fn parse2(url ∈ String, base ∈ String) (Option(browser.URL)) { host expr "URL.parse(${url}, ${base})" }
-    pub fn canParse(url ∈ String) (Bool) pure { host expr "URL.canParse(${url})" }
-    pub fn canParse2(url ∈ String, base ∈ String) (Bool) pure { host expr "URL.canParse(${url}, ${base})" }
+    pub fn new(url ∈ String, base ∈ String optional) (result.Result(browser.URL, js.Error)) throws { host expr "new URL(${url}, ${base})" }
+    pub fn parse(url ∈ String, base ∈ String optional) (Option(browser.URL)) { host expr "URL.parse(${url}, ${base})" }
+    pub fn canParse(url ∈ String, base ∈ String optional) (Bool) pure { host expr "URL.canParse(${url}, ${base})" }
     pub fn href(self ∈ browser.URL) (String) { host expr "${self}.href" }
     pub fn set_href(self ∈ browser.URL, value ∈ String) (result.Result((), js.Error)) throws { host stmt "${self}.href = ${value}" }
     pub fn origin(self ∈ browser.URL) (String) { host expr "${self}.origin" }
@@ -39,18 +36,15 @@ module browser/URL {
 }
 
 module browser/URLSearchParams {
-    pub fn new() (browser.URLSearchParams) { host expr "new URLSearchParams()" }
-    pub fn new1(init ∈ Array(Array(String))) (browser.URLSearchParams) ensure init' == init && init' ↦ _ { host expr "new URLSearchParams(${init})" }
-    pub fn new1_Record(init ∈ browser.Record) (browser.URLSearchParams) { host expr "new URLSearchParams(${init})" }
-    pub fn new1_String(init ∈ String) (browser.URLSearchParams) { host expr "new URLSearchParams(${init})" }
+    pub fn new(init ∈ Array(Array(String)) optional) (browser.URLSearchParams) ensure init' == init && init' ↦ _ { host expr "new URLSearchParams(${init})" }
+    pub fn new_Record(init ∈ browser.Record) (browser.URLSearchParams) { host expr "new URLSearchParams(${init})" }
+    pub fn new_String(init ∈ String) (browser.URLSearchParams) { host expr "new URLSearchParams(${init})" }
     pub fn size(self ∈ browser.URLSearchParams) (0..2^32-1) { host expr "${self}.size" }
     pub fn append(self ∈ browser.URLSearchParams, name ∈ String, value ∈ String) () { host stmt "${self}.append(${name}, ${value})" }
-    pub fn delete(self ∈ browser.URLSearchParams, name ∈ String) () { host stmt "${self}.delete(${name})" }
-    pub fn delete2(self ∈ browser.URLSearchParams, name ∈ String, value ∈ String) () { host stmt "${self}.delete(${name}, ${value})" }
+    pub fn delete(self ∈ browser.URLSearchParams, name ∈ String, value ∈ String optional) () { host stmt "${self}.delete(${name}, ${value})" }
     pub fn get(self ∈ browser.URLSearchParams, name ∈ String) (Option(String)) { host expr "${self}.get(${name})" }
     pub fn getAll(self ∈ browser.URLSearchParams, name ∈ String) (r ∈ Array(String)) ensure r ↦ _ { host expr "${self}.getAll(${name})" }
-    pub fn has(self ∈ browser.URLSearchParams, name ∈ String) (Bool) { host expr "${self}.has(${name})" }
-    pub fn has2(self ∈ browser.URLSearchParams, name ∈ String, value ∈ String) (Bool) { host expr "${self}.has(${name}, ${value})" }
+    pub fn has(self ∈ browser.URLSearchParams, name ∈ String, value ∈ String optional) (Bool) { host expr "${self}.has(${name}, ${value})" }
     pub fn `set`(self ∈ browser.URLSearchParams, name ∈ String, value ∈ String) () { host stmt "${self}.set(${name}, ${value})" }
     pub fn sort(self ∈ browser.URLSearchParams) () { host stmt "${self}.sort()" }
     pub fn keys(self ∈ browser.URLSearchParams) (r ∈ Array(String)) ensure r ↦ _ { host expr "Array.from(${self}.keys())" }

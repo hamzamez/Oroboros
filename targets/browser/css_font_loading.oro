@@ -5,10 +5,8 @@
 // its promise.
 module browser/FontFace {
     use result
-    pub fn new(family ∈ String, source ∈ String) (browser.FontFace) { host expr "new FontFace(${family}, ${source})" }
-    pub fn new_Ints(family ∈ String, source ∈ Array(0..255)) (browser.FontFace) { host expr "new FontFace(${family}, ${source})" }
-    pub fn new3(family ∈ String, source ∈ String, descriptors ∈ browser.FontFaceDescriptors) (browser.FontFace) { host expr "new FontFace(${family}, ${source}, ${descriptors})" }
-    pub fn new3_Ints(family ∈ String, source ∈ Array(0..255), descriptors ∈ browser.FontFaceDescriptors) (browser.FontFace) { host expr "new FontFace(${family}, ${source}, ${descriptors})" }
+    pub fn new(family ∈ String, source ∈ String, descriptors ∈ browser.FontFaceDescriptors optional) (browser.FontFace) { host expr "new FontFace(${family}, ${source}, ${descriptors})" }
+    pub fn new_Ints(family ∈ String, source ∈ Array(0..255), descriptors ∈ browser.FontFaceDescriptors optional) (browser.FontFace) { host expr "new FontFace(${family}, ${source}, ${descriptors})" }
     pub fn family(self ∈ browser.FontFace) (String) { host expr "${self}.family" }
     pub fn set_family(self ∈ browser.FontFace, value ∈ String) () { host stmt "${self}.family = ${value}" }
     pub fn style(self ∈ browser.FontFace) (String) { host expr "${self}.style" }
@@ -84,17 +82,14 @@ module browser/FontFaceSet {
     pub fn set_onloadingdone_null(self ∈ browser.FontFaceSet) () { host stmt "${self}.onloadingdone = null" }
     pub fn set_onloadingerror(self ∈ browser.FontFaceSet, value ∈ fn(ev ∈ browser.FontFaceSetLoadEvent) () ordered) () { host stmt "${self}.onloadingerror = ${value}" }
     pub fn set_onloadingerror_null(self ∈ browser.FontFaceSet) () { host stmt "${self}.onloadingerror = null" }
-    pub fn load(self ∈ browser.FontFaceSet, font ∈ String) (browser.Promise(Array(browser.FontFace))) { host expr "${self}.load(${font})" }
-    pub fn load2(self ∈ browser.FontFaceSet, font ∈ String, text ∈ String) (browser.Promise(Array(browser.FontFace))) { host expr "${self}.load(${font}, ${text})" }
-    pub fn check(self ∈ browser.FontFaceSet, font ∈ String) (result.Result(Bool, js.Error)) throws { host expr "${self}.check(${font})" }
-    pub fn check2(self ∈ browser.FontFaceSet, font ∈ String, text ∈ String) (result.Result(Bool, js.Error)) throws { host expr "${self}.check(${font}, ${text})" }
+    pub fn load(self ∈ browser.FontFaceSet, font ∈ String, text ∈ String optional) (browser.Promise(Array(browser.FontFace))) { host expr "${self}.load(${font}, ${text})" }
+    pub fn check(self ∈ browser.FontFaceSet, font ∈ String, text ∈ String optional) (result.Result(Bool, js.Error)) throws { host expr "${self}.check(${font}, ${text})" }
     pub fn ready(self ∈ browser.FontFaceSet) (browser.Promise(browser.FontFaceSet)) { host expr "${self}.ready" }
     pub fn status(self ∈ browser.FontFaceSet) (browser.FontFaceSetLoadStatus) { host expr "${self}.status" }
 }
 
 module browser/FontFaceSetLoadEvent {
-    pub fn new(type ∈ String) (browser.FontFaceSetLoadEvent) { host expr "new FontFaceSetLoadEvent(${type})" }
-    pub fn new2(type ∈ String, eventInitDict ∈ browser.FontFaceSetLoadEventInit) (browser.FontFaceSetLoadEvent) { host expr "new FontFaceSetLoadEvent(${type}, ${eventInitDict})" }
+    pub fn new(type ∈ String, eventInitDict ∈ browser.FontFaceSetLoadEventInit optional) (browser.FontFaceSetLoadEvent) { host expr "new FontFaceSetLoadEvent(${type}, ${eventInitDict})" }
     pub fn fontfaces(self ∈ browser.FontFaceSetLoadEvent) (Array(browser.FontFace)) { host expr "${self}.fontfaces" }
 }
 

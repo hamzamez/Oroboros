@@ -14,8 +14,7 @@ module browser/ReportBody {
 }
 
 module browser/ReportingObserver {
-    pub fn new(callback ∈ browser.ReportingObserverCallback) (browser.ReportingObserver) { host expr "new ReportingObserver(${callback})" }
-    pub fn new2(callback ∈ browser.ReportingObserverCallback, options ∈ browser.ReportingObserverOptions) (browser.ReportingObserver) { host expr "new ReportingObserver(${callback}, ${options})" }
+    pub fn new(callback ∈ browser.ReportingObserverCallback, options ∈ browser.ReportingObserverOptions optional) (browser.ReportingObserver) { host expr "new ReportingObserver(${callback}, ${options})" }
     pub fn observe(self ∈ browser.ReportingObserver) () { host stmt "${self}.observe()" }
     pub fn disconnect(self ∈ browser.ReportingObserver) () { host stmt "${self}.disconnect()" }
     pub fn takeRecords(self ∈ browser.ReportingObserver) (r ∈ Array(browser.Report)) ensure r ↦ _ { host expr "${self}.takeRecords()" }

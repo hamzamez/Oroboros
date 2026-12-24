@@ -3,19 +3,12 @@
 // changed or gone; stream gives pieces. FileReader is the older way, by events, one reading at a time: a second begun before the first is done throws,
 // and only a wrong program begins it.
 module browser/Blob {
-    pub fn new() (browser.Blob) { host expr "new Blob()" }
-    pub fn new1(blobParts ∈ Array(Array(0..255))) (browser.Blob) ensure blobParts' == blobParts && blobParts' ↦ _ { host expr "new Blob(${blobParts})" }
-    pub fn new1_Blobs(blobParts ∈ Array(browser.Blob)) (browser.Blob) ensure blobParts' == blobParts && blobParts' ↦ _ { host expr "new Blob(${blobParts})" }
-    pub fn new1_Strings(blobParts ∈ Array(String)) (browser.Blob) ensure blobParts' == blobParts && blobParts' ↦ _ { host expr "new Blob(${blobParts})" }
-    pub fn new2(blobParts ∈ Array(Array(0..255)), options ∈ browser.BlobPropertyBag) (browser.Blob) ensure blobParts' == blobParts && blobParts' ↦ _ { host expr "new Blob(${blobParts}, ${options})" }
-    pub fn new2_Blobs(blobParts ∈ Array(browser.Blob), options ∈ browser.BlobPropertyBag) (browser.Blob) ensure blobParts' == blobParts && blobParts' ↦ _ { host expr "new Blob(${blobParts}, ${options})" }
-    pub fn new2_Strings(blobParts ∈ Array(String), options ∈ browser.BlobPropertyBag) (browser.Blob) ensure blobParts' == blobParts && blobParts' ↦ _ { host expr "new Blob(${blobParts}, ${options})" }
+    pub fn new(blobParts ∈ Array(Array(0..255)) optional, options ∈ browser.BlobPropertyBag optional) (browser.Blob) ensure blobParts' == blobParts && blobParts' ↦ _ { host expr "new Blob(${blobParts}, ${options})" }
+    pub fn new_Blobs(blobParts ∈ Array(browser.Blob), options ∈ browser.BlobPropertyBag optional) (browser.Blob) ensure blobParts' == blobParts && blobParts' ↦ _ { host expr "new Blob(${blobParts}, ${options})" }
+    pub fn new_Strings(blobParts ∈ Array(String), options ∈ browser.BlobPropertyBag optional) (browser.Blob) ensure blobParts' == blobParts && blobParts' ↦ _ { host expr "new Blob(${blobParts}, ${options})" }
     pub fn size(self ∈ browser.Blob) (0..2^53-1) pure { host expr "${self}.size" }
     pub fn type(self ∈ browser.Blob) (String) pure { host expr "${self}.type" }
-    pub fn slice(self ∈ browser.Blob) (browser.Blob) { host expr "${self}.slice()" }
-    pub fn slice1(self ∈ browser.Blob, start ∈ -2^53+1..2^53-1) (browser.Blob) { host expr "${self}.slice(${start})" }
-    pub fn slice2(self ∈ browser.Blob, start ∈ -2^53+1..2^53-1, end ∈ -2^53+1..2^53-1) (browser.Blob) { host expr "${self}.slice(${start}, ${end})" }
-    pub fn slice3(self ∈ browser.Blob, start ∈ -2^53+1..2^53-1, end ∈ -2^53+1..2^53-1, contentType ∈ String) (browser.Blob) { host expr "${self}.slice(${start}, ${end}, ${contentType})" }
+    pub fn slice(self ∈ browser.Blob, start ∈ -2^53+1..2^53-1 optional, end ∈ -2^53+1..2^53-1 optional, contentType ∈ String optional) (browser.Blob) { host expr "${self}.slice(${start}, ${end}, ${contentType})" }
     pub fn stream(self ∈ browser.Blob) (browser.ReadableStream) { host expr "${self}.stream()" }
     pub fn text(self ∈ browser.Blob) (browser.Promise(String)) { host expr "${self}.text()" }
     pub fn arrayBuffer(self ∈ browser.Blob) (browser.Promise(browser.ArrayBuffer)) { host expr "${self}.arrayBuffer()" }
@@ -36,12 +29,9 @@ module browser/EndingType {
 }
 
 module browser/File {
-    pub fn new(fileBits ∈ Array(Array(0..255)), fileName ∈ String) (browser.File) ensure fileBits' == fileBits && fileBits' ↦ _ { host expr "new File(${fileBits}, ${fileName})" }
-    pub fn new_Blobs(fileBits ∈ Array(browser.Blob), fileName ∈ String) (browser.File) ensure fileBits' == fileBits && fileBits' ↦ _ { host expr "new File(${fileBits}, ${fileName})" }
-    pub fn new_Strings(fileBits ∈ Array(String), fileName ∈ String) (browser.File) ensure fileBits' == fileBits && fileBits' ↦ _ { host expr "new File(${fileBits}, ${fileName})" }
-    pub fn new3(fileBits ∈ Array(Array(0..255)), fileName ∈ String, options ∈ browser.FilePropertyBag) (browser.File) ensure fileBits' == fileBits && fileBits' ↦ _ { host expr "new File(${fileBits}, ${fileName}, ${options})" }
-    pub fn new3_Blobs(fileBits ∈ Array(browser.Blob), fileName ∈ String, options ∈ browser.FilePropertyBag) (browser.File) ensure fileBits' == fileBits && fileBits' ↦ _ { host expr "new File(${fileBits}, ${fileName}, ${options})" }
-    pub fn new3_Strings(fileBits ∈ Array(String), fileName ∈ String, options ∈ browser.FilePropertyBag) (browser.File) ensure fileBits' == fileBits && fileBits' ↦ _ { host expr "new File(${fileBits}, ${fileName}, ${options})" }
+    pub fn new(fileBits ∈ Array(Array(0..255)), fileName ∈ String, options ∈ browser.FilePropertyBag optional) (browser.File) ensure fileBits' == fileBits && fileBits' ↦ _ { host expr "new File(${fileBits}, ${fileName}, ${options})" }
+    pub fn new_Blobs(fileBits ∈ Array(browser.Blob), fileName ∈ String, options ∈ browser.FilePropertyBag optional) (browser.File) ensure fileBits' == fileBits && fileBits' ↦ _ { host expr "new File(${fileBits}, ${fileName}, ${options})" }
+    pub fn new_Strings(fileBits ∈ Array(String), fileName ∈ String, options ∈ browser.FilePropertyBag optional) (browser.File) ensure fileBits' == fileBits && fileBits' ↦ _ { host expr "new File(${fileBits}, ${fileName}, ${options})" }
     pub fn name(self ∈ browser.File) (String) pure { host expr "${self}.name" }
     pub fn lastModified(self ∈ browser.File) (-2^53+1..2^53-1) pure { host expr "${self}.lastModified" }
     pub fn webkitRelativePath(self ∈ browser.File) (String) { host expr "${self}.webkitRelativePath" }
@@ -62,8 +52,7 @@ module browser/FileReader {
     pub fn new() (browser.FileReader) { host expr "new FileReader()" }
     pub fn readAsArrayBuffer(self ∈ browser.FileReader, blob ∈ browser.Blob) () { host stmt "${self}.readAsArrayBuffer(${blob})" }
     pub fn readAsBinaryString(self ∈ browser.FileReader, blob ∈ browser.Blob) () { host stmt "${self}.readAsBinaryString(${blob})" }
-    pub fn readAsText(self ∈ browser.FileReader, blob ∈ browser.Blob) () { host stmt "${self}.readAsText(${blob})" }
-    pub fn readAsText2(self ∈ browser.FileReader, blob ∈ browser.Blob, encoding ∈ String) () { host stmt "${self}.readAsText(${blob}, ${encoding})" }
+    pub fn readAsText(self ∈ browser.FileReader, blob ∈ browser.Blob, encoding ∈ String optional) () { host stmt "${self}.readAsText(${blob}, ${encoding})" }
     pub fn readAsDataURL(self ∈ browser.FileReader, blob ∈ browser.Blob) () { host stmt "${self}.readAsDataURL(${blob})" }
     pub fn abort(self ∈ browser.FileReader) () { host stmt "${self}.abort()" }
     pub fn EMPTY() (0..0) pure { host expr "FileReader.EMPTY" }

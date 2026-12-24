@@ -61,7 +61,7 @@ export fn main() {
             o = PositionOptions.new()
             PositionOptions.set_timeout(o, 10000)
             say("far", "asking")
-            Geolocation.getCurrentPosition3(Navigator.geolocation(window.navigator()), fn(p) { found(p) }, fn(e) { why(e) }, o)
+            Geolocation.getCurrentPosition(Navigator.geolocation(window.navigator()), fn(p) { found(p) }, fn(e) { why(e) }, o)
         })
     }
 }

@@ -35,8 +35,7 @@ module browser/HighlightRegistry {
     pub fn set(self ∈ browser.HighlightRegistry, key ∈ String, value ∈ browser.Highlight) () { host stmt "${self}.set(${key}, ${value})" }
     pub fn delete(self ∈ browser.HighlightRegistry, key ∈ String) (Bool) { host expr "${self}.delete(${key})" }
     pub fn clear(self ∈ browser.HighlightRegistry) () { host stmt "${self}.clear()" }
-    pub fn highlightsFromPoint(self ∈ browser.HighlightRegistry, x ∈ F64, y ∈ F64) (r ∈ Array(browser.HighlightHitResult)) ensure r ↦ _ { host expr "${self}.highlightsFromPoint(${x}, ${y})" }
-    pub fn highlightsFromPoint3(self ∈ browser.HighlightRegistry, x ∈ F64, y ∈ F64, options ∈ browser.HighlightsFromPointOptions) (r ∈ Array(browser.HighlightHitResult)) ensure r ↦ _ { host expr "${self}.highlightsFromPoint(${x}, ${y}, ${options})" }
+    pub fn highlightsFromPoint(self ∈ browser.HighlightRegistry, x ∈ F64, y ∈ F64, options ∈ browser.HighlightsFromPointOptions optional) (r ∈ Array(browser.HighlightHitResult)) ensure r ↦ _ { host expr "${self}.highlightsFromPoint(${x}, ${y}, ${options})" }
 }
 
 module browser/HighlightType {

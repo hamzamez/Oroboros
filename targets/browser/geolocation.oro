@@ -3,16 +3,10 @@
 // A latitude and a longitude are degrees, `accuracy` metres either way that hold nineteen times of
 // twenty; `heading` and `speed` are none where the device has not moved or cannot tell.
 module browser/Geolocation {
-    pub fn getCurrentPosition(self ∈ browser.Geolocation, successCallback ∈ browser.PositionCallback) () { host stmt "${self}.getCurrentPosition(${successCallback})" }
-    pub fn getCurrentPosition2(self ∈ browser.Geolocation, successCallback ∈ browser.PositionCallback, errorCallback ∈ browser.PositionErrorCallback) () { host stmt "${self}.getCurrentPosition(${successCallback}, ${errorCallback})" }
-    pub fn getCurrentPosition2_null(self ∈ browser.Geolocation, successCallback ∈ browser.PositionCallback) () { host stmt "${self}.getCurrentPosition(${successCallback}, null)" }
-    pub fn getCurrentPosition3(self ∈ browser.Geolocation, successCallback ∈ browser.PositionCallback, errorCallback ∈ browser.PositionErrorCallback, options ∈ browser.PositionOptions) () { host stmt "${self}.getCurrentPosition(${successCallback}, ${errorCallback}, ${options})" }
-    pub fn getCurrentPosition3_null(self ∈ browser.Geolocation, successCallback ∈ browser.PositionCallback, options ∈ browser.PositionOptions) () { host stmt "${self}.getCurrentPosition(${successCallback}, null, ${options})" }
-    pub fn watchPosition(self ∈ browser.Geolocation, successCallback ∈ browser.PositionCallback) (-2^31..2^31-1) { host expr "${self}.watchPosition(${successCallback})" }
-    pub fn watchPosition2(self ∈ browser.Geolocation, successCallback ∈ browser.PositionCallback, errorCallback ∈ browser.PositionErrorCallback) (-2^31..2^31-1) { host expr "${self}.watchPosition(${successCallback}, ${errorCallback})" }
-    pub fn watchPosition2_null(self ∈ browser.Geolocation, successCallback ∈ browser.PositionCallback) (-2^31..2^31-1) { host expr "${self}.watchPosition(${successCallback}, null)" }
-    pub fn watchPosition3(self ∈ browser.Geolocation, successCallback ∈ browser.PositionCallback, errorCallback ∈ browser.PositionErrorCallback, options ∈ browser.PositionOptions) (-2^31..2^31-1) { host expr "${self}.watchPosition(${successCallback}, ${errorCallback}, ${options})" }
-    pub fn watchPosition3_null(self ∈ browser.Geolocation, successCallback ∈ browser.PositionCallback, options ∈ browser.PositionOptions) (-2^31..2^31-1) { host expr "${self}.watchPosition(${successCallback}, null, ${options})" }
+    pub fn getCurrentPosition(self ∈ browser.Geolocation, successCallback ∈ browser.PositionCallback, errorCallback ∈ browser.PositionErrorCallback optional, options ∈ browser.PositionOptions optional) () { host stmt "${self}.getCurrentPosition(${successCallback}, ${errorCallback}, ${options})" }
+    pub fn getCurrentPosition_null(self ∈ browser.Geolocation, successCallback ∈ browser.PositionCallback, options ∈ browser.PositionOptions optional) () { host stmt "${self}.getCurrentPosition(${successCallback}, null, ${options})" }
+    pub fn watchPosition(self ∈ browser.Geolocation, successCallback ∈ browser.PositionCallback, errorCallback ∈ browser.PositionErrorCallback optional, options ∈ browser.PositionOptions optional) (-2^31..2^31-1) { host expr "${self}.watchPosition(${successCallback}, ${errorCallback}, ${options})" }
+    pub fn watchPosition_null(self ∈ browser.Geolocation, successCallback ∈ browser.PositionCallback, options ∈ browser.PositionOptions optional) (-2^31..2^31-1) { host expr "${self}.watchPosition(${successCallback}, null, ${options})" }
     pub fn clearWatch(self ∈ browser.Geolocation, watchId ∈ -2^31..2^31-1) () { host stmt "${self}.clearWatch(${watchId})" }
 }
 

@@ -63,8 +63,7 @@ module browser/CanvasLineJoin {
 }
 
 module browser/CanvasPattern {
-    pub fn setTransform(self ∈ browser.CanvasPattern) () { host stmt "${self}.setTransform()" }
-    pub fn setTransform1(self ∈ browser.CanvasPattern, transform ∈ browser.DOMMatrix2DInit) () { host stmt "${self}.setTransform(${transform})" }
+    pub fn setTransform(self ∈ browser.CanvasPattern, transform ∈ browser.DOMMatrix2DInit optional) () { host stmt "${self}.setTransform(${transform})" }
 }
 
 module browser/CanvasRenderingContext2D {
@@ -82,8 +81,7 @@ module browser/CanvasRenderingContext2D {
     pub fn transform(self ∈ browser.CanvasRenderingContext2D, a ∈ js.number, b ∈ js.number, c ∈ js.number, d ∈ js.number, e ∈ js.number, f ∈ js.number) () { host stmt "${self}.transform(${a}, ${b}, ${c}, ${d}, ${e}, ${f})" }
     pub fn getTransform(self ∈ browser.CanvasRenderingContext2D) (browser.DOMMatrix) { host expr "${self}.getTransform()" }
     pub fn setTransform6(self ∈ browser.CanvasRenderingContext2D, a ∈ js.number, b ∈ js.number, c ∈ js.number, d ∈ js.number, e ∈ js.number, f ∈ js.number) () { host stmt "${self}.setTransform(${a}, ${b}, ${c}, ${d}, ${e}, ${f})" }
-    pub fn setTransform(self ∈ browser.CanvasRenderingContext2D) () { host stmt "${self}.setTransform()" }
-    pub fn setTransform1(self ∈ browser.CanvasRenderingContext2D, transform ∈ browser.DOMMatrix2DInit) () { host stmt "${self}.setTransform(${transform})" }
+    pub fn setTransform(self ∈ browser.CanvasRenderingContext2D, transform ∈ browser.DOMMatrix2DInit optional) () { host stmt "${self}.setTransform(${transform})" }
     pub fn resetTransform(self ∈ browser.CanvasRenderingContext2D) () { host stmt "${self}.resetTransform()" }
     pub fn globalAlpha(self ∈ browser.CanvasRenderingContext2D) (js.number) { host expr "${self}.globalAlpha" }
     pub fn set_globalAlpha(self ∈ browser.CanvasRenderingContext2D, value ∈ js.number) () { host stmt "${self}.globalAlpha = ${value}" }
@@ -125,28 +123,22 @@ module browser/CanvasRenderingContext2D {
     pub fn fillRect(self ∈ browser.CanvasRenderingContext2D, x ∈ js.number, y ∈ js.number, w ∈ js.number, h ∈ js.number) () { host stmt "${self}.fillRect(${x}, ${y}, ${w}, ${h})" }
     pub fn strokeRect(self ∈ browser.CanvasRenderingContext2D, x ∈ js.number, y ∈ js.number, w ∈ js.number, h ∈ js.number) () { host stmt "${self}.strokeRect(${x}, ${y}, ${w}, ${h})" }
     pub fn beginPath(self ∈ browser.CanvasRenderingContext2D) () { host stmt "${self}.beginPath()" }
-    pub fn fill(self ∈ browser.CanvasRenderingContext2D) () { host stmt "${self}.fill()" }
-    pub fn fill1(self ∈ browser.CanvasRenderingContext2D, fillRule ∈ browser.CanvasFillRule) () { host stmt "${self}.fill(${fillRule})" }
-    pub fn fill1_Path2D(self ∈ browser.CanvasRenderingContext2D, path ∈ browser.Path2D) () { host stmt "${self}.fill(${path})" }
+    pub fn fill(self ∈ browser.CanvasRenderingContext2D, fillRule ∈ browser.CanvasFillRule optional) () { host stmt "${self}.fill(${fillRule})" }
+    pub fn fill_Path2D(self ∈ browser.CanvasRenderingContext2D, path ∈ browser.Path2D) () { host stmt "${self}.fill(${path})" }
     pub fn fill2(self ∈ browser.CanvasRenderingContext2D, path ∈ browser.Path2D, fillRule ∈ browser.CanvasFillRule) () { host stmt "${self}.fill(${path}, ${fillRule})" }
-    pub fn stroke(self ∈ browser.CanvasRenderingContext2D) () { host stmt "${self}.stroke()" }
-    pub fn stroke1(self ∈ browser.CanvasRenderingContext2D, path ∈ browser.Path2D) () { host stmt "${self}.stroke(${path})" }
-    pub fn clip(self ∈ browser.CanvasRenderingContext2D) () { host stmt "${self}.clip()" }
-    pub fn clip1(self ∈ browser.CanvasRenderingContext2D, fillRule ∈ browser.CanvasFillRule) () { host stmt "${self}.clip(${fillRule})" }
-    pub fn clip1_Path2D(self ∈ browser.CanvasRenderingContext2D, path ∈ browser.Path2D) () { host stmt "${self}.clip(${path})" }
+    pub fn stroke(self ∈ browser.CanvasRenderingContext2D, path ∈ browser.Path2D optional) () { host stmt "${self}.stroke(${path})" }
+    pub fn clip(self ∈ browser.CanvasRenderingContext2D, fillRule ∈ browser.CanvasFillRule optional) () { host stmt "${self}.clip(${fillRule})" }
+    pub fn clip_Path2D(self ∈ browser.CanvasRenderingContext2D, path ∈ browser.Path2D) () { host stmt "${self}.clip(${path})" }
     pub fn clip2(self ∈ browser.CanvasRenderingContext2D, path ∈ browser.Path2D, fillRule ∈ browser.CanvasFillRule) () { host stmt "${self}.clip(${path}, ${fillRule})" }
-    pub fn isPointInPath(self ∈ browser.CanvasRenderingContext2D, x ∈ js.number, y ∈ js.number) (Bool) { host expr "${self}.isPointInPath(${x}, ${y})" }
-    pub fn isPointInPath3(self ∈ browser.CanvasRenderingContext2D, x ∈ js.number, y ∈ js.number, fillRule ∈ browser.CanvasFillRule) (Bool) { host expr "${self}.isPointInPath(${x}, ${y}, ${fillRule})" }
-    pub fn isPointInPath3_Path2D(self ∈ browser.CanvasRenderingContext2D, path ∈ browser.Path2D, x ∈ js.number, y ∈ js.number) (Bool) { host expr "${self}.isPointInPath(${path}, ${x}, ${y})" }
+    pub fn isPointInPath(self ∈ browser.CanvasRenderingContext2D, x ∈ js.number, y ∈ js.number, fillRule ∈ browser.CanvasFillRule optional) (Bool) { host expr "${self}.isPointInPath(${x}, ${y}, ${fillRule})" }
+    pub fn isPointInPath_Path2D(self ∈ browser.CanvasRenderingContext2D, path ∈ browser.Path2D, x ∈ js.number, y ∈ js.number) (Bool) { host expr "${self}.isPointInPath(${path}, ${x}, ${y})" }
     pub fn isPointInPath4(self ∈ browser.CanvasRenderingContext2D, path ∈ browser.Path2D, x ∈ js.number, y ∈ js.number, fillRule ∈ browser.CanvasFillRule) (Bool) { host expr "${self}.isPointInPath(${path}, ${x}, ${y}, ${fillRule})" }
     pub fn isPointInStroke(self ∈ browser.CanvasRenderingContext2D, x ∈ js.number, y ∈ js.number) (Bool) { host expr "${self}.isPointInStroke(${x}, ${y})" }
     pub fn isPointInStroke3(self ∈ browser.CanvasRenderingContext2D, path ∈ browser.Path2D, x ∈ js.number, y ∈ js.number) (Bool) { host expr "${self}.isPointInStroke(${path}, ${x}, ${y})" }
     pub fn drawFocusIfNeeded(self ∈ browser.CanvasRenderingContext2D, element ∈ browser.Element) () { host stmt "${self}.drawFocusIfNeeded(${element})" }
     pub fn drawFocusIfNeeded2(self ∈ browser.CanvasRenderingContext2D, path ∈ browser.Path2D, element ∈ browser.Element) () { host stmt "${self}.drawFocusIfNeeded(${path}, ${element})" }
-    pub fn fillText(self ∈ browser.CanvasRenderingContext2D, text ∈ String, x ∈ js.number, y ∈ js.number) () { host stmt "${self}.fillText(${text}, ${x}, ${y})" }
-    pub fn fillText4(self ∈ browser.CanvasRenderingContext2D, text ∈ String, x ∈ js.number, y ∈ js.number, maxWidth ∈ js.number) () { host stmt "${self}.fillText(${text}, ${x}, ${y}, ${maxWidth})" }
-    pub fn strokeText(self ∈ browser.CanvasRenderingContext2D, text ∈ String, x ∈ js.number, y ∈ js.number) () { host stmt "${self}.strokeText(${text}, ${x}, ${y})" }
-    pub fn strokeText4(self ∈ browser.CanvasRenderingContext2D, text ∈ String, x ∈ js.number, y ∈ js.number, maxWidth ∈ js.number) () { host stmt "${self}.strokeText(${text}, ${x}, ${y}, ${maxWidth})" }
+    pub fn fillText(self ∈ browser.CanvasRenderingContext2D, text ∈ String, x ∈ js.number, y ∈ js.number, maxWidth ∈ js.number optional) () { host stmt "${self}.fillText(${text}, ${x}, ${y}, ${maxWidth})" }
+    pub fn strokeText(self ∈ browser.CanvasRenderingContext2D, text ∈ String, x ∈ js.number, y ∈ js.number, maxWidth ∈ js.number optional) () { host stmt "${self}.strokeText(${text}, ${x}, ${y}, ${maxWidth})" }
     pub fn measureText(self ∈ browser.CanvasRenderingContext2D, text ∈ String) (browser.TextMetrics) { host expr "${self}.measureText(${text})" }
     pub fn drawImage(self ∈ browser.CanvasRenderingContext2D, image ∈ browser.HTMLImageElement, dx ∈ js.number, dy ∈ js.number) (result.Result((), js.Error)) throws { host stmt "${self}.drawImage(${image}, ${dx}, ${dy})" }
     pub fn drawImage_SVGImageElement(self ∈ browser.CanvasRenderingContext2D, image ∈ browser.SVGImageElement, dx ∈ js.number, dy ∈ js.number) (result.Result((), js.Error)) throws { host stmt "${self}.drawImage(${image}, ${dx}, ${dy})" }
@@ -169,11 +161,9 @@ module browser/CanvasRenderingContext2D {
     pub fn drawImage9_ImageBitmap(self ∈ browser.CanvasRenderingContext2D, image ∈ browser.ImageBitmap, sx ∈ js.number, sy ∈ js.number, sw ∈ js.number, sh ∈ js.number, dx ∈ js.number, dy ∈ js.number, dw ∈ js.number, dh ∈ js.number) () { host stmt "${self}.drawImage(${image}, ${sx}, ${sy}, ${sw}, ${sh}, ${dx}, ${dy}, ${dw}, ${dh})" }
     pub fn drawImage9_OffscreenCanvas(self ∈ browser.CanvasRenderingContext2D, image ∈ browser.OffscreenCanvas, sx ∈ js.number, sy ∈ js.number, sw ∈ js.number, sh ∈ js.number, dx ∈ js.number, dy ∈ js.number, dw ∈ js.number, dh ∈ js.number) () { host stmt "${self}.drawImage(${image}, ${sx}, ${sy}, ${sw}, ${sh}, ${dx}, ${dy}, ${dw}, ${dh})" }
     pub fn drawImage9_VideoFrame(self ∈ browser.CanvasRenderingContext2D, image ∈ browser.VideoFrame, sx ∈ js.number, sy ∈ js.number, sw ∈ js.number, sh ∈ js.number, dx ∈ js.number, dy ∈ js.number, dw ∈ js.number, dh ∈ js.number) () { host stmt "${self}.drawImage(${image}, ${sx}, ${sy}, ${sw}, ${sh}, ${dx}, ${dy}, ${dw}, ${dh})" }
-    pub fn createImageData2(self ∈ browser.CanvasRenderingContext2D, sw ∈ -2^31..2^31-1, sh ∈ -2^31..2^31-1) (browser.ImageData) where sw != 0 && sh != 0 { host expr "${self}.createImageData(${sw}, ${sh})" }
-    pub fn createImageData3(self ∈ browser.CanvasRenderingContext2D, sw ∈ -2^31..2^31-1, sh ∈ -2^31..2^31-1, settings ∈ browser.ImageDataSettings) (browser.ImageData) where sw != 0 && sh != 0 { host expr "${self}.createImageData(${sw}, ${sh}, ${settings})" }
+    pub fn createImageData2(self ∈ browser.CanvasRenderingContext2D, sw ∈ -2^31..2^31-1, sh ∈ -2^31..2^31-1, settings ∈ browser.ImageDataSettings optional) (browser.ImageData) where sw != 0 && sh != 0 { host expr "${self}.createImageData(${sw}, ${sh}, ${settings})" }
     pub fn createImageData(self ∈ browser.CanvasRenderingContext2D, imageData ∈ browser.ImageData) (browser.ImageData) { host expr "${self}.createImageData(${imageData})" }
-    pub fn getImageData(self ∈ browser.CanvasRenderingContext2D, sx ∈ -2^31..2^31-1, sy ∈ -2^31..2^31-1, sw ∈ -2^31..2^31-1, sh ∈ -2^31..2^31-1) (result.Result(browser.ImageData, js.Error)) throws where sw != 0 && sh != 0 { host expr "${self}.getImageData(${sx}, ${sy}, ${sw}, ${sh})" }
-    pub fn getImageData5(self ∈ browser.CanvasRenderingContext2D, sx ∈ -2^31..2^31-1, sy ∈ -2^31..2^31-1, sw ∈ -2^31..2^31-1, sh ∈ -2^31..2^31-1, settings ∈ browser.ImageDataSettings) (result.Result(browser.ImageData, js.Error)) throws where sw != 0 && sh != 0 { host expr "${self}.getImageData(${sx}, ${sy}, ${sw}, ${sh}, ${settings})" }
+    pub fn getImageData(self ∈ browser.CanvasRenderingContext2D, sx ∈ -2^31..2^31-1, sy ∈ -2^31..2^31-1, sw ∈ -2^31..2^31-1, sh ∈ -2^31..2^31-1, settings ∈ browser.ImageDataSettings optional) (result.Result(browser.ImageData, js.Error)) throws where sw != 0 && sh != 0 { host expr "${self}.getImageData(${sx}, ${sy}, ${sw}, ${sh}, ${settings})" }
     pub fn putImageData(self ∈ browser.CanvasRenderingContext2D, imageData ∈ browser.ImageData, dx ∈ -2^31..2^31-1, dy ∈ -2^31..2^31-1) () { host stmt "${self}.putImageData(${imageData}, ${dx}, ${dy})" }
     pub fn putImageData7(self ∈ browser.CanvasRenderingContext2D, imageData ∈ browser.ImageData, dx ∈ -2^31..2^31-1, dy ∈ -2^31..2^31-1, dirtyX ∈ -2^31..2^31-1, dirtyY ∈ -2^31..2^31-1, dirtyWidth ∈ -2^31..2^31-1, dirtyHeight ∈ -2^31..2^31-1) () { host stmt "${self}.putImageData(${imageData}, ${dx}, ${dy}, ${dirtyX}, ${dirtyY}, ${dirtyWidth}, ${dirtyHeight})" }
     pub fn lineWidth(self ∈ browser.CanvasRenderingContext2D) (js.number) { host expr "${self}.lineWidth" }
@@ -217,15 +207,12 @@ module browser/CanvasRenderingContext2D {
     pub fn bezierCurveTo(self ∈ browser.CanvasRenderingContext2D, cp1x ∈ js.number, cp1y ∈ js.number, cp2x ∈ js.number, cp2y ∈ js.number, x ∈ js.number, y ∈ js.number) () { host stmt "${self}.bezierCurveTo(${cp1x}, ${cp1y}, ${cp2x}, ${cp2y}, ${x}, ${y})" }
     pub fn arcTo(self ∈ browser.CanvasRenderingContext2D, x1 ∈ js.number, y1 ∈ js.number, x2 ∈ js.number, y2 ∈ js.number, radius ∈ js.number) () { host stmt "${self}.arcTo(${x1}, ${y1}, ${x2}, ${y2}, ${radius})" }
     pub fn rect(self ∈ browser.CanvasRenderingContext2D, x ∈ js.number, y ∈ js.number, w ∈ js.number, h ∈ js.number) () { host stmt "${self}.rect(${x}, ${y}, ${w}, ${h})" }
-    pub fn roundRect(self ∈ browser.CanvasRenderingContext2D, x ∈ js.number, y ∈ js.number, w ∈ js.number, h ∈ js.number) () { host stmt "${self}.roundRect(${x}, ${y}, ${w}, ${h})" }
-    pub fn roundRect5(self ∈ browser.CanvasRenderingContext2D, x ∈ js.number, y ∈ js.number, w ∈ js.number, h ∈ js.number, radii ∈ js.number) () { host stmt "${self}.roundRect(${x}, ${y}, ${w}, ${h}, ${radii})" }
-    pub fn roundRect5_DOMPointInit(self ∈ browser.CanvasRenderingContext2D, x ∈ js.number, y ∈ js.number, w ∈ js.number, h ∈ js.number, radii ∈ browser.DOMPointInit) () { host stmt "${self}.roundRect(${x}, ${y}, ${w}, ${h}, ${radii})" }
-    pub fn roundRect5_F64s(self ∈ browser.CanvasRenderingContext2D, x ∈ js.number, y ∈ js.number, w ∈ js.number, h ∈ js.number, radii ∈ Array(js.number)) () ensure radii' == radii && radii' ↦ _ { host stmt "${self}.roundRect(${x}, ${y}, ${w}, ${h}, ${radii})" }
-    pub fn roundRect5_DOMPointInits(self ∈ browser.CanvasRenderingContext2D, x ∈ js.number, y ∈ js.number, w ∈ js.number, h ∈ js.number, radii ∈ Array(browser.DOMPointInit)) () ensure radii' == radii && radii' ↦ _ { host stmt "${self}.roundRect(${x}, ${y}, ${w}, ${h}, ${radii})" }
-    pub fn arc(self ∈ browser.CanvasRenderingContext2D, x ∈ js.number, y ∈ js.number, radius ∈ js.number, startAngle ∈ js.number, endAngle ∈ js.number) () { host stmt "${self}.arc(${x}, ${y}, ${radius}, ${startAngle}, ${endAngle})" }
-    pub fn arc6(self ∈ browser.CanvasRenderingContext2D, x ∈ js.number, y ∈ js.number, radius ∈ js.number, startAngle ∈ js.number, endAngle ∈ js.number, counterclockwise ∈ Bool) () { host stmt "${self}.arc(${x}, ${y}, ${radius}, ${startAngle}, ${endAngle}, ${counterclockwise})" }
-    pub fn ellipse(self ∈ browser.CanvasRenderingContext2D, x ∈ js.number, y ∈ js.number, radiusX ∈ js.number, radiusY ∈ js.number, rotation ∈ js.number, startAngle ∈ js.number, endAngle ∈ js.number) () { host stmt "${self}.ellipse(${x}, ${y}, ${radiusX}, ${radiusY}, ${rotation}, ${startAngle}, ${endAngle})" }
-    pub fn ellipse8(self ∈ browser.CanvasRenderingContext2D, x ∈ js.number, y ∈ js.number, radiusX ∈ js.number, radiusY ∈ js.number, rotation ∈ js.number, startAngle ∈ js.number, endAngle ∈ js.number, counterclockwise ∈ Bool) () { host stmt "${self}.ellipse(${x}, ${y}, ${radiusX}, ${radiusY}, ${rotation}, ${startAngle}, ${endAngle}, ${counterclockwise})" }
+    pub fn roundRect(self ∈ browser.CanvasRenderingContext2D, x ∈ js.number, y ∈ js.number, w ∈ js.number, h ∈ js.number, radii ∈ js.number optional) () { host stmt "${self}.roundRect(${x}, ${y}, ${w}, ${h}, ${radii})" }
+    pub fn roundRect_DOMPointInit(self ∈ browser.CanvasRenderingContext2D, x ∈ js.number, y ∈ js.number, w ∈ js.number, h ∈ js.number, radii ∈ browser.DOMPointInit) () { host stmt "${self}.roundRect(${x}, ${y}, ${w}, ${h}, ${radii})" }
+    pub fn roundRect_F64s(self ∈ browser.CanvasRenderingContext2D, x ∈ js.number, y ∈ js.number, w ∈ js.number, h ∈ js.number, radii ∈ Array(js.number)) () ensure radii' == radii && radii' ↦ _ { host stmt "${self}.roundRect(${x}, ${y}, ${w}, ${h}, ${radii})" }
+    pub fn roundRect_DOMPointInits(self ∈ browser.CanvasRenderingContext2D, x ∈ js.number, y ∈ js.number, w ∈ js.number, h ∈ js.number, radii ∈ Array(browser.DOMPointInit)) () ensure radii' == radii && radii' ↦ _ { host stmt "${self}.roundRect(${x}, ${y}, ${w}, ${h}, ${radii})" }
+    pub fn arc(self ∈ browser.CanvasRenderingContext2D, x ∈ js.number, y ∈ js.number, radius ∈ js.number, startAngle ∈ js.number, endAngle ∈ js.number, counterclockwise ∈ Bool optional) () { host stmt "${self}.arc(${x}, ${y}, ${radius}, ${startAngle}, ${endAngle}, ${counterclockwise})" }
+    pub fn ellipse(self ∈ browser.CanvasRenderingContext2D, x ∈ js.number, y ∈ js.number, radiusX ∈ js.number, radiusY ∈ js.number, rotation ∈ js.number, startAngle ∈ js.number, endAngle ∈ js.number, counterclockwise ∈ Bool optional) () { host stmt "${self}.ellipse(${x}, ${y}, ${radiusX}, ${radiusY}, ${rotation}, ${startAngle}, ${endAngle}, ${counterclockwise})" }
 }
 
 module browser/CanvasRenderingContext2DSettings {
@@ -299,11 +286,10 @@ module browser/ImageBitmapRenderingContextSettings {
 }
 
 module browser/ImageData {
-    pub fn new(sw ∈ 0..2^32-1, sh ∈ 0..2^32-1) (browser.ImageData) where 1 <= sw && 1 <= sh { host expr "new ImageData(${sw}, ${sh})" }
-    pub fn new3(sw ∈ 0..2^32-1, sh ∈ 0..2^32-1, settings ∈ browser.ImageDataSettings) (browser.ImageData) where 1 <= sw && 1 <= sh { host expr "new ImageData(${sw}, ${sh}, ${settings})" }
-    pub fn new_Ints(data ∈ Array(0..255), sw ∈ 0..2^32-1) (browser.ImageData) { host expr "new ImageData(new Uint8ClampedArray(${data}), ${sw})" }
+    pub fn new(sw ∈ 0..2^32-1, sh ∈ 0..2^32-1, settings ∈ browser.ImageDataSettings optional) (browser.ImageData) where 1 <= sw && 1 <= sh { host expr "new ImageData(${sw}, ${sh}, ${settings})" }
+    pub fn new_Ints(data ∈ Array(0..255), sw ∈ 0..2^32-1) (browser.ImageData) where 1 <= sw && 0 < len(data) && len(data) mod (4 * sw) == 0 { host expr "new ImageData(new Uint8ClampedArray(${data}), ${sw})" }
     pub fn new3_Ints(data ∈ Array(0..255), sw ∈ 0..2^32-1, sh ∈ 0..2^32-1) (browser.ImageData) where 1 <= sw && 1 <= sh && len(data) == 4 * (sw * sh) { host expr "new ImageData(new Uint8ClampedArray(${data}), ${sw}, ${sh})" }
-    pub fn new4(data ∈ Array(0..255), sw ∈ 0..2^32-1, sh ∈ 0..2^32-1, settings ∈ browser.ImageDataSettings) (browser.ImageData) where 1 <= sw && 1 <= sh { host expr "new ImageData(new Uint8ClampedArray(${data}), ${sw}, ${sh}, ${settings})" }
+    pub fn new4(data ∈ Array(0..255), sw ∈ 0..2^32-1, sh ∈ 0..2^32-1, settings ∈ browser.ImageDataSettings) (browser.ImageData) where 1 <= sw && 1 <= sh && len(data) == 4 * (sw * sh) { host expr "new ImageData(new Uint8ClampedArray(${data}), ${sw}, ${sh}, ${settings})" }
     pub fn width(self ∈ browser.ImageData) (0..2^32-1) { host expr "${self}.width" }
     pub fn height(self ∈ browser.ImageData) (0..2^32-1) { host expr "${self}.height" }
     pub fn data(self ∈ browser.ImageData) (browser.Value) { host expr "${self}.data" }
@@ -329,11 +315,9 @@ module browser/OffscreenCanvas {
     pub fn set_width(self ∈ browser.OffscreenCanvas, value ∈ 0..2^53-1) () { host stmt "${self}.width = ${value}" }
     pub fn height(self ∈ browser.OffscreenCanvas) (0..2^53-1) { host expr "${self}.height" }
     pub fn set_height(self ∈ browser.OffscreenCanvas, value ∈ 0..2^53-1) () { host stmt "${self}.height = ${value}" }
-    pub fn getContext(self ∈ browser.OffscreenCanvas, contextId ∈ browser.OffscreenRenderingContextId) (Option(browser.Value)) { host expr "${self}.getContext(${contextId})" }
-    pub fn getContext2(self ∈ browser.OffscreenCanvas, contextId ∈ browser.OffscreenRenderingContextId, options ∈ browser.Value) (Option(browser.Value)) { host expr "${self}.getContext(${contextId}, ${options})" }
+    pub fn getContext(self ∈ browser.OffscreenCanvas, contextId ∈ browser.OffscreenRenderingContextId, options ∈ browser.Value optional) (Option(browser.Value)) { host expr "${self}.getContext(${contextId}, ${options})" }
     pub fn transferToImageBitmap(self ∈ browser.OffscreenCanvas) (browser.ImageBitmap) { host expr "${self}.transferToImageBitmap()" }
-    pub fn convertToBlob(self ∈ browser.OffscreenCanvas) (browser.Promise(browser.Blob)) { host expr "${self}.convertToBlob()" }
-    pub fn convertToBlob1(self ∈ browser.OffscreenCanvas, options ∈ browser.ImageEncodeOptions) (browser.Promise(browser.Blob)) { host expr "${self}.convertToBlob(${options})" }
+    pub fn convertToBlob(self ∈ browser.OffscreenCanvas, options ∈ browser.ImageEncodeOptions optional) (browser.Promise(browser.Blob)) { host expr "${self}.convertToBlob(${options})" }
     pub fn set_oncontextlost(self ∈ browser.OffscreenCanvas, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.oncontextlost = ${value}" }
     pub fn set_oncontextlost_null(self ∈ browser.OffscreenCanvas) () { host stmt "${self}.oncontextlost = null" }
     pub fn set_oncontextrestored(self ∈ browser.OffscreenCanvas, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.oncontextrestored = ${value}" }
@@ -354,8 +338,7 @@ module browser/OffscreenCanvasRenderingContext2D {
     pub fn transform(self ∈ browser.OffscreenCanvasRenderingContext2D, a ∈ js.number, b ∈ js.number, c ∈ js.number, d ∈ js.number, e ∈ js.number, f ∈ js.number) () { host stmt "${self}.transform(${a}, ${b}, ${c}, ${d}, ${e}, ${f})" }
     pub fn getTransform(self ∈ browser.OffscreenCanvasRenderingContext2D) (browser.DOMMatrix) { host expr "${self}.getTransform()" }
     pub fn setTransform6(self ∈ browser.OffscreenCanvasRenderingContext2D, a ∈ js.number, b ∈ js.number, c ∈ js.number, d ∈ js.number, e ∈ js.number, f ∈ js.number) () { host stmt "${self}.setTransform(${a}, ${b}, ${c}, ${d}, ${e}, ${f})" }
-    pub fn setTransform(self ∈ browser.OffscreenCanvasRenderingContext2D) () { host stmt "${self}.setTransform()" }
-    pub fn setTransform1(self ∈ browser.OffscreenCanvasRenderingContext2D, transform ∈ browser.DOMMatrix2DInit) () { host stmt "${self}.setTransform(${transform})" }
+    pub fn setTransform(self ∈ browser.OffscreenCanvasRenderingContext2D, transform ∈ browser.DOMMatrix2DInit optional) () { host stmt "${self}.setTransform(${transform})" }
     pub fn resetTransform(self ∈ browser.OffscreenCanvasRenderingContext2D) () { host stmt "${self}.resetTransform()" }
     pub fn globalAlpha(self ∈ browser.OffscreenCanvasRenderingContext2D) (js.number) { host expr "${self}.globalAlpha" }
     pub fn set_globalAlpha(self ∈ browser.OffscreenCanvasRenderingContext2D, value ∈ js.number) () { host stmt "${self}.globalAlpha = ${value}" }
@@ -397,26 +380,20 @@ module browser/OffscreenCanvasRenderingContext2D {
     pub fn fillRect(self ∈ browser.OffscreenCanvasRenderingContext2D, x ∈ js.number, y ∈ js.number, w ∈ js.number, h ∈ js.number) () { host stmt "${self}.fillRect(${x}, ${y}, ${w}, ${h})" }
     pub fn strokeRect(self ∈ browser.OffscreenCanvasRenderingContext2D, x ∈ js.number, y ∈ js.number, w ∈ js.number, h ∈ js.number) () { host stmt "${self}.strokeRect(${x}, ${y}, ${w}, ${h})" }
     pub fn beginPath(self ∈ browser.OffscreenCanvasRenderingContext2D) () { host stmt "${self}.beginPath()" }
-    pub fn fill(self ∈ browser.OffscreenCanvasRenderingContext2D) () { host stmt "${self}.fill()" }
-    pub fn fill1(self ∈ browser.OffscreenCanvasRenderingContext2D, fillRule ∈ browser.CanvasFillRule) () { host stmt "${self}.fill(${fillRule})" }
-    pub fn fill1_Path2D(self ∈ browser.OffscreenCanvasRenderingContext2D, path ∈ browser.Path2D) () { host stmt "${self}.fill(${path})" }
+    pub fn fill(self ∈ browser.OffscreenCanvasRenderingContext2D, fillRule ∈ browser.CanvasFillRule optional) () { host stmt "${self}.fill(${fillRule})" }
+    pub fn fill_Path2D(self ∈ browser.OffscreenCanvasRenderingContext2D, path ∈ browser.Path2D) () { host stmt "${self}.fill(${path})" }
     pub fn fill2(self ∈ browser.OffscreenCanvasRenderingContext2D, path ∈ browser.Path2D, fillRule ∈ browser.CanvasFillRule) () { host stmt "${self}.fill(${path}, ${fillRule})" }
-    pub fn stroke(self ∈ browser.OffscreenCanvasRenderingContext2D) () { host stmt "${self}.stroke()" }
-    pub fn stroke1(self ∈ browser.OffscreenCanvasRenderingContext2D, path ∈ browser.Path2D) () { host stmt "${self}.stroke(${path})" }
-    pub fn clip(self ∈ browser.OffscreenCanvasRenderingContext2D) () { host stmt "${self}.clip()" }
-    pub fn clip1(self ∈ browser.OffscreenCanvasRenderingContext2D, fillRule ∈ browser.CanvasFillRule) () { host stmt "${self}.clip(${fillRule})" }
-    pub fn clip1_Path2D(self ∈ browser.OffscreenCanvasRenderingContext2D, path ∈ browser.Path2D) () { host stmt "${self}.clip(${path})" }
+    pub fn stroke(self ∈ browser.OffscreenCanvasRenderingContext2D, path ∈ browser.Path2D optional) () { host stmt "${self}.stroke(${path})" }
+    pub fn clip(self ∈ browser.OffscreenCanvasRenderingContext2D, fillRule ∈ browser.CanvasFillRule optional) () { host stmt "${self}.clip(${fillRule})" }
+    pub fn clip_Path2D(self ∈ browser.OffscreenCanvasRenderingContext2D, path ∈ browser.Path2D) () { host stmt "${self}.clip(${path})" }
     pub fn clip2(self ∈ browser.OffscreenCanvasRenderingContext2D, path ∈ browser.Path2D, fillRule ∈ browser.CanvasFillRule) () { host stmt "${self}.clip(${path}, ${fillRule})" }
-    pub fn isPointInPath(self ∈ browser.OffscreenCanvasRenderingContext2D, x ∈ js.number, y ∈ js.number) (Bool) { host expr "${self}.isPointInPath(${x}, ${y})" }
-    pub fn isPointInPath3(self ∈ browser.OffscreenCanvasRenderingContext2D, x ∈ js.number, y ∈ js.number, fillRule ∈ browser.CanvasFillRule) (Bool) { host expr "${self}.isPointInPath(${x}, ${y}, ${fillRule})" }
-    pub fn isPointInPath3_Path2D(self ∈ browser.OffscreenCanvasRenderingContext2D, path ∈ browser.Path2D, x ∈ js.number, y ∈ js.number) (Bool) { host expr "${self}.isPointInPath(${path}, ${x}, ${y})" }
+    pub fn isPointInPath(self ∈ browser.OffscreenCanvasRenderingContext2D, x ∈ js.number, y ∈ js.number, fillRule ∈ browser.CanvasFillRule optional) (Bool) { host expr "${self}.isPointInPath(${x}, ${y}, ${fillRule})" }
+    pub fn isPointInPath_Path2D(self ∈ browser.OffscreenCanvasRenderingContext2D, path ∈ browser.Path2D, x ∈ js.number, y ∈ js.number) (Bool) { host expr "${self}.isPointInPath(${path}, ${x}, ${y})" }
     pub fn isPointInPath4(self ∈ browser.OffscreenCanvasRenderingContext2D, path ∈ browser.Path2D, x ∈ js.number, y ∈ js.number, fillRule ∈ browser.CanvasFillRule) (Bool) { host expr "${self}.isPointInPath(${path}, ${x}, ${y}, ${fillRule})" }
     pub fn isPointInStroke(self ∈ browser.OffscreenCanvasRenderingContext2D, x ∈ js.number, y ∈ js.number) (Bool) { host expr "${self}.isPointInStroke(${x}, ${y})" }
     pub fn isPointInStroke3(self ∈ browser.OffscreenCanvasRenderingContext2D, path ∈ browser.Path2D, x ∈ js.number, y ∈ js.number) (Bool) { host expr "${self}.isPointInStroke(${path}, ${x}, ${y})" }
-    pub fn fillText(self ∈ browser.OffscreenCanvasRenderingContext2D, text ∈ String, x ∈ js.number, y ∈ js.number) () { host stmt "${self}.fillText(${text}, ${x}, ${y})" }
-    pub fn fillText4(self ∈ browser.OffscreenCanvasRenderingContext2D, text ∈ String, x ∈ js.number, y ∈ js.number, maxWidth ∈ js.number) () { host stmt "${self}.fillText(${text}, ${x}, ${y}, ${maxWidth})" }
-    pub fn strokeText(self ∈ browser.OffscreenCanvasRenderingContext2D, text ∈ String, x ∈ js.number, y ∈ js.number) () { host stmt "${self}.strokeText(${text}, ${x}, ${y})" }
-    pub fn strokeText4(self ∈ browser.OffscreenCanvasRenderingContext2D, text ∈ String, x ∈ js.number, y ∈ js.number, maxWidth ∈ js.number) () { host stmt "${self}.strokeText(${text}, ${x}, ${y}, ${maxWidth})" }
+    pub fn fillText(self ∈ browser.OffscreenCanvasRenderingContext2D, text ∈ String, x ∈ js.number, y ∈ js.number, maxWidth ∈ js.number optional) () { host stmt "${self}.fillText(${text}, ${x}, ${y}, ${maxWidth})" }
+    pub fn strokeText(self ∈ browser.OffscreenCanvasRenderingContext2D, text ∈ String, x ∈ js.number, y ∈ js.number, maxWidth ∈ js.number optional) () { host stmt "${self}.strokeText(${text}, ${x}, ${y}, ${maxWidth})" }
     pub fn measureText(self ∈ browser.OffscreenCanvasRenderingContext2D, text ∈ String) (browser.TextMetrics) { host expr "${self}.measureText(${text})" }
     pub fn drawImage(self ∈ browser.OffscreenCanvasRenderingContext2D, image ∈ browser.HTMLImageElement, dx ∈ js.number, dy ∈ js.number) (result.Result((), js.Error)) throws { host stmt "${self}.drawImage(${image}, ${dx}, ${dy})" }
     pub fn drawImage_SVGImageElement(self ∈ browser.OffscreenCanvasRenderingContext2D, image ∈ browser.SVGImageElement, dx ∈ js.number, dy ∈ js.number) (result.Result((), js.Error)) throws { host stmt "${self}.drawImage(${image}, ${dx}, ${dy})" }
@@ -439,11 +416,9 @@ module browser/OffscreenCanvasRenderingContext2D {
     pub fn drawImage9_ImageBitmap(self ∈ browser.OffscreenCanvasRenderingContext2D, image ∈ browser.ImageBitmap, sx ∈ js.number, sy ∈ js.number, sw ∈ js.number, sh ∈ js.number, dx ∈ js.number, dy ∈ js.number, dw ∈ js.number, dh ∈ js.number) () { host stmt "${self}.drawImage(${image}, ${sx}, ${sy}, ${sw}, ${sh}, ${dx}, ${dy}, ${dw}, ${dh})" }
     pub fn drawImage9_OffscreenCanvas(self ∈ browser.OffscreenCanvasRenderingContext2D, image ∈ browser.OffscreenCanvas, sx ∈ js.number, sy ∈ js.number, sw ∈ js.number, sh ∈ js.number, dx ∈ js.number, dy ∈ js.number, dw ∈ js.number, dh ∈ js.number) () { host stmt "${self}.drawImage(${image}, ${sx}, ${sy}, ${sw}, ${sh}, ${dx}, ${dy}, ${dw}, ${dh})" }
     pub fn drawImage9_VideoFrame(self ∈ browser.OffscreenCanvasRenderingContext2D, image ∈ browser.VideoFrame, sx ∈ js.number, sy ∈ js.number, sw ∈ js.number, sh ∈ js.number, dx ∈ js.number, dy ∈ js.number, dw ∈ js.number, dh ∈ js.number) () { host stmt "${self}.drawImage(${image}, ${sx}, ${sy}, ${sw}, ${sh}, ${dx}, ${dy}, ${dw}, ${dh})" }
-    pub fn createImageData2(self ∈ browser.OffscreenCanvasRenderingContext2D, sw ∈ -2^31..2^31-1, sh ∈ -2^31..2^31-1) (browser.ImageData) where sw != 0 && sh != 0 { host expr "${self}.createImageData(${sw}, ${sh})" }
-    pub fn createImageData3(self ∈ browser.OffscreenCanvasRenderingContext2D, sw ∈ -2^31..2^31-1, sh ∈ -2^31..2^31-1, settings ∈ browser.ImageDataSettings) (browser.ImageData) where sw != 0 && sh != 0 { host expr "${self}.createImageData(${sw}, ${sh}, ${settings})" }
+    pub fn createImageData2(self ∈ browser.OffscreenCanvasRenderingContext2D, sw ∈ -2^31..2^31-1, sh ∈ -2^31..2^31-1, settings ∈ browser.ImageDataSettings optional) (browser.ImageData) where sw != 0 && sh != 0 { host expr "${self}.createImageData(${sw}, ${sh}, ${settings})" }
     pub fn createImageData(self ∈ browser.OffscreenCanvasRenderingContext2D, imageData ∈ browser.ImageData) (browser.ImageData) { host expr "${self}.createImageData(${imageData})" }
-    pub fn getImageData(self ∈ browser.OffscreenCanvasRenderingContext2D, sx ∈ -2^31..2^31-1, sy ∈ -2^31..2^31-1, sw ∈ -2^31..2^31-1, sh ∈ -2^31..2^31-1) (result.Result(browser.ImageData, js.Error)) throws where sw != 0 && sh != 0 { host expr "${self}.getImageData(${sx}, ${sy}, ${sw}, ${sh})" }
-    pub fn getImageData5(self ∈ browser.OffscreenCanvasRenderingContext2D, sx ∈ -2^31..2^31-1, sy ∈ -2^31..2^31-1, sw ∈ -2^31..2^31-1, sh ∈ -2^31..2^31-1, settings ∈ browser.ImageDataSettings) (result.Result(browser.ImageData, js.Error)) throws where sw != 0 && sh != 0 { host expr "${self}.getImageData(${sx}, ${sy}, ${sw}, ${sh}, ${settings})" }
+    pub fn getImageData(self ∈ browser.OffscreenCanvasRenderingContext2D, sx ∈ -2^31..2^31-1, sy ∈ -2^31..2^31-1, sw ∈ -2^31..2^31-1, sh ∈ -2^31..2^31-1, settings ∈ browser.ImageDataSettings optional) (result.Result(browser.ImageData, js.Error)) throws where sw != 0 && sh != 0 { host expr "${self}.getImageData(${sx}, ${sy}, ${sw}, ${sh}, ${settings})" }
     pub fn putImageData(self ∈ browser.OffscreenCanvasRenderingContext2D, imageData ∈ browser.ImageData, dx ∈ -2^31..2^31-1, dy ∈ -2^31..2^31-1) () { host stmt "${self}.putImageData(${imageData}, ${dx}, ${dy})" }
     pub fn putImageData7(self ∈ browser.OffscreenCanvasRenderingContext2D, imageData ∈ browser.ImageData, dx ∈ -2^31..2^31-1, dy ∈ -2^31..2^31-1, dirtyX ∈ -2^31..2^31-1, dirtyY ∈ -2^31..2^31-1, dirtyWidth ∈ -2^31..2^31-1, dirtyHeight ∈ -2^31..2^31-1) () { host stmt "${self}.putImageData(${imageData}, ${dx}, ${dy}, ${dirtyX}, ${dirtyY}, ${dirtyWidth}, ${dirtyHeight})" }
     pub fn lineWidth(self ∈ browser.OffscreenCanvasRenderingContext2D) (js.number) { host expr "${self}.lineWidth" }
@@ -487,23 +462,18 @@ module browser/OffscreenCanvasRenderingContext2D {
     pub fn bezierCurveTo(self ∈ browser.OffscreenCanvasRenderingContext2D, cp1x ∈ js.number, cp1y ∈ js.number, cp2x ∈ js.number, cp2y ∈ js.number, x ∈ js.number, y ∈ js.number) () { host stmt "${self}.bezierCurveTo(${cp1x}, ${cp1y}, ${cp2x}, ${cp2y}, ${x}, ${y})" }
     pub fn arcTo(self ∈ browser.OffscreenCanvasRenderingContext2D, x1 ∈ js.number, y1 ∈ js.number, x2 ∈ js.number, y2 ∈ js.number, radius ∈ js.number) () { host stmt "${self}.arcTo(${x1}, ${y1}, ${x2}, ${y2}, ${radius})" }
     pub fn rect(self ∈ browser.OffscreenCanvasRenderingContext2D, x ∈ js.number, y ∈ js.number, w ∈ js.number, h ∈ js.number) () { host stmt "${self}.rect(${x}, ${y}, ${w}, ${h})" }
-    pub fn roundRect(self ∈ browser.OffscreenCanvasRenderingContext2D, x ∈ js.number, y ∈ js.number, w ∈ js.number, h ∈ js.number) () { host stmt "${self}.roundRect(${x}, ${y}, ${w}, ${h})" }
-    pub fn roundRect5(self ∈ browser.OffscreenCanvasRenderingContext2D, x ∈ js.number, y ∈ js.number, w ∈ js.number, h ∈ js.number, radii ∈ js.number) () { host stmt "${self}.roundRect(${x}, ${y}, ${w}, ${h}, ${radii})" }
-    pub fn roundRect5_DOMPointInit(self ∈ browser.OffscreenCanvasRenderingContext2D, x ∈ js.number, y ∈ js.number, w ∈ js.number, h ∈ js.number, radii ∈ browser.DOMPointInit) () { host stmt "${self}.roundRect(${x}, ${y}, ${w}, ${h}, ${radii})" }
-    pub fn roundRect5_F64s(self ∈ browser.OffscreenCanvasRenderingContext2D, x ∈ js.number, y ∈ js.number, w ∈ js.number, h ∈ js.number, radii ∈ Array(js.number)) () ensure radii' == radii && radii' ↦ _ { host stmt "${self}.roundRect(${x}, ${y}, ${w}, ${h}, ${radii})" }
-    pub fn roundRect5_DOMPointInits(self ∈ browser.OffscreenCanvasRenderingContext2D, x ∈ js.number, y ∈ js.number, w ∈ js.number, h ∈ js.number, radii ∈ Array(browser.DOMPointInit)) () ensure radii' == radii && radii' ↦ _ { host stmt "${self}.roundRect(${x}, ${y}, ${w}, ${h}, ${radii})" }
-    pub fn arc(self ∈ browser.OffscreenCanvasRenderingContext2D, x ∈ js.number, y ∈ js.number, radius ∈ js.number, startAngle ∈ js.number, endAngle ∈ js.number) () { host stmt "${self}.arc(${x}, ${y}, ${radius}, ${startAngle}, ${endAngle})" }
-    pub fn arc6(self ∈ browser.OffscreenCanvasRenderingContext2D, x ∈ js.number, y ∈ js.number, radius ∈ js.number, startAngle ∈ js.number, endAngle ∈ js.number, counterclockwise ∈ Bool) () { host stmt "${self}.arc(${x}, ${y}, ${radius}, ${startAngle}, ${endAngle}, ${counterclockwise})" }
-    pub fn ellipse(self ∈ browser.OffscreenCanvasRenderingContext2D, x ∈ js.number, y ∈ js.number, radiusX ∈ js.number, radiusY ∈ js.number, rotation ∈ js.number, startAngle ∈ js.number, endAngle ∈ js.number) () { host stmt "${self}.ellipse(${x}, ${y}, ${radiusX}, ${radiusY}, ${rotation}, ${startAngle}, ${endAngle})" }
-    pub fn ellipse8(self ∈ browser.OffscreenCanvasRenderingContext2D, x ∈ js.number, y ∈ js.number, radiusX ∈ js.number, radiusY ∈ js.number, rotation ∈ js.number, startAngle ∈ js.number, endAngle ∈ js.number, counterclockwise ∈ Bool) () { host stmt "${self}.ellipse(${x}, ${y}, ${radiusX}, ${radiusY}, ${rotation}, ${startAngle}, ${endAngle}, ${counterclockwise})" }
+    pub fn roundRect(self ∈ browser.OffscreenCanvasRenderingContext2D, x ∈ js.number, y ∈ js.number, w ∈ js.number, h ∈ js.number, radii ∈ js.number optional) () { host stmt "${self}.roundRect(${x}, ${y}, ${w}, ${h}, ${radii})" }
+    pub fn roundRect_DOMPointInit(self ∈ browser.OffscreenCanvasRenderingContext2D, x ∈ js.number, y ∈ js.number, w ∈ js.number, h ∈ js.number, radii ∈ browser.DOMPointInit) () { host stmt "${self}.roundRect(${x}, ${y}, ${w}, ${h}, ${radii})" }
+    pub fn roundRect_F64s(self ∈ browser.OffscreenCanvasRenderingContext2D, x ∈ js.number, y ∈ js.number, w ∈ js.number, h ∈ js.number, radii ∈ Array(js.number)) () ensure radii' == radii && radii' ↦ _ { host stmt "${self}.roundRect(${x}, ${y}, ${w}, ${h}, ${radii})" }
+    pub fn roundRect_DOMPointInits(self ∈ browser.OffscreenCanvasRenderingContext2D, x ∈ js.number, y ∈ js.number, w ∈ js.number, h ∈ js.number, radii ∈ Array(browser.DOMPointInit)) () ensure radii' == radii && radii' ↦ _ { host stmt "${self}.roundRect(${x}, ${y}, ${w}, ${h}, ${radii})" }
+    pub fn arc(self ∈ browser.OffscreenCanvasRenderingContext2D, x ∈ js.number, y ∈ js.number, radius ∈ js.number, startAngle ∈ js.number, endAngle ∈ js.number, counterclockwise ∈ Bool optional) () { host stmt "${self}.arc(${x}, ${y}, ${radius}, ${startAngle}, ${endAngle}, ${counterclockwise})" }
+    pub fn ellipse(self ∈ browser.OffscreenCanvasRenderingContext2D, x ∈ js.number, y ∈ js.number, radiusX ∈ js.number, radiusY ∈ js.number, rotation ∈ js.number, startAngle ∈ js.number, endAngle ∈ js.number, counterclockwise ∈ Bool optional) () { host stmt "${self}.ellipse(${x}, ${y}, ${radiusX}, ${radiusY}, ${rotation}, ${startAngle}, ${endAngle}, ${counterclockwise})" }
 }
 
 module browser/Path2D {
-    pub fn new() (browser.Path2D) { host expr "new Path2D()" }
-    pub fn new1(path ∈ browser.Path2D) (browser.Path2D) { host expr "new Path2D(${path})" }
-    pub fn new1_String(path ∈ String) (browser.Path2D) { host expr "new Path2D(${path})" }
-    pub fn addPath(self ∈ browser.Path2D, path ∈ browser.Path2D) () { host stmt "${self}.addPath(${path})" }
-    pub fn addPath2(self ∈ browser.Path2D, path ∈ browser.Path2D, transform ∈ browser.DOMMatrix2DInit) () { host stmt "${self}.addPath(${path}, ${transform})" }
+    pub fn new(path ∈ browser.Path2D optional) (browser.Path2D) { host expr "new Path2D(${path})" }
+    pub fn new_String(path ∈ String) (browser.Path2D) { host expr "new Path2D(${path})" }
+    pub fn addPath(self ∈ browser.Path2D, path ∈ browser.Path2D, transform ∈ browser.DOMMatrix2DInit optional) () { host stmt "${self}.addPath(${path}, ${transform})" }
     pub fn closePath(self ∈ browser.Path2D) () { host stmt "${self}.closePath()" }
     pub fn moveTo(self ∈ browser.Path2D, x ∈ js.number, y ∈ js.number) () { host stmt "${self}.moveTo(${x}, ${y})" }
     pub fn lineTo(self ∈ browser.Path2D, x ∈ js.number, y ∈ js.number) () { host stmt "${self}.lineTo(${x}, ${y})" }
@@ -511,15 +481,12 @@ module browser/Path2D {
     pub fn bezierCurveTo(self ∈ browser.Path2D, cp1x ∈ js.number, cp1y ∈ js.number, cp2x ∈ js.number, cp2y ∈ js.number, x ∈ js.number, y ∈ js.number) () { host stmt "${self}.bezierCurveTo(${cp1x}, ${cp1y}, ${cp2x}, ${cp2y}, ${x}, ${y})" }
     pub fn arcTo(self ∈ browser.Path2D, x1 ∈ js.number, y1 ∈ js.number, x2 ∈ js.number, y2 ∈ js.number, radius ∈ js.number) () { host stmt "${self}.arcTo(${x1}, ${y1}, ${x2}, ${y2}, ${radius})" }
     pub fn rect(self ∈ browser.Path2D, x ∈ js.number, y ∈ js.number, w ∈ js.number, h ∈ js.number) () { host stmt "${self}.rect(${x}, ${y}, ${w}, ${h})" }
-    pub fn roundRect(self ∈ browser.Path2D, x ∈ js.number, y ∈ js.number, w ∈ js.number, h ∈ js.number) () { host stmt "${self}.roundRect(${x}, ${y}, ${w}, ${h})" }
-    pub fn roundRect5(self ∈ browser.Path2D, x ∈ js.number, y ∈ js.number, w ∈ js.number, h ∈ js.number, radii ∈ js.number) () { host stmt "${self}.roundRect(${x}, ${y}, ${w}, ${h}, ${radii})" }
-    pub fn roundRect5_DOMPointInit(self ∈ browser.Path2D, x ∈ js.number, y ∈ js.number, w ∈ js.number, h ∈ js.number, radii ∈ browser.DOMPointInit) () { host stmt "${self}.roundRect(${x}, ${y}, ${w}, ${h}, ${radii})" }
-    pub fn roundRect5_F64s(self ∈ browser.Path2D, x ∈ js.number, y ∈ js.number, w ∈ js.number, h ∈ js.number, radii ∈ Array(js.number)) () ensure radii' == radii && radii' ↦ _ { host stmt "${self}.roundRect(${x}, ${y}, ${w}, ${h}, ${radii})" }
-    pub fn roundRect5_DOMPointInits(self ∈ browser.Path2D, x ∈ js.number, y ∈ js.number, w ∈ js.number, h ∈ js.number, radii ∈ Array(browser.DOMPointInit)) () ensure radii' == radii && radii' ↦ _ { host stmt "${self}.roundRect(${x}, ${y}, ${w}, ${h}, ${radii})" }
-    pub fn arc(self ∈ browser.Path2D, x ∈ js.number, y ∈ js.number, radius ∈ js.number, startAngle ∈ js.number, endAngle ∈ js.number) () { host stmt "${self}.arc(${x}, ${y}, ${radius}, ${startAngle}, ${endAngle})" }
-    pub fn arc6(self ∈ browser.Path2D, x ∈ js.number, y ∈ js.number, radius ∈ js.number, startAngle ∈ js.number, endAngle ∈ js.number, counterclockwise ∈ Bool) () { host stmt "${self}.arc(${x}, ${y}, ${radius}, ${startAngle}, ${endAngle}, ${counterclockwise})" }
-    pub fn ellipse(self ∈ browser.Path2D, x ∈ js.number, y ∈ js.number, radiusX ∈ js.number, radiusY ∈ js.number, rotation ∈ js.number, startAngle ∈ js.number, endAngle ∈ js.number) () { host stmt "${self}.ellipse(${x}, ${y}, ${radiusX}, ${radiusY}, ${rotation}, ${startAngle}, ${endAngle})" }
-    pub fn ellipse8(self ∈ browser.Path2D, x ∈ js.number, y ∈ js.number, radiusX ∈ js.number, radiusY ∈ js.number, rotation ∈ js.number, startAngle ∈ js.number, endAngle ∈ js.number, counterclockwise ∈ Bool) () { host stmt "${self}.ellipse(${x}, ${y}, ${radiusX}, ${radiusY}, ${rotation}, ${startAngle}, ${endAngle}, ${counterclockwise})" }
+    pub fn roundRect(self ∈ browser.Path2D, x ∈ js.number, y ∈ js.number, w ∈ js.number, h ∈ js.number, radii ∈ js.number optional) () { host stmt "${self}.roundRect(${x}, ${y}, ${w}, ${h}, ${radii})" }
+    pub fn roundRect_DOMPointInit(self ∈ browser.Path2D, x ∈ js.number, y ∈ js.number, w ∈ js.number, h ∈ js.number, radii ∈ browser.DOMPointInit) () { host stmt "${self}.roundRect(${x}, ${y}, ${w}, ${h}, ${radii})" }
+    pub fn roundRect_F64s(self ∈ browser.Path2D, x ∈ js.number, y ∈ js.number, w ∈ js.number, h ∈ js.number, radii ∈ Array(js.number)) () ensure radii' == radii && radii' ↦ _ { host stmt "${self}.roundRect(${x}, ${y}, ${w}, ${h}, ${radii})" }
+    pub fn roundRect_DOMPointInits(self ∈ browser.Path2D, x ∈ js.number, y ∈ js.number, w ∈ js.number, h ∈ js.number, radii ∈ Array(browser.DOMPointInit)) () ensure radii' == radii && radii' ↦ _ { host stmt "${self}.roundRect(${x}, ${y}, ${w}, ${h}, ${radii})" }
+    pub fn arc(self ∈ browser.Path2D, x ∈ js.number, y ∈ js.number, radius ∈ js.number, startAngle ∈ js.number, endAngle ∈ js.number, counterclockwise ∈ Bool optional) () { host stmt "${self}.arc(${x}, ${y}, ${radius}, ${startAngle}, ${endAngle}, ${counterclockwise})" }
+    pub fn ellipse(self ∈ browser.Path2D, x ∈ js.number, y ∈ js.number, radiusX ∈ js.number, radiusY ∈ js.number, rotation ∈ js.number, startAngle ∈ js.number, endAngle ∈ js.number, counterclockwise ∈ Bool optional) () { host stmt "${self}.ellipse(${x}, ${y}, ${radiusX}, ${radiusY}, ${rotation}, ${startAngle}, ${endAngle}, ${counterclockwise})" }
 }
 
 module browser/TextMetrics {

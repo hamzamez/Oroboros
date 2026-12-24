@@ -12,8 +12,7 @@ module browser/MIDIAccess {
 
 module browser/MIDIConnectionEvent {
     use result
-    pub fn new(type ∈ String) (result.Result(browser.MIDIConnectionEvent, js.Error)) throws { host expr "new MIDIConnectionEvent(${type})" }
-    pub fn new2(type ∈ String, eventInitDict ∈ browser.MIDIConnectionEventInit) (result.Result(browser.MIDIConnectionEvent, js.Error)) throws { host expr "new MIDIConnectionEvent(${type}, ${eventInitDict})" }
+    pub fn new(type ∈ String, eventInitDict ∈ browser.MIDIConnectionEventInit optional) (result.Result(browser.MIDIConnectionEvent, js.Error)) throws { host expr "new MIDIConnectionEvent(${type}, ${eventInitDict})" }
     pub fn port(self ∈ browser.MIDIConnectionEvent) (Option(browser.MIDIPort)) { host expr "${self}.port" }
 }
 
@@ -39,8 +38,7 @@ module browser/MIDIInputMap {
 
 module browser/MIDIMessageEvent {
     use result
-    pub fn new(type ∈ String) (result.Result(browser.MIDIMessageEvent, js.Error)) throws { host expr "new MIDIMessageEvent(${type})" }
-    pub fn new2(type ∈ String, eventInitDict ∈ browser.MIDIMessageEventInit) (result.Result(browser.MIDIMessageEvent, js.Error)) throws { host expr "new MIDIMessageEvent(${type}, ${eventInitDict})" }
+    pub fn new(type ∈ String, eventInitDict ∈ browser.MIDIMessageEventInit optional) (result.Result(browser.MIDIMessageEvent, js.Error)) throws { host expr "new MIDIMessageEvent(${type}, ${eventInitDict})" }
     pub fn data(self ∈ browser.MIDIMessageEvent) (Option(Array(0..255))) { host expr "${self}.data" }
 }
 
@@ -60,8 +58,7 @@ module browser/MIDIOptions {
 
 module browser/MIDIOutput {
     use result
-    pub fn send(self ∈ browser.MIDIOutput, data ∈ Array(0..255)) (result.Result((), js.Error)) throws ensure data' == data && data' ↦ _ { host stmt "${self}.send(${data})" }
-    pub fn send2(self ∈ browser.MIDIOutput, data ∈ Array(0..255), timestamp ∈ F64) (result.Result((), js.Error)) throws ensure data' == data && data' ↦ _ { host stmt "${self}.send(${data}, ${timestamp})" }
+    pub fn send(self ∈ browser.MIDIOutput, data ∈ Array(0..255), timestamp ∈ F64 optional) (result.Result((), js.Error)) throws ensure data' == data && data' ↦ _ { host stmt "${self}.send(${data}, ${timestamp})" }
 }
 
 module browser/MIDIOutputMap {

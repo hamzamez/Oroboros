@@ -14,8 +14,7 @@ module browser/ParityType {
 
 module browser/Serial {
     pub fn getPorts(self ∈ browser.Serial) (browser.Promise(Array(browser.SerialPort))) { host expr "${self}.getPorts()" }
-    pub fn requestPort(self ∈ browser.Serial) (browser.Promise(browser.SerialPort)) { host expr "${self}.requestPort()" }
-    pub fn requestPort1(self ∈ browser.Serial, options ∈ browser.SerialPortRequestOptions) (browser.Promise(browser.SerialPort)) { host expr "${self}.requestPort(${options})" }
+    pub fn requestPort(self ∈ browser.Serial, options ∈ browser.SerialPortRequestOptions optional) (browser.Promise(browser.SerialPort)) { host expr "${self}.requestPort(${options})" }
 }
 
 module browser/SerialInputSignals {
@@ -66,8 +65,7 @@ module browser/SerialPort {
     pub fn writable(self ∈ browser.SerialPort) (Option(browser.WritableStream)) { host expr "${self}.writable" }
     pub fn getInfo(self ∈ browser.SerialPort) (browser.SerialPortInfo) { host expr "${self}.getInfo()" }
     pub fn open(self ∈ browser.SerialPort, options ∈ browser.SerialOptions) (browser.Promise(browser.Value)) { host expr "${self}.open(${options})" }
-    pub fn setSignals(self ∈ browser.SerialPort) (browser.Promise(browser.Value)) { host expr "${self}.setSignals()" }
-    pub fn setSignals1(self ∈ browser.SerialPort, signals ∈ browser.SerialOutputSignals) (browser.Promise(browser.Value)) { host expr "${self}.setSignals(${signals})" }
+    pub fn setSignals(self ∈ browser.SerialPort, signals ∈ browser.SerialOutputSignals optional) (browser.Promise(browser.Value)) { host expr "${self}.setSignals(${signals})" }
     pub fn getSignals(self ∈ browser.SerialPort) (browser.Promise(browser.SerialInputSignals)) { host expr "${self}.getSignals()" }
     pub fn close(self ∈ browser.SerialPort) (browser.Promise(browser.Value)) { host expr "${self}.close()" }
     pub fn forget(self ∈ browser.SerialPort) (browser.Promise(browser.Value)) { host expr "${self}.forget()" }

@@ -1,6 +1,5 @@
 module browser/SecurityPolicyViolationEvent {
-    pub fn new(type ∈ String) (browser.SecurityPolicyViolationEvent) { host expr "new SecurityPolicyViolationEvent(${type})" }
-    pub fn new2(type ∈ String, eventInitDict ∈ browser.SecurityPolicyViolationEventInit) (browser.SecurityPolicyViolationEvent) { host expr "new SecurityPolicyViolationEvent(${type}, ${eventInitDict})" }
+    pub fn new(type ∈ String, eventInitDict ∈ browser.SecurityPolicyViolationEventInit optional) (browser.SecurityPolicyViolationEvent) { host expr "new SecurityPolicyViolationEvent(${type}, ${eventInitDict})" }
     pub fn documentURI(self ∈ browser.SecurityPolicyViolationEvent) (String) { host expr "${self}.documentURI" }
     pub fn referrer(self ∈ browser.SecurityPolicyViolationEvent) (String) { host expr "${self}.referrer" }
     pub fn blockedURI(self ∈ browser.SecurityPolicyViolationEvent) (String) { host expr "${self}.blockedURI" }

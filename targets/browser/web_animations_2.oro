@@ -1,6 +1,5 @@
 module browser/AnimationPlaybackEvent {
-    pub fn new(type ∈ String) (browser.AnimationPlaybackEvent) { host expr "new AnimationPlaybackEvent(${type})" }
-    pub fn new2(type ∈ String, eventInitDict ∈ browser.AnimationPlaybackEventInit) (browser.AnimationPlaybackEvent) { host expr "new AnimationPlaybackEvent(${type}, ${eventInitDict})" }
+    pub fn new(type ∈ String, eventInitDict ∈ browser.AnimationPlaybackEventInit optional) (browser.AnimationPlaybackEvent) { host expr "new AnimationPlaybackEvent(${type}, ${eventInitDict})" }
     pub fn currentTime(self ∈ browser.AnimationPlaybackEvent) (Option(browser.Value)) { host expr "${self}.currentTime" }
     pub fn timelineTime(self ∈ browser.AnimationPlaybackEvent) (Option(browser.Value)) { host expr "${self}.timelineTime" }
 }

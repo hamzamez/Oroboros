@@ -81,7 +81,7 @@ fn ready(c ∈ browser.HTMLCanvasElement) () {
     if m == "" { say("state", "this browser records nothing") } else {
         o = MediaRecorderOptions.new()
         MediaRecorderOptions.set_mimeType(o, m)
-        case MediaRecorder.new2(HTMLCanvasElement.captureStream1(c, 25), o) {
+        case MediaRecorder.new2(HTMLCanvasElement.captureStream(c, 25), o) {
             result.'err(_) -> say("state", "this browser records nothing")
             result.'ok(r) -> {
                 MediaRecorder.set_ondataavailable(r, fn(e) { keep(BlobEvent.data(e)) })
@@ -102,7 +102,7 @@ export fn main() {
                 'some(x) -> case `browser.as`(browser.CanvasRenderingContext2D)(x) {
                     'none -> ()
                     'some(g) -> {
-                        ignore(window.setInterval2(fn() { tick(t); draw(g, t) }, 40))
+                        ignore(window.setInterval(fn() { tick(t); draw(g, t) }, 40))
                         ready(c)
                     }
                 }

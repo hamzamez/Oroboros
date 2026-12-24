@@ -1,7 +1,6 @@
 module browser/TransitionEvent {
     pub fn animation(self ∈ browser.TransitionEvent) (Option(browser.CSSTransition)) { host expr "${self}.animation" }
-    pub fn new(type ∈ String) (browser.TransitionEvent) { host expr "new TransitionEvent(${type})" }
-    pub fn new2(type ∈ String, transitionEventInitDict ∈ browser.TransitionEventInit) (browser.TransitionEvent) { host expr "new TransitionEvent(${type}, ${transitionEventInitDict})" }
+    pub fn new(type ∈ String, transitionEventInitDict ∈ browser.TransitionEventInit optional) (browser.TransitionEvent) { host expr "new TransitionEvent(${type}, ${transitionEventInitDict})" }
     pub fn propertyName(self ∈ browser.TransitionEvent) (String) { host expr "${self}.propertyName" }
     pub fn elapsedTime(self ∈ browser.TransitionEvent) (F64) { host expr "${self}.elapsedTime" }
     pub fn pseudoElement(self ∈ browser.TransitionEvent) (String) { host expr "${self}.pseudoElement" }

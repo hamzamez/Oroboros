@@ -102,8 +102,7 @@ module browser/PaymentItem {
 
 module browser/PaymentMethodChangeEvent {
     use result
-    pub fn new(type ∈ String) (result.Result(browser.PaymentMethodChangeEvent, js.Error)) throws { host expr "new PaymentMethodChangeEvent(${type})" }
-    pub fn new2(type ∈ String, eventInitDict ∈ browser.PaymentMethodChangeEventInit) (result.Result(browser.PaymentMethodChangeEvent, js.Error)) throws { host expr "new PaymentMethodChangeEvent(${type}, ${eventInitDict})" }
+    pub fn new(type ∈ String, eventInitDict ∈ browser.PaymentMethodChangeEventInit optional) (result.Result(browser.PaymentMethodChangeEvent, js.Error)) throws { host expr "new PaymentMethodChangeEvent(${type}, ${eventInitDict})" }
     pub fn methodName(self ∈ browser.PaymentMethodChangeEvent) (String) { host expr "${self}.methodName" }
     pub fn methodDetails(self ∈ browser.PaymentMethodChangeEvent) (Option(browser.Value)) { host expr "${self}.methodDetails" }
 }
@@ -141,10 +140,8 @@ module browser/PaymentOptions {
 
 module browser/PaymentRequest {
     use result
-    pub fn new(methodData ∈ Array(browser.PaymentMethodData), details ∈ browser.PaymentDetailsInit) (result.Result(browser.PaymentRequest, js.Error)) throws ensure methodData' == methodData && methodData' ↦ _ { host expr "new PaymentRequest(${methodData}, ${details})" }
-    pub fn new3(methodData ∈ Array(browser.PaymentMethodData), details ∈ browser.PaymentDetailsInit, options ∈ browser.PaymentOptions) (result.Result(browser.PaymentRequest, js.Error)) throws ensure methodData' == methodData && methodData' ↦ _ { host expr "new PaymentRequest(${methodData}, ${details}, ${options})" }
-    pub fn show(self ∈ browser.PaymentRequest) (browser.Promise(browser.PaymentResponse)) { host expr "${self}.show()" }
-    pub fn show1(self ∈ browser.PaymentRequest, detailsPromise ∈ browser.Promise(browser.PaymentDetailsUpdate)) (browser.Promise(browser.PaymentResponse)) { host expr "${self}.show(${detailsPromise})" }
+    pub fn new(methodData ∈ Array(browser.PaymentMethodData), details ∈ browser.PaymentDetailsInit, options ∈ browser.PaymentOptions optional) (result.Result(browser.PaymentRequest, js.Error)) throws ensure methodData' == methodData && methodData' ↦ _ { host expr "new PaymentRequest(${methodData}, ${details}, ${options})" }
+    pub fn show(self ∈ browser.PaymentRequest, detailsPromise ∈ browser.Promise(browser.PaymentDetailsUpdate) optional) (browser.Promise(browser.PaymentResponse)) { host expr "${self}.show(${detailsPromise})" }
     pub fn abort(self ∈ browser.PaymentRequest) (browser.Promise(browser.Value)) { host expr "${self}.abort()" }
     pub fn canMakePayment(self ∈ browser.PaymentRequest) (browser.Promise(Bool)) { host expr "${self}.canMakePayment()" }
     pub fn id(self ∈ browser.PaymentRequest) (String) { host expr "${self}.id" }
@@ -161,8 +158,7 @@ module browser/PaymentRequest {
 
 module browser/PaymentRequestUpdateEvent {
     use result
-    pub fn new(type ∈ String) (result.Result(browser.PaymentRequestUpdateEvent, js.Error)) throws { host expr "new PaymentRequestUpdateEvent(${type})" }
-    pub fn new2(type ∈ String, eventInitDict ∈ browser.PaymentRequestUpdateEventInit) (result.Result(browser.PaymentRequestUpdateEvent, js.Error)) throws { host expr "new PaymentRequestUpdateEvent(${type}, ${eventInitDict})" }
+    pub fn new(type ∈ String, eventInitDict ∈ browser.PaymentRequestUpdateEventInit optional) (result.Result(browser.PaymentRequestUpdateEvent, js.Error)) throws { host expr "new PaymentRequestUpdateEvent(${type}, ${eventInitDict})" }
     pub fn updateWith(self ∈ browser.PaymentRequestUpdateEvent, detailsPromise ∈ browser.Promise(browser.PaymentDetailsUpdate)) () { host stmt "${self}.updateWith(${detailsPromise})" }
 }
 
@@ -180,10 +176,8 @@ module browser/PaymentResponse {
     pub fn payerName(self ∈ browser.PaymentResponse) (Option(String)) { host expr "${self}.payerName" }
     pub fn payerEmail(self ∈ browser.PaymentResponse) (Option(String)) { host expr "${self}.payerEmail" }
     pub fn payerPhone(self ∈ browser.PaymentResponse) (Option(String)) { host expr "${self}.payerPhone" }
-    pub fn complete(self ∈ browser.PaymentResponse) (browser.Promise(browser.Value)) { host expr "${self}.complete()" }
-    pub fn complete1(self ∈ browser.PaymentResponse, result ∈ browser.PaymentComplete) (browser.Promise(browser.Value)) { host expr "${self}.complete(${result})" }
-    pub fn retry(self ∈ browser.PaymentResponse) (browser.Promise(browser.Value)) { host expr "${self}.retry()" }
-    pub fn retry1(self ∈ browser.PaymentResponse, errorFields ∈ browser.PaymentValidationErrors) (browser.Promise(browser.Value)) { host expr "${self}.retry(${errorFields})" }
+    pub fn complete(self ∈ browser.PaymentResponse, result ∈ browser.PaymentComplete optional) (browser.Promise(browser.Value)) { host expr "${self}.complete(${result})" }
+    pub fn retry(self ∈ browser.PaymentResponse, errorFields ∈ browser.PaymentValidationErrors optional) (browser.Promise(browser.Value)) { host expr "${self}.retry(${errorFields})" }
     pub fn set_onpayerdetailchange(self ∈ browser.PaymentResponse, value ∈ fn(ev ∈ browser.PaymentRequestUpdateEvent) () ordered) () { host stmt "${self}.onpayerdetailchange = ${value}" }
     pub fn set_onpayerdetailchange_null(self ∈ browser.PaymentResponse) () { host stmt "${self}.onpayerdetailchange = null" }
 }

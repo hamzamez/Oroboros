@@ -2,8 +2,7 @@
 // https.
 module browser/WebTransport {
     use result
-    pub fn new(url ∈ String) (result.Result(browser.WebTransport, js.Error)) throws { host expr "new WebTransport(${url})" }
-    pub fn new2(url ∈ String, options ∈ browser.WebTransportOptions) (result.Result(browser.WebTransport, js.Error)) throws { host expr "new WebTransport(${url}, ${options})" }
+    pub fn new(url ∈ String, options ∈ browser.WebTransportOptions optional) (result.Result(browser.WebTransport, js.Error)) throws { host expr "new WebTransport(${url}, ${options})" }
     pub fn getStats(self ∈ browser.WebTransport) (browser.Promise(browser.WebTransportConnectionStats)) { host expr "${self}.getStats()" }
     pub fn ready(self ∈ browser.WebTransport) (browser.Promise(browser.Value)) { host expr "${self}.ready" }
     pub fn reliability(self ∈ browser.WebTransport) (browser.WebTransportReliabilityMode) { host expr "${self}.reliability" }
@@ -18,14 +17,11 @@ module browser/WebTransport {
     pub fn protocol(self ∈ browser.WebTransport) (String) { host expr "${self}.protocol" }
     pub fn closed(self ∈ browser.WebTransport) (browser.Promise(browser.WebTransportCloseInfo)) { host expr "${self}.closed" }
     pub fn draining(self ∈ browser.WebTransport) (browser.Promise(browser.Value)) { host expr "${self}.draining" }
-    pub fn close(self ∈ browser.WebTransport) () { host stmt "${self}.close()" }
-    pub fn close1(self ∈ browser.WebTransport, closeInfo ∈ browser.WebTransportCloseInfo) () { host stmt "${self}.close(${closeInfo})" }
+    pub fn close(self ∈ browser.WebTransport, closeInfo ∈ browser.WebTransportCloseInfo optional) () { host stmt "${self}.close(${closeInfo})" }
     pub fn datagrams(self ∈ browser.WebTransport) (browser.WebTransportDatagramDuplexStream) { host expr "${self}.datagrams" }
-    pub fn createBidirectionalStream(self ∈ browser.WebTransport) (browser.Promise(browser.WebTransportBidirectionalStream)) { host expr "${self}.createBidirectionalStream()" }
-    pub fn createBidirectionalStream1(self ∈ browser.WebTransport, options ∈ browser.WebTransportSendStreamOptions) (browser.Promise(browser.WebTransportBidirectionalStream)) { host expr "${self}.createBidirectionalStream(${options})" }
+    pub fn createBidirectionalStream(self ∈ browser.WebTransport, options ∈ browser.WebTransportSendStreamOptions optional) (browser.Promise(browser.WebTransportBidirectionalStream)) { host expr "${self}.createBidirectionalStream(${options})" }
     pub fn incomingBidirectionalStreams(self ∈ browser.WebTransport) (browser.ReadableStream) { host expr "${self}.incomingBidirectionalStreams" }
-    pub fn createUnidirectionalStream(self ∈ browser.WebTransport) (browser.Promise(browser.WebTransportSendStream)) { host expr "${self}.createUnidirectionalStream()" }
-    pub fn createUnidirectionalStream1(self ∈ browser.WebTransport, options ∈ browser.WebTransportSendStreamOptions) (browser.Promise(browser.WebTransportSendStream)) { host expr "${self}.createUnidirectionalStream(${options})" }
+    pub fn createUnidirectionalStream(self ∈ browser.WebTransport, options ∈ browser.WebTransportSendStreamOptions optional) (browser.Promise(browser.WebTransportSendStream)) { host expr "${self}.createUnidirectionalStream(${options})" }
     pub fn incomingUnidirectionalStreams(self ∈ browser.WebTransport) (browser.ReadableStream) { host expr "${self}.incomingUnidirectionalStreams" }
     pub fn createSendGroup(self ∈ browser.WebTransport) (browser.WebTransportSendGroup) { host expr "${self}.createSendGroup()" }
     pub fn supportsReliableOnly() (Option(Bool)) { host expr "(typeof WebTransport === \"undefined\" ? null : WebTransport.supportsReliableOnly)" }
@@ -71,8 +67,7 @@ module browser/WebTransportConnectionStats {
 }
 
 module browser/WebTransportDatagramDuplexStream {
-    pub fn createWritable(self ∈ browser.WebTransportDatagramDuplexStream) (browser.WebTransportDatagramsWritable) { host expr "${self}.createWritable()" }
-    pub fn createWritable1(self ∈ browser.WebTransportDatagramDuplexStream, options ∈ browser.WebTransportSendOptions) (browser.WebTransportDatagramsWritable) { host expr "${self}.createWritable(${options})" }
+    pub fn createWritable(self ∈ browser.WebTransportDatagramDuplexStream, options ∈ browser.WebTransportSendOptions optional) (browser.WebTransportDatagramsWritable) { host expr "${self}.createWritable(${options})" }
     pub fn readable(self ∈ browser.WebTransportDatagramDuplexStream) (browser.ReadableStream) { host expr "${self}.readable" }
     pub fn maxDatagramSize(self ∈ browser.WebTransportDatagramDuplexStream) (0..2^32-1) { host expr "${self}.maxDatagramSize" }
     pub fn incomingMaxAge(self ∈ browser.WebTransportDatagramDuplexStream) (Option(js.number)) { host expr "${self}.incomingMaxAge" }
@@ -106,9 +101,7 @@ module browser/WebTransportDatagramsWritable {
 
 module browser/WebTransportError {
     use result
-    pub fn new() (result.Result(browser.WebTransportError, js.Error)) throws { host expr "new WebTransportError()" }
-    pub fn new1(message ∈ String) (result.Result(browser.WebTransportError, js.Error)) throws { host expr "new WebTransportError(${message})" }
-    pub fn new2(message ∈ String, options ∈ browser.WebTransportErrorOptions) (result.Result(browser.WebTransportError, js.Error)) throws { host expr "new WebTransportError(${message}, ${options})" }
+    pub fn new(message ∈ String optional, options ∈ browser.WebTransportErrorOptions optional) (result.Result(browser.WebTransportError, js.Error)) throws { host expr "new WebTransportError(${message}, ${options})" }
     pub fn source(self ∈ browser.WebTransportError) (browser.WebTransportErrorSource) { host expr "${self}.source" }
     pub fn streamErrorCode(self ∈ browser.WebTransportError) (Option(0..2^32-1)) { host expr "${self}.streamErrorCode" }
 }

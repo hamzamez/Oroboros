@@ -52,7 +52,7 @@ fn later(turn ∈ browser.EventTarget, wait ∈ 1..60 inout) () {
     w = wait
     wait := if w < 30 { 2 * w } else { 60 }
     say("state", "away, joining again in " ++ decimal(w) ++ " s")
-    ignore(window.setTimeout2(fn() { ignore(EventTarget.dispatchEvent(turn, Event.new("join"))) }, 1000 * w))
+    ignore(window.setTimeout(fn() { ignore(EventTarget.dispatchEvent(turn, Event.new("join"))) }, 1000 * w))
 }
 
 fn entered(wait ∈ 1..60 inout) () { wait := 1; say("state", "in the room") }

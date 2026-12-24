@@ -42,9 +42,7 @@ module browser/RTCConfiguration {
 }
 
 module browser/RTCDTMFSender {
-    pub fn insertDTMF(self ∈ browser.RTCDTMFSender, tones ∈ String) () { host stmt "${self}.insertDTMF(${tones})" }
-    pub fn insertDTMF2(self ∈ browser.RTCDTMFSender, tones ∈ String, duration ∈ 0..2^32-1) () { host stmt "${self}.insertDTMF(${tones}, ${duration})" }
-    pub fn insertDTMF3(self ∈ browser.RTCDTMFSender, tones ∈ String, duration ∈ 0..2^32-1, interToneGap ∈ 0..2^32-1) () { host stmt "${self}.insertDTMF(${tones}, ${duration}, ${interToneGap})" }
+    pub fn insertDTMF(self ∈ browser.RTCDTMFSender, tones ∈ String, duration ∈ 0..2^32-1 optional, interToneGap ∈ 0..2^32-1 optional) () { host stmt "${self}.insertDTMF(${tones}, ${duration}, ${interToneGap})" }
     pub fn set_ontonechange(self ∈ browser.RTCDTMFSender, value ∈ fn(ev ∈ browser.RTCDTMFToneChangeEvent) () ordered) () { host stmt "${self}.ontonechange = ${value}" }
     pub fn set_ontonechange_null(self ∈ browser.RTCDTMFSender) () { host stmt "${self}.ontonechange = null" }
     pub fn canInsertDTMF(self ∈ browser.RTCDTMFSender) (Bool) { host expr "${self}.canInsertDTMF" }
@@ -52,8 +50,7 @@ module browser/RTCDTMFSender {
 }
 
 module browser/RTCDTMFToneChangeEvent {
-    pub fn new(type ∈ String) (browser.RTCDTMFToneChangeEvent) { host expr "new RTCDTMFToneChangeEvent(${type})" }
-    pub fn new2(type ∈ String, eventInitDict ∈ browser.RTCDTMFToneChangeEventInit) (browser.RTCDTMFToneChangeEvent) { host expr "new RTCDTMFToneChangeEvent(${type}, ${eventInitDict})" }
+    pub fn new(type ∈ String, eventInitDict ∈ browser.RTCDTMFToneChangeEventInit optional) (browser.RTCDTMFToneChangeEvent) { host expr "new RTCDTMFToneChangeEvent(${type}, ${eventInitDict})" }
     pub fn tone(self ∈ browser.RTCDTMFToneChangeEvent) (String) { host expr "${self}.tone" }
 }
 
@@ -157,8 +154,7 @@ module browser/RTCDtlsTransportState {
 }
 
 module browser/RTCError {
-    pub fn new(init ∈ browser.RTCErrorInit) (browser.RTCError) { host expr "new RTCError(${init})" }
-    pub fn new2(init ∈ browser.RTCErrorInit, message ∈ String) (browser.RTCError) { host expr "new RTCError(${init}, ${message})" }
+    pub fn new(init ∈ browser.RTCErrorInit, message ∈ String optional) (browser.RTCError) { host expr "new RTCError(${init}, ${message})" }
     pub fn errorDetail(self ∈ browser.RTCError) (browser.RTCErrorDetailType) { host expr "${self}.errorDetail" }
     pub fn sdpLineNumber(self ∈ browser.RTCError) (Option(-2^31..2^31-1)) { host expr "${self}.sdpLineNumber" }
     pub fn sctpCauseCode(self ∈ browser.RTCError) (Option(-2^31..2^31-1)) { host expr "${self}.sctpCauseCode" }
@@ -365,15 +361,11 @@ module browser/RTCPeerConnection {
     use result
     pub fn new() (browser.RTCPeerConnection) { host expr "new RTCPeerConnection()" }
     pub fn new1(configuration ∈ browser.RTCConfiguration) (result.Result(browser.RTCPeerConnection, js.Error)) throws { host expr "new RTCPeerConnection(${configuration})" }
-    pub fn createOffer(self ∈ browser.RTCPeerConnection) (browser.Promise(browser.RTCSessionDescriptionInit)) { host expr "${self}.createOffer()" }
-    pub fn createOffer1(self ∈ browser.RTCPeerConnection, options ∈ browser.RTCOfferOptions) (browser.Promise(browser.RTCSessionDescriptionInit)) { host expr "${self}.createOffer(${options})" }
-    pub fn createOffer2(self ∈ browser.RTCPeerConnection, successCallback ∈ browser.RTCSessionDescriptionCallback, failureCallback ∈ browser.RTCPeerConnectionErrorCallback) (browser.Promise(browser.Value)) { host expr "${self}.createOffer(${successCallback}, ${failureCallback})" }
-    pub fn createOffer3(self ∈ browser.RTCPeerConnection, successCallback ∈ browser.RTCSessionDescriptionCallback, failureCallback ∈ browser.RTCPeerConnectionErrorCallback, options ∈ browser.RTCOfferOptions) (browser.Promise(browser.Value)) { host expr "${self}.createOffer(${successCallback}, ${failureCallback}, ${options})" }
-    pub fn createAnswer(self ∈ browser.RTCPeerConnection) (browser.Promise(browser.RTCSessionDescriptionInit)) { host expr "${self}.createAnswer()" }
-    pub fn createAnswer1(self ∈ browser.RTCPeerConnection, options ∈ browser.RTCAnswerOptions) (browser.Promise(browser.RTCSessionDescriptionInit)) { host expr "${self}.createAnswer(${options})" }
+    pub fn createOffer(self ∈ browser.RTCPeerConnection, options ∈ browser.RTCOfferOptions optional) (browser.Promise(browser.RTCSessionDescriptionInit)) { host expr "${self}.createOffer(${options})" }
+    pub fn createOffer2(self ∈ browser.RTCPeerConnection, successCallback ∈ browser.RTCSessionDescriptionCallback, failureCallback ∈ browser.RTCPeerConnectionErrorCallback, options ∈ browser.RTCOfferOptions optional) (browser.Promise(browser.Value)) { host expr "${self}.createOffer(${successCallback}, ${failureCallback}, ${options})" }
+    pub fn createAnswer(self ∈ browser.RTCPeerConnection, options ∈ browser.RTCAnswerOptions optional) (browser.Promise(browser.RTCSessionDescriptionInit)) { host expr "${self}.createAnswer(${options})" }
     pub fn createAnswer2(self ∈ browser.RTCPeerConnection, successCallback ∈ browser.RTCSessionDescriptionCallback, failureCallback ∈ browser.RTCPeerConnectionErrorCallback) (browser.Promise(browser.Value)) { host expr "${self}.createAnswer(${successCallback}, ${failureCallback})" }
-    pub fn setLocalDescription(self ∈ browser.RTCPeerConnection) (browser.Promise(browser.Value)) { host expr "${self}.setLocalDescription()" }
-    pub fn setLocalDescription1(self ∈ browser.RTCPeerConnection, description ∈ browser.RTCLocalSessionDescriptionInit) (browser.Promise(browser.Value)) { host expr "${self}.setLocalDescription(${description})" }
+    pub fn setLocalDescription(self ∈ browser.RTCPeerConnection, description ∈ browser.RTCLocalSessionDescriptionInit optional) (browser.Promise(browser.Value)) { host expr "${self}.setLocalDescription(${description})" }
     pub fn setLocalDescription3(self ∈ browser.RTCPeerConnection, description ∈ browser.RTCLocalSessionDescriptionInit, successCallback ∈ browser.VoidFunction, failureCallback ∈ browser.RTCPeerConnectionErrorCallback) (browser.Promise(browser.Value)) { host expr "${self}.setLocalDescription(${description}, ${successCallback}, ${failureCallback})" }
     pub fn localDescription(self ∈ browser.RTCPeerConnection) (Option(browser.RTCSessionDescription)) { host expr "${self}.localDescription" }
     pub fn currentLocalDescription(self ∈ browser.RTCPeerConnection) (Option(browser.RTCSessionDescription)) { host expr "${self}.currentLocalDescription" }
@@ -383,8 +375,7 @@ module browser/RTCPeerConnection {
     pub fn remoteDescription(self ∈ browser.RTCPeerConnection) (Option(browser.RTCSessionDescription)) { host expr "${self}.remoteDescription" }
     pub fn currentRemoteDescription(self ∈ browser.RTCPeerConnection) (Option(browser.RTCSessionDescription)) { host expr "${self}.currentRemoteDescription" }
     pub fn pendingRemoteDescription(self ∈ browser.RTCPeerConnection) (Option(browser.RTCSessionDescription)) { host expr "${self}.pendingRemoteDescription" }
-    pub fn addIceCandidate(self ∈ browser.RTCPeerConnection) (browser.Promise(browser.Value)) { host expr "${self}.addIceCandidate()" }
-    pub fn addIceCandidate1(self ∈ browser.RTCPeerConnection, candidate ∈ browser.RTCIceCandidateInit) (browser.Promise(browser.Value)) { host expr "${self}.addIceCandidate(${candidate})" }
+    pub fn addIceCandidate(self ∈ browser.RTCPeerConnection, candidate ∈ browser.RTCIceCandidateInit optional) (browser.Promise(browser.Value)) { host expr "${self}.addIceCandidate(${candidate})" }
     pub fn addIceCandidate3(self ∈ browser.RTCPeerConnection, candidate ∈ browser.RTCIceCandidateInit, successCallback ∈ browser.VoidFunction, failureCallback ∈ browser.RTCPeerConnectionErrorCallback) (browser.Promise(browser.Value)) { host expr "${self}.addIceCandidate(${candidate}, ${successCallback}, ${failureCallback})" }
     pub fn signalingState(self ∈ browser.RTCPeerConnection) (browser.RTCSignalingState) { host expr "${self}.signalingState" }
     pub fn iceGatheringState(self ∈ browser.RTCPeerConnection) (browser.RTCIceGatheringState) { host expr "${self}.iceGatheringState" }
@@ -417,20 +408,16 @@ module browser/RTCPeerConnection {
     pub fn getTransceivers(self ∈ browser.RTCPeerConnection) (r ∈ Array(browser.RTCRtpTransceiver)) ensure r ↦ _ { host expr "${self}.getTransceivers()" }
     pub fn addTrack(self ∈ browser.RTCPeerConnection, track ∈ browser.MediaStreamTrack, streams ∈ Array(browser.MediaStream)) (browser.RTCRtpSender) variadic ensure streams' == streams && streams' ↦ _ { host expr "${self}.addTrack(${track}, ...${streams})" }
     pub fn removeTrack(self ∈ browser.RTCPeerConnection, sender ∈ browser.RTCRtpSender) () { host stmt "${self}.removeTrack(${sender})" }
-    pub fn addTransceiver(self ∈ browser.RTCPeerConnection, trackOrKind ∈ browser.MediaStreamTrack) (browser.RTCRtpTransceiver) { host expr "${self}.addTransceiver(${trackOrKind})" }
-    pub fn addTransceiver_String(self ∈ browser.RTCPeerConnection, trackOrKind ∈ String) (browser.RTCRtpTransceiver) { host expr "${self}.addTransceiver(${trackOrKind})" }
-    pub fn addTransceiver2(self ∈ browser.RTCPeerConnection, trackOrKind ∈ browser.MediaStreamTrack, init ∈ browser.RTCRtpTransceiverInit) (browser.RTCRtpTransceiver) { host expr "${self}.addTransceiver(${trackOrKind}, ${init})" }
-    pub fn addTransceiver2_String(self ∈ browser.RTCPeerConnection, trackOrKind ∈ String, init ∈ browser.RTCRtpTransceiverInit) (browser.RTCRtpTransceiver) { host expr "${self}.addTransceiver(${trackOrKind}, ${init})" }
+    pub fn addTransceiver(self ∈ browser.RTCPeerConnection, trackOrKind ∈ browser.MediaStreamTrack, init ∈ browser.RTCRtpTransceiverInit optional) (browser.RTCRtpTransceiver) { host expr "${self}.addTransceiver(${trackOrKind}, ${init})" }
+    pub fn addTransceiver_String(self ∈ browser.RTCPeerConnection, trackOrKind ∈ String, init ∈ browser.RTCRtpTransceiverInit optional) (browser.RTCRtpTransceiver) { host expr "${self}.addTransceiver(${trackOrKind}, ${init})" }
     pub fn set_ontrack(self ∈ browser.RTCPeerConnection, value ∈ fn(ev ∈ browser.RTCTrackEvent) () ordered) () { host stmt "${self}.ontrack = ${value}" }
     pub fn set_ontrack_null(self ∈ browser.RTCPeerConnection) () { host stmt "${self}.ontrack = null" }
     pub fn sctp(self ∈ browser.RTCPeerConnection) (Option(browser.RTCSctpTransport)) { host expr "${self}.sctp" }
-    pub fn createDataChannel(self ∈ browser.RTCPeerConnection, label ∈ String) (browser.RTCDataChannel) { host expr "${self}.createDataChannel(${label})" }
-    pub fn createDataChannel2(self ∈ browser.RTCPeerConnection, label ∈ String, dataChannelDict ∈ browser.RTCDataChannelInit) (browser.RTCDataChannel) { host expr "${self}.createDataChannel(${label}, ${dataChannelDict})" }
+    pub fn createDataChannel(self ∈ browser.RTCPeerConnection, label ∈ String, dataChannelDict ∈ browser.RTCDataChannelInit optional) (browser.RTCDataChannel) { host expr "${self}.createDataChannel(${label}, ${dataChannelDict})" }
     pub fn set_ondatachannel(self ∈ browser.RTCPeerConnection, value ∈ fn(ev ∈ browser.RTCDataChannelEvent) () ordered) () { host stmt "${self}.ondatachannel = ${value}" }
     pub fn set_ondatachannel_null(self ∈ browser.RTCPeerConnection) () { host stmt "${self}.ondatachannel = null" }
-    pub fn getStats(self ∈ browser.RTCPeerConnection) (browser.Promise(browser.RTCStatsReport)) { host expr "${self}.getStats()" }
-    pub fn getStats1(self ∈ browser.RTCPeerConnection, selector ∈ browser.MediaStreamTrack) (browser.Promise(browser.RTCStatsReport)) { host expr "${self}.getStats(${selector})" }
-    pub fn getStats1_null(self ∈ browser.RTCPeerConnection) (browser.Promise(browser.RTCStatsReport)) { host expr "${self}.getStats(null)" }
+    pub fn getStats(self ∈ browser.RTCPeerConnection, selector ∈ browser.MediaStreamTrack optional) (browser.Promise(browser.RTCStatsReport)) { host expr "${self}.getStats(${selector})" }
+    pub fn getStats_null(self ∈ browser.RTCPeerConnection) (browser.Promise(browser.RTCStatsReport)) { host expr "${self}.getStats(null)" }
 }
 
 module browser/RTCPeerConnectionIceErrorEvent {
@@ -459,8 +446,7 @@ module browser/RTCPeerConnectionIceErrorEventInit {
 }
 
 module browser/RTCPeerConnectionIceEvent {
-    pub fn new(type ∈ String) (browser.RTCPeerConnectionIceEvent) { host expr "new RTCPeerConnectionIceEvent(${type})" }
-    pub fn new2(type ∈ String, eventInitDict ∈ browser.RTCPeerConnectionIceEventInit) (browser.RTCPeerConnectionIceEvent) { host expr "new RTCPeerConnectionIceEvent(${type}, ${eventInitDict})" }
+    pub fn new(type ∈ String, eventInitDict ∈ browser.RTCPeerConnectionIceEventInit optional) (browser.RTCPeerConnectionIceEvent) { host expr "new RTCPeerConnectionIceEvent(${type}, ${eventInitDict})" }
     pub fn candidate(self ∈ browser.RTCPeerConnectionIceEvent) (Option(browser.RTCIceCandidate)) { host expr "${self}.candidate" }
 }
 
@@ -615,8 +601,7 @@ module browser/RTCRtpSender {
     pub fn track(self ∈ browser.RTCRtpSender) (Option(browser.MediaStreamTrack)) { host expr "${self}.track" }
     pub fn transport(self ∈ browser.RTCRtpSender) (Option(browser.RTCDtlsTransport)) { host expr "${self}.transport" }
     pub fn getCapabilities(kind ∈ String) (Option(browser.RTCRtpCapabilities)) { host expr "RTCRtpSender.getCapabilities(${kind})" }
-    pub fn setParameters(self ∈ browser.RTCRtpSender, parameters ∈ browser.RTCRtpSendParameters) (browser.Promise(browser.Value)) { host expr "${self}.setParameters(${parameters})" }
-    pub fn setParameters2(self ∈ browser.RTCRtpSender, parameters ∈ browser.RTCRtpSendParameters, setParameterOptions ∈ browser.RTCSetParameterOptions) (browser.Promise(browser.Value)) { host expr "${self}.setParameters(${parameters}, ${setParameterOptions})" }
+    pub fn setParameters(self ∈ browser.RTCRtpSender, parameters ∈ browser.RTCRtpSendParameters, setParameterOptions ∈ browser.RTCSetParameterOptions optional) (browser.Promise(browser.Value)) { host expr "${self}.setParameters(${parameters}, ${setParameterOptions})" }
     pub fn getParameters(self ∈ browser.RTCRtpSender) (browser.RTCRtpSendParameters) { host expr "${self}.getParameters()" }
     pub fn replaceTrack(self ∈ browser.RTCRtpSender, withTrack ∈ browser.MediaStreamTrack) (browser.Promise(browser.Value)) { host expr "${self}.replaceTrack(${withTrack})" }
     pub fn replaceTrack_null(self ∈ browser.RTCRtpSender) (browser.Promise(browser.Value)) { host expr "${self}.replaceTrack(null)" }

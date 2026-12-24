@@ -3,8 +3,7 @@
 // WHAT THROWS is a moment that is none, given to set_keyText; appendRule leaves it out silently.
 module browser/AnimationEvent {
     pub fn animation(self ∈ browser.AnimationEvent) (Option(browser.CSSAnimation)) { host expr "${self}.animation" }
-    pub fn new(type ∈ String) (browser.AnimationEvent) { host expr "new AnimationEvent(${type})" }
-    pub fn new2(type ∈ String, animationEventInitDict ∈ browser.AnimationEventInit) (browser.AnimationEvent) { host expr "new AnimationEvent(${type}, ${animationEventInitDict})" }
+    pub fn new(type ∈ String, animationEventInitDict ∈ browser.AnimationEventInit optional) (browser.AnimationEvent) { host expr "new AnimationEvent(${type}, ${animationEventInitDict})" }
     pub fn animationName(self ∈ browser.AnimationEvent) (String) { host expr "${self}.animationName" }
     pub fn elapsedTime(self ∈ browser.AnimationEvent) (F64) { host expr "${self}.elapsedTime" }
     pub fn pseudoElement(self ∈ browser.AnimationEvent) (String) { host expr "${self}.pseudoElement" }

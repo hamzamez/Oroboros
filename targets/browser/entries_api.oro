@@ -7,29 +7,14 @@ module browser/FileSystem {
 
 module browser/FileSystemDirectoryEntry {
     pub fn createReader(self ∈ browser.FileSystemDirectoryEntry) (browser.FileSystemDirectoryReader) { host expr "${self}.createReader()" }
-    pub fn getFile(self ∈ browser.FileSystemDirectoryEntry) () { host stmt "${self}.getFile()" }
-    pub fn getFile1(self ∈ browser.FileSystemDirectoryEntry, path ∈ String) () { host stmt "${self}.getFile(${path})" }
-    pub fn getFile1_null(self ∈ browser.FileSystemDirectoryEntry) () { host stmt "${self}.getFile(null)" }
-    pub fn getFile2(self ∈ browser.FileSystemDirectoryEntry, path ∈ String, options ∈ browser.FileSystemFlags) () { host stmt "${self}.getFile(${path}, ${options})" }
-    pub fn getFile2_null(self ∈ browser.FileSystemDirectoryEntry, options ∈ browser.FileSystemFlags) () { host stmt "${self}.getFile(null, ${options})" }
-    pub fn getFile3(self ∈ browser.FileSystemDirectoryEntry, path ∈ String, options ∈ browser.FileSystemFlags, successCallback ∈ browser.FileSystemEntryCallback) () { host stmt "${self}.getFile(${path}, ${options}, ${successCallback})" }
-    pub fn getFile3_null(self ∈ browser.FileSystemDirectoryEntry, options ∈ browser.FileSystemFlags, successCallback ∈ browser.FileSystemEntryCallback) () { host stmt "${self}.getFile(null, ${options}, ${successCallback})" }
-    pub fn getFile4(self ∈ browser.FileSystemDirectoryEntry, path ∈ String, options ∈ browser.FileSystemFlags, successCallback ∈ browser.FileSystemEntryCallback, errorCallback ∈ browser.ErrorCallback) () { host stmt "${self}.getFile(${path}, ${options}, ${successCallback}, ${errorCallback})" }
-    pub fn getFile4_null(self ∈ browser.FileSystemDirectoryEntry, options ∈ browser.FileSystemFlags, successCallback ∈ browser.FileSystemEntryCallback, errorCallback ∈ browser.ErrorCallback) () { host stmt "${self}.getFile(null, ${options}, ${successCallback}, ${errorCallback})" }
-    pub fn getDirectory(self ∈ browser.FileSystemDirectoryEntry) () { host stmt "${self}.getDirectory()" }
-    pub fn getDirectory1(self ∈ browser.FileSystemDirectoryEntry, path ∈ String) () { host stmt "${self}.getDirectory(${path})" }
-    pub fn getDirectory1_null(self ∈ browser.FileSystemDirectoryEntry) () { host stmt "${self}.getDirectory(null)" }
-    pub fn getDirectory2(self ∈ browser.FileSystemDirectoryEntry, path ∈ String, options ∈ browser.FileSystemFlags) () { host stmt "${self}.getDirectory(${path}, ${options})" }
-    pub fn getDirectory2_null(self ∈ browser.FileSystemDirectoryEntry, options ∈ browser.FileSystemFlags) () { host stmt "${self}.getDirectory(null, ${options})" }
-    pub fn getDirectory3(self ∈ browser.FileSystemDirectoryEntry, path ∈ String, options ∈ browser.FileSystemFlags, successCallback ∈ browser.FileSystemEntryCallback) () { host stmt "${self}.getDirectory(${path}, ${options}, ${successCallback})" }
-    pub fn getDirectory3_null(self ∈ browser.FileSystemDirectoryEntry, options ∈ browser.FileSystemFlags, successCallback ∈ browser.FileSystemEntryCallback) () { host stmt "${self}.getDirectory(null, ${options}, ${successCallback})" }
-    pub fn getDirectory4(self ∈ browser.FileSystemDirectoryEntry, path ∈ String, options ∈ browser.FileSystemFlags, successCallback ∈ browser.FileSystemEntryCallback, errorCallback ∈ browser.ErrorCallback) () { host stmt "${self}.getDirectory(${path}, ${options}, ${successCallback}, ${errorCallback})" }
-    pub fn getDirectory4_null(self ∈ browser.FileSystemDirectoryEntry, options ∈ browser.FileSystemFlags, successCallback ∈ browser.FileSystemEntryCallback, errorCallback ∈ browser.ErrorCallback) () { host stmt "${self}.getDirectory(null, ${options}, ${successCallback}, ${errorCallback})" }
+    pub fn getFile(self ∈ browser.FileSystemDirectoryEntry, path ∈ String optional, options ∈ browser.FileSystemFlags optional, successCallback ∈ browser.FileSystemEntryCallback optional, errorCallback ∈ browser.ErrorCallback optional) () { host stmt "${self}.getFile(${path}, ${options}, ${successCallback}, ${errorCallback})" }
+    pub fn getFile_null(self ∈ browser.FileSystemDirectoryEntry, options ∈ browser.FileSystemFlags optional, successCallback ∈ browser.FileSystemEntryCallback optional, errorCallback ∈ browser.ErrorCallback optional) () { host stmt "${self}.getFile(null, ${options}, ${successCallback}, ${errorCallback})" }
+    pub fn getDirectory(self ∈ browser.FileSystemDirectoryEntry, path ∈ String optional, options ∈ browser.FileSystemFlags optional, successCallback ∈ browser.FileSystemEntryCallback optional, errorCallback ∈ browser.ErrorCallback optional) () { host stmt "${self}.getDirectory(${path}, ${options}, ${successCallback}, ${errorCallback})" }
+    pub fn getDirectory_null(self ∈ browser.FileSystemDirectoryEntry, options ∈ browser.FileSystemFlags optional, successCallback ∈ browser.FileSystemEntryCallback optional, errorCallback ∈ browser.ErrorCallback optional) () { host stmt "${self}.getDirectory(null, ${options}, ${successCallback}, ${errorCallback})" }
 }
 
 module browser/FileSystemDirectoryReader {
-    pub fn readEntries(self ∈ browser.FileSystemDirectoryReader, successCallback ∈ browser.FileSystemEntriesCallback) () { host stmt "${self}.readEntries(${successCallback})" }
-    pub fn readEntries2(self ∈ browser.FileSystemDirectoryReader, successCallback ∈ browser.FileSystemEntriesCallback, errorCallback ∈ browser.ErrorCallback) () { host stmt "${self}.readEntries(${successCallback}, ${errorCallback})" }
+    pub fn readEntries(self ∈ browser.FileSystemDirectoryReader, successCallback ∈ browser.FileSystemEntriesCallback, errorCallback ∈ browser.ErrorCallback optional) () { host stmt "${self}.readEntries(${successCallback}, ${errorCallback})" }
 }
 
 module browser/FileSystemEntry {
@@ -38,14 +23,11 @@ module browser/FileSystemEntry {
     pub fn name(self ∈ browser.FileSystemEntry) (String) { host expr "${self}.name" }
     pub fn fullPath(self ∈ browser.FileSystemEntry) (String) { host expr "${self}.fullPath" }
     pub fn filesystem(self ∈ browser.FileSystemEntry) (browser.FileSystem) { host expr "${self}.filesystem" }
-    pub fn getParent(self ∈ browser.FileSystemEntry) () { host stmt "${self}.getParent()" }
-    pub fn getParent1(self ∈ browser.FileSystemEntry, successCallback ∈ browser.FileSystemEntryCallback) () { host stmt "${self}.getParent(${successCallback})" }
-    pub fn getParent2(self ∈ browser.FileSystemEntry, successCallback ∈ browser.FileSystemEntryCallback, errorCallback ∈ browser.ErrorCallback) () { host stmt "${self}.getParent(${successCallback}, ${errorCallback})" }
+    pub fn getParent(self ∈ browser.FileSystemEntry, successCallback ∈ browser.FileSystemEntryCallback optional, errorCallback ∈ browser.ErrorCallback optional) () { host stmt "${self}.getParent(${successCallback}, ${errorCallback})" }
 }
 
 module browser/FileSystemFileEntry {
-    pub fn file(self ∈ browser.FileSystemFileEntry, successCallback ∈ browser.FileCallback) () { host stmt "${self}.file(${successCallback})" }
-    pub fn file2(self ∈ browser.FileSystemFileEntry, successCallback ∈ browser.FileCallback, errorCallback ∈ browser.ErrorCallback) () { host stmt "${self}.file(${successCallback}, ${errorCallback})" }
+    pub fn file(self ∈ browser.FileSystemFileEntry, successCallback ∈ browser.FileCallback, errorCallback ∈ browser.ErrorCallback optional) () { host stmt "${self}.file(${successCallback}, ${errorCallback})" }
 }
 
 module browser/FileSystemFlags {

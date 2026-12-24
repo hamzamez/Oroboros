@@ -2,8 +2,7 @@
 // session is a conversation with a licence server that the page carries: "message" is what to send, and
 // update() what came back. Every refusal is the Promise's but a session's making, which throws.
 module browser/MediaEncryptedEvent {
-    pub fn new(type ∈ String) (browser.MediaEncryptedEvent) { host expr "new MediaEncryptedEvent(${type})" }
-    pub fn new2(type ∈ String, eventInitDict ∈ browser.MediaEncryptedEventInit) (browser.MediaEncryptedEvent) { host expr "new MediaEncryptedEvent(${type}, ${eventInitDict})" }
+    pub fn new(type ∈ String, eventInitDict ∈ browser.MediaEncryptedEventInit optional) (browser.MediaEncryptedEvent) { host expr "new MediaEncryptedEvent(${type}, ${eventInitDict})" }
     pub fn initDataType(self ∈ browser.MediaEncryptedEvent) (String) { host expr "${self}.initDataType" }
     pub fn initData(self ∈ browser.MediaEncryptedEvent) (Option(browser.ArrayBuffer)) { host expr "${self}.initData" }
 }
@@ -125,10 +124,8 @@ module browser/MediaKeySystemMediaCapability {
 
 module browser/MediaKeys {
     use result
-    pub fn createSession(self ∈ browser.MediaKeys) (result.Result(browser.MediaKeySession, js.Error)) throws { host expr "${self}.createSession()" }
-    pub fn createSession1(self ∈ browser.MediaKeys, sessionType ∈ browser.MediaKeySessionType) (result.Result(browser.MediaKeySession, js.Error)) throws { host expr "${self}.createSession(${sessionType})" }
-    pub fn getStatusForPolicy(self ∈ browser.MediaKeys) (browser.Promise(browser.MediaKeyStatus)) { host expr "${self}.getStatusForPolicy()" }
-    pub fn getStatusForPolicy1(self ∈ browser.MediaKeys, policy ∈ browser.MediaKeysPolicy) (browser.Promise(browser.MediaKeyStatus)) { host expr "${self}.getStatusForPolicy(${policy})" }
+    pub fn createSession(self ∈ browser.MediaKeys, sessionType ∈ browser.MediaKeySessionType optional) (result.Result(browser.MediaKeySession, js.Error)) throws { host expr "${self}.createSession(${sessionType})" }
+    pub fn getStatusForPolicy(self ∈ browser.MediaKeys, policy ∈ browser.MediaKeysPolicy optional) (browser.Promise(browser.MediaKeyStatus)) { host expr "${self}.getStatusForPolicy(${policy})" }
     pub fn setServerCertificate(self ∈ browser.MediaKeys, serverCertificate ∈ Array(0..255)) (browser.Promise(Bool)) { host expr "${self}.setServerCertificate(${serverCertificate})" }
 }
 

@@ -2,8 +2,7 @@
 // fails the promise.
 module browser/CookieChangeEvent {
     use result
-    pub fn new(type ∈ String) (result.Result(browser.CookieChangeEvent, js.Error)) throws { host expr "new CookieChangeEvent(${type})" }
-    pub fn new2(type ∈ String, eventInitDict ∈ browser.CookieChangeEventInit) (result.Result(browser.CookieChangeEvent, js.Error)) throws { host expr "new CookieChangeEvent(${type}, ${eventInitDict})" }
+    pub fn new(type ∈ String, eventInitDict ∈ browser.CookieChangeEventInit optional) (result.Result(browser.CookieChangeEvent, js.Error)) throws { host expr "new CookieChangeEvent(${type}, ${eventInitDict})" }
     pub fn changed(self ∈ browser.CookieChangeEvent) (r ∈ Array(browser.CookieListItem)) ensure r ↦ _ { host expr "${self}.changed" }
     pub fn deleted(self ∈ browser.CookieChangeEvent) (r ∈ Array(browser.CookieListItem)) ensure r ↦ _ { host expr "${self}.deleted" }
 }
@@ -51,12 +50,10 @@ module browser/CookieSameSite {
 }
 
 module browser/CookieStore {
-    pub fn get1(self ∈ browser.CookieStore, name ∈ String) (browser.Promise(browser.Value)) { host expr "${self}.get(${name})" }
-    pub fn get(self ∈ browser.CookieStore) (browser.Promise(browser.Value)) { host expr "${self}.get()" }
-    pub fn get1_CookieStoreGetOptions(self ∈ browser.CookieStore, options ∈ browser.CookieStoreGetOptions) (browser.Promise(browser.Value)) { host expr "${self}.get(${options})" }
-    pub fn getAll1(self ∈ browser.CookieStore, name ∈ String) (browser.Promise(Array(browser.CookieListItem))) { host expr "${self}.getAll(${name})" }
-    pub fn getAll(self ∈ browser.CookieStore) (browser.Promise(Array(browser.CookieListItem))) { host expr "${self}.getAll()" }
-    pub fn getAll1_CookieStoreGetOptions(self ∈ browser.CookieStore, options ∈ browser.CookieStoreGetOptions) (browser.Promise(Array(browser.CookieListItem))) { host expr "${self}.getAll(${options})" }
+    pub fn get(self ∈ browser.CookieStore, name ∈ String optional) (browser.Promise(browser.Value)) { host expr "${self}.get(${name})" }
+    pub fn get_CookieStoreGetOptions(self ∈ browser.CookieStore, options ∈ browser.CookieStoreGetOptions) (browser.Promise(browser.Value)) { host expr "${self}.get(${options})" }
+    pub fn getAll(self ∈ browser.CookieStore, name ∈ String optional) (browser.Promise(Array(browser.CookieListItem))) { host expr "${self}.getAll(${name})" }
+    pub fn getAll_CookieStoreGetOptions(self ∈ browser.CookieStore, options ∈ browser.CookieStoreGetOptions) (browser.Promise(Array(browser.CookieListItem))) { host expr "${self}.getAll(${options})" }
     pub fn set2(self ∈ browser.CookieStore, name ∈ String, value ∈ String) (browser.Promise(browser.Value)) { host expr "${self}.set(${name}, ${value})" }
     pub fn `set`(self ∈ browser.CookieStore, options ∈ browser.CookieInit) (browser.Promise(browser.Value)) { host expr "${self}.set(${options})" }
     pub fn delete(self ∈ browser.CookieStore, name ∈ String) (browser.Promise(browser.Value)) { host expr "${self}.delete(${name})" }

@@ -3,6 +3,7 @@ package webidl
 import (
 	"fmt"
 	"slices"
+	"sort"
 	"strings"
 )
 
@@ -218,6 +219,9 @@ type Call struct {
 	Throws bool   // said by its line: it is not there on a page served over plain http, and to call it is a TypeError or a ReferenceError
 	Loose  bool   // the host may answer undefined, which is none
 	Why    string // why there is none
+	Least  int    // how many arguments are given at least, where a call may leave out the last
+	base   string // the member's name, and the count of arguments its number says, 0 where it has none
+	size   int
 }
 
 // secure says a member is in a secure context alone, by its own line, or its interface's where it is asked of the interface's name: whoever holds an object of such an interface is in one.
@@ -392,11 +396,116 @@ func (d *IDL) Calls(name, self string, ms []Member, known Known) []Call {
 					continue
 				}
 				used[c.Name] = true
+				c.base, c.size, c.Least = base, 0, given(c)
+				if size > least && size > 0 {
+					c.size = size
+				}
 				out = append(out, c)
 			}
 		}
 	}
+	return d.folded(name, out)
+}
+
+// folded are the calls with each that is another with an argument more, and nothing else about it, one declaration whose last arguments may be left out (ADR 0280): `open()`, `open(url)` and `open(url, target)` are
+// `open(url optional, target optional)`. What is left loses the number that told it from the shorter, where nothing else has the name.
+func (d *IDL) folded(iface string, cs []Call) (out []Call) {
+	if PlantArgumentsNumbered {
+		return cs
+	}
+	type key struct{ base, arm string }
+	of := func(c Call) key {
+		if c.Why != "" || c.base == "" {
+			return key{c.Name, "?"}
+		}
+		n := c.base
+		if c.size > 0 {
+			n = fmt.Sprintf("%s%d", c.base, c.size)
+		}
+		return key{c.base, strings.TrimPrefix(c.Name, n)}
+	}
+	names := map[string]bool{}
+	groups, order := map[key][]Call{}, []key{}
+	for _, c := range cs {
+		names[c.Name] = true
+		k := of(c)
+		if groups[k] == nil {
+			order = append(order, k)
+		}
+		groups[k] = append(groups[k], c)
+	}
+	for _, k := range order {
+		g := groups[k]
+		if k.arm == "?" {
+			out = append(out, g...)
+			continue
+		}
+		sort.SliceStable(g, func(i, j int) bool { return given(g[i]) < given(g[j]) })
+		var chains [][]Call
+	next:
+		for _, c := range g {
+			for i, ch := range chains {
+				if ch[len(ch)-1].oneMore(c) && !d.apart(iface, c) {
+					chains[i] = append(ch, c)
+					continue next
+				}
+			}
+			chains = append(chains, []Call{c})
+		}
+		for i, ch := range chains {
+			c := ch[len(ch)-1]
+			c.Name, c.Least = ch[0].Name, given(ch[0])
+			if free := k.base + k.arm; (len(ch) > 1 || i == 0) && !names[free] {
+				c.Name = free
+				names[free] = true
+			}
+			out = append(out, c)
+		}
+	}
 	return out
+}
+
+// apart says a sentence is of c's count of arguments, which its name has.
+func (d *IDL) apart(iface string, c Call) bool { return c.size > 0 && d.Apart[iface+"."+c.Name] }
+
+// PlantArgumentsNumbered writes a declaration for each count of arguments, as before (TestAnArgumentLeftOutIsOptional).
+var PlantArgumentsNumbered bool
+
+// least is how many arguments a call gives at least.
+func least(c Call) int {
+	if c.base == "" {
+		return given(c)
+	}
+	return c.Least
+}
+
+// given is how many arguments a program gives the call, beside what it is of: null is written in the text.
+func given(c Call) (n int) {
+	for _, s := range c.Sets {
+		if s.J != "" {
+			n++
+		}
+	}
+	return n
+}
+
+// oneMore says b is a with one argument more, its last, and the same in all else: what it takes, answers and does.
+func (a Call) oneMore(b Call) bool {
+	n := len(a.Params)
+	if len(b.Params) != n+1 || a.Res != b.Res || a.Stmt != b.Stmt || a.Pure != b.Pure || a.Throws != b.Throws || a.Loose != b.Loose || b.Params[n].Variadic || b.Sets[n].J == "" || n > 0 && a.Params[n-1].Variadic {
+		return false
+	}
+	for i := range n {
+		if a.Params[i].Name != b.Params[i].Name || a.Sets[i] != b.Sets[i] {
+			return false
+		}
+	}
+	last := wrap(b.Sets[n], b.Params[n].Name) + ")"
+	sep := ", "
+	if n == 0 {
+		sep = ""
+	}
+	return strings.HasSuffix(b.Form, sep+last) && strings.TrimSuffix(b.Form, sep+last)+")" == a.Form
 }
 
 // sizesOf are the counts of arguments a member is called with: those it needs, and each more it may have. Where all but a list are needed, with the list alone.

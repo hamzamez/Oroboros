@@ -45,8 +45,7 @@ module browser/MediaRecorder {
     pub fn set_onerror_null(self ∈ browser.MediaRecorder) () { host stmt "${self}.onerror = null" }
     pub fn videoBitsPerSecond(self ∈ browser.MediaRecorder) (0..2^32-1) { host expr "${self}.videoBitsPerSecond" }
     pub fn audioBitsPerSecond(self ∈ browser.MediaRecorder) (0..2^32-1) { host expr "${self}.audioBitsPerSecond" }
-    pub fn start(self ∈ browser.MediaRecorder) (result.Result((), js.Error)) throws { host stmt "${self}.start()" }
-    pub fn start1(self ∈ browser.MediaRecorder, timeslice ∈ 0..2^32-1) (result.Result((), js.Error)) throws { host stmt "${self}.start(${timeslice})" }
+    pub fn start(self ∈ browser.MediaRecorder, timeslice ∈ 0..2^32-1 optional) (result.Result((), js.Error)) throws { host stmt "${self}.start(${timeslice})" }
     pub fn stop(self ∈ browser.MediaRecorder) () { host stmt "${self}.stop()" }
     pub fn pause(self ∈ browser.MediaRecorder) () { host stmt "${self}.pause()" }
     pub fn resume(self ∈ browser.MediaRecorder) () { host stmt "${self}.resume()" }

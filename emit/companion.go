@@ -192,6 +192,14 @@ func (tg *Target) checkViews() error {
 				if !ofReceiver(want, iface) {
 					continue
 				}
+				if len(got.Args) > len(want.Args) { // it takes every call the interface's does where what it has more may be left out (ADR 0280)
+					n := core.ShorterName(subComp+"."+local, len(want.Args))
+					if q, ok := tg.Prims.Get(n); ok {
+						got = q
+					} else if q, ok := tg.Prims.Get(RawName(n)); ok {
+						got = q
+					}
+				}
 				if err := tg.viewAgrees(sub, iface, local, want, got); err != nil {
 					return err
 				}

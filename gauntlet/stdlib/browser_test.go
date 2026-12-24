@@ -38,6 +38,12 @@ func TestTheBrowsersDeclarationsAreItsInterfaces(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	prose, differs := threeColumns(t, "prose"), threeColumns(t, "differs")
+	pg.Apart = map[string]bool{} // what is said of one count of arguments keeps it a declaration of its own
+	for k := range prose {
+		n, _, _ := strings.Cut(k, " ")
+		pg.Apart[n] = true
+	}
 	files, _, _, _, members := pg.Draft()
 	if members < 8000 {
 		t.Fatalf("%d members: the rows are not the web's", members)
@@ -63,7 +69,6 @@ func TestTheBrowsersDeclarationsAreItsInterfaces(t *testing.T) {
 		return tg
 	}
 	draft, tg := load(drafted), load(filepath.Join(root, "targets"))
-	prose, differs := threeColumns(t, "prose"), threeColumns(t, "differs")
 	answers, lines := answersOf(t, filepath.Join(root, "targets")), answersOf(t, drafted)
 	for _, e := range checkPage(tg, draft, prose, answers, lines) {
 		t.Error(e)
@@ -260,6 +265,8 @@ func answersOf(t *testing.T, dir string) map[string]string {
 	return out
 }
 
+var constructor = regexp.MustCompile(`^new\d*([-_~].*)?$`)
+
 // checkPage compares what is written with what the lines give, declaration by declaration: an interface's own, what it takes from one above it being that one's.
 func checkPage(tg, draft *emit.Target, prose map[string][2]string, answers, lines map[string]string) (errs []error) {
 	bad := func(f string, a ...any) { errs = append(errs, fmt.Errorf(f, a...)) }
@@ -275,7 +282,7 @@ func checkPage(tg, draft *emit.Target, prose map[string][2]string, answers, line
 	inherited := func(n string) bool {
 		d := declOf(n)
 		at := strings.LastIndex(d, ".")
-		if d[at+1:] == "new" { // a constructor is its interface's own, whatever is above it
+		if constructor.MatchString(d[at+1:]) { // it is its interface's own, whatever is above it
 			return false
 		}
 		for _, up := range tg.Implements[strings.Replace(d[:max(at, 0)], "/", ".", 1)] {
@@ -313,6 +320,9 @@ func checkPage(tg, draft *emit.Target, prose map[string][2]string, answers, line
 			bad("%s is no line's", m)
 			continue
 		}
+		if _, shorter := core.Shorter(declOf(n)); shorter && len(h.Args) == len(d.Args) { // the reader's of the whole declaration (ADR 0280), which is held to its line
+			continue
+		}
 		say := func(what string, differs bool) {
 			key := m + " " + what
 			if _, ok := prose[key]; ok && differs {
@@ -345,6 +355,7 @@ func checkPage(tg, draft *emit.Target, prose map[string][2]string, answers, line
 			used[m+" throws"] = true
 		}
 		say("throws", h.Throws && !d.Throws)
+		say("where", h.Where != nil || !same(h.Bounds, d.Bounds)) // or a parameter's two ends, taken from it
 		if d.Throws && !h.Throws {
 			bad("%s throws by its line, being in a secure context alone", m)
 		}

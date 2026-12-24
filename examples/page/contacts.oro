@@ -69,7 +69,7 @@ fn list(turn ∈ 0..2^53-1 inout, db ∈ browser.IDBDatabase) () {
     case IDBKeyRange.bound(w, w ++ string_of(65535)) {
         result.'err(e) -> say("why", Error.name(e))
         result.'ok(range) -> {
-            r = IDBObjectStore.openCursor1(people, range)
+            r = IDBObjectStore.openCursor(people, range)
             say("people", "")
             IDBRequest.set_onsuccess(r, fn(_) {
                 case `browser.as`(browser.IDBCursorWithValue)(IDBRequest.result(r)) {
@@ -87,10 +87,10 @@ fn list(turn ∈ 0..2^53-1 inout, db ∈ browser.IDBDatabase) () {
 
 fn keep(turn ∈ 0..2^53-1 inout, db ∈ browser.IDBDatabase, name ∈ String, phone ∈ String) () {
     if name == "" { say("why", "a person has a name") } else {
-        t = IDBDatabase.transaction2(db, store, IDBTransactionMode.readwrite())
+        t = IDBDatabase.transaction(db, store, IDBTransactionMode.readwrite())
         person = js.object()
         ignore(js.put(person, "phone", phone))
-        r = IDBObjectStore.put2(IDBTransaction.objectStore(t, store), person, name)
+        r = IDBObjectStore.put(IDBTransaction.objectStore(t, store), person, name)
         IDBRequest.set_onerror(r, fn(_) { why(r) })
         IDBTransaction.set_oncomplete(t, fn(_) { say("why", ""); list(turn, db) })
     }
@@ -105,7 +105,7 @@ fn on(id ∈ String, type ∈ String, f ∈ browser.EventListener) () {
 
 export fn main() {
     var turn := 0
-    case IDBFactory.open2(window.indexedDB(), "contacts", 1) {
+    case IDBFactory.open(window.indexedDB(), "contacts", 1) {
         result.'err(e) -> say("why", "this browser keeps nothing for this page: " ++ Error.name(e))
         result.'ok(r) -> {
             IDBOpenDBRequest.set_onupgradeneeded(r, fn(_) {

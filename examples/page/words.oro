@@ -46,7 +46,7 @@ fn find(t ∈ browser.Text, wanted ∈ String, m ∈ 1..2^32-1) (Option(0..2^32-
 // each place marked, and how many there are, to a thousand
 fn mark(all ∈ browser.Element, wanted ∈ String) (0..1000) {
     m = CharacterData.length(document.createTextNode(wanted))
-    walk = document.createTreeWalker2(all, texts)
+    walk = document.createTreeWalker(all, texts)
     if m == 0 { 0 } else {
         loop n = 0 {
             n >= 1000 -> n

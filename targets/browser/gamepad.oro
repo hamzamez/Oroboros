@@ -36,8 +36,7 @@ module browser/GamepadEffectParameters {
 }
 
 module browser/GamepadEvent {
-    pub fn new(type ∈ String) (browser.GamepadEvent) { host expr "new GamepadEvent(${type})" }
-    pub fn new2(type ∈ String, eventInitDict ∈ browser.GamepadEventInit) (browser.GamepadEvent) { host expr "new GamepadEvent(${type}, ${eventInitDict})" }
+    pub fn new(type ∈ String, eventInitDict ∈ browser.GamepadEventInit optional) (browser.GamepadEvent) { host expr "new GamepadEvent(${type}, ${eventInitDict})" }
     pub fn gamepad(self ∈ browser.GamepadEvent) (browser.Gamepad) { host expr "${self}.gamepad" }
 }
 
@@ -49,8 +48,7 @@ module browser/GamepadEventInit {
 }
 
 module browser/GamepadHapticActuator {
-    pub fn playEffect(self ∈ browser.GamepadHapticActuator, type ∈ browser.GamepadHapticEffectType) (browser.Promise(browser.GamepadHapticsResult)) { host expr "${self}.playEffect(${type})" }
-    pub fn playEffect2(self ∈ browser.GamepadHapticActuator, type ∈ browser.GamepadHapticEffectType, params ∈ browser.GamepadEffectParameters) (browser.Promise(browser.GamepadHapticsResult)) { host expr "${self}.playEffect(${type}, ${params})" }
+    pub fn playEffect(self ∈ browser.GamepadHapticActuator, type ∈ browser.GamepadHapticEffectType, params ∈ browser.GamepadEffectParameters optional) (browser.Promise(browser.GamepadHapticsResult)) { host expr "${self}.playEffect(${type}, ${params})" }
     pub fn reset(self ∈ browser.GamepadHapticActuator) (browser.Promise(browser.GamepadHapticsResult)) { host expr "${self}.reset()" }
 }
 

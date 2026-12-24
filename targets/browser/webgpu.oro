@@ -5,8 +5,7 @@
 // importExternalTexture). Not said, since only a wrong program meets it: a buffer mapped at its making whose size is no multiple of 4, a range asked of a buffer that is
 // not mapped, a format whose feature the device was not asked for.
 module browser/GPU {
-    pub fn requestAdapter(self ∈ browser.GPU) (browser.Promise(browser.Value)) { host expr "${self}.requestAdapter()" }
-    pub fn requestAdapter1(self ∈ browser.GPU, options ∈ browser.GPURequestAdapterOptions) (browser.Promise(browser.Value)) { host expr "${self}.requestAdapter(${options})" }
+    pub fn requestAdapter(self ∈ browser.GPU, options ∈ browser.GPURequestAdapterOptions optional) (browser.Promise(browser.Value)) { host expr "${self}.requestAdapter(${options})" }
     pub fn getPreferredCanvasFormat(self ∈ browser.GPU) (browser.GPUTextureFormat) { host expr "${self}.getPreferredCanvasFormat()" }
     pub fn wgslLanguageFeatures(self ∈ browser.GPU) (browser.WGSLLanguageFeatures) { host expr "${self}.wgslLanguageFeatures" }
 }
@@ -15,8 +14,7 @@ module browser/GPUAdapter {
     pub fn features(self ∈ browser.GPUAdapter) (browser.GPUSupportedFeatures) { host expr "${self}.features" }
     pub fn limits(self ∈ browser.GPUAdapter) (browser.GPUSupportedLimits) { host expr "${self}.limits" }
     pub fn info(self ∈ browser.GPUAdapter) (browser.GPUAdapterInfo) { host expr "${self}.info" }
-    pub fn requestDevice(self ∈ browser.GPUAdapter) (browser.Promise(browser.GPUDevice)) { host expr "${self}.requestDevice()" }
-    pub fn requestDevice1(self ∈ browser.GPUAdapter, descriptor ∈ browser.GPUDeviceDescriptor) (browser.Promise(browser.GPUDevice)) { host expr "${self}.requestDevice(${descriptor})" }
+    pub fn requestDevice(self ∈ browser.GPUAdapter, descriptor ∈ browser.GPUDeviceDescriptor optional) (browser.Promise(browser.GPUDevice)) { host expr "${self}.requestDevice(${descriptor})" }
 }
 
 module browser/GPUAdapterInfo {
@@ -144,12 +142,8 @@ module browser/GPUBuffer {
     pub fn size(self ∈ browser.GPUBuffer) (0..2^53-1) { host expr "${self}.size" }
     pub fn usage(self ∈ browser.GPUBuffer) (0..2^32-1) { host expr "${self}.usage" }
     pub fn mapState(self ∈ browser.GPUBuffer) (browser.GPUBufferMapState) { host expr "${self}.mapState" }
-    pub fn mapAsync(self ∈ browser.GPUBuffer, mode ∈ 0..2^32-1) (browser.Promise(browser.Value)) { host expr "${self}.mapAsync(${mode})" }
-    pub fn mapAsync2(self ∈ browser.GPUBuffer, mode ∈ 0..2^32-1, offset ∈ 0..2^53-1) (browser.Promise(browser.Value)) { host expr "${self}.mapAsync(${mode}, ${offset})" }
-    pub fn mapAsync3(self ∈ browser.GPUBuffer, mode ∈ 0..2^32-1, offset ∈ 0..2^53-1, size ∈ 0..2^53-1) (browser.Promise(browser.Value)) { host expr "${self}.mapAsync(${mode}, ${offset}, ${size})" }
-    pub fn getMappedRange(self ∈ browser.GPUBuffer) (browser.ArrayBuffer) { host expr "${self}.getMappedRange()" }
-    pub fn getMappedRange1(self ∈ browser.GPUBuffer, offset ∈ 0..2^53-1) (browser.ArrayBuffer) { host expr "${self}.getMappedRange(${offset})" }
-    pub fn getMappedRange2(self ∈ browser.GPUBuffer, offset ∈ 0..2^53-1, size ∈ 0..2^53-1) (browser.ArrayBuffer) { host expr "${self}.getMappedRange(${offset}, ${size})" }
+    pub fn mapAsync(self ∈ browser.GPUBuffer, mode ∈ 0..2^32-1, offset ∈ 0..2^53-1 optional, size ∈ 0..2^53-1 optional) (browser.Promise(browser.Value)) { host expr "${self}.mapAsync(${mode}, ${offset}, ${size})" }
+    pub fn getMappedRange(self ∈ browser.GPUBuffer, offset ∈ 0..2^53-1 optional, size ∈ 0..2^53-1 optional) (browser.ArrayBuffer) { host expr "${self}.getMappedRange(${offset}, ${size})" }
     pub fn unmap(self ∈ browser.GPUBuffer) () { host stmt "${self}.unmap()" }
     pub fn destroy(self ∈ browser.GPUBuffer) () { host stmt "${self}.destroy()" }
     pub fn label(self ∈ browser.GPUBuffer) (String) { host expr "${self}.label" }
@@ -283,24 +277,18 @@ module browser/GPUCommandBufferDescriptor {
 
 module browser/GPUCommandEncoder {
     pub fn beginRenderPass(self ∈ browser.GPUCommandEncoder, descriptor ∈ browser.GPURenderPassDescriptor) (browser.GPURenderPassEncoder) { host expr "${self}.beginRenderPass(${descriptor})" }
-    pub fn beginComputePass(self ∈ browser.GPUCommandEncoder) (browser.GPUComputePassEncoder) { host expr "${self}.beginComputePass()" }
-    pub fn beginComputePass1(self ∈ browser.GPUCommandEncoder, descriptor ∈ browser.GPUComputePassDescriptor) (browser.GPUComputePassEncoder) { host expr "${self}.beginComputePass(${descriptor})" }
-    pub fn copyBufferToBuffer(self ∈ browser.GPUCommandEncoder, source ∈ browser.GPUBuffer, destination ∈ browser.GPUBuffer) () { host stmt "${self}.copyBufferToBuffer(${source}, ${destination})" }
-    pub fn copyBufferToBuffer3(self ∈ browser.GPUCommandEncoder, source ∈ browser.GPUBuffer, destination ∈ browser.GPUBuffer, size ∈ 0..2^53-1) () { host stmt "${self}.copyBufferToBuffer(${source}, ${destination}, ${size})" }
-    pub fn copyBufferToBuffer4(self ∈ browser.GPUCommandEncoder, source ∈ browser.GPUBuffer, sourceOffset ∈ 0..2^53-1, destination ∈ browser.GPUBuffer, destinationOffset ∈ 0..2^53-1) () { host stmt "${self}.copyBufferToBuffer(${source}, ${sourceOffset}, ${destination}, ${destinationOffset})" }
-    pub fn copyBufferToBuffer5(self ∈ browser.GPUCommandEncoder, source ∈ browser.GPUBuffer, sourceOffset ∈ 0..2^53-1, destination ∈ browser.GPUBuffer, destinationOffset ∈ 0..2^53-1, size ∈ 0..2^53-1) () { host stmt "${self}.copyBufferToBuffer(${source}, ${sourceOffset}, ${destination}, ${destinationOffset}, ${size})" }
+    pub fn beginComputePass(self ∈ browser.GPUCommandEncoder, descriptor ∈ browser.GPUComputePassDescriptor optional) (browser.GPUComputePassEncoder) { host expr "${self}.beginComputePass(${descriptor})" }
+    pub fn copyBufferToBuffer(self ∈ browser.GPUCommandEncoder, source ∈ browser.GPUBuffer, destination ∈ browser.GPUBuffer, size ∈ 0..2^53-1 optional) () { host stmt "${self}.copyBufferToBuffer(${source}, ${destination}, ${size})" }
+    pub fn copyBufferToBuffer4(self ∈ browser.GPUCommandEncoder, source ∈ browser.GPUBuffer, sourceOffset ∈ 0..2^53-1, destination ∈ browser.GPUBuffer, destinationOffset ∈ 0..2^53-1, size ∈ 0..2^53-1 optional) () { host stmt "${self}.copyBufferToBuffer(${source}, ${sourceOffset}, ${destination}, ${destinationOffset}, ${size})" }
     pub fn copyBufferToTexture(self ∈ browser.GPUCommandEncoder, source ∈ browser.GPUTexelCopyBufferInfo, destination ∈ browser.GPUTexelCopyTextureInfo, copySize ∈ Array(0..2^32-1)) () ensure copySize' == copySize && copySize' ↦ _ { host stmt "${self}.copyBufferToTexture(${source}, ${destination}, ${copySize})" }
     pub fn copyBufferToTexture_GPUExtent3DDict(self ∈ browser.GPUCommandEncoder, source ∈ browser.GPUTexelCopyBufferInfo, destination ∈ browser.GPUTexelCopyTextureInfo, copySize ∈ browser.GPUExtent3DDict) () { host stmt "${self}.copyBufferToTexture(${source}, ${destination}, ${copySize})" }
     pub fn copyTextureToBuffer(self ∈ browser.GPUCommandEncoder, source ∈ browser.GPUTexelCopyTextureInfo, destination ∈ browser.GPUTexelCopyBufferInfo, copySize ∈ Array(0..2^32-1)) () ensure copySize' == copySize && copySize' ↦ _ { host stmt "${self}.copyTextureToBuffer(${source}, ${destination}, ${copySize})" }
     pub fn copyTextureToBuffer_GPUExtent3DDict(self ∈ browser.GPUCommandEncoder, source ∈ browser.GPUTexelCopyTextureInfo, destination ∈ browser.GPUTexelCopyBufferInfo, copySize ∈ browser.GPUExtent3DDict) () { host stmt "${self}.copyTextureToBuffer(${source}, ${destination}, ${copySize})" }
     pub fn copyTextureToTexture(self ∈ browser.GPUCommandEncoder, source ∈ browser.GPUTexelCopyTextureInfo, destination ∈ browser.GPUTexelCopyTextureInfo, copySize ∈ Array(0..2^32-1)) () ensure copySize' == copySize && copySize' ↦ _ { host stmt "${self}.copyTextureToTexture(${source}, ${destination}, ${copySize})" }
     pub fn copyTextureToTexture_GPUExtent3DDict(self ∈ browser.GPUCommandEncoder, source ∈ browser.GPUTexelCopyTextureInfo, destination ∈ browser.GPUTexelCopyTextureInfo, copySize ∈ browser.GPUExtent3DDict) () { host stmt "${self}.copyTextureToTexture(${source}, ${destination}, ${copySize})" }
-    pub fn clearBuffer(self ∈ browser.GPUCommandEncoder, buffer ∈ browser.GPUBuffer) () { host stmt "${self}.clearBuffer(${buffer})" }
-    pub fn clearBuffer2(self ∈ browser.GPUCommandEncoder, buffer ∈ browser.GPUBuffer, offset ∈ 0..2^53-1) () { host stmt "${self}.clearBuffer(${buffer}, ${offset})" }
-    pub fn clearBuffer3(self ∈ browser.GPUCommandEncoder, buffer ∈ browser.GPUBuffer, offset ∈ 0..2^53-1, size ∈ 0..2^53-1) () { host stmt "${self}.clearBuffer(${buffer}, ${offset}, ${size})" }
+    pub fn clearBuffer(self ∈ browser.GPUCommandEncoder, buffer ∈ browser.GPUBuffer, offset ∈ 0..2^53-1 optional, size ∈ 0..2^53-1 optional) () { host stmt "${self}.clearBuffer(${buffer}, ${offset}, ${size})" }
     pub fn resolveQuerySet(self ∈ browser.GPUCommandEncoder, querySet ∈ browser.GPUQuerySet, firstQuery ∈ 0..2^32-1, queryCount ∈ 0..2^32-1, destination ∈ browser.GPUBuffer, destinationOffset ∈ 0..2^53-1) () { host stmt "${self}.resolveQuerySet(${querySet}, ${firstQuery}, ${queryCount}, ${destination}, ${destinationOffset})" }
-    pub fn finish(self ∈ browser.GPUCommandEncoder) (browser.GPUCommandBuffer) { host expr "${self}.finish()" }
-    pub fn finish1(self ∈ browser.GPUCommandEncoder, descriptor ∈ browser.GPUCommandBufferDescriptor) (browser.GPUCommandBuffer) { host expr "${self}.finish(${descriptor})" }
+    pub fn finish(self ∈ browser.GPUCommandEncoder, descriptor ∈ browser.GPUCommandBufferDescriptor optional) (browser.GPUCommandBuffer) { host expr "${self}.finish(${descriptor})" }
     pub fn label(self ∈ browser.GPUCommandEncoder) (String) { host expr "${self}.label" }
     pub fn set_label(self ∈ browser.GPUCommandEncoder, value ∈ String) () { host stmt "${self}.label = ${value}" }
     pub fn pushDebugGroup(self ∈ browser.GPUCommandEncoder, groupLabel ∈ String) () { host stmt "${self}.pushDebugGroup(${groupLabel})" }
@@ -350,9 +338,7 @@ module browser/GPUComputePassDescriptor {
 
 module browser/GPUComputePassEncoder {
     pub fn setPipeline(self ∈ browser.GPUComputePassEncoder, pipeline ∈ browser.GPUComputePipeline) () { host stmt "${self}.setPipeline(${pipeline})" }
-    pub fn dispatchWorkgroups(self ∈ browser.GPUComputePassEncoder, workgroupCountX ∈ 0..2^32-1) () { host stmt "${self}.dispatchWorkgroups(${workgroupCountX})" }
-    pub fn dispatchWorkgroups2(self ∈ browser.GPUComputePassEncoder, workgroupCountX ∈ 0..2^32-1, workgroupCountY ∈ 0..2^32-1) () { host stmt "${self}.dispatchWorkgroups(${workgroupCountX}, ${workgroupCountY})" }
-    pub fn dispatchWorkgroups3(self ∈ browser.GPUComputePassEncoder, workgroupCountX ∈ 0..2^32-1, workgroupCountY ∈ 0..2^32-1, workgroupCountZ ∈ 0..2^32-1) () { host stmt "${self}.dispatchWorkgroups(${workgroupCountX}, ${workgroupCountY}, ${workgroupCountZ})" }
+    pub fn dispatchWorkgroups(self ∈ browser.GPUComputePassEncoder, workgroupCountX ∈ 0..2^32-1, workgroupCountY ∈ 0..2^32-1 optional, workgroupCountZ ∈ 0..2^32-1 optional) () { host stmt "${self}.dispatchWorkgroups(${workgroupCountX}, ${workgroupCountY}, ${workgroupCountZ})" }
     pub fn dispatchWorkgroupsIndirect(self ∈ browser.GPUComputePassEncoder, indirectBuffer ∈ browser.GPUBuffer, indirectOffset ∈ 0..2^53-1) () { host stmt "${self}.dispatchWorkgroupsIndirect(${indirectBuffer}, ${indirectOffset})" }
     pub fn end(self ∈ browser.GPUComputePassEncoder) () { host stmt "${self}.end()" }
     pub fn label(self ∈ browser.GPUComputePassEncoder) (String) { host expr "${self}.label" }
@@ -360,10 +346,8 @@ module browser/GPUComputePassEncoder {
     pub fn pushDebugGroup(self ∈ browser.GPUComputePassEncoder, groupLabel ∈ String) () { host stmt "${self}.pushDebugGroup(${groupLabel})" }
     pub fn popDebugGroup(self ∈ browser.GPUComputePassEncoder) () { host stmt "${self}.popDebugGroup()" }
     pub fn insertDebugMarker(self ∈ browser.GPUComputePassEncoder, markerLabel ∈ String) () { host stmt "${self}.insertDebugMarker(${markerLabel})" }
-    pub fn setBindGroup(self ∈ browser.GPUComputePassEncoder, index ∈ 0..2^32-1, bindGroup ∈ browser.GPUBindGroup) () { host stmt "${self}.setBindGroup(${index}, ${bindGroup})" }
-    pub fn setBindGroup_null(self ∈ browser.GPUComputePassEncoder, index ∈ 0..2^32-1) () { host stmt "${self}.setBindGroup(${index}, null)" }
-    pub fn setBindGroup3(self ∈ browser.GPUComputePassEncoder, index ∈ 0..2^32-1, bindGroup ∈ browser.GPUBindGroup, dynamicOffsets ∈ Array(0..2^32-1)) () ensure dynamicOffsets' == dynamicOffsets && dynamicOffsets' ↦ _ { host stmt "${self}.setBindGroup(${index}, ${bindGroup}, ${dynamicOffsets})" }
-    pub fn setBindGroup3_null(self ∈ browser.GPUComputePassEncoder, index ∈ 0..2^32-1, dynamicOffsets ∈ Array(0..2^32-1)) () ensure dynamicOffsets' == dynamicOffsets && dynamicOffsets' ↦ _ { host stmt "${self}.setBindGroup(${index}, null, ${dynamicOffsets})" }
+    pub fn setBindGroup(self ∈ browser.GPUComputePassEncoder, index ∈ 0..2^32-1, bindGroup ∈ browser.GPUBindGroup, dynamicOffsets ∈ Array(0..2^32-1) optional) () ensure dynamicOffsets' == dynamicOffsets && dynamicOffsets' ↦ _ { host stmt "${self}.setBindGroup(${index}, ${bindGroup}, ${dynamicOffsets})" }
+    pub fn setBindGroup_null(self ∈ browser.GPUComputePassEncoder, index ∈ 0..2^32-1, dynamicOffsets ∈ Array(0..2^32-1) optional) () ensure dynamicOffsets' == dynamicOffsets && dynamicOffsets' ↦ _ { host stmt "${self}.setBindGroup(${index}, null, ${dynamicOffsets})" }
     pub fn setBindGroup5(self ∈ browser.GPUComputePassEncoder, index ∈ 0..2^32-1, bindGroup ∈ browser.GPUBindGroup, dynamicOffsetsData ∈ Array(0..2^32-1), dynamicOffsetsDataStart ∈ 0..2^53-1, dynamicOffsetsDataLength ∈ 0..2^32-1) () { host stmt "${self}.setBindGroup(${index}, ${bindGroup}, ${dynamicOffsetsData}, ${dynamicOffsetsDataStart}, ${dynamicOffsetsDataLength})" }
     pub fn setBindGroup5_null(self ∈ browser.GPUComputePassEncoder, index ∈ 0..2^32-1, dynamicOffsetsData ∈ Array(0..2^32-1), dynamicOffsetsDataStart ∈ 0..2^53-1, dynamicOffsetsDataLength ∈ 0..2^32-1) () { host stmt "${self}.setBindGroup(${index}, null, ${dynamicOffsetsData}, ${dynamicOffsetsDataStart}, ${dynamicOffsetsDataLength})" }
 }
@@ -455,8 +439,7 @@ module browser/GPUDevice {
     pub fn destroy(self ∈ browser.GPUDevice) () { host stmt "${self}.destroy()" }
     pub fn createBuffer(self ∈ browser.GPUDevice, descriptor ∈ browser.GPUBufferDescriptor) (browser.GPUBuffer) { host expr "${self}.createBuffer(${descriptor})" }
     pub fn createTexture(self ∈ browser.GPUDevice, descriptor ∈ browser.GPUTextureDescriptor) (browser.GPUTexture) { host expr "${self}.createTexture(${descriptor})" }
-    pub fn createSampler(self ∈ browser.GPUDevice) (browser.GPUSampler) { host expr "${self}.createSampler()" }
-    pub fn createSampler1(self ∈ browser.GPUDevice, descriptor ∈ browser.GPUSamplerDescriptor) (browser.GPUSampler) { host expr "${self}.createSampler(${descriptor})" }
+    pub fn createSampler(self ∈ browser.GPUDevice, descriptor ∈ browser.GPUSamplerDescriptor optional) (browser.GPUSampler) { host expr "${self}.createSampler(${descriptor})" }
     pub fn importExternalTexture(self ∈ browser.GPUDevice, descriptor ∈ browser.GPUExternalTextureDescriptor) (result.Result(browser.GPUExternalTexture, js.Error)) throws { host expr "${self}.importExternalTexture(${descriptor})" }
     pub fn createBindGroupLayout(self ∈ browser.GPUDevice, descriptor ∈ browser.GPUBindGroupLayoutDescriptor) (browser.GPUBindGroupLayout) { host expr "${self}.createBindGroupLayout(${descriptor})" }
     pub fn createPipelineLayout(self ∈ browser.GPUDevice, descriptor ∈ browser.GPUPipelineLayoutDescriptor) (browser.GPUPipelineLayout) { host expr "${self}.createPipelineLayout(${descriptor})" }
@@ -466,8 +449,7 @@ module browser/GPUDevice {
     pub fn createRenderPipeline(self ∈ browser.GPUDevice, descriptor ∈ browser.GPURenderPipelineDescriptor) (browser.GPURenderPipeline) { host expr "${self}.createRenderPipeline(${descriptor})" }
     pub fn createComputePipelineAsync(self ∈ browser.GPUDevice, descriptor ∈ browser.GPUComputePipelineDescriptor) (browser.Promise(browser.GPUComputePipeline)) { host expr "${self}.createComputePipelineAsync(${descriptor})" }
     pub fn createRenderPipelineAsync(self ∈ browser.GPUDevice, descriptor ∈ browser.GPURenderPipelineDescriptor) (browser.Promise(browser.GPURenderPipeline)) { host expr "${self}.createRenderPipelineAsync(${descriptor})" }
-    pub fn createCommandEncoder(self ∈ browser.GPUDevice) (browser.GPUCommandEncoder) { host expr "${self}.createCommandEncoder()" }
-    pub fn createCommandEncoder1(self ∈ browser.GPUDevice, descriptor ∈ browser.GPUCommandEncoderDescriptor) (browser.GPUCommandEncoder) { host expr "${self}.createCommandEncoder(${descriptor})" }
+    pub fn createCommandEncoder(self ∈ browser.GPUDevice, descriptor ∈ browser.GPUCommandEncoderDescriptor optional) (browser.GPUCommandEncoder) { host expr "${self}.createCommandEncoder(${descriptor})" }
     pub fn createRenderBundleEncoder(self ∈ browser.GPUDevice, descriptor ∈ browser.GPURenderBundleEncoderDescriptor) (browser.GPURenderBundleEncoder) { host expr "${self}.createRenderBundleEncoder(${descriptor})" }
     pub fn createQuerySet(self ∈ browser.GPUDevice, descriptor ∈ browser.GPUQuerySetDescriptor) (browser.GPUQuerySet) { host expr "${self}.createQuerySet(${descriptor})" }
     pub fn lost(self ∈ browser.GPUDevice) (browser.Promise(browser.GPUDeviceLostInfo)) { host expr "${self}.lost" }
@@ -654,8 +636,7 @@ module browser/GPUPipelineDescriptorBase {
 
 module browser/GPUPipelineError {
     use result
-    pub fn new(message ∈ String) (result.Result(browser.GPUPipelineError, js.Error)) throws { host expr "new GPUPipelineError(${message})" }
-    pub fn new2(message ∈ String, options ∈ browser.GPUPipelineErrorInit) (result.Result(browser.GPUPipelineError, js.Error)) throws { host expr "new GPUPipelineError(${message}, ${options})" }
+    pub fn new(message ∈ String, options ∈ browser.GPUPipelineErrorInit optional) (result.Result(browser.GPUPipelineError, js.Error)) throws { host expr "new GPUPipelineError(${message}, ${options})" }
     pub fn reason(self ∈ browser.GPUPipelineError) (browser.GPUPipelineErrorReason) { host expr "${self}.reason" }
 }
 
@@ -744,9 +725,7 @@ module browser/GPUQueryType {
 module browser/GPUQueue {
     pub fn submit(self ∈ browser.GPUQueue, commandBuffers ∈ Array(browser.GPUCommandBuffer)) () ensure commandBuffers' == commandBuffers && commandBuffers' ↦ _ { host stmt "${self}.submit(${commandBuffers})" }
     pub fn onSubmittedWorkDone(self ∈ browser.GPUQueue) (browser.Promise(browser.Value)) { host expr "${self}.onSubmittedWorkDone()" }
-    pub fn writeBuffer(self ∈ browser.GPUQueue, buffer ∈ browser.GPUBuffer, bufferOffset ∈ 0..2^53-1, data ∈ Array(0..255)) () { host stmt "${self}.writeBuffer(${buffer}, ${bufferOffset}, ${data})" }
-    pub fn writeBuffer4(self ∈ browser.GPUQueue, buffer ∈ browser.GPUBuffer, bufferOffset ∈ 0..2^53-1, data ∈ Array(0..255), dataOffset ∈ 0..2^53-1) () { host stmt "${self}.writeBuffer(${buffer}, ${bufferOffset}, ${data}, ${dataOffset})" }
-    pub fn writeBuffer5(self ∈ browser.GPUQueue, buffer ∈ browser.GPUBuffer, bufferOffset ∈ 0..2^53-1, data ∈ Array(0..255), dataOffset ∈ 0..2^53-1, size ∈ 0..2^53-1) () { host stmt "${self}.writeBuffer(${buffer}, ${bufferOffset}, ${data}, ${dataOffset}, ${size})" }
+    pub fn writeBuffer(self ∈ browser.GPUQueue, buffer ∈ browser.GPUBuffer, bufferOffset ∈ 0..2^53-1, data ∈ Array(0..255), dataOffset ∈ 0..2^53-1 optional, size ∈ 0..2^53-1 optional) () { host stmt "${self}.writeBuffer(${buffer}, ${bufferOffset}, ${data}, ${dataOffset}, ${size})" }
     pub fn writeTexture(self ∈ browser.GPUQueue, destination ∈ browser.GPUTexelCopyTextureInfo, data ∈ Array(0..255), dataLayout ∈ browser.GPUTexelCopyBufferLayout, size ∈ Array(0..2^32-1)) () ensure size' == size && size' ↦ _ { host stmt "${self}.writeTexture(${destination}, ${data}, ${dataLayout}, ${size})" }
     pub fn writeTexture_GPUExtent3DDict(self ∈ browser.GPUQueue, destination ∈ browser.GPUTexelCopyTextureInfo, data ∈ Array(0..255), dataLayout ∈ browser.GPUTexelCopyBufferLayout, size ∈ browser.GPUExtent3DDict) () { host stmt "${self}.writeTexture(${destination}, ${data}, ${dataLayout}, ${size})" }
     pub fn copyExternalImageToTexture(self ∈ browser.GPUQueue, source ∈ browser.GPUCopyExternalImageSourceInfo, destination ∈ browser.GPUCopyExternalImageDestInfo, copySize ∈ Array(0..2^32-1)) () ensure copySize' == copySize && copySize' ↦ _ { host stmt "${self}.copyExternalImageToTexture(${source}, ${destination}, ${copySize})" }
@@ -769,38 +748,22 @@ module browser/GPURenderBundleDescriptor {
 }
 
 module browser/GPURenderBundleEncoder {
-    pub fn finish(self ∈ browser.GPURenderBundleEncoder) (browser.GPURenderBundle) { host expr "${self}.finish()" }
-    pub fn finish1(self ∈ browser.GPURenderBundleEncoder, descriptor ∈ browser.GPURenderBundleDescriptor) (browser.GPURenderBundle) { host expr "${self}.finish(${descriptor})" }
+    pub fn finish(self ∈ browser.GPURenderBundleEncoder, descriptor ∈ browser.GPURenderBundleDescriptor optional) (browser.GPURenderBundle) { host expr "${self}.finish(${descriptor})" }
     pub fn label(self ∈ browser.GPURenderBundleEncoder) (String) { host expr "${self}.label" }
     pub fn set_label(self ∈ browser.GPURenderBundleEncoder, value ∈ String) () { host stmt "${self}.label = ${value}" }
     pub fn pushDebugGroup(self ∈ browser.GPURenderBundleEncoder, groupLabel ∈ String) () { host stmt "${self}.pushDebugGroup(${groupLabel})" }
     pub fn popDebugGroup(self ∈ browser.GPURenderBundleEncoder) () { host stmt "${self}.popDebugGroup()" }
     pub fn insertDebugMarker(self ∈ browser.GPURenderBundleEncoder, markerLabel ∈ String) () { host stmt "${self}.insertDebugMarker(${markerLabel})" }
-    pub fn setBindGroup(self ∈ browser.GPURenderBundleEncoder, index ∈ 0..2^32-1, bindGroup ∈ browser.GPUBindGroup) () { host stmt "${self}.setBindGroup(${index}, ${bindGroup})" }
-    pub fn setBindGroup_null(self ∈ browser.GPURenderBundleEncoder, index ∈ 0..2^32-1) () { host stmt "${self}.setBindGroup(${index}, null)" }
-    pub fn setBindGroup3(self ∈ browser.GPURenderBundleEncoder, index ∈ 0..2^32-1, bindGroup ∈ browser.GPUBindGroup, dynamicOffsets ∈ Array(0..2^32-1)) () ensure dynamicOffsets' == dynamicOffsets && dynamicOffsets' ↦ _ { host stmt "${self}.setBindGroup(${index}, ${bindGroup}, ${dynamicOffsets})" }
-    pub fn setBindGroup3_null(self ∈ browser.GPURenderBundleEncoder, index ∈ 0..2^32-1, dynamicOffsets ∈ Array(0..2^32-1)) () ensure dynamicOffsets' == dynamicOffsets && dynamicOffsets' ↦ _ { host stmt "${self}.setBindGroup(${index}, null, ${dynamicOffsets})" }
+    pub fn setBindGroup(self ∈ browser.GPURenderBundleEncoder, index ∈ 0..2^32-1, bindGroup ∈ browser.GPUBindGroup, dynamicOffsets ∈ Array(0..2^32-1) optional) () ensure dynamicOffsets' == dynamicOffsets && dynamicOffsets' ↦ _ { host stmt "${self}.setBindGroup(${index}, ${bindGroup}, ${dynamicOffsets})" }
+    pub fn setBindGroup_null(self ∈ browser.GPURenderBundleEncoder, index ∈ 0..2^32-1, dynamicOffsets ∈ Array(0..2^32-1) optional) () ensure dynamicOffsets' == dynamicOffsets && dynamicOffsets' ↦ _ { host stmt "${self}.setBindGroup(${index}, null, ${dynamicOffsets})" }
     pub fn setBindGroup5(self ∈ browser.GPURenderBundleEncoder, index ∈ 0..2^32-1, bindGroup ∈ browser.GPUBindGroup, dynamicOffsetsData ∈ Array(0..2^32-1), dynamicOffsetsDataStart ∈ 0..2^53-1, dynamicOffsetsDataLength ∈ 0..2^32-1) () { host stmt "${self}.setBindGroup(${index}, ${bindGroup}, ${dynamicOffsetsData}, ${dynamicOffsetsDataStart}, ${dynamicOffsetsDataLength})" }
     pub fn setBindGroup5_null(self ∈ browser.GPURenderBundleEncoder, index ∈ 0..2^32-1, dynamicOffsetsData ∈ Array(0..2^32-1), dynamicOffsetsDataStart ∈ 0..2^53-1, dynamicOffsetsDataLength ∈ 0..2^32-1) () { host stmt "${self}.setBindGroup(${index}, null, ${dynamicOffsetsData}, ${dynamicOffsetsDataStart}, ${dynamicOffsetsDataLength})" }
     pub fn setPipeline(self ∈ browser.GPURenderBundleEncoder, pipeline ∈ browser.GPURenderPipeline) () { host stmt "${self}.setPipeline(${pipeline})" }
-    pub fn setIndexBuffer(self ∈ browser.GPURenderBundleEncoder, buffer ∈ browser.GPUBuffer, indexFormat ∈ browser.GPUIndexFormat) () { host stmt "${self}.setIndexBuffer(${buffer}, ${indexFormat})" }
-    pub fn setIndexBuffer3(self ∈ browser.GPURenderBundleEncoder, buffer ∈ browser.GPUBuffer, indexFormat ∈ browser.GPUIndexFormat, offset ∈ 0..2^53-1) () { host stmt "${self}.setIndexBuffer(${buffer}, ${indexFormat}, ${offset})" }
-    pub fn setIndexBuffer4(self ∈ browser.GPURenderBundleEncoder, buffer ∈ browser.GPUBuffer, indexFormat ∈ browser.GPUIndexFormat, offset ∈ 0..2^53-1, size ∈ 0..2^53-1) () { host stmt "${self}.setIndexBuffer(${buffer}, ${indexFormat}, ${offset}, ${size})" }
-    pub fn setVertexBuffer(self ∈ browser.GPURenderBundleEncoder, slot ∈ 0..2^32-1, buffer ∈ browser.GPUBuffer) () { host stmt "${self}.setVertexBuffer(${slot}, ${buffer})" }
-    pub fn setVertexBuffer_null(self ∈ browser.GPURenderBundleEncoder, slot ∈ 0..2^32-1) () { host stmt "${self}.setVertexBuffer(${slot}, null)" }
-    pub fn setVertexBuffer3(self ∈ browser.GPURenderBundleEncoder, slot ∈ 0..2^32-1, buffer ∈ browser.GPUBuffer, offset ∈ 0..2^53-1) () { host stmt "${self}.setVertexBuffer(${slot}, ${buffer}, ${offset})" }
-    pub fn setVertexBuffer3_null(self ∈ browser.GPURenderBundleEncoder, slot ∈ 0..2^32-1, offset ∈ 0..2^53-1) () { host stmt "${self}.setVertexBuffer(${slot}, null, ${offset})" }
-    pub fn setVertexBuffer4(self ∈ browser.GPURenderBundleEncoder, slot ∈ 0..2^32-1, buffer ∈ browser.GPUBuffer, offset ∈ 0..2^53-1, size ∈ 0..2^53-1) () { host stmt "${self}.setVertexBuffer(${slot}, ${buffer}, ${offset}, ${size})" }
-    pub fn setVertexBuffer4_null(self ∈ browser.GPURenderBundleEncoder, slot ∈ 0..2^32-1, offset ∈ 0..2^53-1, size ∈ 0..2^53-1) () { host stmt "${self}.setVertexBuffer(${slot}, null, ${offset}, ${size})" }
-    pub fn draw(self ∈ browser.GPURenderBundleEncoder, vertexCount ∈ 0..2^32-1) () { host stmt "${self}.draw(${vertexCount})" }
-    pub fn draw2(self ∈ browser.GPURenderBundleEncoder, vertexCount ∈ 0..2^32-1, instanceCount ∈ 0..2^32-1) () { host stmt "${self}.draw(${vertexCount}, ${instanceCount})" }
-    pub fn draw3(self ∈ browser.GPURenderBundleEncoder, vertexCount ∈ 0..2^32-1, instanceCount ∈ 0..2^32-1, firstVertex ∈ 0..2^32-1) () { host stmt "${self}.draw(${vertexCount}, ${instanceCount}, ${firstVertex})" }
-    pub fn draw4(self ∈ browser.GPURenderBundleEncoder, vertexCount ∈ 0..2^32-1, instanceCount ∈ 0..2^32-1, firstVertex ∈ 0..2^32-1, firstInstance ∈ 0..2^32-1) () { host stmt "${self}.draw(${vertexCount}, ${instanceCount}, ${firstVertex}, ${firstInstance})" }
-    pub fn drawIndexed(self ∈ browser.GPURenderBundleEncoder, indexCount ∈ 0..2^32-1) () { host stmt "${self}.drawIndexed(${indexCount})" }
-    pub fn drawIndexed2(self ∈ browser.GPURenderBundleEncoder, indexCount ∈ 0..2^32-1, instanceCount ∈ 0..2^32-1) () { host stmt "${self}.drawIndexed(${indexCount}, ${instanceCount})" }
-    pub fn drawIndexed3(self ∈ browser.GPURenderBundleEncoder, indexCount ∈ 0..2^32-1, instanceCount ∈ 0..2^32-1, firstIndex ∈ 0..2^32-1) () { host stmt "${self}.drawIndexed(${indexCount}, ${instanceCount}, ${firstIndex})" }
-    pub fn drawIndexed4(self ∈ browser.GPURenderBundleEncoder, indexCount ∈ 0..2^32-1, instanceCount ∈ 0..2^32-1, firstIndex ∈ 0..2^32-1, baseVertex ∈ -2^31..2^31-1) () { host stmt "${self}.drawIndexed(${indexCount}, ${instanceCount}, ${firstIndex}, ${baseVertex})" }
-    pub fn drawIndexed5(self ∈ browser.GPURenderBundleEncoder, indexCount ∈ 0..2^32-1, instanceCount ∈ 0..2^32-1, firstIndex ∈ 0..2^32-1, baseVertex ∈ -2^31..2^31-1, firstInstance ∈ 0..2^32-1) () { host stmt "${self}.drawIndexed(${indexCount}, ${instanceCount}, ${firstIndex}, ${baseVertex}, ${firstInstance})" }
+    pub fn setIndexBuffer(self ∈ browser.GPURenderBundleEncoder, buffer ∈ browser.GPUBuffer, indexFormat ∈ browser.GPUIndexFormat, offset ∈ 0..2^53-1 optional, size ∈ 0..2^53-1 optional) () { host stmt "${self}.setIndexBuffer(${buffer}, ${indexFormat}, ${offset}, ${size})" }
+    pub fn setVertexBuffer(self ∈ browser.GPURenderBundleEncoder, slot ∈ 0..2^32-1, buffer ∈ browser.GPUBuffer, offset ∈ 0..2^53-1 optional, size ∈ 0..2^53-1 optional) () { host stmt "${self}.setVertexBuffer(${slot}, ${buffer}, ${offset}, ${size})" }
+    pub fn setVertexBuffer_null(self ∈ browser.GPURenderBundleEncoder, slot ∈ 0..2^32-1, offset ∈ 0..2^53-1 optional, size ∈ 0..2^53-1 optional) () { host stmt "${self}.setVertexBuffer(${slot}, null, ${offset}, ${size})" }
+    pub fn draw(self ∈ browser.GPURenderBundleEncoder, vertexCount ∈ 0..2^32-1, instanceCount ∈ 0..2^32-1 optional, firstVertex ∈ 0..2^32-1 optional, firstInstance ∈ 0..2^32-1 optional) () { host stmt "${self}.draw(${vertexCount}, ${instanceCount}, ${firstVertex}, ${firstInstance})" }
+    pub fn drawIndexed(self ∈ browser.GPURenderBundleEncoder, indexCount ∈ 0..2^32-1, instanceCount ∈ 0..2^32-1 optional, firstIndex ∈ 0..2^32-1 optional, baseVertex ∈ -2^31..2^31-1 optional, firstInstance ∈ 0..2^32-1 optional) () { host stmt "${self}.drawIndexed(${indexCount}, ${instanceCount}, ${firstIndex}, ${baseVertex}, ${firstInstance})" }
     pub fn drawIndirect(self ∈ browser.GPURenderBundleEncoder, indirectBuffer ∈ browser.GPUBuffer, indirectOffset ∈ 0..2^53-1) () { host stmt "${self}.drawIndirect(${indirectBuffer}, ${indirectOffset})" }
     pub fn drawIndexedIndirect(self ∈ browser.GPURenderBundleEncoder, indirectBuffer ∈ browser.GPUBuffer, indirectOffset ∈ 0..2^53-1) () { host stmt "${self}.drawIndexedIndirect(${indirectBuffer}, ${indirectOffset})" }
 }
@@ -884,31 +847,16 @@ module browser/GPURenderPassEncoder {
     pub fn pushDebugGroup(self ∈ browser.GPURenderPassEncoder, groupLabel ∈ String) () { host stmt "${self}.pushDebugGroup(${groupLabel})" }
     pub fn popDebugGroup(self ∈ browser.GPURenderPassEncoder) () { host stmt "${self}.popDebugGroup()" }
     pub fn insertDebugMarker(self ∈ browser.GPURenderPassEncoder, markerLabel ∈ String) () { host stmt "${self}.insertDebugMarker(${markerLabel})" }
-    pub fn setBindGroup(self ∈ browser.GPURenderPassEncoder, index ∈ 0..2^32-1, bindGroup ∈ browser.GPUBindGroup) () { host stmt "${self}.setBindGroup(${index}, ${bindGroup})" }
-    pub fn setBindGroup_null(self ∈ browser.GPURenderPassEncoder, index ∈ 0..2^32-1) () { host stmt "${self}.setBindGroup(${index}, null)" }
-    pub fn setBindGroup3(self ∈ browser.GPURenderPassEncoder, index ∈ 0..2^32-1, bindGroup ∈ browser.GPUBindGroup, dynamicOffsets ∈ Array(0..2^32-1)) () ensure dynamicOffsets' == dynamicOffsets && dynamicOffsets' ↦ _ { host stmt "${self}.setBindGroup(${index}, ${bindGroup}, ${dynamicOffsets})" }
-    pub fn setBindGroup3_null(self ∈ browser.GPURenderPassEncoder, index ∈ 0..2^32-1, dynamicOffsets ∈ Array(0..2^32-1)) () ensure dynamicOffsets' == dynamicOffsets && dynamicOffsets' ↦ _ { host stmt "${self}.setBindGroup(${index}, null, ${dynamicOffsets})" }
+    pub fn setBindGroup(self ∈ browser.GPURenderPassEncoder, index ∈ 0..2^32-1, bindGroup ∈ browser.GPUBindGroup, dynamicOffsets ∈ Array(0..2^32-1) optional) () ensure dynamicOffsets' == dynamicOffsets && dynamicOffsets' ↦ _ { host stmt "${self}.setBindGroup(${index}, ${bindGroup}, ${dynamicOffsets})" }
+    pub fn setBindGroup_null(self ∈ browser.GPURenderPassEncoder, index ∈ 0..2^32-1, dynamicOffsets ∈ Array(0..2^32-1) optional) () ensure dynamicOffsets' == dynamicOffsets && dynamicOffsets' ↦ _ { host stmt "${self}.setBindGroup(${index}, null, ${dynamicOffsets})" }
     pub fn setBindGroup5(self ∈ browser.GPURenderPassEncoder, index ∈ 0..2^32-1, bindGroup ∈ browser.GPUBindGroup, dynamicOffsetsData ∈ Array(0..2^32-1), dynamicOffsetsDataStart ∈ 0..2^53-1, dynamicOffsetsDataLength ∈ 0..2^32-1) () { host stmt "${self}.setBindGroup(${index}, ${bindGroup}, ${dynamicOffsetsData}, ${dynamicOffsetsDataStart}, ${dynamicOffsetsDataLength})" }
     pub fn setBindGroup5_null(self ∈ browser.GPURenderPassEncoder, index ∈ 0..2^32-1, dynamicOffsetsData ∈ Array(0..2^32-1), dynamicOffsetsDataStart ∈ 0..2^53-1, dynamicOffsetsDataLength ∈ 0..2^32-1) () { host stmt "${self}.setBindGroup(${index}, null, ${dynamicOffsetsData}, ${dynamicOffsetsDataStart}, ${dynamicOffsetsDataLength})" }
     pub fn setPipeline(self ∈ browser.GPURenderPassEncoder, pipeline ∈ browser.GPURenderPipeline) () { host stmt "${self}.setPipeline(${pipeline})" }
-    pub fn setIndexBuffer(self ∈ browser.GPURenderPassEncoder, buffer ∈ browser.GPUBuffer, indexFormat ∈ browser.GPUIndexFormat) () { host stmt "${self}.setIndexBuffer(${buffer}, ${indexFormat})" }
-    pub fn setIndexBuffer3(self ∈ browser.GPURenderPassEncoder, buffer ∈ browser.GPUBuffer, indexFormat ∈ browser.GPUIndexFormat, offset ∈ 0..2^53-1) () { host stmt "${self}.setIndexBuffer(${buffer}, ${indexFormat}, ${offset})" }
-    pub fn setIndexBuffer4(self ∈ browser.GPURenderPassEncoder, buffer ∈ browser.GPUBuffer, indexFormat ∈ browser.GPUIndexFormat, offset ∈ 0..2^53-1, size ∈ 0..2^53-1) () { host stmt "${self}.setIndexBuffer(${buffer}, ${indexFormat}, ${offset}, ${size})" }
-    pub fn setVertexBuffer(self ∈ browser.GPURenderPassEncoder, slot ∈ 0..2^32-1, buffer ∈ browser.GPUBuffer) () { host stmt "${self}.setVertexBuffer(${slot}, ${buffer})" }
-    pub fn setVertexBuffer_null(self ∈ browser.GPURenderPassEncoder, slot ∈ 0..2^32-1) () { host stmt "${self}.setVertexBuffer(${slot}, null)" }
-    pub fn setVertexBuffer3(self ∈ browser.GPURenderPassEncoder, slot ∈ 0..2^32-1, buffer ∈ browser.GPUBuffer, offset ∈ 0..2^53-1) () { host stmt "${self}.setVertexBuffer(${slot}, ${buffer}, ${offset})" }
-    pub fn setVertexBuffer3_null(self ∈ browser.GPURenderPassEncoder, slot ∈ 0..2^32-1, offset ∈ 0..2^53-1) () { host stmt "${self}.setVertexBuffer(${slot}, null, ${offset})" }
-    pub fn setVertexBuffer4(self ∈ browser.GPURenderPassEncoder, slot ∈ 0..2^32-1, buffer ∈ browser.GPUBuffer, offset ∈ 0..2^53-1, size ∈ 0..2^53-1) () { host stmt "${self}.setVertexBuffer(${slot}, ${buffer}, ${offset}, ${size})" }
-    pub fn setVertexBuffer4_null(self ∈ browser.GPURenderPassEncoder, slot ∈ 0..2^32-1, offset ∈ 0..2^53-1, size ∈ 0..2^53-1) () { host stmt "${self}.setVertexBuffer(${slot}, null, ${offset}, ${size})" }
-    pub fn draw(self ∈ browser.GPURenderPassEncoder, vertexCount ∈ 0..2^32-1) () { host stmt "${self}.draw(${vertexCount})" }
-    pub fn draw2(self ∈ browser.GPURenderPassEncoder, vertexCount ∈ 0..2^32-1, instanceCount ∈ 0..2^32-1) () { host stmt "${self}.draw(${vertexCount}, ${instanceCount})" }
-    pub fn draw3(self ∈ browser.GPURenderPassEncoder, vertexCount ∈ 0..2^32-1, instanceCount ∈ 0..2^32-1, firstVertex ∈ 0..2^32-1) () { host stmt "${self}.draw(${vertexCount}, ${instanceCount}, ${firstVertex})" }
-    pub fn draw4(self ∈ browser.GPURenderPassEncoder, vertexCount ∈ 0..2^32-1, instanceCount ∈ 0..2^32-1, firstVertex ∈ 0..2^32-1, firstInstance ∈ 0..2^32-1) () { host stmt "${self}.draw(${vertexCount}, ${instanceCount}, ${firstVertex}, ${firstInstance})" }
-    pub fn drawIndexed(self ∈ browser.GPURenderPassEncoder, indexCount ∈ 0..2^32-1) () { host stmt "${self}.drawIndexed(${indexCount})" }
-    pub fn drawIndexed2(self ∈ browser.GPURenderPassEncoder, indexCount ∈ 0..2^32-1, instanceCount ∈ 0..2^32-1) () { host stmt "${self}.drawIndexed(${indexCount}, ${instanceCount})" }
-    pub fn drawIndexed3(self ∈ browser.GPURenderPassEncoder, indexCount ∈ 0..2^32-1, instanceCount ∈ 0..2^32-1, firstIndex ∈ 0..2^32-1) () { host stmt "${self}.drawIndexed(${indexCount}, ${instanceCount}, ${firstIndex})" }
-    pub fn drawIndexed4(self ∈ browser.GPURenderPassEncoder, indexCount ∈ 0..2^32-1, instanceCount ∈ 0..2^32-1, firstIndex ∈ 0..2^32-1, baseVertex ∈ -2^31..2^31-1) () { host stmt "${self}.drawIndexed(${indexCount}, ${instanceCount}, ${firstIndex}, ${baseVertex})" }
-    pub fn drawIndexed5(self ∈ browser.GPURenderPassEncoder, indexCount ∈ 0..2^32-1, instanceCount ∈ 0..2^32-1, firstIndex ∈ 0..2^32-1, baseVertex ∈ -2^31..2^31-1, firstInstance ∈ 0..2^32-1) () { host stmt "${self}.drawIndexed(${indexCount}, ${instanceCount}, ${firstIndex}, ${baseVertex}, ${firstInstance})" }
+    pub fn setIndexBuffer(self ∈ browser.GPURenderPassEncoder, buffer ∈ browser.GPUBuffer, indexFormat ∈ browser.GPUIndexFormat, offset ∈ 0..2^53-1 optional, size ∈ 0..2^53-1 optional) () { host stmt "${self}.setIndexBuffer(${buffer}, ${indexFormat}, ${offset}, ${size})" }
+    pub fn setVertexBuffer(self ∈ browser.GPURenderPassEncoder, slot ∈ 0..2^32-1, buffer ∈ browser.GPUBuffer, offset ∈ 0..2^53-1 optional, size ∈ 0..2^53-1 optional) () { host stmt "${self}.setVertexBuffer(${slot}, ${buffer}, ${offset}, ${size})" }
+    pub fn setVertexBuffer_null(self ∈ browser.GPURenderPassEncoder, slot ∈ 0..2^32-1, offset ∈ 0..2^53-1 optional, size ∈ 0..2^53-1 optional) () { host stmt "${self}.setVertexBuffer(${slot}, null, ${offset}, ${size})" }
+    pub fn draw(self ∈ browser.GPURenderPassEncoder, vertexCount ∈ 0..2^32-1, instanceCount ∈ 0..2^32-1 optional, firstVertex ∈ 0..2^32-1 optional, firstInstance ∈ 0..2^32-1 optional) () { host stmt "${self}.draw(${vertexCount}, ${instanceCount}, ${firstVertex}, ${firstInstance})" }
+    pub fn drawIndexed(self ∈ browser.GPURenderPassEncoder, indexCount ∈ 0..2^32-1, instanceCount ∈ 0..2^32-1 optional, firstIndex ∈ 0..2^32-1 optional, baseVertex ∈ -2^31..2^31-1 optional, firstInstance ∈ 0..2^32-1 optional) () { host stmt "${self}.drawIndexed(${indexCount}, ${instanceCount}, ${firstIndex}, ${baseVertex}, ${firstInstance})" }
     pub fn drawIndirect(self ∈ browser.GPURenderPassEncoder, indirectBuffer ∈ browser.GPUBuffer, indirectOffset ∈ 0..2^53-1) () { host stmt "${self}.drawIndirect(${indirectBuffer}, ${indirectOffset})" }
     pub fn drawIndexedIndirect(self ∈ browser.GPURenderPassEncoder, indirectBuffer ∈ browser.GPUBuffer, indirectOffset ∈ 0..2^53-1) () { host stmt "${self}.drawIndexedIndirect(${indirectBuffer}, ${indirectOffset})" }
 }
@@ -1154,8 +1102,7 @@ module browser/GPUTexelCopyTextureInfo {
 }
 
 module browser/GPUTexture {
-    pub fn createView(self ∈ browser.GPUTexture) (browser.GPUTextureView) { host expr "${self}.createView()" }
-    pub fn createView1(self ∈ browser.GPUTexture, descriptor ∈ browser.GPUTextureViewDescriptor) (browser.GPUTextureView) { host expr "${self}.createView(${descriptor})" }
+    pub fn createView(self ∈ browser.GPUTexture, descriptor ∈ browser.GPUTextureViewDescriptor optional) (browser.GPUTextureView) { host expr "${self}.createView(${descriptor})" }
     pub fn destroy(self ∈ browser.GPUTexture) () { host stmt "${self}.destroy()" }
     pub fn width(self ∈ browser.GPUTexture) (0..2^32-1) { host expr "${self}.width" }
     pub fn height(self ∈ browser.GPUTexture) (0..2^32-1) { host expr "${self}.height" }

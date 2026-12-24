@@ -5,7 +5,6 @@ Window.sessionStorage throws	(async () => { let said; const f = document.createE
 window.sessionStorage throws	(async () => { let said; const f = document.createElement("iframe"); f.sandbox = "allow-scripts"; onmessage = m => said = m.data; f.srcdoc = "<script>try { sessionStorage; parent.postMessage('nothing', '*') } catch (e) { parent.postMessage(e.name, '*') }</script>"; document.body.append(f); while (!said) await fetch("/"); return said })()	SecurityError
 Storage.setItem throws	localStorage.setItem("k", "x".repeat(6000000))	QuotaExceededError
 URL.new throws	new URL("no address")	TypeError
-URL.new2 throws	new URL("a", "no address")	TypeError
 URL.set_href throws	new URL("https://a.b/").href = "no address"	TypeError
 Window.atob throws	atob("a")	InvalidCharacterError
 window.atob throws	atob("a")	InvalidCharacterError
@@ -14,58 +13,37 @@ window.btoa throws	btoa("€")	InvalidCharacterError
 Headers.append throws	new Headers().append("a", "b\nc")	TypeError
 Headers.set throws	new Headers().set("a", "b\nc")	TypeError
 Headers.new1 throws	new Headers([["a", "b\nc"]])	TypeError
-Headers.new1_Record throws	new Headers({"a b": "c"})	TypeError
+Headers.new_Record throws	new Headers({"a b": "c"})	TypeError
 Request.new_String throws	new Request("http://")	TypeError
-Request.new2_String throws	new Request("http://", {})	TypeError
 Response.redirect throws	Response.redirect("http://")	TypeError
-Response.redirect2 throws	Response.redirect("http://", 302)	TypeError
 TextDecoder.new1 throws	new TextDecoder("klingon")	RangeError
-TextDecoder.new2 throws	new TextDecoder("klingon", {})	RangeError
 TextDecoderStream.new1 throws	new TextDecoderStream("klingon")	RangeError
-TextDecoderStream.new2 throws	new TextDecoderStream("klingon", {})	RangeError
 TextDecoder.decode throws	(() => { const d = new TextDecoder("utf-8", { fatal: true }); d.decode(Uint8Array.of(226), { stream: true }); return d.decode() })()	TypeError
-TextDecoder.decode1 throws	new TextDecoder("utf-8", { fatal: true }).decode(Uint8Array.of(255))	TypeError
-TextDecoder.decode2 throws	new TextDecoder("utf-8", { fatal: true }).decode(Uint8Array.of(255), { stream: true })	TypeError
 XMLHttpRequest.open throws	new XMLHttpRequest().open("GET", "http://")	SyntaxError
-XMLHttpRequest.open3 throws	new XMLHttpRequest().open("GET", "http://", true)	SyntaxError
-XMLHttpRequest.open4 throws	new XMLHttpRequest().open("GET", "http://", true, "u")	SyntaxError
-XMLHttpRequest.open4_Bool throws	new XMLHttpRequest().open("GET", "http://", true, null)	SyntaxError
-XMLHttpRequest.open5 throws	new XMLHttpRequest().open("GET", "http://", true, "u", "p")	SyntaxError
-XMLHttpRequest.open5_Bool throws	new XMLHttpRequest().open("GET", "http://", true, null, "p")	SyntaxError
-XMLHttpRequest.open5_Bool_String throws	new XMLHttpRequest().open("GET", "http://", true, "u", null)	SyntaxError
+XMLHttpRequest.open_Bool throws	new XMLHttpRequest().open("GET", "http://", true, null)	SyntaxError
+XMLHttpRequest.open_Bool_String throws	new XMLHttpRequest().open("GET", "http://", true, "u", null)	SyntaxError
 XMLHttpRequest.setRequestHeader throws	(() => { const x = new XMLHttpRequest(); x.open("GET", "/"); x.setRequestHeader("a", "b\nc") })()	SyntaxError
 WebSocket.new throws	new WebSocket("ws://")	SyntaxError
-WebSocket.new2 throws	new WebSocket("ws://", "chat")	SyntaxError
-WebSocket.new2_Strings throws	new WebSocket("ws://", ["chat"])	SyntaxError
+WebSocket.new_Strings throws	new WebSocket("ws://", ["chat"])	SyntaxError
 WebTransport.new throws	new WebTransport("https://")	SyntaxError
-WebTransport.new2 throws	new WebTransport("https://", {})	SyntaxError
 IDBFactory.open throws	(async () => { let said; const f = document.createElement("iframe"); f.sandbox = "allow-scripts"; onmessage = m => said = m.data; f.srcdoc = "<script>try { indexedDB.open('a'); parent.postMessage('nothing', '*') } catch (e) { parent.postMessage(e.name, '*') }</script>"; document.body.append(f); while (!said) await fetch("/"); return said })()	SecurityError
-IDBFactory.open2 throws	(async () => { let said; const f = document.createElement("iframe"); f.sandbox = "allow-scripts"; onmessage = m => said = m.data; f.srcdoc = "<script>try { indexedDB.open('a', 1); parent.postMessage('nothing', '*') } catch (e) { parent.postMessage(e.name, '*') }</script>"; document.body.append(f); while (!said) await fetch("/"); return said })()	SecurityError
 IDBFactory.deleteDatabase throws	(async () => { let said; const f = document.createElement("iframe"); f.sandbox = "allow-scripts"; onmessage = m => said = m.data; f.srcdoc = "<script>try { indexedDB.deleteDatabase('a'); parent.postMessage('nothing', '*') } catch (e) { parent.postMessage(e.name, '*') }</script>"; document.body.append(f); while (!said) await fetch("/"); return said })()	SecurityError
 IDBKeyRange.bound throws	IDBKeyRange.bound("b", "a")	DataError
-IDBKeyRange.bound3 throws	IDBKeyRange.bound("b", "a", false)	DataError
-IDBKeyRange.bound4 throws	IDBKeyRange.bound("b", "a", false, false)	DataError
 URLPattern.new1 throws	new URLPattern("http://a.b/(")	TypeError
-URLPattern.new2 throws	new URLPattern("http://a.b/(", "http://a.b")	TypeError
-URLPattern.new3 throws	new URLPattern("http://a.b/(", "http://a.b", {})	TypeError
-URLPattern.new2_URLPatternOptions throws	new URLPattern("http://a.b/(", {})	TypeError
-URLPattern.new1_URLPatternInit throws	new URLPattern({ pathname: "(" })	TypeError
-URLPattern.new2_URLPatternInit_URLPatternOptions throws	new URLPattern({ pathname: "(" }, {})	TypeError
+URLPattern.new_URLPatternOptions throws	new URLPattern("http://a.b/(", {})	TypeError
+URLPattern.new_URLPatternInit throws	new URLPattern({ pathname: "(" })	TypeError
+URLPattern.new_URLPatternInit_URLPatternOptions throws	new URLPattern({ pathname: "(" }, {})	TypeError
 RTCPeerConnection.new1 throws	new RTCPeerConnection({ iceServers: [{ urls: "nowhere" }] })	SyntaxError
 RTCPeerConnection.setConfiguration1 throws	(() => { const c = new RTCPeerConnection(); try { c.setConfiguration({ iceServers: [{ urls: "nowhere" }] }) } finally { c.close() } })()	SyntaxError
 RTCIceCandidate.new1 throws	new RTCIceCandidate({ candidate: "" })	TypeError
 PaymentRequest.new throws	new PaymentRequest([{ supportedMethods: "https://a.b/pay" }], { total: { label: "t", amount: { currency: "USD", value: "ten" } } })	TypeError
-PaymentRequest.new3 throws	new PaymentRequest([{ supportedMethods: "https://a.b/pay" }], { total: { label: "t", amount: { currency: "USD", value: "ten" } } }, {})	TypeError
 PublicKeyCredential.parseCreationOptionsFromJSON throws	PublicKeyCredential.parseCreationOptionsFromJSON({ rp: { name: "r" }, user: { id: "!!", name: "n", displayName: "d" }, challenge: "!!", pubKeyCredParams: [] })	EncodingError
 PublicKeyCredential.parseRequestOptionsFromJSON throws	PublicKeyCredential.parseRequestOptionsFromJSON({ challenge: "!!" })	EncodingError
-Response.new1_Ints promises	(async () => { const f = async a => new Uint8Array(await new Response(a).arrayBuffer()).join(), a = Uint8Array.of(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16), p = f(a), b = a.join(); a.fill(0); return (b === "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16") + " " + (await p === await f(Uint8Array.of(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16))) })()	true true
-Response.new2_Ints promises	(async () => { const f = async a => new Uint8Array(await new Response(a, {}).arrayBuffer()).join(), a = Uint8Array.of(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16), p = f(a), b = a.join(); a.fill(0); return (b === "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16") + " " + (await p === await f(Uint8Array.of(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16))) })()	true true
+Response.new_Ints promises	(async () => { const f = async a => new Uint8Array(await new Response(a).arrayBuffer()).join(), a = Uint8Array.of(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16), p = f(a), b = a.join(); a.fill(0); return (b === "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16") + " " + (await p === await f(Uint8Array.of(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16))) })()	true true
 WebAssembly.validate promises	(async () => { const f = async a => new Uint8Array(await [Number(WebAssembly.validate(a))]).join(), a = Uint8Array.of(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16), p = f(a), b = a.join(); a.fill(0); return (b === "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16") + " " + (await p === await f(Uint8Array.of(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16))) })()	true true
 WebAssembly.compile promises	(async () => { const a = Uint8Array.of(0, 97, 115, 109, 1, 0, 0, 0), p = WebAssembly.compile(a); const b = a.join(); a.fill(0); await p; return b })()	0,97,115,109,1,0,0,0
 WebAssembly.instantiate promises	(async () => { const a = Uint8Array.of(0, 97, 115, 109, 1, 0, 0, 0), p = WebAssembly.instantiate(a); const b = a.join(); a.fill(0); await p; return b })()	0,97,115,109,1,0,0,0
-WebAssembly.instantiate2 promises	(async () => { const a = Uint8Array.of(0, 97, 115, 109, 1, 0, 0, 0), p = WebAssembly.instantiate(a, {}); const b = a.join(); a.fill(0); await p; return b })()	0,97,115,109,1,0,0,0
-TextDecoder.decode1 promises	(() => { const a = Uint8Array.of(104, 105), s = new TextDecoder().decode(a), b = a.join(); a.fill(0); return s + " " + b })()	hi 104,105
-TextDecoder.decode2 promises	(() => { const a = Uint8Array.of(104, 105), s = new TextDecoder().decode(a, {}), b = a.join(); a.fill(0); return s + " " + b })()	hi 104,105
+TextDecoder.decode promises	(() => { const a = Uint8Array.of(104, 105), s = new TextDecoder().decode(a), b = a.join(); a.fill(0); return s + " " + b })()	hi 104,105
 SubtleCrypto.encrypt promises	(async () => { const k = await crypto.subtle.importKey("raw", new Uint8Array(16).fill(7), "AES-GCM", true, ["encrypt", "decrypt"]), f = async a => new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: new Uint8Array(12) }, k, a)).join(), m = () => Uint8Array.from({ length: 16 }, (_, i) => i), a = m(), p = f(a), b = a.join() === m().join(); a.fill(9); return b + " " + (await p === await f(m())) })()	true true
 SubtleCrypto.decrypt promises	(async () => { const k = await crypto.subtle.importKey("raw", new Uint8Array(16).fill(7), "AES-GCM", true, ["encrypt", "decrypt"]), g = { name: "AES-GCM", iv: new Uint8Array(12) }, a = new Uint8Array(await crypto.subtle.encrypt(g, k, Uint8Array.of(1, 2, 3))), was = a.join(), p = crypto.subtle.decrypt(g, k, a), b = a.join() === was; a.fill(9); return b + " " + new Uint8Array(await p).join() })()	true 1,2,3
 SubtleCrypto.sign promises	(async () => { const k = await crypto.subtle.importKey("raw", new Uint8Array(16).fill(7), { name: "HMAC", hash: "SHA-256" }, true, ["sign", "verify"]), f = async a => new Uint8Array(await crypto.subtle.sign({ name: "HMAC" }, k, a)).join(), m = () => Uint8Array.from({ length: 16 }, (_, i) => i), a = m(), p = f(a), b = a.join() === m().join(); a.fill(9); return b + " " + (await p === await f(m())) })()	true true
@@ -121,8 +99,7 @@ RTCRtpCapabilities.new promises	(() => { const a = Uint8Array.of(1, 2, 3), d = (
 RTCRtpParameters.new promises	(() => { const a = Uint8Array.of(1, 2, 3), d = ({ headerExtensions: a, codecs: a }); return [d.headerExtensions, d.codecs].map(x => x === a).join() + " " + a.join() })()	true,true 1,2,3
 RTCRtpReceiveParameters.new promises	(() => { const a = Uint8Array.of(1, 2, 3), d = ({ headerExtensions: a, codecs: a }); return [d.headerExtensions, d.codecs].map(x => x === a).join() + " " + a.join() })()	true,true 1,2,3
 RTCRtpSendParameters.new promises	(() => { const a = Uint8Array.of(1, 2, 3), d = ({ encodings: a, headerExtensions: a, codecs: a }); return [d.encodings, d.headerExtensions, d.codecs].map(x => x === a).join() + " " + a.join() })()	true,true,true 1,2,3
-TextEncoder.encode1 promises	(() => { const t = new TextEncoder(), a = t.encode("hi"); a.fill(0); return t.encode("hi").join() })()	104,105
-TextEncoder.encode promises	(() => { const t = new TextEncoder(); return t.encode() !== t.encode() && t.encode().length })()	0
+TextEncoder.encode promises	(() => { const t = new TextEncoder(), a = t.encode("hi"); a.fill(0); return t.encode("hi").join() })()	104,105
 MessageEvent.ports promises	Object.isFrozen(new MessageEvent("m").ports)	true
 CookieChangeEvent.changed promises	Object.isFrozen(new CookieChangeEvent("change").changed)	true
 CookieChangeEvent.deleted promises	Object.isFrozen(new CookieChangeEvent("change").deleted)	true
@@ -132,7 +109,6 @@ PerformanceObserver.supportedEntryTypes promises	Object.isFrozen(PerformanceObse
 PerformanceResourceTiming.serverTiming promises	Object.isFrozen(performance.getEntriesByType("navigation")[0].serverTiming)	true
 Navigator.languages promises	Object.isFrozen(navigator.languages)	true
 URL.canParse pure	[URL.canParse("https://a.b"), URL.canParse("a")].join()	true,false
-URL.canParse2 pure	[URL.canParse("a", "https://a.b"), URL.canParse("a", "b")].join()	true,false
 Blob.size pure	new Blob(["a€"]).size	4
 Blob.type pure	new Blob([], { type: "Text/X" }).type	text/x
 File.name pure	new File([], "a/b").name	a/b
@@ -140,8 +116,8 @@ File.lastModified pure	new File([], "a", { lastModified: 7 }).lastModified	7
 CryptoKey.type pure	(async () => (await crypto.subtle.importKey("raw", new Uint8Array(16).fill(7), "AES-GCM", true, ["encrypt", "decrypt"])).type)()	secret
 CryptoKey.extractable pure	(async () => (await crypto.subtle.importKey("raw", new Uint8Array(16).fill(7), "AES-GCM", true, ["encrypt", "decrypt"])).extractable)()	true
 WebSocket.send promises	(() => { const s = new WebSocket("ws://127.0.0.1:1/"), a = Uint8Array.of(1, 2, 3); s.close(); s.send(a); return a.join() + " " + s.bufferedAmount })()	1,2,3 3
-XMLHttpRequest.send1_Ints promises	new Promise(r => { const x = new XMLHttpRequest(), a = Uint8Array.of(1, 2, 3); x.onload = () => r(a.join()); x.open("POST", "/"); x.send(a) })	1,2,3
-Navigator.sendBeacon2_Ints promises	(() => { const a = Uint8Array.of(1, 2, 3); navigator.sendBeacon("/", a); return a.join() })()	1,2,3
+XMLHttpRequest.send_Ints promises	new Promise(r => { const x = new XMLHttpRequest(), a = Uint8Array.of(1, 2, 3); x.onload = () => r(a.join()); x.open("POST", "/"); x.send(a) })	1,2,3
+Navigator.sendBeacon_Ints promises	(() => { const a = Uint8Array.of(1, 2, 3); navigator.sendBeacon("/", a); return a.join() })()	1,2,3
 FileSystemWritableFileStream.write promises	(async () => { let said; (async () => { const h = await (await navigator.storage.getDirectory()).getFileHandle("a", { create: true }), w = await h.createWritable(), a = Uint8Array.of(1, 2, 3); await w.write(a); await w.close(); return a.join() + " " + new Uint8Array(await (await h.getFile()).arrayBuffer()).join() })().then(x => said = x); while (!said) await fetch("/"); return said })()	1,2,3 1,2,3
 RTCDataChannel.send_Ints promises	(async () => { let said; (async () => { const p = new RTCPeerConnection(), q = new RTCPeerConnection(), a = Uint8Array.of(1, 2, 3); p.onicecandidate = e => e.candidate && q.addIceCandidate(e.candidate); q.onicecandidate = e => e.candidate && p.addIceCandidate(e.candidate); const s = p.createDataChannel("d"); const got = new Promise(r => q.ondatachannel = e => { e.channel.binaryType = "arraybuffer"; e.channel.onmessage = m => r(new Uint8Array(m.data).join()) }); await p.setLocalDescription(); await q.setRemoteDescription(p.localDescription); await q.setLocalDescription(); await p.setRemoteDescription(q.localDescription); await new Promise(r => s.onopen = r); s.send(a); const g = await got; p.close(); q.close(); return a.join() + " " + g })().then(x => said = x); while (!said) await fetch("/"); return said })()	1,2,3 1,2,3
 Crypto.getRandomValues promises	(() => { const a = new Uint8Array(32), r = crypto.getRandomValues(a); return (r === a) + " " + a.length + " " + a.some(x => x > 0) })()	true 32 true
@@ -149,15 +125,14 @@ TextEncoder.encodeInto promises	(() => { const a = new Uint8Array(3); new TextEn
 Crypto.getRandomValues answers	(() => { const a = new Uint8Array(4); return crypto.getRandomValues(a) === a })()	true
 TextEncoder.encodeInto answers	(() => { const r = new TextEncoder().encodeInto("h\u20ac", new Uint8Array(3)); return r.read + " " + r.written })()	1 1
 Navigator.sendBeacon throws	navigator.sendBeacon("http://")	TypeError
-Navigator.sendBeacon2_Blob throws	navigator.sendBeacon("http://", new Blob(["a"]))	TypeError
-Navigator.sendBeacon2_Ints throws	navigator.sendBeacon("http://", Uint8Array.of(1))	TypeError
-Navigator.sendBeacon2_FormData throws	navigator.sendBeacon("http://", new FormData())	TypeError
-Navigator.sendBeacon2_URLSearchParams throws	navigator.sendBeacon("http://", new URLSearchParams())	TypeError
-Navigator.sendBeacon2_String throws	navigator.sendBeacon("http://", "a")	TypeError
-Navigator.sendBeacon2_null throws	navigator.sendBeacon("http://", null)	TypeError
+Navigator.sendBeacon_Blob throws	navigator.sendBeacon("http://", new Blob(["a"]))	TypeError
+Navigator.sendBeacon_Ints throws	navigator.sendBeacon("http://", Uint8Array.of(1))	TypeError
+Navigator.sendBeacon_FormData throws	navigator.sendBeacon("http://", new FormData())	TypeError
+Navigator.sendBeacon_URLSearchParams throws	navigator.sendBeacon("http://", new URLSearchParams())	TypeError
+Navigator.sendBeacon_String throws	navigator.sendBeacon("http://", "a")	TypeError
+Navigator.sendBeacon_null throws	navigator.sendBeacon("http://", null)	TypeError
 SharedWorker.new throws	new SharedWorker("http://")	SyntaxError
-SharedWorker.new2 throws	new SharedWorker("http://", {})	SyntaxError
 Worker.new throws	new Worker("http://")	SyntaxError
-Worker.new2 throws	new Worker("http://", {})	SyntaxError
 SubtleCrypto.unwrapKey_String promises	(async () => { const k = await crypto.subtle.generateKey({ name: "AES-KW", length: 128 }, true, ["wrapKey", "unwrapKey"]), a = new Uint8Array(await crypto.subtle.wrapKey("raw", k, k, "AES-KW")), was = a.join(), u = ["wrapKey"], p = crypto.subtle.unwrapKey("raw", a, k, "AES-KW", { name: "AES-KW" }, true, u), b = a.join() === was; a.fill(9); u[0] = "x"; return b + " " + (await p).usages.join() })()	true wrapKey
 RTCTrackEvent.streams promises	(() => { const c = new RTCPeerConnection(), t = c.addTransceiver("audio"), e = new RTCTrackEvent("track", { receiver: t.receiver, track: t.receiver.track, transceiver: t, streams: [] }); c.close(); return Object.isFrozen(e.streams) })()	true
+WebSocket.close2 throws	new WebSocket("ws://127.0.0.1:1").close(1000, "a".repeat(124))	SyntaxError

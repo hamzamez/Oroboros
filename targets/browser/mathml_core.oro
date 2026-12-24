@@ -210,8 +210,7 @@ module browser/MathMLElement {
     pub fn set_autofocus(self ∈ browser.MathMLElement, value ∈ Bool) () { host stmt "${self}.autofocus = ${value}" }
     pub fn tabIndex(self ∈ browser.MathMLElement) (-2^31..2^31-1) { host expr "${self}.tabIndex" }
     pub fn set_tabIndex(self ∈ browser.MathMLElement, value ∈ -2^31..2^31-1) () { host stmt "${self}.tabIndex = ${value}" }
-    pub fn focus(self ∈ browser.MathMLElement) () { host stmt "${self}.focus()" }
-    pub fn focus1(self ∈ browser.MathMLElement, options ∈ browser.FocusOptions) () { host stmt "${self}.focus(${options})" }
+    pub fn focus(self ∈ browser.MathMLElement, options ∈ browser.FocusOptions optional) () { host stmt "${self}.focus(${options})" }
     pub fn blur(self ∈ browser.MathMLElement) () { host stmt "${self}.blur()" }
 }
 

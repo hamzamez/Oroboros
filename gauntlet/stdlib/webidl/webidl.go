@@ -89,6 +89,8 @@ func (d *Def) Secure() bool { return secureContext.MatchString(d.Exts) }
 type IDL struct {
 	Defs     map[string]*Def
 	Includes map[string][]string
+	// Apart are the calls of one count of arguments that a sentence of a standard's says something of, `TextDecoder.new1`: a declaration of its own, whatever else is one with it (folded)
+	Apart map[string]bool
 }
 
 var (

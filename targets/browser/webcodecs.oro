@@ -265,8 +265,7 @@ module browser/ImageDecoder {
     pub fn complete(self ∈ browser.ImageDecoder) (Bool) { host expr "${self}.complete" }
     pub fn completed(self ∈ browser.ImageDecoder) (browser.Promise(browser.Value)) { host expr "${self}.completed" }
     pub fn tracks(self ∈ browser.ImageDecoder) (browser.ImageTrackList) { host expr "${self}.tracks" }
-    pub fn decode(self ∈ browser.ImageDecoder) (browser.Promise(browser.ImageDecodeResult)) { host expr "${self}.decode()" }
-    pub fn decode1(self ∈ browser.ImageDecoder, options ∈ browser.ImageDecodeOptions) (browser.Promise(browser.ImageDecodeResult)) { host expr "${self}.decode(${options})" }
+    pub fn decode(self ∈ browser.ImageDecoder, options ∈ browser.ImageDecodeOptions optional) (browser.Promise(browser.ImageDecodeResult)) { host expr "${self}.decode(${options})" }
     pub fn reset(self ∈ browser.ImageDecoder) () { host stmt "${self}.reset()" }
     pub fn close(self ∈ browser.ImageDecoder) () { host stmt "${self}.close()" }
     pub fn isTypeSupported(type ∈ String) (result.Result(browser.Promise(Bool), js.Error)) throws { host expr "ImageDecoder.isTypeSupported(${type})" }
@@ -334,8 +333,7 @@ module browser/VideoColorPrimaries {
 }
 
 module browser/VideoColorSpace {
-    pub fn new() (browser.VideoColorSpace) { host expr "new VideoColorSpace()" }
-    pub fn new1(init ∈ browser.VideoColorSpaceInit) (browser.VideoColorSpace) { host expr "new VideoColorSpace(${init})" }
+    pub fn new(init ∈ browser.VideoColorSpaceInit optional) (browser.VideoColorSpace) { host expr "new VideoColorSpace(${init})" }
     pub fn primaries(self ∈ browser.VideoColorSpace) (Option(browser.VideoColorPrimaries)) { host expr "${self}.primaries" }
     pub fn transfer(self ∈ browser.VideoColorSpace) (Option(browser.VideoTransferCharacteristics)) { host expr "${self}.transfer" }
     pub fn matrix(self ∈ browser.VideoColorSpace) (Option(browser.VideoMatrixCoefficients)) { host expr "${self}.matrix" }
@@ -420,8 +418,7 @@ module browser/VideoEncoder {
     pub fn set_ondequeue(self ∈ browser.VideoEncoder, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.ondequeue = ${value}" }
     pub fn set_ondequeue_null(self ∈ browser.VideoEncoder) () { host stmt "${self}.ondequeue = null" }
     pub fn configure(self ∈ browser.VideoEncoder, config ∈ browser.VideoEncoderConfig) () { host stmt "${self}.configure(${config})" }
-    pub fn encode(self ∈ browser.VideoEncoder, frame ∈ browser.VideoFrame) () { host stmt "${self}.encode(${frame})" }
-    pub fn encode2(self ∈ browser.VideoEncoder, frame ∈ browser.VideoFrame, options ∈ browser.VideoEncoderEncodeOptions) () { host stmt "${self}.encode(${frame}, ${options})" }
+    pub fn encode(self ∈ browser.VideoEncoder, frame ∈ browser.VideoFrame, options ∈ browser.VideoEncoderEncodeOptions optional) () { host stmt "${self}.encode(${frame}, ${options})" }
     pub fn flush(self ∈ browser.VideoEncoder) (browser.Promise(browser.Value)) { host expr "${self}.flush()" }
     pub fn reset(self ∈ browser.VideoEncoder) () { host stmt "${self}.reset()" }
     pub fn close(self ∈ browser.VideoEncoder) () { host stmt "${self}.close()" }
@@ -492,21 +489,14 @@ module browser/VideoEncoderSupport {
 
 module browser/VideoFrame {
     use result
-    pub fn new(image ∈ browser.HTMLImageElement) (result.Result(browser.VideoFrame, js.Error)) throws { host expr "new VideoFrame(${image})" }
-    pub fn new_SVGImageElement(image ∈ browser.SVGImageElement) (result.Result(browser.VideoFrame, js.Error)) throws { host expr "new VideoFrame(${image})" }
-    pub fn new_HTMLVideoElement(image ∈ browser.HTMLVideoElement) (result.Result(browser.VideoFrame, js.Error)) throws { host expr "new VideoFrame(${image})" }
-    pub fn new_HTMLCanvasElement(image ∈ browser.HTMLCanvasElement) (browser.VideoFrame) { host expr "new VideoFrame(${image})" }
-    pub fn new_ImageBitmap(image ∈ browser.ImageBitmap) (browser.VideoFrame) { host expr "new VideoFrame(${image})" }
-    pub fn new_OffscreenCanvas(image ∈ browser.OffscreenCanvas) (browser.VideoFrame) { host expr "new VideoFrame(${image})" }
-    pub fn new_VideoFrame(image ∈ browser.VideoFrame) (browser.VideoFrame) { host expr "new VideoFrame(${image})" }
-    pub fn new2(image ∈ browser.HTMLImageElement, init ∈ browser.VideoFrameInit) (result.Result(browser.VideoFrame, js.Error)) throws { host expr "new VideoFrame(${image}, ${init})" }
-    pub fn new2_SVGImageElement(image ∈ browser.SVGImageElement, init ∈ browser.VideoFrameInit) (result.Result(browser.VideoFrame, js.Error)) throws { host expr "new VideoFrame(${image}, ${init})" }
-    pub fn new2_HTMLVideoElement(image ∈ browser.HTMLVideoElement, init ∈ browser.VideoFrameInit) (result.Result(browser.VideoFrame, js.Error)) throws { host expr "new VideoFrame(${image}, ${init})" }
-    pub fn new2_HTMLCanvasElement(image ∈ browser.HTMLCanvasElement, init ∈ browser.VideoFrameInit) (browser.VideoFrame) { host expr "new VideoFrame(${image}, ${init})" }
-    pub fn new2_ImageBitmap(image ∈ browser.ImageBitmap, init ∈ browser.VideoFrameInit) (browser.VideoFrame) { host expr "new VideoFrame(${image}, ${init})" }
-    pub fn new2_OffscreenCanvas(image ∈ browser.OffscreenCanvas, init ∈ browser.VideoFrameInit) (browser.VideoFrame) { host expr "new VideoFrame(${image}, ${init})" }
-    pub fn new2_VideoFrame(image ∈ browser.VideoFrame, init ∈ browser.VideoFrameInit) (browser.VideoFrame) { host expr "new VideoFrame(${image}, ${init})" }
-    pub fn new2_Ints(data ∈ Array(0..255), init ∈ browser.VideoFrameBufferInit) (browser.VideoFrame) { host expr "new VideoFrame(${data}, ${init})" }
+    pub fn new(image ∈ browser.HTMLImageElement, init ∈ browser.VideoFrameInit optional) (result.Result(browser.VideoFrame, js.Error)) throws { host expr "new VideoFrame(${image}, ${init})" }
+    pub fn new_SVGImageElement(image ∈ browser.SVGImageElement, init ∈ browser.VideoFrameInit optional) (result.Result(browser.VideoFrame, js.Error)) throws { host expr "new VideoFrame(${image}, ${init})" }
+    pub fn new_HTMLVideoElement(image ∈ browser.HTMLVideoElement, init ∈ browser.VideoFrameInit optional) (result.Result(browser.VideoFrame, js.Error)) throws { host expr "new VideoFrame(${image}, ${init})" }
+    pub fn new_HTMLCanvasElement(image ∈ browser.HTMLCanvasElement, init ∈ browser.VideoFrameInit optional) (browser.VideoFrame) { host expr "new VideoFrame(${image}, ${init})" }
+    pub fn new_ImageBitmap(image ∈ browser.ImageBitmap, init ∈ browser.VideoFrameInit optional) (browser.VideoFrame) { host expr "new VideoFrame(${image}, ${init})" }
+    pub fn new_OffscreenCanvas(image ∈ browser.OffscreenCanvas, init ∈ browser.VideoFrameInit optional) (browser.VideoFrame) { host expr "new VideoFrame(${image}, ${init})" }
+    pub fn new_VideoFrame(image ∈ browser.VideoFrame, init ∈ browser.VideoFrameInit optional) (browser.VideoFrame) { host expr "new VideoFrame(${image}, ${init})" }
+    pub fn new_Ints(data ∈ Array(0..255), init ∈ browser.VideoFrameBufferInit) (browser.VideoFrame) { host expr "new VideoFrame(${data}, ${init})" }
     pub fn format(self ∈ browser.VideoFrame) (Option(browser.VideoPixelFormat)) { host expr "${self}.format" }
     pub fn codedWidth(self ∈ browser.VideoFrame) (0..2^32-1) { host expr "${self}.codedWidth" }
     pub fn codedHeight(self ∈ browser.VideoFrame) (0..2^32-1) { host expr "${self}.codedHeight" }
@@ -517,10 +507,8 @@ module browser/VideoFrame {
     pub fn duration(self ∈ browser.VideoFrame) (Option(0..2^53-1)) { host expr "${self}.duration" }
     pub fn timestamp(self ∈ browser.VideoFrame) (-2^53+1..2^53-1) { host expr "${self}.timestamp" }
     pub fn colorSpace(self ∈ browser.VideoFrame) (browser.VideoColorSpace) { host expr "${self}.colorSpace" }
-    pub fn allocationSize(self ∈ browser.VideoFrame) (0..2^32-1) { host expr "${self}.allocationSize()" }
-    pub fn allocationSize1(self ∈ browser.VideoFrame, options ∈ browser.VideoFrameCopyToOptions) (0..2^32-1) { host expr "${self}.allocationSize(${options})" }
-    pub fn copyTo(self ∈ browser.VideoFrame, destination ∈ Array(0..255)) (browser.Promise(Array(browser.PlaneLayout))) { host expr "${self}.copyTo(${destination})" }
-    pub fn copyTo2(self ∈ browser.VideoFrame, destination ∈ Array(0..255), options ∈ browser.VideoFrameCopyToOptions) (browser.Promise(Array(browser.PlaneLayout))) { host expr "${self}.copyTo(${destination}, ${options})" }
+    pub fn allocationSize(self ∈ browser.VideoFrame, options ∈ browser.VideoFrameCopyToOptions optional) (0..2^32-1) { host expr "${self}.allocationSize(${options})" }
+    pub fn copyTo(self ∈ browser.VideoFrame, destination ∈ Array(0..255), options ∈ browser.VideoFrameCopyToOptions optional) (browser.Promise(Array(browser.PlaneLayout))) { host expr "${self}.copyTo(${destination}, ${options})" }
     pub fn clone(self ∈ browser.VideoFrame) (browser.VideoFrame) { host expr "${self}.clone()" }
     pub fn close(self ∈ browser.VideoFrame) () { host stmt "${self}.close()" }
 }

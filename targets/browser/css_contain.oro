@@ -1,6 +1,5 @@
 module browser/ContentVisibilityAutoStateChangeEvent {
-    pub fn new(type ∈ String) (browser.ContentVisibilityAutoStateChangeEvent) { host expr "new ContentVisibilityAutoStateChangeEvent(${type})" }
-    pub fn new2(type ∈ String, eventInitDict ∈ browser.ContentVisibilityAutoStateChangeEventInit) (browser.ContentVisibilityAutoStateChangeEvent) { host expr "new ContentVisibilityAutoStateChangeEvent(${type}, ${eventInitDict})" }
+    pub fn new(type ∈ String, eventInitDict ∈ browser.ContentVisibilityAutoStateChangeEventInit optional) (browser.ContentVisibilityAutoStateChangeEvent) { host expr "new ContentVisibilityAutoStateChangeEvent(${type}, ${eventInitDict})" }
     pub fn skipped(self ∈ browser.ContentVisibilityAutoStateChangeEvent) (Bool) { host expr "${self}.skipped" }
 }
 

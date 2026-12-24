@@ -1,14 +1,12 @@
 module browser/document {
     use result
     pub fn rootElement() (Option(browser.SVGSVGElement)) { host expr "document.rootElement" }
-    pub fn startViewTransition() (browser.ViewTransition) { host expr "document.startViewTransition()" }
-    pub fn startViewTransition1(callbackOptions ∈ browser.ViewTransitionUpdateCallback) (browser.ViewTransition) { host expr "document.startViewTransition(${callbackOptions})" }
-    pub fn startViewTransition1_StartViewTransitionOptions(callbackOptions ∈ browser.StartViewTransitionOptions) (browser.ViewTransition) { host expr "document.startViewTransition(${callbackOptions})" }
+    pub fn startViewTransition(callbackOptions ∈ browser.ViewTransitionUpdateCallback optional) (browser.ViewTransition) { host expr "document.startViewTransition(${callbackOptions})" }
+    pub fn startViewTransition_StartViewTransitionOptions(callbackOptions ∈ browser.StartViewTransitionOptions) (browser.ViewTransition) { host expr "document.startViewTransition(${callbackOptions})" }
     pub fn activeViewTransition() (Option(browser.ViewTransition)) { host expr "document.activeViewTransition" }
     pub fn elementFromPoint(x ∈ F64, y ∈ F64) (Option(browser.Element)) { host expr "document.elementFromPoint(${x}, ${y})" }
     pub fn elementsFromPoint(x ∈ F64, y ∈ F64) (r ∈ Array(browser.Element)) ensure r ↦ _ { host expr "document.elementsFromPoint(${x}, ${y})" }
-    pub fn caretPositionFromPoint(x ∈ F64, y ∈ F64) (Option(browser.CaretPosition)) { host expr "document.caretPositionFromPoint(${x}, ${y})" }
-    pub fn caretPositionFromPoint3(x ∈ F64, y ∈ F64, options ∈ browser.CaretPositionFromPointOptions) (Option(browser.CaretPosition)) { host expr "document.caretPositionFromPoint(${x}, ${y}, ${options})" }
+    pub fn caretPositionFromPoint(x ∈ F64, y ∈ F64, options ∈ browser.CaretPositionFromPointOptions optional) (Option(browser.CaretPosition)) { host expr "document.caretPositionFromPoint(${x}, ${y}, ${options})" }
     pub fn scrollingElement() (Option(browser.Element)) { host expr "document.scrollingElement" }
     pub fn new() (browser.Document) { host expr "new Document()" }
     pub fn implementation() (browser.DOMImplementation) { host expr "document.implementation" }
@@ -25,36 +23,28 @@ module browser/document {
     pub fn getElementsByTagNameNS(namespace ∈ String, localName ∈ String) (browser.HTMLCollection) { host expr "document.getElementsByTagNameNS(${namespace}, ${localName})" }
     pub fn getElementsByTagNameNS_null(localName ∈ String) (browser.HTMLCollection) { host expr "document.getElementsByTagNameNS(null, ${localName})" }
     pub fn getElementsByClassName(classNames ∈ String) (browser.HTMLCollection) { host expr "document.getElementsByClassName(${classNames})" }
-    pub fn createElement(localName ∈ String) (browser.Element) { host expr "document.createElement(${localName})" }
-    pub fn createElement2(localName ∈ String, options ∈ String) (browser.Element) { host expr "document.createElement(${localName}, ${options})" }
-    pub fn createElement2_ElementCreationOptions(localName ∈ String, options ∈ browser.ElementCreationOptions) (browser.Element) { host expr "document.createElement(${localName}, ${options})" }
-    pub fn createElementNS(namespace ∈ String, qualifiedName ∈ String) (browser.Element) { host expr "document.createElementNS(${namespace}, ${qualifiedName})" }
-    pub fn createElementNS_null(qualifiedName ∈ String) (browser.Element) { host expr "document.createElementNS(null, ${qualifiedName})" }
-    pub fn createElementNS3(namespace ∈ String, qualifiedName ∈ String, options ∈ String) (browser.Element) { host expr "document.createElementNS(${namespace}, ${qualifiedName}, ${options})" }
-    pub fn createElementNS3_null(qualifiedName ∈ String, options ∈ String) (browser.Element) { host expr "document.createElementNS(null, ${qualifiedName}, ${options})" }
-    pub fn createElementNS3_ElementCreationOptions(namespace ∈ String, qualifiedName ∈ String, options ∈ browser.ElementCreationOptions) (browser.Element) { host expr "document.createElementNS(${namespace}, ${qualifiedName}, ${options})" }
+    pub fn createElement(localName ∈ String, options ∈ String optional) (browser.Element) { host expr "document.createElement(${localName}, ${options})" }
+    pub fn createElement_ElementCreationOptions(localName ∈ String, options ∈ browser.ElementCreationOptions) (browser.Element) { host expr "document.createElement(${localName}, ${options})" }
+    pub fn createElementNS(namespace ∈ String, qualifiedName ∈ String, options ∈ String optional) (browser.Element) { host expr "document.createElementNS(${namespace}, ${qualifiedName}, ${options})" }
+    pub fn createElementNS_null(qualifiedName ∈ String, options ∈ String optional) (browser.Element) { host expr "document.createElementNS(null, ${qualifiedName}, ${options})" }
+    pub fn createElementNS_ElementCreationOptions(namespace ∈ String, qualifiedName ∈ String, options ∈ browser.ElementCreationOptions) (browser.Element) { host expr "document.createElementNS(${namespace}, ${qualifiedName}, ${options})" }
     pub fn createDocumentFragment() (browser.DocumentFragment) { host expr "document.createDocumentFragment()" }
     pub fn createTextNode(data ∈ String) (browser.Text) { host expr "document.createTextNode(${data})" }
     pub fn createCDATASection(data ∈ String) (browser.CDATASection) { host expr "document.createCDATASection(${data})" }
     pub fn createComment(data ∈ String) (browser.Comment) { host expr "document.createComment(${data})" }
     pub fn createProcessingInstruction(target ∈ String, data ∈ String) (browser.ProcessingInstruction) { host expr "document.createProcessingInstruction(${target}, ${data})" }
-    pub fn importNode(node ∈ browser.Node) (browser.Node) { host expr "document.importNode(${node})" }
-    pub fn importNode2(node ∈ browser.Node, options ∈ Bool) (browser.Node) { host expr "document.importNode(${node}, ${options})" }
-    pub fn importNode2_ImportNodeOptions(node ∈ browser.Node, options ∈ browser.ImportNodeOptions) (browser.Node) { host expr "document.importNode(${node}, ${options})" }
+    pub fn importNode(node ∈ browser.Node, options ∈ Bool optional) (browser.Node) { host expr "document.importNode(${node}, ${options})" }
+    pub fn importNode_ImportNodeOptions(node ∈ browser.Node, options ∈ browser.ImportNodeOptions) (browser.Node) { host expr "document.importNode(${node}, ${options})" }
     pub fn adoptNode(node ∈ browser.Node) (browser.Node) { host expr "document.adoptNode(${node})" }
     pub fn createAttribute(localName ∈ String) (browser.Attr) { host expr "document.createAttribute(${localName})" }
     pub fn createAttributeNS(namespace ∈ String, qualifiedName ∈ String) (browser.Attr) { host expr "document.createAttributeNS(${namespace}, ${qualifiedName})" }
     pub fn createAttributeNS_null(qualifiedName ∈ String) (browser.Attr) { host expr "document.createAttributeNS(null, ${qualifiedName})" }
     pub fn createEvent(interface ∈ String) (browser.Event) { host expr "document.createEvent(${interface})" }
     pub fn createRange() (browser.Range) { host expr "document.createRange()" }
-    pub fn createNodeIterator(root ∈ browser.Node) (browser.NodeIterator) { host expr "document.createNodeIterator(${root})" }
-    pub fn createNodeIterator2(root ∈ browser.Node, whatToShow ∈ 0..2^32-1) (browser.NodeIterator) { host expr "document.createNodeIterator(${root}, ${whatToShow})" }
-    pub fn createNodeIterator3(root ∈ browser.Node, whatToShow ∈ 0..2^32-1, filter ∈ browser.NodeFilter) (browser.NodeIterator) { host expr "document.createNodeIterator(${root}, ${whatToShow}, ${filter})" }
-    pub fn createNodeIterator3_null(root ∈ browser.Node, whatToShow ∈ 0..2^32-1) (browser.NodeIterator) { host expr "document.createNodeIterator(${root}, ${whatToShow}, null)" }
-    pub fn createTreeWalker(root ∈ browser.Node) (browser.TreeWalker) { host expr "document.createTreeWalker(${root})" }
-    pub fn createTreeWalker2(root ∈ browser.Node, whatToShow ∈ 0..2^32-1) (browser.TreeWalker) { host expr "document.createTreeWalker(${root}, ${whatToShow})" }
-    pub fn createTreeWalker3(root ∈ browser.Node, whatToShow ∈ 0..2^32-1, filter ∈ browser.NodeFilter) (browser.TreeWalker) { host expr "document.createTreeWalker(${root}, ${whatToShow}, ${filter})" }
-    pub fn createTreeWalker3_null(root ∈ browser.Node, whatToShow ∈ 0..2^32-1) (browser.TreeWalker) { host expr "document.createTreeWalker(${root}, ${whatToShow}, null)" }
+    pub fn createNodeIterator(root ∈ browser.Node, whatToShow ∈ 0..2^32-1 optional, filter ∈ browser.NodeFilter optional) (browser.NodeIterator) { host expr "document.createNodeIterator(${root}, ${whatToShow}, ${filter})" }
+    pub fn createNodeIterator_null(root ∈ browser.Node, whatToShow ∈ 0..2^32-1) (browser.NodeIterator) { host expr "document.createNodeIterator(${root}, ${whatToShow}, null)" }
+    pub fn createTreeWalker(root ∈ browser.Node, whatToShow ∈ 0..2^32-1 optional, filter ∈ browser.NodeFilter optional) (browser.TreeWalker) { host expr "document.createTreeWalker(${root}, ${whatToShow}, ${filter})" }
+    pub fn createTreeWalker_null(root ∈ browser.Node, whatToShow ∈ 0..2^32-1) (browser.TreeWalker) { host expr "document.createTreeWalker(${root}, ${whatToShow}, null)" }
     pub fn fullscreenEnabled() (Bool) { host expr "document.fullscreenEnabled" }
     pub fn fullscreen() (Bool) { host expr "document.fullscreen" }
     pub fn exitFullscreen() (browser.Promise(browser.Value)) { host expr "document.exitFullscreen()" }
@@ -62,10 +52,8 @@ module browser/document {
     pub fn set_onfullscreenchange_null() () { host stmt "document.onfullscreenchange = null" }
     pub fn set_onfullscreenerror(value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "document.onfullscreenerror = ${value}" }
     pub fn set_onfullscreenerror_null() () { host stmt "document.onfullscreenerror = null" }
-    pub fn parseHTMLUnsafe(html ∈ String) (browser.Document) { host expr "Document.parseHTMLUnsafe(${html})" }
-    pub fn parseHTMLUnsafe2(html ∈ String, options ∈ browser.ParseHTMLUnsafeOptions) (browser.Document) { host expr "Document.parseHTMLUnsafe(${html}, ${options})" }
-    pub fn parseHTML(html ∈ String) (browser.Document) { host expr "Document.parseHTML(${html})" }
-    pub fn parseHTML2(html ∈ String, options ∈ browser.SetHTMLOptions) (browser.Document) { host expr "Document.parseHTML(${html}, ${options})" }
+    pub fn parseHTMLUnsafe(html ∈ String, options ∈ browser.ParseHTMLUnsafeOptions optional) (browser.Document) { host expr "Document.parseHTMLUnsafe(${html}, ${options})" }
+    pub fn parseHTML(html ∈ String, options ∈ browser.SetHTMLOptions optional) (browser.Document) { host expr "Document.parseHTML(${html}, ${options})" }
     pub fn location() (Option(browser.Location)) { host expr "document.location" }
     pub fn domain() (String) { host expr "document.domain" }
     pub fn set_domain(value ∈ String) () { host stmt "document.domain = ${value}" }
@@ -90,9 +78,7 @@ module browser/document {
     pub fn scripts() (browser.HTMLCollection) { host expr "document.scripts" }
     pub fn getElementsByName(elementName ∈ String) (browser.NodeList) { host expr "document.getElementsByName(${elementName})" }
     pub fn currentScript() (Option(browser.Value)) { host expr "document.currentScript" }
-    pub fn open() (browser.Document) { host expr "document.open()" }
-    pub fn open1(unused1 ∈ String) (browser.Document) { host expr "document.open(${unused1})" }
-    pub fn open2(unused1 ∈ String, unused2 ∈ String) (browser.Document) { host expr "document.open(${unused1}, ${unused2})" }
+    pub fn open(unused1 ∈ String optional, unused2 ∈ String optional) (browser.Document) { host expr "document.open(${unused1}, ${unused2})" }
     pub fn open3(url ∈ String, name ∈ String, features ∈ String) (result.Result(Option(browser.Window), js.Error)) throws { host expr "document.open(${url}, ${name}, ${features})" }
     pub fn close() () { host stmt "document.close()" }
     pub fn write(text ∈ Array(String)) () variadic ensure text' == text && text' ↦ _ { host stmt "document.write(...${text})" }
@@ -101,9 +87,7 @@ module browser/document {
     pub fn hasFocus() (Bool) { host expr "document.hasFocus()" }
     pub fn designMode() (String) { host expr "document.designMode" }
     pub fn set_designMode(value ∈ String) () { host stmt "document.designMode = ${value}" }
-    pub fn execCommand(commandId ∈ String) (Bool) { host expr "document.execCommand(${commandId})" }
-    pub fn execCommand2(commandId ∈ String, showUI ∈ Bool) (Bool) { host expr "document.execCommand(${commandId}, ${showUI})" }
-    pub fn execCommand3(commandId ∈ String, showUI ∈ Bool, value ∈ String) (Bool) { host expr "document.execCommand(${commandId}, ${showUI}, ${value})" }
+    pub fn execCommand(commandId ∈ String, showUI ∈ Bool optional, value ∈ String optional) (Bool) { host expr "document.execCommand(${commandId}, ${showUI}, ${value})" }
     pub fn queryCommandEnabled(commandId ∈ String) (Bool) { host expr "document.queryCommandEnabled(${commandId})" }
     pub fn queryCommandIndeterm(commandId ∈ String) (Bool) { host expr "document.queryCommandIndeterm(${commandId})" }
     pub fn queryCommandState(commandId ∈ String) (Bool) { host expr "document.queryCommandState(${commandId})" }
@@ -168,18 +152,12 @@ module browser/document {
     pub fn moveBefore_null(node ∈ browser.Node) () { host stmt "document.moveBefore(${node}, null)" }
     pub fn querySelector(selectors ∈ String) (result.Result(Option(browser.Element), js.Error)) throws { host expr "document.querySelector(${selectors})" }
     pub fn querySelectorAll(selectors ∈ String) (result.Result(browser.NodeList, js.Error)) throws { host expr "document.querySelectorAll(${selectors})" }
-    pub fn createExpression(expression ∈ String) (result.Result(browser.XPathExpression, js.Error)) throws { host expr "document.createExpression(${expression})" }
-    pub fn createExpression2(expression ∈ String, resolver ∈ browser.XPathNSResolver) (result.Result(browser.XPathExpression, js.Error)) throws { host expr "document.createExpression(${expression}, ${resolver})" }
-    pub fn createExpression2_null(expression ∈ String) (result.Result(browser.XPathExpression, js.Error)) throws { host expr "document.createExpression(${expression}, null)" }
+    pub fn createExpression(expression ∈ String, resolver ∈ browser.XPathNSResolver optional) (result.Result(browser.XPathExpression, js.Error)) throws { host expr "document.createExpression(${expression}, ${resolver})" }
+    pub fn createExpression_null(expression ∈ String) (result.Result(browser.XPathExpression, js.Error)) throws { host expr "document.createExpression(${expression}, null)" }
     pub fn createNSResolver(nodeResolver ∈ browser.Node) (browser.Node) { host expr "document.createNSResolver(${nodeResolver})" }
-    pub fn evaluate(expression ∈ String, contextNode ∈ browser.Node) (result.Result(browser.XPathResult, js.Error)) throws { host expr "document.evaluate(${expression}, ${contextNode})" }
-    pub fn evaluate3(expression ∈ String, contextNode ∈ browser.Node, resolver ∈ browser.XPathNSResolver) (result.Result(browser.XPathResult, js.Error)) throws { host expr "document.evaluate(${expression}, ${contextNode}, ${resolver})" }
-    pub fn evaluate3_null(expression ∈ String, contextNode ∈ browser.Node) (result.Result(browser.XPathResult, js.Error)) throws { host expr "document.evaluate(${expression}, ${contextNode}, null)" }
-    pub fn evaluate4(expression ∈ String, contextNode ∈ browser.Node, resolver ∈ browser.XPathNSResolver, type ∈ 0..65535) (result.Result(browser.XPathResult, js.Error)) throws { host expr "document.evaluate(${expression}, ${contextNode}, ${resolver}, ${type})" }
-    pub fn evaluate4_null(expression ∈ String, contextNode ∈ browser.Node, type ∈ 0..65535) (result.Result(browser.XPathResult, js.Error)) throws { host expr "document.evaluate(${expression}, ${contextNode}, null, ${type})" }
-    pub fn evaluate5(expression ∈ String, contextNode ∈ browser.Node, resolver ∈ browser.XPathNSResolver, type ∈ 0..65535, result ∈ browser.XPathResult) (result.Result(browser.XPathResult, js.Error)) throws { host expr "document.evaluate(${expression}, ${contextNode}, ${resolver}, ${type}, ${result})" }
-    pub fn evaluate5_null(expression ∈ String, contextNode ∈ browser.Node, type ∈ 0..65535, result ∈ browser.XPathResult) (result.Result(browser.XPathResult, js.Error)) throws { host expr "document.evaluate(${expression}, ${contextNode}, null, ${type}, ${result})" }
-    pub fn evaluate5_XPathNSResolver(expression ∈ String, contextNode ∈ browser.Node, resolver ∈ browser.XPathNSResolver, type ∈ 0..65535) (result.Result(browser.XPathResult, js.Error)) throws { host expr "document.evaluate(${expression}, ${contextNode}, ${resolver}, ${type}, null)" }
+    pub fn evaluate(expression ∈ String, contextNode ∈ browser.Node, resolver ∈ browser.XPathNSResolver optional, type ∈ 0..65535 optional, result ∈ browser.XPathResult optional) (result.Result(browser.XPathResult, js.Error)) throws { host expr "document.evaluate(${expression}, ${contextNode}, ${resolver}, ${type}, ${result})" }
+    pub fn evaluate_null(expression ∈ String, contextNode ∈ browser.Node, type ∈ 0..65535 optional, result ∈ browser.XPathResult optional) (result.Result(browser.XPathResult, js.Error)) throws { host expr "document.evaluate(${expression}, ${contextNode}, null, ${type}, ${result})" }
+    pub fn evaluate_XPathNSResolver(expression ∈ String, contextNode ∈ browser.Node, resolver ∈ browser.XPathNSResolver, type ∈ 0..65535) (result.Result(browser.XPathResult, js.Error)) throws { host expr "document.evaluate(${expression}, ${contextNode}, ${resolver}, ${type}, null)" }
     pub fn set_onanimationstart(value ∈ fn(ev ∈ browser.AnimationEvent) () ordered) () { host stmt "document.onanimationstart = ${value}" }
     pub fn set_onanimationstart_null() () { host stmt "document.onanimationstart = null" }
     pub fn set_onanimationiteration(value ∈ fn(ev ∈ browser.AnimationEvent) () ordered) () { host stmt "document.onanimationiteration = ${value}" }
@@ -382,6 +360,5 @@ module browser/document {
     pub fn set_ontouchmove_null() () { host stmt "document.ontouchmove = null" }
     pub fn set_ontouchcancel(value ∈ fn(ev ∈ browser.TouchEvent) () ordered) () { host stmt "document.ontouchcancel = ${value}" }
     pub fn set_ontouchcancel_null() () { host stmt "document.ontouchcancel = null" }
-    pub fn ariaNotify(announcement ∈ String) () { host stmt "document.ariaNotify(${announcement})" }
-    pub fn ariaNotify2(announcement ∈ String, options ∈ browser.AriaNotificationOptions) () { host stmt "document.ariaNotify(${announcement}, ${options})" }
+    pub fn ariaNotify(announcement ∈ String, options ∈ browser.AriaNotificationOptions optional) () { host stmt "document.ariaNotify(${announcement}, ${options})" }
 }

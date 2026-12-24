@@ -3,8 +3,7 @@
 // frame only of elements deeper than the last, so it comes to an end.
 module browser/ResizeObserver {
     pub fn new(callback ∈ browser.ResizeObserverCallback) (browser.ResizeObserver) { host expr "new ResizeObserver(${callback})" }
-    pub fn observe(self ∈ browser.ResizeObserver, target ∈ browser.Element) () { host stmt "${self}.observe(${target})" }
-    pub fn observe2(self ∈ browser.ResizeObserver, target ∈ browser.Element, options ∈ browser.ResizeObserverOptions) () { host stmt "${self}.observe(${target}, ${options})" }
+    pub fn observe(self ∈ browser.ResizeObserver, target ∈ browser.Element, options ∈ browser.ResizeObserverOptions optional) () { host stmt "${self}.observe(${target}, ${options})" }
     pub fn unobserve(self ∈ browser.ResizeObserver, target ∈ browser.Element) () { host stmt "${self}.unobserve(${target})" }
     pub fn disconnect(self ∈ browser.ResizeObserver) () { host stmt "${self}.disconnect()" }
 }

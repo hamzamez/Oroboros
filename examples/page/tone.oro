@@ -54,7 +54,7 @@ fn wav(s ∈ Array(js.number)) (Array(0..255)) where len(s) <= 2^20 {
 fn offer(s ∈ Array(js.number)) () where len(s) <= 2^20 {
     kind = BlobPropertyBag.new()
     BlobPropertyBag.set_type(kind, "audio/wav")
-    file = URL.createObjectURL(Blob.new2(array { wav(s) }, kind))
+    file = URL.createObjectURL(Blob.new(array { wav(s) }, kind))
     case document.getElementById("play") {
         'none -> ()
         'some(e) -> case `browser.as`(browser.HTMLMediaElement)(e) { 'none -> (); 'some(p) -> HTMLMediaElement.set_src(p, file) }

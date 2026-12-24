@@ -50,7 +50,7 @@ export fn main() {
             'some(end) -> {
                 how = IntersectionObserverInit.new()
                 IntersectionObserverInit.set_rootMargin(how, "100px")
-                watch = IntersectionObserver.new2(fn(entries, me) {
+                watch = IntersectionObserver.new(fn(entries, me) {
                     if seen(entries) {
                         more(list, n)
                         // told only of a change, so it is asked again while it still shows

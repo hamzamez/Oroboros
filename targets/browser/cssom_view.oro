@@ -40,8 +40,7 @@ module browser/MediaQueryList {
 }
 
 module browser/MediaQueryListEvent {
-    pub fn new(type ∈ String) (browser.MediaQueryListEvent) { host expr "new MediaQueryListEvent(${type})" }
-    pub fn new2(type ∈ String, eventInitDict ∈ browser.MediaQueryListEventInit) (browser.MediaQueryListEvent) { host expr "new MediaQueryListEvent(${type}, ${eventInitDict})" }
+    pub fn new(type ∈ String, eventInitDict ∈ browser.MediaQueryListEventInit optional) (browser.MediaQueryListEvent) { host expr "new MediaQueryListEvent(${type}, ${eventInitDict})" }
     pub fn media(self ∈ browser.MediaQueryListEvent) (String) { host expr "${self}.media" }
     pub fn matches(self ∈ browser.MediaQueryListEvent) (Bool) { host expr "${self}.matches" }
 }

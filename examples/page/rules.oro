@@ -59,7 +59,7 @@ export fn main() {
                 'none -> ()
                 'some(box) -> EventTarget.addEventListener(box, "change", fn(_) {
                     n = CSSRuleList.length(CSSStyleSheet.cssRules(sheet))
-                    case CSSStyleSheet.insertRule2(sheet, HTMLInputElement.value(box), n) {
+                    case CSSStyleSheet.insertRule(sheet, HTMLInputElement.value(box), n) {
                         result.'ok(_) -> { HTMLInputElement.set_value(box, ""); at("why", fn(w) { Node.set_textContent(w, "") }) }
                         result.'err(x) -> at("why", fn(w) { Node.set_textContent(w, Error.message(x)) })
                     }

@@ -39,7 +39,7 @@ export fn main() {
             'some(box) -> EventTarget.addEventListener(box, "input", fn(_) {
                 next(turn)
                 mine = turn
-                octets = TextEncoder.encode1(TextEncoder.new(), HTMLTextAreaElement.value(box))
+                octets = TextEncoder.encode(TextEncoder.new(), HTMLTextAreaElement.value(box))
                 case Crypto.subtle(window.crypto()) {
                     'none -> say("no hash over plain http")
                     'some(subtle) -> Promise.then2(browser.ArrayBuffer)(SubtleCrypto.digest_String(subtle, "SHA-256", octets), fn(b) {

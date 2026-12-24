@@ -12,8 +12,7 @@ module browser/MediaImage {
 }
 
 module browser/MediaMetadata {
-    pub fn new() (browser.MediaMetadata) { host expr "new MediaMetadata()" }
-    pub fn new1(init ∈ browser.MediaMetadataInit) (browser.MediaMetadata) { host expr "new MediaMetadata(${init})" }
+    pub fn new(init ∈ browser.MediaMetadataInit optional) (browser.MediaMetadata) { host expr "new MediaMetadata(${init})" }
     pub fn title(self ∈ browser.MediaMetadata) (String) { host expr "${self}.title" }
     pub fn set_title(self ∈ browser.MediaMetadata, value ∈ String) () { host stmt "${self}.title = ${value}" }
     pub fn artist(self ∈ browser.MediaMetadata) (String) { host expr "${self}.artist" }

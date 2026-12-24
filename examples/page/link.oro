@@ -63,7 +63,7 @@ fn show(u ∈ browser.URL) () {
 }
 
 fn read(address ∈ String) () {
-    case URL.new2(address, Node.baseURI(window.document())) {
+    case URL.new(address, Node.baseURI(window.document())) {
         result.'ok(u) -> show(u)
         result.'err(e) -> { ignore(e); say("where", "no address"); say("says", ""); say("clean", "") }
     }

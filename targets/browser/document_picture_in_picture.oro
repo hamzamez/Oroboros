@@ -1,6 +1,5 @@
 module browser/DocumentPictureInPicture {
-    pub fn requestWindow(self ∈ browser.DocumentPictureInPicture) (browser.Promise(browser.Window)) { host expr "${self}.requestWindow()" }
-    pub fn requestWindow1(self ∈ browser.DocumentPictureInPicture, options ∈ browser.DocumentPictureInPictureOptions) (browser.Promise(browser.Window)) { host expr "${self}.requestWindow(${options})" }
+    pub fn requestWindow(self ∈ browser.DocumentPictureInPicture, options ∈ browser.DocumentPictureInPictureOptions optional) (browser.Promise(browser.Window)) { host expr "${self}.requestWindow(${options})" }
     pub fn window(self ∈ browser.DocumentPictureInPicture) (browser.Window) { host expr "${self}.window" }
     pub fn set_onenter(self ∈ browser.DocumentPictureInPicture, value ∈ fn(ev ∈ browser.DocumentPictureInPictureEvent) () ordered) () { host stmt "${self}.onenter = ${value}" }
     pub fn set_onenter_null(self ∈ browser.DocumentPictureInPicture) () { host stmt "${self}.onenter = null" }

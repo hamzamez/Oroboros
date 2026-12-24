@@ -135,3 +135,48 @@ func TestWhatNeedsASecureContextSaysSo(t *testing.T) {
 		}
 	}
 }
+
+// WHAT MAY BE LEFT OUT IS ONE DECLARATION (ADR 0280): a member's calls by count are one, its last arguments `optional`; what a sentence says of one count alone, and what takes a list, are declarations of their own.
+func TestAnArgumentLeftOutIsOptional(t *testing.T) {
+	d := &IDL{}
+	err := d.Read("x", "[Exposed=Window] interface N { undefined open(optional DOMString url, optional unsigned long at); undefined say(DOMString a, optional DOMString b); undefined all(DOMString a, optional DOMString b, any... c); }; [Exposed=Window] interface S { constructor(optional DOMString of); };")
+	if err != nil {
+		t.Fatal(err)
+	}
+	written := func(apart ...string) string {
+		d.Apart = map[string]bool{}
+		for _, a := range apart {
+			d.Apart[a] = true
+		}
+		out := ""
+		for _, n := range []string{"N", "S"} {
+			self := "self"
+			if n == "S" {
+				self = ""
+			}
+			for _, g := range groups(d.Members(n)) {
+				for _, c := range d.Calls(n, "${self}", g, func(string) bool { return true }) {
+					out += strings.SplitN(declaration(c, n, self), " { host", 2)[0] + "\n"
+				}
+			}
+		}
+		return out
+	}
+	has := func(got string, want ...string) {
+		t.Helper()
+		for _, w := range want {
+			if !strings.Contains(got, "pub fn "+w+"\n") {
+				t.Errorf("no %s in\n%s", w, got)
+			}
+		}
+	}
+	const whole = "open(self ∈ browser.N, url ∈ String optional, at ∈ 0..2^32-1 optional) ()"
+	has(written(), whole, "say(self ∈ browser.N, a ∈ String, b ∈ String optional) ()", "new(of ∈ String optional) (browser.S)")
+	has(written("N.open2"), "open(self ∈ browser.N, url ∈ String optional) ()", "open2(self ∈ browser.N, url ∈ String, at ∈ 0..2^32-1) ()")
+	PlantArgumentsNumbered = true
+	got := written()
+	PlantArgumentsNumbered = false
+	if strings.Contains(got, whole) {
+		t.Error("planted, a declaration for each count, and one of all")
+	}
+}

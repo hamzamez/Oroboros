@@ -32,7 +32,7 @@ fn frame(c ∈ browser.HTMLCanvasElement, g ∈ browser.CanvasRenderingContext2D
     CanvasRenderingContext2D.fillRect(g, 10 * k, 100, 60, 60)
     i = VideoFrameInit.new()
     VideoFrameInit.set_timestamp(i, 40000 * k)
-    VideoFrame.new2_HTMLCanvasElement(c, i)
+    VideoFrame.new_HTMLCanvasElement(c, i)
 }
 
 fn write(e ∈ browser.VideoEncoder, c ∈ browser.HTMLCanvasElement, g ∈ browser.CanvasRenderingContext2D) () {

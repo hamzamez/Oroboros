@@ -355,8 +355,7 @@ module browser/SVGElement {
     pub fn set_autofocus(self ∈ browser.SVGElement, value ∈ Bool) () { host stmt "${self}.autofocus = ${value}" }
     pub fn tabIndex(self ∈ browser.SVGElement) (-2^31..2^31-1) { host expr "${self}.tabIndex" }
     pub fn set_tabIndex(self ∈ browser.SVGElement, value ∈ -2^31..2^31-1) () { host stmt "${self}.tabIndex = ${value}" }
-    pub fn focus(self ∈ browser.SVGElement) () { host stmt "${self}.focus()" }
-    pub fn focus1(self ∈ browser.SVGElement, options ∈ browser.FocusOptions) () { host stmt "${self}.focus(${options})" }
+    pub fn focus(self ∈ browser.SVGElement, options ∈ browser.FocusOptions optional) () { host stmt "${self}.focus(${options})" }
     pub fn blur(self ∈ browser.SVGElement) () { host stmt "${self}.blur()" }
     pub fn attributeStyleMap(self ∈ browser.SVGElement) (browser.StylePropertyMap) { host expr "${self}.attributeStyleMap" }
     pub fn style(self ∈ browser.SVGElement) (browser.CSSStyleProperties) { host expr "${self}.style" }
@@ -380,10 +379,8 @@ module browser/SVGGeometryElement {
     use result
 
     pub fn pathLength(self ∈ browser.SVGGeometryElement) (browser.SVGAnimatedNumber) { host expr "${self}.pathLength" }
-    pub fn isPointInFill(self ∈ browser.SVGGeometryElement) (Bool) { host expr "${self}.isPointInFill()" }
-    pub fn isPointInFill1(self ∈ browser.SVGGeometryElement, point ∈ browser.DOMPointInit) (Bool) { host expr "${self}.isPointInFill(${point})" }
-    pub fn isPointInStroke(self ∈ browser.SVGGeometryElement) (Bool) { host expr "${self}.isPointInStroke()" }
-    pub fn isPointInStroke1(self ∈ browser.SVGGeometryElement, point ∈ browser.DOMPointInit) (Bool) { host expr "${self}.isPointInStroke(${point})" }
+    pub fn isPointInFill(self ∈ browser.SVGGeometryElement, point ∈ browser.DOMPointInit optional) (Bool) { host expr "${self}.isPointInFill(${point})" }
+    pub fn isPointInStroke(self ∈ browser.SVGGeometryElement, point ∈ browser.DOMPointInit optional) (Bool) { host expr "${self}.isPointInStroke(${point})" }
     pub fn getTotalLength(self ∈ browser.SVGGeometryElement) (F64) { host expr "${self}.getTotalLength()" }
     pub fn getPointAtLength(self ∈ browser.SVGGeometryElement, distance ∈ F64) (result.Result(browser.DOMPoint, js.Error)) throws { host expr "${self}.getPointAtLength(${distance})" }
 }
@@ -401,8 +398,7 @@ module browser/SVGGradientElement {
 
 module browser/SVGGraphicsElement {
     pub fn transform(self ∈ browser.SVGGraphicsElement) (browser.SVGAnimatedTransformList) { host expr "${self}.transform" }
-    pub fn getBBox(self ∈ browser.SVGGraphicsElement) (browser.DOMRect) { host expr "${self}.getBBox()" }
-    pub fn getBBox1(self ∈ browser.SVGGraphicsElement, options ∈ browser.SVGBoundingBoxOptions) (browser.DOMRect) { host expr "${self}.getBBox(${options})" }
+    pub fn getBBox(self ∈ browser.SVGGraphicsElement, options ∈ browser.SVGBoundingBoxOptions optional) (browser.DOMRect) { host expr "${self}.getBBox(${options})" }
     pub fn getCTM(self ∈ browser.SVGGraphicsElement) (Option(browser.DOMMatrix)) { host expr "${self}.getCTM()" }
     pub fn getScreenCTM(self ∈ browser.SVGGraphicsElement) (Option(browser.DOMMatrix)) { host expr "${self}.getScreenCTM()" }
     pub fn requiredExtensions(self ∈ browser.SVGGraphicsElement) (browser.SVGStringList) { host expr "${self}.requiredExtensions" }
@@ -606,8 +602,7 @@ module browser/SVGSVGElement {
     pub fn createSVGMatrix(self ∈ browser.SVGSVGElement) (browser.DOMMatrix) { host expr "${self}.createSVGMatrix()" }
     pub fn createSVGRect(self ∈ browser.SVGSVGElement) (browser.DOMRect) { host expr "${self}.createSVGRect()" }
     pub fn createSVGTransform(self ∈ browser.SVGSVGElement) (browser.SVGTransform) { host expr "${self}.createSVGTransform()" }
-    pub fn createSVGTransformFromMatrix(self ∈ browser.SVGSVGElement) (browser.SVGTransform) { host expr "${self}.createSVGTransformFromMatrix()" }
-    pub fn createSVGTransformFromMatrix1(self ∈ browser.SVGSVGElement, matrix ∈ browser.DOMMatrix2DInit) (browser.SVGTransform) { host expr "${self}.createSVGTransformFromMatrix(${matrix})" }
+    pub fn createSVGTransformFromMatrix(self ∈ browser.SVGSVGElement, matrix ∈ browser.DOMMatrix2DInit optional) (browser.SVGTransform) { host expr "${self}.createSVGTransformFromMatrix(${matrix})" }
     pub fn getElementById(self ∈ browser.SVGSVGElement, elementId ∈ String) (Option(browser.Element)) { host expr "${self}.getElementById(${elementId})" }
     pub fn suspendRedraw(self ∈ browser.SVGSVGElement, maxWaitMilliseconds ∈ 0..2^32-1) (0..2^32-1) { host expr "${self}.suspendRedraw(${maxWaitMilliseconds})" }
     pub fn unsuspendRedraw(self ∈ browser.SVGSVGElement, suspendHandleID ∈ 0..2^32-1) () { host stmt "${self}.unsuspendRedraw(${suspendHandleID})" }
@@ -714,8 +709,7 @@ module browser/SVGTextContentElement {
     pub fn getEndPositionOfChar(self ∈ browser.SVGTextContentElement, charnum ∈ 0..2^32-1) (browser.DOMPoint) { host expr "${self}.getEndPositionOfChar(${charnum})" }
     pub fn getExtentOfChar(self ∈ browser.SVGTextContentElement, charnum ∈ 0..2^32-1) (browser.DOMRect) { host expr "${self}.getExtentOfChar(${charnum})" }
     pub fn getRotationOfChar(self ∈ browser.SVGTextContentElement, charnum ∈ 0..2^32-1) (F64) { host expr "${self}.getRotationOfChar(${charnum})" }
-    pub fn getCharNumAtPosition(self ∈ browser.SVGTextContentElement) (-2^31..2^31-1) { host expr "${self}.getCharNumAtPosition()" }
-    pub fn getCharNumAtPosition1(self ∈ browser.SVGTextContentElement, point ∈ browser.DOMPointInit) (-2^31..2^31-1) { host expr "${self}.getCharNumAtPosition(${point})" }
+    pub fn getCharNumAtPosition(self ∈ browser.SVGTextContentElement, point ∈ browser.DOMPointInit optional) (-2^31..2^31-1) { host expr "${self}.getCharNumAtPosition(${point})" }
     pub fn selectSubString(self ∈ browser.SVGTextContentElement, charnum ∈ 0..2^32-1, nchars ∈ 0..2^32-1) () { host stmt "${self}.selectSubString(${charnum}, ${nchars})" }
 }
 
@@ -755,8 +749,7 @@ module browser/SVGTransform {
     pub fn type(self ∈ browser.SVGTransform) (0..65535) { host expr "${self}.type" }
     pub fn matrix(self ∈ browser.SVGTransform) (browser.DOMMatrix) { host expr "${self}.matrix" }
     pub fn angle(self ∈ browser.SVGTransform) (F64) { host expr "${self}.angle" }
-    pub fn setMatrix(self ∈ browser.SVGTransform) () { host stmt "${self}.setMatrix()" }
-    pub fn setMatrix1(self ∈ browser.SVGTransform, matrix ∈ browser.DOMMatrix2DInit) () { host stmt "${self}.setMatrix(${matrix})" }
+    pub fn setMatrix(self ∈ browser.SVGTransform, matrix ∈ browser.DOMMatrix2DInit optional) () { host stmt "${self}.setMatrix(${matrix})" }
     pub fn setTranslate(self ∈ browser.SVGTransform, tx ∈ F64, ty ∈ F64) () { host stmt "${self}.setTranslate(${tx}, ${ty})" }
     pub fn setScale(self ∈ browser.SVGTransform, sx ∈ F64, sy ∈ F64) () { host stmt "${self}.setScale(${sx}, ${sy})" }
     pub fn setRotate(self ∈ browser.SVGTransform, angle ∈ F64, cx ∈ F64, cy ∈ F64) () { host stmt "${self}.setRotate(${angle}, ${cx}, ${cy})" }
@@ -774,8 +767,7 @@ module browser/SVGTransformList {
     pub fn replaceItem(self ∈ browser.SVGTransformList, newItem ∈ browser.SVGTransform, index ∈ 0..2^32-1) (browser.SVGTransform) { host expr "${self}.replaceItem(${newItem}, ${index})" }
     pub fn removeItem(self ∈ browser.SVGTransformList, index ∈ 0..2^32-1) (browser.SVGTransform) { host expr "${self}.removeItem(${index})" }
     pub fn appendItem(self ∈ browser.SVGTransformList, newItem ∈ browser.SVGTransform) (browser.SVGTransform) { host expr "${self}.appendItem(${newItem})" }
-    pub fn createSVGTransformFromMatrix(self ∈ browser.SVGTransformList) (browser.SVGTransform) { host expr "${self}.createSVGTransformFromMatrix()" }
-    pub fn createSVGTransformFromMatrix1(self ∈ browser.SVGTransformList, matrix ∈ browser.DOMMatrix2DInit) (browser.SVGTransform) { host expr "${self}.createSVGTransformFromMatrix(${matrix})" }
+    pub fn createSVGTransformFromMatrix(self ∈ browser.SVGTransformList, matrix ∈ browser.DOMMatrix2DInit optional) (browser.SVGTransform) { host expr "${self}.createSVGTransformFromMatrix(${matrix})" }
     pub fn consolidate(self ∈ browser.SVGTransformList) (Option(browser.SVGTransform)) { host expr "${self}.consolidate()" }
 }
 

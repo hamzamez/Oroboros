@@ -52,8 +52,6 @@ module browser/RTCEncodedVideoFrameMetadata {
 }
 
 module browser/RTCRtpScriptTransform {
-    pub fn new(workerOrWorkerAndParameters ∈ browser.Worker) (browser.RTCRtpScriptTransform) { host expr "new RTCRtpScriptTransform(${workerOrWorkerAndParameters})" }
-    pub fn new2(workerOrWorkerAndParameters ∈ browser.Worker, options ∈ browser.Value) (browser.RTCRtpScriptTransform) { host expr "new RTCRtpScriptTransform(${workerOrWorkerAndParameters}, ${options})" }
-    pub fn new3(workerOrWorkerAndParameters ∈ browser.Worker, options ∈ browser.Value, transfer ∈ Array(browser.Value)) (browser.RTCRtpScriptTransform) ensure transfer' == transfer && transfer' ↦ _ { host expr "new RTCRtpScriptTransform(${workerOrWorkerAndParameters}, ${options}, ${transfer})" }
+    pub fn new(workerOrWorkerAndParameters ∈ browser.Worker, options ∈ browser.Value optional, transfer ∈ Array(browser.Value) optional) (browser.RTCRtpScriptTransform) ensure transfer' == transfer && transfer' ↦ _ { host expr "new RTCRtpScriptTransform(${workerOrWorkerAndParameters}, ${options}, ${transfer})" }
 }
 

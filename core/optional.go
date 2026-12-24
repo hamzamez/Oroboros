@@ -30,8 +30,8 @@ func (p *parser) fewer(d *HostDecl, names, statics []string, result string, leas
 		return p.errorf("%s is of any set given it, and its parameters are given all: none is `optional` (ADR 0280)", d.Name)
 	case d.Body.Kind == "" || d.Body.Call != nil:
 		return p.errorf("%s is no template of the host's, and what a call leaves out is left out of its text (ADR 0280)", d.Name)
-	case len(d.InPlace) > 0 || len(d.Outs) > 0 || d.Body.Segment != nil:
-		return p.errorf("%s lends or writes what it is given, and has a parameter a call may leave out: declare the two apart (ADR 0280)", d.Name)
+	case len(d.Outs) > 0 || d.Body.Segment != nil:
+		return p.errorf("%s answers into cells of its own, or has a call over a segment, and has a parameter a call may leave out: declare the two apart (ADR 0280)", d.Name)
 	}
 	for k := least; k < len(names); k++ {
 		text := p.written

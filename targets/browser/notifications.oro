@@ -7,11 +7,9 @@ module browser/GetNotificationOptions {
 }
 
 module browser/Notification {
-    pub fn new(title ∈ String) (browser.Notification) { host expr "new Notification(${title})" }
-    pub fn new2(title ∈ String, options ∈ browser.NotificationOptions) (browser.Notification) { host expr "new Notification(${title}, ${options})" }
+    pub fn new(title ∈ String, options ∈ browser.NotificationOptions optional) (browser.Notification) { host expr "new Notification(${title}, ${options})" }
     pub fn permission() (browser.NotificationPermission) { host expr "Notification.permission" }
-    pub fn requestPermission() (browser.Promise(browser.NotificationPermission)) { host expr "Notification.requestPermission()" }
-    pub fn requestPermission1(deprecatedCallback ∈ browser.NotificationPermissionCallback) (browser.Promise(browser.NotificationPermission)) { host expr "Notification.requestPermission(${deprecatedCallback})" }
+    pub fn requestPermission(deprecatedCallback ∈ browser.NotificationPermissionCallback optional) (browser.Promise(browser.NotificationPermission)) { host expr "Notification.requestPermission(${deprecatedCallback})" }
     pub fn maxActions() (0..2^32-1) { host expr "Notification.maxActions" }
     pub fn set_onclick(self ∈ browser.Notification, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onclick = ${value}" }
     pub fn set_onclick_null(self ∈ browser.Notification) () { host stmt "${self}.onclick = null" }

@@ -3,16 +3,10 @@
 // - A text being composed, as Japanese is, gives keys that are not the program's: isComposing.
 // - The init… functions are an old way to make an event, and `new2` is the way.
 module browser/CompositionEvent {
-    pub fn new(type ∈ String) (browser.CompositionEvent) { host expr "new CompositionEvent(${type})" }
-    pub fn new2(type ∈ String, eventInitDict ∈ browser.CompositionEventInit) (browser.CompositionEvent) { host expr "new CompositionEvent(${type}, ${eventInitDict})" }
+    pub fn new(type ∈ String, eventInitDict ∈ browser.CompositionEventInit optional) (browser.CompositionEvent) { host expr "new CompositionEvent(${type}, ${eventInitDict})" }
     pub fn data(self ∈ browser.CompositionEvent) (String) { host expr "${self}.data" }
-    pub fn initCompositionEvent(self ∈ browser.CompositionEvent, typeArg ∈ String) () { host stmt "${self}.initCompositionEvent(${typeArg})" }
-    pub fn initCompositionEvent2(self ∈ browser.CompositionEvent, typeArg ∈ String, bubblesArg ∈ Bool) () { host stmt "${self}.initCompositionEvent(${typeArg}, ${bubblesArg})" }
-    pub fn initCompositionEvent3(self ∈ browser.CompositionEvent, typeArg ∈ String, bubblesArg ∈ Bool, cancelableArg ∈ Bool) () { host stmt "${self}.initCompositionEvent(${typeArg}, ${bubblesArg}, ${cancelableArg})" }
-    pub fn initCompositionEvent4(self ∈ browser.CompositionEvent, typeArg ∈ String, bubblesArg ∈ Bool, cancelableArg ∈ Bool, viewArg ∈ browser.Window) () { host stmt "${self}.initCompositionEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, ${viewArg})" }
-    pub fn initCompositionEvent4_Bool(self ∈ browser.CompositionEvent, typeArg ∈ String, bubblesArg ∈ Bool, cancelableArg ∈ Bool) () { host stmt "${self}.initCompositionEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, null)" }
-    pub fn initCompositionEvent5(self ∈ browser.CompositionEvent, typeArg ∈ String, bubblesArg ∈ Bool, cancelableArg ∈ Bool, viewArg ∈ browser.Window, dataArg ∈ String) () { host stmt "${self}.initCompositionEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, ${viewArg}, ${dataArg})" }
-    pub fn initCompositionEvent5_Bool(self ∈ browser.CompositionEvent, typeArg ∈ String, bubblesArg ∈ Bool, cancelableArg ∈ Bool, dataArg ∈ String) () { host stmt "${self}.initCompositionEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, null, ${dataArg})" }
+    pub fn initCompositionEvent(self ∈ browser.CompositionEvent, typeArg ∈ String, bubblesArg ∈ Bool optional, cancelableArg ∈ Bool optional, viewArg ∈ browser.Window optional, dataArg ∈ String optional) () { host stmt "${self}.initCompositionEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, ${viewArg}, ${dataArg})" }
+    pub fn initCompositionEvent_Bool(self ∈ browser.CompositionEvent, typeArg ∈ String, bubblesArg ∈ Bool, cancelableArg ∈ Bool, dataArg ∈ String optional) () { host stmt "${self}.initCompositionEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, null, ${dataArg})" }
 }
 
 module browser/CompositionEventInit {
@@ -54,8 +48,7 @@ module browser/EventModifierInit {
 }
 
 module browser/FocusEvent {
-    pub fn new(type ∈ String) (browser.FocusEvent) { host expr "new FocusEvent(${type})" }
-    pub fn new2(type ∈ String, eventInitDict ∈ browser.FocusEventInit) (browser.FocusEvent) { host expr "new FocusEvent(${type}, ${eventInitDict})" }
+    pub fn new(type ∈ String, eventInitDict ∈ browser.FocusEventInit optional) (browser.FocusEvent) { host expr "new FocusEvent(${type}, ${eventInitDict})" }
     pub fn relatedTarget(self ∈ browser.FocusEvent) (Option(browser.EventTarget)) { host expr "${self}.relatedTarget" }
 }
 
@@ -69,8 +62,7 @@ module browser/FocusEventInit {
 module browser/InputEvent {
     pub fn dataTransfer(self ∈ browser.InputEvent) (Option(browser.DataTransfer)) { host expr "${self}.dataTransfer" }
     pub fn getTargetRanges(self ∈ browser.InputEvent) (r ∈ Array(browser.StaticRange)) ensure r ↦ _ { host expr "${self}.getTargetRanges()" }
-    pub fn new(type ∈ String) (browser.InputEvent) { host expr "new InputEvent(${type})" }
-    pub fn new2(type ∈ String, eventInitDict ∈ browser.InputEventInit) (browser.InputEvent) { host expr "new InputEvent(${type}, ${eventInitDict})" }
+    pub fn new(type ∈ String, eventInitDict ∈ browser.InputEventInit optional) (browser.InputEvent) { host expr "new InputEvent(${type}, ${eventInitDict})" }
     pub fn data(self ∈ browser.InputEvent) (Option(String)) { host expr "${self}.data" }
     pub fn isComposing(self ∈ browser.InputEvent) (Bool) { host expr "${self}.isComposing" }
     pub fn inputType(self ∈ browser.InputEvent) (String) { host expr "${self}.inputType" }
@@ -93,8 +85,7 @@ module browser/InputEventInit {
 }
 
 module browser/KeyboardEvent {
-    pub fn new(type ∈ String) (browser.KeyboardEvent) { host expr "new KeyboardEvent(${type})" }
-    pub fn new2(type ∈ String, eventInitDict ∈ browser.KeyboardEventInit) (browser.KeyboardEvent) { host expr "new KeyboardEvent(${type}, ${eventInitDict})" }
+    pub fn new(type ∈ String, eventInitDict ∈ browser.KeyboardEventInit optional) (browser.KeyboardEvent) { host expr "new KeyboardEvent(${type}, ${eventInitDict})" }
     pub fn DOM_KEY_LOCATION_STANDARD() (0x00..0x00) pure { host expr "KeyboardEvent.DOM_KEY_LOCATION_STANDARD" }
     pub fn DOM_KEY_LOCATION_LEFT() (0x01..0x01) pure { host expr "KeyboardEvent.DOM_KEY_LOCATION_LEFT" }
     pub fn DOM_KEY_LOCATION_RIGHT() (0x02..0x02) pure { host expr "KeyboardEvent.DOM_KEY_LOCATION_RIGHT" }
@@ -109,23 +100,8 @@ module browser/KeyboardEvent {
     pub fn repeat(self ∈ browser.KeyboardEvent) (Bool) { host expr "${self}.repeat" }
     pub fn isComposing(self ∈ browser.KeyboardEvent) (Bool) { host expr "${self}.isComposing" }
     pub fn getModifierState(self ∈ browser.KeyboardEvent, keyArg ∈ String) (Bool) { host expr "${self}.getModifierState(${keyArg})" }
-    pub fn initKeyboardEvent(self ∈ browser.KeyboardEvent, typeArg ∈ String) () { host stmt "${self}.initKeyboardEvent(${typeArg})" }
-    pub fn initKeyboardEvent2(self ∈ browser.KeyboardEvent, typeArg ∈ String, bubblesArg ∈ Bool) () { host stmt "${self}.initKeyboardEvent(${typeArg}, ${bubblesArg})" }
-    pub fn initKeyboardEvent3(self ∈ browser.KeyboardEvent, typeArg ∈ String, bubblesArg ∈ Bool, cancelableArg ∈ Bool) () { host stmt "${self}.initKeyboardEvent(${typeArg}, ${bubblesArg}, ${cancelableArg})" }
-    pub fn initKeyboardEvent4(self ∈ browser.KeyboardEvent, typeArg ∈ String, bubblesArg ∈ Bool, cancelableArg ∈ Bool, viewArg ∈ browser.Window) () { host stmt "${self}.initKeyboardEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, ${viewArg})" }
-    pub fn initKeyboardEvent4_Bool(self ∈ browser.KeyboardEvent, typeArg ∈ String, bubblesArg ∈ Bool, cancelableArg ∈ Bool) () { host stmt "${self}.initKeyboardEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, null)" }
-    pub fn initKeyboardEvent5(self ∈ browser.KeyboardEvent, typeArg ∈ String, bubblesArg ∈ Bool, cancelableArg ∈ Bool, viewArg ∈ browser.Window, keyArg ∈ String) () { host stmt "${self}.initKeyboardEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, ${viewArg}, ${keyArg})" }
-    pub fn initKeyboardEvent5_Bool(self ∈ browser.KeyboardEvent, typeArg ∈ String, bubblesArg ∈ Bool, cancelableArg ∈ Bool, keyArg ∈ String) () { host stmt "${self}.initKeyboardEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, null, ${keyArg})" }
-    pub fn initKeyboardEvent6(self ∈ browser.KeyboardEvent, typeArg ∈ String, bubblesArg ∈ Bool, cancelableArg ∈ Bool, viewArg ∈ browser.Window, keyArg ∈ String, locationArg ∈ 0..2^32-1) () { host stmt "${self}.initKeyboardEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, ${viewArg}, ${keyArg}, ${locationArg})" }
-    pub fn initKeyboardEvent6_Bool(self ∈ browser.KeyboardEvent, typeArg ∈ String, bubblesArg ∈ Bool, cancelableArg ∈ Bool, keyArg ∈ String, locationArg ∈ 0..2^32-1) () { host stmt "${self}.initKeyboardEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, null, ${keyArg}, ${locationArg})" }
-    pub fn initKeyboardEvent7(self ∈ browser.KeyboardEvent, typeArg ∈ String, bubblesArg ∈ Bool, cancelableArg ∈ Bool, viewArg ∈ browser.Window, keyArg ∈ String, locationArg ∈ 0..2^32-1, ctrlKey ∈ Bool) () { host stmt "${self}.initKeyboardEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, ${viewArg}, ${keyArg}, ${locationArg}, ${ctrlKey})" }
-    pub fn initKeyboardEvent7_Bool(self ∈ browser.KeyboardEvent, typeArg ∈ String, bubblesArg ∈ Bool, cancelableArg ∈ Bool, keyArg ∈ String, locationArg ∈ 0..2^32-1, ctrlKey ∈ Bool) () { host stmt "${self}.initKeyboardEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, null, ${keyArg}, ${locationArg}, ${ctrlKey})" }
-    pub fn initKeyboardEvent8(self ∈ browser.KeyboardEvent, typeArg ∈ String, bubblesArg ∈ Bool, cancelableArg ∈ Bool, viewArg ∈ browser.Window, keyArg ∈ String, locationArg ∈ 0..2^32-1, ctrlKey ∈ Bool, altKey ∈ Bool) () { host stmt "${self}.initKeyboardEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, ${viewArg}, ${keyArg}, ${locationArg}, ${ctrlKey}, ${altKey})" }
-    pub fn initKeyboardEvent8_Bool(self ∈ browser.KeyboardEvent, typeArg ∈ String, bubblesArg ∈ Bool, cancelableArg ∈ Bool, keyArg ∈ String, locationArg ∈ 0..2^32-1, ctrlKey ∈ Bool, altKey ∈ Bool) () { host stmt "${self}.initKeyboardEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, null, ${keyArg}, ${locationArg}, ${ctrlKey}, ${altKey})" }
-    pub fn initKeyboardEvent9(self ∈ browser.KeyboardEvent, typeArg ∈ String, bubblesArg ∈ Bool, cancelableArg ∈ Bool, viewArg ∈ browser.Window, keyArg ∈ String, locationArg ∈ 0..2^32-1, ctrlKey ∈ Bool, altKey ∈ Bool, shiftKey ∈ Bool) () { host stmt "${self}.initKeyboardEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, ${viewArg}, ${keyArg}, ${locationArg}, ${ctrlKey}, ${altKey}, ${shiftKey})" }
-    pub fn initKeyboardEvent9_Bool(self ∈ browser.KeyboardEvent, typeArg ∈ String, bubblesArg ∈ Bool, cancelableArg ∈ Bool, keyArg ∈ String, locationArg ∈ 0..2^32-1, ctrlKey ∈ Bool, altKey ∈ Bool, shiftKey ∈ Bool) () { host stmt "${self}.initKeyboardEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, null, ${keyArg}, ${locationArg}, ${ctrlKey}, ${altKey}, ${shiftKey})" }
-    pub fn initKeyboardEvent10(self ∈ browser.KeyboardEvent, typeArg ∈ String, bubblesArg ∈ Bool, cancelableArg ∈ Bool, viewArg ∈ browser.Window, keyArg ∈ String, locationArg ∈ 0..2^32-1, ctrlKey ∈ Bool, altKey ∈ Bool, shiftKey ∈ Bool, metaKey ∈ Bool) () { host stmt "${self}.initKeyboardEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, ${viewArg}, ${keyArg}, ${locationArg}, ${ctrlKey}, ${altKey}, ${shiftKey}, ${metaKey})" }
-    pub fn initKeyboardEvent10_Bool(self ∈ browser.KeyboardEvent, typeArg ∈ String, bubblesArg ∈ Bool, cancelableArg ∈ Bool, keyArg ∈ String, locationArg ∈ 0..2^32-1, ctrlKey ∈ Bool, altKey ∈ Bool, shiftKey ∈ Bool, metaKey ∈ Bool) () { host stmt "${self}.initKeyboardEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, null, ${keyArg}, ${locationArg}, ${ctrlKey}, ${altKey}, ${shiftKey}, ${metaKey})" }
+    pub fn initKeyboardEvent(self ∈ browser.KeyboardEvent, typeArg ∈ String, bubblesArg ∈ Bool optional, cancelableArg ∈ Bool optional, viewArg ∈ browser.Window optional, keyArg ∈ String optional, locationArg ∈ 0..2^32-1 optional, ctrlKey ∈ Bool optional, altKey ∈ Bool optional, shiftKey ∈ Bool optional, metaKey ∈ Bool optional) () { host stmt "${self}.initKeyboardEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, ${viewArg}, ${keyArg}, ${locationArg}, ${ctrlKey}, ${altKey}, ${shiftKey}, ${metaKey})" }
+    pub fn initKeyboardEvent_Bool(self ∈ browser.KeyboardEvent, typeArg ∈ String, bubblesArg ∈ Bool, cancelableArg ∈ Bool, keyArg ∈ String optional, locationArg ∈ 0..2^32-1 optional, ctrlKey ∈ Bool optional, altKey ∈ Bool optional, shiftKey ∈ Bool optional, metaKey ∈ Bool optional) () { host stmt "${self}.initKeyboardEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, null, ${keyArg}, ${locationArg}, ${ctrlKey}, ${altKey}, ${shiftKey}, ${metaKey})" }
     pub fn charCode(self ∈ browser.KeyboardEvent) (0..2^32-1) { host expr "${self}.charCode" }
     pub fn keyCode(self ∈ browser.KeyboardEvent) (0..2^32-1) { host expr "${self}.keyCode" }
 }
@@ -150,27 +126,16 @@ module browser/KeyboardEventInit {
 
 module browser/TextEvent {
     pub fn data(self ∈ browser.TextEvent) (String) { host expr "${self}.data" }
-    pub fn initTextEvent(self ∈ browser.TextEvent, type ∈ String) () { host stmt "${self}.initTextEvent(${type})" }
-    pub fn initTextEvent2(self ∈ browser.TextEvent, type ∈ String, bubbles ∈ Bool) () { host stmt "${self}.initTextEvent(${type}, ${bubbles})" }
-    pub fn initTextEvent3(self ∈ browser.TextEvent, type ∈ String, bubbles ∈ Bool, cancelable ∈ Bool) () { host stmt "${self}.initTextEvent(${type}, ${bubbles}, ${cancelable})" }
-    pub fn initTextEvent4(self ∈ browser.TextEvent, type ∈ String, bubbles ∈ Bool, cancelable ∈ Bool, view ∈ browser.Window) () { host stmt "${self}.initTextEvent(${type}, ${bubbles}, ${cancelable}, ${view})" }
-    pub fn initTextEvent4_Bool(self ∈ browser.TextEvent, type ∈ String, bubbles ∈ Bool, cancelable ∈ Bool) () { host stmt "${self}.initTextEvent(${type}, ${bubbles}, ${cancelable}, null)" }
-    pub fn initTextEvent5(self ∈ browser.TextEvent, type ∈ String, bubbles ∈ Bool, cancelable ∈ Bool, view ∈ browser.Window, data ∈ String) () { host stmt "${self}.initTextEvent(${type}, ${bubbles}, ${cancelable}, ${view}, ${data})" }
-    pub fn initTextEvent5_Bool(self ∈ browser.TextEvent, type ∈ String, bubbles ∈ Bool, cancelable ∈ Bool, data ∈ String) () { host stmt "${self}.initTextEvent(${type}, ${bubbles}, ${cancelable}, null, ${data})" }
+    pub fn initTextEvent(self ∈ browser.TextEvent, type ∈ String, bubbles ∈ Bool optional, cancelable ∈ Bool optional, view ∈ browser.Window optional, data ∈ String optional) () { host stmt "${self}.initTextEvent(${type}, ${bubbles}, ${cancelable}, ${view}, ${data})" }
+    pub fn initTextEvent_Bool(self ∈ browser.TextEvent, type ∈ String, bubbles ∈ Bool, cancelable ∈ Bool, data ∈ String optional) () { host stmt "${self}.initTextEvent(${type}, ${bubbles}, ${cancelable}, null, ${data})" }
 }
 
 module browser/UIEvent {
-    pub fn new(type ∈ String) (browser.UIEvent) { host expr "new UIEvent(${type})" }
-    pub fn new2(type ∈ String, eventInitDict ∈ browser.UIEventInit) (browser.UIEvent) { host expr "new UIEvent(${type}, ${eventInitDict})" }
+    pub fn new(type ∈ String, eventInitDict ∈ browser.UIEventInit optional) (browser.UIEvent) { host expr "new UIEvent(${type}, ${eventInitDict})" }
     pub fn view(self ∈ browser.UIEvent) (Option(browser.Window)) { host expr "${self}.view" }
     pub fn detail(self ∈ browser.UIEvent) (-2^31..2^31-1) { host expr "${self}.detail" }
-    pub fn initUIEvent(self ∈ browser.UIEvent, typeArg ∈ String) () { host stmt "${self}.initUIEvent(${typeArg})" }
-    pub fn initUIEvent2(self ∈ browser.UIEvent, typeArg ∈ String, bubblesArg ∈ Bool) () { host stmt "${self}.initUIEvent(${typeArg}, ${bubblesArg})" }
-    pub fn initUIEvent3(self ∈ browser.UIEvent, typeArg ∈ String, bubblesArg ∈ Bool, cancelableArg ∈ Bool) () { host stmt "${self}.initUIEvent(${typeArg}, ${bubblesArg}, ${cancelableArg})" }
-    pub fn initUIEvent4(self ∈ browser.UIEvent, typeArg ∈ String, bubblesArg ∈ Bool, cancelableArg ∈ Bool, viewArg ∈ browser.Window) () { host stmt "${self}.initUIEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, ${viewArg})" }
-    pub fn initUIEvent4_Bool(self ∈ browser.UIEvent, typeArg ∈ String, bubblesArg ∈ Bool, cancelableArg ∈ Bool) () { host stmt "${self}.initUIEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, null)" }
-    pub fn initUIEvent5(self ∈ browser.UIEvent, typeArg ∈ String, bubblesArg ∈ Bool, cancelableArg ∈ Bool, viewArg ∈ browser.Window, detailArg ∈ -2^31..2^31-1) () { host stmt "${self}.initUIEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, ${viewArg}, ${detailArg})" }
-    pub fn initUIEvent5_Bool(self ∈ browser.UIEvent, typeArg ∈ String, bubblesArg ∈ Bool, cancelableArg ∈ Bool, detailArg ∈ -2^31..2^31-1) () { host stmt "${self}.initUIEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, null, ${detailArg})" }
+    pub fn initUIEvent(self ∈ browser.UIEvent, typeArg ∈ String, bubblesArg ∈ Bool optional, cancelableArg ∈ Bool optional, viewArg ∈ browser.Window optional, detailArg ∈ -2^31..2^31-1 optional) () { host stmt "${self}.initUIEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, ${viewArg}, ${detailArg})" }
+    pub fn initUIEvent_Bool(self ∈ browser.UIEvent, typeArg ∈ String, bubblesArg ∈ Bool, cancelableArg ∈ Bool, detailArg ∈ -2^31..2^31-1 optional) () { host stmt "${self}.initUIEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, null, ${detailArg})" }
     pub fn which(self ∈ browser.UIEvent) (0..2^32-1) { host expr "${self}.which" }
 }
 

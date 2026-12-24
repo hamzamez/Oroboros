@@ -1,30 +1,20 @@
 // A program of a site that answers its pages' requests, without a network too. A page registers it and hears of it; what runs in it is another page's
 // program and is not here. A Cache is a list of requests with their answers, and match promises one or nothing.
 module browser/Cache {
-    pub fn match(self ∈ browser.Cache, request ∈ browser.Request) (browser.Promise(browser.Value)) { host expr "${self}.match(${request})" }
-    pub fn match_String(self ∈ browser.Cache, request ∈ String) (browser.Promise(browser.Value)) { host expr "${self}.match(${request})" }
-    pub fn match2(self ∈ browser.Cache, request ∈ browser.Request, options ∈ browser.CacheQueryOptions) (browser.Promise(browser.Value)) { host expr "${self}.match(${request}, ${options})" }
-    pub fn match2_String(self ∈ browser.Cache, request ∈ String, options ∈ browser.CacheQueryOptions) (browser.Promise(browser.Value)) { host expr "${self}.match(${request}, ${options})" }
-    pub fn matchAll(self ∈ browser.Cache) (browser.Promise(Array(browser.Response))) { host expr "${self}.matchAll()" }
-    pub fn matchAll1(self ∈ browser.Cache, request ∈ browser.Request) (browser.Promise(Array(browser.Response))) { host expr "${self}.matchAll(${request})" }
-    pub fn matchAll1_String(self ∈ browser.Cache, request ∈ String) (browser.Promise(Array(browser.Response))) { host expr "${self}.matchAll(${request})" }
-    pub fn matchAll2(self ∈ browser.Cache, request ∈ browser.Request, options ∈ browser.CacheQueryOptions) (browser.Promise(Array(browser.Response))) { host expr "${self}.matchAll(${request}, ${options})" }
-    pub fn matchAll2_String(self ∈ browser.Cache, request ∈ String, options ∈ browser.CacheQueryOptions) (browser.Promise(Array(browser.Response))) { host expr "${self}.matchAll(${request}, ${options})" }
+    pub fn match(self ∈ browser.Cache, request ∈ browser.Request, options ∈ browser.CacheQueryOptions optional) (browser.Promise(browser.Value)) { host expr "${self}.match(${request}, ${options})" }
+    pub fn match_String(self ∈ browser.Cache, request ∈ String, options ∈ browser.CacheQueryOptions optional) (browser.Promise(browser.Value)) { host expr "${self}.match(${request}, ${options})" }
+    pub fn matchAll(self ∈ browser.Cache, request ∈ browser.Request optional, options ∈ browser.CacheQueryOptions optional) (browser.Promise(Array(browser.Response))) { host expr "${self}.matchAll(${request}, ${options})" }
+    pub fn matchAll_String(self ∈ browser.Cache, request ∈ String, options ∈ browser.CacheQueryOptions optional) (browser.Promise(Array(browser.Response))) { host expr "${self}.matchAll(${request}, ${options})" }
     pub fn add(self ∈ browser.Cache, request ∈ browser.Request) (browser.Promise(browser.Value)) { host expr "${self}.add(${request})" }
     pub fn add_String(self ∈ browser.Cache, request ∈ String) (browser.Promise(browser.Value)) { host expr "${self}.add(${request})" }
     pub fn addAll(self ∈ browser.Cache, requests ∈ Array(browser.Request)) (browser.Promise(browser.Value)) ensure requests' == requests && requests' ↦ _ { host expr "${self}.addAll(${requests})" }
     pub fn addAll_Strings(self ∈ browser.Cache, requests ∈ Array(String)) (browser.Promise(browser.Value)) ensure requests' == requests && requests' ↦ _ { host expr "${self}.addAll(${requests})" }
     pub fn put(self ∈ browser.Cache, request ∈ browser.Request, response ∈ browser.Response) (browser.Promise(browser.Value)) { host expr "${self}.put(${request}, ${response})" }
     pub fn put_String(self ∈ browser.Cache, request ∈ String, response ∈ browser.Response) (browser.Promise(browser.Value)) { host expr "${self}.put(${request}, ${response})" }
-    pub fn delete(self ∈ browser.Cache, request ∈ browser.Request) (browser.Promise(Bool)) { host expr "${self}.delete(${request})" }
-    pub fn delete_String(self ∈ browser.Cache, request ∈ String) (browser.Promise(Bool)) { host expr "${self}.delete(${request})" }
-    pub fn delete2(self ∈ browser.Cache, request ∈ browser.Request, options ∈ browser.CacheQueryOptions) (browser.Promise(Bool)) { host expr "${self}.delete(${request}, ${options})" }
-    pub fn delete2_String(self ∈ browser.Cache, request ∈ String, options ∈ browser.CacheQueryOptions) (browser.Promise(Bool)) { host expr "${self}.delete(${request}, ${options})" }
-    pub fn keys(self ∈ browser.Cache) (browser.Promise(Array(browser.Request))) { host expr "${self}.keys()" }
-    pub fn keys1(self ∈ browser.Cache, request ∈ browser.Request) (browser.Promise(Array(browser.Request))) { host expr "${self}.keys(${request})" }
-    pub fn keys1_String(self ∈ browser.Cache, request ∈ String) (browser.Promise(Array(browser.Request))) { host expr "${self}.keys(${request})" }
-    pub fn keys2(self ∈ browser.Cache, request ∈ browser.Request, options ∈ browser.CacheQueryOptions) (browser.Promise(Array(browser.Request))) { host expr "${self}.keys(${request}, ${options})" }
-    pub fn keys2_String(self ∈ browser.Cache, request ∈ String, options ∈ browser.CacheQueryOptions) (browser.Promise(Array(browser.Request))) { host expr "${self}.keys(${request}, ${options})" }
+    pub fn delete(self ∈ browser.Cache, request ∈ browser.Request, options ∈ browser.CacheQueryOptions optional) (browser.Promise(Bool)) { host expr "${self}.delete(${request}, ${options})" }
+    pub fn delete_String(self ∈ browser.Cache, request ∈ String, options ∈ browser.CacheQueryOptions optional) (browser.Promise(Bool)) { host expr "${self}.delete(${request}, ${options})" }
+    pub fn keys(self ∈ browser.Cache, request ∈ browser.Request optional, options ∈ browser.CacheQueryOptions optional) (browser.Promise(Array(browser.Request))) { host expr "${self}.keys(${request}, ${options})" }
+    pub fn keys_String(self ∈ browser.Cache, request ∈ String, options ∈ browser.CacheQueryOptions optional) (browser.Promise(Array(browser.Request))) { host expr "${self}.keys(${request}, ${options})" }
 }
 
 module browser/CacheQueryOptions {
@@ -38,10 +28,8 @@ module browser/CacheQueryOptions {
 }
 
 module browser/CacheStorage {
-    pub fn match(self ∈ browser.CacheStorage, request ∈ browser.Request) (browser.Promise(browser.Value)) { host expr "${self}.match(${request})" }
-    pub fn match_String(self ∈ browser.CacheStorage, request ∈ String) (browser.Promise(browser.Value)) { host expr "${self}.match(${request})" }
-    pub fn match2(self ∈ browser.CacheStorage, request ∈ browser.Request, options ∈ browser.MultiCacheQueryOptions) (browser.Promise(browser.Value)) { host expr "${self}.match(${request}, ${options})" }
-    pub fn match2_String(self ∈ browser.CacheStorage, request ∈ String, options ∈ browser.MultiCacheQueryOptions) (browser.Promise(browser.Value)) { host expr "${self}.match(${request}, ${options})" }
+    pub fn match(self ∈ browser.CacheStorage, request ∈ browser.Request, options ∈ browser.MultiCacheQueryOptions optional) (browser.Promise(browser.Value)) { host expr "${self}.match(${request}, ${options})" }
+    pub fn match_String(self ∈ browser.CacheStorage, request ∈ String, options ∈ browser.MultiCacheQueryOptions optional) (browser.Promise(browser.Value)) { host expr "${self}.match(${request}, ${options})" }
     pub fn has(self ∈ browser.CacheStorage, cacheName ∈ String) (browser.Promise(Bool)) { host expr "${self}.has(${cacheName})" }
     pub fn open(self ∈ browser.CacheStorage, cacheName ∈ String) (browser.Promise(browser.Cache)) { host expr "${self}.open(${cacheName})" }
     pub fn delete(self ∈ browser.CacheStorage, cacheName ∈ String) (browser.Promise(Bool)) { host expr "${self}.delete(${cacheName})" }
@@ -90,9 +78,8 @@ module browser/RegistrationOptions {
 module browser/ServiceWorker {
     pub fn scriptURL(self ∈ browser.ServiceWorker) (String) { host expr "${self}.scriptURL" }
     pub fn state(self ∈ browser.ServiceWorker) (browser.ServiceWorkerState) { host expr "${self}.state" }
-    pub fn postMessage2(self ∈ browser.ServiceWorker, message ∈ browser.Value, transfer ∈ Array(browser.Value)) () ensure transfer' == transfer && transfer' ↦ _ { host stmt "${self}.postMessage(${message}, ${transfer})" }
-    pub fn postMessage(self ∈ browser.ServiceWorker, message ∈ browser.Value) () { host stmt "${self}.postMessage(${message})" }
-    pub fn postMessage2_StructuredSerializeOptions(self ∈ browser.ServiceWorker, message ∈ browser.Value, options ∈ browser.StructuredSerializeOptions) () { host stmt "${self}.postMessage(${message}, ${options})" }
+    pub fn postMessage(self ∈ browser.ServiceWorker, message ∈ browser.Value, transfer ∈ Array(browser.Value) optional) () ensure transfer' == transfer && transfer' ↦ _ { host stmt "${self}.postMessage(${message}, ${transfer})" }
+    pub fn postMessage_StructuredSerializeOptions(self ∈ browser.ServiceWorker, message ∈ browser.Value, options ∈ browser.StructuredSerializeOptions) () { host stmt "${self}.postMessage(${message}, ${options})" }
     pub fn set_onstatechange(self ∈ browser.ServiceWorker, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onstatechange = ${value}" }
     pub fn set_onstatechange_null(self ∈ browser.ServiceWorker) () { host stmt "${self}.onstatechange = null" }
     pub fn set_onerror(self ∈ browser.ServiceWorker, value ∈ fn(ev ∈ browser.ErrorEvent) () ordered) () { host stmt "${self}.onerror = ${value}" }
@@ -102,10 +89,8 @@ module browser/ServiceWorker {
 module browser/ServiceWorkerContainer {
     pub fn controller(self ∈ browser.ServiceWorkerContainer) (Option(browser.ServiceWorker)) { host expr "${self}.controller" }
     pub fn ready(self ∈ browser.ServiceWorkerContainer) (browser.Promise(browser.ServiceWorkerRegistration)) { host expr "${self}.ready" }
-    pub fn register(self ∈ browser.ServiceWorkerContainer, scriptURL ∈ String) (browser.Promise(browser.ServiceWorkerRegistration)) { host expr "${self}.register(${scriptURL})" }
-    pub fn register2(self ∈ browser.ServiceWorkerContainer, scriptURL ∈ String, options ∈ browser.RegistrationOptions) (browser.Promise(browser.ServiceWorkerRegistration)) { host expr "${self}.register(${scriptURL}, ${options})" }
-    pub fn getRegistration(self ∈ browser.ServiceWorkerContainer) (browser.Promise(browser.Value)) { host expr "${self}.getRegistration()" }
-    pub fn getRegistration1(self ∈ browser.ServiceWorkerContainer, clientURL ∈ String) (browser.Promise(browser.Value)) { host expr "${self}.getRegistration(${clientURL})" }
+    pub fn register(self ∈ browser.ServiceWorkerContainer, scriptURL ∈ String, options ∈ browser.RegistrationOptions optional) (browser.Promise(browser.ServiceWorkerRegistration)) { host expr "${self}.register(${scriptURL}, ${options})" }
+    pub fn getRegistration(self ∈ browser.ServiceWorkerContainer, clientURL ∈ String optional) (browser.Promise(browser.Value)) { host expr "${self}.getRegistration(${clientURL})" }
     pub fn getRegistrations(self ∈ browser.ServiceWorkerContainer) (browser.Promise(Array(browser.ServiceWorkerRegistration))) { host expr "${self}.getRegistrations()" }
     pub fn startMessages(self ∈ browser.ServiceWorkerContainer) () { host stmt "${self}.startMessages()" }
     pub fn set_oncontrollerchange(self ∈ browser.ServiceWorkerContainer, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.oncontrollerchange = ${value}" }
@@ -118,10 +103,8 @@ module browser/ServiceWorkerContainer {
 
 module browser/ServiceWorkerRegistration {
     pub fn cookies(self ∈ browser.ServiceWorkerRegistration) (browser.CookieStoreManager) { host expr "${self}.cookies" }
-    pub fn showNotification(self ∈ browser.ServiceWorkerRegistration, title ∈ String) (browser.Promise(browser.Value)) { host expr "${self}.showNotification(${title})" }
-    pub fn showNotification2(self ∈ browser.ServiceWorkerRegistration, title ∈ String, options ∈ browser.NotificationOptions) (browser.Promise(browser.Value)) { host expr "${self}.showNotification(${title}, ${options})" }
-    pub fn getNotifications(self ∈ browser.ServiceWorkerRegistration) (browser.Promise(Array(browser.Notification))) { host expr "${self}.getNotifications()" }
-    pub fn getNotifications1(self ∈ browser.ServiceWorkerRegistration, filter ∈ browser.GetNotificationOptions) (browser.Promise(Array(browser.Notification))) { host expr "${self}.getNotifications(${filter})" }
+    pub fn showNotification(self ∈ browser.ServiceWorkerRegistration, title ∈ String, options ∈ browser.NotificationOptions optional) (browser.Promise(browser.Value)) { host expr "${self}.showNotification(${title}, ${options})" }
+    pub fn getNotifications(self ∈ browser.ServiceWorkerRegistration, filter ∈ browser.GetNotificationOptions optional) (browser.Promise(Array(browser.Notification))) { host expr "${self}.getNotifications(${filter})" }
     pub fn installing(self ∈ browser.ServiceWorkerRegistration) (Option(browser.ServiceWorker)) { host expr "${self}.installing" }
     pub fn waiting(self ∈ browser.ServiceWorkerRegistration) (Option(browser.ServiceWorker)) { host expr "${self}.waiting" }
     pub fn active(self ∈ browser.ServiceWorkerRegistration) (Option(browser.ServiceWorker)) { host expr "${self}.active" }

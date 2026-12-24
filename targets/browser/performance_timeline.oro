@@ -9,8 +9,7 @@ module browser/PerformanceEntry {
 
 module browser/PerformanceObserver {
     pub fn new(callback ∈ browser.PerformanceObserverCallback) (browser.PerformanceObserver) { host expr "new PerformanceObserver(${callback})" }
-    pub fn observe(self ∈ browser.PerformanceObserver) () { host stmt "${self}.observe()" }
-    pub fn observe1(self ∈ browser.PerformanceObserver, options ∈ browser.PerformanceObserverInit) () { host stmt "${self}.observe(${options})" }
+    pub fn observe(self ∈ browser.PerformanceObserver, options ∈ browser.PerformanceObserverInit optional) () { host stmt "${self}.observe(${options})" }
     pub fn disconnect(self ∈ browser.PerformanceObserver) () { host stmt "${self}.disconnect()" }
     pub fn takeRecords(self ∈ browser.PerformanceObserver) (r ∈ Array(browser.PerformanceEntry)) ensure r ↦ _ { host expr "${self}.takeRecords()" }
     pub fn supportedEntryTypes() (r ∈ Array(String)) ensure r ↦ _ { host expr "PerformanceObserver.supportedEntryTypes" }
@@ -19,8 +18,7 @@ module browser/PerformanceObserver {
 module browser/PerformanceObserverEntryList {
     pub fn getEntries(self ∈ browser.PerformanceObserverEntryList) (r ∈ Array(browser.PerformanceEntry)) ensure r ↦ _ { host expr "${self}.getEntries()" }
     pub fn getEntriesByType(self ∈ browser.PerformanceObserverEntryList, type ∈ String) (r ∈ Array(browser.PerformanceEntry)) ensure r ↦ _ { host expr "${self}.getEntriesByType(${type})" }
-    pub fn getEntriesByName(self ∈ browser.PerformanceObserverEntryList, name ∈ String) (r ∈ Array(browser.PerformanceEntry)) ensure r ↦ _ { host expr "${self}.getEntriesByName(${name})" }
-    pub fn getEntriesByName2(self ∈ browser.PerformanceObserverEntryList, name ∈ String, type ∈ String) (r ∈ Array(browser.PerformanceEntry)) ensure r ↦ _ { host expr "${self}.getEntriesByName(${name}, ${type})" }
+    pub fn getEntriesByName(self ∈ browser.PerformanceObserverEntryList, name ∈ String, type ∈ String optional) (r ∈ Array(browser.PerformanceEntry)) ensure r ↦ _ { host expr "${self}.getEntriesByName(${name}, ${type})" }
 }
 
 module browser/PerformanceObserverInit {

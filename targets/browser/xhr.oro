@@ -3,10 +3,8 @@
 // is another, which only a wrong program meets; and send after open3 with async false, which waits, stops the page meanwhile and throws where there is
 // no server: fetch is the way. FormData is a list of names with values, a text or a file, in order, and a name may be there twice.
 module browser/FormData {
-    pub fn new() (browser.FormData) { host expr "new FormData()" }
-    pub fn new1(form ∈ browser.HTMLFormElement) (browser.FormData) { host expr "new FormData(${form})" }
-    pub fn new2(form ∈ browser.HTMLFormElement, submitter ∈ browser.HTMLElement) (browser.FormData) { host expr "new FormData(${form}, ${submitter})" }
-    pub fn new2_HTMLFormElement(form ∈ browser.HTMLFormElement) (browser.FormData) { host expr "new FormData(${form}, null)" }
+    pub fn new(form ∈ browser.HTMLFormElement optional, submitter ∈ browser.HTMLElement optional) (browser.FormData) { host expr "new FormData(${form}, ${submitter})" }
+    pub fn new_HTMLFormElement(form ∈ browser.HTMLFormElement) (browser.FormData) { host expr "new FormData(${form}, null)" }
     pub fn append(self ∈ browser.FormData, name ∈ String, value ∈ String) () { host stmt "${self}.append(${name}, ${value})" }
     pub fn append_Blob(self ∈ browser.FormData, name ∈ String, blobValue ∈ browser.Blob) () { host stmt "${self}.append(${name}, ${blobValue})" }
     pub fn append3(self ∈ browser.FormData, name ∈ String, blobValue ∈ browser.Blob, filename ∈ String) () { host stmt "${self}.append(${name}, ${blobValue}, ${filename})" }
@@ -23,8 +21,7 @@ module browser/FormData {
 }
 
 module browser/ProgressEvent {
-    pub fn new(type ∈ String) (browser.ProgressEvent) { host expr "new ProgressEvent(${type})" }
-    pub fn new2(type ∈ String, eventInitDict ∈ browser.ProgressEventInit) (browser.ProgressEvent) { host expr "new ProgressEvent(${type}, ${eventInitDict})" }
+    pub fn new(type ∈ String, eventInitDict ∈ browser.ProgressEventInit optional) (browser.ProgressEvent) { host expr "new ProgressEvent(${type}, ${eventInitDict})" }
     pub fn lengthComputable(self ∈ browser.ProgressEvent) (Bool) { host expr "${self}.lengthComputable" }
     pub fn loaded(self ∈ browser.ProgressEvent) (F64) { host expr "${self}.loaded" }
     pub fn total(self ∈ browser.ProgressEvent) (F64) { host expr "${self}.total" }
@@ -51,27 +48,22 @@ module browser/XMLHttpRequest {
     pub fn LOADING() (3..3) pure { host expr "XMLHttpRequest.LOADING" }
     pub fn DONE() (4..4) pure { host expr "XMLHttpRequest.DONE" }
     pub fn readyState(self ∈ browser.XMLHttpRequest) (0..65535) { host expr "${self}.readyState" }
-    pub fn open(self ∈ browser.XMLHttpRequest, method ∈ String, url ∈ String) (result.Result((), js.Error)) throws { host stmt "${self}.open(${method}, ${url})" }
-    pub fn open3(self ∈ browser.XMLHttpRequest, method ∈ String, url ∈ String, async ∈ Bool) (result.Result((), js.Error)) throws { host stmt "${self}.open(${method}, ${url}, ${async})" }
-    pub fn open4(self ∈ browser.XMLHttpRequest, method ∈ String, url ∈ String, async ∈ Bool, username ∈ String) (result.Result((), js.Error)) throws { host stmt "${self}.open(${method}, ${url}, ${async}, ${username})" }
-    pub fn open4_Bool(self ∈ browser.XMLHttpRequest, method ∈ String, url ∈ String, async ∈ Bool) (result.Result((), js.Error)) throws { host stmt "${self}.open(${method}, ${url}, ${async}, null)" }
-    pub fn open5(self ∈ browser.XMLHttpRequest, method ∈ String, url ∈ String, async ∈ Bool, username ∈ String, password ∈ String) (result.Result((), js.Error)) throws { host stmt "${self}.open(${method}, ${url}, ${async}, ${username}, ${password})" }
-    pub fn open5_Bool(self ∈ browser.XMLHttpRequest, method ∈ String, url ∈ String, async ∈ Bool, password ∈ String) (result.Result((), js.Error)) throws { host stmt "${self}.open(${method}, ${url}, ${async}, null, ${password})" }
-    pub fn open5_Bool_String(self ∈ browser.XMLHttpRequest, method ∈ String, url ∈ String, async ∈ Bool, username ∈ String) (result.Result((), js.Error)) throws { host stmt "${self}.open(${method}, ${url}, ${async}, ${username}, null)" }
+    pub fn open(self ∈ browser.XMLHttpRequest, method ∈ String, url ∈ String, async ∈ Bool optional, username ∈ String optional, password ∈ String optional) (result.Result((), js.Error)) throws { host stmt "${self}.open(${method}, ${url}, ${async}, ${username}, ${password})" }
+    pub fn open_Bool(self ∈ browser.XMLHttpRequest, method ∈ String, url ∈ String, async ∈ Bool, password ∈ String optional) (result.Result((), js.Error)) throws { host stmt "${self}.open(${method}, ${url}, ${async}, null, ${password})" }
+    pub fn open_Bool_String(self ∈ browser.XMLHttpRequest, method ∈ String, url ∈ String, async ∈ Bool, username ∈ String) (result.Result((), js.Error)) throws { host stmt "${self}.open(${method}, ${url}, ${async}, ${username}, null)" }
     pub fn setRequestHeader(self ∈ browser.XMLHttpRequest, name ∈ String, value ∈ String) (result.Result((), js.Error)) throws { host stmt "${self}.setRequestHeader(${name}, ${value})" }
     pub fn timeout(self ∈ browser.XMLHttpRequest) (0..2^32-1) { host expr "${self}.timeout" }
     pub fn set_timeout(self ∈ browser.XMLHttpRequest, value ∈ 0..2^32-1) () { host stmt "${self}.timeout = ${value}" }
     pub fn withCredentials(self ∈ browser.XMLHttpRequest) (Bool) { host expr "${self}.withCredentials" }
     pub fn set_withCredentials(self ∈ browser.XMLHttpRequest, value ∈ Bool) () { host stmt "${self}.withCredentials = ${value}" }
     pub fn upload(self ∈ browser.XMLHttpRequest) (browser.XMLHttpRequestUpload) { host expr "${self}.upload" }
-    pub fn send(self ∈ browser.XMLHttpRequest) () { host stmt "${self}.send()" }
-    pub fn send1(self ∈ browser.XMLHttpRequest, body ∈ browser.Document) () { host stmt "${self}.send(${body})" }
-    pub fn send1_Blob(self ∈ browser.XMLHttpRequest, body ∈ browser.Blob) () { host stmt "${self}.send(${body})" }
-    pub fn send1_Ints(self ∈ browser.XMLHttpRequest, body ∈ Array(0..255)) () ensure body' == body { host stmt "${self}.send(${body})" }
-    pub fn send1_FormData(self ∈ browser.XMLHttpRequest, body ∈ browser.FormData) () { host stmt "${self}.send(${body})" }
-    pub fn send1_URLSearchParams(self ∈ browser.XMLHttpRequest, body ∈ browser.URLSearchParams) () { host stmt "${self}.send(${body})" }
-    pub fn send1_String(self ∈ browser.XMLHttpRequest, body ∈ String) () { host stmt "${self}.send(${body})" }
-    pub fn send1_null(self ∈ browser.XMLHttpRequest) () { host stmt "${self}.send(null)" }
+    pub fn send(self ∈ browser.XMLHttpRequest, body ∈ browser.Document optional) () { host stmt "${self}.send(${body})" }
+    pub fn send_Blob(self ∈ browser.XMLHttpRequest, body ∈ browser.Blob) () { host stmt "${self}.send(${body})" }
+    pub fn send_Ints(self ∈ browser.XMLHttpRequest, body ∈ Array(0..255)) () ensure body' == body { host stmt "${self}.send(${body})" }
+    pub fn send_FormData(self ∈ browser.XMLHttpRequest, body ∈ browser.FormData) () { host stmt "${self}.send(${body})" }
+    pub fn send_URLSearchParams(self ∈ browser.XMLHttpRequest, body ∈ browser.URLSearchParams) () { host stmt "${self}.send(${body})" }
+    pub fn send_String(self ∈ browser.XMLHttpRequest, body ∈ String) () { host stmt "${self}.send(${body})" }
+    pub fn send_null(self ∈ browser.XMLHttpRequest) () { host stmt "${self}.send(null)" }
     pub fn abort(self ∈ browser.XMLHttpRequest) () { host stmt "${self}.abort()" }
     pub fn responseURL(self ∈ browser.XMLHttpRequest) (String) { host expr "${self}.responseURL" }
     pub fn status(self ∈ browser.XMLHttpRequest) (0..65535) { host expr "${self}.status" }

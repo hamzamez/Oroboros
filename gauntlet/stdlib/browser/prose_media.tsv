@@ -2,7 +2,6 @@
 AnalyserNode.getByteFrequencyData promises	(() => { const a = new OfflineAudioContext(1, 1, 8000).createAnalyser(), b = new Uint8Array(2).fill(7); a.getByteFrequencyData(b); return b })()	0,0
 AnalyserNode.getByteTimeDomainData promises	(() => { const a = new OfflineAudioContext(1, 1, 8000).createAnalyser(), b = new Uint8Array(2).fill(7); a.getByteTimeDomainData(b); return b })()	128,128
 AudioBuffer.copyToChannel promises	(() => { const b = new AudioBuffer({numberOfChannels: 2, length: 4, sampleRate: 8000}), s = [0.5, 0.25]; b.copyToChannel(new Float32Array(s), 0); b.getChannelData(0).fill(1); return s })()	0.5,0.25
-AudioBuffer.copyToChannel3 promises	(() => { const b = new AudioBuffer({numberOfChannels: 2, length: 4, sampleRate: 8000}), s = [0.5, 0.25]; b.copyToChannel(new Float32Array(s), 0, 1); b.getChannelData(0).fill(1); return s })()	0.5,0.25
 AudioBuffer.duration pure	(() => { const b = new AudioBuffer({numberOfChannels: 2, length: 4, sampleRate: 8000}), was = b.duration; b.getChannelData(0).fill(1); b.duration = 9; return was + ' ' + b.duration })()	0.0005 0.0005
 AudioBuffer.length answers	new AudioBuffer({length: 0, sampleRate: 8000})	NotSupportedError
 AudioBuffer.length pure	(() => { const b = new AudioBuffer({numberOfChannels: 2, length: 4, sampleRate: 8000}), was = b.length; b.getChannelData(0).fill(1); b.length = 9; return was + ' ' + b.length })()	4 4
@@ -23,12 +22,9 @@ EncodedVideoChunk.duration pure	(() => { const d = new Uint8Array(2), c = new En
 EncodedVideoChunk.timestamp pure	(() => { const d = new Uint8Array(2), c = new EncodedVideoChunk({type: 'key', timestamp: 3, duration: 5, data: d}), was = c.timestamp; d.fill(9); c.copyTo(new Uint8Array(2)); return was + ' ' + c.timestamp })()	3 3
 EncodedVideoChunk.type pure	(() => { const d = new Uint8Array(2), c = new EncodedVideoChunk({type: 'key', timestamp: 3, duration: 5, data: d}), was = c.type; d.fill(9); c.copyTo(new Uint8Array(2)); return was + ' ' + c.type })()	key key
 MIDIOutput.send throws	https://webaudio.github.io/web-midi-api/	MIDIOutput's send throws InvalidStateError where the port is disconnected, TypeError where the bytes are no MIDI message and NotAllowedError where they are system exclusive and that was not asked for
-MIDIOutput.send2 throws	https://webaudio.github.io/web-midi-api/	MIDIOutput's send throws InvalidStateError where the port is disconnected, TypeError where the bytes are no MIDI message and NotAllowedError where they are system exclusive and that was not asked for
 MediaKeys.createSession throws	https://w3c.github.io/encrypted-media/#dom-mediakeys-createsession	it throws InvalidStateError where the implementation cannot make a session as it now is, some only once the keys are given to a media element
-MediaKeys.createSession1 throws	https://w3c.github.io/encrypted-media/#dom-mediakeys-createsession	it throws NotSupportedError where the kind of session is not one these keys were asked for with
 MediaRecorder.new2 throws	new MediaRecorder(new MediaStream(), {mimeType: 'video/xyz'})	NotSupportedError
 MediaRecorder.start throws	new MediaRecorder(new MediaStream()).start()	NotSupportedError
-MediaRecorder.start1 throws	new MediaRecorder(new MediaStream()).start(100)	NotSupportedError
 MediaSession.setActionHandler throws	navigator.mediaSession.setActionHandler('togglescreenshare', () => {})	TypeError
 MediaSession.setActionHandler_null throws	navigator.mediaSession.setActionHandler('togglescreenshare', null)	TypeError
 MediaSession.setPositionState1 throws	navigator.mediaSession.setPositionState({duration: document.createElement('audio').duration})	TypeError
@@ -41,11 +37,8 @@ TimeRanges.length pure	(async () => { const a = new Audio('data:audio/wav;base64
 TimeRanges.start pure	(async () => { const a = new Audio('data:audio/wav;base64,UklGRiwAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQgAAACAgICAgICAgA=='); await new Promise(r => { a.onloadedmetadata = r; a.onerror = r }); const t = a.seekable, was = t.start(0); a.src = ''; return was + ' ' + t.start(0) })()	0 0
 VideoDecoder.decode throws	(() => { const d = new VideoDecoder({output() {}, error() {}}); d.configure({codec: 'vp8'}); d.decode(new EncodedVideoChunk({type: 'delta', timestamp: 0, data: new Uint8Array(9)})) })()	DataError
 VideoFrame.new throws	new VideoFrame(new Image())	InvalidStateError
-VideoFrame.new2 throws	new VideoFrame(new Image(), {timestamp: 0})	InvalidStateError
-VideoFrame.new2_HTMLVideoElement throws	new VideoFrame(document.createElement('video'), {timestamp: 0})	InvalidStateError
-VideoFrame.new2_SVGImageElement throws	new VideoFrame(document.createElementNS('http://www.w3.org/2000/svg', 'image'), {timestamp: 0})	InvalidStateError
-VideoFrame.new_HTMLVideoElement throws	new VideoFrame(document.createElement('video'))	InvalidStateError
-VideoFrame.new_SVGImageElement throws	new VideoFrame(document.createElementNS('http://www.w3.org/2000/svg', 'image'))	InvalidStateError
+VideoFrame.new_HTMLVideoElement throws	new VideoFrame(document.createElement('video'), {timestamp: 0})	InvalidStateError
+VideoFrame.new_SVGImageElement throws	new VideoFrame(document.createElementNS('http://www.w3.org/2000/svg', 'image'), {timestamp: 0})	InvalidStateError
 AnalyserNode.getFloatFrequencyData promises	(() => { const c = new OfflineAudioContext(1, 1, 8000), b = new Float32Array(2).fill(7); c.createAnalyser().getFloatFrequencyData(b); return b[0] !== 7 })()	true
 AnalyserNode.getFloatTimeDomainData promises	(() => { const c = new OfflineAudioContext(1, 1, 8000), b = new Float32Array(2).fill(7); c.createAnalyser().getFloatTimeDomainData(b); return b })()	0,0
 AudioBuffer.copyFromChannel promises	(() => { const c = new OfflineAudioContext(1, 1, 8000), b = new Float32Array(2).fill(7); c.createBuffer(1, 2, 8000).copyFromChannel(b, 0); return b })()	0,0

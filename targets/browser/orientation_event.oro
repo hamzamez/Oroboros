@@ -4,8 +4,7 @@
 // only at a touch.
 module browser/DeviceMotionEvent {
     use result
-    pub fn new(type ∈ String) (result.Result(browser.DeviceMotionEvent, js.Error)) throws { host expr "new DeviceMotionEvent(${type})" }
-    pub fn new2(type ∈ String, eventInitDict ∈ browser.DeviceMotionEventInit) (result.Result(browser.DeviceMotionEvent, js.Error)) throws { host expr "new DeviceMotionEvent(${type}, ${eventInitDict})" }
+    pub fn new(type ∈ String, eventInitDict ∈ browser.DeviceMotionEventInit optional) (result.Result(browser.DeviceMotionEvent, js.Error)) throws { host expr "new DeviceMotionEvent(${type}, ${eventInitDict})" }
     pub fn acceleration(self ∈ browser.DeviceMotionEvent) (Option(browser.DeviceMotionEventAcceleration)) { host expr "${self}.acceleration" }
     pub fn accelerationIncludingGravity(self ∈ browser.DeviceMotionEvent) (Option(browser.DeviceMotionEventAcceleration)) { host expr "${self}.accelerationIncludingGravity" }
     pub fn rotationRate(self ∈ browser.DeviceMotionEvent) (Option(browser.DeviceMotionEventRotationRate)) { host expr "${self}.rotationRate" }
@@ -65,14 +64,12 @@ module browser/DeviceMotionEventRotationRateInit {
 
 module browser/DeviceOrientationEvent {
     use result
-    pub fn new(type ∈ String) (result.Result(browser.DeviceOrientationEvent, js.Error)) throws { host expr "new DeviceOrientationEvent(${type})" }
-    pub fn new2(type ∈ String, eventInitDict ∈ browser.DeviceOrientationEventInit) (result.Result(browser.DeviceOrientationEvent, js.Error)) throws { host expr "new DeviceOrientationEvent(${type}, ${eventInitDict})" }
+    pub fn new(type ∈ String, eventInitDict ∈ browser.DeviceOrientationEventInit optional) (result.Result(browser.DeviceOrientationEvent, js.Error)) throws { host expr "new DeviceOrientationEvent(${type}, ${eventInitDict})" }
     pub fn alpha(self ∈ browser.DeviceOrientationEvent) (Option(F64)) { host expr "${self}.alpha" }
     pub fn beta(self ∈ browser.DeviceOrientationEvent) (Option(F64)) { host expr "${self}.beta" }
     pub fn gamma(self ∈ browser.DeviceOrientationEvent) (Option(F64)) { host expr "${self}.gamma" }
     pub fn absolute(self ∈ browser.DeviceOrientationEvent) (Bool) { host expr "${self}.absolute" }
-    pub fn requestPermission() (result.Result(browser.Promise(browser.PermissionState), js.Error)) throws { host expr "DeviceOrientationEvent.requestPermission()" }
-    pub fn requestPermission1(absolute ∈ Bool) (result.Result(browser.Promise(browser.PermissionState), js.Error)) throws { host expr "DeviceOrientationEvent.requestPermission(${absolute})" }
+    pub fn requestPermission(absolute ∈ Bool optional) (result.Result(browser.Promise(browser.PermissionState), js.Error)) throws { host expr "DeviceOrientationEvent.requestPermission(${absolute})" }
 }
 
 module browser/DeviceOrientationEventInit {

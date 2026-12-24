@@ -81,16 +81,13 @@ module browser/MediaDevices {
     pub fn set_ondevicechange_null(self ∈ browser.MediaDevices) () { host stmt "${self}.ondevicechange = null" }
     pub fn enumerateDevices(self ∈ browser.MediaDevices) (browser.Promise(Array(browser.MediaDeviceInfo))) { host expr "${self}.enumerateDevices()" }
     pub fn getSupportedConstraints(self ∈ browser.MediaDevices) (browser.MediaTrackSupportedConstraints) { host expr "${self}.getSupportedConstraints()" }
-    pub fn getUserMedia(self ∈ browser.MediaDevices) (browser.Promise(browser.MediaStream)) { host expr "${self}.getUserMedia()" }
-    pub fn getUserMedia1(self ∈ browser.MediaDevices, constraints ∈ browser.MediaStreamConstraints) (browser.Promise(browser.MediaStream)) { host expr "${self}.getUserMedia(${constraints})" }
-    pub fn getDisplayMedia(self ∈ browser.MediaDevices) (browser.Promise(browser.MediaStream)) { host expr "${self}.getDisplayMedia()" }
-    pub fn getDisplayMedia1(self ∈ browser.MediaDevices, options ∈ browser.DisplayMediaStreamOptions) (browser.Promise(browser.MediaStream)) { host expr "${self}.getDisplayMedia(${options})" }
+    pub fn getUserMedia(self ∈ browser.MediaDevices, constraints ∈ browser.MediaStreamConstraints optional) (browser.Promise(browser.MediaStream)) { host expr "${self}.getUserMedia(${constraints})" }
+    pub fn getDisplayMedia(self ∈ browser.MediaDevices, options ∈ browser.DisplayMediaStreamOptions optional) (browser.Promise(browser.MediaStream)) { host expr "${self}.getDisplayMedia(${options})" }
 }
 
 module browser/MediaStream {
-    pub fn new() (browser.MediaStream) { host expr "new MediaStream()" }
-    pub fn new1(stream ∈ browser.MediaStream) (browser.MediaStream) { host expr "new MediaStream(${stream})" }
-    pub fn new1_MediaStreamTracks(tracks ∈ Array(browser.MediaStreamTrack)) (browser.MediaStream) ensure tracks' == tracks && tracks' ↦ _ { host expr "new MediaStream(${tracks})" }
+    pub fn new(stream ∈ browser.MediaStream optional) (browser.MediaStream) { host expr "new MediaStream(${stream})" }
+    pub fn new_MediaStreamTracks(tracks ∈ Array(browser.MediaStreamTrack)) (browser.MediaStream) ensure tracks' == tracks && tracks' ↦ _ { host expr "new MediaStream(${tracks})" }
     pub fn id(self ∈ browser.MediaStream) (String) { host expr "${self}.id" }
     pub fn getAudioTracks(self ∈ browser.MediaStream) (r ∈ Array(browser.MediaStreamTrack)) ensure r ↦ _ { host expr "${self}.getAudioTracks()" }
     pub fn getVideoTracks(self ∈ browser.MediaStream) (r ∈ Array(browser.MediaStreamTrack)) ensure r ↦ _ { host expr "${self}.getVideoTracks()" }
@@ -139,8 +136,7 @@ module browser/MediaStreamTrack {
     pub fn getCapabilities(self ∈ browser.MediaStreamTrack) (browser.MediaTrackCapabilities) { host expr "${self}.getCapabilities()" }
     pub fn getConstraints(self ∈ browser.MediaStreamTrack) (browser.MediaTrackConstraints) { host expr "${self}.getConstraints()" }
     pub fn getSettings(self ∈ browser.MediaStreamTrack) (browser.MediaTrackSettings) { host expr "${self}.getSettings()" }
-    pub fn applyConstraints(self ∈ browser.MediaStreamTrack) (browser.Promise(browser.Value)) { host expr "${self}.applyConstraints()" }
-    pub fn applyConstraints1(self ∈ browser.MediaStreamTrack, constraints ∈ browser.MediaTrackConstraints) (browser.Promise(browser.Value)) { host expr "${self}.applyConstraints(${constraints})" }
+    pub fn applyConstraints(self ∈ browser.MediaStreamTrack, constraints ∈ browser.MediaTrackConstraints optional) (browser.Promise(browser.Value)) { host expr "${self}.applyConstraints(${constraints})" }
     pub fn contentHint(self ∈ browser.MediaStreamTrack) (String) { host expr "${self}.contentHint" }
     pub fn set_contentHint(self ∈ browser.MediaStreamTrack, value ∈ String) () { host stmt "${self}.contentHint = ${value}" }
 }
@@ -332,8 +328,7 @@ module browser/MediaTrackSupportedConstraints {
 }
 
 module browser/OverconstrainedError {
-    pub fn new(constraint ∈ String) (browser.OverconstrainedError) { host expr "new OverconstrainedError(${constraint})" }
-    pub fn new2(constraint ∈ String, message ∈ String) (browser.OverconstrainedError) { host expr "new OverconstrainedError(${constraint}, ${message})" }
+    pub fn new(constraint ∈ String, message ∈ String optional) (browser.OverconstrainedError) { host expr "new OverconstrainedError(${constraint}, ${message})" }
     pub fn constraint(self ∈ browser.OverconstrainedError) (String) { host expr "${self}.constraint" }
 }
 

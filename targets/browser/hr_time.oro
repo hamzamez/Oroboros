@@ -9,22 +9,15 @@ module browser/Performance {
     pub fn navigation(self ∈ browser.Performance) (browser.PerformanceNavigation) { host expr "${self}.navigation" }
     pub fn getEntries(self ∈ browser.Performance) (r ∈ Array(browser.PerformanceEntry)) ensure r ↦ _ { host expr "${self}.getEntries()" }
     pub fn getEntriesByType(self ∈ browser.Performance, type ∈ String) (r ∈ Array(browser.PerformanceEntry)) ensure r ↦ _ { host expr "${self}.getEntriesByType(${type})" }
-    pub fn getEntriesByName(self ∈ browser.Performance, name ∈ String) (r ∈ Array(browser.PerformanceEntry)) ensure r ↦ _ { host expr "${self}.getEntriesByName(${name})" }
-    pub fn getEntriesByName2(self ∈ browser.Performance, name ∈ String, type ∈ String) (r ∈ Array(browser.PerformanceEntry)) ensure r ↦ _ { host expr "${self}.getEntriesByName(${name}, ${type})" }
+    pub fn getEntriesByName(self ∈ browser.Performance, name ∈ String, type ∈ String optional) (r ∈ Array(browser.PerformanceEntry)) ensure r ↦ _ { host expr "${self}.getEntriesByName(${name}, ${type})" }
     pub fn clearResourceTimings(self ∈ browser.Performance) () { host stmt "${self}.clearResourceTimings()" }
     pub fn setResourceTimingBufferSize(self ∈ browser.Performance, maxSize ∈ 0..2^32-1) () { host stmt "${self}.setResourceTimingBufferSize(${maxSize})" }
     pub fn set_onresourcetimingbufferfull(self ∈ browser.Performance, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onresourcetimingbufferfull = ${value}" }
     pub fn set_onresourcetimingbufferfull_null(self ∈ browser.Performance) () { host stmt "${self}.onresourcetimingbufferfull = null" }
-    pub fn mark(self ∈ browser.Performance, markName ∈ String) (browser.PerformanceMark) { host expr "${self}.mark(${markName})" }
-    pub fn mark2(self ∈ browser.Performance, markName ∈ String, markOptions ∈ browser.PerformanceMarkOptions) (browser.PerformanceMark) { host expr "${self}.mark(${markName}, ${markOptions})" }
-    pub fn clearMarks(self ∈ browser.Performance) () { host stmt "${self}.clearMarks()" }
-    pub fn clearMarks1(self ∈ browser.Performance, markName ∈ String) () { host stmt "${self}.clearMarks(${markName})" }
-    pub fn measure(self ∈ browser.Performance, measureName ∈ String) (browser.PerformanceMeasure) { host expr "${self}.measure(${measureName})" }
-    pub fn measure2(self ∈ browser.Performance, measureName ∈ String, startOrMeasureOptions ∈ String) (browser.PerformanceMeasure) { host expr "${self}.measure(${measureName}, ${startOrMeasureOptions})" }
-    pub fn measure2_PerformanceMeasureOptions(self ∈ browser.Performance, measureName ∈ String, startOrMeasureOptions ∈ browser.PerformanceMeasureOptions) (browser.PerformanceMeasure) { host expr "${self}.measure(${measureName}, ${startOrMeasureOptions})" }
-    pub fn measure3(self ∈ browser.Performance, measureName ∈ String, startOrMeasureOptions ∈ String, endMark ∈ String) (browser.PerformanceMeasure) { host expr "${self}.measure(${measureName}, ${startOrMeasureOptions}, ${endMark})" }
-    pub fn measure3_PerformanceMeasureOptions(self ∈ browser.Performance, measureName ∈ String, startOrMeasureOptions ∈ browser.PerformanceMeasureOptions, endMark ∈ String) (browser.PerformanceMeasure) { host expr "${self}.measure(${measureName}, ${startOrMeasureOptions}, ${endMark})" }
-    pub fn clearMeasures(self ∈ browser.Performance) () { host stmt "${self}.clearMeasures()" }
-    pub fn clearMeasures1(self ∈ browser.Performance, measureName ∈ String) () { host stmt "${self}.clearMeasures(${measureName})" }
+    pub fn mark(self ∈ browser.Performance, markName ∈ String, markOptions ∈ browser.PerformanceMarkOptions optional) (browser.PerformanceMark) { host expr "${self}.mark(${markName}, ${markOptions})" }
+    pub fn clearMarks(self ∈ browser.Performance, markName ∈ String optional) () { host stmt "${self}.clearMarks(${markName})" }
+    pub fn measure(self ∈ browser.Performance, measureName ∈ String, startOrMeasureOptions ∈ String optional, endMark ∈ String optional) (browser.PerformanceMeasure) { host expr "${self}.measure(${measureName}, ${startOrMeasureOptions}, ${endMark})" }
+    pub fn measure_PerformanceMeasureOptions(self ∈ browser.Performance, measureName ∈ String, startOrMeasureOptions ∈ browser.PerformanceMeasureOptions, endMark ∈ String optional) (browser.PerformanceMeasure) { host expr "${self}.measure(${measureName}, ${startOrMeasureOptions}, ${endMark})" }
+    pub fn clearMeasures(self ∈ browser.Performance, measureName ∈ String optional) () { host stmt "${self}.clearMeasures(${measureName})" }
 }
 

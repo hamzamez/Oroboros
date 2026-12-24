@@ -71,8 +71,7 @@ module browser/CSSMathValue {
 }
 
 module browser/CSSMatrixComponent {
-    pub fn new(matrix ∈ browser.DOMMatrixReadOnly) (browser.CSSMatrixComponent) { host expr "new CSSMatrixComponent(${matrix})" }
-    pub fn new2(matrix ∈ browser.DOMMatrixReadOnly, options ∈ browser.CSSMatrixComponentOptions) (browser.CSSMatrixComponent) { host expr "new CSSMatrixComponent(${matrix}, ${options})" }
+    pub fn new(matrix ∈ browser.DOMMatrixReadOnly, options ∈ browser.CSSMatrixComponentOptions optional) (browser.CSSMatrixComponent) { host expr "new CSSMatrixComponent(${matrix}, ${options})" }
     pub fn matrix(self ∈ browser.CSSMatrixComponent) (browser.DOMMatrix) { host expr "${self}.matrix" }
     pub fn set_matrix(self ∈ browser.CSSMatrixComponent, value ∈ browser.DOMMatrix) () { host stmt "${self}.matrix = ${value}" }
 }
@@ -154,9 +153,9 @@ module browser/CSSPerspective {
 module browser/CSSRotate {
     pub fn new(angle ∈ browser.CSSNumericValue) (browser.CSSRotate) { host expr "new CSSRotate(${angle})" }
     pub fn new4(x ∈ F64, y ∈ F64, z ∈ F64, angle ∈ browser.CSSNumericValue) (browser.CSSRotate) { host expr "new CSSRotate(${x}, ${y}, ${z}, ${angle})" }
-    pub fn new4_F64(x ∈ browser.CSSNumericValue, y ∈ F64, z ∈ F64, angle ∈ browser.CSSNumericValue) (browser.CSSRotate) { host expr "new CSSRotate(${x}, ${y}, ${z}, ${angle})" }
-    pub fn new4_F64_CSSNumericValue(x ∈ F64, y ∈ browser.CSSNumericValue, z ∈ F64, angle ∈ browser.CSSNumericValue) (browser.CSSRotate) { host expr "new CSSRotate(${x}, ${y}, ${z}, ${angle})" }
-    pub fn new4_F64_F64(x ∈ F64, y ∈ F64, z ∈ browser.CSSNumericValue, angle ∈ browser.CSSNumericValue) (browser.CSSRotate) { host expr "new CSSRotate(${x}, ${y}, ${z}, ${angle})" }
+    pub fn new_F64(x ∈ browser.CSSNumericValue, y ∈ F64, z ∈ F64, angle ∈ browser.CSSNumericValue) (browser.CSSRotate) { host expr "new CSSRotate(${x}, ${y}, ${z}, ${angle})" }
+    pub fn new_F64_CSSNumericValue(x ∈ F64, y ∈ browser.CSSNumericValue, z ∈ F64, angle ∈ browser.CSSNumericValue) (browser.CSSRotate) { host expr "new CSSRotate(${x}, ${y}, ${z}, ${angle})" }
+    pub fn new_F64_F64(x ∈ F64, y ∈ F64, z ∈ browser.CSSNumericValue, angle ∈ browser.CSSNumericValue) (browser.CSSRotate) { host expr "new CSSRotate(${x}, ${y}, ${z}, ${angle})" }
     pub fn x(self ∈ browser.CSSRotate) (browser.Value) { host expr "${self}.x" }
     pub fn set_x(self ∈ browser.CSSRotate, value ∈ F64) () { host stmt "${self}.x = ${value}" }
     pub fn set_x_CSSNumericValue(self ∈ browser.CSSRotate, value ∈ browser.CSSNumericValue) () { host stmt "${self}.x = ${value}" }
@@ -171,11 +170,9 @@ module browser/CSSRotate {
 }
 
 module browser/CSSScale {
-    pub fn new(x ∈ F64, y ∈ F64) (browser.CSSScale) { host expr "new CSSScale(${x}, ${y})" }
-    pub fn new_CSSNumericValue(x ∈ browser.CSSNumericValue, y ∈ F64) (browser.CSSScale) { host expr "new CSSScale(${x}, ${y})" }
-    pub fn new3(x ∈ F64, y ∈ F64, z ∈ F64) (browser.CSSScale) { host expr "new CSSScale(${x}, ${y}, ${z})" }
-    pub fn new3_CSSNumericValue(x ∈ browser.CSSNumericValue, y ∈ F64, z ∈ F64) (browser.CSSScale) { host expr "new CSSScale(${x}, ${y}, ${z})" }
-    pub fn new3_CSSNumericValue_F64(x ∈ F64, y ∈ browser.CSSNumericValue, z ∈ F64) (browser.CSSScale) { host expr "new CSSScale(${x}, ${y}, ${z})" }
+    pub fn new(x ∈ F64, y ∈ F64, z ∈ F64 optional) (browser.CSSScale) { host expr "new CSSScale(${x}, ${y}, ${z})" }
+    pub fn new_CSSNumericValue(x ∈ browser.CSSNumericValue, y ∈ F64, z ∈ F64 optional) (browser.CSSScale) { host expr "new CSSScale(${x}, ${y}, ${z})" }
+    pub fn new_CSSNumericValue_F64(x ∈ F64, y ∈ browser.CSSNumericValue, z ∈ F64) (browser.CSSScale) { host expr "new CSSScale(${x}, ${y}, ${z})" }
     pub fn x(self ∈ browser.CSSScale) (browser.Value) { host expr "${self}.x" }
     pub fn set_x(self ∈ browser.CSSScale, value ∈ F64) () { host stmt "${self}.x = ${value}" }
     pub fn set_x_CSSNumericValue(self ∈ browser.CSSScale, value ∈ browser.CSSNumericValue) () { host stmt "${self}.x = ${value}" }
@@ -231,8 +228,7 @@ module browser/CSSTransformValue {
 }
 
 module browser/CSSTranslate {
-    pub fn new(x ∈ browser.CSSNumericValue, y ∈ browser.CSSNumericValue) (browser.CSSTranslate) { host expr "new CSSTranslate(${x}, ${y})" }
-    pub fn new3(x ∈ browser.CSSNumericValue, y ∈ browser.CSSNumericValue, z ∈ browser.CSSNumericValue) (browser.CSSTranslate) { host expr "new CSSTranslate(${x}, ${y}, ${z})" }
+    pub fn new(x ∈ browser.CSSNumericValue, y ∈ browser.CSSNumericValue, z ∈ browser.CSSNumericValue optional) (browser.CSSTranslate) { host expr "new CSSTranslate(${x}, ${y}, ${z})" }
     pub fn x(self ∈ browser.CSSTranslate) (browser.CSSNumericValue) { host expr "${self}.x" }
     pub fn set_x(self ∈ browser.CSSTranslate, value ∈ browser.CSSNumericValue) () { host stmt "${self}.x = ${value}" }
     pub fn y(self ∈ browser.CSSTranslate) (browser.CSSNumericValue) { host expr "${self}.y" }
@@ -257,9 +253,8 @@ module browser/CSSUnparsedValue {
 }
 
 module browser/CSSVariableReferenceValue {
-    pub fn new(variable ∈ String) (browser.CSSVariableReferenceValue) { host expr "new CSSVariableReferenceValue(${variable})" }
-    pub fn new2(variable ∈ String, fallback ∈ browser.CSSUnparsedValue) (browser.CSSVariableReferenceValue) { host expr "new CSSVariableReferenceValue(${variable}, ${fallback})" }
-    pub fn new2_null(variable ∈ String) (browser.CSSVariableReferenceValue) { host expr "new CSSVariableReferenceValue(${variable}, null)" }
+    pub fn new(variable ∈ String, fallback ∈ browser.CSSUnparsedValue optional) (browser.CSSVariableReferenceValue) { host expr "new CSSVariableReferenceValue(${variable}, ${fallback})" }
+    pub fn new_null(variable ∈ String) (browser.CSSVariableReferenceValue) { host expr "new CSSVariableReferenceValue(${variable}, null)" }
     pub fn variable(self ∈ browser.CSSVariableReferenceValue) (String) { host expr "${self}.variable" }
     pub fn set_variable(self ∈ browser.CSSVariableReferenceValue, value ∈ String) () { host stmt "${self}.variable = ${value}" }
     pub fn fallback(self ∈ browser.CSSVariableReferenceValue) (Option(browser.CSSUnparsedValue)) { host expr "${self}.fallback" }

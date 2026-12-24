@@ -14,12 +14,9 @@ module browser/Animation {
     pub fn set_currentTime_CSSNumericValue(self ∈ browser.Animation, value ∈ browser.CSSNumericValue) () { host stmt "${self}.currentTime = ${value}" }
     pub fn set_currentTime_null(self ∈ browser.Animation) () { host stmt "${self}.currentTime = null" }
     pub fn overallProgress(self ∈ browser.Animation) (Option(F64)) { host expr "${self}.overallProgress" }
-    pub fn new() (browser.Animation) { host expr "new Animation()" }
-    pub fn new1(effect ∈ browser.AnimationEffect) (browser.Animation) { host expr "new Animation(${effect})" }
-    pub fn new1_null() (browser.Animation) { host expr "new Animation(null)" }
-    pub fn new2(effect ∈ browser.AnimationEffect, timeline ∈ browser.AnimationTimeline) (browser.Animation) { host expr "new Animation(${effect}, ${timeline})" }
-    pub fn new2_null(timeline ∈ browser.AnimationTimeline) (browser.Animation) { host expr "new Animation(null, ${timeline})" }
-    pub fn new2_AnimationEffect(effect ∈ browser.AnimationEffect) (browser.Animation) { host expr "new Animation(${effect}, null)" }
+    pub fn new(effect ∈ browser.AnimationEffect optional, timeline ∈ browser.AnimationTimeline optional) (browser.Animation) { host expr "new Animation(${effect}, ${timeline})" }
+    pub fn new_null(timeline ∈ browser.AnimationTimeline optional) (browser.Animation) { host expr "new Animation(null, ${timeline})" }
+    pub fn new_AnimationEffect(effect ∈ browser.AnimationEffect) (browser.Animation) { host expr "new Animation(${effect}, null)" }
     pub fn id(self ∈ browser.Animation) (String) { host expr "${self}.id" }
     pub fn set_id(self ∈ browser.Animation, value ∈ String) () { host stmt "${self}.id = ${value}" }
     pub fn effect(self ∈ browser.Animation) (Option(browser.AnimationEffect)) { host expr "${self}.effect" }
@@ -54,8 +51,7 @@ module browser/Animation {
 module browser/AnimationEffect {
     pub fn getTiming(self ∈ browser.AnimationEffect) (browser.EffectTiming) { host expr "${self}.getTiming()" }
     pub fn getComputedTiming(self ∈ browser.AnimationEffect) (browser.ComputedEffectTiming) { host expr "${self}.getComputedTiming()" }
-    pub fn updateTiming(self ∈ browser.AnimationEffect) () { host stmt "${self}.updateTiming()" }
-    pub fn updateTiming1(self ∈ browser.AnimationEffect, timing ∈ browser.OptionalEffectTiming) () { host stmt "${self}.updateTiming(${timing})" }
+    pub fn updateTiming(self ∈ browser.AnimationEffect, timing ∈ browser.OptionalEffectTiming optional) () { host stmt "${self}.updateTiming(${timing})" }
 }
 
 module browser/AnimationPlayState {
@@ -113,8 +109,7 @@ module browser/ComputedEffectTiming {
 }
 
 module browser/DocumentTimeline {
-    pub fn new() (browser.DocumentTimeline) { host expr "new DocumentTimeline()" }
-    pub fn new1(options ∈ browser.DocumentTimelineOptions) (browser.DocumentTimeline) { host expr "new DocumentTimeline(${options})" }
+    pub fn new(options ∈ browser.DocumentTimelineOptions optional) (browser.DocumentTimeline) { host expr "new DocumentTimeline(${options})" }
 }
 
 module browser/DocumentTimelineOptions {
@@ -183,12 +178,10 @@ module browser/KeyframeAnimationOptions {
 module browser/KeyframeEffect {
     pub fn iterationComposite(self ∈ browser.KeyframeEffect) (browser.IterationCompositeOperation) { host expr "${self}.iterationComposite" }
     pub fn set_iterationComposite(self ∈ browser.KeyframeEffect, value ∈ browser.IterationCompositeOperation) () { host stmt "${self}.iterationComposite = ${value}" }
-    pub fn new2(target ∈ browser.Element, keyframes ∈ browser.Value) (browser.KeyframeEffect) { host expr "new KeyframeEffect(${target}, ${keyframes})" }
-    pub fn new2_null(keyframes ∈ browser.Value) (browser.KeyframeEffect) { host expr "new KeyframeEffect(null, ${keyframes})" }
-    pub fn new3(target ∈ browser.Element, keyframes ∈ browser.Value, options ∈ js.number) (browser.KeyframeEffect) { host expr "new KeyframeEffect(${target}, ${keyframes}, ${options})" }
-    pub fn new3_null(keyframes ∈ browser.Value, options ∈ js.number) (browser.KeyframeEffect) { host expr "new KeyframeEffect(null, ${keyframes}, ${options})" }
-    pub fn new3_null_F64(target ∈ browser.Element, options ∈ js.number) (browser.KeyframeEffect) { host expr "new KeyframeEffect(${target}, null, ${options})" }
-    pub fn new3_KeyframeEffectOptions(target ∈ browser.Element, keyframes ∈ browser.Value, options ∈ browser.KeyframeEffectOptions) (browser.KeyframeEffect) { host expr "new KeyframeEffect(${target}, ${keyframes}, ${options})" }
+    pub fn new2(target ∈ browser.Element, keyframes ∈ browser.Value, options ∈ js.number optional) (browser.KeyframeEffect) { host expr "new KeyframeEffect(${target}, ${keyframes}, ${options})" }
+    pub fn new_null(keyframes ∈ browser.Value, options ∈ js.number optional) (browser.KeyframeEffect) { host expr "new KeyframeEffect(null, ${keyframes}, ${options})" }
+    pub fn new_null_F64(target ∈ browser.Element, options ∈ js.number) (browser.KeyframeEffect) { host expr "new KeyframeEffect(${target}, null, ${options})" }
+    pub fn new_KeyframeEffectOptions(target ∈ browser.Element, keyframes ∈ browser.Value, options ∈ browser.KeyframeEffectOptions) (browser.KeyframeEffect) { host expr "new KeyframeEffect(${target}, ${keyframes}, ${options})" }
     pub fn new(source ∈ browser.KeyframeEffect) (browser.KeyframeEffect) { host expr "new KeyframeEffect(${source})" }
     pub fn target(self ∈ browser.KeyframeEffect) (Option(browser.Element)) { host expr "${self}.target" }
     pub fn set_target(self ∈ browser.KeyframeEffect, value ∈ browser.Element) () { host stmt "${self}.target = ${value}" }

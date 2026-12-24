@@ -48,8 +48,8 @@ fn sound(c ∈ browser.AudioContext, at ∈ 0..2^48, high ∈ Bool) () {
     ignore(AudioParam.exponentialRampToValueAtTime(GainNode.gain(g), round(F64, 0.001), end))
     ignore(AudioNode.connect(o, g))
     ignore(AudioNode.connect(g, BaseAudioContext.destination(c)))
-    AudioScheduledSourceNode.start1(o, t)
-    AudioScheduledSourceNode.stop1(o, end)
+    AudioScheduledSourceNode.start(o, t)
+    AudioScheduledSourceNode.stop(o, end)
 }
 
 // the beats before the time t are handed over, eight at the most, every fourth a higher one
@@ -89,5 +89,5 @@ export fn main() {
             say("go", if was.on { "Start" } else { "Stop" })
         })
     }
-    ignore(window.setInterval2(fn() { ahead(c, b, now(c) + 100); is = b; say("beat", decimal(is.next)) }, 25))
+    ignore(window.setInterval(fn() { ahead(c, b, now(c) + 100); is = b; say("beat", decimal(is.next)) }, 25))
 }

@@ -1,0 +1,37 @@
+# What breaks each condition of a declaration, `where`, and the error Chrome gives.
+AudioBuffer.copyFromChannel where	new AudioBuffer({ length: 1, sampleRate: 8000 }).copyFromChannel(new Float32Array(1), 1)	IndexSizeError
+AudioBuffer.copyFromChannel3 where	new AudioBuffer({ length: 1, sampleRate: 8000 }).copyFromChannel(new Float32Array(1), 1, 0)	IndexSizeError
+AudioBuffer.copyToChannel where	new AudioBuffer({ length: 1, sampleRate: 8000 }).copyToChannel(new Float32Array(1), 1)	IndexSizeError
+AudioBuffer.getChannelData where	new AudioBuffer({ length: 1, sampleRate: 8000 }).getChannelData(1)	IndexSizeError
+BaseAudioContext.createBuffer where	new OfflineAudioContext(1, 1, 8000).createBuffer(0, 1, 8000)	NotSupportedError
+BaseAudioContext.createChannelMerger where	new OfflineAudioContext(1, 1, 8000).createChannelMerger(0)	IndexSizeError
+BaseAudioContext.createChannelSplitter where	new OfflineAudioContext(1, 1, 8000).createChannelSplitter(0)	IndexSizeError
+OfflineAudioContext.new3 where	new OfflineAudioContext(0, 1, 8000)	NotSupportedError
+CanvasRenderingContext2D.createImageData2 where	document.createElement("canvas").getContext("2d").createImageData(0, 1)	IndexSizeError
+CanvasRenderingContext2D.getImageData where	document.createElement("canvas").getContext("2d").getImageData(0, 0, 0, 1)	IndexSizeError
+OffscreenCanvasRenderingContext2D.createImageData2 where	new OffscreenCanvas(1, 1).getContext("2d").createImageData(0, 1)	IndexSizeError
+OffscreenCanvasRenderingContext2D.getImageData where	new OffscreenCanvas(1, 1).getContext("2d").getImageData(0, 0, 0, 1)	IndexSizeError
+Crypto.getRandomValues where	crypto.getRandomValues(new Uint8Array(65537))	QuotaExceededError
+EncodedAudioChunk.copyTo where	new EncodedAudioChunk({ type: "key", timestamp: 0, data: new Uint8Array(2) }).copyTo(new Uint8Array(1))	TypeError
+EncodedVideoChunk.copyTo where	new EncodedVideoChunk({ type: "key", timestamp: 0, data: new Uint8Array(2) }).copyTo(new Uint8Array(1))	TypeError
+HTMLInputElement.set_maxLength where	document.createElement("input").maxLength = -1	IndexSizeError
+HTMLInputElement.set_minLength where	document.createElement("input").minLength = -1	IndexSizeError
+HTMLInputElement.set_size where	document.createElement("input").size = 0	IndexSizeError
+HTMLTextAreaElement.set_maxLength where	document.createElement("textarea").maxLength = -1	IndexSizeError
+HTMLTextAreaElement.set_minLength where	document.createElement("textarea").minLength = -1	IndexSizeError
+HTMLTableElement.insertRow where	document.createElement("table").insertRow(-2)	IndexSizeError
+HTMLTableElement.deleteRow where	document.createElement("table").deleteRow(-2)	IndexSizeError
+HTMLTableSectionElement.insertRow where	document.createElement("tbody").insertRow(-2)	IndexSizeError
+HTMLTableSectionElement.deleteRow where	document.createElement("tbody").deleteRow(-2)	IndexSizeError
+HTMLTableRowElement.insertCell where	document.createElement("tr").insertCell(-2)	IndexSizeError
+HTMLTableRowElement.deleteCell where	document.createElement("tr").deleteCell(-2)	IndexSizeError
+IDBFactory.open where	indexedDB.open("a", 0)	TypeError
+ImageData.new where	new ImageData(0, 1)	IndexSizeError
+ImageData.new_Ints where	new ImageData(new Uint8ClampedArray(6), 1)	InvalidStateError
+ImageData.new3_Ints where	new ImageData(new Uint8ClampedArray(4), 1, 2)	IndexSizeError
+ImageData.new4 where	new ImageData(new Uint8ClampedArray(4), 1, 2, {})	IndexSizeError
+Response.redirect where	Response.redirect("/", 200)	RangeError
+TimeRanges.start where	document.createElement("video").buffered.start(0)	IndexSizeError
+TimeRanges.end where	document.createElement("video").buffered.end(0)	IndexSizeError
+WebSocket.close where	new WebSocket("ws://127.0.0.1:1").close(1)	InvalidAccessError
+WebSocket.close2 where	new WebSocket("ws://127.0.0.1:1").close(1, "a")	InvalidAccessError

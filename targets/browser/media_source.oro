@@ -33,8 +33,7 @@ module browser/MediaSource {
     pub fn canConstructInDedicatedWorker() (Bool) { host expr "MediaSource.canConstructInDedicatedWorker" }
     pub fn addSourceBuffer(self ∈ browser.MediaSource, type ∈ String) (result.Result(browser.SourceBuffer, js.Error)) throws { host expr "${self}.addSourceBuffer(${type})" }
     pub fn removeSourceBuffer(self ∈ browser.MediaSource, sourceBuffer ∈ browser.SourceBuffer) () { host stmt "${self}.removeSourceBuffer(${sourceBuffer})" }
-    pub fn endOfStream(self ∈ browser.MediaSource) () { host stmt "${self}.endOfStream()" }
-    pub fn endOfStream1(self ∈ browser.MediaSource, error ∈ browser.EndOfStreamError) () { host stmt "${self}.endOfStream(${error})" }
+    pub fn endOfStream(self ∈ browser.MediaSource, error ∈ browser.EndOfStreamError optional) () { host stmt "${self}.endOfStream(${error})" }
     pub fn setLiveSeekableRange(self ∈ browser.MediaSource, start ∈ F64, end ∈ F64) () { host stmt "${self}.setLiveSeekableRange(${start}, ${end})" }
     pub fn clearLiveSeekableRange(self ∈ browser.MediaSource) () { host stmt "${self}.clearLiveSeekableRange()" }
     pub fn isTypeSupported(type ∈ String) (Bool) { host expr "MediaSource.isTypeSupported(${type})" }

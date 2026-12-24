@@ -14,8 +14,7 @@ module browser/SpeechGrammarList {
     pub fn new() (browser.SpeechGrammarList) { host expr "new SpeechGrammarList()" }
     pub fn length(self ∈ browser.SpeechGrammarList) (0..2^32-1) { host expr "${self}.length" }
     pub fn item(self ∈ browser.SpeechGrammarList, index ∈ 0..2^32-1) (Option(browser.SpeechGrammar)) { host expr "${self}.item(${index})" }
-    pub fn addFromString(self ∈ browser.SpeechGrammarList, string ∈ String) () { host stmt "${self}.addFromString(${string})" }
-    pub fn addFromString2(self ∈ browser.SpeechGrammarList, string ∈ String, weight ∈ F64) () { host stmt "${self}.addFromString(${string}, ${weight})" }
+    pub fn addFromString(self ∈ browser.SpeechGrammarList, string ∈ String, weight ∈ F64 optional) () { host stmt "${self}.addFromString(${string}, ${weight})" }
 }
 
 module browser/SpeechRecognition {
@@ -37,8 +36,7 @@ module browser/SpeechRecognition {
     pub fn set_processLocally(self ∈ browser.SpeechRecognition, value ∈ Bool) () { host stmt "${self}.processLocally = ${value}" }
     pub fn phrases(self ∈ browser.SpeechRecognition) (Array(browser.SpeechRecognitionPhrase)) { host expr "${self}.phrases" }
     pub fn set_phrases(self ∈ browser.SpeechRecognition, value ∈ Array(browser.SpeechRecognitionPhrase)) () ensure value' == value && value' ↦ _ { host stmt "${self}.phrases = ${value}" }
-    pub fn start(self ∈ browser.SpeechRecognition) () { host stmt "${self}.start()" }
-    pub fn start1(self ∈ browser.SpeechRecognition, audioTrack ∈ browser.MediaStreamTrack) () { host stmt "${self}.start(${audioTrack})" }
+    pub fn start(self ∈ browser.SpeechRecognition, audioTrack ∈ browser.MediaStreamTrack optional) () { host stmt "${self}.start(${audioTrack})" }
     pub fn stop(self ∈ browser.SpeechRecognition) () { host stmt "${self}.stop()" }
     pub fn abort(self ∈ browser.SpeechRecognition) () { host stmt "${self}.abort()" }
     pub fn available(options ∈ browser.SpeechRecognitionOptions) (result.Result(browser.Promise(browser.SpeechRecognitionAvailabilityStatus), js.Error)) throws { host expr "SpeechRecognition.available(${options})" }
@@ -132,8 +130,7 @@ module browser/SpeechRecognitionOptions {
 
 module browser/SpeechRecognitionPhrase {
     use result
-    pub fn new(phrase ∈ String) (result.Result(browser.SpeechRecognitionPhrase, js.Error)) throws { host expr "new SpeechRecognitionPhrase(${phrase})" }
-    pub fn new2(phrase ∈ String, boost ∈ F64) (result.Result(browser.SpeechRecognitionPhrase, js.Error)) throws { host expr "new SpeechRecognitionPhrase(${phrase}, ${boost})" }
+    pub fn new(phrase ∈ String, boost ∈ F64 optional) (result.Result(browser.SpeechRecognitionPhrase, js.Error)) throws { host expr "new SpeechRecognitionPhrase(${phrase}, ${boost})" }
     pub fn phrase(self ∈ browser.SpeechRecognitionPhrase) (String) { host expr "${self}.phrase" }
     pub fn boost(self ∈ browser.SpeechRecognitionPhrase) (F64) { host expr "${self}.boost" }
 }
@@ -218,8 +215,7 @@ module browser/SpeechSynthesisEventInit {
 }
 
 module browser/SpeechSynthesisUtterance {
-    pub fn new() (browser.SpeechSynthesisUtterance) { host expr "new SpeechSynthesisUtterance()" }
-    pub fn new1(text ∈ String) (browser.SpeechSynthesisUtterance) { host expr "new SpeechSynthesisUtterance(${text})" }
+    pub fn new(text ∈ String optional) (browser.SpeechSynthesisUtterance) { host expr "new SpeechSynthesisUtterance(${text})" }
     pub fn text(self ∈ browser.SpeechSynthesisUtterance) (String) { host expr "${self}.text" }
     pub fn set_text(self ∈ browser.SpeechSynthesisUtterance, value ∈ String) () { host stmt "${self}.text = ${value}" }
     pub fn lang(self ∈ browser.SpeechSynthesisUtterance) (String) { host expr "${self}.lang" }

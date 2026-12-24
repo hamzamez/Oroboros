@@ -8,9 +8,8 @@ module browser/DOMMatrix {
     use result
     pub fn new() (browser.DOMMatrix) { host expr "new DOMMatrix()" }
     pub fn new1(init ∈ String) (result.Result(browser.DOMMatrix, js.Error)) throws { host expr "new DOMMatrix(${init})" }
-    pub fn new1_F64s(init ∈ Array(js.number)) (browser.DOMMatrix) ensure init' == init && init' ↦ _ { host expr "new DOMMatrix(${init})" }
-    pub fn fromMatrix() (browser.DOMMatrix) { host expr "DOMMatrix.fromMatrix()" }
-    pub fn fromMatrix1(other ∈ browser.DOMMatrixInit) (browser.DOMMatrix) { host expr "DOMMatrix.fromMatrix(${other})" }
+    pub fn new_F64s(init ∈ Array(js.number)) (browser.DOMMatrix) ensure init' == init && init' ↦ _ { host expr "new DOMMatrix(${init})" }
+    pub fn fromMatrix(other ∈ browser.DOMMatrixInit optional) (browser.DOMMatrix) { host expr "DOMMatrix.fromMatrix(${other})" }
     pub fn fromFloat32Array(array32 ∈ Array(js.number)) (browser.DOMMatrix) { host expr "DOMMatrix.fromFloat32Array(new Float32Array(${array32}))" }
     pub fn fromFloat64Array(array64 ∈ Array(js.number)) (browser.DOMMatrix) { host expr "DOMMatrix.fromFloat64Array(new Float64Array(${array64}))" }
     pub fn a(self ∈ browser.DOMMatrix) (js.number) { host expr "${self}.a" }
@@ -57,42 +56,16 @@ module browser/DOMMatrix {
     pub fn set_m43(self ∈ browser.DOMMatrix, value ∈ js.number) () { host stmt "${self}.m43 = ${value}" }
     pub fn m44(self ∈ browser.DOMMatrix) (js.number) { host expr "${self}.m44" }
     pub fn set_m44(self ∈ browser.DOMMatrix, value ∈ js.number) () { host stmt "${self}.m44 = ${value}" }
-    pub fn multiplySelf(self ∈ browser.DOMMatrix) (browser.DOMMatrix) { host expr "${self}.multiplySelf()" }
-    pub fn multiplySelf1(self ∈ browser.DOMMatrix, other ∈ browser.DOMMatrixInit) (browser.DOMMatrix) { host expr "${self}.multiplySelf(${other})" }
-    pub fn preMultiplySelf(self ∈ browser.DOMMatrix) (browser.DOMMatrix) { host expr "${self}.preMultiplySelf()" }
-    pub fn preMultiplySelf1(self ∈ browser.DOMMatrix, other ∈ browser.DOMMatrixInit) (browser.DOMMatrix) { host expr "${self}.preMultiplySelf(${other})" }
-    pub fn translateSelf(self ∈ browser.DOMMatrix) (browser.DOMMatrix) { host expr "${self}.translateSelf()" }
-    pub fn translateSelf1(self ∈ browser.DOMMatrix, tx ∈ js.number) (browser.DOMMatrix) { host expr "${self}.translateSelf(${tx})" }
-    pub fn translateSelf2(self ∈ browser.DOMMatrix, tx ∈ js.number, ty ∈ js.number) (browser.DOMMatrix) { host expr "${self}.translateSelf(${tx}, ${ty})" }
-    pub fn translateSelf3(self ∈ browser.DOMMatrix, tx ∈ js.number, ty ∈ js.number, tz ∈ js.number) (browser.DOMMatrix) { host expr "${self}.translateSelf(${tx}, ${ty}, ${tz})" }
-    pub fn scaleSelf(self ∈ browser.DOMMatrix) (browser.DOMMatrix) { host expr "${self}.scaleSelf()" }
-    pub fn scaleSelf1(self ∈ browser.DOMMatrix, scaleX ∈ js.number) (browser.DOMMatrix) { host expr "${self}.scaleSelf(${scaleX})" }
-    pub fn scaleSelf2(self ∈ browser.DOMMatrix, scaleX ∈ js.number, scaleY ∈ js.number) (browser.DOMMatrix) { host expr "${self}.scaleSelf(${scaleX}, ${scaleY})" }
-    pub fn scaleSelf3(self ∈ browser.DOMMatrix, scaleX ∈ js.number, scaleY ∈ js.number, scaleZ ∈ js.number) (browser.DOMMatrix) { host expr "${self}.scaleSelf(${scaleX}, ${scaleY}, ${scaleZ})" }
-    pub fn scaleSelf4(self ∈ browser.DOMMatrix, scaleX ∈ js.number, scaleY ∈ js.number, scaleZ ∈ js.number, originX ∈ js.number) (browser.DOMMatrix) { host expr "${self}.scaleSelf(${scaleX}, ${scaleY}, ${scaleZ}, ${originX})" }
-    pub fn scaleSelf5(self ∈ browser.DOMMatrix, scaleX ∈ js.number, scaleY ∈ js.number, scaleZ ∈ js.number, originX ∈ js.number, originY ∈ js.number) (browser.DOMMatrix) { host expr "${self}.scaleSelf(${scaleX}, ${scaleY}, ${scaleZ}, ${originX}, ${originY})" }
-    pub fn scaleSelf6(self ∈ browser.DOMMatrix, scaleX ∈ js.number, scaleY ∈ js.number, scaleZ ∈ js.number, originX ∈ js.number, originY ∈ js.number, originZ ∈ js.number) (browser.DOMMatrix) { host expr "${self}.scaleSelf(${scaleX}, ${scaleY}, ${scaleZ}, ${originX}, ${originY}, ${originZ})" }
-    pub fn scale3dSelf(self ∈ browser.DOMMatrix) (browser.DOMMatrix) { host expr "${self}.scale3dSelf()" }
-    pub fn scale3dSelf1(self ∈ browser.DOMMatrix, scale ∈ js.number) (browser.DOMMatrix) { host expr "${self}.scale3dSelf(${scale})" }
-    pub fn scale3dSelf2(self ∈ browser.DOMMatrix, scale ∈ js.number, originX ∈ js.number) (browser.DOMMatrix) { host expr "${self}.scale3dSelf(${scale}, ${originX})" }
-    pub fn scale3dSelf3(self ∈ browser.DOMMatrix, scale ∈ js.number, originX ∈ js.number, originY ∈ js.number) (browser.DOMMatrix) { host expr "${self}.scale3dSelf(${scale}, ${originX}, ${originY})" }
-    pub fn scale3dSelf4(self ∈ browser.DOMMatrix, scale ∈ js.number, originX ∈ js.number, originY ∈ js.number, originZ ∈ js.number) (browser.DOMMatrix) { host expr "${self}.scale3dSelf(${scale}, ${originX}, ${originY}, ${originZ})" }
-    pub fn rotateSelf(self ∈ browser.DOMMatrix) (browser.DOMMatrix) { host expr "${self}.rotateSelf()" }
-    pub fn rotateSelf1(self ∈ browser.DOMMatrix, rotX ∈ js.number) (browser.DOMMatrix) { host expr "${self}.rotateSelf(${rotX})" }
-    pub fn rotateSelf2(self ∈ browser.DOMMatrix, rotX ∈ js.number, rotY ∈ js.number) (browser.DOMMatrix) { host expr "${self}.rotateSelf(${rotX}, ${rotY})" }
-    pub fn rotateSelf3(self ∈ browser.DOMMatrix, rotX ∈ js.number, rotY ∈ js.number, rotZ ∈ js.number) (browser.DOMMatrix) { host expr "${self}.rotateSelf(${rotX}, ${rotY}, ${rotZ})" }
-    pub fn rotateFromVectorSelf(self ∈ browser.DOMMatrix) (browser.DOMMatrix) { host expr "${self}.rotateFromVectorSelf()" }
-    pub fn rotateFromVectorSelf1(self ∈ browser.DOMMatrix, x ∈ js.number) (browser.DOMMatrix) { host expr "${self}.rotateFromVectorSelf(${x})" }
-    pub fn rotateFromVectorSelf2(self ∈ browser.DOMMatrix, x ∈ js.number, y ∈ js.number) (browser.DOMMatrix) { host expr "${self}.rotateFromVectorSelf(${x}, ${y})" }
-    pub fn rotateAxisAngleSelf(self ∈ browser.DOMMatrix) (browser.DOMMatrix) { host expr "${self}.rotateAxisAngleSelf()" }
-    pub fn rotateAxisAngleSelf1(self ∈ browser.DOMMatrix, x ∈ js.number) (browser.DOMMatrix) { host expr "${self}.rotateAxisAngleSelf(${x})" }
-    pub fn rotateAxisAngleSelf2(self ∈ browser.DOMMatrix, x ∈ js.number, y ∈ js.number) (browser.DOMMatrix) { host expr "${self}.rotateAxisAngleSelf(${x}, ${y})" }
-    pub fn rotateAxisAngleSelf3(self ∈ browser.DOMMatrix, x ∈ js.number, y ∈ js.number, z ∈ js.number) (browser.DOMMatrix) { host expr "${self}.rotateAxisAngleSelf(${x}, ${y}, ${z})" }
-    pub fn rotateAxisAngleSelf4(self ∈ browser.DOMMatrix, x ∈ js.number, y ∈ js.number, z ∈ js.number, angle ∈ js.number) (browser.DOMMatrix) { host expr "${self}.rotateAxisAngleSelf(${x}, ${y}, ${z}, ${angle})" }
-    pub fn skewXSelf(self ∈ browser.DOMMatrix) (browser.DOMMatrix) { host expr "${self}.skewXSelf()" }
-    pub fn skewXSelf1(self ∈ browser.DOMMatrix, sx ∈ js.number) (browser.DOMMatrix) { host expr "${self}.skewXSelf(${sx})" }
-    pub fn skewYSelf(self ∈ browser.DOMMatrix) (browser.DOMMatrix) { host expr "${self}.skewYSelf()" }
-    pub fn skewYSelf1(self ∈ browser.DOMMatrix, sy ∈ js.number) (browser.DOMMatrix) { host expr "${self}.skewYSelf(${sy})" }
+    pub fn multiplySelf(self ∈ browser.DOMMatrix, other ∈ browser.DOMMatrixInit optional) (browser.DOMMatrix) { host expr "${self}.multiplySelf(${other})" }
+    pub fn preMultiplySelf(self ∈ browser.DOMMatrix, other ∈ browser.DOMMatrixInit optional) (browser.DOMMatrix) { host expr "${self}.preMultiplySelf(${other})" }
+    pub fn translateSelf(self ∈ browser.DOMMatrix, tx ∈ js.number optional, ty ∈ js.number optional, tz ∈ js.number optional) (browser.DOMMatrix) { host expr "${self}.translateSelf(${tx}, ${ty}, ${tz})" }
+    pub fn scaleSelf(self ∈ browser.DOMMatrix, scaleX ∈ js.number optional, scaleY ∈ js.number optional, scaleZ ∈ js.number optional, originX ∈ js.number optional, originY ∈ js.number optional, originZ ∈ js.number optional) (browser.DOMMatrix) { host expr "${self}.scaleSelf(${scaleX}, ${scaleY}, ${scaleZ}, ${originX}, ${originY}, ${originZ})" }
+    pub fn scale3dSelf(self ∈ browser.DOMMatrix, scale ∈ js.number optional, originX ∈ js.number optional, originY ∈ js.number optional, originZ ∈ js.number optional) (browser.DOMMatrix) { host expr "${self}.scale3dSelf(${scale}, ${originX}, ${originY}, ${originZ})" }
+    pub fn rotateSelf(self ∈ browser.DOMMatrix, rotX ∈ js.number optional, rotY ∈ js.number optional, rotZ ∈ js.number optional) (browser.DOMMatrix) { host expr "${self}.rotateSelf(${rotX}, ${rotY}, ${rotZ})" }
+    pub fn rotateFromVectorSelf(self ∈ browser.DOMMatrix, x ∈ js.number optional, y ∈ js.number optional) (browser.DOMMatrix) { host expr "${self}.rotateFromVectorSelf(${x}, ${y})" }
+    pub fn rotateAxisAngleSelf(self ∈ browser.DOMMatrix, x ∈ js.number optional, y ∈ js.number optional, z ∈ js.number optional, angle ∈ js.number optional) (browser.DOMMatrix) { host expr "${self}.rotateAxisAngleSelf(${x}, ${y}, ${z}, ${angle})" }
+    pub fn skewXSelf(self ∈ browser.DOMMatrix, sx ∈ js.number optional) (browser.DOMMatrix) { host expr "${self}.skewXSelf(${sx})" }
+    pub fn skewYSelf(self ∈ browser.DOMMatrix, sy ∈ js.number optional) (browser.DOMMatrix) { host expr "${self}.skewYSelf(${sy})" }
     pub fn invertSelf(self ∈ browser.DOMMatrix) (browser.DOMMatrix) { host expr "${self}.invertSelf()" }
     pub fn setMatrixValue(self ∈ browser.DOMMatrix, transformList ∈ String) (result.Result(browser.DOMMatrix, js.Error)) throws { host expr "${self}.setMatrixValue(${transformList})" }
 }
@@ -155,9 +128,8 @@ module browser/DOMMatrixReadOnly {
     use result
     pub fn new() (browser.DOMMatrixReadOnly) { host expr "new DOMMatrixReadOnly()" }
     pub fn new1(init ∈ String) (result.Result(browser.DOMMatrixReadOnly, js.Error)) throws { host expr "new DOMMatrixReadOnly(${init})" }
-    pub fn new1_F64s(init ∈ Array(js.number)) (browser.DOMMatrixReadOnly) ensure init' == init && init' ↦ _ { host expr "new DOMMatrixReadOnly(${init})" }
-    pub fn fromMatrix() (browser.DOMMatrixReadOnly) { host expr "DOMMatrixReadOnly.fromMatrix()" }
-    pub fn fromMatrix1(other ∈ browser.DOMMatrixInit) (browser.DOMMatrixReadOnly) { host expr "DOMMatrixReadOnly.fromMatrix(${other})" }
+    pub fn new_F64s(init ∈ Array(js.number)) (browser.DOMMatrixReadOnly) ensure init' == init && init' ↦ _ { host expr "new DOMMatrixReadOnly(${init})" }
+    pub fn fromMatrix(other ∈ browser.DOMMatrixInit optional) (browser.DOMMatrixReadOnly) { host expr "DOMMatrixReadOnly.fromMatrix(${other})" }
     pub fn fromFloat32Array(array32 ∈ Array(js.number)) (browser.DOMMatrixReadOnly) { host expr "DOMMatrixReadOnly.fromFloat32Array(new Float32Array(${array32}))" }
     pub fn fromFloat64Array(array64 ∈ Array(js.number)) (browser.DOMMatrixReadOnly) { host expr "DOMMatrixReadOnly.fromFloat64Array(new Float64Array(${array64}))" }
     pub fn a(self ∈ browser.DOMMatrixReadOnly) (js.number) { host expr "${self}.a" }
@@ -184,48 +156,20 @@ module browser/DOMMatrixReadOnly {
     pub fn m44(self ∈ browser.DOMMatrixReadOnly) (js.number) { host expr "${self}.m44" }
     pub fn is2D(self ∈ browser.DOMMatrixReadOnly) (Bool) { host expr "${self}.is2D" }
     pub fn isIdentity(self ∈ browser.DOMMatrixReadOnly) (Bool) { host expr "${self}.isIdentity" }
-    pub fn translate(self ∈ browser.DOMMatrixReadOnly) (browser.DOMMatrix) { host expr "${self}.translate()" }
-    pub fn translate1(self ∈ browser.DOMMatrixReadOnly, tx ∈ js.number) (browser.DOMMatrix) { host expr "${self}.translate(${tx})" }
-    pub fn translate2(self ∈ browser.DOMMatrixReadOnly, tx ∈ js.number, ty ∈ js.number) (browser.DOMMatrix) { host expr "${self}.translate(${tx}, ${ty})" }
-    pub fn translate3(self ∈ browser.DOMMatrixReadOnly, tx ∈ js.number, ty ∈ js.number, tz ∈ js.number) (browser.DOMMatrix) { host expr "${self}.translate(${tx}, ${ty}, ${tz})" }
-    pub fn scale(self ∈ browser.DOMMatrixReadOnly) (browser.DOMMatrix) { host expr "${self}.scale()" }
-    pub fn scale1(self ∈ browser.DOMMatrixReadOnly, scaleX ∈ js.number) (browser.DOMMatrix) { host expr "${self}.scale(${scaleX})" }
-    pub fn scale2(self ∈ browser.DOMMatrixReadOnly, scaleX ∈ js.number, scaleY ∈ js.number) (browser.DOMMatrix) { host expr "${self}.scale(${scaleX}, ${scaleY})" }
-    pub fn scale3(self ∈ browser.DOMMatrixReadOnly, scaleX ∈ js.number, scaleY ∈ js.number, scaleZ ∈ js.number) (browser.DOMMatrix) { host expr "${self}.scale(${scaleX}, ${scaleY}, ${scaleZ})" }
-    pub fn scale4(self ∈ browser.DOMMatrixReadOnly, scaleX ∈ js.number, scaleY ∈ js.number, scaleZ ∈ js.number, originX ∈ js.number) (browser.DOMMatrix) { host expr "${self}.scale(${scaleX}, ${scaleY}, ${scaleZ}, ${originX})" }
-    pub fn scale5(self ∈ browser.DOMMatrixReadOnly, scaleX ∈ js.number, scaleY ∈ js.number, scaleZ ∈ js.number, originX ∈ js.number, originY ∈ js.number) (browser.DOMMatrix) { host expr "${self}.scale(${scaleX}, ${scaleY}, ${scaleZ}, ${originX}, ${originY})" }
-    pub fn scale6(self ∈ browser.DOMMatrixReadOnly, scaleX ∈ js.number, scaleY ∈ js.number, scaleZ ∈ js.number, originX ∈ js.number, originY ∈ js.number, originZ ∈ js.number) (browser.DOMMatrix) { host expr "${self}.scale(${scaleX}, ${scaleY}, ${scaleZ}, ${originX}, ${originY}, ${originZ})" }
-    pub fn scaleNonUniform(self ∈ browser.DOMMatrixReadOnly) (browser.DOMMatrix) { host expr "${self}.scaleNonUniform()" }
-    pub fn scaleNonUniform1(self ∈ browser.DOMMatrixReadOnly, scaleX ∈ js.number) (browser.DOMMatrix) { host expr "${self}.scaleNonUniform(${scaleX})" }
-    pub fn scaleNonUniform2(self ∈ browser.DOMMatrixReadOnly, scaleX ∈ js.number, scaleY ∈ js.number) (browser.DOMMatrix) { host expr "${self}.scaleNonUniform(${scaleX}, ${scaleY})" }
-    pub fn scale3d(self ∈ browser.DOMMatrixReadOnly) (browser.DOMMatrix) { host expr "${self}.scale3d()" }
-    pub fn scale3d1(self ∈ browser.DOMMatrixReadOnly, scale ∈ js.number) (browser.DOMMatrix) { host expr "${self}.scale3d(${scale})" }
-    pub fn scale3d2(self ∈ browser.DOMMatrixReadOnly, scale ∈ js.number, originX ∈ js.number) (browser.DOMMatrix) { host expr "${self}.scale3d(${scale}, ${originX})" }
-    pub fn scale3d3(self ∈ browser.DOMMatrixReadOnly, scale ∈ js.number, originX ∈ js.number, originY ∈ js.number) (browser.DOMMatrix) { host expr "${self}.scale3d(${scale}, ${originX}, ${originY})" }
-    pub fn scale3d4(self ∈ browser.DOMMatrixReadOnly, scale ∈ js.number, originX ∈ js.number, originY ∈ js.number, originZ ∈ js.number) (browser.DOMMatrix) { host expr "${self}.scale3d(${scale}, ${originX}, ${originY}, ${originZ})" }
-    pub fn rotate(self ∈ browser.DOMMatrixReadOnly) (browser.DOMMatrix) { host expr "${self}.rotate()" }
-    pub fn rotate1(self ∈ browser.DOMMatrixReadOnly, rotX ∈ js.number) (browser.DOMMatrix) { host expr "${self}.rotate(${rotX})" }
-    pub fn rotate2(self ∈ browser.DOMMatrixReadOnly, rotX ∈ js.number, rotY ∈ js.number) (browser.DOMMatrix) { host expr "${self}.rotate(${rotX}, ${rotY})" }
-    pub fn rotate3(self ∈ browser.DOMMatrixReadOnly, rotX ∈ js.number, rotY ∈ js.number, rotZ ∈ js.number) (browser.DOMMatrix) { host expr "${self}.rotate(${rotX}, ${rotY}, ${rotZ})" }
-    pub fn rotateFromVector(self ∈ browser.DOMMatrixReadOnly) (browser.DOMMatrix) { host expr "${self}.rotateFromVector()" }
-    pub fn rotateFromVector1(self ∈ browser.DOMMatrixReadOnly, x ∈ js.number) (browser.DOMMatrix) { host expr "${self}.rotateFromVector(${x})" }
-    pub fn rotateFromVector2(self ∈ browser.DOMMatrixReadOnly, x ∈ js.number, y ∈ js.number) (browser.DOMMatrix) { host expr "${self}.rotateFromVector(${x}, ${y})" }
-    pub fn rotateAxisAngle(self ∈ browser.DOMMatrixReadOnly) (browser.DOMMatrix) { host expr "${self}.rotateAxisAngle()" }
-    pub fn rotateAxisAngle1(self ∈ browser.DOMMatrixReadOnly, x ∈ js.number) (browser.DOMMatrix) { host expr "${self}.rotateAxisAngle(${x})" }
-    pub fn rotateAxisAngle2(self ∈ browser.DOMMatrixReadOnly, x ∈ js.number, y ∈ js.number) (browser.DOMMatrix) { host expr "${self}.rotateAxisAngle(${x}, ${y})" }
-    pub fn rotateAxisAngle3(self ∈ browser.DOMMatrixReadOnly, x ∈ js.number, y ∈ js.number, z ∈ js.number) (browser.DOMMatrix) { host expr "${self}.rotateAxisAngle(${x}, ${y}, ${z})" }
-    pub fn rotateAxisAngle4(self ∈ browser.DOMMatrixReadOnly, x ∈ js.number, y ∈ js.number, z ∈ js.number, angle ∈ js.number) (browser.DOMMatrix) { host expr "${self}.rotateAxisAngle(${x}, ${y}, ${z}, ${angle})" }
-    pub fn skewX(self ∈ browser.DOMMatrixReadOnly) (browser.DOMMatrix) { host expr "${self}.skewX()" }
-    pub fn skewX1(self ∈ browser.DOMMatrixReadOnly, sx ∈ js.number) (browser.DOMMatrix) { host expr "${self}.skewX(${sx})" }
-    pub fn skewY(self ∈ browser.DOMMatrixReadOnly) (browser.DOMMatrix) { host expr "${self}.skewY()" }
-    pub fn skewY1(self ∈ browser.DOMMatrixReadOnly, sy ∈ js.number) (browser.DOMMatrix) { host expr "${self}.skewY(${sy})" }
-    pub fn multiply(self ∈ browser.DOMMatrixReadOnly) (browser.DOMMatrix) { host expr "${self}.multiply()" }
-    pub fn multiply1(self ∈ browser.DOMMatrixReadOnly, other ∈ browser.DOMMatrixInit) (browser.DOMMatrix) { host expr "${self}.multiply(${other})" }
+    pub fn translate(self ∈ browser.DOMMatrixReadOnly, tx ∈ js.number optional, ty ∈ js.number optional, tz ∈ js.number optional) (browser.DOMMatrix) { host expr "${self}.translate(${tx}, ${ty}, ${tz})" }
+    pub fn scale(self ∈ browser.DOMMatrixReadOnly, scaleX ∈ js.number optional, scaleY ∈ js.number optional, scaleZ ∈ js.number optional, originX ∈ js.number optional, originY ∈ js.number optional, originZ ∈ js.number optional) (browser.DOMMatrix) { host expr "${self}.scale(${scaleX}, ${scaleY}, ${scaleZ}, ${originX}, ${originY}, ${originZ})" }
+    pub fn scaleNonUniform(self ∈ browser.DOMMatrixReadOnly, scaleX ∈ js.number optional, scaleY ∈ js.number optional) (browser.DOMMatrix) { host expr "${self}.scaleNonUniform(${scaleX}, ${scaleY})" }
+    pub fn scale3d(self ∈ browser.DOMMatrixReadOnly, scale ∈ js.number optional, originX ∈ js.number optional, originY ∈ js.number optional, originZ ∈ js.number optional) (browser.DOMMatrix) { host expr "${self}.scale3d(${scale}, ${originX}, ${originY}, ${originZ})" }
+    pub fn rotate(self ∈ browser.DOMMatrixReadOnly, rotX ∈ js.number optional, rotY ∈ js.number optional, rotZ ∈ js.number optional) (browser.DOMMatrix) { host expr "${self}.rotate(${rotX}, ${rotY}, ${rotZ})" }
+    pub fn rotateFromVector(self ∈ browser.DOMMatrixReadOnly, x ∈ js.number optional, y ∈ js.number optional) (browser.DOMMatrix) { host expr "${self}.rotateFromVector(${x}, ${y})" }
+    pub fn rotateAxisAngle(self ∈ browser.DOMMatrixReadOnly, x ∈ js.number optional, y ∈ js.number optional, z ∈ js.number optional, angle ∈ js.number optional) (browser.DOMMatrix) { host expr "${self}.rotateAxisAngle(${x}, ${y}, ${z}, ${angle})" }
+    pub fn skewX(self ∈ browser.DOMMatrixReadOnly, sx ∈ js.number optional) (browser.DOMMatrix) { host expr "${self}.skewX(${sx})" }
+    pub fn skewY(self ∈ browser.DOMMatrixReadOnly, sy ∈ js.number optional) (browser.DOMMatrix) { host expr "${self}.skewY(${sy})" }
+    pub fn multiply(self ∈ browser.DOMMatrixReadOnly, other ∈ browser.DOMMatrixInit optional) (browser.DOMMatrix) { host expr "${self}.multiply(${other})" }
     pub fn flipX(self ∈ browser.DOMMatrixReadOnly) (browser.DOMMatrix) { host expr "${self}.flipX()" }
     pub fn flipY(self ∈ browser.DOMMatrixReadOnly) (browser.DOMMatrix) { host expr "${self}.flipY()" }
     pub fn inverse(self ∈ browser.DOMMatrixReadOnly) (browser.DOMMatrix) { host expr "${self}.inverse()" }
-    pub fn transformPoint(self ∈ browser.DOMMatrixReadOnly) (browser.DOMPoint) { host expr "${self}.transformPoint()" }
-    pub fn transformPoint1(self ∈ browser.DOMMatrixReadOnly, point ∈ browser.DOMPointInit) (browser.DOMPoint) { host expr "${self}.transformPoint(${point})" }
+    pub fn transformPoint(self ∈ browser.DOMMatrixReadOnly, point ∈ browser.DOMPointInit optional) (browser.DOMPoint) { host expr "${self}.transformPoint(${point})" }
     pub fn toFloat32Array(self ∈ browser.DOMMatrixReadOnly) (Array(js.number)) { host expr "${self}.toFloat32Array()" }
     pub fn toFloat64Array(self ∈ browser.DOMMatrixReadOnly) (Array(js.number)) { host expr "${self}.toFloat64Array()" }
     pub fn toString(self ∈ browser.DOMMatrixReadOnly) (String) { host expr "${self}.toString()" }
@@ -233,13 +177,8 @@ module browser/DOMMatrixReadOnly {
 }
 
 module browser/DOMPoint {
-    pub fn new() (browser.DOMPoint) { host expr "new DOMPoint()" }
-    pub fn new1(x ∈ js.number) (browser.DOMPoint) { host expr "new DOMPoint(${x})" }
-    pub fn new2(x ∈ js.number, y ∈ js.number) (browser.DOMPoint) { host expr "new DOMPoint(${x}, ${y})" }
-    pub fn new3(x ∈ js.number, y ∈ js.number, z ∈ js.number) (browser.DOMPoint) { host expr "new DOMPoint(${x}, ${y}, ${z})" }
-    pub fn new4(x ∈ js.number, y ∈ js.number, z ∈ js.number, w ∈ js.number) (browser.DOMPoint) { host expr "new DOMPoint(${x}, ${y}, ${z}, ${w})" }
-    pub fn fromPoint() (browser.DOMPoint) { host expr "DOMPoint.fromPoint()" }
-    pub fn fromPoint1(other ∈ browser.DOMPointInit) (browser.DOMPoint) { host expr "DOMPoint.fromPoint(${other})" }
+    pub fn new(x ∈ js.number optional, y ∈ js.number optional, z ∈ js.number optional, w ∈ js.number optional) (browser.DOMPoint) { host expr "new DOMPoint(${x}, ${y}, ${z}, ${w})" }
+    pub fn fromPoint(other ∈ browser.DOMPointInit optional) (browser.DOMPoint) { host expr "DOMPoint.fromPoint(${other})" }
     pub fn x(self ∈ browser.DOMPoint) (js.number) { host expr "${self}.x" }
     pub fn set_x(self ∈ browser.DOMPoint, value ∈ js.number) () { host stmt "${self}.x = ${value}" }
     pub fn y(self ∈ browser.DOMPoint) (js.number) { host expr "${self}.y" }
@@ -263,32 +202,20 @@ module browser/DOMPointInit {
 }
 
 module browser/DOMPointReadOnly {
-    pub fn new() (browser.DOMPointReadOnly) { host expr "new DOMPointReadOnly()" }
-    pub fn new1(x ∈ js.number) (browser.DOMPointReadOnly) { host expr "new DOMPointReadOnly(${x})" }
-    pub fn new2(x ∈ js.number, y ∈ js.number) (browser.DOMPointReadOnly) { host expr "new DOMPointReadOnly(${x}, ${y})" }
-    pub fn new3(x ∈ js.number, y ∈ js.number, z ∈ js.number) (browser.DOMPointReadOnly) { host expr "new DOMPointReadOnly(${x}, ${y}, ${z})" }
-    pub fn new4(x ∈ js.number, y ∈ js.number, z ∈ js.number, w ∈ js.number) (browser.DOMPointReadOnly) { host expr "new DOMPointReadOnly(${x}, ${y}, ${z}, ${w})" }
-    pub fn fromPoint() (browser.DOMPointReadOnly) { host expr "DOMPointReadOnly.fromPoint()" }
-    pub fn fromPoint1(other ∈ browser.DOMPointInit) (browser.DOMPointReadOnly) { host expr "DOMPointReadOnly.fromPoint(${other})" }
+    pub fn new(x ∈ js.number optional, y ∈ js.number optional, z ∈ js.number optional, w ∈ js.number optional) (browser.DOMPointReadOnly) { host expr "new DOMPointReadOnly(${x}, ${y}, ${z}, ${w})" }
+    pub fn fromPoint(other ∈ browser.DOMPointInit optional) (browser.DOMPointReadOnly) { host expr "DOMPointReadOnly.fromPoint(${other})" }
     pub fn x(self ∈ browser.DOMPointReadOnly) (js.number) { host expr "${self}.x" }
     pub fn y(self ∈ browser.DOMPointReadOnly) (js.number) { host expr "${self}.y" }
     pub fn z(self ∈ browser.DOMPointReadOnly) (js.number) { host expr "${self}.z" }
     pub fn w(self ∈ browser.DOMPointReadOnly) (js.number) { host expr "${self}.w" }
-    pub fn matrixTransform(self ∈ browser.DOMPointReadOnly) (browser.DOMPoint) { host expr "${self}.matrixTransform()" }
-    pub fn matrixTransform1(self ∈ browser.DOMPointReadOnly, matrix ∈ browser.DOMMatrixInit) (browser.DOMPoint) { host expr "${self}.matrixTransform(${matrix})" }
+    pub fn matrixTransform(self ∈ browser.DOMPointReadOnly, matrix ∈ browser.DOMMatrixInit optional) (browser.DOMPoint) { host expr "${self}.matrixTransform(${matrix})" }
     pub fn toJSON(self ∈ browser.DOMPointReadOnly) (browser.Value) { host expr "${self}.toJSON()" }
 }
 
 module browser/DOMQuad {
-    pub fn new() (browser.DOMQuad) { host expr "new DOMQuad()" }
-    pub fn new1(p1 ∈ browser.DOMPointInit) (browser.DOMQuad) { host expr "new DOMQuad(${p1})" }
-    pub fn new2(p1 ∈ browser.DOMPointInit, p2 ∈ browser.DOMPointInit) (browser.DOMQuad) { host expr "new DOMQuad(${p1}, ${p2})" }
-    pub fn new3(p1 ∈ browser.DOMPointInit, p2 ∈ browser.DOMPointInit, p3 ∈ browser.DOMPointInit) (browser.DOMQuad) { host expr "new DOMQuad(${p1}, ${p2}, ${p3})" }
-    pub fn new4(p1 ∈ browser.DOMPointInit, p2 ∈ browser.DOMPointInit, p3 ∈ browser.DOMPointInit, p4 ∈ browser.DOMPointInit) (browser.DOMQuad) { host expr "new DOMQuad(${p1}, ${p2}, ${p3}, ${p4})" }
-    pub fn fromRect() (browser.DOMQuad) { host expr "DOMQuad.fromRect()" }
-    pub fn fromRect1(other ∈ browser.DOMRectInit) (browser.DOMQuad) { host expr "DOMQuad.fromRect(${other})" }
-    pub fn fromQuad() (browser.DOMQuad) { host expr "DOMQuad.fromQuad()" }
-    pub fn fromQuad1(other ∈ browser.DOMQuadInit) (browser.DOMQuad) { host expr "DOMQuad.fromQuad(${other})" }
+    pub fn new(p1 ∈ browser.DOMPointInit optional, p2 ∈ browser.DOMPointInit optional, p3 ∈ browser.DOMPointInit optional, p4 ∈ browser.DOMPointInit optional) (browser.DOMQuad) { host expr "new DOMQuad(${p1}, ${p2}, ${p3}, ${p4})" }
+    pub fn fromRect(other ∈ browser.DOMRectInit optional) (browser.DOMQuad) { host expr "DOMQuad.fromRect(${other})" }
+    pub fn fromQuad(other ∈ browser.DOMQuadInit optional) (browser.DOMQuad) { host expr "DOMQuad.fromQuad(${other})" }
     pub fn p1(self ∈ browser.DOMQuad) (browser.DOMPoint) { host expr "${self}.p1" }
     pub fn p2(self ∈ browser.DOMQuad) (browser.DOMPoint) { host expr "${self}.p2" }
     pub fn p3(self ∈ browser.DOMQuad) (browser.DOMPoint) { host expr "${self}.p3" }
@@ -310,13 +237,8 @@ module browser/DOMQuadInit {
 }
 
 module browser/DOMRect {
-    pub fn new() (browser.DOMRect) { host expr "new DOMRect()" }
-    pub fn new1(x ∈ js.number) (browser.DOMRect) { host expr "new DOMRect(${x})" }
-    pub fn new2(x ∈ js.number, y ∈ js.number) (browser.DOMRect) { host expr "new DOMRect(${x}, ${y})" }
-    pub fn new3(x ∈ js.number, y ∈ js.number, width ∈ js.number) (browser.DOMRect) { host expr "new DOMRect(${x}, ${y}, ${width})" }
-    pub fn new4(x ∈ js.number, y ∈ js.number, width ∈ js.number, height ∈ js.number) (browser.DOMRect) { host expr "new DOMRect(${x}, ${y}, ${width}, ${height})" }
-    pub fn fromRect() (browser.DOMRect) { host expr "DOMRect.fromRect()" }
-    pub fn fromRect1(other ∈ browser.DOMRectInit) (browser.DOMRect) { host expr "DOMRect.fromRect(${other})" }
+    pub fn new(x ∈ js.number optional, y ∈ js.number optional, width ∈ js.number optional, height ∈ js.number optional) (browser.DOMRect) { host expr "new DOMRect(${x}, ${y}, ${width}, ${height})" }
+    pub fn fromRect(other ∈ browser.DOMRectInit optional) (browser.DOMRect) { host expr "DOMRect.fromRect(${other})" }
     pub fn x(self ∈ browser.DOMRect) (js.number) { host expr "${self}.x" }
     pub fn set_x(self ∈ browser.DOMRect, value ∈ js.number) () { host stmt "${self}.x = ${value}" }
     pub fn y(self ∈ browser.DOMRect) (js.number) { host expr "${self}.y" }
@@ -345,13 +267,8 @@ module browser/DOMRectList {
 }
 
 module browser/DOMRectReadOnly {
-    pub fn new() (browser.DOMRectReadOnly) { host expr "new DOMRectReadOnly()" }
-    pub fn new1(x ∈ js.number) (browser.DOMRectReadOnly) { host expr "new DOMRectReadOnly(${x})" }
-    pub fn new2(x ∈ js.number, y ∈ js.number) (browser.DOMRectReadOnly) { host expr "new DOMRectReadOnly(${x}, ${y})" }
-    pub fn new3(x ∈ js.number, y ∈ js.number, width ∈ js.number) (browser.DOMRectReadOnly) { host expr "new DOMRectReadOnly(${x}, ${y}, ${width})" }
-    pub fn new4(x ∈ js.number, y ∈ js.number, width ∈ js.number, height ∈ js.number) (browser.DOMRectReadOnly) { host expr "new DOMRectReadOnly(${x}, ${y}, ${width}, ${height})" }
-    pub fn fromRect() (browser.DOMRectReadOnly) { host expr "DOMRectReadOnly.fromRect()" }
-    pub fn fromRect1(other ∈ browser.DOMRectInit) (browser.DOMRectReadOnly) { host expr "DOMRectReadOnly.fromRect(${other})" }
+    pub fn new(x ∈ js.number optional, y ∈ js.number optional, width ∈ js.number optional, height ∈ js.number optional) (browser.DOMRectReadOnly) { host expr "new DOMRectReadOnly(${x}, ${y}, ${width}, ${height})" }
+    pub fn fromRect(other ∈ browser.DOMRectInit optional) (browser.DOMRectReadOnly) { host expr "DOMRectReadOnly.fromRect(${other})" }
     pub fn x(self ∈ browser.DOMRectReadOnly) (js.number) { host expr "${self}.x" }
     pub fn y(self ∈ browser.DOMRectReadOnly) (js.number) { host expr "${self}.y" }
     pub fn width(self ∈ browser.DOMRectReadOnly) (js.number) { host expr "${self}.width" }

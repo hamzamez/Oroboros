@@ -1,7 +1,5 @@
 module browser/DOMException {
-    pub fn new() (browser.DOMException) { host expr "new DOMException()" }
-    pub fn new1(message ∈ String) (browser.DOMException) { host expr "new DOMException(${message})" }
-    pub fn new2(message ∈ String, name ∈ String) (browser.DOMException) { host expr "new DOMException(${message}, ${name})" }
+    pub fn new(message ∈ String optional, name ∈ String optional) (browser.DOMException) { host expr "new DOMException(${message}, ${name})" }
     pub fn name(self ∈ browser.DOMException) (String) { host expr "${self}.name" }
     pub fn message(self ∈ browser.DOMException) (String) { host expr "${self}.message" }
     pub fn code(self ∈ browser.DOMException) (0..65535) { host expr "${self}.code" }

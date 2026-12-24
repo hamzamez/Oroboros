@@ -5,8 +5,7 @@
 // - A margin is a text in pixels or per cent, "100px 0px"; one that is none throws, which is a
 //   wrong program's, and so is a threshold out of 0 to 1.
 module browser/IntersectionObserver {
-    pub fn new(callback ∈ browser.IntersectionObserverCallback) (browser.IntersectionObserver) { host expr "new IntersectionObserver(${callback})" }
-    pub fn new2(callback ∈ browser.IntersectionObserverCallback, options ∈ browser.IntersectionObserverInit) (browser.IntersectionObserver) { host expr "new IntersectionObserver(${callback}, ${options})" }
+    pub fn new(callback ∈ browser.IntersectionObserverCallback, options ∈ browser.IntersectionObserverInit optional) (browser.IntersectionObserver) { host expr "new IntersectionObserver(${callback}, ${options})" }
     pub fn root(self ∈ browser.IntersectionObserver) (Option(browser.Value)) { host expr "${self}.root" }
     pub fn rootMargin(self ∈ browser.IntersectionObserver) (String) { host expr "${self}.rootMargin" }
     pub fn scrollMargin(self ∈ browser.IntersectionObserver) (String) { host expr "${self}.scrollMargin" }

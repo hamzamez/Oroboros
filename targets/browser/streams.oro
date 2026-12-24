@@ -35,35 +35,26 @@ module browser/ReadableByteStreamController {
     pub fn desiredSize(self ∈ browser.ReadableByteStreamController) (Option(js.number)) { host expr "${self}.desiredSize" }
     pub fn close(self ∈ browser.ReadableByteStreamController) () { host stmt "${self}.close()" }
     pub fn enqueue(self ∈ browser.ReadableByteStreamController, chunk ∈ Array(0..255)) () { host stmt "${self}.enqueue(${chunk})" }
-    pub fn error(self ∈ browser.ReadableByteStreamController) () { host stmt "${self}.error()" }
-    pub fn error1(self ∈ browser.ReadableByteStreamController, e ∈ browser.Value) () { host stmt "${self}.error(${e})" }
+    pub fn error(self ∈ browser.ReadableByteStreamController, e ∈ browser.Value optional) () { host stmt "${self}.error(${e})" }
 }
 
 module browser/ReadableStream {
-    pub fn new() (browser.ReadableStream) { host expr "new ReadableStream()" }
-    pub fn new1(underlyingSource ∈ browser.Value) (browser.ReadableStream) { host expr "new ReadableStream(${underlyingSource})" }
-    pub fn new2(underlyingSource ∈ browser.Value, strategy ∈ browser.QueuingStrategy) (browser.ReadableStream) { host expr "new ReadableStream(${underlyingSource}, ${strategy})" }
+    pub fn new(underlyingSource ∈ browser.Value optional, strategy ∈ browser.QueuingStrategy optional) (browser.ReadableStream) { host expr "new ReadableStream(${underlyingSource}, ${strategy})" }
     // from: async_sequence is in no two engines
     pub fn locked(self ∈ browser.ReadableStream) (Bool) { host expr "${self}.locked" }
-    pub fn cancel(self ∈ browser.ReadableStream) (browser.Promise(browser.Value)) { host expr "${self}.cancel()" }
-    pub fn cancel1(self ∈ browser.ReadableStream, reason ∈ browser.Value) (browser.Promise(browser.Value)) { host expr "${self}.cancel(${reason})" }
-    pub fn getReader(self ∈ browser.ReadableStream) (browser.Value) { host expr "${self}.getReader()" }
-    pub fn getReader1(self ∈ browser.ReadableStream, options ∈ browser.ReadableStreamGetReaderOptions) (browser.Value) { host expr "${self}.getReader(${options})" }
-    pub fn pipeThrough(self ∈ browser.ReadableStream, transform ∈ browser.ReadableWritablePair) (browser.ReadableStream) { host expr "${self}.pipeThrough(${transform})" }
-    pub fn pipeThrough2(self ∈ browser.ReadableStream, transform ∈ browser.ReadableWritablePair, options ∈ browser.StreamPipeOptions) (browser.ReadableStream) { host expr "${self}.pipeThrough(${transform}, ${options})" }
-    pub fn pipeTo(self ∈ browser.ReadableStream, destination ∈ browser.WritableStream) (browser.Promise(browser.Value)) { host expr "${self}.pipeTo(${destination})" }
-    pub fn pipeTo2(self ∈ browser.ReadableStream, destination ∈ browser.WritableStream, options ∈ browser.StreamPipeOptions) (browser.Promise(browser.Value)) { host expr "${self}.pipeTo(${destination}, ${options})" }
+    pub fn cancel(self ∈ browser.ReadableStream, reason ∈ browser.Value optional) (browser.Promise(browser.Value)) { host expr "${self}.cancel(${reason})" }
+    pub fn getReader(self ∈ browser.ReadableStream, options ∈ browser.ReadableStreamGetReaderOptions optional) (browser.Value) { host expr "${self}.getReader(${options})" }
+    pub fn pipeThrough(self ∈ browser.ReadableStream, transform ∈ browser.ReadableWritablePair, options ∈ browser.StreamPipeOptions optional) (browser.ReadableStream) { host expr "${self}.pipeThrough(${transform}, ${options})" }
+    pub fn pipeTo(self ∈ browser.ReadableStream, destination ∈ browser.WritableStream, options ∈ browser.StreamPipeOptions optional) (browser.Promise(browser.Value)) { host expr "${self}.pipeTo(${destination}, ${options})" }
     pub fn tee(self ∈ browser.ReadableStream) (r ∈ Array(browser.ReadableStream)) ensure r ↦ _ { host expr "${self}.tee()" }
 }
 
 module browser/ReadableStreamBYOBReader {
     pub fn new(stream ∈ browser.ReadableStream) (browser.ReadableStreamBYOBReader) { host expr "new ReadableStreamBYOBReader(${stream})" }
-    pub fn read(self ∈ browser.ReadableStreamBYOBReader, view ∈ Array(0..255)) (browser.Promise(browser.Value)) { host expr "${self}.read(${view})" }
-    pub fn read2(self ∈ browser.ReadableStreamBYOBReader, view ∈ Array(0..255), options ∈ browser.ReadableStreamBYOBReaderReadOptions) (browser.Promise(browser.Value)) { host expr "${self}.read(${view}, ${options})" }
+    pub fn read(self ∈ browser.ReadableStreamBYOBReader, view ∈ Array(0..255), options ∈ browser.ReadableStreamBYOBReaderReadOptions optional) (browser.Promise(browser.Value)) { host expr "${self}.read(${view}, ${options})" }
     pub fn releaseLock(self ∈ browser.ReadableStreamBYOBReader) () { host stmt "${self}.releaseLock()" }
     pub fn closed(self ∈ browser.ReadableStreamBYOBReader) (browser.Promise(browser.Value)) { host expr "${self}.closed" }
-    pub fn cancel(self ∈ browser.ReadableStreamBYOBReader) (browser.Promise(browser.Value)) { host expr "${self}.cancel()" }
-    pub fn cancel1(self ∈ browser.ReadableStreamBYOBReader, reason ∈ browser.Value) (browser.Promise(browser.Value)) { host expr "${self}.cancel(${reason})" }
+    pub fn cancel(self ∈ browser.ReadableStreamBYOBReader, reason ∈ browser.Value optional) (browser.Promise(browser.Value)) { host expr "${self}.cancel(${reason})" }
 }
 
 module browser/ReadableStreamBYOBReaderReadOptions {
@@ -81,10 +72,8 @@ module browser/ReadableStreamBYOBRequest {
 module browser/ReadableStreamDefaultController {
     pub fn desiredSize(self ∈ browser.ReadableStreamDefaultController) (Option(js.number)) { host expr "${self}.desiredSize" }
     pub fn close(self ∈ browser.ReadableStreamDefaultController) () { host stmt "${self}.close()" }
-    pub fn enqueue(self ∈ browser.ReadableStreamDefaultController) () { host stmt "${self}.enqueue()" }
-    pub fn enqueue1(self ∈ browser.ReadableStreamDefaultController, chunk ∈ browser.Value) () { host stmt "${self}.enqueue(${chunk})" }
-    pub fn error(self ∈ browser.ReadableStreamDefaultController) () { host stmt "${self}.error()" }
-    pub fn error1(self ∈ browser.ReadableStreamDefaultController, e ∈ browser.Value) () { host stmt "${self}.error(${e})" }
+    pub fn enqueue(self ∈ browser.ReadableStreamDefaultController, chunk ∈ browser.Value optional) () { host stmt "${self}.enqueue(${chunk})" }
+    pub fn error(self ∈ browser.ReadableStreamDefaultController, e ∈ browser.Value optional) () { host stmt "${self}.error(${e})" }
 }
 
 module browser/ReadableStreamDefaultReader {
@@ -92,8 +81,7 @@ module browser/ReadableStreamDefaultReader {
     pub fn read(self ∈ browser.ReadableStreamDefaultReader) (browser.Promise(browser.Value)) { host expr "${self}.read()" }
     pub fn releaseLock(self ∈ browser.ReadableStreamDefaultReader) () { host stmt "${self}.releaseLock()" }
     pub fn closed(self ∈ browser.ReadableStreamDefaultReader) (browser.Promise(browser.Value)) { host expr "${self}.closed" }
-    pub fn cancel(self ∈ browser.ReadableStreamDefaultReader) (browser.Promise(browser.Value)) { host expr "${self}.cancel()" }
-    pub fn cancel1(self ∈ browser.ReadableStreamDefaultReader, reason ∈ browser.Value) (browser.Promise(browser.Value)) { host expr "${self}.cancel(${reason})" }
+    pub fn cancel(self ∈ browser.ReadableStreamDefaultReader, reason ∈ browser.Value optional) (browser.Promise(browser.Value)) { host expr "${self}.cancel(${reason})" }
 }
 
 module browser/ReadableStreamGetReaderOptions {
@@ -137,20 +125,15 @@ module browser/StreamPipeOptions {
 }
 
 module browser/TransformStream {
-    pub fn new() (browser.TransformStream) { host expr "new TransformStream()" }
-    pub fn new1(transformer ∈ browser.Value) (browser.TransformStream) { host expr "new TransformStream(${transformer})" }
-    pub fn new2(transformer ∈ browser.Value, writableStrategy ∈ browser.QueuingStrategy) (browser.TransformStream) { host expr "new TransformStream(${transformer}, ${writableStrategy})" }
-    pub fn new3(transformer ∈ browser.Value, writableStrategy ∈ browser.QueuingStrategy, readableStrategy ∈ browser.QueuingStrategy) (browser.TransformStream) { host expr "new TransformStream(${transformer}, ${writableStrategy}, ${readableStrategy})" }
+    pub fn new(transformer ∈ browser.Value optional, writableStrategy ∈ browser.QueuingStrategy optional, readableStrategy ∈ browser.QueuingStrategy optional) (browser.TransformStream) { host expr "new TransformStream(${transformer}, ${writableStrategy}, ${readableStrategy})" }
     pub fn readable(self ∈ browser.TransformStream) (browser.ReadableStream) { host expr "${self}.readable" }
     pub fn writable(self ∈ browser.TransformStream) (browser.WritableStream) { host expr "${self}.writable" }
 }
 
 module browser/TransformStreamDefaultController {
     pub fn desiredSize(self ∈ browser.TransformStreamDefaultController) (Option(js.number)) { host expr "${self}.desiredSize" }
-    pub fn enqueue(self ∈ browser.TransformStreamDefaultController) () { host stmt "${self}.enqueue()" }
-    pub fn enqueue1(self ∈ browser.TransformStreamDefaultController, chunk ∈ browser.Value) () { host stmt "${self}.enqueue(${chunk})" }
-    pub fn error(self ∈ browser.TransformStreamDefaultController) () { host stmt "${self}.error()" }
-    pub fn error1(self ∈ browser.TransformStreamDefaultController, reason ∈ browser.Value) () { host stmt "${self}.error(${reason})" }
+    pub fn enqueue(self ∈ browser.TransformStreamDefaultController, chunk ∈ browser.Value optional) () { host stmt "${self}.enqueue(${chunk})" }
+    pub fn error(self ∈ browser.TransformStreamDefaultController, reason ∈ browser.Value optional) () { host stmt "${self}.error(${reason})" }
     pub fn terminate(self ∈ browser.TransformStreamDefaultController) () { host stmt "${self}.terminate()" }
 }
 
@@ -197,20 +180,16 @@ module browser/UnderlyingSource {
 }
 
 module browser/WritableStream {
-    pub fn new() (browser.WritableStream) { host expr "new WritableStream()" }
-    pub fn new1(underlyingSink ∈ browser.Value) (browser.WritableStream) { host expr "new WritableStream(${underlyingSink})" }
-    pub fn new2(underlyingSink ∈ browser.Value, strategy ∈ browser.QueuingStrategy) (browser.WritableStream) { host expr "new WritableStream(${underlyingSink}, ${strategy})" }
+    pub fn new(underlyingSink ∈ browser.Value optional, strategy ∈ browser.QueuingStrategy optional) (browser.WritableStream) { host expr "new WritableStream(${underlyingSink}, ${strategy})" }
     pub fn locked(self ∈ browser.WritableStream) (Bool) { host expr "${self}.locked" }
-    pub fn abort(self ∈ browser.WritableStream) (browser.Promise(browser.Value)) { host expr "${self}.abort()" }
-    pub fn abort1(self ∈ browser.WritableStream, reason ∈ browser.Value) (browser.Promise(browser.Value)) { host expr "${self}.abort(${reason})" }
+    pub fn abort(self ∈ browser.WritableStream, reason ∈ browser.Value optional) (browser.Promise(browser.Value)) { host expr "${self}.abort(${reason})" }
     pub fn close(self ∈ browser.WritableStream) (browser.Promise(browser.Value)) { host expr "${self}.close()" }
     pub fn getWriter(self ∈ browser.WritableStream) (browser.WritableStreamDefaultWriter) { host expr "${self}.getWriter()" }
 }
 
 module browser/WritableStreamDefaultController {
     pub fn signal(self ∈ browser.WritableStreamDefaultController) (browser.AbortSignal) { host expr "${self}.signal" }
-    pub fn error(self ∈ browser.WritableStreamDefaultController) () { host stmt "${self}.error()" }
-    pub fn error1(self ∈ browser.WritableStreamDefaultController, e ∈ browser.Value) () { host stmt "${self}.error(${e})" }
+    pub fn error(self ∈ browser.WritableStreamDefaultController, e ∈ browser.Value optional) () { host stmt "${self}.error(${e})" }
 }
 
 module browser/WritableStreamDefaultWriter {
@@ -218,11 +197,9 @@ module browser/WritableStreamDefaultWriter {
     pub fn closed(self ∈ browser.WritableStreamDefaultWriter) (browser.Promise(browser.Value)) { host expr "${self}.closed" }
     pub fn desiredSize(self ∈ browser.WritableStreamDefaultWriter) (Option(js.number)) { host expr "${self}.desiredSize" }
     pub fn ready(self ∈ browser.WritableStreamDefaultWriter) (browser.Promise(browser.Value)) { host expr "${self}.ready" }
-    pub fn abort(self ∈ browser.WritableStreamDefaultWriter) (browser.Promise(browser.Value)) { host expr "${self}.abort()" }
-    pub fn abort1(self ∈ browser.WritableStreamDefaultWriter, reason ∈ browser.Value) (browser.Promise(browser.Value)) { host expr "${self}.abort(${reason})" }
+    pub fn abort(self ∈ browser.WritableStreamDefaultWriter, reason ∈ browser.Value optional) (browser.Promise(browser.Value)) { host expr "${self}.abort(${reason})" }
     pub fn close(self ∈ browser.WritableStreamDefaultWriter) (browser.Promise(browser.Value)) { host expr "${self}.close()" }
     pub fn releaseLock(self ∈ browser.WritableStreamDefaultWriter) () { host stmt "${self}.releaseLock()" }
-    pub fn write(self ∈ browser.WritableStreamDefaultWriter) (browser.Promise(browser.Value)) { host expr "${self}.write()" }
-    pub fn write1(self ∈ browser.WritableStreamDefaultWriter, chunk ∈ browser.Value) (browser.Promise(browser.Value)) { host expr "${self}.write(${chunk})" }
+    pub fn write(self ∈ browser.WritableStreamDefaultWriter, chunk ∈ browser.Value optional) (browser.Promise(browser.Value)) { host expr "${self}.write(${chunk})" }
 }
 

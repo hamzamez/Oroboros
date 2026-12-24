@@ -17,14 +17,11 @@ module browser/window {
     pub fn pageXOffset() (F64) { host expr "window.pageXOffset" }
     pub fn scrollY() (F64) { host expr "window.scrollY" }
     pub fn pageYOffset() (F64) { host expr "window.pageYOffset" }
-    pub fn scroll() () { host stmt "window.scroll()" }
-    pub fn scroll1(options ∈ browser.ScrollToOptions) () { host stmt "window.scroll(${options})" }
+    pub fn scroll(options ∈ browser.ScrollToOptions optional) () { host stmt "window.scroll(${options})" }
     pub fn scroll2(x ∈ js.number, y ∈ js.number) () { host stmt "window.scroll(${x}, ${y})" }
-    pub fn scrollTo() () { host stmt "window.scrollTo()" }
-    pub fn scrollTo1(options ∈ browser.ScrollToOptions) () { host stmt "window.scrollTo(${options})" }
+    pub fn scrollTo(options ∈ browser.ScrollToOptions optional) () { host stmt "window.scrollTo(${options})" }
     pub fn scrollTo2(x ∈ js.number, y ∈ js.number) () { host stmt "window.scrollTo(${x}, ${y})" }
-    pub fn scrollBy() () { host stmt "window.scrollBy()" }
-    pub fn scrollBy1(options ∈ browser.ScrollToOptions) () { host stmt "window.scrollBy(${options})" }
+    pub fn scrollBy(options ∈ browser.ScrollToOptions optional) () { host stmt "window.scrollBy(${options})" }
     pub fn scrollBy2(x ∈ js.number, y ∈ js.number) () { host stmt "window.scrollBy(${x}, ${y})" }
     pub fn screenX() (-2^31..2^31-1) { host expr "window.screenX" }
     pub fn screenLeft() (-2^31..2^31-1) { host expr "window.screenLeft" }
@@ -33,9 +30,8 @@ module browser/window {
     pub fn outerWidth() (-2^31..2^31-1) { host expr "window.outerWidth" }
     pub fn outerHeight() (-2^31..2^31-1) { host expr "window.outerHeight" }
     pub fn devicePixelRatio() (F64) { host expr "window.devicePixelRatio" }
-    pub fn getComputedStyle(elt ∈ browser.Element) (browser.CSSStyleProperties) { host expr "window.getComputedStyle(${elt})" }
-    pub fn getComputedStyle2(elt ∈ browser.Element, pseudoElt ∈ String) (browser.CSSStyleProperties) { host expr "window.getComputedStyle(${elt}, ${pseudoElt})" }
-    pub fn getComputedStyle2_null(elt ∈ browser.Element) (browser.CSSStyleProperties) { host expr "window.getComputedStyle(${elt}, null)" }
+    pub fn getComputedStyle(elt ∈ browser.Element, pseudoElt ∈ String optional) (browser.CSSStyleProperties) { host expr "window.getComputedStyle(${elt}, ${pseudoElt})" }
+    pub fn getComputedStyle_null(elt ∈ browser.Element) (browser.CSSStyleProperties) { host expr "window.getComputedStyle(${elt}, null)" }
     pub fn documentPictureInPicture() (Option(browser.DocumentPictureInPicture)) { host expr "(window.documentPictureInPicture ?? null)" }
     pub fn event() (browser.Value) { host expr "window.event" }
     pub fn window() (browser.Window) { host expr "window.window" }
@@ -68,24 +64,16 @@ module browser/window {
     pub fn parent() (Option(browser.Window)) { host expr "window.parent" }
     pub fn frameElement() (Option(browser.Element)) { host expr "window.frameElement" }
     pub fn open() (Option(browser.Window)) { host expr "window.open()" }
-    pub fn open1(url ∈ String) (result.Result(Option(browser.Window), js.Error)) throws { host expr "window.open(${url})" }
-    pub fn open2(url ∈ String, target ∈ String) (result.Result(Option(browser.Window), js.Error)) throws { host expr "window.open(${url}, ${target})" }
-    pub fn open3(url ∈ String, target ∈ String, features ∈ String) (result.Result(Option(browser.Window), js.Error)) throws { host expr "window.open(${url}, ${target}, ${features})" }
+    pub fn open1(url ∈ String, target ∈ String optional, features ∈ String optional) (result.Result(Option(browser.Window), js.Error)) throws { host expr "window.open(${url}, ${target}, ${features})" }
     pub fn navigator() (browser.Navigator) { host expr "window.navigator" }
     pub fn clientInformation() (browser.Navigator) { host expr "window.clientInformation" }
     pub fn originAgentCluster() (Bool) { host expr "window.originAgentCluster" }
-    pub fn alert() () { host stmt "window.alert()" }
-    pub fn alert1(message ∈ String) () { host stmt "window.alert(${message})" }
-    pub fn confirm() (Bool) { host expr "window.confirm()" }
-    pub fn confirm1(message ∈ String) (Bool) { host expr "window.confirm(${message})" }
-    pub fn prompt() (Option(String)) { host expr "window.prompt()" }
-    pub fn prompt1(message ∈ String) (Option(String)) { host expr "window.prompt(${message})" }
-    pub fn prompt2(message ∈ String, default ∈ String) (Option(String)) { host expr "window.prompt(${message}, ${default})" }
+    pub fn alert(message ∈ String optional) () { host stmt "window.alert(${message})" }
+    pub fn confirm(message ∈ String optional) (Bool) { host expr "window.confirm(${message})" }
+    pub fn prompt(message ∈ String optional, default ∈ String optional) (Option(String)) { host expr "window.prompt(${message}, ${default})" }
     pub fn print() () { host stmt "window.print()" }
-    pub fn postMessage2(message ∈ browser.Value, targetOrigin ∈ String) () { host stmt "window.postMessage(${message}, ${targetOrigin})" }
-    pub fn postMessage3(message ∈ browser.Value, targetOrigin ∈ String, transfer ∈ Array(browser.Value)) () ensure transfer' == transfer && transfer' ↦ _ { host stmt "window.postMessage(${message}, ${targetOrigin}, ${transfer})" }
-    pub fn postMessage(message ∈ browser.Value) () { host stmt "window.postMessage(${message})" }
-    pub fn postMessage2_WindowPostMessageOptions(message ∈ browser.Value, options ∈ browser.WindowPostMessageOptions) () { host stmt "window.postMessage(${message}, ${options})" }
+    pub fn postMessage(message ∈ browser.Value, targetOrigin ∈ String optional, transfer ∈ Array(browser.Value) optional) () ensure transfer' == transfer && transfer' ↦ _ { host stmt "window.postMessage(${message}, ${targetOrigin}, ${transfer})" }
+    pub fn postMessage_WindowPostMessageOptions(message ∈ browser.Value, options ∈ browser.WindowPostMessageOptions) () { host stmt "window.postMessage(${message}, ${options})" }
     pub fn captureEvents() () { host stmt "window.captureEvents()" }
     pub fn releaseEvents() () { host stmt "window.releaseEvents()" }
     pub fn external() (browser.External) { host expr "window.external" }
@@ -95,8 +83,7 @@ module browser/window {
     pub fn set_ondeviceorientationabsolute_null() () { host stmt "window.ondeviceorientationabsolute = null" }
     pub fn set_ondevicemotion(value ∈ fn(ev ∈ browser.DeviceMotionEvent) () ordered) () { host stmt "window.ondevicemotion = ${value}" }
     pub fn set_ondevicemotion_null() () { host stmt "window.ondevicemotion = null" }
-    pub fn requestIdleCallback(callback ∈ browser.IdleRequestCallback) (0..2^32-1) { host expr "window.requestIdleCallback(${callback})" }
-    pub fn requestIdleCallback2(callback ∈ browser.IdleRequestCallback, options ∈ browser.IdleRequestOptions) (0..2^32-1) { host expr "window.requestIdleCallback(${callback}, ${options})" }
+    pub fn requestIdleCallback(callback ∈ browser.IdleRequestCallback, options ∈ browser.IdleRequestOptions optional) (0..2^32-1) { host expr "window.requestIdleCallback(${callback}, ${options})" }
     pub fn cancelIdleCallback(handle ∈ 0..2^32-1) () { host stmt "window.cancelIdleCallback(${handle})" }
     pub fn getSelection() (Option(browser.Selection)) { host expr "window.getSelection()" }
     pub fn speechSynthesis() (browser.SpeechSynthesis) { host expr "window.speechSynthesis" }
@@ -343,10 +330,8 @@ module browser/window {
     pub fn set_onunload(value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "window.onunload = ${value}" }
     pub fn set_onunload_null() () { host stmt "window.onunload = null" }
     pub fn indexedDB() (browser.IDBFactory) { host expr "window.indexedDB" }
-    pub fn fetch(input ∈ browser.Request) (browser.Promise(browser.Response)) { host expr "window.fetch(${input})" }
-    pub fn fetch_String(input ∈ String) (browser.Promise(browser.Response)) { host expr "window.fetch(${input})" }
-    pub fn fetch2(input ∈ browser.Request, init ∈ browser.RequestInit) (browser.Promise(browser.Response)) { host expr "window.fetch(${input}, ${init})" }
-    pub fn fetch2_String(input ∈ String, init ∈ browser.RequestInit) (browser.Promise(browser.Response)) { host expr "window.fetch(${input}, ${init})" }
+    pub fn fetch(input ∈ browser.Request, init ∈ browser.RequestInit optional) (browser.Promise(browser.Response)) { host expr "window.fetch(${input}, ${init})" }
+    pub fn fetch_String(input ∈ String, init ∈ browser.RequestInit optional) (browser.Promise(browser.Response)) { host expr "window.fetch(${input}, ${init})" }
     pub fn performance() (browser.Performance) { host expr "window.performance" }
     pub fn origin() (String) { host expr "window.origin" }
     pub fn isSecureContext() (Bool) { host expr "window.isSecureContext" }
@@ -354,61 +339,36 @@ module browser/window {
     pub fn reportError(e ∈ browser.Value) () { host stmt "window.reportError(${e})" }
     pub fn btoa(data ∈ String) (result.Result(String, js.Error)) throws { host expr "window.btoa(${data})" }
     pub fn atob(data ∈ String) (result.Result(String, js.Error)) throws { host expr "window.atob(${data})" }
-    pub fn setTimeout(handler ∈ browser.Function) (-2^31..2^31-1) { host expr "window.setTimeout(${handler})" }
-    pub fn setTimeout_String(handler ∈ String) (-2^31..2^31-1) { host expr "window.setTimeout(${handler})" }
-    pub fn setTimeout2(handler ∈ browser.Function, timeout ∈ -2^31..2^31-1) (-2^31..2^31-1) { host expr "window.setTimeout(${handler}, ${timeout})" }
-    pub fn setTimeout2_String(handler ∈ String, timeout ∈ -2^31..2^31-1) (-2^31..2^31-1) { host expr "window.setTimeout(${handler}, ${timeout})" }
+    pub fn setTimeout(handler ∈ browser.Function, timeout ∈ -2^31..2^31-1 optional) (-2^31..2^31-1) { host expr "window.setTimeout(${handler}, ${timeout})" }
+    pub fn setTimeout_String(handler ∈ String, timeout ∈ -2^31..2^31-1 optional) (-2^31..2^31-1) { host expr "window.setTimeout(${handler}, ${timeout})" }
     pub fn setTimeout3(handler ∈ browser.Function, timeout ∈ -2^31..2^31-1, arguments ∈ Array(browser.Value)) (-2^31..2^31-1) variadic ensure arguments' == arguments && arguments' ↦ _ { host expr "window.setTimeout(${handler}, ${timeout}, ...${arguments})" }
     pub fn setTimeout3_String(handler ∈ String, timeout ∈ -2^31..2^31-1, arguments ∈ Array(browser.Value)) (-2^31..2^31-1) variadic ensure arguments' == arguments && arguments' ↦ _ { host expr "window.setTimeout(${handler}, ${timeout}, ...${arguments})" }
-    pub fn clearTimeout() () { host stmt "window.clearTimeout()" }
-    pub fn clearTimeout1(id ∈ -2^31..2^31-1) () { host stmt "window.clearTimeout(${id})" }
-    pub fn setInterval(handler ∈ browser.Function) (-2^31..2^31-1) { host expr "window.setInterval(${handler})" }
-    pub fn setInterval_String(handler ∈ String) (-2^31..2^31-1) { host expr "window.setInterval(${handler})" }
-    pub fn setInterval2(handler ∈ browser.Function, timeout ∈ -2^31..2^31-1) (-2^31..2^31-1) { host expr "window.setInterval(${handler}, ${timeout})" }
-    pub fn setInterval2_String(handler ∈ String, timeout ∈ -2^31..2^31-1) (-2^31..2^31-1) { host expr "window.setInterval(${handler}, ${timeout})" }
+    pub fn clearTimeout(id ∈ -2^31..2^31-1 optional) () { host stmt "window.clearTimeout(${id})" }
+    pub fn setInterval(handler ∈ browser.Function, timeout ∈ -2^31..2^31-1 optional) (-2^31..2^31-1) { host expr "window.setInterval(${handler}, ${timeout})" }
+    pub fn setInterval_String(handler ∈ String, timeout ∈ -2^31..2^31-1 optional) (-2^31..2^31-1) { host expr "window.setInterval(${handler}, ${timeout})" }
     pub fn setInterval3(handler ∈ browser.Function, timeout ∈ -2^31..2^31-1, arguments ∈ Array(browser.Value)) (-2^31..2^31-1) variadic ensure arguments' == arguments && arguments' ↦ _ { host expr "window.setInterval(${handler}, ${timeout}, ...${arguments})" }
     pub fn setInterval3_String(handler ∈ String, timeout ∈ -2^31..2^31-1, arguments ∈ Array(browser.Value)) (-2^31..2^31-1) variadic ensure arguments' == arguments && arguments' ↦ _ { host expr "window.setInterval(${handler}, ${timeout}, ...${arguments})" }
-    pub fn clearInterval() () { host stmt "window.clearInterval()" }
-    pub fn clearInterval1(id ∈ -2^31..2^31-1) () { host stmt "window.clearInterval(${id})" }
+    pub fn clearInterval(id ∈ -2^31..2^31-1 optional) () { host stmt "window.clearInterval(${id})" }
     pub fn queueMicrotask(callback ∈ browser.VoidFunction) () { host stmt "window.queueMicrotask(${callback})" }
-    pub fn createImageBitmap(image ∈ browser.HTMLImageElement) (browser.Promise(browser.ImageBitmap)) { host expr "window.createImageBitmap(${image})" }
-    pub fn createImageBitmap_SVGImageElement(image ∈ browser.SVGImageElement) (browser.Promise(browser.ImageBitmap)) { host expr "window.createImageBitmap(${image})" }
-    pub fn createImageBitmap_HTMLVideoElement(image ∈ browser.HTMLVideoElement) (browser.Promise(browser.ImageBitmap)) { host expr "window.createImageBitmap(${image})" }
-    pub fn createImageBitmap_HTMLCanvasElement(image ∈ browser.HTMLCanvasElement) (browser.Promise(browser.ImageBitmap)) { host expr "window.createImageBitmap(${image})" }
-    pub fn createImageBitmap_ImageBitmap(image ∈ browser.ImageBitmap) (browser.Promise(browser.ImageBitmap)) { host expr "window.createImageBitmap(${image})" }
-    pub fn createImageBitmap_OffscreenCanvas(image ∈ browser.OffscreenCanvas) (browser.Promise(browser.ImageBitmap)) { host expr "window.createImageBitmap(${image})" }
-    pub fn createImageBitmap_VideoFrame(image ∈ browser.VideoFrame) (browser.Promise(browser.ImageBitmap)) { host expr "window.createImageBitmap(${image})" }
-    pub fn createImageBitmap_Blob(image ∈ browser.Blob) (browser.Promise(browser.ImageBitmap)) { host expr "window.createImageBitmap(${image})" }
-    pub fn createImageBitmap_ImageData(image ∈ browser.ImageData) (browser.Promise(browser.ImageBitmap)) { host expr "window.createImageBitmap(${image})" }
-    pub fn createImageBitmap2(image ∈ browser.HTMLImageElement, options ∈ browser.ImageBitmapOptions) (browser.Promise(browser.ImageBitmap)) { host expr "window.createImageBitmap(${image}, ${options})" }
-    pub fn createImageBitmap2_SVGImageElement(image ∈ browser.SVGImageElement, options ∈ browser.ImageBitmapOptions) (browser.Promise(browser.ImageBitmap)) { host expr "window.createImageBitmap(${image}, ${options})" }
-    pub fn createImageBitmap2_HTMLVideoElement(image ∈ browser.HTMLVideoElement, options ∈ browser.ImageBitmapOptions) (browser.Promise(browser.ImageBitmap)) { host expr "window.createImageBitmap(${image}, ${options})" }
-    pub fn createImageBitmap2_HTMLCanvasElement(image ∈ browser.HTMLCanvasElement, options ∈ browser.ImageBitmapOptions) (browser.Promise(browser.ImageBitmap)) { host expr "window.createImageBitmap(${image}, ${options})" }
-    pub fn createImageBitmap2_ImageBitmap(image ∈ browser.ImageBitmap, options ∈ browser.ImageBitmapOptions) (browser.Promise(browser.ImageBitmap)) { host expr "window.createImageBitmap(${image}, ${options})" }
-    pub fn createImageBitmap2_OffscreenCanvas(image ∈ browser.OffscreenCanvas, options ∈ browser.ImageBitmapOptions) (browser.Promise(browser.ImageBitmap)) { host expr "window.createImageBitmap(${image}, ${options})" }
-    pub fn createImageBitmap2_VideoFrame(image ∈ browser.VideoFrame, options ∈ browser.ImageBitmapOptions) (browser.Promise(browser.ImageBitmap)) { host expr "window.createImageBitmap(${image}, ${options})" }
-    pub fn createImageBitmap2_Blob(image ∈ browser.Blob, options ∈ browser.ImageBitmapOptions) (browser.Promise(browser.ImageBitmap)) { host expr "window.createImageBitmap(${image}, ${options})" }
-    pub fn createImageBitmap2_ImageData(image ∈ browser.ImageData, options ∈ browser.ImageBitmapOptions) (browser.Promise(browser.ImageBitmap)) { host expr "window.createImageBitmap(${image}, ${options})" }
-    pub fn createImageBitmap5(image ∈ browser.HTMLImageElement, sx ∈ -2^31..2^31-1, sy ∈ -2^31..2^31-1, sw ∈ -2^31..2^31-1, sh ∈ -2^31..2^31-1) (browser.Promise(browser.ImageBitmap)) { host expr "window.createImageBitmap(${image}, ${sx}, ${sy}, ${sw}, ${sh})" }
-    pub fn createImageBitmap5_SVGImageElement(image ∈ browser.SVGImageElement, sx ∈ -2^31..2^31-1, sy ∈ -2^31..2^31-1, sw ∈ -2^31..2^31-1, sh ∈ -2^31..2^31-1) (browser.Promise(browser.ImageBitmap)) { host expr "window.createImageBitmap(${image}, ${sx}, ${sy}, ${sw}, ${sh})" }
-    pub fn createImageBitmap5_HTMLVideoElement(image ∈ browser.HTMLVideoElement, sx ∈ -2^31..2^31-1, sy ∈ -2^31..2^31-1, sw ∈ -2^31..2^31-1, sh ∈ -2^31..2^31-1) (browser.Promise(browser.ImageBitmap)) { host expr "window.createImageBitmap(${image}, ${sx}, ${sy}, ${sw}, ${sh})" }
-    pub fn createImageBitmap5_HTMLCanvasElement(image ∈ browser.HTMLCanvasElement, sx ∈ -2^31..2^31-1, sy ∈ -2^31..2^31-1, sw ∈ -2^31..2^31-1, sh ∈ -2^31..2^31-1) (browser.Promise(browser.ImageBitmap)) { host expr "window.createImageBitmap(${image}, ${sx}, ${sy}, ${sw}, ${sh})" }
-    pub fn createImageBitmap5_ImageBitmap(image ∈ browser.ImageBitmap, sx ∈ -2^31..2^31-1, sy ∈ -2^31..2^31-1, sw ∈ -2^31..2^31-1, sh ∈ -2^31..2^31-1) (browser.Promise(browser.ImageBitmap)) { host expr "window.createImageBitmap(${image}, ${sx}, ${sy}, ${sw}, ${sh})" }
-    pub fn createImageBitmap5_OffscreenCanvas(image ∈ browser.OffscreenCanvas, sx ∈ -2^31..2^31-1, sy ∈ -2^31..2^31-1, sw ∈ -2^31..2^31-1, sh ∈ -2^31..2^31-1) (browser.Promise(browser.ImageBitmap)) { host expr "window.createImageBitmap(${image}, ${sx}, ${sy}, ${sw}, ${sh})" }
-    pub fn createImageBitmap5_VideoFrame(image ∈ browser.VideoFrame, sx ∈ -2^31..2^31-1, sy ∈ -2^31..2^31-1, sw ∈ -2^31..2^31-1, sh ∈ -2^31..2^31-1) (browser.Promise(browser.ImageBitmap)) { host expr "window.createImageBitmap(${image}, ${sx}, ${sy}, ${sw}, ${sh})" }
-    pub fn createImageBitmap5_Blob(image ∈ browser.Blob, sx ∈ -2^31..2^31-1, sy ∈ -2^31..2^31-1, sw ∈ -2^31..2^31-1, sh ∈ -2^31..2^31-1) (browser.Promise(browser.ImageBitmap)) { host expr "window.createImageBitmap(${image}, ${sx}, ${sy}, ${sw}, ${sh})" }
-    pub fn createImageBitmap5_ImageData(image ∈ browser.ImageData, sx ∈ -2^31..2^31-1, sy ∈ -2^31..2^31-1, sw ∈ -2^31..2^31-1, sh ∈ -2^31..2^31-1) (browser.Promise(browser.ImageBitmap)) { host expr "window.createImageBitmap(${image}, ${sx}, ${sy}, ${sw}, ${sh})" }
-    pub fn createImageBitmap6(image ∈ browser.HTMLImageElement, sx ∈ -2^31..2^31-1, sy ∈ -2^31..2^31-1, sw ∈ -2^31..2^31-1, sh ∈ -2^31..2^31-1, options ∈ browser.ImageBitmapOptions) (browser.Promise(browser.ImageBitmap)) { host expr "window.createImageBitmap(${image}, ${sx}, ${sy}, ${sw}, ${sh}, ${options})" }
-    pub fn createImageBitmap6_SVGImageElement(image ∈ browser.SVGImageElement, sx ∈ -2^31..2^31-1, sy ∈ -2^31..2^31-1, sw ∈ -2^31..2^31-1, sh ∈ -2^31..2^31-1, options ∈ browser.ImageBitmapOptions) (browser.Promise(browser.ImageBitmap)) { host expr "window.createImageBitmap(${image}, ${sx}, ${sy}, ${sw}, ${sh}, ${options})" }
-    pub fn createImageBitmap6_HTMLVideoElement(image ∈ browser.HTMLVideoElement, sx ∈ -2^31..2^31-1, sy ∈ -2^31..2^31-1, sw ∈ -2^31..2^31-1, sh ∈ -2^31..2^31-1, options ∈ browser.ImageBitmapOptions) (browser.Promise(browser.ImageBitmap)) { host expr "window.createImageBitmap(${image}, ${sx}, ${sy}, ${sw}, ${sh}, ${options})" }
-    pub fn createImageBitmap6_HTMLCanvasElement(image ∈ browser.HTMLCanvasElement, sx ∈ -2^31..2^31-1, sy ∈ -2^31..2^31-1, sw ∈ -2^31..2^31-1, sh ∈ -2^31..2^31-1, options ∈ browser.ImageBitmapOptions) (browser.Promise(browser.ImageBitmap)) { host expr "window.createImageBitmap(${image}, ${sx}, ${sy}, ${sw}, ${sh}, ${options})" }
-    pub fn createImageBitmap6_ImageBitmap(image ∈ browser.ImageBitmap, sx ∈ -2^31..2^31-1, sy ∈ -2^31..2^31-1, sw ∈ -2^31..2^31-1, sh ∈ -2^31..2^31-1, options ∈ browser.ImageBitmapOptions) (browser.Promise(browser.ImageBitmap)) { host expr "window.createImageBitmap(${image}, ${sx}, ${sy}, ${sw}, ${sh}, ${options})" }
-    pub fn createImageBitmap6_OffscreenCanvas(image ∈ browser.OffscreenCanvas, sx ∈ -2^31..2^31-1, sy ∈ -2^31..2^31-1, sw ∈ -2^31..2^31-1, sh ∈ -2^31..2^31-1, options ∈ browser.ImageBitmapOptions) (browser.Promise(browser.ImageBitmap)) { host expr "window.createImageBitmap(${image}, ${sx}, ${sy}, ${sw}, ${sh}, ${options})" }
-    pub fn createImageBitmap6_VideoFrame(image ∈ browser.VideoFrame, sx ∈ -2^31..2^31-1, sy ∈ -2^31..2^31-1, sw ∈ -2^31..2^31-1, sh ∈ -2^31..2^31-1, options ∈ browser.ImageBitmapOptions) (browser.Promise(browser.ImageBitmap)) { host expr "window.createImageBitmap(${image}, ${sx}, ${sy}, ${sw}, ${sh}, ${options})" }
-    pub fn createImageBitmap6_Blob(image ∈ browser.Blob, sx ∈ -2^31..2^31-1, sy ∈ -2^31..2^31-1, sw ∈ -2^31..2^31-1, sh ∈ -2^31..2^31-1, options ∈ browser.ImageBitmapOptions) (browser.Promise(browser.ImageBitmap)) { host expr "window.createImageBitmap(${image}, ${sx}, ${sy}, ${sw}, ${sh}, ${options})" }
-    pub fn createImageBitmap6_ImageData(image ∈ browser.ImageData, sx ∈ -2^31..2^31-1, sy ∈ -2^31..2^31-1, sw ∈ -2^31..2^31-1, sh ∈ -2^31..2^31-1, options ∈ browser.ImageBitmapOptions) (browser.Promise(browser.ImageBitmap)) { host expr "window.createImageBitmap(${image}, ${sx}, ${sy}, ${sw}, ${sh}, ${options})" }
-    pub fn structuredClone(value ∈ browser.Value) (browser.Value) { host expr "window.structuredClone(${value})" }
-    pub fn structuredClone2(value ∈ browser.Value, options ∈ browser.StructuredSerializeOptions) (browser.Value) { host expr "window.structuredClone(${value}, ${options})" }
+    pub fn createImageBitmap(image ∈ browser.HTMLImageElement, options ∈ browser.ImageBitmapOptions optional) (browser.Promise(browser.ImageBitmap)) { host expr "window.createImageBitmap(${image}, ${options})" }
+    pub fn createImageBitmap_SVGImageElement(image ∈ browser.SVGImageElement, options ∈ browser.ImageBitmapOptions optional) (browser.Promise(browser.ImageBitmap)) { host expr "window.createImageBitmap(${image}, ${options})" }
+    pub fn createImageBitmap_HTMLVideoElement(image ∈ browser.HTMLVideoElement, options ∈ browser.ImageBitmapOptions optional) (browser.Promise(browser.ImageBitmap)) { host expr "window.createImageBitmap(${image}, ${options})" }
+    pub fn createImageBitmap_HTMLCanvasElement(image ∈ browser.HTMLCanvasElement, options ∈ browser.ImageBitmapOptions optional) (browser.Promise(browser.ImageBitmap)) { host expr "window.createImageBitmap(${image}, ${options})" }
+    pub fn createImageBitmap_ImageBitmap(image ∈ browser.ImageBitmap, options ∈ browser.ImageBitmapOptions optional) (browser.Promise(browser.ImageBitmap)) { host expr "window.createImageBitmap(${image}, ${options})" }
+    pub fn createImageBitmap_OffscreenCanvas(image ∈ browser.OffscreenCanvas, options ∈ browser.ImageBitmapOptions optional) (browser.Promise(browser.ImageBitmap)) { host expr "window.createImageBitmap(${image}, ${options})" }
+    pub fn createImageBitmap_VideoFrame(image ∈ browser.VideoFrame, options ∈ browser.ImageBitmapOptions optional) (browser.Promise(browser.ImageBitmap)) { host expr "window.createImageBitmap(${image}, ${options})" }
+    pub fn createImageBitmap_Blob(image ∈ browser.Blob, options ∈ browser.ImageBitmapOptions optional) (browser.Promise(browser.ImageBitmap)) { host expr "window.createImageBitmap(${image}, ${options})" }
+    pub fn createImageBitmap_ImageData(image ∈ browser.ImageData, options ∈ browser.ImageBitmapOptions optional) (browser.Promise(browser.ImageBitmap)) { host expr "window.createImageBitmap(${image}, ${options})" }
+    pub fn createImageBitmap5(image ∈ browser.HTMLImageElement, sx ∈ -2^31..2^31-1, sy ∈ -2^31..2^31-1, sw ∈ -2^31..2^31-1, sh ∈ -2^31..2^31-1, options ∈ browser.ImageBitmapOptions optional) (browser.Promise(browser.ImageBitmap)) { host expr "window.createImageBitmap(${image}, ${sx}, ${sy}, ${sw}, ${sh}, ${options})" }
+    pub fn createImageBitmap5_SVGImageElement(image ∈ browser.SVGImageElement, sx ∈ -2^31..2^31-1, sy ∈ -2^31..2^31-1, sw ∈ -2^31..2^31-1, sh ∈ -2^31..2^31-1, options ∈ browser.ImageBitmapOptions optional) (browser.Promise(browser.ImageBitmap)) { host expr "window.createImageBitmap(${image}, ${sx}, ${sy}, ${sw}, ${sh}, ${options})" }
+    pub fn createImageBitmap5_HTMLVideoElement(image ∈ browser.HTMLVideoElement, sx ∈ -2^31..2^31-1, sy ∈ -2^31..2^31-1, sw ∈ -2^31..2^31-1, sh ∈ -2^31..2^31-1, options ∈ browser.ImageBitmapOptions optional) (browser.Promise(browser.ImageBitmap)) { host expr "window.createImageBitmap(${image}, ${sx}, ${sy}, ${sw}, ${sh}, ${options})" }
+    pub fn createImageBitmap5_HTMLCanvasElement(image ∈ browser.HTMLCanvasElement, sx ∈ -2^31..2^31-1, sy ∈ -2^31..2^31-1, sw ∈ -2^31..2^31-1, sh ∈ -2^31..2^31-1, options ∈ browser.ImageBitmapOptions optional) (browser.Promise(browser.ImageBitmap)) { host expr "window.createImageBitmap(${image}, ${sx}, ${sy}, ${sw}, ${sh}, ${options})" }
+    pub fn createImageBitmap5_ImageBitmap(image ∈ browser.ImageBitmap, sx ∈ -2^31..2^31-1, sy ∈ -2^31..2^31-1, sw ∈ -2^31..2^31-1, sh ∈ -2^31..2^31-1, options ∈ browser.ImageBitmapOptions optional) (browser.Promise(browser.ImageBitmap)) { host expr "window.createImageBitmap(${image}, ${sx}, ${sy}, ${sw}, ${sh}, ${options})" }
+    pub fn createImageBitmap5_OffscreenCanvas(image ∈ browser.OffscreenCanvas, sx ∈ -2^31..2^31-1, sy ∈ -2^31..2^31-1, sw ∈ -2^31..2^31-1, sh ∈ -2^31..2^31-1, options ∈ browser.ImageBitmapOptions optional) (browser.Promise(browser.ImageBitmap)) { host expr "window.createImageBitmap(${image}, ${sx}, ${sy}, ${sw}, ${sh}, ${options})" }
+    pub fn createImageBitmap5_VideoFrame(image ∈ browser.VideoFrame, sx ∈ -2^31..2^31-1, sy ∈ -2^31..2^31-1, sw ∈ -2^31..2^31-1, sh ∈ -2^31..2^31-1, options ∈ browser.ImageBitmapOptions optional) (browser.Promise(browser.ImageBitmap)) { host expr "window.createImageBitmap(${image}, ${sx}, ${sy}, ${sw}, ${sh}, ${options})" }
+    pub fn createImageBitmap5_Blob(image ∈ browser.Blob, sx ∈ -2^31..2^31-1, sy ∈ -2^31..2^31-1, sw ∈ -2^31..2^31-1, sh ∈ -2^31..2^31-1, options ∈ browser.ImageBitmapOptions optional) (browser.Promise(browser.ImageBitmap)) { host expr "window.createImageBitmap(${image}, ${sx}, ${sy}, ${sw}, ${sh}, ${options})" }
+    pub fn createImageBitmap5_ImageData(image ∈ browser.ImageData, sx ∈ -2^31..2^31-1, sy ∈ -2^31..2^31-1, sw ∈ -2^31..2^31-1, sh ∈ -2^31..2^31-1, options ∈ browser.ImageBitmapOptions optional) (browser.Promise(browser.ImageBitmap)) { host expr "window.createImageBitmap(${image}, ${sx}, ${sy}, ${sw}, ${sh}, ${options})" }
+    pub fn structuredClone(value ∈ browser.Value, options ∈ browser.StructuredSerializeOptions optional) (browser.Value) { host expr "window.structuredClone(${value}, ${options})" }
     pub fn scheduler() (browser.Scheduler) { host expr "window.scheduler" }
     pub fn caches() (Option(browser.CacheStorage)) { host expr "(window.caches ?? null)" }
     pub fn crypto() (browser.Crypto) { host expr "window.crypto" }

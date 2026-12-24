@@ -8,8 +8,7 @@ module browser/ScrollAxis {
 }
 
 module browser/ScrollTimeline {
-    pub fn new() (browser.ScrollTimeline) { host expr "new ScrollTimeline()" }
-    pub fn new1(options ∈ browser.ScrollTimelineOptions) (browser.ScrollTimeline) { host expr "new ScrollTimeline(${options})" }
+    pub fn new(options ∈ browser.ScrollTimelineOptions optional) (browser.ScrollTimeline) { host expr "new ScrollTimeline(${options})" }
     pub fn source(self ∈ browser.ScrollTimeline) (Option(browser.Element)) { host expr "${self}.source" }
     pub fn axis(self ∈ browser.ScrollTimeline) (browser.ScrollAxis) { host expr "${self}.axis" }
 }

@@ -74,7 +74,9 @@ func headExpr(e ast.Expr, vars map[string]bool) bool {
 // than a word a source file can contain. Each must still be extracted, or the
 // entry is stale and the test says so.
 var notWords = map[string]string{
-	"term": "core.Form's kind for a top-level term; no source spells it",
+	"term":   "core.Form's kind for a top-level term; no source spells it",
+	"linear": "a parameter's mode that is gone, refused where its old form is written and a name elsewhere (ADR 0268; the note under §4)",
+	"kept":   "the same",
 }
 
 // dispatchWords collects the literal words a Go source compares a form against.
@@ -175,6 +177,18 @@ func codeWords(t *testing.T) map[string]bool {
 		for k := range got {
 			w[k] = true
 		}
+	}
+	// A target file's forms are trees since targettrees-2026-12-24, and the words of them are the reader's alone, which it asks of a token.
+	src, err := os.ReadFile("../core/jreadtarget.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := readerKeywords(string(src), "jreadtarget.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for k := range got {
+		w[k] = true
 	}
 	for k := range coreNames {
 		w[k] = true
@@ -532,10 +546,7 @@ var jReaders = []string{"../core/jparse.go", "../core/jreadtarget.go"}
 
 // jNotRead are the words j.md §1.4 lists and the reader does not compare a token
 // against, with why. An entry the reader starts taking is stale, and the test says so.
-var jNotRead = map[string]string{
-	"word":   "an operand of `repr`, read as an expression and dispatched on by the target loader (inventory.md §2)",
-	"narrow": "an operand of `repr`, read as an expression and dispatched on by the target loader (inventory.md §2)",
-}
+var jNotRead = map[string]string{}
 
 // readerKeywords collects the identifier-shaped literals a J reader compares a
 // token against: p.accept, p.is and p.expect's arguments, `….text == "w"`, and a
@@ -569,7 +580,20 @@ func readerKeywords(src, name string) (map[string]bool, error) {
 	}
 	ast.Inspect(f, func(n ast.Node) bool {
 		switch x := n.(type) {
+		case *ast.CompositeLit: // a table of words, `settings`
+			if m, ok := x.Type.(*ast.MapType); ok {
+				if v, ok := m.Value.(*ast.Ident); ok && v.Name == "byte" {
+					for _, e := range x.Elts {
+						lit(e.(*ast.KeyValueExpr).Key)
+					}
+				}
+			}
 		case *ast.CallExpr:
+			if id, ok := x.Fun.(*ast.Ident); ok && id.Name == "oneOf" { // a choice of words
+				for _, a := range x.Args {
+					lit(a)
+				}
+			}
 			if sel, ok := x.Fun.(*ast.SelectorExpr); ok {
 				switch sel.Sel.Name {
 				case "accept", "is", "expect":

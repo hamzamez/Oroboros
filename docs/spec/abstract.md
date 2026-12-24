@@ -265,10 +265,10 @@ Module ::= module(path; decl*) | use(path; alias?) | export(f̄) | provides(targ
   ψ[ā/b̄] a fact. A lemma whose steps use itself is an induction and owes well-foundedness, as a spec's
   recursion does (W8).
 
-**Target declarations** (`type`, `repr`, `implements`, `axiom`, `underlying`, `const`,
-`backend`, `link`, `max-len`) are a second signature Σ_T, the model's data (ADR 0021,
-target-files.md §1). In the algebra:
-- `implements T I` is the inclusion axiom T ⊆ I;
+**Target declarations** (`set`, `fn`, `repr`, `realize`, `axiom`, `underlying`,
+`backend`, `link` and the rest of the model's record) are a second signature Σ_T, the model's data (ADR 0021,
+target-files.md §1), one constructor a form (`core/targetforms.go`, `core/hostdecl.go`). In the algebra:
+- `axiom T ⊆ I` is the inclusion axiom;
 - `axiom ∀` is a universally quantified axiom;
 - `repr` is a clause of ρ.
 

@@ -149,15 +149,14 @@ else: `where ensure invariant pure index variadic throws inout out as host expr 
 comma_ok success relevant calls ordered ctx`; `notation` before a name and an open parenthesis where a declaration begins, a notation's
 definition (ADR 0251); `mod`, an operator only between two operands (ADR 0082); `record`
 before a brace, a record's former, and `with` between a value and a brace, override (ADR 0128); and the
-model's data words (`repr word niche narrow segment backend link build artifact data
+model's data words (`repr word pair niche narrow segment big limbs divide emulated double scalar shift wrap backend link build artifact data
 underlying read write realize glue triple cpu runtime window console c pack size len by`, §2.12; `NULL` among a C call's arguments, C's null pointer (ADR 0131); `realize` states which declarations
 interpret a language name, ADR 0088; `glue` glues another target's fragments into this one, and
 `triple` is an LLVM target's triple, ADR 0093; `cpu` the CPU its ISA is taken at, ADR 0142; `runtime` names the module its code generator calls
 into, ADR 0123, or a symbol it leaves free and the DLL that defines it, ADR 0194; `window` and `console` name the calls that make a program a window's or a console's, ADR 0264).
 
 **Read and refused**, each with a message naming what replaced it (inventory.md §4): `the`, the core's
-ascription, refused for a binder's claim (ADR 0069); `private`, the default since ADR 0078; the
-model's old words `max_len big_repr int_repr`; and among a C call's arguments `elem`, `ref` and
+ascription, refused for a binder's claim (ADR 0069); `private`, the default since ADR 0078; and among a C call's arguments `elem`, `ref` and
 `null`, which C's notation replaced, &b[lo], &x and `NULL` (ADR 0131); `cdecl`, C's default
 convention, which a declaration states by naming none, and `jump`, MASM's predicate retired with it
 (ADR 0174, the words audit's second pass); and `over`, ADR 0172's spelling of the arrow §2.4 already
@@ -532,8 +531,7 @@ united, rendered into the file once.
 In a target file or a fragment only, the model's declarations keep their words, with the notation's sets
 (ADR 0064 item 10): `repr 0..2^8-1 host "byte"`, `repr -2^63..2^63-1 word`, `repr error niche host expr
 "%s == nil"`, `backend go`, `link "kernel32"`, `axiom ∀ a ∈ Array(A) : len(a) <= N`, `underlying T 0..255`,
-`max_len N`, `big_repr host`, `int_repr …`. Their grammar is target-files.md §1's, each form's operands
-written as J expressions; this document does not restate it. **A template in the model's data keeps
+`repr big host`. Their grammar is target-files.md §1's; this document does not restate it. **A template in the model's data keeps
 target-files.md's positional holes**, `%s`: the model's forms bind no names to splice, so §2.11's named
 splices are a host declaration's. A name another module of the model declares is written with its path
 quoted, σ_J's fallback for what is no identifier: `` axiom File ⊆ `go/io`.Reader ``; a name in the

@@ -39,10 +39,10 @@ tested by `core/comment_test.go` and the J reader's tests.
 
 | status | count |
 |---|---:|
-| `specified` — a spec states it | 176 |
+| `specified` — a spec states it | 175 |
 | `recorded` — only research, a result document or code comments | 24 |
 | `reserved` — refused, and specified as owed | 1 |
-| `refused` — an old spelling, refused naming the new one | 9 |
+| `refused` — an old spelling, refused naming the new one | 4 |
 | `undocumented` | 0 |
 
 A row carries one status, and a count is of words, not rows. What is left is §6.
@@ -195,8 +195,8 @@ known finite domain ([tables.md](tables.md)).
 
 ## 2. Target-file forms
 
-From `core/jreadtarget.go`, which reads a target file's J into these forms, and `emit/target.go`,
-`emit/fact.go` and `emit/constend.go`, which load them. The whole grammar is
+From `core/jreadtarget.go`, which reads a target file's J into its trees (`core/targetforms.go`, ADR 0220), and `emit/target.go`
+and `emit/constend.go`, which load them. The whole grammar is
 [target-files.md](target-files.md), the file a third party writes; its algebra is
 [theories.md](theories.md).
 
@@ -208,8 +208,8 @@ From `core/jreadtarget.go`, which reads a target file's J into these forms, and 
 | `const` | specified — a pure zero-argument sig with a singleton range; J's `N ∈ set { v } = host "s"` | [target-files.md](target-files.md) |
 | `host` | specified — the only clause carrying host text, J's `{ host expr "t" }`; also `repr big host`, `repr map host` | [target-files.md](target-files.md) |
 | `repr` | specified | [target-files.md](target-files.md), [theories.md](theories.md) |
-| `implements` | specified — checked as a view; J's `axiom T ⊆ I` | [target-files.md](target-files.md), [theories.md](theories.md) |
-| `axiom` | specified — a formula true of every element of a set, `axiom ∀ a ∈ Array(A) : len(a) <= N`; of two sets, `implements` | [theories.md](theories.md) |
+| `c`, `pack` | specified — `repr NAME c(l, …) [pack(p)]`, the record set NAME's representation at a C boundary, its labels in the C definition's order: `l[N]` N bytes of the struct itself, `&l` a nested struct by its address (ADR 0128, 0136); of a callback's claim, its C signature and convention | [llvm.md](llvm.md) §6b, §6c |
+| `axiom` | specified — a formula true of every element of a set, `axiom ∀ a ∈ Array(A) : len(a) <= N`; of two sets, `axiom T ⊆ I`, checked as a view | [theories.md](theories.md) |
 | `underlying` | specified — a host fact the hand-declaration checker reads; the compiler ignores it | [target-files.md §2a](target-files.md) |
 | `backend` | specified | [target-files.md](target-files.md) |
 | `artifact` | specified | [build.md](build.md) |
@@ -221,9 +221,6 @@ From `core/jreadtarget.go`, which reads a target file's J into these forms, and 
 | `cpu` | specified — `cpu "NAME"`, the LLVM CPU a triple's ISA is taken at, printed as every function's `"target-cpu"`; empty is the baseline | [ADR 0142](../decisions/0142-a-targets-cpu-is-data-of-its-triples-model.md) |
 | `runtime` | specified — `runtime "SYMBOL" lib "DLL"`, a symbol a triple's code generator leaves free that a DLL defines (ADR 0194), and `runtime "FILE.ll"`, the module a triple's code generator calls into (i686's 64-bit division), written from the language by `gen -runtime` and linked into every program | [ADR 0123](../decisions/0123-a-triples-runtime-is-a-library-in-the-language.md), [llvm.md](llvm.md) §2 |
 | `window`, `console` | specified — `window CALL …`, `console CALL …`: the target's calls that wait for a window's messages and those that use the console; a program of the first and none of the second is a window's | [ADR 0264](../decisions/0264-a-windows-program-opens-no-console.md), [llvm.md](llvm.md) §2 |
-| `c-layout` | specified — `repr NAME c(l, …) [pack(p)]` in a header module, read as `(c-layout NAME "p" "l" …)`: the record set NAME's representation at a C boundary, its labels in the C definition's order (ADR 0128 item 8) | [llvm.md](llvm.md) §6b |
-| `arr` | specified — the reader's form of an inline array in a layout, `l[N]`, read (arr "l" N): N bytes of the struct itself (ADR 0136 item 3) | [llvm.md](llvm.md) §6b |
-| `ptr-to` | specified — the reader's form of a nested struct by its address in a layout, `&l`, read (ptr-to "l"): the field the address, the struct in the same region (ADR 0136 item 2) | [llvm.md](llvm.md) §6b |
 
 ### Header and host clauses
 
@@ -233,7 +230,6 @@ From `core/jreadtarget.go`, which reads a target file's J into these forms, and 
 | `throws` | specified — a host declaration whose host signals failure by throwing: a Kleisli arrow A → B + E of the exception monad, its template the call alone, its result `result(B, error)`, run by the target's `repr throws host expr "…${call}…"` once the target is glued (ADR 0222) | [target-files.md](target-files.md) §3 |
 | `variadic` | specified — the host function takes a list as its last parameter, f : X × T* → B: the parameter a table, the template spreading it (`%s...`); a call's trailing arguments are the list | [variadic.md](variadic.md) |
 | `callback-set` | specified — the reader's form of a named claim, `set Q = fn(x ∈ S, …) (r ∈ R)`, read (callback-set Q (x "S")… (r "R")): a callback type, its set `callback Q` (ADR 0053, 0133); `fn(x ∈ S, …) ()` a callback whose value its host ignores, the unit's (forEach, a VOID callback), read (#result "prod()") | [ADR 0133](../decisions/0133-the-window-procedure-is-a-lambda-at-the-hosts-field-over-a-cell-in-scope.md), [llvm.md](llvm.md) §6c |
-| `conv` | specified — the reader's form of a callback's convention after its C signature, `repr Q c(x, …) stdcall`, read (conv "stdcall") | [llvm.md](llvm.md) §6c |
 | `calls` | specified — a callback claim's count, `set Q = fn(…) (r ∈ R) calls K`, K a set of naturals written as a range (`1`, `0..1`, `0..`), the host's promise of how many times it applies the λ: a name used in the λ is used k times its use there (ADR 0143); the default `0..` | [ADR 0143](../decisions/0143-a-callback-during-the-call-is-a-region-and-its-markers-are-the-hosts-promises.md) |
 | `ordered` | specified — a callback claim's promise that the host's activations come one after another, in a sequence that is its answer or that its documentation fixes (ADR 0143, 0192): an effect in the λ, a cell written or a host's IO, is admitted only under it, or under a count of at most one (Theorem D) | [ADR 0143](../decisions/0143-a-callback-during-the-call-is-a-region-and-its-markers-are-the-hosts-promises.md) |
 | `elems` | specified — `elems(a)`, the image of the table a, {a(k) : k ∈ 0..len(a) − 1}, as a set in an arrow written as a host parameter's set (j.md §2.4, a telescope over the declaration's earlier binders): the claim parameter is an element of a, its set a's element set; and in a definition's arrow, a set's argument, a quantifier and `e ∈ elems(a)` (ADR 0231) | [ADR 0175](../decisions/0175-a-callbacks-tables-are-its-arrows-sets.md) |
@@ -253,6 +249,8 @@ From `core/jreadtarget.go`, which reads a target file's J into these forms, and 
 | `checked` | specified | [target-files.md](target-files.md) |
 | `comma_ok` | specified — the host gives a declared `(option E)` as Go's pair (v, ok): H = [E, bool], r(e, b) = `some e` if b, else `none` | [typevalues.md](typevalues.md) §7, [ADR 0063](../decisions/0063-a-type-is-a-static-value-and-instantiation-is-application.md) |
 | `NULL` | specified — in a C declaration's host clause, `niche NULL`: the declaration's failure is C's NULL, its `Option` result's none (ADR 0146 item 4); among a C call's arguments the written form of `null` | [ADR 0146](../decisions/0146-a-handle-is-a-host-type-and-a-failed-calls-handle-is-its-niche.md) |
+| `stdcall` | specified — the convention of a C call, and of a callback's signature, that is not C's default (ADR 0174) | [llvm.md](llvm.md) §6 |
+| `inout` | specified — a parameter the function changes and its caller has again: a table's buffer, a cell of anything else | [j.md](j.md), [local.md](local.md) §5 |
 
 ### Kinds
 
@@ -330,20 +328,14 @@ precision names the host rung needs: the target declares them, and the compiler 
 ## 4. Refused spellings
 
 Each is refused with a message naming the spelling that replaced it, in J. A refused word stays in the
-compiler so the message can be given. Three are words J's target reader still takes as the model's
-forms, so a target file can write them and meet the message: `int_repr`, `big_repr` and `max_len`.
+compiler so the message can be given. The old notation's words of a target file (`int_repr`, `max_len` and the rest) are gone from it since [targettrees](../../gauntlet/results/targettrees-2026-12-24.md): they begin no form.
 
 | word | status | where |
 |---|---|---|
+| `cdecl` | refused — nothing: C's default convention is stated by naming none | [ADR 0174](../decisions/0174-cdecl-and-jump-are-withdrawn.md) |
+| `jump` | refused — MASM's predicate, retired with it | the same |
+| `over` | refused — the arrow `f ∈ fn(x ∈ elems(a)) (…) calls 0..len(a)` | [ADR 0175](../decisions/0175-a-callbacks-tables-are-its-arrows-sets.md) |
 | `sum` | refused — `variant`, J's `set S = 'a ∪ 'c(T)` | [data.md](data.md) |
-| `int-repr` | refused — `repr LO..HI host "spelling"` | [loader-2026-09-15](../../gauntlet/results/loader-2026-09-15.md) |
-| `big-repr` | refused — `repr big host` or `repr big limbs` | [loader-2026-09-15](../../gauntlet/results/loader-2026-09-15.md) |
-| `shift-width` | refused — `repr shift N` | [loader-2026-09-15](../../gauntlet/results/loader-2026-09-15.md) |
-| `max-len` | refused as a form — `axiom ∀ a ∈ Array(A) : len(a) <= N` | [loader-2026-09-15](../../gauntlet/results/loader-2026-09-15.md) |
-| `array-type` | refused — `set Array(A) = host "spelling"` | [loader-2026-09-15](../../gauntlet/results/loader-2026-09-15.md) |
-| `map-type` | refused — `set Map(K, V) = host "spelling"` | [loader-2026-09-15](../../gauntlet/results/loader-2026-09-15.md) |
-| `boxed` | refused — `repr ref(T) host "spelling"` | [loader-2026-09-15](../../gauntlet/results/loader-2026-09-15.md) |
-| `builtin-map` | refused — `repr map library` | [loader-2026-09-15](../../gauntlet/results/loader-2026-09-15.md) |
 
 J's own words that are gone, `spec`, `lemma`, `linear`, `kept`, `include` and `fact`, are refused where their old form is written, each naming what says it now, and are
 names like any other elsewhere ([ADR 0268](../decisions/0268-a-proof-is-a-function-and-what-is-unsaid-of-a-function-is-the-top.md); `goneWord`, core/jparse.go).

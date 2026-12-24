@@ -239,6 +239,8 @@ module go {
     pub fn as_uint32(n ∈ uint32) (Uint32) pure { host expr "uint32(${n})" }
     pub fn as_uint64(n ∈ uint64) (Uint64) pure { host expr "uint64(${n})" }
     pub fn as_uintptr(n ∈ uint64) (Uintptr) pure { host expr "uintptr(${n})" }
+    // any(v), v as one of the host's interface values: a choice's arms of two sorts are then of one, `if c { go.value(1) } else { go.value("one") }`
+    pub fn value(v ∈ Value) (Value) pure { host expr "any(${v})" }
     pub fn of_uintptr(p ∈ Uintptr) (uint64) pure { host expr "uint64(${p})" }
     pub fn ints(t ∈ Array(Word)) (Ints) pure { host expr "${t}" }
     pub fn bytes(t ∈ Array(0..255)) (Bytes) pure { host expr "${t}" }

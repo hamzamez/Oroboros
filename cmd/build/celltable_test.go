@@ -56,3 +56,17 @@ func TestACellsTableIsItsOwn(t *testing.T) {
 		}
 	}
 }
+
+// A CHOICE OF TWO SORTS IS ONE OF THE HOST'S INTERFACE where each arm is put in it, `go.value(v)`, Go's any(v): the arms alone are two sorts, and refused.
+func TestAChoiceInTheHostsInterface(t *testing.T) {
+	t.Parallel()
+	src := func(one, two string) string {
+		return "use go\nuse go/fmt\nuse go/os\n\nfn pick(n ∈ Int) (go.Value) { if n > 1 { " + one + " } else { " + two + " } }\nexport fn main() { fmt.Println(pick(len(os.Args())), pick(len(os.Args()) + 1)) }\n"
+	}
+	if out, err := buildAndRun(t, src("go.value(n)", `go.value("one")`), "go", ""); err != nil || strings.TrimSpace(out) != "one 2" {
+		t.Errorf("each arm put in the interface: %q, %v", out, err)
+	}
+	if _, err := buildAndRun(t, src("n", `"one"`), "go", ""); err == nil || !strings.Contains(err.Error(), "the branches of a conditional are Int and String") {
+		t.Errorf("the arms alone: %v", err)
+	}
+}

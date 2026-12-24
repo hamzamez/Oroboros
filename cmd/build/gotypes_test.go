@@ -221,7 +221,7 @@ export fn main() {
     }
     case types.Eval(token.NewFileSet(), 'none, 0, "1 << 70 / 3.0") {
         result.'err(e) -> ignore(fmt.Println(e))
-        result.'ok(tv) -> case TypeAndValue.Value(tv) { 'none -> (); 'some(v) -> ignore(fmt.Println(Type.String(TypeAndValue.Type(tv)), Value.String(v))) }
+        result.'ok(tv) -> case TypeAndValue.Value(tv) { 'none -> (); 'some(v) -> ignore(fmt.Println(case TypeAndValue.Type(tv) { 'some(t) -> Type.String(t); 'none -> "no type" }, Value.String(v))) }
     }
     case types.Eval(token.NewFileSet(), 'none, 0, "\"a\" + 1") {
         result.'err(e) -> ignore(fmt.Println(e))

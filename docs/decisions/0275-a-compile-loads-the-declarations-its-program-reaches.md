@@ -1,7 +1,7 @@
 # 0275 — A compile loads the declarations its program reaches
 
 Date: 2026-12-24
-Status: Accepted, built ([declpart](../../gauntlet/results/declpart-2026-12-24.md)). Refines [0263](0263-a-compile-loads-what-its-program-mentions.md), whose unit was the file; its items 3, 4 and 5 stand. Nothing a program can see changes.
+Status: Accepted, built ([declpart](../../gauntlet/results/declpart-2026-12-24.md)). Refines [0263](0263-a-compile-loads-what-its-program-mentions.md), whose unit was the file; its items 4 and 5 stand. Nothing a program can see changes.
 
 ## Context
 
@@ -15,6 +15,7 @@ Win32 is 57,000 declarations in 389 files. `winuser` is one file, and `hello` fo
 3. **What is said without a word is an edge too**: an axiom of a reached set, the module a module is inside of, a module's `use` by its alias, a second declaration of one C symbol (ADR 0141), the operation a companion spells.
 4. **An instance of the target's own theories is stored once for every part.** What every program loads, B, is closed and the same for each program, so an answer whose text names nothing of D \ B is a function of B: it is keyed on B, and on the part otherwise. Under 0263 it was keyed on the part, which is why a part was taken only where it left out a quarter of a megabyte; that rule is gone.
 5. **Which file has which modules is written down once a machine**, by path, size and time, so 389 files are listed and not opened.
+6. **D is closed upward too, so a refusal on it is the whole's.** With a set it has every axiom that puts that set in another, wherever the axiom stands, and that other set; so A ⊆ C is derived on D as on T, a name unbound on D is bound nowhere, and what D refuses T refuses. Only a target that does not load is asked again whole ([partrefusal](../../gauntlet/results/partrefusal-2026-12-24.md)).
 
 ## Why not
 

@@ -400,8 +400,11 @@ func (d *doubles) termOf(v V) *pterm {
 // constOf is a term's exact value when every leaf is a constant.
 func (d *doubles) constOf(t *pterm) (*big.Rat, bool) {
 	if t.op == "" {
-		q, ok := d.lit[t.v]
-		return q, ok
+		if q, ok := d.lit[t.v]; ok {
+			return q, true
+		}
+		n, ok := d.spined(t.v, 0)
+		return n, ok
 	}
 	var qs []*big.Rat
 	for _, k := range t.kids {
@@ -429,6 +432,42 @@ func (d *doubles) constOf(t *pterm) (*big.Rat, bool) {
 	}
 	return nil, false
 }
+
+// spined is the integer v is where it is a constant past int64, written as Horner's sum of its digits until its representation is chosen (bigconst.go's spine). round(F64, 2^70) was refused as the conversion of an integer not
+// known to be within ±2^53, where 1e21 was rounded (the book's finding 357).
+func (d *doubles) spined(v V, depth int) (*big.Rat, bool) {
+	if q, ok := d.lit[v]; ok {
+		return q, q.IsInt()
+	}
+	s, ok := d.def[v]
+	if !ok || PlantLargeUnrounded || depth > 256 || !isZ(d.f.Types[v]) {
+		return nil, false
+	}
+	if s.Op == ONeg {
+		x, ok := d.spined(s.Args[0], depth+1)
+		if !ok {
+			return nil, false
+		}
+		return new(big.Rat).Neg(x), true
+	}
+	if len(s.Args) != 2 || s.Op != OAdd && s.Op != OSub && s.Op != OMul {
+		return nil, false
+	}
+	x, ok1 := d.spined(s.Args[0], depth+1)
+	y, ok2 := d.spined(s.Args[1], depth+1)
+	switch {
+	case !ok1 || !ok2:
+		return nil, false
+	case s.Op == OAdd:
+		return new(big.Rat).Add(x, y), true
+	case s.Op == OSub:
+		return new(big.Rat).Sub(x, y), true
+	}
+	return new(big.Rat).Mul(x, y), true
+}
+
+// PlantLargeUnrounded leaves a constant integer past int64 to the conversion of an integer, whose domain is ±2^53 (TestAConstantPastTheWordIsRounded).
+var PlantLargeUnrounded bool
 
 // round realizes one rounding onto F64.
 func (d *doubles) round(r *Region, s Stmt) {
@@ -865,7 +904,7 @@ func (d *doubles) residue() {
 				if d.isDouble(a) {
 					d.fail("%s: %s is a number of N made from doubles and not rounded: no representation holds "+
 						"it yet, an exact interior is step 2 (numbers.md §5, §9); round it, round(F64, …), or "+
-						"write round(F64) { … }", d.f.Name, srcOf(*s))
+						"write round(F64) { … }", d.f.Name+", "+core.Where(s.Line, d.f.Name), srcOf(*s))
 					return
 				}
 			}

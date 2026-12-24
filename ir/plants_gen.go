@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 758 planted faults, registered so that a memo can key on the active ones.
+// 761 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -113,6 +113,7 @@ func init() {
 		"PlantColumnUnreduced":              &PlantColumnUnreduced,
 		"PlantColumnsJoined":                &PlantColumnsJoined,
 		"PlantComponentEnsuresIgnored":      &PlantComponentEnsuresIgnored,
+		"PlantComputedAgainApart":           &PlantComputedAgainApart,
 		"PlantConcatUnread":                 &PlantConcatUnread,
 		"PlantConditionByTouch":             &PlantConditionByTouch,
 		"PlantConditionUnmentioned":         &PlantConditionUnmentioned,
@@ -314,6 +315,7 @@ func init() {
 		"PlantKnownImplied":                 &PlantKnownImplied,
 		"PlantKnownUnfiltered":              &PlantKnownUnfiltered,
 		"PlantKnownUnsaid":                  &PlantKnownUnsaid,
+		"PlantLargeUnrounded":               &PlantLargeUnrounded,
 		"PlantLastFactsOfAnother":           &PlantLastFactsOfAnother,
 		"PlantLastProductIsTheLargest":      &PlantLastProductIsTheLargest,
 		"PlantLatentEffectUnread":           &PlantLatentEffectUnread,
@@ -701,6 +703,7 @@ func init() {
 		"PlantTruthOfAnyIndex":              &PlantTruthOfAnyIndex,
 		"PlantTruthPromiseUnseen":           &PlantTruthPromiseUnseen,
 		"PlantTruthReadOpaque":              &PlantTruthReadOpaque,
+		"PlantTwinNamedApart":               &PlantTwinNamedApart,
 		"PlantTwinOfAnotherArm":             &PlantTwinOfAnotherArm,
 		"PlantTwinProvenAgain":              &PlantTwinProvenAgain,
 		"PlantTwoWordsUnjoined":             &PlantTwoWordsUnjoined,

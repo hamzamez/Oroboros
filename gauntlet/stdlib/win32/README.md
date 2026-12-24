@@ -105,6 +105,7 @@ In `gauntlet/stdlib/win32draft_test.go`, each refusing something planted first:
 - `TestWin32sDraftsAreClangs`: on x86_64 and i686, clang gives each function the signature the loader reads in its declaration, each constant its value, each record its size, its alignment and its fields' offsets. clang reads the headers itself, and none of the generator's work.
 - `TestWin32DeclarationsAreTheirPrototypes` (`win32hand_test.go`): what a person wrote.
 - `TestWhatWin32IsLentHasItsEvidence` (`win32lends_test.go`): each `P' ↦ _` has its row or its `back`, each row its declaration, and each rule the premises the headers can show. That a function keeps nothing, no test shows.
+- `TestWhatIsLentMayBeTakenAway` (`win32lends_windows_test.go`): twelve functions, the page they were given made inaccessible once they answer, and what they left used. It refutes, and proves nothing.
 - `cmd/build/win32programs_test.go` and `win32four_test.go`: programs of `examples/win`, their answers against Go's or a count by hand, on both targets.
 
 ## Not read

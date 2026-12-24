@@ -194,6 +194,14 @@ func (o *outliner) innermost(f *Func, r *Region) []*block {
 	}
 	out = append(out, o.innermost(f, r.Then)...)
 	out = append(out, o.innermost(f, r.Else)...)
+	reads := readsOf(r)
+	// what is shaped already, by where its block begins: a mark dropped after it moves nothing of it, and shaping each block again at
+	// every one dropped made a long body's outlining cubic (longmain-2026-12-24)
+	shaped := map[int]*block{}
+	drop := func(i int) {
+		r.Stmts = append(r.Stmts[:i:i], r.Stmts[i+1:]...)
+		reads.drop(i)
+	}
 	for again := true; again; {
 		again = false
 		var marks []int
@@ -210,7 +218,7 @@ func (o *outliner) innermost(f *Func, r *Region) []*block {
 		}
 		if begins == 0 { // a last mark whose first was another region's
 			for i := len(marks) - 1; i >= 0; i-- {
-				r.Stmts = append(r.Stmts[:marks[i]:marks[i]], r.Stmts[marks[i]+1:]...)
+				drop(marks[i])
 			}
 			return out
 		}
@@ -220,7 +228,7 @@ func (o *outliner) innermost(f *Func, r *Region) []*block {
 				continue
 			}
 			if k+1 == len(marks) { // a block that does not end in its region: it stays where it is
-				r.Stmts = append(r.Stmts[:at:at], r.Stmts[at+1:]...)
+				drop(at)
 				again = true
 				break
 			}
@@ -228,16 +236,22 @@ func (o *outliner) innermost(f *Func, r *Region) []*block {
 			if r.Stmts[end].Name != BlockPrefix {
 				continue // another block begins inside it
 			}
+			if b := shaped[at]; b != nil {
+				ready = append(ready, b)
+				continue
+			}
 			body := r.Stmts[at+1 : end]
 			if marked(body) {
 				continue // a block below it is a call first
 			}
-			if n := size(body); n < o.small || o.guardedIn(f, body) || o.chosenAfter(f, r, end, body) || o.doubleCrosses(f, r, end, body) || o.yieldsBuffer(f, r, end, body) {
-				r.Stmts = append(append(r.Stmts[:at:at], r.Stmts[at+1:end]...), r.Stmts[end+1:]...)
+			if n := size(body); n < o.small || o.guardedIn(f, body) || o.chosenAfter(f, r, end, body) || o.doubleCrosses(f, reads, end, body) || o.yieldsBuffer(f, r, end, body) {
+				drop(end)
+				drop(at)
 				again = true
 				break
 			}
-			ready = append(ready, o.shape(f, r, at, end, strings.TrimPrefix(r.Stmts[at].Name, BlockPrefix)))
+			shaped[at] = o.shape(f, r, reads, at, end, strings.TrimPrefix(r.Stmts[at].Name, BlockPrefix))
+			ready = append(ready, shaped[at])
 		}
 		if !again {
 			return append(out, ready...)
@@ -452,7 +466,7 @@ func renameUses(r *Region, to func(V) V) {
 var PlantCaseOfCaseOutlined bool
 
 // shape is a block's function, its arguments and results, its constants and its key.
-func (o *outliner) shape(f *Func, r *Region, at, end int, name string) *block {
+func (o *outliner) shape(f *Func, r *Region, reads *reads, at, end int, name string) *block {
 	b := &block{f: f, r: r, at: at, end: end, name: name, copied: map[V]bool{}}
 	body := append([]Stmt(nil), r.Stmts[at+1:end]...)
 	blk := &Region{Stmts: body, T: TYield}
@@ -496,13 +510,9 @@ func (o *outliner) shape(f *Func, r *Region, at, end int, name string) *block {
 	if !PlantPiKept {
 		// the truth values the block makes, not one comparison, that what follows reads: its results-to-be
 		made := map[V]bool{}
-		after := map[V]bool{}
-		for _, v := range freeIn(&Region{Stmts: r.Stmts[end+1:], T: r.T, Args: r.Args, Cond: r.Cond, Then: r.Then, Else: r.Else}) {
-			after[v] = true
-		}
 		for i := range body {
 			for _, v := range body[i].Res {
-				if after[v] && f.Types[v] == "bool" && !o.guard(f, &body[i]) {
+				if reads.after(v, end) && f.Types[v] == "bool" && !o.guard(f, &body[i]) {
 					made[v] = true
 				}
 			}
@@ -523,6 +533,7 @@ func (o *outliner) shape(f *Func, r *Region, at, end int, name string) *block {
 				o.erased[f][p.V] = p.Of
 			}
 			arm.Pis = nil
+			reads.stale = true
 			renameUses(arm, func(v V) V {
 				for i := 0; i < 8; i++ {
 					w, ok := of[v]
@@ -547,10 +558,16 @@ func (o *outliner) shape(f *Func, r *Region, at, end int, name string) *block {
 	}
 	// its results, what it makes that what follows reads; a comparison what follows reads is made after the call, where a π's guard
 	// is (W6)
-	tail := &Region{Stmts: r.Stmts[end+1:], T: r.T, Args: r.Args, Cond: r.Cond, Then: r.Then, Else: r.Else}
+	if reads.stale {
+		*reads = *readsOf(r)
+	}
 	read := map[V]bool{}
-	for _, v := range freeIn(tail) {
-		read[v] = true
+	for _, s := range body {
+		for _, v := range s.Res {
+			if reads.after(v, end) {
+				read[v] = true
+			}
+		}
 	}
 	for _, s := range body {
 		for _, v := range s.Res {
@@ -1250,7 +1267,7 @@ var PlantLenCopiedFree bool
 // doubleCrosses says a block would hand a value of the double word across its function's boundary, as an argument or a
 // result: E is a term computed in place (ADR 0103, 0153; W14), never a function's value, so the block stays where it is.
 // rational's halves, its loop's double-word value yielded out of the outlined block, did not verify. PlantDoubleOutlined.
-func (o *outliner) doubleCrosses(f *Func, r *Region, end int, body []Stmt) bool {
+func (o *outliner) doubleCrosses(f *Func, reads *reads, end int, body []Stmt) bool {
 	if PlantDoubleOutlined {
 		return false
 	}
@@ -1270,18 +1287,70 @@ func (o *outliner) doubleCrosses(f *Func, r *Region, end int, body []Stmt) bool 
 			return true
 		}
 	}
-	made := map[V]bool{}
 	for i := range body {
 		for _, v := range body[i].Res {
-			made[v] = true
-		}
-	}
-	for _, v := range freeIn(&Region{Stmts: r.Stmts[end+1:], T: r.T, Args: r.Args, Cond: r.Cond, Then: r.Then, Else: r.Else}) {
-		if made[v] && d[v] {
-			return true
+			if d[v] && reads.after(v, end) {
+				return true
+			}
 		}
 	}
 	return false
+}
+
+// reads is where a region last reads each value, by the statement, its regions with it, and its exit last. A value is made once, so
+// one a block makes is free in what follows the block exactly where its last read is after it: one walk of the region answers for
+// every block of it, where a walk of the rest for each made a body of many blocks quadratic.
+type reads struct {
+	last  map[V]int
+	at    []int // each statement's place when the walk was made, which a mark dropped since does not change
+	exit  int
+	stale bool // an arm's πs were erased since
+}
+
+func readsOf(r *Region) *reads {
+	rs := &reads{last: map[V]int{}, at: make([]int, len(r.Stmts)), exit: len(r.Stmts)}
+	note := func(i int, vs ...V) {
+		for _, v := range vs {
+			rs.last[v] = i
+		}
+	}
+	var walk func(q *Region, i int)
+	walk = func(q *Region, i int) {
+		if q == nil {
+			return
+		}
+		for _, p := range q.Pis {
+			note(i, p.Of, p.Other)
+		}
+		for k := range q.Stmts {
+			s := &q.Stmts[k]
+			note(i, s.Args...)
+			note(i, s.Store...)
+			for _, sub := range s.Sub {
+				walk(sub, i)
+			}
+		}
+		note(i, q.Args...)
+		if q.T == TBranch {
+			note(i, q.Cond)
+			walk(q.Then, i)
+			walk(q.Else, i)
+		}
+	}
+	for i := range r.Stmts {
+		rs.at[i] = i
+		walk(&Region{Stmts: r.Stmts[i : i+1]}, i)
+	}
+	walk(&Region{Args: r.Args, T: r.T, Cond: r.Cond, Then: r.Then, Else: r.Else}, rs.exit)
+	return rs
+}
+
+func (rs *reads) drop(i int) { rs.at = append(rs.at[:i:i], rs.at[i+1:]...) }
+
+// after says v is read after the region's statement i.
+func (rs *reads) after(v V, i int) bool {
+	l, ok := rs.last[v]
+	return ok && l > rs.at[i]
 }
 
 // PlantDoubleOutlined outlines a block whatever of the double word crosses it (TestARationalOfAnySize).

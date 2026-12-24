@@ -306,7 +306,7 @@ export fn main() {
     t = time.AfterFunc(20 * time.Second, fn() { ignore(Int64.Add(n, 100)) })
     fmt.Println(Timer.Stop(t), Timer.Stop(t))
     s = context.AfterFunc(context.Background(), fn() { ignore(Int64.Add(n, 100)) })
-    fmt.Println(StopFunc.call(s), StopFunc.call(s))
+    fmt.Println(stopFunc.call(s), stopFunc.call(s))
     var seen := 0
     case File.SyscallConn(gos.Stdout()) {
         result.'ok(r) -> case RawConn.Control(r, fn(fd) { if go.of_uintptr(fd) > 0 { seen := 1 } else { () } }) { result.'ok(_) -> fmt.Println("control", seen); result.'err(e) -> fmt.Println(e) }

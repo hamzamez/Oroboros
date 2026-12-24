@@ -1,0 +1,18 @@
+// Every name a file has on its disk: a hard link is one more name of the same file, and the file is gone when the last of them is.
+//
+//   oro run examples/win/names.oro notes.txt
+use os
+use win/print
+use windows/fileapi
+use windows/stringapiset
+
+fn said(s ∈ String) where nulfree(s) {
+    ignore(print.print_str(s ++ ":"))
+    n = fileapi.links(stringapiset.wide(s), 0, fn(k, name) { ignore(print.print_str("  " ++ name)); if k < 1024 { k + 1 } else { k } })
+    ignore(print.print_str(case { n == 0 -> "no such file"; n == 1 -> "one name"; else -> decimal(n) ++ " names of one file" }))
+}
+
+export fn main() {
+    x = os.Args()
+    loop i = 1 { i >= len(x) -> (); else -> { if nulfree(x[i]) { said(x[i]) } else { () }; again(i + 1) } }
+}

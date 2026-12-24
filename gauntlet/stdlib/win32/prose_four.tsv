@@ -43,3 +43,10 @@ winnls.IdnToAscii	back		its page: it answers how many units it wrote, so the wor
 winnls.IdnToUnicode	back		its page: it answers how many units it wrote, so the work is done when it answers, and nothing is said to be kept
 winnls.IdnToNameprepUnicode	back		its page: it answers how many units it wrote, so the work is done when it answers, and nothing is said to be kept
 winnls.LCMapStringEx	back		its page: it answers how many units it wrote, so the work is done when it answers, and nothing is said to be kept
+datetimeapi.GetDateFormatEx	is	lpCalendar _Reserved_	its page: "Reserved; must set to NULL"
+winnls.GetCalendarInfoEx	is	lpReserved _Reserved_	its page: "Reserved; must be NULL"
+winhttp.WinHttpQueryHeaders	is	lpBuffer _Out_writes_bytes_opt_(*lpdwBufferLength)	its page: the buffer that receives the information, of lpdwBufferLength bytes
+winhttp.WinHttpQueryHeaders	is	lpdwBufferLength _Inout_	its page: a value of type DWORD that specifies the length of the buffer, and after it what was written
+winhttp.WinHttpQueryHeaders	is	lpdwIndex _Inout_opt_	its page: a zero-based header index, or WINHTTP_NO_HEADER_INDEX, which is NULL
+winbase.FindFirstStreamTransactedW	left	its search is closed by FindClose, which is the target's own	fileapi.oro: a search used after it is closed crashes (finding 219), so one is a fold, `links` and `streams`
+winbase.FindFirstFileNameTransactedW	left	its search is closed by FindClose, which is the target's own	fileapi.oro: a search used after it is closed crashes (finding 219), so one is a fold, `links` and `streams`

@@ -1,0 +1,32 @@
+// Names in the order a person puts them, chapter 2 before chapter 10, which is Explorer's: the numbers in a name are compared as numbers.
+//
+//   oro run examples/win/natural.oro "part 10.txt" "part 2.txt" "Part 1.txt"
+use os
+use win/print
+use windows/shlwapi
+use windows/stringapiset
+
+// whether a comes after b
+fn after(a ∈ String, b ∈ String) (Bool) { nulfree(a) && nulfree(b) && shlwapi.StrCmpLogicalW(stringapiset.wide(a), stringapiset.wide(b)) > 0 }
+
+export fn main() {
+    x = os.Args()
+    n = len(x)
+    // o is the places of the names, put in order by insertion: what is before i is ordered
+    var o := array { k : k ∈ 0..n-1 }
+    loop i = 2 {
+        i >= n -> ()
+        else -> {
+            loop j = i {
+                j <= 1 -> ()
+                else -> {
+                    p = o[j - 1]
+                    q = o[j]
+                    if after(x[p], x[q]) { o[j - 1] := q; o[j] := p; again(j - 1) } else { () }
+                }
+            }
+            again(i + 1)
+        }
+    }
+    loop i = 1 { i >= n -> (); else -> { ignore(print.print_str(x[o[i]])); again(i + 1) } }
+}

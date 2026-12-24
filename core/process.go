@@ -1,0 +1,143 @@
+package core
+
+import (
+	"fmt"
+	"strings"
+)
+
+// PROCESSES (spec/processes.md, ADR 0270, 0272, 0273). `receive M` in a header is the set of messages the function's process takes; `receive { p -> e; … }` is the one new form,
+// and D makes it no new eliminator: a case on what `#receive()` answers, the first waiting message, whose `else` leaves it where it was, `#pass()`, an operation into ∅ as `abandon` is
+// (lowering-research §4). `self` is bound by the clause. `start`, `send` and `watch` are functions of the language's, and a program's own of the name is nearer.
+const (
+	ReceiveName = "#receive"
+	PassName    = "#pass"
+	SelfName    = "#self"
+	StartName   = "#start"
+	SendName    = "#send"
+	WatchName   = "#watch"
+	// AddressType heads the set of who may be sent an element of M.
+	AddressType = "#address" // no name a target or a program writes: `mail.Address` is a set of Go's
+	AddressSet  = "Address"
+)
+
+// processWords are the names of the language's functions of processes, as a program writes them.
+var processWords = map[string]string{"start": StartName, "send": SendName, "watch": WatchName}
+
+// receives says a case's scrutinee is a `receive`'s message.
+func receives(scrut *Term) bool {
+	return scrut.Kind == KApp && len(scrut.Kids) == 1 && scrut.Kids[0].Kind == KName && scrut.Kids[0].Name == ReceiveName
+}
+
+// receiveForm is a `receive`'s case: with an arm that leaves the message where the arms do not take every one, and without where they do, as the case's own rules decide.
+func receiveForm(t *Term, look ctorLookup) (*Term, error) {
+	n := len(t.Kids)
+	if n < 4 {
+		return nil, fmt.Errorf("a `receive` has at least one arm, `PATTERN -> VALUE`: with none it waits for nothing")
+	}
+	if last := t.Kids[n-2]; last.Kind == KName && last.Name == "else" {
+		return nil, fmt.Errorf("a `receive` has no `else`: a message no arm takes is left where it is, and `m -> e` takes any (spec/processes.md §1)")
+	}
+	u := *t
+	u.Kids = append(append([]*Term(nil), t.Kids...), Name("else"), App(Name(PassName)))
+	out, err := caseOf(&u, look)
+	if err != nil && strings.Contains(err.Error(), "`else` is dead") {
+		return caseOf(t, look)
+	}
+	return out, err
+}
+
+// processNames are the operations of a process, as the core has them.
+var processNames = map[string]bool{ReceiveName: true, PassName: true, SelfName: true, StartName: true, SendName: true, WatchName: true}
+
+// CheckProcesses is processes.md §3's judgement of who may take messages: `receive`, `self` and `watch` stand under a clause, a function with a clause is called under the same one
+// or begun by `start`, and what `start` is given is a call of a definition that answers `()`.
+func (p *Program) CheckProcesses() error {
+	for _, n := range sortedKeys(p.Defs) {
+		takes := ""
+		if s := p.Sigs[n]; s != nil {
+			takes = s.Takes
+		}
+		if err := p.underClause(p.Defs[n], takes, n); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (p *Program) underClause(t *Term, takes, in string) error {
+	refuse := func(at *Term, f string, a ...any) error {
+		where := ShowName(in)
+		if at.Line > 0 {
+			where += ", " + Where(at.Line, in)
+		}
+		return fmt.Errorf("%s: %s", where, fmt.Sprintf(f, a...))
+	}
+	if t == nil {
+		return nil
+	}
+	if t.Kind == KName {
+		switch t.Name {
+		case ReceiveName, WatchName:
+			if w := map[string]string{ReceiveName: "receive", WatchName: "watch"}[t.Name]; takes == "" {
+				return refuse(t, "`%s` in a function whose header does not say what its process takes: write it after the result, `fn %s(…) () receive M` (ADR 0272)", w, ShowName(in))
+			}
+		}
+		if s := p.Sigs[t.Name]; s != nil && s.Takes != "" && s.Takes != takes {
+			own := "which takes none"
+			if takes != "" {
+				own = "which takes " + ShowSet(takes)
+			}
+			return refuse(t, "%s takes messages of %s, and is called in %s, %s: a function's messages are its process's own, so one that takes others is begun as a process, `start(%s(…))` (ADR 0272)",
+				ShowName(t.Name), ShowSet(s.Takes), ShowName(in), own, ShowName(t.Name))
+		}
+		return nil
+	}
+	if t.Kind == KApp && len(t.Kids) > 0 && t.Kids[0].Kind == KName && t.Kids[0].Name == StartName {
+		if len(t.Kids) != 2 {
+			return refuse(t.Kids[0], "`start` is given one call, the process to begin, `start(f(x))` (ADR 0273)")
+		}
+		c := t.Kids[1]
+		if c.Kind != KApp || len(c.Kids) == 0 || c.Kids[0].Kind != KName || p.Defs[c.Kids[0].Name] == nil {
+			return refuse(t.Kids[0], "`start` is given a call of a definition, which the new process makes, `start(f(x))`, and %s is none (spec/processes.md §3)", ShowTerm(c))
+		}
+		if s := p.Sigs[c.Kids[0].Name]; s != nil {
+			for _, q := range s.Params {
+				what := ""
+				if q.Arrow != nil {
+					what = "a function"
+				} else if IsBuffer(q.Type) || IsCell(q.Type) {
+					what = "a place of the program that starts it"
+				}
+				if what != "" {
+					return refuse(t.Kids[0], "`start(%s(…))`: %s's parameter %s is %s, and a process has nothing of another's but what every process may hold at once: numbers, texts, finished tables and addresses (ADR 0267, 0270)",
+						ShowName(c.Kids[0].Name), ShowName(c.Kids[0].Name), ShowName(q.Name), what)
+				}
+			}
+		}
+		if s := p.Sigs[c.Kids[0].Name]; s == nil || s.Result != UnitType || len(s.Results) > 0 {
+			return refuse(t.Kids[0], "`start(%s(…))`: a process answers nobody, so what it does is a definition whose result is `()`; what it finds it sends (spec/processes.md §8)", ShowName(c.Kids[0].Name))
+		}
+		for _, k := range c.Kids[1:] {
+			if err := p.underClause(k, takes, in); err != nil {
+				return err
+			}
+		}
+		return nil
+	}
+	for _, k := range t.Kids {
+		if err := p.underClause(k, takes, in); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// AddressIn is Address(m), and AddressOf its set.
+func AddressIn(m string) string { return AddressType + "(" + m + ")" }
+
+func AddressOf(ty string) (string, bool) {
+	if h, args, ok := Applied(ty); ok && h == AddressType && len(args) == 1 {
+		return args[0], true
+	}
+	return "", false
+}

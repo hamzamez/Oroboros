@@ -98,6 +98,8 @@ type Sig struct {
 	// body (ADR 0072); reduction inlining the call makes it redundant only as an
 	// assumption (postconditions.md §3).
 	Ensures *Term
+	// Takes is what the function's process takes, `receive M` (ADR 0272), "" where it takes nothing.
+	Takes string
 	// Said is the way back from Ensures' `result` and `result#j` to the names the header gives its results, for a refusal to
 	// say the `ensure` as written (the book's finding 313); nil where no result is named.
 	Said map[string]string
@@ -450,6 +452,12 @@ func toForm(t *Term) (Form, error) {
 				rest.Kids[0].Name == "where" && len(rest.Kids) == 2 {
 				sig.Where = rest.Kids[1]
 				sig.Written = rest.Kids[1]
+				continue
+			}
+			if rest.Kind == KApp && len(rest.Kids) == 2 && rest.Kids[0].Kind == KName && rest.Kids[0].Name == "receive" {
+				if sig.Takes = TypeTerm(rest.Kids[1]); sig.Takes == "" {
+					return Form{}, fmt.Errorf("%s: what its process takes is a set, `receive M`, and %s is none", ShowName(t.Kids[1].Name), ShowTerm(rest.Kids[1]))
+				}
 				continue
 			}
 			if rest.Kind == KApp && rest.Kids[0].Kind == KName &&

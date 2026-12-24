@@ -1054,6 +1054,9 @@ func (e *ev) evalAt(t Exp, en *env) Val {
 			}
 			return e.branch(e.eval(i.C, en), arm(i.A), arm(i.B))
 		}
+		if g, ok := t.F.(Glob); ok && g.Name == core.StartName && e.logic == nil {
+			return e.started(t, en)
+		}
 		// A PROOF CALLED IS USED (ADR 0268 item 1): what it needs owed and what it concludes known, and nothing run.
 		if g, ok := t.F.(Glob); ok && e.logic == nil && e.prog.logicKind(g.Name) == "lemma" {
 			e.useLemma(g.Name, e.terms(t.Args, en))
@@ -1800,7 +1803,8 @@ func (e *ev) global(n string) Val {
 			e.refuse("elems(t) is the set of t's elements, and stands in a claim: in a computation a set has no representation (ADR 0049)")
 		}
 		return glob{n}
-	case core.QedName, core.QuoName, "inf", "sup", "..", "array", "map", "table", "len", "alloc", "abandon":
+	case core.QedName, core.QuoName, "inf", "sup", "..", "array", "map", "table", "len", "alloc", "abandon",
+		core.ReceiveName, core.PassName, core.SelfName, core.SendName:
 		return glob{n}
 	case "+inf", "-inf": // a quantifier's open end, ℕ's +inf (core.quantifierSet), which the logic reads (openEnd)
 		if !PlantOpenEndUnbound {

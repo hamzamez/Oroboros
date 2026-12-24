@@ -179,6 +179,9 @@ var PlantShorthandShownApplied bool
 // setHead is a set's name: the language's by the convention (ADR 0067 item 3),
 // any other by σ_J.
 func setHead(n string) string {
+	if n == AddressType {
+		return AddressSet
+	}
 	if s, ok := langSets[n]; ok {
 		return s
 	}

@@ -186,7 +186,7 @@ func readProgram(im *Imports, src, module, dir, root string) (read []Decl, err e
 	if err != nil {
 		return nil, err
 	}
-	p := &parser{toks: toks, sets: map[string]string{"Option": "option"}, folded: map[Expr]*big.Int{},
+	p := &parser{toks: toks, sets: map[string]string{"Option": "option", AddressSet: AddressType}, folded: map[Expr]*big.Int{},
 		indexed: map[Expr]bool{}, notations: nots, imports: im}
 	p.registerSets(src, dir, root)
 	p.file = module
@@ -1049,6 +1049,24 @@ func (p *parser) lamHeader(anon bool) (*Lam, error) {
 	}
 	for {
 		switch {
+		case p.is("receive"):
+			// WHAT ITS PROCESS TAKES (ADR 0272), on the arrow, after what it answers
+			if claim.Takes != nil {
+				return nil, p.errorf("a header says once what its process takes, `receive M`")
+			}
+			p.next()
+			s, err := p.expr()
+			if err != nil {
+				return nil, err
+			}
+			if err := p.coreFormer(s); err != nil {
+				return nil, err
+			}
+			if s = p.toSet(s, ""); p.nestedSep(s, true) != nil {
+				return nil, p.nestedSep(s, true)
+			}
+			claim.Takes, claimed = s, true
+			continue
 		case p.accept("where"):
 			e, err := p.expr()
 			if err != nil {
@@ -1117,6 +1135,14 @@ func (p *parser) lamHeader(anon bool) (*Lam, error) {
 	lam.Body = e
 	if claimed {
 		lam.Claim = claim
+	}
+	if claim.Takes != nil { // `self` is the clause's, as a parameter is the header's
+		for _, n := range lam.Params {
+			if n == "self" {
+				return nil, p.errorf("the parameter self: a function with a `receive` clause has `self`, its process's own address, bound by the clause (ADR 0272)")
+			}
+		}
+		lam.Body = &Let{Binds: []LetBind{{Pat: &PVar{Name: "self"}, Value: &Apply{Fn: &Var{Name: SelfName}}}}, Body: e}
 	}
 	return lam, nil
 }
@@ -1564,7 +1590,7 @@ func (p *parser) importSets(path, alias, by, dir, root string) {
 	if len(toks) == 0 {
 		return
 	}
-	sub := &parser{toks: toks, sets: map[string]string{"Option": "option"}, folded: map[Expr]*big.Int{}, indexed: map[Expr]bool{}, imports: p.imports,
+	sub := &parser{toks: toks, sets: map[string]string{"Option": "option", AddressSet: AddressType}, folded: map[Expr]*big.Int{}, indexed: map[Expr]bool{}, imports: p.imports,
 		inside: map[string]bool{path: true}, alias: map[string]string{}, hidden: map[string]string{}}
 	for q := range p.inside {
 		sub.inside[q] = true
@@ -2369,10 +2395,13 @@ func (p *parser) tailUnlined() (Tail, error) {
 	}
 	// A CASE IN A TAIL may have arms that are tails (ADR 0076). One whose arms
 	// are all expressions is an expression, and the expression goes on from it.
-	if p.is("case") || p.is("if") {
+	if p.is("case") || p.is("if") || p.receiving() {
 		read := p.caseAny
 		if p.is("if") {
 			read = p.ifAny
+		}
+		if p.is("receive") {
+			read = p.receiveAny
 		}
 		p.next()
 		t, err := read()
@@ -2884,6 +2913,20 @@ func (p *parser) primaryUnlined() (Expr, error) {
 				return nil, jumpingOperand(line)
 			}
 			return e, nil
+		case "receive":
+			if !p.receiving() {
+				break
+			}
+			line := p.next().line
+			t, err := p.receiveAny()
+			if err != nil {
+				return nil, err
+			}
+			e, ok := t.(Expr)
+			if !ok {
+				return nil, jumpingOperand(line)
+			}
+			return e, nil
 		case "loop":
 			p.next()
 			return p.loop()
@@ -3173,6 +3216,26 @@ func (p *parser) caseAnyUnlined() (Tail, error) {
 	if err != nil {
 		return nil, err
 	}
+	return p.arms(scrut)
+}
+
+// receiving is whether what comes is `receive { … }`, the form, and no name a program gave.
+func (p *parser) receiving() bool {
+	return p.is("receive") && p.i+1 < len(p.toks) && p.toks[p.i+1].kind == tSym && p.toks[p.i+1].text == "{"
+}
+
+// receiveAny reads a `receive`'s arms, its word read: a case on the message, which D gives the arm that leaves one (process.go).
+func (p *parser) receiveAny() (Tail, error) {
+	line := p.peek().line
+	x, err := p.arms(&Apply{Fn: &Var{Name: ReceiveName}})
+	if err == nil {
+		markLine(x, line)
+	}
+	return x, err
+}
+
+// arms reads a choice's arms on what scrut is, `{ PATTERN -> TAIL … }`.
+func (p *parser) arms(scrut Expr) (Tail, error) {
 	if err := p.expect("{"); err != nil {
 		return nil, err
 	}

@@ -43,6 +43,7 @@ type Program struct {
 	hostAt     map[int]string
 	staticAt   map[int]slot    // a place a function the host keeps uses: a slot from where it is made  // the C struct a place is held as, from its beginning
 	applied    map[string]bool // the definitions something calls
+	started    []string        // the definitions a process is begun with, in the order they are met (process.go)
 	general    bool            // a block's integer arguments are values (general)
 	blocks     bool            // a definition's call a block of its own (ir.Outline)
 	theory     bool            // a theory's instance (theory.go): its header the plan's carrier as written, no host's interface
@@ -736,6 +737,9 @@ func run(tg *emit.Target, r *core.Resolved, checked bool, note func(string), gen
 		return nil, nil, "", loading(err)
 	}
 	if err := env.CheckProgram(nil); err != nil {
+		return nil, nil, "", loading(err)
+	}
+	if err := r.CheckProcesses(); err != nil {
 		return nil, nil, "", loading(err)
 	}
 	if err := r.CheckAddresses(tg); err != nil {

@@ -111,6 +111,9 @@ func (tg *Target) unboundSet(ty string, sums map[string]*core.Sum) string {
 		return ""
 	}
 	if head, args, ok := core.Applied(ty); ok {
+		if head == core.AddressType && len(args) == 1 { // of who may be sent an element of a set (spec/processes.md §2)
+			return tg.unboundSet(args[0], sums)
+		}
 		if _, former := tg.Formers[head]; former { // the target's own function of sets (ADR 0220), a set where its arguments are
 			for _, a := range args {
 				if u := tg.unboundSet(a, sums); u != "" {
@@ -187,6 +190,11 @@ func (tg *Target) headerSets(name string, sig *core.Sig, sums map[string]*core.S
 			"and not declared by target %s (spec/typevalues.md §1a, "+
 			"ADR 0073). Declare it, import the module that does, or correct the name",
 			core.ShowName(name), where, core.ShowName(atom), tg.Name)
+	}
+	if sig.Takes != "" {
+		if u := tg.unboundSet(sig.Takes, sums); u != "" {
+			return refuse("`receive`", sig.Takes, u)
+		}
 	}
 	for i, p := range sig.Params {
 		// AN ARROW'S SETS ARE NAMES TOO: `c ∈ fn(u ∈ Digitz) (Int)` was a function of anything, its domain owed nowhere

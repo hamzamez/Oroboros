@@ -20,7 +20,7 @@ type checker struct {
 // agree is the whole of conflict detection: two different CONCRETE demands on
 // the same thing. Unknown agrees with everything, and `any` demands nothing.
 func (c *checker) agree(what, got, want string) error {
-	if compatible(c.tgt, got, want) {
+	if compatible(c.tgt, got, want) || c.tgt.AddressWithin(got, want) {
 		return nil
 	}
 	// THE ORDER OF THE NUMBERS (ADR 0086, numbers.md §1), in the direction a

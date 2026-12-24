@@ -178,7 +178,8 @@ func (l *lowerer) call(r *Region, name string, p emit.Prim, args []V) V {
 	// A NAME REALIZED BY A TERM (ADR 0089) has no template: RealizeOps
 	// substitutes the term's instance for the call. Nor has a C function (ADR
 	// 0094), whose call the printer derives from its prototype.
-	if p.Form == "" && p.CSym == "" && !termRealized(l.tg, name) {
+	// Nor has a process's operation (emit.ProcessKind), which the cut takes away.
+	if p.Form == "" && p.CSym == "" && p.Kind != emit.ProcessKind && !termRealized(l.tg, name) {
 		l.fail("%s has no template and no lowering: a %s is not a host call", core.ShowName(name), p.Kind)
 	}
 	n := 1

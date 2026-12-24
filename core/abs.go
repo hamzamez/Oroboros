@@ -175,6 +175,8 @@ type Claim struct {
 	Result Expr
 	Pre    Expr
 	Post   Expr
+	// Takes is the header's `receive M`, the messages the function's process takes (ADR 0272), nil where it takes none.
+	Takes Expr
 	// Said is the way back from Post's `result` and `result#j` to the names the header gives its results, for a refusal to
 	// say the `ensure` as written (the book's finding 313). Nil where no result is named.
 	Said map[string]string

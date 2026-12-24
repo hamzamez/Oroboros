@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 
@@ -149,6 +150,9 @@ func compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 	if err := env.CheckProgram(r.Terms); err != nil {
 		return nil, loading(err)
 	}
+	if err := r.CheckProcesses(); err != nil {
+		return nil, loading(err)
+	}
 	if all != nil && len(all.absent) > 0 { // a program of another target's: the rest of it rests on what this one lacks
 		return nil, nil
 	}
@@ -268,8 +272,19 @@ func compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 			return nil, err
 		}
 	}
+	// WHAT IS STARTED is a function of the program beside its entries, and may start others (process.go)
+	for i := 0; i < len(p.started); i++ {
+		if q := p.started[i]; !slices.Contains(r.Exports, q) {
+			if err := one(q); err != nil && !all.takes(err) {
+				return nil, err
+			}
+		}
+	}
 	if all != nil {
 		return nil, nil
+	}
+	if len(p.started) > 0 && !PlantProcessesPrinted {
+		return nil, fmt.Errorf("%s: a program that starts processes is decided, and is not made into a program of this target's yet (docs/lowering-research.md §8)", prefix)
 	}
 	// the blocks of every entry point are calls, then each is printed
 	if p.blocks {

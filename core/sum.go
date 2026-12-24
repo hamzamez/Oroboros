@@ -107,6 +107,13 @@ type ctorLookup func(spelling string) (ctorRef, error)
 func sumKey(path string, s *Sum) string { return qualify(path, s.Name) }
 
 func caseForm(t *Term, look ctorLookup) (*Term, error) {
+	if len(t.Kids) > 1 && receives(t.Kids[1]) {
+		return receiveForm(t, look)
+	}
+	return caseOf(t, look)
+}
+
+func caseOf(t *Term, look ctorLookup) (*Term, error) {
 	if len(t.Kids) < 4 {
 		return nil, fmt.Errorf("a `case` has at least one arm, `PATTERN -> VALUE`: with none it has no value")
 	}

@@ -81,6 +81,9 @@ func (e *ev) kindOf(ty string) string {
 	if ty == "ptr" && !PlantAddressNoKind {
 		return "ptr"
 	}
+	if _, ok := core.AddressOf(ty); ok { // of a process
+		return ty
+	}
 	return sortIn(ty)
 }
 
@@ -113,6 +116,9 @@ func (e *ev) apartBy(t tup) string {
 // fits refuses a value of another kind than a set's.
 func (e *ev) fits(v Val, ty, where string) {
 	have, want := e.sortOf(v), e.kindOf(ty)
+	if have != want && e.tg.AddressWithin(have, want) { // Address is contravariant (spec/processes.md §2)
+		return
+	}
 	if have == "" || want == "" || have == want || have == "int" && want == "num" {
 		return
 	}

@@ -946,6 +946,9 @@ func (e *ev) prim(name string, as []Val) Val {
 		e.refuse("%s calls itself, so it is a function of the logic: it is never run (a repetition that runs is a loop, ADR 0014), and stands in a `where`, an `ensure`, an `invariant` or an `assert` (ADR 0268)", core.ShowName(name))
 	}
 	if !known {
+		if v, ok := e.processOp(name, as); ok {
+			return v
+		}
 		switch name {
 		case core.ZeroName:
 			s, ok := as[0].(set)

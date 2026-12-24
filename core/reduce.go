@@ -914,6 +914,7 @@ func loadResolved(forms []Form, resolve Resolver, th TargetTheory) (*Program, []
 				res = m.resolveSetAliases
 			}
 			sig.Result = res(sig.Result)
+			sig.Takes = res(sig.Takes)
 			for i := range sig.Results {
 				sig.Results[i] = res(sig.Results[i])
 			}
@@ -1543,6 +1544,11 @@ func (m *Module) resolveName(t *Term, bound map[string]bool, mods []*Module) (*T
 	}
 	if t.Name == "elems" { // the set of a table's elements, where nothing else has the name
 		return Name(ElemsName), nil
+	}
+	if w := processWords[t.Name]; w != "" { // the language's, where nothing nearer has the name (process.go)
+		u := *t
+		u.Name = w
+		return &u, nil
 	}
 	return t, nil // a primitive, or free
 }
@@ -2320,6 +2326,7 @@ func (e *Env) scope(t *Term, bound map[string]bool, where string) error {
 			openEnd(t.Name) || // of a claim's set, carried to its caller
 			t.Name == RecName || t.Name == RecSetName || t.Name == GetName || t.Name == WithName ||
 			t.Name == SGetName || t.Name == SSetName || t.Name == SAddrName || t.Name == SRefName || t.Name == DerefPName || t.Name == SetRefName ||
+			processNames[t.Name] ||
 			t.Name == CbFnName || t.Name == QedName || IsFormulaHead(t.Name) || t.Name == NotationName {
 			// a callback's state, its slot and a cell parameter's reference
 			// (ADR 0133, core/slot.go); and the logic's four formers (ADR 0145),

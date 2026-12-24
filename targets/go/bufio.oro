@@ -113,10 +113,10 @@ module go/bufio {
     // A reader's buffer is max(size, 16) bytes, a writer's size bytes, 4096 when
     // size <= 0; each is r (w) itself when that is already one of at least the
     // size. Go panics on a size past 2⁴⁸, the most a slice may have.
-    pub fn NewReaderSize(r ∈ `go/io`.Reader, size ∈ -2^63..2^47) (Reader) {
+    pub fn NewReaderSize(r ∈ `go/io`.Reader, size ∈ Word) (Reader) where size <= 2^47 {
         host expr "bufio.NewReaderSize(${r}, ${size})" import "bufio"
     }
-    pub fn NewWriterSize(w ∈ `go/io`.Writer, size ∈ -2^63..2^47) (Writer) {
+    pub fn NewWriterSize(w ∈ `go/io`.Writer, size ∈ Word) (Writer) where size <= 2^47 {
         host expr "bufio.NewWriterSize(${w}, ${size})" import "bufio"
     }
     pub fn NewReadWriter(r ∈ Reader, w ∈ Writer) (ReadWriter) {

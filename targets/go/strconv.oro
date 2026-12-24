@@ -88,8 +88,8 @@ module go/strconv {
     // The shortest decimal that rounds back (prec −1), or a fixed precision; an
     // unknown fmt byte gives "%" followed by it, and does not panic. That byte is
     // asked to be ASCII, so that the text is the language's.
-    pub fn FormatFloat(f ∈ float64, fmt ∈ 0..127, prec ∈ Word, bitSize ∈ Word) (String) pure
-        where 64 <= bitSize && bitSize <= 64 {
+    pub fn FormatFloat(f ∈ float64, fmt ∈ uint8, prec ∈ Word, bitSize ∈ Word) (String) pure
+        where fmt < 128 && 64 <= bitSize && bitSize <= 64 {
         host expr "strconv.FormatFloat(${f}, uint8(${fmt}), ${prec}, ${bitSize})" import "strconv"
     }
     pub fn AppendFloat(dst ∈ Array(0..255) inout, f ∈ float64, fmt ∈ uint8, prec ∈ Word,
@@ -99,8 +99,8 @@ module go/strconv {
     }
     // GO'S COMPLEX NUMBER, opaque (builtin.oro): `(a+bi)`, each part as FormatFloat writes it, the second with its sign, and read back with the parentheses or without. At bitSize
     // 128 alone, two float64s, as FormatFloat is at 64, and of an ASCII fmt as it.
-    pub fn FormatComplex(c ∈ go.complex128, fmt ∈ 0..127, prec ∈ Word, bitSize ∈ Word) (String) pure
-        where 128 <= bitSize && bitSize <= 128 {
+    pub fn FormatComplex(c ∈ go.complex128, fmt ∈ uint8, prec ∈ Word, bitSize ∈ Word) (String) pure
+        where fmt < 128 && 128 <= bitSize && bitSize <= 128 {
         host expr "strconv.FormatComplex(${c}, uint8(${fmt}), ${prec}, ${bitSize})" import "strconv"
     }
     pub fn ParseComplex(s ∈ bytestring, bitSize ∈ Word) (go.complex128 × result.Result((), error)) pure {

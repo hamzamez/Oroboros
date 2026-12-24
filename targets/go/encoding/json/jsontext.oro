@@ -171,7 +171,7 @@ module go/encoding/json/jsontext {
         pub fn ReadToken(self ∈ `go/encoding/json/jsontext`.Decoder) (result.Result(`go/encoding/json/jsontext`.Token, error)) { host expr "${self}.ReadToken()" }
         // Go's is a view of the decoder's buffer, other bytes after the next read; here a copy, which stays as it was read
         pub fn ReadValue(self ∈ `go/encoding/json/jsontext`.Decoder) (result.Result(`go/encoding/json/jsontext`.Value, error)) {
-            host expr "func(d *jsontext.Decoder) (jsontext.Value, error) { v, err := d.ReadValue(); return v.Clone(), err }(${self})" import "encoding/json/jsontext"
+            host expr "func(v jsontext.Value, err error) (jsontext.Value, error) { return v.Clone(), err }(${self}.ReadValue())" import "encoding/json/jsontext"
         }
         pub fn SkipValue(self ∈ `go/encoding/json/jsontext`.Decoder) (result.Result((), error)) { host expr "${self}.SkipValue()" }
         pub fn InputOffset(self ∈ `go/encoding/json/jsontext`.Decoder) (0..2^63-1) pure { host expr "${self}.InputOffset()" }

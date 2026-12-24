@@ -156,7 +156,7 @@ module go/text/template/parse {
     module IdentifierNode {
         pub fn Ident(self ∈ IdentifierNode) (bytestring) pure { host expr "${self}.Ident" }
         // a place in the tree's text: ErrorContext panics on one past its end
-        pub fn SetPos(self ∈ IdentifierNode, pos ∈ 0..2^63-1) (IdentifierNode) { host expr "${self}.SetPos(parse.Pos(${pos}))" import "text/template/parse" }
+        pub fn SetPos(self ∈ IdentifierNode, pos ∈ Word) (IdentifierNode) where pos >= 0 { host expr "${self}.SetPos(parse.Pos(${pos}))" import "text/template/parse" }
         pub fn SetTree(self ∈ IdentifierNode, t ∈ `go/text/template/parse`.Tree) (IdentifierNode) { host expr "${self}.SetTree(${t})" }
     }
     module IfNode {

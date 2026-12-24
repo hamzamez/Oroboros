@@ -115,7 +115,7 @@ module go/math/big {
         pub fn AndNot(x ∈ big, y ∈ big) (big) pure { host expr "new(big.Int).AndNot(${x}, ${y})" import "math/big" }
         pub fn Not(x ∈ big) (big) pure { host expr "new(big.Int).Not(${x})" import "math/big" }
         // of 2⁴⁵ places at most, 2⁴² bytes; Go panics where the number has no room in a slice, 2⁴⁸ bytes
-        pub fn Lsh(x ∈ big, n ∈ 0..2^45) (big) pure { host expr "new(big.Int).Lsh(${x}, uint(${n}))" import "math/big" }
+        pub fn Lsh(x ∈ big, n ∈ 0..2^64-1) (big) pure where n <= 2^45 { host expr "new(big.Int).Lsh(${x}, uint(${n}))" import "math/big" }
         pub fn Rsh(x ∈ big, n ∈ 0..2^64-1) (big) pure { host expr "new(big.Int).Rsh(${x}, uint(${n}))" import "math/big" }
         // x with bit i set to b
         pub fn SetBit(x ∈ big, i ∈ Word, b ∈ 0..2^64-1) (big) pure where i >= 0 && b <= 1 {

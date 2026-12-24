@@ -205,10 +205,7 @@ func (p *Program) tagSets() map[string]string {
 	if p.tags == nil {
 		p.tags = map[string]string{}
 		for key, s := range p.Sums {
-			path := ""
-			if i := strings.LastIndex(key, "."); i >= 0 {
-				path = key[:i+1]
-			}
+			path := core.WordsOf(key)
 			for _, v := range s.Variants {
 				p.tags[path+core.TagSym(v.Name)+"#tag"] = key
 			}

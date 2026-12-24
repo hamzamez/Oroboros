@@ -966,6 +966,11 @@ func loadResolved(forms []Form, resolve Resolver, th TargetTheory) (*Program, []
 		p.Defs[n] = langDefs[n]
 		p.Order = append(p.Order, n)
 	}
+	endOrder, endDefs := endingSum().Defs(EndingType)
+	for _, n := range endOrder {
+		p.Defs[EndingOf(n)] = endDefs[n]
+		p.Order = append(p.Order, EndingOf(n))
+	}
 	// THE PROGRAM'S SIGNATURE AND THE TARGET'S REALIZATION ARE KEPT APART (ADR 0161).
 	for _, m := range mods {
 		m.keepApart(th)
@@ -1225,7 +1230,7 @@ var LanguageSignature = map[string]bool{
 // langSums are `lang`'s variant types, by key. The key of a `lang` declaration
 // is its bare name, qualify("", name), which is why the main module — also
 // unqualified — may not declare one.
-var langSums = map[string]*Sum{"option": OptionSum()}
+var langSums = map[string]*Sum{"option": OptionSum(), EndingType: endingSum()}
 
 func newModule(path string) *Module {
 	return &Module{Path: path, Uses: map[string]string{},
@@ -1405,6 +1410,8 @@ func (m *Module) claimSet(ty string) string {
 				w := ty[start:i]
 				if s, ok := m.Sums[w]; ok {
 					w = sumKey(m.Path, s)
+				} else if m.Sums[w+SetsSuffix] != nil { // named by an address
+					w = qualify(m.Path, w)
 				}
 				b.WriteString(w)
 				if i < len(ty) {
@@ -1430,6 +1437,10 @@ func (m *Module) payloadsNamed(s *Sum) *Sum {
 		if v.Payload != "" && !slices.Contains(s.Params, v.Payload) {
 			out.Variants[i].Payload = m.claimSet(v.Payload)
 		}
+	}
+	out.Instance = nil
+	for _, t := range s.Instance {
+		out.Instance = append(out.Instance, m.claimSet(t))
 	}
 	return &out
 }

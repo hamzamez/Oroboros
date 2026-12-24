@@ -186,7 +186,7 @@ func readProgram(im *Imports, src, module, dir, root string) (read []Decl, err e
 	if err != nil {
 		return nil, err
 	}
-	p := &parser{toks: toks, sets: map[string]string{"Option": "option", AddressSet: AddressType}, folded: map[Expr]*big.Int{},
+	p := &parser{toks: toks, sets: map[string]string{"Option": "option", AddressSet: AddressType, EndingSet: EndingType}, folded: map[Expr]*big.Int{},
 		indexed: map[Expr]bool{}, notations: nots, imports: im}
 	p.registerSets(src, dir, root)
 	p.file = module
@@ -1354,7 +1354,7 @@ func (p *parser) liftPayloads(v *VariantDecl, named bool) error {
 	if err := p.defineSet(jn); err != nil {
 		return err
 	}
-	generic := v.Name + "#sets"
+	generic := v.Name + SetsSuffix
 	v.Name = generic
 	own := v.Params
 	// OF ITS OWN PARAMETERS the generic variant keeps those a payload still names, and N(T̄) is its instance at them and at the sets written, a set-valued function:
@@ -1384,6 +1384,7 @@ func (p *parser) liftPayloads(v *VariantDecl, named bool) error {
 		p.setDefs = map[string]Expr{}
 	}
 	p.setDefs[jn] = &Apply{Fn: &Var{Name: generic}, Args: args}
+	v.Sets = args
 	return nil
 }
 
@@ -1493,6 +1494,14 @@ func (p *parser) set(e Expr) Expr {
 			}
 		}
 		p.hiddenSet(v.Name)
+		// AN ADDRESS NAMES A VARIANT AND IS MADE OF NONE OF ITS ELEMENTS (spec/processes.md §2), so the name stands: a set may name itself there, and two each other,
+		// in either order.
+		if v.Name == AddressSet && p.sets[AddressSet] == AddressType && len(e.Args) == 1 && !PlantAddressCarries {
+			if x, ok := e.Args[0].(*Var); ok && p.sets[x.Name] != "" && LangSetName(p.sets[x.Name]) == "" && p.sets[x.Name] != EndingType && p.setFns[x.Name].params == nil {
+				p.hiddenSet(x.Name)
+				return &Apply{Fn: &Var{Name: AddressType}, Args: []Expr{&Var{Name: p.setName(x.Name)}}}
+			}
+		}
 		if v.Name == SepName && len(e.Args) == 3 {
 			// { x ∈ S : φ }: the binder and the formula are no sets.
 			return &Apply{Fn: v, Args: []Expr{e.Args[0], p.set(e.Args[1]), e.Args[2]}}
@@ -1590,7 +1599,7 @@ func (p *parser) importSets(path, alias, by, dir, root string) {
 	if len(toks) == 0 {
 		return
 	}
-	sub := &parser{toks: toks, sets: map[string]string{"Option": "option", AddressSet: AddressType}, folded: map[Expr]*big.Int{}, indexed: map[Expr]bool{}, imports: p.imports,
+	sub := &parser{toks: toks, sets: map[string]string{"Option": "option", AddressSet: AddressType, EndingSet: EndingType}, folded: map[Expr]*big.Int{}, indexed: map[Expr]bool{}, imports: p.imports,
 		inside: map[string]bool{path: true}, alias: map[string]string{}, hidden: map[string]string{}}
 	for q := range p.inside {
 		sub.inside[q] = true

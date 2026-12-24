@@ -18,10 +18,49 @@ const (
 	// AddressType heads the set of who may be sent an element of M.
 	AddressType = "#address" // no name a target or a program writes: `mail.Address` is a set of Go's
 	AddressSet  = "Address"
+	// EndingType is how a process ended, what `watch` tells: a set of the language's, whose two words are the program's where it has its own.
+	EndingType = "#ending"
+	EndingSet  = "Ending"
 )
 
+func endingSum() *Sum {
+	return &Sum{Name: EndingType, Variants: []Variant{{Name: "finished"}, {Name: "crashed"}}}
+}
+
+// EndingOf is the language's name of a word of Ending's, `'crashed`, or of its tag's, which a program's own of that word is nearer than.
+func EndingOf(word string) string { return "#ends." + word }
+
+// WordsOf is what stands before a variant's words in their names, of the variant's own: its module's path.
+func WordsOf(key string) string {
+	if key == EndingType {
+		return EndingOf("")
+	}
+	return key[:strings.LastIndex(key, ".")+1]
+}
+
+// Endings are Ending's two, in the order `watch` is given their messages.
+func Endings() [2]string { return [2]string{EndingOf("'finished"), EndingOf("'crashed")} }
+
 // processWords are the names of the language's functions of processes, as a program writes them.
-var processWords = map[string]string{"start": StartName, "send": SendName, "watch": WatchName}
+var processWords = func() map[string]string {
+	out := map[string]string{"start": StartName, "send": SendName, "watch": WatchName}
+	for _, v := range endingSum().Variants {
+		for _, n := range []string{TagSym(v.Name), TagSym(v.Name) + "#tag"} {
+			out[n] = EndingOf(n)
+		}
+	}
+	return out
+}()
+
+// processShown is processWords' inverse, for a message.
+func processShown(n string) (string, bool) {
+	for w, q := range processWords {
+		if q == n {
+			return w, true
+		}
+	}
+	return "", false
+}
 
 // receives says a case's scrutinee is a `receive`'s message.
 func receives(scrut *Term) bool {
@@ -52,6 +91,9 @@ var processNames = map[string]bool{ReceiveName: true, PassName: true, SelfName: 
 // CheckProcesses is processes.md §3's judgement of who may take messages: `receive`, `self` and `watch` stand under a clause, a function with a clause is called under the same one
 // or begun by `start`, and what `start` is given is a call of a definition that answers `()`.
 func (p *Program) CheckProcesses() error {
+	if PlantClauseUnasked {
+		return nil
+	}
 	for _, n := range sortedKeys(p.Defs) {
 		takes := ""
 		if s := p.Sigs[n]; s != nil {
@@ -141,3 +183,27 @@ func AddressOf(ty string) (string, bool) {
 	}
 	return "", false
 }
+
+// SetsSuffix ends the name of the generic variant the reader writes for a set whose constructors carry sets of their own (liftPayloads).
+const SetsSuffix = "#sets"
+
+// MessagesOf is the set an address names, unfolded: `Peer`, at whose payloads' sets the reader wrote an instance, is that instance.
+func (p *Program) MessagesOf(m string) string {
+	if s := p.Sums[m+SetsSuffix]; s != nil && len(s.Instance) > 0 {
+		return m + SetsSuffix + "(" + strings.Join(s.Instance, ", ") + ")"
+	}
+	return m
+}
+
+// Addressed is Address(m), its set by its name where it has one, so that two addresses of one set are written alike.
+func (p *Program) Addressed(m string) string {
+	if h, _, ok := Applied(m); ok && strings.HasSuffix(h, SetsSuffix) {
+		if n := strings.TrimSuffix(h, SetsSuffix); p.MessagesOf(n) == m {
+			m = n
+		}
+	}
+	return AddressIn(m)
+}
+
+// PlantClauseUnasked asks nobody what its process takes: a function of one set of messages is called in a process of another (TestWhoTakesMessages).
+var PlantClauseUnasked bool

@@ -112,6 +112,9 @@ func (tg *Target) unboundSet(ty string, sums map[string]*core.Sum) string {
 	}
 	if head, args, ok := core.Applied(ty); ok {
 		if head == core.AddressType && len(args) == 1 { // of who may be sent an element of a set (spec/processes.md §2)
+			if sums[args[0]] != nil || sums[args[0]+core.SetsSuffix] != nil { // by its name, which may be the set this is in
+				return ""
+			}
 			return tg.unboundSet(args[0], sums)
 		}
 		if _, former := tg.Formers[head]; former { // the target's own function of sets (ADR 0220), a set where its arguments are

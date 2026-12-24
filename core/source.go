@@ -212,7 +212,7 @@ func ReadTerm(text string) (*Term, error) {
 	if err != nil {
 		return nil, err
 	}
-	p := &parser{toks: toks, sets: map[string]string{"Option": "option", AddressSet: AddressType}, folded: map[Expr]*big.Int{},
+	p := &parser{toks: toks, sets: map[string]string{"Option": "option", AddressSet: AddressType, EndingSet: EndingType}, folded: map[Expr]*big.Int{},
 		indexed: map[Expr]bool{}}
 	t, err := p.tail()
 	if err != nil {

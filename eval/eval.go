@@ -88,6 +88,7 @@ type ev struct {
 	hostN     int
 	locks     []taken // the shared places the step staged now has (step.go)
 	entryOf   string
+	messages  string                  // what the process of the code being staged takes, "" where nothing is said (process.go)
 	defs      int                     // how many definitions the point is in, the entry point not counted
 	run       map[int]bool            // the places that are for the whole run
 	slotOK    map[int]bool            // the places bound where the code runs once per run, a staged definition's body among them
@@ -1804,7 +1805,7 @@ func (e *ev) global(n string) Val {
 		}
 		return glob{n}
 	case core.QedName, core.QuoName, "inf", "sup", "..", "array", "map", "table", "len", "alloc", "abandon",
-		core.ReceiveName, core.PassName, core.SelfName, core.SendName:
+		core.ReceiveName, core.PassName, core.SelfName, core.SendName, core.WatchName:
 		return glob{n}
 	case "+inf", "-inf": // a quantifier's open end, ℕ's +inf (core.quantifierSet), which the logic reads (openEnd)
 		if !PlantOpenEndUnbound {

@@ -45,6 +45,9 @@ func CheckShared(tg *emit.Target, f *Func) error {
 	if err == nil {
 		err = heldAlone(tg, f, kept)
 	}
+	if err == nil {
+		err = crosses(tg, f)
+	}
 	if err != nil {
 		return err
 	}
@@ -257,3 +260,27 @@ func (w *waits) stmt(s *Stmt) {
 // PlantStepMayWait lets a step do what may wait or not end (TestACallThatMayOverlapHoldsWhatIsShared).
 // PlantAloneUnasked lets an object another call may be using be changed as if it were held alone (TestACallThatMayOverlapHoldsWhatIsShared).
 var PlantCaptureUnasked, PlantPutInUnasked, PlantStepMayWait, PlantAloneUnasked bool
+
+// crosses refuses to give a process, when it is started or in a message, what two may not hold at once (spec/processes.md §2): who sends keeps what it had.
+func crosses(tg *emit.Target, f *Func) error {
+	var err error
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			if s.Op != OCall || err != nil || PlantCrossesUnasked || !strings.HasPrefix(s.Name, core.StartName+":") && !strings.HasPrefix(s.Name, core.SendName+":") {
+				continue
+			}
+			for _, a := range s.Args {
+				t := f.Types[a]
+				if _, addr := core.AddressOf(t); err == nil && !addr && !tg.IsShared(t) {
+					err = fmt.Errorf("%s gives another process %s, %s, which the one that gives it may still use: only what two may hold at once crosses, a number, a text, a finished "+
+						"table, an address, or a host's object whose type is in `Shared` (ADR 0267, spec/processes.md §2)", core.ShowName(s.Name[:strings.Index(s.Name, ":")]), nameOf(f, a), core.ShowSet(t))
+				}
+			}
+		}
+	})
+	return err
+}
+
+// PlantCrossesUnasked lets anything cross from a process to another (TestWhatCrossesIsShared).
+var PlantCrossesUnasked bool

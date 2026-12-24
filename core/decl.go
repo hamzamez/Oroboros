@@ -224,6 +224,13 @@ func (d *desugarer) variant(v *VariantDecl) *Term {
 			t.Kids = append(t.Kids, Name(it.Ctor))
 		}
 	}
+	if len(v.Sets) > 0 {
+		at := &Term{Kind: KApp, Kids: []*Term{Name("instance")}}
+		for _, s := range v.Sets {
+			at.Kids = append(at.Kids, d.term(s))
+		}
+		t.Kids = append(t.Kids, at)
+	}
 	return t
 }
 

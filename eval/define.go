@@ -258,6 +258,7 @@ func (p *Program) atUnknowns(name string) (f *ir.Func, err error) {
 		}
 	}
 	e := p.ev(&core.Sig{Params: sig.Params, Result: "any", Unstated: true})
+	e.messages = sig.Takes
 	e.given_ = true
 	if p.Target.IsDefinition(name) {
 		if i := strings.LastIndexByte(name, '.'); i > 0 {

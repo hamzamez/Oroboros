@@ -41,6 +41,9 @@ func ShowName(n string) string {
 		return Spell(strings.ReplaceAll(q, ":", "."))
 	}
 	if strings.HasPrefix(n, "#") {
+		if w, ok := processShown(n); ok {
+			return w
+		}
 		return n
 	}
 	// an expanded definition's binder is the name the program wrote (hintsApart)
@@ -179,8 +182,12 @@ var PlantShorthandShownApplied bool
 // setHead is a set's name: the language's by the convention (ADR 0067 item 3),
 // any other by σ_J.
 func setHead(n string) string {
+	n = strings.TrimSuffix(n, SetsSuffix) // the reader's generic variant, by the set it is of
 	if n == AddressType {
 		return AddressSet
+	}
+	if n == EndingType {
+		return EndingSet
 	}
 	if s, ok := langSets[n]; ok {
 		return s

@@ -36,7 +36,7 @@ func wellFounded(sums map[string]*Sum) error {
 		}
 		on[n] = len(path)
 		for _, v := range sums[n].Variants {
-			for _, m := range strings.FieldsFunc(v.Payload, func(r rune) bool { return r == ' ' || r == '(' || r == ')' || r == ',' }) {
+			for _, m := range strings.FieldsFunc(notAddressed(v.Payload), func(r rune) bool { return r == ' ' || r == '(' || r == ')' || r == ',' }) {
 				if sums[m] == nil {
 					continue
 				}
@@ -58,3 +58,30 @@ func wellFounded(sums map[string]*Sum) error {
 	}
 	return nil
 }
+
+// notAddressed is a set's spelling without its addresses: who may be sent an element of X is a name, made of none of X's (spec/processes.md §2), so a set may name itself there.
+func notAddressed(ty string) string {
+	if PlantAddressCarries {
+		return ty
+	}
+	for {
+		i := strings.Index(ty, AddressType+"(")
+		if i < 0 {
+			return ty
+		}
+		j, open := i+len(AddressType), 0
+		for ; j < len(ty); j++ {
+			if ty[j] == '(' {
+				open++
+			} else if ty[j] == ')' {
+				if open--; open == 0 {
+					break
+				}
+			}
+		}
+		ty = ty[:i] + " " + ty[min(j+1, len(ty)):]
+	}
+}
+
+// PlantAddressCarries takes an address for made of what may be sent to it (TestASetNamesItselfThroughAnAddress).
+var PlantAddressCarries bool

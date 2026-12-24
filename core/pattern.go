@@ -1179,7 +1179,7 @@ func (d *decider) useful(P [][]*pnode, q []*pnode) bool {
 		switch n.kind {
 		case pTag:
 			if sum != nil && n.ref.ref.key != key {
-				d.err = fmt.Errorf("case: %s is a constructor of %s, and another pattern in its place is of %s", n.show(), n.ref.ref.key, key)
+				d.err = fmt.Errorf("case: %s is a constructor of %s, and another pattern in its place is of %s", n.show(), ShowSet(n.ref.ref.key), ShowSet(key))
 				return true
 			}
 			sum, key = n.ref.ref.sum, n.ref.ref.key

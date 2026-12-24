@@ -340,6 +340,9 @@ func (p *Program) entry(name, irName string) (f *ir.Func, sig *core.Sig, more bo
 	body := &region{Region: &ir.Region{T: ir.TYield}}
 	e.cur = body
 	e.fname, e.entryOf = irName, name
+	if s := e.p.Sigs[name]; s != nil {
+		e.messages = s.Takes
+	}
 	if e.all, e.ofEntry = p.all, name; p.all != nil {
 		p.all.rests = false
 	}
@@ -662,10 +665,7 @@ func (e *ev) unknownSum(ty string, params *[]ir.V) (Val, bool) {
 	if s == nil || len(s.Variants) == 0 {
 		return nil, false
 	}
-	path := ""
-	if i := strings.LastIndex(name, "."); i >= 0 {
-		path = name[:i+1]
-	}
+	path := core.WordsOf(name)
 	var lo, hi *big.Int
 	for _, v := range s.Variants {
 		t, ok := intOf(e.global(path + core.TagSym(v.Name) + "#tag"))

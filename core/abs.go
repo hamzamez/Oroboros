@@ -576,6 +576,7 @@ type VariantDecl struct {
 	Params []string
 	Items  []VariantItem
 	At     int
+	Sets   []Expr // of a generic one the reader writes for a set of the program's, the sets the program's is its instance at
 }
 
 // VariantItem is a constructor, with its payload's set or none, or a role

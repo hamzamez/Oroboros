@@ -16,14 +16,7 @@ import (
 //	(#self:M)         the process's own address
 //	(#start:f x…)     a new process doing f(x…), and its address
 //	(#send:N a m…)    m to a, an address of N
-
-// clause is what the process of the code being staged takes, "" where nothing is said.
-func (e *ev) clause() string {
-	if s := e.p.Sigs[e.entryOf]; s != nil {
-		return s.Takes
-	}
-	return ""
-}
+//	(#watch:M a m… n…)  m to this process when a's finishes, and n when it crashes
 
 // operation is a process's operation on a set as a primitive, made once a target.
 func (e *ev) operation(name string, p emit.Prim) emit.Prim {
@@ -53,7 +46,7 @@ func (e *ev) partsOf(ty string) []string {
 
 // received is `#receive()`: a call whose results are an unknown of M.
 func (e *ev) received() Val {
-	m := e.clause()
+	m := e.messages
 	if m == "" {
 		e.refuse("`receive` in a function whose header does not say what its process takes, `receive M` (ADR 0272)")
 	}
@@ -69,7 +62,7 @@ func (e *ev) received() Val {
 }
 
 // address is a value of Address(m).
-func (e *ev) addressOf(v ir.V, m string) Val { return e.known(v, core.AddressIn(m)) }
+func (e *ev) addressOf(v ir.V, m string) Val { return e.known(v, e.p.Addressed(m)) }
 
 // processOp is a call of one of the language's functions of processes.
 func (e *ev) processOp(name string, as []Val) (Val, bool) {
@@ -80,14 +73,16 @@ func (e *ev) processOp(name string, as []Val) (Val, bool) {
 		e.host(name, e.operation(name, emit.Prim{Result: core.EmptyType}), nil)
 		return absent{}, true
 	case core.SelfName:
-		m := e.clause()
+		m := e.messages
 		if m == "" { // a definition with a clause decided alone, or an entry with none
 			m = core.EmptyType
 		}
-		p := e.operation(name+":"+m, emit.Prim{Result: core.AddressIn(m), Pure: true})
+		p := e.operation(name+":"+m, emit.Prim{Result: e.p.Addressed(m), Pure: true})
 		return e.addressOf(e.host(p.Name, p, nil)[0], m), true
 	case core.SendName:
 		return e.sent(as), true
+	case core.WatchName:
+		return e.watched(as), true
 	}
 	return nil, false
 }
@@ -105,16 +100,61 @@ func (e *ev) sent(as []Val) Val {
 	if !ok {
 		e.refuse("in argument 1 of send: %s is %s, and an address is required here, `Address(M)`: what `start` gives, or `self` (ADR 0270)", e.nameOf(as[0]), e.setOfVal(as[0]))
 	}
+	n = e.p.MessagesOf(n)
 	m := as[1]
 	e.ofKind(m, n, "in argument 2 of send")
 	m = e.intoSet(m, n, "send", "m")
 	if e.cur.closed {
 		return tup{}
 	}
-	p := e.operation(core.SendName+":"+n, emit.Prim{Args: append([]string{core.AddressIn(n)}, e.partsOf(n)...), Result: core.UnitType})
+	p := e.operation(core.SendName+":"+n, emit.Prim{Args: append([]string{e.p.Addressed(n)}, e.partsOf(n)...), Result: core.UnitType})
 	e.host(p.Name, p, append([]Val{a}, e.partsGiven(m, n)...))
 	return tup{}
 }
+
+// watched is `watch(a, m)`: m, of what this process takes, comes to it when a's process ends; or m is a function of how it ended, whose two values are made now, so it does nothing.
+func (e *ev) watched(as []Val) Val {
+	m := e.messages
+	if m == "" {
+		e.refuse("`watch` in a function whose header does not say what its process takes, `receive M` (ADR 0272)")
+	}
+	if len(as) != 2 {
+		e.refuse("`watch` takes two arguments, whose end and what is told of it, `watch(a, m)`, and is given %d", len(as))
+	}
+	a, ok := e.read(as[0]).(dyn)
+	if ok {
+		_, ok = core.AddressOf(e.hostTy[a.v])
+	}
+	if !ok {
+		e.refuse("in argument 1 of watch: %s is %s, and an address is required here, `Address(M)`: what `start` gives (ADR 0273)", e.nameOf(as[0]), e.setOfVal(as[0]))
+	}
+	given := []Val{a}
+	for _, how := range core.Endings() {
+		v := as[1]
+		switch f := v.(type) {
+		case clo, glob:
+			at := len(e.cur.Stmts)
+			v = e.apply(f, []Val{e.global(how)})
+			for i := at; i < len(e.cur.Stmts) && !PlantWatchDoes; i++ {
+				if s := &e.cur.Stmts[i]; s.Op == ir.OCall && !e.tg.Prims.At(s.Name).Pure {
+					e.refuse("the function given to `watch` says the message for each way a process ends, and is asked for both now, so it does nothing else: %s is a call that does", core.ShowName(s.Name))
+				}
+			}
+		}
+		if e.cur.closed {
+			return absent{}
+		}
+		e.ofKind(v, m, "in argument 2 of watch")
+		given = append(given, e.partsGiven(e.intoSet(v, m, "watch", "m"), m)...)
+	}
+	parts := e.partsOf(m)
+	p := e.operation(core.WatchName+":"+m, emit.Prim{Args: append(append([]string{core.AddressIn(core.EmptyType)}, parts...), parts...), Result: core.UnitType})
+	e.host(p.Name, p, given)
+	return tup{}
+}
+
+// PlantWatchDoes lets the function given to `watch` do something, twice and at once (TestAProcessIsWatched).
+var PlantWatchDoes bool
 
 // partsGiven are a value's parts as a message or a new process holds them, those of an unknown of its set.
 func (e *ev) partsGiven(v Val, ty string) []Val {
@@ -163,7 +203,7 @@ func (e *ev) started(t App, en *env) Val {
 	}
 	e.prog.applied[g.Name] = true
 	e.prog.begins(g.Name)
-	p := e.operation(core.StartName+":"+g.Name, emit.Prim{Args: sets, Result: core.AddressIn(n)})
+	p := e.operation(core.StartName+":"+g.Name, emit.Prim{Args: sets, Result: e.p.Addressed(n)})
 	a := e.host(p.Name, p, given)[0]
 	shown := core.App(core.Name(g.Name)) // a message names it as the program wrote it
 	for range c.Args {

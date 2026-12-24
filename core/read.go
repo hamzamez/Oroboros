@@ -180,6 +180,8 @@ type Sum struct {
 	// no error type.
 	Success  string
 	Relevant bool
+	// Instance is, of a generic one the reader writes, `Peer#sets(P)` of `set Peer = 'n(0..9) ∪ …`, the sets Peer is its instance at (Program.MessagesOf)
+	Instance []string
 }
 
 // Variant is one summand. Payload is "" for a variant that carries nothing —
@@ -869,6 +871,11 @@ func readSum(t *Term) (*Sum, error) {
 				}
 				sum.Relevant = true
 				continue
+			case "instance":
+				for _, s := range k.Kids[1:] {
+					sum.Instance = append(sum.Instance, TypeTerm(s))
+				}
+				continue
 			}
 		}
 		var v Variant
@@ -1471,6 +1478,12 @@ func TypeName(t *Term) string {
 			return ""
 		}
 		return GridType(new(big.Int).Exp(ten, k, nil), lo, hi)
+	}
+	// WHO MAY BE SENT AN ELEMENT OF M (spec/processes.md §2), a head no source writes, so no parameter's name
+	if t.Kind == KApp && len(t.Kids) == 2 && t.Kids[0].Kind == KName && t.Kids[0].Name == AddressType {
+		if m := TypeTerm(t.Kids[1]); m != "" && !IsBuffer(m) {
+			return AddressIn(m)
+		}
 	}
 	return ""
 }

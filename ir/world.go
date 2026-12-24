@@ -112,19 +112,23 @@ func (w *Processes) step(p *process) error {
 		return nil
 	}
 	p.did = nil
-	k := 0
-	if p.err != nil {
-		if _, own := p.err.(Abandoned); !own {
-			return p.err // the run's own failure, no crash of the program's
-		}
-		k = 1
+	if _, own := p.err.(Abandoned); p.err != nil && !own {
+		return p.err // the run's own failure, no crash of the program's
 	}
 	for _, x := range w.watch {
 		if x.of == p.id {
-			w.send(p.id, x.who, x.say[k])
+			w.send(p.id, x.who, x.say[p.how()])
 		}
 	}
 	return nil
+}
+
+// how is which of Ending's two p ended by.
+func (p *process) how() int {
+	if p.err != nil {
+		return 1
+	}
+	return 0
 }
 
 func (w *Processes) send(from, to int, m []cval) {
@@ -162,7 +166,7 @@ func (w *Processes) begin(name string, args []cval) int {
 		}
 		in := &interp{f: f, env: make([]cval, f.NV()), seen: map[V]*obs{}, world: p, quiet: true, budget: 1 << 30}
 		in.host = func(n string, args []cval) ([]cval, bool) {
-			if w.Say == nil {
+			if w.Say == nil || n == "abandon" {
 				return nil, false
 			}
 			var ns []*big.Int
@@ -212,6 +216,15 @@ func (p *process) op(in *interp, s *Stmt, r *Region, i int) (exit, bool) {
 		p.happens()
 	case core.SendName:
 		p.w.send(p.id, int(args[0].i.Int64()), args[1:])
+		p.happens()
+	case core.WatchName:
+		n := 1 + (len(args)-1)/2
+		x := watched{of: int(args[0].i.Int64()), who: p.id, say: [2][]cval{args[1:n], args[n:]}}
+		if q := p.w.procs[x.of]; q.did == nil {
+			p.w.send(x.of, x.who, x.say[q.how()])
+		} else {
+			p.w.watch = append(p.w.watch, x)
+		}
 		p.happens()
 	case core.PassName:
 		panic(passed{})

@@ -1,4 +1,4 @@
-OES_draw_buffers_indexed	interface OES_draw_buffers_indexed {};	interface OES_draw_buffers_indexed {
+OES_draw_buffers_indexed	[LegacyNoInterfaceObject] interface OES_draw_buffers_indexed {};	interface OES_draw_buffers_indexed {
 OES_draw_buffers_indexed.enableiOES	undefined enableiOES(GLenum target, GLuint index);	enableiOES(target: GLenum, index: GLuint): void;
 OES_draw_buffers_indexed.disableiOES	undefined disableiOES(GLenum target, GLuint index);	disableiOES(target: GLenum, index: GLuint): void;
 OES_draw_buffers_indexed.blendEquationiOES	undefined blendEquationiOES(GLuint buf, GLenum mode);	blendEquationiOES(buf: GLuint, mode: GLenum): void;

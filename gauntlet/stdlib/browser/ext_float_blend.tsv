@@ -1,1 +1,1 @@
-EXT_float_blend	interface EXT_float_blend {};	interface EXT_float_blend {
+EXT_float_blend	[LegacyNoInterfaceObject] interface EXT_float_blend {};	interface EXT_float_blend {

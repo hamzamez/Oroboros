@@ -1,1 +1,1 @@
-WEBGL_depth_texture	interface WEBGL_depth_texture {};	interface WEBGL_depth_texture {
+WEBGL_depth_texture	[LegacyNoInterfaceObject] interface WEBGL_depth_texture {};	interface WEBGL_depth_texture {

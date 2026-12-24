@@ -1,1 +1,1 @@
-EXT_blend_minmax	interface EXT_blend_minmax {};	interface EXT_blend_minmax {
+EXT_blend_minmax	[LegacyNoInterfaceObject] interface EXT_blend_minmax {};	interface EXT_blend_minmax {

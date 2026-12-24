@@ -3941,18 +3941,85 @@ func Fill(form string, args ...string) string {
 }
 
 func fill(form string, vals []any) string {
-	if strings.Contains(form, "%[") {
-		return fmt.Sprintf(form, vals...) // indexed holes (core/jreadtarget.go)
-	}
 	holes := strings.Count(form, "%s")
-	if len(vals) == 0 || holes <= len(vals) {
-		return fmt.Sprintf(form, vals[:min(holes, len(vals))]...)
+	if strings.Contains(form, "%[") || len(vals) == 0 || holes <= len(vals) { // indexed holes (core/jreadtarget.go)
+		if form2, vals2, ok := heldWhole(form, vals); ok {
+			form, vals = form2, vals2
+		}
+		if strings.Contains(form, "%[") {
+			return fmt.Sprintf(form, vals...)
+		}
+		return fmt.Sprintf(form, vals[:min(strings.Count(form, "%s"), len(vals))]...)
 	}
 	out := make([]any, holes)
 	for i := range out {
 		out[i] = vals[i%len(vals)]
 	}
+	if form2, out2, ok := heldWhole(form, out); ok {
+		form, out = form2, out2
+	}
 	return fmt.Sprintf(form, out...)
+}
+
+// heldWhole puts parentheses about the holes whose argument the host's grammar would read apart. A HOLE TAKES A PRIMARY EXPRESSION, and all a printer writes is one, a name, a call or what stands in parentheses, but for a number: `5` before
+// a dot is the beginning of `5.0`, so `5.toFixed(2)` is none of JavaScript's sentences, and `-5` is a sign and a primary, so `--5`, `-2 ** 2` and `-2.5.toFixed(1)` are none, or another (the browser review of 2026-12-24, 1.3). A form is
+// read only where an argument is a number. PlantLiteralPasted.
+func heldWhole(form string, vals []any) (string, []any, bool) {
+	if PlantLiteralPasted || !slices.ContainsFunc(vals, isNumeral) {
+		return form, vals, false
+	}
+	var b strings.Builder
+	next, wrapped := 0, false
+	for rest := form; ; {
+		i := strings.IndexByte(rest, '%')
+		if i < 0 || i+1 >= len(rest) {
+			b.WriteString(rest)
+			return b.String(), vals, wrapped
+		}
+		b.WriteString(rest[:i])
+		verb, k := "", 0
+		switch {
+		case rest[i+1] == 's':
+			verb, k = "%s", next
+			next++
+		case rest[i+1] == '[':
+			if e := strings.Index(rest[i:], "]s"); e > 0 {
+				verb = rest[i : i+e+2]
+				k, _ = strconv.Atoi(rest[i+2 : i+e])
+				k--
+			}
+		}
+		if verb == "" { // `%%`
+			b.WriteString(rest[i : i+2])
+			rest = rest[i+2:]
+			continue
+		}
+		before, after := b.String(), rest[i+len(verb):]
+		if k >= 0 && k < len(vals) && isNumeral(vals[k]) && readApart(before, vals[k].(string), after) {
+			verb, wrapped = "("+verb+")", true
+		}
+		b.WriteString(verb)
+		rest = after
+	}
+}
+
+// PlantLiteralPasted fills a hole with a number as it is written (TestANumberInAHoleIsHeldWhole).
+var PlantLiteralPasted bool
+
+func isNumeral(v any) bool {
+	s, _ := v.(string)
+	if len(s) > 1 && s[0] == '-' {
+		s = s[1:]
+	}
+	return s != "" && (s[0] >= '0' && s[0] <= '9' || s == "Infinity") // no name begins so
+}
+
+func readApart(before, n, after string) bool {
+	trail := strings.TrimLeft(after, " ")
+	if strings.HasPrefix(after, ".") && !strings.HasPrefix(after, "...") {
+		return true
+	}
+	return n[0] == '-' && (strings.HasSuffix(before, "-") || strings.HasPrefix(trail, "**") || strings.HasPrefix(after, "[") || strings.HasPrefix(after, "("))
 }
 
 // MaxLenOf is the largest length a table can have on this target: what the

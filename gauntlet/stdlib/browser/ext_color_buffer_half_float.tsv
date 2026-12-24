@@ -1,1 +1,1 @@
-EXT_color_buffer_half_float	interface EXT_color_buffer_half_float {};	interface EXT_color_buffer_half_float {
+EXT_color_buffer_half_float	[LegacyNoInterfaceObject] interface EXT_color_buffer_half_float {};	interface EXT_color_buffer_half_float {

@@ -1,1 +1,1 @@
-KHR_parallel_shader_compile	interface KHR_parallel_shader_compile {};	interface KHR_parallel_shader_compile {
+KHR_parallel_shader_compile	[LegacyNoInterfaceObject] interface KHR_parallel_shader_compile {};	interface KHR_parallel_shader_compile {

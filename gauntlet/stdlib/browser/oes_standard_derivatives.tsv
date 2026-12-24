@@ -1,1 +1,1 @@
-OES_standard_derivatives	interface OES_standard_derivatives {};	interface OES_standard_derivatives {
+OES_standard_derivatives	[LegacyNoInterfaceObject] interface OES_standard_derivatives {};	interface OES_standard_derivatives {

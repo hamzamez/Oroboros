@@ -1,1 +1,1 @@
-WEBGL_compressed_texture_pvrtc	interface WEBGL_compressed_texture_pvrtc {};	interface WEBGL_compressed_texture_pvrtc {
+WEBGL_compressed_texture_pvrtc	[LegacyNoInterfaceObject] interface WEBGL_compressed_texture_pvrtc {};	interface WEBGL_compressed_texture_pvrtc {

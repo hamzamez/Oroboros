@@ -56,3 +56,37 @@ func differs(a, b string) string {
 	}
 	return "more lines"
 }
+
+// ONLY AN INTERFACE THE PAGE HAS BY ITS NAME IS ASKED (the browser review of 2026-12-24, 1.5): `x instanceof ScrollToOptions` was a ReferenceError, a dictionary's name and an enumeration's being no name of the page's, nor that of what
+// WebGL calls an extension.
+func TestOnlyAnInterfaceIsAsked(t *testing.T) {
+	var pg Page
+	if err := pg.Read("x", `[Exposed=*] interface Up {}; [Exposed=(Window,Worker)] interface Down : Up {}; [Exposed=Worker] interface Far {}; [LegacyNoInterfaceObject, Exposed=Window] interface Old {};
+dictionary Options { long top; }; enum Way { "a", "b" };`); err != nil {
+		t.Fatal(err)
+	}
+	drawn := func() string {
+		var out []string
+		for _, n := range []string{"Up", "Down", "Far", "Old", "Options", "Way"} {
+			if pg.Defs[n].named() {
+				out = append(out, n)
+			}
+		}
+		return strings.Join(out, " ")
+	}
+	if got := drawn(); got != "Up Down" {
+		t.Errorf("asked of are %q, want Up and Down", got)
+	}
+	for _, n := range []string{"Up", "Far", "Old"} { // the row says it, and is read back so
+		var back Page
+		if err := back.Read("x", pg.Defs[n].Text()); err != nil || back.Defs[n].named() != pg.Defs[n].named() {
+			t.Errorf("%s: its row %q reads back another: %v", n, pg.Defs[n].Text(), err)
+		}
+	}
+	PlantEverySetNamed = true
+	got := drawn()
+	PlantEverySetNamed = false
+	if got == "Up Down" {
+		t.Error("with every set named, a dictionary is to be asked of")
+	}
+}

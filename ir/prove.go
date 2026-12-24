@@ -3879,12 +3879,12 @@ func provenOr(tg *emit.Target, f *Func, checked bool, keys *[]string) error {
 					msg += "\n  false at: " + where
 				}
 				return &ClaimRefused{msg, func() string {
-					if o.Claim != c {
+					if o.Claim == nil {
 						return "" // asked once the refusal is told, and what is refused may have been taken out of the function since: nothing stands there to ask of
 					}
 					return endedBy(tg, f, o)
 				}, func() bool {
-					if o.Claim != c {
+					if o.Claim == nil {
 						return false
 					}
 					p := c.P

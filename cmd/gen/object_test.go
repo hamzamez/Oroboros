@@ -66,7 +66,7 @@ func TestAnObjectOwesItsHeaders(t *testing.T) {
 		{"a reader", turningReader, ""},
 		{"a byte that is none", with(turningReader, "p[i] := turned(p[i])", "p[i] := turned(p[i]) + 1"), "the function given as Reader's Read does not establish that what it leaves in the buffer it is lent is in Array(0..255)"},
 		{"past what it is lent", with(turningReader, "p[i] := turned(p[i])", "p[i + 1] := turned(p[i])"), "i + 1 < len("},
-		{"what the host may run twice at once", "use io\nuse go/bufio\nuse result\nexport fn main() {\n    var n := 0\n    r = bufio.NewReader(record { Read : fn(p) { n := (n + 1) % 9; (0, result.'ok(())) } })\n    ignore(io.print_int(n))\n}",
+		{"what the host may run twice at once", "use io\nuse go/net/http\nuse result\nexport fn main() {\n    var n := 0\n    r = http.NewRequest(\"POST\", \"http://localhost/\", record { Read : fn(p) { n := (n + 1) % 9; (0, result.'ok(())) } })\n    ignore(io.print_int(n))\n}",
 			"a function given to a host that may run two calls of it at once"},
 	})
 	logicPlanted(t, &emit.PlantObjectOwesNothing, "a short write is taken", short, "")

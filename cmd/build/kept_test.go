@@ -123,6 +123,16 @@ export fn main() {
     }
 }
 `
+	// what is stored in it is 4 and 5, so it is in 0..1000 though nothing states a set of it
+	kept := keptHead + `
+export fn main() {
+    var n := 4
+    case document.getElementById("up") {
+        'none -> ()
+        'some(b) -> EventTarget.addEventListener(b, "click", fn(e) { n := 5; show(n) })
+    }
+}
+`
 	for what, c := range map[string][3]string{
 		"two over one":             {counter, "up up up down", "2"},
 		"none clicked":             {counter, "", "0"},
@@ -130,6 +140,7 @@ export fn main() {
 		"a loop's variable, first": {loop, "a", "1"},
 		"a loop's variable, last":  {loop, "b", "2"},
 		"in an arm":                {inner, "up up", "9"},
+		"its set is its stores'":   {kept, "up", "5"},
 	} {
 		if got, err := onPage(t, c[0], c[1]); err != nil || got != c[2] {
 			t.Errorf("%s: %q, %v; want %s", what, got, err, c[2])
@@ -166,7 +177,7 @@ export fn main() {
 			"  t[0] := 5\n}\nexport fn main() {\n  var t := array { 1, 2 }\n  make(t)\n}\n",
 			"is a buffer|a callback's state is given a set where it is lent, `s ∈ S inout`, and this one is lent nowhere"},
 		"another kept function's": {keptHead + "export fn main() {\n" + on("\nvar n := 0\n"+on("up(n); show(n)")) + "}\n", "of a scope that runs more than once"},
-		"no stated set":           {keptHead + "export fn main() {\n  var n := 4\n" + on("show(n)") + "}\n", "its set is not stated|show's parameter n is in 0..1000, which is not proven here"},
+		"no stated set":           {keptHead + "export fn main() {\n  var n := 4\n" + on("n := n + 1; show(n)") + "}\n", "the value given `n` is not proven to be in|the claim `main~slot1`"},
 	}
 	for what, c := range refused {
 		if _, err := onPage(t, c[0], ""); !says(err, c[1]) {

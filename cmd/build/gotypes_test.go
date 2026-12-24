@@ -221,7 +221,7 @@ export fn main() {
     }
     case types.Eval(token.NewFileSet(), 'none, 0, "1 << 70 / 3.0") {
         result.'err(e) -> ignore(fmt.Println(e))
-        result.'ok(tv) -> case TypeAndValue.Value(tv) { 'none -> (); 'some(v) -> ignore(fmt.Println(Type.String(TypeAndValue.Type(tv)), Value.String(v))) }
+        result.'ok(tv) -> case TypeAndValue.Value(tv) { 'none -> (); 'some(v) -> ignore(fmt.Println(case TypeAndValue.Type(tv) { 'some(t) -> Type.String(t); 'none -> "no type" }, Value.String(v))) }
     }
     case types.Eval(token.NewFileSet(), 'none, 0, "\"a\" + 1") {
         result.'err(e) -> ignore(fmt.Println(e))
@@ -299,7 +299,7 @@ fn walk(info, f) {
                 'none -> ()
                 'some(e) -> case Info.Types(info, e) {
                     'none -> ()
-                    'some(tv) -> ignore(fmt.Println(types.ExprString(e), types.TypeString(TypeAndValue.Type(tv), fn(p) { "" }),
+                    'some(tv) -> ignore(fmt.Println(types.ExprString(e), case TypeAndValue.Type(tv) { 'some(t) -> types.TypeString(t, fn(p) { "" }); 'none -> "no type" },
                         case TypeAndValue.Value(tv) { 'some(v) -> Value.String(v); 'none -> "-" }, TypeAndValue.Addressable(tv)))
                 }
             }

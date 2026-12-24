@@ -759,7 +759,9 @@ func loadResolved(forms []Form, resolve Resolver, th TargetTheory) (*Program, []
 	}
 	for _, m := range mods {
 		byPath[m.Path] = m
-		for _, sum := range m.Sums {
+		for n, sum := range m.Sums {
+			sum = m.payloadsNamed(sum)
+			m.Sums[n] = sum
 			k := sumKey(m.Path, sum)
 			if _, own := langSums[k]; own {
 				return nil, nil, nil, fmt.Errorf("%s declares the variant %s, which is the language's "+
@@ -1414,6 +1416,25 @@ func (m *Module) claimSet(ty string) string {
 	}
 	return m.resolveSetAliases(ty)
 }
+
+// payloadsNamed is a variant with what its constructors carry named as a header's sets are, through the module's imports: `set R = 'a(bytes.Reader) ∪ 'b`
+// at a parameter was refused, "names bytes.Reader, which is no set" (fixes-2026-12-24).
+func (m *Module) payloadsNamed(s *Sum) *Sum {
+	if PlantPayloadAliasRaw {
+		return s
+	}
+	out := *s
+	out.Variants = append([]Variant(nil), s.Variants...)
+	for i, v := range out.Variants {
+		if v.Payload != "" && !slices.Contains(s.Params, v.Payload) {
+			out.Variants[i].Payload = m.claimSet(v.Payload)
+		}
+	}
+	return &out
+}
+
+// PlantPayloadAliasRaw leaves a constructor's payload as it is written (TestAVariantCarriesAnImportedSet).
+var PlantPayloadAliasRaw bool
 
 // ownSets is an arrow with the module's own variants by their path, as a header's are.
 func (m *Module) ownSets(t *Term) *Term {

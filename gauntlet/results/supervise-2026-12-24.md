@@ -40,4 +40,16 @@ A wait is cut as a `receive` is, and takes the scheduler's own message and no ot
 
 ## Paid and bought
 
-LEDGER
+| | |
+|---|---|
+| bought | a supervisor and a clock, each a file of the library; a process begun with a function; a test of the arguments before the work, whose facts the work then has |
+| run time | nothing of a program without processes. Of one with them, a turn asks whether anyone waits, where a wait is written |
+| compile time | **not measured**, owed to a quiet machine |
+| compiler | 631 lines added and 55 taken out, and 194 of tests |
+| library, targets, programs | 178 lines |
+| language | two functions, no word |
+| emitted text | of 512 sources on three targets, 3 say the same and 150 another thing beside 1,383 that never differed: 85 by LLVM's `samesign` alone, 3 by a digest or an order, 61 shorter by 1 to 103 lines, and one, `net/smoke` on Go, 3 lines longer |
+| made less general | nothing |
+
+**The sweep's first run found a fault of this step**: 141 of 512 programs on Windows were longer, by 3,135 lines at most. What is known after a choice was computed there as a truth value nobody read; and at a function's end it stood between the choice and the return, so that Go and the browser wrote a variable where they had written a `return`.
+Neither is so now (`TestWhatIsKnownAfterAnArmIsNoCode`, with `PlantTailSaidKept` and `PlantUnreadChoicePrinted`).

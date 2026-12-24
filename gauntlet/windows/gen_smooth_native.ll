@@ -37,7 +37,7 @@ entry:
   ret ptr %v4
 }
 
-define internal ptr @"lang.allocate_raw~70372cff35"(i64 range(i64 0, 140737488355318) %v0) #0 {
+define internal ptr @"lang.allocate_raw~1393788e33"(i64 range(i64 0, 140737488355318) %v0) #0 {
 entry:
   %.s9 = alloca i1
   %.s23 = alloca i64
@@ -251,13 +251,13 @@ entry:
   unreachable
 .join18:
   %v25 = load ptr, ptr %.s105
-  %v133 = mul nsw i64 %v0, 8
-  %v135 = add nuw nsw i64 %v133, 8
-  %v136 = getelementptr inbounds i8, ptr %v25, i64 %v135
-  store i8 0, ptr %v136
-  %v139 = add nsw i64 %v0, 8
-  %v140 = getelementptr inbounds i8, ptr %v25, i64 %v139
-  store i8 0, ptr %v140
+  %v136 = mul nsw i64 %v0, 8
+  %v138 = add nuw nsw i64 %v136, 8
+  %v139 = getelementptr inbounds i8, ptr %v25, i64 %v138
+  store i8 0, ptr %v139
+  %v142 = add nsw i64 %v0, 8
+  %v143 = getelementptr inbounds i8, ptr %v25, i64 %v142
+  store i8 0, ptr %v143
   store ptr %v25, ptr %.s114
   br label %.join12
 .else11:
@@ -268,12 +268,12 @@ entry:
   ret ptr %v17
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"materialize~aaac95a827"(i64 range(i64 0, 140737488355318) %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"materialize~67090b2ebf"(i64 range(i64 0, 140737488355318) %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca ptr
   %.s9 = alloca ptr
-  %v3 = call ptr @"lang.allocate_raw~70372cff35"(i64 %v0)
+  %v3 = call ptr @"lang.allocate_raw~1393788e33"(i64 %v0)
   store i64 %v0, ptr %v3
   store i64 0, ptr %.s4
   store ptr %v3, ptr %.s5
@@ -307,7 +307,7 @@ entry:
   %v3 = icmp samesign sge i64 %v1, 2
   %v4 = load i64, ptr %v0
   %v6 = sub nuw nsw i64 %v4, 2
-  %v7 = call ptr @"materialize~aaac95a827"(i64 %v6, ptr %v0)
+  %v7 = call ptr @"materialize~67090b2ebf"(i64 %v6, ptr %v0)
   ret ptr %v7
 }
 

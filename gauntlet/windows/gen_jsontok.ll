@@ -11,7 +11,7 @@ declare dllimport ptr @GetProcessHeap()
 declare dllimport ptr @HeapAlloc(ptr, i32, i64)
 declare void @llvm.trap()
 
-define internal ptr @"lang.allocate~87a3562145"() #0 {
+define internal ptr @"lang.allocate~bcbc7d7572"() #0 {
 entry:
   %.s9 = alloca i1
   %.s22 = alloca i64
@@ -230,7 +230,7 @@ entry:
   ret ptr %v17
 }
 
-define internal i64 @"lang.release~931c82bb63"(i64 %v0, ptr %v1) #0 {
+define internal i64 @"lang.release~8900521c7f"(i64 %v0, ptr %v1) #0 {
 entry:
   %.s11 = alloca i1
   %v4 = icmp sge i64 %v0, 0
@@ -261,7 +261,7 @@ entry:
   ret i64 0
 }
 
-define internal i64 @"lang.release~bdb790ac11"(i64 range(i64 32, 33) %v0, ptr %v1) #0 {
+define internal i64 @"lang.release~dacd8c5ac2"(i64 range(i64 32, 33) %v0, ptr %v1) #0 {
 entry:
   %.s11 = alloca i1
   %v4 = icmp samesign sge i64 %v0, 0
@@ -606,7 +606,7 @@ entry:
   %.s197 = alloca i1
   %v1 = load i64, ptr %v0
   %v3 = icmp samesign slt i64 %v1, 1048576
-  %v6 = call ptr @"lang.allocate~87a3562145"()
+  %v6 = call ptr @"lang.allocate~bcbc7d7572"()
   store i64 32, ptr %v6
   store i64 0, ptr %.s5
   store i64 0, ptr %.s6
@@ -627,7 +627,7 @@ entry:
 .then12:
   %v23 = getelementptr i8, ptr %v19, i64 0
   %v24 = load i64, ptr %v19
-  %v26 = call i64 @"lang.release~931c82bb63"(i64 %v24, ptr %v23)
+  %v26 = call i64 @"lang.release~8900521c7f"(i64 %v24, ptr %v23)
   store i64 0, ptr %.s15
   br label %.exit4
 .else13:
@@ -637,7 +637,7 @@ entry:
 .then17:
   %v33 = getelementptr i8, ptr %v19, i64 0
   %v34 = load i64, ptr %v19
-  %v36 = call i64 @"lang.release~bdb790ac11"(i64 %v34, ptr %v33)
+  %v36 = call i64 @"lang.release~dacd8c5ac2"(i64 %v34, ptr %v33)
   %v38 = mul nuw nsw i64 %v15, 1000
   %v40 = mul nuw nsw i64 %v17, 10
   %v42 = icmp eq i64 %v16, 0
@@ -660,7 +660,7 @@ entry:
 .then30:
   %v54 = getelementptr i8, ptr %v19, i64 0
   %v55 = load i64, ptr %v19
-  %v57 = call i64 @"lang.release~bdb790ac11"(i64 %v55, ptr %v54)
+  %v57 = call i64 @"lang.release~dacd8c5ac2"(i64 %v55, ptr %v54)
   %v59 = mul nuw nsw i64 %v15, 1000
   store i64 %v59, ptr %.s15
   br label %.exit4
@@ -1040,7 +1040,7 @@ entry:
   %.s197 = alloca i1
   %v1 = load i64, ptr %v0
   %v3 = icmp samesign slt i64 %v1, 1048576
-  %v6 = call ptr @"lang.allocate~87a3562145"()
+  %v6 = call ptr @"lang.allocate~bcbc7d7572"()
   store i64 32, ptr %v6
   store i64 0, ptr %.s5
   store i64 0, ptr %.s6
@@ -1061,7 +1061,7 @@ entry:
 .then12:
   %v23 = getelementptr i8, ptr %v19, i64 0
   %v24 = load i64, ptr %v19
-  %v26 = call i64 @"lang.release~931c82bb63"(i64 %v24, ptr %v23)
+  %v26 = call i64 @"lang.release~8900521c7f"(i64 %v24, ptr %v23)
   store i64 0, ptr %.s15
   br label %.exit4
 .else13:
@@ -1071,7 +1071,7 @@ entry:
 .then17:
   %v33 = getelementptr i8, ptr %v19, i64 0
   %v34 = load i64, ptr %v19
-  %v36 = call i64 @"lang.release~bdb790ac11"(i64 %v34, ptr %v33)
+  %v36 = call i64 @"lang.release~dacd8c5ac2"(i64 %v34, ptr %v33)
   %v38 = mul nsw i64 %v15, 1000
   %v40 = mul nuw nsw i64 %v17, 10
   %v42 = icmp eq i64 %v16, 0
@@ -1094,7 +1094,7 @@ entry:
 .then30:
   %v54 = getelementptr i8, ptr %v19, i64 0
   %v55 = load i64, ptr %v19
-  %v57 = call i64 @"lang.release~bdb790ac11"(i64 %v55, ptr %v54)
+  %v57 = call i64 @"lang.release~dacd8c5ac2"(i64 %v55, ptr %v54)
   %v59 = mul nsw i64 %v15, 1000
   store i64 %v59, ptr %.s15
   br label %.exit4

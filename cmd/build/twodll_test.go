@@ -6,6 +6,7 @@ import (
 
 	"github.com/hamzamez/oroboros/emit"
 	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/ir/llvm"
 	"github.com/hamzamez/oroboros/planted"
 )
 
@@ -98,5 +99,37 @@ func TestWhatAHostSaysOfADoubleIsKnown(t *testing.T) {
 		if got := prints(c.e); !strings.Contains(got, "may overflow F64") {
 			t.Errorf("PlantHostDoubleUnbounded: %s is known still: %s", c.what, got)
 		}
+	}
+}
+
+// NO TABLE IS NULL: a host's optional table that a program leaves out is C's null pointer, and not the address its bytes would begin at after their length.
+func TestNoTableIsNull(t *testing.T) {
+	planted.Beside(t)
+	const held = `provides windows held {
+    pub fn put(k ∈ 0..2^32-1, p ∈ Option(Array(0..255))) (r ∈ -2^31..2^31-1) ensure p' == p { host expr call TlsSetValue stdcall lib "kernel32" }
+    pub fn at(k ∈ 0..2^32-1) (r ∈ -2^63..2^63-1) { host expr call TlsGetValue stdcall lib "kernel32" }
+}
+`
+	const src = `use held
+use io
+use int
+export fn main() {
+    ignore(held.put(7, 'none))
+    ignore(io.print_line(int.decimal(held.at(7))))
+    ignore(held.put(7, 'some(array { 65, 66, 0 })))
+    ignore(io.print_line(if held.at(7) > 1000 { "an address" } else { "none" }))
+}
+`
+	const want = "0\nan address"
+	if got := ownedRun(t, "windows", src, held); got != want {
+		t.Errorf("a host that keeps the address has\n%s", got)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	llvm.PlantNoTableIsEight = true
+	defer func() { llvm.PlantNoTableIsEight = false }()
+	if got := ownedRun(t, "windows", src, held); got != "8\nan address" {
+		t.Errorf("PlantNoTableIsEight: the address of no table is\n%s", got)
 	}
 }

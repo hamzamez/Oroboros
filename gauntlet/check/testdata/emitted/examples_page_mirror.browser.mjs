@@ -27,91 +27,92 @@ export function genMain() {
 						v24 = "";
 					} else {
 						const v30 = (v20[0].label);
-						v24 = v30;
+						v24 = (v30.toWellFormed());
 					}
-					const v32 = (document.getElementById("state"));
-					if ((v32 === null)) {
+					const v33 = (document.getElementById("state"));
+					if ((v33 === null)) {
 					} else {
-						v32.textContent = v24;
+						v33.textContent = v24;
 					}
-					const v35 = (v3.play());
-					const v36 = (v37) => {
-						const v38 = (v3.videoWidth);
-						const v42 = (v3.videoHeight);
-						const v44 = (((String(v38)) + " by ") + (String(v42)));
-						const v46 = (document.getElementById("size"));
-						if ((v46 === null)) {
+					const v36 = (v3.play());
+					const v37 = (v38) => {
+						const v39 = (v3.videoWidth);
+						const v43 = (v3.videoHeight);
+						const v45 = (((String(v39)) + " by ") + (String(v43)));
+						const v47 = (document.getElementById("size"));
+						if ((v47 === null)) {
 						} else {
-							v46.textContent = v44;
+							v47.textContent = v45;
 						}
 						return;
 					};
-					v35.then(v36);
+					v36.then(v37);
 					return;
 				};
-				const v52 = (v53) => {
-					const v54 = (((x) => typeof Error === "function" && x instanceof Error ? x : null)(v53));
-					let v56;
-					if ((v54 === null)) {
-						v56 = "no camera";
+				const v53 = (v54) => {
+					const v55 = (((x) => typeof Error === "function" && x instanceof Error ? x : null)(v54));
+					let v57;
+					if ((v55 === null)) {
+						v57 = "no camera";
 					} else {
-						const v58 = (v54.name);
-						let v61;
-						if (((v58 === "NotAllowedError"))) {
-							v61 = "you have not let this page use the camera";
+						const v59 = (String(v55?.name ?? ""));
+						const v60 = (v59.toWellFormed());
+						let v63;
+						if (((v60 === "NotAllowedError"))) {
+							v63 = "you have not let this page use the camera";
 						} else {
-							let v65;
-							if (((v58 === "NotFoundError"))) {
-								v65 = "there is no camera";
+							let v67;
+							if (((v60 === "NotFoundError"))) {
+								v67 = "there is no camera";
 							} else {
-								let v69;
-								if (((v58 === "NotReadableError"))) {
-									v69 = "another program has the camera";
+								let v71;
+								if (((v60 === "NotReadableError"))) {
+									v71 = "another program has the camera";
 								} else {
-									const v71 = (v54.message);
-									v69 = ("no camera: " + v71);
+									const v73 = (String(v55?.message ?? ""));
+									v71 = ("no camera: " + (v73.toWellFormed()));
 								}
-								v65 = v69;
+								v67 = v71;
 							}
-							v61 = v65;
+							v63 = v67;
 						}
-						v56 = v61;
+						v57 = v63;
 					}
-					const v75 = (document.getElementById("state"));
-					if ((v75 === null)) {
+					const v78 = (document.getElementById("state"));
+					if ((v78 === null)) {
 					} else {
-						v75.textContent = v56;
+						v78.textContent = v57;
 					}
 					return;
 				};
-				v16.then(v17, v52);
+				v16.then(v17, v53);
 			}
-			const v81 = (document.getElementById("photo"));
-			if ((v81 === null)) {
+			const v84 = (document.getElementById("photo"));
+			if ((v84 === null)) {
 			} else {
-				const v83 = (((x) => typeof HTMLCanvasElement === "function" && x instanceof HTMLCanvasElement ? x : null)(v81));
-				if ((v83 === null)) {
+				const v86 = (((x) => typeof HTMLCanvasElement === "function" && x instanceof HTMLCanvasElement ? x : null)(v84));
+				if ((v86 === null)) {
 				} else {
-					const v86 = (v87) => {
-						const v88 = (v3.videoWidth);
-						const v89 = (v3.videoHeight);
-						if ((v88 === 0)) {
+					const v89 = (v90) => {
+						const v91 = (v3.videoWidth);
+						const v92 = (v3.videoHeight);
+						if ((v91 === 0)) {
 						} else {
-							v83.width = v88;
-							v83.height = v89;
-							const v97 = (v83.getContext("2d"));
-							if ((v97 === null)) {
+							v86.width = v91;
+							v86.height = v92;
+							const v100 = (v86.getContext("2d"));
+							if ((v100 === null)) {
 							} else {
-								const v99 = (((x) => typeof CanvasRenderingContext2D === "function" && x instanceof CanvasRenderingContext2D ? x : null)(v97));
-								if ((v99 === null)) {
+								const v102 = (((x) => typeof CanvasRenderingContext2D === "function" && x instanceof CanvasRenderingContext2D ? x : null)(v100));
+								if ((v102 === null)) {
 								} else {
-									v99.drawImage(v3, 0, 0);
+									v102.drawImage(v3, 0, 0);
 								}
 							}
 						}
 						return;
 					};
-					v3.addEventListener("click", v86);
+					v3.addEventListener("click", v89);
 				}
 			}
 		}

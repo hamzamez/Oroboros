@@ -11,7 +11,7 @@ import "os"
 import "strings"
 import "time"
 
-func GenMain() int {
+func GenMain() {
 	v3 := (flag.Int("seed", 0, "what the order is made from, 0 for the time"))
 	v7 := (flag.Int("n", 4611686018427387904, "how many lines"))
 	flag.Parse()
@@ -68,6 +68,5 @@ func GenMain() int {
 		v15 = 1
 	}
 	os.Exit(v15)
-	return v15
 }
 

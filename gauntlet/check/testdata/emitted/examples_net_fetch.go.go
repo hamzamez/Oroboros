@@ -11,7 +11,7 @@ import "os"
 import "strings"
 import "time"
 
-func GenMain() int {
+func GenMain() {
 	v3 := (flag.String("m", "", "the method; GET, or POST where -d is given"))
 	v7 := (flag.String("d", "", "the request's body"))
 	v11 := (flag.String("H", "", "a header, 'Name: value'"))
@@ -78,93 +78,92 @@ func GenMain() int {
 				v86 := (os.Stderr)
 				fmt.Fprintln(v86, "fetch:", "-H is 'Name: value' and -b is name=value")
 				os.Exit(2)
-				return 2
-			}
-			v94 := int(int64(*v21))
-			v95 := (*v25)
-			v96 := (new(http.Transport))
-			v97 := (http.ProxyFromEnvironment)
-			v96.Proxy = v97
-			v96.ResponseHeaderTimeout = time.Duration(v94)
-			var v100 int
-			var v101 *http.Response
-			var v102 error
-			if v95 {
-				v103 := (new(http.Client))
-				v103.Transport = v96
-				v105, v106 := v103.Do(v48)
-				if (v106 == nil) {
-					v100, v101, v102 = 0, v105, nil
+			} else {
+				v94 := int(int64(*v21))
+				v95 := (*v25)
+				v96 := (new(http.Transport))
+				v97 := (http.ProxyFromEnvironment)
+				v96.Proxy = v97
+				v96.ResponseHeaderTimeout = time.Duration(v94)
+				var v100 int
+				var v101 *http.Response
+				var v102 error
+				if v95 {
+					v103 := (new(http.Client))
+					v103.Transport = v96
+					v105, v106 := v103.Do(v48)
+					if (v106 == nil) {
+						v100, v101, v102 = 0, v105, nil
+					} else {
+						v100, v101, v102 = 1, nil, v106
+					}
 				} else {
-					v100, v101, v102 = 1, nil, v106
+					v112, v113 := v96.RoundTrip(v48)
+					if (v113 == nil) {
+						v100, v101, v102 = 0, v112, nil
+					} else {
+						v100, v101, v102 = 1, nil, v113
+					}
 				}
-			} else {
-				v112, v113 := v96.RoundTrip(v48)
-				if (v113 == nil) {
-					v100, v101, v102 = 0, v112, nil
+				if (v100 == 1) {
+					v122 := (os.Stderr)
+					fmt.Fprintln(v122, "fetch:", v102)
+					os.Exit(1)
 				} else {
-					v100, v101, v102 = 1, nil, v113
+					v130 := (*v29)
+					v131 := (os.Stdout)
+					v132 := (bufio.NewWriter(v131))
+					if v130 {
+						fmt.Fprintf(v132, "%s %s\n", (v101.Proto), (v101.Status))
+						(v101.Header).Write(v132)
+						fmt.Fprintln(v132)
+					}
+					v144 := (v101.Body)
+					_, v146 := io.Copy(v132, v144)
+					v144.Close()
+					var v149 int
+					if (v146 == nil) {
+						v149 = 0
+					} else {
+						v153 := (os.Stderr)
+						fmt.Fprintln(v153, "fetch:", v146)
+						v149 = 1
+					}
+					v159 := (v132.Flush())
+					v160 := (v159 == nil)
+					var v161 int
+					if v160 {
+						v161 = 0
+					} else {
+						v167 := (os.Stderr)
+						fmt.Fprintln(v167, "fetch:", v159)
+						v161 = 1
+					}
+					var v176 int
+					if ((v149 + v161) > 0) {
+						v176 = 1
+					} else {
+						var v183 int
+						if (int(v101.StatusCode) >= 400) {
+							v183 = 22
+						} else {
+							v183 = 0
+						}
+						v176 = v183
+					}
+					os.Exit(v176)
 				}
 			}
-			if (v100 == 1) {
-				v122 := (os.Stderr)
-				fmt.Fprintln(v122, "fetch:", v102)
-				os.Exit(1)
-				return 1
-			}
-			v130 := (*v29)
-			v131 := (os.Stdout)
-			v132 := (bufio.NewWriter(v131))
-			if v130 {
-				fmt.Fprintf(v132, "%s %s\n", (v101.Proto), (v101.Status))
-				(v101.Header).Write(v132)
-				fmt.Fprintln(v132)
-			}
-			v144 := (v101.Body)
-			_, v146 := io.Copy(v132, v144)
-			v144.Close()
-			var v149 int
-			if (v146 == nil) {
-				v149 = 0
-			} else {
-				v153 := (os.Stderr)
-				fmt.Fprintln(v153, "fetch:", v146)
-				v149 = 1
-			}
-			v159 := (v132.Flush())
-			v160 := (v159 == nil)
-			var v161 int
-			if v160 {
-				v161 = 0
-			} else {
-				v167 := (os.Stderr)
-				fmt.Fprintln(v167, "fetch:", v159)
-				v161 = 1
-			}
-			var v176 int
-			if ((v149 + v161) > 0) {
-				v176 = 1
-			} else {
-				var v183 int
-				if (int(v101.StatusCode) >= 400) {
-					v183 = 22
-				} else {
-					v183 = 0
-				}
-				v176 = v183
-			}
-			os.Exit(v176)
-			return v176
+		} else {
+			v191 := (os.Stderr)
+			fmt.Fprintln(v191, "fetch:", v49)
+			os.Exit(2)
 		}
-		v191 := (os.Stderr)
-		fmt.Fprintln(v191, "fetch:", v49)
+	} else {
+		v199 := (os.Stderr)
+		fmt.Fprintln(v199, "usage: fetch [flags] URL")
+		flag.PrintDefaults()
 		os.Exit(2)
-		return 2
 	}
-	v199 := (os.Stderr)
-	fmt.Fprintln(v199, "usage: fetch [flags] URL")
-	flag.PrintDefaults()
-	os.Exit(2)
-	return 2
 }
 

@@ -8,7 +8,7 @@ import "math/bits"
 import "os"
 import "strconv"
 
-func GenMain() int {
+func GenMain() {
 	v0 := (os.Stdin)
 	v1 := (bufio.NewScanner(v0))
 	v2 := (bufio.ScanWords)
@@ -136,6 +136,5 @@ func GenMain() int {
 		fmt.Println((strconv.Itoa(v180)))
 	}
 	os.Exit(0)
-	return 0
 }
 

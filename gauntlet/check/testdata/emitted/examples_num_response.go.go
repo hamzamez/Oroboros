@@ -10,7 +10,7 @@ import "os"
 import "slices"
 import "strconv"
 
-func GenMain() int {
+func GenMain() {
 	v3 := (flag.Int("n", 8, "how many steps from 0 to a half"))
 	flag.Parse()
 	v5 := int(*v3)
@@ -107,6 +107,5 @@ func GenMain() int {
 		v49 = v67
 	}
 	os.Exit(v49)
-	return v49
 }
 

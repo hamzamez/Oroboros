@@ -36,21 +36,21 @@ export function genMain() {
 								v39.textContent = "ended";
 							}
 						} else {
-							const v47 = (String((v32["value"])));
-							const v48 = (genMain_slot3_0);
-							const v49 = (new TextEncoder().encode(v47));
-							let v53 = 0;
+							const v48 = ((String((v32["value"]))).toWellFormed());
+							const v49 = (genMain_slot3_0);
+							const v50 = (new TextEncoder().encode(v48));
 							let v54 = 0;
-							for (;; v53 = (v53 + 1)) {
-								if ((v53 < v49.length)) {
-									v54 = ((v49[v53] === 10) ? (v54 + 1) : v54);
+							let v55 = 0;
+							for (;; v54 = (v54 + 1)) {
+								if ((v54 < v50.length)) {
+									v55 = ((v50[v54] === 10) ? (v55 + 1) : v55);
 									continue;
 								}
 								break;
 							}
-							genMain_slot3_0 = ((v48 < (9007199254740991 - v54)) ? (v48 + v54) : v48);
-							const v81 = (genMain_slot3_0);
-							const v82 = (String(v81));
+							const v75 = ((v49 < (9007199254740991 - v55)) ? (v49 + v55) : v49);
+							genMain_slot3_0 = v75;
+							const v82 = (String(v75));
 							const v84 = (document.getElementById("lines"));
 							if ((v84 === null)) {
 							} else {
@@ -59,8 +59,7 @@ export function genMain() {
 							const v90 = (document.getElementById("log"));
 							if ((v90 === null)) {
 							} else {
-								const v94 = [v47];
-								v90.append(...v94);
+								v90.append(v48);
 							}
 							const v97 = (new Event("next"));
 							(v26.dispatchEvent(v97));

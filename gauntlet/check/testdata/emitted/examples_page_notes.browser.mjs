@@ -40,190 +40,190 @@ export function genMain() {
 			for (;; v38 = (v38 + 1)) {
 				if (((v38 < 10000) && (v38 < v15.length))) {
 					const v49 = (document.createElement("li"));
-					v49.textContent = ((String((v15[v38]))) + " ");
-					const v56 = (document.createElement("button"));
-					v56.textContent = "Drop";
-					let v61;
-					try { v56.setAttribute("value", (String(v38))); v61 = null; } catch ($oroE) { v61 = $oroE; }
-					(v49.appendChild(v56));
+					v49.textContent = (((String((v15[v38]))).toWellFormed()) + " ");
+					const v57 = (document.createElement("button"));
+					v57.textContent = "Drop";
+					let v62;
+					try { v57.setAttribute("value", (String(v38))); v62 = null; } catch ($oroE) { v62 = $oroE; }
+					(v49.appendChild(v57));
 					(v33.appendChild(v49));
 					continue;
 				}
 				break;
 			}
 		}
-		const v67 = (document.getElementById("notes"));
-		if ((v67 === null)) {
+		const v68 = (document.getElementById("notes"));
+		if ((v68 === null)) {
 		} else {
-			const v72 = (v73) => {
-				const v74 = (v73.target);
-				let v76;
+			const v73 = (v74) => {
+				const v75 = (v74.target);
 				let v77;
-				if ((v74 === null)) {
-					v76 = 1;
-					v77 = 0;
+				let v78;
+				if ((v75 === null)) {
+					v77 = 1;
+					v78 = 0;
 				} else {
-					const v82 = (((x) => typeof HTMLButtonElement === "function" && x instanceof HTMLButtonElement ? x : null)(v74));
-					if ((v82 === null)) {
-						v76 = 1;
-						v77 = 0;
+					const v83 = (((x) => typeof HTMLButtonElement === "function" && x instanceof HTMLButtonElement ? x : null)(v75));
+					if ((v83 === null)) {
+						v77 = 1;
+						v78 = 0;
 					} else {
-						const v88 = (v82.value);
-						const v89 = (Number.parseFloat(v88));
-						if ((Number.isSafeInteger(v89))) {
-							const v91 = (v89 + 0);
-							if (((v91 >= 0) && (v91 < 10000))) {
-								v76 = 0;
-								v77 = v91;
-							} else {
-								v76 = 1;
+						const v89 = (v83.value);
+						const v90 = (Number.parseFloat(v89));
+						if ((Number.isSafeInteger(v90))) {
+							const v92 = (v90 + 0);
+							if (((v92 >= 0) && (v92 < 10000))) {
 								v77 = 0;
+								v78 = v92;
+							} else {
+								v77 = 1;
+								v78 = 0;
 							}
 						} else {
-							v76 = 1;
-							v77 = 0;
+							v77 = 1;
+							v78 = 0;
 						}
 					}
 				}
-				if ((v76 === 1)) {
+				if ((v77 === 1)) {
 				} else {
-					const v113 = (v0.getItem("notes"));
-					let v115;
-					if ((v113 === null)) {
-						const v118 = (new Array(0));
-						v115 = v118;
+					const v114 = (v0.getItem("notes"));
+					let v116;
+					if ((v114 === null)) {
+						const v119 = (new Array(0));
+						v116 = v119;
 					} else {
-						let v120, v121;
-						try { v120 = JSON.parse(v113); v121 = null; } catch ($oroE) { v120 = null; v121 = $oroE; }
-						let v123;
-						if ((v121 === null)) {
-							let v126;
-							if ((Array.isArray(v120))) {
-								v126 = v120;
+						let v121, v122;
+						try { v121 = JSON.parse(v114); v122 = null; } catch ($oroE) { v121 = null; v122 = $oroE; }
+						let v124;
+						if ((v122 === null)) {
+							let v127;
+							if ((Array.isArray(v121))) {
+								v127 = v121;
 							} else {
-								const v128 = (new Array(0));
-								v126 = v128;
+								const v129 = (new Array(0));
+								v127 = v129;
 							}
-							v123 = v126;
+							v124 = v127;
 						} else {
-							const v131 = (new Array(0));
-							v123 = v131;
+							const v132 = (new Array(0));
+							v124 = v132;
 						}
-						v115 = v123;
+						v116 = v124;
 					}
-					const v133 = (new Array(0));
-					let v135 = 0;
-					for (;; v135 = (v135 + 1)) {
-						if (((v135 < 10000) && (v135 < v115.length))) {
-							if ((v135 === v77)) {
+					const v134 = (new Array(0));
+					let v136 = 0;
+					for (;; v136 = (v136 + 1)) {
+						if (((v136 < 10000) && (v136 < v116.length))) {
+							if ((v136 === v78)) {
 							} else {
-								v133.push((v115[v135]));
+								v134.push((v116[v136]));
 							}
 							continue;
 						}
 						break;
 					}
-					let v154, v155;
-					try { v154 = JSON.stringify(v133) ?? null; v155 = null; } catch ($oroE) { v154 = null; v155 = $oroE; }
-					const v156 = (v155 === null);
-					let v157;
-					let v158;
+					let v156, v157;
+					try { v156 = JSON.stringify(v134) ?? null; v157 = null; } catch ($oroE) { v156 = null; v157 = $oroE; }
+					const v158 = (v157 === null);
 					let v159;
 					let v160;
-					if (v156) {
-						const v161 = (v154 === null);
-						let v162;
-						let v163;
-						if (v161) {
-							v162 = 1;
-							v163 = "";
+					let v161;
+					let v162;
+					if (v158) {
+						const v163 = (v156 === null);
+						let v164;
+						let v165;
+						if (v163) {
+							v164 = 1;
+							v165 = "";
 						} else {
-							v162 = 0;
-							v163 = v154;
+							v164 = 0;
+							v165 = v156;
 						}
-						v157 = v162;
-						v158 = v163;
-						v159 = null;
-						v160 = (!v161);
+						v159 = v164;
+						v160 = v165;
+						v161 = null;
+						v162 = (!v163);
 					} else {
-						v157 = 0;
-						v158 = "";
-						v159 = v155;
-						v160 = false;
+						v159 = 0;
+						v160 = "";
+						v161 = v157;
+						v162 = false;
 					}
-					if (v160) {
-						let v177;
-						try { v0.setItem("notes", v158); v177 = null; } catch ($oroE) { v177 = $oroE; }
-						if ((v177 === null)) {
-							const v181 = (document.getElementById("why"));
-							if ((v181 === null)) {
+					if (v162) {
+						let v179;
+						try { v0.setItem("notes", v160); v179 = null; } catch ($oroE) { v179 = $oroE; }
+						if ((v179 === null)) {
+							const v183 = (document.getElementById("why"));
+							if ((v183 === null)) {
 							} else {
-								v181.textContent = "";
+								v183.textContent = "";
 							}
 						} else {
-							const v189 = (v177.name);
-							const v191 = ("not kept: " + v189);
-							const v193 = (document.getElementById("why"));
-							if ((v193 === null)) {
+							const v191 = (String(v179?.name ?? ""));
+							const v194 = ("not kept: " + (v191.toWellFormed()));
+							const v196 = (document.getElementById("why"));
+							if ((v196 === null)) {
 							} else {
-								v193.textContent = v191;
+								v196.textContent = v194;
 							}
 						}
 					} else {
-						if ((v156 && (v157 === 1))) {
+						if ((v158 && (v159 === 1))) {
 						} else {
-							const v205 = (v159.name);
-							const v207 = ("not kept: " + v205);
-							const v209 = (document.getElementById("why"));
-							if ((v209 === null)) {
+							const v208 = (String(v161?.name ?? ""));
+							const v211 = ("not kept: " + (v208.toWellFormed()));
+							const v213 = (document.getElementById("why"));
+							if ((v213 === null)) {
 							} else {
-								v209.textContent = v207;
+								v213.textContent = v211;
 							}
 						}
 					}
-					const v216 = (document.getElementById("notes"));
-					if ((v216 === null)) {
+					const v220 = (document.getElementById("notes"));
+					if ((v220 === null)) {
 					} else {
-						v216.textContent = "";
+						v220.textContent = "";
 					}
-					const v223 = (v0.getItem("notes"));
-					let v225;
-					if ((v223 === null)) {
-						const v228 = (new Array(0));
-						v225 = v228;
+					const v227 = (v0.getItem("notes"));
+					let v229;
+					if ((v227 === null)) {
+						const v232 = (new Array(0));
+						v229 = v232;
 					} else {
-						let v230, v231;
-						try { v230 = JSON.parse(v223); v231 = null; } catch ($oroE) { v230 = null; v231 = $oroE; }
-						let v233;
-						if ((v231 === null)) {
-							let v236;
-							if ((Array.isArray(v230))) {
-								v236 = v230;
+						let v234, v235;
+						try { v234 = JSON.parse(v227); v235 = null; } catch ($oroE) { v234 = null; v235 = $oroE; }
+						let v237;
+						if ((v235 === null)) {
+							let v240;
+							if ((Array.isArray(v234))) {
+								v240 = v234;
 							} else {
-								const v238 = (new Array(0));
-								v236 = v238;
+								const v242 = (new Array(0));
+								v240 = v242;
 							}
-							v233 = v236;
+							v237 = v240;
 						} else {
-							const v241 = (new Array(0));
-							v233 = v241;
+							const v245 = (new Array(0));
+							v237 = v245;
 						}
-						v225 = v233;
+						v229 = v237;
 					}
-					const v243 = (document.getElementById("notes"));
-					if ((v243 === null)) {
+					const v247 = (document.getElementById("notes"));
+					if ((v247 === null)) {
 					} else {
-						let v248 = 0;
-						for (;; v248 = (v248 + 1)) {
-							if (((v248 < 10000) && (v248 < v225.length))) {
-								const v259 = (document.createElement("li"));
-								v259.textContent = ((String((v225[v248]))) + " ");
-								const v266 = (document.createElement("button"));
-								v266.textContent = "Drop";
-								let v271;
-								try { v266.setAttribute("value", (String(v248))); v271 = null; } catch ($oroE) { v271 = $oroE; }
-								(v259.appendChild(v266));
-								(v243.appendChild(v259));
+						let v252 = 0;
+						for (;; v252 = (v252 + 1)) {
+							if (((v252 < 10000) && (v252 < v229.length))) {
+								const v263 = (document.createElement("li"));
+								v263.textContent = (((String((v229[v252]))).toWellFormed()) + " ");
+								const v271 = (document.createElement("button"));
+								v271.textContent = "Drop";
+								let v276;
+								try { v271.setAttribute("value", (String(v252))); v276 = null; } catch ($oroE) { v276 = $oroE; }
+								(v263.appendChild(v271));
+								(v247.appendChild(v263));
 								continue;
 							}
 							break;
@@ -232,214 +232,215 @@ export function genMain() {
 				}
 				return;
 			};
-			v67.addEventListener("click", v72);
+			v68.addEventListener("click", v73);
 		}
-		const v279 = (document.getElementById("add"));
-		if ((v279 === null)) {
+		const v284 = (document.getElementById("add"));
+		if ((v284 === null)) {
 		} else {
-			const v284 = (v285) => {
-				v285.preventDefault();
-				const v288 = (document.getElementById("text"));
-				if ((v288 === null)) {
+			const v289 = (v290) => {
+				v290.preventDefault();
+				const v293 = (document.getElementById("text"));
+				if ((v293 === null)) {
 				} else {
-					const v292 = (((x) => typeof HTMLInputElement === "function" && x instanceof HTMLInputElement ? x : null)(v288));
-					if ((v292 === null)) {
+					const v297 = (((x) => typeof HTMLInputElement === "function" && x instanceof HTMLInputElement ? x : null)(v293));
+					if ((v297 === null)) {
 					} else {
-						const v296 = (v292.value);
-						if (((v296 === ""))) {
+						const v301 = (v297.value);
+						const v302 = (v301.toWellFormed());
+						if (((v302 === ""))) {
 						} else {
-							const v300 = (v0.getItem("notes"));
-							let v302;
-							if ((v300 === null)) {
-								const v305 = (new Array(0));
-								v302 = v305;
+							const v306 = (v0.getItem("notes"));
+							let v308;
+							if ((v306 === null)) {
+								const v311 = (new Array(0));
+								v308 = v311;
 							} else {
-								let v307, v308;
-								try { v307 = JSON.parse(v300); v308 = null; } catch ($oroE) { v307 = null; v308 = $oroE; }
-								let v310;
-								if ((v308 === null)) {
-									let v313;
-									if ((Array.isArray(v307))) {
-										v313 = v307;
+								let v313, v314;
+								try { v313 = JSON.parse(v306); v314 = null; } catch ($oroE) { v313 = null; v314 = $oroE; }
+								let v316;
+								if ((v314 === null)) {
+									let v319;
+									if ((Array.isArray(v313))) {
+										v319 = v313;
 									} else {
-										const v315 = (new Array(0));
-										v313 = v315;
+										const v321 = (new Array(0));
+										v319 = v321;
 									}
-									v310 = v313;
+									v316 = v319;
 								} else {
-									const v318 = (new Array(0));
-									v310 = v318;
+									const v324 = (new Array(0));
+									v316 = v324;
 								}
-								v302 = v310;
+								v308 = v316;
 							}
-							v302.push(v296);
-							let v320, v321;
-							try { v320 = JSON.stringify(v302) ?? null; v321 = null; } catch ($oroE) { v320 = null; v321 = $oroE; }
-							const v322 = (v321 === null);
-							let v323;
-							let v324;
-							let v325;
-							let v326;
-							if (v322) {
-								const v327 = (v320 === null);
-								let v328;
-								let v329;
-								if (v327) {
-									v328 = 1;
-									v329 = "";
+							v308.push(v302);
+							let v327, v328;
+							try { v327 = JSON.stringify(v308) ?? null; v328 = null; } catch ($oroE) { v327 = null; v328 = $oroE; }
+							const v329 = (v328 === null);
+							let v330;
+							let v331;
+							let v332;
+							let v333;
+							if (v329) {
+								const v334 = (v327 === null);
+								let v335;
+								let v336;
+								if (v334) {
+									v335 = 1;
+									v336 = "";
 								} else {
-									v328 = 0;
-									v329 = v320;
+									v335 = 0;
+									v336 = v327;
 								}
-								v323 = v328;
-								v324 = v329;
-								v325 = null;
-								v326 = (!v327);
+								v330 = v335;
+								v331 = v336;
+								v332 = null;
+								v333 = (!v334);
 							} else {
-								v323 = 0;
-								v324 = "";
-								v325 = v321;
-								v326 = false;
+								v330 = 0;
+								v331 = "";
+								v332 = v328;
+								v333 = false;
 							}
-							let v342;
-							if (v326) {
-								let v344;
-								try { v0.setItem("notes", v324); v344 = null; } catch ($oroE) { v344 = $oroE; }
-								let v346;
-								if ((v344 === null)) {
-									const v349 = (document.getElementById("why"));
-									if ((v349 === null)) {
+							let v349;
+							if (v333) {
+								let v351;
+								try { v0.setItem("notes", v331); v351 = null; } catch ($oroE) { v351 = $oroE; }
+								let v353;
+								if ((v351 === null)) {
+									const v356 = (document.getElementById("why"));
+									if ((v356 === null)) {
 									} else {
-										v349.textContent = "";
+										v356.textContent = "";
 									}
-									v346 = true;
+									v353 = true;
 								} else {
-									const v357 = (v344.name);
-									const v359 = ("not kept: " + v357);
-									const v361 = (document.getElementById("why"));
-									if ((v361 === null)) {
+									const v364 = (String(v351?.name ?? ""));
+									const v367 = ("not kept: " + (v364.toWellFormed()));
+									const v369 = (document.getElementById("why"));
+									if ((v369 === null)) {
 									} else {
-										v361.textContent = v359;
+										v369.textContent = v367;
 									}
-									v346 = false;
+									v353 = false;
 								}
-								v342 = v346;
+								v349 = v353;
 							} else {
-								if ((v322 && (v323 === 1))) {
+								if ((v329 && (v330 === 1))) {
 								} else {
-									const v373 = (v325.name);
-									const v375 = ("not kept: " + v373);
-									const v377 = (document.getElementById("why"));
-									if ((v377 === null)) {
+									const v381 = (String(v332?.name ?? ""));
+									const v384 = ("not kept: " + (v381.toWellFormed()));
+									const v386 = (document.getElementById("why"));
+									if ((v386 === null)) {
 									} else {
-										v377.textContent = v375;
+										v386.textContent = v384;
 									}
 								}
-								v342 = false;
+								v349 = false;
 							}
-							const v384 = (document.getElementById("notes"));
-							if ((v384 === null)) {
+							const v393 = (document.getElementById("notes"));
+							if ((v393 === null)) {
 							} else {
-								v384.textContent = "";
+								v393.textContent = "";
 							}
-							const v391 = (v0.getItem("notes"));
-							let v393;
-							if ((v391 === null)) {
-								const v396 = (new Array(0));
-								v393 = v396;
+							const v400 = (v0.getItem("notes"));
+							let v402;
+							if ((v400 === null)) {
+								const v405 = (new Array(0));
+								v402 = v405;
 							} else {
-								let v398, v399;
-								try { v398 = JSON.parse(v391); v399 = null; } catch ($oroE) { v398 = null; v399 = $oroE; }
-								let v401;
-								if ((v399 === null)) {
-									let v404;
-									if ((Array.isArray(v398))) {
-										v404 = v398;
+								let v407, v408;
+								try { v407 = JSON.parse(v400); v408 = null; } catch ($oroE) { v407 = null; v408 = $oroE; }
+								let v410;
+								if ((v408 === null)) {
+									let v413;
+									if ((Array.isArray(v407))) {
+										v413 = v407;
 									} else {
-										const v406 = (new Array(0));
-										v404 = v406;
+										const v415 = (new Array(0));
+										v413 = v415;
 									}
-									v401 = v404;
+									v410 = v413;
 								} else {
-									const v409 = (new Array(0));
-									v401 = v409;
+									const v418 = (new Array(0));
+									v410 = v418;
 								}
-								v393 = v401;
+								v402 = v410;
 							}
-							const v411 = (document.getElementById("notes"));
-							if ((v411 === null)) {
+							const v420 = (document.getElementById("notes"));
+							if ((v420 === null)) {
 							} else {
-								let v416 = 0;
-								for (;; v416 = (v416 + 1)) {
-									if (((v416 < 10000) && (v416 < v393.length))) {
-										const v427 = (document.createElement("li"));
-										v427.textContent = ((String((v393[v416]))) + " ");
-										const v434 = (document.createElement("button"));
-										v434.textContent = "Drop";
-										let v439;
-										try { v434.setAttribute("value", (String(v416))); v439 = null; } catch ($oroE) { v439 = $oroE; }
-										(v427.appendChild(v434));
-										(v411.appendChild(v427));
+								let v425 = 0;
+								for (;; v425 = (v425 + 1)) {
+									if (((v425 < 10000) && (v425 < v402.length))) {
+										const v436 = (document.createElement("li"));
+										v436.textContent = (((String((v402[v425]))).toWellFormed()) + " ");
+										const v444 = (document.createElement("button"));
+										v444.textContent = "Drop";
+										let v449;
+										try { v444.setAttribute("value", (String(v425))); v449 = null; } catch ($oroE) { v449 = $oroE; }
+										(v436.appendChild(v444));
+										(v420.appendChild(v436));
 										continue;
 									}
 									break;
 								}
 							}
-							if (v342) {
-								v292.value = "";
+							if (v349) {
+								v297.value = "";
 							}
 						}
 					}
 				}
 				return;
 			};
-			v279.addEventListener("submit", v284);
+			v284.addEventListener("submit", v289);
 		}
-		const v448 = (window.self);
-		const v450 = (v451) => {
-			const v453 = (document.getElementById("notes"));
-			if ((v453 === null)) {
+		const v458 = (window.self);
+		const v460 = (v461) => {
+			const v463 = (document.getElementById("notes"));
+			if ((v463 === null)) {
 			} else {
-				v453.textContent = "";
+				v463.textContent = "";
 			}
-			const v460 = (v0.getItem("notes"));
-			let v462;
-			if ((v460 === null)) {
-				const v465 = (new Array(0));
-				v462 = v465;
+			const v470 = (v0.getItem("notes"));
+			let v472;
+			if ((v470 === null)) {
+				const v475 = (new Array(0));
+				v472 = v475;
 			} else {
-				let v467, v468;
-				try { v467 = JSON.parse(v460); v468 = null; } catch ($oroE) { v467 = null; v468 = $oroE; }
-				let v470;
-				if ((v468 === null)) {
-					let v473;
-					if ((Array.isArray(v467))) {
-						v473 = v467;
+				let v477, v478;
+				try { v477 = JSON.parse(v470); v478 = null; } catch ($oroE) { v477 = null; v478 = $oroE; }
+				let v480;
+				if ((v478 === null)) {
+					let v483;
+					if ((Array.isArray(v477))) {
+						v483 = v477;
 					} else {
-						const v475 = (new Array(0));
-						v473 = v475;
+						const v485 = (new Array(0));
+						v483 = v485;
 					}
-					v470 = v473;
+					v480 = v483;
 				} else {
-					const v478 = (new Array(0));
-					v470 = v478;
+					const v488 = (new Array(0));
+					v480 = v488;
 				}
-				v462 = v470;
+				v472 = v480;
 			}
-			const v480 = (document.getElementById("notes"));
-			if ((v480 === null)) {
+			const v490 = (document.getElementById("notes"));
+			if ((v490 === null)) {
 			} else {
-				let v485 = 0;
-				for (;; v485 = (v485 + 1)) {
-					if (((v485 < 10000) && (v485 < v462.length))) {
-						const v496 = (document.createElement("li"));
-						v496.textContent = ((String((v462[v485]))) + " ");
-						const v503 = (document.createElement("button"));
-						v503.textContent = "Drop";
-						let v508;
-						try { v503.setAttribute("value", (String(v485))); v508 = null; } catch ($oroE) { v508 = $oroE; }
-						(v496.appendChild(v503));
-						(v480.appendChild(v496));
+				let v495 = 0;
+				for (;; v495 = (v495 + 1)) {
+					if (((v495 < 10000) && (v495 < v472.length))) {
+						const v506 = (document.createElement("li"));
+						v506.textContent = (((String((v472[v495]))).toWellFormed()) + " ");
+						const v514 = (document.createElement("button"));
+						v514.textContent = "Drop";
+						let v519;
+						try { v514.setAttribute("value", (String(v495))); v519 = null; } catch ($oroE) { v519 = $oroE; }
+						(v506.appendChild(v514));
+						(v490.appendChild(v506));
 						continue;
 					}
 					break;
@@ -447,14 +448,14 @@ export function genMain() {
 			}
 			return;
 		};
-		v448.addEventListener("storage", v450);
+		v458.addEventListener("storage", v460);
 	} else {
-		const v517 = (v1.name);
-		const v519 = ("this browser keeps nothing for this page: " + v517);
-		const v521 = (document.getElementById("why"));
-		if ((v521 === null)) {
+		const v528 = (String(v1?.name ?? ""));
+		const v531 = ("this browser keeps nothing for this page: " + (v528.toWellFormed()));
+		const v533 = (document.getElementById("why"));
+		if ((v533 === null)) {
 		} else {
-			v521.textContent = v519;
+			v533.textContent = v531;
 		}
 	}
 	return;

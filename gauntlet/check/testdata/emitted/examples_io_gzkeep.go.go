@@ -11,7 +11,7 @@ import "path"
 import "path/filepath"
 import "strings"
 
-func GenMain() int {
+func GenMain() {
 	v0 := (os.Args)
 	v1 := len(v0)
 	v3 := (v1 == 2)
@@ -173,6 +173,5 @@ func GenMain() int {
 		v19 = 2
 	}
 	os.Exit(v19)
-	return v19
 }
 

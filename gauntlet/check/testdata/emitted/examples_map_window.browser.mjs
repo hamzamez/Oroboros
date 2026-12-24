@@ -62,128 +62,128 @@ export function genMain() {
 		continue;
 	}
 	console.log((String(v6)));
-	const v92 = {};
-	let v92_size = 0;
-	let v96 = 0;
+	const v93 = {};
+	let v93_size = 0;
 	let v97 = 0;
-	let v98 = v92;
-	for (;; v96 = (v96 + 1)) {
-		if ((v96 >= 2000)) {
+	let v98 = 0;
+	let v99 = v93;
+	for (;; v97 = (v97 + 1)) {
+		if ((v97 >= 2000)) {
 			break;
 		}
-		const v110 = (((((v96 * v96) + (7 * ((Math.trunc(v96 / 5) + 0)))) % 97) + 0));
-		let v114;
-		if ((v92_size < 65)) {
-			const r3 = v98[v110];
-			const v116 = r3 === undefined ? 1 : 0;
-			const v117 = r3 ?? 0;
+		const v111 = (((((v97 * v97) + (7 * ((Math.trunc(v97 / 5) + 0)))) % 97) + 0));
+		let v115;
+		if ((v93_size < 65)) {
+			const r3 = v99[v111];
+			const v117 = r3 === undefined ? 1 : 0;
+			const v118 = r3 ?? 0;
 			{
-				const $k = v110;
-				if (v98[$k] === undefined) v92_size++;
-				v98[$k] = (((((v116 === 0) ? v117 : 0) & 63)) + 1);
+				const $k = v111;
+				if (v99[$k] === undefined) v93_size++;
+				v99[$k] = (((((v117 === 0) ? v118 : 0) & 63)) + 1);
 			}
-			v114 = v98;
+			v115 = v99;
 		} else {
 			throw new Error("a window holds at most k values");
 		}
-		let v134;
-		if ((v96 >= 10)) {
-			const v137 = (v96 - 10);
-			const v145 = (((((v137 * v137) + (7 * ((Math.trunc(v137 / 5) + 0)))) % 97) + 0));
-			const r4 = v114[v145];
-			const v146 = r4 === undefined ? 1 : 0;
-			const v147 = r4 ?? 0;
-			let v157;
-			if (((v146 === 0) && (v147 > 1))) {
+		let v135;
+		if ((v97 >= 10)) {
+			const v138 = (v97 - 10);
+			const v146 = (((((v138 * v138) + (7 * ((Math.trunc(v138 / 5) + 0)))) % 97) + 0));
+			const r4 = v115[v146];
+			const v147 = r4 === undefined ? 1 : 0;
+			const v148 = r4 ?? 0;
+			let v158;
+			if (((v147 === 0) && (v148 > 1))) {
 				{
-					const $k = v145;
-					if (v114[$k] === undefined) v92_size++;
-					v114[$k] = (v147 - 1);
+					const $k = v146;
+					if (v115[$k] === undefined) v93_size++;
+					v115[$k] = (v148 - 1);
 				}
-				v157 = v114;
+				v158 = v115;
 			} else {
-				let v165;
-				if ((v146 === 0)) {
+				let v166;
+				if ((v147 === 0)) {
 					{
-						const $k = v145;
-						if (v114[$k] !== undefined) { v92_size--; delete v114[$k]; }
+						const $k = v146;
+						if (v115[$k] !== undefined) { v93_size--; delete v115[$k]; }
 					}
-					v165 = v114;
+					v166 = v115;
 				} else {
-					v165 = v114;
+					v166 = v115;
 				}
-				v157 = v165;
+				v158 = v166;
 			}
-			v134 = v157;
+			v135 = v158;
 		} else {
-			v134 = v114;
+			v135 = v115;
 		}
-		v97 = ((v92_size > v97) ? v92_size : v97);
-		v98 = v134;
+		v98 = ((v93_size > v98) ? v93_size : v98);
+		v99 = v135;
 		continue;
 	}
-	console.log((String(v97)));
-	const v183 = {};
-	let v183_size = 0;
-	let v187 = 0;
-	let v188 = 0;
-	let v189 = v183;
-	for (;; v187 = (v187 + 1)) {
-		if ((v187 >= 2000)) {
+	console.log((String(v98)));
+	const v185 = {};
+	let v185_size = 0;
+	let v189 = 0;
+	let v190 = 0;
+	let v191 = v185;
+	for (;; v189 = (v189 + 1)) {
+		if ((v189 >= 2000)) {
 			break;
 		}
-		const v201 = (((((v187 * v187) + (7 * ((Math.trunc(v187 / 5) + 0)))) % 97) + 0));
-		let v205;
-		if ((v183_size < 65)) {
-			const r5 = v189[v201];
-			const v207 = r5 === undefined ? 1 : 0;
-			const v208 = r5 ?? 0;
+		const v203 = (((((v189 * v189) + (7 * ((Math.trunc(v189 / 5) + 0)))) % 97) + 0));
+		let v207;
+		if ((v185_size < 65)) {
+			const r5 = v191[v203];
+			const v209 = r5 === undefined ? 1 : 0;
+			const v210 = r5 ?? 0;
 			{
-				const $k = v201;
-				if (v189[$k] === undefined) v183_size++;
-				v189[$k] = (((((v207 === 0) ? v208 : 0) & 63)) + 1);
+				const $k = v203;
+				if (v191[$k] === undefined) v185_size++;
+				v191[$k] = (((((v209 === 0) ? v210 : 0) & 63)) + 1);
 			}
-			v205 = v189;
+			v207 = v191;
 		} else {
 			throw new Error("a window holds at most k values");
 		}
-		let v225;
-		if ((v187 >= 64)) {
-			const v228 = (v187 - 64);
-			const v236 = (((((v228 * v228) + (7 * ((Math.trunc(v228 / 5) + 0)))) % 97) + 0));
-			const r6 = v205[v236];
-			const v237 = r6 === undefined ? 1 : 0;
-			const v238 = r6 ?? 0;
-			let v248;
-			if (((v237 === 0) && (v238 > 1))) {
+		let v227;
+		if ((v189 >= 64)) {
+			const v230 = (v189 - 64);
+			const v238 = (((((v230 * v230) + (7 * ((Math.trunc(v230 / 5) + 0)))) % 97) + 0));
+			const r6 = v207[v238];
+			const v239 = r6 === undefined ? 1 : 0;
+			const v240 = r6 ?? 0;
+			let v250;
+			if (((v239 === 0) && (v240 > 1))) {
 				{
-					const $k = v236;
-					if (v205[$k] === undefined) v183_size++;
-					v205[$k] = (v238 - 1);
+					const $k = v238;
+					if (v207[$k] === undefined) v185_size++;
+					v207[$k] = (v240 - 1);
 				}
-				v248 = v205;
+				v250 = v207;
 			} else {
-				let v256;
-				if ((v237 === 0)) {
+				let v258;
+				if ((v239 === 0)) {
 					{
-						const $k = v236;
-						if (v205[$k] !== undefined) { v183_size--; delete v205[$k]; }
+						const $k = v238;
+						if (v207[$k] !== undefined) { v185_size--; delete v207[$k]; }
 					}
-					v256 = v205;
+					v258 = v207;
 				} else {
-					v256 = v205;
+					v258 = v207;
 				}
-				v248 = v256;
+				v250 = v258;
 			}
-			v225 = v248;
+			v227 = v250;
 		} else {
-			v225 = v205;
+			v227 = v207;
 		}
-		v188 = ((v183_size > v188) ? v183_size : v188);
-		v189 = v225;
+		v190 = ((v185_size > v190) ? v185_size : v190);
+		v191 = v227;
 		continue;
 	}
-	console.log((String(v188)));
-	return v188;
+	console.log((String(v190)));
+	return v190;
 }
 

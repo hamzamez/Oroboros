@@ -2,9 +2,9 @@
 
 export function genMain() {
 	console.log("758");
-	const v181 = (String(4423));
-	console.log(v181);
-	return v181;
+	const v182 = (String(4423));
+	console.log(v182);
+	return v182;
 }
 
 export function genRun(v0, v1) {

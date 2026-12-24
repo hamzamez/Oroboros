@@ -119,7 +119,7 @@ export function genMain() {
 							const v243 = (((x) => typeof Error === "function" && x instanceof Error ? x : null)(v242));
 							if ((v243 === null)) {
 							} else {
-								const v247 = (v243.name);
+								const v247 = (String(v243?.name ?? ""));
 								if (((v247 === "NotAllowedError"))) {
 									const v251 = (document.getElementById("why"));
 									if ((v251 === null)) {
@@ -138,13 +138,13 @@ export function genMain() {
 				};
 				v222.addEventListener("click", v227);
 			}
-			const v262 = (({}));
-			const v263 = (document.title);
-			v262.title = v263;
-			const v265 = (window.navigator);
-			const v266 = (v265.mediaSession);
-			const v267 = (new MediaMetadata(v262));
-			v266.metadata = v267;
+			const v262 = (window.navigator);
+			const v263 = (v262.mediaSession);
+			const v264 = (document.title);
+			const v265 = (({}));
+			v265.title = v264;
+			const v267 = (new MediaMetadata(v265));
+			v263.metadata = v267;
 			const v270 = (v271) => {
 				const v272 = (v6.play());
 				const v273 = (v274) => {
@@ -159,7 +159,7 @@ export function genMain() {
 					const v285 = (((x) => typeof Error === "function" && x instanceof Error ? x : null)(v284));
 					if ((v285 === null)) {
 					} else {
-						const v289 = (v285.name);
+						const v289 = (String(v285?.name ?? ""));
 						if (((v289 === "NotAllowedError"))) {
 							const v293 = (document.getElementById("why"));
 							if ((v293 === null)) {
@@ -174,13 +174,13 @@ export function genMain() {
 				return;
 			};
 			let v302;
-			try { v266.setActionHandler(("play"), v270); v302 = null; } catch ($oroE) { v302 = $oroE; }
+			try { v263.setActionHandler(("play"), v270); v302 = null; } catch ($oroE) { v302 = $oroE; }
 			const v304 = (v305) => {
 				v6.pause();
 				return;
 			};
 			let v308;
-			try { v266.setActionHandler(("pause"), v304); v308 = null; } catch ($oroE) { v308 = $oroE; }
+			try { v263.setActionHandler(("pause"), v304); v308 = null; } catch ($oroE) { v308 = $oroE; }
 			const v309 = (v6.currentTime);
 			const v311 = (Math.floor((v309 + 0)));
 			let v313;

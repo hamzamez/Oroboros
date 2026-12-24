@@ -7,7 +7,7 @@ import "go/build"
 import "os"
 import "path/filepath"
 
-func GenMain() int {
+func GenMain() {
 	v0 := (os.Args)
 	v1 := len(v0)
 	v3 := (v1 == 4)
@@ -60,11 +60,10 @@ func GenMain() int {
 			v84 = 1
 		}
 		os.Exit(v84)
-		return v84
+	} else {
+		v93 := (os.Stderr)
+		fmt.Fprintln(v93, "usage: imports DIR GOOS GOARCH")
+		os.Exit(2)
 	}
-	v93 := (os.Stderr)
-	fmt.Fprintln(v93, "usage: imports DIR GOOS GOARCH")
-	os.Exit(2)
-	return 2
 }
 

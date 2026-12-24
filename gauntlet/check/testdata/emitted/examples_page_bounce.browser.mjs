@@ -56,144 +56,126 @@ export function genMain() {
 			if ((v52 === null)) {
 			} else {
 				const v54 = (v52.key);
-				if (((v54 === "ArrowLeft"))) {
+				const v55 = (v54.toWellFormed());
+				if (((v55 === "ArrowLeft"))) {
 					genMain_slot1_0 = -1;
 				}
-				if (((v54 === "ArrowRight"))) {
+				if (((v55 === "ArrowRight"))) {
 					genMain_slot1_0 = 1;
 				}
 			}
 			return;
 		};
 		v48.addEventListener("keydown", v50);
-		const v65 = (window.window);
-		const v67 = (v68) => {
-			const v69 = (((x) => typeof KeyboardEvent === "function" && x instanceof KeyboardEvent ? x : null)(v68));
-			if ((v69 === null)) {
+		const v66 = (window.window);
+		const v68 = (v69) => {
+			const v70 = (((x) => typeof KeyboardEvent === "function" && x instanceof KeyboardEvent ? x : null)(v69));
+			if ((v70 === null)) {
 			} else {
-				const v71 = (v69.key);
-				if (((v71 === "ArrowLeft"))) {
+				const v72 = (v70.key);
+				const v73 = (v72.toWellFormed());
+				if (((v73 === "ArrowLeft"))) {
 					genMain_slot1_0 = 0;
 				}
-				if (((v71 === "ArrowRight"))) {
+				if (((v73 === "ArrowRight"))) {
 					genMain_slot1_0 = 0;
 				}
 			}
 			return;
 		};
-		v65.addEventListener("keyup", v67);
-		const v82 = () => {
-			const v83 = (genMain_slot1_0);
-			const v84 = (window.navigator);
-			const v85 = (v84.getGamepads());
-			let v88 = 0;
-			let v87;
-			for (;; v88 = (v88 + 1)) {
-				if ((v88 >= v85.length)) {
-					v87 = 0;
+		v66.addEventListener("keyup", v68);
+		const v84 = () => {
+			const v85 = (genMain_slot1_0);
+			const v86 = (window.navigator);
+			const v87 = (v86.getGamepads());
+			let v90 = 0;
+			let v89;
+			for (;; v90 = (v90 + 1)) {
+				if ((v90 >= v87.length)) {
+					v89 = 0;
 					break;
 				}
-				const v97 = (((x) => typeof Gamepad === "function" && x instanceof Gamepad ? x : null)(v85[v88]));
-				const v98 = (v97 === null);
-				let v99;
-				if (v98) {
-					v99 = null;
+				const v99 = (((x) => typeof Gamepad === "function" && x instanceof Gamepad ? x : null)(v87[v90]));
+				const v100 = (v99 === null);
+				let v101;
+				if (v100) {
+					v101 = null;
 				} else {
-					v99 = v97;
+					v101 = v99;
 				}
-				if (v98) {
+				if (v100) {
 					continue;
 				}
-				const v103 = (v99.axes);
-				v87 = ((v103.length === 0) ? 0 : ((v103[0] > 0.5) ? 1 : ((v103[0] < -0.5) ? -1 : 0)));
+				const v105 = (v101.axes);
+				v89 = ((v105.length === 0) ? 0 : ((v105[0] > 0.5) ? 1 : ((v105[0] < -0.5) ? -1 : 0)));
 				break;
 			}
-			const v133 = (genMain_slot6_0);
-			const v136 = (v133 + (4 * ((v83 === 0) ? v87 : v83) + 0));
-			genMain_slot6_0 = ((v136 < 0) ? 0 : ((v136 > 272) ? 272 : v136));
-			const v150 = (genMain_slot2_0);
-			const v151 = (genMain_slot4_0);
-			let v155;
-			if (((v150 + v151) < 6)) {
-				v155 = true;
-			} else {
-				const v159 = (genMain_slot2_0);
-				const v160 = (genMain_slot4_0);
-				v155 = ((v159 + v160) > 314);
+			const v135 = (genMain_slot6_0);
+			const v138 = (v135 + (4 * ((v85 === 0) ? v89 : v85) + 0));
+			const v141 = ((v138 < 0) ? 0 : ((v138 > 272) ? 272 : v138));
+			genMain_slot6_0 = v141;
+			const v152 = (genMain_slot2_0);
+			const v153 = (genMain_slot4_0);
+			if ((((v152 + v153) < 6) || ((v152 + v153) > 314))) {
+				genMain_slot4_0 = (0 - v153);
 			}
-			if (v155) {
-				const v164 = (genMain_slot4_0);
-				genMain_slot4_0 = (0 - v164);
+			const v168 = (genMain_slot3_0);
+			const v169 = (genMain_slot5_0);
+			if (((v168 + v169) < 6)) {
+				genMain_slot5_0 = (0 - v169);
 			}
-			const v169 = (genMain_slot3_0);
-			const v170 = (genMain_slot5_0);
-			if (((v169 + v170) < 6)) {
-				const v175 = (genMain_slot5_0);
-				genMain_slot5_0 = (0 - v175);
-			}
-			const v180 = (genMain_slot3_0);
-			const v181 = (genMain_slot5_0);
-			if (((v180 + v181) > 194)) {
-				const v186 = (genMain_slot6_0);
-				const v187 = (genMain_slot2_0);
-				let v189;
-				if ((v186 <= v187)) {
-					const v192 = (genMain_slot2_0);
-					const v193 = (genMain_slot6_0);
-					v189 = (v192 <= (v193 + 48));
-				} else {
-					v189 = false;
-				}
-				if (v189) {
-					const v202 = (genMain_slot7_0);
-					if ((v202 < 1000000000)) {
-						genMain_slot7_0 = (v202 + 1);
-						const v210 = (v202 + 1);
-						const v212 = (document.getElementById("score"));
-						if ((v212 === null)) {
+			const v178 = (genMain_slot5_0);
+			if (((v168 + v178) > 194)) {
+				if (((v141 <= v152) && (v152 <= (v141 + 48)))) {
+					const v195 = (genMain_slot7_0);
+					if ((v195 < 1000000000)) {
+						genMain_slot7_0 = (v195 + 1);
+						const v203 = (v195 + 1);
+						const v205 = (document.getElementById("score"));
+						if ((v205 === null)) {
 						} else {
-							v212.textContent = (String(v210));
+							v205.textContent = (String(v203));
 						}
 					}
 				} else {
-					const v217 = (genMain_slot8_0);
-					if ((v217 < 1000000000)) {
-						genMain_slot8_0 = (v217 + 1);
-						const v225 = (v217 + 1);
-						const v227 = (document.getElementById("missed"));
-						if ((v227 === null)) {
+					const v210 = (genMain_slot8_0);
+					if ((v210 < 1000000000)) {
+						genMain_slot8_0 = (v210 + 1);
+						const v218 = (v210 + 1);
+						const v220 = (document.getElementById("missed"));
+						if ((v220 === null)) {
 						} else {
-							v227.textContent = (String(v225));
+							v220.textContent = (String(v218));
 						}
 					}
 				}
-				const v232 = (genMain_slot5_0);
-				genMain_slot5_0 = (0 - v232);
+				const v225 = (genMain_slot5_0);
+				genMain_slot5_0 = (0 - v225);
 			}
-			const v237 = (genMain_slot2_0);
-			const v238 = (genMain_slot4_0);
-			const v239 = (v237 + v238);
-			genMain_slot2_0 = ((v239 < 6) ? 6 : ((v239 > 314) ? 314 : v239));
-			const v253 = (genMain_slot3_0);
-			const v254 = (genMain_slot5_0);
-			const v255 = (v253 + v254);
-			genMain_slot3_0 = ((v255 < 6) ? 6 : ((v255 > 194) ? 194 : v255));
-			const v269 = (genMain_slot2_0);
-			const v270 = (genMain_slot3_0);
-			const v271 = (genMain_slot6_0);
-			const v272 = (v273) => {
+			const v230 = (genMain_slot2_0);
+			const v231 = (genMain_slot4_0);
+			const v232 = (v230 + v231);
+			const v235 = ((v232 < 6) ? 6 : ((v232 > 314) ? 314 : v232));
+			genMain_slot2_0 = v235;
+			const v246 = (genMain_slot3_0);
+			const v247 = (genMain_slot5_0);
+			const v248 = (v246 + v247);
+			const v251 = ((v248 < 6) ? 6 : ((v248 > 194) ? 194 : v248));
+			genMain_slot3_0 = v251;
+			const v262 = (genMain_slot6_0);
+			const v263 = (v264) => {
 				v4.clearRect(0, 0, 320, 200);
-				v4.fillRect((v271), 196, 48, 4);
+				v4.fillRect((v262), 196, 48, 4);
 				v4.save();
-				v4.translate((v269), (v270));
+				v4.translate((v235), (v251));
 				v4.fill(v25);
 				v4.restore();
 				return;
 			};
-			(window.requestAnimationFrame(v272));
+			(window.requestAnimationFrame(v263));
 			return;
 		};
-		(window.setInterval(v82, 16));
+		(window.setInterval(v84, 16));
 	}
 	return;
 }

@@ -8,7 +8,7 @@ import "io"
 import "os"
 import "strconv"
 
-func GenMain() int {
+func GenMain() {
 	v0 := (os.Args)
 	v1 := len(v0)
 	v3 := (v1 - 1)
@@ -159,6 +159,5 @@ func GenMain() int {
 		v17 = v29
 	}
 	os.Exit(v17)
-	return v17
 }
 

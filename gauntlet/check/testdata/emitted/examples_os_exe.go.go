@@ -15,7 +15,7 @@ import "strconv"
 
 var oroGenBig0, _ = new(big.Int).SetString("18446744073709551616", 10)
 
-func GenMain() int {
+func GenMain() {
 	v0 := (os.Args)
 	v1 := len(v0)
 	v3 := (v1 == 2)
@@ -580,6 +580,5 @@ func GenMain() int {
 		v4 = v243
 	}
 	os.Exit(v4)
-	return v4
 }
 

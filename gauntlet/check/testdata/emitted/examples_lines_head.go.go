@@ -7,7 +7,7 @@ import "flag"
 import "fmt"
 import "os"
 
-func GenMain() int {
+func GenMain() {
 	v3 := (flag.Int("n", 10, "how many lines"))
 	flag.Parse()
 	v5 := int(*v3)
@@ -53,6 +53,5 @@ func GenMain() int {
 		v15 = 1
 	}
 	os.Exit(v15)
-	return v15
 }
 

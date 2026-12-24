@@ -14,7 +14,7 @@ import "sync"
 import "sync/atomic"
 import "time"
 
-func GenMain() int {
+func GenMain() {
 	v3 := (flag.Duration("for", time.Duration(0), "how long to run; 0 is until Ctrl-C"))
 	flag.Parse()
 	v5 := (slices.Clone(flag.Args()))
@@ -127,16 +127,15 @@ func GenMain() int {
 			v140 := int(v45.Load())
 			fmt.Fprintln(v138, v139, "connections,", v140, "bytes")
 			os.Exit(0)
-			return 0
+		} else {
+			v150 := (os.Stderr)
+			fmt.Fprintln(v150, "forward:", "cannot listen:", v16)
+			os.Exit(1)
 		}
-		v150 := (os.Stderr)
-		fmt.Fprintln(v150, "forward:", "cannot listen:", v16)
-		os.Exit(1)
-		return 1
+	} else {
+		v159 := (os.Stderr)
+		fmt.Fprintln(v159, "usage: forward [-for D] LISTEN TARGET")
+		os.Exit(2)
 	}
-	v159 := (os.Stderr)
-	fmt.Fprintln(v159, "usage: forward [-for D] LISTEN TARGET")
-	os.Exit(2)
-	return 2
 }
 

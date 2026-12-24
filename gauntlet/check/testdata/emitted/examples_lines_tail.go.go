@@ -8,7 +8,7 @@ import "fmt"
 import "log/slog"
 import "os"
 
-func GenMain() int {
+func GenMain() {
 	v0 := (new(int))
 	flag.IntVar(v0, "lines", 10, "how many lines")
 	flag.IntVar(v0, "n", 10, "-lines, by its shorthand")
@@ -115,6 +115,5 @@ func GenMain() int {
 		v23 = v36
 	}
 	os.Exit(v23)
-	return v23
 }
 

@@ -11,7 +11,7 @@ import "os"
 import "sort"
 import "strings"
 
-func GenMain() int {
+func GenMain() {
 	v3 := (flag.Int("k", 2, "how many teams"))
 	v8 := (flag.Uint64("seed", uint64(uint64(0)), "what the drawing is made from, 0 for another each time"))
 	flag.Parse()
@@ -128,6 +128,5 @@ func GenMain() int {
 		v15 = 1
 	}
 	os.Exit(v15)
-	return v15
 }
 

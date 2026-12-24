@@ -9,93 +9,92 @@ export function genMain() {
 		} else {
 			const v10 = (v11) => {
 				const v12 = (v5.value);
-				const v13 = (window.document);
-				const v14 = (v13.baseURI);
-				let v15, v16;
-				try { v15 = new URL(v12, v14); v16 = null; } catch ($oroE) { v15 = null; v16 = $oroE; }
-				if ((v16 === null)) {
-					const v19 = (v15.hostname);
-					const v20 = (v15.pathname);
-					const v21 = (v19 + v20);
-					const v23 = (document.getElementById("where"));
-					if ((v23 === null)) {
+				const v14 = (window.document);
+				const v15 = (v14.baseURI);
+				let v16, v17;
+				try { v16 = new URL((v12.toWellFormed()), v15); v17 = null; } catch ($oroE) { v16 = null; v17 = $oroE; }
+				if ((v17 === null)) {
+					const v20 = (v16.hostname);
+					const v21 = (v16.pathname);
+					const v22 = (v20 + v21);
+					const v24 = (document.getElementById("where"));
+					if ((v24 === null)) {
 					} else {
-						v23.textContent = v21;
+						v24.textContent = v22;
 					}
-					const v29 = (document.getElementById("says"));
-					if ((v29 === null)) {
+					const v30 = (document.getElementById("says"));
+					if ((v30 === null)) {
 					} else {
-						v29.textContent = "";
+						v30.textContent = "";
 					}
-					const v35 = (v15.searchParams);
-					const v36 = (v37, v38) => {
-						const v40 = (document.getElementById("says"));
-						if ((v40 === null)) {
+					const v36 = (v16.searchParams);
+					const v37 = (v38, v39) => {
+						const v41 = (document.getElementById("says"));
+						if ((v41 === null)) {
 						} else {
-							const v45 = (document.createElement("tr"));
-							const v47 = (document.createElement("th"));
-							const v49 = (document.createElement("td"));
-							v47.textContent = v38;
-							v49.textContent = v37;
-							const v52 = [v47, v49];
-							v45.append(...v52);
-							(v40.appendChild(v45));
+							const v46 = (document.createElement("tr"));
+							const v48 = (document.createElement("th"));
+							const v50 = (document.createElement("td"));
+							v48.textContent = v39;
+							v50.textContent = v38;
+							v46.append(v48, v50);
+							(v41.appendChild(v46));
 						}
 						return;
 					};
-					v35.forEach(v36);
-					const v57 = (Array.from(v35.keys()));
-					let v59 = 0;
-					for (;; v59 = (v59 + 1)) {
-						if ((v59 < v57.length)) {
-							const v64 = v57[v59];
-							if (((v64.startsWith("utm_")) || (((v64 === "fbclid")) || ((v64 === "gclid"))))) {
-								v35.delete(v57[v59]);
+					v36.forEach(v37);
+					const v58 = (Array.from(v36.keys()));
+					let v60 = 0;
+					for (;; v60 = (v60 + 1)) {
+						if ((v60 < v58.length)) {
+							const v65 = v58[v60];
+							if (((v65.startsWith("utm_")) || (((v65 === "fbclid")) || ((v65 === "gclid"))))) {
+								v36.delete(v58[v60]);
 							}
 							continue;
 						}
 						break;
 					}
-					const v81 = (v15.href);
-					const v83 = (document.getElementById("clean"));
-					if ((v83 === null)) {
+					const v82 = (v16.href);
+					const v84 = (document.getElementById("clean"));
+					if ((v84 === null)) {
 					} else {
-						v83.textContent = v81;
+						v84.textContent = v82;
 					}
-					const v89 = (document.getElementById("clean"));
-					if ((v89 === null)) {
+					const v90 = (document.getElementById("clean"));
+					if ((v90 === null)) {
 					} else {
-						const v93 = (v15.protocol);
-						let v96;
-						if (((v93 === "https:"))) {
-							v96 = true;
+						const v94 = (v16.protocol);
+						let v97;
+						if (((v94 === "https:"))) {
+							v97 = true;
 						} else {
-							const v98 = (v15.protocol);
-							v96 = ((v98 === "http:"));
+							const v99 = (v16.protocol);
+							v97 = ((v99 === "http:"));
 						}
-						if (v96) {
-							const v101 = (v15.href);
-							let v103;
-							try { v89.setAttribute("href", v101); v103 = null; } catch ($oroE) { v103 = $oroE; }
+						if (v97) {
+							const v102 = (v16.href);
+							let v104;
+							try { v90.setAttribute("href", v102); v104 = null; } catch ($oroE) { v104 = $oroE; }
 						} else {
-							v89.removeAttribute("href");
+							v90.removeAttribute("href");
 						}
 					}
 				} else {
-					const v108 = (document.getElementById("where"));
-					if ((v108 === null)) {
+					const v109 = (document.getElementById("where"));
+					if ((v109 === null)) {
 					} else {
-						v108.textContent = "no address";
+						v109.textContent = "no address";
 					}
-					const v115 = (document.getElementById("says"));
-					if ((v115 === null)) {
+					const v116 = (document.getElementById("says"));
+					if ((v116 === null)) {
 					} else {
-						v115.textContent = "";
+						v116.textContent = "";
 					}
-					const v122 = (document.getElementById("clean"));
-					if ((v122 === null)) {
+					const v123 = (document.getElementById("clean"));
+					if ((v123 === null)) {
 					} else {
-						v122.textContent = "";
+						v123.textContent = "";
 					}
 				}
 				return;

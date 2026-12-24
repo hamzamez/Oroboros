@@ -9,6 +9,54 @@ import "os"
 import "strconv"
 import "unicode/utf8"
 
+func oroGentext(s string) string {
+	if utf8.ValidString(s) {
+		return s
+	}
+	b := make([]byte, 0, len(s)+8)
+	for i := 0; i < len(s); {
+		c := s[i]
+		if c < 0x80 {
+			b = append(b, c)
+			i++
+			continue
+		}
+		n, lo, hi := 0, byte(0x80), byte(0xBF)
+		switch {
+		case c >= 0xC2 && c <= 0xDF:
+			n = 1
+		case c == 0xE0:
+			n, lo = 2, 0xA0
+		case c == 0xED:
+			n, hi = 2, 0x9F
+		case c >= 0xE1 && c <= 0xEF:
+			n = 2
+		case c == 0xF0:
+			n, lo = 3, 0x90
+		case c == 0xF4:
+			n, hi = 3, 0x8F
+		case c >= 0xF1 && c <= 0xF3:
+			n = 3
+		}
+		j, ok := i+1, n > 0
+		for k := 0; ok && k < n; k++ {
+			if j >= len(s) || s[j] < lo || s[j] > hi {
+				ok = false
+				break
+			}
+			j++
+			lo, hi = 0x80, 0xBF
+		}
+		if ok {
+			b = append(b, s[i:j]...)
+		} else {
+			b = append(b, "\uFFFD"...)
+		}
+		i = j
+	}
+	return string(b)
+}
+
 var oroGentbla01866170374b0ae___byte = []byte{104, 105, 32, 226, 130, 172, 10}
 
 func GenMain() int {
@@ -18,7 +66,7 @@ func GenMain() int {
 	v2 := make([]string, n2)
 	for v3 := 0; v3 < n2; v3++ {
 		var e2 string
-		e2 = (func(s string) string { if utf8.ValidString(s) { return s }; b := make([]byte, 0, len(s)+8); for i := 0; i < len(s); { c := s[i]; if c < 0x80 { b = append(b, c); i++; continue }; n, lo, hi := 0, byte(0x80), byte(0xBF); switch { case c >= 0xC2 && c <= 0xDF: n = 1; case c == 0xE0: n, lo = 2, 0xA0; case c == 0xED: n, hi = 2, 0x9F; case c >= 0xE1 && c <= 0xEF: n = 2; case c == 0xF0: n, lo = 3, 0x90; case c == 0xF4: n, hi = 3, 0x8F; case c >= 0xF1 && c <= 0xF3: n = 3 }; j := i + 1; ok := n > 0; for k := 0; ok && k < n; k++ { if j >= len(s) || s[j] < lo || s[j] > hi { ok = false; break }; j++; lo, hi = 0x80, 0xBF }; if ok { b = append(b, s[i:j]...) } else { b = append(b, "\uFFFD"...) }; i = j }; return string(b) }(v0[v3]))
+		e2 = (oroGentext(v0[v3]))
 		v2[v3] = e2
 	}
 	if (len(v2) < 2) {
@@ -31,9 +79,9 @@ func GenMain() int {
 	if (v19 == nil) {
 		v24, v25 := os.ReadFile(v16)
 		if (v25 == nil) {
-			fmt.Print((func(s string) string { if utf8.ValidString(s) { return s }; b := make([]byte, 0, len(s)+8); for i := 0; i < len(s); { c := s[i]; if c < 0x80 { b = append(b, c); i++; continue }; n, lo, hi := 0, byte(0x80), byte(0xBF); switch { case c >= 0xC2 && c <= 0xDF: n = 1; case c == 0xE0: n, lo = 2, 0xA0; case c == 0xED: n, hi = 2, 0x9F; case c >= 0xE1 && c <= 0xEF: n = 2; case c == 0xF0: n, lo = 3, 0x90; case c == 0xF4: n, hi = 3, 0x8F; case c >= 0xF1 && c <= 0xF3: n = 3 }; j := i + 1; ok := n > 0; for k := 0; ok && k < n; k++ { if j >= len(s) || s[j] < lo || s[j] > hi { ok = false; break }; j++; lo, hi = 0x80, 0xBF }; if ok { b = append(b, s[i:j]...) } else { b = append(b, "\uFFFD"...) }; i = j }; return string(b) }((string(v24)))))
+			fmt.Print((oroGentext((string(v24)))))
 			v35 := (os.Getenv("ORO_ROUNDTRIP"))
-			v36 := (func(s string) string { if utf8.ValidString(s) { return s }; b := make([]byte, 0, len(s)+8); for i := 0; i < len(s); { c := s[i]; if c < 0x80 { b = append(b, c); i++; continue }; n, lo, hi := 0, byte(0x80), byte(0xBF); switch { case c >= 0xC2 && c <= 0xDF: n = 1; case c == 0xE0: n, lo = 2, 0xA0; case c == 0xED: n, hi = 2, 0x9F; case c >= 0xE1 && c <= 0xEF: n = 2; case c == 0xF0: n, lo = 3, 0x90; case c == 0xF4: n, hi = 3, 0x8F; case c >= 0xF1 && c <= 0xF3: n = 3 }; j := i + 1; ok := n > 0; for k := 0; ok && k < n; k++ { if j >= len(s) || s[j] < lo || s[j] > hi { ok = false; break }; j++; lo, hi = 0x80, 0xBF }; if ok { b = append(b, s[i:j]...) } else { b = append(b, "\uFFFD"...) }; i = j }; return string(b) }(v35))
+			v36 := (oroGentext(v35))
 			fmt.Println(v36)
 			fmt.Println((strconv.Itoa(len(v24))))
 			v44 := make([]byte, 4)

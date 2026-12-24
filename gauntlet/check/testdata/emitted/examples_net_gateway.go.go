@@ -16,10 +16,58 @@ import "strings"
 import "sync"
 import "unicode/utf8"
 
+func oroGentext(s string) string {
+	if utf8.ValidString(s) {
+		return s
+	}
+	b := make([]byte, 0, len(s)+8)
+	for i := 0; i < len(s); {
+		c := s[i]
+		if c < 0x80 {
+			b = append(b, c)
+			i++
+			continue
+		}
+		n, lo, hi := 0, byte(0x80), byte(0xBF)
+		switch {
+		case c >= 0xC2 && c <= 0xDF:
+			n = 1
+		case c == 0xE0:
+			n, lo = 2, 0xA0
+		case c == 0xED:
+			n, hi = 2, 0x9F
+		case c >= 0xE1 && c <= 0xEF:
+			n = 2
+		case c == 0xF0:
+			n, lo = 3, 0x90
+		case c == 0xF4:
+			n, hi = 3, 0x8F
+		case c >= 0xF1 && c <= 0xF3:
+			n = 3
+		}
+		j, ok := i+1, n > 0
+		for k := 0; ok && k < n; k++ {
+			if j >= len(s) || s[j] < lo || s[j] > hi {
+				ok = false
+				break
+			}
+			j++
+			lo, hi = 0x80, 0xBF
+		}
+		if ok {
+			b = append(b, s[i:j]...)
+		} else {
+			b = append(b, "\uFFFD"...)
+		}
+		i = j
+	}
+	return string(b)
+}
+
 var oroGengenMain_slot1_0 int
 var oroGengenMain_slot1_mu sync.Mutex
 
-func GenMain() int {
+func GenMain() {
 	v3 := (flag.String("a", "127.0.0.1:8080", "the address"))
 	flag.Parse()
 	v5 := (slices.Clone(flag.Args()))
@@ -31,134 +79,133 @@ func GenMain() int {
 		os.Exit(2)
 	}
 	oroGengenMain_slot1_0 = 0
-	v21 := (expvar.NewInt("requests"))
-	v23 := (expvar.NewMap("answers"))
-	v24 := func() any {
+	v24 := (expvar.NewInt("requests"))
+	v26 := (expvar.NewMap("answers"))
+	v27 := func() any {
 		oroGengenMain_slot1_mu.Lock()
-		v26 := int(oroGengenMain_slot1_0)
+		v29 := int(oroGengenMain_slot1_0)
 		oroGengenMain_slot1_mu.Unlock()
-		return v26
+		return v29
 	}
-	v28 := (expvar.Func(v24))
-	expvar.Publish("connections", v28)
-	v31 := (http.NewServeMux())
-	v32 := (expvar.Handler())
-	v31.Handle("GET /debug/vars", v32)
-	var v42 int = 0
-	for ; ; v42 = (v42 + 1) {
-		v43 := len(v5)
-		if (v42 == v43) {
+	v31 := (expvar.Func(v27))
+	expvar.Publish("connections", v31)
+	v34 := (http.NewServeMux())
+	v35 := (expvar.Handler())
+	v34.Handle("GET /debug/vars", v35)
+	var v45 int = 0
+	for ; ; v45 = (v45 + 1) {
+		v46 := len(v5)
+		if (v45 == v46) {
 			break
 		}
-		v51, v52, v53 := strings.Cut(v5[v42], "=")
-		if v53 {
+		v54, v55, v56 := strings.Cut(v5[v45], "=")
+		if v56 {
 		} else {
-			v54 := (os.Stderr)
-			fmt.Fprintln(v54, "usage: gateway [-a ADDRESS] PATTERN=http://HOST...")
+			v57 := (os.Stderr)
+			fmt.Fprintln(v57, "usage: gateway [-a ADDRESS] PATTERN=http://HOST...")
 			os.Exit(2)
 		}
-		v59, v60 := url.Parse(v52)
-		if (v60 == nil) {
-			if ((v59.IsAbs()) && (((func(s string) string { if utf8.ValidString(s) { return s }; b := make([]byte, 0, len(s)+8); for i := 0; i < len(s); { c := s[i]; if c < 0x80 { b = append(b, c); i++; continue }; n, lo, hi := 0, byte(0x80), byte(0xBF); switch { case c >= 0xC2 && c <= 0xDF: n = 1; case c == 0xE0: n, lo = 2, 0xA0; case c == 0xED: n, hi = 2, 0x9F; case c >= 0xE1 && c <= 0xEF: n = 2; case c == 0xF0: n, lo = 3, 0x90; case c == 0xF4: n, hi = 3, 0x8F; case c >= 0xF1 && c <= 0xF3: n = 3 }; j := i + 1; ok := n > 0; for k := 0; ok && k < n; k++ { if j >= len(s) || s[j] < lo || s[j] > hi { ok = false; break }; j++; lo, hi = 0x80, 0xBF }; if ok { b = append(b, s[i:j]...) } else { b = append(b, "\uFFFD"...) }; i = j }; return string(b) }((v59.Path))) == ""))) {
-				v70 := (v59.Scheme)
-				v71 := (v59.Host)
-				v72 := func(v73 *httputil.ProxyRequest)  {
-					v74 := (v73.Out)
-					(v74.URL).Scheme = v70
-					(v74.URL).Host = v71
-					v74.Host = ""
-					v73.SetXForwarded()
+		v62, v63 := url.Parse(v55)
+		if (v63 == nil) {
+			if ((v62.IsAbs()) && (((oroGentext((v62.Path))) == ""))) {
+				v73 := (v62.Scheme)
+				v74 := (v62.Host)
+				v75 := func(v76 *httputil.ProxyRequest)  {
+					v77 := (v76.Out)
+					(v77.URL).Scheme = v73
+					(v77.URL).Host = v74
+					v77.Host = ""
+					v76.SetXForwarded()
 					return
 				}
-				v83 := (&httputil.ReverseProxy{Rewrite: v72})
-				v84 := func(v85 *http.Response) error {
-					(v85.Header).Del("Server")
-					v23.Add((fmt.Sprintf("%dxx", (int(v85.StatusCode) / 100))), int64(1))
-					v97 := (v85.Request)
-					if (v97 == nil) {
+				v86 := (&httputil.ReverseProxy{Rewrite: v75})
+				v87 := func(v88 *http.Response) error {
+					(v88.Header).Del("Server")
+					v26.Add((fmt.Sprintf("%dxx", (int(v88.StatusCode) / 100))), int64(1))
+					v100 := (v88.Request)
+					if (v100 == nil) {
 					} else {
-						log.Printf("%s %s %s %d", (v97.RemoteAddr), (v97.Method), ((v97.URL).Path), int(v85.StatusCode))
+						log.Printf("%s %s %s %d", (v100.RemoteAddr), (v100.Method), ((v100.URL).Path), int(v88.StatusCode))
 					}
 					return nil
 				}
-				v83.ModifyResponse = v84
-				v113 := func(v114 http.ResponseWriter, v115 *http.Request, v116 error)  {
-					log.Printf("%s %s: %v", (v115.Method), ((v115.URL).String()), v116)
-					v123 := int(http.StatusBadGateway)
-					http.Error(v114, "the server behind this address does not answer", v123)
-					v23.Add("5xx", int64(1))
-					v129 := int(http.StatusBadGateway)
-					log.Printf("%s %s %s %d", (v115.RemoteAddr), (v115.Method), ((v115.URL).Path), v129)
+				v86.ModifyResponse = v87
+				v116 := func(v117 http.ResponseWriter, v118 *http.Request, v119 error)  {
+					log.Printf("%s %s: %v", (v118.Method), ((v118.URL).String()), v119)
+					v126 := int(http.StatusBadGateway)
+					http.Error(v117, "the server behind this address does not answer", v126)
+					v26.Add("5xx", int64(1))
+					v132 := int(http.StatusBadGateway)
+					log.Printf("%s %s %s %d", (v118.RemoteAddr), (v118.Method), ((v118.URL).Path), v132)
 					return
 				}
-				v83.ErrorHandler = v113
-				v31.Handle(v51, v83)
+				v86.ErrorHandler = v116
+				v34.Handle(v54, v86)
 			} else {
-				v140 := (os.Stderr)
-				fmt.Fprintln(v140, "usage: gateway [-a ADDRESS] PATTERN=http://HOST...")
+				v143 := (os.Stderr)
+				fmt.Fprintln(v143, "usage: gateway [-a ADDRESS] PATTERN=http://HOST...")
 				os.Exit(2)
 			}
 		} else {
-			v146 := (os.Stderr)
-			fmt.Fprintln(v146, "usage: gateway [-a ADDRESS] PATTERN=http://HOST...")
+			v149 := (os.Stderr)
+			fmt.Fprintln(v149, "usage: gateway [-a ADDRESS] PATTERN=http://HOST...")
 			os.Exit(2)
 		}
 		continue
 	}
-	v153 := (*v3)
-	v154 := func(v155 http.ResponseWriter, v156 *http.Request)  {
-		v21.Add(int64(1))
-		v31.ServeHTTP(v155, v156)
+	v156 := (*v3)
+	v157 := func(v158 http.ResponseWriter, v159 *http.Request)  {
+		v24.Add(int64(1))
+		v34.ServeHTTP(v158, v159)
 		return
 	}
-	v161 := (http.HandlerFunc(v154))
-	v162 := (&http.Server{Addr: v153, Handler: v161})
-	v163 := func(_ net.Conn, v165h byte)  {
-		v165 := int(v165h)
-		v166 := int(int(http.StateNew))
-		if (v165 == v166) {
+	v164 := (http.HandlerFunc(v157))
+	v165 := (&http.Server{Addr: v156, Handler: v164})
+	v166 := func(_ net.Conn, v168h byte)  {
+		v168 := int(v168h)
+		v169 := int(int(http.StateNew))
+		if (v168 == v169) {
 			oroGengenMain_slot1_mu.Lock()
-			v171 := int(oroGengenMain_slot1_0)
-			v173 := (v171 < 4611686018427387904)
-			var v174 int
-			if v173 {
-				v177 := (v171 + 1)
-				v174 = v177
+			v174 := int(oroGengenMain_slot1_0)
+			v176 := (v174 < 4611686018427387904)
+			var v177 int
+			if v176 {
+				v180 := (v174 + 1)
+				v177 = v180
 			} else {
-				v174 = v171
+				v177 = v174
 			}
-			oroGengenMain_slot1_0 = v174
+			oroGengenMain_slot1_0 = v177
 			oroGengenMain_slot1_mu.Unlock()
 		}
-		v183 := int(int(http.StateHijacked))
-		if ((v165 == v183) || (v165 == int(int(http.StateClosed)))) {
+		v186 := int(int(http.StateHijacked))
+		if ((v168 == v186) || (v168 == int(int(http.StateClosed)))) {
 			oroGengenMain_slot1_mu.Lock()
-			v194 := int(oroGengenMain_slot1_0)
-			v196 := (v194 > 0)
-			var v197 int
-			if v196 {
-				v200 := (v194 - 1)
-				v197 = v200
+			v197 := int(oroGengenMain_slot1_0)
+			v199 := (v197 > 0)
+			var v200 int
+			if v199 {
+				v203 := (v197 - 1)
+				v200 = v203
 			} else {
-				v197 = v194
+				v200 = v197
 			}
-			oroGengenMain_slot1_0 = v197
+			oroGengenMain_slot1_0 = v200
 			oroGengenMain_slot1_mu.Unlock()
 		}
 		return
 	}
-	v162.ConnState = func(f func(net.Conn, byte)) func(net.Conn, http.ConnState) { return func(c net.Conn, s http.ConnState) { f(c, byte(s)) } }(v163)
-	v208 := (*v3)
-	v210, v211 := net.Listen("tcp", v208)
-	if (v211 == nil) {
-		v215 := (v210.Addr())
-		log.Printf("http://%s/", (v215.String()))
-		v220 := (v162.Serve(v210))
-		log.Println(v220)
+	v165.ConnState = func(f func(net.Conn, byte)) func(net.Conn, http.ConnState) { return func(c net.Conn, s http.ConnState) { f(c, byte(s)) } }(v166)
+	v211 := (*v3)
+	v213, v214 := net.Listen("tcp", v211)
+	if (v214 == nil) {
+		v218 := (v213.Addr())
+		log.Printf("http://%s/", (v218.String()))
+		v223 := (v165.Serve(v213))
+		log.Println(v223)
 	} else {
-		log.Println(v211)
+		log.Println(v214)
 	}
 	os.Exit(1)
-	return 1
 }
 

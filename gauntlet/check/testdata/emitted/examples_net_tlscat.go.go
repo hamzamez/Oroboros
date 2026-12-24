@@ -11,7 +11,7 @@ import "io"
 import "os"
 import "time"
 
-func GenMain() int {
+func GenMain() {
 	v0 := (os.Args)
 	v1 := len(v0)
 	v3 := (v1 == 4)
@@ -211,6 +211,5 @@ func GenMain() int {
 		v12 = v155
 	}
 	os.Exit(v12)
-	return v12
 }
 

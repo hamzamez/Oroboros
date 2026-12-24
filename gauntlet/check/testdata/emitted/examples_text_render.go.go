@@ -9,7 +9,7 @@ import "os"
 import "path/filepath"
 import "text/template"
 
-func GenMain() int {
+func GenMain() {
 	var v39c any
 	v0 := (os.Args)
 	v1 := len(v0)
@@ -82,6 +82,5 @@ func GenMain() int {
 		v4 = v32
 	}
 	os.Exit(v4)
-	return v4
 }
 

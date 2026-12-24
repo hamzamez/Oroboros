@@ -10,7 +10,7 @@ import "os"
 
 var oroGentble4bda3b7c30449d7___byte = []byte{10, 10}
 
-func GenMain() int {
+func GenMain() {
 	v3 := (flag.Bool("v", false, "the paragraphs that have not the word"))
 	flag.Parse()
 	v5 := int(flag.NArg())
@@ -94,17 +94,15 @@ func GenMain() int {
 		v116 := (v14.Err())
 		v117 := (v116 == nil)
 		if v117 {
-			v121 := (1 - v96)
-			os.Exit(v121)
-			return v121
+			os.Exit((1 - v96))
+		} else {
+			v125 := (os.Stderr)
+			fmt.Fprintln(v125, "paras:", v116)
+			os.Exit(2)
 		}
-		v125 := (os.Stderr)
-		fmt.Fprintln(v125, "paras:", v116)
+	} else {
+		flag.PrintDefaults()
 		os.Exit(2)
-		return 2
 	}
-	flag.PrintDefaults()
-	os.Exit(2)
-	return 2
 }
 

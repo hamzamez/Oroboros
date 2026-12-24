@@ -12,7 +12,7 @@ import "os"
 import "path/filepath"
 import "strings"
 
-func GenMain() int {
+func GenMain() {
 	v3 := (flag.String("a", "127.0.0.1:8443", "the address"))
 	flag.Parse()
 	v5 := int(flag.NArg())
@@ -82,11 +82,10 @@ func GenMain() int {
 			fmt.Fprintln(v130, v111)
 		}
 		os.Exit(1)
-		return 1
+	} else {
+		v137 := (os.Stderr)
+		fmt.Fprintln(v137, "usage: vhost [-a ADDRESS] DIR")
+		os.Exit(2)
 	}
-	v137 := (os.Stderr)
-	fmt.Fprintln(v137, "usage: vhost [-a ADDRESS] DIR")
-	os.Exit(2)
-	return 2
 }
 

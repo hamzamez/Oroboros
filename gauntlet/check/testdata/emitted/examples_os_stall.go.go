@@ -8,7 +8,7 @@ import "io"
 import "os"
 import "time"
 
-func GenMain() int {
+func GenMain() {
 	v0 := int(int64(time.Second))
 	v2 := (30 * v0)
 	v5 := (flag.Duration("t", time.Duration(v2), "how long nothing may come"))
@@ -19,69 +19,60 @@ func GenMain() int {
 		v11 := (os.Stderr)
 		fmt.Fprintln(v11, "stall: the time is not above 0")
 		os.Exit(2)
-		return 2
-	}
-	v19 := func()  {
-		v20 := (os.Stderr)
-		v21 := (time.Duration(v7).String())
-		fmt.Fprintln(v20, "stall: nothing for", v21)
-		os.Exit(124)
-		return
-	}
-	v28 := (time.AfterFunc(time.Duration(v7), v19))
-	v30 := make([]byte, 65536)
-	v32 := v30
-	var v31 int
-	for {
-		v33 := (os.Stdin)
-		v34h, v35 := v33.Read(v32)
-		v34 := int(v34h)
-		v36 := (v35 == nil)
-		var v37 error
-		if v36 {
-			v37 = nil
-		} else {
-			v37 = v35
+	} else {
+		v19 := func()  {
+			v20 := (os.Stderr)
+			v21 := (time.Duration(v7).String())
+			fmt.Fprintln(v20, "stall: nothing for", v21)
+			os.Exit(124)
 		}
-		v28.Reset(time.Duration(v7))
-		v42 := (os.Stdout)
-		var n45 int = v34
-		v45 := make([]byte, n45)
-		for v46 := 0; v46 < n45; v46++ {
-			var e45 int
-			e45 = int(v32[v46])
-			v45[v46] = byte(e45)
-		}
-		_, v51 := v42.Write(v45)
-		var v53 error
-		var v54 bool
-		if (v51 == nil) {
-			v53, v54 = nil, false
-		} else {
-			v53, v54 = v51, true
-		}
-		if v54 {
-			v60 := (os.Stderr)
-			fmt.Fprintln(v60, "stall:", v53)
-			v31 = 1
+		v28 := (time.AfterFunc(time.Duration(v7), v19))
+		v30 := make([]byte, 65536)
+		v32 := v30
+		var v31 int
+		for {
+			v33 := (os.Stdin)
+			v34h, v35 := v33.Read(v32)
+			v34 := int(v34h)
+			v36 := (v35 == nil)
+			var v37 error
+			if v36 {
+				v37 = nil
+			} else {
+				v37 = v35
+			}
+			v28.Reset(time.Duration(v7))
+			v42 := (os.Stdout)
+			_, v45 := v42.Write(v32[0:v34])
+			var v47 error
+			var v48 bool
+			if (v45 == nil) {
+				v47, v48 = nil, false
+			} else {
+				v47, v48 = v45, true
+			}
+			if v48 {
+				v54 := (os.Stderr)
+				fmt.Fprintln(v54, "stall:", v47)
+				v31 = 1
+				break
+			}
+			if v36 {
+				continue
+			}
+			v60 := (io.EOF)
+			var v62 int
+			if (v37 == v60) {
+				v62 = 0
+			} else {
+				v68 := (os.Stderr)
+				fmt.Fprintln(v68, "stall:", v37)
+				v62 = 1
+			}
+			v31 = v62
 			break
 		}
-		if v36 {
-			continue
-		}
-		v66 := (io.EOF)
-		var v68 int
-		if (v37 == v66) {
-			v68 = 0
-		} else {
-			v74 := (os.Stderr)
-			fmt.Fprintln(v74, "stall:", v37)
-			v68 = 1
-		}
-		v31 = v68
-		break
+		os.Exit(v31)
 	}
-	os.Exit(v31)
-	return v31
 }
 

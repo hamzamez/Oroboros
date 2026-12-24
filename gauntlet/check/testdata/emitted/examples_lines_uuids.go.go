@@ -9,7 +9,7 @@ import "math/big"
 import "os"
 import "uuid"
 
-func GenMain() int {
+func GenMain() {
 	var v19c uuid.UUID
 	v0 := (os.Stdin)
 	v1 := (bufio.NewScanner(v0))
@@ -84,6 +84,5 @@ func GenMain() int {
 		v55 = 1
 	}
 	os.Exit(v55)
-	return v55
 }
 

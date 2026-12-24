@@ -13,7 +13,7 @@ import "net/url"
 import "os"
 import "time"
 
-func GenMain() int {
+func GenMain() {
 	v0 := (os.Args)
 	v1 := len(v0)
 	v3 := (v1 == 2)
@@ -26,112 +26,111 @@ func GenMain() int {
 				v22 := v0[1]
 				fmt.Fprintf(v20, "replay: %s is no http URL\n", v22)
 				os.Exit(2)
-				return 2
-			}
-			v29 := (new(cookiejar.Options))
-			v30, v31 := cookiejar.New(v29)
-			if (v31 == nil) {
-				v35 := int(int64(time.Second))
-				v37 := (30 * v35)
-				v38 := (http.DefaultTransport)
-				v39 := ((&http.Client{Jar: v30, Timeout: time.Duration(v37), Transport: v38}))
-				v40 := (os.Stdin)
-				v41 := (bufio.NewReader(v40))
-				var v45 int = 1
-				var v46 int = 0
-				var v44 int
-				for ; ; v45 = (v45 + 1) {
-					if (v45 >= 1099511627776) {
-						v44 = 1
-						break
-					}
-					v52, v53 := http.ReadRequest(v41)
-					var v55 *http.Request
-					var v56 error
-					var v57 bool
-					if (v53 == nil) {
-						v55, v56, v57 = v52, nil, false
-					} else {
-						v55, v56, v57 = nil, v53, true
-					}
-					if v57 {
-						v64 := (io.EOF)
-						v65 := (errors.Is(v56, v64))
-						var v66 int
-						if v65 {
-							v66 = v46
-						} else {
-							v67 := (os.Stderr)
-							fmt.Fprintf(v67, "replay: request %d: %v\n", v45, v56)
-							v66 = 1
+			} else {
+				v29 := (new(cookiejar.Options))
+				v30, v31 := cookiejar.New(v29)
+				if (v31 == nil) {
+					v35 := int(int64(time.Second))
+					v37 := (30 * v35)
+					v38 := (http.DefaultTransport)
+					v39 := ((&http.Client{Jar: v30, Timeout: time.Duration(v37), Transport: v38}))
+					v40 := (os.Stdin)
+					v41 := (bufio.NewReader(v40))
+					var v45 int = 1
+					var v46 int = 0
+					var v44 int
+					for ; ; v45 = (v45 + 1) {
+						if (v45 >= 1099511627776) {
+							v44 = 1
+							break
 						}
-						v44 = v66
-						break
-					}
-					v74, v75 := v7.Parse((v55.RequestURI))
-					var v77 int
-					if (v75 == nil) {
-						v55.URL = v74
-						v55.Host = (v7.Host)
-						v55.RequestURI = ""
-						v85, v86 := v39.Do(v55)
-						var v88 int
-						if (v86 == nil) {
-							v92, v93 := httputil.DumpResponse(v85, true)
-							v94 := (v93 == nil)
-							var v95 []byte
-							if v94 {
-								v95 = v92
-							} else {
-								v95 = nil
-							}
-							(v85.Body).Close()
-							var v101 int
-							if v94 {
-								fmt.Printf("%s\n", (string(v95)))
-								v101 = 0
-							} else {
-								v109 := (os.Stderr)
-								fmt.Fprintf(v109, "replay: request %d: %v\n", v45, v93)
-								v101 = 1
-							}
-							v88 = v101
+						v52, v53 := http.ReadRequest(v41)
+						var v55 *http.Request
+						var v56 error
+						var v57 bool
+						if (v53 == nil) {
+							v55, v56, v57 = v52, nil, false
 						} else {
-							v117 := (os.Stderr)
-							fmt.Fprintf(v117, "replay: request %d: %v\n", v45, v86)
-							v88 = 1
+							v55, v56, v57 = nil, v53, true
 						}
-						v77 = v88
-					} else {
-						v125 := (os.Stderr)
-						fmt.Fprintf(v125, "replay: request %d: %v\n", v45, v75)
-						v77 = 1
+						if v57 {
+							v64 := (io.EOF)
+							v65 := (errors.Is(v56, v64))
+							var v66 int
+							if v65 {
+								v66 = v46
+							} else {
+								v67 := (os.Stderr)
+								fmt.Fprintf(v67, "replay: request %d: %v\n", v45, v56)
+								v66 = 1
+							}
+							v44 = v66
+							break
+						}
+						v74, v75 := v7.Parse((v55.RequestURI))
+						var v77 int
+						if (v75 == nil) {
+							v55.URL = v74
+							v55.Host = (v7.Host)
+							v55.RequestURI = ""
+							v85, v86 := v39.Do(v55)
+							var v88 int
+							if (v86 == nil) {
+								v92, v93 := httputil.DumpResponse(v85, true)
+								v94 := (v93 == nil)
+								var v95 []byte
+								if v94 {
+									v95 = v92
+								} else {
+									v95 = nil
+								}
+								(v85.Body).Close()
+								var v101 int
+								if v94 {
+									fmt.Printf("%s\n", (string(v95)))
+									v101 = 0
+								} else {
+									v109 := (os.Stderr)
+									fmt.Fprintf(v109, "replay: request %d: %v\n", v45, v93)
+									v101 = 1
+								}
+								v88 = v101
+							} else {
+								v117 := (os.Stderr)
+								fmt.Fprintf(v117, "replay: request %d: %v\n", v45, v86)
+								v88 = 1
+							}
+							v77 = v88
+						} else {
+							v125 := (os.Stderr)
+							fmt.Fprintf(v125, "replay: request %d: %v\n", v45, v75)
+							v77 = 1
+						}
+						var v135 int
+						if (v77 == 0) {
+							v135 = v46
+						} else {
+							v135 = 1
+						}
+						v46 = v135
+						continue
 					}
-					var v135 int
-					if (v77 == 0) {
-						v135 = v46
-					} else {
-						v135 = 1
-					}
-					v46 = v135
-					continue
+					os.Exit(v44)
+				} else {
+					v142 := (os.Stderr)
+					fmt.Fprintf(v142, "replay: request %d: %v\n", 0, v31)
+					os.Exit(1)
 				}
-				os.Exit(v44)
-				return v44
 			}
-			v142 := (os.Stderr)
-			fmt.Fprintf(v142, "replay: request %d: %v\n", 0, v31)
-			os.Exit(1)
-			return 1
+		} else {
+			v152 := (os.Stderr)
+			fmt.Fprintln(v152, "replay:", v8)
+			os.Exit(2)
 		}
-		v152 := (os.Stderr)
-		fmt.Fprintln(v152, "replay:", v8)
+	} else {
+		v160 := (os.Stderr)
+		fmt.Fprintln(v160, "usage: replay BASE < REQUESTS")
 		os.Exit(2)
-		return 2
 	}
-	v160 := (os.Stderr)
-	fmt.Fprintln(v160, "usage: replay BASE < REQUESTS")
-	os.Exit(2)
-	return 2
 }
 

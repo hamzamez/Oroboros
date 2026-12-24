@@ -9,7 +9,7 @@ import "math"
 import "math/bits"
 import "os"
 
-func GenMain() int {
+func GenMain() {
 	v0 := (os.Stdin)
 	v1 := (bufio.NewScanner(v0))
 	v2 := (maphash.MakeSeed())
@@ -88,6 +88,5 @@ func GenMain() int {
 		v44 = 1
 	}
 	os.Exit(v44)
-	return v44
 }
 

@@ -9,7 +9,7 @@ import "io"
 import "os"
 import "strings"
 
-func GenMain() int {
+func GenMain() {
 	var v120c string
 	var v133c string
 	var v146c float64
@@ -251,6 +251,5 @@ func GenMain() int {
 		v5 = 2
 	}
 	os.Exit(v5)
-	return v5
 }
 

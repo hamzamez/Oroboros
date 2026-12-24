@@ -14,7 +14,7 @@ import "strconv"
 import "strings"
 import "time"
 
-func GenMain() int {
+func GenMain() {
 	var v75c asn1.RawValue
 	var v344c bool
 	var v361c *big.Int
@@ -803,6 +803,5 @@ func GenMain() int {
 		v4 = 2
 	}
 	os.Exit(v4)
-	return v4
 }
 

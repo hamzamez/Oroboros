@@ -9,7 +9,7 @@ import "os"
 import "sort"
 import "strconv"
 
-func GenMain() int {
+func GenMain() {
 	v0 := (os.Stdin)
 	v1 := (bufio.NewScanner(v0))
 	v2 := (bufio.ScanWords)
@@ -92,6 +92,5 @@ func GenMain() int {
 		v124 = 1
 	}
 	os.Exit(v124)
-	return v124
 }
 

@@ -34,8 +34,7 @@ export function genMain() {
 						(v42.appendChild(v50));
 						continue;
 					}
-					const v60 = [v42];
-					v3.append(...v60);
+					v3.append(v42);
 					genMain_slot1_0 = v36;
 					v17.unobserve(v8);
 					const v64 = (genMain_slot1_0);

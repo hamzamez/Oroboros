@@ -11,7 +11,7 @@ import "time"
 
 var oroGengenMain_slot1_0 int
 
-func GenMain() int {
+func GenMain() {
 	oroGengenMain_slot1_0 = 1440
 	v4 := func(v5 string) error {
 		v6 := ([]byte(v5))
@@ -136,22 +136,22 @@ func GenMain() int {
 		fmt.Fprintln(v160, "usage: older [-than SPAN] [-dirs] FOLDER\u2026")
 		os.Exit(2)
 	}
-	var v171 int = 0
-	var v172 int = 0
-	for ; ; v171 = (v171 + 1) {
-		v173 := len(v155)
-		if (v171 < v173) {
-			v180 := (*v152)
-			v181, v182 := os.ReadDir(v155[v171])
-			v184 := (time.Now())
-			var v186 int = 0
-			for ; ; v186 = (v186 + 1) {
-				if (v186 < len(v181)) {
-					if (v180 || (!(v181[v186].IsDir()))) {
-						v199, v200 := v181[v186].Info()
-						if (v200 == nil) {
-							if ((int(int64(v184.Sub((v199.ModTime())))) / 60000000000) >= v154) {
-								fmt.Println((v181[v186].Name()))
+	var v174 int = 0
+	var v175 int = 0
+	for ; ; v174 = (v174 + 1) {
+		v176 := len(v155)
+		if (v174 < v176) {
+			v183 := (*v152)
+			v184, v185 := os.ReadDir(v155[v174])
+			v187 := (time.Now())
+			var v189 int = 0
+			for ; ; v189 = (v189 + 1) {
+				if (v189 < len(v184)) {
+					if (v183 || (!(v184[v189].IsDir()))) {
+						v202, v203 := v184[v189].Info()
+						if (v203 == nil) {
+							if ((int(int64(v187.Sub((v202.ModTime())))) / 60000000000) >= v154) {
+								fmt.Println((v184[v189].Name()))
 							}
 						}
 					}
@@ -159,20 +159,19 @@ func GenMain() int {
 				}
 				break
 			}
-			var v223 int
-			if (v182 == nil) {
-				v223 = v172
+			var v226 int
+			if (v185 == nil) {
+				v226 = v175
 			} else {
-				v227 := (os.Stderr)
-				fmt.Fprintln(v227, "older:", v182)
-				v223 = 1
+				v230 := (os.Stderr)
+				fmt.Fprintln(v230, "older:", v185)
+				v226 = 1
 			}
-			v172 = v223
+			v175 = v226
 			continue
 		}
 		break
 	}
-	os.Exit(v172)
-	return v172
+	os.Exit(v175)
 }
 

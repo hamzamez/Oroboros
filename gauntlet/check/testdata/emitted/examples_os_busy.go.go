@@ -11,7 +11,7 @@ import "slices"
 import "syscall"
 import "time"
 
-func GenMain() int {
+func GenMain() {
 	v0 := int(int64(time.Second))
 	v2 := (5 * v0)
 	v5 := (flag.Duration("wait", time.Duration(v2), "how long to wait for the file"))
@@ -98,6 +98,5 @@ func GenMain() int {
 		v11 = 2
 	}
 	os.Exit(v11)
-	return v11
 }
 

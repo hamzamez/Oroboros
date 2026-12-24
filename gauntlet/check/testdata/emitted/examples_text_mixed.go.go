@@ -12,7 +12,7 @@ import "strings"
 import "unicode"
 import "unicode/utf8"
 
-func GenMain() int {
+func GenMain() {
 	v0 := (unicode.Scripts)
 	v1 := (slices.Sorted(maps.Keys(v0)))
 	v2 := len(v1)
@@ -184,6 +184,5 @@ func GenMain() int {
 		v261 = 2
 	}
 	os.Exit(v261)
-	return v261
 }
 

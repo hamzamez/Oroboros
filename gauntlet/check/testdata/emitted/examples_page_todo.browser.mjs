@@ -13,43 +13,41 @@ export function genMain() {
 				if ((v14 === null)) {
 				} else {
 					const v18 = (v14.value);
-					const v19 = (v18.trim());
-					if (((v19 === ""))) {
+					const v20 = ((v18.trim()).toWellFormed());
+					if (((v20 === ""))) {
 					} else {
-						const v23 = (document.getElementById("list"));
-						if ((v23 === null)) {
+						const v24 = (document.getElementById("list"));
+						if ((v24 === null)) {
 						} else {
-							const v28 = (document.createElement("li"));
-							const v30 = (document.createElement("input"));
-							const v31 = (((x) => typeof HTMLInputElement === "function" && x instanceof HTMLInputElement ? x : null)(v30));
-							if ((v31 === null)) {
+							const v29 = (document.createElement("li"));
+							const v31 = (document.createElement("input"));
+							const v32 = (((x) => typeof HTMLInputElement === "function" && x instanceof HTMLInputElement ? x : null)(v31));
+							if ((v32 === null)) {
 							} else {
-								v31.type = "checkbox";
+								v32.type = "checkbox";
 							}
-							const v38 = (document.createElement("span"));
-							v38.textContent = v19;
-							const v41 = (document.createElement("button"));
-							v41.textContent = "away";
-							const v44 = [v30, v38, v41];
-							v28.append(...v44);
-							const v46 = [v28];
-							v23.append(...v46);
+							const v39 = (document.createElement("span"));
+							v39.textContent = v20;
+							const v42 = (document.createElement("button"));
+							v42.textContent = "away";
+							v29.append(v31, v39, v42);
+							v24.append(v29);
 						}
 						v14.value = "";
 					}
-					let v51, v52;
-					try { v51 = document.querySelectorAll("#list li:not(:has(input:checked))"); v52 = null; } catch ($oroE) { v51 = null; v52 = $oroE; }
-					let v54;
-					if ((v52 === null)) {
-						const v56 = (v51.length);
-						v54 = v56;
+					let v52, v53;
+					try { v52 = document.querySelectorAll("#list li:not(:has(input:checked))"); v53 = null; } catch ($oroE) { v52 = null; v53 = $oroE; }
+					let v55;
+					if ((v53 === null)) {
+						const v57 = (v52.length);
+						v55 = v57;
 					} else {
-						v54 = 0;
+						v55 = 0;
 					}
-					const v60 = (document.getElementById("left"));
-					if ((v60 === null)) {
+					const v61 = (document.getElementById("left"));
+					if ((v61 === null)) {
 					} else {
-						v60.textContent = ((v54 === 1) ? "1 thing to do" : ((String(v54)) + " things to do"));
+						v61.textContent = ((v55 === 1) ? "1 thing to do" : ((String(v55)) + " things to do"));
 					}
 				}
 			}
@@ -57,70 +55,70 @@ export function genMain() {
 		};
 		v1.addEventListener("submit", v6);
 	}
-	const v77 = (document.getElementById("list"));
-	if ((v77 === null)) {
+	const v78 = (document.getElementById("list"));
+	if ((v78 === null)) {
 	} else {
-		const v82 = (v83) => {
-			const v84 = (v83.target);
-			if ((v84 === null)) {
+		const v83 = (v84) => {
+			const v85 = (v84.target);
+			if ((v85 === null)) {
 			} else {
-				const v88 = (((x) => typeof HTMLButtonElement === "function" && x instanceof HTMLButtonElement ? x : null)(v84));
-				if ((v88 === null)) {
+				const v89 = (((x) => typeof HTMLButtonElement === "function" && x instanceof HTMLButtonElement ? x : null)(v85));
+				if ((v89 === null)) {
 				} else {
-					let v93, v94;
-					try { v93 = v88.closest("li"); v94 = null; } catch ($oroE) { v93 = null; v94 = $oroE; }
-					let v96;
+					let v94, v95;
+					try { v94 = v89.closest("li"); v95 = null; } catch ($oroE) { v94 = null; v95 = $oroE; }
 					let v97;
-					if ((v94 === null)) {
-						const v98 = (v93 === null);
-						let v99;
-						if (v98) {
-							v99 = null;
+					let v98;
+					if ((v95 === null)) {
+						const v99 = (v94 === null);
+						let v100;
+						if (v99) {
+							v100 = null;
 						} else {
-							v99 = v93;
+							v100 = v94;
 						}
-						v96 = v99;
-						v97 = (!v98);
+						v97 = v100;
+						v98 = (!v99);
 					} else {
-						v96 = null;
-						v97 = false;
+						v97 = null;
+						v98 = false;
 					}
-					if (v97) {
-						v96.remove();
+					if (v98) {
+						v97.remove();
 					}
 				}
 			}
-			let v112, v113;
-			try { v112 = document.querySelectorAll("#list li:not(:has(input:checked))"); v113 = null; } catch ($oroE) { v112 = null; v113 = $oroE; }
-			let v115;
-			if ((v113 === null)) {
-				const v117 = (v112.length);
-				v115 = v117;
+			let v113, v114;
+			try { v113 = document.querySelectorAll("#list li:not(:has(input:checked))"); v114 = null; } catch ($oroE) { v113 = null; v114 = $oroE; }
+			let v116;
+			if ((v114 === null)) {
+				const v118 = (v113.length);
+				v116 = v118;
 			} else {
-				v115 = 0;
+				v116 = 0;
 			}
-			const v121 = (document.getElementById("left"));
-			if ((v121 === null)) {
+			const v122 = (document.getElementById("left"));
+			if ((v122 === null)) {
 			} else {
-				v121.textContent = ((v115 === 1) ? "1 thing to do" : ((String(v115)) + " things to do"));
+				v122.textContent = ((v116 === 1) ? "1 thing to do" : ((String(v116)) + " things to do"));
 			}
 			return;
 		};
-		v77.addEventListener("click", v82);
+		v78.addEventListener("click", v83);
 	}
-	let v138, v139;
-	try { v138 = document.querySelectorAll("#list li:not(:has(input:checked))"); v139 = null; } catch ($oroE) { v138 = null; v139 = $oroE; }
-	let v141;
-	if ((v139 === null)) {
-		const v143 = (v138.length);
-		v141 = v143;
+	let v139, v140;
+	try { v139 = document.querySelectorAll("#list li:not(:has(input:checked))"); v140 = null; } catch ($oroE) { v139 = null; v140 = $oroE; }
+	let v142;
+	if ((v140 === null)) {
+		const v144 = (v139.length);
+		v142 = v144;
 	} else {
-		v141 = 0;
+		v142 = 0;
 	}
-	const v147 = (document.getElementById("left"));
-	if ((v147 === null)) {
+	const v148 = (document.getElementById("left"));
+	if ((v148 === null)) {
 	} else {
-		v147.textContent = ((v141 === 1) ? "1 thing to do" : ((String(v141)) + " things to do"));
+		v148.textContent = ((v142 === 1) ? "1 thing to do" : ((String(v142)) + " things to do"));
 	}
 	return;
 }

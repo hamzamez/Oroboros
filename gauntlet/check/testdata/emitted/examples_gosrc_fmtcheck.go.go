@@ -9,7 +9,7 @@ import "io"
 import "os"
 import "strings"
 
-func GenMain() int {
+func GenMain() {
 	v0 := (os.Args)
 	v1 := len(v0)
 	v3 := (v1 == 2)
@@ -44,59 +44,58 @@ func GenMain() int {
 			v19 = 2
 		}
 		os.Exit(v19)
-		return v19
+	} else {
+		var v59 int = 1
+		var v60 int = 0
+		for ; ; v59 = (v59 + 1) {
+			v61 := len(v0)
+			if (v59 >= v61) {
+				break
+			}
+			v68, v69 := os.ReadFile(v0[v59])
+			var v71 []byte
+			var v72 error
+			var v73 bool
+			if (v69 == nil) {
+				v71, v72, v73 = v68, nil, false
+			} else {
+				v71, v72, v73 = nil, v69, true
+			}
+			if v73 {
+				v80 := (os.Stderr)
+				fmt.Fprintln(v80, v72)
+				v60 = 2
+				continue
+			}
+			v87, v88 := format.Source(v71)
+			var v90 []byte
+			var v91 error
+			var v92 bool
+			if (v88 == nil) {
+				v90, v91, v92 = v87, nil, false
+			} else {
+				v90, v91, v92 = nil, v88, true
+			}
+			if v92 {
+				v99 := (os.Stderr)
+				fmt.Fprintf(v99, "%s: %v\n", v0[v59], v91)
+				v60 = 2
+				continue
+			}
+			if (bytes.Equal(v90, v71)) {
+				continue
+			}
+			fmt.Println(v0[v59])
+			var v118 int
+			if (v60 == 0) {
+				v118 = 1
+			} else {
+				v118 = v60
+			}
+			v60 = v118
+			continue
+		}
+		os.Exit(v60)
 	}
-	var v59 int = 1
-	var v60 int = 0
-	for ; ; v59 = (v59 + 1) {
-		v61 := len(v0)
-		if (v59 >= v61) {
-			break
-		}
-		v68, v69 := os.ReadFile(v0[v59])
-		var v71 []byte
-		var v72 error
-		var v73 bool
-		if (v69 == nil) {
-			v71, v72, v73 = v68, nil, false
-		} else {
-			v71, v72, v73 = nil, v69, true
-		}
-		if v73 {
-			v80 := (os.Stderr)
-			fmt.Fprintln(v80, v72)
-			v60 = 2
-			continue
-		}
-		v87, v88 := format.Source(v71)
-		var v90 []byte
-		var v91 error
-		var v92 bool
-		if (v88 == nil) {
-			v90, v91, v92 = v87, nil, false
-		} else {
-			v90, v91, v92 = nil, v88, true
-		}
-		if v92 {
-			v99 := (os.Stderr)
-			fmt.Fprintf(v99, "%s: %v\n", v0[v59], v91)
-			v60 = 2
-			continue
-		}
-		if (bytes.Equal(v90, v71)) {
-			continue
-		}
-		fmt.Println(v0[v59])
-		var v118 int
-		if (v60 == 0) {
-			v118 = 1
-		} else {
-			v118 = v60
-		}
-		v60 = v118
-		continue
-	}
-	os.Exit(v60)
-	return v60
 }
 

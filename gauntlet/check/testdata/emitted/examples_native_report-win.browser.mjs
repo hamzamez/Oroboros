@@ -13,16 +13,16 @@ export function genMain() {
 	}
 	console.log("report");
 	console.log((String(v5.length)));
-	let v23 = 0;
-	let v24 = 0;
-	for (;; v24 = (v24 + 1)) {
-		if ((v24 >= v5.length)) {
+	let v25 = 0;
+	let v26 = 0;
+	for (;; v26 = (v26 + 1)) {
+		if ((v26 >= v5.length)) {
 			break;
 		}
-		v23 = (v23 + (v5[v24] * v5[v24]));
+		v25 = (v25 + (v5[v26] * v5[v26]));
 		continue;
 	}
-	console.log((String(v23)));
+	console.log((String(v25)));
 	return 0;
 }
 

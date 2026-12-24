@@ -6,7 +6,7 @@ import "fmt"
 import "os"
 import "runtime/debug"
 
-func GenMain() int {
+func GenMain() {
 	v0 := (os.Args)
 	v1, v2 := debug.ReadBuildInfo()
 	var v3 int
@@ -85,6 +85,5 @@ func GenMain() int {
 		v3 = 1
 	}
 	os.Exit(v3)
-	return v3
 }
 

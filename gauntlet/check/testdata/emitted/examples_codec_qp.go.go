@@ -7,7 +7,7 @@ import "io"
 import "mime/quotedprintable"
 import "os"
 
-func GenMain() int {
+func GenMain() {
 	v0 := (os.Args)
 	var v3 int = 1
 	var v2 bool
@@ -85,6 +85,5 @@ func GenMain() int {
 		v17 = v82
 	}
 	os.Exit(v17)
-	return v17
 }
 

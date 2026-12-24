@@ -15,7 +15,7 @@ import "os"
 import "path/filepath"
 import "time"
 
-func GenMain() int {
+func GenMain() {
 	v0 := (os.Args)
 	v1 := len(v0)
 	v3 := (v1 < 4)
@@ -189,6 +189,5 @@ func GenMain() int {
 		v4 = v201
 	}
 	os.Exit(v4)
-	return v4
 }
 

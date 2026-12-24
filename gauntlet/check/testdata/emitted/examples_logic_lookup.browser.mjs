@@ -82,29 +82,29 @@ export function genMain() {
 		continue;
 	}
 	console.log((String(v142)));
-	let v176 = 0;
-	let v177 = v23.length;
-	let v175;
+	let v177 = 0;
+	let v178 = v23.length;
+	let v176;
 	for (;;) {
-		if ((v176 >= v177)) {
-			v175 = -1;
+		if ((v177 >= v178)) {
+			v176 = -1;
 			break;
 		}
-		const v192 = (v176 + ((v177 - v176) >> 1));
-		const v193 = v23[v192];
-		if ((v193 === 500)) {
-			v175 = v192;
+		const v193 = (v177 + ((v178 - v177) >> 1));
+		const v194 = v23[v193];
+		if ((v194 === 500)) {
+			v176 = v193;
 			break;
 		}
-		if ((v193 < 500)) {
-			v176 = (v192 + 1);
+		if ((v194 < 500)) {
+			v177 = (v193 + 1);
 			continue;
 		}
-		v177 = v192;
+		v178 = v193;
 		continue;
 	}
-	console.log((String(v175)));
-	return v175;
+	console.log((String(v176)));
+	return v176;
 }
 
 export function genRank(v0, v1) {

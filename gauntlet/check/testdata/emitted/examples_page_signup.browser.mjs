@@ -48,136 +48,136 @@ export function genMain() {
 								let v53;
 								if (v52) {
 									const v54 = (v41.type);
-									v53 = ("this is no " + v54);
+									v53 = ("this is no " + (v54.toWellFormed()));
 								} else {
-									const v57 = (v45.rangeUnderflow);
-									let v58;
-									if (v57) {
-										const v59 = (v41.min);
-										v58 = (v59 + " or more");
+									const v58 = (v45.rangeUnderflow);
+									let v59;
+									if (v58) {
+										const v60 = (v41.min);
+										v59 = ((v60.toWellFormed()) + " or more");
 									} else {
-										const v62 = (v45.patternMismatch);
-										let v63;
-										if (v62) {
-											const v64 = (v41.placeholder);
-											v63 = v64;
+										const v64 = (v45.patternMismatch);
+										let v65;
+										if (v64) {
+											const v66 = (v41.placeholder);
+											v65 = (v66.toWellFormed());
 										} else {
-											const v65 = (v41.validationMessage);
-											v63 = v65;
+											const v68 = (v41.validationMessage);
+											v65 = (v68.toWellFormed());
 										}
-										v58 = v63;
+										v59 = v65;
 									}
-									v53 = v58;
+									v53 = v59;
 								}
 								v50 = v53;
 							}
 							v47 = v50;
 						}
 						v41.ariaInvalid = (((v47 === "")) ? "false" : "true");
-						const v72 = (v41.nextElementSibling);
-						if ((v72 === null)) {
+						const v76 = (v41.nextElementSibling);
+						if ((v76 === null)) {
 						} else {
-							v72.textContent = v47;
+							v76.textContent = v47;
 						}
 					}
 				}
-				const v78 = (document.getElementById("go"));
-				if ((v78 === null)) {
+				const v82 = (document.getElementById("go"));
+				if ((v82 === null)) {
 				} else {
-					const v82 = (((x) => typeof HTMLButtonElement === "function" && x instanceof HTMLButtonElement ? x : null)(v78));
-					if ((v82 === null)) {
+					const v86 = (((x) => typeof HTMLButtonElement === "function" && x instanceof HTMLButtonElement ? x : null)(v82));
+					if ((v86 === null)) {
 					} else {
-						const v86 = (v5.elements);
-						const v87 = (v86.length);
-						let v90 = 0;
-						let v89;
-						for (;; v90 = (v90 + 1)) {
-							if ((v90 >= v87)) {
-								v89 = true;
+						const v90 = (v5.elements);
+						const v91 = (v90.length);
+						let v94 = 0;
+						let v93;
+						for (;; v94 = (v94 + 1)) {
+							if ((v94 >= v91)) {
+								v93 = true;
 								break;
 							}
-							const v97 = (v86.item(v90));
-							const v98 = (v97 === null);
-							let v99;
-							if (v98) {
-								v99 = null;
+							const v101 = (v90.item(v94));
+							const v102 = (v101 === null);
+							let v103;
+							if (v102) {
+								v103 = null;
 							} else {
-								v99 = v97;
+								v103 = v101;
 							}
-							if (v98) {
+							if (v102) {
 								continue;
 							}
-							const v105 = (((x) => typeof HTMLInputElement === "function" && x instanceof HTMLInputElement ? x : null)(v99));
-							const v106 = (v105 === null);
-							let v107;
-							if (v106) {
-								v107 = null;
+							const v109 = (((x) => typeof HTMLInputElement === "function" && x instanceof HTMLInputElement ? x : null)(v103));
+							const v110 = (v109 === null);
+							let v111;
+							if (v110) {
+								v111 = null;
 							} else {
-								v107 = v105;
+								v111 = v109;
 							}
-							if (v106) {
+							if (v110) {
 								continue;
 							}
-							const v113 = (v107.validity);
-							const v114 = (v113.valid);
-							if (v114) {
+							const v117 = (v111.validity);
+							const v118 = (v117.valid);
+							if (v118) {
 								continue;
 							}
-							v89 = false;
+							v93 = false;
 							break;
 						}
-						v82.disabled = (!v89);
+						v86.disabled = (!v93);
 					}
 				}
 				return;
 			};
 			v5.addEventListener("input", v10);
-			const v125 = (document.getElementById("go"));
-			if ((v125 === null)) {
+			const v129 = (document.getElementById("go"));
+			if ((v129 === null)) {
 			} else {
-				const v129 = (((x) => typeof HTMLButtonElement === "function" && x instanceof HTMLButtonElement ? x : null)(v125));
-				if ((v129 === null)) {
+				const v133 = (((x) => typeof HTMLButtonElement === "function" && x instanceof HTMLButtonElement ? x : null)(v129));
+				if ((v133 === null)) {
 				} else {
-					const v133 = (v5.elements);
-					const v134 = (v133.length);
-					let v137 = 0;
-					let v136;
-					for (;; v137 = (v137 + 1)) {
-						if ((v137 >= v134)) {
-							v136 = true;
+					const v137 = (v5.elements);
+					const v138 = (v137.length);
+					let v141 = 0;
+					let v140;
+					for (;; v141 = (v141 + 1)) {
+						if ((v141 >= v138)) {
+							v140 = true;
 							break;
 						}
-						const v144 = (v133.item(v137));
-						const v145 = (v144 === null);
-						let v146;
-						if (v145) {
-							v146 = null;
+						const v148 = (v137.item(v141));
+						const v149 = (v148 === null);
+						let v150;
+						if (v149) {
+							v150 = null;
 						} else {
-							v146 = v144;
+							v150 = v148;
 						}
-						if (v145) {
+						if (v149) {
 							continue;
 						}
-						const v152 = (((x) => typeof HTMLInputElement === "function" && x instanceof HTMLInputElement ? x : null)(v146));
-						const v153 = (v152 === null);
-						let v154;
-						if (v153) {
-							v154 = null;
+						const v156 = (((x) => typeof HTMLInputElement === "function" && x instanceof HTMLInputElement ? x : null)(v150));
+						const v157 = (v156 === null);
+						let v158;
+						if (v157) {
+							v158 = null;
 						} else {
-							v154 = v152;
+							v158 = v156;
 						}
-						if (v153) {
+						if (v157) {
 							continue;
 						}
-						const v160 = (v154.validity);
-						const v161 = (v160.valid);
-						if (v161) {
+						const v164 = (v158.validity);
+						const v165 = (v164.valid);
+						if (v165) {
 							continue;
 						}
-						v136 = false;
+						v140 = false;
 						break;
 					}
-					v129.disabled = (!v136);
+					v133.disabled = (!v140);
 				}
 			}
 		}

@@ -7,7 +7,7 @@ import "fmt"
 import "os"
 import "sync"
 
-func GenMain() int {
+func GenMain() {
 	v0 := (os.Args)
 	v1 := len(v0)
 	v3 := (v1 == 1)
@@ -109,6 +109,5 @@ func GenMain() int {
 		v4 = v59
 	}
 	os.Exit(v4)
-	return v4
 }
 

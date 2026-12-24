@@ -9,7 +9,7 @@ import "os"
 import "slices"
 import "time"
 
-func GenMain() int {
+func GenMain() {
 	v3 := (flag.Int("r", 10, "lines a second"))
 	flag.Parse()
 	v5 := (slices.Clone(flag.Args()))
@@ -105,6 +105,5 @@ func GenMain() int {
 		v16 = v116
 	}
 	os.Exit(v16)
-	return v16
 }
 

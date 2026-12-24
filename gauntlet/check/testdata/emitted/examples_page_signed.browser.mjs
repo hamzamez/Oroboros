@@ -19,187 +19,187 @@ export function genMain() {
 						v22 = "";
 					} else {
 						const v26 = (v20.value);
-						v22 = v26;
+						v22 = (v26.toWellFormed());
 					}
 					v17 = v22;
 				} else {
-					const v29 = (v15.value);
-					v17 = v29;
+					const v30 = (v15.value);
+					v17 = (v30.toWellFormed());
 				}
 				v11 = v17;
 			}
-			const v30 = (v11.trim());
-			const v37 = (new TextEncoder());
-			const v38 = (v37.encode(((v30.startsWith("sha256=")) ? (v30.slice(7, 1000)) : v30)));
-			let v41 = 0;
-			let v40;
-			for (;; v41 = (v41 + 1)) {
-				if ((v41 < v38.length)) {
-					const v46 = v38[v41];
-					if (((((v46 >= 48) && (v46 <= 57)) ? 0 : (((v46 >= 97) && (v46 <= 102)) ? 0 : (((v46 >= 65) && (v46 <= 70)) ? 0 : 1))) === 0)) {
+			const v32 = (v11.trim());
+			const v39 = (new TextEncoder());
+			const v40 = (v39.encode((((v32.startsWith("sha256=")) ? (v32.slice(7)) : v32).toWellFormed())));
+			let v43 = 0;
+			let v42;
+			for (;; v43 = (v43 + 1)) {
+				if ((v43 < v40.length)) {
+					const v48 = v40[v43];
+					if (((((v48 >= 48) && (v48 <= 57)) ? 0 : (((v48 >= 97) && (v48 <= 102)) ? 0 : (((v48 >= 65) && (v48 <= 70)) ? 0 : 1))) === 0)) {
 						continue;
 					}
-					v40 = false;
+					v42 = false;
 					break;
 				}
-				v40 = ((((v38.length % 2) + 0)) === 0);
+				v42 = ((((v40.length % 2) + 0)) === 0);
 				break;
 			}
-			if (v40) {
-				const n1 = ((Math.trunc(v38.length / 2) + 0));
-				const v108 = new Uint8Array(n1);
-				for (let v109 = 0; v109 < n1; v109++) {
+			if (v42) {
+				const n1 = ((Math.trunc(v40.length / 2) + 0));
+				const v110 = new Uint8Array(n1);
+				for (let v111 = 0; v111 < n1; v111++) {
 					let e2;
-					const v112 = v38[(2 * v109)];
-					let v122;
-					let v123;
-					if (((v112 >= 48) && (v112 <= 57))) {
-						v122 = 0;
-						v123 = (v112 - 48);
+					const v114 = v40[(2 * v111)];
+					let v124;
+					let v125;
+					if (((v114 >= 48) && (v114 <= 57))) {
+						v124 = 0;
+						v125 = (v114 - 48);
 					} else {
-						if (((v112 >= 97) && (v112 <= 102))) {
-							v122 = 0;
-							v123 = (v112 - 87);
+						if (((v114 >= 97) && (v114 <= 102))) {
+							v124 = 0;
+							v125 = (v114 - 87);
 						} else {
-							if (((v112 >= 65) && (v112 <= 70))) {
-								v122 = 0;
-								v123 = (v112 - 55);
+							if (((v114 >= 65) && (v114 <= 70))) {
+								v124 = 0;
+								v125 = (v114 - 55);
 							} else {
-								v122 = 1;
-								v123 = 0;
+								v124 = 1;
+								v125 = 0;
 							}
 						}
 					}
-					const v171 = v38[((2 * v109) + 1)];
-					let v181;
-					let v182;
-					if (((v171 >= 48) && (v171 <= 57))) {
-						v181 = 0;
-						v182 = (v171 - 48);
+					const v173 = v40[((2 * v111) + 1)];
+					let v183;
+					let v184;
+					if (((v173 >= 48) && (v173 <= 57))) {
+						v183 = 0;
+						v184 = (v173 - 48);
 					} else {
-						if (((v171 >= 97) && (v171 <= 102))) {
-							v181 = 0;
-							v182 = (v171 - 87);
+						if (((v173 >= 97) && (v173 <= 102))) {
+							v183 = 0;
+							v184 = (v173 - 87);
 						} else {
-							if (((v171 >= 65) && (v171 <= 70))) {
-								v181 = 0;
-								v182 = (v171 - 55);
+							if (((v173 >= 65) && (v173 <= 70))) {
+								v183 = 0;
+								v184 = (v173 - 55);
 							} else {
-								v181 = 1;
-								v182 = 0;
+								v183 = 1;
+								v184 = 0;
 							}
 						}
 					}
-					e2 = ((16 * ((v122 === 0) ? v123 : 0)) + ((v181 === 0) ? v182 : 0));
-					v108[v109] = e2;
+					e2 = ((16 * ((v124 === 0) ? v125 : 0)) + ((v183 === 0) ? v184 : 0));
+					v110[v111] = e2;
 				}
-				if ((v108.length === 32)) {
-					const v230 = (document.getElementById("message"));
-					let v232;
-					if ((v230 === null)) {
-						v232 = "";
+				if ((v110.length === 32)) {
+					const v232 = (document.getElementById("message"));
+					let v234;
+					if ((v232 === null)) {
+						v234 = "";
 					} else {
-						const v236 = (((x) => typeof HTMLInputElement === "function" && x instanceof HTMLInputElement ? x : null)(v230));
-						let v238;
-						if ((v236 === null)) {
-							const v241 = (((x) => typeof HTMLTextAreaElement === "function" && x instanceof HTMLTextAreaElement ? x : null)(v230));
-							let v243;
-							if ((v241 === null)) {
-								v243 = "";
+						const v238 = (((x) => typeof HTMLInputElement === "function" && x instanceof HTMLInputElement ? x : null)(v232));
+						let v240;
+						if ((v238 === null)) {
+							const v243 = (((x) => typeof HTMLTextAreaElement === "function" && x instanceof HTMLTextAreaElement ? x : null)(v232));
+							let v245;
+							if ((v243 === null)) {
+								v245 = "";
 							} else {
-								const v247 = (v241.value);
-								v243 = v247;
+								const v249 = (v243.value);
+								v245 = (v249.toWellFormed());
 							}
-							v238 = v243;
+							v240 = v245;
 						} else {
-							const v250 = (v236.value);
-							v238 = v250;
+							const v253 = (v238.value);
+							v240 = (v253.toWellFormed());
 						}
-						v232 = v238;
+						v234 = v240;
 					}
-					const v252 = (document.getElementById("secret"));
-					let v254;
-					if ((v252 === null)) {
-						v254 = "";
+					const v256 = (document.getElementById("secret"));
+					let v258;
+					if ((v256 === null)) {
+						v258 = "";
 					} else {
-						const v258 = (((x) => typeof HTMLInputElement === "function" && x instanceof HTMLInputElement ? x : null)(v252));
-						let v260;
-						if ((v258 === null)) {
-							const v263 = (((x) => typeof HTMLTextAreaElement === "function" && x instanceof HTMLTextAreaElement ? x : null)(v252));
-							let v265;
-							if ((v263 === null)) {
-								v265 = "";
+						const v262 = (((x) => typeof HTMLInputElement === "function" && x instanceof HTMLInputElement ? x : null)(v256));
+						let v264;
+						if ((v262 === null)) {
+							const v267 = (((x) => typeof HTMLTextAreaElement === "function" && x instanceof HTMLTextAreaElement ? x : null)(v256));
+							let v269;
+							if ((v267 === null)) {
+								v269 = "";
 							} else {
-								const v269 = (v263.value);
-								v265 = v269;
+								const v273 = (v267.value);
+								v269 = (v273.toWellFormed());
 							}
-							v260 = v265;
+							v264 = v269;
 						} else {
-							const v272 = (v258.value);
-							v260 = v272;
+							const v277 = (v262.value);
+							v264 = (v277.toWellFormed());
 						}
-						v254 = v260;
+						v258 = v264;
 					}
-					const v273 = (window.crypto);
-					const v274 = ((v273.subtle ?? null));
-					if ((v274 === null)) {
-						const v278 = (document.getElementById("answer"));
-						if ((v278 === null)) {
+					const v279 = (window.crypto);
+					const v280 = ((v279.subtle ?? null));
+					if ((v280 === null)) {
+						const v284 = (document.getElementById("answer"));
+						if ((v284 === null)) {
 						} else {
-							v278.textContent = "cannot be checked over plain http";
+							v284.textContent = "cannot be checked over plain http";
 						}
 					} else {
-						const v287 = (({ hash: "SHA-256", name: "HMAC" }));
-						const v289 = (new TextEncoder());
-						const v290 = (v289.encode(v254));
-						const v293 = [("verify")];
-						const v294 = (v274.importKey(("raw"), v290, v287, false, v293));
-						const v295 = (v296) => {
-							const v297 = (new TextEncoder());
-							const v298 = (v297.encode(v232));
-							const v300 = (v274.verify("HMAC", v296, v108, v298));
-							const v301 = (v302) => {
-								const v303 = (v302 ? "signed with this secret" : "not signed with this secret");
-								const v307 = (document.getElementById("answer"));
-								if ((v307 === null)) {
+						const v293 = (({ hash: "SHA-256", name: "HMAC" }));
+						const v295 = (new TextEncoder());
+						const v296 = (v295.encode(v258));
+						const v299 = [("verify")];
+						const v300 = (v280.importKey(("raw"), v296, v293, false, v299));
+						const v301 = (v302) => {
+							const v303 = (new TextEncoder());
+							const v304 = (v303.encode(v234));
+							const v306 = (v280.verify("HMAC", v302, v110, v304));
+							const v307 = (v308) => {
+								const v309 = (v308 ? "signed with this secret" : "not signed with this secret");
+								const v313 = (document.getElementById("answer"));
+								if ((v313 === null)) {
 								} else {
-									v307.textContent = v303;
+									v313.textContent = v309;
 								}
 								return;
 							};
-							const v313 = (v314) => {
-								const v316 = (document.getElementById("answer"));
-								if ((v316 === null)) {
+							const v319 = (v320) => {
+								const v322 = (document.getElementById("answer"));
+								if ((v322 === null)) {
 								} else {
-									v316.textContent = "cannot be checked";
+									v322.textContent = "cannot be checked";
 								}
 								return;
 							};
-							v300.then(v301, v313);
+							v306.then(v307, v319);
 							return;
 						};
-						const v325 = (v326) => {
-							const v328 = (document.getElementById("answer"));
-							if ((v328 === null)) {
+						const v331 = (v332) => {
+							const v334 = (document.getElementById("answer"));
+							if ((v334 === null)) {
 							} else {
-								v328.textContent = "a secret has a letter";
+								v334.textContent = "a secret has a letter";
 							}
 							return;
 						};
-						v294.then(v295, v325);
+						v300.then(v301, v331);
 					}
 				} else {
-					const v338 = (document.getElementById("answer"));
-					if ((v338 === null)) {
+					const v344 = (document.getElementById("answer"));
+					if ((v344 === null)) {
 					} else {
-						v338.textContent = "a signature is 64 digits";
+						v344.textContent = "a signature is 64 digits";
 					}
 				}
 			} else {
-				const v346 = (document.getElementById("answer"));
-				if ((v346 === null)) {
+				const v352 = (document.getElementById("answer"));
+				if ((v352 === null)) {
 				} else {
-					v346.textContent = "a signature is 64 digits";
+					v352.textContent = "a signature is 64 digits";
 				}
 			}
 			return;

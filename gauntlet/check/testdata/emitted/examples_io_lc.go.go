@@ -6,59 +6,57 @@ import "fmt"
 import "log"
 import "os"
 
-func GenMain() int {
+func GenMain() {
 	v0 := (os.Args)
 	v1 := (os.Stderr)
 	v4 := (log.New(v1, "lc: ", 0))
-	var v9 int = 1
+	var v8 int = 1
+	var v9 int = 0
 	var v10 int = 0
-	var v11 int = 0
-	for ; ; v9 = (v9 + 1) {
-		v12 := len(v0)
-		if ((v9 >= v12) || (v9 >= 1048576)) {
-			fmt.Println(v10, "total")
-			os.Exit(v11)
-			break
+	for ; ; v8 = (v8 + 1) {
+		v11 := len(v0)
+		if ((v8 >= v11) || (v8 >= 1048576)) {
+			fmt.Println(v9, "total")
+			os.Exit(v10)
 		}
-		v31, v32 := os.ReadFile(v0[v9])
-		var v34 []byte
-		var v35 error
-		var v36 bool
-		if (v32 == nil) {
-			v34, v35, v36 = v31, nil, false
+		v30, v31 := os.ReadFile(v0[v8])
+		var v33 []byte
+		var v34 error
+		var v35 bool
+		if (v31 == nil) {
+			v33, v34, v35 = v30, nil, false
 		} else {
-			v34, v35, v36 = nil, v32, true
+			v33, v34, v35 = nil, v31, true
 		}
-		if v36 {
-			v4.Printf("%s: %v", v0[v9], v35)
-			v11 = 1
+		if v35 {
+			v4.Printf("%s: %v", v0[v8], v34)
+			v10 = 1
 			continue
 		}
+		var v52 int = 0
 		var v53 int = 0
-		var v54 int = 0
-		var v52 uint64
-		for ; ; v53 = (v53 + 1) {
-			if (v53 >= len(v34)) {
-				var v77 uint64
-				if ((len(v34) > 0) && (!(int(v34[(len(v34) - 1)]) == 10))) {
-					v77 = ((uint64(v54) + uint64(1)))
+		var v51 uint64
+		for ; ; v52 = (v52 + 1) {
+			if (v52 >= len(v33)) {
+				var v76 uint64
+				if ((len(v33) > 0) && (!(int(v33[(len(v33) - 1)]) == 10))) {
+					v76 = ((uint64(v53) + uint64(1)))
 				} else {
-					v77 = uint64(v54)
+					v76 = uint64(v53)
 				}
-				v52 = v77
+				v51 = v76
 				break
 			}
-			if (int(v34[v53]) == 10) {
-				v54 = (v54 + 1)
+			if (int(v33[v52]) == 10) {
+				v53 = (v53 + 1)
 				continue
 			}
 			continue
 		}
-		fmt.Println(v52, v0[v9])
-		v103 := (v10 + int(v52))
-		v10 = v103
+		fmt.Println(v51, v0[v8])
+		v102 := (v9 + int(v51))
+		v9 = v102
 		continue
 	}
-	return v11
 }
 

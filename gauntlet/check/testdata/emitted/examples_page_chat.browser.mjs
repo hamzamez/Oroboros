@@ -82,19 +82,19 @@ export function genMain() {
 				}
 			}
 		} else {
-			const v120 = (v18.name);
-			const v122 = ("no room: " + v120);
-			const v124 = (document.getElementById("state"));
-			if ((v124 === null)) {
+			const v120 = (String(v18?.name ?? ""));
+			const v123 = ("no room: " + (v120.toWellFormed()));
+			const v125 = (document.getElementById("state"));
+			if ((v125 === null)) {
 			} else {
-				v124.textContent = v122;
+				v125.textContent = v123;
 			}
 		}
 		return;
 	};
 	v2.addEventListener("join", v4);
-	const v132 = (new Event("join"));
-	(v2.dispatchEvent(v132));
+	const v133 = (new Event("join"));
+	(v2.dispatchEvent(v133));
 	return;
 }
 

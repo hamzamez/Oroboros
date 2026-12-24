@@ -9,34 +9,35 @@ export function genMain() {
 		} else {
 			const v10 = (v11) => {
 				const v12 = (v5.value);
-				let v13, v14;
-				try { v13 = document.querySelectorAll(v12); v14 = null; } catch ($oroE) { v13 = null; v14 = $oroE; }
-				const v15 = (v14 === null);
-				let v16;
-				if (v15) {
-					const v18 = (v13.length);
-					v16 = v18;
+				let v14, v15;
+				try { v14 = document.querySelectorAll((v12.toWellFormed())); v15 = null; } catch ($oroE) { v14 = null; v15 = $oroE; }
+				const v16 = (v15 === null);
+				let v17;
+				if (v16) {
+					const v19 = (v14.length);
+					v17 = v19;
 				} else {
-					v16 = 0;
+					v17 = 0;
 				}
-				if (v15) {
-					const v23 = (String(v16));
-					const v25 = (document.getElementById("count"));
-					if ((v25 === null)) {
+				if (v16) {
+					const v24 = (String(v17));
+					const v26 = (document.getElementById("count"));
+					if ((v26 === null)) {
 					} else {
-						v25.textContent = v23;
+						v26.textContent = v24;
 					}
-					const v31 = (document.getElementById("why"));
-					if ((v31 === null)) {
+					const v32 = (document.getElementById("why"));
+					if ((v32 === null)) {
 					} else {
-						v31.textContent = "";
+						v32.textContent = "";
 					}
 				} else {
-					const v37 = (v14.name);
-					const v39 = (document.getElementById("why"));
-					if ((v39 === null)) {
+					const v38 = (String(v15?.name ?? ""));
+					const v39 = (v38.toWellFormed());
+					const v41 = (document.getElementById("why"));
+					if ((v41 === null)) {
 					} else {
-						v39.textContent = v37;
+						v41.textContent = v39;
 					}
 				}
 				return;

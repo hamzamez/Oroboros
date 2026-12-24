@@ -8,7 +8,7 @@ import "os"
 import "path/filepath"
 import "strings"
 
-func GenMain() int {
+func GenMain() {
 	var v54c int
 	v0 := (os.Args)
 	v1 := len(v0)
@@ -128,6 +128,5 @@ func GenMain() int {
 		v4 = 2
 	}
 	os.Exit(v4)
-	return v4
 }
 

@@ -11,7 +11,7 @@ import "io"
 import "mime/quotedprintable"
 import "os"
 
-func GenMain() int {
+func GenMain() {
 	v0 := (os.Args)
 	v1 := len(v0)
 	v3 := (v1 == 2)
@@ -76,11 +76,10 @@ func GenMain() int {
 	v77 := (v76 == nil)
 	if v77 {
 		os.Exit(v65)
-		return v65
+	} else {
+		v83 := (os.Stderr)
+		fmt.Fprintln(v83, "enc:", v76)
+		os.Exit(1)
 	}
-	v83 := (os.Stderr)
-	fmt.Fprintln(v83, "enc:", v76)
-	os.Exit(1)
-	return 1
 }
 

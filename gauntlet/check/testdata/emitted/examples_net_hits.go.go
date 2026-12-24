@@ -12,7 +12,7 @@ import "sync"
 var oroGengenMain_slot1_0 int
 var oroGengenMain_slot1_mu sync.Mutex
 
-func GenMain() int {
+func GenMain() {
 	v3 := (flag.String("a", "127.0.0.1:8080", "the address"))
 	flag.Parse()
 	oroGengenMain_slot1_0 = 0
@@ -53,6 +53,5 @@ func GenMain() int {
 		fmt.Fprintln(v59, v41)
 	}
 	os.Exit(1)
-	return 1
 }
 

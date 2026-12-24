@@ -10,7 +10,7 @@ import "io"
 import "os"
 import "strings"
 
-func GenMain() int {
+func GenMain() {
 	v0 := (os.Args)
 	v1 := len(v0)
 	v3 := (v1 == 2)
@@ -161,16 +161,15 @@ func GenMain() int {
 			v13.Flush()
 			v7.Close()
 			os.Exit(v26)
-			return v26
+		} else {
+			v284 := (os.Stderr)
+			fmt.Fprintln(v284, "feed:", v8)
+			os.Exit(1)
 		}
-		v284 := (os.Stderr)
-		fmt.Fprintln(v284, "feed:", v8)
-		os.Exit(1)
-		return 1
+	} else {
+		v292 := (os.Stderr)
+		fmt.Fprintln(v292, "feed:", "usage: feed FILE")
+		os.Exit(2)
 	}
-	v292 := (os.Stderr)
-	fmt.Fprintln(v292, "feed:", "usage: feed FILE")
-	os.Exit(2)
-	return 2
 }
 

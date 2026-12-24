@@ -9,7 +9,7 @@ import "strconv"
 import "strings"
 import "unique"
 
-func GenMain() int {
+func GenMain() {
 	v0 := (os.Args)
 	v1 := len(v0)
 	v3 := (v1 == 3)
@@ -113,11 +113,10 @@ func GenMain() int {
 			v39 = 2
 		}
 		os.Exit(v39)
-		return v39
+	} else {
+		v150 := (os.Stderr)
+		fmt.Fprintln(v150, "usage: burst N W, 1 <= N <= W <= 65536")
+		os.Exit(2)
 	}
-	v150 := (os.Stderr)
-	fmt.Fprintln(v150, "usage: burst N W, 1 <= N <= W <= 65536")
-	os.Exit(2)
-	return 2
 }
 

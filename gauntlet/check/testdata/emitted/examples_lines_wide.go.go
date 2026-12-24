@@ -8,7 +8,7 @@ import "os"
 import "strconv"
 import "unicode/utf8"
 
-func GenMain() int {
+func GenMain() {
 	v0 := (os.Args)
 	v1 := len(v0)
 	v3 := (v1 == 2)
@@ -21,60 +21,60 @@ func GenMain() int {
 		if (v9 == nil) {
 			v14 := (os.Stdin)
 			v15 := (bufio.NewScanner(v14))
-			v15.Buffer(make([]byte, 0, 65536), 1073741824)
-			var v25 int = 1
-			var v26 bool = false
-			var v24 int
-			for ; ; v25 = (v25 + 1) {
-				if (v25 >= 1099511627776) {
-					v30 := (os.Stderr)
-					fmt.Fprintln(v30, "wide:", "a file of 2^40 lines")
-					v24 = 2
+			v17 := make([]byte, 65536)
+			v15.Buffer(v17, 1073741824)
+			var v26 int = 1
+			var v27 bool = false
+			var v25 int
+			for ; ; v26 = (v26 + 1) {
+				if (v26 >= 1099511627776) {
+					v31 := (os.Stderr)
+					fmt.Fprintln(v31, "wide:", "a file of 2^40 lines")
+					v25 = 2
 					break
 				}
-				v35 := (v15.Scan())
-				if v35 {
-					v36 := (v15.Bytes())
-					v37 := int(utf8.RuneCount(v36))
-					if (v37 > v8) {
-						fmt.Printf("%d\t%d\n", v25, v37)
-						v26 = true
+				v36 := (v15.Scan())
+				if v36 {
+					v37 := (v15.Bytes())
+					v38 := int(utf8.RuneCount(v37))
+					if (v38 > v8) {
+						fmt.Printf("%d\t%d\n", v26, v38)
+						v27 = true
 						continue
 					}
 					continue
 				}
-				v51 := (v15.Err())
-				v52 := (v51 == nil)
-				var v53 int
-				if v52 {
-					var v56 int
-					if v26 {
-						v56 = 1
+				v52 := (v15.Err())
+				v53 := (v52 == nil)
+				var v54 int
+				if v53 {
+					var v57 int
+					if v27 {
+						v57 = 1
 					} else {
-						v56 = 0
+						v57 = 0
 					}
-					v53 = v56
+					v54 = v57
 				} else {
-					v61 := (os.Stderr)
-					fmt.Fprintln(v61, "wide:", v51)
-					v53 = 2
+					v62 := (os.Stderr)
+					fmt.Fprintln(v62, "wide:", v52)
+					v54 = 2
 				}
-				v24 = v53
+				v25 = v54
 				break
 			}
-			v11 = v24
+			v11 = v25
 		} else {
-			v69 := (os.Stderr)
-			fmt.Fprintln(v69, "wide:", v9)
+			v70 := (os.Stderr)
+			fmt.Fprintln(v70, "wide:", v9)
 			v11 = 2
 		}
 		v4 = v11
 	} else {
-		v76 := (os.Stderr)
-		fmt.Fprintln(v76, "wide:", "usage: wide N < FILE")
+		v77 := (os.Stderr)
+		fmt.Fprintln(v77, "wide:", "usage: wide N < FILE")
 		v4 = 2
 	}
 	os.Exit(v4)
-	return v4
 }
 

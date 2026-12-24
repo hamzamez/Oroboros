@@ -55,44 +55,45 @@ export function genMain() {
 							}
 							const v82 = (genMain_slot2_0);
 							const v83 = (v66 - v82);
-							genMain_slot3_0 = ((v83 < 0) ? 0 : ((v83 > 200) ? 200 : v83));
-							const v97 = (genMain_slot3_0);
-							const v98 = (v6.style);
-							v98.setProperty("transform", (("translateX(" + (String((v97 - 200)))) + "px)"));
-							v6.ariaHidden = ((v97 === 0) ? "true" : "false");
+							const v86 = ((v83 < 0) ? 0 : ((v83 > 200) ? 200 : v83));
+							genMain_slot3_0 = v86;
+							const v97 = (v6.style);
+							v97.setProperty("transform", (("translateX(" + (String((v86 - 200)))) + "px)"));
+							v6.ariaHidden = ((v86 === 0) ? "true" : "false");
 						}
 						return;
 					};
 					v15.onpointermove = v59;
-					const v118 = (v119) => {
+					const v117 = (v118) => {
 						genMain_slot1_0 = false;
-						const v122 = (genMain_slot3_0);
-						genMain_slot3_0 = (((2 * v122) > 200) ? 200 : 0);
-						const v133 = (genMain_slot3_0);
-						const v134 = (v6.style);
-						v134.setProperty("transform", (("translateX(" + (String((v133 - 200)))) + "px)"));
-						v6.ariaHidden = ((v133 === 0) ? "true" : "false");
+						const v121 = (genMain_slot3_0);
+						const v126 = (((2 * v121) > 200) ? 200 : 0);
+						genMain_slot3_0 = v126;
+						const v132 = (v6.style);
+						v132.setProperty("transform", (("translateX(" + (String((v126 - 200)))) + "px)"));
+						v6.ariaHidden = ((v126 === 0) ? "true" : "false");
 						return;
 					};
-					v15.onlostpointercapture = v118;
-					const v154 = (v155) => {
-						const v156 = (v155.key);
-						if ((((v156 === "Enter")) || ((v156 === " ")))) {
-							v155.preventDefault();
-							const v164 = (genMain_slot3_0);
-							genMain_slot3_0 = ((v164 === 0) ? 200 : 0);
-							const v173 = (genMain_slot3_0);
-							const v174 = (v6.style);
-							v174.setProperty("transform", (("translateX(" + (String((v173 - 200)))) + "px)"));
-							v6.ariaHidden = ((v173 === 0) ? "true" : "false");
+					v15.onlostpointercapture = v117;
+					const v152 = (v153) => {
+						const v154 = (v153.key);
+						const v155 = (v154.toWellFormed());
+						if ((((v155 === "Enter")) || ((v155 === " ")))) {
+							v153.preventDefault();
+							const v163 = (genMain_slot3_0);
+							const v166 = ((v163 === 0) ? 200 : 0);
+							genMain_slot3_0 = v166;
+							const v172 = (v6.style);
+							v172.setProperty("transform", (("translateX(" + (String((v166 - 200)))) + "px)"));
+							v6.ariaHidden = ((v166 === 0) ? "true" : "false");
 						}
 						return;
 					};
-					v15.onkeydown = v154;
-					const v194 = (genMain_slot3_0);
-					const v195 = (v6.style);
-					v195.setProperty("transform", (("translateX(" + (String((v194 - 200)))) + "px)"));
-					v6.ariaHidden = ((v194 === 0) ? "true" : "false");
+					v15.onkeydown = v152;
+					const v192 = (genMain_slot3_0);
+					const v193 = (v6.style);
+					v193.setProperty("transform", (("translateX(" + (String((v192 - 200)))) + "px)"));
+					v6.ariaHidden = ((v192 === 0) ? "true" : "false");
 				}
 			}
 		}

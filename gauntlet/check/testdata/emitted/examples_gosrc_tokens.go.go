@@ -7,7 +7,7 @@ import "go/scanner"
 import "go/token"
 import "os"
 
-func GenMain() int {
+func GenMain() {
 	v0 := (os.Args)
 	v2 := make([]int, 89)
 	var v5 int = 0
@@ -96,6 +96,5 @@ func GenMain() int {
 		continue
 	}
 	os.Exit(v21)
-	return v21
 }
 

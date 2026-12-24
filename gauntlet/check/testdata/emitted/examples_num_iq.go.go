@@ -8,7 +8,7 @@ import "os"
 import "strconv"
 import "strings"
 
-func GenMain() int {
+func GenMain() {
 	v0 := (os.Stdin)
 	v1 := (bufio.NewScanner(v0))
 	v3 := (float64(0))
@@ -76,6 +76,5 @@ func GenMain() int {
 		break
 	}
 	os.Exit(v12)
-	return v12
 }
 

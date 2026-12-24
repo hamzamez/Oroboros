@@ -6,7 +6,7 @@ import "bufio"
 import "fmt"
 import "os"
 
-func GenMain() int {
+func GenMain() {
 	var v29c string
 	var v30c int
 	v0 := (os.Stdin)
@@ -72,6 +72,5 @@ func GenMain() int {
 		break
 	}
 	os.Exit(v14)
-	return v14
 }
 

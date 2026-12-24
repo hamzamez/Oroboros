@@ -7,7 +7,7 @@ import "fmt"
 import "os"
 import "reflect"
 
-func GenMain() int {
+func GenMain() {
 	var v15c any
 	var v51c any
 	v0 := (os.Args)
@@ -164,6 +164,5 @@ func GenMain() int {
 		v4 = 2
 	}
 	os.Exit(v4)
-	return v4
 }
 

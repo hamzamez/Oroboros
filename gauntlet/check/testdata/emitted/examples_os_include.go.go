@@ -10,7 +10,7 @@ import "strings"
 import "sync"
 import "weak"
 
-func GenMain() int {
+func GenMain() {
 	v0 := (os.Args)
 	v1 := len(v0)
 	v3 := (v1 == 2)
@@ -129,16 +129,15 @@ func GenMain() int {
 				break
 			}
 			os.Exit(v33)
-			return v33
+		} else {
+			v166 := (os.Stderr)
+			fmt.Fprintln(v166, "include:", v8)
+			os.Exit(1)
 		}
-		v166 := (os.Stderr)
-		fmt.Fprintln(v166, "include:", v8)
-		os.Exit(1)
-		return 1
+	} else {
+		v174 := (os.Stderr)
+		fmt.Fprintln(v174, "usage: include FILE")
+		os.Exit(2)
 	}
-	v174 := (os.Stderr)
-	fmt.Fprintln(v174, "usage: include FILE")
-	os.Exit(2)
-	return 2
 }
 

@@ -19,7 +19,7 @@ var oroGengenMain_slot2_mu sync.Mutex
 var oroGengenMain_slot3_0 int
 var oroGengenMain_slot3_mu sync.Mutex
 
-func GenMain() int {
+func GenMain() {
 	v0 := (os.Args)
 	oroGengenMain_slot1_0 = 0
 	v3 := len(v0)
@@ -28,241 +28,238 @@ func GenMain() int {
 		v7 := (os.Stderr)
 		fmt.Fprintln(v7, "usage: typeck FILE...")
 		os.Exit(2)
-		return 2
-	}
-	var v17 int = 1
-	var v16 bool
-	for ; ; v17 = (v17 + 1) {
-		v18 := len(v0)
-		if (v17 >= v18) {
-			v16 = true
-			break
-		}
-		v26, v27 := os.ReadFile(v0[v17])
-		var v29 []byte
-		var v30 error
-		var v31 bool
-		if (v27 == nil) {
-			v29, v30, v31 = v26, nil, false
-		} else {
-			v29, v30, v31 = nil, v27, true
-		}
-		if v31 {
-			fmt.Println(v30)
-			v16 = false
-			break
-		}
-		v41 := v0[v17]
-		if (len(v29) <= 1073741824) {
-			v46 := (token.NewFileSet())
-			v49 := (v46.AddFile(v41, -1, len(v29)))
-			v50 := func(v51 token.Position, v52 string)  {
-				fmt.Printf("%s: %s\n", (v51.String()), v52)
-				v57 := int(oroGengenMain_slot1_0)
-				v59 := (v57 < 9007199254740992)
-				var v60 int
-				if v59 {
-					v62 := int(oroGengenMain_slot1_0)
-					v64 := (v62 + 1)
-					v60 = v64
-				} else {
-					v66 := int(oroGengenMain_slot1_0)
-					v60 = v66
-				}
-				oroGengenMain_slot1_0 = v60
-				return
-			}
-			v70 := (func(f *token.File, src []byte, err scanner.ErrorHandler, mode int) *scanner.Scanner { s := new(scanner.Scanner); s.Init(f, src, err, scanner.Mode(mode)); return s }(v49, v29, v50, 0))
-			var v72 int = 0
-			for ; ; v72 = (v72 + 1) {
-				if (v72 > ((2 * len(v29)) + 2)) {
-					break
-				}
-				_, v84h, _ := v70.Scan()
-				v84 := int(v84h)
-				v86 := int(int(token.EOF))
-				if (v84 == v86) {
-					break
-				}
-				continue
-			}
-		}
-		continue
-	}
-	v97 := (token.NewFileSet())
-	var v101 bool
-	if (!v16) {
-		v101 = true
 	} else {
-		v103 := int(oroGengenMain_slot1_0)
-		v105 := (v103 > 0)
-		v101 = v105
-	}
-	var v106 int
-	if v101 {
-		v106 = 1
-	} else {
-		v109 := v0[1]
-		v110 := int(int(parser.SkipObjectResolution))
-		v111, v112 := parser.ParseFile(v97, v109, nil, parser.Mode(v110))
-		var v114 int
-		var v115 *ast.File
-		if (v111 == nil) {
-			v114, v115 = 1, nil
-		} else {
-			v114, v115 = 0, v111
-		}
-		var v120 int
-		var v121 *ast.File
-		if (v112 == nil) {
-			v120, v121 = v114, v115
-		} else {
-			fmt.Println(v112)
-			v120, v121 = 1, nil
-		}
-		var v132 int
-		if (v120 == 1) {
-			v132 = 1
-		} else {
-			v136 := len(v0)
-			v138 := (v136 - 2)
-			v140 := (v138 + 1)
-			v141 := make([]*ast.File, v140)
-			var v144 int = 0
-			v145 := v141
-			for ; ; v144 = (v144 + 1) {
-				if (v144 >= v140) {
-					break
-				}
-				v145[v144] = v121
-				continue
+		var v17 int = 1
+		var v16 bool
+		for ; ; v17 = (v17 + 1) {
+			v18 := len(v0)
+			if (v17 >= v18) {
+				v16 = true
+				break
 			}
-			var v157 int = 2
-			v158 := v145
-			var v155 bool
-			for ; ; v157 = (v157 + 1) {
-				v159 := len(v0)
-				if (v157 >= v159) {
-					v155 = true
-					break
-				}
-				v167 := int(int(parser.SkipObjectResolution))
-				v168, v169 := parser.ParseFile(v97, v0[v157], nil, parser.Mode(v167))
-				var v171 int
-				var v172 *ast.File
-				if (v168 == nil) {
-					v171, v172 = 1, nil
-				} else {
-					v171, v172 = 0, v168
-				}
-				var v177 int
-				var v178 *ast.File
-				if (v169 == nil) {
-					v177, v178 = v171, v172
-				} else {
-					fmt.Println(v169)
-					v177, v178 = 1, nil
-				}
-				if (v177 == 1) {
-					v155 = false
-					break
-				}
-				v158[(v157 - 1)] = v178
-				continue
-			}
-			var v197 int
-			if v155 {
-				oroGengenMain_slot2_0 = 0
-				oroGengenMain_slot3_0 = 0
-				v203 := (importer.ForCompiler(v97, "source", nil))
-				v204 := (v203 == nil)
-				var v205 int
-				if v204 {
-					v205 = 2
-				} else {
-					v209 := (new(types.Config))
-					v209.Importer = v203
-					v211 := func(v212 error)  {
-						v213, v214 := error(v212).(types.Error)
-						if v214 {
-							fmt.Printf("%s: %s\n", (((v213.Fset).Position(token.Pos(int(v213.Pos)))).String()), (v213.Msg))
-							if (strings.HasPrefix((v213.Msg), "\t")) {
-							} else {
-								oroGengenMain_slot2_mu.Lock()
-								v229 := int(oroGengenMain_slot2_0)
-								v231 := (v229 < 9007199254740992)
-								var v232 int
-								if v231 {
-									v235 := (v229 + 1)
-									v232 = v235
-								} else {
-									v232 = v229
-								}
-								oroGengenMain_slot2_0 = v232
-								oroGengenMain_slot2_mu.Unlock()
-								if (v213.Soft) {
-									oroGengenMain_slot3_mu.Lock()
-									v241 := int(oroGengenMain_slot3_0)
-									v243 := (v241 < 9007199254740992)
-									var v244 int
-									if v243 {
-										v247 := (v241 + 1)
-										v244 = v247
-									} else {
-										v244 = v241
-									}
-									oroGengenMain_slot3_0 = v244
-									oroGengenMain_slot3_mu.Unlock()
-								}
-							}
-						} else {
-							fmt.Println(v212)
-							oroGengenMain_slot2_mu.Lock()
-							v256 := int(oroGengenMain_slot2_0)
-							v258 := (v256 < 9007199254740992)
-							var v259 int
-							if v258 {
-								v262 := (v256 + 1)
-								v259 = v262
-							} else {
-								v259 = v256
-							}
-							oroGengenMain_slot2_0 = v259
-							oroGengenMain_slot2_mu.Unlock()
-						}
-						return
-					}
-					v209.Error = v211
-					v268 := (&types.Info{Types: map[ast.Expr]types.TypeAndValue{}, Instances: map[*ast.Ident]types.Instance{}, Defs: map[*ast.Ident]types.Object{}, Uses: map[*ast.Ident]types.Object{}, Implicits: map[ast.Node]types.Object{}, Selections: map[*ast.SelectorExpr]*types.Selection{}, Scopes: map[ast.Node]*types.Scope{}, FileVersions: map[*ast.File]string{}})
-					v209.Check("main", v97, v158, v268)
-					oroGengenMain_slot2_mu.Lock()
-					v273 := int(oroGengenMain_slot2_0)
-					oroGengenMain_slot2_mu.Unlock()
-					v276 := (v273 == 0)
-					var v277 int
-					if v276 {
-						v277 = 0
-					} else {
-						oroGengenMain_slot2_mu.Lock()
-						v282 := int(oroGengenMain_slot2_0)
-						oroGengenMain_slot2_mu.Unlock()
-						oroGengenMain_slot3_mu.Lock()
-						v285 := int(oroGengenMain_slot3_0)
-						oroGengenMain_slot3_mu.Unlock()
-						fmt.Printf("%d wrong, %d of them soft\n", v282, v285)
-						v277 = 1
-					}
-					v205 = v277
-				}
-				v197 = v205
+			v26, v27 := os.ReadFile(v0[v17])
+			var v29 []byte
+			var v30 error
+			var v31 bool
+			if (v27 == nil) {
+				v29, v30, v31 = v26, nil, false
 			} else {
-				v197 = 1
+				v29, v30, v31 = nil, v27, true
 			}
-			v132 = v197
+			if v31 {
+				fmt.Println(v30)
+				v16 = false
+				break
+			}
+			v41 := v0[v17]
+			if (len(v29) <= 1073741824) {
+				v46 := (token.NewFileSet())
+				v49 := (v46.AddFile(v41, -1, len(v29)))
+				v50 := func(v51 token.Position, v52 string)  {
+					fmt.Printf("%s: %s\n", (v51.String()), v52)
+					v57 := int(oroGengenMain_slot1_0)
+					v59 := (v57 < 9007199254740992)
+					var v60 int
+					if v59 {
+						v63 := (v57 + 1)
+						v60 = v63
+					} else {
+						v60 = v57
+					}
+					oroGengenMain_slot1_0 = v60
+					return
+				}
+				v68 := (func(f *token.File, src []byte, err scanner.ErrorHandler, mode int) *scanner.Scanner { s := new(scanner.Scanner); s.Init(f, src, err, scanner.Mode(mode)); return s }(v49, v29, v50, 0))
+				var v70 int = 0
+				for ; ; v70 = (v70 + 1) {
+					if (v70 > ((2 * len(v29)) + 2)) {
+						break
+					}
+					_, v82h, _ := v68.Scan()
+					v82 := int(v82h)
+					v84 := int(int(token.EOF))
+					if (v82 == v84) {
+						break
+					}
+					continue
+				}
+			}
+			continue
 		}
-		v106 = v132
+		v95 := (token.NewFileSet())
+		var v99 bool
+		if (!v16) {
+			v99 = true
+		} else {
+			v101 := int(oroGengenMain_slot1_0)
+			v103 := (v101 > 0)
+			v99 = v103
+		}
+		var v104 int
+		if v99 {
+			v104 = 1
+		} else {
+			v107 := v0[1]
+			v108 := int(int(parser.SkipObjectResolution))
+			v109, v110 := parser.ParseFile(v95, v107, nil, parser.Mode(v108))
+			var v112 int
+			var v113 *ast.File
+			if (v109 == nil) {
+				v112, v113 = 1, nil
+			} else {
+				v112, v113 = 0, v109
+			}
+			var v118 int
+			var v119 *ast.File
+			if (v110 == nil) {
+				v118, v119 = v112, v113
+			} else {
+				fmt.Println(v110)
+				v118, v119 = 1, nil
+			}
+			var v130 int
+			if (v118 == 1) {
+				v130 = 1
+			} else {
+				v134 := len(v0)
+				v136 := (v134 - 2)
+				v138 := (v136 + 1)
+				v139 := make([]*ast.File, v138)
+				var v142 int = 0
+				v143 := v139
+				for ; ; v142 = (v142 + 1) {
+					if (v142 >= v138) {
+						break
+					}
+					v143[v142] = v119
+					continue
+				}
+				var v155 int = 2
+				v156 := v143
+				var v153 bool
+				for ; ; v155 = (v155 + 1) {
+					v157 := len(v0)
+					if (v155 >= v157) {
+						v153 = true
+						break
+					}
+					v165 := int(int(parser.SkipObjectResolution))
+					v166, v167 := parser.ParseFile(v95, v0[v155], nil, parser.Mode(v165))
+					var v169 int
+					var v170 *ast.File
+					if (v166 == nil) {
+						v169, v170 = 1, nil
+					} else {
+						v169, v170 = 0, v166
+					}
+					var v175 int
+					var v176 *ast.File
+					if (v167 == nil) {
+						v175, v176 = v169, v170
+					} else {
+						fmt.Println(v167)
+						v175, v176 = 1, nil
+					}
+					if (v175 == 1) {
+						v153 = false
+						break
+					}
+					v156[(v155 - 1)] = v176
+					continue
+				}
+				var v195 int
+				if v153 {
+					oroGengenMain_slot2_0 = 0
+					oroGengenMain_slot3_0 = 0
+					v201 := (importer.ForCompiler(v95, "source", nil))
+					v202 := (v201 == nil)
+					var v203 int
+					if v202 {
+						v203 = 2
+					} else {
+						v207 := (new(types.Config))
+						v207.Importer = v201
+						v209 := func(v210 error)  {
+							v211, v212 := error(v210).(types.Error)
+							if v212 {
+								fmt.Printf("%s: %s\n", (((v211.Fset).Position(token.Pos(int(v211.Pos)))).String()), (v211.Msg))
+								if (strings.HasPrefix((v211.Msg), "\t")) {
+								} else {
+									oroGengenMain_slot2_mu.Lock()
+									v227 := int(oroGengenMain_slot2_0)
+									v229 := (v227 < 9007199254740992)
+									var v230 int
+									if v229 {
+										v233 := (v227 + 1)
+										v230 = v233
+									} else {
+										v230 = v227
+									}
+									oroGengenMain_slot2_0 = v230
+									oroGengenMain_slot2_mu.Unlock()
+									if (v211.Soft) {
+										oroGengenMain_slot3_mu.Lock()
+										v239 := int(oroGengenMain_slot3_0)
+										v241 := (v239 < 9007199254740992)
+										var v242 int
+										if v241 {
+											v245 := (v239 + 1)
+											v242 = v245
+										} else {
+											v242 = v239
+										}
+										oroGengenMain_slot3_0 = v242
+										oroGengenMain_slot3_mu.Unlock()
+									}
+								}
+							} else {
+								fmt.Println(v210)
+								oroGengenMain_slot2_mu.Lock()
+								v254 := int(oroGengenMain_slot2_0)
+								v256 := (v254 < 9007199254740992)
+								var v257 int
+								if v256 {
+									v260 := (v254 + 1)
+									v257 = v260
+								} else {
+									v257 = v254
+								}
+								oroGengenMain_slot2_0 = v257
+								oroGengenMain_slot2_mu.Unlock()
+							}
+							return
+						}
+						v207.Error = v209
+						v266 := (&types.Info{Types: map[ast.Expr]types.TypeAndValue{}, Instances: map[*ast.Ident]types.Instance{}, Defs: map[*ast.Ident]types.Object{}, Uses: map[*ast.Ident]types.Object{}, Implicits: map[ast.Node]types.Object{}, Selections: map[*ast.SelectorExpr]*types.Selection{}, Scopes: map[ast.Node]*types.Scope{}, FileVersions: map[*ast.File]string{}})
+						v207.Check("main", v95, v156, v266)
+						oroGengenMain_slot2_mu.Lock()
+						v271 := int(oroGengenMain_slot2_0)
+						oroGengenMain_slot2_mu.Unlock()
+						v274 := (v271 == 0)
+						var v275 int
+						if v274 {
+							v275 = 0
+						} else {
+							oroGengenMain_slot2_mu.Lock()
+							v280 := int(oroGengenMain_slot2_0)
+							oroGengenMain_slot2_mu.Unlock()
+							oroGengenMain_slot3_mu.Lock()
+							v283 := int(oroGengenMain_slot3_0)
+							oroGengenMain_slot3_mu.Unlock()
+							fmt.Printf("%d wrong, %d of them soft\n", v280, v283)
+							v275 = 1
+						}
+						v203 = v275
+					}
+					v195 = v203
+				} else {
+					v195 = 1
+				}
+				v130 = v195
+			}
+			v104 = v130
+		}
+		os.Exit(v104)
 	}
-	os.Exit(v106)
-	return v106
 }
 

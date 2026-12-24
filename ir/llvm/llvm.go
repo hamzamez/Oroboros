@@ -778,6 +778,9 @@ func (p *printer) send(t *target, args []ir.V) {
 	p.line("br label %%%s", t.label)
 }
 
+// PlantUnreadChoicePrinted prints a choice whose value no code reads (TestWhatIsKnownAfterAnArmIsNoCode).
+var PlantUnreadChoicePrinted bool
+
 func (p *printer) region(r *ir.Region, x exits) {
 	for i := range r.Stmts {
 		p.stmt(&r.Stmts[i], x)
@@ -914,6 +917,9 @@ func (p *printer) stmt(s *ir.Stmt, x exits) {
 	case ir.OSet:
 		p.store(s.Args[0], s.Args[1], s.Args[2])
 	case ir.OIf:
+		if !p.pl.Live(s) && !PlantUnreadChoicePrinted { // what is assumed after a choice is read by no code
+			return
+		}
 		th, el, join := p.fresh("then"), p.fresh("else"), p.fresh("join")
 		p.line("br i1 %s, label %%%s, label %%%s", p.val(s.Args[0]), th, el)
 		y := &target{slots: s.Res, label: join}

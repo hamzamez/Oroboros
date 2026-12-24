@@ -5,6 +5,8 @@ import (
 	"testing"
 
 	"github.com/hamzamez/oroboros/eval"
+	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/ir/llvm"
 	"github.com/hamzamez/oroboros/planted"
 )
 
@@ -54,5 +56,38 @@ func TestWhatIsKnownAfterAnArmThatEnds(t *testing.T) {
 	defer func() { eval.PlantAfterOneOther = false }()
 	if _, err := surfaceGen(t, "go", map[string]string{"p.oro": strings.Replace(proven["a comparison"], "0..9", "10..100", 1)}); err != nil {
 		t.Errorf("planted, the arm that ended says what is known after: %v", err)
+	}
+}
+
+// WHAT IS KNOWN IS NO CODE: an assumption is of the decision, so a program that ends with one prints as it did before it was made, a choice in a tail still a return, and one with code after it computes no truth value for it.
+func TestWhatIsKnownAfterAnArmIsNoCode(t *testing.T) {
+	planted.Beside(t)
+	tail := map[string]string{"p.oro": "fn quarter(n ∈ 0..100) (Int) { if n > 9 { abandon(\"x\") } else { n } }\nexport fn f(n ∈ 0..100) (Int) { quarter(n) }"}
+	then := map[string]string{"p.oro": "export fn f(n ∈ 0..100) (Int) { if n > 9 { abandon(\"x\") } else { () }; n * n }"}
+	text := func(target string, files map[string]string) string {
+		t.Helper()
+		out, err := surfaceGen(t, target, files)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return out
+	}
+	if out := text("go", tail); strings.Contains(out, "var ") || !strings.Contains(out, "return") {
+		t.Errorf("a choice in a tail is a variable's:\n%s", out)
+	}
+	if out := text("windows", then); strings.Contains(out, "alloca i1") {
+		t.Errorf("a truth value nobody reads is computed:\n%s", out)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	defer func() { ir.PlantTailSaidKept, llvm.PlantUnreadChoicePrinted = false, false }()
+	ir.PlantTailSaidKept = true
+	if out := text("go", tail); !strings.Contains(out, "var ") {
+		t.Errorf("planted, what is known kept at the end, and the choice is a return still:\n%s", out)
+	}
+	llvm.PlantUnreadChoicePrinted = true
+	if out := text("windows", then); !strings.Contains(out, "alloca i1") {
+		t.Errorf("planted, the unread choice printed, and no truth value is:\n%s", out)
 	}
 }

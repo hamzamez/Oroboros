@@ -1,5 +1,7 @@
 package ir
 
+import "slices"
+
 // A CHOICE IN A TAIL IS A TAIL (ADR 0202, on the IR): a region whose last statement is an `if` and which yields exactly that
 // `if`'s results, in their order, is that choice: (val x̄ (if c A B)) (yield x̄) = (branch c A B), each arm yielding what the
 // region would have yielded through x̄. The lowerer wrote a choice in a tail so; the evaluator stages a choice as a value, then
@@ -29,6 +31,9 @@ func TailBranches(f *Func) bool {
 			return
 		}
 		n := len(r.Stmts) - 1
+		if m := lastSaid(r); m < n && !PlantTailSaidKept {
+			n = m
+		}
 		s := &r.Stmts[n]
 		if s.Op != OIf || len(s.Sub) != 2 || len(s.Args) != 1 || !sameVs(s.Res, r.Args) {
 			return
@@ -44,6 +49,31 @@ func TailBranches(f *Func) bool {
 	visit(f.Body, true)
 	return changed
 }
+
+// lastSaid is the last statement of r but what is known after a choice one of whose arms never comes back (eval/join.go's afterOne), an assumption and the negation it is of: at the function's end nothing is left to know it.
+func lastSaid(r *Region) int {
+	n := len(r.Stmts) - 1
+	if n < 1 || r.Stmts[n].Op != OAssume || len(r.Stmts[n].Args) != 1 {
+		return n
+	}
+	c := r.Stmts[n].Args[0]
+	n--
+	if s := &r.Stmts[n]; n > 0 && s.Op == OIf && len(s.Res) == 1 && s.Res[0] == c {
+		for _, sub := range s.Sub {
+			if sub.T != TYield || slices.ContainsFunc(sub.Stmts, func(x Stmt) bool { return x.Op != OConst }) {
+				return n + 1
+			}
+		}
+		n--
+	}
+	for n > 0 && r.Stmts[n].Op == OConst && !slices.Contains(r.Args, r.Stmts[n].Res[0]) {
+		n--
+	}
+	return n
+}
+
+// PlantTailSaidKept leaves what is known at a function's end, and the choice before it a value (TestATailChoiceIsABranch).
+var PlantTailSaidKept bool
 
 func sameVs(a, b []V) bool {
 	if len(a) != len(b) || len(a) == 0 {

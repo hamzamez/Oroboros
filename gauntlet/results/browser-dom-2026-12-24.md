@@ -74,6 +74,7 @@ Not reached: what only a person, a file or a device gives.
 
 - A clause `variadic` between `throws` and `ensure` hides a declaration from `answersOf`. `CSSNumericValue.toSum` throws and could not be said to. `ensure … variadic` is read, and `StylePropertyMap.set_Strings` is written so.
 - A static or a constructor of a set below another that has one of the same name is taken for its parent's: `DOMMatrix.new1`, `CSSNumericValue.parse`. Neither is compared, and a row about it is refused as *"said of no declaration"*. Both are declared as throwing.
+- **On a busy machine `inChrome` fails now and then**: *"WaitDelay expired before I/O complete"*. Chrome has ended and a child of its still holds the pipe after five seconds. `todo`'s test failed so twice and `words`'s once, in three runs of all nine together with a full check beside them; the same two alone passed after it, twice.
 
 ## Missing from the draft
 

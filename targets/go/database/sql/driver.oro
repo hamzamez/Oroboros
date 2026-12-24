@@ -89,7 +89,7 @@ module go/database/sql/driver {
         pub fn Exec(self ∈ `go/database/sql/driver`.Stmt, args ∈ Array(`go/database/sql/driver`.Value)) (result.Result(`go/database/sql/driver`.Result, error)) { host expr "${self}.Exec(${args})" }
         pub fn Query(self ∈ `go/database/sql/driver`.Stmt, args ∈ Array(`go/database/sql/driver`.Value)) (result.Result(`go/database/sql/driver`.Rows, error)) { host expr "${self}.Query(${args})" }
         // How many values it takes, −1 where the driver does not know
-        pub fn NumInput(self ∈ `go/database/sql/driver`.Stmt) (Int) { host expr "${self}.NumInput()" }
+        pub fn NumInput(self ∈ `go/database/sql/driver`.Stmt) (Word) { host expr "${self}.NumInput()" }
         pub fn Close(self ∈ `go/database/sql/driver`.Stmt) (result.Result((), error)) { host expr "${self}.Close()" }
     }
     module Tx {

@@ -13,6 +13,7 @@ module go/net/http/cgi {
     // the environment as it is, and standard input behind the body; the body 'none where CONTENT_LENGTH is 0 or not set
     pub fn Request() (result.Result(`go/net/http`.Request, error)) { host expr "cgi.Request()" import "net/http/cgi" }
     pub set Env = host "map[string]string"
+    repr Env niche host expr "%s == nil"
     // Request of an environment given, which has no body
     pub fn RequestFromMap(params ∈ Env) (result.Result(`go/net/http`.Request, error)) { host expr "cgi.RequestFromMap(${params})" import "net/http/cgi" }
     module Env {

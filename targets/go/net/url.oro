@@ -37,6 +37,7 @@ module go/net/url {
     pub set URL = host "*url.URL"
     pub set Values = host "url.Values"
     pub set Userinfo = host "*url.Userinfo"
+    repr Values niche host expr "%s == nil" // a request's before it is parsed, go/net/http
     repr Userinfo niche host expr "%s == nil"
     repr URL niche host expr "%s == nil" // a request to no proxy, go/net/http
     pub set Error = host "*url.Error"
@@ -139,8 +140,8 @@ module go/net/url {
         pub fn Unwrap(self ∈ `go/net/url`.Error) (error) pure { host expr "${self}.Unwrap()" }
         pub fn Timeout(self ∈ `go/net/url`.Error) (Bool) pure { host expr "${self}.Timeout()" }
         pub fn Temporary(self ∈ `go/net/url`.Error) (Bool) pure { host expr "${self}.Temporary()" }
-        pub fn new(err ∈ error, op ∈ bytestring, uRL ∈ bytestring) (`go/net/url`.Error) pure {
-            host expr "(&url.Error{Err: ${err}, Op: ${op}, URL: ${uRL}})" import "net/url"
+        pub fn new(err ∈ error, op ∈ bytestring, url ∈ bytestring) (`go/net/url`.Error) pure {
+            host expr "(&url.Error{Err: ${err}, Op: ${op}, URL: ${url}})" import "net/url"
         }
         pub fn Op(self ∈ `go/net/url`.Error) (bytestring) pure { host expr "${self}.Op" }
         pub fn URL(self ∈ `go/net/url`.Error) (bytestring) pure { host expr "${self}.URL" }

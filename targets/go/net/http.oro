@@ -47,8 +47,8 @@
 // connection. Their fields are written before they are used, which Go leaves to the program: each SetF asks for the object alone, so a program that
 // writes one after a handler has it is refused.
 //
-// A MAP THAT MAY BE NIL. Trailer, Form and PostForm are Go's nil map until they are set or parsed: a read of it is a read of the empty one, and a
-// write to it ends the program. No declaration states which it is.
+// A MAP THAT MAY BE NIL. Trailer, Form and PostForm are Go's nil map until they are set or parsed, and a write to it would end the program: each is an
+// Option, 'none there.
 module go/net/http {
     use result
     pub set Client = host "*http.Client"
@@ -83,6 +83,7 @@ module go/net/http {
     // a request no redirection made has no Response, a recorder's response no Request, and a request may have no Body
     repr Response niche host expr "%s == nil"
     repr Request niche host expr "%s == nil"
+    repr Header niche host expr "%s == nil"
 
     // what every goroutine may hold, by the documents (gauntlet/stdlib/shared-go.txt)
     axiom Client ⊆ Shared
@@ -269,10 +270,10 @@ module go/net/http {
     pub fn NewCrossOriginProtection() (CrossOriginProtection) { host expr "http.NewCrossOriginProtection()" import "net/http" }
     pub fn NewServeMux() (ServeMux) { host expr "http.NewServeMux()" import "net/http" }
     pub fn DefaultServeMux() (ServeMux) pure { host expr "http.DefaultServeMux" import "net/http" }
-    // on DefaultServeMux; a pattern it has, or cannot parse, is a panic (the header)
     // A HANDLER OF THE PROGRAM'S OWN: f is kept, and applied to each request on a goroutine of its own, two at once and beside main. So it
     // captures only what is `Shared`, and a `var` it touches is a step's (ADR 0267).
     pub set HandlerFunc = fn(w ∈ ResponseWriter, r ∈ Request) ()
+    // on DefaultServeMux, as Handle; a pattern it has, or cannot parse, is a panic (the header)
     pub fn HandleFunc(pattern ∈ bytestring, handler ∈ HandlerFunc) () { host stmt "http.HandleFunc(${pattern}, ${handler})" import "net/http" }
     pub fn Handle(pattern ∈ bytestring, handler ∈ Handler) () { host stmt "http.Handle(${pattern}, ${handler})" import "net/http" }
     // the program's function as a Handler, Go's conversion http.HandlerFunc(f), whose ServeHTTP is f
@@ -300,7 +301,7 @@ module go/net/http {
     pub fn NewResponseController(rw ∈ ResponseWriter) (ResponseController) { host expr "http.NewResponseController(${rw})" import "net/http" }
 
     // ------------------------------------------------------- servers
-    // "ListenAndServe always returns a non-nil error"
+    // "ListenAndServe always returns a non-nil error". Go's nil handler is DefaultServeMux, given by its name
     pub fn ListenAndServe(addr ∈ bytestring, handler ∈ Handler) (error) { host expr "http.ListenAndServe(${addr}, ${handler})" import "net/http" }
     pub fn ListenAndServeTLS(addr ∈ bytestring, certFile ∈ bytestring, keyFile ∈ bytestring, handler ∈ Handler) (error) {
         host expr "http.ListenAndServeTLS(${addr}, ${certFile}, ${keyFile}, ${handler})" import "net/http"
@@ -501,10 +502,11 @@ module go/net/http {
         pub fn TransferEncoding(self ∈ Request) (Array(bytestring)) { host expr "${self}.TransferEncoding" }
         pub fn Close(self ∈ Request) (Bool) pure { host expr "${self}.Close" }
         pub fn Host(self ∈ Request) (bytestring) pure { host expr "${self}.Host" }
-        // what ParseForm made of the query and the body
-        pub fn Form(self ∈ Request) (`go/net/url`.Values) pure { host expr "${self}.Form" }
-        pub fn PostForm(self ∈ Request) (`go/net/url`.Values) pure { host expr "${self}.PostForm" }
-        pub fn Trailer(self ∈ Request) (`go/net/http`.Header) { host expr "${self}.Trailer" }
+        // what ParseForm made of the query and the body, and of the body alone; 'none before it
+        pub fn Form(self ∈ Request) (Option(`go/net/url`.Values)) pure { host expr "${self}.Form" }
+        pub fn PostForm(self ∈ Request) (Option(`go/net/url`.Values)) pure { host expr "${self}.PostForm" }
+        // 'none where the request announced none
+        pub fn Trailer(self ∈ Request) (Option(`go/net/http`.Header)) { host expr "${self}.Trailer" }
         pub fn RemoteAddr(self ∈ Request) (bytestring) pure { host expr "${self}.RemoteAddr" }
         pub fn RequestURI(self ∈ Request) (bytestring) pure { host expr "${self}.RequestURI" }
         // the redirection that made it, 'none for a request no client made of one
@@ -575,8 +577,8 @@ module go/net/http {
         pub fn TransferEncoding(self ∈ Response) (Array(bytestring)) { host expr "${self}.TransferEncoding" }
         pub fn Close(self ∈ Response) (Bool) pure { host expr "${self}.Close" }
         pub fn Uncompressed(self ∈ Response) (Bool) pure { host expr "${self}.Uncompressed" }
-        // its values are there once the body has been read to its end
-        pub fn Trailer(self ∈ Response) (`go/net/http`.Header) { host expr "${self}.Trailer" }
+        // its values are there once the body has been read to its end; 'none where the response has none
+        pub fn Trailer(self ∈ Response) (Option(`go/net/http`.Header)) { host expr "${self}.Trailer" }
         // the request it answers, the last of a client's redirections; a recorder's response has none
         pub fn Request(self ∈ Response) (Option(`go/net/http`.Request)) pure { host expr "${self}.Request" }
         pub fn Cookies(self ∈ Response) (r ∈ Array(`go/net/http`.Cookie)) ensure r ↦ _ { host expr "${self}.Cookies()" }
@@ -601,7 +603,7 @@ module go/net/http {
     }
     // the connection taken from the server, which does nothing more with it
     module Hijacker {
-        pub fn Hijack(self ∈ Hijacker) (`go/net`.Conn × `go/bufio`.ReadWriter × result.Result((), error)) { host expr "${self}.Hijack()" }
+        pub fn Hijack(self ∈ Hijacker) (result.Result(`go/net`.Conn × `go/bufio`.ReadWriter, error)) { host expr "${self}.Hijack()" }
         use result
     }
     module Pusher {
@@ -615,7 +617,7 @@ module go/net/http {
         use result
         pub fn Flush(self ∈ ResponseController) (result.Result((), error)) { host expr "${self}.Flush()" }
         pub fn EnableFullDuplex(self ∈ ResponseController) (result.Result((), error)) { host expr "${self}.EnableFullDuplex()" }
-        pub fn Hijack(self ∈ ResponseController) (`go/net`.Conn × `go/bufio`.ReadWriter × result.Result((), error)) { host expr "${self}.Hijack()" }
+        pub fn Hijack(self ∈ ResponseController) (result.Result(`go/net`.Conn × `go/bufio`.ReadWriter, error)) { host expr "${self}.Hijack()" }
         pub fn SetReadDeadline(self ∈ ResponseController, deadline ∈ `go/time`.Time) (result.Result((), error)) { host expr "${self}.SetReadDeadline(${deadline})" }
         pub fn SetWriteDeadline(self ∈ ResponseController, deadline ∈ `go/time`.Time) (result.Result((), error)) { host expr "${self}.SetWriteDeadline(${deadline})" }
     }
@@ -684,8 +686,8 @@ module go/net/http {
     module File {
         use result
         pub fn Stat(self ∈ File) (result.Result(`go/io/fs`.FileInfo, error)) { host expr "${self}.Stat()" }
-        // count entries at most, all that are left where count <= 0
-        pub fn Readdir(self ∈ File, count ∈ Word) (result.Result(Array(`go/io/fs`.FileInfo), error)) { host expr "${self}.Readdir(${count})" }
+        // count entries at most, all that are left where count <= 0: a partial success, those read before an error coming with it
+        pub fn Readdir(self ∈ File, count ∈ Word) (t ∈ Array(`go/io/fs`.FileInfo), e ∈ result.Result((), error)) ensure t ↦ _ { host expr "${self}.Readdir(${count})" }
     }
 
     module ConnState {

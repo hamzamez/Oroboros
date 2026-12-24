@@ -23,6 +23,7 @@ module go/runtime/pprof {
 
     pub fn Lookup(name ∈ bytestring) (Option(Profile)) { host expr "pprof.Lookup(${name})" import "runtime/pprof" }
     pub fn Profiles() (Array(Profile)) { host expr "pprof.Profiles()" import "runtime/pprof" }
+    // panics where the name is there, or is ""
     pub fn NewProfile(name ∈ bytestring) (Profile) { host expr "pprof.NewProfile(${name})" import "runtime/pprof" }
 
     // name, value, name, value …
@@ -42,10 +43,10 @@ module go/runtime/pprof {
     module Profile {
         use result
         pub fn Name(self ∈ Profile) (bytestring) pure { host expr "${self}.Name()" }
-        pub fn Count(self ∈ Profile) (Int) { host expr "${self}.Count()" }
-        pub fn WriteTo(self ∈ Profile, w ∈ `go/io`.Writer, debug ∈ Int) (result.Result((), error)) { host expr "${self}.WriteTo(${w}, ${debug})" }
-        // The stack that adds x, kept until x is removed; only a program's own profile
-        pub fn Add(self ∈ Profile, x ∈ go.Value, skip ∈ Int) (Profile) { host stmt "${self}.Add(${x}, ${skip})" }
+        pub fn Count(self ∈ Profile) (Word) { host expr "${self}.Count()" }
+        pub fn WriteTo(self ∈ Profile, w ∈ `go/io`.Writer, debug ∈ Word) (result.Result((), error)) { host expr "${self}.WriteTo(${w}, ${debug})" }
+        // The stack that adds x, kept until x is removed; only a program's own profile. Panics where x is there, and of one of Go's six
+        pub fn Add(self ∈ Profile, x ∈ go.Value, skip ∈ Word) (Profile) { host stmt "${self}.Add(${x}, ${skip})" }
         pub fn Remove(self ∈ Profile, x ∈ go.Value) (Profile) { host stmt "${self}.Remove(${x})" }
     }
 }

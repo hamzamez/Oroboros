@@ -169,8 +169,9 @@ module go/sync/atomic {
         pub fn Swap(T ⊆ Any) { fn(self ∈ `go/sync/atomic`.Pointer(T), new ∈ go.Ref(T)) (go.Ref(T)) { host expr "${self}.Swap(${new})" } }
         pub fn CompareAndSwap(T ⊆ Any) { fn(self ∈ `go/sync/atomic`.Pointer(T), old ∈ go.Ref(T), new ∈ go.Ref(T)) (Bool) { host expr "${self}.CompareAndSwap(${old}, ${new})" } }
     }
-    // A cell of any one type: the first Store fixes it, and a value of another type after it, or a nil, panics. Load of one that holds
-    // nothing is nil, 'none to every go.as.
+    // A cell of any one type: the first Store fixes it, and Store, Swap and CompareAndSwap panic of a value of another type after it, and of a nil;
+    // CompareAndSwap too of an `old` of another type than `new`, or of one Go's == does not compare, a slice's or a map's. Load of one that
+    // holds nothing is nil, 'none to every go.as.
     module Value {
         pub fn Load(self ∈ `go/sync/atomic`.Value) (go.Value) { host expr "${self}.Load()" }
         pub fn Store(self ∈ `go/sync/atomic`.Value, v ∈ go.Value) (`go/sync/atomic`.Value) { host stmt "${self}.Store(${v})" }

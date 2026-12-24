@@ -40,7 +40,8 @@ module go/testing {
     pub fn Verbose() (Bool) { host expr "testing.Verbose()" import "testing" }
     pub fn CoverMode() (bytestring) pure { host expr "testing.CoverMode()" import "testing" }
     pub fn Coverage() (float64) { host expr "testing.Coverage()" import "testing" }
-    // "b.N is adjusted until the benchmark function lasts long enough to be timed reliably": one application after another
+    // "b.N is adjusted until the benchmark function lasts long enough to be timed reliably": one application after another, each on a
+    // goroutine of its own while the caller waits
     pub fn Benchmark(f ∈ fn(b ∈ B) () ordered) (BenchmarkResult) ensure f' ↦ _ { host expr "testing.Benchmark(${f})" import "testing" }
     // "the function will first be run once as a warm-up"
     pub fn AllocsPerRun(runs ∈ 1..2^31-1, f ∈ fn() () ordered) (float64) ensure f' ↦ _ { host expr "testing.AllocsPerRun(${runs}, ${f})" import "testing" }
@@ -110,7 +111,6 @@ module go/testing {
         pub fn Context(self ∈ TB) (`go/context`.Context) { host expr "${self}.Context()" }
         // what is written to it is the log's, a line at a time
         pub fn Output(self ∈ TB) (`go/io`.Writer) { host expr "${self}.Output()" }
-        // f when the test and all its subtests are done, the last given first
     }
     module T {
         // as TB's, each its own type

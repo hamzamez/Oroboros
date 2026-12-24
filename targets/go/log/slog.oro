@@ -76,29 +76,29 @@ module go/log/slog {
     pub fn SourceKey() (String) pure { host expr "slog.SourceKey" import "log/slog" }
 
     // ------------------------------------------------------------- the attributes
-    pub fn Bool(key ∈ bytestring, value ∈ Bool) (`go/log/slog`.Attr) pure { host expr "slog.Bool(${key}, ${value})" import "log/slog" }
-    pub fn Duration(key ∈ bytestring, value ∈ -2^63..2^63-1) (`go/log/slog`.Attr) pure { host expr "slog.Duration(${key}, time.Duration(${value}))" import "log/slog" "time" }
-    pub fn Float64(key ∈ bytestring, value ∈ float64) (`go/log/slog`.Attr) pure { host expr "slog.Float64(${key}, ${value})" import "log/slog" }
-    pub fn Int(key ∈ bytestring, value ∈ Word) (`go/log/slog`.Attr) pure { host expr "slog.Int(${key}, ${value})" import "log/slog" }
-    pub fn Int64(key ∈ bytestring, value ∈ -2^63..2^63-1) (`go/log/slog`.Attr) pure { host expr "slog.Int64(${key}, int64(${value}))" import "log/slog" }
-    pub fn String(key ∈ bytestring, value ∈ bytestring) (`go/log/slog`.Attr) pure { host expr "slog.String(${key}, ${value})" import "log/slog" }
-    pub fn Time(key ∈ bytestring, value ∈ `go/time`.Time) (`go/log/slog`.Attr) pure { host expr "slog.Time(${key}, ${value})" import "log/slog" }
-    pub fn Uint64(key ∈ bytestring, value ∈ 0..2^64-1) (`go/log/slog`.Attr) pure { host expr "slog.Uint64(${key}, uint64(${value}))" import "log/slog" }
+    pub fn Bool(key ∈ bytestring, value ∈ Bool) (a ∈ `go/log/slog`.Attr) pure ensure `go/log/slog/Value`.Kind(`go/log/slog/Attr`.Value(a)) == 1 { host expr "slog.Bool(${key}, ${value})" import "log/slog" }
+    pub fn Duration(key ∈ bytestring, value ∈ -2^63..2^63-1) (a ∈ `go/log/slog`.Attr) pure ensure `go/log/slog/Value`.Kind(`go/log/slog/Attr`.Value(a)) == 2 { host expr "slog.Duration(${key}, time.Duration(${value}))" import "log/slog" "time" }
+    pub fn Float64(key ∈ bytestring, value ∈ float64) (a ∈ `go/log/slog`.Attr) pure ensure `go/log/slog/Value`.Kind(`go/log/slog/Attr`.Value(a)) == 3 { host expr "slog.Float64(${key}, ${value})" import "log/slog" }
+    pub fn Int(key ∈ bytestring, value ∈ Word) (a ∈ `go/log/slog`.Attr) pure ensure `go/log/slog/Value`.Kind(`go/log/slog/Attr`.Value(a)) == 4 { host expr "slog.Int(${key}, ${value})" import "log/slog" }
+    pub fn Int64(key ∈ bytestring, value ∈ -2^63..2^63-1) (a ∈ `go/log/slog`.Attr) pure ensure `go/log/slog/Value`.Kind(`go/log/slog/Attr`.Value(a)) == 4 { host expr "slog.Int64(${key}, int64(${value}))" import "log/slog" }
+    pub fn String(key ∈ bytestring, value ∈ bytestring) (a ∈ `go/log/slog`.Attr) pure ensure `go/log/slog/Value`.Kind(`go/log/slog/Attr`.Value(a)) == 5 { host expr "slog.String(${key}, ${value})" import "log/slog" }
+    pub fn Time(key ∈ bytestring, value ∈ `go/time`.Time) (a ∈ `go/log/slog`.Attr) pure ensure `go/log/slog/Value`.Kind(`go/log/slog/Attr`.Value(a)) == 6 { host expr "slog.Time(${key}, ${value})" import "log/slog" }
+    pub fn Uint64(key ∈ bytestring, value ∈ 0..2^64-1) (a ∈ `go/log/slog`.Attr) pure ensure `go/log/slog/Value`.Kind(`go/log/slog/Attr`.Value(a)) == 7 { host expr "slog.Uint64(${key}, uint64(${value}))" import "log/slog" }
     pub fn Any(key ∈ bytestring, value ∈ go.Value) (`go/log/slog`.Attr) pure { host expr "slog.Any(${key}, ${value})" import "log/slog" }
     // a group's attributes, given as a logger's arguments are, and given as Attrs
-    pub fn Group(key ∈ bytestring, args ∈ Array(go.Value)) (`go/log/slog`.Attr) pure variadic { host expr "slog.Group(${key}, ${args}...)" import "log/slog" }
-    pub fn GroupAttrs(key ∈ bytestring, attrs ∈ Array(`go/log/slog`.Attr)) (`go/log/slog`.Attr) pure variadic { host expr "slog.GroupAttrs(${key}, ${attrs}...)" import "log/slog" }
+    pub fn Group(key ∈ bytestring, args ∈ Array(go.Value)) (a ∈ `go/log/slog`.Attr) pure variadic ensure `go/log/slog/Value`.Kind(`go/log/slog/Attr`.Value(a)) == 8 { host expr "slog.Group(${key}, ${args}...)" import "log/slog" }
+    pub fn GroupAttrs(key ∈ bytestring, attrs ∈ Array(`go/log/slog`.Attr)) (a ∈ `go/log/slog`.Attr) pure variadic ensure `go/log/slog/Value`.Kind(`go/log/slog/Attr`.Value(a)) == 8 { host expr "slog.GroupAttrs(${key}, ${attrs}...)" import "log/slog" }
 
-    pub fn BoolValue(value ∈ Bool) (`go/log/slog`.Value) pure { host expr "slog.BoolValue(${value})" import "log/slog" }
-    pub fn DurationValue(value ∈ -2^63..2^63-1) (`go/log/slog`.Value) pure { host expr "slog.DurationValue(time.Duration(${value}))" import "log/slog" "time" }
-    pub fn Float64Value(value ∈ float64) (`go/log/slog`.Value) pure { host expr "slog.Float64Value(${value})" import "log/slog" }
-    pub fn IntValue(value ∈ Word) (`go/log/slog`.Value) pure { host expr "slog.IntValue(${value})" import "log/slog" }
-    pub fn Int64Value(value ∈ -2^63..2^63-1) (`go/log/slog`.Value) pure { host expr "slog.Int64Value(int64(${value}))" import "log/slog" }
-    pub fn StringValue(value ∈ bytestring) (`go/log/slog`.Value) pure { host expr "slog.StringValue(${value})" import "log/slog" }
-    pub fn TimeValue(value ∈ `go/time`.Time) (`go/log/slog`.Value) pure { host expr "slog.TimeValue(${value})" import "log/slog" }
-    pub fn Uint64Value(value ∈ 0..2^64-1) (`go/log/slog`.Value) pure { host expr "slog.Uint64Value(uint64(${value}))" import "log/slog" }
+    pub fn BoolValue(value ∈ Bool) (v ∈ `go/log/slog`.Value) pure ensure `go/log/slog/Value`.Kind(v) == 1 { host expr "slog.BoolValue(${value})" import "log/slog" }
+    pub fn DurationValue(value ∈ -2^63..2^63-1) (v ∈ `go/log/slog`.Value) pure ensure `go/log/slog/Value`.Kind(v) == 2 { host expr "slog.DurationValue(time.Duration(${value}))" import "log/slog" "time" }
+    pub fn Float64Value(value ∈ float64) (v ∈ `go/log/slog`.Value) pure ensure `go/log/slog/Value`.Kind(v) == 3 { host expr "slog.Float64Value(${value})" import "log/slog" }
+    pub fn IntValue(value ∈ Word) (v ∈ `go/log/slog`.Value) pure ensure `go/log/slog/Value`.Kind(v) == 4 { host expr "slog.IntValue(${value})" import "log/slog" }
+    pub fn Int64Value(value ∈ -2^63..2^63-1) (v ∈ `go/log/slog`.Value) pure ensure `go/log/slog/Value`.Kind(v) == 4 { host expr "slog.Int64Value(int64(${value}))" import "log/slog" }
+    pub fn StringValue(value ∈ bytestring) (v ∈ `go/log/slog`.Value) pure ensure `go/log/slog/Value`.Kind(v) == 5 { host expr "slog.StringValue(${value})" import "log/slog" }
+    pub fn TimeValue(value ∈ `go/time`.Time) (v ∈ `go/log/slog`.Value) pure ensure `go/log/slog/Value`.Kind(v) == 6 { host expr "slog.TimeValue(${value})" import "log/slog" }
+    pub fn Uint64Value(value ∈ 0..2^64-1) (v ∈ `go/log/slog`.Value) pure ensure `go/log/slog/Value`.Kind(v) == 7 { host expr "slog.Uint64Value(uint64(${value}))" import "log/slog" }
     pub fn AnyValue(v ∈ go.Value) (`go/log/slog`.Value) pure { host expr "slog.AnyValue(${v})" import "log/slog" }
-    pub fn GroupValue(as ∈ Array(`go/log/slog`.Attr)) (`go/log/slog`.Value) pure variadic { host expr "slog.GroupValue(${as}...)" import "log/slog" }
+    pub fn GroupValue(as ∈ Array(`go/log/slog`.Attr)) (v ∈ `go/log/slog`.Value) pure variadic ensure `go/log/slog/Value`.Kind(v) == 8 { host expr "slog.GroupValue(${as}...)" import "log/slog" }
 
     // --------------------------------------------------------------- the handlers
     // options 'none are the default ones: no source, records at Info and above
@@ -261,7 +261,8 @@ module go/log/slog {
         pub fn new(key ∈ bytestring, value ∈ `go/log/slog`.Value) (`go/log/slog`.Attr) pure { host expr "(slog.Attr{Key: ${key}, Value: ${value}})" import "log/slog" }
         pub fn Key(self ∈ `go/log/slog`.Attr) (bytestring) pure { host expr "${self}.Key" import "log/slog" }
         pub fn Value(self ∈ `go/log/slog`.Attr) (`go/log/slog`.Value) pure { host expr "${self}.Value" import "log/slog" }
-        pub fn Equal(self ∈ `go/log/slog`.Attr, b ∈ `go/log/slog`.Attr) (Bool) pure { host expr "${self}.Equal(${b})" import "log/slog" }
+        pub fn Equal(self ∈ `go/log/slog`.Attr, b ∈ `go/log/slog`.Attr) (Bool) pure
+                where `go/log/slog/Value`.Kind(`go/log/slog/Attr`.Value(self)) != `go/log/slog/Value`.Kind(`go/log/slog/Attr`.Value(b)) || `go/log/slog/Value`.Kind(`go/log/slog/Attr`.Value(self)) != 0 && `go/log/slog/Value`.Kind(`go/log/slog/Attr`.Value(self)) != 9 { host expr "${self}.Equal(${b})" import "log/slog" }
         // the empty one, which ReplaceAttr answers for "write none"
         pub fn none() (`go/log/slog`.Attr) pure { host expr "(slog.Attr{})" import "log/slog" }
         pub fn String(self ∈ `go/log/slog`.Attr) (bytestring) pure { host expr "${self}.String()" import "log/slog" }
@@ -280,7 +281,9 @@ module go/log/slog {
         // of every kind: its value in a box, and as fmt.Sprint writes it
         pub fn Any(self ∈ `go/log/slog`.Value) (go.Value) pure { host expr "${self}.Any()" import "log/slog" }
         pub fn String(self ∈ `go/log/slog`.Value) (bytestring) pure { host expr "${self}.String()" import "log/slog" }
-        pub fn Equal(self ∈ `go/log/slog`.Value, w ∈ `go/log/slog`.Value) (Bool) pure { host expr "${self}.Equal(${w})" import "log/slog" }
+        // Of two of Go's `any`, KindAny's or KindLogValuer's, Go asks its ==, which panics where what they hold is not comparable, a slice or a map: they are
+        // asked by what Any gives. Of two groups each attribute is compared so, and one that holds such an `any` panics still
+        pub fn Equal(self ∈ `go/log/slog`.Value, w ∈ `go/log/slog`.Value) (Bool) pure where `go/log/slog/Value`.Kind(self) != `go/log/slog/Value`.Kind(w) || `go/log/slog/Value`.Kind(self) != 0 && `go/log/slog/Value`.Kind(self) != 9 { host expr "${self}.Equal(${w})" import "log/slog" }
         pub fn Resolve(self ∈ `go/log/slog`.Value) (`go/log/slog`.Value) { host expr "${self}.Resolve()" import "log/slog" }
     }
 

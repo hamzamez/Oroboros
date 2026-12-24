@@ -93,7 +93,7 @@ module go/database/sql {
     pub LevelSnapshot ∈ set { 5 } = host "int(sql.LevelSnapshot)" import "database/sql"
     pub LevelSerializable ∈ set { 6 } = host "int(sql.LevelSerializable)" import "database/sql"
     pub LevelLinearizable ∈ set { 7 } = host "int(sql.LevelLinearizable)" import "database/sql"
-    pub fn IsolationLevelOf(n ∈ Int) (IsolationLevel) pure { host expr "sql.IsolationLevel(${n})" import "database/sql" }
+    pub fn IsolationLevelOf(n ∈ Word) (IsolationLevel) pure { host expr "sql.IsolationLevel(${n})" import "database/sql" }
 
     module DB {
         use result
@@ -130,8 +130,8 @@ module go/database/sql {
         pub fn Stats(self ∈ `go/database/sql`.DB) (DBStats) { host expr "${self}.Stats()" }
         pub fn Close(self ∈ `go/database/sql`.DB) (result.Result((), error)) { host expr "${self}.Close()" }
         // at most n; 0 is no limit for Open, and none kept for Idle, whose negative is none too
-        pub fn SetMaxOpenConns(self ∈ `go/database/sql`.DB, n ∈ Int) (DB) { host stmt "${self}.SetMaxOpenConns(${n})" }
-        pub fn SetMaxIdleConns(self ∈ `go/database/sql`.DB, n ∈ Int) (DB) { host stmt "${self}.SetMaxIdleConns(${n})" }
+        pub fn SetMaxOpenConns(self ∈ `go/database/sql`.DB, n ∈ Word) (DB) { host stmt "${self}.SetMaxOpenConns(${n})" }
+        pub fn SetMaxIdleConns(self ∈ `go/database/sql`.DB, n ∈ Word) (DB) { host stmt "${self}.SetMaxIdleConns(${n})" }
         // nanoseconds (go/time); 0 or less is no limit
         pub fn SetConnMaxLifetime(self ∈ `go/database/sql`.DB, d ∈ -2^63..2^63-1) (DB) { host stmt "${self}.SetConnMaxLifetime(time.Duration(${d}))" import "database/sql" "time" }
         pub fn SetConnMaxIdleTime(self ∈ `go/database/sql`.DB, d ∈ -2^63..2^63-1) (DB) { host stmt "${self}.SetConnMaxIdleTime(time.Duration(${d}))" import "database/sql" "time" }
@@ -260,10 +260,10 @@ module go/database/sql {
     }
     // The pool, as it was when it was asked.
     module DBStats {
-        pub fn MaxOpenConnections(self ∈ DBStats) (Int) pure { host expr "${self}.MaxOpenConnections" }
-        pub fn OpenConnections(self ∈ DBStats) (Int) pure { host expr "${self}.OpenConnections" }
-        pub fn InUse(self ∈ DBStats) (Int) pure { host expr "${self}.InUse" }
-        pub fn Idle(self ∈ DBStats) (Int) pure { host expr "${self}.Idle" }
+        pub fn MaxOpenConnections(self ∈ DBStats) (Word) pure { host expr "${self}.MaxOpenConnections" }
+        pub fn OpenConnections(self ∈ DBStats) (Word) pure { host expr "${self}.OpenConnections" }
+        pub fn InUse(self ∈ DBStats) (Word) pure { host expr "${self}.InUse" }
+        pub fn Idle(self ∈ DBStats) (Word) pure { host expr "${self}.Idle" }
         pub fn WaitCount(self ∈ DBStats) (-2^63..2^63-1) pure { host expr "${self}.WaitCount" }
         pub fn MaxIdleClosed(self ∈ DBStats) (-2^63..2^63-1) pure { host expr "${self}.MaxIdleClosed" }
         pub fn MaxIdleTimeClosed(self ∈ DBStats) (-2^63..2^63-1) pure { host expr "${self}.MaxIdleTimeClosed" }

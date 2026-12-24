@@ -39,11 +39,11 @@ module go/runtime/debug {
     pub fn WriteHeapDump(fd ∈ 0..2^64-1) (0..2^64-1) { host stmt "debug.WriteHeapDump(uintptr(${fd}))" import "runtime/debug" }
 
     // THE LIMITS, each answering what it was.
-    pub fn SetGCPercent(percent ∈ Int) (Int) { host expr "debug.SetGCPercent(${percent})" import "runtime/debug" }
+    pub fn SetGCPercent(percent ∈ Word) (Word) { host expr "debug.SetGCPercent(${percent})" import "runtime/debug" }
     pub fn SetMemoryLimit(limit ∈ -2^63..2^63-1) (-2^63..2^63-1) { host expr "debug.SetMemoryLimit(int64(${limit}))" import "runtime/debug" }
     // A stack past it, and a thread past it, end the program
-    pub fn SetMaxStack(bytes ∈ Int) (Int) { host expr "debug.SetMaxStack(${bytes})" import "runtime/debug" }
-    pub fn SetMaxThreads(threads ∈ Int) (Int) { host expr "debug.SetMaxThreads(${threads})" import "runtime/debug" }
+    pub fn SetMaxStack(bytes ∈ Word) (Word) { host expr "debug.SetMaxStack(${bytes})" import "runtime/debug" }
+    pub fn SetMaxThreads(threads ∈ Word) (Word) { host expr "debug.SetMaxThreads(${threads})" import "runtime/debug" }
     pub fn SetPanicOnFault(enabled ∈ Bool) (Bool) { host expr "debug.SetPanicOnFault(${enabled})" import "runtime/debug" }
     // "none", "single", "all", "system", "crash" or a number, GOTRACEBACK's; one that says less than it is ignored
     pub fn SetTraceback(level ∈ bytestring) (bytestring) { host stmt "debug.SetTraceback(${level})" import "runtime/debug" }

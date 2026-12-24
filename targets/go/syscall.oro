@@ -170,13 +170,14 @@ module go/syscall {
     pub `O_RDONLY` ∈ set { 0 } = host "int(syscall.O_RDONLY)" import "syscall"
     pub `O_RDWR` ∈ set { 2 } = host "int(syscall.O_RDWR)" import "syscall"
     pub `O_WRONLY` ∈ set { 1 } = host "int(syscall.O_WRONLY)" import "syscall"
-    pub `SHUT_RD` ∈ set { 0 } = host "int(syscall.SHUT_RD)" import "syscall"
-    pub `SHUT_RDWR` ∈ set { 2 } = host "int(syscall.SHUT_RDWR)" import "syscall"
-    pub `SHUT_WR` ∈ set { 1 } = host "int(syscall.SHUT_WR)" import "syscall"
-    pub `SOCK_DGRAM` ∈ set { 2 } = host "int(syscall.SOCK_DGRAM)" import "syscall"
-    pub `SOCK_RAW` ∈ set { 3 } = host "int(syscall.SOCK_RAW)" import "syscall"
-    pub `SOCK_SEQPACKET` ∈ set { 5 } = host "int(syscall.SOCK_SEQPACKET)" import "syscall"
-    pub `SOCK_STREAM` ∈ set { 1 } = host "int(syscall.SOCK_STREAM)" import "syscall"
+    // each system's own: a stream is 1 and a datagram 2, but 2 and 1 on Solaris and on Linux on a MIPS
+    pub fn `SHUT_RD`() (0..2^31-1) pure { host expr "int(syscall.SHUT_RD)" import "syscall" }
+    pub fn `SHUT_RDWR`() (0..2^31-1) pure { host expr "int(syscall.SHUT_RDWR)" import "syscall" }
+    pub fn `SHUT_WR`() (0..2^31-1) pure { host expr "int(syscall.SHUT_WR)" import "syscall" }
+    pub fn `SOCK_DGRAM`() (0..2^31-1) pure { host expr "int(syscall.SOCK_DGRAM)" import "syscall" }
+    pub fn `SOCK_RAW`() (0..2^31-1) pure { host expr "int(syscall.SOCK_RAW)" import "syscall" }
+    pub fn `SOCK_SEQPACKET`() (0..2^31-1) pure { host expr "int(syscall.SOCK_SEQPACKET)" import "syscall" }
+    pub fn `SOCK_STREAM`() (0..2^31-1) pure { host expr "int(syscall.SOCK_STREAM)" import "syscall" }
     pub `S_IFBLK` ∈ set { 24576 } = host "int(syscall.S_IFBLK)" import "syscall"
     pub `S_IFCHR` ∈ set { 8192 } = host "int(syscall.S_IFCHR)" import "syscall"
     pub `S_IFDIR` ∈ set { 16384 } = host "int(syscall.S_IFDIR)" import "syscall"

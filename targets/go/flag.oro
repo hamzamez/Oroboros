@@ -74,6 +74,7 @@ module go/flag {
     // the answer to -h and -help where neither is defined
     pub fn ErrHelp() (error) pure { host expr "flag.ErrHelp" import "flag" }
 
+    // A FLAG IS DEFINED ONCE: here, in the `Var`s below and in a FlagSet's own, a name the set has, one that begins with `-` or one that holds `=` panics
     pub fn Bool(name ∈ bytestring, value ∈ Bool, usage ∈ bytestring) (BoolPtr) { host expr "flag.Bool(${name}, ${value}, ${usage})" import "flag" }
     pub fn Int(name ∈ bytestring, value ∈ Word, usage ∈ bytestring) (IntPtr) { host expr "flag.Int(${name}, ${value}, ${usage})" import "flag" }
     pub fn Int64(name ∈ bytestring, value ∈ -2^63..2^63-1, usage ∈ bytestring) (Int64Ptr) {
@@ -122,8 +123,8 @@ module go/flag {
     pub fn Parse() () { host stmt "flag.Parse()" import "flag" }
     pub fn Parsed() (Bool) { host expr "flag.Parsed()" import "flag" }
 
-    // the arguments Parse left, and how many flags it set
-    pub fn Args() (r ∈ Array(bytestring)) ensure r ↦ _ { host expr "flag.Args()" import "flag" }
+    // the arguments Parse left, a copy, Go's being a part of os.Args or of the table CommandLine's Parse was given; and how many flags it set
+    pub fn Args() (r ∈ Array(bytestring)) ensure r ↦ _ { host expr "slices.Clone(flag.Args())" import "flag" "slices" }
     pub fn NArg() (0..2^63-1) { host expr "flag.NArg()" import "flag" }
     pub fn Arg(i ∈ Word) (bytestring) { host expr "flag.Arg(${i})" import "flag" }
     pub fn NFlag() (0..2^63-1) { host expr "flag.NFlag()" import "flag" }

@@ -222,8 +222,8 @@ fn structs() {
 }
 fn page() { case url.Parse("https://example.org/a%20b") { result.'ok(x) -> x; result.'err(_) -> abandon("no URL") } }
 
-fn calls() {
-    u = val(page())
+// of what is no interface: a nil one has no method to call
+fn methods(u ∈ reflect.Value) () where Value.Kind(u) != reflect.Interface {
     loop i = 0 { i < Value.NumMethod(u) && i < 2 -> { ignore(fmt.Println(Type.String(Value.Type(Value.Method(u, i))))); again(i + 1) }; else -> () }
     Value.Methods(u, fn(m, f) { ignore(fmt.Println(Method.Name(m), Type.NumMethod(Value.Type(f)))); false })
     case Value.MethodByName(u, "Nope") { 'some(_) -> p("Nope"); 'none -> p("none") }
@@ -231,6 +231,10 @@ fn calls() {
         'none -> ()
         'some(f) -> if Value.CanInterface(f) && Value.Kind(f) == reflect.Func { r = Value.Call(f, array {}); if len(r) == 1 { show(r[0]) } else { () } } else { () }
     }
+}
+fn calls() {
+    u = val(page())
+    if Value.Kind(u) != reflect.Interface { methods(u) } else { () }
     (i, s) = (of(1), of("a"))
     t = reflect.FuncOf(array { i, reflect.SliceOf(s) }, array { s }, true)
     if Type.Kind(t) == reflect.Func {

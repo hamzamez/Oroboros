@@ -1,7 +1,7 @@
 // Go's `os`: the process, its environment, and the file system, under Go's names.
 //
-//   (use go/os)
-//   ((os.ReadFile path) (fn (bytes err) …))    ((os.Open path) (fn (f err) …))
+//   use go/os
+//   case os.ReadFile(path) { result.'ok(b) -> …; result.'err(e) -> … }
 //
 // This is the HOST's API and nothing more (ADR 0001, the `go/` prefix). The
 // portable `os` is lib/os, a different object: a claim that several hosts agree.
@@ -9,8 +9,8 @@
 // THE ALGEBRA, BEFORE THE NAMES.
 //
 // - (T, error) is Go's encoding of a SUM T + E: by the package's convention
-//   exactly one side is meaningful. Its discriminant is `go.err-nil` (builtin),
-//   which belongs to the type `error` and not to this package.
+//   exactly one side is meaningful. Its discriminant is whether the error is nil, the
+//   niche of the type `error` (builtin.oro), and not this package's.
 // - The FILE SYSTEM is a store F : Path ⇀ B*. `ReadFile p` reads F(p) or fails;
 //   `WriteFile p d m` sets F := F[p ↦ d]. Its law is read-after-write — a
 //   successful WriteFile p d, then ReadFile p, gives d when nothing else writes
@@ -59,6 +59,9 @@
 //   [0, 2^32), as WriteFile's perm is.
 // - A PROCESS is a handle to a pid; Wait blocks until it exits and gives its
 //   ProcessState, whose ExitCode is −1 while it runs or when killed by a signal.
+//   FindProcess makes one of a pid. The literal &Process{Pid: pid} is not declared:
+//   "a manually-created Process literal is not valid" on Windows (exec_windows.go),
+//   where each of its methods panics.
 //   Interrupt and Kill are the two portable Signals.
 // - A ROOT is a directory as a capability: every name is resolved inside it, a
 //   path escaping it by ".." or a link failing, so Root.Open(n) is Open(dir/n)
@@ -85,7 +88,6 @@ module go/os {
     pub set PathError = host "*fs.PathError"
     pub set LinkError = host "*os.LinkError"
     pub set SyscallError = host "*os.SyscallError"
-    // nil where there is none: a Cmd's before it starts and before it ends
     // GO'S ALIAS, one type by two names. FileMode is another, and is written fs.FileMode here: Go's manifest has it still as the uint32 it was
     pub set FileInfo = `go/io/fs`.FileInfo
     pub set ProcAttr = host "*os.ProcAttr"
@@ -188,7 +190,8 @@ module go/os {
     pub fn Stat(name ∈ bytestring) (result.Result(`go/io/fs`.FileInfo, error)) {
         host expr "os.Stat(${name})" import "os"
     }
-    pub fn SameFile(fi1 ∈ `go/io/fs`.FileInfo, fi2 ∈ `go/io/fs`.FileInfo) (Bool) pure {
+    // Not pure: on Windows it opens the file each names the first time it is asked, and is false where one is gone or is another by then
+    pub fn SameFile(fi1 ∈ `go/io/fs`.FileInfo, fi2 ∈ `go/io/fs`.FileInfo) (Bool) {
         host expr "os.SameFile(${fi1}, ${fi2})" import "os"
     }
     pub fn Chmod(name ∈ bytestring, mode ∈ 0..2^32-1) (result.Result((), error)) {
@@ -295,7 +298,7 @@ module go/os {
     }
 
     // ------------------------------------------------------------- the process
-    // Args is a package variable too.
+    // Args is a package variable too, one table for the process: nobody writes it, and it is no call's to give, so none says it is new.
     //
     // EXIT takes Go's `int`, and its PRECONDITION is 0 ≤ code ≤ 255: on POSIX
     // the status a parent sees is the code mod 256, so Exit(256) exits 0, a
@@ -308,7 +311,7 @@ module go/os {
     // in binder sets), decided on the IR's intervals, which bound an exit status
     // a loop computes (examples/os/wc.oro). It does not return; a statement's
     // value is its argument.
-    pub fn Args() (r ∈ Array(bytestring)) ensure r ↦ _ { host expr "os.Args" import "os" }
+    pub fn Args() (Array(bytestring)) pure { host expr "os.Args" import "os" }
     pub fn Exit(code ∈ Word) (Word)
         where code >= 0 && code <= 255 {
         host stmt "os.Exit(${code})" import "os"
@@ -419,8 +422,6 @@ module go/os {
         pub fn Wait(self ∈ Process) (result.Result(ProcessState, error)) { host expr "${self}.Wait()" import "os" }
         // f is given the process's handle, and does not run where there is none
         pub fn WithHandle(self ∈ Process, f ∈ fn(handle ∈ go.Uintptr) () calls 0..1) (result.Result((), error)) ensure f' ↦ _ { host expr "${self}.WithHandle(${f})" import "os" }
-        // The struct literal &Process{Pid: pid}.
-        pub fn new(pid ∈ Word) (Process) { host expr "(&os.Process{Pid: ${pid}})" import "os" }
     }
     module ProcessState {
         // the platform's own record of how it ended and of what it used, a syscall.WaitStatus and a *syscall.Rusage in a box

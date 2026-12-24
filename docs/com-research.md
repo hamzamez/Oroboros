@@ -87,24 +87,19 @@ A second owner is an `AddRef`, which is contraction with the host's own count. N
 
 ## 4. How a type is declared
 
-**Nothing of COM is in the compiler** (hamza asked, 2026-12-24, whether this was a general rule of a target or a patch for COM; the first version of this section, a line `repr T com "IID" BASE { … }` from which the compiler made `Release`, `AddRef`, `QueryInterface` and the places of the methods, was a patch). A kind of any host's may state its two
-structural rules, and the rest is declarations as they are:
+**Nothing of COM is in the compiler**, and no word of the language is for it ([ADR 0292](decisions/0292-what-a-view-holds-is-said-and-a-pure-function-may-end-one.md)). How an object ends and how it is shared are two functions' own headers:
 
 ```oro
 module IShellLinkW {
-    pub set IShellLinkW = host "ptr"  ended by Release  shared by AddRef      // the spelling is to be decided
-    fn Release(p ∈ IShellLinkW) (r ∈ basetsd.ULONG) where p ↦ _ { host expr call p[0][2](p) stdcall }
-    fn AddRef(p ∈ IShellLinkW) (r ∈ basetsd.ULONG) ensure p' ↦ _ { host expr call p[0][1](p) stdcall }
+    pub set IShellLinkW = host "ptr"
+    fn Release(p ∈ IShellLinkW) () pure where p ↦ _ { host stmt call p[0][2](p) stdcall }
+    fn AddRef(p ∈ IShellLinkW) (q ∈ IShellLinkW) pure ensure q == p && q ↦ _ { … }                 // place 1; the answer is p, one owner more
     pub fn SetHotkey(p ∈ IShellLinkW, wHotkey ∈ minwindef.WORD) (result.Result((), winnt.HRESULT)) ensure p' ↦ _ { host expr call p[0][12](p, wHotkey) stdcall }
 }
 ```
 
-- **`ended by F`** is weakening: an owner nobody uses again is given to F, at the last use, on every path. Linear logic allows it of no resource by itself (Girard 1987), so a kind that does not say it is **linear**, as today: the program gives it up, and forgetting is refused. A kind that says it is affine. Rust's `Drop` is this, and Perceus's `drop` with F for `free`.
-- **`shared by G`** is contraction: where two owners are wanted, G makes the second. A kind that does not say it has one owner, and a second is refused, or moved. Rust's `Clone`, Perceus's `dup`.
-- **It serves whatever a host counts or gives back**, none of it COM: `BSTR` ended by `SysFreeString`, COM's texts by `CoTaskMemFree`, GDI's brushes and pens by `DeleteObject`, a loaded module `shared by` nothing and ended by `FreeLibrary`; and, on LLVM, a C library's own `X_ref` and `X_unref`.
-- **What is checked when the target loads**: F takes one object, gives it up (`where p ↦ _`), and owes no other `where`; G is lent one and answers nothing else of note. **Of a program**: each owner is ended once on every path and not used after, which is the ownership table and W11, W19 as they are. **What is believed**: that the host's F does what it says, as every declaration is;
-  a planted fault that forgets one is seen by the host's own count.
-- **When a kind may say `ended by`**: where its ending tells the program nothing, as `Release`'s. (`DeleteObject` fails on a brush still selected into a device context, so GDI's kinds may say it only when `SelectObject`'s header says that the context holds what is selected: *k ↦ brush*, [ownership-research](ownership-research.md)'s third row.) A file's closing can fail, and a device context is one of a few, so theirs is no late and silent ending: such a kind stays linear, and the program writes it. That is Rust's lesson with files, whose `Drop` loses the error.
+`Release` takes p and nobody can tell when, so the compiler calls it at p's last use, on every path. The same two lines serve `BSTR` (`SysFreeString`), COM's texts (`CoTaskMemFree`), and a C library's own `X_ref` and `X_unref`. A file's closing can fail and a device context is one of a few, so theirs are not pure, and the program writes them. GDI's `DeleteObject` fails on a brush that is still selected, so it may be pure
+only where `SelectObject` says that the context holds the brush, `dc' ↦ (brush, _)`.
 
 **A method is a call through an address**: `call p[0][12](p, …)`, the function read from the object's table, at a place that is written. The generator counts the places from the header, and the check asks the header again with `offsetof`. The form is C's own and no COM: a function from `GetProcAddress`, a library's struct of functions.
 **`QueryInterface`** is a declared function, and `IPersistFile.of(p)` a definition over it in that kind's module, with its own IID. A base's methods are declared in each module, written by the generator; a program does not see the difference.
@@ -175,7 +170,7 @@ What is never released is a cycle, an object whose captures hold the host's obje
 1. **`ensure p ↦ _` of a result written through `&p`.** Wanted by any Win32 function too.
 2. **A gift that passes through a variant is still owed**: §2's last line, a leak accepted. W19 loses it at the join.
 3. **A call through an address**: `call p[0][k](…)`, on both triples.
-4. **`ended by` and `shared by`** on a host's kind, and their checks at the load.
+4. **A pure function that takes a view** (ADR 0292), and its checks at the load.
 5. **A death that is a call**: `Release` placed by the ownership table, which has been asked only of storage. The kind says what its death does, and here it is a call.
 6. **UTF-16 at a C call**: a text to a table of 16-bit words with its zero, and back. The table itself passes today (§2's `Load`).
 7. **An object made on windows**: a constant table of functions, and a count.
@@ -195,7 +190,7 @@ Step 2 alone gives programs COM, with the refusals of §2 to keep them right.
 
 ## For hamza
 
-1. **Who writes `Release`?** The compiler, hamza 2026-12-24, if the solution is general. It is §4's: a kind states how it ends and how it is shared, and no name of COM's is in the compiler. **Asked: is that agreed**, and its spelling.
+1. **Who writes `Release`?** Decided (hamza, 2026-12-24): the compiler, because `Release` is a pure function that takes its object, and the same is so of any host's kind ([ADR 0292](decisions/0292-what-a-view-holds-is-said-and-a-pure-function-may-end-one.md)). `pure` there is on trial.
 
    ```oro
    try link = ShellLink.new(com), file = IPersistFile.of(link) { … }      // both are ended at their last use, on every path

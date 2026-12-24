@@ -236,11 +236,11 @@ Steps 2, 3 and 4 owe a quiet machine their times: π's digits on Go for 2, the p
    | keeps until g | {t ↦ _} f {T}, {T} g {t ↦ _} | after g |
 
    A declaration that says nothing has the weakest of them, *keeps*, so never freeing is the one sound choice and no choice of ours. To lose a share is allowed, the logic being affine in memory, where a host's object that must be given up is linear and to lose it is refused.
-   The third row is not built, and is the memory lent until a later call of [pointers-research](pointers-research.md): `waveOutWrite(w, sound)` reads the sound until `waveOutUnprepareHeader`. It is the same rule, and joins the steps after 4; its spelling is proposed below.
+   The third row is not built, and is the memory lent until a later call of [pointers-research](pointers-research.md): `waveOutWrite(w, sound)` reads the sound until `waveOutUnprepareHeader`. It is the same rule, and joins the steps after 4; its spelling is below, and decided (item 3).
 
-## For hamza
+3. **What a view holds is said, `k ↦ (w, sound)`, and a pure function may end one** ([ADR 0292](decisions/0292-what-a-view-holds-is-said-and-a-pure-function-may-end-one.md), hamza 2026-12-24, the second on trial). So step 4's `drop` and `dup` are what COM's `Release` and `AddRef` are, and are declared as they are.
 
-### 1. Kept until a later call: its spelling
+### Kept until a later call
 
 T in the third row is a permission that the program holds between the two calls and gives up at the second. `GlobalLock` has one already: the address it answers *is* the permission, `ensure p ↦ _`, and `GlobalUnlock` takes it, `where p ↦ _` (winbase.oro). A sound is the same, and one thing more: T holds the table. Separation
 logic writes that with the arrow the language has, **the table on its right in place of `_`**:
@@ -260,9 +260,11 @@ The set `Queued` says which kind of thing the three share, and k which one of th
 - **Open**: `waveOutUnprepareHeader` may answer that the sound still plays, and then gives nothing back. In the logic its postcondition is a disjunction, r = 0 and the share, or r ≠ 0 and T still. The language has the shape for an *answer*, a `Result` whose `'err` carries the object (`'err((r, k))`), and that is what the declaration would answer: no new form
   either, and the program must say what it does while the sound plays.
 
-**Recommended**: this spelling. The other candidates each add something: a clause `until waveOutUnprepare(w)` names one function in the header of another, and says nothing on the path where that function fails (ADR 0191's "Why not" rejects it for `GlobalUnlock`); a scope that lends for its length cannot be left early, nor be held by a window procedure.
+The other candidates each add something: a clause `until waveOutUnprepare(w)` names one function in the header of another, and says nothing on the path where that function fails (ADR 0191's "Why not" rejects it for `GlobalUnlock`); a scope that lends for its length cannot be left early, nor be held by a window procedure.
 
-### 2. A table never given back
+## For hamza
+
+### A table never given back
 
 A table that a host may keep is never given back. Is the program told? In a loop it is a leak nobody sees, at 1,915 of Win32's declarations. Surely most of those hosts keep nothing, but nobody has read them for it. **Recommended: `oro check -v` says it**, *t is never given back: SetSomething may keep it*, and compiling says nothing, the program being correct.
 

@@ -553,6 +553,9 @@ func (e *ev) host(name string, p emit.Prim, as []Val) []ir.V {
 	return res
 }
 
+// PlantIntegerNoDouble gives a host its F64 an integer as it is, as before (TestAnIntegerIsADoubleToAHost).
+var PlantIntegerNoDouble bool
+
 // PlantRuleClaimedAsFormula owes a host's rule argument's set of the rule's formula (TestARulesExtensionIsWhatAHostIsOwed).
 var PlantRuleClaimedAsFormula bool
 
@@ -1028,6 +1031,20 @@ func (e *ev) prim(name string, as []Val) Val {
 			if i < len(p.Args) && core.ArrayElem(p.Args[i]) != "" {
 				if r, ok := e.read(as[i]).(rule); ok {
 					as[i] = e.table(r)
+				}
+			}
+		}
+	}
+	// AN INTEGER IS A DOUBLE WHERE IT IS WITHIN ±2^53, F64 being a set of numbers and no other sort: at a host's F64 it is given as round(F64, n), which is n, its bound the obligation that a rounding of an integer has (numbers.md §5). A constant was
+	// converted, and one known when the program runs reached the verifier (golib's workers, browser-draw). PlantIntegerNoDouble.
+	if e.logic == nil && !e.cur.closed && p.Form != "" && !PlantIntegerNoDouble {
+		for i := range as {
+			if i < len(p.Args) && p.Args[i] == core.F64Name && e.sortOf(as[i]) == "int" {
+				switch as[i].(type) {
+				case lit, num: // converted as it is written
+				default:
+					as[i] = e.one(ir.Stmt{Op: ir.ORound, Type: core.F64Name, Name: core.RoundNearest, Args: []ir.V{e.atom(as[i])},
+						Src: core.App(core.Name(core.RoundName), core.Str(core.F64Name), e.said_("", []Val{as[i]}).Kids[1], core.Str(core.RoundNearest))})
 				}
 			}
 		}

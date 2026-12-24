@@ -30,7 +30,23 @@ func compileNoting(target, src string, checked bool, note func(string)) error {
 // lastTarget is the target compileWith compiled for last, for a test that reads its registry (ir.Callees).
 var lastTarget *emit.Target
 
-func compileWith(target, src, out, prefix string, checked bool, note func(string)) (units []eval.Unit, err error) {
+// The part of the target the program mentions, and where it is refused on that the whole, whose refusal is the program's, as a compile does (cmd/gen).
+func compileWith(target, src, out, prefix string, checked bool, note func(string)) ([]eval.Unit, error) {
+	var notes []string
+	units, part, err := compileOn(false, target, src, out, prefix, checked, func(s string) { notes = append(notes, s) })
+	if err != nil && part {
+		notes = nil
+		units, _, err = compileOn(true, target, src, out, prefix, checked, func(s string) { notes = append(notes, s) })
+	}
+	if note != nil {
+		for _, s := range notes {
+			note(s)
+		}
+	}
+	return units, err
+}
+
+func compileOn(whole bool, target, src, out, prefix string, checked bool, note func(string)) (units []eval.Unit, part bool, err error) {
 	ir.ProveWhere = filepath.Base(src)
 	if os.Getenv("ORO_SAY") != "" {
 		ir.ProveSay = func(s string) { fmt.Println(s) }
@@ -40,29 +56,29 @@ func compileWith(target, src, out, prefix string, checked bool, note func(string
 	}
 	layers, err := emit.SearchPath(src, "../targets")
 	if err != nil {
-		return nil, err
+		return nil, part, err
 	}
 	libs := []string{filepath.Dir(src), "../lib"}
-	tg, err := emit.LoadTargetLayers(target, layers, libs)
+	tg, part, err := emit.LoadTargetFor(whole, src, target, layers, libs)
 	if err != nil {
-		return nil, err
+		return nil, part, err
 	}
 	lastTarget = tg
 	text, err := os.ReadFile(src)
 	if err != nil {
-		return nil, err
+		return nil, part, err
 	}
 	forms, err := core.ReadModule(string(text), src, core.ModulePath(src, []string{"../lib"}))
 	if err != nil {
-		return nil, err
+		return nil, part, err
 	}
 	r, err := core.LoadResolved(forms, core.SearchPath(libs), tg)
 	if err != nil {
-		return nil, err
+		return nil, part, err
 	}
 	units, err = eval.Compile(tg, r, prefix, checked, note)
 	if err != nil || out == "" {
-		return units, err
+		return units, part, err
 	}
 	funcs := map[string]string{}
 	for _, u := range units {
@@ -77,7 +93,7 @@ func compileWith(target, src, out, prefix string, checked bool, note func(string
 	case "java":
 		t = tg.Printed().JavaFile(strings.TrimSuffix(filepath.Base(out), ".java"), funcs)
 	}
-	return units, os.WriteFile(out, []byte(t), 0o644)
+	return units, part, os.WriteFile(out, []byte(t), 0o644)
 }
 
 type tally struct {

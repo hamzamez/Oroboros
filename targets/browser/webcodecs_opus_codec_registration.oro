@@ -4,6 +4,7 @@ module browser/OpusBitstreamFormat {
 }
 
 module browser/OpusEncoderConfig {
+    repr browser.OpusEncoderConfig record
     pub fn new() (browser.OpusEncoderConfig) { host expr "({})" }
     pub fn format(self ∈ browser.OpusEncoderConfig) (Option(browser.OpusBitstreamFormat)) { host expr "(${self}.format ?? null)" }
     pub fn set_format(self ∈ browser.OpusEncoderConfig, value ∈ browser.OpusBitstreamFormat) () { host stmt "${self}.format = ${value}" }

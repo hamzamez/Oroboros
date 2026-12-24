@@ -18,6 +18,7 @@ module browser/AesCtrParams {
 }
 
 module browser/AesDerivedKeyParams {
+    repr browser.AesDerivedKeyParams record
     pub fn new(length ∈ 0..65535, name ∈ js.DOMString) (browser.AesDerivedKeyParams) { host expr "({ length: ${length}, name: ${name} })" }
     pub fn length(self ∈ browser.AesDerivedKeyParams) (0..65535) { host expr "${self}.length" }
     pub fn set_length(self ∈ browser.AesDerivedKeyParams, value ∈ 0..65535) () { host stmt "${self}.length = ${value}" }
@@ -34,18 +35,21 @@ module browser/AesGcmParams {
 }
 
 module browser/AesKeyAlgorithm {
+    repr browser.AesKeyAlgorithm record
     pub fn new(length ∈ 0..65535, name ∈ js.DOMString) (browser.AesKeyAlgorithm) { host expr "({ length: ${length}, name: ${name} })" }
     pub fn length(self ∈ browser.AesKeyAlgorithm) (0..65535) { host expr "${self}.length" }
     pub fn set_length(self ∈ browser.AesKeyAlgorithm, value ∈ 0..65535) () { host stmt "${self}.length = ${value}" }
 }
 
 module browser/AesKeyGenParams {
+    repr browser.AesKeyGenParams record
     pub fn new(length ∈ 0..65535, name ∈ js.DOMString) (browser.AesKeyGenParams) { host expr "({ length: ${length}, name: ${name} })" }
     pub fn length(self ∈ browser.AesKeyGenParams) (0..65535) { host expr "${self}.length" }
     pub fn set_length(self ∈ browser.AesKeyGenParams, value ∈ 0..65535) () { host stmt "${self}.length = ${value}" }
 }
 
 module browser/Algorithm {
+    repr browser.Algorithm record
     pub fn new(name ∈ js.DOMString) (browser.Algorithm) { host expr "({ name: ${name} })" }
     pub fn name(self ∈ browser.Algorithm) (js.DOMString) { host expr "${self}.name" }
     pub fn set_name(self ∈ browser.Algorithm, value ∈ js.DOMString) () { host stmt "${self}.name = ${value}" }
@@ -66,6 +70,7 @@ module browser/CryptoKey {
 }
 
 module browser/CryptoKeyPair {
+    repr browser.CryptoKeyPair record
     pub fn new() (browser.CryptoKeyPair) { host expr "({})" }
     pub fn publicKey(self ∈ browser.CryptoKeyPair) (Option(browser.CryptoKey)) { host expr "(${self}.publicKey ?? null)" }
     pub fn set_publicKey(self ∈ browser.CryptoKeyPair, value ∈ browser.CryptoKey) () { host stmt "${self}.publicKey = ${value}" }
@@ -74,30 +79,35 @@ module browser/CryptoKeyPair {
 }
 
 module browser/EcKeyAlgorithm {
+    repr browser.EcKeyAlgorithm record
     pub fn new(namedCurve ∈ js.DOMString, name ∈ js.DOMString) (browser.EcKeyAlgorithm) { host expr "({ namedCurve: ${namedCurve}, name: ${name} })" }
     pub fn namedCurve(self ∈ browser.EcKeyAlgorithm) (js.DOMString) { host expr "${self}.namedCurve" }
     pub fn set_namedCurve(self ∈ browser.EcKeyAlgorithm, value ∈ js.DOMString) () { host stmt "${self}.namedCurve = ${value}" }
 }
 
 module browser/EcKeyGenParams {
+    repr browser.EcKeyGenParams record
     pub fn new(namedCurve ∈ js.DOMString, name ∈ js.DOMString) (browser.EcKeyGenParams) { host expr "({ namedCurve: ${namedCurve}, name: ${name} })" }
     pub fn namedCurve(self ∈ browser.EcKeyGenParams) (js.DOMString) { host expr "${self}.namedCurve" }
     pub fn set_namedCurve(self ∈ browser.EcKeyGenParams, value ∈ js.DOMString) () { host stmt "${self}.namedCurve = ${value}" }
 }
 
 module browser/EcKeyImportParams {
+    repr browser.EcKeyImportParams record
     pub fn new(namedCurve ∈ js.DOMString, name ∈ js.DOMString) (browser.EcKeyImportParams) { host expr "({ namedCurve: ${namedCurve}, name: ${name} })" }
     pub fn namedCurve(self ∈ browser.EcKeyImportParams) (js.DOMString) { host expr "${self}.namedCurve" }
     pub fn set_namedCurve(self ∈ browser.EcKeyImportParams, value ∈ js.DOMString) () { host stmt "${self}.namedCurve = ${value}" }
 }
 
 module browser/EcdhKeyDeriveParams {
+    repr browser.EcdhKeyDeriveParams record
     pub fn new(public ∈ browser.CryptoKey, name ∈ js.DOMString) (browser.EcdhKeyDeriveParams) { host expr "({ public: ${public}, name: ${name} })" }
     pub fn public(self ∈ browser.EcdhKeyDeriveParams) (browser.CryptoKey) { host expr "${self}.public" }
     pub fn set_public(self ∈ browser.EcdhKeyDeriveParams, value ∈ browser.CryptoKey) () { host stmt "${self}.public = ${value}" }
 }
 
 module browser/EcdsaParams {
+    repr browser.EcdsaParams record
     pub fn new(hash ∈ browser.Value, name ∈ js.DOMString) (browser.EcdsaParams) { host expr "({ hash: ${hash}, name: ${name} })" }
     pub fn hash(self ∈ browser.EcdsaParams) (browser.Value) { host expr "${self}.hash" }
     pub fn set_hash(self ∈ browser.EcdsaParams, value ∈ browser.Value) () { host stmt "${self}.hash = ${value}" }
@@ -116,6 +126,7 @@ module browser/HkdfParams {
 }
 
 module browser/HmacImportParams {
+    repr browser.HmacImportParams record
     pub fn new(hash ∈ browser.Value, name ∈ js.DOMString) (browser.HmacImportParams) { host expr "({ hash: ${hash}, name: ${name} })" }
     pub fn hash(self ∈ browser.HmacImportParams) (browser.Value) { host expr "${self}.hash" }
     pub fn set_hash(self ∈ browser.HmacImportParams, value ∈ browser.Value) () { host stmt "${self}.hash = ${value}" }
@@ -125,6 +136,7 @@ module browser/HmacImportParams {
 }
 
 module browser/HmacKeyAlgorithm {
+    repr browser.HmacKeyAlgorithm record
     pub fn new(hash ∈ browser.KeyAlgorithm, length ∈ 0..2^32-1, name ∈ js.DOMString) (browser.HmacKeyAlgorithm) { host expr "({ hash: ${hash}, length: ${length}, name: ${name} })" }
     pub fn hash(self ∈ browser.HmacKeyAlgorithm) (browser.KeyAlgorithm) { host expr "${self}.hash" }
     pub fn set_hash(self ∈ browser.HmacKeyAlgorithm, value ∈ browser.KeyAlgorithm) () { host stmt "${self}.hash = ${value}" }
@@ -133,6 +145,7 @@ module browser/HmacKeyAlgorithm {
 }
 
 module browser/HmacKeyGenParams {
+    repr browser.HmacKeyGenParams record
     pub fn new(hash ∈ browser.Value, name ∈ js.DOMString) (browser.HmacKeyGenParams) { host expr "({ hash: ${hash}, name: ${name} })" }
     pub fn hash(self ∈ browser.HmacKeyGenParams) (browser.Value) { host expr "${self}.hash" }
     pub fn set_hash(self ∈ browser.HmacKeyGenParams, value ∈ browser.Value) () { host stmt "${self}.hash = ${value}" }
@@ -142,6 +155,7 @@ module browser/HmacKeyGenParams {
 }
 
 module browser/JsonWebKey {
+    repr browser.JsonWebKey record
     pub fn new() (browser.JsonWebKey) { host expr "({})" }
     pub fn kty(self ∈ browser.JsonWebKey) (Option(js.DOMString)) { host expr "(${self}.kty ?? null)" }
     pub fn set_kty(self ∈ browser.JsonWebKey, value ∈ js.DOMString) () { host stmt "${self}.kty = ${value}" }
@@ -182,6 +196,7 @@ module browser/JsonWebKey {
 }
 
 module browser/KeyAlgorithm {
+    repr browser.KeyAlgorithm record
     pub fn new(name ∈ js.DOMString) (browser.KeyAlgorithm) { host expr "({ name: ${name} })" }
     pub fn name(self ∈ browser.KeyAlgorithm) (js.DOMString) { host expr "${self}.name" }
     pub fn set_name(self ∈ browser.KeyAlgorithm, value ∈ js.DOMString) () { host stmt "${self}.name = ${value}" }
@@ -205,6 +220,7 @@ module browser/Pbkdf2Params {
 }
 
 module browser/RsaHashedImportParams {
+    repr browser.RsaHashedImportParams record
     pub fn new(hash ∈ browser.Value, name ∈ js.DOMString) (browser.RsaHashedImportParams) { host expr "({ hash: ${hash}, name: ${name} })" }
     pub fn hash(self ∈ browser.RsaHashedImportParams) (browser.Value) { host expr "${self}.hash" }
     pub fn set_hash(self ∈ browser.RsaHashedImportParams, value ∈ browser.Value) () { host stmt "${self}.hash = ${value}" }
@@ -241,12 +257,14 @@ module browser/RsaKeyGenParams {
 }
 
 module browser/RsaOaepParams {
+    repr browser.RsaOaepParams record
     pub fn new(name ∈ js.DOMString) (browser.RsaOaepParams) { host expr "({ name: ${name} })" }
     pub fn label(self ∈ browser.RsaOaepParams) (Option(browser.Value)) { host expr "(${self}.label ?? null)" }
     pub fn set_label(self ∈ browser.RsaOaepParams, value ∈ Array(0..255)) () ensure value' == value { host stmt "${self}.label = ${value}" }
 }
 
 module browser/RsaOtherPrimesInfo {
+    repr browser.RsaOtherPrimesInfo record
     pub fn new() (browser.RsaOtherPrimesInfo) { host expr "({})" }
     pub fn r(self ∈ browser.RsaOtherPrimesInfo) (Option(js.DOMString)) { host expr "(${self}.r ?? null)" }
     pub fn set_r(self ∈ browser.RsaOtherPrimesInfo, value ∈ js.DOMString) () { host stmt "${self}.r = ${value}" }
@@ -257,6 +275,7 @@ module browser/RsaOtherPrimesInfo {
 }
 
 module browser/RsaPssParams {
+    repr browser.RsaPssParams record
     pub fn new(saltLength ∈ 0..2^32-1, name ∈ js.DOMString) (browser.RsaPssParams) { host expr "({ saltLength: ${saltLength}, name: ${name} })" }
     pub fn saltLength(self ∈ browser.RsaPssParams) (0..2^32-1) { host expr "${self}.saltLength" }
     pub fn set_saltLength(self ∈ browser.RsaPssParams, value ∈ 0..2^32-1) () { host stmt "${self}.saltLength = ${value}" }

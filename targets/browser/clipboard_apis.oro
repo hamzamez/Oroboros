@@ -15,6 +15,7 @@ module browser/ClipboardEvent {
 }
 
 module browser/ClipboardEventInit {
+    repr browser.ClipboardEventInit record
     pub fn new() (browser.ClipboardEventInit) { host expr "({})" }
     pub fn clipboardData(self ∈ browser.ClipboardEventInit) (Option(browser.DataTransfer)) { host expr "(${self}.clipboardData ?? null)" }
     pub fn set_clipboardData(self ∈ browser.ClipboardEventInit, value ∈ Option(browser.DataTransfer)) () { host stmt "${self}.clipboardData = ${value}" }
@@ -30,6 +31,7 @@ module browser/ClipboardItem {
 }
 
 module browser/ClipboardItemOptions {
+    repr browser.ClipboardItemOptions record
     pub fn new() (browser.ClipboardItemOptions) { host expr "({})" }
     pub fn presentationStyle(self ∈ browser.ClipboardItemOptions) (Option(browser.PresentationStyle)) { host expr "(${self}.presentationStyle ?? null)" }
     pub fn set_presentationStyle(self ∈ browser.ClipboardItemOptions, value ∈ browser.PresentationStyle) () { host stmt "${self}.presentationStyle = ${value}" }

@@ -2,6 +2,7 @@
 // element has it. A person must have acted first, and may take it back at any time, so what was
 // asked and refused breaks the promise, and `pointerlockchange` says how it is.
 module browser/PointerLockOptions {
+    repr browser.PointerLockOptions record
     pub fn new() (browser.PointerLockOptions) { host expr "({})" }
     pub fn unadjustedMovement(self ∈ browser.PointerLockOptions) (Option(Bool)) { host expr "(${self}.unadjustedMovement ?? null)" }
     pub fn set_unadjustedMovement(self ∈ browser.PointerLockOptions, value ∈ Bool) () { host stmt "${self}.unadjustedMovement = ${value}" }

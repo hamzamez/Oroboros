@@ -43,6 +43,7 @@ module browser/AbstractRange {
 }
 
 module browser/AddEventListenerOptions {
+    repr browser.AddEventListenerOptions record
     pub fn new() (browser.AddEventListenerOptions) { host expr "({})" }
     pub fn passive(self ∈ browser.AddEventListenerOptions) (Option(Bool)) { host expr "(${self}.passive ?? null)" }
     pub fn set_passive(self ∈ browser.AddEventListenerOptions, value ∈ Bool) () { host stmt "${self}.passive = ${value}" }
@@ -94,6 +95,7 @@ module browser/CustomEvent {
 }
 
 module browser/CustomEventInit {
+    repr browser.CustomEventInit record
     pub fn new() (browser.CustomEventInit) { host expr "({})" }
     pub fn detail(self ∈ browser.CustomEventInit) (Option(browser.Value)) { host expr "(${self}.detail ?? null)" }
     pub fn set_detail(self ∈ browser.CustomEventInit, value ∈ browser.Value) () { host stmt "${self}.detail = ${value}" }
@@ -736,6 +738,7 @@ module browser/Element {
 }
 
 module browser/ElementCreationOptions {
+    repr browser.ElementCreationOptions record
     pub fn new() (browser.ElementCreationOptions) { host expr "({})" }
     pub fn customElementRegistry(self ∈ browser.ElementCreationOptions) (Option(browser.CustomElementRegistry)) { host expr "(${self}.customElementRegistry ?? null)" }
     pub fn set_customElementRegistry(self ∈ browser.ElementCreationOptions, value ∈ Option(browser.CustomElementRegistry)) () { host stmt "${self}.customElementRegistry = ${value}" }
@@ -772,6 +775,7 @@ module browser/Event {
 }
 
 module browser/EventInit {
+    repr browser.EventInit record
     pub fn new() (browser.EventInit) { host expr "({})" }
     pub fn bubbles(self ∈ browser.EventInit) (Option(Bool)) { host expr "(${self}.bubbles ?? null)" }
     pub fn set_bubbles(self ∈ browser.EventInit, value ∈ Bool) () { host stmt "${self}.bubbles = ${value}" }
@@ -782,6 +786,7 @@ module browser/EventInit {
 }
 
 module browser/EventListenerOptions {
+    repr browser.EventListenerOptions record
     pub fn new() (browser.EventListenerOptions) { host expr "({})" }
     pub fn capture(self ∈ browser.EventListenerOptions) (Option(Bool)) { host expr "(${self}.capture ?? null)" }
     pub fn set_capture(self ∈ browser.EventListenerOptions, value ∈ Bool) () { host stmt "${self}.capture = ${value}" }
@@ -796,6 +801,7 @@ module browser/EventTarget {
 }
 
 module browser/GetRootNodeOptions {
+    repr browser.GetRootNodeOptions record
     pub fn new() (browser.GetRootNodeOptions) { host expr "({})" }
     pub fn composed(self ∈ browser.GetRootNodeOptions) (Option(Bool)) { host expr "(${self}.composed ?? null)" }
     pub fn set_composed(self ∈ browser.GetRootNodeOptions, value ∈ Bool) () { host stmt "${self}.composed = ${value}" }
@@ -808,6 +814,7 @@ module browser/HTMLCollection {
 }
 
 module browser/ImportNodeOptions {
+    repr browser.ImportNodeOptions record
     pub fn new() (browser.ImportNodeOptions) { host expr "({})" }
     pub fn customElementRegistry(self ∈ browser.ImportNodeOptions) (Option(browser.CustomElementRegistry)) { host expr "(${self}.customElementRegistry ?? null)" }
     pub fn set_customElementRegistry(self ∈ browser.ImportNodeOptions, value ∈ browser.CustomElementRegistry) () { host stmt "${self}.customElementRegistry = ${value}" }
@@ -823,6 +830,7 @@ module browser/MutationObserver {
 }
 
 module browser/MutationObserverInit {
+    repr browser.MutationObserverInit record
     pub fn new() (browser.MutationObserverInit) { host expr "({})" }
     pub fn childList(self ∈ browser.MutationObserverInit) (Option(Bool)) { host expr "(${self}.childList ?? null)" }
     pub fn set_childList(self ∈ browser.MutationObserverInit, value ∈ Bool) () { host stmt "${self}.childList = ${value}" }
@@ -999,6 +1007,7 @@ module browser/ShadowRoot {
 }
 
 module browser/ShadowRootInit {
+    repr browser.ShadowRootInit record
     pub fn new(mode ∈ browser.ShadowRootMode) (browser.ShadowRootInit) { host expr "({ mode: ${mode} })" }
     pub fn mode(self ∈ browser.ShadowRootInit) (browser.ShadowRootMode) { host expr "${self}.mode" }
     pub fn set_mode(self ∈ browser.ShadowRootInit, value ∈ browser.ShadowRootMode) () { host stmt "${self}.mode = ${value}" }
@@ -1029,6 +1038,7 @@ module browser/StaticRange {
 }
 
 module browser/StaticRangeInit {
+    repr browser.StaticRangeInit record
     pub fn new(startContainer ∈ browser.Node, startOffset ∈ 0..2^32-1, endContainer ∈ browser.Node, endOffset ∈ 0..2^32-1) (browser.StaticRangeInit) { host expr "({ startContainer: ${startContainer}, startOffset: ${startOffset}, endContainer: ${endContainer}, endOffset: ${endOffset} })" }
     pub fn startContainer(self ∈ browser.StaticRangeInit) (browser.Node) { host expr "${self}.startContainer" }
     pub fn set_startContainer(self ∈ browser.StaticRangeInit, value ∈ browser.Node) () { host stmt "${self}.startContainer = ${value}" }

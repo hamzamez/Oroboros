@@ -3,6 +3,7 @@
 // since it comes from outside. A data channel is a line as a WebSocket's: send before onopen or after the end throws, and readyState says. insertDTMF
 // throws at a tone that is none.
 module browser/RTCAnswerOptions {
+    repr browser.RTCAnswerOptions record
     pub fn new() (browser.RTCAnswerOptions) { host expr "({})" }
 }
 
@@ -18,12 +19,14 @@ module browser/RTCCertificate {
 }
 
 module browser/RTCCertificateExpiration {
+    repr browser.RTCCertificateExpiration record
     pub fn new() (browser.RTCCertificateExpiration) { host expr "({})" }
     pub fn expires(self ∈ browser.RTCCertificateExpiration) (Option(0..2^53-1)) { host expr "(${self}.expires ?? null)" }
     pub fn set_expires(self ∈ browser.RTCCertificateExpiration, value ∈ 0..2^53-1) () { host stmt "${self}.expires = ${value}" }
 }
 
 module browser/RTCConfiguration {
+    repr browser.RTCConfiguration record
     pub fn new() (browser.RTCConfiguration) { host expr "({})" }
     pub fn alwaysNegotiateDataChannels(self ∈ browser.RTCConfiguration) (Option(Bool)) { host expr "(${self}.alwaysNegotiateDataChannels ?? null)" }
     pub fn set_alwaysNegotiateDataChannels(self ∈ browser.RTCConfiguration, value ∈ Bool) () { host stmt "${self}.alwaysNegotiateDataChannels = ${value}" }
@@ -55,6 +58,7 @@ module browser/RTCDTMFToneChangeEvent {
 }
 
 module browser/RTCDTMFToneChangeEventInit {
+    repr browser.RTCDTMFToneChangeEventInit record
     pub fn new() (browser.RTCDTMFToneChangeEventInit) { host expr "({})" }
     pub fn tone(self ∈ browser.RTCDTMFToneChangeEventInit) (Option(js.DOMString)) { host expr "(${self}.tone ?? null)" }
     pub fn set_tone(self ∈ browser.RTCDTMFToneChangeEventInit, value ∈ js.DOMString) () { host stmt "${self}.tone = ${value}" }
@@ -99,12 +103,14 @@ module browser/RTCDataChannelEvent {
 }
 
 module browser/RTCDataChannelEventInit {
+    repr browser.RTCDataChannelEventInit record
     pub fn new(channel ∈ browser.RTCDataChannel) (browser.RTCDataChannelEventInit) { host expr "({ channel: ${channel} })" }
     pub fn channel(self ∈ browser.RTCDataChannelEventInit) (browser.RTCDataChannel) { host expr "${self}.channel" }
     pub fn set_channel(self ∈ browser.RTCDataChannelEventInit, value ∈ browser.RTCDataChannel) () { host stmt "${self}.channel = ${value}" }
 }
 
 module browser/RTCDataChannelInit {
+    repr browser.RTCDataChannelInit record
     pub fn new() (browser.RTCDataChannelInit) { host expr "({})" }
     pub fn ordered(self ∈ browser.RTCDataChannelInit) (Option(Bool)) { host expr "(${self}.ordered ?? null)" }
     pub fn set_ordered(self ∈ browser.RTCDataChannelInit, value ∈ Bool) () { host stmt "${self}.ordered = ${value}" }
@@ -128,6 +134,7 @@ module browser/RTCDataChannelState {
 }
 
 module browser/RTCDtlsFingerprint {
+    repr browser.RTCDtlsFingerprint record
     pub fn new() (browser.RTCDtlsFingerprint) { host expr "({})" }
     pub fn algorithm(self ∈ browser.RTCDtlsFingerprint) (Option(js.DOMString)) { host expr "(${self}.algorithm ?? null)" }
     pub fn set_algorithm(self ∈ browser.RTCDtlsFingerprint, value ∈ js.DOMString) () { host stmt "${self}.algorithm = ${value}" }
@@ -178,12 +185,14 @@ module browser/RTCErrorEvent {
 }
 
 module browser/RTCErrorEventInit {
+    repr browser.RTCErrorEventInit record
     pub fn new(error ∈ browser.RTCError) (browser.RTCErrorEventInit) { host expr "({ error: ${error} })" }
     pub fn error(self ∈ browser.RTCErrorEventInit) (browser.RTCError) { host expr "${self}.error" }
     pub fn set_error(self ∈ browser.RTCErrorEventInit, value ∈ browser.RTCError) () { host stmt "${self}.error = ${value}" }
 }
 
 module browser/RTCErrorInit {
+    repr browser.RTCErrorInit record
     pub fn new(errorDetail ∈ browser.RTCErrorDetailType) (browser.RTCErrorInit) { host expr "({ errorDetail: ${errorDetail} })" }
     pub fn httpRequestStatusCode(self ∈ browser.RTCErrorInit) (Option(-2^31..2^31-1)) { host expr "(${self}.httpRequestStatusCode ?? null)" }
     pub fn set_httpRequestStatusCode(self ∈ browser.RTCErrorInit, value ∈ -2^31..2^31-1) () { host stmt "${self}.httpRequestStatusCode = ${value}" }
@@ -221,6 +230,7 @@ module browser/RTCIceCandidate {
 }
 
 module browser/RTCIceCandidateInit {
+    repr browser.RTCIceCandidateInit record
     pub fn new() (browser.RTCIceCandidateInit) { host expr "({})" }
     pub fn candidate(self ∈ browser.RTCIceCandidateInit) (Option(js.DOMString)) { host expr "(${self}.candidate ?? null)" }
     pub fn set_candidate(self ∈ browser.RTCIceCandidateInit, value ∈ js.DOMString) () { host stmt "${self}.candidate = ${value}" }
@@ -283,6 +293,7 @@ module browser/RTCIceRole {
 }
 
 module browser/RTCIceServer {
+    repr browser.RTCIceServer record
     pub fn new(urls ∈ js.DOMString) (browser.RTCIceServer) { host expr "({ urls: ${urls} })" }
     pub fn urls(self ∈ browser.RTCIceServer) (browser.Value) { host expr "${self}.urls" }
     pub fn set_urls(self ∈ browser.RTCIceServer, value ∈ js.DOMString) () { host stmt "${self}.urls = ${value}" }
@@ -329,10 +340,12 @@ module browser/RTCIceTransportState {
 }
 
 module browser/RTCLocalIceCandidateInit {
+    repr browser.RTCLocalIceCandidateInit record
     pub fn new() (browser.RTCLocalIceCandidateInit) { host expr "({})" }
 }
 
 module browser/RTCLocalSessionDescriptionInit {
+    repr browser.RTCLocalSessionDescriptionInit record
     pub fn new() (browser.RTCLocalSessionDescriptionInit) { host expr "({})" }
     pub fn type(self ∈ browser.RTCLocalSessionDescriptionInit) (Option(browser.RTCSdpType)) { host expr "(${self}.type ?? null)" }
     pub fn set_type(self ∈ browser.RTCLocalSessionDescriptionInit, value ∈ browser.RTCSdpType) () { host stmt "${self}.type = ${value}" }
@@ -341,10 +354,12 @@ module browser/RTCLocalSessionDescriptionInit {
 }
 
 module browser/RTCOfferAnswerOptions {
+    repr browser.RTCOfferAnswerOptions record
     pub fn new() (browser.RTCOfferAnswerOptions) { host expr "({})" }
 }
 
 module browser/RTCOfferOptions {
+    repr browser.RTCOfferOptions record
     pub fn new() (browser.RTCOfferOptions) { host expr "({})" }
     pub fn iceRestart(self ∈ browser.RTCOfferOptions) (Option(Bool)) { host expr "(${self}.iceRestart ?? null)" }
     pub fn set_iceRestart(self ∈ browser.RTCOfferOptions, value ∈ Bool) () { host stmt "${self}.iceRestart = ${value}" }
@@ -426,6 +441,7 @@ module browser/RTCPeerConnectionIceErrorEvent {
 }
 
 module browser/RTCPeerConnectionIceErrorEventInit {
+    repr browser.RTCPeerConnectionIceErrorEventInit record
     pub fn new(errorCode ∈ 0..65535) (browser.RTCPeerConnectionIceErrorEventInit) { host expr "({ errorCode: ${errorCode} })" }
     pub fn address(self ∈ browser.RTCPeerConnectionIceErrorEventInit) (Option(js.DOMString)) { host expr "(${self}.address ?? null)" }
     pub fn set_address(self ∈ browser.RTCPeerConnectionIceErrorEventInit, value ∈ Option(js.DOMString)) () { host stmt "${self}.address = ${value}" }
@@ -445,6 +461,7 @@ module browser/RTCPeerConnectionIceEvent {
 }
 
 module browser/RTCPeerConnectionIceEventInit {
+    repr browser.RTCPeerConnectionIceEventInit record
     pub fn new() (browser.RTCPeerConnectionIceEventInit) { host expr "({})" }
     pub fn candidate(self ∈ browser.RTCPeerConnectionIceEventInit) (Option(browser.RTCIceCandidate)) { host expr "(${self}.candidate ?? null)" }
     pub fn set_candidate(self ∈ browser.RTCPeerConnectionIceEventInit, value ∈ Option(browser.RTCIceCandidate)) () { host stmt "${self}.candidate = ${value}" }
@@ -464,6 +481,7 @@ module browser/RTCRtcpMuxPolicy {
 }
 
 module browser/RTCRtcpParameters {
+    repr browser.RTCRtcpParameters record
     pub fn new() (browser.RTCRtcpParameters) { host expr "({})" }
     pub fn cname(self ∈ browser.RTCRtcpParameters) (Option(js.DOMString)) { host expr "(${self}.cname ?? null)" }
     pub fn set_cname(self ∈ browser.RTCRtcpParameters, value ∈ js.DOMString) () { host stmt "${self}.cname = ${value}" }
@@ -480,6 +498,7 @@ module browser/RTCRtpCapabilities {
 }
 
 module browser/RTCRtpCodec {
+    repr browser.RTCRtpCodec record
     pub fn new(mimeType ∈ js.DOMString, clockRate ∈ 0..2^32-1) (browser.RTCRtpCodec) { host expr "({ mimeType: ${mimeType}, clockRate: ${clockRate} })" }
     pub fn mimeType(self ∈ browser.RTCRtpCodec) (js.DOMString) { host expr "${self}.mimeType" }
     pub fn set_mimeType(self ∈ browser.RTCRtpCodec, value ∈ js.DOMString) () { host stmt "${self}.mimeType = ${value}" }
@@ -492,18 +511,21 @@ module browser/RTCRtpCodec {
 }
 
 module browser/RTCRtpCodecParameters {
+    repr browser.RTCRtpCodecParameters record
     pub fn new(payloadType ∈ 0..255, mimeType ∈ js.DOMString, clockRate ∈ 0..2^32-1) (browser.RTCRtpCodecParameters) { host expr "({ payloadType: ${payloadType}, mimeType: ${mimeType}, clockRate: ${clockRate} })" }
     pub fn payloadType(self ∈ browser.RTCRtpCodecParameters) (0..255) { host expr "${self}.payloadType" }
     pub fn set_payloadType(self ∈ browser.RTCRtpCodecParameters, value ∈ 0..255) () { host stmt "${self}.payloadType = ${value}" }
 }
 
 module browser/RTCRtpCodingParameters {
+    repr browser.RTCRtpCodingParameters record
     pub fn new() (browser.RTCRtpCodingParameters) { host expr "({})" }
     pub fn rid(self ∈ browser.RTCRtpCodingParameters) (Option(js.DOMString)) { host expr "(${self}.rid ?? null)" }
     pub fn set_rid(self ∈ browser.RTCRtpCodingParameters, value ∈ js.DOMString) () { host stmt "${self}.rid = ${value}" }
 }
 
 module browser/RTCRtpContributingSource {
+    repr browser.RTCRtpContributingSource record
     pub fn new(timestamp ∈ F64, source ∈ 0..2^32-1, rtpTimestamp ∈ 0..2^32-1) (browser.RTCRtpContributingSource) { host expr "({ timestamp: ${timestamp}, source: ${source}, rtpTimestamp: ${rtpTimestamp} })" }
     pub fn timestamp(self ∈ browser.RTCRtpContributingSource) (F64) { host expr "${self}.timestamp" }
     pub fn set_timestamp(self ∈ browser.RTCRtpContributingSource, value ∈ F64) () { host stmt "${self}.timestamp = ${value}" }
@@ -516,6 +538,7 @@ module browser/RTCRtpContributingSource {
 }
 
 module browser/RTCRtpEncodingParameters {
+    repr browser.RTCRtpEncodingParameters record
     pub fn new() (browser.RTCRtpEncodingParameters) { host expr "({})" }
     pub fn priority(self ∈ browser.RTCRtpEncodingParameters) (Option(browser.RTCPriorityType)) { host expr "(${self}.priority ?? null)" }
     pub fn set_priority(self ∈ browser.RTCRtpEncodingParameters, value ∈ browser.RTCPriorityType) () { host stmt "${self}.priority = ${value}" }
@@ -532,12 +555,14 @@ module browser/RTCRtpEncodingParameters {
 }
 
 module browser/RTCRtpHeaderExtensionCapability {
+    repr browser.RTCRtpHeaderExtensionCapability record
     pub fn new(direction ∈ browser.RTCRtpTransceiverDirection, uri ∈ js.DOMString) (browser.RTCRtpHeaderExtensionCapability) { host expr "({ direction: ${direction}, uri: ${uri} })" }
     pub fn uri(self ∈ browser.RTCRtpHeaderExtensionCapability) (js.DOMString) { host expr "${self}.uri" }
     pub fn set_uri(self ∈ browser.RTCRtpHeaderExtensionCapability, value ∈ js.DOMString) () { host stmt "${self}.uri = ${value}" }
 }
 
 module browser/RTCRtpHeaderExtensionParameters {
+    repr browser.RTCRtpHeaderExtensionParameters record
     pub fn new(uri ∈ js.DOMString, id ∈ 0..65535) (browser.RTCRtpHeaderExtensionParameters) { host expr "({ uri: ${uri}, id: ${id} })" }
     pub fn uri(self ∈ browser.RTCRtpHeaderExtensionParameters) (js.DOMString) { host expr "${self}.uri" }
     pub fn set_uri(self ∈ browser.RTCRtpHeaderExtensionParameters, value ∈ js.DOMString) () { host stmt "${self}.uri = ${value}" }
@@ -600,6 +625,7 @@ module browser/RTCRtpSender {
 }
 
 module browser/RTCRtpSynchronizationSource {
+    repr browser.RTCRtpSynchronizationSource record
     pub fn new(timestamp ∈ F64, source ∈ 0..2^32-1, rtpTimestamp ∈ 0..2^32-1) (browser.RTCRtpSynchronizationSource) { host expr "({ timestamp: ${timestamp}, source: ${source}, rtpTimestamp: ${rtpTimestamp} })" }
 }
 
@@ -623,6 +649,7 @@ module browser/RTCRtpTransceiverDirection {
 }
 
 module browser/RTCRtpTransceiverInit {
+    repr browser.RTCRtpTransceiverInit record
     pub fn new() (browser.RTCRtpTransceiverInit) { host expr "({})" }
     pub fn direction(self ∈ browser.RTCRtpTransceiverInit) (Option(browser.RTCRtpTransceiverDirection)) { host expr "(${self}.direction ?? null)" }
     pub fn set_direction(self ∈ browser.RTCRtpTransceiverInit, value ∈ browser.RTCRtpTransceiverDirection) () { host stmt "${self}.direction = ${value}" }
@@ -662,6 +689,7 @@ module browser/RTCSessionDescription {
 }
 
 module browser/RTCSessionDescriptionInit {
+    repr browser.RTCSessionDescriptionInit record
     pub fn new(type ∈ browser.RTCSdpType) (browser.RTCSessionDescriptionInit) { host expr "({ type: ${type} })" }
     pub fn type(self ∈ browser.RTCSessionDescriptionInit) (browser.RTCSdpType) { host expr "${self}.type" }
     pub fn set_type(self ∈ browser.RTCSessionDescriptionInit, value ∈ browser.RTCSdpType) () { host stmt "${self}.type = ${value}" }
@@ -670,6 +698,7 @@ module browser/RTCSessionDescriptionInit {
 }
 
 module browser/RTCSetParameterOptions {
+    repr browser.RTCSetParameterOptions record
     pub fn new() (browser.RTCSetParameterOptions) { host expr "({})" }
     pub fn encodingOptions(self ∈ browser.RTCSetParameterOptions) (r ∈ Option(Array(browser.RTCEncodingOptions))) ensure r ↦ _ { host expr "(${self}.encodingOptions ?? null)" }
     pub fn set_encodingOptions(self ∈ browser.RTCSetParameterOptions, value ∈ Array(browser.RTCEncodingOptions)) () ensure value' == value { host stmt "${self}.encodingOptions = ${value}" }
@@ -685,6 +714,7 @@ module browser/RTCSignalingState {
 }
 
 module browser/RTCStats {
+    repr browser.RTCStats record
     pub fn new(timestamp ∈ F64, type ∈ browser.RTCStatsType, id ∈ js.DOMString) (browser.RTCStats) { host expr "({ timestamp: ${timestamp}, type: ${type}, id: ${id} })" }
     pub fn timestamp(self ∈ browser.RTCStats) (F64) { host expr "${self}.timestamp" }
     pub fn set_timestamp(self ∈ browser.RTCStats, value ∈ F64) () { host stmt "${self}.timestamp = ${value}" }
@@ -712,6 +742,7 @@ module browser/RTCTrackEvent {
 }
 
 module browser/RTCTrackEventInit {
+    repr browser.RTCTrackEventInit record
     pub fn new(receiver ∈ browser.RTCRtpReceiver, track ∈ browser.MediaStreamTrack, transceiver ∈ browser.RTCRtpTransceiver) (browser.RTCTrackEventInit) { host expr "({ receiver: ${receiver}, track: ${track}, transceiver: ${transceiver} })" }
     pub fn receiver(self ∈ browser.RTCTrackEventInit) (browser.RTCRtpReceiver) { host expr "${self}.receiver" }
     pub fn set_receiver(self ∈ browser.RTCTrackEventInit, value ∈ browser.RTCRtpReceiver) () { host stmt "${self}.receiver = ${value}" }

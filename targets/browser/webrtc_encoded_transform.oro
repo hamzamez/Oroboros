@@ -6,12 +6,14 @@ module browser/RTCEncodedAudioFrame {
 }
 
 module browser/RTCEncodedAudioFrameMetadata {
+    repr browser.RTCEncodedAudioFrameMetadata record
     pub fn new() (browser.RTCEncodedAudioFrameMetadata) { host expr "({})" }
     pub fn sequenceNumber(self ∈ browser.RTCEncodedAudioFrameMetadata) (Option(-32768..32767)) { host expr "(${self}.sequenceNumber ?? null)" }
     pub fn set_sequenceNumber(self ∈ browser.RTCEncodedAudioFrameMetadata, value ∈ -32768..32767) () { host stmt "${self}.sequenceNumber = ${value}" }
 }
 
 module browser/RTCEncodedFrameMetadata {
+    repr browser.RTCEncodedFrameMetadata record
     pub fn new() (browser.RTCEncodedFrameMetadata) { host expr "({})" }
     pub fn synchronizationSource(self ∈ browser.RTCEncodedFrameMetadata) (Option(0..2^32-1)) { host expr "(${self}.synchronizationSource ?? null)" }
     pub fn set_synchronizationSource(self ∈ browser.RTCEncodedFrameMetadata, value ∈ 0..2^32-1) () { host stmt "${self}.synchronizationSource = ${value}" }
@@ -34,6 +36,7 @@ module browser/RTCEncodedVideoFrame {
 }
 
 module browser/RTCEncodedVideoFrameMetadata {
+    repr browser.RTCEncodedVideoFrameMetadata record
     pub fn new() (browser.RTCEncodedVideoFrameMetadata) { host expr "({})" }
     pub fn frameId(self ∈ browser.RTCEncodedVideoFrameMetadata) (Option(0..2^53-1)) { host expr "(${self}.frameId ?? null)" }
     pub fn set_frameId(self ∈ browser.RTCEncodedVideoFrameMetadata, value ∈ 0..2^53-1) () { host stmt "${self}.frameId = ${value}" }

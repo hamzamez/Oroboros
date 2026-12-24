@@ -22,6 +22,7 @@ module browser/PerformanceObserverEntryList {
 }
 
 module browser/PerformanceObserverInit {
+    repr browser.PerformanceObserverInit record
     pub fn new() (browser.PerformanceObserverInit) { host expr "({})" }
     pub fn entryTypes(self ∈ browser.PerformanceObserverInit) (r ∈ Option(Array(js.DOMString))) ensure r ↦ _ { host expr "(${self}.entryTypes ?? null)" }
     pub fn set_entryTypes(self ∈ browser.PerformanceObserverInit, value ∈ Array(js.DOMString)) () ensure value' == value { host stmt "${self}.entryTypes = ${value}" }

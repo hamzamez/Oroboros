@@ -3,6 +3,7 @@
 // not "false": an element without aria-expanded does not open, one with "false" is shut. A text
 // that is none is taken and means nothing.
 module browser/AriaNotificationOptions {
+    repr browser.AriaNotificationOptions record
     pub fn new() (browser.AriaNotificationOptions) { host expr "({})" }
     pub fn priority(self ∈ browser.AriaNotificationOptions) (Option(browser.AriaNotifyPriority)) { host expr "(${self}.priority ?? null)" }
     pub fn set_priority(self ∈ browser.AriaNotificationOptions, value ∈ browser.AriaNotifyPriority) () { host stmt "${self}.priority = ${value}" }

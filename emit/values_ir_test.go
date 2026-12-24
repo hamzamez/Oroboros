@@ -78,7 +78,7 @@ func TestJavaSharesRecordsByShape(t *testing.T) {
 func TestResultArityMustMatch(t *testing.T) {
 	_, err := genOn(t, "go", `use go
 export fn three(a ∈ Int) (Int × Int × Int) { (a, a) }`, "three")
-	if err == nil || !strings.Contains(err.Error(), "does not produce them") {
+	if err == nil || !strings.Contains(err.Error(), "its header says it answers Int × Int × Int, and its body answers a tuple") {
 		t.Errorf("declaring 3 results and producing 2 must be refused, got %v", err)
 	}
 }

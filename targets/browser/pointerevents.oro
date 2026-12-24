@@ -34,6 +34,7 @@ module browser/MouseEvent {
 }
 
 module browser/MouseEventInit {
+    repr browser.MouseEventInit record
     pub fn new() (browser.MouseEventInit) { host expr "({})" }
     pub fn screenX(self ∈ browser.MouseEventInit) (Option(-2^31..2^31-1)) { host expr "(${self}.screenX ?? null)" }
     pub fn set_screenX(self ∈ browser.MouseEventInit, value ∈ -2^31..2^31-1) () { host stmt "${self}.screenX = ${value}" }
@@ -76,6 +77,7 @@ module browser/PointerEvent {
 }
 
 module browser/PointerEventInit {
+    repr browser.PointerEventInit record
     pub fn new() (browser.PointerEventInit) { host expr "({})" }
     pub fn pointerId(self ∈ browser.PointerEventInit) (Option(-2^31..2^31-1)) { host expr "(${self}.pointerId ?? null)" }
     pub fn set_pointerId(self ∈ browser.PointerEventInit, value ∈ -2^31..2^31-1) () { host stmt "${self}.pointerId = ${value}" }
@@ -119,6 +121,7 @@ module browser/WheelEvent {
 }
 
 module browser/WheelEventInit {
+    repr browser.WheelEventInit record
     pub fn new() (browser.WheelEventInit) { host expr "({})" }
     pub fn deltaX(self ∈ browser.WheelEventInit) (Option(F64)) { host expr "(${self}.deltaX ?? null)" }
     pub fn set_deltaX(self ∈ browser.WheelEventInit, value ∈ F64) () { host stmt "${self}.deltaX = ${value}" }

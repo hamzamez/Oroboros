@@ -7,6 +7,7 @@ module browser/TransitionEvent {
 }
 
 module browser/TransitionEventInit {
+    repr browser.TransitionEventInit record
     pub fn new() (browser.TransitionEventInit) { host expr "({})" }
     pub fn animation(self ∈ browser.TransitionEventInit) (Option(browser.CSSTransition)) { host expr "(${self}.animation ?? null)" }
     pub fn set_animation(self ∈ browser.TransitionEventInit, value ∈ Option(browser.CSSTransition)) () { host stmt "${self}.animation = ${value}" }

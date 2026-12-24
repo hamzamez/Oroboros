@@ -17,6 +17,7 @@ module browser/ImageCapture {
 }
 
 module browser/MediaSettingsRange {
+    repr browser.MediaSettingsRange record
     pub fn new() (browser.MediaSettingsRange) { host expr "({})" }
     pub fn max(self ∈ browser.MediaSettingsRange) (Option(F64)) { host expr "(${self}.max ?? null)" }
     pub fn set_max(self ∈ browser.MediaSettingsRange, value ∈ F64) () { host stmt "${self}.max = ${value}" }
@@ -27,6 +28,7 @@ module browser/MediaSettingsRange {
 }
 
 module browser/PhotoCapabilities {
+    repr browser.PhotoCapabilities record
     pub fn new() (browser.PhotoCapabilities) { host expr "({})" }
     pub fn redEyeReduction(self ∈ browser.PhotoCapabilities) (Option(browser.RedEyeReduction)) { host expr "(${self}.redEyeReduction ?? null)" }
     pub fn set_redEyeReduction(self ∈ browser.PhotoCapabilities, value ∈ browser.RedEyeReduction) () { host stmt "${self}.redEyeReduction = ${value}" }
@@ -39,6 +41,7 @@ module browser/PhotoCapabilities {
 }
 
 module browser/PhotoSettings {
+    repr browser.PhotoSettings record
     pub fn new() (browser.PhotoSettings) { host expr "({})" }
     pub fn fillLightMode(self ∈ browser.PhotoSettings) (Option(browser.FillLightMode)) { host expr "(${self}.fillLightMode ?? null)" }
     pub fn set_fillLightMode(self ∈ browser.PhotoSettings, value ∈ browser.FillLightMode) () { host stmt "${self}.fillLightMode = ${value}" }

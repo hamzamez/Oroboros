@@ -28,6 +28,7 @@ module browser/IntersectionObserverEntry {
 }
 
 module browser/IntersectionObserverInit {
+    repr browser.IntersectionObserverInit record
     pub fn new() (browser.IntersectionObserverInit) { host expr "({})" }
     pub fn root(self ∈ browser.IntersectionObserverInit) (Option(browser.Value)) { host expr "(${self}.root ?? null)" }
     pub fn set_root(self ∈ browser.IntersectionObserverInit, value ∈ Option(browser.Element)) () { host stmt "${self}.root = ${value}" }

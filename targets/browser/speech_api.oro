@@ -96,6 +96,7 @@ module browser/SpeechRecognitionErrorEvent {
 }
 
 module browser/SpeechRecognitionErrorEventInit {
+    repr browser.SpeechRecognitionErrorEventInit record
     pub fn new(error ∈ browser.SpeechRecognitionErrorCode) (browser.SpeechRecognitionErrorEventInit) { host expr "({ error: ${error} })" }
     pub fn error(self ∈ browser.SpeechRecognitionErrorEventInit) (browser.SpeechRecognitionErrorCode) { host expr "${self}.error" }
     pub fn set_error(self ∈ browser.SpeechRecognitionErrorEventInit, value ∈ browser.SpeechRecognitionErrorCode) () { host stmt "${self}.error = ${value}" }
@@ -111,6 +112,7 @@ module browser/SpeechRecognitionEvent {
 }
 
 module browser/SpeechRecognitionEventInit {
+    repr browser.SpeechRecognitionEventInit record
     pub fn new(results ∈ browser.SpeechRecognitionResultList) (browser.SpeechRecognitionEventInit) { host expr "({ results: ${results} })" }
     pub fn resultIndex(self ∈ browser.SpeechRecognitionEventInit) (Option(0..2^32-1)) { host expr "(${self}.resultIndex ?? null)" }
     pub fn set_resultIndex(self ∈ browser.SpeechRecognitionEventInit, value ∈ 0..2^32-1) () { host stmt "${self}.resultIndex = ${value}" }
@@ -186,6 +188,7 @@ module browser/SpeechSynthesisErrorEvent {
 }
 
 module browser/SpeechSynthesisErrorEventInit {
+    repr browser.SpeechSynthesisErrorEventInit record
     pub fn new(error ∈ browser.SpeechSynthesisErrorCode, utterance ∈ browser.SpeechSynthesisUtterance) (browser.SpeechSynthesisErrorEventInit) { host expr "({ error: ${error}, utterance: ${utterance} })" }
     pub fn error(self ∈ browser.SpeechSynthesisErrorEventInit) (browser.SpeechSynthesisErrorCode) { host expr "${self}.error" }
     pub fn set_error(self ∈ browser.SpeechSynthesisErrorEventInit, value ∈ browser.SpeechSynthesisErrorCode) () { host stmt "${self}.error = ${value}" }
@@ -201,6 +204,7 @@ module browser/SpeechSynthesisEvent {
 }
 
 module browser/SpeechSynthesisEventInit {
+    repr browser.SpeechSynthesisEventInit record
     pub fn new(utterance ∈ browser.SpeechSynthesisUtterance) (browser.SpeechSynthesisEventInit) { host expr "({ utterance: ${utterance} })" }
     pub fn utterance(self ∈ browser.SpeechSynthesisEventInit) (browser.SpeechSynthesisUtterance) { host expr "${self}.utterance" }
     pub fn set_utterance(self ∈ browser.SpeechSynthesisEventInit, value ∈ browser.SpeechSynthesisUtterance) () { host stmt "${self}.utterance = ${value}" }

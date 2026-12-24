@@ -12,11 +12,8 @@ use browser/HTMLCanvasElement
 use browser/Node
 use browser/Promise
 use browser/VideoEncoder
-use browser/VideoEncoderConfig
-use browser/VideoEncoderInit
 use browser/VideoEncoderSupport
 use browser/VideoFrame
-use browser/VideoFrameInit
 use browser/document
 use result
 
@@ -30,9 +27,7 @@ fn frame(c ∈ browser.HTMLCanvasElement, g ∈ browser.CanvasRenderingContext2D
     CanvasRenderingContext2D.fillRect(g, 0, 0, 320, 240)
     CanvasRenderingContext2D.set_fillStyle(g, "teal")
     CanvasRenderingContext2D.fillRect(g, 10 * k, 100, 60, 60)
-    i = VideoFrameInit.new()
-    VideoFrameInit.set_timestamp(i, 40000 * k)
-    VideoFrame.new_HTMLCanvasElement(c, i)
+    VideoFrame.new_HTMLCanvasElement(c, record { timestamp : 40000 * k })
 }
 
 fn write(e ∈ browser.VideoEncoder, c ∈ browser.HTMLCanvasElement, g ∈ browser.CanvasRenderingContext2D) () {
@@ -46,13 +41,12 @@ fn measure(name ∈ String, codec ∈ String, n ∈ 0..2^50 inout, c ∈ browser
     case document.getElementById(name) {
         'none -> ()
         'some(cell) -> {
-            how = VideoEncoderConfig.new(codec, 320, 240)
-            VideoEncoderConfig.set_bitrate(how, 200000)
+            how = record { codec : codec, width : 320, height : 240, bitrate : 200000 }
             case VideoEncoder.isConfigSupported(how) {
                 result.'err(_) -> say(cell, "not over plain http")
                 result.'ok(asked) -> `Promise.then2`(browser.VideoEncoderSupport)(asked, fn(s) {
                     if VideoEncoderSupport.supported(s) == 'some(true) {
-                        case VideoEncoder.new(VideoEncoderInit.new(fn(chunk, _) { add(n, EncodedVideoChunk.byteLength(chunk)) }, fn(_) { say(cell, "failed") })) {
+                        case VideoEncoder.new(record { output : fn(chunk, _) { add(n, EncodedVideoChunk.byteLength(chunk)) }, error : fn(_) { say(cell, "failed") } }) {
                             result.'err(_) -> say(cell, "not here")
                             result.'ok(e) -> {
                                 VideoEncoder.configure(e, how)

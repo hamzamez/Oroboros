@@ -20,6 +20,7 @@ module browser/SecurityPolicyViolationEventDisposition {
 }
 
 module browser/SecurityPolicyViolationEventInit {
+    repr browser.SecurityPolicyViolationEventInit record
     pub fn new() (browser.SecurityPolicyViolationEventInit) { host expr "({})" }
     pub fn documentURI(self ∈ browser.SecurityPolicyViolationEventInit) (Option(String)) { host expr "(${self}.documentURI ?? null)" }
     pub fn set_documentURI(self ∈ browser.SecurityPolicyViolationEventInit, value ∈ js.DOMString) () { host stmt "${self}.documentURI = ${value}" }

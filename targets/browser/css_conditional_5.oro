@@ -1,4 +1,5 @@
 module browser/CSSContainerCondition {
+    repr browser.CSSContainerCondition record
     pub fn new(name ∈ js.DOMString, query ∈ js.DOMString) (browser.CSSContainerCondition) { host expr "({ name: ${name}, query: ${query} })" }
     pub fn name(self ∈ browser.CSSContainerCondition) (js.DOMString) { host expr "${self}.name" }
     pub fn set_name(self ∈ browser.CSSContainerCondition, value ∈ js.DOMString) () { host stmt "${self}.name = ${value}" }

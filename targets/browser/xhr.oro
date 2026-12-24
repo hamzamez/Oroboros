@@ -27,6 +27,7 @@ module browser/ProgressEvent {
 }
 
 module browser/ProgressEventInit {
+    repr browser.ProgressEventInit record
     pub fn new() (browser.ProgressEventInit) { host expr "({})" }
     pub fn lengthComputable(self ∈ browser.ProgressEventInit) (Option(Bool)) { host expr "(${self}.lengthComputable ?? null)" }
     pub fn set_lengthComputable(self ∈ browser.ProgressEventInit, value ∈ Bool) () { host stmt "${self}.lengthComputable = ${value}" }

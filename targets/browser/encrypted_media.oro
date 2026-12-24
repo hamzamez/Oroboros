@@ -8,6 +8,7 @@ module browser/MediaEncryptedEvent {
 }
 
 module browser/MediaEncryptedEventInit {
+    repr browser.MediaEncryptedEventInit record
     pub fn new() (browser.MediaEncryptedEventInit) { host expr "({})" }
     pub fn initDataType(self ∈ browser.MediaEncryptedEventInit) (Option(js.DOMString)) { host expr "(${self}.initDataType ?? null)" }
     pub fn set_initDataType(self ∈ browser.MediaEncryptedEventInit, value ∈ js.DOMString) () { host stmt "${self}.initDataType = ${value}" }
@@ -23,6 +24,7 @@ module browser/MediaKeyMessageEvent {
 }
 
 module browser/MediaKeyMessageEventInit {
+    repr browser.MediaKeyMessageEventInit record
     pub fn new(messageType ∈ browser.MediaKeyMessageType, message ∈ browser.ArrayBuffer) (browser.MediaKeyMessageEventInit) { host expr "({ messageType: ${messageType}, message: ${message} })" }
     pub fn messageType(self ∈ browser.MediaKeyMessageEventInit) (browser.MediaKeyMessageType) { host expr "${self}.messageType" }
     pub fn set_messageType(self ∈ browser.MediaKeyMessageEventInit, value ∈ browser.MediaKeyMessageType) () { host stmt "${self}.messageType = ${value}" }
@@ -93,6 +95,7 @@ module browser/MediaKeySystemAccess {
 }
 
 module browser/MediaKeySystemConfiguration {
+    repr browser.MediaKeySystemConfiguration record
     pub fn new() (browser.MediaKeySystemConfiguration) { host expr "({})" }
     pub fn label(self ∈ browser.MediaKeySystemConfiguration) (Option(js.DOMString)) { host expr "(${self}.label ?? null)" }
     pub fn set_label(self ∈ browser.MediaKeySystemConfiguration, value ∈ js.DOMString) () { host stmt "${self}.label = ${value}" }
@@ -111,6 +114,7 @@ module browser/MediaKeySystemConfiguration {
 }
 
 module browser/MediaKeySystemMediaCapability {
+    repr browser.MediaKeySystemMediaCapability record
     pub fn new() (browser.MediaKeySystemMediaCapability) { host expr "({})" }
     pub fn contentType(self ∈ browser.MediaKeySystemMediaCapability) (Option(js.DOMString)) { host expr "(${self}.contentType ?? null)" }
     pub fn set_contentType(self ∈ browser.MediaKeySystemMediaCapability, value ∈ js.DOMString) () { host stmt "${self}.contentType = ${value}" }
@@ -128,6 +132,7 @@ module browser/MediaKeys {
 }
 
 module browser/MediaKeysPolicy {
+    repr browser.MediaKeysPolicy record
     pub fn new() (browser.MediaKeysPolicy) { host expr "({})" }
     pub fn minHdcpVersion(self ∈ browser.MediaKeysPolicy) (Option(js.DOMString)) { host expr "(${self}.minHdcpVersion ?? null)" }
     pub fn set_minHdcpVersion(self ∈ browser.MediaKeysPolicy, value ∈ js.DOMString) () { host stmt "${self}.minHdcpVersion = ${value}" }

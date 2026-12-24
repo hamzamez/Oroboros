@@ -6,6 +6,7 @@ module browser/PictureInPictureEvent {
 }
 
 module browser/PictureInPictureEventInit {
+    repr browser.PictureInPictureEventInit record
     pub fn new(pictureInPictureWindow ∈ browser.PictureInPictureWindow) (browser.PictureInPictureEventInit) { host expr "({ pictureInPictureWindow: ${pictureInPictureWindow} })" }
     pub fn pictureInPictureWindow(self ∈ browser.PictureInPictureEventInit) (browser.PictureInPictureWindow) { host expr "${self}.pictureInPictureWindow" }
     pub fn set_pictureInPictureWindow(self ∈ browser.PictureInPictureEventInit, value ∈ browser.PictureInPictureWindow) () { host stmt "${self}.pictureInPictureWindow = ${value}" }

@@ -561,6 +561,7 @@ func (pg *Page) Draft() (files, rows map[string]string, walls map[string]int, na
 				fields = append(fields, p.Name+": "+h)
 			}
 			if why == "" {
+				line(fmt.Sprintf("repr browser.%s record", n)) // a program writes one as a record of its members (ADR 0285)
 				line(fmt.Sprintf("pub fn new(%s) (browser.%s) { host expr %q }", strings.Join(ps, ", "), n, strings.Replace("({ "+strings.Join(fields, ", ")+" })", "({  })", "({})", 1)))
 			} else {
 				line("// new: " + why)

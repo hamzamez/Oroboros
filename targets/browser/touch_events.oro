@@ -29,6 +29,7 @@ module browser/TouchEvent {
 }
 
 module browser/TouchEventInit {
+    repr browser.TouchEventInit record
     pub fn new() (browser.TouchEventInit) { host expr "({})" }
     pub fn touches(self ∈ browser.TouchEventInit) (r ∈ Option(Array(browser.Touch))) ensure r ↦ _ { host expr "(${self}.touches ?? null)" }
     pub fn set_touches(self ∈ browser.TouchEventInit, value ∈ Array(browser.Touch)) () ensure value' == value { host stmt "${self}.touches = ${value}" }
@@ -39,6 +40,7 @@ module browser/TouchEventInit {
 }
 
 module browser/TouchInit {
+    repr browser.TouchInit record
     pub fn new(identifier ∈ -2^31..2^31-1, target ∈ browser.EventTarget) (browser.TouchInit) { host expr "({ identifier: ${identifier}, target: ${target} })" }
     pub fn identifier(self ∈ browser.TouchInit) (-2^31..2^31-1) { host expr "${self}.identifier" }
     pub fn set_identifier(self ∈ browser.TouchInit, value ∈ -2^31..2^31-1) () { host stmt "${self}.identifier = ${value}" }

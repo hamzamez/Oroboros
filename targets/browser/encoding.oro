@@ -2,6 +2,7 @@
 // encoding which may come from a server and be none, so new1 throws; it takes octets that are none for U+FFFD, or, made fatal, throws. With stream it
 // keeps the start of a letter cut in two for the next call. encodeInto writes in a table lent to it, and says how much it read and wrote.
 module browser/TextDecodeOptions {
+    repr browser.TextDecodeOptions record
     pub fn new() (browser.TextDecodeOptions) { host expr "({})" }
     pub fn stream(self ∈ browser.TextDecodeOptions) (Option(Bool)) { host expr "(${self}.stream ?? null)" }
     pub fn set_stream(self ∈ browser.TextDecodeOptions, value ∈ Bool) () { host stmt "${self}.stream = ${value}" }
@@ -18,6 +19,7 @@ module browser/TextDecoder {
 }
 
 module browser/TextDecoderOptions {
+    repr browser.TextDecoderOptions record
     pub fn new() (browser.TextDecoderOptions) { host expr "({})" }
     pub fn fatal(self ∈ browser.TextDecoderOptions) (Option(Bool)) { host expr "(${self}.fatal ?? null)" }
     pub fn set_fatal(self ∈ browser.TextDecoderOptions, value ∈ Bool) () { host stmt "${self}.fatal = ${value}" }
@@ -44,6 +46,7 @@ module browser/TextEncoder {
 }
 
 module browser/TextEncoderEncodeIntoResult {
+    repr browser.TextEncoderEncodeIntoResult record
     pub fn new() (browser.TextEncoderEncodeIntoResult) { host expr "({})" }
     pub fn read(self ∈ browser.TextEncoderEncodeIntoResult) (Option(0..2^53-1)) { host expr "(${self}.read ?? null)" }
     pub fn set_read(self ∈ browser.TextEncoderEncodeIntoResult, value ∈ 0..2^53-1) () { host stmt "${self}.read = ${value}" }

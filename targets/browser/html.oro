@@ -15,6 +15,7 @@
 // - An element of the program's own is not reached: customElements.define wants a JavaScript
 //   class, and no function of a program is one.
 module browser/AssignedNodesOptions {
+    repr browser.AssignedNodesOptions record
     pub fn new() (browser.AssignedNodesOptions) { host expr "({})" }
     pub fn flatten(self ∈ browser.AssignedNodesOptions) (Option(Bool)) { host expr "(${self}.flatten ?? null)" }
     pub fn set_flatten(self ∈ browser.AssignedNodesOptions, value ∈ Bool) () { host stmt "${self}.flatten = ${value}" }
@@ -58,6 +59,7 @@ module browser/CloseWatcher {
 }
 
 module browser/CloseWatcherOptions {
+    repr browser.CloseWatcherOptions record
     pub fn new() (browser.CloseWatcherOptions) { host expr "({})" }
     pub fn signal(self ∈ browser.CloseWatcherOptions) (Option(browser.AbortSignal)) { host expr "(${self}.signal ?? null)" }
     pub fn set_signal(self ∈ browser.CloseWatcherOptions, value ∈ browser.AbortSignal) () { host stmt "${self}.signal = ${value}" }
@@ -75,6 +77,7 @@ module browser/CommandEvent {
 }
 
 module browser/CommandEventInit {
+    repr browser.CommandEventInit record
     pub fn new() (browser.CommandEventInit) { host expr "({})" }
     pub fn source(self ∈ browser.CommandEventInit) (Option(browser.Element)) { host expr "(${self}.source ?? null)" }
     pub fn set_source(self ∈ browser.CommandEventInit, value ∈ Option(browser.Element)) () { host stmt "${self}.source = ${value}" }
@@ -170,12 +173,14 @@ module browser/DragEvent {
 }
 
 module browser/DragEventInit {
+    repr browser.DragEventInit record
     pub fn new() (browser.DragEventInit) { host expr "({})" }
     pub fn dataTransfer(self ∈ browser.DragEventInit) (Option(browser.DataTransfer)) { host expr "(${self}.dataTransfer ?? null)" }
     pub fn set_dataTransfer(self ∈ browser.DragEventInit, value ∈ Option(browser.DataTransfer)) () { host stmt "${self}.dataTransfer = ${value}" }
 }
 
 module browser/ElementDefinitionOptions {
+    repr browser.ElementDefinitionOptions record
     pub fn new() (browser.ElementDefinitionOptions) { host expr "({})" }
     pub fn extends(self ∈ browser.ElementDefinitionOptions) (Option(js.DOMString)) { host expr "(${self}.extends ?? null)" }
     pub fn set_extends(self ∈ browser.ElementDefinitionOptions, value ∈ js.DOMString) () { host stmt "${self}.extends = ${value}" }
@@ -318,6 +323,7 @@ module browser/ErrorEvent {
 }
 
 module browser/ErrorEventInit {
+    repr browser.ErrorEventInit record
     pub fn new() (browser.ErrorEventInit) { host expr "({})" }
     pub fn message(self ∈ browser.ErrorEventInit) (Option(js.DOMString)) { host expr "(${self}.message ?? null)" }
     pub fn set_message(self ∈ browser.ErrorEventInit, value ∈ js.DOMString) () { host stmt "${self}.message = ${value}" }
@@ -349,6 +355,7 @@ module browser/EventSource {
 }
 
 module browser/EventSourceInit {
+    repr browser.EventSourceInit record
     pub fn new() (browser.EventSourceInit) { host expr "({})" }
     pub fn withCredentials(self ∈ browser.EventSourceInit) (Option(Bool)) { host expr "(${self}.withCredentials ?? null)" }
     pub fn set_withCredentials(self ∈ browser.EventSourceInit, value ∈ Bool) () { host stmt "${self}.withCredentials = ${value}" }
@@ -360,6 +367,7 @@ module browser/External {
 }
 
 module browser/FocusOptions {
+    repr browser.FocusOptions record
     pub fn new() (browser.FocusOptions) { host expr "({})" }
     pub fn preventScroll(self ∈ browser.FocusOptions) (Option(Bool)) { host expr "(${self}.preventScroll ?? null)" }
     pub fn set_preventScroll(self ∈ browser.FocusOptions, value ∈ Bool) () { host stmt "${self}.preventScroll = ${value}" }
@@ -373,12 +381,14 @@ module browser/FormDataEvent {
 }
 
 module browser/FormDataEventInit {
+    repr browser.FormDataEventInit record
     pub fn new(formData ∈ browser.FormData) (browser.FormDataEventInit) { host expr "({ formData: ${formData} })" }
     pub fn formData(self ∈ browser.FormDataEventInit) (browser.FormData) { host expr "${self}.formData" }
     pub fn set_formData(self ∈ browser.FormDataEventInit, value ∈ browser.FormData) () { host stmt "${self}.formData = ${value}" }
 }
 
 module browser/GetHTMLOptions {
+    repr browser.GetHTMLOptions record
     pub fn new() (browser.GetHTMLOptions) { host expr "({})" }
     pub fn serializableShadowRoots(self ∈ browser.GetHTMLOptions) (Option(Bool)) { host expr "(${self}.serializableShadowRoots ?? null)" }
     pub fn set_serializableShadowRoots(self ∈ browser.GetHTMLOptions, value ∈ Bool) () { host stmt "${self}.serializableShadowRoots = ${value}" }
@@ -414,6 +424,7 @@ module browser/HashChangeEvent {
 }
 
 module browser/HashChangeEventInit {
+    repr browser.HashChangeEventInit record
     pub fn new() (browser.HashChangeEventInit) { host expr "({})" }
     pub fn oldURL(self ∈ browser.HashChangeEventInit) (Option(String)) { host expr "(${self}.oldURL ?? null)" }
     pub fn set_oldURL(self ∈ browser.HashChangeEventInit, value ∈ js.DOMString) () { host stmt "${self}.oldURL = ${value}" }
@@ -437,6 +448,7 @@ module browser/History {
 }
 
 module browser/ImageEncodeOptions {
+    repr browser.ImageEncodeOptions record
     pub fn new() (browser.ImageEncodeOptions) { host expr "({})" }
     pub fn type(self ∈ browser.ImageEncodeOptions) (Option(js.DOMString)) { host expr "(${self}.type ?? null)" }
     pub fn set_type(self ∈ browser.ImageEncodeOptions, value ∈ js.DOMString) () { host stmt "${self}.type = ${value}" }
@@ -508,6 +520,7 @@ module browser/MessageEvent {
 }
 
 module browser/MessageEventInit {
+    repr browser.MessageEventInit record
     pub fn new() (browser.MessageEventInit) { host expr "({})" }
     pub fn data(self ∈ browser.MessageEventInit) (Option(browser.Value)) { host expr "(${self}.data ?? null)" }
     pub fn set_data(self ∈ browser.MessageEventInit, value ∈ browser.Value) () { host stmt "${self}.data = ${value}" }
@@ -565,6 +578,7 @@ module browser/NavigateEvent {
 }
 
 module browser/NavigateEventInit {
+    repr browser.NavigateEventInit record
     pub fn new(destination ∈ browser.NavigationDestination, signal ∈ browser.AbortSignal) (browser.NavigateEventInit) { host expr "({ destination: ${destination}, signal: ${signal} })" }
     pub fn navigationType(self ∈ browser.NavigateEventInit) (Option(browser.NavigationType)) { host expr "(${self}.navigationType ?? null)" }
     pub fn set_navigationType(self ∈ browser.NavigateEventInit, value ∈ browser.NavigationType) () { host stmt "${self}.navigationType = ${value}" }
@@ -626,6 +640,7 @@ module browser/NavigationCurrentEntryChangeEvent {
 }
 
 module browser/NavigationCurrentEntryChangeEventInit {
+    repr browser.NavigationCurrentEntryChangeEventInit record
     pub fn new(from ∈ browser.NavigationHistoryEntry) (browser.NavigationCurrentEntryChangeEventInit) { host expr "({ from: ${from} })" }
     pub fn navigationType(self ∈ browser.NavigationCurrentEntryChangeEventInit) (Option(browser.NavigationType)) { host expr "(${self}.navigationType ?? null)" }
     pub fn set_navigationType(self ∈ browser.NavigationCurrentEntryChangeEventInit, value ∈ Option(browser.NavigationType)) () { host stmt "${self}.navigationType = ${value}" }
@@ -665,6 +680,7 @@ module browser/NavigationHistoryEntry {
 }
 
 module browser/NavigationInterceptOptions {
+    repr browser.NavigationInterceptOptions record
     pub fn new() (browser.NavigationInterceptOptions) { host expr "({})" }
     // precommitHandler: a function as an answer
     pub fn set_precommitHandler(self ∈ browser.NavigationInterceptOptions, value ∈ browser.NavigationPrecommitHandler) () { host stmt "${self}.precommitHandler = ${value}" }
@@ -677,6 +693,7 @@ module browser/NavigationInterceptOptions {
 }
 
 module browser/NavigationNavigateOptions {
+    repr browser.NavigationNavigateOptions record
     pub fn new() (browser.NavigationNavigateOptions) { host expr "({})" }
     pub fn state(self ∈ browser.NavigationNavigateOptions) (Option(browser.Value)) { host expr "(${self}.state ?? null)" }
     pub fn set_state(self ∈ browser.NavigationNavigateOptions, value ∈ browser.Value) () { host stmt "${self}.state = ${value}" }
@@ -685,6 +702,7 @@ module browser/NavigationNavigateOptions {
 }
 
 module browser/NavigationOptions {
+    repr browser.NavigationOptions record
     pub fn new() (browser.NavigationOptions) { host expr "({})" }
     pub fn info(self ∈ browser.NavigationOptions) (Option(browser.Value)) { host expr "(${self}.info ?? null)" }
     pub fn set_info(self ∈ browser.NavigationOptions, value ∈ browser.Value) () { host stmt "${self}.info = ${value}" }
@@ -696,12 +714,14 @@ module browser/NavigationPrecommitController {
 }
 
 module browser/NavigationReloadOptions {
+    repr browser.NavigationReloadOptions record
     pub fn new() (browser.NavigationReloadOptions) { host expr "({})" }
     pub fn state(self ∈ browser.NavigationReloadOptions) (Option(browser.Value)) { host expr "(${self}.state ?? null)" }
     pub fn set_state(self ∈ browser.NavigationReloadOptions, value ∈ browser.Value) () { host stmt "${self}.state = ${value}" }
 }
 
 module browser/NavigationResult {
+    repr browser.NavigationResult record
     pub fn new() (browser.NavigationResult) { host expr "({})" }
     pub fn committed(self ∈ browser.NavigationResult) (Option(browser.Promise(browser.NavigationHistoryEntry))) { host expr "(${self}.committed ?? null)" }
     pub fn set_committed(self ∈ browser.NavigationResult, value ∈ browser.Promise(browser.NavigationHistoryEntry)) () { host stmt "${self}.committed = ${value}" }
@@ -729,6 +749,7 @@ module browser/NavigationType {
 }
 
 module browser/NavigationUpdateCurrentEntryOptions {
+    repr browser.NavigationUpdateCurrentEntryOptions record
     pub fn new(state ∈ browser.Value) (browser.NavigationUpdateCurrentEntryOptions) { host expr "({ state: ${state} })" }
     pub fn state(self ∈ browser.NavigationUpdateCurrentEntryOptions) (browser.Value) { host expr "${self}.state" }
     pub fn set_state(self ∈ browser.NavigationUpdateCurrentEntryOptions, value ∈ browser.Value) () { host stmt "${self}.state = ${value}" }
@@ -811,6 +832,7 @@ module browser/PageRevealEvent {
 }
 
 module browser/PageRevealEventInit {
+    repr browser.PageRevealEventInit record
     pub fn new() (browser.PageRevealEventInit) { host expr "({})" }
     pub fn viewTransition(self ∈ browser.PageRevealEventInit) (Option(browser.ViewTransition)) { host expr "(${self}.viewTransition ?? null)" }
     pub fn set_viewTransition(self ∈ browser.PageRevealEventInit, value ∈ Option(browser.ViewTransition)) () { host stmt "${self}.viewTransition = ${value}" }
@@ -823,6 +845,7 @@ module browser/PageSwapEvent {
 }
 
 module browser/PageSwapEventInit {
+    repr browser.PageSwapEventInit record
     pub fn new() (browser.PageSwapEventInit) { host expr "({})" }
     pub fn activation(self ∈ browser.PageSwapEventInit) (Option(browser.NavigationActivation)) { host expr "(${self}.activation ?? null)" }
     pub fn set_activation(self ∈ browser.PageSwapEventInit, value ∈ Option(browser.NavigationActivation)) () { host stmt "${self}.activation = ${value}" }
@@ -836,12 +859,14 @@ module browser/PageTransitionEvent {
 }
 
 module browser/PageTransitionEventInit {
+    repr browser.PageTransitionEventInit record
     pub fn new() (browser.PageTransitionEventInit) { host expr "({})" }
     pub fn persisted(self ∈ browser.PageTransitionEventInit) (Option(Bool)) { host expr "(${self}.persisted ?? null)" }
     pub fn set_persisted(self ∈ browser.PageTransitionEventInit, value ∈ Bool) () { host stmt "${self}.persisted = ${value}" }
 }
 
 module browser/ParseHTMLUnsafeOptions {
+    repr browser.ParseHTMLUnsafeOptions record
     pub fn new() (browser.ParseHTMLUnsafeOptions) { host expr "({})" }
     pub fn sanitizer(self ∈ browser.ParseHTMLUnsafeOptions) (Option(browser.Value)) { host expr "(${self}.sanitizer ?? null)" }
     pub fn set_sanitizer(self ∈ browser.ParseHTMLUnsafeOptions, value ∈ browser.Sanitizer) () { host stmt "${self}.sanitizer = ${value}" }
@@ -872,6 +897,7 @@ module browser/PopStateEvent {
 }
 
 module browser/PopStateEventInit {
+    repr browser.PopStateEventInit record
     pub fn new() (browser.PopStateEventInit) { host expr "({})" }
     pub fn state(self ∈ browser.PopStateEventInit) (Option(browser.Value)) { host expr "(${self}.state ?? null)" }
     pub fn set_state(self ∈ browser.PopStateEventInit, value ∈ browser.Value) () { host stmt "${self}.state = ${value}" }
@@ -899,6 +925,7 @@ module browser/PromiseRejectionEvent {
 }
 
 module browser/PromiseRejectionEventInit {
+    repr browser.PromiseRejectionEventInit record
     pub fn new(promise ∈ browser.Value) (browser.PromiseRejectionEventInit) { host expr "({ promise: ${promise} })" }
     pub fn promise(self ∈ browser.PromiseRejectionEventInit) (browser.Value) { host expr "${self}.promise" }
     pub fn set_promise(self ∈ browser.PromiseRejectionEventInit, value ∈ browser.Value) () { host stmt "${self}.promise = ${value}" }
@@ -938,6 +965,7 @@ module browser/Sanitizer {
 }
 
 module browser/SanitizerAttributeNamespace {
+    repr browser.SanitizerAttributeNamespace record
     pub fn new(name ∈ js.DOMString) (browser.SanitizerAttributeNamespace) { host expr "({ name: ${name} })" }
     pub fn name(self ∈ browser.SanitizerAttributeNamespace) (js.DOMString) { host expr "${self}.name" }
     pub fn set_name(self ∈ browser.SanitizerAttributeNamespace, value ∈ js.DOMString) () { host stmt "${self}.name = ${value}" }
@@ -946,6 +974,7 @@ module browser/SanitizerAttributeNamespace {
 }
 
 module browser/SanitizerConfig {
+    repr browser.SanitizerConfig record
     pub fn new() (browser.SanitizerConfig) { host expr "({})" }
     pub fn elements(self ∈ browser.SanitizerConfig) (r ∈ Option(Array(browser.Value))) ensure r ↦ _ { host expr "(${self}.elements ?? null)" }
     pub fn set_elements(self ∈ browser.SanitizerConfig, value ∈ Array(js.DOMString)) () ensure value' == value { host stmt "${self}.elements = ${value}" }
@@ -975,6 +1004,7 @@ module browser/SanitizerConfig {
 }
 
 module browser/SanitizerElementNamespace {
+    repr browser.SanitizerElementNamespace record
     pub fn new(name ∈ js.DOMString) (browser.SanitizerElementNamespace) { host expr "({ name: ${name} })" }
     pub fn name(self ∈ browser.SanitizerElementNamespace) (js.DOMString) { host expr "${self}.name" }
     pub fn set_name(self ∈ browser.SanitizerElementNamespace, value ∈ js.DOMString) () { host stmt "${self}.name = ${value}" }
@@ -983,6 +1013,7 @@ module browser/SanitizerElementNamespace {
 }
 
 module browser/SanitizerElementNamespaceWithAttributes {
+    repr browser.SanitizerElementNamespaceWithAttributes record
     pub fn new(name ∈ js.DOMString) (browser.SanitizerElementNamespaceWithAttributes) { host expr "({ name: ${name} })" }
     pub fn attributes(self ∈ browser.SanitizerElementNamespaceWithAttributes) (r ∈ Option(Array(browser.Value))) ensure r ↦ _ { host expr "(${self}.attributes ?? null)" }
     pub fn set_attributes(self ∈ browser.SanitizerElementNamespaceWithAttributes, value ∈ Array(js.DOMString)) () ensure value' == value { host stmt "${self}.attributes = ${value}" }
@@ -997,6 +1028,7 @@ module browser/SanitizerPresets {
 }
 
 module browser/SanitizerProcessingInstruction {
+    repr browser.SanitizerProcessingInstruction record
     pub fn new(target ∈ js.DOMString) (browser.SanitizerProcessingInstruction) { host expr "({ target: ${target} })" }
     pub fn target(self ∈ browser.SanitizerProcessingInstruction) (js.DOMString) { host expr "${self}.target" }
     pub fn set_target(self ∈ browser.SanitizerProcessingInstruction, value ∈ js.DOMString) () { host stmt "${self}.target = ${value}" }
@@ -1015,6 +1047,7 @@ module browser/SelectionMode {
 }
 
 module browser/SetHTMLOptions {
+    repr browser.SetHTMLOptions record
     pub fn new() (browser.SetHTMLOptions) { host expr "({})" }
     pub fn sanitizer(self ∈ browser.SetHTMLOptions) (Option(browser.Value)) { host expr "(${self}.sanitizer ?? null)" }
     pub fn set_sanitizer(self ∈ browser.SetHTMLOptions, value ∈ browser.Sanitizer) () { host stmt "${self}.sanitizer = ${value}" }
@@ -1023,6 +1056,7 @@ module browser/SetHTMLOptions {
 }
 
 module browser/SetHTMLUnsafeOptions {
+    repr browser.SetHTMLUnsafeOptions record
     pub fn new() (browser.SetHTMLUnsafeOptions) { host expr "({})" }
     pub fn sanitizer(self ∈ browser.SetHTMLUnsafeOptions) (Option(browser.Value)) { host expr "(${self}.sanitizer ?? null)" }
     pub fn set_sanitizer(self ∈ browser.SetHTMLUnsafeOptions, value ∈ browser.Sanitizer) () { host stmt "${self}.sanitizer = ${value}" }
@@ -1039,6 +1073,7 @@ module browser/SharedWorker {
 }
 
 module browser/ShowPopoverOptions {
+    repr browser.ShowPopoverOptions record
     pub fn new() (browser.ShowPopoverOptions) { host expr "({})" }
     pub fn source(self ∈ browser.ShowPopoverOptions) (Option(browser.HTMLElement)) { host expr "(${self}.source ?? null)" }
     pub fn set_source(self ∈ browser.ShowPopoverOptions, value ∈ browser.HTMLElement) () { host stmt "${self}.source = ${value}" }
@@ -1065,6 +1100,7 @@ module browser/StorageEvent {
 }
 
 module browser/StorageEventInit {
+    repr browser.StorageEventInit record
     pub fn new() (browser.StorageEventInit) { host expr "({})" }
     pub fn key(self ∈ browser.StorageEventInit) (Option(js.DOMString)) { host expr "(${self}.key ?? null)" }
     pub fn set_key(self ∈ browser.StorageEventInit, value ∈ Option(js.DOMString)) () { host stmt "${self}.key = ${value}" }
@@ -1079,6 +1115,7 @@ module browser/StorageEventInit {
 }
 
 module browser/StructuredSerializeOptions {
+    repr browser.StructuredSerializeOptions record
     pub fn new() (browser.StructuredSerializeOptions) { host expr "({})" }
     pub fn transfer(self ∈ browser.StructuredSerializeOptions) (r ∈ Option(Array(browser.Value))) ensure r ↦ _ { host expr "(${self}.transfer ?? null)" }
     pub fn set_transfer(self ∈ browser.StructuredSerializeOptions, value ∈ Array(browser.Value)) () ensure value' == value { host stmt "${self}.transfer = ${value}" }
@@ -1090,6 +1127,7 @@ module browser/SubmitEvent {
 }
 
 module browser/SubmitEventInit {
+    repr browser.SubmitEventInit record
     pub fn new() (browser.SubmitEventInit) { host expr "({})" }
     pub fn submitter(self ∈ browser.SubmitEventInit) (Option(browser.HTMLElement)) { host expr "(${self}.submitter ?? null)" }
     pub fn set_submitter(self ∈ browser.SubmitEventInit, value ∈ Option(browser.HTMLElement)) () { host stmt "${self}.submitter = ${value}" }
@@ -1176,6 +1214,7 @@ module browser/ToggleEvent {
 }
 
 module browser/ToggleEventInit {
+    repr browser.ToggleEventInit record
     pub fn new() (browser.ToggleEventInit) { host expr "({})" }
     pub fn oldState(self ∈ browser.ToggleEventInit) (Option(js.DOMString)) { host expr "(${self}.oldState ?? null)" }
     pub fn set_oldState(self ∈ browser.ToggleEventInit, value ∈ js.DOMString) () { host stmt "${self}.oldState = ${value}" }
@@ -1186,6 +1225,7 @@ module browser/ToggleEventInit {
 }
 
 module browser/TogglePopoverOptions {
+    repr browser.TogglePopoverOptions record
     pub fn new() (browser.TogglePopoverOptions) { host expr "({})" }
     pub fn force(self ∈ browser.TogglePopoverOptions) (Option(Bool)) { host expr "(${self}.force ?? null)" }
     pub fn set_force(self ∈ browser.TogglePopoverOptions, value ∈ Bool) () { host stmt "${self}.force = ${value}" }
@@ -1197,6 +1237,7 @@ module browser/TrackEvent {
 }
 
 module browser/TrackEventInit {
+    repr browser.TrackEventInit record
     pub fn new() (browser.TrackEventInit) { host expr "({})" }
     pub fn track(self ∈ browser.TrackEventInit) (Option(browser.Value)) { host expr "(${self}.track ?? null)" }
     pub fn set_track(self ∈ browser.TrackEventInit, value ∈ Option(browser.TextTrack)) () { host stmt "${self}.track = ${value}" }
@@ -1222,6 +1263,7 @@ module browser/ValidityState {
 }
 
 module browser/ValidityStateFlags {
+    repr browser.ValidityStateFlags record
     pub fn new() (browser.ValidityStateFlags) { host expr "({})" }
     pub fn valueMissing(self ∈ browser.ValidityStateFlags) (Option(Bool)) { host expr "(${self}.valueMissing ?? null)" }
     pub fn set_valueMissing(self ∈ browser.ValidityStateFlags, value ∈ Bool) () { host stmt "${self}.valueMissing = ${value}" }
@@ -1625,6 +1667,7 @@ module browser/Window {
 }
 
 module browser/WindowPostMessageOptions {
+    repr browser.WindowPostMessageOptions record
     pub fn new() (browser.WindowPostMessageOptions) { host expr "({})" }
     pub fn targetOrigin(self ∈ browser.WindowPostMessageOptions) (Option(String)) { host expr "(${self}.targetOrigin ?? null)" }
     pub fn set_targetOrigin(self ∈ browser.WindowPostMessageOptions, value ∈ js.DOMString) () { host stmt "${self}.targetOrigin = ${value}" }
@@ -1645,6 +1688,7 @@ module browser/Worker {
 }
 
 module browser/WorkerOptions {
+    repr browser.WorkerOptions record
     pub fn new() (browser.WorkerOptions) { host expr "({})" }
     pub fn name(self ∈ browser.WorkerOptions) (Option(js.DOMString)) { host expr "(${self}.name ?? null)" }
     pub fn set_name(self ∈ browser.WorkerOptions, value ∈ js.DOMString) () { host stmt "${self}.name = ${value}" }
@@ -1664,6 +1708,7 @@ module browser/Worklet {
 }
 
 module browser/WorkletOptions {
+    repr browser.WorkletOptions record
     pub fn new() (browser.WorkletOptions) { host expr "({})" }
     pub fn credentials(self ∈ browser.WorkletOptions) (Option(browser.RequestCredentials)) { host expr "(${self}.credentials ?? null)" }
     pub fn set_credentials(self ∈ browser.WorkletOptions, value ∈ browser.RequestCredentials) () { host stmt "${self}.credentials = ${value}" }

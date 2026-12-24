@@ -141,7 +141,7 @@ J names the base sets `Int`, `F64`, `Bool`, `String` and the formers `Array(V)` 
 | `map` | specified — a type, J's `Map(K, V)`, the injected constructor, and `repr map …` | [maps.md](maps.md) |
 | `buffer` | specified — a table lent as a place, the core's, J's `b ∈ Array(V) inout`; written `buffer(V)` at a J binder it is refused naming `inout` (ADR 0135, 0268) | [ADR 0020](../decisions/0020-uniqueness-on-parameters.md) |
 | `cell` | specified — `(cell T)`, the core's, J's `x ∈ T inout`; written `cell(T)` at a J binder it is refused naming `inout` (ADR 0135): the address of a T the host may read and write during the call and does not keep; `(cell go.Value)` a cell of any type in Go's box. Also a target's `(type (cell A) (host …))` | [local.md](local.md) §5, [ADR 0048](../decisions/0048-a-host-writes-a-cell-through-a-reference.md) |
-| `record` | specified — a record set's former, `record { l ∈ S }`, and a value's, `record { l : e }`; built (ADR 0128); and `repr I record { m, … }`, the interface I may be a record of functions, its methods' (ADR 0284, callbacks.md §10.1) | [data.md](data.md) §4 |
+| `record` | specified — a record set's former, `record { l ∈ S }`, and a value's, `record { l : e }`; built (ADR 0128); and `repr I record { m, … }`, the interface I may be a record of functions, its methods' (ADR 0284, callbacks.md §10.1), or `repr D record`, the host's product D may be a record of its members (ADR 0285) | [data.md](data.md) §4 |
 | `prod` | recorded — the internal spelling of a tuple type (`prod(A, B)`), J's `A × B`, reserved as a type former so no variant can take the name | `core/read.go` `TypeName` |
 
 ### Range endpoints

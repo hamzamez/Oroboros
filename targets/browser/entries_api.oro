@@ -29,6 +29,7 @@ module browser/FileSystemFileEntry {
 }
 
 module browser/FileSystemFlags {
+    repr browser.FileSystemFlags record
     pub fn new() (browser.FileSystemFlags) { host expr "({})" }
     pub fn create(self ∈ browser.FileSystemFlags) (Option(Bool)) { host expr "(${self}.create ?? null)" }
     pub fn set_create(self ∈ browser.FileSystemFlags, value ∈ Bool) () { host stmt "${self}.create = ${value}" }

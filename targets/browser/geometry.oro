@@ -71,6 +71,7 @@ module browser/DOMMatrix {
 }
 
 module browser/DOMMatrix2DInit {
+    repr browser.DOMMatrix2DInit record
     pub fn new() (browser.DOMMatrix2DInit) { host expr "({})" }
     pub fn a(self ∈ browser.DOMMatrix2DInit) (Option(js.number)) { host expr "(${self}.a ?? null)" }
     pub fn set_a(self ∈ browser.DOMMatrix2DInit, value ∈ js.number) () { host stmt "${self}.a = ${value}" }
@@ -99,6 +100,7 @@ module browser/DOMMatrix2DInit {
 }
 
 module browser/DOMMatrixInit {
+    repr browser.DOMMatrixInit record
     pub fn new() (browser.DOMMatrixInit) { host expr "({})" }
     pub fn m13(self ∈ browser.DOMMatrixInit) (Option(js.number)) { host expr "(${self}.m13 ?? null)" }
     pub fn set_m13(self ∈ browser.DOMMatrixInit, value ∈ js.number) () { host stmt "${self}.m13 = ${value}" }
@@ -190,6 +192,7 @@ module browser/DOMPoint {
 }
 
 module browser/DOMPointInit {
+    repr browser.DOMPointInit record
     pub fn new() (browser.DOMPointInit) { host expr "({})" }
     pub fn x(self ∈ browser.DOMPointInit) (Option(js.number)) { host expr "(${self}.x ?? null)" }
     pub fn set_x(self ∈ browser.DOMPointInit, value ∈ js.number) () { host stmt "${self}.x = ${value}" }
@@ -225,6 +228,7 @@ module browser/DOMQuad {
 }
 
 module browser/DOMQuadInit {
+    repr browser.DOMQuadInit record
     pub fn new() (browser.DOMQuadInit) { host expr "({})" }
     pub fn p1(self ∈ browser.DOMQuadInit) (Option(browser.DOMPointInit)) { host expr "(${self}.p1 ?? null)" }
     pub fn set_p1(self ∈ browser.DOMQuadInit, value ∈ browser.DOMPointInit) () { host stmt "${self}.p1 = ${value}" }
@@ -250,6 +254,7 @@ module browser/DOMRect {
 }
 
 module browser/DOMRectInit {
+    repr browser.DOMRectInit record
     pub fn new() (browser.DOMRectInit) { host expr "({})" }
     pub fn x(self ∈ browser.DOMRectInit) (Option(js.number)) { host expr "(${self}.x ?? null)" }
     pub fn set_x(self ∈ browser.DOMRectInit, value ∈ js.number) () { host stmt "${self}.x = ${value}" }

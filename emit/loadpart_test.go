@@ -244,7 +244,7 @@ func TestAFileOfModulesIsReadModuleByModule(t *testing.T) {
 	if bad := differ(tg); len(bad) > 0 {
 		t.Errorf("%d entries are not the whole's: %.900s", len(bad), strings.Join(bad[:min(len(bad), 6)], ", "))
 	}
-	for _, n := range []string{"browser/HTMLInputElement.value", "browser/HTMLInputElement.set-textContent"} {
+	for _, n := range []string{"browser/HTMLInputElement.value", RawName("browser/HTMLInputElement.set-textContent")} { // which takes an Option, and is a definition over the host's (retract.go)
 		if _, ok := tg.Prims.Get(n); !ok {
 			t.Errorf("%s is not there", n)
 		}
@@ -457,7 +457,7 @@ func partedAsRead(f *partFile, k int) (kept, all int, bad []string) {
 	f.of = nil
 	f.read()
 	want, named := map[string]bool{}, map[string]bool{}
-	r := &reached{words: map[string]bool{}, asked: map[string]bool{}, waiting: map[string][]*decl{}}
+	r := &reached{named: map[string]bool{}, words: map[string]bool{}, asked: map[string]bool{}, waiting: map[string][]*decl{}}
 	var chosen []*decl
 	i := 0
 	for _, p := range slices.Sorted(maps.Keys(f.of)) {

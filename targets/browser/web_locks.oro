@@ -6,6 +6,7 @@ module browser/Lock {
 }
 
 module browser/LockInfo {
+    repr browser.LockInfo record
     pub fn new() (browser.LockInfo) { host expr "({})" }
     pub fn name(self ∈ browser.LockInfo) (Option(js.DOMString)) { host expr "(${self}.name ?? null)" }
     pub fn set_name(self ∈ browser.LockInfo, value ∈ js.DOMString) () { host stmt "${self}.name = ${value}" }
@@ -22,6 +23,7 @@ module browser/LockManager {
 }
 
 module browser/LockManagerSnapshot {
+    repr browser.LockManagerSnapshot record
     pub fn new() (browser.LockManagerSnapshot) { host expr "({})" }
     pub fn held(self ∈ browser.LockManagerSnapshot) (r ∈ Option(Array(browser.LockInfo))) ensure r ↦ _ { host expr "(${self}.held ?? null)" }
     pub fn set_held(self ∈ browser.LockManagerSnapshot, value ∈ Array(browser.LockInfo)) () ensure value' == value { host stmt "${self}.held = ${value}" }
@@ -35,6 +37,7 @@ module browser/LockMode {
 }
 
 module browser/LockOptions {
+    repr browser.LockOptions record
     pub fn new() (browser.LockOptions) { host expr "({})" }
     pub fn mode(self ∈ browser.LockOptions) (Option(browser.LockMode)) { host expr "(${self}.mode ?? null)" }
     pub fn set_mode(self ∈ browser.LockOptions, value ∈ browser.LockMode) () { host stmt "${self}.mode = ${value}" }

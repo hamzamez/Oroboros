@@ -1753,9 +1753,10 @@ func (p *parser) reprForm() (TargetForm, error) {
 	}
 	if p.accept("record") { // an interface a program may be: a record of functions, its methods (ADR 0284)
 		f := ReprForm{Of: "record", Name: s}
-		if err := p.expect("{"); err != nil {
-			return nil, err
+		if !p.is("{") { // a product of the host's: a record of its members (ADR 0285)
+			return f, nil
 		}
+		p.next()
 		for !p.is("}") {
 			m := p.name()
 			if slices.Contains(f.Methods, m) {

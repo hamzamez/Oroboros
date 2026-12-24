@@ -19,6 +19,7 @@ module browser/DeviceMotionEventAcceleration {
 }
 
 module browser/DeviceMotionEventAccelerationInit {
+    repr browser.DeviceMotionEventAccelerationInit record
     pub fn new() (browser.DeviceMotionEventAccelerationInit) { host expr "({})" }
     pub fn x(self ∈ browser.DeviceMotionEventAccelerationInit) (Option(F64)) { host expr "(${self}.x ?? null)" }
     pub fn set_x(self ∈ browser.DeviceMotionEventAccelerationInit, value ∈ Option(F64)) () { host stmt "${self}.x = ${value}" }
@@ -29,6 +30,7 @@ module browser/DeviceMotionEventAccelerationInit {
 }
 
 module browser/DeviceMotionEventInit {
+    repr browser.DeviceMotionEventInit record
     pub fn new() (browser.DeviceMotionEventInit) { host expr "({})" }
     pub fn acceleration(self ∈ browser.DeviceMotionEventInit) (Option(browser.DeviceMotionEventAccelerationInit)) { host expr "(${self}.acceleration ?? null)" }
     pub fn set_acceleration(self ∈ browser.DeviceMotionEventInit, value ∈ browser.DeviceMotionEventAccelerationInit) () { host stmt "${self}.acceleration = ${value}" }
@@ -47,6 +49,7 @@ module browser/DeviceMotionEventRotationRate {
 }
 
 module browser/DeviceMotionEventRotationRateInit {
+    repr browser.DeviceMotionEventRotationRateInit record
     pub fn new() (browser.DeviceMotionEventRotationRateInit) { host expr "({})" }
     pub fn alpha(self ∈ browser.DeviceMotionEventRotationRateInit) (Option(F64)) { host expr "(${self}.alpha ?? null)" }
     pub fn set_alpha(self ∈ browser.DeviceMotionEventRotationRateInit, value ∈ Option(F64)) () { host stmt "${self}.alpha = ${value}" }
@@ -67,6 +70,7 @@ module browser/DeviceOrientationEvent {
 }
 
 module browser/DeviceOrientationEventInit {
+    repr browser.DeviceOrientationEventInit record
     pub fn new() (browser.DeviceOrientationEventInit) { host expr "({})" }
     pub fn alpha(self ∈ browser.DeviceOrientationEventInit) (Option(F64)) { host expr "(${self}.alpha ?? null)" }
     pub fn set_alpha(self ∈ browser.DeviceOrientationEventInit, value ∈ Option(F64)) () { host stmt "${self}.alpha = ${value}" }

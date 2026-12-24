@@ -18,6 +18,7 @@ module browser/Cache {
 }
 
 module browser/CacheQueryOptions {
+    repr browser.CacheQueryOptions record
     pub fn new() (browser.CacheQueryOptions) { host expr "({})" }
     pub fn ignoreSearch(self ∈ browser.CacheQueryOptions) (Option(Bool)) { host expr "(${self}.ignoreSearch ?? null)" }
     pub fn set_ignoreSearch(self ∈ browser.CacheQueryOptions, value ∈ Bool) () { host stmt "${self}.ignoreSearch = ${value}" }
@@ -37,6 +38,7 @@ module browser/CacheStorage {
 }
 
 module browser/ClientQueryOptions {
+    repr browser.ClientQueryOptions record
     pub fn new() (browser.ClientQueryOptions) { host expr "({})" }
     pub fn includeUncontrolled(self ∈ browser.ClientQueryOptions) (Option(Bool)) { host expr "(${self}.includeUncontrolled ?? null)" }
     pub fn set_includeUncontrolled(self ∈ browser.ClientQueryOptions, value ∈ Bool) () { host stmt "${self}.includeUncontrolled = ${value}" }
@@ -45,6 +47,7 @@ module browser/ClientQueryOptions {
 }
 
 module browser/MultiCacheQueryOptions {
+    repr browser.MultiCacheQueryOptions record
     pub fn new() (browser.MultiCacheQueryOptions) { host expr "({})" }
     pub fn cacheName(self ∈ browser.MultiCacheQueryOptions) (Option(js.DOMString)) { host expr "(${self}.cacheName ?? null)" }
     pub fn set_cacheName(self ∈ browser.MultiCacheQueryOptions, value ∈ js.DOMString) () { host stmt "${self}.cacheName = ${value}" }
@@ -58,6 +61,7 @@ module browser/NavigationPreloadManager {
 }
 
 module browser/NavigationPreloadState {
+    repr browser.NavigationPreloadState record
     pub fn new() (browser.NavigationPreloadState) { host expr "({})" }
     pub fn enabled(self ∈ browser.NavigationPreloadState) (Option(Bool)) { host expr "(${self}.enabled ?? null)" }
     pub fn set_enabled(self ∈ browser.NavigationPreloadState, value ∈ Bool) () { host stmt "${self}.enabled = ${value}" }
@@ -66,6 +70,7 @@ module browser/NavigationPreloadState {
 }
 
 module browser/RegistrationOptions {
+    repr browser.RegistrationOptions record
     pub fn new() (browser.RegistrationOptions) { host expr "({})" }
     pub fn scope(self ∈ browser.RegistrationOptions) (Option(String)) { host expr "(${self}.scope ?? null)" }
     pub fn set_scope(self ∈ browser.RegistrationOptions, value ∈ js.DOMString) () { host stmt "${self}.scope = ${value}" }

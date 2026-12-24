@@ -212,6 +212,7 @@ module browser/CSSStyleSheet {
 }
 
 module browser/CSSStyleSheetInit {
+    repr browser.CSSStyleSheetInit record
     pub fn new() (browser.CSSStyleSheetInit) { host expr "({})" }
     pub fn baseURL(self ∈ browser.CSSStyleSheetInit) (Option(js.DOMString)) { host expr "(${self}.baseURL ?? null)" }
     pub fn set_baseURL(self ∈ browser.CSSStyleSheetInit, value ∈ Option(js.DOMString)) () { host stmt "${self}.baseURL = ${value}" }

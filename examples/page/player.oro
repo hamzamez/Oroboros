@@ -9,7 +9,6 @@ use browser/EventTarget
 use browser/HTMLMediaElement
 use browser/MediaError
 use browser/MediaMetadata
-use browser/MediaMetadataInit
 use browser/MediaSession
 use browser/MediaSessionAction
 use browser/Navigator
@@ -68,10 +67,8 @@ export fn main() {
                     'none -> ()
                     'some(b) -> EventTarget.addEventListener(b, "click", fn(_) { if HTMLMediaElement.paused(m) { play(m) } else { HTMLMediaElement.pause(m) } })
                 }
-                i = MediaMetadataInit.new()
-                MediaMetadataInit.set_title(i, document.title())
                 s = Navigator.mediaSession(window.navigator())
-                MediaSession.set_metadata(s, MediaMetadata.new(i))
+                MediaSession.set_metadata(s, MediaMetadata.new(record { title : document.title() }))
                 // a browser whose session has no such key says so, and the page has its own button
                 ignore(MediaSession.setActionHandler(s, MediaSessionAction.play(), fn(_) { play(m) }))
                 ignore(MediaSession.setActionHandler(s, MediaSessionAction.pause(), fn(_) { HTMLMediaElement.pause(m) }))

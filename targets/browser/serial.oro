@@ -18,6 +18,7 @@ module browser/Serial {
 }
 
 module browser/SerialInputSignals {
+    repr browser.SerialInputSignals record
     pub fn new(dataCarrierDetect ∈ Bool, clearToSend ∈ Bool, ringIndicator ∈ Bool, dataSetReady ∈ Bool) (browser.SerialInputSignals) { host expr "({ dataCarrierDetect: ${dataCarrierDetect}, clearToSend: ${clearToSend}, ringIndicator: ${ringIndicator}, dataSetReady: ${dataSetReady} })" }
     pub fn dataCarrierDetect(self ∈ browser.SerialInputSignals) (Bool) { host expr "${self}.dataCarrierDetect" }
     pub fn set_dataCarrierDetect(self ∈ browser.SerialInputSignals, value ∈ Bool) () { host stmt "${self}.dataCarrierDetect = ${value}" }
@@ -30,6 +31,7 @@ module browser/SerialInputSignals {
 }
 
 module browser/SerialOptions {
+    repr browser.SerialOptions record
     pub fn new(baudRate ∈ 0..2^32-1) (browser.SerialOptions) { host expr "({ baudRate: ${baudRate} })" }
     pub fn baudRate(self ∈ browser.SerialOptions) (0..2^32-1) { host expr "${self}.baudRate" }
     pub fn set_baudRate(self ∈ browser.SerialOptions, value ∈ 0..2^32-1) () { host stmt "${self}.baudRate = ${value}" }
@@ -46,6 +48,7 @@ module browser/SerialOptions {
 }
 
 module browser/SerialOutputSignals {
+    repr browser.SerialOutputSignals record
     pub fn new() (browser.SerialOutputSignals) { host expr "({})" }
     pub fn dataTerminalReady(self ∈ browser.SerialOutputSignals) (Option(Bool)) { host expr "(${self}.dataTerminalReady ?? null)" }
     pub fn set_dataTerminalReady(self ∈ browser.SerialOutputSignals, value ∈ Bool) () { host stmt "${self}.dataTerminalReady = ${value}" }
@@ -72,6 +75,7 @@ module browser/SerialPort {
 }
 
 module browser/SerialPortFilter {
+    repr browser.SerialPortFilter record
     pub fn new() (browser.SerialPortFilter) { host expr "({})" }
     pub fn usbVendorId(self ∈ browser.SerialPortFilter) (Option(0..65535)) { host expr "(${self}.usbVendorId ?? null)" }
     pub fn set_usbVendorId(self ∈ browser.SerialPortFilter, value ∈ 0..65535) () { host stmt "${self}.usbVendorId = ${value}" }
@@ -83,6 +87,7 @@ module browser/SerialPortFilter {
 }
 
 module browser/SerialPortInfo {
+    repr browser.SerialPortInfo record
     pub fn new() (browser.SerialPortInfo) { host expr "({})" }
     pub fn usbVendorId(self ∈ browser.SerialPortInfo) (Option(0..65535)) { host expr "(${self}.usbVendorId ?? null)" }
     pub fn set_usbVendorId(self ∈ browser.SerialPortInfo, value ∈ 0..65535) () { host stmt "${self}.usbVendorId = ${value}" }
@@ -94,6 +99,7 @@ module browser/SerialPortInfo {
 }
 
 module browser/SerialPortRequestOptions {
+    repr browser.SerialPortRequestOptions record
     pub fn new() (browser.SerialPortRequestOptions) { host expr "({})" }
     pub fn filters(self ∈ browser.SerialPortRequestOptions) (r ∈ Option(Array(browser.SerialPortFilter))) ensure r ↦ _ { host expr "(${self}.filters ?? null)" }
     pub fn set_filters(self ∈ browser.SerialPortRequestOptions, value ∈ Array(browser.SerialPortFilter)) () ensure value' == value { host stmt "${self}.filters = ${value}" }

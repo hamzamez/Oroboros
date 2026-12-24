@@ -2,6 +2,7 @@
 // written by createWritable takes the file's place at close, whole or not at all. Everything is promised, and fails with NotFoundError, NotAllowedError
 // or QuotaExceededError.
 module browser/FileSystemCreateWritableOptions {
+    repr browser.FileSystemCreateWritableOptions record
     pub fn new() (browser.FileSystemCreateWritableOptions) { host expr "({})" }
     pub fn keepExistingData(self ∈ browser.FileSystemCreateWritableOptions) (Option(Bool)) { host expr "(${self}.keepExistingData ?? null)" }
     pub fn set_keepExistingData(self ∈ browser.FileSystemCreateWritableOptions, value ∈ Bool) () { host stmt "${self}.keepExistingData = ${value}" }
@@ -20,12 +21,14 @@ module browser/FileSystemFileHandle {
 }
 
 module browser/FileSystemGetDirectoryOptions {
+    repr browser.FileSystemGetDirectoryOptions record
     pub fn new() (browser.FileSystemGetDirectoryOptions) { host expr "({})" }
     pub fn create(self ∈ browser.FileSystemGetDirectoryOptions) (Option(Bool)) { host expr "(${self}.create ?? null)" }
     pub fn set_create(self ∈ browser.FileSystemGetDirectoryOptions, value ∈ Bool) () { host stmt "${self}.create = ${value}" }
 }
 
 module browser/FileSystemGetFileOptions {
+    repr browser.FileSystemGetFileOptions record
     pub fn new() (browser.FileSystemGetFileOptions) { host expr "({})" }
     pub fn create(self ∈ browser.FileSystemGetFileOptions) (Option(Bool)) { host expr "(${self}.create ?? null)" }
     pub fn set_create(self ∈ browser.FileSystemGetFileOptions, value ∈ Bool) () { host stmt "${self}.create = ${value}" }
@@ -43,6 +46,7 @@ module browser/FileSystemHandleKind {
 }
 
 module browser/FileSystemRemoveOptions {
+    repr browser.FileSystemRemoveOptions record
     pub fn new() (browser.FileSystemRemoveOptions) { host expr "({})" }
     pub fn recursive(self ∈ browser.FileSystemRemoveOptions) (Option(Bool)) { host expr "(${self}.recursive ?? null)" }
     pub fn set_recursive(self ∈ browser.FileSystemRemoveOptions, value ∈ Bool) () { host stmt "${self}.recursive = ${value}" }
@@ -64,6 +68,7 @@ module browser/WriteCommandType {
 }
 
 module browser/WriteParams {
+    repr browser.WriteParams record
     pub fn new(type ∈ browser.WriteCommandType) (browser.WriteParams) { host expr "({ type: ${type} })" }
     pub fn type(self ∈ browser.WriteParams) (browser.WriteCommandType) { host expr "${self}.type" }
     pub fn set_type(self ∈ browser.WriteParams, value ∈ browser.WriteCommandType) () { host stmt "${self}.type = ${value}" }

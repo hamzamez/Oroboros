@@ -13,7 +13,6 @@ use browser/HTMLAnchorElement
 use browser/HTMLCanvasElement
 use browser/HTMLMediaElement
 use browser/MediaRecorder
-use browser/MediaRecorderOptions
 use browser/Node
 use browser/RecordingState
 use browser/URL
@@ -80,9 +79,7 @@ fn press(r ∈ browser.MediaRecorder) () {
 fn ready(c ∈ browser.HTMLCanvasElement) () {
     m = kind()
     if m == "" { say("state", "this browser records nothing") } else {
-        o = MediaRecorderOptions.new()
-        MediaRecorderOptions.set_mimeType(o, m)
-        case MediaRecorder.new2(HTMLCanvasElement.captureStream(c, 25), o) {
+        case MediaRecorder.new2(HTMLCanvasElement.captureStream(c, 25), record { mimeType : m }) {
             result.'err(_) -> say("state", "this browser records nothing")
             result.'ok(r) -> {
                 MediaRecorder.set_ondataavailable(r, fn(e) { keep(BlobEvent.data(e)) })

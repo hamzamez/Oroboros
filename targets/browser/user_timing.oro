@@ -6,6 +6,7 @@ module browser/PerformanceMark {
 }
 
 module browser/PerformanceMarkOptions {
+    repr browser.PerformanceMarkOptions record
     pub fn new() (browser.PerformanceMarkOptions) { host expr "({})" }
     pub fn detail(self ∈ browser.PerformanceMarkOptions) (Option(browser.Value)) { host expr "(${self}.detail ?? null)" }
     pub fn set_detail(self ∈ browser.PerformanceMarkOptions, value ∈ browser.Value) () { host stmt "${self}.detail = ${value}" }
@@ -18,6 +19,7 @@ module browser/PerformanceMeasure {
 }
 
 module browser/PerformanceMeasureOptions {
+    repr browser.PerformanceMeasureOptions record
     pub fn new() (browser.PerformanceMeasureOptions) { host expr "({})" }
     pub fn detail(self ∈ browser.PerformanceMeasureOptions) (Option(browser.Value)) { host expr "(${self}.detail ?? null)" }
     pub fn set_detail(self ∈ browser.PerformanceMeasureOptions, value ∈ browser.Value) () { host stmt "${self}.detail = ${value}" }

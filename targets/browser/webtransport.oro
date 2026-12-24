@@ -31,6 +31,7 @@ module browser/WebTransportBidirectionalStream {
 }
 
 module browser/WebTransportCloseInfo {
+    repr browser.WebTransportCloseInfo record
     pub fn new() (browser.WebTransportCloseInfo) { host expr "({})" }
     pub fn closeCode(self ∈ browser.WebTransportCloseInfo) (Option(0..2^32-1)) { host expr "(${self}.closeCode ?? null)" }
     pub fn set_closeCode(self ∈ browser.WebTransportCloseInfo, value ∈ 0..2^32-1) () { host stmt "${self}.closeCode = ${value}" }
@@ -45,6 +46,7 @@ module browser/WebTransportCongestionControl {
 }
 
 module browser/WebTransportConnectionStats {
+    repr browser.WebTransportConnectionStats record
     pub fn new(datagrams ∈ browser.WebTransportDatagramStats) (browser.WebTransportConnectionStats) { host expr "({ datagrams: ${datagrams} })" }
     pub fn packetsSent(self ∈ browser.WebTransportConnectionStats) (Option(0..2^53-1)) { host expr "(${self}.packetsSent ?? null)" }
     pub fn set_packetsSent(self ∈ browser.WebTransportConnectionStats, value ∈ 0..2^53-1) () { host stmt "${self}.packetsSent = ${value}" }
@@ -79,6 +81,7 @@ module browser/WebTransportDatagramDuplexStream {
 }
 
 module browser/WebTransportDatagramStats {
+    repr browser.WebTransportDatagramStats record
     pub fn new() (browser.WebTransportDatagramStats) { host expr "({})" }
     pub fn droppedIncoming(self ∈ browser.WebTransportDatagramStats) (Option(0..2^53-1)) { host expr "(${self}.droppedIncoming ?? null)" }
     pub fn set_droppedIncoming(self ∈ browser.WebTransportDatagramStats, value ∈ 0..2^53-1) () { host stmt "${self}.droppedIncoming = ${value}" }
@@ -103,6 +106,7 @@ module browser/WebTransportError {
 }
 
 module browser/WebTransportErrorOptions {
+    repr browser.WebTransportErrorOptions record
     pub fn new() (browser.WebTransportErrorOptions) { host expr "({})" }
     pub fn source(self ∈ browser.WebTransportErrorOptions) (Option(browser.WebTransportErrorSource)) { host expr "(${self}.source ?? null)" }
     pub fn set_source(self ∈ browser.WebTransportErrorOptions, value ∈ browser.WebTransportErrorSource) () { host stmt "${self}.source = ${value}" }
@@ -124,6 +128,7 @@ module browser/WebTransportHash {
 }
 
 module browser/WebTransportOptions {
+    repr browser.WebTransportOptions record
     pub fn new() (browser.WebTransportOptions) { host expr "({})" }
     pub fn allowPooling(self ∈ browser.WebTransportOptions) (Option(Bool)) { host expr "(${self}.allowPooling ?? null)" }
     pub fn set_allowPooling(self ∈ browser.WebTransportOptions, value ∈ Bool) () { host stmt "${self}.allowPooling = ${value}" }
@@ -142,6 +147,7 @@ module browser/WebTransportReceiveStream {
 }
 
 module browser/WebTransportReceiveStreamStats {
+    repr browser.WebTransportReceiveStreamStats record
     pub fn new() (browser.WebTransportReceiveStreamStats) { host expr "({})" }
     pub fn bytesReceived(self ∈ browser.WebTransportReceiveStreamStats) (Option(0..2^53-1)) { host expr "(${self}.bytesReceived ?? null)" }
     pub fn set_bytesReceived(self ∈ browser.WebTransportReceiveStreamStats, value ∈ 0..2^53-1) () { host stmt "${self}.bytesReceived = ${value}" }
@@ -160,6 +166,7 @@ module browser/WebTransportSendGroup {
 }
 
 module browser/WebTransportSendOptions {
+    repr browser.WebTransportSendOptions record
     pub fn new() (browser.WebTransportSendOptions) { host expr "({})" }
     pub fn sendGroup(self ∈ browser.WebTransportSendOptions) (Option(browser.WebTransportSendGroup)) { host expr "(${self}.sendGroup ?? null)" }
     pub fn set_sendGroup(self ∈ browser.WebTransportSendOptions, value ∈ Option(browser.WebTransportSendGroup)) () { host stmt "${self}.sendGroup = ${value}" }
@@ -177,10 +184,12 @@ module browser/WebTransportSendStream {
 }
 
 module browser/WebTransportSendStreamOptions {
+    repr browser.WebTransportSendStreamOptions record
     pub fn new() (browser.WebTransportSendStreamOptions) { host expr "({})" }
 }
 
 module browser/WebTransportSendStreamStats {
+    repr browser.WebTransportSendStreamStats record
     pub fn new() (browser.WebTransportSendStreamStats) { host expr "({})" }
     pub fn bytesWritten(self ∈ browser.WebTransportSendStreamStats) (Option(0..2^53-1)) { host expr "(${self}.bytesWritten ?? null)" }
     pub fn set_bytesWritten(self ∈ browser.WebTransportSendStreamStats, value ∈ 0..2^53-1) () { host stmt "${self}.bytesWritten = ${value}" }

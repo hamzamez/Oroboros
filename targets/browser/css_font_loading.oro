@@ -35,6 +35,7 @@ module browser/FontFace {
 }
 
 module browser/FontFaceDescriptors {
+    repr browser.FontFaceDescriptors record
     pub fn new() (browser.FontFaceDescriptors) { host expr "({})" }
     pub fn style(self ∈ browser.FontFaceDescriptors) (Option(js.DOMString)) { host expr "(${self}.style ?? null)" }
     pub fn set_style(self ∈ browser.FontFaceDescriptors, value ∈ js.DOMString) () { host stmt "${self}.style = ${value}" }
@@ -94,6 +95,7 @@ module browser/FontFaceSetLoadEvent {
 }
 
 module browser/FontFaceSetLoadEventInit {
+    repr browser.FontFaceSetLoadEventInit record
     pub fn new() (browser.FontFaceSetLoadEventInit) { host expr "({})" }
     pub fn fontfaces(self ∈ browser.FontFaceSetLoadEventInit) (r ∈ Option(Array(browser.FontFace))) ensure r ↦ _ { host expr "(${self}.fontfaces ?? null)" }
     pub fn set_fontfaces(self ∈ browser.FontFaceSetLoadEventInit, value ∈ Array(browser.FontFace)) () ensure value' == value { host stmt "${self}.fontfaces = ${value}" }

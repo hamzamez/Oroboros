@@ -7,6 +7,7 @@ module browser/DisplayCaptureSurfaceType {
 }
 
 module browser/DisplayMediaStreamOptions {
+    repr browser.DisplayMediaStreamOptions record
     pub fn new() (browser.DisplayMediaStreamOptions) { host expr "({})" }
     pub fn video(self ∈ browser.DisplayMediaStreamOptions) (Option(browser.Value)) { host expr "(${self}.video ?? null)" }
     pub fn set_video(self ∈ browser.DisplayMediaStreamOptions, value ∈ Bool) () { host stmt "${self}.video = ${value}" }

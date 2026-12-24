@@ -12,6 +12,7 @@ module browser/FullscreenNavigationUI {
 }
 
 module browser/FullscreenOptions {
+    repr browser.FullscreenOptions record
     pub fn new() (browser.FullscreenOptions) { host expr "({})" }
     pub fn keyboardLock(self ∈ browser.FullscreenOptions) (Option(browser.FullscreenKeyboardLock)) { host expr "(${self}.keyboardLock ?? null)" }
     pub fn set_keyboardLock(self ∈ browser.FullscreenOptions, value ∈ browser.FullscreenKeyboardLock) () { host stmt "${self}.keyboardLock = ${value}" }

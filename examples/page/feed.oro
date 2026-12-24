@@ -10,7 +10,6 @@ use browser/DocumentFragment
 use browser/Element
 use browser/IntersectionObserver
 use browser/IntersectionObserverEntry
-use browser/IntersectionObserverInit
 use browser/Node
 
 most = 100
@@ -48,8 +47,6 @@ export fn main() {
         'some(list) -> case document.getElementById("end") {
             'none -> ()
             'some(end) -> {
-                how = IntersectionObserverInit.new()
-                IntersectionObserverInit.set_rootMargin(how, "100px")
                 watch = IntersectionObserver.new(fn(entries, me) {
                     if seen(entries) {
                         more(list, n)
@@ -57,7 +54,7 @@ export fn main() {
                         IntersectionObserver.unobserve(me, end)
                         if full(n) { Node.set_textContent(end, "no more") } else { IntersectionObserver.observe(me, end) }
                     } else { () }
-                }, how)
+                }, record { rootMargin : "100px" })
                 IntersectionObserver.observe(watch, end)
             }
         }

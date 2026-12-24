@@ -10,6 +10,7 @@ module browser/AnimationEvent {
 }
 
 module browser/AnimationEventInit {
+    repr browser.AnimationEventInit record
     pub fn new() (browser.AnimationEventInit) { host expr "({})" }
     pub fn animation(self ∈ browser.AnimationEventInit) (Option(browser.CSSAnimation)) { host expr "(${self}.animation ?? null)" }
     pub fn set_animation(self ∈ browser.AnimationEventInit, value ∈ Option(browser.CSSAnimation)) () { host stmt "${self}.animation = ${value}" }

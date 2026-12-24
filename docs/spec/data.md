@@ -221,6 +221,11 @@ which comparing the targets would not show; the differential case `record-order`
 
 ### 4.5 Where a record may appear
 
+**Where a host's product is wanted, a record is one** ([ADR 0285](../decisions/0285-a-hosts-product-is-written-as-a-record.md)). A target says which of its sets are products, `repr D record` in D's companion: the
+dictionaries of the web's standards. A record given as a D is what D's `new` makes of the members D must have, with every other written by its `set_l`:
+`Request.new_String(url, record { method : "POST" })`. A label that is no member's, a member that must be there and is not, and a value outside its member's set are each refused by the
+member's name. An array written of such records is one of D's. It is the argument that is so read; a record is otherwise the record it is.
+
 Wherever a tuple may (§3.3).
 
 ### 4.6 The zero

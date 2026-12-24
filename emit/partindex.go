@@ -52,7 +52,7 @@ func indexOf(dirs []string) *partIndex {
 	b, _ := os.ReadFile(ix.file)
 	for l := range bytes.Lines(b) {
 		f := strings.Split(strings.TrimSuffix(string(l), "\n"), "\t")
-		if len(f) != 4 || strings.Count(f[3], ";") != 3 { // as it was written before it said who takes a kind, what an axiom says of another module's set, or what a value is got out of
+		if len(f) != 4 || strings.Count(f[3], ";") != 4 { // as it was written before it said who takes a kind, what an axiom says of another module's set, what a value is got out of, or which module is a product's
 			continue
 		}
 		size, _ := strconv.ParseInt(f[1], 10, 64)
@@ -91,9 +91,9 @@ func (ix *partIndex) modules(p string, e fs.DirEntry) (ms []string, takers []tak
 		}
 		text = string(b)
 		if ms, only := modulesAlone(text); only {
-			m = strings.Join(ms, " ") + ";" + strings.Join(takersIn(text), " ") + ";" + strings.Join(abovesIn(text, ms), " ") + ";" + strings.Join(giversIn(text), " ")
+			m = strings.Join(ms, " ") + ";" + strings.Join(takersIn(text), " ") + ";" + strings.Join(abovesIn(text, ms), " ") + ";" + strings.Join(giversIn(text), " ") + ";" + strings.Join(productsIn(text), " ")
 		} else {
-			m = ";;;"
+			m = ";;;;"
 		}
 		ix.new = true
 	}
@@ -101,6 +101,12 @@ func (ix *partIndex) modules(p string, e fs.DirEntry) (ms []string, takers []tak
 	of, by, _ := strings.Cut(m, ";")
 	by, ups, _ := strings.Cut(by, ";")
 	ups, outs, _ := strings.Cut(ups, ";")
+	outs, products, _ := strings.Cut(outs, ";")
+	for _, t := range strings.Fields(products) {
+		if kind, mod, ok := strings.Cut(t, "|"); ok {
+			takers = append(takers, taker{kind: kind, module: mod, product: true})
+		}
+	}
 	for _, t := range strings.Fields(outs) {
 		if x := strings.Split(t, "|"); len(x) == 3 {
 			takers = append(takers, taker{kind: x[0], module: x[1], name: x[2], out: true})
@@ -125,6 +131,25 @@ type taker struct {
 	above              bool   // or an axiom in module's file of the set kind of the module of
 	of                 string // its module
 	out                bool   // or a call that answers whatever value was put in one of the kind
+	product            bool   // or no call: module says the kind is a product, which a record is given as (ADR 0285)
+}
+
+var reProduct = regexp.MustCompile("(?m)^ +repr (\\S+) record\r?$")
+
+// productsIn are the sets a file's modules say are a product, `kind|module`.
+func productsIn(text string) (out []string) {
+	if !reProduct.MatchString(text) {
+		return nil
+	}
+	f := &partFile{}
+	f.parse(text)
+	for _, m := range f.of {
+		for _, x := range reProduct.FindAllStringSubmatch(text[m.from:m.to], -1) {
+			out = append(out, lastWord(x[1])+"|"+m.path)
+		}
+	}
+	sort.Strings(out)
+	return out
 }
 
 var (

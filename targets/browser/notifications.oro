@@ -1,6 +1,7 @@
 // What a site shows outside its page, where the person allowed it: requestPermission asks, once. new of a site that may not shows nothing, and onerror
 // says so. On a telephone new throws, and the service worker's showNotification is the way.
 module browser/GetNotificationOptions {
+    repr browser.GetNotificationOptions record
     pub fn new() (browser.GetNotificationOptions) { host expr "({})" }
     pub fn tag(self ∈ browser.GetNotificationOptions) (Option(js.DOMString)) { host expr "(${self}.tag ?? null)" }
     pub fn set_tag(self ∈ browser.GetNotificationOptions, value ∈ js.DOMString) () { host stmt "${self}.tag = ${value}" }
@@ -34,6 +35,7 @@ module browser/Notification {
 }
 
 module browser/NotificationAction {
+    repr browser.NotificationAction record
     pub fn new(action ∈ js.DOMString, title ∈ js.DOMString) (browser.NotificationAction) { host expr "({ action: ${action}, title: ${title} })" }
     pub fn action(self ∈ browser.NotificationAction) (js.DOMString) { host expr "${self}.action" }
     pub fn set_action(self ∈ browser.NotificationAction, value ∈ js.DOMString) () { host stmt "${self}.action = ${value}" }
@@ -48,6 +50,7 @@ module browser/NotificationDirection {
 }
 
 module browser/NotificationOptions {
+    repr browser.NotificationOptions record
     pub fn new() (browser.NotificationOptions) { host expr "({})" }
     pub fn dir(self ∈ browser.NotificationOptions) (Option(browser.NotificationDirection)) { host expr "(${self}.dir ?? null)" }
     pub fn set_dir(self ∈ browser.NotificationOptions, value ∈ browser.NotificationDirection) () { host stmt "${self}.dir = ${value}" }

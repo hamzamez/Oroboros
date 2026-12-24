@@ -23,6 +23,7 @@ module browser/URLPattern {
 }
 
 module browser/URLPatternComponentResult {
+    repr browser.URLPatternComponentResult record
     pub fn new() (browser.URLPatternComponentResult) { host expr "({})" }
     pub fn input(self ∈ browser.URLPatternComponentResult) (Option(String)) { host expr "(${self}.input ?? null)" }
     pub fn set_input(self ∈ browser.URLPatternComponentResult, value ∈ js.DOMString) () { host stmt "${self}.input = ${value}" }
@@ -31,6 +32,7 @@ module browser/URLPatternComponentResult {
 }
 
 module browser/URLPatternInit {
+    repr browser.URLPatternInit record
     pub fn new() (browser.URLPatternInit) { host expr "({})" }
     pub fn protocol(self ∈ browser.URLPatternInit) (Option(String)) { host expr "(${self}.protocol ?? null)" }
     pub fn set_protocol(self ∈ browser.URLPatternInit, value ∈ js.DOMString) () { host stmt "${self}.protocol = ${value}" }
@@ -53,12 +55,14 @@ module browser/URLPatternInit {
 }
 
 module browser/URLPatternOptions {
+    repr browser.URLPatternOptions record
     pub fn new() (browser.URLPatternOptions) { host expr "({})" }
     pub fn ignoreCase(self ∈ browser.URLPatternOptions) (Option(Bool)) { host expr "(${self}.ignoreCase ?? null)" }
     pub fn set_ignoreCase(self ∈ browser.URLPatternOptions, value ∈ Bool) () { host stmt "${self}.ignoreCase = ${value}" }
 }
 
 module browser/URLPatternResult {
+    repr browser.URLPatternResult record
     pub fn new() (browser.URLPatternResult) { host expr "({})" }
     pub fn inputs(self ∈ browser.URLPatternResult) (r ∈ Option(Array(browser.Value))) ensure r ↦ _ { host expr "(${self}.inputs ?? null)" }
     pub fn set_inputs(self ∈ browser.URLPatternResult, value ∈ Array(js.DOMString)) () ensure value' == value { host stmt "${self}.inputs = ${value}" }

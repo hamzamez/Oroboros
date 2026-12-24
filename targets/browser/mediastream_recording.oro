@@ -17,6 +17,7 @@ module browser/BlobEvent {
 }
 
 module browser/BlobEventInit {
+    repr browser.BlobEventInit record
     pub fn new(data ∈ browser.Blob) (browser.BlobEventInit) { host expr "({ data: ${data} })" }
     pub fn data(self ∈ browser.BlobEventInit) (browser.Blob) { host expr "${self}.data" }
     pub fn set_data(self ∈ browser.BlobEventInit, value ∈ browser.Blob) () { host stmt "${self}.data = ${value}" }
@@ -54,6 +55,7 @@ module browser/MediaRecorder {
 }
 
 module browser/MediaRecorderOptions {
+    repr browser.MediaRecorderOptions record
     pub fn new() (browser.MediaRecorderOptions) { host expr "({})" }
     pub fn mimeType(self ∈ browser.MediaRecorderOptions) (Option(js.DOMString)) { host expr "(${self}.mimeType ?? null)" }
     pub fn set_mimeType(self ∈ browser.MediaRecorderOptions, value ∈ js.DOMString) () { host stmt "${self}.mimeType = ${value}" }

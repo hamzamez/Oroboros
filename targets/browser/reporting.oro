@@ -1,4 +1,5 @@
 module browser/Report {
+    repr browser.Report record
     pub fn new() (browser.Report) { host expr "({})" }
     pub fn type(self ∈ browser.Report) (Option(js.DOMString)) { host expr "(${self}.type ?? null)" }
     pub fn set_type(self ∈ browser.Report, value ∈ js.DOMString) () { host stmt "${self}.type = ${value}" }
@@ -9,6 +10,7 @@ module browser/Report {
 }
 
 module browser/ReportBody {
+    repr browser.ReportBody record
     pub fn new() (browser.ReportBody) { host expr "({})" }
 }
 
@@ -20,6 +22,7 @@ module browser/ReportingObserver {
 }
 
 module browser/ReportingObserverOptions {
+    repr browser.ReportingObserverOptions record
     pub fn new() (browser.ReportingObserverOptions) { host expr "({})" }
     pub fn types(self ∈ browser.ReportingObserverOptions) (r ∈ Option(Array(js.DOMString))) ensure r ↦ _ { host expr "(${self}.types ?? null)" }
     pub fn set_types(self ∈ browser.ReportingObserverOptions, value ∈ Array(js.DOMString)) () ensure value' == value { host stmt "${self}.types = ${value}" }

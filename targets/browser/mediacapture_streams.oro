@@ -7,6 +7,7 @@
 // What is asked for is a wish: read what was given with getSettings. A device's label is empty until
 // the person has said yes. A page that came by plain http from another machine has no mediaDevices.
 module browser/ConstrainBooleanOrDOMStringParameters {
+    repr browser.ConstrainBooleanOrDOMStringParameters record
     pub fn new() (browser.ConstrainBooleanOrDOMStringParameters) { host expr "({})" }
     pub fn exact(self ∈ browser.ConstrainBooleanOrDOMStringParameters) (Option(browser.Value)) { host expr "(${self}.exact ?? null)" }
     pub fn set_exact(self ∈ browser.ConstrainBooleanOrDOMStringParameters, value ∈ Bool) () { host stmt "${self}.exact = ${value}" }
@@ -17,6 +18,7 @@ module browser/ConstrainBooleanOrDOMStringParameters {
 }
 
 module browser/ConstrainBooleanParameters {
+    repr browser.ConstrainBooleanParameters record
     pub fn new() (browser.ConstrainBooleanParameters) { host expr "({})" }
     pub fn exact(self ∈ browser.ConstrainBooleanParameters) (Option(Bool)) { host expr "(${self}.exact ?? null)" }
     pub fn set_exact(self ∈ browser.ConstrainBooleanParameters, value ∈ Bool) () { host stmt "${self}.exact = ${value}" }
@@ -25,6 +27,7 @@ module browser/ConstrainBooleanParameters {
 }
 
 module browser/ConstrainDOMStringParameters {
+    repr browser.ConstrainDOMStringParameters record
     pub fn new() (browser.ConstrainDOMStringParameters) { host expr "({})" }
     pub fn exact(self ∈ browser.ConstrainDOMStringParameters) (Option(browser.Value)) { host expr "(${self}.exact ?? null)" }
     pub fn set_exact(self ∈ browser.ConstrainDOMStringParameters, value ∈ js.DOMString) () { host stmt "${self}.exact = ${value}" }
@@ -35,6 +38,7 @@ module browser/ConstrainDOMStringParameters {
 }
 
 module browser/ConstrainDoubleRange {
+    repr browser.ConstrainDoubleRange record
     pub fn new() (browser.ConstrainDoubleRange) { host expr "({})" }
     pub fn exact(self ∈ browser.ConstrainDoubleRange) (Option(F64)) { host expr "(${self}.exact ?? null)" }
     pub fn set_exact(self ∈ browser.ConstrainDoubleRange, value ∈ F64) () { host stmt "${self}.exact = ${value}" }
@@ -43,6 +47,7 @@ module browser/ConstrainDoubleRange {
 }
 
 module browser/ConstrainULongRange {
+    repr browser.ConstrainULongRange record
     pub fn new() (browser.ConstrainULongRange) { host expr "({})" }
     pub fn exact(self ∈ browser.ConstrainULongRange) (Option(0..2^32-1)) { host expr "(${self}.exact ?? null)" }
     pub fn set_exact(self ∈ browser.ConstrainULongRange, value ∈ 0..2^32-1) () { host stmt "${self}.exact = ${value}" }
@@ -51,6 +56,7 @@ module browser/ConstrainULongRange {
 }
 
 module browser/DoubleRange {
+    repr browser.DoubleRange record
     pub fn new() (browser.DoubleRange) { host expr "({})" }
     pub fn max(self ∈ browser.DoubleRange) (Option(F64)) { host expr "(${self}.max ?? null)" }
     pub fn set_max(self ∈ browser.DoubleRange, value ∈ F64) () { host stmt "${self}.max = ${value}" }
@@ -104,6 +110,7 @@ module browser/MediaStream {
 }
 
 module browser/MediaStreamConstraints {
+    repr browser.MediaStreamConstraints record
     pub fn new() (browser.MediaStreamConstraints) { host expr "({})" }
     pub fn video(self ∈ browser.MediaStreamConstraints) (Option(browser.Value)) { host expr "(${self}.video ?? null)" }
     pub fn set_video(self ∈ browser.MediaStreamConstraints, value ∈ Bool) () { host stmt "${self}.video = ${value}" }
@@ -147,6 +154,7 @@ module browser/MediaStreamTrackEvent {
 }
 
 module browser/MediaStreamTrackEventInit {
+    repr browser.MediaStreamTrackEventInit record
     pub fn new(track ∈ browser.MediaStreamTrack) (browser.MediaStreamTrackEventInit) { host expr "({ track: ${track} })" }
     pub fn track(self ∈ browser.MediaStreamTrackEventInit) (browser.MediaStreamTrack) { host expr "${self}.track" }
     pub fn set_track(self ∈ browser.MediaStreamTrackEventInit, value ∈ browser.MediaStreamTrack) () { host stmt "${self}.track = ${value}" }
@@ -158,6 +166,7 @@ module browser/MediaStreamTrackState {
 }
 
 module browser/MediaTrackCapabilities {
+    repr browser.MediaTrackCapabilities record
     pub fn new() (browser.MediaTrackCapabilities) { host expr "({})" }
     pub fn width(self ∈ browser.MediaTrackCapabilities) (Option(browser.ULongRange)) { host expr "(${self}.width ?? null)" }
     pub fn set_width(self ∈ browser.MediaTrackCapabilities, value ∈ browser.ULongRange) () { host stmt "${self}.width = ${value}" }
@@ -193,6 +202,7 @@ module browser/MediaTrackCapabilities {
 }
 
 module browser/MediaTrackConstraintSet {
+    repr browser.MediaTrackConstraintSet record
     pub fn new() (browser.MediaTrackConstraintSet) { host expr "({})" }
     pub fn width(self ∈ browser.MediaTrackConstraintSet) (Option(browser.Value)) { host expr "(${self}.width ?? null)" }
     pub fn set_width(self ∈ browser.MediaTrackConstraintSet, value ∈ 0..2^32-1) () { host stmt "${self}.width = ${value}" }
@@ -247,12 +257,14 @@ module browser/MediaTrackConstraintSet {
 }
 
 module browser/MediaTrackConstraints {
+    repr browser.MediaTrackConstraints record
     pub fn new() (browser.MediaTrackConstraints) { host expr "({})" }
     pub fn advanced(self ∈ browser.MediaTrackConstraints) (r ∈ Option(Array(browser.MediaTrackConstraintSet))) ensure r ↦ _ { host expr "(${self}.advanced ?? null)" }
     pub fn set_advanced(self ∈ browser.MediaTrackConstraints, value ∈ Array(browser.MediaTrackConstraintSet)) () ensure value' == value { host stmt "${self}.advanced = ${value}" }
 }
 
 module browser/MediaTrackSettings {
+    repr browser.MediaTrackSettings record
     pub fn new() (browser.MediaTrackSettings) { host expr "({})" }
     pub fn whiteBalanceMode(self ∈ browser.MediaTrackSettings) (Option(js.DOMString)) { host expr "(${self}.whiteBalanceMode ?? null)" }
     pub fn set_whiteBalanceMode(self ∈ browser.MediaTrackSettings, value ∈ js.DOMString) () { host stmt "${self}.whiteBalanceMode = ${value}" }
@@ -294,6 +306,7 @@ module browser/MediaTrackSettings {
 }
 
 module browser/MediaTrackSupportedConstraints {
+    repr browser.MediaTrackSupportedConstraints record
     pub fn new() (browser.MediaTrackSupportedConstraints) { host expr "({})" }
     pub fn width(self ∈ browser.MediaTrackSupportedConstraints) (Option(Bool)) { host expr "(${self}.width ?? null)" }
     pub fn set_width(self ∈ browser.MediaTrackSupportedConstraints, value ∈ Bool) () { host stmt "${self}.width = ${value}" }
@@ -333,6 +346,7 @@ module browser/OverconstrainedError {
 }
 
 module browser/ULongRange {
+    repr browser.ULongRange record
     pub fn new() (browser.ULongRange) { host expr "({})" }
     pub fn max(self ∈ browser.ULongRange) (Option(0..2^32-1)) { host expr "(${self}.max ?? null)" }
     pub fn set_max(self ∈ browser.ULongRange, value ∈ 0..2^32-1) () { host stmt "${self}.max = ${value}" }

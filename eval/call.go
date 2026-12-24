@@ -1104,6 +1104,16 @@ func (e *ev) prim(name string, as []Val) Val {
 	}
 	name = e.byBuffer(name, as)
 	p, known := e.tg.Prims.Get(name)
+	if known && len(e.tg.Products) > 0 {
+		for i := range as {
+			if i < len(p.Args) {
+				if x, ok := e.asProduct(as[i], p.Args[i]); ok {
+					as = slices.Clone(as)
+					as[i] = x
+				}
+			}
+		}
+	}
 	if known && len(e.tg.Objects) > 0 {
 		name, p, as = e.overObjects(name, p, as)
 	}

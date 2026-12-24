@@ -1,4 +1,5 @@
 module browser/ShareData {
+    repr browser.ShareData record
     pub fn new() (browser.ShareData) { host expr "({})" }
     pub fn files(self ∈ browser.ShareData) (r ∈ Option(Array(browser.File))) ensure r ↦ _ { host expr "(${self}.files ?? null)" }
     pub fn set_files(self ∈ browser.ShareData, value ∈ Array(browser.File)) () ensure value' == value { host stmt "${self}.files = ${value}" }

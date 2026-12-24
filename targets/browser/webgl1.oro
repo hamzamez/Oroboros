@@ -11,6 +11,7 @@ module browser/WebGLActiveInfo {
 }
 
 module browser/WebGLContextAttributes {
+    repr browser.WebGLContextAttributes record
     pub fn new() (browser.WebGLContextAttributes) { host expr "({})" }
     pub fn alpha(self ∈ browser.WebGLContextAttributes) (Option(Bool)) { host expr "(${self}.alpha ?? null)" }
     pub fn set_alpha(self ∈ browser.WebGLContextAttributes, value ∈ Bool) () { host stmt "${self}.alpha = ${value}" }
@@ -40,6 +41,7 @@ module browser/WebGLContextEvent {
 }
 
 module browser/WebGLContextEventInit {
+    repr browser.WebGLContextEventInit record
     pub fn new() (browser.WebGLContextEventInit) { host expr "({})" }
     pub fn statusMessage(self ∈ browser.WebGLContextEventInit) (Option(js.DOMString)) { host expr "(${self}.statusMessage ?? null)" }
     pub fn set_statusMessage(self ∈ browser.WebGLContextEventInit, value ∈ js.DOMString) () { host stmt "${self}.statusMessage = ${value}" }

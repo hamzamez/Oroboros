@@ -4,12 +4,14 @@ module browser/AvcBitstreamFormat {
 }
 
 module browser/AvcEncoderConfig {
+    repr browser.AvcEncoderConfig record
     pub fn new() (browser.AvcEncoderConfig) { host expr "({})" }
     pub fn format(self ∈ browser.AvcEncoderConfig) (Option(browser.AvcBitstreamFormat)) { host expr "(${self}.format ?? null)" }
     pub fn set_format(self ∈ browser.AvcEncoderConfig, value ∈ browser.AvcBitstreamFormat) () { host stmt "${self}.format = ${value}" }
 }
 
 module browser/VideoEncoderEncodeOptionsForAvc {
+    repr browser.VideoEncoderEncodeOptionsForAvc record
     pub fn new() (browser.VideoEncoderEncodeOptionsForAvc) { host expr "({})" }
     pub fn quantizer(self ∈ browser.VideoEncoderEncodeOptionsForAvc) (Option(0..65535)) { host expr "(${self}.quantizer ?? null)" }
     pub fn set_quantizer(self ∈ browser.VideoEncoderEncodeOptionsForAvc, value ∈ Option(0..65535)) () { host stmt "${self}.quantizer = ${value}" }

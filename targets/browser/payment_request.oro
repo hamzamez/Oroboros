@@ -1,6 +1,7 @@
 // Asking a person to pay by a method their browser has. An amount is a text of a decimal number, since a double is no money, and a request whose amount
 // is no number throws. show opens the browser's own window, only from a press of the person's.
 module browser/AddressErrors {
+    repr browser.AddressErrors record
     pub fn new() (browser.AddressErrors) { host expr "({})" }
     pub fn addressLine(self ∈ browser.AddressErrors) (Option(js.DOMString)) { host expr "(${self}.addressLine ?? null)" }
     pub fn set_addressLine(self ∈ browser.AddressErrors, value ∈ js.DOMString) () { host stmt "${self}.addressLine = ${value}" }
@@ -25,6 +26,7 @@ module browser/AddressErrors {
 }
 
 module browser/PayerErrors {
+    repr browser.PayerErrors record
     pub fn new() (browser.PayerErrors) { host expr "({})" }
     pub fn email(self ∈ browser.PayerErrors) (Option(js.DOMString)) { host expr "(${self}.email ?? null)" }
     pub fn set_email(self ∈ browser.PayerErrors, value ∈ js.DOMString) () { host stmt "${self}.email = ${value}" }
@@ -41,6 +43,7 @@ module browser/PaymentComplete {
 }
 
 module browser/PaymentCurrencyAmount {
+    repr browser.PaymentCurrencyAmount record
     pub fn new(currency ∈ js.DOMString, value ∈ js.DOMString) (browser.PaymentCurrencyAmount) { host expr "({ currency: ${currency}, value: ${value} })" }
     pub fn currency(self ∈ browser.PaymentCurrencyAmount) (js.DOMString) { host expr "${self}.currency" }
     pub fn set_currency(self ∈ browser.PaymentCurrencyAmount, value ∈ js.DOMString) () { host stmt "${self}.currency = ${value}" }
@@ -49,6 +52,7 @@ module browser/PaymentCurrencyAmount {
 }
 
 module browser/PaymentDetailsBase {
+    repr browser.PaymentDetailsBase record
     pub fn new() (browser.PaymentDetailsBase) { host expr "({})" }
     pub fn displayItems(self ∈ browser.PaymentDetailsBase) (r ∈ Option(Array(browser.PaymentItem))) ensure r ↦ _ { host expr "(${self}.displayItems ?? null)" }
     pub fn set_displayItems(self ∈ browser.PaymentDetailsBase, value ∈ Array(browser.PaymentItem)) () ensure value' == value { host stmt "${self}.displayItems = ${value}" }
@@ -59,6 +63,7 @@ module browser/PaymentDetailsBase {
 }
 
 module browser/PaymentDetailsInit {
+    repr browser.PaymentDetailsInit record
     pub fn new(total ∈ browser.PaymentItem) (browser.PaymentDetailsInit) { host expr "({ total: ${total} })" }
     pub fn id(self ∈ browser.PaymentDetailsInit) (Option(js.DOMString)) { host expr "(${self}.id ?? null)" }
     pub fn set_id(self ∈ browser.PaymentDetailsInit, value ∈ js.DOMString) () { host stmt "${self}.id = ${value}" }
@@ -67,6 +72,7 @@ module browser/PaymentDetailsInit {
 }
 
 module browser/PaymentDetailsModifier {
+    repr browser.PaymentDetailsModifier record
     pub fn new(supportedMethods ∈ js.DOMString) (browser.PaymentDetailsModifier) { host expr "({ supportedMethods: ${supportedMethods} })" }
     pub fn supportedMethods(self ∈ browser.PaymentDetailsModifier) (js.DOMString) { host expr "${self}.supportedMethods" }
     pub fn set_supportedMethods(self ∈ browser.PaymentDetailsModifier, value ∈ js.DOMString) () { host stmt "${self}.supportedMethods = ${value}" }
@@ -79,6 +85,7 @@ module browser/PaymentDetailsModifier {
 }
 
 module browser/PaymentDetailsUpdate {
+    repr browser.PaymentDetailsUpdate record
     pub fn new() (browser.PaymentDetailsUpdate) { host expr "({})" }
     pub fn error(self ∈ browser.PaymentDetailsUpdate) (Option(js.DOMString)) { host expr "(${self}.error ?? null)" }
     pub fn set_error(self ∈ browser.PaymentDetailsUpdate, value ∈ js.DOMString) () { host stmt "${self}.error = ${value}" }
@@ -91,6 +98,7 @@ module browser/PaymentDetailsUpdate {
 }
 
 module browser/PaymentItem {
+    repr browser.PaymentItem record
     pub fn new(label ∈ js.DOMString, amount ∈ browser.PaymentCurrencyAmount) (browser.PaymentItem) { host expr "({ label: ${label}, amount: ${amount} })" }
     pub fn label(self ∈ browser.PaymentItem) (js.DOMString) { host expr "${self}.label" }
     pub fn set_label(self ∈ browser.PaymentItem, value ∈ js.DOMString) () { host stmt "${self}.label = ${value}" }
@@ -108,6 +116,7 @@ module browser/PaymentMethodChangeEvent {
 }
 
 module browser/PaymentMethodChangeEventInit {
+    repr browser.PaymentMethodChangeEventInit record
     pub fn new() (browser.PaymentMethodChangeEventInit) { host expr "({})" }
     pub fn methodName(self ∈ browser.PaymentMethodChangeEventInit) (Option(js.DOMString)) { host expr "(${self}.methodName ?? null)" }
     pub fn set_methodName(self ∈ browser.PaymentMethodChangeEventInit, value ∈ js.DOMString) () { host stmt "${self}.methodName = ${value}" }
@@ -116,6 +125,7 @@ module browser/PaymentMethodChangeEventInit {
 }
 
 module browser/PaymentMethodData {
+    repr browser.PaymentMethodData record
     pub fn new(supportedMethods ∈ js.DOMString) (browser.PaymentMethodData) { host expr "({ supportedMethods: ${supportedMethods} })" }
     pub fn supportedMethods(self ∈ browser.PaymentMethodData) (js.DOMString) { host expr "${self}.supportedMethods" }
     pub fn set_supportedMethods(self ∈ browser.PaymentMethodData, value ∈ js.DOMString) () { host stmt "${self}.supportedMethods = ${value}" }
@@ -124,6 +134,7 @@ module browser/PaymentMethodData {
 }
 
 module browser/PaymentOptions {
+    repr browser.PaymentOptions record
     pub fn new() (browser.PaymentOptions) { host expr "({})" }
     pub fn requestPayerName(self ∈ browser.PaymentOptions) (Option(Bool)) { host expr "(${self}.requestPayerName ?? null)" }
     pub fn set_requestPayerName(self ∈ browser.PaymentOptions, value ∈ Bool) () { host stmt "${self}.requestPayerName = ${value}" }
@@ -162,6 +173,7 @@ module browser/PaymentRequestUpdateEvent {
 }
 
 module browser/PaymentRequestUpdateEventInit {
+    repr browser.PaymentRequestUpdateEventInit record
     pub fn new() (browser.PaymentRequestUpdateEventInit) { host expr "({})" }
 }
 
@@ -182,6 +194,7 @@ module browser/PaymentResponse {
 }
 
 module browser/PaymentShippingOption {
+    repr browser.PaymentShippingOption record
     pub fn new(id ∈ js.DOMString, label ∈ js.DOMString, amount ∈ browser.PaymentCurrencyAmount) (browser.PaymentShippingOption) { host expr "({ id: ${id}, label: ${label}, amount: ${amount} })" }
     pub fn id(self ∈ browser.PaymentShippingOption) (js.DOMString) { host expr "${self}.id" }
     pub fn set_id(self ∈ browser.PaymentShippingOption, value ∈ js.DOMString) () { host stmt "${self}.id = ${value}" }
@@ -200,6 +213,7 @@ module browser/PaymentShippingType {
 }
 
 module browser/PaymentValidationErrors {
+    repr browser.PaymentValidationErrors record
     pub fn new() (browser.PaymentValidationErrors) { host expr "({})" }
     pub fn payer(self ∈ browser.PaymentValidationErrors) (Option(browser.PayerErrors)) { host expr "(${self}.payer ?? null)" }
     pub fn set_payer(self ∈ browser.PaymentValidationErrors, value ∈ browser.PayerErrors) () { host stmt "${self}.payer = ${value}" }

@@ -125,6 +125,7 @@ module browser/SVGAnimatedTransformList {
 }
 
 module browser/SVGBoundingBoxOptions {
+    repr browser.SVGBoundingBoxOptions record
     pub fn new() (browser.SVGBoundingBoxOptions) { host expr "({})" }
     pub fn fill(self ∈ browser.SVGBoundingBoxOptions) (Option(Bool)) { host expr "(${self}.fill ?? null)" }
     pub fn set_fill(self ∈ browser.SVGBoundingBoxOptions, value ∈ Bool) () { host stmt "${self}.fill = ${value}" }

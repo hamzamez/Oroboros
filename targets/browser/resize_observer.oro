@@ -23,6 +23,7 @@ module browser/ResizeObserverEntry {
 }
 
 module browser/ResizeObserverOptions {
+    repr browser.ResizeObserverOptions record
     pub fn new() (browser.ResizeObserverOptions) { host expr "({})" }
     pub fn box(self ∈ browser.ResizeObserverOptions) (Option(browser.ResizeObserverBoxOptions)) { host expr "(${self}.box ?? null)" }
     pub fn set_box(self ∈ browser.ResizeObserverOptions, value ∈ browser.ResizeObserverBoxOptions) () { host stmt "${self}.box = ${value}" }

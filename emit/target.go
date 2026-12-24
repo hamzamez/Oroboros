@@ -536,6 +536,8 @@ type Target struct {
 	Niches map[string]string
 	// Objects are the interfaces a program's own record of functions may be, each with its methods (object.go).
 	Objects objects
+	// Products are the host's sets whose elements a record of their members makes, `repr D record` (ADR 0285).
+	Products map[string]bool
 	sizesOf map[string]string // sizes, kept for the calls (OverObject)
 	// Runs are how the target runs a monad its host signals out of band, by name: "throws", the exception monad's run
 	// Kl(T)(A, B) ≅ Set(A, B + E), `repr throws host expr "try { ${r}0 = ${call}; … }"` (ADR 0222).
@@ -2786,6 +2788,12 @@ func (tg *Target) combine(o *Target, from string, how combiner) error {
 	if err := combineMap(tg.Niches, o.Niches, "niche", from, how); err != nil {
 		return err
 	}
+	for d := range o.Products {
+		if tg.Products == nil {
+			tg.Products = map[string]bool{}
+		}
+		tg.Products[d] = true
+	}
 	for i, ms := range o.Objects {
 		if tg.Objects == nil {
 			tg.Objects = objects{}
@@ -3456,6 +3464,13 @@ func declareRepr(f core.ReprForm, frag *Target, path string) error {
 		if _, dup := frag.Objects[f.Name]; dup {
 			return fmt.Errorf("%s: `repr %s record { … }` is said twice", path, core.ShowName(f.Name))
 		}
+		if len(f.Methods) == 0 {
+			if frag.Products == nil {
+				frag.Products = map[string]bool{}
+			}
+			frag.Products[f.Name] = true
+			break
+		}
 		if frag.Objects == nil {
 			frag.Objects = objects{}
 		}
@@ -3897,7 +3912,9 @@ func declareModuleForm(frag *Target, m core.ModuleForm, prefix, path string) err
 			if f.Of != "niche" && f.Of != "record" {
 				return fmt.Errorf("%s: in a module, `repr T niche host expr \"…\"`, `repr T record { … }` or a record's layout: another choice of representation is the target's, written outside", path)
 			}
-			f.Name = qualify(mod, f.Name)
+			if f.Of != "record" || len(f.Methods) > 0 || !strings.Contains(f.Name, ".") { // a product's repr stands in its companion, and names the set by its module
+				f.Name = qualify(mod, f.Name)
+			}
 			if err := declareRepr(f, frag, path); err != nil {
 				return err
 			}

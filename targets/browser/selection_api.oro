@@ -4,6 +4,7 @@
 //   0, and an offset past the end. Ask rangeCount in the same step: a person may change it
 //   between two.
 module browser/GetComposedRangesOptions {
+    repr browser.GetComposedRangesOptions record
     pub fn new() (browser.GetComposedRangesOptions) { host expr "({})" }
     pub fn shadowRoots(self ∈ browser.GetComposedRangesOptions) (r ∈ Option(Array(browser.ShadowRoot))) ensure r ↦ _ { host expr "(${self}.shadowRoots ?? null)" }
     pub fn set_shadowRoots(self ∈ browser.GetComposedRangesOptions, value ∈ Array(browser.ShadowRoot)) () ensure value' == value { host stmt "${self}.shadowRoots = ${value}" }

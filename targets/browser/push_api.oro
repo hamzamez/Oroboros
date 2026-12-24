@@ -21,6 +21,7 @@ module browser/PushSubscription {
 }
 
 module browser/PushSubscriptionJSON {
+    repr browser.PushSubscriptionJSON record
     pub fn new() (browser.PushSubscriptionJSON) { host expr "({})" }
     pub fn endpoint(self ∈ browser.PushSubscriptionJSON) (Option(String)) { host expr "(${self}.endpoint ?? null)" }
     pub fn set_endpoint(self ∈ browser.PushSubscriptionJSON, value ∈ js.DOMString) () { host stmt "${self}.endpoint = ${value}" }
@@ -31,6 +32,7 @@ module browser/PushSubscriptionJSON {
 }
 
 module browser/PushSubscriptionKeys {
+    repr browser.PushSubscriptionKeys record
     pub fn new() (browser.PushSubscriptionKeys) { host expr "({})" }
     pub fn p256dh(self ∈ browser.PushSubscriptionKeys) (Option(String)) { host expr "(${self}.p256dh ?? null)" }
     pub fn set_p256dh(self ∈ browser.PushSubscriptionKeys, value ∈ js.DOMString) () { host stmt "${self}.p256dh = ${value}" }
@@ -44,6 +46,7 @@ module browser/PushSubscriptionOptions {
 }
 
 module browser/PushSubscriptionOptionsInit {
+    repr browser.PushSubscriptionOptionsInit record
     pub fn new() (browser.PushSubscriptionOptionsInit) { host expr "({})" }
     pub fn userVisibleOnly(self ∈ browser.PushSubscriptionOptionsInit) (Option(Bool)) { host expr "(${self}.userVisibleOnly ?? null)" }
     pub fn set_userVisibleOnly(self ∈ browser.PushSubscriptionOptionsInit, value ∈ Bool) () { host stmt "${self}.userVisibleOnly = ${value}" }

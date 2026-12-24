@@ -22,6 +22,9 @@ var PlantPlainInAnyOption bool
 
 // embedded is an argument at a parameter of set ty: 'some of it where ty is Option(T) and it is a value of T.
 func (e *ev) embedded(v Val, ty string) Val {
+	if x, ok := e.asProduct(v, ty); ok {
+		v = x
+	}
 	el := core.OptionElem(ty)
 	if el == "" || PlantPlainNoOption || core.OptionElem(e.prog.denotes(el)) != "" && !PlantPlainInAnyOption {
 		return v

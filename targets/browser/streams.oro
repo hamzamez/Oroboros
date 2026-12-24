@@ -17,6 +17,7 @@ module browser/CountQueuingStrategy {
 }
 
 module browser/QueuingStrategy {
+    repr browser.QueuingStrategy record
     pub fn new() (browser.QueuingStrategy) { host expr "({})" }
     pub fn highWaterMark(self ∈ browser.QueuingStrategy) (Option(js.number)) { host expr "(${self}.highWaterMark ?? null)" }
     pub fn set_highWaterMark(self ∈ browser.QueuingStrategy, value ∈ js.number) () { host stmt "${self}.highWaterMark = ${value}" }
@@ -25,6 +26,7 @@ module browser/QueuingStrategy {
 }
 
 module browser/QueuingStrategyInit {
+    repr browser.QueuingStrategyInit record
     pub fn new(highWaterMark ∈ js.number) (browser.QueuingStrategyInit) { host expr "({ highWaterMark: ${highWaterMark} })" }
     pub fn highWaterMark(self ∈ browser.QueuingStrategyInit) (js.number) { host expr "${self}.highWaterMark" }
     pub fn set_highWaterMark(self ∈ browser.QueuingStrategyInit, value ∈ js.number) () { host stmt "${self}.highWaterMark = ${value}" }
@@ -58,6 +60,7 @@ module browser/ReadableStreamBYOBReader {
 }
 
 module browser/ReadableStreamBYOBReaderReadOptions {
+    repr browser.ReadableStreamBYOBReaderReadOptions record
     pub fn new() (browser.ReadableStreamBYOBReaderReadOptions) { host expr "({})" }
     pub fn min(self ∈ browser.ReadableStreamBYOBReaderReadOptions) (Option(0..2^53-1)) { host expr "(${self}.min ?? null)" }
     pub fn set_min(self ∈ browser.ReadableStreamBYOBReaderReadOptions, value ∈ 0..2^53-1) () { host stmt "${self}.min = ${value}" }
@@ -85,12 +88,14 @@ module browser/ReadableStreamDefaultReader {
 }
 
 module browser/ReadableStreamGetReaderOptions {
+    repr browser.ReadableStreamGetReaderOptions record
     pub fn new() (browser.ReadableStreamGetReaderOptions) { host expr "({})" }
     pub fn mode(self ∈ browser.ReadableStreamGetReaderOptions) (Option(browser.ReadableStreamReaderMode)) { host expr "(${self}.mode ?? null)" }
     pub fn set_mode(self ∈ browser.ReadableStreamGetReaderOptions, value ∈ browser.ReadableStreamReaderMode) () { host stmt "${self}.mode = ${value}" }
 }
 
 module browser/ReadableStreamIteratorOptions {
+    repr browser.ReadableStreamIteratorOptions record
     pub fn new() (browser.ReadableStreamIteratorOptions) { host expr "({})" }
     pub fn preventCancel(self ∈ browser.ReadableStreamIteratorOptions) (Option(Bool)) { host expr "(${self}.preventCancel ?? null)" }
     pub fn set_preventCancel(self ∈ browser.ReadableStreamIteratorOptions, value ∈ Bool) () { host stmt "${self}.preventCancel = ${value}" }
@@ -105,6 +110,7 @@ module browser/ReadableStreamType {
 }
 
 module browser/ReadableWritablePair {
+    repr browser.ReadableWritablePair record
     pub fn new(readable ∈ browser.ReadableStream, writable ∈ browser.WritableStream) (browser.ReadableWritablePair) { host expr "({ readable: ${readable}, writable: ${writable} })" }
     pub fn readable(self ∈ browser.ReadableWritablePair) (browser.ReadableStream) { host expr "${self}.readable" }
     pub fn set_readable(self ∈ browser.ReadableWritablePair, value ∈ browser.ReadableStream) () { host stmt "${self}.readable = ${value}" }
@@ -113,6 +119,7 @@ module browser/ReadableWritablePair {
 }
 
 module browser/StreamPipeOptions {
+    repr browser.StreamPipeOptions record
     pub fn new() (browser.StreamPipeOptions) { host expr "({})" }
     pub fn preventClose(self ∈ browser.StreamPipeOptions) (Option(Bool)) { host expr "(${self}.preventClose ?? null)" }
     pub fn set_preventClose(self ∈ browser.StreamPipeOptions, value ∈ Bool) () { host stmt "${self}.preventClose = ${value}" }
@@ -138,6 +145,7 @@ module browser/TransformStreamDefaultController {
 }
 
 module browser/Transformer {
+    repr browser.Transformer record
     pub fn new() (browser.Transformer) { host expr "({})" }
     // start: a function as an answer
     pub fn set_start(self ∈ browser.Transformer, value ∈ browser.TransformerStartCallback) () { host stmt "${self}.start = ${value}" }
@@ -152,6 +160,7 @@ module browser/Transformer {
 }
 
 module browser/UnderlyingSink {
+    repr browser.UnderlyingSink record
     pub fn new() (browser.UnderlyingSink) { host expr "({})" }
     // start: a function as an answer
     pub fn set_start(self ∈ browser.UnderlyingSink, value ∈ browser.UnderlyingSinkStartCallback) () { host stmt "${self}.start = ${value}" }
@@ -166,6 +175,7 @@ module browser/UnderlyingSink {
 }
 
 module browser/UnderlyingSource {
+    repr browser.UnderlyingSource record
     pub fn new() (browser.UnderlyingSource) { host expr "({})" }
     // start: a function as an answer
     pub fn set_start(self ∈ browser.UnderlyingSource, value ∈ browser.UnderlyingSourceStartCallback) () { host stmt "${self}.start = ${value}" }

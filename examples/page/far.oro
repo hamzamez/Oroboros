@@ -13,7 +13,6 @@ use browser/GeolocationPosition
 use browser/GeolocationPositionError
 use browser/Navigator
 use browser/Node
-use browser/PositionOptions
 use browser/document
 use browser/window
 use js
@@ -58,10 +57,8 @@ export fn main() {
     case document.getElementById("ask") {
         'none -> ()
         'some(b) -> EventTarget.addEventListener(b, "click", fn(_) {
-            o = PositionOptions.new()
-            PositionOptions.set_timeout(o, 10000)
             say("far", "asking")
-            Geolocation.getCurrentPosition(Navigator.geolocation(window.navigator()), fn(p) { found(p) }, fn(e) { why(e) }, o)
+            Geolocation.getCurrentPosition(Navigator.geolocation(window.navigator()), fn(p) { found(p) }, fn(e) { why(e) }, record { timeout : 10000 })
         })
     }
 }

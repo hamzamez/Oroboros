@@ -20,6 +20,7 @@ module browser/GamepadButton {
 }
 
 module browser/GamepadEffectParameters {
+    repr browser.GamepadEffectParameters record
     pub fn new() (browser.GamepadEffectParameters) { host expr "({})" }
     pub fn duration(self ∈ browser.GamepadEffectParameters) (Option(0..2^53-1)) { host expr "(${self}.duration ?? null)" }
     pub fn set_duration(self ∈ browser.GamepadEffectParameters, value ∈ 0..2^53-1) () { host stmt "${self}.duration = ${value}" }
@@ -41,6 +42,7 @@ module browser/GamepadEvent {
 }
 
 module browser/GamepadEventInit {
+    repr browser.GamepadEventInit record
     pub fn new() (browser.GamepadEventInit) { host expr "({})" }
     pub fn gamepad(self ∈ browser.GamepadEventInit) (Option(browser.Gamepad)) { host expr "(${self}.gamepad ?? null)" }
     pub fn set_gamepad(self ∈ browser.GamepadEventInit, value ∈ Option(browser.Gamepad)) () { host stmt "${self}.gamepad = ${value}" }

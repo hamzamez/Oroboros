@@ -4,6 +4,7 @@ module browser/AacBitstreamFormat {
 }
 
 module browser/AacEncoderConfig {
+    repr browser.AacEncoderConfig record
     pub fn new() (browser.AacEncoderConfig) { host expr "({})" }
     pub fn format(self ∈ browser.AacEncoderConfig) (Option(browser.AacBitstreamFormat)) { host expr "(${self}.format ?? null)" }
     pub fn set_format(self ∈ browser.AacEncoderConfig, value ∈ browser.AacBitstreamFormat) () { host stmt "${self}.format = ${value}" }

@@ -15,6 +15,7 @@ module browser/CloseEvent {
 }
 
 module browser/CloseEventInit {
+    repr browser.CloseEventInit record
     pub fn new() (browser.CloseEventInit) { host expr "({})" }
     pub fn wasClean(self ∈ browser.CloseEventInit) (Option(Bool)) { host expr "(${self}.wasClean ?? null)" }
     pub fn set_wasClean(self ∈ browser.CloseEventInit, value ∈ Bool) () { host stmt "${self}.wasClean = ${value}" }

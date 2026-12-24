@@ -80,6 +80,7 @@ module browser/CompositeOperationOrAuto {
 }
 
 module browser/ComputedEffectTiming {
+    repr browser.ComputedEffectTiming record
     pub fn new() (browser.ComputedEffectTiming) { host expr "({})" }
     pub fn startTime(self ∈ browser.ComputedEffectTiming) (Option(browser.Value)) { host expr "(${self}.startTime ?? null)" }
     pub fn set_startTime(self ∈ browser.ComputedEffectTiming, value ∈ F64) () { host stmt "${self}.startTime = ${value}" }
@@ -104,12 +105,14 @@ module browser/DocumentTimeline {
 }
 
 module browser/DocumentTimelineOptions {
+    repr browser.DocumentTimelineOptions record
     pub fn new() (browser.DocumentTimelineOptions) { host expr "({})" }
     pub fn originTime(self ∈ browser.DocumentTimelineOptions) (Option(F64)) { host expr "(${self}.originTime ?? null)" }
     pub fn set_originTime(self ∈ browser.DocumentTimelineOptions, value ∈ F64) () { host stmt "${self}.originTime = ${value}" }
 }
 
 module browser/EffectTiming {
+    repr browser.EffectTiming record
     pub fn new() (browser.EffectTiming) { host expr "({})" }
     pub fn delay(self ∈ browser.EffectTiming) (Option(F64)) { host expr "(${self}.delay ?? null)" }
     pub fn set_delay(self ∈ browser.EffectTiming, value ∈ F64) () { host stmt "${self}.delay = ${value}" }
@@ -142,12 +145,14 @@ module browser/FillMode {
 }
 
 module browser/GetAnimationsOptions {
+    repr browser.GetAnimationsOptions record
     pub fn new() (browser.GetAnimationsOptions) { host expr "({})" }
     pub fn subtree(self ∈ browser.GetAnimationsOptions) (Option(Bool)) { host expr "(${self}.subtree ?? null)" }
     pub fn set_subtree(self ∈ browser.GetAnimationsOptions, value ∈ Bool) () { host stmt "${self}.subtree = ${value}" }
 }
 
 module browser/KeyframeAnimationOptions {
+    repr browser.KeyframeAnimationOptions record
     pub fn new() (browser.KeyframeAnimationOptions) { host expr "({})" }
     pub fn rangeStart(self ∈ browser.KeyframeAnimationOptions) (Option(browser.Value)) { host expr "(${self}.rangeStart ?? null)" }
     pub fn set_rangeStart(self ∈ browser.KeyframeAnimationOptions, value ∈ browser.TimelineRangeOffset) () { host stmt "${self}.rangeStart = ${value}" }
@@ -182,6 +187,7 @@ module browser/KeyframeEffect {
 }
 
 module browser/KeyframeEffectOptions {
+    repr browser.KeyframeEffectOptions record
     pub fn new() (browser.KeyframeEffectOptions) { host expr "({})" }
     pub fn iterationComposite(self ∈ browser.KeyframeEffectOptions) (Option(browser.IterationCompositeOperation)) { host expr "(${self}.iterationComposite ?? null)" }
     pub fn set_iterationComposite(self ∈ browser.KeyframeEffectOptions, value ∈ browser.IterationCompositeOperation) () { host stmt "${self}.iterationComposite = ${value}" }
@@ -192,6 +198,7 @@ module browser/KeyframeEffectOptions {
 }
 
 module browser/OptionalEffectTiming {
+    repr browser.OptionalEffectTiming record
     pub fn new() (browser.OptionalEffectTiming) { host expr "({})" }
     pub fn playbackRate(self ∈ browser.OptionalEffectTiming) (Option(F64)) { host expr "(${self}.playbackRate ?? null)" }
     pub fn set_playbackRate(self ∈ browser.OptionalEffectTiming, value ∈ F64) () { host stmt "${self}.playbackRate = ${value}" }

@@ -49,6 +49,7 @@ module browser/IDBDatabase {
 }
 
 module browser/IDBDatabaseInfo {
+    repr browser.IDBDatabaseInfo record
     pub fn new() (browser.IDBDatabaseInfo) { host expr "({})" }
     pub fn name(self ∈ browser.IDBDatabaseInfo) (Option(js.DOMString)) { host expr "(${self}.name ?? null)" }
     pub fn set_name(self ∈ browser.IDBDatabaseInfo, value ∈ js.DOMString) () { host stmt "${self}.name = ${value}" }
@@ -65,6 +66,7 @@ module browser/IDBFactory {
 }
 
 module browser/IDBGetAllOptions {
+    repr browser.IDBGetAllOptions record
     pub fn new() (browser.IDBGetAllOptions) { host expr "({})" }
     pub fn query(self ∈ browser.IDBGetAllOptions) (Option(browser.Value)) { host expr "(${self}.query ?? null)" }
     pub fn set_query(self ∈ browser.IDBGetAllOptions, value ∈ browser.Value) () { host stmt "${self}.query = ${value}" }
@@ -92,6 +94,7 @@ module browser/IDBIndex {
 }
 
 module browser/IDBIndexParameters {
+    repr browser.IDBIndexParameters record
     pub fn new() (browser.IDBIndexParameters) { host expr "({})" }
     pub fn unique(self ∈ browser.IDBIndexParameters) (Option(Bool)) { host expr "(${self}.unique ?? null)" }
     pub fn set_unique(self ∈ browser.IDBIndexParameters, value ∈ Bool) () { host stmt "${self}.unique = ${value}" }
@@ -138,6 +141,7 @@ module browser/IDBObjectStore {
 }
 
 module browser/IDBObjectStoreParameters {
+    repr browser.IDBObjectStoreParameters record
     pub fn new() (browser.IDBObjectStoreParameters) { host expr "({})" }
     pub fn keyPath(self ∈ browser.IDBObjectStoreParameters) (Option(browser.Value)) { host expr "(${self}.keyPath ?? null)" }
     pub fn set_keyPath(self ∈ browser.IDBObjectStoreParameters, value ∈ Option(js.DOMString)) () { host stmt "${self}.keyPath = ${value}" }
@@ -206,6 +210,7 @@ module browser/IDBTransactionMode {
 }
 
 module browser/IDBTransactionOptions {
+    repr browser.IDBTransactionOptions record
     pub fn new() (browser.IDBTransactionOptions) { host expr "({})" }
     pub fn durability(self ∈ browser.IDBTransactionOptions) (Option(browser.IDBTransactionDurability)) { host expr "(${self}.durability ?? null)" }
     pub fn set_durability(self ∈ browser.IDBTransactionOptions, value ∈ browser.IDBTransactionDurability) () { host stmt "${self}.durability = ${value}" }
@@ -218,6 +223,7 @@ module browser/IDBVersionChangeEvent {
 }
 
 module browser/IDBVersionChangeEventInit {
+    repr browser.IDBVersionChangeEventInit record
     pub fn new() (browser.IDBVersionChangeEventInit) { host expr "({})" }
     pub fn oldVersion(self ∈ browser.IDBVersionChangeEventInit) (Option(0..2^53-1)) { host expr "(${self}.oldVersion ?? null)" }
     pub fn set_oldVersion(self ∈ browser.IDBVersionChangeEventInit, value ∈ 0..2^53-1) () { host stmt "${self}.oldVersion = ${value}" }

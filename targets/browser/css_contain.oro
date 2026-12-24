@@ -4,6 +4,7 @@ module browser/ContentVisibilityAutoStateChangeEvent {
 }
 
 module browser/ContentVisibilityAutoStateChangeEventInit {
+    repr browser.ContentVisibilityAutoStateChangeEventInit record
     pub fn new() (browser.ContentVisibilityAutoStateChangeEventInit) { host expr "({})" }
     pub fn skipped(self ∈ browser.ContentVisibilityAutoStateChangeEventInit) (Option(Bool)) { host expr "(${self}.skipped ?? null)" }
     pub fn set_skipped(self ∈ browser.ContentVisibilityAutoStateChangeEventInit, value ∈ Bool) () { host stmt "${self}.skipped = ${value}" }

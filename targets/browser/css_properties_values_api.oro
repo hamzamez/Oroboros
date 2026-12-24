@@ -6,6 +6,7 @@ module browser/CSSPropertyRule {
 }
 
 module browser/PropertyDefinition {
+    repr browser.PropertyDefinition record
     pub fn new(name ∈ js.DOMString) (browser.PropertyDefinition) { host expr "({ name: ${name} })" }
     pub fn name(self ∈ browser.PropertyDefinition) (js.DOMString) { host expr "${self}.name" }
     pub fn set_name(self ∈ browser.PropertyDefinition, value ∈ js.DOMString) () { host stmt "${self}.name = ${value}" }

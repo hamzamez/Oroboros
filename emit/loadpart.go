@@ -183,7 +183,30 @@ type modText struct {
 	decls   []*decl
 	aliases map[string]string // a name of a `use` to its path
 	open    bool
+	record  bool // of a host's product, `repr D record`, which a program's record writes with no name of this module's (ADR 0285)
 }
+
+// labels are the other words a declaration of a product's module is wanted by: `new` and the `repr` by a record written anywhere, and what sets a member by its label, set_headers_Record by headers.
+func (d *decl) labels() (out []string) {
+	if !d.in.record || PlantProductUnread {
+		return nil
+	}
+	if s, ok := strings.CutPrefix(d.name, "set_"); ok {
+		for i := 0; i <= len(s); i++ {
+			if i == len(s) || s[i] == '_' {
+				out = append(out, s[:i])
+			}
+		}
+		return out
+	}
+	if d.name == "new" || strings.HasPrefix(strings.TrimSpace(d.in.file.text[d.from:d.to]), "repr ") {
+		return []string{"record"}
+	}
+	return nil
+}
+
+// PlantProductUnread leaves out what writes a product's members (TestARecordIsAHostsProduct).
+var PlantProductUnread bool
 
 // partFile is a file of modules, read when one of them is opened.
 type partFile struct {
@@ -291,6 +314,9 @@ func (f *partFile) parse(text string) {
 			}
 			m.aliases[a] = u[1]
 		default:
+			if strings.HasPrefix(w, "repr ") && strings.HasSuffix(w, " record") {
+				m.record = true
+			}
 			if n := declared(w); n != "" && !(PlantDeclarationRunsOn && len(m.decls)%7 == 0) {
 				add(n, at)
 			}
@@ -401,6 +427,8 @@ type reached struct {
 	takers  []taker            // who takes each kind, and who gets a value out of it, of all the target
 	// elsewhere are, by a module, the axioms of its sets that stand in another's file
 	elsewhere map[string][]taker
+	products  map[string][]string // a host's product to the modules that say it is one
+	named     map[string]bool     // the words of the program and of the declarations kept
 }
 
 func (r *reached) text(s string, in *modText) {
@@ -413,6 +441,10 @@ func (r *reached) text(s string, in *modText) {
 				r.path(p)
 			}
 		}
+		if (in != nil || r.own != nil) && !r.named[w] { // by the program or by a declaration it needs, not by the list of a target's sets, which has each
+			r.named[w] = true
+			r.product(w)
+		}
 		if r.words[w] {
 			return
 		}
@@ -422,6 +454,26 @@ func (r *reached) text(s string, in *modText) {
 		}
 		delete(r.waiting, w)
 	})
+}
+
+// product opens what makes a host's product of a record, where a record is written and the product named (ADR 0285).
+func (r *reached) product(w string) {
+	if PlantProductUnread {
+		return
+	}
+	if w == "record" {
+		for d, ms := range r.products {
+			if r.named[d] {
+				for _, m := range ms {
+					r.path(m)
+				}
+			}
+		}
+	} else if r.named["record"] {
+		for _, m := range r.products[w] {
+			r.path(m)
+		}
+	}
 }
 
 func (r *reached) keep(d *decl) {
@@ -504,6 +556,15 @@ func (r *reached) open(m *modText) {
 				r.keep(d)
 				continue
 			}
+			if ls := d.labels(); len(ls) > 0 {
+				if slices.ContainsFunc(ls, func(l string) bool { return r.words[l] }) {
+					r.keep(d)
+					continue
+				}
+				for _, l := range ls {
+					r.waiting[l] = append(r.waiting[l], d)
+				}
+			}
 			r.waiting[d.name] = append(r.waiting[d.name], d)
 			if c != "" && c != d.name {
 				r.waiting[c] = append(r.waiting[c], d)
@@ -533,7 +594,7 @@ func (r *reached) follow() {
 
 // partFor is what src needs of the target's folders, nil where that is all of it.
 func partFor(src, name string, dirs, libDirs []string) *part {
-	r := &reached{elsewhere: map[string][]taker{}, owner: map[string][]*partFile{}, up: map[string][]string{}, words: map[string]bool{}, asked: map[string]bool{}, waiting: map[string][]*decl{}}
+	r := &reached{named: map[string]bool{}, products: map[string][]string{}, elsewhere: map[string][]taker{}, owner: map[string][]*partFile{}, up: map[string][]string{}, words: map[string]bool{}, asked: map[string]bool{}, waiting: map[string][]*decl{}}
 	base := sha256.New() // of what every program reads
 	var files []*partFile
 	var always []string
@@ -555,6 +616,10 @@ func partFor(src, name string, dirs, libDirs []string) *part {
 				}
 				ms, takers, text := ix.modules(p, e)
 				for _, t := range takers {
+					if t.product {
+						r.products[t.kind] = append(r.products[t.kind], t.module)
+						continue
+					}
 					if t.above {
 						if !PlantAboveElsewhereUnread {
 							r.elsewhere[t.of] = append(r.elsewhere[t.of], t)

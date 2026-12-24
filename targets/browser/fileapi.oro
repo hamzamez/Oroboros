@@ -16,6 +16,7 @@ module browser/Blob {
 }
 
 module browser/BlobPropertyBag {
+    repr browser.BlobPropertyBag record
     pub fn new() (browser.BlobPropertyBag) { host expr "({})" }
     pub fn type(self ∈ browser.BlobPropertyBag) (Option(js.DOMString)) { host expr "(${self}.type ?? null)" }
     pub fn set_type(self ∈ browser.BlobPropertyBag, value ∈ js.DOMString) () { host stmt "${self}.type = ${value}" }
@@ -43,6 +44,7 @@ module browser/FileList {
 }
 
 module browser/FilePropertyBag {
+    repr browser.FilePropertyBag record
     pub fn new() (browser.FilePropertyBag) { host expr "({})" }
     pub fn lastModified(self ∈ browser.FilePropertyBag) (Option(-2^53+1..2^53-1)) { host expr "(${self}.lastModified ?? null)" }
     pub fn set_lastModified(self ∈ browser.FilePropertyBag, value ∈ -2^53+1..2^53-1) () { host stmt "${self}.lastModified = ${value}" }

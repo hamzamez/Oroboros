@@ -5,6 +5,7 @@ module browser/Scheduler {
 }
 
 module browser/SchedulerPostTaskOptions {
+    repr browser.SchedulerPostTaskOptions record
     pub fn new() (browser.SchedulerPostTaskOptions) { host expr "({})" }
     pub fn signal(self ∈ browser.SchedulerPostTaskOptions) (Option(browser.AbortSignal)) { host expr "(${self}.signal ?? null)" }
     pub fn set_signal(self ∈ browser.SchedulerPostTaskOptions, value ∈ browser.AbortSignal) () { host stmt "${self}.signal = ${value}" }
@@ -20,6 +21,7 @@ module browser/TaskController {
 }
 
 module browser/TaskControllerInit {
+    repr browser.TaskControllerInit record
     pub fn new() (browser.TaskControllerInit) { host expr "({})" }
     pub fn priority(self ∈ browser.TaskControllerInit) (Option(browser.TaskPriority)) { host expr "(${self}.priority ?? null)" }
     pub fn set_priority(self ∈ browser.TaskControllerInit, value ∈ browser.TaskPriority) () { host stmt "${self}.priority = ${value}" }
@@ -37,6 +39,7 @@ module browser/TaskPriorityChangeEvent {
 }
 
 module browser/TaskPriorityChangeEventInit {
+    repr browser.TaskPriorityChangeEventInit record
     pub fn new(previousPriority ∈ browser.TaskPriority) (browser.TaskPriorityChangeEventInit) { host expr "({ previousPriority: ${previousPriority} })" }
     pub fn previousPriority(self ∈ browser.TaskPriorityChangeEventInit) (browser.TaskPriority) { host expr "${self}.previousPriority" }
     pub fn set_previousPriority(self ∈ browser.TaskPriorityChangeEventInit, value ∈ browser.TaskPriority) () { host stmt "${self}.previousPriority = ${value}" }
@@ -50,6 +53,7 @@ module browser/TaskSignal {
 }
 
 module browser/TaskSignalAnyInit {
+    repr browser.TaskSignalAnyInit record
     pub fn new() (browser.TaskSignalAnyInit) { host expr "({})" }
     pub fn priority(self ∈ browser.TaskSignalAnyInit) (Option(browser.Value)) { host expr "(${self}.priority ?? null)" }
     pub fn set_priority(self ∈ browser.TaskSignalAnyInit, value ∈ browser.TaskPriority) () { host stmt "${self}.priority = ${value}" }

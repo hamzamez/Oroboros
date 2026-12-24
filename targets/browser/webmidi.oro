@@ -17,6 +17,7 @@ module browser/MIDIConnectionEvent {
 }
 
 module browser/MIDIConnectionEventInit {
+    repr browser.MIDIConnectionEventInit record
     pub fn new() (browser.MIDIConnectionEventInit) { host expr "({})" }
     pub fn port(self ∈ browser.MIDIConnectionEventInit) (Option(browser.MIDIPort)) { host expr "(${self}.port ?? null)" }
     pub fn set_port(self ∈ browser.MIDIConnectionEventInit, value ∈ browser.MIDIPort) () { host stmt "${self}.port = ${value}" }
@@ -43,12 +44,14 @@ module browser/MIDIMessageEvent {
 }
 
 module browser/MIDIMessageEventInit {
+    repr browser.MIDIMessageEventInit record
     pub fn new() (browser.MIDIMessageEventInit) { host expr "({})" }
     pub fn data(self ∈ browser.MIDIMessageEventInit) (Option(Array(0..255))) { host expr "(${self}.data ?? null)" }
     pub fn set_data(self ∈ browser.MIDIMessageEventInit, value ∈ Array(0..255)) () { host stmt "${self}.data = ${value}" }
 }
 
 module browser/MIDIOptions {
+    repr browser.MIDIOptions record
     pub fn new() (browser.MIDIOptions) { host expr "({})" }
     pub fn sysex(self ∈ browser.MIDIOptions) (Option(Bool)) { host expr "(${self}.sysex ?? null)" }
     pub fn set_sysex(self ∈ browser.MIDIOptions, value ∈ Bool) () { host stmt "${self}.sysex = ${value}" }

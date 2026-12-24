@@ -11,12 +11,14 @@ module browser/CaretPosition {
 }
 
 module browser/CaretPositionFromPointOptions {
+    repr browser.CaretPositionFromPointOptions record
     pub fn new() (browser.CaretPositionFromPointOptions) { host expr "({})" }
     pub fn shadowRoots(self ∈ browser.CaretPositionFromPointOptions) (r ∈ Option(Array(browser.ShadowRoot))) ensure r ↦ _ { host expr "(${self}.shadowRoots ?? null)" }
     pub fn set_shadowRoots(self ∈ browser.CaretPositionFromPointOptions, value ∈ Array(browser.ShadowRoot)) () ensure value' == value { host stmt "${self}.shadowRoots = ${value}" }
 }
 
 module browser/CheckVisibilityOptions {
+    repr browser.CheckVisibilityOptions record
     pub fn new() (browser.CheckVisibilityOptions) { host expr "({})" }
     pub fn checkOpacity(self ∈ browser.CheckVisibilityOptions) (Option(Bool)) { host expr "(${self}.checkOpacity ?? null)" }
     pub fn set_checkOpacity(self ∈ browser.CheckVisibilityOptions, value ∈ Bool) () { host stmt "${self}.checkOpacity = ${value}" }
@@ -46,6 +48,7 @@ module browser/MediaQueryListEvent {
 }
 
 module browser/MediaQueryListEventInit {
+    repr browser.MediaQueryListEventInit record
     pub fn new() (browser.MediaQueryListEventInit) { host expr "({})" }
     pub fn media(self ∈ browser.MediaQueryListEventInit) (Option(js.DOMString)) { host expr "(${self}.media ?? null)" }
     pub fn set_media(self ∈ browser.MediaQueryListEventInit, value ∈ js.DOMString) () { host stmt "${self}.media = ${value}" }
@@ -70,6 +73,7 @@ module browser/ScrollBehavior {
 }
 
 module browser/ScrollIntoViewOptions {
+    repr browser.ScrollIntoViewOptions record
     pub fn new() (browser.ScrollIntoViewOptions) { host expr "({})" }
     pub fn block(self ∈ browser.ScrollIntoViewOptions) (Option(browser.ScrollLogicalPosition)) { host expr "(${self}.block ?? null)" }
     pub fn set_block(self ∈ browser.ScrollIntoViewOptions, value ∈ browser.ScrollLogicalPosition) () { host stmt "${self}.block = ${value}" }
@@ -85,12 +89,14 @@ module browser/ScrollLogicalPosition {
 }
 
 module browser/ScrollOptions {
+    repr browser.ScrollOptions record
     pub fn new() (browser.ScrollOptions) { host expr "({})" }
     pub fn behavior(self ∈ browser.ScrollOptions) (Option(browser.ScrollBehavior)) { host expr "(${self}.behavior ?? null)" }
     pub fn set_behavior(self ∈ browser.ScrollOptions, value ∈ browser.ScrollBehavior) () { host stmt "${self}.behavior = ${value}" }
 }
 
 module browser/ScrollToOptions {
+    repr browser.ScrollToOptions record
     pub fn new() (browser.ScrollToOptions) { host expr "({})" }
     pub fn left(self ∈ browser.ScrollToOptions) (Option(js.number)) { host expr "(${self}.left ?? null)" }
     pub fn set_left(self ∈ browser.ScrollToOptions, value ∈ js.number) () { host stmt "${self}.left = ${value}" }

@@ -2,6 +2,7 @@
 // buttons, each a function the page gives. No two browsers have the same buttons, and one that has not
 // answers a TypeError, as does a position of a file whose duration is not known yet.
 module browser/MediaImage {
+    repr browser.MediaImage record
     pub fn new(src ∈ js.DOMString) (browser.MediaImage) { host expr "({ src: ${src} })" }
     pub fn src(self ∈ browser.MediaImage) (String) { host expr "${self}.src" }
     pub fn set_src(self ∈ browser.MediaImage, value ∈ js.DOMString) () { host stmt "${self}.src = ${value}" }
@@ -24,6 +25,7 @@ module browser/MediaMetadata {
 }
 
 module browser/MediaMetadataInit {
+    repr browser.MediaMetadataInit record
     pub fn new() (browser.MediaMetadataInit) { host expr "({})" }
     pub fn title(self ∈ browser.MediaMetadataInit) (Option(js.DOMString)) { host expr "(${self}.title ?? null)" }
     pub fn set_title(self ∈ browser.MediaMetadataInit, value ∈ js.DOMString) () { host stmt "${self}.title = ${value}" }
@@ -36,6 +38,7 @@ module browser/MediaMetadataInit {
 }
 
 module browser/MediaPositionState {
+    repr browser.MediaPositionState record
     pub fn new() (browser.MediaPositionState) { host expr "({})" }
     pub fn duration(self ∈ browser.MediaPositionState) (Option(js.number)) { host expr "(${self}.duration ?? null)" }
     pub fn set_duration(self ∈ browser.MediaPositionState, value ∈ js.number) () { host stmt "${self}.duration = ${value}" }
@@ -80,6 +83,7 @@ module browser/MediaSessionAction {
 }
 
 module browser/MediaSessionActionDetails {
+    repr browser.MediaSessionActionDetails record
     pub fn new(action ∈ browser.MediaSessionAction) (browser.MediaSessionActionDetails) { host expr "({ action: ${action} })" }
     pub fn action(self ∈ browser.MediaSessionActionDetails) (browser.MediaSessionAction) { host expr "${self}.action" }
     pub fn set_action(self ∈ browser.MediaSessionActionDetails, value ∈ browser.MediaSessionAction) () { host stmt "${self}.action = ${value}" }

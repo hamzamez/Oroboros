@@ -2,6 +2,7 @@
 // without draining the battery: three truths for one question, which is a dictionary. A kind that is no
 // kind is refused by the Promise with a TypeError; one this browser has not is `supported` false.
 module browser/AudioConfiguration {
+    repr browser.AudioConfiguration record
     pub fn new(contentType ∈ js.DOMString) (browser.AudioConfiguration) { host expr "({ contentType: ${contentType} })" }
     pub fn contentType(self ∈ browser.AudioConfiguration) (js.DOMString) { host expr "${self}.contentType" }
     pub fn set_contentType(self ∈ browser.AudioConfiguration, value ∈ js.DOMString) () { host stmt "${self}.contentType = ${value}" }
@@ -28,6 +29,7 @@ module browser/HdrMetadataType {
 }
 
 module browser/KeySystemTrackConfiguration {
+    repr browser.KeySystemTrackConfiguration record
     pub fn new() (browser.KeySystemTrackConfiguration) { host expr "({})" }
     pub fn robustness(self ∈ browser.KeySystemTrackConfiguration) (Option(js.DOMString)) { host expr "(${self}.robustness ?? null)" }
     pub fn set_robustness(self ∈ browser.KeySystemTrackConfiguration, value ∈ js.DOMString) () { host stmt "${self}.robustness = ${value}" }
@@ -39,16 +41,19 @@ module browser/MediaCapabilities {
 }
 
 module browser/MediaCapabilitiesDecodingInfo {
+    repr browser.MediaCapabilitiesDecodingInfo record
     pub fn new(keySystemAccess ∈ browser.MediaKeySystemAccess, configuration ∈ browser.MediaDecodingConfiguration, supported ∈ Bool, smooth ∈ Bool, powerEfficient ∈ Bool) (browser.MediaCapabilitiesDecodingInfo) { host expr "({ keySystemAccess: ${keySystemAccess}, configuration: ${configuration}, supported: ${supported}, smooth: ${smooth}, powerEfficient: ${powerEfficient} })" }
     pub fn keySystemAccess(self ∈ browser.MediaCapabilitiesDecodingInfo) (Option(browser.MediaKeySystemAccess)) { host expr "${self}.keySystemAccess" }
     pub fn set_keySystemAccess(self ∈ browser.MediaCapabilitiesDecodingInfo, value ∈ Option(browser.MediaKeySystemAccess)) () { host stmt "${self}.keySystemAccess = ${value}" }
 }
 
 module browser/MediaCapabilitiesEncodingInfo {
+    repr browser.MediaCapabilitiesEncodingInfo record
     pub fn new(configuration ∈ browser.MediaEncodingConfiguration, supported ∈ Bool, smooth ∈ Bool, powerEfficient ∈ Bool) (browser.MediaCapabilitiesEncodingInfo) { host expr "({ configuration: ${configuration}, supported: ${supported}, smooth: ${smooth}, powerEfficient: ${powerEfficient} })" }
 }
 
 module browser/MediaCapabilitiesInfo {
+    repr browser.MediaCapabilitiesInfo record
     pub fn new(supported ∈ Bool, smooth ∈ Bool, powerEfficient ∈ Bool) (browser.MediaCapabilitiesInfo) { host expr "({ supported: ${supported}, smooth: ${smooth}, powerEfficient: ${powerEfficient} })" }
     pub fn supported(self ∈ browser.MediaCapabilitiesInfo) (Bool) { host expr "${self}.supported" }
     pub fn set_supported(self ∈ browser.MediaCapabilitiesInfo, value ∈ Bool) () { host stmt "${self}.supported = ${value}" }
@@ -59,6 +64,7 @@ module browser/MediaCapabilitiesInfo {
 }
 
 module browser/MediaCapabilitiesKeySystemConfiguration {
+    repr browser.MediaCapabilitiesKeySystemConfiguration record
     pub fn new(keySystem ∈ js.DOMString) (browser.MediaCapabilitiesKeySystemConfiguration) { host expr "({ keySystem: ${keySystem} })" }
     pub fn keySystem(self ∈ browser.MediaCapabilitiesKeySystemConfiguration) (js.DOMString) { host expr "${self}.keySystem" }
     pub fn set_keySystem(self ∈ browser.MediaCapabilitiesKeySystemConfiguration, value ∈ js.DOMString) () { host stmt "${self}.keySystem = ${value}" }
@@ -77,6 +83,7 @@ module browser/MediaCapabilitiesKeySystemConfiguration {
 }
 
 module browser/MediaConfiguration {
+    repr browser.MediaConfiguration record
     pub fn new() (browser.MediaConfiguration) { host expr "({})" }
     pub fn video(self ∈ browser.MediaConfiguration) (Option(browser.VideoConfiguration)) { host expr "(${self}.video ?? null)" }
     pub fn set_video(self ∈ browser.MediaConfiguration, value ∈ browser.VideoConfiguration) () { host stmt "${self}.video = ${value}" }
@@ -85,6 +92,7 @@ module browser/MediaConfiguration {
 }
 
 module browser/MediaDecodingConfiguration {
+    repr browser.MediaDecodingConfiguration record
     pub fn new(type ∈ browser.MediaDecodingType) (browser.MediaDecodingConfiguration) { host expr "({ type: ${type} })" }
     pub fn type(self ∈ browser.MediaDecodingConfiguration) (browser.MediaDecodingType) { host expr "${self}.type" }
     pub fn set_type(self ∈ browser.MediaDecodingConfiguration, value ∈ browser.MediaDecodingType) () { host stmt "${self}.type = ${value}" }
@@ -99,6 +107,7 @@ module browser/MediaDecodingType {
 }
 
 module browser/MediaEncodingConfiguration {
+    repr browser.MediaEncodingConfiguration record
     pub fn new(type ∈ browser.MediaEncodingType) (browser.MediaEncodingConfiguration) { host expr "({ type: ${type} })" }
     pub fn type(self ∈ browser.MediaEncodingConfiguration) (browser.MediaEncodingType) { host expr "${self}.type" }
     pub fn set_type(self ∈ browser.MediaEncodingConfiguration, value ∈ browser.MediaEncodingType) () { host stmt "${self}.type = ${value}" }
@@ -116,6 +125,7 @@ module browser/TransferFunction {
 }
 
 module browser/VideoConfiguration {
+    repr browser.VideoConfiguration record
     pub fn new(contentType ∈ js.DOMString, width ∈ 0..2^32-1, height ∈ 0..2^32-1, bitrate ∈ 0..2^53-1, framerate ∈ F64) (browser.VideoConfiguration) { host expr "({ contentType: ${contentType}, width: ${width}, height: ${height}, bitrate: ${bitrate}, framerate: ${framerate} })" }
     pub fn contentType(self ∈ browser.VideoConfiguration) (js.DOMString) { host expr "${self}.contentType" }
     pub fn set_contentType(self ∈ browser.VideoConfiguration, value ∈ js.DOMString) () { host stmt "${self}.contentType = ${value}" }

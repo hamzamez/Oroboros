@@ -9,12 +9,14 @@ module browser/CompositionEvent {
 }
 
 module browser/CompositionEventInit {
+    repr browser.CompositionEventInit record
     pub fn new() (browser.CompositionEventInit) { host expr "({})" }
     pub fn data(self ∈ browser.CompositionEventInit) (Option(js.DOMString)) { host expr "(${self}.data ?? null)" }
     pub fn set_data(self ∈ browser.CompositionEventInit, value ∈ js.DOMString) () { host stmt "${self}.data = ${value}" }
 }
 
 module browser/EventModifierInit {
+    repr browser.EventModifierInit record
     pub fn new() (browser.EventModifierInit) { host expr "({})" }
     pub fn ctrlKey(self ∈ browser.EventModifierInit) (Option(Bool)) { host expr "(${self}.ctrlKey ?? null)" }
     pub fn set_ctrlKey(self ∈ browser.EventModifierInit, value ∈ Bool) () { host stmt "${self}.ctrlKey = ${value}" }
@@ -52,6 +54,7 @@ module browser/FocusEvent {
 }
 
 module browser/FocusEventInit {
+    repr browser.FocusEventInit record
     pub fn new() (browser.FocusEventInit) { host expr "({})" }
     pub fn relatedTarget(self ∈ browser.FocusEventInit) (Option(browser.EventTarget)) { host expr "(${self}.relatedTarget ?? null)" }
     pub fn set_relatedTarget(self ∈ browser.FocusEventInit, value ∈ Option(browser.EventTarget)) () { host stmt "${self}.relatedTarget = ${value}" }
@@ -67,6 +70,7 @@ module browser/InputEvent {
 }
 
 module browser/InputEventInit {
+    repr browser.InputEventInit record
     pub fn new() (browser.InputEventInit) { host expr "({})" }
     pub fn dataTransfer(self ∈ browser.InputEventInit) (Option(browser.DataTransfer)) { host expr "(${self}.dataTransfer ?? null)" }
     pub fn set_dataTransfer(self ∈ browser.InputEventInit, value ∈ Option(browser.DataTransfer)) () { host stmt "${self}.dataTransfer = ${value}" }
@@ -102,6 +106,7 @@ module browser/KeyboardEvent {
 }
 
 module browser/KeyboardEventInit {
+    repr browser.KeyboardEventInit record
     pub fn new() (browser.KeyboardEventInit) { host expr "({})" }
     pub fn key(self ∈ browser.KeyboardEventInit) (Option(js.DOMString)) { host expr "(${self}.key ?? null)" }
     pub fn set_key(self ∈ browser.KeyboardEventInit, value ∈ js.DOMString) () { host stmt "${self}.key = ${value}" }
@@ -133,6 +138,7 @@ module browser/UIEvent {
 }
 
 module browser/UIEventInit {
+    repr browser.UIEventInit record
     pub fn new() (browser.UIEventInit) { host expr "({})" }
     pub fn view(self ∈ browser.UIEventInit) (Option(browser.Window)) { host expr "(${self}.view ?? null)" }
     pub fn set_view(self ∈ browser.UIEventInit, value ∈ Option(browser.Window)) () { host stmt "${self}.view = ${value}" }

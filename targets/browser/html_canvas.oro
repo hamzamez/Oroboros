@@ -216,6 +216,7 @@ module browser/CanvasRenderingContext2D {
 }
 
 module browser/CanvasRenderingContext2DSettings {
+    repr browser.CanvasRenderingContext2DSettings record
     pub fn new() (browser.CanvasRenderingContext2DSettings) { host expr "({})" }
     pub fn alpha(self ∈ browser.CanvasRenderingContext2DSettings) (Option(Bool)) { host expr "(${self}.alpha ?? null)" }
     pub fn set_alpha(self ∈ browser.CanvasRenderingContext2DSettings, value ∈ Bool) () { host stmt "${self}.alpha = ${value}" }
@@ -258,6 +259,7 @@ module browser/ImageBitmap {
 }
 
 module browser/ImageBitmapOptions {
+    repr browser.ImageBitmapOptions record
     pub fn new() (browser.ImageBitmapOptions) { host expr "({})" }
     pub fn imageOrientation(self ∈ browser.ImageBitmapOptions) (Option(browser.ImageOrientation)) { host expr "(${self}.imageOrientation ?? null)" }
     pub fn set_imageOrientation(self ∈ browser.ImageBitmapOptions, value ∈ browser.ImageOrientation) () { host stmt "${self}.imageOrientation = ${value}" }
@@ -279,6 +281,7 @@ module browser/ImageBitmapRenderingContext {
 }
 
 module browser/ImageBitmapRenderingContextSettings {
+    repr browser.ImageBitmapRenderingContextSettings record
     pub fn new() (browser.ImageBitmapRenderingContextSettings) { host expr "({})" }
     pub fn alpha(self ∈ browser.ImageBitmapRenderingContextSettings) (Option(Bool)) { host expr "(${self}.alpha ?? null)" }
     pub fn set_alpha(self ∈ browser.ImageBitmapRenderingContextSettings, value ∈ Bool) () { host stmt "${self}.alpha = ${value}" }
@@ -301,6 +304,7 @@ module browser/ImageDataPixelFormat {
 }
 
 module browser/ImageDataSettings {
+    repr browser.ImageDataSettings record
     pub fn new() (browser.ImageDataSettings) { host expr "({})" }
     pub fn colorSpace(self ∈ browser.ImageDataSettings) (Option(browser.PredefinedColorSpace)) { host expr "(${self}.colorSpace ?? null)" }
     pub fn set_colorSpace(self ∈ browser.ImageDataSettings, value ∈ browser.PredefinedColorSpace) () { host stmt "${self}.colorSpace = ${value}" }

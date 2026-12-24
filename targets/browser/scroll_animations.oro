@@ -14,6 +14,7 @@ module browser/ScrollTimeline {
 }
 
 module browser/ScrollTimelineOptions {
+    repr browser.ScrollTimelineOptions record
     pub fn new() (browser.ScrollTimelineOptions) { host expr "({})" }
     pub fn source(self ∈ browser.ScrollTimelineOptions) (Option(browser.Element)) { host expr "(${self}.source ?? null)" }
     pub fn set_source(self ∈ browser.ScrollTimelineOptions, value ∈ Option(browser.Element)) () { host stmt "${self}.source = ${value}" }
@@ -29,6 +30,7 @@ module browser/ViewTimeline {
 }
 
 module browser/ViewTimelineOptions {
+    repr browser.ViewTimelineOptions record
     pub fn new(subject ∈ browser.Element) (browser.ViewTimelineOptions) { host expr "({ subject: ${subject} })" }
     pub fn subject(self ∈ browser.ViewTimelineOptions) (browser.Element) { host expr "${self}.subject" }
     pub fn set_subject(self ∈ browser.ViewTimelineOptions, value ∈ browser.Element) () { host stmt "${self}.subject = ${value}" }

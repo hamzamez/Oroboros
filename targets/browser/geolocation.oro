@@ -36,6 +36,7 @@ module browser/GeolocationPositionError {
 }
 
 module browser/PositionOptions {
+    repr browser.PositionOptions record
     pub fn new() (browser.PositionOptions) { host expr "({})" }
     pub fn enableHighAccuracy(self ∈ browser.PositionOptions) (Option(Bool)) { host expr "(${self}.enableHighAccuracy ?? null)" }
     pub fn set_enableHighAccuracy(self ∈ browser.PositionOptions, value ∈ Bool) () { host stmt "${self}.enableHighAccuracy = ${value}" }

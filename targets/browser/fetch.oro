@@ -89,6 +89,7 @@ module browser/RequestDestination {
 }
 
 module browser/RequestInit {
+    repr browser.RequestInit record
     pub fn new() (browser.RequestInit) { host expr "({})" }
     pub fn method(self ∈ browser.RequestInit) (Option(String)) { host expr "(${self}.method ?? null)" }
     pub fn set_method(self ∈ browser.RequestInit, value ∈ String) () { host stmt "${self}.method = ${value}" }
@@ -175,6 +176,7 @@ module browser/Response {
 }
 
 module browser/ResponseInit {
+    repr browser.ResponseInit record
     pub fn new() (browser.ResponseInit) { host expr "({})" }
     pub fn status(self ∈ browser.ResponseInit) (Option(0..65535)) { host expr "(${self}.status ?? null)" }
     pub fn set_status(self ∈ browser.ResponseInit, value ∈ 0..65535) () { host stmt "${self}.status = ${value}" }

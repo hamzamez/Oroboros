@@ -122,13 +122,19 @@ func (tg *Target) declareObjects() error {
 		}
 	}
 	// WHO TAKES ONE SPEAKS THROUGH ITS DEFINITIONS, so the module that declares it imports the interface's, by a name no program writes
-	if len(tg.Objects) == 0 {
+	if len(tg.Objects)+len(tg.Products) == 0 {
 		return nil
 	}
 	at := map[string][]string{}
 	for n, p := range tg.Prims.All() {
 		for _, a := range p.Args {
-			if _, ok := tg.Objects[a]; ok {
+			if el := core.OptionElem(a); el != "" {
+				a = el
+			}
+			if el := core.ArrayElem(a); el != "" {
+				a = el
+			}
+			if _, ok := tg.Objects[a]; ok || tg.Products[a] {
 				comp, _ := companionOf(a)
 				if mod := moduleOf(n); mod != "" && mod != comp && !slices.Contains(at[mod], comp) {
 					at[mod] = append(at[mod], comp)
@@ -660,6 +666,30 @@ type Made struct {
 	At                 []int
 	Kept               bool
 }
+
+// Within are the declarations of a module.
+func (tg *Target) Within(mod string) []string {
+	if v, ok := tg.Cache().Load(withinKey(mod)); ok {
+		return v.([]string)
+	}
+	var out []string
+	for n := range tg.Prims.All() {
+		if moduleOf(n) == mod {
+			out = append(out, n)
+		}
+	}
+	for _, f := range tg.Defs[mod] { // one that takes an Option is a definition over the host's (retract.go)
+		if f.Kind == "def" {
+			out = append(out, mod+"."+f.Name)
+		}
+	}
+	slices.Sort(out)
+	out = slices.Compact(out)
+	tg.Cache().Store(withinKey(mod), out)
+	return out
+}
+
+type withinKey string
 
 // CompanionOf is the module of an interface's methods.
 func (tg *Target) CompanionOf(i string) string {

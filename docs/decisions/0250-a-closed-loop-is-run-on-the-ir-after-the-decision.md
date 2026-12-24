@@ -32,6 +32,8 @@ none, seven hooks and counting, and one crash where a host wrote the program's c
 6. **Soundness** is ADR 0009's: the interpreter is the IR's meaning, so the run's results are the values the program computes,
    and a closed term computes the same value at every run.
 
+7. **A buffer a host writes is not closed** (2026-12-24, [closedwritten](../../gauntlet/results/closedwritten-2026-12-24.md)): the call hands back the same storage under the same name, so what is read of it after is the host's.
+
 ## Why not
 
 - **A buffer of known contents as the evaluator's value** (2026-12-08, 2026-12-18): a representation chosen while staging, where

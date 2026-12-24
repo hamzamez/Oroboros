@@ -1,3 +1,4 @@
+// A function called once, when the page has nothing to do, with how long it may take.
 module browser/IdleDeadline {
     pub fn timeRemaining(self ∈ browser.IdleDeadline) (F64) { host expr "${self}.timeRemaining()" }
     pub fn didTimeout(self ∈ browser.IdleDeadline) (Bool) { host expr "${self}.didTimeout" }

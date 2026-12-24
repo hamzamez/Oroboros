@@ -1,0 +1,130 @@
+// An address book in the browser's own database: people by their name, which is the key, so to
+// keep a name again is to change its number. The list is the names that begin with what is typed,
+// in their order, read by a cursor: the store is a map in the order of its keys, and what begins
+// with w is the range from w to w followed by U+FFFF, which is no character. Every request is
+// answered later, by an event of its own, so each listing has a number, and a cursor whose
+// listing is no longer the last stops. The page is contacts.html beside this file:
+//
+//   oro build -target=browser -o=contacts.mjs examples/page/contacts.oro
+use browser
+use browser/document
+use browser/window
+use browser/Event
+use browser/EventTarget
+use browser/HTMLInputElement
+use browser/IDBCursor
+use browser/IDBCursorWithValue
+use browser/IDBDatabase
+use browser/IDBFactory
+use browser/IDBKeyRange
+use browser/IDBObjectStore
+use browser/IDBOpenDBRequest
+use browser/IDBRequest
+use browser/IDBTransaction
+use browser/IDBTransactionMode
+use browser/Node
+use js
+use js/Error
+use result
+
+store = "people"
+
+fn say(id ∈ String, s ∈ String) () {
+    case document.getElementById(id) {
+        'none -> ()
+        'some(e) -> Node.set_textContent(e, s)
+    }
+}
+
+// what a box of the page holds
+fn typed(id ∈ String) (String) {
+    case document.getElementById(id) {
+        'none -> ""
+        'some(e) -> case `browser.as`(browser.HTMLInputElement)(e) { 'none -> ""; 'some(box) -> HTMLInputElement.value(box) }
+    }
+}
+
+fn why(r ∈ browser.IDBRequest) () {
+    case IDBRequest.error(r) { 'none -> (); 'some(e) -> say("why", Error.name(e)) }
+}
+
+fn line(name ∈ String, phone ∈ String) () {
+    case document.getElementById("people") {
+        'none -> ()
+        'some(ul) -> {
+            li = document.createElement("li")
+            Node.set_textContent(li, name ++ ": " ++ phone)
+            ignore(Node.appendChild(ul, li))
+        }
+    }
+}
+
+// the people whose name begins with what is typed: the cursor's event comes once for each, and once more with none
+fn list(turn ∈ 0..2^53-1 inout, db ∈ browser.IDBDatabase) () {
+    t = turn
+    turn := if t < 2^53 - 1 { t + 1 } else { 0 }
+    mine = turn
+    w = typed("with")
+    people = IDBTransaction.objectStore(IDBDatabase.transaction(db, store), store)
+    case IDBKeyRange.bound(w, w ++ string_of(65535)) {
+        result.'err(e) -> say("why", Error.name(e))
+        result.'ok(range) -> {
+            r = IDBObjectStore.openCursor1(people, range)
+            say("people", "")
+            IDBRequest.set_onsuccess(r, fn(_) {
+                case `browser.as`(browser.IDBCursorWithValue)(IDBRequest.result(r)) {
+                    'none -> ()
+                    'some(c) -> if turn == mine {
+                        line(js.String(IDBCursor.key(c)), js.String(js.get(IDBCursorWithValue.value(c), "phone")))
+                        IDBCursor.continue(c)
+                    } else { () }
+                }
+            })
+            IDBRequest.set_onerror(r, fn(_) { why(r) })
+        }
+    }
+}
+
+fn keep(turn ∈ 0..2^53-1 inout, db ∈ browser.IDBDatabase, name ∈ String, phone ∈ String) () {
+    if name == "" { say("why", "a person has a name") } else {
+        t = IDBDatabase.transaction2(db, store, IDBTransactionMode.readwrite())
+        person = js.object()
+        ignore(js.put(person, "phone", phone))
+        r = IDBObjectStore.put2(IDBTransaction.objectStore(t, store), person, name)
+        IDBRequest.set_onerror(r, fn(_) { why(r) })
+        IDBTransaction.set_oncomplete(t, fn(_) { say("why", ""); list(turn, db) })
+    }
+}
+
+fn on(id ∈ String, type ∈ String, f ∈ browser.EventListener) () {
+    case document.getElementById(id) {
+        'none -> ()
+        'some(e) -> EventTarget.addEventListener(e, type, f)
+    }
+}
+
+export fn main() {
+    var turn := 0
+    case IDBFactory.open2(window.indexedDB(), "contacts", 1) {
+        result.'err(e) -> say("why", "this browser keeps nothing for this page: " ++ Error.name(e))
+        result.'ok(r) -> {
+            IDBOpenDBRequest.set_onupgradeneeded(r, fn(_) {
+                case `browser.as`(browser.IDBDatabase)(IDBRequest.result(r)) {
+                    'none -> ()
+                    'some(db) -> ignore(IDBDatabase.createObjectStore(db, store))
+                }
+            })
+            IDBRequest.set_onerror(r, fn(_) { why(r) })
+            IDBRequest.set_onsuccess(r, fn(_) {
+                case `browser.as`(browser.IDBDatabase)(IDBRequest.result(r)) {
+                    'none -> ()
+                    'some(db) -> {
+                        list(turn, db)
+                        on("with", "input", fn(_) { list(turn, db) })
+                        on("add", "submit", fn(e) { Event.preventDefault(e); keep(turn, db, typed("name"), typed("phone")) })
+                    }
+                }
+            })
+        }
+    }
+}

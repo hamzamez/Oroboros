@@ -1,3 +1,9 @@
+// A sequence whose pieces come later. A ReadableStream has one reader at a time, and read promises a Value that is { done, value }; pipeThrough and
+// pipeTo lend it to another. Pieces of an answer's body are tables of octets cut anywhere, inside a letter too: TextDecoderStream makes texts of them.
+// To read all is to ask again when a piece has come (examples/page/feed.oro). A stream that breaks fails the promise, and cancel says that no more is
+// wanted. Not said: a second reader of a locked stream, or a piece put after close, which only a wrong program meets.
+// A stream of octets (ReadableByteStreamController.enqueue, ReadableStreamBYOBReader.read, respondWithNewView) takes the table it is given away from
+// its caller, whose table is then empty: none says that it gives it back, so a program that reads it after is refused.
 module browser/ByteLengthQueuingStrategy {
     pub fn new(init ∈ browser.QueuingStrategyInit) (browser.ByteLengthQueuingStrategy) { host expr "new ByteLengthQueuingStrategy(${init})" }
     pub fn highWaterMark(self ∈ browser.ByteLengthQueuingStrategy) (F64) { host expr "${self}.highWaterMark" }

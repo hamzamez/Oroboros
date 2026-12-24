@@ -1,3 +1,5 @@
+// What a person dropped on the page, files and folders, by callbacks, each called once: readEntries gives some of a folder's, and again until it gives
+// none.
 module browser/FileSystem {
     pub fn name(self ∈ browser.FileSystem) (String) { host expr "${self}.name" }
     pub fn root(self ∈ browser.FileSystem) (browser.FileSystemDirectoryEntry) { host expr "${self}.root" }

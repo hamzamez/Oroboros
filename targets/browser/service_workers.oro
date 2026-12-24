@@ -1,3 +1,5 @@
+// A program of a site that answers its pages' requests, without a network too. A page registers it and hears of it; what runs in it is another page's
+// program and is not here. A Cache is a list of requests with their answers, and match promises one or nothing.
 module browser/Cache {
     pub fn match(self ∈ browser.Cache, request ∈ browser.Request) (browser.Promise(browser.Value)) { host expr "${self}.match(${request})" }
     pub fn match_String(self ∈ browser.Cache, request ∈ String) (browser.Promise(browser.Value)) { host expr "${self}.match(${request})" }

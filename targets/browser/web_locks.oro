@@ -1,3 +1,5 @@
+// A lock a name has among all of a site's pages. request calls its function once the lock is held, and holds it until the promise the function answers
+// is done; it is given back whether that promise is kept or fails.
 module browser/Lock {
     pub fn name(self ∈ browser.Lock) (String) { host expr "${self}.name" }
     pub fn mode(self ∈ browser.Lock) (browser.LockMode) { host expr "${self}.mode" }

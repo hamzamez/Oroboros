@@ -1,10 +1,11 @@
+// Messages a site's server sends while no page of it is open, to its service worker. subscribe asks the person, and fails where they say no.
 module browser/PushEncryptionKeyName {
     pub fn p256dh() (browser.PushEncryptionKeyName) pure { host expr "\"p256dh\"" }
     pub fn auth() (browser.PushEncryptionKeyName) pure { host expr "\"auth\"" }
 }
 
 module browser/PushManager {
-    pub fn supportedContentEncodings() (Array(String)) { host expr "PushManager.supportedContentEncodings" }
+    pub fn supportedContentEncodings() (r ∈ Array(String)) ensure r ↦ _ { host expr "PushManager.supportedContentEncodings" }
     pub fn subscribe(self ∈ browser.PushManager) (browser.Promise(browser.PushSubscription)) { host expr "${self}.subscribe()" }
     pub fn subscribe1(self ∈ browser.PushManager, options ∈ browser.PushSubscriptionOptionsInit) (browser.Promise(browser.PushSubscription)) { host expr "${self}.subscribe(${options})" }
     pub fn getSubscription(self ∈ browser.PushManager) (browser.Promise(browser.Value)) { host expr "${self}.getSubscription()" }
@@ -50,7 +51,7 @@ module browser/PushSubscriptionOptionsInit {
     pub fn userVisibleOnly(self ∈ browser.PushSubscriptionOptionsInit) (Option(Bool)) { host expr "(${self}.userVisibleOnly ?? null)" }
     pub fn set_userVisibleOnly(self ∈ browser.PushSubscriptionOptionsInit, value ∈ Bool) () { host stmt "${self}.userVisibleOnly = ${value}" }
     pub fn applicationServerKey(self ∈ browser.PushSubscriptionOptionsInit) (Option(browser.Value)) { host expr "(${self}.applicationServerKey ?? null)" }
-    pub fn set_applicationServerKey(self ∈ browser.PushSubscriptionOptionsInit, value ∈ Array(0..255)) () { host stmt "${self}.applicationServerKey = ${value}" }
+    pub fn set_applicationServerKey(self ∈ browser.PushSubscriptionOptionsInit, value ∈ Array(0..255)) () ensure value' == value { host stmt "${self}.applicationServerKey = ${value}" }
     pub fn set_applicationServerKey_String(self ∈ browser.PushSubscriptionOptionsInit, value ∈ String) () { host stmt "${self}.applicationServerKey = ${value}" }
     pub fn set_applicationServerKey_null(self ∈ browser.PushSubscriptionOptionsInit) () { host stmt "${self}.applicationServerKey = null" }
 }

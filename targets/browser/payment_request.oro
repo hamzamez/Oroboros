@@ -1,3 +1,5 @@
+// Asking a person to pay by a method their browser has. An amount is a text of a decimal number, since a double is no money, and a request whose amount
+// is no number throws. show opens the browser's own window, only from a press of the person's.
 module browser/AddressErrors {
     pub fn new() (browser.AddressErrors) { host expr "({})" }
     pub fn addressLine(self ∈ browser.AddressErrors) (Option(String)) { host expr "(${self}.addressLine ?? null)" }
@@ -137,8 +139,9 @@ module browser/PaymentOptions {
 }
 
 module browser/PaymentRequest {
-    pub fn new(methodData ∈ Array(browser.PaymentMethodData), details ∈ browser.PaymentDetailsInit) (browser.PaymentRequest) ensure methodData' == methodData && methodData' ↦ _ { host expr "new PaymentRequest(${methodData}, ${details})" }
-    pub fn new3(methodData ∈ Array(browser.PaymentMethodData), details ∈ browser.PaymentDetailsInit, options ∈ browser.PaymentOptions) (browser.PaymentRequest) ensure methodData' == methodData && methodData' ↦ _ { host expr "new PaymentRequest(${methodData}, ${details}, ${options})" }
+    use result
+    pub fn new(methodData ∈ Array(browser.PaymentMethodData), details ∈ browser.PaymentDetailsInit) (result.Result(browser.PaymentRequest, js.Error)) throws ensure methodData' == methodData && methodData' ↦ _ { host expr "new PaymentRequest(${methodData}, ${details})" }
+    pub fn new3(methodData ∈ Array(browser.PaymentMethodData), details ∈ browser.PaymentDetailsInit, options ∈ browser.PaymentOptions) (result.Result(browser.PaymentRequest, js.Error)) throws ensure methodData' == methodData && methodData' ↦ _ { host expr "new PaymentRequest(${methodData}, ${details}, ${options})" }
     pub fn show(self ∈ browser.PaymentRequest) (browser.Promise(browser.PaymentResponse)) { host expr "${self}.show()" }
     pub fn show1(self ∈ browser.PaymentRequest, detailsPromise ∈ browser.Promise(browser.PaymentDetailsUpdate)) (browser.Promise(browser.PaymentResponse)) { host expr "${self}.show(${detailsPromise})" }
     pub fn abort(self ∈ browser.PaymentRequest) (browser.Promise(browser.Value)) { host expr "${self}.abort()" }

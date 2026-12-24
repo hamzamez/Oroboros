@@ -1,3 +1,4 @@
+// What the browser measured of a page, a list of entries in the order they began. An observer is told of each kind as it comes, and disconnect ends it.
 module browser/PerformanceEntry {
     pub fn name(self ∈ browser.PerformanceEntry) (String) { host expr "${self}.name" }
     pub fn entryType(self ∈ browser.PerformanceEntry) (String) { host expr "${self}.entryType" }
@@ -12,7 +13,7 @@ module browser/PerformanceObserver {
     pub fn observe1(self ∈ browser.PerformanceObserver, options ∈ browser.PerformanceObserverInit) () { host stmt "${self}.observe(${options})" }
     pub fn disconnect(self ∈ browser.PerformanceObserver) () { host stmt "${self}.disconnect()" }
     pub fn takeRecords(self ∈ browser.PerformanceObserver) (r ∈ Array(browser.PerformanceEntry)) ensure r ↦ _ { host expr "${self}.takeRecords()" }
-    pub fn supportedEntryTypes() (Array(String)) { host expr "PerformanceObserver.supportedEntryTypes" }
+    pub fn supportedEntryTypes() (r ∈ Array(String)) ensure r ↦ _ { host expr "PerformanceObserver.supportedEntryTypes" }
 }
 
 module browser/PerformanceObserverEntryList {

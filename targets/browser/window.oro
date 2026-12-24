@@ -352,8 +352,8 @@ module browser/window {
     pub fn isSecureContext() (Bool) { host expr "window.isSecureContext" }
     pub fn crossOriginIsolated() (Bool) { host expr "window.crossOriginIsolated" }
     pub fn reportError(e ∈ browser.Value) () { host stmt "window.reportError(${e})" }
-    pub fn btoa(data ∈ String) (String) { host expr "window.btoa(${data})" }
-    pub fn atob(data ∈ String) (String) { host expr "window.atob(${data})" }
+    pub fn btoa(data ∈ String) (result.Result(String, js.Error)) throws { host expr "window.btoa(${data})" }
+    pub fn atob(data ∈ String) (result.Result(String, js.Error)) throws { host expr "window.atob(${data})" }
     pub fn setTimeout(handler ∈ browser.Function) (-2^31..2^31-1) { host expr "window.setTimeout(${handler})" }
     pub fn setTimeout_String(handler ∈ String) (-2^31..2^31-1) { host expr "window.setTimeout(${handler})" }
     pub fn setTimeout2(handler ∈ browser.Function, timeout ∈ -2^31..2^31-1) (-2^31..2^31-1) { host expr "window.setTimeout(${handler}, ${timeout})" }
@@ -414,6 +414,6 @@ module browser/window {
     pub fn crypto() (browser.Crypto) { host expr "window.crypto" }
     pub fn requestAnimationFrame(callback ∈ browser.FrameRequestCallback) (0..2^32-1) { host expr "window.requestAnimationFrame(${callback})" }
     pub fn cancelAnimationFrame(handle ∈ 0..2^32-1) () { host stmt "window.cancelAnimationFrame(${handle})" }
-    pub fn sessionStorage() (browser.Storage) { host expr "window.sessionStorage" }
-    pub fn localStorage() (browser.Storage) { host expr "window.localStorage" }
+    pub fn sessionStorage() (result.Result(browser.Storage, js.Error)) throws { host expr "window.sessionStorage" }
+    pub fn localStorage() (result.Result(browser.Storage, js.Error)) throws { host expr "window.localStorage" }
 }

@@ -1570,7 +1570,9 @@ var PlantUnitCallConsumes bool
 
 // sameTable says two versions of a lent table have one representation. That a table was borrowed to be written, `buffer`, is said of the parameter it came in, and not of its versions: an exported
 // function's own `inout` table, written by a function its host calls, was refused as two types (objects-2026-12-24). PlantLentMarkCompared.
-func sameTable(x, y string) bool { return x == y || !PlantLentMarkCompared && unbuffer(x) == unbuffer(y) }
+func sameTable(x, y string) bool {
+	return x == y || !PlantLentMarkCompared && unbuffer(x) == unbuffer(y)
+}
 
 // PlantLentMarkCompared compares the mark too (TestAnInoutParameterWrittenByAHostsFunction).
 var PlantLentMarkCompared bool

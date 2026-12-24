@@ -1,0 +1,73 @@
+package gen
+
+import (
+	"strings"
+	"testing"
+
+	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/planted"
+)
+
+const slotSetHead = "use io\nuse go/io as gio\nuse go/bufio\nuse go/bufio/Scanner\nuse go/bufio/Writer as buffered\nuse result\nexport fn main() {\n"
+
+// THE SET OF A CELL A KEPT FUNCTION SHARES IS WHAT IS STORED IN IT, AND TWO READS WITH NO WRITE BETWEEN ARE ONE (slotset-2026-12-24): a count down behind its test for 0 was refused, and a sum modulo 1000
+// was computed in two words.
+func TestAKeptCellsSetIsItsStores(t *testing.T) {
+	planted.Beside(t)
+	down := func(guard string) string {
+		return "var left := 3\ns = bufio.NewScanner(record { Read : fn(p) {\nif " + guard + " { (0, result.'err(gio.EOF())) } else {\nleft := left - 1\np[0] := 120\np[1] := 10\n(2, result.'ok(()))\n}\n} })\n" +
+			"ignore(Scanner.Scan(s))\nignore(io.print_int(left))"
+	}
+	sum := "var n := 0\nw = bufio.NewWriter(record { Write : fn(p) { n := (n + len(p)) mod 1000; (len(p), result.'ok(())) } })\nignore(buffered.WriteString(w, \"seven b\"))\n" +
+		"a = n\nignore(buffered.Flush(w))\nignore(io.print_int(a))\nignore(io.print_int(n))"
+	twice := "var n := 0\nw = bufio.NewWriter(record { Write : fn(p) { n := (n + len(p)) mod 1000; (len(p), result.'ok(())) } })\nignore(buffered.Flush(w))\nignore(io.print_int(n + n))\n" +
+		"loop i = 0 { i < 3 -> { n := (n + i) mod 1000; ignore(buffered.Flush(w)); again(i + 1) } else -> () }\nignore(io.print_int(n))"
+	gen := func(body string) (string, error) {
+		return surfaceGen(t, "go", map[string]string{"p.oro": slotSetHead + body + "\n}\n"})
+	}
+	for _, c := range []struct {
+		what, body, refused string
+		reads               int // of the cell, in main and its function
+		without             string
+	}{
+		{"a count down behind its test", down("left == 0 || len(p) < 2"), "", 2, "Div64"},
+		{"a count down behind none", down("len(p) < 2"), "is not proven", 0, ""},
+		{"a sum modulo 1000", sum, "", 3, "Div64"},
+		{"read twice, then in a loop whose calls may write it", twice, "", 4, "Div64"},
+	} {
+		s, err := gen(c.body)
+		switch {
+		case c.refused != "":
+			if err == nil || !strings.Contains(err.Error(), c.refused) {
+				t.Errorf("%s: want a refusal saying %q, got %v", c.what, c.refused, err)
+			}
+		case err != nil:
+			t.Errorf("%s: refused, %v", c.what, err)
+		case strings.Contains(s, c.without):
+			t.Errorf("%s: computed in two words\n%s", c.what, s)
+		case strings.Count(s, "int(oroGengenMain_slot1_0)") != c.reads:
+			t.Errorf("%s: the cell is read %d times in the text, and %d is right\n%s", c.what, strings.Count(s, "int(oroGengenMain_slot1_0)"), c.reads, s)
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantSlotOfTheWord = true
+	_, err := gen(down("left == 0 || len(p) < 2"))
+	ir.PlantSlotOfTheWord = false
+	if err == nil {
+		t.Error("planted, the whole word: the count down is still proven")
+	}
+	ir.PlantSlotOfItsFirstValue = true
+	_, err = gen(down("len(p) < 2"))
+	ir.PlantSlotOfItsFirstValue = false
+	if err != nil {
+		t.Errorf("planted, the first value taken for the invariant: the count down behind no test is refused all the same, %v", err)
+	}
+	ir.PlantRereadBlind = true
+	s, err := gen(sum)
+	ir.PlantRereadBlind = false
+	if err != nil || strings.Count(s, "int(oroGengenMain_slot1_0)") == 3 {
+		t.Errorf("planted, a read kept across a call: the text reads the cell as often, %v", err)
+	}
+}

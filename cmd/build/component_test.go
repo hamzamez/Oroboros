@@ -65,8 +65,12 @@ export fn main() {
 			}
 		}
 	}
-	if _, err := runOnMayFail(t, sum("o == o"), "go"); err == nil || !strings.Contains(err.Error(), "names a result that is a variant") {
-		t.Errorf("a claim on a sum among the results: want it refused, got %v", err)
+	// a claim on what one that may fail holds is decided too (1106731d; it was refused)
+	if got, err := runOn(t, sum("o == 'some(n)"), "go"); err != nil || got != "77" {
+		t.Errorf("a true claim on a sum among the results: %q, %v; want 77", got, err)
+	}
+	if _, err := runOnMayFail(t, sum("o == 'some(a)"), "go"); err == nil || !strings.Contains(err.Error(), "does not establish its `ensure`") {
+		t.Errorf("a false claim on a sum among the results: want it refused, got %v", err)
 	}
 	core.PlantComponentIsTheResult = true
 	_, err := runOnMayFail(t, prog("a <= b"), "go")

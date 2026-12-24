@@ -1,0 +1,176 @@
+package ir
+
+import (
+	"fmt"
+	"slices"
+
+	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/emit"
+)
+
+// THE SET OF A CELL THAT A KEPT FUNCTION AND ITS PROGRAM SHARE IS THE LEAST ONE THAT HOLDS WHAT IS STORED IN IT (slotset-2026-12-24).
+//
+// Such a cell is a place of the program's, read by a call `~get` and written by `~set`, and nothing is known at a read but the place's own set: another call of the host's may have come between. Where the
+// program says no set, by lending the cell to a definition that does, it was the whole word, so `left - 1` behind `left == 0` was refused, and `(n + 1) mod 1000` was computed in two words.
+//
+// The set is an invariant of the place: S with every stored value in S wherever every read is in S. The least interval that is one is the fixed point of S ↦ S ⊔ stores(f under S) from the value the
+// place begins with, reached by ascending and widened to the numbers the function writes. All the stores must be here to be seen, so it is asked only where a kept function is part of its program's own body.
+
+// PlantSlotOfItsFirstValue takes the first value's interval for the invariant (TestAKeptCellsSetIsItsStores).
+var PlantSlotOfItsFirstValue bool
+
+// PlantSlotOfTheWord leaves each the whole word, as before (TestAKeptCellsSetIsItsStores).
+var PlantSlotOfTheWord bool
+
+func slotSets(tg *emit.Target, f *Func) {
+	if b, _ := tg.ResolveBackend(); PlantSlotOfTheWord || b != "go" && b != "js" {
+		return
+	}
+	type cell struct {
+		gets, sets []V // what a read answers, and what a write is given
+		in         iv
+	}
+	cells := map[slotLeaf]*cell{}
+	var order []slotLeaf
+	word := fmt.Sprintf("int %d %d", tg.Word.Lo, tg.Word.Hi)
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			if s.Op != OCall {
+				continue
+			}
+			n, k, op, ok := slotLeafOf(s.Name)
+			if !ok || core.IsHostSlot(s.Name) || op != "get" && op != "set" {
+				continue
+			}
+			if p, ok := tg.Prims.Get(s.Name); !ok || p.Result != word {
+				continue
+			}
+			at := slotLeaf{n, k}
+			c := cells[at]
+			if c == nil {
+				c = &cell{in: iv{bot: true}}
+				cells[at], order = c, append(order, at)
+			}
+			if op == "get" {
+				c.gets = append(c.gets, s.Res...)
+			} else {
+				c.sets = append(c.sets, s.Args...)
+			}
+		}
+	})
+	if len(order) == 0 {
+		return
+	}
+	var ends []ep // what an end is widened to: the numbers written in the function, and their neighbours
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			if t := &r.Stmts[i]; t.Op == OConst && t.Lit != nil && t.Lit.Kind == core.KInt {
+				for d := int64(-1); d <= 1; d++ {
+					if e, ok := ei(t.Lit.Int).add(ei(d)); ok {
+						ends = append(ends, e)
+					}
+				}
+			}
+		}
+	})
+	slices.SortFunc(ends, func(x, y ep) int {
+		switch {
+		case x.lt(y):
+			return -1
+		case y.lt(x):
+			return 1
+		}
+		return 0
+	})
+	// a slot is of the set its two calls are declared at, which the analysis reads
+	say := func(at slotLeaf, set string) {
+		_ = tg.RegisterSlotLeaf(at.n, at.k, set)
+		for _, v := range cells[at].gets {
+			f.Types[v] = set
+		}
+	}
+	text := func(x iv) string { return fmt.Sprintf("int %d %d", x.lo.big(), x.hi.big()) }
+	whole := func(x iv) bool {
+		return x.bot || x.nlo || x.phi || !tg.Word.Contains(x.lo.big(), x.hi.big())
+	}
+	run := func() []fact {
+		a := newIntervals(tg, f)
+		a.region(f.Body)
+		return a.fs
+	}
+	fs := run()
+	for _, at := range order {
+		c := cells[at]
+		if len(c.sets) == 0 || whole(fs[c.sets[0]].v) { // written before anything else can be: the value it begins with
+			delete(cells, at)
+			continue
+		}
+		c.in = fs[c.sets[0]].v
+		say(at, text(c.in))
+	}
+	for round := 0; len(cells) > 0; round++ {
+		fs, same := run(), true
+		for _, at := range order {
+			c := cells[at]
+			if c == nil {
+				continue
+			}
+			x := c.in
+			for _, v := range c.sets {
+				if !PlantSlotOfItsFirstValue {
+					x = joinIV(x, fs[v].v)
+				}
+			}
+			if x == c.in {
+				continue
+			}
+			same = false
+			if round >= 2 && !whole(x) {
+				if x.lo != c.in.lo {
+					if k := endBelow(ends, x.lo); k >= 0 {
+						x.lo = ends[k]
+					} else {
+						x.nlo = true
+					}
+				}
+				if x.hi != c.in.hi {
+					if k := endAbove(ends, x.hi); k < len(ends) {
+						x.hi = ends[k]
+					} else {
+						x.phi = true
+					}
+				}
+			}
+			if whole(x) || round > 16 {
+				say(at, word)
+				delete(cells, at) // and the others are asked again with nothing known of it
+				continue
+			}
+			c.in = x
+			say(at, text(x))
+		}
+		if same {
+			break
+		}
+	}
+}
+
+func endBelow(es []ep, x ep) int {
+	k := -1
+	for i, e := range es {
+		if !x.lt(e) {
+			k = i
+		}
+	}
+	return k
+}
+
+func endAbove(es []ep, x ep) int {
+	for i, e := range es {
+		if !e.lt(x) {
+			return i
+		}
+	}
+	return len(es)
+}

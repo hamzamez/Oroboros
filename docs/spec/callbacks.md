@@ -226,6 +226,8 @@ A host's function that takes an interface may be given a record of functions ([A
 - **It owes its method's header read from the other side**: the parameters' sets and the `where` are given; the results' sets, the `ensure`, what is left in a table it is lent, `inout`, and `pure` are owed.
 - **A spec of the object is what a method answers**: from `Len … ensure n == places(self)`, places(self) in another's header, and in that of a function that takes the object, is `Len()` at that moment. A method whose header says `ensure places(self') == places(self)` owes that `Len()` is after it what it was before; `Len` is `pure`.
 - **What one of a call's functions writes the others read as any number of their calls leave it**: they are analysed as one loop.
+- **What holds a function that is called in order is called in order too**: `bufio.NewWriter` over the program's object, given to `Cmd.SetStdout`, which writes from a thread of its own, is refused (`ir/inorder.go`).
+- **A cell such a function shares holds what is stored in it** where the program gives it no set: the least interval that every store keeps, and two reads with no write and no host's call between are one value ([slotset](../../gauntlet/results/slotset-2026-12-24.md)).
 
 ## 11. Edge cases, and what each says
 

@@ -1,2 +1,2 @@
-fn	NetRemoteTOD	dll=netapi32 x86=8	_Check_return_ _Success_(return == 0) DWORD __stdcall NetRemoteTOD(_In_opt_ LPCWSTR UncServerName, LPBYTE *BufferPtr)
-fn	NetRemoteComputerSupports	dll=netapi32 x86=12	DWORD __stdcall NetRemoteComputerSupports(LPCWSTR UncServerName, DWORD OptionsWanted, LPDWORD OptionsSupported)
+fn	NetRemoteTOD	dll=netapi32 x86=8	_Check_return_ _Success_(return == 0) DWORD __stdcall NetRemoteTOD(_In_opt_ LPCWSTR UncServerName, _Outptr_result_bytebuffer_(sizeof(TIME_OF_DAY_INFO)) LPBYTE *BufferPtr)
+fn	NetRemoteComputerSupports	dll=netapi32 x86=12	DWORD __stdcall NetRemoteComputerSupports(IN LPCWSTR UncServerName OPTIONAL, IN DWORD OptionsWanted, OUT LPDWORD OptionsSupported)

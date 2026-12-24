@@ -1,6 +1,6 @@
-fn	FDICreate	dll=cabinet x86=c	HFDI __cdecl FDICreate(PFNALLOC pfnalloc, PFNFREE pfnfree, PFNOPEN pfnopen, PFNREAD pfnread, PFNWRITE pfnwrite, PFNCLOSE pfnclose, PFNSEEK pfnseek, int cpuType, _Inout_ PERF perf)
+fn	FDICreate	dll=cabinet x86=c	HFDI __cdecl FDICreate(__callback PFNALLOC pfnalloc, __callback PFNFREE pfnfree, __callback PFNOPEN pfnopen, __callback PFNREAD pfnread, __callback PFNWRITE pfnwrite, __callback PFNCLOSE pfnclose, __callback PFNSEEK pfnseek, int cpuType, _Inout_ PERF perf)
 fn	FDIIsCabinet	dll=cabinet x86=c	BOOL __cdecl FDIIsCabinet(_In_ HFDI hfdi, _In_ INT_PTR hf, _Out_opt_ PFDICABINETINFO pfdici)
-fn	FDICopy	dll=cabinet x86=c	BOOL __cdecl FDICopy(_In_ HFDI hfdi, _In_ LPSTR pszCabinet, _In_ LPSTR pszCabPath, int flags, PFNFDINOTIFY pfnfdin, PFNFDIDECRYPT pfnfdid, _In_opt_ void *pvUser)
+fn	FDICopy	dll=cabinet x86=c	BOOL __cdecl FDICopy(_In_ HFDI hfdi, _In_ LPSTR pszCabinet, _In_ LPSTR pszCabPath, int flags, __callback PFNFDINOTIFY pfnfdin, __callback PFNFDIDECRYPT pfnfdid, _In_opt_ void *pvUser)
 fn	FDIDestroy	dll=cabinet x86=c	BOOL __cdecl FDIDestroy(_In_ HFDI hfdi)
 fn	FDITruncateCabinet	dll=cabinet x86=c	BOOL __cdecl FDITruncateCabinet(_In_ HFDI hfdi, _In_ LPSTR pszCabinetName, USHORT iFolderToDelete)
 type	FDIERROR		typedef enum { FDIERROR_NONE, FDIERROR_CABINET_NOT_FOUND, FDIERROR_NOT_A_CABINET, FDIERROR_UNKNOWN_CABINET_VERSION, FDIERROR_CORRUPT_CABINET, FDIERROR_ALLOC_FAIL, FDIERROR_BAD_COMPR_TYPE, FDIERROR_MDI_FAIL, FDIERROR_TARGET_FILE, FDIERROR_RESERVE_MISMATCH, FDIERROR_WRONG_CABINET, FDIERROR_USER_ABORT, FDIERROR_EOF, } FDIERROR

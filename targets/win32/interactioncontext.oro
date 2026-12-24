@@ -3,17 +3,28 @@
 module windows/interactioncontext {
     use windows/basetsd
     use windows/winnt
+    use windows/winuser
     pub set CROSS_SLIDE_THRESHOLD = -2^31..2^31-1
     pub set HINTERACTIONCONTEXT = host "HINTERACTIONCONTEXT__*"
     pub set HOLD_PARAMETER = -2^31..2^31-1
     pub set INERTIA_PARAMETER = -2^31..2^31-1
+    pub set INTERACTION_CONFIGURATION_FLAGS = -2^31..2^31-1
+    pub set INTERACTION_CONTEXT_CONFIGURATION = record { interactionId ∈ INTERACTION_ID, enable ∈ INTERACTION_CONFIGURATION_FLAGS }
+    repr INTERACTION_CONTEXT_CONFIGURATION c(interactionId, enable)
     pub set INTERACTION_CONTEXT_PROPERTY = -2^31..2^31-1
+    pub set INTERACTION_ID = -2^31..2^31-1
     pub set MOUSE_WHEEL_PARAMETER = -2^31..2^31-1
     pub set TAP_PARAMETER = -2^31..2^31-1
     pub set TRANSLATION_PARAMETER = -2^31..2^31-1
     pub fn DestroyInteractionContext(interactionContext ∈ HINTERACTIONCONTEXT) (r ∈ winnt.HRESULT) { host expr call DestroyInteractionContext stdcall lib "ninput" }
+    pub fn SetInteractionConfigurationInteractionContext(interactionContext ∈ HINTERACTIONCONTEXT, configurationCount ∈ basetsd.UINT32, configuration ∈ Array(0..255)) (r ∈ winnt.HRESULT) where 8 * configurationCount <= len(configuration) ensure configuration' == configuration { host expr call SetInteractionConfigurationInteractionContext stdcall lib "ninput" }
+    pub fn GetInteractionConfigurationInteractionContext(interactionContext ∈ HINTERACTIONCONTEXT, configurationCount ∈ basetsd.UINT32, configuration ∈ Array(0..255) inout) (r ∈ winnt.HRESULT) where 8 * configurationCount <= len(configuration) { host expr call GetInteractionConfigurationInteractionContext stdcall lib "ninput" }
     pub fn SetPropertyInteractionContext(interactionContext ∈ HINTERACTIONCONTEXT, contextProperty ∈ INTERACTION_CONTEXT_PROPERTY, value ∈ basetsd.UINT32) (r ∈ winnt.HRESULT) { host expr call SetPropertyInteractionContext stdcall lib "ninput" }
+    pub fn GetPropertyInteractionContext(interactionContext ∈ HINTERACTIONCONTEXT, contextProperty ∈ INTERACTION_CONTEXT_PROPERTY, value ∈ Array(0..255) inout) (r ∈ winnt.HRESULT) where len(value) >= 4 { host expr call GetPropertyInteractionContext stdcall lib "ninput" }
+    pub fn SetCrossSlideParametersInteractionContext(interactionContext ∈ HINTERACTIONCONTEXT, parameterCount ∈ basetsd.UINT32, crossSlideParameters ∈ Array(0..255)) (r ∈ winnt.HRESULT) where 8 * parameterCount <= len(crossSlideParameters) ensure crossSlideParameters' == crossSlideParameters { host expr call SetCrossSlideParametersInteractionContext stdcall lib "ninput" }
     pub fn ResetInteractionContext(interactionContext ∈ HINTERACTIONCONTEXT) (r ∈ winnt.HRESULT) { host expr call ResetInteractionContext stdcall lib "ninput" }
+    pub fn GetStateInteractionContext(interactionContext ∈ HINTERACTIONCONTEXT, pointerInfo ∈ Option(ptr), state ∈ Array(0..255) inout) (r ∈ winnt.HRESULT) where len(state) >= 4 { host expr call GetStateInteractionContext stdcall lib "ninput" }
+    pub fn GetStateInteractionContext_pointerInfo(interactionContext ∈ HINTERACTIONCONTEXT, pointerInfo ∈ winuser.POINTER_INFO, state ∈ Array(0..255) inout) (r ∈ winnt.HRESULT) where len(state) >= 4 { host expr call GetStateInteractionContext(interactionContext, &pointerInfo, state) stdcall lib "ninput" }
     pub fn AddPointerInteractionContext(interactionContext ∈ HINTERACTIONCONTEXT, pointerId ∈ basetsd.UINT32) (r ∈ winnt.HRESULT) { host expr call AddPointerInteractionContext stdcall lib "ninput" }
     pub fn RemovePointerInteractionContext(interactionContext ∈ HINTERACTIONCONTEXT, pointerId ∈ basetsd.UINT32) (r ∈ winnt.HRESULT) { host expr call RemovePointerInteractionContext stdcall lib "ninput" }
     pub fn ProcessBufferedPacketsInteractionContext(interactionContext ∈ HINTERACTIONCONTEXT) (r ∈ winnt.HRESULT) { host expr call ProcessBufferedPacketsInteractionContext stdcall lib "ninput" }
@@ -110,12 +121,8 @@ module windows/interactioncontext {
     pub MANIPULATION_RAILS_STATE_RAILED = 2
     pub MANIPULATION_RAILS_STATE_MAX = -1
 }
+// left out, POINTER_INFO: it holds an address, and a program has none to give: BufferPointerPacketsInteractionContext, ProcessPointerFramesInteractionContext
 // left out, a floating-point number, which no C call takes here: GetHoldParameterInteractionContext, GetTapParameterInteractionContext, GetTranslationParameterInteractionContext, SetHoldParameterInteractionContext, SetInertiaParameterInteractionContext, SetMouseWheelParameterInteractionContext, SetPivotInteractionContext, SetTapParameterInteractionContext, SetTranslationParameterInteractionContext
-// left out, a table of CROSS_SLIDE_PARAMETER, and a C table here is of bytes: SetCrossSlideParametersInteractionContext
-// left out, a table of INTERACTION_CONTEXT_CONFIGURATION, and a C table here is of bytes: GetInteractionConfigurationInteractionContext, SetInteractionConfigurationInteractionContext
-// left out, a table of INTERACTION_STATE, and a C table here is of bytes: GetStateInteractionContext
-// left out, a table of POINTER_INFO, and a C table here is of bytes: BufferPointerPacketsInteractionContext, ProcessPointerFramesInteractionContext
-// left out, a table of UINT32, and a C table here is of bytes: GetPropertyInteractionContext
 // left out, a table of handles: CreateInteractionContext
 // left out, a table of what is not read, and a C table here is of bytes: GetCrossSlideParameterInteractionContext, GetInertiaParameterInteractionContext, GetMouseWheelParameterInteractionContext
 // left out, it is given a function, and SAL does not say until when the host calls it: RegisterOutputCallbackInteractionContext, RegisterOutputCallbackInteractionContext2

@@ -9,5 +9,6 @@ module windows/physicalmonitorenumerationapi {
     pub fn DestroyPhysicalMonitor(hMonitor ∈ winnt.HANDLE) (r ∈ _BOOL) { host expr call DestroyPhysicalMonitor stdcall lib "dxva2" }
     pub PHYSICAL_MONITOR_DESCRIPTION_SIZE = 128
 }
+// left out, PHYSICAL_MONITOR: it holds an address, and a program has none to give: DestroyPhysicalMonitors
 // left out, a COM interface: GetNumberOfPhysicalMonitorsFromIDirect3DDevice9, GetPhysicalMonitorsFromIDirect3DDevice9
-// left out, a table of PHYSICAL_MONITOR, and a C table here is of bytes: DestroyPhysicalMonitors, GetPhysicalMonitorsFromHMONITOR
+// left out, a table of PHYSICAL_MONITOR, and a C table here is of bytes: GetPhysicalMonitorsFromHMONITOR

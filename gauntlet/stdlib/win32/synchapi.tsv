@@ -3,8 +3,8 @@ fn	ReleaseSRWLockExclusive	dll=kernel32 x86=4	__declspec(dllimport) void __stdca
 fn	ReleaseSRWLockShared	dll=kernel32 x86=4	__declspec(dllimport) void __stdcall ReleaseSRWLockShared(_Inout_ PSRWLOCK SRWLock)
 fn	AcquireSRWLockExclusive	dll=kernel32 x86=4	__declspec(dllimport) void __stdcall AcquireSRWLockExclusive(_Inout_ PSRWLOCK SRWLock)
 fn	AcquireSRWLockShared	dll=kernel32 x86=4	__declspec(dllimport) void __stdcall AcquireSRWLockShared(_Inout_ PSRWLOCK SRWLock)
-fn	TryAcquireSRWLockExclusive	dll=kernel32 x86=4	__declspec(dllimport) BOOLEAN __stdcall TryAcquireSRWLockExclusive(_Inout_ PSRWLOCK SRWLock)
-fn	TryAcquireSRWLockShared	dll=kernel32 x86=4	__declspec(dllimport) BOOLEAN __stdcall TryAcquireSRWLockShared(_Inout_ PSRWLOCK SRWLock)
+fn	TryAcquireSRWLockExclusive	dll=kernel32 x86=4	__declspec(dllimport) _When_(return != 0,) _When_(return != 0,) BOOLEAN __stdcall TryAcquireSRWLockExclusive(_Inout_ PSRWLOCK SRWLock)
+fn	TryAcquireSRWLockShared	dll=kernel32 x86=4	__declspec(dllimport) _When_(return != 0,) _When_(return != 0,) BOOLEAN __stdcall TryAcquireSRWLockShared(_Inout_ PSRWLOCK SRWLock)
 fn	InitializeCriticalSection	dll=kernel32 x86=4	__declspec(dllimport) void __stdcall InitializeCriticalSection(_Out_ LPCRITICAL_SECTION lpCriticalSection)
 fn	EnterCriticalSection	dll=kernel32 x86=4	__declspec(dllimport) void __stdcall EnterCriticalSection(_Inout_ LPCRITICAL_SECTION lpCriticalSection)
 fn	LeaveCriticalSection	dll=kernel32 x86=4	__declspec(dllimport) void __stdcall LeaveCriticalSection(_Inout_ LPCRITICAL_SECTION lpCriticalSection)
@@ -14,8 +14,8 @@ fn	SetCriticalSectionSpinCount	dll=kernel32 x86=8	__declspec(dllimport) DWORD __
 fn	TryEnterCriticalSection	dll=kernel32 x86=4	__declspec(dllimport) BOOL __stdcall TryEnterCriticalSection(_Inout_ LPCRITICAL_SECTION lpCriticalSection)
 fn	DeleteCriticalSection	dll=kernel32 x86=4	__declspec(dllimport) void __stdcall DeleteCriticalSection(_Inout_ LPCRITICAL_SECTION lpCriticalSection)
 fn	InitOnceInitialize	dll=kernel32 x86=4	__declspec(dllimport) void __stdcall InitOnceInitialize(_Out_ PINIT_ONCE InitOnce)
-fn	InitOnceExecuteOnce	dll=kernel32 x86=16	__declspec(dllimport) BOOL __stdcall InitOnceExecuteOnce(_Inout_ PINIT_ONCE InitOnce, _In_ PINIT_ONCE_FN InitFn, _Inout_opt_ PVOID Parameter, LPVOID *Context)
-fn	InitOnceBeginInitialize	dll=kernel32 x86=16	__declspec(dllimport) BOOL __stdcall InitOnceBeginInitialize(_Inout_ LPINIT_ONCE lpInitOnce, _In_ DWORD dwFlags, _Out_ PBOOL fPending, LPVOID *lpContext)
+fn	InitOnceExecuteOnce	dll=kernel32 x86=16	__declspec(dllimport) BOOL __stdcall InitOnceExecuteOnce(_Inout_ PINIT_ONCE InitOnce, _In_ __callback PINIT_ONCE_FN InitFn, _Inout_opt_ PVOID Parameter, _Outptr_opt_result_maybenull_ LPVOID *Context)
+fn	InitOnceBeginInitialize	dll=kernel32 x86=16	__declspec(dllimport) BOOL __stdcall InitOnceBeginInitialize(_Inout_ LPINIT_ONCE lpInitOnce, _In_ DWORD dwFlags, _Out_ PBOOL fPending, _Outptr_opt_result_maybenull_ LPVOID *lpContext)
 fn	InitOnceComplete	dll=kernel32 x86=12	__declspec(dllimport) BOOL __stdcall InitOnceComplete(_Inout_ LPINIT_ONCE lpInitOnce, _In_ DWORD dwFlags, _In_opt_ LPVOID lpContext)
 fn	InitializeConditionVariable	dll=kernel32 x86=4	__declspec(dllimport) void __stdcall InitializeConditionVariable(_Out_ PCONDITION_VARIABLE ConditionVariable)
 fn	WakeConditionVariable	dll=kernel32 x86=4	__declspec(dllimport) void __stdcall WakeConditionVariable(_Inout_ PCONDITION_VARIABLE ConditionVariable)
@@ -62,7 +62,7 @@ fn	CreateWaitableTimerW	dll=kernel32 x86=12	__declspec(dllimport) _Ret_maybenull
 type	SRWLOCK,PSRWLOCK		typedef RTL_SRWLOCK SRWLOCK, *PSRWLOCK
 type	PINIT_ONCE		typedef PRTL_RUN_ONCE PINIT_ONCE
 type	LPINIT_ONCE		typedef PRTL_RUN_ONCE LPINIT_ONCE
-type	PINIT_ONCE_FN		typedef BOOL(__stdcall *PINIT_ONCE_FN)(_Inout_ PINIT_ONCE InitOnce, _Inout_opt_ PVOID Parameter, PVOID *Context)
+type	PINIT_ONCE_FN		typedef BOOL(__stdcall *PINIT_ONCE_FN)(_Inout_ PINIT_ONCE InitOnce, _Inout_opt_ PVOID Parameter, _Outptr_opt_result_maybenull_ PVOID *Context)
 type	CONDITION_VARIABLE,PCONDITION_VARIABLE		typedef RTL_CONDITION_VARIABLE CONDITION_VARIABLE, *PCONDITION_VARIABLE
 type	PTIMERAPCROUTINE		typedef void(__stdcall *PTIMERAPCROUTINE)(_In_opt_ LPVOID lpArgToCompletionRoutine, _In_ DWORD dwTimerLowValue, _In_ DWORD dwTimerHighValue)
 type	LPSYNCHRONIZATION_BARRIER		typedef PRTL_BARRIER LPSYNCHRONIZATION_BARRIER

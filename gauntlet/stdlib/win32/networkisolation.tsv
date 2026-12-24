@@ -1,1 +1,1 @@
-fn	NetworkIsolationDiagnoseConnectFailure	dll=api-ms-win-net-isolation-l1-1-1 x86=4	DWORD NetworkIsolationDiagnoseConnectFailure(LPCWSTR wszServerName)
+fn	NetworkIsolationDiagnoseConnectFailure	dll=api-ms-win-net-isolation-l1-1-1 x86=4	DWORD NetworkIsolationDiagnoseConnectFailure(__in LPCWSTR wszServerName)

@@ -108,8 +108,32 @@ module windows/wingdi {
     pub fn CreateBitmap(nWidth ∈ minwindef.INT, nHeight ∈ minwindef.INT, nPlanes ∈ minwindef.UINT, nBitCount ∈ minwindef.UINT, lpBits ∈ Array(0..255)) (r ∈ Option(windef.HBITMAP)) where nWidth >= 1 && nHeight >= 1 && (nWidth * nPlanes * nBitCount + 15) / 16 * 2 * nHeight <= len(lpBits) ensure lpBits' == lpBits { host expr call CreateBitmap stdcall lib "gdi32" niche NULL }
     pub fn CreateBitmap_null(nWidth ∈ minwindef.INT, nHeight ∈ minwindef.INT, nPlanes ∈ minwindef.UINT, nBitCount ∈ minwindef.UINT) (r ∈ Option(windef.HBITMAP)) { host expr call CreateBitmap(nWidth, nHeight, nPlanes, nBitCount, NULL) stdcall lib "gdi32" niche NULL }
 
+    // PIXELS, a picture of the program's own: four bytes each, blue, green, red and one unread, a row after another, the lowest row first where biHeight is above 0 and the highest where it is below.
+    // Their pages take any format, whose colors follow the header in one memory. Here a header stands alone, so it is of the one format with no colors after it: 32 bits, not compressed (BI_RGB, 0), biClrUsed 0, and `usage` DIB_RGB_COLORS, 0.
+    // A row is 4 · biWidth bytes, on a DWORD as the pages ask, and the bytes read or written are the rows the call counts; StretchDIBits counts none, and its table is the whole picture, biHeight of either sign.
+    pub fn GetDIBits(hdc ∈ windef.HDC, hbm ∈ windef.HBITMAP, start ∈ minwindef.UINT, cLines ∈ minwindef.UINT, lpvBits ∈ Array(0..255) inout, lpbmi ∈ BITMAPINFOHEADER inout, usage ∈ minwindef.UINT) (r ∈ minwindef.INT)
+        where usage == 0 && lpbmi.biBitCount == 32 && lpbmi.biCompression == 0 && lpbmi.biClrUsed == 0 && lpbmi.biWidth >= 0 && 4 * lpbmi.biWidth * cLines <= len(lpvBits) ensure hdc' ↦ _ && hbm' ↦ _ {
+        host expr call GetDIBits(hdc, hbm, start, cLines, lpvBits, &lpbmi, usage) stdcall lib "gdi32"
+    }
+    pub fn SetDIBits(hdc ∈ Option(windef.HDC), hbm ∈ windef.HBITMAP, start ∈ minwindef.UINT, cLines ∈ minwindef.UINT, lpBits ∈ Array(0..255), lpbmi ∈ BITMAPINFOHEADER, ColorUse ∈ minwindef.UINT) (r ∈ minwindef.INT)
+        where ColorUse == 0 && lpbmi.biBitCount == 32 && lpbmi.biCompression == 0 && lpbmi.biClrUsed == 0 && lpbmi.biWidth >= 0 && 4 * lpbmi.biWidth * cLines <= len(lpBits) ensure hdc' ↦ _ && hbm' ↦ _ && lpBits' == lpBits {
+        host expr call SetDIBits(hdc, hbm, start, cLines, lpBits, &lpbmi, ColorUse) stdcall lib "gdi32"
+    }
+    pub fn SetDIBitsToDevice(hdc ∈ windef.HDC, xDest ∈ minwindef.INT, yDest ∈ minwindef.INT, w ∈ minwindef.DWORD, h ∈ minwindef.DWORD, xSrc ∈ minwindef.INT, ySrc ∈ minwindef.INT, StartScan ∈ minwindef.UINT, cLines ∈ minwindef.UINT, lpvBits ∈ Array(0..255), lpbmi ∈ BITMAPINFOHEADER, ColorUse ∈ minwindef.UINT) (r ∈ minwindef.INT)
+        where ColorUse == 0 && lpbmi.biBitCount == 32 && lpbmi.biCompression == 0 && lpbmi.biClrUsed == 0 && lpbmi.biWidth >= 0 && 4 * lpbmi.biWidth * cLines <= len(lpvBits) ensure hdc' ↦ _ && lpvBits' == lpvBits {
+        host expr call SetDIBitsToDevice(hdc, xDest, yDest, w, h, xSrc, ySrc, StartScan, cLines, lpvBits, &lpbmi, ColorUse) stdcall lib "gdi32"
+    }
+    pub fn StretchDIBits(hdc ∈ windef.HDC, xDest ∈ minwindef.INT, yDest ∈ minwindef.INT, DestWidth ∈ minwindef.INT, DestHeight ∈ minwindef.INT, xSrc ∈ minwindef.INT, ySrc ∈ minwindef.INT, SrcWidth ∈ minwindef.INT, SrcHeight ∈ minwindef.INT, lpBits ∈ Array(0..255), lpbmi ∈ BITMAPINFOHEADER, iUsage ∈ minwindef.UINT, rop ∈ minwindef.DWORD) (r ∈ minwindef.INT)
+        where iUsage == 0 && lpbmi.biBitCount == 32 && lpbmi.biCompression == 0 && lpbmi.biClrUsed == 0 && lpbmi.biWidth >= 0 && 4 * lpbmi.biWidth * lpbmi.biHeight <= len(lpBits) && 0 - len(lpBits) <= 4 * lpbmi.biWidth * lpbmi.biHeight ensure hdc' ↦ _ && lpBits' == lpBits {
+        host expr call StretchDIBits(hdc, xDest, yDest, DestWidth, DestHeight, xSrc, ySrc, SrcWidth, SrcHeight, lpBits, &lpbmi, iUsage, rop) stdcall lib "gdi32"
+    }
+
+
     // A REGION'S CALL ANSWERS WHAT THE REGION NOW IS, each page: ERROR 0, NULLREGION 1, SIMPLEREGION 2 or COMPLEXREGION 3.
     pub fn CombineRgn(hrgnDst ∈ Option(minwindef.HRGN), hrgnSrc1 ∈ Option(minwindef.HRGN), hrgnSrc2 ∈ Option(minwindef.HRGN), iMode ∈ minwindef.INT) (r ∈ minwindef.INT) ensure 0 <= r && r <= 3 { host expr call CombineRgn stdcall lib "gdi32" }
+
+    // A palette by its bytes: a version, 0x300, how many colors, each of two bytes, and four bytes a color, as many as it says.
+    pub fn CreatePalette(plpal ∈ Array(0..255)) (r ∈ Option(windef.HPALETTE)) where len(plpal) >= 4 && 4 + 4 * (plpal[2] + 256 * plpal[3]) <= len(plpal) ensure plpal' == plpal { host expr call CreatePalette stdcall lib "gdi32" niche NULL }
 }
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/wingdi {
@@ -117,6 +141,8 @@ module windows/wingdi {
     use windows/minwindef
     use windows/windef
     use windows/winnt
+    pub set ABC = record { abcA ∈ minwindef.INT, abcB ∈ minwindef.UINT, abcC ∈ minwindef.INT }
+    repr ABC c(abcA, abcB, abcC)
     pub set ABORTPROC = fn(a1 ∈ windef.HDC, a2 ∈ minwindef.INT) (r ∈ minwindef.BOOL)
     repr ABORTPROC c(a1, a2) stdcall
     pub set BITMAP = record { bmType ∈ winnt.LONG, bmWidth ∈ winnt.LONG, bmHeight ∈ winnt.LONG, bmWidthBytes ∈ winnt.LONG, bmPlanes ∈ minwindef.WORD, bmBitsPixel ∈ minwindef.WORD, bmBits ∈ basetsd.ULONG_PTR }
@@ -129,19 +155,40 @@ module windows/wingdi {
     repr CIEXYZ c(ciexyzX, ciexyzY, ciexyzZ)
     pub set CIEXYZTRIPLE = record { ciexyzRed ∈ CIEXYZ, ciexyzGreen ∈ CIEXYZ, ciexyzBlue ∈ CIEXYZ }
     repr CIEXYZTRIPLE c(ciexyzRed, ciexyzGreen, ciexyzBlue)
+    pub set COLOR16 = 0..2^16-1
     pub set COLORADJUSTMENT = record { caFlags ∈ minwindef.WORD, caIlluminantIndex ∈ minwindef.WORD, caRedGamma ∈ minwindef.WORD, caGreenGamma ∈ minwindef.WORD, caBlueGamma ∈ minwindef.WORD, caReferenceBlack ∈ minwindef.WORD, caReferenceWhite ∈ minwindef.WORD, caContrast ∈ winnt.SHORT, caBrightness ∈ winnt.SHORT, caColorfulness ∈ winnt.SHORT, caRedGreenTint ∈ winnt.SHORT }
     repr COLORADJUSTMENT c(caSize ∈ minwindef.WORD = size, caFlags, caIlluminantIndex, caRedGamma, caGreenGamma, caBlueGamma, caReferenceBlack, caReferenceWhite, caContrast, caBrightness, caColorfulness, caRedGreenTint)
+    pub set DESIGNVECTOR = record { dvReserved ∈ minwindef.DWORD, dvNumAxes ∈ minwindef.DWORD, dvValues ∈ Array(0..255) }
+    repr DESIGNVECTOR c(dvReserved, dvNumAxes, dvValues[64])
     pub set DEVMODEA = record { dmDeviceName ∈ Array(0..255), dmSpecVersion ∈ minwindef.WORD, dmDriverVersion ∈ minwindef.WORD, dmDriverExtra ∈ minwindef.WORD, dmFields ∈ minwindef.DWORD, dmPosition ∈ windef.POINTL, dmDisplayOrientation ∈ minwindef.DWORD, dmDisplayFixedOutput ∈ minwindef.DWORD, dmColor ∈ winnt.SHORT, dmDuplex ∈ winnt.SHORT, dmYResolution ∈ winnt.SHORT, dmTTOption ∈ winnt.SHORT, dmCollate ∈ winnt.SHORT, dmFormName ∈ Array(0..255), dmLogPixels ∈ minwindef.WORD, dmBitsPerPel ∈ minwindef.DWORD, dmPelsWidth ∈ minwindef.DWORD, dmPelsHeight ∈ minwindef.DWORD, dmDisplayFlags ∈ minwindef.DWORD, dmDisplayFrequency ∈ minwindef.DWORD, dmICMMethod ∈ minwindef.DWORD, dmICMIntent ∈ minwindef.DWORD, dmMediaType ∈ minwindef.DWORD, dmDitherType ∈ minwindef.DWORD, dmReserved1 ∈ minwindef.DWORD, dmReserved2 ∈ minwindef.DWORD, dmPanningWidth ∈ minwindef.DWORD, dmPanningHeight ∈ minwindef.DWORD }
     repr DEVMODEA c(dmDeviceName[32], dmSpecVersion, dmDriverVersion, dmSize ∈ minwindef.WORD = size, dmDriverExtra, dmFields, dmPosition, dmDisplayOrientation, dmDisplayFixedOutput, dmColor, dmDuplex, dmYResolution, dmTTOption, dmCollate, dmFormName[32], dmLogPixels, dmBitsPerPel, dmPelsWidth, dmPelsHeight, dmDisplayFlags, dmDisplayFrequency, dmICMMethod, dmICMIntent, dmMediaType, dmDitherType, dmReserved1, dmReserved2, dmPanningWidth, dmPanningHeight)
-    pub set DISPLAYCONFIG_DEVICE_INFO_HEADER = record { type ∈ DISPLAYCONFIG_DEVICE_INFO_TYPE, size_ ∈ basetsd.UINT32, adapterId ∈ winnt.LUID, id ∈ basetsd.UINT32 }
-    repr DISPLAYCONFIG_DEVICE_INFO_HEADER c(type, size_, adapterId, id)
-    pub set DISPLAYCONFIG_DEVICE_INFO_TYPE = -2^31..2^31-1
+    pub set DISPLAYCONFIG_2DREGION = record { cx ∈ basetsd.UINT32, cy ∈ basetsd.UINT32 }
+    repr DISPLAYCONFIG_2DREGION c(cx, cy)
+    pub set DISPLAYCONFIG_MODE_INFO = record { infoType ∈ DISPLAYCONFIG_MODE_INFO_TYPE, id ∈ basetsd.UINT32, adapterId ∈ winnt.LUID, targetVideoSignalInfo ∈ DISPLAYCONFIG_VIDEO_SIGNAL_INFO }
+    repr DISPLAYCONFIG_MODE_INFO c(infoType, id, adapterId, targetVideoSignalInfo)
+    pub set DISPLAYCONFIG_MODE_INFO_TYPE = -2^31..2^31-1
+    pub set DISPLAYCONFIG_PATH_INFO = record { sourceInfo ∈ DISPLAYCONFIG_PATH_SOURCE_INFO, targetInfo ∈ DISPLAYCONFIG_PATH_TARGET_INFO, flags ∈ basetsd.UINT32 }
+    repr DISPLAYCONFIG_PATH_INFO c(sourceInfo, targetInfo, flags)
+    pub set DISPLAYCONFIG_PATH_SOURCE_INFO = record { adapterId ∈ winnt.LUID, id ∈ basetsd.UINT32, modeInfoIdx ∈ basetsd.UINT32, statusFlags ∈ basetsd.UINT32 }
+    repr DISPLAYCONFIG_PATH_SOURCE_INFO c(adapterId, id, modeInfoIdx, statusFlags)
+    pub set DISPLAYCONFIG_PATH_TARGET_INFO = record { adapterId ∈ winnt.LUID, id ∈ basetsd.UINT32, modeInfoIdx ∈ basetsd.UINT32, outputTechnology ∈ DISPLAYCONFIG_VIDEO_OUTPUT_TECHNOLOGY, rotation ∈ DISPLAYCONFIG_ROTATION, scaling ∈ DISPLAYCONFIG_SCALING, refreshRate ∈ DISPLAYCONFIG_RATIONAL, scanLineOrdering ∈ DISPLAYCONFIG_SCANLINE_ORDERING, targetAvailable ∈ minwindef.BOOL, statusFlags ∈ basetsd.UINT32 }
+    repr DISPLAYCONFIG_PATH_TARGET_INFO c(adapterId, id, modeInfoIdx, outputTechnology, rotation, scaling, refreshRate, scanLineOrdering, targetAvailable, statusFlags)
+    pub set DISPLAYCONFIG_RATIONAL = record { Numerator ∈ basetsd.UINT32, Denominator ∈ basetsd.UINT32 }
+    repr DISPLAYCONFIG_RATIONAL c(Numerator, Denominator)
+    pub set DISPLAYCONFIG_ROTATION = -2^31..2^31-1
+    pub set DISPLAYCONFIG_SCALING = -2^31..2^31-1
+    pub set DISPLAYCONFIG_SCANLINE_ORDERING = -2^31..2^31-1
+    pub set DISPLAYCONFIG_VIDEO_OUTPUT_TECHNOLOGY = -2^31..2^31-1
+    pub set DISPLAYCONFIG_VIDEO_SIGNAL_INFO = record { pixelRate ∈ basetsd.UINT64, hSyncFreq ∈ DISPLAYCONFIG_RATIONAL, vSyncFreq ∈ DISPLAYCONFIG_RATIONAL, activeSize ∈ DISPLAYCONFIG_2DREGION, totalSize ∈ DISPLAYCONFIG_2DREGION, videoStandard ∈ basetsd.UINT32, scanLineOrdering ∈ DISPLAYCONFIG_SCANLINE_ORDERING }
+    repr DISPLAYCONFIG_VIDEO_SIGNAL_INFO c(pixelRate, hSyncFreq, vSyncFreq, activeSize, totalSize, videoStandard, scanLineOrdering)
     pub set DISPLAY_DEVICEA = record { DeviceName ∈ Array(0..255), DeviceString ∈ Array(0..255), StateFlags ∈ minwindef.DWORD, DeviceID ∈ Array(0..255), DeviceKey ∈ Array(0..255) }
     repr DISPLAY_DEVICEA c(cb ∈ minwindef.DWORD = size, DeviceName[32], DeviceString[128], StateFlags, DeviceID[128], DeviceKey[128])
     pub set ENHMETAHEADER = record { iType ∈ minwindef.DWORD, nSize ∈ minwindef.DWORD, rclBounds ∈ windef.RECTL, rclFrame ∈ windef.RECTL, dSignature ∈ minwindef.DWORD, nVersion ∈ minwindef.DWORD, nBytes ∈ minwindef.DWORD, nRecords ∈ minwindef.DWORD, nHandles ∈ minwindef.WORD, sReserved ∈ minwindef.WORD, nDescription ∈ minwindef.DWORD, offDescription ∈ minwindef.DWORD, nPalEntries ∈ minwindef.DWORD, szlDevice ∈ windef.SIZE, szlMillimeters ∈ windef.SIZE, cbPixelFormat ∈ minwindef.DWORD, offPixelFormat ∈ minwindef.DWORD, bOpenGL ∈ minwindef.DWORD, szlMicrometers ∈ windef.SIZE }
     repr ENHMETAHEADER c(iType, nSize, rclBounds, rclFrame, dSignature, nVersion, nBytes, nRecords, nHandles, sReserved, nDescription, offDescription, nPalEntries, szlDevice, szlMillimeters, cbPixelFormat, offPixelFormat, bOpenGL, szlMicrometers)
     pub set ENUMLOGFONTEXA = record { elfLogFont ∈ LOGFONTA, elfFullName ∈ Array(0..255), elfStyle ∈ Array(0..255), elfScript ∈ Array(0..255) }
     repr ENUMLOGFONTEXA c(elfLogFont, elfFullName[64], elfStyle[32], elfScript[32])
+    pub set ENUMLOGFONTEXDVA = record { elfEnumLogfontEx ∈ ENUMLOGFONTEXA, elfDesignVector ∈ DESIGNVECTOR }
+    repr ENUMLOGFONTEXDVA c(elfEnumLogfontEx, elfDesignVector)
     pub set FIXED = record { fract ∈ minwindef.WORD, value ∈ winnt.SHORT }
     repr FIXED c(fract, value)
     pub set FXPT2DOT30 = -2^31..2^31-1
@@ -149,6 +196,8 @@ module windows/wingdi {
     repr GCP_RESULTSA c(lStructSize ∈ minwindef.DWORD = size, lpOutString, lpOrder, lpDx, lpCaretPos, lpClass, lpGlyphs, nGlyphs, nMaxFit)
     pub set GLYPHMETRICS = record { gmBlackBoxX ∈ minwindef.UINT, gmBlackBoxY ∈ minwindef.UINT, gmptGlyphOrigin ∈ windef.POINT, gmCellIncX ∈ winnt.SHORT, gmCellIncY ∈ winnt.SHORT }
     repr GLYPHMETRICS c(gmBlackBoxX, gmBlackBoxY, gmptGlyphOrigin, gmCellIncX, gmCellIncY)
+    pub set KERNINGPAIR = record { wFirst ∈ minwindef.WORD, wSecond ∈ minwindef.WORD, iKernAmount ∈ minwindef.INT }
+    repr KERNINGPAIR c(wFirst, wSecond, iKernAmount)
     pub set LCSCSTYPE = -2^31..2^31-1
     pub set LCSGAMUTMATCH = -2^31..2^31-1
     pub set LOGBRUSH = record { lbStyle ∈ minwindef.UINT, lbColor ∈ windef.COLORREF, lbHatch ∈ basetsd.ULONG_PTR }
@@ -171,29 +220,34 @@ module windows/wingdi {
     repr PIXELFORMATDESCRIPTOR c(nSize ∈ minwindef.WORD = size, nVersion, dwFlags, iPixelType, cColorBits, cRedBits, cRedShift, cGreenBits, cGreenShift, cBlueBits, cBlueShift, cAlphaBits, cAlphaShift, cAccumBits, cAccumRedBits, cAccumGreenBits, cAccumBlueBits, cAccumAlphaBits, cDepthBits, cStencilBits, cAuxBuffers, iLayerType, bReserved, dwLayerMask, dwVisibleMask, dwDamageMask)
     pub set RASTERIZER_STATUS = record { wFlags ∈ winnt.SHORT, nLanguageID ∈ winnt.SHORT }
     repr RASTERIZER_STATUS c(nSize ∈ winnt.SHORT = size, wFlags, nLanguageID)
+    pub set RGBQUAD = record { rgbBlue ∈ minwindef.BYTE, rgbGreen ∈ minwindef.BYTE, rgbRed ∈ minwindef.BYTE, rgbReserved ∈ minwindef.BYTE }
+    repr RGBQUAD c(rgbBlue, rgbGreen, rgbRed, rgbReserved)
+    pub set RGBTRIPLE = record { rgbtBlue ∈ minwindef.BYTE, rgbtGreen ∈ minwindef.BYTE, rgbtRed ∈ minwindef.BYTE }
+    repr RGBTRIPLE c(rgbtBlue, rgbtGreen, rgbtRed)
     pub set RGNDATAHEADER = record { iType ∈ minwindef.DWORD, nCount ∈ minwindef.DWORD, nRgnSize ∈ minwindef.DWORD, rcBound ∈ windef.RECT }
     repr RGNDATAHEADER c(dwSize ∈ minwindef.DWORD = size, iType, nCount, nRgnSize, rcBound)
     pub set TEXTMETRICA = record { tmHeight ∈ winnt.LONG, tmAscent ∈ winnt.LONG, tmDescent ∈ winnt.LONG, tmInternalLeading ∈ winnt.LONG, tmExternalLeading ∈ winnt.LONG, tmAveCharWidth ∈ winnt.LONG, tmMaxCharWidth ∈ winnt.LONG, tmWeight ∈ winnt.LONG, tmOverhang ∈ winnt.LONG, tmDigitizedAspectX ∈ winnt.LONG, tmDigitizedAspectY ∈ winnt.LONG, tmFirstChar ∈ minwindef.BYTE, tmLastChar ∈ minwindef.BYTE, tmDefaultChar ∈ minwindef.BYTE, tmBreakChar ∈ minwindef.BYTE, tmItalic ∈ minwindef.BYTE, tmUnderlined ∈ minwindef.BYTE, tmStruckOut ∈ minwindef.BYTE, tmPitchAndFamily ∈ minwindef.BYTE, tmCharSet ∈ minwindef.BYTE }
     repr TEXTMETRICA c(tmHeight, tmAscent, tmDescent, tmInternalLeading, tmExternalLeading, tmAveCharWidth, tmMaxCharWidth, tmWeight, tmOverhang, tmDigitizedAspectX, tmDigitizedAspectY, tmFirstChar, tmLastChar, tmDefaultChar, tmBreakChar, tmItalic, tmUnderlined, tmStruckOut, tmPitchAndFamily, tmCharSet)
     pub set TEXTMETRICW = record { tmHeight ∈ winnt.LONG, tmAscent ∈ winnt.LONG, tmDescent ∈ winnt.LONG, tmInternalLeading ∈ winnt.LONG, tmExternalLeading ∈ winnt.LONG, tmAveCharWidth ∈ winnt.LONG, tmMaxCharWidth ∈ winnt.LONG, tmWeight ∈ winnt.LONG, tmOverhang ∈ winnt.LONG, tmDigitizedAspectX ∈ winnt.LONG, tmDigitizedAspectY ∈ winnt.LONG, tmFirstChar ∈ winnt.WCHAR, tmLastChar ∈ winnt.WCHAR, tmDefaultChar ∈ winnt.WCHAR, tmBreakChar ∈ winnt.WCHAR, tmItalic ∈ minwindef.BYTE, tmUnderlined ∈ minwindef.BYTE, tmStruckOut ∈ minwindef.BYTE, tmPitchAndFamily ∈ minwindef.BYTE, tmCharSet ∈ minwindef.BYTE }
     repr TEXTMETRICW c(tmHeight, tmAscent, tmDescent, tmInternalLeading, tmExternalLeading, tmAveCharWidth, tmMaxCharWidth, tmWeight, tmOverhang, tmDigitizedAspectX, tmDigitizedAspectY, tmFirstChar, tmLastChar, tmDefaultChar, tmBreakChar, tmItalic, tmUnderlined, tmStruckOut, tmPitchAndFamily, tmCharSet)
-    pub set WGLSWAP = record { hdc ∈ Option(windef.HDC), uiFlags ∈ minwindef.UINT }
-    repr WGLSWAP c(hdc, uiFlags)
+    pub set TRIVERTEX = record { x ∈ winnt.LONG, y ∈ winnt.LONG, Red ∈ COLOR16, Green ∈ COLOR16, Blue ∈ COLOR16, Alpha ∈ COLOR16 }
+    repr TRIVERTEX c(x, y, Red, Green, Blue, Alpha)
     pub fn AddFontResourceA(a1 ∈ String) (r ∈ minwindef.INT) where nulfree(a1) ensure a1' ↦ _ { host expr call AddFontResourceA stdcall lib "gdi32" }
-    pub fn Arc(hdc ∈ windef.HDC, x1 ∈ minwindef.INT, y1 ∈ minwindef.INT, x2 ∈ minwindef.INT, y2 ∈ minwindef.INT, x3 ∈ minwindef.INT, y3 ∈ minwindef.INT, x4 ∈ minwindef.INT, y4 ∈ minwindef.INT) (r ∈ minwindef.BOOL) { host expr call Arc stdcall lib "gdi32" }
-    pub fn CancelDC(hdc ∈ windef.HDC) (r ∈ minwindef.BOOL) { host expr call CancelDC stdcall lib "gdi32" }
-    pub fn Chord(hdc ∈ windef.HDC, x1 ∈ minwindef.INT, y1 ∈ minwindef.INT, x2 ∈ minwindef.INT, y2 ∈ minwindef.INT, x3 ∈ minwindef.INT, y3 ∈ minwindef.INT, x4 ∈ minwindef.INT, y4 ∈ minwindef.INT) (r ∈ minwindef.BOOL) { host expr call Chord stdcall lib "gdi32" }
-    pub fn ChoosePixelFormat(hdc ∈ windef.HDC, ppfd ∈ PIXELFORMATDESCRIPTOR) (r ∈ minwindef.INT) { host expr call ChoosePixelFormat(hdc, &ppfd) stdcall lib "gdi32" }
+    pub fn AnimatePalette(hPal ∈ windef.HPALETTE, iStartIndex ∈ minwindef.UINT, cEntries ∈ minwindef.UINT, ppe ∈ Array(0..255)) (r ∈ minwindef.BOOL) where 4 * cEntries <= len(ppe) ensure ppe' == ppe { host expr call AnimatePalette stdcall lib "gdi32" }
+    pub fn Arc(hdc ∈ windef.HDC, x1 ∈ minwindef.INT, y1 ∈ minwindef.INT, x2 ∈ minwindef.INT, y2 ∈ minwindef.INT, x3 ∈ minwindef.INT, y3 ∈ minwindef.INT, x4 ∈ minwindef.INT, y4 ∈ minwindef.INT) (r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call Arc stdcall lib "gdi32" }
+    pub fn CancelDC(hdc ∈ windef.HDC) (r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call CancelDC stdcall lib "gdi32" }
+    pub fn Chord(hdc ∈ windef.HDC, x1 ∈ minwindef.INT, y1 ∈ minwindef.INT, x2 ∈ minwindef.INT, y2 ∈ minwindef.INT, x3 ∈ minwindef.INT, y3 ∈ minwindef.INT, x4 ∈ minwindef.INT, y4 ∈ minwindef.INT) (r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call Chord stdcall lib "gdi32" }
+    pub fn ChoosePixelFormat(hdc ∈ windef.HDC, ppfd ∈ PIXELFORMATDESCRIPTOR) (r ∈ minwindef.INT) ensure hdc' ↦ _ { host expr call ChoosePixelFormat(hdc, &ppfd) stdcall lib "gdi32" }
     pub fn CloseMetaFile(hdc ∈ windef.HDC) (r ∈ Option(minwindef.HMETAFILE)) { host expr call CloseMetaFile stdcall lib "gdi32" niche NULL }
     pub fn CopyMetaFileA(a1 ∈ minwindef.HMETAFILE, a2 ∈ String) (r ∈ Option(minwindef.HMETAFILE)) where nulfree(a2) { host expr call CopyMetaFileA stdcall lib "gdi32" niche NULL }
     pub fn CopyMetaFileA_null(a1 ∈ minwindef.HMETAFILE) (r ∈ Option(minwindef.HMETAFILE)) { host expr call CopyMetaFileA(a1, NULL) stdcall lib "gdi32" niche NULL }
-    pub fn CreateBrushIndirect(plbrush ∈ LOGBRUSH) (r ∈ Option(windef.HBRUSH)) { host expr call CreateBrushIndirect(&plbrush) stdcall lib "gdi32" niche NULL }
-    pub fn CreateDiscardableBitmap(hdc ∈ windef.HDC, cx ∈ minwindef.INT, cy ∈ minwindef.INT) (r ∈ Option(windef.HBITMAP)) { host expr call CreateDiscardableBitmap stdcall lib "gdi32" niche NULL }
+    pub fn CreateBrushIndirect(plbrush ∈ LOGBRUSH) (r ∈ Option(windef.HBRUSH)) where plbrush.lbStyle <= 3 { host expr call CreateBrushIndirect(&plbrush) stdcall lib "gdi32" niche NULL }
+    pub fn CreateDiscardableBitmap(hdc ∈ windef.HDC, cx ∈ minwindef.INT, cy ∈ minwindef.INT) (r ∈ Option(windef.HBITMAP)) ensure hdc' ↦ _ { host expr call CreateDiscardableBitmap stdcall lib "gdi32" niche NULL }
     pub fn CreateDCA(pwszDriver ∈ String, pwszDevice ∈ String, pszPort ∈ String, pdm ∈ Option(ptr)) (r ∈ Option(windef.HDC)) where nulfree(pwszDriver) && nulfree(pwszDevice) && nulfree(pszPort) { host expr call CreateDCA stdcall lib "gdi32" niche NULL }
     pub fn CreateDCA_null(pdm ∈ Option(ptr)) (r ∈ Option(windef.HDC)) { host expr call CreateDCA(NULL, NULL, NULL, pdm) stdcall lib "gdi32" niche NULL }
     pub fn CreateDCA_pdm(pwszDriver ∈ String, pwszDevice ∈ String, pszPort ∈ String, pdm ∈ DEVMODEA) (r ∈ Option(windef.HDC)) where nulfree(pwszDriver) && nulfree(pwszDevice) && nulfree(pszPort) { host expr call CreateDCA(pwszDriver, pwszDevice, pszPort, &pdm) stdcall lib "gdi32" niche NULL }
-    pub fn CreateDIBitmap(hdc ∈ windef.HDC, pbmih ∈ Option(ptr), flInit ∈ minwindef.DWORD, pjBits ∈ Option(ptr), pbmi ∈ Option(ptr), iUsage ∈ minwindef.UINT) (r ∈ Option(windef.HBITMAP)) { host expr call CreateDIBitmap stdcall lib "gdi32" niche NULL }
-    pub fn CreateDIBitmap_pbmih(hdc ∈ windef.HDC, pbmih ∈ BITMAPINFOHEADER, flInit ∈ minwindef.DWORD, pjBits ∈ Option(ptr), pbmi ∈ Option(ptr), iUsage ∈ minwindef.UINT) (r ∈ Option(windef.HBITMAP)) { host expr call CreateDIBitmap(hdc, &pbmih, flInit, pjBits, pbmi, iUsage) stdcall lib "gdi32" niche NULL }
+    pub fn CreateDIBitmap(hdc ∈ windef.HDC, pbmih ∈ Option(ptr), flInit ∈ minwindef.DWORD, pjBits ∈ Option(ptr), pbmi ∈ Option(ptr), iUsage ∈ minwindef.UINT) (r ∈ Option(windef.HBITMAP)) ensure hdc' ↦ _ { host expr call CreateDIBitmap stdcall lib "gdi32" niche NULL }
+    pub fn CreateDIBitmap_pbmih(hdc ∈ windef.HDC, pbmih ∈ BITMAPINFOHEADER, flInit ∈ minwindef.DWORD, pjBits ∈ Option(ptr), pbmi ∈ Option(ptr), iUsage ∈ minwindef.UINT) (r ∈ Option(windef.HBITMAP)) ensure hdc' ↦ _ { host expr call CreateDIBitmap(hdc, &pbmih, flInit, pjBits, pbmi, iUsage) stdcall lib "gdi32" niche NULL }
     pub fn CreateDIBPatternBrush(h ∈ minwindef.HGLOBAL, iUsage ∈ minwindef.UINT) (r ∈ Option(windef.HBRUSH)) { host expr call CreateDIBPatternBrush stdcall lib "gdi32" niche NULL }
     pub fn CreateEllipticRgn(x1 ∈ minwindef.INT, y1 ∈ minwindef.INT, x2 ∈ minwindef.INT, y2 ∈ minwindef.INT) (r ∈ Option(minwindef.HRGN)) { host expr call CreateEllipticRgn stdcall lib "gdi32" niche NULL }
     pub fn CreateEllipticRgnIndirect(lprect ∈ windef.RECT) (r ∈ Option(minwindef.HRGN)) { host expr call CreateEllipticRgnIndirect(&lprect) stdcall lib "gdi32" niche NULL }
@@ -215,190 +269,250 @@ module windows/wingdi {
     pub fn CreateScalableFontResourceA_null(fdwHidden ∈ minwindef.DWORD, lpszFont ∈ String, lpszFile ∈ String) (r ∈ minwindef.BOOL) where nulfree(lpszFont) && nulfree(lpszFile) { host expr call CreateScalableFontResourceA(fdwHidden, lpszFont, lpszFile, NULL) stdcall lib "gdi32" }
     pub fn CreateSolidBrush(color ∈ windef.COLORREF) (r ∈ Option(windef.HBRUSH)) { host expr call CreateSolidBrush stdcall lib "gdi32" niche NULL }
     pub fn DeleteMetaFile(hmf ∈ minwindef.HMETAFILE) (r ∈ minwindef.BOOL) { host expr call DeleteMetaFile stdcall lib "gdi32" }
-    pub fn DescribePixelFormat(hdc ∈ windef.HDC, iPixelFormat ∈ minwindef.INT, ppfd ∈ Array(0..255) inout) (r ∈ minwindef.INT) where len(ppfd) <= 2^32-1 { host expr call DescribePixelFormat(hdc, iPixelFormat, len(ppfd), ppfd) stdcall lib "gdi32" }
-    pub fn DrawEscape(hdc ∈ windef.HDC, iEscape ∈ minwindef.INT, lpIn ∈ Array(0..255)) (r ∈ minwindef.INT) where len(lpIn) <= 2^31-1 ensure lpIn' == lpIn { host expr call DrawEscape(hdc, iEscape, len(lpIn), lpIn) stdcall lib "gdi32" }
+    pub fn DescribePixelFormat(hdc ∈ windef.HDC, iPixelFormat ∈ minwindef.INT, ppfd ∈ Array(0..255) inout) (r ∈ minwindef.INT) where len(ppfd) <= 2^32-1 ensure hdc' ↦ _ { host expr call DescribePixelFormat(hdc, iPixelFormat, len(ppfd), ppfd) stdcall lib "gdi32" }
+    pub fn DescribePixelFormat_null(hdc ∈ windef.HDC, iPixelFormat ∈ minwindef.INT, nBytes ∈ minwindef.UINT) (r ∈ minwindef.INT) where nBytes == 0 ensure hdc' ↦ _ { host expr call DescribePixelFormat(hdc, iPixelFormat, nBytes, NULL) stdcall lib "gdi32" }
+    pub fn DrawEscape(hdc ∈ windef.HDC, iEscape ∈ minwindef.INT, lpIn ∈ Array(0..255)) (r ∈ minwindef.INT) where len(lpIn) <= 2^31-1 ensure lpIn' == lpIn && hdc' ↦ _ { host expr call DrawEscape(hdc, iEscape, len(lpIn), lpIn) stdcall lib "gdi32" }
+    pub fn DrawEscape_null(hdc ∈ windef.HDC, iEscape ∈ minwindef.INT, cjIn ∈ minwindef.INT) (r ∈ minwindef.INT) where cjIn == 0 ensure hdc' ↦ _ { host expr call DrawEscape(hdc, iEscape, cjIn, NULL) stdcall lib "gdi32" }
     pub fn EqualRgn(hrgn1 ∈ minwindef.HRGN, hrgn2 ∈ minwindef.HRGN) (r ∈ minwindef.BOOL) { host expr call EqualRgn stdcall lib "gdi32" }
-    pub fn Escape(hdc ∈ windef.HDC, iEscape ∈ minwindef.INT, pvIn ∈ Array(0..255), pvOut ∈ Option(ptr)) (r ∈ minwindef.INT) where len(pvIn) <= 2^31-1 ensure pvIn' == pvIn { host expr call Escape(hdc, iEscape, len(pvIn), pvIn, pvOut) stdcall lib "gdi32" }
-    pub fn ExtEscape(hdc ∈ windef.HDC, iEscape ∈ minwindef.INT, lpInData ∈ Array(0..255), lpOutData ∈ Array(0..255) inout) (r ∈ minwindef.INT) where len(lpInData) <= 2^31-1 && len(lpOutData) <= 2^31-1 ensure lpInData' == lpInData { host expr call ExtEscape(hdc, iEscape, len(lpInData), lpInData, len(lpOutData), lpOutData) stdcall lib "gdi32" }
-    pub fn ExcludeClipRect(hdc ∈ windef.HDC, left ∈ minwindef.INT, top ∈ minwindef.INT, right ∈ minwindef.INT, bottom ∈ minwindef.INT) (r ∈ minwindef.INT) { host expr call ExcludeClipRect stdcall lib "gdi32" }
+    pub fn Escape(hdc ∈ windef.HDC, iEscape ∈ minwindef.INT, pvIn ∈ Array(0..255), pvOut ∈ Option(ptr)) (r ∈ minwindef.INT) where len(pvIn) <= 2^31-1 ensure pvIn' == pvIn && hdc' ↦ _ { host expr call Escape(hdc, iEscape, len(pvIn), pvIn, pvOut) stdcall lib "gdi32" }
+    pub fn Escape_null(hdc ∈ windef.HDC, iEscape ∈ minwindef.INT, cjIn ∈ minwindef.INT, pvOut ∈ Option(ptr)) (r ∈ minwindef.INT) where cjIn == 0 ensure hdc' ↦ _ { host expr call Escape(hdc, iEscape, cjIn, NULL, pvOut) stdcall lib "gdi32" }
+    pub fn ExtEscape(hdc ∈ windef.HDC, iEscape ∈ minwindef.INT, lpInData ∈ Array(0..255), lpOutData ∈ Array(0..255) inout) (r ∈ minwindef.INT) where len(lpInData) <= 2^31-1 && len(lpOutData) <= 2^31-1 ensure lpInData' == lpInData && hdc' ↦ _ { host expr call ExtEscape(hdc, iEscape, len(lpInData), lpInData, len(lpOutData), lpOutData) stdcall lib "gdi32" }
+    pub fn ExtEscape_null_lpInData(hdc ∈ windef.HDC, iEscape ∈ minwindef.INT, cjInput ∈ minwindef.INT, lpOutData ∈ Array(0..255) inout) (r ∈ minwindef.INT) where cjInput == 0 && len(lpOutData) <= 2^31-1 ensure hdc' ↦ _ { host expr call ExtEscape(hdc, iEscape, cjInput, NULL, len(lpOutData), lpOutData) stdcall lib "gdi32" }
+    pub fn ExtEscape_null_lpOutData(hdc ∈ windef.HDC, iEscape ∈ minwindef.INT, lpInData ∈ Array(0..255), cjOutput ∈ minwindef.INT) (r ∈ minwindef.INT) where len(lpInData) <= 2^31-1 && cjOutput == 0 ensure lpInData' == lpInData && hdc' ↦ _ { host expr call ExtEscape(hdc, iEscape, len(lpInData), lpInData, cjOutput, NULL) stdcall lib "gdi32" }
+    pub fn ExtEscape_null_tables(hdc ∈ windef.HDC, iEscape ∈ minwindef.INT, cjInput ∈ minwindef.INT, cjOutput ∈ minwindef.INT) (r ∈ minwindef.INT) where cjInput == 0 && cjOutput == 0 ensure hdc' ↦ _ { host expr call ExtEscape(hdc, iEscape, cjInput, NULL, cjOutput, NULL) stdcall lib "gdi32" }
+    pub fn ExcludeClipRect(hdc ∈ windef.HDC, left ∈ minwindef.INT, top ∈ minwindef.INT, right ∈ minwindef.INT, bottom ∈ minwindef.INT) (r ∈ minwindef.INT) ensure hdc' ↦ _ { host expr call ExcludeClipRect stdcall lib "gdi32" }
     pub fn ExtCreateRegion(lpx ∈ Option(ptr), lpData ∈ Array(0..255)) (r ∈ Option(minwindef.HRGN)) where len(lpData) <= 2^32-1 ensure lpData' == lpData { host expr call ExtCreateRegion(lpx, len(lpData), lpData) stdcall lib "gdi32" niche NULL }
-    pub fn ExtFloodFill(hdc ∈ windef.HDC, x ∈ minwindef.INT, y ∈ minwindef.INT, color ∈ windef.COLORREF, type ∈ minwindef.UINT) (r ∈ minwindef.BOOL) { host expr call ExtFloodFill stdcall lib "gdi32" }
-    pub fn FloodFill(hdc ∈ windef.HDC, x ∈ minwindef.INT, y ∈ minwindef.INT, color ∈ windef.COLORREF) (r ∈ minwindef.BOOL) { host expr call FloodFill stdcall lib "gdi32" }
-    pub fn FrameRgn(hdc ∈ windef.HDC, hrgn ∈ minwindef.HRGN, hbr ∈ windef.HBRUSH, w ∈ minwindef.INT, h ∈ minwindef.INT) (r ∈ minwindef.BOOL) { host expr call FrameRgn stdcall lib "gdi32" }
-    pub fn GetROP2(hdc ∈ windef.HDC) (r ∈ minwindef.INT) { host expr call GetROP2 stdcall lib "gdi32" }
-    pub fn GetAspectRatioFilterEx(hdc ∈ windef.HDC) (lpsize ∈ windef.SIZE, r ∈ minwindef.BOOL) { host expr call GetAspectRatioFilterEx(hdc, &lpsize) stdcall lib "gdi32" }
-    pub fn GetBkColor(hdc ∈ windef.HDC) (r ∈ windef.COLORREF) { host expr call GetBkColor stdcall lib "gdi32" }
-    pub fn GetDCBrushColor(hdc ∈ windef.HDC) (r ∈ windef.COLORREF) { host expr call GetDCBrushColor stdcall lib "gdi32" }
-    pub fn GetDCPenColor(hdc ∈ windef.HDC) (r ∈ windef.COLORREF) { host expr call GetDCPenColor stdcall lib "gdi32" }
-    pub fn GetBkMode(hdc ∈ windef.HDC) (r ∈ minwindef.INT) { host expr call GetBkMode stdcall lib "gdi32" }
+    pub fn ExtFloodFill(hdc ∈ windef.HDC, x ∈ minwindef.INT, y ∈ minwindef.INT, color ∈ windef.COLORREF, type ∈ minwindef.UINT) (r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call ExtFloodFill stdcall lib "gdi32" }
+    pub fn FloodFill(hdc ∈ windef.HDC, x ∈ minwindef.INT, y ∈ minwindef.INT, color ∈ windef.COLORREF) (r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call FloodFill stdcall lib "gdi32" }
+    pub fn FrameRgn(hdc ∈ windef.HDC, hrgn ∈ minwindef.HRGN, hbr ∈ windef.HBRUSH, w ∈ minwindef.INT, h ∈ minwindef.INT) (r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call FrameRgn stdcall lib "gdi32" }
+    pub fn GetROP2(hdc ∈ windef.HDC) (r ∈ minwindef.INT) ensure hdc' ↦ _ { host expr call GetROP2 stdcall lib "gdi32" }
+    pub fn GetAspectRatioFilterEx(hdc ∈ windef.HDC) (lpsize ∈ windef.SIZE, r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call GetAspectRatioFilterEx(hdc, &lpsize) stdcall lib "gdi32" }
+    pub fn GetBkColor(hdc ∈ windef.HDC) (r ∈ windef.COLORREF) ensure hdc' ↦ _ { host expr call GetBkColor stdcall lib "gdi32" }
+    pub fn GetDCBrushColor(hdc ∈ windef.HDC) (r ∈ windef.COLORREF) ensure hdc' ↦ _ { host expr call GetDCBrushColor stdcall lib "gdi32" }
+    pub fn GetDCPenColor(hdc ∈ windef.HDC) (r ∈ windef.COLORREF) ensure hdc' ↦ _ { host expr call GetDCPenColor stdcall lib "gdi32" }
+    pub fn GetBkMode(hdc ∈ windef.HDC) (r ∈ minwindef.INT) ensure hdc' ↦ _ { host expr call GetBkMode stdcall lib "gdi32" }
     pub fn GetBitmapBits(hbit ∈ windef.HBITMAP, lpvBits ∈ Array(0..255) inout) (r ∈ winnt.LONG) where len(lpvBits) <= 2^31-1 { host expr call GetBitmapBits(hbit, len(lpvBits), lpvBits) stdcall lib "gdi32" }
     pub fn GetBitmapDimensionEx(hbit ∈ windef.HBITMAP) (lpsize ∈ windef.SIZE, r ∈ minwindef.BOOL) { host expr call GetBitmapDimensionEx(hbit, &lpsize) stdcall lib "gdi32" }
-    pub fn GetBoundsRect(hdc ∈ windef.HDC, flags ∈ minwindef.UINT) (lprect ∈ windef.RECT, r ∈ minwindef.UINT) { host expr call GetBoundsRect(hdc, &lprect, flags) stdcall lib "gdi32" }
-    pub fn GetBrushOrgEx(hdc ∈ windef.HDC) (lppt ∈ windef.POINT, r ∈ minwindef.BOOL) { host expr call GetBrushOrgEx(hdc, &lppt) stdcall lib "gdi32" }
-    pub fn GetClipRgn(hdc ∈ windef.HDC, hrgn ∈ minwindef.HRGN) (r ∈ minwindef.INT) { host expr call GetClipRgn stdcall lib "gdi32" }
-    pub fn GetMetaRgn(hdc ∈ windef.HDC, hrgn ∈ minwindef.HRGN) (r ∈ minwindef.INT) { host expr call GetMetaRgn stdcall lib "gdi32" }
-    pub fn GetCurrentObject(hdc ∈ windef.HDC, type ∈ minwindef.UINT) (r ∈ Option(windef.HGDIOBJ)) { host expr call GetCurrentObject stdcall lib "gdi32" niche NULL }
-    pub fn GetCurrentPositionEx(hdc ∈ windef.HDC) (lppt ∈ windef.POINT, r ∈ minwindef.BOOL) { host expr call GetCurrentPositionEx(hdc, &lppt) stdcall lib "gdi32" }
-    pub fn GetFontData(hdc ∈ windef.HDC, dwTable ∈ minwindef.DWORD, dwOffset ∈ minwindef.DWORD, pvBuffer ∈ Array(0..255) inout) (r ∈ minwindef.DWORD) where len(pvBuffer) <= 2^32-1 { host expr call GetFontData(hdc, dwTable, dwOffset, pvBuffer, len(pvBuffer)) stdcall lib "gdi32" }
-    pub fn GetGlyphOutlineA(hdc ∈ windef.HDC, uChar ∈ minwindef.UINT, fuFormat ∈ minwindef.UINT, pvBuffer ∈ Array(0..255) inout, lpmat2 ∈ MAT2) (lpgm ∈ GLYPHMETRICS, r ∈ minwindef.DWORD) where len(pvBuffer) <= 2^32-1 { host expr call GetGlyphOutlineA(hdc, uChar, fuFormat, &lpgm, len(pvBuffer), pvBuffer, &lpmat2) stdcall lib "gdi32" }
-    pub fn GetGraphicsMode(hdc ∈ windef.HDC) (r ∈ minwindef.INT) { host expr call GetGraphicsMode stdcall lib "gdi32" }
-    pub fn GetMapMode(hdc ∈ windef.HDC) (r ∈ minwindef.INT) { host expr call GetMapMode stdcall lib "gdi32" }
+    pub fn GetBoundsRect(hdc ∈ windef.HDC, flags ∈ minwindef.UINT) (lprect ∈ windef.RECT, r ∈ minwindef.UINT) ensure hdc' ↦ _ { host expr call GetBoundsRect(hdc, &lprect, flags) stdcall lib "gdi32" }
+    pub fn GetBrushOrgEx(hdc ∈ windef.HDC) (lppt ∈ windef.POINT, r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call GetBrushOrgEx(hdc, &lppt) stdcall lib "gdi32" }
+    pub fn GetCharWidthA(hdc ∈ windef.HDC, iFirst ∈ minwindef.UINT, iLast ∈ minwindef.UINT, lpBuffer ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where iLast + 1 - iFirst >= 0 && 4 * (iLast + 1 - iFirst) <= len(lpBuffer) { host expr call GetCharWidthA stdcall lib "gdi32" }
+    pub fn GetCharWidth32A(hdc ∈ windef.HDC, iFirst ∈ minwindef.UINT, iLast ∈ minwindef.UINT, lpBuffer ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where iLast + 1 - iFirst >= 0 && 4 * (iLast + 1 - iFirst) <= len(lpBuffer) { host expr call GetCharWidth32A stdcall lib "gdi32" }
+    pub fn GetCharABCWidthsA(hdc ∈ windef.HDC, wFirst ∈ minwindef.UINT, wLast ∈ minwindef.UINT, lpABC ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where wLast - wFirst + 1 >= 0 && 12 * (wLast - wFirst + 1) <= len(lpABC) { host expr call GetCharABCWidthsA stdcall lib "gdi32" }
+    pub fn GetCharABCWidthsFloatA(hdc ∈ windef.HDC, iFirst ∈ minwindef.UINT, iLast ∈ minwindef.UINT, lpABC ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where iLast + 1 - iFirst >= 0 && 12 * (iLast + 1 - iFirst) <= len(lpABC) { host expr call GetCharABCWidthsFloatA stdcall lib "gdi32" }
+    pub fn GetClipRgn(hdc ∈ windef.HDC, hrgn ∈ minwindef.HRGN) (r ∈ minwindef.INT) ensure hdc' ↦ _ { host expr call GetClipRgn stdcall lib "gdi32" }
+    pub fn GetMetaRgn(hdc ∈ windef.HDC, hrgn ∈ minwindef.HRGN) (r ∈ minwindef.INT) ensure hdc' ↦ _ { host expr call GetMetaRgn stdcall lib "gdi32" }
+    pub fn GetCurrentObject(hdc ∈ windef.HDC, type ∈ minwindef.UINT) (r ∈ Option(windef.HGDIOBJ)) ensure hdc' ↦ _ { host expr call GetCurrentObject stdcall lib "gdi32" niche NULL }
+    pub fn GetCurrentPositionEx(hdc ∈ windef.HDC) (lppt ∈ windef.POINT, r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call GetCurrentPositionEx(hdc, &lppt) stdcall lib "gdi32" }
+    pub fn GetFontData(hdc ∈ windef.HDC, dwTable ∈ minwindef.DWORD, dwOffset ∈ minwindef.DWORD, pvBuffer ∈ Array(0..255) inout) (r ∈ minwindef.DWORD) where len(pvBuffer) <= 2^32-1 ensure hdc' ↦ _ { host expr call GetFontData(hdc, dwTable, dwOffset, pvBuffer, len(pvBuffer)) stdcall lib "gdi32" }
+    pub fn GetFontData_null(hdc ∈ windef.HDC, dwTable ∈ minwindef.DWORD, dwOffset ∈ minwindef.DWORD, cjBuffer ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) where cjBuffer == 0 ensure hdc' ↦ _ { host expr call GetFontData(hdc, dwTable, dwOffset, NULL, cjBuffer) stdcall lib "gdi32" }
+    pub fn GetGlyphOutlineA(hdc ∈ windef.HDC, uChar ∈ minwindef.UINT, fuFormat ∈ minwindef.UINT, pvBuffer ∈ Array(0..255) inout, lpmat2 ∈ MAT2) (lpgm ∈ GLYPHMETRICS, r ∈ minwindef.DWORD) where len(pvBuffer) <= 2^32-1 ensure hdc' ↦ _ { host expr call GetGlyphOutlineA(hdc, uChar, fuFormat, &lpgm, len(pvBuffer), pvBuffer, &lpmat2) stdcall lib "gdi32" }
+    pub fn GetGlyphOutlineA_null(hdc ∈ windef.HDC, uChar ∈ minwindef.UINT, fuFormat ∈ minwindef.UINT, cjBuffer ∈ minwindef.DWORD, lpmat2 ∈ MAT2) (lpgm ∈ GLYPHMETRICS, r ∈ minwindef.DWORD) where cjBuffer == 0 ensure hdc' ↦ _ { host expr call GetGlyphOutlineA(hdc, uChar, fuFormat, &lpgm, cjBuffer, NULL, &lpmat2) stdcall lib "gdi32" }
+    pub fn GetGraphicsMode(hdc ∈ windef.HDC) (r ∈ minwindef.INT) ensure hdc' ↦ _ { host expr call GetGraphicsMode stdcall lib "gdi32" }
+    pub fn GetMapMode(hdc ∈ windef.HDC) (r ∈ minwindef.INT) ensure hdc' ↦ _ { host expr call GetMapMode stdcall lib "gdi32" }
     pub fn GetMetaFileBitsEx(hMF ∈ minwindef.HMETAFILE, lpData ∈ Array(0..255) inout) (r ∈ minwindef.UINT) where len(lpData) <= 2^32-1 { host expr call GetMetaFileBitsEx(hMF, len(lpData), lpData) stdcall lib "gdi32" }
+    pub fn GetMetaFileBitsEx_null(hMF ∈ minwindef.HMETAFILE, cbBuffer ∈ minwindef.UINT) (r ∈ minwindef.UINT) where cbBuffer == 0 { host expr call GetMetaFileBitsEx(hMF, cbBuffer, NULL) stdcall lib "gdi32" }
     pub fn GetMetaFileA(lpName ∈ String) (r ∈ Option(minwindef.HMETAFILE)) where nulfree(lpName) { host expr call GetMetaFileA stdcall lib "gdi32" niche NULL }
-    pub fn GetNearestColor(hdc ∈ windef.HDC, color ∈ windef.COLORREF) (r ∈ windef.COLORREF) { host expr call GetNearestColor stdcall lib "gdi32" }
+    pub fn GetNearestColor(hdc ∈ windef.HDC, color ∈ windef.COLORREF) (r ∈ windef.COLORREF) ensure hdc' ↦ _ { host expr call GetNearestColor stdcall lib "gdi32" }
     pub fn GetNearestPaletteIndex(h ∈ windef.HPALETTE, color ∈ windef.COLORREF) (r ∈ minwindef.UINT) { host expr call GetNearestPaletteIndex stdcall lib "gdi32" }
     pub fn GetObjectType(h ∈ windef.HGDIOBJ) (r ∈ minwindef.DWORD) { host expr call GetObjectType stdcall lib "gdi32" }
-    pub fn GetOutlineTextMetricsA(hdc ∈ windef.HDC, potm ∈ Array(0..255) inout) (r ∈ minwindef.UINT) where len(potm) <= 2^32-1 { host expr call GetOutlineTextMetricsA(hdc, len(potm), potm) stdcall lib "gdi32" }
-    pub fn GetPixelFormat(hdc ∈ windef.HDC) (r ∈ minwindef.INT) { host expr call GetPixelFormat stdcall lib "gdi32" }
-    pub fn GetPolyFillMode(hdc ∈ windef.HDC) (r ∈ minwindef.INT) { host expr call GetPolyFillMode stdcall lib "gdi32" }
+    pub fn GetOutlineTextMetricsA(hdc ∈ windef.HDC, potm ∈ Array(0..255) inout) (r ∈ minwindef.UINT) where len(potm) <= 2^32-1 ensure hdc' ↦ _ { host expr call GetOutlineTextMetricsA(hdc, len(potm), potm) stdcall lib "gdi32" }
+    pub fn GetOutlineTextMetricsA_null(hdc ∈ windef.HDC, cjCopy ∈ minwindef.UINT) (r ∈ minwindef.UINT) where cjCopy == 0 ensure hdc' ↦ _ { host expr call GetOutlineTextMetricsA(hdc, cjCopy, NULL) stdcall lib "gdi32" }
+    pub fn GetPaletteEntries(hpal ∈ windef.HPALETTE, iStart ∈ minwindef.UINT, cEntries ∈ minwindef.UINT, pPalEntries ∈ Array(0..255) inout) (r ∈ minwindef.UINT) where 4 * cEntries <= len(pPalEntries) { host expr call GetPaletteEntries stdcall lib "gdi32" }
+    pub fn GetPaletteEntries_null(hpal ∈ windef.HPALETTE, iStart ∈ minwindef.UINT, cEntries ∈ minwindef.UINT) (r ∈ minwindef.UINT) where cEntries == 0 { host expr call GetPaletteEntries(hpal, iStart, cEntries, NULL) stdcall lib "gdi32" }
+    pub fn GetPixelFormat(hdc ∈ windef.HDC) (r ∈ minwindef.INT) ensure hdc' ↦ _ { host expr call GetPixelFormat stdcall lib "gdi32" }
+    pub fn GetPolyFillMode(hdc ∈ windef.HDC) (r ∈ minwindef.INT) ensure hdc' ↦ _ { host expr call GetPolyFillMode stdcall lib "gdi32" }
     pub fn GetRasterizerCaps(lpraststat ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where len(lpraststat) <= 2^32-1 { host expr call GetRasterizerCaps(lpraststat, len(lpraststat)) stdcall lib "gdi32" }
-    pub fn GetRandomRgn(hdc ∈ windef.HDC, hrgn ∈ minwindef.HRGN, i ∈ minwindef.INT) (r ∈ minwindef.INT) { host expr call GetRandomRgn stdcall lib "gdi32" }
+    pub fn GetRandomRgn(hdc ∈ windef.HDC, hrgn ∈ minwindef.HRGN, i ∈ minwindef.INT) (r ∈ minwindef.INT) ensure hdc' ↦ _ { host expr call GetRandomRgn stdcall lib "gdi32" }
     pub fn GetRgnBox(hrgn ∈ minwindef.HRGN) (lprc ∈ windef.RECT, r ∈ minwindef.INT) { host expr call GetRgnBox(hrgn, &lprc) stdcall lib "gdi32" }
     pub fn GetStockObject(i ∈ minwindef.INT) (r ∈ Option(windef.HGDIOBJ)) { host expr call GetStockObject stdcall lib "gdi32" niche NULL }
-    pub fn GetStretchBltMode(hdc ∈ windef.HDC) (r ∈ minwindef.INT) { host expr call GetStretchBltMode stdcall lib "gdi32" }
-    pub fn GetSystemPaletteUse(hdc ∈ windef.HDC) (r ∈ minwindef.UINT) { host expr call GetSystemPaletteUse stdcall lib "gdi32" }
-    pub fn GetTextCharacterExtra(hdc ∈ windef.HDC) (r ∈ minwindef.INT) { host expr call GetTextCharacterExtra stdcall lib "gdi32" }
-    pub fn GetTextAlign(hdc ∈ windef.HDC) (r ∈ minwindef.UINT) { host expr call GetTextAlign stdcall lib "gdi32" }
-    pub fn GetTextColor(hdc ∈ windef.HDC) (r ∈ windef.COLORREF) { host expr call GetTextColor stdcall lib "gdi32" }
-    pub fn GetTextExtentPointA(hdc ∈ windef.HDC, lpString ∈ Array(0..255)) (lpsz ∈ windef.SIZE, r ∈ minwindef.BOOL) where len(lpString) <= 2^31-1 ensure lpString' == lpString && lpString' ↦ _ { host expr call GetTextExtentPointA(hdc, lpString, len(lpString), &lpsz) stdcall lib "gdi32" }
-    pub fn GetTextExtentExPointA(hdc ∈ windef.HDC, lpszString ∈ Array(0..255), cchString ∈ minwindef.INT, nMaxExtent ∈ minwindef.INT, lpnDx ∈ Option(ptr)) (lpnFit ∈ minwindef.INT, lpSize ∈ windef.SIZE, r ∈ minwindef.BOOL) where cchString >= 0 && cchString <= len(lpszString) ensure lpszString' == lpszString && lpszString' ↦ _ { host expr call GetTextExtentExPointA(hdc, lpszString, cchString, nMaxExtent, &lpnFit, lpnDx, &lpSize) stdcall lib "gdi32" }
-    pub fn GetTextCharset(hdc ∈ windef.HDC) (r ∈ minwindef.INT) { host expr call GetTextCharset stdcall lib "gdi32" }
-    pub fn GetTextCharsetInfo(hdc ∈ windef.HDC, lpSig ∈ Option(ptr), dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.INT) { host expr call GetTextCharsetInfo stdcall lib "gdi32" }
-    pub fn GetFontLanguageInfo(hdc ∈ windef.HDC) (r ∈ minwindef.DWORD) { host expr call GetFontLanguageInfo stdcall lib "gdi32" }
-    pub fn GetFontUnicodeRanges(hdc ∈ windef.HDC, lpgs ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call GetFontUnicodeRanges stdcall lib "gdi32" }
+    pub fn GetStretchBltMode(hdc ∈ windef.HDC) (r ∈ minwindef.INT) ensure hdc' ↦ _ { host expr call GetStretchBltMode stdcall lib "gdi32" }
+    pub fn GetSystemPaletteEntries(hdc ∈ windef.HDC, iStart ∈ minwindef.UINT, cEntries ∈ minwindef.UINT, pPalEntries ∈ Array(0..255) inout) (r ∈ minwindef.UINT) where 4 * cEntries <= len(pPalEntries) { host expr call GetSystemPaletteEntries stdcall lib "gdi32" }
+    pub fn GetSystemPaletteEntries_null(hdc ∈ windef.HDC, iStart ∈ minwindef.UINT, cEntries ∈ minwindef.UINT) (r ∈ minwindef.UINT) where cEntries == 0 { host expr call GetSystemPaletteEntries(hdc, iStart, cEntries, NULL) stdcall lib "gdi32" }
+    pub fn GetSystemPaletteUse(hdc ∈ windef.HDC) (r ∈ minwindef.UINT) ensure hdc' ↦ _ { host expr call GetSystemPaletteUse stdcall lib "gdi32" }
+    pub fn GetTextCharacterExtra(hdc ∈ windef.HDC) (r ∈ minwindef.INT) ensure hdc' ↦ _ { host expr call GetTextCharacterExtra stdcall lib "gdi32" }
+    pub fn GetTextAlign(hdc ∈ windef.HDC) (r ∈ minwindef.UINT) ensure hdc' ↦ _ { host expr call GetTextAlign stdcall lib "gdi32" }
+    pub fn GetTextColor(hdc ∈ windef.HDC) (r ∈ windef.COLORREF) ensure hdc' ↦ _ { host expr call GetTextColor stdcall lib "gdi32" }
+    pub fn GetTextExtentPointA(hdc ∈ windef.HDC, lpString ∈ Array(0..255)) (lpsz ∈ windef.SIZE, r ∈ minwindef.BOOL) where len(lpString) <= 2^31-1 ensure lpString' == lpString && lpString' ↦ _ && hdc' ↦ _ { host expr call GetTextExtentPointA(hdc, lpString, len(lpString), &lpsz) stdcall lib "gdi32" }
+    pub fn GetTextExtentExPointA(hdc ∈ windef.HDC, lpszString ∈ Array(0..255), cchString ∈ minwindef.INT, nMaxExtent ∈ minwindef.INT, lpnDx ∈ Option(ptr)) (lpnFit ∈ minwindef.INT, lpSize ∈ windef.SIZE, r ∈ minwindef.BOOL) where cchString >= 0 && cchString <= len(lpszString) ensure lpszString' == lpszString && lpszString' ↦ _ && hdc' ↦ _ { host expr call GetTextExtentExPointA(hdc, lpszString, cchString, nMaxExtent, &lpnFit, lpnDx, &lpSize) stdcall lib "gdi32" }
+    pub fn GetTextExtentExPointA_lpnDx(hdc ∈ windef.HDC, lpszString ∈ Array(0..255), cchString ∈ minwindef.INT, nMaxExtent ∈ minwindef.INT, lpnDx ∈ Array(0..255) inout) (lpnFit ∈ minwindef.INT, lpSize ∈ windef.SIZE, r ∈ minwindef.BOOL) where cchString >= 0 && cchString <= len(lpszString) && cchString >= 0 && 4 * cchString <= len(lpnDx) ensure lpszString' == lpszString && lpszString' ↦ _ && hdc' ↦ _ { host expr call GetTextExtentExPointA(hdc, lpszString, cchString, nMaxExtent, &lpnFit, lpnDx, &lpSize) stdcall lib "gdi32" }
+    pub fn GetTextCharset(hdc ∈ windef.HDC) (r ∈ minwindef.INT) ensure hdc' ↦ _ { host expr call GetTextCharset stdcall lib "gdi32" }
+    pub fn GetTextCharsetInfo(hdc ∈ windef.HDC, lpSig ∈ Option(ptr), dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.INT) ensure hdc' ↦ _ { host expr call GetTextCharsetInfo stdcall lib "gdi32" }
+    pub fn GetFontLanguageInfo(hdc ∈ windef.HDC) (r ∈ minwindef.DWORD) ensure hdc' ↦ _ { host expr call GetFontLanguageInfo stdcall lib "gdi32" }
+    pub fn GetFontUnicodeRanges(hdc ∈ windef.HDC, lpgs ∈ Option(ptr)) (r ∈ minwindef.DWORD) ensure hdc' ↦ _ { host expr call GetFontUnicodeRanges stdcall lib "gdi32" }
+    pub fn GetGlyphIndicesA(hdc ∈ windef.HDC, lpstr ∈ Array(0..255), c ∈ minwindef.INT, pgi ∈ Array(0..255) inout, fl ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) where c >= 0 && c <= len(lpstr) && c >= 0 && 2 * c <= len(pgi) ensure lpstr' == lpstr { host expr call GetGlyphIndicesA stdcall lib "gdi32" }
+    pub fn GetTextExtentPointI(hdc ∈ windef.HDC, pgiIn ∈ Array(0..255), cgi ∈ minwindef.INT) (psize ∈ windef.SIZE, r ∈ minwindef.BOOL) where cgi >= 0 && 2 * cgi <= len(pgiIn) ensure pgiIn' == pgiIn { host expr call GetTextExtentPointI(hdc, pgiIn, cgi, &psize) stdcall lib "gdi32" }
+    pub fn GetTextExtentExPointI(hdc ∈ windef.HDC, lpwszString ∈ Array(0..255), cwchString ∈ minwindef.INT, nMaxExtent ∈ minwindef.INT, lpnDx ∈ Array(0..255) inout) (lpnFit ∈ minwindef.INT, lpSize ∈ windef.SIZE, r ∈ minwindef.BOOL) where cwchString >= 0 && 2 * cwchString <= len(lpwszString) && cwchString >= 0 && 4 * cwchString <= len(lpnDx) ensure lpwszString' == lpwszString { host expr call GetTextExtentExPointI(hdc, lpwszString, cwchString, nMaxExtent, &lpnFit, lpnDx, &lpSize) stdcall lib "gdi32" }
+    pub fn GetTextExtentExPointI_null(hdc ∈ windef.HDC, lpwszString ∈ Array(0..255), cwchString ∈ minwindef.INT, nMaxExtent ∈ minwindef.INT) (lpnFit ∈ minwindef.INT, lpSize ∈ windef.SIZE, r ∈ minwindef.BOOL) where cwchString >= 0 && 2 * cwchString <= len(lpwszString) ensure lpwszString' == lpwszString { host expr call GetTextExtentExPointI(hdc, lpwszString, cwchString, nMaxExtent, &lpnFit, NULL, &lpSize) stdcall lib "gdi32" }
+    pub fn GetCharWidthI(hdc ∈ windef.HDC, giFirst ∈ minwindef.UINT, cgi ∈ minwindef.UINT, pgi ∈ Array(0..255), piWidths ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where 2 * cgi <= len(pgi) && 4 * cgi <= len(piWidths) ensure pgi' == pgi { host expr call GetCharWidthI stdcall lib "gdi32" }
+    pub fn GetCharWidthI_null(hdc ∈ windef.HDC, giFirst ∈ minwindef.UINT, cgi ∈ minwindef.UINT, piWidths ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where 4 * cgi <= len(piWidths) { host expr call GetCharWidthI(hdc, giFirst, cgi, NULL, piWidths) stdcall lib "gdi32" }
+    pub fn GetCharABCWidthsI(hdc ∈ windef.HDC, giFirst ∈ minwindef.UINT, cgi ∈ minwindef.UINT, pgi ∈ Array(0..255), pabc ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where 2 * cgi <= len(pgi) && 12 * cgi <= len(pabc) ensure pgi' == pgi { host expr call GetCharABCWidthsI stdcall lib "gdi32" }
+    pub fn GetCharABCWidthsI_null(hdc ∈ windef.HDC, giFirst ∈ minwindef.UINT, cgi ∈ minwindef.UINT, pabc ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where 12 * cgi <= len(pabc) { host expr call GetCharABCWidthsI(hdc, giFirst, cgi, NULL, pabc) stdcall lib "gdi32" }
     pub fn AddFontResourceExA(name ∈ String, fl ∈ minwindef.DWORD) (r ∈ minwindef.INT) where nulfree(name) { host expr call AddFontResourceExA(name, fl, NULL) stdcall lib "gdi32" }
     pub fn RemoveFontResourceExA(name ∈ String, fl ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(name) { host expr call RemoveFontResourceExA(name, fl, NULL) stdcall lib "gdi32" }
     pub fn AddFontMemResourceEx(pFileView ∈ Array(0..255), pNumFonts ∈ minwindef.DWORD inout) (r ∈ Option(winnt.HANDLE)) where len(pFileView) <= 2^32-1 ensure pFileView' == pFileView && pFileView' ↦ _ { host expr call AddFontMemResourceEx(pFileView, len(pFileView), NULL, &pNumFonts) stdcall lib "gdi32" niche NULL }
     pub fn RemoveFontMemResourceEx(h ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call RemoveFontMemResourceEx stdcall lib "gdi32" }
-    pub fn GetViewportExtEx(hdc ∈ windef.HDC) (lpsize ∈ windef.SIZE, r ∈ minwindef.BOOL) { host expr call GetViewportExtEx(hdc, &lpsize) stdcall lib "gdi32" }
-    pub fn GetViewportOrgEx(hdc ∈ windef.HDC) (lppoint ∈ windef.POINT, r ∈ minwindef.BOOL) { host expr call GetViewportOrgEx(hdc, &lppoint) stdcall lib "gdi32" }
-    pub fn GetWindowExtEx(hdc ∈ windef.HDC) (lpsize ∈ windef.SIZE, r ∈ minwindef.BOOL) { host expr call GetWindowExtEx(hdc, &lpsize) stdcall lib "gdi32" }
-    pub fn GetWindowOrgEx(hdc ∈ windef.HDC) (lppoint ∈ windef.POINT, r ∈ minwindef.BOOL) { host expr call GetWindowOrgEx(hdc, &lppoint) stdcall lib "gdi32" }
-    pub fn InvertRgn(hdc ∈ windef.HDC, hrgn ∈ minwindef.HRGN) (r ∈ minwindef.BOOL) { host expr call InvertRgn stdcall lib "gdi32" }
-    pub fn MaskBlt(hdcDest ∈ windef.HDC, xDest ∈ minwindef.INT, yDest ∈ minwindef.INT, width ∈ minwindef.INT, height ∈ minwindef.INT, hdcSrc ∈ windef.HDC, xSrc ∈ minwindef.INT, ySrc ∈ minwindef.INT, hbmMask ∈ windef.HBITMAP, xMask ∈ minwindef.INT, yMask ∈ minwindef.INT, rop ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call MaskBlt stdcall lib "gdi32" }
-    pub fn OffsetClipRgn(hdc ∈ windef.HDC, x ∈ minwindef.INT, y ∈ minwindef.INT) (r ∈ minwindef.INT) { host expr call OffsetClipRgn stdcall lib "gdi32" }
+    pub fn CreateFontIndirectExA(a1 ∈ ENUMLOGFONTEXDVA) (r ∈ Option(windef.HFONT)) { host expr call CreateFontIndirectExA(&a1) stdcall lib "gdi32" niche NULL }
+    pub fn GetViewportExtEx(hdc ∈ windef.HDC) (lpsize ∈ windef.SIZE, r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call GetViewportExtEx(hdc, &lpsize) stdcall lib "gdi32" }
+    pub fn GetViewportOrgEx(hdc ∈ windef.HDC) (lppoint ∈ windef.POINT, r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call GetViewportOrgEx(hdc, &lppoint) stdcall lib "gdi32" }
+    pub fn GetWindowExtEx(hdc ∈ windef.HDC) (lpsize ∈ windef.SIZE, r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call GetWindowExtEx(hdc, &lpsize) stdcall lib "gdi32" }
+    pub fn GetWindowOrgEx(hdc ∈ windef.HDC) (lppoint ∈ windef.POINT, r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call GetWindowOrgEx(hdc, &lppoint) stdcall lib "gdi32" }
+    pub fn InvertRgn(hdc ∈ windef.HDC, hrgn ∈ minwindef.HRGN) (r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call InvertRgn stdcall lib "gdi32" }
+    pub fn MaskBlt(hdcDest ∈ windef.HDC, xDest ∈ minwindef.INT, yDest ∈ minwindef.INT, width ∈ minwindef.INT, height ∈ minwindef.INT, hdcSrc ∈ windef.HDC, xSrc ∈ minwindef.INT, ySrc ∈ minwindef.INT, hbmMask ∈ windef.HBITMAP, xMask ∈ minwindef.INT, yMask ∈ minwindef.INT, rop ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) ensure hdcDest' ↦ _ && hdcSrc' ↦ _ { host expr call MaskBlt stdcall lib "gdi32" }
+    pub fn PlgBlt(hdcDest ∈ windef.HDC, lpPoint ∈ Array(0..255), hdcSrc ∈ windef.HDC, xSrc ∈ minwindef.INT, ySrc ∈ minwindef.INT, width ∈ minwindef.INT, height ∈ minwindef.INT, hbmMask ∈ Option(windef.HBITMAP), xMask ∈ minwindef.INT, yMask ∈ minwindef.INT) (r ∈ minwindef.BOOL) where len(lpPoint) >= 24 ensure lpPoint' == lpPoint { host expr call PlgBlt stdcall lib "gdi32" }
+    pub fn OffsetClipRgn(hdc ∈ windef.HDC, x ∈ minwindef.INT, y ∈ minwindef.INT) (r ∈ minwindef.INT) ensure hdc' ↦ _ { host expr call OffsetClipRgn stdcall lib "gdi32" }
     pub fn OffsetRgn(hrgn ∈ minwindef.HRGN, x ∈ minwindef.INT, y ∈ minwindef.INT) (r ∈ minwindef.INT) { host expr call OffsetRgn stdcall lib "gdi32" }
-    pub fn Pie(hdc ∈ windef.HDC, left ∈ minwindef.INT, top ∈ minwindef.INT, right ∈ minwindef.INT, bottom ∈ minwindef.INT, xr1 ∈ minwindef.INT, yr1 ∈ minwindef.INT, xr2 ∈ minwindef.INT, yr2 ∈ minwindef.INT) (r ∈ minwindef.BOOL) { host expr call Pie stdcall lib "gdi32" }
-    pub fn PlayMetaFile(hdc ∈ windef.HDC, hmf ∈ minwindef.HMETAFILE) (r ∈ minwindef.BOOL) { host expr call PlayMetaFile stdcall lib "gdi32" }
+    pub fn Pie(hdc ∈ windef.HDC, left ∈ minwindef.INT, top ∈ minwindef.INT, right ∈ minwindef.INT, bottom ∈ minwindef.INT, xr1 ∈ minwindef.INT, yr1 ∈ minwindef.INT, xr2 ∈ minwindef.INT, yr2 ∈ minwindef.INT) (r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call Pie stdcall lib "gdi32" }
+    pub fn PlayMetaFile(hdc ∈ windef.HDC, hmf ∈ minwindef.HMETAFILE) (r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call PlayMetaFile stdcall lib "gdi32" }
     pub fn PtInRegion(hrgn ∈ minwindef.HRGN, x ∈ minwindef.INT, y ∈ minwindef.INT) (r ∈ minwindef.BOOL) { host expr call PtInRegion stdcall lib "gdi32" }
-    pub fn PtVisible(hdc ∈ windef.HDC, x ∈ minwindef.INT, y ∈ minwindef.INT) (r ∈ minwindef.BOOL) { host expr call PtVisible stdcall lib "gdi32" }
+    pub fn PtVisible(hdc ∈ windef.HDC, x ∈ minwindef.INT, y ∈ minwindef.INT) (r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call PtVisible stdcall lib "gdi32" }
     pub fn RectInRegion(hrgn ∈ minwindef.HRGN, lprect ∈ windef.RECT) (r ∈ minwindef.BOOL) { host expr call RectInRegion(hrgn, &lprect) stdcall lib "gdi32" }
-    pub fn RectVisible(hdc ∈ windef.HDC, lprect ∈ windef.RECT) (r ∈ minwindef.BOOL) { host expr call RectVisible(hdc, &lprect) stdcall lib "gdi32" }
-    pub fn ResetDCA(hdc ∈ windef.HDC, lpdm ∈ DEVMODEA) (r ∈ Option(windef.HDC)) { host expr call ResetDCA(hdc, &lpdm) stdcall lib "gdi32" niche NULL }
-    pub fn RealizePalette(hdc ∈ windef.HDC) (r ∈ minwindef.UINT) { host expr call RealizePalette stdcall lib "gdi32" }
+    pub fn RectVisible(hdc ∈ windef.HDC, lprect ∈ windef.RECT) (r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call RectVisible(hdc, &lprect) stdcall lib "gdi32" }
+    pub fn ResetDCA(hdc ∈ windef.HDC, lpdm ∈ DEVMODEA) (r ∈ Option(windef.HDC)) ensure hdc' ↦ _ { host expr call ResetDCA(hdc, &lpdm) stdcall lib "gdi32" niche NULL }
+    pub fn RealizePalette(hdc ∈ windef.HDC) (r ∈ minwindef.UINT) ensure hdc' ↦ _ { host expr call RealizePalette stdcall lib "gdi32" }
     pub fn RemoveFontResourceA(lpFileName ∈ String) (r ∈ minwindef.BOOL) where nulfree(lpFileName) ensure lpFileName' ↦ _ { host expr call RemoveFontResourceA stdcall lib "gdi32" }
     pub fn ResizePalette(hpal ∈ windef.HPALETTE, n ∈ minwindef.UINT) (r ∈ minwindef.BOOL) { host expr call ResizePalette stdcall lib "gdi32" }
-    pub fn ExtSelectClipRgn(hdc ∈ windef.HDC, hrgn ∈ Option(minwindef.HRGN), mode ∈ minwindef.INT) (r ∈ minwindef.INT) { host expr call ExtSelectClipRgn stdcall lib "gdi32" }
-    pub fn SetMetaRgn(hdc ∈ windef.HDC) (r ∈ minwindef.INT) { host expr call SetMetaRgn stdcall lib "gdi32" }
-    pub fn SelectObject(hdc ∈ windef.HDC, h ∈ windef.HGDIOBJ) (r ∈ Option(windef.HGDIOBJ)) { host expr call SelectObject stdcall lib "gdi32" niche NULL }
-    pub fn SelectPalette(hdc ∈ windef.HDC, hPal ∈ windef.HPALETTE, bForceBkgd ∈ minwindef.BOOL) (r ∈ Option(windef.HPALETTE)) { host expr call SelectPalette stdcall lib "gdi32" niche NULL }
-    pub fn SetDCBrushColor(hdc ∈ windef.HDC, color ∈ windef.COLORREF) (r ∈ windef.COLORREF) { host expr call SetDCBrushColor stdcall lib "gdi32" }
-    pub fn SetDCPenColor(hdc ∈ windef.HDC, color ∈ windef.COLORREF) (r ∈ windef.COLORREF) { host expr call SetDCPenColor stdcall lib "gdi32" }
+    pub fn ExtSelectClipRgn(hdc ∈ windef.HDC, hrgn ∈ Option(minwindef.HRGN), mode ∈ minwindef.INT) (r ∈ minwindef.INT) ensure hdc' ↦ _ { host expr call ExtSelectClipRgn stdcall lib "gdi32" }
+    pub fn SetMetaRgn(hdc ∈ windef.HDC) (r ∈ minwindef.INT) ensure hdc' ↦ _ { host expr call SetMetaRgn stdcall lib "gdi32" }
+    pub fn SelectObject(hdc ∈ windef.HDC, h ∈ windef.HGDIOBJ) (r ∈ Option(windef.HGDIOBJ)) ensure hdc' ↦ _ { host expr call SelectObject stdcall lib "gdi32" niche NULL }
+    pub fn SelectPalette(hdc ∈ windef.HDC, hPal ∈ windef.HPALETTE, bForceBkgd ∈ minwindef.BOOL) (r ∈ Option(windef.HPALETTE)) ensure hdc' ↦ _ { host expr call SelectPalette stdcall lib "gdi32" niche NULL }
+    pub fn SetDCBrushColor(hdc ∈ windef.HDC, color ∈ windef.COLORREF) (r ∈ windef.COLORREF) ensure hdc' ↦ _ { host expr call SetDCBrushColor stdcall lib "gdi32" }
+    pub fn SetDCPenColor(hdc ∈ windef.HDC, color ∈ windef.COLORREF) (r ∈ windef.COLORREF) ensure hdc' ↦ _ { host expr call SetDCPenColor stdcall lib "gdi32" }
     pub fn SetBitmapBits(hbm ∈ windef.HBITMAP, pvBits ∈ Array(0..255)) (r ∈ winnt.LONG) where len(pvBits) <= 2^32-1 ensure pvBits' == pvBits && pvBits' ↦ _ { host expr call SetBitmapBits(hbm, len(pvBits), pvBits) stdcall lib "gdi32" }
-    pub fn SetBoundsRect(hdc ∈ windef.HDC, lprect ∈ Option(ptr), flags ∈ minwindef.UINT) (r ∈ minwindef.UINT) { host expr call SetBoundsRect stdcall lib "gdi32" }
-    pub fn SetBoundsRect_lprect(hdc ∈ windef.HDC, lprect ∈ windef.RECT, flags ∈ minwindef.UINT) (r ∈ minwindef.UINT) { host expr call SetBoundsRect(hdc, &lprect, flags) stdcall lib "gdi32" }
-    pub fn SetMapperFlags(hdc ∈ windef.HDC, flags ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call SetMapperFlags stdcall lib "gdi32" }
-    pub fn SetGraphicsMode(hdc ∈ windef.HDC, iMode ∈ minwindef.INT) (r ∈ minwindef.INT) { host expr call SetGraphicsMode stdcall lib "gdi32" }
-    pub fn SetMapMode(hdc ∈ windef.HDC, iMode ∈ minwindef.INT) (r ∈ minwindef.INT) { host expr call SetMapMode stdcall lib "gdi32" }
-    pub fn SetLayout(hdc ∈ windef.HDC, l ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call SetLayout stdcall lib "gdi32" }
-    pub fn GetLayout(hdc ∈ windef.HDC) (r ∈ minwindef.DWORD) { host expr call GetLayout stdcall lib "gdi32" }
+    pub fn SetBoundsRect(hdc ∈ windef.HDC, lprect ∈ Option(ptr), flags ∈ minwindef.UINT) (r ∈ minwindef.UINT) ensure hdc' ↦ _ { host expr call SetBoundsRect stdcall lib "gdi32" }
+    pub fn SetBoundsRect_lprect(hdc ∈ windef.HDC, lprect ∈ windef.RECT, flags ∈ minwindef.UINT) (r ∈ minwindef.UINT) ensure hdc' ↦ _ { host expr call SetBoundsRect(hdc, &lprect, flags) stdcall lib "gdi32" }
+    pub fn SetMapperFlags(hdc ∈ windef.HDC, flags ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) ensure hdc' ↦ _ { host expr call SetMapperFlags stdcall lib "gdi32" }
+    pub fn SetGraphicsMode(hdc ∈ windef.HDC, iMode ∈ minwindef.INT) (r ∈ minwindef.INT) ensure hdc' ↦ _ { host expr call SetGraphicsMode stdcall lib "gdi32" }
+    pub fn SetMapMode(hdc ∈ windef.HDC, iMode ∈ minwindef.INT) (r ∈ minwindef.INT) ensure hdc' ↦ _ { host expr call SetMapMode stdcall lib "gdi32" }
+    pub fn SetLayout(hdc ∈ windef.HDC, l ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) ensure hdc' ↦ _ { host expr call SetLayout stdcall lib "gdi32" }
+    pub fn GetLayout(hdc ∈ windef.HDC) (r ∈ minwindef.DWORD) ensure hdc' ↦ _ { host expr call GetLayout stdcall lib "gdi32" }
     pub fn SetMetaFileBitsEx(lpData ∈ Array(0..255)) (r ∈ Option(minwindef.HMETAFILE)) where len(lpData) <= 2^32-1 ensure lpData' == lpData { host expr call SetMetaFileBitsEx(len(lpData), lpData) stdcall lib "gdi32" niche NULL }
-    pub fn SetPixelFormat(hdc ∈ windef.HDC, format ∈ minwindef.INT, ppfd ∈ PIXELFORMATDESCRIPTOR) (r ∈ minwindef.BOOL) { host expr call SetPixelFormat(hdc, format, &ppfd) stdcall lib "gdi32" }
-    pub fn SetPolyFillMode(hdc ∈ windef.HDC, mode ∈ minwindef.INT) (r ∈ minwindef.INT) { host expr call SetPolyFillMode stdcall lib "gdi32" }
+    pub fn SetPaletteEntries(hpal ∈ windef.HPALETTE, iStart ∈ minwindef.UINT, cEntries ∈ minwindef.UINT, pPalEntries ∈ Array(0..255)) (r ∈ minwindef.UINT) where 4 * cEntries <= len(pPalEntries) ensure pPalEntries' == pPalEntries { host expr call SetPaletteEntries stdcall lib "gdi32" }
+    pub fn SetPixelFormat(hdc ∈ windef.HDC, format ∈ minwindef.INT, ppfd ∈ PIXELFORMATDESCRIPTOR) (r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call SetPixelFormat(hdc, format, &ppfd) stdcall lib "gdi32" }
+    pub fn SetPolyFillMode(hdc ∈ windef.HDC, mode ∈ minwindef.INT) (r ∈ minwindef.INT) ensure hdc' ↦ _ { host expr call SetPolyFillMode stdcall lib "gdi32" }
     pub fn SetRectRgn(hrgn ∈ minwindef.HRGN, left ∈ minwindef.INT, top ∈ minwindef.INT, right ∈ minwindef.INT, bottom ∈ minwindef.INT) (r ∈ minwindef.BOOL) { host expr call SetRectRgn stdcall lib "gdi32" }
-    pub fn SetSystemPaletteUse(hdc ∈ windef.HDC, use_ ∈ minwindef.UINT) (r ∈ minwindef.UINT) { host expr call SetSystemPaletteUse stdcall lib "gdi32" }
-    pub fn SetTextCharacterExtra(hdc ∈ windef.HDC, extra ∈ minwindef.INT) (r ∈ minwindef.INT) { host expr call SetTextCharacterExtra stdcall lib "gdi32" }
-    pub fn SetTextJustification(hdc ∈ windef.HDC, extra ∈ minwindef.INT, count ∈ minwindef.INT) (r ∈ minwindef.BOOL) { host expr call SetTextJustification stdcall lib "gdi32" }
-    pub fn UpdateColors(hdc ∈ windef.HDC) (r ∈ minwindef.BOOL) { host expr call UpdateColors stdcall lib "gdi32" }
-    pub fn AlphaBlend(hdcDest ∈ windef.HDC, xoriginDest ∈ minwindef.INT, yoriginDest ∈ minwindef.INT, wDest ∈ minwindef.INT, hDest ∈ minwindef.INT, hdcSrc ∈ windef.HDC, xoriginSrc ∈ minwindef.INT, yoriginSrc ∈ minwindef.INT, wSrc ∈ minwindef.INT, hSrc ∈ minwindef.INT, ftn ∈ BLENDFUNCTION) (r ∈ minwindef.BOOL) { host expr call AlphaBlend stdcall lib "msimg32" }
-    pub fn TransparentBlt(hdcDest ∈ windef.HDC, xoriginDest ∈ minwindef.INT, yoriginDest ∈ minwindef.INT, wDest ∈ minwindef.INT, hDest ∈ minwindef.INT, hdcSrc ∈ windef.HDC, xoriginSrc ∈ minwindef.INT, yoriginSrc ∈ minwindef.INT, wSrc ∈ minwindef.INT, hSrc ∈ minwindef.INT, crTransparent ∈ minwindef.UINT) (r ∈ minwindef.BOOL) { host expr call TransparentBlt stdcall lib "msimg32" }
-    pub fn GdiAlphaBlend(hdcDest ∈ windef.HDC, xoriginDest ∈ minwindef.INT, yoriginDest ∈ minwindef.INT, wDest ∈ minwindef.INT, hDest ∈ minwindef.INT, hdcSrc ∈ windef.HDC, xoriginSrc ∈ minwindef.INT, yoriginSrc ∈ minwindef.INT, wSrc ∈ minwindef.INT, hSrc ∈ minwindef.INT, ftn ∈ BLENDFUNCTION) (r ∈ minwindef.BOOL) { host expr call GdiAlphaBlend stdcall lib "gdi32" }
-    pub fn GdiTransparentBlt(hdcDest ∈ windef.HDC, xoriginDest ∈ minwindef.INT, yoriginDest ∈ minwindef.INT, wDest ∈ minwindef.INT, hDest ∈ minwindef.INT, hdcSrc ∈ windef.HDC, xoriginSrc ∈ minwindef.INT, yoriginSrc ∈ minwindef.INT, wSrc ∈ minwindef.INT, hSrc ∈ minwindef.INT, crTransparent ∈ minwindef.UINT) (r ∈ minwindef.BOOL) { host expr call GdiTransparentBlt stdcall lib "gdi32" }
+    pub fn SetSystemPaletteUse(hdc ∈ windef.HDC, use_ ∈ minwindef.UINT) (r ∈ minwindef.UINT) ensure hdc' ↦ _ { host expr call SetSystemPaletteUse stdcall lib "gdi32" }
+    pub fn SetTextCharacterExtra(hdc ∈ windef.HDC, extra ∈ minwindef.INT) (r ∈ minwindef.INT) ensure hdc' ↦ _ { host expr call SetTextCharacterExtra stdcall lib "gdi32" }
+    pub fn SetTextJustification(hdc ∈ windef.HDC, extra ∈ minwindef.INT, count ∈ minwindef.INT) (r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call SetTextJustification stdcall lib "gdi32" }
+    pub fn UpdateColors(hdc ∈ windef.HDC) (r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call UpdateColors stdcall lib "gdi32" }
+    pub fn AlphaBlend(hdcDest ∈ windef.HDC, xoriginDest ∈ minwindef.INT, yoriginDest ∈ minwindef.INT, wDest ∈ minwindef.INT, hDest ∈ minwindef.INT, hdcSrc ∈ windef.HDC, xoriginSrc ∈ minwindef.INT, yoriginSrc ∈ minwindef.INT, wSrc ∈ minwindef.INT, hSrc ∈ minwindef.INT, ftn ∈ BLENDFUNCTION) (r ∈ minwindef.BOOL) ensure hdcDest' ↦ _ && hdcSrc' ↦ _ { host expr call AlphaBlend stdcall lib "msimg32" }
+    pub fn TransparentBlt(hdcDest ∈ windef.HDC, xoriginDest ∈ minwindef.INT, yoriginDest ∈ minwindef.INT, wDest ∈ minwindef.INT, hDest ∈ minwindef.INT, hdcSrc ∈ windef.HDC, xoriginSrc ∈ minwindef.INT, yoriginSrc ∈ minwindef.INT, wSrc ∈ minwindef.INT, hSrc ∈ minwindef.INT, crTransparent ∈ minwindef.UINT) (r ∈ minwindef.BOOL) ensure hdcDest' ↦ _ && hdcSrc' ↦ _ { host expr call TransparentBlt stdcall lib "msimg32" }
+    pub fn GdiAlphaBlend(hdcDest ∈ windef.HDC, xoriginDest ∈ minwindef.INT, yoriginDest ∈ minwindef.INT, wDest ∈ minwindef.INT, hDest ∈ minwindef.INT, hdcSrc ∈ windef.HDC, xoriginSrc ∈ minwindef.INT, yoriginSrc ∈ minwindef.INT, wSrc ∈ minwindef.INT, hSrc ∈ minwindef.INT, ftn ∈ BLENDFUNCTION) (r ∈ minwindef.BOOL) ensure hdcDest' ↦ _ && hdcSrc' ↦ _ { host expr call GdiAlphaBlend stdcall lib "gdi32" }
+    pub fn GdiTransparentBlt(hdcDest ∈ windef.HDC, xoriginDest ∈ minwindef.INT, yoriginDest ∈ minwindef.INT, wDest ∈ minwindef.INT, hDest ∈ minwindef.INT, hdcSrc ∈ windef.HDC, xoriginSrc ∈ minwindef.INT, yoriginSrc ∈ minwindef.INT, wSrc ∈ minwindef.INT, hSrc ∈ minwindef.INT, crTransparent ∈ minwindef.UINT) (r ∈ minwindef.BOOL) ensure hdcDest' ↦ _ && hdcSrc' ↦ _ { host expr call GdiTransparentBlt stdcall lib "gdi32" }
     pub fn CloseEnhMetaFile(hdc ∈ windef.HDC) (r ∈ Option(windef.HENHMETAFILE)) { host expr call CloseEnhMetaFile stdcall lib "gdi32" niche NULL }
     pub fn CopyEnhMetaFileA(hEnh ∈ windef.HENHMETAFILE, lpFileName ∈ String) (r ∈ Option(windef.HENHMETAFILE)) where nulfree(lpFileName) { host expr call CopyEnhMetaFileA stdcall lib "gdi32" niche NULL }
     pub fn CopyEnhMetaFileA_null(hEnh ∈ windef.HENHMETAFILE) (r ∈ Option(windef.HENHMETAFILE)) { host expr call CopyEnhMetaFileA(hEnh, NULL) stdcall lib "gdi32" niche NULL }
-    pub fn CreateEnhMetaFileA(hdc ∈ Option(windef.HDC), lpFilename ∈ String, lprc ∈ Option(ptr), lpDesc ∈ String) (r ∈ Option(windef.HDC)) where nulfree(lpFilename) && nulfree(lpDesc) { host expr call CreateEnhMetaFileA stdcall lib "gdi32" niche NULL }
-    pub fn CreateEnhMetaFileA_null(hdc ∈ Option(windef.HDC), lprc ∈ Option(ptr)) (r ∈ Option(windef.HDC)) { host expr call CreateEnhMetaFileA(hdc, NULL, lprc, NULL) stdcall lib "gdi32" niche NULL }
-    pub fn CreateEnhMetaFileA_lprc(hdc ∈ Option(windef.HDC), lpFilename ∈ String, lprc ∈ windef.RECT, lpDesc ∈ String) (r ∈ Option(windef.HDC)) where nulfree(lpFilename) && nulfree(lpDesc) { host expr call CreateEnhMetaFileA(hdc, lpFilename, &lprc, lpDesc) stdcall lib "gdi32" niche NULL }
+    pub fn CreateEnhMetaFileA(hdc ∈ Option(windef.HDC), lpFilename ∈ String, lprc ∈ Option(ptr), lpDesc ∈ String) (r ∈ Option(windef.HDC)) where nulfree(lpFilename) && nulfree(lpDesc) ensure hdc' ↦ _ { host expr call CreateEnhMetaFileA stdcall lib "gdi32" niche NULL }
+    pub fn CreateEnhMetaFileA_null(hdc ∈ Option(windef.HDC), lprc ∈ Option(ptr)) (r ∈ Option(windef.HDC)) ensure hdc' ↦ _ { host expr call CreateEnhMetaFileA(hdc, NULL, lprc, NULL) stdcall lib "gdi32" niche NULL }
+    pub fn CreateEnhMetaFileA_lprc(hdc ∈ Option(windef.HDC), lpFilename ∈ String, lprc ∈ windef.RECT, lpDesc ∈ String) (r ∈ Option(windef.HDC)) where nulfree(lpFilename) && nulfree(lpDesc) ensure hdc' ↦ _ { host expr call CreateEnhMetaFileA(hdc, lpFilename, &lprc, lpDesc) stdcall lib "gdi32" niche NULL }
     pub fn DeleteEnhMetaFile(hmf ∈ Option(windef.HENHMETAFILE)) (r ∈ minwindef.BOOL) { host expr call DeleteEnhMetaFile stdcall lib "gdi32" }
     pub fn GetEnhMetaFileA(lpName ∈ String) (r ∈ Option(windef.HENHMETAFILE)) where nulfree(lpName) { host expr call GetEnhMetaFileA stdcall lib "gdi32" niche NULL }
     pub fn GetEnhMetaFileBits(hEMF ∈ windef.HENHMETAFILE, lpData ∈ Array(0..255) inout) (r ∈ minwindef.UINT) where len(lpData) <= 2^32-1 { host expr call GetEnhMetaFileBits(hEMF, len(lpData), lpData) stdcall lib "gdi32" }
+    pub fn GetEnhMetaFileBits_null(hEMF ∈ windef.HENHMETAFILE, nSize ∈ minwindef.UINT) (r ∈ minwindef.UINT) where nSize == 0 { host expr call GetEnhMetaFileBits(hEMF, nSize, NULL) stdcall lib "gdi32" }
     pub fn GetEnhMetaFileDescriptionA(hemf ∈ windef.HENHMETAFILE, lpDescription ∈ Array(0..255) inout) (r ∈ minwindef.UINT) where len(lpDescription) <= 2^32-1 { host expr call GetEnhMetaFileDescriptionA(hemf, len(lpDescription), lpDescription) stdcall lib "gdi32" }
+    pub fn GetEnhMetaFileDescriptionA_null(hemf ∈ windef.HENHMETAFILE, cchBuffer ∈ minwindef.UINT) (r ∈ minwindef.UINT) where cchBuffer == 0 { host expr call GetEnhMetaFileDescriptionA(hemf, cchBuffer, NULL) stdcall lib "gdi32" }
     pub fn GetEnhMetaFileHeader(hemf ∈ windef.HENHMETAFILE, lpEnhMetaHeader ∈ Array(0..255) inout) (r ∈ minwindef.UINT) where len(lpEnhMetaHeader) <= 2^32-1 { host expr call GetEnhMetaFileHeader(hemf, len(lpEnhMetaHeader), lpEnhMetaHeader) stdcall lib "gdi32" }
+    pub fn GetEnhMetaFileHeader_null(hemf ∈ windef.HENHMETAFILE, nSize ∈ minwindef.UINT) (r ∈ minwindef.UINT) where nSize == 0 { host expr call GetEnhMetaFileHeader(hemf, nSize, NULL) stdcall lib "gdi32" }
+    pub fn GetEnhMetaFilePaletteEntries(hemf ∈ windef.HENHMETAFILE, nNumEntries ∈ minwindef.UINT, lpPaletteEntries ∈ Array(0..255) inout) (r ∈ minwindef.UINT) where 4 * nNumEntries <= len(lpPaletteEntries) { host expr call GetEnhMetaFilePaletteEntries stdcall lib "gdi32" }
+    pub fn GetEnhMetaFilePaletteEntries_null(hemf ∈ windef.HENHMETAFILE, nNumEntries ∈ minwindef.UINT) (r ∈ minwindef.UINT) where nNumEntries == 0 { host expr call GetEnhMetaFilePaletteEntries(hemf, nNumEntries, NULL) stdcall lib "gdi32" }
     pub fn GetEnhMetaFilePixelFormat(hemf ∈ windef.HENHMETAFILE, ppfd ∈ Array(0..255) inout) (r ∈ minwindef.UINT) where len(ppfd) <= 2^32-1 { host expr call GetEnhMetaFilePixelFormat(hemf, len(ppfd), ppfd) stdcall lib "gdi32" }
-    pub fn GetWinMetaFileBits(hemf ∈ windef.HENHMETAFILE, pData16 ∈ Array(0..255) inout, iMapMode ∈ minwindef.INT, hdcRef ∈ windef.HDC) (r ∈ minwindef.UINT) where len(pData16) <= 2^32-1 { host expr call GetWinMetaFileBits(hemf, len(pData16), pData16, iMapMode, hdcRef) stdcall lib "gdi32" }
-    pub fn PlayEnhMetaFile(hdc ∈ windef.HDC, hmf ∈ windef.HENHMETAFILE, lprect ∈ windef.RECT) (r ∈ minwindef.BOOL) { host expr call PlayEnhMetaFile(hdc, hmf, &lprect) stdcall lib "gdi32" }
+    pub fn GetEnhMetaFilePixelFormat_null(hemf ∈ windef.HENHMETAFILE, cbBuffer ∈ minwindef.UINT) (r ∈ minwindef.UINT) where cbBuffer == 0 { host expr call GetEnhMetaFilePixelFormat(hemf, cbBuffer, NULL) stdcall lib "gdi32" }
+    pub fn GetWinMetaFileBits(hemf ∈ windef.HENHMETAFILE, pData16 ∈ Array(0..255) inout, iMapMode ∈ minwindef.INT, hdcRef ∈ windef.HDC) (r ∈ minwindef.UINT) where len(pData16) <= 2^32-1 ensure hdcRef' ↦ _ { host expr call GetWinMetaFileBits(hemf, len(pData16), pData16, iMapMode, hdcRef) stdcall lib "gdi32" }
+    pub fn GetWinMetaFileBits_null(hemf ∈ windef.HENHMETAFILE, cbData16 ∈ minwindef.UINT, iMapMode ∈ minwindef.INT, hdcRef ∈ windef.HDC) (r ∈ minwindef.UINT) where cbData16 == 0 ensure hdcRef' ↦ _ { host expr call GetWinMetaFileBits(hemf, cbData16, NULL, iMapMode, hdcRef) stdcall lib "gdi32" }
+    pub fn PlayEnhMetaFile(hdc ∈ windef.HDC, hmf ∈ windef.HENHMETAFILE, lprect ∈ windef.RECT) (r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call PlayEnhMetaFile(hdc, hmf, &lprect) stdcall lib "gdi32" }
     pub fn SetEnhMetaFileBits(pb ∈ Array(0..255)) (r ∈ Option(windef.HENHMETAFILE)) where len(pb) <= 2^32-1 ensure pb' == pb { host expr call SetEnhMetaFileBits(len(pb), pb) stdcall lib "gdi32" niche NULL }
-    pub fn SetWinMetaFileBits(lpMeta16Data ∈ Array(0..255), hdcRef ∈ Option(windef.HDC), lpMFP ∈ Option(ptr)) (r ∈ Option(windef.HENHMETAFILE)) where len(lpMeta16Data) <= 2^32-1 ensure lpMeta16Data' == lpMeta16Data { host expr call SetWinMetaFileBits(len(lpMeta16Data), lpMeta16Data, hdcRef, lpMFP) stdcall lib "gdi32" niche NULL }
-    pub fn SetWinMetaFileBits_lpMFP(lpMeta16Data ∈ Array(0..255), hdcRef ∈ Option(windef.HDC), lpMFP ∈ METAFILEPICT) (r ∈ Option(windef.HENHMETAFILE)) where len(lpMeta16Data) <= 2^32-1 ensure lpMeta16Data' == lpMeta16Data { host expr call SetWinMetaFileBits(len(lpMeta16Data), lpMeta16Data, hdcRef, &lpMFP) stdcall lib "gdi32" niche NULL }
-    pub fn GdiComment(hdc ∈ windef.HDC, lpData ∈ Array(0..255)) (r ∈ minwindef.BOOL) where len(lpData) <= 2^32-1 ensure lpData' == lpData && lpData' ↦ _ { host expr call GdiComment(hdc, len(lpData), lpData) stdcall lib "gdi32" }
-    pub fn ModifyWorldTransform(hdc ∈ windef.HDC, lpxf ∈ Option(ptr), mode ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call ModifyWorldTransform stdcall lib "gdi32" }
-    pub fn SetColorAdjustment(hdc ∈ windef.HDC, lpca ∈ COLORADJUSTMENT) (r ∈ minwindef.BOOL) { host expr call SetColorAdjustment(hdc, &lpca) stdcall lib "gdi32" }
-    pub fn GetColorAdjustment(hdc ∈ windef.HDC) (lpca ∈ COLORADJUSTMENT, r ∈ minwindef.BOOL) { host expr call GetColorAdjustment(hdc, &lpca) stdcall lib "gdi32" }
-    pub fn CreateHalftonePalette(hdc ∈ Option(windef.HDC)) (r ∈ Option(windef.HPALETTE)) { host expr call CreateHalftonePalette stdcall lib "gdi32" niche NULL }
-    pub fn AbortDoc(hdc ∈ windef.HDC) (r ∈ minwindef.INT) { host expr call AbortDoc stdcall lib "gdi32" }
-    pub fn AbortPath(hdc ∈ windef.HDC) (r ∈ minwindef.BOOL) { host expr call AbortPath stdcall lib "gdi32" }
-    pub fn ArcTo(hdc ∈ windef.HDC, left ∈ minwindef.INT, top ∈ minwindef.INT, right ∈ minwindef.INT, bottom ∈ minwindef.INT, xr1 ∈ minwindef.INT, yr1 ∈ minwindef.INT, xr2 ∈ minwindef.INT, yr2 ∈ minwindef.INT) (r ∈ minwindef.BOOL) { host expr call ArcTo stdcall lib "gdi32" }
-    pub fn BeginPath(hdc ∈ windef.HDC) (r ∈ minwindef.BOOL) { host expr call BeginPath stdcall lib "gdi32" }
-    pub fn CloseFigure(hdc ∈ windef.HDC) (r ∈ minwindef.BOOL) { host expr call CloseFigure stdcall lib "gdi32" }
-    pub fn EndPath(hdc ∈ windef.HDC) (r ∈ minwindef.BOOL) { host expr call EndPath stdcall lib "gdi32" }
-    pub fn FillPath(hdc ∈ windef.HDC) (r ∈ minwindef.BOOL) { host expr call FillPath stdcall lib "gdi32" }
-    pub fn FlattenPath(hdc ∈ windef.HDC) (r ∈ minwindef.BOOL) { host expr call FlattenPath stdcall lib "gdi32" }
-    pub fn GetPath(hdc ∈ windef.HDC, apt ∈ Option(ptr), aj ∈ Array(0..255) inout, cpt ∈ minwindef.INT) (r ∈ minwindef.INT) where cpt >= 0 && cpt <= len(aj) { host expr call GetPath stdcall lib "gdi32" }
-    pub fn PathToRegion(hdc ∈ windef.HDC) (r ∈ Option(minwindef.HRGN)) { host expr call PathToRegion stdcall lib "gdi32" niche NULL }
-    pub fn SelectClipPath(hdc ∈ windef.HDC, mode ∈ minwindef.INT) (r ∈ minwindef.BOOL) { host expr call SelectClipPath stdcall lib "gdi32" }
-    pub fn SetArcDirection(hdc ∈ windef.HDC, dir ∈ minwindef.INT) (r ∈ minwindef.INT) { host expr call SetArcDirection stdcall lib "gdi32" }
-    pub fn StrokeAndFillPath(hdc ∈ windef.HDC) (r ∈ minwindef.BOOL) { host expr call StrokeAndFillPath stdcall lib "gdi32" }
-    pub fn StrokePath(hdc ∈ windef.HDC) (r ∈ minwindef.BOOL) { host expr call StrokePath stdcall lib "gdi32" }
-    pub fn WidenPath(hdc ∈ windef.HDC) (r ∈ minwindef.BOOL) { host expr call WidenPath stdcall lib "gdi32" }
-    pub fn GetArcDirection(hdc ∈ windef.HDC) (r ∈ minwindef.INT) { host expr call GetArcDirection stdcall lib "gdi32" }
-    pub fn ExtTextOutA(hdc ∈ windef.HDC, x ∈ minwindef.INT, y ∈ minwindef.INT, options ∈ minwindef.UINT, lprect ∈ Option(ptr), lpString ∈ Array(0..255), c ∈ minwindef.UINT, lpDx ∈ Option(ptr)) (r ∈ minwindef.BOOL) where c <= len(lpString) ensure lpString' == lpString { host expr call ExtTextOutA stdcall lib "gdi32" }
-    pub fn ExtTextOutA_lprect(hdc ∈ windef.HDC, x ∈ minwindef.INT, y ∈ minwindef.INT, options ∈ minwindef.UINT, lprect ∈ windef.RECT, lpString ∈ Array(0..255), c ∈ minwindef.UINT, lpDx ∈ Option(ptr)) (r ∈ minwindef.BOOL) where c <= len(lpString) ensure lpString' == lpString { host expr call ExtTextOutA(hdc, x, y, options, &lprect, lpString, c, lpDx) stdcall lib "gdi32" }
-    pub fn SetViewportExtEx(hdc ∈ windef.HDC, x ∈ minwindef.INT, y ∈ minwindef.INT) (lpsz ∈ windef.SIZE, r ∈ minwindef.BOOL) { host expr call SetViewportExtEx(hdc, x, y, &lpsz) stdcall lib "gdi32" }
-    pub fn SetViewportOrgEx(hdc ∈ windef.HDC, x ∈ minwindef.INT, y ∈ minwindef.INT) (lppt ∈ windef.POINT, r ∈ minwindef.BOOL) { host expr call SetViewportOrgEx(hdc, x, y, &lppt) stdcall lib "gdi32" }
-    pub fn SetWindowExtEx(hdc ∈ windef.HDC, x ∈ minwindef.INT, y ∈ minwindef.INT) (lpsz ∈ windef.SIZE, r ∈ minwindef.BOOL) { host expr call SetWindowExtEx(hdc, x, y, &lpsz) stdcall lib "gdi32" }
-    pub fn SetWindowOrgEx(hdc ∈ windef.HDC, x ∈ minwindef.INT, y ∈ minwindef.INT) (lppt ∈ windef.POINT, r ∈ minwindef.BOOL) { host expr call SetWindowOrgEx(hdc, x, y, &lppt) stdcall lib "gdi32" }
-    pub fn OffsetViewportOrgEx(hdc ∈ windef.HDC, x ∈ minwindef.INT, y ∈ minwindef.INT) (lppt ∈ windef.POINT, r ∈ minwindef.BOOL) { host expr call OffsetViewportOrgEx(hdc, x, y, &lppt) stdcall lib "gdi32" }
-    pub fn OffsetWindowOrgEx(hdc ∈ windef.HDC, x ∈ minwindef.INT, y ∈ minwindef.INT) (lppt ∈ windef.POINT, r ∈ minwindef.BOOL) { host expr call OffsetWindowOrgEx(hdc, x, y, &lppt) stdcall lib "gdi32" }
-    pub fn ScaleViewportExtEx(hdc ∈ windef.HDC, xn ∈ minwindef.INT, dx ∈ minwindef.INT, yn ∈ minwindef.INT, yd ∈ minwindef.INT) (lpsz ∈ windef.SIZE, r ∈ minwindef.BOOL) { host expr call ScaleViewportExtEx(hdc, xn, dx, yn, yd, &lpsz) stdcall lib "gdi32" }
-    pub fn ScaleWindowExtEx(hdc ∈ windef.HDC, xn ∈ minwindef.INT, xd ∈ minwindef.INT, yn ∈ minwindef.INT, yd ∈ minwindef.INT) (lpsz ∈ windef.SIZE, r ∈ minwindef.BOOL) { host expr call ScaleWindowExtEx(hdc, xn, xd, yn, yd, &lpsz) stdcall lib "gdi32" }
+    pub fn SetWinMetaFileBits(lpMeta16Data ∈ Array(0..255), hdcRef ∈ Option(windef.HDC), lpMFP ∈ Option(ptr)) (r ∈ Option(windef.HENHMETAFILE)) where len(lpMeta16Data) <= 2^32-1 ensure lpMeta16Data' == lpMeta16Data && hdcRef' ↦ _ { host expr call SetWinMetaFileBits(len(lpMeta16Data), lpMeta16Data, hdcRef, lpMFP) stdcall lib "gdi32" niche NULL }
+    pub fn SetWinMetaFileBits_lpMFP(lpMeta16Data ∈ Array(0..255), hdcRef ∈ Option(windef.HDC), lpMFP ∈ METAFILEPICT) (r ∈ Option(windef.HENHMETAFILE)) where len(lpMeta16Data) <= 2^32-1 ensure lpMeta16Data' == lpMeta16Data && hdcRef' ↦ _ { host expr call SetWinMetaFileBits(len(lpMeta16Data), lpMeta16Data, hdcRef, &lpMFP) stdcall lib "gdi32" niche NULL }
+    pub fn GdiComment(hdc ∈ windef.HDC, lpData ∈ Array(0..255)) (r ∈ minwindef.BOOL) where len(lpData) <= 2^32-1 ensure lpData' == lpData && lpData' ↦ _ && hdc' ↦ _ { host expr call GdiComment(hdc, len(lpData), lpData) stdcall lib "gdi32" }
+    pub fn ModifyWorldTransform(hdc ∈ windef.HDC, lpxf ∈ Option(ptr), mode ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call ModifyWorldTransform stdcall lib "gdi32" }
+    pub fn GetDIBColorTable(hdc ∈ windef.HDC, iStart ∈ minwindef.UINT, cEntries ∈ minwindef.UINT, prgbq ∈ Array(0..255) inout) (r ∈ minwindef.UINT) where 4 * cEntries <= len(prgbq) { host expr call GetDIBColorTable stdcall lib "gdi32" }
+    pub fn SetDIBColorTable(hdc ∈ windef.HDC, iStart ∈ minwindef.UINT, cEntries ∈ minwindef.UINT, prgbq ∈ Array(0..255)) (r ∈ minwindef.UINT) where 4 * cEntries <= len(prgbq) ensure prgbq' == prgbq { host expr call SetDIBColorTable stdcall lib "gdi32" }
+    pub fn SetColorAdjustment(hdc ∈ windef.HDC, lpca ∈ COLORADJUSTMENT) (r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call SetColorAdjustment(hdc, &lpca) stdcall lib "gdi32" }
+    pub fn GetColorAdjustment(hdc ∈ windef.HDC) (lpca ∈ COLORADJUSTMENT, r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call GetColorAdjustment(hdc, &lpca) stdcall lib "gdi32" }
+    pub fn CreateHalftonePalette(hdc ∈ Option(windef.HDC)) (r ∈ Option(windef.HPALETTE)) ensure hdc' ↦ _ { host expr call CreateHalftonePalette stdcall lib "gdi32" niche NULL }
+    pub fn AbortDoc(hdc ∈ windef.HDC) (r ∈ minwindef.INT) ensure hdc' ↦ _ { host expr call AbortDoc stdcall lib "gdi32" }
+    pub fn AbortPath(hdc ∈ windef.HDC) (r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call AbortPath stdcall lib "gdi32" }
+    pub fn ArcTo(hdc ∈ windef.HDC, left ∈ minwindef.INT, top ∈ minwindef.INT, right ∈ minwindef.INT, bottom ∈ minwindef.INT, xr1 ∈ minwindef.INT, yr1 ∈ minwindef.INT, xr2 ∈ minwindef.INT, yr2 ∈ minwindef.INT) (r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call ArcTo stdcall lib "gdi32" }
+    pub fn BeginPath(hdc ∈ windef.HDC) (r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call BeginPath stdcall lib "gdi32" }
+    pub fn CloseFigure(hdc ∈ windef.HDC) (r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call CloseFigure stdcall lib "gdi32" }
+    pub fn EndPath(hdc ∈ windef.HDC) (r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call EndPath stdcall lib "gdi32" }
+    pub fn FillPath(hdc ∈ windef.HDC) (r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call FillPath stdcall lib "gdi32" }
+    pub fn FlattenPath(hdc ∈ windef.HDC) (r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call FlattenPath stdcall lib "gdi32" }
+    pub fn GetPath(hdc ∈ windef.HDC, apt ∈ Array(0..255) inout, aj ∈ Array(0..255) inout, cpt ∈ minwindef.INT) (r ∈ minwindef.INT) where cpt >= 0 && 8 * cpt <= len(apt) && cpt >= 0 && cpt <= len(aj) ensure hdc' ↦ _ { host expr call GetPath stdcall lib "gdi32" }
+    pub fn GetPath_null_apt(hdc ∈ windef.HDC, aj ∈ Array(0..255) inout, cpt ∈ minwindef.INT) (r ∈ minwindef.INT) where cpt >= 0 && cpt <= len(aj) ensure hdc' ↦ _ { host expr call GetPath(hdc, NULL, aj, cpt) stdcall lib "gdi32" }
+    pub fn GetPath_null_aj(hdc ∈ windef.HDC, apt ∈ Array(0..255) inout, cpt ∈ minwindef.INT) (r ∈ minwindef.INT) where cpt >= 0 && 8 * cpt <= len(apt) ensure hdc' ↦ _ { host expr call GetPath(hdc, apt, NULL, cpt) stdcall lib "gdi32" }
+    pub fn GetPath_null_tables(hdc ∈ windef.HDC, cpt ∈ minwindef.INT) (r ∈ minwindef.INT) where cpt == 0 ensure hdc' ↦ _ { host expr call GetPath(hdc, NULL, NULL, cpt) stdcall lib "gdi32" }
+    pub fn PathToRegion(hdc ∈ windef.HDC) (r ∈ Option(minwindef.HRGN)) ensure hdc' ↦ _ { host expr call PathToRegion stdcall lib "gdi32" niche NULL }
+    pub fn PolyDraw(hdc ∈ windef.HDC, apt ∈ Array(0..255), aj ∈ Array(0..255), cpt ∈ minwindef.INT) (r ∈ minwindef.BOOL) where cpt >= 0 && 8 * cpt <= len(apt) && cpt >= 0 && cpt <= len(aj) ensure apt' == apt && aj' == aj { host expr call PolyDraw stdcall lib "gdi32" }
+    pub fn SelectClipPath(hdc ∈ windef.HDC, mode ∈ minwindef.INT) (r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call SelectClipPath stdcall lib "gdi32" }
+    pub fn SetArcDirection(hdc ∈ windef.HDC, dir ∈ minwindef.INT) (r ∈ minwindef.INT) ensure hdc' ↦ _ { host expr call SetArcDirection stdcall lib "gdi32" }
+    pub fn StrokeAndFillPath(hdc ∈ windef.HDC) (r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call StrokeAndFillPath stdcall lib "gdi32" }
+    pub fn StrokePath(hdc ∈ windef.HDC) (r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call StrokePath stdcall lib "gdi32" }
+    pub fn WidenPath(hdc ∈ windef.HDC) (r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call WidenPath stdcall lib "gdi32" }
+    pub fn ExtCreatePen(iPenStyle ∈ minwindef.DWORD, cWidth ∈ minwindef.DWORD, plbrush ∈ LOGBRUSH, cStyle ∈ minwindef.DWORD, pstyle ∈ Array(0..255)) (r ∈ Option(windef.HPEN)) where 4 * cStyle <= len(pstyle) && plbrush.lbStyle <= 3 ensure pstyle' == pstyle { host expr call ExtCreatePen(iPenStyle, cWidth, &plbrush, cStyle, pstyle) stdcall lib "gdi32" niche NULL }
+    pub fn ExtCreatePen_null(iPenStyle ∈ minwindef.DWORD, cWidth ∈ minwindef.DWORD, plbrush ∈ LOGBRUSH, cStyle ∈ minwindef.DWORD) (r ∈ Option(windef.HPEN)) where cStyle == 0 && plbrush.lbStyle <= 3 { host expr call ExtCreatePen(iPenStyle, cWidth, &plbrush, cStyle, NULL) stdcall lib "gdi32" niche NULL }
+    pub fn GetArcDirection(hdc ∈ windef.HDC) (r ∈ minwindef.INT) ensure hdc' ↦ _ { host expr call GetArcDirection stdcall lib "gdi32" }
+    pub fn ExtTextOutA(hdc ∈ windef.HDC, x ∈ minwindef.INT, y ∈ minwindef.INT, options ∈ minwindef.UINT, lprect ∈ Option(ptr), lpString ∈ Array(0..255), c ∈ minwindef.UINT, lpDx ∈ Array(0..255)) (r ∈ minwindef.BOOL) where c <= len(lpString) && 4 * c <= len(lpDx) ensure lpString' == lpString && lpDx' == lpDx && hdc' ↦ _ { host expr call ExtTextOutA stdcall lib "gdi32" }
+    pub fn ExtTextOutA_lprect(hdc ∈ windef.HDC, x ∈ minwindef.INT, y ∈ minwindef.INT, options ∈ minwindef.UINT, lprect ∈ windef.RECT, lpString ∈ Array(0..255), c ∈ minwindef.UINT, lpDx ∈ Array(0..255)) (r ∈ minwindef.BOOL) where c <= len(lpString) && 4 * c <= len(lpDx) ensure lpString' == lpString && lpDx' == lpDx && hdc' ↦ _ { host expr call ExtTextOutA(hdc, x, y, options, &lprect, lpString, c, lpDx) stdcall lib "gdi32" }
+    pub fn ExtTextOutA_null_lpString(hdc ∈ windef.HDC, x ∈ minwindef.INT, y ∈ minwindef.INT, options ∈ minwindef.UINT, lprect ∈ Option(ptr), c ∈ minwindef.UINT, lpDx ∈ Array(0..255)) (r ∈ minwindef.BOOL) where 4 * c <= len(lpDx) ensure lpDx' == lpDx && hdc' ↦ _ { host expr call ExtTextOutA(hdc, x, y, options, lprect, NULL, c, lpDx) stdcall lib "gdi32" }
+    pub fn ExtTextOutA_null_lpDx(hdc ∈ windef.HDC, x ∈ minwindef.INT, y ∈ minwindef.INT, options ∈ minwindef.UINT, lprect ∈ Option(ptr), lpString ∈ Array(0..255), c ∈ minwindef.UINT) (r ∈ minwindef.BOOL) where c <= len(lpString) ensure lpString' == lpString && hdc' ↦ _ { host expr call ExtTextOutA(hdc, x, y, options, lprect, lpString, c, NULL) stdcall lib "gdi32" }
+    pub fn ExtTextOutA_null_tables(hdc ∈ windef.HDC, x ∈ minwindef.INT, y ∈ minwindef.INT, options ∈ minwindef.UINT, lprect ∈ Option(ptr), c ∈ minwindef.UINT) (r ∈ minwindef.BOOL) where c == 0 ensure hdc' ↦ _ { host expr call ExtTextOutA(hdc, x, y, options, lprect, NULL, c, NULL) stdcall lib "gdi32" }
+    pub fn CreatePolygonRgn(pptl ∈ Array(0..255), cPoint ∈ minwindef.INT, iMode ∈ minwindef.INT) (r ∈ Option(minwindef.HRGN)) where cPoint >= 0 && 8 * cPoint <= len(pptl) ensure pptl' == pptl { host expr call CreatePolygonRgn stdcall lib "gdi32" niche NULL }
+    pub fn DPtoLP(hdc ∈ windef.HDC, lppt ∈ Array(0..255) inout, c ∈ minwindef.INT) (r ∈ minwindef.BOOL) where c >= 0 && 8 * c <= len(lppt) { host expr call DPtoLP stdcall lib "gdi32" }
+    pub fn LPtoDP(hdc ∈ windef.HDC, lppt ∈ Array(0..255) inout, c ∈ minwindef.INT) (r ∈ minwindef.BOOL) where c >= 0 && 8 * c <= len(lppt) { host expr call LPtoDP stdcall lib "gdi32" }
+    pub fn Polygon(hdc ∈ windef.HDC, apt ∈ Array(0..255), cpt ∈ minwindef.INT) (r ∈ minwindef.BOOL) where cpt >= 0 && 8 * cpt <= len(apt) ensure apt' == apt { host expr call Polygon stdcall lib "gdi32" }
+    pub fn Polyline(hdc ∈ windef.HDC, apt ∈ Array(0..255), cpt ∈ minwindef.INT) (r ∈ minwindef.BOOL) where cpt >= 0 && 8 * cpt <= len(apt) ensure apt' == apt { host expr call Polyline stdcall lib "gdi32" }
+    pub fn PolyBezier(hdc ∈ windef.HDC, apt ∈ Array(0..255), cpt ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where 8 * cpt <= len(apt) ensure apt' == apt { host expr call PolyBezier stdcall lib "gdi32" }
+    pub fn PolyBezierTo(hdc ∈ windef.HDC, apt ∈ Array(0..255), cpt ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where 8 * cpt <= len(apt) ensure apt' == apt { host expr call PolyBezierTo stdcall lib "gdi32" }
+    pub fn PolylineTo(hdc ∈ windef.HDC, apt ∈ Array(0..255), cpt ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where 8 * cpt <= len(apt) ensure apt' == apt { host expr call PolylineTo stdcall lib "gdi32" }
+    pub fn SetViewportExtEx(hdc ∈ windef.HDC, x ∈ minwindef.INT, y ∈ minwindef.INT) (lpsz ∈ windef.SIZE, r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call SetViewportExtEx(hdc, x, y, &lpsz) stdcall lib "gdi32" }
+    pub fn SetViewportOrgEx(hdc ∈ windef.HDC, x ∈ minwindef.INT, y ∈ minwindef.INT) (lppt ∈ windef.POINT, r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call SetViewportOrgEx(hdc, x, y, &lppt) stdcall lib "gdi32" }
+    pub fn SetWindowExtEx(hdc ∈ windef.HDC, x ∈ minwindef.INT, y ∈ minwindef.INT) (lpsz ∈ windef.SIZE, r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call SetWindowExtEx(hdc, x, y, &lpsz) stdcall lib "gdi32" }
+    pub fn SetWindowOrgEx(hdc ∈ windef.HDC, x ∈ minwindef.INT, y ∈ minwindef.INT) (lppt ∈ windef.POINT, r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call SetWindowOrgEx(hdc, x, y, &lppt) stdcall lib "gdi32" }
+    pub fn OffsetViewportOrgEx(hdc ∈ windef.HDC, x ∈ minwindef.INT, y ∈ minwindef.INT) (lppt ∈ windef.POINT, r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call OffsetViewportOrgEx(hdc, x, y, &lppt) stdcall lib "gdi32" }
+    pub fn OffsetWindowOrgEx(hdc ∈ windef.HDC, x ∈ minwindef.INT, y ∈ minwindef.INT) (lppt ∈ windef.POINT, r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call OffsetWindowOrgEx(hdc, x, y, &lppt) stdcall lib "gdi32" }
+    pub fn ScaleViewportExtEx(hdc ∈ windef.HDC, xn ∈ minwindef.INT, dx ∈ minwindef.INT, yn ∈ minwindef.INT, yd ∈ minwindef.INT) (lpsz ∈ windef.SIZE, r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call ScaleViewportExtEx(hdc, xn, dx, yn, yd, &lpsz) stdcall lib "gdi32" }
+    pub fn ScaleWindowExtEx(hdc ∈ windef.HDC, xn ∈ minwindef.INT, xd ∈ minwindef.INT, yn ∈ minwindef.INT, yd ∈ minwindef.INT) (lpsz ∈ windef.SIZE, r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call ScaleWindowExtEx(hdc, xn, xd, yn, yd, &lpsz) stdcall lib "gdi32" }
     pub fn SetBitmapDimensionEx(hbm ∈ windef.HBITMAP, w ∈ minwindef.INT, h ∈ minwindef.INT) (lpsz ∈ windef.SIZE, r ∈ minwindef.BOOL) { host expr call SetBitmapDimensionEx(hbm, w, h, &lpsz) stdcall lib "gdi32" }
-    pub fn SetBrushOrgEx(hdc ∈ windef.HDC, x ∈ minwindef.INT, y ∈ minwindef.INT) (lppt ∈ windef.POINT, r ∈ minwindef.BOOL) { host expr call SetBrushOrgEx(hdc, x, y, &lppt) stdcall lib "gdi32" }
-    pub fn GetTextFaceA(hdc ∈ windef.HDC, lpName ∈ Array(0..255) inout) (r ∈ minwindef.INT) where len(lpName) <= 2^31-1 { host expr call GetTextFaceA(hdc, len(lpName), lpName) stdcall lib "gdi32" }
-    pub fn GetDCOrgEx(hdc ∈ windef.HDC) (lppt ∈ windef.POINT, r ∈ minwindef.BOOL) { host expr call GetDCOrgEx(hdc, &lppt) stdcall lib "gdi32" }
+    pub fn SetBrushOrgEx(hdc ∈ windef.HDC, x ∈ minwindef.INT, y ∈ minwindef.INT) (lppt ∈ windef.POINT, r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call SetBrushOrgEx(hdc, x, y, &lppt) stdcall lib "gdi32" }
+    pub fn GetTextFaceA(hdc ∈ windef.HDC, lpName ∈ Array(0..255) inout) (r ∈ minwindef.INT) where len(lpName) <= 2^31-1 ensure hdc' ↦ _ { host expr call GetTextFaceA(hdc, len(lpName), lpName) stdcall lib "gdi32" }
+    pub fn GetTextFaceA_null(hdc ∈ windef.HDC, c ∈ minwindef.INT) (r ∈ minwindef.INT) where c == 0 ensure hdc' ↦ _ { host expr call GetTextFaceA(hdc, c, NULL) stdcall lib "gdi32" }
+    pub fn GetKerningPairsA(hdc ∈ windef.HDC, nPairs ∈ minwindef.DWORD, lpKernPair ∈ Array(0..255) inout) (r ∈ minwindef.DWORD) where 8 * nPairs <= len(lpKernPair) { host expr call GetKerningPairsA stdcall lib "gdi32" }
+    pub fn GetKerningPairsA_null(hdc ∈ windef.HDC, nPairs ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) where nPairs == 0 { host expr call GetKerningPairsA(hdc, nPairs, NULL) stdcall lib "gdi32" }
+    pub fn GetDCOrgEx(hdc ∈ windef.HDC) (lppt ∈ windef.POINT, r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call GetDCOrgEx(hdc, &lppt) stdcall lib "gdi32" }
     pub fn FixBrushOrgEx(hdc ∈ windef.HDC, x ∈ minwindef.INT, y ∈ minwindef.INT, ptl ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call FixBrushOrgEx stdcall lib "gdi32" }
     pub fn FixBrushOrgEx_ptl(hdc ∈ windef.HDC, x ∈ minwindef.INT, y ∈ minwindef.INT, ptl ∈ windef.POINT) (r ∈ minwindef.BOOL) { host expr call FixBrushOrgEx(hdc, x, y, &ptl) stdcall lib "gdi32" }
     pub fn UnrealizeObject(h ∈ windef.HGDIOBJ) (r ∈ minwindef.BOOL) { host expr call UnrealizeObject stdcall lib "gdi32" }
     pub fn GdiFlush() (r ∈ minwindef.BOOL) { host expr call GdiFlush stdcall lib "gdi32" }
     pub fn GdiSetBatchLimit(dw ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call GdiSetBatchLimit stdcall lib "gdi32" }
     pub fn GdiGetBatchLimit() (r ∈ minwindef.DWORD) { host expr call GdiGetBatchLimit stdcall lib "gdi32" }
-    pub fn SetICMMode(hdc ∈ windef.HDC, mode ∈ minwindef.INT) (r ∈ minwindef.INT) { host expr call SetICMMode stdcall lib "gdi32" }
-    pub fn GetColorSpace(hdc ∈ windef.HDC) (r ∈ Option(windef.HCOLORSPACE)) { host expr call GetColorSpace stdcall lib "gdi32" niche NULL }
+    pub fn SetICMMode(hdc ∈ windef.HDC, mode ∈ minwindef.INT) (r ∈ minwindef.INT) ensure hdc' ↦ _ { host expr call SetICMMode stdcall lib "gdi32" }
+    pub fn CheckColorsInGamut(hdc ∈ windef.HDC, lpRGBTriple ∈ Array(0..255), dlpBuffer ∈ Array(0..255) inout, nCount ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where 3 * nCount <= len(lpRGBTriple) && nCount <= len(dlpBuffer) ensure lpRGBTriple' == lpRGBTriple { host expr call CheckColorsInGamut stdcall lib "gdi32" }
+    pub fn GetColorSpace(hdc ∈ windef.HDC) (r ∈ Option(windef.HCOLORSPACE)) ensure hdc' ↦ _ { host expr call GetColorSpace stdcall lib "gdi32" niche NULL }
     pub fn GetLogColorSpaceA(hColorSpace ∈ windef.HCOLORSPACE, lpBuffer ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where len(lpBuffer) <= 2^32-1 { host expr call GetLogColorSpaceA(hColorSpace, lpBuffer, len(lpBuffer)) stdcall lib "gdi32" }
     pub fn CreateColorSpaceA(lplcs ∈ LOGCOLORSPACEA) (r ∈ Option(windef.HCOLORSPACE)) { host expr call CreateColorSpaceA(&lplcs) stdcall lib "gdi32" niche NULL }
-    pub fn SetColorSpace(hdc ∈ windef.HDC, hcs ∈ windef.HCOLORSPACE) (r ∈ Option(windef.HCOLORSPACE)) { host expr call SetColorSpace stdcall lib "gdi32" niche NULL }
+    pub fn SetColorSpace(hdc ∈ windef.HDC, hcs ∈ windef.HCOLORSPACE) (r ∈ Option(windef.HCOLORSPACE)) ensure hdc' ↦ _ { host expr call SetColorSpace stdcall lib "gdi32" niche NULL }
     pub fn DeleteColorSpace(hcs ∈ windef.HCOLORSPACE) (r ∈ minwindef.BOOL) { host expr call DeleteColorSpace stdcall lib "gdi32" }
-    pub fn GetICMProfileA(hdc ∈ windef.HDC, pBufSize ∈ minwindef.DWORD inout, pszFilename ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where pBufSize <= len(pszFilename) { host expr call GetICMProfileA(hdc, &pBufSize, pszFilename) stdcall lib "gdi32" }
-    pub fn SetICMProfileA(hdc ∈ windef.HDC, lpFileName ∈ String) (r ∈ minwindef.BOOL) where nulfree(lpFileName) { host expr call SetICMProfileA stdcall lib "gdi32" }
-    pub fn GetDeviceGammaRamp(hdc ∈ windef.HDC, lpRamp ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where len(lpRamp) >= 1536 { host expr call GetDeviceGammaRamp stdcall lib "gdi32" }
-    pub fn SetDeviceGammaRamp(hdc ∈ windef.HDC, lpRamp ∈ Array(0..255)) (r ∈ minwindef.BOOL) where len(lpRamp) >= 1536 ensure lpRamp' == lpRamp { host expr call SetDeviceGammaRamp stdcall lib "gdi32" }
+    pub fn GetICMProfileA(hdc ∈ windef.HDC, pBufSize ∈ minwindef.DWORD inout, pszFilename ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where pBufSize <= len(pszFilename) ensure hdc' ↦ _ { host expr call GetICMProfileA(hdc, &pBufSize, pszFilename) stdcall lib "gdi32" }
+    pub fn GetICMProfileA_null(hdc ∈ windef.HDC, pBufSize ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where pBufSize == 0 ensure hdc' ↦ _ { host expr call GetICMProfileA(hdc, &pBufSize, NULL) stdcall lib "gdi32" }
+    pub fn SetICMProfileA(hdc ∈ windef.HDC, lpFileName ∈ String) (r ∈ minwindef.BOOL) where nulfree(lpFileName) ensure hdc' ↦ _ { host expr call SetICMProfileA stdcall lib "gdi32" }
+    pub fn GetDeviceGammaRamp(hdc ∈ windef.HDC, lpRamp ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where len(lpRamp) >= 1536 ensure hdc' ↦ _ { host expr call GetDeviceGammaRamp stdcall lib "gdi32" }
+    pub fn SetDeviceGammaRamp(hdc ∈ windef.HDC, lpRamp ∈ Array(0..255)) (r ∈ minwindef.BOOL) where len(lpRamp) >= 1536 ensure lpRamp' == lpRamp && hdc' ↦ _ { host expr call SetDeviceGammaRamp stdcall lib "gdi32" }
     pub fn ColorMatchToTarget(hdc ∈ windef.HDC, hdcTarget ∈ windef.HDC, action ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call ColorMatchToTarget stdcall lib "gdi32" }
     pub fn UpdateICMRegKeyA(reserved ∈ minwindef.DWORD, lpszCMID ∈ String, lpszFileName ∈ String, command ∈ minwindef.UINT) (r ∈ minwindef.BOOL) where reserved == 0 && nulfree(lpszCMID) && nulfree(lpszFileName) { host expr call UpdateICMRegKeyA stdcall lib "gdi32" }
-    pub fn ColorCorrectPalette(hdc ∈ windef.HDC, hPal ∈ windef.HPALETTE, deFirst ∈ minwindef.DWORD, num ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call ColorCorrectPalette stdcall lib "gdi32" }
+    pub fn ColorCorrectPalette(hdc ∈ windef.HDC, hPal ∈ windef.HPALETTE, deFirst ∈ minwindef.DWORD, num ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call ColorCorrectPalette stdcall lib "gdi32" }
     pub fn wglCopyContext(a1 ∈ windef.HGLRC, a2 ∈ windef.HGLRC, a3 ∈ minwindef.UINT) (r ∈ minwindef.BOOL) { host expr call wglCopyContext stdcall lib "opengl32" }
-    pub fn wglCreateContext(a1 ∈ windef.HDC) (r ∈ Option(windef.HGLRC)) { host expr call wglCreateContext stdcall lib "opengl32" niche NULL }
-    pub fn wglCreateLayerContext(a1 ∈ windef.HDC, a2 ∈ minwindef.INT) (r ∈ Option(windef.HGLRC)) { host expr call wglCreateLayerContext stdcall lib "opengl32" niche NULL }
+    pub fn wglCreateContext(a1 ∈ windef.HDC) (r ∈ Option(windef.HGLRC)) ensure a1' ↦ _ { host expr call wglCreateContext stdcall lib "opengl32" niche NULL }
+    pub fn wglCreateLayerContext(a1 ∈ windef.HDC, a2 ∈ minwindef.INT) (r ∈ Option(windef.HGLRC)) ensure a1' ↦ _ { host expr call wglCreateLayerContext stdcall lib "opengl32" niche NULL }
     pub fn wglDeleteContext(a1 ∈ windef.HGLRC) (r ∈ minwindef.BOOL) { host expr call wglDeleteContext stdcall lib "opengl32" }
     pub fn wglGetCurrentContext() (r ∈ Option(windef.HGLRC)) { host expr call wglGetCurrentContext stdcall lib "opengl32" niche NULL }
     pub fn wglGetCurrentDC() (r ∈ Option(windef.HDC)) { host expr call wglGetCurrentDC stdcall lib "opengl32" niche NULL }
     pub fn wglMakeCurrent(a1 ∈ windef.HDC, a2 ∈ windef.HGLRC) (r ∈ minwindef.BOOL) { host expr call wglMakeCurrent stdcall lib "opengl32" }
     pub fn wglShareLists(a1 ∈ windef.HGLRC, a2 ∈ windef.HGLRC) (r ∈ minwindef.BOOL) { host expr call wglShareLists stdcall lib "opengl32" }
-    pub fn wglUseFontBitmapsA(a1 ∈ windef.HDC, a2 ∈ minwindef.DWORD, a3 ∈ minwindef.DWORD, a4 ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call wglUseFontBitmapsA stdcall lib "opengl32" }
-    pub fn SwapBuffers(a1 ∈ windef.HDC) (r ∈ minwindef.BOOL) { host expr call SwapBuffers stdcall lib "gdi32" }
-    pub fn wglSetLayerPaletteEntries(a1 ∈ windef.HDC, a2 ∈ minwindef.INT, a3 ∈ minwindef.INT, a4 ∈ minwindef.INT, a5 ∈ windef.COLORREF inout) (r ∈ minwindef.INT) { host expr call wglSetLayerPaletteEntries(a1, a2, a3, a4, &a5) stdcall lib "opengl32" }
-    pub fn wglRealizeLayerPalette(a1 ∈ windef.HDC, a2 ∈ minwindef.INT, a3 ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) { host expr call wglRealizeLayerPalette stdcall lib "opengl32" }
-    pub fn wglSwapLayerBuffers(a1 ∈ windef.HDC, a2 ∈ minwindef.UINT) (r ∈ minwindef.BOOL) { host expr call wglSwapLayerBuffers stdcall lib "opengl32" }
-    pub fn wglSwapMultipleBuffers(a1 ∈ minwindef.UINT, a2 ∈ WGLSWAP) (r ∈ minwindef.DWORD) { host expr call wglSwapMultipleBuffers(a1, &a2) stdcall lib "opengl32" }
+    pub fn wglUseFontBitmapsA(a1 ∈ windef.HDC, a2 ∈ minwindef.DWORD, a3 ∈ minwindef.DWORD, a4 ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) ensure a1' ↦ _ { host expr call wglUseFontBitmapsA stdcall lib "opengl32" }
+    pub fn SwapBuffers(a1 ∈ windef.HDC) (r ∈ minwindef.BOOL) ensure a1' ↦ _ { host expr call SwapBuffers stdcall lib "gdi32" }
+    pub fn wglSetLayerPaletteEntries(a1 ∈ windef.HDC, a2 ∈ minwindef.INT, a3 ∈ minwindef.INT, a4 ∈ minwindef.INT, a5 ∈ windef.COLORREF inout) (r ∈ minwindef.INT) ensure a1' ↦ _ { host expr call wglSetLayerPaletteEntries(a1, a2, a3, a4, &a5) stdcall lib "opengl32" }
+    pub fn wglRealizeLayerPalette(a1 ∈ windef.HDC, a2 ∈ minwindef.INT, a3 ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) ensure a1' ↦ _ { host expr call wglRealizeLayerPalette stdcall lib "opengl32" }
+    pub fn wglSwapLayerBuffers(a1 ∈ windef.HDC, a2 ∈ minwindef.UINT) (r ∈ minwindef.BOOL) ensure a1' ↦ _ { host expr call wglSwapLayerBuffers stdcall lib "opengl32" }
     pub R2_BLACK = 1
     pub R2_NOTMERGEPEN = 2
     pub R2_MASKNOTPEN = 3
@@ -1900,30 +2014,20 @@ module windows/wingdi {
     pub DISPLAYCONFIG_ADVANCED_COLOR_MODE_HDR = 2
 }
 // left out, BITMAP: it holds an address, and a program has none to give: CreateBitmapIndirect
-// left out, BITMAPINFO: its last field, bmiColors, is as long as the rest of it: CreateDIBSection, StretchDIBits
-// left out, CHARSETINFO: its field fs is a FONTSIGNATURE: its field fsUsb is an array of DWORD, and only bytes are held inside a record: TranslateCharsetInfo
-// left out, ENUMLOGFONTEXDVA: its field elfDesignVector is a DESIGNVECTOR: its field dvValues is an array of LONG, and only bytes are held inside a record: CreateFontIndirectExA
+// left out, BITMAPINFO: its last field, bmiColors, is as long as the rest of it: CreateDIBSection
+// left out, CHARSETINFO: its field fs is a FONTSIGNATURE: its layout is one `repr` cannot say: TranslateCharsetInfo
 // left out, GCP_RESULTSA: it holds an address, and a program has none to give: GetCharacterPlacementA
+// left out, HANDLETABLE: it holds an address, and a program has none to give: PlayEnhMetaFileRecord, PlayMetaFileRecord
+// left out, POLYTEXTA: it holds an address, and a program has none to give: PolyTextOutA
 // left out, XFORM: its field eM11 is a floating-point number: CombineTransform, GetWorldTransform, SetWorldTransform
+// left out, a count beside it says how many it is, which SAL does not tie to it: wglSwapMultipleBuffers
 // left out, a floating-point number, which no C call takes here: AngleArc, GetMiterLimit, SetMiterLimit, wglUseFontOutlinesA
-// left out, a pointer to what the header does not say: CreateDIBPatternBrushPt, SetDIBits, SetDIBitsToDevice
-// left out, a pointer whose direction the header does not say: GetDIBits, wglDescribeLayerPlane, wglGetLayerPaletteEntries
-// left out, a table of ABC, and a C table here is of bytes: GetCharABCWidthsA, GetCharABCWidthsI
-// left out, a table of ABCFLOAT, and a C table here is of bytes: GetCharABCWidthsFloatA
-// left out, a table of DWORD, and a C table here is of bytes: ExtCreatePen, PolyPolyline
-// left out, a table of HANDLETABLE, and a C table here is of bytes: PlayEnhMetaFileRecord, PlayMetaFileRecord
-// left out, a table of INT, and a C table here is of bytes: CreatePolyPolygonRgn, GetCharWidth32A, GetCharWidthA, GetCharWidthI, PolyPolygon
-// left out, a table of KERNINGPAIR, and a C table here is of bytes: GetKerningPairsA
-// left out, a table of LOGPALETTE, and a C table here is of bytes: CreatePalette
-// left out, a table of PALETTEENTRY, and a C table here is of bytes: AnimatePalette, GetEnhMetaFilePaletteEntries, GetPaletteEntries, GetSystemPaletteEntries, SetPaletteEntries
-// left out, a table of POINT, and a C table here is of bytes: CreatePolygonRgn, DPtoLP, LPtoDP, PlgBlt, PolyBezier, PolyBezierTo, PolyDraw, Polygon, Polyline, PolylineTo
-// left out, a table of POLYTEXTA, and a C table here is of bytes: PolyTextOutA
-// left out, a table of RGBQUAD, and a C table here is of bytes: GetDIBColorTable, SetDIBColorTable
-// left out, a table of RGBTRIPLE, and a C table here is of bytes: CheckColorsInGamut
-// left out, a table of TRIVERTEX, and a C table here is of bytes: GdiGradientFill, GradientFill
-// left out, a table of WORD, and a C table here is of bytes: GetGlyphIndicesA, GetTextExtentExPointI, GetTextExtentPointI
+// left out, a pointer to what the header does not say: CreateDIBPatternBrushPt, GdiGradientFill, GradientFill
+// left out, a pointer whose direction the header does not say: wglDescribeLayerPlane, wglGetLayerPaletteEntries
 // left out, a table of what is not read, and a C table here is of bytes: GetCharWidthFloatA
 // left out, it answers an address: wglGetProcAddress
-// left out, it is given a function, and SAL does not say until when the host calls it: EnumEnhMetaFile, EnumFontFamiliesA, EnumFontFamiliesExA, EnumFontsA, EnumICMProfilesA, EnumMetaFile, EnumObjects, LineDDA, SetAbortProc
+// left out, it is given a function, and SAL does not say until when the host calls it: EnumEnhMetaFile, EnumFontFamiliesA, EnumFontFamiliesExA, EnumFontsA, EnumICMProfilesA, EnumMetaFile, EnumObjects, SetAbortProc
 // left out, it is in winspool.drv, and a library's name ends in .dll (ADR 0169): DeviceCapabilitiesA
+// left out, its function answers nothing, and one a program lends to C answers an integer: LineDDA
+// left out, its points are as many as its counts add to, and SAL says one: CreatePolyPolygonRgn, PolyPolygon, PolyPolyline
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): AddFontResourceExW, AddFontResourceW, CopyEnhMetaFileW, CopyMetaFileW, CreateColorSpaceW, CreateDCW, CreateEnhMetaFileW, CreateFontIndirectExW, CreateFontIndirectW, CreateFontW, CreateICW, CreateMetaFileW, CreateScalableFontResourceW, DeviceCapabilitiesW, EnumFontFamiliesExW, EnumFontFamiliesW, EnumFontsW, EnumICMProfilesW, ExtTextOutW, GetCharABCWidthsFloatW, GetCharABCWidthsW, GetCharWidth32W, GetCharWidthFloatW, GetCharWidthW, GetCharacterPlacementW, GetEnhMetaFileDescriptionW, GetEnhMetaFileW, GetGlyphIndicesW, GetGlyphOutlineW, GetICMProfileW, GetKerningPairsW, GetLogColorSpaceW, GetMetaFileW, GetObjectW, GetOutlineTextMetricsW, GetTextExtentExPointW, GetTextExtentPoint32W, GetTextExtentPointW, GetTextFaceW, GetTextMetricsW, PolyTextOutW, RemoveFontResourceExW, RemoveFontResourceW, ResetDCW, SetICMProfileW, StartDocW, TextOutW, UpdateICMRegKeyW, wglUseFontBitmapsW, wglUseFontOutlinesW

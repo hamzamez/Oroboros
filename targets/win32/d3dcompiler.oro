@@ -76,11 +76,10 @@ module windows/d3dcompiler {
     pub D3D_BLOB_TEST_COMPILE_PERF = 32770
     pub D3D_BLOB_TEST_COMPILE_REPORT = 32771
 }
+// left out, D3D_SHADER_DATA: it holds an address, and a program has none to give: D3DCompressShaders
+// left out, D3D_SHADER_MACRO: it holds an address, and a program has none to give: D3DCompile, D3DCompile2
 // left out, UTF-16 text: D3DCompileFromFile, D3DReadFileToBlob
 // left out, a COM interface: D3DDisassemble10Effect, D3DWriteBlobToFile
-// left out, a pointer to what the header does not say: D3DLoadModule, D3DReflectLibrary
-// left out, a pointer whose direction the header does not say: D3DCreateLinker
-// left out, a table of D3D_SHADER_DATA, and a C table here is of bytes: D3DCompressShaders
-// left out, a table of D3D_SHADER_MACRO, and a C table here is of bytes: D3DCompile, D3DCompile2
+// left out, a pointer to what the header does not say: D3DLoadModule
 // left out, a table of addresses: D3DDecompressShaders
-// left out, an address answered through a pointer: D3DCreateBlob, D3DCreateFunctionLinkingGraph, D3DDisassemble, D3DDisassembleRegion, D3DGetBlobPart, D3DGetDebugInfo, D3DGetInputAndOutputSignatureBlob, D3DGetInputSignatureBlob, D3DGetOutputSignatureBlob, D3DPreprocess, D3DReflect, D3DSetBlobPart, D3DStripShader
+// left out, an address answered through a pointer: D3DCreateBlob, D3DCreateFunctionLinkingGraph, D3DCreateLinker, D3DDisassemble, D3DDisassembleRegion, D3DGetBlobPart, D3DGetDebugInfo, D3DGetInputAndOutputSignatureBlob, D3DGetInputSignatureBlob, D3DGetOutputSignatureBlob, D3DPreprocess, D3DReflect, D3DReflectLibrary, D3DSetBlobPart, D3DStripShader

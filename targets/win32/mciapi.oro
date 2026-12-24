@@ -7,8 +7,8 @@ module windows/mciapi {
     use windows/winnt
     pub set MCIDEVICEID = 0..2^32-1
     pub set MCIERROR = 0..2^32-1
-    pub fn mciSendCommandA(mciId ∈ MCIDEVICEID, uMsg ∈ minwindef.UINT, dwParam1 ∈ basetsd.DWORD_PTR, dwParam2 ∈ basetsd.DWORD_PTR) (r ∈ MCIERROR) { host expr call mciSendCommandA stdcall lib "winmm" }
     pub fn mciSendStringA(lpstrCommand ∈ String, lpstrReturnString ∈ Array(0..255) inout, hwndCallback ∈ Option(windef.HWND)) (r ∈ MCIERROR) where nulfree(lpstrCommand) && len(lpstrReturnString) <= 2^32-1 { host expr call mciSendStringA(lpstrCommand, lpstrReturnString, len(lpstrReturnString), hwndCallback) stdcall lib "winmm" }
+    pub fn mciSendStringA_null(lpstrCommand ∈ String, uReturnLength ∈ minwindef.UINT, hwndCallback ∈ Option(windef.HWND)) (r ∈ MCIERROR) where nulfree(lpstrCommand) && uReturnLength == 0 { host expr call mciSendStringA(lpstrCommand, NULL, uReturnLength, hwndCallback) stdcall lib "winmm" }
     pub fn mciGetDeviceIDA(pszDevice ∈ String) (r ∈ MCIDEVICEID) where nulfree(pszDevice) { host expr call mciGetDeviceIDA stdcall lib "winmm" }
     pub fn mciGetDeviceIDFromElementIDA(dwElementID ∈ minwindef.DWORD, lpstrType ∈ String) (r ∈ MCIDEVICEID) where nulfree(lpstrType) { host expr call mciGetDeviceIDFromElementIDA stdcall lib "winmm" }
     pub fn mciGetErrorStringA(mcierr ∈ MCIERROR, pszText ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where len(pszText) <= 2^32-1 { host expr call mciGetErrorStringA(mcierr, pszText, len(pszText)) stdcall lib "winmm" }
@@ -364,5 +364,6 @@ module windows/mciapi {
     pub MCI_OVLY_WHERE_VIDEO = 1048576
 }
 // left out, UTF-16 text: mciLoadCommandResource
+// left out, a driver's message, whose words are addresses for the messages that say so: mciSendCommandA
 // left out, it answers an address: mciGetYieldProc
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): mciGetDeviceIDFromElementIDW, mciGetDeviceIDW, mciGetErrorStringW, mciSendCommandW, mciSendStringW

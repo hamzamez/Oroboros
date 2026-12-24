@@ -1,0 +1,111 @@
+# A direction, a count or a domain the header does not say, by the page of the function named, read on learn.microsoft.com on 2026-12-24.
+wingdi.GetTextExtentExPointA	first	lpnDx	no page's: the function has its name with NULL there, as programs call it, and the form given the table is GetTextExtentExPointA_lpnDx
+dpapi.CryptProtectMemory	is	pDataIn _Inout_updates_bytes_(cbDataIn)	its page: cbDataIn is the "number of bytes of memory pointed to", and past a shorter one it goes on
+dpapi.CryptProtectMemory	where	len(pDataIn) % 16 == 0	its page: "a multiple of the CRYPTPROTECTMEMORY_BLOCK_SIZE constant", 16 in dpapi.h
+dpapi.CryptUnprotectMemory	is	pDataIn _Inout_updates_bytes_(cbDataIn)	its page: cbDataIn is the "number of bytes of memory pointed to", and past a shorter one it goes on
+dpapi.CryptUnprotectMemory	where	len(pDataIn) % 16 == 0	its page: "a multiple of the CRYPTPROTECTMEMORY_BLOCK_SIZE constant", 16 in dpapi.h
+winnt.RtlCompareMemory	is	Source1 _In_reads_bytes_(Length)	its page, wdm's nf-wdm-rtlcomparememory: Length is "the number of bytes to compare"
+winnt.RtlCompareMemory	is	Source2 _In_reads_bytes_(Length)	its page, wdm's nf-wdm-rtlcomparememory: Length is "the number of bytes to compare"
+winnt.RtlIsZeroMemory	is	Buffer _In_reads_bytes_(Length)	its page, wdm's nf-wdm-rtliszeromemory
+winternl.RtlUniform	sal	Seed _Inout_	[in, out], "The seed value"
+winternl.RtlTimeToSecondsSince1970	sal	Time _In_	[in], "a LARGE_INTEGER structure that specifies the system time"
+winternl.RtlTimeToSecondsSince1970	sal	ElapsedSeconds _Out_	[out], "a variable that receives the number of seconds"
+winternl.NtQuerySystemTime	one	SystemTime	[out], "a LARGE_INTEGER structure that receives the system time"
+winternl.RtlLocalTimeToSystemTime	one	LocalTime	[in], "a LARGE_INTEGER structure"
+winternl.RtlLocalTimeToSystemTime	one	SystemTime	[out], "a LARGE_INTEGER structure that receives the returned system time"
+winhttp.WinHttpQueryAuthSchemes	one	lpdwSupportedSchemes	[out], "An unsigned integer that specifies a flag"
+winhttp.WinHttpQueryAuthSchemes	one	lpdwFirstScheme	[out], "An unsigned integer that specifies a flag"
+winhttp.WinHttpQueryAuthSchemes	one	pdwAuthTarget	[out], "An unsigned integer that specifies a flag"
+winhttp.WinHttpReceiveResponse	is	lpReserved _Reserved_	"This parameter is reserved and must be NULL"
+winhttp.WinHttpQueryOption	one	lpdwBufferLength	[in, out], "an unsigned long integer variable that contains the length of lpBuffer, in bytes"
+winhttp.WinHttpReadData	later	lpBuffer	its page: the buffer must remain valid until the call has completed, which under an asynchronous session is after it has answered
+winhttp.WinHttpReadDataEx	later	lpBuffer	its page: the buffer must remain valid until the call has completed, which under an asynchronous session is after it has answered
+winhttp.WinHttpWriteData	later	lpBuffer	its page: the buffer must remain valid until the call has completed, which under an asynchronous session is after it has answered
+winhttp.WinHttpWebSocketSend	later	pvBuffer	its page: the buffer must remain valid until the call has completed, which under an asynchronous session is after it has answered
+tlhelp32.Heap32ListFirst	sal	lphl _Inout_	its page: a HEAPLIST32, whose dwSize the caller sets
+tlhelp32.Heap32ListNext	sal	lphl _Inout_	its page: a HEAPLIST32, whose dwSize the caller sets
+tlhelp32.Heap32First	sal	lphe _Inout_	its page: a HEAPENTRY32, whose dwSize the caller sets, and which the next call goes on from
+tlhelp32.Heap32Next	sal	lphe _Inout_	its page: a HEAPENTRY32, whose dwSize the caller sets, and which the next call goes on from
+tlhelp32.HEAPLIST32	size	dwSize	its page: set it to sizeof(HEAPLIST32) before Heap32ListFirst
+tlhelp32.HEAPENTRY32	size	dwSize	its page: set it to sizeof(HEAPENTRY32) before Heap32First
+commctrl.FlatSB_GetScrollRange	sal	#3 _Out_	"an INT value that receives the minimum scroll range value"
+commctrl.FlatSB_GetScrollRange	sal	#4 _Out_	"an INT value that receives the maximum scroll range value"
+commctrl.FlatSB_GetScrollInfo	sal	#3 _Inout_	"a SCROLLINFO structure that will receive the information", whose cbSize and fMask the caller sets
+commctrl.FlatSB_SetScrollInfo	sal	psi _In_	"a SCROLLINFO structure that contains the new information"
+http.HttpCreateHttpHandle	one	RequestQueueHandle	[out], "a variable that receives a handle to the request queue"
+http.HttpCreateRequestQueue	one	RequestQueueHandle	[out], "a variable that receives a handle to the request queue"
+http.HttpCreateServerSession	one	ServerSessionId	[out], "the variable that receives the ID of the server session"
+http.HttpCreateUrlGroup	one	pUrlGroupId	[out], "the variable that receives the ID of the URL Group"
+wscapi.WscGetSecurityProviderHealth	sal	pHealth _Out_	[out], "a variable that takes the value of one of the members of the WSC_SECURITY_PROVIDER_HEALTH enumeration"
+shlobj_core.DAD_SetDragImage	sal	pptOffset _In_	"the coordinates used as the hot spot"
+msacm.acmDriverID	sal	phadid _Out_	"a buffer that receives a handle identifying the installed driver"
+msacm.acmDriverOpen	sal	phad _Out_	"a buffer that receives the new driver instance handle"
+msacm.acmStreamSize	sal	pdwOutputBytes _Out_	"a variable that contains the size, in bytes, of the source or destination buffer", what the call answers
+msacm.acmStreamOpen	sal	phas _Out_	"a handle that will receive the new stream handle"
+msacm.acmStreamOpen	sal	had _In_opt_	"If this parameter is NULL, all suitable installed ACM drivers are queried"
+msacm.acmStreamOpen	sal	pwfltr _In_opt_	"If no filtering operation is desired, this parameter can be NULL"
+msacm.acmStreamOpen	where	fdwOpen / 65536 % 8 != 3	its page: with CALLBACK_FUNCTION dwCallback is the address of a function to call
+msacm.acmFormatSuggest	sal	had _In_opt_	"If this parameter is NULL, the ACM attempts to find the best driver"
+msacm.acmFormatSuggest	sal	pwfxSrc _In_	"a WAVEFORMATEX structure that identifies the source format"
+msacm.acmFormatSuggest	sal	pwfxDst _Inout_	"a WAVEFORMATEX structure that will receive the suggested destination format", some members of which the flags have the caller set
+msacm.acmFormatSuggest	where	cbwfxDst <= 18	"Size, in bytes, available for the destination format", and a WAVEFORMATEX has 18
+msacm.acmStreamOpen	sal	pwfxSrc _In_	"a WAVEFORMATEX structure that identifies the desired format"
+msacm.acmStreamOpen	sal	pwfxDst _In_	"a WAVEFORMATEX structure that identifies the desired format"
+mmeapi.waveOutOpen	where	pwfx.cbSize == 0	WAVEFORMATEX's page: cbSize is the "size, in bytes, of extra format information appended to the end", and a record here has none
+mmeapi.waveInOpen	where	pwfx.cbSize == 0	WAVEFORMATEX's page: cbSize is the "size, in bytes, of extra format information appended to the end", and a record here has none
+msacm.acmStreamOpen	where	pwfxSrc.cbSize == 0	WAVEFORMATEX's page: cbSize is the "size, in bytes, of extra format information appended to the end", and a record here has none
+msacm.acmStreamOpen	where	pwfxDst.cbSize == 0	WAVEFORMATEX's page: cbSize is the "size, in bytes, of extra format information appended to the end", and a record here has none
+msacm.acmFormatSuggest	where	pwfxSrc.cbSize == 0	WAVEFORMATEX's page: cbSize is the "size, in bytes, of extra format information appended to the end", and a record here has none
+winfax.FaxConnectFaxServerA	one	FaxHandle	[out], "a variable that receives a fax server handle"
+winfax.FaxSetRoutingInfoA	is	RoutingInfoBuffer _In_reads_bytes_(RoutingInfoBufferSize)	RoutingInfoBufferSize is "the size of the buffer, in bytes, pointed to by the RoutingInfoBuffer parameter"
+ole2.OleGetAutoConvert	one	clsidOld	[in], "The CLSID for the object"
+ole2.OleGetAutoConvert	one	pClsidNew	[out], "a variable to receive the new CLSID"
+ole2.OleRegGetMiscStatus	one	clsid	[in], "The CLSID of the class"
+ole2.OleRegGetMiscStatus	one	pdwStatus	[out], "the variable that receives the status information"
+ole2.OleInitialize	is	pvReserved _Reserved_	"This parameter is reserved and must be NULL"
+ole2.IsAccelerator	one	lpMsg	[in], "the keystroke message to be translated"
+ole2.IsAccelerator	one	lpwCmd	[out], "a variable to receive the corresponding command identifier"
+olectl.OleTranslateColor	sal	lpcolorref _Out_	[out], "the caller's variable that receives the converted COLORREF result"
+olectl.OleTranslateColor	sal	hpal _In_opt_	its page's table: of a color that is no index the palette may be NULL
+resapi.ResUtilIsResourceClassEqual	sal	prci _In_	[in], "a CLUS_RESOURCE_CLASS_INFO structure"
+resapi.ResUtilGetResourceDependencyByClass	sal	prci _In_	[in], "a CLUS_RESOURCE_CLASS_INFO structure"
+resapi.ResUtilGetResourceDependencyByClassEx	sal	prci _In_	[in], "a CLUS_RESOURCE_CLASS_INFO structure"
+madcapcl.McastApiStartup	one	Version	"the version of multicast (MCAST) that the client wishes to use", and out, "the version of MCAST implemented on the system"
+wtsapi32.WTSQueryListenerConfigA	is	pReserved _Reserved_	"This parameter is reserved. Always set this parameter to NULL"
+wtsapi32.WTSCreateListenerA	is	pReserved _Reserved_	"This parameter is reserved. Always set this parameter to NULL"
+wtsapi32.WTSSetListenerSecurityA	is	pReserved _Reserved_	"This parameter is reserved. Always set this parameter to NULL"
+wtsapi32.WTSGetListenerSecurityA	is	pReserved _Reserved_	"This parameter is reserved. Always set this parameter to NULL"
+wtsapi32.WTSGetListenerSecurityA	is	pSecurityDescriptor _Out_writes_bytes_opt_(nLength)	[out, optional], and nLength is "the size, in bytes, of the SECURITY_DESCRIPTOR structure"
+oleauto.RevokeActiveObject	is	pvReserved _Reserved_	"Reserved for future use. Must be null"
+oleauto.VarI2FromCy	sal	psOut _Out_	"The resulting value"
+dde.DdeSetQualityOfService	sal	pqosPrev _Out_	[out], "a SECURITY_QUALITY_OF_SERVICE structure that receives the previous quality of service values"
+dhcpcsdk.DhcpCApiInitialize	one	Version	[out], "the DHCP version implemented by the client"
+dhcpv6csdk.Dhcpv6CApiInitialize	one	Version	[out], "the DHCPv6 version implemented by the client"
+winldap.ldap_delete_extA	is	ServerControls _In_opt_	"Optional", and NULL where there are none
+winldap.ldap_delete_extA	is	ClientControls _In_opt_	"Optional", and NULL where there are none
+winldap.ldap_delete_ext_sA	is	ServerControls _In_opt_	"Optional", and NULL where there are none
+winldap.ldap_delete_ext_sA	is	ClientControls _In_opt_	"Optional", and NULL where there are none
+winldap.ldap_compare_extA	is	ServerControls _In_opt_	"Optional", and NULL where there are none
+winldap.ldap_compare_extA	is	ClientControls _In_opt_	"Optional", and NULL where there are none
+winldap.ldap_compare_ext_sA	is	ServerControls _In_opt_	"Optional", and NULL where there are none
+winldap.ldap_compare_ext_sA	is	ClientControls _In_opt_	"Optional", and NULL where there are none
+winldap.ldap_extended_operationA	is	ServerControls _In_opt_	"Optional", and NULL where there are none
+winldap.ldap_extended_operationA	is	ClientControls _In_opt_	"Optional", and NULL where there are none
+winldap.ldap_start_tls_sA	is	ServerControls _In_opt_	"Optional", and NULL where there are none
+winldap.ldap_start_tls_sA	is	ClientControls _In_opt_	"Optional", and NULL where there are none
+winldap.ldap_delete_extA	sal	MessageNumber _Out_	[out], "The message ID" for the request
+winldap.ldap_compare_extA	sal	MessageNumber _Out_	[out], "The message ID" for the request
+winldap.ldap_extended_operationA	sal	MessageNumber _Out_	[out], "The message ID" for the request
+winldap.ldap_compare_extA	is	Data _In_opt_	"The berval attribute value", NULL where Value is given
+winldap.ldap_compare_ext_sA	is	Data _In_opt_	"The berval attribute value", NULL where Value is given
+winldap.ldap_extended_operationA	sal	Data _In_opt_	"If NULL, no data is sent to the server"
+winldap.ldap_start_tls_sA	is	ServerReturnValue _Out_	[out], "a ULONG that may contain a server error code"
+winldap.ldap_start_tls_sA	is	result _Out_opt_	"Pass in NULL if you do not want" the message
+winnt.RtlCompareMemory	dll	ntdll	asked of the DLLs (exports.py, Windows 10.0.26300): the 32-bit kernel32 exports no such name, ntdll does on both
+evntrace.ProcessTraceAddBufferToBufferStream	dll	sechost	its page: "Sechost.dll on Windows 8.1", and advapi32 exports no such name
+winnls.RestoreThreadPreferredUILanguages	left	no DLL of this Windows exports it where the SDK says	asked of the DLLs (exports.py, Windows 10.0.26300): kernel32 has no such name, kernelbase has, and its page names no DLL
+winnls.SetThreadPreferredUILanguages2	left	no DLL of this Windows exports it where the SDK says	asked of the DLLs (exports.py, Windows 10.0.26300): kernel32 has no such name, kernelbase has, and its page names no DLL
+sysinfoapi.GetSystemLeapSecondInformation	left	no DLL of this Windows exports it where the SDK says	asked of the DLLs (exports.py, Windows 10.0.26300): kernel32 has no such name, kernelbase has, and its page names no DLL
+evntrace.TraceConfigureLastBranchRecord	left	no DLL of this Windows exports it where the SDK says	its page says advapi32, which has no such name (exports.py, Windows 10.0.26300)
+dpa_dsa.DSA_Clone	left	no DLL of this Windows exports it where the SDK says	its page says comctl32, whose version 5 in the system folder has no such name (exports.py); version 6 is a manifest's to ask for
+dpa_dsa.DSA_GetSize	left	no DLL of this Windows exports it where the SDK says	its page says comctl32, whose version 5 in the system folder has no such name (exports.py); version 6 is a manifest's to ask for

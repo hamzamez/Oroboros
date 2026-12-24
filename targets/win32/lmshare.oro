@@ -66,6 +66,6 @@ module windows/lmshare {
     pub PERM_FILE_WRITE = 2
     pub PERM_FILE_CREATE = 4
 }
+// left out, SAL says _When_ of a pointer, and no more: NetFileEnum, NetFileGetInfo, NetServerAliasDel, NetServerAliasEnum, NetSessionEnum, NetShareAdd, NetShareDelEx, NetShareEnum, NetShareEnumSticky
 // left out, UTF-16 text: NetConnectionEnum, NetSessionGetInfo, NetShareCheck, NetShareDel, NetShareDelSticky, NetShareGetInfo, NetShareSetInfo
 // left out, a count written sizeof(SERVER_ALIAS_INFO_0): NetServerAliasAdd
-// left out, a pointer whose direction the header does not say: NetFileEnum, NetFileGetInfo, NetServerAliasDel, NetServerAliasEnum, NetSessionEnum, NetShareAdd, NetShareDelEx, NetShareEnum, NetShareEnumSticky

@@ -107,6 +107,94 @@ func TestWin32sDraftsAreTheirEvidences(t *testing.T) {
 	}
 }
 
+// drafted is the draft of the evidence with rows and claims changed: a function's line, or why it is left out.
+func drafted(t *testing.T, row func(*winhdr.Row), keep func(winhdr.Claim) bool) func(mod, fn string) string {
+	rows, err := winhdr.ReadRows(win32Dir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i := range rows {
+		row(&rows[i])
+	}
+	claims, err := winhdr.ReadClaims(win32Dir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	hand, err := winhdr.ReadHand(filepath.Join(root, "targets"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	m := winhdr.NewModel(rows, slices.DeleteFunc(claims, func(c winhdr.Claim) bool { return !keep(c) }), hand)
+	m.Draft()
+	files := m.Files()
+	return func(mod, fn string) string {
+		if why := m.Left()[mod][fn]; why != "" {
+			return "left out, " + why
+		}
+		for l := range strings.Lines(files[mod]) {
+			if strings.HasPrefix(l, "    pub fn "+fn+"(") {
+				return l
+			}
+		}
+		return ""
+	}
+}
+
+// TestWhatADraftDoesNotSay holds the rules that leave a function out, or narrow it, to one function each: what stands is refused or bounded, and with the claim taken away, or the row changed, it is not.
+func TestWhatADraftDoesNotSay(t *testing.T) {
+	cases := []struct {
+		mod, fn, says string // what its line says, or its reason
+		planted       string // and what it says once the fault is planted
+		claim         string // the claim taken away,
+		from, to      string // or what is changed in its row
+	}{
+		{"synchapi", "InitializeSRWLock", "neither moved nor copied", "pub fn", "winnt.RTL_SRWLOCK", "", ""},
+		{"wingdi", "PolyPolygon", "as many as its counts add to", "pub fn", "wingdi.PolyPolygon", "", ""},
+		{"ktmw32", "CreateTransaction", "niche -1", "niche NULL", "ktmw32.CreateTransaction", "", ""},
+		{"mmeapi", "waveOutOpen", "fdwOpen / 65536 % 8 != 3", "pub fn", "mmeapi.waveOutOpen", "", ""},
+		{"processenv", "FreeEnvironmentStringsA", "left out", "pub fn", "processenv.FreeEnvironmentStringsA", "", ""},
+		{"wingdi", "Polygon", "cpt >= 0 && 8 * cpt <= len(apt)", "IN or OUT of it, and not that it is one", "", "_In_reads_(cpt)", "IN"},
+		{"winevt", "EvtSetChannelConfigProperty", "one member of which is an address", "", "", "", ""},
+		{"winbase", "BuildCommDCBA", "lpDCB ∈ DCB", "", "", "", ""},
+		{"evntprov", "EventWrite", "UserDataCount == 0", "16 * UserDataCount <= len(UserData)", "evntprov.EVENT_DATA_DESCRIPTOR", "", ""},
+		{"winsvc", "StartServiceA", "dwNumServiceArgs == 0", "a table of addresses", "", "_In_reads_opt_(dwNumServiceArgs)", "_In_reads_(dwNumServiceArgs)"},
+		{"webservices", "WsWriteText", "the head of a longer one", "pub fn", "webservices.WS_XML_TEXT", "", ""},
+		{"processthreadsapi", "CreateProcessA", "dwCreationFlags / 524288 % 2 == 0", "pub fn", "processthreadsapi.CreateProcessA", "", ""},
+		{"sqlext", "SQLParamOptions", "after the call has answered", "whose direction", "sqlext.SQLParamOptions", "", ""},
+		{"memoryapi", "ReadProcessMemory", "lpBaseAddress ∈ basetsd.ULONG_PTR", "a pointer to what the header does not say", "memoryapi.ReadProcessMemory", "", ""},
+		{"sql", "SQLRowCount", "RowCount ∈ sqltypes.SQLLEN", "differs between x86_64 and i686", "sqltypes.SQLLEN", "", ""},
+		{"tdh", "TdhSetDecodingParameter", "address", "pub fn", "tdh.TDH_CONTEXT", "", ""},
+		{"wingdi", "CreateBrushIndirect", "plbrush.lbStyle <= 3", "pub fn", "wingdi.CreateBrushIndirect", "", ""},
+		{"shlobj_core", "SHGetFolderPathA", "lib \"shell32\"", "in several DLLs", "shlobj_core.SHGetFolderPathA", "", ""},
+	}
+	same := drafted(t, func(*winhdr.Row) {}, func(winhdr.Claim) bool { return true })
+	faulty := drafted(t, func(r *winhdr.Row) {
+		for _, c := range cases {
+			if c.from != "" && r.Kind == "fn" && r.Name == c.fn {
+				r.Text = strings.Replace(r.Text, c.from, c.to, 1)
+			}
+		}
+	}, func(k winhdr.Claim) bool {
+		for _, c := range cases {
+			if c.claim == k.Name {
+				return false
+			}
+		}
+		return true
+	})
+	for _, c := range cases {
+		if got := same(c.mod, c.fn); !strings.Contains(got, c.says) {
+			t.Errorf("%s.%s: %q does not say %q", c.mod, c.fn, got, c.says)
+		}
+		if c.planted == "" {
+			continue
+		}
+		if got := faulty(c.mod, c.fn); !strings.Contains(got, c.planted) || strings.Contains(got, c.says) {
+			t.Errorf("planted, %s.%s: %q", c.mod, c.fn, got)
+		}
+	}
+}
+
 // installed is clang and the SDK, or the test is skipped.
 func installed(t *testing.T) (clang, sdk string, units []winhdr.Unit) {
 	if testing.Short() {
@@ -190,6 +278,9 @@ type question struct{ mod, name, line, sig string }
 var (
 	reConst = regexp.MustCompile(`(?m)^    pub (\w+) = (-?\d+)$`)
 	reDecl  = regexp.MustCompile(`^(?:declare|define) (.*?)@(?:"\\01_?([^"@]+)(?:@\d+)?"|([\w$.]+))\((.*?)\)(?: #| local|$)`)
+	reBits  = regexp.MustCompile(`(^|\.)bits\d*$`)
+	reHeld  = regexp.MustCompile(`(?m)^    // (\w+)\.(bits\d*), by its bits: (.*)$`)
+	reLaid  = regexp.MustCompile(`^\s*(\d+):(\d+)-(\d+) \| .*?(\w+)\r?$`)
 	reError = regexp.MustCompile(`ask\.c:(\d+):\d+: (?:fatal )?error: (.*)`)
 )
 
@@ -224,6 +315,17 @@ func questions(t *testing.T, target string, tg *emit.Target, m *winhdr.Model) (o
 		if err != nil {
 			t.Fatalf("%s: %v", n, err)
 		}
+		if ns := m.Numbers(mod, p.CSym); len(ns) > 0 { // an address given as a number crosses as an integer of its width, in the same register or the same place of the stack
+			front, args, _ := strings.Cut(strings.TrimSuffix(sig, ")"), "(")
+			as, width := strings.Split(args, ", "), map[string]string{"windows": "i64", "windows32": "i32"}[target]
+			for _, i := range ns {
+				if as[i] != width {
+					t.Errorf("%s: address %d is %s, and an address is %s", n, i, as[i], width)
+				}
+				as[i] = "word"
+			}
+			sig = front + "(" + strings.Join(as, ", ") + ")"
+		}
 		out = append(out, question{mod, p.CSym, "void *a_" + strconv.Itoa(len(out)) + "(void) { return (void *)" + p.CSym + "; }", sig})
 	}
 	for _, n := range slices.Sorted(maps.Keys(m.CName)) {
@@ -244,7 +346,7 @@ func questions(t *testing.T, target string, tg *emit.Target, m *winhdr.Model) (o
 		fmt.Fprintf(&b, `_Static_assert(sizeof(%s) == %d, "size"); _Static_assert(_Alignof(%s) == %d, "alignment");`, c, size, c, align)
 		for i, l := range labels {
 			l = strings.ReplaceAll(strings.ReplaceAll(l, "-", "_"), "`", "")
-			if path := m.CPath[n][l]; path != "" {
+			if path := m.CPath[n][l]; path != "" && !reBits.MatchString(path) { // an integer that holds bits is no member of C's: bitsRefused
 				fmt.Fprintf(&b, ` _Static_assert(__builtin_offsetof(%s, %s) == %d, "%s");`, c, path, offs[i], l)
 			}
 		}
@@ -517,6 +619,98 @@ func clangRefuses(t *testing.T, clang string, units []winhdr.Unit, of [][]string
 	return bad
 }
 
+// held is what a drafted file says of an integer that holds bits: whose are which.
+type held struct{ mod, rec, field, says string }
+
+// bitsHeld are those of every file.
+func bitsHeld(t *testing.T) (out []held) {
+	fs, _ := filepath.Glob(filepath.Join(root, "targets", "win32", "*.oro"))
+	for _, f := range fs {
+		b, err := os.ReadFile(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, c := range reHeld.FindAllStringSubmatch(string(b), -1) {
+			out = append(out, held{strings.TrimSuffix(filepath.Base(f), ".oro"), c[1], c[2], c[3]})
+		}
+	}
+	return out
+}
+
+// bitsRefused holds them to where clang lays each field: the byte of its integer, and its bits there.
+func bitsRefused(t *testing.T, clang string, units []winhdr.Unit, of [][]string, on string, tg *emit.Target, m *winhdr.Model, hs []held) (bad []string) {
+	dir := t.TempDir()
+	asked := make([]bool, len(hs))
+	for i, u := range units {
+		var b strings.Builder
+		b.WriteString(u.Source())
+		n := 0
+		for k, h := range hs {
+			if _, ok := tg.Layouts["windows/"+h.mod+"."+h.rec]; !ok { // no function reaches it
+				asked[k] = true
+			}
+			if !asked[k] && slices.Contains(of[i], h.mod) {
+				asked[k] = true
+				n++
+				fmt.Fprintf(&b, "struct oro_%d { %s r; }; _Static_assert(sizeof(struct oro_%d) > 0, \"\");\n", k, m.CName[h.mod+"."+h.rec], k)
+			}
+		}
+		if n == 0 {
+			continue
+		}
+		src := filepath.Join(dir, "bits.c")
+		if err := os.WriteFile(src, []byte(b.String()), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		o, err := exec.Command(clang, "-w", "--target="+winhdr.Triples[on], "-fsyntax-only", "-Xclang", "-fdump-record-layouts", src).Output()
+		if err != nil {
+			t.Fatalf("%s: %v", u.Name, err)
+		}
+		for _, block := range strings.Split(string(o), "*** Dumping AST Record Layout")[1:] {
+			ls := strings.Split(strings.TrimLeft(block, "\r\n"), "\n")
+			var k int
+			if _, name, _ := strings.Cut(ls[0], "| struct oro_"); name == "" {
+				continue
+			} else if k, err = strconv.Atoi(strings.TrimSpace(name)); err != nil {
+				t.Fatal(err)
+			}
+			laid := map[string]bool{}
+			for _, l := range ls {
+				if f := reLaid.FindStringSubmatch(l); f != nil {
+					at, _ := strconv.Atoi(f[1])
+					lo, _ := strconv.Atoi(f[2])
+					hi, _ := strconv.Atoi(f[3])
+					laid[fmt.Sprintf("%s %d..%d", f[4], 8*at+lo, 8*at+hi)] = true
+				}
+			}
+			h := hs[k]
+			labels, offs, _, _, err := tg.FieldLayout("windows/" + h.mod + "." + h.rec)
+			at := slices.Index(labels, h.field)
+			if err != nil || at < 0 {
+				t.Fatalf("%v has no layout: %v %v", h, labels, err)
+			}
+			for _, f := range strings.Split(h.says, ", ") {
+				name, r, _ := strings.Cut(f, " ")
+				from, to, two := strings.Cut(r, "..")
+				if !two {
+					to = from
+				}
+				lo, _ := strconv.Atoi(from)
+				hi, _ := strconv.Atoi(to)
+				if !laid[fmt.Sprintf("%s %d..%d", name, 8*int(offs[at])+lo, 8*int(offs[at])+hi)] {
+					bad = append(bad, fmt.Sprintf("%s.%s: %s is not its bits %s", h.mod, h.rec, name, r))
+				}
+			}
+		}
+	}
+	for k, h := range hs {
+		if !asked[k] {
+			bad = append(bad, h.mod+"."+h.rec+": no unit reads its header")
+		}
+	}
+	return bad
+}
+
 // headersOf are the modules each unit reads, by clang's own list of what it opened.
 func headersOf(t *testing.T, clang string, units []winhdr.Unit) (out [][]string) {
 	for _, u := range units {
@@ -568,6 +762,23 @@ func TestWin32sDraftsAreClangs(t *testing.T) {
 		}
 		if bad := clangRefuses(t, clang, units, of, on, qs); len(bad) > 0 {
 			t.Errorf("%s: %d refused by clang:\n%s", target, len(bad), strings.Join(bad[:min(len(bad), 40)], "\n"))
+		}
+		hs := bitsHeld(t)
+		if len(hs) < 20 {
+			t.Errorf("%d integers of bits, fewer than there are", len(hs))
+		}
+		if bad := bitsRefused(t, clang, units, of, on, tg, m, hs); len(bad) > 0 {
+			t.Errorf("%s: %d fields of bits elsewhere for clang:\n%s", target, len(bad), strings.Join(bad[:min(len(bad), 40)], "\n"))
+		}
+		// PLANTED: a field of bits one further
+		one := slices.IndexFunc(hs, func(h held) bool { return h.rec == "DCB" })
+		if one < 0 || !strings.Contains(hs[one].says, "fDtrControl 4..5") {
+			t.Fatal("no fDtrControl to plant in")
+		}
+		moved := []held{hs[one]}
+		moved[0].says = strings.Replace(moved[0].says, "fDtrControl 4..5", "fDtrControl 5..6", 1)
+		if bad := bitsRefused(t, clang, units, of, on, tg, m, moved); len(bad) != 1 || !strings.Contains(bad[0], "fDtrControl") {
+			t.Errorf("%s: planted, fDtrControl one bit further: %v", target, bad)
 		}
 		// PLANTED, each caught: a parameter too few, one of another width, an answer of none, another convention, a constant one off, a constant of the other sign, a field moved, a record too long, a name the header has not
 		var plants []question

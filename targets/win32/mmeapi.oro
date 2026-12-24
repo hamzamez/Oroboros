@@ -57,7 +57,7 @@ module windows/mmeapi {
     pub fn waveOutGetVolume(hwo ∈ Option(HWAVEOUT)) (pdwVolume ∈ minwindef.DWORD, r ∈ mmsyscom.MMRESULT) { host expr call waveOutGetVolume(hwo, &pdwVolume) stdcall lib "winmm" }
     pub fn waveOutSetVolume(hwo ∈ Option(HWAVEOUT), dwVolume ∈ minwindef.DWORD) (r ∈ mmsyscom.MMRESULT) { host expr call waveOutSetVolume stdcall lib "winmm" }
     pub fn waveOutGetErrorTextA(mmrError ∈ mmsyscom.MMRESULT, pszText ∈ Array(0..255) inout) (r ∈ mmsyscom.MMRESULT) where len(pszText) <= 2^32-1 { host expr call waveOutGetErrorTextA(mmrError, pszText, len(pszText)) stdcall lib "winmm" }
-    pub fn waveOutOpen(uDeviceID ∈ minwindef.UINT, pwfx ∈ WAVEFORMATEX, dwCallback ∈ basetsd.DWORD_PTR, dwInstance ∈ basetsd.DWORD_PTR, fdwOpen ∈ minwindef.DWORD) (phwo ∈ Option(HWAVEOUT), r ∈ mmsyscom.MMRESULT) { host expr call waveOutOpen(&phwo, uDeviceID, &pwfx, dwCallback, dwInstance, fdwOpen) stdcall lib "winmm" }
+    pub fn waveOutOpen(uDeviceID ∈ minwindef.UINT, pwfx ∈ WAVEFORMATEX, dwCallback ∈ basetsd.DWORD_PTR, dwInstance ∈ basetsd.DWORD_PTR, fdwOpen ∈ minwindef.DWORD) (phwo ∈ Option(HWAVEOUT), r ∈ mmsyscom.MMRESULT) where pwfx.cbSize == 0 && fdwOpen / 65536 % 8 != 3 { host expr call waveOutOpen(&phwo, uDeviceID, &pwfx, dwCallback, dwInstance, fdwOpen) stdcall lib "winmm" }
     pub fn waveOutClose(hwo ∈ HWAVEOUT) (r ∈ mmsyscom.MMRESULT) { host expr call waveOutClose stdcall lib "winmm" }
     pub fn waveOutPause(hwo ∈ HWAVEOUT) (r ∈ mmsyscom.MMRESULT) { host expr call waveOutPause stdcall lib "winmm" }
     pub fn waveOutRestart(hwo ∈ HWAVEOUT) (r ∈ mmsyscom.MMRESULT) { host expr call waveOutRestart stdcall lib "winmm" }
@@ -69,18 +69,17 @@ module windows/mmeapi {
     pub fn waveOutGetPlaybackRate(hwo ∈ HWAVEOUT) (pdwRate ∈ minwindef.DWORD, r ∈ mmsyscom.MMRESULT) { host expr call waveOutGetPlaybackRate(hwo, &pdwRate) stdcall lib "winmm" }
     pub fn waveOutSetPlaybackRate(hwo ∈ HWAVEOUT, dwRate ∈ minwindef.DWORD) (r ∈ mmsyscom.MMRESULT) { host expr call waveOutSetPlaybackRate stdcall lib "winmm" }
     pub fn waveOutGetID(hwo ∈ HWAVEOUT) (puDeviceID ∈ minwindef.UINT, r ∈ mmsyscom.MMRESULT) { host expr call waveOutGetID(hwo, &puDeviceID) stdcall lib "winmm" }
-    pub fn waveOutMessage(hwo ∈ Option(HWAVEOUT), uMsg ∈ minwindef.UINT, dw1 ∈ basetsd.DWORD_PTR, dw2 ∈ basetsd.DWORD_PTR) (r ∈ mmsyscom.MMRESULT) { host expr call waveOutMessage stdcall lib "winmm" }
     pub fn waveInGetNumDevs() (r ∈ minwindef.UINT) { host expr call waveInGetNumDevs stdcall lib "winmm" }
     pub fn waveInGetErrorTextA(mmrError ∈ mmsyscom.MMRESULT, pszText ∈ Array(0..255) inout) (r ∈ mmsyscom.MMRESULT) where len(pszText) <= 2^32-1 { host expr call waveInGetErrorTextA(mmrError, pszText, len(pszText)) stdcall lib "winmm" }
-    pub fn waveInOpen(uDeviceID ∈ minwindef.UINT, pwfx ∈ WAVEFORMATEX, dwCallback ∈ basetsd.DWORD_PTR, dwInstance ∈ basetsd.DWORD_PTR, fdwOpen ∈ minwindef.DWORD) (phwi ∈ Option(HWAVEIN), r ∈ mmsyscom.MMRESULT) { host expr call waveInOpen(&phwi, uDeviceID, &pwfx, dwCallback, dwInstance, fdwOpen) stdcall lib "winmm" }
+    pub fn waveInOpen(uDeviceID ∈ minwindef.UINT, pwfx ∈ WAVEFORMATEX, dwCallback ∈ basetsd.DWORD_PTR, dwInstance ∈ basetsd.DWORD_PTR, fdwOpen ∈ minwindef.DWORD) (phwi ∈ Option(HWAVEIN), r ∈ mmsyscom.MMRESULT) where pwfx.cbSize == 0 && fdwOpen / 65536 % 8 != 3 { host expr call waveInOpen(&phwi, uDeviceID, &pwfx, dwCallback, dwInstance, fdwOpen) stdcall lib "winmm" }
     pub fn waveInClose(hwi ∈ HWAVEIN) (r ∈ mmsyscom.MMRESULT) { host expr call waveInClose stdcall lib "winmm" }
     pub fn waveInStart(hwi ∈ HWAVEIN) (r ∈ mmsyscom.MMRESULT) { host expr call waveInStart stdcall lib "winmm" }
     pub fn waveInStop(hwi ∈ HWAVEIN) (r ∈ mmsyscom.MMRESULT) { host expr call waveInStop stdcall lib "winmm" }
     pub fn waveInReset(hwi ∈ HWAVEIN) (r ∈ mmsyscom.MMRESULT) { host expr call waveInReset stdcall lib "winmm" }
     pub fn waveInGetPosition(hwi ∈ HWAVEIN, pmmt ∈ Array(0..255) inout) (r ∈ mmsyscom.MMRESULT) where len(pmmt) <= 2^32-1 { host expr call waveInGetPosition(hwi, pmmt, len(pmmt)) stdcall lib "winmm" }
-    pub fn waveInGetID(hwi ∈ HWAVEIN, puDeviceID ∈ minwindef.UINT inout) (r ∈ mmsyscom.MMRESULT) { host expr call waveInGetID(hwi, &puDeviceID) stdcall lib "winmm" }
-    pub fn waveInMessage(hwi ∈ Option(HWAVEIN), uMsg ∈ minwindef.UINT, dw1 ∈ basetsd.DWORD_PTR, dw2 ∈ basetsd.DWORD_PTR) (r ∈ mmsyscom.MMRESULT) { host expr call waveInMessage stdcall lib "winmm" }
+    pub fn waveInGetID(hwi ∈ HWAVEIN) (puDeviceID ∈ minwindef.UINT, r ∈ mmsyscom.MMRESULT) { host expr call waveInGetID(hwi, &puDeviceID) stdcall lib "winmm" }
     pub fn midiOutGetNumDevs() (r ∈ minwindef.UINT) { host expr call midiOutGetNumDevs stdcall lib "winmm" }
+    pub fn midiStreamOpen(puDeviceID ∈ Array(0..255) inout, cMidi ∈ minwindef.DWORD, dwCallback ∈ basetsd.DWORD_PTR, dwInstance ∈ basetsd.DWORD_PTR, fdwOpen ∈ minwindef.DWORD) (phms ∈ Option(HMIDISTRM), r ∈ mmsyscom.MMRESULT) where 4 * cMidi <= len(puDeviceID) && fdwOpen / 65536 % 8 != 3 { host expr call midiStreamOpen(&phms, puDeviceID, cMidi, dwCallback, dwInstance, fdwOpen) stdcall lib "winmm" }
     pub fn midiStreamClose(hms ∈ HMIDISTRM) (r ∈ mmsyscom.MMRESULT) { host expr call midiStreamClose stdcall lib "winmm" }
     pub fn midiStreamProperty(hms ∈ HMIDISTRM, lppropdata ∈ Array(0..255) inout, dwProperty ∈ minwindef.DWORD) (r ∈ mmsyscom.MMRESULT) where len(lppropdata) >= 8 { host expr call midiStreamProperty stdcall lib "winmm" }
     pub fn midiStreamPosition(hms ∈ HMIDISTRM, lpmmt ∈ Array(0..255) inout) (r ∈ mmsyscom.MMRESULT) where len(lpmmt) <= 2^32-1 { host expr call midiStreamPosition(hms, lpmmt, len(lpmmt)) stdcall lib "winmm" }
@@ -92,29 +91,27 @@ module windows/mmeapi {
     pub fn midiOutGetVolume(hmo ∈ Option(HMIDIOUT)) (pdwVolume ∈ minwindef.DWORD, r ∈ mmsyscom.MMRESULT) { host expr call midiOutGetVolume(hmo, &pdwVolume) stdcall lib "winmm" }
     pub fn midiOutSetVolume(hmo ∈ Option(HMIDIOUT), dwVolume ∈ minwindef.DWORD) (r ∈ mmsyscom.MMRESULT) { host expr call midiOutSetVolume stdcall lib "winmm" }
     pub fn midiOutGetErrorTextA(mmrError ∈ mmsyscom.MMRESULT, pszText ∈ Array(0..255) inout) (r ∈ mmsyscom.MMRESULT) where len(pszText) <= 2^32-1 { host expr call midiOutGetErrorTextA(mmrError, pszText, len(pszText)) stdcall lib "winmm" }
-    pub fn midiOutOpen(uDeviceID ∈ minwindef.UINT, dwCallback ∈ basetsd.DWORD_PTR, dwInstance ∈ basetsd.DWORD_PTR, fdwOpen ∈ minwindef.DWORD) (phmo ∈ Option(HMIDIOUT), r ∈ mmsyscom.MMRESULT) { host expr call midiOutOpen(&phmo, uDeviceID, dwCallback, dwInstance, fdwOpen) stdcall lib "winmm" }
+    pub fn midiOutOpen(uDeviceID ∈ minwindef.UINT, dwCallback ∈ basetsd.DWORD_PTR, dwInstance ∈ basetsd.DWORD_PTR, fdwOpen ∈ minwindef.DWORD) (phmo ∈ Option(HMIDIOUT), r ∈ mmsyscom.MMRESULT) where fdwOpen / 65536 % 8 != 3 { host expr call midiOutOpen(&phmo, uDeviceID, dwCallback, dwInstance, fdwOpen) stdcall lib "winmm" }
     pub fn midiOutClose(hmo ∈ HMIDIOUT) (r ∈ mmsyscom.MMRESULT) { host expr call midiOutClose stdcall lib "winmm" }
     pub fn midiOutShortMsg(hmo ∈ HMIDIOUT, dwMsg ∈ minwindef.DWORD) (r ∈ mmsyscom.MMRESULT) { host expr call midiOutShortMsg stdcall lib "winmm" }
     pub fn midiOutReset(hmo ∈ HMIDIOUT) (r ∈ mmsyscom.MMRESULT) { host expr call midiOutReset stdcall lib "winmm" }
+    pub fn midiOutCachePatches(hmo ∈ HMIDIOUT, uBank ∈ minwindef.UINT, pwpa ∈ Array(0..255), fuCache ∈ minwindef.UINT) (r ∈ mmsyscom.MMRESULT) where len(pwpa) >= 256 ensure pwpa' == pwpa { host expr call midiOutCachePatches stdcall lib "winmm" }
+    pub fn midiOutCacheDrumPatches(hmo ∈ HMIDIOUT, uPatch ∈ minwindef.UINT, pwkya ∈ Array(0..255), fuCache ∈ minwindef.UINT) (r ∈ mmsyscom.MMRESULT) where len(pwkya) >= 256 ensure pwkya' == pwkya { host expr call midiOutCacheDrumPatches stdcall lib "winmm" }
     pub fn midiOutGetID(hmo ∈ HMIDIOUT) (puDeviceID ∈ minwindef.UINT, r ∈ mmsyscom.MMRESULT) { host expr call midiOutGetID(hmo, &puDeviceID) stdcall lib "winmm" }
-    pub fn midiOutMessage(hmo ∈ Option(HMIDIOUT), uMsg ∈ minwindef.UINT, dw1 ∈ basetsd.DWORD_PTR, dw2 ∈ basetsd.DWORD_PTR) (r ∈ mmsyscom.MMRESULT) { host expr call midiOutMessage stdcall lib "winmm" }
     pub fn midiInGetNumDevs() (r ∈ minwindef.UINT) { host expr call midiInGetNumDevs stdcall lib "winmm" }
     pub fn midiInGetErrorTextA(mmrError ∈ mmsyscom.MMRESULT, pszText ∈ Array(0..255) inout) (r ∈ mmsyscom.MMRESULT) where len(pszText) <= 2^32-1 { host expr call midiInGetErrorTextA(mmrError, pszText, len(pszText)) stdcall lib "winmm" }
-    pub fn midiInOpen(uDeviceID ∈ minwindef.UINT, dwCallback ∈ basetsd.DWORD_PTR, dwInstance ∈ basetsd.DWORD_PTR, fdwOpen ∈ minwindef.DWORD) (phmi ∈ Option(HMIDIIN), r ∈ mmsyscom.MMRESULT) { host expr call midiInOpen(&phmi, uDeviceID, dwCallback, dwInstance, fdwOpen) stdcall lib "winmm" }
+    pub fn midiInOpen(uDeviceID ∈ minwindef.UINT, dwCallback ∈ basetsd.DWORD_PTR, dwInstance ∈ basetsd.DWORD_PTR, fdwOpen ∈ minwindef.DWORD) (phmi ∈ Option(HMIDIIN), r ∈ mmsyscom.MMRESULT) where fdwOpen / 65536 % 8 != 3 { host expr call midiInOpen(&phmi, uDeviceID, dwCallback, dwInstance, fdwOpen) stdcall lib "winmm" }
     pub fn midiInClose(hmi ∈ HMIDIIN) (r ∈ mmsyscom.MMRESULT) { host expr call midiInClose stdcall lib "winmm" }
     pub fn midiInStart(hmi ∈ HMIDIIN) (r ∈ mmsyscom.MMRESULT) { host expr call midiInStart stdcall lib "winmm" }
     pub fn midiInStop(hmi ∈ HMIDIIN) (r ∈ mmsyscom.MMRESULT) { host expr call midiInStop stdcall lib "winmm" }
     pub fn midiInReset(hmi ∈ HMIDIIN) (r ∈ mmsyscom.MMRESULT) { host expr call midiInReset stdcall lib "winmm" }
     pub fn midiInGetID(hmi ∈ HMIDIIN) (puDeviceID ∈ minwindef.UINT, r ∈ mmsyscom.MMRESULT) { host expr call midiInGetID(hmi, &puDeviceID) stdcall lib "winmm" }
-    pub fn midiInMessage(hmi ∈ Option(HMIDIIN), uMsg ∈ minwindef.UINT, dw1 ∈ basetsd.DWORD_PTR, dw2 ∈ basetsd.DWORD_PTR) (r ∈ mmsyscom.MMRESULT) { host expr call midiInMessage stdcall lib "winmm" }
     pub fn auxGetNumDevs() (r ∈ minwindef.UINT) { host expr call auxGetNumDevs stdcall lib "winmm" }
     pub fn auxSetVolume(uDeviceID ∈ minwindef.UINT, dwVolume ∈ minwindef.DWORD) (r ∈ mmsyscom.MMRESULT) { host expr call auxSetVolume stdcall lib "winmm" }
     pub fn auxGetVolume(uDeviceID ∈ minwindef.UINT) (pdwVolume ∈ minwindef.DWORD, r ∈ mmsyscom.MMRESULT) { host expr call auxGetVolume(uDeviceID, &pdwVolume) stdcall lib "winmm" }
-    pub fn auxOutMessage(uDeviceID ∈ minwindef.UINT, uMsg ∈ minwindef.UINT, dw1 ∈ basetsd.DWORD_PTR, dw2 ∈ basetsd.DWORD_PTR) (r ∈ mmsyscom.MMRESULT) { host expr call auxOutMessage stdcall lib "winmm" }
     pub fn mixerGetNumDevs() (r ∈ minwindef.UINT) { host expr call mixerGetNumDevs stdcall lib "winmm" }
     pub fn mixerOpen(uMxId ∈ minwindef.UINT, dwCallback ∈ basetsd.DWORD_PTR, dwInstance ∈ basetsd.DWORD_PTR, fdwOpen ∈ minwindef.DWORD) (phmx ∈ Option(HMIXER), r ∈ mmsyscom.MMRESULT) { host expr call mixerOpen(&phmx, uMxId, dwCallback, dwInstance, fdwOpen) stdcall lib "winmm" }
     pub fn mixerClose(hmx ∈ HMIXER) (r ∈ mmsyscom.MMRESULT) { host expr call mixerClose stdcall lib "winmm" }
-    pub fn mixerMessage(hmx ∈ Option(HMIXER), uMsg ∈ minwindef.UINT, dwParam1 ∈ basetsd.DWORD_PTR, dwParam2 ∈ basetsd.DWORD_PTR) (r ∈ minwindef.DWORD) { host expr call mixerMessage stdcall lib "winmm" }
     pub fn mixerGetID(hmxobj ∈ Option(HMIXEROBJ), fdwId ∈ minwindef.DWORD) (puMxId ∈ minwindef.UINT, r ∈ mmsyscom.MMRESULT) { host expr call mixerGetID(hmxobj, &puMxId, fdwId) stdcall lib "winmm" }
     pub WAVERR_BADFORMAT = 32
     pub WAVERR_STILLPLAYING = 33
@@ -362,8 +359,7 @@ module windows/mmeapi {
 // left out, MIXERCONTROLDETAILS: it holds a union no one member of which says it whole: mixerGetControlDetailsA, mixerSetControlDetails
 // left out, MIXERLINEA: its field Target is a struct of no name: mixerGetLineInfoA
 // left out, MIXERLINECONTROLSA: it holds an address, and a program has none to give: mixerGetLineControlsA
-// left out, a table of UINT, and a C table here is of bytes: midiStreamOpen
-// left out, a table of WORD, and a C table here is of bytes: midiOutCacheDrumPatches, midiOutCachePatches
+// left out, a driver's message, whose words are addresses for the messages that say so: auxOutMessage, midiInMessage, midiOutMessage, mixerMessage, waveInMessage, waveOutMessage
 // left out, pmh: its MIDIHDR is the host's until later, and SAL does not say until when: midiInAddBuffer, midiInPrepareHeader, midiInUnprepareHeader, midiOutLongMsg, midiOutPrepareHeader, midiOutUnprepareHeader, midiStreamOut
 // left out, pwh: its WAVEHDR is the host's until later, and SAL does not say until when: waveInAddBuffer, waveInPrepareHeader, waveInUnprepareHeader, waveOutPrepareHeader, waveOutUnprepareHeader, waveOutWrite
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): auxGetDevCapsW, midiInGetDevCapsW, midiInGetErrorTextW, midiOutGetDevCapsW, midiOutGetErrorTextW, mixerGetControlDetailsW, mixerGetDevCapsW, mixerGetLineControlsW, mixerGetLineInfoW, waveInGetDevCapsW, waveInGetErrorTextW, waveOutGetDevCapsW, waveOutGetErrorTextW

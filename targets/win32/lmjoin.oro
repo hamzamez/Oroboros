@@ -67,4 +67,4 @@ module windows/lmjoin {
 }
 // left out, NETSETUP_PROVISIONING_PARAMS: it holds an address, and a program has none to give: NetCreateProvisioningPackage
 // left out, UTF-16 text: NetAddAlternateComputerName, NetGetJoinableOUs, NetJoinDomain, NetProvisionComputerAccount, NetRemoveAlternateComputerName, NetRequestOfflineDomainJoin, NetRequestProvisioningPackageInstall, NetSetPrimaryComputerName, NetValidateName
-// left out, a pointer whose direction the header does not say: NetEnumerateComputerNames, NetGetAadJoinInformation, NetGetJoinInformation
+// left out, an address answered through a pointer: NetEnumerateComputerNames, NetGetAadJoinInformation, NetGetJoinInformation

@@ -7,6 +7,8 @@ module windows/ntsecapi {
     use windows/lsalookup
     use windows/minwindef
     use windows/winnt
+    pub set AUDIT_POLICY_INFORMATION = record { AuditSubCategoryGuid ∈ guiddef.GUID, AuditingInformation ∈ minwindef.ULONG, AuditCategoryGuid ∈ guiddef.GUID }
+    repr AUDIT_POLICY_INFORMATION c(AuditSubCategoryGuid, AuditingInformation, AuditCategoryGuid)
     pub set LSA_HANDLE = host "LSA_HANDLE__*"
     pub set POLICY_AUDIT_EVENT_TYPE = -2^31..2^31-1
     pub set POLICY_DOMAIN_INFORMATION_CLASS = -2^31..2^31-1
@@ -14,22 +16,32 @@ module windows/ntsecapi {
     pub set POLICY_NOTIFICATION_INFORMATION_CLASS = -2^31..2^31-1
     pub set SecHandle = record { dwLower ∈ basetsd.ULONG_PTR, dwUpper ∈ basetsd.ULONG_PTR }
     repr SecHandle c(dwLower, dwUpper)
-    pub set TRUSTED_DOMAIN_INFORMATION_EX = record { Name ∈ lsalookup.LSA_UNICODE_STRING, FlatName ∈ lsalookup.LSA_UNICODE_STRING, Sid ∈ basetsd.ULONG_PTR, TrustDirection ∈ minwindef.ULONG, TrustType ∈ minwindef.ULONG, TrustAttributes ∈ minwindef.ULONG }
+    pub set TRUSTED_DOMAIN_INFORMATION_EX = record { Name ∈ lsalookup.LSA_UNICODE_STRING, FlatName ∈ lsalookup.LSA_UNICODE_STRING, Sid ∈ Option(winnt.PSID), TrustDirection ∈ minwindef.ULONG, TrustType ∈ minwindef.ULONG, TrustAttributes ∈ minwindef.ULONG }
     repr TRUSTED_DOMAIN_INFORMATION_EX c(Name, FlatName, Sid, TrustDirection, TrustType, TrustAttributes)
     pub set TRUSTED_INFORMATION_CLASS = -2^31..2^31-1
+    pub fn LsaCallAuthenticationPackage(LsaHandle ∈ winnt.HANDLE, AuthenticationPackage ∈ minwindef.ULONG, ProtocolSubmitBuffer ∈ Array(0..255), ProtocolReturnBuffer ∈ Option(ptr)) (ReturnBufferLength ∈ minwindef.ULONG, ProtocolStatus ∈ bcrypt.NTSTATUS, r ∈ bcrypt.NTSTATUS) where len(ProtocolSubmitBuffer) <= 2^32-1 ensure ProtocolSubmitBuffer' == ProtocolSubmitBuffer { host expr call LsaCallAuthenticationPackage(LsaHandle, AuthenticationPackage, ProtocolSubmitBuffer, len(ProtocolSubmitBuffer), ProtocolReturnBuffer, &ReturnBufferLength, &ProtocolStatus) stdcall lib "secur32" }
     pub fn LsaDeregisterLogonProcess(LsaHandle ∈ winnt.HANDLE) (r ∈ bcrypt.NTSTATUS) { host expr call LsaDeregisterLogonProcess stdcall lib "secur32" }
     pub fn LsaConnectUntrusted() (LsaHandle ∈ Option(winnt.HANDLE), r ∈ bcrypt.NTSTATUS) { host expr call LsaConnectUntrusted(&LsaHandle) stdcall lib "secur32" }
     pub fn LsaFreeMemory(Buffer ∈ Option(ptr)) (r ∈ bcrypt.NTSTATUS) { host expr call LsaFreeMemory stdcall lib "advapi32" }
     pub fn LsaClose(ObjectHandle ∈ LSA_HANDLE) (r ∈ bcrypt.NTSTATUS) { host expr call LsaClose stdcall lib "advapi32" }
+    pub fn LsaSetCAPs(CAPDNs ∈ Option(ptr), CAPDNCount ∈ minwindef.ULONG, Flags ∈ minwindef.ULONG) (r ∈ bcrypt.NTSTATUS) where CAPDNCount == 0 { host expr call LsaSetCAPs stdcall lib "advapi32" }
     pub fn LsaSetDomainInformationPolicy(PolicyHandle ∈ LSA_HANDLE, InformationClass ∈ POLICY_DOMAIN_INFORMATION_CLASS, Buffer ∈ Option(ptr)) (r ∈ bcrypt.NTSTATUS) { host expr call LsaSetDomainInformationPolicy stdcall lib "advapi32" }
     pub fn LsaRegisterPolicyChangeNotification(InformationClass ∈ POLICY_NOTIFICATION_INFORMATION_CLASS, NotificationEventHandle ∈ winnt.HANDLE) (r ∈ bcrypt.NTSTATUS) { host expr call LsaRegisterPolicyChangeNotification stdcall lib "secur32" }
     pub fn LsaUnregisterPolicyChangeNotification(InformationClass ∈ POLICY_NOTIFICATION_INFORMATION_CLASS, NotificationEventHandle ∈ winnt.HANDLE) (r ∈ bcrypt.NTSTATUS) { host expr call LsaUnregisterPolicyChangeNotification stdcall lib "secur32" }
+    pub fn LsaRemoveAccountRights(PolicyHandle ∈ LSA_HANDLE, AccountSid ∈ winnt.PSID, AllRights ∈ winnt.BOOLEAN, UserRights ∈ Option(ptr), CountOfRights ∈ minwindef.ULONG) (r ∈ bcrypt.NTSTATUS) where CountOfRights == 0 { host expr call LsaRemoveAccountRights stdcall lib "advapi32" }
+    pub fn LsaDeleteTrustedDomain(PolicyHandle ∈ LSA_HANDLE, TrustedDomainSid ∈ winnt.PSID) (r ∈ bcrypt.NTSTATUS) { host expr call LsaDeleteTrustedDomain stdcall lib "advapi32" }
     pub fn LsaNtStatusToWinError(Status ∈ bcrypt.NTSTATUS) (r ∈ minwindef.ULONG) { host expr call LsaNtStatusToWinError stdcall lib "advapi32" }
     pub fn SystemFunction036(RandomBuffer ∈ Array(0..255) inout) (r ∈ winnt.BOOLEAN) where len(RandomBuffer) <= 2^32-1 { host expr call SystemFunction036(RandomBuffer, len(RandomBuffer)) stdcall lib "advapi32" }
     pub fn SystemFunction040(Memory ∈ Array(0..255) inout, OptionFlags ∈ minwindef.ULONG) (r ∈ bcrypt.NTSTATUS) where len(Memory) <= 2^32-1 { host expr call SystemFunction040(Memory, len(Memory), OptionFlags) stdcall lib "advapi32" }
     pub fn SystemFunction041(Memory ∈ Array(0..255) inout, OptionFlags ∈ minwindef.ULONG) (r ∈ bcrypt.NTSTATUS) where len(Memory) <= 2^32-1 { host expr call SystemFunction041(Memory, len(Memory), OptionFlags) stdcall lib "advapi32" }
+    pub fn AuditSetSystemPolicy(pAuditPolicy ∈ Array(0..255), dwPolicyCount ∈ minwindef.ULONG) (r ∈ winnt.BOOLEAN) where 36 * dwPolicyCount <= len(pAuditPolicy) ensure pAuditPolicy' == pAuditPolicy { host expr call AuditSetSystemPolicy stdcall lib "advapi32" }
+    pub fn AuditSetPerUserPolicy(pSid ∈ winnt.PSID, pAuditPolicy ∈ Array(0..255), dwPolicyCount ∈ minwindef.ULONG) (r ∈ winnt.BOOLEAN) where 36 * dwPolicyCount <= len(pAuditPolicy) ensure pAuditPolicy' == pAuditPolicy { host expr call AuditSetPerUserPolicy stdcall lib "advapi32" }
+    pub fn AuditLookupCategoryNameA(pAuditCategoryGuid ∈ guiddef.GUID) (ppszCategoryName ∈ Option(winnt.HostText), r ∈ winnt.BOOLEAN) { host expr call AuditLookupCategoryNameA(&pAuditCategoryGuid, &ppszCategoryName) stdcall lib "advapi32" }
+    pub fn AuditLookupSubCategoryNameA(pAuditSubCategoryGuid ∈ guiddef.GUID) (ppszSubCategoryName ∈ Option(winnt.HostText), r ∈ winnt.BOOLEAN) { host expr call AuditLookupSubCategoryNameA(&pAuditSubCategoryGuid, &ppszSubCategoryName) stdcall lib "advapi32" }
     pub fn AuditLookupCategoryIdFromCategoryGuid(pAuditCategoryGuid ∈ guiddef.GUID) (pAuditCategoryId ∈ POLICY_AUDIT_EVENT_TYPE, r ∈ winnt.BOOLEAN) { host expr call AuditLookupCategoryIdFromCategoryGuid(&pAuditCategoryGuid, &pAuditCategoryId) stdcall lib "advapi32" }
     pub fn AuditLookupCategoryGuidFromCategoryId(AuditCategoryId ∈ POLICY_AUDIT_EVENT_TYPE) (pAuditCategoryGuid ∈ guiddef.GUID, r ∈ winnt.BOOLEAN) { host expr call AuditLookupCategoryGuidFromCategoryId(AuditCategoryId, &pAuditCategoryGuid) stdcall lib "advapi32" }
+    pub fn AuditSetSecurity(SecurityInformation ∈ winnt.SECURITY_INFORMATION, pSecurityDescriptor ∈ winnt.PSECURITY_DESCRIPTOR) (r ∈ winnt.BOOLEAN) { host expr call AuditSetSecurity stdcall lib "advapi32" }
+    pub fn AuditQuerySecurity(SecurityInformation ∈ winnt.SECURITY_INFORMATION) (ppSecurityDescriptor ∈ Option(winnt.PSECURITY_DESCRIPTOR), r ∈ winnt.BOOLEAN) { host expr call AuditQuerySecurity(SecurityInformation, &ppSecurityDescriptor) stdcall lib "advapi32" }
     pub fn AuditSetGlobalSaclA(ObjectTypeName ∈ String, Acl ∈ Option(ptr)) (r ∈ winnt.BOOLEAN) where nulfree(ObjectTypeName) { host expr call AuditSetGlobalSaclA stdcall lib "advapi32" }
     pub LSA_MODE_PASSWORD_PROTECTED = 1
     pub LSA_MODE_INDIVIDUAL_ACCOUNTS = 2
@@ -603,15 +615,9 @@ module windows/ntsecapi {
 }
 // left out, LSA_OBJECT_ATTRIBUTES: it holds an address, and a program has none to give: LsaOpenPolicy
 // left out, LSA_STRING: it holds an address, and a program has none to give: LsaLogonUser, LsaLookupAuthenticationPackage, LsaRegisterLogonProcess
-// left out, LSA_UNICODE_STRING: it holds an address, and a program has none to give: LsaLookupNames, LsaLookupNames2, LsaOpenTrustedDomainByName, LsaQueryForestTrustInformation, LsaQueryForestTrustInformation2, LsaQueryTrustedDomainInfoByName, LsaRetrievePrivateData, LsaSetForestTrustInformation, LsaSetForestTrustInformation2, LsaSetTrustedDomainInfoByName, LsaStorePrivateData
+// left out, LSA_UNICODE_STRING: it holds an address, and a program has none to give: LsaAddAccountRights, LsaLookupNames, LsaLookupNames2, LsaOpenTrustedDomainByName, LsaQueryForestTrustInformation, LsaQueryForestTrustInformation2, LsaQueryTrustedDomainInfoByName, LsaRetrievePrivateData, LsaSetForestTrustInformation, LsaSetForestTrustInformation2, LsaSetTrustedDomainInfoByName, LsaStorePrivateData
 // left out, TRUSTED_DOMAIN_INFORMATION_EX: it holds an address, and a program has none to give: LsaCreateTrustedDomainEx
-// left out, a pointer to what the header does not say: AuditFree, LsaFreeReturnBuffer, LsaSetInformationPolicy
-// left out, a pointer whose direction the header does not say: AuditEnumerateCategories, AuditEnumerateSubCategories, AuditLookupCategoryNameA, AuditLookupSubCategoryNameA, AuditQuerySecurity, LsaCallAuthenticationPackage, LsaGetAppliedCAPIDs
-// left out, a table of AUDIT_POLICY_INFORMATION, and a C table here is of bytes: AuditSetSystemPolicy
-// left out, a table of GUID, and a C table here is of bytes: AuditComputeEffectivePolicyByToken, AuditQuerySystemPolicy
-// left out, a table of LSA_UNICODE_STRING, and a C table here is of bytes: LsaSetCAPs
-// left out, a table of addresses: LsaQueryCAPs
-// left out, an address answered through a pointer: AuditEnumeratePerUserPolicy, AuditQueryGlobalSaclA, LsaEnumerateAccountsWithUserRight, LsaEnumerateLogonSessions, LsaEnumerateTrustedDomains, LsaEnumerateTrustedDomainsEx, LsaGetLogonSessionData, LsaLookupSids, LsaLookupSids2, LsaQueryDomainInformationPolicy, LsaQueryInformationPolicy
-// left out, an address, PSECURITY_DESCRIPTOR: AuditSetSecurity
-// left out, an address, PSID: AuditComputeEffectivePolicyBySid, AuditQueryPerUserPolicy, AuditSetPerUserPolicy, LsaAddAccountRights, LsaDeleteTrustedDomain, LsaEnumerateAccountRights, LsaQueryTrustedDomainInfo, LsaRemoveAccountRights, LsaSetTrustedDomainInformation
+// left out, a handle of the program's written again through a pointer: LsaLookupSids, LsaLookupSids2
+// left out, a pointer to what the header does not say: AuditFree, LsaFreeReturnBuffer, LsaSetInformationPolicy, LsaSetTrustedDomainInformation
+// left out, an address answered through a pointer: AuditComputeEffectivePolicyBySid, AuditComputeEffectivePolicyByToken, AuditEnumerateCategories, AuditEnumeratePerUserPolicy, AuditEnumerateSubCategories, AuditQueryGlobalSaclA, AuditQueryPerUserPolicy, AuditQuerySystemPolicy, LsaEnumerateAccountRights, LsaEnumerateAccountsWithUserRight, LsaEnumerateLogonSessions, LsaEnumerateTrustedDomains, LsaEnumerateTrustedDomainsEx, LsaGetAppliedCAPIDs, LsaGetLogonSessionData, LsaQueryCAPs, LsaQueryDomainInformationPolicy, LsaQueryInformationPolicy, LsaQueryTrustedDomainInfo
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): AuditLookupCategoryNameW, AuditLookupSubCategoryNameW, AuditQueryGlobalSaclW, AuditSetGlobalSaclW

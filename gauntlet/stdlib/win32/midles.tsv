@@ -2,9 +2,9 @@ fn	MesEncodeIncrementalHandleCreate	dll=rpcrt4 x86=16	RPC_STATUS __stdcall MesEn
 fn	MesDecodeIncrementalHandleCreate	dll=rpcrt4 x86=12	RPC_STATUS __stdcall MesDecodeIncrementalHandleCreate(void *UserState, MIDL_ES_READ ReadFn, handle_t *pHandle)
 fn	MesIncrementalHandleReset	dll=rpcrt4 x86=24	RPC_STATUS __stdcall MesIncrementalHandleReset(handle_t Handle, void *UserState, MIDL_ES_ALLOC AllocFn, MIDL_ES_WRITE WriteFn, MIDL_ES_READ ReadFn, MIDL_ES_CODE Operation)
 fn	MesEncodeFixedBufferHandleCreate	dll=rpcrt4 x86=16	RPC_STATUS __stdcall MesEncodeFixedBufferHandleCreate(_Out_writes_bytes_(BufferSize) char *pBuffer, _In_ unsigned long BufferSize, _Out_ unsigned long *pEncodedSize, _Out_ handle_t *pHandle)
-fn	MesEncodeDynBufferHandleCreate	dll=rpcrt4 x86=12	RPC_STATUS __stdcall MesEncodeDynBufferHandleCreate(char **pBuffer, _Out_ unsigned long *pEncodedSize, _Out_ handle_t *pHandle)
+fn	MesEncodeDynBufferHandleCreate	dll=rpcrt4 x86=12	RPC_STATUS __stdcall MesEncodeDynBufferHandleCreate(_Outptr_result_bytebuffer_(*pEncodedSize) char **pBuffer, _Out_ unsigned long *pEncodedSize, _Out_ handle_t *pHandle)
 fn	MesDecodeBufferHandleCreate	dll=rpcrt4 x86=12	RPC_STATUS __stdcall MesDecodeBufferHandleCreate(_In_reads_bytes_(BufferSize) char *Buffer, _In_ unsigned long BufferSize, _Out_ handle_t *pHandle)
-fn	MesBufferHandleReset	dll=rpcrt4 x86=24	RPC_STATUS __stdcall MesBufferHandleReset(_In_ handle_t Handle, _In_ unsigned long HandleStyle, _In_ MIDL_ES_CODE Operation, _In_opt_ char **pBuffer, _In_ unsigned long BufferSize, _Out_opt_ unsigned long *pEncodedSize)
+fn	MesBufferHandleReset	dll=rpcrt4 x86=24	RPC_STATUS __stdcall MesBufferHandleReset(_In_ handle_t Handle, _In_ unsigned long HandleStyle, _In_ MIDL_ES_CODE Operation, _In_opt_ _At_(*pBuffer, _Pre_readable_byte_size_(BufferSize)) char **pBuffer, _In_ unsigned long BufferSize, _Out_opt_ unsigned long *pEncodedSize)
 fn	MesHandleFree	dll=rpcrt4 x86=4	RPC_STATUS __stdcall MesHandleFree(handle_t Handle)
 fn	MesInqProcEncodingId	dll=rpcrt4 x86=12	RPC_STATUS __stdcall MesInqProcEncodingId(handle_t Handle, PRPC_SYNTAX_IDENTIFIER pInterfaceId, unsigned long *pProcNum)
 fn	NdrMesSimpleTypeAlignSize	dll=rpcrt4 x86=4	size_t __stdcall NdrMesSimpleTypeAlignSize(handle_t)
@@ -28,9 +28,9 @@ fn	NdrMesSimpleTypeDecodeAll	dll=rpcrt4 x86=none	void __stdcall NdrMesSimpleType
 fn	NdrMesSimpleTypeEncodeAll	dll=rpcrt4 x86=none	void __stdcall NdrMesSimpleTypeEncodeAll(handle_t Handle, const MIDL_STUBLESS_PROXY_INFO *pProxyInfo, const void *pObject, short Size)
 fn	NdrMesSimpleTypeAlignSizeAll	dll=rpcrt4 x86=none	size_t __stdcall NdrMesSimpleTypeAlignSizeAll(handle_t Handle, const MIDL_STUBLESS_PROXY_INFO *pProxyInfo)
 type	MIDL_ES_CODE		typedef enum { MES_ENCODE, MES_DECODE, MES_ENCODE_NDR64 } MIDL_ES_CODE
-type	MIDL_ES_ALLOC		typedef void(__stdcall *MIDL_ES_ALLOC)(void *state, char **pbuffer, unsigned int *psize)
-type	MIDL_ES_WRITE		typedef void(__stdcall *MIDL_ES_WRITE)(void *state, char *buffer, unsigned int size)
-type	MIDL_ES_READ		typedef void(__stdcall *MIDL_ES_READ)(void *state, char **pbuffer, unsigned int *psize)
+type	MIDL_ES_ALLOC		typedef void(__stdcall *MIDL_ES_ALLOC)(IN OUT void *state, OUT char **pbuffer, IN OUT unsigned int *psize)
+type	MIDL_ES_WRITE		typedef void(__stdcall *MIDL_ES_WRITE)(IN OUT void *state, IN char *buffer, IN unsigned int size)
+type	MIDL_ES_READ		typedef void(__stdcall *MIDL_ES_READ)(IN OUT void *state, OUT char **pbuffer, IN OUT unsigned int *psize)
 type	MIDL_TYPE_PICKLING_INFO,PMIDL_TYPE_PICKLING_INFO		typedef struct _MIDL_TYPE_PICKLING_INFO { unsigned long Version; unsigned long Flags; UINT_PTR Reserved[3]; } MIDL_TYPE_PICKLING_INFO, *PMIDL_TYPE_PICKLING_INFO
 const	MES_ENCODE	0
 const	MES_DECODE	1

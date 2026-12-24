@@ -4,7 +4,6 @@ module windows/ipsectypes {
     use windows/basetsd
     use windows/fwptypes
     use windows/guiddef
-    pub set FWPM_FILTER0 = host "FWPM_FILTER0*"
     pub set IPSEC_AGGREGATE_DROP_PACKET_STATISTICS0 = record { invalidSpisOnInbound ∈ basetsd.UINT32, decryptionFailuresOnInbound ∈ basetsd.UINT32, authenticationFailuresOnInbound ∈ basetsd.UINT32, udpEspValidationFailuresOnInbound ∈ basetsd.UINT32, replayCheckFailuresOnInbound ∈ basetsd.UINT32, invalidClearTextInbound ∈ basetsd.UINT32, saNotInitializedOnInbound ∈ basetsd.UINT32, receiveOverIncorrectSaInbound ∈ basetsd.UINT32, secureReceivesNotMatchingFilters ∈ basetsd.UINT32 }
     repr IPSEC_AGGREGATE_DROP_PACKET_STATISTICS0 c(invalidSpisOnInbound, decryptionFailuresOnInbound, authenticationFailuresOnInbound, udpEspValidationFailuresOnInbound, replayCheckFailuresOnInbound, invalidClearTextInbound, saNotInitializedOnInbound, receiveOverIncorrectSaInbound, secureReceivesNotMatchingFilters)
     pub set IPSEC_AGGREGATE_DROP_PACKET_STATISTICS1 = record { invalidSpisOnInbound ∈ basetsd.UINT32, decryptionFailuresOnInbound ∈ basetsd.UINT32, authenticationFailuresOnInbound ∈ basetsd.UINT32, udpEspValidationFailuresOnInbound ∈ basetsd.UINT32, replayCheckFailuresOnInbound ∈ basetsd.UINT32, invalidClearTextInbound ∈ basetsd.UINT32, saNotInitializedOnInbound ∈ basetsd.UINT32, receiveOverIncorrectSaInbound ∈ basetsd.UINT32, secureReceivesNotMatchingFilters ∈ basetsd.UINT32, totalDropPacketsInbound ∈ basetsd.UINT32 }
@@ -38,8 +37,13 @@ module windows/ipsectypes {
     repr IPSEC_STATISTICS0 c(aggregateSaStatistics, espDropPacketStatistics, ahDropPacketStatistics, aggregateDropPacketStatistics, inboundTrafficStatistics, outboundTrafficStatistics)
     pub set IPSEC_STATISTICS1 = record { aggregateSaStatistics ∈ IPSEC_AGGREGATE_SA_STATISTICS0, espDropPacketStatistics ∈ IPSEC_ESP_DROP_PACKET_STATISTICS0, ahDropPacketStatistics ∈ IPSEC_AH_DROP_PACKET_STATISTICS0, aggregateDropPacketStatistics ∈ IPSEC_AGGREGATE_DROP_PACKET_STATISTICS1, inboundTrafficStatistics ∈ IPSEC_TRAFFIC_STATISTICS1, outboundTrafficStatistics ∈ IPSEC_TRAFFIC_STATISTICS1 }
     repr IPSEC_STATISTICS1 c(aggregateSaStatistics, espDropPacketStatistics, ahDropPacketStatistics, aggregateDropPacketStatistics, inboundTrafficStatistics, outboundTrafficStatistics)
+    pub set IPSEC_TRAFFIC0 = record { ipVersion ∈ fwptypes.FWP_IP_VERSION, localV6Address ∈ Array(0..255), remoteV6Address ∈ Array(0..255), trafficType ∈ IPSEC_TRAFFIC_TYPE, ipsecFilterId ∈ basetsd.UINT64, remotePort ∈ basetsd.UINT16 }
+    repr IPSEC_TRAFFIC0 c(ipVersion, localV6Address[16], remoteV6Address[16], trafficType, ipsecFilterId, remotePort)
+    pub set IPSEC_TRAFFIC1 = record { ipVersion ∈ fwptypes.FWP_IP_VERSION, localV6Address ∈ Array(0..255), remoteV6Address ∈ Array(0..255), trafficType ∈ IPSEC_TRAFFIC_TYPE, ipsecFilterId ∈ basetsd.UINT64, remotePort ∈ basetsd.UINT16, localPort ∈ basetsd.UINT16, ipProtocol ∈ basetsd.UINT8, localIfLuid ∈ basetsd.UINT64, realIfProfileId ∈ basetsd.UINT32 }
+    repr IPSEC_TRAFFIC1 c(ipVersion, localV6Address[16], remoteV6Address[16], trafficType, ipsecFilterId, remotePort, localPort, ipProtocol, localIfLuid, realIfProfileId)
     pub set IPSEC_TRAFFIC_STATISTICS0 = record { encryptedByteCount ∈ basetsd.UINT64, authenticatedAHByteCount ∈ basetsd.UINT64, authenticatedESPByteCount ∈ basetsd.UINT64, transportByteCount ∈ basetsd.UINT64, tunnelByteCount ∈ basetsd.UINT64, offloadByteCount ∈ basetsd.UINT64 }
     repr IPSEC_TRAFFIC_STATISTICS0 c(encryptedByteCount, authenticatedAHByteCount, authenticatedESPByteCount, transportByteCount, tunnelByteCount, offloadByteCount)
     pub set IPSEC_TRAFFIC_STATISTICS1 = record { encryptedByteCount ∈ basetsd.UINT64, authenticatedAHByteCount ∈ basetsd.UINT64, authenticatedESPByteCount ∈ basetsd.UINT64, transportByteCount ∈ basetsd.UINT64, tunnelByteCount ∈ basetsd.UINT64, offloadByteCount ∈ basetsd.UINT64, totalSuccessfulPackets ∈ basetsd.UINT64 }
     repr IPSEC_TRAFFIC_STATISTICS1 c(encryptedByteCount, authenticatedAHByteCount, authenticatedESPByteCount, transportByteCount, tunnelByteCount, offloadByteCount, totalSuccessfulPackets)
+    pub set IPSEC_TRAFFIC_TYPE = -2^31..2^31-1
 }

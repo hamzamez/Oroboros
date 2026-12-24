@@ -73,6 +73,7 @@ module windows/shellapi {
     repr SHQUERYRBINFO c(cbSize ∈ minwindef.DWORD = size, i64Size, i64NumItems) pack(ILP32 : 1)
     pub set SHSTOCKICONID = -2^31..2^31-1
     pub fn DragQueryFileA(hDrop ∈ HDROP, iFile ∈ minwindef.UINT, lpszFile ∈ Array(0..255) inout) (r ∈ minwindef.UINT) where len(lpszFile) <= 2^32-1 { host expr call DragQueryFileA(hDrop, iFile, lpszFile, len(lpszFile)) stdcall lib "shell32" }
+    pub fn DragQueryFileA_null(hDrop ∈ HDROP, iFile ∈ minwindef.UINT, cch ∈ minwindef.UINT) (r ∈ minwindef.UINT) where cch == 0 { host expr call DragQueryFileA(hDrop, iFile, NULL, cch) stdcall lib "shell32" }
     pub fn DragQueryPoint(hDrop ∈ HDROP) (ppt ∈ windef.POINT, r ∈ minwindef.BOOL) { host expr call DragQueryPoint(hDrop, &ppt) stdcall lib "shell32" }
     pub fn DragFinish(hDrop ∈ HDROP) () { host stmt call DragFinish stdcall lib "shell32" }
     pub fn DragAcceptFiles(hWnd ∈ windef.HWND, fAccept ∈ minwindef.BOOL) () { host stmt call DragAcceptFiles stdcall lib "shell32" }
@@ -96,6 +97,7 @@ module windows/shellapi {
     pub fn Shell_NotifyIconA(dwMessage ∈ minwindef.DWORD, lpData ∈ NOTIFYICONDATAA) (r ∈ minwindef.BOOL) { host expr call Shell_NotifyIconA(dwMessage, &lpData) stdcall lib "shell32" }
     pub fn Shell_NotifyIconGetRect(identifier ∈ NOTIFYICONIDENTIFIER) (iconLocation ∈ windef.RECT, r ∈ winnt.HRESULT) { host expr call Shell_NotifyIconGetRect(&identifier, &iconLocation) stdcall lib "shell32" }
     pub fn SHGetFileInfoA(pszPath ∈ String, dwFileAttributes ∈ minwindef.DWORD, psfi ∈ Array(0..255) inout, uFlags ∈ minwindef.UINT) (r ∈ basetsd.DWORD_PTR) where nulfree(pszPath) && len(psfi) <= 2^32-1 { host expr call SHGetFileInfoA(pszPath, dwFileAttributes, psfi, len(psfi), uFlags) stdcall lib "shell32" }
+    pub fn SHGetFileInfoA_null(pszPath ∈ String, dwFileAttributes ∈ minwindef.DWORD, cbFileInfo ∈ minwindef.UINT, uFlags ∈ minwindef.UINT) (r ∈ basetsd.DWORD_PTR) where nulfree(pszPath) && cbFileInfo == 0 { host expr call SHGetFileInfoA(pszPath, dwFileAttributes, NULL, cbFileInfo, uFlags) stdcall lib "shell32" }
     pub fn SHGetDiskFreeSpaceExA(pszDirectoryName ∈ String) (pulFreeBytesAvailableToCaller ∈ winnt.ULARGE_INTEGER, pulTotalNumberOfBytes ∈ winnt.ULARGE_INTEGER, pulTotalNumberOfFreeBytes ∈ winnt.ULARGE_INTEGER, r ∈ minwindef.BOOL) where nulfree(pszDirectoryName) ensure pszDirectoryName' ↦ _ { host expr call SHGetDiskFreeSpaceExA(pszDirectoryName, &pulFreeBytesAvailableToCaller, &pulTotalNumberOfBytes, &pulTotalNumberOfFreeBytes) stdcall lib "shell32" }
     pub fn SHGetNewLinkInfoA(pszLinkTo ∈ String, pszDir ∈ String, pszName ∈ Array(0..255) inout, uFlags ∈ minwindef.UINT) (pfMustCopy ∈ minwindef.BOOL, r ∈ minwindef.BOOL) where nulfree(pszLinkTo) && nulfree(pszDir) && len(pszName) >= 260 { host expr call SHGetNewLinkInfoA(pszLinkTo, pszDir, pszName, &pfMustCopy, uFlags) stdcall lib "shell32" }
     pub fn SHInvokePrinterCommandA(hwnd ∈ Option(windef.HWND), uAction ∈ minwindef.UINT, lpBuf1 ∈ String, lpBuf2 ∈ String, fModal ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) where nulfree(lpBuf1) && nulfree(lpBuf2) { host expr call SHInvokePrinterCommandA stdcall lib "shell32" }
@@ -103,6 +105,7 @@ module windows/shellapi {
     pub fn SHLoadNonloadedIconOverlayIdentifiers() (r ∈ winnt.HRESULT) { host expr call SHLoadNonloadedIconOverlayIdentifiers stdcall lib "shell32" }
     pub fn IsLFNDriveA(pszPath ∈ String) (r ∈ minwindef.BOOL) where nulfree(pszPath) { host expr call IsLFNDriveA stdcall lib "shell32" }
     pub fn IsLFNDriveA_null() (r ∈ minwindef.BOOL) { host expr call IsLFNDriveA(NULL) stdcall lib "shell32" }
+    pub fn SHGetUnreadMailCountW(hKeyUser ∈ Option(minwindef.HKEY), pszMailAddress ∈ Option(ptr), pszShellExecuteCommand ∈ Option(ptr), cchShellExecuteCommand ∈ minwindef.INT) (pdwCount ∈ minwindef.DWORD, pFileTime ∈ minwindef.FILETIME, r ∈ winnt.HRESULT) where cchShellExecuteCommand == 0 { host expr call SHGetUnreadMailCountW(hKeyUser, pszMailAddress, &pdwCount, &pFileTime, pszShellExecuteCommand, cchShellExecuteCommand) stdcall lib "shell32" }
     pub fn SHTestTokenMembership(hToken ∈ Option(winnt.HANDLE), ulRID ∈ minwindef.ULONG) (r ∈ minwindef.BOOL) { host expr call SHTestTokenMembership stdcall lib "shell32" }
     pub fn InitNetworkAddressControl() (r ∈ minwindef.BOOL) { host expr call InitNetworkAddressControl stdcall lib "shell32" }
     pub ABM_NEW = 0
@@ -393,10 +396,10 @@ module windows/shellapi {
     pub SIID_CLUSTEREDDRIVE = 140
     pub SIID_MAX_ICONS = 181
 }
+// left out, ASSOCIATIONELEMENT: it holds an address, and a program has none to give: AssocCreateForClasses
 // left out, SHCREATEPROCESSINFOW: it holds an address, and a program has none to give: SHCreateProcessAsUserW
 // left out, SHSTOCKICONINFO: its field szPath is an array of UTF-16, and only bytes are held inside a record: SHGetStockIconInfo
-// left out, UTF-16 text: CommandLineToArgvW, SHEnumerateUnreadMailAccountsW, SHEvaluateSystemCommandTemplate, SHGetDriveMedia, SHGetLocalizedName, SHGetUnreadMailCountW, SHIsFileAvailableOffline, SHRemoveLocalizedName, SHSetLocalizedName, SHSetUnreadMailCountW
-// left out, a pointer whose direction the header does not say: SHGetImageList, SHGetPropertyStoreForWindow
-// left out, a table of ASSOCIATIONELEMENT, and a C table here is of bytes: AssocCreateForClasses
+// left out, UTF-16 text: CommandLineToArgvW, SHEnumerateUnreadMailAccountsW, SHEvaluateSystemCommandTemplate, SHGetDriveMedia, SHGetLocalizedName, SHIsFileAvailableOffline, SHRemoveLocalizedName, SHSetLocalizedName, SHSetUnreadMailCountW
+// left out, an address answered through a pointer: SHGetImageList, SHGetPropertyStoreForWindow
 // left out, it takes any number of arguments: ShellMessageBoxA
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): DoEnvironmentSubstW, DragQueryFileW, ExtractAssociatedIconExW, ExtractAssociatedIconW, ExtractIconExW, ExtractIconW, FindExecutableW, IsLFNDriveW, SHEmptyRecycleBinW, SHFileOperationW, SHGetDiskFreeSpaceExW, SHGetFileInfoW, SHGetNewLinkInfoW, SHInvokePrinterCommandW, SHQueryRecycleBinW, ShellAboutW, ShellExecuteExW, ShellExecuteW, ShellMessageBoxW, Shell_NotifyIconW

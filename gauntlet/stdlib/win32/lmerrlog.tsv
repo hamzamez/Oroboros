@@ -1,5 +1,5 @@
 fn	NetErrorLogClear	dll=netapi32 x86=12	DWORD __stdcall NetErrorLogClear(_In_opt_ LPCWSTR UncServerName, _In_opt_ LPCWSTR BackupFile, _In_opt_ LPBYTE Reserved)
-fn	NetErrorLogRead	dll=netapi32 x86=44	DWORD __stdcall NetErrorLogRead(_In_opt_ LPCWSTR UncServerName, _In_opt_ LPWSTR Reserved1, _In_ LPHLOG ErrorLogHandle, _In_ DWORD Offset, _In_opt_ LPDWORD Reserved2, _In_ DWORD Reserved3, _In_ DWORD OffsetFlag, LPBYTE *BufPtr, _In_ DWORD PrefMaxSize, _Out_ LPDWORD BytesRead, _Out_ LPDWORD TotalAvailable)
+fn	NetErrorLogRead	dll=netapi32 x86=44	DWORD __stdcall NetErrorLogRead(_In_opt_ LPCWSTR UncServerName, _In_opt_ LPWSTR Reserved1, _In_ LPHLOG ErrorLogHandle, _In_ DWORD Offset, _In_opt_ LPDWORD Reserved2, _In_ DWORD Reserved3, _In_ DWORD OffsetFlag, _Outptr_ LPBYTE *BufPtr, _In_ DWORD PrefMaxSize, _Out_ LPDWORD BytesRead, _Out_ LPDWORD TotalAvailable)
 fn	NetErrorLogWrite	dll=netapi32 x86=32	DWORD __stdcall NetErrorLogWrite(_In_opt_ LPBYTE Reserved1, _In_ DWORD Code, _In_ LPCWSTR Component, _In_ LPBYTE Buffer, _In_ DWORD NumBytes, _In_ LPBYTE MsgBuf, _In_ DWORD StrCount, _In_opt_ LPBYTE Reserved2)
 type	HLOG,PHLOG,LPHLOG		typedef struct _HLOG { DWORD time; DWORD last_flags; DWORD offset; DWORD rec_offset; } HLOG, *PHLOG, *LPHLOG
 const	LOGFLAGS_FORWARD	0

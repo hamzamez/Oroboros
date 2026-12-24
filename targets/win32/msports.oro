@@ -7,6 +7,7 @@ module windows/msports {
     pub fn ComDBOpen() (PHComDB ∈ Option(HCOMDB), r ∈ winnt.LONG) { host expr call ComDBOpen(&PHComDB) stdcall lib "msports" }
     pub fn ComDBClose(HComDB ∈ HCOMDB) (r ∈ winnt.LONG) { host expr call ComDBClose stdcall lib "msports" }
     pub fn ComDBGetCurrentPortUsage(HComDB ∈ HCOMDB, Buffer ∈ Array(0..255) inout, ReportType ∈ minwindef.ULONG) (MaxPortsReported ∈ minwindef.DWORD, r ∈ winnt.LONG) where len(Buffer) <= 2^32-1 { host expr call ComDBGetCurrentPortUsage(HComDB, Buffer, len(Buffer), ReportType, &MaxPortsReported) stdcall lib "msports" }
+    pub fn ComDBGetCurrentPortUsage_null(HComDB ∈ HCOMDB, BufferSize ∈ minwindef.DWORD, ReportType ∈ minwindef.ULONG) (MaxPortsReported ∈ minwindef.DWORD, r ∈ winnt.LONG) where BufferSize == 0 { host expr call ComDBGetCurrentPortUsage(HComDB, NULL, BufferSize, ReportType, &MaxPortsReported) stdcall lib "msports" }
     pub fn ComDBClaimNextFreePort(HComDB ∈ HCOMDB) (ComNumber ∈ minwindef.DWORD, r ∈ winnt.LONG) { host expr call ComDBClaimNextFreePort(HComDB, &ComNumber) stdcall lib "msports" }
     pub fn ComDBClaimPort(HComDB ∈ HCOMDB, ComNumber ∈ minwindef.DWORD, ForceClaim ∈ minwindef.BOOL) (Forced ∈ minwindef.BOOL, r ∈ winnt.LONG) { host expr call ComDBClaimPort(HComDB, ComNumber, ForceClaim, &Forced) stdcall lib "msports" }
     pub fn ComDBReleasePort(HComDB ∈ HCOMDB, ComNumber ∈ minwindef.DWORD) (r ∈ winnt.LONG) { host expr call ComDBReleasePort stdcall lib "msports" }

@@ -1,6 +1,6 @@
 fn	HidD_GetAttributes	dll=hid x86=8	_Must_inspect_result_ _Success_(return == 1) BOOLEAN __stdcall HidD_GetAttributes(_In_ HANDLE HidDeviceObject, _Out_ PHIDD_ATTRIBUTES Attributes)
 fn	HidD_GetHidGuid	dll=hid x86=4	void __stdcall HidD_GetHidGuid(_Out_ LPGUID HidGuid)
-fn	HidD_GetPreparsedData	dll=hid x86=8	_Must_inspect_result_ _Success_(return == 1) BOOLEAN __stdcall HidD_GetPreparsedData(_In_ HANDLE HidDeviceObject, _Out_ PHIDP_PREPARSED_DATA *PreparsedData)
+fn	HidD_GetPreparsedData	dll=hid x86=8	_Must_inspect_result_ _Success_(return == 1) BOOLEAN __stdcall HidD_GetPreparsedData(_In_ HANDLE HidDeviceObject, _Out_ _When_(return != 0, _SA_annotes3(SAL_name, "__drv_allocatesMem", "", "2") _GrouP_(_Post_ _SA_annotes1(SAL_NeedsRelease, __yes) _SAL_nop_impl_)) PHIDP_PREPARSED_DATA *PreparsedData)
 fn	HidD_FreePreparsedData	dll=hid x86=4	_Success_(return == 1) BOOLEAN __stdcall HidD_FreePreparsedData(_In_ _SA_annotes3(SAL_name, "__drv_freesMem", "", "2") _GrouP_(_Post_ _SA_annotes1(SAL_NeedsRelease, __no) _SAL_nop_impl_) PHIDP_PREPARSED_DATA PreparsedData)
 fn	HidD_FlushQueue	dll=hid x86=4	_Success_(return == 1) BOOLEAN __stdcall HidD_FlushQueue(_In_ HANDLE HidDeviceObject)
 fn	HidD_GetConfiguration	dll=hid x86=12	_Must_inspect_result_ _Success_(return == 1) BOOLEAN __stdcall HidD_GetConfiguration(_In_ HANDLE HidDeviceObject, _Out_writes_bytes_(ConfigurationLength) PHIDD_CONFIGURATION Configuration, _In_ ULONG ConfigurationLength)

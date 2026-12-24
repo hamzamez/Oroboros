@@ -1,2 +1,2 @@
-fn	CreateDXGIFactory2	dll=dxgi x86=12	HRESULT __stdcall CreateDXGIFactory2(UINT Flags, const IID *const riid, void **ppFactory)
-fn	DXGIGetDebugInterface1	dll=dxgi x86=12	HRESULT __stdcall DXGIGetDebugInterface1(UINT Flags, const IID *const riid, void **pDebug)
+fn	CreateDXGIFactory2	dll=dxgi x86=12	HRESULT __stdcall CreateDXGIFactory2(UINT Flags, const IID *const riid, _COM_Outptr_ void **ppFactory)
+fn	DXGIGetDebugInterface1	dll=dxgi x86=12	HRESULT __stdcall DXGIGetDebugInterface1(UINT Flags, const IID *const riid, _COM_Outptr_ void **pDebug)

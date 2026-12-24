@@ -4,7 +4,6 @@ module windows/projectedfslib {
     use windows/basetsd
     use windows/guiddef
     use windows/winnt
-    pub set PRJ_CALLBACKS = host "PRJ_CALLBACKS*"
     pub set PRJ_COMPLETE_COMMAND_EXTENDED_PARAMETERS = record { CommandType ∈ PRJ_COMPLETE_COMMAND_TYPE, DirEntryBufferHandle ∈ Option(PRJ_DIR_ENTRY_BUFFER_HANDLE) }
     repr PRJ_COMPLETE_COMMAND_EXTENDED_PARAMETERS c(CommandType, DirEntryBufferHandle)
     pub set PRJ_COMPLETE_COMMAND_TYPE = -2^31..2^31-1
@@ -17,7 +16,6 @@ module windows/projectedfslib {
     pub fn PrjGetVirtualizationInstanceInfo(namespaceVirtualizationContext ∈ PRJ_NAMESPACE_VIRTUALIZATION_CONTEXT) (virtualizationInstanceInfo ∈ PRJ_VIRTUALIZATION_INSTANCE_INFO, r ∈ winnt.HRESULT) { host expr call PrjGetVirtualizationInstanceInfo(namespaceVirtualizationContext, &virtualizationInstanceInfo) stdcall lib "projectedfslib" }
     pub fn PrjWriteFileData(namespaceVirtualizationContext ∈ PRJ_NAMESPACE_VIRTUALIZATION_CONTEXT, dataStreamId ∈ guiddef.GUID, buffer ∈ Array(0..255), byteOffset ∈ basetsd.UINT64) (r ∈ winnt.HRESULT) where len(buffer) <= 2^32-1 ensure buffer' == buffer { host expr call PrjWriteFileData(namespaceVirtualizationContext, &dataStreamId, buffer, byteOffset, len(buffer)) stdcall lib "projectedfslib" }
     pub fn PrjCompleteCommand(namespaceVirtualizationContext ∈ PRJ_NAMESPACE_VIRTUALIZATION_CONTEXT, commandId ∈ basetsd.INT32, completionResult ∈ winnt.HRESULT, extendedParameters ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call PrjCompleteCommand stdcall lib "projectedfslib" }
-    pub fn PrjCompleteCommand_extendedParameters(namespaceVirtualizationContext ∈ PRJ_NAMESPACE_VIRTUALIZATION_CONTEXT, commandId ∈ basetsd.INT32, completionResult ∈ winnt.HRESULT, extendedParameters ∈ PRJ_COMPLETE_COMMAND_EXTENDED_PARAMETERS) (r ∈ winnt.HRESULT) { host expr call PrjCompleteCommand(namespaceVirtualizationContext, commandId, completionResult, &extendedParameters) stdcall lib "projectedfslib" }
     pub PRJ_NOTIFY_NONE = 0
     pub PRJ_NOTIFY_SUPPRESS_NOTIFICATIONS = 1
     pub PRJ_NOTIFY_FILE_OPENED = 2

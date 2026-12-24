@@ -3,7 +3,7 @@
 module windows/resourceindexer {
     use windows/minwindef
     pub fn DestroyResourceIndexer(resourceIndexer ∈ Option(ptr)) () { host stmt call DestroyResourceIndexer lib "mrmsupport" }
+    pub fn DestroyIndexedResults(resourceUri ∈ Option(ptr), qualifierCount ∈ minwindef.ULONG, qualifiers ∈ Option(ptr)) () where qualifierCount == 0 { host stmt call DestroyIndexedResults lib "mrmsupport" }
 }
 // left out, UTF-16 text: CreateResourceIndexer
 // left out, a pointer to what the header does not say: IndexFilePath
-// left out, a table of IndexedResourceQualifier, and a C table here is of bytes: DestroyIndexedResults

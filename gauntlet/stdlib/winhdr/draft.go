@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 
@@ -20,6 +21,9 @@ type Hand struct {
 	Fns  map[string]bool   // names declared
 	Syms map[string]bool   // C functions called
 }
+
+// wrote says a person declares a function of that name.
+func (h *Hand) wrote(fn string) bool { return h != nil && h.Fns[fn] }
 
 func (h *Hand) has(set string) string {
 	if h == nil {
@@ -142,6 +146,11 @@ func NewModel(rows []Row, claims []Claim, hand map[string]*Hand) *Model {
 			}
 		}
 	}
+	for _, c := range m.R.Recs {
+		if slices.ContainsFunc(c.Fields, func(f Param) bool { return f.Bits != "" }) {
+			m.units(c)
+		}
+	}
 	return m
 }
 
@@ -155,6 +164,18 @@ func (m *Model) claimsOf(name, says string) []string {
 		}
 	}
 	return out
+}
+
+// Numbers are the places of a function's parameters that are addresses given as numbers.
+func (m *Model) Numbers(mod, fn string) (out []int) {
+	if d := m.fd[fn]; d != nil && d.Fn != nil {
+		for i, p := range d.Fn.Params {
+			if slices.Contains(m.claimsOf(mod+"."+fn, "number"), p.Name) {
+				out = append(out, i)
+			}
+		}
+	}
+	return
 }
 
 // claim is a person's sentence of a kind about a name, and marks it asked for.
@@ -230,6 +251,7 @@ type class struct {
 	Why     string
 	addr    string // the typedef that names an address, PSID
 	unknown bool
+	table   *class // a pointer a person says is a handle, as the pointer it is: with a count it is a table of the program's, and no handle
 }
 
 var baseSets = map[string][2]string{"char": {"winnt", "CHAR"}, "signed char": {"winnt", "CHAR"}, "unsigned char": {"minwindef", "BYTE"}, "short": {"winnt", "SHORT"}, "unsigned short": {"minwindef", "WORD"},
@@ -265,6 +287,11 @@ func (m *Model) classOf(t *Type) class {
 			if mod != "" && mod != "c" && m.Hand[mod].has(name) == "" {
 				m.handle(mod, name, name+"*")
 				return class{K: cHandle, Mod: mod, Name: name, Const: t.Const}
+			}
+		} else if p.K == cRec && p.Mod != "" && p.Mod != "c" { // or one a person says no program is to look inside
+			if _, ok := m.claim(p.Mod+"."+p.Name, "handle"); ok {
+				m.handle(p.Mod, p.Name, p.Name+"*")
+				return class{K: cHandle, Mod: p.Mod, Name: p.Name, Const: t.Const, table: &c}
 			}
 		}
 		return c
@@ -340,6 +367,9 @@ func (m *Model) classOf(t *Type) class {
 		}
 	}
 	if m.differs[n] && c.K == cInt && c.Size.S == 8 && c.Size.S86 == 8 {
+		if _, ok := m.claim(mod+"."+n, "word"); ok { // the 32-bit header spells it with #define, and no type is there to read
+			return class{K: cInt, Mod: mod, Name: n, Size: ptrSize, Signed: c.Signed, Const: c.Const}
+		}
 		return class{K: cOther, Why: n + ", a type that differs between x86_64 and i686"}
 	}
 	if mod == "c" || mod == "" {
@@ -359,6 +389,12 @@ func (m *Model) classOf(t *Type) class {
 		}
 	case cPtr:
 		p := m.classOf(c.To)
+		if _, ok := m.claim(mod+"."+n, "handle"); ok {
+			m.handle(mod, n, n+"__*")
+			bytes := c
+			bytes.addr = n
+			return class{K: cHandle, Mod: mod, Name: n, Const: c.Const, table: &bytes}
+		}
 		switch {
 		case p.K == cVoid && reHandle.MatchString(n):
 			m.handle(mod, n, n+"__*")
@@ -493,6 +529,7 @@ type leaf struct {
 	text, repr string
 	z          Size
 	at         [2]int
+	held       string // of an integer that holds bit fields, which bits are whose
 }
 
 // pointers says what kinds of pointer a record holds, inside its records too.
@@ -509,6 +546,10 @@ func (m *Model) pointers(tag string, deep int) (strs, addrs bool) {
 		c = &Rec{Fields: []Param{*f}}
 	}
 	for _, f := range c.Fields {
+		if m.address(tag, f.Name) {
+			addrs = true
+			continue
+		}
 		k := m.classOf(f.Type)
 		switch k.K {
 		case cPtr, cCOM:
@@ -528,6 +569,64 @@ func (m *Model) pointers(tag string, deep int) (strs, addrs bool) {
 		}
 	}
 	return
+}
+
+// address says a person says that a field, an integer, holds an address.
+func (m *Model) address(tag, field string) bool {
+	k := m.classOf(&Type{K: KTag, Name: tag})
+	as := m.claimsOf(k.Mod+"."+k.Name, "address")
+	return slices.Contains(as, field)
+}
+
+// cellOf is how many bytes a value has that may be given as them: an integer's, or a record's whose layout both windows share. 0 for another.
+func (m *Model) cellOf(p class) int {
+	switch p.K {
+	case cInt:
+		if p.Size.S == p.Size.S86 && !m.differs[p.Name] {
+			return p.Size.S
+		}
+	case cRec:
+		if len(m.claimsOf(p.Mod+"."+p.Name, "address")) > 0 {
+			return 0
+		}
+		for _, says := range []string{"kept", "fixed", "head", "size"} {
+			if _, ok := m.claim(p.Mod+"."+p.Name, says); ok {
+				return 0
+			}
+		}
+		if l := m.layout(p.Tag); m.R.Recs[p.Tag] != nil && !m.differs[p.Tag] && l.err == nil && l.size.S == l.size.S86 { // the layout alone: no set is made of what is given as bytes
+			return l.size.S
+		}
+	}
+	return 0
+}
+
+// mayPoint says a record holds an address in a member of a union, or, of all, in any field: `pointers` reads the one member a set is made of, and the host reads the one its tag names.
+func (m *Model) mayPoint(tag string, deep int, all bool) bool {
+	c := m.R.Recs[tag]
+	if c == nil || deep > 8 {
+		return false
+	}
+	for _, f := range c.Fields {
+		k := m.classOf(f.Type)
+		for k.K == cArray && k.To != nil {
+			k = m.classOf(k.To)
+		}
+		if all && m.address(tag, f.Name) {
+			return true
+		}
+		switch k.K {
+		case cPtr, cCOM, cFunc, cHandle:
+			if (c.Union || all) && !(k.K == cHandle && !all) {
+				return true
+			}
+		case cRec:
+			if m.mayPoint(k.Tag, deep+1, all || c.Union) {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 func reserved(name string) bool { return strings.Contains(strings.ToLower(name), "reserved") }
@@ -662,7 +761,13 @@ func (m *Model) declareRecord(c class, r *recSet) {
 	default:
 		out("its layout is one `repr` cannot say")
 	}
-	m.set(c.Mod, c.Name, "    pub set "+c.Name+" = record { "+strings.Join(sets, ", ")+" }\n    repr "+c.Name+" c("+strings.Join(repr, ", ")+")"+pack+"\n")
+	held := ""
+	for _, f := range leaves {
+		if n, _, _ := strings.Cut(f.repr, " "); f.held != "" {
+			held += "    // " + c.Name + "." + n + ", by its bits: " + f.held + "\n"
+		}
+	}
+	m.set(c.Mod, c.Name, held+"    pub set "+c.Name+" = record { "+strings.Join(sets, ", ")+" }\n    repr "+c.Name+" c("+strings.Join(repr, ", ")+")"+pack+"\n")
 }
 
 func plusAt(a, b [2]int) [2]int { return [2]int{a[0] + b[0], a[1] + b[1]} }
@@ -705,10 +810,10 @@ func (m *Model) leaves(c class, rc *Rec, l *rlayout, base [2]int, mode string, s
 		seen[name] = true
 		paths[name] = path + f.Name
 		add := func(set string) {
-			fs = append(fs, leaf{name + " ∈ " + set, name, z, at})
+			fs = append(fs, leaf{name + " ∈ " + set, name, z, at, f.Held})
 		}
 		given := func(set, v string) {
-			fs = append(fs, leaf{"", name + " ∈ " + set + " = " + v, z, at})
+			fs = append(fs, leaf{"", name + " ∈ " + set + " = " + v, z, at, ""})
 		}
 		switch k.K {
 		case cInt:
@@ -730,6 +835,16 @@ func (m *Model) leaves(c class, rc *Rec, l *rlayout, base [2]int, mode string, s
 				out("its field %s is a struct of no name", f.Name)
 			}
 			r := m.record(k)
+			if r.why != "" && u != nil { // a struct that is one table, an IPv6 address: the table
+				var ls []leaf
+				if l := m.layout(k.Tag); l.err == nil && !m.differs[k.Tag] && catch(func() { ls = m.leaves(c, u, l, at, mode, map[string]bool{}, path+f.Name+".") }) == "" && len(ls) == 1 && strings.HasSuffix(ls[0].text, " ∈ Array(0..255)") {
+					ls[0].text = name + " ∈ Array(0..255)"
+					ls[0].repr = name + ls[0].repr[strings.Index(ls[0].repr, "["):]
+					paths[name] = path + f.Name
+					fs = append(fs, ls[0])
+					continue
+				}
+			}
 			if r.why != "" {
 				out("its field %s is a %s: %s", f.Name, k.Name, r.why)
 			}
@@ -746,7 +861,11 @@ func (m *Model) leaves(c class, rc *Rec, l *rlayout, base [2]int, mode string, s
 			if i == len(rc.Fields)-1 && n <= 1 {
 				out("its last field, %s, is as long as the rest of it", f.Name)
 			}
-			if e.K != cInt || e.Size.S != 1 {
+			cell := m.cellOf(e)
+			if _, wide := m.charOf(k.To); wide || e.K == cRec && m.mayPoint(e.Tag, 0, true) {
+				cell = 0
+			}
+			if cell == 0 {
 				what := e.Name
 				if e.K == cInt && e.Size.S == 2 {
 					if _, wide := m.charOf(k.To); wide {
@@ -755,7 +874,7 @@ func (m *Model) leaves(c class, rc *Rec, l *rlayout, base [2]int, mode string, s
 				}
 				out("its field %s is an array of %s, and only bytes are held inside a record", f.Name, or(what, "what is no byte"))
 			}
-			fs = append(fs, leaf{name + " ∈ Array(0..255)", fmt.Sprintf("%s[%d]", name, n), z, at})
+			fs = append(fs, leaf{name + " ∈ Array(0..255)", fmt.Sprintf("%s[%d]", name, n*cell), Size{z.S, 1, z.S86, 1}, at, ""}) // what is no byte, as its bytes
 		case cPtr, cCOM, cFunc:
 			switch {
 			case reserved(f.Name):
@@ -798,6 +917,15 @@ func (m *Model) union(c class, u *Rec, z Size, at [2]int, mode string, seen map[
 		out("%v", l.err)
 	}
 	f := m.choose(u)
+	if f == nil && l.size.S == l.size.S86 && !m.mayPoint(u.Tag, 0, true) && !m.differs[u.Tag] { // as its bytes, where no member may be an address
+		n := or(name, "u")
+		if seen[n] && name == "" {
+			out("two of its fields are %s", n)
+		}
+		seen[n] = true
+		m.CPath[c.Mod+"."+c.Name][n] = strings.TrimSuffix(path, ".")
+		return []leaf{{n + " ∈ Array(0..255)", fmt.Sprintf("%s[%d]", n, l.size.S), Size{l.size.S, 1, l.size.S86, 1}, at, ""}}
+	}
 	if f == nil {
 		out("it holds a union no one member of which says it whole")
 	}
@@ -812,12 +940,20 @@ func (m *Model) union(c class, u *Rec, z Size, at [2]int, mode string, seen map[
 		z = own // the member's alignment, which the union's may be packed below
 	}
 	n := or(name, binder(f.Name))
+	if k.K == cArray {
+		if seen[n] && name == "" {
+			out("two of its fields are %s", n)
+		}
+		seen[n] = true
+		m.CPath[c.Mod+"."+c.Name][n] = path + f.Name
+		return []leaf{{n + " ∈ Array(0..255)", fmt.Sprintf("%s[%d]", n, z.S), Size{z.S, 1, z.S86, 1}, at, ""}}
+	}
 	if seen[n] && name == "" {
 		out("two of its fields are %s", n)
 	}
 	seen[n] = true
 	m.CPath[c.Mod+"."+c.Name][n] = path + f.Name
-	return []leaf{{n + " ∈ " + m.intSet(c.Mod, k), n, z, at}}
+	return []leaf{{n + " ∈ " + m.intSet(c.Mod, k), n, z, at, f.Held}}
 }
 
 // choose is the member a union is read as: of its size and alignment before one of its size alone, an integer before a record.
@@ -835,6 +971,15 @@ func (m *Model) choose(u *Rec) *Param {
 			k := m.classOf(f.Type)
 			if pass%2 == 0 && k.K == cInt || pass%2 == 1 && k.K == cRec && m.R.Recs[k.Tag] != nil && !m.R.Recs[k.Tag].Union && m.plainInside(k.Tag) {
 				return &u.Fields[i]
+			}
+		}
+	}
+	for i, f := range u.Fields { // or the bytes it is, IN6_ADDR's
+		if k := m.classOf(f.Type); k.K == cArray {
+			if e := m.classOf(k.To); e.K == cInt && e.Size.S == 1 {
+				if z, err := m.SizeOf(f.Type); err == nil && z.S == l.size.S && z.S86 == l.size.S86 && z.S > 1 {
+					return &u.Fields[i]
+				}
 			}
 		}
 	}

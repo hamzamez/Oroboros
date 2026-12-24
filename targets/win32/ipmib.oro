@@ -7,8 +7,12 @@ module windows/ipmib {
     repr MIBICMPINFO c(icmpInStats, icmpOutStats)
     pub set MIBICMPSTATS = record { dwMsgs ∈ minwindef.DWORD, dwErrors ∈ minwindef.DWORD, dwDestUnreachs ∈ minwindef.DWORD, dwTimeExcds ∈ minwindef.DWORD, dwParmProbs ∈ minwindef.DWORD, dwSrcQuenchs ∈ minwindef.DWORD, dwRedirects ∈ minwindef.DWORD, dwEchos ∈ minwindef.DWORD, dwEchoReps ∈ minwindef.DWORD, dwTimestamps ∈ minwindef.DWORD, dwTimestampReps ∈ minwindef.DWORD, dwAddrMasks ∈ minwindef.DWORD, dwAddrMaskReps ∈ minwindef.DWORD }
     repr MIBICMPSTATS c(dwMsgs, dwErrors, dwDestUnreachs, dwTimeExcds, dwParmProbs, dwSrcQuenchs, dwRedirects, dwEchos, dwEchoReps, dwTimestamps, dwTimestampReps, dwAddrMasks, dwAddrMaskReps)
+    pub set MIBICMPSTATS_EX_XPSP1 = record { dwMsgs ∈ minwindef.DWORD, dwErrors ∈ minwindef.DWORD, rgdwTypeCount ∈ Array(0..255) }
+    repr MIBICMPSTATS_EX_XPSP1 c(dwMsgs, dwErrors, rgdwTypeCount[1024])
     pub set MIB_ICMP = record { stats ∈ MIBICMPINFO }
     repr MIB_ICMP c(stats)
+    pub set MIB_ICMP_EX_XPSP1 = record { icmpInStats ∈ MIBICMPSTATS_EX_XPSP1, icmpOutStats ∈ MIBICMPSTATS_EX_XPSP1 }
+    repr MIB_ICMP_EX_XPSP1 c(icmpInStats, icmpOutStats)
     pub set MIB_IPFORWARDROW = record { dwForwardDest ∈ minwindef.DWORD, dwForwardMask ∈ minwindef.DWORD, dwForwardPolicy ∈ minwindef.DWORD, dwForwardNextHop ∈ minwindef.DWORD, dwForwardIfIndex ∈ ifdef.IF_INDEX, dwForwardType ∈ minwindef.DWORD, dwForwardProto ∈ minwindef.DWORD, dwForwardAge ∈ minwindef.DWORD, dwForwardNextHopAS ∈ minwindef.DWORD, dwForwardMetric1 ∈ minwindef.DWORD, dwForwardMetric2 ∈ minwindef.DWORD, dwForwardMetric3 ∈ minwindef.DWORD, dwForwardMetric4 ∈ minwindef.DWORD, dwForwardMetric5 ∈ minwindef.DWORD }
     repr MIB_IPFORWARDROW c(dwForwardDest, dwForwardMask, dwForwardPolicy, dwForwardNextHop, dwForwardIfIndex, dwForwardType, dwForwardProto, dwForwardAge, dwForwardNextHopAS, dwForwardMetric1, dwForwardMetric2, dwForwardMetric3, dwForwardMetric4, dwForwardMetric5)
     pub set MIB_IPNETROW_LH = record { dwIndex ∈ ifdef.IF_INDEX, dwPhysAddrLen ∈ minwindef.DWORD, bPhysAddr ∈ Array(0..255), dwAddr ∈ minwindef.DWORD, dwType ∈ minwindef.DWORD }

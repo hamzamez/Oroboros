@@ -64,7 +64,6 @@ wingdi.COLORADJUSTMENT	size	caSize	its page: the size, in bytes, of the structur
 wingdi.DEVMODEA	size	dmSize	EnumDisplaySettingsA's page: set it to sizeof(DEVMODE) before the call
 wingdi.DISPLAY_DEVICEA	size	cb	its page: its size, initialized before EnumDisplayDevices
 wingdi.GdiComment	back		its page: it reads the name or the bytes into what the system holds, and answers how many or whether it did
-wingdi.GetTextExtentExPointA	back		its page: it measures the string and writes the count, the extents and the size, and answers whether it did
 wingdi.GetTextExtentPointA	back		its page: it computes the width and the height of the string and answers whether it did
 wingdi.PIXELFORMATDESCRIPTOR	size	nSize	its page: to be set to its sizeof
 wingdi.RASTERIZER_STATUS	size	nSize	its page: the size of the structure, in bytes
@@ -80,3 +79,4 @@ winuser.FindWindowA	back		its page: the text names what is looked for or registe
 winuser.FindWindowExA	back		its page: the text names what is looked for or registered, and the answer is it; the text is not spoken of after
 winuser.LoadCursorFromFileA	back		its page: the text names what is looked for or registered, and the answer is it; the text is not spoken of after
 winuser.LoadImageA	back		its page: the text names what is looked for or registered, and the answer is it; the text is not spoken of after
+wingdi.GetTextExtentExPointA	back		its page: it measures the string and writes the count, the extents and the size, and answers whether it did

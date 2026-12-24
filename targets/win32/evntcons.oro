@@ -1,9 +1,19 @@
 // evntcons.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/evntcons.tsv.
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/evntcons {
+    use windows/basetsd
+    use windows/evntprov
+    use windows/evntrace
     use windows/guiddef
     use windows/minwindef
+    use windows/winnt
+    pub set EVENT_HEADER = record { Size ∈ minwindef.USHORT, HeaderType ∈ minwindef.USHORT, Flags ∈ minwindef.USHORT, EventProperty ∈ minwindef.USHORT, ThreadId ∈ minwindef.ULONG, ProcessId ∈ minwindef.ULONG, TimeStamp ∈ winnt.LARGE_INTEGER, ProviderId ∈ guiddef.GUID, EventDescriptor ∈ evntprov.EVENT_DESCRIPTOR, ProcessorTime ∈ basetsd.ULONG64, ActivityId ∈ guiddef.GUID }
+    repr EVENT_HEADER c(Size, HeaderType, Flags, EventProperty, ThreadId, ProcessId, TimeStamp, ProviderId, EventDescriptor, ProcessorTime, ActivityId)
+    pub set EVENT_RECORD = record { EventHeader ∈ EVENT_HEADER, BufferContext ∈ evntrace.ETW_BUFFER_CONTEXT, ExtendedDataCount ∈ minwindef.USHORT, UserDataLength ∈ minwindef.USHORT, ExtendedData ∈ basetsd.ULONG_PTR, UserData ∈ basetsd.ULONG_PTR, UserContext ∈ basetsd.ULONG_PTR }
+    repr EVENT_RECORD c(EventHeader, BufferContext, ExtendedDataCount, UserDataLength, ExtendedData, UserData, UserContext)
+    pub fn EventAccessControl(Guid ∈ guiddef.GUID, Operation ∈ minwindef.ULONG, Sid ∈ winnt.PSID, Rights ∈ minwindef.ULONG, AllowOrDeny ∈ winnt.BOOLEAN) (r ∈ minwindef.ULONG) { host expr call EventAccessControl(&Guid, Operation, Sid, Rights, AllowOrDeny) stdcall lib "advapi32" }
     pub fn EventAccessQuery(Guid ∈ guiddef.GUID, Buffer ∈ Array(0..255) inout, BufferSize ∈ minwindef.ULONG inout) (r ∈ minwindef.ULONG) where BufferSize <= len(Buffer) { host expr call EventAccessQuery(&Guid, Buffer, &BufferSize) stdcall lib "advapi32" }
+    pub fn EventAccessQuery_null(Guid ∈ guiddef.GUID, BufferSize ∈ minwindef.ULONG inout) (r ∈ minwindef.ULONG) where BufferSize == 0 { host expr call EventAccessQuery(&Guid, NULL, &BufferSize) stdcall lib "advapi32" }
     pub fn EventAccessRemove(Guid ∈ guiddef.GUID) (r ∈ minwindef.ULONG) { host expr call EventAccessRemove(&Guid) stdcall lib "advapi32" }
     pub EVENT_HEADER_EXT_TYPE_RELATED_ACTIVITYID = 1
     pub EVENT_HEADER_EXT_TYPE_SID = 2
@@ -63,4 +73,3 @@ module windows/evntcons {
     pub EventSecurityAddSACL = 3
     pub EventSecurityMax = 4
 }
-// left out, an address, PSID: EventAccessControl

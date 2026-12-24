@@ -7,6 +7,7 @@ module windows/evcoll {
     pub set EC_OBJECT_ARRAY_PROPERTY_HANDLE = winnt.HANDLE
     pub set EC_SUBSCRIPTION_PROPERTY_ID = -2^31..2^31-1
     pub fn EcOpenSubscriptionEnum(Flags ∈ minwindef.DWORD) (r ∈ Option(EC_HANDLE)) { host expr call EcOpenSubscriptionEnum stdcall lib "wecapi" niche NULL }
+    pub fn EcEnumNextSubscription(SubscriptionEnum ∈ EC_HANDLE, SubscriptionNameBufferSize ∈ minwindef.DWORD, SubscriptionNameBuffer ∈ Option(ptr)) (SubscriptionNameBufferUsed ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where SubscriptionNameBufferSize == 0 { host expr call EcEnumNextSubscription(SubscriptionEnum, SubscriptionNameBufferSize, SubscriptionNameBuffer, &SubscriptionNameBufferUsed) stdcall lib "wecapi" }
     pub fn EcSaveSubscription(Subscription ∈ EC_HANDLE, Flags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call EcSaveSubscription stdcall lib "wecapi" }
     pub fn EcGetObjectArraySize(ObjectArray ∈ EC_OBJECT_ARRAY_PROPERTY_HANDLE) (ObjectArraySize ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call EcGetObjectArraySize(ObjectArray, &ObjectArraySize) stdcall lib "wecapi" }
     pub fn EcInsertObjectArrayElement(ObjectArray ∈ EC_OBJECT_ARRAY_PROPERTY_HANDLE, ArrayIndex ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call EcInsertObjectArrayElement stdcall lib "wecapi" }
@@ -86,5 +87,5 @@ module windows/evcoll {
     pub EcRuntimeStatusActiveStatusInactive = 3
     pub EcRuntimeStatusActiveStatusTrying = 4
 }
-// left out, UTF-16 text: EcDeleteSubscription, EcEnumNextSubscription, EcGetSubscriptionRunTimeStatus, EcOpenSubscription, EcRetrySubscription
+// left out, UTF-16 text: EcDeleteSubscription, EcGetSubscriptionRunTimeStatus, EcOpenSubscription, EcRetrySubscription
 // left out, a pointer whose direction the header does not say: EcGetObjectArrayProperty, EcGetSubscriptionProperty, EcSetObjectArrayProperty, EcSetSubscriptionProperty

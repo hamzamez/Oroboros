@@ -1,7 +1,7 @@
 fn	WSDCreateUdpMessageParameters	dll=wsdapi x86=4	HRESULT __stdcall WSDCreateUdpMessageParameters(IWSDUdpMessageParameters **ppTxParams)
-fn	WSDCreateUdpAddress	dll=wsdapi x86=4	HRESULT __stdcall WSDCreateUdpAddress(IWSDUdpAddress **ppAddress)
-fn	WSDCreateHttpMessageParameters	dll=wsdapi x86=4	HRESULT __stdcall WSDCreateHttpMessageParameters(IWSDHttpMessageParameters **ppTxParams)
-fn	WSDCreateHttpAddress	dll=wsdapi x86=4	HRESULT __stdcall WSDCreateHttpAddress(IWSDHttpAddress **ppAddress)
+fn	WSDCreateUdpAddress	dll=wsdapi x86=4	HRESULT __stdcall WSDCreateUdpAddress(_Outptr_ IWSDUdpAddress **ppAddress)
+fn	WSDCreateHttpMessageParameters	dll=wsdapi x86=4	HRESULT __stdcall WSDCreateHttpMessageParameters(_Outptr_ IWSDHttpMessageParameters **ppTxParams)
+fn	WSDCreateHttpAddress	dll=wsdapi x86=4	HRESULT __stdcall WSDCreateHttpAddress(_Outptr_ IWSDHttpAddress **ppAddress)
 type	IWSDUdpMessageParameters		typedef struct IWSDUdpMessageParameters IWSDUdpMessageParameters
 type	IWSDUdpAddress		typedef struct IWSDUdpAddress IWSDUdpAddress
 type	IWSDHttpMessageParameters		typedef struct IWSDHttpMessageParameters IWSDHttpMessageParameters

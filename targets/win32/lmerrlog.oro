@@ -260,4 +260,4 @@ module windows/lmerrlog {
     pub NETLOG_NetlogonRpcBacklogLimitFailure = 5837
 }
 // left out, UTF-16 text: NetErrorLogWrite
-// left out, a pointer whose direction the header does not say: NetErrorLogRead
+// left out, an address answered through a pointer: NetErrorLogRead

@@ -15,4 +15,4 @@ module windows/pathcch {
     pub PATHCCH_CANONICALIZE_SLASHES = 64
 }
 // left out, UTF-16 text: PathAllocCanonicalize, PathCchAddBackslash, PathCchAddBackslashEx, PathCchAddExtension, PathCchAppend, PathCchAppendEx, PathCchCanonicalize, PathCchCanonicalizeEx, PathCchCombine, PathCchCombineEx, PathCchFindExtension, PathCchRemoveBackslash, PathCchRemoveBackslashEx, PathCchRemoveExtension, PathCchRemoveFileSpec, PathCchRenameExtension, PathCchSkipRoot, PathCchStripPrefix, PathCchStripToRoot, PathIsUNCEx
-// left out, a pointer whose direction the header does not say: PathAllocCombine
+// left out, an address answered through a pointer: PathAllocCombine

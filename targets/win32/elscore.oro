@@ -2,10 +2,14 @@
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/elscore {
     use windows/basetsd
+    use windows/guiddef
     use windows/minwindef
     pub set MAPPING_PROPERTY_BAG = record { Size ∈ basetsd.ULONG_PTR, prgResultRanges ∈ basetsd.ULONG_PTR, dwRangesCount ∈ minwindef.DWORD, pServiceData ∈ basetsd.ULONG_PTR, dwServiceDataSize ∈ minwindef.DWORD, pCallerData ∈ basetsd.ULONG_PTR, dwCallerDataSize ∈ minwindef.DWORD, pContext ∈ basetsd.ULONG_PTR }
     repr MAPPING_PROPERTY_BAG c(Size, prgResultRanges, dwRangesCount, pServiceData, dwServiceDataSize, pCallerData, dwCallerDataSize, pContext)
+    // MAPPING_SERVICE_INFO.bits, by its bits: IsOneToOneLanguageMapping 0, HasSubservices 1, OnlineOnly 2, ServiceType 3..4
+    pub set MAPPING_SERVICE_INFO = record { Size ∈ basetsd.ULONG_PTR, pszCopyright ∈ basetsd.ULONG_PTR, wMajorVersion ∈ minwindef.WORD, wMinorVersion ∈ minwindef.WORD, wBuildVersion ∈ minwindef.WORD, wStepVersion ∈ minwindef.WORD, dwInputContentTypesCount ∈ minwindef.DWORD, prgInputContentTypes ∈ basetsd.ULONG_PTR, dwOutputContentTypesCount ∈ minwindef.DWORD, prgOutputContentTypes ∈ basetsd.ULONG_PTR, dwInputLanguagesCount ∈ minwindef.DWORD, prgInputLanguages ∈ basetsd.ULONG_PTR, dwOutputLanguagesCount ∈ minwindef.DWORD, prgOutputLanguages ∈ basetsd.ULONG_PTR, dwInputScriptsCount ∈ minwindef.DWORD, prgInputScripts ∈ basetsd.ULONG_PTR, dwOutputScriptsCount ∈ minwindef.DWORD, prgOutputScripts ∈ basetsd.ULONG_PTR, guid ∈ guiddef.GUID, pszCategory ∈ basetsd.ULONG_PTR, pszDescription ∈ basetsd.ULONG_PTR, dwPrivateDataSize ∈ minwindef.DWORD, pPrivateData ∈ basetsd.ULONG_PTR, pContext ∈ basetsd.ULONG_PTR, bits ∈ minwindef.UINT }
+    repr MAPPING_SERVICE_INFO c(Size, pszCopyright, wMajorVersion, wMinorVersion, wBuildVersion, wStepVersion, dwInputContentTypesCount, prgInputContentTypes, dwOutputContentTypesCount, prgOutputContentTypes, dwInputLanguagesCount, prgInputLanguages, dwOutputLanguagesCount, prgOutputLanguages, dwInputScriptsCount, prgInputScripts, dwOutputScriptsCount, prgOutputScripts, guid, pszCategory, pszDescription, dwPrivateDataSize, pPrivateData, pContext, bits)
 }
 // left out, MAPPING_PROPERTY_BAG: it holds an address, and a program has none to give: MappingDoAction, MappingFreePropertyBag
-// left out, MAPPING_SERVICE_INFO: MAPPING_SERVICE_INFO has a field of bits: MappingFreeServices, MappingRecognizeText
+// left out, MAPPING_SERVICE_INFO: it holds an address, and a program has none to give: MappingFreeServices, MappingRecognizeText
 // left out, an address answered through a pointer: MappingGetServices

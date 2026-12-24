@@ -15,4 +15,5 @@ module windows/tokenbinding {
     pub TOKENBINDING_KEY_PARAMETERS_TYPE_ANYEXISTING = 255
 }
 // left out, UTF-16 text: TokenBindingDeleteBinding, TokenBindingGenerateBinding, TokenBindingGenerateIDForUri
-// left out, a pointer whose direction the header does not say: TokenBindingGenerateID, TokenBindingGenerateMessage, TokenBindingGetKeyTypesClient, TokenBindingGetKeyTypesServer, TokenBindingVerifyMessage
+// left out, a table of addresses: TokenBindingGenerateMessage
+// left out, an address answered through a pointer: TokenBindingGenerateID, TokenBindingGetKeyTypesClient, TokenBindingGetKeyTypesServer, TokenBindingVerifyMessage

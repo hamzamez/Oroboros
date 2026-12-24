@@ -3,4 +3,7 @@
 module windows/shtypes {
     use windows/minwindef
     pub set DEVICE_SCALE_FACTOR = -2^31..2^31-1
+    pub set ITEMIDLIST = host "ITEMIDLIST*"
+    pub set LPCITEMIDLIST = ITEMIDLIST
+    pub set LPITEMIDLIST = ITEMIDLIST
 }

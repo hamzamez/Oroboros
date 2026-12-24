@@ -1,20 +1,106 @@
 // winldap.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/winldap.tsv.
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/winldap {
+    use windows/basetsd
     use windows/minwindef
     use windows/winnt
+    pub set LDAP = host "LDAP*"
+    pub set LDAPMessage = host "LDAPMessage*"
     pub set LDAPSearch = host "LDAPSearch*"
+    pub set LDAP_BERVAL = record { bv_len ∈ minwindef.ULONG, bv_val ∈ basetsd.ULONG_PTR }
+    repr LDAP_BERVAL c(bv_len, bv_val)
+    pub set LDAP_TIMEVAL = record { tv_sec ∈ winnt.LONG, tv_usec ∈ winnt.LONG }
+    repr LDAP_TIMEVAL c(tv_sec, tv_usec)
+    pub set PLDAP = LDAP
+    pub set PLDAPMessage = LDAPMessage
     pub set PLDAPSearch = LDAPSearch
+    pub fn ldap_openA(HostName ∈ String, PortNumber ∈ minwindef.ULONG) (r ∈ Option(LDAP)) where nulfree(HostName) { host expr call ldap_openA lib "wldap32" niche NULL }
+    pub fn ldap_initA(HostName ∈ String, PortNumber ∈ minwindef.ULONG) (r ∈ Option(LDAP)) where nulfree(HostName) { host expr call ldap_initA lib "wldap32" niche NULL }
+    pub fn ldap_sslinitA(HostName ∈ String, PortNumber ∈ minwindef.ULONG, secure ∈ minwindef.INT) (r ∈ Option(LDAP)) where nulfree(HostName) { host expr call ldap_sslinitA lib "wldap32" niche NULL }
+    pub fn ldap_open(HostName ∈ String, PortNumber ∈ minwindef.ULONG) (r ∈ Option(LDAP)) where nulfree(HostName) { host expr call ldap_open lib "wldap32" niche NULL }
+    pub fn ldap_init(HostName ∈ String, PortNumber ∈ minwindef.ULONG) (r ∈ Option(LDAP)) where nulfree(HostName) { host expr call ldap_init lib "wldap32" niche NULL }
+    pub fn ldap_sslinit(HostName ∈ String, PortNumber ∈ minwindef.ULONG, secure ∈ minwindef.INT) (r ∈ Option(LDAP)) where nulfree(HostName) { host expr call ldap_sslinit lib "wldap32" niche NULL }
+    pub fn cldap_openA(HostName ∈ String, PortNumber ∈ minwindef.ULONG) (r ∈ Option(LDAP)) where nulfree(HostName) { host expr call cldap_openA lib "wldap32" niche NULL }
+    pub fn cldap_open(HostName ∈ String, PortNumber ∈ minwindef.ULONG) (r ∈ Option(LDAP)) where nulfree(HostName) { host expr call cldap_open lib "wldap32" niche NULL }
+    pub fn ldap_unbind(ld ∈ LDAP) (r ∈ minwindef.ULONG) { host expr call ldap_unbind lib "wldap32" }
+    pub fn ldap_unbind_s(ld ∈ LDAP) (r ∈ minwindef.ULONG) { host expr call ldap_unbind_s lib "wldap32" }
+    pub fn ldap_simple_bindA(ld ∈ LDAP, dn ∈ String, passwd ∈ String) (r ∈ minwindef.ULONG) where nulfree(dn) && nulfree(passwd) { host expr call ldap_simple_bindA lib "wldap32" }
+    pub fn ldap_simple_bindA_null(ld ∈ LDAP) (r ∈ minwindef.ULONG) { host expr call ldap_simple_bindA(ld, NULL, NULL) lib "wldap32" }
+    pub fn ldap_simple_bind_sA(ld ∈ LDAP, dn ∈ String, passwd ∈ String) (r ∈ minwindef.ULONG) where nulfree(dn) && nulfree(passwd) { host expr call ldap_simple_bind_sA lib "wldap32" }
+    pub fn ldap_simple_bind_sA_null(ld ∈ LDAP) (r ∈ minwindef.ULONG) { host expr call ldap_simple_bind_sA(ld, NULL, NULL) lib "wldap32" }
+    pub fn ldap_bindA(ld ∈ LDAP, dn ∈ String, cred ∈ Option(ptr), method ∈ minwindef.ULONG) (r ∈ minwindef.ULONG) where nulfree(dn) { host expr call ldap_bindA lib "wldap32" }
+    pub fn ldap_bindA_null(ld ∈ LDAP, cred ∈ Option(ptr), method ∈ minwindef.ULONG) (r ∈ minwindef.ULONG) { host expr call ldap_bindA(ld, NULL, cred, method) lib "wldap32" }
+    pub fn ldap_bind_sA(ld ∈ LDAP, dn ∈ String, cred ∈ Option(ptr), method ∈ minwindef.ULONG) (r ∈ minwindef.ULONG) where nulfree(dn) { host expr call ldap_bind_sA lib "wldap32" }
+    pub fn ldap_bind_sA_null(ld ∈ LDAP, cred ∈ Option(ptr), method ∈ minwindef.ULONG) (r ∈ minwindef.ULONG) { host expr call ldap_bind_sA(ld, NULL, cred, method) lib "wldap32" }
+    pub fn ldap_simple_bind(ld ∈ LDAP, dn ∈ String, passwd ∈ String) (r ∈ minwindef.ULONG) where nulfree(dn) && nulfree(passwd) { host expr call ldap_simple_bind lib "wldap32" }
+    pub fn ldap_simple_bind_null(ld ∈ LDAP) (r ∈ minwindef.ULONG) { host expr call ldap_simple_bind(ld, NULL, NULL) lib "wldap32" }
+    pub fn ldap_simple_bind_s(ld ∈ LDAP, dn ∈ String, passwd ∈ String) (r ∈ minwindef.ULONG) where nulfree(dn) && nulfree(passwd) { host expr call ldap_simple_bind_s lib "wldap32" }
+    pub fn ldap_simple_bind_s_null(ld ∈ LDAP) (r ∈ minwindef.ULONG) { host expr call ldap_simple_bind_s(ld, NULL, NULL) lib "wldap32" }
+    pub fn ldap_bind(ld ∈ LDAP, dn ∈ String, cred ∈ Option(ptr), method ∈ minwindef.ULONG) (r ∈ minwindef.ULONG) where nulfree(dn) { host expr call ldap_bind lib "wldap32" }
+    pub fn ldap_bind_null(ld ∈ LDAP, cred ∈ Option(ptr), method ∈ minwindef.ULONG) (r ∈ minwindef.ULONG) { host expr call ldap_bind(ld, NULL, cred, method) lib "wldap32" }
+    pub fn ldap_bind_s(ld ∈ LDAP, dn ∈ String, cred ∈ Option(ptr), method ∈ minwindef.ULONG) (r ∈ minwindef.ULONG) where nulfree(dn) { host expr call ldap_bind_s lib "wldap32" }
+    pub fn ldap_bind_s_null(ld ∈ LDAP, cred ∈ Option(ptr), method ∈ minwindef.ULONG) (r ∈ minwindef.ULONG) { host expr call ldap_bind_s(ld, NULL, cred, method) lib "wldap32" }
+    pub fn ldap_check_filterA(ld ∈ LDAP, SearchFilter ∈ String) (r ∈ minwindef.ULONG) where nulfree(SearchFilter) { host expr call ldap_check_filterA lib "wldap32" }
+    pub fn ldap_modrdn2A(ExternalHandle ∈ LDAP, DistinguishedName ∈ String, NewDistinguishedName ∈ String, DeleteOldRdn ∈ minwindef.INT) (r ∈ minwindef.ULONG) where nulfree(DistinguishedName) && nulfree(NewDistinguishedName) { host expr call ldap_modrdn2A lib "wldap32" }
+    pub fn ldap_modrdnA(ExternalHandle ∈ LDAP, DistinguishedName ∈ String, NewDistinguishedName ∈ String) (r ∈ minwindef.ULONG) where nulfree(DistinguishedName) && nulfree(NewDistinguishedName) { host expr call ldap_modrdnA lib "wldap32" }
+    pub fn ldap_modrdn2_sA(ExternalHandle ∈ LDAP, DistinguishedName ∈ String, NewDistinguishedName ∈ String, DeleteOldRdn ∈ minwindef.INT) (r ∈ minwindef.ULONG) where nulfree(DistinguishedName) && nulfree(NewDistinguishedName) { host expr call ldap_modrdn2_sA lib "wldap32" }
+    pub fn ldap_modrdn_sA(ExternalHandle ∈ LDAP, DistinguishedName ∈ String, NewDistinguishedName ∈ String) (r ∈ minwindef.ULONG) where nulfree(DistinguishedName) && nulfree(NewDistinguishedName) { host expr call ldap_modrdn_sA lib "wldap32" }
+    pub fn ldap_modrdn2(ExternalHandle ∈ LDAP, DistinguishedName ∈ String, NewDistinguishedName ∈ String, DeleteOldRdn ∈ minwindef.INT) (r ∈ minwindef.ULONG) where nulfree(DistinguishedName) && nulfree(NewDistinguishedName) { host expr call ldap_modrdn2 lib "wldap32" }
+    pub fn ldap_modrdn(ExternalHandle ∈ LDAP, DistinguishedName ∈ String, NewDistinguishedName ∈ String) (r ∈ minwindef.ULONG) where nulfree(DistinguishedName) && nulfree(NewDistinguishedName) { host expr call ldap_modrdn lib "wldap32" }
+    pub fn ldap_modrdn2_s(ExternalHandle ∈ LDAP, DistinguishedName ∈ String, NewDistinguishedName ∈ String, DeleteOldRdn ∈ minwindef.INT) (r ∈ minwindef.ULONG) where nulfree(DistinguishedName) && nulfree(NewDistinguishedName) { host expr call ldap_modrdn2_s lib "wldap32" }
+    pub fn ldap_modrdn_s(ExternalHandle ∈ LDAP, DistinguishedName ∈ String, NewDistinguishedName ∈ String) (r ∈ minwindef.ULONG) where nulfree(DistinguishedName) && nulfree(NewDistinguishedName) { host expr call ldap_modrdn_s lib "wldap32" }
+    pub fn ldap_compareA(ld ∈ LDAP, dn ∈ String, attr ∈ String, value ∈ String) (r ∈ minwindef.ULONG) where nulfree(dn) && nulfree(attr) && nulfree(value) { host expr call ldap_compareA lib "wldap32" }
+    pub fn ldap_compare_sA(ld ∈ LDAP, dn ∈ String, attr ∈ String, value ∈ String) (r ∈ minwindef.ULONG) where nulfree(dn) && nulfree(attr) && nulfree(value) { host expr call ldap_compare_sA lib "wldap32" }
+    pub fn ldap_compare(ld ∈ LDAP, dn ∈ String, attr ∈ String, value ∈ String) (r ∈ minwindef.ULONG) where nulfree(dn) && nulfree(attr) && nulfree(value) { host expr call ldap_compare lib "wldap32" }
+    pub fn ldap_compare_s(ld ∈ LDAP, dn ∈ String, attr ∈ String, value ∈ String) (r ∈ minwindef.ULONG) where nulfree(dn) && nulfree(attr) && nulfree(value) { host expr call ldap_compare_s lib "wldap32" }
+    pub fn ldap_compare_extA(ld ∈ LDAP, dn ∈ String, Attr ∈ String, Value ∈ String, Data ∈ Option(ptr), ServerControls ∈ Option(ptr), ClientControls ∈ Option(ptr)) (MessageNumber ∈ minwindef.ULONG, r ∈ minwindef.ULONG) where nulfree(dn) && nulfree(Attr) && nulfree(Value) { host expr call ldap_compare_extA(ld, dn, Attr, Value, Data, ServerControls, ClientControls, &MessageNumber) lib "wldap32" }
+    pub fn ldap_compare_extA_null(ld ∈ LDAP, dn ∈ String, Attr ∈ String, Data ∈ Option(ptr), ServerControls ∈ Option(ptr), ClientControls ∈ Option(ptr)) (MessageNumber ∈ minwindef.ULONG, r ∈ minwindef.ULONG) where nulfree(dn) && nulfree(Attr) { host expr call ldap_compare_extA(ld, dn, Attr, NULL, Data, ServerControls, ClientControls, &MessageNumber) lib "wldap32" }
+    pub fn ldap_compare_ext_sA(ld ∈ LDAP, dn ∈ String, Attr ∈ String, Value ∈ String, Data ∈ Option(ptr), ServerControls ∈ Option(ptr), ClientControls ∈ Option(ptr)) (r ∈ minwindef.ULONG) where nulfree(dn) && nulfree(Attr) && nulfree(Value) { host expr call ldap_compare_ext_sA lib "wldap32" }
+    pub fn ldap_compare_ext_sA_null(ld ∈ LDAP, dn ∈ String, Attr ∈ String, Data ∈ Option(ptr), ServerControls ∈ Option(ptr), ClientControls ∈ Option(ptr)) (r ∈ minwindef.ULONG) where nulfree(dn) && nulfree(Attr) { host expr call ldap_compare_ext_sA(ld, dn, Attr, NULL, Data, ServerControls, ClientControls) lib "wldap32" }
+    pub fn ldap_deleteA(ld ∈ LDAP, dn ∈ String) (r ∈ minwindef.ULONG) where nulfree(dn) { host expr call ldap_deleteA lib "wldap32" }
+    pub fn ldap_delete_sA(ld ∈ LDAP, dn ∈ String) (r ∈ minwindef.ULONG) where nulfree(dn) { host expr call ldap_delete_sA lib "wldap32" }
+    pub fn ldap_delete_extA(ld ∈ LDAP, dn ∈ String, ServerControls ∈ Option(ptr), ClientControls ∈ Option(ptr)) (MessageNumber ∈ minwindef.ULONG, r ∈ minwindef.ULONG) where nulfree(dn) { host expr call ldap_delete_extA(ld, dn, ServerControls, ClientControls, &MessageNumber) lib "wldap32" }
+    pub fn ldap_delete_ext_sA(ld ∈ LDAP, dn ∈ String, ServerControls ∈ Option(ptr), ClientControls ∈ Option(ptr)) (r ∈ minwindef.ULONG) where nulfree(dn) { host expr call ldap_delete_ext_sA lib "wldap32" }
+    pub fn ldap_delete(ld ∈ LDAP, dn ∈ String) (r ∈ minwindef.ULONG) where nulfree(dn) { host expr call ldap_delete lib "wldap32" }
+    pub fn ldap_delete_s(ld ∈ LDAP, dn ∈ String) (r ∈ minwindef.ULONG) where nulfree(dn) { host expr call ldap_delete_s lib "wldap32" }
+    pub fn ldap_abandon(ld ∈ LDAP, msgid ∈ minwindef.ULONG) (r ∈ minwindef.ULONG) { host expr call ldap_abandon lib "wldap32" }
+    pub fn ldap_result(ld ∈ LDAP, msgid ∈ minwindef.ULONG, all ∈ minwindef.ULONG, timeout ∈ Option(ptr)) (res ∈ Option(PLDAPMessage), r ∈ minwindef.ULONG) { host expr call ldap_result(ld, msgid, all, timeout, &res) lib "wldap32" }
+    pub fn ldap_result_timeout(ld ∈ LDAP, msgid ∈ minwindef.ULONG, all ∈ minwindef.ULONG, timeout ∈ LDAP_TIMEVAL) (res ∈ Option(PLDAPMessage), r ∈ minwindef.ULONG) { host expr call ldap_result(ld, msgid, all, &timeout, &res) lib "wldap32" }
+    pub fn ldap_msgfree(res ∈ LDAPMessage) (r ∈ minwindef.ULONG) { host expr call ldap_msgfree lib "wldap32" }
+    pub fn ldap_result2error(ld ∈ LDAP, res ∈ LDAPMessage, freeit ∈ minwindef.ULONG) (r ∈ minwindef.ULONG) { host expr call ldap_result2error lib "wldap32" }
+    pub fn ldap_parse_result(Connection ∈ LDAP, ResultMessage ∈ LDAPMessage, ReturnCode ∈ Option(ptr), MatchedDNs ∈ Option(ptr), ErrorMessage ∈ Option(ptr), Referrals ∈ Option(ptr), ServerControls ∈ Option(ptr), Freeit ∈ winnt.BOOLEAN) (r ∈ minwindef.ULONG) { host expr call ldap_parse_result lib "wldap32" }
+    pub fn ldap_err2stringA(err ∈ minwindef.ULONG) (r ∈ Option(winnt.HostText)) { host expr call ldap_err2stringA lib "wldap32" niche NULL }
+    pub fn ldap_err2string(err ∈ minwindef.ULONG) (r ∈ Option(winnt.HostText)) { host expr call ldap_err2string lib "wldap32" niche NULL }
+    pub fn ldap_first_entry(ld ∈ LDAP, res ∈ LDAPMessage) (r ∈ Option(LDAPMessage)) { host expr call ldap_first_entry lib "wldap32" niche NULL }
+    pub fn ldap_next_entry(ld ∈ LDAP, entry ∈ LDAPMessage) (r ∈ Option(LDAPMessage)) { host expr call ldap_next_entry lib "wldap32" niche NULL }
+    pub fn ldap_count_entries(ld ∈ LDAP, res ∈ LDAPMessage) (r ∈ minwindef.ULONG) { host expr call ldap_count_entries lib "wldap32" }
     pub fn ldap_count_valuesA(vals ∈ Option(ptr)) (r ∈ minwindef.ULONG) { host expr call ldap_count_valuesA lib "wldap32" }
     pub fn ldap_count_values(vals ∈ Option(ptr)) (r ∈ minwindef.ULONG) { host expr call ldap_count_values lib "wldap32" }
     pub fn ldap_value_freeA(vals ∈ Option(ptr)) (r ∈ minwindef.ULONG) { host expr call ldap_value_freeA lib "wldap32" }
     pub fn ldap_value_free(vals ∈ Option(ptr)) (r ∈ minwindef.ULONG) { host expr call ldap_value_free lib "wldap32" }
+    pub fn ldap_get_dnA(ld ∈ LDAP, entry ∈ LDAPMessage) (r ∈ Option(winnt.HostText)) { host expr call ldap_get_dnA lib "wldap32" niche NULL }
+    pub fn ldap_get_dn(ld ∈ LDAP, entry ∈ LDAPMessage) (r ∈ Option(winnt.HostText)) { host expr call ldap_get_dn lib "wldap32" niche NULL }
+    pub fn ldap_dn2ufnA(dn ∈ String) (r ∈ Option(winnt.HostText)) where nulfree(dn) { host expr call ldap_dn2ufnA lib "wldap32" niche NULL }
+    pub fn ldap_dn2ufn(dn ∈ String) (r ∈ Option(winnt.HostText)) where nulfree(dn) { host expr call ldap_dn2ufn lib "wldap32" niche NULL }
+    pub fn ldap_ufn2dnA(ufn ∈ String) (pDn ∈ Option(winnt.HostText), r ∈ minwindef.ULONG) where nulfree(ufn) { host expr call ldap_ufn2dnA(ufn, &pDn) lib "wldap32" }
+    pub fn ldap_ufn2dn(ufn ∈ String) (pDn ∈ Option(winnt.HostText), r ∈ minwindef.ULONG) where nulfree(ufn) { host expr call ldap_ufn2dn(ufn, &pDn) lib "wldap32" }
     pub fn ldap_cleanup(hInstance ∈ winnt.HANDLE) (r ∈ minwindef.ULONG) { host expr call ldap_cleanup lib "wldap32" }
     pub fn ldap_escape_filter_elementA(sourceFilterElement ∈ Array(0..255), destFilterElement ∈ Array(0..255) inout) (r ∈ minwindef.ULONG) where len(sourceFilterElement) <= 2^32-1 && len(destFilterElement) <= 2^32-1 ensure sourceFilterElement' == sourceFilterElement { host expr call ldap_escape_filter_elementA(sourceFilterElement, len(sourceFilterElement), destFilterElement, len(destFilterElement)) lib "wldap32" }
+    pub fn ldap_escape_filter_elementA_null(sourceFilterElement ∈ Array(0..255), destLength ∈ minwindef.ULONG) (r ∈ minwindef.ULONG) where len(sourceFilterElement) <= 2^32-1 && destLength == 0 ensure sourceFilterElement' == sourceFilterElement { host expr call ldap_escape_filter_elementA(sourceFilterElement, len(sourceFilterElement), NULL, destLength) lib "wldap32" }
     pub fn ldap_escape_filter_element(sourceFilterElement ∈ Array(0..255), destFilterElement ∈ Array(0..255) inout) (r ∈ minwindef.ULONG) where len(sourceFilterElement) <= 2^32-1 && len(destFilterElement) <= 2^32-1 ensure sourceFilterElement' == sourceFilterElement { host expr call ldap_escape_filter_element(sourceFilterElement, len(sourceFilterElement), destFilterElement, len(destFilterElement)) lib "wldap32" }
+    pub fn ldap_escape_filter_element_null(sourceFilterElement ∈ Array(0..255), destLength ∈ minwindef.ULONG) (r ∈ minwindef.ULONG) where len(sourceFilterElement) <= 2^32-1 && destLength == 0 ensure sourceFilterElement' == sourceFilterElement { host expr call ldap_escape_filter_element(sourceFilterElement, len(sourceFilterElement), NULL, destLength) lib "wldap32" }
     pub fn ldap_set_dbg_flags(NewFlags ∈ minwindef.ULONG) (r ∈ minwindef.ULONG) { host expr call ldap_set_dbg_flags lib "wldap32" }
+    pub fn ldap_search_abandon_page(ExternalHandle ∈ PLDAP, SearchBlock ∈ PLDAPSearch) (r ∈ minwindef.ULONG) { host expr call ldap_search_abandon_page lib "wldap32" }
+    pub fn ldap_start_tls_sA(ExternalHandle ∈ PLDAP, ServerControls ∈ Option(ptr), ClientControls ∈ Option(ptr)) (ServerReturnValue ∈ minwindef.ULONG, result ∈ Option(LDAPMessage), r ∈ minwindef.ULONG) { host expr call ldap_start_tls_sA(ExternalHandle, &ServerReturnValue, &result, ServerControls, ClientControls) lib "wldap32" }
+    pub fn ldap_stop_tls_s(ExternalHandle ∈ PLDAP) (r ∈ winnt.BOOLEAN) { host expr call ldap_stop_tls_s lib "wldap32" }
+    pub fn ldap_first_reference(ld ∈ LDAP, res ∈ LDAPMessage) (r ∈ Option(LDAPMessage)) { host expr call ldap_first_reference lib "wldap32" niche NULL }
+    pub fn ldap_next_reference(ld ∈ LDAP, entry ∈ LDAPMessage) (r ∈ Option(LDAPMessage)) { host expr call ldap_next_reference lib "wldap32" niche NULL }
+    pub fn ldap_count_references(ld ∈ LDAP, res ∈ LDAPMessage) (r ∈ minwindef.ULONG) { host expr call ldap_count_references lib "wldap32" }
+    pub fn ldap_extended_operationA(ld ∈ LDAP, Oid ∈ String, Data ∈ Option(ptr), ServerControls ∈ Option(ptr), ClientControls ∈ Option(ptr)) (MessageNumber ∈ minwindef.ULONG, r ∈ minwindef.ULONG) where nulfree(Oid) { host expr call ldap_extended_operationA(ld, Oid, Data, ServerControls, ClientControls, &MessageNumber) lib "wldap32" }
+    pub fn ldap_close_extended_op(ld ∈ LDAP, MessageNumber ∈ minwindef.ULONG) (r ∈ minwindef.ULONG) { host expr call ldap_close_extended_op lib "wldap32" }
     pub fn LdapGetLastError() (r ∈ minwindef.ULONG) { host expr call LdapGetLastError lib "wldap32" }
     pub fn LdapMapErrorToWin32(LdapError ∈ minwindef.ULONG) (r ∈ minwindef.ULONG) { host expr call LdapMapErrorToWin32 lib "wldap32" }
+    pub fn ldap_conn_from_msg(PrimaryConn ∈ LDAP, res ∈ LDAPMessage) (r ∈ Option(LDAP)) { host expr call ldap_conn_from_msg lib "wldap32" niche NULL }
     pub LDAP_UNICODE = 0
     pub LDAP_PORT = 389
     pub LDAP_SSL_PORT = 636
@@ -224,9 +310,12 @@ module windows/winldap {
     pub LDAP_CLIENT_LOOP = 96
     pub LDAP_REFERRAL_LIMIT_EXCEEDED = 97
 }
+// left out, LDAP_BERVAL: it holds an address, and a program has none to give: ldap_sasl_bindA, ldap_sasl_bind_sA
 // left out, UTF-16 text: LdapUTF8ToUnicode, LdapUnicodeToUTF8
-// left out, a pointer whose direction the header does not say: ber_bvfree, ldap_abandon, ldap_add, ldap_addA, ldap_add_ext, ldap_add_extA, ldap_add_ext_s, ldap_add_ext_sA, ldap_add_s, ldap_add_sA, ldap_bind, ldap_bindA, ldap_bind_s, ldap_bind_sA, ldap_check_filterA, ldap_close_extended_op, ldap_compare, ldap_compareA, ldap_compare_ext, ldap_compare_extA, ldap_compare_ext_s, ldap_compare_ext_sA, ldap_compare_s, ldap_compare_sA, ldap_conn_from_msg, ldap_connect, ldap_control_free, ldap_control_freeA, ldap_controls_free, ldap_controls_freeA, ldap_count_entries, ldap_count_references, ldap_count_values_len, ldap_create_page_control, ldap_create_page_controlA, ldap_create_sort_control, ldap_create_sort_controlA, ldap_create_vlv_controlA, ldap_delete, ldap_deleteA, ldap_delete_ext, ldap_delete_extA, ldap_delete_ext_s, ldap_delete_ext_sA, ldap_delete_s, ldap_delete_sA, ldap_encode_sort_controlA, ldap_extended_operation, ldap_extended_operationA, ldap_extended_operation_sA, ldap_first_attribute, ldap_first_attributeA, ldap_first_entry, ldap_first_reference, ldap_free_controls, ldap_free_controlsA, ldap_get_dn, ldap_get_dnA, ldap_get_next_page, ldap_get_next_page_s, ldap_get_option, ldap_get_optionW, ldap_get_paged_count, ldap_get_values, ldap_get_valuesA, ldap_get_values_len, ldap_get_values_lenA, ldap_modify, ldap_modifyA, ldap_modify_ext, ldap_modify_extA, ldap_modify_ext_s, ldap_modify_ext_sA, ldap_modify_s, ldap_modify_sA, ldap_modrdn, ldap_modrdn2, ldap_modrdn2A, ldap_modrdn2_s, ldap_modrdn2_sA, ldap_modrdnA, ldap_modrdn_s, ldap_modrdn_sA, ldap_msgfree, ldap_next_attribute, ldap_next_attributeA, ldap_next_entry, ldap_next_reference, ldap_parse_extended_resultA, ldap_parse_page_control, ldap_parse_page_controlA, ldap_parse_reference, ldap_parse_referenceA, ldap_parse_result, ldap_parse_resultA, ldap_parse_sort_control, ldap_parse_sort_controlA, ldap_parse_vlv_controlA, ldap_perror, ldap_rename_ext, ldap_rename_extA, ldap_rename_ext_s, ldap_rename_ext_sA, ldap_result, ldap_result2error, ldap_sasl_bindA, ldap_sasl_bind_sA, ldap_search, ldap_searchA, ldap_search_abandon_page, ldap_search_ext, ldap_search_extA, ldap_search_ext_s, ldap_search_ext_sA, ldap_search_init_page, ldap_search_init_pageA, ldap_search_s, ldap_search_sA, ldap_search_st, ldap_search_stA, ldap_set_option, ldap_set_optionW, ldap_simple_bind, ldap_simple_bindA, ldap_simple_bind_s, ldap_simple_bind_sA, ldap_start_tls_sA, ldap_startup, ldap_stop_tls_s, ldap_ufn2dn, ldap_ufn2dnA, ldap_unbind, ldap_unbind_s, ldap_value_free_len
-// left out, characters, and the header does not say where they end: ldap_memfree, ldap_memfreeA
-// left out, it answers an address: cldap_open, cldap_openA, ldap_dn2ufn, ldap_dn2ufnA, ldap_err2string, ldap_err2stringA, ldap_explode_dn, ldap_explode_dnA, ldap_init, ldap_initA, ldap_open, ldap_openA, ldap_sslinit, ldap_sslinitA
+// left out, a pointer to what the header does not say: ldap_set_option, ldap_set_optionW
+// left out, a pointer whose direction the header does not say: ber_bvfree, ldap_add, ldap_addA, ldap_add_ext, ldap_add_extA, ldap_add_ext_s, ldap_add_ext_sA, ldap_add_s, ldap_add_sA, ldap_compare_ext, ldap_compare_ext_s, ldap_connect, ldap_control_free, ldap_control_freeA, ldap_controls_free, ldap_controls_freeA, ldap_count_values_len, ldap_create_page_control, ldap_create_page_controlA, ldap_create_sort_control, ldap_create_sort_controlA, ldap_create_vlv_controlA, ldap_delete_ext, ldap_delete_ext_s, ldap_encode_sort_controlA, ldap_extended_operation, ldap_extended_operation_sA, ldap_first_attribute, ldap_first_attributeA, ldap_free_controls, ldap_free_controlsA, ldap_get_next_page, ldap_get_next_page_s, ldap_get_option, ldap_get_optionW, ldap_get_paged_count, ldap_modify, ldap_modifyA, ldap_modify_ext, ldap_modify_extA, ldap_modify_ext_s, ldap_modify_ext_sA, ldap_modify_s, ldap_modify_sA, ldap_next_attribute, ldap_next_attributeA, ldap_parse_extended_resultA, ldap_parse_page_control, ldap_parse_page_controlA, ldap_parse_reference, ldap_parse_resultA, ldap_parse_sort_control, ldap_parse_sort_controlA, ldap_parse_vlv_controlA, ldap_rename_ext, ldap_rename_extA, ldap_rename_ext_s, ldap_rename_ext_sA, ldap_search_init_page, ldap_startup, ldap_value_free_len
+// left out, an address answered through a pointer: ldap_parse_referenceA, ldap_search, ldap_searchA, ldap_search_ext, ldap_search_extA, ldap_search_ext_s, ldap_search_ext_sA, ldap_search_init_pageA, ldap_search_s, ldap_search_sA, ldap_search_st, ldap_search_stA
+// left out, characters, and the header does not say where they end: ldap_memfree, ldap_memfreeA, ldap_perror
+// left out, it answers an address: ldap_explode_dn, ldap_explode_dnA, ldap_get_values, ldap_get_valuesA, ldap_get_values_len, ldap_get_values_lenA
 // left out, it is given a function, and SAL does not say until when the host calls it: ldap_set_dbg_routine
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): cldap_openW, ldap_addW, ldap_add_extW, ldap_add_ext_sW, ldap_add_sW, ldap_bindW, ldap_bind_sW, ldap_check_filterW, ldap_compareW, ldap_compare_extW, ldap_compare_ext_sW, ldap_compare_sW, ldap_control_freeW, ldap_controls_freeW, ldap_count_valuesW, ldap_create_page_controlW, ldap_create_sort_controlW, ldap_create_vlv_controlW, ldap_deleteW, ldap_delete_extW, ldap_delete_ext_sW, ldap_delete_sW, ldap_dn2ufnW, ldap_encode_sort_controlW, ldap_err2stringW, ldap_escape_filter_elementW, ldap_explode_dnW, ldap_extended_operationW, ldap_extended_operation_sW, ldap_first_attributeW, ldap_free_controlsW, ldap_get_dnW, ldap_get_valuesW, ldap_get_values_lenW, ldap_initW, ldap_memfreeW, ldap_modifyW, ldap_modify_extW, ldap_modify_ext_sW, ldap_modify_sW, ldap_modrdn2W, ldap_modrdn2_sW, ldap_modrdnW, ldap_modrdn_sW, ldap_next_attributeW, ldap_openW, ldap_parse_extended_resultW, ldap_parse_page_controlW, ldap_parse_referenceW, ldap_parse_resultW, ldap_parse_sort_controlW, ldap_parse_vlv_controlW, ldap_rename_extW, ldap_rename_ext_sW, ldap_sasl_bindW, ldap_sasl_bind_sW, ldap_searchW, ldap_search_extW, ldap_search_ext_sW, ldap_search_init_pageW, ldap_search_sW, ldap_search_stW, ldap_simple_bindW, ldap_simple_bind_sW, ldap_sslinitW, ldap_start_tls_sW, ldap_ufn2dnW, ldap_value_freeW

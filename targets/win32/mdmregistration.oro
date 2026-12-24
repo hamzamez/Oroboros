@@ -4,7 +4,7 @@ module windows/mdmregistration {
     use windows/minwindef
     use windows/winnt
     pub set REGISTRATION_INFORMATION_CLASS = -2^31..2^31-1
-    pub fn IsDeviceRegisteredWithManagement(cchUPN ∈ minwindef.DWORD, pszUPN ∈ Option(ptr)) (pfIsDeviceRegisteredWithManagement ∈ minwindef.BOOL, r ∈ winnt.HRESULT) { host expr call IsDeviceRegisteredWithManagement(&pfIsDeviceRegisteredWithManagement, cchUPN, pszUPN) stdcall lib "mdmregistration" }
+    pub fn IsDeviceRegisteredWithManagement(cchUPN ∈ minwindef.DWORD, pszUPN ∈ Option(ptr)) (pfIsDeviceRegisteredWithManagement ∈ minwindef.BOOL, r ∈ winnt.HRESULT) where cchUPN == 0 { host expr call IsDeviceRegisteredWithManagement(&pfIsDeviceRegisteredWithManagement, cchUPN, pszUPN) stdcall lib "mdmregistration" }
     pub fn IsManagementRegistrationAllowed() (pfIsManagementRegistrationAllowed ∈ minwindef.BOOL, r ∈ winnt.HRESULT) { host expr call IsManagementRegistrationAllowed(&pfIsManagementRegistrationAllowed) stdcall lib "mdmregistration" }
     pub fn IsMdmUxWithoutAadAllowed() (isEnrollmentAllowed ∈ minwindef.BOOL, r ∈ winnt.HRESULT) { host expr call IsMdmUxWithoutAadAllowed(&isEnrollmentAllowed) stdcall lib "mdmregistration" }
     pub fn SetManagedExternally(IsManagedExternally ∈ minwindef.BOOL) (r ∈ winnt.HRESULT) { host expr call SetManagedExternally stdcall lib "mdmregistration" }

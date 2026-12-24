@@ -5,8 +5,8 @@ module windows/rasdlg {
     use windows/minwindef
     use windows/windef
     use windows/winnt
-    pub set RASDIALDLG = record { dwSize ∈ minwindef.DWORD, hwndOwner ∈ Option(windef.HWND), dwFlags ∈ minwindef.DWORD, xDlg ∈ winnt.LONG, yDlg ∈ winnt.LONG, dwSubEntry ∈ minwindef.DWORD, dwError ∈ minwindef.DWORD, reserved ∈ basetsd.ULONG_PTR, reserved2 ∈ basetsd.ULONG_PTR }
-    repr RASDIALDLG c(dwSize, hwndOwner, dwFlags, xDlg, yDlg, dwSubEntry, dwError, reserved, reserved2) pack(4)
+    pub set RASDIALDLG = record { hwndOwner ∈ Option(windef.HWND), dwFlags ∈ minwindef.DWORD, xDlg ∈ winnt.LONG, yDlg ∈ winnt.LONG, dwSubEntry ∈ minwindef.DWORD, dwError ∈ minwindef.DWORD, reserved ∈ basetsd.ULONG_PTR, reserved2 ∈ basetsd.ULONG_PTR }
+    repr RASDIALDLG c(dwSize ∈ minwindef.DWORD = size, hwndOwner, dwFlags, xDlg, yDlg, dwSubEntry, dwError, reserved, reserved2) pack(4)
     pub fn RasDialDlgA(lpszPhonebook ∈ String, lpszEntry ∈ String, lpszPhoneNumber ∈ String, lpInfo ∈ RASDIALDLG inout) (r ∈ minwindef.BOOL) where nulfree(lpszPhonebook) && nulfree(lpszEntry) && nulfree(lpszPhoneNumber) { host expr call RasDialDlgA(lpszPhonebook, lpszEntry, lpszPhoneNumber, &lpInfo) stdcall lib "rasdlg" }
     pub fn RasDialDlgA_null(lpInfo ∈ RASDIALDLG inout) (r ∈ minwindef.BOOL) { host expr call RasDialDlgA(NULL, NULL, NULL, &lpInfo) stdcall lib "rasdlg" }
     pub RASPBDEVENT_AddEntry = 1

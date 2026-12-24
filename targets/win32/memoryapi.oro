@@ -15,9 +15,11 @@ module windows/memoryapi {
     use windows/minwindef
     use windows/winnt
     pub set MEMORY_RESOURCE_NOTIFICATION_TYPE = -2^31..2^31-1
+    pub set WIN32_MEMORY_INFORMATION_CLASS = -2^31..2^31-1
     pub set WIN32_MEMORY_PARTITION_INFORMATION_CLASS = -2^31..2^31-1
-    pub fn VirtualQuery(lpAddress ∈ Option(ptr), lpBuffer ∈ Array(0..255) inout, dwLength ∈ basetsd.SIZE_T) (r ∈ basetsd.SIZE_T) where dwLength <= len(lpBuffer) { host expr call VirtualQuery stdcall lib "kernel32" }
-    pub fn VirtualQueryEx(hProcess ∈ winnt.HANDLE, lpAddress ∈ Option(ptr), lpBuffer ∈ Array(0..255) inout, dwLength ∈ basetsd.SIZE_T) (r ∈ basetsd.SIZE_T) where dwLength <= len(lpBuffer) { host expr call VirtualQueryEx stdcall lib "kernel32" }
+    pub fn VirtualQuery(lpAddress ∈ basetsd.ULONG_PTR, lpBuffer ∈ Array(0..255) inout, dwLength ∈ basetsd.SIZE_T) (r ∈ basetsd.SIZE_T) where dwLength <= len(lpBuffer) { host expr call VirtualQuery stdcall lib "kernel32" }
+    pub fn VirtualQueryEx(hProcess ∈ winnt.HANDLE, lpAddress ∈ basetsd.ULONG_PTR, lpBuffer ∈ Array(0..255) inout, dwLength ∈ basetsd.SIZE_T) (r ∈ basetsd.SIZE_T) where dwLength <= len(lpBuffer) { host expr call VirtualQueryEx stdcall lib "kernel32" }
+    pub fn ReadProcessMemory(hProcess ∈ winnt.HANDLE, lpBaseAddress ∈ basetsd.ULONG_PTR, lpBuffer ∈ Array(0..255) inout, nSize ∈ basetsd.SIZE_T) (lpNumberOfBytesRead ∈ basetsd.SIZE_T, r ∈ minwindef.BOOL) where nSize <= len(lpBuffer) { host expr call ReadProcessMemory(hProcess, lpBaseAddress, lpBuffer, nSize, &lpNumberOfBytesRead) stdcall lib "kernel32" }
     pub fn GetLargePageMinimum() (r ∈ basetsd.SIZE_T) { host expr call GetLargePageMinimum stdcall lib "kernel32" }
     pub fn GetProcessWorkingSetSize(hProcess ∈ winnt.HANDLE) (lpMinimumWorkingSetSize ∈ basetsd.ULONG_PTR, lpMaximumWorkingSetSize ∈ basetsd.ULONG_PTR, r ∈ minwindef.BOOL) { host expr call GetProcessWorkingSetSize(hProcess, &lpMinimumWorkingSetSize, &lpMaximumWorkingSetSize) stdcall lib "kernel32" }
     pub fn GetProcessWorkingSetSizeEx(hProcess ∈ winnt.HANDLE) (lpMinimumWorkingSetSize ∈ basetsd.ULONG_PTR, lpMaximumWorkingSetSize ∈ basetsd.ULONG_PTR, Flags ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call GetProcessWorkingSetSizeEx(hProcess, &lpMinimumWorkingSetSize, &lpMaximumWorkingSetSize, &Flags) stdcall lib "kernel32" }
@@ -29,6 +31,8 @@ module windows/memoryapi {
     pub fn SetSystemFileCacheSize(MinimumFileCacheSize ∈ basetsd.SIZE_T, MaximumFileCacheSize ∈ basetsd.SIZE_T, Flags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call SetSystemFileCacheSize stdcall lib "kernel32" }
     pub fn CreateFileMappingFromApp(hFile ∈ winnt.HANDLE, SecurityAttributes ∈ Option(ptr), PageProtection ∈ minwindef.ULONG, MaximumSize ∈ basetsd.ULONG64, Name ∈ Option(ptr)) (r ∈ Option(winnt.HANDLE)) { host expr call CreateFileMappingFromApp stdcall lib "kernel32" niche NULL }
     pub fn GetMemoryErrorHandlingCapabilities() (Capabilities ∈ minwindef.ULONG, r ∈ minwindef.BOOL) { host expr call GetMemoryErrorHandlingCapabilities(&Capabilities) stdcall lib "kernel32" }
+    pub fn QueryVirtualMemoryInformation(Process ∈ winnt.HANDLE, VirtualAddress ∈ basetsd.ULONG_PTR, MemoryInformationClass ∈ WIN32_MEMORY_INFORMATION_CLASS, MemoryInformation ∈ Array(0..255) inout, MemoryInformationSize ∈ basetsd.SIZE_T) (ReturnSize ∈ basetsd.ULONG_PTR, r ∈ minwindef.BOOL) where MemoryInformationSize <= len(MemoryInformation) { host expr call QueryVirtualMemoryInformation(Process, VirtualAddress, MemoryInformationClass, MemoryInformation, MemoryInformationSize, &ReturnSize) stdcall lib "api-ms-win-core-memory-l1-1-4" }
+    pub fn CreateFileMapping2(File ∈ winnt.HANDLE, SecurityAttributes ∈ Option(ptr), DesiredAccess ∈ minwindef.ULONG, PageProtection ∈ minwindef.ULONG, AllocationAttributes ∈ minwindef.ULONG, MaximumSize ∈ basetsd.ULONG64, Name ∈ Option(ptr), ExtendedParameters ∈ Option(ptr), ParameterCount ∈ minwindef.ULONG) (r ∈ Option(winnt.HANDLE)) where ParameterCount == 0 { host expr call CreateFileMapping2 stdcall lib "api-ms-win-core-memory-l1-1-7" niche NULL }
     pub fn OpenDedicatedMemoryPartition(Partition ∈ winnt.HANDLE, DedicatedMemoryTypeId ∈ basetsd.ULONG64, DesiredAccess ∈ winnt.ACCESS_MASK, InheritHandle ∈ minwindef.BOOL) (r ∈ Option(winnt.HANDLE)) { host expr call OpenDedicatedMemoryPartition stdcall lib "api-ms-win-core-memory-l1-1-8" niche NULL }
     pub fn QueryPartitionInformation(Partition ∈ winnt.HANDLE, PartitionInformationClass ∈ WIN32_MEMORY_PARTITION_INFORMATION_CLASS, PartitionInformation ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where len(PartitionInformation) <= 2^32-1 { host expr call QueryPartitionInformation(Partition, PartitionInformationClass, PartitionInformation, len(PartitionInformation)) stdcall lib "api-ms-win-core-memory-l1-1-8" }
     pub fn GetMemoryNumaClosestInitiatorNode(TargetNodeNumber ∈ minwindef.ULONG) (InitiatorNodeNumber ∈ minwindef.ULONG, r ∈ minwindef.BOOL) { host expr call GetMemoryNumaClosestInitiatorNode(TargetNodeNumber, &InitiatorNodeNumber) stdcall lib "api-ms-win-core-memory-l1-1-9" }
@@ -60,12 +64,11 @@ module windows/memoryapi {
     pub MemoryPartitionInfo = 0
     pub MemoryPartitionDedicatedMemoryInfo = 1
 }
+// left out, SAL says _When_ of a pointer, and no more: VirtualFreeEx
 // left out, UTF-16 text: OpenFileMappingFromApp
-// left out, a pointer to what the header does not say: DiscardVirtualMemory, FlushViewOfFile, GetWriteWatch, MapUserPhysicalPages, OfferVirtualMemory, QueryVirtualMemoryInformation, ReadProcessMemory, ReclaimVirtualMemory, ResetWriteWatch, SetProcessValidCallTargets, SetProcessValidCallTargetsForMappedView, UnmapViewOfFile, UnmapViewOfFile2, UnmapViewOfFileEx, UnregisterBadMemoryNotification, VirtualLock, VirtualProtect, VirtualProtectEx, VirtualProtectFromApp, VirtualUnlock, VirtualUnlockEx, WriteProcessMemory
-// left out, a pointer whose direction the header does not say: GetMemoryNumaPerformanceInformation, VirtualFreeEx
-// left out, a table of MEM_EXTENDED_PARAMETER, and a C table here is of bytes: CreateFileMapping2, MapViewOfFile3, MapViewOfFile3FromApp, VirtualAlloc2, VirtualAlloc2FromApp
+// left out, WIN32_MEMORY_RANGE_ENTRY: it holds an address, and a program has none to give: PrefetchVirtualMemory
+// left out, a pointer to what the header does not say: DiscardVirtualMemory, FlushViewOfFile, GetWriteWatch, MapUserPhysicalPages, OfferVirtualMemory, ReclaimVirtualMemory, ResetWriteWatch, SetProcessValidCallTargets, SetProcessValidCallTargetsForMappedView, UnmapViewOfFile, UnmapViewOfFile2, UnmapViewOfFileEx, UnregisterBadMemoryNotification, VirtualLock, VirtualProtect, VirtualProtectEx, VirtualProtectFromApp, VirtualUnlock, VirtualUnlockEx, WriteProcessMemory
 // left out, a table of ULONG_PTR, and a C table here is of bytes: AllocateUserPhysicalPages, AllocateUserPhysicalPages2, AllocateUserPhysicalPagesNuma, FreeUserPhysicalPages
-// left out, a table of WIN32_MEMORY_RANGE_ENTRY, and a C table here is of bytes: PrefetchVirtualMemory
-// left out, an address answered through a pointer: RegisterBadMemoryNotification
-// left out, it answers an address: MapViewOfFile, MapViewOfFileEx, MapViewOfFileFromApp, MapViewOfFileNuma2, VirtualAllocEx, VirtualAllocExNuma, VirtualAllocFromApp
+// left out, an address answered through a pointer: GetMemoryNumaPerformanceInformation, RegisterBadMemoryNotification
+// left out, it answers an address: MapViewOfFile, MapViewOfFile3, MapViewOfFile3FromApp, MapViewOfFileEx, MapViewOfFileFromApp, MapViewOfFileNuma2, VirtualAlloc2, VirtualAlloc2FromApp, VirtualAllocEx, VirtualAllocExNuma, VirtualAllocFromApp
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): CreateFileMappingNumaW, CreateFileMappingW, OpenFileMappingW

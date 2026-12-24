@@ -7,8 +7,8 @@ module windows/devquery {
     pub set HDEVQUERY = host "HDEVQUERY__*"
     pub fn DevCloseObjectQuery(hDevQuery ∈ HDEVQUERY) () { host stmt call DevCloseObjectQuery stdcall lib "api-ms-win-devices-query-l1-1-0" }
 }
-// left out, UTF-16 text: DevCreateObjectQueryFromId, DevCreateObjectQueryFromIdEx, DevFindProperty, DevGetObjectProperties, DevGetObjectPropertiesEx
-// left out, a list of strings, each and the whole ended by a zero: DevCreateObjectQueryFromIds, DevCreateObjectQueryFromIdsEx
-// left out, a table of DEVPROPCOMPKEY, and a C table here is of bytes: DevCreateObjectQuery, DevCreateObjectQueryEx, DevGetObjects, DevGetObjectsEx
-// left out, a table of DEVPROPERTY, and a C table here is of bytes: DevFreeObjectProperties
-// left out, a table of DEV_OBJECT, and a C table here is of bytes: DevFreeObjects
+// left out, DEVPROPERTY: it holds an address, and a program has none to give: DevFreeObjectProperties
+// left out, DEV_OBJECT: it holds an address, and a program has none to give: DevFreeObjects
+// left out, UTF-16 text: DevCreateObjectQueryFromId, DevCreateObjectQueryFromIdEx, DevCreateObjectQueryFromIds, DevCreateObjectQueryFromIdsEx, DevFindProperty, DevGetObjectProperties, DevGetObjectPropertiesEx
+// left out, an address answered through a pointer: DevGetObjects, DevGetObjectsEx
+// left out, it is given a function, and SAL does not say until when the host calls it: DevCreateObjectQuery, DevCreateObjectQueryEx

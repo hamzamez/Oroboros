@@ -4,4 +4,4 @@ module windows/lmdfs {
     pub set DFS_NAMESPACE_VERSION_ORIGIN = -2^31..2^31-1
 }
 // left out, UTF-16 text: NetDfsAdd, NetDfsAddFtRoot, NetDfsAddRootTarget, NetDfsAddStdRoot, NetDfsEnum, NetDfsGetClientInfo, NetDfsGetFtContainerSecurity, NetDfsGetInfo, NetDfsGetSecurity, NetDfsGetStdContainerSecurity, NetDfsMove, NetDfsRemove, NetDfsRemoveFtRoot, NetDfsRemoveFtRootForced, NetDfsRemoveRootTarget, NetDfsRemoveStdRoot, NetDfsSetClientInfo, NetDfsSetFtContainerSecurity, NetDfsSetInfo, NetDfsSetSecurity, NetDfsSetStdContainerSecurity
-// left out, a pointer whose direction the header does not say: NetDfsGetSupportedNamespaceVersion
+// left out, an address answered through a pointer: NetDfsGetSupportedNamespaceVersion

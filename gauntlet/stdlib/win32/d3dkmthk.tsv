@@ -62,7 +62,7 @@ fn	D3DKMTSetQueuedLimit	dll=gdi32 x86=4	extern _Check_return_ NTSTATUS __stdcall
 fn	D3DKMTPollDisplayChildren	dll=gdi32 x86=4	extern _Check_return_ NTSTATUS __stdcall D3DKMTPollDisplayChildren(_In_ const D3DKMT_POLLDISPLAYCHILDREN *)
 fn	D3DKMTInvalidateActiveVidPn	dll=gdi32 x86=4	extern _Check_return_ NTSTATUS __stdcall D3DKMTInvalidateActiveVidPn(_In_ const D3DKMT_INVALIDATEACTIVEVIDPN *)
 fn	D3DKMTCheckOcclusion	dll=gdi32 x86=4	extern _Check_return_ NTSTATUS __stdcall D3DKMTCheckOcclusion(_In_ const D3DKMT_CHECKOCCLUSION *)
-fn	D3DKMTWaitForIdle	dll=gdi32 x86=4	extern _Check_return_ NTSTATUS __stdcall D3DKMTWaitForIdle(const D3DKMT_WAITFORIDLE *)
+fn	D3DKMTWaitForIdle	dll=gdi32 x86=4	extern _Check_return_ NTSTATUS __stdcall D3DKMTWaitForIdle(IN const D3DKMT_WAITFORIDLE *)
 fn	D3DKMTCheckMonitorPowerState	dll=gdi32 x86=4	extern _Check_return_ NTSTATUS __stdcall D3DKMTCheckMonitorPowerState(_In_ const D3DKMT_CHECKMONITORPOWERSTATE *)
 fn	D3DKMTCheckExclusiveOwnership	dll=gdi32 x86=0	extern _Check_return_ BOOLEAN __stdcall D3DKMTCheckExclusiveOwnership(void)
 fn	D3DKMTCheckVidPnExclusiveOwnership	dll=gdi32 x86=4	extern _Check_return_ NTSTATUS __stdcall D3DKMTCheckVidPnExclusiveOwnership(_In_ const D3DKMT_CHECKVIDPNEXCLUSIVEOWNERSHIP *)

@@ -4,7 +4,33 @@ module windows/usp10 {
     use windows/minwindef
     use windows/windef
     use windows/winnt
-    pub fn ScriptLayout(cRuns ∈ minwindef.INT, pbLevel ∈ Array(0..255), piVisualToLogical ∈ Option(ptr), piLogicalToVisual ∈ Option(ptr)) (r ∈ winnt.HRESULT) where cRuns >= 0 && cRuns <= len(pbLevel) ensure pbLevel' == pbLevel { host expr call ScriptLayout stdcall lib "usp10" }
+    // SCRIPT_ANALYSIS.bits, by its bits: eScript 0..9, fRTL 10, fLayoutRTL 11, fLinkBefore 12, fLinkAfter 13, fLogicalOrder 14, fNoGlyphIndex 15
+    pub set SCRIPT_ANALYSIS = record { bits ∈ minwindef.WORD, s ∈ SCRIPT_STATE }
+    repr SCRIPT_ANALYSIS c(bits, s)
+    // SCRIPT_CONTROL.bits, by its bits: uDefaultLanguage 0..15, fContextDigits 16, fInvertPreBoundDir 17, fInvertPostBoundDir 18, fLinkStringBefore 19, fLinkStringAfter 20, fNeutralOverride 21, fNumericOverride 22, fLegacyBidiClass 23, fMergeNeutralItems 24, fUseStandardBidi 25, fReserved 26..31
+    pub set SCRIPT_CONTROL = record { bits ∈ minwindef.DWORD }
+    repr SCRIPT_CONTROL c(bits)
+    // SCRIPT_DIGITSUBSTITUTE.bits, by its bits: NationalDigitLanguage 0..15, TraditionalDigitLanguage 16..31
+    // SCRIPT_DIGITSUBSTITUTE.bits2, by its bits: DigitSubstitute 0..7
+    pub set SCRIPT_DIGITSUBSTITUTE = record { bits ∈ minwindef.DWORD, bits2 ∈ minwindef.DWORD, dwReserved ∈ minwindef.DWORD }
+    repr SCRIPT_DIGITSUBSTITUTE c(bits, bits2, dwReserved)
+    // SCRIPT_STATE.bits, by its bits: uBidiLevel 0..4, fOverrideDirection 5, fInhibitSymSwap 6, fCharShape 7, fDigitSubstitute 8, fInhibitLigate 9, fDisplayZWG 10, fArabicNumContext 11, fGcpClusters 12, fReserved 13, fEngineReserved 14..15
+    pub set SCRIPT_STATE = record { bits ∈ minwindef.WORD }
+    repr SCRIPT_STATE c(bits)
+    // SCRIPT_VISATTR.bits, by its bits: uJustification 0..3, fClusterStart 4, fDiacritic 5, fZeroWidth 6, fReserved 7, fShapeReserved 8..15
+    pub set SCRIPT_VISATTR = record { bits ∈ minwindef.WORD }
+    repr SCRIPT_VISATTR c(bits)
+    pub fn ScriptLayout(cRuns ∈ minwindef.INT, pbLevel ∈ Array(0..255), piVisualToLogical ∈ Array(0..255) inout, piLogicalToVisual ∈ Array(0..255) inout) (r ∈ winnt.HRESULT) where cRuns >= 0 && cRuns <= len(pbLevel) && cRuns >= 0 && 4 * cRuns <= len(piVisualToLogical) && cRuns >= 0 && 4 * cRuns <= len(piLogicalToVisual) ensure pbLevel' == pbLevel { host expr call ScriptLayout stdcall lib "usp10" }
+    pub fn ScriptLayout_null_piVisualToLogical(cRuns ∈ minwindef.INT, pbLevel ∈ Array(0..255), piLogicalToVisual ∈ Array(0..255) inout) (r ∈ winnt.HRESULT) where cRuns >= 0 && cRuns <= len(pbLevel) && cRuns >= 0 && 4 * cRuns <= len(piLogicalToVisual) ensure pbLevel' == pbLevel { host expr call ScriptLayout(cRuns, pbLevel, NULL, piLogicalToVisual) stdcall lib "usp10" }
+    pub fn ScriptLayout_null_piLogicalToVisual(cRuns ∈ minwindef.INT, pbLevel ∈ Array(0..255), piVisualToLogical ∈ Array(0..255) inout) (r ∈ winnt.HRESULT) where cRuns >= 0 && cRuns <= len(pbLevel) && cRuns >= 0 && 4 * cRuns <= len(piVisualToLogical) ensure pbLevel' == pbLevel { host expr call ScriptLayout(cRuns, pbLevel, piVisualToLogical, NULL) stdcall lib "usp10" }
+    pub fn ScriptLayout_null_tables(cRuns ∈ minwindef.INT, pbLevel ∈ Array(0..255)) (r ∈ winnt.HRESULT) where cRuns >= 0 && cRuns <= len(pbLevel) ensure pbLevel' == pbLevel { host expr call ScriptLayout(cRuns, pbLevel, NULL, NULL) stdcall lib "usp10" }
+    pub fn ScriptJustify(psva ∈ Array(0..255), piAdvance ∈ Array(0..255), cGlyphs ∈ minwindef.INT, iDx ∈ minwindef.INT, iMinKashida ∈ minwindef.INT, piJustify ∈ Array(0..255) inout) (r ∈ winnt.HRESULT) where cGlyphs >= 0 && 2 * cGlyphs <= len(psva) && cGlyphs >= 0 && 4 * cGlyphs <= len(piAdvance) && cGlyphs >= 0 && 4 * cGlyphs <= len(piJustify) ensure psva' == psva && piAdvance' == piAdvance { host expr call ScriptJustify stdcall lib "usp10" }
+    pub fn ScriptXtoCP(iX ∈ minwindef.INT, cChars ∈ minwindef.INT, cGlyphs ∈ minwindef.INT, pwLogClust ∈ Array(0..255), psva ∈ Array(0..255), piAdvance ∈ Array(0..255), psa ∈ Array(0..255), piCP ∈ Array(0..255) inout, piTrailing ∈ Array(0..255) inout) (r ∈ winnt.HRESULT) where cChars >= 0 && 2 * cChars <= len(pwLogClust) && cGlyphs >= 0 && 2 * cGlyphs <= len(psva) && cGlyphs >= 0 && 4 * cGlyphs <= len(piAdvance) && len(psa) >= 4 && len(piCP) >= 4 && len(piTrailing) >= 4 ensure pwLogClust' == pwLogClust && psva' == psva && piAdvance' == piAdvance && psa' == psa { host expr call ScriptXtoCP stdcall lib "usp10" }
+    pub fn ScriptGetLogicalWidths(psa ∈ Array(0..255), cChars ∈ minwindef.INT, cGlyphs ∈ minwindef.INT, piGlyphWidth ∈ Array(0..255), pwLogClust ∈ Array(0..255), psva ∈ Array(0..255), piDx ∈ Array(0..255) inout) (r ∈ winnt.HRESULT) where len(psa) >= 4 && cGlyphs >= 0 && 4 * cGlyphs <= len(piGlyphWidth) && cChars >= 0 && 2 * cChars <= len(pwLogClust) && cGlyphs >= 0 && 2 * cGlyphs <= len(psva) && cChars >= 0 && 4 * cChars <= len(piDx) ensure psa' == psa && piGlyphWidth' == piGlyphWidth && pwLogClust' == pwLogClust && psva' == psva { host expr call ScriptGetLogicalWidths stdcall lib "usp10" }
+    pub fn ScriptApplyLogicalWidth(piDx ∈ Array(0..255), cChars ∈ minwindef.INT, cGlyphs ∈ minwindef.INT, pwLogClust ∈ Array(0..255), psva ∈ Array(0..255), piAdvance ∈ Array(0..255), psa ∈ Array(0..255), pABC ∈ Array(0..255) inout, piJustify ∈ Array(0..255) inout) (r ∈ winnt.HRESULT) where cChars >= 0 && 4 * cChars <= len(piDx) && cChars >= 0 && 2 * cChars <= len(pwLogClust) && cGlyphs >= 0 && 2 * cGlyphs <= len(psva) && cGlyphs >= 0 && 4 * cGlyphs <= len(piAdvance) && len(psa) >= 4 && len(pABC) >= 12 && cGlyphs >= 0 && 4 * cGlyphs <= len(piJustify) ensure piDx' == piDx && pwLogClust' == pwLogClust && psva' == psva && piAdvance' == piAdvance && psa' == psa { host expr call ScriptApplyLogicalWidth stdcall lib "usp10" }
+    pub fn ScriptApplyLogicalWidth_null(piDx ∈ Array(0..255), cChars ∈ minwindef.INT, cGlyphs ∈ minwindef.INT, pwLogClust ∈ Array(0..255), psva ∈ Array(0..255), piAdvance ∈ Array(0..255), psa ∈ Array(0..255), piJustify ∈ Array(0..255) inout) (r ∈ winnt.HRESULT) where cChars >= 0 && 4 * cChars <= len(piDx) && cChars >= 0 && 2 * cChars <= len(pwLogClust) && cGlyphs >= 0 && 2 * cGlyphs <= len(psva) && cGlyphs >= 0 && 4 * cGlyphs <= len(piAdvance) && len(psa) >= 4 && cGlyphs >= 0 && 4 * cGlyphs <= len(piJustify) ensure piDx' == piDx && pwLogClust' == pwLogClust && psva' == psva && piAdvance' == piAdvance && psa' == psa { host expr call ScriptApplyLogicalWidth(piDx, cChars, cGlyphs, pwLogClust, psva, piAdvance, psa, NULL, piJustify) stdcall lib "usp10" }
+    pub fn ScriptRecordDigitSubstitution(Locale ∈ winnt.LCID, psds ∈ Array(0..255) inout) (r ∈ winnt.HRESULT) where len(psds) >= 12 { host expr call ScriptRecordDigitSubstitution stdcall lib "usp10" }
+    pub fn ScriptApplyDigitSubstitution(psds ∈ Array(0..255), psc ∈ Array(0..255) inout, pss ∈ Array(0..255) inout) (r ∈ winnt.HRESULT) where len(psds) >= 12 && len(psc) >= 4 && len(pss) >= 2 ensure psds' == psds { host expr call ScriptApplyDigitSubstitution stdcall lib "usp10" }
     pub SCRIPT_UNDEFINED = 0
     pub USP_E_SCRIPT_NOT_IN_FONT = -2147220992
     pub SGCM_RTL = 1
@@ -57,11 +83,6 @@ module windows/usp10 {
 }
 // left out, UTF-16 text: ScriptBreak, ScriptIsComplex, ScriptItemize, ScriptItemizeOpenType
 // left out, a pointer to what the header does not say: ScriptStringAnalyse, ScriptStringCPtoX, ScriptStringGetLogicalWidths, ScriptStringGetOrder, ScriptStringOut, ScriptStringValidate, ScriptStringXtoCP, ScriptString_pLogAttr, ScriptString_pSize, ScriptString_pcOutChars
-// left out, a pointer whose direction the header does not say: ScriptGetProperties
-// left out, a table of INT, and a C table here is of bytes: ScriptApplyLogicalWidth
-// left out, a table of SCRIPT_ANALYSIS, and a C table here is of bytes: ScriptGetLogicalWidths
-// left out, a table of SCRIPT_DIGITSUBSTITUTE, and a C table here is of bytes: ScriptApplyDigitSubstitution, ScriptRecordDigitSubstitution
-// left out, a table of SCRIPT_VISATTR, and a C table here is of bytes: ScriptJustify
-// left out, a table of WORD, and a C table here is of bytes: ScriptCPtoX, ScriptXtoCP
+// left out, a pointer whose direction the header does not say: ScriptCPtoX
 // left out, a table of addresses: ScriptCacheGetHeight, ScriptFreeCache, ScriptGetCMap, ScriptGetFontProperties, ScriptGetGlyphABCWidth, ScriptPlace, ScriptShape, ScriptStringFree, ScriptTextOut
-// left out, an address answered through a pointer: ScriptGetFontAlternateGlyphs, ScriptGetFontFeatureTags, ScriptGetFontLanguageTags, ScriptGetFontScriptTags, ScriptPlaceOpenType, ScriptPositionSingleGlyph, ScriptShapeOpenType, ScriptSubstituteSingleGlyph
+// left out, an address answered through a pointer: ScriptGetFontAlternateGlyphs, ScriptGetFontFeatureTags, ScriptGetFontLanguageTags, ScriptGetFontScriptTags, ScriptGetProperties, ScriptPlaceOpenType, ScriptPositionSingleGlyph, ScriptShapeOpenType, ScriptSubstituteSingleGlyph

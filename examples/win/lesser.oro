@@ -1,0 +1,56 @@
+// How many privileges this process has, and how many a token of it keeps that is made without them: all but one, the right to walk through folders.
+//
+//   oro run examples/win/lesser.oro
+//
+// Nothing runs under the lesser token; it is made, asked and closed.
+use win/print
+use windows/winnt
+use windows/securitybaseapi
+use windows/processthreadsapi
+use windows/handleapi
+
+// the first four bytes of a token's privileges say how many there are
+fn many(token) {
+    var b := array { 0 : _ ∈ 0..4095 }
+    (_, ok) = securitybaseapi.GetTokenInformation(token, winnt.TokenPrivileges, b)
+    if ok == 0 { 0 } else { b[0] + 256 * b[1] }
+}
+
+// whether a token has a privilege on: one privilege by its number, asked of a copy of the token that only answers questions
+fn on(token, privilege ∈ 0..255) {
+    (t, _) = securitybaseapi.DuplicateToken(token, 1)
+    case t {
+        'none -> 0-1
+        'some(copy) -> {
+            var b := array { case { k == 0 || k == 4 -> 1; k == 8 -> privilege; else -> 0 } : k ∈ 0..19 }
+            if b[2] == 0 && b[3] == 0 && 8 + 12 * (b[0] + 256 * b[1]) <= 20 {
+                (yes, ok) = securitybaseapi.PrivilegeCheck(copy, b)
+                ignore(handleapi.CloseHandle(copy))
+                if ok == 0 { 0-1 } else { yes }
+            } else { 0-1 }
+        }
+    }
+}
+
+fn told(whose, token) {
+    ignore(print.print_str(whose ++ ": " ++ decimal(many(token)) ++ ", through folders " ++ decimal(on(token, 23)) ++ ", as the system " ++ decimal(on(token, 7))))
+}
+
+export fn main() {
+    (t, _) = processthreadsapi.OpenProcessToken(processthreadsapi.GetCurrentProcess(), winnt.TOKEN_QUERY + winnt.TOKEN_DUPLICATE)
+    case t {
+        'none -> ignore(print.print_str("no token"))
+        'some(token) -> {
+            told("this process", token)
+            (u, _) = securitybaseapi.CreateRestrictedToken_null(token, winnt.DISABLE_MAX_PRIVILEGE, 0, 'none, 0, 0, 'none)
+            case u {
+                'none -> ignore(print.print_str("no lesser token"))
+                'some(lesser) -> {
+                    told("the lesser token", lesser)
+                    ignore(handleapi.CloseHandle(lesser))
+                }
+            }
+            ignore(handleapi.CloseHandle(token))
+        }
+    }
+}

@@ -43,12 +43,6 @@ module windows/synchapi {
     use windows/basetsd
     use windows/minwindef
     use windows/winnt
-    pub fn InitializeSRWLock() (SRWLock ∈ winnt.RTL_SRWLOCK) { host stmt call InitializeSRWLock(&SRWLock) stdcall lib "kernel32" }
-    pub fn InitializeCriticalSection() (lpCriticalSection ∈ winnt.RTL_CRITICAL_SECTION) { host stmt call InitializeCriticalSection(&lpCriticalSection) stdcall lib "kernel32" }
-    pub fn InitializeCriticalSectionAndSpinCount(dwSpinCount ∈ minwindef.DWORD) (lpCriticalSection ∈ winnt.RTL_CRITICAL_SECTION, r ∈ minwindef.BOOL) { host expr call InitializeCriticalSectionAndSpinCount(&lpCriticalSection, dwSpinCount) stdcall lib "kernel32" }
-    pub fn InitializeCriticalSectionEx(dwSpinCount ∈ minwindef.DWORD, Flags ∈ minwindef.DWORD) (lpCriticalSection ∈ winnt.RTL_CRITICAL_SECTION, r ∈ minwindef.BOOL) { host expr call InitializeCriticalSectionEx(&lpCriticalSection, dwSpinCount, Flags) stdcall lib "kernel32" }
-    pub fn InitOnceComplete(lpInitOnce ∈ winnt.RTL_RUN_ONCE inout, dwFlags ∈ minwindef.DWORD, lpContext ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call InitOnceComplete(&lpInitOnce, dwFlags, lpContext) stdcall lib "kernel32" }
-    pub fn InitializeConditionVariable() (ConditionVariable ∈ winnt.RTL_CONDITION_VARIABLE) { host stmt call InitializeConditionVariable(&ConditionVariable) stdcall lib "kernel32" }
     pub fn SetEvent(hEvent ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call SetEvent stdcall lib "kernel32" }
     pub fn ResetEvent(hEvent ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call ResetEvent stdcall lib "kernel32" }
     pub fn ReleaseSemaphore(hSemaphore ∈ winnt.HANDLE, lReleaseCount ∈ winnt.LONG) (lpPreviousCount ∈ winnt.LONG, r ∈ minwindef.BOOL) { host expr call ReleaseSemaphore(hSemaphore, lReleaseCount, &lpPreviousCount) stdcall lib "kernel32" }
@@ -68,7 +62,7 @@ module windows/synchapi {
     pub fn CreateEventExA(lpEventAttributes ∈ Option(ptr), lpName ∈ String, dwFlags ∈ minwindef.DWORD, dwDesiredAccess ∈ minwindef.DWORD) (r ∈ Option(winnt.HANDLE)) where nulfree(lpName) { host expr call CreateEventExA stdcall lib "kernel32" niche NULL }
     pub fn CreateEventExA_null(lpEventAttributes ∈ Option(ptr), dwFlags ∈ minwindef.DWORD, dwDesiredAccess ∈ minwindef.DWORD) (r ∈ Option(winnt.HANDLE)) { host expr call CreateEventExA(lpEventAttributes, NULL, dwFlags, dwDesiredAccess) stdcall lib "kernel32" niche NULL }
     pub fn Sleep(dwMilliseconds ∈ minwindef.DWORD) () { host stmt call Sleep stdcall lib "kernel32" }
-    pub fn WaitOnAddress(Address ∈ Array(0..255), CompareAddress ∈ Array(0..255), AddressSize ∈ basetsd.SIZE_T, dwMilliseconds ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where AddressSize <= len(Address) && AddressSize <= len(CompareAddress) ensure Address' == Address && CompareAddress' == CompareAddress { host expr call WaitOnAddress stdcall lib "vertdll" }
+    pub fn WaitOnAddress(Address ∈ Array(0..255), CompareAddress ∈ Array(0..255), AddressSize ∈ basetsd.SIZE_T, dwMilliseconds ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where AddressSize <= len(Address) && AddressSize <= len(CompareAddress) ensure Address' == Address && CompareAddress' == CompareAddress { host expr call WaitOnAddress stdcall lib "api-ms-win-core-synch-l1-2-0" }
     pub fn SignalObjectAndWait(hObjectToSignal ∈ winnt.HANDLE, hObjectToWaitOn ∈ winnt.HANDLE, dwMilliseconds ∈ minwindef.DWORD, bAlertable ∈ minwindef.BOOL) (r ∈ minwindef.DWORD) { host expr call SignalObjectAndWait stdcall lib "kernel32" }
     pub INIT_ONCE_CHECK_ONLY = 1
     pub INIT_ONCE_ASYNC = 2
@@ -87,10 +81,10 @@ module windows/synchapi {
     pub SYNCHRONIZATION_BARRIER_FLAGS_NO_DELETE = 4
 }
 // left out, RTL_BARRIER: its field Reserved3 is an array of ULONG_PTR, and only bytes are held inside a record: DeleteSynchronizationBarrier, EnterSynchronizationBarrier, InitializeSynchronizationBarrier
-// left out, RTL_CONDITION_VARIABLE: it holds an address, and a program has none to give: SleepConditionVariableCS, SleepConditionVariableSRW, WakeAllConditionVariable, WakeConditionVariable
-// left out, RTL_CRITICAL_SECTION: it holds an address, and a program has none to give: DeleteCriticalSection, EnterCriticalSection, LeaveCriticalSection, SetCriticalSectionSpinCount, TryEnterCriticalSection
-// left out, RTL_SRWLOCK: it holds an address, and a program has none to give: AcquireSRWLockExclusive, AcquireSRWLockShared, ReleaseSRWLockExclusive, ReleaseSRWLockShared, TryAcquireSRWLockExclusive, TryAcquireSRWLockShared
+// left out, RTL_CONDITION_VARIABLE: it may be neither moved nor copied, and a record here is: InitializeConditionVariable, SleepConditionVariableCS, SleepConditionVariableSRW, WakeAllConditionVariable, WakeConditionVariable
+// left out, RTL_CRITICAL_SECTION: it may be neither moved nor copied, and a record here is: DeleteCriticalSection, EnterCriticalSection, InitializeCriticalSection, InitializeCriticalSectionAndSpinCount, InitializeCriticalSectionEx, LeaveCriticalSection, SetCriticalSectionSpinCount, TryEnterCriticalSection
+// left out, RTL_RUN_ONCE: it may be neither moved nor copied, and a record here is: InitOnceBeginInitialize, InitOnceComplete
+// left out, RTL_SRWLOCK: it may be neither moved nor copied, and a record here is: AcquireSRWLockExclusive, AcquireSRWLockShared, InitializeSRWLock, ReleaseSRWLockExclusive, ReleaseSRWLockShared, TryAcquireSRWLockExclusive, TryAcquireSRWLockShared
 // left out, a pointer to what the header does not say: WakeByAddressAll, WakeByAddressSingle
-// left out, a pointer whose direction the header does not say: InitOnceBeginInitialize
 // left out, a table of handles: WaitForMultipleObjects, WaitForMultipleObjectsEx
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): CreateEventExW, CreateEventW, CreateMutexExW, CreateMutexW, CreateSemaphoreExW, CreateSemaphoreW, CreateWaitableTimerExW, CreateWaitableTimerW, OpenEventW, OpenMutexW, OpenSemaphoreW, OpenWaitableTimerW

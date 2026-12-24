@@ -1,3 +1,3 @@
-fn	ActivateAudioInterfaceAsync	dll=mmdevapi x86=20	extern HRESULT __stdcall ActivateAudioInterfaceAsync(_In_ LPCWSTR deviceInterfacePath, _In_ const IID *const riid, _In_opt_ PROPVARIANT *activationParams, _In_ IActivateAudioInterfaceCompletionHandler *completionHandler, IActivateAudioInterfaceAsyncOperation **activationOperation)
+fn	ActivateAudioInterfaceAsync	dll=mmdevapi x86=20	extern HRESULT __stdcall ActivateAudioInterfaceAsync(_In_ LPCWSTR deviceInterfacePath, _In_ const IID *const riid, _In_opt_ PROPVARIANT *activationParams, _In_ IActivateAudioInterfaceCompletionHandler *completionHandler, _COM_Outptr_ IActivateAudioInterfaceAsyncOperation **activationOperation)
 type	IActivateAudioInterfaceCompletionHandler		typedef struct IActivateAudioInterfaceCompletionHandler IActivateAudioInterfaceCompletionHandler
 type	IActivateAudioInterfaceAsyncOperation		typedef struct IActivateAudioInterfaceAsyncOperation IActivateAudioInterfaceAsyncOperation

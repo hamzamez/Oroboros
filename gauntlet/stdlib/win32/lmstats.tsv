@@ -1,1 +1,1 @@
-fn	NetStatisticsGet	dll=netapi32 x86=20	DWORD __stdcall NetStatisticsGet(_In_ LPTSTR ServerName, _In_ LPTSTR Service, _In_ DWORD Level, _In_ DWORD Options, LPBYTE *Buffer)
+fn	NetStatisticsGet	dll=netapi32 x86=20	DWORD __stdcall NetStatisticsGet(_In_ LPTSTR ServerName, _In_ LPTSTR Service, _In_ DWORD Level, _In_ DWORD Options, _Outptr_ LPBYTE *Buffer)

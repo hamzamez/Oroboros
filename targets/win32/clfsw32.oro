@@ -9,7 +9,8 @@ module windows/clfsw32 {
     pub fn CloseAndResetLogFile(hLog ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call CloseAndResetLogFile stdcall lib "clfsw32" }
 }
 // left out, UTF-16 text: AddLogContainer, CreateLogFile, DeleteLogFile, DumpLogRecords, GetLogContainerName, PrepareLogArchive, RemoveLogContainer, ValidateLog
-// left out, a pointer to what the header does not say: GetLogReservationInfo, TruncateLog
-// left out, a pointer whose direction the header does not say: AdvanceLogBase, AlignReservedLog, AllocReservedLog, CreateLogContainerScanContext, DeleteLogMarshallingArea, FlushLogBuffers, FlushLogToLsn, FreeReservedLog, GetLogFileInformation, GetLogIoStatistics, GetNextLogArchiveExtent, ReadLogArchiveMetadata, ReadLogRecord, ReadLogRestartArea, ReadNextLogRecord, ReadPreviousLogRestartArea, ReserveAndAppendLog, ReserveAndAppendLogAligned, ScanLogContainers, SetEndOfLog, SetLogArchiveTail, TerminateLogArchive, TerminateReadLog, WriteLogRestartArea
+// left out, a pointer to what the header does not say: AdvanceLogBase, AlignReservedLog, AllocReservedLog, DeleteLogMarshallingArea, FlushLogBuffers, FlushLogToLsn, FreeReservedLog, GetLogIoStatistics, GetLogReservationInfo, ReadLogRecord, ReadLogRestartArea, ReadNextLogRecord, ReadPreviousLogRestartArea, ReserveAndAppendLog, ReserveAndAppendLogAligned, TerminateReadLog, TruncateLog, WriteLogRestartArea
 // left out, a table of addresses: AddLogContainerSet, RemoveLogContainerSet
-// left out, it is given a function, and SAL does not say until when the host calls it: CreateLogMarshallingArea
+// left out, an address answered through a pointer: CreateLogMarshallingArea
+// left out, an address, CLFS_LOG_ARCHIVE_CONTEXT: GetNextLogArchiveExtent, ReadLogArchiveMetadata, TerminateLogArchive
+// left out, the header says IN or OUT of it, and not that it is one: CreateLogContainerScanContext, GetLogFileInformation, ScanLogContainers, SetEndOfLog, SetLogArchiveTail

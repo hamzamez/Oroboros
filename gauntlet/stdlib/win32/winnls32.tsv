@@ -1,12 +1,12 @@
-fn	IMPGetIMEA	dll=user32 x86=8	BOOL __stdcall IMPGetIMEA(HWND, LPIMEPROA)
-fn	IMPGetIMEW	dll=user32 x86=8	BOOL __stdcall IMPGetIMEW(HWND, LPIMEPROW)
-fn	IMPQueryIMEA	dll=user32 x86=4	BOOL __stdcall IMPQueryIMEA(LPIMEPROA)
-fn	IMPQueryIMEW	dll=user32 x86=4	BOOL __stdcall IMPQueryIMEW(LPIMEPROW)
-fn	IMPSetIMEA	dll=user32 x86=8	BOOL __stdcall IMPSetIMEA(HWND, LPIMEPROA)
-fn	IMPSetIMEW	dll=user32 x86=8	BOOL __stdcall IMPSetIMEW(HWND, LPIMEPROW)
-fn	WINNLSGetIMEHotkey	dll=user32 x86=4	UINT __stdcall WINNLSGetIMEHotkey(HWND)
-fn	WINNLSEnableIME	dll=user32 x86=8	BOOL __stdcall WINNLSEnableIME(HWND, BOOL)
-fn	WINNLSGetEnableStatus	dll=user32 x86=4	BOOL __stdcall WINNLSGetEnableStatus(HWND)
+fn	IMPGetIMEA	dll=user32 x86=8	BOOL __stdcall IMPGetIMEA(IN HWND, OUT LPIMEPROA)
+fn	IMPGetIMEW	dll=user32 x86=8	BOOL __stdcall IMPGetIMEW(IN HWND, OUT LPIMEPROW)
+fn	IMPQueryIMEA	dll=user32 x86=4	BOOL __stdcall IMPQueryIMEA(IN OUT LPIMEPROA)
+fn	IMPQueryIMEW	dll=user32 x86=4	BOOL __stdcall IMPQueryIMEW(IN OUT LPIMEPROW)
+fn	IMPSetIMEA	dll=user32 x86=8	BOOL __stdcall IMPSetIMEA(IN HWND, IN LPIMEPROA)
+fn	IMPSetIMEW	dll=user32 x86=8	BOOL __stdcall IMPSetIMEW(IN HWND, IN LPIMEPROW)
+fn	WINNLSGetIMEHotkey	dll=user32 x86=4	UINT __stdcall WINNLSGetIMEHotkey(IN HWND)
+fn	WINNLSEnableIME	dll=user32 x86=8	BOOL __stdcall WINNLSEnableIME(IN HWND, IN BOOL)
+fn	WINNLSGetEnableStatus	dll=user32 x86=4	BOOL __stdcall WINNLSGetEnableStatus(IN HWND)
 type	DATETIME		typedef struct _tagDATETIME { WORD year; WORD month; WORD day; WORD hour; WORD min; WORD sec; } DATETIME
 type	IMEPROA,PIMEPROA,NPIMEPROA,LPIMEPROA		typedef struct _tagIMEPROA { HWND hWnd; DATETIME InstDate; UINT wVersion; BYTE szDescription[50]; BYTE szName[80]; BYTE szOptions[30]; } IMEPROA, *PIMEPROA, *NPIMEPROA, *LPIMEPROA
 type	IMEPROW,PIMEPROW,NPIMEPROW,LPIMEPROW		typedef struct _tagIMEPROW { HWND hWnd; DATETIME InstDate; UINT wVersion; WCHAR szDescription[50]; WCHAR szName[80]; WCHAR szOptions[30]; } IMEPROW, *PIMEPROW, *NPIMEPROW, *LPIMEPROW

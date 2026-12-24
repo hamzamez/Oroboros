@@ -1,5 +1,5 @@
-fn	D2D1CreateDevice	dll=d2d1 x86=12	HRESULT __stdcall D2D1CreateDevice(_In_ IDXGIDevice *dxgiDevice, _In_opt_ const D2D1_CREATION_PROPERTIES *creationProperties, ID2D1Device **d2dDevice)
-fn	D2D1CreateDeviceContext	dll=d2d1 x86=12	HRESULT __stdcall D2D1CreateDeviceContext(_In_ IDXGISurface *dxgiSurface, _In_opt_ const D2D1_CREATION_PROPERTIES *creationProperties, ID2D1DeviceContext **d2dDeviceContext)
+fn	D2D1CreateDevice	dll=d2d1 x86=12	HRESULT __stdcall D2D1CreateDevice(_In_ IDXGIDevice *dxgiDevice, _In_opt_ const D2D1_CREATION_PROPERTIES *creationProperties, _Outptr_ ID2D1Device **d2dDevice)
+fn	D2D1CreateDeviceContext	dll=d2d1 x86=12	HRESULT __stdcall D2D1CreateDeviceContext(_In_ IDXGISurface *dxgiSurface, _In_opt_ const D2D1_CREATION_PROPERTIES *creationProperties, _Outptr_ ID2D1DeviceContext **d2dDeviceContext)
 fn	D2D1ConvertColorSpace	dll=d2d1 x86=12	D2D1_COLOR_F __stdcall D2D1ConvertColorSpace(D2D1_COLOR_SPACE sourceColorSpace, D2D1_COLOR_SPACE destinationColorSpace, _In_ const D2D1_COLOR_F *color)
 fn	D2D1SinCos	dll=d2d1 x86=12	void __stdcall D2D1SinCos(_In_ FLOAT angle, _Out_ FLOAT *s, _Out_ FLOAT *c)
 fn	D2D1Tan	dll=d2d1 x86=4	FLOAT __stdcall D2D1Tan(_In_ FLOAT angle)

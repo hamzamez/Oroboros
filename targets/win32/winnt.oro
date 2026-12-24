@@ -6,6 +6,9 @@ module windows/winnt {
     use windows/basetsd
 
     pub set HANDLE = host "void*"           // typedef PVOID HANDLE: no kind of its own (ADR 0146)
+    // A C STRING THE HOST MADE OR KEEPS, which a program reads by winbase.HostTextLength and HostTextCopy alone: the functions that answer one are those whose page a person read (the claim `text`).
+    // Its memory is given back by a function its page names, and none is declared: what is answered through an address cannot be owned (ADR 0191), and a block freed twice corrupts the heap.
+    pub set HostText = host "HOSTTEXT__*"
     pub set LPSTR = host "CHAR*"            // typedef CHAR *LPSTR, at a result: an address no call here takes
     pub set SHORT = -2^15..2^15-1           // typedef short SHORT
     pub set LONG = -2^31..2^31-1            // typedef long LONG
@@ -68,10 +71,20 @@ module windows/winnt {
     pub set FLONG = 0..2^32-1
     pub set GENERIC_MAPPING = record { GenericRead ∈ ACCESS_MASK, GenericWrite ∈ ACCESS_MASK, GenericExecute ∈ ACCESS_MASK, GenericAll ∈ ACCESS_MASK }
     repr GENERIC_MAPPING c(GenericRead, GenericWrite, GenericExecute, GenericAll)
+    pub set GROUP_AFFINITY = record { Mask ∈ basetsd.KAFFINITY, Group ∈ minwindef.WORD, Reserved ∈ Array(0..255) }
+    repr GROUP_AFFINITY c(Mask, Group, Reserved[6])
     pub set HEAP_INFORMATION_CLASS = -2^31..2^31-1
     pub set HRESULT = -2^31..2^31-1
     pub set IMAGE_FILE_HEADER = record { Machine ∈ minwindef.WORD, NumberOfSections ∈ minwindef.WORD, TimeDateStamp ∈ minwindef.DWORD, PointerToSymbolTable ∈ minwindef.DWORD, NumberOfSymbols ∈ minwindef.DWORD, SizeOfOptionalHeader ∈ minwindef.WORD, Characteristics ∈ minwindef.WORD }
     repr IMAGE_FILE_HEADER c(Machine, NumberOfSections, TimeDateStamp, PointerToSymbolTable, NumberOfSymbols, SizeOfOptionalHeader, Characteristics)
+    pub set IMAGE_NT_HEADERS32 = record { Signature ∈ minwindef.DWORD, FileHeader ∈ IMAGE_FILE_HEADER, OptionalHeader ∈ IMAGE_OPTIONAL_HEADER32 }
+    repr IMAGE_NT_HEADERS32 c(Signature, FileHeader, OptionalHeader)
+    pub set IMAGE_NT_HEADERS64 = record { Signature ∈ minwindef.DWORD, FileHeader ∈ IMAGE_FILE_HEADER, OptionalHeader ∈ IMAGE_OPTIONAL_HEADER64 }
+    repr IMAGE_NT_HEADERS64 c(Signature, FileHeader, OptionalHeader)
+    pub set IMAGE_OPTIONAL_HEADER32 = record { Magic ∈ minwindef.WORD, MajorLinkerVersion ∈ minwindef.BYTE, MinorLinkerVersion ∈ minwindef.BYTE, SizeOfCode ∈ minwindef.DWORD, SizeOfInitializedData ∈ minwindef.DWORD, SizeOfUninitializedData ∈ minwindef.DWORD, AddressOfEntryPoint ∈ minwindef.DWORD, BaseOfCode ∈ minwindef.DWORD, BaseOfData ∈ minwindef.DWORD, ImageBase ∈ minwindef.DWORD, SectionAlignment ∈ minwindef.DWORD, FileAlignment ∈ minwindef.DWORD, MajorOperatingSystemVersion ∈ minwindef.WORD, MinorOperatingSystemVersion ∈ minwindef.WORD, MajorImageVersion ∈ minwindef.WORD, MinorImageVersion ∈ minwindef.WORD, MajorSubsystemVersion ∈ minwindef.WORD, MinorSubsystemVersion ∈ minwindef.WORD, Win32VersionValue ∈ minwindef.DWORD, SizeOfImage ∈ minwindef.DWORD, SizeOfHeaders ∈ minwindef.DWORD, CheckSum ∈ minwindef.DWORD, Subsystem ∈ minwindef.WORD, DllCharacteristics ∈ minwindef.WORD, SizeOfStackReserve ∈ minwindef.DWORD, SizeOfStackCommit ∈ minwindef.DWORD, SizeOfHeapReserve ∈ minwindef.DWORD, SizeOfHeapCommit ∈ minwindef.DWORD, LoaderFlags ∈ minwindef.DWORD, NumberOfRvaAndSizes ∈ minwindef.DWORD, DataDirectory ∈ Array(0..255) }
+    repr IMAGE_OPTIONAL_HEADER32 c(Magic, MajorLinkerVersion, MinorLinkerVersion, SizeOfCode, SizeOfInitializedData, SizeOfUninitializedData, AddressOfEntryPoint, BaseOfCode, BaseOfData, ImageBase, SectionAlignment, FileAlignment, MajorOperatingSystemVersion, MinorOperatingSystemVersion, MajorImageVersion, MinorImageVersion, MajorSubsystemVersion, MinorSubsystemVersion, Win32VersionValue, SizeOfImage, SizeOfHeaders, CheckSum, Subsystem, DllCharacteristics, SizeOfStackReserve, SizeOfStackCommit, SizeOfHeapReserve, SizeOfHeapCommit, LoaderFlags, NumberOfRvaAndSizes, DataDirectory[128])
+    pub set IMAGE_OPTIONAL_HEADER64 = record { Magic ∈ minwindef.WORD, MajorLinkerVersion ∈ minwindef.BYTE, MinorLinkerVersion ∈ minwindef.BYTE, SizeOfCode ∈ minwindef.DWORD, SizeOfInitializedData ∈ minwindef.DWORD, SizeOfUninitializedData ∈ minwindef.DWORD, AddressOfEntryPoint ∈ minwindef.DWORD, BaseOfCode ∈ minwindef.DWORD, ImageBase ∈ ULONGLONG, SectionAlignment ∈ minwindef.DWORD, FileAlignment ∈ minwindef.DWORD, MajorOperatingSystemVersion ∈ minwindef.WORD, MinorOperatingSystemVersion ∈ minwindef.WORD, MajorImageVersion ∈ minwindef.WORD, MinorImageVersion ∈ minwindef.WORD, MajorSubsystemVersion ∈ minwindef.WORD, MinorSubsystemVersion ∈ minwindef.WORD, Win32VersionValue ∈ minwindef.DWORD, SizeOfImage ∈ minwindef.DWORD, SizeOfHeaders ∈ minwindef.DWORD, CheckSum ∈ minwindef.DWORD, Subsystem ∈ minwindef.WORD, DllCharacteristics ∈ minwindef.WORD, SizeOfStackReserve ∈ ULONGLONG, SizeOfStackCommit ∈ ULONGLONG, SizeOfHeapReserve ∈ ULONGLONG, SizeOfHeapCommit ∈ ULONGLONG, LoaderFlags ∈ minwindef.DWORD, NumberOfRvaAndSizes ∈ minwindef.DWORD, DataDirectory ∈ Array(0..255) }
+    repr IMAGE_OPTIONAL_HEADER64 c(Magic, MajorLinkerVersion, MinorLinkerVersion, SizeOfCode, SizeOfInitializedData, SizeOfUninitializedData, AddressOfEntryPoint, BaseOfCode, ImageBase, SectionAlignment, FileAlignment, MajorOperatingSystemVersion, MinorOperatingSystemVersion, MajorImageVersion, MinorImageVersion, MajorSubsystemVersion, MinorSubsystemVersion, Win32VersionValue, SizeOfImage, SizeOfHeaders, CheckSum, Subsystem, DllCharacteristics, SizeOfStackReserve, SizeOfStackCommit, SizeOfHeapReserve, SizeOfHeapCommit, LoaderFlags, NumberOfRvaAndSizes, DataDirectory[128]) pack(4)
     pub set IO_COUNTERS = record { ReadOperationCount ∈ ULONGLONG, WriteOperationCount ∈ ULONGLONG, OtherOperationCount ∈ ULONGLONG, ReadTransferCount ∈ ULONGLONG, WriteTransferCount ∈ ULONGLONG, OtherTransferCount ∈ ULONGLONG }
     repr IO_COUNTERS c(ReadOperationCount, WriteOperationCount, OtherOperationCount, ReadTransferCount, WriteTransferCount, OtherTransferCount)
     pub set LANGID = 0..2^16-1
@@ -79,11 +92,15 @@ module windows/winnt {
     pub set LOGICAL_PROCESSOR_RELATIONSHIP = -2^31..2^31-1
     pub set LUID = record { LowPart ∈ minwindef.DWORD, HighPart ∈ LONG }
     repr LUID c(LowPart, HighPart)
+    pub set LUID_AND_ATTRIBUTES = record { Luid ∈ LUID, Attributes ∈ minwindef.DWORD }
+    repr LUID_AND_ATTRIBUTES c(Luid, Attributes)
     pub set OSVERSIONINFOA = record { dwMajorVersion ∈ minwindef.DWORD, dwMinorVersion ∈ minwindef.DWORD, dwBuildNumber ∈ minwindef.DWORD, dwPlatformId ∈ minwindef.DWORD, szCSDVersion ∈ Array(0..255) }
     repr OSVERSIONINFOA c(dwOSVersionInfoSize ∈ minwindef.DWORD = size, dwMajorVersion, dwMinorVersion, dwBuildNumber, dwPlatformId, szCSDVersion[128])
     pub set OSVERSIONINFOEXA = record { dwOSVersionInfoSize ∈ minwindef.DWORD, dwMajorVersion ∈ minwindef.DWORD, dwMinorVersion ∈ minwindef.DWORD, dwBuildNumber ∈ minwindef.DWORD, dwPlatformId ∈ minwindef.DWORD, szCSDVersion ∈ Array(0..255), wServicePackMajor ∈ minwindef.WORD, wServicePackMinor ∈ minwindef.WORD, wSuiteMask ∈ minwindef.WORD, wProductType ∈ minwindef.BYTE, wReserved ∈ minwindef.BYTE }
     repr OSVERSIONINFOEXA c(dwOSVersionInfoSize, dwMajorVersion, dwMinorVersion, dwBuildNumber, dwPlatformId, szCSDVersion[128], wServicePackMajor, wServicePackMinor, wSuiteMask, wProductType, wReserved)
     pub set OS_DEPLOYEMENT_STATE_VALUES = -2^31..2^31-1
+    pub set PERFORMANCE_DATA = record { Size ∈ minwindef.WORD, Version ∈ minwindef.BYTE, HwCountersCount ∈ minwindef.BYTE, ContextSwitchCount ∈ minwindef.DWORD, WaitReasonBitMap ∈ basetsd.DWORD64, CycleTime ∈ basetsd.DWORD64, RetryCount ∈ minwindef.DWORD, Reserved ∈ minwindef.DWORD, HwCounters ∈ Array(0..255) }
+    repr PERFORMANCE_DATA c(Size, Version, HwCountersCount, ContextSwitchCount, WaitReasonBitMap, CycleTime, RetryCount, Reserved, HwCounters[256])
     pub set POWER_ACTION = -2^31..2^31-1
     pub set POWER_ACTION_POLICY = record { Action ∈ POWER_ACTION, Flags ∈ minwindef.DWORD, EventCode ∈ minwindef.DWORD }
     repr POWER_ACTION_POLICY c(Action, Flags, EventCode)
@@ -92,7 +109,12 @@ module windows/winnt {
     pub set POWER_REQUEST_TYPE = -2^31..2^31-1
     pub set PROCESSOR_NUMBER = record { Group ∈ minwindef.WORD, Number ∈ minwindef.BYTE, Reserved ∈ minwindef.BYTE }
     repr PROCESSOR_NUMBER c(Group, Number, Reserved)
+    // PROCESSOR_POWER_POLICY.bits, by its bits: DisableCStates 0, Reserved 1..31
+    pub set PROCESSOR_POWER_POLICY = record { Revision ∈ minwindef.DWORD, DynamicThrottle ∈ minwindef.BYTE, Spare ∈ Array(0..255), bits ∈ minwindef.DWORD, PolicyCount ∈ minwindef.DWORD, Policy ∈ Array(0..255) }
+    repr PROCESSOR_POWER_POLICY c(Revision, DynamicThrottle, Spare[3], bits, PolicyCount, Policy[60])
     pub set PROCESS_MITIGATION_POLICY = -2^31..2^31-1
+    pub set PSECURITY_DESCRIPTOR = host "PSECURITY_DESCRIPTOR__*"
+    pub set PSID = host "PSID__*"
     pub set PTP_CALLBACK_INSTANCE = TP_CALLBACK_INSTANCE
     pub set PTP_CLEANUP_GROUP = TP_CLEANUP_GROUP
     pub set PTP_IO = TP_IO
@@ -102,24 +124,17 @@ module windows/winnt {
     pub set PTP_WORK = TP_WORK
     pub set QUOTA_LIMITS = record { PagedPoolLimit ∈ basetsd.SIZE_T, NonPagedPoolLimit ∈ basetsd.SIZE_T, MinimumWorkingSetSize ∈ basetsd.SIZE_T, MaximumWorkingSetSize ∈ basetsd.SIZE_T, PagefileLimit ∈ basetsd.SIZE_T, TimeLimit ∈ LARGE_INTEGER }
     repr QUOTA_LIMITS c(PagedPoolLimit, NonPagedPoolLimit, MinimumWorkingSetSize, MaximumWorkingSetSize, PagefileLimit, TimeLimit)
-    pub set RTL_CONDITION_VARIABLE = record { Ptr ∈ basetsd.ULONG_PTR }
-    repr RTL_CONDITION_VARIABLE c(Ptr)
-    pub set RTL_CRITICAL_SECTION = record { DebugInfo ∈ basetsd.ULONG_PTR, LockCount ∈ LONG, RecursionCount ∈ LONG, OwningThread ∈ Option(HANDLE), LockSemaphore ∈ Option(HANDLE), SpinCount ∈ basetsd.ULONG_PTR }
-    repr RTL_CRITICAL_SECTION c(DebugInfo, LockCount, RecursionCount, OwningThread, LockSemaphore, SpinCount)
-    pub set RTL_RUN_ONCE = record { Ptr ∈ basetsd.ULONG_PTR }
-    repr RTL_RUN_ONCE c(Ptr)
-    pub set RTL_SRWLOCK = record { Ptr ∈ basetsd.ULONG_PTR }
-    repr RTL_SRWLOCK c(Ptr)
     pub set SECURITY_CONTEXT_TRACKING_MODE = 0..2^8-1
+    pub set SECURITY_DESCRIPTOR_CONTROL = 0..2^16-1
     pub set SECURITY_IMPERSONATION_LEVEL = -2^31..2^31-1
     pub set SECURITY_INFORMATION = 0..2^32-1
-    pub set SECURITY_QUALITY_OF_SERVICE = record { Length ∈ minwindef.DWORD, ImpersonationLevel ∈ SECURITY_IMPERSONATION_LEVEL, ContextTrackingMode ∈ SECURITY_CONTEXT_TRACKING_MODE, EffectiveOnly ∈ BOOLEAN }
-    repr SECURITY_QUALITY_OF_SERVICE c(Length, ImpersonationLevel, ContextTrackingMode, EffectiveOnly)
-    pub set SID_AND_ATTRIBUTES = record { Sid ∈ basetsd.ULONG_PTR, Attributes ∈ minwindef.DWORD }
-    repr SID_AND_ATTRIBUTES c(Sid, Attributes)
+    pub set SECURITY_QUALITY_OF_SERVICE = record { ImpersonationLevel ∈ SECURITY_IMPERSONATION_LEVEL, ContextTrackingMode ∈ SECURITY_CONTEXT_TRACKING_MODE, EffectiveOnly ∈ BOOLEAN }
+    repr SECURITY_QUALITY_OF_SERVICE c(Length ∈ minwindef.DWORD = size, ImpersonationLevel, ContextTrackingMode, EffectiveOnly)
     pub set SID_IDENTIFIER_AUTHORITY = record { Value ∈ Array(0..255) }
     repr SID_IDENTIFIER_AUTHORITY c(Value[6])
     pub set SID_NAME_USE = -2^31..2^31-1
+    pub set SYSTEM_POWER_CAPABILITIES = record { PowerButtonPresent ∈ BOOLEAN, SleepButtonPresent ∈ BOOLEAN, LidPresent ∈ BOOLEAN, SystemS1 ∈ BOOLEAN, SystemS2 ∈ BOOLEAN, SystemS3 ∈ BOOLEAN, SystemS4 ∈ BOOLEAN, SystemS5 ∈ BOOLEAN, HiberFilePresent ∈ BOOLEAN, FullWake ∈ BOOLEAN, VideoDimPresent ∈ BOOLEAN, ApmPresent ∈ BOOLEAN, UpsPresent ∈ BOOLEAN, ThermalControl ∈ BOOLEAN, ProcessorThrottle ∈ BOOLEAN, ProcessorMinThrottle ∈ minwindef.BYTE, ProcessorMaxThrottle ∈ minwindef.BYTE, FastSystemS4 ∈ BOOLEAN, Hiberboot ∈ BOOLEAN, WakeAlarmPresent ∈ BOOLEAN, AoAc ∈ BOOLEAN, DiskSpinDown ∈ BOOLEAN, HiberFileType ∈ minwindef.BYTE, AoAcConnectivitySupported ∈ BOOLEAN, spare3 ∈ Array(0..255), SystemBatteriesPresent ∈ BOOLEAN, BatteriesAreShortTerm ∈ BOOLEAN, BatteryScale ∈ Array(0..255), AcOnLineWake ∈ SYSTEM_POWER_STATE, SoftLidWake ∈ SYSTEM_POWER_STATE, RtcWake ∈ SYSTEM_POWER_STATE, MinDeviceWakeState ∈ SYSTEM_POWER_STATE, DefaultLowLatencyWake ∈ SYSTEM_POWER_STATE }
+    repr SYSTEM_POWER_CAPABILITIES c(PowerButtonPresent, SleepButtonPresent, LidPresent, SystemS1, SystemS2, SystemS3, SystemS4, SystemS5, HiberFilePresent, FullWake, VideoDimPresent, ApmPresent, UpsPresent, ThermalControl, ProcessorThrottle, ProcessorMinThrottle, ProcessorMaxThrottle, FastSystemS4, Hiberboot, WakeAlarmPresent, AoAc, DiskSpinDown, HiberFileType, AoAcConnectivitySupported, spare3[6], SystemBatteriesPresent, BatteriesAreShortTerm, BatteryScale[24], AcOnLineWake, SoftLidWake, RtcWake, MinDeviceWakeState, DefaultLowLatencyWake)
     pub set SYSTEM_POWER_STATE = -2^31..2^31-1
     pub set SYSTEM_PROCESSOR_CYCLE_TIME_INFORMATION = record { CycleTime ∈ basetsd.DWORD64 }
     repr SYSTEM_PROCESSOR_CYCLE_TIME_INFORMATION c(CycleTime)
@@ -142,10 +157,14 @@ module windows/winnt {
     repr WOW64_CONTEXT c(ContextFlags, Dr0, Dr1, Dr2, Dr3, Dr6, Dr7, FloatSave, SegGs, SegFs, SegEs, SegDs, Edi, Esi, Ebx, Edx, Ecx, Eax, Ebp, Eip, SegCs, EFlags, Esp, SegSs, ExtendedRegisters[512])
     pub set WOW64_FLOATING_SAVE_AREA = record { ControlWord ∈ minwindef.DWORD, StatusWord ∈ minwindef.DWORD, TagWord ∈ minwindef.DWORD, ErrorOffset ∈ minwindef.DWORD, ErrorSelector ∈ minwindef.DWORD, DataOffset ∈ minwindef.DWORD, DataSelector ∈ minwindef.DWORD, RegisterArea ∈ Array(0..255), Cr0NpxState ∈ minwindef.DWORD }
     repr WOW64_FLOATING_SAVE_AREA c(ControlWord, StatusWord, TagWord, ErrorOffset, ErrorSelector, DataOffset, DataSelector, RegisterArea[80], Cr0NpxState)
+    // WOW64_LDT_ENTRY.bits, by its bits: BaseMid 0..7, Type 8..12, Dpl 13..14, Pres 15, LimitHi 16..19, Sys 20, Reserved_0 21, Default_Big 22, Granularity 23, BaseHi 24..31
+    pub set WOW64_LDT_ENTRY = record { LimitLow ∈ minwindef.WORD, BaseLow ∈ minwindef.WORD, bits ∈ minwindef.DWORD }
+    repr WOW64_LDT_ENTRY c(LimitLow, BaseLow, bits)
     pub fn _rotl(Value ∈ minwindef.UINT, Shift ∈ minwindef.INT) (r ∈ minwindef.UINT) { host expr call _rotl lib "ucrtbased" }
     pub fn _rotl64(Value ∈ ULONGLONG, Shift ∈ minwindef.INT) (r ∈ ULONGLONG) { host expr call _rotl64 lib "ucrtbased" }
     pub fn _rotr(Value ∈ minwindef.UINT, Shift ∈ minwindef.INT) (r ∈ minwindef.UINT) { host expr call _rotr lib "ucrtbased" }
     pub fn _rotr64(Value ∈ ULONGLONG, Shift ∈ minwindef.INT) (r ∈ ULONGLONG) { host expr call _rotr64 lib "ucrtbased" }
+    pub fn RtlCompareMemory(Source1 ∈ Array(0..255), Source2 ∈ Array(0..255), Length ∈ basetsd.SIZE_T) (r ∈ basetsd.SIZE_T) where Length <= len(Source1) && Length <= len(Source2) ensure Source1' == Source1 && Source2' == Source2 { host expr call RtlCompareMemory stdcall lib "ntdll" }
     pub fn RtlGetReturnAddressHijackTarget() (r ∈ basetsd.ULONG_PTR) { host expr call RtlGetReturnAddressHijackTarget stdcall lib "ntdll" }
     pub fn VerSetConditionMask(ConditionMask ∈ ULONGLONG, TypeMask ∈ minwindef.DWORD, Condition ∈ minwindef.BYTE) (r ∈ ULONGLONG) { host expr call VerSetConditionMask stdcall lib "kernel32" }
     pub fn RtlGetProductInfo(OSMajorVersion ∈ minwindef.DWORD, OSMinorVersion ∈ minwindef.DWORD, SpMajorVersion ∈ minwindef.DWORD, SpMinorVersion ∈ minwindef.DWORD) (ReturnedProductType ∈ minwindef.DWORD, r ∈ BOOLEAN) { host expr call RtlGetProductInfo(OSMajorVersion, OSMinorVersion, SpMajorVersion, SpMinorVersion, &ReturnedProductType) stdcall lib "ntdll" }
@@ -157,6 +176,7 @@ module windows/winnt {
     pub fn RtlIncrementCorrelationVector(CorrelationVector ∈ CORRELATION_VECTOR inout) (r ∈ minwindef.DWORD) { host expr call RtlIncrementCorrelationVector(&CorrelationVector) stdcall lib "ntdll" }
     pub fn RtlExtendCorrelationVector(CorrelationVector ∈ CORRELATION_VECTOR inout) (r ∈ minwindef.DWORD) { host expr call RtlExtendCorrelationVector(&CorrelationVector) stdcall lib "ntdll" }
     pub fn RtlValidateCorrelationVector(Vector ∈ CORRELATION_VECTOR) (r ∈ minwindef.DWORD) { host expr call RtlValidateCorrelationVector(&Vector) stdcall lib "ntdll" }
+    pub fn RtlIsZeroMemory(Buffer ∈ Array(0..255), Length ∈ basetsd.SIZE_T) (r ∈ BOOLEAN) where Length <= len(Buffer) ensure Buffer' == Buffer { host expr call RtlIsZeroMemory stdcall lib "ntdll" }
     pub fn RtlGetDeviceFamilyInfoEnum() (pullUAPInfo ∈ ULONGLONG, pulDeviceFamily ∈ minwindef.DWORD, pulDeviceForm ∈ minwindef.DWORD) { host stmt call RtlGetDeviceFamilyInfoEnum(&pullUAPInfo, &pulDeviceFamily, &pulDeviceForm) stdcall lib "ntdll" }
     pub fn RtlConvertDeviceFamilyInfoToString(pulDeviceFamilyBufferSize ∈ minwindef.DWORD inout, pulDeviceFormBufferSize ∈ minwindef.DWORD inout, DeviceFamily ∈ Array(0..255) inout, DeviceForm ∈ Array(0..255) inout) (r ∈ minwindef.DWORD) where pulDeviceFamilyBufferSize <= len(DeviceFamily) && pulDeviceFormBufferSize <= len(DeviceForm) { host expr call RtlConvertDeviceFamilyInfoToString(&pulDeviceFamilyBufferSize, &pulDeviceFormBufferSize, DeviceFamily, DeviceForm) stdcall lib "ntdll" }
     pub ANYSIZE_ARRAY = 1
@@ -4172,8 +4192,8 @@ module windows/winnt {
 // left out, EXCEPTION_RECORD: its field ExceptionInformation is an array of ULONG_PTR, and only bytes are held inside a record: RtlRaiseException
 // left out, OSVERSIONINFOEXW: its field szCSDVersion is an array of UTF-16, and only bytes are held inside a record: RtlSwitchedVVI
 // left out, SLIST_HEADER: it differs between x86_64 and i686: RtlFirstEntrySList, RtlInitializeSListHead, RtlInterlockedFlushSList, RtlInterlockedPopEntrySList, RtlInterlockedPushEntrySList, RtlInterlockedPushListSListEx, RtlQueryDepthSList
-// left out, a pointer to what the header does not say: RtlCompareMemory, RtlIsZeroMemory, RtlPcToFileHeader, RtlUnwind
+// left out, a handle of the program's written again through a pointer: RtlNormalizeSecurityDescriptor
+// left out, a pointer to what the header does not say: RtlPcToFileHeader, RtlUnwind
 // left out, a table of addresses: RtlCaptureStackBackTrace
-// left out, an address answered through a pointer: RtlNormalizeSecurityDescriptor
 // left out, it is in several DLLs, ntdll.dll and vertdll.dll: RtlGetSystemGlobalData
 // left out, only x86_64 has it, and a module here is of both: RtlAddFunctionTable, RtlAddGrowableFunctionTable, RtlCaptureContext2, RtlDeleteFunctionTable, RtlDeleteGrowableFunctionTable, RtlDrainNonVolatileFlush, RtlFillNonVolatileMemory, RtlFlushNonVolatileMemory, RtlFlushNonVolatileMemoryRanges, RtlFreeNonVolatileToken, RtlGetNonVolatileToken, RtlGrowFunctionTable, RtlInstallFunctionTableCallback, RtlLookupFunctionEntry, RtlUnwindEx, RtlVirtualUnwind, RtlWriteNonVolatileMemory

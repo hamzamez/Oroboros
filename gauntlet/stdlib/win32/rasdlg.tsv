@@ -6,11 +6,11 @@ fn	RasDialDlgA	dll=rasdlg x86=16	BOOL __stdcall RasDialDlgA(_In_opt_ LPSTR lpszP
 fn	RasDialDlgW	dll=rasdlg x86=16	BOOL __stdcall RasDialDlgW(_In_opt_ LPWSTR lpszPhonebook, _In_opt_ LPWSTR lpszEntry, _In_opt_ LPWSTR lpszPhoneNumber, _Inout_ struct tagRASDIALDLG *lpInfo)
 type	RASPBDLGFUNCW		typedef void(__stdcall *RASPBDLGFUNCW)(ULONG_PTR, DWORD, LPWSTR, LPVOID)
 type	RASPBDLGFUNCA		typedef void(__stdcall *RASPBDLGFUNCA)(ULONG_PTR, DWORD, LPSTR, LPVOID)
-type	struct tagRASPBDLGW	pack=4	struct tagRASPBDLGW { DWORD dwSize; HWND hwndOwner; DWORD dwFlags; LONG xDlg; LONG yDlg; ULONG_PTR dwCallbackId; RASPBDLGFUNCW pCallback; DWORD dwError; ULONG_PTR reserved; ULONG_PTR reserved2; }
-type	struct tagRASPBDLGA	pack=4	struct tagRASPBDLGA { DWORD dwSize; HWND hwndOwner; DWORD dwFlags; LONG xDlg; LONG yDlg; ULONG_PTR dwCallbackId; RASPBDLGFUNCA pCallback; DWORD dwError; ULONG_PTR reserved; ULONG_PTR reserved2; }
-type	struct tagRASENTRYDLGW	pack=4	struct tagRASENTRYDLGW { DWORD dwSize; HWND hwndOwner; DWORD dwFlags; LONG xDlg; LONG yDlg; WCHAR szEntry[256 + 1]; DWORD dwError; ULONG_PTR reserved; ULONG_PTR reserved2; }
-type	struct tagRASENTRYDLGA	pack=4	struct tagRASENTRYDLGA { DWORD dwSize; HWND hwndOwner; DWORD dwFlags; LONG xDlg; LONG yDlg; CHAR szEntry[256 + 1]; DWORD dwError; ULONG_PTR reserved; ULONG_PTR reserved2; }
-type	struct tagRASDIALDLG	pack=4	struct tagRASDIALDLG { DWORD dwSize; HWND hwndOwner; DWORD dwFlags; LONG xDlg; LONG yDlg; DWORD dwSubEntry; DWORD dwError; ULONG_PTR reserved; ULONG_PTR reserved2; }
+type	struct tagRASPBDLGW	pack=4	struct tagRASPBDLGW { IN DWORD dwSize; IN HWND hwndOwner; IN DWORD dwFlags; IN LONG xDlg; IN LONG yDlg; IN ULONG_PTR dwCallbackId; IN RASPBDLGFUNCW pCallback; OUT DWORD dwError; IN ULONG_PTR reserved; IN ULONG_PTR reserved2; }
+type	struct tagRASPBDLGA	pack=4	struct tagRASPBDLGA { IN DWORD dwSize; IN HWND hwndOwner; IN DWORD dwFlags; IN LONG xDlg; IN LONG yDlg; IN ULONG_PTR dwCallbackId; IN RASPBDLGFUNCA pCallback; OUT DWORD dwError; IN ULONG_PTR reserved; IN ULONG_PTR reserved2; }
+type	struct tagRASENTRYDLGW	pack=4	struct tagRASENTRYDLGW { IN DWORD dwSize; IN HWND hwndOwner; IN DWORD dwFlags; IN LONG xDlg; IN LONG yDlg; OUT WCHAR szEntry[256 + 1]; OUT DWORD dwError; IN ULONG_PTR reserved; IN ULONG_PTR reserved2; }
+type	struct tagRASENTRYDLGA	pack=4	struct tagRASENTRYDLGA { IN DWORD dwSize; IN HWND hwndOwner; IN DWORD dwFlags; IN LONG xDlg; IN LONG yDlg; OUT CHAR szEntry[256 + 1]; OUT DWORD dwError; IN ULONG_PTR reserved; IN ULONG_PTR reserved2; }
+type	struct tagRASDIALDLG	pack=4	struct tagRASDIALDLG { IN DWORD dwSize; IN HWND hwndOwner; IN DWORD dwFlags; IN LONG xDlg; IN LONG yDlg; IN DWORD dwSubEntry; OUT DWORD dwError; IN ULONG_PTR reserved; IN ULONG_PTR reserved2; }
 const	RASPBDEVENT_AddEntry	1
 const	RASPBDEVENT_EditEntry	2
 const	RASPBDEVENT_RemoveEntry	3

@@ -10,6 +10,7 @@ module windows/errhandlingapi {
 module windows/errhandlingapi {
     use windows/basetsd
     use windows/minwindef
+    pub fn RaiseException(dwExceptionCode ∈ minwindef.DWORD, dwExceptionFlags ∈ minwindef.DWORD, nNumberOfArguments ∈ minwindef.DWORD, lpArguments ∈ Option(ptr)) () where nNumberOfArguments == 0 { host stmt call RaiseException stdcall lib "kernel32" }
     pub fn SetLastError(dwErrCode ∈ minwindef.DWORD) () { host stmt call SetLastError stdcall lib "kernel32" }
     pub fn GetErrorMode() (r ∈ minwindef.UINT) { host expr call GetErrorMode stdcall lib "kernel32" }
     pub fn SetErrorMode(uMode ∈ minwindef.UINT) (r ∈ minwindef.UINT) { host expr call SetErrorMode stdcall lib "kernel32" }
@@ -22,7 +23,6 @@ module windows/errhandlingapi {
 }
 // left out, EXCEPTION_POINTERS: PCONTEXT differs between x86_64 and i686: UnhandledExceptionFilter
 // left out, a pointer to what the header does not say: RemoveVectoredContinueHandler, RemoveVectoredExceptionHandler
-// left out, a table of ULONG_PTR, and a C table here is of bytes: RaiseException
 // left out, it answers an address: SetUnhandledExceptionFilter
 // left out, it is given a function, and SAL does not say until when the host calls it: AddVectoredContinueHandler, AddVectoredExceptionHandler
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): FatalAppExitW

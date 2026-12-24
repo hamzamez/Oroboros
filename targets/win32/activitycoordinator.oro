@@ -10,5 +10,5 @@ module windows/activitycoordinator {
     pub fn UnsubscribeActivityCoordinatorPolicy(subscription ∈ activitycoordinatortypes.ACTIVITY_COORDINATOR_SUBSCRIPTION) (r ∈ winnt.HRESULT) { host expr call UnsubscribeActivityCoordinatorPolicy stdcall lib "ext-ms-win-resourcemanager-activitycoordinator-l1-1-0" }
     pub fn IsActivityCoordinatorResourceSupported(Resource ∈ activitycoordinatortypes.ACTIVITY_COORDINATOR_RESOURCE) (r ∈ minwindef.BOOL) { host expr call IsActivityCoordinatorResourceSupported stdcall lib "ext-ms-win-resourcemanager-activitycoordinator-l1-1-1" }
 }
-// left out, a pointer whose direction the header does not say: CreateActivityCoordinatorPolicy
+// left out, SAL says _Outptr_result_nullonfailure_ of a pointer, and no more: CreateActivityCoordinatorPolicy
 // left out, it is given a function, and SAL does not say until when the host calls it: SubscribeActivityCoordinatorPolicy

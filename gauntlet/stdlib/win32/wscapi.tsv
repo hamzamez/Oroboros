@@ -3,7 +3,7 @@ fn	WscUnRegisterChanges	dll=wscapi x86=4	extern HRESULT __stdcall WscUnRegisterC
 fn	WscRegisterForUserNotifications	dll=wscapi x86=0	extern HRESULT __stdcall WscRegisterForUserNotifications()
 fn	WscGetSecurityProviderHealth	dll=wscapi x86=8	extern HRESULT __stdcall WscGetSecurityProviderHealth(DWORD Providers, PWSC_SECURITY_PROVIDER_HEALTH pHealth)
 fn	WscQueryAntiMalwareUri	dll=wscapi x86=0	extern HRESULT __stdcall WscQueryAntiMalwareUri()
-fn	WscGetAntiMalwareUri	dll=wscapi x86=4	extern HRESULT __stdcall WscGetAntiMalwareUri(LPWSTR *ppszUri)
+fn	WscGetAntiMalwareUri	dll=wscapi x86=4	extern HRESULT __stdcall WscGetAntiMalwareUri(_Outptr_ LPWSTR *ppszUri)
 type	WSC_SECURITY_PROVIDER_HEALTH,PWSC_SECURITY_PROVIDER_HEALTH		typedef enum _WSC_SECURITY_PROVIDER_HEALTH { WSC_SECURITY_PROVIDER_HEALTH_GOOD, WSC_SECURITY_PROVIDER_HEALTH_NOTMONITORED, WSC_SECURITY_PROVIDER_HEALTH_POOR, WSC_SECURITY_PROVIDER_HEALTH_SNOOZE, } WSC_SECURITY_PROVIDER_HEALTH, *PWSC_SECURITY_PROVIDER_HEALTH
 const	WSC_SECURITY_PROVIDER_FIREWALL	1
 const	WSC_SECURITY_PROVIDER_AUTOUPDATE_SETTINGS	2

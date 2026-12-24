@@ -3,8 +3,10 @@
 module windows/wscapi {
     use windows/minwindef
     use windows/winnt
+    pub set WSC_SECURITY_PROVIDER_HEALTH = -2^31..2^31-1
     pub fn WscUnRegisterChanges(hRegistrationHandle ∈ winnt.HANDLE) (r ∈ winnt.HRESULT) { host expr call WscUnRegisterChanges stdcall lib "wscapi" }
     pub fn WscRegisterForUserNotifications() (r ∈ winnt.HRESULT) { host expr call WscRegisterForUserNotifications stdcall lib "wscapi" }
+    pub fn WscGetSecurityProviderHealth(Providers ∈ minwindef.DWORD) (pHealth ∈ WSC_SECURITY_PROVIDER_HEALTH, r ∈ winnt.HRESULT) { host expr call WscGetSecurityProviderHealth(Providers, &pHealth) stdcall lib "wscapi" }
     pub fn WscQueryAntiMalwareUri() (r ∈ winnt.HRESULT) { host expr call WscQueryAntiMalwareUri stdcall lib "wscapi" }
     pub WSC_SECURITY_PROVIDER_FIREWALL = 1
     pub WSC_SECURITY_PROVIDER_AUTOUPDATE_SETTINGS = 2
@@ -20,4 +22,5 @@ module windows/wscapi {
     pub WSC_SECURITY_PROVIDER_HEALTH_POOR = 2
     pub WSC_SECURITY_PROVIDER_HEALTH_SNOOZE = 3
 }
-// left out, a pointer whose direction the header does not say: WscGetAntiMalwareUri, WscGetSecurityProviderHealth, WscRegisterForChanges
+// left out, a pointer whose direction the header does not say: WscRegisterForChanges
+// left out, an address answered through a pointer: WscGetAntiMalwareUri

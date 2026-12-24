@@ -1,0 +1,67 @@
+// Shapes drawn in memory and counted: GDI fills a rectangle, an ellipse, a region and a path on a bitmap no window shows, and the program counts the pixels.
+//
+//   oro run examples/win/ink.oro
+//
+// Every one of GDI's functions gives the device context back, so one is drawn on again and again.
+use win/print
+use windows/wingdi
+use windows/windowsx
+
+wide = 100
+high = 80
+area = 8000
+white = 16777215
+
+fn row(dc, y ∈ 0..high) (0..wide) { loop x = 0, m = 0 { x >= wide -> m; else -> again(x + 1, if wingdi.GetPixel(dc, x, y) == white { m + 1 } else { m }) } }
+
+fn count(dc) (0..area) { loop y = 0, n = 0 { y >= high -> n; else -> again(y + 1, n + row(dc, y)) } }
+
+// byte k of (10, 10), (50, 10), (10, 50)
+fn points(k ∈ 0..23) (0..255) { if k % 4 != 0 { 0 } else { if k == 8 || k == 20 { 50 } else { 10 } } }
+
+fn clear(dc) { ignore(wingdi.PatBlt(dc, 0, 0, wide, high, wingdi.BLACKNESS)) }
+
+fn told(dc, what) { ignore(print.print_str(what ++ ": " ++ decimal(count(dc)))); clear(dc) }
+
+export fn main() {
+    expect 'some(dc) = wingdi.CreateCompatibleDC('none) else "ink: no device context"
+    expect 'some(bm) = wingdi.CreateBitmap_null(wide, high, 1, 32) else "ink: no bitmap"
+    old = windowsx.SelectBitmap(dc, bm)
+    ignore(old)
+    clear(dc)
+    expect 'some(brush) = windowsx.GetStockBrush(wingdi.WHITE_BRUSH) else "ink: no brush"
+    expect 'some(none_) = windowsx.GetStockPen(wingdi.NULL_PEN) else "ink: no pen"
+    ignore(windowsx.SelectBrush(dc, brush))
+    ignore(windowsx.SelectPen(dc, none_))
+    ignore(wingdi.PatBlt(dc, 10, 10, 30, 20, wingdi.WHITENESS))
+    told(dc, "a rectangle of 30 by 20")
+    // a triangle, right angled at (10, 10), its legs 40, as a path
+    ignore(wingdi.BeginPath(dc))
+    ignore(wingdi.MoveToEx(dc, 10, 10))
+    ignore(wingdi.LineTo(dc, 50, 10))
+    ignore(wingdi.LineTo(dc, 10, 50))
+    ignore(wingdi.CloseFigure(dc))
+    ignore(wingdi.EndPath(dc))
+    ignore(wingdi.FillPath(dc))
+    told(dc, "a triangle whose legs are 40")
+    // the same triangle by its points, a table of POINTs being its bytes: two integers of four bytes each, the lowest first
+    corners = alloc(array { points(k) : k ∈ 0..23 })
+    ignore(wingdi.Polygon(dc, corners, 3))
+    told(dc, "the same by its three points")
+    // the clip is a region: only what is inside it is drawn
+    ignore(wingdi.ExcludeClipRect(dc, 0, 0, 50, high))
+    ignore(wingdi.PatBlt(dc, 0, 0, wide, high, wingdi.WHITENESS))
+    told(dc, "the half that is not clipped")
+    ignore(print.print_str("the modes: map " ++ decimal(wingdi.GetMapMode(dc)) ++ ", polygon " ++ decimal(wingdi.GetPolyFillMode(dc)) ++ ", raster " ++ decimal(wingdi.GetROP2(dc))))
+    // a palette of black, red and blue, by its bytes: 0x300, three, and four a color; and which of them a color is nearest to
+    colors = alloc(array { case { k == 1 || k == 2 -> 3; k == 8 || k == 14 -> 255; else -> 0 } : k ∈ 0..15 })
+    if 4 + 4 * (colors[2] + 256 * colors[3]) <= len(colors) {
+        case wingdi.CreatePalette(colors) {
+            'none -> ignore(print.print_str("no palette"))
+            'some(p) -> {
+                ignore(print.print_str("nearest to dark red, dark blue and gray: " ++ decimal(wingdi.GetNearestPaletteIndex(p, 200)) ++ ", " ++ decimal(wingdi.GetNearestPaletteIndex(p, 200 * 65536)) ++ ", " ++ decimal(wingdi.GetNearestPaletteIndex(p, 1052688))))
+                ignore(windowsx.DeletePalette(p))
+            }
+        }
+    }
+}

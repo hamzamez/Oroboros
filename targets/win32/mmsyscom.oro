@@ -4,4 +4,6 @@ module windows/mmsyscom {
     use windows/minwindef
     pub set HDRVR = host "HDRVR__*"
     pub set MMRESULT = 0..2^32-1
+    pub set MMTIME = record { wType ∈ minwindef.UINT, u ∈ Array(0..255) }
+    repr MMTIME c(wType, u[8]) pack(1)
 }

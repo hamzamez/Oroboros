@@ -2,7 +2,10 @@
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/dpapi {
     use windows/minwindef
-    pub fn CryptUpdateProtectedState(pOldSid ∈ Option(ptr), pwszOldPassword ∈ Option(ptr), dwFlags ∈ minwindef.DWORD) (pdwSuccessCount ∈ minwindef.DWORD, pdwFailureCount ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call CryptUpdateProtectedState(pOldSid, pwszOldPassword, dwFlags, &pdwSuccessCount, &pdwFailureCount) stdcall lib "crypt32" }
+    use windows/winnt
+    pub fn CryptUpdateProtectedState(pOldSid ∈ Option(winnt.PSID), pwszOldPassword ∈ Option(ptr), dwFlags ∈ minwindef.DWORD) (pdwSuccessCount ∈ minwindef.DWORD, pdwFailureCount ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call CryptUpdateProtectedState(pOldSid, pwszOldPassword, dwFlags, &pdwSuccessCount, &pdwFailureCount) stdcall lib "crypt32" }
+    pub fn CryptProtectMemory(pDataIn ∈ Array(0..255) inout, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where len(pDataIn) <= 2^32-1 && len(pDataIn) % 16 == 0 { host expr call CryptProtectMemory(pDataIn, len(pDataIn), dwFlags) stdcall lib "crypt32" }
+    pub fn CryptUnprotectMemory(pDataIn ∈ Array(0..255) inout, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where len(pDataIn) <= 2^32-1 && len(pDataIn) % 16 == 0 { host expr call CryptUnprotectMemory(pDataIn, len(pDataIn), dwFlags) stdcall lib "crypt32" }
     pub dwFORCE_KEY_PROTECTION_DISABLED = 0
     pub dwFORCE_KEY_PROTECTION_USER_SELECT = 1
     pub dwFORCE_KEY_PROTECTION_HIGH = 2
@@ -26,4 +29,3 @@ module windows/dpapi {
     pub CRYPTPROTECTMEMORY_SAME_LOGON = 2
 }
 // left out, CRYPT_INTEGER_BLOB: it holds an address, and a program has none to give: CryptProtectData, CryptUnprotectData
-// left out, a pointer to what the header does not say: CryptProtectMemory, CryptUnprotectMemory

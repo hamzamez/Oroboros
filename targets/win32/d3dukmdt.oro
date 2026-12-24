@@ -4,26 +4,77 @@ module windows/d3dukmdt {
     use windows/basetsd
     use windows/minwindef
     use windows/winnt
+    pub set D3DDDICB_DESTROYALLOCATION2FLAGS = record { Value ∈ minwindef.UINT }
+    repr D3DDDICB_DESTROYALLOCATION2FLAGS c(Value)
+    pub set D3DDDICB_LOCK2FLAGS = record { Value ∈ minwindef.UINT }
+    repr D3DDDICB_LOCK2FLAGS c(Value)
+    pub set D3DDDICB_LOCKFLAGS = record { Value ∈ minwindef.UINT }
+    repr D3DDDICB_LOCKFLAGS c(Value)
+    pub set D3DDDICB_SIGNALFLAGS = record { Value ∈ minwindef.UINT }
+    repr D3DDDICB_SIGNALFLAGS c(Value)
     pub set D3DDDIFORMAT = -2^31..2^31-1
+    pub set D3DDDIGPUVIRTUALADDRESS_PROTECTION_TYPE = record { Value ∈ basetsd.UINT64 }
+    repr D3DDDIGPUVIRTUALADDRESS_PROTECTION_TYPE c(Value)
     pub set D3DDDIGPUVIRTUALADDRESS_RESERVATION_TYPE = -2^31..2^31-1
     pub set D3DDDIRECT = record { left ∈ winnt.LONG, top ∈ winnt.LONG, right ∈ winnt.LONG, bottom ∈ winnt.LONG }
     repr D3DDDIRECT c(left, top, right, bottom)
+    pub set D3DDDI_CREATECONTEXTFLAGS = record { Value ∈ minwindef.UINT }
+    repr D3DDDI_CREATECONTEXTFLAGS c(Value)
+    pub set D3DDDI_CREATEHWCONTEXTFLAGS = record { Value ∈ minwindef.UINT }
+    repr D3DDDI_CREATEHWCONTEXTFLAGS c(Value)
+    pub set D3DDDI_CREATEHWQUEUEFLAGS = record { Value ∈ minwindef.UINT }
+    repr D3DDDI_CREATEHWQUEUEFLAGS c(Value)
     pub set D3DDDI_DESTROYPAGINGQUEUE = record { hPagingQueue ∈ D3DKMT_HANDLE }
     repr D3DDDI_DESTROYPAGINGQUEUE c(hPagingQueue)
+    pub set D3DDDI_ESCAPEFLAGS = record { Value ∈ minwindef.UINT }
+    repr D3DDDI_ESCAPEFLAGS c(Value)
+    pub set D3DDDI_EVICT_FLAGS = record { Value ∈ minwindef.UINT }
+    repr D3DDDI_EVICT_FLAGS c(Value)
+    pub set D3DDDI_FLIPINTERVAL_TYPE = -2^31..2^31-1
     pub set D3DDDI_GAMMARAMP_TYPE = -2^31..2^31-1
     pub set D3DDDI_GETRESOURCEPRESENTPRIVATEDRIVERDATA = record { hResource ∈ D3DKMT_HANDLE, PrivateDriverDataSize ∈ minwindef.UINT, pPrivateDriverData ∈ basetsd.ULONG_PTR }
     repr D3DDDI_GETRESOURCEPRESENTPRIVATEDRIVERDATA c(hResource, PrivateDriverDataSize, pPrivateDriverData)
+    pub set D3DDDI_HDR_METADATA_TYPE = -2^31..2^31-1
     pub set D3DDDI_KERNELOVERLAYINFO = record { hAllocation ∈ D3DKMT_HANDLE, DstRect ∈ D3DDDIRECT, SrcRect ∈ D3DDDIRECT, pPrivateDriverData ∈ basetsd.ULONG_PTR, PrivateDriverDataSize ∈ minwindef.UINT }
     repr D3DDDI_KERNELOVERLAYINFO c(hAllocation, DstRect, SrcRect, pPrivateDriverData, PrivateDriverDataSize)
+    pub set D3DDDI_MAKERESIDENT = record { hPagingQueue ∈ D3DKMT_HANDLE, NumAllocations ∈ minwindef.UINT, AllocationList ∈ basetsd.ULONG_PTR, PriorityList ∈ basetsd.ULONG_PTR, Flags ∈ D3DDDI_MAKERESIDENT_FLAGS, PagingFenceValue ∈ basetsd.UINT64, NumBytesToTrim ∈ basetsd.UINT64 }
+    repr D3DDDI_MAKERESIDENT c(hPagingQueue, NumAllocations, AllocationList, PriorityList, Flags, PagingFenceValue, NumBytesToTrim)
+    pub set D3DDDI_MAKERESIDENT_FLAGS = record { Value ∈ minwindef.UINT }
+    repr D3DDDI_MAKERESIDENT_FLAGS c(Value)
+    pub set D3DDDI_MAPGPUVIRTUALADDRESS = record { hPagingQueue ∈ D3DKMT_HANDLE, BaseAddress ∈ D3DGPU_VIRTUAL_ADDRESS, MinimumAddress ∈ D3DGPU_VIRTUAL_ADDRESS, MaximumAddress ∈ D3DGPU_VIRTUAL_ADDRESS, hAllocation ∈ D3DKMT_HANDLE, OffsetInPages ∈ D3DGPU_SIZE_T, SizeInPages ∈ D3DGPU_SIZE_T, Protection ∈ D3DDDIGPUVIRTUALADDRESS_PROTECTION_TYPE, DriverProtection ∈ basetsd.UINT64, Reserved0 ∈ minwindef.UINT, Reserved1 ∈ basetsd.UINT64, VirtualAddress ∈ D3DGPU_VIRTUAL_ADDRESS, PagingFenceValue ∈ basetsd.UINT64 }
+    repr D3DDDI_MAPGPUVIRTUALADDRESS c(hPagingQueue, BaseAddress, MinimumAddress, MaximumAddress, hAllocation, OffsetInPages, SizeInPages, Protection, DriverProtection, Reserved0, Reserved1, VirtualAddress, PagingFenceValue)
+    pub set D3DDDI_NATIVEFENCEINFO = record { InitialFenceValue ∈ basetsd.UINT64, EngineAffinity ∈ minwindef.UINT, Type ∈ D3DDDI_NATIVEFENCE_TYPE, Flags ∈ D3DDDI_SYNCHRONIZATIONOBJECT_FLAGS, NativeFenceMapping ∈ D3DDDI_NATIVEFENCEMAPPING, Reserved ∈ Array(0..255) }
+    repr D3DDDI_NATIVEFENCEINFO c(InitialFenceValue, EngineAffinity, Type, Flags, NativeFenceMapping, Reserved[28])
+    pub set D3DDDI_NATIVEFENCEMAPPING = record { CurrentValueCpuVa ∈ basetsd.ULONG_PTR, CurrentValueGpuVa ∈ D3DGPU_VIRTUAL_ADDRESS, MonitoredValueGpuVa ∈ D3DGPU_VIRTUAL_ADDRESS, Reserved ∈ Array(0..255) }
+    repr D3DDDI_NATIVEFENCEMAPPING c(CurrentValueCpuVa, CurrentValueGpuVa, MonitoredValueGpuVa, Reserved[32])
+    pub set D3DDDI_NATIVEFENCE_TYPE = -2^31..2^31-1
     pub set D3DDDI_PAGINGQUEUE_PRIORITY = -2^31..2^31-1
     pub set D3DDDI_RESERVEGPUVIRTUALADDRESS = record { hPagingQueue ∈ D3DKMT_HANDLE, BaseAddress ∈ D3DGPU_VIRTUAL_ADDRESS, MinimumAddress ∈ D3DGPU_VIRTUAL_ADDRESS, MaximumAddress ∈ D3DGPU_VIRTUAL_ADDRESS, Size ∈ D3DGPU_SIZE_T, ReservationType ∈ D3DDDIGPUVIRTUALADDRESS_RESERVATION_TYPE, DriverProtection ∈ basetsd.UINT64, VirtualAddress ∈ D3DGPU_VIRTUAL_ADDRESS, PagingFenceValue ∈ basetsd.UINT64 }
     repr D3DDDI_RESERVEGPUVIRTUALADDRESS c(hPagingQueue, BaseAddress, MinimumAddress, MaximumAddress, Size, ReservationType, DriverProtection, VirtualAddress, PagingFenceValue)
+    pub set D3DDDI_ROTATION = -2^31..2^31-1
+    pub set D3DDDI_SEGMENTPREFERENCE = record { Value ∈ minwindef.UINT }
+    repr D3DDDI_SEGMENTPREFERENCE c(Value)
+    pub set D3DDDI_SYNCHRONIZATIONOBJECTINFO = record { Type ∈ D3DDDI_SYNCHRONIZATIONOBJECT_TYPE, u ∈ Array(0..255) }
+    repr D3DDDI_SYNCHRONIZATIONOBJECTINFO c(Type, u[64])
+    pub set D3DDDI_SYNCHRONIZATIONOBJECT_FLAGS = record { Value ∈ minwindef.UINT }
+    repr D3DDDI_SYNCHRONIZATIONOBJECT_FLAGS c(Value)
     pub set D3DDDI_SYNCHRONIZATIONOBJECT_TYPE = -2^31..2^31-1
+    pub set D3DDDI_UPDATEALLOCPROPERTY = record { hPagingQueue ∈ D3DKMT_HANDLE, hAllocation ∈ D3DKMT_HANDLE, SupportedSegmentSet ∈ minwindef.UINT, PreferredSegment ∈ D3DDDI_SEGMENTPREFERENCE, Flags ∈ D3DDDI_UPDATEALLOCPROPERTY_FLAGS, PagingFenceValue ∈ basetsd.UINT64, PropertyMaskValue ∈ minwindef.UINT }
+    repr D3DDDI_UPDATEALLOCPROPERTY c(hPagingQueue, hAllocation, SupportedSegmentSet, PreferredSegment, Flags, PagingFenceValue, PropertyMaskValue)
+    pub set D3DDDI_UPDATEALLOCPROPERTY_FLAGS = record { Value ∈ minwindef.UINT }
+    repr D3DDDI_UPDATEALLOCPROPERTY_FLAGS c(Value)
     pub set D3DDDI_VIDEO_PRESENT_SOURCE_ID = 0..2^32-1
     pub set D3DDDI_VIDEO_PRESENT_TARGET_ID = 0..2^32-1
+    pub set D3DDDI_VIDEO_SIGNAL_SCANLINE_ORDERING = -2^31..2^31-1
+    pub set D3DDDI_WAITFORSYNCHRONIZATIONOBJECTFROMCPU_FLAGS = record { Value ∈ minwindef.UINT }
+    repr D3DDDI_WAITFORSYNCHRONIZATIONOBJECTFROMCPU_FLAGS c(Value)
     pub set D3DGPU_SIZE_T = 0..2^64-1
     pub set D3DGPU_VIRTUAL_ADDRESS = 0..2^64-1
     pub set D3DKMT_HANDLE = 0..2^32-1
     pub set D3DKMT_PTR_TYPE = winnt.HANDLE
     pub set D3DKMT_SIZE_T = basetsd.ULONG_PTR
+    pub set DXGK_FEATURE_ID = -2^31..2^31-1
+    pub set DXGK_FEATURE_VERSION = 0..2^16-1
+    pub set DXGK_ISFEATUREENABLED_RESULT = record { Version ∈ basetsd.UINT16, Value ∈ DXGK_FEATURE_VERSION }
+    repr DXGK_ISFEATUREENABLED_RESULT c(Version, Value)
 }

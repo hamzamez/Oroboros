@@ -4,4 +4,4 @@ module windows/wsdxml {
     pub set WSDXML_NAME = host "WSDXML_NAME*"
 }
 // left out, UTF-16 text: WSDXMLGetNameFromBuiltinNamespace
-// left out, a pointer whose direction the header does not say: WSDXMLCreateContext
+// left out, a COM interface: WSDXMLCreateContext

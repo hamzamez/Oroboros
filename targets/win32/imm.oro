@@ -23,10 +23,14 @@ module windows/imm {
     pub set HIMCC = host "HIMCC__*"
     pub set IMEMENUITEMINFOA = record { fType ∈ minwindef.UINT, fState ∈ minwindef.UINT, wID ∈ minwindef.UINT, hbmpChecked ∈ Option(windef.HBITMAP), hbmpUnchecked ∈ Option(windef.HBITMAP), dwItemData ∈ minwindef.DWORD, szString ∈ Array(0..255), hbmpItem ∈ Option(windef.HBITMAP) }
     repr IMEMENUITEMINFOA c(cbSize ∈ minwindef.UINT = size, fType, fState, wID, hbmpChecked, hbmpUnchecked, dwItemData, szString[80], hbmpItem)
+    pub set STYLEBUFA = record { dwStyle ∈ minwindef.DWORD, szDescription ∈ Array(0..255) }
+    repr STYLEBUFA c(dwStyle, szDescription[32])
     pub fn ImmInstallIMEA(lpszIMEFileName ∈ String, lpszLayoutText ∈ String) (r ∈ Option(minwindef.HKL)) where nulfree(lpszIMEFileName) && nulfree(lpszLayoutText) { host expr call ImmInstallIMEA stdcall lib "imm32" niche NULL }
     pub fn ImmGetDefaultIMEWnd(a1 ∈ windef.HWND) (r ∈ Option(windef.HWND)) { host expr call ImmGetDefaultIMEWnd stdcall lib "imm32" niche NULL }
     pub fn ImmGetDescriptionA(a1 ∈ minwindef.HKL, lpszDescription ∈ Array(0..255) inout) (r ∈ minwindef.UINT) where len(lpszDescription) <= 2^32-1 { host expr call ImmGetDescriptionA(a1, lpszDescription, len(lpszDescription)) stdcall lib "imm32" }
+    pub fn ImmGetDescriptionA_null(a1 ∈ minwindef.HKL, uBufLen ∈ minwindef.UINT) (r ∈ minwindef.UINT) where uBufLen == 0 { host expr call ImmGetDescriptionA(a1, NULL, uBufLen) stdcall lib "imm32" }
     pub fn ImmGetIMEFileNameA(a1 ∈ minwindef.HKL, lpszFileName ∈ Array(0..255) inout) (r ∈ minwindef.UINT) where len(lpszFileName) <= 2^32-1 { host expr call ImmGetIMEFileNameA(a1, lpszFileName, len(lpszFileName)) stdcall lib "imm32" }
+    pub fn ImmGetIMEFileNameA_null(a1 ∈ minwindef.HKL, uBufLen ∈ minwindef.UINT) (r ∈ minwindef.UINT) where uBufLen == 0 { host expr call ImmGetIMEFileNameA(a1, NULL, uBufLen) stdcall lib "imm32" }
     pub fn ImmGetProperty(a1 ∈ minwindef.HKL, a2 ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call ImmGetProperty stdcall lib "imm32" }
     pub fn ImmIsIME(a1 ∈ minwindef.HKL) (r ∈ minwindef.BOOL) { host expr call ImmIsIME stdcall lib "imm32" }
     pub fn ImmSimulateHotKey(a1 ∈ windef.HWND, a2 ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call ImmSimulateHotKey stdcall lib "imm32" }
@@ -37,10 +41,16 @@ module windows/imm {
     pub fn ImmAssociateContext(a1 ∈ windef.HWND, a2 ∈ HIMC) (r ∈ Option(HIMC)) { host expr call ImmAssociateContext stdcall lib "imm32" niche NULL }
     pub fn ImmAssociateContextEx(a1 ∈ windef.HWND, a2 ∈ HIMC, a3 ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call ImmAssociateContextEx stdcall lib "imm32" }
     pub fn ImmGetCompositionStringA(a1 ∈ HIMC, a2 ∈ minwindef.DWORD, lpBuf ∈ Array(0..255) inout) (r ∈ winnt.LONG) where len(lpBuf) <= 2^32-1 { host expr call ImmGetCompositionStringA(a1, a2, lpBuf, len(lpBuf)) stdcall lib "imm32" }
+    pub fn ImmGetCompositionStringA_null(a1 ∈ HIMC, a2 ∈ minwindef.DWORD, dwBufLen ∈ minwindef.DWORD) (r ∈ winnt.LONG) where dwBufLen == 0 { host expr call ImmGetCompositionStringA(a1, a2, NULL, dwBufLen) stdcall lib "imm32" }
     pub fn ImmSetCompositionStringA(a1 ∈ HIMC, dwIndex ∈ minwindef.DWORD, lpComp ∈ Array(0..255), lpRead ∈ Array(0..255)) (r ∈ minwindef.BOOL) where len(lpComp) <= 2^32-1 && len(lpRead) <= 2^32-1 ensure lpComp' == lpComp && lpRead' == lpRead { host expr call ImmSetCompositionStringA(a1, dwIndex, lpComp, len(lpComp), lpRead, len(lpRead)) stdcall lib "imm32" }
+    pub fn ImmSetCompositionStringA_null_lpComp(a1 ∈ HIMC, dwIndex ∈ minwindef.DWORD, dwCompLen ∈ minwindef.DWORD, lpRead ∈ Array(0..255)) (r ∈ minwindef.BOOL) where dwCompLen == 0 && len(lpRead) <= 2^32-1 ensure lpRead' == lpRead { host expr call ImmSetCompositionStringA(a1, dwIndex, NULL, dwCompLen, lpRead, len(lpRead)) stdcall lib "imm32" }
+    pub fn ImmSetCompositionStringA_null_lpRead(a1 ∈ HIMC, dwIndex ∈ minwindef.DWORD, lpComp ∈ Array(0..255), dwReadLen ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where len(lpComp) <= 2^32-1 && dwReadLen == 0 ensure lpComp' == lpComp { host expr call ImmSetCompositionStringA(a1, dwIndex, lpComp, len(lpComp), NULL, dwReadLen) stdcall lib "imm32" }
+    pub fn ImmSetCompositionStringA_null_tables(a1 ∈ HIMC, dwIndex ∈ minwindef.DWORD, dwCompLen ∈ minwindef.DWORD, dwReadLen ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where dwCompLen == 0 && dwReadLen == 0 { host expr call ImmSetCompositionStringA(a1, dwIndex, NULL, dwCompLen, NULL, dwReadLen) stdcall lib "imm32" }
     pub fn ImmGetCandidateListCountA(a1 ∈ HIMC) (lpdwListCount ∈ minwindef.DWORD, r ∈ minwindef.DWORD) { host expr call ImmGetCandidateListCountA(a1, &lpdwListCount) stdcall lib "imm32" }
     pub fn ImmGetCandidateListA(a1 ∈ HIMC, deIndex ∈ minwindef.DWORD, lpCandList ∈ Array(0..255) inout) (r ∈ minwindef.DWORD) where len(lpCandList) <= 2^32-1 { host expr call ImmGetCandidateListA(a1, deIndex, lpCandList, len(lpCandList)) stdcall lib "imm32" }
+    pub fn ImmGetCandidateListA_null(a1 ∈ HIMC, deIndex ∈ minwindef.DWORD, dwBufLen ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) where dwBufLen == 0 { host expr call ImmGetCandidateListA(a1, deIndex, NULL, dwBufLen) stdcall lib "imm32" }
     pub fn ImmGetGuideLineA(a1 ∈ HIMC, dwIndex ∈ minwindef.DWORD, lpBuf ∈ Array(0..255) inout) (r ∈ minwindef.DWORD) where len(lpBuf) <= 2^32-1 { host expr call ImmGetGuideLineA(a1, dwIndex, lpBuf, len(lpBuf)) stdcall lib "imm32" }
+    pub fn ImmGetGuideLineA_null(a1 ∈ HIMC, dwIndex ∈ minwindef.DWORD, dwBufLen ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) where dwBufLen == 0 { host expr call ImmGetGuideLineA(a1, dwIndex, NULL, dwBufLen) stdcall lib "imm32" }
     pub fn ImmGetConversionStatus(a1 ∈ HIMC) (lpfdwConversion ∈ minwindef.DWORD, lpfdwSentence ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call ImmGetConversionStatus(a1, &lpfdwConversion, &lpfdwSentence) stdcall lib "imm32" }
     pub fn ImmSetConversionStatus(a1 ∈ HIMC, a2 ∈ minwindef.DWORD, a3 ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call ImmSetConversionStatus stdcall lib "imm32" }
     pub fn ImmGetOpenStatus(a1 ∈ HIMC) (r ∈ minwindef.BOOL) { host expr call ImmGetOpenStatus stdcall lib "imm32" }
@@ -59,9 +69,11 @@ module windows/imm {
     pub fn ImmGetVirtualKey(a1 ∈ windef.HWND) (r ∈ minwindef.UINT) { host expr call ImmGetVirtualKey stdcall lib "imm32" }
     pub fn ImmRegisterWordA(a1 ∈ minwindef.HKL, lpszReading ∈ String, a3 ∈ minwindef.DWORD, lpszRegister ∈ String) (r ∈ minwindef.BOOL) where nulfree(lpszReading) && nulfree(lpszRegister) { host expr call ImmRegisterWordA stdcall lib "imm32" }
     pub fn ImmUnregisterWordA(a1 ∈ minwindef.HKL, lpszReading ∈ String, a3 ∈ minwindef.DWORD, lpszUnregister ∈ String) (r ∈ minwindef.BOOL) where nulfree(lpszReading) && nulfree(lpszUnregister) { host expr call ImmUnregisterWordA stdcall lib "imm32" }
+    pub fn ImmGetRegisterWordStyleA(a1 ∈ minwindef.HKL, nItem ∈ minwindef.UINT, lpStyleBuf ∈ Array(0..255) inout) (r ∈ minwindef.UINT) where 36 * nItem <= len(lpStyleBuf) { host expr call ImmGetRegisterWordStyleA stdcall lib "imm32" }
     pub fn ImmDisableIME(a1 ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call ImmDisableIME stdcall lib "imm32" }
     pub fn ImmEnumInputContext(idThread ∈ minwindef.DWORD, lpfn ∈ IMCENUMPROC) (r ∈ minwindef.BOOL) ensure lpfn' ↦ _ { host expr call ImmEnumInputContext(idThread, lpfn, ctx(lpfn)) stdcall lib "imm32" }
     pub fn ImmGetImeMenuItemsA(a1 ∈ HIMC, a2 ∈ minwindef.DWORD, a3 ∈ minwindef.DWORD, lpImeMenu ∈ Array(0..255) inout) (lpImeParentMenu ∈ IMEMENUITEMINFOA, r ∈ minwindef.DWORD) where len(lpImeMenu) <= 2^32-1 { host expr call ImmGetImeMenuItemsA(a1, a2, a3, &lpImeParentMenu, lpImeMenu, len(lpImeMenu)) stdcall lib "imm32" }
+    pub fn ImmGetImeMenuItemsA_null(a1 ∈ HIMC, a2 ∈ minwindef.DWORD, a3 ∈ minwindef.DWORD, dwSize ∈ minwindef.DWORD) (lpImeParentMenu ∈ IMEMENUITEMINFOA, r ∈ minwindef.DWORD) where dwSize == 0 { host expr call ImmGetImeMenuItemsA(a1, a2, a3, &lpImeParentMenu, NULL, dwSize) stdcall lib "imm32" }
     pub fn ImmDisableTextFrameService(idThread ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call ImmDisableTextFrameService stdcall lib "imm32" }
     pub fn ImmDisableLegacyIME() (r ∈ minwindef.BOOL) { host expr call ImmDisableLegacyIME stdcall lib "imm32" }
     pub STYLE_DESCRIPTION_SIZE = 32
@@ -286,7 +298,6 @@ module windows/imm {
     pub SOFTKEYBOARD_TYPE_T1 = 1
     pub SOFTKEYBOARD_TYPE_C1 = 2
 }
-// left out, a pointer whose direction the header does not say: ImmConfigureIMEA, ImmEscapeA
-// left out, a table of STYLEBUFA, and a C table here is of bytes: ImmGetRegisterWordStyleA
+// left out, a pointer to what the header does not say: ImmConfigureIMEA, ImmEscapeA
 // left out, it is given a function, and SAL does not say until when the host calls it: ImmEnumRegisterWordA
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): ImmConfigureIMEW, ImmEnumRegisterWordW, ImmEscapeW, ImmGetCandidateListCountW, ImmGetCandidateListW, ImmGetCompositionFontW, ImmGetCompositionStringW, ImmGetConversionListW, ImmGetDescriptionW, ImmGetGuideLineW, ImmGetIMEFileNameW, ImmGetImeMenuItemsW, ImmGetRegisterWordStyleW, ImmInstallIMEW, ImmIsUIMessageW, ImmRegisterWordW, ImmSetCompositionFontW, ImmSetCompositionStringW, ImmUnregisterWordW

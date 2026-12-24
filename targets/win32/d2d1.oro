@@ -4,6 +4,6 @@ module windows/d2d1 {
     use windows/guiddef
     pub set D2D1_FACTORY_TYPE = -2^31..2^31-1
 }
-// left out, D2D_MATRIX_3X2_F: it holds a union no one member of which says it whole: D2D1InvertMatrix, D2D1IsMatrixInvertible
+// left out, D2D_MATRIX_3X2_F: its layout is one `repr` cannot say: D2D1InvertMatrix, D2D1IsMatrixInvertible
 // left out, a floating-point number, which no C call takes here: D2D1MakeRotateMatrix, D2D1MakeSkewMatrix
 // left out, an address answered through a pointer: D2D1CreateFactory

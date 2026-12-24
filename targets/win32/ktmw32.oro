@@ -6,17 +6,49 @@
 module windows/ktmw32 {
     use windows/basetsd
     use windows/guiddef
+    use windows/ktmtypes
     use windows/minwindef
     use windows/winnt
+    pub fn CreateTransaction(lpTransactionAttributes ∈ Option(ptr), UOW ∈ Option(ptr), CreateOptions ∈ minwindef.DWORD, IsolationLevel ∈ minwindef.DWORD, IsolationFlags ∈ minwindef.DWORD, Timeout ∈ minwindef.DWORD, Description ∈ Option(ptr)) (r ∈ Option(winnt.HANDLE)) { host expr call CreateTransaction stdcall lib "ktmw32" niche -1 }
+    pub fn OpenTransaction(dwDesiredAccess ∈ minwindef.DWORD, TransactionId ∈ guiddef.GUID) (r ∈ Option(winnt.HANDLE)) { host expr call OpenTransaction(dwDesiredAccess, &TransactionId) stdcall lib "ktmw32" niche -1 }
     pub fn CommitTransaction(TransactionHandle ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call CommitTransaction stdcall lib "ktmw32" }
     pub fn CommitTransactionAsync(TransactionHandle ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call CommitTransactionAsync stdcall lib "ktmw32" }
     pub fn RollbackTransaction(TransactionHandle ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call RollbackTransaction stdcall lib "ktmw32" }
     pub fn RollbackTransactionAsync(TransactionHandle ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call RollbackTransactionAsync stdcall lib "ktmw32" }
+    pub fn GetTransactionId(TransactionHandle ∈ winnt.HANDLE) (TransactionId ∈ guiddef.GUID, r ∈ minwindef.BOOL) { host expr call GetTransactionId(TransactionHandle, &TransactionId) stdcall lib "ktmw32" }
+    pub fn GetTransactionInformation(TransactionHandle ∈ winnt.HANDLE, Outcome ∈ Option(ptr), IsolationLevel ∈ Option(ptr), IsolationFlags ∈ Option(ptr), Timeout ∈ Option(ptr), BufferLength ∈ minwindef.DWORD, Description ∈ Option(ptr)) (r ∈ minwindef.BOOL) where BufferLength == 0 { host expr call GetTransactionInformation stdcall lib "ktmw32" }
     pub fn SetTransactionInformation(TransactionHandle ∈ winnt.HANDLE, IsolationLevel ∈ minwindef.DWORD, IsolationFlags ∈ minwindef.DWORD, Timeout ∈ minwindef.DWORD, Description ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call SetTransactionInformation stdcall lib "ktmw32" }
     pub fn OpenTransactionManagerById(TransactionManagerId ∈ guiddef.GUID, DesiredAccess ∈ winnt.ACCESS_MASK, OpenOptions ∈ minwindef.ULONG) (r ∈ Option(winnt.HANDLE)) { host expr call OpenTransactionManagerById(&TransactionManagerId, DesiredAccess, OpenOptions) stdcall lib "ktmw32" niche -1 }
+    pub fn RollforwardTransactionManager(TransactionManagerHandle ∈ winnt.HANDLE, TmVirtualClock ∈ winnt.LARGE_INTEGER inout) (r ∈ minwindef.BOOL) { host expr call RollforwardTransactionManager(TransactionManagerHandle, &TmVirtualClock) stdcall lib "ktmw32" }
     pub fn RecoverTransactionManager(TransactionManagerHandle ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call RecoverTransactionManager stdcall lib "ktmw32" }
+    pub fn GetCurrentClockTransactionManager(TransactionManagerHandle ∈ winnt.HANDLE) (TmVirtualClock ∈ winnt.LARGE_INTEGER, r ∈ minwindef.BOOL) { host expr call GetCurrentClockTransactionManager(TransactionManagerHandle, &TmVirtualClock) lib "ktmw32" }
+    pub fn GetTransactionManagerId(TransactionManagerHandle ∈ winnt.HANDLE) (TransactionManagerId ∈ guiddef.GUID, r ∈ minwindef.BOOL) { host expr call GetTransactionManagerId(TransactionManagerHandle, &TransactionManagerId) lib "ktmw32" }
+    pub fn CreateResourceManager(lpResourceManagerAttributes ∈ Option(ptr), ResourceManagerId ∈ guiddef.GUID, CreateOptions ∈ minwindef.DWORD, TmHandle ∈ winnt.HANDLE, Description ∈ Option(ptr)) (r ∈ Option(winnt.HANDLE)) { host expr call CreateResourceManager(lpResourceManagerAttributes, &ResourceManagerId, CreateOptions, TmHandle, Description) stdcall lib "ktmw32" niche -1 }
+    pub fn OpenResourceManager(dwDesiredAccess ∈ minwindef.DWORD, TmHandle ∈ winnt.HANDLE, ResourceManagerId ∈ guiddef.GUID) (r ∈ Option(winnt.HANDLE)) { host expr call OpenResourceManager(dwDesiredAccess, TmHandle, &ResourceManagerId) stdcall lib "ktmw32" niche -1 }
     pub fn RecoverResourceManager(ResourceManagerHandle ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call RecoverResourceManager stdcall lib "ktmw32" }
     pub fn SetResourceManagerCompletionPort(ResourceManagerHandle ∈ winnt.HANDLE, IoCompletionPortHandle ∈ winnt.HANDLE, CompletionKey ∈ basetsd.ULONG_PTR) (r ∈ minwindef.BOOL) { host expr call SetResourceManagerCompletionPort stdcall lib "ktmw32" }
+    pub fn CreateEnlistment(lpEnlistmentAttributes ∈ Option(ptr), ResourceManagerHandle ∈ winnt.HANDLE, TransactionHandle ∈ winnt.HANDLE, NotificationMask ∈ ktmtypes.NOTIFICATION_MASK, CreateOptions ∈ minwindef.DWORD, EnlistmentKey ∈ Option(ptr)) (r ∈ Option(winnt.HANDLE)) { host expr call CreateEnlistment stdcall lib "ktmw32" niche -1 }
+    pub fn OpenEnlistment(dwDesiredAccess ∈ minwindef.DWORD, ResourceManagerHandle ∈ winnt.HANDLE, EnlistmentId ∈ guiddef.GUID) (r ∈ Option(winnt.HANDLE)) { host expr call OpenEnlistment(dwDesiredAccess, ResourceManagerHandle, &EnlistmentId) stdcall lib "ktmw32" niche -1 }
+    pub fn RecoverEnlistment(EnlistmentHandle ∈ winnt.HANDLE, EnlistmentKey ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call RecoverEnlistment stdcall lib "ktmw32" }
+    pub fn GetEnlistmentRecoveryInformation(EnlistmentHandle ∈ winnt.HANDLE, Buffer ∈ Array(0..255) inout) (BufferUsed ∈ minwindef.ULONG, r ∈ minwindef.BOOL) where len(Buffer) <= 2^32-1 { host expr call GetEnlistmentRecoveryInformation(EnlistmentHandle, len(Buffer), Buffer, &BufferUsed) stdcall lib "ktmw32" }
+    pub fn GetEnlistmentId(EnlistmentHandle ∈ winnt.HANDLE) (EnlistmentId ∈ guiddef.GUID, r ∈ minwindef.BOOL) { host expr call GetEnlistmentId(EnlistmentHandle, &EnlistmentId) stdcall lib "ktmw32" }
+    pub fn SetEnlistmentRecoveryInformation(EnlistmentHandle ∈ winnt.HANDLE, Buffer ∈ Array(0..255)) (r ∈ minwindef.BOOL) where len(Buffer) <= 2^32-1 ensure Buffer' == Buffer { host expr call SetEnlistmentRecoveryInformation(EnlistmentHandle, len(Buffer), Buffer) stdcall lib "ktmw32" }
+    pub fn PrepareEnlistment(EnlistmentHandle ∈ winnt.HANDLE, TmVirtualClock ∈ winnt.LARGE_INTEGER inout) (r ∈ minwindef.BOOL) { host expr call PrepareEnlistment(EnlistmentHandle, &TmVirtualClock) stdcall lib "ktmw32" }
+    pub fn PrePrepareEnlistment(EnlistmentHandle ∈ winnt.HANDLE, TmVirtualClock ∈ winnt.LARGE_INTEGER inout) (r ∈ minwindef.BOOL) { host expr call PrePrepareEnlistment(EnlistmentHandle, &TmVirtualClock) stdcall lib "ktmw32" }
+    pub fn CommitEnlistment(EnlistmentHandle ∈ winnt.HANDLE, TmVirtualClock ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call CommitEnlistment stdcall lib "ktmw32" }
+    pub fn CommitEnlistment_TmVirtualClock(EnlistmentHandle ∈ winnt.HANDLE, TmVirtualClock ∈ winnt.LARGE_INTEGER inout) (r ∈ minwindef.BOOL) { host expr call CommitEnlistment(EnlistmentHandle, &TmVirtualClock) stdcall lib "ktmw32" }
+    pub fn RollbackEnlistment(EnlistmentHandle ∈ winnt.HANDLE, TmVirtualClock ∈ winnt.LARGE_INTEGER inout) (r ∈ minwindef.BOOL) { host expr call RollbackEnlistment(EnlistmentHandle, &TmVirtualClock) stdcall lib "ktmw32" }
+    pub fn PrePrepareComplete(EnlistmentHandle ∈ winnt.HANDLE, TmVirtualClock ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call PrePrepareComplete stdcall lib "ktmw32" }
+    pub fn PrePrepareComplete_TmVirtualClock(EnlistmentHandle ∈ winnt.HANDLE, TmVirtualClock ∈ winnt.LARGE_INTEGER inout) (r ∈ minwindef.BOOL) { host expr call PrePrepareComplete(EnlistmentHandle, &TmVirtualClock) stdcall lib "ktmw32" }
+    pub fn PrepareComplete(EnlistmentHandle ∈ winnt.HANDLE, TmVirtualClock ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call PrepareComplete stdcall lib "ktmw32" }
+    pub fn PrepareComplete_TmVirtualClock(EnlistmentHandle ∈ winnt.HANDLE, TmVirtualClock ∈ winnt.LARGE_INTEGER inout) (r ∈ minwindef.BOOL) { host expr call PrepareComplete(EnlistmentHandle, &TmVirtualClock) stdcall lib "ktmw32" }
+    pub fn ReadOnlyEnlistment(EnlistmentHandle ∈ winnt.HANDLE, TmVirtualClock ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call ReadOnlyEnlistment stdcall lib "ktmw32" }
+    pub fn ReadOnlyEnlistment_TmVirtualClock(EnlistmentHandle ∈ winnt.HANDLE, TmVirtualClock ∈ winnt.LARGE_INTEGER inout) (r ∈ minwindef.BOOL) { host expr call ReadOnlyEnlistment(EnlistmentHandle, &TmVirtualClock) stdcall lib "ktmw32" }
+    pub fn CommitComplete(EnlistmentHandle ∈ winnt.HANDLE, TmVirtualClock ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call CommitComplete stdcall lib "ktmw32" }
+    pub fn CommitComplete_TmVirtualClock(EnlistmentHandle ∈ winnt.HANDLE, TmVirtualClock ∈ winnt.LARGE_INTEGER inout) (r ∈ minwindef.BOOL) { host expr call CommitComplete(EnlistmentHandle, &TmVirtualClock) stdcall lib "ktmw32" }
+    pub fn RollbackComplete(EnlistmentHandle ∈ winnt.HANDLE, TmVirtualClock ∈ winnt.LARGE_INTEGER inout) (r ∈ minwindef.BOOL) { host expr call RollbackComplete(EnlistmentHandle, &TmVirtualClock) stdcall lib "ktmw32" }
+    pub fn SinglePhaseReject(EnlistmentHandle ∈ winnt.HANDLE, TmVirtualClock ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call SinglePhaseReject stdcall lib "ktmw32" }
+    pub fn SinglePhaseReject_TmVirtualClock(EnlistmentHandle ∈ winnt.HANDLE, TmVirtualClock ∈ winnt.LARGE_INTEGER inout) (r ∈ minwindef.BOOL) { host expr call SinglePhaseReject(EnlistmentHandle, &TmVirtualClock) stdcall lib "ktmw32" }
 }
-// left out, UTF-16 text: OpenTransactionManager, RenameTransactionManager
-// left out, a pointer whose direction the header does not say: CommitComplete, CommitEnlistment, CreateEnlistment, CreateResourceManager, CreateTransaction, CreateTransactionManager, GetCurrentClockTransactionManager, GetEnlistmentId, GetEnlistmentRecoveryInformation, GetNotificationResourceManager, GetNotificationResourceManagerAsync, GetTransactionId, GetTransactionInformation, GetTransactionManagerId, OpenEnlistment, OpenResourceManager, OpenTransaction, PrePrepareComplete, PrePrepareEnlistment, PrepareComplete, PrepareEnlistment, ReadOnlyEnlistment, RecoverEnlistment, RollbackComplete, RollbackEnlistment, RollforwardTransactionManager, SetEnlistmentRecoveryInformation, SinglePhaseReject
+// left out, UTF-16 text: CreateTransactionManager, OpenTransactionManager, RenameTransactionManager
+// left out, the header says IN or OUT of it, and not that it is one: GetNotificationResourceManager, GetNotificationResourceManagerAsync

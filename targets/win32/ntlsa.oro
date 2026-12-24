@@ -9,12 +9,15 @@ module windows/ntlsa {
     pub set LSA_LOCAL_ACCESSRIGHT_ASSIGNMENTS = record { cLocalAccessRightAssignments ∈ minwindef.ULONG, pLocalAccessRightAssignments ∈ basetsd.ULONG_PTR }
     repr LSA_LOCAL_ACCESSRIGHT_ASSIGNMENTS c(cLocalAccessRightAssignments, pLocalAccessRightAssignments)
     pub fn LsaDelete(ObjectHandle ∈ ntsecapi.LSA_HANDLE) (r ∈ bcrypt.NTSTATUS) { host expr call LsaDelete stdcall lib "advapi32" }
+    pub fn LsaQuerySecurityObject(ObjectHandle ∈ ntsecapi.LSA_HANDLE, SecurityInformation ∈ winnt.SECURITY_INFORMATION) (SecurityDescriptor ∈ Option(winnt.PSECURITY_DESCRIPTOR), r ∈ bcrypt.NTSTATUS) { host expr call LsaQuerySecurityObject(ObjectHandle, SecurityInformation, &SecurityDescriptor) stdcall lib "advapi32" }
+    pub fn LsaSetSecurityObject(ObjectHandle ∈ ntsecapi.LSA_HANDLE, SecurityInformation ∈ winnt.SECURITY_INFORMATION, SecurityDescriptor ∈ winnt.PSECURITY_DESCRIPTOR) (r ∈ bcrypt.NTSTATUS) { host expr call LsaSetSecurityObject stdcall lib "advapi32" }
     pub fn LsaClearAuditLog(PolicyHandle ∈ ntsecapi.LSA_HANDLE) (r ∈ bcrypt.NTSTATUS) { host expr call LsaClearAuditLog stdcall lib "advapi32" }
     pub fn LsaRemovePrivilegesFromAccount(AccountHandle ∈ ntsecapi.LSA_HANDLE, AllPrivileges ∈ winnt.BOOLEAN, Privileges ∈ Option(ptr)) (r ∈ bcrypt.NTSTATUS) { host expr call LsaRemovePrivilegesFromAccount stdcall lib "advapi32" }
     pub fn LsaGetQuotasForAccount(AccountHandle ∈ ntsecapi.LSA_HANDLE) (QuotaLimits ∈ winnt.QUOTA_LIMITS, r ∈ bcrypt.NTSTATUS) { host expr call LsaGetQuotasForAccount(AccountHandle, &QuotaLimits) stdcall lib "advapi32" }
     pub fn LsaSetQuotasForAccount(AccountHandle ∈ ntsecapi.LSA_HANDLE, QuotaLimits ∈ winnt.QUOTA_LIMITS) (r ∈ bcrypt.NTSTATUS) { host expr call LsaSetQuotasForAccount(AccountHandle, &QuotaLimits) stdcall lib "advapi32" }
     pub fn LsaGetSystemAccessAccount(AccountHandle ∈ ntsecapi.LSA_HANDLE) (SystemAccess ∈ minwindef.ULONG, r ∈ bcrypt.NTSTATUS) { host expr call LsaGetSystemAccessAccount(AccountHandle, &SystemAccess) stdcall lib "advapi32" }
     pub fn LsaSetSystemAccessAccount(AccountHandle ∈ ntsecapi.LSA_HANDLE, SystemAccess ∈ minwindef.ULONG) (r ∈ bcrypt.NTSTATUS) { host expr call LsaSetSystemAccessAccount stdcall lib "advapi32" }
+    pub fn LsaQueryLocalSystemAccess(AccountSid ∈ winnt.PSID) (SystemAccessLocal ∈ minwindef.ULONG, r ∈ bcrypt.NTSTATUS) { host expr call LsaQueryLocalSystemAccess(AccountSid, &SystemAccessLocal) stdcall lib "advapi32" }
     pub fn LsaPurgeLocalSystemAccessTable() (r ∈ bcrypt.NTSTATUS) { host expr call LsaPurgeLocalSystemAccessTable stdcall lib "advapi32" }
     pub fn LsaSetSecret(SecretHandle ∈ ntsecapi.LSA_HANDLE, CurrentValue ∈ Option(ptr), OldValue ∈ Option(ptr)) (r ∈ bcrypt.NTSTATUS) { host expr call LsaSetSecret stdcall lib "advapi32" }
     pub fn LsaQuerySecret(SecretHandle ∈ ntsecapi.LSA_HANDLE, CurrentValue ∈ Option(ptr), OldValue ∈ Option(ptr)) (CurrentValueSetTime ∈ winnt.LARGE_INTEGER, OldValueSetTime ∈ winnt.LARGE_INTEGER, r ∈ bcrypt.NTSTATUS) { host expr call LsaQuerySecret(SecretHandle, CurrentValue, &CurrentValueSetTime, OldValue, &OldValueSetTime) stdcall lib "advapi32" }
@@ -159,8 +162,6 @@ module windows/ntlsa {
 // left out, LSA_TRUST_INFORMATION: it holds an address, and a program has none to give: LsaCreateTrustedDomain
 // left out, LSA_UNICODE_STRING: it holds an address, and a program has none to give: LsaCreateSecret, LsaLookupPrivilegeDisplayName, LsaLookupPrivilegeValue, LsaOpenSecret
 // left out, PRIVILEGE_SET: its last field, Privilege, is as long as the rest of it: LsaAddPrivilegesToAccount
+// left out, SAL says _Outptr_result_nullonfailure_ of a pointer, and no more: LsaQueryLocalSystemAccessAll
 // left out, a pointer to what the header does not say: LsaSetInformationTrustedDomain
-// left out, a pointer whose direction the header does not say: LsaGetRemoteUserName, LsaGetUserName, LsaQueryLocalSystemAccessAll
-// left out, an address answered through a pointer: LsaEnumerateAccounts, LsaEnumeratePrivileges, LsaEnumeratePrivilegesOfAccount, LsaGetDeviceRegistrationInfo, LsaLookupPrivilegeName, LsaQueryInfoTrustedDomain, LsaQuerySecurityObject
-// left out, an address, PSECURITY_DESCRIPTOR: LsaSetSecurityObject
-// left out, an address, PSID: LsaCreateAccount, LsaOpenAccount, LsaOpenTrustedDomain, LsaQueryLocalSystemAccess
+// left out, an address answered through a pointer: LsaCreateAccount, LsaEnumerateAccounts, LsaEnumeratePrivileges, LsaEnumeratePrivilegesOfAccount, LsaGetDeviceRegistrationInfo, LsaGetRemoteUserName, LsaGetUserName, LsaLookupPrivilegeName, LsaOpenAccount, LsaOpenTrustedDomain, LsaQueryInfoTrustedDomain

@@ -1,2 +1,2 @@
-fn	RpcCertGeneratePrincipalNameW	dll=rpcrt4 x86=12	__declspec(dllimport) RPC_STATUS __stdcall RpcCertGeneratePrincipalNameW(_In_ PCCERT_CONTEXT Context, _In_ DWORD Flags, RPC_WSTR *pBuffer)
-fn	RpcCertGeneratePrincipalNameA	dll=rpcrt4 x86=12	__declspec(dllimport) RPC_STATUS __stdcall RpcCertGeneratePrincipalNameA(_In_ PCCERT_CONTEXT Context, _In_ DWORD Flags, RPC_CSTR *pBuffer)
+fn	RpcCertGeneratePrincipalNameW	dll=rpcrt4 x86=12	__declspec(dllimport) RPC_STATUS __stdcall RpcCertGeneratePrincipalNameW(_In_ PCCERT_CONTEXT Context, _In_ DWORD Flags, _Outptr_ RPC_WSTR *pBuffer)
+fn	RpcCertGeneratePrincipalNameA	dll=rpcrt4 x86=12	__declspec(dllimport) RPC_STATUS __stdcall RpcCertGeneratePrincipalNameA(_In_ PCCERT_CONTEXT Context, _In_ DWORD Flags, _Outptr_ RPC_CSTR *pBuffer)

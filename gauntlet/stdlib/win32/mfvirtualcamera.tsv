@@ -1,4 +1,4 @@
-fn	MFCreateVirtualCamera	dll=mfsensorgroup x86=32	extern HRESULT __stdcall MFCreateVirtualCamera(_In_ MFVirtualCameraType type, _In_ MFVirtualCameraLifetime lifetime, _In_ MFVirtualCameraAccess access, _In_z_ LPCWSTR friendlyName, _In_z_ LPCWSTR sourceId, _In_reads_opt_(categoryCount) const GUID *categories, _In_ ULONG categoryCount, IMFVirtualCamera **virtualCamera)
+fn	MFCreateVirtualCamera	dll=mfsensorgroup x86=32	extern HRESULT __stdcall MFCreateVirtualCamera(_In_ MFVirtualCameraType type, _In_ MFVirtualCameraLifetime lifetime, _In_ MFVirtualCameraAccess access, _In_z_ LPCWSTR friendlyName, _In_z_ LPCWSTR sourceId, _In_reads_opt_(categoryCount) const GUID *categories, _In_ ULONG categoryCount, _COM_Outptr_ IMFVirtualCamera **virtualCamera)
 fn	MFIsVirtualCameraTypeSupported	dll=mfsensorgroup x86=8	extern HRESULT __stdcall MFIsVirtualCameraTypeSupported(_In_ MFVirtualCameraType type, _Out_ BOOL *supported)
 type	IMFVirtualCamera		typedef struct IMFVirtualCamera IMFVirtualCamera
 type	MFVirtualCameraType		typedef enum __MIDL___MIDL_itf_mfvirtualcamera_0000_0000_0001 { MFVirtualCameraType_SoftwareCameraSource = 0 } MFVirtualCameraType

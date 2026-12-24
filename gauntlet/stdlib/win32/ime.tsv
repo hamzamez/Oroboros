@@ -1,5 +1,5 @@
-fn	SendIMEMessageExA	dll=user32 x86=8	LRESULT __stdcall SendIMEMessageExA(HWND, LPARAM)
-fn	SendIMEMessageExW	dll=user32 x86=8	LRESULT __stdcall SendIMEMessageExW(HWND, LPARAM)
+fn	SendIMEMessageExA	dll=user32 x86=8	LRESULT __stdcall SendIMEMessageExA(IN HWND, IN LPARAM)
+fn	SendIMEMessageExW	dll=user32 x86=8	LRESULT __stdcall SendIMEMessageExW(IN HWND, IN LPARAM)
 const	IME_MAXPROCESS	32
 const	CP_HWND	0
 const	CP_OPEN	1

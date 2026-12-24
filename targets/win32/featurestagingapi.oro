@@ -22,4 +22,4 @@ module windows/featurestagingapi {
     pub FEATURE_ENABLED_STATE_DISABLED = 1
     pub FEATURE_ENABLED_STATE_ENABLED = 2
 }
-// left out, a pointer whose direction the header does not say: SubscribeFeatureStateChangeNotification
+// left out, an address answered through a pointer: SubscribeFeatureStateChangeNotification

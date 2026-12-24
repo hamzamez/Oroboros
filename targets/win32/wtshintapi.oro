@@ -6,6 +6,7 @@ module windows/wtshintapi {
     use windows/windef
     use windows/winnt
     pub fn WTSSetRenderHint(pRenderHintID ∈ basetsd.UINT64 inout, hwndOwner ∈ windef.HWND, renderHintType ∈ minwindef.DWORD, pHintData ∈ Array(0..255)) (r ∈ winnt.HRESULT) where len(pHintData) <= 2^32-1 ensure pHintData' == pHintData { host expr call WTSSetRenderHint(&pRenderHintID, hwndOwner, renderHintType, len(pHintData), pHintData) stdcall lib "wtsapi32" }
+    pub fn WTSSetRenderHint_null(pRenderHintID ∈ basetsd.UINT64 inout, hwndOwner ∈ windef.HWND, renderHintType ∈ minwindef.DWORD, cbHintDataLength ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) where cbHintDataLength == 0 { host expr call WTSSetRenderHint(&pRenderHintID, hwndOwner, renderHintType, cbHintDataLength, NULL) stdcall lib "wtsapi32" }
     pub RENDER_HINT_CLEAR = 0
     pub RENDER_HINT_VIDEO = 1
     pub RENDER_HINT_MAPPEDWINDOW = 2

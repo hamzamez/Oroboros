@@ -8,6 +8,10 @@ module windows/tlhelp32 {
     use windows/basetsd
     use windows/minwindef
     use windows/winnt
+    pub set HEAPENTRY32 = record { hHandle ∈ Option(winnt.HANDLE), dwAddress ∈ basetsd.ULONG_PTR, dwBlockSize ∈ basetsd.SIZE_T, dwFlags ∈ minwindef.DWORD, dwLockCount ∈ minwindef.DWORD, dwResvd ∈ minwindef.DWORD, th32ProcessID ∈ minwindef.DWORD, th32HeapID ∈ basetsd.ULONG_PTR }
+    repr HEAPENTRY32 c(dwSize ∈ basetsd.SIZE_T = size, hHandle, dwAddress, dwBlockSize, dwFlags, dwLockCount, dwResvd, th32ProcessID, th32HeapID)
+    pub set HEAPLIST32 = record { th32ProcessID ∈ minwindef.DWORD, th32HeapID ∈ basetsd.ULONG_PTR, dwFlags ∈ minwindef.DWORD }
+    repr HEAPLIST32 c(dwSize ∈ basetsd.SIZE_T = size, th32ProcessID, th32HeapID, dwFlags)
     pub set MODULEENTRY32 = record { th32ModuleID ∈ minwindef.DWORD, th32ProcessID ∈ minwindef.DWORD, GlblcntUsage ∈ minwindef.DWORD, ProccntUsage ∈ minwindef.DWORD, modBaseAddr ∈ basetsd.ULONG_PTR, modBaseSize ∈ minwindef.DWORD, hModule ∈ Option(minwindef.HMODULE), szModule ∈ Array(0..255), szExePath ∈ Array(0..255) }
     repr MODULEENTRY32 c(dwSize ∈ minwindef.DWORD = size, th32ModuleID, th32ProcessID, GlblcntUsage, ProccntUsage, modBaseAddr, modBaseSize, hModule, szModule[256], szExePath[260])
     pub set PROCESSENTRY32 = record { cntUsage ∈ minwindef.DWORD, th32ProcessID ∈ minwindef.DWORD, th32DefaultHeapID ∈ basetsd.ULONG_PTR, th32ModuleID ∈ minwindef.DWORD, cntThreads ∈ minwindef.DWORD, th32ParentProcessID ∈ minwindef.DWORD, pcPriClassBase ∈ winnt.LONG, dwFlags ∈ minwindef.DWORD, szExeFile ∈ Array(0..255) }
@@ -15,6 +19,11 @@ module windows/tlhelp32 {
     pub set THREADENTRY32 = record { cntUsage ∈ minwindef.DWORD, th32ThreadID ∈ minwindef.DWORD, th32OwnerProcessID ∈ minwindef.DWORD, tpBasePri ∈ winnt.LONG, tpDeltaPri ∈ winnt.LONG, dwFlags ∈ minwindef.DWORD }
     repr THREADENTRY32 c(dwSize ∈ minwindef.DWORD = size, cntUsage, th32ThreadID, th32OwnerProcessID, tpBasePri, tpDeltaPri, dwFlags)
     pub fn CreateToolhelp32Snapshot(dwFlags ∈ minwindef.DWORD, th32ProcessID ∈ minwindef.DWORD) (r ∈ Option(winnt.HANDLE)) { host expr call CreateToolhelp32Snapshot stdcall lib "kernel32" niche -1 }
+    pub fn Heap32ListFirst(hSnapshot ∈ winnt.HANDLE, lphl ∈ HEAPLIST32 inout) (r ∈ minwindef.BOOL) { host expr call Heap32ListFirst(hSnapshot, &lphl) stdcall lib "kernel32" }
+    pub fn Heap32ListNext(hSnapshot ∈ winnt.HANDLE, lphl ∈ HEAPLIST32 inout) (r ∈ minwindef.BOOL) { host expr call Heap32ListNext(hSnapshot, &lphl) stdcall lib "kernel32" }
+    pub fn Heap32First(lphe ∈ HEAPENTRY32 inout, th32ProcessID ∈ minwindef.DWORD, th32HeapID ∈ basetsd.ULONG_PTR) (r ∈ minwindef.BOOL) { host expr call Heap32First(&lphe, th32ProcessID, th32HeapID) stdcall lib "kernel32" }
+    pub fn Heap32Next(lphe ∈ HEAPENTRY32 inout) (r ∈ minwindef.BOOL) { host expr call Heap32Next(&lphe) stdcall lib "kernel32" }
+    pub fn Toolhelp32ReadProcessMemory(th32ProcessID ∈ minwindef.DWORD, lpBaseAddress ∈ basetsd.ULONG_PTR, lpBuffer ∈ Array(0..255) inout, cbRead ∈ basetsd.SIZE_T) (lpNumberOfBytesRead ∈ basetsd.SIZE_T, r ∈ minwindef.BOOL) where cbRead <= len(lpBuffer) { host expr call Toolhelp32ReadProcessMemory(th32ProcessID, lpBaseAddress, lpBuffer, cbRead, &lpNumberOfBytesRead) stdcall lib "kernel32" }
     pub fn Process32First(hSnapshot ∈ winnt.HANDLE) (lppe ∈ PROCESSENTRY32, r ∈ minwindef.BOOL) { host expr call Process32First(hSnapshot, &lppe) stdcall lib "kernel32" }
     pub fn Process32Next(hSnapshot ∈ winnt.HANDLE) (lppe ∈ PROCESSENTRY32, r ∈ minwindef.BOOL) { host expr call Process32Next(hSnapshot, &lppe) stdcall lib "kernel32" }
     pub fn Thread32First(hSnapshot ∈ winnt.HANDLE) (lpte ∈ THREADENTRY32, r ∈ minwindef.BOOL) { host expr call Thread32First(hSnapshot, &lpte) stdcall lib "kernel32" }
@@ -35,5 +44,4 @@ module windows/tlhelp32 {
     pub LF32_FREE = 2
     pub LF32_MOVEABLE = 4
 }
-// left out, a pointer to what the header does not say: Toolhelp32ReadProcessMemory
-// left out, a pointer whose direction the header does not say: Heap32First, Heap32ListFirst, Heap32ListNext, Heap32Next, Module32FirstW, Module32NextW, Process32FirstW, Process32NextW
+// left out, a pointer whose direction the header does not say: Module32FirstW, Module32NextW, Process32FirstW, Process32NextW

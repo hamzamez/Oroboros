@@ -11,6 +11,7 @@ module windows/webservices {
     repr WS_ASYNC_STATE c(internal0, internal1, internal2, internal3, internal4)
     pub set WS_ATTRIBUTE_DESCRIPTION = record { attributeLocalName ∈ basetsd.ULONG_PTR, attributeNs ∈ basetsd.ULONG_PTR, type ∈ WS_TYPE, typeDescription ∈ basetsd.ULONG_PTR }
     repr WS_ATTRIBUTE_DESCRIPTION c(attributeLocalName, attributeNs, type, typeDescription)
+    pub set WS_BINDING_TEMPLATE_TYPE = -2^31..2^31-1
     pub set WS_CHANNEL = host "WS_CHANNEL*"
     pub set WS_CHANNEL_BINDING = -2^31..2^31-1
     pub set WS_CHANNEL_PROPERTY_ID = -2^31..2^31-1
@@ -34,6 +35,8 @@ module windows/webservices {
     pub set WS_FAULT_ERROR_PROPERTY_ID = -2^31..2^31-1
     pub set WS_HEADER_TYPE = -2^31..2^31-1
     pub set WS_HEAP = host "WS_HEAP*"
+    pub set WS_HEAP_PROPERTY = record { id ∈ WS_HEAP_PROPERTY_ID, value ∈ basetsd.ULONG_PTR, valueSize ∈ minwindef.ULONG }
+    repr WS_HEAP_PROPERTY c(id, value, valueSize)
     pub set WS_HEAP_PROPERTY_ID = -2^31..2^31-1
     pub set WS_LISTENER = host "WS_LISTENER*"
     pub set WS_LISTENER_PROPERTY_ID = -2^31..2^31-1
@@ -60,9 +63,13 @@ module windows/webservices {
     pub set WS_READ_OPTION = -2^31..2^31-1
     pub set WS_SECURITY_CONTEXT = host "WS_SECURITY_CONTEXT*"
     pub set WS_SECURITY_CONTEXT_PROPERTY_ID = -2^31..2^31-1
+    pub set WS_SECURITY_DESCRIPTION = record { securityBindings ∈ basetsd.ULONG_PTR, securityBindingCount ∈ minwindef.ULONG, properties ∈ basetsd.ULONG_PTR, propertyCount ∈ minwindef.ULONG }
+    repr WS_SECURITY_DESCRIPTION c(securityBindings, securityBindingCount, properties, propertyCount)
     pub set WS_SECURITY_TOKEN = host "WS_SECURITY_TOKEN*"
     pub set WS_SECURITY_TOKEN_PROPERTY_ID = -2^31..2^31-1
     pub set WS_SERVICE_CANCEL_REASON = -2^31..2^31-1
+    pub set WS_SERVICE_CONTRACT = record { contractDescription ∈ basetsd.ULONG_PTR, defaultMessageHandlerCallback ∈ basetsd.ULONG_PTR, methodTable ∈ basetsd.ULONG_PTR }
+    repr WS_SERVICE_CONTRACT c(contractDescription, defaultMessageHandlerCallback, methodTable)
     pub set WS_SERVICE_HOST = host "WS_SERVICE_HOST*"
     pub set WS_SERVICE_PROPERTY_ID = -2^31..2^31-1
     pub set WS_SERVICE_PROXY = host "WS_SERVICE_PROXY*"
@@ -70,28 +77,23 @@ module windows/webservices {
     repr WS_STRING c(length, chars)
     pub set WS_TYPE = -2^31..2^31-1
     pub set WS_TYPE_MAPPING = -2^31..2^31-1
-    pub set WS_URL = record { scheme ∈ WS_URL_SCHEME_TYPE }
-    repr WS_URL c(scheme)
-    pub set WS_URL_SCHEME_TYPE = -2^31..2^31-1
     pub set WS_VALUE_TYPE = -2^31..2^31-1
     pub set WS_WRITE_OPTION = -2^31..2^31-1
     pub set WS_XML_BUFFER = host "WS_XML_BUFFER*"
-    pub set WS_XML_NODE = record { nodeType ∈ WS_XML_NODE_TYPE }
-    repr WS_XML_NODE c(nodeType)
     pub set WS_XML_NODE_POSITION = record { buffer ∈ Option(WS_XML_BUFFER), node ∈ basetsd.ULONG_PTR }
     repr WS_XML_NODE_POSITION c(buffer, node)
-    pub set WS_XML_NODE_TYPE = -2^31..2^31-1
     pub set WS_XML_READER = host "WS_XML_READER*"
     pub set WS_XML_READER_PROPERTY_ID = -2^31..2^31-1
     pub set WS_XML_STRING = record { length ∈ minwindef.ULONG, bytes ∈ basetsd.ULONG_PTR, dictionary ∈ basetsd.ULONG_PTR, id ∈ minwindef.ULONG }
     repr WS_XML_STRING c(length, bytes, dictionary, id)
-    pub set WS_XML_TEXT = record { textType ∈ WS_XML_TEXT_TYPE }
-    repr WS_XML_TEXT c(textType)
-    pub set WS_XML_TEXT_TYPE = -2^31..2^31-1
     pub set WS_XML_WRITER = host "WS_XML_WRITER*"
     pub set WS_XML_WRITER_PROPERTY_ID = -2^31..2^31-1
     pub fn WsEndReaderCanonicalization(reader ∈ WS_XML_READER, error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) { host expr call WsEndReaderCanonicalization stdcall lib "webservices" }
     pub fn WsEndWriterCanonicalization(writer ∈ WS_XML_WRITER, error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) { host expr call WsEndWriterCanonicalization stdcall lib "webservices" }
+    pub fn WsCreateXmlBuffer(heap ∈ WS_HEAP, properties ∈ Option(ptr), propertyCount ∈ minwindef.ULONG, error ∈ Option(WS_ERROR)) (buffer ∈ Option(WS_XML_BUFFER), r ∈ winnt.HRESULT) where propertyCount == 0 { host expr call WsCreateXmlBuffer(heap, properties, propertyCount, &buffer, error) stdcall lib "webservices" }
+    pub fn WsCreateReader(properties ∈ Option(ptr), propertyCount ∈ minwindef.ULONG, error ∈ Option(WS_ERROR)) (reader ∈ Option(WS_XML_READER), r ∈ winnt.HRESULT) where propertyCount == 0 { host expr call WsCreateReader(properties, propertyCount, &reader, error) stdcall lib "webservices" }
+    pub fn WsSetInput(reader ∈ WS_XML_READER, encoding ∈ Option(ptr), input ∈ Option(ptr), properties ∈ Option(ptr), propertyCount ∈ minwindef.ULONG, error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) where propertyCount == 0 { host expr call WsSetInput stdcall lib "webservices" }
+    pub fn WsSetInputToBuffer(reader ∈ WS_XML_READER, buffer ∈ WS_XML_BUFFER, properties ∈ Option(ptr), propertyCount ∈ minwindef.ULONG, error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) where propertyCount == 0 { host expr call WsSetInputToBuffer stdcall lib "webservices" }
     pub fn WsFreeReader(reader ∈ WS_XML_READER) () { host stmt call WsFreeReader stdcall lib "webservices" }
     pub fn WsGetReaderProperty(reader ∈ WS_XML_READER, id ∈ WS_XML_READER_PROPERTY_ID, value ∈ Array(0..255) inout, error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) where len(value) <= 2^32-1 { host expr call WsGetReaderProperty(reader, id, value, len(value), error) stdcall lib "webservices" }
     pub fn WsFillReader(reader ∈ WS_XML_READER, minSize ∈ minwindef.ULONG, asyncContext ∈ Option(ptr), error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) { host expr call WsFillReader stdcall lib "webservices" }
@@ -107,24 +109,28 @@ module windows/webservices {
     pub fn WsReadBytes(reader ∈ WS_XML_READER, bytes ∈ Array(0..255) inout, error ∈ Option(WS_ERROR)) (actualByteCount ∈ minwindef.ULONG, r ∈ winnt.HRESULT) where len(bytes) <= 2^32-1 { host expr call WsReadBytes(reader, bytes, len(bytes), &actualByteCount, error) stdcall lib "webservices" }
     pub fn WsGetReaderPosition(reader ∈ WS_XML_READER, error ∈ Option(WS_ERROR)) (nodePosition ∈ WS_XML_NODE_POSITION, r ∈ winnt.HRESULT) { host expr call WsGetReaderPosition(reader, &nodePosition, error) stdcall lib "webservices" }
     pub fn WsMoveReader(reader ∈ WS_XML_READER, moveTo ∈ WS_MOVE_TO, error ∈ Option(WS_ERROR)) (found ∈ minwindef.BOOL, r ∈ winnt.HRESULT) { host expr call WsMoveReader(reader, moveTo, &found, error) stdcall lib "webservices" }
+    pub fn WsCreateWriter(properties ∈ Option(ptr), propertyCount ∈ minwindef.ULONG, error ∈ Option(WS_ERROR)) (writer ∈ Option(WS_XML_WRITER), r ∈ winnt.HRESULT) where propertyCount == 0 { host expr call WsCreateWriter(properties, propertyCount, &writer, error) stdcall lib "webservices" }
     pub fn WsFreeWriter(writer ∈ WS_XML_WRITER) () { host stmt call WsFreeWriter stdcall lib "webservices" }
+    pub fn WsSetOutput(writer ∈ WS_XML_WRITER, encoding ∈ Option(ptr), output ∈ Option(ptr), properties ∈ Option(ptr), propertyCount ∈ minwindef.ULONG, error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) where propertyCount == 0 { host expr call WsSetOutput stdcall lib "webservices" }
+    pub fn WsSetOutputToBuffer(writer ∈ WS_XML_WRITER, buffer ∈ WS_XML_BUFFER, properties ∈ Option(ptr), propertyCount ∈ minwindef.ULONG, error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) where propertyCount == 0 { host expr call WsSetOutputToBuffer stdcall lib "webservices" }
     pub fn WsGetWriterProperty(writer ∈ WS_XML_WRITER, id ∈ WS_XML_WRITER_PROPERTY_ID, value ∈ Array(0..255) inout, error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) where len(value) <= 2^32-1 { host expr call WsGetWriterProperty(writer, id, value, len(value), error) stdcall lib "webservices" }
     pub fn WsFlushWriter(writer ∈ WS_XML_WRITER, minSize ∈ minwindef.ULONG, asyncContext ∈ Option(ptr), error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) { host expr call WsFlushWriter stdcall lib "webservices" }
     pub fn WsWriteEndStartElement(writer ∈ WS_XML_WRITER, error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) { host expr call WsWriteEndStartElement stdcall lib "webservices" }
     pub fn WsWriteEndAttribute(writer ∈ WS_XML_WRITER, error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) { host expr call WsWriteEndAttribute stdcall lib "webservices" }
     pub fn WsWriteValue(writer ∈ WS_XML_WRITER, valueType ∈ WS_VALUE_TYPE, value ∈ Array(0..255), error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) where len(value) <= 2^32-1 ensure value' == value { host expr call WsWriteValue(writer, valueType, value, len(value), error) stdcall lib "webservices" }
     pub fn WsWriteXmlBuffer(writer ∈ WS_XML_WRITER, xmlBuffer ∈ WS_XML_BUFFER, error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) { host expr call WsWriteXmlBuffer stdcall lib "webservices" }
+    pub fn WsReadXmlBuffer(reader ∈ WS_XML_READER, heap ∈ WS_HEAP, error ∈ Option(WS_ERROR)) (xmlBuffer ∈ Option(WS_XML_BUFFER), r ∈ winnt.HRESULT) { host expr call WsReadXmlBuffer(reader, heap, &xmlBuffer, error) stdcall lib "webservices" }
+    pub fn WsReadXmlBufferFromBytes(reader ∈ WS_XML_READER, encoding ∈ Option(ptr), properties ∈ Option(ptr), propertyCount ∈ minwindef.ULONG, bytes ∈ Array(0..255), heap ∈ WS_HEAP, error ∈ Option(WS_ERROR)) (xmlBuffer ∈ Option(WS_XML_BUFFER), r ∈ winnt.HRESULT) where propertyCount == 0 && len(bytes) <= 2^32-1 ensure bytes' == bytes { host expr call WsReadXmlBufferFromBytes(reader, encoding, properties, propertyCount, bytes, len(bytes), heap, &xmlBuffer, error) stdcall lib "webservices" }
     pub fn WsWriteCharsUtf8(writer ∈ WS_XML_WRITER, bytes ∈ Array(0..255), error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) where len(bytes) <= 2^32-1 ensure bytes' == bytes { host expr call WsWriteCharsUtf8(writer, bytes, len(bytes), error) stdcall lib "webservices" }
     pub fn WsWriteBytes(writer ∈ WS_XML_WRITER, bytes ∈ Array(0..255), error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) where len(bytes) <= 2^32-1 ensure bytes' == bytes { host expr call WsWriteBytes(writer, bytes, len(bytes), error) stdcall lib "webservices" }
     pub fn WsWriteEndElement(writer ∈ WS_XML_WRITER, error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) { host expr call WsWriteEndElement stdcall lib "webservices" }
-    pub fn WsWriteText(writer ∈ WS_XML_WRITER, text ∈ WS_XML_TEXT, error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) { host expr call WsWriteText(writer, &text, error) stdcall lib "webservices" }
     pub fn WsWriteStartCData(writer ∈ WS_XML_WRITER, error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) { host expr call WsWriteStartCData stdcall lib "webservices" }
     pub fn WsWriteEndCData(writer ∈ WS_XML_WRITER, error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) { host expr call WsWriteEndCData stdcall lib "webservices" }
-    pub fn WsWriteNode(writer ∈ WS_XML_WRITER, node ∈ WS_XML_NODE, error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) { host expr call WsWriteNode(writer, &node, error) stdcall lib "webservices" }
     pub fn WsGetWriterPosition(writer ∈ WS_XML_WRITER, error ∈ Option(WS_ERROR)) (nodePosition ∈ WS_XML_NODE_POSITION, r ∈ winnt.HRESULT) { host expr call WsGetWriterPosition(writer, &nodePosition, error) stdcall lib "webservices" }
     pub fn WsMoveWriter(writer ∈ WS_XML_WRITER, moveTo ∈ WS_MOVE_TO, error ∈ Option(WS_ERROR)) (found ∈ minwindef.BOOL, r ∈ winnt.HRESULT) { host expr call WsMoveWriter(writer, moveTo, &found, error) stdcall lib "webservices" }
     pub fn WsReadQualifiedName(reader ∈ WS_XML_READER, heap ∈ WS_HEAP, error ∈ Option(WS_ERROR)) (prefix ∈ WS_XML_STRING, localName ∈ WS_XML_STRING, ns ∈ WS_XML_STRING, r ∈ winnt.HRESULT) { host expr call WsReadQualifiedName(reader, heap, &prefix, &localName, &ns, error) stdcall lib "webservices" }
     pub fn WsCopyNode(writer ∈ WS_XML_WRITER, reader ∈ WS_XML_READER, error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) { host expr call WsCopyNode stdcall lib "webservices" }
+    pub fn WsCreateChannel(channelType ∈ WS_CHANNEL_TYPE, channelBinding ∈ WS_CHANNEL_BINDING, properties ∈ Option(ptr), propertyCount ∈ minwindef.ULONG, securityDescription ∈ Option(ptr), error ∈ Option(WS_ERROR)) (channel ∈ Option(WS_CHANNEL), r ∈ winnt.HRESULT) where propertyCount == 0 { host expr call WsCreateChannel(channelType, channelBinding, properties, propertyCount, securityDescription, &channel, error) stdcall lib "webservices" }
     pub fn WsSendFaultMessageForError(channel ∈ WS_CHANNEL, replyMessage ∈ WS_MESSAGE, faultError ∈ WS_ERROR, faultErrorCode ∈ winnt.HRESULT, faultDisclosure ∈ WS_FAULT_DISCLOSURE, requestMessage ∈ WS_MESSAGE, asyncContext ∈ Option(ptr), error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) { host expr call WsSendFaultMessageForError stdcall lib "webservices" }
     pub fn WsGetChannelProperty(channel ∈ WS_CHANNEL, id ∈ WS_CHANNEL_PROPERTY_ID, value ∈ Array(0..255) inout, error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) where len(value) <= 2^32-1 { host expr call WsGetChannelProperty(channel, id, value, len(value), error) stdcall lib "webservices" }
     pub fn WsSetChannelProperty(channel ∈ WS_CHANNEL, id ∈ WS_CHANNEL_PROPERTY_ID, value ∈ Array(0..255), error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) where len(value) <= 2^32-1 ensure value' == value { host expr call WsSetChannelProperty(channel, id, value, len(value), error) stdcall lib "webservices" }
@@ -139,6 +145,7 @@ module windows/webservices {
     pub fn WsAbandonMessage(channel ∈ WS_CHANNEL, message ∈ WS_MESSAGE, error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) { host expr call WsAbandonMessage stdcall lib "webservices" }
     pub fn WsShutdownSessionChannel(channel ∈ WS_CHANNEL, asyncContext ∈ Option(ptr), error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) { host expr call WsShutdownSessionChannel stdcall lib "webservices" }
     pub fn WsGetOperationContextProperty(context ∈ WS_OPERATION_CONTEXT, id ∈ WS_OPERATION_CONTEXT_PROPERTY_ID, value ∈ Array(0..255) inout, error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) where len(value) <= 2^32-1 { host expr call WsGetOperationContextProperty(context, id, value, len(value), error) stdcall lib "webservices" }
+    pub fn WsCreateError(properties ∈ Option(ptr), propertyCount ∈ minwindef.ULONG) (error ∈ Option(WS_ERROR), r ∈ winnt.HRESULT) where propertyCount == 0 { host expr call WsCreateError(properties, propertyCount, &error) stdcall lib "webservices" }
     pub fn WsGetErrorString(error ∈ WS_ERROR, index ∈ minwindef.ULONG) (string ∈ WS_STRING, r ∈ winnt.HRESULT) { host expr call WsGetErrorString(error, index, &string) stdcall lib "webservices" }
     pub fn WsCopyError(source ∈ WS_ERROR, destination ∈ WS_ERROR) (r ∈ winnt.HRESULT) { host expr call WsCopyError stdcall lib "webservices" }
     pub fn WsGetErrorProperty(error ∈ WS_ERROR, id ∈ WS_ERROR_PROPERTY_ID, buffer ∈ Array(0..255) inout) (r ∈ winnt.HRESULT) where len(buffer) <= 2^32-1 { host expr call WsGetErrorProperty(error, id, buffer, len(buffer)) stdcall lib "webservices" }
@@ -148,9 +155,11 @@ module windows/webservices {
     pub fn WsGetFaultErrorProperty(error ∈ WS_ERROR, id ∈ WS_FAULT_ERROR_PROPERTY_ID, buffer ∈ Array(0..255) inout) (r ∈ winnt.HRESULT) where len(buffer) <= 2^32-1 { host expr call WsGetFaultErrorProperty(error, id, buffer, len(buffer)) stdcall lib "webservices" }
     pub fn WsSetFaultErrorProperty(error ∈ WS_ERROR, id ∈ WS_FAULT_ERROR_PROPERTY_ID, value ∈ Array(0..255)) (r ∈ winnt.HRESULT) where len(value) <= 2^32-1 ensure value' == value { host expr call WsSetFaultErrorProperty(error, id, value, len(value)) stdcall lib "webservices" }
     pub fn WsCreateFaultFromError(error ∈ WS_ERROR, faultErrorCode ∈ winnt.HRESULT, faultDisclosure ∈ WS_FAULT_DISCLOSURE, heap ∈ WS_HEAP) (fault ∈ WS_FAULT, r ∈ winnt.HRESULT) { host expr call WsCreateFaultFromError(error, faultErrorCode, faultDisclosure, heap, &fault) stdcall lib "webservices" }
+    pub fn WsCreateHeap(maxSize ∈ basetsd.SIZE_T, trimSize ∈ basetsd.SIZE_T, properties ∈ Option(ptr), propertyCount ∈ minwindef.ULONG, error ∈ Option(WS_ERROR)) (heap ∈ Option(WS_HEAP), r ∈ winnt.HRESULT) { host expr call WsCreateHeap(maxSize, trimSize, properties, propertyCount, &heap, error) stdcall lib "webservices" }
     pub fn WsGetHeapProperty(heap ∈ WS_HEAP, id ∈ WS_HEAP_PROPERTY_ID, value ∈ Array(0..255) inout, error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) where len(value) <= 2^32-1 { host expr call WsGetHeapProperty(heap, id, value, len(value), error) stdcall lib "webservices" }
     pub fn WsResetHeap(heap ∈ WS_HEAP, error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) { host expr call WsResetHeap stdcall lib "webservices" }
     pub fn WsFreeHeap(heap ∈ WS_HEAP) () { host stmt call WsFreeHeap stdcall lib "webservices" }
+    pub fn WsCreateListener(channelType ∈ WS_CHANNEL_TYPE, channelBinding ∈ WS_CHANNEL_BINDING, properties ∈ Option(ptr), propertyCount ∈ minwindef.ULONG, securityDescription ∈ Option(ptr), error ∈ Option(WS_ERROR)) (listener ∈ Option(WS_LISTENER), r ∈ winnt.HRESULT) where propertyCount == 0 { host expr call WsCreateListener(channelType, channelBinding, properties, propertyCount, securityDescription, &listener, error) stdcall lib "webservices" }
     pub fn WsAcceptChannel(listener ∈ WS_LISTENER, channel ∈ WS_CHANNEL, asyncContext ∈ Option(ptr), error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) { host expr call WsAcceptChannel stdcall lib "webservices" }
     pub fn WsCloseListener(listener ∈ WS_LISTENER, asyncContext ∈ Option(ptr), error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) { host expr call WsCloseListener stdcall lib "webservices" }
     pub fn WsAbortListener(listener ∈ WS_LISTENER, error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) { host expr call WsAbortListener stdcall lib "webservices" }
@@ -158,6 +167,9 @@ module windows/webservices {
     pub fn WsFreeListener(listener ∈ WS_LISTENER) () { host stmt call WsFreeListener stdcall lib "webservices" }
     pub fn WsGetListenerProperty(listener ∈ WS_LISTENER, id ∈ WS_LISTENER_PROPERTY_ID, value ∈ Array(0..255) inout, error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) where len(value) <= 2^32-1 { host expr call WsGetListenerProperty(listener, id, value, len(value), error) stdcall lib "webservices" }
     pub fn WsSetListenerProperty(listener ∈ WS_LISTENER, id ∈ WS_LISTENER_PROPERTY_ID, value ∈ Array(0..255), error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) where len(value) <= 2^32-1 ensure value' == value { host expr call WsSetListenerProperty(listener, id, value, len(value), error) stdcall lib "webservices" }
+    pub fn WsCreateChannelForListener(listener ∈ WS_LISTENER, properties ∈ Option(ptr), propertyCount ∈ minwindef.ULONG, error ∈ Option(WS_ERROR)) (channel ∈ Option(WS_CHANNEL), r ∈ winnt.HRESULT) where propertyCount == 0 { host expr call WsCreateChannelForListener(listener, properties, propertyCount, &channel, error) stdcall lib "webservices" }
+    pub fn WsCreateMessage(envelopeVersion ∈ WS_ENVELOPE_VERSION, addressingVersion ∈ WS_ADDRESSING_VERSION, properties ∈ Option(ptr), propertyCount ∈ minwindef.ULONG, error ∈ Option(WS_ERROR)) (message ∈ Option(WS_MESSAGE), r ∈ winnt.HRESULT) where propertyCount == 0 { host expr call WsCreateMessage(envelopeVersion, addressingVersion, properties, propertyCount, &message, error) stdcall lib "webservices" }
+    pub fn WsCreateMessageForChannel(channel ∈ WS_CHANNEL, properties ∈ Option(ptr), propertyCount ∈ minwindef.ULONG, error ∈ Option(WS_ERROR)) (message ∈ Option(WS_MESSAGE), r ∈ winnt.HRESULT) where propertyCount == 0 { host expr call WsCreateMessageForChannel(channel, properties, propertyCount, &message, error) stdcall lib "webservices" }
     pub fn WsInitializeMessage(message ∈ WS_MESSAGE, initialization ∈ WS_MESSAGE_INITIALIZATION, sourceMessage ∈ Option(WS_MESSAGE), error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) { host expr call WsInitializeMessage stdcall lib "webservices" }
     pub fn WsResetMessage(message ∈ WS_MESSAGE, error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) { host expr call WsResetMessage stdcall lib "webservices" }
     pub fn WsFreeMessage(message ∈ WS_MESSAGE) () { host stmt call WsFreeMessage stdcall lib "webservices" }
@@ -175,27 +187,32 @@ module windows/webservices {
     pub fn WsCheckMustUnderstandHeaders(message ∈ WS_MESSAGE, error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) { host expr call WsCheckMustUnderstandHeaders stdcall lib "webservices" }
     pub fn WsFillBody(message ∈ WS_MESSAGE, minSize ∈ minwindef.ULONG, asyncContext ∈ Option(ptr), error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) { host expr call WsFillBody stdcall lib "webservices" }
     pub fn WsFlushBody(message ∈ WS_MESSAGE, minSize ∈ minwindef.ULONG, asyncContext ∈ Option(ptr), error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) { host expr call WsFlushBody stdcall lib "webservices" }
+    pub fn WsRequestSecurityToken(channel ∈ WS_CHANNEL, properties ∈ Option(ptr), propertyCount ∈ minwindef.ULONG, asyncContext ∈ Option(ptr), error ∈ Option(WS_ERROR)) (token ∈ Option(WS_SECURITY_TOKEN), r ∈ winnt.HRESULT) where propertyCount == 0 { host expr call WsRequestSecurityToken(channel, properties, propertyCount, &token, asyncContext, error) stdcall lib "webservices" }
     pub fn WsGetSecurityTokenProperty(securityToken ∈ WS_SECURITY_TOKEN, id ∈ WS_SECURITY_TOKEN_PROPERTY_ID, value ∈ Array(0..255) inout, heap ∈ Option(WS_HEAP), error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) where len(value) <= 2^32-1 { host expr call WsGetSecurityTokenProperty(securityToken, id, value, len(value), heap, error) stdcall lib "webservices" }
+    pub fn WsCreateXmlSecurityToken(tokenXml ∈ Option(WS_XML_BUFFER), tokenKey ∈ Option(ptr), properties ∈ Option(ptr), propertyCount ∈ minwindef.ULONG, error ∈ Option(WS_ERROR)) (token ∈ Option(WS_SECURITY_TOKEN), r ∈ winnt.HRESULT) where propertyCount == 0 { host expr call WsCreateXmlSecurityToken(tokenXml, tokenKey, properties, propertyCount, &token, error) stdcall lib "webservices" }
     pub fn WsFreeSecurityToken(token ∈ WS_SECURITY_TOKEN) () { host stmt call WsFreeSecurityToken stdcall lib "webservices" }
     pub fn WsRevokeSecurityContext(securityContext ∈ WS_SECURITY_CONTEXT, error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) { host expr call WsRevokeSecurityContext stdcall lib "webservices" }
     pub fn WsGetSecurityContextProperty(securityContext ∈ WS_SECURITY_CONTEXT, id ∈ WS_SECURITY_CONTEXT_PROPERTY_ID, value ∈ Array(0..255) inout, error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) where len(value) <= 2^32-1 { host expr call WsGetSecurityContextProperty(securityContext, id, value, len(value), error) stdcall lib "webservices" }
     pub fn WsReadType(reader ∈ WS_XML_READER, typeMapping ∈ WS_TYPE_MAPPING, type ∈ WS_TYPE, typeDescription ∈ Option(ptr), readOption ∈ WS_READ_OPTION, heap ∈ Option(WS_HEAP), value ∈ Array(0..255) inout, error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) where len(value) <= 2^32-1 { host expr call WsReadType(reader, typeMapping, type, typeDescription, readOption, heap, value, len(value), error) stdcall lib "webservices" }
     pub fn WsWriteType(writer ∈ WS_XML_WRITER, typeMapping ∈ WS_TYPE_MAPPING, type ∈ WS_TYPE, typeDescription ∈ Option(ptr), writeOption ∈ WS_WRITE_OPTION, value ∈ Array(0..255), error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) where len(value) <= 2^32-1 ensure value' == value { host expr call WsWriteType(writer, typeMapping, type, typeDescription, writeOption, value, len(value), error) stdcall lib "webservices" }
+    pub fn WsWriteType_null(writer ∈ WS_XML_WRITER, typeMapping ∈ WS_TYPE_MAPPING, type ∈ WS_TYPE, typeDescription ∈ Option(ptr), writeOption ∈ WS_WRITE_OPTION, valueSize ∈ minwindef.ULONG, error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) where valueSize == 0 { host expr call WsWriteType(writer, typeMapping, type, typeDescription, writeOption, NULL, valueSize, error) stdcall lib "webservices" }
     pub fn WsGetServiceHostProperty(serviceHost ∈ WS_SERVICE_HOST, id ∈ WS_SERVICE_PROPERTY_ID, value ∈ Array(0..255) inout, error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) where len(value) <= 2^32-1 { host expr call WsGetServiceHostProperty(serviceHost, id, value, len(value), error) stdcall lib "webservices" }
+    pub fn WsCreateServiceHost(endpoints ∈ Option(ptr), endpointCount ∈ minwindef.USHORT, serviceProperties ∈ Option(ptr), servicePropertyCount ∈ minwindef.ULONG, error ∈ Option(WS_ERROR)) (serviceHost ∈ Option(WS_SERVICE_HOST), r ∈ winnt.HRESULT) where endpointCount == 0 && servicePropertyCount == 0 { host expr call WsCreateServiceHost(endpoints, endpointCount, serviceProperties, servicePropertyCount, &serviceHost, error) stdcall lib "webservices" }
     pub fn WsOpenServiceHost(serviceHost ∈ WS_SERVICE_HOST, asyncContext ∈ Option(ptr), error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) { host expr call WsOpenServiceHost stdcall lib "webservices" }
     pub fn WsCloseServiceHost(serviceHost ∈ WS_SERVICE_HOST, asyncContext ∈ Option(ptr), error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) { host expr call WsCloseServiceHost stdcall lib "webservices" }
     pub fn WsAbortServiceHost(serviceHost ∈ WS_SERVICE_HOST, error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) { host expr call WsAbortServiceHost stdcall lib "webservices" }
     pub fn WsFreeServiceHost(serviceHost ∈ WS_SERVICE_HOST) () { host stmt call WsFreeServiceHost stdcall lib "webservices" }
     pub fn WsResetServiceHost(serviceHost ∈ WS_SERVICE_HOST, error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) { host expr call WsResetServiceHost stdcall lib "webservices" }
     pub fn WsGetServiceProxyProperty(serviceProxy ∈ WS_SERVICE_PROXY, id ∈ WS_PROXY_PROPERTY_ID, value ∈ Array(0..255) inout, error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) where len(value) <= 2^32-1 { host expr call WsGetServiceProxyProperty(serviceProxy, id, value, len(value), error) stdcall lib "webservices" }
+    pub fn WsCreateServiceProxy(channelType ∈ WS_CHANNEL_TYPE, channelBinding ∈ WS_CHANNEL_BINDING, securityDescription ∈ Option(ptr), properties ∈ Option(ptr), propertyCount ∈ minwindef.ULONG, channelProperties ∈ Option(ptr), channelPropertyCount ∈ minwindef.ULONG, error ∈ Option(WS_ERROR)) (serviceProxy ∈ Option(WS_SERVICE_PROXY), r ∈ winnt.HRESULT) where propertyCount == 0 && channelPropertyCount == 0 { host expr call WsCreateServiceProxy(channelType, channelBinding, securityDescription, properties, propertyCount, channelProperties, channelPropertyCount, &serviceProxy, error) stdcall lib "webservices" }
     pub fn WsCloseServiceProxy(serviceProxy ∈ WS_SERVICE_PROXY, asyncContext ∈ Option(ptr), error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) { host expr call WsCloseServiceProxy stdcall lib "webservices" }
     pub fn WsAbortServiceProxy(serviceProxy ∈ WS_SERVICE_PROXY, error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) { host expr call WsAbortServiceProxy stdcall lib "webservices" }
     pub fn WsFreeServiceProxy(serviceProxy ∈ WS_SERVICE_PROXY) () { host stmt call WsFreeServiceProxy stdcall lib "webservices" }
     pub fn WsResetServiceProxy(serviceProxy ∈ WS_SERVICE_PROXY, error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) { host expr call WsResetServiceProxy stdcall lib "webservices" }
     pub fn WsAbandonCall(serviceProxy ∈ WS_SERVICE_PROXY, callId ∈ minwindef.ULONG, error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) { host expr call WsAbandonCall stdcall lib "webservices" }
-    pub fn WsEncodeUrl(url ∈ WS_URL, flags ∈ minwindef.ULONG, heap ∈ WS_HEAP, error ∈ Option(WS_ERROR)) (outUrl ∈ WS_STRING, r ∈ winnt.HRESULT) { host expr call WsEncodeUrl(&url, flags, heap, &outUrl, error) stdcall lib "webservices" }
     pub fn WsDateTimeToFileTime(dateTime ∈ WS_DATETIME, error ∈ Option(WS_ERROR)) (fileTime ∈ minwindef.FILETIME, r ∈ winnt.HRESULT) { host expr call WsDateTimeToFileTime(&dateTime, &fileTime, error) stdcall lib "webservices" }
     pub fn WsFileTimeToDateTime(fileTime ∈ minwindef.FILETIME, error ∈ Option(WS_ERROR)) (dateTime ∈ WS_DATETIME, r ∈ winnt.HRESULT) { host expr call WsFileTimeToDateTime(&fileTime, &dateTime, error) stdcall lib "webservices" }
+    pub fn WsCreateMetadata(properties ∈ Option(ptr), propertyCount ∈ minwindef.ULONG, error ∈ Option(WS_ERROR)) (metadata ∈ Option(WS_METADATA), r ∈ winnt.HRESULT) where propertyCount == 0 { host expr call WsCreateMetadata(properties, propertyCount, &metadata, error) stdcall lib "webservices" }
     pub fn WsFreeMetadata(metadata ∈ WS_METADATA) () { host stmt call WsFreeMetadata stdcall lib "webservices" }
     pub fn WsResetMetadata(metadata ∈ WS_METADATA, error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) { host expr call WsResetMetadata stdcall lib "webservices" }
     pub fn WsGetMetadataProperty(metadata ∈ WS_METADATA, id ∈ WS_METADATA_PROPERTY_ID, value ∈ Array(0..255) inout, error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) where len(value) <= 2^32-1 { host expr call WsGetMetadataProperty(metadata, id, value, len(value), error) stdcall lib "webservices" }
@@ -1073,6 +1090,7 @@ module windows/webservices {
     pub WS_TCP_SSPI_USERNAME_SECURITY_CONTEXT_BINDING_TEMPLATE_TYPE = 12
     pub WS_TCP_SSPI_KERBEROS_APREQ_SECURITY_CONTEXT_BINDING_TEMPLATE_TYPE = 13
 }
+// left out, SAL says _Outptr_result_bytebuffer_ of a pointer, and no more: WsAlloc, WsWriteXmlBufferToBytes
 // left out, UTF-16 text: WsReadChars, WsTrimXmlWhitespace, WsVerifyXmlNCName, WsWriteChars
 // left out, WS_ASYNC_STATE: it holds an address, and a program has none to give: WsAsyncExecute
 // left out, WS_ATTRIBUTE_DESCRIPTION: it holds an address, and a program has none to give: WsReadAttribute, WsWriteAttribute
@@ -1082,21 +1100,14 @@ module windows/webservices {
 // left out, WS_MESSAGE_DESCRIPTION: it holds an address, and a program has none to give: WsRequestReply, WsSendMessage, WsSendReplyMessage
 // left out, WS_OPERATION_DESCRIPTION: it holds an address, and a program has none to give: WsCall
 // left out, WS_POLICY_CONSTRAINTS: it holds an address, and a program has none to give: WsMatchPolicyAlternative
+// left out, WS_SERVICE_CONTRACT: it holds an address, and a program has none to give: WsCreateServiceEndpointFromTemplate
 // left out, WS_STRING: it holds an address, and a program has none to give: WsAddErrorString, WsCombineUrl, WsDecodeUrl, WsOpenListener, WsReadMetadata
+// left out, WS_URL: it is the head of a longer one, which the host reads past it: WsEncodeUrl
+// left out, WS_XML_NODE: it is the head of a longer one, which the host reads past it: WsWriteNode
 // left out, WS_XML_NODE_POSITION: it holds an address, and a program has none to give: WsMarkHeaderAsUnderstood, WsRemoveNode, WsSetReaderPosition, WsSetWriterPosition
 // left out, WS_XML_STRING: it holds an address, and a program has none to give: WsAddMappedHeader, WsFindAttribute, WsGetMappedHeader, WsGetNamespaceFromPrefix, WsGetPrefixFromNamespace, WsGetXmlAttribute, WsReadArray, WsRemoveCustomHeader, WsRemoveMappedHeader, WsWriteArray, WsWriteQualifiedName, WsWriteStartAttribute, WsWriteStartElement, WsWriteXmlnsAttribute, WsXmlStringEquals
-// left out, a pointer whose direction the header does not say: WsAlloc, WsCreateHeap, WsGetDictionary, WsGetMissingMetadataDocumentAddress, WsGetReaderNode, WsReadXmlBuffer
-// left out, a table of WS_CHANNEL_PROPERTY, and a C table here is of bytes: WsCreateChannel, WsCreateChannelForListener
-// left out, a table of WS_ERROR_PROPERTY, and a C table here is of bytes: WsCreateError
-// left out, a table of WS_LISTENER_PROPERTY, and a C table here is of bytes: WsCreateListener
-// left out, a table of WS_MESSAGE_PROPERTY, and a C table here is of bytes: WsCreateMessage, WsCreateMessageForChannel
-// left out, a table of WS_METADATA_PROPERTY, and a C table here is of bytes: WsCreateMetadata
-// left out, a table of WS_PROXY_PROPERTY, and a C table here is of bytes: WsCreateServiceProxy, WsCreateServiceProxyFromTemplate
-// left out, a table of WS_REQUEST_SECURITY_TOKEN_PROPERTY, and a C table here is of bytes: WsRequestSecurityToken
-// left out, a table of WS_SERVICE_ENDPOINT_PROPERTY, and a C table here is of bytes: WsCreateServiceEndpointFromTemplate
-// left out, a table of WS_XML_BUFFER_PROPERTY, and a C table here is of bytes: WsCreateXmlBuffer
-// left out, a table of WS_XML_READER_PROPERTY, and a C table here is of bytes: WsCreateReader, WsReadXmlBufferFromBytes, WsSetInput, WsSetInputToBuffer
-// left out, a table of WS_XML_SECURITY_TOKEN_PROPERTY, and a C table here is of bytes: WsCreateXmlSecurityToken
-// left out, a table of WS_XML_WRITER_PROPERTY, and a C table here is of bytes: WsCreateWriter, WsSetOutput, WsSetOutputToBuffer, WsWriteXmlBufferToBytes
-// left out, a table of addresses: WsCreateServiceHost, WsReceiveMessage
+// left out, WS_XML_TEXT: it is the head of a longer one, which the host reads past it: WsWriteText
+// left out, a pointer to what the header does not say: WsCreateServiceProxyFromTemplate
+// left out, a table of addresses: WsReceiveMessage
+// left out, an address answered through a pointer: WsGetDictionary, WsGetMissingMetadataDocumentAddress, WsGetReaderNode
 // left out, it is given a function, and SAL does not say until when the host calls it: WsPullBytes, WsPushBytes, WsRegisterOperationForCancel, WsStartReaderCanonicalization, WsStartWriterCanonicalization

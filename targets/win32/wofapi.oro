@@ -1,0 +1,13 @@
+// wofapi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/wofapi.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/wofapi {
+    use windows/minwindef
+    use windows/winnt
+    pub fn WofGetDriverVersion(FileOrVolumeHandle ∈ winnt.HANDLE, Provider ∈ minwindef.ULONG) (WofVersion ∈ minwindef.ULONG, r ∈ winnt.HRESULT) { host expr call WofGetDriverVersion(FileOrVolumeHandle, Provider, &WofVersion) stdcall lib "wofutil" }
+    pub WIM_ENTRY_FLAG_NOT_ACTIVE = 1
+    pub WIM_ENTRY_FLAG_SUSPENDED = 2
+    pub WIM_EXTERNAL_FILE_INFO_FLAG_NOT_ACTIVE = 1
+    pub WIM_EXTERNAL_FILE_INFO_FLAG_SUSPENDED = 2
+}
+// left out, UTF-16 text: WofEnumEntries, WofFileEnumFiles, WofIsExternalFile, WofShouldCompressBinaries, WofWimAddEntry, WofWimEnumFiles, WofWimRemoveEntry, WofWimSuspendEntry, WofWimUpdateEntry
+// left out, a pointer to what the header does not say: WofSetFileDataLocation

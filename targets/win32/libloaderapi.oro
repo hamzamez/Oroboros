@@ -16,6 +16,7 @@ module windows/libloaderapi {
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/libloaderapi {
     use windows/minwindef
+    pub set DLL_DIRECTORY_COOKIE = host "DLL_DIRECTORY_COOKIE__*"
     pub fn DisableThreadLibraryCalls(hLibModule ∈ minwindef.HMODULE) (r ∈ minwindef.BOOL) { host expr call DisableThreadLibraryCalls stdcall lib "kernel32" }
     pub fn FreeLibrary(hLibModule ∈ minwindef.HMODULE) (r ∈ minwindef.BOOL) { host expr call FreeLibrary stdcall lib "kernel32" }
     pub fn FreeLibraryAndExitThread(hLibModule ∈ minwindef.HMODULE, dwExitCode ∈ minwindef.DWORD) (∅) { host stmt call FreeLibraryAndExitThread stdcall lib "kernel32" }
@@ -26,6 +27,7 @@ module windows/libloaderapi {
     pub fn LoadResource(hModule ∈ Option(minwindef.HMODULE), hResInfo ∈ minwindef.HRSRC) (r ∈ Option(minwindef.HGLOBAL)) { host expr call LoadResource stdcall lib "kernel32" niche NULL }
     pub fn LoadStringA(hInstance ∈ Option(minwindef.HINSTANCE), uID ∈ minwindef.UINT, lpBuffer ∈ Array(0..255) inout) (r ∈ minwindef.INT) where len(lpBuffer) <= 2^31-1 { host expr call LoadStringA(hInstance, uID, lpBuffer, len(lpBuffer)) stdcall lib "user32" }
     pub fn SizeofResource(hModule ∈ Option(minwindef.HMODULE), hResInfo ∈ minwindef.HRSRC) (r ∈ minwindef.DWORD) { host expr call SizeofResource stdcall lib "kernel32" }
+    pub fn RemoveDllDirectory(Cookie ∈ DLL_DIRECTORY_COOKIE) (r ∈ minwindef.BOOL) { host expr call RemoveDllDirectory stdcall lib "kernel32" }
     pub fn SetDefaultDllDirectories(DirectoryFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call SetDefaultDllDirectories stdcall lib "kernel32" }
     pub FIND_RESOURCE_DIRECTORY_TYPES = 256
     pub FIND_RESOURCE_DIRECTORY_NAMES = 512
@@ -57,7 +59,6 @@ module windows/libloaderapi {
     pub LOAD_LIBRARY_OS_INTEGRITY_CONTINUITY = 32768
 }
 // left out, UTF-16 text: AddDllDirectory, FindStringOrdinal
-// left out, an address, DLL_DIRECTORY_COOKIE: RemoveDllDirectory
 // left out, it answers an address: GetProcAddress, LockResource
 // left out, it is given a function, and SAL does not say until when the host calls it: EnumResourceLanguagesExA, EnumResourceNamesA, EnumResourceNamesExA, EnumResourceTypesExA
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): EnumResourceLanguagesExW, EnumResourceNamesExW, EnumResourceNamesW, EnumResourceTypesExW, FindResourceExW, FindResourceW, GetModuleFileNameW, GetModuleHandleExW, GetModuleHandleW, LoadLibraryExW, LoadLibraryW, LoadStringW

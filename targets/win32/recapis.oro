@@ -16,9 +16,11 @@ module windows/recapis {
     pub fn EndInkInput(hrc ∈ HRECOCONTEXT) (r ∈ winnt.HRESULT) { host expr call EndInkInput stdcall lib "inkobjcore" }
     pub fn SetFlags(hrc ∈ HRECOCONTEXT, dwFlags ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) { host expr call SetFlags stdcall lib "inkobjcore" }
     pub fn SetWordList(hrc ∈ HRECOCONTEXT, hwl ∈ HRECOWORDLIST) (r ∈ winnt.HRESULT) { host expr call SetWordList stdcall lib "inkobjcore" }
+    pub fn GetRightSeparator(hrc ∈ HRECOCONTEXT, pcSize ∈ minwindef.ULONG inout, pwcRightSeparator ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call GetRightSeparator(hrc, &pcSize, pwcRightSeparator) stdcall lib "inkobjcore" }
+    pub fn GetLeftSeparator(hrc ∈ HRECOCONTEXT, pcSize ∈ minwindef.ULONG inout, pwcLeftSeparator ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call GetLeftSeparator(hrc, &pcSize, pwcLeftSeparator) stdcall lib "inkobjcore" }
     pub fn DestroyWordList(hwl ∈ HRECOWORDLIST) (r ∈ winnt.HRESULT) { host expr call DestroyWordList stdcall lib "inkobjcore" }
 }
 // left out, PACKET_DESCRIPTION: it holds an address, and a program has none to give: AddStroke
-// left out, UTF-16 text: GetLeftSeparator, GetRightSeparator, IsStringSupported, SetFactoid, SetTextContext
+// left out, UTF-16 text: IsStringSupported, SetFactoid, SetTextContext
 // left out, a list of strings, each and the whole ended by a zero: AddWordsToWordList, MakeWordList
 // left out, a pointer whose direction the header does not say: CreateContext, CreateRecognizer, GetAllRecognizers, GetLatticePtr, GetRecoAttributes, GetResultPropertyList, GetUnicodeRanges, LoadCachedAttributes, Process, SetEnabledUnicodeRanges

@@ -1,4 +1,47 @@
-fn	NetUseAdd	dll=netapi32 x86=16	DWORD __stdcall NetUseAdd(_In_opt_ LPTSTR servername, _In_ DWORD LevelFlags, LPBYTE buf, _Out_opt_ LPDWORD parm_err)
-fn	NetUseDel	dll=netapi32 x86=12	DWORD __stdcall NetUseDel(_In_opt_ LPWSTR UncServerName, _In_ LPWSTR UseName, _In_ DWORD ForceLevelFlags)
-fn	NetUseEnum	dll=netapi32 x86=28	DWORD __stdcall NetUseEnum(_In_opt_ LPWSTR UncServerName, _In_ DWORD LevelFlags, LPBYTE *BufPtr, _In_ DWORD PreferedMaximumSize, _Out_opt_ LPDWORD EntriesRead, _Out_ LPDWORD TotalEntries, _Inout_opt_ LPDWORD ResumeHandle)
-fn	NetUseGetInfo	dll=netapi32 x86=16	DWORD __stdcall NetUseGetInfo(_In_opt_ LPWSTR UncServerName, _In_ LPWSTR UseName, _In_ DWORD LevelFlags, LPBYTE *bufptr)
+fn	NetUseAdd	dll=netapi32 x86=16	DWORD __stdcall NetUseAdd(_In_opt_ LPTSTR servername, _In_ DWORD LevelFlags, _When_(((LevelFlags) & 0xffff) == 0, _In_reads_bytes_(sizeof(USE_INFO_0))) _When_(((LevelFlags) & 0xffff) == 1, _In_reads_bytes_(sizeof(USE_INFO_1))) _When_(((LevelFlags) & 0xffff) == 2, _In_reads_bytes_(sizeof(USE_INFO_2))) _When_(((LevelFlags) & 0xffff) == 3, _In_reads_bytes_(sizeof(USE_INFO_3))) _When_(((LevelFlags) & 0xffff) == 4, _In_reads_bytes_(sizeof(USE_INFO_4))) _When_(((LevelFlags) & 0xffff) == 5, _In_reads_bytes_(sizeof(USE_INFO_5))) LPBYTE buf, _Out_opt_ LPDWORD parm_err)
+fn	NetUseDel	dll=netapi32 x86=12	DWORD __stdcall NetUseDel(_In_opt_ LPWSTR UncServerName OPTIONAL, _In_ LPWSTR UseName, _In_ DWORD ForceLevelFlags)
+fn	NetUseEnum	dll=netapi32 x86=28	DWORD __stdcall NetUseEnum(_In_opt_ LPWSTR UncServerName, _In_ DWORD LevelFlags, _Outptr_opt_result_buffer_(_Inexpressible_(EntriesRead)) LPBYTE *BufPtr, _In_ DWORD PreferedMaximumSize, _Out_opt_ LPDWORD EntriesRead, _Out_ LPDWORD TotalEntries, _Inout_opt_ LPDWORD ResumeHandle)
+fn	NetUseGetInfo	dll=netapi32 x86=16	DWORD __stdcall NetUseGetInfo(_In_opt_ LPWSTR UncServerName, _In_ LPWSTR UseName, _In_ DWORD LevelFlags, _When_(((LevelFlags) & 0xffff) == 0, _Outptr_opt_result_bytebuffer_(sizeof(USE_INFO_0))) _When_(((LevelFlags) & 0xffff) == 1, _Outptr_opt_result_bytebuffer_(sizeof(USE_INFO_1))) _When_(((LevelFlags) & 0xffff) == 2, _Outptr_opt_result_bytebuffer_(sizeof(USE_INFO_2))) _When_(((LevelFlags) & 0xffff) == 3, _Outptr_opt_result_bytebuffer_(sizeof(USE_INFO_3))) _When_(((LevelFlags) & 0xffff) == 4, _Outptr_opt_result_bytebuffer_(sizeof(USE_INFO_4))) _When_(((LevelFlags) & 0xffff) == 5, _Outptr_opt_result_bytebuffer_(sizeof(USE_INFO_5))) LPBYTE *bufptr)
+const	USE_FLAG_GLOBAL_MAPPING	65536
+const	USE_LOCAL_PARMNUM	1
+const	USE_REMOTE_PARMNUM	2
+const	USE_PASSWORD_PARMNUM	3
+const	USE_ASGTYPE_PARMNUM	4
+const	USE_USERNAME_PARMNUM	5
+const	USE_DOMAINNAME_PARMNUM	6
+const	USE_FLAGS_PARMNUM	7
+const	USE_AUTHIDENTITY_PARMNUM	8
+const	USE_SD_PARMNUM	9
+const	USE_OPTIONS_PARMNUM	10
+const	USE_OK	0
+const	USE_PAUSED	1
+const	USE_SESSLOST	2
+const	USE_DISCONN	2
+const	USE_NETERR	3
+const	USE_CONN	4
+const	USE_RECONN	5
+const	USE_WILDCARD	4294967295
+const	USE_DISKDEV	0
+const	USE_SPOOLDEV	1
+const	USE_CHARDEV	2
+const	USE_IPC	3
+const	CREATE_NO_CONNECT	1
+const	CREATE_BYPASS_CSC	2
+const	CREATE_CRED_RESET	4
+const	USE_DEFAULT_CREDENTIALS	4
+const	CREATE_REQUIRE_CONNECTION_INTEGRITY	8
+const	CREATE_REQUIRE_CONNECTION_PRIVACY	16
+const	CREATE_PERSIST_MAPPING	32
+const	CREATE_WRITE_THROUGH_SEMANTICS	64
+const	CREATE_GLOBAL_MAPPING	256
+const	USE_OPTION_DEFERRED_CONNECTION_PARAMS	1130784068
+const	USE_OPTION_TRANSPORT_PARAMS	1348563540
+const	USE_OPTION_SMB_COMPRESSION_PARAMS	1349349187
+const	USE_OPTION_BLOCK_NTLM_PARAMS	1315925058
+const	UseTransportType_None	0
+const	UseTransportType_Wsk	1
+const	UseTransportType_Quic	2
+const	NoneFlag	0
+const	TcpPortSetFlag	1
+const	QuicPortSetFlag	2
+const	RdmaPortSetFlag	4

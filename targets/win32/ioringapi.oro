@@ -33,6 +33,6 @@ module windows/ioringapi {
     pub IORING_REF_RAW = 0
     pub IORING_REF_REGISTERED = 1
 }
+// left out, IORING_BUFFER_INFO: it holds an address, and a program has none to give: BuildIoRingRegisterBuffers
 // left out, IORING_HANDLE_REF: it holds a union no one member of which says it whole: BuildIoRingCancelRequest, BuildIoRingFlushFile, BuildIoRingReadFile, BuildIoRingReadFileScatter, BuildIoRingWriteFile, BuildIoRingWriteFileGather
-// left out, a table of IORING_BUFFER_INFO, and a C table here is of bytes: BuildIoRingRegisterBuffers
 // left out, a table of handles: BuildIoRingRegisterFileHandles

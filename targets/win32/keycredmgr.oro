@@ -24,4 +24,4 @@ module windows/keycredmgr {
     pub KeyCredentialManagerPinChange = 1
     pub KeyCredentialManagerPinReset = 2
 }
-// left out, a pointer whose direction the header does not say: KeyCredentialManagerGetInformation
+// left out, an address answered through a pointer: KeyCredentialManagerGetInformation

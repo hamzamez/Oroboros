@@ -1,0 +1,15 @@
+// d3dkmdt.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/d3dkmdt.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/d3dkmdt {
+    use windows/basetsd
+    use windows/d3dukmdt
+    use windows/minwindef
+    use windows/winnt
+    pub set D3DKMT_QUERYCLOCKCALIBRATION = record { hAdapter ∈ d3dukmdt.D3DKMT_HANDLE, NodeOrdinal ∈ basetsd.UINT32, PhysicalAdapterIndex ∈ basetsd.UINT32, ClockData ∈ DXGK_GPUCLOCKDATA }
+    repr D3DKMT_QUERYCLOCKCALIBRATION c(hAdapter, NodeOrdinal, PhysicalAdapterIndex, ClockData) pack(1)
+    pub set DXGK_GPUCLOCKDATA = record { GpuFrequency ∈ winnt.ULONGLONG, GpuClockCounter ∈ winnt.ULONGLONG, CpuClockCounter ∈ winnt.ULONGLONG, Flags ∈ DXGK_GPUCLOCKDATA_FLAGS }
+    repr DXGK_GPUCLOCKDATA c(GpuFrequency, GpuClockCounter, CpuClockCounter, Flags) pack(1)
+    // DXGK_GPUCLOCKDATA_FLAGS.bits, by its bits: ContextManagementProcessor 0, Reserved 1..31
+    pub set DXGK_GPUCLOCKDATA_FLAGS = record { bits ∈ minwindef.UINT }
+    repr DXGK_GPUCLOCKDATA_FLAGS c(bits) pack(1)
+}

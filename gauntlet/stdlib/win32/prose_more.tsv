@@ -1,0 +1,281 @@
+# The third stage (gauntlet/results/winthree-2026-12-24.md): what a person read of what the header left unsaid. The words are prose.tsv's.
+# Records a page tells programs to leave to the host's own functions: here a pointer to one is a handle, and with a count beside it still a table of bytes.
+winnt.PSID	handle		SID's page: "Applications should not modify a SID directly"; the functions that make, read and free one are its interface
+winnt.PSECURITY_DESCRIPTOR	handle		SECURITY_DESCRIPTOR's page: its internal format can vary, and applications are to use the functions listed there
+sspi.PSEC_WINNT_AUTH_IDENTITY_OPAQUE	handle		SspiEncodeStringsAsAuthIdentity's page: it answers the structure, freed by SspiFreeAuthIdentity; its name says it is opaque
+winsvc.SC_LOCK	handle		LockServiceDatabase's page: the lock is held until the SC_LOCK handle is given to UnlockServiceDatabase
+tbs.TBS_HCONTEXT	handle		Tbsi_Context_Create's page: "Creates a context handle that can be used to pass commands to TBS"
+rpcdce.RPC_INTERFACE_GROUP	handle		RpcServerInterfaceGroupCreate's page: it "receives the handle to the newly created interface group"
+libloaderapi.DLL_DIRECTORY_COOKIE	handle		AddDllDirectory's page: "an opaque pointer that can be passed to RemoveDllDirectory"
+wincrypt.PCCRL_CONTEXT	handle		CRL_CONTEXT's page: what a function answers is freed by CertFreeCRLContext; as PCCERT_CONTEXT is here by hand
+wincrypt.PCCTL_CONTEXT	handle		CTL_CONTEXT's page: what a function answers is freed by CertFreeCTLContext
+wincrypt.PCCERT_CHAIN_CONTEXT	handle		CertGetCertificateChain answers it and CertFreeCertificateChain frees it
+shtypes.ITEMIDLIST	handle		its page: a PIDL identifies an object of the shell, and ILFree frees one that was allocated
+winldap.LDAP	handle		its page: "an opaque data type allocated and initialized by a call to ldap_init, cldap_open, or ldap_open"
+winldap.LDAPMessage	handle		its page: "an opaque data type returned from a server"; ldap_msgfree frees it
+# The kernel's transactions: every one of these answers INVALID_HANDLE_VALUE where it fails, where a niche of NULL would take a failure for a handle.
+ktmw32.CreateTransaction	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
+ktmw32.CreateEnlistment	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
+ktmw32.OpenTransaction	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
+ktmw32.CreateResourceManager	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
+ktmw32.OpenResourceManager	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
+ktmw32.OpenEnlistment	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
+ktmw32.CommitEnlistment	is	TmVirtualClock _In_opt_	its page: [in], the latest virtual clock value, one LARGE_INTEGER, and with NULL the clock is not changed
+ktmw32.CommitComplete	is	TmVirtualClock _In_opt_	its page: [in], the latest virtual clock value, one LARGE_INTEGER, and with NULL the clock is not changed
+ktmw32.PrePrepareComplete	is	TmVirtualClock _In_opt_	its page: [in], the latest virtual clock value, one LARGE_INTEGER, and with NULL the clock is not changed
+ktmw32.PrepareComplete	is	TmVirtualClock _In_opt_	its page: [in], the latest virtual clock value, one LARGE_INTEGER, and with NULL the clock is not changed
+ktmw32.ReadOnlyEnlistment	is	TmVirtualClock _In_opt_	its page: [in], the latest virtual clock value, one LARGE_INTEGER, and with NULL the clock is not changed
+ktmw32.SinglePhaseReject	is	TmVirtualClock _In_opt_	its page: [in], the latest virtual clock value, one LARGE_INTEGER, and with NULL the clock is not changed
+ktmw32.RollbackEnlistment	one	TmVirtualClock	its page: [in], the latest virtual clock value, one LARGE_INTEGER
+ktmw32.PrepareEnlistment	one	TmVirtualClock	its page: [in], the latest virtual clock value, one LARGE_INTEGER
+ktmw32.PrePrepareEnlistment	one	TmVirtualClock	its page: [in], the latest virtual clock value, one LARGE_INTEGER
+ktmw32.RollbackComplete	one	TmVirtualClock	its page: [in], the latest virtual clock value, one LARGE_INTEGER
+ktmw32.RollforwardTransactionManager	one	TmVirtualClock	its page: [in], the latest virtual clock value, one LARGE_INTEGER
+ktmw32.GetCurrentClockTransactionManager	one	TmVirtualClock	its page: [out], one LARGE_INTEGER
+ktmw32.GetTransactionId	one	TransactionId	its page: [out], a pointer to a variable that receives the GUID
+ktmw32.GetTransactionManagerId	one	TransactionManagerId	its page: [out], a pointer to a variable that receives the GUID
+ktmw32.GetEnlistmentId	one	EnlistmentId	its page: [out], a pointer to a variable that receives the GUID
+ktmw32.OpenTransaction	one	TransactionId	its page: [in], the GUID that identifies it
+ktmw32.OpenResourceManager	one	ResourceManagerId	its page: [in], the GUID that identifies it
+ktmw32.OpenEnlistment	one	EnlistmentId	its page: [in], the GUID that identifies it
+ktmw32.CreateResourceManager	one	ResourceManagerId	its page: [in], the GUID that identifies it
+ktmw32.GetEnlistmentRecoveryInformation	is	Buffer _Out_writes_bytes_(BufferSize)	its page: [out], a buffer of BufferSize bytes
+ktmw32.GetEnlistmentRecoveryInformation	is	BufferUsed _Out_opt_	its page: [out, optional], the number of bytes used
+ktmw32.SetEnlistmentRecoveryInformation	is	Buffer _In_reads_bytes_(BufferSize)	its page: [in], the recovery information, BufferSize bytes long
+# Memory of the host's, and memory that may not be copied: a function given or answering such is left out, with that reason.
+processenv.FreeEnvironmentStringsA	host	penv	its page: "The pointer to the block must be obtained by calling the GetEnvironmentStrings function"
+winnt.RTL_CRITICAL_SECTION	fixed		InitializeCriticalSection's page: "A critical section object cannot be moved or copied"
+winnt.RTL_SRWLOCK	fixed		InitializeSRWLock's page: "An SRW lock cannot be moved or copied while in use"
+winnt.RTL_CONDITION_VARIABLE	fixed		InitializeConditionVariable's page: "A condition variable cannot be moved or copied while in use"
+winnt.RTL_RUN_ONCE	fixed		InitOnceInitialize's page: "A one-time initialization object cannot be moved or copied"; InitOnceExecuteOnce is here by hand
+# A DLL the SDK's libraries do not name.
+synchapi.WaitOnAddress	dll	api-ms-win-core-synch-l1-2-0	its page's Requirements: API-MS-Win-Core-Synch-l1-2-0.dll; the SDK's libraries say vertdll, an enclave's
+# A SID or a descriptor the host made is read during the call, and is the program's again.
+securitybaseapi.GetSecurityDescriptorControl	lent	pSecurityDescriptor	its page: [in], what the function reads or copies; no word of keeping or freeing it
+securitybaseapi.GetSecurityDescriptorOwner	lent	pSecurityDescriptor	its page: [in], what the function reads or copies; no word of keeping or freeing it
+securitybaseapi.GetSecurityDescriptorGroup	lent	pSecurityDescriptor	its page: [in], what the function reads or copies; no word of keeping or freeing it
+securitybaseapi.GetSecurityDescriptorLength	lent	pSecurityDescriptor	its page: [in], what the function reads or copies; no word of keeping or freeing it
+securitybaseapi.GetSecurityDescriptorRMControl	lent	SecurityDescriptor	its page: [in], what the function reads or copies; no word of keeping or freeing it
+securitybaseapi.IsValidSecurityDescriptor	lent	pSecurityDescriptor	its page: [in], what the function reads or copies; no word of keeping or freeing it
+securitybaseapi.SetKernelObjectSecurity	lent	SecurityDescriptor	its page: [in], what the function reads or copies; no word of keeping or freeing it
+securitybaseapi.AccessCheck	lent	pSecurityDescriptor	its page: [in], what the function reads or copies; no word of keeping or freeing it
+securitybaseapi.EqualPrefixSid	lent	pSid1	its page: [in], what the function reads or copies; no word of keeping or freeing it
+securitybaseapi.EqualPrefixSid	lent	pSid2	its page: [in], what the function reads or copies; no word of keeping or freeing it
+securitybaseapi.EqualDomainSid	lent	pSid1	its page: [in], what the function reads or copies; no word of keeping or freeing it
+securitybaseapi.EqualDomainSid	lent	pSid2	its page: [in], what the function reads or copies; no word of keeping or freeing it
+securitybaseapi.CheckTokenMembershipEx	lent	SidToCheck	its page: [in], what the function reads or copies; no word of keeping or freeing it
+securitybaseapi.CheckTokenCapability	lent	CapabilitySidToCheck	its page: [in], what the function reads or copies; no word of keeping or freeing it
+securitybaseapi.MakeSelfRelativeSD	lent	pAbsoluteSecurityDescriptor	its page: [in], what the function reads or copies; no word of keeping or freeing it
+securitybaseapi.GetWindowsAccountDomainSid	lent	pSid	its page: [in], what the function reads or copies; no word of keeping or freeing it
+winbase.LookupAccountSidA	lent	Sid	its page: [in], what the function reads or copies; no word of keeping or freeing it
+winbase.SetFileSecurityA	lent	pSecurityDescriptor	its page: [in], what the function reads or copies; no word of keeping or freeing it
+winreg.RegSetKeySecurity	lent	pSecurityDescriptor	its page: [in], what the function reads or copies; no word of keeping or freeing it
+winsvc.SetServiceObjectSecurity	lent	lpSecurityDescriptor	its page: [in], what the function reads or copies; no word of keeping or freeing it
+winuser.SetUserObjectSecurity	lent	pSID	its page: [in], what the function reads or copies; no word of keeping or freeing it
+# A C string the host made or keeps, its page saying so: `text P`, what parameter P receives, or `text` alone, the answer.
+sddl.ConvertSidToStringSidA	text	StringSid	its page: a null-terminated SID string, freed by LocalFree
+sddl.ConvertSecurityDescriptorToStringSecurityDescriptorA	text	StringSecurityDescriptor	its page: "a pointer to a null-terminated security descriptor string"
+rpcdce.UuidToStringA	text	StringUuid	its page: a null-terminated string whose memory the run-time library allocates
+rpcdce.RpcBindingToStringBindingA	text	StringBinding	its page: a string whose memory the run-time library allocates
+rpcdce.RpcStringBindingComposeA	text	StringBinding	its page: "a null-terminated string representation of a binding handle"
+rpcdce.RpcMgmtInqServerPrincNameA	text	ServerPrincName	its page: a string whose memory the run-time library allocates
+rpcdce.RpcServerInqDefaultPrincNameA	text	PrincName	its page: a string, freed by RpcStringFree
+ntsecapi.AuditLookupCategoryNameA	text	ppszCategoryName	its page: "a pointer to a null-terminated string that contains the display name"
+ntsecapi.AuditLookupSubCategoryNameA	text	ppszSubCategoryName	its page: "a pointer to a null-terminated string that contains the display name"
+winsock2.inet_ntoa	text		its page: "a character pointer to a static buffer containing the text address", NULL where it fails
+winldap.ldap_err2stringA	text		its page: "a pointer to a null-terminated character string that describes the error"
+winldap.ldap_err2string	text		its page: "a pointer to a null-terminated character string that describes the error"
+winldap.ldap_get_dnA	text		its page: a null-terminated string, freed by ldap_memfree; NULL where it fails
+winldap.ldap_get_dn	text		its page: a null-terminated string, freed by ldap_memfree; NULL where it fails
+winldap.ldap_dn2ufnA	text		its page: a null-terminated string; NULL where it fails
+winldap.ldap_dn2ufn	text		its page: a null-terminated string; NULL where it fails
+winldap.ldap_ufn2dnA	text	pDn	its page: "a pointer to a null-terminated string that contains the resulting distinguished name"
+winldap.ldap_ufn2dn	text	pDn	its page: "a pointer to a null-terminated string that contains the resulting distinguished name"
+wincrypt.CertAlgIdToOID	text		its page: "the null-terminated OID string", NULL where there is none
+rpcdce.RpcStringBindingComposeA	is	StringBinding _Outptr_	its page: NULL only prevents the answer, which is all the function is for
+sddl.ConvertSidToStringSidA	lent	Sid	its page: [in], the SID to convert
+sddl.ConvertSecurityDescriptorToStringSecurityDescriptorA	lent	SecurityDescriptor	its page: [in], the descriptor to convert
+# What SAL says less of than is so: a function left out, and a domain its page states.
+wingdi.PolyPolygon	left	its points are as many as its counts add to, and SAL says one	its page: "a pointer to an array of POINT structures", as many as the counts beside it add to
+wingdi.PolyPolyline	left	its points are as many as its counts add to, and SAL says one	its page: "a pointer to an array of POINT structures", as many as the counts beside it add to
+wingdi.CreatePolyPolygonRgn	left	its points are as many as its counts add to, and SAL says one	its page: "a pointer to an array of POINT structures", as many as the counts beside it add to
+tdh.TdhEnumerateProviderFilters	left	a TDH_CONTEXT holds an address as a number	TDH_CONTEXT's page: for some of its types the value is a string's address, cast to a ULONGLONG
+mmeapi.waveOutOpen	where	fdwOpen / 65536 % 8 != 3	its page: with CALLBACK_FUNCTION, 0x30000 under the mask 0x70000, dwCallback is the address of a function to call, and a program has none to give
+mmeapi.waveInOpen	where	fdwOpen / 65536 % 8 != 3	its page: with CALLBACK_FUNCTION, 0x30000 under the mask 0x70000, dwCallback is the address of a function to call, and a program has none to give
+mmeapi.midiOutOpen	where	fdwOpen / 65536 % 8 != 3	its page: with CALLBACK_FUNCTION, 0x30000 under the mask 0x70000, dwCallback is the address of a function to call, and a program has none to give
+mmeapi.midiInOpen	where	fdwOpen / 65536 % 8 != 3	its page: with CALLBACK_FUNCTION, 0x30000 under the mask 0x70000, dwCallback is the address of a function to call, and a program has none to give
+mmeapi.midiStreamOpen	where	fdwOpen / 65536 % 8 != 3	its page: with CALLBACK_FUNCTION, 0x30000 under the mask 0x70000, dwCallback is the address of a function to call, and a program has none to give
+mmiscapi.DriverCallback	where	dwFlags % 8 != 3	its page: with DCB_FUNCTION, 3 under the mask 7, dwCallback is the address of a function to call
+mmeapi.waveOutMessage	left	a driver's message, whose words are addresses for the messages that say so	the words are "message-dependent": MCI_OPEN's second is the address of its parameters, and a number a program gives would be read as one
+mmeapi.waveInMessage	left	a driver's message, whose words are addresses for the messages that say so	the words are "message-dependent": MCI_OPEN's second is the address of its parameters, and a number a program gives would be read as one
+mmeapi.midiOutMessage	left	a driver's message, whose words are addresses for the messages that say so	the words are "message-dependent": MCI_OPEN's second is the address of its parameters, and a number a program gives would be read as one
+mmeapi.midiInMessage	left	a driver's message, whose words are addresses for the messages that say so	the words are "message-dependent": MCI_OPEN's second is the address of its parameters, and a number a program gives would be read as one
+mmeapi.auxOutMessage	left	a driver's message, whose words are addresses for the messages that say so	the words are "message-dependent": MCI_OPEN's second is the address of its parameters, and a number a program gives would be read as one
+mmeapi.mixerMessage	left	a driver's message, whose words are addresses for the messages that say so	the words are "message-dependent": MCI_OPEN's second is the address of its parameters, and a number a program gives would be read as one
+mmiscapi.SendDriverMessage	left	a driver's message, whose words are addresses for the messages that say so	the words are "message-dependent": MCI_OPEN's second is the address of its parameters, and a number a program gives would be read as one
+mmiscapi.DefDriverProc	left	a driver's message, whose words are addresses for the messages that say so	the words are "message-dependent": MCI_OPEN's second is the address of its parameters, and a number a program gives would be read as one
+mciapi.mciSendCommandA	left	a driver's message, whose words are addresses for the messages that say so	the words are "message-dependent": MCI_OPEN's second is the address of its parameters, and a number a program gives would be read as one
+# One of it, where the header says IN or OUT and no more: each page read.
+winuser.RegisterPowerSettingNotification	one	PowerSettingGuid	its page: [in], "The GUID of the power setting"
+ole2.OleGetIconOfClass	one	rclsid	its page: [in], "The CLSID for which the icon and string are to be requested"
+ole2.OleSetAutoConvert	one	clsidOld	its page: [in], "The CLSID of the object class to be converted"
+ole2.OleSetAutoConvert	one	clsidNew	its page: [in], "The CLSID of the object class that should replace clsidOld"
+winfax.FaxSetJobA	is	JobEntry _Reserved_	its page: "Not used, must be NULL"
+winfax.FaxSetConfigurationA	one	FaxConfig	its page: [in], "Pointer to a FAX_CONFIGURATION structure"
+winfax.FaxSetPortA	one	PortInfo	its page: [in], "Pointer to a FAX_PORT_INFO structure"
+winfax.FaxSetGlobalRoutingInfoA	one	RoutingInfo	its page: [in], "a buffer that contains a FAX_GLOBAL_ROUTING_INFO structure"
+winfax.FaxPrintCoverPageA	one	FaxContextInfo	its page: [in], "Pointer to a FAX_CONTEXT_INFO structure"
+winfax.FaxPrintCoverPageA	one	CoverPageInfo	its page: [in], "Pointer to a FAX_COVERPAGE_INFO structure"
+winbase.DCB	size	DCBlength	its page: "The length, in bytes, of the structure. The caller must set this member to sizeof(DCB)"
+evntrace.ProcessTraceBufferIncrementReference	host	Buffer	its page: "Pointer to the buffer's header", one the host gave a callback
+evntrace.ProcessTraceBufferDecrementReference	host	Buffer	its page: "Pointer to the buffer's header", one the host gave a callback
+powrprof.ReadGlobalPwrPolicy	is	pGlobalPowerPolicy _Out_	[out], "a GLOBAL_POWER_POLICY structure that receives the information", where SAL says _In_
+mmeapi.waveInGetID	is	puDeviceID _Out_	"a variable to be filled with the device identifier", where SAL says _In_
+netioapi.SetIpNetEntry2	is	Row _Inout_	[in, out], where SAL says _In_
+evntrace.EVENT_TRACE_HEADER	head		TraceEvent's page: the event-specific data is appended to it, and Size is of both
+ras.RasGetEntryPropertiesA	left	the bytes it writes are as many as a count beside them says, which SAL does not tie to them	ras.h: struct tagRASENTRYA * and LPDWORD beside it, LPBYTE and LPDWORD beside it
+ras.RasSetEntryPropertiesA	left	the bytes it reads are as many as a count beside them says, which SAL does not tie to them	ras.h: struct tagRASENTRYA * and DWORD beside it
+ras.RasGetSubEntryPropertiesA	left	the bytes it writes are as many as a count beside them says, which SAL does not tie to them	ras.h: struct tagRASSUBENTRYA * and LPDWORD beside it, LPBYTE and LPDWORD beside it
+ras.RasGetEapUserDataA	left	the bytes it writes are as many as a count beside them says, which SAL does not tie to them	ras.h: BYTE *pbEapData and DWORD *pdwSizeofEapData beside it
+mmreg.WAVEFILTER	head		mmreg.h: cbStruct is the "Size of the filter in bytes", and VOLUMEWAVEFILTER, ECHOWAVEFILTER and FADERWAVEFILTER begin with one
+ras.RasSetSubEntryPropertiesA	left	the bytes it reads are as many as a count beside them says, which SAL does not tie to them	ras.h: struct tagRASSUBENTRYA * and DWORD beside it
+# Records the first draft took for one, that are as many as a count beside them says (found by asking of every record given what integer stands beside it).
+perflib.PERF_COUNTERSET_INSTANCE	head		perflib.h: "The returned block is formed by PERF_COUNTERSET_INSTANCE structure followed by counter data block … and instance name string"
+pdh.PdhComputeCounterStatistics	left	a count beside it says how many it is, which SAL does not tie to it	pdh.h: _In_ PPDH_RAW_COUNTER lpRawValueArray, after _In_ DWORD dwNumEntries
+authz.AuthzAddSidsToContext	left	a count beside it says how many it is, which SAL does not tie to it	authz.h: _In_opt_ PSID_AND_ATTRIBUTES Sids before _In_ DWORD SidCount, and RestrictedSids so
+commctrl.CreateMappedBitmap	left	a count beside it says how many it is, which SAL does not tie to it	commctrl.h: _In_opt_ LPCOLORMAP lpColorMap before int iNumMaps
+wingdi.wglSwapMultipleBuffers	left	a count beside it says how many it is, which SAL does not tie to it	wingdi.h: UINT, CONST WGLSWAP *, and WGL_SWAPMULTIPLE_MAX 16 beside it
+ras.RasEnumConnectionsA	left	a count beside it says how many it is, which SAL does not tie to it	ras.h: LPRASCONNA, LPDWORD, LPDWORD
+ras.RasEnumEntriesA	left	a count beside it says how many it is, which SAL does not tie to it	ras.h: LPRASENTRYNAMEA, LPDWORD, LPDWORD
+ras.RasEnumDevicesA	left	a count beside it says how many it is, which SAL does not tie to it	ras.h: LPRASDEVINFOA, LPDWORD, LPDWORD
+ras.RasGetCountryInfoA	left	a count beside it says how many it is, which SAL does not tie to it	ras.h: LPRASCTRYINFOA, LPDWORD
+ras.RasGetAutodialAddressA	left	a count beside it says how many it is, which SAL does not tie to it	ras.h: LPRASAUTODIALENTRYA, LPDWORD, LPDWORD
+ras.RasSetAutodialAddressA	left	a count beside it says how many it is, which SAL does not tie to it	ras.h: LPRASAUTODIALENTRYA, DWORD, DWORD
+# Functions called back until the call answers, one after another.
+msacm.ACMDRIVERENUMCB	ctx	dwInstance	acmDriverEnum's page: a "value that is passed to the callback function along with ACM driver information"
+msacm.ACMDRIVERENUMCB	ordered		acmDriverEnum's page: it enumerates, "continuing until there are no more drivers or the callback function returns FALSE"
+msacm.acmDriverEnum	ctx	dwInstance fnCallback	its page: a "value that is passed to the callback function along with ACM driver information"
+msacm.acmDriverEnum	ended	fnCallback	its page: it enumerates "until there are no more drivers or the callback function returns FALSE", and answers then
+wingdi.LineDDA	left	its function answers nothing, and one a program lends to C answers an integer	wingdi.h: typedef void (CALLBACK* LINEDDAPROC)(int, int, LPARAM); the compiler refuses it, "its result is (), no C type"
+consoleapi.WriteConsoleA	is	lpBuffer _In_reads_bytes_(nNumberOfCharsToWrite)	its page: "an array of either char for WriteConsoleA or wchar_t for WriteConsoleW", as many as nNumberOfCharsToWrite
+winuser.QueryDisplayConfig	is	currentTopologyId _Reserved_	its page: "If the flags parameter value is not set to QDC_DATABASE_CURRENT, the currentTopologyId parameter value must be NULL"
+winuser.QueryDisplayConfig	where	flags / 4 % 2 == 0	its page: with QDC_DATABASE_CURRENT, 4, currentTopologyId must not be NULL
+winuser.SendInput	is	pInputs _In_reads_bytes_(cInputs*cbSize)	its page: an array of cInputs structures, and "If cbSize is not the size of an INPUT structure, the function fails"
+winuser.GetTouchInputInfo	is	pInputs _Out_writes_bytes_(cInputs*cbSize)	its page: cInputs structures, and "If cbSize is not the size of a single TOUCHINPUT structure, the function fails"
+usp10.ScriptGetLogicalWidths	is	piDx _Out_writes_(cChars)	its page: [out], "Pointer to an array of logical widths", where SAL says _In_reads_(cChars)
+wingdi.DISPLAYCONFIG_DEVICE_INFO_HEADER	head		DisplayConfigSetDeviceInfo's page: "The type and size of additional data … comes after the header structure"
+# Records whose size a program could say more of than there is: the field is the layout's, or the record is the head of more.
+evntrace.EVENT_INSTANCE_HEADER	head		its page: Size "must include the size of the EVENT_INSTANCE_HEADER structure, plus the size of any event-specific data appended to this structure"
+evntprov.EVENT_FILTER_DESCRIPTOR	address	Ptr	its page: "A pointer to the filter data for the filter type specified in the Type member"
+evntprov.EVENT_DATA_DESCRIPTOR	address	Ptr	evntprov.h: ULONGLONG Ptr, a pointer to the data, which EventDataDescCreate writes as a number
+ras.RASCREDENTIALSA	size	dwSize	RasSetCredentialsA's page: "set the dwSize member of the structure to sizeof(RASCREDENTIALS)"
+ras.RASDIALPARAMSA	size	dwSize	RasDialA's page: "The caller must set the RASDIALPARAMS structure's dwSize member to sizeof(RASDIALPARAMS)"
+ras.RAS_STATS	size	dwSize	its page: "Set this member to sizeof(RAS_STATS) before using the structure in a function call"
+rasdlg.RASDIALDLG	size	dwSize	RasDialDlgA's page: "The dwSize member of this structure must specify sizeof(RASDIALDLG)"
+profinfo.PROFILEINFOA	size	dwSize	its page: "The size of this structure, in bytes"
+icm.ENUMTYPEA	size	dwSize	its page: "The size of this structure in bytes"
+winnt.SECURITY_QUALITY_OF_SERVICE	size	Length	its page: "Specifies the size, in bytes, of this structure"
+tdh.TDH_CONTEXT	address	ParameterValue	its page: "Context value cast to a ULONGLONG … if the context type is TDH_CONTEXT_WPP_TMFFILE, the context value is a Unicode string"
+wingdi.CreateBrushIndirect	where	plbrush.lbStyle <= 3	LOGBRUSH's page: "If lbStyle is BS_DIBPATTERNPT, the lbHatch member contains a pointer to a packed DIB", 6; the styles to 3 hold no address
+wingdi.ExtCreatePen	where	plbrush.lbStyle <= 3	LOGBRUSH's page: "If lbStyle is BS_DIBPATTERNPT, the lbHatch member contains a pointer to a packed DIB", 6; the styles to 3 hold no address
+# A function that two libraries of the SDK give: the DLL its page's Requirements name.
+shlobj_core.SHGetFolderPathA	dll	shell32	its page: "DLL: Shell32.dll (version 5.0 or later)"
+wtsapi32.WTSRegisterSessionNotificationEx	dll	wtsapi32	its page: "DLL: Wtsapi32.dll"
+wtsapi32.WTSUnRegisterSessionNotificationEx	dll	wtsapi32	its page: "DLL: Wtsapi32.dll"
+mfapi.MFGetPlaneSize	dll	mfplat	its page: "DLL: Mfplat.dll"
+rpcdce.RpcIfIdVectorFree	dll	rpcrt4	its page: "DLL: Rpcrt4.dll"
+winsock2.ProcessSocketNotifications	dll	ws2_32	its page: "DLL: Ws2_32.dll"
+dhcpsapi.DhcpEnumClasses	dll	dhcpsapi	its page: "DLL: Dhcpsapi.dll"
+# Records the host reads past, since another begins with them: found by asking the SDK's headers which record is the first field of another.
+vfw.DrawDibBegin	where	lpbi.biBitCount >= 16 && lpbi.biCompression == 0 && lpbi.biClrUsed == 0	BITMAPINFOHEADER's page: the header "may be followed by an array of palette entries or color masks"; with BI_RGB, 16 bits or more and no colors used there are none
+vfw.DrawDibProfileDisplay	where	lpbi.biBitCount >= 16 && lpbi.biCompression == 0 && lpbi.biClrUsed == 0	BITMAPINFOHEADER's page: the header "may be followed by an array of palette entries or color masks"; with BI_RGB, 16 bits or more and no colors used there are none
+vfw.ICDrawBegin	where	lpbi.biBitCount >= 16 && lpbi.biCompression == 0 && lpbi.biClrUsed == 0	BITMAPINFOHEADER's page: the header "may be followed by an array of palette entries or color masks"; with BI_RGB, 16 bits or more and no colors used there are none
+vfw.ICLocate	where	lpbiIn.biBitCount >= 16 && lpbiIn.biCompression == 0 && lpbiIn.biClrUsed == 0	BITMAPINFOHEADER's page: the header "may be followed by an array of palette entries or color masks"; with BI_RGB, 16 bits or more and no colors used there are none
+vfw.ICLocate	is	lpbiOut _Reserved_	its page: "an optional decompressed format"; given, its colors would follow it
+vfw.DrawDibDraw	is	lpbi _Reserved_	its page: "The color table for the DIB … follows the format"
+vfw.ICGetDisplayFormat	left	it answers a format whose colors may follow it, and its header says one	its page: "a buffer to return the decompressed format"
+processthreadsapi.CreateProcessA	where	dwCreationFlags / 524288 % 2 == 0	its page: under EXTENDED_STARTUPINFO_PRESENT, 0x80000, lpStartupInfo is a STARTUPINFOEX, a longer record
+processthreadsapi.CreateProcessAsUserA	where	dwCreationFlags / 524288 % 2 == 0	its page: under EXTENDED_STARTUPINFO_PRESENT, 0x80000, lpStartupInfo is a STARTUPINFOEX, a longer record
+winscard.SCardTransmit	where	pioSendPci.cbPciLength == 8	SCARD_IO_REQUEST's page: "Length, in bytes, of the SCARD_IO_REQUEST structure plus any following PCI-specific information", and none follows here
+winscard.SCardTransmit	is	pioRecvPci _Reserved_	its page: "This parameter can be NULL if no PCI is returned"; given, a buffer follows it
+slpublic.SL_ACTIVATION_INFO_HEADER	head		slpublic.h: SL_AD_ACTIVATION_INFO begins with it, and its type says which is given
+webservices.WS_URL	head		webservices.h: WS_HTTP_URL and others begin with it, and its one field says which is given
+webservices.WS_XML_TEXT	head		webservices.h: WS_XML_BOOL_TEXT and others begin with it, and its one field says which is given
+webservices.WS_XML_NODE	head		webservices.h: WS_XML_ELEMENT_NODE and others begin with it, and its one field says which is given
+webservices.WS_XML_READER_ENCODING	head		webservices.h: WS_XML_READER_TEXT_ENCODING and others begin with it, and its one field says which is given
+webservices.WS_XML_READER_INPUT	head		webservices.h: WS_XML_READER_BUFFER_INPUT and others begin with it, and its one field says which is given
+webservices.WS_XML_WRITER_ENCODING	head		webservices.h: WS_XML_WRITER_TEXT_ENCODING and others begin with it, and its one field says which is given
+webservices.WS_XML_WRITER_OUTPUT	head		webservices.h: WS_XML_WRITER_BUFFER_OUTPUT and others begin with it, and its one field says which is given
+webservices.WS_SECURITY_KEY_HANDLE	head		webservices.h: WS_RAW_SYMMETRIC_SECURITY_KEY_HANDLE and others begin with it, and its one field says which is given
+winhttp.WinHttpSendRequest	is	lpOptional _Reserved_	its page: "This buffer must remain available until the request handle is closed or the call to WinHttpReceiveResponse has completed"
+winhttp.WinHttpSendRequest	where	dwOptionalLength == 0	its page: "This buffer must remain available until the request handle is closed or the call to WinHttpReceiveResponse has completed"
+# ODBC: a word of the machine, whose 32-bit header spells it with #define; and what a statement writes later.
+sqltypes.SQLLEN	word		sqltypes.h: outside _WIN64, `#define SQLLEN SQLINTEGER`, of four bytes
+sqltypes.SQLULEN	word		sqltypes.h: outside _WIN64, `#define SQLULEN SQLUINTEGER`, of four bytes
+sql.SQLBindCol	later	StrLen_or_Ind	its page: a deferred output buffer, which a later call reads or writes
+sql.SQLBindParam	later	StrLen_or_Ind	its page: a deferred buffer, which a later call reads or writes
+sql.SQLSetParam	later	StrLen_or_Ind	its page: a deferred buffer, which a later call reads or writes
+sqlext.SQLBindParameter	later	pcbValue	its page: a deferred buffer, which a later call reads or writes
+sql.SQLSetDescRec	later	StringLength	its page: a deferred output buffer, which a later call reads or writes
+sqlext.SQLParamOptions	later	pirow	its page: a deferred buffer, which a later call reads or writes
+sql.SQLSetConnectOption	left	its value may be an address, held as a number	SQLSetConnectAttr's page, which took its place: the value may be a pointer to a character string
+sqlucode.SQLSetConnectOptionA	left	its value may be an address, held as a number	SQLSetConnectAttr's page, which took its place: the value may be a pointer to a character string
+sql.SQLSetStmtOption	left	its value may be an address, held as a number	SQLSetConnectAttr's page, which took its place: the value may be a pointer to a character string
+sqlext.SQLExtendedFetch	left	a table of as many statuses as the rows asked, which SAL does not tie to them	its page: without RowStatusArray what follows is undefined
+sqlucode.SQLDriverConnectA	is	hwnd _In_opt_	SQLDriverConnect's page: "or a null pointer if either the window handle is not applicable or if SQLDriverConnect will not present any dialog boxes"
+sql.SQLColumns	back		ODBC's "Allocating and Freeing Buffers": "If a buffer is not deferred, it need only exist for the duration of the call", and "Deferred Buffers": those are SQLBindCol's and SQLBindParameter's
+sql.SQLConnect	back		ODBC's "Allocating and Freeing Buffers": "If a buffer is not deferred, it need only exist for the duration of the call", and "Deferred Buffers": those are SQLBindCol's and SQLBindParameter's
+sql.SQLExecDirect	back		ODBC's "Allocating and Freeing Buffers": "If a buffer is not deferred, it need only exist for the duration of the call", and "Deferred Buffers": those are SQLBindCol's and SQLBindParameter's
+sql.SQLPrepare	back		ODBC's "Allocating and Freeing Buffers": "If a buffer is not deferred, it need only exist for the duration of the call", and "Deferred Buffers": those are SQLBindCol's and SQLBindParameter's
+sql.SQLSetCursorName	back		ODBC's "Allocating and Freeing Buffers": "If a buffer is not deferred, it need only exist for the duration of the call", and "Deferred Buffers": those are SQLBindCol's and SQLBindParameter's
+sql.SQLSpecialColumns	back		ODBC's "Allocating and Freeing Buffers": "If a buffer is not deferred, it need only exist for the duration of the call", and "Deferred Buffers": those are SQLBindCol's and SQLBindParameter's
+sql.SQLStatistics	back		ODBC's "Allocating and Freeing Buffers": "If a buffer is not deferred, it need only exist for the duration of the call", and "Deferred Buffers": those are SQLBindCol's and SQLBindParameter's
+sql.SQLTables	back		ODBC's "Allocating and Freeing Buffers": "If a buffer is not deferred, it need only exist for the duration of the call", and "Deferred Buffers": those are SQLBindCol's and SQLBindParameter's
+sqlext.SQLDriverConnect	back		ODBC's "Allocating and Freeing Buffers": "If a buffer is not deferred, it need only exist for the duration of the call", and "Deferred Buffers": those are SQLBindCol's and SQLBindParameter's
+sqlext.SQLBrowseConnect	back		ODBC's "Allocating and Freeing Buffers": "If a buffer is not deferred, it need only exist for the duration of the call", and "Deferred Buffers": those are SQLBindCol's and SQLBindParameter's
+sqlext.SQLColumnPrivileges	back		ODBC's "Allocating and Freeing Buffers": "If a buffer is not deferred, it need only exist for the duration of the call", and "Deferred Buffers": those are SQLBindCol's and SQLBindParameter's
+sqlext.SQLForeignKeys	back		ODBC's "Allocating and Freeing Buffers": "If a buffer is not deferred, it need only exist for the duration of the call", and "Deferred Buffers": those are SQLBindCol's and SQLBindParameter's
+sqlext.SQLPrimaryKeys	back		ODBC's "Allocating and Freeing Buffers": "If a buffer is not deferred, it need only exist for the duration of the call", and "Deferred Buffers": those are SQLBindCol's and SQLBindParameter's
+sqlext.SQLProcedureColumns	back		ODBC's "Allocating and Freeing Buffers": "If a buffer is not deferred, it need only exist for the duration of the call", and "Deferred Buffers": those are SQLBindCol's and SQLBindParameter's
+sqlext.SQLProcedures	back		ODBC's "Allocating and Freeing Buffers": "If a buffer is not deferred, it need only exist for the duration of the call", and "Deferred Buffers": those are SQLBindCol's and SQLBindParameter's
+sqlext.SQLTablePrivileges	back		ODBC's "Allocating and Freeing Buffers": "If a buffer is not deferred, it need only exist for the duration of the call", and "Deferred Buffers": those are SQLBindCol's and SQLBindParameter's
+sqlucode.SQLConnectA	back		ODBC's "Allocating and Freeing Buffers": "If a buffer is not deferred, it need only exist for the duration of the call", and "Deferred Buffers": those are SQLBindCol's and SQLBindParameter's
+sqlucode.SQLExecDirectA	back		ODBC's "Allocating and Freeing Buffers": "If a buffer is not deferred, it need only exist for the duration of the call", and "Deferred Buffers": those are SQLBindCol's and SQLBindParameter's
+sqlucode.SQLPrepareA	back		ODBC's "Allocating and Freeing Buffers": "If a buffer is not deferred, it need only exist for the duration of the call", and "Deferred Buffers": those are SQLBindCol's and SQLBindParameter's
+sqlucode.SQLSetCursorNameA	back		ODBC's "Allocating and Freeing Buffers": "If a buffer is not deferred, it need only exist for the duration of the call", and "Deferred Buffers": those are SQLBindCol's and SQLBindParameter's
+sqlucode.SQLColumnsA	back		ODBC's "Allocating and Freeing Buffers": "If a buffer is not deferred, it need only exist for the duration of the call", and "Deferred Buffers": those are SQLBindCol's and SQLBindParameter's
+sqlucode.SQLSpecialColumnsA	back		ODBC's "Allocating and Freeing Buffers": "If a buffer is not deferred, it need only exist for the duration of the call", and "Deferred Buffers": those are SQLBindCol's and SQLBindParameter's
+sqlucode.SQLStatisticsA	back		ODBC's "Allocating and Freeing Buffers": "If a buffer is not deferred, it need only exist for the duration of the call", and "Deferred Buffers": those are SQLBindCol's and SQLBindParameter's
+sqlucode.SQLTablesA	back		ODBC's "Allocating and Freeing Buffers": "If a buffer is not deferred, it need only exist for the duration of the call", and "Deferred Buffers": those are SQLBindCol's and SQLBindParameter's
+sqlucode.SQLDriverConnectA	back		ODBC's "Allocating and Freeing Buffers": "If a buffer is not deferred, it need only exist for the duration of the call", and "Deferred Buffers": those are SQLBindCol's and SQLBindParameter's
+sqlucode.SQLBrowseConnectA	back		ODBC's "Allocating and Freeing Buffers": "If a buffer is not deferred, it need only exist for the duration of the call", and "Deferred Buffers": those are SQLBindCol's and SQLBindParameter's
+sqlucode.SQLColumnPrivilegesA	back		ODBC's "Allocating and Freeing Buffers": "If a buffer is not deferred, it need only exist for the duration of the call", and "Deferred Buffers": those are SQLBindCol's and SQLBindParameter's
+sqlucode.SQLForeignKeysA	back		ODBC's "Allocating and Freeing Buffers": "If a buffer is not deferred, it need only exist for the duration of the call", and "Deferred Buffers": those are SQLBindCol's and SQLBindParameter's
+sqlucode.SQLPrimaryKeysA	back		ODBC's "Allocating and Freeing Buffers": "If a buffer is not deferred, it need only exist for the duration of the call", and "Deferred Buffers": those are SQLBindCol's and SQLBindParameter's
+sqlucode.SQLProcedureColumnsA	back		ODBC's "Allocating and Freeing Buffers": "If a buffer is not deferred, it need only exist for the duration of the call", and "Deferred Buffers": those are SQLBindCol's and SQLBindParameter's
+sqlucode.SQLProceduresA	back		ODBC's "Allocating and Freeing Buffers": "If a buffer is not deferred, it need only exist for the duration of the call", and "Deferred Buffers": those are SQLBindCol's and SQLBindParameter's
+sqlucode.SQLTablePrivilegesA	back		ODBC's "Allocating and Freeing Buffers": "If a buffer is not deferred, it need only exist for the duration of the call", and "Deferred Buffers": those are SQLBindCol's and SQLBindParameter's
+# An address a process is asked about, its own or another's, which the host checks and reads through the kernel: a number.
+memoryapi.ReadProcessMemory	number	lpBaseAddress	its page: "The base address in the specified process", and "Before any data transfer occurs, the system verifies that all data in the base address and memory of the specified size is accessible for read access, and if it is not accessible the function fails"
+tlhelp32.Toolhelp32ReadProcessMemory	number	lpBaseAddress	its page: "The base address in the specified process", and "Before transferring any data, the system verifies that all data in the base address and memory of the specified size is accessible for read access… Otherwise, the function fails"
+tlhelp32.Toolhelp32ReadProcessMemory	is	lpBuffer _Out_writes_bytes_(cbRead)	its page: "[out]", and cbRead "The number of bytes to read from the specified process"
+tlhelp32.Toolhelp32ReadProcessMemory	is	lpNumberOfBytesRead _Out_	its page: "The number of bytes copied to the specified buffer. If this parameter is NULL, it is ignored"
+memoryapi.VirtualQuery	number	lpAddress	its page: "the base address of the region of pages to be queried"; one past the highest fails with ERROR_INVALID_PARAMETER
+memoryapi.VirtualQueryEx	number	lpAddress	its page: "the base address of the region of pages to be queried"; one past the highest fails with ERROR_INVALID_PARAMETER
+memoryapi.QueryVirtualMemoryInformation	number	VirtualAddress	its page: "The address of the region of pages to be queried"
+psapi.K32GetMappedFileNameA	number	lpv	its page: "The address to be verified"
+psapi.K32GetDeviceDriverBaseNameA	number	ImageBase	its page: "The load address of the device driver", which EnumDeviceDrivers gives
+psapi.K32GetDeviceDriverFileNameA	number	ImageBase	its page: "The load address of the device driver"
+winternl.NtQueryInformationProcess	is	ProcessInformation _Inout_updates_bytes_(ProcessInformationLength)	its page: ProcessInformationLength is "The size of the buffer pointed to by the ProcessInformation parameter, in bytes"
+winternl.NtQueryInformationProcess	is	ReturnLength _Out_opt_	its page: "A pointer to a variable in which the function returns the size of the requested information", optional
+winternl.NtQueryInformationThread	is	ThreadInformation _Inout_updates_bytes_(ThreadInformationLength)	its page: ThreadInformationLength is "The size of the buffer pointed to by the ThreadInformation parameter, in bytes"
+winternl.NtQueryInformationThread	is	ReturnLength _Out_opt_	its page: "A pointer to a variable in which the function returns the size of the requested information", optional
+winternl.NtQuerySystemInformation	is	SystemInformation _Inout_updates_bytes_(SystemInformationLength)	its page: SystemInformationLength is "The size of the buffer pointed to by the SystemInformation parameter, in bytes"
+winternl.NtQuerySystemInformation	is	ReturnLength _Out_opt_	its page: "A pointer to a variable in which the function returns the size of the requested information", optional
+# One record whose layout no set says, a union of an address's two families or of its parts, given or answered as its bytes.
+netioapi.GetBestRoute2	is	SourceAddress _In_reads_opt_(1)	its page: "The source IP address. This parameter may be omitted and passed as a NULL pointer", one SOCKADDR_INET
+netioapi.GetBestRoute2	is	DestinationAddress _In_reads_(1)	its page: "The destination IP address", one SOCKADDR_INET
+netioapi.GetBestRoute2	is	BestSourceAddress _Out_writes_(1)	its page: "A pointer to the best source IP address", one SOCKADDR_INET
+ip2string.RtlIpv6AddressToStringA	is	Addr _In_reads_(1)	its page: "The IPv6 address in network byte order", one IN6_ADDR
+ip2string.RtlIpv6AddressToStringExA	is	Address _In_reads_(1)	its page: "The IPv6 address in network byte order", one IN6_ADDR
+ip2string.RtlIpv6StringToAddressExA	is	Address _Out_writes_(1)	its page: "where the binary representation of the IPv6 address is to be stored", one IN6_ADDR

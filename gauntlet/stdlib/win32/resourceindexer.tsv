@@ -1,5 +1,5 @@
-fn	CreateResourceIndexer	dll=mrmsupport x86=12	extern HRESULT __stdcall CreateResourceIndexer(_In_ PCWSTR projectRoot, _In_opt_ PCWSTR extensionDllPath, PVOID *ppResourceIndexer)
+fn	CreateResourceIndexer	dll=mrmsupport x86=12	extern HRESULT __stdcall CreateResourceIndexer(_In_ PCWSTR projectRoot, _In_opt_ PCWSTR extensionDllPath, _Outptr_ PVOID *ppResourceIndexer)
 fn	DestroyResourceIndexer	dll=mrmsupport x86=4	void DestroyResourceIndexer(_In_opt_ PVOID resourceIndexer)
-fn	IndexFilePath	dll=mrmsupport x86=20	extern HRESULT __stdcall IndexFilePath(_In_ PVOID resourceIndexer, _In_ PCWSTR filePath, PWSTR *ppResourceUri, _Out_ ULONG *pQualifierCount, _Out_writes_(*pQualifierCount) IndexedResourceQualifier **ppQualifiers)
+fn	IndexFilePath	dll=mrmsupport x86=20	extern HRESULT __stdcall IndexFilePath(_In_ PVOID resourceIndexer, _In_ PCWSTR filePath, _Outptr_ PWSTR *ppResourceUri, _Out_ ULONG *pQualifierCount, _Out_writes_(*pQualifierCount) IndexedResourceQualifier **ppQualifiers)
 fn	DestroyIndexedResults	dll=mrmsupport x86=12	void DestroyIndexedResults(_In_opt_ PWSTR resourceUri, _In_ ULONG qualifierCount, _In_reads_opt_(qualifierCount) IndexedResourceQualifier *qualifiers)
 type	IndexedResourceQualifier		typedef struct { PWSTR name; PWSTR value; } IndexedResourceQualifier

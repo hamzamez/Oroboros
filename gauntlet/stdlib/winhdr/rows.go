@@ -148,6 +148,8 @@ func (r *Reader) IsInterface(tag string) bool {
 	return len(n) > 1 && n[0] == 'I' && n[1] >= 'A' && n[1] <= 'Z' && reInterface.MatchString(n)
 }
 
+var reNumbered = regexp.MustCompile(` \d`)
+
 var reInterface = regexp.MustCompile(`[a-z]`)
 
 // reach marks every declaration of a type that d needs, not through an interface.
@@ -180,6 +182,18 @@ func (h *Header) reach(d *Decl, seen map[*Decl]bool) {
 			}
 		}
 	}
+}
+
+// keyOf is the names a declaration of a type gives, or its tags.
+func keyOf(d *Decl) string {
+	var names []string
+	for _, p := range d.Names {
+		names = append(names, p.Name)
+	}
+	if len(names) == 0 {
+		names = d.Tags
+	}
+	return strings.Join(names, ",")
 }
 
 // Gather makes the rows of the units read on both triples. The first unit that declares a name is the one it is read from.
@@ -239,29 +253,30 @@ func Gather(units []Unit, read func(Unit, string) (*Header, error), lk, lk86 *Li
 			order[d] = i
 		}
 		sort.Slice(ds, func(i, j int) bool { return order[ds[i]] < order[ds[j]] })
+		// `typedef struct _X X` first, and later `typedef struct _X { … } X`: one name, and the row is the one that says what it is
+		whole := map[string]bool{}
+		for _, d := range ds {
+			if len(d.Tags) > 0 && len(d.Names) > 0 {
+				whole[keyOf(d)] = true
+			}
+		}
 		for _, d := range ds {
 			if d.What == "fn" || d.Text == "" {
 				continue
 			}
-			var names []string
-			for _, p := range d.Names {
-				names = append(names, p.Name)
-			}
-			if len(names) == 0 {
-				names = d.Tags
-			}
-			if len(names) == 0 {
-				continue
-			}
-			key := strings.Join(names, ",")
-			if types[key] {
+			key := keyOf(d)
+			if key == "" || types[key] || whole[key] && len(d.Tags) == 0 {
 				continue
 			}
 			types[key] = true
 			r := Row{Header: mod(h, d), Kind: "type", Name: key, Text: d.Text, Facts: map[string]string{}}
 			pack := d.packOf(h.Reader)
 			var e *Decl
-			if len(d.Names) > 0 {
+			if len(d.Names) > 0 && len(d.Tags) > 0 && d.Names[0].Type.K == KTag && !reNumbered.MatchString(d.Names[0].Type.Name) { // the one that defines it there too; a tag the header does not name is numbered, and another's there
+				e = h86.TagD[d.Names[0].Type.Name]
+			}
+			if e != nil && len(e.Names) > 0 {
+			} else if len(d.Names) > 0 {
 				e = h86.TypeD[d.Names[0].Name]
 			} else {
 				e = h86.TagD[d.Tags[len(d.Tags)-1]]

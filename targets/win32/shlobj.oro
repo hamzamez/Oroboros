@@ -94,7 +94,5 @@ module windows/shlobj {
     pub BMICON_SMALL = 1
 }
 // left out, UTF-16 text: DoPrivacyDlg, ImportPrivacySettings, PathQualify, SoftwareUpdateMessageBox
-// left out, a COM interface: SHMultiFileProperties
-// left out, a pointer whose direction the header does not say: SHCreateQueryCancelAutoPlayMoniker
-// left out, a table of handles: SHOpenPropSheetW
+// left out, a COM interface: SHCreateQueryCancelAutoPlayMoniker, SHMultiFileProperties, SHOpenPropSheetW
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): PathIsSlowW

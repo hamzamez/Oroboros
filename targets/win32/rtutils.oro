@@ -9,7 +9,9 @@ module windows/rtutils {
     pub fn TracePutsExA(dwTraceID ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD, lpszString ∈ String) (r ∈ minwindef.DWORD) where nulfree(lpszString) { host expr call TracePutsExA stdcall lib "rtutils" }
     pub fn RouterLogRegisterA(lpszSource ∈ String) (r ∈ Option(winnt.HANDLE)) where nulfree(lpszSource) { host expr call RouterLogRegisterA lib "rtutils" niche NULL }
     pub fn RouterLogDeregisterA(hLogHandle ∈ winnt.HANDLE) () { host stmt call RouterLogDeregisterA lib "rtutils" }
+    pub fn RouterLogEventA(hLogHandle ∈ winnt.HANDLE, dwEventType ∈ minwindef.DWORD, dwMessageId ∈ minwindef.DWORD, dwSubStringCount ∈ minwindef.DWORD, plpszSubStringArray ∈ Option(ptr), dwErrorCode ∈ minwindef.DWORD) () where dwSubStringCount == 0 { host stmt call RouterLogEventA lib "rtutils" }
     pub fn RouterAssert(pszFailedAssertion ∈ String, pszFileName ∈ String, dwLineNumber ∈ minwindef.DWORD, pszMessage ∈ String) () where nulfree(pszFailedAssertion) && nulfree(pszFileName) && nulfree(pszMessage) { host stmt call RouterAssert lib "rtutils" }
+    pub fn RouterAssert_null(pszFailedAssertion ∈ String, pszFileName ∈ String, dwLineNumber ∈ minwindef.DWORD) () where nulfree(pszFailedAssertion) && nulfree(pszFileName) { host stmt call RouterAssert(pszFailedAssertion, pszFileName, dwLineNumber, NULL) lib "rtutils" }
     pub TRACE_USE_FILE = 1
     pub TRACE_USE_CONSOLE = 2
     pub TRACE_NO_SYNCH = 4
@@ -23,8 +25,10 @@ module windows/rtutils {
     pub MAX_PROTOCOL_NAME_LEN = 40
     pub MAX_PROTOCOL_DLL_LEN = 48
 }
-// left out, a pointer whose direction the header does not say: MprSetupProtocolEnum, MprSetupProtocolFree, RouterLogEventValistExA, TraceDumpExA, TraceGetConsoleA, TraceVprintfExA
-// left out, a table of addresses: LogErrorA, LogEventA, RouterLogEventA, RouterLogEventDataA, RouterLogEventStringA
-// left out, an address answered through a pointer: RouterGetErrorStringA
+// left out, a pointer to what the header does not say: MprSetupProtocolFree
+// left out, a table of addresses: LogErrorA, LogEventA, RouterLogEventStringA
+// left out, an address answered through a pointer: MprSetupProtocolEnum, RouterGetErrorStringA
+// left out, characters, and the header does not say where they end: RouterLogEventValistExA, TraceVprintfExA
 // left out, it takes any number of arguments: RouterLogEventExA, TracePrintfA, TracePrintfExA
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): LogErrorW, LogEventW, RouterGetErrorStringW, RouterLogDeregisterW, RouterLogEventDataW, RouterLogEventExW, RouterLogEventStringW, RouterLogEventValistExW, RouterLogEventW, RouterLogRegisterW, TraceDeregisterExW, TraceDeregisterW, TraceDumpExW, TraceGetConsoleW, TracePrintfExW, TracePrintfW, TracePutsExW, TraceRegisterExW, TraceVprintfExW
+// left out, the header says IN or OUT of it, and not that it is one: RouterLogEventDataA, TraceDumpExA, TraceGetConsoleA

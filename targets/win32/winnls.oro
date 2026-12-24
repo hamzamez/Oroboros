@@ -51,6 +51,7 @@ module windows/winnls {
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/winnls {
     use windows/guiddef
+    use windows/minwinbase
     use windows/minwindef
     use windows/winnt
     pub set CALID = 0..2^32-1
@@ -63,7 +64,6 @@ module windows/winnls {
     repr CURRENCYFMTA c(NumDigits, LeadingZero, Grouping, lpDecimalSep, lpThousandSep, NegativeOrder, PositiveOrder, lpCurrencySymbol)
     pub set GEOCLASS = 0..2^32-1
     pub set GEOTYPE = 0..2^32-1
-    pub set HSAVEDUILANGUAGES = host "HSAVEDUILANGUAGES__*"
     pub set LCTYPE = 0..2^32-1
     pub set LGRPID = 0..2^32-1
     pub set NLSVERSIONINFO = record { dwNLSVersion ∈ minwindef.DWORD, dwDefinedVersion ∈ minwindef.DWORD, dwEffectiveId ∈ minwindef.DWORD, guidCustomVersion ∈ guiddef.GUID }
@@ -80,18 +80,25 @@ module windows/winnls {
     pub fn GetCPInfoExA(CodePage ∈ minwindef.UINT, dwFlags ∈ minwindef.DWORD) (lpCPInfoEx ∈ CPINFOEXA, r ∈ minwindef.BOOL) { host expr call GetCPInfoExA(CodePage, dwFlags, &lpCPInfoEx) stdcall lib "kernel32" }
     pub fn CompareStringA(Locale ∈ winnt.LCID, dwCmpFlags ∈ minwindef.DWORD, lpString1 ∈ Array(0..255), lpString2 ∈ Array(0..255)) (r ∈ minwindef.INT) where len(lpString1) <= 2^31-1 && len(lpString2) <= 2^31-1 ensure lpString1' == lpString1 && lpString2' == lpString2 { host expr call CompareStringA(Locale, dwCmpFlags, lpString1, len(lpString1), lpString2, len(lpString2)) stdcall lib "kernel32" }
     pub fn GetLocaleInfoA(Locale ∈ winnt.LCID, LCType ∈ LCTYPE, lpLCData ∈ Array(0..255) inout) (r ∈ minwindef.INT) where len(lpLCData) <= 2^31-1 { host expr call GetLocaleInfoA(Locale, LCType, lpLCData, len(lpLCData)) stdcall lib "kernel32" }
+    pub fn GetLocaleInfoA_null(Locale ∈ winnt.LCID, LCType ∈ LCTYPE, cchData ∈ minwindef.INT) (r ∈ minwindef.INT) where cchData == 0 { host expr call GetLocaleInfoA(Locale, LCType, NULL, cchData) stdcall lib "kernel32" }
     pub fn SetLocaleInfoA(Locale ∈ winnt.LCID, LCType ∈ LCTYPE, lpLCData ∈ String) (r ∈ minwindef.BOOL) where nulfree(lpLCData) { host expr call SetLocaleInfoA stdcall lib "kernel32" }
     pub fn SetCalendarInfoA(Locale ∈ winnt.LCID, Calendar ∈ CALID, CalType ∈ CALTYPE, lpCalData ∈ String) (r ∈ minwindef.BOOL) where nulfree(lpCalData) { host expr call SetCalendarInfoA stdcall lib "kernel32" }
     pub fn IsDBCSLeadByte(TestChar ∈ minwindef.BYTE) (r ∈ minwindef.BOOL) { host expr call IsDBCSLeadByte stdcall lib "kernel32" }
     pub fn IsDBCSLeadByteEx(CodePage ∈ minwindef.UINT, TestChar ∈ minwindef.BYTE) (r ∈ minwindef.BOOL) { host expr call IsDBCSLeadByteEx stdcall lib "kernel32" }
+    pub fn LCIDToLocaleName(Locale ∈ winnt.LCID, lpName ∈ Option(ptr), cchName ∈ minwindef.INT, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.INT) where cchName == 0 { host expr call LCIDToLocaleName stdcall lib "kernel32" }
+    pub fn GetDurationFormat(Locale ∈ winnt.LCID, dwFlags ∈ minwindef.DWORD, lpDuration ∈ Option(ptr), ullDuration ∈ winnt.ULONGLONG, lpFormat ∈ Option(ptr), lpDurationStr ∈ Option(ptr), cchDuration ∈ minwindef.INT) (r ∈ minwindef.INT) where cchDuration == 0 { host expr call GetDurationFormat stdcall lib "kernel32" }
+    pub fn GetDurationFormat_lpDuration(Locale ∈ winnt.LCID, dwFlags ∈ minwindef.DWORD, lpDuration ∈ minwinbase.SYSTEMTIME, ullDuration ∈ winnt.ULONGLONG, lpFormat ∈ Option(ptr), lpDurationStr ∈ Option(ptr), cchDuration ∈ minwindef.INT) (r ∈ minwindef.INT) where cchDuration == 0 { host expr call GetDurationFormat(Locale, dwFlags, &lpDuration, ullDuration, lpFormat, lpDurationStr, cchDuration) stdcall lib "kernel32" }
     pub fn GetNumberFormatA(Locale ∈ winnt.LCID, dwFlags ∈ minwindef.DWORD, lpValue ∈ String, lpFormat ∈ Option(ptr), lpNumberStr ∈ Array(0..255) inout) (r ∈ minwindef.INT) where nulfree(lpValue) && len(lpNumberStr) <= 2^31-1 { host expr call GetNumberFormatA(Locale, dwFlags, lpValue, lpFormat, lpNumberStr, len(lpNumberStr)) stdcall lib "kernel32" }
     pub fn GetNumberFormatA_lpFormat(Locale ∈ winnt.LCID, dwFlags ∈ minwindef.DWORD, lpValue ∈ String, lpFormat ∈ NUMBERFMTA, lpNumberStr ∈ Array(0..255) inout) (r ∈ minwindef.INT) where nulfree(lpValue) && len(lpNumberStr) <= 2^31-1 { host expr call GetNumberFormatA(Locale, dwFlags, lpValue, &lpFormat, lpNumberStr, len(lpNumberStr)) stdcall lib "kernel32" }
+    pub fn GetNumberFormatA_null(Locale ∈ winnt.LCID, dwFlags ∈ minwindef.DWORD, lpValue ∈ String, lpFormat ∈ Option(ptr), cchNumber ∈ minwindef.INT) (r ∈ minwindef.INT) where nulfree(lpValue) && cchNumber == 0 { host expr call GetNumberFormatA(Locale, dwFlags, lpValue, lpFormat, NULL, cchNumber) stdcall lib "kernel32" }
     pub fn GetCurrencyFormatA(Locale ∈ winnt.LCID, dwFlags ∈ minwindef.DWORD, lpValue ∈ String, lpFormat ∈ Option(ptr), lpCurrencyStr ∈ Array(0..255) inout) (r ∈ minwindef.INT) where nulfree(lpValue) && len(lpCurrencyStr) <= 2^31-1 { host expr call GetCurrencyFormatA(Locale, dwFlags, lpValue, lpFormat, lpCurrencyStr, len(lpCurrencyStr)) stdcall lib "kernel32" }
     pub fn GetCurrencyFormatA_lpFormat(Locale ∈ winnt.LCID, dwFlags ∈ minwindef.DWORD, lpValue ∈ String, lpFormat ∈ CURRENCYFMTA, lpCurrencyStr ∈ Array(0..255) inout) (r ∈ minwindef.INT) where nulfree(lpValue) && len(lpCurrencyStr) <= 2^31-1 { host expr call GetCurrencyFormatA(Locale, dwFlags, lpValue, &lpFormat, lpCurrencyStr, len(lpCurrencyStr)) stdcall lib "kernel32" }
+    pub fn GetCurrencyFormatA_null(Locale ∈ winnt.LCID, dwFlags ∈ minwindef.DWORD, lpValue ∈ String, lpFormat ∈ Option(ptr), cchCurrency ∈ minwindef.INT) (r ∈ minwindef.INT) where nulfree(lpValue) && cchCurrency == 0 { host expr call GetCurrencyFormatA(Locale, dwFlags, lpValue, lpFormat, NULL, cchCurrency) stdcall lib "kernel32" }
     pub fn IsValidLanguageGroup(LanguageGroup ∈ LGRPID, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call IsValidLanguageGroup stdcall lib "kernel32" }
     pub fn GetNLSVersion(Function ∈ NLS_FUNCTION, Locale ∈ winnt.LCID, lpVersionInformation ∈ NLSVERSIONINFO inout) (r ∈ minwindef.BOOL) { host expr call GetNLSVersion(Function, Locale, &lpVersionInformation) stdcall lib "kernel32" }
     pub fn IsValidLocale(Locale ∈ winnt.LCID, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call IsValidLocale stdcall lib "kernel32" }
     pub fn GetGeoInfoA(Location ∈ GEOID, GeoType ∈ GEOTYPE, lpGeoData ∈ Array(0..255) inout, LangId ∈ winnt.LANGID) (r ∈ minwindef.INT) where len(lpGeoData) <= 2^31-1 { host expr call GetGeoInfoA(Location, GeoType, lpGeoData, len(lpGeoData), LangId) stdcall lib "kernel32" }
+    pub fn GetGeoInfoA_null(Location ∈ GEOID, GeoType ∈ GEOTYPE, cchData ∈ minwindef.INT, LangId ∈ winnt.LANGID) (r ∈ minwindef.INT) where cchData == 0 { host expr call GetGeoInfoA(Location, GeoType, NULL, cchData, LangId) stdcall lib "kernel32" }
     pub fn GetUserGeoID(GeoClass ∈ GEOCLASS) (r ∈ GEOID) { host expr call GetUserGeoID stdcall lib "kernel32" }
     pub fn SetUserGeoID(GeoId ∈ GEOID) (r ∈ minwindef.BOOL) { host expr call SetUserGeoID stdcall lib "kernel32" }
     pub fn ConvertDefaultLocale(Locale ∈ winnt.LCID) (r ∈ winnt.LCID) { host expr call ConvertDefaultLocale stdcall lib "kernel32" }
@@ -111,12 +118,15 @@ module windows/winnls {
     pub fn GetSystemPreferredUILanguages(dwFlags ∈ minwindef.DWORD, pwszLanguagesBuffer ∈ Option(ptr), pcchLanguagesBuffer ∈ minwindef.ULONG inout) (pulNumLanguages ∈ minwindef.ULONG, r ∈ minwindef.BOOL) { host expr call GetSystemPreferredUILanguages(dwFlags, &pulNumLanguages, pwszLanguagesBuffer, &pcchLanguagesBuffer) stdcall lib "kernel32" }
     pub fn GetThreadPreferredUILanguages(dwFlags ∈ minwindef.DWORD, pwszLanguagesBuffer ∈ Option(ptr), pcchLanguagesBuffer ∈ minwindef.ULONG inout) (pulNumLanguages ∈ minwindef.ULONG, r ∈ minwindef.BOOL) { host expr call GetThreadPreferredUILanguages(dwFlags, &pulNumLanguages, pwszLanguagesBuffer, &pcchLanguagesBuffer) stdcall lib "kernel32" }
     pub fn SetThreadPreferredUILanguages(dwFlags ∈ minwindef.DWORD, pwszLanguagesBuffer ∈ Option(ptr)) (pulNumLanguages ∈ minwindef.ULONG, r ∈ minwindef.BOOL) { host expr call SetThreadPreferredUILanguages(dwFlags, pwszLanguagesBuffer, &pulNumLanguages) stdcall lib "kernel32" }
-    pub fn SetThreadPreferredUILanguages2(flags ∈ minwindef.ULONG, languages ∈ Option(ptr)) (numLanguagesSet ∈ minwindef.ULONG, snapshot ∈ Option(HSAVEDUILANGUAGES), r ∈ minwindef.BOOL) { host expr call SetThreadPreferredUILanguages2(flags, languages, &numLanguagesSet, &snapshot) stdcall lib "kernel32" }
-    pub fn RestoreThreadPreferredUILanguages(snapshot ∈ HSAVEDUILANGUAGES) () { host stmt call RestoreThreadPreferredUILanguages stdcall lib "kernel32" }
     pub fn NotifyUILanguageChange(dwFlags ∈ minwindef.DWORD, pcwstrNewLanguage ∈ Option(ptr), pcwstrPreviousLanguage ∈ Option(ptr), dwReserved ∈ minwindef.DWORD) (pdwStatusRtrn ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call NotifyUILanguageChange(dwFlags, pcwstrNewLanguage, pcwstrPreviousLanguage, dwReserved, &pdwStatusRtrn) stdcall lib "kernel32" }
+    pub fn GetStringTypeExA(Locale ∈ winnt.LCID, dwInfoType ∈ minwindef.DWORD, lpSrcStr ∈ Array(0..255), cchSrc ∈ minwindef.INT, lpCharType ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where cchSrc >= 0 && cchSrc <= len(lpSrcStr) && cchSrc >= 0 && 2 * cchSrc <= len(lpCharType) ensure lpSrcStr' == lpSrcStr { host expr call GetStringTypeExA stdcall lib "kernel32" }
     pub fn FoldStringA(dwMapFlags ∈ minwindef.DWORD, lpSrcStr ∈ Array(0..255), lpDestStr ∈ Array(0..255) inout) (r ∈ minwindef.INT) where len(lpSrcStr) <= 2^31-1 && len(lpDestStr) <= 2^31-1 ensure lpSrcStr' == lpSrcStr { host expr call FoldStringA(dwMapFlags, lpSrcStr, len(lpSrcStr), lpDestStr, len(lpDestStr)) stdcall lib "kernel32" }
+    pub fn FoldStringA_null(dwMapFlags ∈ minwindef.DWORD, lpSrcStr ∈ Array(0..255), cchDest ∈ minwindef.INT) (r ∈ minwindef.INT) where len(lpSrcStr) <= 2^31-1 && cchDest == 0 ensure lpSrcStr' == lpSrcStr { host expr call FoldStringA(dwMapFlags, lpSrcStr, len(lpSrcStr), NULL, cchDest) stdcall lib "kernel32" }
+    pub fn GetLocaleInfoEx(lpLocaleName ∈ Option(ptr), LCType ∈ LCTYPE, lpLCData ∈ Option(ptr), cchData ∈ minwindef.INT) (r ∈ minwindef.INT) where cchData == 0 { host expr call GetLocaleInfoEx stdcall lib "kernel32" }
+    pub fn GetCalendarInfoEx(lpLocaleName ∈ Option(ptr), Calendar ∈ CALID, lpReserved ∈ Option(ptr), CalType ∈ CALTYPE, lpCalData ∈ Option(ptr), cchData ∈ minwindef.INT) (lpValue ∈ minwindef.DWORD, r ∈ minwindef.INT) where cchData == 0 { host expr call GetCalendarInfoEx(lpLocaleName, Calendar, lpReserved, CalType, lpCalData, cchData, &lpValue) stdcall lib "kernel32" }
     pub fn GetNLSVersionEx(function ∈ NLS_FUNCTION, lpLocaleName ∈ Option(ptr), lpVersionInformation ∈ NLSVERSIONINFOEX inout) (r ∈ minwindef.BOOL) { host expr call GetNLSVersionEx(function, lpLocaleName, &lpVersionInformation) stdcall lib "kernel32" }
     pub fn IsValidNLSVersion(function ∈ NLS_FUNCTION, lpLocaleName ∈ Option(ptr), lpVersionInformation ∈ NLSVERSIONINFOEX) (r ∈ minwindef.DWORD) { host expr call IsValidNLSVersion(function, lpLocaleName, &lpVersionInformation) stdcall lib "kernel32" }
+    pub fn ResolveLocaleName(lpNameToResolve ∈ Option(ptr), lpLocaleName ∈ Option(ptr), cchLocaleName ∈ minwindef.INT) (r ∈ minwindef.INT) where cchLocaleName == 0 { host expr call ResolveLocaleName stdcall lib "kernel32" }
     pub MAX_LEADBYTES = 12
     pub MAX_DEFAULTCHAR = 2
     pub HIGH_SURROGATE_START = 55296
@@ -685,9 +695,8 @@ module windows/winnls {
     pub NormalizationKC = 5
     pub NormalizationKD = 6
 }
-// left out, UTF-16 text: FindNLSString, FindNLSStringEx, GetCalendarInfoEx, GetCurrencyFormatEx, GetDurationFormat, GetFileMUIInfo, GetFileMUIPath, GetGeoInfoEx, GetLocaleInfoEx, GetNumberFormatEx, GetStringScripts, GetSystemDefaultLocaleName, GetUserDefaultGeoName, GetUserDefaultLocaleName, IdnToAscii, IdnToUnicode, IsNLSDefinedString, IsValidLocaleName, LCIDToLocaleName, LCMapStringEx, LocaleNameToLCID, ResolveLocaleName, SetUserGeoName, VerifyScripts
-// left out, a list of strings, each and the whole ended by a zero: GetUILanguageInfo
-// left out, a table of WORD, and a C table here is of bytes: GetStringTypeExA
+// left out, UTF-16 text: FindNLSString, FindNLSStringEx, GetCurrencyFormatEx, GetFileMUIInfo, GetFileMUIPath, GetGeoInfoEx, GetNumberFormatEx, GetStringScripts, GetSystemDefaultLocaleName, GetUILanguageInfo, GetUserDefaultGeoName, GetUserDefaultLocaleName, IdnToAscii, IdnToUnicode, IsNLSDefinedString, IsValidLocaleName, LCMapStringEx, LocaleNameToLCID, SetUserGeoName, VerifyScripts
 // left out, it is given a function, and SAL does not say until when the host calls it: EnumCalendarInfoA, EnumCalendarInfoExA, EnumCalendarInfoExEx, EnumDateFormatsA, EnumDateFormatsExA, EnumDateFormatsExEx, EnumLanguageGroupLocalesA, EnumSystemCodePagesA, EnumSystemGeoNames, EnumSystemLanguageGroupsA, EnumSystemLocalesA, EnumSystemLocalesEx, EnumTimeFormatsA, EnumTimeFormatsEx, EnumUILanguagesA
 // left out, it is in several DLLs, kernel32.dll and normaliz.dll: IdnToNameprepUnicode, IsNormalizedString, NormalizeString
+// left out, no DLL of this Windows exports it where the SDK says: RestoreThreadPreferredUILanguages, SetThreadPreferredUILanguages2
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): EnumCalendarInfoExW, EnumCalendarInfoW, EnumDateFormatsExW, EnumDateFormatsW, EnumLanguageGroupLocalesW, EnumSystemCodePagesW, EnumSystemLanguageGroupsW, EnumSystemLocalesW, EnumTimeFormatsW, EnumUILanguagesW, GetCPInfoExW, GetCalendarInfoW, GetCurrencyFormatW, GetGeoInfoW, GetLocaleInfoW, GetNumberFormatW, LCMapStringW, SetCalendarInfoW, SetLocaleInfoW

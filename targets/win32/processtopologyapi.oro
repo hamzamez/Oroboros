@@ -1,0 +1,9 @@
+// processtopologyapi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/processtopologyapi.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/processtopologyapi {
+    use windows/minwindef
+    use windows/winnt
+    pub fn GetProcessGroupAffinity(hProcess ∈ winnt.HANDLE, GroupCount ∈ minwindef.USHORT inout, GroupArray ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where 2 * GroupCount <= len(GroupArray) { host expr call GetProcessGroupAffinity(hProcess, &GroupCount, GroupArray) stdcall lib "kernel32" }
+    pub fn GetThreadGroupAffinity(hThread ∈ winnt.HANDLE) (GroupAffinity ∈ winnt.GROUP_AFFINITY, r ∈ minwindef.BOOL) { host expr call GetThreadGroupAffinity(hThread, &GroupAffinity) stdcall lib "kernel32" }
+    pub fn SetThreadGroupAffinity(hThread ∈ winnt.HANDLE, GroupAffinity ∈ winnt.GROUP_AFFINITY) (PreviousGroupAffinity ∈ winnt.GROUP_AFFINITY, r ∈ minwindef.BOOL) { host expr call SetThreadGroupAffinity(hThread, &GroupAffinity, &PreviousGroupAffinity) stdcall lib "kernel32" }
+}

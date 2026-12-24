@@ -297,6 +297,8 @@ module windows/lmserver {
     pub SRV_SUPPORT_HASH_GENERATION = 1
     pub SRV_HASH_GENERATION_ACTIVE = 2
 }
+// left out, SAL says _Outptr_result_bytebuffer_ of a pointer, and no more: NetServerDiskEnum
+// left out, SAL says _When_ of a pointer, and no more: NetServerGetInfo, NetServerSetInfo, NetServerTransportAddEx, NetServerTransportDel, NetServerTransportEnum
 // left out, UTF-16 text: NetServerComputerNameAdd, NetServerComputerNameDel
 // left out, a count written sizeof(SERVER_TRANSPORT_INFO_0): NetServerTransportAdd
-// left out, a pointer whose direction the header does not say: NetServerDiskEnum, NetServerEnum, NetServerGetInfo, NetServerSetInfo, NetServerTransportAddEx, NetServerTransportDel, NetServerTransportEnum
+// left out, an address answered through a pointer: NetServerEnum

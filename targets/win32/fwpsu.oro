@@ -1312,5 +1312,5 @@ module windows/fwpsu {
     pub IpDiscardSwUsoFailure = 293
     pub IpDiscardMax = 294
 }
-// left out, a pointer whose direction the header does not say: FwpsAleEndpointEnum0, FwpsAleEndpointGetSecurityInfo0, FwpsOpenToken0
-// left out, an address answered through a pointer: FwpsAleEndpointGetById0
+// left out, an address answered through a pointer: FwpsAleEndpointEnum0, FwpsAleEndpointGetById0, FwpsAleEndpointGetSecurityInfo0
+// left out, the header says IN or OUT of it, and not that it is one: FwpsOpenToken0

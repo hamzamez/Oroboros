@@ -50,6 +50,7 @@ type Param struct {
 	Type *Type
 	Name string
 	Bits string // a bit field's width
+	Held string // of a whole of bit fields, which bits are whose
 }
 
 // Fn is a function's type.
@@ -522,6 +523,10 @@ func (r *Reader) rec(name string, union bool, s *specs) {
 		if r.take(";") {
 			continue
 		}
+		if r.isAnn(r.tok()) && r.at(1) == "}" { // `PCSTR SecurityDescriptor; OPTIONAL }`
+			r.annotation()
+			continue
+		}
 		fs := r.specs()
 		c.Align = c.Align || fs.align
 		if r.tok() == ";" { // an anonymous struct or union, or a field with no name
@@ -676,8 +681,14 @@ func (r *Reader) params() *Fn {
 	f := &Fn{}
 	r.want("(")
 	for !r.take(")") {
+		for r.isAnn(r.tok()) && r.at(1) == "..." { // `IN ... OPTIONAL`
+			r.annotation()
+		}
 		if r.take("...") {
 			f.Variadic = true
+			for r.isAnn(r.tok()) {
+				r.annotation()
+			}
 			continue
 		}
 		s := r.specs()

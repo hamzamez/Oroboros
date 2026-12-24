@@ -17,6 +17,7 @@ module windows/objbase {
     pub fn CoIsOle1Class(rclsid ∈ guiddef.GUID) (r ∈ minwindef.BOOL) { host expr call CoIsOle1Class(&rclsid) stdcall lib "ole32" }
     pub fn CoFileTimeToDosDateTime(lpFileTime ∈ minwindef.FILETIME) (lpDosDate ∈ minwindef.WORD, lpDosTime ∈ minwindef.WORD, r ∈ minwindef.BOOL) { host expr call CoFileTimeToDosDateTime(&lpFileTime, &lpDosDate, &lpDosTime) stdcall lib "ole32" }
     pub fn CoDosDateTimeToFileTime(nDosDate ∈ minwindef.WORD, nDosTime ∈ minwindef.WORD) (lpFileTime ∈ minwindef.FILETIME, r ∈ minwindef.BOOL) { host expr call CoDosDateTimeToFileTime(nDosDate, nDosTime, &lpFileTime) stdcall lib "ole32" }
+    pub fn CoRegisterMessageFilter(lpMessageFilter ∈ Option(ptr), lplpMessageFilter ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call CoRegisterMessageFilter stdcall lib "ole32" }
     pub fn CoTreatAsClass(clsidOld ∈ guiddef.GUID, clsidNew ∈ guiddef.GUID) (r ∈ winnt.HRESULT) { host expr call CoTreatAsClass(&clsidOld, &clsidNew) stdcall lib "ole32" }
     pub MARSHALINTERFACE_MIN = 500
     pub ASYNC_MODE_COMPATIBILITY = 1
@@ -35,6 +36,6 @@ module windows/objbase {
     pub SD_ACCESSRESTRICTIONS = 3
 }
 // left out, UTF-16 text: CoGetInstanceFromFile, CoGetObject, CoLoadLibrary, CreateFileMoniker, CreateItemMoniker, CreateStdProgressIndicator, GetClassFile, StgGetIFillLockBytesOnFile, StgOpenLayoutDocfile
-// left out, a COM interface: BindMoniker, CoAllowSetForegroundWindow, CoGetInstanceFromIStorage, CoInstall, CoRegisterChannelHook, CoRegisterInitializeSpy, CoRegisterMallocSpy, MkParseDisplayName, MonikerCommonPrefixWith, MonikerRelativePathTo, StgGetIFillLockBytesOnILockBytes, StgOpenAsyncDocfileOnIFillLockBytes
-// left out, a pointer whose direction the header does not say: CoGetSystemSecurityPermissions, CoRegisterMessageFilter, CreateAntiMoniker, CreateBindCtx, CreateClassMoniker, CreateDataAdviseHolder, CreateGenericComposite, CreateObjrefMoniker, CreatePointerMoniker, GetRunningObjectTable
+// left out, a COM interface: BindMoniker, CoAllowSetForegroundWindow, CoGetInstanceFromIStorage, CoInstall, CoRegisterChannelHook, CoRegisterInitializeSpy, CoRegisterMallocSpy, CreateAntiMoniker, CreateBindCtx, CreateClassMoniker, CreateDataAdviseHolder, CreateGenericComposite, CreateObjrefMoniker, CreatePointerMoniker, GetRunningObjectTable, MkParseDisplayName, MonikerCommonPrefixWith, MonikerRelativePathTo, StgGetIFillLockBytesOnILockBytes, StgOpenAsyncDocfileOnIFillLockBytes
+// left out, a pointer whose direction the header does not say: CoGetSystemSecurityPermissions
 // left out, an address answered through a pointer: CreateDataCache

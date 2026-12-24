@@ -26,7 +26,7 @@ fn	DPA_GetPtr	dll=comctl32 x86=8	__declspec(dllimport) PVOID __stdcall DPA_GetPt
 fn	DPA_GetPtrIndex	dll=comctl32 x86=8	__declspec(dllimport) int __stdcall DPA_GetPtrIndex(_In_ HDPA hdpa, _In_opt_ const void *p)
 fn	DPA_GetSize	x86=4 no=its DLL exports it by a number alone	__declspec(dllimport) ULONGLONG __stdcall DPA_GetSize(_In_opt_ HDPA hdpa)
 fn	DPA_Sort	dll=comctl32 x86=12	__declspec(dllimport) BOOL __stdcall DPA_Sort(_Inout_ HDPA hdpa, _In_ PFNDACOMPARE pfnCompare, _In_ LPARAM lParam)
-fn	DPA_LoadStream	dll=comctl32 x86=16	__declspec(dllimport) HRESULT __stdcall DPA_LoadStream(HDPA *phdpa, _In_ PFNDPASTREAM pfn, _In_ struct IStream *pstream, _In_opt_ void *pvInstData)
+fn	DPA_LoadStream	dll=comctl32 x86=16	__declspec(dllimport) HRESULT __stdcall DPA_LoadStream(_Outptr_ HDPA *phdpa, _In_ PFNDPASTREAM pfn, _In_ struct IStream *pstream, _In_opt_ void *pvInstData)
 fn	DPA_SaveStream	dll=comctl32 x86=16	__declspec(dllimport) HRESULT __stdcall DPA_SaveStream(_In_ HDPA hdpa, _In_ PFNDPASTREAM pfn, _In_ struct IStream *pstream, _In_opt_ void *pvInstData)
 fn	DPA_Merge	dll=comctl32 x86=24	__declspec(dllimport) BOOL __stdcall DPA_Merge(_Inout_ HDPA hdpaDest, _In_ HDPA hdpaSrc, _In_ DWORD dwFlags, _In_ PFNDACOMPARE pfnCompare, _In_ PFNDPAMERGE pfnMerge, _In_ LPARAM lParam)
 fn	DPA_Search	dll=comctl32 x86=24	__declspec(dllimport) int __stdcall DPA_Search(_In_ HDPA hdpa, _In_opt_ void *pFind, _In_ int iStart, _In_ PFNDACOMPARE pfnCompare, _In_ LPARAM lParam, _In_ UINT options)

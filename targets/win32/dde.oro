@@ -5,6 +5,7 @@ module windows/dde {
     use windows/minwindef
     use windows/windef
     use windows/winnt
+    pub fn DdeSetQualityOfService(hwndClient ∈ windef.HWND, pqosNew ∈ winnt.SECURITY_QUALITY_OF_SERVICE) (pqosPrev ∈ winnt.SECURITY_QUALITY_OF_SERVICE, r ∈ minwindef.BOOL) { host expr call DdeSetQualityOfService(hwndClient, &pqosNew, &pqosPrev) stdcall lib "user32" }
     pub fn ImpersonateDdeClientWindow(hWndClient ∈ windef.HWND, hWndServer ∈ windef.HWND) (r ∈ minwindef.BOOL) { host expr call ImpersonateDdeClientWindow stdcall lib "user32" }
     pub fn PackDDElParam(msg ∈ minwindef.UINT, uiLo ∈ basetsd.UINT_PTR, uiHi ∈ basetsd.UINT_PTR) (r ∈ minwindef.LPARAM) { host expr call PackDDElParam stdcall lib "user32" }
     pub fn UnpackDDElParam(msg ∈ minwindef.UINT, lParam ∈ minwindef.LPARAM) (puiLo ∈ basetsd.UINT_PTR, puiHi ∈ basetsd.UINT_PTR, r ∈ minwindef.BOOL) { host expr call UnpackDDElParam(msg, lParam, &puiLo, &puiHi) stdcall lib "user32" }
@@ -22,4 +23,3 @@ module windows/dde {
     pub WM_DDE_EXECUTE = 1000
     pub WM_DDE_LAST = 1000
 }
-// left out, a pointer whose direction the header does not say: DdeSetQualityOfService

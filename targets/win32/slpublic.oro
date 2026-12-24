@@ -8,9 +8,6 @@ module windows/slpublic {
     pub set HSLC = host "HSLC__*"
     pub set SLIDTYPE = -2^31..2^31-1
     pub set SLREFERRALTYPE = -2^31..2^31-1
-    pub set SL_ACTIVATION_INFO_HEADER = record { type ∈ SL_ACTIVATION_TYPE }
-    repr SL_ACTIVATION_INFO_HEADER c(cbSize ∈ minwindef.DWORD = size, type)
-    pub set SL_ACTIVATION_TYPE = -2^31..2^31-1
     pub set SL_GENUINE_STATE = -2^31..2^31-1
     pub set SL_NONGENUINE_UI_OPTIONS = record { pComponentId ∈ basetsd.ULONG_PTR, hResultUI ∈ winnt.HRESULT }
     repr SL_NONGENUINE_UI_OPTIONS c(cbSize ∈ minwindef.DWORD = size, pComponentId, hResultUI)
@@ -22,7 +19,6 @@ module windows/slpublic {
     pub fn SLConsumeRight(hSLC ∈ HSLC, pAppId ∈ guiddef.GUID, pProductSkuId ∈ Option(ptr), pwszRightName ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call SLConsumeRight(hSLC, &pAppId, pProductSkuId, pwszRightName, NULL) stdcall lib "slc" }
     pub fn SLConsumeRight_pProductSkuId(hSLC ∈ HSLC, pAppId ∈ guiddef.GUID, pProductSkuId ∈ guiddef.GUID, pwszRightName ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call SLConsumeRight(hSLC, &pAppId, &pProductSkuId, pwszRightName, NULL) stdcall lib "slc" }
     pub fn SLActivateProduct(hSLC ∈ HSLC, pProductSkuId ∈ guiddef.GUID, cbAppSpecificData ∈ minwindef.UINT, pvAppSpecificData ∈ Option(ptr), pActivationInfo ∈ Option(ptr), pwszProxyServer ∈ Option(ptr), wProxyPort ∈ minwindef.WORD) (r ∈ winnt.HRESULT) { host expr call SLActivateProduct(hSLC, &pProductSkuId, cbAppSpecificData, pvAppSpecificData, pActivationInfo, pwszProxyServer, wProxyPort) stdcall lib "slcext" }
-    pub fn SLActivateProduct_pActivationInfo(hSLC ∈ HSLC, pProductSkuId ∈ guiddef.GUID, cbAppSpecificData ∈ minwindef.UINT, pvAppSpecificData ∈ Option(ptr), pActivationInfo ∈ SL_ACTIVATION_INFO_HEADER, pwszProxyServer ∈ Option(ptr), wProxyPort ∈ minwindef.WORD) (r ∈ winnt.HRESULT) { host expr call SLActivateProduct(hSLC, &pProductSkuId, cbAppSpecificData, pvAppSpecificData, &pActivationInfo, pwszProxyServer, wProxyPort) stdcall lib "slcext" }
     pub fn SLSetCurrentProductKey(hSLC ∈ HSLC, pProductSkuId ∈ guiddef.GUID, pProductKeyId ∈ guiddef.GUID) (r ∈ winnt.HRESULT) { host expr call SLSetCurrentProductKey(hSLC, &pProductSkuId, &pProductKeyId) stdcall lib "slc" }
     pub fn SLGetLicenseFileId(hSLC ∈ HSLC, pbLicenseBlob ∈ Array(0..255)) (pLicenseFileId ∈ guiddef.GUID, r ∈ winnt.HRESULT) where len(pbLicenseBlob) <= 2^32-1 ensure pbLicenseBlob' == pbLicenseBlob { host expr call SLGetLicenseFileId(hSLC, len(pbLicenseBlob), pbLicenseBlob, &pLicenseFileId) stdcall lib "slc" }
     pub fn SLIsGenuineLocal(pAppId ∈ guiddef.GUID, pUIOptions ∈ Option(ptr)) (pGenuineState ∈ SL_GENUINE_STATE, r ∈ winnt.HRESULT) { host expr call SLIsGenuineLocal(&pAppId, &pGenuineState, pUIOptions) stdcall lib "slwga" }
@@ -65,5 +61,6 @@ module windows/slpublic {
     pub SL_GEN_STATE_OFFLINE = 3
     pub SL_GEN_STATE_LAST = 4
 }
+// left out, SAL says _Outptr_result_bytebuffer_ of a pointer, and no more: SLAcquireGenuineTicket, SLGetLicense
 // left out, UTF-16 text: SLDepositOfflineConfirmationId, SLDepositOfflineConfirmationIdEx, SLFireEvent, SLGetApplicationInformation, SLGetGenuineInformation, SLGetLicenseInformation, SLGetPKeyId, SLGetPKeyInformation, SLGetPolicyInformation, SLGetPolicyInformationDWORD, SLGetProductSkuInformation, SLGetReferralInformation, SLGetServerStatus, SLGetServiceInformation, SLGetWindowsInformation, SLGetWindowsInformationDWORD, SLInstallProofOfPurchase, SLQueryLicenseValueFromApp, SLRegisterEvent, SLSetGenuineInformation, SLUnregisterEvent
-// left out, a pointer whose direction the header does not say: SLAcquireGenuineTicket, SLGenerateOfflineInstallationId, SLGenerateOfflineInstallationIdEx, SLGetInstalledProductKeyIds, SLGetLicense, SLGetLicensingStatusInformation, SLGetSLIDList
+// left out, an address answered through a pointer: SLGenerateOfflineInstallationId, SLGenerateOfflineInstallationIdEx, SLGetInstalledProductKeyIds, SLGetLicensingStatusInformation, SLGetSLIDList

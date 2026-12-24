@@ -1,0 +1,7 @@
+// securityappcontainer.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/securityappcontainer.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/securityappcontainer {
+    use windows/minwindef
+    use windows/winnt
+    pub fn GetAppContainerNamedObjectPath(Token ∈ Option(winnt.HANDLE), AppContainerSid ∈ Option(winnt.PSID), ObjectPathLength ∈ minwindef.ULONG, ObjectPath ∈ Option(ptr)) (ReturnLength ∈ minwindef.ULONG, r ∈ minwindef.BOOL) where ObjectPathLength == 0 { host expr call GetAppContainerNamedObjectPath(Token, AppContainerSid, ObjectPathLength, ObjectPath, &ReturnLength) stdcall lib "kernel32" }
+}

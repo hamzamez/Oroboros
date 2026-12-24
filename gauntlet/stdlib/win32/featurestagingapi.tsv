@@ -1,7 +1,7 @@
 fn	GetFeatureEnabledState	dll=api-ms-win-core-featurestaging-l1-1-0 x86=8	extern FEATURE_ENABLED_STATE GetFeatureEnabledState(UINT32 featureId, FEATURE_CHANGE_TIME changeTime)
 fn	RecordFeatureUsage	dll=api-ms-win-core-featurestaging-l1-1-0 x86=16	extern void RecordFeatureUsage(UINT32 featureId, UINT32 kind, UINT32 addend, _In_ PCSTR originName)
 fn	RecordFeatureError	dll=api-ms-win-core-featurestaging-l1-1-0 x86=8	extern void RecordFeatureError(UINT32 featureId, _In_ const FEATURE_ERROR *error)
-fn	SubscribeFeatureStateChangeNotification	dll=api-ms-win-core-featurestaging-l1-1-0 x86=12	extern void SubscribeFeatureStateChangeNotification(FEATURE_STATE_CHANGE_SUBSCRIPTION *subscription, _In_ PFEATURE_STATE_CHANGE_CALLBACK callback, _In_opt_ void *context)
+fn	SubscribeFeatureStateChangeNotification	dll=api-ms-win-core-featurestaging-l1-1-0 x86=12	extern void SubscribeFeatureStateChangeNotification(_Outptr_ FEATURE_STATE_CHANGE_SUBSCRIPTION *subscription, _In_ PFEATURE_STATE_CHANGE_CALLBACK callback, _In_opt_ void *context)
 fn	UnsubscribeFeatureStateChangeNotification	dll=api-ms-win-core-featurestaging-l1-1-0 x86=4	extern void UnsubscribeFeatureStateChangeNotification(_In_ _Post_invalid_ FEATURE_STATE_CHANGE_SUBSCRIPTION subscription)
 fn	GetFeatureVariant	dll=api-ms-win-core-featurestaging-l1-1-1 x86=16	extern UINT32 GetFeatureVariant(UINT32 featureId, FEATURE_CHANGE_TIME changeTime, _Out_ UINT32 *payloadId, _Out_ BOOL *hasNotification)
 type	FEATURE_CHANGE_TIME		typedef enum FEATURE_CHANGE_TIME { FEATURE_CHANGE_TIME_READ = 0, FEATURE_CHANGE_TIME_MODULE_RELOAD = 1, FEATURE_CHANGE_TIME_SESSION = 2, FEATURE_CHANGE_TIME_REBOOT = 3 } FEATURE_CHANGE_TIME

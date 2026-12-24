@@ -19,8 +19,10 @@ type Dir struct {
 	NotNull, MayNull bool
 	Lo, Hi           string // _In_range_
 	Success          string // a result's
+	Word, Said       bool   // a direction by the word IN or OUT, which says nothing of how many; and by SAL, which does
 	StructSize       string // a record's own size is this field
 	Other            []string
+	Unread           string // an annotation of a direction with a word this does not know
 }
 
 var (
@@ -29,11 +31,12 @@ var (
 	reStr  = regexp.MustCompile(`"([^"]*)"`)
 	silent = map[string]bool{ // said, and no declaration says it: of a check at the call, of an analyser's, of a caller's thread
 		"_Must_inspect_result_": true, "_Check_return_": true, "_Printf_format_string_": true, "_Scanf_format_string_": true, "_Const_": true, "_Points_to_data_": true,
-		"_Use_decl_annotations_": true, "_Pre_valid_": true, "_Post_valid_": true, "_Valid_": true, "_Literal_": true, "_Pre_notnull_": true, "_Notnull_": true, "_Always_": true,
+		"_Use_decl_annotations_": true, "_Pre_valid_": true, "_Post_valid_": true, "_Valid_": true, "_Literal_": true, "_Pre_notnull_": true, "_Notnull_": true,
 		"_Writable_elements_": true, "_Readable_elements_": true, "_Writable_bytes_": true, "_Readable_bytes_": true, "_Null_": true, "_Notliteral_": true, "_Enum_is_bitflag_": true}
 )
 
 func (d *Dir) words(kind string, ws []string, args string, old bool) {
+	d.Said = true
 	switch kind {
 	case "In":
 		d.In = true
@@ -51,11 +54,13 @@ func (d *Dir) words(kind string, ws []string, args string, old bool) {
 			d.Opt = true
 		case "z", "string":
 			d.Z = true
-		case "", "nz", "all", "full", "to", "part", "or", "maybenull", "notnull", "result", "valid":
+		case "", "nz", "all", "full", "to", "post", "part", "or", "maybenull", "notnull", "result", "valid":
 		case "reads", "writes", "updates", "ecount", "bcount", "xcount", "buffer":
 			d.Counted = true
 			d.Bytes = w == "bcount"
 			n = 1
+		case "count", "cap", "bytecount", "bytecap": // SAL as it was at first, _In_count_(n)
+			d.Counted, d.Bytes, n = true, strings.HasPrefix(w, "byte"), 1
 		case "bytes":
 			d.Bytes = true
 		case "NLS":
@@ -64,7 +69,7 @@ func (d *Dir) words(kind string, ws []string, args string, old bool) {
 			d.Lo, d.Hi, _ = strings.Cut(args, ",")
 			d.Lo, d.Hi = strings.TrimSpace(d.Lo), strings.TrimSpace(d.Hi)
 		default:
-			d.Other = append(d.Other, w)
+			d.Other, d.Unread = append(d.Other, w), "_"+strings.Join(append([]string{kind}, ws...), "_")+"_"
 		}
 	}
 	if n == 1 {
@@ -112,13 +117,19 @@ func (d *Dir) one(a Ann) {
 	}
 	switch n {
 	case "IN":
-		d.In = true
+		d.In, d.Word = true, true
 		return
 	case "OUT":
-		d.Out = true
+		d.Out, d.Word = true, true
 		return
 	case "OPTIONAL":
 		d.Opt = true
+		return
+	case "_Always_": // whatever the call answers, what is in it
+		r := &Reader{Types: map[string]*Type{}, toks: Lex(nil, a.Args, 0, 0)}
+		for r.tok() != "" {
+			d.one(r.annotation())
+		}
 		return
 	case "RESERVED", "__reserved", "_Reserved_":
 		d.Reserved, d.In, d.Opt = true, true, true

@@ -6,8 +6,12 @@ module windows/shlobj_core {
     use windows/guiddef
     use windows/minwindef
     use windows/prsht
+    use windows/shtypes
     use windows/windef
     use windows/winnt
+    // CABINETSTATE.bits, by its bits: fFullPathTitle 0, fSaveLocalView 1, fNotShell 2, fSimpleDefault 3, fDontShowDescBar 4, fNewWindowMode 5, fShowCompColor 6, fDontPrettyNames 7, fAdminsCreateCommonGroups 8, fUnusedFlags 9..15
+    pub set CABINETSTATE = record { cLength ∈ minwindef.WORD, nVersion ∈ minwindef.WORD, bits ∈ minwindef.BOOL, fMenuEnumFilter ∈ minwindef.UINT }
+    repr CABINETSTATE c(cLength, nVersion, bits, fMenuEnumFilter) pack(1)
     pub set HPSXA = host "HPSXA__*"
     pub set KNOWN_FOLDER_FLAG = -2^31..2^31-1
     pub set OPENASINFO = record { pcszFile ∈ basetsd.ULONG_PTR, pcszClass ∈ basetsd.ULONG_PTR, oaifInFlags ∈ OPEN_AS_INFO_FLAGS }
@@ -17,48 +21,77 @@ module windows/shlobj_core {
     pub set SCNRT_STATUS = -2^31..2^31-1
     pub set SFV_CREATE = record { pshf ∈ basetsd.ULONG_PTR, psvOuter ∈ basetsd.ULONG_PTR, psfvcb ∈ basetsd.ULONG_PTR }
     repr SFV_CREATE c(cbSize ∈ minwindef.UINT = size, pshf, psvOuter, psfvcb)
+    // SHELLFLAGSTATE.bits, by its bits: fShowAllObjects 0, fShowExtensions 1, fNoConfirmRecycle 2, fShowSysFiles 3, fShowCompColor 4, fDoubleClickInWebView 5, fDesktopHTML 6, fWin95Classic 7, fDontPrettyPath 8, fShowAttribCol 9, fMapNetDrvBtn 10, fShowInfoTip 11, fHideIcons 12, fAutoCheckSelect 13, fIconsOnly 14, fRestFlags 15
+    pub set SHELLFLAGSTATE = record { bits ∈ minwindef.BOOL }
+    repr SHELLFLAGSTATE c(bits) pack(1)
+    // SHELLSTATEA.bits, by its bits: fShowAllObjects 0, fShowExtensions 1, fNoConfirmRecycle 2, fShowSysFiles 3, fShowCompColor 4, fDoubleClickInWebView 5, fDesktopHTML 6, fWin95Classic 7, fDontPrettyPath 8, fShowAttribCol 9, fMapNetDrvBtn 10, fShowInfoTip 11, fHideIcons 12, fWebView 13, fFilter 14, fShowSuperHidden 15, fNoNetCrawling 16
+    // SHELLSTATEA.bits2, by its bits: fSepProcess 0, fStartPanelOn 1, fShowStartPage 2, fAutoCheckSelect 3, fIconsOnly 4, fShowTypeOverlay 5, fShowStatusBar 6, fSpareFlags 7..15
+    pub set SHELLSTATEA = record { bits ∈ minwindef.BOOL, dwWin95Unused ∈ minwindef.DWORD, uWin95Unused ∈ minwindef.UINT, lParamSort ∈ winnt.LONG, iSortDirection ∈ minwindef.INT, version ∈ minwindef.UINT, uNotUsed ∈ minwindef.UINT, bits2 ∈ minwindef.BOOL }
+    repr SHELLSTATEA c(bits, dwWin95Unused, uWin95Unused, lParamSort, iSortDirection, version, uNotUsed, bits2) pack(1)
     pub set SHFOLDERCUSTOMSETTINGS = record { dwMask ∈ minwindef.DWORD, pvid ∈ basetsd.ULONG_PTR, pszWebViewTemplate ∈ basetsd.ULONG_PTR, cchWebViewTemplate ∈ minwindef.DWORD, pszWebViewTemplateVersion ∈ basetsd.ULONG_PTR, pszInfoTip ∈ basetsd.ULONG_PTR, cchInfoTip ∈ minwindef.DWORD, pclsid ∈ basetsd.ULONG_PTR, dwFlags ∈ minwindef.DWORD, pszIconFile ∈ basetsd.ULONG_PTR, cchIconFile ∈ minwindef.DWORD, iIconIndex ∈ minwindef.INT, pszLogo ∈ basetsd.ULONG_PTR, cchLogo ∈ minwindef.DWORD }
     repr SHFOLDERCUSTOMSETTINGS c(dwSize ∈ minwindef.DWORD = size, dwMask, pvid, pszWebViewTemplate, cchWebViewTemplate, pszWebViewTemplateVersion, pszInfoTip, cchInfoTip, pclsid, dwFlags, pszIconFile, cchIconFile, iIconIndex, pszLogo, cchLogo)
     pub fn SHFree(pv ∈ Option(ptr)) () { host stmt call SHFree stdcall lib "shell32" }
     pub fn SHGetIconOverlayIndexA(pszIconPath ∈ String, iIconIndex ∈ minwindef.INT) (r ∈ minwindef.INT) where nulfree(pszIconPath) { host expr call SHGetIconOverlayIndexA stdcall lib "shell32" }
     pub fn SHGetIconOverlayIndexA_null(iIconIndex ∈ minwindef.INT) (r ∈ minwindef.INT) { host expr call SHGetIconOverlayIndexA(NULL, iIconIndex) stdcall lib "shell32" }
-    pub fn ILFree(pidl ∈ Option(ptr)) () { host stmt call ILFree stdcall lib "shell32" }
-    pub fn ILGetSize(pidl ∈ Option(ptr)) (r ∈ minwindef.UINT) { host expr call ILGetSize stdcall lib "shell32" }
-    pub fn ILRemoveLastID(pidl ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call ILRemoveLastID stdcall lib "shell32" }
+    pub fn ILClone(pidl ∈ shtypes.LPCITEMIDLIST) (r ∈ Option(shtypes.LPITEMIDLIST)) { host expr call ILClone stdcall lib "shell32" niche NULL }
+    pub fn ILCloneFirst(pidl ∈ shtypes.LPCITEMIDLIST) (r ∈ Option(shtypes.LPITEMIDLIST)) { host expr call ILCloneFirst stdcall lib "shell32" niche NULL }
+    pub fn ILCombine(pidl1 ∈ Option(shtypes.LPCITEMIDLIST), pidl2 ∈ Option(shtypes.LPCITEMIDLIST)) (r ∈ Option(shtypes.LPITEMIDLIST)) { host expr call ILCombine stdcall lib "shell32" niche NULL }
+    pub fn ILFree(pidl ∈ Option(shtypes.LPITEMIDLIST)) () { host stmt call ILFree stdcall lib "shell32" }
+    pub fn ILGetNext(pidl ∈ Option(shtypes.LPCITEMIDLIST)) (r ∈ Option(shtypes.LPITEMIDLIST)) { host expr call ILGetNext stdcall lib "shell32" niche NULL }
+    pub fn ILGetSize(pidl ∈ Option(shtypes.LPCITEMIDLIST)) (r ∈ minwindef.UINT) { host expr call ILGetSize stdcall lib "shell32" }
+    pub fn ILFindChild(pidlParent ∈ shtypes.LPITEMIDLIST, pidlChild ∈ shtypes.LPCITEMIDLIST) (r ∈ Option(shtypes.LPITEMIDLIST)) { host expr call ILFindChild stdcall lib "shell32" niche NULL }
+    pub fn ILFindLastID(pidl ∈ shtypes.LPCITEMIDLIST) (r ∈ Option(shtypes.LPITEMIDLIST)) { host expr call ILFindLastID stdcall lib "shell32" niche NULL }
+    pub fn ILRemoveLastID(pidl ∈ Option(shtypes.LPITEMIDLIST)) (r ∈ minwindef.BOOL) { host expr call ILRemoveLastID stdcall lib "shell32" }
+    pub fn ILIsEqual(pidl1 ∈ shtypes.LPCITEMIDLIST, pidl2 ∈ shtypes.LPCITEMIDLIST) (r ∈ minwindef.BOOL) { host expr call ILIsEqual stdcall lib "shell32" }
+    pub fn ILIsParent(pidl1 ∈ shtypes.LPCITEMIDLIST, pidl2 ∈ shtypes.LPCITEMIDLIST, fImmediate ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) { host expr call ILIsParent stdcall lib "shell32" }
+    pub fn ILCreateFromPathA(pszPath ∈ String) (r ∈ Option(shtypes.LPITEMIDLIST)) where nulfree(pszPath) { host expr call ILCreateFromPathA stdcall lib "shell32" niche NULL }
+    pub fn SHGetPathFromIDListA(pidl ∈ shtypes.LPCITEMIDLIST, pszPath ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where len(pszPath) >= 260 { host expr call SHGetPathFromIDListA stdcall lib "shell32" }
     pub fn SHCreateDirectoryExA(hwnd ∈ Option(windef.HWND), pszPath ∈ String, psa ∈ Option(ptr)) (r ∈ minwindef.INT) where nulfree(pszPath) { host expr call SHCreateDirectoryExA stdcall lib "shell32" }
+    pub fn SHOpenFolderAndSelectItems(pidlFolder ∈ shtypes.LPCITEMIDLIST, cidl ∈ minwindef.UINT, apidl ∈ Option(ptr), dwFlags ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) where cidl == 0 { host expr call SHOpenFolderAndSelectItems stdcall lib "shell32" }
+    pub fn SHGetSpecialFolderLocation(csidl ∈ minwindef.INT) (ppidl ∈ Option(shtypes.LPITEMIDLIST), r ∈ winnt.HRESULT) { host expr call SHGetSpecialFolderLocation(NULL, csidl, &ppidl) stdcall lib "shell32" }
+    pub fn SHCloneSpecialIDList(csidl ∈ minwindef.INT, fCreate ∈ minwindef.BOOL) (r ∈ Option(shtypes.LPITEMIDLIST)) { host expr call SHCloneSpecialIDList(NULL, csidl, fCreate) stdcall lib "shell32" niche NULL }
     pub fn SHGetSpecialFolderPathA(pszPath ∈ Array(0..255) inout, csidl ∈ minwindef.INT, fCreate ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) where len(pszPath) >= 260 { host expr call SHGetSpecialFolderPathA(NULL, pszPath, csidl, fCreate) stdcall lib "shell32" }
     pub fn SHFlushSFCache() () { host stmt call SHFlushSFCache stdcall lib "shell32" }
+    pub fn SHGetFolderPathA(csidl ∈ minwindef.INT, hToken ∈ Option(winnt.HANDLE), dwFlags ∈ minwindef.DWORD, pszPath ∈ Array(0..255) inout) (r ∈ winnt.HRESULT) where len(pszPath) >= 260 { host expr call SHGetFolderPathA(NULL, csidl, hToken, dwFlags, pszPath) stdcall lib "shell32" }
+    pub fn SHGetFolderLocation(csidl ∈ minwindef.INT, hToken ∈ Option(winnt.HANDLE), dwFlags ∈ minwindef.DWORD) (ppidl ∈ Option(shtypes.LPITEMIDLIST), r ∈ winnt.HRESULT) { host expr call SHGetFolderLocation(NULL, csidl, hToken, dwFlags, &ppidl) stdcall lib "shell32" }
     pub fn SHSetFolderPathA(csidl ∈ minwindef.INT, hToken ∈ Option(winnt.HANDLE), dwFlags ∈ minwindef.DWORD, pszPath ∈ String) (r ∈ winnt.HRESULT) where nulfree(pszPath) { host expr call SHSetFolderPathA stdcall lib "shell32" }
     pub fn SHGetFolderPathAndSubDirA(csidl ∈ minwindef.INT, hToken ∈ Option(winnt.HANDLE), dwFlags ∈ minwindef.DWORD, pszSubDir ∈ String, pszPath ∈ Array(0..255) inout) (r ∈ winnt.HRESULT) where nulfree(pszSubDir) && len(pszPath) >= 260 { host expr call SHGetFolderPathAndSubDirA(NULL, csidl, hToken, dwFlags, pszSubDir, pszPath) stdcall lib "shell32" }
     pub fn SHGetFolderPathAndSubDirA_null(csidl ∈ minwindef.INT, hToken ∈ Option(winnt.HANDLE), dwFlags ∈ minwindef.DWORD, pszPath ∈ Array(0..255) inout) (r ∈ winnt.HRESULT) where len(pszPath) >= 260 { host expr call SHGetFolderPathAndSubDirA(NULL, csidl, hToken, dwFlags, NULL, pszPath) stdcall lib "shell32" }
+    pub fn SHGetKnownFolderIDList(rfid ∈ guiddef.GUID, dwFlags ∈ minwindef.DWORD, hToken ∈ Option(winnt.HANDLE)) (ppidl ∈ Option(shtypes.LPITEMIDLIST), r ∈ winnt.HRESULT) { host expr call SHGetKnownFolderIDList(&rfid, dwFlags, hToken, &ppidl) stdcall lib "shell32" }
     pub fn SHLoadInProc(rclsid ∈ guiddef.GUID) (r ∈ winnt.HRESULT) { host expr call SHLoadInProc(&rclsid) stdcall lib "shell32" }
     pub fn SHChangeNotify(wEventId ∈ winnt.LONG, uFlags ∈ minwindef.UINT, dwItem1 ∈ Option(ptr), dwItem2 ∈ Option(ptr)) () { host stmt call SHChangeNotify stdcall lib "shell32" }
     pub fn SHAddToRecentDocs(uFlags ∈ minwindef.UINT, pv ∈ Option(ptr)) () { host stmt call SHAddToRecentDocs stdcall lib "shell32" }
+    pub fn SHHandleUpdateImage(pidlExtra ∈ shtypes.LPCITEMIDLIST) (r ∈ minwindef.INT) { host expr call SHHandleUpdateImage stdcall lib "shell32" }
     pub fn SHUpdateImageA(pszHashItem ∈ String, iIndex ∈ minwindef.INT, uFlags ∈ minwindef.UINT, iImageIndex ∈ minwindef.INT) () where nulfree(pszHashItem) { host stmt call SHUpdateImageA stdcall lib "shell32" }
     pub fn SHChangeNotifyDeregister(ulID ∈ minwindef.ULONG) (r ∈ minwindef.BOOL) { host expr call SHChangeNotifyDeregister stdcall lib "shell32" }
+    pub fn SHChangeNotification_Lock(hChange ∈ winnt.HANDLE, dwProcId ∈ minwindef.DWORD, pppidl ∈ Option(ptr)) (plEvent ∈ winnt.LONG, r ∈ Option(winnt.HANDLE)) { host expr call SHChangeNotification_Lock(hChange, dwProcId, pppidl, &plEvent) stdcall lib "shell32" niche NULL }
     pub fn SHChangeNotification_Unlock(hLock ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call SHChangeNotification_Unlock stdcall lib "shell32" }
     pub fn RestartDialog(hwnd ∈ Option(windef.HWND), pszPrompt ∈ Option(ptr), dwReturn ∈ minwindef.DWORD) (r ∈ minwindef.INT) { host expr call RestartDialog stdcall lib "shell32" }
     pub fn RestartDialogEx(hwnd ∈ Option(windef.HWND), pszPrompt ∈ Option(ptr), dwReturn ∈ minwindef.DWORD, dwReasonCode ∈ minwindef.DWORD) (r ∈ minwindef.INT) { host expr call RestartDialogEx stdcall lib "shell32" }
+    pub fn DAD_SetDragImage(him ∈ commctrl.HIMAGELIST, pptOffset ∈ windef.POINT) (r ∈ minwindef.BOOL) { host expr call DAD_SetDragImage(him, &pptOffset) stdcall lib "shell32" }
     pub fn DAD_DragEnterEx(hwndTarget ∈ windef.HWND, ptStart ∈ windef.POINT) (r ∈ minwindef.BOOL) { host expr call DAD_DragEnterEx stdcall lib "shell32" }
     pub fn DAD_DragEnterEx2(hwndTarget ∈ windef.HWND, ptStart ∈ windef.POINT, pdtObject ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call DAD_DragEnterEx2 stdcall lib "shell32" }
     pub fn DAD_ShowDragImage(fShow ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) { host expr call DAD_ShowDragImage stdcall lib "shell32" }
     pub fn DAD_DragMove(pt ∈ windef.POINT) (r ∈ minwindef.BOOL) { host expr call DAD_DragMove stdcall lib "shell32" }
     pub fn DAD_DragLeave() (r ∈ minwindef.BOOL) { host expr call DAD_DragLeave stdcall lib "shell32" }
     pub fn ReadCabinetState(pcs ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where len(pcs) <= 2^31-1 { host expr call ReadCabinetState(pcs, len(pcs)) stdcall lib "shell32" }
+    pub fn WriteCabinetState(pcs ∈ CABINETSTATE) (r ∈ minwindef.BOOL) { host expr call WriteCabinetState(&pcs) stdcall lib "shell32" }
     pub fn DriveType(iDrive ∈ minwindef.INT) (r ∈ minwindef.INT) { host expr call DriveType stdcall lib "shell32" }
     pub fn RealDriveType(iDrive ∈ minwindef.INT, fOKToHitNet ∈ minwindef.BOOL) (r ∈ minwindef.INT) { host expr call RealDriveType stdcall lib "shell32" }
     pub fn IsNetDrive(iDrive ∈ minwindef.INT) (r ∈ minwindef.INT) { host expr call IsNetDrive stdcall lib "shell32" }
     pub fn Shell_MergeMenus(hmDst ∈ windef.HMENU, hmSrc ∈ windef.HMENU, uInsert ∈ minwindef.UINT, uIDAdjust ∈ minwindef.UINT, uIDAdjustMax ∈ minwindef.UINT, uFlags ∈ minwindef.ULONG) (r ∈ minwindef.UINT) { host expr call Shell_MergeMenus stdcall lib "shell32" }
     pub fn SHFormatDrive(hwnd ∈ windef.HWND, drive ∈ minwindef.UINT, fmtID ∈ minwindef.UINT, options ∈ minwindef.UINT) (r ∈ minwindef.DWORD) { host expr call SHFormatDrive stdcall lib "shell32" }
     pub fn SHDestroyPropSheetExtArray(hpsxa ∈ HPSXA) () { host stmt call SHDestroyPropSheetExtArray stdcall lib "shell32" }
-    pub fn SHFindFiles(pidlFolder ∈ Option(ptr), pidlSaveFile ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call SHFindFiles stdcall lib "shell32" }
+    pub fn SHFindFiles(pidlFolder ∈ Option(shtypes.LPCITEMIDLIST), pidlSaveFile ∈ Option(shtypes.LPCITEMIDLIST)) (r ∈ minwindef.BOOL) { host expr call SHFindFiles stdcall lib "shell32" }
     pub fn SHRestricted(rest ∈ RESTRICTIONS) (r ∈ minwindef.DWORD) { host expr call SHRestricted stdcall lib "shell32" }
+    pub fn SignalFileOpen(pidl ∈ shtypes.LPCITEMIDLIST) (r ∈ minwindef.BOOL) { host expr call SignalFileOpen stdcall lib "shell32" }
     pub fn SHStartNetConnectionDialogW(hwnd ∈ Option(windef.HWND), pszRemoteName ∈ Option(ptr), dwType ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) { host expr call SHStartNetConnectionDialogW stdcall lib "shell32" }
     pub fn SHDefExtractIconA(pszIconFile ∈ String, iIndex ∈ minwindef.INT, uFlags ∈ minwindef.UINT, nIconSize ∈ minwindef.UINT) (phiconLarge ∈ Option(windef.HICON), phiconSmall ∈ Option(windef.HICON), r ∈ winnt.HRESULT) where nulfree(pszIconFile) { host expr call SHDefExtractIconA(pszIconFile, iIndex, uFlags, &phiconLarge, &phiconSmall, nIconSize) stdcall lib "shell32" }
     pub fn Shell_GetImageLists() (phiml ∈ Option(commctrl.HIMAGELIST), phimlSmall ∈ Option(commctrl.HIMAGELIST), r ∈ minwindef.BOOL) { host expr call Shell_GetImageLists(&phiml, &phimlSmall) stdcall lib "shell32" }
     pub fn Shell_GetCachedImageIndexA(pszIconPath ∈ String, iIconIndex ∈ minwindef.INT, uIconFlags ∈ minwindef.UINT) (r ∈ minwindef.INT) where nulfree(pszIconPath) { host expr call Shell_GetCachedImageIndexA stdcall lib "shell32" }
     pub fn PifMgr_GetProperties(hProps ∈ Option(winnt.HANDLE), pszGroup ∈ String, lpProps ∈ Array(0..255) inout, flOpt ∈ minwindef.UINT) (r ∈ minwindef.INT) where nulfree(pszGroup) && len(lpProps) <= 2^31-1 { host expr call PifMgr_GetProperties(hProps, pszGroup, lpProps, len(lpProps), flOpt) stdcall lib "shell32" }
     pub fn PifMgr_GetProperties_null(hProps ∈ Option(winnt.HANDLE), lpProps ∈ Array(0..255) inout, flOpt ∈ minwindef.UINT) (r ∈ minwindef.INT) where len(lpProps) <= 2^31-1 { host expr call PifMgr_GetProperties(hProps, NULL, lpProps, len(lpProps), flOpt) stdcall lib "shell32" }
+    pub fn PifMgr_GetProperties_null_lpProps(hProps ∈ Option(winnt.HANDLE), pszGroup ∈ String, cbProps ∈ minwindef.INT, flOpt ∈ minwindef.UINT) (r ∈ minwindef.INT) where nulfree(pszGroup) && cbProps == 0 { host expr call PifMgr_GetProperties(hProps, pszGroup, NULL, cbProps, flOpt) stdcall lib "shell32" }
     pub fn PifMgr_SetProperties(hProps ∈ Option(winnt.HANDLE), pszGroup ∈ String, lpProps ∈ Array(0..255), flOpt ∈ minwindef.UINT) (r ∈ minwindef.INT) where nulfree(pszGroup) && len(lpProps) <= 2^31-1 ensure lpProps' == lpProps { host expr call PifMgr_SetProperties(hProps, pszGroup, lpProps, len(lpProps), flOpt) stdcall lib "shell32" }
     pub fn PifMgr_SetProperties_null(hProps ∈ Option(winnt.HANDLE), lpProps ∈ Array(0..255), flOpt ∈ minwindef.UINT) (r ∈ minwindef.INT) where len(lpProps) <= 2^31-1 ensure lpProps' == lpProps { host expr call PifMgr_SetProperties(hProps, NULL, lpProps, len(lpProps), flOpt) stdcall lib "shell32" }
     pub fn PifMgr_CloseProperties(hProps ∈ Option(winnt.HANDLE), flOpt ∈ minwindef.UINT) (r ∈ Option(winnt.HANDLE)) { host expr call PifMgr_CloseProperties stdcall lib "shell32" niche NULL }
@@ -66,6 +99,8 @@ module windows/shlobj_core {
     pub fn IsUserAnAdmin() (r ∈ minwindef.BOOL) { host expr call IsUserAnAdmin stdcall lib "shell32" }
     pub fn SHShellFolderView_Message(hwndMain ∈ windef.HWND, uMsg ∈ minwindef.UINT, lParam ∈ minwindef.LPARAM) (r ∈ minwindef.LRESULT) { host expr call SHShellFolderView_Message stdcall lib "shell32" }
     pub fn SHGetSetSettings(lpss ∈ Option(ptr), dwMask ∈ minwindef.DWORD, bSet ∈ minwindef.BOOL) () { host stmt call SHGetSetSettings stdcall lib "shell32" }
+    pub fn SHGetSetSettings_lpss(lpss ∈ SHELLSTATEA inout, dwMask ∈ minwindef.DWORD, bSet ∈ minwindef.BOOL) () { host stmt call SHGetSetSettings(&lpss, dwMask, bSet) stdcall lib "shell32" }
+    pub fn SHGetSettings(dwMask ∈ minwindef.DWORD) (psfs ∈ SHELLFLAGSTATE) { host stmt call SHGetSettings(&psfs, dwMask) stdcall lib "shell32" }
     pub fn SHPathPrepareForWriteA(hwnd ∈ Option(windef.HWND), punkEnableModless ∈ Option(ptr), pszPath ∈ String, dwFlags ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) where nulfree(pszPath) { host expr call SHPathPrepareForWriteA stdcall lib "shell32" }
     pub fn SHGetAttributesFromDataObject(pdo ∈ Option(ptr), dwAttributeMask ∈ minwindef.DWORD) (pdwAttributes ∈ minwindef.DWORD, pcItems ∈ minwindef.UINT, r ∈ winnt.HRESULT) { host expr call SHGetAttributesFromDataObject(pdo, dwAttributeMask, &pdwAttributes, &pcItems) stdcall lib "shell32" }
     pub GIL_OPENICON = 1
@@ -823,22 +858,18 @@ module windows/shlobj_core {
     pub IESHORTCUT_BACKGROUNDTAB = 8
 }
 // left out, BROWSEINFOA: LPCITEMIDLIST differs between x86_64 and i686: SHBrowseForFolderA
-// left out, CABINETSTATE: CABINETSTATE has a field of bits: WriteCabinetState
 // left out, CSFV: LPCITEMIDLIST differs between x86_64 and i686: SHCreateShellFolderViewEx
 // left out, DEFCONTEXTMENU: LPCITEMIDLIST differs between x86_64 and i686: SHCreateDefaultContextMenu
-// left out, ITEMIDLIST: its field mkid is a SHITEMID: its last field, abID, is as long as the rest of it: CIDLData_CreateFromIDArray, ILClone, ILCloneFirst, ILFindChild, ILFindLastID, ILIsEqual, ILIsParent, SHBindToFolderIDListParent, SHBindToFolderIDListParentEx, SHBindToObject, SHBindToParent, SHCreateShellItem, SHGetPathFromIDListA, SHGetPathFromIDListEx, SHHandleUpdateImage, SHOpenFolderAndSelectItems, SignalFileOpen
+// left out, FORMATETC: it holds an address, and a program has none to give: SHCreateStdEnumFmtEtc
 // left out, OPENASINFO: it holds an address, and a program has none to give: SHOpenWithDialog
 // left out, SFV_CREATE: it holds an address, and a program has none to give: SHCreateShellFolderView
 // left out, SHChangeNotifyEntry: LPCITEMIDLIST differs between x86_64 and i686: SHChangeNotifyRegister
-// left out, SHELLFLAGSTATE: SHELLFLAGSTATE has a field of bits: SHGetSettings
 // left out, SHFOLDERCUSTOMSETTINGS: it holds an address, and a program has none to give: SHGetSetFolderCustomSettings
 // left out, SHITEMID: its last field, abID, is as long as the rest of it: ILAppendID
-// left out, UTF-16 text: GetFileNameFromBrowse, PathCleanupSpec, PathGetShortPath, PathIsExe, PathMakeUniqueName, PathResolve, PathYetAnotherMakeUniqueName, PickIconDlg, PifMgr_OpenProperties, SHCLSIDFromString, SHCreateDirectory, SHCreateFileExtractIconW, SHILCreateFromPath, SHObjectProperties, SHParseDisplayName, SHSetKnownFolderPath, SHValidateUNC, Shell_GetCachedImageIndex, Win32DeleteFile
-// left out, a COM interface: AssocGetDetailsOfPropKey, ILLoadFromStreamEx, ILSaveToStream, SHDoDragDrop, SHGetDataFromIDListA, SHGetRealIDL, SHLimitInputEdit, SHMapPIDLToSystemImageListIndex, SHPropStgCreate, SHPropStgReadMultiple, SHPropStgWriteMultiple, StgMakeUniqueName
-// left out, a pointer whose direction the header does not say: DAD_AutoScroll, DAD_SetDragImage, SHChangeNotification_Lock, SHCoCreateInstance, SHGetDesktopFolder, SHGetFolderLocation, SHGetInstanceExplorer, SHGetKnownFolderIDList, SHGetKnownFolderItem, SHGetKnownFolderPath, SHGetMalloc, SHGetSpecialFolderLocation
-// left out, a table of FORMATETC, and a C table here is of bytes: SHCreateStdEnumFmtEtc
-// left out, a table of addresses: CDefFolderMenu_Create2, SHCreateDataObject
-// left out, it answers an address: ILCombine, ILCreateFromPathA, ILGetNext, OpenRegStream, SHAlloc, SHCloneSpecialIDList, SHFind_InitMenuPopup
+// left out, UTF-16 text: GetFileNameFromBrowse, PathCleanupSpec, PathGetShortPath, PathIsExe, PathMakeUniqueName, PathResolve, PathYetAnotherMakeUniqueName, PickIconDlg, PifMgr_OpenProperties, SHCLSIDFromString, SHCreateDirectory, SHCreateFileExtractIconW, SHGetPathFromIDListEx, SHILCreateFromPath, SHObjectProperties, SHParseDisplayName, SHSetKnownFolderPath, SHValidateUNC, Shell_GetCachedImageIndex, Win32DeleteFile
+// left out, a COM interface: AssocGetDetailsOfPropKey, CDefFolderMenu_Create2, CIDLData_CreateFromIDArray, ILLoadFromStreamEx, ILSaveToStream, SHCreateShellItem, SHDoDragDrop, SHGetDataFromIDListA, SHGetDesktopFolder, SHGetInstanceExplorer, SHGetMalloc, SHGetRealIDL, SHLimitInputEdit, SHMapPIDLToSystemImageListIndex, SHPropStgCreate, SHPropStgReadMultiple, SHPropStgWriteMultiple, StgMakeUniqueName
+// left out, a pointer whose direction the header does not say: DAD_AutoScroll
+// left out, an address answered through a pointer: SHBindToFolderIDListParent, SHBindToFolderIDListParentEx, SHBindToObject, SHBindToParent, SHCoCreateInstance, SHCreateDataObject, SHGetKnownFolderItem, SHGetKnownFolderPath
+// left out, it answers an address: OpenRegStream, SHAlloc, SHFind_InitMenuPopup
 // left out, it is given a function, and SAL does not say until when the host calls it: SHAddFromPropSheetExtArray, SHReplaceFromPropSheetExtArray
-// left out, it is in several DLLs, shell32.dll and shfolder.dll: SHGetFolderPathA
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): ILCreateFromPathW, SHBrowseForFolderW, SHCreateDirectoryExW, SHDefExtractIconW, SHGetDataFromIDListW, SHGetFolderPathAndSubDirW, SHGetFolderPathW, SHGetIconOverlayIndexW, SHGetPathFromIDListW, SHGetSpecialFolderPathW, SHPathPrepareForWriteW, SHSetFolderPathW, SHUpdateImageW, Shell_GetCachedImageIndexW

@@ -26,5 +26,15 @@ module windows/datetimeapi {
     }
 }
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
-// left out, UTF-16 text: GetDateFormatEx, GetDurationFormatEx, GetTimeFormatEx
+module windows/datetimeapi {
+    use windows/minwinbase
+    use windows/minwindef
+    use windows/winnt
+    pub fn GetTimeFormatEx(lpLocaleName ∈ Option(ptr), dwFlags ∈ minwindef.DWORD, lpTime ∈ Option(ptr), lpFormat ∈ Option(ptr), lpTimeStr ∈ Option(ptr), cchTime ∈ minwindef.INT) (r ∈ minwindef.INT) where cchTime == 0 { host expr call GetTimeFormatEx stdcall lib "kernel32" }
+    pub fn GetTimeFormatEx_lpTime(lpLocaleName ∈ Option(ptr), dwFlags ∈ minwindef.DWORD, lpTime ∈ minwinbase.SYSTEMTIME, lpFormat ∈ Option(ptr), lpTimeStr ∈ Option(ptr), cchTime ∈ minwindef.INT) (r ∈ minwindef.INT) where cchTime == 0 { host expr call GetTimeFormatEx(lpLocaleName, dwFlags, &lpTime, lpFormat, lpTimeStr, cchTime) stdcall lib "kernel32" }
+    pub fn GetDateFormatEx(lpLocaleName ∈ Option(ptr), dwFlags ∈ minwindef.DWORD, lpDate ∈ Option(ptr), lpFormat ∈ Option(ptr), lpDateStr ∈ Option(ptr), cchDate ∈ minwindef.INT, lpCalendar ∈ Option(ptr)) (r ∈ minwindef.INT) where cchDate == 0 { host expr call GetDateFormatEx stdcall lib "kernel32" }
+    pub fn GetDateFormatEx_lpDate(lpLocaleName ∈ Option(ptr), dwFlags ∈ minwindef.DWORD, lpDate ∈ minwinbase.SYSTEMTIME, lpFormat ∈ Option(ptr), lpDateStr ∈ Option(ptr), cchDate ∈ minwindef.INT, lpCalendar ∈ Option(ptr)) (r ∈ minwindef.INT) where cchDate == 0 { host expr call GetDateFormatEx(lpLocaleName, dwFlags, &lpDate, lpFormat, lpDateStr, cchDate, lpCalendar) stdcall lib "kernel32" }
+    pub fn GetDurationFormatEx(lpLocaleName ∈ Option(ptr), dwFlags ∈ minwindef.DWORD, lpDuration ∈ Option(ptr), ullDuration ∈ winnt.ULONGLONG, lpFormat ∈ Option(ptr), lpDurationStr ∈ Option(ptr), cchDuration ∈ minwindef.INT) (r ∈ minwindef.INT) where cchDuration == 0 { host expr call GetDurationFormatEx stdcall lib "kernel32" }
+    pub fn GetDurationFormatEx_lpDuration(lpLocaleName ∈ Option(ptr), dwFlags ∈ minwindef.DWORD, lpDuration ∈ minwinbase.SYSTEMTIME, ullDuration ∈ winnt.ULONGLONG, lpFormat ∈ Option(ptr), lpDurationStr ∈ Option(ptr), cchDuration ∈ minwindef.INT) (r ∈ minwindef.INT) where cchDuration == 0 { host expr call GetDurationFormatEx(lpLocaleName, dwFlags, &lpDuration, ullDuration, lpFormat, lpDurationStr, cchDuration) stdcall lib "kernel32" }
+}
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): GetDateFormatW, GetTimeFormatW

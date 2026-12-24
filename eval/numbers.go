@@ -38,7 +38,8 @@ func (e *ev) inNumbers(v Val, ty string) *ir.Prop {
 		n := new(big.Rat).Mul(q, new(big.Rat).SetInt(d))
 		in = n.IsInt() && q.Cmp(new(big.Rat).SetInt(lo)) >= 0 && q.Cmp(new(big.Rat).SetInt(hi)) <= 0
 	} else if lo, hi, ok := core.F64Range(ty); ok {
-		in = core.GridF64.Contains(q) && q.Cmp(lo.Rat()) >= 0 && q.Cmp(hi.Rat()) <= 0
+		g, _ := core.FloatGrid(ty)
+		in = g.Contains(q) && q.Cmp(lo.Rat()) >= 0 && q.Cmp(hi.Rat()) <= 0
 	}
 	if in {
 		return ir.True

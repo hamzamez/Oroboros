@@ -127,6 +127,8 @@ module js {
     fn fmul(a ∈ F64, b ∈ F64) (r ∈ F64) pure ensure r == round(F64, a * b) { host expr "${a} * ${b}" }
     fn fdiv(a ∈ F64, b ∈ F64) (r ∈ F64) pure ensure r == round(F64, a ÷ b) { host expr "${a} / ${b}" }
     // An integer of the word is a Number already, and is that double.
+    // onto binary32, whose elements are numbers (ADR 0291)
+    pub fn fsingle(x ∈ F64) (r ∈ float(2, 24, -126, 127)) pure ensure r == round(float(2, 24, -126, 127), x) { host expr "Math.fround(${x})" }
     pub fn fint(n ∈ Word) (r ∈ F64) pure ensure r == round(F64, n) { host expr "${n}" }
 
     // ---- the host's double (numbers.md §6.3): NaN, the two infinities and two zeros beside F64's values. F64 ⊆ number is the target's own file's; the way back is `num.of_double`,

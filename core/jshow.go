@@ -1,6 +1,7 @@
 package core
 
 import (
+	"fmt"
 	"math"
 	"math/big"
 	"strconv"
@@ -166,6 +167,14 @@ func ShowSet(ty string) string {
 				former = DecSetName + "(" + itoa(k) + ", "
 			}
 			return former + endpointJ(lo.String()) + ".." + endpointJ(hi.String()) + ")"
+		}
+	case strings.HasPrefix(ty, FloatSetName+" "):
+		if g, ends, ok := floatFields(ty); ok {
+			set := fmt.Sprintf("float(2, %d, %d, %d)", g.P, g.Emin, g.Emax)
+			if len(ends) == 0 {
+				return set
+			}
+			return "set { x ∈ " + set + " : " + ends[0] + " <= x && x <= " + ends[1] + " }"
 		}
 	case strings.HasPrefix(ty, F64Name+" "):
 		if lo, hi, ok := F64Range(ty); ok {

@@ -147,6 +147,9 @@ module llvm {
     // An integer within ±2⁵³ is a double, so `sitofp` of it is exact: its
     // rounding is itself.
     pub fn fint(n ∈ -2^53..2^53) (r ∈ F64) pure ensure r == round(F64, n) { host expr "sitofp ${n} to double" }
+    // ONTO C's float, binary32 (ADR 0291): `fptrunc` rounds a double to the nearest float, and `fpext`, exact, gives back the
+    // double that is it. LLVM makes `fadd float` of the pair around `fadd double` where both operands were floats.
+    pub fn fsingle(x ∈ F64) (r ∈ float(2, 24, -126, 127)) pure ensure r == round(float(2, 24, -126, 127), x) { host expr "%s${#} = fptrunc ${x} to float\n${r} = fpext float %s${#} to double" }
     // N's order on F64 is IEEE's on finite doubles, which compares them as
     // reals (§5.11): `fcmp oeq` reads −0 = +0, as d does. With NaN not in F64,
     // an ordered predicate and its unordered twin agree on every pair; the

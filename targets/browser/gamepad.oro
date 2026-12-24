@@ -1,3 +1,7 @@
+// The controllers a player holds: getGamepads gives them by place, nothing where there is none, each as it is at that moment. A page asks again at each step, since
+// a Gamepad read before may never change. A browser shows none until a button is pressed. axes are the host's doubles of -1..1, compared by js's own `<`; where mapping
+// is standard the first is the left stick from left to right, and buttons 12 to 15 are the cross. In a frame its page forbids them, getGamepads throws a
+// SecurityError: not said, the page that frames this one having asked for it.
 module browser/Gamepad {
     pub fn id(self ∈ browser.Gamepad) (String) { host expr "${self}.id" }
     pub fn index(self ∈ browser.Gamepad) (-2^31..2^31-1) { host expr "${self}.index" }

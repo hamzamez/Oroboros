@@ -1,3 +1,5 @@
+// A photograph taken by a camera that is already open: takePhoto promises a file, grabFrame a picture as the video shows it. The track is a video's: of another kind
+// the constructor throws, which only a wrong program meets. What the camera will not do comes as a promise that fails.
 module browser/FillLightMode {
     pub fn auto() (browser.FillLightMode) pure { host expr "\"auto\"" }
     pub fn off() (browser.FillLightMode) pure { host expr "\"off\"" }

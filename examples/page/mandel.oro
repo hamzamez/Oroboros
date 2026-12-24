@@ -1,0 +1,89 @@
+// The Mandelbrot set, a point of the canvas a point c of the plane: is z² + c, from 0 and
+// over again, ever farther than 2 from it? A press brings what is under it to the middle and
+// twice as near. The page is mandel.html beside this file:
+//
+//   oro build -target=browser -o=mandel.mjs examples/page/mandel.oro
+//
+// A coordinate is a whole number of 2⁻²²ths, so each product is exact and the picture is a
+// function of the place alone.
+use browser
+use browser/CanvasRenderingContext2D as cx
+use browser/document
+use browser/EventTarget
+use browser/HTMLCanvasElement
+use browser/HTMLElement
+use browser/ImageData
+use browser/MouseEvent
+
+one = 4194304      // 2²²
+side = 128         // the canvas, mandel.html's
+most = 100         // steps before a point is said to stay
+
+// how many steps leave the disc of 2, `most` where none does
+fn steps(a ∈ -14680064..14680064, b ∈ -14680064..14680064) (0..most) {
+    loop x = 0, y = 0, n = 0 {
+        n < most -> {
+            xx = x * x
+            yy = y * y
+            if xx + yy <= 4 * one * one { again((xx - yy) / one + a, 2 * x * y / one + b, n + 1) } else { n }
+        }
+        else -> n
+    }
+}
+
+// the canvas's middle at (u, v), a point of it `near` from the next
+fn draw(c ∈ browser.CanvasRenderingContext2D, u ∈ -8388608..8388608, v ∈ -8388608..8388608, near ∈ 1..98304) () {
+    var p := array { 255 : i ∈ 0..4*side*side-1 }
+    loop j = 0, i = 0 {
+        j == side -> ()
+        i == side -> again(j + 1, 0)
+        else -> {
+            n = steps(u + (i - 64) * near, v + (j - 64) * near)
+            at = 4 * (side * j + i)
+            p[at] := if n == most { 0 } else { 255 - 2 * n }
+            p[at + 1] := if n == most { 0 } else { 255 - n }
+            p[at + 2] := if n == most { 0 } else { 255 }
+            again(j, i + 1)
+        }
+    }
+    cx.putImageData(c, ImageData.new3_Ints(p, side, side), 0, 0)
+}
+
+// the point under a press at i, where the middle is u
+fn under(u ∈ -8388608..8388608, i ∈ -2^32..2^32, near ∈ 1..98304) (Int) {
+    if 0 <= i && i < side { u + (i - 64) * near } else { u }
+}
+
+fn start() (Option(())) {
+    try 'some(e) = document.getElementById("plane"), 'some(k) = `browser.as`(browser.HTMLCanvasElement)(e),
+        'some(v) = HTMLCanvasElement.getContext(k, "2d"), 'some(c) = `browser.as`(browser.CanvasRenderingContext2D)(v) {
+        var u := -2097152
+        var w := 0
+        var near := 98304
+        // Of what a kept function finds in a cell nothing is known, so it is asked.
+        show = fn(x, y, d) {
+            if -8388608 <= x && x <= 8388608 && -8388608 <= y && y <= 8388608 && 1 <= d && d <= 98304 {
+                u := x
+                w := y
+                near := d
+                draw(c, x, y, d)
+            }
+        }
+        show(-2097152, 0, 98304)
+        EventTarget.addEventListener(k, "click", fn(e) {
+            case `browser.as`(browser.MouseEvent)(e) {
+                'none -> ()
+                'some(m) -> {
+                    // where in the canvas, the page not being scrolled: offsetX is a double
+                    (x, y, d) = (u, w, near)
+                    if -8388608 <= x && x <= 8388608 && -8388608 <= y && y <= 8388608 && 1 <= d && d <= 98304 {
+                        show(under(x, MouseEvent.clientX(m) - HTMLElement.offsetLeft(k), d), under(y, MouseEvent.clientY(m) - HTMLElement.offsetTop(k), d), d / 2)
+                    }
+                }
+            }
+        })
+        'some(())
+    }
+}
+
+export fn main() { ignore(start()) }

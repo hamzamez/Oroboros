@@ -1,0 +1,98 @@
+// A ring of a table's numbers, drawn in SVG: a slice a row, as long round the ring as its
+// number is of their sum, and what it is said where the pointer rests on it. A slice is a
+// whole circle of which one dash is drawn: the circle's length is said to be the sum, so the
+// dash is the number and begins where the ones before it end, and no angle is computed. The
+// page is ring.html beside this file:
+//
+//   oro build -target=browser -o=ring.mjs examples/page/ring.oro
+use browser
+use browser/document
+use browser/Element
+use browser/HTMLCollection
+use browser/HTMLTableElement
+use browser/HTMLTableRowElement
+use browser/Node
+use browser/SVGAnimatedLength
+use browser/SVGCircleElement
+use browser/SVGLength
+
+most = 64          // rows
+svg = "http://www.w3.org/2000/svg"
+
+// The number a text begins with, at most 99999, and 0 where it begins with none.
+fn number(s ∈ String) (0..99999) {
+    b = utf8_encode(s)
+    loop i = 0, v = 0 {
+        i < len(b) && v < 10000 -> {
+            d = b[i]
+            if 48 <= d && d <= 57 { again(i + 1, v * 10 + d - 48) } else { v }
+        }
+        else -> v
+    }
+}
+
+// what a row says in a column, and nothing where it has none
+fn cell(rows ∈ browser.HTMLCollection, i ∈ 0..most, j ∈ 0..1) (String) {
+    case HTMLCollection.item(rows, i) {
+        'none -> ""
+        'some(e) -> case `browser.as`(browser.HTMLTableRowElement)(e) {
+            'none -> ""
+            'some(r) -> case HTMLCollection.item(HTMLTableRowElement.cells(r), j) {
+                'none -> ""
+                'some(c) -> case Node.textContent(c) { 'none -> ""; 'some(s) -> s }
+            }
+        }
+    }
+}
+
+fn put(l ∈ browser.SVGAnimatedLength, v ∈ 0..100) () { SVGLength.set_value(SVGAnimatedLength.baseVal(l), v) }
+
+fn slice(ring ∈ browser.Element, name ∈ String, v ∈ 0..99999, before ∈ 0..6399936, sum ∈ 1..6399936, hue ∈ 0..359) () {
+    e = document.createElementNS(svg, "circle")
+    title = document.createElementNS(svg, "title")
+    case `browser.as`(browser.SVGCircleElement)(e) {
+        'none -> ()
+        'some(c) -> {
+            put(SVGCircleElement.cx(c), 50)
+            put(SVGCircleElement.cy(c), 50)
+            put(SVGCircleElement.r(c), 40)
+        }
+    }
+    ignore(Element.setAttribute(e, "pathLength", decimal(sum)))
+    ignore(Element.setAttribute(e, "stroke-dasharray", decimal(v) ++ " " ++ decimal(sum - v)))
+    ignore(Element.setAttribute(e, "stroke-dashoffset", "-" ++ decimal(before)))
+    ignore(Element.setAttribute(e, "stroke", "hsl(" ++ decimal(hue) ++ " 70% 50%)"))
+    Node.set_textContent(title, name ++ ": " ++ decimal(v) ++ " of " ++ decimal(sum) ++ ", " ++ decimal((200 * v + sum) / (2 * sum)) ++ "%")
+    ignore(Node.appendChild(e, title))
+    ignore(Node.appendChild(ring, e))
+}
+
+fn draw(rows ∈ browser.HTMLCollection, ring ∈ browser.Element) () {
+    var a := array { 0 : i ∈ 0..most-1 }
+    (n, sum) = loop i = 0, sum = 0 {
+        i < most && i < HTMLCollection.length(rows) -> {
+            v = number(cell(rows, i, 1))
+            a[i] := v
+            again(i + 1, sum + v)
+        }
+        else -> (i, sum)
+    }
+    if 0 < sum && sum <= 6399936 {
+        loop i = 0, before = 0 {
+            i < n && a[i] <= sum -> {
+                if a[i] > 0 { slice(ring, cell(rows, i, 0), a[i], before, sum, i * 360 / n) }
+                again(i + 1, before + a[i])
+            }
+            else -> ()
+        }
+    }
+}
+
+fn start() (Option(())) {
+    try 'some(e) = document.getElementById("table"), 'some(t) = `browser.as`(browser.HTMLTableElement)(e), 'some(ring) = document.getElementById("ring") {
+        draw(HTMLTableElement.rows(t), ring)
+        'some(())
+    }
+}
+
+export fn main() { ignore(start()) }

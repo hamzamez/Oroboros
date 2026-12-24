@@ -92,11 +92,11 @@ module go/image {
     pub fn NewCMYK(r ∈ Rectangle) (m ∈ CMYK) where 0 <= `go/image/Rectangle`.Dx(r) && `go/image/Rectangle`.Dx(r) <= 2^22 && 0 <= `go/image/Rectangle`.Dy(r) && `go/image/Rectangle`.Dy(r) <= 2^22 ensure m ↦ _ && r' ↦ _ { host expr "image.NewCMYK(${r})" import "image" }
     pub fn NewPaletted(r ∈ Rectangle, p ∈ color.Palette) (Paletted) where 0 <= `go/image/Rectangle`.Dx(r) && `go/image/Rectangle`.Dx(r) <= 2^22 && 0 <= `go/image/Rectangle`.Dy(r) && `go/image/Rectangle`.Dy(r) <= 2^22 { host expr "image.NewPaletted(${r}, ${p})" import "image" }
     pub fn NewYCbCr(r ∈ Rectangle, subsampleRatio ∈ 0..5) (m ∈ YCbCr) where 0 <= `go/image/Rectangle`.Dx(r) && `go/image/Rectangle`.Dx(r) <= 2^22 && 0 <= `go/image/Rectangle`.Dy(r) && `go/image/Rectangle`.Dy(r) <= 2^22 &&
-            `go/image/Rectangle`.MaxX(r) <= 2^62 && `go/image/Rectangle`.MaxY(r) <= 2^62 ensure m ↦ _ && r' ↦ _ {
+            0 <= `go/image/Rectangle`.MinX(r) && `go/image/Rectangle`.MinX(r) <= `go/image/Rectangle`.MaxX(r) && `go/image/Rectangle`.MaxX(r) <= 2^62 && 0 <= `go/image/Rectangle`.MinY(r) && `go/image/Rectangle`.MinY(r) <= `go/image/Rectangle`.MaxY(r) && `go/image/Rectangle`.MaxY(r) <= 2^62 ensure m ↦ _ && r' ↦ _ {
         host expr "image.NewYCbCr(${r}, image.YCbCrSubsampleRatio(${subsampleRatio}))" import "image"
     }
     pub fn NewNYCbCrA(r ∈ Rectangle, subsampleRatio ∈ 0..5) (m ∈ NYCbCrA) where 0 <= `go/image/Rectangle`.Dx(r) && `go/image/Rectangle`.Dx(r) <= 2^22 && 0 <= `go/image/Rectangle`.Dy(r) && `go/image/Rectangle`.Dy(r) <= 2^22 &&
-            `go/image/Rectangle`.MaxX(r) <= 2^62 && `go/image/Rectangle`.MaxY(r) <= 2^62 ensure m ↦ _ && r' ↦ _ {
+            0 <= `go/image/Rectangle`.MinX(r) && `go/image/Rectangle`.MinX(r) <= `go/image/Rectangle`.MaxX(r) && `go/image/Rectangle`.MaxX(r) <= 2^62 && 0 <= `go/image/Rectangle`.MinY(r) && `go/image/Rectangle`.MinY(r) <= `go/image/Rectangle`.MaxY(r) && `go/image/Rectangle`.MaxY(r) <= 2^62 ensure m ↦ _ && r' ↦ _ {
         host expr "image.NewNYCbCrA(${r}, image.YCbCrSubsampleRatio(${subsampleRatio}))" import "image"
     }
     // the image of one colour everywhere, the constant function, and the package's four

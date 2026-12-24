@@ -636,7 +636,8 @@ module go/go/types {
         pub fn String(self ∈ `go/go/types`.Instance) (bytestring) pure { host expr "${self}.String()" }
     }
     module TypeAndValue {
-        pub fn Type(self ∈ `go/go/types`.TypeAndValue) (`go/go/types`.Type) pure { host expr "${self}.Type" }
+        // none of an operand whose error Go does not report: a name of the invalid type
+        pub fn Type(self ∈ `go/go/types`.TypeAndValue) (Option(`go/go/types`.Type)) pure { host expr "${self}.Type" }
         // of a constant
         pub fn Value(self ∈ `go/go/types`.TypeAndValue) (Option(`go/go/constant`.Value)) pure { host expr "${self}.Value" }
         pub fn Addressable(self ∈ `go/go/types`.TypeAndValue) (Bool) pure { host expr "${self}.Addressable()" }

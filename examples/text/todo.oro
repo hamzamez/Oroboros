@@ -62,7 +62,11 @@ fn file(out, name) (0..1) {
             Scanner.SetMode(s, scanner.GoTokens - scanner.SkipComments)
             loop token = Scanner.Scan(s) {
                 token == scanner.EOF -> ()
-                else -> { if token == scanner.Comment { notes(out, name, Scanner.TokenText(s), Position.Line(Scanner.Position(s))) } else { () }; again(Scanner.Scan(s)) }
+                else -> {
+                    at = Position.Line(Scanner.Position(s))
+                    if token == scanner.Comment && at > 0 { notes(out, name, Scanner.TokenText(s), at) } else { () }
+                    again(Scanner.Scan(s))
+                }
             }
             ignore(File.Close(f))
             if Scanner.ErrorCount(s) > 0 { 1 } else { 0 }

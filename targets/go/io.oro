@@ -253,7 +253,7 @@ module go/io {
 
     // ------------------------------------------------------------ the sections
     // NOT pure: each a fresh cursor with mutable state.
-    pub fn NewSectionReader(r ∈ ReaderAt, off ∈ -2^63..2^63-1, n ∈ -2^63..2^63-1) (SectionReader) {
+    pub fn NewSectionReader(r ∈ ReaderAt, off ∈ -2^63..2^63-1, n ∈ -2^63..2^63-1) (SectionReader) where off >= 0 {
         host expr "io.NewSectionReader(${r}, int64(${off}), int64(${n}))" import "io"
     }
     pub fn NewOffsetWriter(w ∈ WriterAt, off ∈ -2^63..2^63-1) (OffsetWriter) {

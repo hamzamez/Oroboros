@@ -246,12 +246,14 @@ T in the third row is a permission that the program holds between the two calls 
 logic writes that with the arrow the language has, **the table on its right in place of `_`**:
 
 ```oro
-fn waveOutPrepare(w ∈ HWAVEOUT, sound ∈ Array(0..255)) (k ∈ Queued) ensure k ↦ sound      // k is new memory of the host's, and in it is sound
-fn waveOutWrite(w ∈ HWAVEOUT, k ∈ Queued) (r ∈ MMRESULT) ensure k' ↦ _                    // k is lent, and what it holds with it
-fn waveOutUnprepare(w ∈ HWAVEOUT, k ∈ Queued) (r ∈ MMRESULT) where k ↦ _                  // k is given up, and the sound's share comes back
+fn waveOutPrepare(w ∈ HWAVEOUT, sound ∈ Array(0..255)) (k ∈ Queued) ensure k ↦ (w, sound)      // k is new memory of the host's; in it are the device and the sound
+fn waveOutWrite(w ∈ HWAVEOUT, k ∈ Queued) (r ∈ MMRESULT) where k ↦ (w, _) ensure k' ↦ (w, _)    // k is lent, and what it holds with it
+fn waveOutUnprepare(w ∈ HWAVEOUT, k ∈ Queued) (r ∈ MMRESULT) where k ↦ (w, _)                    // k is given up, and the sound's share comes back
 ```
 
-- **No word and no form is new.** `↦ _` reads "a cell whose content is not said", and `↦ sound` says it. A declaration that writes it is believed, as all of a host's are.
+The set `Queued` says which kind of thing the three share, and k which one of them (hamza's question, 2026-12-24). The first draft had `k ↦ sound`, and nothing tied k to w: a sound prepared for one device could be unprepared with another. `GlobalUnlock(h, p)` has that gap today, p being any address that a lock gave, and `ensure p ↦ (h, _)` closes it.
+
+- **No word and no form is new.** `↦ _` reads "a cell whose content is not said", and `↦ (w, sound)` says it. A declaration that writes it is believed, as all of a host's are.
 - **What the program writes is the three calls**, as in C. Nothing says when the table ends: after `waveOutUnprepare`, by the rule of shares, or later if somebody else has a share.
 - **What is refused follows from k being an object to be given up**: a path on which `waveOutUnprepare` is not called, a second call of it, a write after it. That is ADR 0191's rule for `Locked`, unchanged.
 - **To build**: k's right-hand side kept with its kind, so that k's end is the table's share given back; and a struct written once into memory of its own, whose address k is, since the three calls are given one `WAVEHDR` at one address.

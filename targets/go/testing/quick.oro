@@ -35,7 +35,7 @@ module go/testing/quick {
     }
     module Config {
         pub fn SetMaxCount(self ∈ Config, n ∈ Word) (Config) { host stmt "${self}.MaxCount = ${n}" }
-        pub fn SetMaxCountScale(self ∈ Config, x ∈ F64) (Config) { host stmt "${self}.MaxCountScale = ${x}" }
+        pub fn SetMaxCountScale(self ∈ Config, x ∈ float64) (Config) { host stmt "${self}.MaxCountScale = ${x}" }
         // the source the arguments are drawn from, its own where none is set
         pub fn SetRand(self ∈ Config, r ∈ `go/math/rand`.Rand) (Config) { host stmt "${self}.Rand = ${r}" }
     }

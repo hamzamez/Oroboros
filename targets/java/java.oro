@@ -57,6 +57,7 @@ set Map(K, V) = host "java.util.Map<${K},${V}>"
 // other target declares any, and on those `boxed` is just the type.
 repr ref(Int) host "Long"
 repr ref(F64) host "Double"
+repr ref(java.double) host "Double"
 repr ref(Bool) host "Boolean"
 
 // HOW MANY ELEMENTS A TABLE CAN HAVE HERE, and this host can say something
@@ -72,6 +73,7 @@ axiom ∀ a ∈ Array(A) : len(a) <= (2^31-1)
 
 set Int = host "long"
 set F64 = host "double"
+axiom F64 ⊆ java.double
 set Bool = host "boolean"
 set String = host "String"
 set Any = host "Object"

@@ -1,7 +1,9 @@
 // double/host on Go: the language's digits, read off the double's bits. strconv's digits are the same and its notation is not ("1e+06").
 provides go double/host {
     use go/math
+    use go
     use double/shortest
 
     pub fn numeral(x ∈ F64) (String) { shortest.numeral(math.Float64bits(x)) }
+    pub fn read(x) (Option(F64)) { if go.finite(x) { 'some(go.f64(x)) } else { 'none } }
 }

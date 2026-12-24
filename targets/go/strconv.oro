@@ -87,11 +87,11 @@ module go/strconv {
     // ---------------------------------------------------------- floats
     // The shortest decimal that rounds back (prec −1), or a fixed precision; an
     // unknown fmt byte gives "%" followed by it, and does not panic.
-    pub fn FormatFloat(f ∈ F64, fmt ∈ uint8, prec ∈ Word, bitSize ∈ Word) (String) pure
+    pub fn FormatFloat(f ∈ float64, fmt ∈ uint8, prec ∈ Word, bitSize ∈ Word) (String) pure
         where 64 <= bitSize && bitSize <= 64 {
         host expr "strconv.FormatFloat(${f}, uint8(${fmt}), ${prec}, ${bitSize})" import "strconv"
     }
-    pub fn AppendFloat(dst ∈ Array(0..255) inout, f ∈ F64, fmt ∈ uint8, prec ∈ Int,
+    pub fn AppendFloat(dst ∈ Array(0..255) inout, f ∈ float64, fmt ∈ uint8, prec ∈ Int,
         bitSize ∈ Int) (dst' ∈ Array(0..255))
         where 64 <= bitSize && bitSize <= 64 ensure len(dst') > len(dst) {
         host expr "strconv.AppendFloat(${dst}, ${f}, uint8(${fmt}), ${prec}, ${bitSize})" import "strconv"
@@ -105,7 +105,7 @@ module go/strconv {
     pub fn ParseComplex(s ∈ bytestring, bitSize ∈ Word) (go.complex128 × result.Result((), error)) pure {
         host expr "strconv.ParseComplex(${s}, ${bitSize})" import "strconv"
     }
-    pub fn ParseFloat(s ∈ bytestring, bitSize ∈ Word) (F64 × result.Result((), error)) pure {
+    pub fn ParseFloat(s ∈ bytestring, bitSize ∈ Word) (float64 × result.Result((), error)) pure {
         host expr "strconv.ParseFloat(${s}, ${bitSize})" import "strconv"
     }
 

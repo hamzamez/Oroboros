@@ -40,13 +40,13 @@ module go/runtime/metrics {
     module Value {
         pub fn Kind(self ∈ `go/runtime/metrics`.Value) (0..3) pure { host expr "int(${self}.Kind())" }
         pub fn Uint64(self ∈ `go/runtime/metrics`.Value) (0..2^64-1) pure where `go/runtime/metrics/Value`.Kind(self) == 1 { host expr "${self}.Uint64()" }
-        pub fn Float64(self ∈ `go/runtime/metrics`.Value) (F64) pure where `go/runtime/metrics/Value`.Kind(self) == 2 { host expr "${self}.Float64()" }
+        pub fn Float64(self ∈ `go/runtime/metrics`.Value) (float64) pure where `go/runtime/metrics/Value`.Kind(self) == 2 { host expr "${self}.Float64()" }
         pub fn Float64Histogram(self ∈ `go/runtime/metrics`.Value) (`go/runtime/metrics`.Float64Histogram) pure where `go/runtime/metrics/Value`.Kind(self) == 3 {
             host expr "${self}.Float64Histogram()"
         }
     }
     module Float64Histogram {
         pub fn Counts(self ∈ Float64Histogram) (Array(0..2^64-1)) pure { host expr "${self}.Counts" }
-        pub fn Buckets(self ∈ Float64Histogram) (Array(F64)) pure { host expr "${self}.Buckets" }
+        pub fn Buckets(self ∈ Float64Histogram) (Array(float64)) pure { host expr "${self}.Buckets" }
     }
 }

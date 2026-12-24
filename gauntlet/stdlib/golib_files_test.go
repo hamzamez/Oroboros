@@ -290,7 +290,7 @@ func filesTemplateFile(n int, p emit.Prim, tg *emit.Target) string {
 	}
 	body := fmt.Sprintf(p.Form, holes...)
 	if p.Kind != "stmt" {
-		if p.Result == "f64" { // a float32 is used as one and refused beside a float64: its template widens it
+		if p.Result == "f64" || p.Result == "go.float64" { // a float32 is used as one and refused beside a float64: its template widens it
 			body = "var r float64 = " + body + "\n\tused(r)"
 		} else {
 			body = "used(" + body + ")" // of any number of results

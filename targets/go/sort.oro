@@ -54,19 +54,19 @@ module go/sort {
     pub fn Strings(x ∈ Array(bytestring) inout) () {
         host stmt "sort.Strings(${x})" import "sort"
     }
-    pub fn Float64s(x ∈ Array(F64) inout) () {
+    pub fn Float64s(x ∈ Array(float64) inout) () {
         host stmt "sort.Float64s(${x})" import "sort"
     }
     pub fn IntsAreSorted(x ∈ Array(Int)) (Bool) pure { host expr "sort.IntsAreSorted(${x})" import "sort" }
     pub fn StringsAreSorted(x ∈ Array(bytestring)) (Bool) pure { host expr "sort.StringsAreSorted(${x})" import "sort" }
-    pub fn Float64sAreSorted(x ∈ Array(F64)) (Bool) pure { host expr "sort.Float64sAreSorted(${x})" import "sort" }
+    pub fn Float64sAreSorted(x ∈ Array(float64)) (Bool) pure { host expr "sort.Float64sAreSorted(${x})" import "sort" }
     pub fn SearchInts(a ∈ Array(Int), x ∈ Int) (r ∈ 0..2^63-1) pure ensure r <= len(a) {
         host expr "sort.SearchInts(${a}, ${x})" import "sort"
     }
     pub fn SearchStrings(a ∈ Array(bytestring), x ∈ bytestring) (r ∈ 0..2^63-1) pure ensure r <= len(a) {
         host expr "sort.SearchStrings(${a}, ${x})" import "sort"
     }
-    pub fn SearchFloat64s(a ∈ Array(F64), x ∈ F64) (r ∈ 0..2^63-1) pure ensure r <= len(a) {
+    pub fn SearchFloat64s(a ∈ Array(float64), x ∈ float64) (r ∈ 0..2^63-1) pure ensure r <= len(a) {
         host expr "sort.SearchFloat64s(${a}, ${x})" import "sort"
     }
     pub fn Search(n ∈ Word, f ∈ IntPred) (r ∈ 0..2^63-1) pure where n >= 0 ensure f' ↦ _ && r <= n {
@@ -99,7 +99,7 @@ module go/sort {
     pub fn StringSliceOf(x ∈ Array(bytestring)) (r ∈ StringSlice) ensure x' == x && x' ↦ _ && places(r) == len(x) {
         host expr "sort.StringSlice(slices.Clone(${x}))" import "slices" "sort"
     }
-    pub fn Float64SliceOf(x ∈ Array(F64)) (r ∈ Float64Slice) ensure x' == x && x' ↦ _ && places(r) == len(x) {
+    pub fn Float64SliceOf(x ∈ Array(float64)) (r ∈ Float64Slice) ensure x' == x && x' ↦ _ && places(r) == len(x) {
         host expr "sort.Float64Slice(slices.Clone(${x}))" import "slices" "sort"
     }
 
@@ -145,8 +145,8 @@ module go/sort {
             host stmt "${self}.Swap(${i}, ${j})"
         }
         pub fn Sort(self ∈ Float64Slice) (Float64Slice) { host stmt "${self}.Sort()" }
-        pub fn Search(self ∈ Float64Slice, x ∈ F64) (r ∈ 0..2^63-1) pure ensure r <= `go/sort`.places(self) { host expr "${self}.Search(${x})" }
-        pub fn Values(self ∈ Float64Slice) (r ∈ Array(F64)) pure ensure len(r) == `go/sort`.places(self) && r ↦ _ {
+        pub fn Search(self ∈ Float64Slice, x ∈ float64) (r ∈ 0..2^63-1) pure ensure r <= `go/sort`.places(self) { host expr "${self}.Search(${x})" }
+        pub fn Values(self ∈ Float64Slice) (r ∈ Array(float64)) pure ensure len(r) == `go/sort`.places(self) && r ↦ _ {
             host expr "slices.Clone([]float64(${self}))" import "slices"
         }
     }

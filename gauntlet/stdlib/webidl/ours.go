@@ -41,12 +41,13 @@ var prims = map[string]Set{
 	"ByteString":         {J: "String", Ours: "string", Tag: "String"},
 	"any":                {J: "browser.Value", Ours: "browser.Value", Tag: "Value"},
 	"object":             {J: "browser.Value", Ours: "browser.Value", Tag: "Value"},
-	"float":              {J: "F64", Ours: "f64", Tag: "F64"},
+	"float":              {J: "F64", Ours: "f64", Tag: "F64"}, // WebIDL's `float` and `double` are the finite ones, which are F64's; `unrestricted` has NaN and the infinities too, which are JavaScript's
+	"unrestricted float": {J: "js.number", Ours: "js.number", Tag: "F64"},
 }
 
 // the typed arrays, each the table whose representation it is on this host (targets/js/js.oro); a Float32Array is made of a table of doubles, and read as one
 var arrays = map[string]string{"Uint8Array": "octet", "Uint8ClampedArray": "octet", "Int8Array": "byte", "Uint16Array": "unsigned short", "Int16Array": "short",
-	"Uint32Array": "unsigned long", "Int32Array": "long", "Float32Array": "float", "Float64Array": "float"}
+	"Uint32Array": "unsigned long", "Int32Array": "long", "Float32Array": "unrestricted float", "Float64Array": "unrestricted float"}
 
 // formerly are the names the page has of what is written once, a LegacyWindowAlias.
 var formerly = map[string]string{"SVGPoint": "DOMPoint", "SVGRect": "DOMRect", "SVGMatrix": "DOMMatrix", "WebKitCSSMatrix": "DOMMatrix", "webkitURL": "URL"}
@@ -114,8 +115,10 @@ func (d *IDL) Of(t Type, in bool, known Known) ([]Set, string) {
 		t.Name = n
 	}
 	switch t.Name {
-	case "double", "unrestricted double", "unrestricted float":
+	case "double":
 		return one(prims["float"])
+	case "unrestricted double":
+		return one(prims["unrestricted float"])
 	case "BufferSource", "AllowSharedBufferSource", "ArrayBufferView":
 		if in {
 			return one(table(prims["octet"]))

@@ -17,6 +17,6 @@ fn sum(v) {
         else -> again(go.`f+`(acc, v[i]), go.`+`(i, 1))
     }
 }
-export fn dot(a ∈ Array(F64), b ∈ Array(F64)) (F64) where len(a) == len(b) && go.`<`(len(a), 2^16) {
+export fn dot(a ∈ Array(F64), b ∈ Array(F64)) (go.float64) where len(a) == len(b) && go.`<`(len(a), 2^16) {
     sum(zip(go.`f*`, a, b))
 }

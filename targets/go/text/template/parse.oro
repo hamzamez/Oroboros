@@ -174,7 +174,7 @@ module go/text/template/parse {
         pub fn IsComplex(self ∈ NumberNode) (Bool) pure { host expr "${self}.IsComplex" }
         pub fn Int64(self ∈ NumberNode) (-2^63..2^63-1) pure { host expr "${self}.Int64" }
         pub fn Uint64(self ∈ NumberNode) (0..2^64-1) pure { host expr "${self}.Uint64" }
-        pub fn Float64(self ∈ NumberNode) (F64) pure { host expr "${self}.Float64" }
+        pub fn Float64(self ∈ NumberNode) (float64) pure { host expr "${self}.Float64" }
         pub fn Complex128(self ∈ NumberNode) (go.complex128) pure { host expr "${self}.Complex128" }
         pub fn Text(self ∈ NumberNode) (bytestring) pure { host expr "${self}.Text" }
     }

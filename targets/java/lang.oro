@@ -134,6 +134,13 @@ module java {
     // −a leaves the word only at −2⁶³, where Math.negateExact throws.
     pub fn negateExact(a ∈ Word) (Word) pure { host expr "Math.negateExact(${a})" }
 
+    // ---- the host's double (numbers.md §6.3): NaN, the two infinities and two zeros beside F64's values. F64 ⊆ double is the target's own file's; the way back is `num.of_double`,
+    // of these two: whether it is an element of F64, and it as one.
+    pub set double = host "double"
+    axiom double ⊆ Shared
+    pub fn finite(x ∈ double) (Bool) pure { host expr "Double.isFinite(${x})" }
+    pub fn f64(x ∈ double) (F64) pure where java.finite(x) { host expr "${x}" }
+
     // ---- THE ROUNDINGS JAVA REALIZES (ADR 0086, numbers.md §6.2). Each `ensure`
     // is the term the host operation computes: JLS §15.17–15.18, IEEE 754's
     // round to nearest, ties to even, on every operation since Java 17's
@@ -148,10 +155,10 @@ module java {
     pub fn fint(n ∈ -2^53..2^53) (r ∈ F64) pure ensure r == round(F64, n) { host expr "(double) ${n}" }
 
     // ---- arithmetic on double
-    pub fn `f+`(a ∈ F64, b ∈ F64) (F64) pure { host expr "${a} + ${b}" }
-    pub fn f_(a ∈ F64, b ∈ F64) (F64) pure { host expr "${a} - ${b}" }
-    pub fn `f*`(a ∈ F64, b ∈ F64) (F64) pure { host expr "${a} * ${b}" }
-    pub fn `f/`(a ∈ F64, b ∈ F64) (F64) pure { host expr "${a} / ${b}" }
+    pub fn `f+`(a ∈ java.double, b ∈ java.double) (java.double) pure { host expr "${a} + ${b}" }
+    pub fn f_(a ∈ java.double, b ∈ java.double) (java.double) pure { host expr "${a} - ${b}" }
+    pub fn `f*`(a ∈ java.double, b ∈ java.double) (java.double) pure { host expr "${a} * ${b}" }
+    pub fn `f/`(a ∈ java.double, b ∈ java.double) (java.double) pure { host expr "${a} / ${b}" }
 
     // ---- bitwise, including Java's unsigned shift
     pub fn `&`(a ∈ Int, b ∈ Int) (Int) pure { host expr "${a} & ${b}" }
@@ -194,10 +201,10 @@ module java {
     pub fn `>=`(a ∈ Int, b ∈ Int) (Bool) pure { host expr "${a} >= ${b}" }
     pub fn `==`(a ∈ Int, b ∈ Int) (Bool) pure { host expr "${a} == ${b}" }
     pub fn `!=`(a ∈ Int, b ∈ Int) (Bool) pure { host expr "${a} != ${b}" }
-    pub fn `f<`(a ∈ F64, b ∈ F64) (Bool) pure { host expr "${a} < ${b}" }
-    pub fn `f<=`(a ∈ F64, b ∈ F64) (Bool) pure { host expr "${a} <= ${b}" }
-    pub fn `f>`(a ∈ F64, b ∈ F64) (Bool) pure { host expr "${a} > ${b}" }
-    pub fn `f>=`(a ∈ F64, b ∈ F64) (Bool) pure { host expr "${a} >= ${b}" }
+    pub fn `f<`(a ∈ java.double, b ∈ java.double) (Bool) pure { host expr "${a} < ${b}" }
+    pub fn `f<=`(a ∈ java.double, b ∈ java.double) (Bool) pure { host expr "${a} <= ${b}" }
+    pub fn `f>`(a ∈ java.double, b ∈ java.double) (Bool) pure { host expr "${a} > ${b}" }
+    pub fn `f>=`(a ∈ java.double, b ∈ java.double) (Bool) pure { host expr "${a} >= ${b}" }
 
     // ---- boolean
     pub fn `&&`(a ∈ Bool, b ∈ Bool) (Bool) pure { host expr "${a} && ${b}" }
@@ -229,7 +236,7 @@ module java {
         where java.`&&`(java.`<=`(0, i), java.`<`(i, java.len(v))) {
         host expr "${v}[(int) ${i}]"
     }
-    pub fn at_double(v ∈ double_array, i ∈ Word) (F64) pure index
+    pub fn at_double(v ∈ double_array, i ∈ Word) (java.double) pure index
         where java.`&&`(java.`<=`(0, i), java.`<`(i, java.len(v))) {
         host expr "${v}[(int) ${i}]"
     }
@@ -246,7 +253,7 @@ module java {
         ensure len(r) == len(c) {
         host stmt "${c}[(int) ${i}] = ${x}"
     }
-    pub fn set_double(c ∈ double_array, i ∈ Word, x ∈ F64) (r ∈ double_array)
+    pub fn set_double(c ∈ double_array, i ∈ Word, x ∈ java.double) (r ∈ double_array)
         ensure len(r) == len(c) {
         host stmt "${c}[(int) ${i}] = ${x}"
     }
@@ -260,27 +267,27 @@ module java {
     }
 
     // ---- conversions. Java spells these (T) x or T.valueOf.
-    pub fn int_of_f64(a ∈ F64) (Word) pure { host expr "(long) ${a}" }
+    pub fn int_of_f64(a ∈ java.double) (Word) pure { host expr "(long) ${a}" }
     pub fn f64_of_int(a ∈ Word) (F64) pure { host expr "(double) ${a}" }
     pub fn jint_of_int(a ∈ Word) (jint) pure { host expr "(int) ${a}" }
 }
 
 module java/Math {
-    pub fn abs(a ∈ F64) (F64) pure { host expr "Math.abs(${a})" }
+    pub fn abs(a ∈ java.double) (java.double) pure { host expr "Math.abs(${a})" }
     pub fn absl(a ∈ Word) (Word) pure { host expr "Math.abs(${a})" }
-    pub fn sqrt(a ∈ F64) (F64) pure { host expr "Math.sqrt(${a})" }
-    pub fn cbrt(a ∈ F64) (F64) pure { host expr "Math.cbrt(${a})" }
-    pub fn pow(a ∈ F64, b ∈ F64) (F64) pure { host expr "Math.pow(${a}, ${b})" }
-    pub fn exp(a ∈ F64) (F64) pure { host expr "Math.exp(${a})" }
-    pub fn log(a ∈ F64) (F64) pure { host expr "Math.log(${a})" }
-    pub fn log10(a ∈ F64) (F64) pure { host expr "Math.log10(${a})" }
-    pub fn sin(a ∈ F64) (F64) pure { host expr "Math.sin(${a})" }
-    pub fn cos(a ∈ F64) (F64) pure { host expr "Math.cos(${a})" }
-    pub fn tan(a ∈ F64) (F64) pure { host expr "Math.tan(${a})" }
-    pub fn atan2(a ∈ F64, b ∈ F64) (F64) pure { host expr "Math.atan2(${a}, ${b})" }
-    pub fn hypot(a ∈ F64, b ∈ F64) (F64) pure { host expr "Math.hypot(${a}, ${b})" }
-    pub fn floor(a ∈ F64) (F64) pure { host expr "Math.floor(${a})" }
-    pub fn ceil(a ∈ F64) (F64) pure { host expr "Math.ceil(${a})" }
+    pub fn sqrt(a ∈ java.double) (java.double) pure { host expr "Math.sqrt(${a})" }
+    pub fn cbrt(a ∈ java.double) (java.double) pure { host expr "Math.cbrt(${a})" }
+    pub fn pow(a ∈ java.double, b ∈ java.double) (java.double) pure { host expr "Math.pow(${a}, ${b})" }
+    pub fn exp(a ∈ java.double) (java.double) pure { host expr "Math.exp(${a})" }
+    pub fn log(a ∈ java.double) (java.double) pure { host expr "Math.log(${a})" }
+    pub fn log10(a ∈ java.double) (java.double) pure { host expr "Math.log10(${a})" }
+    pub fn sin(a ∈ java.double) (java.double) pure { host expr "Math.sin(${a})" }
+    pub fn cos(a ∈ java.double) (java.double) pure { host expr "Math.cos(${a})" }
+    pub fn tan(a ∈ java.double) (java.double) pure { host expr "Math.tan(${a})" }
+    pub fn atan2(a ∈ java.double, b ∈ java.double) (java.double) pure { host expr "Math.atan2(${a}, ${b})" }
+    pub fn hypot(a ∈ java.double, b ∈ java.double) (java.double) pure { host expr "Math.hypot(${a}, ${b})" }
+    pub fn floor(a ∈ java.double) (java.double) pure { host expr "Math.floor(${a})" }
+    pub fn ceil(a ∈ java.double) (java.double) pure { host expr "Math.ceil(${a})" }
     pub fn round(a ∈ F64) (Word) pure { host expr "Math.round(${a})" }
     pub fn min(a ∈ Word, b ∈ Word) (Word) pure { host expr "Math.min(${a}, ${b})" }
     pub fn max(a ∈ Word, b ∈ Word) (Word) pure { host expr "Math.max(${a}, ${b})" }
@@ -307,12 +314,12 @@ module java/Long {
 }
 
 module java/Double {
-    pub fn parseDouble(a ∈ String) (F64) pure { host expr "Double.parseDouble(${a})" }
-    pub fn toString(a ∈ F64) (String) pure { host expr "Double.toString(${a})" }
-    pub fn isNaN(a ∈ F64) (Bool) pure { host expr "Double.isNaN(${a})" }
-    pub fn doubleToRawLongBits(a ∈ F64) (0..2^64-1) pure { host expr "Double.doubleToRawLongBits(${a})" }
-    pub fn NaN() (F64) pure { host expr "Double.NaN" }
-    pub fn `POSITIVE_INFINITY`() (F64) pure { host expr "Double.POSITIVE_INFINITY" }
+    pub fn parseDouble(a ∈ String) (java.double) pure { host expr "Double.parseDouble(${a})" }
+    pub fn toString(a ∈ java.double) (String) pure { host expr "Double.toString(${a})" }
+    pub fn isNaN(a ∈ java.double) (Bool) pure { host expr "Double.isNaN(${a})" }
+    pub fn doubleToRawLongBits(a ∈ java.double) (0..2^64-1) pure { host expr "Double.doubleToRawLongBits(${a})" }
+    pub fn NaN() (java.double) pure { host expr "Double.NaN" }
+    pub fn `POSITIVE_INFINITY`() (java.double) pure { host expr "Double.POSITIVE_INFINITY" }
 }
 
 // Instance methods on String. `(String.length s)` emits `s.length()`.

@@ -39,7 +39,7 @@ module browser/ScrollSetting {
 }
 
 module browser/VTTCue {
-    pub fn new(startTime ∈ F64, endTime ∈ F64, text ∈ String) (browser.VTTCue) { host expr "new VTTCue(${startTime}, ${endTime}, ${text})" }
+    pub fn new(startTime ∈ F64, endTime ∈ js.number, text ∈ String) (browser.VTTCue) { host expr "new VTTCue(${startTime}, ${endTime}, ${text})" }
     pub fn region(self ∈ browser.VTTCue) (Option(browser.VTTRegion)) { host expr "${self}.region" }
     pub fn set_region(self ∈ browser.VTTCue, value ∈ browser.VTTRegion) () { host stmt "${self}.region = ${value}" }
     pub fn set_region_null(self ∈ browser.VTTCue) () { host stmt "${self}.region = null" }

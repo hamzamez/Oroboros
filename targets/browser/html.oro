@@ -507,8 +507,8 @@ module browser/ImageEncodeOptions {
     pub fn new() (browser.ImageEncodeOptions) { host expr "({})" }
     pub fn type(self ∈ browser.ImageEncodeOptions) (Option(String)) { host expr "(${self}.type ?? null)" }
     pub fn set_type(self ∈ browser.ImageEncodeOptions, value ∈ String) () { host stmt "${self}.type = ${value}" }
-    pub fn quality(self ∈ browser.ImageEncodeOptions) (Option(F64)) { host expr "(${self}.quality ?? null)" }
-    pub fn set_quality(self ∈ browser.ImageEncodeOptions, value ∈ F64) () { host stmt "${self}.quality = ${value}" }
+    pub fn quality(self ∈ browser.ImageEncodeOptions) (Option(js.number)) { host expr "(${self}.quality ?? null)" }
+    pub fn set_quality(self ∈ browser.ImageEncodeOptions, value ∈ js.number) () { host stmt "${self}.quality = ${value}" }
 }
 
 module browser/ImageOrientation {
@@ -1256,8 +1256,8 @@ module browser/TextTrackCue {
     pub fn set_id(self ∈ browser.TextTrackCue, value ∈ String) () { host stmt "${self}.id = ${value}" }
     pub fn startTime(self ∈ browser.TextTrackCue) (F64) { host expr "${self}.startTime" }
     pub fn set_startTime(self ∈ browser.TextTrackCue, value ∈ F64) () { host stmt "${self}.startTime = ${value}" }
-    pub fn endTime(self ∈ browser.TextTrackCue) (F64) { host expr "${self}.endTime" }
-    pub fn set_endTime(self ∈ browser.TextTrackCue, value ∈ F64) () { host stmt "${self}.endTime = ${value}" }
+    pub fn endTime(self ∈ browser.TextTrackCue) (js.number) { host expr "${self}.endTime" }
+    pub fn set_endTime(self ∈ browser.TextTrackCue, value ∈ js.number) () { host stmt "${self}.endTime = ${value}" }
     pub fn pauseOnExit(self ∈ browser.TextTrackCue) (Bool) { host expr "${self}.pauseOnExit" }
     pub fn set_pauseOnExit(self ∈ browser.TextTrackCue, value ∈ Bool) () { host stmt "${self}.pauseOnExit = ${value}" }
     pub fn set_onenter(self ∈ browser.TextTrackCue, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onenter = ${value}" }
@@ -1406,13 +1406,13 @@ module browser/Window {
     pub fn pageYOffset(self ∈ browser.Window) (F64) { host expr "${self}.pageYOffset" }
     pub fn scroll(self ∈ browser.Window) () { host stmt "${self}.scroll()" }
     pub fn scroll1(self ∈ browser.Window, options ∈ browser.ScrollToOptions) () { host stmt "${self}.scroll(${options})" }
-    pub fn scroll2(self ∈ browser.Window, x ∈ F64, y ∈ F64) () { host stmt "${self}.scroll(${x}, ${y})" }
+    pub fn scroll2(self ∈ browser.Window, x ∈ js.number, y ∈ js.number) () { host stmt "${self}.scroll(${x}, ${y})" }
     pub fn scrollTo(self ∈ browser.Window) () { host stmt "${self}.scrollTo()" }
     pub fn scrollTo1(self ∈ browser.Window, options ∈ browser.ScrollToOptions) () { host stmt "${self}.scrollTo(${options})" }
-    pub fn scrollTo2(self ∈ browser.Window, x ∈ F64, y ∈ F64) () { host stmt "${self}.scrollTo(${x}, ${y})" }
+    pub fn scrollTo2(self ∈ browser.Window, x ∈ js.number, y ∈ js.number) () { host stmt "${self}.scrollTo(${x}, ${y})" }
     pub fn scrollBy(self ∈ browser.Window) () { host stmt "${self}.scrollBy()" }
     pub fn scrollBy1(self ∈ browser.Window, options ∈ browser.ScrollToOptions) () { host stmt "${self}.scrollBy(${options})" }
-    pub fn scrollBy2(self ∈ browser.Window, x ∈ F64, y ∈ F64) () { host stmt "${self}.scrollBy(${x}, ${y})" }
+    pub fn scrollBy2(self ∈ browser.Window, x ∈ js.number, y ∈ js.number) () { host stmt "${self}.scrollBy(${x}, ${y})" }
     pub fn screenX(self ∈ browser.Window) (-2^31..2^31-1) { host expr "${self}.screenX" }
     pub fn screenLeft(self ∈ browser.Window) (-2^31..2^31-1) { host expr "${self}.screenLeft" }
     pub fn screenY(self ∈ browser.Window) (-2^31..2^31-1) { host expr "${self}.screenY" }

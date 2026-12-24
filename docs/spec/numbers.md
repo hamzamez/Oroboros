@@ -276,21 +276,27 @@ F64 ∩ [lo, hi] at its definition, and a parameter F64 ∩ [lo, hi] at every ca
 F64 is assumed of its arguments.
 
 **In a claim** a double is an integer of the grid it lies in: φ(x) = x·u, with u a multiple of 2¹⁰⁷⁴, embeds (F64, +, ≤) in (ℤ, +, ≤), an integer n beside it is n·u, and Presburger's procedures decide a
-linear claim of the two (`ir/dgrid.go`, [doubleclaim](../../gauntlet/results/doubleclaim-2026-12-24.md)). A product of doubles, and a double a host computed, are terms of which nothing is known.
+linear claim of the two (`ir/dgrid.go`, [doubleclaim](../../gauntlet/results/doubleclaim-2026-12-24.md)). A product of doubles, and the host's double (§6.3), are terms of which nothing is known.
 
 ### 6.3 The host's double
 
-A host's double type (`go.float64`, Java's `double`, JavaScript's `number`) holds NaN, ±∞ and −0, so it
-is not F64. F64 ⊆ it (the identity), and the way back is the decode `num.of_double`, which fails on
-NaN and ±∞ and reads −0 as 0. A host function whose result is a host double is Tier 2, as today.
+A host's double is a set of its own, `go.float64`, `java.double` and JavaScript's `js.number`: it holds NaN, ±∞ and
+two zeros beside F64's values. **F64 ⊆ it**, an axiom of each target's file, so a number is given to the host as it is,
+and an integer as `round(F64, n)`. What a host's function answers is in the host's set, unless its documentation says
+the answer is finite (`rand.Float64`, `Math.PI`, WebIDL's `double`), which is then F64.
 
-**Built in step 1, part 4**: the half of this that soundness needs. A double a host computed (a call
-that no realization made, a cell or a map the host wrote, and what the dataflow carries one to) is
-refused wherever a rounding's operand or N's order would read it, saying so; it may stand where the
-host's own operations read it. **Not built**: the host's double as its own type, which every target's
-float declarations and the surveys' `float64 → F64` would move to, and the decode, which needs an
-option of a double on Java and JavaScript. Until then a Tier 2 declaration types its result F64, and
-a program that returns one at an export claims, as before, the host's value.
+The language's operations and its `==` read no host's double, NaN being in no order and not equal to itself. The refusal
+names the way back, **the decode `num.of_double(x)`**, an `Option(F64)`: none at NaN and ±∞, and −0 read as 0.
+
+```oro
+use go/math
+use num
+fn root(x ∈ F64) (F64) { case num.of_double(math.Sqrt(x)) { 'some(r) -> r; 'none -> 0.0 } }
+```
+
+It is made of two declarations of each target, `finite` and `f64`, the second's `where` the first, and costs one test: a
+host's double is held as F64 is. On windows every double comes of an instruction whose rounding is proven, so none is
+another set's yet.
 
 ### 6.4 The rational of any size
 
@@ -324,7 +330,7 @@ interval, and a declared grid is never proven of one: round it. A host's own rat
 - A rounding's obligation unproven.
 - A value held exactly for its size, under `-words`.
 - A rounding of a double term no declaration realizes, or onto F64 but to the nearest.
-- A double a host computed, where the language's numbers would read it.
+- The host's double, where an operation of the language would read it (§6.3).
 - A term of doubles not rounded: an exact interior, step 2.
 
 ## 8. Conformance
@@ -383,7 +389,7 @@ With the sort ℚ (§10):
    - `SelectNumbers` did not renumber the values it made, so the printer did not factor through the
      IR's text (ADR 0038).
 
-   **Not built**: the host's double as a type and its decode (§6.3); `sqrt` and a fused multiply-add,
+   **Not built**: `sqrt` and a fused multiply-add,
    which no target declares; the directed modes; F32; a rounding onto F64 of a decimal; `-checked`
    for a rounding.
 
@@ -399,7 +405,7 @@ fusion in `ir/golang`, a false `ensure` by `gauntlet/differential/cases/f64-roun
 - Go's `x*y + z` printed without the conversion (`TestGoNeverFusesTwoRoundings`);
 - a strict comparison with a constant kept strict against ⌊q⌋ (`plantGaloisFault`);
 - a product by more than 1 taken as a link of an accumulator's chain (`plantChainFault`);
-- a host's double let into a rounding (`plantHostFault`);
+- a host's double read by the language's operations (`eval.PlantHostDoubleANumber`);
 - a realization whose template computes something else: Go's sum printed as a difference answers
   `0 0 1 1 1 0 0` in the differential case;
 - Go's `math.Exp` claimed as `round(F64, exp(x))`: not planted, since a declaration whose `ensure` is

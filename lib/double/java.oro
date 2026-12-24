@@ -1,7 +1,9 @@
 // double/host on the JVM: the language's digits, read off the double's bits. Double.toString's are not the shortest before JDK 19, nor on Android (JDK-4511638).
 provides java double/host {
     use java/Double
+    use java
     use double/shortest
 
     pub fn numeral(x ∈ F64) (String) { shortest.numeral(Double.doubleToRawLongBits(x)) }
+    pub fn read(x) (Option(F64)) { if java.finite(x) { 'some(java.f64(x)) } else { 'none } }
 }

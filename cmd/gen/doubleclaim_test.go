@@ -3,6 +3,7 @@ package gen
 import (
 	"testing"
 
+	"github.com/hamzamez/oroboros/eval"
 	"github.com/hamzamez/oroboros/ir"
 	"github.com/hamzamez/oroboros/planted"
 )
@@ -42,10 +43,80 @@ func TestADoubleInAClaim(t *testing.T) {
 		{"a guard gives a where", "fn half(x ∈ F64) (F64) where 0 <= x && x <= 1 { round(F64, x ÷ 2) }\nexport fn f(y ∈ F64) (F64) { if 0 <= y && y <= 1 { half(y) } else { y } }", ""},
 		{"a constant gives a where", "fn half(x ∈ F64) (F64) where 0 <= x && x <= 1 { round(F64, x ÷ 2) }\nexport fn f() (F64) { half(round(F64, 0.5)) }", ""},
 		{"a guard that gives none", "fn half(x ∈ F64) (F64) where 1 <= x { x }\nexport fn f(y ∈ F64) (F64) { if 0 < y { half(y) } else { y } }", "half requires"},
-		{"a host's double is not itself", "use go/math\nexport fn f(x ∈ F64) (F64) { y = math.Sqrt(x); assert y == y; y }", no}, // NaN
+		{"a host's double is not itself", "use go/math\nexport fn f(x ∈ F64) (go.float64) { y = math.Sqrt(x); assert y == y; y }", no}, // NaN
 	})
 	if !planted.Due(t) {
 		return
 	}
 	logicPlanted(t, &ir.PlantDoubleReadAsInteger, "a double read as an integer", below, "")
+}
+
+// A HOST'S DOUBLE IS NO NUMBER UNTIL IT IS DECODED (numbers.md §6.3): NaN is in no order and not itself, so each operation of the language is refused one, and an F64 may not be had of it but by num.of_double.
+// A number goes the other way as it is, an integer rounded. THE PLANTED FAULT: PlantHostDoubleANumber, a host's double read as a number.
+func TestAHostsDoubleIsNoNumber(t *testing.T) {
+	planted.Beside(t)
+	of := func(body, r string) string {
+		return "use go/math\nuse num\nexport fn f(x ∈ F64, n ∈ 0..9) (" + r + ") { y = math.Sqrt(x); " + body + " }"
+	}
+	const no, held, late = "no number until", "is required here", "by an arm of a choice, a loop's round or a table's entry"
+	equal, sum := of("y == y", "Bool"), of("round(F64, y + 1)", "F64")
+	logicAsk(t, []logicCase{
+		{"itself", equal, no},
+		{"a number", of("y == x", "Bool"), no},
+		{"not a number", of("x != y", "Bool"), no},
+		{"an integer", of("y == 1", "Bool"), no},
+		{"in order", of("y < 1", "Bool"), no},
+		{"a sum rounded", sum, no},
+		{"a quotient rounded", of("round(F64, 1 ÷ y)", "F64"), no},
+		{"rounded itself", of("round(F64, y)", "F64"), no},
+		{"an entry of a table", of("array { y, x }[n % 2] == x", "Bool"), late},
+		{"two tables", of("array { y, x } == array { x, x }", "Bool"), no},
+		{"answered as a number", of("y", "F64"), held},
+		{"one arm of two", of("if n < 3 { x } else { y }", "F64"), "body yields go.float64"},
+		{"a loop's rounds", of("loop a = x, i = 0 { i < n && a < 3 -> again(math.Sqrt(a), i + 1); else -> i }", "Int"), late},
+		{"after a loop's rounds", of("loop a = x, i = 0 { i < n -> again(math.Sqrt(a), i + 1); else -> if a == x { 1 } else { 2 } }", "Int"), late},
+		{"one arm of two, in order", of("if (if n < 3 { x } else { y }) < 1 { 1 } else { 2 }", "Int"), late},
+		{"an entry beside a number", of("t = array { x, y }; if t[n % 2] < 1 { 1 } else { 2 }", "Int"), late},
+		{"an entry that is the number", of("t = array { x, y }; if t[0] < 1 { 1 } else { 2 }", "Int"), ""},
+		{"kept beside a number", of("t = array { x, y, 1.5, 2 }; t[n % 4]", "go.float64"), ""},
+		{"answered as the host's", of("y", "go.float64"), ""},
+		{"a number where the host's is wanted", of("math.Max(x, 1)", "go.float64"), ""},
+		{"an integer, rounded", of("math.Max(y, n)", "go.float64"), ""},
+		{"decoded", of("case num.of_double(y) { 'some(r) -> if r < 2 { r } else { round(F64, 1 ÷ 2) }; 'none -> x }", "F64"), ""},
+		{"compared by the host", "use go\n" + of("go.`f<`(y, 1.0)", "Bool"), ""},
+	})
+	if !planted.Due(t) {
+		return
+	}
+	logicPlanted(t, &eval.PlantHostDoubleANumber, "a host's double read as a number", equal, "states none")
+}
+
+// A TABLE'S ELEMENT HOLDS ITS ENTRIES (ir/typing.go's joinFlows): the join of what it is made of and of what is stored, a read of it of that set. It was the first entry's, so a host's string was read
+// from a table as a String, and NaN as a number (hostdouble-2026-12-24, a wrong answer). THE PLANTED FAULT is that, PlantElementFirst.
+func TestATablesElementHoldsItsEntries(t *testing.T) {
+	planted.Beside(t)
+	of := func(r, body string) string {
+		return "use go\nexport fn f(s ∈ String, h ∈ go.bytestring, n ∈ 0..3) (" + r + ") { " + body + " }"
+	}
+	const is = "body yields go.bytestring"
+	first := of("String", "array { s, h }[n % 2]")
+	stored := "var t := array { \"\" : i ∈ 0..3 }; t[n] := h; "
+	logicAsk(t, []logicCase{
+		{"its second entry", first, is},
+		{"its first", of("String", "array { h, s }[n % 2]"), is},
+		{"what is stored", of("String", stored+"t[0]"), is},
+		{"what is stored in one of two columns", of("String", "var t := array { (0, \"\") : i ∈ 0..3 }; t[n] := (1, h); (a, b) = t[0]; b"), is},
+		{"a table in a table", of("String", "array { array { s, h }[(n + i) % 2] : i ∈ 0..3 }[n]"), is},
+		{"a map's value", of("String", "t = map { 1: s, 2: h }; case t[n] { 'some(v) -> v; 'none -> s }"), is},
+		{"a map's, stored", of("String", "var t := map(4); t[1] := s; t[2] := h; case t[n] { 'some(v) -> v; 'none -> s }"), is},
+		{"stored in the caller's table of Strings", "use go\nexport fn f(t ∈ Array(String) inout, h ∈ go.bytestring) () where len(t) > 0 { t[0] := h }", "yields Array(go.bytestring)"},
+		{"the host's of either", of("go.bytestring", "array { s, h }[n % 2]"), ""},
+		{"the host's, stored", of("go.bytestring", stored+"t[0]"), ""},
+		{"Strings alone", of("String", "array { s, \"a\" }[n % 2]"), ""},
+		{"a String stored in the caller's table of the host's", "use go\nexport fn f(t ∈ Array(go.bytestring) inout, s ∈ String) () where len(t) > 0 { t[0] := s }", ""},
+	})
+	if !planted.Due(t) {
+		return
+	}
+	logicPlanted(t, &ir.PlantElementFirst, "a table of its first entry's set", first, "W5: %1 is go.bytestring") // the verifier's, which asks each entry of its element since
 }

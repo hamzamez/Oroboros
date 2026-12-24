@@ -935,7 +935,7 @@ func (p *printer) zeroOf(v ir.V) string {
 		return "false"
 	case t == "string":
 		return `""`
-	case t == "f64":
+	case t == "f64" || p.tg.IsHostDouble(t):
 		return "0"
 	case t == "int" || strings.HasPrefix(t, "int ") || t == "u64":
 		return "0"

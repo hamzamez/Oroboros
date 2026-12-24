@@ -51,6 +51,7 @@ set String = host "string"
 // Ours is a subset of the host's, and the one edge between them points that
 // way; the way back is the decode `go.text`, never a coercion.
 axiom String ⊆ go.bytestring
+axiom F64 ⊆ go.float64
 set Bool = host "bool"
 set byte = host "byte"
 set rune = host "rune"

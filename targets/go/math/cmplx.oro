@@ -15,10 +15,10 @@
 module go/math/cmplx {
     use go
     // the parts by length and angle
-    pub fn Abs(x ∈ go.complex128) (F64) pure { host expr "cmplx.Abs(${x})" import "math/cmplx" }
-    pub fn Phase(x ∈ go.complex128) (F64) pure { host expr "cmplx.Phase(${x})" import "math/cmplx" }
-    pub fn Polar(x ∈ go.complex128) (r ∈ F64, θ ∈ F64) pure { host expr "cmplx.Polar(${x})" import "math/cmplx" }
-    pub fn Rect(r ∈ F64, θ ∈ F64) (go.complex128) pure { host expr "cmplx.Rect(${r}, ${θ})" import "math/cmplx" }
+    pub fn Abs(x ∈ go.complex128) (go.float64) pure { host expr "cmplx.Abs(${x})" import "math/cmplx" }
+    pub fn Phase(x ∈ go.complex128) (go.float64) pure { host expr "cmplx.Phase(${x})" import "math/cmplx" }
+    pub fn Polar(x ∈ go.complex128) (r ∈ go.float64, θ ∈ go.float64) pure { host expr "cmplx.Polar(${x})" import "math/cmplx" }
+    pub fn Rect(r ∈ go.float64, θ ∈ go.float64) (go.complex128) pure { host expr "cmplx.Rect(${r}, ${θ})" import "math/cmplx" }
     // the automorphism
     pub fn Conj(x ∈ go.complex128) (go.complex128) pure { host expr "cmplx.Conj(${x})" import "math/cmplx" }
     // the exponential, its inverses on their principal branches, and the powers they give

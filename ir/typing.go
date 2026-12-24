@@ -188,6 +188,13 @@ func (u *unifier) unify(a, b int) {
 	// met by anything else, each is the sort it was before N existed, `int`
 	// and `f64`, and clashes as it did.
 	if ca == litInt || ca == litDec || cb == litInt || cb == litDec {
+		// beside the host's double a literal is F64's, which is below it, and a join takes the host's (joinFlows)
+		for _, p := range [][2]int{{a, b}, {b, a}} {
+			if o := strings.TrimPrefix(u.n[p[1]].con, "@"); (u.n[p[0]].con == litInt || u.n[p[0]].con == litDec) && u.tg.IsHostDouble(o) {
+				u.n[p[0]].con = core.F64Name
+				return
+			}
+		}
 		if lit, other := absorb(ca, cb); lit != "" {
 			if ca == lit && cb == lit {
 				u.n[b].parent = a
@@ -756,15 +763,32 @@ func typeFunc(tg *emit.Target, f *Func, decl map[V]string, results []string) {
 // strictly larger. Types only move up a finite order, so the iteration ends.
 // Nothing is lowered, and a source keeps its own type: the literal is still a
 // `string`.
+//
+// A TABLE'S ELEMENT IS A JOIN TOO, of its entries and of what is stored, and a read of it is of that (hostdouble-2026-12-24). It was its first entry's, so
+// `array { s, h }[i]` of a String and a host's string was a String. A store makes another version, of what the table held and what is stored; the table
+// before it, a parameter's perhaps, keeps its own. PlantElementFirst (TestATablesElementHoldsItsEntries).
 func joinFlows(tg *emit.Target, f *Func) {
 	for changed := true; changed; {
 		changed = false
-		raise := func(dst, src V) {
-			if dst < 0 || src < 0 || f.Types[dst] == f.Types[src] {
-				return
-			}
-			if t, ok := tg.JoinSameRepr(f.Types[dst], f.Types[src]); ok && t != f.Types[dst] {
+		raiseTo := func(dst V, ty string) {
+			if t := joinTypes(tg, f.Types[dst], ty); t != f.Types[dst] {
 				f.Types[dst], changed = t, true
+			}
+		}
+		raise := func(dst, src V) {
+			if dst >= 0 && src >= 0 {
+				raiseTo(dst, f.Types[src])
+			}
+		}
+		// holds raises a table's element by a value it is given, entry its value's part; read is what the element gives.
+		holds := func(table V, vs ...V) {
+			if pre, el := elementOf(f.Types[table]); len(vs) == 1 && el != "" && !PlantElementFirst {
+				raiseTo(table, pre+f.Types[vs[0]])
+			}
+		}
+		read := func(dst, table V) {
+			if _, el := elementOf(f.Types[table]); el != "" && !PlantElementFirst {
+				raiseTo(dst, el)
 			}
 		}
 		flowTo := func(r *Region, k Term, res []V) {
@@ -803,14 +827,66 @@ func joinFlows(tg *emit.Target, f *Func) {
 					}
 					flowTo(body, TContinue, body.Params)
 					flowTo(body, TBreak, s.Res)
-				case OThe, ORestrict:
+				case OThe, ORestrict, OFreeze, OCopyMap:
 					if len(s.Res) == 1 && len(s.Args) >= 1 {
 						raise(s.Res[0], s.Args[0])
+					}
+				case OArray:
+					for _, a := range s.Args {
+						holds(s.Res[0], a)
+					}
+				case OMap:
+					for j := 1; j < len(s.Args); j += 2 {
+						holds(s.Res[0], s.Args[j])
+					}
+				case OTabulate:
+					for _, y := range exitsOf(s.Sub[0], TYield) {
+						holds(s.Res[0], y...)
+					}
+				case OSet, OInsert:
+					raise(s.Res[0], s.Args[0])
+					holds(s.Res[0], s.Args[2:]...)
+				case OIndex:
+					read(s.Res[0], s.Args[0])
+				case ORead:
+					if len(s.Res) == 2 {
+						read(s.Res[1], s.Args[0])
 					}
 				}
 			}
 		})
 	}
+}
+
+// PlantElementFirst gives a table its first entry's set (TestATablesElementHoldsItsEntries).
+var PlantElementFirst bool
+
+// elementOf is a table's or a map's type before its element's, and that, or "" and "".
+func elementOf(ty string) (string, string) {
+	if k, v, ok := core.MapTypes(ty); ok {
+		return "map " + k + " ", v
+	}
+	for _, pre := range []string{"buffer ", "array "} {
+		if el, ok := strings.CutPrefix(ty, pre); ok {
+			return pre, el
+		}
+	}
+	return "", ""
+}
+
+// joinTypes is a raised to hold b's values, at a table its element's, or a where the order gives no type above both of one representation.
+func joinTypes(tg *emit.Target, a, b string) string {
+	if a == b {
+		return a
+	}
+	if t, ok := tg.JoinSameRepr(a, b); ok {
+		return t
+	}
+	pre, ea := elementOf(a)
+	if _, eb := elementOf(b); ea != "" && eb != "" && !PlantElementFirst {
+		return pre + joinTypes(tg, ea, eb)
+	}
+	return a
 }
 
 // buffers is which values are buffers (ADR 0018, 0020): a build's parameter,

@@ -1126,7 +1126,7 @@ func (v *verifier) stmt(s *Stmt) {
 			for _, a := range s.Args {
 				if x, y := valueKind(el), valueKind(v.ty(a)); x != "" && y != "" && x != y {
 					v.add("W5: %%%d is %s and is an entry of %s, whose element is %s", a, v.ty(a), where, el)
-				} else if hostSet(v.tg, el) && !PlantHostEntryUnchecked { // a host's value flows into its table's element (hostjoin.go)
+				} else if (hostSet(v.tg, el) || hostSet(v.tg, v.ty(a))) && !PlantHostEntryUnchecked { // a host's value flows into its table's element (hostjoin.go)
 					v.flow(a, el, where+"'s entry")
 				}
 			}
@@ -1140,7 +1140,7 @@ func (v *verifier) stmt(s *Stmt) {
 			}
 			at := func(vs []V) {
 				for j, a := range vs {
-					if len(vs) == len(ts) && hostSet(v.tg, ts[j]) {
+					if len(vs) == len(ts) && (hostSet(v.tg, ts[j]) || hostSet(v.tg, v.ty(a))) {
 						v.flow(a, ts[j], where+"'s value")
 					}
 				}
@@ -1166,8 +1166,8 @@ func (v *verifier) stmt(s *Stmt) {
 			if el := core.ArrayElem(strings.Replace(v.ty(s.Args[0]), "buffer ", "array ", 1)); el != "" {
 				if a, b := valueKind(el), valueKind(v.ty(s.Args[2])); a != "" && b != "" && a != b {
 					v.add("W5: %%%d is %s and flows into %s's value, which is %s", s.Args[2], v.ty(s.Args[2]), where, el)
-				} else if hostSet(v.tg, el) && !PlantHostEntryUnchecked {
-					v.flow(s.Args[2], el, where+"'s value")
+				} else if (hostSet(v.tg, el) || hostSet(v.tg, v.ty(s.Args[2]))) && !PlantHostEntryUnchecked {
+					v.flow(s.Args[2], core.ArrayElem(strings.Replace(v.ty(s.Res[0]), "buffer ", "array ", 1)), where+"'s value") // the version it makes holds what was there and it
 				}
 			}
 		}

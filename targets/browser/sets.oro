@@ -104,7 +104,7 @@ module browser {
     pub set AudioWorklet = host "AudioWorklet"
     pub set AudioWorkletNode = host "AudioWorkletNode"
     pub set AudioWorkletNodeOptions = host "AudioWorkletNodeOptions"
-    pub set AudioWorkletProcessCallback = fn(inputs ∈ Array(Array(Array(F64))), outputs ∈ Array(Array(Array(F64))), parameters ∈ browser.Value) (Bool) ordered
+    pub set AudioWorkletProcessCallback = fn(inputs ∈ Array(Array(Array(js.number))), outputs ∈ Array(Array(Array(js.number))), parameters ∈ browser.Value) (Bool) ordered
     // AudioWorkletProcessorConstructor: AudioWorkletProcessor is in no two engines
     pub set AuthenticationExtensionsClientInputs = host "AuthenticationExtensionsClientInputs"
     pub set AuthenticationExtensionsClientInputsJSON = host "AuthenticationExtensionsClientInputsJSON"
@@ -1194,7 +1194,7 @@ module browser {
     pub set PushSubscriptionOptionsInit = host "PushSubscriptionOptionsInit"
     pub set QueuingStrategy = host "QueuingStrategy"
     pub set QueuingStrategyInit = host "QueuingStrategyInit"
-    pub set QueuingStrategySize = fn(chunk ∈ browser.Value) (F64) ordered
+    pub set QueuingStrategySize = fn(chunk ∈ browser.Value) (js.number) ordered
     pub set RTCAnswerOptions = host "RTCAnswerOptions"
     pub set RTCBundlePolicy = host "RTCBundlePolicy"
     pub fn eq_RTCBundlePolicy(a ∈ RTCBundlePolicy, b ∈ RTCBundlePolicy) (Bool) pure { host expr "${a} === ${b}" }

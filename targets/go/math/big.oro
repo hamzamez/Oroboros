@@ -210,7 +210,7 @@ module go/math/big {
         pub fn MarshalJSON(self ∈ big) (r ∈ result.Result(Array(0..255), error)) pure ensure r ↦ _ { host expr "${self}.MarshalJSON()" import "math/big" }
         pub fn GobEncode(self ∈ big) (r ∈ result.Result(Array(0..255), error)) pure ensure r ↦ _ { host expr "${self}.GobEncode()" import "math/big" }
         // the nearest double, ±∞ past the largest, and its Accuracy
-        pub fn Float64(self ∈ big) (F64 × -1..1) pure { host expr "${self}.Float64()" import "math/big" }
+        pub fn Float64(self ∈ big) (float64 × -1..1) pure { host expr "${self}.Float64()" import "math/big" }
     }
 
     // x's sign, which only the host can say (ADR 0200): ℚ has no zero divisors, so what is not 0 is known through the field's operations
@@ -227,7 +227,7 @@ module go/math/big {
         pub fn SetInt64(x ∈ Word) (Rat) pure { host expr "new(big.Rat).SetInt64(int64(${x}))" import "math/big" }
         pub fn SetUint64(x ∈ 0..2^64-1) (Rat) pure { host expr "new(big.Rat).SetUint64(uint64(${x}))" import "math/big" }
         // a finite double exactly; none where f is ∞ or no number, which no F64 of the language is and a host's may be
-        pub fn SetFloat64(f ∈ F64) (Option(Rat)) pure {
+        pub fn SetFloat64(f ∈ float64) (Option(Rat)) pure {
             host expr "func() (*big.Rat, bool) { r := new(big.Rat).SetFloat64(${f}); return r, r != nil }()" import "math/big" comma_ok
         }
         // "a/b", or a decimal with an exponent, whole; none where s is neither
@@ -260,7 +260,7 @@ module go/math/big {
         pub fn IsInt(self ∈ Rat) (Bool) pure { host expr "${self}.IsInt()" import "math/big" }
         pub fn Cmp(self ∈ Rat, y ∈ Rat) (-1..1) pure { host expr "${self}.Cmp(${y})" import "math/big" }
         // the nearest double, ±∞ past the largest, and whether it is the rational itself
-        pub fn Float64(self ∈ Rat) (F64 × Bool) pure { host expr "${self}.Float64()" import "math/big" }
+        pub fn Float64(self ∈ Rat) (float64 × Bool) pure { host expr "${self}.Float64()" import "math/big" }
         // "a/b", and "a" where b is 1
         pub fn String(self ∈ Rat) (bytestring) pure { host expr "${self}.String()" import "math/big" }
         pub fn RatString(self ∈ Rat) (bytestring) pure { host expr "${self}.RatString()" import "math/big" }
@@ -269,7 +269,7 @@ module go/math/big {
         // (n, exact): the places before the decimal repeats, and whether it ends there
         pub fn FloatPrec(self ∈ Rat) (0..2^63-1 × Bool) pure { host expr "${self}.FloatPrec()" import "math/big" }
         // the nearest float32, as the double it is, and whether it is the rational itself
-        pub fn Float32(self ∈ Rat) (F64 × Bool) pure { host expr "func() (float64, bool) { f, exact := ${self}.Float32(); return float64(f), exact }()" import "math/big" }
+        pub fn Float32(self ∈ Rat) (float64 × Bool) pure { host expr "func() (float64, bool) { f, exact := ${self}.Float32(); return float64(f), exact }()" import "math/big" }
         // the identity, and RatString as bytes: appended, and its own; and a sign and the two numbers' bytes
         pub fn Set(x ∈ Rat) (r ∈ Rat) pure ensure `go/math/big`.sign(r) == `go/math/big`.sign(x) { host expr "new(big.Rat).Set(${x})" import "math/big" }
         pub fn AppendText(self ∈ Rat, b ∈ Array(0..255) inout) (b' ∈ Array(0..255), r ∈ result.Result((), error)) { host expr "${self}.AppendText(${b})" import "math/big" }
@@ -280,7 +280,7 @@ module go/math/big {
     pub set Float = host "*big.Float"
     pub set ErrNaN = host "big.ErrNaN"
     // x exactly, of 53 bits, to the nearest even. Go panics on a NaN, which no F64 of the language is
-    pub fn NewFloat(x ∈ F64) (Float) { host expr "big.NewFloat(${x})" import "math/big" }
+    pub fn NewFloat(x ∈ float64) (Float) { host expr "big.NewFloat(${x})" import "math/big" }
     // a new Float of prec bits and a mode, set as Float.Parse sets it
     pub fn ParseFloat(s ∈ bytestring, base ∈ Word, prec ∈ 0..2^64-1, mode ∈ 0..5) (result.Result(Float × 0..16, error)) where base == 0 || base == 2 || base == 8 || base == 10 || base == 16 {
         host expr "big.ParseFloat(${s}, int(${base}), uint(${prec}), big.RoundingMode(${mode}))" import "math/big"
@@ -311,7 +311,7 @@ module go/math/big {
         pub fn SetInt(self ∈ Float, x ∈ big) (Float) { host stmt "${self}.SetInt(${x})" import "math/big" }
         pub fn SetInt64(self ∈ Float, x ∈ Word) (Float) { host stmt "${self}.SetInt64(int64(${x}))" import "math/big" }
         pub fn SetUint64(self ∈ Float, x ∈ 0..2^64-1) (Float) { host stmt "${self}.SetUint64(uint64(${x}))" import "math/big" }
-        pub fn SetFloat64(self ∈ Float, x ∈ F64) (Float) { host stmt "${self}.SetFloat64(${x})" import "math/big" }
+        pub fn SetFloat64(self ∈ Float, x ∈ float64) (Float) { host stmt "${self}.SetFloat64(${x})" import "math/big" }
         pub fn SetRat(self ∈ Float, x ∈ Rat) (Float) { host stmt "${self}.SetRat(${x})" import "math/big" }
         // −∞ where signbit, else +∞
         pub fn SetInf(self ∈ Float, signbit ∈ Bool) (Float) { host stmt "${self}.SetInf(${signbit})" import "math/big" }
@@ -350,8 +350,8 @@ module go/math/big {
         pub fn Int64(self ∈ Float) (Word × -1..1) { host expr "${self}.Int64()" import "math/big" }
         pub fn Uint64(self ∈ Float) (0..2^64-1 × -1..1) { host expr "${self}.Uint64()" import "math/big" }
         // the nearest double and the nearest float32, as the double it is
-        pub fn Float64(self ∈ Float) (F64 × -1..1) { host expr "${self}.Float64()" import "math/big" }
-        pub fn Float32(self ∈ Float) (F64 × -1..1) { host expr "func() (float64, big.Accuracy) { f, a := ${self}.Float32(); return float64(f), a }()" import "math/big" }
+        pub fn Float64(self ∈ Float) (float64 × -1..1) { host expr "${self}.Float64()" import "math/big" }
+        pub fn Float32(self ∈ Float) (float64 × -1..1) { host expr "func() (float64, big.Accuracy) { f, a := ${self}.Float32(); return float64(f), a }()" import "math/big" }
         // truncated toward 0, and the rational it is; none of ±∞. Go's accuracy is IsInt and Sign: below x where x > 0 is no integer, above it where x < 0
         pub fn IntOf(self ∈ Float) (Option(big)) { host expr "func() (*big.Int, bool) { i, _ := ${self}.Int(nil); return i, i != nil }()" import "math/big" comma_ok }
         pub fn RatOf(self ∈ Float) (Option(Rat)) { host expr "func() (*big.Rat, bool) { r, _ := ${self}.Rat(nil); return r, r != nil }()" import "math/big" comma_ok }

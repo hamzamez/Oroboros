@@ -430,7 +430,7 @@ func IntegerDivision(tg *emit.Target, name string, p emit.Prim) bool {
 // before Theorem R's encoding existed. A zero no flow typed fills a slot no
 // constructor of this program writes, and is that integer. A non-scalar zero
 // stays OZero, and each printer spells its host's.
-func settleZeros(f *Func, declared []string) {
+func settleZeros(tg *emit.Target, f *Func, declared []string) {
 	zero := map[V]bool{}
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
@@ -480,7 +480,7 @@ func settleZeros(f *Func, declared []string) {
 				s.Op, s.Lit = OConst, &core.Term{Kind: core.KInt}
 			case ty == "bool":
 				s.Op, s.Lit = OConst, core.Bool(false)
-			case ty == "f64":
+			case ty == "f64" || tg.IsHostDouble(ty):
 				s.Op, s.Lit = OConst, core.Decimal(core.NewDec(new(big.Int), 0))
 			case ty == "string":
 				s.Op, s.Lit = OConst, core.Str("")

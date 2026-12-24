@@ -250,7 +250,7 @@ module go/reflect {
         // whether a number is none of the type's
         pub fn OverflowInt(self ∈ `go/reflect`.Type, x ∈ -2^63..2^63-1) (Bool) pure where `go/reflect`.head(self) >= 2 && `go/reflect`.head(self) <= 6 { host expr "${self}.OverflowInt(int64(${x}))" }
         pub fn OverflowUint(self ∈ `go/reflect`.Type, x ∈ 0..2^64-1) (Bool) pure where `go/reflect`.head(self) >= 7 && `go/reflect`.head(self) <= 12 { host expr "${self}.OverflowUint(uint64(${x}))" }
-        pub fn OverflowFloat(self ∈ `go/reflect`.Type, x ∈ F64) (Bool) pure where `go/reflect`.head(self) == 13 || `go/reflect`.head(self) == 14 { host expr "${self}.OverflowFloat(${x})" }
+        pub fn OverflowFloat(self ∈ `go/reflect`.Type, x ∈ float64) (Bool) pure where `go/reflect`.head(self) == 13 || `go/reflect`.head(self) == 14 { host expr "${self}.OverflowFloat(${x})" }
         pub fn OverflowComplex(self ∈ `go/reflect`.Type, x ∈ go.complex128) (Bool) pure where `go/reflect`.head(self) == 15 || `go/reflect`.head(self) == 16 { host expr "${self}.OverflowComplex(${x})" }
         // a struct's fields in the order they are written; a path's is of a struct at each step, or Go panics
         pub fn NumField(self ∈ `go/reflect`.Type) (0..2^63-1) pure where `go/reflect`.head(self) == 25 { host expr "${self}.NumField()" }
@@ -293,7 +293,7 @@ module go/reflect {
         pub fn CanComplex(self ∈ `go/reflect`.Value) (r ∈ Bool) pure ensure r == (`go/reflect`.kind(self) == 15 || `go/reflect`.kind(self) == 16) { host expr "${self}.CanComplex()" }
         pub fn OverflowInt(self ∈ `go/reflect`.Value, x ∈ -2^63..2^63-1) (Bool) pure where `go/reflect`.kind(self) >= 2 && `go/reflect`.kind(self) <= 6 { host expr "${self}.OverflowInt(int64(${x}))" }
         pub fn OverflowUint(self ∈ `go/reflect`.Value, x ∈ 0..2^64-1) (Bool) pure where `go/reflect`.kind(self) >= 7 && `go/reflect`.kind(self) <= 12 { host expr "${self}.OverflowUint(uint64(${x}))" }
-        pub fn OverflowFloat(self ∈ `go/reflect`.Value, x ∈ F64) (Bool) pure where `go/reflect`.kind(self) == 13 || `go/reflect`.kind(self) == 14 { host expr "${self}.OverflowFloat(${x})" }
+        pub fn OverflowFloat(self ∈ `go/reflect`.Value, x ∈ float64) (Bool) pure where `go/reflect`.kind(self) == 13 || `go/reflect`.kind(self) == 14 { host expr "${self}.OverflowFloat(${x})" }
         pub fn OverflowComplex(self ∈ `go/reflect`.Value, x ∈ go.complex128) (Bool) pure where `go/reflect`.kind(self) == 15 || `go/reflect`.kind(self) == 16 { host expr "${self}.OverflowComplex(${x})" }
 
         // ------------------------------------------------------------ what is there, as it is
@@ -302,7 +302,7 @@ module go/reflect {
         pub fn Bool(self ∈ `go/reflect`.Value) (Bool) pure where `go/reflect`.kind(self) == 1 { host expr "${self}.Bool()" }
         pub fn Int(self ∈ `go/reflect`.Value) (-2^63..2^63-1) pure where `go/reflect`.kind(self) >= 2 && `go/reflect`.kind(self) <= 6 { host expr "int(${self}.Int())" }
         pub fn Uint(self ∈ `go/reflect`.Value) (0..2^64-1) pure where `go/reflect`.kind(self) >= 7 && `go/reflect`.kind(self) <= 12 { host expr "${self}.Uint()" }
-        pub fn Float(self ∈ `go/reflect`.Value) (F64) pure where `go/reflect`.kind(self) == 13 || `go/reflect`.kind(self) == 14 { host expr "${self}.Float()" }
+        pub fn Float(self ∈ `go/reflect`.Value) (float64) pure where `go/reflect`.kind(self) == 13 || `go/reflect`.kind(self) == 14 { host expr "${self}.Float()" }
         pub fn Complex(self ∈ `go/reflect`.Value) (go.complex128) pure where `go/reflect`.kind(self) == 15 || `go/reflect`.kind(self) == 16 { host expr "${self}.Complex()" }
         // of a text the text, and of anything else its type, "<int Value>"
         pub fn String(self ∈ `go/reflect`.Value) (bytestring) pure { host expr "${self}.String()" }
@@ -387,7 +387,7 @@ module go/reflect {
         // the low bits of x, as Go's conversion: OverflowInt says whether it is x
         pub fn SetInt(self ∈ `go/reflect`.Value, x ∈ -2^63..2^63-1) () where `go/reflect`.settable(self) && `go/reflect`.kind(self) >= 2 && `go/reflect`.kind(self) <= 6 { host stmt "${self}.SetInt(int64(${x}))" }
         pub fn SetUint(self ∈ `go/reflect`.Value, x ∈ 0..2^64-1) () where `go/reflect`.settable(self) && `go/reflect`.kind(self) >= 7 && `go/reflect`.kind(self) <= 12 { host stmt "${self}.SetUint(uint64(${x}))" }
-        pub fn SetFloat(self ∈ `go/reflect`.Value, x ∈ F64) () where `go/reflect`.settable(self) && (`go/reflect`.kind(self) == 13 || `go/reflect`.kind(self) == 14) { host stmt "${self}.SetFloat(${x})" }
+        pub fn SetFloat(self ∈ `go/reflect`.Value, x ∈ float64) () where `go/reflect`.settable(self) && (`go/reflect`.kind(self) == 13 || `go/reflect`.kind(self) == 14) { host stmt "${self}.SetFloat(${x})" }
         pub fn SetComplex(self ∈ `go/reflect`.Value, x ∈ go.complex128) () where `go/reflect`.settable(self) && (`go/reflect`.kind(self) == 15 || `go/reflect`.kind(self) == 16) { host stmt "${self}.SetComplex(${x})" }
         pub fn SetString(self ∈ `go/reflect`.Value, x ∈ bytestring) () where `go/reflect`.settable(self) && `go/reflect`.kind(self) == 24 { host stmt "${self}.SetString(${x})" }
         // a copy of x

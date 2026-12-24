@@ -107,8 +107,8 @@ module browser/ComputedEffectTiming {
     pub fn progress(self ∈ browser.ComputedEffectTiming) (Option(F64)) { host expr "(${self}.progress ?? null)" }
     pub fn set_progress(self ∈ browser.ComputedEffectTiming, value ∈ F64) () { host stmt "${self}.progress = ${value}" }
     pub fn set_progress_null(self ∈ browser.ComputedEffectTiming) () { host stmt "${self}.progress = null" }
-    pub fn currentIteration(self ∈ browser.ComputedEffectTiming) (Option(F64)) { host expr "(${self}.currentIteration ?? null)" }
-    pub fn set_currentIteration(self ∈ browser.ComputedEffectTiming, value ∈ F64) () { host stmt "${self}.currentIteration = ${value}" }
+    pub fn currentIteration(self ∈ browser.ComputedEffectTiming) (Option(js.number)) { host expr "(${self}.currentIteration ?? null)" }
+    pub fn set_currentIteration(self ∈ browser.ComputedEffectTiming, value ∈ js.number) () { host stmt "${self}.currentIteration = ${value}" }
     pub fn set_currentIteration_null(self ∈ browser.ComputedEffectTiming) () { host stmt "${self}.currentIteration = null" }
 }
 
@@ -132,15 +132,15 @@ module browser/EffectTiming {
     pub fn playbackRate(self ∈ browser.EffectTiming) (Option(F64)) { host expr "(${self}.playbackRate ?? null)" }
     pub fn set_playbackRate(self ∈ browser.EffectTiming, value ∈ F64) () { host stmt "${self}.playbackRate = ${value}" }
     pub fn duration(self ∈ browser.EffectTiming) (Option(browser.Value)) { host expr "(${self}.duration ?? null)" }
-    pub fn set_duration(self ∈ browser.EffectTiming, value ∈ F64) () { host stmt "${self}.duration = ${value}" }
+    pub fn set_duration(self ∈ browser.EffectTiming, value ∈ js.number) () { host stmt "${self}.duration = ${value}" }
     pub fn set_duration_CSSNumericValue(self ∈ browser.EffectTiming, value ∈ browser.CSSNumericValue) () { host stmt "${self}.duration = ${value}" }
     pub fn set_duration_String(self ∈ browser.EffectTiming, value ∈ String) () { host stmt "${self}.duration = ${value}" }
     pub fn fill(self ∈ browser.EffectTiming) (Option(browser.FillMode)) { host expr "(${self}.fill ?? null)" }
     pub fn set_fill(self ∈ browser.EffectTiming, value ∈ browser.FillMode) () { host stmt "${self}.fill = ${value}" }
     pub fn iterationStart(self ∈ browser.EffectTiming) (Option(F64)) { host expr "(${self}.iterationStart ?? null)" }
     pub fn set_iterationStart(self ∈ browser.EffectTiming, value ∈ F64) () { host stmt "${self}.iterationStart = ${value}" }
-    pub fn iterations(self ∈ browser.EffectTiming) (Option(F64)) { host expr "(${self}.iterations ?? null)" }
-    pub fn set_iterations(self ∈ browser.EffectTiming, value ∈ F64) () { host stmt "${self}.iterations = ${value}" }
+    pub fn iterations(self ∈ browser.EffectTiming) (Option(js.number)) { host expr "(${self}.iterations ?? null)" }
+    pub fn set_iterations(self ∈ browser.EffectTiming, value ∈ js.number) () { host stmt "${self}.iterations = ${value}" }
     pub fn direction(self ∈ browser.EffectTiming) (Option(browser.PlaybackDirection)) { host expr "(${self}.direction ?? null)" }
     pub fn set_direction(self ∈ browser.EffectTiming, value ∈ browser.PlaybackDirection) () { host stmt "${self}.direction = ${value}" }
     pub fn easing(self ∈ browser.EffectTiming) (Option(String)) { host expr "(${self}.easing ?? null)" }
@@ -185,9 +185,9 @@ module browser/KeyframeEffect {
     pub fn set_iterationComposite(self ∈ browser.KeyframeEffect, value ∈ browser.IterationCompositeOperation) () { host stmt "${self}.iterationComposite = ${value}" }
     pub fn new2(target ∈ browser.Element, keyframes ∈ browser.Value) (browser.KeyframeEffect) { host expr "new KeyframeEffect(${target}, ${keyframes})" }
     pub fn new2_null(keyframes ∈ browser.Value) (browser.KeyframeEffect) { host expr "new KeyframeEffect(null, ${keyframes})" }
-    pub fn new3(target ∈ browser.Element, keyframes ∈ browser.Value, options ∈ F64) (browser.KeyframeEffect) { host expr "new KeyframeEffect(${target}, ${keyframes}, ${options})" }
-    pub fn new3_null(keyframes ∈ browser.Value, options ∈ F64) (browser.KeyframeEffect) { host expr "new KeyframeEffect(null, ${keyframes}, ${options})" }
-    pub fn new3_null_F64(target ∈ browser.Element, options ∈ F64) (browser.KeyframeEffect) { host expr "new KeyframeEffect(${target}, null, ${options})" }
+    pub fn new3(target ∈ browser.Element, keyframes ∈ browser.Value, options ∈ js.number) (browser.KeyframeEffect) { host expr "new KeyframeEffect(${target}, ${keyframes}, ${options})" }
+    pub fn new3_null(keyframes ∈ browser.Value, options ∈ js.number) (browser.KeyframeEffect) { host expr "new KeyframeEffect(null, ${keyframes}, ${options})" }
+    pub fn new3_null_F64(target ∈ browser.Element, options ∈ js.number) (browser.KeyframeEffect) { host expr "new KeyframeEffect(${target}, null, ${options})" }
     pub fn new3_KeyframeEffectOptions(target ∈ browser.Element, keyframes ∈ browser.Value, options ∈ browser.KeyframeEffectOptions) (browser.KeyframeEffect) { host expr "new KeyframeEffect(${target}, ${keyframes}, ${options})" }
     pub fn new(source ∈ browser.KeyframeEffect) (browser.KeyframeEffect) { host expr "new KeyframeEffect(${source})" }
     pub fn target(self ∈ browser.KeyframeEffect) (Option(browser.Element)) { host expr "${self}.target" }
@@ -226,10 +226,10 @@ module browser/OptionalEffectTiming {
     pub fn set_fill(self ∈ browser.OptionalEffectTiming, value ∈ browser.FillMode) () { host stmt "${self}.fill = ${value}" }
     pub fn iterationStart(self ∈ browser.OptionalEffectTiming) (Option(F64)) { host expr "(${self}.iterationStart ?? null)" }
     pub fn set_iterationStart(self ∈ browser.OptionalEffectTiming, value ∈ F64) () { host stmt "${self}.iterationStart = ${value}" }
-    pub fn iterations(self ∈ browser.OptionalEffectTiming) (Option(F64)) { host expr "(${self}.iterations ?? null)" }
-    pub fn set_iterations(self ∈ browser.OptionalEffectTiming, value ∈ F64) () { host stmt "${self}.iterations = ${value}" }
+    pub fn iterations(self ∈ browser.OptionalEffectTiming) (Option(js.number)) { host expr "(${self}.iterations ?? null)" }
+    pub fn set_iterations(self ∈ browser.OptionalEffectTiming, value ∈ js.number) () { host stmt "${self}.iterations = ${value}" }
     pub fn duration(self ∈ browser.OptionalEffectTiming) (Option(browser.Value)) { host expr "(${self}.duration ?? null)" }
-    pub fn set_duration(self ∈ browser.OptionalEffectTiming, value ∈ F64) () { host stmt "${self}.duration = ${value}" }
+    pub fn set_duration(self ∈ browser.OptionalEffectTiming, value ∈ js.number) () { host stmt "${self}.duration = ${value}" }
     pub fn set_duration_String(self ∈ browser.OptionalEffectTiming, value ∈ String) () { host stmt "${self}.duration = ${value}" }
     pub fn direction(self ∈ browser.OptionalEffectTiming) (Option(browser.PlaybackDirection)) { host expr "(${self}.direction ?? null)" }
     pub fn set_direction(self ∈ browser.OptionalEffectTiming, value ∈ browser.PlaybackDirection) () { host stmt "${self}.direction = ${value}" }

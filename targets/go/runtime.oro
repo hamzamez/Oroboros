@@ -238,7 +238,7 @@ module go/runtime {
         pub fn NumGC(self ∈ MemStats) (0..2^32-1) pure { host expr "${self}.NumGC" }
         pub fn NumForcedGC(self ∈ MemStats) (0..2^32-1) pure { host expr "${self}.NumForcedGC" }
         // the part of the processors' time the collector took, 0 to 1
-        pub fn GCCPUFraction(self ∈ MemStats) (F64) pure { host expr "${self}.GCCPUFraction" }
+        pub fn GCCPUFraction(self ∈ MemStats) (float64) pure { host expr "${self}.GCCPUFraction" }
         // BySize[i] is of the objects longer than BySize[i-1].Size and no longer than its own
         pub fn Size(self ∈ MemStats, i ∈ 0..60) (0..2^32-1) pure { host expr "${self}.BySize[${i}].Size" }
         pub fn SizeMallocs(self ∈ MemStats, i ∈ 0..60) (0..2^64-1) pure { host expr "${self}.BySize[${i}].Mallocs" }

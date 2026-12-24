@@ -46,7 +46,6 @@ type prover struct {
 	nth       map[V]int                // which of its loop's parameters, or results
 	lenTo     map[V]V                  // a table ↦ one of the same length
 	facts     map[*Region][]fct
-	ieee      map[V]bool // the doubles a host computed (dgrid.go)
 	vars      map[string]*pvar
 	fresh     int
 	// what one decision collects

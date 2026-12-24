@@ -6,33 +6,33 @@
 // its caller, whose table is then empty: none says that it gives it back, so a program that reads it after is refused.
 module browser/ByteLengthQueuingStrategy {
     pub fn new(init ∈ browser.QueuingStrategyInit) (browser.ByteLengthQueuingStrategy) { host expr "new ByteLengthQueuingStrategy(${init})" }
-    pub fn highWaterMark(self ∈ browser.ByteLengthQueuingStrategy) (F64) { host expr "${self}.highWaterMark" }
+    pub fn highWaterMark(self ∈ browser.ByteLengthQueuingStrategy) (js.number) { host expr "${self}.highWaterMark" }
     // size: a function as an answer
 }
 
 module browser/CountQueuingStrategy {
     pub fn new(init ∈ browser.QueuingStrategyInit) (browser.CountQueuingStrategy) { host expr "new CountQueuingStrategy(${init})" }
-    pub fn highWaterMark(self ∈ browser.CountQueuingStrategy) (F64) { host expr "${self}.highWaterMark" }
+    pub fn highWaterMark(self ∈ browser.CountQueuingStrategy) (js.number) { host expr "${self}.highWaterMark" }
     // size: a function as an answer
 }
 
 module browser/QueuingStrategy {
     pub fn new() (browser.QueuingStrategy) { host expr "({})" }
-    pub fn highWaterMark(self ∈ browser.QueuingStrategy) (Option(F64)) { host expr "(${self}.highWaterMark ?? null)" }
-    pub fn set_highWaterMark(self ∈ browser.QueuingStrategy, value ∈ F64) () { host stmt "${self}.highWaterMark = ${value}" }
+    pub fn highWaterMark(self ∈ browser.QueuingStrategy) (Option(js.number)) { host expr "(${self}.highWaterMark ?? null)" }
+    pub fn set_highWaterMark(self ∈ browser.QueuingStrategy, value ∈ js.number) () { host stmt "${self}.highWaterMark = ${value}" }
     // size: a function as an answer
     pub fn set_size(self ∈ browser.QueuingStrategy, value ∈ browser.QueuingStrategySize) () { host stmt "${self}.size = ${value}" }
 }
 
 module browser/QueuingStrategyInit {
-    pub fn new(highWaterMark ∈ F64) (browser.QueuingStrategyInit) { host expr "({ highWaterMark: ${highWaterMark} })" }
-    pub fn highWaterMark(self ∈ browser.QueuingStrategyInit) (F64) { host expr "${self}.highWaterMark" }
-    pub fn set_highWaterMark(self ∈ browser.QueuingStrategyInit, value ∈ F64) () { host stmt "${self}.highWaterMark = ${value}" }
+    pub fn new(highWaterMark ∈ js.number) (browser.QueuingStrategyInit) { host expr "({ highWaterMark: ${highWaterMark} })" }
+    pub fn highWaterMark(self ∈ browser.QueuingStrategyInit) (js.number) { host expr "${self}.highWaterMark" }
+    pub fn set_highWaterMark(self ∈ browser.QueuingStrategyInit, value ∈ js.number) () { host stmt "${self}.highWaterMark = ${value}" }
 }
 
 module browser/ReadableByteStreamController {
     pub fn byobRequest(self ∈ browser.ReadableByteStreamController) (Option(browser.ReadableStreamBYOBRequest)) { host expr "${self}.byobRequest" }
-    pub fn desiredSize(self ∈ browser.ReadableByteStreamController) (Option(F64)) { host expr "${self}.desiredSize" }
+    pub fn desiredSize(self ∈ browser.ReadableByteStreamController) (Option(js.number)) { host expr "${self}.desiredSize" }
     pub fn close(self ∈ browser.ReadableByteStreamController) () { host stmt "${self}.close()" }
     pub fn enqueue(self ∈ browser.ReadableByteStreamController, chunk ∈ Array(0..255)) () { host stmt "${self}.enqueue(${chunk})" }
     pub fn error(self ∈ browser.ReadableByteStreamController) () { host stmt "${self}.error()" }
@@ -79,7 +79,7 @@ module browser/ReadableStreamBYOBRequest {
 }
 
 module browser/ReadableStreamDefaultController {
-    pub fn desiredSize(self ∈ browser.ReadableStreamDefaultController) (Option(F64)) { host expr "${self}.desiredSize" }
+    pub fn desiredSize(self ∈ browser.ReadableStreamDefaultController) (Option(js.number)) { host expr "${self}.desiredSize" }
     pub fn close(self ∈ browser.ReadableStreamDefaultController) () { host stmt "${self}.close()" }
     pub fn enqueue(self ∈ browser.ReadableStreamDefaultController) () { host stmt "${self}.enqueue()" }
     pub fn enqueue1(self ∈ browser.ReadableStreamDefaultController, chunk ∈ browser.Value) () { host stmt "${self}.enqueue(${chunk})" }
@@ -146,7 +146,7 @@ module browser/TransformStream {
 }
 
 module browser/TransformStreamDefaultController {
-    pub fn desiredSize(self ∈ browser.TransformStreamDefaultController) (Option(F64)) { host expr "${self}.desiredSize" }
+    pub fn desiredSize(self ∈ browser.TransformStreamDefaultController) (Option(js.number)) { host expr "${self}.desiredSize" }
     pub fn enqueue(self ∈ browser.TransformStreamDefaultController) () { host stmt "${self}.enqueue()" }
     pub fn enqueue1(self ∈ browser.TransformStreamDefaultController, chunk ∈ browser.Value) () { host stmt "${self}.enqueue(${chunk})" }
     pub fn error(self ∈ browser.TransformStreamDefaultController) () { host stmt "${self}.error()" }
@@ -216,7 +216,7 @@ module browser/WritableStreamDefaultController {
 module browser/WritableStreamDefaultWriter {
     pub fn new(stream ∈ browser.WritableStream) (browser.WritableStreamDefaultWriter) { host expr "new WritableStreamDefaultWriter(${stream})" }
     pub fn closed(self ∈ browser.WritableStreamDefaultWriter) (browser.Promise(browser.Value)) { host expr "${self}.closed" }
-    pub fn desiredSize(self ∈ browser.WritableStreamDefaultWriter) (Option(F64)) { host expr "${self}.desiredSize" }
+    pub fn desiredSize(self ∈ browser.WritableStreamDefaultWriter) (Option(js.number)) { host expr "${self}.desiredSize" }
     pub fn ready(self ∈ browser.WritableStreamDefaultWriter) (browser.Promise(browser.Value)) { host expr "${self}.ready" }
     pub fn abort(self ∈ browser.WritableStreamDefaultWriter) (browser.Promise(browser.Value)) { host expr "${self}.abort()" }
     pub fn abort1(self ∈ browser.WritableStreamDefaultWriter, reason ∈ browser.Value) (browser.Promise(browser.Value)) { host expr "${self}.abort(${reason})" }

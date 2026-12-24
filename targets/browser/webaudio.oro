@@ -15,9 +15,9 @@
 module browser/AnalyserNode {
     pub fn new(context ∈ browser.BaseAudioContext) (browser.AnalyserNode) { host expr "new AnalyserNode(${context})" }
     pub fn new2(context ∈ browser.BaseAudioContext, options ∈ browser.AnalyserOptions) (browser.AnalyserNode) { host expr "new AnalyserNode(${context}, ${options})" }
-    pub fn getFloatFrequencyData(self ∈ browser.AnalyserNode, `array` ∈ Array(F64) inout) () { host stmt "{ const $1 = new Float32Array(${array}); ${self}.getFloatFrequencyData($1); $1.forEach(($x, $i) => { ${array}[$i] = $x; }); }" }
+    pub fn getFloatFrequencyData(self ∈ browser.AnalyserNode, `array` ∈ Array(js.number) inout) () { host stmt "{ const $1 = new Float32Array(${array}); ${self}.getFloatFrequencyData($1); $1.forEach(($x, $i) => { ${array}[$i] = $x; }); }" }
     pub fn getByteFrequencyData(self ∈ browser.AnalyserNode, `array` ∈ Array(0..255) inout) () { host stmt "${self}.getByteFrequencyData(${array})" }
-    pub fn getFloatTimeDomainData(self ∈ browser.AnalyserNode, `array` ∈ Array(F64) inout) () { host stmt "{ const $1 = new Float32Array(${array}); ${self}.getFloatTimeDomainData($1); $1.forEach(($x, $i) => { ${array}[$i] = $x; }); }" }
+    pub fn getFloatTimeDomainData(self ∈ browser.AnalyserNode, `array` ∈ Array(js.number) inout) () { host stmt "{ const $1 = new Float32Array(${array}); ${self}.getFloatTimeDomainData($1); $1.forEach(($x, $i) => { ${array}[$i] = $x; }); }" }
     pub fn getByteTimeDomainData(self ∈ browser.AnalyserNode, `array` ∈ Array(0..255) inout) () { host stmt "${self}.getByteTimeDomainData(${array})" }
     pub fn fftSize(self ∈ browser.AnalyserNode) (0..2^32-1) { host expr "${self}.fftSize" }
     pub fn set_fftSize(self ∈ browser.AnalyserNode, value ∈ 0..2^32-1) () { host stmt "${self}.fftSize = ${value}" }
@@ -48,11 +48,11 @@ module browser/AudioBuffer {
     pub fn length(self ∈ browser.AudioBuffer) (1..2^32-1) pure { host expr "${self}.length" }
     pub fn duration(self ∈ browser.AudioBuffer) (F64) pure { host expr "${self}.duration" }
     pub fn numberOfChannels(self ∈ browser.AudioBuffer) (1..2^32-1) pure { host expr "${self}.numberOfChannels" }
-    pub fn getChannelData(self ∈ browser.AudioBuffer, channel ∈ 0..2^32-1) (Array(F64)) where channel < `browser/AudioBuffer`.numberOfChannels(self) { host expr "${self}.getChannelData(${channel})" }
-    pub fn copyFromChannel(self ∈ browser.AudioBuffer, destination ∈ Array(F64) inout, channelNumber ∈ 0..2^32-1) () where channelNumber < `browser/AudioBuffer`.numberOfChannels(self) { host stmt "{ const $1 = new Float32Array(${destination}); ${self}.copyFromChannel($1, ${channelNumber}); $1.forEach(($x, $i) => { ${destination}[$i] = $x; }); }" }
-    pub fn copyFromChannel3(self ∈ browser.AudioBuffer, destination ∈ Array(F64) inout, channelNumber ∈ 0..2^32-1, bufferOffset ∈ 0..2^32-1) () where channelNumber < `browser/AudioBuffer`.numberOfChannels(self) { host stmt "{ const $1 = new Float32Array(${destination}); ${self}.copyFromChannel($1, ${channelNumber}, ${bufferOffset}); $1.forEach(($x, $i) => { ${destination}[$i] = $x; }); }" }
-    pub fn copyToChannel(self ∈ browser.AudioBuffer, source ∈ Array(F64), channelNumber ∈ 0..2^32-1) () where channelNumber < `browser/AudioBuffer`.numberOfChannels(self) ensure source' == source && source' ↦ _ { host stmt "${self}.copyToChannel(new Float32Array(${source}), ${channelNumber})" }
-    pub fn copyToChannel3(self ∈ browser.AudioBuffer, source ∈ Array(F64), channelNumber ∈ 0..2^32-1, bufferOffset ∈ 0..2^32-1) () where channelNumber < `browser/AudioBuffer`.numberOfChannels(self) ensure source' == source && source' ↦ _ { host stmt "${self}.copyToChannel(new Float32Array(${source}), ${channelNumber}, ${bufferOffset})" }
+    pub fn getChannelData(self ∈ browser.AudioBuffer, channel ∈ 0..2^32-1) (Array(js.number)) where channel < `browser/AudioBuffer`.numberOfChannels(self) { host expr "${self}.getChannelData(${channel})" }
+    pub fn copyFromChannel(self ∈ browser.AudioBuffer, destination ∈ Array(js.number) inout, channelNumber ∈ 0..2^32-1) () where channelNumber < `browser/AudioBuffer`.numberOfChannels(self) { host stmt "{ const $1 = new Float32Array(${destination}); ${self}.copyFromChannel($1, ${channelNumber}); $1.forEach(($x, $i) => { ${destination}[$i] = $x; }); }" }
+    pub fn copyFromChannel3(self ∈ browser.AudioBuffer, destination ∈ Array(js.number) inout, channelNumber ∈ 0..2^32-1, bufferOffset ∈ 0..2^32-1) () where channelNumber < `browser/AudioBuffer`.numberOfChannels(self) { host stmt "{ const $1 = new Float32Array(${destination}); ${self}.copyFromChannel($1, ${channelNumber}, ${bufferOffset}); $1.forEach(($x, $i) => { ${destination}[$i] = $x; }); }" }
+    pub fn copyToChannel(self ∈ browser.AudioBuffer, source ∈ Array(js.number), channelNumber ∈ 0..2^32-1) () where channelNumber < `browser/AudioBuffer`.numberOfChannels(self) ensure source' == source && source' ↦ _ { host stmt "${self}.copyToChannel(new Float32Array(${source}), ${channelNumber})" }
+    pub fn copyToChannel3(self ∈ browser.AudioBuffer, source ∈ Array(js.number), channelNumber ∈ 0..2^32-1, bufferOffset ∈ 0..2^32-1) () where channelNumber < `browser/AudioBuffer`.numberOfChannels(self) ensure source' == source && source' ↦ _ { host stmt "${self}.copyToChannel(new Float32Array(${source}), ${channelNumber}, ${bufferOffset})" }
 }
 
 module browser/AudioBufferOptions {
@@ -696,8 +696,8 @@ module browser/StereoPannerOptions {
 module browser/WaveShaperNode {
     pub fn new(context ∈ browser.BaseAudioContext) (browser.WaveShaperNode) { host expr "new WaveShaperNode(${context})" }
     pub fn new2(context ∈ browser.BaseAudioContext, options ∈ browser.WaveShaperOptions) (browser.WaveShaperNode) { host expr "new WaveShaperNode(${context}, ${options})" }
-    pub fn curve(self ∈ browser.WaveShaperNode) (Option(Array(F64))) { host expr "${self}.curve" }
-    pub fn set_curve(self ∈ browser.WaveShaperNode, value ∈ Array(F64)) () { host stmt "${self}.curve = new Float32Array(${value})" }
+    pub fn curve(self ∈ browser.WaveShaperNode) (Option(Array(js.number))) { host expr "${self}.curve" }
+    pub fn set_curve(self ∈ browser.WaveShaperNode, value ∈ Array(js.number)) () { host stmt "${self}.curve = new Float32Array(${value})" }
     pub fn set_curve_null(self ∈ browser.WaveShaperNode) () { host stmt "${self}.curve = null" }
     pub fn oversample(self ∈ browser.WaveShaperNode) (browser.OverSampleType) { host expr "${self}.oversample" }
     pub fn set_oversample(self ∈ browser.WaveShaperNode, value ∈ browser.OverSampleType) () { host stmt "${self}.oversample = ${value}" }

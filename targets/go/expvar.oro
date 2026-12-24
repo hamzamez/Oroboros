@@ -53,9 +53,9 @@ module go/expvar {
         pub fn String(self ∈ IntVar) (bytestring) { host expr "${self}.String()" }
     }
     module FloatVar {
-        pub fn Value(self ∈ FloatVar) (F64) { host expr "${self}.Value()" }
-        pub fn Add(self ∈ FloatVar, delta ∈ F64) (FloatVar) { host stmt "${self}.Add(${delta})" }
-        pub fn Set(self ∈ FloatVar, value ∈ F64) (FloatVar) { host stmt "${self}.Set(${value})" }
+        pub fn Value(self ∈ FloatVar) (float64) { host expr "${self}.Value()" }
+        pub fn Add(self ∈ FloatVar, delta ∈ float64) (FloatVar) { host stmt "${self}.Add(${delta})" }
+        pub fn Set(self ∈ FloatVar, value ∈ float64) (FloatVar) { host stmt "${self}.Set(${value})" }
         pub fn String(self ∈ FloatVar) (bytestring) { host expr "${self}.String()" }
     }
     module StringVar {
@@ -68,7 +68,7 @@ module go/expvar {
         pub fn Get(self ∈ MapVar, key ∈ bytestring) (Option(Var)) { host expr "${self}.Get(${key})" }
         pub fn Set(self ∈ MapVar, key ∈ bytestring, av ∈ Var) (MapVar) { host stmt "${self}.Set(${key}, ${av})" }
         pub fn Add(self ∈ MapVar, key ∈ bytestring, delta ∈ -2^63..2^63-1) (MapVar) { host stmt "${self}.Add(${key}, int64(${delta}))" }
-        pub fn AddFloat(self ∈ MapVar, key ∈ bytestring, delta ∈ F64) (MapVar) { host stmt "${self}.AddFloat(${key}, ${delta})" }
+        pub fn AddFloat(self ∈ MapVar, key ∈ bytestring, delta ∈ float64) (MapVar) { host stmt "${self}.AddFloat(${key}, ${delta})" }
         pub fn Delete(self ∈ MapVar, key ∈ bytestring) (MapVar) { host stmt "${self}.Delete(${key})" }
         pub fn Do(self ∈ MapVar, each ∈ fn(kv ∈ `go/expvar`.KeyValue) ()) (MapVar) ensure each' ↦ _ { host stmt "${self}.Do(${each})" }
         // every key taken away; the Map itself, answered

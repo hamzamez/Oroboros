@@ -68,8 +68,8 @@ module go/encoding/json/jsontext {
     pub fn Uint(n ∈ 0..2^64-1) (t ∈ `go/encoding/json/jsontext`.Token) pure ensure kind(t) == 48 { host expr "jsontext.Uint(${n})" import "encoding/json/jsontext" }
     pub fn String(s ∈ bytestring) (t ∈ `go/encoding/json/jsontext`.Token) pure ensure kind(t) == 34 { host expr "jsontext.String(${s})" import "encoding/json/jsontext" }
     // a number, or a string where n is NaN or infinite
-    pub fn Float(n ∈ F64) (t ∈ `go/encoding/json/jsontext`.Token) pure ensure kind(t) == 48 || kind(t) == 34 { host expr "jsontext.Float(${n})" import "encoding/json/jsontext" }
-    pub fn Float32(n ∈ F64) (t ∈ `go/encoding/json/jsontext`.Token) pure ensure kind(t) == 48 || kind(t) == 34 { host expr "jsontext.Float32(float32(${n}))" import "encoding/json/jsontext" }
+    pub fn Float(n ∈ float64) (t ∈ `go/encoding/json/jsontext`.Token) pure ensure kind(t) == 48 || kind(t) == 34 { host expr "jsontext.Float(${n})" import "encoding/json/jsontext" }
+    pub fn Float32(n ∈ float64) (t ∈ `go/encoding/json/jsontext`.Token) pure ensure kind(t) == 48 || kind(t) == 34 { host expr "jsontext.Float32(float32(${n}))" import "encoding/json/jsontext" }
     // the Value of these bytes, a copy; whether they are a JSON value is IsValid's to say
     pub fn ValueOf(b ∈ Array(0..255)) (r ∈ `go/encoding/json/jsontext`.Value) pure ensure b' ↦ _ { host expr "jsontext.Value(${b}).Clone()" import "encoding/json/jsontext" }
     pub fn PointerOf(p ∈ bytestring) (Pointer) pure { host expr "jsontext.Pointer(${p})" import "encoding/json/jsontext" }
@@ -78,7 +78,7 @@ module go/encoding/json/jsontext {
     pub fn ErrNonStringName() (error) pure { host expr "jsontext.ErrNonStringName" import "encoding/json/jsontext" }
 
     // dst ++ the text, dst's storage where it has room, so the table given is not used again
-    pub fn AppendFloat(dst ∈ Array(0..255) inout, src ∈ F64, bits ∈ Word) (dst' ∈ Array(0..255)) where bits == 32 || bits == 64 ensure len(dst') >= len(dst) {
+    pub fn AppendFloat(dst ∈ Array(0..255) inout, src ∈ float64, bits ∈ Word) (dst' ∈ Array(0..255)) where bits == 32 || bits == 64 ensure len(dst') >= len(dst) {
         host expr "jsontext.AppendFloat(${dst}, ${src}, ${bits})" import "encoding/json/jsontext"
     }
     pub fn AppendQuote(dst ∈ Array(0..255) inout, src ∈ bytestring) (dst' ∈ Array(0..255), e ∈ result.Result((), error)) ensure len(dst') >= len(dst) {
@@ -120,8 +120,8 @@ module go/encoding/json/jsontext {
         // "Even if an error is reported, a reasonable value is still returned"
         pub fn Int(self ∈ `go/encoding/json/jsontext`.Token) (-2^63..2^63-1 × result.Result((), error)) pure where `go/encoding/json/jsontext`.kind(self) == 48 { host expr "${self}.Int()" }
         pub fn Uint(self ∈ `go/encoding/json/jsontext`.Token) (0..2^64-1 × result.Result((), error)) pure where `go/encoding/json/jsontext`.kind(self) == 48 { host expr "${self}.Uint()" }
-        pub fn Float(self ∈ `go/encoding/json/jsontext`.Token) (F64 × result.Result((), error)) pure where `go/encoding/json/jsontext`.kind(self) == 48 { host expr "${self}.Float()" }
-        pub fn Float32(self ∈ `go/encoding/json/jsontext`.Token) (F64 × result.Result((), error)) pure where `go/encoding/json/jsontext`.kind(self) == 48 { host expr "func() (float64, error) { f, err := ${self}.Float32(); return float64(f), err }()" }
+        pub fn Float(self ∈ `go/encoding/json/jsontext`.Token) (float64 × result.Result((), error)) pure where `go/encoding/json/jsontext`.kind(self) == 48 { host expr "${self}.Float()" }
+        pub fn Float32(self ∈ `go/encoding/json/jsontext`.Token) (float64 × result.Result((), error)) pure where `go/encoding/json/jsontext`.kind(self) == 48 { host expr "func() (float64, error) { f, err := ${self}.Float32(); return float64(f), err }()" }
         // a string's own text, unescaped; any other token as it is written
         pub fn String(self ∈ `go/encoding/json/jsontext`.Token) (bytestring) pure { host expr "${self}.String()" }
         pub fn Clone(self ∈ `go/encoding/json/jsontext`.Token) (t ∈ `go/encoding/json/jsontext`.Token) pure ensure `go/encoding/json/jsontext`.kind(t) == `go/encoding/json/jsontext`.kind(self) { host expr "${self}.Clone()" }

@@ -661,7 +661,7 @@ module browser/RTCRtpTransceiverInit {
 module browser/RTCSctpTransport {
     pub fn transport(self ∈ browser.RTCSctpTransport) (browser.RTCDtlsTransport) { host expr "${self}.transport" }
     pub fn state(self ∈ browser.RTCSctpTransport) (browser.RTCSctpTransportState) { host expr "${self}.state" }
-    pub fn maxMessageSize(self ∈ browser.RTCSctpTransport) (Option(F64)) { host expr "${self}.maxMessageSize" }
+    pub fn maxMessageSize(self ∈ browser.RTCSctpTransport) (Option(js.number)) { host expr "${self}.maxMessageSize" }
     pub fn maxChannels(self ∈ browser.RTCSctpTransport) (Option(0..65535)) { host expr "${self}.maxChannels" }
     pub fn set_onstatechange(self ∈ browser.RTCSctpTransport, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onstatechange = ${value}" }
     pub fn set_onstatechange_null(self ∈ browser.RTCSctpTransport) () { host stmt "${self}.onstatechange = null" }

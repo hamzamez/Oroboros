@@ -296,7 +296,7 @@ module browser/HTMLElement {
     pub fn set_dir(self ∈ browser.HTMLElement, value ∈ String) () { host stmt "${self}.dir = ${value}" }
     pub fn hidden(self ∈ browser.HTMLElement) (Option(browser.Value)) { host expr "${self}.hidden" }
     pub fn set_hidden(self ∈ browser.HTMLElement, value ∈ Bool) () { host stmt "${self}.hidden = ${value}" }
-    pub fn set_hidden_F64(self ∈ browser.HTMLElement, value ∈ F64) () { host stmt "${self}.hidden = ${value}" }
+    pub fn set_hidden_F64(self ∈ browser.HTMLElement, value ∈ js.number) () { host stmt "${self}.hidden = ${value}" }
     pub fn set_hidden_String(self ∈ browser.HTMLElement, value ∈ String) () { host stmt "${self}.hidden = ${value}" }
     pub fn set_hidden_null(self ∈ browser.HTMLElement) () { host stmt "${self}.hidden = null" }
     pub fn inert(self ∈ browser.HTMLElement) (Bool) { host expr "${self}.inert" }
@@ -882,8 +882,8 @@ module browser/HTMLInputElement {
     pub fn valueAsDate(self ∈ browser.HTMLInputElement) (Option(browser.Value)) { host expr "${self}.valueAsDate" }
     pub fn set_valueAsDate(self ∈ browser.HTMLInputElement, value ∈ browser.Value) () { host stmt "${self}.valueAsDate = ${value}" }
     pub fn set_valueAsDate_null(self ∈ browser.HTMLInputElement) () { host stmt "${self}.valueAsDate = null" }
-    pub fn valueAsNumber(self ∈ browser.HTMLInputElement) (F64) { host expr "${self}.valueAsNumber" }
-    pub fn set_valueAsNumber(self ∈ browser.HTMLInputElement, value ∈ F64) () { host stmt "${self}.valueAsNumber = ${value}" }
+    pub fn valueAsNumber(self ∈ browser.HTMLInputElement) (js.number) { host expr "${self}.valueAsNumber" }
+    pub fn set_valueAsNumber(self ∈ browser.HTMLInputElement, value ∈ js.number) () { host stmt "${self}.valueAsNumber = ${value}" }
     pub fn width(self ∈ browser.HTMLInputElement) (0..2^32-1) { host expr "${self}.width" }
     pub fn set_width(self ∈ browser.HTMLInputElement, value ∈ 0..2^32-1) () { host stmt "${self}.width = ${value}" }
     pub fn stepUp(self ∈ browser.HTMLInputElement) () { host stmt "${self}.stepUp()" }
@@ -1067,7 +1067,7 @@ module browser/HTMLMediaElement {
     pub fn currentTime(self ∈ browser.HTMLMediaElement) (F64) { host expr "${self}.currentTime" }
     pub fn set_currentTime(self ∈ browser.HTMLMediaElement, value ∈ F64) () { host stmt "${self}.currentTime = ${value}" }
     pub fn fastSeek(self ∈ browser.HTMLMediaElement, time ∈ F64) () { host stmt "${self}.fastSeek(${time})" }
-    pub fn duration(self ∈ browser.HTMLMediaElement) (F64) { host expr "${self}.duration" }
+    pub fn duration(self ∈ browser.HTMLMediaElement) (js.number) { host expr "${self}.duration" }
     pub fn paused(self ∈ browser.HTMLMediaElement) (Bool) { host expr "${self}.paused" }
     pub fn defaultPlaybackRate(self ∈ browser.HTMLMediaElement) (F64) { host expr "${self}.defaultPlaybackRate" }
     pub fn set_defaultPlaybackRate(self ∈ browser.HTMLMediaElement, value ∈ F64) () { host stmt "${self}.defaultPlaybackRate = ${value}" }

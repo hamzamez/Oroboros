@@ -20,4 +20,4 @@ fn push_of_array(a) {
 fn push_filter(p, c) { fn(step, z) { c(fn(acc, x) { if p(x) { step(acc, x) } else { acc } }, z) } }
 fn push_sum(c) { c(fn(acc, x) { go.`f+`(acc, x) }, 0.0) }
 fn positive(x) { go.`f>`(x, 0.0) }
-export fn sum_positive(a ∈ Array(F64)) (F64) { push_sum(push_filter(positive, push_of_array(a))) }
+export fn sum_positive(a ∈ Array(F64)) (go.float64) { push_sum(push_filter(positive, push_of_array(a))) }

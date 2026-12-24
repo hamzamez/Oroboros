@@ -49,17 +49,17 @@ func dconst(t *core.Term) (*big.Int, bool) {
 const (
 	sortZ   = iota
 	sortF64 // on the grid
-	sortOff // a number of ℚ on no grid, or a host's double
+	sortOff // a number of ℚ on no grid, or the host's double
 )
 
 func (x *prover) sortOfV(v V) int {
 	switch x.f.Types[v] {
 	case core.F64Name:
-		if x.hostMade()[v] {
-			return sortOff
-		}
 		return sortF64
 	case core.NumType:
+		return sortOff
+	}
+	if x.tg.IsHostDouble(x.f.Types[v]) {
 		return sortOff
 	}
 	return sortZ
@@ -79,9 +79,7 @@ func (x *prover) sortOf(e *Expr, args []V) int {
 		}
 		ty := ""
 		if l.K == EArg {
-			if ty = x.f.Types[args[l.I]]; x.hostMade()[args[l.I]] {
-				return sortOff
-			}
+			ty = x.f.Types[args[l.I]]
 		} else if l.K == ESym {
 			ty = x.tg.Prims.At(l.X).Result
 		}
@@ -97,9 +95,7 @@ func (x *prover) sortOf(e *Expr, args []V) int {
 			return sortF64
 		}
 		if p, ok := x.tg.Prims.Get(e.X); ok {
-			if s := sortOfType(p.Result); s != sortZ {
-				return sortOff // a host's double, NaN among its values
-			}
+			return sortOfType(p.Result)
 		}
 		return sortZ
 	case EAdd, ESub, EMul, EDiv, ERem, EMod:
@@ -216,18 +212,6 @@ func (x *prover) onLine(v V) presburger.Lin {
 func (x *prover) bothReal(a, b V) bool {
 	s, t := x.sortOfV(a), x.sortOfV(b)
 	return !PlantDoubleReadAsInteger && s != sortOff && t != sortOff && s+t > 0 && (isZ(x.f.Types[a]) || s == sortF64) && (isZ(x.f.Types[b]) || t == sortF64)
-}
-
-// hostMade are the doubles a host computed, and the tables that hold one: IEEE's, NaN and ±∞ among their values.
-func (x *prover) hostMade() map[V]bool {
-	if x.ieee == nil {
-		made := map[string]bool{}
-		for _, r := range realizationsOf(x.tg) {
-			made[r.prim] = true
-		}
-		x.ieee = hostDoublesOf(x.f, func(s *Stmt, _ V) bool { return s.Op == OCall && made[s.Name] })
-	}
-	return x.ieee
 }
 
 // ofReal reports a term one of whose variables is a double.

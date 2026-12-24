@@ -1713,6 +1713,7 @@ func (e *ev) round(t Round, en *env) Val {
 	if q, ok := t.X.(App); ok {
 		if g, ok := q.F.(Glob); ok && g.Name == core.QuoName && len(q.Args) == 2 {
 			vs := e.evals(q.Args, en)
+			e.noHostDouble(vs...)
 			if c, ok := quotient(vs[0], vs[1]); ok && e.logic == nil {
 				if v, ok := rounded(t.Set, t.Mode, c); ok {
 					return e.foldedOf(v, core.App(core.Name(core.RoundName), core.Str(t.Set), e.said_(core.QuoName, vs), core.Str(t.Mode)))
@@ -1724,6 +1725,7 @@ func (e *ev) round(t Round, en *env) Val {
 		}
 	}
 	x := e.eval(t.X, en)
+	e.noHostDouble(x)
 	if v, ok := rounded(t.Set, t.Mode, x); ok && e.logic == nil {
 		return e.foldedOf(v, core.App(core.Name(core.RoundName), core.Str(t.Set), e.said_("", []Val{x}).Kids[1], core.Str(t.Mode)))
 	}

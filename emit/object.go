@@ -58,21 +58,8 @@ func IsObjectClaim(q string) bool {
 // declareObjects makes of each interface a program may be, its methods' claims, read from the other side: what a caller owes is given, and what it is
 // promised is owed. Before the retractions, which replace a method's result by the host's.
 func (tg *Target) declareObjects() error {
-	size := map[string]string{} // by a spec of the object alone, σ(self), the method that answers it, `Len … ensure n == places(self)`
-	for i, ms := range tg.Objects {
-		comp, _ := companionOf(i)
-		for _, m := range ms {
-			p, ok := tg.Prims.Get(comp + "." + m)
-			if !ok || len(p.Args) != 1 || p.Ensures == nil || len(p.Names) != 1 {
-				continue
-			}
-			for _, c := range conjuncts(p.Ensures) {
-				if formWord(c) == "=" && len(c.Kids) == 3 && c.Kids[1].Kind == core.KName && c.Kids[1].Name == core.ResultName && ofSelf(c.Kids[2], p.Names[0]) != "" {
-					size[i+"\x00"+ofSelf(c.Kids[2], p.Names[0])] = m
-				}
-			}
-		}
-	}
+	size := tg.sizes()
+	tg.sizesOf = size // by a spec of the object alone, σ(self), the method that answers it, `Len … ensure n == places(self)`
 	for _, i := range slices.Sorted(maps.Keys(tg.Objects)) {
 		comp, ok := companionOf(i)
 		if !ok {
@@ -88,7 +75,12 @@ func (tg *Target) declareObjects() error {
 				self = p.Names[0]
 			}
 			answers := func(t *core.Term) *core.Term { // σ(self) of a record is what its method answers
-				return answered(t, self, func(s string) string { return size[i+"\x00"+s] })
+				return answered(t, self, func(s string) string {
+					if m := size[i+"\x00"+s]; m != "" {
+						return AnswerOf + m
+					}
+					return ""
+				})
 			}
 			if size := size[i+"\x00"+sizeOf(p, self)]; size == m { // which it is by definition
 				p.Ensures = nil
@@ -163,6 +155,13 @@ func sizeOf(p Prim, self string) string {
 	return ""
 }
 
+func whereOf(p Prim) []*core.Term {
+	if p.Where == nil {
+		return nil
+	}
+	return conjuncts(p.Where)
+}
+
 // AnswerOf names in a method's `where` what another of the object's methods answers.
 const AnswerOf = "#answer:"
 
@@ -171,7 +170,7 @@ func answered(t *core.Term, self string, method func(string) string) *core.Term 
 		return nil
 	}
 	if s := ofSelf(t, self); s != "" && method(s) != "" {
-		return core.App(core.Name(AnswerOf + method(s)))
+		return core.App(core.Name(method(s)))
 	}
 	if len(t.Kids) == 0 {
 		return t
@@ -182,6 +181,26 @@ func answered(t *core.Term, self string, method func(string) string) *core.Term 
 		u.Kids[k] = answered(x, self, method)
 	}
 	return &u
+}
+
+// sizes gives by an interface and a spec of an object of it alone, σ(self), the method that answers it, `Len … ensure n == places(self)`.
+func (tg *Target) sizes() map[string]string {
+	size := map[string]string{}
+	for i, ms := range tg.Objects {
+		comp, _ := companionOf(i)
+		for _, m := range ms {
+			p, ok := tg.Prims.Get(comp + "." + m)
+			if !ok || len(p.Args) != 1 || p.Ensures == nil || len(p.Names) != 1 {
+				continue
+			}
+			for _, c := range conjuncts(p.Ensures) {
+				if formWord(c) == "=" && len(c.Kids) == 3 && c.Kids[1].Kind == core.KName && c.Kids[1].Name == core.ResultName && ofSelf(c.Kids[2], p.Names[0]) != "" {
+					size[i+"\x00"+ofSelf(c.Kids[2], p.Names[0])] = m
+				}
+			}
+		}
+	}
+	return size
 }
 
 // objectHeldDef is `m#owes(f, x…) R ensure φ = f(x…)`, and `m#held = λf. s ∘ (m#owes f) ∘ r` in the host's values.
@@ -423,6 +442,26 @@ func (tg *Target) OverObject(f string, p Prim, i int) (string, error) {
 			v.Kept[at[k]] = true
 		}
 	}
+	// and what F asks of it, `where 1 <= length(h)`, is asked of what its own method answers there
+	var others *core.Term
+	for _, c := range whereOf(p) {
+		for sp, m := range tg.sizesOf {
+			if i, s, _ := strings.Cut(sp, "\x00"); i == of {
+				c = answered(c, x, func(t string) string {
+					if t == s {
+						return x + "." + m
+					}
+					return ""
+				})
+			}
+		}
+		if others == nil {
+			others = c
+		} else {
+			others = core.App(core.Name("if"), others, c, core.Bool(false))
+		}
+	}
+	v.Where = others
 	made, clause, imports, err := tg.objectMade(of, ms, at, !back)
 	if err != nil {
 		return "", err

@@ -1,0 +1,32 @@
+// container/heap, DECLARED BY HAND. Read off src/container/heap in the Go 1.27 toolchain.
+//
+// THE ALGEBRA. A heap is a sequence with a total preorder on it, h(i) no less than h((i − 1) / 2), so its least element is h(0). The package has no heap of its own: it is
+// five functions over an INTERFACE of five methods, sort's three and a PUSH and a POP at the sequence's end, and a program's own is a record of the five (ADR 0284).
+// INIT makes a sequence one, in Len() steps; PUSH appends and sifts up; POP exchanges the first and the last, sifts down, and takes the last off, so it answers the least;
+// REMOVE and FIX do as much at a place i, of an element taken out and of one changed. What Go calls h.Push is the program's, given what heap.Push was; what it calls h.Pop
+// answers what heap.Pop does.
+//
+// THE LENGTH CHANGES, by each Push and Pop, so what is claimed of it is claimed as a call finds it. heap.Pop of an empty heap calls Swap(0, -1), and Remove and Fix index at i.
+module go/container/heap {
+    pub set Interface = host "heap.Interface"
+    repr Interface record { Len, Less, Swap, Push, Pop }
+    fn length(h ∈ Interface) (0..2^63-1)
+
+    module Interface {
+        pub fn Len(self ∈ `go/container/heap`.Interface) (n ∈ 0..2^63-1) pure ensure n == `go/container/heap`.length(self) { host expr "${self}.Len()" }
+        pub fn Less(self ∈ `go/container/heap`.Interface, i ∈ 0..2^63-1, j ∈ 0..2^63-1) (Bool) pure
+                where i < `go/container/heap`.length(self) && j < `go/container/heap`.length(self) { host expr "${self}.Less(${i}, ${j})" }
+        pub fn Swap(self ∈ `go/container/heap`.Interface, i ∈ 0..2^63-1, j ∈ 0..2^63-1) ()
+                where i < `go/container/heap`.length(self) && j < `go/container/heap`.length(self) { host stmt "${self}.Swap(${i}, ${j})" }
+        // "add x as element Len()"
+        pub fn Push(self ∈ `go/container/heap`.Interface, x ∈ go.Value) () { host stmt "${self}.Push(${x})" }
+        // "remove and return element Len() - 1"
+        pub fn Pop(self ∈ `go/container/heap`.Interface) (go.Value) where 1 <= `go/container/heap`.length(self) { host expr "${self}.Pop()" }
+    }
+
+    pub fn Init(h ∈ Interface ordered) () ensure h' ↦ _ { host stmt "heap.Init(${h})" import "container/heap" }
+    pub fn Push(h ∈ Interface ordered, x ∈ go.Value) () ensure h' ↦ _ { host stmt "heap.Push(${h}, ${x})" import "container/heap" }
+    pub fn Pop(h ∈ Interface ordered) (go.Value) where 1 <= length(h) ensure h' ↦ _ { host expr "heap.Pop(${h})" import "container/heap" }
+    pub fn Remove(h ∈ Interface ordered, i ∈ 0..2^63-1) (go.Value) where i < length(h) ensure h' ↦ _ { host expr "heap.Remove(${h}, ${i})" import "container/heap" }
+    pub fn Fix(h ∈ Interface ordered, i ∈ 0..2^63-1) () where i < length(h) ensure h' ↦ _ { host stmt "heap.Fix(${h}, ${i})" import "container/heap" }
+}

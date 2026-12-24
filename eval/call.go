@@ -2,6 +2,7 @@ package eval
 
 import (
 	"fmt"
+	"maps"
 	"math"
 	"math/big"
 	"slices"
@@ -615,6 +616,7 @@ type applied struct {
 	args    []Val // the call's arguments, a callback's tables among them
 	p       emit.Prim
 	lent    []place       // the buffers a function given to it writes, in the order of their places
+	wrote   map[int]bool  // what its functions write between them, where it is given several
 	all     []int         // the buffers any of its functions writes, where it is given several: each is lent them all
 	shared  map[int]bool  // the cells one of its functions writes and another touches, where it is given several
 	refs    map[int][]dyn // and the one reference to each
@@ -724,22 +726,27 @@ func (e *ev) shares(c *applied, cb map[int]bool, as []Val) {
 		return
 	}
 	wrote, by := map[int]bool{}, map[int]int{}
-	for i, a := range as {
-		if !cb[i] || kp.Kept[i] {
-			continue
-		}
-		d, _, ok := e.tg.CallbackDecl(strings.TrimPrefix(c.p.Args[i], core.CallbackPrefix))
-		if !ok {
-			continue
-		}
-		w, touched := e.touches(a, d)
-		for _, id := range w {
-			wrote[id] = true
-		}
-		for _, id := range touched {
-			by[id]++
+	for n := -1; n != len(wrote); { // until a round finds no more: what one writes another may run after (written)
+		n = len(wrote)
+		clear(by)
+		for i, a := range as {
+			if !cb[i] || kp.Kept[i] {
+				continue
+			}
+			d, _, ok := e.tg.CallbackDecl(strings.TrimPrefix(c.p.Args[i], core.CallbackPrefix))
+			if !ok {
+				continue
+			}
+			w, touched := e.touches(a, d, wrote)
+			for _, id := range w {
+				wrote[id] = true
+			}
+			for _, id := range touched {
+				by[id]++
+			}
 		}
 	}
+	c.wrote = wrote
 	c.shared, c.refs = map[int]bool{}, map[int][]dyn{}
 	for id := range wrote {
 		if _, ok := e.store[id].(tab); ok {
@@ -752,10 +759,25 @@ func (e *ev) shares(c *applied, cb map[int]bool, as []Val) {
 }
 
 // touches is the places a function writes, and those it reads or writes, of the ones there are now: it is staged and thrown away.
-func (e *ev) touches(f Val, d core.CallbackDecl) (wrote, touched []int) {
+//
+// Of the places in left it knows nothing: a call before this one wrote them.
+func (e *ev) touches(f Val, d core.CallbackDecl, left map[int]bool) (wrote, touched []int) {
 	before, n := e.store, e.nloc
 	w := &seen{below: n, at: map[int]bool{}, sets: map[int]string{}, hosts: map[int]string{}}
 	e.scratch(func() {
+		before = maps.Clone(e.store)
+		for id := range left {
+			if _, ok := before[id].(tab); ok {
+				continue
+			}
+			var vs []Val
+			for _, a := range atoms(before[id]) {
+				r := e.one(ir.Stmt{Op: ir.OCellRef, Args: []ir.V{e.atom(a)}})
+				vs = append(vs, e.one(ir.Stmt{Op: ir.OCellGet, Args: []ir.V{e.name(r.v)}}))
+			}
+			before[id] = with(before[id], vs)
+		}
+		e.store = maps.Clone(before)
 		was := e.watch
 		e.watch = w
 		defer func() { e.watch = was }()
@@ -780,6 +802,9 @@ func (e *ev) touches(f Val, d core.CallbackDecl) (wrote, touched []int) {
 	sort.Ints(touched)
 	return wrote, touched
 }
+
+// PlantFirstCallOnly takes what a function given to a host writes at its first call for all it writes, as before (TestWhatALaterCallWrites).
+var PlantFirstCallOnly bool
 
 // PlantFunctionsShareNothing gives each function of a call the cells as they were before it, as before (TestTwoFunctionsOfOneCallShareACell).
 var PlantFunctionsShareNothing bool
@@ -826,23 +851,33 @@ func (e *ev) callback(c *applied, i int, ty string, f Val) ir.V {
 			panic(restart{})
 		}
 	}
-	// what it writes
-	wrote := append([]int(nil), c.all...)
+	// what it writes: its first call runs from what is known here and the next from what that left, so the least set W such that a call which knows nothing of W writes
+	// nothing else. Run once from what is known, a branch no first call takes wrote nothing: `if n == 0 { n := 1 } else { m := 5 }` over three calls left m as it was
+	// (objects-2026-12-24, wrong-answers.md). PlantFirstCallOnly.
+	left := maps.Clone(c.wrote)
+	if left == nil {
+		left = map[int]bool{}
+	}
+	var wrote []int
+	for n := -1; n != len(left); {
+		n = len(left)
+		wrote, _ = e.touches(f, d, left)
+		for _, id := range wrote {
+			left[id] = true
+		}
+		if PlantFirstCallOnly {
+			break
+		}
+	}
+	for _, id := range c.all {
+		if !slices.Contains(wrote, id) {
+			wrote = append(wrote, id)
+		}
+	}
 	sort.Ints(wrote)
 	before := e.store
-	e.scratch(func() {
-		_, args := unknowns()
-		e.intoPlaces(d, args)
-		e.apply(f, args)
-		for id := 1; id <= e.nloc; id++ {
-			w, had := before[id]
-			if x, ok := e.store[id]; had && ok && !same(w, x, 1<<30) && !slices.Contains(wrote, id) {
-				wrote = append(wrote, id)
-			}
-		}
-	})
 	if len(c.shared) > 0 {
-		_, touched := e.touches(f, d)
+		_, touched := e.touches(f, d, left)
 		for _, id := range touched {
 			if c.shared[id] && !slices.Contains(wrote, id) {
 				if !cs.InOrder() {

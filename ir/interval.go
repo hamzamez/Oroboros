@@ -1837,7 +1837,21 @@ func (a *intervals) fn(s *Stmt) {
 	// its guards' images, for thresholdRounds rounds, then plainly. Widened
 	// plainly from the start, a cell the λ writes under `n < 100` was held
 	// as [0, +inf] after the call.
-	lt := a.loopThresholds(s)
+	var lt []ep
+	for _, x := range all {
+		lt = append(lt, a.loopThresholds(x)...)
+	}
+	if len(all) > 1 {
+		slices.SortFunc(lt, func(x, y ep) int {
+			if x.lt(y) {
+				return -1
+			} else if y.lt(x) {
+				return 1
+			}
+			return 0
+		})
+		lt = slices.Compact(lt)
+	}
 	if PlantCallbackWidenedPlainly {
 		lt = nil
 	}

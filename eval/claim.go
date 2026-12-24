@@ -989,6 +989,15 @@ var PlantDomainUnsaid bool
 
 // owes claims what a primitive's declaration states of its arguments.
 func (e *ev) owes(name string, p emit.Prim, as []Val) {
+	// A `where` SPEAKS OF WHAT A CELL HOLDS, and behind a wrapper of the loader's, an optional argument's, the call is met with the cell's reference
+	for i, a := range as {
+		if d, ok := a.(dyn); ok && !PlantReferenceOwed {
+			if held, ok := e.refOf[d.v]; ok {
+				as = append([]Val(nil), as...)
+				as[i] = held
+			}
+		}
+	}
 	for i, a := range as {
 		ty := ""
 		if i < len(p.Bounds) && p.Bounds[i] != "" {
@@ -1757,3 +1766,6 @@ var PlantRangeUnowed bool
 
 // PlantLentNameIsAfter reads a lent buffer's bare name, and a struct's, in a declaration's `ensure` as what the call left (TestALentNameIsWhatItWas).
 var PlantLentNameIsAfter bool
+
+// PlantReferenceOwed asks a wrapped host's `where` of a cell's reference, of which nothing is known, as before (TestAnOptionalArgumentBesideACell).
+var PlantReferenceOwed bool

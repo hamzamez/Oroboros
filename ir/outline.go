@@ -79,12 +79,19 @@ func Outline(tg *emit.Target, small int) ([]*Func, error) {
 		}
 	}
 	for _, f := range fs {
+		// AND WHERE THE TRUTH VALUE CARRIED AWAY IS ONLY PART OF A GUARD, `n == 0 || !whole(a)`, the erasure at the block did not reach its arms: asked by the verifier's own rule, once
+		if len(o.made) > 0 && !PlantPiOfPartKept {
+			dropUnimplied(tg, f)
+		}
 		if err := Verify(tg, &Program{Target: tg.Name, Stage: StageP, Funcs: []*Func{f}}); err != nil {
 			return nil, fmt.Errorf("%s: IR_P does not verify:\n%v", f.Name, err)
 		}
 	}
 	return o.made, nil
 }
+
+// PlantPiOfPartKept leaves a π whose guard is built of what a block made, as before (TestAGuardOfAnOutlinedTest).
+var PlantPiOfPartKept bool
 
 type outliner struct {
 	tg    *emit.Target

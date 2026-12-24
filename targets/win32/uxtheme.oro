@@ -1,4 +1,7 @@
 // uxtheme.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/uxtheme.tsv.
+//
+// THE LOOK OF THE CONTROLS: a theme is opened for a window and a class, its parts and their states are numbers (a button's are 1 to 6), and each is drawn or
+// measured. OpenThemeData and what draws text take UTF-16 and are not declared, so a program has a theme only by GetWindowTheme.
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/uxtheme {
     use windows/basetsd
@@ -14,8 +17,8 @@ module windows/uxtheme {
     pub set BP_BUFFERFORMAT = -2^31..2^31-1
     pub set BP_PAINTPARAMS = record { dwFlags ∈ minwindef.DWORD, prcExclude ∈ basetsd.ULONG_PTR, pBlendFunction ∈ basetsd.ULONG_PTR }
     repr BP_PAINTPARAMS c(cbSize ∈ minwindef.DWORD = size, dwFlags, prcExclude, pBlendFunction)
-    pub set DTBGOPTS = record { dwSize ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD, rcClip ∈ windef.RECT }
-    repr DTBGOPTS c(dwSize, dwFlags, rcClip)
+    pub set DTBGOPTS = record { dwFlags ∈ minwindef.DWORD, rcClip ∈ windef.RECT }
+    repr DTBGOPTS c(dwSize ∈ minwindef.DWORD = size, dwFlags, rcClip)
     pub set HANIMATIONBUFFER = winnt.HANDLE
     pub set HPAINTBUFFER = winnt.HANDLE
     pub set MARGINS = record { cxLeftWidth ∈ minwindef.INT, cxRightWidth ∈ minwindef.INT, cyTopHeight ∈ minwindef.INT, cyBottomHeight ∈ minwindef.INT }

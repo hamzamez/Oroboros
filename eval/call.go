@@ -138,6 +138,10 @@ func (e *ev) placesCall(f Val, name string, as []Val, lent []int, results int, c
 				e.b.Declare(r.v, "cell "+ty)
 			}
 			refs = append(refs, ref{i, a, r})
+			if e.refOf == nil {
+				e.refOf = map[ir.V]Val{}
+			}
+			e.refOf[r.v] = given[i]
 			args[i] = r
 		case out:
 			declared := ty

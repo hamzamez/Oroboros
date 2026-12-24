@@ -1,4 +1,39 @@
-// ws2def.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/ws2def.tsv.
+// ws2def.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: what a socket address is, for ws2tcpip.h and winsock2.h, which has the functions.
+// A family AF, a kind SOCK and a protocol IPPROTO name a transport: (AF_INET, SOCK_STREAM, IPPROTO_TCP) is TCP over IPv4.
+// An address is a table of bytes whose first two are its family, the low byte first; the port follows, the high byte first, and then the address as
+// inet_pton writes it. sockaddr_in is 16 bytes, port at 2, address at 4 and 8 of 0; sockaddr_in6 is 28, port at 2, flow at 4, address at 8, scope at 24.
+// The constants are the header's #defines and its enum IPPROTO, written here by hand: the drafts have none of this header's. INADDR_LOOPBACK is
+// the number 127.0.0.1 is read from its first byte down, so the table holds 127, 0, 0, 1. ADDRINFOA, WSABUF and WSAMSG hold addresses, which a program has none of.
+module windows/ws2def {
+    pub AF_UNSPEC = 0
+    pub AF_UNIX = 1
+    pub AF_INET = 2
+    pub AF_INET6 = 23
+    pub SOCK_STREAM = 1
+    pub SOCK_DGRAM = 2
+    pub SOCK_RAW = 3
+    pub SOL_SOCKET = 65535
+    pub SO_REUSEADDR = 4
+    pub SO_KEEPALIVE = 8
+    pub SO_BROADCAST = 32
+    pub SO_LINGER = 128
+    pub SO_SNDBUF = 4097
+    pub SO_RCVBUF = 4098
+    pub SO_SNDTIMEO = 4101
+    pub SO_RCVTIMEO = 4102
+    pub SO_ERROR = 4103
+    pub SO_TYPE = 4104
+    pub TCP_NODELAY = 1
+    pub INADDR_ANY = 0
+    pub INADDR_LOOPBACK = 2130706433
+    pub INADDR_BROADCAST = 4294967295
+    pub IPPROTO_IP = 0
+    pub IPPROTO_ICMP = 1
+    pub IPPROTO_TCP = 6
+    pub IPPROTO_UDP = 17
+    pub IPPROTO_IPV6 = 41
+    pub IPPROTO_ICMPV6 = 58
+}
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/ws2def {
     use windows/basetsd

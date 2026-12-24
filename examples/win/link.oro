@@ -1,0 +1,19 @@
+// Where a page's link goes: a page's URL and a link in it, made one URL, as a browser would before it asks for it. Nothing is asked for.
+use llvm/str
+use os
+use win/print
+use windows/processthreadsapi
+use windows/wininet
+
+fn stop(why) { ignore(print.print_str("link: " ++ why)); processthreadsapi.ExitProcess(1) }
+
+export fn main() {
+    a = os.Args()
+    if len(a) != 3 { stop("link PAGE LINK") } else if !nulfree(a[1]) || !nulfree(a[2]) { stop("no URL") } else {
+        var b := array { 0 : i ∈ 0..4095 }
+        var n := 4096
+        if wininet.InternetCombineUrlA(a[1], a[2], b, n, wininet.ICU_BROWSER_MODE) == 0 || n > len(b) { stop("no URL of the two") }
+        else if !utf8_valid(b[0:n]) { stop("no text") }
+        else { ignore(print.print_str(str.text(b[0:n]))) }
+    }
+}

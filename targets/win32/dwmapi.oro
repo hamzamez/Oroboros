@@ -1,4 +1,8 @@
 // dwmapi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/dwmapi.tsv.
+//
+// THE COMPOSITOR, what puts each window's picture on the screen. Each answers an HRESULT, below 0 where it fails, and what it gives is said only where it
+// does not. DwmGetWindowAttribute writes into bytes, and what they are is the attribute's: a BOOL, a DWORD, a RECT. DwmGetColorizationColor's colour is
+// 0xAARRGGBB, blue its low byte, where a COLORREF's is red.
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/dwmapi {
     use windows/basetsd

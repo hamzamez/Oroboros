@@ -3,7 +3,8 @@
 module windows/lmjoin {
     use windows/basetsd
     use windows/minwindef
-    pub set DSREG_JOIN_INFO = record { joinType ∈ DSREG_JOIN_TYPE, pJoinCertificate ∈ basetsd.ULONG_PTR, pszDeviceId ∈ basetsd.ULONG_PTR, pszIdpDomain ∈ basetsd.ULONG_PTR, pszTenantId ∈ basetsd.ULONG_PTR, pszJoinUserEmail ∈ basetsd.ULONG_PTR, pszTenantDisplayName ∈ basetsd.ULONG_PTR, pszMdmEnrollmentUrl ∈ basetsd.ULONG_PTR, pszMdmTermsOfUseUrl ∈ basetsd.ULONG_PTR, pszMdmComplianceUrl ∈ basetsd.ULONG_PTR, pszUserSettingSyncUrl ∈ basetsd.ULONG_PTR, pUserInfo ∈ basetsd.ULONG_PTR }
+    use windows/wincrypt
+    pub set DSREG_JOIN_INFO = record { joinType ∈ DSREG_JOIN_TYPE, pJoinCertificate ∈ Option(wincrypt.PCCERT_CONTEXT), pszDeviceId ∈ basetsd.ULONG_PTR, pszIdpDomain ∈ basetsd.ULONG_PTR, pszTenantId ∈ basetsd.ULONG_PTR, pszJoinUserEmail ∈ basetsd.ULONG_PTR, pszTenantDisplayName ∈ basetsd.ULONG_PTR, pszMdmEnrollmentUrl ∈ basetsd.ULONG_PTR, pszMdmTermsOfUseUrl ∈ basetsd.ULONG_PTR, pszMdmComplianceUrl ∈ basetsd.ULONG_PTR, pszUserSettingSyncUrl ∈ basetsd.ULONG_PTR, pUserInfo ∈ basetsd.ULONG_PTR }
     repr DSREG_JOIN_INFO c(joinType, pJoinCertificate, pszDeviceId, pszIdpDomain, pszTenantId, pszJoinUserEmail, pszTenantDisplayName, pszMdmEnrollmentUrl, pszMdmTermsOfUseUrl, pszMdmComplianceUrl, pszUserSettingSyncUrl, pUserInfo)
     pub set DSREG_JOIN_TYPE = -2^31..2^31-1
     pub set NETSETUP_PROVISIONING_PARAMS = record { dwVersion ∈ minwindef.DWORD, lpDomain ∈ basetsd.ULONG_PTR, lpHostName ∈ basetsd.ULONG_PTR, lpMachineAccountOU ∈ basetsd.ULONG_PTR, lpDcName ∈ basetsd.ULONG_PTR, dwProvisionOptions ∈ minwindef.DWORD, aCertTemplateNames ∈ basetsd.ULONG_PTR, cCertTemplateNames ∈ minwindef.DWORD, aMachinePolicyNames ∈ basetsd.ULONG_PTR, cMachinePolicyNames ∈ minwindef.DWORD, aMachinePolicyPaths ∈ basetsd.ULONG_PTR, cMachinePolicyPaths ∈ minwindef.DWORD, lpNetbiosName ∈ basetsd.ULONG_PTR, lpSiteName ∈ basetsd.ULONG_PTR, lpPrimaryDNSDomain ∈ basetsd.ULONG_PTR }

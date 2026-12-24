@@ -148,7 +148,17 @@ func TestWin32DeclarationsAreTheirPrototypes(t *testing.T) {
 		}
 		return tg.Prims.At(n)
 	}
-	checked := 0
+	rows, err := winhdr.ReadRows(win32Dir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	evident := map[string]bool{}
+	for _, r := range rows {
+		if r.Kind == "fn" {
+			evident["windows/"+r.Header+"."+r.Name] = true
+		}
+	}
+	checked, clangs := 0, 0
 	for _, n := range names {
 		g, inSDK := sdkPrim(tg, n)
 		why, exempt := win32Exempt[n]
@@ -156,6 +166,8 @@ func TestWin32DeclarationsAreTheirPrototypes(t *testing.T) {
 		case exempt && inSDK:
 			t.Errorf("%s is exempt (%s), and the survey declares it: the exemption is stale", n, why)
 		case exempt:
+		case !inSDK && evident["windows/"+strings.TrimPrefix(moduleOfName(n), "windows/")+"."+prim(n).CSym]:
+			clangs++ // the survey cannot read its header's line, and its prototype is in the evidence: TestWin32sDraftsAreClangs asks clang of it
 		case lacksPrototype(tg, n):
 			t.Errorf("%s is declared by hand and the SDK's %s declares no such function", n, moduleOfName(n))
 		default:
@@ -203,10 +215,10 @@ func TestWin32DeclarationsAreTheirPrototypes(t *testing.T) {
 			t.Errorf("%s is exempt (%s), and no hand file declares it: the exemption is dead", n, why)
 		}
 	}
-	if checked < len(names)-len(win32Exempt) || checked == 0 {
+	if checked < len(names)-len(win32Exempt)-clangs || checked == 0 {
 		t.Fatalf("%d of %d hand declarations checked", checked, len(names))
 	}
-	t.Logf("%d hand declarations in %d headers agree with their prototypes; %d exempt", checked, len(modules), len(win32Exempt))
+	t.Logf("%d hand declarations in %d headers agree with their prototypes; %d exempt, %d clang's", checked, len(modules), len(win32Exempt), clangs)
 
 	for what, plant := range win32Mistakes {
 		n, p := plant(tg)

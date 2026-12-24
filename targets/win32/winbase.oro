@@ -1244,6 +1244,7 @@ module windows/winbase {
     pub ExtendedFileIdType = 2
     pub MaximumFileIdType = 3
 }
+// left out, ACL: it is the head of a longer one, which the host reads past it: AddConditionalAce
 // left out, COMMCONFIG: DCB has a field of bits: CommConfigDialogA
 // left out, COMMPROP: its last field, wcProvChar, is as long as the rest of it: GetCommProperties
 // left out, CONTEXT: it differs between x86_64 and i686: CopyContext, GetXStateFeaturesMask, LocateXStateFeature, SetXStateFeaturesMask
@@ -1270,7 +1271,7 @@ module windows/winbase {
 // left out, an address answered through a pointer: BackupRead, BackupSeek, BackupWrite, GetApplicationRecoveryCallback, InitializeContext, InitializeContext2
 // left out, an address, LPLDT_ENTRY: GetThreadSelectorEntry
 // left out, an address, PSECURITY_DESCRIPTOR: AccessCheckAndAuditAlarmA, SetFileSecurityA
-// left out, an address, PSID: AddConditionalAce, LookupAccountSidA
+// left out, an address, PSID: LookupAccountSidA
 // left out, it answers an address: ConvertThreadToFiber, ConvertThreadToFiberEx, GlobalWire, LocalLock, MapViewOfFileExNuma
 // left out, it is given a function, and SAL does not say until when the host calls it: AddSecureMemoryCacheCallback, BindIoCompletionCallback, CreateFiber, CreateFiberEx, EnumResourceLanguagesA, EnumResourceTypesA, ReadEncryptedFileRaw, RegisterApplicationRecoveryCallback, RemoveSecureMemoryCacheCallback, SetTimerQueueTimer, WriteEncryptedFileRaw
 // left out, only x86_64 has it, and a module here is of both: CreateUmsCompletionList, CreateUmsThreadContext, DeleteUmsCompletionList, DeleteUmsThreadContext, DequeueUmsCompletionListItems, EnterUmsSchedulingMode, ExecuteUmsThread, GetCurrentUmsThread, GetNextUmsListItem, GetUmsCompletionListEvent, GetUmsSystemThreadInformation, QueryUmsThreadInformation, SetUmsThreadInformation, UmsThreadYield

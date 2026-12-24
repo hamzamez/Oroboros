@@ -1,7 +1,19 @@
+// CSSOM: a style sheet as a list of rules, each with its text, and a rule as a finite map of
+// property names to texts. `insertRule(s, r, k)` puts r before the k-th and answers k,
+// `deleteRule(s, k)` is its inverse, and a rule's cssText is the browser's own spelling: what it
+// did not understand is gone. An element's `style` is its own map; getComputedStyle's is what
+// all the sheets come to, and is only read.
+// - A sheet of the program's own is CSSStyleSheet.new, put on the page by
+//   document.set_adoptedStyleSheets, which is given the whole list each time.
+// - setProperty throws nothing: a value that is none leaves the map as it was.
+// WHAT THROWS is a rule that is none, and a registered property's description. Not said: a
+// position past the end, the rules of a sheet of another origin, and `replace` of a sheet of the
+// page's own. CSS.escape makes of any text but "" a name that a selector may hold.
 module browser/CSS {
+    use result
     pub fn animationWorklet() (browser.Worklet) { host expr "CSS.animationWorklet" }
-    pub fn supports2(property ∈ String, value ∈ String) (Bool) { host expr "CSS.supports(${property}, ${value})" }
-    pub fn supports(conditionText ∈ String) (Bool) { host expr "CSS.supports(${conditionText})" }
+    pub fn supports2(property ∈ String, value ∈ String) (Bool) pure { host expr "CSS.supports(${property}, ${value})" }
+    pub fn supports(conditionText ∈ String) (Bool) pure { host expr "CSS.supports(${conditionText})" }
     pub fn highlights() (browser.HighlightRegistry) { host expr "CSS.highlights" }
     pub fn elementSources() (browser.Value) { host expr "CSS.elementSources" }
     pub fn layoutWorklet() (browser.Worklet) { host expr "CSS.layoutWorklet" }
@@ -18,7 +30,7 @@ module browser/CSS {
     pub fn parseValue(css ∈ String) (browser.Value) { host expr "CSS.parseValue(${css})" }
     pub fn parseValueList(css ∈ String) (r ∈ Array(browser.Value)) ensure r ↦ _ { host expr "CSS.parseValueList(${css})" }
     pub fn parseCommaValueList(css ∈ String) (r ∈ Array(Array(browser.Value))) ensure r ↦ _ { host expr "CSS.parseCommaValueList(${css})" }
-    pub fn registerProperty(definition ∈ browser.PropertyDefinition) () { host stmt "CSS.registerProperty(${definition})" }
+    pub fn registerProperty(definition ∈ browser.PropertyDefinition) (result.Result((), js.Error)) throws { host stmt "CSS.registerProperty(${definition})" }
     pub fn number(value ∈ F64) (browser.CSSUnitValue) { host expr "CSS.number(${value})" }
     pub fn percent(value ∈ F64) (browser.CSSUnitValue) { host expr "CSS.percent(${value})" }
     pub fn cap(value ∈ F64) (browser.CSSUnitValue) { host expr "CSS.cap(${value})" }
@@ -82,7 +94,7 @@ module browser/CSS {
     pub fn dpcm(value ∈ F64) (browser.CSSUnitValue) { host expr "CSS.dpcm(${value})" }
     pub fn dppx(value ∈ F64) (browser.CSSUnitValue) { host expr "CSS.dppx(${value})" }
     pub fn fr(value ∈ F64) (browser.CSSUnitValue) { host expr "CSS.fr(${value})" }
-    pub fn escape(ident ∈ String) (String) { host expr "CSS.escape(${ident})" }
+    pub fn escape(ident ∈ String) (String) pure { host expr "CSS.escape(${ident})" }
 }
 
 module browser/CSSGroupingRule {

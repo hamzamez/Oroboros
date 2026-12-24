@@ -1,3 +1,7 @@
+// UI EVENTS: what a person does, told to the page as it is done. A key has two names, `key`, what it
+// writes on this keyboard, and `code`, where it lies; keyCode is neither and is for old pages.
+// - A text being composed, as Japanese is, gives keys that are not the program's: isComposing.
+// - The init… functions are an old way to make an event, and `new2` is the way.
 module browser/CompositionEvent {
     pub fn new(type ∈ String) (browser.CompositionEvent) { host expr "new CompositionEvent(${type})" }
     pub fn new2(type ∈ String, eventInitDict ∈ browser.CompositionEventInit) (browser.CompositionEvent) { host expr "new CompositionEvent(${type}, ${eventInitDict})" }

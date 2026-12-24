@@ -1,3 +1,6 @@
+// TOUCH EVENTS: fingers alone, each event with all of them. Where there is no touch screen a
+// browser may have none of the handlers here, so a page that wants every pointer asks for
+// pointer events.
 module browser/Touch {
     pub fn new(touchInitDict ∈ browser.TouchInit) (browser.Touch) { host expr "new Touch(${touchInitDict})" }
     pub fn identifier(self ∈ browser.Touch) (-2^31..2^31-1) { host expr "${self}.identifier" }

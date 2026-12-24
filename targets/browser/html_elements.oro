@@ -1,3 +1,15 @@
+// HTML'S ELEMENTS, a set for each tag's kind, all below HTMLElement. What `document` finds is an
+// Element, asked for its kind by `browser.as`. A property here is an attribute of the page or
+// the element's state now, and the two differ: an input's `value` is what is written in it,
+// `defaultValue` what the page says.
+// - A field's `validity` says which of the page's own demands it fails; a program adds one by
+//   setCustomValidity(e, words), words == "" for none. checkValidity tells the page as well.
+// - A table's rows are numbered from 0, and -1 is after the last.
+// WHAT THROWS is showPicker, where the person has done nothing for it. Not said, being a wrong
+// program's: a number asked of a field that holds none (valueAsNumber's write, stepUp), a
+// selection in one that has no text, a volume out of 0 to 1, showPopover of what is no popover,
+// showModal of a dialog that is open already.
+// - `play`'s promise is broken where the browser lets nothing sound before a person acts.
 module browser/HTMLAnchorElement {
     pub fn download(self ∈ browser.HTMLAnchorElement) (String) { host expr "${self}.download" }
     pub fn set_download(self ∈ browser.HTMLAnchorElement, value ∈ String) () { host stmt "${self}.download = ${value}" }
@@ -794,6 +806,7 @@ module browser/HTMLImageElement {
 }
 
 module browser/HTMLInputElement {
+    use result
     pub fn webkitdirectory(self ∈ browser.HTMLInputElement) (Bool) { host expr "${self}.webkitdirectory" }
     pub fn set_webkitdirectory(self ∈ browser.HTMLInputElement, value ∈ Bool) () { host stmt "${self}.webkitdirectory = ${value}" }
     pub fn webkitEntries(self ∈ browser.HTMLInputElement) (Array(browser.FileSystemEntry)) { host expr "${self}.webkitEntries" }
@@ -837,11 +850,11 @@ module browser/HTMLInputElement {
     pub fn max(self ∈ browser.HTMLInputElement) (String) { host expr "${self}.max" }
     pub fn set_max(self ∈ browser.HTMLInputElement, value ∈ String) () { host stmt "${self}.max = ${value}" }
     pub fn maxLength(self ∈ browser.HTMLInputElement) (-2^31..2^31-1) { host expr "${self}.maxLength" }
-    pub fn set_maxLength(self ∈ browser.HTMLInputElement, value ∈ -2^31..2^31-1) () { host stmt "${self}.maxLength = ${value}" }
+    pub fn set_maxLength(self ∈ browser.HTMLInputElement, value ∈ -2^31..2^31-1) () where 0 <= value { host stmt "${self}.maxLength = ${value}" }
     pub fn min(self ∈ browser.HTMLInputElement) (String) { host expr "${self}.min" }
     pub fn set_min(self ∈ browser.HTMLInputElement, value ∈ String) () { host stmt "${self}.min = ${value}" }
     pub fn minLength(self ∈ browser.HTMLInputElement) (-2^31..2^31-1) { host expr "${self}.minLength" }
-    pub fn set_minLength(self ∈ browser.HTMLInputElement, value ∈ -2^31..2^31-1) () { host stmt "${self}.minLength = ${value}" }
+    pub fn set_minLength(self ∈ browser.HTMLInputElement, value ∈ -2^31..2^31-1) () where 0 <= value { host stmt "${self}.minLength = ${value}" }
     pub fn multiple(self ∈ browser.HTMLInputElement) (Bool) { host expr "${self}.multiple" }
     pub fn set_multiple(self ∈ browser.HTMLInputElement, value ∈ Bool) () { host stmt "${self}.multiple = ${value}" }
     pub fn name(self ∈ browser.HTMLInputElement) (String) { host expr "${self}.name" }
@@ -855,7 +868,7 @@ module browser/HTMLInputElement {
     pub fn required(self ∈ browser.HTMLInputElement) (Bool) { host expr "${self}.required" }
     pub fn set_required(self ∈ browser.HTMLInputElement, value ∈ Bool) () { host stmt "${self}.required = ${value}" }
     pub fn size(self ∈ browser.HTMLInputElement) (0..2^32-1) { host expr "${self}.size" }
-    pub fn set_size(self ∈ browser.HTMLInputElement, value ∈ 0..2^32-1) () { host stmt "${self}.size = ${value}" }
+    pub fn set_size(self ∈ browser.HTMLInputElement, value ∈ 0..2^32-1) () where 0 < value { host stmt "${self}.size = ${value}" }
     pub fn src(self ∈ browser.HTMLInputElement) (String) { host expr "${self}.src" }
     pub fn set_src(self ∈ browser.HTMLInputElement, value ∈ String) () { host stmt "${self}.src = ${value}" }
     pub fn step(self ∈ browser.HTMLInputElement) (String) { host expr "${self}.step" }
@@ -899,7 +912,7 @@ module browser/HTMLInputElement {
     pub fn setRangeText4(self ∈ browser.HTMLInputElement, replacement ∈ String, start ∈ 0..2^32-1, end ∈ 0..2^32-1, selectionMode ∈ browser.SelectionMode) () { host stmt "${self}.setRangeText(${replacement}, ${start}, ${end}, ${selectionMode})" }
     pub fn setSelectionRange(self ∈ browser.HTMLInputElement, start ∈ 0..2^32-1, end ∈ 0..2^32-1) () { host stmt "${self}.setSelectionRange(${start}, ${end})" }
     pub fn setSelectionRange3(self ∈ browser.HTMLInputElement, start ∈ 0..2^32-1, end ∈ 0..2^32-1, direction ∈ String) () { host stmt "${self}.setSelectionRange(${start}, ${end}, ${direction})" }
-    pub fn showPicker(self ∈ browser.HTMLInputElement) () { host stmt "${self}.showPicker()" }
+    pub fn showPicker(self ∈ browser.HTMLInputElement) (result.Result((), js.Error)) throws { host stmt "${self}.showPicker()" }
     pub fn align(self ∈ browser.HTMLInputElement) (String) { host expr "${self}.align" }
     pub fn set_align(self ∈ browser.HTMLInputElement, value ∈ String) () { host stmt "${self}.align = ${value}" }
     pub fn useMap(self ∈ browser.HTMLInputElement) (String) { host expr "${self}.useMap" }
@@ -1284,7 +1297,7 @@ module browser/HTMLScriptElement {
     pub fn set_textContent_null(self ∈ browser.HTMLScriptElement) () { host stmt "${self}.textContent = null" }
     pub fn text(self ∈ browser.HTMLScriptElement) (browser.Value) { host expr "${self}.text" }
     pub fn set_text(self ∈ browser.HTMLScriptElement, value ∈ String) () { host stmt "${self}.text = ${value}" }
-    pub fn supports(type ∈ String) (Bool) { host expr "HTMLScriptElement.supports(${type})" }
+    pub fn supports(type ∈ String) (Bool) pure { host expr "HTMLScriptElement.supports(${type})" }
     pub fn charset(self ∈ browser.HTMLScriptElement) (String) { host expr "${self}.charset" }
     pub fn set_charset(self ∈ browser.HTMLScriptElement, value ∈ String) () { host stmt "${self}.charset = ${value}" }
     pub fn event(self ∈ browser.HTMLScriptElement) (String) { host expr "${self}.event" }
@@ -1294,6 +1307,7 @@ module browser/HTMLScriptElement {
 }
 
 module browser/HTMLSelectElement {
+    use result
     pub fn autocomplete(self ∈ browser.HTMLSelectElement) (String) { host expr "${self}.autocomplete" }
     pub fn set_autocomplete(self ∈ browser.HTMLSelectElement, value ∈ String) () { host stmt "${self}.autocomplete = ${value}" }
     pub fn disabled(self ∈ browser.HTMLSelectElement) (Bool) { host expr "${self}.disabled" }
@@ -1332,7 +1346,7 @@ module browser/HTMLSelectElement {
     pub fn checkValidity(self ∈ browser.HTMLSelectElement) (Bool) { host expr "${self}.checkValidity()" }
     pub fn reportValidity(self ∈ browser.HTMLSelectElement) (Bool) { host expr "${self}.reportValidity()" }
     pub fn setCustomValidity(self ∈ browser.HTMLSelectElement, error ∈ String) () { host stmt "${self}.setCustomValidity(${error})" }
-    pub fn showPicker(self ∈ browser.HTMLSelectElement) () { host stmt "${self}.showPicker()" }
+    pub fn showPicker(self ∈ browser.HTMLSelectElement) (result.Result((), js.Error)) throws { host stmt "${self}.showPicker()" }
     pub fn labels(self ∈ browser.HTMLSelectElement) (browser.NodeList) { host expr "${self}.labels" }
 }
 
@@ -1447,8 +1461,8 @@ module browser/HTMLTableElement {
     pub fn createTBody(self ∈ browser.HTMLTableElement) (browser.HTMLTableSectionElement) { host expr "${self}.createTBody()" }
     pub fn rows(self ∈ browser.HTMLTableElement) (browser.HTMLCollection) { host expr "${self}.rows" }
     pub fn insertRow(self ∈ browser.HTMLTableElement) (browser.HTMLTableRowElement) { host expr "${self}.insertRow()" }
-    pub fn insertRow1(self ∈ browser.HTMLTableElement, index ∈ -2^31..2^31-1) (browser.HTMLTableRowElement) { host expr "${self}.insertRow(${index})" }
-    pub fn deleteRow(self ∈ browser.HTMLTableElement, index ∈ -2^31..2^31-1) () { host stmt "${self}.deleteRow(${index})" }
+    pub fn insertRow1(self ∈ browser.HTMLTableElement, index ∈ -2^31..2^31-1) (browser.HTMLTableRowElement) where -1 <= index { host expr "${self}.insertRow(${index})" }
+    pub fn deleteRow(self ∈ browser.HTMLTableElement, index ∈ -2^31..2^31-1) () where -1 <= index { host stmt "${self}.deleteRow(${index})" }
     pub fn align(self ∈ browser.HTMLTableElement) (String) { host expr "${self}.align" }
     pub fn set_align(self ∈ browser.HTMLTableElement, value ∈ String) () { host stmt "${self}.align = ${value}" }
     pub fn border(self ∈ browser.HTMLTableElement) (String) { host expr "${self}.border" }
@@ -1474,8 +1488,8 @@ module browser/HTMLTableRowElement {
     pub fn sectionRowIndex(self ∈ browser.HTMLTableRowElement) (-2^31..2^31-1) { host expr "${self}.sectionRowIndex" }
     pub fn cells(self ∈ browser.HTMLTableRowElement) (browser.HTMLCollection) { host expr "${self}.cells" }
     pub fn insertCell(self ∈ browser.HTMLTableRowElement) (browser.HTMLTableCellElement) { host expr "${self}.insertCell()" }
-    pub fn insertCell1(self ∈ browser.HTMLTableRowElement, index ∈ -2^31..2^31-1) (browser.HTMLTableCellElement) { host expr "${self}.insertCell(${index})" }
-    pub fn deleteCell(self ∈ browser.HTMLTableRowElement, index ∈ -2^31..2^31-1) () { host stmt "${self}.deleteCell(${index})" }
+    pub fn insertCell1(self ∈ browser.HTMLTableRowElement, index ∈ -2^31..2^31-1) (browser.HTMLTableCellElement) where -1 <= index { host expr "${self}.insertCell(${index})" }
+    pub fn deleteCell(self ∈ browser.HTMLTableRowElement, index ∈ -2^31..2^31-1) () where -1 <= index { host stmt "${self}.deleteCell(${index})" }
     pub fn align(self ∈ browser.HTMLTableRowElement) (String) { host expr "${self}.align" }
     pub fn set_align(self ∈ browser.HTMLTableRowElement, value ∈ String) () { host stmt "${self}.align = ${value}" }
     pub fn ch(self ∈ browser.HTMLTableRowElement) (String) { host expr "${self}.ch" }
@@ -1491,8 +1505,8 @@ module browser/HTMLTableRowElement {
 module browser/HTMLTableSectionElement {
     pub fn rows(self ∈ browser.HTMLTableSectionElement) (browser.HTMLCollection) { host expr "${self}.rows" }
     pub fn insertRow(self ∈ browser.HTMLTableSectionElement) (browser.HTMLTableRowElement) { host expr "${self}.insertRow()" }
-    pub fn insertRow1(self ∈ browser.HTMLTableSectionElement, index ∈ -2^31..2^31-1) (browser.HTMLTableRowElement) { host expr "${self}.insertRow(${index})" }
-    pub fn deleteRow(self ∈ browser.HTMLTableSectionElement, index ∈ -2^31..2^31-1) () { host stmt "${self}.deleteRow(${index})" }
+    pub fn insertRow1(self ∈ browser.HTMLTableSectionElement, index ∈ -2^31..2^31-1) (browser.HTMLTableRowElement) where -1 <= index { host expr "${self}.insertRow(${index})" }
+    pub fn deleteRow(self ∈ browser.HTMLTableSectionElement, index ∈ -2^31..2^31-1) () where -1 <= index { host stmt "${self}.deleteRow(${index})" }
     pub fn align(self ∈ browser.HTMLTableSectionElement) (String) { host expr "${self}.align" }
     pub fn set_align(self ∈ browser.HTMLTableSectionElement, value ∈ String) () { host stmt "${self}.align = ${value}" }
     pub fn ch(self ∈ browser.HTMLTableSectionElement) (String) { host expr "${self}.ch" }
@@ -1530,9 +1544,9 @@ module browser/HTMLTextAreaElement {
     pub fn set_disabled(self ∈ browser.HTMLTextAreaElement, value ∈ Bool) () { host stmt "${self}.disabled = ${value}" }
     pub fn form(self ∈ browser.HTMLTextAreaElement) (Option(browser.HTMLFormElement)) { host expr "${self}.form" }
     pub fn maxLength(self ∈ browser.HTMLTextAreaElement) (-2^31..2^31-1) { host expr "${self}.maxLength" }
-    pub fn set_maxLength(self ∈ browser.HTMLTextAreaElement, value ∈ -2^31..2^31-1) () { host stmt "${self}.maxLength = ${value}" }
+    pub fn set_maxLength(self ∈ browser.HTMLTextAreaElement, value ∈ -2^31..2^31-1) () where 0 <= value { host stmt "${self}.maxLength = ${value}" }
     pub fn minLength(self ∈ browser.HTMLTextAreaElement) (-2^31..2^31-1) { host expr "${self}.minLength" }
-    pub fn set_minLength(self ∈ browser.HTMLTextAreaElement, value ∈ -2^31..2^31-1) () { host stmt "${self}.minLength = ${value}" }
+    pub fn set_minLength(self ∈ browser.HTMLTextAreaElement, value ∈ -2^31..2^31-1) () where 0 <= value { host stmt "${self}.minLength = ${value}" }
     pub fn name(self ∈ browser.HTMLTextAreaElement) (String) { host expr "${self}.name" }
     pub fn set_name(self ∈ browser.HTMLTextAreaElement, value ∈ String) () { host stmt "${self}.name = ${value}" }
     pub fn placeholder(self ∈ browser.HTMLTextAreaElement) (String) { host expr "${self}.placeholder" }

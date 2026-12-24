@@ -1,3 +1,23 @@
+// DOM: a page as a tree. A Node has an ordered list of children and at most one parent, and
+// every write keeps it a tree: a node put somewhere is first taken from where it was, so
+// `append` moves and never copies; a copy is `cloneNode`. An Element is a node with a name,
+// attributes (a finite map of names to texts) and `classList`, one attribute seen as a set.
+// - An event is given to the functions listening from the root down to its target and up again;
+//   `dispatchEvent` answers after they have all run, and is false where one said preventDefault.
+// - `getElementsBy…`, `children` and `childNodes` answer a collection that changes with the
+//   page; `querySelectorAll` the nodes there are now.
+// - A Range is two places of the tree, (node, offset), which move as the tree is written.
+// WHAT THROWS is a text of a person's parsed, a selector or an XPath; a pointer that is gone; and
+// a range that cuts an element, given to surroundContents. Not said, since only a wrong program
+// meets it, and then it stops the program: a node put inside itself or a second element beside
+// the root; an offset past the end (a length is state, so no `where` can name it); a name that
+// is no name in createElement, setAttributeNS or toggleAttribute, and one with a blank in
+// classList; insertAdjacent…'s place. AbortSignal.throwIfAborted throws the signal's reason,
+// which may be no Error: ask `aborted` and `reason`.
+// - A function given to removeEventListener is not known for the one that was added, so a
+//   listener is taken back by its AbortSignal, AddEventListenerOptions.set_signal.
+// - NodeFilter's constants are not declared: 4 is SHOW_TEXT, 1 SHOW_ELEMENT, and a filter
+//   answers 1 to accept, 2 to reject with what is below, 3 to skip.
 module browser/AbortController {
     pub fn new() (browser.AbortController) { host expr "new AbortController()" }
     pub fn signal(self ∈ browser.AbortController) (browser.AbortSignal) { host expr "${self}.signal" }
@@ -93,7 +113,7 @@ module browser/DOMImplementation {
     pub fn createDocument3_null(self ∈ browser.DOMImplementation, qualifiedName ∈ String, doctype ∈ browser.DocumentType) (browser.XMLDocument) { host expr "${self}.createDocument(null, ${qualifiedName}, ${doctype})" }
     pub fn createHTMLDocument(self ∈ browser.DOMImplementation) (browser.Document) { host expr "${self}.createHTMLDocument()" }
     pub fn createHTMLDocument1(self ∈ browser.DOMImplementation, title ∈ String) (browser.Document) { host expr "${self}.createHTMLDocument(${title})" }
-    pub fn hasFeature(self ∈ browser.DOMImplementation) (Bool) { host expr "${self}.hasFeature()" }
+    pub fn hasFeature(self ∈ browser.DOMImplementation) (Bool) pure { host expr "${self}.hasFeature()" }
 }
 
 module browser/DOMTokenList {
@@ -282,18 +302,18 @@ module browser/Document {
     pub fn moveBefore_null(self ∈ browser.Document, node ∈ browser.Node) () { host stmt "${self}.moveBefore(${node}, null)" }
     pub fn querySelector(self ∈ browser.Document, selectors ∈ String) (result.Result(Option(browser.Element), js.Error)) throws { host expr "${self}.querySelector(${selectors})" }
     pub fn querySelectorAll(self ∈ browser.Document, selectors ∈ String) (result.Result(browser.NodeList, js.Error)) throws { host expr "${self}.querySelectorAll(${selectors})" }
-    pub fn createExpression(self ∈ browser.Document, expression ∈ String) (browser.XPathExpression) { host expr "${self}.createExpression(${expression})" }
-    pub fn createExpression2(self ∈ browser.Document, expression ∈ String, resolver ∈ browser.XPathNSResolver) (browser.XPathExpression) { host expr "${self}.createExpression(${expression}, ${resolver})" }
-    pub fn createExpression2_null(self ∈ browser.Document, expression ∈ String) (browser.XPathExpression) { host expr "${self}.createExpression(${expression}, null)" }
+    pub fn createExpression(self ∈ browser.Document, expression ∈ String) (result.Result(browser.XPathExpression, js.Error)) throws { host expr "${self}.createExpression(${expression})" }
+    pub fn createExpression2(self ∈ browser.Document, expression ∈ String, resolver ∈ browser.XPathNSResolver) (result.Result(browser.XPathExpression, js.Error)) throws { host expr "${self}.createExpression(${expression}, ${resolver})" }
+    pub fn createExpression2_null(self ∈ browser.Document, expression ∈ String) (result.Result(browser.XPathExpression, js.Error)) throws { host expr "${self}.createExpression(${expression}, null)" }
     pub fn createNSResolver(self ∈ browser.Document, nodeResolver ∈ browser.Node) (browser.Node) { host expr "${self}.createNSResolver(${nodeResolver})" }
-    pub fn evaluate(self ∈ browser.Document, expression ∈ String, contextNode ∈ browser.Node) (browser.XPathResult) { host expr "${self}.evaluate(${expression}, ${contextNode})" }
-    pub fn evaluate3(self ∈ browser.Document, expression ∈ String, contextNode ∈ browser.Node, resolver ∈ browser.XPathNSResolver) (browser.XPathResult) { host expr "${self}.evaluate(${expression}, ${contextNode}, ${resolver})" }
-    pub fn evaluate3_null(self ∈ browser.Document, expression ∈ String, contextNode ∈ browser.Node) (browser.XPathResult) { host expr "${self}.evaluate(${expression}, ${contextNode}, null)" }
-    pub fn evaluate4(self ∈ browser.Document, expression ∈ String, contextNode ∈ browser.Node, resolver ∈ browser.XPathNSResolver, type ∈ 0..65535) (browser.XPathResult) { host expr "${self}.evaluate(${expression}, ${contextNode}, ${resolver}, ${type})" }
-    pub fn evaluate4_null(self ∈ browser.Document, expression ∈ String, contextNode ∈ browser.Node, type ∈ 0..65535) (browser.XPathResult) { host expr "${self}.evaluate(${expression}, ${contextNode}, null, ${type})" }
-    pub fn evaluate5(self ∈ browser.Document, expression ∈ String, contextNode ∈ browser.Node, resolver ∈ browser.XPathNSResolver, type ∈ 0..65535, result ∈ browser.XPathResult) (browser.XPathResult) { host expr "${self}.evaluate(${expression}, ${contextNode}, ${resolver}, ${type}, ${result})" }
-    pub fn evaluate5_null(self ∈ browser.Document, expression ∈ String, contextNode ∈ browser.Node, type ∈ 0..65535, result ∈ browser.XPathResult) (browser.XPathResult) { host expr "${self}.evaluate(${expression}, ${contextNode}, null, ${type}, ${result})" }
-    pub fn evaluate5_XPathNSResolver(self ∈ browser.Document, expression ∈ String, contextNode ∈ browser.Node, resolver ∈ browser.XPathNSResolver, type ∈ 0..65535) (browser.XPathResult) { host expr "${self}.evaluate(${expression}, ${contextNode}, ${resolver}, ${type}, null)" }
+    pub fn evaluate(self ∈ browser.Document, expression ∈ String, contextNode ∈ browser.Node) (result.Result(browser.XPathResult, js.Error)) throws { host expr "${self}.evaluate(${expression}, ${contextNode})" }
+    pub fn evaluate3(self ∈ browser.Document, expression ∈ String, contextNode ∈ browser.Node, resolver ∈ browser.XPathNSResolver) (result.Result(browser.XPathResult, js.Error)) throws { host expr "${self}.evaluate(${expression}, ${contextNode}, ${resolver})" }
+    pub fn evaluate3_null(self ∈ browser.Document, expression ∈ String, contextNode ∈ browser.Node) (result.Result(browser.XPathResult, js.Error)) throws { host expr "${self}.evaluate(${expression}, ${contextNode}, null)" }
+    pub fn evaluate4(self ∈ browser.Document, expression ∈ String, contextNode ∈ browser.Node, resolver ∈ browser.XPathNSResolver, type ∈ 0..65535) (result.Result(browser.XPathResult, js.Error)) throws { host expr "${self}.evaluate(${expression}, ${contextNode}, ${resolver}, ${type})" }
+    pub fn evaluate4_null(self ∈ browser.Document, expression ∈ String, contextNode ∈ browser.Node, type ∈ 0..65535) (result.Result(browser.XPathResult, js.Error)) throws { host expr "${self}.evaluate(${expression}, ${contextNode}, null, ${type})" }
+    pub fn evaluate5(self ∈ browser.Document, expression ∈ String, contextNode ∈ browser.Node, resolver ∈ browser.XPathNSResolver, type ∈ 0..65535, result ∈ browser.XPathResult) (result.Result(browser.XPathResult, js.Error)) throws { host expr "${self}.evaluate(${expression}, ${contextNode}, ${resolver}, ${type}, ${result})" }
+    pub fn evaluate5_null(self ∈ browser.Document, expression ∈ String, contextNode ∈ browser.Node, type ∈ 0..65535, result ∈ browser.XPathResult) (result.Result(browser.XPathResult, js.Error)) throws { host expr "${self}.evaluate(${expression}, ${contextNode}, null, ${type}, ${result})" }
+    pub fn evaluate5_XPathNSResolver(self ∈ browser.Document, expression ∈ String, contextNode ∈ browser.Node, resolver ∈ browser.XPathNSResolver, type ∈ 0..65535) (result.Result(browser.XPathResult, js.Error)) throws { host expr "${self}.evaluate(${expression}, ${contextNode}, ${resolver}, ${type}, null)" }
     pub fn set_onanimationstart(self ∈ browser.Document, value ∈ fn(ev ∈ browser.AnimationEvent) () ordered) () { host stmt "${self}.onanimationstart = ${value}" }
     pub fn set_onanimationstart_null(self ∈ browser.Document) () { host stmt "${self}.onanimationstart = null" }
     pub fn set_onanimationiteration(self ∈ browser.Document, value ∈ fn(ev ∈ browser.AnimationEvent) () ordered) () { host stmt "${self}.onanimationiteration = ${value}" }
@@ -501,6 +521,7 @@ module browser/Document {
 }
 
 module browser/DocumentFragment {
+    use result
     pub fn new() (browser.DocumentFragment) { host expr "new DocumentFragment()" }
     pub fn getElementById(self ∈ browser.DocumentFragment, elementId ∈ String) (Option(browser.Element)) { host expr "${self}.getElementById(${elementId})" }
     pub fn children(self ∈ browser.DocumentFragment) (browser.HTMLCollection) { host expr "${self}.children" }
@@ -515,8 +536,8 @@ module browser/DocumentFragment {
     pub fn replaceChildren_Strings(self ∈ browser.DocumentFragment, nodes ∈ Array(String)) () variadic ensure nodes' == nodes && nodes' ↦ _ { host stmt "${self}.replaceChildren(...${nodes})" }
     pub fn moveBefore(self ∈ browser.DocumentFragment, node ∈ browser.Node, child ∈ browser.Node) () { host stmt "${self}.moveBefore(${node}, ${child})" }
     pub fn moveBefore_null(self ∈ browser.DocumentFragment, node ∈ browser.Node) () { host stmt "${self}.moveBefore(${node}, null)" }
-    pub fn querySelector(self ∈ browser.DocumentFragment, selectors ∈ String) (Option(browser.Element)) { host expr "${self}.querySelector(${selectors})" }
-    pub fn querySelectorAll(self ∈ browser.DocumentFragment, selectors ∈ String) (browser.NodeList) { host expr "${self}.querySelectorAll(${selectors})" }
+    pub fn querySelector(self ∈ browser.DocumentFragment, selectors ∈ String) (result.Result(Option(browser.Element), js.Error)) throws { host expr "${self}.querySelector(${selectors})" }
+    pub fn querySelectorAll(self ∈ browser.DocumentFragment, selectors ∈ String) (result.Result(browser.NodeList, js.Error)) throws { host expr "${self}.querySelectorAll(${selectors})" }
 }
 
 module browser/DocumentType {
@@ -602,7 +623,7 @@ module browser/Element {
     pub fn customElementRegistry(self ∈ browser.Element) (Option(browser.CustomElementRegistry)) { host expr "${self}.customElementRegistry" }
     pub fn closest(self ∈ browser.Element, selectors ∈ String) (result.Result(Option(browser.Element), js.Error)) throws { host expr "${self}.closest(${selectors})" }
     pub fn matches(self ∈ browser.Element, selectors ∈ String) (result.Result(Bool, js.Error)) throws { host expr "${self}.matches(${selectors})" }
-    pub fn webkitMatchesSelector(self ∈ browser.Element, selectors ∈ String) (Bool) { host expr "${self}.webkitMatchesSelector(${selectors})" }
+    pub fn webkitMatchesSelector(self ∈ browser.Element, selectors ∈ String) (result.Result(Bool, js.Error)) throws { host expr "${self}.webkitMatchesSelector(${selectors})" }
     pub fn getElementsByTagName(self ∈ browser.Element, qualifiedName ∈ String) (browser.HTMLCollection) { host expr "${self}.getElementsByTagName(${qualifiedName})" }
     pub fn getElementsByTagNameNS(self ∈ browser.Element, namespace ∈ String, localName ∈ String) (browser.HTMLCollection) { host expr "${self}.getElementsByTagNameNS(${namespace}, ${localName})" }
     pub fn getElementsByTagNameNS_null(self ∈ browser.Element, localName ∈ String) (browser.HTMLCollection) { host expr "${self}.getElementsByTagNameNS(null, ${localName})" }
@@ -626,8 +647,8 @@ module browser/Element {
     pub fn outerHTML(self ∈ browser.Element) (browser.Value) { host expr "${self}.outerHTML" }
     pub fn set_outerHTML(self ∈ browser.Element, value ∈ String) () { host stmt "${self}.outerHTML = ${value}" }
     pub fn insertAdjacentHTML(self ∈ browser.Element, position ∈ String, string ∈ String) () { host stmt "${self}.insertAdjacentHTML(${position}, ${string})" }
-    pub fn setPointerCapture(self ∈ browser.Element, pointerId ∈ -2^31..2^31-1) () { host stmt "${self}.setPointerCapture(${pointerId})" }
-    pub fn releasePointerCapture(self ∈ browser.Element, pointerId ∈ -2^31..2^31-1) () { host stmt "${self}.releasePointerCapture(${pointerId})" }
+    pub fn setPointerCapture(self ∈ browser.Element, pointerId ∈ -2^31..2^31-1) (result.Result((), js.Error)) throws { host stmt "${self}.setPointerCapture(${pointerId})" }
+    pub fn releasePointerCapture(self ∈ browser.Element, pointerId ∈ -2^31..2^31-1) (result.Result((), js.Error)) throws { host stmt "${self}.releasePointerCapture(${pointerId})" }
     pub fn hasPointerCapture(self ∈ browser.Element, pointerId ∈ -2^31..2^31-1) (Bool) { host expr "${self}.hasPointerCapture(${pointerId})" }
     pub fn requestPointerLock(self ∈ browser.Element) (browser.Promise(browser.Value)) { host expr "${self}.requestPointerLock()" }
     pub fn requestPointerLock1(self ∈ browser.Element, options ∈ browser.PointerLockOptions) (browser.Promise(browser.Value)) { host expr "${self}.requestPointerLock(${options})" }
@@ -1053,6 +1074,7 @@ module browser/ProcessingInstruction {
 }
 
 module browser/Range {
+    use result
     pub fn getClientRects(self ∈ browser.Range) (browser.DOMRectList) { host expr "${self}.getClientRects()" }
     pub fn getBoundingClientRect(self ∈ browser.Range) (browser.DOMRect) { host expr "${self}.getBoundingClientRect()" }
     pub fn new() (browser.Range) { host expr "new Range()" }
@@ -1076,7 +1098,7 @@ module browser/Range {
     pub fn extractContents(self ∈ browser.Range) (browser.DocumentFragment) { host expr "${self}.extractContents()" }
     pub fn cloneContents(self ∈ browser.Range) (browser.DocumentFragment) { host expr "${self}.cloneContents()" }
     pub fn insertNode(self ∈ browser.Range, node ∈ browser.Node) () { host stmt "${self}.insertNode(${node})" }
-    pub fn surroundContents(self ∈ browser.Range, newParent ∈ browser.Node) () { host stmt "${self}.surroundContents(${newParent})" }
+    pub fn surroundContents(self ∈ browser.Range, newParent ∈ browser.Node) (result.Result((), js.Error)) throws { host stmt "${self}.surroundContents(${newParent})" }
     pub fn cloneRange(self ∈ browser.Range) (browser.Range) { host expr "${self}.cloneRange()" }
     pub fn detach(self ∈ browser.Range) () { host stmt "${self}.detach()" }
     pub fn isPointInRange(self ∈ browser.Range, node ∈ browser.Node, offset ∈ 0..2^32-1) (Bool) { host expr "${self}.isPointInRange(${node}, ${offset})" }
@@ -1181,19 +1203,20 @@ module browser/TreeWalker {
 }
 
 module browser/XPathEvaluator {
+    use result
     pub fn new() (browser.XPathEvaluator) { host expr "new XPathEvaluator()" }
-    pub fn createExpression(self ∈ browser.XPathEvaluator, expression ∈ String) (browser.XPathExpression) { host expr "${self}.createExpression(${expression})" }
-    pub fn createExpression2(self ∈ browser.XPathEvaluator, expression ∈ String, resolver ∈ browser.XPathNSResolver) (browser.XPathExpression) { host expr "${self}.createExpression(${expression}, ${resolver})" }
-    pub fn createExpression2_null(self ∈ browser.XPathEvaluator, expression ∈ String) (browser.XPathExpression) { host expr "${self}.createExpression(${expression}, null)" }
+    pub fn createExpression(self ∈ browser.XPathEvaluator, expression ∈ String) (result.Result(browser.XPathExpression, js.Error)) throws { host expr "${self}.createExpression(${expression})" }
+    pub fn createExpression2(self ∈ browser.XPathEvaluator, expression ∈ String, resolver ∈ browser.XPathNSResolver) (result.Result(browser.XPathExpression, js.Error)) throws { host expr "${self}.createExpression(${expression}, ${resolver})" }
+    pub fn createExpression2_null(self ∈ browser.XPathEvaluator, expression ∈ String) (result.Result(browser.XPathExpression, js.Error)) throws { host expr "${self}.createExpression(${expression}, null)" }
     pub fn createNSResolver(self ∈ browser.XPathEvaluator, nodeResolver ∈ browser.Node) (browser.Node) { host expr "${self}.createNSResolver(${nodeResolver})" }
-    pub fn evaluate(self ∈ browser.XPathEvaluator, expression ∈ String, contextNode ∈ browser.Node) (browser.XPathResult) { host expr "${self}.evaluate(${expression}, ${contextNode})" }
-    pub fn evaluate3(self ∈ browser.XPathEvaluator, expression ∈ String, contextNode ∈ browser.Node, resolver ∈ browser.XPathNSResolver) (browser.XPathResult) { host expr "${self}.evaluate(${expression}, ${contextNode}, ${resolver})" }
-    pub fn evaluate3_null(self ∈ browser.XPathEvaluator, expression ∈ String, contextNode ∈ browser.Node) (browser.XPathResult) { host expr "${self}.evaluate(${expression}, ${contextNode}, null)" }
-    pub fn evaluate4(self ∈ browser.XPathEvaluator, expression ∈ String, contextNode ∈ browser.Node, resolver ∈ browser.XPathNSResolver, type ∈ 0..65535) (browser.XPathResult) { host expr "${self}.evaluate(${expression}, ${contextNode}, ${resolver}, ${type})" }
-    pub fn evaluate4_null(self ∈ browser.XPathEvaluator, expression ∈ String, contextNode ∈ browser.Node, type ∈ 0..65535) (browser.XPathResult) { host expr "${self}.evaluate(${expression}, ${contextNode}, null, ${type})" }
-    pub fn evaluate5(self ∈ browser.XPathEvaluator, expression ∈ String, contextNode ∈ browser.Node, resolver ∈ browser.XPathNSResolver, type ∈ 0..65535, result ∈ browser.XPathResult) (browser.XPathResult) { host expr "${self}.evaluate(${expression}, ${contextNode}, ${resolver}, ${type}, ${result})" }
-    pub fn evaluate5_null(self ∈ browser.XPathEvaluator, expression ∈ String, contextNode ∈ browser.Node, type ∈ 0..65535, result ∈ browser.XPathResult) (browser.XPathResult) { host expr "${self}.evaluate(${expression}, ${contextNode}, null, ${type}, ${result})" }
-    pub fn evaluate5_XPathNSResolver(self ∈ browser.XPathEvaluator, expression ∈ String, contextNode ∈ browser.Node, resolver ∈ browser.XPathNSResolver, type ∈ 0..65535) (browser.XPathResult) { host expr "${self}.evaluate(${expression}, ${contextNode}, ${resolver}, ${type}, null)" }
+    pub fn evaluate(self ∈ browser.XPathEvaluator, expression ∈ String, contextNode ∈ browser.Node) (result.Result(browser.XPathResult, js.Error)) throws { host expr "${self}.evaluate(${expression}, ${contextNode})" }
+    pub fn evaluate3(self ∈ browser.XPathEvaluator, expression ∈ String, contextNode ∈ browser.Node, resolver ∈ browser.XPathNSResolver) (result.Result(browser.XPathResult, js.Error)) throws { host expr "${self}.evaluate(${expression}, ${contextNode}, ${resolver})" }
+    pub fn evaluate3_null(self ∈ browser.XPathEvaluator, expression ∈ String, contextNode ∈ browser.Node) (result.Result(browser.XPathResult, js.Error)) throws { host expr "${self}.evaluate(${expression}, ${contextNode}, null)" }
+    pub fn evaluate4(self ∈ browser.XPathEvaluator, expression ∈ String, contextNode ∈ browser.Node, resolver ∈ browser.XPathNSResolver, type ∈ 0..65535) (result.Result(browser.XPathResult, js.Error)) throws { host expr "${self}.evaluate(${expression}, ${contextNode}, ${resolver}, ${type})" }
+    pub fn evaluate4_null(self ∈ browser.XPathEvaluator, expression ∈ String, contextNode ∈ browser.Node, type ∈ 0..65535) (result.Result(browser.XPathResult, js.Error)) throws { host expr "${self}.evaluate(${expression}, ${contextNode}, null, ${type})" }
+    pub fn evaluate5(self ∈ browser.XPathEvaluator, expression ∈ String, contextNode ∈ browser.Node, resolver ∈ browser.XPathNSResolver, type ∈ 0..65535, result ∈ browser.XPathResult) (result.Result(browser.XPathResult, js.Error)) throws { host expr "${self}.evaluate(${expression}, ${contextNode}, ${resolver}, ${type}, ${result})" }
+    pub fn evaluate5_null(self ∈ browser.XPathEvaluator, expression ∈ String, contextNode ∈ browser.Node, type ∈ 0..65535, result ∈ browser.XPathResult) (result.Result(browser.XPathResult, js.Error)) throws { host expr "${self}.evaluate(${expression}, ${contextNode}, null, ${type}, ${result})" }
+    pub fn evaluate5_XPathNSResolver(self ∈ browser.XPathEvaluator, expression ∈ String, contextNode ∈ browser.Node, resolver ∈ browser.XPathNSResolver, type ∈ 0..65535) (result.Result(browser.XPathResult, js.Error)) throws { host expr "${self}.evaluate(${expression}, ${contextNode}, ${resolver}, ${type}, null)" }
 }
 
 module browser/XPathExpression {

@@ -1,3 +1,11 @@
+// POINTER EVENTS: a finger, a pen and a mouse as one thing, a pointer, with a number that is its
+// own from the first it is heard of until it is lifted. Each is down, then moved, then up or
+// cancelled, never two of these ends; setPointerCapture has all the rest of them told to one
+// element, until its end.
+// - A pointer may be between two pixels, so clientX is a double, where UI Events says an integer.
+// - The browser takes a finger's drag for a scroll unless the page's `touch-action` says not to,
+//   and then the pointer is cancelled.
+// - More than one place may be told in one event: getCoalescedEvents has them all, in order.
 module browser/MouseEvent {
     pub fn pageX(self ∈ browser.MouseEvent) (F64) { host expr "${self}.pageX" }
     pub fn pageY(self ∈ browser.MouseEvent) (F64) { host expr "${self}.pageY" }

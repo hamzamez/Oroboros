@@ -13,3 +13,81 @@ CSSStyleSheet.addRule2 throws	new CSSStyleSheet().addRule("h1[", "color: red")	S
 CSSStyleSheet.addRule3 throws	new CSSStyleSheet().addRule("h1[", "color: red", 0)	SyntaxError
 CSSGroupingRule.insertRule throws	(() => { const s = new CSSStyleSheet(); s.insertRule("@media all {}"); return s.cssRules[0].insertRule("h1") })()	SyntaxError
 CSSGroupingRule.insertRule2 throws	(() => { const s = new CSSStyleSheet(); s.insertRule("@media all {}"); return s.cssRules[0].insertRule("h1", 0) })()	SyntaxError
+Element.webkitMatchesSelector throws	document.body.webkitMatchesSelector("li[")	SyntaxError
+DocumentFragment.querySelector throws	document.createDocumentFragment().querySelector("li[")	SyntaxError
+DocumentFragment.querySelectorAll throws	document.createDocumentFragment().querySelectorAll("li[")	SyntaxError
+Element.setPointerCapture throws	document.body.setPointerCapture(77)	NotFoundError
+Element.releasePointerCapture throws	document.body.releasePointerCapture(77)	NotFoundError
+Range.surroundContents throws	(() => { const r = document.createRange(), l = document.querySelectorAll("#list li"); r.setStart(l[0].firstChild, 1); r.setEnd(l[1].firstChild, 1); r.surroundContents(document.createElement("b")) })()	InvalidStateError
+Document.createExpression throws	document.createExpression("//li[")	SyntaxError
+document.createExpression throws	document.createExpression("//li[")	SyntaxError
+Document.createExpression2 throws	document.createExpression("//li[", () => null)	SyntaxError
+document.createExpression2 throws	document.createExpression("//li[", () => null)	SyntaxError
+Document.createExpression2_null throws	document.createExpression("//li[", null)	SyntaxError
+document.createExpression2_null throws	document.createExpression("//li[", null)	SyntaxError
+Document.evaluate throws	document.evaluate("//li[", document)	SyntaxError
+document.evaluate throws	document.evaluate("//li[", document)	SyntaxError
+Document.evaluate3 throws	document.evaluate("//li[", document, () => null)	SyntaxError
+document.evaluate3 throws	document.evaluate("//li[", document, () => null)	SyntaxError
+Document.evaluate3_null throws	document.evaluate("//li[", document, null)	SyntaxError
+document.evaluate3_null throws	document.evaluate("//li[", document, null)	SyntaxError
+Document.evaluate4 throws	document.evaluate("//li[", document, () => null, 7)	SyntaxError
+document.evaluate4 throws	document.evaluate("//li[", document, () => null, 7)	SyntaxError
+Document.evaluate4_null throws	document.evaluate("//li[", document, null, 7)	SyntaxError
+document.evaluate4_null throws	document.evaluate("//li[", document, null, 7)	SyntaxError
+Document.evaluate5 throws	document.evaluate("//li[", document, () => null, 7, document.evaluate("//li", document))	SyntaxError
+document.evaluate5 throws	document.evaluate("//li[", document, () => null, 7, document.evaluate("//li", document))	SyntaxError
+Document.evaluate5_null throws	document.evaluate("//li[", document, null, 7, document.evaluate("//li", document))	SyntaxError
+document.evaluate5_null throws	document.evaluate("//li[", document, null, 7, document.evaluate("//li", document))	SyntaxError
+Document.evaluate5_XPathNSResolver throws	document.evaluate("//li[", document, () => null, 7, null)	SyntaxError
+document.evaluate5_XPathNSResolver throws	document.evaluate("//li[", document, () => null, 7, null)	SyntaxError
+XPathEvaluator.createExpression throws	new XPathEvaluator().createExpression("//li[")	SyntaxError
+XPathEvaluator.createExpression2 throws	new XPathEvaluator().createExpression("//li[", () => null)	SyntaxError
+XPathEvaluator.createExpression2_null throws	new XPathEvaluator().createExpression("//li[", null)	SyntaxError
+XPathEvaluator.evaluate throws	new XPathEvaluator().evaluate("//li[", document)	SyntaxError
+XPathEvaluator.evaluate3 throws	new XPathEvaluator().evaluate("//li[", document, () => null)	SyntaxError
+XPathEvaluator.evaluate3_null throws	new XPathEvaluator().evaluate("//li[", document, null)	SyntaxError
+XPathEvaluator.evaluate4 throws	new XPathEvaluator().evaluate("//li[", document, () => null, 7)	SyntaxError
+XPathEvaluator.evaluate4_null throws	new XPathEvaluator().evaluate("//li[", document, null, 7)	SyntaxError
+XPathEvaluator.evaluate5 throws	new XPathEvaluator().evaluate("//li[", document, () => null, 7, document.evaluate("//li", document))	SyntaxError
+XPathEvaluator.evaluate5_null throws	new XPathEvaluator().evaluate("//li[", document, null, 7, document.evaluate("//li", document))	SyntaxError
+XPathEvaluator.evaluate5_XPathNSResolver throws	new XPathEvaluator().evaluate("//li[", document, () => null, 7, null)	SyntaxError
+Window.open1 throws	window.open("http://[")	SyntaxError
+window.open1 throws	window.open("http://[")	SyntaxError
+Window.open2 throws	window.open("http://[", "_blank")	SyntaxError
+window.open2 throws	window.open("http://[", "_blank")	SyntaxError
+Window.open3 throws	window.open("http://[", "_blank", "popup")	SyntaxError
+window.open3 throws	window.open("http://[", "_blank", "popup")	SyntaxError
+Location.set_href throws	location.href = "http://["	SyntaxError
+Location.assign throws	location.assign("http://[")	SyntaxError
+Location.replace throws	location.replace("http://[")	SyntaxError
+History.pushState3 throws	history.pushState(null, "", "http://[")	SecurityError
+History.replaceState3 throws	history.replaceState(null, "", "http://[")	SecurityError
+HTMLInputElement.showPicker throws	document.getElementById("box").showPicker()	NotAllowedError
+HTMLSelectElement.showPicker throws	document.createElement("select").showPicker()	NotAllowedError
+CSSKeyframeRule.set_keyText throws	(() => { const s = new CSSStyleSheet(); s.insertRule("@keyframes k { from {} }"); s.cssRules[0].cssRules[0].keyText = "x" })()	SyntaxError
+CSS.registerProperty throws	CSS.registerProperty({name: "--a", syntax: "<length>", inherits: false, initialValue: "red"})	SyntaxError
+CSSNumericValue.to throws	CSSNumericValue.parse("calc(1px + 1%)").to("px")	TypeError
+CSSStyleValue.parse throws	CSSStyleValue.parse("width", "red")	TypeError
+CSSStyleValue.parseAll throws	CSSStyleValue.parseAll("width", "red")	TypeError
+StylePropertyMap.set_Strings throws	document.querySelector("li").attributeStyleMap.set("width", "red")	TypeError
+StylePropertyMap.append_Strings throws	document.querySelector("li").attributeStyleMap.append("transition-duration", "red")	TypeError
+DOMMatrix.setMatrixValue throws	new DOMMatrix().setMatrixValue("spin(3deg)")	SyntaxError
+DOMMatrixReadOnly.new1 throws	new DOMMatrixReadOnly("spin(3deg)")	SyntaxError
+FontFaceSet.check throws	document.fonts.check("12 px")	SyntaxError
+FontFaceSet.check2 throws	document.fonts.check("12 px", "x")	SyntaxError
+FontFace.set_style throws	new FontFace("a", "local(b)").style = "/"	SyntaxError
+FontFace.set_weight throws	new FontFace("a", "local(b)").weight = "/"	SyntaxError
+FontFace.set_unicodeRange throws	new FontFace("a", "local(b)").unicodeRange = "/"	SyntaxError
+FontFace.set_variant throws	new FontFace("a", "local(b)").variant = "/"	SyntaxError
+FontFace.set_featureSettings throws	new FontFace("a", "local(b)").featureSettings = "/"	SyntaxError
+FontFace.set_variationSettings throws	new FontFace("a", "local(b)").variationSettings = "/"	SyntaxError
+FontFace.set_display throws	new FontFace("a", "local(b)").display = "/"	SyntaxError
+FontFace.set_ascentOverride throws	new FontFace("a", "local(b)").ascentOverride = "/"	SyntaxError
+FontFace.set_descentOverride throws	new FontFace("a", "local(b)").descentOverride = "/"	SyntaxError
+FontFace.set_lineGapOverride throws	new FontFace("a", "local(b)").lineGapOverride = "/"	SyntaxError
+CSS.escape pure	CSS.escape("1a b")	\31 a\ b
+CSS.supports pure	CSS.supports("(color: red)")	true
+CSS.supports2 pure	CSS.supports("color", "1px")	false
+HTMLScriptElement.supports pure	HTMLScriptElement.supports("module")	true
+DOMImplementation.hasFeature pure	document.implementation.hasFeature()	true

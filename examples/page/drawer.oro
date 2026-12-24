@@ -15,6 +15,7 @@ use browser/MouseEvent
 use browser/PointerEvent
 use js
 use js/Math
+use result
 
 width = 200
 
@@ -58,9 +59,10 @@ export fn main() {
             var from := 0
             var out := 0
             HTMLElement.set_onpointerdown(handle, fn(e) {
-                Element.setPointerCapture(handle, PointerEvent.pointerId(e))
-                take(from, whole(MouseEvent.clientX(e)), out)
-                held := true
+                case Element.setPointerCapture(handle, PointerEvent.pointerId(e)) {
+                    result.'ok(_) -> { take(from, whole(MouseEvent.clientX(e)), out); held := true }
+                    result.'err(_) -> ()    // it is gone already
+                }
             })
             HTMLElement.set_onpointermove(handle, fn(e) {
                 if held { pull(from, whole(MouseEvent.clientX(e)), out); show(drawer, out) } else { () }

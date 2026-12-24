@@ -61,9 +61,13 @@ fn mark(all ∈ browser.Element, wanted ∈ String) (0..1000) {
                             Range.setStart(place, t, k)
                             Range.setEnd(place, t, k + m)
                             around = document.createElement("mark")
-                            Range.surroundContents(place, around)
-                            case Node.lastChild(around) { 'none -> (); 'some(l) -> TreeWalker.set_currentNode(walk, l) }
-                            again(n + 1)
+                            case Range.surroundContents(place, around) {
+                                result.'err(_) -> n
+                                result.'ok(_) -> {
+                                    case Node.lastChild(around) { 'none -> (); 'some(l) -> TreeWalker.set_currentNode(walk, l) }
+                                    again(n + 1)
+                                }
+                            }
                         }
                     }
                 }

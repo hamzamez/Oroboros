@@ -1,3 +1,6 @@
+// CSS ANIMATIONS: the rules `@keyframes`, a list of moments, "0%" to "100%", each with its style,
+// and the events of an animation of the page's own.
+// WHAT THROWS is a moment that is none, given to set_keyText; appendRule leaves it out silently.
 module browser/AnimationEvent {
     pub fn animation(self ∈ browser.AnimationEvent) (Option(browser.CSSAnimation)) { host expr "${self}.animation" }
     pub fn new(type ∈ String) (browser.AnimationEvent) { host expr "new AnimationEvent(${type})" }
@@ -21,8 +24,9 @@ module browser/AnimationEventInit {
 }
 
 module browser/CSSKeyframeRule {
+    use result
     pub fn keyText(self ∈ browser.CSSKeyframeRule) (String) { host expr "${self}.keyText" }
-    pub fn set_keyText(self ∈ browser.CSSKeyframeRule, value ∈ String) () { host stmt "${self}.keyText = ${value}" }
+    pub fn set_keyText(self ∈ browser.CSSKeyframeRule, value ∈ String) (result.Result((), js.Error)) throws { host stmt "${self}.keyText = ${value}" }
     pub fn style(self ∈ browser.CSSKeyframeRule) (browser.CSSStyleProperties) { host expr "${self}.style" }
 }
 

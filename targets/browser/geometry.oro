@@ -1,6 +1,13 @@
+// GEOMETRY: points, rectangles and matrices of the plane and of space, over doubles. A DOMMatrix is
+// a linear map of (x, y, z, w); `multiply` is composition, applied right to left, and each
+// `translate`, `rotate`, `scale` answers another matrix, where its `…Self` writes this one.
+// - `inverse` of a matrix that has none is all NaN, and never throws.
+// - A rectangle's width may be negative: `left` is the lesser side, x where it was drawn from.
+// WHAT THROWS is a transform's text parsed. Not said: a list of numbers that are not 6 or 16.
 module browser/DOMMatrix {
+    use result
     pub fn new() (browser.DOMMatrix) { host expr "new DOMMatrix()" }
-    pub fn new1(init ∈ String) (browser.DOMMatrix) { host expr "new DOMMatrix(${init})" }
+    pub fn new1(init ∈ String) (result.Result(browser.DOMMatrix, js.Error)) throws { host expr "new DOMMatrix(${init})" }
     pub fn new1_F64s(init ∈ Array(F64)) (browser.DOMMatrix) ensure init' == init && init' ↦ _ { host expr "new DOMMatrix(${init})" }
     pub fn fromMatrix() (browser.DOMMatrix) { host expr "DOMMatrix.fromMatrix()" }
     pub fn fromMatrix1(other ∈ browser.DOMMatrixInit) (browser.DOMMatrix) { host expr "DOMMatrix.fromMatrix(${other})" }
@@ -87,7 +94,7 @@ module browser/DOMMatrix {
     pub fn skewYSelf(self ∈ browser.DOMMatrix) (browser.DOMMatrix) { host expr "${self}.skewYSelf()" }
     pub fn skewYSelf1(self ∈ browser.DOMMatrix, sy ∈ F64) (browser.DOMMatrix) { host expr "${self}.skewYSelf(${sy})" }
     pub fn invertSelf(self ∈ browser.DOMMatrix) (browser.DOMMatrix) { host expr "${self}.invertSelf()" }
-    pub fn setMatrixValue(self ∈ browser.DOMMatrix, transformList ∈ String) (browser.DOMMatrix) { host expr "${self}.setMatrixValue(${transformList})" }
+    pub fn setMatrixValue(self ∈ browser.DOMMatrix, transformList ∈ String) (result.Result(browser.DOMMatrix, js.Error)) throws { host expr "${self}.setMatrixValue(${transformList})" }
 }
 
 module browser/DOMMatrix2DInit {
@@ -145,8 +152,9 @@ module browser/DOMMatrixInit {
 }
 
 module browser/DOMMatrixReadOnly {
+    use result
     pub fn new() (browser.DOMMatrixReadOnly) { host expr "new DOMMatrixReadOnly()" }
-    pub fn new1(init ∈ String) (browser.DOMMatrixReadOnly) { host expr "new DOMMatrixReadOnly(${init})" }
+    pub fn new1(init ∈ String) (result.Result(browser.DOMMatrixReadOnly, js.Error)) throws { host expr "new DOMMatrixReadOnly(${init})" }
     pub fn new1_F64s(init ∈ Array(F64)) (browser.DOMMatrixReadOnly) ensure init' == init && init' ↦ _ { host expr "new DOMMatrixReadOnly(${init})" }
     pub fn fromMatrix() (browser.DOMMatrixReadOnly) { host expr "DOMMatrixReadOnly.fromMatrix()" }
     pub fn fromMatrix1(other ∈ browser.DOMMatrixInit) (browser.DOMMatrixReadOnly) { host expr "DOMMatrixReadOnly.fromMatrix(${other})" }

@@ -1,3 +1,5 @@
+// FULLSCREEN: one element over the whole screen, a stack under it. A person must have acted first, and
+// may leave at any time, so a refusal breaks the promise and `fullscreenchange` says how it is.
 module browser/FullscreenKeyboardLock {
     pub fn browser() (browser.FullscreenKeyboardLock) pure { host expr "\"browser\"" }
     pub fn none() (browser.FullscreenKeyboardLock) pure { host expr "\"none\"" }

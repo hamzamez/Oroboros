@@ -1,3 +1,6 @@
+// RESIZE OBSERVER: told of an element's size when it is first watched and each time it changes, after
+// the page is laid out and before it is painted. A size written there is told of in the same
+// frame only of elements deeper than the last, so it comes to an end.
 module browser/ResizeObserver {
     pub fn new(callback ∈ browser.ResizeObserverCallback) (browser.ResizeObserver) { host expr "new ResizeObserver(${callback})" }
     pub fn observe(self ∈ browser.ResizeObserver, target ∈ browser.Element) () { host stmt "${self}.observe(${target})" }

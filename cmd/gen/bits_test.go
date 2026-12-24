@@ -138,7 +138,11 @@ func TestADeclarationsLibraryNamesAreTheLibrarys(t *testing.T) {
 						return
 					}
 					met++
-					if !regexp.MustCompile(`pub fn ` + regexp.QuoteMeta(name[i+1:]) + `\(`).Match(src) {
+					says := `pub fn ` + regexp.QuoteMeta(name[i+1:]) + `\(`
+					if strings.HasPrefix(name[i+1:], "'") { // a constructor of a set of the library's
+						says = `(?m)^\s*pub set [^\n]*` + regexp.QuoteMeta(name[i+1:]) + `\b`
+					}
+					if !regexp.MustCompile(says).Match(src) {
 						t.Errorf("%s: %s promises something of %s, which lib/%s.oro does not have", target, n, name, name[:i])
 					}
 				})

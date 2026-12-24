@@ -733,7 +733,7 @@ module browser/RTCTrackEvent {
     pub fn new(type ∈ String, eventInitDict ∈ browser.RTCTrackEventInit) (browser.RTCTrackEvent) { host expr "new RTCTrackEvent(${type}, ${eventInitDict})" }
     pub fn receiver(self ∈ browser.RTCTrackEvent) (browser.RTCRtpReceiver) { host expr "${self}.receiver" }
     pub fn track(self ∈ browser.RTCTrackEvent) (browser.MediaStreamTrack) { host expr "${self}.track" }
-    pub fn streams(self ∈ browser.RTCTrackEvent) (Array(browser.MediaStream)) { host expr "${self}.streams" }
+    pub fn streams(self ∈ browser.RTCTrackEvent) (r ∈ Array(browser.MediaStream)) ensure r ↦ _ { host expr "${self}.streams" }
     pub fn transceiver(self ∈ browser.RTCTrackEvent) (browser.RTCRtpTransceiver) { host expr "${self}.transceiver" }
 }
 

@@ -140,7 +140,7 @@ File.name pure	new File([], "a/b").name	a/b
 File.lastModified pure	new File([], "a", { lastModified: 7 }).lastModified	7
 CryptoKey.type pure	(async () => (await crypto.subtle.importKey("raw", new Uint8Array(16).fill(7), "AES-GCM", true, ["encrypt", "decrypt"])).type)()	secret
 CryptoKey.extractable pure	(async () => (await crypto.subtle.importKey("raw", new Uint8Array(16).fill(7), "AES-GCM", true, ["encrypt", "decrypt"])).extractable)()	true
-WebSocket.send promises	new Promise(r => { const s = new WebSocket("ws://127.0.0.1:1/"), a = Uint8Array.of(1, 2, 3); s.onclose = () => { s.send(a); r(a.join() + " " + s.bufferedAmount) } })	1,2,3 3
+WebSocket.send promises	(() => { const s = new WebSocket("ws://127.0.0.1:1/"), a = Uint8Array.of(1, 2, 3); s.close(); s.send(a); return a.join() + " " + s.bufferedAmount })()	1,2,3 3
 XMLHttpRequest.send1_Ints promises	new Promise(r => { const x = new XMLHttpRequest(), a = Uint8Array.of(1, 2, 3); x.onload = () => r(a.join()); x.open("POST", "/"); x.send(a) })	1,2,3
 Navigator.sendBeacon2_Ints promises	(() => { const a = Uint8Array.of(1, 2, 3); navigator.sendBeacon("/", a); return a.join() })()	1,2,3
 FileSystemWritableFileStream.write promises	(async () => { let said; (async () => { const h = await (await navigator.storage.getDirectory()).getFileHandle("a", { create: true }), w = await h.createWritable(), a = Uint8Array.of(1, 2, 3); await w.write(a); await w.close(); return a.join() + " " + new Uint8Array(await (await h.getFile()).arrayBuffer()).join() })().then(x => said = x); while (!said) await fetch("/"); return said })()	1,2,3 1,2,3
@@ -160,3 +160,5 @@ Navigator.sendBeacon2_null throws	navigator.sendBeacon("http://", null)	TypeErro
 SharedWorker.new2 throws	new SharedWorker("http://", {})	SyntaxError
 # waits: Worker.new throws	new Worker("http://")	SyntaxError
 Worker.new2 throws	new Worker("http://", {})	SyntaxError
+SubtleCrypto.unwrapKey_String promises	(async () => { const k = await crypto.subtle.generateKey({ name: "AES-KW", length: 128 }, true, ["wrapKey", "unwrapKey"]), a = new Uint8Array(await crypto.subtle.wrapKey("raw", k, k, "AES-KW")), was = a.join(), u = ["wrapKey"], p = crypto.subtle.unwrapKey("raw", a, k, "AES-KW", { name: "AES-KW" }, true, u), b = a.join() === was; a.fill(9); u[0] = "x"; return b + " " + (await p).usages.join() })()	true wrapKey
+RTCTrackEvent.streams promises	(() => { const c = new RTCPeerConnection(), t = c.addTransceiver("audio"), e = new RTCTrackEvent("track", { receiver: t.receiver, track: t.receiver.track, transceiver: t, streams: [] }); c.close(); return Object.isFrozen(e.streams) })()	true

@@ -19,7 +19,7 @@ export fn main() {
             y = (x * 1109 + 12345) mod 65536
             k = (y / 16) mod 40 * 64 - 1000
             j = (y / 7) mod 40 * 64 - 1000
-            if y mod 5 < 2 { remove m[` + key + `] } else { if len(m) < 40 { m[` + key + `] := ` + put + ` } else { () } }
+            if y mod 5 < 2 { remove(m, ` + key + `) } else { if len(m) < 40 { m[` + key + `] := ` + put + ` } else { () } }
             t = case m[` + strings.ReplaceAll(key, "k", "j") + `] { ` + got + `; 'none -> 3 }
             again(i + 1, y, (s * 31 + t + len(m)) mod 1000003)
         }
@@ -83,23 +83,26 @@ func TestAKeyIsRemoved(t *testing.T) {
 		}
 	}
 	// WHAT IS KNOWN AFTER ONE: at most one entry fewer, and each entry one there was; and what is not
-	const good = `fn drop(k ∈ Int) (Int) { var m := map(4); m[1] := 7; m[2] := 9; remove m[k]; assert len(m) <= 2 && len(m) >= 0; m[3] := 8; len(m) }
+	const good = `fn drop(k ∈ Int) (Int) { var m := map(4); m[1] := 7; m[2] := 9; remove(m, k); assert len(m) <= 2 && len(m) >= 0; m[3] := 8; len(m) }
 export fn main() () { ignore(drop(1)) }`
 	if _, err := buildOnly(t, good, "go"); err != nil {
 		t.Errorf("a claim that holds after a removal: %v", err)
 	}
-	const false_ = `fn drop(k ∈ Int) (Int) { var m := map(4); m[1] := 7; n = len(m); remove m[k]; assert len(m) >= n; len(m) }
+	const false_ = `fn drop(k ∈ Int) (Int) { var m := map(4); m[1] := 7; n = len(m); remove(m, k); assert len(m) >= n; len(m) }
 export fn main() () { ignore(drop(1)) }`
 	if _, err := buildOnly(t, false_, "go"); err == nil || !strings.Contains(err.Error(), "len(m) >= n") {
 		t.Errorf("a map is said as long after a removal: %v", err)
 	}
 	for src, want := range map[string]string{
-		"export fn main() () { var b := array { 1, 2 }; remove b[0] }":                  "takes an entry out of a map",
-		"export fn main() () { var m := map(4); m[1] := 2; remove m }":                  "takes one entry of a map, `remove m[k]`",
-		"export fn main() () { m = map { 1 : 2 }; remove m[1] }":                        "what is given here is a map, a value",
-		"export fn main() () { var p := record { m : map { 1 : 2 } }; remove p.m }":     "takes one entry of a map",
-		"fn remove(x ∈ Int) (Int) { x + 1 }\nexport fn main() () { ignore(remove(3)) }": "",
-		"export fn main() () { var remove := 3; remove := 4; ignore(remove) }":          "",
+		"export fn main() () { var b := array { 1, 2 }; remove(b, 0) }":                                                                         "takes an entry out of a map",
+		"export fn main() () { var m := map(4); m[1] := 2; remove(m) }":                                                                         "`remove(m, k)` (docs/spec/maps.md §3.4); it is given 1 argument(s)",
+		"export fn main() () { var m := map(4); m[1] := 2; remove(m[1], 1) }":                                                                   "what is given here in the map's place is an Option",
+		"export fn main() () { m = map { 1 : 2 }; remove(m, 1) }":                                                                               "what is given here, a map, is a value",
+		"export fn main() () { var p := record { m : map { 1 : 2 } }; remove(p.m, 1) }":                                                         "is lent a map a `var` holds, by its name",
+		"fn f(m ∈ Map(Int, Int)) () { remove(m, 1) }\nexport fn main() () { var m := map(4); m[1] := 2; f(m) }":                                 "is a value, which never changes: a name bound with `=`, or a parameter without `inout`",
+		"fn f(m ∈ Map(Int, Int) inout, k ∈ 0..9) () { if k > 2 { remove(m, k) } }\nexport fn main() () { var m := map(4); m[1] := 2; f(m, 1) }": "",
+		"fn remove(x ∈ Int) (Int) { x + 1 }\nexport fn main() () { ignore(remove(3)) }":                                                         "",
+		"export fn main() () { var remove := 3; remove := 4; ignore(remove) }":                                                                  "",
 	} {
 		_, err := buildOnly(t, src, "go")
 		if want == "" && err != nil || want != "" && (err == nil || !strings.Contains(err.Error(), want)) {

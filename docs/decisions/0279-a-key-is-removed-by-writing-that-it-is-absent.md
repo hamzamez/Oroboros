@@ -1,7 +1,7 @@
 # 0279 — A key is removed by writing that it is absent: `remove m[k]`
 
 Date: 2026-12-24
-Status: Accepted (hamza, 2026-12-24: the word is `remove m[k]`, and a missing key does nothing), built ([remove](../../gauntlet/results/remove-2026-12-24.md)). Replaces maps.md §3.4's deferral.
+Status: Its form, items 1 and 5, replaced by [0288](0288-a-key-is-removed-by-a-function-that-is-lent-the-map.md): `remove(m, k)`, a function. Its meaning stands. Accepted (hamza, 2026-12-24: a missing key does nothing), built ([remove](../../gauntlet/results/remove-2026-12-24.md)). Replaces maps.md §3.4's deferral.
 
 ## Context
 

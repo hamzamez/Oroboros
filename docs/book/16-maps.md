@@ -927,7 +927,8 @@ is that map.
 A table of who is connected, a cache of answers, a list of jobs still to do: each of these
 loses entries as well as gaining them. A map that could only grow would have to keep a mark
 for "gone" beside every value, and would count the gone among its keys for ever. So a key can
-be taken out. The statement is `remove m[k]`, written where a store is written:
+be taken out. `remove(m, k)` is a function of the language that is lent the map, as an `inout`
+parameter is:
 
 <!-- file docs/book/code/state/remove.oro -->
 ```oro
@@ -941,8 +942,8 @@ export fn main() {
     room["bob"] := 1
     room["cy"] := 1
     io.print_int(len(room))
-    remove room["bob"]
-    remove room["dan"]
+    remove(room, "bob")
+    remove(room, "dan")
     io.print_int(len(room))
     io.print_int(here?(room, "bob"))
     io.print_int(here?(room, "cy"))
@@ -957,9 +958,9 @@ export fn main() {
 1
 ```
 
-- **`remove room["bob"]`** takes the key out. The map has two keys, and a lookup of `"bob"`
+- **`remove(room, "bob")`** takes the key out. The map has two keys, and a lookup of `"bob"`
   answers `'none`, exactly as if it had never been stored.
-- **`remove room["dan"]`** removes a key that is not there, and nothing happens. It is not a
+- **`remove(room, "dan")`** removes a key that is not there, and nothing happens. It is not a
   failure and it is not refused. "Make sure this key is absent" is what the statement means,
   and it is true afterwards either way. A program that needs to know whether the key *was*
   there asks first, with a `case` on `m[k]`.
@@ -972,7 +973,7 @@ refused:
 use io
 
 fn without(m ∈ Map(String, Int), who ∈ String) (Int) {
-    remove m[who]
+    remove(m, who)
     len(m)
 }
 
@@ -997,7 +998,7 @@ export fn main() {
     var seats := map(2)
     seats[1] := 10
     seats[2] := 20
-    remove seats[1]
+    remove(seats, 1)
     seats[3] := 30
     io.print_int(len(seats))
 }
@@ -1008,7 +1009,7 @@ export fn main() {
 oro: main, line 8: a map's capacity requires len(seats) < 2, which does not follow
 ```
 
-It does not, and the reason is honest. After `remove seats[1]` the compiler knows the map has
+It does not, and the reason is honest. After `remove(seats, 1)` the compiler knows the map has
 *at most* as many keys as before, and at least one fewer than that. It does not know which,
 because it does not track whether a given key is present: the `remove` might have been of a
 key that was not there. So what it knows is `len(seats) <= 2`, and the store needs `< 2`. The
@@ -1022,7 +1023,7 @@ export fn main() {
     var seats := map(2)
     seats[1] := 10
     seats[2] := 20
-    remove seats[1]
+    remove(seats, 1)
     if len(seats) < 2 { seats[3] := 30 } else { () }
     io.print_int(len(seats))
     io.print_int(case seats[1] { 'some(v) -> v; 'none -> 0 })
@@ -1088,7 +1089,7 @@ oro: digits: its header's parameter m has its map's keys in 0..9, and a map's ke
   the input, or under `len(m) < c`.
 - **Ask the map the question whose answer you want next.** Two Sum looks up the number that
   would complete the one in hand, and one pass replaces every pair.
-- **`remove m[k]` takes a key out, and does nothing where it is absent.** It is not known to
+- **`remove(m, k)` takes a key out, and does nothing where it is absent.** It is not known to
   make room: a store after it wants its guard.
 - **A value read back is bounded by what was stored**, so a count kept in a map needs no guard
   where the loop that counts is the loop that bounds it.

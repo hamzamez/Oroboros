@@ -1,7 +1,7 @@
 use io
 
 fn without(m ∈ Map(String, Int), who ∈ String) (Int) {
-    remove m[who]
+    remove(m, who)
     len(m)
 }
 

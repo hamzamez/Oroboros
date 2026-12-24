@@ -185,7 +185,7 @@ Append keeps an **equation** — `len b = len b₀ + i`, provable by induction o
 the existing linear fragment. Insert keeps only an **interval**: whether the key was already present
 is a fact about the input.
 
-**`remove m[k]` is m[k ↦ ⊥]** ([ADR 0279](../decisions/0279-a-key-is-removed-by-writing-that-it-is-absent.md)), a statement written where a store is, its value m' the core's `(#remove m k)`:
+**`remove(m, k)` is m[k ↦ ⊥]** ([ADR 0279](../decisions/0279-a-key-is-removed-by-writing-that-it-is-absent.md), [0288](../decisions/0288-a-key-is-removed-by-a-function-that-is-lent-the-map.md)), a function of the language that is lent m, `inout`; its core term is `(#remove m k)`, and the value written into m is `(#removed m k)`:
 
 ```
     remove :  Map K V → K → Map K V       dom' = dom ∖ {k}      |dom'| ∈ {|dom| − 1, |dom|}
@@ -197,7 +197,7 @@ export fn f(k ∈ 0..9) (0..2) {
     m[1] := 10
     m[2] := 20
     n = len(m)
-    remove m[k]
+    remove(m, k)
     assert len(m) <= n && len(m) >= n - 1
     case m[1] { 'some(_) -> 1; 'none -> 2 }
 }
@@ -213,7 +213,7 @@ Go's is `delete`, JavaScript's `delete m[k]` of an object and `Map`'s own of a t
 ```
 (m k)          →  (option V)      indexing is APPLICATION
 (insert m k v) →  the buffer      only inside build-map
-(remove m k)   →  the buffer      `remove m[k]`, §3.4
+(remove m k)   →  the buffer      §3.4
 (len m)        →  |dom m|
 (keys m)       →  (array K)       ascending, §7.3
 ```

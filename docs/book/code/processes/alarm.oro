@@ -1,0 +1,16 @@
+use go/time
+use io
+
+set Msg = 'rang(0..9) ∪ 'closed
+
+export fn main() () receive Msg {
+    me = self
+    ignore(time.AfterFunc(20000000, fn() { send(me, 'rang(1)) }))
+    ignore(time.AfterFunc(60000000, fn() { send(me, 'closed) }))
+    loop {
+        receive {
+            'rang(n) -> { ignore(io.print_int(n)); again() }
+            'closed  -> ignore(io.print_line("closed"))
+        }
+    }
+}

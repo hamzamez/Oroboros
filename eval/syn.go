@@ -470,6 +470,12 @@ func (r *reader) read(t *core.Term) Exp {
 			p, x := r.exp(args[0]), r.exp(args[1])
 			return Assign{r.any(x), p, x, core.ShowTerm(args[0]), r.id()}
 		}
+	case core.RemoveName: // m := m[k ↦ ⊥]: the map is lent, so the value is the next of the same `var`
+		if len(args) == 2 && args[0].Kind == core.KBound {
+			m, k := r.exp(args[0]), r.exp(args[1])
+			x := App{r.any(k), Glob{jump: r.at(false), Name: core.RemovedName}, []Exp{r.exp(args[0]), k}, r.id()}
+			return Assign{r.any(x), m, x, core.ShowTerm(args[0]), r.id()}
+		}
 	case core.IgnoreName:
 		x := r.exp(args[0])
 		return Ignore{r.any(x), x}

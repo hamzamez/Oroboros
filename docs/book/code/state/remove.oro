@@ -8,8 +8,8 @@ export fn main() {
     room["bob"] := 1
     room["cy"] := 1
     io.print_int(len(room))
-    remove room["bob"]
-    remove room["dan"]
+    remove(room, "bob")
+    remove(room, "dan")
     io.print_int(len(room))
     io.print_int(here?(room, "bob"))
     io.print_int(here?(room, "cy"))

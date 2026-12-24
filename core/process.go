@@ -67,9 +67,9 @@ func WordsOf(key string) string {
 // Endings are Ending's two, in the order `watch` is given their messages.
 func Endings() [2]string { return [2]string{EndingOf("'finished"), EndingOf("'crashed")} }
 
-// processWords are the names of the language's functions of processes, as a program writes them.
+// processWords are the names of the language's functions of processes, as a program writes them, and `remove`, which is written as they are: where nothing nearer has the name.
 var processWords = func() map[string]string {
-	out := map[string]string{"start": StartName, "send": SendName, "watch": WatchName}
+	out := map[string]string{"start": StartName, "send": SendName, "watch": WatchName, "remove": RemoveName}
 	for _, v := range endingSum().Variants {
 		for _, n := range []string{TagSym(v.Name), TagSym(v.Name) + "#tag"} {
 			out[n] = EndingOf(n)

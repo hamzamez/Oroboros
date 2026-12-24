@@ -719,6 +719,71 @@ workers of a group do.
 A program that prints by the clock is the one kind whose output this chapter cannot promise in
 general. Here the three times are far apart, so the order is the same on every machine.
 
+### A message from outside
+
+Everything so far was sent by a process. A press of a button, a timer of the host's and a
+goroutine are none: each is a function the program gave its host, which calls it when it
+likes. Such a function may not do what a process does:
+
+<!-- file docs/book/code/processes/no-alarm.oro -->
+```oro
+use go/time
+
+set Msg = 'rang ∪ 'closed
+
+fn rings(to ∈ Address(Msg)) () { send(to, 'rang) }
+
+export fn main() () receive Msg {
+    me = self
+    ignore(time.AfterFunc(20000000, fn() { ignore(start(rings(me))) }))
+    receive { 'rang -> () }
+}
+```
+
+<!-- gen go docs/book/code/processes/no-alarm.oro -->
+```
+oro: main: line 9, `start` in a function the host calls later, or on another thread (`go/time`.AfterFunc): what is done there is outside every process, which can only send to one, `send(a, m)` written in the function itself (ADR 0287)
+```
+
+It can do one thing, and it is enough: `send` to an address it was given.
+
+<!-- file docs/book/code/processes/alarm.oro -->
+```oro
+use go/time
+use io
+
+set Msg = 'rang(0..9) ∪ 'closed
+
+export fn main() () receive Msg {
+    me = self
+    ignore(time.AfterFunc(20000000, fn() { send(me, 'rang(1)) }))
+    ignore(time.AfterFunc(60000000, fn() { send(me, 'closed) }))
+    loop {
+        receive {
+            'rang(n) -> { ignore(io.print_int(n)); again() }
+            'closed  -> ignore(io.print_line("closed"))
+        }
+    }
+}
+```
+
+<!-- run go docs/book/code/processes/alarm.oro -->
+```
+1
+closed
+```
+
+`main` cannot tell these messages from any others. Two messages that one call of the function
+sends to one process arrive in the order they were sent. Nothing else is said of the order.
+
+A program that gives its host such a function is **open**: where every process waits, it waits
+too, since the host may still call. The failure of §26.6, "nothing can happen", is said only of
+a program that has none. This is how a page is written with processes: its buttons send, and one
+process decides what a press means by the `receive` that takes it.
+[reflex.oro](../../examples/page/reflex.oro) times a hand so.
+
+This works on Go and on a page. On windows no function is kept after its call yet.
+
 ## 26.9 What is proven
 
 Everything [chapters 18](18-claims.md) to [20](20-induction.md) said about proof holds inside
@@ -946,7 +1011,7 @@ fn room() () receive ToRoom {
                 loop i = 0 { i >= next -> (); else -> { case members[i] { 'some(m) -> send(m, 'heard(text)); 'none -> () }; again(i + 1) } }
                 again(next)
             }
-            'left(k) -> { remove members[k]; again(next) } // what is sent to one that has gone is dropped anyway
+            'left(k) -> { remove(members, k); again(next) } // what is sent to one that has gone is dropped anyway
         }
     }
 }
@@ -995,7 +1060,7 @@ Now look at what each process holds, because that is the design.
 - **The room** holds `members`, a map from a number to an address
   ([chapter 16](16-maps.md)), in a `var`. No other process can see it. Joining and leaving are
   messages to the room, so they happen one at a time, in some order, and the map is never
-  half changed. `remove members[k]` takes a key out; `len(members) >= 1000` is the map's
+  half changed. `remove(members, k)` takes a key out; `len(members) >= 1000` is the map's
   promise of room, said where it is needed.
 - **A member** holds three addresses and no data. If one crashed, the room would lose nothing
   but that member.
@@ -1079,8 +1144,10 @@ including the one where it happens to pass.
   program ends with a failure that says so.
 - `supervise.keep(most, child)` begins a crashed child again, from nothing. Keep what must
   survive in a process that does little.
-- `time.after(ms, a, m)` sends for later, and to wait is to send oneself a message. A thing that may come too late is
-  raced against a message to oneself.
+- `time.after(ms, a, m)` sends for later, and to wait is to send oneself a message. A thing
+  that may come too late is raced against a message to oneself.
+- A function the host keeps is outside every process. It can `send`, and do nothing else of
+  this chapter.
 - A process's state is its own, so its loop's invariant is proven as any loop's, and a message
   is an input known by its set.
 - Order is kept between two processes and between no others. Ask of every program whether its
@@ -1099,7 +1166,8 @@ clause on the header
 `start` is given, and the supervisor as a definition
 ([0276](../decisions/0276-a-process-is-begun-with-a-computation-and-a-supervisor-is-a-definition.md));
 a message for later
-([0286](../decisions/0286-a-message-may-be-sent-for-later.md)); what may be
+([0286](../decisions/0286-a-message-may-be-sent-for-later.md)), and one from outside
+([0287](../decisions/0287-the-outside-is-a-sender.md)); what may be
 shared
 ([0267](../decisions/0267-a-function-whose-calls-may-overlap-holds-only-what-is-shared.md));
 `remove`

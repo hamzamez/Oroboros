@@ -996,6 +996,13 @@ func (e *ev) evalAt(t Exp, en *env) Val {
 		return e.eval(t.Body, &env{[]Val{e.adopt(e.eval(t.X, en))}, en})
 	case Assign:
 		p := e.lent(t.P, en)
+		if a, ok := t.X.(App); ok {
+			if g, ok := a.F.(Glob); ok && g.Name == core.RemovedName {
+				if _, ok := p.(place); !ok {
+					e.refuse("`remove` takes an entry out of a map a `var` holds, and what is given here, %s, is a value, which never changes: a name bound with `=`, or a parameter without `inout` (ADR 0047)", e.kindSaid(e.read(p)))
+				}
+			}
+		}
 		if _, ok := p.(place); !ok && t.Said != "" && !strings.Contains(t.Said, "#") && !PlantTableUnnamed {
 			e.refuse("`:=` writes a `var`, and the place written here, %s, is none: a name bound with `=` is a value, which never changes "+
 				"(ADR 0047). Declare it with `var x := …` where it is bound, or bind the new value to a new name", t.Said)

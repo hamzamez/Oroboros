@@ -213,7 +213,7 @@ func renamed(t Tail, m map[string]string) Tail {
 			}
 			places[i] = Place{Name: name, At: res(pl.At), Path: pl.Path}
 		}
-		return &Write{Places: places, Values: res(t.Values), Remove: t.Remove}
+		return &Write{Places: places, Values: res(t.Values)}
 	case *Let:
 		binds, inner := renameBinds(t.Binds, m)
 		return &Let{Binds: binds, Body: renameExpr(t.Body, inner)}

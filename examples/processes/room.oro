@@ -29,7 +29,7 @@ fn room() () receive ToRoom {
                 loop i = 0 { i >= next -> (); else -> { case members[i] { 'some(m) -> send(m, 'heard(text)); 'none -> () }; again(i + 1) } }
                 again(next)
             }
-            'left(k) -> { remove members[k]; again(next) } // what is sent to one that has gone is dropped anyway
+            'left(k) -> { remove(members, k); again(next) } // what is sent to one that has gone is dropped anyway
         }
     }
 }

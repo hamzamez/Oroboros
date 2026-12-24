@@ -1839,8 +1839,9 @@ var coreStructural = []Prim{
 	// hamza's B′): the prover's own rule for the IR's insert (ir/prove.go), stated
 	// there alone (readers-2026-12-10).
 	{Name: "insert", Kind: "map-insert", Names: []string{"m", "k", "v"}},
-	// m[k ↦ ⊥], `remove m[k]` (ADR 0279): len(m) - 1 <= len(m′) <= len(m)
-	{Name: core.RemoveName, Kind: "map-remove", Names: []string{"m", "k"}},
+	// m[k ↦ ⊥], `remove(m, k)` (ADR 0279, 0288): len(m) - 1 <= len(m′) <= len(m)
+	{Name: core.RemovedName, Kind: "map-remove", Names: []string{"m", "k"}},
+	{Name: core.RemoveName, Kind: "remove-call", Names: []string{"m", "k"}},
 	// `keys : Map K V → Array K`, IN ASCENDING KEY ORDER, and both halves are
 	// derived rather than chosen (maps.md §7).
 	//

@@ -1,0 +1,11 @@
+use go/time
+
+set Msg = 'rang ∪ 'closed
+
+fn rings(to ∈ Address(Msg)) () { send(to, 'rang) }
+
+export fn main() () receive Msg {
+    me = self
+    ignore(time.AfterFunc(20000000, fn() { ignore(start(rings(me))) }))
+    receive { 'rang -> () }
+}

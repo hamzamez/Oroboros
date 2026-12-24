@@ -1937,8 +1937,11 @@ func (p *parser) blockUnlined() (Tail, error) {
 	return p.foldStmts(stmts)
 }
 
-// RemoveName is m[k ↦ ⊥], what `remove m[k]` writes into m (maps.md §3.4, ADR 0279).
+// RemoveName is `remove(m, k)`: m, a map a `var` holds, is lent, and is m[k ↦ ⊥] after (maps.md §3.4, ADR 0288).
 const RemoveName = "#remove"
+
+// RemovedName is m[k ↦ ⊥] itself, the value RemoveName writes: the evaluator's, which no program says.
+const RemovedName = "#removed"
 
 // QedName is the end of a lemma's proof, or of one of its cases: what it concludes is owed there (eval/lemma.go).
 const QedName = "#qed"
@@ -2196,22 +2199,6 @@ func (p *parser) statementUnlined() (stmt, error) {
 			pat = &PWild{}
 		}
 		return stmt{kind: "bind", pat: pat, value: e}, err
-	case p.is("remove") && (p.peekN(1).kind == tIdent || p.peekN(1).kind == tQuoted):
-		// `remove m[k]`: two names side by side are no expression, so a program's own `remove` stays a name of its own
-		p.next()
-		pl, err := p.place()
-		if err != nil {
-			return stmt{}, err
-		}
-		if len(pl.At) == 0 || len(pl.Path) > 0 {
-			return stmt{}, p.errorf("`remove` takes one entry of a map, `remove m[k]` (docs/spec/maps.md §3.4)")
-		}
-		if len(pl.At) > 1 {
-			return stmt{}, p.errorf("`remove` takes an entry of a map the block holds, `remove m[k]`: a map inside a table is not written there")
-		}
-		w := &Write{Places: []Place{pl}, Remove: true}
-		markLine(w, t.line)
-		return stmt{kind: "expr", value: w}, nil
 	case (t.kind == tIdent || t.kind == tQuoted) && p.isWrite():
 		w, err := p.write()
 		if !PlantStoreLineLost {

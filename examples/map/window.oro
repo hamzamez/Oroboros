@@ -17,7 +17,7 @@ fn most_distinct(a ∈ Array(0..999), k ∈ 1..64) (Int) {
                 gone = a[i - k]
                 case m[gone] {
                     'some(n) if n > 1 -> { m[gone] := n - 1 }
-                    'some(_) -> { remove m[gone] }
+                    'some(_) -> remove(m, gone)
                     'none -> ()
                 }
             } else {

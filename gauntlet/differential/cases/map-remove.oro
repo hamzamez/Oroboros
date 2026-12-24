@@ -7,8 +7,8 @@ fn run(k ∈ 0..7) (Int) {
     m[16] := 2
     m[32] := 4
     m[1] := 8
-    remove m[k * 16]
-    remove m[k - 7]
+    remove(m, k * 16)
+    remove(m, k - 7)
     ks = keys(m)
     s = loop i = 0, s = 0 { i >= len(ks) -> s; else -> again(i + 1, (s + (case m[ks[i]] { 'some(v) -> v; 'none -> 1000 })) mod 5000) }
     s * 100 + len(m)

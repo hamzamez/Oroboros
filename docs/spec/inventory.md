@@ -121,7 +121,8 @@ text), D's output, and the module loader's dispatch.
 | `receive` | specified — in a header, the set of messages the function's process takes, J's `() receive M`; in a body, the next message one of its arms takes, `receive { p -> e }` | [processes.md](processes.md) §1 |
 | `spread` | specified — `(spread xs)`, J's `f(xs...)`, passes a table as a variadic call's list; the sole argument after the fixed ones; rewritten by the loader, so nothing below it sees one | [variadic.md](variadic.md) |
 | `ignore` | specified — !_A : A → 1, `ignore(e)`: runs e's effects and has the unit as its value, the one way to discard a value of a `(relevant)` type; erased by the reducer (the eliminator with a constant body, by the terminal object's universal property), so no target sees it | [errors.md](errors.md) §7.3 |
-| `#remove` | specified — J's `remove m[k]`, m := m[k ↦ ⊥], a statement, and a word only before a name; what it writes into m is `(#remove m k)` | [maps.md](maps.md) §3.4, [ADR 0279](../decisions/0279-a-key-is-removed-by-writing-that-it-is-absent.md) |
+| `#remove` | specified — J's `remove(m, k)`, a function of the language lent the map a `var` holds, m := m[k ↦ ⊥]; where nothing nearer has the name | [maps.md](maps.md) §3.4, [ADR 0288](../decisions/0288-a-key-is-removed-by-a-function-that-is-lent-the-map.md) |
+| `#removed` | specified — the value `#remove` writes, `(#removed m k)` = m[k ↦ ⊥], the evaluator's, which no program says | [maps.md](maps.md) §3.4 |
 | `loop`, `again` | specified — the same words in J | [ADR 0015](../decisions/0015-loop-and-again.md), [iteration.md](iteration.md) |
 | `true`, `false` | specified — the boolean literals | [choice.md](choice.md) §1 |
 

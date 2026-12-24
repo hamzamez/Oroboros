@@ -1229,6 +1229,11 @@ func (e *ev) prim(name string, as []Val) Val {
 		return e.storeInto(as[0], as[1], as[2])
 	case "map-insert":
 		return e.insert(as[0], as[1], as[2])
+	case "remove-call": // one written as its own is the write of a `var` (syn.go)
+		if len(as) != 2 {
+			e.refuse("`remove` is lent a map a `var` holds and is given a key, `remove(m, k)` (docs/spec/maps.md §3.4); it is given %d argument(s)", len(as))
+		}
+		e.refuse("`remove` is lent a map a `var` holds, by its name, and is given a key, `remove(m, k)` (docs/spec/maps.md §3.4); what is given here in the map's place is %s", e.kindSaid(e.read(as[0])))
 	case "map-remove":
 		return e.remove(as[0], as[1])
 	case "map-keys":

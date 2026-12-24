@@ -34,6 +34,7 @@ module lang {
     use llvm
     use llvm/os as os
     use llvm/str as str
+    use llvm/shares as shares
 
     // ¬ν (ADR 0091): no byte of the string is 0. Exact on UTF-8, where U+0000 is
     // the byte 0 and every byte of a longer sequence is at least 0x80, so
@@ -227,6 +228,10 @@ module lang {
     // release the OS refuses is a block that is not the heap's: the run stops there
     // (fail-stop), where a refused HeapFree had been a silent leak.
     pub fn release(t ∈ ptr, n ∈ 0..2^47-9, w ∈ 1..16) (Bool) { if os.release(t, bytes(n, w)) { true } else { llvm.trap() } }
+
+    // A TEXT THAT MAY HAVE SEVERAL OWNERS (llvm/shares): one owner more, the same text; and one less, its storage given back by the last. A literal's is nobody's.
+    pub fn text_share(s ∈ String) (String) { shares.add(llvm.pointer(str.address(s))); s }
+    pub fn text_drop(t ∈ ptr, n ∈ 0..2^47-9, w ∈ 1..16) (Bool) { if shares.last(t) { release(t, n, w) } else { true } }
 
     // REUSE (ADR 0096): release(p, b) followed by region(b) is the region p,
     // zeroed, up to its address, since nothing reaches p after its release
@@ -823,7 +828,7 @@ module lang {
             else -> {
                 p = llvm.pointer(map_at(t, s * i + 1))
                 b = str.utf8(str.at(p))
-                r = release(p, len(b), 1)
+                r = text_drop(p, len(b), 1)
                 again(i + 1)
             }
         }
@@ -837,7 +842,7 @@ module lang {
             i >= len(t) -> true
             else -> {
                 b = str.utf8(t[i])
-                r = if len(b) > 0 { release(llvm.pointer(str.address(t[i])), len(b), 1) } else { true }
+                r = if len(b) > 0 { text_drop(llvm.pointer(str.address(t[i])), len(b), 1) } else { true }
                 again(i + 1)
             }
         }

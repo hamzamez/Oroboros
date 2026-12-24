@@ -362,6 +362,7 @@ func afterRung(tg *emit.Target, f *Func, name string, sig *core.Sig, checked boo
 			if _, err := OwnNumerals(tg, f); err != nil {
 				return nil, named(name, err)
 			}
+			Share(tg, f) // each word a table does not have alone, before the copies are weighed (share.go)
 			// and the one rule of copying, so that each value has one owner (contract.go)
 			if _, err := Contract(tg, f); err != nil {
 				return nil, named(name, err)

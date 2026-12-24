@@ -1215,6 +1215,7 @@ func Release(tg *emit.Target, f *Func) int {
 	c := newRelCtx(tg, f)
 	owned := c.ownership()
 	c.dropOf = c.drops(func(v V) bool { return owned[v] })
+	shared := c.shared()
 
 	type ins = relIns
 	plan := map[*Region][]ins{}
@@ -1270,6 +1271,10 @@ func Release(tg *emit.Target, f *Func) int {
 						Stmt{Op: OConst, Lit: core.Int(int64(n)), Res: []V{sv}, FromTerm: true},
 						Stmt{Op: OCall, Name: "release-keys", Args: []V{v, sv}, Res: []V{ok}, FromTerm: true})
 				}
+				name := "release"
+				if shared(v) && termRealized(tg, releaseText) && !PlantSharedReleased {
+					name = releaseText
+				}
 				if isString(f.Types[v]) {
 					b := fresh("array int 0 255")
 					out = append(out, Stmt{Op: OCall, Name: "llvm/str.utf8", Args: []V{v}, Res: []V{b}, FromTerm: true})
@@ -1280,7 +1285,7 @@ func Release(tg *emit.Target, f *Func) int {
 					Stmt{Op: OStorage, Args: []V{v}, Res: []V{p}, FromTerm: true},
 					Stmt{Op: OLen, Args: []V{v}, Res: []V{ln}, FromTerm: true},
 					Stmt{Op: OConst, Lit: core.Int(int64(ElemBytes(tg, f.Types[v]))), Res: []V{w}, FromTerm: true},
-					Stmt{Op: OCall, Name: "release", Args: []V{p, ln, w}, Res: []V{ok}, FromTerm: true})
+					Stmt{Op: OCall, Name: name, Args: []V{p, ln, w}, Res: []V{ok}, FromTerm: true})
 				n++
 			}
 		}
@@ -1539,7 +1544,7 @@ func CheckReleases(tg *emit.Target, f *Func) error {
 			}
 			// release(storage(t), len t, w): the table released is the one
 			// whose storage the first argument is
-			if s.Op == OCall && s.Name == "release" && len(s.Args) == 3 && i >= 3 {
+			if s.Op == OCall && (s.Name == "release" || s.Name == releaseText) && len(s.Args) == 3 && i >= 3 {
 				if st := &r.Stmts[i-3]; st.Op == OStorage && len(st.Res) == 1 && st.Res[0] == s.Args[0] {
 					at := loc{r, i}
 					rels = append(rels, at)
@@ -1565,6 +1570,14 @@ func CheckReleases(tg *emit.Target, f *Func) error {
 	// Asked at 8 bytes an element and given back at 1, a text of 8,191 bytes was VirtualAlloc's and HeapFree's, and the process faulted after its last line (guards-2026-12-13).
 	if err := sameWidths(c, f, relOf); err != nil && !PlantReleaseWidthUnread {
 		return err
+	}
+	// A TEXT ANOTHER MAY HAVE IS GIVEN BACK BY ITS LAST OWNER: its end asks the count (share.go)
+	if shared := c.shared(); termRealized(tg, releaseText) {
+		for _, at := range rels {
+			if v := relOf[at]; at.r.Stmts[at.i].Name == "release" && shared(v) {
+				return fmt.Errorf("W11: %%%d is a text that another may have, and it is released without asking who has it", v)
+			}
+		}
 	}
 	// owned, re-derived: a birth, or an edge target every source of which is
 	// owned and moved in once, with nothing after the move and no loop between.
@@ -1642,7 +1655,7 @@ func CheckReleases(tg *emit.Target, f *Func) error {
 			}
 		}
 		if at.i+4 >= len(at.r.Stmts) || at.r.Stmts[at.i+1].Op != OStorage || c.rootOf(at.r.Stmts[at.i+1].Args[0]) != t ||
-			at.r.Stmts[at.i+4].Name != "release" {
+			at.r.Stmts[at.i+4].Name != "release" { // a table of texts is no text, so its own end asks no count
 			return fmt.Errorf("W11: %%%d's keys are released apart from its own release", t)
 		}
 		if ds[t] == 0 || ds[t] != n {

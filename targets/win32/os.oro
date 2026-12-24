@@ -68,6 +68,13 @@ module llvm/os {
         r != 0
     }
 
+    // THE PROGRAM'S OWN IMAGE: from the address the linker names __ImageBase, SizeOfImage bytes, which its header says (PE Format, optional header, offset 56 in both forms, 80 from the signature, whose
+    // place is at 60). One comparison, unsigned: an address below the base is far above the size.
+    fn image() (ptr) pure { host expr "getelementptr i8, ptr @__ImageBase, i64 0" import "@__ImageBase = external global i8" }
+    fn image_size() (r ∈ 0..2^32-1) { host expr "%h${#} = getelementptr i8, ptr @__ImageBase, i64 60\n%o${#} = load i32, ptr %h${#}\n%i${#} = zext i32 %o${#} to i64\n%q${#} = getelementptr i8, ptr @__ImageBase, i64 %i${#}\n%z${#} = getelementptr i8, ptr %q${#}, i64 80\n%s${#} = load i32, ptr %z${#}\n${r} = zext i32 %s${#} to i64" import "@__ImageBase = external global i8" }
+    fn within(p ∈ ptr, base ∈ ptr, n ∈ 0..2^32-1) (r ∈ Bool) pure { host expr "%a${#} = ptrtoint ${p} to i64\n%b${#} = ptrtoint ${base} to i64\n%d${#} = sub i64 %a${#}, %b${#}\n${r} = icmp ult i64 %d${#}, ${n:v}" }
+    pub fn in_image(p ∈ ptr) (Bool) { within(p, image(), image_size()) }
+
     // A REGION OF ANY CONTENTS, by `region`'s rule without HEAP_ZERO_MEMORY, so
     // release ∘ region_raw is the identity on the heap too.
     pub fn region_raw(b ∈ 0..2^63-1) (ptr) where b <= max_bytes() {

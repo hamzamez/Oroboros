@@ -60,6 +60,15 @@ func (h *heap) empty(x cval, by string) {
 	}
 }
 
+// end is one owner less of a text's storage, emptied by the last.
+func (h *heap) end(x cval, by string) {
+	if x.at != nil && x.at.freed == "" && x.at.more > 0 {
+		x.at.more--
+		return
+	}
+	h.empty(x, by)
+}
+
 // digits are a numeral's table, and number what one says.
 func (h *heap) digits(x *big.Int, what string) cval {
 	out := cval{tab: true, at: h.make(what)}
@@ -234,6 +243,16 @@ func (h *heap) call(in *interp, s *Stmt, a func(int) cval, one func(cval) bool) 
 	case "release":
 		h.empty(a(0), "a release")
 		return one(cval{b: true})
+	case "release-text":
+		h.end(a(0), "a text's release")
+		return one(cval{b: true})
+	case "share":
+		x := a(0)
+		h.read(x, "its being shared")
+		if x.at != nil {
+			x.at.more++
+		}
+		return one(x)
 	case "release-numeral":
 		if a(1).i.Cmp(big.NewInt(1)) != 0 { // the zero is data
 			h.empty(a(0), "a numeral's release")
@@ -244,7 +263,7 @@ func (h *heap) call(in *interp, s *Stmt, a func(int) cval, one func(cval) bool) 
 		h.read(t, "the release of its words")
 		for _, e := range t.els {
 			if len(e.arr) > 0 {
-				h.empty(e, "its table's release")
+				h.end(e, "its table's release")
 			}
 		}
 		return one(cval{b: true})
@@ -269,7 +288,7 @@ func (h *heap) call(in *interp, s *Stmt, a func(int) cval, one func(cval) bool) 
 		for i := int64(0); i+s < int64(len(t.arr)); i += s {
 			if t.arr[i].Sign() != 0 {
 				if e := h.addrs[t.arr[i+1].Int64()-1]; len(e.arr) > 0 {
-					h.empty(e, "its map's release")
+					h.end(e, "its map's release")
 				}
 			}
 		}

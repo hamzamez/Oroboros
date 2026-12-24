@@ -375,21 +375,10 @@ func insertCopiesNamed(tg *emit.Target, f *Func, c *relCtx, cs []owed, name stri
 		}
 	}
 	total := 0
-	rs := map[*Region]bool{}
-	for at, ss := range before {
+	for _, ss := range before {
 		total += len(ss)
-		rs[at.r] = true
 	}
-	for r := range rs {
-		var out []Stmt
-		for i := 0; i <= len(r.Stmts); i++ {
-			out = append(out, before[loc{r, i}]...)
-			if i < len(r.Stmts) {
-				out = append(out, r.Stmts[i])
-			}
-		}
-		r.Stmts = out
-	}
+	insertAt(before)
 	return total, nil
 }
 

@@ -116,7 +116,7 @@ func (c *relCtx) callModes(s *Stmt, m *modes, all func(mode), first func(mode, V
 		return
 	}
 	switch {
-	case (s.Name == natPrefix+"copy" || s.Name == textCopyName) && len(s.Res) == 1:
+	case (s.Name == natPrefix+"copy" || s.Name == textCopyName || s.Name == shareName) && len(s.Res) == 1:
 		// A NUMERAL'S COPY reads its operand and makes its result, whether or not its instance is built yet: the one rule's fixed point asks it of a function whose copies are not made (contract.go)
 		all(borrows)
 		m.made = append(m.made, s.Res[0])

@@ -83,6 +83,7 @@ type heapRun interface {
 
 // hcell is a value's storage in a run with storage: what it is, and what gave it back.
 type hcell struct {
+	more   int // how many more than one have it (share.go)
 	id     int
 	what   string
 	freed  string // what emptied it, "" while it is full

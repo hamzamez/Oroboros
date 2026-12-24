@@ -1,0 +1,125 @@
+// HOW MANY HAVE A TEXT (docs/ownership-research.md §6, step 4): its storage is given back by the last of those that have it.
+//
+// The count is a function c from addresses to 1.., and is 1 almost everywhere, so what is kept is c - 1 where it is not 0, a table of the exceptions: slots of two words, an address and how many more
+// than one have it, linear probing by the address, at most half full. An address in the program's own image, a literal's, is nobody's: it has no count and is never given back.
+//
+// `any` is set by the first text that gets a second owner, and never taken back. In a program where none does, nothing writes it, so LLVM reads it as 0 and `last` is `true`: such a program pays nothing.
+// One thread touches these three, the program's.
+module `llvm/shares` {
+    use llvm
+    use llvm/os as os
+    fn any() (Bool) { host expr "load i1, ptr @oro.shares.any" import "@oro.shares.any = internal global i1 false" }
+    fn set_any() () { host stmt "store i1 true, ptr @oro.shares.any" import "@oro.shares.any = internal global i1 false" }
+    // the slots, how many there are, a power of two or 0, and how many are used
+    fn slots() (ptr) { host expr "load ptr, ptr @oro.shares" import "@oro.shares = internal global ptr null" }
+    fn set_slots(p ∈ ptr) () { host stmt "store ${p}, ptr @oro.shares" import "@oro.shares = internal global ptr null" }
+    fn room() (0..2^40) { host expr "load i64, ptr @oro.shares.room" import "@oro.shares.room = internal global i64 0" }
+    fn set_room(n ∈ 0..2^40) () { host stmt "store ${n}, ptr @oro.shares.room" import "@oro.shares.room = internal global i64 0" }
+    fn used() (0..2^40) { host expr "load i64, ptr @oro.shares.used" import "@oro.shares.used = internal global i64 0" }
+    fn set_used(n ∈ 0..2^40) () { host stmt "store ${n}, ptr @oro.shares.used" import "@oro.shares.used = internal global i64 0" }
+
+    // slot i of p: whose it is, 0 for nobody's, and how many more than one have it
+    fn whose(p ∈ ptr, i ∈ 0..2^40) (r ∈ -2^63..2^63-1) { host expr "%a${#} = getelementptr inbounds { i64, i64 }, ${p}, ${i}\n${r} = load i64, ptr %a${#}" }
+    fn more(p ∈ ptr, i ∈ 0..2^40) (r ∈ 0..2^62) { host expr "%a${#} = getelementptr inbounds { i64, i64 }, ${p}, ${i}, i32 1\n${r} = load i64, ptr %a${#}" }
+    fn set_whose(p ∈ ptr, i ∈ 0..2^40, x ∈ -2^63..2^63-1) () { host stmt "%a${#} = getelementptr inbounds { i64, i64 }, ${p}, ${i}\nstore ${x}, ptr %a${#}" }
+    fn set_more(p ∈ ptr, i ∈ 0..2^40, x ∈ 0..2^62) () { host stmt "%a${#} = getelementptr inbounds { i64, i64 }, ${p}, ${i}, i32 1\nstore ${x}, ptr %a${#}" }
+
+    // the place an address begins at, of n: the heap's blocks lie 16 apart
+    fn home(a ∈ -2^63..2^63-1, n ∈ 1..2^40) (0..2^40) { llvm.and(llvm.ashr(a, 4), n - 1) }
+
+    // the slot of a, or the free one it would have; n is never reached, a slot in two being free
+    fn find(p ∈ ptr, n ∈ 1..2^40, a ∈ -2^63..2^63-1) (0..2^40) {
+        loop i = home(a, n), k = 0 {
+            k >= n -> i
+            whose(p, i) == a -> i
+            whose(p, i) == 0 -> i
+            else -> again(llvm.and(i + 1, n - 1), k + 1)
+        }
+    }
+
+    // twice the room, each address put again
+    fn grow() () {
+        p = slots()
+        n = room()
+        m = if n < 16 { 16 } else { if n > 2^38 { llvm.trap() } else { 2 * n } }
+        q = if 16 * m <= os.max_bytes() { os.region(16 * m) } else { llvm.trap() }
+        loop i = 0 {
+            i >= n -> ()
+            whose(p, i) == 0 -> again(i + 1)
+            else -> {
+                j = find(q, m, whose(p, i))
+                set_whose(q, j, whose(p, i))
+                set_more(q, j, more(p, i))
+                again(i + 1)
+            }
+        }
+        done = if llvm.is_null(p) { true } else { os.release(p, 16 * n) }
+        set_slots(q)
+        set_room(m)
+    }
+
+    // one more has the text at p
+    pub fn add(p ∈ ptr) () {
+        set_any()
+        if os.in_image(p) { () } else {
+            ready = if 2 * (used() + 1) > room() { grow() } else { () }
+            n = room()
+            if n < 1 { () } else {
+                a = llvm.address(p)
+                s = slots()
+                i = find(s, n, a)
+                x = more(s, i)
+                case {
+                    whose(s, i) == a -> if x < 2^62 { set_more(s, i, x + 1) } else { () }
+                    else -> {
+                        u = used()
+                        set_whose(s, i, a)
+                        set_more(s, i, 1)
+                        if u < 2^40 { set_used(u + 1) } else { () }
+                    }
+                }
+            }
+        }
+    }
+
+    // slot i emptied, and each after it that began at or before it moved back, so that no search stops short (Knuth 1973, 6.4, algorithm R)
+    fn empty(p ∈ ptr, n ∈ 1..2^40, i ∈ 0..2^40) () {
+        loop hole = i, j = llvm.and(i + 1, n - 1), k = 0 {
+            k >= n -> set_whose(p, hole, 0)
+            whose(p, j) == 0 -> set_whose(p, hole, 0)
+            llvm.and(j - home(whose(p, j), n), n - 1) < llvm.and(j - hole, n - 1) -> again(hole, llvm.and(j + 1, n - 1), k + 1)
+            else -> {
+                set_whose(p, hole, whose(p, j))
+                set_more(p, hole, more(p, j))
+                again(j, llvm.and(j + 1, n - 1), k + 1)
+            }
+        }
+    }
+
+    // One of those that have the text at p has it no more: whether it was the last, who is to give the storage back.
+    pub fn last(p ∈ ptr) (Bool) {
+        case {
+            !any() -> true
+            os.in_image(p) -> false
+            used() == 0 -> true
+            else -> {
+                n = room()
+                a = llvm.address(p)
+                s = slots()
+                i = if n < 1 { 0 } else { find(s, n, a) }
+                x = if n < 1 { 0 } else { more(s, i) }
+                case {
+                    n < 1 -> true
+                    whose(s, i) != a -> true
+                    x > 1 -> { set_more(s, i, x - 1); false }
+                    else -> {
+                        u = used()
+                        empty(s, n, i)
+                        if u > 0 { set_used(u - 1) } else { () }
+                        false
+                    }
+                }
+            }
+        }
+    }
+}

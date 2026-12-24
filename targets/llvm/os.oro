@@ -26,6 +26,8 @@
 //   unix       the wall's clock, in thousandths of a second since 1970 began,
 //              UTC, which a person may set forward or back
 //   pause      the program waits so many microseconds, at least
+//   in_image   whether the address lies in the program's own image, where its
+//              constants are, which no release may be given
 //   max_bytes  the address space in bytes, A_t (ADR 0122 item 3): every region
 //              a table takes, n·w + 9 bytes, is at most A_t, so `region`,
 //              `region_raw` and `zero` require it of their request, and a host
@@ -41,6 +43,7 @@ module llvm/os {
     pub fn zero(p ∈ ptr, b ∈ 0..2^63-1) (Bool) where b <= max_bytes()
     pub fn region_raw(b ∈ 0..2^63-1) (ptr) where b <= max_bytes()
     pub fn class(b ∈ 0..2^63-1) (0..2^63-1)
+    pub fn in_image(p ∈ ptr) (Bool)
     pub fn write_err(b ∈ Array(0..255)) (Bool)
     pub fn exit(code ∈ 0..255) (∅)
     pub fn micros() (0..2^52-1)

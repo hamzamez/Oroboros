@@ -77,5 +77,5 @@ module windows/winsafer {
     pub SaferIdentityTypeUrlZone = 3
     pub SaferIdentityTypeCertificate = 4
 }
+// left out, SAFER_CODE_PROPERTIES_V2: it holds an address, and a program has none to give: SaferIdentifyLevel
 // left out, UTF-16 text: SaferRecordEventLogEntry, SaferiIsExecutableFileType
-// left out, a table of SAFER_CODE_PROPERTIES_V2, and a C table here is of bytes: SaferIdentifyLevel

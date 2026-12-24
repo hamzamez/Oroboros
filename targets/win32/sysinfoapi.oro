@@ -39,7 +39,6 @@ module windows/sysinfoapi {
     pub fn GetSystemTime() (lpSystemTime ∈ minwinbase.SYSTEMTIME) { host stmt call GetSystemTime(&lpSystemTime) stdcall lib "kernel32" }
     pub fn GetSystemTimeAsFileTime() (lpSystemTimeAsFileTime ∈ minwindef.FILETIME) { host stmt call GetSystemTimeAsFileTime(&lpSystemTimeAsFileTime) stdcall lib "kernel32" }
     pub fn IsUserCetAvailableInEnvironment(UserCetEnvironment ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call IsUserCetAvailableInEnvironment stdcall lib "kernel32" }
-    pub fn GetSystemLeapSecondInformation() (Enabled ∈ minwindef.BOOL, Flags ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call GetSystemLeapSecondInformation(&Enabled, &Flags) stdcall lib "kernel32" }
     pub fn GetVersion() (r ∈ minwindef.DWORD) { host expr call GetVersion stdcall lib "kernel32" }
     pub fn SetLocalTime(lpSystemTime ∈ minwinbase.SYSTEMTIME) (r ∈ minwindef.BOOL) { host expr call SetLocalTime(&lpSystemTime) stdcall lib "kernel32" }
     pub fn GetTickCount() (r ∈ minwindef.DWORD) { host expr call GetTickCount stdcall lib "kernel32" }
@@ -103,4 +102,5 @@ module windows/sysinfoapi {
 }
 // left out, UTF-16 text: DnsHostnameToComputerNameExW, SetComputerNameEx2W
 // left out, a floating-point number, which no C call takes here: GetIntegratedDisplaySize
+// left out, no DLL of this Windows exports it where the SDK says: GetSystemLeapSecondInformation
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): GetComputerNameExW, GetSystemDirectoryW, GetSystemWindowsDirectoryW, GetVersionExW, GetWindowsDirectoryW, SetComputerNameExW, SetComputerNameW

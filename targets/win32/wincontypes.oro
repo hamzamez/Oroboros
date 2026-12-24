@@ -10,6 +10,8 @@ module windows/wincontypes {
     pub set COORD = record { X ∈ winnt.SHORT, Y ∈ winnt.SHORT }
     repr COORD c(X, Y)
     pub set HPCON = host "HPCON__*"
+    pub set INPUT_RECORD = record { EventType ∈ minwindef.WORD, bKeyDown ∈ minwindef.BOOL, wRepeatCount ∈ minwindef.WORD, wVirtualKeyCode ∈ minwindef.WORD, wVirtualScanCode ∈ minwindef.WORD, uChar ∈ winnt.WCHAR, dwControlKeyState ∈ minwindef.DWORD }
+    repr INPUT_RECORD c(EventType, bKeyDown, wRepeatCount, wVirtualKeyCode, wVirtualScanCode, uChar, dwControlKeyState)
     pub set SMALL_RECT = record { Left ∈ winnt.SHORT, Top ∈ winnt.SHORT, Right ∈ winnt.SHORT, Bottom ∈ winnt.SHORT }
     repr SMALL_RECT c(Left, Top, Right, Bottom)
 }

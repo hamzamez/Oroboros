@@ -144,6 +144,7 @@ module windows/winnt {
     pub fn _rotl64(Value ∈ ULONGLONG, Shift ∈ minwindef.INT) (r ∈ ULONGLONG) { host expr call _rotl64 lib "ucrtbased" }
     pub fn _rotr(Value ∈ minwindef.UINT, Shift ∈ minwindef.INT) (r ∈ minwindef.UINT) { host expr call _rotr lib "ucrtbased" }
     pub fn _rotr64(Value ∈ ULONGLONG, Shift ∈ minwindef.INT) (r ∈ ULONGLONG) { host expr call _rotr64 lib "ucrtbased" }
+    pub fn RtlCompareMemory(Source1 ∈ Array(0..255), Source2 ∈ Array(0..255), Length ∈ basetsd.SIZE_T) (r ∈ basetsd.SIZE_T) where Length <= len(Source1) && Length <= len(Source2) ensure Source1' == Source1 && Source2' == Source2 { host expr call RtlCompareMemory stdcall lib "ntdll" }
     pub fn RtlGetReturnAddressHijackTarget() (r ∈ basetsd.ULONG_PTR) { host expr call RtlGetReturnAddressHijackTarget stdcall lib "ntdll" }
     pub fn VerSetConditionMask(ConditionMask ∈ ULONGLONG, TypeMask ∈ minwindef.DWORD, Condition ∈ minwindef.BYTE) (r ∈ ULONGLONG) { host expr call VerSetConditionMask stdcall lib "kernel32" }
     pub fn RtlGetProductInfo(OSMajorVersion ∈ minwindef.DWORD, OSMinorVersion ∈ minwindef.DWORD, SpMajorVersion ∈ minwindef.DWORD, SpMinorVersion ∈ minwindef.DWORD) (ReturnedProductType ∈ minwindef.DWORD, r ∈ BOOLEAN) { host expr call RtlGetProductInfo(OSMajorVersion, OSMinorVersion, SpMajorVersion, SpMinorVersion, &ReturnedProductType) stdcall lib "ntdll" }
@@ -155,6 +156,7 @@ module windows/winnt {
     pub fn RtlIncrementCorrelationVector(CorrelationVector ∈ CORRELATION_VECTOR inout) (r ∈ minwindef.DWORD) { host expr call RtlIncrementCorrelationVector(&CorrelationVector) stdcall lib "ntdll" }
     pub fn RtlExtendCorrelationVector(CorrelationVector ∈ CORRELATION_VECTOR inout) (r ∈ minwindef.DWORD) { host expr call RtlExtendCorrelationVector(&CorrelationVector) stdcall lib "ntdll" }
     pub fn RtlValidateCorrelationVector(Vector ∈ CORRELATION_VECTOR) (r ∈ minwindef.DWORD) { host expr call RtlValidateCorrelationVector(&Vector) stdcall lib "ntdll" }
+    pub fn RtlIsZeroMemory(Buffer ∈ Array(0..255), Length ∈ basetsd.SIZE_T) (r ∈ BOOLEAN) where Length <= len(Buffer) ensure Buffer' == Buffer { host expr call RtlIsZeroMemory stdcall lib "ntdll" }
     pub fn RtlGetDeviceFamilyInfoEnum() (pullUAPInfo ∈ ULONGLONG, pulDeviceFamily ∈ minwindef.DWORD, pulDeviceForm ∈ minwindef.DWORD) { host stmt call RtlGetDeviceFamilyInfoEnum(&pullUAPInfo, &pulDeviceFamily, &pulDeviceForm) stdcall lib "ntdll" }
     pub fn RtlConvertDeviceFamilyInfoToString(pulDeviceFamilyBufferSize ∈ minwindef.DWORD inout, pulDeviceFormBufferSize ∈ minwindef.DWORD inout, DeviceFamily ∈ Array(0..255) inout, DeviceForm ∈ Array(0..255) inout) (r ∈ minwindef.DWORD) where pulDeviceFamilyBufferSize <= len(DeviceFamily) && pulDeviceFormBufferSize <= len(DeviceForm) { host expr call RtlConvertDeviceFamilyInfoToString(&pulDeviceFamilyBufferSize, &pulDeviceFormBufferSize, DeviceFamily, DeviceForm) stdcall lib "ntdll" }
     pub ANYSIZE_ARRAY = 1
@@ -4171,7 +4173,7 @@ module windows/winnt {
 // left out, OSVERSIONINFOEXW: its field szCSDVersion is an array of UTF-16, and only bytes are held inside a record: RtlSwitchedVVI
 // left out, SLIST_HEADER: it differs between x86_64 and i686: RtlFirstEntrySList, RtlInitializeSListHead, RtlInterlockedFlushSList, RtlInterlockedPopEntrySList, RtlInterlockedPushEntrySList, RtlInterlockedPushListSListEx, RtlQueryDepthSList
 // left out, a handle of the program's written again through a pointer: RtlNormalizeSecurityDescriptor
-// left out, a pointer to what the header does not say: RtlCompareMemory, RtlIsZeroMemory, RtlPcToFileHeader, RtlUnwind
+// left out, a pointer to what the header does not say: RtlPcToFileHeader, RtlUnwind
 // left out, a table of addresses: RtlCaptureStackBackTrace
 // left out, it is in several DLLs, ntdll.dll and vertdll.dll: RtlGetSystemGlobalData
 // left out, only x86_64 has it, and a module here is of both: RtlAddFunctionTable, RtlAddGrowableFunctionTable, RtlCaptureContext2, RtlDeleteFunctionTable, RtlDeleteGrowableFunctionTable, RtlDrainNonVolatileFlush, RtlFillNonVolatileMemory, RtlFlushNonVolatileMemory, RtlFlushNonVolatileMemoryRanges, RtlFreeNonVolatileToken, RtlGetNonVolatileToken, RtlGrowFunctionTable, RtlInstallFunctionTableCallback, RtlLookupFunctionEntry, RtlUnwindEx, RtlVirtualUnwind, RtlWriteNonVolatileMemory

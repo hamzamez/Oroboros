@@ -27,6 +27,7 @@ module windows/oleauto {
     pub fn VarI2FromUI1(bIn ∈ minwindef.BYTE) (psOut ∈ winnt.SHORT, r ∈ winnt.HRESULT) { host expr call VarI2FromUI1(bIn, &psOut) stdcall lib "oleaut32" }
     pub fn VarI2FromI4(lIn ∈ winnt.LONG) (psOut ∈ winnt.SHORT, r ∈ winnt.HRESULT) { host expr call VarI2FromI4(lIn, &psOut) stdcall lib "oleaut32" }
     pub fn VarI2FromI8(i64In ∈ basetsd.LONG64) (psOut ∈ winnt.SHORT, r ∈ winnt.HRESULT) { host expr call VarI2FromI8(i64In, &psOut) stdcall lib "oleaut32" }
+    pub fn VarI2FromCy(cyIn ∈ wtypes.CY) (psOut ∈ winnt.SHORT, r ∈ winnt.HRESULT) { host expr call VarI2FromCy(cyIn, &psOut) stdcall lib "oleaut32" }
     pub fn VarI2FromBool(boolIn ∈ wtypes.VARIANT_BOOL) (psOut ∈ winnt.SHORT, r ∈ winnt.HRESULT) { host expr call VarI2FromBool(boolIn, &psOut) stdcall lib "oleaut32" }
     pub fn VarI2FromI1(cIn ∈ winnt.CHAR) (psOut ∈ winnt.SHORT, r ∈ winnt.HRESULT) { host expr call VarI2FromI1(cIn, &psOut) stdcall lib "oleaut32" }
     pub fn VarI2FromUI2(uiIn ∈ minwindef.USHORT) (psOut ∈ winnt.SHORT, r ∈ winnt.HRESULT) { host expr call VarI2FromUI2(uiIn, &psOut) stdcall lib "oleaut32" }
@@ -147,6 +148,7 @@ module windows/oleauto {
     pub fn LHashValOfNameSysA(syskind ∈ oaidl.SYSKIND, lcid ∈ winnt.LCID, szName ∈ String) (r ∈ minwindef.ULONG) where nulfree(szName) { host expr call LHashValOfNameSysA stdcall lib "oleaut32" }
     pub fn UnRegisterTypeLib(libID ∈ guiddef.GUID, wVerMajor ∈ minwindef.WORD, wVerMinor ∈ minwindef.WORD, lcid ∈ winnt.LCID, syskind ∈ oaidl.SYSKIND) (r ∈ winnt.HRESULT) { host expr call UnRegisterTypeLib(&libID, wVerMajor, wVerMinor, lcid, syskind) stdcall lib "oleaut32" }
     pub fn UnRegisterTypeLibForUser(libID ∈ guiddef.GUID, wMajorVerNum ∈ minwindef.WORD, wMinorVerNum ∈ minwindef.WORD, lcid ∈ winnt.LCID, syskind ∈ oaidl.SYSKIND) (r ∈ winnt.HRESULT) { host expr call UnRegisterTypeLibForUser(&libID, wMajorVerNum, wMinorVerNum, lcid, syskind) stdcall lib "oleaut32" }
+    pub fn RevokeActiveObject(dwRegister ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) { host expr call RevokeActiveObject(dwRegister, NULL) stdcall lib "oleaut32" }
     pub fn SetErrorInfo(dwReserved ∈ minwindef.ULONG, perrinfo ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call SetErrorInfo stdcall lib "oleaut32" }
     pub fn OaBuildVersion() (r ∈ minwindef.ULONG) { host expr call OaBuildVersion stdcall lib "oleaut32" }
     pub fn OaEnablePerUserTLibRegistration() () { host stmt call OaEnablePerUserTLibRegistration stdcall lib "oleaut32" }
@@ -233,7 +235,7 @@ module windows/oleauto {
 // left out, a count written pnumprs->cDig: VarNumFromParseNum
 // left out, a floating-point number, which no C call takes here: DosDateTimeToVariantTime, SystemTimeToVariantTime, VarBoolFromDate, VarBoolFromR4, VarBoolFromR8, VarBstrFromDate, VarBstrFromR4, VarBstrFromR8, VarCyCmpR8, VarCyFromDate, VarCyFromR4, VarCyFromR8, VarDateFromBool, VarDateFromCy, VarDateFromDec, VarDateFromI1, VarDateFromI2, VarDateFromI4, VarDateFromI8, VarDateFromR4, VarDateFromR8, VarDateFromUI1, VarDateFromUI2, VarDateFromUI4, VarDateFromUI8, VarDateFromUdate, VarDateFromUdateEx, VarDecCmpR8, VarDecFromDate, VarDecFromR4, VarDecFromR8, VarI1FromDate, VarI1FromR4, VarI1FromR8, VarI2FromDate, VarI2FromR4, VarI2FromR8, VarI4FromDate, VarI4FromR4, VarI4FromR8, VarI8FromDate, VarI8FromR4, VarI8FromR8, VarR4CmpR8, VarR4FromBool, VarR4FromDate, VarR4FromDec, VarR4FromI1, VarR4FromI2, VarR4FromI4, VarR4FromI8, VarR4FromR8, VarR4FromUI1, VarR4FromUI2, VarR4FromUI4, VarR4FromUI8, VarR8FromBool, VarR8FromDate, VarR8FromDec, VarR8FromI2, VarR8FromI4, VarR8FromI8, VarR8FromR4, VarR8FromUI1, VarR8FromUI2, VarR8FromUI4, VarR8FromUI8, VarR8Pow, VarR8Round, VarUI1FromDate, VarUI1FromR4, VarUI1FromR8, VarUI2FromDate, VarUI2FromR4, VarUI2FromR8, VarUI4FromDate, VarUI4FromR4, VarUI4FromR8, VarUI8FromDate, VarUI8FromR4, VarUI8FromR8, VarUdateFromDate, VariantTimeToDosDateTime, VariantTimeToSystemTime
 // left out, a pointer to what the header does not say: SafeArrayCreateEx, SafeArrayCreateVectorEx, SafeArrayReleaseData
-// left out, a pointer whose direction the header does not say: ClearCustData, CreateDispTypeInfo, DispInvoke, GetActiveObject, GetRecordInfoFromGuids, LoadRegTypeLib, RevokeActiveObject, VarI2FromCy, VarR4FromCy, VarR8FromCy, VarR8FromI1
-// left out, a table of VARTYPE, and a C table here is of bytes: DispCallFunc
+// left out, a pointer whose direction the header does not say: ClearCustData, CreateDispTypeInfo, DispInvoke, GetActiveObject, GetRecordInfoFromGuids, LoadRegTypeLib, VarR4FromCy, VarR8FromCy, VarR8FromI1
+// left out, a table of addresses: DispCallFunc
 // left out, an address answered through a pointer: GetAltMonthNames, QueryPathOfRegTypeLib, SafeArrayAllocDescriptor, SafeArrayAllocDescriptorEx, SysReAllocString, SysReAllocStringLen, VarBstrFromBool, VarBstrFromCy, VarBstrFromDec, VarBstrFromI1, VarBstrFromI2, VarBstrFromI4, VarBstrFromI8, VarBstrFromUI1, VarBstrFromUI2, VarBstrFromUI4, VarBstrFromUI8, VarMonthName, VarWeekdayName
 // left out, it answers an address: SafeArrayCreate, SafeArrayCreateVector, SysAllocString, SysAllocStringByteLen

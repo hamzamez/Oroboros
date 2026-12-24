@@ -12,11 +12,9 @@ module windows/mmiscapi {
     pub set MMCKINFO = record { ckid ∈ FOURCC, cksize ∈ minwindef.DWORD, fccType ∈ FOURCC, dwDataOffset ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD }
     repr MMCKINFO c(ckid, cksize, fccType, dwDataOffset, dwFlags) pack(1)
     pub fn CloseDriver(hDriver ∈ mmsyscom.HDRVR, lParam1 ∈ minwindef.LPARAM, lParam2 ∈ minwindef.LPARAM) (r ∈ minwindef.LRESULT) { host expr call CloseDriver stdcall lib "winmm" }
-    pub fn SendDriverMessage(hDriver ∈ mmsyscom.HDRVR, message ∈ minwindef.UINT, lParam1 ∈ minwindef.LPARAM, lParam2 ∈ minwindef.LPARAM) (r ∈ minwindef.LRESULT) { host expr call SendDriverMessage stdcall lib "winmm" }
     pub fn DrvGetModuleHandle(hDriver ∈ mmsyscom.HDRVR) (r ∈ Option(minwindef.HMODULE)) { host expr call DrvGetModuleHandle stdcall lib "winmm" niche NULL }
     pub fn GetDriverModuleHandle(hDriver ∈ mmsyscom.HDRVR) (r ∈ Option(minwindef.HMODULE)) { host expr call GetDriverModuleHandle stdcall lib "winmm" niche NULL }
-    pub fn DefDriverProc(dwDriverIdentifier ∈ basetsd.DWORD_PTR, hdrvr ∈ mmsyscom.HDRVR, uMsg ∈ minwindef.UINT, lParam1 ∈ minwindef.LPARAM, lParam2 ∈ minwindef.LPARAM) (r ∈ minwindef.LRESULT) { host expr call DefDriverProc stdcall lib "winmm" }
-    pub fn DriverCallback(dwCallback ∈ basetsd.DWORD_PTR, dwFlags ∈ minwindef.DWORD, hDevice ∈ mmsyscom.HDRVR, dwMsg ∈ minwindef.DWORD, dwUser ∈ basetsd.DWORD_PTR, dwParam1 ∈ basetsd.DWORD_PTR, dwParam2 ∈ basetsd.DWORD_PTR) (r ∈ minwindef.BOOL) { host expr call DriverCallback stdcall lib "winmm" }
+    pub fn DriverCallback(dwCallback ∈ basetsd.DWORD_PTR, dwFlags ∈ minwindef.DWORD, hDevice ∈ mmsyscom.HDRVR, dwMsg ∈ minwindef.DWORD, dwUser ∈ basetsd.DWORD_PTR, dwParam1 ∈ basetsd.DWORD_PTR, dwParam2 ∈ basetsd.DWORD_PTR) (r ∈ minwindef.BOOL) where dwFlags % 8 != 3 { host expr call DriverCallback stdcall lib "winmm" }
     pub fn mmioStringToFOURCCA(sz ∈ String, uFlags ∈ minwindef.UINT) (r ∈ FOURCC) where nulfree(sz) { host expr call mmioStringToFOURCCA stdcall lib "winmm" }
     pub fn mmioOpenA(pszFileName ∈ Array(0..255) inout, pmmioinfo ∈ Option(ptr), fdwOpen ∈ minwindef.DWORD) (r ∈ Option(HMMIO)) where len(pszFileName) >= 128 && len(pszFileName) >= 1 && pszFileName[len(pszFileName)-1] == 0 { host expr call mmioOpenA stdcall lib "winmm" niche NULL }
     pub fn mmioOpenA_null(pmmioinfo ∈ Option(ptr), fdwOpen ∈ minwindef.DWORD) (r ∈ Option(HMMIO)) { host expr call mmioOpenA(NULL, pmmioinfo, fdwOpen) stdcall lib "winmm" niche NULL }
@@ -123,5 +121,6 @@ module windows/mmiscapi {
 }
 // left out, MMIOINFO: its field adwInfo is an array of DWORD, and only bytes are held inside a record: mmioGetInfo, mmioSetInfo
 // left out, UTF-16 text: OpenDriver, mmDrvInstall, sndOpenSound
+// left out, a driver's message, whose words are addresses for the messages that say so: DefDriverProc, SendDriverMessage
 // left out, it answers an address: mmioInstallIOProcA
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): mmioInstallIOProcW, mmioOpenW, mmioRenameW, mmioStringToFOURCCW

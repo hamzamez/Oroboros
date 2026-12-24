@@ -2,13 +2,34 @@
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/winfax {
     use windows/basetsd
+    use windows/minwinbase
     use windows/minwindef
     use windows/windef
     use windows/winnt
+    pub set FAX_CONFIGURATIONA = record { Retries ∈ minwindef.DWORD, RetryDelay ∈ minwindef.DWORD, DirtyDays ∈ minwindef.DWORD, Branding ∈ minwindef.BOOL, UseDeviceTsid ∈ minwindef.BOOL, ServerCp ∈ minwindef.BOOL, PauseServerQueue ∈ minwindef.BOOL, StartCheapTime ∈ FAX_TIME, StopCheapTime ∈ FAX_TIME, ArchiveOutgoingFaxes ∈ minwindef.BOOL, ArchiveDirectory ∈ Option(String) }
+    repr FAX_CONFIGURATIONA c(SizeOfStruct ∈ minwindef.DWORD = size, Retries, RetryDelay, DirtyDays, Branding, UseDeviceTsid, ServerCp, PauseServerQueue, StartCheapTime, StopCheapTime, ArchiveOutgoingFaxes, ArchiveDirectory, Reserved ∈ ptr = 0)
+    pub set FAX_CONTEXT_INFOA = record { hDC ∈ Option(windef.HDC), ServerName ∈ Array(0..255) }
+    repr FAX_CONTEXT_INFOA c(SizeOfStruct ∈ minwindef.DWORD = size, hDC, ServerName[16])
+    pub set FAX_COVERPAGE_INFOA = record { CoverPageName ∈ Option(String), UseServerCoverPage ∈ minwindef.BOOL, RecName ∈ Option(String), RecFaxNumber ∈ Option(String), RecCompany ∈ Option(String), RecStreetAddress ∈ Option(String), RecCity ∈ Option(String), RecState ∈ Option(String), RecZip ∈ Option(String), RecCountry ∈ Option(String), RecTitle ∈ Option(String), RecDepartment ∈ Option(String), RecOfficeLocation ∈ Option(String), RecHomePhone ∈ Option(String), RecOfficePhone ∈ Option(String), SdrName ∈ Option(String), SdrFaxNumber ∈ Option(String), SdrCompany ∈ Option(String), SdrAddress ∈ Option(String), SdrTitle ∈ Option(String), SdrDepartment ∈ Option(String), SdrOfficeLocation ∈ Option(String), SdrHomePhone ∈ Option(String), SdrOfficePhone ∈ Option(String), Note ∈ Option(String), Subject ∈ Option(String), TimeSent ∈ minwinbase.SYSTEMTIME, PageCount ∈ minwindef.DWORD }
+    repr FAX_COVERPAGE_INFOA c(SizeOfStruct ∈ minwindef.DWORD = size, CoverPageName, UseServerCoverPage, RecName, RecFaxNumber, RecCompany, RecStreetAddress, RecCity, RecState, RecZip, RecCountry, RecTitle, RecDepartment, RecOfficeLocation, RecHomePhone, RecOfficePhone, SdrName, SdrFaxNumber, SdrCompany, SdrAddress, SdrTitle, SdrDepartment, SdrOfficeLocation, SdrHomePhone, SdrOfficePhone, Note, Subject, TimeSent, PageCount)
+    pub set FAX_GLOBAL_ROUTING_INFOA = record { Priority ∈ minwindef.DWORD, Guid ∈ Option(String), FriendlyName ∈ Option(String), FunctionName ∈ Option(String), ExtensionImageName ∈ Option(String), ExtensionFriendlyName ∈ Option(String) }
+    repr FAX_GLOBAL_ROUTING_INFOA c(SizeOfStruct ∈ minwindef.DWORD = size, Priority, Guid, FriendlyName, FunctionName, ExtensionImageName, ExtensionFriendlyName)
+    pub set FAX_PORT_INFOA = record { DeviceId ∈ minwindef.DWORD, State ∈ minwindef.DWORD, Flags ∈ minwindef.DWORD, Rings ∈ minwindef.DWORD, Priority ∈ minwindef.DWORD, DeviceName ∈ Option(String), Tsid ∈ Option(String), Csid ∈ Option(String) }
+    repr FAX_PORT_INFOA c(SizeOfStruct ∈ minwindef.DWORD = size, DeviceId, State, Flags, Rings, Priority, DeviceName, Tsid, Csid)
+    pub set FAX_TIME = record { Hour ∈ minwindef.WORD, Minute ∈ minwindef.WORD }
+    repr FAX_TIME c(Hour, Minute)
+    pub fn FaxConnectFaxServerA(MachineName ∈ String) (FaxHandle ∈ Option(winnt.HANDLE), r ∈ minwindef.BOOL) where nulfree(MachineName) { host expr call FaxConnectFaxServerA(MachineName, &FaxHandle) stdcall lib "winfax" }
+    pub fn FaxConnectFaxServerA_null() (FaxHandle ∈ Option(winnt.HANDLE), r ∈ minwindef.BOOL) { host expr call FaxConnectFaxServerA(NULL, &FaxHandle) stdcall lib "winfax" }
     pub fn FaxClose(FaxHandle ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call FaxClose stdcall lib "winfax" }
+    pub fn FaxSetJobA(FaxHandle ∈ winnt.HANDLE, JobId ∈ minwindef.DWORD, Command ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call FaxSetJobA(FaxHandle, JobId, Command, NULL) stdcall lib "winfax" }
     pub fn FaxAbort(FaxHandle ∈ winnt.HANDLE, JobId ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call FaxAbort stdcall lib "winfax" }
+    pub fn FaxSetConfigurationA(FaxHandle ∈ winnt.HANDLE, FaxConfig ∈ FAX_CONFIGURATIONA) (r ∈ minwindef.BOOL) { host expr call FaxSetConfigurationA(FaxHandle, &FaxConfig) stdcall lib "winfax" }
+    pub fn FaxSetPortA(FaxPortHandle ∈ winnt.HANDLE, PortInfo ∈ FAX_PORT_INFOA) (r ∈ minwindef.BOOL) { host expr call FaxSetPortA(FaxPortHandle, &PortInfo) stdcall lib "winfax" }
     pub fn FaxEnableRoutingMethodA(FaxPortHandle ∈ winnt.HANDLE, RoutingGuid ∈ String, Enabled ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) where nulfree(RoutingGuid) { host expr call FaxEnableRoutingMethodA stdcall lib "winfax" }
+    pub fn FaxSetGlobalRoutingInfoA(FaxHandle ∈ winnt.HANDLE, RoutingInfo ∈ FAX_GLOBAL_ROUTING_INFOA) (r ∈ minwindef.BOOL) { host expr call FaxSetGlobalRoutingInfoA(FaxHandle, &RoutingInfo) stdcall lib "winfax" }
+    pub fn FaxSetRoutingInfoA(FaxPortHandle ∈ winnt.HANDLE, RoutingGuid ∈ String, RoutingInfoBuffer ∈ Array(0..255)) (r ∈ minwindef.BOOL) where nulfree(RoutingGuid) && len(RoutingInfoBuffer) <= 2^32-1 ensure RoutingInfoBuffer' == RoutingInfoBuffer { host expr call FaxSetRoutingInfoA(FaxPortHandle, RoutingGuid, RoutingInfoBuffer, len(RoutingInfoBuffer)) stdcall lib "winfax" }
     pub fn FaxInitializeEventQueue(FaxHandle ∈ winnt.HANDLE, CompletionPort ∈ winnt.HANDLE, CompletionKey ∈ basetsd.ULONG_PTR, hWnd ∈ windef.HWND, MessageStart ∈ minwindef.UINT) (r ∈ minwindef.BOOL) { host expr call FaxInitializeEventQueue stdcall lib "winfax" }
+    pub fn FaxPrintCoverPageA(FaxContextInfo ∈ FAX_CONTEXT_INFOA, CoverPageInfo ∈ FAX_COVERPAGE_INFOA) (r ∈ minwindef.BOOL) { host expr call FaxPrintCoverPageA(&FaxContextInfo, &CoverPageInfo) stdcall lib "winfax" }
     pub fn FaxAccessCheck(FaxHandle ∈ winnt.HANDLE, AccessMask ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call FaxAccessCheck stdcall lib "winfax" }
     pub FAX_ERR_START = 7001
     pub FAX_ERR_SRV_OUTOFMEMORY = 7001
@@ -140,4 +161,4 @@ module windows/winfax {
 // left out, a pointer whose direction the header does not say: FaxFreeBuffer
 // left out, an address answered through a pointer: FaxCompleteJobParamsA, FaxEnumGlobalRoutingInfoA, FaxEnumJobsA, FaxEnumPortsA, FaxEnumRoutingMethodsA, FaxGetConfigurationA, FaxGetDeviceStatusA, FaxGetJobA, FaxGetLoggingCategoriesA, FaxGetPageData, FaxGetPortA, FaxGetRoutingInfoA
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): FaxCompleteJobParamsW, FaxConnectFaxServerW, FaxEnableRoutingMethodW, FaxEnumGlobalRoutingInfoW, FaxEnumJobsW, FaxEnumPortsW, FaxEnumRoutingMethodsW, FaxGetConfigurationW, FaxGetDeviceStatusW, FaxGetJobW, FaxGetLoggingCategoriesW, FaxGetPortW, FaxGetRoutingInfoW, FaxPrintCoverPageW, FaxSendDocumentForBroadcastW, FaxSendDocumentW, FaxSetConfigurationW, FaxSetGlobalRoutingInfoW, FaxSetJobW, FaxSetLoggingCategoriesW, FaxSetPortW, FaxSetRoutingInfoW, FaxStartPrintJobW
-// left out, the header says IN or OUT of it, and not that it is one: FaxConnectFaxServerA, FaxOpenPort, FaxPrintCoverPageA, FaxSendDocumentA, FaxSendDocumentForBroadcastA, FaxSetConfigurationA, FaxSetGlobalRoutingInfoA, FaxSetJobA, FaxSetLoggingCategoriesA, FaxSetPortA, FaxSetRoutingInfoA, FaxStartPrintJobA
+// left out, the header says IN or OUT of it, and not that it is one: FaxOpenPort, FaxSendDocumentA, FaxSendDocumentForBroadcastA, FaxSetLoggingCategoriesA, FaxStartPrintJobA

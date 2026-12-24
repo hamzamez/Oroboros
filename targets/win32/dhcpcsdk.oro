@@ -2,6 +2,7 @@
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/dhcpcsdk {
     use windows/minwindef
+    pub fn DhcpCApiInitialize() (Version ∈ minwindef.DWORD, r ∈ minwindef.DWORD) { host expr call DhcpCApiInitialize(&Version) stdcall lib "dhcpcsvc" }
     pub fn DhcpCApiCleanup() () { host stmt call DhcpCApiCleanup stdcall lib "dhcpcsvc" }
     pub fn DhcpRemoveDNSRegistrations() (r ∈ minwindef.DWORD) { host expr call DhcpRemoveDNSRegistrations stdcall lib "dhcpcsvc" }
     pub OPTION_PAD = 0
@@ -83,4 +84,3 @@ module windows/dhcpcsdk {
 }
 // left out, UTF-16 text: DhcpGetOriginalSubnetMask, DhcpRegisterParamChange, DhcpUndoRequestParams
 // left out, a pointer to what the header does not say: DhcpDeRegisterParamChange, DhcpRequestParams
-// left out, the header says IN or OUT of it, and not that it is one: DhcpCApiInitialize

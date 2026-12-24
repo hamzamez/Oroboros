@@ -4,7 +4,10 @@ module windows/usp10 {
     use windows/minwindef
     use windows/windef
     use windows/winnt
-    pub fn ScriptLayout(cRuns ∈ minwindef.INT, pbLevel ∈ Array(0..255), piVisualToLogical ∈ Option(ptr), piLogicalToVisual ∈ Option(ptr)) (r ∈ winnt.HRESULT) where cRuns >= 0 && cRuns <= len(pbLevel) ensure pbLevel' == pbLevel { host expr call ScriptLayout stdcall lib "usp10" }
+    pub fn ScriptLayout(cRuns ∈ minwindef.INT, pbLevel ∈ Array(0..255), piVisualToLogical ∈ Array(0..255) inout, piLogicalToVisual ∈ Array(0..255) inout) (r ∈ winnt.HRESULT) where cRuns >= 0 && cRuns <= len(pbLevel) && cRuns >= 0 && 4 * cRuns <= len(piVisualToLogical) && cRuns >= 0 && 4 * cRuns <= len(piLogicalToVisual) ensure pbLevel' == pbLevel { host expr call ScriptLayout stdcall lib "usp10" }
+    pub fn ScriptLayout_null_piVisualToLogical(cRuns ∈ minwindef.INT, pbLevel ∈ Array(0..255), piLogicalToVisual ∈ Array(0..255) inout) (r ∈ winnt.HRESULT) where cRuns >= 0 && cRuns <= len(pbLevel) && cRuns >= 0 && 4 * cRuns <= len(piLogicalToVisual) ensure pbLevel' == pbLevel { host expr call ScriptLayout(cRuns, pbLevel, NULL, piLogicalToVisual) stdcall lib "usp10" }
+    pub fn ScriptLayout_null_piLogicalToVisual(cRuns ∈ minwindef.INT, pbLevel ∈ Array(0..255), piVisualToLogical ∈ Array(0..255) inout) (r ∈ winnt.HRESULT) where cRuns >= 0 && cRuns <= len(pbLevel) && cRuns >= 0 && 4 * cRuns <= len(piVisualToLogical) ensure pbLevel' == pbLevel { host expr call ScriptLayout(cRuns, pbLevel, piVisualToLogical, NULL) stdcall lib "usp10" }
+    pub fn ScriptLayout_null_tables(cRuns ∈ minwindef.INT, pbLevel ∈ Array(0..255)) (r ∈ winnt.HRESULT) where cRuns >= 0 && cRuns <= len(pbLevel) ensure pbLevel' == pbLevel { host expr call ScriptLayout(cRuns, pbLevel, NULL, NULL) stdcall lib "usp10" }
     pub SCRIPT_UNDEFINED = 0
     pub USP_E_SCRIPT_NOT_IN_FONT = -2147220992
     pub SGCM_RTL = 1
@@ -57,10 +60,8 @@ module windows/usp10 {
 }
 // left out, UTF-16 text: ScriptBreak, ScriptIsComplex, ScriptItemize, ScriptItemizeOpenType
 // left out, a pointer to what the header does not say: ScriptStringAnalyse, ScriptStringCPtoX, ScriptStringGetLogicalWidths, ScriptStringGetOrder, ScriptStringOut, ScriptStringValidate, ScriptStringXtoCP, ScriptString_pLogAttr, ScriptString_pSize, ScriptString_pcOutChars
-// left out, a table of INT, and a C table here is of bytes: ScriptApplyLogicalWidth
 // left out, a table of SCRIPT_ANALYSIS, and a C table here is of bytes: ScriptGetLogicalWidths
 // left out, a table of SCRIPT_DIGITSUBSTITUTE, and a C table here is of bytes: ScriptApplyDigitSubstitution, ScriptRecordDigitSubstitution
-// left out, a table of SCRIPT_VISATTR, and a C table here is of bytes: ScriptJustify
-// left out, a table of WORD, and a C table here is of bytes: ScriptCPtoX, ScriptXtoCP
+// left out, a table of SCRIPT_VISATTR, and a C table here is of bytes: ScriptApplyLogicalWidth, ScriptCPtoX, ScriptJustify, ScriptXtoCP
 // left out, a table of addresses: ScriptCacheGetHeight, ScriptFreeCache, ScriptGetCMap, ScriptGetFontProperties, ScriptGetGlyphABCWidth, ScriptPlace, ScriptShape, ScriptStringFree, ScriptTextOut
 // left out, an address answered through a pointer: ScriptGetFontAlternateGlyphs, ScriptGetFontFeatureTags, ScriptGetFontLanguageTags, ScriptGetFontScriptTags, ScriptGetProperties, ScriptPlaceOpenType, ScriptPositionSingleGlyph, ScriptShapeOpenType, ScriptSubstituteSingleGlyph

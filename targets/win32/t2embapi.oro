@@ -11,6 +11,7 @@ module windows/t2embapi {
     repr TTVALIDATIONTESTSPARAMSEX c(ulStructSize, lTestFromSize, lTestToSize, ulCharSet, usReserved1, usCharCodeCount, pulCharCodeSet)
     pub fn TTDeleteEmbeddedFont(hFontReference ∈ winnt.HANDLE, ulFlags ∈ minwindef.ULONG) (pulStatus ∈ minwindef.ULONG, r ∈ winnt.LONG) { host expr call TTDeleteEmbeddedFont(hFontReference, ulFlags, &pulStatus) stdcall lib "t2embed" }
     pub fn TTGetEmbeddingType(hDC ∈ windef.HDC) (pulEmbedType ∈ minwindef.ULONG, r ∈ winnt.LONG) ensure hDC' ↦ _ { host expr call TTGetEmbeddingType(hDC, &pulEmbedType) stdcall lib "t2embed" }
+    pub fn TTCharToUnicode(hDC ∈ windef.HDC, pucCharCodes ∈ Array(0..255), pusShortCodes ∈ Array(0..255) inout, ulShortCodeSize ∈ minwindef.ULONG, ulFlags ∈ minwindef.ULONG) (r ∈ winnt.LONG) where len(pucCharCodes) <= 2^32-1 && 2 * ulShortCodeSize <= len(pusShortCodes) ensure pucCharCodes' == pucCharCodes { host expr call TTCharToUnicode(hDC, pucCharCodes, len(pucCharCodes), pusShortCodes, ulShortCodeSize, ulFlags) stdcall lib "t2embed" }
     pub fn TTIsEmbeddingEnabled(hDC ∈ windef.HDC) (pbEnabled ∈ minwindef.BOOL, r ∈ winnt.LONG) ensure hDC' ↦ _ { host expr call TTIsEmbeddingEnabled(hDC, &pbEnabled) stdcall lib "t2embed" }
     pub fn TTIsEmbeddingEnabledForFacename(lpszFacename ∈ String) (pbEnabled ∈ minwindef.BOOL, r ∈ winnt.LONG) where nulfree(lpszFacename) { host expr call TTIsEmbeddingEnabledForFacename(lpszFacename, &pbEnabled) stdcall lib "t2embed" }
     pub fn TTEnableEmbeddingForFacename(lpszFacename ∈ String, bEnable ∈ minwindef.BOOL) (r ∈ winnt.LONG) where nulfree(lpszFacename) { host expr call TTEnableEmbeddingForFacename stdcall lib "t2embed" }
@@ -104,5 +105,4 @@ module windows/t2embapi {
 // left out, TTVALIDATIONTESTSPARAMS: it holds an address, and a program has none to give: TTRunValidationTests
 // left out, TTVALIDATIONTESTSPARAMSEX: it holds an address, and a program has none to give: TTRunValidationTestsEx
 // left out, a handle of the program's written again through a pointer: TTGetNewFontName
-// left out, a table of USHORT, and a C table here is of bytes: TTCharToUnicode
 // left out, it is given a function, and SAL does not say until when the host calls it: TTEmbedFont, TTEmbedFontEx, TTEmbedFontFromFileA, TTGetEmbeddedFontInfo, TTLoadEmbeddedFont

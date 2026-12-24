@@ -4,8 +4,11 @@ module windows/wct {
     use windows/basetsd
     use windows/minwindef
     pub set HWCT = host "HWCT__*"
+    pub set WCT_OBJECT_STATUS = -2^31..2^31-1
+    pub set WCT_OBJECT_TYPE = -2^31..2^31-1
     pub fn OpenThreadWaitChainSession(Flags ∈ minwindef.DWORD, callback ∈ Option(ptr)) (r ∈ Option(HWCT)) { host expr call OpenThreadWaitChainSession stdcall lib "advapi32" niche NULL }
     pub fn CloseThreadWaitChainSession(WctHandle ∈ HWCT) () { host stmt call CloseThreadWaitChainSession stdcall lib "advapi32" }
+    pub fn GetThreadWaitChain(WctHandle ∈ HWCT, Context ∈ basetsd.DWORD_PTR, Flags ∈ minwindef.DWORD, ThreadId ∈ minwindef.DWORD, NodeCount ∈ minwindef.DWORD inout, NodeInfoArray ∈ Array(0..255) inout) (IsCycle ∈ minwindef.BOOL, r ∈ minwindef.BOOL) where 280 * NodeCount <= len(NodeInfoArray) { host expr call GetThreadWaitChain(WctHandle, Context, Flags, ThreadId, &NodeCount, NodeInfoArray, &IsCycle) stdcall lib "advapi32" }
     pub WCT_MAX_NODE_COUNT = 16
     pub WCT_OBJNAME_LENGTH = 128
     pub WCT_ASYNC_OPEN_FLAG = 1
@@ -40,5 +43,4 @@ module windows/wct {
     pub WctStatusError = 10
     pub WctStatusMax = 11
 }
-// left out, a table of WAITCHAIN_NODE_INFO, and a C table here is of bytes: GetThreadWaitChain
 // left out, it is given a function, and SAL does not say until when the host calls it: RegisterWaitChainCOMCallback

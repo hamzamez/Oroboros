@@ -77,13 +77,13 @@ module windows/combaseapi {
     pub AGILEREFERENCE_DEFAULT = 0
     pub AGILEREFERENCE_DELAYEDMARSHAL = 1
 }
+// left out, MULTI_QI: it holds an address, and a program has none to give: CoCreateInstanceEx, CoCreateInstanceFromApp
 // left out, PROPVARIANT: it differs between x86_64 and i686: PropVariantClear, PropVariantCopy
+// left out, PROPVARIANT: it holds an address, and a program has none to give: FreePropVariantArray
 // left out, SAL says _GrouP_ of a pointer, and no more: CoTaskMemFree
+// left out, SOLE_AUTHENTICATION_SERVICE: it holds an address, and a program has none to give: CoInitializeSecurity
 // left out, UTF-16 text: CLSIDFromProgID, CLSIDFromProgIDEx, CLSIDFromString, CoInvalidateRemoteMachineBindings, CoRegisterDeviceCatalog, IIDFromString, StringFromGUID2
 // left out, a COM interface: CoCopyProxy, CoCreateFreeThreadedMarshaler, CoDisconnectObject, CoGetInterfaceAndReleaseStream, CoGetMalloc, CoGetMarshalSizeMax, CoGetStandardMarshal, CoGetStdMarshalEx, CoIsHandlerConnected, CoLockObjectExternal, CoMarshalHresult, CoMarshalInterThreadInterfaceInStream, CoMarshalInterface, CoQueryProxyBlanket, CoRegisterActivationFilter, CoRegisterClassObject, CoRegisterSurrogate, CoReleaseMarshalData, CoSetProxyBlanket, CoSwitchCallContext, CoUnmarshalHresult, CoUnmarshalInterface, CreateStreamOnHGlobal, GetHGlobalFromStream, RoGetAgileReference
-// left out, a table of MULTI_QI, and a C table here is of bytes: CoCreateInstanceEx, CoCreateInstanceFromApp
-// left out, a table of PROPVARIANT, and a C table here is of bytes: FreePropVariantArray
-// left out, a table of SOLE_AUTHENTICATION_SERVICE, and a C table here is of bytes: CoInitializeSecurity
 // left out, a table of handles: CoWaitForMultipleHandles, CoWaitForMultipleObjects
 // left out, an address answered through a pointer: CoCreateInstance, CoGetCallContext, CoGetCancelObject, CoGetClassObject, CoGetDefaultContext, CoGetObjectContext, CoQueryAuthenticationServices, ProgIDFromCLSID, StringFromCLSID, StringFromIID
 // left out, it answers an address: CoTaskMemAlloc, CoTaskMemRealloc

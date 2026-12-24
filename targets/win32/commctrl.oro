@@ -123,8 +123,11 @@ module windows/commctrl {
     pub fn _TrackMouseEvent(lpEventTrack ∈ winuser.TRACKMOUSEEVENT inout) (r ∈ minwindef.BOOL) { host expr call _TrackMouseEvent(&lpEventTrack) stdcall lib "comctl32" }
     pub fn FlatSB_EnableScrollBar(a1 ∈ windef.HWND, a2 ∈ minwindef.INT, a3 ∈ minwindef.UINT) (r ∈ minwindef.BOOL) { host expr call FlatSB_EnableScrollBar stdcall lib "comctl32" }
     pub fn FlatSB_ShowScrollBar(a1 ∈ windef.HWND, code ∈ minwindef.INT, a3 ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) { host expr call FlatSB_ShowScrollBar stdcall lib "comctl32" }
+    pub fn FlatSB_GetScrollRange(a1 ∈ windef.HWND, code ∈ minwindef.INT) (a3 ∈ minwindef.INT, a4 ∈ minwindef.INT, r ∈ minwindef.BOOL) { host expr call FlatSB_GetScrollRange(a1, code, &a3, &a4) stdcall lib "comctl32" }
+    pub fn FlatSB_GetScrollInfo(a1 ∈ windef.HWND, code ∈ minwindef.INT, a3 ∈ winuser.SCROLLINFO inout) (r ∈ minwindef.BOOL) { host expr call FlatSB_GetScrollInfo(a1, code, &a3) stdcall lib "comctl32" }
     pub fn FlatSB_GetScrollPos(a1 ∈ windef.HWND, code ∈ minwindef.INT) (r ∈ minwindef.INT) { host expr call FlatSB_GetScrollPos stdcall lib "comctl32" }
     pub fn FlatSB_SetScrollPos(a1 ∈ windef.HWND, code ∈ minwindef.INT, pos ∈ minwindef.INT, fRedraw ∈ minwindef.BOOL) (r ∈ minwindef.INT) { host expr call FlatSB_SetScrollPos stdcall lib "comctl32" }
+    pub fn FlatSB_SetScrollInfo(a1 ∈ windef.HWND, code ∈ minwindef.INT, psi ∈ winuser.SCROLLINFO, fRedraw ∈ minwindef.BOOL) (r ∈ minwindef.INT) { host expr call FlatSB_SetScrollInfo(a1, code, &psi, fRedraw) stdcall lib "comctl32" }
     pub fn FlatSB_SetScrollRange(a1 ∈ windef.HWND, code ∈ minwindef.INT, min ∈ minwindef.INT, max ∈ minwindef.INT, fRedraw ∈ minwindef.BOOL) (r ∈ minwindef.INT) { host expr call FlatSB_SetScrollRange stdcall lib "comctl32" }
     pub fn FlatSB_SetScrollProp(a1 ∈ windef.HWND, index ∈ minwindef.UINT, newValue ∈ basetsd.INT_PTR, a4 ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) { host expr call FlatSB_SetScrollProp stdcall lib "comctl32" }
     pub fn InitializeFlatSB(a1 ∈ windef.HWND) (r ∈ minwindef.BOOL) { host expr call InitializeFlatSB stdcall lib "comctl32" }
@@ -2231,8 +2234,8 @@ module windows/commctrl {
 // left out, TBBUTTON: it differs between x86_64 and i686: CreateToolbarEx
 // left out, UTF-16 text: DrawShadowText
 // left out, a COM interface: ImageList_Read, ImageList_ReadEx, ImageList_Write, ImageList_WriteEx
-// left out, a pointer whose direction the header does not say: FlatSB_GetScrollInfo, FlatSB_GetScrollProp, FlatSB_GetScrollRange, FlatSB_SetScrollInfo
-// left out, a table of UINT, and a C table here is of bytes: MenuHelp
+// left out, a count written _Inexpressible_(2 + 2n && n >= 1): MenuHelp
+// left out, a pointer whose direction the header does not say: FlatSB_GetScrollProp
 // left out, an address answered through a pointer: HIMAGELIST_QueryInterface
 // left out, it is given a function, and SAL does not say until when the host calls it: RemoveWindowSubclass, SetWindowSubclass
 // left out, its DLL exports it by a number alone: GetWindowSubclass, LoadIconMetric, LoadIconWithScaleDown, TaskDialog

@@ -116,8 +116,8 @@ module windows/cryptxml {
 }
 // left out, CRYPT_XML_ALGORITHM: it holds an address, and a program has none to give: CryptXmlCreateReference, CryptXmlGetAlgorithmInfo, CryptXmlSign
 // left out, CRYPT_XML_DATA_PROVIDER: it holds an address, and a program has none to give: CryptXmlDigestReference
-// left out, CRYPT_XML_KEY_VALUE: it holds an address, and a program has none to give: CryptXmlImportPublicKey
+// left out, CRYPT_XML_KEY_VALUE: it holds a union one member of which is an address, and which one the host reads another field says: CryptXmlImportPublicKey
+// left out, CRYPT_XML_PROPERTY: it holds an address, and a program has none to give: CryptXmlAddObject, CryptXmlEncode, CryptXmlOpenToDecode, CryptXmlOpenToEncode
 // left out, a pointer to what the header does not say: CryptXmlFindAlgorithmInfo
-// left out, a table of CRYPT_XML_PROPERTY, and a C table here is of bytes: CryptXmlAddObject, CryptXmlEncode, CryptXmlOpenToDecode, CryptXmlOpenToEncode
 // left out, an address answered through a pointer: CryptXmlGetDocContext, CryptXmlGetReference, CryptXmlGetSignature, CryptXmlGetTransforms
 // left out, it is given a function, and SAL does not say until when the host calls it: CryptXmlEnumAlgorithmInfo

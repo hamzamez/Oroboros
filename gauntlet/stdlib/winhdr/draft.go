@@ -545,6 +545,31 @@ func (m *Model) pointers(tag string, deep int) (strs, addrs bool) {
 	return
 }
 
+// mayPoint says a record holds an address in a member of a union, or, of all, in any field: `pointers` reads the one member a set is made of, and the host reads the one its tag names.
+func (m *Model) mayPoint(tag string, deep int, all bool) bool {
+	c := m.R.Recs[tag]
+	if c == nil || deep > 8 {
+		return false
+	}
+	for _, f := range c.Fields {
+		k := m.classOf(f.Type)
+		for k.K == cArray && k.To != nil {
+			k = m.classOf(k.To)
+		}
+		switch k.K {
+		case cPtr, cCOM, cFunc, cHandle:
+			if (c.Union || all) && !(k.K == cHandle && !all) {
+				return true
+			}
+		case cRec:
+			if m.mayPoint(k.Tag, deep+1, all || c.Union) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 func reserved(name string) bool { return strings.Contains(strings.ToLower(name), "reserved") }
 
 func (m *Model) isString(k class, sal []Ann) bool {

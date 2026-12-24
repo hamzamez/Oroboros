@@ -96,6 +96,9 @@ func (d *decl) read() {
 	case d.row.Facts["x86"] == "none":
 		out("only x86_64 has it, and a module here is of both")
 	}
+	if a, ok := d.m.claim(d.mod+"."+d.row.Name, "left"); ok { // a person read why
+		out("%s", a)
+	}
 	d.fn = x.Fn
 	if d.fn.Variadic {
 		out("it takes any number of arguments")
@@ -165,6 +168,12 @@ func (d *decl) read() {
 				if d.cls[k].K == cPtr {
 					d.forced[k] = true
 				}
+			}
+		}
+		if to := d.cls[i].To; to != nil && !dir.Bytes {
+			if _, wide := d.m.charOf(to); wide {
+			} else if p := d.m.classOf(to); d.cell(p) > 1 { // its count is of values, and its length of bytes
+				continue
 			}
 		}
 		if k := d.param(dir.Count); k >= 0 && d.cls[k].K == cInt && d.cls[k].Size.S == d.cls[k].Size.S86 && !d.dirs[k].Reserved && d.dirs[k].Lo == "" {
@@ -300,6 +309,7 @@ func (d *decl) draft() string {
 		}
 		d.ensure = append(d.ensure, d.names[i]+"' ↦ _")
 	}
+	d.where = append(d.where, d.m.claimsOf(full, "where")...) // a domain its page states
 	result := "(" + strings.Join(outs, ", ") + ")"
 	if d.fn.NoReturn {
 		result, kind = "(∅)", "stmt"
@@ -395,6 +405,9 @@ func (d *decl) draft() string {
 			text += d.without("_null_tables", d.tabOpt...)
 		}
 	}
+	if p, ok := d.m.claim(full, "first"); ok { // a table given as its bytes, of a function programs call with the NULL it had alone
+		text += d.without("_" + p)
+	}
 	return text
 }
 
@@ -443,6 +456,9 @@ func (d *decl) pointee(i int, c class) string {
 		r := d.m.record(c)
 		if r.why != "" {
 			out("%s: %s", c.Name, r.why)
+		}
+		if d.dirs[i].In && d.m.mayPoint(c.Tag, 0, false) {
+			out("%s: it holds a union one member of which is an address, and which one the host reads another field says", c.Name)
 		}
 		if r.mode == "out" && d.dirs[i].In {
 			out("%s: it holds an address, and a program has none to give", c.Name)
@@ -669,6 +685,8 @@ func (d *decl) parameter(i int) {
 		try(func() { out("a list of strings, each and the whole ended by a zero") })
 	case p.K == cCOM:
 		try(func() { out("a COM interface") })
+	case dir.Counted && d.form == "" && slices.Contains(m.claimsOf(d.mod+"."+d.row.Name, "first"), d.fn.Params[i].Name):
+		null()
 	case dir.Counted:
 		try(func() {
 			d.table(i, c, p, dir, n, narrow, wide)
@@ -815,6 +833,7 @@ func (d *decl) taken(n string) bool {
 // table is a pointer to many: bytes, in one table.
 func (d *decl) table(i int, c, p class, dir Dir, n string, narrow, wide bool) {
 	bytes := dir.Bytes || p.K == cInt && p.Size.S == 1
+	cell := 1
 	if !bytes {
 		switch {
 		case wide:
@@ -828,8 +847,12 @@ func (d *decl) table(i int, c, p class, dir Dir, n string, narrow, wide bool) {
 		case p.K == cCOM:
 			out("a COM interface")
 		}
-		// `_In_reads_(1) const T*` is one T
-		out("a table of %s, and a C table here is of bytes", or(p.Name, "what is not read"))
+		if cell = d.cell(p); dir.In && p.K == cRec && d.m.mayPoint(p.Tag, 0, true) {
+			out("%s: it holds an address, and a program has none to give", p.Name)
+		}
+		if cell == 0 {
+			out("a table of %s, and a C table here is of bytes", or(p.Name, "what is not read"))
+		}
 	}
 	if !dir.In && !dir.Out {
 		out("a pointer whose direction the header does not say")
@@ -849,11 +872,19 @@ func (d *decl) table(i int, c, p class, dir Dir, n string, narrow, wide bool) {
 	}
 	if !folded {
 		e, signed := d.count(dir.Count)
+		if strings.Contains(e, " - ") { // iLast - iFirst + 1, which a program may turn about
+			d.say("%s >= 0", e)
+		}
 		for _, s := range signed {
 			d.say("%s >= 0", s)
 		}
-		if _, err := strconv.Atoi(e); err == nil {
-			d.say("len(%s) >= %s", n, e)
+		if k, err := strconv.Atoi(e); err == nil {
+			d.say("len(%s) >= %d", n, k*cell)
+		} else if cell > 1 {
+			if strings.ContainsAny(e, " +-*") {
+				e = "(" + e + ")"
+			}
+			d.say("%d * %s <= len(%s)", cell, e, n)
 		} else {
 			d.say("%s <= len(%s)", e, n)
 		}
@@ -868,6 +899,27 @@ func (d *decl) table(i int, c, p class, dir Dir, n string, narrow, wide bool) {
 		d.ensure = append(d.ensure, n+"' == "+n)
 	}
 	d.arg(n)
+}
+
+// cell is how many bytes one of a table's values has, where a program may give the table as those bytes: an integer, or a record of integers alone, whose size both windows give it. 0 for what is neither,
+// or holds an address, whose bytes are no program's to write. A table of them is `cell * n` bytes, each value's lowest first.
+func (d *decl) cell(p class) int {
+	switch p.K {
+	case cInt:
+		if p.Size.S == p.Size.S86 && !d.m.differs[p.Name] {
+			return p.Size.S
+		}
+	case cRec:
+		for _, says := range []string{"kept", "fixed", "head", "size"} {
+			if _, ok := d.m.claim(p.Mod+"."+p.Name, says); ok {
+				return 0
+			}
+		}
+		if l := d.m.layout(p.Tag); d.m.R.Recs[p.Tag] != nil && !d.m.differs[p.Tag] && l.err == nil && l.size.S == l.size.S86 { // the layout alone: no set is made of what is given as bytes
+			return l.size.S
+		}
+	}
+	return 0
 }
 
 // counts says parameter k, an integer by value, is the count of table t and is read for nothing else.

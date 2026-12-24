@@ -211,6 +211,7 @@ module windows/d3dkmthk {
     pub set KMTQUERYADAPTERINFOTYPE = -2^31..2^31-1
     pub set OBJECT_ATTRIBUTES = host "OBJECT_ATTRIBUTES*"
     pub set POBJECT_ATTRIBUTES = OBJECT_ATTRIBUTES
+    pub fn D3DKMTShareObjects(cObjects ∈ minwindef.UINT, hObjects ∈ Array(0..255), pObjectAttributes ∈ POBJECT_ATTRIBUTES, dwDesiredAccess ∈ minwindef.DWORD) (phSharedNtHandle ∈ Option(winnt.HANDLE), r ∈ bcrypt.NTSTATUS) where 1 <= cObjects && cObjects <= 3 && 4 * cObjects <= len(hObjects) ensure hObjects' == hObjects { host expr call D3DKMTShareObjects(cObjects, hObjects, pObjectAttributes, dwDesiredAccess, &phSharedNtHandle) stdcall lib "gdi32" }
     pub fn D3DKMTOpenNtHandleFromName(a1 ∈ D3DKMT_OPENNTHANDLEFROMNAME inout) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTOpenNtHandleFromName(&a1) stdcall lib "gdi32" }
     pub fn D3DKMTOpenSyncObjectFromNtHandle(a1 ∈ D3DKMT_OPENSYNCOBJECTFROMNTHANDLE inout) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTOpenSyncObjectFromNtHandle(&a1) stdcall lib "gdi32" }
     pub fn D3DKMTDestroyDevice(a1 ∈ D3DKMT_DESTROYDEVICE) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTDestroyDevice(&a1) stdcall lib "gdi32" }
@@ -938,5 +939,4 @@ module windows/d3dkmthk {
 // left out, D3DKMT_WAITFORSYNCHRONIZATIONOBJECTFROMGPU: it holds a union no one member of which says it whole: D3DKMTWaitForSynchronizationObjectFromGpu
 // left out, D3DKMT_WAITFORVERTICALBLANKEVENT2: its field ObjectHandleArray is an array of D3DKMT_PTR_TYPE, and only bytes are held inside a record: D3DKMTWaitForVerticalBlankEvent2
 // left out, a handle of the program's written again through a pointer: D3DKMTGetPresentQueueEvent
-// left out, a table of D3DKMT_HANDLE, and a C table here is of bytes: D3DKMTShareObjects
 // left out, the header says IN or OUT of it, and not that it is one: D3DKMTWaitForIdle

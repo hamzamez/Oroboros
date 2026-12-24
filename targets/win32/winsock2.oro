@@ -105,7 +105,6 @@ module windows/winsock2 {
     pub fn WSAStringToAddressA(AddressString ∈ String, AddressFamily ∈ minwindef.INT, lpProtocolInfo ∈ Option(ptr), lpAddress ∈ Array(0..255) inout, lpAddressLength ∈ minwindef.INT inout) (r ∈ minwindef.INT) where nulfree(AddressString) && lpAddressLength >= 0 && lpAddressLength <= len(lpAddress) { host expr call WSAStringToAddressA(AddressString, AddressFamily, lpProtocolInfo, lpAddress, &lpAddressLength) stdcall lib "ws2_32" }
     pub fn WSALookupServiceNextA(hLookup ∈ winnt.HANDLE, dwControlFlags ∈ minwindef.DWORD, lpdwBufferLength ∈ minwindef.DWORD inout, lpqsResults ∈ Array(0..255) inout) (r ∈ minwindef.INT) where lpdwBufferLength <= len(lpqsResults) { host expr call WSALookupServiceNextA(hLookup, dwControlFlags, &lpdwBufferLength, lpqsResults) stdcall lib "ws2_32" }
     pub fn WSANSPIoctl(hLookup ∈ winnt.HANDLE, dwControlCode ∈ minwindef.DWORD, lpvInBuffer ∈ Array(0..255), lpvOutBuffer ∈ Array(0..255) inout, lpCompletion ∈ Option(ptr)) (lpcbBytesReturned ∈ minwindef.DWORD, r ∈ minwindef.INT) where len(lpvInBuffer) <= 2^32-1 && len(lpvOutBuffer) <= 2^32-1 ensure lpvInBuffer' == lpvInBuffer { host expr call WSANSPIoctl(hLookup, dwControlCode, lpvInBuffer, len(lpvInBuffer), lpvOutBuffer, len(lpvOutBuffer), &lpcbBytesReturned, lpCompletion) stdcall lib "ws2_32" }
-    pub fn WSANSPIoctl_lpCompletion(hLookup ∈ winnt.HANDLE, dwControlCode ∈ minwindef.DWORD, lpvInBuffer ∈ Array(0..255), lpvOutBuffer ∈ Array(0..255) inout, lpCompletion ∈ WSACOMPLETION) (lpcbBytesReturned ∈ minwindef.DWORD, r ∈ minwindef.INT) where len(lpvInBuffer) <= 2^32-1 && len(lpvOutBuffer) <= 2^32-1 ensure lpvInBuffer' == lpvInBuffer { host expr call WSANSPIoctl(hLookup, dwControlCode, lpvInBuffer, len(lpvInBuffer), lpvOutBuffer, len(lpvOutBuffer), &lpcbBytesReturned, &lpCompletion) stdcall lib "ws2_32" }
     pub fn WSANSPIoctl_null_lpvInBuffer(hLookup ∈ winnt.HANDLE, dwControlCode ∈ minwindef.DWORD, cbInBuffer ∈ minwindef.DWORD, lpvOutBuffer ∈ Array(0..255) inout, lpCompletion ∈ Option(ptr)) (lpcbBytesReturned ∈ minwindef.DWORD, r ∈ minwindef.INT) where cbInBuffer == 0 && len(lpvOutBuffer) <= 2^32-1 { host expr call WSANSPIoctl(hLookup, dwControlCode, NULL, cbInBuffer, lpvOutBuffer, len(lpvOutBuffer), &lpcbBytesReturned, lpCompletion) stdcall lib "ws2_32" }
     pub fn WSANSPIoctl_null_lpvOutBuffer(hLookup ∈ winnt.HANDLE, dwControlCode ∈ minwindef.DWORD, lpvInBuffer ∈ Array(0..255), cbOutBuffer ∈ minwindef.DWORD, lpCompletion ∈ Option(ptr)) (lpcbBytesReturned ∈ minwindef.DWORD, r ∈ minwindef.INT) where len(lpvInBuffer) <= 2^32-1 && cbOutBuffer == 0 ensure lpvInBuffer' == lpvInBuffer { host expr call WSANSPIoctl(hLookup, dwControlCode, lpvInBuffer, len(lpvInBuffer), NULL, cbOutBuffer, &lpcbBytesReturned, lpCompletion) stdcall lib "ws2_32" }
     pub fn WSANSPIoctl_null_tables(hLookup ∈ winnt.HANDLE, dwControlCode ∈ minwindef.DWORD, cbInBuffer ∈ minwindef.DWORD, cbOutBuffer ∈ minwindef.DWORD, lpCompletion ∈ Option(ptr)) (lpcbBytesReturned ∈ minwindef.DWORD, r ∈ minwindef.INT) where cbInBuffer == 0 && cbOutBuffer == 0 { host expr call WSANSPIoctl(hLookup, dwControlCode, NULL, cbInBuffer, NULL, cbOutBuffer, &lpcbBytesReturned, lpCompletion) stdcall lib "ws2_32" }
@@ -356,7 +355,7 @@ module windows/winsock2 {
 }
 // left out, SOCKET_ADDRESS_LIST: its last field, Address, is as long as the rest of it: WSAConnectByList
 // left out, UTF-16 text: GetHostNameW
-// left out, WSABUF: it holds an address, and a program has none to give: WSAGetQOSByName
+// left out, WSABUF: it holds an address, and a program has none to give: WSAGetQOSByName, WSARecv, WSARecvFrom, WSASend, WSASendTo
 // left out, WSAMSG: it holds an address, and a program has none to give: WSASendMsg
 // left out, WSANETWORKEVENTS: its field iErrorCode is an array of INT, and only bytes are held inside a record: WSAEnumNetworkEvents
 // left out, WSAPROTOCOL_INFOA: its field ProtocolChain is a WSAPROTOCOLCHAIN: its field ChainEntries is an array of DWORD, and only bytes are held inside a record: WSADuplicateSocketA
@@ -364,7 +363,6 @@ module windows/winsock2 {
 // left out, WSASERVICECLASSINFOA: it holds an address, and a program has none to give: WSAInstallServiceClassA
 // left out, a handle of the program's written again through a pointer: WSAProviderConfigChange
 // left out, a pointer whose direction the header does not say: __WSAFDIsSet
-// left out, a table of WSABUF, and a C table here is of bytes: WSARecv, WSARecvFrom, WSASend, WSASendTo
 // left out, a table of WSAPOLLFD, and a C table here is of bytes: WSAPoll
 // left out, a table of handles: WSAWaitForMultipleEvents
 // left out, characters, and the header does not say where they end: WSAAsyncGetServByPort

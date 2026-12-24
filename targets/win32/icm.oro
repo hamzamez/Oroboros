@@ -73,6 +73,7 @@ module windows/icm {
     pub fn WcsGetDefaultRenderingIntent(scope ∈ WCS_PROFILE_MANAGEMENT_SCOPE) (pdwRenderingIntent ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call WcsGetDefaultRenderingIntent(scope, &pdwRenderingIntent) stdcall lib "mscms" }
     pub fn WcsTranslateColors(hColorTransform ∈ HTRANSFORM, nColors ∈ minwindef.DWORD, nInputChannels ∈ minwindef.DWORD, cdtInput ∈ COLORDATATYPE, pInputData ∈ Array(0..255), nOutputChannels ∈ minwindef.DWORD, cdtOutput ∈ COLORDATATYPE, pOutputData ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where len(pInputData) <= 2^32-1 && len(pOutputData) <= 2^32-1 ensure pInputData' == pInputData { host expr call WcsTranslateColors(hColorTransform, nColors, nInputChannels, cdtInput, len(pInputData), pInputData, nOutputChannels, cdtOutput, len(pOutputData), pOutputData) stdcall lib "mscms" }
     pub fn WcsCheckColors(hColorTransform ∈ HTRANSFORM, nInputChannels ∈ minwindef.DWORD, cdtInput ∈ COLORDATATYPE, pInputData ∈ Array(0..255), paResult ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where len(paResult) <= 2^32-1 && len(pInputData) <= 2^32-1 ensure pInputData' == pInputData { host expr call WcsCheckColors(hColorTransform, len(paResult), nInputChannels, cdtInput, len(pInputData), pInputData, paResult) stdcall lib "mscms" }
+    pub fn CMCheckColorsInGamut(hcmTransform ∈ HCMTRANSFORM, lpaRGBTriple ∈ Array(0..255), lpaResult ∈ Array(0..255) inout, nCount ∈ minwindef.UINT) (r ∈ minwindef.BOOL) where 3 * nCount <= len(lpaRGBTriple) && nCount <= len(lpaResult) ensure lpaRGBTriple' == lpaRGBTriple { host expr call CMCheckColorsInGamut stdcall lib "icm32" }
     pub fn CMTranslateRGB(hcmTransform ∈ HCMTRANSFORM, ColorRef ∈ windef.COLORREF, dwFlags ∈ minwindef.DWORD) (lpColorRef ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call CMTranslateRGB(hcmTransform, ColorRef, &lpColorRef, dwFlags) stdcall lib "icm32" }
     pub fn CMDeleteTransform(hcmTransform ∈ HCMTRANSFORM) (r ∈ minwindef.BOOL) { host expr call CMDeleteTransform stdcall lib "icm32" }
     pub fn CMGetInfo(dwInfo ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call CMGetInfo stdcall lib "icm32" }
@@ -272,6 +273,7 @@ module windows/icm {
     pub VideoCardGammaTable = 1
     pub MicrosoftHardwareColorV2 = 2
 }
+// left out, COLOR: it holds an address, and a program has none to give: CMCheckColors, CMTranslateColors, CheckColors, TranslateColors
 // left out, ENUMTYPEA: its field dwResolution is an array of DWORD, and only bytes are held inside a record: EnumColorProfilesA
 // left out, ENUMTYPEW: its field dwResolution is an array of DWORD, and only bytes are held inside a record: WcsEnumColorProfiles, WcsEnumColorProfilesSize
 // left out, LOGCOLORSPACEW: its field lcsFilename is an array of UTF-16, and only bytes are held inside a record: CMCreateProfileW, CMCreateTransformExtW, CMCreateTransformW
@@ -280,11 +282,8 @@ module windows/icm {
 // left out, UTF-16 text: ColorProfileAddDisplayAssociation, ColorProfileRemoveDisplayAssociation, ColorProfileSetDisplayDefaultAssociation, WcsAssociateColorProfileWithDevice, WcsDisassociateColorProfileFromDevice, WcsGetUsePerUserProfiles, WcsSetUsePerUserProfiles
 // left out, a count written sizeof(COLORMATCHSETUPA): SetupColorMatchingA
 // left out, a pointer to what the header does not say: CMCheckRGBs, CMTranslateRGBs, CMTranslateRGBsExt, CheckBitmapBits, ColorProfileGetDeviceCapabilities, SetColorProfileElement, TranslateBitmapBits
-// left out, a table of COLOR, and a C table here is of bytes: CMCheckColors, CMTranslateColors, CheckColors, TranslateColors
-// left out, a table of DWORD, and a C table here is of bytes: CMConvertIndexToColorName, ConvertIndexToColorName
-// left out, a table of RGBTRIPLE, and a C table here is of bytes: CMCheckColorsInGamut
 // left out, a table of handles: CMCreateDeviceLinkProfile, CMCreateMultiProfileTransform, CreateDeviceLinkProfile, CreateMultiProfileTransform
-// left out, a table of what is not read, and a C table here is of bytes: CMConvertColorNameToIndex, ConvertColorNameToIndex
+// left out, a table of what is not read, and a C table here is of bytes: CMConvertColorNameToIndex, CMConvertIndexToColorName, ConvertColorNameToIndex, ConvertIndexToColorName
 // left out, an address answered through a pointer: CMCreateProfile, ColorProfileGetDisplayDefault, ColorProfileGetDisplayList, CreateProfileFromLogColorSpaceA
 // left out, an address, LPDEVCHARACTER: CMCreateTransform, CMCreateTransformExt
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): AssociateColorProfileWithDeviceW, CreateColorTransformW, CreateProfileFromLogColorSpaceW, DisassociateColorProfileFromDeviceW, EnumColorProfilesW, GetColorDirectoryW, GetStandardColorSpaceProfileW, InstallColorProfileW, OpenColorProfileW, RegisterCMMW, SetStandardColorSpaceProfileW, SetupColorMatchingW, UninstallColorProfileW, UnregisterCMMW, WcsOpenColorProfileW

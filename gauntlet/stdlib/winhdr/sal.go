@@ -31,7 +31,7 @@ var (
 	reStr  = regexp.MustCompile(`"([^"]*)"`)
 	silent = map[string]bool{ // said, and no declaration says it: of a check at the call, of an analyser's, of a caller's thread
 		"_Must_inspect_result_": true, "_Check_return_": true, "_Printf_format_string_": true, "_Scanf_format_string_": true, "_Const_": true, "_Points_to_data_": true,
-		"_Use_decl_annotations_": true, "_Pre_valid_": true, "_Post_valid_": true, "_Valid_": true, "_Literal_": true, "_Pre_notnull_": true, "_Notnull_": true, "_Always_": true,
+		"_Use_decl_annotations_": true, "_Pre_valid_": true, "_Post_valid_": true, "_Valid_": true, "_Literal_": true, "_Pre_notnull_": true, "_Notnull_": true,
 		"_Writable_elements_": true, "_Readable_elements_": true, "_Writable_bytes_": true, "_Readable_bytes_": true, "_Null_": true, "_Notliteral_": true, "_Enum_is_bitflag_": true}
 )
 
@@ -124,6 +124,12 @@ func (d *Dir) one(a Ann) {
 		return
 	case "OPTIONAL":
 		d.Opt = true
+		return
+	case "_Always_": // whatever the call answers, what is in it
+		r := &Reader{Types: map[string]*Type{}, toks: Lex(nil, a.Args, 0, 0)}
+		for r.tok() != "" {
+			d.one(r.annotation())
+		}
 		return
 	case "RESERVED", "__reserved", "_Reserved_":
 		d.Reserved, d.In, d.Opt = true, true, true

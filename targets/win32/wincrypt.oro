@@ -1975,18 +1975,23 @@ module windows/wincrypt {
 // left out, CERT_CHAIN_ENGINE_CONFIG: it holds an address, and a program has none to give: CertCreateCertificateChainEngine
 // left out, CERT_CHAIN_PARA: it holds an address, and a program has none to give: CertGetCertificateChain
 // left out, CERT_CHAIN_POLICY_PARA: it holds an address, and a program has none to give: CertVerifyCertificateChainPolicy
+// left out, CERT_EXTENSION: it holds an address, and a program has none to give: CertFindExtension
 // left out, CERT_INFO: it holds an address, and a program has none to give: CertCompareCertificate, CertGetIntendedKeyUsage, CertGetSubjectCertificateFromStore, CertVerifyCRLRevocation, CertVerifyTimeValidity, CertVerifyValidityNesting, CryptMsgVerifyCountersignatureEncoded
 // left out, CERT_NAME_INFO: it holds an address, and a program has none to give: CertFindRDNAttr
 // left out, CERT_PUBLIC_KEY_INFO: it holds an address, and a program has none to give: CertComparePublicKeyInfo, CertGetPublicKeyLength, CryptHashPublicKeyInfo, CryptImportPublicKeyInfo, CryptImportPublicKeyInfoEx, CryptImportPublicKeyInfoEx2, CryptVerifyCertificateSignature
+// left out, CERT_SELECT_CRITERIA: it holds an address, and a program has none to give: CertSelectCertificateChains
 // left out, CERT_STRONG_SIGN_PARA: it holds a union no one member of which says it whole: CertIsStrongHashToSign
 // left out, CMSG_SIGNED_ENCODE_INFO: it holds an address, and a program has none to give: CryptMsgSignCTL
+// left out, CMSG_SIGNER_ENCODE_INFO: it holds an address, and a program has none to give: CryptMsgCountersign, CryptMsgCountersignEncoded
 // left out, CRL_INFO: it holds an address, and a program has none to give: CertVerifyCRLTimeValidity
 // left out, CRYPT_ALGORITHM_IDENTIFIER: it holds an address, and a program has none to give: CryptSignCertificate
+// left out, CRYPT_ATTRIBUTE: it holds an address, and a program has none to give: CertCreateCTLEntryFromCertificateContextProperties, CertFindAttribute
 // left out, CRYPT_DECRYPT_MESSAGE_PARA: it holds an address, and a program has none to give: CryptDecryptAndVerifyMessageSignature, CryptDecryptMessage
 // left out, CRYPT_ENCRYPT_MESSAGE_PARA: it holds an address, and a program has none to give: CryptEncryptMessage
 // left out, CRYPT_HASH_MESSAGE_PARA: it holds an address, and a program has none to give: CryptHashMessage, CryptVerifyDetachedMessageHash, CryptVerifyMessageHash
 // left out, CRYPT_INTEGER_BLOB: it holds an address, and a program has none to give: CertCompareCertificateName, CertCompareIntegerBlob, CertCreateSelfSignCertificate, CertFindSubjectInSortedCTL, CertIsRDNAttrsInCertificateName, CertNameToStrA, CertRDNValueToStrA, CryptGetKeyIdentifierProperty, CryptSetKeyIdentifierProperty, PFXExportCertStore, PFXExportCertStoreEx, PFXImportCertStore, PFXIsPFXBlob, PFXVerifyPassword
 // left out, CRYPT_KEY_SIGN_MESSAGE_PARA: it holds an address, and a program has none to give: CryptSignMessageWithKey
+// left out, CRYPT_OID_FUNC_ENTRY: it holds an address, and a program has none to give: CryptInstallOIDFunctionAddress
 // left out, CRYPT_OID_INFO: it holds an address, and a program has none to give: CryptRegisterOIDInfo, CryptUnregisterOIDInfo
 // left out, CRYPT_PKCS8_IMPORT_PARAMS by value, and it holds a pointer: CryptImportPKCS8
 // left out, CRYPT_SIGN_MESSAGE_PARA: it holds an address, and a program has none to give: CryptSignAndEncryptMessage, CryptSignMessage
@@ -1997,11 +2002,6 @@ module windows/wincrypt {
 // left out, UTF-16 text: CertIsWeakHash, CryptFindLocalizedName, CryptHashCertificate2, CryptRegisterDefaultOIDFunction, CryptRetrieveTimeStamp, CryptUnregisterDefaultOIDFunction
 // left out, a handle of the program's written again through a pointer: CertFreeCertificateChainList
 // left out, a pointer to what the header does not say: CertEnumPhysicalStore, CertFindSubjectInCTL, CertRegisterPhysicalStore, CertRegisterSystemStore, CertSaveStore, CertUnregisterPhysicalStore, CertUnregisterSystemStore, CertVerifyCTLUsage, CryptEncodeObject, CryptEncodeObjectEx, CryptFindOIDInfo, CryptGetObjectUrl, CryptMsgCalculateEncodedLength, CryptMsgOpenToEncode, CryptMsgVerifyCountersignatureEncodedEx, CryptQueryObject, CryptSignAndEncodeCertificate, CryptVerifyCertificateSignatureEx
-// left out, a table of CERT_EXTENSION, and a C table here is of bytes: CertFindExtension
-// left out, a table of CERT_SELECT_CRITERIA, and a C table here is of bytes: CertSelectCertificateChains
-// left out, a table of CMSG_SIGNER_ENCODE_INFO, and a C table here is of bytes: CryptMsgCountersign, CryptMsgCountersignEncoded
-// left out, a table of CRYPT_ATTRIBUTE, and a C table here is of bytes: CertCreateCTLEntryFromCertificateContextProperties, CertFindAttribute
-// left out, a table of CRYPT_OID_FUNC_ENTRY, and a C table here is of bytes: CryptInstallOIDFunctionAddress
 // left out, a table of addresses: CertVerifyRevocation
 // left out, a table of handles: CertGetValidUsages, CryptMsgGetAndVerifySigner
 // left out, an address answered through a pointer: CertEnumSubjectInSortedCTL, CertFindCertificateInCRL, CryptGetDefaultOIDFunctionAddress, CryptGetOIDFunctionAddress, CryptRetrieveObjectByUrlA, CryptVerifyTimeStampSignature

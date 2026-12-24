@@ -1,0 +1,68 @@
+// Small answers of Windows', each one a person can reckon: a time, a random number, two blocks compared, a secret hidden and shown, a color, a sound's format, and what a process holds.
+//
+//   oro run examples/win/asked.oro
+//
+// Each is a function whose header says no direction of a pointer, or no count, and whose page does.
+use win/print
+use windows/winnt
+use windows/winternl
+use windows/dpapi
+use windows/olectl
+use windows/mmeapi
+use windows/msacm
+use windows/tlhelp32
+use windows/handleapi
+use windows/processthreadsapi
+
+fn told(what, n) { ignore(print.print_str(what ++ ": " ++ decimal(n))) }
+
+// the heaps a snapshot lists, up to a thousand
+fn heaps(snap) {
+    first = record { th32ProcessID : 0, th32HeapID : 0, dwFlags : 0 }
+    var h := first
+    var more := tlhelp32.Heap32ListFirst(snap, h)
+    var n := 0
+    loop k = 0 {
+        k >= 1000 || more == 0 -> ()
+        else -> {
+            n := k + 1
+            more := tlhelp32.Heap32ListNext(snap, h)
+            again(k + 1)
+        }
+    }
+    n
+}
+
+export fn main() {
+    // a second after 1970 began, in tenths of microseconds since 1601
+    var t := 116444736010000000
+    (s, ok) = winternl.RtlTimeToSecondsSince1970(t)
+    told("seconds since 1970", if ok != 0 { s } else { 0-1 })
+    // Lehmer's: 1 * 2147483629 + 2147483587 modulo 2^31 - 1
+    var seed := 1
+    told("after 1", winternl.RtlUniform(seed))
+    a = array { k : k ∈ 0..31 }
+    b = array { if k == 20 { 0 } else { k } : k ∈ 0..31 }
+    told("alike to", winnt.RtlCompareMemory(a, b, 32))
+    // hidden and shown again
+    var m := array { k : k ∈ 0..31 }
+    if dpapi.CryptProtectMemory(m, 0) == 0 { told("not hidden", 0) } else {
+        told("hidden, alike to a zero-based count", if m[0] == 0 && m[1] == 1 && m[2] == 2 && m[3] == 3 { 1 } else { 0 })
+        ignore(dpapi.CryptUnprotectMemory(m, 0))
+        told("shown, the last byte", m[31])
+    }
+    (c, _) = olectl.OleTranslateColor(1193046, 'none)
+    told("a color", c)
+    // CD sound into 8 bits, one channel: asked for the rest
+    cd = record { wFormatTag : 1, nChannels : 2, nSamplesPerSec : 44100, nAvgBytesPerSec : 176400, nBlockAlign : 4, wBitsPerSample : 16, cbSize : 0 }
+    var less := record { wFormatTag : 1, nChannels : 1, nSamplesPerSec : 0, nAvgBytesPerSec : 0, nBlockAlign : 0, wBitsPerSample : 8, cbSize : 0 }
+    bad = msacm.acmFormatSuggest('none, cd, less, 18, 720896)
+    told("bytes a second", if bad == 0 { less.nAvgBytesPerSec } else { 0-bad })
+    case tlhelp32.CreateToolhelp32Snapshot(1, processthreadsapi.GetCurrentProcessId()) {
+        'none -> told("no snapshot", 0)
+        'some(snap) -> {
+            told("has a heap", if heaps(snap) > 0 { 1 } else { 0 })
+            ignore(handleapi.CloseHandle(snap))
+        }
+    }
+}

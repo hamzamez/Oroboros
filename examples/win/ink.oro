@@ -16,6 +16,9 @@ fn row(dc, y ∈ 0..high) (0..wide) { loop x = 0, m = 0 { x >= wide -> m; else -
 
 fn count(dc) (0..area) { loop y = 0, n = 0 { y >= high -> n; else -> again(y + 1, n + row(dc, y)) } }
 
+// byte k of (10, 10), (50, 10), (10, 50)
+fn points(k ∈ 0..23) (0..255) { if k % 4 != 0 { 0 } else { if k == 8 || k == 20 { 50 } else { 10 } } }
+
 fn clear(dc) { ignore(wingdi.PatBlt(dc, 0, 0, wide, high, wingdi.BLACKNESS)) }
 
 fn told(dc, what) { ignore(print.print_str(what ++ ": " ++ decimal(count(dc)))); clear(dc) }
@@ -41,6 +44,10 @@ export fn main() {
     ignore(wingdi.EndPath(dc))
     ignore(wingdi.FillPath(dc))
     told(dc, "a triangle whose legs are 40")
+    // the same triangle by its points, a table of POINTs being its bytes: two integers of four bytes each, the lowest first
+    corners = alloc(array { points(k) : k ∈ 0..23 })
+    ignore(wingdi.Polygon(dc, corners, 3))
+    told(dc, "the same by its three points")
     // the clip is a region: only what is inside it is drawn
     ignore(wingdi.ExcludeClipRect(dc, 0, 0, 50, high))
     ignore(wingdi.PatBlt(dc, 0, 0, wide, high, wingdi.WHITENESS))

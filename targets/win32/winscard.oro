@@ -105,10 +105,10 @@ module windows/winscard {
     pub RSR_MATCH_TYPE_SERIAL_NUMBER = 2
     pub RSR_MATCH_TYPE_ALL_CARDS = 3
 }
+// left out, SAL says _When_ of a pointer, and no more: SCardListCardsA
 // left out, SCARD_READERSTATEA: it holds an address, and a program has none to give: SCardGetStatusChangeA, SCardLocateCardsA, SCardLocateCardsByATRA
 // left out, a pointer to what the header does not say: SCardFreeMemory
 // left out, a pointer whose direction the header does not say: GetOpenCardNameA, SCardUIDlgSelectCardA
-// left out, a table of GUID, and a C table here is of bytes: SCardListCardsA
 // left out, a table whose length is known only after the call: SCardReadCacheA
 // left out, bytes, and the header does not say how many: SCardIntroduceCardTypeA
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): GetOpenCardNameW, SCardAddReaderToGroupW, SCardConnectW, SCardForgetCardTypeW, SCardForgetReaderGroupW, SCardForgetReaderW, SCardGetCardTypeProviderNameW, SCardGetDeviceTypeIdW, SCardGetProviderIdW, SCardGetReaderDeviceInstanceIdW, SCardGetReaderIconW, SCardGetStatusChangeW, SCardIntroduceCardTypeW, SCardIntroduceReaderGroupW, SCardIntroduceReaderW, SCardListCardsW, SCardListInterfacesW, SCardListReaderGroupsW, SCardListReadersW, SCardListReadersWithDeviceInstanceIdW, SCardLocateCardsByATRW, SCardLocateCardsW, SCardReadCacheW, SCardRemoveReaderFromGroupW, SCardSetCardTypeProviderNameW, SCardStatusW, SCardUIDlgSelectCardW, SCardWriteCacheW

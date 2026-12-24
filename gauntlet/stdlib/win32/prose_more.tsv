@@ -95,3 +95,34 @@ wincrypt.CertAlgIdToOID	text		its page: "the null-terminated OID string", NULL w
 rpcdce.RpcStringBindingComposeA	is	StringBinding _Outptr_	its page: NULL only prevents the answer, which is all the function is for
 sddl.ConvertSidToStringSidA	lent	Sid	its page: [in], the SID to convert
 sddl.ConvertSecurityDescriptorToStringSecurityDescriptorA	lent	SecurityDescriptor	its page: [in], the descriptor to convert
+# What SAL says less of than is so: a function left out, and a domain its page states.
+wingdi.PolyPolygon	left	its points are as many as its counts add to, and SAL says one	its page: "a pointer to an array of POINT structures", as many as the counts beside it add to
+wingdi.PolyPolyline	left	its points are as many as its counts add to, and SAL says one	its page: "a pointer to an array of POINT structures", as many as the counts beside it add to
+wingdi.CreatePolyPolygonRgn	left	its points are as many as its counts add to, and SAL says one	its page: "a pointer to an array of POINT structures", as many as the counts beside it add to
+tdh.TdhEnumerateProviderFilters	left	a TDH_CONTEXT holds an address as a number	TDH_CONTEXT's page: for some of its types the value is a string's address, cast to a ULONGLONG
+mmeapi.waveOutOpen	where	fdwOpen / 65536 % 8 != 3	its page: with CALLBACK_FUNCTION, 0x30000 under the mask 0x70000, dwCallback is the address of a function to call, and a program has none to give
+mmeapi.waveInOpen	where	fdwOpen / 65536 % 8 != 3	its page: with CALLBACK_FUNCTION, 0x30000 under the mask 0x70000, dwCallback is the address of a function to call, and a program has none to give
+mmeapi.midiOutOpen	where	fdwOpen / 65536 % 8 != 3	its page: with CALLBACK_FUNCTION, 0x30000 under the mask 0x70000, dwCallback is the address of a function to call, and a program has none to give
+mmeapi.midiInOpen	where	fdwOpen / 65536 % 8 != 3	its page: with CALLBACK_FUNCTION, 0x30000 under the mask 0x70000, dwCallback is the address of a function to call, and a program has none to give
+mmeapi.midiStreamOpen	where	fdwOpen / 65536 % 8 != 3	its page: with CALLBACK_FUNCTION, 0x30000 under the mask 0x70000, dwCallback is the address of a function to call, and a program has none to give
+mmiscapi.DriverCallback	where	dwFlags % 8 != 3	its page: with DCB_FUNCTION, 3 under the mask 7, dwCallback is the address of a function to call
+mmeapi.waveOutMessage	left	a driver's message, whose words are addresses for the messages that say so	the words are "message-dependent": MCI_OPEN's second is the address of its parameters, and a number a program gives would be read as one
+mmeapi.waveInMessage	left	a driver's message, whose words are addresses for the messages that say so	the words are "message-dependent": MCI_OPEN's second is the address of its parameters, and a number a program gives would be read as one
+mmeapi.midiOutMessage	left	a driver's message, whose words are addresses for the messages that say so	the words are "message-dependent": MCI_OPEN's second is the address of its parameters, and a number a program gives would be read as one
+mmeapi.midiInMessage	left	a driver's message, whose words are addresses for the messages that say so	the words are "message-dependent": MCI_OPEN's second is the address of its parameters, and a number a program gives would be read as one
+mmeapi.auxOutMessage	left	a driver's message, whose words are addresses for the messages that say so	the words are "message-dependent": MCI_OPEN's second is the address of its parameters, and a number a program gives would be read as one
+mmeapi.mixerMessage	left	a driver's message, whose words are addresses for the messages that say so	the words are "message-dependent": MCI_OPEN's second is the address of its parameters, and a number a program gives would be read as one
+mmiscapi.SendDriverMessage	left	a driver's message, whose words are addresses for the messages that say so	the words are "message-dependent": MCI_OPEN's second is the address of its parameters, and a number a program gives would be read as one
+mmiscapi.DefDriverProc	left	a driver's message, whose words are addresses for the messages that say so	the words are "message-dependent": MCI_OPEN's second is the address of its parameters, and a number a program gives would be read as one
+mciapi.mciSendCommandA	left	a driver's message, whose words are addresses for the messages that say so	the words are "message-dependent": MCI_OPEN's second is the address of its parameters, and a number a program gives would be read as one
+# One of it, where the header says IN or OUT and no more: each page read.
+winuser.RegisterPowerSettingNotification	one	PowerSettingGuid	its page: [in], "The GUID of the power setting"
+ole2.OleGetIconOfClass	one	rclsid	its page: [in], "The CLSID for which the icon and string are to be requested"
+ole2.OleSetAutoConvert	one	clsidOld	its page: [in], "The CLSID of the object class to be converted"
+ole2.OleSetAutoConvert	one	clsidNew	its page: [in], "The CLSID of the object class that should replace clsidOld"
+winfax.FaxSetJobA	is	JobEntry _Reserved_	its page: "Not used, must be NULL"
+winfax.FaxSetConfigurationA	one	FaxConfig	its page: [in], "Pointer to a FAX_CONFIGURATION structure"
+winfax.FaxSetPortA	one	PortInfo	its page: [in], "Pointer to a FAX_PORT_INFO structure"
+winfax.FaxSetGlobalRoutingInfoA	one	RoutingInfo	its page: [in], "a buffer that contains a FAX_GLOBAL_ROUTING_INFO structure"
+winfax.FaxPrintCoverPageA	one	FaxContextInfo	its page: [in], "Pointer to a FAX_CONTEXT_INFO structure"
+winfax.FaxPrintCoverPageA	one	CoverPageInfo	its page: [in], "Pointer to a FAX_COVERPAGE_INFO structure"

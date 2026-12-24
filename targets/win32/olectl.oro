@@ -4,6 +4,8 @@ module windows/olectl {
     use windows/minwindef
     use windows/ocidl
     use windows/windef
+    use windows/winnt
+    pub fn OleTranslateColor(clr ∈ ocidl.OLE_COLOR, hpal ∈ Option(windef.HPALETTE)) (lpcolorref ∈ windef.COLORREF, r ∈ winnt.HRESULT) { host expr call OleTranslateColor(clr, hpal, &lpcolorref) stdcall lib "oleaut32" }
     pub fn OleIconToCursor(hinstExe ∈ minwindef.HINSTANCE, hIcon ∈ windef.HICON) (r ∈ Option(windef.HCURSOR)) { host expr call OleIconToCursor stdcall lib "oleaut32" niche NULL }
     pub PICTYPE_UNINITIALIZED = -1
     pub PICTYPE_NONE = 0
@@ -236,4 +238,4 @@ module windows/olectl {
 // left out, UTF-16 text: OleCreatePropertyFrame, OleLoadPicturePath
 // left out, VARIANT: it differs between x86_64 and i686: OleLoadPictureFile, OleLoadPictureFileEx
 // left out, a COM interface: OleLoadPicture, OleLoadPictureEx, OleSavePictureFile
-// left out, a pointer whose direction the header does not say: OleCreateFontIndirect, OleCreatePictureIndirect, OleCreatePropertyFrameIndirect, OleTranslateColor
+// left out, a pointer whose direction the header does not say: OleCreateFontIndirect, OleCreatePictureIndirect, OleCreatePropertyFrameIndirect

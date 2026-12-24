@@ -14,10 +14,9 @@ module windows/aclapi {
     pub fn GetMultipleTrusteeOperationA(pTrustee ∈ Option(ptr)) (r ∈ accctrl.MULTIPLE_TRUSTEE_OPERATION) { host expr call GetMultipleTrusteeOperationA stdcall lib "advapi32" }
 }
 // left out, ACL: it is the head of a longer one, which the host reads past it: GetAuditedPermissionsFromAclA, GetEffectiveRightsFromAclA, GetExplicitEntriesFromAclA
-// left out, EXPLICIT_ACCESS_A: it holds an address, and a program has none to give: BuildExplicitAccessWithNameA, BuildImpersonateExplicitAccessWithNameA
+// left out, EXPLICIT_ACCESS_A: it holds an address, and a program has none to give: BuildExplicitAccessWithNameA, BuildImpersonateExplicitAccessWithNameA, BuildSecurityDescriptorA, SetEntriesInAclA
+// left out, INHERITED_FROMW: it holds an address, and a program has none to give: FreeInheritedFromArray
 // left out, TRUSTEE_A: it holds an address, and a program has none to give: BuildImpersonateTrusteeA, BuildTrusteeWithNameA, BuildTrusteeWithObjectsAndNameA, BuildTrusteeWithObjectsAndSidA, BuildTrusteeWithSidA, GetTrusteeFormA, GetTrusteeNameA
-// left out, a table of EXPLICIT_ACCESS_A, and a C table here is of bytes: BuildSecurityDescriptorA, SetEntriesInAclA
-// left out, a table of INHERITED_FROMW, and a C table here is of bytes: FreeInheritedFromArray
 // left out, a table of addresses: GetInheritanceSourceA
 // left out, an address answered through a pointer: LookupSecurityDescriptorPartsA
 // left out, it answers an address: GetMultipleTrusteeA

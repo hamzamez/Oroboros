@@ -94,7 +94,6 @@ wingdi.GetTextCharacterExtra	lent	hdc	its page: "Handle to the device context", 
 wingdi.GetTextCharset	lent	hdc	its page: "Handle to a device context", and no word of its end
 wingdi.GetTextCharsetInfo	lent	hdc	its page: "Handle to a device context", and no word of its end
 wingdi.GetTextColor	lent	hdc	its page: "Handle to the device context", and no word of its end
-wingdi.GetTextExtentExPointA	lent	hdc	its page: "A handle to the device context", and no word of its end
 wingdi.GetTextExtentPointA	lent	hdc	its page: "A handle to the device context", and no word of its end
 wingdi.GetTextFaceA	lent	hdc	its page: "A handle to the device context", and no word of its end
 wingdi.GetViewportExtEx	lent	hdc	its page: "A handle to the device context", and no word of its end
@@ -172,3 +171,4 @@ winuser.ScrollDC	lent	hDC	its page: it is given the device context to work in, a
 winuser.UpdateLayeredWindow	lent	hdcDst	its page: it is given the device context to work in, and says no word of its end
 winuser.UpdateLayeredWindow	lent	hdcSrc	its page: it is given the device context to work in, and says no word of its end
 winuser.WindowFromDC	lent	hDC	its page: "Handle to the device context from which a handle to the associated window is to be retrieved", and no word of its end
+wingdi.GetTextExtentExPointA	lent	hdc	its page: "A handle to the device context", and no word of its end

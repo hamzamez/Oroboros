@@ -83,6 +83,8 @@ module windows/winbase {
     pub set COMMTIMEOUTS = record { ReadIntervalTimeout ∈ minwindef.DWORD, ReadTotalTimeoutMultiplier ∈ minwindef.DWORD, ReadTotalTimeoutConstant ∈ minwindef.DWORD, WriteTotalTimeoutMultiplier ∈ minwindef.DWORD, WriteTotalTimeoutConstant ∈ minwindef.DWORD }
     repr COMMTIMEOUTS c(ReadIntervalTimeout, ReadTotalTimeoutMultiplier, ReadTotalTimeoutConstant, WriteTotalTimeoutMultiplier, WriteTotalTimeoutConstant)
     pub set DEP_SYSTEM_POLICY_TYPE = -2^31..2^31-1
+    pub set FILE_BASIC_INFO = record { CreationTime ∈ winnt.LARGE_INTEGER, LastAccessTime ∈ winnt.LARGE_INTEGER, LastWriteTime ∈ winnt.LARGE_INTEGER, ChangeTime ∈ winnt.LARGE_INTEGER, FileAttributes ∈ minwindef.DWORD }
+    repr FILE_BASIC_INFO c(CreationTime, LastAccessTime, LastWriteTime, ChangeTime, FileAttributes)
     pub set FILE_ID_TYPE = -2^31..2^31-1
     pub set HW_PROFILE_INFOA = record { dwDockInfo ∈ minwindef.DWORD, szHwProfileGuid ∈ Array(0..255), szHwProfileName ∈ Array(0..255) }
     repr HW_PROFILE_INFOA c(dwDockInfo, szHwProfileGuid[39], szHwProfileName[80])
@@ -163,6 +165,7 @@ module windows/winbase {
     pub fn TransmitCommChar(hFile ∈ winnt.HANDLE, cChar ∈ winnt.CHAR) (r ∈ minwindef.BOOL) { host expr call TransmitCommChar stdcall lib "kernel32" }
     pub fn WaitCommEvent(hFile ∈ winnt.HANDLE, lpEvtMask ∈ minwindef.DWORD inout, lpOverlapped ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call WaitCommEvent(hFile, &lpEvtMask, lpOverlapped) stdcall lib "kernel32" }
     pub fn OpenCommPort(uPortNumber ∈ minwindef.ULONG, dwDesiredAccess ∈ minwindef.DWORD, dwFlagsAndAttributes ∈ minwindef.DWORD) (r ∈ Option(winnt.HANDLE)) { host expr call OpenCommPort stdcall lib "api-ms-win-core-comm-l1-1-1" niche -1 }
+    pub fn GetCommPorts(lpPortNumbers ∈ Array(0..255) inout, uPortNumbersCount ∈ minwindef.ULONG) (puPortNumbersFound ∈ minwindef.ULONG, r ∈ minwindef.ULONG) where 4 * uPortNumbersCount <= len(lpPortNumbers) { host expr call GetCommPorts(lpPortNumbers, uPortNumbersCount, &puPortNumbersFound) stdcall lib "api-ms-win-core-comm-l1-1-2" }
     pub fn SetTapePosition(hDevice ∈ winnt.HANDLE, dwPositionMethod ∈ minwindef.DWORD, dwPartition ∈ minwindef.DWORD, dwOffsetLow ∈ minwindef.DWORD, dwOffsetHigh ∈ minwindef.DWORD, bImmediate ∈ minwindef.BOOL) (r ∈ minwindef.DWORD) { host expr call SetTapePosition stdcall lib "kernel32" }
     pub fn GetTapePosition(hDevice ∈ winnt.HANDLE, dwPositionType ∈ minwindef.DWORD) (lpdwPartition ∈ minwindef.DWORD, lpdwOffsetLow ∈ minwindef.DWORD, lpdwOffsetHigh ∈ minwindef.DWORD, r ∈ minwindef.DWORD) { host expr call GetTapePosition(hDevice, dwPositionType, &lpdwPartition, &lpdwOffsetLow, &lpdwOffsetHigh) stdcall lib "kernel32" }
     pub fn PrepareTape(hDevice ∈ winnt.HANDLE, dwOperation ∈ minwindef.DWORD, bImmediate ∈ minwindef.BOOL) (r ∈ minwindef.DWORD) { host expr call PrepareTape stdcall lib "kernel32" }
@@ -1304,6 +1307,7 @@ module windows/winbase {
 // left out, CUSTOM_SYSTEM_EVENT_TRIGGER_CONFIG: it holds an address, and a program has none to give: RaiseCustomSystemEventTrigger
 // left out, DCB: DCB has a field of bits: BuildCommDCBA, BuildCommDCBAndTimeoutsA, GetCommState, SetCommState
 // left out, FILE_ID_DESCRIPTOR: it holds a union no one member of which says it whole: OpenFileById
+// left out, JOB_SET_ARRAY: it holds an address, and a program has none to give: CreateJobSet
 // left out, PERFORMANCE_DATA: its field HwCounters is an array of HARDWARE_COUNTER_DATA, and only bytes are held inside a record: ReadThreadProfilingData
 // left out, PRIVILEGE_SET: its last field, Privilege, is as long as the rest of it: PrivilegedServiceAuditAlarmA
 // left out, REASON_CONTEXT: it holds a union no one member of which says it whole: PowerCreateRequest
@@ -1317,8 +1321,6 @@ module windows/winbase {
 // left out, a count written sizeof(WIN32_FILE_ATTRIBUTE_DATA): GetFileAttributesTransactedA
 // left out, a handle of the program's written again through a pointer: AddIntegrityLabelToBoundaryDescriptor
 // left out, a pointer to what the header does not say: AccessCheckByTypeAndAuditAlarmA, AccessCheckByTypeResultListAndAuditAlarmA, AccessCheckByTypeResultListAndAuditAlarmByHandleA, CloseEncryptedFileRaw, CreatePrivateNamespaceA, DeleteFiber, GlobalHandle, LoadModule, LocalHandle, ObjectCloseAuditAlarmA, ObjectDeleteAuditAlarmA, ObjectOpenAuditAlarmA, ObjectPrivilegeAuditAlarmA, OpenPrivateNamespaceA, SetTapeParameters, SwitchToFiber
-// left out, a table of JOB_SET_ARRAY, and a C table here is of bytes: CreateJobSet
-// left out, a table of ULONG, and a C table here is of bytes: GetCommPorts
 // left out, a table of addresses: MapUserPhysicalPagesScatter, ReportEventA
 // left out, an address answered through a pointer: BackupRead, BackupSeek, BackupWrite, GetApplicationRecoveryCallback, InitializeContext, InitializeContext2, OpenEncryptedFileRawA
 // left out, an address, LPLDT_ENTRY: GetThreadSelectorEntry

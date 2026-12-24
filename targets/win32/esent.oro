@@ -30,6 +30,7 @@ module windows/esent {
     pub set JET_INT32 = -2^31..2^31-1
     pub set JET_INT64 = -2^63..2^63-1
     pub set JET_LANGID = 0..2^16-1
+    pub set JET_LCID = 0..2^32-1
     pub set JET_LOGINFO_A = record { ulGenLow ∈ JET_UINT32, ulGenHigh ∈ JET_UINT32, szBaseName ∈ Array(0..255) }
     repr JET_LOGINFO_A c(cbSize ∈ JET_UINT32 = size, ulGenLow, ulGenHigh, szBaseName[4])
     pub set JET_LS = basetsd.ULONG_PTR
@@ -64,6 +65,8 @@ module windows/esent {
     pub set JET_UINT16 = 0..2^16-1
     pub set JET_UINT32 = 0..2^32-1
     pub set JET_UINT64 = 0..2^64-1
+    pub set JET_UNICODEINDEX = record { lcid ∈ JET_LCID, dwMapFlags ∈ JET_UINT32 }
+    repr JET_UNICODEINDEX c(lcid, dwMapFlags)
     pub fn JetInit(pinstance ∈ Option(ptr)) (r ∈ JET_ERR) { host expr call JetInit stdcall lib "esent" }
     pub fn JetInit_pinstance(pinstance ∈ JET_INSTANCE inout) (r ∈ JET_ERR) { host expr call JetInit(&pinstance) stdcall lib "esent" }
     pub fn JetInit2(pinstance ∈ Option(ptr), grbit ∈ JET_GRBIT) (r ∈ JET_ERR) { host expr call JetInit2 stdcall lib "esent" }
@@ -193,6 +196,10 @@ module windows/esent {
     pub fn JetGotoSecondaryIndexBookmark(sesid ∈ JET_SESID, tableid ∈ JET_TABLEID, pvSecondaryKey ∈ Array(0..255), pvPrimaryBookmark ∈ Array(0..255), grbit ∈ JET_GRBIT) (r ∈ JET_ERR) where len(pvSecondaryKey) <= 2^32-1 && len(pvPrimaryBookmark) <= 2^32-1 ensure pvSecondaryKey' == pvSecondaryKey && pvPrimaryBookmark' == pvPrimaryBookmark { host expr call JetGotoSecondaryIndexBookmark(sesid, tableid, pvSecondaryKey, len(pvSecondaryKey), pvPrimaryBookmark, len(pvPrimaryBookmark), grbit) stdcall lib "esent" }
     pub fn JetGotoSecondaryIndexBookmark_null(sesid ∈ JET_SESID, tableid ∈ JET_TABLEID, pvSecondaryKey ∈ Array(0..255), cbPrimaryBookmark ∈ JET_UINT32, grbit ∈ JET_GRBIT) (r ∈ JET_ERR) where len(pvSecondaryKey) <= 2^32-1 && cbPrimaryBookmark == 0 ensure pvSecondaryKey' == pvSecondaryKey { host expr call JetGotoSecondaryIndexBookmark(sesid, tableid, pvSecondaryKey, len(pvSecondaryKey), NULL, cbPrimaryBookmark, grbit) stdcall lib "esent" }
     pub fn JetComputeStats(sesid ∈ JET_SESID, tableid ∈ JET_TABLEID) (r ∈ JET_ERR) { host expr call JetComputeStats stdcall lib "esent" }
+    pub fn JetOpenTempTable(sesid ∈ JET_SESID, prgcolumndef ∈ Array(0..255), ccolumn ∈ JET_UINT32, grbit ∈ JET_GRBIT, prgcolumnid ∈ Array(0..255) inout) (ptableid ∈ JET_TABLEID, r ∈ JET_ERR) where 28 * ccolumn <= len(prgcolumndef) && 4 * ccolumn <= len(prgcolumnid) ensure prgcolumndef' == prgcolumndef { host expr call JetOpenTempTable(sesid, prgcolumndef, ccolumn, grbit, &ptableid, prgcolumnid) stdcall lib "esent" }
+    pub fn JetOpenTempTable2(sesid ∈ JET_SESID, prgcolumndef ∈ Array(0..255), ccolumn ∈ JET_UINT32, lcid ∈ JET_LCID, grbit ∈ JET_GRBIT, prgcolumnid ∈ Array(0..255) inout) (ptableid ∈ JET_TABLEID, r ∈ JET_ERR) where 28 * ccolumn <= len(prgcolumndef) && 4 * ccolumn <= len(prgcolumnid) ensure prgcolumndef' == prgcolumndef { host expr call JetOpenTempTable2(sesid, prgcolumndef, ccolumn, lcid, grbit, &ptableid, prgcolumnid) stdcall lib "esent" }
+    pub fn JetOpenTempTable3(sesid ∈ JET_SESID, prgcolumndef ∈ Array(0..255), ccolumn ∈ JET_UINT32, pidxunicode ∈ Option(ptr), grbit ∈ JET_GRBIT, prgcolumnid ∈ Array(0..255) inout) (ptableid ∈ JET_TABLEID, r ∈ JET_ERR) where 28 * ccolumn <= len(prgcolumndef) && 4 * ccolumn <= len(prgcolumnid) ensure prgcolumndef' == prgcolumndef { host expr call JetOpenTempTable3(sesid, prgcolumndef, ccolumn, pidxunicode, grbit, &ptableid, prgcolumnid) stdcall lib "esent" }
+    pub fn JetOpenTempTable3_pidxunicode(sesid ∈ JET_SESID, prgcolumndef ∈ Array(0..255), ccolumn ∈ JET_UINT32, pidxunicode ∈ JET_UNICODEINDEX, grbit ∈ JET_GRBIT, prgcolumnid ∈ Array(0..255) inout) (ptableid ∈ JET_TABLEID, r ∈ JET_ERR) where 28 * ccolumn <= len(prgcolumndef) && 4 * ccolumn <= len(prgcolumnid) ensure prgcolumndef' == prgcolumndef { host expr call JetOpenTempTable3(sesid, prgcolumndef, ccolumn, &pidxunicode, grbit, &ptableid, prgcolumnid) stdcall lib "esent" }
     pub fn JetBackupA(szBackupPath ∈ String, grbit ∈ JET_GRBIT, pfnStatus ∈ Option(ptr)) (r ∈ JET_ERR) where nulfree(szBackupPath) { host expr call JetBackupA stdcall lib "esent" }
     pub fn JetBackupInstanceA(instance ∈ JET_INSTANCE, szBackupPath ∈ String, grbit ∈ JET_GRBIT, pfnStatus ∈ Option(ptr)) (r ∈ JET_ERR) where nulfree(szBackupPath) { host expr call JetBackupInstanceA stdcall lib "esent" }
     pub fn JetRestoreA(szSource ∈ String, pfn ∈ Option(ptr)) (r ∈ JET_ERR) where nulfree(szSource) { host expr call JetRestoreA stdcall lib "esent" }
@@ -1290,26 +1297,25 @@ module windows/esent {
     pub JET_IndexCheckingDeferToOpenTable = 2
     pub JET_IndexCheckingMax = 3
 }
+// left out, JET_ENUMCOLUMNID: it holds an address, and a program has none to give: JetEnumerateColumns
+// left out, JET_INDEXCREATE2_A: it holds an address, and a program has none to give: JetCreateIndex3A
+// left out, JET_INDEXCREATE3_A: it holds an address, and a program has none to give: JetCreateIndex4A
+// left out, JET_INDEXCREATE_A: it holds an address, and a program has none to give: JetCreateIndex2A
+// left out, JET_INDEX_COLUMN: it holds an address, and a program has none to give: JetSetCursorFilter
+// left out, JET_INDEX_RANGE: it holds an address, and a program has none to give: JetPrereadIndexRanges
 // left out, JET_OPENTEMPORARYTABLE2: it holds an address, and a program has none to give: JetOpenTemporaryTable2
 // left out, JET_OPENTEMPORARYTABLE: it holds an address, and a program has none to give: JetOpenTemporaryTable
+// left out, JET_RETRIEVECOLUMN: it holds an address, and a program has none to give: JetRetrieveColumns
+// left out, JET_RSTMAP_A: it holds an address, and a program has none to give: JetExternalRestore2A, JetExternalRestoreA
+// left out, JET_SETCOLUMN: it holds an address, and a program has none to give: JetSetColumns
+// left out, JET_SETSYSPARAM_A: it holds an address, and a program has none to give: JetEnableMultiInstanceA
 // left out, JET_TABLECREATE2_A: it holds an address, and a program has none to give: JetCreateTableColumnIndex2A
 // left out, JET_TABLECREATE3_A: it holds an address, and a program has none to give: JetCreateTableColumnIndex3A
 // left out, JET_TABLECREATE4_A: it holds an address, and a program has none to give: JetCreateTableColumnIndex4A
 // left out, JET_TABLECREATE_A: it holds an address, and a program has none to give: JetCreateTableColumnIndexA
 // left out, a pointer to what the header does not say: JetGetSessionParameter
 // left out, a pointer whose direction the header does not say: JetFreeBuffer
-// left out, a table of JET_COLUMNDEF, and a C table here is of bytes: JetOpenTempTable, JetOpenTempTable2, JetOpenTempTable3
-// left out, a table of JET_ENUMCOLUMNID, and a C table here is of bytes: JetEnumerateColumns
-// left out, a table of JET_INDEXCREATE2_A, and a C table here is of bytes: JetCreateIndex3A
-// left out, a table of JET_INDEXCREATE3_A, and a C table here is of bytes: JetCreateIndex4A
-// left out, a table of JET_INDEXCREATE_A, and a C table here is of bytes: JetCreateIndex2A
 // left out, a table of JET_INDEXRANGE, and a C table here is of bytes: JetIntersectIndexes
-// left out, a table of JET_INDEX_COLUMN, and a C table here is of bytes: JetSetCursorFilter
-// left out, a table of JET_INDEX_RANGE, and a C table here is of bytes: JetPrereadIndexRanges
-// left out, a table of JET_RETRIEVECOLUMN, and a C table here is of bytes: JetRetrieveColumns
-// left out, a table of JET_RSTMAP_A, and a C table here is of bytes: JetExternalRestore2A, JetExternalRestoreA
-// left out, a table of JET_SETCOLUMN, and a C table here is of bytes: JetSetColumns
-// left out, a table of JET_SETSYSPARAM_A, and a C table here is of bytes: JetEnableMultiInstanceA
 // left out, a table of addresses: JetPrereadKeys
 // left out, an address answered through a pointer: JetGetInstanceInfoA, JetOSSnapshotFreezeA, JetOSSnapshotGetFreezeInfoA
 // left out, it is given a function, and SAL does not say until when the host calls it: JetCompactA, JetDefragment2A, JetDefragment3A, JetRegisterCallback

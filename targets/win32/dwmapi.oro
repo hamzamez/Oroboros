@@ -54,7 +54,9 @@ module windows/dwmapi {
     pub fn DwmDetachMilContent(hwnd ∈ windef.HWND) (r ∈ winnt.HRESULT) { host expr call DwmDetachMilContent stdcall lib "dwmapi" }
     pub fn DwmFlush() (r ∈ winnt.HRESULT) { host expr call DwmFlush stdcall lib "dwmapi" }
     pub fn DwmGetGraphicsStreamClient(uIndex ∈ minwindef.UINT) (pClientUuid ∈ guiddef.GUID, r ∈ winnt.HRESULT) { host expr call DwmGetGraphicsStreamClient(uIndex, &pClientUuid) stdcall lib "dwmapi" }
+    pub fn DwmGetTransportAttributes(pfIsRemoting ∈ Array(0..255) inout, pfIsConnected ∈ Array(0..255) inout, pDwGeneration ∈ Array(0..255) inout) (r ∈ winnt.HRESULT) where len(pfIsRemoting) >= 4 && len(pfIsConnected) >= 4 && len(pDwGeneration) >= 4 { host expr call DwmGetTransportAttributes stdcall lib "dwmapi" }
     pub fn DwmTransitionOwnedWindow(hwnd ∈ windef.HWND, target_ ∈ DWMTRANSITION_OWNEDWINDOW_TARGET) (r ∈ winnt.HRESULT) { host expr call DwmTransitionOwnedWindow stdcall lib "dwmapi" }
+    pub fn DwmRenderGesture(gt ∈ GESTURE_TYPE, cContacts ∈ minwindef.UINT, pdwPointerID ∈ Array(0..255), pPoints ∈ Array(0..255)) (r ∈ winnt.HRESULT) where 4 * cContacts <= len(pdwPointerID) && 8 * cContacts <= len(pPoints) ensure pdwPointerID' == pdwPointerID && pPoints' == pPoints { host expr call DwmRenderGesture stdcall lib "dwmapi" }
     pub fn DwmTetherContact(dwPointerID ∈ minwindef.DWORD, fEnable ∈ minwindef.BOOL, ptTether ∈ windef.POINT) (r ∈ winnt.HRESULT) { host expr call DwmTetherContact stdcall lib "dwmapi" }
     pub fn DwmShowContact(dwPointerID ∈ minwindef.DWORD, eShowContact ∈ DWM_SHOWCONTACT) (r ∈ winnt.HRESULT) { host expr call DwmShowContact stdcall lib "dwmapi" }
     pub fn DwmGetUnmetTabRequirements(appWindow ∈ Option(windef.HWND)) (value ∈ DWM_TAB_WINDOW_REQUIREMENTS, r ∈ winnt.HRESULT) { host expr call DwmGetUnmetTabRequirements(appWindow, &value) stdcall lib "dwmapi" }
@@ -155,5 +157,3 @@ module windows/dwmapi {
     pub DWMTWR_APP_COMPAT = 512
 }
 // left out, MilMatrix3x2D: its field S_11 is a floating-point number: DwmGetGraphicsStreamTransformHint
-// left out, a table of BOOL, and a C table here is of bytes: DwmGetTransportAttributes
-// left out, a table of DWORD, and a C table here is of bytes: DwmRenderGesture

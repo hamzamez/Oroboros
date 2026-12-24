@@ -67,11 +67,12 @@ module windows/wdspxe {
     pub PXE_PROV_FILTER_PXE_ONLY = 2
 }
 // left out, PXE_ADDRESS: it holds a union no one member of which says it whole: PxeSendReply
+// left out, PXE_DHCPV6_NESTED_RELAY_MESSAGE: it holds an address, and a program has none to give: PxeDhcpv6CreateRelayRepl
 // left out, PXE_PROVIDER: it holds an address, and a program has none to give: PxeProviderFreeInfo
 // left out, SAL says _Outptr_opt_result_bytebuffer_ of a pointer, and no more: PxeDhcpGetOptionValue, PxeDhcpGetVendorOptionValue, PxeDhcpv6GetOptionValue, PxeDhcpv6GetVendorOptionValue
 // left out, UTF-16 text: PxeProviderQueryIndex, PxeProviderRegister, PxeProviderUnRegister, PxeTraceV
 // left out, a pointer to what the header does not say: PxePacketFree, PxeRegisterCallback
-// left out, a table of PXE_DHCPV6_NESTED_RELAY_MESSAGE, and a C table here is of bytes: PxeDhcpv6CreateRelayRepl, PxeDhcpv6ParseRelayForw
+// left out, a table of PXE_DHCPV6_NESTED_RELAY_MESSAGE, and a C table here is of bytes: PxeDhcpv6ParseRelayForw
 // left out, an address answered through a pointer: PxeProviderEnumNext
 // left out, it answers an address: PxePacketAllocate
 // left out, it takes any number of arguments: PxeTrace

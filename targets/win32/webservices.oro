@@ -1082,27 +1082,27 @@ module windows/webservices {
 // left out, UTF-16 text: WsReadChars, WsTrimXmlWhitespace, WsVerifyXmlNCName, WsWriteChars
 // left out, WS_ASYNC_STATE: it holds an address, and a program has none to give: WsAsyncExecute
 // left out, WS_ATTRIBUTE_DESCRIPTION: it holds an address, and a program has none to give: WsReadAttribute, WsWriteAttribute
+// left out, WS_CHANNEL_PROPERTY: it holds an address, and a program has none to give: WsCreateChannel, WsCreateChannelForListener
 // left out, WS_ELEMENT_DESCRIPTION: it holds an address, and a program has none to give: WsAddCustomHeader, WsGetCustomHeader, WsReadBody, WsReadElement, WsWriteBody, WsWriteElement
 // left out, WS_ENDPOINT_ADDRESS: it holds an address, and a program has none to give: WsOpenChannel, WsOpenServiceProxy, WsReadEndpointAddressExtension
+// left out, WS_ERROR_PROPERTY: it holds an address, and a program has none to give: WsCreateError
 // left out, WS_FAULT_DETAIL_DESCRIPTION: it holds an address, and a program has none to give: WsGetFaultErrorDetail, WsSetFaultErrorDetail
+// left out, WS_LISTENER_PROPERTY: it holds an address, and a program has none to give: WsCreateListener
 // left out, WS_MESSAGE_DESCRIPTION: it holds an address, and a program has none to give: WsRequestReply, WsSendMessage, WsSendReplyMessage
+// left out, WS_MESSAGE_PROPERTY: it holds an address, and a program has none to give: WsCreateMessage, WsCreateMessageForChannel
+// left out, WS_METADATA_PROPERTY: it holds an address, and a program has none to give: WsCreateMetadata
 // left out, WS_OPERATION_DESCRIPTION: it holds an address, and a program has none to give: WsCall
 // left out, WS_POLICY_CONSTRAINTS: it holds an address, and a program has none to give: WsMatchPolicyAlternative
+// left out, WS_PROXY_PROPERTY: it holds an address, and a program has none to give: WsCreateServiceProxy, WsCreateServiceProxyFromTemplate
+// left out, WS_REQUEST_SECURITY_TOKEN_PROPERTY: it holds an address, and a program has none to give: WsRequestSecurityToken
+// left out, WS_SERVICE_ENDPOINT_PROPERTY: it holds an address, and a program has none to give: WsCreateServiceEndpointFromTemplate
 // left out, WS_STRING: it holds an address, and a program has none to give: WsAddErrorString, WsCombineUrl, WsDecodeUrl, WsOpenListener, WsReadMetadata
+// left out, WS_XML_BUFFER_PROPERTY: it holds an address, and a program has none to give: WsCreateXmlBuffer
 // left out, WS_XML_NODE_POSITION: it holds an address, and a program has none to give: WsMarkHeaderAsUnderstood, WsRemoveNode, WsSetReaderPosition, WsSetWriterPosition
+// left out, WS_XML_READER_PROPERTY: it holds an address, and a program has none to give: WsCreateReader, WsReadXmlBufferFromBytes, WsSetInput, WsSetInputToBuffer
+// left out, WS_XML_SECURITY_TOKEN_PROPERTY: it holds an address, and a program has none to give: WsCreateXmlSecurityToken
 // left out, WS_XML_STRING: it holds an address, and a program has none to give: WsAddMappedHeader, WsFindAttribute, WsGetMappedHeader, WsGetNamespaceFromPrefix, WsGetPrefixFromNamespace, WsGetXmlAttribute, WsReadArray, WsRemoveCustomHeader, WsRemoveMappedHeader, WsWriteArray, WsWriteQualifiedName, WsWriteStartAttribute, WsWriteStartElement, WsWriteXmlnsAttribute, WsXmlStringEquals
-// left out, a table of WS_CHANNEL_PROPERTY, and a C table here is of bytes: WsCreateChannel, WsCreateChannelForListener
-// left out, a table of WS_ERROR_PROPERTY, and a C table here is of bytes: WsCreateError
-// left out, a table of WS_LISTENER_PROPERTY, and a C table here is of bytes: WsCreateListener
-// left out, a table of WS_MESSAGE_PROPERTY, and a C table here is of bytes: WsCreateMessage, WsCreateMessageForChannel
-// left out, a table of WS_METADATA_PROPERTY, and a C table here is of bytes: WsCreateMetadata
-// left out, a table of WS_PROXY_PROPERTY, and a C table here is of bytes: WsCreateServiceProxy, WsCreateServiceProxyFromTemplate
-// left out, a table of WS_REQUEST_SECURITY_TOKEN_PROPERTY, and a C table here is of bytes: WsRequestSecurityToken
-// left out, a table of WS_SERVICE_ENDPOINT_PROPERTY, and a C table here is of bytes: WsCreateServiceEndpointFromTemplate
-// left out, a table of WS_XML_BUFFER_PROPERTY, and a C table here is of bytes: WsCreateXmlBuffer
-// left out, a table of WS_XML_READER_PROPERTY, and a C table here is of bytes: WsCreateReader, WsReadXmlBufferFromBytes, WsSetInput, WsSetInputToBuffer
-// left out, a table of WS_XML_SECURITY_TOKEN_PROPERTY, and a C table here is of bytes: WsCreateXmlSecurityToken
-// left out, a table of WS_XML_WRITER_PROPERTY, and a C table here is of bytes: WsCreateWriter, WsSetOutput, WsSetOutputToBuffer, WsWriteXmlBufferToBytes
+// left out, WS_XML_WRITER_PROPERTY: it holds an address, and a program has none to give: WsCreateWriter, WsSetOutput, WsSetOutputToBuffer, WsWriteXmlBufferToBytes
 // left out, a table of addresses: WsCreateServiceHost, WsReceiveMessage
 // left out, an address answered through a pointer: WsGetDictionary, WsGetMissingMetadataDocumentAddress, WsGetReaderNode
 // left out, it is given a function, and SAL does not say until when the host calls it: WsPullBytes, WsPushBytes, WsRegisterOperationForCancel, WsStartReaderCanonicalization, WsStartWriterCanonicalization

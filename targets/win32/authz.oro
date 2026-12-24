@@ -105,9 +105,9 @@ module windows/authz {
 // left out, AUTHZ_ACCESS_REQUEST: it holds an address, and a program has none to give: AuthzAccessCheck, AuthzCachedAccessCheck, AuthzEvaluateSacl, AuthzOpenObjectAudit
 // left out, AUTHZ_RPC_INIT_INFO_CLIENT: it holds an address, and a program has none to give: AuthzInitializeRemoteResourceManager
 // left out, AUTHZ_SOURCE_SCHEMA_REGISTRATION: it holds a union no one member of which says it whole: AuthzEnumerateSecurityEventSources, AuthzInstallSecurityEventSource
+// left out, SID_AND_ATTRIBUTES: it holds an address, and a program has none to give: AuthzSetAppContainerInformation
 // left out, UTF-16 text: AuthzRegisterSecurityEventSource, AuthzUninstallSecurityEventSource
 // left out, a handle of the program's written again through a pointer: AuthzUnregisterSecurityEventSource
 // left out, a pointer to what the header does not say: AuthzGetInformationFromContext, AuthzInitializeContextFromAuthzContext
-// left out, a table of SID_AND_ATTRIBUTES, and a C table here is of bytes: AuthzSetAppContainerInformation
 // left out, it is given a function, and SAL does not say until when the host calls it: AuthzRegisterCapChangeNotification
 // left out, it takes any number of arguments: AuthzInitializeObjectAccessAuditEvent, AuthzInitializeObjectAccessAuditEvent2, AuthzReportSecurityEvent

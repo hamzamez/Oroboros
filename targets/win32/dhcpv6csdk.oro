@@ -2,6 +2,7 @@
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/dhcpv6csdk {
     use windows/minwindef
+    pub fn Dhcpv6CApiInitialize() (Version ∈ minwindef.DWORD) { host stmt call Dhcpv6CApiInitialize(&Version) stdcall lib "dhcpcsvc6" }
     pub fn Dhcpv6CApiCleanup() () { host stmt call Dhcpv6CApiCleanup stdcall lib "dhcpcsvc6" }
     pub DHCPV6_OPTION_CLIENTID = 1
     pub DHCPV6_OPTION_SERVERID = 2
@@ -33,4 +34,3 @@ module windows/dhcpv6csdk {
 }
 // left out, UTF-16 text: Dhcpv6ReleasePrefix, Dhcpv6RenewPrefix, Dhcpv6RequestPrefix
 // left out, a pointer to what the header does not say: Dhcpv6RequestParams
-// left out, the header says IN or OUT of it, and not that it is one: Dhcpv6CApiInitialize

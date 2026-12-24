@@ -260,9 +260,9 @@ module windows/rpcdce {
 }
 // left out, RPC_BINDING_HANDLE_TEMPLATE_V1_A: it holds a union no one member of which says it whole: RpcBindingCreateA
 // left out, RPC_BINDING_VECTOR: its last field, BindingH, is as long as the rest of it: RpcEpRegisterA, RpcEpRegisterNoReplaceA, RpcEpUnregister
+// left out, RPC_INTERFACE_TEMPLATEA: it holds an address, and a program has none to give: RpcServerInterfaceGroupCreateA
 // left out, a handle of the program's written again through a pointer: RpcBindingFree, RpcMgmtEpEltInqNextA
 // left out, a pointer to what the header does not say: RpcCancelThread, RpcCancelThreadEx, RpcSsGetContextBinding
-// left out, a table of RPC_INTERFACE_TEMPLATEA, and a C table here is of bytes: RpcServerInterfaceGroupCreateA
 // left out, an address answered through a pointer: RpcBindingVectorFree, RpcMgmtEpEltInqBegin, RpcMgmtEpEltInqDone, RpcMgmtInqIfIds, RpcMgmtInqStats, RpcMgmtStatsVectorFree, RpcNetworkInqProtseqsA, RpcNsBindingInqEntryNameA, RpcObjectSetInqFn, RpcProtseqVectorFreeA, RpcServerInqBindings, RpcServerInqBindingsEx, RpcServerInqIf, RpcServerInterfaceGroupInqBindings, RpcStringFreeA
 // left out, it is given a function, and SAL does not say until when the host calls it: RpcMgmtSetAuthorizationFn
 // left out, it is in several DLLs, rpcns4.dll and rpcrt4.dll: RpcIfIdVectorFree

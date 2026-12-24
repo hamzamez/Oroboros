@@ -231,6 +231,7 @@ module windows/windns {
 // left out, DNS_CONNECTION_PROXY_INFO: it holds a union no one member of which says it whole: DnsConnectionFreeProxyInfo
 // left out, DNS_CONNECTION_PROXY_INFO_EX: its field ProxyInfo is a DNS_CONNECTION_PROXY_INFO: it holds a union no one member of which says it whole: DnsConnectionFreeProxyInfoEx
 // left out, DNS_CONNECTION_PROXY_LIST: it holds an address, and a program has none to give: DnsConnectionFreeProxyList
+// left out, DNS_CUSTOM_SERVER: it holds an address, and a program has none to give: DnsSetApplicationSettings
 // left out, DNS_MESSAGE_BUFFER: DNS_HEADER has a field of bits: DnsExtractRecordsFromMessage_UTF8, DnsExtractRecordsFromMessage_W, DnsWriteQuestionToBuffer_UTF8, DnsWriteQuestionToBuffer_W
 // left out, DNS_QUERY_CANCEL: DNS_QUERY_CANCEL says its own alignment: DnsCancelQuery
 // left out, DNS_QUERY_RAW_CANCEL: DNS_QUERY_RAW_CANCEL says its own alignment: DnsCancelQueryRaw
@@ -246,6 +247,5 @@ module windows/windns {
 // left out, MDNS_QUERY_REQUEST: it holds an address, and a program has none to give: DnsStartMulticastQuery
 // left out, SAL says _GrouP_ of a pointer, and no more: DnsQueryRawResultFree
 // left out, UTF-16 text: DnsConnectionDeleteProxyInfo, DnsConnectionGetProxyInfo, DnsConnectionGetProxyInfoForHostUrl, DnsConnectionGetProxyInfoForHostUrlEx, DnsConnectionGetProxyList, DnsConnectionSetProxyInfo, DnsFreeProxyName, DnsGetProxyInformation, DnsServiceConstructInstance
-// left out, a table of DNS_CUSTOM_SERVER, and a C table here is of bytes: DnsSetApplicationSettings
 // left out, an address answered through a pointer: DnsFreeCustomServers, DnsGetApplicationSettings, DnsQuery_A, DnsQuery_UTF8
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): DnsAcquireContextHandle_W, DnsModifyRecordsInSet_W, DnsNameCompare_W, DnsQuery_W, DnsReplaceRecordSetW, DnsValidateName_W

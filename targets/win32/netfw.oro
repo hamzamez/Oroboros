@@ -37,7 +37,7 @@ module windows/netfw {
     pub FW_DYNAMIC_KEYWORD_ADDRESS_ENUM_FLAGS_ALL = 3
 }
 // left out, INET_FIREWALL_APP_CONTAINER: it holds an address, and a program has none to give: NetworkIsolationFreeAppContainers
+// left out, SID_AND_ATTRIBUTES: it holds an address, and a program has none to give: NetworkIsolationSetAppContainerConfig
 // left out, UTF-16 text: NetworkIsolationDiagnoseConnectFailureAndGetInfo, NetworkIsolationSetupAppContainerBinaries
-// left out, a table of SID_AND_ATTRIBUTES, and a C table here is of bytes: NetworkIsolationSetAppContainerConfig
 // left out, an address answered through a pointer: NetworkIsolationEnumAppContainers, NetworkIsolationGetAppContainerConfig
 // left out, it is given a function, and SAL does not say until when the host calls it: NetworkIsolationRegisterForAppContainerChanges

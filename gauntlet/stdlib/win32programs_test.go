@@ -61,7 +61,7 @@ func TestAnOwnerIsGosAccount(t *testing.T) {
 
 // GDI's pixels are counted by hand: a rectangle's sides, 1 + 2 + … + 40 for the triangle, and half of the bitmap.
 func TestInkIsItsShapesArea(t *testing.T) {
-	want := fmt.Sprintf("a rectangle of 30 by 20: %d\na triangle whose legs are 40: %d\nthe half that is not clipped: %d\nthe modes: map 1, polygon 1, raster 13\n", 30*20, 40*41/2, 50*80)
+	want := fmt.Sprintf("a rectangle of 30 by 20: %[1]d\na triangle whose legs are 40: %[2]d\nthe same by its three points: %[2]d\nthe half that is not clipped: %[3]d\nthe modes: map 1, polygon 1, raster 13\n", 30*20, 40*41/2, 50*80)
 	for _, target := range bothWindows {
 		if got := ranWin(t, "ink", target); got != want {
 			t.Errorf("%s:\n%s\nand not\n%s", target, got, want)
@@ -76,6 +76,18 @@ func TestWhatWindowsSpells(t *testing.T) {
 	for _, target := range bothWindows {
 		if got := ranWin(t, "spelled", target); got != want {
 			t.Errorf("%s:\n%s\nand not\n%s", target, got, want)
+		}
+	}
+}
+
+// TestWhatWindowsAnswersOfANumber runs functions whose directions and counts a person read on their pages: each answer is reckoned here.
+func TestWhatWindowsAnswersOfANumber(t *testing.T) {
+	const m = 1<<31 - 1
+	lehmer := (1*0x7FFFFFED + 0x7FFFFFC3) % m // RtlUniform's, its page: D.H. Lehmer's of 1948
+	want := fmt.Sprintf("seconds since 1970: 1\nafter 1: %d\nalike to: 20\nhidden, alike to a zero-based count: 0\nshown, the last byte: 31\na color: %d\nbytes a second: %d\nhas a heap: 1\n", lehmer, 0x123456, 44100*1*8/8)
+	for _, target := range bothWindows {
+		if got := ranWin(t, "asked", target); got != want {
+			t.Errorf("%s: asked says\n%s\nand not\n%s", target, got, want)
 		}
 	}
 }

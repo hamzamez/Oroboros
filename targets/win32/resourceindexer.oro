@@ -4,6 +4,6 @@ module windows/resourceindexer {
     use windows/minwindef
     pub fn DestroyResourceIndexer(resourceIndexer ∈ Option(ptr)) () { host stmt call DestroyResourceIndexer lib "mrmsupport" }
 }
+// left out, IndexedResourceQualifier: it holds an address, and a program has none to give: DestroyIndexedResults
 // left out, UTF-16 text: CreateResourceIndexer
 // left out, a pointer to what the header does not say: IndexFilePath
-// left out, a table of IndexedResourceQualifier, and a C table here is of bytes: DestroyIndexedResults

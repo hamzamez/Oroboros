@@ -1,5 +1,9 @@
 // usb.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/usb.tsv.
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/usb {
+    use windows/minwindef
+    pub set USBD_ISO_PACKET_DESCRIPTOR = record { Offset ∈ minwindef.ULONG, Length ∈ minwindef.ULONG, Status ∈ USBD_STATUS }
+    repr USBD_ISO_PACKET_DESCRIPTOR c(Offset, Length, Status)
     pub set USBD_PIPE_TYPE = -2^31..2^31-1
+    pub set USBD_STATUS = -2^31..2^31-1
 }

@@ -27,6 +27,7 @@ module windows/consoleapi3 {
     pub fn SetConsoleNumberOfCommandsA(Number ∈ minwindef.DWORD, ExeName ∈ String) (r ∈ minwindef.BOOL) where nulfree(ExeName) { host expr call SetConsoleNumberOfCommandsA stdcall lib "kernel32" }
     pub fn GetConsoleCommandHistoryLengthA(ExeName ∈ String) (r ∈ minwindef.DWORD) where nulfree(ExeName) { host expr call GetConsoleCommandHistoryLengthA stdcall lib "kernel32" }
     pub fn GetConsoleCommandHistoryA(Commands ∈ Array(0..255) inout, ExeName ∈ String) (r ∈ minwindef.DWORD) where len(Commands) <= 2^32-1 && nulfree(ExeName) { host expr call GetConsoleCommandHistoryA(Commands, len(Commands), ExeName) stdcall lib "kernel32" }
+    pub fn GetConsoleProcessList(lpdwProcessList ∈ Array(0..255) inout, dwProcessCount ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) where 4 * dwProcessCount <= len(lpdwProcessList) { host expr call GetConsoleProcessList stdcall lib "kernel32" }
     pub CONSOLE_NO_SELECTION = 0
     pub CONSOLE_SELECTION_IN_PROGRESS = 1
     pub CONSOLE_SELECTION_NOT_EMPTY = 2
@@ -39,6 +40,5 @@ module windows/consoleapi3 {
     pub CONSOLE_WINDOWED_MODE = 2
 }
 // left out, CONSOLE_FONT_INFOEX: its field FaceName is an array of UTF-16, and only bytes are held inside a record: GetCurrentConsoleFontEx, SetCurrentConsoleFontEx
-// left out, a table of DWORD, and a C table here is of bytes: GetConsoleProcessList
 // left out, it answers a struct by value: GetConsoleFontSize
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): AddConsoleAliasW, ExpungeConsoleCommandHistoryW, GetConsoleAliasExesLengthW, GetConsoleAliasExesW, GetConsoleAliasW, GetConsoleAliasesLengthW, GetConsoleAliasesW, GetConsoleCommandHistoryLengthW, GetConsoleCommandHistoryW, SetConsoleNumberOfCommandsW

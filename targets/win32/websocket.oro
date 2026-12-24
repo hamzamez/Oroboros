@@ -47,8 +47,8 @@ module windows/websocket {
     pub WEB_SOCKET_RECEIVE_FROM_NETWORK_ACTION = 3
     pub WEB_SOCKET_INDICATE_RECEIVE_COMPLETE_ACTION = 4
 }
+// left out, WEB_SOCKET_BUFFER: it holds an address, and a program has none to give: WebSocketGetAction
+// left out, WEB_SOCKET_HTTP_HEADER: it holds an address, and a program has none to give: WebSocketEndClientHandshake
+// left out, WEB_SOCKET_PROPERTY: it holds an address, and a program has none to give: WebSocketCreateClientHandle, WebSocketCreateServerHandle
 // left out, a pointer to what the header does not say: WebSocketCompleteAction, WebSocketGetGlobalProperty
-// left out, a table of WEB_SOCKET_BUFFER, and a C table here is of bytes: WebSocketGetAction
-// left out, a table of WEB_SOCKET_HTTP_HEADER, and a C table here is of bytes: WebSocketEndClientHandshake
-// left out, a table of WEB_SOCKET_PROPERTY, and a C table here is of bytes: WebSocketCreateClientHandle, WebSocketCreateServerHandle
 // left out, a table of addresses: WebSocketBeginClientHandshake, WebSocketBeginServerHandshake

@@ -765,9 +765,9 @@ module windows/urlmon {
     pub BINDHANDLETYPES_COUNT = 2
 }
 // left out, BINDINFO: its field stgmedData is a uSTGMEDIUM: it holds a union no one member of which says it whole: CopyBindInfo, ReleaseBindInfo
+// left out, FORMATETC: it holds an address, and a program has none to give: CreateFormatEnumerator
 // left out, UTF-16 text: CoGetClassObjectFromURL, CoInternetCombineUrl, CoInternetCompareUrl, CoInternetGetProtocolFlags, CoInternetGetSecurityUrl, CoInternetIsFeatureZoneElevationEnabled, CoInternetParseUrl, CoInternetQueryInfo, CreateURLMoniker, CreateURLMonikerEx, CreateUri, CreateUriWithFragment, GetClassURL, GetSoftwareUpdateInfo, IsValidURL, SetSoftwareUpdateAdvertisementState
 // left out, a COM interface: CoInternetCombineIUri, CoInternetCombineUrlEx, CoInternetCreateSecurityManager, CoInternetCreateZoneManager, CoInternetGetSecurityUrlEx, CoInternetGetSession, CoInternetParseIUri, CreateAsyncBindCtx, CreateAsyncBindCtxEx, CreateIUriBuilder, CreateURLMonikerEx2, CreateUriFromMultiByteString, FindMediaTypeClass, HlinkGoBack, HlinkGoForward, HlinkSimpleNavigateToString, IsAsyncMoniker, MkParseDisplayNameEx, RegisterBindStatusCallback, RegisterFormatEnumerator, RegisterMediaTypeClass, RevokeBindStatusCallback, RevokeFormatEnumerator, URLOpenBlockingStreamA
-// left out, a table of FORMATETC, and a C table here is of bytes: CreateFormatEnumerator
 // left out, a table of addresses: RegisterMediaTypes
 // left out, an address answered through a pointer: FindMimeFromData
 // left out, it answers an address: IEGetUserPrivateNamespaceName

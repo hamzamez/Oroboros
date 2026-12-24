@@ -30,6 +30,7 @@ module windows/vfw {
     pub fn DrawDibClose(hdd ∈ HDRAWDIB) (r ∈ minwindef.BOOL) { host expr call DrawDibClose stdcall lib "msvfw32" }
     pub fn DrawDibGetPalette(hdd ∈ HDRAWDIB) (r ∈ Option(windef.HPALETTE)) { host expr call DrawDibGetPalette stdcall lib "msvfw32" niche NULL }
     pub fn DrawDibSetPalette(hdd ∈ HDRAWDIB, hpal ∈ Option(windef.HPALETTE)) (r ∈ minwindef.BOOL) { host expr call DrawDibSetPalette stdcall lib "msvfw32" }
+    pub fn DrawDibChangePalette(hdd ∈ HDRAWDIB, iStart ∈ minwindef.INT, iLen ∈ minwindef.INT, lppe ∈ Array(0..255)) (r ∈ minwindef.BOOL) where iLen >= 0 && 4 * iLen <= len(lppe) ensure lppe' == lppe { host expr call DrawDibChangePalette stdcall lib "msvfw32" }
     pub fn DrawDibRealize(hdd ∈ HDRAWDIB, hdc ∈ windef.HDC, fBackground ∈ minwindef.BOOL) (r ∈ minwindef.UINT) ensure hdc' ↦ _ { host expr call DrawDibRealize stdcall lib "msvfw32" }
     pub fn DrawDibStart(hdd ∈ HDRAWDIB, rate ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call DrawDibStart stdcall lib "msvfw32" }
     pub fn DrawDibStop(hdd ∈ HDRAWDIB) (r ∈ minwindef.BOOL) { host expr call DrawDibStop stdcall lib "msvfw32" }
@@ -626,7 +627,6 @@ module windows/vfw {
 // left out, a count written lpbiFormat->biSizeImage: ICDecompress
 // left out, a count written lpbiOutput->biSizeImage: ICCompress
 // left out, a pointer to what the header does not say: ICDraw
-// left out, a table of PALETTEENTRY, and a C table here is of bytes: DrawDibChangePalette
 // left out, a table of addresses: AVISaveOptions, AVISaveOptionsFree
 // left out, it answers an address: DrawDibGetBuffer
 // left out, it is given a function, and SAL does not say until when the host calls it: AVISaveVA, ICOpenFunction

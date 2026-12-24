@@ -63,7 +63,6 @@ module windows/winnls {
     repr CURRENCYFMTA c(NumDigits, LeadingZero, Grouping, lpDecimalSep, lpThousandSep, NegativeOrder, PositiveOrder, lpCurrencySymbol)
     pub set GEOCLASS = 0..2^32-1
     pub set GEOTYPE = 0..2^32-1
-    pub set HSAVEDUILANGUAGES = host "HSAVEDUILANGUAGES__*"
     pub set LCTYPE = 0..2^32-1
     pub set LGRPID = 0..2^32-1
     pub set NLSVERSIONINFO = record { dwNLSVersion ∈ minwindef.DWORD, dwDefinedVersion ∈ minwindef.DWORD, dwEffectiveId ∈ minwindef.DWORD, guidCustomVersion ∈ guiddef.GUID }
@@ -115,9 +114,8 @@ module windows/winnls {
     pub fn GetSystemPreferredUILanguages(dwFlags ∈ minwindef.DWORD, pwszLanguagesBuffer ∈ Option(ptr), pcchLanguagesBuffer ∈ minwindef.ULONG inout) (pulNumLanguages ∈ minwindef.ULONG, r ∈ minwindef.BOOL) { host expr call GetSystemPreferredUILanguages(dwFlags, &pulNumLanguages, pwszLanguagesBuffer, &pcchLanguagesBuffer) stdcall lib "kernel32" }
     pub fn GetThreadPreferredUILanguages(dwFlags ∈ minwindef.DWORD, pwszLanguagesBuffer ∈ Option(ptr), pcchLanguagesBuffer ∈ minwindef.ULONG inout) (pulNumLanguages ∈ minwindef.ULONG, r ∈ minwindef.BOOL) { host expr call GetThreadPreferredUILanguages(dwFlags, &pulNumLanguages, pwszLanguagesBuffer, &pcchLanguagesBuffer) stdcall lib "kernel32" }
     pub fn SetThreadPreferredUILanguages(dwFlags ∈ minwindef.DWORD, pwszLanguagesBuffer ∈ Option(ptr)) (pulNumLanguages ∈ minwindef.ULONG, r ∈ minwindef.BOOL) { host expr call SetThreadPreferredUILanguages(dwFlags, pwszLanguagesBuffer, &pulNumLanguages) stdcall lib "kernel32" }
-    pub fn SetThreadPreferredUILanguages2(flags ∈ minwindef.ULONG, languages ∈ Option(ptr)) (numLanguagesSet ∈ minwindef.ULONG, snapshot ∈ Option(HSAVEDUILANGUAGES), r ∈ minwindef.BOOL) { host expr call SetThreadPreferredUILanguages2(flags, languages, &numLanguagesSet, &snapshot) stdcall lib "kernel32" }
-    pub fn RestoreThreadPreferredUILanguages(snapshot ∈ HSAVEDUILANGUAGES) () { host stmt call RestoreThreadPreferredUILanguages stdcall lib "kernel32" }
     pub fn NotifyUILanguageChange(dwFlags ∈ minwindef.DWORD, pcwstrNewLanguage ∈ Option(ptr), pcwstrPreviousLanguage ∈ Option(ptr), dwReserved ∈ minwindef.DWORD) (pdwStatusRtrn ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call NotifyUILanguageChange(dwFlags, pcwstrNewLanguage, pcwstrPreviousLanguage, dwReserved, &pdwStatusRtrn) stdcall lib "kernel32" }
+    pub fn GetStringTypeExA(Locale ∈ winnt.LCID, dwInfoType ∈ minwindef.DWORD, lpSrcStr ∈ Array(0..255), cchSrc ∈ minwindef.INT, lpCharType ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where cchSrc >= 0 && cchSrc <= len(lpSrcStr) && cchSrc >= 0 && 2 * cchSrc <= len(lpCharType) ensure lpSrcStr' == lpSrcStr { host expr call GetStringTypeExA stdcall lib "kernel32" }
     pub fn FoldStringA(dwMapFlags ∈ minwindef.DWORD, lpSrcStr ∈ Array(0..255), lpDestStr ∈ Array(0..255) inout) (r ∈ minwindef.INT) where len(lpSrcStr) <= 2^31-1 && len(lpDestStr) <= 2^31-1 ensure lpSrcStr' == lpSrcStr { host expr call FoldStringA(dwMapFlags, lpSrcStr, len(lpSrcStr), lpDestStr, len(lpDestStr)) stdcall lib "kernel32" }
     pub fn FoldStringA_null(dwMapFlags ∈ minwindef.DWORD, lpSrcStr ∈ Array(0..255), cchDest ∈ minwindef.INT) (r ∈ minwindef.INT) where len(lpSrcStr) <= 2^31-1 && cchDest == 0 ensure lpSrcStr' == lpSrcStr { host expr call FoldStringA(dwMapFlags, lpSrcStr, len(lpSrcStr), NULL, cchDest) stdcall lib "kernel32" }
     pub fn GetNLSVersionEx(function ∈ NLS_FUNCTION, lpLocaleName ∈ Option(ptr), lpVersionInformation ∈ NLSVERSIONINFOEX inout) (r ∈ minwindef.BOOL) { host expr call GetNLSVersionEx(function, lpLocaleName, &lpVersionInformation) stdcall lib "kernel32" }
@@ -691,7 +689,7 @@ module windows/winnls {
     pub NormalizationKD = 6
 }
 // left out, UTF-16 text: FindNLSString, FindNLSStringEx, GetCalendarInfoEx, GetCurrencyFormatEx, GetDurationFormat, GetFileMUIInfo, GetFileMUIPath, GetGeoInfoEx, GetLocaleInfoEx, GetNumberFormatEx, GetStringScripts, GetSystemDefaultLocaleName, GetUILanguageInfo, GetUserDefaultGeoName, GetUserDefaultLocaleName, IdnToAscii, IdnToUnicode, IsNLSDefinedString, IsValidLocaleName, LCIDToLocaleName, LCMapStringEx, LocaleNameToLCID, ResolveLocaleName, SetUserGeoName, VerifyScripts
-// left out, a table of WORD, and a C table here is of bytes: GetStringTypeExA
 // left out, it is given a function, and SAL does not say until when the host calls it: EnumCalendarInfoA, EnumCalendarInfoExA, EnumCalendarInfoExEx, EnumDateFormatsA, EnumDateFormatsExA, EnumDateFormatsExEx, EnumLanguageGroupLocalesA, EnumSystemCodePagesA, EnumSystemGeoNames, EnumSystemLanguageGroupsA, EnumSystemLocalesA, EnumSystemLocalesEx, EnumTimeFormatsA, EnumTimeFormatsEx, EnumUILanguagesA
 // left out, it is in several DLLs, kernel32.dll and normaliz.dll: IdnToNameprepUnicode, IsNormalizedString, NormalizeString
+// left out, no DLL of this Windows exports it where the SDK says: RestoreThreadPreferredUILanguages, SetThreadPreferredUILanguages2
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): EnumCalendarInfoExW, EnumCalendarInfoW, EnumDateFormatsExW, EnumDateFormatsW, EnumLanguageGroupLocalesW, EnumSystemCodePagesW, EnumSystemLanguageGroupsW, EnumSystemLocalesW, EnumTimeFormatsW, EnumUILanguagesW, GetCPInfoExW, GetCalendarInfoW, GetCurrencyFormatW, GetGeoInfoW, GetLocaleInfoW, GetNumberFormatW, LCMapStringW, SetCalendarInfoW, SetLocaleInfoW

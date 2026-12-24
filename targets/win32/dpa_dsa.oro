@@ -10,8 +10,6 @@ module windows/dpa_dsa {
     pub fn DSA_Destroy(hdsa ∈ Option(HDSA)) (r ∈ minwindef.BOOL) { host expr call DSA_Destroy stdcall lib "comctl32" }
     pub fn DSA_DeleteItem(hdsa ∈ HDSA, i ∈ minwindef.INT) (r ∈ minwindef.BOOL) { host expr call DSA_DeleteItem stdcall lib "comctl32" }
     pub fn DSA_DeleteAllItems(hdsa ∈ HDSA) (r ∈ minwindef.BOOL) { host expr call DSA_DeleteAllItems stdcall lib "comctl32" }
-    pub fn DSA_Clone(hdsa ∈ HDSA) (r ∈ Option(HDSA)) { host expr call DSA_Clone stdcall lib "comctl32" niche NULL }
-    pub fn DSA_GetSize(hdsa ∈ Option(HDSA)) (r ∈ winnt.ULONGLONG) { host expr call DSA_GetSize stdcall lib "comctl32" }
     pub fn DPA_Create(cItemGrow ∈ minwindef.INT) (r ∈ Option(HDPA)) { host expr call DPA_Create stdcall lib "comctl32" niche NULL }
     pub fn DPA_CreateEx(cpGrow ∈ minwindef.INT, hheap ∈ Option(winnt.HANDLE)) (r ∈ Option(HDPA)) { host expr call DPA_CreateEx stdcall lib "comctl32" niche NULL }
     pub fn DPA_Clone(hdpa ∈ HDPA, hdpaNew ∈ Option(HDPA)) (r ∈ Option(HDPA)) { host expr call DPA_Clone stdcall lib "comctl32" niche NULL }
@@ -44,3 +42,4 @@ module windows/dpa_dsa {
 // left out, it answers an address: DPA_DeletePtr, DPA_GetPtr, DSA_GetItemPtr
 // left out, it is given a function, and SAL does not say until when the host calls it: DPA_DestroyCallback, DPA_LoadStream, DPA_Merge, DPA_SaveStream, DPA_Search, DPA_Sort, DSA_DestroyCallback, DSA_EnumCallback, DSA_Sort
 // left out, its DLL exports it by a number alone: DPA_GetSize
+// left out, no DLL of this Windows exports it where the SDK says: DSA_Clone, DSA_GetSize

@@ -168,8 +168,7 @@ module windows/mfapi {
 // left out, a count written _Inexpressible_(abs(lDestStride) *dwLines): MFCopyImage
 // left out, a pointer to what the header does not say: MFCreateMediaTypeFromRepresentation
 // left out, a pointer whose direction the header does not say: MFHeapFree
-// left out, a table of WORD, and a C table here is of bytes: MFConvertToFP16Array
-// left out, a table of what is not read, and a C table here is of bytes: MFConvertFromFP16Array
+// left out, a table of what is not read, and a C table here is of bytes: MFConvertFromFP16Array, MFConvertToFP16Array
 // left out, an address answered through a pointer: MFCreate2DMediaBuffer, MFCreateAlignedMemoryBuffer, MFCreateAttributes, MFCreateAudioMediaType, MFCreateEventQueue, MFCreateMediaEvent, MFCreateMemoryBuffer, MFCreateSample, MFCreateTempFile, MFCreateVideoMediaTypeFromBitMapInfoHeader, MFCreateVideoMediaTypeFromBitMapInfoHeaderEx, MFCreateVideoMediaTypeFromSubtype, MFCreateVideoSampleAllocatorEx, MFGetPluginControl, MFTEnum, MFTEnum2, MFTEnumEx
 // left out, it answers an address: MFHeapAlloc
 // left out, it is given a function, and SAL does not say until when the host calls it: MFAddPeriodicCallback

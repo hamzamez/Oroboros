@@ -12,6 +12,8 @@ module windows/d3d12 {
     pub set D3D_ROOT_SIGNATURE_VERSION = -2^31..2^31-1
     pub fn D3D12CreateDevice(pAdapter ∈ Option(ptr), MinimumFeatureLevel ∈ d3dcommon.D3D_FEATURE_LEVEL, riid ∈ guiddef.GUID, ppDevice ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call D3D12CreateDevice(pAdapter, MinimumFeatureLevel, &riid, ppDevice) stdcall lib "d3d12" }
     pub fn D3D12GetDebugInterface(riid ∈ guiddef.GUID, ppvDebug ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call D3D12GetDebugInterface(&riid, ppvDebug) stdcall lib "d3d12" }
+    pub fn D3D12EnableExperimentalFeatures(NumFeatures ∈ minwindef.UINT, pIIDs ∈ Array(0..255), pConfigurationStructs ∈ Option(ptr), pConfigurationStructSizes ∈ Array(0..255)) (r ∈ winnt.HRESULT) where 16 * NumFeatures <= len(pIIDs) && 4 * NumFeatures <= len(pConfigurationStructSizes) ensure pIIDs' == pIIDs && pConfigurationStructSizes' == pConfigurationStructSizes { host expr call D3D12EnableExperimentalFeatures stdcall lib "d3d12" }
+    pub fn D3D12EnableExperimentalFeatures_null(NumFeatures ∈ minwindef.UINT, pIIDs ∈ Array(0..255), pConfigurationStructs ∈ Option(ptr)) (r ∈ winnt.HRESULT) where 16 * NumFeatures <= len(pIIDs) ensure pIIDs' == pIIDs { host expr call D3D12EnableExperimentalFeatures(NumFeatures, pIIDs, pConfigurationStructs, NULL) stdcall lib "d3d12" }
     pub fn D3D12GetInterface(rclsid ∈ guiddef.GUID, riid ∈ guiddef.GUID, ppvDebug ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call D3D12GetInterface(&rclsid, &riid, ppvDebug) stdcall lib "d3d12" }
     pub D3D12_16BIT_INDEX_STRIP_CUT_VALUE = 65535
     pub D3D12_32BIT_INDEX_STRIP_CUT_VALUE = 4294967295
@@ -1474,5 +1476,4 @@ module windows/d3d12 {
 }
 // left out, D3D12_ROOT_SIGNATURE_DESC: it holds an address, and a program has none to give: D3D12SerializeRootSignature
 // left out, D3D12_VERSIONED_ROOT_SIGNATURE_DESC: it holds a union no one member of which says it whole: D3D12SerializeVersionedRootSignature
-// left out, a table of GUID, and a C table here is of bytes: D3D12EnableExperimentalFeatures
 // left out, an address answered through a pointer: D3D12CreateRootSignatureDeserializer, D3D12CreateVersionedRootSignatureDeserializer

@@ -164,9 +164,9 @@ module windows/tdh {
     pub TDH_CONTEXT_MAXIMUM = 5
 }
 // left out, EVENT_RECORD: it holds an address, and a program has none to give: TdhGetEventInformation, TdhGetEventMapInformation, TdhGetProperty, TdhGetPropertySize, TdhGetWppMessage, TdhGetWppProperty
+// left out, PAYLOAD_FILTER_PREDICATE: it holds an address, and a program has none to give: TdhCreatePayloadFilter
 // left out, TRACE_EVENT_INFO: a struct of no name has a field of bits: TdhFormatProperty
 // left out, UTF-16 text: TdhLoadManifest, TdhLoadManifestFromBinary, TdhUnloadManifest
-// left out, a table of PAYLOAD_FILTER_PREDICATE, and a C table here is of bytes: TdhCreatePayloadFilter
-// left out, a table of TDH_CONTEXT, and a C table here is of bytes: TdhEnumerateProviderFilters
+// left out, a TDH_CONTEXT holds an address as a number: TdhEnumerateProviderFilters
 // left out, a table of addresses: TdhAggregatePayloadFilters
 // left out, an address answered through a pointer: TdhDeletePayloadFilter

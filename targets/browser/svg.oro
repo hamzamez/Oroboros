@@ -36,6 +36,8 @@ module browser/SVGAElement {
 }
 
 module browser/SVGAngle {
+    use result
+
     pub fn SVG_ANGLETYPE_UNKNOWN() (0..0) pure { host expr "SVGAngle.SVG_ANGLETYPE_UNKNOWN" }
     pub fn SVG_ANGLETYPE_UNSPECIFIED() (1..1) pure { host expr "SVGAngle.SVG_ANGLETYPE_UNSPECIFIED" }
     pub fn SVG_ANGLETYPE_DEG() (2..2) pure { host expr "SVGAngle.SVG_ANGLETYPE_DEG" }
@@ -47,7 +49,7 @@ module browser/SVGAngle {
     pub fn valueInSpecifiedUnits(self ∈ browser.SVGAngle) (F64) { host expr "${self}.valueInSpecifiedUnits" }
     pub fn set_valueInSpecifiedUnits(self ∈ browser.SVGAngle, value ∈ F64) () { host stmt "${self}.valueInSpecifiedUnits = ${value}" }
     pub fn valueAsString(self ∈ browser.SVGAngle) (String) { host expr "${self}.valueAsString" }
-    pub fn set_valueAsString(self ∈ browser.SVGAngle, value ∈ String) () { host stmt "${self}.valueAsString = ${value}" }
+    pub fn set_valueAsString(self ∈ browser.SVGAngle, value ∈ String) (result.Result((), js.Error)) throws { host stmt "${self}.valueAsString = ${value}" }
     pub fn newValueSpecifiedUnits(self ∈ browser.SVGAngle, unitType ∈ 0..65535, valueInSpecifiedUnits ∈ F64) () { host stmt "${self}.newValueSpecifiedUnits(${unitType}, ${valueInSpecifiedUnits})" }
     pub fn convertToSpecifiedUnits(self ∈ browser.SVGAngle, unitType ∈ 0..65535) () { host stmt "${self}.convertToSpecifiedUnits(${unitType})" }
 }
@@ -370,13 +372,15 @@ module browser/SVGForeignObjectElement {
 }
 
 module browser/SVGGeometryElement {
+    use result
+
     pub fn pathLength(self ∈ browser.SVGGeometryElement) (browser.SVGAnimatedNumber) { host expr "${self}.pathLength" }
     pub fn isPointInFill(self ∈ browser.SVGGeometryElement) (Bool) { host expr "${self}.isPointInFill()" }
     pub fn isPointInFill1(self ∈ browser.SVGGeometryElement, point ∈ browser.DOMPointInit) (Bool) { host expr "${self}.isPointInFill(${point})" }
     pub fn isPointInStroke(self ∈ browser.SVGGeometryElement) (Bool) { host expr "${self}.isPointInStroke()" }
     pub fn isPointInStroke1(self ∈ browser.SVGGeometryElement, point ∈ browser.DOMPointInit) (Bool) { host expr "${self}.isPointInStroke(${point})" }
     pub fn getTotalLength(self ∈ browser.SVGGeometryElement) (F64) { host expr "${self}.getTotalLength()" }
-    pub fn getPointAtLength(self ∈ browser.SVGGeometryElement, distance ∈ F64) (browser.DOMPoint) { host expr "${self}.getPointAtLength(${distance})" }
+    pub fn getPointAtLength(self ∈ browser.SVGGeometryElement, distance ∈ F64) (result.Result(browser.DOMPoint, js.Error)) throws { host expr "${self}.getPointAtLength(${distance})" }
 }
 
 module browser/SVGGradientElement {
@@ -413,6 +417,8 @@ module browser/SVGImageElement {
 }
 
 module browser/SVGLength {
+    use result
+
     pub fn SVG_LENGTHTYPE_UNKNOWN() (0..0) pure { host expr "SVGLength.SVG_LENGTHTYPE_UNKNOWN" }
     pub fn SVG_LENGTHTYPE_NUMBER() (1..1) pure { host expr "SVGLength.SVG_LENGTHTYPE_NUMBER" }
     pub fn SVG_LENGTHTYPE_PERCENTAGE() (2..2) pure { host expr "SVGLength.SVG_LENGTHTYPE_PERCENTAGE" }
@@ -430,7 +436,7 @@ module browser/SVGLength {
     pub fn valueInSpecifiedUnits(self ∈ browser.SVGLength) (F64) { host expr "${self}.valueInSpecifiedUnits" }
     pub fn set_valueInSpecifiedUnits(self ∈ browser.SVGLength, value ∈ F64) () { host stmt "${self}.valueInSpecifiedUnits = ${value}" }
     pub fn valueAsString(self ∈ browser.SVGLength) (String) { host expr "${self}.valueAsString" }
-    pub fn set_valueAsString(self ∈ browser.SVGLength, value ∈ String) () { host stmt "${self}.valueAsString = ${value}" }
+    pub fn set_valueAsString(self ∈ browser.SVGLength, value ∈ String) (result.Result((), js.Error)) throws { host stmt "${self}.valueAsString = ${value}" }
     pub fn newValueSpecifiedUnits(self ∈ browser.SVGLength, unitType ∈ 0..65535, valueInSpecifiedUnits ∈ F64) () { host stmt "${self}.newValueSpecifiedUnits(${unitType}, ${valueInSpecifiedUnits})" }
     pub fn convertToSpecifiedUnits(self ∈ browser.SVGLength, unitType ∈ 0..65535) () { host stmt "${self}.convertToSpecifiedUnits(${unitType})" }
 }

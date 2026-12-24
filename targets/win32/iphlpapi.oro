@@ -1,4 +1,8 @@
 // iphlpapi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/iphlpapi.tsv.
+// What this machine is on its networks. GetIpAddrTable, GetIfTable, GetIpForwardTable, GetIpNetTable, GetExtendedTcpTable and GetExtendedUdpTable write a table: how many rows, 4 bytes, and then the rows, one
+// after another, in the header's layout (ipmib.h, ifmib.h, tcpmib.h, udpmib.h). The size is given and answered: ERROR_INSUFFICIENT_BUFFER (122) says in it what was needed, and the machine may
+// need more by the next call, so a program asks with room to spare, or again. An address in a row is a number whose lowest byte is the first; a port is in the two low bytes, the high one first.
+// GetAdaptersAddresses and GetAdaptersInfo write a list each of whose parts holds the address of the next: the bytes are the program's, and it can follow none of them.
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/iphlpapi {
     use windows/ipexport

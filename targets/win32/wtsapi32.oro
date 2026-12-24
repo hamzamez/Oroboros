@@ -1,4 +1,7 @@
 // wtsapi32.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/wtsapi32.tsv.
+// The sessions of a machine that many may use. The handle of this one is the macro WTS_CURRENT_SERVER_HANDLE, NULL, and no HANDLE here is NULL; WTSOpenServerA's is a named one's, which WTSCloseServer takes.
+// WTSOpenServerA fails by a handle that is not valid, which its page does not name: only the next call tells. WTSWaitSystemEvent waits, and says which events came.
+// The enumerations and WTSQuerySessionInformationA answer the address of what they allocated, which WTSFreeMemory takes: they are not here.
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/wtsapi32 {
     use windows/basetsd
@@ -25,6 +28,7 @@ module windows/wtsapi32 {
     pub fn WTSDisconnectSession(hServer ∈ winnt.HANDLE, SessionId ∈ minwindef.DWORD, bWait ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) { host expr call WTSDisconnectSession stdcall lib "wtsapi32" }
     pub fn WTSLogoffSession(hServer ∈ winnt.HANDLE, SessionId ∈ minwindef.DWORD, bWait ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) { host expr call WTSLogoffSession stdcall lib "wtsapi32" }
     pub fn WTSShutdownSystem(hServer ∈ winnt.HANDLE, ShutdownFlag ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call WTSShutdownSystem stdcall lib "wtsapi32" }
+    pub fn WTSWaitSystemEvent(hServer ∈ winnt.HANDLE, EventMask ∈ minwindef.DWORD) (pEventFlags ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call WTSWaitSystemEvent(hServer, EventMask, &pEventFlags) stdcall lib "wtsapi32" }
     pub fn WTSVirtualChannelOpen(hServer ∈ winnt.HANDLE, SessionId ∈ minwindef.DWORD, pVirtualName ∈ String) (r ∈ Option(winnt.HANDLE)) where nulfree(pVirtualName) { host expr call WTSVirtualChannelOpen stdcall lib "wtsapi32" niche NULL }
     pub fn WTSVirtualChannelOpenEx(SessionId ∈ minwindef.DWORD, pVirtualName ∈ String, flags ∈ minwindef.DWORD) (r ∈ Option(winnt.HANDLE)) where nulfree(pVirtualName) { host expr call WTSVirtualChannelOpenEx stdcall lib "wtsapi32" niche NULL }
     pub fn WTSVirtualChannelClose(hChannelHandle ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call WTSVirtualChannelClose stdcall lib "wtsapi32" }
@@ -34,6 +38,7 @@ module windows/wtsapi32 {
     pub fn WTSVirtualChannelPurgeOutput(hChannelHandle ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call WTSVirtualChannelPurgeOutput stdcall lib "wtsapi32" }
     pub fn WTSRegisterSessionNotification(hWnd ∈ windef.HWND, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call WTSRegisterSessionNotification stdcall lib "wtsapi32" }
     pub fn WTSUnRegisterSessionNotification(hWnd ∈ windef.HWND) (r ∈ minwindef.BOOL) { host expr call WTSUnRegisterSessionNotification stdcall lib "wtsapi32" }
+    pub fn WTSQueryUserToken(SessionId ∈ minwindef.ULONG) (phToken ∈ Option(winnt.HANDLE), r ∈ minwindef.BOOL) { host expr call WTSQueryUserToken(SessionId, &phToken) stdcall lib "wtsapi32" }
     pub fn WTSCloudAuthOpen(activityId ∈ guiddef.GUID) (r ∈ Option(WTS_CLOUD_AUTH_HANDLE)) { host expr call WTSCloudAuthOpen(&activityId) stdcall lib "wtsapi32" niche NULL }
     pub fn WTSCloudAuthClose(cloudAuthHandle ∈ WTS_CLOUD_AUTH_HANDLE) () { host stmt call WTSCloudAuthClose stdcall lib "wtsapi32" }
     pub fn WTSEnableChildSessions(bEnable ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) { host expr call WTSEnableChildSessions lib "wtsapi32" }
@@ -183,7 +188,7 @@ module windows/wtsapi32 {
 // left out, UTF-16 text: WTSCloudAuthConvertAssertionToSerializedUserCredential
 // left out, WTS_SERIALIZED_USER_CREDENTIAL: it holds an address, and a program has none to give: WTSCloudAuthDuplicateSerializedUserCredential, WTSCloudAuthNetworkLogonWithSerializedCredential
 // left out, a pointer to what the header does not say: WTSCreateListenerA, WTSEnumerateListenersA, WTSFreeMemoryExA, WTSGetListenerSecurityA, WTSQueryListenerConfigA, WTSSetListenerSecurityA
-// left out, a pointer whose direction the header does not say: WTSCloudAuthGetServerNonce, WTSEnumerateProcessesA, WTSEnumerateServersA, WTSEnumerateSessionsA, WTSEnumerateSessionsExA, WTSFreeMemory, WTSQuerySessionInformationA, WTSQueryUserConfigA, WTSQueryUserToken, WTSVirtualChannelQuery, WTSWaitSystemEvent
+// left out, a pointer whose direction the header does not say: WTSCloudAuthGetServerNonce, WTSEnumerateProcessesA, WTSEnumerateServersA, WTSEnumerateSessionsA, WTSEnumerateSessionsExA, WTSFreeMemory, WTSQuerySessionInformationA, WTSQueryUserConfigA, WTSVirtualChannelQuery
 // left out, an address answered through a pointer: WTSEnumerateProcessesExA
 // left out, it is in several DLLs, winsta.dll and wtsapi32.dll: WTSRegisterSessionNotificationEx, WTSUnRegisterSessionNotificationEx
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): WTSConnectSessionW, WTSCreateListenerW, WTSEnumerateListenersW, WTSEnumerateProcessesExW, WTSEnumerateProcessesW, WTSEnumerateServersW, WTSEnumerateSessionsExW, WTSEnumerateSessionsW, WTSFreeMemoryExW, WTSGetListenerSecurityW, WTSOpenServerExW, WTSOpenServerW, WTSQueryListenerConfigW, WTSQuerySessionInformationW, WTSQueryUserConfigW, WTSSendMessageW, WTSSetListenerSecurityW, WTSSetUserConfigW, WTSStartRemoteControlSessionW

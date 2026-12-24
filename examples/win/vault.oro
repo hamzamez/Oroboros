@@ -1,0 +1,103 @@
+// A file put under a password, and taken out again, by Windows' own cryptography (bcrypt.h).
+//
+//	vault seal PASSWORD IN OUT        OUT is IN sealed under the first line's bytes of the file PASSWORD
+//	vault open PASSWORD IN OUT        and IN again, or no file at all where one byte of it is not what was sealed
+//
+// OUT = salt(16) ++ iv(16) ++ C ++ tag(32). The salt and the iv are random; K ++ M, 32 bytes each, is PBKDF2 of the password and the salt, HMAC-SHA256's, 200,000 rounds;
+// C is AES-256-CBC of IN under K; and the tag is HMAC-SHA256 under M of all that is before it. It is asked first: nothing is decrypted that was not sealed here
+// (encrypt, then authenticate; Bellare and Namprempre 2000).
+use os
+use result
+use win/print
+use windows/bcrypt
+use windows/processthreadsapi
+
+rounds = 200000
+head = 32
+tail = 32
+
+fn part(b ∈ Array(0..255), lo ∈ 0..2^40, hi ∈ 0..2^40) (r ∈ Array(0..255)) where lo <= hi && hi <= len(b) ensure len(r) == hi - lo { alloc(array { b[lo + i] : i ∈ 0..hi-lo-1 }) }
+
+fn stop(why) { ignore(print.print_str(why)); processthreadsapi.ExitProcess(1) }
+
+fn read(path) {
+    case os.ReadFile(path) {
+        result.'ok(b) -> b
+        result.'err(e) -> { ignore(e); stop("vault: cannot read " ++ path) }
+    }
+}
+
+fn write(path, b) {
+    case os.WriteFile(path, b) {
+        result.'ok(u) -> { ignore(u); ignore(print.print_str(path)) }
+        result.'err(e) -> { ignore(e); stop("vault: cannot write " ++ path) }
+    }
+}
+
+// the 64 bytes a password and a salt make: a key to encrypt with, then one to authenticate with
+fn stretched(password ∈ Array(0..255), salt ∈ Array(0..255)) {
+    var k := array { 0 : i ∈ 0..63 }
+    if bcrypt.BCryptDeriveKeyPBKDF2(bcrypt.BCRYPT_HMAC_SHA256_ALG_HANDLE(), password, salt, rounds, k, 0) != 0 { stop("vault: no key") }
+    k
+}
+
+fn tagged(m ∈ Array(0..255), b ∈ Array(0..255)) {
+    var t := array { 0 : i ∈ 0..tail-1 }
+    if bcrypt.BCryptHash(bcrypt.BCRYPT_HMAC_SHA256_ALG_HANDLE(), m, b, t) != 0 { stop("vault: no tag") }
+    t
+}
+
+// whether two tables are the same, in a time that says only how long they are
+fn alike(a ∈ Array(0..255), b ∈ Array(0..255)) {
+    len(a) == len(b) && (loop i = 0, d = 0 { i >= len(a) || i >= len(b) -> d; else -> again(i + 1, d | (a[i] ⊕ b[i])) }) == 0
+}
+
+// how long a file's first line is, of which 255 bytes are read
+fn line(b) { loop i = 0 { i >= len(b) || i >= 255 -> i; b[i] == 10 || b[i] == 13 -> i; else -> again(i + 1) } }
+
+// b through AES-256-CBC under k from iv, padded to whole blocks: in, or back
+fn cbc(sealing, k ∈ Array(0..255), iv ∈ Array(0..255), b ∈ Array(0..255)) where len(b) <= 2^30 {
+    (key, r) = bcrypt.BCryptGenerateSymmetricKey(bcrypt.BCRYPT_AES_CBC_ALG_HANDLE(), 0, k, 0)
+    case key {
+        'none -> stop("vault: no cipher")
+        'some(h) -> {
+            var v := iv
+            var o := array { 0 : i ∈ 0..len(b)+15 }
+            (n, s) = if sealing { bcrypt.BCryptEncrypt(h, b, 'none, v, o, bcrypt.BCRYPT_BLOCK_PADDING) } else { bcrypt.BCryptDecrypt(h, b, 'none, v, o, bcrypt.BCRYPT_BLOCK_PADDING) }
+            ignore(bcrypt.BCryptDestroyKey(h))
+            if r != 0 || s != 0 || n > len(o) || n > 2^30 + 16 { stop("vault: the cipher failed") } else { alloc(array { o[i] : i ∈ 0..n-1 }) }
+        }
+    }
+}
+
+fn seal(password, b ∈ Array(0..255)) {
+    if len(b) > 2^30 { stop("vault: too long") } else {
+        var fresh := array { 0 : i ∈ 0..head-1 }
+        if bcrypt.BCryptGenRandom('none, fresh, bcrypt.BCRYPT_USE_SYSTEM_PREFERRED_RNG) != 0 { stop("vault: nothing random") }
+        k = stretched(password, part(fresh, 0, 16))
+        c = cbc(true, part(k, 0, 32), part(fresh, 16, 32), b)
+        var o := array { if i < head { fresh[i] } else if i - head < len(c) { c[i - head] } else { 0 } : i ∈ 0..head+len(c)+tail-1 }
+        t = tagged(k[32:64], o[0:head + len(c)])
+        loop i = 0 { i >= tail -> (); else -> { o[head + len(c) + i] := t[i]; again(i + 1) } }
+        o
+    }
+}
+
+fn opened(password, b ∈ Array(0..255)) {
+    if len(b) < head + tail || len(b) > 2^30 { stop("vault: not sealed here") } else {
+        n = len(b) - tail
+        k = stretched(password, b[0:16])
+        if !alike(tagged(k[32:64], b[0:n]), b[n:len(b)]) { stop("vault: another password, or not what was sealed") }
+        cbc(false, part(k, 0, 32), part(b, 16, head), part(b, head, n))
+    }
+}
+
+export fn main() {
+    a = os.Args()
+    if len(a) != 5 || a[1] != "seal" && a[1] != "open" { stop("vault seal|open PASSWORD IN OUT") } else {
+        p = read(a[2])
+        password = p[0:line(p)]
+        b = read(a[3])
+        write(a[4], if a[1] == "seal" { seal(password, b) } else { opened(password, b) })
+    }
+}

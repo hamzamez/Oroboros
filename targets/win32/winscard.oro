@@ -91,7 +91,8 @@ module windows/winscard {
     pub RSR_MATCH_TYPE_SERIAL_NUMBER = 2
     pub RSR_MATCH_TYPE_ALL_CARDS = 3
 }
-// left out, SCARD_READERSTATEA: it holds an address, and a program has none to give: SCardGetStatusChangeA, SCardLocateCardsA, SCardLocateCardsByATRA
+// left out, SCARD_READERSTATEA: it holds an address, and a program has none to give: SCardGetStatusChangeA, SCardLocateCardsByATRA
+// left out, a list of strings, each and the whole ended by a zero: SCardLocateCardsA
 // left out, a pointer to what the header does not say: SCardFreeMemory
 // left out, a pointer whose direction the header does not say: GetOpenCardNameA, SCardListReadersA, SCardUIDlgSelectCardA
 // left out, a table of GUID, and a C table here is of bytes: SCardListCardsA

@@ -46,7 +46,6 @@ module windows/winnt {
     pub set ACCESS_MASK = 0..2^32-1
     pub set ACL = record { AclRevision ∈ minwindef.BYTE, Sbz1 ∈ minwindef.BYTE, AclSize ∈ minwindef.WORD, AceCount ∈ minwindef.WORD, Sbz2 ∈ minwindef.WORD }
     repr ACL c(AclRevision, Sbz1, AclSize, AceCount, Sbz2)
-    pub set ACL_INFORMATION_CLASS = -2^31..2^31-1
     pub set ADMINISTRATOR_POWER_POLICY = record { MinSleep ∈ SYSTEM_POWER_STATE, MaxSleep ∈ SYSTEM_POWER_STATE, MinVideoTimeout ∈ minwindef.DWORD, MaxVideoTimeout ∈ minwindef.DWORD, MinSpindownTimeout ∈ minwindef.DWORD, MaxSpindownTimeout ∈ minwindef.DWORD }
     repr ADMINISTRATOR_POWER_POLICY c(MinSleep, MaxSleep, MinVideoTimeout, MaxVideoTimeout, MinSpindownTimeout, MaxSpindownTimeout)
     pub set BOOLEAN = 0..2^8-1

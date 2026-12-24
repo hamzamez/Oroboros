@@ -54,11 +54,11 @@ func memoryBudget(total, avail uint64) uint64 {
 
 // stepClaims is what each step that starts processes of its own claims, above its
 // measured peak alone (targetleak-2026-11-28: differential 5.5 GB, book 1.6,
-// tooling 1.1). The compiler step claims none: its groups claim, one by one. The ir step holds every emitted program's text and IR in the check itself, and
+// tooling 1.1, and 4.9 with the Chrome its tests ask what throws, ten processes of 3.7: twice on 2026-12-24 the check ended itself at the cap). The compiler step claims none: its groups claim, one by one. The ir step holds every emitted program's text and IR in the check itself, and
 // grows with the corpus: 2.5 GB of 961 programs (2026-12-22), where a claim of 1, measured of fewer, let the cap be reached.
 var stepClaims = map[string]uint64{
 	"differential": 6 * gigabyte, "differential-windows32": 6 * gigabyte,
-	"book": 2 * gigabyte, "tooling": gigabyte, "acceptance": 3 * gigabyte / 2,
+	"book": 2 * gigabyte, "tooling": 11 * gigabyte / 2, "acceptance": 3 * gigabyte / 2,
 	"ir": 5 * gigabyte / 2, "assemble": gigabyte, "vet": gigabyte, "gauntlet": gigabyte,
 }
 

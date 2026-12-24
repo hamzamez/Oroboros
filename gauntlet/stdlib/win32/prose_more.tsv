@@ -272,3 +272,10 @@ winternl.NtQueryInformationThread	is	ThreadInformation _Inout_updates_bytes_(Thr
 winternl.NtQueryInformationThread	is	ReturnLength _Out_opt_	its page: "A pointer to a variable in which the function returns the size of the requested information", optional
 winternl.NtQuerySystemInformation	is	SystemInformation _Inout_updates_bytes_(SystemInformationLength)	its page: SystemInformationLength is "The size of the buffer pointed to by the SystemInformation parameter, in bytes"
 winternl.NtQuerySystemInformation	is	ReturnLength _Out_opt_	its page: "A pointer to a variable in which the function returns the size of the requested information", optional
+# One record whose layout no set says, a union of an address's two families or of its parts, given or answered as its bytes.
+netioapi.GetBestRoute2	is	SourceAddress _In_reads_opt_(1)	its page: "The source IP address. This parameter may be omitted and passed as a NULL pointer", one SOCKADDR_INET
+netioapi.GetBestRoute2	is	DestinationAddress _In_reads_(1)	its page: "The destination IP address", one SOCKADDR_INET
+netioapi.GetBestRoute2	is	BestSourceAddress _Out_writes_(1)	its page: "A pointer to the best source IP address", one SOCKADDR_INET
+ip2string.RtlIpv6AddressToStringA	is	Addr _In_reads_(1)	its page: "The IPv6 address in network byte order", one IN6_ADDR
+ip2string.RtlIpv6AddressToStringExA	is	Address _In_reads_(1)	its page: "The IPv6 address in network byte order", one IN6_ADDR
+ip2string.RtlIpv6StringToAddressExA	is	Address _Out_writes_(1)	its page: "where the binary representation of the IPv6 address is to be stored", one IN6_ADDR

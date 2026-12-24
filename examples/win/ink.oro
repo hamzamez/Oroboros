@@ -53,4 +53,15 @@ export fn main() {
     ignore(wingdi.PatBlt(dc, 0, 0, wide, high, wingdi.WHITENESS))
     told(dc, "the half that is not clipped")
     ignore(print.print_str("the modes: map " ++ decimal(wingdi.GetMapMode(dc)) ++ ", polygon " ++ decimal(wingdi.GetPolyFillMode(dc)) ++ ", raster " ++ decimal(wingdi.GetROP2(dc))))
+    // a palette of black, red and blue, by its bytes: 0x300, three, and four a color; and which of them a color is nearest to
+    colors = alloc(array { case { k == 1 || k == 2 -> 3; k == 8 || k == 14 -> 255; else -> 0 } : k ∈ 0..15 })
+    if 4 + 4 * (colors[2] + 256 * colors[3]) <= len(colors) {
+        case wingdi.CreatePalette(colors) {
+            'none -> ignore(print.print_str("no palette"))
+            'some(p) -> {
+                ignore(print.print_str("nearest to dark red, dark blue and gray: " ++ decimal(wingdi.GetNearestPaletteIndex(p, 200)) ++ ", " ++ decimal(wingdi.GetNearestPaletteIndex(p, 200 * 65536)) ++ ", " ++ decimal(wingdi.GetNearestPaletteIndex(p, 1052688))))
+                ignore(windowsx.DeletePalette(p))
+            }
+        }
+    }
 }

@@ -69,6 +69,12 @@ module windows/securitybaseapi {
             where 8 <= len(pAcl) && pAcl[2] + 256 * pAcl[3] <= len(pAcl) && len(pAceList) <= 2^32-1 ensure pAceList' == pAceList && pAceList' ↦ _ {
         host expr call AddAce(pAcl, dwAceRevision, dwStartingAceIndex, pAceList, len(pAceList)) stdcall lib "advapi32"
     }
+
+    // Privileges by their bytes: how many, whether all are asked or any, and twelve a privilege, its number in eight and its attributes, as many as it says. More than 65,535 there are not.
+    pub fn PrivilegeCheck(ClientToken ∈ winnt.HANDLE, RequiredPrivileges ∈ Array(0..255) inout) (pfResult ∈ minwindef.BOOL, r ∈ minwindef.BOOL)
+            where len(RequiredPrivileges) >= 8 && RequiredPrivileges[2] == 0 && RequiredPrivileges[3] == 0 && 8 + 12 * (RequiredPrivileges[0] + 256 * RequiredPrivileges[1]) <= len(RequiredPrivileges) {
+        host expr call PrivilegeCheck(ClientToken, RequiredPrivileges, &pfResult) stdcall lib "advapi32"
+    }
 }
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/securitybaseapi {
@@ -154,7 +160,6 @@ module windows/securitybaseapi {
     pub SIGNING_LEVEL_MICROSOFT = 8
 }
 // left out, ACL: it is the head of a longer one, which the host reads past it: AddAccessAllowedObjectAce, AddAccessDeniedObjectAce, AddAuditAccessAce, AddAuditAccessAceEx, AddAuditAccessObjectAce, AddMandatoryAce, AddResourceAttributeAce, AddScopedPolicyIDAce, FindFirstFreeAce, GetAce, GetAppContainerAce
-// left out, PRIVILEGE_SET: its last field, Privilege, is as long as the rest of it: PrivilegeCheck
 // left out, UTF-16 text: CveEventWrite, DeriveCapabilitySidsFromName
 // left out, a count written _Inexpressible_(GetSidLengthRequired(nSubAuthorityCount)): InitializeSid
 // left out, a handle of the program's written again through a pointer: DestroyPrivateObjectSecurity, SetPrivateObjectSecurity, SetPrivateObjectSecurityEx

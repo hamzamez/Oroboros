@@ -131,6 +131,9 @@ module windows/wingdi {
 
     // A REGION'S CALL ANSWERS WHAT THE REGION NOW IS, each page: ERROR 0, NULLREGION 1, SIMPLEREGION 2 or COMPLEXREGION 3.
     pub fn CombineRgn(hrgnDst ∈ Option(minwindef.HRGN), hrgnSrc1 ∈ Option(minwindef.HRGN), hrgnSrc2 ∈ Option(minwindef.HRGN), iMode ∈ minwindef.INT) (r ∈ minwindef.INT) ensure 0 <= r && r <= 3 { host expr call CombineRgn stdcall lib "gdi32" }
+
+    // A palette by its bytes: a version, 0x300, how many colors, each of two bytes, and four bytes a color, as many as it says.
+    pub fn CreatePalette(plpal ∈ Array(0..255)) (r ∈ Option(windef.HPALETTE)) where len(plpal) >= 4 && 4 + 4 * (plpal[2] + 256 * plpal[3]) <= len(plpal) ensure plpal' == plpal { host expr call CreatePalette stdcall lib "gdi32" niche NULL }
 }
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/wingdi {
@@ -2018,7 +2021,6 @@ module windows/wingdi {
 // left out, POLYTEXTA: it holds an address, and a program has none to give: PolyTextOutA
 // left out, XFORM: its field eM11 is a floating-point number: CombineTransform, GetWorldTransform, SetWorldTransform
 // left out, a count beside it says how many it is, which SAL does not tie to it: wglSwapMultipleBuffers
-// left out, a count written _Inexpressible_(2 *sizeof(WORD) + plpal->palNumEntries *sizeof(PALETTEENTRY)): CreatePalette
 // left out, a floating-point number, which no C call takes here: AngleArc, GetMiterLimit, SetMiterLimit, wglUseFontOutlinesA
 // left out, a pointer to what the header does not say: CreateDIBPatternBrushPt, GdiGradientFill, GradientFill
 // left out, a pointer whose direction the header does not say: wglDescribeLayerPlane, wglGetLayerPaletteEntries

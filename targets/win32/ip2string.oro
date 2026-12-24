@@ -6,10 +6,12 @@ module windows/ip2string {
     use windows/minwindef
     use windows/winnt
     pub fn RtlIpv4AddressToStringA(Addr ∈ inaddr.IN_ADDR, S ∈ Array(0..255) inout) (r ∈ winnt.LPSTR) where len(S) >= 16 { host expr call RtlIpv4AddressToStringA(&Addr, S) stdcall lib "ntdll" }
+    pub fn RtlIpv6AddressToStringA(Addr ∈ Array(0..255), S ∈ Array(0..255) inout) (r ∈ winnt.LPSTR) where len(Addr) >= 16 && len(S) >= 46 ensure Addr' == Addr { host expr call RtlIpv6AddressToStringA stdcall lib "ntdll" }
     pub fn RtlIpv4AddressToStringExA(Address ∈ inaddr.IN_ADDR, Port ∈ minwindef.USHORT, AddressString ∈ Array(0..255) inout, AddressStringLength ∈ minwindef.ULONG inout) (r ∈ bcrypt.NTSTATUS) where AddressStringLength <= len(AddressString) { host expr call RtlIpv4AddressToStringExA(&Address, Port, AddressString, &AddressStringLength) stdcall lib "ntdll" }
+    pub fn RtlIpv6AddressToStringExA(Address ∈ Array(0..255), ScopeId ∈ minwindef.ULONG, Port ∈ minwindef.USHORT, AddressString ∈ Array(0..255) inout, AddressStringLength ∈ minwindef.ULONG inout) (r ∈ bcrypt.NTSTATUS) where len(Address) >= 16 && AddressStringLength <= len(AddressString) ensure Address' == Address { host expr call RtlIpv6AddressToStringExA(Address, ScopeId, Port, AddressString, &AddressStringLength) stdcall lib "ntdll" }
     pub fn RtlIpv4StringToAddressExA(AddressString ∈ String, Strict ∈ winnt.BOOLEAN) (Address ∈ inaddr.IN_ADDR, Port ∈ minwindef.USHORT, r ∈ bcrypt.NTSTATUS) where nulfree(AddressString) { host expr call RtlIpv4StringToAddressExA(AddressString, Strict, &Address, &Port) stdcall lib "ntdll" }
+    pub fn RtlIpv6StringToAddressExA(AddressString ∈ String, Address ∈ Array(0..255) inout) (ScopeId ∈ minwindef.ULONG, Port ∈ minwindef.USHORT, r ∈ bcrypt.NTSTATUS) where nulfree(AddressString) && len(Address) >= 16 { host expr call RtlIpv6StringToAddressExA(AddressString, Address, &ScopeId, &Port) stdcall lib "ntdll" }
 }
 // left out, DL_EUI48: no header read defines it: RtlEthernetAddressToStringA
-// left out, IN6_ADDR: its layout is one `repr` cannot say: RtlIpv6AddressToStringA, RtlIpv6AddressToStringExA, RtlIpv6StringToAddressExA
 // left out, an address answered through a pointer: RtlEthernetStringToAddressA, RtlIpv4StringToAddressA, RtlIpv6StringToAddressA
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): RtlEthernetAddressToStringW, RtlEthernetStringToAddressW, RtlIpv4AddressToStringExW, RtlIpv4AddressToStringW, RtlIpv4StringToAddressExW, RtlIpv4StringToAddressW, RtlIpv6AddressToStringExW, RtlIpv6AddressToStringW, RtlIpv6StringToAddressExW, RtlIpv6StringToAddressW

@@ -69,7 +69,7 @@ func TestAnOwnerIsGosAccount(t *testing.T) {
 
 // GDI's pixels are counted by hand: a rectangle's sides, 1 + 2 + … + 40 for the triangle, and half of the bitmap.
 func TestInkIsItsShapesArea(t *testing.T) {
-	want := fmt.Sprintf("a rectangle of 30 by 20: %[1]d\na triangle whose legs are 40: %[2]d\nthe same by its three points: %[2]d\nthe half that is not clipped: %[3]d\nthe modes: map 1, polygon 1, raster 13\n", 30*20, 40*41/2, 50*80)
+	want := fmt.Sprintf("a rectangle of 30 by 20: %[1]d\na triangle whose legs are 40: %[2]d\nthe same by its three points: %[2]d\nthe half that is not clipped: %[3]d\nthe modes: map 1, polygon 1, raster 13\nnearest to dark red, dark blue and gray: 1, 2, 0\n", 30*20, 40*41/2, 50*80)
 	for _, target := range bothWindows {
 		if got := ranWin(t, "ink", target); got != want {
 			t.Errorf("%s:\n%s\nand not\n%s", target, got, want)
@@ -209,7 +209,7 @@ func TestWhatIsWellFormedIsGos(t *testing.T) {
 	}
 }
 
-// TestALesserTokenKeepsOnePrivilege holds the count of a process's privileges to Go's own reading of its token; DISABLE_MAX_PRIVILEGE leaves one, SeChangeNotifyPrivilege.
+// TestALesserTokenKeepsOnePrivilege holds the count of a process's privileges to Go's own reading of its token; DISABLE_MAX_PRIVILEGE leaves one, SeChangeNotifyPrivilege, 23, which every account has on, and none but the system's has SeTcbPrivilege, 7.
 func TestALesserTokenKeepsOnePrivilege(t *testing.T) {
 	tok, err := syscall.OpenCurrentProcessToken()
 	if err != nil {
@@ -221,7 +221,7 @@ func TestALesserTokenKeepsOnePrivilege(t *testing.T) {
 	if err := syscall.GetTokenInformation(tok, 3, &b[0], uint32(len(b)), &n); err != nil { // TokenPrivileges
 		t.Fatal(err)
 	}
-	want := fmt.Sprintf("this process: %d\nthe lesser token: 1\n", b[0])
+	want := fmt.Sprintf("this process: %d, through folders 1, as the system 0\nthe lesser token: 1, through folders 1, as the system 0\n", b[0])
 	for _, target := range bothWindows {
 		if got := ranWin(t, "lesser", target); got != want {
 			t.Errorf("%s: lesser says\n%s\nand not\n%s", target, got, want)
@@ -292,6 +292,40 @@ func TestAnImageInMemoryIsItsFile(t *testing.T) {
 		f.Close()
 		if rest != want {
 			t.Errorf("%s: image says\n%s\nand not\n%s", target, rest, want)
+		}
+	}
+}
+
+// TestTheWayThereIsGos asks Go which address a socket bound to each destination speaks from, for which nothing is sent, and which interface has it. 192.0.2.1 is TEST-NET-1 (RFC 5737), of nobody.
+func TestTheWayThereIsGos(t *testing.T) {
+	to := []string{"127.0.0.1", "192.0.2.1", "::1", "no address of any"}
+	want := ""
+	for _, a := range to {
+		says := "no address"
+		if net.ParseIP(a) != nil {
+			says = "no way there"
+			if c, err := net.Dial("udp", net.JoinHostPort(a, "9")); err == nil {
+				ip := c.LocalAddr().(*net.UDPAddr).IP
+				c.Close()
+				is, err := net.Interfaces()
+				if err != nil {
+					t.Fatal(err)
+				}
+				for _, i := range is {
+					as, _ := i.Addrs()
+					for _, x := range as {
+						if n, ok := x.(*net.IPNet); ok && n.IP.Equal(ip) {
+							says = fmt.Sprintf("%s by %d", ip, i.Index)
+						}
+					}
+				}
+			}
+		}
+		want += a + ": " + says + "\n"
+	}
+	for _, target := range bothWindows {
+		if got := ranWin(t, "route", target, to...); got != want {
+			t.Errorf("%s: route says\n%s\nand not\n%s", target, got, want)
 		}
 	}
 }

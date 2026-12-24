@@ -76,8 +76,9 @@ that stops saying what the compiler gives fails it.
 | 24 | [Memory](docs/book/24-memory.md) | who may write a table, until when it may be read, when it is given back; a host's window, a buffer handed on, and reading `↦` |
 | 25 | [Calling C](docs/book/25-c.md) | a C function by its prototype; structs are records; a window procedure; an export as a C function |
 | | **VII. Whole programs** | |
-| 26 | [A ledger](docs/book/26-whole.md) | one real program read line by line |
-| 27 | [Counting words](docs/book/27-words.md) | a program that collects: a map, a sort, and an argument from 1986 |
+| 26 | [Processes](docs/book/26-processes.md) | many things at once: each with what is its own, talking by messages; a crash that others are told of |
+| 27 | [A ledger](docs/book/27-whole.md) | one real program read line by line |
+| 28 | [Counting words](docs/book/28-words.md) | a program that collects: a map, a sort, and an argument from 1986 |
 
 A larger program, a text editor for Windows, has a repository and a tutorial of its own:
 [Windows programming in Oroboros](https://hamzamez.github.io/tinyretropad/).

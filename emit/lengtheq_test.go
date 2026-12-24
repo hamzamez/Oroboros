@@ -13,11 +13,10 @@ import (
 // one orientation of a true precondition and proven in the other.
 func TestEquationsAreAddedNotOverwritten(t *testing.T) {
 	prog := func(where string) string {
-		return `use go
-export fn add(out ∈ Array(F64) inout, a ∈ Array(F64), b ∈ Array(F64)) (out' ∈ Array(F64)) where ` + where + ` {
+		return `export fn add(out ∈ Array(0..255) inout, a ∈ Array(0..255), b ∈ Array(0..255)) (out' ∈ Array(0..255)) where ` + where + ` {
     loop i = 0 {
         i >= len(a) -> ()
-        else -> { out[i] := go.` + "`f+`" + `(a[i], b[i]); again(i + 1) }
+        else -> { out[i] := (a[i] + b[i]) % 256; again(i + 1) }
     }
 }`
 	}

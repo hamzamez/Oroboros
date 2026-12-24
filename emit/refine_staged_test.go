@@ -841,9 +841,9 @@ func TestAScalarRangeIsAnIntNotAWidth(t *testing.T) {
 		// it IS an int: an integer operation accepts it
 		{"0..255 at an integer operation", "use go\nexport fn sq(n ∈ 0..255) (Int) { go.`*`(n, n) }\n", ""},
 		// and it is a number, which a double's operation is given as the double it is: round(F64, n), n where |n| ≤ 2⁵³ (numbers.md §6.3)
-		{"0..255 at a float operation", "use go\nexport fn sq(n ∈ 0..255) (F64) { go.`f*`(n, n) }\n", ""},
+		{"0..255 at a float operation", "use go\nexport fn sq(n ∈ 0..255) (go.float64) { go.`f*`(n, n) }\n", ""},
 		// and no licence to accept anything: a text is not one
-		{"a text at a float operation", "use go\nexport fn sq(s ∈ String) (F64) { go.`f*`(s, 1.0) }\n", "F64 is required here"},
+		{"a text at a float operation", "use go\nexport fn sq(s ∈ String) (go.float64) { go.`f*`(s, 1.0) }\n", "go.float64 is required here"},
 	})
 }
 

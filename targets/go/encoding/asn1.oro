@@ -97,7 +97,7 @@ module go/encoding/asn1 {
         pub fn int(self ∈ Enumerated) (Word) pure { host expr "int(${self})" import "encoding/asn1" }
     }
     module Flag {
-        pub fn bool(self ∈ Flag) (bool) pure { host expr "bool(${self})" import "encoding/asn1" }
+        pub fn bool(self ∈ Flag) (Bool) pure { host expr "bool(${self})" import "encoding/asn1" }
     }
     module StructuralError {
         pub fn new(msg ∈ bytestring) (StructuralError) pure { host expr "(asn1.StructuralError{Msg: ${msg}})" import "encoding/asn1" }

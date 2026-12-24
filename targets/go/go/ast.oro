@@ -712,7 +712,7 @@ module go/go/ast {
     }
     module Scope {
         pub fn Outer(self ∈ `go/go/ast`.Scope) (Option(`go/go/ast`.Scope)) pure { host expr "${self}.Outer" }
-        pub fn Objects(self ∈ `go/go/ast`.Scope) (Objects) pure { host expr "${self}.Objects" }
+        pub fn Objects(self ∈ `go/go/ast`.Scope) (objects) pure { host expr "${self}.Objects" }
         // the object already there under its name, and then nothing is put, or none
         pub fn Insert(self ∈ `go/go/ast`.Scope, obj ∈ Object) (Option(Object)) { host expr "${self}.Insert(${obj})" }
         // of this scope alone, no outer one

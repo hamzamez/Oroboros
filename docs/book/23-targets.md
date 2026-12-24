@@ -786,13 +786,13 @@ The λ is written at the call, as chapter 2 wrote one. Its parameter takes the s
 declaration gives it:
 
 ```oro
-pub set RuneMap = fn(r ∈ int32) (m ∈ int32)
-pub fn Map(mapping ∈ RuneMap, s ∈ bytestring) (String) pure ensure mapping' ↦ _ {
+pub set runeMap = fn(r ∈ int32) (m ∈ int32)
+pub fn Map(mapping ∈ runeMap, s ∈ bytestring) (String) pure ensure mapping' ↦ _ {
     host expr "strings.Map(${mapping}, ${s})" import "strings"
 }
 ```
 
-`RuneMap` is a *claim*, the set of functions of that shape (chapter 19). The host promises
+`runeMap` is a *claim*, the set of functions of that shape (chapter 19). The host promises
 `r ∈ int32`, so the λ's body is decided under that. The λ owes its result in `int32`, because
 Go receives it as one; `fn(r) { r + 1 }` is refused, since `r + 1` can reach 2³¹. And the λ
 is applied only during the call. `ensure mapping' ↦ _` is the declaration saying so: `mapping'`
@@ -895,7 +895,7 @@ stops at the first index for which eq returns false", and its declaration's func
 eq ∈ fn(x ∈ elems(a), y ∈ elems(b)) (r ∈ Bool) ordered calls 0..len(a)
 ```
 
-The parameter's set is an arrow, a function's header without its body, as `RuneMap` is above,
+The parameter's set is an arrow, a function's header without its body, as `runeMap` is above,
 written where the parameter is, and `ordered` is the promise. Under `ordered` the cell is threaded through the calls in that order, as a loop threads a
 cell through its iterations (chapter 15):
 
@@ -1713,14 +1713,14 @@ language's.
 
 <!-- part targets/go/hash.oro -->
 ```oro
-    pub set Constructor(H) = host "func() ${H}"
+    pub set constructor(H) = host "func() ${H}"
 …
-    pub set Factory = Constructor(Hash)
+    pub set factory = constructor(Hash)
 ```
 
-`Constructor(H)` is Go's `func() H`, and `Factory` its instance at `Hash`. Go's HKDF is generic in its hash, and so is its
-declaration: `hkdf.Key(H ⊆ Hash)` is a function from a set to the operation over `Constructor(H)`, so a program names the
-hash at the call, `hkdf.Key(hash.Hash)(sha256.NewFunc(), …)` or `hkdf.Key(sha3.SHA3)(sha3.New256Func(), …)`.
+`constructor(H)` is Go's `func() H`, and `factory` its instance at `Hash`. Go's HKDF is generic in its hash, and so is its
+declaration: `hkdf.Key(H ⊆ Hash)` is a function from a set to the operation over `constructor(H)`, so a program names the
+hash at the call, `hkdf.Key(hash.Hash)(sha256.newFunc(), …)` or `hkdf.Key(sha3.SHA3)(sha3.new256Func(), …)`.
 
 One more line of Go's file says how a *part* of a table is written:
 
@@ -2032,21 +2032,21 @@ read, and what you get is not its value. It is a pointer, the address of a place
 
 <!-- part targets/go/flag.oro -->
 ```oro
-    pub set IntPtr = host "*int"
+    pub set intPtr = host "*int"
 …
-    pub fn Int(name ∈ bytestring, value ∈ Word, usage ∈ bytestring) (IntPtr) { host expr "flag.Int(${name}, ${value}, ${usage})" import "flag" }
+    pub fn Int(name ∈ bytestring, value ∈ Word, usage ∈ bytestring) (intPtr) { host expr "flag.Int(${name}, ${value}, ${usage})" import "flag" }
 …
     pub fn Parse() () { host stmt "flag.Parse()" import "flag" }
 …
-    pub fn IntValue(p ∈ IntPtr) (Word) { host expr "*${p}" }
+    pub fn intValue(p ∈ intPtr) (Word) { host expr "*${p}" }
 ```
 
-This language has no pointers, and needs none here. `IntPtr` is a set whose elements are Go's and whose inside is
-nobody's business but Go's: a program can hold one and hand it back, and can do nothing else with it. `IntValue` is the
+This language has no pointers, and needs none here. `intPtr` is a set whose elements are Go's and whose inside is
+nobody's business but Go's: a program can hold one and hand it back, and can do nothing else with it. `intValue` is the
 handing back. Its host text is `*p`, Go's way of looking in the place.
 
 Now see what is *not* written: none of the three says `pure`. That is the whole of the declaration's care.
-`IntValue(p)` before `Parse()` and after it are two different numbers, so the call must stay where the program put it
+`intValue(p)` before `Parse()` and after it are two different numbers, so the call must stay where the program put it
 (chapter 6), and a declaration that said `pure` would let the compiler move it. The tool's `main` is in the order it
 must happen:
 

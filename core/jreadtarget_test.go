@@ -20,7 +20,8 @@ func TestJReadsWhatTheGeneratorsWrite(t *testing.T) {
 		if d, ok := fs[0].(*HostDecl); ok {
 			return d.Name + " " + d.Result.String() + " " + d.Body.Template
 		}
-		return fs[0].(Datum).T.String()
+		u := fs[0].(UnderlyingForm)
+		return u.Type + " " + u.Set
 	}
 	// A QUOTED NAME IS THE NAME ITSELF: text/scanner's constant `Int` is not the
 	// language's set, which `Int` unquoted is (σ_J, ADR 0067 item 3).
@@ -32,7 +33,7 @@ func TestJReadsWhatTheGeneratorsWrite(t *testing.T) {
 	}
 	// A quoted name is one operand of a model's form: `underlying `a_b` -1..1`
 	// does not subtract.
-	if got := read("underlying `elf-R_386` -1..1\n", ""); !strings.Contains(got, "(underlying elf-R_386 (int -1 1))") {
+	if got := read("underlying `elf-R_386` -1..1\n", ""); !strings.Contains(got, "elf-R_386 int -1 1") {
 		t.Errorf("a quoted operand took the next one as a difference: %s", got)
 	}
 	// A QUOTED SPLICE NAMES ITS PARAMETER: `${`scope_id`}` is the hole of the
@@ -75,10 +76,8 @@ func TestPubMarksAModulesMember(t *testing.T) {
 	}
 	var marked []string
 	for _, f := range forms[0].(ModuleForm).Items {
-		if d, ok := f.(Datum); ok && hostWord(d.T) == "pub" {
-			for _, n := range d.T.Kids[1:] {
-				marked = append(marked, n.Name)
-			}
+		if d, ok := f.(PubForm); ok {
+			marked = append(marked, d.Of...)
 		}
 	}
 	if len(marked) != 1 || marked[0] != "f" {

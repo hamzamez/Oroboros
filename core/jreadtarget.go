@@ -3,12 +3,13 @@ package core
 import (
 	"fmt"
 	"math/big"
+	"slices"
 	"strconv"
 	"strings"
 )
 
 // READING A TARGET FILE OR FRAGMENT IN J (spec/j.md §2.1–2.5, §2.11–2.12), into the forms the target loader folds over (targetforms.go, emit/target.go): a host declaration or a constant a HostDecl, a set's a SetForm, a claim's a ClaimForm, a definition a program's
-// with D's trees. The model's own data, `repr`, `realize`, `backend`, an inclusion, is a datum of the old notation still (ADR 0220's next step).
+// with D's trees, a form of the model the node of its word.
 
 // readTargetForms is a target file's forms, its abstract syntax (targetforms.go).
 func readTargetForms(im *Imports, src, target, dir, root string) ([]TargetForm, error) {
@@ -57,9 +58,8 @@ func (p *parser) targetItems() ([]TargetForm, error) {
 }
 
 // liftAxioms takes each inclusion out of the module J writes it in, to the
-// file's top level with its type's whole name, `(implements P.T I…)`, where the
-// loader reads it: one law, ADR 0064 item 9, an inclusion is an axiom of the
-// model, wherever it is written.
+// file's top level with its type's whole name, P.T, where the loader reads it:
+// one law, ADR 0064 item 9, an inclusion is an axiom of the model, wherever it is written.
 func liftAxioms(forms []TargetForm) []TargetForm {
 	var out, lifted []TargetForm
 	var walk func(m ModuleForm, path string) ModuleForm
@@ -74,12 +74,10 @@ func liftAxioms(forms []TargetForm) []TargetForm {
 			case ModuleForm:
 				kept.Items = append(kept.Items, walk(k, p))
 				continue
-			case Datum:
-				if head(k.T) == "implements" {
-					ax := append([]*Term{k.T.Kids[0], Name(p + "." + k.T.Kids[1].Name)}, k.T.Kids[2:]...)
-					lifted = append(lifted, Datum{app(ax...)})
-					continue
-				}
+			case InclusionForm:
+				k.Sub = p + "." + k.Sub
+				lifted = append(lifted, k)
+				continue
 			}
 			kept.Items = append(kept.Items, k)
 		}
@@ -106,7 +104,7 @@ func (p *parser) targetItem() (TargetForm, error) {
 
 // A TARGET MODULE'S INTERFACE IS WHAT IT MARKS `pub` (ADR 0078, as every module's; set-aside-2026-12-07 item 1, hamza:
 // "I like pub better it is consistent"): `pub` before a declaration a program may name puts it in the module's
-// interface, a `(pub NAME…)` form beside it, which the loader reads per module (emit's declareModule). An unmarked one is
+// interface, a PubForm beside it, which the loader reads per module (emit's declareModule). An unmarked one is
 // the target's own: its definitions may use it, a program may not name it.
 func (p *parser) pubItem() (TargetForm, error) {
 	if p.inModule == 0 {
@@ -125,12 +123,7 @@ func (p *parser) pubItem() (TargetForm, error) {
 	if !ok {
 		g = formGroup{f}
 	}
-	forms := append(formGroup(nil), g...)
-	pub := []*Term{Name("pub")}
-	for _, n := range names {
-		pub = append(pub, Name(n))
-	}
-	return append(forms, Datum{app(pub...)}), nil
+	return append(append(formGroup(nil), g...), PubForm{Of: names}), nil
 }
 
 // TargetItemStarts is, of a target file or a fragment, the offset of each item a module declares that a program may
@@ -210,58 +203,75 @@ func (p *parser) targetItemAt() (TargetForm, error) {
 		}
 		return d, nil
 	}
-	t, err := p.targetDatumAt()
-	if err != nil {
-		return nil, err
-	}
-	return Datum{t}, nil
+	return p.modelItem()
 }
 
-// targetDatumAt reads a form that has no node of its own yet, as its datum.
-func (p *parser) targetDatumAt() (*Term, error) {
+// modelItem reads a form of the model, or a module's `use`.
+func (p *parser) modelItem() (TargetForm, error) {
 	switch {
 	case p.accept("use"):
-		u := []*Term{Name("use"), Name(p.path())}
+		path := p.path()
+		f := Form{Kind: "use", Name: path, Alias: lastSegment(path)}
 		if p.accept("as") {
-			u = append(u, Name("as"), Name(p.next().text))
+			f.Alias = p.next().text
 		}
-		return app(u...), nil
+		return UseForm{F: f}, nil
 	case goneWord[p.peek().text] != "" && (p.peekN(1).kind == tIdent || p.peekN(1).kind == tQuoted):
 		return nil, p.gone()
 	case p.accept("axiom"):
 		if p.is("∀") {
-			return p.axiomForm()
+			return p.lengthAxiom()
 		}
-		t := p.rawName(p.next())
+		f := InclusionForm{Sub: p.rawName(p.next()).Name}
 		if err := p.expect("⊆"); err != nil {
 			return nil, err
 		}
-		out := []*Term{Name("implements"), t}
 		for {
-			out = append(out, p.rawName(p.next()))
+			if k := p.peek().kind; k != tIdent && k != tQuoted {
+				return nil, p.errorf("`axiom T ⊆ A ∩ …` names sets, got %s", p.peek())
+			}
+			f.Of = append(f.Of, p.rawName(p.next()).Name)
 			if !p.accept("∩") {
-				break
+				return f, nil
 			}
 		}
-		return app(out...), nil
 	}
 	t := p.peek()
-	// A C TYPE'S LAYOUT, `repr NAME c(l₁, …, lₙ) [pack(p)]` (llvm.md §6b, ADR
-	// 0128 item 8): the representation of the record set NAME at a C boundary,
-	// its fields in the C definition's order, read before the model's `repr`.
-	if t.kind == tIdent && t.text == "repr" && p.peekN(1).kind == tIdent && p.peekN(2).text == "c" && p.peekN(3).text == "(" {
-		return p.cLayout()
-	}
 	if t.kind == tIdent {
-		switch t.text {
-		case "repr", "backend", "link", "build", "artifact", "data", "glue", "triple", "cpu", "runtime", "window", "console",
-			"underlying", "max_len", "big_repr", "int_repr":
-			return p.modelForm()
-		case "realize":
+		switch _, setting := settings[t.text]; {
+		case t.text == "repr":
+			if p.peekN(1).kind == tIdent && p.peekN(2).text == "c" && p.peekN(3).text == "(" {
+				return p.cLayout()
+			}
+			return p.reprForm()
+		case t.text == "realize":
 			return p.realizeForm()
+		case t.text == "underlying":
+			p.next()
+			f := UnderlyingForm{Type: p.rawName(p.next()).Name}
+			s, err := p.setHere()
+			if err != nil {
+				return nil, err
+			}
+			if _, _, ok := IntRangeBig(s); !ok {
+				return nil, p.errorf("`underlying %s …` names a range of integers, got %s", ShowName(f.Type), ShowSet(s))
+			}
+			f.Set = s
+			return f, nil
+		case setting:
+			return p.setting()
 		}
 	}
 	return nil, p.errorf("%s begins no form of a target file", t)
+}
+
+// setHere reads a set where a form of the model names one, as the loader holds it.
+func (p *parser) setHere() (string, error) {
+	e, err := p.exprAt(pCmp + 1)
+	if err != nil {
+		return "", err
+	}
+	return TypeName(p.setDatum(e, "")), nil
 }
 
 func (p *parser) bracedItems() ([]TargetForm, error) {
@@ -1523,78 +1533,164 @@ func (p *parser) hostConst() (*HostDecl, error) {
 
 // modelForm reads one of the model's own forms, its word and its operands
 // (spec/j.md §2.12), into today's datum.
-func (p *parser) modelForm() (*Term, error) {
-	word := Unspell(p.next().text)
-	out := []*Term{Name(word)}
-	for !p.lineEnds() && !p.is("}") {
-		switch {
-		case p.is("host") && (p.peekN(1).kind == tString || p.peekN(1).text == "expr" || p.peekN(1).text == "stmt"):
-			p.next()
-			h := []*Term{Name("host")}
-			for p.peek().kind == tString || p.is("expr") || p.is("stmt") {
-				t := p.next()
-				if t.kind == tString {
-					h = append(h, Str(t.text))
-				} else {
-					h = append(h, Name(t.text))
-				}
-			}
-			// A SECOND READING of the host type (ADR 0083): how a value is read
-			// out of it and written into it, `read "(${x} & 0xFF)"`.
-			for (p.is("read") || p.is("write")) && p.peekN(1).kind == tString {
-				w := p.next().text
-				h = append(h, app(Name(w), Str(p.next().text)))
-			}
-			out = append(out, app(h...))
-		case p.accept("niche"):
-			p.next() // host
-			h := []*Term{Name("host")}
-			for p.peek().kind == tString || p.is("expr") || p.is("stmt") {
-				t := p.next()
-				if t.kind == tString {
-					h = append(h, Str(t.text))
-				} else {
-					h = append(h, Name(t.text))
-				}
-			}
-			out = append(out, app(Name("niche"), app(h...)))
-		case word == "repr" && len(out) == 3 && p.accept("by"):
-			// `repr shift N by SHR, AND`: the two host operations a quotient and a remainder by 2^k are computed by (ADR 0226)
-			by := []*Term{Name("by"), p.declName()}
-			for p.accept(",") {
-				by = append(by, p.declName())
-			}
-			out = append(out, app(by...))
-		case p.peek().kind == tString:
-			out = append(out, Str(p.next().text))
-		case p.peek().kind == tQuoted &&
-			p.peekN(1).text != ".." && p.peekN(1).text != "(" && p.peekN(1).text != ".":
-			// A quoted name is the name itself, and an operand alone: the
-			// operand after it is not subtracted from it.
-			out = append(out, Name(p.next().text))
-		case p.peek().kind == tIdent && !strings.Contains("0123456789", p.peek().text[:1]) &&
-			p.peekN(1).text != ".." && p.peekN(1).text != "(":
-			if word == "repr" && len(out) == 1 {
-				// A REPR'S SUBJECT IS A SET, named as a set is: `String` the language's string (setName), as at a binder;
-				// read as the bare word it was a name no lookup found, so `repr String niche` registered a niche nothing
-				// asked for (fraghost-research)
-				out = append(out, Name(p.setName(p.next().text)))
-				break
-			}
-			out = append(out, Name(Unspell(p.next().text)))
-		default:
-			e, err := p.exprAt(pCmp + 1)
-			if err != nil {
-				return nil, err
-			}
-			out = append(out, p.setDatum(e, ""))
+// settings are the words of the model's record, each with what it is given: 'n' one name, 'N' names, 's' one text, 'S' texts.
+var settings = map[string]byte{"backend": 'n', "glue": 'N', "window": 'N', "console": 'N', "artifact": 's', "build": 's', "data": 's', "triple": 's', "cpu": 's', "runtime": 's', "link": 'S'}
+
+func (p *parser) setting() (TargetForm, error) {
+	f := SettingForm{Word: p.next().text}
+	want, kind := "a text", settings[f.Word]
+	if kind == 'n' || kind == 'N' {
+		want = "a name"
+	}
+	for {
+		t := p.peek()
+		if ok := t.kind == tString; t.nl && len(f.Args) == 0 || (want == "a text") != ok || !ok && t.kind != tIdent && t.kind != tQuoted {
+			return nil, p.errorf("`%s` is given %s, got %s", f.Word, want, t)
+		}
+		if want == "a text" {
+			f.Args = append(f.Args, p.next().text)
+		} else {
+			f.Args = append(f.Args, p.declName())
+		}
+		if p.lineEnds() || p.is("}") {
+			return f, nil
+		}
+		// a symbol a DLL defines, `runtime "SYMBOL" lib "DLL"` (ADR 0194)
+		if f.Word == "runtime" && len(f.Args) == 1 && p.accept("lib") && p.peek().kind == tString {
+			return SettingForm{Word: f.Word, Args: append(f.Args, p.next().text)}, nil
+		}
+		if kind == 'n' || kind == 's' {
+			return nil, p.errorf("`%s` is given %s alone, got %s after it", f.Word, want, p.peek())
 		}
 	}
-	return app(out...), nil
 }
 
-// axiomForm reads an axiom that is a formula, `∀ a ∈ S : φ` (ADR 0268 item 4), what the target's theory says of every element of a set.
-func (p *parser) axiomForm() (*Term, error) {
+// hostText reads `host [expr|stmt] "…"`, and the readings after it.
+func (p *parser) hostText() (h HostText, err error) {
+	if err = p.expect("host"); err != nil {
+		return h, err
+	}
+	if p.is("expr") || p.is("stmt") {
+		h.Kind = p.next().text
+	}
+	t := p.next()
+	if t.kind != tString {
+		return h, p.errorf("a host's text is wanted here, `host %s\"…\"`, got %s", strings.TrimLeft(h.Kind+" ", " "), t)
+	}
+	h.Text = t.text
+	// A SECOND READING of the host type (ADR 0083): how a value is read out of it and written into it, `read "(${x} & 0xFF)"`.
+	for (p.is("read") || p.is("write")) && p.peekN(1).kind == tString {
+		if p.next().text == "read" {
+			h.Read = p.next().text
+		} else {
+			h.Write = p.next().text
+		}
+	}
+	return h, nil
+}
+
+// reprForm reads a choice of representation.
+func (p *parser) reprForm() (TargetForm, error) {
+	p.next()
+	t := p.peek()
+	oneOf := func(f ReprForm, options ...string) (TargetForm, error) {
+		if c := p.next().text; slices.Contains(options, c) {
+			f.Choice = c
+			return f, nil
+		}
+		return nil, p.errorf("`repr %s` is `repr %s %s`", f.Of, f.Of, strings.Join(options, "` or `repr "+f.Of+" "))
+	}
+	width := func(f ReprForm, lo, hi int64, want string) (TargetForm, error) {
+		n, ok := new(big.Int).SetString(p.next().text, 10)
+		if !ok || !n.IsInt64() || n.Int64() < lo || n.Int64() > hi || f.Of == "wrap" && n.Int64() != 32 && n.Int64() != 64 {
+			return nil, p.errorf("`repr %s N`, N %s", f.Of, want)
+		}
+		f.N = n.Int64()
+		return f, nil
+	}
+	hosted := func(f ReprForm) (TargetForm, error) {
+		h, err := p.hostText()
+		f.Host = h
+		return f, err
+	}
+	next := p.peekN(1)
+	if t.kind == tIdent && next.text != ".." && next.text != "." && next.text != "(" && next.text != "niche" {
+		switch f := (ReprForm{Of: t.text}); t.text {
+		case "big", "divide", "wrap", "double", "scalar", "shift", "narrow", "segment", "throws":
+			p.next()
+			switch f.Of {
+			case "big":
+				return oneOf(f, "host", "limbs")
+			case "divide":
+				// the double word's 2-by-1 division, the printer's own (DoubleDivide): the host's (Go's bits.Div64, a DIVQ), or emulated (the JVM's Knuth in base 2^32), where a quotient by a constant is its reciprocal's product instead
+				return oneOf(f, "host", "emulated")
+			case "wrap": // the width the host's operators wrap at (ADR 0082 item 3): the word's, 64, or JavaScript's int32 forms
+				return width(f, 32, 64, "32 or 64")
+			case "double": // the double word (ADR 0103), the width in which the decision's E is exact
+				return width(f, 128, 128, "128")
+			case "scalar": // a scalar's preferred register width, narrower than the word (ADR 0127): the width where S₃₂ is a system of representatives
+				return width(f, 32, 32, "32")
+			case "shift":
+				// N is a number of bits, and the upper limit is the portable window's own: a host that claimed to shift values it cannot represent exactly would be claiming something ADR 0012 already denies
+				g, err := width(f, 1, 63, "from 1 to 63")
+				if err != nil {
+					return nil, err
+				}
+				f = g.(ReprForm)
+				if !p.accept("by") {
+					return nil, p.errorf("`repr shift N by SHR, AND`: the host operations x / 2^k and x %% 2^k are computed by (ADR 0226)")
+				}
+				f.By[0] = p.declName()
+				if err := p.expect(","); err != nil {
+					return nil, err
+				}
+				f.By[1] = p.declName()
+				return f, nil
+			}
+			return hosted(f)
+		case "map":
+			// RETIRED (ADR 0120): a target realizes the map by its `realize` lines, terms substituted after the decision, so there is no second statement of it to keep in agreement
+			return nil, p.errorf("a map is realized by `realize` lines (ADR 0120): `repr map` is retired")
+		}
+	}
+	if (t.text == "ref" || t.text == "segment") && next.text == "(" {
+		f := ReprForm{Of: p.next().text}
+		p.next()
+		s, err := p.setHere()
+		if err != nil {
+			return nil, err
+		}
+		if f.Name = s; f.Of == "segment" && s != "narrow" && s != "read" {
+			return nil, p.errorf("a segment is said of every table, `repr segment`, of those held narrow, `repr segment(narrow)`, or as a host that only reads it is given it, `repr segment(read)`")
+		}
+		if err := p.expect(")"); err != nil {
+			return nil, err
+		}
+		return hosted(f)
+	}
+	s, err := p.setHere()
+	if err != nil {
+		return nil, err
+	}
+	if p.accept("niche") { // the host's type is 1 + E, its absent point inside its own values (spec/errors.md §4.1)
+		return hosted(ReprForm{Of: "niche", Name: s})
+	}
+	lo, hi, ok := IntRangeBig(s)
+	if !ok || lo == nil || hi == nil {
+		return nil, p.errorf("`repr` chooses how a range, `ref(T)`, `T niche`, `throws`, `big`, `shift`, `wrap`, `double`, `divide`, `scalar`, `narrow` or `segment` is held, and %s is none", ShowSet(s))
+	}
+	f := ReprForm{Of: "int", Lo: lo, Hi: hi}
+	if !p.is("host") {
+		return oneOf(f, "word", "pair")
+	}
+	return hosted(f)
+}
+
+// lengthAxiom reads the one axiom that is a formula a target may state (ADR 0268 item 4), the bound of every table's length.
+func (p *parser) lengthAxiom() (TargetForm, error) {
+	bad := func() error {
+		return p.errorf("an axiom that is a formula is specified (theories.md §7) and one is built: what a target may state today is `axiom ∀ a ∈ Array(A) : len(a) <= N`")
+	}
 	p.next()
 	n := p.name()
 	if err := p.expect("∈"); err != nil {
@@ -1607,47 +1703,54 @@ func (p *parser) axiomForm() (*Term, error) {
 	if err := p.expect(":"); err != nil {
 		return nil, err
 	}
-	e, err := p.rawExprTerm()
+	b, err := p.rawExprTerm()
 	if err != nil {
 		return nil, err
 	}
-	return app(Name("axiom"), app(app(Name(n), p.setDatum(s, ""))), e), nil
+	if !strings.HasPrefix(TypeName(p.setDatum(s, "")), "array ") || head(b) != "<=" || len(b.Kids) != 3 || b.Kids[2].Kind != KInt {
+		return nil, bad()
+	}
+	if l := b.Kids[1]; head(l) != "len" || len(l.Kids) != 2 || l.Kids[1].Kind != KName || l.Kids[1].Name != n {
+		return nil, bad()
+	}
+	if b.Kids[2].Int < 1 {
+		return nil, p.errorf("an array bound must be at least 1, got %d", b.Kids[2].Int)
+	}
+	return LengthForm{Max: b.Kids[2].Int}, nil
 }
 
-// realizeForm reads `realize OP = A, B … [wrap W] [checked C]` (ADR 0088, 0226):
-// the declarations that realize the language's name OP on this target, in order,
-// its residue's and its checked form, as `(realize OP A B … (wrap W) (checked C))`.
-func (p *parser) realizeForm() (*Term, error) {
+// realizeForm reads `realize OP = A, B … [wrap W] [checked C]`.
+func (p *parser) realizeForm() (TargetForm, error) {
 	p.next()
 	t := p.next()
-	op := t.text
+	f := RealizeForm{Op: t.text}
 	if t.kind != tQuoted {
-		op = Unspell(op)
+		f.Op = Unspell(f.Op)
 	}
 	if err := p.expect("="); err != nil {
 		return nil, err
 	}
-	out := []*Term{Name("realize"), Name(op)}
 	for {
 		if k := p.peek().kind; k != tIdent && k != tQuoted {
-			return nil, p.errorf("`realize %s = …` names a declaration, got %s", op, p.peek())
+			return nil, p.errorf("`realize %s = …` names a declaration, got %s", f.Op, p.peek())
 		}
-		out = append(out, p.declName())
+		f.By = append(f.By, p.declName())
 		if !p.accept(",") {
 			break
 		}
 	}
-	for _, clause := range []string{"wrap", "checked"} {
-		if p.accept(clause) {
-			out = append(out, app(Name(clause), p.declName()))
-		}
+	if p.accept("wrap") {
+		f.Wrap = p.declName()
 	}
-	return app(out...), nil
+	if p.accept("checked") {
+		f.Checked = p.declName()
+	}
+	return f, nil
 }
 
 // declName reads a target declaration's name, its module's path then the
 // member, `win/str.string_of`, as the declaration is keyed.
-func (p *parser) declName() *Term {
+func (p *parser) declName() string {
 	path := Unspell(p.next().text)
 	for p.is("/") && !p.peek().nl {
 		p.next()
@@ -1657,11 +1760,11 @@ func (p *parser) declName() *Term {
 		p.next()
 		m := p.next()
 		if m.kind == tQuoted {
-			return Name(path + "." + m.text)
+			return path + "." + m.text
 		}
-		return Name(path + "." + Unspell(m.text))
+		return path + "." + Unspell(m.text)
 	}
-	return Name(path)
+	return path
 }
 
 // suffixOf is a name's prime, "'" or "".
@@ -1693,15 +1796,14 @@ func isBufferSet(e Expr) bool {
 // pointer (item 2), read (ptr-to "l"). The packing is `pack(p)`, or a function of
 // the data model, `pack(ILP32 : 1)` (commdlg.h's `#if !defined(_WIN64)`),
 // written "ILP32:1".
-func (p *parser) cLayout() (*Term, error) {
+func (p *parser) cLayout() (TargetForm, error) {
 	p.next() // repr
-	name := Name(p.setName(Unspell(p.next().text)))
+	f := LayoutForm{Name: p.setName(Unspell(p.next().text))}
 	p.next() // c
 	if err := p.expect("("); err != nil {
 		return nil, err
 	}
 	p.open(true)
-	kids := []*Term{Name("c-layout"), name, Str("")}
 	for !p.is(")") {
 		amp := p.accept("&")
 		t := p.next()
@@ -1709,10 +1811,10 @@ func (p *parser) cLayout() (*Term, error) {
 			p.close()
 			return nil, p.errorf("a C layout lists its fields in the C definition's order, not %s", t)
 		}
-		l := Unspell(t.text)
+		l := LayoutField{Name: Unspell(t.text)}
 		if amp {
 			// `&l`, a nested struct by pointer (ADR 0136 item 2)
-			kids = append(kids, app(Name("ptr-to"), Str(l)))
+			l.ByPtr = true
 		} else if p.accept("[") {
 			n := p.next()
 			k, ok := new(big.Int).SetString(n.text, 10)
@@ -1720,10 +1822,8 @@ func (p *parser) cLayout() (*Term, error) {
 				p.close()
 				return nil, p.errorf("an inline array is `l[N]`, N its C declarator's length (ADR 0136 item 3)")
 			}
-			kids = append(kids, app(Name("arr"), Str(l), Int(k.Int64())))
-		} else if !p.accept("∈") {
-			kids = append(kids, Str(l))
-		} else {
+			l.N = k.Int64()
+		} else if p.accept("∈") {
 			set, err := p.exprAt(pCmp + 1)
 			if err != nil {
 				p.close()
@@ -1734,12 +1834,12 @@ func (p *parser) cLayout() (*Term, error) {
 				return nil, err
 			}
 			d := p.next()
-			det := []*Term{Name("det"), Str(l), p.setDatum(set, "")}
+			l.Set = TypeName(p.setDatum(set, ""))
 			switch {
 			case d.kind == tIdent && d.text == "size":
-				det = append(det, Str("size"), Str(""))
+				l.Is = "size"
 			case d.kind == tInt && d.text == "0":
-				det = append(det, Str("0"), Str(""))
+				l.Is = "0"
 			case d.kind == tIdent && d.text == "len" && p.is("("):
 				p.next()
 				m := p.next()
@@ -1747,14 +1847,14 @@ func (p *parser) cLayout() (*Term, error) {
 					p.close()
 					return nil, p.errorf("a determined length is `len(m)`, m a field of the record")
 				}
-				det = append(det, Str("len"), Str(Unspell(m.text)))
+				l.Is, l.Of = "len", Unspell(m.text)
 			default:
 				p.close()
 				return nil, p.errorf("a field the declaration determines is `= size`, `= 0` or `= len(m)` "+
 					"(Theorem F, ADR 0128 item 12), not %s", d)
 			}
-			kids = append(kids, app(det...))
 		}
+		f.Fields = append(f.Fields, l)
 		if !p.accept(",") {
 			break
 		}
@@ -1768,25 +1868,26 @@ func (p *parser) cLayout() (*Term, error) {
 		if err := p.expect("("); err != nil {
 			return nil, err
 		}
-		var specs []string
 		for !p.is(")") {
 			first := p.next()
-			spec := first.text
 			if first.kind == tIdent && p.accept(":") {
 				n := p.next()
 				if n.kind != tInt {
 					return nil, p.errorf("a model's packing is `MODEL : p`, p a power of two")
 				}
-				spec += ":" + n.text
+				if f.ModelPack == nil {
+					f.ModelPack = map[string]int{}
+				}
+				f.ModelPack[first.text], _ = strconv.Atoi(n.text)
 			} else if first.kind != tInt {
 				return nil, p.errorf("a C layout's packing is `pack(p)` or `pack(MODEL : p, …)`, not %s", first)
+			} else {
+				f.Pack, _ = strconv.Atoi(first.text)
 			}
-			specs = append(specs, spec)
 			if !p.accept(",") {
 				break
 			}
 		}
-		kids[2] = Str(strings.Join(specs, ","))
 		if err := p.expect(")"); err != nil {
 			return nil, err
 		}
@@ -1798,14 +1899,14 @@ func (p *parser) cLayout() (*Term, error) {
 	// or layout, where the convention's presence said it before
 	if p.is("cdecl") && !p.peek().nl {
 		return nil, p.errorf("`cdecl` is C's default convention, which a callback's C signature states by "+
-			"naming none: write `repr %s c(…)` (ADR 0174)", ShowName(name.Name))
+			"naming none: write `repr %s c(…)` (ADR 0174)", ShowName(f.Name))
 	}
 	if p.is("stdcall") && !p.peek().nl {
-		kids = append(kids, app(Name("conv"), Str(p.next().text)))
-	} else if p.claims[name.Name] {
-		kids = append(kids, app(Name("conv"), Str("cdecl")))
+		f.Conv = p.next().text
+	} else if p.claims[f.Name] {
+		f.Conv = "cdecl"
 	}
-	return app(kids...), nil
+	return f, nil
 }
 
 // cOutsAhead is the set of names a C call's arguments write `&r` that are not

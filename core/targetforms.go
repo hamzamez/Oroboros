@@ -1,9 +1,12 @@
 package core
 
 // A TARGET FILE'S ABSTRACT SYNTAX (ADR 0050 for targets; ADR 0220 step 4). A target file is a list of forms, the free monoid over them, and loading it is the monoid homomorphism into fragments under glue, load(F₁ ++ F₂) = load(F₁) ⊔ load(F₂) (emit's parseTarget).
-// Its domain was the old notation's datums, which J's reader built and the loader took apart shape by shape; it is this syntax's own initial algebra, one constructor a form. The model's own data has no node yet, and travels as its datum (Datum).
+// Its domain was the old notation's datums, which J's reader built and the loader took apart shape by shape; it is this syntax's own initial algebra, one constructor a form.
 
-import "slices"
+import (
+	"math/big"
+	"slices"
+)
 
 // TargetForm is one form of a target file.
 type TargetForm interface {
@@ -11,10 +14,93 @@ type TargetForm interface {
 	Names() []string
 }
 
-// Datum is a form not yet given a node of its own.
-type Datum struct{ T *Term }
+// modelForm is a form of the target's model, or a note of its module's, that names nothing a program may.
+type modelForm struct{}
 
-func (Datum) Names() []string { return nil }
+func (modelForm) Names() []string { return nil }
+
+// PubForm marks what a module's interface is, beside the declarations it marks (ADR 0078).
+type PubForm struct {
+	modelForm
+	Of []string
+}
+
+// UseForm is a module's `use P as A`, its target library's (target-system.md §6).
+type UseForm struct {
+	modelForm
+	F Form
+}
+
+// InclusionForm is `axiom T ⊆ A ∩ B`: every value of T is of each. SEVERAL ON ONE LINE because the relation is a set and a concrete type usually satisfies a family: *os.File is a Reader, a Writer,
+// a Closer and a ReaderAt, and four lines would suggest four independent facts.
+type InclusionForm struct {
+	modelForm
+	Sub string
+	Of  []string
+}
+
+// LengthForm is the one axiom that is a formula a target may state today, `axiom ∀ a ∈ Array(A) : len(a) <= N` (theories.md §7).
+type LengthForm struct {
+	modelForm
+	Max int64
+}
+
+// SettingForm is a word of the model's record with what it is given: `backend go`, `glue llvm`, `triple "…"`, `runtime "S" lib "D.dll"`.
+type SettingForm struct {
+	modelForm
+	Word string
+	Args []string
+}
+
+// UnderlyingForm is `underlying T LO..HI`, a host's type over integers.
+type UnderlyingForm struct {
+	modelForm
+	Type, Set string
+}
+
+// RealizeForm is `realize OP = A, B … [wrap W] [checked C]` (ADR 0088, 0226): the declarations that realize the language's name OP on this target, in order, its residue's and its checked form.
+type RealizeForm struct {
+	modelForm
+	Op            string
+	By            []string
+	Wrap, Checked string
+}
+
+// HostText is a host's text as a choice of representation gives it: its kind, "" or `expr` or `stmt`, and the two readings of a type (ADR 0083), `read "(${x} & 0xFF)"`.
+type HostText struct{ Kind, Text, Read, Write string }
+
+// ReprForm is a choice of representation (theories.md §5.5–§5.9). It declares no name: it chooses how this model realizes something the language already has. Of says what: `int`, the range Lo..Hi held as a word,
+// as a pair or as a host's type; `ref` and `niche`, the box and the absent point of the type Name; `segment`, of the tables Name says; `throws`, `narrow`, a host's text; `big`, `divide`, a Choice; `shift`, `wrap`, `double`,
+// `scalar`, a width N.
+type ReprForm struct {
+	modelForm
+	Of     string
+	Name   string
+	Lo, Hi *big.Int
+	Choice string
+	N      int64
+	By     [2]string
+	Host   HostText
+}
+
+// LayoutForm is `repr NAME c(l₁, …, lₙ) [pack(p)]` (llvm.md §6b, ADR 0128 item 8): the layout of the record set NAME at a C boundary, its fields in the C definition's order; or, where NAME is a callback's claim, its C signature
+// with its convention Conv (§6c).
+type LayoutForm struct {
+	modelForm
+	Name      string
+	Fields    []LayoutField
+	Pack      int
+	ModelPack map[string]int // a model's own packing, `pack(ILP32 : 4)`
+	Conv      string         // "" for a layout
+}
+
+// LayoutField is one field of a layout: N elements in the struct itself where `l[N]`, by its address where `&l`, and where the declaration determines it, `l ∈ Set = Is`, Is `size`, `0`, or `len` of the field Of.
+type LayoutField struct {
+	Name        string
+	N           int64
+	ByPtr       bool
+	Set, Is, Of string
+}
 
 // ModuleForm is `module PATH { … }`, and `provides T PATH { … }` where Target is T: a module's forms, in order.
 type ModuleForm struct {

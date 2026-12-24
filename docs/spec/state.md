@@ -158,7 +158,7 @@ generated from the form.
 
 ### The sets
 
-- **Base sets:** `Int`, `F64`, `Bool`, `String`; the core spells them `int`, `f64`, `bool`, `string`.
+- **Base sets:** `Int`, `F64`, `Bool`, `String`, a host's double a set of its own with F64 within it, read as a number by `num.of_double` (numbers.md §6.3); the core spells them `int`, `f64`, `bool`, `string`.
   **`Nat`** is ↑0, read as `0..` (ADR 0079).
 - **A grid** `fixed(d, lo..hi)`, the core's `"fixed D LO HI"`: the elements of (1/d)ℤ between two
   integers, of sort N (the core's `num`), held as its numerator x·d ([numbers.md §2](numbers.md)), and

@@ -1367,14 +1367,10 @@ func loadProvides(name string, found []libFragment, misplaced []placedAt) (*Targ
 						if err := out.defineIn(f.F, mod, fp); err != nil {
 							return nil, nil, err
 						}
-					case core.Datum:
-						if formWord(f.T) == "pub" {
-							if err := out.notePub(f.T, mod, fp); err != nil {
-								return nil, nil, err
-							}
-							continue
-						}
-						if err := out.declare(f.T, mod, fp); err != nil {
+					case core.PubForm:
+						out.notePub(f, mod)
+					case core.UseForm:
+						if err := out.defineIn(f.F, mod, fp); err != nil {
 							return nil, nil, err
 						}
 					default:
@@ -2497,21 +2493,17 @@ func (tg *Target) noteMembers(f core.TargetForm, mod string) {
 	}
 }
 
-// notePub records a `(pub NAME…)` form of module mod: the module's interface (ADR 0078).
-func (tg *Target) notePub(f *core.Term, mod, path string) error {
+// notePub records what module mod marks `pub`: the module's interface (ADR 0078).
+func (tg *Target) notePub(f core.PubForm, mod string) {
 	if tg.Interface == nil {
 		tg.Interface = map[string]map[string]bool{}
 	}
 	if tg.Interface[mod] == nil {
 		tg.Interface[mod] = map[string]bool{}
 	}
-	for _, k := range f.Kids[1:] {
-		if k.Kind != core.KName {
-			return fmt.Errorf("%s: `pub` marks names, got %s", path, k)
-		}
-		tg.Interface[mod][k.Name] = true
+	for _, n := range f.Of {
+		tg.Interface[mod][n] = true
 	}
-	return nil
 }
 
 // Hides says name is a member of the target's module path, declared in its block, that the module does not make `pub`
@@ -3341,217 +3333,9 @@ func parseTarget(name string, forms []core.TargetForm, path string) (*Target, er
 	// `(array-type …)` replaced the first in one file and was refused across two
 	// (TestSplittingAFileChangesNothing).
 	for _, form := range forms {
-		// A MODULE IS A NODE (core.ModuleForm): its forms are folded into the fragment in its scope
-		if m, ok := form.(core.ModuleForm); ok && m.Target == "" {
-			frag := newTarget(tg.Name)
-			if err := declareModuleForm(frag, m, "", path); err != nil {
-				return nil, err
-			}
-			if err := tg.merge(frag, path); err != nil {
-				return nil, err
-			}
-			continue
-		}
-		if d, ok := form.(*core.HostDecl); ok {
-			frag := newTarget(tg.Name)
-			if err := frag.declareHost(d, "", path); err != nil {
-				return nil, err
-			}
-			if err := tg.merge(frag, path); err != nil {
-				return nil, err
-			}
-			continue
-		}
-		// A SET'S DECLARATION IS A NODE (core.SetForm)
-		if sf, ok := form.(core.SetForm); ok {
-			frag := newTarget(tg.Name)
-			if err := parseType(sf, frag, "", path); err != nil {
-				return nil, err
-			}
-			if err := tg.merge(frag, path); err != nil {
-				return nil, err
-			}
-			continue
-		}
-		if _, ok := form.(core.DefForm); ok {
-			return nil, fmt.Errorf("%s: a definition is the target's own library and belongs to a module: write it inside `module PATH { … }` or `provides TARGET PATH { … }` (theories.md §5.4)", path)
-		}
-		d, ok := form.(core.Datum)
-		if !ok {
-			return nil, fmt.Errorf("%s: a claim's set belongs to a module: write it inside `module PATH { … }`", path)
-		}
-		f := d.T
-		if f.Kind != core.KApp || f.Kids[0].Kind != core.KName {
-			return nil, fmt.Errorf("%s: expected a declaration — `fn …`, `set …`, `repr …`, `module … { … }` — got %s",
-				path, f)
-		}
-		if spelled, old := respelled[f.Kids[0].Name]; old {
-			return nil, fmt.Errorf("%s: `%s …` is spelled %s (theories.md §8.4)", path, core.ShowName(f.Kids[0].Name), spelled)
-		}
 		frag := newTarget(tg.Name)
-		switch f.Kids[0].Name {
-		case "implements":
-			// (implements T I ...) -- T is accepted where any I is wanted.
-			//
-			// SEVERAL INTERFACES ON ONE LINE because the relation is a SET and a
-			// concrete type usually satisfies a family: `*os.File` is a Reader, a
-			// Writer, a Closer and a ReaderAt, and writing four lines would suggest
-			// four independent facts.
-			if len(f.Kids) < 3 {
-				return nil, fmt.Errorf("%s: `axiom TYPE ⊆ IFACE ∩ …`, got %s", path, f)
-			}
-			for _, k := range f.Kids[1:] {
-				if k.Kind != core.KName {
-					return nil, fmt.Errorf("%s: `axiom TYPE ⊆ IFACE ∩ …` takes names, got %s",
-						path, f)
-				}
-			}
-			if frag.Implements == nil {
-				frag.Implements = map[string][]string{}
-			}
-			sub := f.Kids[1].Name
-			for _, k := range f.Kids[2:] {
-				frag.Implements[sub] = append(frag.Implements[sub], k.Name)
-			}
-		case "underlying":
-			// (underlying TYPE (int LO HI)) -- a named host type over an integer set.
-			if len(f.Kids) != 3 || f.Kids[1].Kind != core.KName {
-				return nil, fmt.Errorf("%s: `underlying TYPE LO..HI`, got %s", path, f)
-			}
-			u := core.TypeName(f.Kids[2])
-			if _, _, ok := core.IntRangeBig(u); !ok {
-				return nil, fmt.Errorf("%s: `underlying %s …` names an integer range, got %s",
-					path, core.ShowName(f.Kids[1].Name), core.ShowTerm(f.Kids[2]))
-			}
-			if frag.Underlying == nil {
-				frag.Underlying = map[string]string{}
-			}
-			frag.Underlying[f.Kids[1].Name] = u
-		case "repr":
-			if err := parseRepr(f, frag, path); err != nil {
-				return nil, err
-			}
-		case "axiom":
-			if err := parseAxiom(f, frag, path); err != nil {
-				return nil, err
-			}
-		case "use": // the target's own library, D_T, which is keyed by module: refused with the reason
-			if err := frag.declare(f, "", path); err != nil {
-				return nil, err
-			}
-		case "backend":
-			// (backend NAME) — which code generator compiles this target.
-			if len(f.Kids) != 2 || f.Kids[1].Kind != core.KName {
-				return nil, fmt.Errorf("%s: `backend NAME`, one of %s; got %s",
-					path, strings.Join(Backends, ", "), f)
-			}
-			if !isBackend(f.Kids[1].Name) {
-				return nil, fmt.Errorf("%s: %q is not a backend. A backend is compiler code, "+
-					"not data, so the set is closed: %s",
-					path, f.Kids[1].Name, strings.Join(Backends, ", "))
-			}
-			frag.Backend = f.Kids[1].Name
-		case "artifact":
-			if len(f.Kids) != 2 || f.Kids[1].Kind != core.KStr {
-				return nil, fmt.Errorf("%s: `artifact \"name\"`, got %s", path, f)
-			}
-			frag.Artifact = f.Kids[1].Str
-		case "glue":
-			// (glue NAME …) — ADR 0093: these targets' fragments are this one's.
-			if len(f.Kids) < 2 {
-				return nil, fmt.Errorf("%s: `glue TARGET …` names at least one target, got %s", path, f)
-			}
-			for _, k := range f.Kids[1:] {
-				if k.Kind != core.KName {
-					return nil, fmt.Errorf("%s: `glue TARGET …` takes target names, got %s", path, f)
-				}
-				frag.Glue = append(frag.Glue, k.Name)
-			}
-		case "window", "console":
-			if len(f.Kids) < 2 {
-				return nil, fmt.Errorf("%s: `%s CALL …` names at least one call, got %s", path, f.Kids[0].Name, f)
-			}
-			for _, k := range f.Kids[1:] {
-				if k.Kind != core.KName {
-					return nil, fmt.Errorf("%s: `%s CALL …` takes the names of host calls, got %s", path, f.Kids[0].Name, f)
-				}
-				if f.Kids[0].Name == "window" {
-					frag.WindowCalls = append(frag.WindowCalls, k.Name)
-				} else {
-					frag.ConsoleCalls = append(frag.ConsoleCalls, k.Name)
-				}
-			}
-		case "triple":
-			if len(f.Kids) != 2 || f.Kids[1].Kind != core.KStr {
-				return nil, fmt.Errorf("%s: `triple \"arch-vendor-os-abi\"`, got %s", path, f)
-			}
-			frag.Triple = f.Kids[1].Str
-		case "cpu":
-			if len(f.Kids) != 2 || f.Kids[1].Kind != core.KStr {
-				return nil, fmt.Errorf("%s: `cpu \"NAME\"`, an LLVM CPU (ADR 0142), got %s", path, f)
-			}
-			frag.CPU = f.Kids[1].Str
-		case "runtime":
-			// a symbol a DLL defines, `runtime "SYMBOL" lib "DLL"` (ADR 0194)
-			if len(f.Kids) == 4 && f.Kids[1].Kind == core.KStr && f.Kids[2].Kind == core.KName && f.Kids[2].Name == "lib" && f.Kids[3].Kind == core.KStr {
-				if frag.RuntimeDLL == nil {
-					frag.RuntimeDLL = map[string]string{}
-				}
-				frag.RuntimeDLL[f.Kids[1].Str] = f.Kids[3].Str
-				break
-			}
-			if len(f.Kids) != 2 || f.Kids[1].Kind != core.KStr {
-				return nil, fmt.Errorf("%s: `runtime \"FILE.ll\"` or `runtime \"SYMBOL\" lib \"DLL\"`, got %s", path, f)
-			}
-			frag.Runtime = f.Kids[1].Str
-		case "build":
-			if len(f.Kids) != 2 || f.Kids[1].Kind != core.KStr {
-				return nil, fmt.Errorf("%s: `build \"cmd %%s %%s\"`, got %s", path, f)
-			}
-			frag.Build = f.Kids[1].Str
-		case "data":
-			if len(f.Kids) != 2 || f.Kids[1].Kind != core.KStr {
-				return nil, fmt.Errorf("%s: `data \"label …\"`, got %s", path, f)
-			}
-			frag.Data = append(frag.Data, f.Kids[1].Str)
-		case "realize":
-			// (realize OP A B … (wrap W) (checked C)), core/jreadtarget.go's realizeForm
-			if len(f.Kids) < 3 || f.Kids[1].Kind != core.KName {
-				return nil, fmt.Errorf("%s: `realize OP = DECLARATION, …` names a language name and a declaration, got %s", path, f)
-			}
-			var names []string
-			wrap, checked := "", ""
-			for _, k := range f.Kids[2:] {
-				switch {
-				case k.Kind == core.KName:
-					names = append(names, k.Name)
-				case k.Kind == core.KApp && len(k.Kids) == 2 && k.Kids[0].Name == "checked" && k.Kids[1].Kind == core.KName:
-					checked = k.Kids[1].Name
-				case k.Kind == core.KApp && len(k.Kids) == 2 && k.Kids[0].Name == "wrap" && k.Kids[1].Kind == core.KName:
-					wrap = k.Kids[1].Name
-				default:
-					return nil, fmt.Errorf("%s: `realize`: %s is no declaration's name", path, k)
-				}
-			}
-			if frag.Realized == nil {
-				frag.Realized = map[string]string{}
-			}
-			if _, dup := frag.Realized[f.Kids[1].Name]; dup {
-				return nil, fmt.Errorf("%s: `%s` is realized twice", path, f.Kids[1].Name)
-			}
-			frag.Realized[f.Kids[1].Name] = JoinRealized(names, wrap, checked)
-		case "link":
-			if len(f.Kids) < 2 {
-				return nil, fmt.Errorf("%s: `link \"library\" …` names at least one library, got %s", path, f)
-			}
-			for _, k := range f.Kids[1:] {
-				if k.Kind != core.KStr {
-					return nil, fmt.Errorf("%s: `link \"library\" …` takes strings, got %s", path, f)
-				}
-				frag.Link = append(frag.Link, k.Str)
-			}
-		default:
-			return nil, fmt.Errorf("%s: unknown target form %q", path, f.Kids[0].Name)
+		if err := declareForm(frag, form, path); err != nil {
+			return nil, err
 		}
 		if err := tg.merge(frag, path); err != nil {
 			return nil, err
@@ -3561,222 +3345,169 @@ func parseTarget(name string, forms []core.TargetForm, path string) (*Target, er
 	return tg, nil
 }
 
-func newTarget(name string) *Target {
-	return &Target{Name: name, Types: map[string]string{}, Prims: OverlayOf(map[string]Prim{})}
-}
-
-// parseRepr reads a representation choice (theories.md §5.5–§5.9). It declares
-// no name: it chooses how this model realizes something the language already
-// has, so it composes by override like every other declaration.
-func parseRepr(f *core.Term, frag *Target, path string) error {
-	bad := func(want string) error { return fmt.Errorf("%s: %s, got %s", path, want, f) }
-	by := []string(nil)
-	if len(f.Kids) == 4 && f.Kids[1].Kind == core.KName && f.Kids[1].Name == "shift" && formWord(f.Kids[3]) == "by" {
-		for _, k := range f.Kids[3].Kids[1:] {
-			by = append(by, k.Name)
+// declareForm is a fragment of one form, written outside every module.
+func declareForm(frag *Target, form core.TargetForm, path string) error {
+	switch f := form.(type) {
+	case core.ModuleForm:
+		if f.Target == "" {
+			return declareModuleForm(frag, f, "", path)
 		}
-		f = core.App(f.Kids[0], f.Kids[1:3]...)
-	}
-	if len(f.Kids) != 3 {
-		return bad("(repr SUBJECT CHOICE)")
-	}
-	subj, choice := f.Kids[1], f.Kids[2]
-	// THE EXCEPTION MONAD'S RUN (ADR 0222): `repr throws host expr "try { ${r}0 = ${call}; ${r}1 = null; } catch …"`, the
-	// one natural transformation from a throwing call to the coproduct its declaration states
-	if subj.Kind == core.KName && subj.Name == "throws" {
-		key, dests := "throws", 2
-		if len(choice.Kids) == 3 && choice.Kids[1].Name == "stmt" { // a call of no value, T = 1: its error is all it gives
-			key, dests = "throws stmt", 1
-		}
-		if formWord(choice) != "host" || len(choice.Kids) != 3 || choice.Kids[2].Kind != core.KStr ||
-			!strings.Contains(choice.Kids[2].Str, "${call}") || !strings.Contains(choice.Kids[2].Str, "${r}0") || strings.Contains(choice.Kids[2].Str, "${r}1") != (dests == 2) {
-			return bad(`repr throws host expr "…${r}0 = ${call}… ${r}1 …", the run of a throwing call into its value ${r}0 and its error ${r}1, or repr throws host stmt "…${call}… ${r}0 …", of a call of no value into its error`)
-		}
-		if frag.Runs == nil {
-			frag.Runs = map[string]string{}
-		}
-		if _, dup := frag.Runs[key]; dup {
-			return fmt.Errorf("%s: a second `repr throws host %s`", path, choice.Kids[1].Name)
-		}
-		frag.Runs[key] = choice.Kids[2].Str
-		return nil
-	}
-	// A NICHE: `(repr error (niche (host expr "%s == nil")))`. The host's type
-	// is 1 + E, its absent point inside its own values (spec/errors.md §4.1).
-	if formWord(choice) == "niche" {
-		if subj.Kind != core.KName || len(choice.Kids) != 2 {
-			return bad(`(repr TYPE (niche (host expr "TEMPLATE")))`)
-		}
-		h := choice.Kids[1]
-		if formWord(h) != "host" || len(h.Kids) != 3 || h.Kids[1].Kind != core.KName ||
-			h.Kids[1].Name != "expr" || h.Kids[2].Kind != core.KStr {
-			return bad(`(repr TYPE (niche (host expr "TEMPLATE")))`)
-		}
-		if frag.Niches == nil {
-			frag.Niches = map[string]string{}
-		}
-		if _, dup := frag.Niches[subj.Name]; dup {
-			return fmt.Errorf("%s: %s has a second niche", path, subj.Name)
-		}
-		frag.Niches[subj.Name] = h.Kids[2].Str
-		return nil
-	}
-	spelling, hosted := hostSpelling(choice)
-	word := func(options ...string) (string, bool) {
-		for _, o := range options {
-			if subj.Kind == core.KName && choice.Kind == core.KName && choice.Name == o {
-				return o, true
-			}
-		}
-		return "", false
-	}
-	switch formWord(subj) {
-	case "int":
-		// Signedness is not a concept here and does not need to be: a host that
-		// cannot store 0..255 in its byte — the JVM, whose `byte` is signed —
-		// simply does not declare that range for it, and the range selects the
-		// next one up. The declaration says what the host CAN hold, and nothing else.
-		// THE TOP RUNG IS THE WORD: `(repr (int LO HI) word)` says the host type
-		// realizing `int` holds exactly [LO, HI], and native arithmetic is exact
-		// there (ADR 0026). It is a rung like the others — the interval a
-		// realization contains — and the one every scalar is stored in.
-		// AND [0, 2^64−1] AT WORD WIDTH: `(repr (int 0 18446744073709551615) word)`
-		// says the target realizes U too, natively (ADR 0026 (10)). Its upper
-		// endpoint is past int64, so it is read at full precision.
-		// [0, 2^64−1] AS A PAIR of 32-bit halves of the word (ADR 0083,
-		// ir/pairs.go): `repr 0..2^64-1 pair`, JavaScript's.
-		if choice.Kind == core.KName && choice.Name == "pair" {
-			if lo, hi, ok := core.IntRangeBig(core.TypeName(subj)); ok && lo.Sign() == 0 &&
-				hi.Cmp(new(big.Int).SetUint64(1<<64-1)) == 0 {
-				frag.Word.Pair = true
-				return nil
-			}
-			return bad("(repr (int 0 18446744073709551615) pair)")
-		}
-		if choice.Kind == core.KName && choice.Name == "word" {
-			if lo, hi, ok := core.IntRangeBig(core.TypeName(subj)); ok && lo.Sign() == 0 &&
-				hi.Cmp(new(big.Int).SetUint64(1<<64-1)) == 0 {
-				frag.Word.Unsigned = true
-				return nil
-			}
-		}
-		if subj.Kind == core.KApp && len(subj.Kids) == 3 && subj.Kids[1].Kind == core.KInt &&
-			subj.Kids[2].Kind == core.KInt && choice.Kind == core.KName && choice.Name == "word" {
-			lo, hi := subj.Kids[1].Int, subj.Kids[2].Int
-			if lo > 0 || hi < 0 {
-				return fmt.Errorf("%s: a word must contain 0, got %s", path, core.ShowSet(fmt.Sprintf("int %d %d", lo, hi)))
-			}
-			frag.Word.Lo, frag.Word.Hi = lo, hi
-			return nil
-		}
-		if subj.Kind != core.KApp || len(subj.Kids) != 3 || subj.Kids[1].Kind != core.KInt ||
-			subj.Kids[2].Kind != core.KInt || !hosted {
-			return bad(`(repr (int LO HI) (host "spelling")) or (repr (int LO HI) word)`)
-		}
-		lo, hi := subj.Kids[1].Int, subj.Kids[2].Int
-		if lo > hi {
-			return fmt.Errorf("%s: %d..%d is empty", path, lo, hi)
-		}
-		rd, wr := hostReading(choice)
-		frag.Reprs = append(frag.Reprs, IntRepr{Lo: lo, Hi: hi, Spell: spelling, Read: rd, Write: wr})
-	case "ref":
-		if subj.Kind != core.KApp || len(subj.Kids) != 2 || subj.Kids[1].Kind != core.KName || !hosted {
-			return bad(`(repr (ref T) (host "spelling"))`)
-		}
-		frag.Boxed = map[string]string{subj.Kids[1].Name: spelling}
-	case "big":
-		w, ok := word("host", "limbs")
-		if !ok {
-			return bad("(repr big host) or (repr big limbs)")
-		}
-		frag.BigRepr = w
-	case "map":
-		// RETIRED (ADR 0120): a target realizes the map by its `realize` lines,
-		// terms substituted after the decision, so there is no second statement
-		// of it to keep in agreement.
-		return bad("nothing: a map is realized by `realize` lines (ADR 0120); `repr map` is retired")
-	case "shift":
-		// N is a number of bits, and the upper limit is the portable window's own:
-		// a host that claimed to shift values it cannot represent exactly would be
-		// claiming something ADR 0012 already denies.
-		if subj.Kind != core.KName || choice.Kind != core.KInt || choice.Int < 1 || choice.Int > 63 {
-			return bad("(repr shift N) with 1 <= N <= 63")
-		}
-		if len(by) != 2 {
-			return bad("`repr shift N by SHR, AND`, the host operations x / 2^k and x % 2^k are computed by")
-		}
-		frag.ShiftWidth, frag.ShiftBy = choice.Int, [2]string{by[0], by[1]}
-	case "wrap":
-		// W, the width the host's operators wrap at (ADR 0082 item 3): the
-		// word's, 64, or JavaScript's int32 forms.
-		if subj.Kind != core.KName || choice.Kind != core.KInt || (choice.Int != 32 && choice.Int != 64) {
-			return bad("(repr wrap W) with W 32 or 64")
-		}
-		frag.WrapWidth = choice.Int
-	case "double":
-		// the double word (ADR 0103): 128, the width in which the decision's E
-		// is exact
-		if subj.Kind != core.KName || choice.Kind != core.KInt || choice.Int != 128 {
-			return bad("(repr double 128)")
-		}
-		frag.DoubleWidth = choice.Int
-	case "divide":
-		// the double word's 2-by-1 division, the printer's own (DoubleDivide): the host's (Go's bits.Div64, a DIVQ), or emulated
-		// (the JVM's Knuth in base 2^32), where a quotient by a constant is its reciprocal's product instead
-		w, ok := word("host")
-		if !ok {
-			w, ok = word("emulated")
-		}
-		if !ok {
-			return bad("(repr divide host) or (repr divide emulated)")
-		}
-		frag.DoubleDivide = w
-	case "scalar":
-		// a scalar's preferred register width, narrower than the word (ADR
-		// 0127): 32, the width where S₃₂ is a system of representatives
-		if subj.Kind != core.KName || choice.Kind != core.KInt || choice.Int != 32 {
-			return bad("(repr scalar 32)")
-		}
-		frag.ScalarWidth = choice.Int
-	case "narrow":
-		if subj.Kind != core.KName || !hosted {
-			return bad(`(repr narrow (host "dst = src[:n]"))`)
-		}
-		frag.Narrow = spelling
-	case "segment":
-		// the host's value for b[lo:hi], the same storage (ADR 0190 item 1); of the
-		// tables held at a narrow representation alone where it says so
-		kind := ""
-		if subj.Kind == core.KApp && len(subj.Kids) == 2 && subj.Kids[1].Kind == core.KName {
-			kind = subj.Kids[1].Name
-		}
-		// and as it is written for a host that only reads it
-		if kind == "read" && hosted {
-			frag.SegmentRead = spelling
-			break
-		}
-		narrow := kind == "narrow"
-		if subj.Kind != core.KName && !narrow || !hosted {
-			return bad("repr segment host \"${b}[${lo}:${hi}]\"")
-		}
-		frag.Segment = spelling
-		if narrow {
-			frag.Segment = segmentOfNarrow + spelling
-		}
+		return fmt.Errorf("%s: `provides` is a library's own form: a file under lib gives a target what it lacks", path)
+	case *core.HostDecl:
+		return frag.declareHost(f, "", path)
+	case core.SetForm:
+		return parseType(f, frag, "", path)
+	case core.ClaimForm:
+		return fmt.Errorf("%s: a claim's set belongs to a module: write it inside `module PATH { … }`", path)
+	case core.DefForm:
+		return outOfModule("a definition", path)
+	case core.UseForm:
+		return outOfModule("`use …`", path)
+	case core.InclusionForm:
+		frag.Implements = map[string][]string{f.Sub: f.Of}
+	case core.UnderlyingForm:
+		frag.Underlying = map[string]string{f.Type: f.Set}
+	case core.LengthForm:
+		frag.MaxLen = f.Max
+	case core.RealizeForm:
+		frag.Realized = map[string]string{f.Op: JoinRealized(f.By, f.Wrap, f.Checked)}
+	case core.ReprForm:
+		return declareRepr(f, frag, path)
+	case core.SettingForm:
+		return declareSetting(f, frag, path)
 	default:
-		return bad("(repr (int LO HI) | (ref T) | big | map | shift | wrap | double | scalar | narrow | segment  CHOICE)")
+		return fmt.Errorf("%s: a target file declares: `fn …`, `set …`, `repr …`, `module … { … }`", path)
 	}
 	return nil
 }
 
-// parseFact reads the one fact a target may state before facts are built
-// (theories.md §7): every array on this model is at most N long.
-//
-//	(fact NAME ((a (array A))) (<= (len a) N))
-//
-// It is a fact because it IS one — a proposition true of every array here,
-// which the refinement layer assumes — and any other fact is refused rather
-// than read as this one.
+// declareSetting records a word of the model's record.
+func declareSetting(f core.SettingForm, frag *Target, path string) error {
+	switch a := f.Args[0]; f.Word {
+	case "backend": // which code generator compiles this target
+		if !isBackend(a) {
+			return fmt.Errorf("%s: %q is not a backend. A backend is compiler code, not data, so the set is closed: %s", path, a, strings.Join(Backends, ", "))
+		}
+		frag.Backend = a
+	case "artifact":
+		frag.Artifact = a
+	case "glue": // ADR 0093: these targets' fragments are this one's
+		frag.Glue = f.Args
+	case "window":
+		frag.WindowCalls = f.Args
+	case "console":
+		frag.ConsoleCalls = f.Args
+	case "triple":
+		frag.Triple = a
+	case "cpu": // an LLVM CPU (ADR 0142)
+		frag.CPU = a
+	case "runtime":
+		if len(f.Args) == 2 { // a symbol a DLL defines (ADR 0194)
+			frag.RuntimeDLL = map[string]string{a: f.Args[1]}
+			break
+		}
+		frag.Runtime = a
+	case "build":
+		frag.Build = a
+	case "data":
+		frag.Data = f.Args
+	case "link":
+		frag.Link = f.Args
+	}
+	return nil
+}
+
+func newTarget(name string) *Target {
+	return &Target{Name: name, Types: map[string]string{}, Prims: OverlayOf(map[string]Prim{})}
+}
+
+// declareRepr records a representation choice (theories.md §5.5–§5.9). It declares no name: it chooses how this model realizes something the language already has, so it composes by override like every other declaration.
+func declareRepr(f core.ReprForm, frag *Target, path string) error {
+	host := f.Host.Text
+	switch f.Of {
+	case "throws":
+		// THE EXCEPTION MONAD'S RUN (ADR 0222): `repr throws host expr "try { ${r}0 = ${call}; ${r}1 = null; } catch …"`, the one natural transformation from a throwing call to the coproduct its declaration states
+		key, dests := "throws", 2
+		if f.Host.Kind == "stmt" { // a call of no value, T = 1: its error is all it gives
+			key, dests = "throws stmt", 1
+		}
+		if f.Host.Kind == "" || !strings.Contains(host, "${call}") || !strings.Contains(host, "${r}0") || strings.Contains(host, "${r}1") != (dests == 2) {
+			return fmt.Errorf("%s: %s", path, `repr throws host expr "…${r}0 = ${call}… ${r}1 …", the run of a throwing call into its value ${r}0 and its error ${r}1, or repr throws host stmt "…${call}… ${r}0 …", of a call of no value into its error`)
+		}
+		frag.Runs = map[string]string{key: host}
+	case "niche":
+		if f.Host.Kind != "expr" {
+			return fmt.Errorf("%s: `repr %s niche host expr \"…\"`, the test of the host's absent value", path, core.ShowName(f.Name))
+		}
+		if frag.Niches == nil { // a module's forms fold into one fragment
+			frag.Niches = map[string]string{}
+		}
+		if _, dup := frag.Niches[f.Name]; dup {
+			return fmt.Errorf("%s: %s has a second niche", path, core.ShowName(f.Name))
+		}
+		frag.Niches[f.Name] = host
+	case "int":
+		// Signedness is not a concept here and does not need to be: a host that cannot store 0..255 in its byte, the JVM, whose `byte` is signed, simply does not declare that range for it, and the range selects the next one up. The declaration
+		// says what the host CAN hold, and nothing else.
+		// THE TOP RUNG IS THE WORD: `repr LO..HI word` says the host type realizing Int holds exactly [LO, HI], and native arithmetic is exact there (ADR 0026). It is a rung like the others, the interval a realization contains, and the one
+		// every scalar is stored in. AND [0, 2^64−1] AT WORD WIDTH: the target realizes U too, natively (ADR 0026 (10)); AS A PAIR of 32-bit halves of the word, JavaScript's (ADR 0083, ir/pairs.go).
+		u64 := f.Lo.Sign() == 0 && f.Hi.Cmp(new(big.Int).SetUint64(1<<64-1)) == 0
+		if u64 && f.Choice != "" {
+			frag.Word.Unsigned, frag.Word.Pair = f.Choice == "word", f.Choice == "pair"
+			return nil
+		}
+		is := func(why string) error {
+			return fmt.Errorf("%s: `repr %s`: %s", path, core.ShowSet(fmt.Sprintf("int %s %s", f.Lo, f.Hi)), why)
+		}
+		switch {
+		case f.Choice == "pair":
+			return is("the pair is of 0..2^64-1")
+		case !f.Lo.IsInt64() || !f.Hi.IsInt64():
+			return is("a host's integer is within the word, or 0..2^64-1")
+		}
+		lo, hi := f.Lo.Int64(), f.Hi.Int64()
+		if f.Choice == "word" {
+			if lo > 0 || hi < 0 {
+				return is("a word must contain 0")
+			}
+			frag.Word.Lo, frag.Word.Hi = lo, hi
+			return nil
+		}
+		if lo > hi {
+			return is("the range is empty")
+		}
+		reading := func(t string) string { return strings.ReplaceAll(strings.ReplaceAll(t, "%", "%%"), "${x}", "%s") }
+		frag.Reprs = append(frag.Reprs, IntRepr{Lo: lo, Hi: hi, Spell: host, Read: reading(f.Host.Read), Write: reading(f.Host.Write)})
+	case "ref":
+		frag.Boxed = map[string]string{f.Name: host}
+	case "big":
+		frag.BigRepr = f.Choice
+	case "shift":
+		frag.ShiftWidth, frag.ShiftBy = f.N, f.By
+	case "wrap":
+		frag.WrapWidth = f.N
+	case "double":
+		frag.DoubleWidth = f.N
+	case "divide":
+		frag.DoubleDivide = f.Choice
+	case "scalar":
+		frag.ScalarWidth = f.N
+	case "narrow":
+		frag.Narrow = host
+	case "segment":
+		// the host's value for b[lo:hi], the same storage (ADR 0190 item 1); of the tables held at a narrow representation alone where it says so, and as it is written for a host that only reads it
+		switch f.Name {
+		case "":
+			frag.Segment = host
+		case "narrow":
+			frag.Segment = segmentOfNarrow + host
+		case "read":
+			frag.SegmentRead = host
+		}
+	}
+	return nil
+}
+
 // parseType reads a sort declaration: `(type NAME (host "spelling"))`, and the
 // two constructors `lang` owns which every typed target must realize,
 // `(type (array A) …)` and `(type (map K V) …)` (theories.md §5.6).
@@ -3848,63 +3579,15 @@ func qualify(modPath, name string) string {
 	return modPath + "." + name
 }
 
-// parseAxiom reads an axiom that is a formula: today one says how long a table may be.
-func parseAxiom(f *core.Term, frag *Target, path string) error {
-	var n int64
-	ok := len(f.Kids) == 3
-	if ok {
-		ps, body := f.Kids[1], f.Kids[2]
-		ok = ps.Kind == core.KApp && len(ps.Kids) == 1 && ps.Kids[0].Kind == core.KApp &&
-			len(ps.Kids[0].Kids) == 2 && ps.Kids[0].Kids[0].Kind == core.KName &&
-			strings.HasPrefix(core.TypeName(ps.Kids[0].Kids[1]), "array ")
-		ok = ok && formWord(body) == "<=" && len(body.Kids) == 3 && body.Kids[2].Kind == core.KInt
-		if ok {
-			l := body.Kids[1]
-			ok = formWord(l) == "len" && len(l.Kids) == 2 && l.Kids[1].Kind == core.KName &&
-				l.Kids[1].Name == ps.Kids[0].Kids[0].Name
-			n = body.Kids[2].Int
-		}
-	}
-	switch {
-	case !ok:
-		return fmt.Errorf("%s: an axiom that is a formula is specified (theories.md §7) and one is built: what a "+
-			"target may state today is `axiom ∀ a ∈ Array(A) : len(a) <= N`, got %s", path, f)
-	case n < 1:
-		return fmt.Errorf("%s: an array bound must be at least 1, got %d", path, n)
-	}
-	frag.MaxLen = n
-	return nil
-}
-
-// declare records a module's `use`, which is the target's own library's (D_T, target-system.md §6) and goes to core rather than to the primitive table; any other datum is no form a module holds.
-func (tg *Target) declare(f *core.Term, modPath, file string) error {
-	w := formWord(f)
-	if w != "use" {
-		if spelled, old := respelled[w]; old {
-			return fmt.Errorf("%s: `%s …` is spelled %s (theories.md §8.4)", file, core.ShowName(w), spelled)
-		}
-		return fmt.Errorf("%s: expected a host declaration, `fn …`, got %s", file, f)
-	}
-	if modPath == "" {
-		return outOfModule(w, file)
-	}
-	fm, err := core.ToForm(f)
-	if err != nil {
-		return fmt.Errorf("%s: %w", file, err)
-	}
-	return tg.defineIn(fm, modPath, file)
-}
-
 func outOfModule(w, file string) error {
-	return fmt.Errorf("%s: `%s …` is the target's own library and belongs to a module — "+
-		"write it inside `module PATH { … }` or `provides TARGET PATH { … }` (theories.md §5.4)", file, w)
+	return fmt.Errorf("%s: %s is the target's own library and belongs to a module: write it inside `module PATH { … }` or `provides TARGET PATH { … }` (theories.md §5.4)", file, w)
 }
 
 // declareHost records one primitive under a module path. The name stored is the FULLY QUALIFIED one, because that is what resolution produces and R1 requires targets and libraries to key the same namespace (modules.md §5).
 func (tg *Target) declareHost(d *core.HostDecl, modPath, file string) error {
 	if d.Body == nil { // a header, whose definition is the target's own library's or another layer's
 		if modPath == "" {
-			return outOfModule("fn "+core.ShowName(d.Name), file)
+			return outOfModule("`fn "+core.ShowName(d.Name)+" …`", file)
 		}
 		fm, err := core.ToForm(d.Header())
 		if err != nil {
@@ -3947,22 +3630,6 @@ func (tg *Target) declareHost(d *core.HostDecl, modPath, file string) error {
 	return nil
 }
 
-// respelled are the target forms theories.md §8.4 respelled. They are refused
-// rather than kept as aliases, for data.md §10's reason: two spellings of one
-// declaration is the shape `merge` had before glue and override were separated.
-var respelled = map[string]string{
-	"prim":        "`fn NAME(x ∈ S, …) (R) clause… { host KIND \"template\" … }`",
-	"int-repr":    "`repr LO..HI host \"spelling\"`",
-	"big-repr":    "`repr big host` or `repr big limbs`",
-	"shift-width": "`repr shift N`",
-	"max-len":     "`fact max_len (a ∈ Array(A)) len(a) <= N`",
-	"array-type":  "`set Array(A) = host \"spelling\"`",
-	"map-type":    "`set Map(K, V) = host \"spelling\"`",
-	"boxed":       "`repr ref(T) host \"spelling\"`",
-	"builtin-map": "nothing: a map is realized by `realize` lines (ADR 0120)",
-	"narrow":      "`repr narrow host \"spelling\"`",
-}
-
 // formWord is the head of `(word …)`, or a bare word itself, or "".
 func formWord(t *core.Term) string {
 	switch {
@@ -3972,38 +3639,6 @@ func formWord(t *core.Term) string {
 		return t.Kids[0].Name
 	}
 	return ""
-}
-
-// hostSpelling reads `(host "spelling")`.
-func hostSpelling(t *core.Term) (string, bool) {
-	if formWord(t) != "host" || len(t.Kids) < 2 || t.Kids[1].Kind != core.KStr {
-		return "", false
-	}
-	for _, k := range t.Kids[2:] {
-		if w := formWord(k); w != "read" && w != "write" {
-			return "", false
-		}
-	}
-	return t.Kids[1].Str, true
-}
-
-// hostReading is a host choice's `read` and `write` templates, `${x}` as `%s`.
-func hostReading(t *core.Term) (read, write string) {
-	if formWord(t) != "host" {
-		return "", ""
-	}
-	for _, k := range t.Kids[2:] {
-		if len(k.Kids) == 2 && k.Kids[1].Kind == core.KStr {
-			tpl := strings.ReplaceAll(strings.ReplaceAll(k.Kids[1].Str, "%", "%%"), "${x}", "%s")
-			switch formWord(k) {
-			case "read":
-				read = tpl
-			case "write":
-				write = tpl
-			}
-		}
-	}
-	return read, write
 }
 
 // primOf is the primitive a host declaration is.
@@ -4197,110 +3832,73 @@ func declareModuleForm(frag *Target, m core.ModuleForm, prefix, path string) err
 			}
 			continue
 		}
-		d, ok := form.(core.Datum)
-		if !ok {
+		switch f := form.(type) {
+		case core.PubForm:
+			frag.notePub(f, mod)
+		case core.UseForm:
+			if err := frag.defineIn(f.F, mod, path); err != nil {
+				return err
+			}
+		case core.ReprForm:
+			// `repr T niche host expr "…"`: the absent point of the module's own host type T (spec/errors.md §4.1), by T's qualified name
+			if f.Of != "niche" {
+				return fmt.Errorf("%s: in a module, `repr T niche host expr \"…\"` or a record's layout: another choice of representation is the target's, written outside", path)
+			}
+			f.Name = qualify(mod, f.Name)
+			if err := declareRepr(f, frag, path); err != nil {
+				return err
+			}
+		case core.LayoutForm:
+			frag.declareLayout(f, qualify(mod, f.Name))
+		case core.ModuleForm:
 			return fmt.Errorf("%s: `provides` belongs to no module: a fragment is a file's own form", path)
-		}
-		inner := d.T
-		switch formWord(inner) {
-		case "pub":
-			if err := frag.notePub(inner, mod, path); err != nil {
-				return err
-			}
-		case "repr":
-			// `repr T niche host expr "…"`: the absent point of the module's own
-			// host type T (spec/errors.md §4.1), by T's qualified name
-			if len(inner.Kids) != 3 || formWord(inner.Kids[2]) != "niche" || inner.Kids[1].Kind != core.KName {
-				return fmt.Errorf("%s: in a module, `repr T niche host expr \"…\"`, got %s", path, inner)
-			}
-			q := *inner
-			q.Kids = append([]*core.Term(nil), inner.Kids...)
-			q.Kids[1] = core.Name(qualify(mod, inner.Kids[1].Name))
-			if err := parseRepr(&q, frag, path); err != nil {
-				return err
-			}
-		case "c-layout":
-			// `repr NAME c(l…) pack(p)`: NAME's layout at a C boundary (llvm.md §6b)
-			if len(inner.Kids) < 4 || inner.Kids[1].Kind != core.KName || inner.Kids[2].Kind != core.KStr {
-				return fmt.Errorf("%s: `repr NAME c(l, …) [pack(p)]`, got %s", path, inner)
-			}
-			// A CALLBACK'S C SIGNATURE, `repr Q c(x, …) stdcall` (llvm.md §6c): its
-			// parameters in C's order and its convention, read (conv "…") last.
-			if last := inner.Kids[len(inner.Kids)-1]; formWord(last) == "conv" && len(last.Kids) == 2 {
-				q := qualify(mod, inner.Kids[1].Name)
-				if frag.Callbacks == nil {
-					frag.Callbacks = map[string]CallbackSig{}
-				}
-				c := frag.Callbacks[q]
-				c.Order, c.Conv = nil, last.Kids[1].Str
-				for _, k := range inner.Kids[3 : len(inner.Kids)-1] {
-					if k.Kind != core.KStr {
-						return fmt.Errorf("%s: a callback's C signature lists its parameters, got %s", path, k)
-					}
-					c.Order = append(c.Order, k.Str)
-				}
-				frag.Callbacks[q] = c
-				break
-			}
-			l := CLayout{}
-			for _, spec := range strings.Split(inner.Kids[2].Str, ",") {
-				switch m, n, model := strings.Cut(spec, ":"); {
-				case spec == "":
-				case model:
-					if l.ModelPack == nil {
-						l.ModelPack = map[string]int{}
-					}
-					var p int
-					fmt.Sscan(n, &p)
-					l.ModelPack[m] = p
-				default:
-					fmt.Sscan(spec, &l.Pack)
-				}
-			}
-			for _, k := range inner.Kids[3:] {
-				if k.Kind == core.KStr {
-					l.Fields = append(l.Fields, k.Str)
-					continue
-				}
-				// (arr "l" N): an inline array, N elements in the struct itself
-				if formWord(k) == "arr" && len(k.Kids) == 3 && k.Kids[1].Kind == core.KStr && k.Kids[2].Kind == core.KInt {
-					if l.Inline == nil {
-						l.Inline = map[string]int64{}
-					}
-					l.Fields = append(l.Fields, k.Kids[1].Str)
-					l.Inline[k.Kids[1].Str] = k.Kids[2].Int
-					continue
-				}
-				// (ptr-to "l"): a nested struct, the field its address
-				if formWord(k) == "ptr-to" && len(k.Kids) == 2 && k.Kids[1].Kind == core.KStr {
-					if l.ByPtr == nil {
-						l.ByPtr = map[string]bool{}
-					}
-					l.Fields = append(l.Fields, k.Kids[1].Str)
-					l.ByPtr[k.Kids[1].Str] = true
-					continue
-				}
-				// (det "l" S "kind" "arg"): a field the declaration determines
-				if k.Kind != core.KApp || len(k.Kids) != 5 || k.Kids[1].Kind != core.KStr {
-					return fmt.Errorf("%s: a determined field is `l ∈ S = size | 0 | len(m)`, got %s", path, k)
-				}
-				if l.Det == nil {
-					l.Det = map[string]Determined{}
-				}
-				l.Fields = append(l.Fields, k.Kids[1].Str)
-				l.Det[k.Kids[1].Str] = Determined{Type: core.TypeName(k.Kids[2]), Kind: k.Kids[3].Str, Arg: k.Kids[4].Str}
-			}
-			if frag.Layouts == nil {
-				frag.Layouts = map[string]CLayout{}
-			}
-			frag.Layouts[qualify(mod, inner.Kids[1].Name)] = l
 		default:
-			if err := frag.declare(inner, mod, path); err != nil {
-				return err
-			}
+			return fmt.Errorf("%s: module %s holds a form of the target's model, which is written outside every module", path, mod)
 		}
 	}
 	return nil
+}
+
+// declareLayout records what `repr q c(…)` says of q at a C boundary.
+func (tg *Target) declareLayout(f core.LayoutForm, q string) {
+	// A CALLBACK'S C SIGNATURE, `repr Q c(x, …) stdcall` (llvm.md §6c): its parameters in C's order and its convention
+	if f.Conv != "" {
+		if tg.Callbacks == nil {
+			tg.Callbacks = map[string]CallbackSig{}
+		}
+		c := tg.Callbacks[q]
+		c.Order, c.Conv = nil, f.Conv
+		for _, l := range f.Fields {
+			c.Order = append(c.Order, l.Name)
+		}
+		tg.Callbacks[q] = c
+		return
+	}
+	l := CLayout{Pack: f.Pack, ModelPack: f.ModelPack}
+	for _, d := range f.Fields {
+		l.Fields = append(l.Fields, d.Name)
+		switch {
+		case d.N > 0: // an inline array, N elements in the struct itself
+			if l.Inline == nil {
+				l.Inline = map[string]int64{}
+			}
+			l.Inline[d.Name] = d.N
+		case d.ByPtr: // a nested struct, the field its address
+			if l.ByPtr == nil {
+				l.ByPtr = map[string]bool{}
+			}
+			l.ByPtr[d.Name] = true
+		case d.Is != "": // a field the declaration determines
+			if l.Det == nil {
+				l.Det = map[string]Determined{}
+			}
+			l.Det[d.Name] = Determined{Type: d.Set, Kind: d.Is, Arg: d.Of}
+		}
+	}
+	if tg.Layouts == nil {
+		tg.Layouts = map[string]CLayout{}
+	}
+	tg.Layouts[q] = l
 }
 
 // fill applies a template to operands, cycling them to cover however many holes

@@ -192,9 +192,6 @@ func codeWords(t *testing.T) map[string]bool {
 	for k := range structuralKinds {
 		w[k] = true
 	}
-	for k := range respelled {
-		w[k] = true
-	}
 	for k := range langTypes {
 		w[k] = true
 	}

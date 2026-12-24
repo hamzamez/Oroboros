@@ -162,7 +162,7 @@ func ProjectBound(t *Term, bound map[string]*Term) *Term {
 	}
 	if t.Kind == KName {
 		if i := strings.Index(t.Name, "."); i > 0 {
-			if _, ok := bound[t.Name[:i]]; ok && !strings.HasPrefix(t.Name[i+1:], "'") {
+			if _, ok := bound[t.Name[:i]]; ok && (!strings.HasPrefix(t.Name[i+1:], "'") || PlantTagIsALabel) {
 				r := Name(t.Name[:i])
 				for _, l := range strings.Split(t.Name[i+1:], ".") {
 					r = App(Name(GetName), Str(l), r)

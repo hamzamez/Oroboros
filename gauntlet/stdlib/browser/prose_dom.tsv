@@ -91,3 +91,5 @@ CSS.supports pure	CSS.supports("(color: red)")	true
 CSS.supports2 pure	CSS.supports("color", "1px")	false
 HTMLScriptElement.supports pure	HTMLScriptElement.supports("module")	true
 DOMImplementation.hasFeature pure	document.implementation.hasFeature()	true
+Document.open3 throws	document.open("http://[", "a", "")	SyntaxError
+document.open3 throws	document.open("http://[", "a", "")	SyntaxError

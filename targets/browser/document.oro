@@ -93,7 +93,7 @@ module browser/document {
     pub fn open() (browser.Document) { host expr "document.open()" }
     pub fn open1(unused1 ∈ String) (browser.Document) { host expr "document.open(${unused1})" }
     pub fn open2(unused1 ∈ String, unused2 ∈ String) (browser.Document) { host expr "document.open(${unused1}, ${unused2})" }
-    pub fn open3(url ∈ String, name ∈ String, features ∈ String) (Option(browser.Window)) { host expr "document.open(${url}, ${name}, ${features})" }
+    pub fn open3(url ∈ String, name ∈ String, features ∈ String) (result.Result(Option(browser.Window), js.Error)) throws { host expr "document.open(${url}, ${name}, ${features})" }
     pub fn close() () { host stmt "document.close()" }
     pub fn write(text ∈ Array(String)) () variadic ensure text' == text && text' ↦ _ { host stmt "document.write(...${text})" }
     pub fn writeln(text ∈ Array(String)) () variadic ensure text' == text && text' ↦ _ { host stmt "document.writeln(...${text})" }

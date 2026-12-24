@@ -100,3 +100,17 @@ document.querySelectorAll("#rules li")[1].click(); log.push([...document.querySe
 document.body.append(log.join(";") + "|")`
 	has(t, inChrome(t, "rules", script, nil), "1rgb(1, 2, 3);2rgb(4, 5, 6);2?rgb(4, 5, 6);2?rgb(4, 5, 6);3rgb(4, 5, 6);h1 { color: rgb(1, 2, 3); }/li:hover { color: red; }rgb(1, 2, 3)|")
 }
+
+// TABS THE ADDRESS KNOWS (examples/page/tabs.oro): a click and the arrows, round, put the tab in the address and the panel on the page; back goes to the one before; and an address that names none is the first's.
+func TestTabsInABrowser(t *testing.T) {
+	t.Parallel()
+	const script = `await new Promise(f => addEventListener("load", f));
+const log = [], tabs = [...document.querySelectorAll("[role=tab]")];
+const now = () => log.push(location.hash + "=" + [...document.querySelectorAll("[role=tabpanel]")].filter(p => !p.hidden).map(p => p.id) + tabs.map(t => t.ariaSelected[0] + t.tabIndex).join(""));
+const key = k => { document.activeElement.dispatchEvent(new KeyboardEvent("keydown", {key: k})); now(); };
+const back = async () => { const gone = new Promise(f => addEventListener("popstate", f, {once: true})); history.back(); await gone; now(); };
+now(); tabs[1].click(); now(); key("ArrowRight"); key("ArrowRight"); key("ArrowLeft"); key("x");
+await back(); await back(); await back(); await back();
+document.body.append(log.join(";") + "|")`
+	has(t, inChrome(t, "tabs", script, nil), "=breadt0f-1f-1;#milk=milkf-1t0f-1;#tea=teaf-1f-1t0;#bread=breadt0f-1f-1;#tea=teaf-1f-1t0;#tea=teaf-1f-1t0;#bread=breadt0f-1f-1;#tea=teaf-1f-1t0;#milk=milkf-1t0f-1;=breadt0f-1f-1|")
+}

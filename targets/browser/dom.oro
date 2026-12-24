@@ -227,7 +227,7 @@ module browser/Document {
     pub fn open(self ∈ browser.Document) (browser.Document) { host expr "${self}.open()" }
     pub fn open1(self ∈ browser.Document, unused1 ∈ String) (browser.Document) { host expr "${self}.open(${unused1})" }
     pub fn open2(self ∈ browser.Document, unused1 ∈ String, unused2 ∈ String) (browser.Document) { host expr "${self}.open(${unused1}, ${unused2})" }
-    pub fn open3(self ∈ browser.Document, url ∈ String, name ∈ String, features ∈ String) (Option(browser.Window)) { host expr "${self}.open(${url}, ${name}, ${features})" }
+    pub fn open3(self ∈ browser.Document, url ∈ String, name ∈ String, features ∈ String) (result.Result(Option(browser.Window), js.Error)) throws { host expr "${self}.open(${url}, ${name}, ${features})" }
     pub fn close(self ∈ browser.Document) () { host stmt "${self}.close()" }
     pub fn write(self ∈ browser.Document, text ∈ Array(String)) () variadic ensure text' == text && text' ↦ _ { host stmt "${self}.write(...${text})" }
     pub fn writeln(self ∈ browser.Document, text ∈ Array(String)) () variadic ensure text' == text && text' ↦ _ { host stmt "${self}.writeln(...${text})" }

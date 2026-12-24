@@ -50,3 +50,5 @@ winhttp.WinHttpQueryHeaders	is	lpdwBufferLength _Inout_	its page: a value of typ
 winhttp.WinHttpQueryHeaders	is	lpdwIndex _Inout_opt_	its page: a zero-based header index, or WINHTTP_NO_HEADER_INDEX, which is NULL
 winbase.FindFirstStreamTransactedW	left	its search is closed by FindClose, which is the target's own	fileapi.oro: a search used after it is closed crashes (finding 219), so one is a fold, `links` and `streams`
 winbase.FindFirstFileNameTransactedW	left	its search is closed by FindClose, which is the target's own	fileapi.oro: a search used after it is closed crashes (finding 219), so one is a fold, `links` and `streams`
+urlmon.FindMimeFromData	is	pBuffer _Inout_updates_bytes_opt_(cbSize)	measured on a read-only page: it writes a zero over the last byte it looks at and puts the byte back, so a table that is a constant makes it fault; the header says it reads
+urlmon.FindMimeFromData	back		measured: the bytes are as they were, and its page says nothing of them being kept

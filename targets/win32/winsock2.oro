@@ -31,6 +31,7 @@ module windows/winsock2 {
     pub fn bind(s ∈ SOCKET, name ∈ Array(0..255)) (r ∈ minwindef.INT) where len(name) <= 2^31-1 ensure name' == name { host expr call bind(s, name, len(name)) stdcall lib "ws2_32" }
     pub fn closesocket(s ∈ SOCKET) (r ∈ minwindef.INT) { host expr call closesocket stdcall lib "ws2_32" }
     pub fn connect(s ∈ SOCKET, name ∈ Array(0..255)) (r ∈ minwindef.INT) where len(name) <= 2^31-1 ensure name' == name { host expr call connect(s, name, len(name)) stdcall lib "ws2_32" }
+    pub fn ioctlsocket(s ∈ SOCKET, cmd ∈ winnt.LONG, argp ∈ u_long inout) (r ∈ minwindef.INT) { host expr call ioctlsocket(s, cmd, &argp) stdcall lib "ws2_32" }
     pub fn getpeername(s ∈ SOCKET, name ∈ Array(0..255) inout, namelen ∈ minwindef.INT inout) (r ∈ minwindef.INT) where namelen >= 0 && namelen <= len(name) { host expr call getpeername(s, name, &namelen) stdcall lib "ws2_32" }
     pub fn getsockname(s ∈ SOCKET, name ∈ Array(0..255) inout, namelen ∈ minwindef.INT inout) (r ∈ minwindef.INT) where namelen >= 0 && namelen <= len(name) { host expr call getsockname(s, name, &namelen) stdcall lib "ws2_32" }
     pub fn getsockopt(s ∈ SOCKET, level ∈ minwindef.INT, optname ∈ minwindef.INT, optval ∈ Array(0..255) inout, optlen ∈ minwindef.INT inout) (r ∈ minwindef.INT) where optlen >= 0 && optlen <= len(optval) { host expr call getsockopt(s, level, optname, optval, &optlen) stdcall lib "ws2_32" }
@@ -44,12 +45,13 @@ module windows/winsock2 {
     pub fn recvfrom(s ∈ SOCKET, buf ∈ Array(0..255) inout, flags ∈ minwindef.INT, from ∈ Array(0..255) inout, fromlen ∈ minwindef.INT inout) (r ∈ minwindef.INT) where len(buf) <= 2^31-1 && fromlen >= 0 && fromlen <= len(from) { host expr call recvfrom(s, buf, len(buf), flags, from, &fromlen) stdcall lib "ws2_32" }
     pub fn select(nfds ∈ minwindef.INT, readfds ∈ Option(ptr), writefds ∈ Option(ptr), exceptfds ∈ Option(ptr), timeout ∈ Option(ptr)) (r ∈ minwindef.INT) { host expr call select stdcall lib "ws2_32" }
     pub fn select_timeout(nfds ∈ minwindef.INT, readfds ∈ Option(ptr), writefds ∈ Option(ptr), exceptfds ∈ Option(ptr), timeout ∈ timeval) (r ∈ minwindef.INT) { host expr call select(nfds, readfds, writefds, exceptfds, &timeout) stdcall lib "ws2_32" }
-    pub fn send(s ∈ SOCKET, buf ∈ Array(0..255), flags ∈ minwindef.INT) (r ∈ minwindef.INT) where len(buf) <= 2^31-1 ensure buf' == buf { host expr call send(s, buf, len(buf), flags) stdcall lib "ws2_32" }
+    pub fn send(s ∈ SOCKET, buf ∈ Array(0..255), flags ∈ minwindef.INT) (r ∈ minwindef.INT) where len(buf) <= 2^31-1 ensure buf' == buf && buf' ↦ _ { host expr call send(s, buf, len(buf), flags) stdcall lib "ws2_32" }
     pub fn sendto(s ∈ SOCKET, buf ∈ Array(0..255), flags ∈ minwindef.INT, to ∈ Array(0..255)) (r ∈ minwindef.INT) where len(buf) <= 2^31-1 && len(to) <= 2^31-1 ensure buf' == buf && to' == to { host expr call sendto(s, buf, len(buf), flags, to, len(to)) stdcall lib "ws2_32" }
     pub fn setsockopt(s ∈ SOCKET, level ∈ minwindef.INT, optname ∈ minwindef.INT, optval ∈ Array(0..255)) (r ∈ minwindef.INT) where len(optval) <= 2^31-1 ensure optval' == optval { host expr call setsockopt(s, level, optname, optval, len(optval)) stdcall lib "ws2_32" }
     pub fn shutdown(s ∈ SOCKET, how ∈ minwindef.INT) (r ∈ minwindef.INT) { host expr call shutdown stdcall lib "ws2_32" }
     pub fn socket(af ∈ minwindef.INT, type ∈ minwindef.INT, protocol ∈ minwindef.INT) (r ∈ SOCKET) { host expr call socket stdcall lib "ws2_32" }
     pub fn gethostname(name ∈ Array(0..255) inout) (r ∈ minwindef.INT) where len(name) <= 2^31-1 { host expr call gethostname(name, len(name)) stdcall lib "ws2_32" }
+    pub fn WSAStartup(wVersionRequested ∈ minwindef.WORD, lpWSAData ∈ Array(0..255) inout) (r ∈ minwindef.INT) where len(lpWSAData) >= 408 { host expr call WSAStartup stdcall lib "ws2_32" }
     pub fn WSACleanup() (r ∈ minwindef.INT) { host expr call WSACleanup stdcall lib "ws2_32" }
     pub fn WSASetLastError(iError ∈ minwindef.INT) () { host stmt call WSASetLastError stdcall lib "ws2_32" }
     pub fn WSAGetLastError() (r ∈ minwindef.INT) { host expr call WSAGetLastError stdcall lib "ws2_32" }
@@ -337,14 +339,13 @@ module windows/winsock2 {
 // left out, SOCKET_ADDRESS_LIST: its last field, Address, is as long as the rest of it: WSAConnectByList
 // left out, UTF-16 text: GetHostNameW
 // left out, WSABUF: it holds an address, and a program has none to give: WSAGetQOSByName
-// left out, WSADATA: it differs between x86_64 and i686: WSAStartup
 // left out, WSAMSG: it holds an address, and a program has none to give: WSASendMsg
 // left out, WSANETWORKEVENTS: its field iErrorCode is an array of INT, and only bytes are held inside a record: WSAEnumNetworkEvents
 // left out, WSAPROTOCOL_INFOA: its field ProtocolChain is a WSAPROTOCOLCHAIN: its field ChainEntries is an array of DWORD, and only bytes are held inside a record: WSADuplicateSocketA
 // left out, WSAQUERYSETA: it holds an address, and a program has none to give: WSALookupServiceBeginA, WSASetServiceA
 // left out, WSASERVICECLASSINFOA: it holds an address, and a program has none to give: WSAInstallServiceClassA
 // left out, a handle of the program's written again through a pointer: WSAProviderConfigChange
-// left out, a pointer whose direction the header does not say: __WSAFDIsSet, ioctlsocket
+// left out, a pointer whose direction the header does not say: __WSAFDIsSet
 // left out, a table of WSABUF, and a C table here is of bytes: WSARecv, WSARecvFrom, WSASend, WSASendTo
 // left out, a table of handles: WSAWaitForMultipleEvents
 // left out, characters, and the header does not say where they end: WSAAsyncGetServByPort

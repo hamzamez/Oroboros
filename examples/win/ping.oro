@@ -1,0 +1,50 @@
+// Whether a machine answers: four echoes to an IPv4 address in numbers, what came back of each and how long it took.
+use os
+use win/print
+use windows/icmpapi
+use windows/processthreadsapi
+use windows/ws2def
+use windows/ws2tcpip
+
+fn says(s) { ignore(print.print_str(s)) }
+
+fn stop(why) { says("ping: " ++ why); processthreadsapi.ExitProcess(1) }
+
+fn u32(b ∈ Array(0..255), i ∈ 0..2^20) (r ∈ 0..2^32-1) {
+    if i + 4 > len(b) { 0 } else { b[i] + b[i + 1] * 2^8 + b[i + 2] * 2^16 + b[i + 3] * 2^24 }
+}
+
+// how many of four echoes to a, its first byte the lowest, came back from it whole
+fn echoes(h, a) {
+    loop i = 0, back = 0 {
+        i >= 4 -> back
+        else -> {
+            var r := array { 0 : k ∈ 0..255 }
+            n = icmpapi.IcmpSendEcho(h, a, array { 97 + k : k ∈ 0..31 - i }, 'none, r, 256, 1000)
+            if n == 0 { says("no answer"); again(i + 1, back) }
+            else if u32(r, 0) != a || u32(r, 4) != 0 { says("not from it, status " ++ decimal(u32(r, 4))); again(i + 1, back) }
+            else { says(decimal(r[12] + r[13] * 256) ++ " bytes, " ++ (if u32(r, 8) < 1000 { "in time" } else { "late" })); again(i + 1, back + 1) }
+        }
+    }
+}
+
+export fn main() {
+    a = os.Args()
+    if len(a) != 2 { stop("ping ADDRESS") } else {
+        to = a[1]
+        var b := array { 0 : i ∈ 0..15 }
+        if !nulfree(to) { stop("no address") }
+        else if ws2tcpip.inet_pton(ws2def.AF_INET, to, b) != 1 { stop("no address in numbers: " ++ to) }
+        else {
+            case icmpapi.IcmpCreateFile() {
+                'none -> stop("no echoes here")
+                'some(h) -> {
+                    n = echoes(h, u32(b, 0))
+                    ignore(icmpapi.IcmpCloseHandle(h))
+                    says(decimal(n) ++ " of 4")
+                    if n == 0 { stop("nothing came back") }
+                }
+            }
+        }
+    }
+}

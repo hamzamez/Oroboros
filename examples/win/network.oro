@@ -1,0 +1,42 @@
+// This machine on its networks: each IPv4 address it has, how many bits of it are the network's, and its interface; then each address and port something waits at, and the process that waits.
+use win/print
+use windows/iphlpapi
+use windows/iprtrmib
+use windows/ws2def
+
+fn says(s) { ignore(print.print_str(s)) }
+
+// the 32-bit number at i, low byte first, and 0 past the end
+fn u32(b ∈ Array(0..255), i ∈ 0..2^40) (r ∈ 0..2^32-1) {
+    if i + 4 > len(b) { 0 } else { b[i] + b[i + 1] * 2^8 + b[i + 2] * 2^16 + b[i + 3] * 2^24 }
+}
+
+// an address as the host keeps it, its first byte the lowest
+fn dotted(a ∈ 0..2^32-1) (String) { decimal(a mod 256) ++ "." ++ decimal(a / 2^8 mod 256) ++ "." ++ decimal(a / 2^16 mod 256) ++ "." ++ decimal(a / 2^24) }
+
+fn ones(m ∈ 0..2^32-1) { loop i = 0, n = 0 { i >= 32 -> n; else -> again(i + 1, n + (m >> i) mod 2) } }
+
+// the rows of a table the host wrote, a count and then its rows, each of `size` bytes: what `row` says of each
+fn rows(b ∈ Array(0..255), size, row) {
+    loop i = 0 {
+        i >= u32(b, 0) || (i + 1) * size + 4 > len(b) -> ()
+        else -> { row(4 + i * size); again(i + 1) }
+    }
+}
+
+// The tables grow while they are asked for, so what is asked with is far more than they need, and another answer is refused.
+export fn main() {
+    var a := array { 0 : i ∈ 0..2^16-1 }
+    var n := 2^16
+    if iphlpapi.GetIpAddrTable(a, n, 1) != 0 { says("no addresses") } else {
+        rows(a, 24, fn(p) { says("address " ++ dotted(u32(a, p)) ++ "/" ++ decimal(ones(u32(a, p + 8))) ++ " on " ++ decimal(u32(a, p + 4))) })
+    }
+    var c := array { 0 : i ∈ 0..2^20-1 }
+    var m := 2^20
+    if iphlpapi.GetExtendedTcpTable(c, m, 1, ws2def.AF_INET, iprtrmib.TCP_TABLE_OWNER_PID_LISTENER, 0) != 0 { says("no listeners") } else {
+        rows(c, 24, fn(p) {
+            port = u32(c, p + 8)
+            says("waits " ++ dotted(u32(c, p + 4)) ++ ":" ++ decimal(port mod 256 * 256 + port / 256 mod 256) ++ " by " ++ decimal(u32(c, p + 20)))
+        })
+    }
+}

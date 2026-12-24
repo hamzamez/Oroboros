@@ -10,3 +10,13 @@ bcrypt.BCryptDecrypt	back		x
 bcrypt.BCryptDeriveKeyPBKDF2	back		x
 bcrypt.BCryptCreateHash	sal	pbSecret _Reserved_	x
 bcrypt.BCryptCreateHash	sal	cbSecret _Reserved_	x
+winsock2.WSAStartup	sal	lpWSAData _Out_writes_bytes_(408)	x
+winsock2.ioctlsocket	sal	argp _Inout_	x
+ws2tcpip.inet_pton	sal	pAddrBuf _Out_writes_bytes_(16)	x
+ws2tcpip.inet_ntop	sal	pAddr _In_reads_bytes_(16)	x
+ws2tcpip.inet_ntop	back		x
+ws2tcpip.inet_pton	back		x
+winsock2.send	back		x
+wininet.InternetCombineUrlA	back		x
+wininet.InternetCanonicalizeUrlA	back		x
+icmpapi.IcmpSendEcho	back		x

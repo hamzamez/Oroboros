@@ -73,7 +73,7 @@ from the arguments, so it is the same value, and `-gcflags=-m` shows Go treating
 | target | what it does |
 |---|---|
 | Go | the spread `f(xs...)`, and Go's own call for a word written at it |
-| JavaScript | rest parameters are an array, `f(...xs)`, written in the declaration, `host expr "${self}.append(...${nodes})"`; `console.log` is declared at one argument and at two (`js/console`) |
+| JavaScript | rest parameters are an array, `f(...xs)`, written in the declaration, `host expr "${self}.append(...${nodes})"`; a list given at the call is written as its arguments, `console.log("a", n)`, as on Go |
 | the JVM | varargs are an array, so the declaration is of one |
 | Windows | C's `...` has no list value, so each arity used is a declaration of its own (`wsprintfA` is not declared, a rendering being the language's) |
 

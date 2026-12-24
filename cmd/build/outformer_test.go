@@ -88,9 +88,9 @@ export fn last(db ∈ sql.DB) (go.bytestring) {
 	refused("a constructor nobody declares", strings.Replace(last, "out sql.Null(", "out sql.Nul(", 1), "Nul is not bound")
 	refused("a cell's host value where another is wanted", text, "v is the host's `go/time`.Time, but `go/strings`.Reader is required here")
 	if planted.Due(t) {
-		core.PlantOutTakesNoFormer, core.PlantSetsNamedOnly = true, true
+		core.PlantSetsNamedOnly = true
 		refused("with a constructor's set asked as a call", last, "Null is not bound")
-		core.PlantOutTakesNoFormer, core.PlantSetsNamedOnly = false, false
+		core.PlantSetsNamedOnly = false
 		eval.PlantOutsSetUnknown = true
 		refused("with what a host wrote of no set", text, "does not verify")
 		eval.PlantOutsSetUnknown = false

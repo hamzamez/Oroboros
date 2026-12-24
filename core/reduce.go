@@ -2315,20 +2315,6 @@ func (e *Env) checkScope(terms []*Term) error {
 	return nil
 }
 
-// scopeSet is scope of a set, `out S`'s: one a constructor makes, `sql.Null(Int)`, is headed by the target's own function of sets (ADR 0220 item 4), which is
-// no function of the program's; the sets it is of are asked in turn. PlantOutTakesNoFormer asks it as a call's.
-func (e *Env) scopeSet(t *Term, bound map[string]bool, where string) error {
-	if t.Kind != KApp || len(t.Kids) < 2 || t.Kids[0].Kind != KName || !e.Formers[t.Kids[0].Name] {
-		return e.scope(t, bound, where)
-	}
-	for _, k := range t.Kids[1:] {
-		if err := e.scopeSet(k, bound, where); err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
 // setFormer says a name is a function of sets: a target's own, or one of the language's that make a value a call may be of.
 func (e *Env) setFormer(n string) bool {
 	return !PlantSetsNamedOnly && e.Defs[n] == nil && !e.Prim[n] && (e.Formers[n] || SetFormer(n))
@@ -2337,11 +2323,8 @@ func (e *Env) setFormer(n string) bool {
 // SetFormer is one of the language's functions of sets, as J writes it.
 func SetFormer(n string) bool { return n == "Array" || n == "Option" || n == "Map" }
 
-// PlantSetsNamedOnly applies a declaration over sets to one with a name alone, as before (TestGosChannels).
+// PlantSetsNamedOnly applies a declaration over sets to one with a name alone, as before (TestGosChannels, TestAnOutCellOfAFormersSet).
 var PlantSetsNamedOnly bool
-
-// PlantOutTakesNoFormer refuses `out S`, S a constructor's set, as a call of what is not bound (TestAnOutCellOfAFormersSet).
-var PlantOutTakesNoFormer bool
 
 func (e *Env) unbound(name string, err error) error {
 	if e.Every == nil {
@@ -2358,8 +2341,8 @@ func (e *Env) scope(t *Term, bound map[string]bool, where string) error {
 		e.Defs[ZeroName] == nil && !bound[ZeroName] {
 		return nil
 	}
-	if t.Kind == KApp && len(t.Kids) == 2 && t.Kids[0].Kind == KName && IsOut(t.Kids[0].Name) && !PlantOutTakesNoFormer {
-		return e.scopeSet(t.Kids[1], bound, where)
+	if t.Kind == KApp && len(t.Kids) == 2 && t.Kids[0].Kind == KName && IsOut(t.Kids[0].Name) {
+		return e.scope(t.Kids[1], bound, where)
 	}
 	if t.Kind == KApp && t.Kids[0].Kind == KName && e.setFormer(t.Kids[0].Name) && !bound[t.Kids[0].Name] { // a set made of sets, where a declaration over sets is applied to one
 		for _, k := range t.Kids[1:] {

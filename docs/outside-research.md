@@ -114,3 +114,18 @@ time.after(1000, me, 'tick)     // 'tick comes to me, no sooner than in a second
 It is Erlang's `send_after`: how long, whom, what. It takes `clock.later`'s place, whose function ran in a process of its own and would now run on the host's thread, where only a send is safe. *Not yet possible as a library's definition*: a function given away may not hold a message of the program's set, refused today ("holds a value of M, a tuple of 2").
 
 **The order**: 1 alone, now. 2 after it. 3 with 2, being what 2's function is for.
+
+## 8. How a timer is made, and what that corrects (2026-12-24)
+
+Read in Go 1.27.5's source, `time/sleep.go` and `runtime/time.go`. `AfterFunc(d, f)` asks no system timer for f. It puts (now + d, f) in a heap of the runtime's own, ordered by time. The scheduler looks at the heap's first before it picks what to run next; one that is due is taken out and run as `go f()`. Where nothing can run, the thread sleeps until the first is due, in the same call that waits for the network.
+**So Go's timer is a heap, `now`, and one sleep.**
+
+**Ours is the same already**, on all three targets (`ir/timers.go`): a heap of (when, process), looked at between two turns, and one pause where nothing else is to do. On windows `now` is `QueryPerformanceCounter` and the pause `Sleep`.
+
+**§5 is therefore wrong of windows.** A timer needs no function the system keeps, no `SetWaitableTimer` with a routine, no second thread and no lock. And §4's table is wrong for the other two: over `time.AfterFunc` or `setTimeout` a program of processes would have a second scheduler beside its own, on Go with a lock. The heap is better on each, and is there.
+
+**What is left of `idle`**: its name. The heap holds *who goes on*; it should hold *what is sent to whom*. Then `time.after(ms, a, m)` is a `send` that arrives no sooner than ms, a function of processes as `send` is, the same on every target, every program's to write; each target gives `now` and a pause. The wait it replaces is `after` and a `receive`.
+
+**What the outside still needs**: a click, a request, a function given to `AfterFunc` by a program that wants Go's own. There the pause has to be one a sender can end: on Go a lock and a signal, on windows a wait for an event with a time and not `Sleep`, on a page nothing more, since the page calls.
+
+**The order is then**: `now`; `time.after` on the heap that is there, and `idle` deleted with it, on every target at once; the outside by itself.

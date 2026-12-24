@@ -299,7 +299,7 @@ fn walk(info, f) {
                 'none -> ()
                 'some(e) -> case Info.Types(info, e) {
                     'none -> ()
-                    'some(tv) -> ignore(fmt.Println(types.ExprString(e), types.TypeString(TypeAndValue.Type(tv), fn(p) { "" }),
+                    'some(tv) -> ignore(fmt.Println(types.ExprString(e), case TypeAndValue.Type(tv) { 'some(t) -> types.TypeString(t, fn(p) { "" }); 'none -> "no type" },
                         case TypeAndValue.Value(tv) { 'some(v) -> Value.String(v); 'none -> "-" }, TypeAndValue.Addressable(tv)))
                 }
             }

@@ -28,7 +28,7 @@ fn frame(c ∈ browser.HTMLCanvasElement, g ∈ browser.CanvasRenderingContext2D
     CanvasRenderingContext2D.set_fillStyle(g, "white")
     CanvasRenderingContext2D.fillRect(g, 0, 0, 320, 240)
     CanvasRenderingContext2D.set_fillStyle(g, "teal")
-    CanvasRenderingContext2D.fillRect(g, round(F64, 10 * k), 100, 60, 60)
+    CanvasRenderingContext2D.fillRect(g, 10 * k, 100, 60, 60)
     i = VideoFrameInit.new()
     VideoFrameInit.set_timestamp(i, 40000 * k)
     VideoFrame.new2_HTMLCanvasElement(c, i)

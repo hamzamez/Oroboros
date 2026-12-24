@@ -10,3 +10,22 @@ AudioBuffer.numberOfChannels answers	new AudioBuffer({numberOfChannels: 0, lengt
 AudioBuffer.numberOfChannels pure	(() => { const b = new AudioBuffer({numberOfChannels: 2, length: 4, sampleRate: 8000}), was = b.numberOfChannels; b.getChannelData(0).fill(1); b.numberOfChannels = 9; return was + ' ' + b.numberOfChannels })()	2 2
 AudioBuffer.sampleRate pure	(() => { const b = new AudioBuffer({numberOfChannels: 2, length: 4, sampleRate: 8000}), was = b.sampleRate; b.getChannelData(0).fill(1); b.sampleRate = 9; return was + ' ' + b.sampleRate })()	8000 8000
 AudioContext.createMediaStreamSource throws	new AudioContext().createMediaStreamSource(new MediaStream())	InvalidStateError
+AudioData.copyTo promises	(() => { const a = new AudioData({format: 'u8', sampleRate: 8000, numberOfFrames: 2, numberOfChannels: 1, timestamp: 0, data: new Uint8Array([4, 5])}), to = new Uint8Array(2); a.copyTo(to, {planeIndex: 0}); a.close(); return to })()	4,5
+AudioDecoder.decode throws	(() => { const d = new AudioDecoder({output() {}, error() {}}); d.configure({codec: 'opus', sampleRate: 48000, numberOfChannels: 1}); d.decode(new EncodedAudioChunk({type: 'delta', timestamp: 0, data: new Uint8Array(9)})) })()	DataError
+EncodedAudioChunk.byteLength pure	(() => { const d = new Uint8Array(2), c = new EncodedAudioChunk({type: 'key', timestamp: 3, duration: 5, data: d}), was = c.byteLength; d.fill(9); c.copyTo(new Uint8Array(2)); return was + ' ' + c.byteLength })()	2 2
+EncodedAudioChunk.copyTo promises	(() => { const d = new Uint8Array([4, 5]), c = new EncodedAudioChunk({type: 'key', timestamp: 3, duration: 5, data: d}), to = new Uint8Array(3); c.copyTo(to); return to })()	4,5,0
+EncodedAudioChunk.duration pure	(() => { const d = new Uint8Array(2), c = new EncodedAudioChunk({type: 'key', timestamp: 3, duration: 5, data: d}), was = c.duration; d.fill(9); c.copyTo(new Uint8Array(2)); return was + ' ' + c.duration })()	5 5
+EncodedAudioChunk.timestamp pure	(() => { const d = new Uint8Array(2), c = new EncodedAudioChunk({type: 'key', timestamp: 3, duration: 5, data: d}), was = c.timestamp; d.fill(9); c.copyTo(new Uint8Array(2)); return was + ' ' + c.timestamp })()	3 3
+EncodedAudioChunk.type pure	(() => { const d = new Uint8Array(2), c = new EncodedAudioChunk({type: 'key', timestamp: 3, duration: 5, data: d}), was = c.type; d.fill(9); c.copyTo(new Uint8Array(2)); return was + ' ' + c.type })()	key key
+EncodedVideoChunk.byteLength pure	(() => { const d = new Uint8Array(2), c = new EncodedVideoChunk({type: 'key', timestamp: 3, duration: 5, data: d}), was = c.byteLength; d.fill(9); c.copyTo(new Uint8Array(2)); return was + ' ' + c.byteLength })()	2 2
+EncodedVideoChunk.copyTo promises	(() => { const d = new Uint8Array([4, 5]), c = new EncodedVideoChunk({type: 'key', timestamp: 3, duration: 5, data: d}), to = new Uint8Array(3); c.copyTo(to); return to })()	4,5,0
+EncodedVideoChunk.duration pure	(() => { const d = new Uint8Array(2), c = new EncodedVideoChunk({type: 'key', timestamp: 3, duration: 5, data: d}), was = c.duration; d.fill(9); c.copyTo(new Uint8Array(2)); return was + ' ' + c.duration })()	5 5
+EncodedVideoChunk.timestamp pure	(() => { const d = new Uint8Array(2), c = new EncodedVideoChunk({type: 'key', timestamp: 3, duration: 5, data: d}), was = c.timestamp; d.fill(9); c.copyTo(new Uint8Array(2)); return was + ' ' + c.timestamp })()	3 3
+EncodedVideoChunk.type pure	(() => { const d = new Uint8Array(2), c = new EncodedVideoChunk({type: 'key', timestamp: 3, duration: 5, data: d}), was = c.type; d.fill(9); c.copyTo(new Uint8Array(2)); return was + ' ' + c.type })()	key key
+VideoDecoder.decode throws	(() => { const d = new VideoDecoder({output() {}, error() {}}); d.configure({codec: 'vp8'}); d.decode(new EncodedVideoChunk({type: 'delta', timestamp: 0, data: new Uint8Array(9)})) })()	DataError
+VideoFrame.new throws	new VideoFrame(new Image())	InvalidStateError
+VideoFrame.new2 throws	new VideoFrame(new Image(), {timestamp: 0})	InvalidStateError
+VideoFrame.new2_HTMLVideoElement throws	new VideoFrame(document.createElement('video'), {timestamp: 0})	InvalidStateError
+VideoFrame.new2_SVGImageElement throws	new VideoFrame(document.createElementNS('http://www.w3.org/2000/svg', 'image'), {timestamp: 0})	InvalidStateError
+VideoFrame.new_HTMLVideoElement throws	new VideoFrame(document.createElement('video'))	InvalidStateError
+VideoFrame.new_SVGImageElement throws	new VideoFrame(document.createElementNS('http://www.w3.org/2000/svg', 'image'))	InvalidStateError

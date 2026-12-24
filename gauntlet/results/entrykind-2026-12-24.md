@@ -33,7 +33,7 @@ Tests: `TestAnEntryIsOfItsTablesKind` on three targets, `TestAnObjectOverALoopsR
 |---|---|
 | refusals | the length and the indexing of a text read out of a table, now refused; one accepted that was refused, a rule of one text |
 | compiler | about 150 lines, 123 of them `ir/operand.go` |
-| language | none; one program, 65 lines |
+| language | none; one program, 70 lines |
 | proofs | the program's 9 of 9 operations; 2 of its 3 loops: the loop over the heap ends when the files do, which nothing says |
 | compile time | one more walk of each function as staged. Not measured: owed |
 | run time | the merge against one written by hand: not measured, owed |

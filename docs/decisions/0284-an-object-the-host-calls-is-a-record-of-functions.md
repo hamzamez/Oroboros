@@ -42,4 +42,4 @@ Status: Accepted (hamza, 2026-12-24, [methods-research](../methods-research.md))
 ## Consequences
 
 - A claim may name a result that is a variant, `ensure r == 'ok(()) ⇒ n == len(p)`, as `io.Writer`'s own rule does, in a definition's header and in a host's.
-- Not built: another target than Go; a method that answers an object (`slog.Handler`'s `WithAttrs`); a kept object that writes a table; a header that is generic or variadic.
+- Not built: another target than Go; a method that answers an object (`slog.Handler`'s `WithAttrs`), proposed in [answered-objects-research](../answered-objects-research.md); a kept object that writes a table; a header that is generic or variadic.

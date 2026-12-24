@@ -330,6 +330,8 @@ type Target struct {
 	// Members is each target module's members, what its block declares that a program may name; a declaration outside
 	// every module block is the target's realization or a type named by its whole path, no module's member here
 	Members map[string]map[string]bool
+	// recordNames is every declaration of a product's module, of a part of a target the ones left out too (MembersOf); nil on the whole, which has them
+	recordNames map[string][]string
 
 	// Formers are the target's own set formers (ADR 0220 item 4): a static function from sets to a host set, declared
 	// `set F(A, …) = host "…${A}…"` in any module, keyed by its qualified name, its spelling a template of one hole a

@@ -1870,21 +1870,21 @@ Rereading every chapter against the compiler of 2026-12-15 (`5dea4490`) found th
 365. **What a plain value owes at an `Option` is told of a parameter nobody wrote, `d'some`** (2026-12-24, §11.7): with
      `fn shown(d ∈ Option(0..9))`, `shown(12)` and `shown('some(12))` are refused *shown's parameter `d'some` is declared in
      0..9, and a call passes 12*. It is finding 360 again, mended for `send` and not for a definition's own parameter. The
-     chapter quotes it and says what `d'some` is. (`repro/finding-365/`.)
+     chapter quotes it and says what `d'some` is. (`repro/finding-365/`.) **Fixed** (2026-12-24).
 366. **An answer that leaves `'some` out is refused at the caller, as a literal, where the definition is called with a
      constant** (2026-12-24, §11.7): `fn large(n ∈ 0..9) (Option(0..9)) { if n > 4 { n } else { 'none } }`, exported, is
      refused well, *large, line 2: one arm of a choice gives Int and another an Option: no set holds both*. Not exported and
      called as `large(7)` on line 11 of `main`, it is *main, line 11: large's answer: an integer literal is Int, but
      Option(0..9) is required here*: the caller's name and line, and `n` called a literal because 7 was staged into it. The
-     chapter shows the exported form. (`repro/finding-366/`.)
+     chapter shows the exported form. (`repro/finding-366/`.) **Fixed** (2026-12-24).
 367. **A member a dictionary does not have is refused without saying which it has** (2026-12-24, §23.7): `record { code :
      404 }` at `browser.ResponseInit` is refused *a record with code is given as browser.ResponseInit, which has no such
      member (`browser/ResponseInit` has those it has)*. The parenthesis says nothing; the three members, or the nearest name,
-     would. The chapter says a label the dictionary lacks is refused and quotes nothing. (`repro/finding-367/`.)
+     would. The chapter says a label the dictionary lacks is refused and quotes nothing. (`repro/finding-367/`.) **Fixed** (2026-12-24).
 368. **An entry outside a table of a variant is refused without the entry** (2026-12-24, §14.11): `run(array { 'add(3),
      'times(70), 'stop })` at `Array(Step)`, `'times(0..9)`, is refused *run's parameter steps is in Array(Step), and is
      given a value outside it*: neither the entry, nor `'times`, nor 70 against 0..9. Finding 353 was the same of a table in
-     a tag. The chapter quotes it and says which entry it is. (`repro/finding-368/`.)
+     a tag. The chapter quotes it and says which entry it is. (`repro/finding-368/`.) **Fixed** (2026-12-24).
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

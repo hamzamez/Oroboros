@@ -21,9 +21,9 @@ func TestAVariantsClaimIsItsPayloads(t *testing.T) {
 	}{
 		// the wrong program: a read past a table's end, believed inside the definition and owed nowhere
 		{"an argument, read past a table", g + "export fn f(n ∈ 0..99) (Int) { t = array { 1, 2, 3, 4 }; t[g(result.'ok(n))] }\n",
-			"g's parameter `r'ok` is in 0..3, which is not proven here", says},
+			"what `'ok` carries in g's parameter r is in 0..3, which is not proven here", says},
 		{"an argument of a tag known at run time", g + pick + "export fn f(n ∈ 0..9, c ∈ Bool) (Int) { g(h(n, c)) }\n",
-			"g's parameter `r'ok` is in 0..3, which is not proven here", says},
+			"what `'ok` carries in g's parameter r is in 0..3, which is not proven here", says},
 		{"an argument in its set", g + pick + "export fn f(n ∈ 0..3, c ∈ Bool) (Int) { g(h(n, c)) }\n", "", nil},
 		{"a table in an option", "fn g(o ∈ Option(Array(0..9))) (Int) { case o { 'some(t) -> if len(t) > 0 { t[0] } else { 0 }; 'none -> 0 } }\n" +
 			"export fn f(a ∈ Array(0..99), c ∈ Bool) (Int) { g(if c { 'some(a) } else { 'none }) }\n", "is in Array(0..9), which is not proven here", says},

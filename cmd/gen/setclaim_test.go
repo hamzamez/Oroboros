@@ -17,11 +17,11 @@ func TestAClaimActsOnItsSetsComponents(t *testing.T) {
 		src, want string // "" accepted
 		plant     *bool
 	}{
-		{f + "(n ∈ 0..1000) (Int) { f('some(n)) }", "`o'some`, declared in 0..9, requires n <= 9", &core.PlantStructuredClaimUnowed},
+		{f + "(n ∈ 0..1000) (Int) { f('some(n)) }", "what `'some` carries in f's parameter o is in 0..9, which is not proven here", &core.PlantStructuredClaimUnowed},
 		{f + "(n ∈ 0..1000) (Int) { f(if n < 10 { 'some(n) } else { 'none }) }", "", nil},
-		{f + "(m ∈ Map(Int, Int)) (Int) { f(m[1]) }", "`o'some`, declared in 0..9, requires", &core.PlantStructuredClaimUnowed},
+		{f + "(m ∈ Map(Int, Int)) (Int) { f(m[1]) }", "what `'some` carries in f's parameter o is in 0..9, which is not proven here", &core.PlantStructuredClaimUnowed},
 		{f + "(m ∈ Map(Int, 0..9)) (Int) { f(m[1]) }", "", nil},
-		{unread + "(n ∈ 0..1000) (Int) { f('some(n)) }", "`o'some`, declared in 0..9,", &eval.PlantPayloadUnowed},
+		{unread + "(n ∈ 0..1000) (Int) { f('some(n)) }", "what `'some` carries in f's parameter o is in 0..9, which is not proven here", &eval.PlantPayloadUnowed},
 		{unread + "(n ∈ 0..1000) (Int) { f(if n < 10 { 'some(n) } else { 'none }) }", "", nil},
 		{"export fn main(n ∈ 0..1000) (Int) { x ∈ Option(0..9) = 'some(n); case x { 'some(v) -> v; 'none -> 0 } }",
 			"the claim `x'some` ∈ 0..9 is not proven", nil},
@@ -42,7 +42,7 @@ func TestAClaimActsOnItsSetsComponents(t *testing.T) {
 		switch {
 		case c.want == "" && err != nil:
 			t.Errorf("refused, and its claim holds:\n%s\n%v", c.src, err)
-		case c.want != "" && !says(err, c.want+"|parameter `o'some` is in 0..9, which is not proven here"): // the old's words, or the evaluator's
+		case c.want != "" && !says(err, c.want):
 			t.Errorf("want it refused, %q, got %v:\n%s", c.want, err, c.src)
 		}
 		if c.plant == nil {

@@ -580,10 +580,10 @@ export fn main() {
 
 <!-- gen go docs/book/code/data/no-level.oro -->
 ```
-oro: main, line 8: room's parameter `t'level` is declared in 0..100, and a call passes 250
+oro: main, line 8: what `'level` carries in room's parameter t is declared in 0..100, and a call passes 250
 ```
 
-`` t'level `` is the message's name for what `t` carries when it is a `'level`. A number that is not
+The 0..100 is `'level`'s, and so the message speaks of what `'level` carries. A number that is not
 known while compiling owes the same, and an unchecked reading does not pay it:
 
 <!-- file docs/book/code/data/no-reading.oro -->
@@ -597,7 +597,7 @@ export fn after(reading ∈ Int) (0..100) { room('level(reading)) }
 
 <!-- gen go docs/book/code/data/no-reading.oro -->
 ```
-oro: after, line 5: room's parameter `t'level` is in 0..100, which is not proven here
+oro: after, line 5: what `'level` carries in room's parameter t is in 0..100, which is not proven here
 ```
 
 The sensor may say anything, so the program has to look before it believes. Test the reading, and
@@ -664,7 +664,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/data/no-half-rect.oro -->
 ```
-oro: main, line 14: in argument 1 of io.print_int: area's `s'rect`: an integer literal is Int, but Int × Int is required here
+oro: main, line 14: in argument 1 of io.print_int: what `'rect` carries in area's parameter s: an integer literal is Int, but Int × Int is required here
 ```
 
 `Int × Int` is how the compiler writes the set of pairs of integers (§11.11 says why it is a
@@ -765,7 +765,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/data/no-two-circle.oro -->
 ```
-oro: main, line 14: in argument 1 of io.print_int: area's `s'circle`: (Int, Int) is a tuple, but Int is required here: take it apart with `(x1, x2) = …`
+oro: main, line 14: in argument 1 of io.print_int: what `'circle` carries in area's parameter s: (Int, Int) is a tuple, but Int is required here: take it apart with `(x1, x2) = …`
 ```
 
 A tuple of three is never a tuple of two, and that stays true inside a tag. With
@@ -792,7 +792,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/data/no-three-rect.oro -->
 ```
-oro: main, line 14: area's `s'rect`: (Int, Int, Int) is of 3 values, but Int × Int is required here, of 2
+oro: main, line 14: what `'rect` carries in area's parameter s: (Int, Int, Int) is of 3 values, but Int × Int is required here, of 2
 ```
 
 A rectangle with a depth is not a `Shape`, and the header says `s` is one. As with the tank's
@@ -955,11 +955,11 @@ export fn main() {
 
 <!-- gen go docs/book/code/data/no-plain-range.oro -->
 ```
-oro: main, line 6: shown's parameter `d'some` is declared in 0..9, and a call passes 12
+oro: main, line 6: what `'some` carries in shown's parameter d is declared in 0..9, and a call passes 12
 ```
 
-`d'some` is the compiler's name for what `'some` carries in `d`; `shown('some(12))` is refused in
-the same words.
+The program wrote no `'some`, and the message says one: 12 stands for `'some(12)`, and `shown('some(12))`
+is refused in the same words.
 
 This is a rule for arguments, and for nothing else. **An answer says which it is.** A function
 that answers a number on one side and `'none` on the other is refused, as §11.1's two shapes

@@ -346,6 +346,9 @@ func (e *ev) in(v Val, ty, def, param string) Val {
 			e.ofItsVariant(v, e.prog.denotes(ty), where)
 			e.fits(v, e.tg.UnfoldType("", ty), where)
 			e.fitsWithin(v, ty, where)
+			if !ir.PlantHeaderTakesAnyObject { // a header's set is a claim, of an object the host made too: `f(t ∈ Array(0..255))` was given a Blob, and its length was undefined
+				e.hostsOwn(v, e.prog.denotes(ty), where)
+			}
 		}
 	}
 	// A SET'S NAME DENOTES ITS SET (ADR 0073; the book's finding 176): `go.Word` is -2^63..2^63-1, owed at a call as the range
@@ -925,7 +928,7 @@ func (e *ev) languageAgrees(a Val, ty string) bool {
 
 // hostsOwn refuses a number, a text, a truth value or a tuple of the language at a set of the host's own (`big.Rat`, `time.Time`), whose values only the host makes, unless
 // the target says the language's are among them (`axiom String ⊆ bytestring`). It had reached the IR's verifier, in its words: W5, `%0 is int 7 7 and flows into`.
-func (e *ev) hostsOwn(a Val, ty string, i int, name string) {
+func (e *ev) hostsOwn(a Val, ty, where string) {
 	if PlantHostsOwnUnsaid || ty == "" || e.tg.IsEmptyInterface(ty) || e.tagOf(a) != "" {
 		return
 	}
@@ -948,8 +951,7 @@ func (e *ev) hostsOwn(a Val, ty string, i int, name string) {
 		case !host: // a set of the language's, which the program's own values are of too
 			why = ""
 		}
-		e.refuse("in argument %d of %s: %s is the host's %s, but %s is required here%s", i+1,
-			core.ShowName(name), e.nameOf(a), core.ShowSet(made), core.ShowSet(ty), why)
+		e.refuse("%s: %s is the host's %s, but %s is required here%s", where, e.nameOf(a), core.ShowSet(made), core.ShowSet(ty), why)
 	}
 	if !host {
 		return
@@ -966,7 +968,7 @@ func (e *ev) hostsOwn(a Val, ty string, i int, name string) {
 	if is == "" || of == "" || sort != "tuple" && e.tg.Agrees(of, ty) {
 		return
 	}
-	e.refuse("in argument %d of %s: %s is %s, but %s is required here, whose values only the host's functions make", i+1, core.ShowName(name), e.nameOf(a), is, core.ShowSet(ty))
+	e.refuse("%s: %s is %s, but %s is required here, whose values only the host's functions make", where, e.nameOf(a), is, core.ShowSet(ty))
 }
 
 // PlantHostMadeAtHostsAlone asks a value the host made of its type only where the host's own set is wanted, as before
@@ -997,7 +999,7 @@ func (e *ev) owes(name string, p emit.Prim, as []Val) {
 		if _, cmp := cmpOf(name); !cmp && name != "+" && name != "-" && name != "*" && name != "=" {
 			e.fits(a, ty, fmt.Sprintf("in argument %d of %s", i+1, core.ShowName(name)))
 			e.fitsWithin(a, ty, fmt.Sprintf("in argument %d of %s", i+1, core.ShowName(name)))
-			e.hostsOwn(a, ty, i, name)
+			e.hostsOwn(a, ty, fmt.Sprintf("in argument %d of %s", i+1, core.ShowName(name)))
 			// A HOST'S STRING IS THE HOST'S (ADR 0030): go.bytestring given where the language's String is wanted is refused by
 			// hostsOwn, as any value the host made at a type that does not agree with what is wanted (hostmade-2026-12-21); a rule of
 			// its own for it was shadowed by that one and reached by nothing, and went with its fault.

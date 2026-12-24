@@ -249,7 +249,8 @@ export fn main() {
 // A READ OF AN OBJECT STAYS BEFORE ITS CHANGE (ir/plan, object): a host's call declared pure is a function of what it is given, and an object is given as it is then. Each reads an object into an expression used once, after the object has
 // changed: a text index read in anew, a buffer formatted and written to, a buffer counted through two pure calls. The fault moves them.
 func TestAReadOfAnObjectStaysBeforeItsChange(t *testing.T) {
-	const use = `use go/bytes
+	const use = `use go
+use go/bytes
 use go/bytes/Buffer
 use go/index/suffixarray as sa
 use go/index/suffixarray/Index
@@ -257,7 +258,7 @@ use go/os
 use go/path/filepath
 use go/strings
 use go/fmt
-fn f(s ∈ String) (Int) {
+fn f(s ∈ go.bytestring) (Int) {
 `
 	for _, c := range []struct{ name, body, want, moved string }{
 		{"an index read in anew", `    x = sa.New(utf8_encode("banana"))

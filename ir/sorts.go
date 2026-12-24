@@ -101,6 +101,25 @@ func apart(h, w string) bool {
 	return true
 }
 
+// objectsApart says that somewhere in the two a host's object is wanted or held and what is held is none of the set wanted, by the verifier's own relation (Agrees, W5): `Array(bytes.Reader)` given a table of strings.Readers.
+func objectsApart(tg *emit.Target, have, want string) bool {
+	have, want = held(tg.UnfoldType("", have)), held(tg.UnfoldType("", want))
+	hk, hx, hm := core.MapTypes(have)
+	wk, wx, wm := core.MapTypes(want)
+	if hm && wm {
+		return objectsApart(tg, hk, wk) || objectsApart(tg, hx, wx)
+	}
+	if he, we := core.ArrayElem(have), core.ArrayElem(want); he != "" && we != "" {
+		return objectsApart(tg, he, we)
+	}
+	_, _, h := tg.HostDiagonal(have)
+	_, _, w := tg.HostDiagonal(want)
+	return (h || w) && have != "" && want != "" && !tg.Agrees(have, want)
+}
+
+// PlantHeaderTakesAnyObject gives a definition an object of whatever set the host made it at, as before (TestAHeadersSetIsAskedOfAnObject).
+var PlantHeaderTakesAnyObject bool
+
 // kindShown is a type's kind as a program writes it.
 func kindShown(ty string) string { return core.ShowSet(inKind(ty)) }
 
@@ -115,6 +134,9 @@ func checkSorts(tg *emit.Target, f *Func, claims []sortClaim) error {
 				return fmt.Errorf("%s: this table is made of %s, and its elements are in %s: make it of a value of that set", f.at(&Stmt{Line: c.line}), c.made, kindShown(core.ArrayElem(held(f.Types[c.v]))))
 			}
 			return fmt.Errorf("%s: %s is %s, but %s is required here", f.at(&Stmt{Line: c.line}), c.said, kindShown(f.Types[c.v]), kindShown(tg.UnfoldType("", c.ty)))
+		}
+		if int(c.v) < len(f.Types) && c.made == "" && !PlantHeaderTakesAnyObject && objectsApart(tg, f.Types[c.v], c.ty) {
+			return fmt.Errorf("%s: %s is %s, but %s is required here", f.at(&Stmt{Line: c.line}), c.said, core.ShowSet(held(f.Types[c.v])), core.ShowSet(c.ty))
 		}
 	}
 	var err error

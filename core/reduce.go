@@ -374,6 +374,8 @@ type Module struct {
 	ambiguous func(name string) bool
 	// record, where set, collects each name resolve rewrites to another (CompareTreeResolution)
 	record *[]string
+	// made are the target's definitions that encode a host's declaration (Form.Made)
+	made map[string]bool
 	// trees are the definitions' declaration trees, by unqualified name, where the reader made them (Form.Tree)
 	trees map[string]Expr
 }
@@ -647,6 +649,12 @@ func loadResolved(forms []Form, resolve Resolver, th TargetTheory) (*Program, []
 					if _, dup := m.Defs[f.Name]; dup {
 						overridden = append(overridden, qualify(path, f.Name))
 					} else {
+						if f.Made {
+							if m.made == nil {
+								m.made = map[string]bool{}
+							}
+							m.made[f.Name] = true
+						}
 						m.Order = append(m.Order, f.Name)
 					}
 					m.Defs[f.Name] = f.Term
@@ -940,7 +948,8 @@ func loadResolved(forms []Form, resolve Resolver, th TargetTheory) (*Program, []
 	// the target's (ADR 0002's ▷), a definition with no effect. Both are refused.
 	for _, m := range mods {
 		for _, n := range m.Order {
-			if LanguageSignature[n] && !(PlantLiteralsDefinable && (n == "true" || n == "false")) {
+			// (a host's operation so named, a page's Cache.keys, is no definition of the program's: it is reached by its module, and inside it the bare name is the language's, resolveName)
+			if LanguageSignature[n] && (!m.made[n] || PlantMadeRedefines) && !(PlantLiteralsDefinable && (n == "true" || n == "false")) {
 				return nil, nil, nil, fmt.Errorf("%s defines %s, which is the language's own: J's reader "+
 					"writes its constructs with these names (`if c { a } else { b }` is `if`, `a + b` is "+
 					"`+`), so a definition would capture them in its module or be ignored beside the "+
@@ -1436,6 +1445,9 @@ var PlantHeaderSetUnqualified bool
 // PlantBinderAliasUnresolved leaves a binder's set as it is written (TestABindersSetIsOwed).
 var PlantBinderAliasUnresolved bool
 
+// PlantMadeRedefines refuses a module of a host's whole where one of its operations is named as a word of the language is and answers an Option, as before (TestAHostsOperationNamedAsAWord).
+var PlantMadeRedefines bool
+
 // resolveName is resolve's rule for one name t, bound the names an enclosing binder binds: the term and the tree resolve
 // by it alike (frontend-research step 3), so it is stated once.
 func (m *Module) resolveName(t *Term, bound map[string]bool, mods []*Module) (*Term, error) {
@@ -1487,7 +1499,7 @@ func (m *Module) resolveName(t *Term, bound map[string]bool, mods []*Module) (*T
 		}
 		return Name(qualify(path, rest)), nil
 	}
-	if _, ok := m.Defs[t.Name]; ok {
+	if _, ok := m.Defs[t.Name]; ok && !(m.made[t.Name] && LanguageSignature[t.Name]) {
 		if m.ambiguous != nil && m.ambiguous(t.Name) {
 			return nil, m.ambiguity(t.Name)
 		}

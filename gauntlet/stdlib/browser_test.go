@@ -275,6 +275,9 @@ func checkPage(tg, draft *emit.Target, prose map[string][2]string, answers, line
 	inherited := func(n string) bool {
 		d := declOf(n)
 		at := strings.LastIndex(d, ".")
+		if d[at+1:] == "new" { // a constructor is its interface's own, whatever is above it
+			return false
+		}
 		for _, up := range tg.Implements[strings.Replace(d[:max(at, 0)], "/", ".", 1)] {
 			above := strings.Replace(up, ".", "/", 1) + d[at:]
 			if _, ok := draft.Prims.Get(above); ok {
@@ -343,7 +346,7 @@ func checkPage(tg, draft *emit.Target, prose map[string][2]string, answers, line
 		if d.Pure && !h.Pure {
 			bad("%s is pure by its line", m)
 		}
-		say("answers", !h.Throws && !(writes && d.Result == "") && (!same(result, append([]string{d.Result}, d.Results...)) || !same(h.Retract, d.Retract)))
+		say("answers", !h.Throws && !(writes && d.Result == core.UnitType) && (!same(result, append([]string{d.Result}, d.Results...)) || !same(h.Retract, d.Retract)))
 		say("promises", writes || !same(h.Ensures, d.Ensures) || !same(h.New, d.New) || !same(h.Back, d.Back) || !same(h.Unwritten, d.Unwritten) || !same(h.Takes, d.Takes) || !same(h.Alone, d.Alone))
 	}
 	for sub, ups := range tg.Implements {

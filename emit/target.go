@@ -799,6 +799,9 @@ func (tg *Target) finish(wrap func(error) error) error {
 	if err := tg.checkViews(); err != nil {
 		return wrap(err)
 	}
+	if err := tg.checkUnwritten(); err != nil {
+		return wrap(err)
+	}
 	tg.inheritUnwritten()
 	if err := tg.checkWord(); err != nil {
 		return wrap(err)

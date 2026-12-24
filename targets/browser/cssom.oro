@@ -129,14 +129,14 @@ module browser/CSSPageDescriptors {
     pub fn set_marginBottom(self ∈ browser.CSSPageDescriptors, value ∈ String) () { host stmt "${self}.marginBottom = ${value}" }
     pub fn marginLeft(self ∈ browser.CSSPageDescriptors) (String) { host expr "${self}.marginLeft" }
     pub fn set_marginLeft(self ∈ browser.CSSPageDescriptors, value ∈ String) () { host stmt "${self}.marginLeft = ${value}" }
-    pub fn margin_top(self ∈ browser.CSSPageDescriptors) (String) { host expr "${self}.margin-top" }
-    pub fn set_margin_top(self ∈ browser.CSSPageDescriptors, value ∈ String) () { host stmt "${self}.margin-top = ${value}" }
-    pub fn margin_right(self ∈ browser.CSSPageDescriptors) (String) { host expr "${self}.margin-right" }
-    pub fn set_margin_right(self ∈ browser.CSSPageDescriptors, value ∈ String) () { host stmt "${self}.margin-right = ${value}" }
-    pub fn margin_bottom(self ∈ browser.CSSPageDescriptors) (String) { host expr "${self}.margin-bottom" }
-    pub fn set_margin_bottom(self ∈ browser.CSSPageDescriptors, value ∈ String) () { host stmt "${self}.margin-bottom = ${value}" }
-    pub fn margin_left(self ∈ browser.CSSPageDescriptors) (String) { host expr "${self}.margin-left" }
-    pub fn set_margin_left(self ∈ browser.CSSPageDescriptors, value ∈ String) () { host stmt "${self}.margin-left = ${value}" }
+    pub fn margin_top(self ∈ browser.CSSPageDescriptors) (String) { host expr "${self}['margin-top']" }
+    pub fn set_margin_top(self ∈ browser.CSSPageDescriptors, value ∈ String) () { host stmt "${self}['margin-top'] = ${value}" }
+    pub fn margin_right(self ∈ browser.CSSPageDescriptors) (String) { host expr "${self}['margin-right']" }
+    pub fn set_margin_right(self ∈ browser.CSSPageDescriptors, value ∈ String) () { host stmt "${self}['margin-right'] = ${value}" }
+    pub fn margin_bottom(self ∈ browser.CSSPageDescriptors) (String) { host expr "${self}['margin-bottom']" }
+    pub fn set_margin_bottom(self ∈ browser.CSSPageDescriptors, value ∈ String) () { host stmt "${self}['margin-bottom'] = ${value}" }
+    pub fn margin_left(self ∈ browser.CSSPageDescriptors) (String) { host expr "${self}['margin-left']" }
+    pub fn set_margin_left(self ∈ browser.CSSPageDescriptors, value ∈ String) () { host stmt "${self}['margin-left'] = ${value}" }
     pub fn size(self ∈ browser.CSSPageDescriptors) (String) { host expr "${self}.size" }
     pub fn set_size(self ∈ browser.CSSPageDescriptors, value ∈ String) () { host stmt "${self}.size = ${value}" }
 }

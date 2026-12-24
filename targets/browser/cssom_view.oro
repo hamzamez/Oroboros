@@ -35,8 +35,6 @@ module browser/MediaQueryList {
     pub fn matches(self ∈ browser.MediaQueryList) (Bool) { host expr "${self}.matches" }
     pub fn addListener(self ∈ browser.MediaQueryList, callback ∈ browser.EventListener) () { host stmt "${self}.addListener(${callback})" }
     pub fn addListener_null(self ∈ browser.MediaQueryList) () { host stmt "${self}.addListener(null)" }
-    pub fn removeListener(self ∈ browser.MediaQueryList, callback ∈ browser.EventListener) () { host stmt "${self}.removeListener(${callback})" }
-    pub fn removeListener_null(self ∈ browser.MediaQueryList) () { host stmt "${self}.removeListener(null)" }
     pub fn set_onchange(self ∈ browser.MediaQueryList, value ∈ fn(ev ∈ browser.MediaQueryListEvent) () ordered) () { host stmt "${self}.onchange = ${value}" }
     pub fn set_onchange_null(self ∈ browser.MediaQueryList) () { host stmt "${self}.onchange = null" }
 }

@@ -27,9 +27,9 @@
 // Any, which is a fault recorded in gauntlet/results/browser-media-2026-12-24.md.
 module js/Array {
     pub fn isArray(a ∈ Any) (Bool) pure { host expr "Array.isArray(${a})" }
-    pub fn from(a ∈ Any) (Any) { host expr "Array.from(${a})" }
+    pub fn from(a ∈ Any) (Any) ensure a' == a { host expr "Array.from(${a})" }
     pub fn of(a ∈ Any) (Any) { host expr "Array.of(${a})" }
-    pub fn slice(a ∈ Any, b ∈ -2^53+1..2^53-1, c ∈ -2^53+1..2^53-1) (Any) { host expr "${a}.slice(${b}, ${c})" }
+    pub fn slice(a ∈ Any, b ∈ -2^53+1..2^53-1, c ∈ -2^53+1..2^53-1) (Any) ensure a' == a { host expr "${a}.slice(${b}, ${c})" }
     pub fn concat(a ∈ Any, b ∈ Any) (Any) { host expr "${a}.concat(${b})" }
     pub fn indexOf(a ∈ Any, b ∈ Any) (-1..2^53-1) pure { host expr "${a}.indexOf(${b})" }
     pub fn lastIndexOf(a ∈ Any, b ∈ Any) (-1..2^53-1) pure { host expr "${a}.lastIndexOf(${b})" }

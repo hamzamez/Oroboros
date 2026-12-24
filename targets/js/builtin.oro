@@ -310,7 +310,7 @@ module js {
     pub fn numeral(a ∈ F64) (String) pure { host expr "String(${a})" }
     pub fn Number(a ∈ Any) (Any) pure { host expr "Number(${a})" }
     pub fn Boolean(a ∈ Any) (Bool) pure { host expr "Boolean(${a})" }
-    pub fn structuredClone(a ∈ Any) (Any) { host expr "structuredClone(${a})" }
+    pub fn structuredClone(a ∈ Any) (Any) ensure a' == a { host expr "structuredClone(${a})" }
 
     // ---- indexing and construction. ONE declaration each, covering every
     // element type there is, because JavaScript containers are untyped. This is

@@ -68,8 +68,8 @@ module go/encoding/xml {
     pub fn CopyToken(t ∈ Token) (Token) { host expr "xml.CopyToken(${t})" import "encoding/xml" }
     pub fn EscapeText(w ∈ `go/io`.Writer, s ∈ Array(0..255)) (result.Result((), error)) ensure s' == s && s' ↦ _ { host expr "xml.EscapeText(${w}, ${s})" import "encoding/xml" }
     pub fn Escape(w ∈ `go/io`.Writer, s ∈ Array(0..255)) (`go/io`.Writer) ensure s' == s && s' ↦ _ { host stmt "xml.Escape(${w}, ${s})" import "encoding/xml" }
-    pub fn Marshal(v ∈ go.Value) (b ∈ result.Result(Array(0..255), error)) ensure b ↦ _ { host expr "xml.Marshal(${v})" import "encoding/xml" }
-    pub fn MarshalIndent(v ∈ go.Value, prefix ∈ bytestring, indent ∈ bytestring) (b ∈ result.Result(Array(0..255), error)) ensure b ↦ _ {
+    pub fn Marshal(v ∈ go.Value) (b ∈ result.Result(Array(0..255), error)) ensure v' == v && b ↦ _ { host expr "xml.Marshal(${v})" import "encoding/xml" }
+    pub fn MarshalIndent(v ∈ go.Value, prefix ∈ bytestring, indent ∈ bytestring) (b ∈ result.Result(Array(0..255), error)) ensure v' == v && b ↦ _ {
         host expr "xml.MarshalIndent(${v}, ${prefix}, ${indent})" import "encoding/xml"
     }
     // "Unmarshal parses the XML-encoded data and stores the result in the value pointed to by v"; it reads data through a bytes.Reader and copies its texts
@@ -107,7 +107,7 @@ module go/encoding/xml {
         use result
         pub fn Indent(self ∈ Encoder, prefix ∈ bytestring, indent ∈ bytestring) (Encoder) { host stmt "${self}.Indent(${prefix}, ${indent})" import "encoding/xml" }
         // Encode and EncodeElement flush, and EncodeToken does not
-        pub fn Encode(self ∈ Encoder, v ∈ go.Value) (result.Result((), error)) { host expr "${self}.Encode(${v})" import "encoding/xml" }
+        pub fn Encode(self ∈ Encoder, v ∈ go.Value) (result.Result((), error)) ensure v' == v { host expr "${self}.Encode(${v})" import "encoding/xml" }
         pub fn EncodeElement(self ∈ Encoder, v ∈ go.Value, start ∈ StartElement) (result.Result((), error)) {
             host expr "${self}.EncodeElement(${v}, ${start})" import "encoding/xml"
         }

@@ -46,3 +46,7 @@ VideoFrame.new2_HTMLVideoElement throws	new VideoFrame(document.createElement('v
 VideoFrame.new2_SVGImageElement throws	new VideoFrame(document.createElementNS('http://www.w3.org/2000/svg', 'image'), {timestamp: 0})	InvalidStateError
 VideoFrame.new_HTMLVideoElement throws	new VideoFrame(document.createElement('video'))	InvalidStateError
 VideoFrame.new_SVGImageElement throws	new VideoFrame(document.createElementNS('http://www.w3.org/2000/svg', 'image'))	InvalidStateError
+AnalyserNode.getFloatFrequencyData promises	(() => { const c = new OfflineAudioContext(1, 1, 8000), b = new Float32Array(2).fill(7); c.createAnalyser().getFloatFrequencyData(b); return b[0] !== 7 })()	true
+AnalyserNode.getFloatTimeDomainData promises	(() => { const c = new OfflineAudioContext(1, 1, 8000), b = new Float32Array(2).fill(7); c.createAnalyser().getFloatTimeDomainData(b); return b })()	0,0
+AudioBuffer.copyFromChannel promises	(() => { const c = new OfflineAudioContext(1, 1, 8000), b = new Float32Array(2).fill(7); c.createBuffer(1, 2, 8000).copyFromChannel(b, 0); return b })()	0,0
+AudioBuffer.copyFromChannel3 promises	(() => { const c = new OfflineAudioContext(1, 1, 8000), b = new Float32Array(2).fill(7); c.createBuffer(1, 2, 8000).copyFromChannel(b, 0, 1); return b })()	0,7

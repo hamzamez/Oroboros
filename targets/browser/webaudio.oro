@@ -15,9 +15,9 @@
 module browser/AnalyserNode {
     pub fn new(context ∈ browser.BaseAudioContext) (browser.AnalyserNode) { host expr "new AnalyserNode(${context})" }
     pub fn new2(context ∈ browser.BaseAudioContext, options ∈ browser.AnalyserOptions) (browser.AnalyserNode) { host expr "new AnalyserNode(${context}, ${options})" }
-    pub fn getFloatFrequencyData(self ∈ browser.AnalyserNode, `array` ∈ Array(F64)) () { host stmt "${self}.getFloatFrequencyData(new Float32Array(${array}))" }
+    pub fn getFloatFrequencyData(self ∈ browser.AnalyserNode, `array` ∈ Array(F64) inout) () { host stmt "{ const $1 = new Float32Array(${array}); ${self}.getFloatFrequencyData($1); $1.forEach(($x, $i) => { ${array}[$i] = $x; }); }" }
     pub fn getByteFrequencyData(self ∈ browser.AnalyserNode, `array` ∈ Array(0..255) inout) () { host stmt "${self}.getByteFrequencyData(${array})" }
-    pub fn getFloatTimeDomainData(self ∈ browser.AnalyserNode, `array` ∈ Array(F64)) () { host stmt "${self}.getFloatTimeDomainData(new Float32Array(${array}))" }
+    pub fn getFloatTimeDomainData(self ∈ browser.AnalyserNode, `array` ∈ Array(F64) inout) () { host stmt "{ const $1 = new Float32Array(${array}); ${self}.getFloatTimeDomainData($1); $1.forEach(($x, $i) => { ${array}[$i] = $x; }); }" }
     pub fn getByteTimeDomainData(self ∈ browser.AnalyserNode, `array` ∈ Array(0..255) inout) () { host stmt "${self}.getByteTimeDomainData(${array})" }
     pub fn fftSize(self ∈ browser.AnalyserNode) (0..2^32-1) { host expr "${self}.fftSize" }
     pub fn set_fftSize(self ∈ browser.AnalyserNode, value ∈ 0..2^32-1) () { host stmt "${self}.fftSize = ${value}" }
@@ -49,8 +49,8 @@ module browser/AudioBuffer {
     pub fn duration(self ∈ browser.AudioBuffer) (F64) pure { host expr "${self}.duration" }
     pub fn numberOfChannels(self ∈ browser.AudioBuffer) (1..2^32-1) pure { host expr "${self}.numberOfChannels" }
     pub fn getChannelData(self ∈ browser.AudioBuffer, channel ∈ 0..2^32-1) (Array(F64)) where channel < `browser/AudioBuffer`.numberOfChannels(self) { host expr "${self}.getChannelData(${channel})" }
-    pub fn copyFromChannel(self ∈ browser.AudioBuffer, destination ∈ Array(F64), channelNumber ∈ 0..2^32-1) () where channelNumber < `browser/AudioBuffer`.numberOfChannels(self) { host stmt "${self}.copyFromChannel(new Float32Array(${destination}), ${channelNumber})" }
-    pub fn copyFromChannel3(self ∈ browser.AudioBuffer, destination ∈ Array(F64), channelNumber ∈ 0..2^32-1, bufferOffset ∈ 0..2^32-1) () where channelNumber < `browser/AudioBuffer`.numberOfChannels(self) { host stmt "${self}.copyFromChannel(new Float32Array(${destination}), ${channelNumber}, ${bufferOffset})" }
+    pub fn copyFromChannel(self ∈ browser.AudioBuffer, destination ∈ Array(F64) inout, channelNumber ∈ 0..2^32-1) () where channelNumber < `browser/AudioBuffer`.numberOfChannels(self) { host stmt "{ const $1 = new Float32Array(${destination}); ${self}.copyFromChannel($1, ${channelNumber}); $1.forEach(($x, $i) => { ${destination}[$i] = $x; }); }" }
+    pub fn copyFromChannel3(self ∈ browser.AudioBuffer, destination ∈ Array(F64) inout, channelNumber ∈ 0..2^32-1, bufferOffset ∈ 0..2^32-1) () where channelNumber < `browser/AudioBuffer`.numberOfChannels(self) { host stmt "{ const $1 = new Float32Array(${destination}); ${self}.copyFromChannel($1, ${channelNumber}, ${bufferOffset}); $1.forEach(($x, $i) => { ${destination}[$i] = $x; }); }" }
     pub fn copyToChannel(self ∈ browser.AudioBuffer, source ∈ Array(F64), channelNumber ∈ 0..2^32-1) () where channelNumber < `browser/AudioBuffer`.numberOfChannels(self) ensure source' == source && source' ↦ _ { host stmt "${self}.copyToChannel(new Float32Array(${source}), ${channelNumber})" }
     pub fn copyToChannel3(self ∈ browser.AudioBuffer, source ∈ Array(F64), channelNumber ∈ 0..2^32-1, bufferOffset ∈ 0..2^32-1) () where channelNumber < `browser/AudioBuffer`.numberOfChannels(self) ensure source' == source && source' ↦ _ { host stmt "${self}.copyToChannel(new Float32Array(${source}), ${channelNumber}, ${bufferOffset})" }
 }
@@ -330,7 +330,6 @@ module browser/BiquadFilterNode {
     pub fn detune(self ∈ browser.BiquadFilterNode) (browser.AudioParam) { host expr "${self}.detune" }
     pub fn Q(self ∈ browser.BiquadFilterNode) (browser.AudioParam) { host expr "${self}.Q" }
     pub fn gain(self ∈ browser.BiquadFilterNode) (browser.AudioParam) { host expr "${self}.gain" }
-    pub fn getFrequencyResponse(self ∈ browser.BiquadFilterNode, frequencyHz ∈ Array(F64), magResponse ∈ Array(F64), phaseResponse ∈ Array(F64)) () { host stmt "${self}.getFrequencyResponse(new Float32Array(${frequencyHz}), new Float32Array(${magResponse}), new Float32Array(${phaseResponse}))" }
 }
 
 module browser/BiquadFilterOptions {
@@ -481,7 +480,6 @@ module browser/GainOptions {
 
 module browser/IIRFilterNode {
     pub fn new(context ∈ browser.BaseAudioContext, options ∈ browser.IIRFilterOptions) (browser.IIRFilterNode) { host expr "new IIRFilterNode(${context}, ${options})" }
-    pub fn getFrequencyResponse(self ∈ browser.IIRFilterNode, frequencyHz ∈ Array(F64), magResponse ∈ Array(F64), phaseResponse ∈ Array(F64)) () { host stmt "${self}.getFrequencyResponse(new Float32Array(${frequencyHz}), new Float32Array(${magResponse}), new Float32Array(${phaseResponse}))" }
 }
 
 module browser/IIRFilterOptions {

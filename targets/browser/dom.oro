@@ -906,11 +906,6 @@ module browser/EventTarget {
     pub fn addEventListener3(self ∈ browser.EventTarget, type ∈ String, callback ∈ browser.EventListener, options ∈ browser.AddEventListenerOptions) () { host stmt "${self}.addEventListener(${type}, ${callback}, ${options})" }
     pub fn addEventListener3_null(self ∈ browser.EventTarget, type ∈ String, options ∈ browser.AddEventListenerOptions) () { host stmt "${self}.addEventListener(${type}, null, ${options})" }
     pub fn addEventListener3_Bool(self ∈ browser.EventTarget, type ∈ String, callback ∈ browser.EventListener, options ∈ Bool) () { host stmt "${self}.addEventListener(${type}, ${callback}, ${options})" }
-    pub fn removeEventListener(self ∈ browser.EventTarget, type ∈ String, callback ∈ browser.EventListener) () { host stmt "${self}.removeEventListener(${type}, ${callback})" }
-    pub fn removeEventListener_null(self ∈ browser.EventTarget, type ∈ String) () { host stmt "${self}.removeEventListener(${type}, null)" }
-    pub fn removeEventListener3(self ∈ browser.EventTarget, type ∈ String, callback ∈ browser.EventListener, options ∈ browser.EventListenerOptions) () { host stmt "${self}.removeEventListener(${type}, ${callback}, ${options})" }
-    pub fn removeEventListener3_null(self ∈ browser.EventTarget, type ∈ String, options ∈ browser.EventListenerOptions) () { host stmt "${self}.removeEventListener(${type}, null, ${options})" }
-    pub fn removeEventListener3_Bool(self ∈ browser.EventTarget, type ∈ String, callback ∈ browser.EventListener, options ∈ Bool) () { host stmt "${self}.removeEventListener(${type}, ${callback}, ${options})" }
     pub fn dispatchEvent(self ∈ browser.EventTarget, event ∈ browser.Event) (Bool) { host expr "${self}.dispatchEvent(${event})" }
 }
 

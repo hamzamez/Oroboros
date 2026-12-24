@@ -40,6 +40,7 @@ var scriptClaims = []struct{ what, oro, want string }{
 	{"Map.delete says whether it was there", "m = Map.new(); ignore(Map.`set`(m, 1, 2)); say(yes(Map.delete(m, 1)) ++ yes(Map.delete(m, 1)) ++ decimal(Map.size(m)))", "yesno0"},
 	{"Set.delete too", `s = Set.new(); ignore(Set.add(s, 1)); say(decimal(Set.size(s)) ++ yes(Set.delete(s, 1)) ++ yes(Set.delete(s, 1)))`, "1yesno"},
 	{"a size read before a change is what it was", "m = Map.new(); n = Map.size(m); h = Map.has(m, 1); ignore(Map.`set`(m, 1, 2)); say(decimal(n) ++ yes(h) ++ decimal(Map.size(m)) ++ yes(Map.has(m, 1)))", "0no1yes"},
+	{"a call that writes 32-bit floats writes a table of ours", `c = OfflineAudioContext.new3(1, 4, 8000); b = BaseAudioContext.createBuffer(c, 1, 4, 8000); var a := array { 1.5, 2.5, 3.5 }; AudioBuffer.copyToChannel(b, array { 0.25, 0.5, 0.75, 1.0 }, 0); AudioBuffer.copyFromChannel3(b, a, 0, 2); say(double.decimal(a[0]) ++ " " ++ double.decimal(a[1]) ++ " " ++ double.decimal(a[2]))`, "0.75 1 3.5"},
 	{"Math answers no number and never throws", `say(js.String(Math.sqrt(-1)) ++ " " ++ js.String(Math.log(0)) ++ " " ++ js.String(Math.round(round(F64, -2.5))))`, "NaN -Infinity -2"},
 }
 
@@ -51,7 +52,11 @@ func TestJavaScriptsLibraryInABrowser(t *testing.T) {
 	if _, err := os.Stat(chrome); err != nil {
 		t.Skip("Chrome is not installed")
 	}
-	src := `use js
+	src := `use double
+use browser/AudioBuffer
+use browser/BaseAudioContext
+use browser/OfflineAudioContext
+use js
 use js/Array
 use js/Date
 use js/Error

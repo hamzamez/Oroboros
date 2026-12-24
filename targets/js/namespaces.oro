@@ -47,7 +47,7 @@ module js/JSON {
 
     // A value that holds itself, or an integer past the word, is a TypeError; what JSON has no word for, undefined or a
     // function, is no text.
-    pub fn stringify(a ∈ Any) (result.Result(Option(String), js.Error)) throws { host expr "JSON.stringify(${a}) ?? null" }
+    pub fn stringify(a ∈ Any) (result.Result(Option(String), js.Error)) throws ensure a' == a { host expr "JSON.stringify(${a}) ?? null" }
     pub fn stringify2(a ∈ Any, b ∈ Any, c ∈ Any) (result.Result(Option(String), js.Error)) throws {
         host expr "JSON.stringify(${a}, ${b}, ${c}) ?? null"
     }
@@ -90,10 +90,10 @@ module js/Number {
 // TestTheBrowsersDeclarationsAreItsInterfaces: `log(any... data)` a variadic, `log` and `log2` its members at one and two
 // arguments; `time(optional DOMString label)` given its label. Each returns `undefined`, the unit.
 module js/console {
-    pub fn log(a ∈ Any) () { host stmt "console.log(${a})" }
-    pub fn log2(a ∈ Any, b ∈ Any) () { host stmt "console.log(${a}, ${b})" }
-    pub fn error(a ∈ Any) () { host stmt "console.error(${a})" }
-    pub fn warn(a ∈ Any) () { host stmt "console.warn(${a})" }
+    pub fn log(a ∈ Any) () ensure a' == a { host stmt "console.log(${a})" }
+    pub fn log2(a ∈ Any, b ∈ Any) () ensure a' == a && b' == b { host stmt "console.log(${a}, ${b})" }
+    pub fn error(a ∈ Any) () ensure a' == a { host stmt "console.error(${a})" }
+    pub fn warn(a ∈ Any) () ensure a' == a { host stmt "console.warn(${a})" }
     pub fn time(a ∈ String) () { host stmt "console.time(${a})" }
     pub fn timeEnd(a ∈ String) () { host stmt "console.timeEnd(${a})" }
 }

@@ -5,6 +5,7 @@ import (
 	"math"
 	"math/big"
 	"slices"
+	"sort"
 	"strings"
 
 	"github.com/hamzamez/oroboros/core"
@@ -613,7 +614,9 @@ type applied struct {
 	name    string
 	args    []Val // the call's arguments, a callback's tables among them
 	p       emit.Prim
-	lent    []place // the buffers a function given to it writes, in the order of their places
+	lent    []place       // the buffers a function given to it writes, in the order of their places
+	shared  map[int]bool  // the cells one of its functions writes and another touches, where it is given several
+	refs    map[int][]dyn // and the one reference to each
 	before  []ir.V
 	after   []func()
 }
@@ -627,6 +630,7 @@ func (e *ev) hostArgs(c *applied, as []Val) []ir.V {
 	}
 	vs := make([]ir.V, len(as))
 	c.args = as
+	e.shares(c, cb, as)
 	for i, a := range as {
 		if !cb[i] {
 			if pl, ok := a.(place); ok {
@@ -704,6 +708,77 @@ var PlantKeptInsideItsStep bool
 // PlantReadsWhatIsWritten lets a function a call is given read what the call writes, as before (TestAFunctionReadsNothingItsCallWrites).
 var PlantReadsWhatIsWritten bool
 
+// shares is what the functions given to one call have in common: a cell one of them writes and another touches is one place for all of them, so each reads it
+// through the one reference. Each was given a reference of its own, or the value from before the call: `strings.FieldsFuncSeq(s, f, yield)`, whose f read what yield had written, cut "a1b2c3d" as if
+// nothing had been (sharedcell-2026-12-24, wrong-answers.md). PlantFunctionsShareNothing.
+func (e *ev) shares(c *applied, cb map[int]bool, as []Val) {
+	kp, _ := e.tg.Prims.Get(strings.TrimSuffix(c.name, emit.LendSuffix))
+	n := 0
+	for i := range cb {
+		if !kp.Kept[i] {
+			n++
+		}
+	}
+	if n < 2 || PlantFunctionsShareNothing {
+		return
+	}
+	wrote, by := map[int]bool{}, map[int]int{}
+	for i, a := range as {
+		if !cb[i] || kp.Kept[i] {
+			continue
+		}
+		d, _, ok := e.tg.CallbackDecl(strings.TrimPrefix(c.p.Args[i], core.CallbackPrefix))
+		if !ok {
+			continue
+		}
+		w, touched := e.touches(a, d)
+		for _, id := range w {
+			wrote[id] = true
+		}
+		for _, id := range touched {
+			by[id]++
+		}
+	}
+	c.shared, c.refs = map[int]bool{}, map[int][]dyn{}
+	for id := range wrote {
+		if by[id] > 1 {
+			c.shared[id] = true
+		}
+	}
+}
+
+// touches is the places a function writes, and those it reads or writes, of the ones there are now: it is staged and thrown away.
+func (e *ev) touches(f Val, d core.CallbackDecl) (wrote, touched []int) {
+	before, n := e.store, e.nloc
+	w := &seen{below: n, at: map[int]bool{}, sets: map[int]string{}, hosts: map[int]string{}}
+	e.scratch(func() {
+		was := e.watch
+		e.watch = w
+		defer func() { e.watch = was }()
+		var args []Val
+		for _, ty := range d.Params {
+			v := e.b.Fresh()
+			e.b.Declare(v, ty)
+			args = append(args, e.known(v, ty))
+		}
+		e.apply(f, args)
+		for id := 1; id <= n; id++ {
+			if x, ok := e.store[id]; ok && !same(before[id], x, 1<<30) {
+				wrote = append(wrote, id)
+				w.at[id] = true
+			}
+		}
+	})
+	for id := range w.at {
+		touched = append(touched, id)
+	}
+	sort.Ints(touched)
+	return wrote, touched
+}
+
+// PlantFunctionsShareNothing gives each function of a call the cells as they were before it, as before (TestTwoFunctionsOfOneCallShareACell).
+var PlantFunctionsShareNothing bool
+
 // callback is a function a host applies during its call, a region whose parameters are the claim's unknowns. What it writes of the
 // program's is threaded by the host's order, which the claim must promise: a cell through a reference, a buffer lent to the call.
 func (e *ev) callback(c *applied, i int, ty string, f Val) ir.V {
@@ -759,6 +834,19 @@ func (e *ev) callback(c *applied, i int, ty string, f Val) ir.V {
 			}
 		}
 	})
+	if len(c.shared) > 0 {
+		_, touched := e.touches(f, d)
+		for _, id := range touched {
+			if c.shared[id] && !slices.Contains(wrote, id) {
+				if !cs.InOrder() {
+					e.refuse("the function given to %s reads %s, which another function given to the same call writes, and the host does not promise the order of its calls (ADR 0143)",
+						core.ShowName(c.name), e.placeName[id])
+				}
+				wrote = append(wrote, id)
+			}
+		}
+		sort.Ints(wrote)
+	}
 	if len(wrote) > 0 && !cs.InOrder() {
 		e.refuse("the function given to %s writes a place, and the host does not promise the order of its calls (ADR 0143)", core.ShowName(c.name))
 	}
@@ -803,8 +891,16 @@ func (e *ev) callback(c *applied, i int, ty string, f Val) ir.V {
 		}
 		var h held
 		h.id = id
+		if rs, made := c.refs[id]; made {
+			h.refs = rs
+			cells = append(cells, h)
+			continue
+		}
 		for _, a := range atoms(w) {
 			h.refs = append(h.refs, e.one(ir.Stmt{Op: ir.OCellRef, Args: []ir.V{e.atom(a)}}))
+		}
+		if c.shared[id] {
+			c.refs[id] = h.refs
 		}
 		cells = append(cells, h)
 	}

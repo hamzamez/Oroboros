@@ -30,8 +30,8 @@ module go/mime/multipart {
     // a request whose body is no form, or not read yet, has none
     repr Form niche host expr "%s == nil"
     pub fn ErrMessageTooLarge() (error) pure { host expr "multipart.ErrMessageTooLarge" import "mime/multipart" }
-    pub fn NewWriter(w ∈ `go/io`.Writer) (Writer) { host expr "multipart.NewWriter(${w})" import "mime/multipart" }
-    pub fn NewReader(r ∈ `go/io`.Reader, boundary ∈ bytestring) (Reader) { host expr "multipart.NewReader(${r}, ${boundary})" import "mime/multipart" }
+    pub fn NewWriter(w ∈ `go/io`.Writer ordered) (Writer) { host expr "multipart.NewWriter(${w})" import "mime/multipart" }
+    pub fn NewReader(r ∈ `go/io`.Reader ordered, boundary ∈ bytestring) (Reader) { host expr "multipart.NewReader(${r}, ${boundary})" import "mime/multipart" }
     pub fn FileContentDisposition(fieldname ∈ bytestring, filename ∈ bytestring) (bytestring) pure {
         host expr "multipart.FileContentDisposition(${fieldname}, ${filename})" import "mime/multipart"
     }

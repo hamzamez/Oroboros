@@ -31,10 +31,10 @@ module go/encoding/ascii85 {
             ensure ndst <= len(dst') && nsrc <= len(src) && len(dst') == len(dst) && src' == src && src' ↦ _ {
         host expr "ascii85.Decode(${dst}, ${src}, ${flush})" import "encoding/ascii85"
     }
-    pub fn NewEncoder(w ∈ `go/io`.Writer) (`go/io`.WriteCloser) {
+    pub fn NewEncoder(w ∈ `go/io`.Writer ordered) (`go/io`.WriteCloser) {
         host expr "ascii85.NewEncoder(${w})" import "encoding/ascii85"
     }
-    pub fn NewDecoder(r ∈ `go/io`.Reader) (`go/io`.Reader) {
+    pub fn NewDecoder(r ∈ `go/io`.Reader ordered) (`go/io`.Reader) {
         host expr "ascii85.NewDecoder(${r})" import "encoding/ascii85"
     }
 

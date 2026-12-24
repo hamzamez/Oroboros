@@ -29,8 +29,8 @@ module go/encoding/csv {
     pub set Writer = host "*csv.Writer"
     pub set ParseError = host "*csv.ParseError"
 
-    pub fn NewReader(r ∈ `go/io`.Reader) (Reader) { host expr "csv.NewReader(${r})" import "encoding/csv" }
-    pub fn NewWriter(w ∈ `go/io`.Writer) (Writer) { host expr "csv.NewWriter(${w})" import "encoding/csv" }
+    pub fn NewReader(r ∈ `go/io`.Reader ordered) (Reader) { host expr "csv.NewReader(${r})" import "encoding/csv" }
+    pub fn NewWriter(w ∈ `go/io`.Writer ordered) (Writer) { host expr "csv.NewWriter(${w})" import "encoding/csv" }
     pub fn ErrBareQuote() (error) pure { host expr "csv.ErrBareQuote" import "encoding/csv" }
     pub fn ErrQuote() (error) pure { host expr "csv.ErrQuote" import "encoding/csv" }
     pub fn ErrFieldCount() (error) pure { host expr "csv.ErrFieldCount" import "encoding/csv" }

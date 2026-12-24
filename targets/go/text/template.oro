@@ -40,8 +40,8 @@ module go/text/template {
     pub fn HTMLEscaper(args ∈ Array(go.Value)) (bytestring) pure variadic { host expr "template.HTMLEscaper(${args}...)" import "text/template" }
     pub fn JSEscaper(args ∈ Array(go.Value)) (bytestring) pure variadic { host expr "template.JSEscaper(${args}...)" import "text/template" }
     pub fn URLQueryEscaper(args ∈ Array(go.Value)) (bytestring) pure variadic { host expr "template.URLQueryEscaper(${args}...)" import "text/template" }
-    pub fn HTMLEscape(w ∈ `go/io`.Writer, b ∈ Array(0..255)) () ensure b' == b && b' ↦ _ { host stmt "template.HTMLEscape(${w}, ${b})" import "text/template" }
-    pub fn JSEscape(w ∈ `go/io`.Writer, b ∈ Array(0..255)) () ensure b' == b && b' ↦ _ { host stmt "template.JSEscape(${w}, ${b})" import "text/template" }
+    pub fn HTMLEscape(w ∈ `go/io`.Writer ordered, b ∈ Array(0..255)) () ensure b' == b && b' ↦ _ && w' ↦ _ { host stmt "template.HTMLEscape(${w}, ${b})" import "text/template" }
+    pub fn JSEscape(w ∈ `go/io`.Writer ordered, b ∈ Array(0..255)) () ensure b' == b && b' ↦ _ && w' ↦ _ { host stmt "template.JSEscape(${w}, ${b})" import "text/template" }
     // what `if` decides: whether the value is not its type's zero, and whether that has a meaning
     pub fn IsTrue(val ∈ go.Value) (Bool × Bool) pure { host expr "template.IsTrue(${val})" import "text/template" }
 
@@ -98,8 +98,8 @@ module go/text/template {
         }
 
         // run over the data, its output to wr; what was written before an error is written
-        pub fn Execute(self ∈ `go/text/template`.Template, wr ∈ `go/io`.Writer, data ∈ go.Value) (result.Result((), error)) { host expr "${self}.Execute(${wr}, ${data})" }
-        pub fn ExecuteTemplate(self ∈ `go/text/template`.Template, wr ∈ `go/io`.Writer, name ∈ bytestring, data ∈ go.Value) (result.Result((), error)) {
+        pub fn Execute(self ∈ `go/text/template`.Template, wr ∈ `go/io`.Writer ordered, data ∈ go.Value) (result.Result((), error)) ensure wr' ↦ _ { host expr "${self}.Execute(${wr}, ${data})" }
+        pub fn ExecuteTemplate(self ∈ `go/text/template`.Template, wr ∈ `go/io`.Writer ordered, name ∈ bytestring, data ∈ go.Value) (result.Result((), error)) ensure wr' ↦ _ {
             host expr "${self}.ExecuteTemplate(${wr}, ${name}, ${data})"
         }
         // the embedded tree's (parse.oro): a copy of it where the template is defined, and where a node of it is

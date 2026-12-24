@@ -69,7 +69,7 @@ module go/encoding/json/v2 {
     pub fn Marshal(in ∈ go.Value, opts ∈ Array(`go/encoding/json/jsontext`.Options)) (b ∈ result.Result(Array(0..255), error)) variadic ensure in' ↦ _ && opts' == opts && opts' ↦ _ && b ↦ _ {
         host expr "json.Marshal(${in}, ${opts}...)" import "encoding/json/v2"
     }
-    pub fn MarshalWrite(out ∈ `go/io`.Writer, in ∈ go.Value, opts ∈ Array(`go/encoding/json/jsontext`.Options)) (result.Result((), error)) variadic ensure in' ↦ _ && opts' == opts && opts' ↦ _ {
+    pub fn MarshalWrite(out ∈ `go/io`.Writer ordered, in ∈ go.Value, opts ∈ Array(`go/encoding/json/jsontext`.Options)) (result.Result((), error)) variadic ensure in' ↦ _ && opts' == opts && opts' ↦ _ && out' ↦ _ {
         host expr "json.MarshalWrite(${out}, ${in}, ${opts}...)" import "encoding/json/v2"
     }
     pub fn MarshalEncode(out ∈ `go/encoding/json/jsontext`.Encoder, in ∈ go.Value, opts ∈ Array(`go/encoding/json/jsontext`.Options)) (result.Result((), error)) variadic ensure in' ↦ _ && opts' == opts && opts' ↦ _ {
@@ -78,7 +78,7 @@ module go/encoding/json/v2 {
     pub fn Unmarshal(in ∈ Array(0..255), out ∈ go.Value inout, opts ∈ Array(`go/encoding/json/jsontext`.Options)) (result.Result((), error)) variadic ensure opts' == opts && opts' ↦ _ && in' == in {
         host expr "json.Unmarshal(${in}, ${out}, ${opts}...)" import "encoding/json/v2"
     }
-    pub fn UnmarshalRead(in ∈ `go/io`.Reader, out ∈ go.Value inout, opts ∈ Array(`go/encoding/json/jsontext`.Options)) (result.Result((), error)) variadic ensure opts' == opts && opts' ↦ _ {
+    pub fn UnmarshalRead(in ∈ `go/io`.Reader ordered, out ∈ go.Value inout, opts ∈ Array(`go/encoding/json/jsontext`.Options)) (result.Result((), error)) variadic ensure opts' == opts && opts' ↦ _ && in' ↦ _ {
         host expr "json.UnmarshalRead(${in}, ${out}, ${opts}...)" import "encoding/json/v2"
     }
     pub fn UnmarshalDecode(in ∈ `go/encoding/json/jsontext`.Decoder, out ∈ go.Value inout, opts ∈ Array(`go/encoding/json/jsontext`.Options)) (result.Result((), error)) variadic ensure opts' == opts && opts' ↦ _ {

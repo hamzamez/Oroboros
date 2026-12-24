@@ -42,10 +42,10 @@ module go/encoding/base32 {
     pub fn StdEncoding() (Encoding) pure { host expr "base32.StdEncoding" import "encoding/base32" }
     pub fn HexEncoding() (Encoding) pure { host expr "base32.HexEncoding" import "encoding/base32" }
 
-    pub fn NewEncoder(enc ∈ Encoding, w ∈ `go/io`.Writer) (`go/io`.WriteCloser) {
+    pub fn NewEncoder(enc ∈ Encoding, w ∈ `go/io`.Writer ordered) (`go/io`.WriteCloser) {
         host expr "base32.NewEncoder(${enc}, ${w})" import "encoding/base32"
     }
-    pub fn NewDecoder(enc ∈ Encoding, r ∈ `go/io`.Reader) (`go/io`.Reader) {
+    pub fn NewDecoder(enc ∈ Encoding, r ∈ `go/io`.Reader ordered) (`go/io`.Reader) {
         host expr "base32.NewDecoder(${enc}, ${r})" import "encoding/base32"
     }
 

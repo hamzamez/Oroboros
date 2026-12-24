@@ -31,14 +31,14 @@ module go/image/gif {
             ensure `go/image/gif`.frames(g) == len(frames) && frames' == frames && delays' == delays && disposals' == disposals {
         host expr "&gif.GIF{Image: ${frames}, Delay: ${delays}, Disposal: ${disposals}, LoopCount: int(${loop})}" import "image/gif"
     }
-    pub fn EncodeAll(w ∈ `go/io`.Writer, g ∈ GIF) (result.Result((), error)) { host expr "gif.EncodeAll(${w}, ${g})" import "image/gif" }
-    pub fn Encode(w ∈ `go/io`.Writer, m ∈ `go/image`.Image, o ∈ Options) (result.Result((), error)) {
+    pub fn EncodeAll(w ∈ `go/io`.Writer ordered, g ∈ GIF) (result.Result((), error)) ensure w' ↦ _ { host expr "gif.EncodeAll(${w}, ${g})" import "image/gif" }
+    pub fn Encode(w ∈ `go/io`.Writer ordered, m ∈ `go/image`.Image, o ∈ Options) (result.Result((), error)) ensure w' ↦ _ {
         host expr "gif.Encode(${w}, ${m}, ${o})" import "image/gif"
     }
-    pub fn Decode(r ∈ `go/io`.Reader) (result.Result(`go/image`.Image, error)) { host expr "gif.Decode(${r})" import "image/gif" }
+    pub fn Decode(r ∈ `go/io`.Reader ordered) (result.Result(`go/image`.Image, error)) ensure r' ↦ _ { host expr "gif.Decode(${r})" import "image/gif" }
     // the header alone
-    pub fn DecodeConfig(r ∈ `go/io`.Reader) (result.Result(`go/image`.Config, error)) { host expr "gif.DecodeConfig(${r})" import "image/gif" }
-    pub fn DecodeAll(r ∈ `go/io`.Reader) (result.Result(GIF, error)) { host expr "gif.DecodeAll(${r})" import "image/gif" }
+    pub fn DecodeConfig(r ∈ `go/io`.Reader ordered) (result.Result(`go/image`.Config, error)) ensure r' ↦ _ { host expr "gif.DecodeConfig(${r})" import "image/gif" }
+    pub fn DecodeAll(r ∈ `go/io`.Reader ordered) (result.Result(GIF, error)) ensure r' ↦ _ { host expr "gif.DecodeAll(${r})" import "image/gif" }
     module GIF {
         // the field Image, by its length and its frames
         pub fn Frames(self ∈ `go/image/gif`.GIF) (r ∈ 0..2^63-1) pure ensure r == `go/image/gif`.frames(self) { host expr "len(${self}.Image)" import "image/gif" }

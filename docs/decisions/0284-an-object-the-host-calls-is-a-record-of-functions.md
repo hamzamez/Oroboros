@@ -28,6 +28,7 @@ Status: Accepted (hamza, 2026-12-24, [methods-research](../methods-research.md))
 6. **What a header says of the object itself is said by the method that answers it.** `Len … ensure n == places(self)` makes places(self) what the record's own `Len` answers, so `where i < places(self)` tells `Less` that i < Len(). That stays true while nobody changes what `Len` answers, so a method that leaves it alone says so,
    `ensure places(self') == places(self)`, and owes it. In a heap, `Push` and `Pop` do not say it, and `Less` and `Swap` do.
 7. **The functions of one call are one loop**: the host may call any of them next, so a table or a cell that one writes is read by the others as all their stores leave it.
+8. **What holds a function that is called in order is called in order too.** `bufio.NewWriter(w ∈ Writer ordered)` keeps w and calls it on the thread of whoever calls the writer it answers. That writer, or anything made of it, is refused where a host takes an interface with no `ordered`, `Cmd.SetStdout`, which writes from a thread of its own: the cell w writes has no lock. Given to that function itself, the record's cells are behind one.
 
 ## Why not
 

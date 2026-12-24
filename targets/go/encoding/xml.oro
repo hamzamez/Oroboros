@@ -61,13 +61,13 @@ module go/encoding/xml {
     pub fn HTMLEntity() (Entities) { host expr "xml.HTMLEntity" import "encoding/xml" }
 
     // "NewDecoder creates a new XML parser reading from r": a new object, which no other name has
-    pub fn NewDecoder(r ∈ `go/io`.Reader) (d ∈ Decoder) ensure d ↦ _ { host expr "xml.NewDecoder(${r})" import "encoding/xml" }
+    pub fn NewDecoder(r ∈ `go/io`.Reader ordered) (d ∈ Decoder) ensure d ↦ _ { host expr "xml.NewDecoder(${r})" import "encoding/xml" }
     // the reader itself where it is a Decoder already
     pub fn NewTokenDecoder(t ∈ TokenReader) (Decoder) { host expr "xml.NewTokenDecoder(${t})" import "encoding/xml" }
-    pub fn NewEncoder(w ∈ `go/io`.Writer) (Encoder) { host expr "xml.NewEncoder(${w})" import "encoding/xml" }
+    pub fn NewEncoder(w ∈ `go/io`.Writer ordered) (Encoder) { host expr "xml.NewEncoder(${w})" import "encoding/xml" }
     pub fn CopyToken(t ∈ Token) (Token) { host expr "xml.CopyToken(${t})" import "encoding/xml" }
-    pub fn EscapeText(w ∈ `go/io`.Writer, s ∈ Array(0..255)) (result.Result((), error)) ensure s' == s && s' ↦ _ { host expr "xml.EscapeText(${w}, ${s})" import "encoding/xml" }
-    pub fn Escape(w ∈ `go/io`.Writer, s ∈ Array(0..255)) () ensure s' == s && s' ↦ _ { host stmt "xml.Escape(${w}, ${s})" import "encoding/xml" }
+    pub fn EscapeText(w ∈ `go/io`.Writer ordered, s ∈ Array(0..255)) (result.Result((), error)) ensure s' == s && s' ↦ _ && w' ↦ _ { host expr "xml.EscapeText(${w}, ${s})" import "encoding/xml" }
+    pub fn Escape(w ∈ `go/io`.Writer ordered, s ∈ Array(0..255)) () ensure s' == s && s' ↦ _ && w' ↦ _ { host stmt "xml.Escape(${w}, ${s})" import "encoding/xml" }
     pub fn Marshal(v ∈ go.Value) (b ∈ result.Result(Array(0..255), error)) ensure v' == v && b ↦ _ { host expr "xml.Marshal(${v})" import "encoding/xml" }
     pub fn MarshalIndent(v ∈ go.Value, prefix ∈ bytestring, indent ∈ bytestring) (b ∈ result.Result(Array(0..255), error)) ensure v' == v && b ↦ _ {
         host expr "xml.MarshalIndent(${v}, ${prefix}, ${indent})" import "encoding/xml"

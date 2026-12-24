@@ -103,20 +103,20 @@ module go/bufio {
     pub fn ErrFinalToken() (error) pure { host expr "bufio.ErrFinalToken" import "bufio" }
 
     // The split function is ScanLines until Split says otherwise.
-    pub fn NewScanner(r ∈ `go/io`.Reader) (s ∈ Scanner) ensure s ↦ _ {
+    pub fn NewScanner(r ∈ `go/io`.Reader ordered) (s ∈ Scanner) ensure s ↦ _ {
         host expr "bufio.NewScanner(${r})" import "bufio"
     }
     // A buffer of the default size, 4096 bytes. The result is rd itself where rd is already a *bufio.Reader of at least that size, so it is not said to be new.
-    pub fn NewReader(rd ∈ `go/io`.Reader) (Reader) { host expr "bufio.NewReader(${rd})" import "bufio" }
+    pub fn NewReader(rd ∈ `go/io`.Reader ordered) (Reader) { host expr "bufio.NewReader(${rd})" import "bufio" }
     // The default size, 4096 bytes.
     pub fn NewWriter(w ∈ `go/io`.Writer ordered) (Writer) { host expr "bufio.NewWriter(${w})" import "bufio" }
     // A reader's buffer is max(size, 16) bytes; a writer's is size bytes, or 4096
     // where size <= 0. Each is rd (w) itself where that is already one of at least
     // the size. Go panics on a size past 2⁴⁸, the most a slice may have.
-    pub fn NewReaderSize(rd ∈ `go/io`.Reader, size ∈ Word) (Reader) where size <= 2^47 {
+    pub fn NewReaderSize(rd ∈ `go/io`.Reader ordered, size ∈ Word) (Reader) where size <= 2^47 {
         host expr "bufio.NewReaderSize(${rd}, ${size})" import "bufio"
     }
-    pub fn NewWriterSize(w ∈ `go/io`.Writer, size ∈ Word) (Writer) where size <= 2^47 {
+    pub fn NewWriterSize(w ∈ `go/io`.Writer ordered, size ∈ Word) (Writer) where size <= 2^47 {
         host expr "bufio.NewWriterSize(${w}, ${size})" import "bufio"
     }
     pub fn NewReadWriter(r ∈ Reader, w ∈ Writer) (ReadWriter) {
@@ -183,8 +183,8 @@ module go/bufio {
         }
         pub fn Buffered(self ∈ Reader) (0..2^63-1) { host expr "${self}.Buffered()" import "bufio" }
         pub fn Size(self ∈ Reader) (0..2^63-1) pure { host expr "${self}.Size()" import "bufio" }
-        pub fn Reset(self ∈ Reader, r ∈ `go/io`.Reader) (Reader) { host stmt "${self}.Reset(${r})" import "bufio" }
-        pub fn WriteTo(self ∈ Reader, w ∈ `go/io`.Writer) (0..2^63-1 × result.Result((), error)) {
+        pub fn Reset(self ∈ Reader, r ∈ `go/io`.Reader ordered) (Reader) { host stmt "${self}.Reset(${r})" import "bufio" }
+        pub fn WriteTo(self ∈ Reader, w ∈ `go/io`.Writer ordered) (0..2^63-1 × result.Result((), error)) ensure w' ↦ _ {
             host expr "${self}.WriteTo(${w})" import "bufio"
         }
     }
@@ -216,8 +216,8 @@ module go/bufio {
         pub fn AvailableBuffer(self ∈ Writer) (t ∈ Array(0..255)) ensure len(t) == 0 { host expr "${self}.AvailableBuffer()" import "bufio" }
         pub fn Buffered(self ∈ Writer) (0..2^63-1) { host expr "${self}.Buffered()" import "bufio" }
         pub fn Size(self ∈ Writer) (0..2^63-1) pure { host expr "${self}.Size()" import "bufio" }
-        pub fn Reset(self ∈ Writer, w ∈ `go/io`.Writer) (Writer) { host stmt "${self}.Reset(${w})" import "bufio" }
-        pub fn ReadFrom(self ∈ Writer, r ∈ `go/io`.Reader) (0..2^63-1 × result.Result((), error)) {
+        pub fn Reset(self ∈ Writer, w ∈ `go/io`.Writer ordered) (Writer) { host stmt "${self}.Reset(${w})" import "bufio" }
+        pub fn ReadFrom(self ∈ Writer, r ∈ `go/io`.Reader ordered) (0..2^63-1 × result.Result((), error)) ensure r' ↦ _ {
             host expr "${self}.ReadFrom(${r})" import "bufio"
         }
     }
@@ -254,7 +254,7 @@ module go/bufio {
         pub fn Discard(self ∈ ReadWriter, n ∈ Word) (0..2^63-1 × result.Result((), error)) {
             host expr "${self}.Discard(${n})" import "bufio"
         }
-        pub fn WriteTo(self ∈ ReadWriter, w ∈ `go/io`.Writer) (0..2^63-1 × result.Result((), error)) {
+        pub fn WriteTo(self ∈ ReadWriter, w ∈ `go/io`.Writer ordered) (0..2^63-1 × result.Result((), error)) ensure w' ↦ _ {
             host expr "${self}.WriteTo(${w})" import "bufio"
         }
         pub fn Write(self ∈ ReadWriter, p ∈ Array(0..255)) (0..2^63-1 × Option(error)) ensure p' == p && p' ↦ _ {
@@ -269,7 +269,7 @@ module go/bufio {
         }
         pub fn Flush(self ∈ ReadWriter) (result.Result((), error)) { host expr "${self}.Flush()" import "bufio" }
         pub fn Available(self ∈ ReadWriter) (0..2^63-1) { host expr "${self}.Available()" import "bufio" }
-        pub fn ReadFrom(self ∈ ReadWriter, r ∈ `go/io`.Reader) (0..2^63-1 × result.Result((), error)) {
+        pub fn ReadFrom(self ∈ ReadWriter, r ∈ `go/io`.Reader ordered) (0..2^63-1 × result.Result((), error)) ensure r' ↦ _ {
             host expr "${self}.ReadFrom(${r})" import "bufio"
         }
     }

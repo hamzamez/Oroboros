@@ -63,7 +63,7 @@ module go/archive/zip {
     pub fn ErrChecksum() (error) pure { host expr "zip.ErrChecksum" import "archive/zip" }
     pub fn ErrFormat() (error) pure { host expr "zip.ErrFormat" import "archive/zip" }
     pub fn ErrAlgorithm() (error) pure { host expr "zip.ErrAlgorithm" import "archive/zip" }
-    pub fn NewWriter(w ∈ `go/io`.Writer) (Writer) { host expr "zip.NewWriter(${w})" import "archive/zip" }
+    pub fn NewWriter(w ∈ `go/io`.Writer ordered) (Writer) { host expr "zip.NewWriter(${w})" import "archive/zip" }
     pub fn NewReader(r ∈ `go/io`.ReaderAt, size ∈ -2^63..2^63-1) (a ∈ result.Result(Reader, error)) where size >= 0 ensure a ↦ _ { host expr "zip.NewReader(${r}, int64(${size}))" import "archive/zip" }
     module Writer {
         pub fn RegisterCompressor(self ∈ `go/archive/zip`.Writer, method ∈ 0..65535, comp ∈ `go/archive/zip`.Compressor) (`go/archive/zip`.Writer) { host stmt "${self}.RegisterCompressor(uint16(${method}), ${comp})" }

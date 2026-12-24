@@ -26,8 +26,8 @@ module go/archive/tar {
     pub set Header = host "*tar.Header"
     pub set Writer = host "*tar.Writer"
     pub set Reader = host "*tar.Reader"
-    pub fn NewWriter(w ∈ `go/io`.Writer) (Writer) { host expr "tar.NewWriter(${w})" import "archive/tar" }
-    pub fn NewReader(r ∈ `go/io`.Reader) (Reader) { host expr "tar.NewReader(${r})" import "archive/tar" }
+    pub fn NewWriter(w ∈ `go/io`.Writer ordered) (Writer) { host expr "tar.NewWriter(${w})" import "archive/tar" }
+    pub fn NewReader(r ∈ `go/io`.Reader ordered) (Reader) { host expr "tar.NewReader(${r})" import "archive/tar" }
     // a regular file's header, the struct's literal at three of its fields
     pub fn HeaderOf(name ∈ bytestring, mode ∈ Word, size ∈ Word) (Header) where mode >= 0 && size >= 0 {
         host expr "&tar.Header{Name: ${name}, Mode: int64(${mode}), Size: int64(${size})}" import "archive/tar"

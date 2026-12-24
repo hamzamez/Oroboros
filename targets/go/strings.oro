@@ -323,8 +323,8 @@ module go/strings {
         pub fn Replace(self ∈ Replacer, s ∈ bytestring) (bytestring) pure {
             host expr "${self}.Replace(${s})" import "strings"
         }
-        pub fn WriteString(self ∈ Replacer, w ∈ `go/io`.Writer,
-            s ∈ bytestring) (0..2^63-1 × result.Result((), error)) {
+        pub fn WriteString(self ∈ Replacer, w ∈ `go/io`.Writer ordered,
+            s ∈ bytestring) (0..2^63-1 × result.Result((), error)) ensure w' ↦ _ {
             host expr "${self}.WriteString(${w}, ${s})" import "strings"
         }
     }
@@ -364,7 +364,7 @@ module go/strings {
             whence ∈ Word) (result.Result(-2^63..2^63-1, error)) {
             host expr "${self}.Seek(int64(${offset}), ${whence})" import "strings"
         }
-        pub fn WriteTo(self ∈ Reader, w ∈ `go/io`.Writer) (-2^63..2^63-1 × result.Result((), error)) {
+        pub fn WriteTo(self ∈ Reader, w ∈ `go/io`.Writer ordered) (-2^63..2^63-1 × result.Result((), error)) ensure w' ↦ _ {
             host expr "${self}.WriteTo(${w})" import "strings"
         }
     }

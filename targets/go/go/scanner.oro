@@ -26,7 +26,7 @@ module go/go/scanner {
 
     // "PrintError is a utility function that prints a list of errors to w, one error per line, if the err parameter is an ErrorList.
     // Otherwise it prints the err string."
-    pub fn PrintError(w ∈ `go/io`.Writer, err ∈ error) () { host stmt "scanner.PrintError(${w}, ${err})" import "go/scanner" }
+    pub fn PrintError(w ∈ `go/io`.Writer ordered, err ∈ error) () ensure w' ↦ _ { host stmt "scanner.PrintError(${w}, ${err})" import "go/scanner" }
     // the struct's literal
     pub fn ErrorOf(pos ∈ `go/go/token`.Position, msg ∈ bytestring) (Error) { host expr "&scanner.Error{Pos: ${pos}, Msg: ${msg}}" import "go/scanner" }
     // the conversion scanner.ErrorList([]*scanner.Error)

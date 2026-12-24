@@ -107,13 +107,13 @@ module go/image {
     pub fn Opaque() (Uniform) pure { host expr "image.Opaque" import "image" }
 
     // the picture, none where there is an error; the format's name, "png", which a file cut short has too, "" where the first bytes are no format's; and the error
-    pub fn Decode(r ∈ `go/io`.Reader) (m ∈ Option(Image), format ∈ bytestring, e ∈ result.Result((), error)) { host expr "image.Decode(${r})" import "image" }
+    pub fn Decode(r ∈ `go/io`.Reader ordered) (m ∈ Option(Image), format ∈ bytestring, e ∈ result.Result((), error)) ensure r' ↦ _ { host expr "image.Decode(${r})" import "image" }
     // A FORMAT OF THE PROGRAM'S, asked by Decode and DecodeConfig of a stream that begins with magic, where a `?` is any one byte. The package keeps both functions, and never lets one go.
     pub fn RegisterFormat(name ∈ bytestring, magic ∈ bytestring, decode ∈ fn(r ∈ `go/io`.Reader) (m ∈ result.Result(Image, error)), decodeConfig ∈ fn(r ∈ `go/io`.Reader) (c ∈ result.Result(Config, error))) () {
         host stmt "image.RegisterFormat(${name}, ${magic}, ${decode}, ${decodeConfig})" import "image"
     }
     // the header alone: a Config of zeros, with no ColorModel, where there is an error
-    pub fn DecodeConfig(r ∈ `go/io`.Reader) (c ∈ Config, format ∈ bytestring, e ∈ result.Result((), error)) { host expr "image.DecodeConfig(${r})" import "image" }
+    pub fn DecodeConfig(r ∈ `go/io`.Reader ordered) (c ∈ Config, format ∈ bytestring, e ∈ result.Result((), error)) ensure r' ↦ _ { host expr "image.DecodeConfig(${r})" import "image" }
     pub fn ErrFormat() (error) pure { host expr "image.ErrFormat" import "image" }
 
     module Point {

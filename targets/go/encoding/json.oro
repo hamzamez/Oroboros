@@ -84,8 +84,8 @@ module go/encoding/json {
     pub fn Unmarshal(data ∈ Array(0..255), v ∈ go.Value inout) (result.Result((), error)) ensure data' == data && data' ↦ _ {
         host expr "json.Unmarshal(${data}, ${v})" import "encoding/json"
     }
-    pub fn NewDecoder(r ∈ `go/io`.Reader) (Decoder) { host expr "json.NewDecoder(${r})" import "encoding/json" }
-    pub fn NewEncoder(w ∈ `go/io`.Writer) (Encoder) { host expr "json.NewEncoder(${w})" import "encoding/json" }
+    pub fn NewDecoder(r ∈ `go/io`.Reader ordered) (Decoder) { host expr "json.NewDecoder(${r})" import "encoding/json" }
+    pub fn NewEncoder(w ∈ `go/io`.Writer ordered) (Encoder) { host expr "json.NewEncoder(${w})" import "encoding/json" }
 
     // every option below true, which is this package's meaning
     pub fn DefaultOptionsV1() (`go/encoding/json/jsontext`.Options) pure { host expr "json.DefaultOptionsV1()" import "encoding/json" }

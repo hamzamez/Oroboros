@@ -7,7 +7,7 @@
 // compressor here, so D ∘ C = id is the reference tool's claim.
 module go/compress/bzip2 {
     pub set StructuralError = host "bzip2.StructuralError"
-    pub fn NewReader(r ∈ `go/io`.Reader) (`go/io`.Reader) { host expr "bzip2.NewReader(${r})" import "compress/bzip2" }
+    pub fn NewReader(r ∈ `go/io`.Reader ordered) (`go/io`.Reader) { host expr "bzip2.NewReader(${r})" import "compress/bzip2" }
     module StructuralError {
         pub fn Error(self ∈ StructuralError) (bytestring) pure { host expr "${self}.Error()" import "compress/bzip2" }
     }

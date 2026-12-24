@@ -3711,6 +3711,9 @@ func decideClaims(tg *emit.Target, f *Func, checked bool) error {
 	if err := decideMemory(tg, f); err != nil {
 		return err
 	}
+	if err := decideCarried(tg, f); err != nil {
+		return err
+	}
 	var keys []string
 	err := provenOr(tg, f, checked, &keys)
 	if err != nil && len(keys) > 0 {

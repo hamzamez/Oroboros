@@ -29,8 +29,8 @@ module go/encoding/gob {
     axiom Encoder ⊆ Shared
     axiom Decoder ⊆ Shared
 
-    pub fn NewEncoder(w ∈ `go/io`.Writer) (Encoder) { host expr "gob.NewEncoder(${w})" import "encoding/gob" }
-    pub fn NewDecoder(r ∈ `go/io`.Reader) (Decoder) { host expr "gob.NewDecoder(${r})" import "encoding/gob" }
+    pub fn NewEncoder(w ∈ `go/io`.Writer ordered) (Encoder) { host expr "gob.NewEncoder(${w})" import "encoding/gob" }
+    pub fn NewDecoder(r ∈ `go/io`.Reader ordered) (Decoder) { host expr "gob.NewDecoder(${r})" import "encoding/gob" }
 
     // it panics where the name or the type is taken by another
     pub fn Register(value ∈ go.Value) () { host stmt "gob.Register(${value})" import "encoding/gob" }

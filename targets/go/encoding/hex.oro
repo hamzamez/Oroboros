@@ -113,13 +113,13 @@ module go/encoding/hex {
     // Generativity is an effect exactly when the generated thing can be told
     // apart, which is Pitts & Stark's ν-calculus (1993); DecodeString's fresh
     // slice cannot be, because the program only ever reads it.
-    pub fn NewEncoder(w ∈ `go/io`.Writer) (`go/io`.Writer) {
+    pub fn NewEncoder(w ∈ `go/io`.Writer ordered) (`go/io`.Writer) {
         host expr "hex.NewEncoder(${w})" import "encoding/hex"
     }
-    pub fn NewDecoder(r ∈ `go/io`.Reader) (`go/io`.Reader) {
+    pub fn NewDecoder(r ∈ `go/io`.Reader ordered) (`go/io`.Reader) {
         host expr "hex.NewDecoder(${r})" import "encoding/hex"
     }
-    pub fn Dumper(w ∈ `go/io`.Writer) (`go/io`.WriteCloser) {
+    pub fn Dumper(w ∈ `go/io`.Writer ordered) (`go/io`.WriteCloser) {
         host expr "hex.Dumper(${w})" import "encoding/hex"
     }
 

@@ -55,10 +55,10 @@ module go/encoding/base64 {
     pub fn RawURLEncoding() (Encoding) pure { host expr "base64.RawURLEncoding" import "encoding/base64" }
 
     // NOT pure: each a fresh stream with mutable state (hex.NewEncoder's reason).
-    pub fn NewEncoder(enc ∈ Encoding, w ∈ `go/io`.Writer) (`go/io`.WriteCloser) {
+    pub fn NewEncoder(enc ∈ Encoding, w ∈ `go/io`.Writer ordered) (`go/io`.WriteCloser) {
         host expr "base64.NewEncoder(${enc}, ${w})" import "encoding/base64"
     }
-    pub fn NewDecoder(enc ∈ Encoding, r ∈ `go/io`.Reader) (`go/io`.Reader) {
+    pub fn NewDecoder(enc ∈ Encoding, r ∈ `go/io`.Reader ordered) (`go/io`.Reader) {
         host expr "base64.NewDecoder(${enc}, ${r})" import "encoding/base64"
     }
 

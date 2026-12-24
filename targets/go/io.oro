@@ -208,26 +208,26 @@ module go/io {
         host expr "io.Copy(${dst}, ${src})" import "io"
     }
     // Copy through the program's own scratch, which the host overwrites in place and keeps nothing of; Go panics on an empty one
-    pub fn CopyBuffer(dst ∈ Writer, src ∈ Reader, buf ∈ Array(0..255) inout) (n ∈ 0..2^63-1, r ∈ result.Result((), error))
-            where len(buf) > 0 ensure len(buf') == len(buf) {
+    pub fn CopyBuffer(dst ∈ Writer ordered, src ∈ Reader ordered, buf ∈ Array(0..255) inout) (n ∈ 0..2^63-1, r ∈ result.Result((), error))
+            where len(buf) > 0 ensure len(buf') == len(buf) && dst' ↦ _ && src' ↦ _ {
         host expr "io.CopyBuffer(${dst}, ${src}, ${buf})" import "io"
     }
-    pub fn CopyN(dst ∈ Writer, src ∈ Reader, n ∈ -2^63..2^63-1) (0..2^63-1 × result.Result((), error)) {
+    pub fn CopyN(dst ∈ Writer ordered, src ∈ Reader ordered, n ∈ -2^63..2^63-1) (0..2^63-1 × result.Result((), error)) ensure dst' ↦ _ && src' ↦ _ {
         host expr "io.CopyN(${dst}, ${src}, int64(${n}))" import "io"
     }
-    pub fn ReadAll(r ∈ Reader) (t ∈ Array(0..255), e ∈ result.Result((), error)) ensure t ↦ _ {
+    pub fn ReadAll(r ∈ Reader ordered) (t ∈ Array(0..255), e ∈ result.Result((), error)) ensure t ↦ _ && r' ↦ _ {
         host expr "io.ReadAll(${r})" import "io"
     }
     // Write-borrows: the host fills buf and returns the count.
-    pub fn ReadFull(r ∈ Reader, buf ∈ Array(0..255) inout) (n ∈ 0..2^63-1, e ∈ result.Result((), error))
-            ensure n <= len(buf') && len(buf') == len(buf) {
+    pub fn ReadFull(r ∈ Reader ordered, buf ∈ Array(0..255) inout) (n ∈ 0..2^63-1, e ∈ result.Result((), error))
+            ensure n <= len(buf') && len(buf') == len(buf) && r' ↦ _ {
         host expr "io.ReadFull(${r}, ${buf})" import "io"
     }
-    pub fn ReadAtLeast(r ∈ Reader, buf ∈ Array(0..255) inout, min ∈ Word)
-            (n ∈ 0..2^63-1, e ∈ result.Result((), error)) ensure n <= len(buf') && len(buf') == len(buf) {
+    pub fn ReadAtLeast(r ∈ Reader ordered, buf ∈ Array(0..255) inout, min ∈ Word)
+            (n ∈ 0..2^63-1, e ∈ result.Result((), error)) ensure n <= len(buf') && len(buf') == len(buf) && r' ↦ _ {
         host expr "io.ReadAtLeast(${r}, ${buf}, ${min})" import "io"
     }
-    pub fn WriteString(w ∈ Writer, s ∈ bytestring) (0..2^63-1 × result.Result((), error)) {
+    pub fn WriteString(w ∈ Writer ordered, s ∈ bytestring) (0..2^63-1 × result.Result((), error)) ensure w' ↦ _ {
         host expr "io.WriteString(${w}, ${s})" import "io"
     }
 
@@ -240,13 +240,13 @@ module go/io {
     pub fn MultiWriter(writers ∈ Array(Writer)) (Writer) variadic ensure writers' == writers && writers' ↦ _ {
         host expr "io.MultiWriter(${writers}...)" import "io"
     }
-    pub fn LimitReader(r ∈ Reader, n ∈ -2^63..2^63-1) (Reader) {
+    pub fn LimitReader(r ∈ Reader ordered, n ∈ -2^63..2^63-1) (Reader) {
         host expr "io.LimitReader(${r}, int64(${n}))" import "io"
     }
-    pub fn TeeReader(r ∈ Reader, w ∈ Writer) (Reader) {
+    pub fn TeeReader(r ∈ Reader ordered, w ∈ Writer ordered) (Reader) {
         host expr "io.TeeReader(${r}, ${w})" import "io"
     }
-    pub fn NopCloser(r ∈ Reader) (ReadCloser) { host expr "io.NopCloser(${r})" import "io" }
+    pub fn NopCloser(r ∈ Reader ordered) (ReadCloser) { host expr "io.NopCloser(${r})" import "io" }
 
     // ------------------------------------------------------------------ Pipe
     pub fn Pipe() (PipeReader × PipeWriter) { host expr "io.Pipe()" import "io" }
@@ -269,7 +269,7 @@ module go/io {
     }
     module LimitedReader {
         // The struct literal &LimitedReader{R: r, N: n}, a fresh cursor.
-        pub fn new(n ∈ -2^63..2^63-1, r ∈ Reader) (LimitedReader) {
+        pub fn new(n ∈ -2^63..2^63-1, r ∈ Reader ordered) (LimitedReader) {
             host expr "(&io.LimitedReader{N: int64(${n}), R: ${r}})" import "io"
         }
     }

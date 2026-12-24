@@ -233,7 +233,7 @@ module go/go/ast {
     pub fn IsGenerated(file ∈ File) (Bool) pure { host expr "ast.IsGenerated(${file})" import "go/ast" }
     pub fn Unparen(e ∈ Expr) (Expr) pure { host expr "ast.Unparen(${e})" import "go/ast" }
     // the fields f holds of, and every one where it is 'none
-    pub fn Fprint(w ∈ `go/io`.Writer, fset ∈ `go/go/token`.FileSet, x ∈ go.Value, f ∈ Option(FieldFilter)) (result.Result((), error)) {
+    pub fn Fprint(w ∈ `go/io`.Writer ordered, fset ∈ `go/go/token`.FileSet, x ∈ go.Value, f ∈ Option(FieldFilter)) (result.Result((), error)) ensure w' ↦ _ {
         host expr "ast.Fprint(${w}, ${fset}, ${x}, ${f})" import "go/ast"
     }
     pub fn NotNilFilter() (FieldFilter) pure { host expr "ast.NotNilFilter" import "go/ast" }

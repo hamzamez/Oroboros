@@ -287,10 +287,10 @@ module go/bytes {
         }
         pub fn UnreadByte(self ∈ Buffer) (result.Result((), error)) { host expr "${self}.UnreadByte()" import "bytes" }
         pub fn UnreadRune(self ∈ Buffer) (result.Result((), error)) { host expr "${self}.UnreadRune()" import "bytes" }
-        pub fn ReadFrom(self ∈ Buffer, r ∈ `go/io`.Reader) (0..2^63-1 × result.Result((), error)) {
+        pub fn ReadFrom(self ∈ Buffer, r ∈ `go/io`.Reader ordered) (0..2^63-1 × result.Result((), error)) ensure r' ↦ _ {
             host expr "${self}.ReadFrom(${r})" import "bytes"
         }
-        pub fn WriteTo(self ∈ Buffer, w ∈ `go/io`.Writer) (0..2^63-1 × result.Result((), error)) {
+        pub fn WriteTo(self ∈ Buffer, w ∈ `go/io`.Writer ordered) (0..2^63-1 × result.Result((), error)) ensure w' ↦ _ {
             host expr "${self}.WriteTo(${w})" import "bytes"
         }
     }
@@ -316,7 +316,7 @@ module go/bytes {
         pub fn Seek(self ∈ Reader, offset ∈ -2^63..2^63-1, whence ∈ Word) (result.Result(-2^63..2^63-1, error)) {
             host expr "${self}.Seek(int64(${offset}), ${whence})" import "bytes"
         }
-        pub fn WriteTo(self ∈ Reader, w ∈ `go/io`.Writer) (-2^63..2^63-1 × result.Result((), error)) {
+        pub fn WriteTo(self ∈ Reader, w ∈ `go/io`.Writer ordered) (-2^63..2^63-1 × result.Result((), error)) ensure w' ↦ _ {
             host expr "${self}.WriteTo(${w})" import "bytes"
         }
     }

@@ -147,12 +147,12 @@ module go/fmt {
 
     // ------------------------------------------------------------- to a Writer
     // The pair is handed back: n, the bytes written, and the write's error.
-    pub fn Fprint(w ∈ `go/io`.Writer,
-        a ∈ Array(go.Value)) (0..2^63-1 × result.Result((), error)) variadic ensure a' == a && a' ↦ _ {
+    pub fn Fprint(w ∈ `go/io`.Writer ordered,
+        a ∈ Array(go.Value)) (0..2^63-1 × result.Result((), error)) variadic ensure a' == a && a' ↦ _ && w' ↦ _ {
         host expr "fmt.Fprint(${w}, ${a}...)" import "fmt"
     }
-    pub fn Fprintln(w ∈ `go/io`.Writer,
-        a ∈ Array(go.Value)) (0..2^63-1 × result.Result((), error)) variadic ensure a' == a && a' ↦ _ {
+    pub fn Fprintln(w ∈ `go/io`.Writer ordered,
+        a ∈ Array(go.Value)) (0..2^63-1 × result.Result((), error)) variadic ensure a' == a && a' ↦ _ && w' ↦ _ {
         host expr "fmt.Fprintln(${w}, ${a}...)" import "fmt"
     }
     pub fn Fprintf(w ∈ `go/io`.Writer ordered, format ∈ bytestring,
@@ -183,16 +183,16 @@ module go/fmt {
         a ∈ Array(cell(go.Value))) (0..2^63-1 × result.Result((), error)) variadic {
         host expr "fmt.Sscanf(${str}, ${format}, ${a}...)" import "fmt"
     }
-    pub fn Fscan(r ∈ `go/io`.Reader,
-        a ∈ Array(cell(go.Value))) (0..2^63-1 × result.Result((), error)) variadic {
+    pub fn Fscan(r ∈ `go/io`.Reader ordered,
+        a ∈ Array(cell(go.Value))) (0..2^63-1 × result.Result((), error)) variadic ensure r' ↦ _ {
         host expr "fmt.Fscan(${r}, ${a}...)" import "fmt"
     }
-    pub fn Fscanln(r ∈ `go/io`.Reader,
-        a ∈ Array(cell(go.Value))) (0..2^63-1 × result.Result((), error)) variadic {
+    pub fn Fscanln(r ∈ `go/io`.Reader ordered,
+        a ∈ Array(cell(go.Value))) (0..2^63-1 × result.Result((), error)) variadic ensure r' ↦ _ {
         host expr "fmt.Fscanln(${r}, ${a}...)" import "fmt"
     }
-    pub fn Fscanf(r ∈ `go/io`.Reader, format ∈ bytestring,
-        a ∈ Array(cell(go.Value))) (0..2^63-1 × result.Result((), error)) variadic {
+    pub fn Fscanf(r ∈ `go/io`.Reader ordered, format ∈ bytestring,
+        a ∈ Array(cell(go.Value))) (0..2^63-1 × result.Result((), error)) variadic ensure r' ↦ _ {
         host expr "fmt.Fscanf(${r}, ${format}, ${a}...)" import "fmt"
     }
 

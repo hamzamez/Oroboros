@@ -612,6 +612,14 @@ func jumps(t *Term) bool {
 		return len(t.Kids) == 4 && (jumps(t.Kids[2]) || jumps(t.Kids[3]))
 	case "let":
 		return len(t.Kids) == 3 && t.Kids[2].Kind == KFn && jumps(t.Kids[2].Closed())
+	case "case": // its arms (ADR 0202): `else -> case x { 'none -> again(k + 1); … }` had been printed as an operand of `||`, which does not read back
+		for i := 3; i < len(t.Kids); i += 2 {
+			if jumps(t.Kids[i]) {
+				return true
+			}
+		}
+	case "try", "expect": // the arm that goes on (ADR 0041)
+		return jumps(t.Kids[len(t.Kids)-1])
 	}
 	return false
 }

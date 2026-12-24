@@ -39,6 +39,8 @@ Measured: below 1024 only the program itself can make one that is not; from 1024
 
 Bool ≅ {0, 1} by χ, so a spec in Bool is the linear fragment's equation `f(…) == 1`, and the decision needed no new procedure.
 
+**Added 2026-12-24** ([picture](../../gauntlet/results/picture-2026-12-24.md)): item 2's `where` may be written in the arrow of a parameter, with no name given to the claim, and may speak of the call's other parameters, each as it is at the call: `Shuffle`'s i and j are below its n.
+
 ## Why not
 
 - **A reader that takes the integer** (C's): an address made up, another message's `l`, and one kept past its call each compiled. Run: two crashes and a

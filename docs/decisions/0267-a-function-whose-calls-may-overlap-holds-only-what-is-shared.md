@@ -19,6 +19,9 @@ Write I for the state a function touches, {P} f {Q} for one call. Calls one afte
 5. **`abandon` ends its process**: the lock is given back and nothing stored. A program of one process ends, as today.
 6. **`oro check` says whether the order of the calls can change what a program prints**, and refuses nothing for it.
 
+**Added 2026-12-24** ([roundtripper](../../gauntlet/results/roundtripper-2026-12-24.md)): *a permission is had from somewhere.* What a call needs alone (item 2) may be a host call's answer only where the call says the answer is new, `ensure r ↦ _`, as `{emp} F() {r ↦ v}` gives it; `http.DefaultClient()` says no such thing, and a handler that set its timeout was a race.
+An entry point's own parameter is not asked, its caller being the host's.
+
 ## Why not
 
 - **`kept concurrent`**, the first proposal: the wrong polarity. Forgotten, it is a race; `ordered` forgotten refuses a program (0191 item 2, 0261 item 1).

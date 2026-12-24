@@ -327,6 +327,8 @@ arrow       ::= "fn" params result? clause*
   each call with c the argument; `pure` makes c a function symbol of the logic (congruence, a ∀
   over its arguments instantiated at them, a let of its application a ground equation), owed at a
   call by a λ that writes no captured cell and runs no effect. A codomain `()` claims nothing.
+  **A host's arrow may have a `where`** (ADR 0200), over its own parameters and the call's others, what the host promises of what it
+  gives: `swap ∈ fn(i ∈ 0..2^63-1, j ∈ 0..2^63-1) () where i < n && j < n ordered`.
 - **A function given to a host may be kept** unless its header says it is given back when the call ends, `ensure f' ↦ _`
   (ADR 0191, 0193, 0268; callbacks.md §9).
 

@@ -28,6 +28,30 @@ In linear logic a kind is dropped or copied where a map A → I or A → A ⊗ A
 - A pass that treats pure calls alike and has to ask, in more than one place, whether this one takes a view.
 - A reader who takes `pure` beside `where p ↦ _` for a mistake.
 
+## Reopened, 2026-12-25: for hamza
+
+The book session read this before anything was built, and met the first and the third of the three above.
+
+- **A stream over a file** (`SHCreateStreamOnFileEx`). Its last `Release` shuts the file, and until then nobody else may delete it. The compiler should write that call, and a program can tell where it ran. So what an author has to say is not *nobody can tell*. It is the same function for 5,623 interfaces, and nothing says which of them hold a file.
+- **A reader of the book** knows a `pure` function that answers `()` as one that does nothing. Of the five things `pure` allows a call (dropped, copied, moved, a symbol of the logic, on any processor), a function that takes a view keeps one, and gains one that no pure function has: the compiler may write it.
+
+**Taken now, whatever the word**, each a narrowing:
+1. *Where* is part of the meaning: such a kind is ended **at its last use on every path, and no later**. No pass may move it. Then what the author promises is no longer that nobody can tell.
+2. The program may call it too. Its call is then the last use, and is how a thing is held longer.
+3. Only the module that declares the set says how its values end. A library that could add an end to another's kind would change every program that uses it.
+
+**The word.** With 1, the two claims are separate: `pure`, *nothing can be watched*, and the one wanted here, *the compiler may write this call*. **Recommended: say the second by its own word, `implicit`**, and leave `pure` as it was:
+
+```oro
+fn Release(p ∈ IUnknown) () implicit where p ↦ _
+fn AddRef(p ∈ IUnknown) (q ∈ IUnknown) implicit ensure q == p && q ↦ _
+```
+
+It is true of the stream, it asks nobody to judge what can be watched, no pass has to ask a pure function whether it takes something, and a function passed where `pure` is owed (`fn(u ∈ T) (()) pure`) cannot be one of these. The book session proposed `quiet`, *nobody can tell when*; with 1 there is no *when* left to be quiet about. The cost is a word, in the declarations of a host alone.
+
+**Item 1, two meanings on one side.** In `k ↦ (w, sound)` the sound is *held*, a share out until k ends, and w only says *which one* k is, which never changes and holds nothing. The reader of `p ↦ (h, _)` for `GlobalLock` is told that h lies in the memory where the program reads its own text. The language can say *which one* by a set made from a value, as `x ∈ elems(a)` is: `k ∈ Queued(w)` and `ensure k ↦ sound`; `p ∈ Locked(h)` and `ensure p ↦ _`.
+Not decided. It is asked again by a program written first: a window that plays a sound, k resting in a cell between the message that starts it and the one that says it has ended, where nothing is known of k today but its set.
+
 ## Why not
 
 - **`ended by F` and `shared by G` on the type**: two words for what F's own header says, and the type and the header could disagree.

@@ -82,7 +82,7 @@ That is a better host than Win32, where 1,915 declarations do not say.
 - `J.of(p)` is `'ok` for the same J each time it is asked of one object. It is not `pure`: each answer is a new token;
 - **two references are the same object when their `IUnknown`s are the same address**, and not when the references themselves are. So `==` on two of a kind would answer something else than what is asked, and is refused, `same(p, q)` in its place.
 
-**When a reference dies.** `Release` answers a count that Microsoft's page says is not to be relied upon, and `QueryInterface`'s page says that an object with something to do at its end that a client must know of gives it a method of its own. **So the contract itself makes a release unobservable**, and a death is the table's to place: at the last use, on every path (§8, question 1).
+**When a reference dies.** `Release` answers a count that Microsoft's page says is not to be relied upon, and `QueryInterface`'s page says that an object with something to do at its end that a client must know of gives it a method of its own. So nobody can watch the *count*. A *death* can be watched: a stream over a file holds it open until its last `Release` (the book session, B67). So the place is part of the meaning: **at the last use on every path, and no later**.
 A second owner is an `AddRef`, which is contraction with the host's own count. Neither is then in a program.
 
 ## 4. How a type is declared
@@ -190,7 +190,7 @@ Step 2 alone gives programs COM, with the refusals of §2 to keep them right.
 
 ## For hamza
 
-1. **Who writes `Release`?** Decided (hamza, 2026-12-24): the compiler, because `Release` is a pure function that takes its object, and the same is so of any host's kind ([ADR 0292](decisions/0292-what-a-view-holds-is-said-and-a-pure-function-may-end-one.md)). `pure` there is on trial.
+1. **Who writes `Release`?** Decided (hamza, 2026-12-24): the compiler, because `Release` is a pure function that takes its object, and the same is so of any host's kind ([ADR 0292](decisions/0292-what-a-view-holds-is-said-and-a-pure-function-may-end-one.md)). `pure` there is on trial, and the review of 2026-12-25 asks for a word in its place: the decision's last section, with `implicit` recommended.
 
    ```oro
    try link = ShellLink.new(com), file = IPersistFile.of(link) { … }      // both are ended at their last use, on every path

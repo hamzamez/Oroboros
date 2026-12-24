@@ -3,31 +3,32 @@
 public final class NatRep {
 	public static double natRepMain() {
 		final int n1 = 1000;
-		final double[] v1 = new double[n1];
-		for (int v2 = 0; v2 < n1; v2++) {
+		final double[] v2 = new double[n1];
+		for (int v3 = 0; v3 < n1; v3++) {
 			double e2 = 0.0;
-			final double v3 = ((double) v2);
-			e2 = v3;
-			v1[v2] = e2;
+			final double v4 = ((double) v3);
+			e2 = v4;
+			v2[v3] = e2;
 		}
 		System.out.println("report");
 		System.out.println(1000);
-		double v11 = 0.0;
-		int v12 = 0;
-		for (;; v12 = (v12 + 1)) {
-			final boolean v14 = (v12 >= 1000);
-			if (v14) {
+		double v12 = 0.0;
+		int v13 = 0;
+		for (;; v13 = (v13 + 1)) {
+			final boolean v15 = (v13 >= 1000);
+			if (v15) {
 				break;
 			}
-			final double v17 = v1[v12];
-			final double v18 = v1[v12];
-			final double v19 = (v17 * v18);
-			final double v20 = (v11 + v19);
-			v11 = v20;
+			final double v18 = v2[v13];
+			final double v19 = v2[v13];
+			final double v20 = (v18 * v19);
+			final double v21 = (v12 + v20);
+			v12 = v21;
 			continue;
 		}
-		System.out.println(v11);
-		return v11;
+		System.out.println(v12);
+		final double v25 = (v12 + 0.0);
+		return v25;
 	}
 
 }

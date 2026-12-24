@@ -781,6 +781,9 @@ func (p *printer) send(t *target, args []ir.V) {
 // PlantUnreadChoicePrinted prints a choice whose value no code reads (TestWhatIsKnownAfterAnArmIsNoCode).
 var PlantUnreadChoicePrinted bool
 
+// PlantUnreadReaderPrinted leaves out a choice no code reads and prints what reads it, itself unread: a value used and never defined, which clang refused (TestWhatIsAssumedOfALengthIsNoCode).
+var PlantUnreadReaderPrinted bool
+
 func (p *printer) region(r *ir.Region, x exits) {
 	for i := range r.Stmts {
 		p.stmt(&r.Stmts[i], x)
@@ -874,6 +877,9 @@ func inner(x exits, y *target) exits { return exits{yield: y, brk: x.brk, cont: 
 // ---------------------------------------------------------------- statements
 
 func (p *printer) stmt(s *ir.Stmt, x exits) {
+	if !p.pl.Live(s) && !PlantUnreadChoicePrinted && !(PlantUnreadReaderPrinted && s.Op != ir.OIf) {
+		return // no code reads it (Live's least fixpoint), so nothing that is printed does: asked of every operation, as the other printers ask, since what one reads may be read by nothing else
+	}
 	switch s.Op {
 	case ir.OConst, ir.OAssume, ir.OZero:
 		// A literal is spelled where it is read; an assumption is the analyses'.
@@ -917,9 +923,6 @@ func (p *printer) stmt(s *ir.Stmt, x exits) {
 	case ir.OSet:
 		p.store(s.Args[0], s.Args[1], s.Args[2])
 	case ir.OIf:
-		if !p.pl.Live(s) && !PlantUnreadChoicePrinted { // what is assumed after a choice is read by no code
-			return
-		}
 		th, el, join := p.fresh("then"), p.fresh("else"), p.fresh("join")
 		p.line("br i1 %s, label %%%s, label %%%s", p.val(s.Args[0]), th, el)
 		y := &target{slots: s.Res, label: join}

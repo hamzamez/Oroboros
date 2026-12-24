@@ -1,6 +1,7 @@
 package gen
 
 import (
+	"regexp"
 	"strings"
 	"testing"
 
@@ -89,5 +90,55 @@ func TestWhatIsKnownAfterAnArmIsNoCode(t *testing.T) {
 	llvm.PlantUnreadChoicePrinted = true
 	if out := text("windows", then); !strings.Contains(out, "alloca i1") {
 		t.Errorf("planted, the unread choice printed, and no truth value is:\n%s", out)
+	}
+}
+
+// ONE ANSWER TO WHAT IS READ: a loop's invariant of a map's length is computed for the decision alone, a chain of choices and comparisons each read by the next and the last by none. All of it is no code, or some of it would read what is not there
+// (examples/map/hailstone.oro on windows, 2026-12-24).
+func TestWhatIsAssumedOfALengthIsNoCode(t *testing.T) {
+	planted.Beside(t)
+	src := map[string]string{"p.oro": `export fn f(top ∈ 2..1000, k ∈ 0..2000) (0..1000) {
+    m = { var m := map(1001)
+        loop n = 1 invariant 1 <= n && len(m) < n { n > top -> (); else -> { m[n] := top - n; again(n + 1) } }
+        m }
+    case m[k] { 'some(l) -> l; 'none -> 0 }
+}`}
+	// undefined is a value the text reads and no line of its function makes
+	undefined := func() string {
+		t.Helper()
+		out, err := surfaceGen(t, "windows", src)
+		if err != nil {
+			t.Fatal(err)
+		}
+		value := regexp.MustCompile(`%v[0-9]+[a-z]*\b`)
+		for _, f := range strings.Split(out, "\ndefine ")[1:] {
+			head, body, _ := strings.Cut(f, "\n")
+			made := map[string]bool{}
+			for _, v := range value.FindAllString(head, -1) {
+				made[v] = true
+			}
+			for _, l := range strings.Split(body, "\n") {
+				if v, _, ok := strings.Cut(strings.TrimSpace(l), " = "); ok {
+					made[v] = true
+				}
+			}
+			for _, v := range value.FindAllString(body, -1) {
+				if !made[v] {
+					return v
+				}
+			}
+		}
+		return ""
+	}
+	if v := undefined(); v != "" {
+		t.Errorf("%s is read and is made nowhere", v)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	defer func() { llvm.PlantUnreadReaderPrinted = false }()
+	llvm.PlantUnreadReaderPrinted = true
+	if v := undefined(); v == "" {
+		t.Error("planted, what reads an unread choice printed, and every value is made")
 	}
 }

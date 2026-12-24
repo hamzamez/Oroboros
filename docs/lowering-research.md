@@ -67,11 +67,11 @@ After both, an entry left has two ways in at least, or is a `receive`.
 - **A name live at two entries keeps its slot**, so what a turn does not change is not written. `n` and `i` above are written once.
 - A constant, and what is the same in every process of its kind, is in no slot.
 
-With a slot's representation chosen before the pass, it is a value's as it is today; the ranges proven of the names in a slot are joined, and written as the column's element set, which the judge reads.
+With a slot's representation chosen before the pass, it is a value's as it is today; the ranges proven of the names in a slot are joined, and asserted of what is read back, which the judge reads.
 
-**Where the records are.** A kind of process, one definition started, is a table of rows, a column for each slot. A row is taken when one is started and given back when it ends. Where a kind is started once, at a place no loop runs again, it has one row, and its columns are variables.
+**Where the records are.** A kind of process, one definition started, is rows: a table for each representation, a process's slots of it a segment. A row is taken when one is started and given back when it ends. Where a kind is started once, at a place no loop runs again, it has one row, and its slots are variables.
 
-*To measure*: rows as columns, which the IR has, against a struct a row, which Go and JavaScript would be written with (`experiments/concurrency/known/server.go`).
+*Measured* ([conc-known](../gauntlet/results/conc-known-2026-12-24.md)): a segment of one table of words is as fast as Go's struct a row, at every size, and a column for each slot is 1.2 to 2 times slower, a line of the cache a slot. This said columns before.
 
 ## 4. The address and the message
 
@@ -88,7 +88,7 @@ An address is (row of the table of processes, its generation). A row used again 
 
 An `abandon`, or a check that fails, in a piece is a statement control does not leave. The step is one function with nothing on a stack above it, so *this process ends, crashed* is said by leaving the step with that answer: **a jump, on every target, windows too**, with no unwinding and nothing to pay where none happens. What it held is in its row and in the names live there, which are released as at any end.
 
-What is left is the **host's**: a panic in a function of Go's library, an exception of the browser's. One catch stands round a turn of the scheduler, and is entered again after one. The first figure, with a check beside it: 2.9 ns a step with none, 3.3 with a catch every 256 steps, 6.5 with one a step.
+What is left is the **host's**: a panic in a function of Go's library, an exception of the browser's. One catch stands round a turn of the scheduler, and is entered again after one. 1.4 ns a step with none, 1.6 with a catch every 256 steps, 2.8 with one a step ([conc-known](../gauntlet/results/conc-known-2026-12-24.md)).
 A target whose host cannot throw has none.
 
 *This answers messages-research §13's line "catching a crash: once for each turn": for the program's own it is nothing.*

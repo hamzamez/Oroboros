@@ -3524,8 +3524,7 @@ func agreeOne(word core.Word, name string, h, g emit.Prim, hres, gres func(strin
 	hr, gr := emit.HostResults(h), resultsOf(g)
 	// A STATEMENT INTO () OR INTO ∅: the host answers nothing, which is the unit, where the survey threads the first argument; and that it never
 	// returns (ADR 0090) is the person's claim, read off its source, as Win32's check has it (`noreturn`)
-	// A statement into () that writes a buffer answers that buffer, one of its own arguments (ConstantTimeCopy, whose first is the integer).
-	if h.Kind == "stmt" && g.Kind == "stmt" && len(hr) == 1 && (hr[0] == "empty" || hr[0] == "prod()" || strings.HasPrefix(hr[0], "buffer ") && slices.Contains(h.Args, hr[0])) {
+	if h.Kind == "stmt" && g.Kind == "stmt" && len(hr) == 1 && (hr[0] == "empty" || hr[0] == "prod()") {
 		hr, gr = nil, nil
 	}
 	if len(hr) != len(gr) {

@@ -34,7 +34,7 @@ module go/crypto/subtle {
             where 0 <= x && x <= 2147483647 && 0 <= y && y <= 2147483647 {
         host expr "subtle.ConstantTimeLessOrEq(${x}, ${y})" import "crypto/subtle"
     }
-    pub fn ConstantTimeCopy(v ∈ Word, x ∈ Array(0..255) inout, y ∈ Array(0..255)) ()
+    pub fn ConstantTimeCopy(v ∈ Word, x ∈ Array(0..255) inout, y ∈ Array(0..255)) (Word)
             where 0 <= v && v <= 1 && len(x) == len(y) ensure len(x') == len(x) && y' == y && y' ↦ _ {
         host stmt "subtle.ConstantTimeCopy(${v}, ${x}, ${y})" import "crypto/subtle"
     }

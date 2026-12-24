@@ -58,7 +58,7 @@ module go/encoding/hex {
     // ("this value is always EncodedLen(len(src))"), and 2|src| ≤ len(dst) ≤
     // 2^63 − 1 with 2|src| even, so it is at most 2^63 − 2.
     pub fn Encode(dst ∈ Array(0..255) inout, src ∈ Array(0..255)) (n ∈ 0..9223372036854775806)
-        where 2 * len(src) <= len(dst) ensure len(dst') == len(dst) && n == 2 * len(src) && src' == src && src' ↦ _ {
+        where 2 * len(src) <= len(dst) ensure len(dst') == len(dst) && n == 2 * len(src) && src' == src {
         host expr "hex.Encode(${dst}, ${src})" import "encoding/hex"
     }
 

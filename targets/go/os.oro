@@ -149,7 +149,7 @@ module go/os {
         host expr "os.ReadFile(${name})" import "os"
     }
     pub fn WriteFile(name ∈ bytestring, data ∈ Array(0..255),
-        perm ∈ 0..2^32-1) (result.Result((), error)) ensure data' == data && data' ↦ _ {
+        perm ∈ 0..2^32-1) (result.Result((), error)) ensure data' == data {
         host expr "os.WriteFile(${name}, ${data}, os.FileMode(${perm}))" import "os"
     }
     pub fn Open(name ∈ bytestring) (result.Result(File, error)) {

@@ -1,3 +1,8 @@
+// Cryptography by the browser. A CryptoKey is a key and what it may be used for, and never changes: one that is not extractable cannot be read by the
+// page that uses it. Each call of SubtleCrypto promises its answer and copies the octets it is given before it answers, and an algorithm is a name or a
+// dictionary with its parameters. The laws: decrypt(a, k, encrypt(a, k, d)) = d; verify(a, k, sign(a, k, d), d). A wrong key, octets changed on the way
+// and an algorithm there is not are the promise's failure; verify answers false. digest, sign and encrypt answer an ArrayBuffer. getRandomValues fills
+// the table lent to it, 65,536 octets at most.
 module browser/AesCbcParams {
     pub fn new(iv ∈ Array(0..255), name ∈ String) (browser.AesCbcParams) ensure iv' == iv { host expr "({ iv: ${iv}, name: ${name} })" }
     pub fn iv(self ∈ browser.AesCbcParams) (browser.Value) { host expr "${self}.iv" }

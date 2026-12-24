@@ -1,3 +1,6 @@
+// Text to octets and back. encode is UTF-8 and total: decode(encode(s)) is s, but a mark U+FEFF at its start. A TextDecoder has a label, a name of an
+// encoding which may come from a server and be none, so new1 throws; it takes octets that are none for U+FFFD, or, made fatal, throws. With stream it
+// keeps the start of a letter cut in two for the next call. encodeInto writes in a table lent to it, and says how much it read and wrote.
 module browser/TextDecodeOptions {
     pub fn new() (browser.TextDecodeOptions) { host expr "({})" }
     pub fn stream(self ∈ browser.TextDecodeOptions) (Option(Bool)) { host expr "(${self}.stream ?? null)" }

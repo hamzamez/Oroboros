@@ -1,3 +1,4 @@
+// What the browser measured of a page, a list of entries in the order they began. An observer is told of each kind as it comes, and disconnect ends it.
 module browser/PerformanceEntry {
     pub fn name(self ∈ browser.PerformanceEntry) (String) { host expr "${self}.name" }
     pub fn entryType(self ∈ browser.PerformanceEntry) (String) { host expr "${self}.entryType" }

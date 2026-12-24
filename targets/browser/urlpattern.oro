@@ -1,3 +1,5 @@
+// A pattern of addresses, "https://a.b/books/:id": test says whether an address is of it, and exec gives the groups. The pattern is a text a person may
+// write, so new throws where it is none. test and exec take a text that is no address for one that does not match.
 module browser/URLPattern {
     use result
     pub fn new2(input ∈ String, baseURL ∈ String) (result.Result(browser.URLPattern, js.Error)) throws { host expr "new URLPattern(${input}, ${baseURL})" }

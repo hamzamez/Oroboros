@@ -1,3 +1,5 @@
+// Asking a person to pay by a method their browser has. An amount is a text of a decimal number, since a double is no money, and a request whose amount
+// is no number throws. show opens the browser's own window, only from a press of the person's.
 module browser/AddressErrors {
     pub fn new() (browser.AddressErrors) { host expr "({})" }
     pub fn addressLine(self ∈ browser.AddressErrors) (Option(String)) { host expr "(${self}.addressLine ?? null)" }

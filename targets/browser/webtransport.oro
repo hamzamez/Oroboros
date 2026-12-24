@@ -1,3 +1,5 @@
+// Streams and datagrams to a server over HTTP/3. new throws at an address that is none, and whether the line is there is the promise ready; it needs
+// https.
 module browser/WebTransport {
     use result
     pub fn new(url ∈ String) (result.Result(browser.WebTransport, js.Error)) throws { host expr "new WebTransport(${url})" }

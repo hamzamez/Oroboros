@@ -1,3 +1,4 @@
+// Tasks in three ranks: postTask promises what the function gives when its turn comes, and yield lets others have theirs.
 module browser/Scheduler {
     pub fn postTask(self ∈ browser.Scheduler, callback ∈ browser.SchedulerPostTaskCallback) (browser.Promise(browser.Value)) { host expr "${self}.postTask(${callback})" }
     pub fn postTask2(self ∈ browser.Scheduler, callback ∈ browser.SchedulerPostTaskCallback, options ∈ browser.SchedulerPostTaskOptions) (browser.Promise(browser.Value)) { host expr "${self}.postTask(${callback}, ${options})" }

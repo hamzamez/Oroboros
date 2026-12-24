@@ -1,3 +1,9 @@
+// A request answered: fetch(r) is a promise of a Response, which is a status, headers and a body. The promise fails where there is no answer at all, no
+// network or another site's refusal; a 404 is an answer, whose ok is false. A body is read once: text, json, bytes and the rest each take it, and fail
+// where it is cut short or was read before. Headers is a map from names, whatever their case, to texts; append adds beside, set in place of. What a
+// person may give is refused by throwing: an address, a header's value with a line's end, a Response.redirect to no address. Not said, since only a
+// wrong program meets it: a name that is no header's in get, has and delete; a Response with a status outside 200 to 599, or with a body and a status
+// that has none. What a Request or a Response is made of may be a table of octets, copied.
 module browser/Headers {
     use result
     pub fn new() (browser.Headers) { host expr "new Headers()" }
@@ -8,7 +14,7 @@ module browser/Headers {
     pub fn get(self ∈ browser.Headers, name ∈ String) (Option(String)) { host expr "${self}.get(${name})" }
     pub fn getSetCookie(self ∈ browser.Headers) (r ∈ Array(String)) ensure r ↦ _ { host expr "${self}.getSetCookie()" }
     pub fn has(self ∈ browser.Headers, name ∈ String) (Bool) { host expr "${self}.has(${name})" }
-    pub fn `set`(self ∈ browser.Headers, name ∈ String, value ∈ String) (result.Result((), js.Error)) throws { host stmt "${self}.set(${name}, ${value})" }
+    pub fn `set`(self ∈ browser.Headers, name ∈ String, value ∈ String) () { host stmt "${self}.set(${name}, ${value})" }
     pub fn keys(self ∈ browser.Headers) (r ∈ Array(String)) ensure r ↦ _ { host expr "Array.from(${self}.keys())" }
     pub fn forEach(self ∈ browser.Headers, callback ∈ fn(value ∈ String, key ∈ String) () ordered) () ensure callback' ↦ _ { host stmt "${self}.forEach(${callback})" }
     pub fn values(self ∈ browser.Headers) (r ∈ Array(String)) ensure r ↦ _ { host expr "Array.from(${self}.values())" }

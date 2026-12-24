@@ -13,7 +13,7 @@ window.atob throws	atob("a")	InvalidCharacterError
 Window.btoa throws	btoa("€")	InvalidCharacterError
 window.btoa throws	btoa("€")	InvalidCharacterError
 Headers.append throws	new Headers().append("a", "b\nc")	TypeError
-Headers.set throws	new Headers().set("a", "b\nc")	TypeError
+# waits for the compiler, which takes no wrapper named `set`: Headers.set throws	new Headers().set("a", "b\nc")	TypeError
 Headers.new1 throws	new Headers([["a", "b\nc"]])	TypeError
 Headers.new1_Record throws	new Headers({"a b": "c"})	TypeError
 Request.new_String throws	new Request("http://")	TypeError
@@ -149,3 +149,14 @@ Crypto.getRandomValues promises	(() => { const a = new Uint8Array(32), r = crypt
 TextEncoder.encodeInto promises	(() => { const a = new Uint8Array(3); new TextEncoder().encodeInto("hi", a); return a.join() })()	104,105,0
 Crypto.getRandomValues answers	(() => { const a = new Uint8Array(4); return crypto.getRandomValues(a) === a })()	true
 TextEncoder.encodeInto answers	(() => { const r = new TextEncoder().encodeInto("h\u20ac", new Uint8Array(3)); return r.read + " " + r.written })()	1 1
+Navigator.sendBeacon throws	navigator.sendBeacon("http://")	TypeError
+Navigator.sendBeacon2_Blob throws	navigator.sendBeacon("http://", new Blob(["a"]))	TypeError
+Navigator.sendBeacon2_Ints throws	navigator.sendBeacon("http://", Uint8Array.of(1))	TypeError
+Navigator.sendBeacon2_FormData throws	navigator.sendBeacon("http://", new FormData())	TypeError
+Navigator.sendBeacon2_URLSearchParams throws	navigator.sendBeacon("http://", new URLSearchParams())	TypeError
+Navigator.sendBeacon2_String throws	navigator.sendBeacon("http://", "a")	TypeError
+Navigator.sendBeacon2_null throws	navigator.sendBeacon("http://", null)	TypeError
+# waits: SharedWorker.new throws	new SharedWorker("http://")	SyntaxError
+SharedWorker.new2 throws	new SharedWorker("http://", {})	SyntaxError
+# waits: Worker.new throws	new Worker("http://")	SyntaxError
+Worker.new2 throws	new Worker("http://", {})	SyntaxError

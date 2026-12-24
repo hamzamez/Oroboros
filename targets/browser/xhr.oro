@@ -1,3 +1,7 @@
+// The older way to ask a server, by events: open, set what is to be sent, send, and load, error, abort or timeout answers once. open throws at an
+// address that is none and setRequestHeader at a value that is none. Not said: a header set before open or after send, responseText where responseType
+// is another, which only a wrong program meets; and send after open3 with async false, which waits, stops the page meanwhile and throws where there is
+// no server: fetch is the way. FormData is a list of names with values, a text or a file, in order, and a name may be there twice.
 module browser/FormData {
     pub fn new() (browser.FormData) { host expr "new FormData()" }
     pub fn new1(form ∈ browser.HTMLFormElement) (browser.FormData) { host expr "new FormData(${form})" }

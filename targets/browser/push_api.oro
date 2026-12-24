@@ -1,3 +1,4 @@
+// Messages a site's server sends while no page of it is open, to its service worker. subscribe asks the person, and fails where they say no.
 module browser/PushEncryptionKeyName {
     pub fn p256dh() (browser.PushEncryptionKeyName) pure { host expr "\"p256dh\"" }
     pub fn auth() (browser.PushEncryptionKeyName) pure { host expr "\"auth\"" }

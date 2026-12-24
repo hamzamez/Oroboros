@@ -1,3 +1,10 @@
+// The browser's own database. A store is a map from keys to values, in the order of its keys: numbers, times, texts by their code units, octets, then
+// lists. An index is the same map by another key. Everything is done in a transaction, and is seen all or not at all; stores and indexes are made in the
+// one of onupgradeneeded alone, when the version grows, and a version is not 0. A call answers a request, whose event comes later, onsuccess or onerror;
+// a transaction ends by itself once its requests are answered and no other was made, so none waits for fetch. result and error are read in those events,
+// and throw before. open throws where the page may keep nothing, a sandbox's, and IDBKeyRange.bound where the first key is after the second. Not said,
+// since only a wrong program meets it: a key that is none (an object, true, NaN), a store that is not of the transaction, a call after the transaction's
+// end, createObjectStore of a name there is. A store full fails the transaction, onabort with QuotaExceededError.
 module browser/IDBCursor {
     pub fn source(self ∈ browser.IDBCursor) (browser.Value) { host expr "${self}.source" }
     pub fn direction(self ∈ browser.IDBCursor) (browser.IDBCursorDirection) { host expr "${self}.direction" }

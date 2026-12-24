@@ -1,3 +1,7 @@
+// Sound, pictures and data between two browsers, once each has the other's description, which the page's own server carries. The states are events. A
+// configuration names servers, and one that is no address throws; a candidate from the other side with neither sdpMid nor sdpMLineIndex throws too,
+// since it comes from outside. A data channel is a line as a WebSocket's: send before onopen or after the end throws, and readyState says. insertDTMF
+// throws at a tone that is none.
 module browser/RTCAnswerOptions {
     pub fn new() (browser.RTCAnswerOptions) { host expr "({})" }
 }

@@ -1,3 +1,7 @@
+// A Blob is a word of octets with a type, and never changes, so its size and type are pure; slice is a segment, from the end where a number is negative.
+// A File is a Blob with a name and a time. What is in one comes later: text, bytes and arrayBuffer promise it, and fail where the file on the disk has
+// changed or gone; stream gives pieces. FileReader is the older way, by events, one reading at a time: a second begun before the first is done throws,
+// and only a wrong program begins it.
 module browser/Blob {
     pub fn new() (browser.Blob) { host expr "new Blob()" }
     pub fn new1(blobParts ∈ Array(Array(0..255))) (browser.Blob) ensure blobParts' == blobParts && blobParts' ↦ _ { host expr "new Blob(${blobParts})" }

@@ -1,3 +1,5 @@
+// Machine code of WebAssembly, compiled from octets: validate says whether they are a module, and compile and instantiate promise it, failing with
+// CompileError or LinkError. What a module exports is a Value, and its functions cannot be called from here: what a value's function takes is not known.
 module browser/WebAssembly {
     pub fn validate(bytes ∈ Array(0..255)) (Bool) ensure bytes' == bytes && bytes' ↦ _ { host expr "WebAssembly.validate(${bytes})" }
     pub fn compile(bytes ∈ Array(0..255)) (browser.Promise(browser.Value)) ensure bytes' == bytes && bytes' ↦ _ { host expr "WebAssembly.compile(${bytes})" }

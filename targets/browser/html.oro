@@ -812,14 +812,15 @@ module browser/NavigationUpdateCurrentEntryOptions {
 }
 
 module browser/Navigator {
-    pub fn sendBeacon(self ∈ browser.Navigator, url ∈ String) (Bool) { host expr "${self}.sendBeacon(${url})" }
+    use result
+    pub fn sendBeacon(self ∈ browser.Navigator, url ∈ String) (result.Result(Bool, js.Error)) throws { host expr "${self}.sendBeacon(${url})" }
     pub fn sendBeacon2(self ∈ browser.Navigator, url ∈ String, data ∈ browser.ReadableStream) (Bool) { host expr "${self}.sendBeacon(${url}, ${data})" }
-    pub fn sendBeacon2_Blob(self ∈ browser.Navigator, url ∈ String, data ∈ browser.Blob) (Bool) { host expr "${self}.sendBeacon(${url}, ${data})" }
-    pub fn sendBeacon2_Ints(self ∈ browser.Navigator, url ∈ String, data ∈ Array(0..255)) (Bool) ensure data' == data { host expr "${self}.sendBeacon(${url}, ${data})" }
-    pub fn sendBeacon2_FormData(self ∈ browser.Navigator, url ∈ String, data ∈ browser.FormData) (Bool) { host expr "${self}.sendBeacon(${url}, ${data})" }
-    pub fn sendBeacon2_URLSearchParams(self ∈ browser.Navigator, url ∈ String, data ∈ browser.URLSearchParams) (Bool) { host expr "${self}.sendBeacon(${url}, ${data})" }
-    pub fn sendBeacon2_String(self ∈ browser.Navigator, url ∈ String, data ∈ String) (Bool) { host expr "${self}.sendBeacon(${url}, ${data})" }
-    pub fn sendBeacon2_null(self ∈ browser.Navigator, url ∈ String) (Bool) { host expr "${self}.sendBeacon(${url}, null)" }
+    pub fn sendBeacon2_Blob(self ∈ browser.Navigator, url ∈ String, data ∈ browser.Blob) (result.Result(Bool, js.Error)) throws { host expr "${self}.sendBeacon(${url}, ${data})" }
+    pub fn sendBeacon2_Ints(self ∈ browser.Navigator, url ∈ String, data ∈ Array(0..255)) (result.Result(Bool, js.Error)) throws ensure data' == data { host expr "${self}.sendBeacon(${url}, ${data})" }
+    pub fn sendBeacon2_FormData(self ∈ browser.Navigator, url ∈ String, data ∈ browser.FormData) (result.Result(Bool, js.Error)) throws { host expr "${self}.sendBeacon(${url}, ${data})" }
+    pub fn sendBeacon2_URLSearchParams(self ∈ browser.Navigator, url ∈ String, data ∈ browser.URLSearchParams) (result.Result(Bool, js.Error)) throws { host expr "${self}.sendBeacon(${url}, ${data})" }
+    pub fn sendBeacon2_String(self ∈ browser.Navigator, url ∈ String, data ∈ String) (result.Result(Bool, js.Error)) throws { host expr "${self}.sendBeacon(${url}, ${data})" }
+    pub fn sendBeacon2_null(self ∈ browser.Navigator, url ∈ String) (result.Result(Bool, js.Error)) throws { host expr "${self}.sendBeacon(${url}, null)" }
     pub fn clipboard(self ∈ browser.Navigator) (browser.Clipboard) { host expr "${self}.clipboard" }
     pub fn credentials(self ∈ browser.Navigator) (browser.CredentialsContainer) { host expr "${self}.credentials" }
     pub fn requestMediaKeySystemAccess(self ∈ browser.Navigator, keySystem ∈ String, supportedConfigurations ∈ Array(browser.MediaKeySystemConfiguration)) (browser.Promise(browser.MediaKeySystemAccess)) ensure supportedConfigurations' == supportedConfigurations && supportedConfigurations' ↦ _ { host expr "${self}.requestMediaKeySystemAccess(${keySystem}, ${supportedConfigurations})" }
@@ -1123,8 +1124,9 @@ module browser/SetHTMLUnsafeOptions {
 }
 
 module browser/SharedWorker {
-    pub fn new(scriptURL ∈ String) (browser.SharedWorker) { host expr "new SharedWorker(${scriptURL})" }
-    pub fn new2(scriptURL ∈ String, options ∈ String) (browser.SharedWorker) { host expr "new SharedWorker(${scriptURL}, ${options})" }
+    use result
+    pub fn new(scriptURL ∈ String) (result.Result(browser.SharedWorker, js.Error)) throws { host expr "new SharedWorker(${scriptURL})" }
+    pub fn new2(scriptURL ∈ String, options ∈ String) (result.Result(browser.SharedWorker, js.Error)) throws { host expr "new SharedWorker(${scriptURL}, ${options})" }
     pub fn port(self ∈ browser.SharedWorker) (browser.MessagePort) { host expr "${self}.port" }
     pub fn set_onerror(self ∈ browser.SharedWorker, value ∈ fn(ev ∈ browser.ErrorEvent) () ordered) () { host stmt "${self}.onerror = ${value}" }
     pub fn set_onerror_null(self ∈ browser.SharedWorker) () { host stmt "${self}.onerror = null" }
@@ -1790,8 +1792,9 @@ module browser/WindowPostMessageOptions {
 }
 
 module browser/Worker {
-    pub fn new(scriptURL ∈ String) (browser.Worker) { host expr "new Worker(${scriptURL})" }
-    pub fn new2(scriptURL ∈ String, options ∈ browser.WorkerOptions) (browser.Worker) { host expr "new Worker(${scriptURL}, ${options})" }
+    use result
+    pub fn new(scriptURL ∈ String) (result.Result(browser.Worker, js.Error)) throws { host expr "new Worker(${scriptURL})" }
+    pub fn new2(scriptURL ∈ String, options ∈ browser.WorkerOptions) (result.Result(browser.Worker, js.Error)) throws { host expr "new Worker(${scriptURL}, ${options})" }
     pub fn terminate(self ∈ browser.Worker) () { host stmt "${self}.terminate()" }
     pub fn postMessage2(self ∈ browser.Worker, message ∈ browser.Value, transfer ∈ Array(browser.Value)) () ensure transfer' == transfer && transfer' ↦ _ { host stmt "${self}.postMessage(${message}, ${transfer})" }
     pub fn postMessage(self ∈ browser.Worker, message ∈ browser.Value) () { host stmt "${self}.postMessage(${message})" }

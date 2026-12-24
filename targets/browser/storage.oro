@@ -1,3 +1,4 @@
+// How much a site keeps in the browser, and whether it may be taken away when the disk is full: estimate, persist, persisted, all promised.
 module browser/StorageEstimate {
     pub fn new() (browser.StorageEstimate) { host expr "({})" }
     pub fn usage(self ∈ browser.StorageEstimate) (Option(0..2^53-1)) { host expr "(${self}.usage ?? null)" }

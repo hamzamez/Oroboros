@@ -1,3 +1,5 @@
+// Signing in with a key a device holds. The server's challenge and names come as JSON, whose octets are in base64url: parseCreationOptionsFromJSON and
+// parseRequestOptionsFromJSON make them the options of create and get, and throw where a text is no base64url.
 module browser/AllAcceptedCredentialsOptions {
     pub fn new(rpId ∈ String, userId ∈ String, allAcceptedCredentialIds ∈ Array(String)) (browser.AllAcceptedCredentialsOptions) ensure allAcceptedCredentialIds' == allAcceptedCredentialIds { host expr "({ rpId: ${rpId}, userId: ${userId}, allAcceptedCredentialIds: ${allAcceptedCredentialIds} })" }
     pub fn rpId(self ∈ browser.AllAcceptedCredentialsOptions) (String) { host expr "${self}.rpId" }

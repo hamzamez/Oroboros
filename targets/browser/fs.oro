@@ -1,3 +1,6 @@
+// The files of a page's own, navigator.storage.getDirectory, and those a person opens: a handle names a file, getFile reads it as it is now, and what is
+// written by createWritable takes the file's place at close, whole or not at all. Everything is promised, and fails with NotFoundError, NotAllowedError
+// or QuotaExceededError.
 module browser/FileSystemCreateWritableOptions {
     pub fn new() (browser.FileSystemCreateWritableOptions) { host expr "({})" }
     pub fn keepExistingData(self ∈ browser.FileSystemCreateWritableOptions) (Option(Bool)) { host expr "(${self}.keepExistingData ?? null)" }

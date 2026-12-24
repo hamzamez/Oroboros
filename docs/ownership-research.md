@@ -1,71 +1,233 @@
 # Who owns what: one set of rules
 
-2026-12-14, for step 7 of [carried-research.md](carried-research.md) §5, whose condition was met the day it was written: two faults of ownership were found in a pass ([ADR 0240](decisions/0240-a-value-given-and-kept-is-copied.md)). To be read against [pointers-research.md](pointers-research.md) (ADR 0084) and [containment-research.md](containment-research.md), which it does not
-change: it says once what they say of each kind of object.
+2026-12-14, for step 7 of [carried-research.md](carried-research.md) §5 ([ADR 0239](decisions/0239-what-is-known-is-carried-and-a-fit-is-owed-where-a-value-is-read.md)). **Revised 2026-12-24** against processes, messages and answered objects, which it was older than. Every program below was compiled and run; line numbers are of `007e2801`.
 
-## 1. What there is
+**The answer in short.** Steps 1 to 4 of the first version are built (§6), and each operation has a row that says what it does with what it is given. **Three programs print a wrong answer today**, in main too, and all three come of rows that are missing or untrue: what a function captures, what is read out of a table that does not own its elements, and what a function of the program does for its caller.
+One closure law and one computed row mend them. Messages and processes are then two more containers, and need no rule of their own.
 
-Five kinds of object have storage that a program's values share: a table, a text, an integer of any size on windows (a table of digits), the same on Go (`*big.Int`), and what a table holds of these. For each, somebody must answer the same four questions, and today each pass answers them again:
+## 1. Three wrong answers
 
-| pass | objects | what an operation does with an operand | who may own | a copy where two want it | what a death does |
-|---|---|---|---|---|---|
-| `release.go` | tables, texts, words in tables | a switch of 18 cases | greatest fixed point over moves | none | gives the storage back |
-| `ownnum.go` | integers in tables | reads release's, changes five | the same | its own, in four places | gives it back, and what it holds |
-| `contract.go` | integers (windows) | reads release's | classes of its own | its own | none |
-| `textown.go` | constant texts | a list of three makers | classes of its own | its own | none |
-| `bigreuse.go` | a loop's integers (Go) | `holders`, a list | a greatest fixed point of its own | none | a destination |
-| `bigpool.go` | a round's integers (Go) | `borrows`, a list | another | none | the object is spare |
-| `reuse.go` | a table's storage | release's output | | | the next table's birth takes it |
+**A. Go: a number held by a function the host keeps is written over.**
 
-Three write the same copy (a value given while something else has it), two the same fixed point, and four say anew what an operation keeps. Both faults of ADR 0240 were in what one of them left out: a value given twice by one jump, and a value used after it was given. **The third of that kind is open**: a text used after a loop or a choice took it is never freed, since
-only integers are copied there.
+```oro
+use io
+use int
+use go/sync
+use go/sync/WaitGroup
+export fn main() () {
+    w = sync.NewWaitGroup()
+    loop i = 1, x = 3 { i > 6 -> (); else -> {
+        y = x * x + i
+        ignore(WaitGroup.Go(w, fn() { ignore(io.print_line(int.decimal(i) ++ " " ++ int.decimal(y))) }))
+        again(i + 1, y) } }
+    ignore(WaitGroup.Wait(w))
+}
+```
 
-## 2. The algebra
+It should print `1 10`, `2 102`, `3 10407`, up to `6 137595585520509255456506150139402`, in some order. Each `i` is right and each `y` is one of the last two, since the `*big.Int` is the next round's destination. It is a data race too. The same with `time.AfterFunc`, and with a number made and dropped in one round, by the other pass.
 
-It is linear logic's, read on SSA (Girard 1987; Wadler 1990; and for storage, Reinking, Xie, de Moura and Leijen 2021, whose counts are here static and one).
+*Why*: a function has no row. `release.go:259` ends the loan of what it captures at the call that is given it, whether that call keeps it or not. `KeptFns` (`callback.go:272`) knows which are kept, and ownership does not ask it.
 
-**A value of a kind with storage is a resource.** Of its names, one owns it. Two structural rules that a logic of truth has for nothing are here operations:
+**B. Windows: a key read out of `keys(m)` is read after the map is given back.**
 
-- *contraction*, one value where two are wanted: **a copy**. No program can tell, the values being immutable;
-- *weakening*, a value nobody wants: **a death**, at the last use.
+```oro
+use io
+use int
+fn next(i ∈ 0..9) (String) {
+    var m := map(4)
+    m["key " ++ int.decimal(i)] := i
+    ks = keys(m)
+    if len(ks) > 0 { ks[0] } else { "none" }
+}
+export fn main() {
+    loop i = 0, s = "" { i >= 5 -> ignore(io.print_line(s)); else -> {
+        k = next(i)
+        ignore(io.print_line("text number " ++ int.decimal(i)))
+        again(i + 1, k ++ ", " ++ s) } }
+}
+```
 
-**Each operation has a signature of modes**, and it is the only thing an operation need say:
+Go prints `key 4, key 3, key 2, key 1, key 0, `. Windows prints `key 4, key 3, 2, key 1, key 0, ` on this branch, and on main it ends at an illegal instruction, having asked for 1.7 TB. Nothing here is unusual: a map, its keys, the first of them.
 
-- of each operand: *borrows* it (reads, and keeps nothing), *takes* it (the storage is the result's, or is in it), or *keeps* it (it is somewhere no one follows: a host, an address);
-- of each result: *made* here, *the operand's* (a π, an ascription, a set, a coercion), *lent* by an operand (read out of it, and alive while the owner is), or *nobody's* (a constant's data, what a host answers).
+*Why*: `release.go:434` lends an element by its table **only where the table owns its texts**. `ks` borrows its texts from `m`, so `ks[0]` is lent by nobody and `m` dies before it is read. W11 reads the same line, so the check is blind to it.
 
-So `len : borrows → word`, `set : takes, word, takes → the first's`, `index : borrows, word → lent by the first`, a loop's jump takes each argument, a call of the program's borrows each and makes its result.
+**C. Windows: a table given to a definition, which gives it to a host that keeps it, is given back under the host.**
 
-**What follows is computed once, for every kind.**
+```oro
+fn note(t ∈ Array(0..255), k ∈ 1..40) (0..1000) { …; ignore(held.put(k, t)); n }
+```
 
-1. *Ownership* is the greatest set of names closed under: an owner is made here, or is a join of owners; it is not kept by anything; it is given at most once on a path, and not used after.
-2. *Where a name is given and is no owner, or is still wanted*, and what takes it would otherwise own, **a copy is given**. That is contraction, stated once. It needs to know of a kind only how it is copied: a numeral's copy, `c ++ ""`, a table's `alloc`. Where copying is not worth it (a table of any size, which a program may mean to share), the kind says so, and
-   the taker owns nothing, as today: a leak, and never a use after free.
-3. *A death* is after an owner's last use, and the last use of what it lent, on each path that does not give it.
-4. *What a death does is the kind's, on its target*: storage given back, with what is in it first; or the object made spare.
-5. *What a birth does*: storage from the system; or one that died and fits. A round of a loop that makes k and loses k needs none from outside. That is a theorem of 1 to 3 and of the loop's balance, made + spare = lost + spare, the same for a table's region on windows and a `*big.Int` on Go.
+`held.put` is `TlsSetValue`, declared for the test without `ensure p' ↦ _`, so it may keep p. Ten tables of different lengths are noted and their lengths asked back: `6 6` five times, for `100 500`, `200 400`, `300 300`, `400 200`, `500 100`, which is what it prints with `ORO_NOFACTOR=1`. So **inlining changes the answer**.
 
-**What is checked apart.** W11 and W12 read the result and believe none of it, and they stay. They are to read the same signatures, so a signature that is wrong is wrong for both: each is therefore asked of the run too (§4).
+*Why*: `modes.go:149` and `signature.go:24` say a function of the program keeps nothing it is given, by the frame rule, W13 being the check. W13 (`progfunc.go:678`) asks only that a parameter is not *answered*. A program reaches this wherever a declaration leaves `x' ↦ _` out: a scan of `targets/win32` finds 1,915 impure declarations with such a table or text.
 
-## 3. The design
+**Tried**, in a copy of `release.go` with nothing in the tree changed: the condition at line 434 removed, and a kept function's captures marked as escaping. A's three programs and B's five then print as they should. C was not tried, and the corpus was not compared.
 
-- `ir/modes.go`: the signature of each operation, for every kind. One function, total: an operation it does not know *keeps* each operand, so what is forgotten is a leak and no more.
-- `ir/own.go`: ownership, where a copy is owed, and the deaths, of any kind, from the signatures alone. It replaces the fixed points and classes of five passes.
-- the kinds, each in one place: its types, its copy, its death, its birth.
-- `release.go` and `bigpool.go` become what they do at a death and at a birth; `contract.go`, `textown.go` and the copying half of `ownnum.go` go.
+## 2. The table as the code has it
 
-## 4. The order, each step with what ends it
+*Lends* means read and given back; *takes*, the storage is the result's or in it; *keeps*, it is somewhere no one follows.
 
-Status, 2026-12-15 ([ownheap](../gauntlet/results/ownheap-2026-12-15.md), [ownrule](../gauntlet/results/ownrule-2026-12-15.md)): steps 1 to 3 built. ADR 0240's two faults are found by the run alone and the corpus is clean under it; the one rule of copying is `ir/contract.go`, a join's copy weighed by the greatest fixed point and by what owning it frees, and a call's text its caller's where the callee makes it on every path. Inside K(ℕ*)'s instances the copies are the library's own text. Step 4, 2026-12-16 ([ownstep4](../gauntlet/results/ownstep4-2026-12-16.md)): Go's two passes read the modes and the one fixed point, a host's integer a resource of its own kind; their liveness is still their own.
+| operation | what is given | what is answered | decided at |
+|---|---|---|---|
+| read `t[i]` | lends t | lent by t, **only where t owns its elements** | `ir/modes.go:53`, `release.go:434` (B) |
+| `len`, a table's storage | lends | | `modes.go:58` |
+| store `b[i] := v` | takes b, puts v in it | b's | `modes.go:62`; texts `release.go:386`, numerals `ownnum.go` |
+| freeze | takes | the same storage | `modes.go:70` |
+| a field in and out of a struct's cell | takes, else keeps | the same | `modes.go:78` |
+| a table or a text made | what is stored is put | made | end of `modesOf`, `release.go:447` |
+| a map's value or a table put in a `var` | copied | made | `eval/eval.go:1583`, `:1638`, `eval/call.go:1584` (ADR 0216) |
+| a map's growth | takes the old | made | `modes.go:137` |
+| a key put in a map; read out of its cell | put; lends the map | lent by the map | `modes.go:141`; `:132` |
+| join, back edge, break | takes each, or copies | the operand's | `release.go:189–330`, `:952`, `:970`, `contract.go` |
+| call of a host | what `Lent` says: lends or keeps | a text is made; a table nobody's | `emit/signature.go:23`, end of `callModes` |
+| call of the program's | **lends all** | made | `modes.go:149`, `signature.go:24` (C) |
+| a function made | **no row**: its captures are lent at the call that takes it | | `release.go:259`, `:1675` (A) |
+| message sent, process started | **keeps all, for good** | | `modes.go:146` |
+| message received, state of a process written | **no row** in the scheduler | | `ir/schedule.go:751`, `:872`, `:1152`, `:1336` |
+| death of a value | | storage given back, contents first | `release.go:1130`, `ownnum.go:165` |
+| death of a process | | **its row freed, not what is in it** | `schedule.go:1414` |
+| a host's object given up, or new | `where p ↦ _` takes | `ensure r ↦ _` | `emit/taken.go`, `ir/taken.go` (W19) |
 
-1. **The signatures**, and release.go reading them. Ends when no emitted byte changes, and W11 refuses what it refused.
-2. **The signatures are run.** An interpreter that has storage: a made value is a cell, a borrow reads it, a taken one changes hands, a copy is a new one, a death empties it. Reading an empty cell, or emptying one twice, is a fault; a cell left at the end with no name kept is a leak, counted. Random programs of every kind, and each fault planted.
-   Ends when the two faults of ADR 0240, planted, are found by it, and the corpus has none.
-3. **One contraction.** Ends when the three copies are one, and a text used after a loop took it is freed: the third fault.
-4. **Go's two passes on the same.** Ends when they read the signatures and the one fixed point, and the digits of π are no slower.
+### Said twice
 
-## 5. Against
+- What keeps an operand is `Lent`'s to say, and it is asked again, each time with exceptions of its own, by `window.go:324` (the receiver, what it was kept in), `given.go:159` (a niche's test), `keptin.go:168`, and `inorder.go:81`.
+- For Go's integers it is said three times: `objectModes` (`modes.go`), `borrows` (`bigpool.go:300`), and `holders` with `readAfter` (`bigreuse.go:383`, `:417`).
+- That what a kept function captures lives on is said by `callback.go:272` (its table is made for good), by `shared.go:19` (it may be shared), and by Go's printer, which copies the loop's variable and not the number it names.
 
-- *The kinds may differ more than they look.* A table's containment has rules an integer's has not: what fills it, what is lent out of it. They are then the kind's, and the question is whether what is left in common is more than the fixed point. If step 1 needs a kind's name in the signatures more than once, this is wrong.
-- *The emitted code may change where an accident decided it.* Then it is judged as any change is.
-- *It buys no speed.* What it buys is that the next kind, or the next operation, is said once; and the leak of step 3.
+### Said twice, and not the same
+
+- **A program function**: `modes.go:149` and `signature.go:24` say it keeps nothing; `keptin.go:176` says it may keep anything (`!p.Program`). The second refuses more than it must, and the first is C.
+- **An element read**: `modes.go:53` lends it always, `release.go:434` sometimes. That is B.
+- **A function's captures**: kept for `callback.go`, lent for `release.go`. That is A.
+
+Each of the three disagreements about ownership was a wrong answer.
+
+## 3. What is missing, and what it costs
+
+The most memory each program held. It is no timing, and the machine was shared:
+
+| program | windows | Go |
+|---|---:|---:|
+| 100,000 messages of a table of 1,000 bytes, each answered before the next | 103.0 MB | 19.9 MB |
+| 1,000,000 messages of a short text, likewise | 79.8 MB | 13.4 MB |
+| 10,000 processes started with a table of 10,000 bytes, one after another | 121.6 MB | 34.9 MB |
+| 10,000 processes with a `var b` of 10,000 bytes, each ended by `abandon` | 162.4 MB | 18.3 MB |
+| the same, each ended by its last line | 3.7 MB | |
+
+So a `var` is given back when its process ends and not when it dies; a message's table and a process's arguments are never given back.
+
+Correct programs refused, found on the way:
+
+- **A definition that sends, called twice, does not build on windows**: `mail#kept: (call #self:… ) has no template on target windows`. It is kept as a function, which the pass over processes does not see. Go prints `40 60`.
+- A process on windows that computes past the word: `nat.rem: a process has a step that is not proven to end`. Go runs it.
+- A message `'n(0..2^200-1)`: the processes' one function does not verify (W5), on both.
+- `keys(m)` of a `var` map with an `again` after it: *a map buffer around a jump*.
+
+## 4. The algebra
+
+**A value with storage is a resource**, and what a program may do with it is a view of separation logic ([pointers-research](pointers-research.md), ADR 0084):
+
+- `x ↦ v`, whole: mine alone. I may write it, give it, or end it;
+- `x ↦_q v`, a part of it, 0 < q < 1: lent me. I may read it (Boyland 2003);
+- `□ x ↦ v`: everyone's for good. All may read it and nobody ends it. A constant's data is born so.
+
+**A row is a triple**, and there are three for an operand:
+
+| | the triple | after it |
+|---|---|---|
+| lends | {x ↦_q v} f {x ↦_q v} | the caller has it |
+| takes | {x ↦ v} f {r ↦ …} | the result has it, or it is in the result |
+| keeps | {x ↦ v} f {□ x ↦ v} | nobody ends it |
+
+*Keeps* is the freeze x ↦ v ⊢ □ x ↦ v, from which there is no return. So it is always safe to say of what nobody has described, and its price is a leak. That is ADR 0261's order (unsaid is the top), with *takes* added. A host that may write what it keeps is ADR 0261's other column, unchanged here.
+
+**Two structural rules are operations** (Girard 1987, Wadler 1990). Contraction, one owner where two are wanted, is a **copy**; weakening, an owner nobody wants, is a **death**. Perceus (Reinking, Xie, de Moura and Leijen 2021) has the same two contexts, borrowed and owned, and a *count* for contraction: `dup` for a copy, `drop` for a death. Its theorem is that nothing unreachable is held at any step, cycles apart.
+Its count and our copy differ in cost and not in meaning, the values being immutable.
+
+**The law that is missing.** Some results are neither made nor taken: they are *lent by* an operand, written here `r ◁ x`. Then:
+
+> **If r ◁ x, x is used wherever r is used, and whatever keeps r keeps x.**
+
+◁ is transitive, and it does not ask who owns x: a view cut out of x's view ends before x's does. Its rows:
+
+- `t[i] ◁ t`, always, where the element has storage;
+- `keys(m) ◁ m`;
+- `fn(…) { e } ◁ z` for each z that e captures.
+
+The third is the row a function never had. A function lent to a call ends there, as `consumer` places it today; where the call keeps it, its captures are kept. **A and B are this one law.** The condition at `release.go:434` and `consumer` stood in its place.
+
+**A program function's row is computed**, not declared. For a parameter it is the join, over its uses in the body, of what each use does, in the order *lends* < *takes* < *keeps*. With no recursion (ADR 0014) calls are a finite order, so one pass from the callees up computes it. Ullrich and de Moura (2019, §5.2) infer theirs in the same way, by a fixed point since they have recursion.
+The frame rule stays and says what it always did: what is *not* reached is untouched. **C is this.** `ensure x' ↦ _` on a program's own function is ADR 0261's item 4, and this row is what decides it.
+
+**Containers.** A container has three rows, whatever is in it: *put* takes, *take out* makes, and its death is the death of each thing in it. A table of texts is one today, and a table of numerals is one by another file. Two more are:
+
+- **the queue**: `send` puts, `receive` takes out. So what is received is the receiver's own and dies in it at its last use. A queue that dies with messages in it ends each;
+- **a process's row**: `start` puts, a turn takes out what it needs and puts back what it will need, and a death by any way ends the row.
+
+A place whose message has no table holds null, and giving null back does nothing, so no tag is asked. `abandon` is a jump in the lowered function: what is owned there is known while compiling, and ends on that edge as on any other. No stack is unwound.
+
+**A message with two readers.** `send(a, 'job(t)); send(b, 'job(t))` is contraction and nothing else: the last send takes t, and each before it copies. A constant's text, which is □, is copied too, or a receiver would end what is nobody's.
+
+**A counted object of the host's** is the same with tokens: n references are n tokens, `AddRef` : {tok} → {tok ∗ tok}, `Release` : {tok} → {emp} (Bornat, Calcagno, O'Hearn and Parkinson 2005). One token is one resource of this table, with one owner. [com-research](com-research.md) rests on that.
+
+## 5. The table that replaces them
+
+One function, the signature read by `modesOf`, total, whose default is *keeps*:
+
+| operation | operand | result |
+|---|---|---|
+| read, `keys`, segment | lends | ◁ the operand |
+| `fn` | lends each capture | ◁ each capture |
+| store, literal, insert, **send**, **start** | takes the container and what is put | the container |
+| **receive**, a turn's reading of its row | lends the container | made |
+| growth, freeze, jump | takes | the operand's |
+| call, of the host's or the program's | its row | made where the row says so; else ◁ its operands |
+| death | takes | what it holds dies first |
+
+Go's integers read the same rows, their death being *spare* and not *free*. What reads the table: ownership (the greatest fixed point, `release.go:1002`), copies (`contract.go`), deaths, reuse, and the checks W11, W12, W18, W19 and W20.
+
+## 6. The steps
+
+Built (2026-12-15 and 16: [ownheap](../gauntlet/results/ownheap-2026-12-15.md), [ownrule](../gauntlet/results/ownrule-2026-12-15.md), [ownstep4](../gauntlet/results/ownstep4-2026-12-16.md)): the modes; the run with storage; one rule of copying; Go's two passes on the one fixed point, their liveness and lists still their own.
+
+Next, the wrong answers first:
+
+1. **The run sees them.** `ir/heaprun_test.go` found none of the three. It is to draw a map's keys, a function that is kept, a function of the program that keeps; and a host that keeps is modelled as one that reads the object again at the end.
+   *Ends* when it finds A, B and C as they are, before anything is mended.
+2. **◁ is transitive** (A, B). *Deletes* the condition at `release.go:434`, `consumer`'s special place, and `bigreuse`'s `holders`. *Shown by* the programs of §1 on every target, each with its planted fault, and step 1's run clean. What it may cost: a map held a little longer, and one of Go's numbers made anew where a kept function has it. Each is a change of emission, to be read.
+3. **A program function's row** (C). *Deletes* `if p.Program { return Lent{} }`, the `Program` case of `modes.go`, and `!p.Program` in `keptin.go:176`. W13 becomes the check that a body does no more than its row. *Ends* when C prints the same with and without `ORO_NOFACTOR`, and no program of the corpus that compiled is refused.
+4. **The queue and the row are containers.** *Deletes* the `ProcessKind` case, `PlantMessageLent`, and [not-built](decisions/not-built.md)'s line. A definition that sends is not kept as a function, which ends §3's first refusal; that half is small and can go first.
+   *Ends* when the first four programs of §3 each hold within twice what the fifth does, and a table sent to two processes, one of which writes a `var` made of it, still prints right (it does today, on both).
+5. **One reader.** `keptBy`, the exceptions of `window.go` and `inorder.go`, `bigpool.borrows` and `readAfter` go, each into a row. *Ends* when one function calls `Lent(i).Keeps`, and no emitted byte changes.
+
+Steps 2, 3 and 4 owe a quiet machine their times: π's digits on Go for 2, the programs of `examples/processes/` for 4, and the copies made for a second reader. The fourteen files that answer these questions are 7,288 lines, counted again at the end of 5.
+
+## 7. Against
+
+- *A longer loan is a later death.* With ◁ transitive a map lives as long as a key of it. That is what the program means, and where it matters the key is copied, weighed as `contract.go` weighs.
+- *A container of containers.* A message holding a table of texts asks for depth two. The rule has no depth, but `release.go` and `ownnum.go` each know one level. If step 4 needs a third file for it, the containers are to be made one first.
+- *It buys no speed.* It buys memory in programs of processes, and that the next operation is said once.
+- *Counts everywhere*, as Koka and Lean have: every table would carry a word, and most of ours have one owner, known while compiling.
+
+## For hamza
+
+1. **A table sent to two processes: copied, or counted?**
+
+   ```oro
+   send(a, 'job(t)); send(b, 'job(t))
+   ```
+
+   Copied: the first send copies, the second gives t away. Counted: a word in the message says two have it, and the last ends it; nothing is copied, and the word needs no lock, the processes being on one thread. **Recommended: moved and copied**, the copy named by `oro check -v`, and a count when a program is slow by one. [messages-research](messages-research.md) §10 leaned to it, and a count later changes no program.
+
+2. **A table that a host may keep is never given back. Is the program told?**
+
+   ```oro
+   SetSomething(h, t)      // its declaration does not say `ensure t' ↦ _`
+   ```
+
+   In a loop it is a leak nobody sees, at 1,915 of Win32's declarations. Surely most of those hosts keep nothing, but nobody has read them for it. **Recommended: `oro check -v` says it**, *t is never given back: SetSomething may keep it*, and compiling says nothing, the program being correct.
+
+## References
+
+Girard, *Linear logic*, 1987. Wadler, *Linear types can change the world!*, 1990. Boyland, *Checking interference with fractional permissions*, 2003. Bornat, Calcagno, O'Hearn and Parkinson, *Permission accounting in separation logic*, POPL 2005. Ullrich and de Moura, *Counting immutable beans*, IFL 2019 (read: §5.2 and §7).
+Reinking, Xie, de Moura and Leijen, *Perceus: garbage free reference counting with reuse*, 2021 (read: the report's §2.7 and §3). The first four are cited as the documents beside this one cite them, and were not read again.

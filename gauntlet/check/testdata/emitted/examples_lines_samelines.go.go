@@ -7,13 +7,14 @@ import "flag"
 import "fmt"
 import "maps"
 import "os"
+import "slices"
 import "sort"
 import "unicode/utf8"
 
 func GenMain() int {
 	v3 := (flag.Bool("u", false, "do not count how often a line is there"))
 	flag.Parse()
-	v5 := (flag.Args())
+	v5 := (slices.Clone(flag.Args()))
 	v6 := len(v5)
 	v8 := (v6 == 2)
 	var v9 int

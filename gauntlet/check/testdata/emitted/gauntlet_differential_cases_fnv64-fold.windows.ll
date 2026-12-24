@@ -8,7 +8,7 @@ entry:
   %.s3 = alloca i64
   %.s4 = alloca i64
   %.s20 = alloca i64
-  %.s27 = alloca i64
+  %.s26 = alloca i64
   store i64 0, ptr %.s3
   store i64 14695981039346656037, ptr %.s4
   br label %.head1
@@ -38,19 +38,18 @@ entry:
   br label %.exit2
 .exit2:
   %v3 = load i64, ptr %.s20
-  %v30 = icmp samesign sge i64 32, 0
   %v32 = icmp samesign sle i64 32, 63
-  br i1 %v32, label %.then23, label %.else24
-.then23:
+  br i1 %v32, label %.then22, label %.else23
+.then22:
   %v35 = lshr i64 %v3, 32
-  store i64 %v35, ptr %.s27
-  br label %.join25
-.else24:
+  store i64 %v35, ptr %.s26
+  br label %.join24
+.else23:
   %v38 = or i64 0, 0
-  store i64 %v38, ptr %.s27
-  br label %.join25
-.join25:
-  %v33 = load i64, ptr %.s27
+  store i64 %v38, ptr %.s26
+  br label %.join24
+.join24:
+  %v33 = load i64, ptr %.s26
   %v39 = or i64 %v33, 0
   %v41 = or i64 %v3, 0
   %v42 = and i64 %v41, 4294967295

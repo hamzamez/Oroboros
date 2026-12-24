@@ -12,7 +12,7 @@ import "os"
 import "time"
 
 func GenMain() int {
-	var v83c any
+	var v82c any
 	v0 := (os.Args)
 	v1 := len(v0)
 	v3 := (v1 == 2)
@@ -26,119 +26,119 @@ func GenMain() int {
 			var v15 int
 			var v16 error
 			if (v11 == v12) {
-				v19, v20 := v9.ReadValue()
+				v19, v20 := func(v jsontext.Value, err error) (jsontext.Value, error) { return v.Clone(), err }(v9.ReadValue())
 				if (v20 == nil) {
-					v14, v15, v16 = (v19.Clone()), 1, nil
+					v14, v15, v16 = v19, 1, nil
 				} else {
 					v14, v15, v16 = v10, 0, v20
 				}
 			} else {
-				v30 := int(byte(jsontext.KindString))
-				if (v11 == v30) {
-					v34, v35 := v9.ReadToken()
-					if (v35 == nil) {
-						v38 := (v34.String())
-						v39 := (time.RFC3339)
-						v40, v41 := time.Parse(v39, v38)
-						var v43 any
-						if (v41 == nil) {
-							v43 = v40
+				v29 := int(byte(jsontext.KindString))
+				if (v11 == v29) {
+					v33, v34 := v9.ReadToken()
+					if (v34 == nil) {
+						v37 := (v33.String())
+						v38 := (time.RFC3339)
+						v39, v40 := time.Parse(v38, v37)
+						var v42 any
+						if (v40 == nil) {
+							v42 = v39
 						} else {
-							v43 = v38
+							v42 = v37
 						}
-						v14, v15, v16 = v43, 1, nil
+						v14, v15, v16 = v42, 1, nil
 					} else {
-						v14, v15, v16 = v10, 0, v35
+						v14, v15, v16 = v10, 0, v34
 					}
 				} else {
-					v52 := (errors.ErrUnsupported)
-					v14, v15, v16 = v10, 0, v52
+					v51 := (errors.ErrUnsupported)
+					v14, v15, v16 = v10, 0, v51
 				}
 			}
-			var v56 error
+			var v55 error
 			if (v15 == 0) {
-				v56 = v16
+				v55 = v16
 			} else {
-				v56 = nil
+				v55 = nil
 			}
-			return v14, v56
+			return v14, v55
 		}
-		v60 := (json.UnmarshalFromFunc(func(f func(*jsontext.Decoder, any) (any, error)) func(*jsontext.Decoder, *any) error { return func(d *jsontext.Decoder, p *any) (err error) { *p, err = f(d, *p); return } }(v8)))
-		v61 := (json.WithUnmarshalers(v60))
-		v62 := func(v63 time.Time) ([]byte, error) {
-			v66, v67 := json.Marshal((v63.Format(v7)))
-			if (v67 == nil) {
-				return v66, nil
+		v59 := (json.UnmarshalFromFunc(func(f func(*jsontext.Decoder, any) (any, error)) func(*jsontext.Decoder, *any) error { return func(d *jsontext.Decoder, p *any) (err error) { *p, err = f(d, *p); return } }(v8)))
+		v60 := (json.WithUnmarshalers(v59))
+		v61 := func(v62 time.Time) ([]byte, error) {
+			v65, v66 := json.Marshal((v62.Format(v7)))
+			if (v66 == nil) {
+				return v65, nil
 			}
-			v72 := (*new([]byte))
-			return v72, v67
+			v71 := (*new([]byte))
+			return v71, v66
 		}
-		v73 := (json.MarshalFunc[time.Time](v62))
-		v74 := (json.WithMarshalers(v73))
-		v75 := (os.Stdin)
-		v76 := (bufio.NewReader(v75))
-		v78 := (jsontext.NewDecoder(v76))
-		v79 := (os.Stdout)
-		v80 := (bufio.NewWriter(v79))
-		var v82 int
+		v72 := (json.MarshalFunc[time.Time](v61))
+		v73 := (json.WithMarshalers(v72))
+		v74 := (os.Stdin)
+		v75 := (bufio.NewReader(v74))
+		v77 := (jsontext.NewDecoder(v75))
+		v78 := (os.Stdout)
+		v79 := (bufio.NewWriter(v78))
+		var v81 int
 		for {
-			v83c = nil
-			v83 := &v83c
-			v85 := (json.UnmarshalDecode(v78, v83, v61))
-			v86 := (v85 == nil)
-			var v87 error
-			if v86 {
-				v87 = nil
+			v82c = nil
+			v82 := &v82c
+			v84 := (json.UnmarshalDecode(v77, v82, v60))
+			v85 := (v84 == nil)
+			var v86 error
+			if v85 {
+				v86 = nil
 			} else {
-				v87 = v85
+				v86 = v84
 			}
-			v91 := *v83
-			if (!v86) {
-				v95 := (io.EOF)
-				v96 := (errors.Is(v87, v95))
-				var v97 int
-				if v96 {
-					v97 = 0
+			v90 := *v82
+			if (!v85) {
+				v94 := (io.EOF)
+				v95 := (errors.Is(v86, v94))
+				var v96 int
+				if v95 {
+					v96 = 0
 				} else {
-					v99 := (os.Stderr)
-					fmt.Fprintln(v99, "logtime:", v87)
-					v97 = 1
+					v98 := (os.Stderr)
+					fmt.Fprintln(v98, "logtime:", v86)
+					v96 = 1
 				}
-				v82 = v97
+				v81 = v96
 				break
 			}
-			v106 := (json.Deterministic(true))
-			v108 := (json.MarshalWrite(v80, v91, v106, v74))
-			var v110 error
-			var v111 bool
-			if (v108 == nil) {
-				v110, v111 = nil, false
+			v105 := (json.Deterministic(true))
+			v107 := (json.MarshalWrite(v79, v90, v105, v73))
+			var v109 error
+			var v110 bool
+			if (v107 == nil) {
+				v109, v110 = nil, false
 			} else {
-				v110, v111 = v108, true
+				v109, v110 = v107, true
 			}
-			if v111 {
-				v117 := (os.Stderr)
-				fmt.Fprintln(v117, "logtime:", v110)
-				v82 = 1
+			if v110 {
+				v116 := (os.Stderr)
+				fmt.Fprintln(v116, "logtime:", v109)
+				v81 = 1
 				break
 			}
-			v80.WriteString("\n")
+			v79.WriteString("\n")
 			continue
 		}
-		v127 := (v80.Flush())
-		v128 := (v127 == nil)
-		var v129 int
-		if v128 {
-			v129 = v82
+		v126 := (v79.Flush())
+		v127 := (v126 == nil)
+		var v128 int
+		if v127 {
+			v128 = v81
 		} else {
-			v132 := (os.Stderr)
-			fmt.Fprintln(v132, "logtime:", v127)
-			v129 = 1
+			v131 := (os.Stderr)
+			fmt.Fprintln(v131, "logtime:", v126)
+			v128 = 1
 		}
-		v4 = v129
+		v4 = v128
 	} else {
-		v139 := (os.Stderr)
-		fmt.Fprintln(v139, "use: logtime LAYOUT < LOG")
+		v138 := (os.Stderr)
+		fmt.Fprintln(v138, "use: logtime LAYOUT < LOG")
 		v4 = 2
 	}
 	os.Exit(v4)

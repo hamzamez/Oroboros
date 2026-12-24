@@ -357,35 +357,42 @@ func GenMain() int {
 		if (v801 == nil) {
 			v806 := (bytes.NewReader(v800))
 			v807, v808, v809 := image.Decode(v806)
-			var v811 int
+			v810 := (v807 == nil)
+			var v812 int
 			if (v809 == nil) {
-				v814 := (os.Stdout)
-				v815 := (png.Encode(v814, v807))
-				var v817 int
-				if (v815 == nil) {
-					v817 = 0
+				var v815 int
+				if v810 {
+					v815 = 2
 				} else {
-					v823 := (os.Stderr)
-					fmt.Fprintln(v823, "topng:", v815)
-					v817 = 1
+					v819 := (os.Stdout)
+					v820 := (png.Encode(v819, v807))
+					var v822 int
+					if (v820 == nil) {
+						v822 = 0
+					} else {
+						v828 := (os.Stderr)
+						fmt.Fprintln(v828, "topng:", v820)
+						v822 = 1
+					}
+					v815 = v822
 				}
-				v811 = v817
+				v812 = v815
 			} else {
-				v831 := (os.Stderr)
-				v833 := v792[1]
-				fmt.Fprintln(v831, "topng:", v833, v808, v809)
-				v811 = 2
+				v836 := (os.Stderr)
+				v838 := v792[1]
+				fmt.Fprintln(v836, "topng:", v838, v808, v809)
+				v812 = 2
 			}
-			v803 = v811
+			v803 = v812
 		} else {
-			v841 := (os.Stderr)
-			fmt.Fprintln(v841, "topng:", v801)
+			v846 := (os.Stderr)
+			fmt.Fprintln(v846, "topng:", v801)
 			v803 = 2
 		}
 		v796 = v803
 	} else {
-		v848 := (os.Stderr)
-		fmt.Fprintln(v848, "usage: topng FILE > OUT.png")
+		v853 := (os.Stderr)
+		fmt.Fprintln(v853, "usage: topng FILE > OUT.png")
 		v796 = 2
 	}
 	os.Exit(v796)

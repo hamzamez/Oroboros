@@ -165,12 +165,10 @@ func GenMain() int {
 									break
 								}
 								if (int(((v589 % uint64(16)))) < 10) {
-									v605 := ((v589 >> 4))
-									v589, v590 = v605, ((string(rune((48 + int(((v589 % uint64(16)))))))) + v590)
+									v589, v590 = ((v589 >> 4)), ((string(rune((48 + int(((v589 % uint64(16)))))))) + v590)
 									continue
 								}
-								v619 := ((v589 >> 4))
-								v589, v590 = v619, ((string(rune((87 + int(((v589 % uint64(16)))))))) + v590)
+								v589, v590 = ((v589 >> 4)), ((string(rune((87 + int(((v589 % uint64(16)))))))) + v590)
 								continue
 							}
 							fmt.Println(("imagebase " + v590))

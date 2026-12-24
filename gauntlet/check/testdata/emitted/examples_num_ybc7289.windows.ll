@@ -14,23 +14,18 @@ declare dllimport ptr @GetStdHandle(i32)
 define nonnull dereferenceable(8) align 8 ptr @gen_main() #0 {
 entry:
   %v6 = getelementptr i8, ptr @.str.0, i64 0
-  %v7 = load i64, ptr %v6
   %v8 = call i64 @"win/print.write~3039689f36"(ptr %v6)
   %v10 = call i64 @"win/print.write~7635cf7e2b"(ptr @orotbl4568ab18181c7f18_i8)
   %v13 = getelementptr i8, ptr @.str.1, i64 0
-  %v14 = load i64, ptr %v13
   %v15 = call i64 @"win/print.write~3039689f36"(ptr %v13)
   %v17 = call i64 @"win/print.write~7635cf7e2b"(ptr @orotbl4568ab18181c7f18_i8)
   %v19 = getelementptr i8, ptr @.str.2, i64 0
-  %v20 = load i64, ptr %v19
   %v21 = call i64 @"win/print.write~3039689f36"(ptr %v19)
   %v23 = call i64 @"win/print.write~7635cf7e2b"(ptr @orotbl4568ab18181c7f18_i8)
   %v26 = getelementptr i8, ptr @.str.3, i64 0
-  %v27 = load i64, ptr %v26
   %v28 = call i64 @"win/print.write~3039689f36"(ptr %v26)
   %v30 = call i64 @"win/print.write~7635cf7e2b"(ptr @orotbl4568ab18181c7f18_i8)
   %v34 = getelementptr i8, ptr @.str.4, i64 0
-  %v35 = load i64, ptr %v34
   %v36 = call i64 @"win/print.write~3039689f36"(ptr %v34)
   %v38 = call i64 @"win/print.write~7635cf7e2b"(ptr @orotbl4568ab18181c7f18_i8)
   ret ptr @.str.4
@@ -73,8 +68,6 @@ entry:
   %.c20 = trunc i64 %.c19 to i32
   %.c21 = call i32 @WriteFile(ptr %v24, ptr %.c18, i32 %.c20, ptr %v25, ptr null)
   %v27 = sext i32 %.c21 to i64
-  %.c22 = load i32, ptr %v25
-  %v28 = zext i32 %.c22 to i64
   br label %.join14
 .join14:
   br label %.join9
@@ -95,8 +88,6 @@ entry:
   %.c6 = trunc i64 %.c5 to i32
   %.c7 = call i32 @WriteFile(ptr %v2, ptr %.c4, i32 %.c6, ptr %v3, ptr null)
   %v6 = sext i32 %.c7 to i64
-  %.c8 = load i32, ptr %v3
-  %v7 = zext i32 %.c8 to i64
   ret i64 0
 }
 

@@ -13695,3 +13695,422 @@ ir\plants_gen.go:183:41: undefined: PlantJoinsForBuffersAlone, 4ae74a0 for 2, 62
 - new source — `lib/double/windows.oro go`
 - new source — `lib/double/windows.oro java`
 - new source — `lib/double/windows.oro windows`
+
+## 2026-12-24 — on a3322fb5, with uncommitted changes
+
+**Reason:** Windows' headers and their programs, target files read as trees, processes with a supervisor and a clock, one that begins another of itself, Go's channels and select, Go's and Windows' texts for what a guard says and what is known after an arm that ends, the browser review's faults: a product's zero, one zero, an absent entry, a number in a template, a map's length; a key removed from a map; no result stored that nothing reads; and the Go and browser reviews' declarations
+
+2096 runs: 1132 emitted, 964 refused; 11691 of 11693 integer operations bounded, 2696 of 2777 loops proven. compiler pass, differential pass, tooling pass.
+
+410 change(s):
+
+- emitted text changed — `examples/big/fact-limbs.oro windows`
+- emitted text changed — `examples/big/fact.oro windows`
+- emitted text changed — `examples/big/fib.oro windows`
+- emitted text changed — `examples/big/limbs.oro windows`
+- emitted text changed — `examples/big/pair.oro windows`
+- emitted text changed — `examples/big/partitions.oro windows`
+- emitted text changed — `examples/big/pidigits.oro windows`
+- emitted text changed — `examples/big/popcount.oro windows`
+- emitted text changed — `examples/big/power.oro windows`
+- emitted text changed — `examples/big/stein.oro windows`
+- emitted text changed — `examples/callbacks/allwindows.oro windows`
+- emitted text changed — `examples/callbacks/csort.oro windows`
+- emitted text changed — `examples/callbacks/horner.oro browser`
+- emitted text changed — `examples/callbacks/horner.oro windows`
+- emitted text changed — `examples/callbacks/once.oro windows`
+- emitted text changed — `examples/callbacks/visitor.oro windows`
+- emitted text changed — `examples/case/calendar.oro windows`
+- emitted text changed — `examples/clip/paste.oro windows`
+- emitted text changed — `examples/codec/base32law.oro windows`
+- emitted text changed — `examples/codec/base64law.oro windows`
+- emitted text changed — `examples/crypto/dsaverify.oro go`
+- emitted text changed — `examples/errors/expect.oro windows`
+- emitted text changed — `examples/errors/ignore.oro windows`
+- emitted text changed — `examples/hash/crc32.oro windows`
+- emitted text changed — `examples/hash/fnv.oro go`
+- emitted text changed — `examples/hash/fnv.oro windows`
+- emitted text changed — `examples/hash/random.oro windows`
+- emitted text changed — `examples/image/flipbook.oro go`
+- emitted text changed — `examples/image/topng.oro go`
+- emitted text changed — `examples/io/cmp.oro windows`
+- emitted text changed — `examples/io/count.oro windows`
+- emitted text changed — `examples/io/freq.oro windows`
+- emitted text changed — `examples/io/jsonfmt.oro windows`
+- emitted text changed — `examples/io/roundtrip.oro windows`
+- emitted text changed — `examples/io/wc.oro windows`
+- compiler output changed — `examples/json/logtime.oro browser`
+- emitted text changed — `examples/json/logtime.oro go`
+- compiler output changed — `examples/json/logtime.oro java`
+- compiler output changed — `examples/json/logtime.oro windows`
+- emitted text changed — `examples/json/peg.oro browser`
+- emitted text changed — `examples/json/peg.oro windows`
+- emitted text changed — `examples/json/tokenize.oro windows`
+- emitted text changed — `examples/json/tree.oro windows`
+- emitted text changed — `examples/kara/workspace.oro windows`
+- emitted text changed — `examples/lines/hours.oro go`
+- emitted text changed — `examples/lines/samelines.oro go`
+- emitted text changed — `examples/lines/weblog.oro go`
+- emitted text changed — `examples/logic/anagram.oro windows`
+- emitted text changed — `examples/logic/bsearch.oro windows`
+- emitted text changed — `examples/logic/cards.oro windows`
+- emitted text changed — `examples/logic/eratosthenes.oro windows`
+- emitted text changed — `examples/logic/horner.oro windows`
+- emitted text changed — `examples/logic/leap.oro windows`
+- emitted text changed — `examples/logic/linkrev.oro windows`
+- emitted text changed — `examples/logic/lookup.oro windows`
+- emitted text changed — `examples/logic/maximum.oro windows`
+- emitted text changed — `examples/logic/merge.oro windows`
+- emitted text changed — `examples/logic/midpoint.oro windows`
+- emitted text changed — `examples/logic/msort.oro windows`
+- emitted text changed — `examples/logic/segment.oro windows`
+- emitted text changed — `examples/logic/sorted.oro windows`
+- emitted text changed — `examples/logic/sum.oro windows`
+- emitted text changed — `examples/logic/windowtext.oro windows`
+- emitted text changed — `examples/map/catalan.oro windows`
+- emitted text changed — `examples/map/collatz.oro windows`
+- emitted text changed — `examples/map/hailstone.oro browser`
+- emitted text changed — `examples/map/hailstone.oro windows`
+- emitted text changed — `examples/map/twosum.oro windows`
+- new source — `examples/map/window.oro browser`
+- new source — `examples/map/window.oro go`
+- new source — `examples/map/window.oro java`
+- new source — `examples/map/window.oro windows`
+- emitted text changed — `examples/map/words.oro windows`
+- emitted text changed — `examples/native/caret-win.oro windows`
+- emitted text changed — `examples/native/centroid.oro windows`
+- emitted text changed — `examples/native/dot.oro windows`
+- emitted text changed — `examples/native/dpi-win.oro windows`
+- emitted text changed — `examples/native/find-win.oro windows`
+- emitted text changed — `examples/native/generic-win.oro windows`
+- emitted text changed — `examples/native/header-win.oro windows`
+- emitted text changed — `examples/native/hello-win.oro windows`
+- emitted text changed — `examples/native/listview-win.oro windows`
+- emitted text changed — `examples/native/note-win.oro windows`
+- emitted text changed — `examples/native/report-java.oro java`
+- emitted text changed — `examples/native/report-win.oro windows`
+- emitted text changed — `examples/native/shortcircuit-win.oro windows`
+- compiler output changed — `examples/native/sieve-js.oro browser`
+- emitted text changed — `examples/native/smooth-go.oro windows`
+- emitted text changed — `examples/native/smooth-java.oro java`
+- emitted text changed — `examples/native/smooth-js.oro browser`
+- emitted text changed — `examples/native/tail-win.oro windows`
+- emitted text changed — `examples/native/wndproc-win.oro windows`
+- emitted text changed — `examples/native/wordcount-win.oro windows`
+- emitted text changed — `examples/net/forward.oro go`
+- emitted text changed — `examples/net/gateway.oro go`
+- emitted text changed — `examples/net/smoke.oro go`
+- emitted text changed — `examples/net/trust.oro go`
+- emitted text changed — `examples/num/cash.oro windows`
+- emitted text changed — `examples/num/closest.oro browser`
+- emitted text changed — `examples/num/closest.oro windows`
+- emitted text changed — `examples/num/exp.oro go`
+- emitted text changed — `examples/num/heron.oro browser`
+- emitted text changed — `examples/num/heron.oro go`
+- emitted text changed — `examples/num/heron.oro windows`
+- emitted text changed — `examples/num/ledger.oro windows`
+- emitted text changed — `examples/num/response.oro go`
+- emitted text changed — `examples/num/ybc7289.oro windows`
+- emitted text changed — `examples/os/busy.oro go`
+- compiler output changed — `examples/os/every.oro browser`
+- emitted text changed — `examples/os/every.oro go`
+- compiler output changed — `examples/os/every.oro java`
+- compiler output changed — `examples/os/every.oro windows`
+- emitted text changed — `examples/os/golden.oro go`
+- emitted text changed — `examples/os/older.oro go`
+- compiler output changed — `examples/os/pace.oro browser`
+- emitted text changed — `examples/os/pace.oro go`
+- compiler output changed — `examples/os/pace.oro java`
+- compiler output changed — `examples/os/pace.oro windows`
+- emitted text changed — `examples/os/psum.oro go`
+- new source — `examples/os/sums.oro browser`
+- new source — `examples/os/sums.oro go`
+- new source — `examples/os/sums.oro java`
+- new source — `examples/os/sums.oro windows`
+- emitted text changed — `examples/os/tarls.oro go`
+- emitted text changed — `examples/page/bounce.oro browser`
+- emitted text changed — `examples/page/chart.oro browser`
+- emitted text changed — `examples/page/chat.oro browser`
+- emitted text changed — `examples/page/codecs.oro browser`
+- compiler output changed — `examples/page/codecs.oro go`
+- compiler output changed — `examples/page/codecs.oro java`
+- compiler output changed — `examples/page/codecs.oro windows`
+- emitted text changed — `examples/page/contacts.oro browser`
+- emitted text changed — `examples/page/disc.oro browser`
+- emitted text changed — `examples/page/drawer.oro browser`
+- emitted text changed — `examples/page/far.oro browser`
+- emitted text changed — `examples/page/filter.oro browser`
+- emitted text changed — `examples/page/find.oro browser`
+- emitted text changed — `examples/page/hash.oro browser`
+- compiler output changed — `examples/page/hash.oro go`
+- compiler output changed — `examples/page/hash.oro java`
+- compiler output changed — `examples/page/hash.oro windows`
+- emitted text changed — `examples/page/link.oro browser`
+- emitted text changed — `examples/page/mandel.oro browser`
+- emitted text changed — `examples/page/metronome.oro browser`
+- emitted text changed — `examples/page/mirror.oro browser`
+- compiler output changed — `examples/page/mirror.oro go`
+- compiler output changed — `examples/page/mirror.oro java`
+- compiler output changed — `examples/page/mirror.oro windows`
+- emitted text changed — `examples/page/notes.oro browser`
+- emitted text changed — `examples/page/player.oro browser`
+- emitted text changed — `examples/page/record.oro browser`
+- emitted text changed — `examples/page/ring.oro browser`
+- emitted text changed — `examples/page/rules.oro browser`
+- emitted text changed — `examples/page/shade.oro browser`
+- emitted text changed — `examples/page/shelf.oro browser`
+- emitted text changed — `examples/page/signed.oro browser`
+- compiler output changed — `examples/page/signed.oro go`
+- compiler output changed — `examples/page/signed.oro java`
+- compiler output changed — `examples/page/signed.oro windows`
+- emitted text changed — `examples/page/signup.oro browser`
+- emitted text changed — `examples/page/sorted.oro browser`
+- emitted text changed — `examples/page/tabs.oro browser`
+- emitted text changed — `examples/page/todo.oro browser`
+- emitted text changed — `examples/page/tone.oro browser`
+- emitted text changed — `examples/page/transcript.oro browser`
+- emitted text changed — `examples/page/triangle.oro browser`
+- emitted text changed — `examples/page/words.oro browser`
+- emitted text changed — `examples/pe/pe.oro go`
+- emitted text changed — `examples/pe/pe.oro windows`
+- new source — `examples/processes/front.oro browser`
+- new source — `examples/processes/front.oro go`
+- new source — `examples/processes/front.oro java`
+- new source — `examples/processes/front.oro windows`
+- new source — `examples/processes/group.oro browser`
+- new source — `examples/processes/group.oro go`
+- new source — `examples/processes/group.oro java`
+- new source — `examples/processes/group.oro windows`
+- new source — `examples/processes/late.oro browser`
+- new source — `examples/processes/late.oro go`
+- new source — `examples/processes/late.oro java`
+- new source — `examples/processes/late.oro windows`
+- new source — `examples/processes/primes.oro browser`
+- new source — `examples/processes/primes.oro go`
+- new source — `examples/processes/primes.oro java`
+- new source — `examples/processes/primes.oro windows`
+- new source — `examples/processes/room.oro browser`
+- new source — `examples/processes/room.oro go`
+- new source — `examples/processes/room.oro java`
+- new source — `examples/processes/room.oro windows`
+- new source — `examples/processes/total.oro browser`
+- new source — `examples/processes/total.oro go`
+- new source — `examples/processes/total.oro java`
+- new source — `examples/processes/total.oro windows`
+- emitted text changed — `examples/table/idot.oro windows`
+- emitted text changed — `examples/table/magic.oro windows`
+- emitted text changed — `examples/table/pascal.oro windows`
+- emitted text changed — `examples/table/shoelace.oro windows`
+- emitted text changed — `examples/table/sieve-win.oro windows`
+- emitted text changed — `examples/table/sudoku.oro windows`
+- compiler output changed — `examples/text/mixed.oro go`
+- new source — `examples/win/acl.oro browser`
+- new source — `examples/win/acl.oro go`
+- new source — `examples/win/acl.oro java`
+- new source — `examples/win/acl.oro windows`
+- new source — `examples/win/catalog.oro browser`
+- new source — `examples/win/catalog.oro go`
+- new source — `examples/win/catalog.oro java`
+- new source — `examples/win/catalog.oro windows`
+- new source — `examples/win/changes.oro browser`
+- new source — `examples/win/changes.oro go`
+- new source — `examples/win/changes.oro java`
+- new source — `examples/win/changes.oro windows`
+- new source — `examples/win/chart.oro browser`
+- new source — `examples/win/chart.oro go`
+- new source — `examples/win/chart.oro java`
+- new source — `examples/win/chart.oro windows`
+- new source — `examples/win/devices.oro browser`
+- new source — `examples/win/devices.oro go`
+- new source — `examples/win/devices.oro java`
+- new source — `examples/win/devices.oro windows`
+- new source — `examples/win/drivers.oro browser`
+- new source — `examples/win/drivers.oro go`
+- new source — `examples/win/drivers.oro java`
+- new source — `examples/win/drivers.oro windows`
+- new source — `examples/win/drives.oro browser`
+- new source — `examples/win/drives.oro go`
+- new source — `examples/win/drives.oro java`
+- new source — `examples/win/drives.oro windows`
+- new source — `examples/win/edition.oro browser`
+- new source — `examples/win/edition.oro go`
+- new source — `examples/win/edition.oro java`
+- new source — `examples/win/edition.oro windows`
+- new source — `examples/win/explain.oro browser`
+- new source — `examples/win/explain.oro go`
+- new source — `examples/win/explain.oro java`
+- new source — `examples/win/explain.oro windows`
+- new source — `examples/win/family.oro browser`
+- new source — `examples/win/family.oro go`
+- new source — `examples/win/family.oro java`
+- new source — `examples/win/family.oro windows`
+- new source — `examples/win/figures.oro browser`
+- new source — `examples/win/figures.oro go`
+- new source — `examples/win/figures.oro java`
+- new source — `examples/win/figures.oro windows`
+- new source — `examples/win/fold.oro browser`
+- new source — `examples/win/fold.oro go`
+- new source — `examples/win/fold.oro java`
+- new source — `examples/win/fold.oro windows`
+- new source — `examples/win/link.oro browser`
+- new source — `examples/win/link.oro go`
+- new source — `examples/win/link.oro java`
+- new source — `examples/win/link.oro windows`
+- new source — `examples/win/mirror.oro browser`
+- new source — `examples/win/mirror.oro go`
+- new source — `examples/win/mirror.oro java`
+- new source — `examples/win/mirror.oro windows`
+- new source — `examples/win/money.oro browser`
+- new source — `examples/win/money.oro go`
+- new source — `examples/win/money.oro java`
+- new source — `examples/win/money.oro windows`
+- new source — `examples/win/monitors.oro browser`
+- new source — `examples/win/monitors.oro go`
+- new source — `examples/win/monitors.oro java`
+- new source — `examples/win/monitors.oro windows`
+- new source — `examples/win/network.oro browser`
+- new source — `examples/win/network.oro go`
+- new source — `examples/win/network.oro java`
+- new source — `examples/win/network.oro windows`
+- new source — `examples/win/numbered.oro browser`
+- new source — `examples/win/numbered.oro go`
+- new source — `examples/win/numbered.oro java`
+- new source — `examples/win/numbered.oro windows`
+- new source — `examples/win/parent.oro browser`
+- new source — `examples/win/parent.oro go`
+- new source — `examples/win/parent.oro java`
+- new source — `examples/win/parent.oro windows`
+- new source — `examples/win/paths.oro browser`
+- new source — `examples/win/paths.oro go`
+- new source — `examples/win/paths.oro java`
+- new source — `examples/win/paths.oro windows`
+- new source — `examples/win/ping.oro browser`
+- new source — `examples/win/ping.oro go`
+- new source — `examples/win/ping.oro java`
+- new source — `examples/win/ping.oro windows`
+- new source — `examples/win/rights.oro browser`
+- new source — `examples/win/rights.oro go`
+- new source — `examples/win/rights.oro java`
+- new source — `examples/win/rights.oro windows`
+- new source — `examples/win/roots.oro browser`
+- new source — `examples/win/roots.oro go`
+- new source — `examples/win/roots.oro java`
+- new source — `examples/win/roots.oro windows`
+- new source — `examples/win/shades.oro browser`
+- new source — `examples/win/shades.oro go`
+- new source — `examples/win/shades.oro java`
+- new source — `examples/win/shades.oro windows`
+- new source — `examples/win/sound.oro browser`
+- new source — `examples/win/sound.oro go`
+- new source — `examples/win/sound.oro java`
+- new source — `examples/win/sound.oro windows`
+- new source — `examples/win/squeeze.oro browser`
+- new source — `examples/win/squeeze.oro go`
+- new source — `examples/win/squeeze.oro java`
+- new source — `examples/win/squeeze.oro windows`
+- new source — `examples/win/sums.oro browser`
+- new source — `examples/win/sums.oro go`
+- new source — `examples/win/sums.oro java`
+- new source — `examples/win/sums.oro windows`
+- new source — `examples/win/timed.oro browser`
+- new source — `examples/win/timed.oro go`
+- new source — `examples/win/timed.oro java`
+- new source — `examples/win/timed.oro windows`
+- new source — `examples/win/uncovered.oro browser`
+- new source — `examples/win/uncovered.oro go`
+- new source — `examples/win/uncovered.oro java`
+- new source — `examples/win/uncovered.oro windows`
+- new source — `examples/win/uuid.oro browser`
+- new source — `examples/win/uuid.oro go`
+- new source — `examples/win/uuid.oro java`
+- new source — `examples/win/uuid.oro windows`
+- new source — `examples/win/vault.oro browser`
+- new source — `examples/win/vault.oro go`
+- new source — `examples/win/vault.oro java`
+- new source — `examples/win/vault.oro windows`
+- new source — `examples/win/version.oro browser`
+- new source — `examples/win/version.oro go`
+- new source — `examples/win/version.oro java`
+- new source — `examples/win/version.oro windows`
+- new source — `examples/win/volumes.oro browser`
+- new source — `examples/win/volumes.oro go`
+- new source — `examples/win/volumes.oro java`
+- new source — `examples/win/volumes.oro windows`
+- new source — `examples/win/walk.oro browser`
+- new source — `examples/win/walk.oro go`
+- new source — `examples/win/walk.oro java`
+- new source — `examples/win/walk.oro windows`
+- new source — `examples/win/web.oro browser`
+- new source — `examples/win/web.oro go`
+- new source — `examples/win/web.oro java`
+- new source — `examples/win/web.oro windows`
+- new source — `examples/win/words.oro browser`
+- new source — `examples/win/words.oro go`
+- new source — `examples/win/words.oro java`
+- new source — `examples/win/words.oro windows`
+- emitted text changed — `examples/xml/sitemap.oro go`
+- emitted text changed — `gauntlet/differential/cases/ascription-double.oro go`
+- emitted text changed — `gauntlet/differential/cases/asked.oro browser`
+- emitted text changed — `gauntlet/differential/cases/big-bits.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-divmod.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-negmid.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-popcount.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-sign.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-signed-ops.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-stein.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-subdiv.oro windows`
+- emitted text changed — `gauntlet/differential/cases/bits-edges.oro windows`
+- emitted text changed — `gauntlet/differential/cases/bits.oro browser`
+- emitted text changed — `gauntlet/differential/cases/bits.oro windows`
+- emitted text changed — `gauntlet/differential/cases/bloch-midpoint.oro windows`
+- emitted text changed — `gauntlet/differential/cases/bytes-table.oro windows`
+- emitted text changed — `gauntlet/differential/cases/codecs.oro browser`
+- emitted text changed — `gauntlet/differential/cases/codecs.oro windows`
+- emitted text changed — `gauntlet/differential/cases/double-word.oro go`
+- emitted text changed — `gauntlet/differential/cases/eq.oro browser`
+- emitted text changed — `gauntlet/differential/cases/eq.oro go`
+- emitted text changed — `gauntlet/differential/cases/eq.oro java`
+- emitted text changed — `gauntlet/differential/cases/eq.oro windows`
+- emitted text changed — `gauntlet/differential/cases/fnv64-fold.oro browser`
+- emitted text changed — `gauntlet/differential/cases/fnv64-fold.oro windows`
+- emitted text changed — `gauntlet/differential/cases/fnv64.oro browser`
+- emitted text changed — `gauntlet/differential/cases/int-decimal.oro browser`
+- emitted text changed — `gauntlet/differential/cases/int-decimal.oro windows`
+- emitted text changed — `gauntlet/differential/cases/lexorder.oro windows`
+- emitted text changed — `gauntlet/differential/cases/limb-subdiv.oro windows`
+- new source — `gauntlet/differential/cases/map-remove.oro browser`
+- new source — `gauntlet/differential/cases/map-remove.oro go`
+- new source — `gauntlet/differential/cases/map-remove.oro java`
+- new source — `gauntlet/differential/cases/map-remove.oro windows`
+- emitted text changed — `gauntlet/differential/cases/mod64.oro windows`
+- emitted text changed — `gauntlet/differential/cases/nonempty.oro windows`
+- emitted text changed — `gauntlet/differential/cases/nulfree.oro windows`
+- emitted text changed — `gauntlet/differential/cases/packet.oro windows`
+- emitted text changed — `gauntlet/differential/cases/pairs.oro windows`
+- emitted text changed — `gauntlet/differential/cases/parts.oro browser`
+- emitted text changed — `gauntlet/differential/cases/parts.oro windows`
+- emitted text changed — `gauntlet/differential/cases/payload-parts.oro windows`
+- emitted text changed — `gauntlet/differential/cases/pow-big.oro windows`
+- emitted text changed — `gauntlet/differential/cases/pow.oro browser`
+- emitted text changed — `gauntlet/differential/cases/quotient-corner.oro windows`
+- emitted text changed — `gauntlet/differential/cases/render.oro windows`
+- emitted text changed — `gauntlet/differential/cases/rotate-variable.oro windows`
+- emitted text changed — `gauntlet/differential/cases/shift-div.oro browser`
+- emitted text changed — `gauntlet/differential/cases/sort-places.oro windows`
+- emitted text changed — `gauntlet/differential/cases/table-eq.oro windows`
+- emitted text changed — `gauntlet/differential/cases/utf8-widths.oro windows`
+- emitted text changed — `gauntlet/differential/cases/wide-seed.oro windows`
+- new source — `lib/clock.oro browser`
+- new source — `lib/clock.oro go`
+- new source — `lib/clock.oro java`
+- new source — `lib/clock.oro windows`
+- emitted text changed — `lib/num/u128.oro windows`
+- new source — `lib/select.oro browser`
+- new source — `lib/select.oro go`
+- new source — `lib/select.oro java`
+- new source — `lib/select.oro windows`
+- new source — `lib/supervise.oro browser`
+- new source — `lib/supervise.oro go`
+- new source — `lib/supervise.oro java`
+- new source — `lib/supervise.oro windows`
+- emitted text changed — `lib/win/print.oro windows`

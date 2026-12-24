@@ -17,7 +17,7 @@ export function genMain() {
 		v3 = 1;
 		v4 = null;
 	} else {
-		const v7 = (((x) => x instanceof HTMLCanvasElement ? x : null)(v1));
+		const v7 = (((x) => typeof HTMLCanvasElement === "function" && x instanceof HTMLCanvasElement ? x : null)(v1));
 		if ((v7 === null)) {
 			v3 = 1;
 			v4 = null;
@@ -27,7 +27,7 @@ export function genMain() {
 				v3 = 1;
 				v4 = null;
 			} else {
-				const v16 = (((x) => x instanceof CanvasRenderingContext2D ? x : null)(v12));
+				const v16 = (((x) => typeof CanvasRenderingContext2D === "function" && x instanceof CanvasRenderingContext2D ? x : null)(v12));
 				if ((v16 === null)) {
 					v3 = 1;
 					v4 = null;
@@ -52,7 +52,7 @@ export function genMain() {
 		genMain_slot8_0 = 0;
 		const v48 = (window.window);
 		const v50 = (v51) => {
-			const v52 = (((x) => x instanceof KeyboardEvent ? x : null)(v51));
+			const v52 = (((x) => typeof KeyboardEvent === "function" && x instanceof KeyboardEvent ? x : null)(v51));
 			if ((v52 === null)) {
 			} else {
 				const v54 = (v52.key);
@@ -68,7 +68,7 @@ export function genMain() {
 		v48.addEventListener("keydown", v50);
 		const v65 = (window.window);
 		const v67 = (v68) => {
-			const v69 = (((x) => x instanceof KeyboardEvent ? x : null)(v68));
+			const v69 = (((x) => typeof KeyboardEvent === "function" && x instanceof KeyboardEvent ? x : null)(v68));
 			if ((v69 === null)) {
 			} else {
 				const v71 = (v69.key);
@@ -93,7 +93,7 @@ export function genMain() {
 					v87 = 0;
 					break;
 				}
-				const v97 = (((x) => x instanceof Gamepad ? x : null)(v85[v88]));
+				const v97 = (((x) => typeof Gamepad === "function" && x instanceof Gamepad ? x : null)(v85[v88]));
 				const v98 = (v97 === null);
 				let v99;
 				if (v98) {
@@ -109,7 +109,7 @@ export function genMain() {
 				break;
 			}
 			const v133 = (genMain_slot6_0);
-			const v136 = (v133 + (4 * ((v83 === 0) ? v87 : v83)));
+			const v136 = (v133 + (4 * ((v83 === 0) ? v87 : v83) + 0));
 			genMain_slot6_0 = ((v136 < 0) ? 0 : ((v136 > 272) ? 272 : v136));
 			const v150 = (genMain_slot2_0);
 			const v151 = (genMain_slot4_0);

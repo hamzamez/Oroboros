@@ -7,13 +7,14 @@ import "fmt"
 import "math"
 import "math/cmplx"
 import "os"
+import "slices"
 import "strconv"
 
 func GenMain() int {
 	v3 := (flag.Int("n", 8, "how many steps from 0 to a half"))
 	flag.Parse()
 	v5 := int(*v3)
-	v6 := (flag.Args())
+	v6 := (slices.Clone(flag.Args()))
 	var v9 int = 0
 	var v8 int
 	for ; ; v9 = (v9 + 1) {

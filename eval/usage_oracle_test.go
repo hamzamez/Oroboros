@@ -69,11 +69,17 @@ func usageAgreement(t *testing.T) (disagree []string, params, programs int) {
 			}
 			for _, m := range mods {
 				u := &core.UsageEnv{Defs: m.defs}
-				for _, n := range m.names {
-					q := n
-					if m.path != "" {
-						q = m.path + "." + n
+				full := func(n string) string { return strings.TrimPrefix(m.path+"."+n, ".") }
+				for _, n := range m.names { // a process that begins another of itself: what it hands that one is another's, and 𝒰, of what is inlined, is no recursion's
+					if reaches(r.Defs, full(n), full(n), map[string]bool{}) {
+						delete(m.defs, n)
 					}
+				}
+				for _, n := range m.names {
+					if m.defs[n] == nil {
+						continue
+					}
+					q := full(n)
 					if _, own := r.Defs[q+core.OwnSuffix]; own {
 						q += core.OwnSuffix
 					}
@@ -121,6 +127,33 @@ func lentCell(c *core.Claim, j int) bool {
 	}
 	f, ok := a.Fn.(*core.Var)
 	return ok && f.Name == "cell"
+}
+
+// reaches is whether the definition from names to, itself or through others.
+func reaches(defs map[string]*core.Term, from, to string, seen map[string]bool) bool {
+	found := false
+	var walk func(t *core.Term)
+	walk = func(t *core.Term) {
+		if t == nil || found {
+			return
+		}
+		if t.Kind == core.KName {
+			n := t.Name
+			if defs[n] == nil { // the module's own, by its interface or by its body
+				n = strings.TrimSuffix(n, core.OwnSuffix)
+			}
+			if found = n == to; !found && !seen[n] {
+				seen[n] = true
+				found = reaches(defs, n, to, seen)
+			}
+		}
+		for _, k := range t.Kids {
+			walk(k)
+		}
+	}
+	walk(defs[from])
+	walk(defs[from+core.OwnSuffix])
+	return found
 }
 
 // handedOn is whether a definition's parameter j is passed bare to a definition of the program somewhere in its body: there 𝒰

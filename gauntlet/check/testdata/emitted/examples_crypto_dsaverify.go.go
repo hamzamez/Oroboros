@@ -70,7 +70,7 @@ func GenMain() int {
 					if v100 {
 						v102h := sha1.Sum(v91)
 						v102 := v102h[:]
-						v113 := int(((((uint64(int(((&dsa.Parameters{P: v38.P, Q: v38.Q, G: v38.G}).Q).BitLen())) + uint64(7))) / uint64(8))))
+						v113 := int(((((uint64(int(((&v38.Parameters).Q).BitLen())) + uint64(7))) / uint64(8))))
 						var v116 int
 						if (v113 < len(v102)) {
 							v116 = v113
@@ -139,7 +139,7 @@ func GenMain() int {
 					} else {
 						v363h := sha256.Sum256(v91)
 						v363 := v363h[:]
-						v374 := int(((((uint64(int(((&dsa.Parameters{P: v38.P, Q: v38.Q, G: v38.G}).Q).BitLen())) + uint64(7))) / uint64(8))))
+						v374 := int(((((uint64(int(((&v38.Parameters).Q).BitLen())) + uint64(7))) / uint64(8))))
 						var v377 int
 						if (v374 < len(v363)) {
 							v377 = v374

@@ -84,7 +84,8 @@ func GenMain() int {
 							if (v136 >= v23) {
 								break
 							}
-							v148 := (palette.Plan9)
+							v148h := palette.Plan9
+							v148 := v148h[:]
 							v149 := len(v148)
 							v150 := make([]color.Color, v149)
 							var v153 int = 0
@@ -149,7 +150,8 @@ func GenMain() int {
 								break
 							}
 							v247 := (v211.Bounds())
-							v251 := (palette.Plan9)
+							v251h := palette.Plan9
+							v251 := v251h[:]
 							v252 := len(v251)
 							v253 := make([]color.Color, v252)
 							var v256 int = 0

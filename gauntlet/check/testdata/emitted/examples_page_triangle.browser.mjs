@@ -10,7 +10,7 @@ export function genMain() {
 		v3 = 1;
 		v4 = null;
 	} else {
-		const v7 = (((x) => x instanceof HTMLCanvasElement ? x : null)(v1));
+		const v7 = (((x) => typeof HTMLCanvasElement === "function" && x instanceof HTMLCanvasElement ? x : null)(v1));
 		if ((v7 === null)) {
 			v3 = 1;
 			v4 = null;
@@ -20,7 +20,7 @@ export function genMain() {
 				v3 = 1;
 				v4 = null;
 			} else {
-				const v16 = (((x) => x instanceof WebGLRenderingContext ? x : null)(v12));
+				const v16 = (((x) => typeof WebGLRenderingContext === "function" && x instanceof WebGLRenderingContext ? x : null)(v12));
 				if ((v16 === null)) {
 					v3 = 1;
 					v4 = null;

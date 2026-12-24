@@ -10,7 +10,7 @@ export function genMain() {
 		const v9 = (document.getElementById("rule"));
 		if ((v9 === null)) {
 		} else {
-			const v13 = (((x) => x instanceof HTMLInputElement ? x : null)(v9));
+			const v13 = (((x) => typeof HTMLInputElement === "function" && x instanceof HTMLInputElement ? x : null)(v9));
 			if ((v13 === null)) {
 			} else {
 				const v18 = (v19) => {
@@ -62,7 +62,7 @@ export function genMain() {
 			const v72 = (v71.target);
 			if ((v72 === null)) {
 			} else {
-				const v76 = (((x) => x instanceof HTMLLIElement ? x : null)(v72));
+				const v76 = (((x) => typeof HTMLLIElement === "function" && x instanceof HTMLLIElement ? x : null)(v72));
 				if ((v76 === null)) {
 				} else {
 					const v80 = (v76.previousElementSibling);

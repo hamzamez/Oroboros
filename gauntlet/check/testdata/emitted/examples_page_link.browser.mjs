@@ -4,7 +4,7 @@ export function genMain() {
 	const v1 = (document.getElementById("address"));
 	if ((v1 === null)) {
 	} else {
-		const v5 = (((x) => x instanceof HTMLInputElement ? x : null)(v1));
+		const v5 = (((x) => typeof HTMLInputElement === "function" && x instanceof HTMLInputElement ? x : null)(v1));
 		if ((v5 === null)) {
 		} else {
 			const v10 = (v11) => {

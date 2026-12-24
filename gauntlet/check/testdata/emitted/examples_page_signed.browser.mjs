@@ -10,10 +10,10 @@ export function genMain() {
 			if ((v9 === null)) {
 				v11 = "";
 			} else {
-				const v15 = (((x) => x instanceof HTMLInputElement ? x : null)(v9));
+				const v15 = (((x) => typeof HTMLInputElement === "function" && x instanceof HTMLInputElement ? x : null)(v9));
 				let v17;
 				if ((v15 === null)) {
-					const v20 = (((x) => x instanceof HTMLTextAreaElement ? x : null)(v9));
+					const v20 = (((x) => typeof HTMLTextAreaElement === "function" && x instanceof HTMLTextAreaElement ? x : null)(v9));
 					let v22;
 					if ((v20 === null)) {
 						v22 = "";
@@ -99,10 +99,10 @@ export function genMain() {
 					if ((v230 === null)) {
 						v232 = "";
 					} else {
-						const v236 = (((x) => x instanceof HTMLInputElement ? x : null)(v230));
+						const v236 = (((x) => typeof HTMLInputElement === "function" && x instanceof HTMLInputElement ? x : null)(v230));
 						let v238;
 						if ((v236 === null)) {
-							const v241 = (((x) => x instanceof HTMLTextAreaElement ? x : null)(v230));
+							const v241 = (((x) => typeof HTMLTextAreaElement === "function" && x instanceof HTMLTextAreaElement ? x : null)(v230));
 							let v243;
 							if ((v241 === null)) {
 								v243 = "";
@@ -122,10 +122,10 @@ export function genMain() {
 					if ((v252 === null)) {
 						v254 = "";
 					} else {
-						const v258 = (((x) => x instanceof HTMLInputElement ? x : null)(v252));
+						const v258 = (((x) => typeof HTMLInputElement === "function" && x instanceof HTMLInputElement ? x : null)(v252));
 						let v260;
 						if ((v258 === null)) {
-							const v263 = (((x) => x instanceof HTMLTextAreaElement ? x : null)(v252));
+							const v263 = (((x) => typeof HTMLTextAreaElement === "function" && x instanceof HTMLTextAreaElement ? x : null)(v252));
 							let v265;
 							if ((v263 === null)) {
 								v265 = "";
@@ -141,57 +141,65 @@ export function genMain() {
 						v254 = v260;
 					}
 					const v273 = (window.crypto);
-					const v274 = (v273.subtle);
-					const v277 = (({ hash: "SHA-256", name: "HMAC" }));
-					const v279 = (new TextEncoder());
-					const v280 = (v279.encode(v254));
-					const v283 = [("verify")];
-					const v284 = (v274.importKey(("raw"), v280, v277, false, v283));
-					const v285 = (v286) => {
-						const v287 = (new TextEncoder());
-						const v288 = (v287.encode(v232));
-						const v290 = (v274.verify("HMAC", v286, v108, v288));
-						const v291 = (v292) => {
-							const v293 = (v292 ? "signed with this secret" : "not signed with this secret");
-							const v297 = (document.getElementById("answer"));
-							if ((v297 === null)) {
-							} else {
-								v297.textContent = v293;
-							}
-							return;
-						};
-						const v303 = (v304) => {
-							const v306 = (document.getElementById("answer"));
-							if ((v306 === null)) {
-							} else {
-								v306.textContent = "cannot be checked";
-							}
-							return;
-						};
-						v290.then(v291, v303);
-						return;
-					};
-					const v315 = (v316) => {
-						const v318 = (document.getElementById("answer"));
-						if ((v318 === null)) {
+					const v274 = ((v273.subtle ?? null));
+					if ((v274 === null)) {
+						const v278 = (document.getElementById("answer"));
+						if ((v278 === null)) {
 						} else {
-							v318.textContent = "a secret has a letter";
+							v278.textContent = "cannot be checked over plain http";
 						}
-						return;
-					};
-					v284.then(v285, v315);
-				} else {
-					const v328 = (document.getElementById("answer"));
-					if ((v328 === null)) {
 					} else {
-						v328.textContent = "a signature is 64 digits";
+						const v287 = (({ hash: "SHA-256", name: "HMAC" }));
+						const v289 = (new TextEncoder());
+						const v290 = (v289.encode(v254));
+						const v293 = [("verify")];
+						const v294 = (v274.importKey(("raw"), v290, v287, false, v293));
+						const v295 = (v296) => {
+							const v297 = (new TextEncoder());
+							const v298 = (v297.encode(v232));
+							const v300 = (v274.verify("HMAC", v296, v108, v298));
+							const v301 = (v302) => {
+								const v303 = (v302 ? "signed with this secret" : "not signed with this secret");
+								const v307 = (document.getElementById("answer"));
+								if ((v307 === null)) {
+								} else {
+									v307.textContent = v303;
+								}
+								return;
+							};
+							const v313 = (v314) => {
+								const v316 = (document.getElementById("answer"));
+								if ((v316 === null)) {
+								} else {
+									v316.textContent = "cannot be checked";
+								}
+								return;
+							};
+							v300.then(v301, v313);
+							return;
+						};
+						const v325 = (v326) => {
+							const v328 = (document.getElementById("answer"));
+							if ((v328 === null)) {
+							} else {
+								v328.textContent = "a secret has a letter";
+							}
+							return;
+						};
+						v294.then(v295, v325);
+					}
+				} else {
+					const v338 = (document.getElementById("answer"));
+					if ((v338 === null)) {
+					} else {
+						v338.textContent = "a signature is 64 digits";
 					}
 				}
 			} else {
-				const v336 = (document.getElementById("answer"));
-				if ((v336 === null)) {
+				const v346 = (document.getElementById("answer"));
+				if ((v346 === null)) {
 				} else {
-					v336.textContent = "a signature is 64 digits";
+					v346.textContent = "a signature is 64 digits";
 				}
 			}
 			return;

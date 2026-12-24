@@ -9,7 +9,7 @@ export function genMain() {
 			const v10 = (document.getElementById("what"));
 			if ((v10 === null)) {
 			} else {
-				const v14 = (((x) => x instanceof HTMLInputElement ? x : null)(v10));
+				const v14 = (((x) => typeof HTMLInputElement === "function" && x instanceof HTMLInputElement ? x : null)(v10));
 				if ((v14 === null)) {
 				} else {
 					const v18 = (v14.value);
@@ -21,7 +21,7 @@ export function genMain() {
 						} else {
 							const v28 = (document.createElement("li"));
 							const v30 = (document.createElement("input"));
-							const v31 = (((x) => x instanceof HTMLInputElement ? x : null)(v30));
+							const v31 = (((x) => typeof HTMLInputElement === "function" && x instanceof HTMLInputElement ? x : null)(v30));
 							if ((v31 === null)) {
 							} else {
 								v31.type = "checkbox";
@@ -64,7 +64,7 @@ export function genMain() {
 			const v84 = (v83.target);
 			if ((v84 === null)) {
 			} else {
-				const v88 = (((x) => x instanceof HTMLButtonElement ? x : null)(v84));
+				const v88 = (((x) => typeof HTMLButtonElement === "function" && x instanceof HTMLButtonElement ? x : null)(v84));
 				if ((v88 === null)) {
 				} else {
 					let v93, v94;

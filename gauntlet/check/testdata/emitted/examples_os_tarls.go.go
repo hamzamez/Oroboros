@@ -70,8 +70,7 @@ func GenMain() int {
 						if ((v80 == v81) || (v80 == int(int(tar.TypeBlock)))) {
 							v91 = (((strconv.Itoa(int(int(v66.Devmajor)))) + ",") + (strconv.Itoa(int(int(v66.Devminor)))))
 						} else {
-							v101 := int(int(v66.Size))
-							v91 = (strconv.Itoa(v101))
+							v91 = (strconv.Itoa(int(int(v66.Size))))
 						}
 						v103 := int(int(tar.TypeSymlink))
 						var v105 string
@@ -87,7 +86,6 @@ func GenMain() int {
 							}
 							v105 = v116
 						}
-						v128 := (((v66.FileInfo()).Mode()).String())
 						v129 := (v66.Uname)
 						v130 := int(v66.Uid)
 						var v133 string
@@ -104,9 +102,7 @@ func GenMain() int {
 						} else {
 							v140 = (func(s string) string { if utf8.ValidString(s) { return s }; b := make([]byte, 0, len(s)+8); for i := 0; i < len(s); { c := s[i]; if c < 0x80 { b = append(b, c); i++; continue }; n, lo, hi := 0, byte(0x80), byte(0xBF); switch { case c >= 0xC2 && c <= 0xDF: n = 1; case c == 0xE0: n, lo = 2, 0xA0; case c == 0xED: n, hi = 2, 0x9F; case c >= 0xE1 && c <= 0xEF: n = 2; case c == 0xF0: n, lo = 3, 0x90; case c == 0xF4: n, hi = 3, 0x8F; case c >= 0xF1 && c <= 0xF3: n = 3 }; j := i + 1; ok := n > 0; for k := 0; ok && k < n; k++ { if j >= len(s) || s[j] < lo || s[j] > hi { ok = false; break }; j++; lo, hi = 0x80, 0xBF }; if ok { b = append(b, s[i:j]...) } else { b = append(b, "\uFFFD"...) }; i = j }; return string(b) }(v136))
 						}
-						v146 := (((v66.ModTime).UTC()).Format("2006-01-02 15:04"))
-						v147 := (v66.Name)
-						fmt.Fprintf(v52, "%s %s/%s %10s %s %s%s\n", v128, v133, v140, v91, v146, v147, v105)
+						fmt.Fprintf(v52, "%s %s/%s %10s %s %s%s\n", (((v66.FileInfo()).Mode()).String()), v133, v140, v91, (((v66.ModTime).UTC()).Format("2006-01-02 15:04")), (v66.Name), v105)
 						v152 := int(int(v66.Size))
 						v154 := (big.NewInt(int64(1)))
 						v155 := (v61.Add(v61, v154))
@@ -182,8 +178,7 @@ func GenMain() int {
 					if ((v244 == v245) || (v244 == int(int(tar.TypeBlock)))) {
 						v255 = (((strconv.Itoa(int(int(v230.Devmajor)))) + ",") + (strconv.Itoa(int(int(v230.Devminor)))))
 					} else {
-						v265 := int(int(v230.Size))
-						v255 = (strconv.Itoa(v265))
+						v255 = (strconv.Itoa(int(int(v230.Size))))
 					}
 					v267 := int(int(tar.TypeSymlink))
 					var v269 string
@@ -199,7 +194,6 @@ func GenMain() int {
 						}
 						v269 = v280
 					}
-					v292 := (((v230.FileInfo()).Mode()).String())
 					v293 := (v230.Uname)
 					v294 := int(v230.Uid)
 					var v297 string
@@ -216,9 +210,7 @@ func GenMain() int {
 					} else {
 						v304 = (func(s string) string { if utf8.ValidString(s) { return s }; b := make([]byte, 0, len(s)+8); for i := 0; i < len(s); { c := s[i]; if c < 0x80 { b = append(b, c); i++; continue }; n, lo, hi := 0, byte(0x80), byte(0xBF); switch { case c >= 0xC2 && c <= 0xDF: n = 1; case c == 0xE0: n, lo = 2, 0xA0; case c == 0xED: n, hi = 2, 0x9F; case c >= 0xE1 && c <= 0xEF: n = 2; case c == 0xF0: n, lo = 3, 0x90; case c == 0xF4: n, hi = 3, 0x8F; case c >= 0xF1 && c <= 0xF3: n = 3 }; j := i + 1; ok := n > 0; for k := 0; ok && k < n; k++ { if j >= len(s) || s[j] < lo || s[j] > hi { ok = false; break }; j++; lo, hi = 0x80, 0xBF }; if ok { b = append(b, s[i:j]...) } else { b = append(b, "\uFFFD"...) }; i = j }; return string(b) }(v300))
 					}
-					v310 := (((v230.ModTime).UTC()).Format("2006-01-02 15:04"))
-					v311 := (v230.Name)
-					fmt.Fprintf(v216, "%s %s/%s %10s %s %s%s\n", v292, v297, v304, v255, v310, v311, v269)
+					fmt.Fprintf(v216, "%s %s/%s %10s %s %s%s\n", (((v230.FileInfo()).Mode()).String()), v297, v304, v255, (((v230.ModTime).UTC()).Format("2006-01-02 15:04")), (v230.Name), v269)
 					v316 := int(int(v230.Size))
 					v318 := (big.NewInt(int64(1)))
 					v319 := (v225.Add(v225, v318))
@@ -301,8 +293,7 @@ func GenMain() int {
 							if ((v439 == v440) || (v439 == int(int(tar.TypeBlock)))) {
 								v450 = (((strconv.Itoa(int(int(v425.Devmajor)))) + ",") + (strconv.Itoa(int(int(v425.Devminor)))))
 							} else {
-								v460 := int(int(v425.Size))
-								v450 = (strconv.Itoa(v460))
+								v450 = (strconv.Itoa(int(int(v425.Size))))
 							}
 							v462 := int(int(tar.TypeSymlink))
 							var v464 string
@@ -318,7 +309,6 @@ func GenMain() int {
 								}
 								v464 = v475
 							}
-							v487 := (((v425.FileInfo()).Mode()).String())
 							v488 := (v425.Uname)
 							v489 := int(v425.Uid)
 							var v492 string
@@ -335,9 +325,7 @@ func GenMain() int {
 							} else {
 								v499 = (func(s string) string { if utf8.ValidString(s) { return s }; b := make([]byte, 0, len(s)+8); for i := 0; i < len(s); { c := s[i]; if c < 0x80 { b = append(b, c); i++; continue }; n, lo, hi := 0, byte(0x80), byte(0xBF); switch { case c >= 0xC2 && c <= 0xDF: n = 1; case c == 0xE0: n, lo = 2, 0xA0; case c == 0xED: n, hi = 2, 0x9F; case c >= 0xE1 && c <= 0xEF: n = 2; case c == 0xF0: n, lo = 3, 0x90; case c == 0xF4: n, hi = 3, 0x8F; case c >= 0xF1 && c <= 0xF3: n = 3 }; j := i + 1; ok := n > 0; for k := 0; ok && k < n; k++ { if j >= len(s) || s[j] < lo || s[j] > hi { ok = false; break }; j++; lo, hi = 0x80, 0xBF }; if ok { b = append(b, s[i:j]...) } else { b = append(b, "\uFFFD"...) }; i = j }; return string(b) }(v495))
 							}
-							v505 := (((v425.ModTime).UTC()).Format("2006-01-02 15:04"))
-							v506 := (v425.Name)
-							fmt.Fprintf(v411, "%s %s/%s %10s %s %s%s\n", v487, v492, v499, v450, v505, v506, v464)
+							fmt.Fprintf(v411, "%s %s/%s %10s %s %s%s\n", (((v425.FileInfo()).Mode()).String()), v492, v499, v450, (((v425.ModTime).UTC()).Format("2006-01-02 15:04")), (v425.Name), v464)
 							v511 := int(int(v425.Size))
 							v513 := (big.NewInt(int64(1)))
 							v514 := (v420.Add(v420, v513))
@@ -413,8 +401,7 @@ func GenMain() int {
 						if ((v603 == v604) || (v603 == int(int(tar.TypeBlock)))) {
 							v614 = (((strconv.Itoa(int(int(v589.Devmajor)))) + ",") + (strconv.Itoa(int(int(v589.Devminor)))))
 						} else {
-							v624 := int(int(v589.Size))
-							v614 = (strconv.Itoa(v624))
+							v614 = (strconv.Itoa(int(int(v589.Size))))
 						}
 						v626 := int(int(tar.TypeSymlink))
 						var v628 string
@@ -430,7 +417,6 @@ func GenMain() int {
 							}
 							v628 = v639
 						}
-						v651 := (((v589.FileInfo()).Mode()).String())
 						v652 := (v589.Uname)
 						v653 := int(v589.Uid)
 						var v656 string
@@ -447,9 +433,7 @@ func GenMain() int {
 						} else {
 							v663 = (func(s string) string { if utf8.ValidString(s) { return s }; b := make([]byte, 0, len(s)+8); for i := 0; i < len(s); { c := s[i]; if c < 0x80 { b = append(b, c); i++; continue }; n, lo, hi := 0, byte(0x80), byte(0xBF); switch { case c >= 0xC2 && c <= 0xDF: n = 1; case c == 0xE0: n, lo = 2, 0xA0; case c == 0xED: n, hi = 2, 0x9F; case c >= 0xE1 && c <= 0xEF: n = 2; case c == 0xF0: n, lo = 3, 0x90; case c == 0xF4: n, hi = 3, 0x8F; case c >= 0xF1 && c <= 0xF3: n = 3 }; j := i + 1; ok := n > 0; for k := 0; ok && k < n; k++ { if j >= len(s) || s[j] < lo || s[j] > hi { ok = false; break }; j++; lo, hi = 0x80, 0xBF }; if ok { b = append(b, s[i:j]...) } else { b = append(b, "\uFFFD"...) }; i = j }; return string(b) }(v659))
 						}
-						v669 := (((v589.ModTime).UTC()).Format("2006-01-02 15:04"))
-						v670 := (v589.Name)
-						fmt.Fprintf(v575, "%s %s/%s %10s %s %s%s\n", v651, v656, v663, v614, v669, v670, v628)
+						fmt.Fprintf(v575, "%s %s/%s %10s %s %s%s\n", (((v589.FileInfo()).Mode()).String()), v656, v663, v614, (((v589.ModTime).UTC()).Format("2006-01-02 15:04")), (v589.Name), v628)
 						v675 := int(int(v589.Size))
 						v677 := (big.NewInt(int64(1)))
 						v678 := (v584.Add(v584, v677))

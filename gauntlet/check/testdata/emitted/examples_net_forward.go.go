@@ -9,6 +9,7 @@ import "io"
 import "net"
 import "os"
 import "os/signal"
+import "slices"
 import "sync"
 import "sync/atomic"
 import "time"
@@ -16,7 +17,7 @@ import "time"
 func GenMain() int {
 	v3 := (flag.Duration("for", time.Duration(0), "how long to run; 0 is until Ctrl-C"))
 	flag.Parse()
-	v5 := (flag.Args())
+	v5 := (slices.Clone(flag.Args()))
 	v6 := len(v5)
 	v8 := (v6 == 2)
 	if v8 {

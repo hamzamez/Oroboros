@@ -18,7 +18,7 @@ export function genMain() {
 					const v24 = orotbl446ceaa8763b872b_Int32Array;
 					const v26 = (v18[v3] - v22[v11]);
 					const v27 = (v20[v3] - v24[v11]);
-					const v30 = ((v26 * v26) + (v27 * v27));
+					const v30 = ((v26 * v26 + 0) + (v27 * v27 + 0));
 					v12 = ((v12 < v30) ? v12 : v30);
 					continue;
 				}

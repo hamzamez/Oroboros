@@ -10,7 +10,6 @@ declare dllimport ptr @GetStdHandle(i32)
 define i1 @gen_main() #0 {
 entry:
   %v1 = getelementptr i8, ptr @.str.0, i64 0
-  %v2 = load i64, ptr %v1
   %v3 = call i64 @"win/print.write~3039689f36"(ptr %v1)
   %v5 = call i1 @"win/print.write~7a71c9d0ef"(ptr @orotbl4568ab18181c7f18_i8)
   ret i1 %v5
@@ -53,8 +52,6 @@ entry:
   %.c20 = trunc i64 %.c19 to i32
   %.c21 = call i32 @WriteFile(ptr %v24, ptr %.c18, i32 %.c20, ptr %v25, ptr null)
   %v27 = sext i32 %.c21 to i64
-  %.c22 = load i32, ptr %v25
-  %v28 = zext i32 %.c22 to i64
   br label %.join14
 .join14:
   br label %.join9
@@ -65,7 +62,7 @@ entry:
 define internal i1 @"win/print.write~7a71c9d0ef"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.cell2 = alloca i32
-  %.s13 = alloca i1
+  %.s12 = alloca i1
   %.c1 = trunc i64 4294967285 to i32
   %v2 = call ptr @GetStdHandle(i32 %.c1)
   store i32 0, ptr %.cell2
@@ -76,18 +73,16 @@ entry:
   %.c6 = trunc i64 %.c5 to i32
   %.c7 = call i32 @WriteFile(ptr %v2, ptr %.c4, i32 %.c6, ptr %v3, ptr null)
   %v6 = sext i32 %.c7 to i64
-  %.c8 = load i32, ptr %v3
-  %v7 = zext i32 %.c8 to i64
   %v9 = icmp eq i64 %v6, 0
-  br i1 %v9, label %.then10, label %.else11
-.then10:
-  store i1 false, ptr %.s13
-  br label %.join12
-.else11:
-  store i1 true, ptr %.s13
-  br label %.join12
-.join12:
-  %v10 = load i1, ptr %.s13
+  br i1 %v9, label %.then9, label %.else10
+.then9:
+  store i1 false, ptr %.s12
+  br label %.join11
+.else10:
+  store i1 true, ptr %.s12
+  br label %.join11
+.join11:
+  %v10 = load i1, ptr %.s12
   ret i1 %v10
 }
 

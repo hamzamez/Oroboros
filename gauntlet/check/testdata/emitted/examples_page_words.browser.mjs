@@ -23,7 +23,7 @@ export function genMain() {
 		const v19 = (document.getElementById("word"));
 		if ((v19 === null)) {
 		} else {
-			const v23 = (((x) => x instanceof HTMLInputElement ? x : null)(v19));
+			const v23 = (((x) => typeof HTMLInputElement === "function" && x instanceof HTMLInputElement ? x : null)(v19));
 			if ((v23 === null)) {
 			} else {
 				const v28 = (v29) => {
@@ -31,7 +31,7 @@ export function genMain() {
 					try { v31 = v4.querySelectorAll("mark"); v32 = null; } catch ($oroE) { v31 = null; v32 = $oroE; }
 					if ((v32 === null)) {
 						const v36 = (v37) => {
-							const v38 = (((x) => x instanceof Element ? x : null)(v37));
+							const v38 = (((x) => typeof Element === "function" && x instanceof Element ? x : null)(v37));
 							if ((v38 === null)) {
 							} else {
 								const v42 = (v38.textContent);
@@ -71,7 +71,7 @@ export function genMain() {
 							if (v73) {
 								break;
 							}
-							const v78 = (((x) => x instanceof Text ? x : null)(v74));
+							const v78 = (((x) => typeof Text === "function" && x instanceof Text ? x : null)(v74));
 							const v79 = (v78 === null);
 							let v80;
 							if (v79) {

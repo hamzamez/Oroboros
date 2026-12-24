@@ -4,19 +4,19 @@ export function genMain() {
 	const v1 = (document.getElementById("picture"));
 	if ((v1 === null)) {
 	} else {
-		const v3 = (((x) => x instanceof HTMLCanvasElement ? x : null)(v1));
+		const v3 = (((x) => typeof HTMLCanvasElement === "function" && x instanceof HTMLCanvasElement ? x : null)(v1));
 		if ((v3 === null)) {
 		} else {
 			const v6 = (v3.getContext("2d"));
 			if ((v6 === null)) {
 			} else {
-				const v8 = (((x) => x instanceof CanvasRenderingContext2D ? x : null)(v6));
+				const v8 = (((x) => typeof CanvasRenderingContext2D === "function" && x instanceof CanvasRenderingContext2D ? x : null)(v6));
 				if ((v8 === null)) {
 				} else {
 					const v11 = (document.getElementById("photo"));
 					if ((v11 === null)) {
 					} else {
-						const v13 = (((x) => x instanceof HTMLImageElement ? x : null)(v11));
+						const v13 = (((x) => typeof HTMLImageElement === "function" && x instanceof HTMLImageElement ? x : null)(v11));
 						if ((v13 === null)) {
 						} else {
 							const v15 = (v3.width);

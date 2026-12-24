@@ -2,7 +2,12 @@
 
 export function genMain() {
 	const v1 = {};
-	v1[1] = 0;
+	let v1_size = 0;
+	{
+		const $k = 1;
+		if (v1[$k] === undefined) v1_size++;
+		v1[$k] = 0;
+	}
 	let v7 = 2;
 	let v8 = v1;
 	for (;; v7 = (v7 + 1)) {
@@ -42,7 +47,11 @@ export function genMain() {
 			v20 = (((Number(v20 % BigInt(2))) === 0) ? ((v20 / (BigInt(2)))) : (((((BigInt(3)) * v20)) + (BigInt(1)))));
 			continue;
 		}
-		v8[v7] = ((v19 <= 1000) ? v19 : 1000);
+		{
+			const $k = v7;
+			if (v8[$k] === undefined) v1_size++;
+			v8[$k] = ((v19 <= 1000) ? v19 : 1000);
+		}
 		continue;
 	}
 	let v78 = (BigInt(27));

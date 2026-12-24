@@ -12,6 +12,7 @@ import "errors"
 import "flag"
 import "fmt"
 import "os"
+import "slices"
 import "strings"
 import "time"
 import "unicode/utf8"
@@ -28,7 +29,7 @@ func GenMain() int {
 	}
 	flag.Usage = v12
 	flag.Parse()
-	v22 := (flag.Args())
+	v22 := (slices.Clone(flag.Args()))
 	v23 := len(v22)
 	v25 := (v23 == 2)
 	var v26 int

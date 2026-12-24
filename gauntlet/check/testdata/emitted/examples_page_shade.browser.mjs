@@ -8,7 +8,7 @@ export function genMain() {
 		v3 = 1;
 		v4 = null;
 	} else {
-		const v11 = (((x) => x instanceof HTMLCanvasElement ? x : null)(v1));
+		const v11 = (((x) => typeof HTMLCanvasElement === "function" && x instanceof HTMLCanvasElement ? x : null)(v1));
 		if ((v11 === null)) {
 			v3 = 1;
 			v4 = null;
@@ -18,7 +18,7 @@ export function genMain() {
 				v3 = 1;
 				v4 = null;
 			} else {
-				const v28 = (((x) => x instanceof WebGL2RenderingContext ? x : null)(v20));
+				const v28 = (((x) => typeof WebGL2RenderingContext === "function" && x instanceof WebGL2RenderingContext ? x : null)(v20));
 				if ((v28 === null)) {
 					v3 = 1;
 					v4 = null;
@@ -43,7 +43,7 @@ export function genMain() {
 			v47 = 1;
 			v48 = null;
 		} else {
-			const v55 = (((x) => x instanceof HTMLTextAreaElement ? x : null)(v45));
+			const v55 = (((x) => typeof HTMLTextAreaElement === "function" && x instanceof HTMLTextAreaElement ? x : null)(v45));
 			if ((v55 === null)) {
 				v47 = 1;
 				v48 = null;

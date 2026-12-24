@@ -48,56 +48,69 @@ public final class gauntlet_differential_cases_eq.java {
 		final int v57 = b1 == null ? 1 : 0;
 		final int v58 = b1 == null ? 0 : (int) ((long) b1);
 		final boolean v59 = (v40 == v57);
-		final boolean v60 = (v59 && (v41 == v58));
-		int v67 = 0;
+		boolean v60 = false;
+		if (v59) {
+			final boolean v64 = (v40 == 0);
+			boolean v65 = false;
+			if (v64) {
+				final boolean v67 = (v41 == v58);
+				v65 = v67;
+			} else {
+				v65 = true;
+			}
+			v60 = v65;
+		} else {
+			v60 = false;
+		}
+		int v73 = 0;
 		if (v60) {
-			v67 = (int) (1);
+			v73 = 1;
 		} else {
-			v67 = 0;
+			v73 = 0;
 		}
-		final int v75 = (4 * v67);
-		final int v76 = (v35 + v75);
-		final int v78 = (v0 % 3);
-		final int v80 = (int) (v0 & 1);
-		final boolean v81 = (v78 == v80);
-		int v82 = 0;
-		if (v81) {
-			v82 = 1;
+		final int v79 = (4 * v73);
+		final int v80 = (v35 + v79);
+		final int v82 = (v0 % 3);
+		final int v84 = (int) (v0 & 1);
+		final boolean v85 = (v82 == v84);
+		int v86 = 0;
+		if (v85) {
+			v86 = 1;
 		} else {
-			v82 = 0;
+			v86 = 0;
 		}
-		final int v90 = (8 * v82);
-		final int v91 = (v76 + v90);
-		final int v93 = (v0 % 3);
-		final java.util.Map<Long,Long> v95 = new java.util.HashMap<>((int) 8);
-		v95.put((long) v93, (long) 1);
-		v95.put((long) 1, (long) 2);
-		final int v103 = (v0 % 3);
-		final java.util.Map<Long,Long> v105 = new java.util.HashMap<>((int) 8);
-		v105.put((long) 1, (long) 1);
-		v105.put((long) v103, (long) 2);
-		final boolean v112 = (v95.equals(v105));
-		int v113 = 0;
-		if (v112) {
-			v113 = 1;
+		final int v94 = (8 * v86);
+		final int v95 = (v80 + v94);
+		final int v97 = (v0 % 3);
+		final java.util.Map<Long,Long> v99 = new java.util.HashMap<>((int) 8);
+		v99.put((long) v97, (long) 1);
+		v99.put((long) 1, (long) 2);
+		final int v107 = (v0 % 3);
+		final java.util.Map<Long,Long> v109 = new java.util.HashMap<>((int) 8);
+		v109.put((long) 1, (long) 1);
+		v109.put((long) v107, (long) 2);
+		final boolean v116 = (v99.equals(v109));
+		int v117 = 0;
+		if (v116) {
+			v117 = 1;
 		} else {
-			v113 = 0;
+			v117 = 0;
 		}
-		final int v117 = (16 * v113);
-		final int v118 = (v91 + v117);
-		final boolean v120 = (v0 > 4);
-		final long v122 = (v0 & 1);
-		final boolean v124 = (v122 == 1);
-		final boolean v125 = ((v120 == v124));
-		int v126 = 0;
-		if (v125) {
-			v126 = 1;
+		final int v121 = (16 * v117);
+		final int v122 = (v95 + v121);
+		final boolean v124 = (v0 > 4);
+		final long v126 = (v0 & 1);
+		final boolean v128 = (v126 == 1);
+		final boolean v129 = ((v124 == v128));
+		int v130 = 0;
+		if (v129) {
+			v130 = 1;
 		} else {
-			v126 = 0;
+			v130 = 0;
 		}
-		final int v130 = (32 * v126);
-		final int v131 = (v118 + v130);
-		return v131;
+		final int v134 = (32 * v130);
+		final int v135 = (v122 + v134);
+		return v135;
 	}
 
 }

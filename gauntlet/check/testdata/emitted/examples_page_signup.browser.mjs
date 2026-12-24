@@ -4,20 +4,20 @@ export function genMain() {
 	const v1 = (document.getElementById("signup"));
 	if ((v1 === null)) {
 	} else {
-		const v5 = (((x) => x instanceof HTMLFormElement ? x : null)(v1));
+		const v5 = (((x) => typeof HTMLFormElement === "function" && x instanceof HTMLFormElement ? x : null)(v1));
 		if ((v5 === null)) {
 		} else {
 			const v10 = (v11) => {
 				const v13 = (document.getElementById("secret"));
 				if ((v13 === null)) {
 				} else {
-					const v17 = (((x) => x instanceof HTMLInputElement ? x : null)(v13));
+					const v17 = (((x) => typeof HTMLInputElement === "function" && x instanceof HTMLInputElement ? x : null)(v13));
 					if ((v17 === null)) {
 					} else {
 						const v22 = (document.getElementById("again"));
 						if ((v22 === null)) {
 						} else {
-							const v26 = (((x) => x instanceof HTMLInputElement ? x : null)(v22));
+							const v26 = (((x) => typeof HTMLInputElement === "function" && x instanceof HTMLInputElement ? x : null)(v22));
 							if ((v26 === null)) {
 							} else {
 								const v30 = (v17.value);
@@ -30,7 +30,7 @@ export function genMain() {
 				const v37 = (v11.target);
 				if ((v37 === null)) {
 				} else {
-					const v41 = (((x) => x instanceof HTMLInputElement ? x : null)(v37));
+					const v41 = (((x) => typeof HTMLInputElement === "function" && x instanceof HTMLInputElement ? x : null)(v37));
 					if ((v41 === null)) {
 					} else {
 						const v45 = (v41.validity);
@@ -84,7 +84,7 @@ export function genMain() {
 				const v78 = (document.getElementById("go"));
 				if ((v78 === null)) {
 				} else {
-					const v82 = (((x) => x instanceof HTMLButtonElement ? x : null)(v78));
+					const v82 = (((x) => typeof HTMLButtonElement === "function" && x instanceof HTMLButtonElement ? x : null)(v78));
 					if ((v82 === null)) {
 					} else {
 						const v86 = (v5.elements);
@@ -107,7 +107,7 @@ export function genMain() {
 							if (v98) {
 								continue;
 							}
-							const v105 = (((x) => x instanceof HTMLInputElement ? x : null)(v99));
+							const v105 = (((x) => typeof HTMLInputElement === "function" && x instanceof HTMLInputElement ? x : null)(v99));
 							const v106 = (v105 === null);
 							let v107;
 							if (v106) {
@@ -135,7 +135,7 @@ export function genMain() {
 			const v125 = (document.getElementById("go"));
 			if ((v125 === null)) {
 			} else {
-				const v129 = (((x) => x instanceof HTMLButtonElement ? x : null)(v125));
+				const v129 = (((x) => typeof HTMLButtonElement === "function" && x instanceof HTMLButtonElement ? x : null)(v125));
 				if ((v129 === null)) {
 				} else {
 					const v133 = (v5.elements);
@@ -158,7 +158,7 @@ export function genMain() {
 						if (v145) {
 							continue;
 						}
-						const v152 = (((x) => x instanceof HTMLInputElement ? x : null)(v146));
+						const v152 = (((x) => typeof HTMLInputElement === "function" && x instanceof HTMLInputElement ? x : null)(v146));
 						const v153 = (v152 === null);
 						let v154;
 						if (v153) {

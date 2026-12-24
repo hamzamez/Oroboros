@@ -48,27 +48,28 @@ public final class examples_native_smooth-java.java {
 	}
 
 	public static double[] genSmoothInto(double[] v0, double[] v1) {
-		final int v10 = v1.length;
-		final int v12 = (v10 - 2);
-		double[] v15 = v0;
-		int v16 = 0;
-		for (;; v16 = (v16 + 1)) {
-			final boolean v17 = (v16 >= v12);
-			if (v17) {
+		final int v11 = v1.length;
+		final int v13 = (v11 - 2);
+		double[] v16 = v0;
+		int v17 = 0;
+		for (;; v17 = (v17 + 1)) {
+			final boolean v18 = (v17 >= v13);
+			if (v18) {
 				break;
 			}
-			final double v22 = v1[v16];
-			final int v24 = (v16 + 1);
-			final double v25 = v1[v24];
-			final double v26 = (v22 + v25);
-			final int v28 = (v16 + 2);
-			final double v29 = v1[v28];
-			final double v30 = (v26 + v29);
-			final double v32 = (v30 / 3.0);
-			v15[(int) v16] = v32;
+			final double v23 = v1[v17];
+			final int v25 = (v17 + 1);
+			final double v26 = v1[v25];
+			final double v27 = (v23 + v26);
+			final int v29 = (v17 + 2);
+			final double v30 = v1[v29];
+			final double v31 = (v27 + v30);
+			final double v33 = (v31 / 3.0);
+			final double v34 = (v33 + 0.0);
+			v16[(int) v17] = v34;
 			continue;
 		}
-		return v15;
+		return v16;
 	}
 
 }

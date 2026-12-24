@@ -22,7 +22,7 @@ export function genMain() {
 			if ((v21 === null)) {
 				v23 = 120;
 			} else {
-				const v25 = (((x) => x instanceof HTMLInputElement ? x : null)(v21));
+				const v25 = (((x) => typeof HTMLInputElement === "function" && x instanceof HTMLInputElement ? x : null)(v21));
 				let v27;
 				if ((v25 === null)) {
 					v27 = 120;
@@ -30,7 +30,7 @@ export function genMain() {
 					const v29 = (v25.valueAsNumber);
 					let v31;
 					if ((Number.isSafeInteger(v29))) {
-						const v32 = (v29);
+						const v32 = (v29 + 0);
 						v31 = (((0 <= v32) && (v32 <= 240)) ? v32 : 0);
 					} else {
 						v31 = 0;
@@ -43,7 +43,7 @@ export function genMain() {
 			const v56 = (Math.floor((v53 * 1000)));
 			let v58;
 			if ((Number.isSafeInteger(v56))) {
-				const v59 = (v56);
+				const v59 = (v56 + 0);
 				v58 = (((0 <= v59) && (v59 <= 1099511627776)) ? v59 : 0);
 			} else {
 				v58 = 0;
@@ -67,7 +67,7 @@ export function genMain() {
 		const v92 = (Math.floor((v89 * 1000)));
 		let v94;
 		if ((Number.isSafeInteger(v92))) {
-			const v95 = (v92);
+			const v95 = (v92 + 0);
 			v94 = (((0 <= v95) && (v95 <= 1099511627776)) ? v95 : 0);
 		} else {
 			v94 = 0;

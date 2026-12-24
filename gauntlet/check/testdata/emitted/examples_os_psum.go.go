@@ -9,6 +9,7 @@ import "fmt"
 import "io"
 import "os"
 import "runtime"
+import "slices"
 import "sync"
 import "sync/atomic"
 
@@ -16,7 +17,7 @@ func GenMain() int {
 	v0 := int(runtime.NumCPU())
 	v3 := (flag.Int("j", v0, "how many files are read at once"))
 	flag.Parse()
-	v5 := (flag.Args())
+	v5 := (slices.Clone(flag.Args()))
 	v6 := int(*v3)
 	v8 := (v6 < 1)
 	if (v8 || (len(v5) == 0)) {

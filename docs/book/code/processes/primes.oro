@@ -1,0 +1,33 @@
+use io
+use int
+
+set ToSieve = 'number(2..100000) ∪ 'end
+set ToMain  = 'prime(2..100000) ∪ 'done
+
+fn sieve(out ∈ Address(ToMain)) () receive ToSieve {
+    receive {
+        'end -> send(out, 'done)
+        'number(p) -> {
+            send(out, 'prime(p))
+            next = start(sieve(out))
+            loop {
+                receive {
+                    'number(n) -> { if n % p != 0 { send(next, 'number(n)) } else { () }; again() }
+                    'end -> send(next, 'end)
+                }
+            }
+        }
+    }
+}
+
+export fn main() () receive ToMain {
+    first = start(sieve(self))
+    loop n = 2 { n > 50 -> (); else -> { send(first, 'number(n)); again(n + 1) } }
+    send(first, 'end)
+    loop {
+        receive {
+            'prime(p) -> { ignore(io.print_int(p)); again() }
+            'done     -> ()
+        }
+    }
+}

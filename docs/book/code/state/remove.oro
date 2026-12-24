@@ -1,0 +1,16 @@
+use io
+
+fn here?(m ∈ Map(String, Int), who ∈ String) (Int) { case m[who] { 'some(_) -> 1; 'none -> 0 } }
+
+export fn main() {
+    var room := map(8)
+    room["ada"] := 1
+    room["bob"] := 1
+    room["cy"] := 1
+    io.print_int(len(room))
+    remove room["bob"]
+    remove room["dan"]
+    io.print_int(len(room))
+    io.print_int(here?(room, "bob"))
+    io.print_int(here?(room, "cy"))
+}

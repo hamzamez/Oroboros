@@ -1,0 +1,44 @@
+use io
+use int
+use supervise
+
+set ToJobs   = 'next(Address(ToWorker)) ∪ 'close
+set ToWorker = 'job(0..99) ∪ 'no_more
+set ToScreen = 'did(0..99) ∪ 'begun ∪ 'all
+
+// hands out the jobs 0 to 4, each once
+fn jobs() () receive ToJobs {
+    loop n = 0 {
+        receive {
+            'next(w) -> if n < 5 { send(w, 'job(n)); again(n + 1) } else { send(w, 'no_more); again(n) }
+            'close   -> ()
+        }
+    }
+}
+
+fn worker(from ∈ Address(ToJobs), screen ∈ Address(ToScreen)) () receive ToWorker {
+    send(screen, 'begun)
+    loop {
+        send(from, 'next(self))
+        receive {
+            'job(n) -> {
+                if n == 2 { abandon("job 2 cannot be read") } else { () }
+                send(screen, 'did(n))
+                again()
+            }
+            'no_more -> send(screen, 'all)
+        }
+    }
+}
+
+export fn main() () receive ToScreen {
+    j = start(jobs())
+    ignore(start(supervise.keep(3, fn() { worker(j, self) })))
+    loop {
+        receive {
+            'begun  -> { ignore(io.print_line("a worker begins")); again() }
+            'did(n) -> { ignore(io.print_line("job " ++ int.decimal(n) ++ " is done")); again() }
+            'all    -> ignore(io.print_line("no job is left"))
+        }
+    }
+}

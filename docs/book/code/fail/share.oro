@@ -1,0 +1,12 @@
+use io
+
+fn share(total ∈ 0..1000, people ∈ 0..10) (Int) {
+    if people == 0 { abandon("nobody to share with") } else { () }
+    total / people
+}
+
+export fn main() {
+    io.print_int(share(100, 4))
+    io.print_int(share(100, 0))
+    io.print_int(share(100, 5))
+}

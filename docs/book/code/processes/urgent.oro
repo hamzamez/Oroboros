@@ -1,0 +1,19 @@
+use io
+use int
+
+set Mail = 'letter(0..99) ∪ 'urgent(0..99) ∪ 'go
+
+fn say(what ∈ String, n ∈ 0..99) () { ignore(io.print_line(what ++ " " ++ int.decimal(n))) }
+
+export fn main() () receive Mail {
+    send(self, 'letter(1))
+    send(self, 'letter(2))
+    send(self, 'urgent(3))
+    send(self, 'go)
+    receive { 'go -> () }
+    receive { 'urgent(n) -> say("urgent", n) }
+    loop left = 2 {
+        left == 0 -> ()
+        else -> { receive { 'letter(n) -> say("letter", n); 'urgent(n) -> say("urgent", n) }; again(left - 1) }
+    }
+}

@@ -1,0 +1,40 @@
+use io
+
+set Job    = 'divide(0..100) ∪ 'stop
+set ToMain = 'is(0..100) ∪ 'ended(Ending)
+
+fn worker(to ∈ Address(ToMain)) () receive Job {
+    loop {
+        receive {
+            'divide(d) -> {
+                if d == 0 { abandon("nothing is divided by zero") } else { () }
+                send(to, 'is(100 / d))
+                again()
+            }
+            'stop -> ()
+        }
+    }
+}
+
+fn report(w ∈ Address(Job)) () receive ToMain {
+    watch(w, 'ended)
+    loop {
+        receive {
+            'is(n)            -> { ignore(io.print_int(n)); again() }
+            'ended('crashed)  -> ignore(io.print_line("the worker crashed"))
+            'ended('finished) -> ignore(io.print_line("the worker finished"))
+        }
+    }
+}
+
+export fn main() () receive ToMain {
+    w = start(worker(self))
+    send(w, 'divide(4))
+    send(w, 'divide(0))
+    send(w, 'divide(5))
+    report(w)
+    v = start(worker(self))
+    send(v, 'divide(10))
+    send(v, 'stop)
+    report(v)
+}

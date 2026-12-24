@@ -1053,9 +1053,10 @@ says less. What it has that they do not is the last column. The `step` that was 
 
 Not built, each waiting for a program that needs it:
 
-- **Processes.** Here two processes are two fields of one record and a `who`. A process as a thing
-  of the language, with messages, a mailbox and a supervisor that restarts it, is designed and not
-  built.
+- **Processes as machines.** Here two processes are two fields of one record and a `who`. A
+  process as a thing of the language, with messages and a supervisor that restarts it, is
+  [chapter 26](26-processes.md)'s. Searching every order in which such processes may take their
+  steps, as this chapter searches a machine's states, is not built.
 - **"Eventually", "until" and fairness**, the statements of temporal logic, and a check of them
   over a finite machine.
 - **The state that breaks a claim.** A refused `ensure` names the claim and not a state; a refused

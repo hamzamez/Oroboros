@@ -351,6 +351,11 @@ when you run it directly; then it has no `export`, and nothing to print.
 | its `export`s | the program's entry points | not the program's |
 | `export fn main()` | where a built program starts | ignored |
 
+The order in "found by" matters once. **A module of your own keeps its name.** If a file
+`clock.oro` stands beside your program, `use clock` means that file, whatever the library on the
+search path has or gains later under the same name. So a new version of the library cannot
+change what a program of yours means by taking a name the program already used.
+
 A library with entry points of its own:
 
 <!-- file docs/book/code/lib-main.oro -->

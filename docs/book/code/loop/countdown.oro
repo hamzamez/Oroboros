@@ -1,0 +1,8 @@
+use io
+
+export fn main() {
+    var left := 3
+    loop {
+        if left > 0 { io.print_int(left); left := left - 1; again() } else { io.print_int(0) }
+    }
+}

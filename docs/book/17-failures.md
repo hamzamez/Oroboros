@@ -741,8 +741,58 @@ written by this run"` is a good one.
 Stopping at the first broken assumption sounds drastic, and it is one of the better ideas in
 the field. The telephone switches Erlang was built for in the 1980s ran for years without a
 break on the rule "let it crash": a part that finds itself confused stops at once, and
-something outside it starts a fresh copy. The alternative, a part that keeps running on
+something outside it starts a fresh copy ([chapter 26](26-processes.md) is that rule, built). The alternative, a part that keeps running on
 values it knows are wrong, is how small faults become large ones.
+
+### What is known after giving up
+
+Stopping has a second use, and it is about proof. A division owes that its divisor is not zero
+([chapter 7](07-integers.md)), and here nothing says so:
+
+<!-- file docs/book/code/fail/no-share.oro -->
+```oro
+fn share(total ∈ 0..1000, people ∈ 0..10) (Int) { total / people }
+
+export fn each(people ∈ 0..10) (Int) { share(100, people) }
+```
+
+<!-- gen go docs/book/code/fail/no-share.oro -->
+```
+  known: 0 <= people, people <= 10
+  false at: people = 0
+```
+
+One repair is a narrower header, `people ∈ 1..10`, which hands the duty to every caller. The
+other is to say what the function does about it. If zero people is a mistake of the program
+and there is no sensible answer, give up there:
+
+<!-- file docs/book/code/fail/share.oro -->
+```oro
+use io
+
+fn share(total ∈ 0..1000, people ∈ 0..10) (Int) {
+    if people == 0 { abandon("nobody to share with") } else { () }
+    total / people
+}
+
+export fn main() {
+    io.print_int(share(100, 4))
+    io.print_int(share(100, 0))
+    io.print_int(share(100, 5))
+}
+```
+
+<!-- run windows docs/book/code/fail/share.oro -->
+```
+25
+nobody to share with
+```
+
+After `if people == 0 { abandon("…") } else { () }`, **the rest of the block knows `people !=
+0`**: the only way past that line is the `else`. So the division is proven, with no `else`
+branch wrapped round everything that follows. The second call stops the program with its
+reason, and the third never runs.
+
 
 `expect` may stand beside a buffer's writes too (chapter 15). `put` writes an element only
 where the index is inside the buffer, and gives up otherwise:
@@ -1128,9 +1178,10 @@ Not built, each waiting for a program that needs it:
 
 - **A handler on `try`**: doing something with a failure on its way out (adding where it
   happened, releasing something) without writing the `case` by hand.
-- **A crash that another part of the program survives.** `expect` stops the whole program.
-  Supervising a failed part and restarting it is part of the design for concurrency
-  ([ADR 0081](../decisions/0081-concurrency-is-typed-processes.md)), which is not built.
+- **A crash that another part of the same process survives.** `expect` stops the process it is
+  in, which in the programs of this chapter is the whole program. A part that may fail without
+  taking the rest with it is a process of its own, watched and begun again by another:
+  [chapter 26](26-processes.md).
 - **The reasons a host can give are four**, not found, exists, permission and other; a host's
   finer reasons are read through the host's own module.
 

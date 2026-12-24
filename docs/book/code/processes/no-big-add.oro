@@ -1,0 +1,10 @@
+set ToCount = 'add(0..100) ∪ 'stop
+
+fn count() () receive ToCount { receive { 'add(_) -> (); 'stop -> () } }
+
+fn feed(c ∈ Address(ToCount), k ∈ 0..200) () { send(c, 'add(k)) }
+
+export fn main() () {
+    c = start(count())
+    feed(c, 150)
+}

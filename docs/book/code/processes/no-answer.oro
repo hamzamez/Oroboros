@@ -1,0 +1,3 @@
+fn double(n ∈ 0..10) (Int) { n * 2 }
+
+export fn main() () { ignore(start(double(3))) }

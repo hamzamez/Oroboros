@@ -1,0 +1,24 @@
+use io
+
+set ToMean = 'score(0..100) ∪ 'ask(Address(0..100))
+
+fn mean() () receive ToMean {
+    loop count = 0, sum = 0 invariant 0 <= sum && sum <= 100 * count && count <= 1000 {
+        receive {
+            'score(s) -> if count < 1000 { again(count + 1, sum + s) } else { again(count, sum) }
+            'ask(from) -> {
+                if count > 0 { send(from, sum / count) } else { send(from, 0) }
+                again(count, sum)
+            }
+        }
+    }
+}
+
+export fn main() () receive 0..100 {
+    m = start(mean())
+    send(m, 'score(70))
+    send(m, 'score(85))
+    send(m, 'score(91))
+    send(m, 'ask(self))
+    receive { n -> ignore(io.print_int(n)) }
+}

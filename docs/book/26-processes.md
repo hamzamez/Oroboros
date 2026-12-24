@@ -1,0 +1,1121 @@
+# 26. Processes
+
+Every program so far did one thing at a time. A server does not: a thousand people ask it
+something in the same second, one of them asks for a page that breaks the code that reads it,
+and the other nine hundred and ninety-nine should never know. A chat room has forty people
+typing. A program that sums a thousand files would like eight helpers, and would like the sum
+to be right when one of the helpers dies half way.
+
+So the question of this chapter is: **how does a program do many things at once, and stay a
+program you can reason about?**
+
+The answer is four sentences.
+
+> **A process is a function running on its own, with its own state, which nothing else can
+> read or write.**
+>
+> **Processes talk by messages.** `send` never waits; `receive` takes the first message that
+> one of its patterns matches. What a process takes is a set, written in its header.
+>
+> **A process that fails dies alone.** Whoever asked to `watch` it is told, by a message like
+> any other, and decides what to do.
+>
+> **Nothing in the program says how it is run**: no thread, no lock, no queue size. The same
+> source runs on Go, in the browser and on Windows.
+
+Along the way: the afternoon in 2003 when fifty million people lost their electricity because
+two parts of one program wrote the same data, a telephone company's laboratory in Stockholm, a
+talk given in Cambridge in 1968 whose example every language with processes has shown since,
+and a chat room in sixty lines.
+
+This chapter uses variants and patterns ([chapter 11](11-data.md)), `loop`
+([chapter 13](13-loop.md)), maps ([chapter 16](16-maps.md)), failures
+([chapter 17](17-failures.md)) and one invariant ([chapter 18](18-claims.md)). The examples are
+in [code/processes/](code/processes/). `go run docs/book/check.go docs/book/26-processes.md`
+re-runs every block. Checked 2026-12-24.
+
+---
+
+## 26.1 Two who write one number
+
+On the afternoon of 14 August 2003 a power line in Ohio sagged into a tree and went out of
+service. That happens, and a control room is there to see it and move the load elsewhere. The
+control room saw nothing. Its alarm program had stopped an hour earlier and gave no sign that it
+had: the screens simply showed no new alarms. More lines failed, nobody acted, and by evening
+about fifty million people in the United States and Canada had no electricity.
+
+It took weeks of testing to find why the alarms had stopped. Two parts of the alarm program
+could, very rarely, write the same piece of data at the same moment. Each was correct alone.
+Together, once in millions of hours of running, they left the data in a state neither would
+have written, and the program waited for ever on it. The name for this is a **race**: the
+answer depends on who gets there first, and nobody decided who should.
+
+The usual repair is a lock: before writing, take the lock; after, give it back. It works when
+every writer remembers, on every path, in the right order, for ever. This language takes the
+other road, and it starts with a refusal. Here are two helpers given one buffer to count in:
+
+<!-- file docs/book/code/processes/no-shared.oro -->
+```oro
+use io
+
+fn work(b ∈ Array(Int) inout) () { b[0] := b[0] + 1 }
+
+export fn main() () {
+    var b := array { 0, 0 }
+    ignore(start(work(b)))
+    ignore(start(work(b)))
+    ignore(io.print_int(b[0]))
+}
+```
+
+<!-- gen go docs/book/code/processes/no-shared.oro -->
+```
+oro: docs/book/code/processes/no-shared.oro: main, line 8: `start(work(…))`: work's parameter b is a place of the program that starts it, and a process has nothing of another's but what every process may hold at once: numbers, texts, finished tables and addresses (ADR 0267, 0270)
+```
+
+`start` begins a process (the next section says how). What it may be given is what cannot
+change: a number, a text, a table that is finished, an address. A `var` is a place that
+changes, and a place belongs to one process. **There is no way to write the race of 2003 in
+this language**, because the sentence "two processes write the same data" has no spelling.
+
+Then how do two helpers count together? One process owns the count, and the others ask it.
+
+## 26.2 A process and its messages
+
+A process takes messages, so the first thing it says is which. Without that, the compiler
+refuses a `receive`:
+
+<!-- file docs/book/code/processes/no-receive.oro -->
+```oro
+use io
+
+fn wait() (Int) { receive { n -> n } }
+
+export fn main() () { ignore(io.print_int(wait())) }
+```
+
+<!-- gen go docs/book/code/processes/no-receive.oro -->
+```
+oro: docs/book/code/processes/no-receive.oro: wait, line 3: `receive` in a function whose header does not say what its process takes: write it after the result, `fn wait(…) () receive M` (ADR 0272)
+```
+
+Here is the counter, said properly. Its messages are a set, as all data is
+([chapter 11](11-data.md)): *add this much*, or *tell me the count*.
+
+<!-- file docs/book/code/processes/count.oro -->
+```oro
+use io
+
+set ToCount = 'add(0..100) ∪ 'ask(Address(Int))
+
+fn count() () receive ToCount {
+    loop n = 0 {
+        receive {
+            'add(k)    -> again((n + k) % 1000)
+            'ask(from) -> { send(from, n); again(n) }
+        }
+    }
+}
+
+export fn main() () receive Int {
+    c = start(count())
+    send(c, 'add(3))
+    send(c, 'add(4))
+    send(c, 'ask(self))
+    receive { n -> ignore(io.print_int(n)) }
+}
+```
+
+<!-- run go docs/book/code/processes/count.oro -->
+```
+7
+```
+
+There are five new words, and this program has four of them.
+
+| | what it is | what it means |
+|---|---|---|
+| `receive ToCount` | a clause of the header, after the result | this function's process takes messages of the set `ToCount` |
+| `receive { p -> e; … }` | an expression | wait for a message, and go on with the arm whose pattern matches it |
+| `start(count())` | a function | a new process that does `count()`; the answer is its **address** |
+| `send(c, m)` | a function, answers `()` | the message `m` goes to the process at `c` |
+| `self` | a name, inside a function with a clause | this process's own address |
+
+Read `count` as an ordinary loop. Its state is `n`, a loop variable. Each time round it waits
+for one message. `'add(k)` goes round again with a larger `n`. `'ask(from)` sends `n` to
+whoever asked, and goes round again unchanged. **The count is not a `var` anybody shares. It is
+a loop variable of one function**, and the only way to it is a message.
+
+`main` is a process too, the first one. Its header says `receive Int`, because the counter's
+answer is an integer sent to it. It starts the counter, sends three messages, and waits for
+the answer. The messages from one process to another **arrive in the order they were sent**,
+so the counter sees `'add(3)`, `'add(4)` and then the question, and answers 7.
+
+The same file runs unchanged in the browser and on Windows:
+
+<!-- run browser docs/book/code/processes/count.oro -->
+```
+7
+```
+
+<!-- run windows docs/book/code/processes/count.oro -->
+```
+7
+```
+
+### What `start` is given
+
+`start(count())` looks like a call of `count` whose result is passed to `start`. It is not:
+`count()` is not called there. It is the call the *new process* will make. So `start` wants a
+call, and the bare name is refused:
+
+<!-- file docs/book/code/processes/no-start.oro -->
+```oro
+set ToCount = 'add(0..100) ∪ 'stop
+
+fn count() () receive ToCount { receive { 'add(_) -> (); 'stop -> () } }
+
+export fn main() () { ignore(start(count)) }
+```
+
+<!-- gen go docs/book/code/processes/no-start.oro -->
+```
+oro: docs/book/code/processes/no-start.oro: main, line 5: `start` is given a call of a definition or of a function, which the new process makes, `start(f(x))`, and count is none (spec/processes.md §3)
+```
+
+And a process's function answers `()`. There is nobody to give a result to: the process that
+started it has gone on with its own work.
+
+<!-- file docs/book/code/processes/no-answer.oro -->
+```oro
+fn double(n ∈ 0..10) (Int) { n * 2 }
+
+export fn main() () { ignore(start(double(3))) }
+```
+
+<!-- gen go docs/book/code/processes/no-answer.oro -->
+```
+oro: docs/book/code/processes/no-answer.oro: main, line 3: `start(double(…))`: a process answers nobody, so what it does is a definition whose result is `()`; what it finds it sends (spec/processes.md §8)
+```
+
+*What it finds it sends.* That is why `'ask` carries an address: an answer is a message, and a
+message needs somewhere to go.
+
+## 26.3 What may be sent
+
+An address knows which messages its process takes. `c` above is in the set
+`Address(ToCount)`, and `send(c, m)` asks that `m` is in `ToCount`. A message for a lamp is
+not a message for a counter:
+
+<!-- file docs/book/code/processes/no-light.oro -->
+```oro
+set ToCount = 'add(0..100) ∪ 'stop
+set ToLight = 'on ∪ 'off
+
+fn count() () receive ToCount { receive { 'add(_) -> (); 'stop -> () } }
+
+export fn main() () {
+    c = start(count())
+    send(c, 'on)
+}
+```
+
+<!-- gen go docs/book/code/processes/no-light.oro -->
+```
+oro: main, line 8: in argument 2 of send is a value of ToLight, but ToCount is required here
+```
+
+The set goes all the way down. `'add` carries a number in `0..100`, and that is a claim like
+any parameter's ([chapter 7](07-integers.md)): whoever sends owes it.
+
+<!-- file docs/book/code/processes/no-big-add.oro -->
+```oro
+set ToCount = 'add(0..100) ∪ 'stop
+
+fn count() () receive ToCount { receive { 'add(_) -> (); 'stop -> () } }
+
+fn feed(c ∈ Address(ToCount), k ∈ 0..200) () { send(c, 'add(k)) }
+
+export fn main() () {
+    c = start(count())
+    feed(c, 150)
+}
+```
+
+<!-- gen go docs/book/code/processes/no-big-add.oro -->
+```
+oro: feed, line 5: send's parameter `m'add` is declared in 0..100, and a call passes 150
+```
+
+This is worth a moment. In most languages with messages, a message is checked when it
+arrives, if at all, and a wrong one is a failure at run time in a process far from the
+mistake. Here **the sender is refused, while compiling, at the line that sends**. The receiver
+never sees a message outside its set, so an arm for `'add(k)` knows `0 <= k <= 100` and never
+checks it.
+
+The receiver has duties too. The counter of §26.2 wrote `(n + k) % 1000`. Without the `%`:
+
+<!-- file docs/book/code/processes/no-grow.oro -->
+```oro
+use io
+
+set ToCount = 'add(0..100) ∪ 'ask(Address(Int))
+
+fn count() () receive ToCount {
+    loop n = 0 {
+        receive {
+            'add(k)    -> again(n + k)
+            'ask(from) -> { send(from, n); again(n) }
+        }
+    }
+}
+
+export fn main() () receive Int {
+    c = start(count())
+    send(c, 'add(3))
+    send(c, 'ask(self))
+    receive { n -> ignore(io.print_int(n)) }
+}
+```
+
+<!-- gen go docs/book/code/processes/no-grow.oro -->
+```
+oro: processes-count: 1 of 1 integer operation(s) cannot be proven to stay inside the word of target go, [-9223372036854775808, 9223372036854775807] and [0, 18446744073709551615]
+  + [0, +inf] in n + `…`, line 8
+```
+
+A process may run for years, and a count that only grows has no bound. The rule of
+[chapter 7](07-integers.md) holds inside a process as everywhere: an operation is proven
+inside the word or the program is refused. The counter keeps its count below 1000; another
+would stop counting at a limit, as `mean` does in §26.9.
+
+## 26.4 The first that matches
+
+A process's messages wait in the order they came. `receive` does not take the oldest. It takes
+**the oldest that one of its patterns matches**, and leaves the others where they were. So a
+process chooses what to hear next.
+
+<!-- file docs/book/code/processes/urgent.oro -->
+```oro
+use io
+use int
+
+set Mail = 'letter(0..99) ∪ 'urgent(0..99) ∪ 'go
+
+fn say(what ∈ String, n ∈ 0..99) () { ignore(io.print_line(what ++ " " ++ int.decimal(n))) }
+
+export fn main() () receive Mail {
+    send(self, 'letter(1))
+    send(self, 'letter(2))
+    send(self, 'urgent(3))
+    send(self, 'go)
+    receive { 'go -> () }
+    receive { 'urgent(n) -> say("urgent", n) }
+    loop left = 2 {
+        left == 0 -> ()
+        else -> { receive { 'letter(n) -> say("letter", n); 'urgent(n) -> say("urgent", n) }; again(left - 1) }
+    }
+}
+```
+
+<!-- run go docs/book/code/processes/urgent.oro -->
+```
+urgent 3
+letter 1
+letter 2
+```
+
+`main` sends itself four messages (a process may write to `self`). The first `receive` has one
+arm, `'go`, so the three before it stay. The second wants `'urgent` only and takes the third
+message, passing over two letters. The loop then takes whatever is left, oldest first.
+
+A `receive` need not have an arm for every message of the set, as a `case` must
+([chapter 11](11-data.md)). A `case` looks at one value that is there; a `receive` looks at a
+queue and may wait. A message that no `receive` of the process ever takes simply stays.
+
+## 26.5 An answer needs an address
+
+Two processes can talk both ways when each has the other's address. An address is a value, so
+it travels in a message, and a set of messages may mention addresses of *its own* kind:
+
+<!-- file docs/book/code/processes/rally.oro -->
+```oro
+use io
+use int
+
+set Ball = 'hit(0..9, Address(Ball)) ∪ 'won
+
+fn player(name ∈ String) () receive Ball {
+    loop {
+        receive {
+            'hit(left, from) ->
+                if left == 0 { ignore(io.print_line(name ++ " misses")); send(from, 'won) }
+                else {
+                    ignore(io.print_line(name ++ " hits, " ++ int.decimal(left) ++ " to go"))
+                    send(from, 'hit(left - 1, self))
+                    again()
+                }
+            'won -> ignore(io.print_line(name ++ " has won"))
+        }
+    }
+}
+
+export fn main() () receive Ball {
+    ada = start(player("ada"))
+    bob = start(player("bob"))
+    watch(bob, 'won)
+    send(ada, 'hit(3, bob))
+    receive { 'won -> (); 'hit(_, _) -> () }
+}
+```
+
+<!-- run go docs/book/code/processes/rally.oro -->
+```
+ada hits, 3 to go
+bob hits, 2 to go
+ada hits, 1 to go
+bob misses
+ada has won
+```
+
+`set Ball = 'hit(0..9, Address(Ball)) ∪ 'won` names itself. [Chapter 11](11-data.md) refused
+that, and still does where a value would have to contain a value of its own set:
+
+<!-- file docs/book/code/processes/no-tree.oro -->
+```oro
+set Tree = 'node(Tree, Tree) ∪ 'leaf
+
+export fn main() () { () }
+```
+
+<!-- gen go docs/book/code/processes/no-tree.oro -->
+```
+oro: docs/book/code/processes/no-tree.oro: line 1: set Tree mentions Tree itself, so the set contains itself. That is a recursive type, which is refused; recursive data is a flat table plus indices (type-algebra.md §3.1)
+```
+
+A tree inside a tree inside a tree has no end. An address is different: it is a *name* for a
+process, as a street address is not the house. A ball that carries the address of someone who
+takes balls contains no ball. So **a set may name itself through `Address`, and in no other
+way.**
+
+Two more things are in that program. `watch(bob, 'won)` asks that `main` be sent `'won` when
+`bob` ends; §26.6 is about it. And notice how the program stops: `ada` and `bob` each end
+when their function does, and **when `main` ends, the program ends**, whoever else is still
+running. A program that must wait for something waits for it in `main`, with a `receive`.
+
+## 26.6 A death touches no one else
+
+Carl Hewitt, Peter Bishop and Richard Steiger proposed in 1973 that everything in a computation
+be an *actor*, a thing that does nothing but receive messages and send them. The idea that
+made it an engineering method came later, from a telephone company. In 1986 Joe Armstrong,
+Robert Virding and Mike Williams, at Ericsson's Computer Science Laboratory in Stockholm, were
+looking for a way to program telephone exchanges, machines that are expected not to stop for
+years and whose software is too large to be free of mistakes. Their language, Erlang, first
+written in Prolog, made processes so cheap that each telephone call had its own. And it made a
+rule that sounds reckless: **a process that finds something wrong should not try to repair
+itself. It should die**, and something else should start a fresh one. Ericsson's AXD301
+switch, announced in 1998, held over a million lines of Erlang written that way.
+
+The rule works because of what a process cannot do. It shares no data, so it cannot leave
+anything half written. Here a worker divides, and one of its jobs is impossible:
+
+<!-- file docs/book/code/processes/crash.oro -->
+```oro
+use io
+
+set Job = 'divide(0..100) ∪ 'stop
+
+fn worker(to ∈ Address(Int)) () receive Job {
+    loop {
+        receive {
+            'divide(d) -> {
+                if d == 0 { abandon("nothing is divided by zero") } else { () }
+                send(to, 100 / d)
+                again()
+            }
+            'stop -> ()
+        }
+    }
+}
+
+export fn main() () receive Int {
+    w = start(worker(self))
+    send(w, 'divide(4))
+    receive { n -> ignore(io.print_int(n)) }
+    send(w, 'divide(0))
+    send(w, 'divide(5))
+    ignore(io.print_line("main goes on"))
+}
+```
+
+<!-- run go docs/book/code/processes/crash.oro -->
+```
+25
+main goes on
+```
+
+`abandon("why")` is [chapter 17](17-failures.md)'s: stop here, this cannot go on. In a
+program of one process that ends the program. **In a process that is not `main`, it ends that
+process, and no other.** `main` goes on and prints its line. The message `'divide(5)`, sent to
+a worker that no longer exists, is dropped: `send` never waits and never fails.
+
+(One line there is easy to pass over. `100 / d` needs `d` not to be zero, and nothing says so
+but the line before it: after `if d == 0 { abandon(…) } else { () }` the compiler knows
+`d != 0` for the rest of the block, since the other way never gets there.)
+
+That program has a fault of its own: nobody knows the worker died. `watch` is how one process
+learns of another's end.
+
+<!-- file docs/book/code/processes/watch.oro -->
+```oro
+use io
+
+set Job    = 'divide(0..100) ∪ 'stop
+set ToMain = 'is(0..100) ∪ 'ended(Ending)
+
+fn worker(to ∈ Address(ToMain)) () receive Job {
+    loop {
+        receive {
+            'divide(d) -> {
+                if d == 0 { abandon("nothing is divided by zero") } else { () }
+                send(to, 'is(100 / d))
+                again()
+            }
+            'stop -> ()
+        }
+    }
+}
+
+fn report(w ∈ Address(Job)) () receive ToMain {
+    watch(w, 'ended)
+    loop {
+        receive {
+            'is(n)            -> { ignore(io.print_int(n)); again() }
+            'ended('crashed)  -> ignore(io.print_line("the worker crashed"))
+            'ended('finished) -> ignore(io.print_line("the worker finished"))
+        }
+    }
+}
+
+export fn main() () receive ToMain {
+    w = start(worker(self))
+    send(w, 'divide(4))
+    send(w, 'divide(0))
+    send(w, 'divide(5))
+    report(w)
+    v = start(worker(self))
+    send(v, 'divide(10))
+    send(v, 'stop)
+    report(v)
+}
+```
+
+<!-- run go docs/book/code/processes/watch.oro -->
+```
+25
+the worker crashed
+10
+the worker finished
+```
+
+- **`watch(w, 'ended)`** says: when the process at `w` ends, send *me* a message. The message is
+  `'ended('crashed)` or `'ended('finished)`: `Ending` is the language's set of those two, and
+  `'ended` is a constructor of the watcher's own set that carries one. Where the message
+  carries nothing, as `'won` in §26.5, it is sent as it is.
+- **The news comes after everything the dead process sent.** The worker answered 25 and then
+  died, and `main` hears them in that order, always. The second worker answers 10, is told to
+  stop, and its end is a `'finished`.
+- **Watching a process that has already ended tells you at once.** So there is no moment at
+  which a death can be missed, however late the `watch` is said.
+- `report` is called twice by `main`. A function with a clause may be called by one with the
+  same clause; it then takes its caller's messages.
+
+A death is a message. Nothing interrupts the watcher: it reads the news when it next does a
+`receive` with an arm for it, in a state it chose.
+
+### When everyone waits
+
+One failure belongs to the whole program. If every process is waiting for a message and none
+is on its way, nothing can ever happen again:
+
+<!-- file docs/book/code/processes/stuck.oro -->
+```oro
+use io
+
+set Ping = 'ping ∪ 'pong
+
+fn quiet() () receive Ping { receive { 'ping -> (); 'pong -> () } }
+
+export fn main() () receive Int {
+    ignore(start(quiet()))
+    receive { n -> ignore(io.print_int(n)) }
+}
+```
+
+<!-- run windows docs/book/code/processes/stuck.oro -->
+```
+nothing can happen: every process waits for a message, and none is on its way
+```
+
+The program ends with a failure that says so. Most systems hang there silently, which is what
+the alarm program of 2003 did.
+
+## 26.7 Begin it again
+
+"Something else should start a fresh one." That something is a process whose only work is that
+another works. Erlang calls it a *supervisor*, and here it is a function of the library,
+`supervise.keep(most, child)`: it starts `child`, watches it, and starts it again when it
+crashes, `most` times at the most.
+
+<!-- file docs/book/code/processes/keep.oro -->
+```oro
+use io
+use int
+use supervise
+
+set ToJobs   = 'next(Address(ToWorker)) ∪ 'close
+set ToWorker = 'job(0..99) ∪ 'no_more
+set ToScreen = 'did(0..99) ∪ 'begun ∪ 'all
+
+// hands out the jobs 0 to 4, each once
+fn jobs() () receive ToJobs {
+    loop n = 0 {
+        receive {
+            'next(w) -> if n < 5 { send(w, 'job(n)); again(n + 1) } else { send(w, 'no_more); again(n) }
+            'close   -> ()
+        }
+    }
+}
+
+fn worker(from ∈ Address(ToJobs), screen ∈ Address(ToScreen)) () receive ToWorker {
+    send(screen, 'begun)
+    loop {
+        send(from, 'next(self))
+        receive {
+            'job(n) -> {
+                if n == 2 { abandon("job 2 cannot be read") } else { () }
+                send(screen, 'did(n))
+                again()
+            }
+            'no_more -> send(screen, 'all)
+        }
+    }
+}
+
+export fn main() () receive ToScreen {
+    j = start(jobs())
+    ignore(start(supervise.keep(3, fn() { worker(j, self) })))
+    loop {
+        receive {
+            'begun  -> { ignore(io.print_line("a worker begins")); again() }
+            'did(n) -> { ignore(io.print_line("job " ++ int.decimal(n) ++ " is done")); again() }
+            'all    -> ignore(io.print_line("no job is left"))
+        }
+    }
+}
+```
+
+<!-- run go docs/book/code/processes/keep.oro -->
+```
+a worker begins
+job 0 is done
+job 1 is done
+a worker begins
+job 3 is done
+job 4 is done
+no job is left
+```
+
+Three processes. `jobs` hands out five jobs, one to each `'next`. A `worker` asks for a job,
+does it, asks again. Job 2 kills whoever takes it. And `supervise.keep(3, fn() { worker(j,
+self) })` is the third: it is given *a function that does the work*, calls it in a new
+process, and calls it again when that one dies.
+
+Read the output with that in mind. The first worker does jobs 0 and 1 and dies on 2. The
+second worker **begins from nothing**: it does not know there was a first, it has a new
+address, and what the first one held is gone. It asks for a job and is given 3, because the
+count of jobs is not the worker's. It is the `jobs` process's, which never crashed. **Job 2 is
+lost**, with the worker that held it, and that is the honest outcome: the job is what killed
+it.
+
+This is the design rule of every program in this style. **State that must survive lives in a
+process that does little and so does not crash; work that may fail is done by a process that
+holds nothing worth keeping.**
+
+`keep` is ordinary code of this chapter, twelve lines of `start`, `watch`, `receive` and a
+count. When the child has crashed more than `most` times, `keep` crashes itself, and whoever
+watches *it* decides. So a failure climbs, one level at a time, until some level can deal with
+it or `main` ends.
+
+Inside `fn() { worker(j, self) }` the word `self` is still `main`'s address: a function's
+`self` is that of the process that *wrote* it, whoever runs it. And a function given to
+`start` may hold what a message may hold. `j` and `self` are addresses, so this one may.
+
+## 26.8 Time
+
+A process sometimes has to wait for the clock and not for a message: try again in a second,
+give up after five. The library's `clock` has two functions.
+
+| | |
+|---|---|
+| `clock.wait(ms)` | this process goes on no sooner than `ms` milliseconds from now |
+| `clock.later(ms, act)` | `act` is done after `ms` milliseconds, by a process of its own; the caller goes on at once |
+
+The famous use is the question that may never be answered. A program asks a server for a page.
+The server may be slow, or dead. What the asker wants to say is "I will wait this long", and it
+says it with two messages and a `receive`:
+
+<!-- file docs/book/code/processes/late.oro -->
+```oro
+use clock
+use io
+use int
+
+set ToAsker = 'page(String) ∪ 'late
+
+fn server(takes ∈ 0..10000, to ∈ Address(ToAsker)) () {
+    clock.wait(takes)
+    send(to, 'page("read in " ++ int.decimal(takes)))
+}
+
+fn asks(name ∈ String, takes ∈ 0..10000, patience ∈ 0..10000, screen ∈ Address(String)) () receive ToAsker {
+    ignore(start(server(takes, self)))
+    clock.later(patience, fn() { send(self, 'late) })
+    receive {
+        'page(text) -> send(screen, name ++ ": " ++ text)
+        'late       -> send(screen, name ++ ": not in " ++ int.decimal(patience))
+    }
+}
+
+export fn main() () receive String {
+    ignore(start(asks("a", 20, 400, self)))
+    ignore(start(asks("b", 1200, 300, self)))
+    ignore(start(asks("c", 100, 600, self)))
+    loop n = 0 {
+        n >= 3 -> ()
+        else -> { receive { line -> ignore(io.print_line(line)) }; again(n + 1) }
+    }
+}
+```
+
+<!-- run go docs/book/code/processes/late.oro -->
+```
+a: read in 20
+c: read in 100
+b: not in 300
+```
+
+`asks` starts a server and, beside it, sets an alarm: `clock.later(patience, fn() { send(self,
+'late) })`. Then it waits for *either*. Its set has both messages, and whichever comes first
+decides. `a` and `c` get their pages. `b`'s server takes 1200 milliseconds and `b` has 300, so
+`'late` comes first.
+
+**Nothing is stopped.** `b`'s server goes on, finishes, and sends its page to a process that
+has ended, where it is dropped. A process ends by its own act only. That is less than it
+sounds like: one that should not outlive another watches it and stops when told, as the
+workers of a group do.
+
+A program that prints by the clock is the one kind whose output this chapter cannot promise in
+general. Here the three times are far apart, so the order is the same on every machine.
+
+## 26.9 What is proven
+
+Everything [chapters 18](18-claims.md) to [20](20-induction.md) said about proof holds inside
+a process, by one observation: **no other process can touch its state.** So between one
+`receive` and the next, a process is a sequential program, and its messages are its inputs.
+
+Here is a process that keeps a mean. It answers `sum / count` to an address that takes
+`0..100`, so it owes that the quotient is at most 100:
+
+<!-- file docs/book/code/processes/no-mean.oro -->
+```oro
+use io
+
+set ToMean = 'score(0..100) ∪ 'ask(Address(0..100))
+
+fn mean() () receive ToMean {
+    loop count = 0, sum = 0 {
+        receive {
+            'score(s) -> if count < 1000 { again(count + 1, sum + s) } else { again(count, sum) }
+            'ask(from) -> {
+                if count > 0 { send(from, sum / count) } else { send(from, 0) }
+                again(count, sum)
+            }
+        }
+    }
+}
+
+export fn main() () receive 0..100 {
+    m = start(mean())
+    send(m, 'score(70))
+    send(m, 'score(85))
+    send(m, 'score(91))
+    send(m, 'ask(self))
+    receive { n -> ignore(io.print_int(n)) }
+}
+```
+
+<!-- gen go docs/book/code/processes/no-mean.oro -->
+```
+oro: processes-mean, line 10: send's parameter m is in 0..100, which is not proven here
+  known: count <= 1000, 0 <= sum, 0 < count
+  false at: count = 1, sum = 101
+```
+
+The compiler's counterexample is one score of 101. No sender can send that, and the loop does
+not say so: what it needs is the sentence that ties the sum to the count. It is a loop
+invariant, exactly [chapter 18](18-claims.md)'s:
+
+<!-- file docs/book/code/processes/mean.oro -->
+```oro
+use io
+
+set ToMean = 'score(0..100) ∪ 'ask(Address(0..100))
+
+fn mean() () receive ToMean {
+    loop count = 0, sum = 0 invariant 0 <= sum && sum <= 100 * count && count <= 1000 {
+        receive {
+            'score(s) -> if count < 1000 { again(count + 1, sum + s) } else { again(count, sum) }
+            'ask(from) -> {
+                if count > 0 { send(from, sum / count) } else { send(from, 0) }
+                again(count, sum)
+            }
+        }
+    }
+}
+
+export fn main() () receive 0..100 {
+    m = start(mean())
+    send(m, 'score(70))
+    send(m, 'score(85))
+    send(m, 'score(91))
+    send(m, 'ask(self))
+    receive { n -> ignore(io.print_int(n)) }
+}
+```
+
+<!-- gen go docs/book/code/processes/mean.oro -->
+```
+note: processes-mean: 3 of 3 integer operations bounded; 1 of 1 loop(s) proven terminating
+```
+
+<!-- run go docs/book/code/processes/mean.oro -->
+```
+82
+```
+
+`sum <= 100 * count` holds at the start, 0 ≤ 0. A `'score(s)` keeps it, because
+`s <= 100` is what the set of the message says. An `'ask` changes nothing. So it holds at every
+`receive`, whatever arrives and in whatever order, and the division is proven. **The proof
+never mentions another process.** It could not: the fact is about `count` and `sum`, and they
+are this loop's own.
+
+That is the whole of how a concurrent program is proven here. A message is an input, known by
+its set and nothing more. What is sent is owed its set, where it is sent. And an invariant of a
+process's loop is proven as any loop's.
+
+One word in that note deserves a look: the loop is "proven terminating", and it never ends.
+What is proven to end is **a step**, the work between one `receive` and the next. A process
+may live for ever; it may not think for ever, since while it does, nothing it was sent is read.
+
+## 26.10 One process for each prime
+
+In 1968 Doug McIlroy gave a talk at Cambridge on programs made of parts that pass values to
+one another, and showed a sieve of Eratosthenes unlike the one in the textbooks. There is no
+table. There is a line of workers. The first is handed the numbers 2, 3, 4, … in turn. Each
+worker remembers the first number it was given, which is a prime, and from then on passes
+along every number that prime does not divide. Whatever reaches the end of the line is a new
+prime, and a new worker is hired for it. The example first appeared in print ten years later,
+in Tony Hoare's paper "Communicating Sequential Processes", and it has been the standard
+demonstration of every language with processes since. Dennis Ritchie wrote the first version
+McIlroy saw run.
+
+<!-- file docs/book/code/processes/primes.oro -->
+```oro
+use io
+use int
+
+set ToSieve = 'number(2..100000) ∪ 'end
+set ToMain  = 'prime(2..100000) ∪ 'done
+
+fn sieve(out ∈ Address(ToMain)) () receive ToSieve {
+    receive {
+        'end -> send(out, 'done)
+        'number(p) -> {
+            send(out, 'prime(p))
+            next = start(sieve(out))
+            loop {
+                receive {
+                    'number(n) -> { if n % p != 0 { send(next, 'number(n)) } else { () }; again() }
+                    'end -> send(next, 'end)
+                }
+            }
+        }
+    }
+}
+
+export fn main() () receive ToMain {
+    first = start(sieve(self))
+    loop n = 2 { n > 50 -> (); else -> { send(first, 'number(n)); again(n + 1) } }
+    send(first, 'end)
+    loop {
+        receive {
+            'prime(p) -> { ignore(io.print_int(p)); again() }
+            'done     -> ()
+        }
+    }
+}
+```
+
+<!-- run go docs/book/code/processes/primes.oro -->
+```
+2
+3
+5
+7
+11
+13
+17
+19
+23
+29
+31
+37
+41
+43
+47
+```
+
+`sieve` waits for its first number, `p`. That is its prime: it tells `main`, and then
+`start(sieve(out))` hires the next worker. From there it is a filter, sending on what `p` does
+not divide.
+
+**A process may start another of itself.** [Chapter 13](13-loop.md) said a function may not
+call itself, and that still holds: `start(sieve(out))` does not call `sieve`. It writes down a
+call that a new process will make. Nothing is waiting for it to return, so nothing piles up.
+And nowhere does the program say how many processes there are. There is one for each prime
+below 50, fifteen of them, because fifteen were needed.
+
+`'end` walks down the line when the numbers are finished: each worker hands it to the next and
+ends, and the last one, who never got a number, tells `main` `'done`.
+
+It is not a fast way to find primes. [Chapter 14](14-tables.md)'s table is, and
+[chapter 20](20-induction.md) proved it. It is here because it is the clearest picture there
+is of what a process is for: each one knows one thing and does one thing, and the program is
+how they are joined.
+
+## 26.11 A room
+
+Here is a whole program: a chat room. Whoever joins is heard by everyone in it.
+
+It has three kinds of process. A **room** knows who is in it. A **member** stands for one
+person in the room. A **screen** is what that person looks at; in this program no one is
+looking, so a screen reports what it shows to `main`, which prints it.
+
+<!-- file docs/book/code/processes/room.oro -->
+```oro
+// A room where what one says every other hears (docs/concurrency-programs.md §1): a process each for the room, for who is in it, and for the screen each reads.
+use io
+use int
+
+set ToScreen = 'here(Address(ToMember)) ∪ 'line(String) ∪ 'full
+set ToMember = 'heard(String) ∪ 'typed(String) ∪ 'quit
+set ToRoom   = 'join(Address(ToScreen)) ∪ 'say(String) ∪ 'left(0..999)
+set ToMain   = 'at(0..9, Address(ToMember)) ∪ 'saw(0..9, String)
+
+fn member(me ∈ 0..999, screen ∈ Address(ToScreen), room ∈ Address(ToRoom)) () receive ToMember {
+    send(screen, 'here(self))                 // where what is typed is to be sent
+    loop {
+        receive {
+            'heard(text) -> { send(screen, 'line(text)); again() }
+            'typed(text) -> { send(room, 'say(text)); again() }
+            'quit        -> send(room, 'left(me))
+        }
+    }
+}
+
+fn room() () receive ToRoom {
+    var members := map(1000)
+    loop next = 0 {
+        receive {
+            'join(screen) ->
+                if next > 999 || len(members) >= 1000 { send(screen, 'full); again(next) }
+                else { members[next] := start(member(next, screen, self)); again(next + 1) }
+            'say(text) -> {
+                loop i = 0 { i >= next -> (); else -> { case members[i] { 'some(m) -> send(m, 'heard(text)); 'none -> () }; again(i + 1) } }
+                again(next)
+            }
+            'left(k) -> { remove members[k]; again(next) } // what is sent to one that has gone is dropped anyway
+        }
+    }
+}
+
+// a screen no one looks at: what it is told is said to main
+fn screen(k ∈ 0..9, room ∈ Address(ToRoom), to ∈ Address(ToMain)) () receive ToScreen {
+    send(room, 'join(self))
+    loop {
+        receive {
+            'here(m)    -> { send(to, 'at(k, m)); again() }
+            'line(text) -> { send(to, 'saw(k, text)); again() }
+            'full       -> ()
+        }
+    }
+}
+
+export fn main() () receive ToMain {
+    r = start(room())
+    ignore(start(screen(1, r, self)))
+    a = receive { 'at(_, m) -> m }
+    ignore(start(screen(2, r, self)))
+    b = receive { 'at(_, m) -> m }
+    send(a, 'typed("hello"))
+    loop i = 0 { i == 2 -> (); else -> { receive { 'saw(k, text) -> ignore(io.print_line(int.decimal(k) ++ " " ++ text)) }; again(i + 1) } }
+    send(a, 'quit)
+    send(b, 'typed("anyone?"))
+    receive { 'saw(k, text) -> ignore(io.print_line(int.decimal(k) ++ " " ++ text)) }
+}
+```
+
+<!-- run go docs/book/code/processes/room.oro -->
+```
+1 hello
+2 hello
+2 anyone?
+```
+
+Follow one line of text. `main` tells member `a` that its person typed "hello". The member
+tells the room `'say("hello")`. The room walks its map and sends `'heard("hello")` to every
+member. Each member tells its screen `'line("hello")`, and each screen tells `main`, which
+prints the screen's number and the text. Then `a` quits, `b` types, and only screen 2 shows
+it.
+
+Now look at what each process holds, because that is the design.
+
+- **The room** holds `members`, a map from a number to an address
+  ([chapter 16](16-maps.md)), in a `var`. No other process can see it. Joining and leaving are
+  messages to the room, so they happen one at a time, in some order, and the map is never
+  half changed. `remove members[k]` takes a key out; `len(members) >= 1000` is the map's
+  promise of room, said where it is needed.
+- **A member** holds three addresses and no data. If one crashed, the room would lose nothing
+  but that member.
+- **A screen** holds its number.
+
+There are four sets of messages and each says who may be told what. A member cannot be sent
+`'join`; a screen cannot be sent `'say`. The compiler checked every `send` in the file against
+them, and the ranges inside them: `'left(me)` owes `0 <= me <= 999`, which `member`'s header
+gives.
+
+And what happens to a message for a member who has left? `'left(k)` removes the address from
+the map, so the room stops sending. If a `'heard` was already on its way, it reaches a process
+that has ended and is dropped. Nothing waits, nothing fails, and no lock was taken anywhere in
+the sixty lines.
+
+## 26.12 One meaning, many runs
+
+A program of one process has one run. A program of several has many: which of two processes
+takes its next step first is not said anywhere, and must not be, since that is what lets a
+target use one thread or forty.
+
+What the language does promise is short enough to learn by heart.
+
+1. **Between two processes, order is kept.** What `a` sent `b` first, `b` is given first.
+2. **Between different senders, nothing is said.** If `a` and `c` both send to `b`, either may
+   arrive first.
+3. **A death is told after everything the dead process sent.**
+4. **A message is lost only when the process it was for has ended.**
+5. **A death touches no one else.**
+
+A program is right when *every* run allowed by those five gives an answer you accept. The
+programs of this chapter were written so that every run gives the same output. In `keep.oro`,
+`main` hears from one worker at a time. In `primes.oro` every prime travels the same line. In
+`late.oro` it is the clock that decides, and the times are far apart. Where a program adds up
+what several workers send, the sum is the same in any order because `+` does not care about
+order; had it printed each number as it came, two runs could differ, and both would be
+correct runs of that program.
+
+So the habit to form is this: **when two processes send to a third, ask whether the answer
+depends on who is first.** If it does and should not, the program is wrong on every target,
+including the one where it happens to pass.
+
+## 26.13 What is not here
+
+- **No shared memory, no lock, no thread.** A program cannot ask for them. How processes are
+  run is the target's business: today a program of processes is one loop that gives each
+  message to the process it is for, on every target. A consequence worth knowing: a step that
+  takes long holds everyone else up meanwhile.
+- **No stopping another process.** A process ends by finishing or failing. One that must stop
+  when another does watches it.
+- **No comparing two addresses.** `a == b` on addresses is not built.
+- **No taking a message by who sent it.** A `receive` matches on what a message is. To know
+  the sender, put an address in the message.
+- **No limit on waiting messages** that a program can state, and no way to ask how many wait.
+- **No report yet of a message no arm takes**, of a process nobody watches, or of two
+  processes that each wait for the other. The first two are quiet mistakes; the third is
+  found when it happens, by the failure of §26.6.
+- **A step that never ends is not refused today.** The rule of §26.9 is the language's; the
+  compiler proves a step ends where it can and does not yet refuse where it cannot.
+- **Not on the plain JVM**: a program of processes is checked there and not built.
+- **Go's own goroutines and channels** are Go's, and [chapter 23](23-targets.md) has them. A
+  program that uses them runs on Go alone; a program of this chapter runs everywhere.
+
+## What to remember
+
+- A process is a function with `receive M` in its header. `start(f(x))` begins one and answers
+  its address, in `Address(M)`.
+- `send(a, m)` never waits and never fails. `m` must be in the set of `a`, ranges included, and
+  the sender is refused while compiling where it is not.
+- `receive { p -> e; … }` takes the oldest waiting message that a pattern matches. The others
+  stay.
+- `self` is the process's own address. An answer is a message, so a question carries an
+  address.
+- A set may name itself through `Address`, and in no other way.
+- What crosses between processes cannot change: numbers, texts, finished tables, addresses. A
+  `var` never crosses.
+- `abandon` in a process ends that process alone. `watch(a, m)` has the watcher told, after
+  everything the dead one sent, at once if it is already dead. `Ending` is `'finished ∪
+  'crashed`.
+- When `main` ends, the program ends. When every process waits and nothing is on its way, the
+  program ends with a failure that says so.
+- `supervise.keep(most, child)` begins a crashed child again, from nothing. Keep what must
+  survive in a process that does little.
+- `clock.wait(ms)` and `clock.later(ms, act)` are the time. A thing that may come too late is
+  raced against a message to oneself.
+- A process's state is its own, so its loop's invariant is proven as any loop's, and a message
+  is an input known by its set.
+- Order is kept between two processes and between no others. Ask of every program whether its
+  answer depends on who was first.
+
+## Not built yet, and the decisions
+
+The specification is [spec/processes.md](../spec/processes.md), and the research behind the
+surface is [messages-research.md](../messages-research.md) and
+[concurrency-research.md](../concurrency-research.md). The decisions: what a process is and
+what a death loses
+([0270](../decisions/0270-the-world-is-processes-and-a-death-loses-what-it-held.md)); the
+clause on the header
+([0272](../decisions/0272-what-a-process-takes-is-said-on-its-arrow.md)); `watch`
+([0273](../decisions/0273-a-death-is-told-to-who-watches-and-touches-no-one-else.md)); what
+`start` is given, and the supervisor as a definition
+([0276](../decisions/0276-a-process-is-begun-with-a-computation-and-a-supervisor-is-a-definition.md));
+the clock
+([0277](../decisions/0277-to-wait-is-the-identity-and-only-the-clock-tells.md)); what may be
+shared
+([0267](../decisions/0267-a-function-whose-calls-may-overlap-holds-only-what-is-shared.md));
+`remove`
+([0279](../decisions/0279-a-key-is-removed-by-writing-that-it-is-absent.md)). How it is built,
+and what was measured, is in
+[processes-2026-12-24](../../gauntlet/results/processes-2026-12-24.md).
+
+Not built: the reports of §26.13, equality of addresses, the catch of a host's own failure
+(which ends the program), and the plain JVM. Findings 360 to 362 in the
+[index](README.md) are this chapter's.
+
+The history: the final report of the U.S.–Canada Power System Outage Task Force (April 2004)
+for the blackout; C. Hewitt, P. Bishop and R. Steiger, "A Universal Modular ACTOR Formalism for
+Artificial Intelligence", IJCAI 1973; J. Armstrong, "A History of Erlang", HOPL III, 2007;
+C. A. R. Hoare, "Communicating Sequential Processes", *Communications of the ACM* 21(8), 1978,
+§6.1; M. D. McIlroy's note on the sieve, at cs.dartmouth.edu/~doug/sieve.
+
+---
+
+Next: [chapter 27](27-whole.md), a whole program, read line by line.

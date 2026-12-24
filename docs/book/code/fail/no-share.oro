@@ -1,0 +1,3 @@
+fn share(total ∈ 0..1000, people ∈ 0..10) (Int) { total / people }
+
+export fn each(people ∈ 0..10) (Int) { share(100, people) }

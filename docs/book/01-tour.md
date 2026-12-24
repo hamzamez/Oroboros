@@ -1298,7 +1298,7 @@ This program too has a story. In 1986 Jon Bentley asked Donald Knuth to write, a
 his "literate programming", a program that prints the most frequent words of a text. Knuth's
 answer ran to eight pages of Pascal and a data structure invented for the occasion. Bentley then
 asked Doug McIlroy to review it, and McIlroy praised it and replied with six commands joined by
-Unix pipes that did the same job. Chapter 27 reads a whole program that does it a third way.
+Unix pipes that did the same job. Chapter 28 reads a whole program that does it a third way.
 
 ## 1.9 Variants and `case`
 
@@ -1913,8 +1913,9 @@ and one for a grammar, `grammar.peg { … }` (chapter 21).
 
 ## Not built yet
 
-Specified and not built, so not in this chapter: handlers on `try`, a function a host returns, and
-concurrency.
+Specified and not built, so not in this chapter: handlers on `try` and a function a host returns.
+Built, and not in this tour: many things at once, as processes that share nothing and send each
+other messages, which is [chapter 26](26-processes.md).
 [spec/j.md](../spec/j.md)'s status table is the exact list, and
 [not-built.md](../decisions/not-built.md) the decisions' open items.
 

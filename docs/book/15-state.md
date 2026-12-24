@@ -1875,9 +1875,9 @@ Not built, each waiting for a program that needs it:
 - **A store into one cell of a buffer of tables**, `g[1][2] := 5`: store the row.
 - **A borrow that a later call ends**, such as a lock held until an unlock, and a buffer handed
   to something that keeps it; chapter 25 has the one case built, a window's state.
-- **Tasks.** Nothing here runs at the same time as anything else. Concurrency is designed, as
-  processes that share nothing and send each other messages
-  ([ADR 0081](../decisions/0081-concurrency-is-typed-processes.md)), and not built.
+- **Two things writing one buffer at the same time.** There is no way to say it. A program does
+  many things at once as processes that share nothing and send each other messages, and a `var`
+  never crosses from one to another: [chapter 26](26-processes.md).
 
 Deliberately not in the language: a global variable, and a second name for something that can
 change.

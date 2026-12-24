@@ -1,0 +1,15 @@
+use go
+use io
+
+export fn main() () {
+    c = go.chan(0..100)(0)
+    go.go(fn() {
+        loop i = 1 { if i <= 5 { go.send(0..100)(c, i * i); again(i + 1) } else { go.close(0..100)(c) } }
+    })
+    loop {
+        case go.receive(0..100)(c) {
+            'some(n) -> { ignore(io.print_int(n)); again() }
+            'none    -> ()
+        }
+    }
+}

@@ -10,22 +10,24 @@ import (
 func TestJReadsWhatTheGeneratorsWrite(t *testing.T) {
 	read := func(src, target string) string {
 		t.Helper()
-		ts, err := ReadTarget(src, target, ".", ".")
+		fs, err := ReadTargetFormsIn(nil, src, "x.oro", target)
 		if err != nil {
 			t.Fatalf("%s: %v", src, err)
 		}
-		var b strings.Builder
-		for _, f := range ts {
-			b.WriteString(f.String())
+		if m, ok := fs[0].(ModuleForm); ok {
+			fs = m.Items
 		}
-		return b.String()
+		if d, ok := fs[0].(*HostDecl); ok {
+			return d.Name + " " + d.Result.String() + " " + d.Body.Template
+		}
+		return fs[0].(Datum).T.String()
 	}
 	// A QUOTED NAME IS THE NAME ITSELF: text/scanner's constant `Int` is not the
 	// language's set, which `Int` unquoted is (σ_J, ADR 0067 item 3).
-	if got := read("module m {\n    `Int` ∈ set { -3 } = host \"scanner.Int\"\n}\n", ""); !strings.Contains(got, "(const Int -3") {
+	if got := read("module m {\n    `Int` ∈ set { -3 } = host \"scanner.Int\"\n}\n", ""); !strings.Contains(got, "Int (int -3 -3)") {
 		t.Errorf("a quoted constant was read as the set: %s", got)
 	}
-	if got := read("module m {\n    Int ∈ set { -3 } = host \"scanner.Int\"\n}\n", ""); !strings.Contains(got, "(const int -3") {
+	if got := read("module m {\n    Int ∈ set { -3 } = host \"scanner.Int\"\n}\n", ""); !strings.Contains(got, "int (int -3 -3)") {
 		t.Errorf("the control: unquoted, the name is the set's: %s", got)
 	}
 	// A quoted name is one operand of a model's form: `underlying `a_b` -1..1`
@@ -35,7 +37,7 @@ func TestJReadsWhatTheGeneratorsWrite(t *testing.T) {
 	}
 	// A QUOTED SPLICE NAMES ITS PARAMETER: `${`scope_id`}` is the hole of the
 	// binder `scope_id`, as the binder is quoted.
-	if got := read("module m {\n    fn f(`scope_id` ∈ Int) (Int) { host expr \"F(${`scope_id`})\" }\n}\n", ""); !strings.Contains(got, `"F(%s)"`) {
+	if got := read("module m {\n    fn f(`scope_id` ∈ Int) (Int) { host expr \"F(${`scope_id`})\" }\n}\n", ""); !strings.Contains(got, "F(%s)") {
 		t.Errorf("a quoted splice was left unfilled: %s", got)
 	}
 	// PAST THE NINTH OPERAND an x86 hole is braced: `%10` is operand 1 and `0`.
@@ -63,16 +65,24 @@ func TestSpellQuotesALanguageSetsSpelling(t *testing.T) {
 // `pub` MARKS A MODULE'S MEMBER (ADR 0078 for targets): a declaration outside every module is the target's realization,
 // no program's to name, so `pub` there is refused; inside a module it is read, and an item marked twice is not.
 func TestPubMarksAModulesMember(t *testing.T) {
-	if _, err := ReadTarget("pub fn f() (Int) { host expr \"1\" }\n", "go", ".", "."); err == nil ||
+	if _, err := ReadTargetFormsIn(nil, "pub fn f() (Int) { host expr \"1\" }\n", "x.oro", "go"); err == nil ||
 		!strings.Contains(err.Error(), "module's member") {
 		t.Errorf("pub outside a module: want it refused, got %v", err)
 	}
-	forms, err := ReadTarget("module m {\n    pub fn f() (Int) { host expr \"1\" }\n    fn g() (Int) { host expr \"2\" }\n}\n", "go", ".", ".")
+	forms, err := ReadTargetFormsIn(nil, "module m {\n    pub fn f() (Int) { host expr \"1\" }\n    fn g() (Int) { host expr \"2\" }\n}\n", "x.oro", "go")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if s := ShowTerm(forms[0]); !strings.Contains(s, "`pub`(f)") || strings.Contains(s, "`pub`(g)") {
-		t.Errorf("want f in m's interface and g not: %s", s)
+	var marked []string
+	for _, f := range forms[0].(ModuleForm).Items {
+		if d, ok := f.(Datum); ok && hostWord(d.T) == "pub" {
+			for _, n := range d.T.Kids[1:] {
+				marked = append(marked, n.Name)
+			}
+		}
+	}
+	if len(marked) != 1 || marked[0] != "f" {
+		t.Errorf("want f in m's interface and g not: %v", marked)
 	}
 	starts, err := TargetItemStarts("module m {\n    pub fn f() (Int) { host expr \"1\" }\n    fn g() (Int) { host expr \"2\" }\n}\n", "go", ".", ".")
 	if err != nil || len(starts) != 1 {

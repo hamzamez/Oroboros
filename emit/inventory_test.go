@@ -191,12 +191,6 @@ func codeWords(t *testing.T) map[string]bool {
 	for k := range respelled {
 		w[k] = true
 	}
-	for k := range sigWords {
-		w[k] = true
-	}
-	for k := range hostWords {
-		w[k] = true
-	}
 	for k := range langTypes {
 		w[k] = true
 	}

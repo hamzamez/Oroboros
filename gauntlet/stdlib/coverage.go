@@ -317,44 +317,28 @@ func manifest(goroot string) []name {
 	return out
 }
 
-// declared is every (module path, name) a `sig`, `type` or `const` in the
-// target's files introduces. A child module's path is its parent's followed
-// by its own (target-files.md §1a).
+// declared is every (module path, name) a declaration in the target's files introduces: a function's, a family's too, a set's and a constant's. A child module's path is its parent's followed by its own (target-files.md §1a).
 func declared(dir string) map[string]map[string]bool {
 	have := map[string]map[string]bool{}
-	var walk func(t *core.Term, path string)
-	walk = func(t *core.Term, path string) {
-		if t == nil || t.Kind != core.KApp || len(t.Kids) == 0 {
-			return
-		}
-		head := t.Kids[0]
-		// A FAMILY, a function from sets (hkdf's Extract(H ⊆ hash.Hash)), is a sig whose name is applied to its sets: its name is the
-		// head, and it is declared (surveyk's N, read 2026-12-21)
-		if head.Kind == core.KName && head.Name == "sig" && len(t.Kids) > 1 && t.Kids[1].Kind == core.KApp && len(t.Kids[1].Kids) > 0 &&
-			t.Kids[1].Kids[0].Kind == core.KName {
-			if have[path] == nil {
-				have[path] = map[string]bool{}
+	var walk func(f core.TargetForm, path string)
+	walk = func(f core.TargetForm, path string) {
+		switch f := f.(type) {
+		case core.ClaimForm: // a callback's shape, no name of the host's
+		case core.ModuleForm:
+			p := f.Path
+			if path != "" && !strings.HasPrefix(p, "go") {
+				p = path + "/" + p
 			}
-			have[path][t.Kids[1].Kids[0].Name] = true
-		}
-		if head.Kind == core.KName && len(t.Kids) > 1 && t.Kids[1].Kind == core.KName {
-			switch head.Name {
-			case "module":
-				p := t.Kids[1].Name
-				if strings.HasPrefix(p, "go") || path == "" {
-					path = p
-				} else {
-					path = path + "/" + p
-				}
-			case "sig", "type", "const":
+			for _, k := range f.Items {
+				walk(k, p)
+			}
+		default:
+			for _, n := range f.Names() {
 				if have[path] == nil {
 					have[path] = map[string]bool{}
 				}
-				have[path][t.Kids[1].Name] = true
+				have[path][n] = true
 			}
-		}
-		for _, k := range t.Kids {
-			walk(k, path)
 		}
 	}
 	filepath.Walk(dir, func(p string, info os.FileInfo, err error) error {
@@ -365,7 +349,7 @@ func declared(dir string) map[string]map[string]bool {
 		if err != nil {
 			return err
 		}
-		forms, err := core.ReadTargetSource(string(src), p, "go") // the target files are J (ADR 0068)
+		forms, err := core.ReadTargetFormsIn(nil, string(src), p, "go") // the target files are J (ADR 0068)
 		if err != nil {
 			fail(fmt.Errorf("%s: %v", p, err))
 		}

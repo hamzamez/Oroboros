@@ -85,7 +85,7 @@ func TestTheWordsThatAreGoneAreRefused(t *testing.T) {
 		{"module go/x {\n    include `go/y/Y`\n}\n", "`axiom T ⊆ I`"},
 		{"module go/x {\n    fact max_len (a ∈ Array(A)) len(a) <= 5\n}\n", "`axiom ∀ a ∈ Array(A) : len(a) <= N`"},
 	} {
-		if _, err := ReadTarget(c[0], "go", ".", ".."); err == nil || !strings.Contains(err.Error(), c[1]) {
+		if _, err := ReadTargetFormsIn(nil, c[0], "../x.oro", "go"); err == nil || !strings.Contains(err.Error(), c[1]) {
 			t.Errorf("%q: want it refused naming %q, got %v", c[0], c[1], err)
 		}
 	}

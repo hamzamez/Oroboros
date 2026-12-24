@@ -38,58 +38,19 @@ import (
 // REFUSED naming both rather than resolved by an order that is no longer there.
 // Writing the digits is the way out, and nothing in the corpus needs it.
 type deferred struct {
-	form *core.Term
+	decl *core.HostDecl
 	mod  string
 	file string
 }
 
-// namesEndpoint reports whether a declaration's types mention a constant, which
-// is the one thing that makes elaboration need the finished target.
-func namesEndpoint(f *core.Term) bool {
-	for _, ty := range declTypes(f) {
-		if namedIn(ty) {
+// namesEndpoint reports whether a declaration's sets mention a constant, which is the one thing that makes reading it need the finished target.
+func namesEndpoint(d *core.HostDecl) bool {
+	for _, b := range d.Params {
+		if namedIn(b.Set) {
 			return true
 		}
 	}
-	return false
-}
-
-// declTypes is the TYPE POSITIONS of a declaration — kids 2 and 3 of
-// `(sig NAME ARGS RESULT clause… (host …))`, the same two primOf reads.
-//
-// THE POSITIONS ARE NEEDED BECAUSE THE GRAMMAR IS AMBIGUOUS WITHOUT THEM, which
-// is typeargs-2026-09-15's finding in a third place. `(int 0 255)` is a range and
-// `(int int string)` is an ARGUMENT LIST of three types — both are applications
-// headed by `int` — so a walk that looked for the shape anywhere read a windows
-// declaration's arguments as a range over a constant called `string`. Inside a
-// type there is no ambiguity, so the scan below is free to walk everything.
-func declTypes(f *core.Term) []*core.Term {
-	if formWord(f) != "sig" || f.Kind != core.KApp || len(f.Kids) < 5 {
-		return nil // const takes a literal; structural carries no types
-	}
-	out := []*core.Term{f.Kids[3]} // the result
-	args := f.Kids[2]
-	if args.Kind != core.KApp {
-		return out
-	}
-	for _, a := range args.Kids {
-		out = append(out, paramType(a))
-	}
-	return out
-}
-
-// paramType is the type of one argument: `τ`, or the `τ` of `(x τ)`.
-//
-// A NAMED PARAMETER IS THE ONE WHOSE HEAD IS NOT A TYPE FORMER. `(i int)` is a
-// name and a type; `(array int)` and `(int 0 255)` are types — which is exactly
-// how primOf reads the same list, so the two cannot disagree about which is
-// which.
-func paramType(a *core.Term) *core.Term {
-	if a.Kind == core.KApp && len(a.Kids) == 2 && a.Kids[0].Kind == core.KName &&
-		!core.IsTypeFormer(a.Kids[0].Name) {
-		return a.Kids[1]
-	}
-	return a
+	return namedIn(d.Result)
 }
 
 // namedIn walks a TYPE for an endpoint that is a name. Every kind is walked,
@@ -130,39 +91,17 @@ func constName(t *core.Term) string {
 	return t.Name
 }
 
-// substEndpoints rewrites a declaration, replacing every constant name in a
-// range endpoint of one of its TYPES by the definiens. It is δ at the type
-// level, and it is the whole of the feature: `endpoint` still sees literals.
-func (tg *Target) substEndpoints(f *core.Term, mod, file string) (*core.Term, error) {
-	if formWord(f) != "sig" || f.Kind != core.KApp || len(f.Kids) < 5 {
-		return f, nil
-	}
+// substEndpoints is a declaration with every constant named as a range's end in one of its sets replaced by its value: δ at the sets, and the whole of the feature, so `endpoint` still sees literals.
+func (tg *Target) substEndpoints(d *core.HostDecl, mod, file string) (*core.HostDecl, error) {
+	out := *d
+	out.Params = append([]core.Binder(nil), d.Params...)
 	var err error
-	sub := func(t *core.Term) *core.Term {
-		if err != nil {
-			return t
+	for i := range out.Params {
+		if out.Params[i].Set, err = tg.substIn(out.Params[i].Set, mod, file); err != nil {
+			return nil, err
 		}
-		var s *core.Term
-		s, err = tg.substIn(t, mod, file)
-		return s
 	}
-	out := *f
-	out.Kids = append([]*core.Term(nil), f.Kids...)
-	out.Kids[3] = sub(f.Kids[3])
-	if args := f.Kids[2]; args.Kind == core.KApp {
-		na := *args
-		na.Kids = append([]*core.Term(nil), args.Kids...)
-		for i, a := range args.Kids {
-			if ty := paramType(a); ty != a {
-				np := *a
-				np.Kids = []*core.Term{a.Kids[0], sub(ty)}
-				na.Kids[i] = &np
-				continue
-			}
-			na.Kids[i] = sub(a)
-		}
-		out.Kids[2] = &na
-	}
+	out.Result, err = tg.substIn(d.Result, mod, file)
 	return &out, err
 }
 
@@ -241,11 +180,11 @@ func (tg *Target) resolveDeferred() error {
 	d := tg.Deferred
 	tg.Deferred = nil
 	for _, dd := range d {
-		f, err := tg.substEndpoints(dd.form, dd.mod, dd.file)
+		d, err := tg.substEndpoints(dd.decl, dd.mod, dd.file)
 		if err != nil {
 			return err
 		}
-		if err := tg.declare(f, dd.mod, dd.file); err != nil {
+		if err := tg.declareHost(d, dd.mod, dd.file); err != nil {
 			return err
 		}
 	}

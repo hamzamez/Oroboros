@@ -90,7 +90,7 @@ func TestEveryCorpusFileReadsInJ(t *testing.T) {
 		src := string(b)
 		slash := filepath.ToSlash(path)
 		if strings.Contains(slash, "/targets/") || strings.HasSuffix(slash, "emit/lang-facts.oro") || IsFragment(src) {
-			if _, err := ReadTargetSource(src, path, ""); err != nil {
+			if _, err := ReadTargetFormsIn(nil, src, path, ""); err != nil {
 				t.Errorf("%s: %v", path, err)
 			}
 			models++

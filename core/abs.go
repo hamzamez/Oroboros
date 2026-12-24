@@ -554,34 +554,6 @@ type DefDecl struct {
 	Name  string
 	Value Expr
 	At    int
-	// Host is a host declaration's body (abstract.md §2.6, ADR 0051, D4): the
-	// definition's Value is then a λ with no body, whose claim is an axiom
-	// checked against the host (ADR 0022), realized by this template.
-	Host *HostBody
-}
-
-// HostBody is the host's realization of a declaration: the template's kind and
-// text, the host clauses (import, lib, checked, jump), and the markers the
-// declaration states of the operation (pure, index, variadic).
-type HostBody struct {
-	Pos
-	Kind     string
-	Template string
-	Clauses  []Expr
-	Markers  []string
-	// InPlace are the threaded result's components that are a borrowed buffer
-	// handed back as its own storage, each (component, parameter) (ADR 0070):
-	// what the host's call does, so it rides with the host body.
-	InPlace [][2]int
-	// Outs are a C call's out-results, cell parameters a caller omits (ADR 0131).
-	Outs []int
-	// Kept are the callback parameters the host keeps past the call (ADR 0191).
-	Kept []int
-	// Over are the callbacks whose parameters are a table's elements, each its
-	// index and then each claim parameter's table, −1 for none (emit's
-	// Prim.Over, `x ∈ elems(a)` in an arrow, ADR 0175); CallsLen those whose
-	// count is at most a table's length, `calls lo..len(a)`.
-	Over, CallsLen [][]int
 }
 
 // ClaimDecl is a claim written for a name with no λ to carry it: a `sig` whose

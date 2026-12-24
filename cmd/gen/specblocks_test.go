@@ -75,7 +75,7 @@ func readsAsJ(text string) error {
 	if file == nil {
 		return nil
 	}
-	_, target := core.ReadTargetSource(text, "spec.oro", "go")
+	_, target := core.ReadTargetFormsIn(nil, text, "spec.oro", "go")
 	if target == nil {
 		return nil
 	}

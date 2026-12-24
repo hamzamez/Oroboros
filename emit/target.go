@@ -58,9 +58,10 @@ type Prim struct {
 	// CArgs are the C arguments as terms over the parameters, when the
 	// declaration writes them as C does, `call F(h, s, len(s), &got, NULL)`: the
 	// C ABI's in is then no product of per-parameter maps, a segment's address
-	// being two parameters' (cPrototypes resolves cargTerm into them).
-	CArgs    []CArg
-	cargTerm *core.Term
+	// being two parameters' (cPrototypes resolves cargs into them).
+	CArgs        []CArg
+	cargs        []*core.Term
+	cargsWritten bool
 	// Lib is the import library that RESOLVES Import on a host that links —
 	// `(lib "user32")`. Collected exactly as Import is, from primitives the
 	// program uses, so the link line is computed rather than a constant that
@@ -1350,16 +1351,28 @@ func loadProvides(name string, found []libFragment, misplaced []placedAt) (*Targ
 			// A DECLARATION THAT DOES NOT LOAD IS AN ERROR HERE TOO (theories.md §10.1, D1).
 			if PlantFragmentDispatch {
 				for _, inner := range m.Items {
-					d := inner.Datum()
-					out.noteMembers(d, mod)
-					if formWord(d) == "pub" {
-						if err := out.notePub(d, mod, fp); err != nil {
+					out.noteMembers(inner, mod)
+					switch f := inner.(type) {
+					case *core.HostDecl:
+						if err := out.declareHost(f, mod, fp); err != nil {
 							return nil, nil, err
 						}
-						continue
-					}
-					if err := out.declare(d, mod, fp); err != nil {
-						return nil, nil, err
+					case core.DefForm:
+						if err := out.defineIn(f.F, mod, fp); err != nil {
+							return nil, nil, err
+						}
+					case core.Datum:
+						if formWord(f.T) == "pub" {
+							if err := out.notePub(f.T, mod, fp); err != nil {
+								return nil, nil, err
+							}
+							continue
+						}
+						if err := out.declare(f.T, mod, fp); err != nil {
+							return nil, nil, err
+						}
+					default:
+						return nil, nil, fmt.Errorf("%s: expected a host declaration", fp)
 					}
 				}
 			} else if err := declareModuleForm(out, core.ModuleForm{Path: mod, Items: m.Items}, "", fp); err != nil {
@@ -2313,20 +2326,12 @@ func (tg *Target) declareLanguagePower() error {
 	if _, have := tg.Prims.Get(PowerName); have {
 		return fmt.Errorf("a target declares `^`, the language's power (ADR 0185): a target may not declare a language construct")
 	}
-	terms, err := core.ReadTargetSource("fn `^`(x ∈ Int, n ∈ Int) (Int) pure where n >= 0 { host expr \"pow\" }", "<the language>", tg.Name)
+	forms, err := core.ReadTargetFormsIn(nil, "fn `^`(x ∈ Int, n ∈ Int) (Int) pure where n >= 0 { host expr \"pow\" }", "<the language>", tg.Name)
 	if err != nil {
 		return err
 	}
-	for _, t := range terms {
-		forms := []*core.Term{t}
-		if t.Kind == core.KApp && len(t.Kids) >= 2 && t.Kids[0].Kind == core.KName && t.Kids[0].Name == "target" {
-			forms = t.Kids[2:]
-		}
-		for _, f := range forms {
-			if err := tg.declare(f, "", "<the language>"); err != nil {
-				return err
-			}
-		}
+	if err := tg.declareHost(forms[0].(*core.HostDecl), "", "<the language>"); err != nil {
+		return err
 	}
 	p, ok := tg.Prims.Get(PowerName)
 	if !ok {
@@ -2474,8 +2479,8 @@ func (tg *Target) Realizes(n string) bool {
 }
 
 // noteMembers records what a module block's form declares that a program may name: the module's members.
-func (tg *Target) noteMembers(f *core.Term, mod string) {
-	for _, n := range core.ItemNames(f) {
+func (tg *Target) noteMembers(f core.TargetForm, mod string) {
+	for _, n := range f.Names() {
 		if tg.Members == nil {
 			tg.Members = map[string]map[string]bool{}
 		}
@@ -3079,7 +3084,7 @@ func (tg *Target) cPrototypes() error {
 		// ones and of nothing else. elem's table is a table of bytes, C's
 		// array of them, and its offset an integer: &b[lo], whose extent the
 		// declaration's `where` states.
-		if q.cargTerm != nil {
+		if q.cargsWritten {
 			args, err := tg.resolveCArgs(q)
 			if err != nil {
 				return fmt.Errorf("%s: %v", core.ShowName(n), err)
@@ -3341,10 +3346,9 @@ func parseTarget(name string, forms []core.TargetForm, path string) (*Target, er
 			}
 			continue
 		}
-		// A HOST DECLARATION IS A NODE (core.HostDeclForm), its tree read
-		if hd, ok := form.(core.HostDeclForm); ok {
+		if d, ok := form.(*core.HostDecl); ok {
 			frag := newTarget(tg.Name)
-			if err := frag.declareDef(hd.Sig, hd.Def, "", path); err != nil {
+			if err := frag.declareHost(d, "", path); err != nil {
 				return nil, err
 			}
 			if err := tg.merge(frag, path); err != nil {
@@ -3363,7 +3367,14 @@ func parseTarget(name string, forms []core.TargetForm, path string) (*Target, er
 			}
 			continue
 		}
-		f := form.Datum()
+		if _, ok := form.(core.DefForm); ok {
+			return nil, fmt.Errorf("%s: a definition is the target's own library and belongs to a module: write it inside `module PATH { … }` or `provides TARGET PATH { … }` (theories.md §5.4)", path)
+		}
+		d, ok := form.(core.Datum)
+		if !ok {
+			return nil, fmt.Errorf("%s: a claim's set belongs to a module: write it inside `module PATH { … }`", path)
+		}
+		f := d.T
 		if f.Kind != core.KApp || f.Kids[0].Kind != core.KName {
 			return nil, fmt.Errorf("%s: expected a declaration — `fn …`, `set …`, `repr …`, `module … { … }` — got %s",
 				path, f)
@@ -3418,9 +3429,7 @@ func parseTarget(name string, forms []core.TargetForm, path string) (*Target, er
 			if err := parseAxiom(f, frag, path); err != nil {
 				return nil, err
 			}
-		case "sig", "const", "def", "use":
-			// `def` and `use` reach `declare` only to be refused with the reason:
-			// they are `D_T`, and `D_T` is keyed by module.
+		case "use": // the target's own library, D_T, which is keyed by module: refused with the reason
 			if err := frag.declare(f, "", path); err != nil {
 				return nil, err
 			}
@@ -3794,13 +3803,9 @@ func parseType(sf core.SetForm, frag *Target, modPath, path string) error {
 		frag.Aliases[qualify(modPath, n)] = ty
 		return nil
 	}
-	body := sf.Host
-	if body == nil {
-		body = sf.Set // an applied definition, `set F(A) = T`, which has no host body: refused below as before
-	}
-	s, ok := hostSpelling(body)
+	s, ok := sf.Host.Spelling() // an applied definition, `set F(A) = T`, has none
 	if !ok {
-		return fmt.Errorf("%s: `set NAME = host \"spelling\"` or `set NAME = S`, got %s", path, sf.Datum())
+		return fmt.Errorf("%s: %s is given as `set NAME = host \"spelling\"` or `set NAME = S`", path, core.ShowName(sf.Name.Name))
 	}
 	switch n := sf.Name; {
 	case !sf.Applied && n.Kind == core.KName:
@@ -3815,7 +3820,7 @@ func parseType(sf core.SetForm, frag *Target, modPath, path string) error {
 	case modPath != "":
 		return fmt.Errorf("%s: `set %s = …` in module %s: `Array` and `Map` are the language's own "+
 			"type constructors and a target realizes each once, outside any module (theories.md §5.6)",
-			path, sf.Datum().Kids[1], modPath)
+			path, core.ShowName(sf.Name.Name), modPath)
 	case n.Name == "array" && len(sf.Params) == 1:
 		frag.ArrayType = s
 	case n.Name == "cell" && len(sf.Params) == 1:
@@ -3824,7 +3829,7 @@ func parseType(sf core.SetForm, frag *Target, modPath, path string) error {
 		frag.MapType = s
 	default:
 		return fmt.Errorf("%s: `set NAME = host \"…\"`, `set Array(A) = host \"…\"` or "+
-			"`set Map(K, V) = host \"…\"`, got %s", path, sf.Datum())
+			"`set Map(K, V) = host \"…\"`, got %s of %d", path, core.ShowName(sf.Name.Name), len(sf.Params))
 	}
 	return nil
 }
@@ -3865,50 +3870,48 @@ func parseAxiom(f *core.Term, frag *Target, path string) error {
 	return nil
 }
 
-// hasHostBody reports a `sig` form carrying a `host` body (core.HasHostBody).
-func hasHostBody(f *core.Term) bool { return core.HasHostBody(f) }
-
-// declare records one primitive under a module path. The name stored is the
-// FULLY QUALIFIED one, because that is what resolution produces and R1 requires
-// targets and libraries to key the same namespace (modules.md §5).
+// declare records a module's `use`, which is the target's own library's (D_T, target-system.md §6) and goes to core rather than to the primitive table; any other datum is no form a module holds.
 func (tg *Target) declare(f *core.Term, modPath, file string) error {
-	return tg.declareDef(f, nil, modPath, file)
+	w := formWord(f)
+	if w != "use" {
+		if spelled, old := respelled[w]; old {
+			return fmt.Errorf("%s: `%s …` is spelled %s (theories.md §8.4)", file, core.ShowName(w), spelled)
+		}
+		return fmt.Errorf("%s: expected a host declaration, `fn …`, got %s", file, f)
+	}
+	if modPath == "" {
+		return outOfModule(w, file)
+	}
+	fm, err := core.ToForm(f)
+	if err != nil {
+		return fmt.Errorf("%s: %w", file, err)
+	}
+	return tg.defineIn(fm, modPath, file)
 }
 
-// declareDef is declare with the declaration's tree where the reader read one (core.HostDeclForm): the primitive is read off
-// D's image of it once, where from the datum it is read, the tree made and its image read again (declaredPrim).
-func (tg *Target) declareDef(f *core.Term, def *core.DefDecl, modPath, file string) error {
-	// `(def NAME term)` and `(use PATH [as A])` are `D_T`, not declarations:
-	// they are the target's own library, and they go to core rather than to the
-	// primitive table (target-system.md §6).
-	// A HEADER WITH NO HOST BODY is a definition's of the target's own library
-	// (its `def` follows): it goes with the definition, to D_T.
-	if w := formWord(f); w == "def" || w == "use" || w == "sig" && !hasHostBody(f) {
+func outOfModule(w, file string) error {
+	return fmt.Errorf("%s: `%s …` is the target's own library and belongs to a module — "+
+		"write it inside `module PATH { … }` or `provides TARGET PATH { … }` (theories.md §5.4)", file, w)
+}
+
+// declareHost records one primitive under a module path. The name stored is the FULLY QUALIFIED one, because that is what resolution produces and R1 requires targets and libraries to key the same namespace (modules.md §5).
+func (tg *Target) declareHost(d *core.HostDecl, modPath, file string) error {
+	if d.Body == nil { // a header, whose definition is the target's own library's or another layer's
 		if modPath == "" {
-			return fmt.Errorf("%s: `%s …` is the target's own library and belongs to a module — "+
-				"write it inside `module PATH { … }` or `provides TARGET PATH { … }` (theories.md §5.4)",
-				file, w)
+			return outOfModule("fn "+core.ShowName(d.Name), file)
 		}
-		fm, err := core.ToForm(f)
+		fm, err := core.ToForm(d.Header())
 		if err != nil {
 			return fmt.Errorf("%s: %w", file, err)
 		}
 		return tg.defineIn(fm, modPath, file)
 	}
-	// A CONSTANT'S NAME AS A RANGE ENDPOINT needs the definiens, which may be
-	// declared in another file or another layer, so the declaration waits for
-	// the finished target (emit/constend.go).
-	if namesEndpoint(f) {
-		tg.Deferred = append(tg.Deferred, deferred{form: f, mod: modPath, file: file})
+	// A CONSTANT'S NAME AS A RANGE ENDPOINT needs the constant's value, which may be declared in another file or another layer, so the declaration waits for the finished target (emit/constend.go).
+	if namesEndpoint(d) {
+		tg.Deferred = append(tg.Deferred, deferred{decl: d, mod: modPath, file: file})
 		return nil
 	}
-	var p Prim
-	var err error
-	if def != nil {
-		p, err = parseSig(core.HostSig(def), file)
-	} else {
-		p, err = declaredPrim(f, file)
-	}
+	p, err := primOf(d, file)
 	if err != nil {
 		return err
 	}
@@ -3954,148 +3957,6 @@ var respelled = map[string]string{
 	"narrow":      "`repr narrow host \"spelling\"`",
 }
 
-// The words a `sig` may carry, split by WHO they are a claim about. A sig clause
-// is a fact about the operation's meaning; a host clause is text for, or a fact
-// about, one host (theories.md §5.2). Keeping the second set inside `(host …)` is
-// what makes "no host clause" mean "no claim about any host".
-var (
-	sigWords  = map[string]bool{"throws": true, "pure": true, "variadic": true, "index": true, "where": true, "ensures": true, "length": true, "length-of": true, "inplace": true, "outs": true, "kept": true, "over": true, "calls-len": true}
-	hostWords = map[string]bool{"import": true, "lib": true, "checked": true, "comma-ok": true, "call": true, "niche": true, "segment": true}
-)
-
-// constSig elaborates a constant to the declaration it means (theories.md §8.3):
-//
-//	(const NAME v (host "spelling" hclause…))
-//	  =  (sig NAME () (int v v) pure (host expr "spelling" hclause…))
-//
-// It is the CONDITIONAL cell of §2: a definiens, which the analysis reads as the
-// exact range [v, v], and a realization, which the emitter writes. The spelled-out
-// sig states v twice — once in the range and once, implicitly, as whatever the
-// host's name holds — and a value written twice is two claims that can disagree.
-//
-// ONLY AN INTEGER IS A CONSTANT HERE, and that is the definition, not a gap. A
-// constant is a declaration with a definiens the compiler may USE. An integer's
-// value is used: it proves arithmetic on the name. A float's may not be folded
-// (ADR 0009), and nothing analyses a string or a bool, so their definiens is
-// never read. For them a zero-argument sig already says everything true.
-func constSig(f *core.Term, path string) (*core.Term, error) {
-	if len(f.Kids) != 4 || f.Kids[1].Kind != core.KName || formWord(f.Kids[3]) != "host" {
-		return nil, fmt.Errorf("%s: `NAME ∈ set { INTEGER } = host \"spelling\" …`, got %s", path, f)
-	}
-	name, v, host := f.Kids[1], f.Kids[2], f.Kids[3]
-	// A LITERAL PAST int64 IS STILL AN INTEGER: the reader spells one as a Horner
-	// spine (core/read.go, bigLiteral), and as a range endpoint it evaluates at
-	// full precision. `math.MaxUint64` and crc64's polynomials live in U, which
-	// the Go target realizes (ADR 0026), so they are constants like any other.
-	wide := false
-	if v.Kind != core.KInt {
-		_, _, wide = core.IntRangeBig(core.TypeName(&core.Term{Kind: core.KApp, Kids: []*core.Term{core.Name("int"), v, v}}))
-	}
-	if v.Kind != core.KInt && !wide {
-		return nil, fmt.Errorf("%s: const %s: %s is not an integer literal. A constant's value is a fact "+
-			"the analysis uses, and only an integer's is one; for any other value write "+
-			"`fn %s() (S) pure { host expr \"spelling\" }`", path, core.ShowName(name.Name), core.ShowTerm(v), core.ShowName(name.Name))
-	}
-	if len(host.Kids) < 2 || host.Kids[1].Kind != core.KStr {
-		return nil, fmt.Errorf("%s: constant %s: `host \"spelling\" …` — a constant is a value, so "+
-			"its host clause has no kind; got %s", path, core.ShowName(name.Name), host)
-	}
-	app := func(kids ...*core.Term) *core.Term { return &core.Term{Kind: core.KApp, Kids: kids} }
-	realize := app(append([]*core.Term{core.Name("host"), core.Name("expr")}, host.Kids[1:]...)...)
-	return app(core.Name("sig"), name, app(), app(core.Name("int"), v, v), core.Name("pure"), realize), nil
-}
-
-// parseSig reads the declaration a target realizes:
-//
-//	(sig NAME ((x τ)…) τ clause… (host KIND "template" hclause…))
-//
-// It is `prim` with its two kinds of claim separated, so it elaborates to the
-// same Prim by the same reader: the host clause's kind, template and clauses
-// are handed to primOf beside the sig's own.
-func parseSig(f *core.Term, path string) (Prim, error) {
-	if formWord(f) == "const" && f.Kind == core.KApp {
-		s, err := constSig(f, path)
-		if err != nil {
-			return Prim{}, err
-		}
-		f = s
-	}
-	if w := formWord(f); w != "sig" || f.Kind != core.KApp {
-		if spelled, old := respelled[w]; old {
-			return Prim{}, fmt.Errorf("%s: `%s …` is spelled %s (theories.md §8.4)", path, core.ShowName(w), spelled)
-		}
-		return Prim{}, fmt.Errorf("%s: expected a host declaration, `fn …`, got %s", path, f)
-	}
-	if len(f.Kids) < 4 {
-		return Prim{}, fmt.Errorf("%s: `fn NAME(x ∈ S, …) (R) clause… { host KIND \"template\" … }`, got %s", path, f)
-	}
-	name := f.Kids[1]
-	// A HEAD THAT BINDS: `(sig (f B…) …)`, each B a static parameter, `E` or
-	// `(E (subsets T))` (spec/typevalues.md §4), as a variant's head binds its
-	// type parameters.
-	static, err := staticParams(name, path)
-	if err != nil {
-		return Prim{}, err
-	}
-	if static != nil {
-		name = name.Kids[0]
-	}
-	var host *core.Term
-	var rest []*core.Term
-	for _, c := range f.Kids[4:] {
-		w := formWord(c)
-		switch {
-		case w == "host":
-			if host != nil {
-				return Prim{}, fmt.Errorf("%s: %s gives a host body twice", path, core.ShowTerm(name))
-			}
-			host = c
-		case sigWords[w]:
-			rest = append(rest, c)
-		case hostWords[w]:
-			return Prim{}, fmt.Errorf("%s: %s: `%s` is a claim about the host, and goes inside its `host` body",
-				path, core.ShowTerm(name), core.ShowName(w))
-		default:
-			return Prim{}, fmt.Errorf("%s: %s: unexpected %s; a header takes pure, index, `where`, "+
-				"`ensure` and one `host` body", path, core.ShowTerm(name), c)
-		}
-	}
-	if host == nil {
-		return Prim{}, fmt.Errorf("%s: %s has no `host` body. A target REALIZES a declaration, "+
-			"and one with no realization belongs in a module (theories.md §5.2)", path, core.ShowTerm(name))
-	}
-	// A TEMPLATE, or a C function by its symbol (ADR 0094), `(call "F" conv)`.
-	isCall := len(host.Kids) >= 3 && formWord(host.Kids[2]) == "call"
-	if len(host.Kids) < 3 || host.Kids[2].Kind != core.KStr && !isCall {
-		return Prim{}, fmt.Errorf("%s: %s: `host KIND \"template\" …` or `host KIND call \"SYMBOL\" …`, got %s", path, core.ShowTerm(name), host)
-	}
-	for _, c := range host.Kids[3:] {
-		if !hostWords[formWord(c)] {
-			return Prim{}, fmt.Errorf("%s: %s: a `host` body takes `import`, `lib`, `checked` and "+
-				"`jump`, got %s", path, core.ShowTerm(name), c)
-		}
-	}
-	p, err := primOf(name, f.Kids[2], f.Kids[3], host.Kids[1], append(rest, host.Kids[2:]...), path)
-	if err != nil {
-		return Prim{}, err
-	}
-	p.Static = static
-	if p.CommaOk && (p.Retract == nil || formWord(p.Retract) != "option") {
-		return Prim{}, fmt.Errorf("%s: %s: `comma_ok` says the host gives an Option(E) as (v, ok), "+
-			"so the declared result is Option(E) (spec/typevalues.md §7)", path, core.ShowName(p.Name))
-	}
-	return p, nil
-}
-
-// staticParams reads a declaration's head (core.StaticParamsOf), its refusal under the file's name.
-func staticParams(head *core.Term, path string) ([]StaticParam, error) {
-	s, err := core.StaticParamsOf(head)
-	if err != nil {
-		return nil, fmt.Errorf("%s: %w", path, err)
-	}
-	return s, nil
-}
-
 // formWord is the head of `(word …)`, or a bare word itself, or "".
 func formWord(t *core.Term) string {
 	switch {
@@ -4139,69 +4000,34 @@ func hostReading(t *core.Term) (read, write string) {
 	return read, write
 }
 
-func primOf(nameT, argsT, resultT, kindT *core.Term, rest []*core.Term, path string) (Prim, error) {
-	k := []*core.Term{nameT, argsT, resultT, kindT}
-	// THE LANGUAGE'S LITERALS ARE NO TARGET'S (docs/spec/booleans.md): the old notation read `true` as a boolean term, and J
-	// reads it as a name, which the check had not met since (loadercensus-2026-12-11)
-	if k[0].Kind == core.KBool || k[0].Kind == core.KName && (k[0].Name == "true" || k[0].Name == "false") {
+// primOf is the primitive a host declaration is.
+func primOf(d *core.HostDecl, path string) (Prim, error) {
+	// THE LANGUAGE'S LITERALS ARE NO TARGET'S (docs/spec/booleans.md)
+	if d.Name == "true" || d.Name == "false" {
 		return Prim{}, fmt.Errorf("%s: `%s` is a literal of the language, not a name a target "+
-			"declares (docs/spec/booleans.md)", path, k[0])
+			"declares (docs/spec/booleans.md)", path, d.Name)
 	}
-	if k[0].Kind != core.KName {
-		return Prim{}, fmt.Errorf("%s: a declaration needs a name, got %s", path, k[0])
-	}
-	p := Prim{Name: k[0].Name}
-
-	// Argument types. `()` reads as an empty list, which the reader rejects, so
-	// a nullary primitive writes `(none)`.
-	if k[1].Kind == core.KApp {
-		for _, a := range k[1].Kids {
-			a, named := core.ParamOf(a)
-			switch {
-			case a.Kind == core.KName:
-				if a.Name != "none" {
-					p.Args = append(p.Args, a.Name)
-					p.Names = append(p.Names, "")
-				}
-			case a.Kind == core.KApp && !named && core.TypeName(a) != "":
-				// A compound type, positional: `(array string)`.
-				p.Args = append(p.Args, core.TypeName(a))
-				p.Names = append(p.Names, "")
-			case a.Kind == core.KApp && len(a.Kids) == 2 &&
-				a.Kids[0].Kind == core.KName && a.Kids[1].Kind == core.KName:
-				// The named form, the same one `sig` uses — because a
-				// refinement attaches to a NAME (refinements.md §2).
-				p.Names = append(p.Names, a.Kids[0].Name)
-				p.Args = append(p.Args, a.Kids[1].Name)
-			case a.Kind == core.KApp && len(a.Kids) == 2 &&
-				a.Kids[0].Kind == core.KName && core.TypeName(a.Kids[1]) != "":
-				// Named, with a compound type: `(ws (array string))`.
-				p.Names = append(p.Names, a.Kids[0].Name)
-				p.Args = append(p.Args, core.TypeName(a.Kids[1]))
-			case a.Kind == core.KApp && len(a.Kids) == 2 && a.Kids[0].Kind == core.KName &&
-				a.Kids[1].Kind == core.KApp && len(a.Kids[1].Kids) == 2 && a.Kids[1].Kids[0].Kind == core.KName &&
-				a.Kids[1].Kids[0].Name == "option" && core.TypeName(a.Kids[1].Kids[1]) != "":
-				// AN OPTIONAL ARGUMENT, `(w (option windef.HWND))` (ADR 0146 item
-				// 5): the host takes K, and none is its NULL, the section
-				// s : Option(K) → P the declaration's definition applies
-				// (retract.go). The raw call's argument is K.
-				p.Names = append(p.Names, a.Kids[0].Name)
-				p.Args = append(p.Args, core.TypeName(a.Kids[1].Kids[1]))
-				p.OptArgs = append(p.OptArgs, len(p.Args)-1)
-			case a.Kind == core.KApp && len(a.Kids) == 2 && a.Kids[0].Kind == core.KName && core.TypeTerm(a.Kids[1]) != "":
-				// A NAMED PARAMETER'S SET APPLIED, F(A, …) (core.TypeTerm: the type of a named parameter admits it), a target's
-				// former's (ADR 0220 item 4): `h ∈ `go/hash`.Constructor(H)`
-				p.Names = append(p.Names, a.Kids[0].Name)
-				p.Args = append(p.Args, core.TypeTerm(a.Kids[1]))
-			default:
-				return Prim{}, fmt.Errorf("%s: %s has a bad argument: %s", path, p.Name, a)
-			}
+	p := Prim{Name: d.Name, Static: d.Static, Pure: d.Pure, Variadic: d.Variadic, Throws: d.Throws, Where: d.Where, Ensures: d.Ensures, Outs: d.Outs, Over: d.Over, CallsLen: d.CallsLen}
+	for _, b := range d.Params {
+		p.Names = append(p.Names, b.Name)
+		switch opt := b.Set; {
+		case b.Set.Kind == core.KName:
+			p.Args = append(p.Args, b.Set.Name)
+		case core.TypeName(b.Set) != "": // a compound set, `Array(String)`
+			p.Args = append(p.Args, core.TypeName(b.Set))
+		case formWord(opt) == "option" && len(opt.Kids) == 2 && core.TypeName(opt.Kids[1]) != "":
+			// AN OPTIONAL ARGUMENT, `w ∈ Option(windef.HWND)` (ADR 0146 item 5): the host takes K, and none is its NULL, the section s : Option(K) → P the declaration's definition applies (retract.go). The raw call's argument is K.
+			p.Args = append(p.Args, core.TypeName(opt.Kids[1]))
+			p.OptArgs = append(p.OptArgs, len(p.Args)-1)
+		case core.TypeTerm(b.Set) != "":
+			// A NAMED PARAMETER'S SET APPLIED, F(A, …), a target's former's (ADR 0220 item 4): `h ∈ `go/hash`.Constructor(H)`
+			p.Args = append(p.Args, core.TypeTerm(b.Set))
+		default:
+			return Prim{}, fmt.Errorf("%s: %s has a bad argument: %s ∈ %s", path, p.Name, b.Name, core.ShowTerm(b.Set))
 		}
-	} else if k[1].Kind == core.KName && k[1].Name != "none" {
-		p.Args = []string{k[1].Name}
 	}
 
-	// SEVERAL RESULTS — `(prim Open ((p string)) (ptr error) expr …)`.
+	// SEVERAL RESULTS, `fn Open(p ∈ String) (ptr, error)`.
 	//
 	// `Prim.Result` was a single string, and that one field was the largest
 	// single obstacle to the whole parasite thesis: it refused **19.8% of Go's
@@ -4224,176 +4050,46 @@ func primOf(nameT, argsT, resultT, kindT *core.Term, rest []*core.Term, path str
 	// showed up as `final /*unknown*/ w = ws[(int) i]` the first time a native
 	// Java program indexed the result of `split`. And several results are a
 	// TUPLE, `(tuple ptr error)`, exactly as in a program's sig (spec/data.md §3.3).
-	switch rt := core.TypeName(k[2]); {
-	case needsRetraction(k[2]):
+	switch rt := core.TypeName(d.Result); {
+	case needsRetraction(d.Result):
 		// A FALLIBLE HOST CALL (spec/errors.md §4): the result as written is
 		// kept, and retract.go turns the declaration into the raw call and a
 		// definition before anything reads it.
-		p.Retract = k[2]
+		p.Retract = d.Result
 	case core.IsProd(rt):
 		p.Results = core.ProdTypes(rt)
-	case emptyProduct(k[2]):
+	case emptyProduct(d.Result):
 		p.Result = core.UnitType
 	case rt != "":
 		p.Result = rt
 	default:
 		return Prim{}, fmt.Errorf("%s: %s has a result that is not a set; several results are "+
-			"a product, A × B: %s", path, core.ShowName(p.Name), k[2])
+			"a product, A × B: %s", path, core.ShowName(p.Name), d.Result)
 	}
 
-	if k[3].Kind != core.KName {
-		return Prim{}, fmt.Errorf("%s: %s has a non-name kind", path, p.Name)
+	for _, ip := range d.InPlace {
+		p.InPlace = append(p.InPlace, InPlace{Result: ip[0], Arg: ip[1]})
 	}
-	p.Kind = k[3].Name
-	switch p.Kind {
-	case "expr", "stmt":
-	default:
-		return Prim{}, fmt.Errorf("%s: %s has unknown kind %q (expr, stmt)", path, p.Name, p.Kind)
+	if d.Index && len(p.Args) != 2 {
+		return Prim{}, fmt.Errorf("%s: %s is marked index but does not take a container and an index", path, p.Name)
 	}
-
-	for _, rest := range rest {
-		switch {
-		case rest.Kind == core.KStr:
-			p.Form = rest.Str
-		case rest.Kind == core.KName && rest.Name == "pure":
-			p.Pure = true
-		case rest.Kind == core.KName && rest.Name == "throws":
-			p.Throws = true
-		case rest.Kind == core.KName && rest.Name == "variadic":
-			p.Variadic = true
-		case rest.Kind == core.KApp && rest.Kids[0].Kind == core.KName &&
-			rest.Kids[0].Name == "where" && len(rest.Kids) == 2:
-			// A second clause used to REPLACE the first, so a precondition the
-			// author wrote vanished without a word. A conjunction is one clause.
-			if p.Where != nil {
-				return Prim{}, fmt.Errorf("%s: %s gives `where` twice, and one would be dropped; "+
-					"write one, `where a && b`", path, core.ShowName(p.Name))
-			}
-			p.Where = rest.Kids[1]
-		case rest.Kind == core.KApp && rest.Kids[0].Kind == core.KName &&
-			rest.Kids[0].Name == "ensures" && len(rest.Kids) == 2:
-			if p.Ensures != nil {
-				return Prim{}, fmt.Errorf("%s: %s gives `ensure` twice, and one would be dropped; "+
-					"write one, `ensure a && b`", path, core.ShowName(p.Name))
-			}
-			p.Ensures = rest.Kids[1]
-		case rest.Kind == core.KApp && rest.Kids[0].Kind == core.KName &&
-			rest.Kids[0].Name == "inplace" && len(rest.Kids) == 3 &&
-			rest.Kids[1].Kind == core.KInt && rest.Kids[2].Kind == core.KInt:
-			p.InPlace = append(p.InPlace, InPlace{Result: int(rest.Kids[1].Int), Arg: int(rest.Kids[2].Int)})
-		case rest.Kind == core.KApp && rest.Kids[0].Kind == core.KName && rest.Kids[0].Name == "kept":
-			for _, k := range rest.Kids[1:] {
-				if k.Kind == core.KInt {
-					if p.Kept == nil {
-						p.Kept = map[int]bool{}
-					}
-					p.Kept[int(k.Int)] = true
-				}
-			}
-		case rest.Kind == core.KApp && rest.Kids[0].Kind == core.KName && rest.Kids[0].Name == "outs":
-			for _, k := range rest.Kids[1:] {
-				if k.Kind == core.KInt {
-					p.Outs = append(p.Outs, int(k.Int))
-				}
-			}
-		case rest.Kind == core.KApp && rest.Kids[0].Kind == core.KName &&
-			(rest.Kids[0].Name == "over" || rest.Kids[0].Name == "calls-len") &&
-			len(rest.Kids) >= 3 && rest.Kids[1].Kind == core.KInt:
-			// a callback's parameters a table's elements (Over), or its count at
-			// most a table's length (CallsLen): the callback's index, then the
-			// tables, −1 for a claim parameter that is no table's element
-			var ks []int
-			for _, k := range rest.Kids[2:] {
-				if k.Kind == core.KInt {
-					ks = append(ks, int(k.Int))
-				}
-			}
-			if rest.Kids[0].Name == "over" {
-				if p.Over == nil {
-					p.Over = map[int][]int{}
-				}
-				p.Over[int(rest.Kids[1].Int)] = ks
-			} else {
-				if p.CallsLen == nil {
-					p.CallsLen = map[int][]int{}
-				}
-				p.CallsLen[int(rest.Kids[1].Int)] = ks
-			}
-		case rest.Kind == core.KApp && rest.Kids[0].Kind == core.KName &&
-			rest.Kids[0].Name == "checked" && len(rest.Kids) == 2 &&
-			rest.Kids[1].Kind == core.KName:
-			p.Checked = rest.Kids[1].Name
-		case rest.Kind == core.KApp && rest.Kids[0].Kind == core.KName &&
-			(rest.Kids[0].Name == "length" || rest.Kids[0].Name == "length-of"):
-			// RESPELLED as the postcondition it always was (theories.md §8.4), and
-			// refused naming the new spelling, as every respelled form is.
-			if rest.Kids[0].Name == "length" {
-				return Prim{}, fmt.Errorf("%s: %s: (length N) is spelled "+
-					"(ensures (= (len result) n)), naming argument N as n", path, p.Name)
-			}
-			return Prim{}, fmt.Errorf("%s: %s: (length-of N) is spelled "+
-				"(ensures (= (len result) (len c))), naming argument N as c", path, p.Name)
-		case rest.Kind == core.KName && rest.Name == "index":
-			if len(p.Args) != 2 {
-				return Prim{}, fmt.Errorf("%s: %s is marked index but does not take "+
-					"a container and an index", path, p.Name)
-			}
-			p.Index = true
-		case rest.Kind == core.KApp && rest.Kids[0].Kind == core.KName &&
-			rest.Kids[0].Name == "import" && len(rest.Kids) >= 2 && allStrings(rest.Kids[1:]):
-			// ONE IMPORT CLAUSE PER TEMPLATE, and a second is refused rather than
-			// replacing the first — the rule a repeated `where` already has, for
-			// the same reason: a clause the author wrote must not vanish.
-			if p.Import != "" {
-				return Prim{}, fmt.Errorf("%s: %s has a second `import`; a template names one package, "+
-					"so spell anything else structurally (an interface literal, not io.ByteReader)", path, core.ShowName(p.Name))
-			}
-			p.Import = rest.Kids[1].Str
-			for _, k := range rest.Kids[2:] {
-				p.Externs = append(p.Externs, k.Str)
-			}
-		case rest.Kind == core.KApp && rest.Kids[0].Kind == core.KName &&
-			rest.Kids[0].Name == "lib" && len(rest.Kids) == 2 && rest.Kids[1].Kind == core.KStr:
-			p.Lib = rest.Kids[1].Str
-		case rest.Kind == core.KApp && rest.Kids[0].Kind == core.KName && rest.Kids[0].Name == "call" &&
-			len(rest.Kids) >= 2 && rest.Kids[1].Kind == core.KStr:
-			// (call "F" [(args …)] [stdcall|cdecl]) — a C function by its symbol
-			// (ADR 0094), its arguments terms over the parameters when written.
-			p.CSym = rest.Kids[1].Str
-			for _, k := range rest.Kids[2:] {
-				switch {
-				case k.Kind == core.KName:
-					p.CConv = k.Name
-				case k.Kind == core.KApp && len(k.Kids) >= 1 && k.Kids[0].Kind == core.KName && k.Kids[0].Name == "args":
-					p.cargTerm = k
-				}
-			}
-		case rest.Kind == core.KApp && len(rest.Kids) == 3 && formWord(rest) == "segment" &&
-			rest.Kids[1].Kind == core.KInt && rest.Kids[2].Kind == core.KStr:
-			p.SegAt, p.SegForm = int(rest.Kids[1].Int), rest.Kids[2].Str
-			if p.SegAt >= len(p.Args) || !core.IsBuffer(p.Args[p.SegAt]) {
-				return Prim{}, fmt.Errorf("%s: %s states a segment call for a parameter that is lent no buffer: "+
-					"a segment is of a table lent, `inout` (ADR 0190 item 1)", path, core.ShowName(p.Name))
-			}
-		case rest.Kind == core.KApp && len(rest.Kids) == 1 && rest.Kids[0].Kind == core.KName &&
-			rest.Kids[0].Name == "comma-ok":
-			p.CommaOk = true
-		case rest.Kind == core.KApp && len(rest.Kids) == 2 && rest.Kids[0].Kind == core.KName &&
-			rest.Kids[0].Name == "niche":
-			switch k := rest.Kids[1]; {
-			case k.Kind == core.KName && k.Name == "NULL":
-				p.Niche = "NULL"
-			case k.Kind == core.KInt && k.Int == -1:
-				p.Niche = "-1"
-			default:
-				return Prim{}, fmt.Errorf("%s: %s's niche is NULL or -1 (ADR 0146), got %s", path, p.Name, k)
-			}
-		default:
-			return Prim{}, fmt.Errorf("%s: %s has an unexpected trailing form %s", path, p.Name, rest)
+	p.Index = d.Index
+	h := d.Body
+	p.Kind, p.Form, p.Import, p.Externs, p.Lib, p.Checked, p.CommaOk, p.Niche = h.Kind, h.Template, h.Import, h.Externs, h.Lib, h.Checked, h.CommaOk, h.Niche
+	if c := h.Call; c != nil { // a C function by its symbol (ADR 0094), its arguments terms over the parameters when written
+		p.CSym, p.CConv = c.Sym, c.Conv
+		p.cargs, p.cargsWritten = c.Args, c.Written
+	}
+	if c := h.Segment; c != nil {
+		p.SegAt, p.SegForm = c.At, c.Template
+		if p.SegAt >= len(p.Args) || !core.IsBuffer(p.Args[p.SegAt]) {
+			return Prim{}, fmt.Errorf("%s: %s states a segment call for a parameter that is lent no buffer: "+
+				"a segment is of a table lent, `inout` (ADR 0190 item 1)", path, core.ShowName(p.Name))
 		}
 	}
-	if !structuralKinds[p.Kind] && p.Form == "" && p.CSym == "" {
-		return Prim{}, fmt.Errorf("%s: %s is %s and needs an emission template", path, p.Name, p.Kind)
+	if p.CommaOk && (p.Retract == nil || formWord(p.Retract) != "option") {
+		return Prim{}, fmt.Errorf("%s: %s: `comma_ok` says the host gives an Option(E) as (v, ok), "+
+			"so the declared result is Option(E) (spec/typevalues.md §7)", path, core.ShowName(p.Name))
 	}
 	if err := checkVariadic(p, path); err != nil {
 		return Prim{}, err
@@ -4470,8 +4166,7 @@ func declareModuleForm(frag *Target, m core.ModuleForm, prefix, path string) err
 			}
 			continue
 		}
-		inner := form.Datum()
-		frag.noteMembers(inner, mod)
+		frag.noteMembers(form, mod)
 		if sf, ok := form.(core.SetForm); ok {
 			if err := parseType(sf, frag, mod, path); err != nil {
 				return err
@@ -4484,8 +4179,8 @@ func declareModuleForm(frag *Target, m core.ModuleForm, prefix, path string) err
 			}
 			continue
 		}
-		if hd, ok := form.(core.HostDeclForm); ok {
-			if err := frag.declareDef(hd.Sig, hd.Def, mod, path); err != nil {
+		if d, ok := form.(*core.HostDecl); ok {
+			if err := frag.declareHost(d, mod, path); err != nil {
 				return err
 			}
 			continue
@@ -4496,6 +4191,11 @@ func declareModuleForm(frag *Target, m core.ModuleForm, prefix, path string) err
 			}
 			continue
 		}
+		d, ok := form.(core.Datum)
+		if !ok {
+			return fmt.Errorf("%s: `provides` belongs to no module: a fragment is a file's own form", path)
+		}
+		inner := d.T
 		switch formWord(inner) {
 		case "pub":
 			if err := frag.notePub(inner, mod, path); err != nil {
@@ -5966,7 +5666,7 @@ func (tg *Target) resolveCArgs(q Prim) ([]CArg, error) {
 	}
 	var out []CArg
 	lens := make([]int, len(q.Args))
-	for _, t := range q.cargTerm.Kids[1:] {
+	for _, t := range q.cargs {
 		switch {
 		case t.Kind == core.KInt:
 			out = append(out, CArg{Kind: CConst, Val: t.Int})
@@ -6272,7 +5972,7 @@ func (tg *Target) memberOfFamily(n string, q Prim, args []CArg) error {
 	var base *Prim
 	names := make([]string, 0)
 	for m, b := range tg.Prims.All() {
-		if b.CSym == q.CSym && b.cargTerm == nil && !strings.HasSuffix(m, "#seg") {
+		if b.CSym == q.CSym && !b.cargsWritten && !strings.HasSuffix(m, "#seg") {
 			names = append(names, m)
 		}
 	}

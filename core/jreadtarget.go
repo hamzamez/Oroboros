@@ -7,30 +7,8 @@ import (
 	"strings"
 )
 
-// READING A TARGET FILE OR FRAGMENT IN J (spec/j.md §2.1–2.5, §2.11–2.12): the
-// inverse of target.go. It gives the raw forms the target loader reads today
-// (emit/target.go), each a datum of today's notation: a host declaration a
-// `sig` with its host body, a set's carrier a `type`, a constant a `const`, an
-// inclusion `implements`, the model's data in its words. A definition inside a
-// fragment is a program's, read by ReadProgram and carried as D's term.
-
-func readTarget(im *Imports, src, target, dir, root string) ([]*Term, error) {
-	toks, err := lex(src)
-	if err != nil {
-		return nil, err
-	}
-	p := &parser{imports: im, toks: toks, sets: map[string]string{"Option": "option"}, folded: map[Expr]*big.Int{}, indexed: map[Expr]bool{}, target: true}
-	p.registerSets(src, dir, root)
-	p.x86 = numberedHoles(target)
-	forms, err := p.targetForms()
-	if err != nil {
-		return nil, err
-	}
-	if target == "" {
-		return Data(forms), nil
-	}
-	return []*Term{app(append([]*Term{Name("target"), Name(target)}, Data(forms)...)...)}, nil
-}
+// READING A TARGET FILE OR FRAGMENT IN J (spec/j.md §2.1–2.5, §2.11–2.12), into the forms the target loader folds over (targetforms.go, emit/target.go): a host declaration or a constant a HostDecl, a set's a SetForm, a claim's a ClaimForm, a definition a program's
+// with D's trees. The model's own data, `repr`, `realize`, `backend`, an inclusion, is a datum of the old notation still (ADR 0220's next step).
 
 // readTargetForms is a target file's forms, its abstract syntax (targetforms.go).
 func readTargetForms(im *Imports, src, target, dir, root string) ([]TargetForm, error) {
@@ -74,20 +52,9 @@ func (p *parser) targetItems() ([]TargetForm, error) {
 			out = append(out, g...)
 			continue
 		}
-		// A DEFINITION WITH A HEADER is two forms, its `sig` and its `def`.
-		if t := datumOf(f); t != nil && t.Kind == KApp && len(t.Kids) > 0 && t.Kids[0].Kind == KName && t.Kids[0].Name == programGroup {
-			for _, k := range t.Kids[1:] {
-				out = append(out, Datum{k})
-			}
-			continue
-		}
 		out = append(out, f)
 	}
 }
-
-// programGroup wraps the forms one program definition in a target file reads
-// as (targetItem); targetItems takes them apart.
-const programGroup = "‹program›"
 
 // liftAxioms takes each inclusion out of the module J writes it in, to the
 // file's top level with its type's whole name, `(implements P.T I…)`, where the
@@ -131,7 +98,7 @@ func liftAxioms(forms []TargetForm) []TargetForm {
 func (p *parser) targetItem() (TargetForm, error) {
 	start, marked := p.peek().pos, p.is("pub")
 	f, err := p.targetItemAt()
-	if err == nil && p.pubStarts != nil && !marked && p.inModule > 0 && len(itemNames(f.Datum())) > 0 {
+	if err == nil && p.pubStarts != nil && !marked && p.inModule > 0 && len(f.Names()) > 0 {
 		*p.pubStarts = append(*p.pubStarts, start)
 	}
 	return f, err
@@ -150,58 +117,20 @@ func (p *parser) pubItem() (TargetForm, error) {
 	if err != nil {
 		return nil, err
 	}
-	t := f.Datum()
-	names := itemNames(t)
+	names := f.Names()
 	if len(names) == 0 {
-		return nil, p.errorf("`pub` marks a declaration a program may name (a function, a definition, a set or a constant), not %s", ShowTerm(t))
+		return nil, p.errorf("`pub` marks a declaration a program may name (a function, a definition, a set or a constant), not this one")
 	}
-	var forms formGroup
-	if g, ok := f.(formGroup); ok {
-		forms = append(forms, g...) // a definition's forms
-	} else if d := datumOf(f); d != nil && d.Kind == KApp && len(d.Kids) > 0 && d.Kids[0].Kind == KName && d.Kids[0].Name == programGroup {
-		for _, k := range d.Kids[1:] {
-			forms = append(forms, Datum{k})
-		}
-	} else {
-		forms = append(forms, f) // a node stays one
+	g, ok := f.(formGroup) // a definition's forms
+	if !ok {
+		g = formGroup{f}
 	}
+	forms := append(formGroup(nil), g...)
 	pub := []*Term{Name("pub")}
 	for _, n := range names {
 		pub = append(pub, Name(n))
 	}
 	return append(forms, Datum{app(pub...)}), nil
-}
-
-// ItemNames are the names a target item declares that a program may name: a host function's (`sig`), a definition's
-// (`def`, `sig`), a constant's, a set's (`type`, a named claim), a spec's: a module's members (ADR 0078).
-func ItemNames(t *Term) []string { return itemNames(t) }
-
-func itemNames(t *Term) []string {
-	if t == nil || t.Kind != KApp || len(t.Kids) == 0 || t.Kids[0].Kind != KName {
-		return nil
-	}
-	if t.Kids[0].Name == programGroup {
-		var out []string
-		seen := map[string]bool{}
-		for _, k := range t.Kids[1:] {
-			for _, n := range itemNames(k) {
-				if !seen[n] {
-					seen[n] = true
-					out = append(out, n)
-				}
-			}
-		}
-		return out
-	}
-	switch t.Kids[0].Name {
-	case "sig", "def", "const", "type", "callback-set":
-		if len(t.Kids) > 1 {
-			if n := declName(t.Kids[1]); n != "" {
-				return []string{n}
-			}
-		}
-	}
-	return nil
 }
 
 // TargetItemStarts is, of a target file or a fragment, the offset of each item a module declares that a program may
@@ -269,16 +198,17 @@ func (p *parser) targetItemAt() (TargetForm, error) {
 		}
 		return g, nil
 	case p.is("fn") && !p.isProgramDef():
-		// A HOST DECLARATION is a definition with a host body, read into its tree (core.HostDeclForm); a header with no
-		// body, an operation symbol (ADR 0093), stays a datum
-		t, err := p.hostFn()
+		d, err := p.hostFn()
 		if err != nil {
 			return nil, err
 		}
-		if hostWord(t) == "sig" && HasHostBody(t) {
-			return hostDeclOf(t), nil
+		return d, nil
+	case (p.peek().kind == tIdent || p.peek().kind == tQuoted) && p.peekN(1).text == "∈":
+		d, err := p.hostConst()
+		if err != nil {
+			return nil, err
 		}
-		return Datum{t}, nil
+		return d, nil
 	}
 	t, err := p.targetDatumAt()
 	if err != nil {
@@ -296,8 +226,6 @@ func (p *parser) targetDatumAt() (*Term, error) {
 			u = append(u, Name("as"), Name(p.next().text))
 		}
 		return app(u...), nil
-	case p.is("fn"):
-		return p.hostFn()
 	case goneWord[p.peek().text] != "" && (p.peekN(1).kind == tIdent || p.peekN(1).kind == tQuoted):
 		return nil, p.gone()
 	case p.accept("axiom"):
@@ -318,9 +246,6 @@ func (p *parser) targetDatumAt() (*Term, error) {
 		return app(out...), nil
 	}
 	t := p.peek()
-	if (t.kind == tIdent || t.kind == tQuoted) && p.peekN(1).text == "∈" {
-		return p.hostConst()
-	}
 	// A C TYPE'S LAYOUT, `repr NAME c(l₁, …, lₙ) [pack(p)]` (llvm.md §6b, ADR
 	// 0128 item 8): the representation of the record set NAME at a C boundary,
 	// its fields in the C definition's order, read before the model's `repr`.
@@ -393,58 +318,55 @@ func datum(e Expr) *Term { return Desugar(e) }
 // setDatum is today's spelling of a set a target file writes.
 func (p *parser) setDatum(e Expr, mode string) *Term { return datum(p.toSet(e, mode)) }
 
-// hostFn reads a host declaration, `fn NAME(params) (result) clauses { host … }`,
-// or a λ returning one, `fn NAME(E ⊆ B) { fn(params) … { host … } }` (ADR 0066),
-// into today's `sig`.
-func (p *parser) hostFn() (*Term, error) {
+// hostFn reads a host declaration, `fn NAME(params) (result) clauses { host … }`, or a λ returning one, `fn NAME(E ⊆ B) { fn(params) … { host … } }` (ADR 0066).
+func (p *parser) hostFn() (*HostDecl, error) {
 	p.next()
 	nt := p.next()
-	name := Name(Unspell(nt.text))
+	d := &HostDecl{Name: Unspell(nt.text)}
 	if nt.kind == tQuoted {
-		name = Name(nt.text)
+		d.Name = nt.text
 	}
+	if !p.peekStatic() {
+		return d, p.hostSigRest(d, nil)
+	}
+	p.next()
 	var statics []string
-	var head *Term = name
-	if p.peekStatic() {
-		p.next()
-		heads := []*Term{name}
-		for !p.is(")") {
-			n := p.next().text
-			statics = append(statics, n)
-			if p.accept("⊆") {
-				b, err := p.expr()
-				if err != nil {
-					return nil, err
-				}
-				heads = append(heads, app(Name(n), app(Name("subsets"), p.setDatum(b, ""))))
-			} else if p.accept("∈") {
-				b, err := p.expr()
-				if err != nil {
-					return nil, err
-				}
-				heads = append(heads, app(Name(n), p.setDatum(b, "")))
-			} else {
-				heads = append(heads, Name(n))
+	for !p.is(")") {
+		n := p.next().text
+		sp := StaticParam{Name: n}
+		if p.is("⊆") || p.is("∈") {
+			of := p.next().text
+			b, err := p.expr()
+			if err != nil {
+				return nil, err
 			}
-			p.accept(",")
+			set := p.setDatum(b, "")
+			if of != "⊆" || set.Kind != KName {
+				return nil, p.errorf("%s: a static parameter is a name, ranging over every set, or `E ⊆ T`, ranging over the subsets of T; got `%s %s %s` (spec/typevalues.md §4)", ShowName(d.Name), n, of, ShowTerm(set))
+			}
+			sp.SubsetOf = set.Name
 		}
-		p.next()
-		head = app(heads...)
-		if err := p.expect("{"); err != nil {
-			return nil, err
+		for _, m := range statics {
+			if m == n {
+				return nil, p.errorf("%s binds %s twice", ShowName(d.Name), n)
+			}
 		}
-		p.open(false)
-		if err := p.expect("fn"); err != nil {
-			return nil, err
-		}
-		sig, err := p.hostSigRest(head, statics)
-		if err != nil {
-			return nil, err
-		}
-		p.close()
-		return sig, p.expect("}")
+		statics, d.Static = append(statics, n), append(d.Static, sp)
+		p.accept(",")
 	}
-	return p.hostSigRest(head, nil)
+	p.next()
+	if err := p.expect("{"); err != nil {
+		return nil, err
+	}
+	p.open(false)
+	if err := p.expect("fn"); err != nil {
+		return nil, err
+	}
+	if err := p.hostSigRest(d, statics); err != nil {
+		return nil, err
+	}
+	p.close()
+	return d, p.expect("}")
 }
 
 // startsItem are the words an item of a target file begins with.
@@ -500,12 +422,12 @@ func (p *parser) peekStatic() bool {
 	return false
 }
 
-func (p *parser) hostSigRest(head *Term, statics []string) (*Term, error) {
+// hostSigRest reads the rest of a declaration after its name, into d.
+func (p *parser) hostSigRest(d *HostDecl, statics []string) error {
 	if err := p.expect("("); err != nil {
-		return nil, err
+		return err
 	}
 	p.open(true)
-	var params []*Term
 	var names []string
 	// The `linear` parameters, in order: each is handed back first in the core's
 	// threaded result (ADR 0052's borrow, ADR 0070), as its own storage or as the
@@ -533,14 +455,14 @@ func (p *parser) hostSigRest(head *Term, statics []string) (*Term, error) {
 		n := p.name()
 		names = append(names, n)
 		if err := p.expect("∈"); err != nil {
-			return nil, err
+			return err
 		}
 		var s Expr
 		if p.is("fn") && p.peekN(1).text == "(" {
-			cname := declName(head) + "~" + Unspell(n) // `~` is no J name's character, and an IR identifier's
-			claim, elems, counts, err := p.inlineClaim(cname, names[:len(names)-1], params)
+			cname := d.Name + "~" + Unspell(n) // `~` is no J name's character, and an IR identifier's
+			claim, elems, counts, err := p.inlineClaim(cname, names[:len(names)-1], d.Params)
 			if err != nil {
-				return nil, err
+				return err
 			}
 			p.pending = append(p.pending, claim)
 			if len(elems) > 0 {
@@ -553,16 +475,16 @@ func (p *parser) hostSigRest(head *Term, statics []string) (*Term, error) {
 		} else {
 			e, err := p.expr()
 			if err != nil {
-				return nil, err
+				return err
 			}
 			s = e
 		}
 		if err := p.coreFormer(s); err != nil {
-			return nil, err
+			return err
 		}
 		mode := ""
 		if p.is("linear") || p.is("kept") && !p.peek().nl {
-			return nil, p.gone()
+			return p.gone()
 		}
 		if p.is("inout") {
 			mode = p.next().text
@@ -571,25 +493,24 @@ func (p *parser) hostSigRest(head *Term, statics []string) (*Term, error) {
 			mode = "linear" // a host's `inout` table is the table (ADR 0268 item 2): that it wants the table's address is its host text's to say
 		}
 		if p.is("kept") && !p.peek().nl {
-			return nil, p.gone()
+			return p.gone()
 		}
 		if mode == "linear" {
 			linear = append(linear, borrowed{n, p.toSet(s, "linear"), len(names) - 1})
 		}
 		if p.is("over") {
-			return nil, p.errorf("`over a` is j.md §2.4's arrow, the parameter's set: write " +
+			return p.errorf("`over a` is j.md §2.4's arrow, the parameter's set: write " +
 				"`f ∈ fn(x ∈ elems(a)) (…) calls 0..len(a)` (ADR 0175)")
 		}
-		params = append(params, ParamTerm(n, p.setDatum(s, mode)))
+		d.Params = append(d.Params, Binder{n, p.setDatum(s, mode)})
 		if !p.accept(",") {
 			break
 		}
 	}
 	p.close()
 	if err := p.expect(")"); err != nil {
-		return nil, err
+		return err
 	}
-	sig := []*Term{Name("sig"), head, app(params...)}
 	result := ""
 	p.resultHoles = nil
 	// A GROUP RESULT `(q ∈ B, n ∈ N, r ∈ E)` is the tuple pattern of its components
@@ -603,9 +524,8 @@ func (p *parser) hostSigRest(head *Term, statics []string) (*Term, error) {
 	// omits and the state translation fills with `out T` (core/outcell.go), so
 	// the call's value is the cells' values, then the C function's result.
 	outs := p.cOutsAhead(names)
-	var outsClause *Term
 	if err := p.expect("("); err != nil {
-		return nil, err
+		return err
 	}
 	p.open(true)
 	var parts []Expr
@@ -624,19 +544,19 @@ func (p *parser) hostSigRest(head *Term, statics []string) (*Term, error) {
 			}
 			s, err := p.expr()
 			if err != nil {
-				return nil, err
+				return err
 			}
 			if err := p.coreFormer(s); err != nil {
-				return nil, err
+				return err
 			}
 			// A PRIMED RESULT, `b' ∈ Array(V)`, is a buffer the host hands back, the core's (buffer V): the prime says it, and a
 			// result takes no mode (ADR 0140, 0268)
 			if p.is("linear") && !p.peek().nl {
-				return nil, p.gone()
+				return p.gone()
 			}
 			if strings.HasSuffix(name, "'") {
 				if p.is("inout") && !p.peek().nl {
-					return nil, p.errorf("`inout` on the result %s: a result takes no mode, and the prime says it is the parameter the host hands back, `(%s ∈ S)` (ADR 0268)", name, name)
+					return p.errorf("`inout` on the result %s: a result takes no mode, and the prime says it is the parameter the host hands back, `(%s ∈ S)` (ADR 0268)", name, name)
 				}
 				s = p.toSet(s, "linear")
 			}
@@ -647,18 +567,15 @@ func (p *parser) hostSigRest(head *Term, statics []string) (*Term, error) {
 		}
 	}
 	if len(outs) > 0 {
-		var implicit []*Term
 		for k := 0; k < len(parts) && k < len(rnames) && outs[rnames[k]]; k++ {
 			names = append(names, Unspell(rnames[k]))
-			params = append(params, ParamTerm(Unspell(rnames[k]), p.setDatum(parts[k], "inout")))
-			implicit = append(implicit, Int(int64(len(params)-1)))
+			d.Params = append(d.Params, Binder{Unspell(rnames[k]), p.setDatum(parts[k], "inout")})
+			d.Outs = append(d.Outs, len(d.Params)-1)
 		}
-		if len(implicit) != len(outs) {
-			return nil, p.errorf("the results a C call writes `&r` lead the result tuple, in order, before the C function's own (ADR 0131 item 3)")
+		if len(d.Outs) != len(outs) {
+			return p.errorf("the results a C call writes `&r` lead the result tuple, in order, before the C function's own (ADR 0131 item 3)")
 		}
-		parts, rnames = parts[len(implicit):], rnames[len(implicit):]
-		sig[2] = app(params...)
-		outsClause = app(append([]*Term{Name("outs")}, implicit...)...)
+		parts, rnames = parts[len(d.Outs):], rnames[len(d.Outs):]
 	}
 	// A RESULT WRITTEN AS A PRODUCT, `(A × B)`, is its factors, as the group
 	// `(a ∈ A, b ∈ B)` is: one shape for several results (ADR 0051).
@@ -676,10 +593,9 @@ func (p *parser) hostSigRest(head *Term, statics []string) (*Term, error) {
 	// borrowed buffer handed back first, then the rest, a unit dropped (B × 1 ≅ B).
 	// A borrowed p with a result `p'` is handed back as the storage that result
 	// names (a consume-and-return, an append); one with none is handed back as
-	// its own storage (a write-borrow), recorded `(inplace j i)` for the IR.
+	// its own storage (a write-borrow), recorded in InPlace for the IR.
 	var threaded []Expr
 	var tnames []string
-	var inplace []*Term
 	used := map[int]bool{}
 	for _, b := range linear {
 		at := -1
@@ -693,7 +609,7 @@ func (p *parser) hostSigRest(head *Term, statics []string) (*Term, error) {
 			used[at] = true
 			continue
 		}
-		inplace = append(inplace, app(Name("inplace"), Int(int64(len(threaded))), Int(int64(b.at))))
+		d.InPlace = append(d.InPlace, [2]int{len(threaded), b.at})
 		threaded, tnames = append(threaded, b.set), append(tnames, b.name+"'")
 	}
 	for k, part := range parts {
@@ -701,10 +617,10 @@ func (p *parser) hostSigRest(head *Term, statics []string) (*Term, error) {
 			continue
 		}
 		if strings.HasSuffix(rnames[k], "'") {
-			return nil, p.errorf("the result %s names no `inout` parameter's storage", rnames[k])
+			return p.errorf("the result %s names no `inout` parameter's storage", rnames[k])
 		}
 		if len(linear) > 0 && rnames[k] == "" && isBufferSet(part) {
-			return nil, p.errorf("a buffer among the results of a declaration that borrows one: the header " +
+			return p.errorf("a buffer among the results of a declaration that borrows one: the header " +
 				"is the caller's view (ADR 0070), so name it `p'` when the host hands back storage, " +
 				"or leave it out when the host writes p in place")
 		}
@@ -712,18 +628,18 @@ func (p *parser) hostSigRest(head *Term, statics []string) (*Term, error) {
 	}
 	switch len(threaded) {
 	case 0:
-		sig = append(sig, app())
+		d.Result = app()
 	case 1:
 		result = tnames[0]
-		sig = append(sig, p.resultDatum(threaded[0]))
+		d.Result = p.setDatum(threaded[0], "")
 	default:
 		components = map[string]string{}
 		p.resultHoles = map[string]string{}
 		// A BUFFER WRITTEN IN PLACE HAS NO HOST VALUE (ADR 0070): the host's
 		// destinations count only the other components.
 		inPlaceAt := map[int]bool{}
-		for _, ip := range inplace {
-			inPlaceAt[int(ip.Kids[1].Int)] = true
+		for _, ip := range d.InPlace {
+			inPlaceAt[ip[0]] = true
 		}
 		host := 0
 		for j, n := range tnames {
@@ -741,18 +657,14 @@ func (p *parser) hostSigRest(head *Term, statics []string) (*Term, error) {
 				host++
 			}
 		}
-		sig = append(sig, p.resultDatum(&Apply{Fn: &Var{Name: "×"}, Args: threaded}))
-	}
-	sig = append(sig, inplace...)
-	if outsClause != nil {
-		sig = append(sig, outsClause)
+		d.Result = p.setDatum(&Apply{Fn: &Var{Name: "×"}, Args: threaded}, "")
 	}
 	for _, w := range []struct {
-		word string
+		into *map[int][]int
 		of   []overs
-	}{{"over", over}, {"calls-len", callsLen}} {
+	}{{&d.Over, over}, {&d.CallsLen, callsLen}} {
 		for _, o := range w.of {
-			kids := []*Term{Name(w.word), Int(int64(o.at))}
+			var at []int
 			for _, tn := range o.tables {
 				k := -1
 				for j, n := range names {
@@ -761,38 +673,56 @@ func (p *parser) hostSigRest(head *Term, statics []string) (*Term, error) {
 					}
 				}
 				if k < 0 && tn != "" {
-					return nil, p.errorf("`elems(%s)` or `len(%s)` names no earlier parameter of this declaration", tn, tn)
+					return p.errorf("`elems(%s)` or `len(%s)` names no earlier parameter of this declaration", tn, tn)
 				}
-				kids = append(kids, Int(int64(k)))
+				at = append(at, k)
 			}
-			sig = append(sig, app(kids...))
+			if *w.into == nil {
+				*w.into = map[int][]int{}
+			}
+			(*w.into)[o.at] = at
 		}
 	}
 	p.close()
 	if err := p.expect(")"); err != nil {
-		return nil, err
+		return err
 	}
 	for {
 		switch {
-		case p.is("pure") || p.is("index") || p.is("variadic") || p.is("throws"):
-			// `throws`: the host signals failure by throwing, the declaration a Kleisli arrow whose run is the target's (ADR 0222)
-			sig = append(sig, Name(p.next().text))
+		case p.accept("pure"):
+			d.Pure = true
+			continue
+		case p.accept("index"):
+			d.Index = true
+			continue
+		case p.accept("variadic"):
+			d.Variadic = true
+			continue
+		case p.accept("throws"):
+			// the host signals failure by throwing, the declaration a Kleisli arrow whose run is the target's (ADR 0222)
+			d.Throws = true
 			continue
 		case p.accept("where"):
+			if err := p.oneClause(d.Name, "where", d.Where != nil, "write one, `where a && b`"); err != nil {
+				return err
+			}
 			p.taking = true
 			e, err := p.rawExprTerm()
 			p.taking = false
 			if err != nil {
-				return nil, err
+				return err
 			}
-			sig = append(sig, app(Name("where"), e))
+			d.Where = e
 			continue
 		case p.accept("ensure"):
+			if err := p.oneClause(d.Name, "ensure", d.Ensures != nil, "write one, `ensure a && b`"); err != nil {
+				return err
+			}
 			p.ensures = true
 			e, err := p.expr()
 			p.ensures = false
 			if err != nil {
-				return nil, err
+				return err
 			}
 			if result != "" {
 				e = renameExpr(e, map[string]string{Unspell(strings.TrimSuffix(result, "'")) + suffixOf(result): ResultName})
@@ -800,45 +730,38 @@ func (p *parser) hostSigRest(head *Term, statics []string) (*Term, error) {
 			if components != nil {
 				e = renameExpr(e, components)
 			}
-			sig = append(sig, app(Name("ensures"), datum(e)))
+			d.Ensures = datum(e)
 			continue
 		}
 		break
 	}
-	// A HEADER WITH NO BODY is an operation symbol (ADR 0093): f ∈ (S → R) and
-	// nothing more, which a glued fragment defines under the same header, or the
-	// target is refused when it is loaded (emit's requirementsMet).
-	if !p.is("{") {
-		return app(sig...), nil
+	if !p.is("{") { // an operation symbol (ADR 0093)
+		return nil
 	}
 	if err := p.expect("{"); err != nil {
-		return nil, err
+		return err
 	}
 	p.open(false)
-	host, err := p.hostBodyDatum(names, statics, result)
+	host, err := p.hostBody(d.Name, names, statics, result)
 	if err != nil {
-		return nil, err
+		return err
 	}
+	if said := host.bodySaid(d.Name); said != "" {
+		return p.errorf("%s", said)
+	}
+	d.Body = host
 	p.close()
-	if err := p.expect("}"); err != nil {
-		return nil, err
-	}
-	return app(append(sig, host)...), nil
+	return p.expect("}")
 }
 
-// resultDatum is today's spelling of a sig's result: a product as the list of
-// its factors, `(int int)`, as today's `sig` writes several results.
-func (p *parser) resultDatum(e Expr) *Term { return p.setDatum(e, "") }
-
-// hostBodyDatum reads `host [KIND] "template" clauses…` into today's `(host …)`,
-// its named splices back to today's positional holes.
-func (p *parser) hostBodyDatum(params, statics []string, result string) (*Term, error) {
+// hostBody reads `host [KIND] "template" clauses…`, its named holes made positional; name is what it is the body of.
+func (p *parser) hostBody(name string, params, statics []string, result string) (*HostBody, error) {
 	if err := p.expect("host"); err != nil {
 		return nil, err
 	}
-	out := []*Term{Name("host")}
+	h := &HostBody{}
 	if p.is("expr") || p.is("stmt") {
-		out = append(out, Name(p.next().text))
+		h.Kind = p.next().text
 	}
 	// A C FUNCTION BY ITS CALL, AS C WRITES IT (ADR 0094, 0131): `call F(a…)
 	// [stdcall]`, F the C identifier, each argument one of five forms
@@ -857,9 +780,9 @@ func (p *parser) hostBodyDatum(params, statics []string, result string) (*Term, 
 		if p.peek().kind != tIdent {
 			return nil, p.errorf("`host expr call F(…)` names the C function, got %s", p.peek())
 		}
-		c := []*Term{Name("call"), Str(p.next().text)}
+		c := &CCall{Sym: p.next().text}
 		if p.accept("(") {
-			args := []*Term{Name("args")}
+			c.Written = true
 			ident := func(what string) (string, error) {
 				if p.peek().kind != tIdent {
 					return "", p.errorf("%s takes a parameter, got %s", what, p.peek())
@@ -881,13 +804,13 @@ func (p *parser) hostBodyDatum(params, statics []string, result string) (*Term, 
 						if !p.accept("]") {
 							return nil, p.errorf("&b[lo] closes with `]`, got %s", p.peek())
 						}
-						args = append(args, app(Name("elem"), Name(x), Name(lo)))
+						c.Args = append(c.Args, app(Name("elem"), Name(x), Name(lo)))
 					} else {
-						args = append(args, app(Name("amp"), Name(x)))
+						c.Args = append(c.Args, app(Name("amp"), Name(x)))
 					}
 				case p.is("NULL"):
 					p.next()
-					args = append(args, Name("null"))
+					c.Args = append(c.Args, Name("null"))
 				case p.is("len") && p.peekN(1).text == "(":
 					p.next()
 					p.next()
@@ -898,7 +821,7 @@ func (p *parser) hostBodyDatum(params, statics []string, result string) (*Term, 
 					if !p.accept(")") {
 						return nil, p.errorf("len(s) takes one parameter")
 					}
-					args = append(args, app(Name("len"), Name(x)))
+					c.Args = append(c.Args, app(Name("len"), Name(x)))
 				case p.is("size") && p.peekN(1).text == "(":
 					// THE SIZE OF A STRUCT (ADR 0200): size(r), the layout's N of the
 					// struct r, the C integer its prototype takes there
@@ -911,7 +834,7 @@ func (p *parser) hostBodyDatum(params, statics []string, result string) (*Term, 
 					if !p.accept(")") {
 						return nil, p.errorf("size(r) takes one struct")
 					}
-					args = append(args, app(Name("size"), Name(x)))
+					c.Args = append(c.Args, app(Name("size"), Name(x)))
 				case p.is("ctx") && p.peekN(1).text == "(":
 					// THE CONTEXT WORD (ADR 0143): ctx(f), the address of the
 					// callback parameter f's environment, which C passes back
@@ -924,7 +847,7 @@ func (p *parser) hostBodyDatum(params, statics []string, result string) (*Term, 
 					if !p.accept(")") {
 						return nil, p.errorf("ctx(f) takes one callback parameter")
 					}
-					args = append(args, app(Name("ctx"), Name(f)))
+					c.Args = append(c.Args, app(Name("ctx"), Name(f)))
 				case p.is("elem") && p.peekN(1).text == "(":
 					return nil, p.errorf("an element's address is written as C writes it, `&b[lo]` (ADR 0131), not `elem(b, lo)`")
 				case p.is("ref") && p.peekN(1).text == "(":
@@ -932,11 +855,11 @@ func (p *parser) hostBodyDatum(params, statics []string, result string) (*Term, 
 				case p.is("null"):
 					return nil, p.errorf("C's null pointer is written `NULL` (ADR 0131)")
 				case p.peek().kind == tIdent:
-					args = append(args, Name(Unspell(p.next().text)))
+					c.Args = append(c.Args, Name(Unspell(p.next().text)))
 				case p.peek().kind == tString:
 					// A C STRING CONSTANT, the member a C function indexes by a name:
 					// CreateWindowExA's class (ADR 0201)
-					args = append(args, Str(p.next().text))
+					c.Args = append(c.Args, Str(p.next().text))
 				case p.peek().kind == tInt || (p.is("-") && p.peekN(1).kind == tInt):
 					// A CONSTANT, the member of a family a C function indexes by
 					// it (ADR 0084's P5, ADR 0141): SendMessageA's message
@@ -948,7 +871,7 @@ func (p *parser) hostBodyDatum(params, statics []string, result string) (*Term, 
 					if neg {
 						v = -v
 					}
-					args = append(args, Int(v))
+					c.Args = append(c.Args, Int(v))
 				default:
 					return nil, p.errorf("a C argument is a parameter, a constant, a string, &x, &b[lo], len(s), size(r), ctx(f) or NULL, got %s", p.peek())
 				}
@@ -959,56 +882,56 @@ func (p *parser) hostBodyDatum(params, statics []string, result string) (*Term, 
 			if !p.accept(")") {
 				return nil, p.errorf("a C call's arguments end with `)`, got %s", p.peek())
 			}
-			c = append(c, app(args...))
 		}
 		if p.is("cdecl") {
 			return nil, p.errorf("`cdecl` is C's default convention, which a C call states by naming none: " +
 				"write `call F(…)` (the words audit's second pass, ADR 0174)")
 		}
 		if p.is("stdcall") {
-			c = append(c, Name(p.next().text))
+			c.Conv = p.next().text
 		}
-		out = append(out, app(c...))
+		h.Call = c
 	} else if p.peek().kind == tString {
 		tpl := p.next().text
-		if h := strayHole(tpl, params, statics, result, p.resultHoles); h != "" && !PlantStrayHoleKept {
-			return nil, p.errorf("the template's ${%s} is no parameter's place: its header has %s; a `${` of the host's own is written `$${`", h, saidNames(params))
+		if x := strayHole(tpl, params, statics, result, p.resultHoles); x != "" && !PlantStrayHoleKept {
+			return nil, p.errorf("the template's ${%s} is no parameter's place: its header has %s; a `${` of the host's own is written `$${`", x, saidNames(params))
 		}
-		out = append(out, Str(positionalHoles(tpl, params, statics, result, p.x86, p.resultHoles)))
+		h.Template = positionalHoles(tpl, params, statics, result, p.x86, p.resultHoles)
 	}
 	for !p.is("}") && !p.lineEnds() {
 		switch {
 		case p.is("jump"):
 			return nil, p.errorf("`jump` was the MASM backend's branching predicate, retired with it " +
 				"(ADR 0080; ADR 0174): no target reads it")
-		case p.is("import") || p.is("lib") || p.is("checked"):
-			word := p.next().text
-			c := []*Term{Name(word)}
-			for !p.is("}") && !p.lineEnds() && (p.peek().kind == tString || (word == "checked" && p.peek().kind == tIdent)) {
-				t := p.next()
-				if t.kind == tString {
-					s := t.text
-					if word == "jump" && len(c) == 2 {
-						s = positionalHoles(s, params, statics, result, p.x86, p.resultHoles)
-					}
-					c = append(c, Str(s))
-				} else {
-					// a checked form may be another module's, `checked lang.add_exact`:
-					// a term over this module's operations (templates-research §3)
-					name := Unspell(t.text)
-					for p.is(".") && p.peekN(1).kind == tIdent {
-						p.next()
-						name += "." + Unspell(p.next().text)
-					}
-					c = append(c, Name(name))
-				}
-				if word != "import" && word != "jump" {
-					break
-				}
+		case p.accept("import"):
+			// ONE PACKAGE PER TEMPLATE, a second refused rather than replacing the first
+			if h.Import != "" {
+				return nil, p.errorf("%s has a second `import`; a template names one package, so spell anything else structurally (an interface literal, not io.ByteReader)", ShowName(name))
 			}
-			out = append(out, app(c...))
+			if p.peek().kind != tString {
+				return nil, p.errorf("`import \"PACKAGE\"` names the host's package, got %s", p.peek())
+			}
+			h.Import = p.next().text
+			for !p.lineEnds() && p.peek().kind == tString {
+				h.Externs = append(h.Externs, p.next().text)
+			}
+		case p.accept("lib"):
+			if p.peek().kind != tString {
+				return nil, p.errorf("`lib \"LIBRARY\"` names the library a symbol is of, got %s", p.peek())
+			}
+			h.Lib = p.next().text
+		case p.accept("checked"):
+			if p.peek().kind != tIdent {
+				return nil, p.errorf("`checked OP` names the operation that is this one's checked form, got %s", p.peek())
+			}
+			// it may be another module's, `checked lang.add_exact`: a term over this module's operations (templates-research §3)
+			h.Checked = Unspell(p.next().text)
+			for p.is(".") && p.peekN(1).kind == tIdent {
+				p.next()
+				h.Checked += "." + Unspell(p.next().text)
+			}
 		case p.accept("comma_ok"):
-			out = append(out, app(Name("comma-ok")))
+			h.CommaOk = true
 		case p.is("segment"):
 			// THE CALL OVER A SEGMENT of the one parameter whose ends it names, where the
 			// host has no value for b[lo:hi] (ADR 0190 item 1): `${b.lo}` and `${b.hi}`
@@ -1034,11 +957,10 @@ func (p *parser) hostBodyDatum(params, statics []string, result string) (*Term, 
 			tpl = strings.NewReplacer("${"+b+".lo}", "${`"+b+".lo`}", "${"+b+".hi}", "${`"+b+".hi`}").Replace(tpl)
 			ps := append([]string(nil), params[:at+1]...)
 			ps = append(append(ps, b+".lo", b+".hi"), params[at+1:]...)
-			if h := strayHole(tpl, ps, statics, result, p.resultHoles); h != "" && !PlantStrayHoleKept {
-				return nil, p.errorf("the template's ${%s} is no parameter's place: its header has %s; a `${` of the host's own is written `$${`", h, saidNames(params))
+			if x := strayHole(tpl, ps, statics, result, p.resultHoles); x != "" && !PlantStrayHoleKept {
+				return nil, p.errorf("the template's ${%s} is no parameter's place: its header has %s; a `${` of the host's own is written `$${`", x, saidNames(params))
 			}
-			out = append(out, app(Name("segment"), Int(int64(at)),
-				Str(positionalHoles(tpl, ps, statics, result, p.x86, p.resultHoles))))
+			h.Segment = &SegmentCall{at, positionalHoles(tpl, ps, statics, result, p.x86, p.resultHoles)}
 		case p.accept("niche"):
 			// A FAILED CALL'S VALUE, the declaration's own (ADR 0146 item 4):
 			// `niche NULL` or `niche -1`, the point of the host's set its
@@ -1046,11 +968,11 @@ func (p *parser) hostBodyDatum(params, statics []string, result string) (*Term, 
 			switch {
 			case p.is("NULL"):
 				p.next()
-				out = append(out, app(Name("niche"), Name("NULL")))
+				h.Niche = "NULL"
 			case p.is("-") && p.i+1 < len(p.toks) && p.toks[p.i+1].text == "1":
 				p.next()
 				p.next()
-				out = append(out, app(Name("niche"), Int(-1)))
+				h.Niche = "-1"
 			default:
 				return nil, p.errorf("a declaration's niche is NULL or -1 (ADR 0146), got %s", p.peek())
 			}
@@ -1058,7 +980,7 @@ func (p *parser) hostBodyDatum(params, statics []string, result string) (*Term, 
 			return nil, p.errorf("%s in a host body", p.peek())
 		}
 	}
-	return app(out...), nil
+	return h, nil
 }
 
 // numberedHoles reports a target whose templates number their holes: the LLVM
@@ -1276,7 +1198,10 @@ func (p *parser) hostSet() (TargetForm, error) {
 		return p.claimSet(name)
 	}
 	if p.is("host") {
-		h, err := p.hostBodyDatum(params, nil, "")
+		if p.peekN(1).kind != tString {
+			return nil, p.errorf("a host's set is its spelling, `set %s = host \"spelling\"`, got %s", nameTok.text, p.peekN(1))
+		}
+		h, err := p.hostBody(name.Name, params, nil, "")
 		if err != nil {
 			return nil, err
 		}
@@ -1303,7 +1228,7 @@ func declName(head *Term) string {
 // the parameter is recorded as a's element (elems, one entry per claim
 // parameter, "" for none); `calls lo..len(a)` is the count `lo..` with a's
 // length its bound (counts). Every other set and marker is claimSet's.
-func (p *parser) inlineClaim(cname string, earlier []string, params []*Term) (TargetForm, []string, []string, error) {
+func (p *parser) inlineClaim(cname string, earlier []string, params []Binder) (TargetForm, []string, []string, error) {
 	p.next() // fn
 	if err := p.expect("("); err != nil {
 		return nil, nil, nil, err
@@ -1329,7 +1254,7 @@ func (p *parser) inlineClaim(cname string, earlier []string, params []*Term) (Ta
 			if Unspell(n) == Unspell(v.Name) {
 				// a table's element set: Array(S)'s S; a host's table type,
 				// its host's integers, the set its claim had before
-				if d := params[j].Kids[1]; d.Kind == KApp && len(d.Kids) == 2 && d.Kids[0].Kind == KName && d.Kids[0].Name == "array" {
+				if d := params[j].Set; d.Kind == KApp && len(d.Kids) == 2 && d.Kids[0].Kind == KName && d.Kids[0].Name == "array" {
 					return n, d.Kids[1], true
 				}
 				return n, Name("int"), true
@@ -1562,8 +1487,9 @@ func (p *parser) claimMarkers(name string, bs []*Term) (TargetForm, error) {
 	return c, nil
 }
 
-// hostConst reads `N ∈ set { v } = host "s" clauses` into today's `const`.
-func (p *parser) hostConst() (*Term, error) {
+// hostConst reads `N ∈ set { v } = host "s" clauses`. ONLY AN INTEGER IS A CONSTANT HERE, and that is the definition, not a gap: a constant is a declaration with a value the compiler may USE. An integer's is used, it proves arithmetic on the name; a float's may not be
+// folded (ADR 0009), and nothing analyses a string or a bool, so for them a declaration of no parameter already says everything true (theories.md §8.3).
+func (p *parser) hostConst() (*HostDecl, error) {
 	name := p.rawName(p.next())
 	p.next() // ∈
 	if err := p.expect("set"); err != nil {
@@ -1572,7 +1498,7 @@ func (p *parser) hostConst() (*Term, error) {
 	if err := p.expect("{"); err != nil {
 		return nil, err
 	}
-	v, err := p.expr()
+	e, err := p.expr()
 	if err != nil {
 		return nil, err
 	}
@@ -1582,11 +1508,21 @@ func (p *parser) hostConst() (*Term, error) {
 	if err := p.expect("="); err != nil {
 		return nil, err
 	}
-	h, err := p.hostBodyDatum(nil, nil, "")
+	v := datum(e)
+	set := app(Name("int"), v, v)
+	// (a literal past int64 is an integer too, `math.MaxUint64`, held as a term its range evaluates in full)
+	if _, _, whole := IntRangeBig(TypeName(set)); v.Kind != KInt && !whole {
+		return nil, p.errorf("const %s: %s is not an integer literal. A constant's value is a fact the analysis uses, and only an integer's is one; for any other value write `fn %s() (S) pure { host expr \"spelling\" }`", ShowName(name.Name), ShowTerm(v), ShowName(name.Name))
+	}
+	if p.is("host") && p.peekN(1).kind != tString {
+		return nil, p.errorf("constant %s: `host \"spelling\" …`: a constant is a value, so its host clause has no kind; got %s", ShowName(name.Name), p.peekN(1))
+	}
+	h, err := p.hostBody(name.Name, nil, nil, "")
 	if err != nil {
 		return nil, err
 	}
-	return app(Name("const"), name, datum(v), h), nil
+	h.Kind = "expr"
+	return &HostDecl{Name: name.Name, Result: set, Pure: true, Body: h}, nil
 }
 
 // modelForm reads one of the model's own forms, its word and its operands
@@ -1918,13 +1854,3 @@ func (p *parser) cOutsAhead(params []string) map[string]bool {
 // declWords begin a declaration at a line's start in a target file.
 var declWords = map[string]bool{"fn": true, "pub": true, "set": true, "repr": true, "module": true, "use": true,
 	"provides": true, "realize": true, "}": true}
-
-// ReadTarget reads a target file in J into today's raw forms. target is the
-// target its directory names (ADR 0064 item 2), "" for a library's fragment
-// file, whose `provides` names its own.
-// dir is the file's directory and root the repository: an imported module
-// is read from beside the file or from root/lib, to know which of its names are
-// sets.
-func ReadTarget(src, target, dir, root string) ([]*Term, error) {
-	return readTarget(nil, src, target, dir, root)
-}

@@ -71,10 +71,10 @@ func TestABoxIsNotTaken(t *testing.T) {
 	}
 }
 
-// A HOST'S PARAMETER MAY BE NAMED AS A TYPE FORMER IS, `buffer ∈ X`: it was read as a table of X. PlantNameReadAsFormer.
+// A HOST'S PARAMETER MAY BE NAMED AS A TYPE FORMER IS, `buffer ∈ X`: it was read as a table of X, where a header was a list.
 func TestAHostsParameterNamedAsAFormer(t *testing.T) {
 	const frag = hxHead + "pub set X = host \"*int\"\n    pub fn mk() (X) { host expr \"new(int)\" }\n    pub fn at(buffer ∈ X, array ∈ X, cell ∈ Int) (Int) { host expr \"*${buffer} + *${array} + ${cell}\" }\n}\n"
-	askedHost(t, frag, "use hx\nuse io\nexport fn main() { io.print_int(hx.at(hx.mk(), hx.mk(), 7)) }\n", "7", &core.PlantNameReadAsFormer)
+	askedHost(t, frag, "use hx\nuse io\nexport fn main() { io.print_int(hx.at(hx.mk(), hx.mk(), 7)) }\n", "7", nil)
 }
 
 // THE ZERO BESIDE AN ERROR IS OF THE FAMILY'S SET: a function answering `result.Result(T, error)` gave its host `*new(/*T?*/)`, which Go refused. PlantZeroOfNoSet.

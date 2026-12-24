@@ -77,22 +77,8 @@ func ReadCompiled(text, file string, libraries []string) ([]Form, error) {
 // PlantEntryBlocksAbsolute names a compiled library's blocks by their own names alone (TestALibraryFilesBlockClosesIntoIt).
 var PlantEntryBlocksAbsolute bool
 
-// ReadTargetSource reads a target file or a fragment: the model's forms, in a
-// `(target T …)` wrapper when target names the model whose directory or file
-// it is (ADR 0064 item 9: the target is its directory), as the target loader
-// reads them.
-func ReadTargetSource(text, file, target string) ([]*Term, error) {
-	return ReadTargetSourceIn(nil, text, file, target)
-}
-
-// ReadTargetSourceIn is ReadTargetSource within a load, its imports memoized
-// by im (Imports).
-func ReadTargetSourceIn(im *Imports, text, file, target string) ([]*Term, error) {
-	return readTarget(im, text, target, filepath.Dir(file), im.Root(filepath.Dir(file)))
-}
-
-// ReadTargetFormsIn is a target file's forms, its abstract syntax (targetforms.go), within a load: what the target loader
-// folds over. ReadTargetSourceIn is their datums.
+// ReadTargetFormsIn is a target file's forms, its abstract syntax (targetforms.go), within a load, its imports memoized by im: what the target loader folds over. target is the target its directory names (ADR 0064 item 2), "" for a library's fragment,
+// whose `provides` names its own; an imported module is read from beside the file or from the root, to know which of its names are sets.
 func ReadTargetFormsIn(im *Imports, text, file, target string) ([]TargetForm, error) {
 	return readTargetForms(im, text, target, filepath.Dir(file), im.Root(filepath.Dir(file)))
 }
@@ -219,10 +205,6 @@ func rootAbove(dir string) (string, bool) {
 
 // Read reads a program's entry source in J: its module the root.
 func Read(text string) ([]Form, error) { return ReadEntry(text, "") }
-
-// ReadAll reads a model's forms in J, a target file or a fragment, with no
-// target named.
-func ReadAll(text string) ([]*Term, error) { return ReadTargetSource(text, "", "") }
 
 // ReadTerm reads one expression in J and gives D of it, the core term it means.
 func ReadTerm(text string) (*Term, error) {

@@ -1,5 +1,5 @@
-fn	CreateDXGIFactory	dll=dxgi x86=8	HRESULT __stdcall CreateDXGIFactory(const IID *const riid, void **ppFactory)
-fn	CreateDXGIFactory1	dll=dxgi x86=8	HRESULT __stdcall CreateDXGIFactory1(const IID *const riid, void **ppFactory)
+fn	CreateDXGIFactory	dll=dxgi x86=8	HRESULT __stdcall CreateDXGIFactory(const IID *const riid, _COM_Outptr_ void **ppFactory)
+fn	CreateDXGIFactory1	dll=dxgi x86=8	HRESULT __stdcall CreateDXGIFactory1(const IID *const riid, _COM_Outptr_ void **ppFactory)
 type	IDXGISurface		typedef struct IDXGISurface IDXGISurface
 type	IDXGIAdapter		typedef struct IDXGIAdapter IDXGIAdapter
 type	IDXGISwapChain		typedef struct IDXGISwapChain IDXGISwapChain

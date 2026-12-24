@@ -1,0 +1,13 @@
+// sddl.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/sddl.tsv.
+// SECURITY WRITTEN AS TEXT. A SID is `S-1-5-32-544` or a pair of letters, `BA`; a descriptor `O:owner G:group D:list S:list`. Reading and writing are inverse up to the spelling of a well known SID.
+// Not here: LocalFree of what these answer, which their pages ask for (winnt.HostText says why). A program that asks keeps what it was given until it ends.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/sddl {
+    use windows/minwindef
+    use windows/winnt
+    pub fn ConvertSidToStringSidA(Sid ∈ winnt.PSID) (StringSid ∈ Option(winnt.HostText), r ∈ minwindef.BOOL) ensure Sid' ↦ _ { host expr call ConvertSidToStringSidA(Sid, &StringSid) stdcall lib "advapi32" }
+    pub fn ConvertStringSidToSidA(StringSid ∈ String) (Sid ∈ Option(winnt.PSID), r ∈ minwindef.BOOL) where nulfree(StringSid) { host expr call ConvertStringSidToSidA(StringSid, &Sid) stdcall lib "advapi32" }
+    pub fn ConvertStringSecurityDescriptorToSecurityDescriptorA(StringSecurityDescriptor ∈ String, StringSDRevision ∈ minwindef.DWORD) (SecurityDescriptor ∈ Option(winnt.PSECURITY_DESCRIPTOR), SecurityDescriptorSize ∈ minwindef.ULONG, r ∈ minwindef.BOOL) where nulfree(StringSecurityDescriptor) { host expr call ConvertStringSecurityDescriptorToSecurityDescriptorA(StringSecurityDescriptor, StringSDRevision, &SecurityDescriptor, &SecurityDescriptorSize) stdcall lib "advapi32" }
+    pub fn ConvertSecurityDescriptorToStringSecurityDescriptorA(SecurityDescriptor ∈ winnt.PSECURITY_DESCRIPTOR, RequestedStringSDRevision ∈ minwindef.DWORD, SecurityInformation ∈ winnt.SECURITY_INFORMATION) (StringSecurityDescriptor ∈ Option(winnt.HostText), StringSecurityDescriptorLen ∈ minwindef.ULONG, r ∈ minwindef.BOOL) ensure SecurityDescriptor' ↦ _ { host expr call ConvertSecurityDescriptorToStringSecurityDescriptorA(SecurityDescriptor, RequestedStringSDRevision, SecurityInformation, &StringSecurityDescriptor, &StringSecurityDescriptorLen) stdcall lib "advapi32" }
+}
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): ConvertSecurityDescriptorToStringSecurityDescriptorW, ConvertSidToStringSidW, ConvertStringSecurityDescriptorToSecurityDescriptorW, ConvertStringSidToSidW

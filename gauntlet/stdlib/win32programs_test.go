@@ -1,0 +1,81 @@
+//go:build windows
+
+package stdlib
+
+import (
+	"fmt"
+	"io"
+	"os/exec"
+	"path/filepath"
+	"syscall"
+	"testing"
+
+	"github.com/hamzamez/oroboros/cmd/build"
+)
+
+// THE THIRD STAGE'S PROGRAMS (winthree-2026-12-24): each family of functions a person's rows opened has a console program in examples/win, built for both windows and run, its answer held to
+// something that is not the program: Go's own calls, a law, or a count by hand.
+func ranWin(t *testing.T, name, target string, args ...string) string {
+	t.Helper()
+	if testing.Short() {
+		t.Skip("a program is built and run; -short skips it")
+	}
+	exe := filepath.Join(t.TempDir(), name+".exe")
+	at := func(p string) string { return filepath.Join(root, p) }
+	if err := build.Run(build.Options{Targets: at("targets"), Path: at("lib"), Src: at("examples/win/" + name + ".oro"), Target: target, Out: exe, Notes: io.Discard}); err != nil {
+		t.Fatal(err)
+	}
+	c := exec.Command(exe, args...)
+	c.Dir = t.TempDir()
+	b, err := c.CombinedOutput()
+	if err != nil {
+		t.Fatalf("%s: %v\n%s", target, err, b)
+	}
+	return string(b)
+}
+
+var bothWindows = []string{"windows", "windows32"}
+
+// A descriptor read and written again is itself, its SIDs are of the accounts Go says, and its length is its layout's: 20 bytes, 8 and 4 for each part of a SID, and a list's 8 and its entry's 8 and a SID.
+func TestAnOwnerIsGosAccount(t *testing.T) {
+	account := func(s string) string {
+		sid, err := syscall.StringToSid(s)
+		if err != nil {
+			t.Fatal(err)
+		}
+		name, domain, _, err := sid.LookupAccount("")
+		if err != nil {
+			t.Fatal(err)
+		}
+		return s + ", " + domain + `\` + name
+	}
+	const all, none = "O:BAG:SYD:(A;;FA;;;WD)", "O:S-1-5-21-1-2-3-4D:"
+	want := fmt.Sprintf("%d bytes, revision 1, control 32772, length %[1]d\nowner: %s\ngroup: %s\nwritten: %s\n", 20+16+12+8+8+12, account("S-1-5-32-544"), account("S-1-5-18"), all) +
+		fmt.Sprintf("%d bytes, revision 1, control 32772, length %[1]d\nowner: S-1-5-21-1-2-3-4, an account of nobody\ngroup: none\nwritten: %s\n", 20+28+8, none) + "nonsense: no descriptor\n"
+	for _, target := range bothWindows {
+		if got := ranWin(t, "owner", target, all, none, "nonsense"); got != want {
+			t.Errorf("%s:\n%s\nand not\n%s", target, got, want)
+		}
+	}
+}
+
+// GDI's pixels are counted by hand: a rectangle's sides, 1 + 2 + … + 40 for the triangle, and half of the bitmap.
+func TestInkIsItsShapesArea(t *testing.T) {
+	want := fmt.Sprintf("a rectangle of 30 by 20: %d\na triangle whose legs are 40: %d\nthe half that is not clipped: %d\nthe modes: map 1, polygon 1, raster 13\n", 30*20, 40*41/2, 50*80)
+	for _, target := range bothWindows {
+		if got := ranWin(t, "ink", target); got != want {
+			t.Errorf("%s:\n%s\nand not\n%s", target, got, want)
+		}
+	}
+}
+
+// What the host spells: a UUID and a binding are what they were made of, SHA-1's identifier is RFC 3279's, and LDAP's 0 and 49 are RFC 4511's success and invalidCredentials.
+func TestWhatWindowsSpells(t *testing.T) {
+	const uuid = "6b29fc40-ca47-1067-b31d-00dd010662da"
+	want := "a UUID: " + uuid + "\na binding: " + uuid + "@ncacn_ip_tcp:127.0.0.1[135]\nSHA-256: none\nSHA-1: 1.3.14.3.2.26\nLDAP's 0: Success\nLDAP's 49: Invalid Credentials\na name: CN=JeffSmith, OU=Sales, O=Fabrikam\n"
+	for _, target := range bothWindows {
+		if got := ranWin(t, "spelled", target); got != want {
+			t.Errorf("%s:\n%s\nand not\n%s", target, got, want)
+		}
+	}
+}

@@ -3,7 +3,7 @@ fn	UninstallApplication	dll=advapi32 x86=8	DWORD __stdcall UninstallApplication(
 fn	CommandLineFromMsiDescriptor	dll=advapi32 x86=12	DWORD __stdcall CommandLineFromMsiDescriptor(_In_ LPWSTR Descriptor, _Out_writes_(*CommandLineLength) LPWSTR CommandLine, DWORD *CommandLineLength)
 fn	GetManagedApplications	dll=advapi32 x86=20	DWORD __stdcall GetManagedApplications(_In_ GUID *pCategory, _In_ DWORD dwQueryFlags, _In_ DWORD dwInfoLevel, _Out_ LPDWORD pdwApps, _Out_ PMANAGEDAPPLICATION *prgManagedApps)
 fn	GetLocalManagedApplications	dll=advapi32 x86=12	DWORD __stdcall GetLocalManagedApplications(_In_ BOOL bUserApps, _Out_ LPDWORD pdwApps, _Out_ PLOCALMANAGEDAPPLICATION *prgLocalApps)
-fn	GetLocalManagedApplicationData	dll=advapi32 x86=12	void __stdcall GetLocalManagedApplicationData(_In_ LPWSTR ProductCode, LPWSTR *DisplayName, LPWSTR *SupportUrl)
+fn	GetLocalManagedApplicationData	dll=advapi32 x86=12	void __stdcall GetLocalManagedApplicationData(_In_ LPWSTR ProductCode, _Outptr_ LPWSTR *DisplayName, _Outptr_ LPWSTR *SupportUrl)
 fn	GetManagedApplicationCategories	dll=advapi32 x86=8	DWORD __stdcall GetManagedApplicationCategories(_Reserved_ DWORD dwReserved, _Out_ APPCATEGORYINFOLIST *pAppCategory)
 type	INSTALLSPECTYPE		typedef enum _INSTALLSPECTYPE { APPNAME = 1, FILEEXT, PROGID, COMCLASS } INSTALLSPECTYPE
 type	INSTALLSPEC		typedef union _INSTALLSPEC { struct { WCHAR *Name; GUID GPOId; } AppName; WCHAR *FileExt; WCHAR *ProgId; struct { GUID Clsid; DWORD ClsCtx; } COMClass; } INSTALLSPEC

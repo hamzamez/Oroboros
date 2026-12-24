@@ -3,6 +3,7 @@ fn	EventAccessQuery	dll=advapi32 x86=12	ULONG __declspec(dllimport) __stdcall Ev
 fn	EventAccessRemove	dll=advapi32 x86=4	ULONG __declspec(dllimport) __stdcall EventAccessRemove(_In_ LPGUID Guid)
 type	EVENT_HEADER_EXTENDED_DATA_ITEM,PEVENT_HEADER_EXTENDED_DATA_ITEM		typedef struct _EVENT_HEADER_EXTENDED_DATA_ITEM { USHORT Reserved1; USHORT ExtType; struct { USHORT Linkage : 1; USHORT Reserved2 : 15; }; USHORT DataSize; ULONGLONG DataPtr; } EVENT_HEADER_EXTENDED_DATA_ITEM, *PEVENT_HEADER_EXTENDED_DATA_ITEM
 type	EVENT_HEADER,PEVENT_HEADER		typedef struct _EVENT_HEADER { USHORT Size; USHORT HeaderType; USHORT Flags; USHORT EventProperty; ULONG ThreadId; ULONG ProcessId; LARGE_INTEGER TimeStamp; GUID ProviderId; EVENT_DESCRIPTOR EventDescriptor; union { struct { ULONG KernelTime; ULONG UserTime; }; ULONG64 ProcessorTime; }; GUID ActivityId; } EVENT_HEADER, *PEVENT_HEADER
+type	EVENT_RECORD,PEVENT_RECORD		typedef struct _EVENT_RECORD { EVENT_HEADER EventHeader; ETW_BUFFER_CONTEXT BufferContext; USHORT ExtendedDataCount; USHORT UserDataLength; PEVENT_HEADER_EXTENDED_DATA_ITEM ExtendedData; PVOID UserData; PVOID UserContext; } EVENT_RECORD, *PEVENT_RECORD
 const	EVENT_HEADER_EXT_TYPE_RELATED_ACTIVITYID	1
 const	EVENT_HEADER_EXT_TYPE_SID	2
 const	EVENT_HEADER_EXT_TYPE_TS_ID	3

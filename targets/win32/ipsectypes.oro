@@ -4,7 +4,6 @@ module windows/ipsectypes {
     use windows/basetsd
     use windows/fwptypes
     use windows/guiddef
-    pub set FWPM_FILTER0 = host "FWPM_FILTER0*"
     pub set IPSEC_AGGREGATE_DROP_PACKET_STATISTICS0 = record { invalidSpisOnInbound ∈ basetsd.UINT32, decryptionFailuresOnInbound ∈ basetsd.UINT32, authenticationFailuresOnInbound ∈ basetsd.UINT32, udpEspValidationFailuresOnInbound ∈ basetsd.UINT32, replayCheckFailuresOnInbound ∈ basetsd.UINT32, invalidClearTextInbound ∈ basetsd.UINT32, saNotInitializedOnInbound ∈ basetsd.UINT32, receiveOverIncorrectSaInbound ∈ basetsd.UINT32, secureReceivesNotMatchingFilters ∈ basetsd.UINT32 }
     repr IPSEC_AGGREGATE_DROP_PACKET_STATISTICS0 c(invalidSpisOnInbound, decryptionFailuresOnInbound, authenticationFailuresOnInbound, udpEspValidationFailuresOnInbound, replayCheckFailuresOnInbound, invalidClearTextInbound, saNotInitializedOnInbound, receiveOverIncorrectSaInbound, secureReceivesNotMatchingFilters)
     pub set IPSEC_AGGREGATE_DROP_PACKET_STATISTICS1 = record { invalidSpisOnInbound ∈ basetsd.UINT32, decryptionFailuresOnInbound ∈ basetsd.UINT32, authenticationFailuresOnInbound ∈ basetsd.UINT32, udpEspValidationFailuresOnInbound ∈ basetsd.UINT32, replayCheckFailuresOnInbound ∈ basetsd.UINT32, invalidClearTextInbound ∈ basetsd.UINT32, saNotInitializedOnInbound ∈ basetsd.UINT32, receiveOverIncorrectSaInbound ∈ basetsd.UINT32, secureReceivesNotMatchingFilters ∈ basetsd.UINT32, totalDropPacketsInbound ∈ basetsd.UINT32 }

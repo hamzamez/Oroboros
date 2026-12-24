@@ -6,6 +6,7 @@ module windows/wcmapi {
     pub set WCM_PROPERTY = -2^31..2^31-1
     pub fn WcmSetProperty(pInterface ∈ Option(ptr), strProfileName ∈ Option(ptr), Property ∈ WCM_PROPERTY, pbData ∈ Array(0..255)) (r ∈ minwindef.DWORD) where len(pbData) <= 2^32-1 ensure pbData' == pbData { host expr call WcmSetProperty(pInterface, strProfileName, Property, NULL, len(pbData), pbData) stdcall lib "wcmapi" }
     pub fn WcmSetProperty_pInterface(pInterface ∈ guiddef.GUID, strProfileName ∈ Option(ptr), Property ∈ WCM_PROPERTY, pbData ∈ Array(0..255)) (r ∈ minwindef.DWORD) where len(pbData) <= 2^32-1 ensure pbData' == pbData { host expr call WcmSetProperty(&pInterface, strProfileName, Property, NULL, len(pbData), pbData) stdcall lib "wcmapi" }
+    pub fn WcmSetProperty_null(pInterface ∈ Option(ptr), strProfileName ∈ Option(ptr), Property ∈ WCM_PROPERTY, dwDataSize ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) where dwDataSize == 0 { host expr call WcmSetProperty(pInterface, strProfileName, Property, NULL, dwDataSize, NULL) stdcall lib "wcmapi" }
     pub WCM_API_VERSION_1_0 = 1
     pub WCM_API_VERSION = 1
     pub WCM_UNKNOWN_DATAPLAN_STATUS = 4294967295
@@ -36,5 +37,6 @@ module windows/wcmapi {
     pub WCM_CONNECTION_COST_SOURCE_USER = 2
     pub WCM_CONNECTION_COST_SOURCE_OPERATOR = 3
 }
+// left out, SAL says _GrouP_ of a pointer, and no more: WcmFreeMemory
 // left out, WCM_PROFILE_INFO_LIST: its last field, ProfileInfo, is as long as the rest of it: WcmSetProfileList
-// left out, a pointer whose direction the header does not say: WcmFreeMemory, WcmGetProfileList, WcmQueryProperty
+// left out, an address answered through a pointer: WcmGetProfileList, WcmQueryProperty

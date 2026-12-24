@@ -9,4 +9,4 @@ module windows/madcapcl {
     pub MCAST_API_VERSION_0 = 0
     pub MCAST_API_VERSION_1 = 1
 }
-// left out, a pointer whose direction the header does not say: McastApiStartup, McastEnumerateScopes, McastGenUID, McastReleaseAddress, McastRenewAddress, McastRequestAddress
+// left out, the header says IN or OUT of it, and not that it is one: McastApiStartup, McastEnumerateScopes, McastGenUID, McastReleaseAddress, McastRenewAddress, McastRequestAddress

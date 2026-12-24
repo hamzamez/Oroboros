@@ -18,6 +18,7 @@ module windows/restartmanager {
     pub fn RmRemoveFilter(dwSessionHandle ∈ minwindef.DWORD, strModuleName ∈ Option(ptr), pProcess ∈ Option(ptr), strServiceShortName ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call RmRemoveFilter stdcall lib "rstrtmgr" }
     pub fn RmRemoveFilter_pProcess(dwSessionHandle ∈ minwindef.DWORD, strModuleName ∈ Option(ptr), pProcess ∈ RM_UNIQUE_PROCESS, strServiceShortName ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call RmRemoveFilter(dwSessionHandle, strModuleName, &pProcess, strServiceShortName) stdcall lib "rstrtmgr" }
     pub fn RmGetFilterList(dwSessionHandle ∈ minwindef.DWORD, pbFilterBuf ∈ Array(0..255) inout) (cbFilterBufNeeded ∈ minwindef.DWORD, r ∈ minwindef.DWORD) where len(pbFilterBuf) <= 2^32-1 { host expr call RmGetFilterList(dwSessionHandle, pbFilterBuf, len(pbFilterBuf), &cbFilterBufNeeded) stdcall lib "rstrtmgr" }
+    pub fn RmGetFilterList_null(dwSessionHandle ∈ minwindef.DWORD, cbFilterBuf ∈ minwindef.DWORD) (cbFilterBufNeeded ∈ minwindef.DWORD, r ∈ minwindef.DWORD) where cbFilterBuf == 0 { host expr call RmGetFilterList(dwSessionHandle, NULL, cbFilterBuf, &cbFilterBufNeeded) stdcall lib "rstrtmgr" }
     pub RM_SESSION_KEY_LEN = 16
     pub CCH_RM_SESSION_KEY = 32
     pub CCH_RM_MAX_APP_NAME = 255

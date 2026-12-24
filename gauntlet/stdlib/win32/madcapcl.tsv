@@ -1,10 +1,10 @@
-fn	McastApiStartup	dll=dhcpcsvc x86=4	DWORD __stdcall McastApiStartup(PDWORD Version)
+fn	McastApiStartup	dll=dhcpcsvc x86=4	DWORD __stdcall McastApiStartup(IN OUT PDWORD Version)
 fn	McastApiCleanup	dll=dhcpcsvc x86=0	void __stdcall McastApiCleanup(void)
-fn	McastGenUID	dll=dhcpcsvc x86=4	DWORD __stdcall McastGenUID(LPMCAST_CLIENT_UID pRequestID)
-fn	McastEnumerateScopes	dll=dhcpcsvc x86=20	DWORD __stdcall McastEnumerateScopes(IP_ADDR_FAMILY AddrFamily, BOOL ReQuery, PMCAST_SCOPE_ENTRY pScopeList, PDWORD pScopeLen, PDWORD pScopeCount)
-fn	McastRequestAddress	dll=dhcpcsvc x86=20	DWORD __stdcall McastRequestAddress(IP_ADDR_FAMILY AddrFamily, LPMCAST_CLIENT_UID pRequestID, PMCAST_SCOPE_CTX pScopeCtx, PMCAST_LEASE_REQUEST pAddrRequest, PMCAST_LEASE_RESPONSE pAddrResponse)
-fn	McastRenewAddress	dll=dhcpcsvc x86=16	DWORD __stdcall McastRenewAddress(IP_ADDR_FAMILY AddrFamily, LPMCAST_CLIENT_UID pRequestID, PMCAST_LEASE_REQUEST pRenewRequest, PMCAST_LEASE_RESPONSE pRenewResponse)
-fn	McastReleaseAddress	dll=dhcpcsvc x86=12	DWORD __stdcall McastReleaseAddress(IP_ADDR_FAMILY AddrFamily, LPMCAST_CLIENT_UID pRequestID, PMCAST_LEASE_REQUEST pReleaseRequest)
+fn	McastGenUID	dll=dhcpcsvc x86=4	DWORD __stdcall McastGenUID(IN OUT LPMCAST_CLIENT_UID pRequestID)
+fn	McastEnumerateScopes	dll=dhcpcsvc x86=20	DWORD __stdcall McastEnumerateScopes(IN IP_ADDR_FAMILY AddrFamily, IN BOOL ReQuery, IN OUT PMCAST_SCOPE_ENTRY pScopeList, IN OUT PDWORD pScopeLen, OUT PDWORD pScopeCount)
+fn	McastRequestAddress	dll=dhcpcsvc x86=20	DWORD __stdcall McastRequestAddress(IN IP_ADDR_FAMILY AddrFamily, IN LPMCAST_CLIENT_UID pRequestID, IN PMCAST_SCOPE_CTX pScopeCtx, IN PMCAST_LEASE_REQUEST pAddrRequest, IN OUT PMCAST_LEASE_RESPONSE pAddrResponse)
+fn	McastRenewAddress	dll=dhcpcsvc x86=16	DWORD __stdcall McastRenewAddress(IN IP_ADDR_FAMILY AddrFamily, IN LPMCAST_CLIENT_UID pRequestID, IN PMCAST_LEASE_REQUEST pRenewRequest, IN OUT PMCAST_LEASE_RESPONSE pRenewResponse)
+fn	McastReleaseAddress	dll=dhcpcsvc x86=12	DWORD __stdcall McastReleaseAddress(IN IP_ADDR_FAMILY AddrFamily, IN LPMCAST_CLIENT_UID pRequestID, IN PMCAST_LEASE_REQUEST pReleaseRequest)
 type	IP_ADDR_FAMILY		typedef unsigned short IP_ADDR_FAMILY
 type	IPNG_ADDRESS,PIPNG_ADDRESS		typedef union _IPNG_ADDRESS { DWORD IpAddrV4; BYTE IpAddrV6[16]; } IPNG_ADDRESS, *PIPNG_ADDRESS
 type	MCAST_CLIENT_UID,LPMCAST_CLIENT_UID		typedef struct _MCAST_CLIENT_UID { LPBYTE ClientUID; DWORD ClientUIDLength; } MCAST_CLIENT_UID, *LPMCAST_CLIENT_UID

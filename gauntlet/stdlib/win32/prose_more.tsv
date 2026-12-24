@@ -1,0 +1,97 @@
+# The third stage (gauntlet/results/winthree-2026-12-24.md): what a person read of what the header left unsaid. The words are prose.tsv's.
+# Records a page tells programs to leave to the host's own functions: here a pointer to one is a handle, and with a count beside it still a table of bytes.
+winnt.PSID	handle		SID's page: "Applications should not modify a SID directly"; the functions that make, read and free one are its interface
+winnt.PSECURITY_DESCRIPTOR	handle		SECURITY_DESCRIPTOR's page: its internal format can vary, and applications are to use the functions listed there
+sspi.PSEC_WINNT_AUTH_IDENTITY_OPAQUE	handle		SspiEncodeStringsAsAuthIdentity's page: it answers the structure, freed by SspiFreeAuthIdentity; its name says it is opaque
+winsvc.SC_LOCK	handle		LockServiceDatabase's page: the lock is held until the SC_LOCK handle is given to UnlockServiceDatabase
+tbs.TBS_HCONTEXT	handle		Tbsi_Context_Create's page: "Creates a context handle that can be used to pass commands to TBS"
+rpcdce.RPC_INTERFACE_GROUP	handle		RpcServerInterfaceGroupCreate's page: it "receives the handle to the newly created interface group"
+libloaderapi.DLL_DIRECTORY_COOKIE	handle		AddDllDirectory's page: "an opaque pointer that can be passed to RemoveDllDirectory"
+wincrypt.PCCRL_CONTEXT	handle		CRL_CONTEXT's page: what a function answers is freed by CertFreeCRLContext; as PCCERT_CONTEXT is here by hand
+wincrypt.PCCTL_CONTEXT	handle		CTL_CONTEXT's page: what a function answers is freed by CertFreeCTLContext
+wincrypt.PCCERT_CHAIN_CONTEXT	handle		CertGetCertificateChain answers it and CertFreeCertificateChain frees it
+shtypes.ITEMIDLIST	handle		its page: a PIDL identifies an object of the shell, and ILFree frees one that was allocated
+winldap.LDAP	handle		its page: "an opaque data type allocated and initialized by a call to ldap_init, cldap_open, or ldap_open"
+winldap.LDAPMessage	handle		its page: "an opaque data type returned from a server"; ldap_msgfree frees it
+# The kernel's transactions: every one of these answers INVALID_HANDLE_VALUE where it fails, where a niche of NULL would take a failure for a handle.
+ktmw32.CreateTransaction	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
+ktmw32.CreateEnlistment	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
+ktmw32.OpenTransaction	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
+ktmw32.CreateResourceManager	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
+ktmw32.OpenResourceManager	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
+ktmw32.OpenEnlistment	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
+ktmw32.CommitEnlistment	is	TmVirtualClock _In_opt_	its page: [in], the latest virtual clock value, one LARGE_INTEGER, and with NULL the clock is not changed
+ktmw32.CommitComplete	is	TmVirtualClock _In_opt_	its page: [in], the latest virtual clock value, one LARGE_INTEGER, and with NULL the clock is not changed
+ktmw32.PrePrepareComplete	is	TmVirtualClock _In_opt_	its page: [in], the latest virtual clock value, one LARGE_INTEGER, and with NULL the clock is not changed
+ktmw32.PrepareComplete	is	TmVirtualClock _In_opt_	its page: [in], the latest virtual clock value, one LARGE_INTEGER, and with NULL the clock is not changed
+ktmw32.ReadOnlyEnlistment	is	TmVirtualClock _In_opt_	its page: [in], the latest virtual clock value, one LARGE_INTEGER, and with NULL the clock is not changed
+ktmw32.SinglePhaseReject	is	TmVirtualClock _In_opt_	its page: [in], the latest virtual clock value, one LARGE_INTEGER, and with NULL the clock is not changed
+ktmw32.RollbackEnlistment	one	TmVirtualClock	its page: [in], the latest virtual clock value, one LARGE_INTEGER
+ktmw32.PrepareEnlistment	one	TmVirtualClock	its page: [in], the latest virtual clock value, one LARGE_INTEGER
+ktmw32.PrePrepareEnlistment	one	TmVirtualClock	its page: [in], the latest virtual clock value, one LARGE_INTEGER
+ktmw32.RollbackComplete	one	TmVirtualClock	its page: [in], the latest virtual clock value, one LARGE_INTEGER
+ktmw32.RollforwardTransactionManager	one	TmVirtualClock	its page: [in], the latest virtual clock value, one LARGE_INTEGER
+ktmw32.GetCurrentClockTransactionManager	one	TmVirtualClock	its page: [out], one LARGE_INTEGER
+ktmw32.GetTransactionId	one	TransactionId	its page: [out], a pointer to a variable that receives the GUID
+ktmw32.GetTransactionManagerId	one	TransactionManagerId	its page: [out], a pointer to a variable that receives the GUID
+ktmw32.GetEnlistmentId	one	EnlistmentId	its page: [out], a pointer to a variable that receives the GUID
+ktmw32.OpenTransaction	one	TransactionId	its page: [in], the GUID that identifies it
+ktmw32.OpenResourceManager	one	ResourceManagerId	its page: [in], the GUID that identifies it
+ktmw32.OpenEnlistment	one	EnlistmentId	its page: [in], the GUID that identifies it
+ktmw32.CreateResourceManager	one	ResourceManagerId	its page: [in], the GUID that identifies it
+ktmw32.GetEnlistmentRecoveryInformation	is	Buffer _Out_writes_bytes_(BufferSize)	its page: [out], a buffer of BufferSize bytes
+ktmw32.GetEnlistmentRecoveryInformation	is	BufferUsed _Out_opt_	its page: [out, optional], the number of bytes used
+ktmw32.SetEnlistmentRecoveryInformation	is	Buffer _In_reads_bytes_(BufferSize)	its page: [in], the recovery information, BufferSize bytes long
+# Memory of the host's, and memory that may not be copied: a function given or answering such is left out, with that reason.
+processenv.FreeEnvironmentStringsA	host	penv	its page: "The pointer to the block must be obtained by calling the GetEnvironmentStrings function"
+winnt.RTL_CRITICAL_SECTION	fixed		InitializeCriticalSection's page: "A critical section object cannot be moved or copied"
+winnt.RTL_SRWLOCK	fixed		InitializeSRWLock's page: "An SRW lock cannot be moved or copied while in use"
+winnt.RTL_CONDITION_VARIABLE	fixed		InitializeConditionVariable's page: "A condition variable cannot be moved or copied while in use"
+winnt.RTL_RUN_ONCE	fixed		InitOnceInitialize's page: "A one-time initialization object cannot be moved or copied"; InitOnceExecuteOnce is here by hand
+# A DLL the SDK's libraries do not name.
+synchapi.WaitOnAddress	dll	api-ms-win-core-synch-l1-2-0	its page's Requirements: API-MS-Win-Core-Synch-l1-2-0.dll; the SDK's libraries say vertdll, an enclave's
+# A SID or a descriptor the host made is read during the call, and is the program's again.
+securitybaseapi.GetSecurityDescriptorControl	lent	pSecurityDescriptor	its page: [in], what the function reads or copies; no word of keeping or freeing it
+securitybaseapi.GetSecurityDescriptorOwner	lent	pSecurityDescriptor	its page: [in], what the function reads or copies; no word of keeping or freeing it
+securitybaseapi.GetSecurityDescriptorGroup	lent	pSecurityDescriptor	its page: [in], what the function reads or copies; no word of keeping or freeing it
+securitybaseapi.GetSecurityDescriptorLength	lent	pSecurityDescriptor	its page: [in], what the function reads or copies; no word of keeping or freeing it
+securitybaseapi.GetSecurityDescriptorRMControl	lent	SecurityDescriptor	its page: [in], what the function reads or copies; no word of keeping or freeing it
+securitybaseapi.IsValidSecurityDescriptor	lent	pSecurityDescriptor	its page: [in], what the function reads or copies; no word of keeping or freeing it
+securitybaseapi.SetKernelObjectSecurity	lent	SecurityDescriptor	its page: [in], what the function reads or copies; no word of keeping or freeing it
+securitybaseapi.AccessCheck	lent	pSecurityDescriptor	its page: [in], what the function reads or copies; no word of keeping or freeing it
+securitybaseapi.EqualPrefixSid	lent	pSid1	its page: [in], what the function reads or copies; no word of keeping or freeing it
+securitybaseapi.EqualPrefixSid	lent	pSid2	its page: [in], what the function reads or copies; no word of keeping or freeing it
+securitybaseapi.EqualDomainSid	lent	pSid1	its page: [in], what the function reads or copies; no word of keeping or freeing it
+securitybaseapi.EqualDomainSid	lent	pSid2	its page: [in], what the function reads or copies; no word of keeping or freeing it
+securitybaseapi.CheckTokenMembershipEx	lent	SidToCheck	its page: [in], what the function reads or copies; no word of keeping or freeing it
+securitybaseapi.CheckTokenCapability	lent	CapabilitySidToCheck	its page: [in], what the function reads or copies; no word of keeping or freeing it
+securitybaseapi.MakeSelfRelativeSD	lent	pAbsoluteSecurityDescriptor	its page: [in], what the function reads or copies; no word of keeping or freeing it
+securitybaseapi.GetWindowsAccountDomainSid	lent	pSid	its page: [in], what the function reads or copies; no word of keeping or freeing it
+winbase.LookupAccountSidA	lent	Sid	its page: [in], what the function reads or copies; no word of keeping or freeing it
+winbase.SetFileSecurityA	lent	pSecurityDescriptor	its page: [in], what the function reads or copies; no word of keeping or freeing it
+winreg.RegSetKeySecurity	lent	pSecurityDescriptor	its page: [in], what the function reads or copies; no word of keeping or freeing it
+winsvc.SetServiceObjectSecurity	lent	lpSecurityDescriptor	its page: [in], what the function reads or copies; no word of keeping or freeing it
+winuser.SetUserObjectSecurity	lent	pSID	its page: [in], what the function reads or copies; no word of keeping or freeing it
+# A C string the host made or keeps, its page saying so: `text P`, what parameter P receives, or `text` alone, the answer.
+sddl.ConvertSidToStringSidA	text	StringSid	its page: a null-terminated SID string, freed by LocalFree
+sddl.ConvertSecurityDescriptorToStringSecurityDescriptorA	text	StringSecurityDescriptor	its page: "a pointer to a null-terminated security descriptor string"
+rpcdce.UuidToStringA	text	StringUuid	its page: a null-terminated string whose memory the run-time library allocates
+rpcdce.RpcBindingToStringBindingA	text	StringBinding	its page: a string whose memory the run-time library allocates
+rpcdce.RpcStringBindingComposeA	text	StringBinding	its page: "a null-terminated string representation of a binding handle"
+rpcdce.RpcMgmtInqServerPrincNameA	text	ServerPrincName	its page: a string whose memory the run-time library allocates
+rpcdce.RpcServerInqDefaultPrincNameA	text	PrincName	its page: a string, freed by RpcStringFree
+ntsecapi.AuditLookupCategoryNameA	text	ppszCategoryName	its page: "a pointer to a null-terminated string that contains the display name"
+ntsecapi.AuditLookupSubCategoryNameA	text	ppszSubCategoryName	its page: "a pointer to a null-terminated string that contains the display name"
+winsock2.inet_ntoa	text		its page: "a character pointer to a static buffer containing the text address", NULL where it fails
+winldap.ldap_err2stringA	text		its page: "a pointer to a null-terminated character string that describes the error"
+winldap.ldap_err2string	text		its page: "a pointer to a null-terminated character string that describes the error"
+winldap.ldap_get_dnA	text		its page: a null-terminated string, freed by ldap_memfree; NULL where it fails
+winldap.ldap_get_dn	text		its page: a null-terminated string, freed by ldap_memfree; NULL where it fails
+winldap.ldap_dn2ufnA	text		its page: a null-terminated string; NULL where it fails
+winldap.ldap_dn2ufn	text		its page: a null-terminated string; NULL where it fails
+winldap.ldap_ufn2dnA	text	pDn	its page: "a pointer to a null-terminated string that contains the resulting distinguished name"
+winldap.ldap_ufn2dn	text	pDn	its page: "a pointer to a null-terminated string that contains the resulting distinguished name"
+wincrypt.CertAlgIdToOID	text		its page: "the null-terminated OID string", NULL where there is none
+rpcdce.RpcStringBindingComposeA	is	StringBinding _Outptr_	its page: NULL only prevents the answer, which is all the function is for
+sddl.ConvertSidToStringSidA	lent	Sid	its page: [in], the SID to convert
+sddl.ConvertSecurityDescriptorToStringSecurityDescriptorA	lent	SecurityDescriptor	its page: [in], the descriptor to convert

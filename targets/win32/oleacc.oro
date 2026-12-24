@@ -6,7 +6,9 @@ module windows/oleacc {
     use windows/windef
     use windows/winnt
     pub fn GetRoleTextA(lRole ∈ minwindef.DWORD, lpszRole ∈ Array(0..255) inout) (r ∈ minwindef.UINT) where len(lpszRole) <= 2^32-1 { host expr call GetRoleTextA(lRole, lpszRole, len(lpszRole)) stdcall lib "oleacc" }
+    pub fn GetRoleTextA_null(lRole ∈ minwindef.DWORD, cchRoleMax ∈ minwindef.UINT) (r ∈ minwindef.UINT) where cchRoleMax == 0 { host expr call GetRoleTextA(lRole, NULL, cchRoleMax) stdcall lib "oleacc" }
     pub fn GetStateTextA(lStateBit ∈ minwindef.DWORD, lpszState ∈ Array(0..255) inout) (r ∈ minwindef.UINT) where len(lpszState) <= 2^32-1 { host expr call GetStateTextA(lStateBit, lpszState, len(lpszState)) stdcall lib "oleacc" }
+    pub fn GetStateTextA_null(lStateBit ∈ minwindef.DWORD, cchState ∈ minwindef.UINT) (r ∈ minwindef.UINT) where cchState == 0 { host expr call GetStateTextA(lStateBit, NULL, cchState) stdcall lib "oleacc" }
     pub fn GetOleaccVersionInfo() (pVer ∈ minwindef.DWORD, pBuild ∈ minwindef.DWORD) { host stmt call GetOleaccVersionInfo(&pVer, &pBuild) stdcall lib "oleacc" }
     pub fn AccSetRunningUtilityState(hwndApp ∈ windef.HWND, dwUtilityStateMask ∈ minwindef.DWORD, dwUtilityState ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) { host expr call AccSetRunningUtilityState stdcall lib "oleacc" }
     pub fn AccNotifyTouchInteraction(hwndApp ∈ windef.HWND, hwndTarget ∈ windef.HWND, ptTarget ∈ windef.POINT) (r ∈ winnt.HRESULT) { host expr call AccNotifyTouchInteraction stdcall lib "oleacc" }
@@ -120,6 +122,6 @@ module windows/oleacc {
     pub ANNO_THIS = 0
     pub ANNO_CONTAINER = 1
 }
-// left out, a COM interface: AccessibleChildren, LresultFromObject, WindowFromAccessibleObject
-// left out, a pointer whose direction the header does not say: AccessibleObjectFromEvent, AccessibleObjectFromPoint, AccessibleObjectFromWindow, CreateStdAccessibleObject, CreateStdAccessibleProxyA, ObjectFromLresult
+// left out, a COM interface: AccessibleChildren, AccessibleObjectFromEvent, AccessibleObjectFromPoint, LresultFromObject, WindowFromAccessibleObject
+// left out, an address answered through a pointer: AccessibleObjectFromWindow, CreateStdAccessibleObject, CreateStdAccessibleProxyA, ObjectFromLresult
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): CreateStdAccessibleProxyW, GetRoleTextW, GetStateTextW

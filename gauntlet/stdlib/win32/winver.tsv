@@ -12,5 +12,5 @@ fn	GetFileVersionInfoExA	dll=version x86=20	BOOL __stdcall GetFileVersionInfoExA
 fn	GetFileVersionInfoExW	dll=version x86=20	BOOL __stdcall GetFileVersionInfoExW(_In_ DWORD dwFlags, _In_ LPCWSTR lpwstrFilename, _Reserved_ DWORD dwHandle, _In_ DWORD dwLen, _Out_writes_bytes_(dwLen) LPVOID lpData)
 fn	VerLanguageNameA	dll=kernel32 x86=12	DWORD __stdcall VerLanguageNameA(_In_ DWORD wLang, _Out_writes_(cchLang) LPSTR szLang, _In_ DWORD cchLang)
 fn	VerLanguageNameW	dll=kernel32 x86=12	DWORD __stdcall VerLanguageNameW(_In_ DWORD wLang, _Out_writes_(cchLang) LPWSTR szLang, _In_ DWORD cchLang)
-fn	VerQueryValueA	dll=version x86=16	BOOL __stdcall VerQueryValueA(_In_ LPCVOID pBlock, _In_ LPCSTR lpSubBlock, LPVOID *lplpBuffer, _Out_ PUINT puLen)
-fn	VerQueryValueW	dll=version x86=16	BOOL __stdcall VerQueryValueW(_In_ LPCVOID pBlock, _In_ LPCWSTR lpSubBlock, LPVOID *lplpBuffer, _Out_ PUINT puLen)
+fn	VerQueryValueA	dll=version x86=16	BOOL __stdcall VerQueryValueA(_In_ LPCVOID pBlock, _In_ LPCSTR lpSubBlock, _Outptr_result_buffer_(_Inexpressible_("buffer can be PWSTR or DWORD*")) LPVOID *lplpBuffer, _Out_ PUINT puLen)
+fn	VerQueryValueW	dll=version x86=16	BOOL __stdcall VerQueryValueW(_In_ LPCVOID pBlock, _In_ LPCWSTR lpSubBlock, _Outptr_result_buffer_(_Inexpressible_("buffer can be PWSTR or DWORD*")) LPVOID *lplpBuffer, _Out_ PUINT puLen)

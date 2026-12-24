@@ -20,4 +20,5 @@ module windows/wscapi {
     pub WSC_SECURITY_PROVIDER_HEALTH_POOR = 2
     pub WSC_SECURITY_PROVIDER_HEALTH_SNOOZE = 3
 }
-// left out, a pointer whose direction the header does not say: WscGetAntiMalwareUri, WscGetSecurityProviderHealth, WscRegisterForChanges
+// left out, a pointer whose direction the header does not say: WscGetSecurityProviderHealth, WscRegisterForChanges
+// left out, an address answered through a pointer: WscGetAntiMalwareUri

@@ -1,0 +1,174 @@
+# A device context is the program's again: each page read for the parameter and for any word that the function deletes, releases, closes or keeps it (hdc, 2026-12-24).
+# Not here, since their pages say one of those: CloseMetaFile, CloseEnhMetaFile, ReleaseDC, DeleteDC, wglMakeCurrent, DCICloseProvider, and those a later call ends (BeginBufferedPaint, BeginBufferedAnimation, DrawDibBegin, ICDrawBegin, ColorMatchToTarget).
+commctrl.DrawStatusTextA	lent	hDC	its page: it is given the device context to work in, and says no word of its end
+setupapi.SetupDiDrawMiniIcon	lent	hdc	its page: "The handle to the device context in which the mini-icon will be drawn", and no word of its end
+shlwapi.SHCreateShellPalette	lent	hdc	its page: it is given the device context to work in, and says no word of its end
+t2embapi.TTGetEmbeddingType	lent	hDC	its page: "Device context handle", and no word of its end
+t2embapi.TTIsEmbeddingEnabled	lent	hDC	its page: "Device context handle", and no word of its end
+uxtheme.BufferedPaintRenderAnimation	lent	hdcTarget	its page: it is given the device context to work in, and says no word of its end
+uxtheme.DrawThemeBackground	lent	hdc	its page: it is given the device context to work in, and says no word of its end
+uxtheme.DrawThemeBackgroundEx	lent	hdc	its page: it is given the device context to work in, and says no word of its end
+uxtheme.DrawThemeEdge	lent	hdc	its page: it is given the device context to work in, and says no word of its end
+uxtheme.DrawThemeIcon	lent	hdc	its page: it is given the device context to work in, and says no word of its end
+uxtheme.DrawThemeParentBackground	lent	hdc	its page: it is given the device context to work in, and says no word of its end
+uxtheme.DrawThemeParentBackgroundEx	lent	hdc	its page: it is given the device context to work in, and says no word of its end
+uxtheme.GetThemeBackgroundContentRect	lent	hdc	its page: it is given the device context to work in, and says no word of its end
+uxtheme.GetThemeBackgroundExtent	lent	hdc	its page: it is given the device context to work in, and says no word of its end
+uxtheme.GetThemeBackgroundRegion	lent	hdc	its page: it is given the device context to work in, and says no word of its end
+uxtheme.GetThemeMargins	lent	hdc	its page: it is given the device context to work in, and says no word of its end
+uxtheme.GetThemeMetric	lent	hdc	its page: it is given the device context to work in, and says no word of its end
+uxtheme.GetThemePartSize	lent	hdc	its page: it is given the device context to work in, and says no word of its end
+uxtheme.GetThemeTextMetrics	lent	hdc	its page: it is given the device context to work in, and says no word of its end
+uxtheme.HitTestThemeBackground	lent	hdc	its page: it is given the device context to work in, and says no word of its end
+vfw.DrawDibDraw	lent	hdc	its page: "Handle to the DC", and no word of its end
+vfw.DrawDibRealize	lent	hdc	its page: "Handle to the DC containing the palette", and no word of its end
+wingdi.AbortDoc	lent	hdc	its page: "Handle to the device context for the print job", and no word of its end
+wingdi.AbortPath	lent	hdc	its page: "Handle to the device context from which a path will be discarded", and no word of its end
+wingdi.AlphaBlend	lent	hdcDest	its page: "A handle to the destination device context", and no word of its end
+wingdi.AlphaBlend	lent	hdcSrc	its page: "A handle to the source device context", and no word of its end
+wingdi.Arc	lent	hdc	its page: "A handle to the device context where drawing takes place", and no word of its end
+wingdi.ArcTo	lent	hdc	its page: "A handle to the device context where drawing takes place", and no word of its end
+wingdi.BeginPath	lent	hdc	its page: "A handle to the device context", and no word of its end
+wingdi.CancelDC	lent	hdc	its page: "A handle to the DC", and no word of its end
+wingdi.ChoosePixelFormat	lent	hdc	its page: "Specifies the device context that the function examines to determine the best match for the pixel format …", and no word of its end
+wingdi.Chord	lent	hdc	its page: "A handle to the device context in which the chord appears", and no word of its end
+wingdi.CloseFigure	lent	hdc	its page: "Handle to the device context in which the figure will be closed", and no word of its end
+wingdi.ColorCorrectPalette	lent	hdc	its page: "Specifies a device context whose WCS parameters to use", and no word of its end
+wingdi.CreateDIBitmap	lent	hdc	its page: "A handle to a device context", and no word of its end
+wingdi.CreateDiscardableBitmap	lent	hdc	its page: "A handle to a device context", and no word of its end
+wingdi.CreateEnhMetaFileA	lent	hdc	its page: "A handle to a reference device for the enhanced metafile", and no word of its end
+wingdi.CreateHalftonePalette	lent	hdc	its page: "A handle to the device context", and no word of its end
+wingdi.DescribePixelFormat	lent	hdc	its page: "Specifies the device context", and no word of its end
+wingdi.DrawEscape	lent	hdc	its page: "A handle to the DC for the specified video display", and no word of its end
+wingdi.EndPath	lent	hdc	its page: "A handle to the device context into which the new path is selected", and no word of its end
+wingdi.Escape	lent	hdc	its page: "A handle to the device context", and no word of its end
+wingdi.ExcludeClipRect	lent	hdc	its page: "A handle to the device context", and no word of its end
+wingdi.ExtEscape	lent	hdc	its page: "A handle to the device context", and no word of its end
+wingdi.ExtFloodFill	lent	hdc	its page: "A handle to a device context", and no word of its end
+wingdi.ExtSelectClipRgn	lent	hdc	its page: "A handle to the device context", and no word of its end
+wingdi.ExtTextOutA	lent	hdc	its page: "A handle to the device context", and no word of its end
+wingdi.FillPath	lent	hdc	its page: "A handle to a device context that contains a valid path", and no word of its end
+wingdi.FlattenPath	lent	hdc	its page: "A handle to a DC that contains a valid path", and no word of its end
+wingdi.FloodFill	lent	hdc	its page: "A handle to a device context", and no word of its end
+wingdi.FrameRgn	lent	hdc	its page: "Handle to the device context", and no word of its end
+wingdi.GdiAlphaBlend	lent	hdcDest	its page: "A handle to the destination device context", and no word of its end
+wingdi.GdiAlphaBlend	lent	hdcSrc	its page: "A handle to the source device context", and no word of its end
+wingdi.GdiComment	lent	hdc	its page: "A handle to an enhanced-metafile device context", and no word of its end
+wingdi.GdiTransparentBlt	lent	hdcDest	its page: "A handle to the destination device context", and no word of its end
+wingdi.GdiTransparentBlt	lent	hdcSrc	its page: "A handle to the source device context", and no word of its end
+wingdi.GetArcDirection	lent	hdc	its page: "Handle to the device context", and no word of its end
+wingdi.GetAspectRatioFilterEx	lent	hdc	its page: "Handle to a device context", and no word of its end
+wingdi.GetBkColor	lent	hdc	its page: "Handle to the device context whose background color is to be returned", and no word of its end
+wingdi.GetBkMode	lent	hdc	its page: "Handle to the device context whose background mode is to be returned", and no word of its end
+wingdi.GetBoundsRect	lent	hdc	its page: "A handle to the device context whose bounding rectangle the function will return", and no word of its end
+wingdi.GetBrushOrgEx	lent	hdc	its page: "A handle to the device context", and no word of its end
+wingdi.GetClipRgn	lent	hdc	its page: "A handle to the device context", and no word of its end
+wingdi.GetColorAdjustment	lent	hdc	its page: "A handle to the device context", and no word of its end
+wingdi.GetColorSpace	lent	hdc	its page: "Specifies a device context that is to have its input color space handle retrieved", and no word of its end
+wingdi.GetCurrentObject	lent	hdc	its page: "A handle to the DC", and no word of its end
+wingdi.GetCurrentPositionEx	lent	hdc	its page: "A handle to the device context", and no word of its end
+wingdi.GetDCBrushColor	lent	hdc	its page: "A handle to the DC whose brush color is to be returned", and no word of its end
+wingdi.GetDCOrgEx	lent	hdc	its page: "A handle to the DC whose final translation origin is to be retrieved", and no word of its end
+wingdi.GetDCPenColor	lent	hdc	its page: "A handle to the DC whose brush color is to be returned", and no word of its end
+wingdi.GetDeviceGammaRamp	lent	hdc	its page: "Specifies the device context of the direct color display board in question", and no word of its end
+wingdi.GetFontData	lent	hdc	its page: "A handle to the device context", and no word of its end
+wingdi.GetFontLanguageInfo	lent	hdc	its page: "Handle to a display device context", and no word of its end
+wingdi.GetFontUnicodeRanges	lent	hdc	its page: "A handle to the device context", and no word of its end
+wingdi.GetGlyphOutlineA	lent	hdc	its page: "A handle to the device context", and no word of its end
+wingdi.GetGraphicsMode	lent	hdc	its page: "A handle to the device context", and no word of its end
+wingdi.GetICMProfileA	lent	hdc	its page: "Specifies a device context from which to retrieve the color profile", and no word of its end
+wingdi.GetLayout	lent	hdc	its page: "A handle to the device context", and no word of its end
+wingdi.GetMapMode	lent	hdc	its page: "A handle to the device context", and no word of its end
+wingdi.GetMetaRgn	lent	hdc	its page: "A handle to the device context", and no word of its end
+wingdi.GetNearestColor	lent	hdc	its page: "A handle to the device context", and no word of its end
+wingdi.GetOutlineTextMetricsA	lent	hdc	its page: "A handle to the device context", and no word of its end
+wingdi.GetPath	lent	hdc	its page: "A handle to a device context that contains a closed path", and no word of its end
+wingdi.GetPixelFormat	lent	hdc	its page: "Specifies the device context of the currently selected pixel format index returned by the function", and no word of its end
+wingdi.GetPolyFillMode	lent	hdc	its page: "Handle to the device context", and no word of its end
+wingdi.GetROP2	lent	hdc	its page: "Handle to the device context", and no word of its end
+wingdi.GetRandomRgn	lent	hdc	its page: "A handle to the device context", and no word of its end
+wingdi.GetStretchBltMode	lent	hdc	its page: "A handle to the device context", and no word of its end
+wingdi.GetSystemPaletteUse	lent	hdc	its page: "A handle to the device context", and no word of its end
+wingdi.GetTextAlign	lent	hdc	its page: "A handle to the device context", and no word of its end
+wingdi.GetTextCharacterExtra	lent	hdc	its page: "Handle to the device context", and no word of its end
+wingdi.GetTextCharset	lent	hdc	its page: "Handle to a device context", and no word of its end
+wingdi.GetTextCharsetInfo	lent	hdc	its page: "Handle to a device context", and no word of its end
+wingdi.GetTextColor	lent	hdc	its page: "Handle to the device context", and no word of its end
+wingdi.GetTextExtentExPointA	lent	hdc	its page: "A handle to the device context", and no word of its end
+wingdi.GetTextExtentPointA	lent	hdc	its page: "A handle to the device context", and no word of its end
+wingdi.GetTextFaceA	lent	hdc	its page: "A handle to the device context", and no word of its end
+wingdi.GetViewportExtEx	lent	hdc	its page: "A handle to the device context", and no word of its end
+wingdi.GetViewportOrgEx	lent	hdc	its page: "A handle to the device context", and no word of its end
+wingdi.GetWinMetaFileBits	lent	hdcRef	its page: "A handle to the reference device context", and no word of its end
+wingdi.GetWindowExtEx	lent	hdc	its page: "A handle to the device context", and no word of its end
+wingdi.GetWindowOrgEx	lent	hdc	its page: "A handle to the device context", and no word of its end
+wingdi.InvertRgn	lent	hdc	its page: "Handle to the device context", and no word of its end
+wingdi.MaskBlt	lent	hdcDest	its page: "A handle to the destination device context", and no word of its end
+wingdi.MaskBlt	lent	hdcSrc	its page: "A handle to the device context from which the bitmap is to be copied", and no word of its end
+wingdi.ModifyWorldTransform	lent	hdc	its page: "A handle to the device context", and no word of its end
+wingdi.OffsetClipRgn	lent	hdc	its page: "A handle to the device context", and no word of its end
+wingdi.OffsetViewportOrgEx	lent	hdc	its page: "A handle to the device context", and no word of its end
+wingdi.OffsetWindowOrgEx	lent	hdc	its page: "A handle to the device context", and no word of its end
+wingdi.PathToRegion	lent	hdc	its page: "Handle to a device context that contains a closed path", and no word of its end
+wingdi.Pie	lent	hdc	its page: "A handle to the device context", and no word of its end
+wingdi.PlayEnhMetaFile	lent	hdc	its page: "A handle to the device context for the output device on which the picture will appear", and no word of its end
+wingdi.PlayMetaFile	lent	hdc	its page: "Handle to a device context", and no word of its end
+wingdi.PtVisible	lent	hdc	its page: "A handle to the device context", and no word of its end
+wingdi.RealizePalette	lent	hdc	its page: "A handle to the device context into which a logical palette has been selected", and no word of its end
+wingdi.RectVisible	lent	hdc	its page: "A handle to the device context", and no word of its end
+wingdi.ResetDCA	lent	hdc	its page: "A handle to the DC to update", and no word of its end
+wingdi.ScaleViewportExtEx	lent	hdc	its page: "A handle to the device context", and no word of its end
+wingdi.ScaleWindowExtEx	lent	hdc	its page: "A handle to the device context", and no word of its end
+wingdi.SelectClipPath	lent	hdc	its page: "A handle to the device context of the path", and no word of its end
+wingdi.SelectObject	lent	hdc	its page: "A handle to the DC", and no word of its end
+wingdi.SelectPalette	lent	hdc	its page: "A handle to the device context", and no word of its end
+wingdi.SetArcDirection	lent	hdc	its page: "A handle to the device context", and no word of its end
+wingdi.SetBoundsRect	lent	hdc	its page: "A handle to the device context for which to accumulate bounding rectangles", and no word of its end
+wingdi.SetBrushOrgEx	lent	hdc	its page: "A handle to the device context", and no word of its end
+wingdi.SetColorAdjustment	lent	hdc	its page: "A handle to the device context", and no word of its end
+wingdi.SetColorSpace	lent	hdc	its page: "Specifies the handle to a device context", and no word of its end
+wingdi.SetDCBrushColor	lent	hdc	its page: "A handle to the DC", and no word of its end
+wingdi.SetDCPenColor	lent	hdc	its page: "A handle to the DC", and no word of its end
+wingdi.SetDeviceGammaRamp	lent	hdc	its page: "Specifies the device context of the direct color display board in question", and no word of its end
+wingdi.SetGraphicsMode	lent	hdc	its page: "A handle to the device context", and no word of its end
+wingdi.SetICMMode	lent	hdc	its page: "Identifies handle to the device context", and no word of its end
+wingdi.SetICMProfileA	lent	hdc	its page: "Specifies a device context in which to set the color profile", and no word of its end
+wingdi.SetLayout	lent	hdc	its page: "A handle to the DC", and no word of its end
+wingdi.SetMapMode	lent	hdc	its page: "A handle to the device context", and no word of its end
+wingdi.SetMapperFlags	lent	hdc	its page: "A handle to the device context that contains the font-mapper flag", and no word of its end
+wingdi.SetMetaRgn	lent	hdc	its page: "A handle to the device context", and no word of its end
+wingdi.SetPixelFormat	lent	hdc	its page: "Specifies the device context whose pixel format the function attempts to set", and no word of its end
+wingdi.SetPolyFillMode	lent	hdc	its page: "A handle to the device context", and no word of its end
+wingdi.SetSystemPaletteUse	lent	hdc	its page: "A handle to the device context", and no word of its end
+wingdi.SetTextCharacterExtra	lent	hdc	its page: "A handle to the device context", and no word of its end
+wingdi.SetTextJustification	lent	hdc	its page: "A handle to the device context", and no word of its end
+wingdi.SetViewportExtEx	lent	hdc	its page: "A handle to the device context", and no word of its end
+wingdi.SetViewportOrgEx	lent	hdc	its page: "A handle to the device context", and no word of its end
+wingdi.SetWinMetaFileBits	lent	hdcRef	its page: "A handle to a reference device context", and no word of its end
+wingdi.SetWindowExtEx	lent	hdc	its page: "A handle to the device context", and no word of its end
+wingdi.SetWindowOrgEx	lent	hdc	its page: "A handle to the device context", and no word of its end
+wingdi.StrokeAndFillPath	lent	hdc	its page: "A handle to the device context", and no word of its end
+wingdi.StrokePath	lent	hdc	its page: "Handle to a device context that contains the completed path", and no word of its end
+wingdi.SwapBuffers	lent	#1	its page: it is given the device context to work in, and says no word of its end
+wingdi.TransparentBlt	lent	hdcDest	its page: "A handle to the destination device context", and no word of its end
+wingdi.TransparentBlt	lent	hdcSrc	its page: "A handle to the source device context", and no word of its end
+wingdi.UpdateColors	lent	hdc	its page: "A handle to the device context", and no word of its end
+wingdi.WidenPath	lent	hdc	its page: "A handle to a device context that contains a closed path", and no word of its end
+wingdi.wglCreateContext	lent	#1	its page: it is given the device context to work in, and says no word of its end
+wingdi.wglCreateLayerContext	lent	#1	its page: it is given the device context to work in, and says no word of its end
+wingdi.wglRealizeLayerPalette	lent	#1	its page: it is given the device context to work in, and says no word of its end
+wingdi.wglSetLayerPaletteEntries	lent	#1	its page: it is given the device context to work in, and says no word of its end
+wingdi.wglSwapLayerBuffers	lent	#1	its page: it is given the device context to work in, and says no word of its end
+wingdi.wglUseFontBitmapsA	lent	#1	its page: it is given the device context to work in, and says no word of its end
+winuser.DrawCaption	lent	hdc	its page: "A handle to a device context", and no word of its end
+winuser.DrawFrameControl	lent	hdc	its page: "A handle to the device context of the window in which to draw the control", and no word of its end
+winuser.DrawStateA	lent	hdc	its page: "A handle to the device context to draw in", and no word of its end
+winuser.EnumDisplayMonitors	lent	hdc	its page: "A handle to a display device context that defines the visible region of interest", and no word of its end
+winuser.ExcludeUpdateRgn	lent	hDC	its page: "Handle to the device context associated with the clipping region", and no word of its end
+winuser.GrayStringA	lent	hDC	its page: "A handle to the device context", and no word of its end
+winuser.PaintDesktop	lent	hdc	its page: "Handle to the device context", and no word of its end
+winuser.PrintWindow	lent	hdcBlt	its page: "A handle to the device context", and no word of its end
+winuser.ScrollDC	lent	hDC	its page: it is given the device context to work in, and says no word of its end
+winuser.UpdateLayeredWindow	lent	hdcDst	its page: it is given the device context to work in, and says no word of its end
+winuser.UpdateLayeredWindow	lent	hdcSrc	its page: it is given the device context to work in, and says no word of its end
+winuser.WindowFromDC	lent	hDC	its page: "Handle to the device context from which a handle to the associated window is to be retrieved", and no word of its end

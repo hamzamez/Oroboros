@@ -73,7 +73,6 @@ module windows/wdsclientapi {
     pub WDS_CLI_MSG_TEXT = 3
 }
 // left out, UTF-16 text: WdsCliCreateSession, WdsCliInitializeLog, WdsCliObtainDriverPackagesEx, WdsCliTransferFile, WdsCliTransferImage
-// left out, a pointer whose direction the header does not say: WdsCliGetDriverQueryXml, WdsCliGetImageFiles, WdsCliGetImageLanguages, WdsCliObtainDriverPackages
 // left out, a table of addresses: WdsCliFreeStringArray
-// left out, an address answered through a pointer: WdsCliGetImageDescription, WdsCliGetImageGroup, WdsCliGetImageHalName, WdsCliGetImageLanguage, WdsCliGetImageLastModifiedTime, WdsCliGetImageName, WdsCliGetImageNamespace, WdsCliGetImagePath, WdsCliGetImageVersion
+// left out, an address answered through a pointer: WdsCliGetDriverQueryXml, WdsCliGetImageDescription, WdsCliGetImageFiles, WdsCliGetImageGroup, WdsCliGetImageHalName, WdsCliGetImageLanguage, WdsCliGetImageLanguages, WdsCliGetImageLastModifiedTime, WdsCliGetImageName, WdsCliGetImageNamespace, WdsCliGetImagePath, WdsCliGetImageVersion, WdsCliObtainDriverPackages
 // left out, it takes any number of arguments: WdsCliLog

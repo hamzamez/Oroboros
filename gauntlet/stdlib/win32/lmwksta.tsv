@@ -1,11 +1,11 @@
-fn	NetWkstaGetInfo	dll=netapi32 x86=12	DWORD __stdcall NetWkstaGetInfo(_In_opt_ LPWSTR servername, _In_ DWORD level, LPBYTE *bufptr)
-fn	NetWkstaSetInfo	dll=netapi32 x86=16	DWORD __stdcall NetWkstaSetInfo(_In_opt_ LPWSTR servername, _In_ DWORD level, _In_reads_(_Inexpressible_("varies")) LPBYTE buffer, _Out_opt_ LPDWORD parm_err)
-fn	NetWkstaUserGetInfo	dll=netapi32 x86=12	DWORD __stdcall NetWkstaUserGetInfo(_In_opt_ LPWSTR reserved, _In_ DWORD level, LPBYTE *bufptr)
-fn	NetWkstaUserSetInfo	dll=netapi32 x86=16	DWORD __stdcall NetWkstaUserSetInfo(_In_opt_ LPWSTR reserved, _In_ DWORD level, _In_reads_(_Inexpressible_("varies")) LPBYTE buf, _Out_opt_ LPDWORD parm_err)
-fn	NetWkstaUserEnum	dll=netapi32 x86=28	DWORD __stdcall NetWkstaUserEnum(_In_opt_ LPWSTR servername, DWORD level, _Out_opt_ LPBYTE *bufptr, DWORD prefmaxlen, _Out_opt_ LPDWORD entriesread, _Out_ LPDWORD totalentries, _Inout_opt_ LPDWORD resumehandle)
-fn	NetWkstaTransportAdd	dll=netapi32 x86=16	DWORD __stdcall NetWkstaTransportAdd(_In_opt_ LPTSTR servername, _In_ DWORD level, LPBYTE buf, _Out_opt_ LPDWORD parm_err)
-fn	NetWkstaTransportDel	dll=netapi32 x86=12	DWORD __stdcall NetWkstaTransportDel(_In_opt_ LPWSTR servername, _In_opt_ LPWSTR transportname, DWORD ucond)
-fn	NetWkstaTransportEnum	dll=netapi32 x86=28	_Check_return_ _Success_(return == NERR_Success || return == 234L) DWORD __stdcall NetWkstaTransportEnum(_In_opt_ LPTSTR servername, _In_ DWORD level, LPBYTE *bufptr, _In_ DWORD prefmaxlen, _Out_ LPDWORD entriesread, _Out_ LPDWORD totalentries, _Inout_opt_ LPDWORD resume_handle)
+fn	NetWkstaGetInfo	dll=netapi32 x86=12	DWORD __stdcall NetWkstaGetInfo(_In_opt_ LPWSTR servername OPTIONAL, _In_ DWORD level, _Outptr_opt_result_buffer_(_Inexpressible_("size varies with level")) OUT LPBYTE *bufptr)
+fn	NetWkstaSetInfo	dll=netapi32 x86=16	DWORD __stdcall NetWkstaSetInfo(_In_opt_ LPWSTR servername OPTIONAL, _In_ DWORD level, _In_reads_(_Inexpressible_("varies")) LPBYTE buffer, _Out_opt_ OUT LPDWORD parm_err OPTIONAL)
+fn	NetWkstaUserGetInfo	dll=netapi32 x86=12	DWORD __stdcall NetWkstaUserGetInfo(_In_opt_ LPWSTR reserved, _In_ DWORD level, _Outptr_result_buffer_(_Inexpressible_("varies")) OUT LPBYTE *bufptr)
+fn	NetWkstaUserSetInfo	dll=netapi32 x86=16	DWORD __stdcall NetWkstaUserSetInfo(_In_opt_ LPWSTR reserved, _In_ DWORD level, _In_reads_(_Inexpressible_("varies")) LPBYTE buf, _Out_opt_ LPDWORD parm_err OPTIONAL)
+fn	NetWkstaUserEnum	dll=netapi32 x86=28	DWORD __stdcall NetWkstaUserEnum(_In_opt_ LPWSTR servername OPTIONAL, IN DWORD level, _Out_opt_ LPBYTE *bufptr, IN DWORD prefmaxlen, _Out_opt_ LPDWORD entriesread, _Out_ LPDWORD totalentries, _Inout_opt_ LPDWORD resumehandle OPTIONAL)
+fn	NetWkstaTransportAdd	dll=netapi32 x86=16	DWORD __stdcall NetWkstaTransportAdd(_In_opt_ LPTSTR servername, _In_ DWORD level, _When_(level == 0, _In_reads_bytes_(sizeof(WKSTA_TRANSPORT_INFO_0))) LPBYTE buf, _Out_opt_ LPDWORD parm_err)
+fn	NetWkstaTransportDel	dll=netapi32 x86=12	DWORD __stdcall NetWkstaTransportDel(_In_opt_ IN LPWSTR servername OPTIONAL, _In_opt_ IN LPWSTR transportname, IN DWORD ucond)
+fn	NetWkstaTransportEnum	dll=netapi32 x86=28	_Check_return_ _Success_(return == NERR_Success || return == 234L) DWORD __stdcall NetWkstaTransportEnum(_In_opt_ LPTSTR servername, _In_ DWORD level, _When_(level == 0, _Outptr_result_bytebuffer_(*entriesread *sizeof(WKSTA_TRANSPORT_INFO_0))) LPBYTE *bufptr, _In_ DWORD prefmaxlen, _Out_ LPDWORD entriesread, _Out_ LPDWORD totalentries, _Inout_opt_ LPDWORD resume_handle)
 const	WKSTA_PLATFORM_ID_PARMNUM	100
 const	WKSTA_COMPUTERNAME_PARMNUM	1
 const	WKSTA_LANGROUP_PARMNUM	2

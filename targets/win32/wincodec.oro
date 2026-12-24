@@ -7,5 +7,4 @@ module windows/wincodec {
     pub set WICSectionAccessLevel = -2^31..2^31-1
 }
 // left out, UTF-16 text: WICMapGuidToShortName, WICMapSchemaToName, WICMapShortNameToGuid
-// left out, a COM interface: WICConvertBitmapSource
-// left out, a pointer whose direction the header does not say: WICCreateBitmapFromSection, WICCreateBitmapFromSectionEx
+// left out, a COM interface: WICConvertBitmapSource, WICCreateBitmapFromSection, WICCreateBitmapFromSectionEx

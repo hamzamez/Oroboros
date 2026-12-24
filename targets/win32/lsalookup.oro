@@ -8,7 +8,7 @@ module windows/lsalookup {
     repr LSA_OBJECT_ATTRIBUTES c(Length, RootDirectory, ObjectName, Attributes, SecurityDescriptor, SecurityQualityOfService)
     pub set LSA_STRING = record { Length ∈ minwindef.USHORT, MaximumLength ∈ minwindef.USHORT, Buffer ∈ basetsd.ULONG_PTR }
     repr LSA_STRING c(Length, MaximumLength, Buffer)
-    pub set LSA_TRUST_INFORMATION = record { Name ∈ LSA_UNICODE_STRING, Sid ∈ basetsd.ULONG_PTR }
+    pub set LSA_TRUST_INFORMATION = record { Name ∈ LSA_UNICODE_STRING, Sid ∈ Option(winnt.PSID) }
     repr LSA_TRUST_INFORMATION c(Name, Sid)
     pub set LSA_UNICODE_STRING = record { Length ∈ minwindef.USHORT, MaximumLength ∈ minwindef.USHORT, Buffer ∈ basetsd.ULONG_PTR }
     repr LSA_UNICODE_STRING c(Length, MaximumLength, Buffer)

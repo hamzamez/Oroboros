@@ -11,9 +11,11 @@ module windows/winternl {
     pub set THREADINFOCLASS = -2^31..2^31-1
     pub fn NtClose(Handle ∈ winnt.HANDLE) (r ∈ bcrypt.NTSTATUS) { host expr call NtClose stdcall lib "ntdll" }
     pub fn NtSetInformationKey(KeyHandle ∈ winnt.HANDLE, KeySetInformationClass ∈ KEY_SET_INFORMATION_CLASS, KeySetInformation ∈ Array(0..255)) (r ∈ bcrypt.NTSTATUS) where len(KeySetInformation) <= 2^32-1 ensure KeySetInformation' == KeySetInformation { host expr call NtSetInformationKey(KeyHandle, KeySetInformationClass, KeySetInformation, len(KeySetInformation)) stdcall lib "ntdll" }
+    pub fn NtWaitForSingleObject(Handle ∈ winnt.HANDLE, Alertable ∈ winnt.BOOLEAN, Timeout ∈ Option(ptr)) (r ∈ bcrypt.NTSTATUS) { host expr call NtWaitForSingleObject stdcall lib "ntdll" }
     pub fn RtlNtStatusToDosError(Status ∈ bcrypt.NTSTATUS) (r ∈ minwindef.ULONG) { host expr call RtlNtStatusToDosError stdcall lib "ntdll" }
     pub fn NtSetInformationThread(ThreadHandle ∈ winnt.HANDLE, ThreadInformationClass ∈ THREADINFOCLASS, ThreadInformation ∈ Array(0..255)) (r ∈ bcrypt.NTSTATUS) where len(ThreadInformation) <= 2^32-1 ensure ThreadInformation' == ThreadInformation { host expr call NtSetInformationThread(ThreadHandle, ThreadInformationClass, ThreadInformation, len(ThreadInformation)) stdcall lib "ntdll" }
     pub fn NtQueryObject(Handle ∈ Option(winnt.HANDLE), ObjectInformationClass ∈ OBJECT_INFORMATION_CLASS, ObjectInformation ∈ Array(0..255) inout) (ReturnLength ∈ minwindef.ULONG, r ∈ bcrypt.NTSTATUS) where len(ObjectInformation) <= 2^32-1 { host expr call NtQueryObject(Handle, ObjectInformationClass, ObjectInformation, len(ObjectInformation), &ReturnLength) stdcall lib "ntdll" }
+    pub fn NtQueryObject_null(Handle ∈ Option(winnt.HANDLE), ObjectInformationClass ∈ OBJECT_INFORMATION_CLASS, ObjectInformationLength ∈ minwindef.ULONG) (ReturnLength ∈ minwindef.ULONG, r ∈ bcrypt.NTSTATUS) where ObjectInformationLength == 0 { host expr call NtQueryObject(Handle, ObjectInformationClass, NULL, ObjectInformationLength, &ReturnLength) stdcall lib "ntdll" }
     pub fn NtQueryTimerResolution() (MaximumTime ∈ minwindef.ULONG, MinimumTime ∈ minwindef.ULONG, CurrentTime ∈ minwindef.ULONG, r ∈ bcrypt.NTSTATUS) { host expr call NtQueryTimerResolution(&MaximumTime, &MinimumTime, &CurrentTime) stdcall lib "ntdll" }
     pub fn RtlUnicodeToMultiByteSize(UnicodeString ∈ Array(0..255)) (BytesInMultiByteString ∈ minwindef.ULONG, r ∈ bcrypt.NTSTATUS) where len(UnicodeString) <= 2^32-1 ensure UnicodeString' == UnicodeString { host expr call RtlUnicodeToMultiByteSize(&BytesInMultiByteString, UnicodeString, len(UnicodeString)) stdcall lib "ntdll" }
     pub CODEINTEGRITY_OPTION_ENABLED = 1
@@ -113,8 +115,9 @@ module windows/winternl {
     pub WinStationInformation = 8
 }
 // left out, LSA_UNICODE_STRING: it holds an address, and a program has none to give: NtRenameKey
-// left out, a pointer whose direction the header does not say: NtCreateFile, NtOpenFile, NtQueryInformationProcess, NtQueryInformationThread, NtQuerySystemInformation, NtQuerySystemTime, NtWaitForSingleObject, RtlAnsiStringToUnicodeString, RtlConvertSidToUnicodeString, RtlFreeAnsiString, RtlFreeOemString, RtlFreeUnicodeString, RtlInitAnsiString, RtlInitAnsiStringEx, RtlInitString, RtlInitStringEx, RtlInitUnicodeString, RtlIsNameLegalDOS8Dot3, RtlLocalTimeToSystemTime, RtlTimeToSecondsSince1970, RtlUnicodeStringToAnsiString, RtlUnicodeStringToOemString, RtlUniform
+// left out, a pointer to what the header does not say: NtQueryInformationProcess, NtQueryInformationThread, NtQuerySystemInformation
+// left out, a pointer whose direction the header does not say: RtlAnsiStringToUnicodeString, RtlConvertSidToUnicodeString, RtlFreeAnsiString, RtlFreeOemString, RtlFreeUnicodeString, RtlInitAnsiString, RtlInitAnsiStringEx, RtlInitString, RtlInitStringEx, RtlInitUnicodeString, RtlTimeToSecondsSince1970, RtlUnicodeStringToAnsiString, RtlUnicodeStringToOemString, RtlUniform
 // left out, a table of KEY_VALUE_ENTRY, and a C table here is of bytes: NtQueryMultipleValueKey
 // left out, a table of OBJECT_ATTRIBUTES, and a C table here is of bytes: NtNotifyChangeMultipleKeys
 // left out, characters, and the header does not say where they end: RtlCharToInteger
-// left out, it is given a function, and SAL does not say until when the host calls it: NtDeviceIoControlFile
+// left out, the header says IN or OUT of it, and not that it is one: NtCreateFile, NtDeviceIoControlFile, NtOpenFile, NtQuerySystemTime, RtlIsNameLegalDOS8Dot3, RtlLocalTimeToSystemTime

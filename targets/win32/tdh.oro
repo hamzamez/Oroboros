@@ -2,7 +2,6 @@
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/tdh {
     use windows/evntprov
-    use windows/evntrace
     use windows/guiddef
     use windows/minwindef
     use windows/winnt
@@ -13,20 +12,25 @@ module windows/tdh {
     repr TDH_CONTEXT c(ParameterValue, ParameterType, ParameterSize)
     pub set TDH_CONTEXT_TYPE = -2^31..2^31-1
     pub set TDH_HANDLE = winnt.HANDLE
-    pub fn TdhCleanupPayloadEventFilterDescriptor(EventFilterDescriptor ∈ evntrace.PEVENT_FILTER_DESCRIPTOR) (r ∈ TDHSTATUS) { host expr call TdhCleanupPayloadEventFilterDescriptor stdcall lib "tdh" }
+    pub fn TdhCleanupPayloadEventFilterDescriptor(EventFilterDescriptor ∈ evntprov.EVENT_FILTER_DESCRIPTOR inout) (r ∈ TDHSTATUS) { host expr call TdhCleanupPayloadEventFilterDescriptor(&EventFilterDescriptor) stdcall lib "tdh" }
     pub fn TdhEnumerateProviders(pBuffer ∈ Array(0..255) inout, pBufferSize ∈ minwindef.ULONG inout) (r ∈ TDHSTATUS) where pBufferSize <= len(pBuffer) { host expr call TdhEnumerateProviders(pBuffer, &pBufferSize) stdcall lib "tdh" }
+    pub fn TdhEnumerateProviders_null(pBufferSize ∈ minwindef.ULONG inout) (r ∈ TDHSTATUS) where pBufferSize == 0 { host expr call TdhEnumerateProviders(NULL, &pBufferSize) stdcall lib "tdh" }
     pub fn TdhEnumerateProvidersForDecodingSource(filter ∈ DECODING_SOURCE, buffer ∈ Array(0..255) inout) (bufferRequired ∈ minwindef.ULONG, r ∈ TDHSTATUS) where len(buffer) <= 2^32-1 { host expr call TdhEnumerateProvidersForDecodingSource(filter, buffer, len(buffer), &bufferRequired) stdcall lib "tdh" }
+    pub fn TdhEnumerateProvidersForDecodingSource_null(filter ∈ DECODING_SOURCE, bufferSize ∈ minwindef.ULONG) (bufferRequired ∈ minwindef.ULONG, r ∈ TDHSTATUS) where bufferSize == 0 { host expr call TdhEnumerateProvidersForDecodingSource(filter, NULL, bufferSize, &bufferRequired) stdcall lib "tdh" }
     pub fn TdhQueryProviderFieldInformation(pGuid ∈ guiddef.GUID, EventFieldValue ∈ winnt.ULONGLONG, EventFieldType ∈ EVENT_FIELD_TYPE, pBuffer ∈ Array(0..255) inout, pBufferSize ∈ minwindef.ULONG inout) (r ∈ TDHSTATUS) where pBufferSize <= len(pBuffer) { host expr call TdhQueryProviderFieldInformation(&pGuid, EventFieldValue, EventFieldType, pBuffer, &pBufferSize) stdcall lib "tdh" }
+    pub fn TdhQueryProviderFieldInformation_null(pGuid ∈ guiddef.GUID, EventFieldValue ∈ winnt.ULONGLONG, EventFieldType ∈ EVENT_FIELD_TYPE, pBufferSize ∈ minwindef.ULONG inout) (r ∈ TDHSTATUS) where pBufferSize == 0 { host expr call TdhQueryProviderFieldInformation(&pGuid, EventFieldValue, EventFieldType, NULL, &pBufferSize) stdcall lib "tdh" }
     pub fn TdhEnumerateProviderFieldInformation(pGuid ∈ guiddef.GUID, EventFieldType ∈ EVENT_FIELD_TYPE, pBuffer ∈ Array(0..255) inout, pBufferSize ∈ minwindef.ULONG inout) (r ∈ TDHSTATUS) where pBufferSize <= len(pBuffer) { host expr call TdhEnumerateProviderFieldInformation(&pGuid, EventFieldType, pBuffer, &pBufferSize) stdcall lib "tdh" }
+    pub fn TdhEnumerateProviderFieldInformation_null(pGuid ∈ guiddef.GUID, EventFieldType ∈ EVENT_FIELD_TYPE, pBufferSize ∈ minwindef.ULONG inout) (r ∈ TDHSTATUS) where pBufferSize == 0 { host expr call TdhEnumerateProviderFieldInformation(&pGuid, EventFieldType, NULL, &pBufferSize) stdcall lib "tdh" }
     pub fn TdhLoadManifestFromMemory(pData ∈ Array(0..255)) (r ∈ TDHSTATUS) where len(pData) <= 2^32-1 ensure pData' == pData { host expr call TdhLoadManifestFromMemory(pData, len(pData)) stdcall lib "tdh" }
     pub fn TdhUnloadManifestFromMemory(pData ∈ Array(0..255)) (r ∈ TDHSTATUS) where len(pData) <= 2^32-1 ensure pData' == pData { host expr call TdhUnloadManifestFromMemory(pData, len(pData)) stdcall lib "tdh" }
     pub fn TdhOpenDecodingHandle() (Handle ∈ Option(winnt.HANDLE), r ∈ TDHSTATUS) { host expr call TdhOpenDecodingHandle(&Handle) stdcall lib "tdh" }
     pub fn TdhSetDecodingParameter(Handle ∈ TDH_HANDLE, TdhContext ∈ TDH_CONTEXT) (r ∈ TDHSTATUS) { host expr call TdhSetDecodingParameter(Handle, &TdhContext) stdcall lib "tdh" }
     pub fn TdhGetDecodingParameter(Handle ∈ TDH_HANDLE, TdhContext ∈ TDH_CONTEXT inout) (r ∈ TDHSTATUS) { host expr call TdhGetDecodingParameter(Handle, &TdhContext) stdcall lib "tdh" }
-    pub fn TdhGetWppMessage(Handle ∈ TDH_HANDLE, EventRecord ∈ evntrace.PEVENT_RECORD, BufferSize ∈ minwindef.ULONG inout, Buffer ∈ Array(0..255) inout) (r ∈ TDHSTATUS) where BufferSize <= len(Buffer) { host expr call TdhGetWppMessage(Handle, EventRecord, &BufferSize, Buffer) stdcall lib "tdh" }
     pub fn TdhCloseDecodingHandle(Handle ∈ TDH_HANDLE) (r ∈ TDHSTATUS) { host expr call TdhCloseDecodingHandle stdcall lib "tdh" }
     pub fn TdhEnumerateManifestProviderEvents(ProviderGuid ∈ guiddef.GUID, Buffer ∈ Array(0..255) inout, BufferSize ∈ minwindef.ULONG inout) (r ∈ TDHSTATUS) where BufferSize <= len(Buffer) { host expr call TdhEnumerateManifestProviderEvents(&ProviderGuid, Buffer, &BufferSize) stdcall lib "tdh" }
+    pub fn TdhEnumerateManifestProviderEvents_null(ProviderGuid ∈ guiddef.GUID, BufferSize ∈ minwindef.ULONG inout) (r ∈ TDHSTATUS) where BufferSize == 0 { host expr call TdhEnumerateManifestProviderEvents(&ProviderGuid, NULL, &BufferSize) stdcall lib "tdh" }
     pub fn TdhGetManifestEventInformation(ProviderGuid ∈ guiddef.GUID, EventDescriptor ∈ evntprov.EVENT_DESCRIPTOR, Buffer ∈ Array(0..255) inout, BufferSize ∈ minwindef.ULONG inout) (r ∈ TDHSTATUS) where BufferSize <= len(Buffer) { host expr call TdhGetManifestEventInformation(&ProviderGuid, &EventDescriptor, Buffer, &BufferSize) stdcall lib "tdh" }
+    pub fn TdhGetManifestEventInformation_null(ProviderGuid ∈ guiddef.GUID, EventDescriptor ∈ evntprov.EVENT_DESCRIPTOR, BufferSize ∈ minwindef.ULONG inout) (r ∈ TDHSTATUS) where BufferSize == 0 { host expr call TdhGetManifestEventInformation(&ProviderGuid, &EventDescriptor, NULL, &BufferSize) stdcall lib "tdh" }
     pub TDH_OUTYTPE_ERRORCODE = 29
     pub MAX_PAYLOAD_PREDICATES = 8
     pub EVENTMAP_INFO_FLAG_MANIFEST_VALUEMAP = 1
@@ -159,9 +163,10 @@ module windows/tdh {
     pub TDH_CONTEXT_PDB_PATH = 4
     pub TDH_CONTEXT_MAXIMUM = 5
 }
+// left out, EVENT_RECORD: it holds an address, and a program has none to give: TdhGetEventInformation, TdhGetEventMapInformation, TdhGetProperty, TdhGetPropertySize, TdhGetWppMessage, TdhGetWppProperty
 // left out, TRACE_EVENT_INFO: a struct of no name has a field of bits: TdhFormatProperty
-// left out, UTF-16 text: TdhGetEventMapInformation, TdhGetWppProperty, TdhLoadManifest, TdhLoadManifestFromBinary, TdhUnloadManifest
+// left out, UTF-16 text: TdhLoadManifest, TdhLoadManifestFromBinary, TdhUnloadManifest
 // left out, a table of PAYLOAD_FILTER_PREDICATE, and a C table here is of bytes: TdhCreatePayloadFilter
-// left out, a table of TDH_CONTEXT, and a C table here is of bytes: TdhEnumerateProviderFilters, TdhGetEventInformation, TdhGetProperty, TdhGetPropertySize
+// left out, a table of TDH_CONTEXT, and a C table here is of bytes: TdhEnumerateProviderFilters
 // left out, a table of addresses: TdhAggregatePayloadFilters
 // left out, an address answered through a pointer: TdhDeletePayloadFilter

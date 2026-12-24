@@ -2,7 +2,6 @@
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/ole2 {
     use windows/basetsd
-    use windows/guiddef
     use windows/minwindef
     use windows/oleidl
     use windows/windef
@@ -16,8 +15,6 @@ module windows/ole2 {
     pub fn OleFlushClipboard() (r ∈ winnt.HRESULT) { host expr call OleFlushClipboard stdcall lib "ole32" }
     pub fn OleDestroyMenuDescriptor(holemenu ∈ oleidl.HOLEMENU) (r ∈ winnt.HRESULT) { host expr call OleDestroyMenuDescriptor stdcall lib "ole32" }
     pub fn OleDuplicateData(hSrc ∈ winnt.HANDLE, cfFormat ∈ wtypes.CLIPFORMAT, uiFlags ∈ minwindef.UINT) (r ∈ Option(winnt.HANDLE)) { host expr call OleDuplicateData stdcall lib "ole32" niche NULL }
-    pub fn OleGetIconOfClass(rclsid ∈ guiddef.GUID, lpszLabel ∈ Option(ptr), fUseTypeAsLabel ∈ minwindef.BOOL) (r ∈ Option(minwindef.HGLOBAL)) { host expr call OleGetIconOfClass(&rclsid, lpszLabel, fUseTypeAsLabel) stdcall lib "ole32" niche NULL }
-    pub fn OleSetAutoConvert(clsidOld ∈ guiddef.GUID, clsidNew ∈ guiddef.GUID) (r ∈ winnt.HRESULT) { host expr call OleSetAutoConvert(&clsidOld, &clsidNew) stdcall lib "ole32" }
     pub E_DRAW = -2147221184
     pub DATA_E_FORMATETC = -2147221404
     pub OLEIVERB_PRIMARY = 0
@@ -36,7 +33,9 @@ module windows/ole2 {
     pub OLESTREAM_CONVERSION_DISABLEOLELINK = 1
 }
 // left out, OLESTREAM: it holds an address, and a program has none to give: OleConvertOLESTREAMToIStorage2, OleConvertOLESTREAMToIStorageEx2
-// left out, UTF-16 text: OleCreateFromFile, OleCreateFromFileEx, OleCreateLinkToFile, OleCreateLinkToFileEx, OleGetIconOfFile, OleMetafilePictFromIconAndLabel
-// left out, a COM interface: DoDragDrop, OleConvertIStorageToOLESTREAM, OleConvertIStorageToOLESTREAMEx, OleCreateDefaultHandler, OleCreateEmbeddingHelper, OleCreateFromData, OleCreateFromDataEx, OleCreateLink, OleCreateLinkEx, OleCreateLinkFromData, OleCreateLinkFromDataEx, OleCreateStaticFromData, OleDoAutoConvert, OleDraw, OleIsCurrentClipboard, OleIsRunning, OleLoad, OleLoadFromStream, OleLockRunning, OleNoteObjectVisible, OleQueryCreateFromData, OleQueryLinkFromData, OleRun, OleSave, OleSaveToStream, OleSetClipboard, OleSetContainedObject, OleSetMenuDescriptor, OleTranslateAccelerator, ReadFmtUserTypeStg, RegisterDragDrop, SetConvertStg, WriteFmtUserTypeStg
-// left out, a pointer whose direction the header does not say: IsAccelerator, OleConvertOLESTREAMToIStorage, OleConvertOLESTREAMToIStorageEx, OleCreate, OleCreateEx, OleCreateMenuDescriptor, OleGetAutoConvert, OleGetClipboard, OleGetClipboardWithEnterpriseInfo, OleInitialize, OleRegEnumFormatEtc, OleRegEnumVerbs, OleRegGetMiscStatus, OleRegGetUserType, ReleaseStgMedium
+// left out, SAL says _Outptr_result_nullonfailure_ of a pointer, and no more: OleGetClipboardWithEnterpriseInfo
+// left out, UTF-16 text: OleCreateLinkToFile, OleCreateLinkToFileEx, OleGetIconOfFile, OleMetafilePictFromIconAndLabel
+// left out, a COM interface: DoDragDrop, OleConvertIStorageToOLESTREAM, OleConvertIStorageToOLESTREAMEx, OleCreateFromData, OleCreateFromDataEx, OleCreateLink, OleCreateLinkEx, OleCreateLinkFromData, OleCreateLinkFromDataEx, OleCreateStaticFromData, OleDoAutoConvert, OleDraw, OleGetClipboard, OleIsCurrentClipboard, OleIsRunning, OleLoad, OleLoadFromStream, OleLockRunning, OleNoteObjectVisible, OleQueryCreateFromData, OleQueryLinkFromData, OleRun, OleSave, OleSaveToStream, OleSetClipboard, OleSetContainedObject, OleSetMenuDescriptor, OleTranslateAccelerator, ReadFmtUserTypeStg, RegisterDragDrop, SetConvertStg, WriteFmtUserTypeStg
+// left out, a pointer to what the header does not say: OleInitialize
 // left out, an address answered through a pointer: CreateOleAdviseHolder
+// left out, the header says IN or OUT of it, and not that it is one: IsAccelerator, OleConvertOLESTREAMToIStorage, OleConvertOLESTREAMToIStorageEx, OleCreate, OleCreateDefaultHandler, OleCreateEmbeddingHelper, OleCreateEx, OleCreateFromFile, OleCreateFromFileEx, OleCreateMenuDescriptor, OleGetAutoConvert, OleGetIconOfClass, OleRegEnumFormatEtc, OleRegEnumVerbs, OleRegGetMiscStatus, OleRegGetUserType, OleSetAutoConvert, ReleaseStgMedium

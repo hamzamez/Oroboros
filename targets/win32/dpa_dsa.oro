@@ -40,8 +40,7 @@ module windows/dpa_dsa {
     pub DPA_ERR = -1
 }
 // left out, a pointer to what the header does not say: DSA_GetItem, DSA_InsertItem, DSA_SetItem
-// left out, a pointer whose direction the header does not say: DPA_LoadStream
 // left out, an address answered through a pointer: Str_SetPtrW
 // left out, it answers an address: DPA_DeletePtr, DPA_GetPtr, DSA_GetItemPtr
-// left out, it is given a function, and SAL does not say until when the host calls it: DPA_DestroyCallback, DPA_Merge, DPA_SaveStream, DPA_Search, DPA_Sort, DSA_DestroyCallback, DSA_EnumCallback, DSA_Sort
+// left out, it is given a function, and SAL does not say until when the host calls it: DPA_DestroyCallback, DPA_LoadStream, DPA_Merge, DPA_SaveStream, DPA_Search, DPA_Sort, DSA_DestroyCallback, DSA_EnumCallback, DSA_Sort
 // left out, its DLL exports it by a number alone: DPA_GetSize

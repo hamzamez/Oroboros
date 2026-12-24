@@ -185,10 +185,10 @@ module windows/wtsapi32 {
     pub WTSTypeCloudAuthServerNonce = 3
     pub WTSTypeSerializedUserCredential = 4
 }
+// left out, SAL says _Outptr_result_bytebuffer_ of a pointer, and no more: WTSQuerySessionInformationA, WTSQueryUserConfigA
 // left out, UTF-16 text: WTSCloudAuthConvertAssertionToSerializedUserCredential
 // left out, WTS_SERIALIZED_USER_CREDENTIAL: it holds an address, and a program has none to give: WTSCloudAuthDuplicateSerializedUserCredential, WTSCloudAuthNetworkLogonWithSerializedCredential
-// left out, a pointer to what the header does not say: WTSCreateListenerA, WTSEnumerateListenersA, WTSFreeMemoryExA, WTSGetListenerSecurityA, WTSQueryListenerConfigA, WTSSetListenerSecurityA
-// left out, a pointer whose direction the header does not say: WTSCloudAuthGetServerNonce, WTSEnumerateProcessesA, WTSEnumerateServersA, WTSEnumerateSessionsA, WTSEnumerateSessionsExA, WTSFreeMemory, WTSQuerySessionInformationA, WTSQueryUserConfigA, WTSVirtualChannelQuery
-// left out, an address answered through a pointer: WTSEnumerateProcessesExA
+// left out, a pointer to what the header does not say: WTSCreateListenerA, WTSEnumerateListenersA, WTSFreeMemory, WTSFreeMemoryExA, WTSGetListenerSecurityA, WTSQueryListenerConfigA, WTSSetListenerSecurityA
+// left out, an address answered through a pointer: WTSCloudAuthGetServerNonce, WTSEnumerateProcessesA, WTSEnumerateProcessesExA, WTSEnumerateServersA, WTSEnumerateSessionsA, WTSEnumerateSessionsExA, WTSVirtualChannelQuery
 // left out, it is in several DLLs, winsta.dll and wtsapi32.dll: WTSRegisterSessionNotificationEx, WTSUnRegisterSessionNotificationEx
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): WTSConnectSessionW, WTSCreateListenerW, WTSEnumerateListenersW, WTSEnumerateProcessesExW, WTSEnumerateProcessesW, WTSEnumerateServersW, WTSEnumerateSessionsExW, WTSEnumerateSessionsW, WTSFreeMemoryExW, WTSGetListenerSecurityW, WTSOpenServerExW, WTSOpenServerW, WTSQueryListenerConfigW, WTSQuerySessionInformationW, WTSQueryUserConfigW, WTSSendMessageW, WTSSetListenerSecurityW, WTSSetUserConfigW, WTSStartRemoteControlSessionW

@@ -6,24 +6,25 @@ module windows/cryptxml {
     use windows/minwindef
     use windows/wincrypt
     use windows/winnt
-    pub set CRYPT_XML_ALGORITHM = host "CRYPT_XML_ALGORITHM*"
-    pub set CRYPT_XML_ALGORITHM_INFO = host "CRYPT_XML_ALGORITHM_INFO*"
-    pub set CRYPT_XML_BLOB = host "CRYPT_XML_BLOB*"
+    pub set CRYPT_XML_ALGORITHM = record { wszAlgorithm ∈ basetsd.ULONG_PTR, Encoded ∈ CRYPT_XML_BLOB }
+    repr CRYPT_XML_ALGORITHM c(cbSize ∈ minwindef.ULONG = size, wszAlgorithm, Encoded)
+    pub set CRYPT_XML_BLOB = record { dwCharset ∈ CRYPT_XML_CHARSET, cbData ∈ minwindef.ULONG, pbData ∈ basetsd.ULONG_PTR }
+    repr CRYPT_XML_BLOB c(dwCharset, cbData, pbData)
     pub set CRYPT_XML_CHARSET = -2^31..2^31-1
+    pub set CRYPT_XML_DATA_BLOB = record { cbData ∈ minwindef.ULONG, pbData ∈ basetsd.ULONG_PTR }
+    repr CRYPT_XML_DATA_BLOB c(cbData, pbData)
     pub set CRYPT_XML_DATA_PROVIDER = record { pvCallbackState ∈ basetsd.ULONG_PTR, cbBufferSize ∈ minwindef.ULONG, pfnRead ∈ basetsd.ULONG_PTR, pfnClose ∈ basetsd.ULONG_PTR }
     repr CRYPT_XML_DATA_PROVIDER c(pvCallbackState, cbBufferSize, pfnRead, pfnClose)
     pub set CRYPT_XML_KEYINFO_SPEC = -2^31..2^31-1
-    pub set CRYPT_XML_OBJECT = host "CRYPT_XML_OBJECT*"
-    pub set CRYPT_XML_REFERENCE = host "CRYPT_XML_REFERENCE*"
-    pub set CRYPT_XML_SIGNATURE = host "CRYPT_XML_SIGNATURE*"
-    pub set CRYPT_XML_STATUS = host "CRYPT_XML_STATUS*"
-    pub set CRYPT_XML_TRANSFORM_CHAIN_CONFIG = host "CRYPT_XML_TRANSFORM_CHAIN_CONFIG*"
+    pub set CRYPT_XML_KEY_VALUE = record { dwType ∈ minwindef.DWORD, P ∈ CRYPT_XML_DATA_BLOB, Q ∈ CRYPT_XML_DATA_BLOB, G ∈ CRYPT_XML_DATA_BLOB, Y ∈ CRYPT_XML_DATA_BLOB, J ∈ CRYPT_XML_DATA_BLOB, Seed ∈ CRYPT_XML_DATA_BLOB, Counter ∈ CRYPT_XML_DATA_BLOB }
+    repr CRYPT_XML_KEY_VALUE c(dwType, P, Q, G, Y, J, Seed, Counter)
+    pub set CRYPT_XML_STATUS = record { dwErrorStatus ∈ minwindef.DWORD, dwInfoStatus ∈ minwindef.DWORD }
+    repr CRYPT_XML_STATUS c(cbSize ∈ minwindef.ULONG = size, dwErrorStatus, dwInfoStatus)
     pub set HCRYPTXML = host "HCRYPTXML__*"
     pub fn CryptXmlClose(hCryptXml ∈ HCRYPTXML) (r ∈ winnt.HRESULT) { host expr call CryptXmlClose stdcall lib "cryptxml" }
     pub fn CryptXmlSetHMACSecret(hSignature ∈ HCRYPTXML, pbSecret ∈ Array(0..255)) (r ∈ winnt.HRESULT) where len(pbSecret) <= 2^32-1 ensure pbSecret' == pbSecret { host expr call CryptXmlSetHMACSecret(hSignature, pbSecret, len(pbSecret)) stdcall lib "cryptxml" }
-    pub fn CryptXmlSign(hSignature ∈ HCRYPTXML, hKey ∈ wincrypt.HCRYPTPROV_OR_NCRYPT_KEY_HANDLE, dwKeySpec ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD, dwKeyInfoSpec ∈ CRYPT_XML_KEYINFO_SPEC, pvKeyInfoSpec ∈ Option(ptr), pSignatureMethod ∈ CRYPT_XML_ALGORITHM, pCanonicalization ∈ CRYPT_XML_ALGORITHM) (r ∈ winnt.HRESULT) { host expr call CryptXmlSign stdcall lib "cryptxml" }
     pub fn CryptXmlVerifySignature(hSignature ∈ HCRYPTXML, hKey ∈ Option(bcrypt.BCRYPT_KEY_HANDLE), dwFlags ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) { host expr call CryptXmlVerifySignature stdcall lib "cryptxml" }
-    pub fn CryptXmlGetStatus(hCryptXml ∈ HCRYPTXML, pStatus ∈ CRYPT_XML_STATUS) (r ∈ winnt.HRESULT) { host expr call CryptXmlGetStatus stdcall lib "cryptxml" }
+    pub fn CryptXmlGetStatus(hCryptXml ∈ HCRYPTXML) (pStatus ∈ CRYPT_XML_STATUS, r ∈ winnt.HRESULT) { host expr call CryptXmlGetStatus(hCryptXml, &pStatus) stdcall lib "cryptxml" }
     pub CRYPT_XML_BLOB_MAX = 2147483640
     pub CRYPT_XML_ID_MAX = 256
     pub CRYPT_XML_URI_MAX = 8192
@@ -113,9 +114,10 @@ module windows/cryptxml {
     pub CRYPT_XML_KEYINFO_SPEC_ENCODED = 1
     pub CRYPT_XML_KEYINFO_SPEC_PARAM = 2
 }
+// left out, CRYPT_XML_ALGORITHM: it holds an address, and a program has none to give: CryptXmlCreateReference, CryptXmlGetAlgorithmInfo, CryptXmlSign
 // left out, CRYPT_XML_DATA_PROVIDER: it holds an address, and a program has none to give: CryptXmlDigestReference
-// left out, CRYPT_XML_KEY_VALUE: CRYPT_XML_DATA_BLOB is not defined in what was read: CryptXmlImportPublicKey
+// left out, CRYPT_XML_KEY_VALUE: it holds an address, and a program has none to give: CryptXmlImportPublicKey
 // left out, a pointer to what the header does not say: CryptXmlFindAlgorithmInfo
-// left out, a pointer whose direction the header does not say: CryptXmlCreateReference, CryptXmlGetAlgorithmInfo, CryptXmlGetDocContext, CryptXmlGetReference, CryptXmlGetSignature, CryptXmlGetTransforms
 // left out, a table of CRYPT_XML_PROPERTY, and a C table here is of bytes: CryptXmlAddObject, CryptXmlEncode, CryptXmlOpenToDecode, CryptXmlOpenToEncode
+// left out, an address answered through a pointer: CryptXmlGetDocContext, CryptXmlGetReference, CryptXmlGetSignature, CryptXmlGetTransforms
 // left out, it is given a function, and SAL does not say until when the host calls it: CryptXmlEnumAlgorithmInfo

@@ -6,6 +6,9 @@ module windows/winnt {
     use windows/basetsd
 
     pub set HANDLE = host "void*"           // typedef PVOID HANDLE: no kind of its own (ADR 0146)
+    // A C STRING THE HOST MADE OR KEEPS, which a program reads by winbase.HostTextLength and HostTextCopy alone: the functions that answer one are those whose page a person read (the claim `text`).
+    // Its memory is given back by a function its page names, and none is declared: what is answered through an address cannot be owned (ADR 0191), and a block freed twice corrupts the heap.
+    pub set HostText = host "HOSTTEXT__*"
     pub set LPSTR = host "CHAR*"            // typedef CHAR *LPSTR, at a result: an address no call here takes
     pub set SHORT = -2^15..2^15-1           // typedef short SHORT
     pub set LONG = -2^31..2^31-1            // typedef long LONG
@@ -93,6 +96,8 @@ module windows/winnt {
     pub set PROCESSOR_NUMBER = record { Group ∈ minwindef.WORD, Number ∈ minwindef.BYTE, Reserved ∈ minwindef.BYTE }
     repr PROCESSOR_NUMBER c(Group, Number, Reserved)
     pub set PROCESS_MITIGATION_POLICY = -2^31..2^31-1
+    pub set PSECURITY_DESCRIPTOR = host "PSECURITY_DESCRIPTOR__*"
+    pub set PSID = host "PSID__*"
     pub set PTP_CALLBACK_INSTANCE = TP_CALLBACK_INSTANCE
     pub set PTP_CLEANUP_GROUP = TP_CLEANUP_GROUP
     pub set PTP_IO = TP_IO
@@ -102,20 +107,13 @@ module windows/winnt {
     pub set PTP_WORK = TP_WORK
     pub set QUOTA_LIMITS = record { PagedPoolLimit ∈ basetsd.SIZE_T, NonPagedPoolLimit ∈ basetsd.SIZE_T, MinimumWorkingSetSize ∈ basetsd.SIZE_T, MaximumWorkingSetSize ∈ basetsd.SIZE_T, PagefileLimit ∈ basetsd.SIZE_T, TimeLimit ∈ LARGE_INTEGER }
     repr QUOTA_LIMITS c(PagedPoolLimit, NonPagedPoolLimit, MinimumWorkingSetSize, MaximumWorkingSetSize, PagefileLimit, TimeLimit)
-    pub set RTL_CONDITION_VARIABLE = record { Ptr ∈ basetsd.ULONG_PTR }
-    repr RTL_CONDITION_VARIABLE c(Ptr)
-    pub set RTL_CRITICAL_SECTION = record { DebugInfo ∈ basetsd.ULONG_PTR, LockCount ∈ LONG, RecursionCount ∈ LONG, OwningThread ∈ Option(HANDLE), LockSemaphore ∈ Option(HANDLE), SpinCount ∈ basetsd.ULONG_PTR }
-    repr RTL_CRITICAL_SECTION c(DebugInfo, LockCount, RecursionCount, OwningThread, LockSemaphore, SpinCount)
-    pub set RTL_RUN_ONCE = record { Ptr ∈ basetsd.ULONG_PTR }
-    repr RTL_RUN_ONCE c(Ptr)
-    pub set RTL_SRWLOCK = record { Ptr ∈ basetsd.ULONG_PTR }
-    repr RTL_SRWLOCK c(Ptr)
     pub set SECURITY_CONTEXT_TRACKING_MODE = 0..2^8-1
+    pub set SECURITY_DESCRIPTOR_CONTROL = 0..2^16-1
     pub set SECURITY_IMPERSONATION_LEVEL = -2^31..2^31-1
     pub set SECURITY_INFORMATION = 0..2^32-1
     pub set SECURITY_QUALITY_OF_SERVICE = record { Length ∈ minwindef.DWORD, ImpersonationLevel ∈ SECURITY_IMPERSONATION_LEVEL, ContextTrackingMode ∈ SECURITY_CONTEXT_TRACKING_MODE, EffectiveOnly ∈ BOOLEAN }
     repr SECURITY_QUALITY_OF_SERVICE c(Length, ImpersonationLevel, ContextTrackingMode, EffectiveOnly)
-    pub set SID_AND_ATTRIBUTES = record { Sid ∈ basetsd.ULONG_PTR, Attributes ∈ minwindef.DWORD }
+    pub set SID_AND_ATTRIBUTES = record { Sid ∈ Option(PSID), Attributes ∈ minwindef.DWORD }
     repr SID_AND_ATTRIBUTES c(Sid, Attributes)
     pub set SID_IDENTIFIER_AUTHORITY = record { Value ∈ Array(0..255) }
     repr SID_IDENTIFIER_AUTHORITY c(Value[6])
@@ -4172,8 +4170,8 @@ module windows/winnt {
 // left out, EXCEPTION_RECORD: its field ExceptionInformation is an array of ULONG_PTR, and only bytes are held inside a record: RtlRaiseException
 // left out, OSVERSIONINFOEXW: its field szCSDVersion is an array of UTF-16, and only bytes are held inside a record: RtlSwitchedVVI
 // left out, SLIST_HEADER: it differs between x86_64 and i686: RtlFirstEntrySList, RtlInitializeSListHead, RtlInterlockedFlushSList, RtlInterlockedPopEntrySList, RtlInterlockedPushEntrySList, RtlInterlockedPushListSListEx, RtlQueryDepthSList
+// left out, a handle of the program's written again through a pointer: RtlNormalizeSecurityDescriptor
 // left out, a pointer to what the header does not say: RtlCompareMemory, RtlIsZeroMemory, RtlPcToFileHeader, RtlUnwind
 // left out, a table of addresses: RtlCaptureStackBackTrace
-// left out, an address answered through a pointer: RtlNormalizeSecurityDescriptor
 // left out, it is in several DLLs, ntdll.dll and vertdll.dll: RtlGetSystemGlobalData
 // left out, only x86_64 has it, and a module here is of both: RtlAddFunctionTable, RtlAddGrowableFunctionTable, RtlCaptureContext2, RtlDeleteFunctionTable, RtlDeleteGrowableFunctionTable, RtlDrainNonVolatileFlush, RtlFillNonVolatileMemory, RtlFlushNonVolatileMemory, RtlFlushNonVolatileMemoryRanges, RtlFreeNonVolatileToken, RtlGetNonVolatileToken, RtlGrowFunctionTable, RtlInstallFunctionTableCallback, RtlLookupFunctionEntry, RtlUnwindEx, RtlVirtualUnwind, RtlWriteNonVolatileMemory

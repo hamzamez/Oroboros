@@ -8,7 +8,7 @@ fn	HcsInitializeLegacyWritableLayer	dll=computestorage x86=none	HRESULT __stdcal
 fn	HcsAttachLayerStorageFilter	dll=computestorage x86=none	HRESULT __stdcall HcsAttachLayerStorageFilter(_In_ PCWSTR layerPath, _In_ PCWSTR layerData)
 fn	HcsDetachLayerStorageFilter	dll=computestorage x86=none	HRESULT __stdcall HcsDetachLayerStorageFilter(_In_ PCWSTR layerPath)
 fn	HcsFormatWritableLayerVhd	dll=computestorage x86=none	HRESULT __stdcall HcsFormatWritableLayerVhd(_In_ HANDLE vhdHandle)
-fn	HcsGetLayerVhdMountPath	dll=computestorage x86=none	HRESULT __stdcall HcsGetLayerVhdMountPath(_In_ HANDLE vhdHandle, PWSTR *mountPath)
+fn	HcsGetLayerVhdMountPath	dll=computestorage x86=none	HRESULT __stdcall HcsGetLayerVhdMountPath(_In_ HANDLE vhdHandle, _Outptr_ PWSTR *mountPath)
 fn	HcsSetupBaseOSVolume	dll=computestorage x86=none	HRESULT __stdcall HcsSetupBaseOSVolume(_In_ PCWSTR layerPath, _In_ PCWSTR volumePath, _In_ PCWSTR options)
 fn	HcsAttachOverlayFilter	dll=computestorage x86=none	HRESULT __stdcall HcsAttachOverlayFilter(_In_ PCWSTR VolumeMountPoint, _In_ PCWSTR LayerData)
 fn	HcsDetachOverlayFilter	dll=computestorage x86=none	HRESULT __stdcall HcsDetachOverlayFilter(_In_ PCWSTR VolumeMountPoint, _In_ PCWSTR LayerData)

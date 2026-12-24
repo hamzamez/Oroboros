@@ -3,14 +3,26 @@
 module windows/tbs {
     use windows/basetsd
     use windows/minwindef
+    pub set TBS_COMMAND_LOCALITY = 0..2^32-1
+    pub set TBS_COMMAND_PRIORITY = 0..2^32-1
     pub set TBS_CONTEXT_PARAMS = record { version ∈ basetsd.UINT32 }
     repr TBS_CONTEXT_PARAMS c(version)
     pub set TBS_HANDLE = 0..2^32-1
+    pub set TBS_HCONTEXT = host "TBS_HCONTEXT__*"
+    pub set TBS_OWNERAUTH_TYPE = 0..2^32-1
     pub set TBS_RESULT = 0..2^32-1
+    pub fn Tbsip_Context_Close(hContext ∈ TBS_HCONTEXT) (r ∈ TBS_RESULT) { host expr call Tbsip_Context_Close stdcall lib "tbs" }
+    pub fn Tbsip_Submit_Command(hContext ∈ TBS_HCONTEXT, Locality ∈ TBS_COMMAND_LOCALITY, Priority ∈ TBS_COMMAND_PRIORITY, pabCommand ∈ Array(0..255), pabResult ∈ Array(0..255) inout, pcbResult ∈ minwindef.UINT inout) (r ∈ TBS_RESULT) where len(pabCommand) <= 2^32-1 && pcbResult <= len(pabResult) ensure pabCommand' == pabCommand { host expr call Tbsip_Submit_Command(hContext, Locality, Priority, pabCommand, len(pabCommand), pabResult, &pcbResult) stdcall lib "tbs" }
+    pub fn Tbsip_Cancel_Commands(hContext ∈ TBS_HCONTEXT) (r ∈ TBS_RESULT) { host expr call Tbsip_Cancel_Commands stdcall lib "tbs" }
+    pub fn Tbsi_Get_TCG_Log(hContext ∈ TBS_HCONTEXT, pOutputBuf ∈ Array(0..255) inout, pOutputBufLen ∈ minwindef.UINT inout) (r ∈ TBS_RESULT) where pOutputBufLen <= len(pOutputBuf) { host expr call Tbsi_Get_TCG_Log(hContext, pOutputBuf, &pOutputBufLen) stdcall lib "tbs" }
+    pub fn Tbsi_Get_TCG_Log_null(hContext ∈ TBS_HCONTEXT, pOutputBufLen ∈ minwindef.UINT inout) (r ∈ TBS_RESULT) where pOutputBufLen == 0 { host expr call Tbsi_Get_TCG_Log(hContext, NULL, &pOutputBufLen) stdcall lib "tbs" }
     pub fn Tbsi_GetDeviceInfo(Info ∈ Array(0..255) inout) (r ∈ TBS_RESULT) where len(Info) <= 2^32-1 { host expr call Tbsi_GetDeviceInfo(len(Info), Info) stdcall lib "tbs" }
+    pub fn Tbsi_Get_OwnerAuth(hContext ∈ TBS_HCONTEXT, ownerauthType ∈ TBS_OWNERAUTH_TYPE, pOutputBuf ∈ Array(0..255) inout, pOutputBufLen ∈ minwindef.UINT inout) (r ∈ TBS_RESULT) where pOutputBufLen <= len(pOutputBuf) { host expr call Tbsi_Get_OwnerAuth(hContext, ownerauthType, pOutputBuf, &pOutputBufLen) stdcall lib "tbs" }
+    pub fn Tbsi_Get_OwnerAuth_null(hContext ∈ TBS_HCONTEXT, ownerauthType ∈ TBS_OWNERAUTH_TYPE, pOutputBufLen ∈ minwindef.UINT inout) (r ∈ TBS_RESULT) where pOutputBufLen == 0 { host expr call Tbsi_Get_OwnerAuth(hContext, ownerauthType, NULL, &pOutputBufLen) stdcall lib "tbs" }
     pub fn Tbsi_Revoke_Attestation() (r ∈ TBS_RESULT) { host expr call Tbsi_Revoke_Attestation stdcall lib "tbs" }
     pub fn Tbsi_Create_Windows_Key(keyHandle ∈ TBS_HANDLE) (r ∈ TBS_RESULT) { host expr call Tbsi_Create_Windows_Key stdcall lib "tbs" }
     pub fn Tbsi_Get_TCG_Log_Ex(logType ∈ basetsd.UINT32, pbOutput ∈ Array(0..255) inout, pcbOutput ∈ minwindef.UINT inout) (r ∈ TBS_RESULT) where pcbOutput <= len(pbOutput) { host expr call Tbsi_Get_TCG_Log_Ex(logType, pbOutput, &pcbOutput) stdcall lib "tbs" }
+    pub fn Tbsi_Get_TCG_Log_Ex_null(logType ∈ basetsd.UINT32, pcbOutput ∈ minwindef.UINT inout) (r ∈ TBS_RESULT) where pcbOutput == 0 { host expr call Tbsi_Get_TCG_Log_Ex(logType, NULL, &pcbOutput) stdcall lib "tbs" }
     pub TBS_CONTEXT_VERSION_ONE = 1
     pub TBS_COMMAND_PRIORITY_LOW = 100
     pub TBS_COMMAND_PRIORITY_NORMAL = 200
@@ -51,6 +63,6 @@ module windows/tbs {
     pub TBS_TCGLOG_DRTM_RESUME = 5
 }
 // left out, UTF-16 text: GetDeviceIDString
+// left out, a table whose length is known only after the call: Tbsi_Physical_Presence_Command
 // left out, an address answered through a pointer: Tbsi_Context_Create, Tbsi_Tpm_Vendor_Maintenance_Mode
-// left out, an address, TBS_HCONTEXT: Tbsi_Get_OwnerAuth, Tbsi_Get_TCG_Log, Tbsi_Physical_Presence_Command, Tbsip_Cancel_Commands, Tbsip_Context_Close, Tbsip_Submit_Command
 // left out, it is in several DLLs, dsound.dll and tbs.dll: GetDeviceID

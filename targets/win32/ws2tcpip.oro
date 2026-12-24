@@ -20,6 +20,9 @@ module windows/ws2tcpip {
     pub fn FreeAddrInfoEx(pAddrInfoEx ∈ Option(ptr)) () { host stmt call FreeAddrInfoEx stdcall lib "ws2_32" }
     pub fn FreeAddrInfoExW(pAddrInfoEx ∈ Option(ptr)) () { host stmt call FreeAddrInfoExW stdcall lib "ws2_32" }
     pub fn getnameinfo(pSockaddr ∈ Array(0..255), pNodeBuffer ∈ Array(0..255) inout, pServiceBuffer ∈ Array(0..255) inout, Flags ∈ minwindef.INT) (r ∈ minwindef.INT) where len(pSockaddr) <= 2^31-1 && len(pNodeBuffer) <= 2^32-1 && len(pServiceBuffer) <= 2^32-1 ensure pSockaddr' == pSockaddr { host expr call getnameinfo(pSockaddr, len(pSockaddr), pNodeBuffer, len(pNodeBuffer), pServiceBuffer, len(pServiceBuffer), Flags) stdcall lib "ws2_32" }
+    pub fn getnameinfo_null_pNodeBuffer(pSockaddr ∈ Array(0..255), NodeBufferSize ∈ minwindef.DWORD, pServiceBuffer ∈ Array(0..255) inout, Flags ∈ minwindef.INT) (r ∈ minwindef.INT) where len(pSockaddr) <= 2^31-1 && NodeBufferSize == 0 && len(pServiceBuffer) <= 2^32-1 ensure pSockaddr' == pSockaddr { host expr call getnameinfo(pSockaddr, len(pSockaddr), NULL, NodeBufferSize, pServiceBuffer, len(pServiceBuffer), Flags) stdcall lib "ws2_32" }
+    pub fn getnameinfo_null_pServiceBuffer(pSockaddr ∈ Array(0..255), pNodeBuffer ∈ Array(0..255) inout, ServiceBufferSize ∈ minwindef.DWORD, Flags ∈ minwindef.INT) (r ∈ minwindef.INT) where len(pSockaddr) <= 2^31-1 && len(pNodeBuffer) <= 2^32-1 && ServiceBufferSize == 0 ensure pSockaddr' == pSockaddr { host expr call getnameinfo(pSockaddr, len(pSockaddr), pNodeBuffer, len(pNodeBuffer), NULL, ServiceBufferSize, Flags) stdcall lib "ws2_32" }
+    pub fn getnameinfo_null_tables(pSockaddr ∈ Array(0..255), NodeBufferSize ∈ minwindef.DWORD, ServiceBufferSize ∈ minwindef.DWORD, Flags ∈ minwindef.INT) (r ∈ minwindef.INT) where len(pSockaddr) <= 2^31-1 && NodeBufferSize == 0 && ServiceBufferSize == 0 ensure pSockaddr' == pSockaddr { host expr call getnameinfo(pSockaddr, len(pSockaddr), NULL, NodeBufferSize, NULL, ServiceBufferSize, Flags) stdcall lib "ws2_32" }
     pub fn inet_pton(Family ∈ minwindef.INT, pszAddrString ∈ String, pAddrBuf ∈ Array(0..255) inout) (r ∈ minwindef.INT) where nulfree(pszAddrString) && len(pAddrBuf) >= 16 ensure pszAddrString' ↦ _ { host expr call inet_pton stdcall lib "ws2_32" }
     pub fn inet_ntop(Family ∈ minwindef.INT, pAddr ∈ Array(0..255), pStringBuf ∈ Array(0..255) inout, StringBufSize ∈ basetsd.ULONG_PTR) (r ∈ winnt.LPSTR) where len(pAddr) >= 16 && StringBufSize <= len(pStringBuf) ensure pAddr' == pAddr && pAddr' ↦ _ { host expr call inet_ntop stdcall lib "ws2_32" }
     pub UDP_NOCHECKSUM = 1
@@ -40,6 +43,6 @@ module windows/ws2tcpip {
 // left out, UTF-16 text: GetNameInfoW, InetPtonW
 // left out, a handle of the program's written again through a pointer: GetAddrInfoExCancel
 // left out, a pointer to what the header does not say: InetNtopW
-// left out, a pointer whose direction the header does not say: GetAddrInfoExA, GetAddrInfoW, getaddrinfo
+// left out, an address answered through a pointer: GetAddrInfoExA, GetAddrInfoW, getaddrinfo
 // left out, lpOverlapped: its OVERLAPPED is the host's until later, and SAL does not say until when: GetAddrInfoExOverlappedResult
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): GetAddrInfoExW, SetAddrInfoExW

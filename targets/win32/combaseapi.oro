@@ -32,6 +32,8 @@ module windows/combaseapi {
     pub fn CoFreeUnusedLibraries() () { host stmt call CoFreeUnusedLibraries stdcall lib "ole32" }
     pub fn CoFreeUnusedLibrariesEx(dwUnloadDelay ∈ minwindef.DWORD, dwReserved ∈ minwindef.DWORD) () { host stmt call CoFreeUnusedLibrariesEx stdcall lib "ole32" }
     pub fn CoDisconnectContext(dwTimeout ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) { host expr call CoDisconnectContext stdcall lib "ole32" }
+    pub fn CoQueryClientBlanket(pServerPrincName ∈ Option(ptr), pPrivs ∈ Option(ptr), pCapabilities ∈ Option(ptr)) (pAuthnSvc ∈ minwindef.DWORD, pAuthzSvc ∈ minwindef.DWORD, pAuthnLevel ∈ minwindef.DWORD, pImpLevel ∈ minwindef.DWORD, r ∈ winnt.HRESULT) { host expr call CoQueryClientBlanket(&pAuthnSvc, &pAuthzSvc, pServerPrincName, &pAuthnLevel, &pImpLevel, pPrivs, pCapabilities) stdcall lib "ole32" }
+    pub fn CoQueryClientBlanket_pCapabilities(pServerPrincName ∈ Option(ptr), pPrivs ∈ Option(ptr), pCapabilities ∈ minwindef.DWORD inout) (pAuthnSvc ∈ minwindef.DWORD, pAuthzSvc ∈ minwindef.DWORD, pAuthnLevel ∈ minwindef.DWORD, pImpLevel ∈ minwindef.DWORD, r ∈ winnt.HRESULT) { host expr call CoQueryClientBlanket(&pAuthnSvc, &pAuthzSvc, pServerPrincName, &pAuthnLevel, &pImpLevel, pPrivs, &pCapabilities) stdcall lib "ole32" }
     pub fn CoImpersonateClient() (r ∈ winnt.HRESULT) { host expr call CoImpersonateClient stdcall lib "ole32" }
     pub fn CoRevertToSelf() (r ∈ winnt.HRESULT) { host expr call CoRevertToSelf stdcall lib "ole32" }
     pub fn CoSetCancelObject(pUnk ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call CoSetCancelObject stdcall lib "ole32" }
@@ -78,10 +80,10 @@ module windows/combaseapi {
 // left out, PROPVARIANT: it differs between x86_64 and i686: PropVariantClear, PropVariantCopy
 // left out, SAL says _GrouP_ of a pointer, and no more: CoTaskMemFree
 // left out, UTF-16 text: CLSIDFromProgID, CLSIDFromProgIDEx, CLSIDFromString, CoInvalidateRemoteMachineBindings, CoRegisterDeviceCatalog, IIDFromString, StringFromGUID2
-// left out, a COM interface: CoCopyProxy, CoDisconnectObject, CoGetInterfaceAndReleaseStream, CoGetMarshalSizeMax, CoGetStdMarshalEx, CoIsHandlerConnected, CoLockObjectExternal, CoMarshalHresult, CoMarshalInterThreadInterfaceInStream, CoMarshalInterface, CoQueryProxyBlanket, CoRegisterActivationFilter, CoRegisterClassObject, CoRegisterSurrogate, CoReleaseMarshalData, CoSetProxyBlanket, CoUnmarshalHresult, CoUnmarshalInterface, GetHGlobalFromStream, RoGetAgileReference
-// left out, a pointer whose direction the header does not say: CoCreateFreeThreadedMarshaler, CoCreateInstance, CoGetCallContext, CoGetCancelObject, CoGetClassObject, CoGetDefaultContext, CoGetMalloc, CoGetObjectContext, CoGetStandardMarshal, CoQueryAuthenticationServices, CoQueryClientBlanket, CoSwitchCallContext, CreateStreamOnHGlobal, ProgIDFromCLSID, StringFromCLSID, StringFromIID
+// left out, a COM interface: CoCopyProxy, CoCreateFreeThreadedMarshaler, CoDisconnectObject, CoGetInterfaceAndReleaseStream, CoGetMalloc, CoGetMarshalSizeMax, CoGetStandardMarshal, CoGetStdMarshalEx, CoIsHandlerConnected, CoLockObjectExternal, CoMarshalHresult, CoMarshalInterThreadInterfaceInStream, CoMarshalInterface, CoQueryProxyBlanket, CoRegisterActivationFilter, CoRegisterClassObject, CoRegisterSurrogate, CoReleaseMarshalData, CoSetProxyBlanket, CoSwitchCallContext, CoUnmarshalHresult, CoUnmarshalInterface, CreateStreamOnHGlobal, GetHGlobalFromStream, RoGetAgileReference
 // left out, a table of MULTI_QI, and a C table here is of bytes: CoCreateInstanceEx, CoCreateInstanceFromApp
 // left out, a table of PROPVARIANT, and a C table here is of bytes: FreePropVariantArray
 // left out, a table of SOLE_AUTHENTICATION_SERVICE, and a C table here is of bytes: CoInitializeSecurity
 // left out, a table of handles: CoWaitForMultipleHandles, CoWaitForMultipleObjects
+// left out, an address answered through a pointer: CoCreateInstance, CoGetCallContext, CoGetCancelObject, CoGetClassObject, CoGetDefaultContext, CoGetObjectContext, CoQueryAuthenticationServices, ProgIDFromCLSID, StringFromCLSID, StringFromIID
 // left out, it answers an address: CoTaskMemAlloc, CoTaskMemRealloc

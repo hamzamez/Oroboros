@@ -19,4 +19,4 @@ module windows/processmodel {
     pub PSE_SUPPORT_FS_DENY = 1
     pub PSE_SUPPORT_NETWORK_PROXY = 2
 }
-// left out, a pointer whose direction the header does not say: CreateProcessSecurityEnvironment, StartLearningModeTrace
+// left out, SAL says _Outptr_result_nullonfailure_ of a pointer, and no more: CreateProcessSecurityEnvironment, StartLearningModeTrace

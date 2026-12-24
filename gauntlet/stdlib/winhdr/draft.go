@@ -21,6 +21,9 @@ type Hand struct {
 	Syms map[string]bool   // C functions called
 }
 
+// wrote says a person declares a function of that name.
+func (h *Hand) wrote(fn string) bool { return h != nil && h.Fns[fn] }
+
 func (h *Hand) has(set string) string {
 	if h == nil {
 		return ""
@@ -230,6 +233,7 @@ type class struct {
 	Why     string
 	addr    string // the typedef that names an address, PSID
 	unknown bool
+	table   *class // a pointer a person says is a handle, as the pointer it is: with a count it is a table of the program's, and no handle
 }
 
 var baseSets = map[string][2]string{"char": {"winnt", "CHAR"}, "signed char": {"winnt", "CHAR"}, "unsigned char": {"minwindef", "BYTE"}, "short": {"winnt", "SHORT"}, "unsigned short": {"minwindef", "WORD"},
@@ -265,6 +269,11 @@ func (m *Model) classOf(t *Type) class {
 			if mod != "" && mod != "c" && m.Hand[mod].has(name) == "" {
 				m.handle(mod, name, name+"*")
 				return class{K: cHandle, Mod: mod, Name: name, Const: t.Const}
+			}
+		} else if p.K == cRec && p.Mod != "" && p.Mod != "c" { // or one a person says no program is to look inside
+			if _, ok := m.claim(p.Mod+"."+p.Name, "handle"); ok {
+				m.handle(p.Mod, p.Name, p.Name+"*")
+				return class{K: cHandle, Mod: p.Mod, Name: p.Name, Const: t.Const, table: &c}
 			}
 		}
 		return c
@@ -359,6 +368,12 @@ func (m *Model) classOf(t *Type) class {
 		}
 	case cPtr:
 		p := m.classOf(c.To)
+		if _, ok := m.claim(mod+"."+n, "handle"); ok {
+			m.handle(mod, n, n+"__*")
+			bytes := c
+			bytes.addr = n
+			return class{K: cHandle, Mod: mod, Name: n, Const: c.Const, table: &bytes}
+		}
 		switch {
 		case p.K == cVoid && reHandle.MatchString(n):
 			m.handle(mod, n, n+"__*")

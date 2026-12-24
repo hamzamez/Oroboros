@@ -1,5 +1,5 @@
-fn	CommonPropertySheetUIA	dll=compstui x86=16	LONG __stdcall CommonPropertySheetUIA(HWND hWndOwner, PFNPROPSHEETUI pfnPropSheetUI, LPARAM lParam, _Out_opt_ LPDWORD pResult)
-fn	CommonPropertySheetUIW	dll=compstui x86=16	LONG __stdcall CommonPropertySheetUIW(HWND hWndOwner, PFNPROPSHEETUI pfnPropSheetUI, LPARAM lParam, _Out_opt_ LPDWORD pResult)
+fn	CommonPropertySheetUIA	dll=compstui x86=16	LONG __stdcall CommonPropertySheetUIA(HWND hWndOwner, __callback PFNPROPSHEETUI pfnPropSheetUI, LPARAM lParam, _Out_opt_ LPDWORD pResult)
+fn	CommonPropertySheetUIW	dll=compstui x86=16	LONG __stdcall CommonPropertySheetUIW(HWND hWndOwner, __callback PFNPROPSHEETUI pfnPropSheetUI, LPARAM lParam, _Out_opt_ LPDWORD pResult)
 fn	GetCPSUIUserData	dll=compstui x86=4	ULONG_PTR __stdcall GetCPSUIUserData(HWND hDlg)
 fn	SetCPSUIUserData	dll=compstui x86=8	BOOL __stdcall SetCPSUIUserData(HWND hDlg, ULONG_PTR CPSUIUserData)
 type	PFNCOMPROPSHEET		typedef LONG_PTR(__stdcall *PFNCOMPROPSHEET)(HANDLE hComPropSheet, UINT Function, LPARAM lParam1, LPARAM lParam2)

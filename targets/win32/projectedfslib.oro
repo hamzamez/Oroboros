@@ -4,7 +4,6 @@ module windows/projectedfslib {
     use windows/basetsd
     use windows/guiddef
     use windows/winnt
-    pub set PRJ_CALLBACKS = host "PRJ_CALLBACKS*"
     pub set PRJ_COMPLETE_COMMAND_EXTENDED_PARAMETERS = record { CommandType ∈ PRJ_COMPLETE_COMMAND_TYPE, DirEntryBufferHandle ∈ Option(PRJ_DIR_ENTRY_BUFFER_HANDLE) }
     repr PRJ_COMPLETE_COMMAND_EXTENDED_PARAMETERS c(CommandType, DirEntryBufferHandle)
     pub set PRJ_COMPLETE_COMMAND_TYPE = -2^31..2^31-1

@@ -5,7 +5,7 @@ fn	DrvGetModuleHandle	dll=winmm x86=4	__declspec(dllimport) HMODULE __stdcall Dr
 fn	GetDriverModuleHandle	dll=winmm x86=4	__declspec(dllimport) HMODULE __stdcall GetDriverModuleHandle(_In_ HDRVR hDriver)
 fn	DefDriverProc	dll=winmm x86=20	__declspec(dllimport) LRESULT __stdcall DefDriverProc(_In_ DWORD_PTR dwDriverIdentifier, _In_ HDRVR hdrvr, _In_ UINT uMsg, _In_ LPARAM lParam1, _In_ LPARAM lParam2)
 fn	DriverCallback	dll=winmm x86=28	BOOL __stdcall DriverCallback(DWORD_PTR dwCallback, DWORD dwFlags, HDRVR hDevice, DWORD dwMsg, DWORD_PTR dwUser, DWORD_PTR dwParam1, DWORD_PTR dwParam2)
-fn	sndOpenSound	dll=api-ms-win-mm-misc-l1-1-1 x86=16	LONG __stdcall sndOpenSound(_In_ LPCWSTR EventName, _In_ LPCWSTR AppName, _In_ INT32 Flags, PHANDLE FileHandle)
+fn	sndOpenSound	dll=api-ms-win-mm-misc-l1-1-1 x86=16	LONG __stdcall sndOpenSound(_In_ LPCWSTR EventName, _In_ LPCWSTR AppName, _In_ INT32 Flags, _Outptr_ PHANDLE FileHandle)
 fn	mmDrvInstall	dll=winmm x86=16	UINT __stdcall mmDrvInstall(HDRVR hDriver, LPCWSTR wszDrvEntry, DRIVERMSGPROC drvMessage, UINT wFlags)
 fn	mmioStringToFOURCCA	dll=winmm x86=8	__declspec(dllimport) FOURCC __stdcall mmioStringToFOURCCA(LPCSTR sz, _In_ UINT uFlags)
 fn	mmioStringToFOURCCW	dll=winmm x86=8	__declspec(dllimport) FOURCC __stdcall mmioStringToFOURCCW(LPCWSTR sz, _In_ UINT uFlags)

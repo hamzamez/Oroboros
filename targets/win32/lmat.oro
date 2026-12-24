@@ -1,0 +1,15 @@
+// lmat.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/lmat.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/lmat {
+    use windows/minwindef
+    pub fn NetScheduleJobDel(Servername ∈ Option(ptr), MinJobId ∈ minwindef.DWORD, MaxJobId ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call NetScheduleJobDel stdcall lib "netapi32" }
+    pub JOB_RUN_PERIODICALLY = 1
+    pub JOB_EXEC_ERROR = 2
+    pub JOB_RUNS_TODAY = 4
+    pub JOB_ADD_CURRENT_DATE = 8
+    pub JOB_NONINTERACTIVE = 16
+    pub JOB_INPUT_FLAGS = 25
+    pub JOB_OUTPUT_FLAGS = 23
+}
+// left out, an address answered through a pointer: NetScheduleJobEnum, NetScheduleJobGetInfo
+// left out, the header says IN or OUT of it, and not that it is one: NetScheduleJobAdd

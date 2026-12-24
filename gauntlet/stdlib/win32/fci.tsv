@@ -1,7 +1,7 @@
-fn	FCICreate	dll=cabinet x86=c	HFCI __cdecl FCICreate(_In_ PERF perf, PFNFCIFILEPLACED pfnfcifp, PFNFCIALLOC pfna, PFNFCIFREE pfnf, PFNFCIOPEN pfnopen, PFNFCIREAD pfnread, PFNFCIWRITE pfnwrite, PFNFCICLOSE pfnclose, PFNFCISEEK pfnseek, PFNFCIDELETE pfndelete, PFNFCIGETTEMPFILE pfnfcigtf, _In_ PCCAB pccab, _In_opt_ void *pv)
-fn	FCIAddFile	dll=cabinet x86=c	BOOL __cdecl FCIAddFile(_In_ HFCI hfci, _In_ LPSTR pszSourceFile, _In_ LPSTR pszFileName, BOOL fExecute, PFNFCIGETNEXTCABINET pfnfcignc, PFNFCISTATUS pfnfcis, PFNFCIGETOPENINFO pfnfcigoi, TCOMP typeCompress)
-fn	FCIFlushCabinet	dll=cabinet x86=c	BOOL __cdecl FCIFlushCabinet(_In_ HFCI hfci, BOOL fGetNextCab, PFNFCIGETNEXTCABINET pfnfcignc, PFNFCISTATUS pfnfcis)
-fn	FCIFlushFolder	dll=cabinet x86=c	BOOL __cdecl FCIFlushFolder(_In_ HFCI hfci, PFNFCIGETNEXTCABINET pfnfcignc, PFNFCISTATUS pfnfcis)
+fn	FCICreate	dll=cabinet x86=c	HFCI __cdecl FCICreate(_In_ PERF perf, __callback PFNFCIFILEPLACED pfnfcifp, __callback PFNFCIALLOC pfna, __callback PFNFCIFREE pfnf, __callback PFNFCIOPEN pfnopen, __callback PFNFCIREAD pfnread, __callback PFNFCIWRITE pfnwrite, __callback PFNFCICLOSE pfnclose, __callback PFNFCISEEK pfnseek, __callback PFNFCIDELETE pfndelete, __callback PFNFCIGETTEMPFILE pfnfcigtf, _In_ PCCAB pccab, _In_opt_ void *pv)
+fn	FCIAddFile	dll=cabinet x86=c	BOOL __cdecl FCIAddFile(_In_ HFCI hfci, _In_ LPSTR pszSourceFile, _In_ LPSTR pszFileName, BOOL fExecute, __callback PFNFCIGETNEXTCABINET pfnfcignc, __callback PFNFCISTATUS pfnfcis, __callback PFNFCIGETOPENINFO pfnfcigoi, TCOMP typeCompress)
+fn	FCIFlushCabinet	dll=cabinet x86=c	BOOL __cdecl FCIFlushCabinet(_In_ HFCI hfci, BOOL fGetNextCab, __callback PFNFCIGETNEXTCABINET pfnfcignc, __callback PFNFCISTATUS pfnfcis)
+fn	FCIFlushFolder	dll=cabinet x86=c	BOOL __cdecl FCIFlushFolder(_In_ HFCI hfci, __callback PFNFCIGETNEXTCABINET pfnfcignc, __callback PFNFCISTATUS pfnfcis)
 fn	FCIDestroy	dll=cabinet x86=c	BOOL __cdecl FCIDestroy(_In_ HFCI hfci)
 type	HFCI		typedef void *HFCI
 type	CCAB	pack=0/4	typedef struct { ULONG cb; ULONG cbFolderThresh; UINT cbReserveCFHeader; UINT cbReserveCFFolder; UINT cbReserveCFData; int iCab; int iDisk; int fFailOnIncompressible; USHORT setID; char szDisk[256]; char szCab[256]; char szCabPath[256]; } CCAB

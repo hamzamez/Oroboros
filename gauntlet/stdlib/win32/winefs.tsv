@@ -1,5 +1,5 @@
-fn	QueryUsersOnEncryptedFile	dll=advapi32 x86=8	__declspec(dllimport) DWORD __stdcall QueryUsersOnEncryptedFile(_In_ LPCWSTR lpFileName, PENCRYPTION_CERTIFICATE_HASH_LIST *pUsers)
-fn	QueryRecoveryAgentsOnEncryptedFile	dll=advapi32 x86=8	__declspec(dllimport) DWORD __stdcall QueryRecoveryAgentsOnEncryptedFile(_In_ LPCWSTR lpFileName, PENCRYPTION_CERTIFICATE_HASH_LIST *pRecoveryAgents)
+fn	QueryUsersOnEncryptedFile	dll=advapi32 x86=8	__declspec(dllimport) DWORD __stdcall QueryUsersOnEncryptedFile(_In_ LPCWSTR lpFileName, _Outptr_ PENCRYPTION_CERTIFICATE_HASH_LIST *pUsers)
+fn	QueryRecoveryAgentsOnEncryptedFile	dll=advapi32 x86=8	__declspec(dllimport) DWORD __stdcall QueryRecoveryAgentsOnEncryptedFile(_In_ LPCWSTR lpFileName, _Outptr_ PENCRYPTION_CERTIFICATE_HASH_LIST *pRecoveryAgents)
 fn	RemoveUsersFromEncryptedFile	dll=advapi32 x86=8	__declspec(dllimport) DWORD __stdcall RemoveUsersFromEncryptedFile(_In_ LPCWSTR lpFileName, _In_ PENCRYPTION_CERTIFICATE_HASH_LIST pHashes)
 fn	AddUsersToEncryptedFile	dll=advapi32 x86=8	__declspec(dllimport) DWORD __stdcall AddUsersToEncryptedFile(_In_ LPCWSTR lpFileName, _In_ PENCRYPTION_CERTIFICATE_LIST pEncryptionCertificates)
 fn	SetUserFileEncryptionKey	dll=advapi32 x86=4	__declspec(dllimport) DWORD __stdcall SetUserFileEncryptionKey(_In_opt_ PENCRYPTION_CERTIFICATE pEncryptionCertificate)
@@ -7,7 +7,7 @@ fn	SetUserFileEncryptionKeyEx	dll=advapi32 x86=16	__declspec(dllimport) DWORD __
 fn	FreeEncryptionCertificateHashList	dll=advapi32 x86=4	__declspec(dllimport) void __stdcall FreeEncryptionCertificateHashList(_In_ PENCRYPTION_CERTIFICATE_HASH_LIST pUsers)
 fn	EncryptionDisable	dll=advapi32 x86=8	__declspec(dllimport) BOOL __stdcall EncryptionDisable(_In_ LPCWSTR DirPath, BOOL Disable)
 fn	DuplicateEncryptionInfoFile	dll=advapi32 x86=20	__declspec(dllimport) DWORD __stdcall DuplicateEncryptionInfoFile(_In_ LPCWSTR SrcFileName, _In_ LPCWSTR DstFileName, DWORD dwCreationDistribution, DWORD dwAttributes, _In_opt_ const LPSECURITY_ATTRIBUTES lpSecurityAttributes)
-fn	GetEncryptedFileMetadata	dll=advapi32 x86=12	__declspec(deprecated) __declspec(dllimport) DWORD __stdcall GetEncryptedFileMetadata(_In_ LPCWSTR lpFileName, _Out_ PDWORD pcbMetadata, PBYTE *ppbMetadata)
+fn	GetEncryptedFileMetadata	dll=advapi32 x86=12	__declspec(deprecated) __declspec(dllimport) DWORD __stdcall GetEncryptedFileMetadata(_In_ LPCWSTR lpFileName, _Out_ PDWORD pcbMetadata, _Outptr_result_bytebuffer_(*pcbMetadata) PBYTE *ppbMetadata)
 fn	SetEncryptedFileMetadata	dll=advapi32 x86=24	__declspec(deprecated) __declspec(dllimport) DWORD __stdcall SetEncryptedFileMetadata(_In_ LPCWSTR lpFileName, _In_opt_ PBYTE pbOldMetadata, _In_ PBYTE pbNewMetadata, _In_ PENCRYPTION_CERTIFICATE_HASH pOwnerHash, DWORD dwOperation, _In_opt_ PENCRYPTION_CERTIFICATE_HASH_LIST pCertificatesAdded)
 fn	FreeEncryptedFileMetadata	dll=advapi32 x86=4	__declspec(deprecated) __declspec(dllimport) void __stdcall FreeEncryptedFileMetadata(_In_ PBYTE pbMetadata)
 type	EFS_CERTIFICATE_BLOB,PEFS_CERTIFICATE_BLOB		typedef struct _CERTIFICATE_BLOB { DWORD dwCertEncodingType; DWORD cbData; PBYTE pbData; } EFS_CERTIFICATE_BLOB, *PEFS_CERTIFICATE_BLOB

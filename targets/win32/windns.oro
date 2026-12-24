@@ -32,7 +32,9 @@ module windows/windns {
     pub set MDNS_QUERY_REQUEST = record { Version ∈ minwindef.ULONG, ulRefCount ∈ minwindef.ULONG, Query ∈ basetsd.ULONG_PTR, QueryType ∈ minwindef.WORD, QueryOptions ∈ basetsd.ULONG64, InterfaceIndex ∈ minwindef.ULONG, pQueryCallback ∈ basetsd.ULONG_PTR, pQueryContext ∈ basetsd.ULONG_PTR, fAnswerReceived ∈ minwindef.BOOL, ulResendCount ∈ minwindef.ULONG }
     repr MDNS_QUERY_REQUEST c(Version, ulRefCount, Query, QueryType, QueryOptions, InterfaceIndex, pQueryCallback, pQueryContext, fAnswerReceived, ulResendCount)
     pub fn DnsQueryConfig(Config ∈ DNS_CONFIG_TYPE, Flag ∈ minwindef.DWORD, pwsAdapterName ∈ Option(ptr), pReserved ∈ Option(ptr), pBuffer ∈ Array(0..255) inout, pBufLen ∈ minwindef.DWORD inout) (r ∈ windnsdef.DNS_STATUS) where pBufLen <= len(pBuffer) { host expr call DnsQueryConfig(Config, Flag, pwsAdapterName, pReserved, pBuffer, &pBufLen) stdcall lib "dnsapi" }
+    pub fn DnsQueryConfig_null(Config ∈ DNS_CONFIG_TYPE, Flag ∈ minwindef.DWORD, pwsAdapterName ∈ Option(ptr), pReserved ∈ Option(ptr), pBufLen ∈ minwindef.DWORD inout) (r ∈ windnsdef.DNS_STATUS) where pBufLen == 0 { host expr call DnsQueryConfig(Config, Flag, pwsAdapterName, pReserved, NULL, &pBufLen) stdcall lib "dnsapi" }
     pub fn DnsFree(pData ∈ Option(ptr), FreeType ∈ DNS_FREE_TYPE) () { host stmt call DnsFree stdcall lib "dnsapi" }
+    pub fn DnsAcquireContextHandle_A(CredentialFlags ∈ minwindef.DWORD, Credentials ∈ Option(ptr)) (pContext ∈ Option(winnt.HANDLE), r ∈ windnsdef.DNS_STATUS) { host expr call DnsAcquireContextHandle_A(CredentialFlags, Credentials, &pContext) stdcall lib "dnsapi" }
     pub fn DnsReleaseContextHandle(hContext ∈ winnt.HANDLE) () { host stmt call DnsReleaseContextHandle stdcall lib "dnsapi" }
     pub fn DnsModifyRecordsInSet_A(pAddRecords ∈ Option(ptr), pDeleteRecords ∈ Option(ptr), Options ∈ minwindef.DWORD, hCredentials ∈ Option(winnt.HANDLE), pExtraList ∈ Option(ptr), pReserved ∈ Option(ptr)) (r ∈ windnsdef.DNS_STATUS) { host expr call DnsModifyRecordsInSet_A stdcall lib "dnsapi" }
     pub fn DnsModifyRecordsInSet_UTF8(pAddRecords ∈ Option(ptr), pDeleteRecords ∈ Option(ptr), Options ∈ minwindef.DWORD, hCredentials ∈ Option(winnt.HANDLE), pExtraList ∈ Option(ptr), pReserved ∈ Option(ptr)) (r ∈ windnsdef.DNS_STATUS) { host expr call DnsModifyRecordsInSet_UTF8 stdcall lib "dnsapi" }
@@ -244,7 +246,6 @@ module windows/windns {
 // left out, MDNS_QUERY_REQUEST: it holds an address, and a program has none to give: DnsStartMulticastQuery
 // left out, SAL says _GrouP_ of a pointer, and no more: DnsQueryRawResultFree
 // left out, UTF-16 text: DnsConnectionDeleteProxyInfo, DnsConnectionGetProxyInfo, DnsConnectionGetProxyInfoForHostUrl, DnsConnectionGetProxyInfoForHostUrlEx, DnsConnectionGetProxyList, DnsConnectionSetProxyInfo, DnsFreeProxyName, DnsGetProxyInformation, DnsServiceConstructInstance
-// left out, a pointer whose direction the header does not say: DnsAcquireContextHandle_A, DnsGetApplicationSettings, DnsQuery_A, DnsQuery_UTF8
 // left out, a table of DNS_CUSTOM_SERVER, and a C table here is of bytes: DnsSetApplicationSettings
-// left out, an address answered through a pointer: DnsFreeCustomServers
+// left out, an address answered through a pointer: DnsFreeCustomServers, DnsGetApplicationSettings, DnsQuery_A, DnsQuery_UTF8
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): DnsAcquireContextHandle_W, DnsModifyRecordsInSet_W, DnsNameCompare_W, DnsQuery_W, DnsReplaceRecordSetW, DnsValidateName_W

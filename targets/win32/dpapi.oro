@@ -2,7 +2,8 @@
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/dpapi {
     use windows/minwindef
-    pub fn CryptUpdateProtectedState(pOldSid ∈ Option(ptr), pwszOldPassword ∈ Option(ptr), dwFlags ∈ minwindef.DWORD) (pdwSuccessCount ∈ minwindef.DWORD, pdwFailureCount ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call CryptUpdateProtectedState(pOldSid, pwszOldPassword, dwFlags, &pdwSuccessCount, &pdwFailureCount) stdcall lib "crypt32" }
+    use windows/winnt
+    pub fn CryptUpdateProtectedState(pOldSid ∈ Option(winnt.PSID), pwszOldPassword ∈ Option(ptr), dwFlags ∈ minwindef.DWORD) (pdwSuccessCount ∈ minwindef.DWORD, pdwFailureCount ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call CryptUpdateProtectedState(pOldSid, pwszOldPassword, dwFlags, &pdwSuccessCount, &pdwFailureCount) stdcall lib "crypt32" }
     pub dwFORCE_KEY_PROTECTION_DISABLED = 0
     pub dwFORCE_KEY_PROTECTION_USER_SELECT = 1
     pub dwFORCE_KEY_PROTECTION_HIGH = 2

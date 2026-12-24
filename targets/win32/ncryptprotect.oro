@@ -20,5 +20,6 @@ module windows/ncryptprotect {
 }
 // left out, NCRYPT_PROTECT_STREAM_INFO: it holds an address, and a program has none to give: NCryptStreamOpenToProtect, NCryptStreamOpenToUnprotect
 // left out, NCRYPT_PROTECT_STREAM_INFO_EX: it holds an address, and a program has none to give: NCryptStreamOpenToUnprotectEx
+// left out, SAL says _Outptr_result_bytebuffer_ of a pointer, and no more: NCryptProtectSecret, NCryptUnprotectSecret
 // left out, UTF-16 text: NCryptCreateProtectionDescriptor, NCryptQueryProtectionDescriptorName, NCryptRegisterProtectionDescriptorName
-// left out, a pointer whose direction the header does not say: NCryptGetProtectionDescriptorInfo, NCryptProtectSecret, NCryptUnprotectSecret
+// left out, an address answered through a pointer: NCryptGetProtectionDescriptorInfo

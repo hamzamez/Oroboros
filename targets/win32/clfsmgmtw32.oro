@@ -10,4 +10,4 @@ module windows/clfsmgmtw32 {
     pub fn LogTailAdvanceFailure(hLog ∈ winnt.HANDLE, dwReason ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call LogTailAdvanceFailure stdcall lib "clfsw32" }
     pub fn RegisterForLogWriteNotification(hLog ∈ winnt.HANDLE, cbThreshold ∈ minwindef.ULONG, fEnable ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) { host expr call RegisterForLogWriteNotification stdcall lib "clfsw32" }
 }
-// left out, a pointer whose direction the header does not say: InstallLogPolicy, QueryLogPolicy, ReadLogNotification, RegisterManageableLogClient, SetLogFileSizeWithPolicy
+// left out, the header says IN or OUT of it, and not that it is one: InstallLogPolicy, QueryLogPolicy, ReadLogNotification, RegisterManageableLogClient, SetLogFileSizeWithPolicy

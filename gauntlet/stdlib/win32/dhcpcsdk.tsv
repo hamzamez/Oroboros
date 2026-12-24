@@ -1,11 +1,11 @@
-fn	DhcpCApiInitialize	dll=dhcpcsvc x86=4	DWORD __stdcall DhcpCApiInitialize(LPDWORD Version)
+fn	DhcpCApiInitialize	dll=dhcpcsvc x86=4	DWORD __stdcall DhcpCApiInitialize(OUT LPDWORD Version)
 fn	DhcpCApiCleanup	dll=dhcpcsvc x86=0	void __stdcall DhcpCApiCleanup(void)
-fn	DhcpRequestParams	dll=dhcpcsvc x86=44	DWORD __stdcall DhcpRequestParams(DWORD Flags, LPVOID Reserved, _In_ LPWSTR AdapterName, LPDHCPCAPI_CLASSID ClassId, DHCPCAPI_PARAMS_ARRAY SendParams, DHCPCAPI_PARAMS_ARRAY RecdParams, _Out_writes_bytes_to_(*pSize, *pSize) LPBYTE Buffer, _Inout_ LPDWORD pSize, _In_ LPWSTR RequestIdStr)
+fn	DhcpRequestParams	dll=dhcpcsvc x86=44	DWORD __stdcall DhcpRequestParams(IN DWORD Flags, IN LPVOID Reserved, _In_ LPWSTR AdapterName, IN LPDHCPCAPI_CLASSID ClassId, IN DHCPCAPI_PARAMS_ARRAY SendParams, IN OUT DHCPCAPI_PARAMS_ARRAY RecdParams, _Out_writes_bytes_to_(*pSize, *pSize) LPBYTE Buffer, _Inout_ LPDWORD pSize, _In_ LPWSTR RequestIdStr)
 fn	DhcpUndoRequestParams	dll=dhcpcsvc x86=16	DWORD __stdcall DhcpUndoRequestParams(_Reserved_ DWORD Flags, _Reserved_ LPVOID Reserved, _In_ LPWSTR AdapterName, _In_ LPWSTR RequestIdStr)
-fn	DhcpRegisterParamChange	dll=dhcpcsvc x86=28	DWORD __stdcall DhcpRegisterParamChange(DWORD Flags, _Reserved_ LPVOID Reserved, _In_ LPWSTR AdapterName, LPDHCPCAPI_CLASSID ClassId, DHCPCAPI_PARAMS_ARRAY Params, LPVOID Handle)
-fn	DhcpDeRegisterParamChange	dll=dhcpcsvc x86=12	DWORD __stdcall DhcpDeRegisterParamChange(DWORD Flags, LPVOID Reserved, LPVOID Event)
+fn	DhcpRegisterParamChange	dll=dhcpcsvc x86=28	DWORD __stdcall DhcpRegisterParamChange(IN DWORD Flags, _Reserved_ LPVOID Reserved, _In_ LPWSTR AdapterName, IN LPDHCPCAPI_CLASSID ClassId, IN DHCPCAPI_PARAMS_ARRAY Params, IN OUT LPVOID Handle)
+fn	DhcpDeRegisterParamChange	dll=dhcpcsvc x86=12	DWORD __stdcall DhcpDeRegisterParamChange(IN DWORD Flags, IN LPVOID Reserved, IN LPVOID Event)
 fn	DhcpRemoveDNSRegistrations	dll=dhcpcsvc x86=0	DWORD __stdcall DhcpRemoveDNSRegistrations(void)
-fn	DhcpGetOriginalSubnetMask	dll=dhcpcsvc x86=8	DWORD __stdcall DhcpGetOriginalSubnetMask(LPCWSTR sAdapterName, DWORD *dwSubnetMask)
+fn	DhcpGetOriginalSubnetMask	dll=dhcpcsvc x86=8	DWORD __stdcall DhcpGetOriginalSubnetMask(IN LPCWSTR sAdapterName, OUT DWORD *dwSubnetMask)
 type	DHCPAPI_PARAMS,PDHCPAPI_PARAMS,LPDHCPAPI_PARAMS		typedef struct _DHCPAPI_PARAMS { ULONG Flags; ULONG OptionId; BOOL IsVendor; _Field_size_bytes_(nBytesData) LPBYTE Data; DWORD nBytesData; } DHCPAPI_PARAMS, *PDHCPAPI_PARAMS, *LPDHCPAPI_PARAMS
 type	DHCPCAPI_PARAMS,PDHCPCAPI_PARAMS,LPDHCPCAPI_PARAMS		typedef struct _DHCPAPI_PARAMS DHCPCAPI_PARAMS, *PDHCPCAPI_PARAMS, *LPDHCPCAPI_PARAMS
 type	DHCPCAPI_PARAMS_ARRAY,PDHCPCAPI_PARAMS_ARRAY,LPDHCPCAPI_PARAMS_ARRAY		typedef struct _DHCPCAPI_PARAMS_ARARAY { ULONG nParams; _Field_size_(nParams) LPDHCPCAPI_PARAMS Params; } DHCPCAPI_PARAMS_ARRAY, *PDHCPCAPI_PARAMS_ARRAY, *LPDHCPCAPI_PARAMS_ARRAY

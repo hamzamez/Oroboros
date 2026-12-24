@@ -10,8 +10,8 @@ module windows/t2embapi {
     pub set TTVALIDATIONTESTSPARAMSEX = record { ulStructSize ∈ minwindef.DWORD, lTestFromSize ∈ winnt.LONG, lTestToSize ∈ winnt.LONG, ulCharSet ∈ minwindef.DWORD, usReserved1 ∈ minwindef.WORD, usCharCodeCount ∈ minwindef.WORD, pulCharCodeSet ∈ basetsd.ULONG_PTR }
     repr TTVALIDATIONTESTSPARAMSEX c(ulStructSize, lTestFromSize, lTestToSize, ulCharSet, usReserved1, usCharCodeCount, pulCharCodeSet)
     pub fn TTDeleteEmbeddedFont(hFontReference ∈ winnt.HANDLE, ulFlags ∈ minwindef.ULONG) (pulStatus ∈ minwindef.ULONG, r ∈ winnt.LONG) { host expr call TTDeleteEmbeddedFont(hFontReference, ulFlags, &pulStatus) stdcall lib "t2embed" }
-    pub fn TTGetEmbeddingType(hDC ∈ windef.HDC) (pulEmbedType ∈ minwindef.ULONG, r ∈ winnt.LONG) { host expr call TTGetEmbeddingType(hDC, &pulEmbedType) stdcall lib "t2embed" }
-    pub fn TTIsEmbeddingEnabled(hDC ∈ windef.HDC) (pbEnabled ∈ minwindef.BOOL, r ∈ winnt.LONG) { host expr call TTIsEmbeddingEnabled(hDC, &pbEnabled) stdcall lib "t2embed" }
+    pub fn TTGetEmbeddingType(hDC ∈ windef.HDC) (pulEmbedType ∈ minwindef.ULONG, r ∈ winnt.LONG) ensure hDC' ↦ _ { host expr call TTGetEmbeddingType(hDC, &pulEmbedType) stdcall lib "t2embed" }
+    pub fn TTIsEmbeddingEnabled(hDC ∈ windef.HDC) (pbEnabled ∈ minwindef.BOOL, r ∈ winnt.LONG) ensure hDC' ↦ _ { host expr call TTIsEmbeddingEnabled(hDC, &pbEnabled) stdcall lib "t2embed" }
     pub fn TTIsEmbeddingEnabledForFacename(lpszFacename ∈ String) (pbEnabled ∈ minwindef.BOOL, r ∈ winnt.LONG) where nulfree(lpszFacename) { host expr call TTIsEmbeddingEnabledForFacename(lpszFacename, &pbEnabled) stdcall lib "t2embed" }
     pub fn TTEnableEmbeddingForFacename(lpszFacename ∈ String, bEnable ∈ minwindef.BOOL) (r ∈ winnt.LONG) where nulfree(lpszFacename) { host expr call TTEnableEmbeddingForFacename stdcall lib "t2embed" }
     pub CHARSET_UNICODE = 1

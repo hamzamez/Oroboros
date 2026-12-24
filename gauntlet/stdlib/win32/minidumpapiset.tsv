@@ -1,5 +1,5 @@
 fn	MiniDumpWriteDump	dll=dbghelp x86=28	BOOL __stdcall MiniDumpWriteDump(_In_ HANDLE hProcess, _In_ DWORD ProcessId, _In_ HANDLE hFile, _In_ MINIDUMP_TYPE DumpType, _In_opt_ PMINIDUMP_EXCEPTION_INFORMATION ExceptionParam, _In_opt_ PMINIDUMP_USER_STREAM_INFORMATION UserStreamParam, _In_opt_ PMINIDUMP_CALLBACK_INFORMATION CallbackParam)
-fn	MiniDumpReadDumpStream	dll=dbghelp x86=20	BOOL __stdcall MiniDumpReadDumpStream(_In_ PVOID BaseOfDump, _In_ ULONG StreamNumber, PMINIDUMP_DIRECTORY *Dir, PVOID *StreamPointer, _Out_opt_ ULONG *StreamSize)
+fn	MiniDumpReadDumpStream	dll=dbghelp x86=20	BOOL __stdcall MiniDumpReadDumpStream(_In_ PVOID BaseOfDump, _In_ ULONG StreamNumber, _Outptr_result_maybenull_ PMINIDUMP_DIRECTORY *Dir, _Outptr_result_maybenull_ PVOID *StreamPointer, _Out_opt_ ULONG *StreamSize)
 type	RVA		typedef DWORD RVA
 type	MINIDUMP_LOCATION_DESCRIPTOR	pack=4	typedef struct _MINIDUMP_LOCATION_DESCRIPTOR { ULONG32 DataSize; RVA Rva; } MINIDUMP_LOCATION_DESCRIPTOR
 type	MINIDUMP_DIRECTORY,PMINIDUMP_DIRECTORY	pack=4	typedef struct _MINIDUMP_DIRECTORY { ULONG32 StreamType; MINIDUMP_LOCATION_DESCRIPTOR Location; } MINIDUMP_DIRECTORY, *PMINIDUMP_DIRECTORY

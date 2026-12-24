@@ -2,6 +2,7 @@
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/lmwksta {
     use windows/minwindef
+    pub fn NetWkstaGetInfo(servername ∈ Option(ptr), level ∈ minwindef.DWORD, bufptr ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call NetWkstaGetInfo stdcall lib "netapi32" }
     pub fn NetWkstaUserEnum(servername ∈ Option(ptr), level ∈ minwindef.DWORD, bufptr ∈ Option(ptr), prefmaxlen ∈ minwindef.DWORD, resumehandle ∈ Option(ptr)) (entriesread ∈ minwindef.DWORD, totalentries ∈ minwindef.DWORD, r ∈ minwindef.DWORD) { host expr call NetWkstaUserEnum(servername, level, bufptr, prefmaxlen, &entriesread, &totalentries, resumehandle) stdcall lib "netapi32" }
     pub fn NetWkstaUserEnum_resumehandle(servername ∈ Option(ptr), level ∈ minwindef.DWORD, bufptr ∈ Option(ptr), prefmaxlen ∈ minwindef.DWORD, resumehandle ∈ minwindef.DWORD inout) (entriesread ∈ minwindef.DWORD, totalentries ∈ minwindef.DWORD, r ∈ minwindef.DWORD) { host expr call NetWkstaUserEnum(servername, level, bufptr, prefmaxlen, &entriesread, &totalentries, &resumehandle) stdcall lib "netapi32" }
     pub fn NetWkstaTransportDel(servername ∈ Option(ptr), transportname ∈ Option(ptr), ucond ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call NetWkstaTransportDel stdcall lib "netapi32" }
@@ -61,5 +62,6 @@ module windows/lmwksta {
     pub TRANSPORT_QUALITYOFSERVICE_PARMNUM = 201
     pub TRANSPORT_NAME_PARMNUM = 202
 }
+// left out, SAL says _When_ of a pointer, and no more: NetWkstaTransportAdd, NetWkstaTransportEnum
 // left out, a count written _Inexpressible_("varies"): NetWkstaSetInfo, NetWkstaUserSetInfo
-// left out, a pointer whose direction the header does not say: NetWkstaGetInfo, NetWkstaTransportAdd, NetWkstaTransportEnum, NetWkstaUserGetInfo
+// left out, an address answered through a pointer: NetWkstaUserGetInfo

@@ -25,11 +25,13 @@ module windows/heapapi {
     pub fn HeapDestroy(hHeap ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call HeapDestroy stdcall lib "kernel32" }
     pub fn HeapCompact(hHeap ∈ winnt.HANDLE, dwFlags ∈ minwindef.DWORD) (r ∈ basetsd.SIZE_T) { host expr call HeapCompact stdcall lib "kernel32" }
     pub fn HeapSetInformation(HeapHandle ∈ Option(winnt.HANDLE), HeapInformationClass ∈ winnt.HEAP_INFORMATION_CLASS, HeapInformation ∈ Array(0..255), HeapInformationLength ∈ basetsd.SIZE_T) (r ∈ minwindef.BOOL) where HeapInformationLength <= len(HeapInformation) ensure HeapInformation' == HeapInformation { host expr call HeapSetInformation stdcall lib "kernel32" }
+    pub fn HeapSetInformation_null(HeapHandle ∈ Option(winnt.HANDLE), HeapInformationClass ∈ winnt.HEAP_INFORMATION_CLASS, HeapInformationLength ∈ basetsd.SIZE_T) (r ∈ minwindef.BOOL) where HeapInformationLength == 0 { host expr call HeapSetInformation(HeapHandle, HeapInformationClass, NULL, HeapInformationLength) stdcall lib "kernel32" }
     pub fn HeapValidate(hHeap ∈ winnt.HANDLE, dwFlags ∈ minwindef.DWORD, lpMem ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call HeapValidate stdcall lib "kernel32" }
     pub fn HeapSummary(hHeap ∈ winnt.HANDLE, dwFlags ∈ minwindef.DWORD) (lpSummary ∈ HEAP_SUMMARY, r ∈ minwindef.BOOL) { host expr call HeapSummary(hHeap, dwFlags, &lpSummary) stdcall lib "kernel32" }
     pub fn HeapLock(hHeap ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call HeapLock stdcall lib "kernel32" }
     pub fn HeapUnlock(hHeap ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call HeapUnlock stdcall lib "kernel32" }
     pub fn HeapQueryInformation(HeapHandle ∈ Option(winnt.HANDLE), HeapInformationClass ∈ winnt.HEAP_INFORMATION_CLASS, HeapInformation ∈ Array(0..255) inout, HeapInformationLength ∈ basetsd.SIZE_T) (ReturnLength ∈ basetsd.ULONG_PTR, r ∈ minwindef.BOOL) where HeapInformationLength <= len(HeapInformation) { host expr call HeapQueryInformation(HeapHandle, HeapInformationClass, HeapInformation, HeapInformationLength, &ReturnLength) stdcall lib "kernel32" }
+    pub fn HeapQueryInformation_null(HeapHandle ∈ Option(winnt.HANDLE), HeapInformationClass ∈ winnt.HEAP_INFORMATION_CLASS, HeapInformationLength ∈ basetsd.SIZE_T) (ReturnLength ∈ basetsd.ULONG_PTR, r ∈ minwindef.BOOL) where HeapInformationLength == 0 { host expr call HeapQueryInformation(HeapHandle, HeapInformationClass, NULL, HeapInformationLength, &ReturnLength) stdcall lib "kernel32" }
 }
 // left out, PROCESS_HEAP_ENTRY: it holds a union no one member of which says it whole: HeapWalk
 // left out, SAL says _GrouP_ of a pointer, and no more: HeapReAlloc

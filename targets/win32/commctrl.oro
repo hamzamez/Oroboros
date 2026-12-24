@@ -110,7 +110,7 @@ module windows/commctrl {
     pub fn ImageList_Duplicate(himl ∈ HIMAGELIST) (r ∈ Option(HIMAGELIST)) { host expr call ImageList_Duplicate stdcall lib "comctl32" niche NULL }
     pub fn CreateMappedBitmap(hInstance ∈ minwindef.HINSTANCE, idBitmap ∈ basetsd.INT_PTR, wFlags ∈ minwindef.UINT, lpColorMap ∈ Option(ptr), iNumMaps ∈ minwindef.INT) (r ∈ Option(windef.HBITMAP)) { host expr call CreateMappedBitmap stdcall lib "comctl32" niche NULL }
     pub fn CreateMappedBitmap_lpColorMap(hInstance ∈ minwindef.HINSTANCE, idBitmap ∈ basetsd.INT_PTR, wFlags ∈ minwindef.UINT, lpColorMap ∈ COLORMAP, iNumMaps ∈ minwindef.INT) (r ∈ Option(windef.HBITMAP)) { host expr call CreateMappedBitmap(hInstance, idBitmap, wFlags, &lpColorMap, iNumMaps) stdcall lib "comctl32" niche NULL }
-    pub fn DrawStatusTextA(hDC ∈ windef.HDC, lprc ∈ windef.RECT, pszText ∈ String, uFlags ∈ minwindef.UINT) () where nulfree(pszText) { host stmt call DrawStatusTextA(hDC, &lprc, pszText, uFlags) stdcall lib "comctl32" }
+    pub fn DrawStatusTextA(hDC ∈ windef.HDC, lprc ∈ windef.RECT, pszText ∈ String, uFlags ∈ minwindef.UINT) () where nulfree(pszText) ensure hDC' ↦ _ { host stmt call DrawStatusTextA(hDC, &lprc, pszText, uFlags) stdcall lib "comctl32" }
     pub fn CreateStatusWindowA(style ∈ winnt.LONG, lpszText ∈ String, hwndParent ∈ windef.HWND, wID ∈ minwindef.UINT) (r ∈ Option(windef.HWND)) where nulfree(lpszText) { host expr call CreateStatusWindowA stdcall lib "comctl32" niche NULL }
     pub fn ShowHideMenuCtl(hWnd ∈ windef.HWND, uFlags ∈ basetsd.UINT_PTR, lpInfo ∈ minwindef.INT inout) (r ∈ minwindef.BOOL) { host expr call ShowHideMenuCtl(hWnd, uFlags, &lpInfo) stdcall lib "comctl32" }
     pub fn GetEffectiveClientRect(hWnd ∈ windef.HWND, lpInfo ∈ minwindef.INT inout) (lprc ∈ windef.RECT) { host stmt call GetEffectiveClientRect(hWnd, &lprc, &lpInfo) stdcall lib "comctl32" }
@@ -2231,8 +2231,9 @@ module windows/commctrl {
 // left out, TBBUTTON: it differs between x86_64 and i686: CreateToolbarEx
 // left out, UTF-16 text: DrawShadowText
 // left out, a COM interface: ImageList_Read, ImageList_ReadEx, ImageList_Write, ImageList_WriteEx
-// left out, a pointer whose direction the header does not say: FlatSB_GetScrollInfo, FlatSB_GetScrollProp, FlatSB_GetScrollRange, FlatSB_SetScrollInfo, HIMAGELIST_QueryInterface
+// left out, a pointer whose direction the header does not say: FlatSB_GetScrollInfo, FlatSB_GetScrollProp, FlatSB_GetScrollRange, FlatSB_SetScrollInfo
 // left out, a table of UINT, and a C table here is of bytes: MenuHelp
+// left out, an address answered through a pointer: HIMAGELIST_QueryInterface
 // left out, it is given a function, and SAL does not say until when the host calls it: RemoveWindowSubclass, SetWindowSubclass
 // left out, its DLL exports it by a number alone: GetWindowSubclass, LoadIconMetric, LoadIconWithScaleDown, TaskDialog
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): CreateStatusWindowW, DrawStatusTextW, ImageList_LoadImageW

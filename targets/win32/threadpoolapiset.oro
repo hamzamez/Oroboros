@@ -39,6 +39,6 @@ module windows/threadpoolapiset {
     pub fn SetThreadpoolWaitEx(pwa ∈ winnt.PTP_WAIT, h ∈ Option(winnt.HANDLE), pftTimeout ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call SetThreadpoolWaitEx(pwa, h, pftTimeout, NULL) stdcall lib "kernel32" }
     pub fn SetThreadpoolWaitEx_pftTimeout(pwa ∈ winnt.PTP_WAIT, h ∈ Option(winnt.HANDLE), pftTimeout ∈ minwindef.FILETIME) (r ∈ minwindef.BOOL) { host expr call SetThreadpoolWaitEx(pwa, h, &pftTimeout, NULL) stdcall lib "kernel32" }
 }
-// left out, RTL_CRITICAL_SECTION: it holds an address, and a program has none to give: LeaveCriticalSectionWhenCallbackReturns
+// left out, RTL_CRITICAL_SECTION: it may be neither moved nor copied, and a record here is: LeaveCriticalSectionWhenCallbackReturns
 // left out, an address answered through a pointer: CreateThreadpoolTimer, CreateThreadpoolWait, CreateThreadpoolWork, TrySubmitThreadpoolCallback
 // left out, it is given a function, and SAL does not say until when the host calls it: CreateThreadpoolIo

@@ -10,5 +10,4 @@ module windows/threadpoollegacyapiset {
     pub fn DeleteTimerQueue(TimerQueue ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call DeleteTimerQueue stdcall lib "kernel32" }
     pub fn DeleteTimerQueueEx(TimerQueue ∈ winnt.HANDLE, CompletionEvent ∈ Option(winnt.HANDLE)) (r ∈ minwindef.BOOL) { host expr call DeleteTimerQueueEx stdcall lib "kernel32" }
 }
-// left out, a pointer whose direction the header does not say: CreateTimerQueueTimer
-// left out, it is given a function, and SAL does not say until when the host calls it: QueueUserWorkItem
+// left out, it is given a function, and SAL does not say until when the host calls it: CreateTimerQueueTimer, QueueUserWorkItem

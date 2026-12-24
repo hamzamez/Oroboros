@@ -1,1 +1,1 @@
-fn	CreateFX	x86=c no=it is in several DLLs, xaudio2_8.dll and xaudio2_9.dll	extern HRESULT __cdecl CreateFX(const IID *const clsid, void **pEffect, _In_reads_bytes_opt_(InitDataByteSize) const void *pInitDat, UINT32 InitDataByteSize)
+fn	CreateFX	x86=c no=it is in several DLLs, xaudio2_8.dll and xaudio2_9.dll	extern HRESULT __cdecl CreateFX(const IID *const clsid, _Outptr_ void **pEffect, _In_reads_bytes_opt_(InitDataByteSize) const void *pInitDat, UINT32 InitDataByteSize)

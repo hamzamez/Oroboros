@@ -134,6 +134,12 @@ module windows/winuser {
     // hWnd, _In_ HDC hDC) gives it back: 1 where it did.
     pub fn GetDC(w ∈ Option(windef.HWND)) (r ∈ Option(windef.HDC)) ensure r ↦ _ { host expr call GetDC stdcall lib "user32" niche NULL }
     pub fn ReleaseDC(w ∈ Option(windef.HWND), d ∈ windef.HDC) (r ∈ minwindef.INT) where d ↦ _ { host expr call ReleaseDC stdcall lib "user32" }
+    // int DrawTextA(_In_ HDC, lpchText, _In_ int, _Inout_ LPRECT, _In_ UINT format): it reads the text to its zero or its count, whichever is first, and
+    // with DT_MODIFYSTRING, 65536, writes up to four characters more in it, which a text of the program's has no room for: that flag is outside its domain.
+    pub fn DrawTextA(hdc ∈ windef.HDC, lpchText ∈ String, cchText ∈ minwindef.INT, lprc ∈ windef.RECT inout, format ∈ minwindef.UINT) (r ∈ minwindef.INT)
+            where nulfree(lpchText) && cchText >= -1 && format % 131072 < 65536 ensure hdc' ↦ _ {
+        host expr call DrawTextA(hdc, lpchText, cchText, &lprc, format) stdcall lib "user32"
+    }
     pub fn SetFocus(w ∈ Option(windef.HWND)) (r ∈ Option(windef.HWND)) { host expr call SetFocus stdcall lib "user32" niche NULL }
     pub fn InvalidateRect(w ∈ Option(windef.HWND), rc ∈ Option(ptr), e ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) { host expr call InvalidateRect stdcall lib "user32" }
 
@@ -346,7 +352,6 @@ module windows/winuser {
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/winuser {
     use windows/basetsd
-    use windows/guiddef
     use windows/minwindef
     use windows/windef
     use windows/wingdi
@@ -449,14 +454,17 @@ module windows/winuser {
     pub fn CloseWindowStation(hWinSta ∈ minwindef.HWINSTA) (r ∈ minwindef.BOOL) { host expr call CloseWindowStation stdcall lib "user32" }
     pub fn SetProcessWindowStation(hWinSta ∈ minwindef.HWINSTA) (r ∈ minwindef.BOOL) { host expr call SetProcessWindowStation stdcall lib "user32" }
     pub fn GetProcessWindowStation() (r ∈ Option(minwindef.HWINSTA)) { host expr call GetProcessWindowStation stdcall lib "user32" niche NULL }
+    pub fn SetUserObjectSecurity(hObj ∈ winnt.HANDLE, pSIRequested ∈ minwindef.DWORD inout, pSID ∈ winnt.PSECURITY_DESCRIPTOR) (r ∈ minwindef.BOOL) ensure pSID' ↦ _ { host expr call SetUserObjectSecurity(hObj, &pSIRequested, pSID) stdcall lib "user32" }
     pub fn GetUserObjectSecurity(hObj ∈ winnt.HANDLE, pSIRequested ∈ minwindef.DWORD inout, pSID ∈ Array(0..255) inout) (lpnLengthNeeded ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(pSID) <= 2^32-1 { host expr call GetUserObjectSecurity(hObj, &pSIRequested, pSID, len(pSID), &lpnLengthNeeded) stdcall lib "user32" }
+    pub fn GetUserObjectSecurity_null(hObj ∈ winnt.HANDLE, pSIRequested ∈ minwindef.DWORD inout, nLength ∈ minwindef.DWORD) (lpnLengthNeeded ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nLength == 0 { host expr call GetUserObjectSecurity(hObj, &pSIRequested, NULL, nLength, &lpnLengthNeeded) stdcall lib "user32" }
     pub fn GetUserObjectInformationA(hObj ∈ winnt.HANDLE, nIndex ∈ minwindef.INT, pvInfo ∈ Array(0..255) inout) (lpnLengthNeeded ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(pvInfo) <= 2^32-1 { host expr call GetUserObjectInformationA(hObj, nIndex, pvInfo, len(pvInfo), &lpnLengthNeeded) stdcall lib "user32" }
+    pub fn GetUserObjectInformationA_null(hObj ∈ winnt.HANDLE, nIndex ∈ minwindef.INT, nLength ∈ minwindef.DWORD) (lpnLengthNeeded ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nLength == 0 { host expr call GetUserObjectInformationA(hObj, nIndex, NULL, nLength, &lpnLengthNeeded) stdcall lib "user32" }
     pub fn SetUserObjectInformationA(hObj ∈ winnt.HANDLE, nIndex ∈ minwindef.INT, pvInfo ∈ Array(0..255)) (r ∈ minwindef.BOOL) where len(pvInfo) <= 2^32-1 ensure pvInfo' == pvInfo { host expr call SetUserObjectInformationA(hObj, nIndex, pvInfo, len(pvInfo)) stdcall lib "user32" }
     pub fn IsHungAppWindow(hwnd ∈ windef.HWND) (r ∈ minwindef.BOOL) { host expr call IsHungAppWindow stdcall lib "user32" }
     pub fn DisableProcessWindowsGhosting() () { host stmt call DisableProcessWindowsGhosting stdcall lib "user32" }
     pub fn TrackMouseEvent(lpEventTrack ∈ TRACKMOUSEEVENT inout) (r ∈ minwindef.BOOL) { host expr call TrackMouseEvent(&lpEventTrack) stdcall lib "user32" }
-    pub fn DrawFrameControl(hdc ∈ windef.HDC, lprc ∈ windef.RECT inout, uType ∈ minwindef.UINT, uState ∈ minwindef.UINT) (r ∈ minwindef.BOOL) { host expr call DrawFrameControl(hdc, &lprc, uType, uState) stdcall lib "user32" }
-    pub fn DrawCaption(hwnd ∈ windef.HWND, hdc ∈ windef.HDC, lprect ∈ windef.RECT, flags ∈ minwindef.UINT) (r ∈ minwindef.BOOL) { host expr call DrawCaption(hwnd, hdc, &lprect, flags) stdcall lib "user32" }
+    pub fn DrawFrameControl(hdc ∈ windef.HDC, lprc ∈ windef.RECT inout, uType ∈ minwindef.UINT, uState ∈ minwindef.UINT) (r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call DrawFrameControl(hdc, &lprc, uType, uState) stdcall lib "user32" }
+    pub fn DrawCaption(hwnd ∈ windef.HWND, hdc ∈ windef.HDC, lprect ∈ windef.RECT, flags ∈ minwindef.UINT) (r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call DrawCaption(hwnd, hdc, &lprect, flags) stdcall lib "user32" }
     pub fn DrawAnimatedRects(hwnd ∈ Option(windef.HWND), idAni ∈ minwindef.INT, lprcFrom ∈ windef.RECT, lprcTo ∈ windef.RECT) (r ∈ minwindef.BOOL) { host expr call DrawAnimatedRects(hwnd, idAni, &lprcFrom, &lprcTo) stdcall lib "user32" }
     pub fn SetMessageQueue(cMessagesMax ∈ minwindef.INT) (r ∈ minwindef.BOOL) { host expr call SetMessageQueue stdcall lib "user32" }
     pub fn PeekMessageA(hWnd ∈ Option(windef.HWND), wMsgFilterMin ∈ minwindef.UINT, wMsgFilterMax ∈ minwindef.UINT, wRemoveMsg ∈ minwindef.UINT) (lpMsg ∈ MSG, r ∈ minwindef.BOOL) { host expr call PeekMessageA(&lpMsg, hWnd, wMsgFilterMin, wMsgFilterMax, wRemoveMsg) stdcall lib "user32" }
@@ -476,7 +484,6 @@ module windows/winuser {
     pub fn BroadcastSystemMessageA(flags ∈ minwindef.DWORD, lpInfo ∈ Option(ptr), Msg ∈ minwindef.UINT, wParam ∈ minwindef.WPARAM, lParam ∈ minwindef.LPARAM) (r ∈ winnt.LONG) { host expr call BroadcastSystemMessageA stdcall lib "user32" }
     pub fn BroadcastSystemMessageA_lpInfo(flags ∈ minwindef.DWORD, lpInfo ∈ minwindef.DWORD inout, Msg ∈ minwindef.UINT, wParam ∈ minwindef.WPARAM, lParam ∈ minwindef.LPARAM) (r ∈ winnt.LONG) { host expr call BroadcastSystemMessageA(flags, &lpInfo, Msg, wParam, lParam) stdcall lib "user32" }
     pub fn UnregisterDeviceNotification(Handle ∈ HDEVNOTIFY) (r ∈ minwindef.BOOL) { host expr call UnregisterDeviceNotification stdcall lib "user32" }
-    pub fn RegisterPowerSettingNotification(hRecipient ∈ winnt.HANDLE, PowerSettingGuid ∈ guiddef.GUID, Flags ∈ minwindef.DWORD) (r ∈ Option(HPOWERNOTIFY)) { host expr call RegisterPowerSettingNotification(hRecipient, &PowerSettingGuid, Flags) stdcall lib "user32" niche NULL }
     pub fn UnregisterPowerSettingNotification(Handle ∈ HPOWERNOTIFY) (r ∈ minwindef.BOOL) { host expr call UnregisterPowerSettingNotification stdcall lib "user32" }
     pub fn RegisterSuspendResumeNotification(hRecipient ∈ winnt.HANDLE, Flags ∈ minwindef.DWORD) (r ∈ Option(HPOWERNOTIFY)) { host expr call RegisterSuspendResumeNotification stdcall lib "user32" niche NULL }
     pub fn UnregisterSuspendResumeNotification(Handle ∈ HPOWERNOTIFY) (r ∈ minwindef.BOOL) { host expr call UnregisterSuspendResumeNotification stdcall lib "user32" }
@@ -494,13 +501,13 @@ module windows/winuser {
     pub fn IsMenu(hMenu ∈ windef.HMENU) (r ∈ minwindef.BOOL) { host expr call IsMenu stdcall lib "user32" }
     pub fn IsChild(hWndParent ∈ windef.HWND, hWnd ∈ windef.HWND) (r ∈ minwindef.BOOL) { host expr call IsChild stdcall lib "user32" }
     pub fn AnimateWindow(hWnd ∈ windef.HWND, dwTime ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call AnimateWindow stdcall lib "user32" }
-    pub fn UpdateLayeredWindow(hWnd ∈ windef.HWND, hdcDst ∈ Option(windef.HDC), pptDst ∈ Option(ptr), psize ∈ Option(ptr), hdcSrc ∈ Option(windef.HDC), pptSrc ∈ Option(ptr), crKey ∈ windef.COLORREF, pblend ∈ Option(ptr), dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call UpdateLayeredWindow stdcall lib "user32" }
-    pub fn UpdateLayeredWindow_pptDst(hWnd ∈ windef.HWND, hdcDst ∈ Option(windef.HDC), pptDst ∈ windef.POINT, psize ∈ Option(ptr), hdcSrc ∈ Option(windef.HDC), pptSrc ∈ Option(ptr), crKey ∈ windef.COLORREF, pblend ∈ Option(ptr), dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call UpdateLayeredWindow(hWnd, hdcDst, &pptDst, psize, hdcSrc, pptSrc, crKey, pblend, dwFlags) stdcall lib "user32" }
-    pub fn UpdateLayeredWindow_psize(hWnd ∈ windef.HWND, hdcDst ∈ Option(windef.HDC), pptDst ∈ Option(ptr), psize ∈ windef.SIZE, hdcSrc ∈ Option(windef.HDC), pptSrc ∈ Option(ptr), crKey ∈ windef.COLORREF, pblend ∈ Option(ptr), dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call UpdateLayeredWindow(hWnd, hdcDst, pptDst, &psize, hdcSrc, pptSrc, crKey, pblend, dwFlags) stdcall lib "user32" }
-    pub fn UpdateLayeredWindow_pptSrc(hWnd ∈ windef.HWND, hdcDst ∈ Option(windef.HDC), pptDst ∈ Option(ptr), psize ∈ Option(ptr), hdcSrc ∈ Option(windef.HDC), pptSrc ∈ windef.POINT, crKey ∈ windef.COLORREF, pblend ∈ Option(ptr), dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call UpdateLayeredWindow(hWnd, hdcDst, pptDst, psize, hdcSrc, &pptSrc, crKey, pblend, dwFlags) stdcall lib "user32" }
-    pub fn UpdateLayeredWindow_pblend(hWnd ∈ windef.HWND, hdcDst ∈ Option(windef.HDC), pptDst ∈ Option(ptr), psize ∈ Option(ptr), hdcSrc ∈ Option(windef.HDC), pptSrc ∈ Option(ptr), crKey ∈ windef.COLORREF, pblend ∈ wingdi.BLENDFUNCTION, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call UpdateLayeredWindow(hWnd, hdcDst, pptDst, psize, hdcSrc, pptSrc, crKey, &pblend, dwFlags) stdcall lib "user32" }
+    pub fn UpdateLayeredWindow(hWnd ∈ windef.HWND, hdcDst ∈ Option(windef.HDC), pptDst ∈ Option(ptr), psize ∈ Option(ptr), hdcSrc ∈ Option(windef.HDC), pptSrc ∈ Option(ptr), crKey ∈ windef.COLORREF, pblend ∈ Option(ptr), dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) ensure hdcDst' ↦ _ && hdcSrc' ↦ _ { host expr call UpdateLayeredWindow stdcall lib "user32" }
+    pub fn UpdateLayeredWindow_pptDst(hWnd ∈ windef.HWND, hdcDst ∈ Option(windef.HDC), pptDst ∈ windef.POINT, psize ∈ Option(ptr), hdcSrc ∈ Option(windef.HDC), pptSrc ∈ Option(ptr), crKey ∈ windef.COLORREF, pblend ∈ Option(ptr), dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) ensure hdcDst' ↦ _ && hdcSrc' ↦ _ { host expr call UpdateLayeredWindow(hWnd, hdcDst, &pptDst, psize, hdcSrc, pptSrc, crKey, pblend, dwFlags) stdcall lib "user32" }
+    pub fn UpdateLayeredWindow_psize(hWnd ∈ windef.HWND, hdcDst ∈ Option(windef.HDC), pptDst ∈ Option(ptr), psize ∈ windef.SIZE, hdcSrc ∈ Option(windef.HDC), pptSrc ∈ Option(ptr), crKey ∈ windef.COLORREF, pblend ∈ Option(ptr), dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) ensure hdcDst' ↦ _ && hdcSrc' ↦ _ { host expr call UpdateLayeredWindow(hWnd, hdcDst, pptDst, &psize, hdcSrc, pptSrc, crKey, pblend, dwFlags) stdcall lib "user32" }
+    pub fn UpdateLayeredWindow_pptSrc(hWnd ∈ windef.HWND, hdcDst ∈ Option(windef.HDC), pptDst ∈ Option(ptr), psize ∈ Option(ptr), hdcSrc ∈ Option(windef.HDC), pptSrc ∈ windef.POINT, crKey ∈ windef.COLORREF, pblend ∈ Option(ptr), dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) ensure hdcDst' ↦ _ && hdcSrc' ↦ _ { host expr call UpdateLayeredWindow(hWnd, hdcDst, pptDst, psize, hdcSrc, &pptSrc, crKey, pblend, dwFlags) stdcall lib "user32" }
+    pub fn UpdateLayeredWindow_pblend(hWnd ∈ windef.HWND, hdcDst ∈ Option(windef.HDC), pptDst ∈ Option(ptr), psize ∈ Option(ptr), hdcSrc ∈ Option(windef.HDC), pptSrc ∈ Option(ptr), crKey ∈ windef.COLORREF, pblend ∈ wingdi.BLENDFUNCTION, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) ensure hdcDst' ↦ _ && hdcSrc' ↦ _ { host expr call UpdateLayeredWindow(hWnd, hdcDst, pptDst, psize, hdcSrc, pptSrc, crKey, &pblend, dwFlags) stdcall lib "user32" }
     pub fn GetLayeredWindowAttributes(hwnd ∈ windef.HWND) (pcrKey ∈ windef.COLORREF, pbAlpha ∈ minwindef.BYTE, pdwFlags ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call GetLayeredWindowAttributes(hwnd, &pcrKey, &pbAlpha, &pdwFlags) stdcall lib "user32" }
-    pub fn PrintWindow(hwnd ∈ windef.HWND, hdcBlt ∈ windef.HDC, nFlags ∈ minwindef.UINT) (r ∈ minwindef.BOOL) { host expr call PrintWindow stdcall lib "user32" }
+    pub fn PrintWindow(hwnd ∈ windef.HWND, hdcBlt ∈ windef.HDC, nFlags ∈ minwindef.UINT) (r ∈ minwindef.BOOL) ensure hdcBlt' ↦ _ { host expr call PrintWindow stdcall lib "user32" }
     pub fn SetLayeredWindowAttributes(hwnd ∈ windef.HWND, crKey ∈ windef.COLORREF, bAlpha ∈ minwindef.BYTE, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call SetLayeredWindowAttributes stdcall lib "user32" }
     pub fn ShowWindowAsync(hWnd ∈ windef.HWND, nCmdShow ∈ minwindef.INT) (r ∈ minwindef.BOOL) { host expr call ShowWindowAsync stdcall lib "user32" }
     pub fn FlashWindow(hWnd ∈ windef.HWND, bInvert ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) { host expr call FlashWindow stdcall lib "user32" }
@@ -573,7 +580,9 @@ module windows/winuser {
     pub fn GetKeyNameTextA(lParam ∈ winnt.LONG, lpString ∈ Array(0..255) inout) (r ∈ minwindef.INT) where len(lpString) <= 2^31-1 { host expr call GetKeyNameTextA(lParam, lpString, len(lpString)) stdcall lib "user32" }
     pub fn GetKeyboardType(nTypeFlag ∈ minwindef.INT) (r ∈ minwindef.INT) { host expr call GetKeyboardType stdcall lib "user32" }
     pub fn ToAscii(uVirtKey ∈ minwindef.UINT, uScanCode ∈ minwindef.UINT, lpKeyState ∈ Array(0..255), uFlags ∈ minwindef.UINT) (lpChar ∈ minwindef.WORD, r ∈ minwindef.INT) where len(lpKeyState) >= 256 ensure lpKeyState' == lpKeyState { host expr call ToAscii(uVirtKey, uScanCode, lpKeyState, &lpChar, uFlags) stdcall lib "user32" }
+    pub fn ToAscii_null(uVirtKey ∈ minwindef.UINT, uScanCode ∈ minwindef.UINT, uFlags ∈ minwindef.UINT) (lpChar ∈ minwindef.WORD, r ∈ minwindef.INT) { host expr call ToAscii(uVirtKey, uScanCode, NULL, &lpChar, uFlags) stdcall lib "user32" }
     pub fn ToAsciiEx(uVirtKey ∈ minwindef.UINT, uScanCode ∈ minwindef.UINT, lpKeyState ∈ Array(0..255), uFlags ∈ minwindef.UINT, dwhkl ∈ Option(minwindef.HKL)) (lpChar ∈ minwindef.WORD, r ∈ minwindef.INT) where len(lpKeyState) >= 256 ensure lpKeyState' == lpKeyState { host expr call ToAsciiEx(uVirtKey, uScanCode, lpKeyState, &lpChar, uFlags, dwhkl) stdcall lib "user32" }
+    pub fn ToAsciiEx_null(uVirtKey ∈ minwindef.UINT, uScanCode ∈ minwindef.UINT, uFlags ∈ minwindef.UINT, dwhkl ∈ Option(minwindef.HKL)) (lpChar ∈ minwindef.WORD, r ∈ minwindef.INT) { host expr call ToAsciiEx(uVirtKey, uScanCode, NULL, &lpChar, uFlags, dwhkl) stdcall lib "user32" }
     pub fn OemKeyScan(wOemChar ∈ minwindef.WORD) (r ∈ minwindef.DWORD) { host expr call OemKeyScan stdcall lib "user32" }
     pub fn VkKeyScanA(ch ∈ winnt.CHAR) (r ∈ winnt.SHORT) { host expr call VkKeyScanA stdcall lib "user32" }
     pub fn VkKeyScanExA(ch ∈ winnt.CHAR, dwhkl ∈ minwindef.HKL) (r ∈ winnt.SHORT) { host expr call VkKeyScanExA stdcall lib "user32" }
@@ -613,7 +622,9 @@ module windows/winuser {
     pub fn EvaluateProximityToRect(controlBoundingBox ∈ windef.RECT, pHitTestingInput ∈ TOUCH_HIT_TESTING_INPUT) (pProximityEval ∈ TOUCH_HIT_TESTING_PROXIMITY_EVALUATION, r ∈ minwindef.BOOL) { host expr call EvaluateProximityToRect(&controlBoundingBox, &pHitTestingInput, &pProximityEval) stdcall lib "user32" }
     pub fn PackTouchHitTestingProximityEvaluation(pHitTestingInput ∈ TOUCH_HIT_TESTING_INPUT, pProximityEval ∈ TOUCH_HIT_TESTING_PROXIMITY_EVALUATION) (r ∈ minwindef.LRESULT) { host expr call PackTouchHitTestingProximityEvaluation(&pHitTestingInput, &pProximityEval) stdcall lib "user32" }
     pub fn GetWindowFeedbackSetting(hwnd ∈ windef.HWND, feedback ∈ FEEDBACK_TYPE, dwFlags ∈ minwindef.DWORD, pSize ∈ basetsd.UINT32 inout, config ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where pSize <= len(config) { host expr call GetWindowFeedbackSetting(hwnd, feedback, dwFlags, &pSize, config) stdcall lib "user32" }
+    pub fn GetWindowFeedbackSetting_null(hwnd ∈ windef.HWND, feedback ∈ FEEDBACK_TYPE, dwFlags ∈ minwindef.DWORD, pSize ∈ basetsd.UINT32 inout) (r ∈ minwindef.BOOL) where pSize == 0 { host expr call GetWindowFeedbackSetting(hwnd, feedback, dwFlags, &pSize, NULL) stdcall lib "user32" }
     pub fn SetWindowFeedbackSetting(hwnd ∈ windef.HWND, feedback ∈ FEEDBACK_TYPE, dwFlags ∈ minwindef.DWORD, configuration ∈ Array(0..255)) (r ∈ minwindef.BOOL) where len(configuration) <= 2^32-1 ensure configuration' == configuration { host expr call SetWindowFeedbackSetting(hwnd, feedback, dwFlags, len(configuration), configuration) stdcall lib "user32" }
+    pub fn SetWindowFeedbackSetting_null(hwnd ∈ windef.HWND, feedback ∈ FEEDBACK_TYPE, dwFlags ∈ minwindef.DWORD, size_ ∈ basetsd.UINT32) (r ∈ minwindef.BOOL) where size_ == 0 { host expr call SetWindowFeedbackSetting(hwnd, feedback, dwFlags, size_, NULL) stdcall lib "user32" }
     pub fn ReportWindowContentInertia(hWnd ∈ windef.HWND, bStartInertia ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) { host expr call ReportWindowContentInertia stdcall lib "user32" }
     pub fn GetLastInputInfo() (plii ∈ LASTINPUTINFO, r ∈ minwindef.BOOL) { host expr call GetLastInputInfo(&plii) stdcall lib "user32" }
     pub fn MapVirtualKeyA(uCode ∈ minwindef.UINT, uMapType ∈ minwindef.UINT) (r ∈ minwindef.UINT) { host expr call MapVirtualKeyA stdcall lib "user32" }
@@ -639,6 +650,7 @@ module windows/winuser {
     pub fn ChangeMenuA_null(hMenu ∈ windef.HMENU, cmd ∈ minwindef.UINT, cmdInsert ∈ minwindef.UINT, flags ∈ minwindef.UINT) (r ∈ minwindef.BOOL) { host expr call ChangeMenuA(hMenu, cmd, NULL, cmdInsert, flags) stdcall lib "user32" }
     pub fn HiliteMenuItem(hWnd ∈ windef.HWND, hMenu ∈ windef.HMENU, uIDHiliteItem ∈ minwindef.UINT, uHilite ∈ minwindef.UINT) (r ∈ minwindef.BOOL) { host expr call HiliteMenuItem stdcall lib "user32" }
     pub fn GetMenuStringA(hMenu ∈ windef.HMENU, uIDItem ∈ minwindef.UINT, lpString ∈ Array(0..255) inout, flags ∈ minwindef.UINT) (r ∈ minwindef.INT) where len(lpString) <= 2^31-1 { host expr call GetMenuStringA(hMenu, uIDItem, lpString, len(lpString), flags) stdcall lib "user32" }
+    pub fn GetMenuStringA_null(hMenu ∈ windef.HMENU, uIDItem ∈ minwindef.UINT, cchMax ∈ minwindef.INT, flags ∈ minwindef.UINT) (r ∈ minwindef.INT) where cchMax == 0 { host expr call GetMenuStringA(hMenu, uIDItem, NULL, cchMax, flags) stdcall lib "user32" }
     pub fn GetMenuState(hMenu ∈ windef.HMENU, uId ∈ minwindef.UINT, uFlags ∈ minwindef.UINT) (r ∈ minwindef.UINT) { host expr call GetMenuState stdcall lib "user32" }
     pub fn DrawMenuBar(hWnd ∈ windef.HWND) (r ∈ minwindef.BOOL) { host expr call DrawMenuBar stdcall lib "user32" }
     pub fn EnableMenuItem(hMenu ∈ windef.HMENU, uIDEnableItem ∈ minwindef.UINT, uEnable ∈ minwindef.UINT) (r ∈ minwindef.BOOL) { host expr call EnableMenuItem stdcall lib "user32" }
@@ -667,18 +679,17 @@ module windows/winuser {
     pub fn MenuItemFromPoint(hWnd ∈ Option(windef.HWND), hMenu ∈ windef.HMENU, ptScreen ∈ windef.POINT) (r ∈ minwindef.INT) { host expr call MenuItemFromPoint stdcall lib "user32" }
     pub fn DragObject(hwndParent ∈ windef.HWND, hwndFrom ∈ windef.HWND, fmt ∈ minwindef.UINT, data ∈ basetsd.ULONG_PTR, hcur ∈ Option(windef.HCURSOR)) (r ∈ minwindef.DWORD) { host expr call DragObject stdcall lib "user32" }
     pub fn DragDetect(hwnd ∈ windef.HWND, pt ∈ windef.POINT) (r ∈ minwindef.BOOL) { host expr call DragDetect stdcall lib "user32" }
-    pub fn DrawTextA(hdc ∈ windef.HDC, lpchText ∈ String, cchText ∈ minwindef.INT, lprc ∈ windef.RECT inout, format ∈ minwindef.UINT) (r ∈ minwindef.INT) where nulfree(lpchText) { host expr call DrawTextA(hdc, lpchText, cchText, &lprc, format) stdcall lib "user32" }
-    pub fn GrayStringA(hDC ∈ windef.HDC, hBrush ∈ Option(windef.HBRUSH), lpOutputFunc ∈ Option(ptr), lpData ∈ minwindef.LPARAM, nCount ∈ minwindef.INT, X ∈ minwindef.INT, Y ∈ minwindef.INT, nWidth ∈ minwindef.INT, nHeight ∈ minwindef.INT) (r ∈ minwindef.BOOL) { host expr call GrayStringA stdcall lib "user32" }
-    pub fn DrawStateA(hdc ∈ windef.HDC, hbrFore ∈ Option(windef.HBRUSH), qfnCallBack ∈ Option(ptr), lData ∈ minwindef.LPARAM, wData ∈ minwindef.WPARAM, x ∈ minwindef.INT, y ∈ minwindef.INT, cx ∈ minwindef.INT, cy ∈ minwindef.INT, uFlags ∈ minwindef.UINT) (r ∈ minwindef.BOOL) { host expr call DrawStateA stdcall lib "user32" }
+    pub fn GrayStringA(hDC ∈ windef.HDC, hBrush ∈ Option(windef.HBRUSH), lpOutputFunc ∈ Option(ptr), lpData ∈ minwindef.LPARAM, nCount ∈ minwindef.INT, X ∈ minwindef.INT, Y ∈ minwindef.INT, nWidth ∈ minwindef.INT, nHeight ∈ minwindef.INT) (r ∈ minwindef.BOOL) ensure hDC' ↦ _ { host expr call GrayStringA stdcall lib "user32" }
+    pub fn DrawStateA(hdc ∈ windef.HDC, hbrFore ∈ Option(windef.HBRUSH), qfnCallBack ∈ Option(ptr), lData ∈ minwindef.LPARAM, wData ∈ minwindef.WPARAM, x ∈ minwindef.INT, y ∈ minwindef.INT, cx ∈ minwindef.INT, cy ∈ minwindef.INT, uFlags ∈ minwindef.UINT) (r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call DrawStateA stdcall lib "user32" }
     pub fn UpdateWindow(hWnd ∈ windef.HWND) (r ∈ minwindef.BOOL) { host expr call UpdateWindow stdcall lib "user32" }
     pub fn SetActiveWindow(hWnd ∈ windef.HWND) (r ∈ Option(windef.HWND)) { host expr call SetActiveWindow stdcall lib "user32" niche NULL }
     pub fn GetForegroundWindow() (r ∈ Option(windef.HWND)) { host expr call GetForegroundWindow stdcall lib "user32" niche NULL }
-    pub fn PaintDesktop(hdc ∈ windef.HDC) (r ∈ minwindef.BOOL) { host expr call PaintDesktop stdcall lib "user32" }
+    pub fn PaintDesktop(hdc ∈ windef.HDC) (r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call PaintDesktop stdcall lib "user32" }
     pub fn SwitchToThisWindow(hwnd ∈ windef.HWND, fUnknown ∈ minwindef.BOOL) () { host stmt call SwitchToThisWindow stdcall lib "user32" }
     pub fn SetForegroundWindow(hWnd ∈ windef.HWND) (r ∈ minwindef.BOOL) { host expr call SetForegroundWindow stdcall lib "user32" }
     pub fn AllowSetForegroundWindow(dwProcessId ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call AllowSetForegroundWindow stdcall lib "user32" }
     pub fn LockSetForegroundWindow(uLockCode ∈ minwindef.UINT) (r ∈ minwindef.BOOL) { host expr call LockSetForegroundWindow stdcall lib "user32" }
-    pub fn WindowFromDC(hDC ∈ windef.HDC) (r ∈ Option(windef.HWND)) { host expr call WindowFromDC stdcall lib "user32" niche NULL }
+    pub fn WindowFromDC(hDC ∈ windef.HDC) (r ∈ Option(windef.HWND)) ensure hDC' ↦ _ { host expr call WindowFromDC stdcall lib "user32" niche NULL }
     pub fn GetDCEx(hWnd ∈ Option(windef.HWND), hrgnClip ∈ Option(minwindef.HRGN), flags ∈ minwindef.DWORD) (r ∈ Option(windef.HDC)) { host expr call GetDCEx stdcall lib "user32" niche NULL }
     pub fn GetWindowDC(hWnd ∈ Option(windef.HWND)) (r ∈ Option(windef.HDC)) { host expr call GetWindowDC stdcall lib "user32" niche NULL }
     pub fn GetUpdateRect(hWnd ∈ windef.HWND, bErase ∈ minwindef.BOOL) (lpRect ∈ windef.RECT, r ∈ minwindef.BOOL) { host expr call GetUpdateRect(hWnd, &lpRect, bErase) stdcall lib "user32" }
@@ -686,7 +697,7 @@ module windows/winuser {
     pub fn SetWindowRgn(hWnd ∈ windef.HWND, hRgn ∈ Option(minwindef.HRGN), bRedraw ∈ minwindef.BOOL) (r ∈ minwindef.INT) { host expr call SetWindowRgn stdcall lib "user32" }
     pub fn GetWindowRgn(hWnd ∈ windef.HWND, hRgn ∈ minwindef.HRGN) (r ∈ minwindef.INT) { host expr call GetWindowRgn stdcall lib "user32" }
     pub fn GetWindowRgnBox(hWnd ∈ windef.HWND) (lprc ∈ windef.RECT, r ∈ minwindef.INT) { host expr call GetWindowRgnBox(hWnd, &lprc) stdcall lib "user32" }
-    pub fn ExcludeUpdateRgn(hDC ∈ windef.HDC, hWnd ∈ windef.HWND) (r ∈ minwindef.INT) { host expr call ExcludeUpdateRgn stdcall lib "user32" }
+    pub fn ExcludeUpdateRgn(hDC ∈ windef.HDC, hWnd ∈ windef.HWND) (r ∈ minwindef.INT) ensure hDC' ↦ _ { host expr call ExcludeUpdateRgn stdcall lib "user32" }
     pub fn ValidateRect(hWnd ∈ Option(windef.HWND), lpRect ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call ValidateRect stdcall lib "user32" }
     pub fn ValidateRect_lpRect(hWnd ∈ Option(windef.HWND), lpRect ∈ windef.RECT) (r ∈ minwindef.BOOL) { host expr call ValidateRect(hWnd, &lpRect) stdcall lib "user32" }
     pub fn InvalidateRgn(hWnd ∈ windef.HWND, hRgn ∈ Option(minwindef.HRGN), bErase ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) { host expr call InvalidateRgn stdcall lib "user32" }
@@ -697,9 +708,9 @@ module windows/winuser {
     pub fn ScrollWindow(hWnd ∈ windef.HWND, XAmount ∈ minwindef.INT, YAmount ∈ minwindef.INT, lpRect ∈ Option(ptr), lpClipRect ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call ScrollWindow stdcall lib "user32" }
     pub fn ScrollWindow_lpRect(hWnd ∈ windef.HWND, XAmount ∈ minwindef.INT, YAmount ∈ minwindef.INT, lpRect ∈ windef.RECT, lpClipRect ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call ScrollWindow(hWnd, XAmount, YAmount, &lpRect, lpClipRect) stdcall lib "user32" }
     pub fn ScrollWindow_lpClipRect(hWnd ∈ windef.HWND, XAmount ∈ minwindef.INT, YAmount ∈ minwindef.INT, lpRect ∈ Option(ptr), lpClipRect ∈ windef.RECT) (r ∈ minwindef.BOOL) { host expr call ScrollWindow(hWnd, XAmount, YAmount, lpRect, &lpClipRect) stdcall lib "user32" }
-    pub fn ScrollDC(hDC ∈ windef.HDC, dx ∈ minwindef.INT, dy ∈ minwindef.INT, lprcScroll ∈ Option(ptr), lprcClip ∈ Option(ptr), hrgnUpdate ∈ Option(minwindef.HRGN)) (lprcUpdate ∈ windef.RECT, r ∈ minwindef.BOOL) { host expr call ScrollDC(hDC, dx, dy, lprcScroll, lprcClip, hrgnUpdate, &lprcUpdate) stdcall lib "user32" }
-    pub fn ScrollDC_lprcScroll(hDC ∈ windef.HDC, dx ∈ minwindef.INT, dy ∈ minwindef.INT, lprcScroll ∈ windef.RECT, lprcClip ∈ Option(ptr), hrgnUpdate ∈ Option(minwindef.HRGN)) (lprcUpdate ∈ windef.RECT, r ∈ minwindef.BOOL) { host expr call ScrollDC(hDC, dx, dy, &lprcScroll, lprcClip, hrgnUpdate, &lprcUpdate) stdcall lib "user32" }
-    pub fn ScrollDC_lprcClip(hDC ∈ windef.HDC, dx ∈ minwindef.INT, dy ∈ minwindef.INT, lprcScroll ∈ Option(ptr), lprcClip ∈ windef.RECT, hrgnUpdate ∈ Option(minwindef.HRGN)) (lprcUpdate ∈ windef.RECT, r ∈ minwindef.BOOL) { host expr call ScrollDC(hDC, dx, dy, lprcScroll, &lprcClip, hrgnUpdate, &lprcUpdate) stdcall lib "user32" }
+    pub fn ScrollDC(hDC ∈ windef.HDC, dx ∈ minwindef.INT, dy ∈ minwindef.INT, lprcScroll ∈ Option(ptr), lprcClip ∈ Option(ptr), hrgnUpdate ∈ Option(minwindef.HRGN)) (lprcUpdate ∈ windef.RECT, r ∈ minwindef.BOOL) ensure hDC' ↦ _ { host expr call ScrollDC(hDC, dx, dy, lprcScroll, lprcClip, hrgnUpdate, &lprcUpdate) stdcall lib "user32" }
+    pub fn ScrollDC_lprcScroll(hDC ∈ windef.HDC, dx ∈ minwindef.INT, dy ∈ minwindef.INT, lprcScroll ∈ windef.RECT, lprcClip ∈ Option(ptr), hrgnUpdate ∈ Option(minwindef.HRGN)) (lprcUpdate ∈ windef.RECT, r ∈ minwindef.BOOL) ensure hDC' ↦ _ { host expr call ScrollDC(hDC, dx, dy, &lprcScroll, lprcClip, hrgnUpdate, &lprcUpdate) stdcall lib "user32" }
+    pub fn ScrollDC_lprcClip(hDC ∈ windef.HDC, dx ∈ minwindef.INT, dy ∈ minwindef.INT, lprcScroll ∈ Option(ptr), lprcClip ∈ windef.RECT, hrgnUpdate ∈ Option(minwindef.HRGN)) (lprcUpdate ∈ windef.RECT, r ∈ minwindef.BOOL) ensure hDC' ↦ _ { host expr call ScrollDC(hDC, dx, dy, lprcScroll, &lprcClip, hrgnUpdate, &lprcUpdate) stdcall lib "user32" }
     pub fn ScrollWindowEx(hWnd ∈ windef.HWND, dx ∈ minwindef.INT, dy ∈ minwindef.INT, prcScroll ∈ Option(ptr), prcClip ∈ Option(ptr), hrgnUpdate ∈ Option(minwindef.HRGN), flags ∈ minwindef.UINT) (prcUpdate ∈ windef.RECT, r ∈ minwindef.INT) { host expr call ScrollWindowEx(hWnd, dx, dy, prcScroll, prcClip, hrgnUpdate, &prcUpdate, flags) stdcall lib "user32" }
     pub fn ScrollWindowEx_prcScroll(hWnd ∈ windef.HWND, dx ∈ minwindef.INT, dy ∈ minwindef.INT, prcScroll ∈ windef.RECT, prcClip ∈ Option(ptr), hrgnUpdate ∈ Option(minwindef.HRGN), flags ∈ minwindef.UINT) (prcUpdate ∈ windef.RECT, r ∈ minwindef.INT) { host expr call ScrollWindowEx(hWnd, dx, dy, &prcScroll, prcClip, hrgnUpdate, &prcUpdate, flags) stdcall lib "user32" }
     pub fn ScrollWindowEx_prcClip(hWnd ∈ windef.HWND, dx ∈ minwindef.INT, dy ∈ minwindef.INT, prcScroll ∈ Option(ptr), prcClip ∈ windef.RECT, hrgnUpdate ∈ Option(minwindef.HRGN), flags ∈ minwindef.UINT) (prcUpdate ∈ windef.RECT, r ∈ minwindef.INT) { host expr call ScrollWindowEx(hWnd, dx, dy, prcScroll, &prcClip, hrgnUpdate, &prcUpdate, flags) stdcall lib "user32" }
@@ -847,8 +858,8 @@ module windows/winuser {
     pub fn MonitorFromPoint(pt ∈ windef.POINT, dwFlags ∈ minwindef.DWORD) (r ∈ Option(windef.HMONITOR)) { host expr call MonitorFromPoint stdcall lib "user32" niche NULL }
     pub fn MonitorFromRect(lprc ∈ windef.RECT, dwFlags ∈ minwindef.DWORD) (r ∈ Option(windef.HMONITOR)) { host expr call MonitorFromRect(&lprc, dwFlags) stdcall lib "user32" niche NULL }
     pub fn MonitorFromWindow(hwnd ∈ windef.HWND, dwFlags ∈ minwindef.DWORD) (r ∈ Option(windef.HMONITOR)) { host expr call MonitorFromWindow stdcall lib "user32" niche NULL }
-    pub fn EnumDisplayMonitors(hdc ∈ Option(windef.HDC), lprcClip ∈ Option(ptr), lpfnEnum ∈ MONITORENUMPROC) (r ∈ minwindef.BOOL) ensure lpfnEnum' ↦ _ { host expr call EnumDisplayMonitors(hdc, lprcClip, lpfnEnum, ctx(lpfnEnum)) stdcall lib "user32" }
-    pub fn EnumDisplayMonitors_lprcClip(hdc ∈ Option(windef.HDC), lprcClip ∈ windef.RECT, lpfnEnum ∈ MONITORENUMPROC) (r ∈ minwindef.BOOL) ensure lpfnEnum' ↦ _ { host expr call EnumDisplayMonitors(hdc, &lprcClip, lpfnEnum, ctx(lpfnEnum)) stdcall lib "user32" }
+    pub fn EnumDisplayMonitors(hdc ∈ Option(windef.HDC), lprcClip ∈ Option(ptr), lpfnEnum ∈ MONITORENUMPROC) (r ∈ minwindef.BOOL) ensure lpfnEnum' ↦ _ && hdc' ↦ _ { host expr call EnumDisplayMonitors(hdc, lprcClip, lpfnEnum, ctx(lpfnEnum)) stdcall lib "user32" }
+    pub fn EnumDisplayMonitors_lprcClip(hdc ∈ Option(windef.HDC), lprcClip ∈ windef.RECT, lpfnEnum ∈ MONITORENUMPROC) (r ∈ minwindef.BOOL) ensure lpfnEnum' ↦ _ && hdc' ↦ _ { host expr call EnumDisplayMonitors(hdc, &lprcClip, lpfnEnum, ctx(lpfnEnum)) stdcall lib "user32" }
     pub fn NotifyWinEvent(event ∈ minwindef.DWORD, hwnd ∈ windef.HWND, idObject ∈ winnt.LONG, idChild ∈ winnt.LONG) () { host stmt call NotifyWinEvent stdcall lib "user32" }
     pub fn IsWinEventHookInstalled(event ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call IsWinEventHookInstalled stdcall lib "user32" }
     pub fn UnhookWinEvent(hWinEventHook ∈ windef.HWINEVENTHOOK) (r ∈ minwindef.BOOL) { host expr call UnhookWinEvent stdcall lib "user32" }
@@ -881,12 +892,16 @@ module windows/winuser {
     pub fn RealChildWindowFromPoint(hwndParent ∈ windef.HWND, ptParentClientCoords ∈ windef.POINT) (r ∈ Option(windef.HWND)) { host expr call RealChildWindowFromPoint stdcall lib "user32" niche NULL }
     pub fn RealGetWindowClassA(hwnd ∈ windef.HWND, ptszClassName ∈ Array(0..255) inout) (r ∈ minwindef.UINT) where len(ptszClassName) <= 2^32-1 { host expr call RealGetWindowClassA(hwnd, ptszClassName, len(ptszClassName)) stdcall lib "user32" }
     pub fn GetAltTabInfoA(hwnd ∈ Option(windef.HWND), iItem ∈ minwindef.INT, pati ∈ ALTTABINFO inout, pszItemText ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where len(pszItemText) <= 2^32-1 { host expr call GetAltTabInfoA(hwnd, iItem, &pati, pszItemText, len(pszItemText)) stdcall lib "user32" }
+    pub fn GetAltTabInfoA_null(hwnd ∈ Option(windef.HWND), iItem ∈ minwindef.INT, pati ∈ ALTTABINFO inout, cchItemText ∈ minwindef.UINT) (r ∈ minwindef.BOOL) where cchItemText == 0 { host expr call GetAltTabInfoA(hwnd, iItem, &pati, NULL, cchItemText) stdcall lib "user32" }
     pub fn GetListBoxInfo(hwnd ∈ windef.HWND) (r ∈ minwindef.DWORD) { host expr call GetListBoxInfo stdcall lib "user32" }
     pub fn LockWorkStation() (r ∈ minwindef.BOOL) { host expr call LockWorkStation stdcall lib "user32" }
     pub fn UserHandleGrantAccess(hUserHandle ∈ winnt.HANDLE, hJob ∈ winnt.HANDLE, bGrant ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) { host expr call UserHandleGrantAccess stdcall lib "user32" }
     pub fn GetRawInputData(hRawInput ∈ HRAWINPUT, uiCommand ∈ minwindef.UINT, pData ∈ Array(0..255) inout, pcbSize ∈ minwindef.UINT inout, cbSizeHeader ∈ minwindef.UINT) (r ∈ minwindef.UINT) where pcbSize <= len(pData) { host expr call GetRawInputData(hRawInput, uiCommand, pData, &pcbSize, cbSizeHeader) stdcall lib "user32" }
+    pub fn GetRawInputData_null(hRawInput ∈ HRAWINPUT, uiCommand ∈ minwindef.UINT, pcbSize ∈ minwindef.UINT inout, cbSizeHeader ∈ minwindef.UINT) (r ∈ minwindef.UINT) where pcbSize == 0 { host expr call GetRawInputData(hRawInput, uiCommand, NULL, &pcbSize, cbSizeHeader) stdcall lib "user32" }
     pub fn GetRawInputDeviceInfoA(hDevice ∈ Option(winnt.HANDLE), uiCommand ∈ minwindef.UINT, pData ∈ Array(0..255) inout, pcbSize ∈ minwindef.UINT inout) (r ∈ minwindef.UINT) where pcbSize <= len(pData) { host expr call GetRawInputDeviceInfoA(hDevice, uiCommand, pData, &pcbSize) stdcall lib "user32" }
+    pub fn GetRawInputDeviceInfoA_null(hDevice ∈ Option(winnt.HANDLE), uiCommand ∈ minwindef.UINT, pcbSize ∈ minwindef.UINT inout) (r ∈ minwindef.UINT) where pcbSize == 0 { host expr call GetRawInputDeviceInfoA(hDevice, uiCommand, NULL, &pcbSize) stdcall lib "user32" }
     pub fn GetRawInputBuffer(pData ∈ Array(0..255) inout, pcbSize ∈ minwindef.UINT inout, cbSizeHeader ∈ minwindef.UINT) (r ∈ minwindef.UINT) where pcbSize <= len(pData) { host expr call GetRawInputBuffer(pData, &pcbSize, cbSizeHeader) stdcall lib "user32" }
+    pub fn GetRawInputBuffer_null(pcbSize ∈ minwindef.UINT inout, cbSizeHeader ∈ minwindef.UINT) (r ∈ minwindef.UINT) where pcbSize == 0 { host expr call GetRawInputBuffer(NULL, &pcbSize, cbSizeHeader) stdcall lib "user32" }
     pub fn GetRegisteredRawInputDevices(pRawInputDevices ∈ Option(ptr), puiNumDevices ∈ minwindef.UINT inout, cbSize ∈ minwindef.UINT) (r ∈ minwindef.UINT) { host expr call GetRegisteredRawInputDevices(pRawInputDevices, &puiNumDevices, cbSize) stdcall lib "user32" }
     pub fn GetRawInputDeviceList(pRawInputDeviceList ∈ Option(ptr), puiNumDevices ∈ minwindef.UINT inout, cbSize ∈ minwindef.UINT) (r ∈ minwindef.UINT) { host expr call GetRawInputDeviceList(pRawInputDeviceList, &puiNumDevices, cbSize) stdcall lib "user32" }
     pub fn GetPointerDevices(deviceCount ∈ basetsd.UINT32 inout, pointerDevices ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call GetPointerDevices(&deviceCount, pointerDevices) stdcall lib "user32" }
@@ -3863,6 +3878,7 @@ module windows/winuser {
 }
 // left out, MENUBARINFO: MENUBARINFO has a field of bits: GetMenuBarInfo
 // left out, MSGBOXPARAMSA: it holds an address, and a program has none to give: MessageBoxIndirectA
+// left out, SAL says _When_ of a pointer, and no more: DrawTextExA
 // left out, SCROLLBARINFO: its field rgstate is an array of DWORD, and only bytes are held inside a record: GetScrollBarInfo
 // left out, TITLEBARINFO: its field rgstate is an array of DWORD, and only bytes are held inside a record: GetTitleBarInfo
 // left out, UPDATELAYEREDWINDOWINFO: it holds an address, and a program has none to give: UpdateLayeredWindowIndirect
@@ -3870,7 +3886,7 @@ module windows/winuser {
 // left out, WNDCLASSEXA: it holds an address, and a program has none to give: RegisterClassExA
 // left out, a count written _Inexpressible_(strlen(pSrc) + 1): CharToOemA, OemToCharA
 // left out, a pointer to what the header does not say: CreateCursor, LoadMenuIndirectA, RegisterDeviceNotificationA
-// left out, a pointer whose direction the header does not say: ApplyWindowAction, DrawTextExA
+// left out, a pointer whose direction the header does not say: ApplyWindowAction
 // left out, a table of ACCEL, and a C table here is of bytes: CopyAcceleratorTableA, CreateAcceleratorTableA
 // left out, a table of DISPLAYCONFIG_PATH_INFO, and a C table here is of bytes: QueryDisplayConfig, SetDisplayConfig
 // left out, a table of GESTURECONFIG, and a C table here is of bytes: GetGestureConfig, SetGestureConfig
@@ -3891,10 +3907,10 @@ module windows/winuser {
 // left out, a table of UINT, and a C table here is of bytes: GetPriorityClipboardFormat, GetUpdatedClipboardFormats
 // left out, a table of addresses: DefRawInputProc
 // left out, a table of handles: CascadeWindows, GetKeyboardLayoutList, MsgWaitForMultipleObjects, MsgWaitForMultipleObjectsEx, SetAdditionalForegroundBoostProcesses, TileWindows
-// left out, an address, PSECURITY_DESCRIPTOR: SetUserObjectSecurity
 // left out, it answers an address: CharNextA, CharNextExA, CharPrevA, CharPrevExA
 // left out, it is given a function, and SAL does not say until when the host calls it: CallWindowProcA, EnumDesktopsA, EnumPropsA, EnumPropsExA, EnumWindowStationsA, SendMessageCallbackA, SetWinEventHook, SetWindowsHookA, SetWindowsHookExA, UnhookWindowsHook
 // left out, it takes any number of arguments: wsprintfA
 // left out, only x86_64 has it, and a module here is of both: GetClassLongPtrA, GetWindowLongPtrA, SetClassLongPtrA, SetWindowLongPtrA
 // left out, text answered into memory whose length the header does not say: wvsprintfA
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): AppendMenuW, BroadcastSystemMessageExW, BroadcastSystemMessageW, CallMsgFilterW, CallWindowProcW, ChangeDisplaySettingsExW, ChangeDisplaySettingsW, ChangeMenuW, CharLowerBuffW, CharLowerW, CharNextW, CharPrevW, CharToOemBuffW, CharToOemW, CharUpperBuffW, CharUpperW, CopyAcceleratorTableW, CreateAcceleratorTableW, CreateDesktopExW, CreateDesktopW, CreateDialogIndirectParamW, CreateDialogParamW, CreateMDIWindowW, CreateWindowExW, CreateWindowStationW, DefDlgProcW, DefFrameProcW, DefMDIChildProcW, DefWindowProcW, DialogBoxIndirectParamW, DialogBoxParamW, DispatchMessageW, DlgDirListComboBoxW, DlgDirListW, DlgDirSelectComboBoxExW, DlgDirSelectExW, DrawStateW, DrawTextExW, DrawTextW, EnumDesktopsW, EnumDisplayDevicesW, EnumDisplaySettingsExW, EnumDisplaySettingsW, EnumPropsExW, EnumPropsW, EnumWindowStationsW, FindWindowExW, FindWindowW, GetAltTabInfoW, GetClassInfoExW, GetClassInfoW, GetClassLongPtrW, GetClassLongW, GetClassNameW, GetClipboardFormatNameW, GetDlgItemTextW, GetIconInfoExW, GetKeyNameTextW, GetKeyboardLayoutNameW, GetMenuItemInfoW, GetMenuStringW, GetMessageW, GetMonitorInfoW, GetPropW, GetRawInputDeviceInfoW, GetTabbedTextExtentW, GetUserObjectInformationW, GetWindowLongPtrW, GetWindowLongW, GetWindowModuleFileNameW, GetWindowTextLengthW, GetWindowTextW, GrayStringW, InsertMenuItemW, InsertMenuW, IsCharAlphaNumericW, IsCharAlphaW, IsCharLowerW, IsCharUpperW, IsDialogMessageW, LoadAcceleratorsW, LoadBitmapW, LoadCursorFromFileW, LoadCursorW, LoadIconW, LoadImageW, LoadKeyboardLayoutW, LoadMenuIndirectW, LoadMenuW, MapVirtualKeyExW, MapVirtualKeyW, MessageBoxExW, MessageBoxIndirectW, MessageBoxW, ModifyMenuW, OemToCharBuffW, OemToCharW, OpenDesktopW, OpenWindowStationW, PeekMessageW, PostMessageW, PostThreadMessageW, PrivateExtractIconsW, RealGetWindowClassW, RegisterClassExW, RegisterClassW, RegisterClipboardFormatW, RegisterDeviceNotificationW, RegisterWindowMessageW, RemovePropW, SendDlgItemMessageW, SendMessageCallbackW, SendMessageTimeoutW, SendMessageW, SendNotifyMessageW, SetClassLongPtrW, SetClassLongW, SetDlgItemTextW, SetMenuItemInfoW, SetPropW, SetUserObjectInformationW, SetWindowLongPtrW, SetWindowLongW, SetWindowTextW, SetWindowsHookExW, SetWindowsHookW, SystemParametersInfoW, TabbedTextOutW, TranslateAcceleratorW, UnregisterClassW, VkKeyScanExW, VkKeyScanW, WinHelpW, wsprintfW, wvsprintfW
+// left out, the header says IN or OUT of it, and not that it is one: RegisterPowerSettingNotification

@@ -1,1 +1,1 @@
-fn	MFCreateEncryptedMediaExtensionsStoreActivate	dll=mf x86=16	extern HRESULT __stdcall MFCreateEncryptedMediaExtensionsStoreActivate(_In_ IMFPMPHostApp *pmpHost, _In_ IStream *objectStream, _In_ LPCWSTR classId, IMFActivate **activate)
+fn	MFCreateEncryptedMediaExtensionsStoreActivate	dll=mf x86=16	extern HRESULT __stdcall MFCreateEncryptedMediaExtensionsStoreActivate(_In_ IMFPMPHostApp *pmpHost, _In_ IStream *objectStream, _In_ LPCWSTR classId, _Outptr_ IMFActivate **activate)

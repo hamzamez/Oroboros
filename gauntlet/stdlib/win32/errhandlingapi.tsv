@@ -1,5 +1,5 @@
 fn	RaiseException	dll=kernel32 x86=16	__declspec(dllimport) void __stdcall RaiseException(_In_ DWORD dwExceptionCode, _In_ DWORD dwExceptionFlags, _In_ DWORD nNumberOfArguments, _In_reads_opt_(nNumberOfArguments) const ULONG_PTR *lpArguments)
-fn	UnhandledExceptionFilter	dll=kernel32 x86=4	__declspec(dllimport) LONG __stdcall UnhandledExceptionFilter(_In_ struct _EXCEPTION_POINTERS *ExceptionInfo)
+fn	UnhandledExceptionFilter	dll=kernel32 x86=4	__callback __declspec(dllimport) LONG __stdcall UnhandledExceptionFilter(_In_ struct _EXCEPTION_POINTERS *ExceptionInfo)
 fn	SetUnhandledExceptionFilter	dll=kernel32 x86=4	__declspec(dllimport) LPTOP_LEVEL_EXCEPTION_FILTER __stdcall SetUnhandledExceptionFilter(_In_opt_ LPTOP_LEVEL_EXCEPTION_FILTER lpTopLevelExceptionFilter)
 fn	GetLastError	dll=kernel32 x86=0	__declspec(dllimport) _Check_return_ _SAL2_Source_(_Post_equals_last_error_, (), _Post_satisfies_(_Curr_ != 0)) DWORD __stdcall GetLastError(void)
 fn	SetLastError	dll=kernel32 x86=4	__declspec(dllimport) void __stdcall SetLastError(_In_ DWORD dwErrCode)

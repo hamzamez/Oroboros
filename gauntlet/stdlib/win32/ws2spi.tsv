@@ -30,7 +30,7 @@ fn	WSAAdvertiseProvider	dll=ws2_32 x86=8	INT __stdcall WSAAdvertiseProvider(_In_
 fn	WSAUnadvertiseProvider	dll=ws2_32 x86=4	INT __stdcall WSAUnadvertiseProvider(_In_ const GUID *puuidProviderId)
 fn	WSAProviderCompleteAsyncCall	dll=ws2_32 x86=8	INT __stdcall WSAProviderCompleteAsyncCall(_In_ HANDLE hAsyncCall, _In_ INT iRetCode)
 type	WSC_PROVIDER_INFO_TYPE		typedef enum _WSC_PROVIDER_INFO_TYPE { ProviderInfoLspCategories, ProviderInfoAudit, } WSC_PROVIDER_INFO_TYPE
-type	LPNSPV2STARTUP		typedef _Must_inspect_result_ INT(__stdcall *LPNSPV2STARTUP)(_In_ LPGUID lpProviderId, LPVOID *ppvClientSessionArg)
+type	LPNSPV2STARTUP		typedef _Must_inspect_result_ INT(__stdcall *LPNSPV2STARTUP)(_In_ LPGUID lpProviderId, _Outptr_ LPVOID *ppvClientSessionArg)
 type	LPNSPV2CLEANUP		typedef INT(__stdcall *LPNSPV2CLEANUP)(_In_ LPGUID lpProviderId, _In_ LPVOID pvClientSessionArg)
 type	LPNSPV2LOOKUPSERVICEBEGIN		typedef INT(__stdcall *LPNSPV2LOOKUPSERVICEBEGIN)(_In_ LPGUID lpProviderId, _In_ LPWSAQUERYSET2W lpqsRestrictions, _In_ DWORD dwControlFlags, _In_ LPVOID lpvClientSessionArg, _Out_ LPHANDLE lphLookup)
 type	LPNSPV2LOOKUPSERVICENEXTEX		typedef void(__stdcall *LPNSPV2LOOKUPSERVICENEXTEX)(_In_ HANDLE hAsyncCall, _In_ HANDLE hLookup, _In_ DWORD dwControlFlags, _In_ LPDWORD lpdwBufferLength, _Out_ LPWSAQUERYSET2W lpqsResults)

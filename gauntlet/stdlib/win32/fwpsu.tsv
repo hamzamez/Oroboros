@@ -1,9 +1,9 @@
-fn	FwpsOpenToken0	dll=fwpuclnt x86=20	DWORD __stdcall FwpsOpenToken0(HANDLE engineHandle, LUID modifiedId, DWORD desiredAccess, HANDLE *accessToken)
+fn	FwpsOpenToken0	dll=fwpuclnt x86=20	DWORD __stdcall FwpsOpenToken0(IN HANDLE engineHandle, IN LUID modifiedId, IN DWORD desiredAccess, OUT HANDLE *accessToken)
 fn	FwpsAleEndpointGetById0	dll=fwpuclnt x86=16	DWORD __stdcall FwpsAleEndpointGetById0(_In_ HANDLE engineHandle, _In_ UINT64 endpointId, _Out_ FWPS_ALE_ENDPOINT_PROPERTIES0 **properties)
 fn	FwpsAleEndpointCreateEnumHandle0	dll=fwpuclnt x86=12	DWORD __stdcall FwpsAleEndpointCreateEnumHandle0(_In_ HANDLE engineHandle, _In_opt_ const FWPS_ALE_ENDPOINT_ENUM_TEMPLATE0 *enumTemplate, _Out_ HANDLE *enumHandle)
-fn	FwpsAleEndpointEnum0	dll=fwpuclnt x86=20	DWORD __stdcall FwpsAleEndpointEnum0(_In_ HANDLE engineHandle, _In_ HANDLE enumHandle, _In_ UINT32 numEntriesRequested, FWPS_ALE_ENDPOINT_PROPERTIES0 ***entries, _Out_ UINT32 *numEntriesReturned)
+fn	FwpsAleEndpointEnum0	dll=fwpuclnt x86=20	DWORD __stdcall FwpsAleEndpointEnum0(_In_ HANDLE engineHandle, _In_ HANDLE enumHandle, _In_ UINT32 numEntriesRequested, _Outptr_result_buffer_(*numEntriesReturned) FWPS_ALE_ENDPOINT_PROPERTIES0 ***entries, _Out_ UINT32 *numEntriesReturned)
 fn	FwpsAleEndpointDestroyEnumHandle0	dll=fwpuclnt x86=8	DWORD __stdcall FwpsAleEndpointDestroyEnumHandle0(_In_ HANDLE engineHandle, _Inout_ HANDLE enumHandle)
-fn	FwpsAleEndpointGetSecurityInfo0	dll=fwpuclnt x86=28	DWORD __stdcall FwpsAleEndpointGetSecurityInfo0(_In_ HANDLE engineHandle, _In_ SECURITY_INFORMATION securityInfo, PSID *sidOwner, PSID *sidGroup, PACL *dacl, PACL *sacl, PSECURITY_DESCRIPTOR *securityDescriptor)
+fn	FwpsAleEndpointGetSecurityInfo0	dll=fwpuclnt x86=28	DWORD __stdcall FwpsAleEndpointGetSecurityInfo0(_In_ HANDLE engineHandle, _In_ SECURITY_INFORMATION securityInfo, _Outptr_result_maybenull_ PSID *sidOwner, _Outptr_result_maybenull_ PSID *sidGroup, _Outptr_result_maybenull_ PACL *dacl, _Outptr_result_maybenull_ PACL *sacl, _Outptr_ PSECURITY_DESCRIPTOR *securityDescriptor)
 fn	FwpsAleEndpointSetSecurityInfo0	dll=fwpuclnt x86=24	DWORD __stdcall FwpsAleEndpointSetSecurityInfo0(_In_ HANDLE engineHandle, _In_ SECURITY_INFORMATION securityInfo, _In_opt_ const SID *sidOwner, _In_opt_ const SID *sidGroup, _In_opt_ const ACL *dacl, _In_opt_ const ACL *sacl)
 const	FWPS_BUILTIN_KM_LAYER_MAX	87
 const	FWPS_FIELD_INBOUND_TRANSPORT_V4_ICMP_TYPE	4

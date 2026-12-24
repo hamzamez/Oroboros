@@ -60,12 +60,12 @@ module windows/memoryapi {
     pub MemoryPartitionInfo = 0
     pub MemoryPartitionDedicatedMemoryInfo = 1
 }
+// left out, SAL says _When_ of a pointer, and no more: VirtualFreeEx
 // left out, UTF-16 text: OpenFileMappingFromApp
 // left out, a pointer to what the header does not say: DiscardVirtualMemory, FlushViewOfFile, GetWriteWatch, MapUserPhysicalPages, OfferVirtualMemory, QueryVirtualMemoryInformation, ReadProcessMemory, ReclaimVirtualMemory, ResetWriteWatch, SetProcessValidCallTargets, SetProcessValidCallTargetsForMappedView, UnmapViewOfFile, UnmapViewOfFile2, UnmapViewOfFileEx, UnregisterBadMemoryNotification, VirtualLock, VirtualProtect, VirtualProtectEx, VirtualProtectFromApp, VirtualUnlock, VirtualUnlockEx, WriteProcessMemory
-// left out, a pointer whose direction the header does not say: GetMemoryNumaPerformanceInformation, VirtualFreeEx
 // left out, a table of MEM_EXTENDED_PARAMETER, and a C table here is of bytes: CreateFileMapping2, MapViewOfFile3, MapViewOfFile3FromApp, VirtualAlloc2, VirtualAlloc2FromApp
 // left out, a table of ULONG_PTR, and a C table here is of bytes: AllocateUserPhysicalPages, AllocateUserPhysicalPages2, AllocateUserPhysicalPagesNuma, FreeUserPhysicalPages
 // left out, a table of WIN32_MEMORY_RANGE_ENTRY, and a C table here is of bytes: PrefetchVirtualMemory
-// left out, an address answered through a pointer: RegisterBadMemoryNotification
+// left out, an address answered through a pointer: GetMemoryNumaPerformanceInformation, RegisterBadMemoryNotification
 // left out, it answers an address: MapViewOfFile, MapViewOfFileEx, MapViewOfFileFromApp, MapViewOfFileNuma2, VirtualAllocEx, VirtualAllocExNuma, VirtualAllocFromApp
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): CreateFileMappingNumaW, CreateFileMappingW, OpenFileMappingW

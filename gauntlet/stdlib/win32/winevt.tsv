@@ -1,4 +1,4 @@
-fn	EvtOpenSession	dll=wevtapi x86=16	EVT_HANDLE __stdcall EvtOpenSession(EVT_LOGIN_CLASS LoginClass, PVOID Login, _Reserved_ DWORD Timeout, _Reserved_ DWORD Flags)
+fn	EvtOpenSession	dll=wevtapi x86=16	EVT_HANDLE __stdcall EvtOpenSession(EVT_LOGIN_CLASS LoginClass, _When_((LoginClass == EvtRpcLogin), _In_reads_bytes_(sizeof(EVT_RPC_LOGIN))) PVOID Login, _Reserved_ DWORD Timeout, _Reserved_ DWORD Flags)
 fn	EvtClose	dll=wevtapi x86=4	_Success_(return != 0) BOOL __stdcall EvtClose(_In_ _Post_invalid_ EVT_HANDLE Object)
 fn	EvtCancel	dll=wevtapi x86=4	BOOL __stdcall EvtCancel(_In_opt_ EVT_HANDLE Object)
 fn	EvtGetExtendedStatus	dll=wevtapi x86=12	_Success_(return == 0L) DWORD __stdcall EvtGetExtendedStatus(DWORD BufferSize, _Out_writes_to_opt_(BufferSize, *BufferUsed) LPWSTR Buffer, _Out_ PDWORD BufferUsed)

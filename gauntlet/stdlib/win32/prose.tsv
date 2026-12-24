@@ -14,8 +14,6 @@ minwinbase.SECURITY_ATTRIBUTES	size	nLength	its page: "The size, in bytes, of th
 processthreadsapi.OpenProcessToken	sal	TokenHandle _Out_	its page: a pointer to a handle that identifies the newly opened access token when the function returns
 processthreadsapi.OpenThreadToken	sal	TokenHandle _Out_	its page: a pointer to a variable that receives the handle to the newly opened access token
 processthreadsapi.STARTUPINFOA	size	cb	its page: "The size of the structure, in bytes", and its example sets it
-psapi.K32GetPerformanceInfo	sal	pPerformanceInformation _Out_	its page: "a pointer to a PERFORMANCE_INFORMATION structure that receives the performance information"
-psapi.PERFORMANCE_INFORMATION	size	cb	its page: "The size of this structure, in bytes"
 setupapi.SetupDiCreateDevRegKeyA	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
 setupapi.SetupDiCreateDeviceInfoList	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
 setupapi.SetupDiCreateDeviceInfoListExA	niche	-1	its page: INVALID_HANDLE_VALUE where it fails

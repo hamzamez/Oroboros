@@ -1,0 +1,52 @@
+// lmuse.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/lmuse.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/lmuse {
+    use windows/minwindef
+    pub fn NetUseEnum(UncServerName ∈ Option(ptr), LevelFlags ∈ minwindef.DWORD, BufPtr ∈ Option(ptr), PreferedMaximumSize ∈ minwindef.DWORD, ResumeHandle ∈ Option(ptr)) (EntriesRead ∈ minwindef.DWORD, TotalEntries ∈ minwindef.DWORD, r ∈ minwindef.DWORD) { host expr call NetUseEnum(UncServerName, LevelFlags, BufPtr, PreferedMaximumSize, &EntriesRead, &TotalEntries, ResumeHandle) stdcall lib "netapi32" }
+    pub fn NetUseEnum_ResumeHandle(UncServerName ∈ Option(ptr), LevelFlags ∈ minwindef.DWORD, BufPtr ∈ Option(ptr), PreferedMaximumSize ∈ minwindef.DWORD, ResumeHandle ∈ minwindef.DWORD inout) (EntriesRead ∈ minwindef.DWORD, TotalEntries ∈ minwindef.DWORD, r ∈ minwindef.DWORD) { host expr call NetUseEnum(UncServerName, LevelFlags, BufPtr, PreferedMaximumSize, &EntriesRead, &TotalEntries, &ResumeHandle) stdcall lib "netapi32" }
+    pub USE_FLAG_GLOBAL_MAPPING = 65536
+    pub USE_LOCAL_PARMNUM = 1
+    pub USE_REMOTE_PARMNUM = 2
+    pub USE_PASSWORD_PARMNUM = 3
+    pub USE_ASGTYPE_PARMNUM = 4
+    pub USE_USERNAME_PARMNUM = 5
+    pub USE_DOMAINNAME_PARMNUM = 6
+    pub USE_FLAGS_PARMNUM = 7
+    pub USE_AUTHIDENTITY_PARMNUM = 8
+    pub USE_SD_PARMNUM = 9
+    pub USE_OPTIONS_PARMNUM = 10
+    pub USE_OK = 0
+    pub USE_PAUSED = 1
+    pub USE_SESSLOST = 2
+    pub USE_DISCONN = 2
+    pub USE_NETERR = 3
+    pub USE_CONN = 4
+    pub USE_RECONN = 5
+    pub USE_WILDCARD = 4294967295
+    pub USE_DISKDEV = 0
+    pub USE_SPOOLDEV = 1
+    pub USE_CHARDEV = 2
+    pub USE_IPC = 3
+    pub CREATE_NO_CONNECT = 1
+    pub CREATE_BYPASS_CSC = 2
+    pub CREATE_CRED_RESET = 4
+    pub USE_DEFAULT_CREDENTIALS = 4
+    pub CREATE_REQUIRE_CONNECTION_INTEGRITY = 8
+    pub CREATE_REQUIRE_CONNECTION_PRIVACY = 16
+    pub CREATE_PERSIST_MAPPING = 32
+    pub CREATE_WRITE_THROUGH_SEMANTICS = 64
+    pub CREATE_GLOBAL_MAPPING = 256
+    pub USE_OPTION_DEFERRED_CONNECTION_PARAMS = 1130784068
+    pub USE_OPTION_TRANSPORT_PARAMS = 1348563540
+    pub USE_OPTION_SMB_COMPRESSION_PARAMS = 1349349187
+    pub USE_OPTION_BLOCK_NTLM_PARAMS = 1315925058
+    pub UseTransportType_None = 0
+    pub UseTransportType_Wsk = 1
+    pub UseTransportType_Quic = 2
+    pub NoneFlag = 0
+    pub TcpPortSetFlag = 1
+    pub QuicPortSetFlag = 2
+    pub RdmaPortSetFlag = 4
+}
+// left out, SAL says _When_ of a pointer, and no more: NetUseAdd
+// left out, UTF-16 text: NetUseDel, NetUseGetInfo

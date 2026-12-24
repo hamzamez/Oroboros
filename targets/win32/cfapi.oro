@@ -38,6 +38,7 @@ module windows/cfapi {
     pub fn CfReleaseProtectedHandle(ProtectedHandle ∈ winnt.HANDLE) () { host stmt call CfReleaseProtectedHandle stdcall lib "cldapi" }
     pub fn CfCloseHandle(FileHandle ∈ winnt.HANDLE) () { host stmt call CfCloseHandle stdcall lib "cldapi" }
     pub fn CfConvertToPlaceholder(FileHandle ∈ winnt.HANDLE, FileIdentity ∈ Array(0..255), ConvertFlags ∈ CF_CONVERT_FLAGS, Overlapped ∈ Option(ptr)) (ConvertUsn ∈ winnt.USN, r ∈ winnt.HRESULT) where len(FileIdentity) <= 2^32-1 ensure FileIdentity' == FileIdentity { host expr call CfConvertToPlaceholder(FileHandle, FileIdentity, len(FileIdentity), ConvertFlags, &ConvertUsn, Overlapped) stdcall lib "cldapi" }
+    pub fn CfConvertToPlaceholder_null(FileHandle ∈ winnt.HANDLE, FileIdentityLength ∈ minwindef.DWORD, ConvertFlags ∈ CF_CONVERT_FLAGS, Overlapped ∈ Option(ptr)) (ConvertUsn ∈ winnt.USN, r ∈ winnt.HRESULT) where FileIdentityLength == 0 { host expr call CfConvertToPlaceholder(FileHandle, NULL, FileIdentityLength, ConvertFlags, &ConvertUsn, Overlapped) stdcall lib "cldapi" }
     pub fn CfRevertPlaceholder(FileHandle ∈ winnt.HANDLE, RevertFlags ∈ CF_REVERT_FLAGS, Overlapped ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call CfRevertPlaceholder stdcall lib "cldapi" }
     pub fn CfHydratePlaceholder(FileHandle ∈ winnt.HANDLE, StartingOffset ∈ winnt.LARGE_INTEGER, Length ∈ winnt.LARGE_INTEGER, HydrateFlags ∈ CF_HYDRATE_FLAGS, Overlapped ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call CfHydratePlaceholder stdcall lib "cldapi" }
     pub fn CfDehydratePlaceholder(FileHandle ∈ winnt.HANDLE, StartingOffset ∈ winnt.LARGE_INTEGER, Length ∈ winnt.LARGE_INTEGER, DehydrateFlags ∈ CF_DEHYDRATE_FLAGS, Overlapped ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call CfDehydratePlaceholder stdcall lib "cldapi" }
@@ -240,6 +241,7 @@ module windows/cfapi {
     pub CF_PLACEHOLDER_RANGE_INFO_MODIFIED = 3
 }
 // left out, CF_OPERATION_INFO: it holds an address, and a program has none to give: CfExecute
+// left out, SAL says _Out_bytecapcount_ of a pointer, and no more: CfGetPlaceholderInfo, CfGetPlaceholderRangeInfo
 // left out, UTF-16 text: CfConnectSyncRoot, CfCreatePlaceholders, CfGetSyncRootInfoByPath, CfOpenFileWithOplock, CfRegisterSyncRoot, CfReportSyncStatus, CfUnregisterSyncRoot
-// left out, a pointer to what the header does not say: CfGetPlaceholderInfo, CfGetPlaceholderRangeInfo, CfGetPlaceholderStateFromFileInfo, CfGetSyncRootInfoByHandle
+// left out, a pointer to what the header does not say: CfGetPlaceholderStateFromFileInfo, CfGetSyncRootInfoByHandle
 // left out, a table of CF_FILE_RANGE, and a C table here is of bytes: CfUpdatePlaceholder

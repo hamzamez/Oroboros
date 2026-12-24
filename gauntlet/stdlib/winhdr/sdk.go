@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"strconv"
 	"strings"
 )
@@ -95,6 +96,11 @@ type Header struct {
 	IsSDK  []bool // of each file, that it is of the SDK's um or shared
 }
 
+// IN, OUT and OPTIONAL are defined as nothing by a dozen headers, most of them where nobody has: each stands for itself before every header read.
+var standing = regexp.MustCompile(`(?m)^#include `)
+
+const words3 = "#undef IN\n#define IN IN\n#undef OUT\n#define OUT OUT\n#undef OPTIONAL\n#define OPTIONAL OPTIONAL\n"
+
 // Preprocess is the unit after clang's preprocessor, its macros kept.
 func Preprocess(clang, sdk, triple string, u Unit) ([]byte, error) {
 	dir, err := os.MkdirTemp("", "winhdr")
@@ -102,13 +108,14 @@ func Preprocess(clang, sdk, triple string, u Unit) ([]byte, error) {
 		return nil, err
 	}
 	defer os.RemoveAll(dir)
-	if err := os.WriteFile(filepath.Join(dir, "sal.h"), []byte("#pragma once\n"), 0o644); err != nil {
-		return nil, err
+	// specstrings.h ends in specstrings_strict.h, which defines the family of _Outptr_ and SAL's first names as nothing, and it is not read; it is no_sal2.h that follows where nobody defines _Outptr_, and it stands for
+	// itself here
+	for name, text := range map[string]string{"sal.h": "#pragma once\n#define _Outptr_ _Outptr_\n", "specstrings_strict.h": "", "unit.c": standing.ReplaceAllString(u.Source(), words3+"$0")} {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(text), 0o644); err != nil {
+			return nil, err
+		}
 	}
 	src := filepath.Join(dir, "unit.c")
-	if err := os.WriteFile(src, []byte(u.Source()), 0o644); err != nil {
-		return nil, err
-	}
 	var out, errs bytes.Buffer
 	c := exec.Command(clang, "-E", "-dD", "-w", "--target="+triple, "-I", dir, "-isystem", filepath.Join(sdk, "um"), "-isystem", filepath.Join(sdk, "shared"), src)
 	c.Stdout, c.Stderr = &out, &errs

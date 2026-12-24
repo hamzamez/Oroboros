@@ -1,15 +1,15 @@
-fn	CryptSIPGetSignedDataMsg	dll=wintrust x86=20	extern BOOL __stdcall CryptSIPGetSignedDataMsg(SIP_SUBJECTINFO *pSubjectInfo, DWORD *pdwEncodingType, DWORD dwIndex, DWORD *pcbSignedDataMsg, BYTE *pbSignedDataMsg)
-fn	CryptSIPPutSignedDataMsg	dll=wintrust x86=20	extern BOOL __stdcall CryptSIPPutSignedDataMsg(SIP_SUBJECTINFO *pSubjectInfo, DWORD dwEncodingType, DWORD *pdwIndex, DWORD cbSignedDataMsg, BYTE *pbSignedDataMsg)
-fn	CryptSIPCreateIndirectData	dll=wintrust x86=12	extern BOOL __stdcall CryptSIPCreateIndirectData(SIP_SUBJECTINFO *pSubjectInfo, DWORD *pcbIndirectData, SIP_INDIRECT_DATA *pIndirectData)
-fn	CryptSIPVerifyIndirectData	dll=wintrust x86=8	extern BOOL __stdcall CryptSIPVerifyIndirectData(SIP_SUBJECTINFO *pSubjectInfo, SIP_INDIRECT_DATA *pIndirectData)
-fn	CryptSIPRemoveSignedDataMsg	dll=wintrust x86=8	extern BOOL __stdcall CryptSIPRemoveSignedDataMsg(SIP_SUBJECTINFO *pSubjectInfo, DWORD dwIndex)
-fn	CryptSIPLoad	dll=crypt32 x86=12	extern BOOL __stdcall CryptSIPLoad(const GUID *pgSubject, DWORD dwFlags, SIP_DISPATCH_INFO *pSipDispatch)
-fn	CryptSIPRetrieveSubjectGuid	dll=crypt32 x86=12	extern BOOL __stdcall CryptSIPRetrieveSubjectGuid(LPCWSTR FileName, HANDLE hFileIn, GUID *pgSubject)
-fn	CryptSIPRetrieveSubjectGuidForCatalogFile	dll=crypt32 x86=12	extern BOOL __stdcall CryptSIPRetrieveSubjectGuidForCatalogFile(LPCWSTR FileName, HANDLE hFileIn, GUID *pgSubject)
-fn	CryptSIPAddProvider	dll=crypt32 x86=4	extern BOOL __stdcall CryptSIPAddProvider(SIP_ADD_NEWPROVIDER *psNewProv)
-fn	CryptSIPRemoveProvider	dll=crypt32 x86=4	extern BOOL __stdcall CryptSIPRemoveProvider(GUID *pgProv)
+fn	CryptSIPGetSignedDataMsg	dll=wintrust x86=20	extern BOOL __stdcall CryptSIPGetSignedDataMsg(IN SIP_SUBJECTINFO *pSubjectInfo, OUT DWORD *pdwEncodingType, IN DWORD dwIndex, IN OUT DWORD *pcbSignedDataMsg, OUT BYTE *pbSignedDataMsg)
+fn	CryptSIPPutSignedDataMsg	dll=wintrust x86=20	extern BOOL __stdcall CryptSIPPutSignedDataMsg(IN SIP_SUBJECTINFO *pSubjectInfo, IN DWORD dwEncodingType, OUT DWORD *pdwIndex, IN DWORD cbSignedDataMsg, IN BYTE *pbSignedDataMsg)
+fn	CryptSIPCreateIndirectData	dll=wintrust x86=12	extern BOOL __stdcall CryptSIPCreateIndirectData(IN SIP_SUBJECTINFO *pSubjectInfo, IN OUT DWORD *pcbIndirectData, OUT SIP_INDIRECT_DATA *pIndirectData)
+fn	CryptSIPVerifyIndirectData	dll=wintrust x86=8	extern BOOL __stdcall CryptSIPVerifyIndirectData(IN SIP_SUBJECTINFO *pSubjectInfo, IN SIP_INDIRECT_DATA *pIndirectData)
+fn	CryptSIPRemoveSignedDataMsg	dll=wintrust x86=8	extern BOOL __stdcall CryptSIPRemoveSignedDataMsg(IN SIP_SUBJECTINFO *pSubjectInfo, IN DWORD dwIndex)
+fn	CryptSIPLoad	dll=crypt32 x86=12	extern BOOL __stdcall CryptSIPLoad(IN const GUID *pgSubject, IN DWORD dwFlags, IN OUT SIP_DISPATCH_INFO *pSipDispatch)
+fn	CryptSIPRetrieveSubjectGuid	dll=crypt32 x86=12	extern BOOL __stdcall CryptSIPRetrieveSubjectGuid(IN LPCWSTR FileName, IN OPTIONAL HANDLE hFileIn, OUT GUID *pgSubject)
+fn	CryptSIPRetrieveSubjectGuidForCatalogFile	dll=crypt32 x86=12	extern BOOL __stdcall CryptSIPRetrieveSubjectGuidForCatalogFile(IN LPCWSTR FileName, IN OPTIONAL HANDLE hFileIn, OUT GUID *pgSubject)
+fn	CryptSIPAddProvider	dll=crypt32 x86=4	extern BOOL __stdcall CryptSIPAddProvider(IN SIP_ADD_NEWPROVIDER *psNewProv)
+fn	CryptSIPRemoveProvider	dll=crypt32 x86=4	extern BOOL __stdcall CryptSIPRemoveProvider(IN GUID *pgProv)
 fn	CryptSIPGetCaps	dll=wintrust x86=8	extern BOOL __stdcall CryptSIPGetCaps(_In_ SIP_SUBJECTINFO *pSubjInfo, _Inout_ SIP_CAP_SET *pCaps)
-fn	CryptSIPGetSealedDigest	dll=wintrust x86=20	extern _Success_(return != 0) BOOL __stdcall CryptSIPGetSealedDigest(_In_ SIP_SUBJECTINFO *pSubjectInfo, const BYTE *pSig, _In_ DWORD dwSig, _Out_writes_opt_(*pcbDigest) BYTE *pbDigest, _Inout_ DWORD *pcbDigest)
+fn	CryptSIPGetSealedDigest	dll=wintrust x86=20	extern _Success_(return != 0) BOOL __stdcall CryptSIPGetSealedDigest(_In_ SIP_SUBJECTINFO *pSubjectInfo, _In_opt_count_(dwSig) const BYTE *pSig, _In_ DWORD dwSig, _Out_writes_opt_(*pcbDigest) BYTE *pbDigest, _Inout_ DWORD *pcbDigest)
 type	SIP_SUBJECTINFO,LPSIP_SUBJECTINFO	pack=8	typedef struct SIP_SUBJECTINFO_ { DWORD cbSize; GUID *pgSubjectType; HANDLE hFile; LPCWSTR pwsFileName; LPCWSTR pwsDisplayName; DWORD dwReserved1; DWORD dwIntVersion; HCRYPTPROV hProv; CRYPT_ALGORITHM_IDENTIFIER DigestAlgorithm; DWORD dwFlags; DWORD dwEncodingType; DWORD dwReserved2; DWORD fdwCAPISettings; DWORD fdwSecuritySettings; DWORD dwIndex; DWORD dwUnionChoice; union { struct MS_ADDINFO_FLAT_ *psFlat; struct MS_ADDINFO_CATALOGMEMBER_ *psCatMember; struct MS_ADDINFO_BLOB_ *psBlob; struct MS_ADDINFO_DETACHEDSIG_ *psDetachedSig; }; LPVOID pClientData; } SIP_SUBJECTINFO, *LPSIP_SUBJECTINFO
 type	MS_ADDINFO_FLAT,PMS_ADDINFO_FLAT	pack=8	typedef struct MS_ADDINFO_FLAT_ { DWORD cbStruct; struct SIP_INDIRECT_DATA_ *pIndirectData; } MS_ADDINFO_FLAT, *PMS_ADDINFO_FLAT
 type	MS_ADDINFO_CATALOGMEMBER,PMS_ADDINFO_CATALOGMEMBER	pack=8	typedef struct MS_ADDINFO_CATALOGMEMBER_ { DWORD cbStruct; struct CRYPTCATSTORE_ *pStore; struct CRYPTCATMEMBER_ *pMember; } MS_ADDINFO_CATALOGMEMBER, *PMS_ADDINFO_CATALOGMEMBER
@@ -18,10 +18,10 @@ type	MS_ADDINFO_DETACHEDSIG,PMS_ADDINFO_DETACHEDSIG	pack=8	typedef struct MS_ADD
 type	SIP_CAP_SET_V3,PSIP_CAP_SET_V3	pack=8	typedef struct _SIP_CAP_SET_V3 { DWORD cbSize; DWORD dwVersion; BOOL isMultiSign; union { DWORD dwFlags; DWORD dwReserved; }; } SIP_CAP_SET_V3, *PSIP_CAP_SET_V3
 type	SIP_CAP_SET		typedef SIP_CAP_SET_V3 SIP_CAP_SET
 type	SIP_INDIRECT_DATA,PSIP_INDIRECT_DATA	pack=8	typedef struct SIP_INDIRECT_DATA_ { CRYPT_ATTRIBUTE_TYPE_VALUE Data; CRYPT_ALGORITHM_IDENTIFIER DigestAlgorithm; CRYPT_HASH_BLOB Digest; } SIP_INDIRECT_DATA, *PSIP_INDIRECT_DATA
-type	pCryptSIPGetSignedDataMsg		typedef BOOL(__stdcall *pCryptSIPGetSignedDataMsg)(SIP_SUBJECTINFO *pSubjectInfo, DWORD *pdwEncodingType, DWORD dwIndex, DWORD *pcbSignedDataMsg, BYTE *pbSignedDataMsg)
-type	pCryptSIPPutSignedDataMsg		typedef BOOL(__stdcall *pCryptSIPPutSignedDataMsg)(SIP_SUBJECTINFO *pSubjectInfo, DWORD dwEncodingType, DWORD *pdwIndex, DWORD cbSignedDataMsg, BYTE *pbSignedDataMsg)
-type	pCryptSIPCreateIndirectData		typedef BOOL(__stdcall *pCryptSIPCreateIndirectData)(SIP_SUBJECTINFO *pSubjectInfo, DWORD *pcbIndirectData, SIP_INDIRECT_DATA *pIndirectData)
-type	pCryptSIPVerifyIndirectData		typedef BOOL(__stdcall *pCryptSIPVerifyIndirectData)(SIP_SUBJECTINFO *pSubjectInfo, SIP_INDIRECT_DATA *pIndirectData)
-type	pCryptSIPRemoveSignedDataMsg		typedef BOOL(__stdcall *pCryptSIPRemoveSignedDataMsg)(SIP_SUBJECTINFO *pSubjectInfo, DWORD dwIndex)
+type	pCryptSIPGetSignedDataMsg		typedef BOOL(__stdcall *pCryptSIPGetSignedDataMsg)(IN SIP_SUBJECTINFO *pSubjectInfo, OUT DWORD *pdwEncodingType, IN DWORD dwIndex, IN OUT DWORD *pcbSignedDataMsg, OUT BYTE *pbSignedDataMsg)
+type	pCryptSIPPutSignedDataMsg		typedef BOOL(__stdcall *pCryptSIPPutSignedDataMsg)(IN SIP_SUBJECTINFO *pSubjectInfo, IN DWORD dwEncodingType, OUT DWORD *pdwIndex, IN DWORD cbSignedDataMsg, IN BYTE *pbSignedDataMsg)
+type	pCryptSIPCreateIndirectData		typedef BOOL(__stdcall *pCryptSIPCreateIndirectData)(IN SIP_SUBJECTINFO *pSubjectInfo, IN OUT DWORD *pcbIndirectData, OUT SIP_INDIRECT_DATA *pIndirectData)
+type	pCryptSIPVerifyIndirectData		typedef BOOL(__stdcall *pCryptSIPVerifyIndirectData)(IN SIP_SUBJECTINFO *pSubjectInfo, IN SIP_INDIRECT_DATA *pIndirectData)
+type	pCryptSIPRemoveSignedDataMsg		typedef BOOL(__stdcall *pCryptSIPRemoveSignedDataMsg)(IN SIP_SUBJECTINFO *pSubjectInfo, IN DWORD dwIndex)
 type	SIP_DISPATCH_INFO,LPSIP_DISPATCH_INFO	pack=8	typedef struct SIP_DISPATCH_INFO_ { DWORD cbSize; HANDLE hSIP; pCryptSIPGetSignedDataMsg pfGet; pCryptSIPPutSignedDataMsg pfPut; pCryptSIPCreateIndirectData pfCreate; pCryptSIPVerifyIndirectData pfVerify; pCryptSIPRemoveSignedDataMsg pfRemove; } SIP_DISPATCH_INFO, *LPSIP_DISPATCH_INFO
 type	SIP_ADD_NEWPROVIDER,PSIP_ADD_NEWPROVIDER	pack=8	typedef struct SIP_ADD_NEWPROVIDER_ { DWORD cbStruct; GUID *pgSubject; WCHAR *pwszDLLFileName; WCHAR *pwszMagicNumber; WCHAR *pwszIsFunctionName; WCHAR *pwszGetFuncName; WCHAR *pwszPutFuncName; WCHAR *pwszCreateFuncName; WCHAR *pwszVerifyFuncName; WCHAR *pwszRemoveFuncName; WCHAR *pwszIsFunctionNameFmt2; PWSTR pwszGetCapFuncName; } SIP_ADD_NEWPROVIDER, *PSIP_ADD_NEWPROVIDER

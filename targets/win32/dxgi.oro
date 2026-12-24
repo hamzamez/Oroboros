@@ -11,4 +11,4 @@ module windows/dxgi {
     pub set DXGI_SWAP_EFFECT = -2^31..2^31-1
     pub set DXGI_USAGE = 0..2^32-1
 }
-// left out, a pointer whose direction the header does not say: CreateDXGIFactory, CreateDXGIFactory1
+// left out, an address answered through a pointer: CreateDXGIFactory, CreateDXGIFactory1

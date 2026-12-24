@@ -206,8 +206,6 @@ module windows/d3dkmthk {
     pub set D3DKMT_UPDATEOVERLAY = record { hDevice ∈ d3dukmdt.D3DKMT_HANDLE, hOverlay ∈ d3dukmdt.D3DKMT_HANDLE, OverlayInfo ∈ d3dukmdt.D3DDDI_KERNELOVERLAYINFO }
     repr D3DKMT_UPDATEOVERLAY c(hDevice, hOverlay, OverlayInfo)
     pub set D3DKMT_VIDPNSOURCEOWNER_TYPE = -2^31..2^31-1
-    pub set D3DKMT_WAITFORIDLE = record { hDevice ∈ d3dukmdt.D3DKMT_HANDLE }
-    repr D3DKMT_WAITFORIDLE c(hDevice)
     pub set D3DKMT_WAITFORVERTICALBLANKEVENT = record { hAdapter ∈ d3dukmdt.D3DKMT_HANDLE, hDevice ∈ d3dukmdt.D3DKMT_HANDLE, VidPnSourceId ∈ d3dukmdt.D3DDDI_VIDEO_PRESENT_SOURCE_ID }
     repr D3DKMT_WAITFORVERTICALBLANKEVENT c(hAdapter, hDevice, VidPnSourceId)
     pub set KMTQUERYADAPTERINFOTYPE = -2^31..2^31-1
@@ -232,7 +230,6 @@ module windows/d3dkmthk {
     pub fn D3DKMTGetScanLine(a1 ∈ D3DKMT_GETSCANLINE inout) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTGetScanLine(&a1) stdcall lib "gdi32" }
     pub fn D3DKMTSetQueuedLimit(a1 ∈ D3DKMT_SETQUEUEDLIMIT) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTSetQueuedLimit(&a1) stdcall lib "gdi32" }
     pub fn D3DKMTCheckOcclusion(a1 ∈ D3DKMT_CHECKOCCLUSION) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTCheckOcclusion(&a1) stdcall lib "gdi32" }
-    pub fn D3DKMTWaitForIdle(a1 ∈ D3DKMT_WAITFORIDLE) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTWaitForIdle(&a1) stdcall lib "gdi32" }
     pub fn D3DKMTCheckMonitorPowerState(a1 ∈ D3DKMT_CHECKMONITORPOWERSTATE) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTCheckMonitorPowerState(&a1) stdcall lib "gdi32" }
     pub fn D3DKMTCheckExclusiveOwnership() (r ∈ winnt.BOOLEAN) { host expr call D3DKMTCheckExclusiveOwnership stdcall lib "gdi32" }
     pub fn D3DKMTCheckVidPnExclusiveOwnership(a1 ∈ D3DKMT_CHECKVIDPNEXCLUSIVEOWNERSHIP) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTCheckVidPnExclusiveOwnership(&a1) stdcall lib "gdi32" }
@@ -942,3 +939,4 @@ module windows/d3dkmthk {
 // left out, D3DKMT_WAITFORVERTICALBLANKEVENT2: its field ObjectHandleArray is an array of D3DKMT_PTR_TYPE, and only bytes are held inside a record: D3DKMTWaitForVerticalBlankEvent2
 // left out, a handle of the program's written again through a pointer: D3DKMTGetPresentQueueEvent
 // left out, a table of D3DKMT_HANDLE, and a C table here is of bytes: D3DKMTShareObjects
+// left out, the header says IN or OUT of it, and not that it is one: D3DKMTWaitForIdle

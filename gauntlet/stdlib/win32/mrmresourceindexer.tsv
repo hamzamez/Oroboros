@@ -11,15 +11,15 @@ fn	MrmIndexFileAutoQualifiers	dll=mrmsupport x86=8	extern HRESULT __stdcall MrmI
 fn	MrmIndexResourceContainerAutoQualifiers	dll=mrmsupport x86=8	extern HRESULT __stdcall MrmIndexResourceContainerAutoQualifiers(_In_ struct MrmResourceIndexerHandle indexer, _In_ PCWSTR containerPath)
 fn	MrmCreateResourceFile	dll=mrmsupport x86=16	extern HRESULT __stdcall MrmCreateResourceFile(_In_ struct MrmResourceIndexerHandle indexer, _In_ enum MrmPackagingMode packagingMode, _In_ enum MrmPackagingOptions packagingOptions, _In_ PCWSTR outputDirectory)
 fn	MrmCreateResourceFileWithChecksum	dll=mrmsupport x86=20	extern HRESULT __stdcall MrmCreateResourceFileWithChecksum(_In_ struct MrmResourceIndexerHandle indexer, _In_ enum MrmPackagingMode packagingMode, _In_ enum MrmPackagingOptions packagingOptions, _In_ ULONG checksum, _In_ PCWSTR outputDirectory)
-fn	MrmCreateResourceFileInMemory	dll=mrmsupport x86=20	extern HRESULT __stdcall MrmCreateResourceFileInMemory(_In_ struct MrmResourceIndexerHandle indexer, _In_ enum MrmPackagingMode packagingMode, _In_ enum MrmPackagingOptions packagingOptions, BYTE **outputPriData, _Out_ ULONG *outputPriSize)
+fn	MrmCreateResourceFileInMemory	dll=mrmsupport x86=20	extern HRESULT __stdcall MrmCreateResourceFileInMemory(_In_ struct MrmResourceIndexerHandle indexer, _In_ enum MrmPackagingMode packagingMode, _In_ enum MrmPackagingOptions packagingOptions, _Outptr_result_bytebuffer_(*outputPriSize) BYTE **outputPriData, _Out_ ULONG *outputPriSize)
 fn	MrmPeekResourceIndexerMessages	dll=mrmsupport x86=12	extern HRESULT __stdcall MrmPeekResourceIndexerMessages(_In_ struct MrmResourceIndexerHandle handle, _Out_writes_(*numMsgs) struct MrmResourceIndexerMessage **messages, _Out_ ULONG *numMsgs)
 fn	MrmDestroyIndexerAndMessages	dll=mrmsupport x86=4	extern HRESULT __stdcall MrmDestroyIndexerAndMessages(_In_ struct MrmResourceIndexerHandle indexer)
 fn	MrmFreeMemory	dll=mrmsupport x86=4	extern HRESULT __stdcall MrmFreeMemory(_In_ BYTE *data)
 fn	MrmDumpPriFile	dll=mrmsupport x86=16	extern HRESULT __stdcall MrmDumpPriFile(_In_ PCWSTR indexFileName, _In_opt_ PCWSTR schemaPriFile, _In_ enum MrmDumpType dumpType, _In_ PCWSTR outputXmlFile)
-fn	MrmDumpPriFileInMemory	dll=mrmsupport x86=20	extern HRESULT __stdcall MrmDumpPriFileInMemory(_In_ PCWSTR indexFileName, _In_opt_ PCWSTR schemaPriFile, _In_ enum MrmDumpType dumpType, BYTE **outputXmlData, _Out_ ULONG *outputXmlSize)
-fn	MrmDumpPriDataInMemory	dll=mrmsupport x86=28	extern HRESULT __stdcall MrmDumpPriDataInMemory(_In_reads_bytes_(inputPriSize) BYTE *inputPriData, _In_ ULONG inputPriSize, _In_reads_bytes_opt_(schemaPriSize) BYTE *schemaPriData, _In_ ULONG schemaPriSize, _In_ enum MrmDumpType dumpType, BYTE **outputXmlData, _Out_ ULONG *outputXmlSize)
+fn	MrmDumpPriFileInMemory	dll=mrmsupport x86=20	extern HRESULT __stdcall MrmDumpPriFileInMemory(_In_ PCWSTR indexFileName, _In_opt_ PCWSTR schemaPriFile, _In_ enum MrmDumpType dumpType, _Outptr_result_bytebuffer_(*outputXmlSize) BYTE **outputXmlData, _Out_ ULONG *outputXmlSize)
+fn	MrmDumpPriDataInMemory	dll=mrmsupport x86=28	extern HRESULT __stdcall MrmDumpPriDataInMemory(_In_reads_bytes_(inputPriSize) BYTE *inputPriData, _In_ ULONG inputPriSize, _In_reads_bytes_opt_(schemaPriSize) BYTE *schemaPriData, _In_ ULONG schemaPriSize, _In_ enum MrmDumpType dumpType, _Outptr_result_bytebuffer_(*outputXmlSize) BYTE **outputXmlData, _Out_ ULONG *outputXmlSize)
 fn	MrmCreateConfig	dll=mrmsupport x86=12	extern HRESULT __stdcall MrmCreateConfig(_In_ enum MrmPlatformVersion platformVersion, _In_opt_ PCWSTR defaultQualifiers, _In_ PCWSTR outputXmlFile)
-fn	MrmCreateConfigInMemory	dll=mrmsupport x86=16	extern HRESULT __stdcall MrmCreateConfigInMemory(_In_ enum MrmPlatformVersion platformVersion, _In_opt_ PCWSTR defaultQualifiers, BYTE **outputXmlData, _Out_ ULONG *outputXmlSize)
+fn	MrmCreateConfigInMemory	dll=mrmsupport x86=16	extern HRESULT __stdcall MrmCreateConfigInMemory(_In_ enum MrmPlatformVersion platformVersion, _In_opt_ PCWSTR defaultQualifiers, _Outptr_result_bytebuffer_(*outputXmlSize) BYTE **outputXmlData, _Out_ ULONG *outputXmlSize)
 fn	MrmGetPriFileContentChecksum	dll=mrmsupport x86=8	extern HRESULT __stdcall MrmGetPriFileContentChecksum(_In_ PCWSTR priFile, _Out_ ULONG *checksum)
 type	enum MrmPlatformVersion		enum MrmPlatformVersion { MrmPlatformVersion_Default = 0, MrmPlatformVersion_Windows10_0_0_0 = 0x010A0000, MrmPlatformVersion_Windows10_0_0_5 = 0x010A0005 }
 type	struct MrmResourceIndexerHandle		struct MrmResourceIndexerHandle { PVOID handle; }
@@ -29,22 +29,3 @@ type	enum MrmDumpType		enum MrmDumpType { MrmDumpType_Basic = 0, MrmDumpType_Det
 type	enum MrmResourceIndexerMessageSeverity		enum MrmResourceIndexerMessageSeverity { MrmResourceIndexerMessageSeverityVerbose, MrmResourceIndexerMessageSeverityInfo, MrmResourceIndexerMessageSeverityWarning, MrmResourceIndexerMessageSeverityError }
 type	enum MrmIndexerFlags		enum MrmIndexerFlags { MrmIndexerFlagsNone = 0x0, MrmIndexerFlagsAutoMerge = 0x1, MrmIndexerFlagsCreateContentChecksum = 0x2 }
 type	struct MrmResourceIndexerMessage		struct MrmResourceIndexerMessage { enum MrmResourceIndexerMessageSeverity severity; ULONG id; PCWSTR text; }
-const	MrmPlatformVersion_Default	0
-const	MrmPlatformVersion_Windows10_0_0_0	17432576
-const	MrmPlatformVersion_Windows10_0_0_5	17432581
-const	MrmPackagingModeStandaloneFile	0
-const	MrmPackagingModeAutoSplit	1
-const	MrmPackagingModeResourcePack	2
-const	MrmPackagingOptionsNone	0
-const	MrmPackagingOptionsOmitSchemaFromResourcePacks	1
-const	MrmPackagingOptionsSplitLanguageVariants	2
-const	MrmDumpType_Basic	0
-const	MrmDumpType_Detailed	1
-const	MrmDumpType_Schema	2
-const	MrmResourceIndexerMessageSeverityVerbose	0
-const	MrmResourceIndexerMessageSeverityInfo	1
-const	MrmResourceIndexerMessageSeverityWarning	2
-const	MrmResourceIndexerMessageSeverityError	3
-const	MrmIndexerFlagsNone	0
-const	MrmIndexerFlagsAutoMerge	1
-const	MrmIndexerFlagsCreateContentChecksum	2

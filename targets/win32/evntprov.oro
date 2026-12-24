@@ -7,6 +7,8 @@ module windows/evntprov {
     use windows/winnt
     pub set EVENT_DESCRIPTOR = record { Id ∈ minwindef.USHORT, Version ∈ minwindef.UCHAR, Channel ∈ minwindef.UCHAR, Level ∈ minwindef.UCHAR, Opcode ∈ minwindef.UCHAR, Task ∈ minwindef.USHORT, Keyword ∈ winnt.ULONGLONG }
     repr EVENT_DESCRIPTOR c(Id, Version, Channel, Level, Opcode, Task, Keyword)
+    pub set EVENT_FILTER_DESCRIPTOR = record { Ptr ∈ winnt.ULONGLONG, Size ∈ minwindef.ULONG, Type ∈ minwindef.ULONG }
+    repr EVENT_FILTER_DESCRIPTOR c(Ptr, Size, Type)
     pub set EVENT_INFO_CLASS = -2^31..2^31-1
     pub set REGHANDLE = 0..2^64-1
     pub fn EventRegister(ProviderId ∈ guiddef.GUID, EnableCallback ∈ Option(ptr), CallbackContext ∈ Option(ptr)) (RegHandle ∈ winnt.ULONGLONG, r ∈ minwindef.ULONG) { host expr call EventRegister(&ProviderId, EnableCallback, CallbackContext, &RegHandle) stdcall lib "advapi32" }

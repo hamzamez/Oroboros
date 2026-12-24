@@ -7,6 +7,7 @@ module windows/rtmv2 {
     pub set RTM_ENTITY_HANDLE = winnt.HANDLE
     pub set RTM_ENUM_FLAGS = 0..2^32-1
     pub set RTM_ENUM_HANDLE = winnt.HANDLE
+    pub set RTM_MATCH_FLAGS = 0..2^32-1
     pub set RTM_NEXTHOP_HANDLE = winnt.HANDLE
     pub set RTM_NOTIFY_FLAGS = 0..2^32-1
     pub set RTM_NOTIFY_HANDLE = winnt.HANDLE
@@ -15,8 +16,11 @@ module windows/rtmv2 {
     pub set RTM_VIEW_SET = 0..2^32-1
     pub fn RtmDeregisterEntity(RtmRegHandle ∈ RTM_ENTITY_HANDLE) (r ∈ minwindef.DWORD) { host expr call RtmDeregisterEntity stdcall lib "rtm" }
     pub fn RtmLockDestination(RtmRegHandle ∈ RTM_ENTITY_HANDLE, DestHandle ∈ RTM_DEST_HANDLE, Exclusive ∈ minwindef.BOOL, LockDest ∈ minwindef.BOOL) (r ∈ minwindef.DWORD) { host expr call RtmLockDestination stdcall lib "rtm" }
-    pub fn RtmBlockMethods(RtmRegHandle ∈ RTM_ENTITY_HANDLE, TargetHandle ∈ winnt.HANDLE, TargetType ∈ minwindef.UCHAR, BlockingFlag ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call RtmBlockMethods stdcall lib "rtm" }
+    pub fn RtmBlockMethods(RtmRegHandle ∈ RTM_ENTITY_HANDLE, TargetHandle ∈ Option(winnt.HANDLE), TargetType ∈ minwindef.UCHAR, BlockingFlag ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call RtmBlockMethods stdcall lib "rtm" }
+    pub fn RtmGetRouteInfo(RtmRegHandle ∈ RTM_ENTITY_HANDLE, RouteHandle ∈ RTM_ROUTE_HANDLE, RouteInfo ∈ Option(ptr), DestAddress ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call RtmGetRouteInfo stdcall lib "rtm" }
     pub fn RtmHoldDestination(RtmRegHandle ∈ RTM_ENTITY_HANDLE, DestHandle ∈ RTM_DEST_HANDLE, TargetViews ∈ RTM_VIEW_SET, HoldTime ∈ minwindef.ULONG) (r ∈ minwindef.DWORD) { host expr call RtmHoldDestination stdcall lib "rtm" }
+    pub fn RtmLockRoute(RtmRegHandle ∈ RTM_ENTITY_HANDLE, RouteHandle ∈ RTM_ROUTE_HANDLE, Exclusive ∈ minwindef.BOOL, LockRoute ∈ minwindef.BOOL, RoutePointer ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call RtmLockRoute stdcall lib "rtm" }
+    pub fn RtmLockNextHop(RtmRegHandle ∈ RTM_ENTITY_HANDLE, NextHopHandle ∈ RTM_NEXTHOP_HANDLE, Exclusive ∈ minwindef.BOOL, LockNextHop ∈ minwindef.BOOL, NextHopPointer ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call RtmLockNextHop stdcall lib "rtm" }
     pub fn RtmDeleteEnumHandle(RtmRegHandle ∈ RTM_ENTITY_HANDLE, EnumHandle ∈ RTM_ENUM_HANDLE) (r ∈ minwindef.DWORD) { host expr call RtmDeleteEnumHandle stdcall lib "rtm" }
     pub fn RtmMarkDestForChangeNotification(RtmRegHandle ∈ RTM_ENTITY_HANDLE, NotifyHandle ∈ RTM_NOTIFY_HANDLE, DestHandle ∈ RTM_DEST_HANDLE, MarkDest ∈ minwindef.BOOL) (r ∈ minwindef.DWORD) { host expr call RtmMarkDestForChangeNotification stdcall lib "rtm" }
     pub fn RtmDeregisterFromChangeNotification(RtmRegHandle ∈ RTM_ENTITY_HANDLE, NotifyHandle ∈ RTM_NOTIFY_HANDLE) (r ∈ minwindef.DWORD) { host expr call RtmDeregisterFromChangeNotification stdcall lib "rtm" }
@@ -102,4 +106,6 @@ module windows/rtmv2 {
     pub RTM_ROUTE_EXPIRED = 2
     pub RTM_CHANGE_NOTIFICATION = 3
 }
-// left out, a pointer whose direction the header does not say: RtmAddNextHop, RtmAddRouteToDest, RtmConvertIpv6AddressAndLengthToNetAddress, RtmConvertNetAddressToIpv6AddressAndLength, RtmCreateDestEnum, RtmCreateNextHopEnum, RtmCreateRouteEnum, RtmCreateRouteList, RtmCreateRouteListEnum, RtmDeleteNextHop, RtmDeleteRouteToDest, RtmFindNextHop, RtmGetChangeStatus, RtmGetChangedDests, RtmGetDestInfo, RtmGetEntityInfo, RtmGetEntityMethods, RtmGetEnumDests, RtmGetEnumNextHops, RtmGetEnumRoutes, RtmGetExactMatchDestination, RtmGetExactMatchRoute, RtmGetLessSpecificDestination, RtmGetListEnumRoutes, RtmGetMostSpecificDestination, RtmGetNextHopInfo, RtmGetNextHopPointer, RtmGetOpaqueInformationPointer, RtmGetRegisteredEntities, RtmGetRouteInfo, RtmGetRoutePointer, RtmIgnoreChangedDests, RtmInsertInRouteList, RtmInvokeMethod, RtmIsBestRoute, RtmIsMarkedForChangeNotification, RtmLockNextHop, RtmLockRoute, RtmReferenceHandles, RtmRegisterEntity, RtmRegisterForChangeNotification, RtmReleaseChangedDests, RtmReleaseDestInfo, RtmReleaseDests, RtmReleaseEntities, RtmReleaseEntityInfo, RtmReleaseNextHopInfo, RtmReleaseNextHops, RtmReleaseRouteInfo, RtmReleaseRoutes, RtmUpdateAndUnlockRoute
+// left out, a pointer to what the header does not say: RtmRegisterForChangeNotification
+// left out, an address answered through a pointer: RtmGetNextHopPointer, RtmGetOpaqueInformationPointer, RtmGetRoutePointer
+// left out, the header says IN or OUT of it, and not that it is one: RtmAddNextHop, RtmAddRouteToDest, RtmConvertIpv6AddressAndLengthToNetAddress, RtmConvertNetAddressToIpv6AddressAndLength, RtmCreateDestEnum, RtmCreateNextHopEnum, RtmCreateRouteEnum, RtmCreateRouteList, RtmCreateRouteListEnum, RtmDeleteNextHop, RtmDeleteRouteToDest, RtmFindNextHop, RtmGetChangeStatus, RtmGetChangedDests, RtmGetDestInfo, RtmGetEntityInfo, RtmGetEntityMethods, RtmGetEnumDests, RtmGetEnumNextHops, RtmGetEnumRoutes, RtmGetExactMatchDestination, RtmGetExactMatchRoute, RtmGetLessSpecificDestination, RtmGetListEnumRoutes, RtmGetMostSpecificDestination, RtmGetNextHopInfo, RtmGetRegisteredEntities, RtmIgnoreChangedDests, RtmInsertInRouteList, RtmInvokeMethod, RtmIsBestRoute, RtmIsMarkedForChangeNotification, RtmReferenceHandles, RtmRegisterEntity, RtmReleaseChangedDests, RtmReleaseDestInfo, RtmReleaseDests, RtmReleaseEntities, RtmReleaseEntityInfo, RtmReleaseNextHopInfo, RtmReleaseNextHops, RtmReleaseRouteInfo, RtmReleaseRoutes, RtmUpdateAndUnlockRoute

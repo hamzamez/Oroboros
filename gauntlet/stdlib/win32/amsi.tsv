@@ -1,4 +1,4 @@
-fn	AmsiInitialize	dll=amsi x86=8	extern HRESULT __stdcall AmsiInitialize(_In_ LPCWSTR appName, HAMSICONTEXT *amsiContext)
+fn	AmsiInitialize	dll=amsi x86=8	extern HRESULT __stdcall AmsiInitialize(_In_ LPCWSTR appName, _Outptr_ HAMSICONTEXT *amsiContext)
 fn	AmsiUninitialize	dll=amsi x86=4	extern void __stdcall AmsiUninitialize(_In_ HAMSICONTEXT amsiContext)
 fn	AmsiOpenSession	dll=amsi x86=8	extern HRESULT __stdcall AmsiOpenSession(_In_ HAMSICONTEXT amsiContext, _Out_ HAMSISESSION *amsiSession)
 fn	AmsiCloseSession	dll=amsi x86=8	extern void __stdcall AmsiCloseSession(_In_ HAMSICONTEXT amsiContext, _In_ HAMSISESSION amsiSession)

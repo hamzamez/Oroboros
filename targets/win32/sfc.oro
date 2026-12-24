@@ -3,6 +3,8 @@
 module windows/sfc {
     use windows/minwindef
     use windows/winnt
+    use windows/winreg
+    pub fn SfcIsKeyProtected(KeyHandle ∈ minwindef.HKEY, SubKeyName ∈ Option(ptr), KeySam ∈ winreg.REGSAM) (r ∈ minwindef.BOOL) { host expr call SfcIsKeyProtected stdcall lib "sfc" }
     pub fn SfpVerifyFile(pszFileName ∈ String, pszError ∈ Array(0..255)) (r ∈ minwindef.BOOL) where nulfree(pszFileName) && len(pszError) <= 2^32-1 ensure pszError' == pszError { host expr call SfpVerifyFile(pszFileName, pszError, len(pszError)) stdcall lib "sfc" }
     pub SFC_DISABLE_NORMAL = 0
     pub SFC_DISABLE_ASK = 1
@@ -16,5 +18,5 @@ module windows/sfc {
     pub SFC_QUOTA_DEFAULT = 50
     pub SFC_QUOTA_ALL_FILES = 4294967295
 }
-// left out, UTF-16 text: SfcIsFileProtected, SfcIsKeyProtected
-// left out, a pointer whose direction the header does not say: SfcGetNextProtectedFile
+// left out, UTF-16 text: SfcIsFileProtected
+// left out, the header says IN or OUT of it, and not that it is one: SfcGetNextProtectedFile

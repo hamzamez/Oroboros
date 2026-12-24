@@ -11,5 +11,5 @@ module windows/eappapis {
 }
 // left out, EAP_ATTRIBUTES: it holds an address, and a program has none to give: EapHostPeerBeginSession, EapHostPeerSetResponseAttributes
 // left out, EAP_ERROR: it holds an address, and a program has none to give: EapHostPeerFreeEapError
-// left out, a pointer whose direction the header does not say: EapHostPeerClearConnection, EapHostPeerEndSession, EapHostPeerGetAuthStatus, EapHostPeerGetDataToUnplumbCredentials, EapHostPeerGetEncryptedPassword, EapHostPeerGetIdentity, EapHostPeerGetResponseAttributes, EapHostPeerGetResult, EapHostPeerGetSendPacket, EapHostPeerGetUIContext, EapHostPeerProcessReceivedPacket, EapHostPeerSetUIContext
+// left out, an address answered through a pointer: EapHostPeerClearConnection, EapHostPeerEndSession, EapHostPeerGetAuthStatus, EapHostPeerGetDataToUnplumbCredentials, EapHostPeerGetEncryptedPassword, EapHostPeerGetIdentity, EapHostPeerGetResponseAttributes, EapHostPeerGetResult, EapHostPeerGetSendPacket, EapHostPeerGetUIContext, EapHostPeerProcessReceivedPacket, EapHostPeerSetUIContext
 // left out, bytes, and the header does not say how many: EapHostPeerFreeRuntimeMemory

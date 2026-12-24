@@ -78,7 +78,8 @@ module windows/dsgetdc {
     pub DS_OPEN_VALID_OPTION_FLAGS = 3
     pub DS_OPEN_VALID_FLAGS = 38081
 }
+// left out, SAL says _Outptr_opt_result_nullonfailure_ of a pointer, and no more: DsGetDcNextA
+// left out, SAL says _Outptr_result_nullonfailure_ of a pointer, and no more: DsEnumerateDomainTrustsA, DsGetDcNameA, DsGetDcSiteCoverageA, DsGetForestTrustInformationW, DsGetSiteNameA
 // left out, UTF-16 text: DsMergeForestTrustInformationW
-// left out, a pointer whose direction the header does not say: DsEnumerateDomainTrustsA, DsGetDcNameA, DsGetDcNextA, DsGetDcSiteCoverageA, DsGetForestTrustInformationW, DsGetSiteNameA
 // left out, a table of SOCKET_ADDRESS, and a C table here is of bytes: DsAddressToSiteNamesA, DsAddressToSiteNamesExA
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): DsAddressToSiteNamesExW, DsAddressToSiteNamesW, DsDeregisterDnsHostRecordsW, DsEnumerateDomainTrustsW, DsGetDcNameW, DsGetDcNextW, DsGetDcOpenW, DsGetDcSiteCoverageW, DsGetSiteNameW, DsValidateSubnetNameW

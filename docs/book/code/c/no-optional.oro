@@ -1,15 +1,6 @@
-use win/print
 use windows/fileapi
 use windows/handleapi
-use windows/processenv
 
 export fn main() {
-    out = processenv.GetStdHandle(4294967285)
-    case fileapi.CreateFileA("no-such-file.txt", 2^31, 1, 'none, 3, 128, out) {
-        'some(h) -> {
-            ignore(handleapi.CloseHandle(h))
-            print.print_str("opened")
-        }
-        'none -> print.print_str("no such file")
-    }
+    ignore(handleapi.CloseHandle(fileapi.CreateFileA("no-such-file.txt", 2^31, 1, 'none, 3, 128, 'none)))
 }

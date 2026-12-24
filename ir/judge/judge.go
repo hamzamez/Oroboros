@@ -739,11 +739,18 @@ func (j *reader) stmt(s, loop *ir.Stmt) {
 	}
 	for _, r := range s.Sub {
 		known := len(j.rel)
-		for _, v := range r.Params {
+		var given []string // of a function the host calls, the sets its header gives its parameters
+		if s.Op == ir.OFn && j.host.Fn != nil && !PlantHeaderUnread {
+			given = j.host.Fn(s.Type)
+		}
+		for k, v := range r.Params {
 			if !j.isInt(v) {
 				continue
 			}
 			has := rng{}
+			if k < len(given) {
+				has = j.held(given[k])
+			}
 			if s.Op == ir.OTabulate { // an index of the table it makes
 				j.holds(val(v), "ge", presburger.Const(0))
 				j.holds(val(v), "lt", val(s.Args[0]))
@@ -1031,7 +1038,11 @@ type Host struct {
 	Wrap     int      // the bits of the residues its operations leave
 	Call     func(name string) Call
 	Part     func(f *ir.Func, s *ir.Stmt) string // the type of the part of a struct that s reads
+	Fn       func(claim string) []string         // the sets of what the host gives a function of the program's, by its type
 }
+
+// PlantHeaderUnread gives a function the host calls no set for its parameters, as before (TestAFunctionsParametersAreItsHeaders).
+var PlantHeaderUnread bool
 
 // held is what a place of type ty holds: of an integer it says no range of, what fits the host's word.
 func (j *reader) held(ty string) rng {

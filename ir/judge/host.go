@@ -4,6 +4,7 @@ import (
 	"math/big"
 	"strings"
 
+	"github.com/hamzamez/oroboros/core"
 	"github.com/hamzamez/oroboros/emit"
 	"github.com/hamzamez/oroboros/ir"
 )
@@ -16,6 +17,10 @@ func HostOf(tg *emit.Target) Host {
 	}
 	h := Host{MaxLen: tg.MaxLenOf(), Lo: big.NewInt(tg.Word.Lo), Hi: big.NewInt(tg.Word.Hi), Wrap: wrap, Unsigned: tg.Word.Unsigned}
 	h.Part = func(f *ir.Func, s *ir.Stmt) string { return ir.PartOf(tg, f, s) }
+	h.Fn = func(claim string) []string {
+		d, _, _ := tg.CallbackDecl(strings.TrimPrefix(claim, core.CallbackPrefix))
+		return d.Params
+	}
 	h.Call = func(name string) Call {
 		d, ok := tg.Prims.Get(name)
 		as, stated := tg.StatedOp(name)

@@ -30,8 +30,8 @@ func TestARecordIsAHostsProduct(t *testing.T) {
 		{"a table of texts, and one of octets", "use browser/RequestInit\n", ask(`record { headers : array { array { "a", "b" } }, body : array { 1, 2 } }`),
 			"i = RequestInit.new()\nRequestInit.set_body_Ints(i, array { 1, 2 })\nRequestInit.set_headers(i, array { array { \"a\", \"b\" } })\n" + ask("i")},
 		{"functions it must have", "use browser/VideoEncoderInit\n",
-			`case VideoEncoder.new(record { error : fn(_) { console.log("no") }, output : fn(c, _) { console.log(decimal(EncodedVideoChunk.byteLength(c))) } }) { result.'ok(e) -> VideoEncoder.close(e); result.'err(e) -> ignore(e) }`,
-			`case VideoEncoder.new(VideoEncoderInit.new(fn(c, _) { console.log(decimal(EncodedVideoChunk.byteLength(c))) }, fn(_) { console.log("no") })) { result.'ok(e) -> VideoEncoder.close(e); result.'err(e) -> ignore(e) }`},
+			`case VideoEncoder.new(record { error : fn(_) { console.log("no") }, output : fn(c, _) { console.log(decimal(EncodedVideoChunk.byteLength(c))) } }) { result.'ok(e) -> ignore(VideoEncoder.close(e)); result.'err(e) -> ignore(e) }`,
+			`case VideoEncoder.new(VideoEncoderInit.new(fn(c, _) { console.log(decimal(EncodedVideoChunk.byteLength(c))) }, fn(_) { console.log("no") })) { result.'ok(e) -> ignore(VideoEncoder.close(e)); result.'err(e) -> ignore(e) }`},
 	} {
 		a, err := gen(productPage("", c.a))
 		if err != nil {
@@ -51,7 +51,7 @@ func TestARecordIsAHostsProduct(t *testing.T) {
 		{ask(`record { set : "a" }`), "a record with `set` is given as browser.RequestInit, which has no such member"},
 		{ask(`record { method : 7 }`), "in method of browser.RequestInit: an integer literal is Int, but String is required here"},
 		{ask(`record { body : 7 }`), "body of browser.RequestInit is Int, and what may be there is one of "},
-		{`case VideoEncoder.new(record { output : fn(_, _) { () } }) { result.'ok(e) -> VideoEncoder.close(e); result.'err(e) -> ignore(e) }`, "a record with no error is given as browser.VideoEncoderInit, which must have one"},
+		{`case VideoEncoder.new(record { output : fn(_, _) { () } }) { result.'ok(e) -> ignore(VideoEncoder.close(e)); result.'err(e) -> ignore(e) }`, "a record with no error is given as browser.VideoEncoderInit, which must have one"},
 		{`console.log(Request.method(record { method : "a" }))`, "a record where one value is wanted"},
 	} {
 		if _, err := gen(productPage("", c.src)); err == nil || !strings.Contains(err.Error(), c.want) {

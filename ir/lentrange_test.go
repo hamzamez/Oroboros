@@ -66,13 +66,13 @@ func TestACellSaysWhatItHolds(t *testing.T) {
 		}
 		return
 	}
-	if got := strings.Join(cells(), ", "); got != "cell int 0 100000, cell int 0 1" {
-		t.Fatalf("dups' cells say %q; want cell int 0 100000, cell int 0 1", got)
+	if got := strings.Join(cells(), ", "); got != "cell int 0 100000, cell int 0 1, cell int 0 1" {
+		t.Fatalf("dups' cells say %q; want cell int 0 100000, cell int 0 1, cell int 0 1", got)
 	}
 	if planted.Due(t) {
 		PlantCellsUnranged = true
 		defer func() { PlantCellsUnranged = false }()
-		if got := strings.Join(cells(), ", "); got != "cell int, cell int" {
+		if got := strings.Join(cells(), ", "); got != "cell int, cell int, cell int" {
 			t.Errorf("with cells unranged, they say %q; want the bare word", got)
 		}
 	}

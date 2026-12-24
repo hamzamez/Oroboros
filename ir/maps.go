@@ -509,7 +509,7 @@ var PlantUpsertNone bool
 var PlantKeyStrideLost bool
 
 // PlantMapsUnrealized leaves the map operations for the printer, which on the
-// LLVM layer has none (TestAKeyIsRemoved).
+// LLVM layer has none: TestAMapIsRealizedAfterTheDecision must catch it.
 var PlantMapsUnrealized bool
 
 // PlantMapReadFactLost ascribes no read its fact: a count kept in a map is bounded on every

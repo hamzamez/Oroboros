@@ -1,23 +1,25 @@
 module browser/Headers {
+    use result
     pub fn new() (browser.Headers) { host expr "new Headers()" }
-    pub fn new1(init ∈ Array(Array(String))) (browser.Headers) ensure init' == init && init' ↦ _ { host expr "new Headers(${init})" }
-    pub fn new1_Record(init ∈ browser.Record) (browser.Headers) { host expr "new Headers(${init})" }
-    pub fn append(self ∈ browser.Headers, name ∈ String, value ∈ String) () { host stmt "${self}.append(${name}, ${value})" }
+    pub fn new1(init ∈ Array(Array(String))) (result.Result(browser.Headers, js.Error)) throws ensure init' == init && init' ↦ _ { host expr "new Headers(${init})" }
+    pub fn new1_Record(init ∈ browser.Record) (result.Result(browser.Headers, js.Error)) throws { host expr "new Headers(${init})" }
+    pub fn append(self ∈ browser.Headers, name ∈ String, value ∈ String) (result.Result((), js.Error)) throws { host stmt "${self}.append(${name}, ${value})" }
     pub fn delete(self ∈ browser.Headers, name ∈ String) () { host stmt "${self}.delete(${name})" }
     pub fn get(self ∈ browser.Headers, name ∈ String) (Option(String)) { host expr "${self}.get(${name})" }
     pub fn getSetCookie(self ∈ browser.Headers) (r ∈ Array(String)) ensure r ↦ _ { host expr "${self}.getSetCookie()" }
     pub fn has(self ∈ browser.Headers, name ∈ String) (Bool) { host expr "${self}.has(${name})" }
-    pub fn `set`(self ∈ browser.Headers, name ∈ String, value ∈ String) () { host stmt "${self}.set(${name}, ${value})" }
+    pub fn `set`(self ∈ browser.Headers, name ∈ String, value ∈ String) (result.Result((), js.Error)) throws { host stmt "${self}.set(${name}, ${value})" }
     pub fn keys(self ∈ browser.Headers) (r ∈ Array(String)) ensure r ↦ _ { host expr "Array.from(${self}.keys())" }
     pub fn forEach(self ∈ browser.Headers, callback ∈ fn(value ∈ String, key ∈ String) () ordered) () ensure callback' ↦ _ { host stmt "${self}.forEach(${callback})" }
     pub fn values(self ∈ browser.Headers) (r ∈ Array(String)) ensure r ↦ _ { host expr "Array.from(${self}.values())" }
 }
 
 module browser/Request {
+    use result
     pub fn new(input ∈ browser.Request) (browser.Request) { host expr "new Request(${input})" }
-    pub fn new_String(input ∈ String) (browser.Request) { host expr "new Request(${input})" }
+    pub fn new_String(input ∈ String) (result.Result(browser.Request, js.Error)) throws { host expr "new Request(${input})" }
     pub fn new2(input ∈ browser.Request, init ∈ browser.RequestInit) (browser.Request) { host expr "new Request(${input}, ${init})" }
-    pub fn new2_String(input ∈ String, init ∈ browser.RequestInit) (browser.Request) { host expr "new Request(${input}, ${init})" }
+    pub fn new2_String(input ∈ String, init ∈ browser.RequestInit) (result.Result(browser.Request, js.Error)) throws { host expr "new Request(${input}, ${init})" }
     pub fn method(self ∈ browser.Request) (String) { host expr "${self}.method" }
     pub fn url(self ∈ browser.Request) (String) { host expr "${self}.url" }
     pub fn headers(self ∈ browser.Request) (browser.Headers) { host expr "${self}.headers" }
@@ -92,7 +94,7 @@ module browser/RequestInit {
     pub fn body(self ∈ browser.RequestInit) (Option(browser.Value)) { host expr "(${self}.body ?? null)" }
     pub fn set_body(self ∈ browser.RequestInit, value ∈ browser.ReadableStream) () { host stmt "${self}.body = ${value}" }
     pub fn set_body_Blob(self ∈ browser.RequestInit, value ∈ browser.Blob) () { host stmt "${self}.body = ${value}" }
-    pub fn set_body_Ints(self ∈ browser.RequestInit, value ∈ Array(0..255)) () { host stmt "${self}.body = ${value}" }
+    pub fn set_body_Ints(self ∈ browser.RequestInit, value ∈ Array(0..255)) () ensure value' == value { host stmt "${self}.body = ${value}" }
     pub fn set_body_FormData(self ∈ browser.RequestInit, value ∈ browser.FormData) () { host stmt "${self}.body = ${value}" }
     pub fn set_body_URLSearchParams(self ∈ browser.RequestInit, value ∈ browser.URLSearchParams) () { host stmt "${self}.body = ${value}" }
     pub fn set_body_String(self ∈ browser.RequestInit, value ∈ String) () { host stmt "${self}.body = ${value}" }
@@ -142,24 +144,25 @@ module browser/RequestRedirect {
 }
 
 module browser/Response {
+    use result
     pub fn new() (browser.Response) { host expr "new Response()" }
     pub fn new1(body ∈ browser.ReadableStream) (browser.Response) { host expr "new Response(${body})" }
     pub fn new1_Blob(body ∈ browser.Blob) (browser.Response) { host expr "new Response(${body})" }
-    pub fn new1_Ints(body ∈ Array(0..255)) (browser.Response) { host expr "new Response(${body})" }
+    pub fn new1_Ints(body ∈ Array(0..255)) (browser.Response) ensure body' == body && body' ↦ _ { host expr "new Response(${body})" }
     pub fn new1_FormData(body ∈ browser.FormData) (browser.Response) { host expr "new Response(${body})" }
     pub fn new1_URLSearchParams(body ∈ browser.URLSearchParams) (browser.Response) { host expr "new Response(${body})" }
     pub fn new1_String(body ∈ String) (browser.Response) { host expr "new Response(${body})" }
     pub fn new1_null() (browser.Response) { host expr "new Response(null)" }
     pub fn new2(body ∈ browser.ReadableStream, init ∈ browser.ResponseInit) (browser.Response) { host expr "new Response(${body}, ${init})" }
     pub fn new2_Blob(body ∈ browser.Blob, init ∈ browser.ResponseInit) (browser.Response) { host expr "new Response(${body}, ${init})" }
-    pub fn new2_Ints(body ∈ Array(0..255), init ∈ browser.ResponseInit) (browser.Response) { host expr "new Response(${body}, ${init})" }
+    pub fn new2_Ints(body ∈ Array(0..255), init ∈ browser.ResponseInit) (browser.Response) ensure body' == body && body' ↦ _ { host expr "new Response(${body}, ${init})" }
     pub fn new2_FormData(body ∈ browser.FormData, init ∈ browser.ResponseInit) (browser.Response) { host expr "new Response(${body}, ${init})" }
     pub fn new2_URLSearchParams(body ∈ browser.URLSearchParams, init ∈ browser.ResponseInit) (browser.Response) { host expr "new Response(${body}, ${init})" }
     pub fn new2_String(body ∈ String, init ∈ browser.ResponseInit) (browser.Response) { host expr "new Response(${body}, ${init})" }
     pub fn new2_null(init ∈ browser.ResponseInit) (browser.Response) { host expr "new Response(null, ${init})" }
     pub fn error() (browser.Response) { host expr "Response.error()" }
-    pub fn redirect(url ∈ String) (browser.Response) { host expr "Response.redirect(${url})" }
-    pub fn redirect2(url ∈ String, status ∈ 0..65535) (browser.Response) { host expr "Response.redirect(${url}, ${status})" }
+    pub fn redirect(url ∈ String) (result.Result(browser.Response, js.Error)) throws { host expr "Response.redirect(${url})" }
+    pub fn redirect2(url ∈ String, status ∈ 0..65535) (result.Result(browser.Response, js.Error)) throws where status == 301 || status == 302 || status == 303 || status == 307 || status == 308 { host expr "Response.redirect(${url}, ${status})" }
     pub fn json_static(data ∈ browser.Value) (browser.Response) { host expr "Response.json(${data})" }
     pub fn json2_static(data ∈ browser.Value, init ∈ browser.ResponseInit) (browser.Response) { host expr "Response.json(${data}, ${init})" }
     pub fn type(self ∈ browser.Response) (browser.ResponseType) { host expr "${self}.type" }

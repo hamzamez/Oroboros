@@ -5,12 +5,13 @@ module browser/TextDecodeOptions {
 }
 
 module browser/TextDecoder {
+    use result
     pub fn new() (browser.TextDecoder) { host expr "new TextDecoder()" }
-    pub fn new1(label ∈ String) (browser.TextDecoder) { host expr "new TextDecoder(${label})" }
-    pub fn new2(label ∈ String, options ∈ browser.TextDecoderOptions) (browser.TextDecoder) { host expr "new TextDecoder(${label}, ${options})" }
-    pub fn decode(self ∈ browser.TextDecoder) (String) { host expr "${self}.decode()" }
-    pub fn decode1(self ∈ browser.TextDecoder, input ∈ Array(0..255)) (String) { host expr "${self}.decode(${input})" }
-    pub fn decode2(self ∈ browser.TextDecoder, input ∈ Array(0..255), options ∈ browser.TextDecodeOptions) (String) { host expr "${self}.decode(${input}, ${options})" }
+    pub fn new1(label ∈ String) (result.Result(browser.TextDecoder, js.Error)) throws { host expr "new TextDecoder(${label})" }
+    pub fn new2(label ∈ String, options ∈ browser.TextDecoderOptions) (result.Result(browser.TextDecoder, js.Error)) throws { host expr "new TextDecoder(${label}, ${options})" }
+    pub fn decode(self ∈ browser.TextDecoder) (result.Result(String, js.Error)) throws { host expr "${self}.decode()" }
+    pub fn decode1(self ∈ browser.TextDecoder, input ∈ Array(0..255)) (result.Result(String, js.Error)) throws ensure input' == input && input' ↦ _ { host expr "${self}.decode(${input})" }
+    pub fn decode2(self ∈ browser.TextDecoder, input ∈ Array(0..255), options ∈ browser.TextDecodeOptions) (result.Result(String, js.Error)) throws ensure input' == input && input' ↦ _ { host expr "${self}.decode(${input}, ${options})" }
     pub fn encoding(self ∈ browser.TextDecoder) (String) { host expr "${self}.encoding" }
     pub fn fatal(self ∈ browser.TextDecoder) (Bool) { host expr "${self}.fatal" }
     pub fn ignoreBOM(self ∈ browser.TextDecoder) (Bool) { host expr "${self}.ignoreBOM" }
@@ -25,9 +26,10 @@ module browser/TextDecoderOptions {
 }
 
 module browser/TextDecoderStream {
+    use result
     pub fn new() (browser.TextDecoderStream) { host expr "new TextDecoderStream()" }
-    pub fn new1(label ∈ String) (browser.TextDecoderStream) { host expr "new TextDecoderStream(${label})" }
-    pub fn new2(label ∈ String, options ∈ browser.TextDecoderOptions) (browser.TextDecoderStream) { host expr "new TextDecoderStream(${label}, ${options})" }
+    pub fn new1(label ∈ String) (result.Result(browser.TextDecoderStream, js.Error)) throws { host expr "new TextDecoderStream(${label})" }
+    pub fn new2(label ∈ String, options ∈ browser.TextDecoderOptions) (result.Result(browser.TextDecoderStream, js.Error)) throws { host expr "new TextDecoderStream(${label}, ${options})" }
     pub fn encoding(self ∈ browser.TextDecoderStream) (String) { host expr "${self}.encoding" }
     pub fn fatal(self ∈ browser.TextDecoderStream) (Bool) { host expr "${self}.fatal" }
     pub fn ignoreBOM(self ∈ browser.TextDecoderStream) (Bool) { host expr "${self}.ignoreBOM" }
@@ -37,8 +39,8 @@ module browser/TextDecoderStream {
 
 module browser/TextEncoder {
     pub fn new() (browser.TextEncoder) { host expr "new TextEncoder()" }
-    pub fn encode(self ∈ browser.TextEncoder) (Array(0..255)) { host expr "${self}.encode()" }
-    pub fn encode1(self ∈ browser.TextEncoder, input ∈ String) (Array(0..255)) { host expr "${self}.encode(${input})" }
+    pub fn encode(self ∈ browser.TextEncoder) (r ∈ Array(0..255)) ensure r ↦ _ { host expr "${self}.encode()" }
+    pub fn encode1(self ∈ browser.TextEncoder, input ∈ String) (r ∈ Array(0..255)) ensure r ↦ _ { host expr "${self}.encode(${input})" }
     pub fn encodeInto(self ∈ browser.TextEncoder, source ∈ String, destination ∈ Array(0..255)) (browser.TextEncoderEncodeIntoResult) { host expr "${self}.encodeInto(${source}, ${destination})" }
     pub fn encoding(self ∈ browser.TextEncoder) (String) { host expr "${self}.encoding" }
 }

@@ -89,7 +89,7 @@ module browser/RTCDataChannel {
     pub fn send(self ∈ browser.RTCDataChannel, data ∈ String) () { host stmt "${self}.send(${data})" }
     pub fn send_Blob(self ∈ browser.RTCDataChannel, data ∈ browser.Blob) () { host stmt "${self}.send(${data})" }
     pub fn send_ArrayBuffer(self ∈ browser.RTCDataChannel, data ∈ browser.ArrayBuffer) () { host stmt "${self}.send(${data})" }
-    pub fn send_Ints(self ∈ browser.RTCDataChannel, data ∈ Array(0..255)) () { host stmt "${self}.send(${data})" }
+    pub fn send_Ints(self ∈ browser.RTCDataChannel, data ∈ Array(0..255)) () ensure data' == data { host stmt "${self}.send(${data})" }
 }
 
 module browser/RTCDataChannelEvent {
@@ -200,8 +200,9 @@ module browser/RTCErrorInit {
 }
 
 module browser/RTCIceCandidate {
+    use result
     pub fn new() (browser.RTCIceCandidate) { host expr "new RTCIceCandidate()" }
-    pub fn new1(candidateInitDict ∈ browser.RTCLocalIceCandidateInit) (browser.RTCIceCandidate) { host expr "new RTCIceCandidate(${candidateInitDict})" }
+    pub fn new1(candidateInitDict ∈ browser.RTCLocalIceCandidateInit) (result.Result(browser.RTCIceCandidate, js.Error)) throws { host expr "new RTCIceCandidate(${candidateInitDict})" }
     pub fn candidate(self ∈ browser.RTCIceCandidate) (String) { host expr "${self}.candidate" }
     pub fn sdpMid(self ∈ browser.RTCIceCandidate) (Option(String)) { host expr "${self}.sdpMid" }
     pub fn sdpMLineIndex(self ∈ browser.RTCIceCandidate) (Option(0..65535)) { host expr "${self}.sdpMLineIndex" }
@@ -357,8 +358,9 @@ module browser/RTCOfferOptions {
 }
 
 module browser/RTCPeerConnection {
+    use result
     pub fn new() (browser.RTCPeerConnection) { host expr "new RTCPeerConnection()" }
-    pub fn new1(configuration ∈ browser.RTCConfiguration) (browser.RTCPeerConnection) { host expr "new RTCPeerConnection(${configuration})" }
+    pub fn new1(configuration ∈ browser.RTCConfiguration) (result.Result(browser.RTCPeerConnection, js.Error)) throws { host expr "new RTCPeerConnection(${configuration})" }
     pub fn createOffer(self ∈ browser.RTCPeerConnection) (browser.Promise(browser.RTCSessionDescriptionInit)) { host expr "${self}.createOffer()" }
     pub fn createOffer1(self ∈ browser.RTCPeerConnection, options ∈ browser.RTCOfferOptions) (browser.Promise(browser.RTCSessionDescriptionInit)) { host expr "${self}.createOffer(${options})" }
     pub fn createOffer2(self ∈ browser.RTCPeerConnection, successCallback ∈ browser.RTCSessionDescriptionCallback, failureCallback ∈ browser.RTCPeerConnectionErrorCallback) (browser.Promise(browser.Value)) { host expr "${self}.createOffer(${successCallback}, ${failureCallback})" }
@@ -388,7 +390,7 @@ module browser/RTCPeerConnection {
     pub fn restartIce(self ∈ browser.RTCPeerConnection) () { host stmt "${self}.restartIce()" }
     pub fn getConfiguration(self ∈ browser.RTCPeerConnection) (browser.RTCConfiguration) { host expr "${self}.getConfiguration()" }
     pub fn setConfiguration(self ∈ browser.RTCPeerConnection) () { host stmt "${self}.setConfiguration()" }
-    pub fn setConfiguration1(self ∈ browser.RTCPeerConnection, configuration ∈ browser.RTCConfiguration) () { host stmt "${self}.setConfiguration(${configuration})" }
+    pub fn setConfiguration1(self ∈ browser.RTCPeerConnection, configuration ∈ browser.RTCConfiguration) (result.Result((), js.Error)) throws { host stmt "${self}.setConfiguration(${configuration})" }
     pub fn close(self ∈ browser.RTCPeerConnection) () { host stmt "${self}.close()" }
     pub fn set_onnegotiationneeded(self ∈ browser.RTCPeerConnection, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onnegotiationneeded = ${value}" }
     pub fn set_onnegotiationneeded_null(self ∈ browser.RTCPeerConnection) () { host stmt "${self}.onnegotiationneeded = null" }
@@ -487,7 +489,7 @@ module browser/RTCRtcpParameters {
 }
 
 module browser/RTCRtpCapabilities {
-    pub fn new(codecs ∈ Array(browser.RTCRtpCodec), headerExtensions ∈ Array(browser.RTCRtpHeaderExtensionCapability)) (browser.RTCRtpCapabilities) { host expr "({ codecs: ${codecs}, headerExtensions: ${headerExtensions} })" }
+    pub fn new(codecs ∈ Array(browser.RTCRtpCodec), headerExtensions ∈ Array(browser.RTCRtpHeaderExtensionCapability)) (browser.RTCRtpCapabilities) ensure codecs' == codecs && headerExtensions' == headerExtensions { host expr "({ codecs: ${codecs}, headerExtensions: ${headerExtensions} })" }
     pub fn codecs(self ∈ browser.RTCRtpCapabilities) (r ∈ Array(browser.RTCRtpCodec)) ensure r ↦ _ { host expr "${self}.codecs" }
     pub fn set_codecs(self ∈ browser.RTCRtpCapabilities, value ∈ Array(browser.RTCRtpCodec)) () ensure value' == value && value' ↦ _ { host stmt "${self}.codecs = ${value}" }
     pub fn headerExtensions(self ∈ browser.RTCRtpCapabilities) (r ∈ Array(browser.RTCRtpHeaderExtensionCapability)) ensure r ↦ _ { host expr "${self}.headerExtensions" }
@@ -563,7 +565,7 @@ module browser/RTCRtpHeaderExtensionParameters {
 }
 
 module browser/RTCRtpParameters {
-    pub fn new(headerExtensions ∈ Array(browser.RTCRtpHeaderExtensionParameters), rtcp ∈ browser.RTCRtcpParameters, codecs ∈ Array(browser.RTCRtpCodecParameters)) (browser.RTCRtpParameters) { host expr "({ headerExtensions: ${headerExtensions}, rtcp: ${rtcp}, codecs: ${codecs} })" }
+    pub fn new(headerExtensions ∈ Array(browser.RTCRtpHeaderExtensionParameters), rtcp ∈ browser.RTCRtcpParameters, codecs ∈ Array(browser.RTCRtpCodecParameters)) (browser.RTCRtpParameters) ensure headerExtensions' == headerExtensions && codecs' == codecs { host expr "({ headerExtensions: ${headerExtensions}, rtcp: ${rtcp}, codecs: ${codecs} })" }
     pub fn headerExtensions(self ∈ browser.RTCRtpParameters) (r ∈ Array(browser.RTCRtpHeaderExtensionParameters)) ensure r ↦ _ { host expr "${self}.headerExtensions" }
     pub fn set_headerExtensions(self ∈ browser.RTCRtpParameters, value ∈ Array(browser.RTCRtpHeaderExtensionParameters)) () ensure value' == value && value' ↦ _ { host stmt "${self}.headerExtensions = ${value}" }
     pub fn rtcp(self ∈ browser.RTCRtpParameters) (browser.RTCRtcpParameters) { host expr "${self}.rtcp" }
@@ -573,7 +575,7 @@ module browser/RTCRtpParameters {
 }
 
 module browser/RTCRtpReceiveParameters {
-    pub fn new(headerExtensions ∈ Array(browser.RTCRtpHeaderExtensionParameters), rtcp ∈ browser.RTCRtcpParameters, codecs ∈ Array(browser.RTCRtpCodecParameters)) (browser.RTCRtpReceiveParameters) { host expr "({ headerExtensions: ${headerExtensions}, rtcp: ${rtcp}, codecs: ${codecs} })" }
+    pub fn new(headerExtensions ∈ Array(browser.RTCRtpHeaderExtensionParameters), rtcp ∈ browser.RTCRtcpParameters, codecs ∈ Array(browser.RTCRtpCodecParameters)) (browser.RTCRtpReceiveParameters) ensure headerExtensions' == headerExtensions && codecs' == codecs { host expr "({ headerExtensions: ${headerExtensions}, rtcp: ${rtcp}, codecs: ${codecs} })" }
 }
 
 module browser/RTCRtpReceiver {
@@ -593,7 +595,7 @@ module browser/RTCRtpReceiver {
 }
 
 module browser/RTCRtpSendParameters {
-    pub fn new(transactionId ∈ String, encodings ∈ Array(browser.RTCRtpEncodingParameters), headerExtensions ∈ Array(browser.RTCRtpHeaderExtensionParameters), rtcp ∈ browser.RTCRtcpParameters, codecs ∈ Array(browser.RTCRtpCodecParameters)) (browser.RTCRtpSendParameters) { host expr "({ transactionId: ${transactionId}, encodings: ${encodings}, headerExtensions: ${headerExtensions}, rtcp: ${rtcp}, codecs: ${codecs} })" }
+    pub fn new(transactionId ∈ String, encodings ∈ Array(browser.RTCRtpEncodingParameters), headerExtensions ∈ Array(browser.RTCRtpHeaderExtensionParameters), rtcp ∈ browser.RTCRtcpParameters, codecs ∈ Array(browser.RTCRtpCodecParameters)) (browser.RTCRtpSendParameters) ensure encodings' == encodings && headerExtensions' == headerExtensions && codecs' == codecs { host expr "({ transactionId: ${transactionId}, encodings: ${encodings}, headerExtensions: ${headerExtensions}, rtcp: ${rtcp}, codecs: ${codecs} })" }
     pub fn degradationPreference(self ∈ browser.RTCRtpSendParameters) (Option(browser.RTCDegradationPreference)) { host expr "(${self}.degradationPreference ?? null)" }
     pub fn set_degradationPreference(self ∈ browser.RTCRtpSendParameters, value ∈ browser.RTCDegradationPreference) () { host stmt "${self}.degradationPreference = ${value}" }
     pub fn transactionId(self ∈ browser.RTCRtpSendParameters) (String) { host expr "${self}.transactionId" }

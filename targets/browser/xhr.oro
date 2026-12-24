@@ -37,6 +37,7 @@ module browser/ProgressEventInit {
 }
 
 module browser/XMLHttpRequest {
+    use result
     pub fn new() (browser.XMLHttpRequest) { host expr "new XMLHttpRequest()" }
     pub fn set_onreadystatechange(self ∈ browser.XMLHttpRequest, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onreadystatechange = ${value}" }
     pub fn set_onreadystatechange_null(self ∈ browser.XMLHttpRequest) () { host stmt "${self}.onreadystatechange = null" }
@@ -46,14 +47,14 @@ module browser/XMLHttpRequest {
     pub fn LOADING() (3..3) pure { host expr "XMLHttpRequest.LOADING" }
     pub fn DONE() (4..4) pure { host expr "XMLHttpRequest.DONE" }
     pub fn readyState(self ∈ browser.XMLHttpRequest) (0..65535) { host expr "${self}.readyState" }
-    pub fn open(self ∈ browser.XMLHttpRequest, method ∈ String, url ∈ String) () { host stmt "${self}.open(${method}, ${url})" }
-    pub fn open3(self ∈ browser.XMLHttpRequest, method ∈ String, url ∈ String, async ∈ Bool) () { host stmt "${self}.open(${method}, ${url}, ${async})" }
-    pub fn open4(self ∈ browser.XMLHttpRequest, method ∈ String, url ∈ String, async ∈ Bool, username ∈ String) () { host stmt "${self}.open(${method}, ${url}, ${async}, ${username})" }
-    pub fn open4_Bool(self ∈ browser.XMLHttpRequest, method ∈ String, url ∈ String, async ∈ Bool) () { host stmt "${self}.open(${method}, ${url}, ${async}, null)" }
-    pub fn open5(self ∈ browser.XMLHttpRequest, method ∈ String, url ∈ String, async ∈ Bool, username ∈ String, password ∈ String) () { host stmt "${self}.open(${method}, ${url}, ${async}, ${username}, ${password})" }
-    pub fn open5_Bool(self ∈ browser.XMLHttpRequest, method ∈ String, url ∈ String, async ∈ Bool, password ∈ String) () { host stmt "${self}.open(${method}, ${url}, ${async}, null, ${password})" }
-    pub fn open5_Bool_String(self ∈ browser.XMLHttpRequest, method ∈ String, url ∈ String, async ∈ Bool, username ∈ String) () { host stmt "${self}.open(${method}, ${url}, ${async}, ${username}, null)" }
-    pub fn setRequestHeader(self ∈ browser.XMLHttpRequest, name ∈ String, value ∈ String) () { host stmt "${self}.setRequestHeader(${name}, ${value})" }
+    pub fn open(self ∈ browser.XMLHttpRequest, method ∈ String, url ∈ String) (result.Result((), js.Error)) throws { host stmt "${self}.open(${method}, ${url})" }
+    pub fn open3(self ∈ browser.XMLHttpRequest, method ∈ String, url ∈ String, async ∈ Bool) (result.Result((), js.Error)) throws { host stmt "${self}.open(${method}, ${url}, ${async})" }
+    pub fn open4(self ∈ browser.XMLHttpRequest, method ∈ String, url ∈ String, async ∈ Bool, username ∈ String) (result.Result((), js.Error)) throws { host stmt "${self}.open(${method}, ${url}, ${async}, ${username})" }
+    pub fn open4_Bool(self ∈ browser.XMLHttpRequest, method ∈ String, url ∈ String, async ∈ Bool) (result.Result((), js.Error)) throws { host stmt "${self}.open(${method}, ${url}, ${async}, null)" }
+    pub fn open5(self ∈ browser.XMLHttpRequest, method ∈ String, url ∈ String, async ∈ Bool, username ∈ String, password ∈ String) (result.Result((), js.Error)) throws { host stmt "${self}.open(${method}, ${url}, ${async}, ${username}, ${password})" }
+    pub fn open5_Bool(self ∈ browser.XMLHttpRequest, method ∈ String, url ∈ String, async ∈ Bool, password ∈ String) (result.Result((), js.Error)) throws { host stmt "${self}.open(${method}, ${url}, ${async}, null, ${password})" }
+    pub fn open5_Bool_String(self ∈ browser.XMLHttpRequest, method ∈ String, url ∈ String, async ∈ Bool, username ∈ String) (result.Result((), js.Error)) throws { host stmt "${self}.open(${method}, ${url}, ${async}, ${username}, null)" }
+    pub fn setRequestHeader(self ∈ browser.XMLHttpRequest, name ∈ String, value ∈ String) (result.Result((), js.Error)) throws { host stmt "${self}.setRequestHeader(${name}, ${value})" }
     pub fn timeout(self ∈ browser.XMLHttpRequest) (0..2^32-1) { host expr "${self}.timeout" }
     pub fn set_timeout(self ∈ browser.XMLHttpRequest, value ∈ 0..2^32-1) () { host stmt "${self}.timeout = ${value}" }
     pub fn withCredentials(self ∈ browser.XMLHttpRequest) (Bool) { host expr "${self}.withCredentials" }
@@ -62,7 +63,7 @@ module browser/XMLHttpRequest {
     pub fn send(self ∈ browser.XMLHttpRequest) () { host stmt "${self}.send()" }
     pub fn send1(self ∈ browser.XMLHttpRequest, body ∈ browser.Document) () { host stmt "${self}.send(${body})" }
     pub fn send1_Blob(self ∈ browser.XMLHttpRequest, body ∈ browser.Blob) () { host stmt "${self}.send(${body})" }
-    pub fn send1_Ints(self ∈ browser.XMLHttpRequest, body ∈ Array(0..255)) () { host stmt "${self}.send(${body})" }
+    pub fn send1_Ints(self ∈ browser.XMLHttpRequest, body ∈ Array(0..255)) () ensure body' == body { host stmt "${self}.send(${body})" }
     pub fn send1_FormData(self ∈ browser.XMLHttpRequest, body ∈ browser.FormData) () { host stmt "${self}.send(${body})" }
     pub fn send1_URLSearchParams(self ∈ browser.XMLHttpRequest, body ∈ browser.URLSearchParams) () { host stmt "${self}.send(${body})" }
     pub fn send1_String(self ∈ browser.XMLHttpRequest, body ∈ String) () { host stmt "${self}.send(${body})" }

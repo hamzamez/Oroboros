@@ -24,6 +24,6 @@ module browser/PerformanceResourceTiming {
     pub fn responseStatus(self ∈ browser.PerformanceResourceTiming) (0..65535) { host expr "${self}.responseStatus" }
     pub fn contentType(self ∈ browser.PerformanceResourceTiming) (String) { host expr "${self}.contentType" }
     pub fn toJSON(self ∈ browser.PerformanceResourceTiming) (browser.Value) { host expr "${self}.toJSON()" }
-    pub fn serverTiming(self ∈ browser.PerformanceResourceTiming) (Array(browser.PerformanceServerTiming)) { host expr "${self}.serverTiming" }
+    pub fn serverTiming(self ∈ browser.PerformanceResourceTiming) (r ∈ Array(browser.PerformanceServerTiming)) ensure r ↦ _ { host expr "${self}.serverTiming" }
 }
 

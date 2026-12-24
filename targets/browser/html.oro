@@ -554,7 +554,7 @@ module browser/MessageEvent {
     pub fn origin(self ∈ browser.MessageEvent) (String) { host expr "${self}.origin" }
     pub fn lastEventId(self ∈ browser.MessageEvent) (String) { host expr "${self}.lastEventId" }
     pub fn source(self ∈ browser.MessageEvent) (Option(browser.Value)) { host expr "${self}.source" }
-    pub fn ports(self ∈ browser.MessageEvent) (Array(browser.MessagePort)) { host expr "${self}.ports" }
+    pub fn ports(self ∈ browser.MessageEvent) (r ∈ Array(browser.MessagePort)) ensure r ↦ _ { host expr "${self}.ports" }
     pub fn initMessageEvent(self ∈ browser.MessageEvent, type ∈ String) () { host stmt "${self}.initMessageEvent(${type})" }
     pub fn initMessageEvent2(self ∈ browser.MessageEvent, type ∈ String, bubbles ∈ Bool) () { host stmt "${self}.initMessageEvent(${type}, ${bubbles})" }
     pub fn initMessageEvent3(self ∈ browser.MessageEvent, type ∈ String, bubbles ∈ Bool, cancelable ∈ Bool) () { host stmt "${self}.initMessageEvent(${type}, ${bubbles}, ${cancelable})" }
@@ -815,7 +815,7 @@ module browser/Navigator {
     pub fn sendBeacon(self ∈ browser.Navigator, url ∈ String) (Bool) { host expr "${self}.sendBeacon(${url})" }
     pub fn sendBeacon2(self ∈ browser.Navigator, url ∈ String, data ∈ browser.ReadableStream) (Bool) { host expr "${self}.sendBeacon(${url}, ${data})" }
     pub fn sendBeacon2_Blob(self ∈ browser.Navigator, url ∈ String, data ∈ browser.Blob) (Bool) { host expr "${self}.sendBeacon(${url}, ${data})" }
-    pub fn sendBeacon2_Ints(self ∈ browser.Navigator, url ∈ String, data ∈ Array(0..255)) (Bool) { host expr "${self}.sendBeacon(${url}, ${data})" }
+    pub fn sendBeacon2_Ints(self ∈ browser.Navigator, url ∈ String, data ∈ Array(0..255)) (Bool) ensure data' == data { host expr "${self}.sendBeacon(${url}, ${data})" }
     pub fn sendBeacon2_FormData(self ∈ browser.Navigator, url ∈ String, data ∈ browser.FormData) (Bool) { host expr "${self}.sendBeacon(${url}, ${data})" }
     pub fn sendBeacon2_URLSearchParams(self ∈ browser.Navigator, url ∈ String, data ∈ browser.URLSearchParams) (Bool) { host expr "${self}.sendBeacon(${url}, ${data})" }
     pub fn sendBeacon2_String(self ∈ browser.Navigator, url ∈ String, data ∈ String) (Bool) { host expr "${self}.sendBeacon(${url}, ${data})" }
@@ -856,7 +856,7 @@ module browser/Navigator {
     pub fn vendor(self ∈ browser.Navigator) (String) { host expr "${self}.vendor" }
     pub fn vendorSub(self ∈ browser.Navigator) (String) { host expr "${self}.vendorSub" }
     pub fn language(self ∈ browser.Navigator) (String) { host expr "${self}.language" }
-    pub fn languages(self ∈ browser.Navigator) (Array(String)) { host expr "${self}.languages" }
+    pub fn languages(self ∈ browser.Navigator) (r ∈ Array(String)) ensure r ↦ _ { host expr "${self}.languages" }
     pub fn onLine(self ∈ browser.Navigator) (Bool) { host expr "${self}.onLine" }
     pub fn registerProtocolHandler(self ∈ browser.Navigator, scheme ∈ String, url ∈ String) () { host stmt "${self}.registerProtocolHandler(${scheme}, ${url})" }
     pub fn cookieEnabled(self ∈ browser.Navigator) (Bool) { host expr "${self}.cookieEnabled" }
@@ -1137,10 +1137,11 @@ module browser/ShowPopoverOptions {
 }
 
 module browser/Storage {
+    use result
     pub fn length(self ∈ browser.Storage) (0..2^32-1) { host expr "${self}.length" }
     pub fn key(self ∈ browser.Storage, index ∈ 0..2^32-1) (Option(String)) { host expr "${self}.key(${index})" }
     pub fn getItem(self ∈ browser.Storage, key ∈ String) (Option(String)) { host expr "${self}.getItem(${key})" }
-    pub fn setItem(self ∈ browser.Storage, key ∈ String, value ∈ String) () { host stmt "${self}.setItem(${key}, ${value})" }
+    pub fn setItem(self ∈ browser.Storage, key ∈ String, value ∈ String) (result.Result((), js.Error)) throws { host stmt "${self}.setItem(${key}, ${value})" }
     pub fn removeItem(self ∈ browser.Storage, key ∈ String) () { host stmt "${self}.removeItem(${key})" }
     pub fn clear(self ∈ browser.Storage) () { host stmt "${self}.clear()" }
 }
@@ -1716,8 +1717,8 @@ module browser/Window {
     pub fn isSecureContext(self ∈ browser.Window) (Bool) { host expr "${self}.isSecureContext" }
     pub fn crossOriginIsolated(self ∈ browser.Window) (Bool) { host expr "${self}.crossOriginIsolated" }
     pub fn reportError(self ∈ browser.Window, e ∈ browser.Value) () { host stmt "${self}.reportError(${e})" }
-    pub fn btoa(self ∈ browser.Window, data ∈ String) (String) { host expr "${self}.btoa(${data})" }
-    pub fn atob(self ∈ browser.Window, data ∈ String) (String) { host expr "${self}.atob(${data})" }
+    pub fn btoa(self ∈ browser.Window, data ∈ String) (result.Result(String, js.Error)) throws { host expr "${self}.btoa(${data})" }
+    pub fn atob(self ∈ browser.Window, data ∈ String) (result.Result(String, js.Error)) throws { host expr "${self}.atob(${data})" }
     pub fn setTimeout(self ∈ browser.Window, handler ∈ browser.Function) (-2^31..2^31-1) { host expr "${self}.setTimeout(${handler})" }
     pub fn setTimeout_String(self ∈ browser.Window, handler ∈ String) (-2^31..2^31-1) { host expr "${self}.setTimeout(${handler})" }
     pub fn setTimeout2(self ∈ browser.Window, handler ∈ browser.Function, timeout ∈ -2^31..2^31-1) (-2^31..2^31-1) { host expr "${self}.setTimeout(${handler}, ${timeout})" }

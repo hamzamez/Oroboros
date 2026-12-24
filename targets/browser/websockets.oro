@@ -22,9 +22,10 @@ module browser/CloseEventInit {
 }
 
 module browser/WebSocket {
-    pub fn new(url ∈ String) (browser.WebSocket) { host expr "new WebSocket(${url})" }
-    pub fn new2(url ∈ String, protocols ∈ String) (browser.WebSocket) { host expr "new WebSocket(${url}, ${protocols})" }
-    pub fn new2_Strings(url ∈ String, protocols ∈ Array(String)) (browser.WebSocket) ensure protocols' == protocols && protocols' ↦ _ { host expr "new WebSocket(${url}, ${protocols})" }
+    use result
+    pub fn new(url ∈ String) (result.Result(browser.WebSocket, js.Error)) throws { host expr "new WebSocket(${url})" }
+    pub fn new2(url ∈ String, protocols ∈ String) (result.Result(browser.WebSocket, js.Error)) throws { host expr "new WebSocket(${url}, ${protocols})" }
+    pub fn new2_Strings(url ∈ String, protocols ∈ Array(String)) (result.Result(browser.WebSocket, js.Error)) throws ensure protocols' == protocols && protocols' ↦ _ { host expr "new WebSocket(${url}, ${protocols})" }
     pub fn url(self ∈ browser.WebSocket) (String) { host expr "${self}.url" }
     pub fn CONNECTING() (0..0) pure { host expr "WebSocket.CONNECTING" }
     pub fn OPEN() (1..1) pure { host expr "WebSocket.OPEN" }
@@ -41,13 +42,13 @@ module browser/WebSocket {
     pub fn extensions(self ∈ browser.WebSocket) (String) { host expr "${self}.extensions" }
     pub fn protocol(self ∈ browser.WebSocket) (String) { host expr "${self}.protocol" }
     pub fn close(self ∈ browser.WebSocket) () { host stmt "${self}.close()" }
-    pub fn close1(self ∈ browser.WebSocket, code ∈ 0..65535) () { host stmt "${self}.close(${code})" }
-    pub fn close2(self ∈ browser.WebSocket, code ∈ 0..65535, reason ∈ String) () { host stmt "${self}.close(${code}, ${reason})" }
+    pub fn close1(self ∈ browser.WebSocket, code ∈ 0..65535) () where code == 1000 || (3000 <= code && code <= 4999) { host stmt "${self}.close(${code})" }
+    pub fn close2(self ∈ browser.WebSocket, code ∈ 0..65535, reason ∈ String) () where code == 1000 || (3000 <= code && code <= 4999) { host stmt "${self}.close(${code}, ${reason})" }
     pub fn set_onmessage(self ∈ browser.WebSocket, value ∈ fn(ev ∈ browser.MessageEvent) () ordered) () { host stmt "${self}.onmessage = ${value}" }
     pub fn set_onmessage_null(self ∈ browser.WebSocket) () { host stmt "${self}.onmessage = null" }
     pub fn binaryType(self ∈ browser.WebSocket) (browser.BinaryType) { host expr "${self}.binaryType" }
     pub fn set_binaryType(self ∈ browser.WebSocket, value ∈ browser.BinaryType) () { host stmt "${self}.binaryType = ${value}" }
-    pub fn send(self ∈ browser.WebSocket, data ∈ Array(0..255)) () { host stmt "${self}.send(${data})" }
+    pub fn send(self ∈ browser.WebSocket, data ∈ Array(0..255)) () ensure data' == data && data' ↦ _ { host stmt "${self}.send(${data})" }
     pub fn send_Blob(self ∈ browser.WebSocket, data ∈ browser.Blob) () { host stmt "${self}.send(${data})" }
     pub fn send_String(self ∈ browser.WebSocket, data ∈ String) () { host stmt "${self}.send(${data})" }
 }

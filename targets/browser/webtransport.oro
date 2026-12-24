@@ -1,6 +1,7 @@
 module browser/WebTransport {
-    pub fn new(url ∈ String) (browser.WebTransport) { host expr "new WebTransport(${url})" }
-    pub fn new2(url ∈ String, options ∈ browser.WebTransportOptions) (browser.WebTransport) { host expr "new WebTransport(${url}, ${options})" }
+    use result
+    pub fn new(url ∈ String) (result.Result(browser.WebTransport, js.Error)) throws { host expr "new WebTransport(${url})" }
+    pub fn new2(url ∈ String, options ∈ browser.WebTransportOptions) (result.Result(browser.WebTransport, js.Error)) throws { host expr "new WebTransport(${url}, ${options})" }
     pub fn getStats(self ∈ browser.WebTransport) (browser.Promise(browser.WebTransportConnectionStats)) { host expr "${self}.getStats()" }
     pub fn ready(self ∈ browser.WebTransport) (browser.Promise(browser.Value)) { host expr "${self}.ready" }
     pub fn reliability(self ∈ browser.WebTransport) (browser.WebTransportReliabilityMode) { host expr "${self}.reliability" }
@@ -124,11 +125,11 @@ module browser/WebTransportErrorSource {
 }
 
 module browser/WebTransportHash {
-    pub fn new(algorithm ∈ String, value ∈ Array(0..255)) (browser.WebTransportHash) { host expr "({ algorithm: ${algorithm}, value: ${value} })" }
+    pub fn new(algorithm ∈ String, value ∈ Array(0..255)) (browser.WebTransportHash) ensure value' == value { host expr "({ algorithm: ${algorithm}, value: ${value} })" }
     pub fn algorithm(self ∈ browser.WebTransportHash) (String) { host expr "${self}.algorithm" }
     pub fn set_algorithm(self ∈ browser.WebTransportHash, value ∈ String) () { host stmt "${self}.algorithm = ${value}" }
     pub fn value(self ∈ browser.WebTransportHash) (browser.Value) { host expr "${self}.value" }
-    pub fn set_value(self ∈ browser.WebTransportHash, value ∈ Array(0..255)) () { host stmt "${self}.value = ${value}" }
+    pub fn set_value(self ∈ browser.WebTransportHash, value ∈ Array(0..255)) () ensure value' == value { host stmt "${self}.value = ${value}" }
 }
 
 module browser/WebTransportOptions {

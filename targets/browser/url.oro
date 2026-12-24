@@ -1,15 +1,16 @@
 module browser/URL {
+    use result
     pub fn createObjectURL(obj ∈ browser.Blob) (String) { host expr "URL.createObjectURL(${obj})" }
     pub fn createObjectURL_MediaSource(obj ∈ browser.MediaSource) (String) { host expr "URL.createObjectURL(${obj})" }
     pub fn revokeObjectURL(url ∈ String) () { host stmt "URL.revokeObjectURL(${url})" }
-    pub fn new(url ∈ String) (browser.URL) { host expr "new URL(${url})" }
-    pub fn new2(url ∈ String, base ∈ String) (browser.URL) { host expr "new URL(${url}, ${base})" }
+    pub fn new(url ∈ String) (result.Result(browser.URL, js.Error)) throws { host expr "new URL(${url})" }
+    pub fn new2(url ∈ String, base ∈ String) (result.Result(browser.URL, js.Error)) throws { host expr "new URL(${url}, ${base})" }
     pub fn parse(url ∈ String) (Option(browser.URL)) { host expr "URL.parse(${url})" }
     pub fn parse2(url ∈ String, base ∈ String) (Option(browser.URL)) { host expr "URL.parse(${url}, ${base})" }
-    pub fn canParse(url ∈ String) (Bool) { host expr "URL.canParse(${url})" }
-    pub fn canParse2(url ∈ String, base ∈ String) (Bool) { host expr "URL.canParse(${url}, ${base})" }
+    pub fn canParse(url ∈ String) (Bool) pure { host expr "URL.canParse(${url})" }
+    pub fn canParse2(url ∈ String, base ∈ String) (Bool) pure { host expr "URL.canParse(${url}, ${base})" }
     pub fn href(self ∈ browser.URL) (String) { host expr "${self}.href" }
-    pub fn set_href(self ∈ browser.URL, value ∈ String) () { host stmt "${self}.href = ${value}" }
+    pub fn set_href(self ∈ browser.URL, value ∈ String) (result.Result((), js.Error)) throws { host stmt "${self}.href = ${value}" }
     pub fn origin(self ∈ browser.URL) (String) { host expr "${self}.origin" }
     pub fn protocol(self ∈ browser.URL) (String) { host expr "${self}.protocol" }
     pub fn set_protocol(self ∈ browser.URL, value ∈ String) () { host stmt "${self}.protocol = ${value}" }

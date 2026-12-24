@@ -1,8 +1,8 @@
 module browser/WebAssembly {
-    pub fn validate(bytes ∈ Array(0..255)) (Bool) { host expr "WebAssembly.validate(${bytes})" }
-    pub fn compile(bytes ∈ Array(0..255)) (browser.Promise(browser.Value)) { host expr "WebAssembly.compile(${bytes})" }
-    pub fn instantiate(bytes ∈ Array(0..255)) (browser.Promise(browser.Value)) { host expr "WebAssembly.instantiate(${bytes})" }
-    pub fn instantiate2(bytes ∈ Array(0..255), importObject ∈ browser.Value) (browser.Promise(browser.Value)) { host expr "WebAssembly.instantiate(${bytes}, ${importObject})" }
+    pub fn validate(bytes ∈ Array(0..255)) (Bool) ensure bytes' == bytes && bytes' ↦ _ { host expr "WebAssembly.validate(${bytes})" }
+    pub fn compile(bytes ∈ Array(0..255)) (browser.Promise(browser.Value)) ensure bytes' == bytes && bytes' ↦ _ { host expr "WebAssembly.compile(${bytes})" }
+    pub fn instantiate(bytes ∈ Array(0..255)) (browser.Promise(browser.Value)) ensure bytes' == bytes && bytes' ↦ _ { host expr "WebAssembly.instantiate(${bytes})" }
+    pub fn instantiate2(bytes ∈ Array(0..255), importObject ∈ browser.Value) (browser.Promise(browser.Value)) ensure bytes' == bytes && bytes' ↦ _ { host expr "WebAssembly.instantiate(${bytes}, ${importObject})" }
     // instantiate: Module is in no two engines
     // JSTag: Tag is in no two engines
     pub fn compileStreaming(source ∈ browser.Promise(browser.Response)) (browser.Promise(browser.Value)) { host expr "WebAssembly.compileStreaming(${source})" }

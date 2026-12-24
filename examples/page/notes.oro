@@ -2,12 +2,10 @@
 // the JSON list of the notes. The text is anyone's of the same site, so one that is no list is
 // taken as none, and it is read again before each change, since another tab may have written it;
 // that tab is told by the storage event, and draws again. A browser may refuse the store, as it
-// does a page in a sandbox, and the page then says so. The page is notes.html beside this file:
+// does a page in a sandbox, and a store may be full: the page says so, and shows what is kept.
+// The page is notes.html beside this file:
 //
 //   oro build -target=browser -o=notes.mjs examples/page/notes.oro
-//
-// A full store throws at setItem, which no declaration says yet: a call that throws and answers
-// nothing is not built. The note is then neither kept nor shown.
 use browser
 use browser/document
 use browser/window
@@ -45,7 +43,15 @@ fn notes(store ∈ browser.Storage) {
     }
 }
 
-fn keep(store ∈ browser.Storage, list) () { Storage.setItem(store, key, JSON.stringify(list)) }
+// the list written, and drawn as the store then has it; whether it was kept
+fn keep(store ∈ browser.Storage, list) (Bool) {
+    kept = case Storage.setItem(store, key, JSON.stringify(list)) {
+        result.'ok(_) -> { say("why", ""); true }
+        result.'err(e) -> { say("why", "not kept: " ++ Error.name(e)); false }
+    }
+    draw(store)
+    kept
+}
 
 fn without(list, gone ∈ 0..9999) {
     left = js.Array(0)
@@ -70,7 +76,7 @@ fn draw(store ∈ browser.Storage) () {
                 Node.set_textContent(li, js.String(js.at(list, i)) ++ " ")
                 button = document.createElement("button")
                 Node.set_textContent(button, "Drop")
-                Element.setAttribute(button, "value", decimal(i))
+                ignore(Element.setAttribute(button, "value", decimal(i)))
                 ignore(Node.appendChild(li, button))
                 ignore(Node.appendChild(ol, li))
                 again(i + 1)
@@ -85,9 +91,7 @@ fn add(store ∈ browser.Storage, box ∈ browser.HTMLInputElement) () {
     if text == "" { () } else {
         list = notes(store)
         ignore(jsarray.push(list, text))
-        keep(store, list)
-        HTMLInputElement.set_value(box, "")
-        draw(store)
+        if keep(store, list) { HTMLInputElement.set_value(box, "") } else { () }
     }
 }
 
@@ -118,7 +122,7 @@ export fn main() {
         result.'ok(store) -> {
             draw(store)
             on("notes", "click", fn(e) {
-                case dropped(e) { 'none -> (); 'some(i) -> { keep(store, without(notes(store), i)); draw(store) } }
+                case dropped(e) { 'none -> (); 'some(i) -> ignore(keep(store, without(notes(store), i))) }
             })
             on("add", "submit", fn(e) {
                 Event.preventDefault(e)

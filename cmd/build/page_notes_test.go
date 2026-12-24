@@ -20,6 +20,8 @@ out.push(list(), localStorage.getItem("notes"));
 document.body.append(f); await new Promise(r => f.onload = r); await wait(); out.push(list(f.contentDocument));
 id("notes").querySelectorAll("button")[1].click(); await wait(); out.push(list(), list(f.contentDocument));
 id("notes").click(); out.push(list());
+const big = "x".repeat(6000000); add(big); out.push(id("why").textContent, list()); // more than a store holds
+add("jam"); out.push(id("why").textContent, list());
 const g = document.createElement("iframe"); g.sandbox = "allow-scripts"; // a page of nobody's site, which has no store
 g.srcdoc = '<p id="why"></p><script>' + (await (await fetch("notes.mjs")).text()).replaceAll("export ", "") + 'parent.postMessage(document.getElementById("why").textContent, "*")</scr' + 'ipt>';
 const said = new Promise(r => onmessage = m => r(m.data));
@@ -29,5 +31,5 @@ const p = document.createElement("pre"); p.textContent = "[" + out.join(";") + "
 	has(t, inChrome(t, "notes", type3, map[string]http.HandlerFunc{
 		"/plain":  func(w http.ResponseWriter, _ *http.Request) { w.Write([]byte(plain)) },
 		"/second": func(http.ResponseWriter, *http.Request) { time.Sleep(time.Second) },
-	}), `[milk|&lt;b&gt;&amp;|tea;["milk","&lt;b&gt;&amp;","tea"];milk|&lt;b&gt;&amp;|tea;milk|tea;milk|tea;milk|tea;this browser keeps nothing for this page: SecurityError]`)
+	}), `[milk|&lt;b&gt;&amp;|tea;["milk","&lt;b&gt;&amp;","tea"];milk|&lt;b&gt;&amp;|tea;milk|tea;milk|tea;milk|tea;not kept: QuotaExceededError;milk|tea;;milk|tea|jam;this browser keeps nothing for this page: SecurityError]`)
 }

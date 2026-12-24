@@ -29,7 +29,7 @@ module browser/Notification {
     pub fn silent(self ∈ browser.Notification) (Option(Bool)) { host expr "${self}.silent" }
     pub fn requireInteraction(self ∈ browser.Notification) (Bool) { host expr "${self}.requireInteraction" }
     pub fn data(self ∈ browser.Notification) (browser.Value) { host expr "${self}.data" }
-    pub fn actions(self ∈ browser.Notification) (Array(browser.NotificationAction)) { host expr "${self}.actions" }
+    pub fn actions(self ∈ browser.Notification) (r ∈ Array(browser.NotificationAction)) ensure r ↦ _ { host expr "${self}.actions" }
     pub fn close(self ∈ browser.Notification) () { host stmt "${self}.close()" }
 }
 

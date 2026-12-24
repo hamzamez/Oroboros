@@ -56,9 +56,10 @@ module browser/IDBDatabaseInfo {
 }
 
 module browser/IDBFactory {
-    pub fn open(self ∈ browser.IDBFactory, name ∈ String) (browser.IDBOpenDBRequest) { host expr "${self}.open(${name})" }
-    pub fn open2(self ∈ browser.IDBFactory, name ∈ String, version ∈ 0..2^53-1) (browser.IDBOpenDBRequest) { host expr "${self}.open(${name}, ${version})" }
-    pub fn deleteDatabase(self ∈ browser.IDBFactory, name ∈ String) (browser.IDBOpenDBRequest) { host expr "${self}.deleteDatabase(${name})" }
+    use result
+    pub fn open(self ∈ browser.IDBFactory, name ∈ String) (result.Result(browser.IDBOpenDBRequest, js.Error)) throws { host expr "${self}.open(${name})" }
+    pub fn open2(self ∈ browser.IDBFactory, name ∈ String, version ∈ 0..2^53-1) (result.Result(browser.IDBOpenDBRequest, js.Error)) throws where version >= 1 { host expr "${self}.open(${name}, ${version})" }
+    pub fn deleteDatabase(self ∈ browser.IDBFactory, name ∈ String) (result.Result(browser.IDBOpenDBRequest, js.Error)) throws { host expr "${self}.deleteDatabase(${name})" }
     pub fn databases(self ∈ browser.IDBFactory) (browser.Promise(Array(browser.IDBDatabaseInfo))) { host expr "${self}.databases()" }
     pub fn cmp(self ∈ browser.IDBFactory, first ∈ browser.Value, second ∈ browser.Value) (-32768..32767) { host expr "${self}.cmp(${first}, ${second})" }
 }
@@ -109,6 +110,7 @@ module browser/IDBIndexParameters {
 }
 
 module browser/IDBKeyRange {
+    use result
     pub fn lower(self ∈ browser.IDBKeyRange) (browser.Value) { host expr "${self}.lower" }
     pub fn upper(self ∈ browser.IDBKeyRange) (browser.Value) { host expr "${self}.upper" }
     pub fn lowerOpen(self ∈ browser.IDBKeyRange) (Bool) { host expr "${self}.lowerOpen" }
@@ -118,9 +120,9 @@ module browser/IDBKeyRange {
     pub fn lowerBound2(lower ∈ browser.Value, open ∈ Bool) (browser.IDBKeyRange) { host expr "IDBKeyRange.lowerBound(${lower}, ${open})" }
     pub fn upperBound(upper ∈ browser.Value) (browser.IDBKeyRange) { host expr "IDBKeyRange.upperBound(${upper})" }
     pub fn upperBound2(upper ∈ browser.Value, open ∈ Bool) (browser.IDBKeyRange) { host expr "IDBKeyRange.upperBound(${upper}, ${open})" }
-    pub fn bound(lower ∈ browser.Value, upper ∈ browser.Value) (browser.IDBKeyRange) { host expr "IDBKeyRange.bound(${lower}, ${upper})" }
-    pub fn bound3(lower ∈ browser.Value, upper ∈ browser.Value, lowerOpen ∈ Bool) (browser.IDBKeyRange) { host expr "IDBKeyRange.bound(${lower}, ${upper}, ${lowerOpen})" }
-    pub fn bound4(lower ∈ browser.Value, upper ∈ browser.Value, lowerOpen ∈ Bool, upperOpen ∈ Bool) (browser.IDBKeyRange) { host expr "IDBKeyRange.bound(${lower}, ${upper}, ${lowerOpen}, ${upperOpen})" }
+    pub fn bound(lower ∈ browser.Value, upper ∈ browser.Value) (result.Result(browser.IDBKeyRange, js.Error)) throws { host expr "IDBKeyRange.bound(${lower}, ${upper})" }
+    pub fn bound3(lower ∈ browser.Value, upper ∈ browser.Value, lowerOpen ∈ Bool) (result.Result(browser.IDBKeyRange, js.Error)) throws { host expr "IDBKeyRange.bound(${lower}, ${upper}, ${lowerOpen})" }
+    pub fn bound4(lower ∈ browser.Value, upper ∈ browser.Value, lowerOpen ∈ Bool, upperOpen ∈ Bool) (result.Result(browser.IDBKeyRange, js.Error)) throws { host expr "IDBKeyRange.bound(${lower}, ${upper}, ${lowerOpen}, ${upperOpen})" }
     pub fn includes(self ∈ browser.IDBKeyRange, key ∈ browser.Value) (Bool) { host expr "${self}.includes(${key})" }
 }
 

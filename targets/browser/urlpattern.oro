@@ -1,13 +1,14 @@
 module browser/URLPattern {
-    pub fn new2(input ∈ String, baseURL ∈ String) (browser.URLPattern) { host expr "new URLPattern(${input}, ${baseURL})" }
+    use result
+    pub fn new2(input ∈ String, baseURL ∈ String) (result.Result(browser.URLPattern, js.Error)) throws { host expr "new URLPattern(${input}, ${baseURL})" }
     pub fn new2_URLPatternInit(input ∈ browser.URLPatternInit, baseURL ∈ String) (browser.URLPattern) { host expr "new URLPattern(${input}, ${baseURL})" }
-    pub fn new3(input ∈ String, baseURL ∈ String, options ∈ browser.URLPatternOptions) (browser.URLPattern) { host expr "new URLPattern(${input}, ${baseURL}, ${options})" }
+    pub fn new3(input ∈ String, baseURL ∈ String, options ∈ browser.URLPatternOptions) (result.Result(browser.URLPattern, js.Error)) throws { host expr "new URLPattern(${input}, ${baseURL}, ${options})" }
     pub fn new3_URLPatternInit(input ∈ browser.URLPatternInit, baseURL ∈ String, options ∈ browser.URLPatternOptions) (browser.URLPattern) { host expr "new URLPattern(${input}, ${baseURL}, ${options})" }
     pub fn new() (browser.URLPattern) { host expr "new URLPattern()" }
-    pub fn new1(input ∈ String) (browser.URLPattern) { host expr "new URLPattern(${input})" }
-    pub fn new1_URLPatternInit(input ∈ browser.URLPatternInit) (browser.URLPattern) { host expr "new URLPattern(${input})" }
-    pub fn new2_URLPatternOptions(input ∈ String, options ∈ browser.URLPatternOptions) (browser.URLPattern) { host expr "new URLPattern(${input}, ${options})" }
-    pub fn new2_URLPatternInit_URLPatternOptions(input ∈ browser.URLPatternInit, options ∈ browser.URLPatternOptions) (browser.URLPattern) { host expr "new URLPattern(${input}, ${options})" }
+    pub fn new1(input ∈ String) (result.Result(browser.URLPattern, js.Error)) throws { host expr "new URLPattern(${input})" }
+    pub fn new1_URLPatternInit(input ∈ browser.URLPatternInit) (result.Result(browser.URLPattern, js.Error)) throws { host expr "new URLPattern(${input})" }
+    pub fn new2_URLPatternOptions(input ∈ String, options ∈ browser.URLPatternOptions) (result.Result(browser.URLPattern, js.Error)) throws { host expr "new URLPattern(${input}, ${options})" }
+    pub fn new2_URLPatternInit_URLPatternOptions(input ∈ browser.URLPatternInit, options ∈ browser.URLPatternOptions) (result.Result(browser.URLPattern, js.Error)) throws { host expr "new URLPattern(${input}, ${options})" }
     pub fn test(self ∈ browser.URLPattern) (Bool) { host expr "${self}.test()" }
     pub fn test1(self ∈ browser.URLPattern, input ∈ String) (Bool) { host expr "${self}.test(${input})" }
     pub fn test1_URLPatternInit(self ∈ browser.URLPattern, input ∈ browser.URLPatternInit) (Bool) { host expr "${self}.test(${input})" }

@@ -13,26 +13,26 @@
 // up and not away from nought, Math.round(-2.5) is -2. Two engines may differ in the last digits of
 // sin, exp, pow and their like: the standard fixes them to no bit.
 module js/Math {
-    pub fn floor(a ∈ js.number) (js.number) pure { host expr "Math.floor(${a})" }
-    pub fn ceil(a ∈ js.number) (js.number) pure { host expr "Math.ceil(${a})" }
-    pub fn round(a ∈ js.number) (js.number) pure { host expr "Math.round(${a})" }
-    pub fn trunc(a ∈ js.number) (js.number) pure { host expr "Math.trunc(${a})" }
-    pub fn abs(a ∈ js.number) (js.number) pure { host expr "Math.abs(${a})" }
-    pub fn sign(a ∈ js.number) (js.number) pure { host expr "Math.sign(${a})" }
-    pub fn sqrt(a ∈ js.number) (js.number) pure { host expr "Math.sqrt(${a})" }
-    pub fn cbrt(a ∈ js.number) (js.number) pure { host expr "Math.cbrt(${a})" }
-    pub fn pow(a ∈ js.number, b ∈ js.number) (js.number) pure { host expr "Math.pow(${a}, ${b})" }
-    pub fn exp(a ∈ js.number) (js.number) pure { host expr "Math.exp(${a})" }
-    pub fn log(a ∈ js.number) (js.number) pure { host expr "Math.log(${a})" }
-    pub fn log2(a ∈ js.number) (js.number) pure { host expr "Math.log2(${a})" }
-    pub fn log10(a ∈ js.number) (js.number) pure { host expr "Math.log10(${a})" }
-    pub fn sin(a ∈ js.number) (js.number) pure { host expr "Math.sin(${a})" }
-    pub fn cos(a ∈ js.number) (js.number) pure { host expr "Math.cos(${a})" }
-    pub fn tan(a ∈ js.number) (js.number) pure { host expr "Math.tan(${a})" }
-    pub fn atan2(a ∈ js.number, b ∈ js.number) (js.number) pure { host expr "Math.atan2(${a}, ${b})" }
-    pub fn hypot(a ∈ js.number, b ∈ js.number) (js.number) pure { host expr "Math.hypot(${a}, ${b})" }
-    pub fn min(a ∈ js.number, b ∈ js.number) (js.number) pure { host expr "Math.min(${a}, ${b})" }
-    pub fn max(a ∈ js.number, b ∈ js.number) (js.number) pure { host expr "Math.max(${a}, ${b})" }
+    pub fn floor(x ∈ js.number) (js.number) pure { host expr "Math.floor(${x})" }
+    pub fn ceil(x ∈ js.number) (js.number) pure { host expr "Math.ceil(${x})" }
+    pub fn round(x ∈ js.number) (js.number) pure { host expr "Math.round(${x})" }
+    pub fn trunc(x ∈ js.number) (js.number) pure { host expr "Math.trunc(${x})" }
+    pub fn abs(x ∈ js.number) (js.number) pure { host expr "Math.abs(${x})" }
+    pub fn sign(x ∈ js.number) (js.number) pure { host expr "Math.sign(${x})" }
+    pub fn sqrt(x ∈ js.number) (js.number) pure { host expr "Math.sqrt(${x})" }
+    pub fn cbrt(x ∈ js.number) (js.number) pure { host expr "Math.cbrt(${x})" }
+    pub fn pow(base ∈ js.number, exponent ∈ js.number) (js.number) pure { host expr "Math.pow(${base}, ${exponent})" }
+    pub fn exp(x ∈ js.number) (js.number) pure { host expr "Math.exp(${x})" }
+    pub fn log(x ∈ js.number) (js.number) pure { host expr "Math.log(${x})" }
+    pub fn log2(x ∈ js.number) (js.number) pure { host expr "Math.log2(${x})" }
+    pub fn log10(x ∈ js.number) (js.number) pure { host expr "Math.log10(${x})" }
+    pub fn sin(x ∈ js.number) (js.number) pure { host expr "Math.sin(${x})" }
+    pub fn cos(x ∈ js.number) (js.number) pure { host expr "Math.cos(${x})" }
+    pub fn tan(x ∈ js.number) (js.number) pure { host expr "Math.tan(${x})" }
+    pub fn atan2(y ∈ js.number, x ∈ js.number) (js.number) pure { host expr "Math.atan2(${y}, ${x})" }
+    pub fn hypot(values ∈ Array(js.number)) (js.number) pure variadic { host expr "Math.hypot(...${values})" }
+    pub fn min(values ∈ Array(js.number)) (js.number) pure variadic { host expr "Math.min(...${values})" }
+    pub fn max(values ∈ Array(js.number)) (js.number) pure variadic { host expr "Math.max(...${values})" }
     pub fn PI() (F64) pure { host expr "Math.PI" }
     pub fn E() (F64) pure { host expr "Math.E" }
     // Two calls, two answers. An `expr` that is NOT pure, which is the case
@@ -47,12 +47,11 @@ module js/JSON {
 
     // A value that holds itself, or an integer past the word, is a TypeError; what JSON has no word for, undefined or a
     // function, is no text.
-    pub fn stringify(a ∈ Any) (result.Result(Option(String), js.Error)) throws ensure a' == a { host expr "JSON.stringify(${a}) ?? null" }
-    pub fn stringify2(a ∈ Any, b ∈ Any, c ∈ Any) (result.Result(Option(String), js.Error)) throws {
-        host expr "JSON.stringify(${a}, ${b}, ${c}) ?? null"
+    pub fn stringify(value ∈ Any, replacer ∈ Any optional, space ∈ Any optional) (result.Result(Option(String), js.Error)) throws ensure value' == value {
+        host expr "JSON.stringify(${value}, ${replacer}, ${space}) ?? null"
     }
     // a text that is no JSON throws a SyntaxError
-    pub fn parse(a ∈ String) (result.Result(Any, js.Error)) throws { host expr "JSON.parse(${a})" }
+    pub fn parse(text ∈ String) (result.Result(Any, js.Error)) throws { host expr "JSON.parse(${text})" }
 }
 
 module js/Error {
@@ -65,25 +64,25 @@ module js/Error {
 // object they were given. Not declared: null and undefined have no properties, and asked for them every
 // one here but `create` and `freeze` is a TypeError, as is `create` of what is no object.
 module js/Object {
-    pub fn keys(a ∈ Any) (r ∈ Array(String)) pure ensure r ↦ _ { host expr "Object.keys(${a})" }
-    pub fn values(a ∈ Any) (Any) { host expr "Object.values(${a})" }
-    pub fn entries(a ∈ Any) (Any) { host expr "Object.entries(${a})" }
-    pub fn assign(a ∈ Any, b ∈ Any) (Any) { host stmt "Object.assign(${a}, ${b})" }
-    pub fn freeze(a ∈ Any) (Any) { host stmt "Object.freeze(${a})" }
-    pub fn create(a ∈ Any) (Any) { host expr "Object.create(${a})" }
-    pub fn hasOwn(a ∈ Any, b ∈ String) (Bool) pure { host expr "Object.hasOwn(${a}, ${b})" }
+    pub fn keys(o ∈ Any) (r ∈ Array(String)) pure ensure r ↦ _ { host expr "Object.keys(${o})" }
+    pub fn values(o ∈ Any) (Any) { host expr "Object.values(${o})" }
+    pub fn entries(o ∈ Any) (Any) { host expr "Object.entries(${o})" }
+    pub fn assign(target ∈ Any, sources ∈ Array(Any)) (Any) variadic ensure sources' == sources { host stmt "Object.assign(${target}, ...${sources})" }
+    pub fn freeze(o ∈ Any) (Any) { host stmt "Object.freeze(${o})" }
+    pub fn create(proto ∈ Any) (Any) { host expr "Object.create(${proto})" }
+    pub fn hasOwn(o ∈ Any, key ∈ String) (Bool) pure { host expr "Object.hasOwn(${o}, ${key})" }
 }
 
 // ECMA-262 §21.1. parseFloat reads the number a text begins with, past its spaces: NaN where there is
 // none, and "1.5kg" is 1.5. toFixed writes as many decimals as it is told, and a number from 10^21 on
 // with an exponent whatever it is told.
 module js/Number {
-    pub fn isInteger(a ∈ Any) (Bool) pure { host expr "Number.isInteger(${a})" }
-    pub fn isNaN(a ∈ Any) (Bool) pure { host expr "Number.isNaN(${a})" }
-    pub fn isFinite(a ∈ Any) (Bool) pure { host expr "Number.isFinite(${a})" }
-    pub fn isSafeInteger(a ∈ Any) (Bool) pure { host expr "Number.isSafeInteger(${a})" }
-    pub fn parseFloat(a ∈ String) (js.number) pure { host expr "Number.parseFloat(${a})" }
-    pub fn toFixed(a ∈ js.number, b ∈ 0..100) (String) pure { host expr "${a}.toFixed(${b})" }
+    pub fn isInteger(number ∈ Any) (Bool) pure { host expr "Number.isInteger(${number})" }
+    pub fn isNaN(number ∈ Any) (Bool) pure { host expr "Number.isNaN(${number})" }
+    pub fn isFinite(number ∈ Any) (Bool) pure { host expr "Number.isFinite(${number})" }
+    pub fn isSafeInteger(number ∈ Any) (Bool) pure { host expr "Number.isSafeInteger(${number})" }
+    pub fn parseFloat(string ∈ String) (js.number) pure { host expr "Number.parseFloat(${string})" }
+    pub fn toFixed(self ∈ js.number, fractionDigits ∈ 0..100) (String) pure { host expr "${self}.toFixed(${fractionDigits})" }
     pub fn `MAX_SAFE_INTEGER`() (F64) pure { host expr "Number.MAX_SAFE_INTEGER" }
     pub fn EPSILON() (F64) pure { host expr "Number.EPSILON" }
 }

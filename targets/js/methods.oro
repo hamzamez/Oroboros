@@ -26,22 +26,22 @@
 // A table of the language is no such array: none of these is to be given one, and a table a host answered is let through at
 // Any, which is a fault recorded in gauntlet/results/browser-media-2026-12-24.md.
 module js/Array {
-    pub fn isArray(a ∈ Any) (Bool) pure { host expr "Array.isArray(${a})" }
-    pub fn from(a ∈ Any) (Any) ensure a' == a { host expr "Array.from(${a})" }
-    pub fn of(a ∈ Any) (Any) { host expr "Array.of(${a})" }
-    pub fn slice(a ∈ Any, b ∈ -2^53+1..2^53-1, c ∈ -2^53+1..2^53-1) (Any) ensure a' == a { host expr "${a}.slice(${b}, ${c})" }
-    pub fn concat(a ∈ Any, b ∈ Any) (Any) { host expr "${a}.concat(${b})" }
-    pub fn indexOf(a ∈ Any, b ∈ Any) (-1..2^53-1) pure { host expr "${a}.indexOf(${b})" }
-    pub fn lastIndexOf(a ∈ Any, b ∈ Any) (-1..2^53-1) pure { host expr "${a}.lastIndexOf(${b})" }
-    pub fn includes(a ∈ Any, b ∈ Any) (Bool) pure { host expr "${a}.includes(${b})" }
-    pub fn join(a ∈ Any, b ∈ String) (String) pure { host expr "${a}.join(${b})" }
-    pub fn push(a ∈ Any, b ∈ Any) (Any) { host stmt "${a}.push(${b})" }
-    pub fn pop(a ∈ Any) (Any) { host expr "${a}.pop()" }
-    pub fn shift(a ∈ Any) (Any) { host expr "${a}.shift()" }
-    pub fn unshift(a ∈ Any, b ∈ Any) (Any) { host stmt "${a}.unshift(${b})" }
-    pub fn reverse(a ∈ Any) (Any) { host stmt "${a}.reverse()" }
-    pub fn fill(a ∈ Any, b ∈ Any) (Any) { host stmt "${a}.fill(${b})" }
-    pub fn flat(a ∈ Any) (Any) { host expr "${a}.flat()" }
+    pub fn isArray(value ∈ Any) (Bool) pure { host expr "Array.isArray(${value})" }
+    pub fn from(items ∈ Any) (Any) ensure items' == items { host expr "Array.from(${items})" }
+    pub fn of(items ∈ Array(Any)) (Any) variadic ensure items' == items { host expr "Array.of(...${items})" }
+    pub fn slice(self ∈ Any, start ∈ -2^53+1..2^53-1 optional, end ∈ -2^53+1..2^53-1 optional) (Any) ensure self' == self { host expr "${self}.slice(${start}, ${end})" }
+    pub fn concat(self ∈ Any, items ∈ Array(Any)) (Any) variadic ensure items' == items { host expr "${self}.concat(...${items})" }
+    pub fn indexOf(self ∈ Any, item ∈ Any) (-1..2^53-1) pure { host expr "${self}.indexOf(${item})" }
+    pub fn lastIndexOf(self ∈ Any, item ∈ Any) (-1..2^53-1) pure { host expr "${self}.lastIndexOf(${item})" }
+    pub fn includes(self ∈ Any, item ∈ Any) (Bool) pure { host expr "${self}.includes(${item})" }
+    pub fn join(self ∈ Any, separator ∈ String optional) (String) pure { host expr "${self}.join(${separator})" }
+    pub fn push(self ∈ Any, items ∈ Array(Any)) (Any) variadic ensure items' == items { host stmt "${self}.push(...${items})" }
+    pub fn pop(self ∈ Any) (Any) { host expr "${self}.pop()" }
+    pub fn shift(self ∈ Any) (Any) { host expr "${self}.shift()" }
+    pub fn unshift(self ∈ Any, items ∈ Array(Any)) (Any) variadic ensure items' == items { host stmt "${self}.unshift(...${items})" }
+    pub fn reverse(self ∈ Any) (Any) { host stmt "${self}.reverse()" }
+    pub fn fill(self ∈ Any, value ∈ Any) (Any) { host stmt "${self}.fill(${value})" }
+    pub fn flat(self ∈ Any) (Any) { host expr "${self}.flat()" }
 
     // Higher-order. `forEach`, `some`, `every` and `findIndex` take a λ
     // written at the call, a callback during the call (ADR 0143), over a table
@@ -55,9 +55,9 @@ module js/Array {
     // in that order (Theorem T₁). And each calls it once for each element, so
     // the claim is the arrow over a (j.md §2.4, ADR 0175): its x an element of
     // a, `x ∈ elems(a)`, and its calls at most len(a), `calls 0..len(a)`.
-    pub fn `map`(a ∈ Any, b ∈ Any) (Any) { host expr "${a}.map(${b})" }
-    pub fn filter(a ∈ Any, b ∈ Any) (Any) { host expr "${a}.filter(${b})" }
-    pub fn reduce(a ∈ Any, b ∈ Any, c ∈ Any) (Any) { host expr "${a}.reduce(${b}, ${c})" }
+    pub fn `map`(self ∈ Any, f ∈ Any) (Any) { host expr "${self}.map(${f})" }
+    pub fn filter(self ∈ Any, f ∈ Any) (Any) { host expr "${self}.filter(${f})" }
+    pub fn reduce(self ∈ Any, f ∈ Any, initial ∈ Any) (Any) { host expr "${self}.reduce(${f}, ${initial})" }
     pub fn forEach(a ∈ Array(Int), f ∈ fn(x ∈ elems(a)) () ordered calls 0..len(a)) (Any) ensure f' ↦ _ && a' == a {
         host stmt "${a}.forEach(${f})"
     }
@@ -67,11 +67,11 @@ module js/Array {
     pub fn every(a ∈ Array(Int), p ∈ fn(x ∈ elems(a)) (b ∈ Bool) ordered calls 0..len(a)) (Bool) pure ensure p' ↦ _ {
         host expr "${a}.every(${p})"
     }
-    pub fn find(a ∈ Any, b ∈ Any) (Any) { host expr "${a}.find(${b})" }
+    pub fn find(self ∈ Any, f ∈ Any) (Any) { host expr "${self}.find(${f})" }
     pub fn findIndex(a ∈ Array(Int), p ∈ fn(x ∈ elems(a)) (b ∈ Bool) ordered calls 0..len(a)) (-1..2^53-1) pure ensure p' ↦ _ {
         host expr "${a}.findIndex(${p})"
     }
-    pub fn sort(a ∈ Any, b ∈ Any) (Any) { host stmt "${a}.sort(${b})" }
+    pub fn sort(self ∈ Any, compare ∈ Any optional) (Any) { host stmt "${self}.sort(${compare})" }
 }
 
 // ECMA-262 §22.1. JavaScript counts a text in 16-bit units, and a scalar past U+FFFF is two of them: `length` is not how
@@ -81,40 +81,40 @@ module js/Array {
 // it puts there "$&", "$`", "$'" and "$$" are not themselves but what was found, what is before it, after it, and "$".
 // Not declared: `repeat` and `padStart` to a length no memory holds, a RangeError, as `++` to it is.
 module js/String {
-    pub fn length(a ∈ String) (0..2^53-1) pure { host expr "${a}.length" }
+    pub fn length(self ∈ String) (0..2^53-1) pure { host expr "${self}.length" }
     // the empty text where there is no such unit
-    pub fn charAt(a ∈ String, b ∈ -2^53+1..2^53-1) (String) pure { host expr "${a}.charAt(${b})" }
-    pub fn charCodeAt(a ∈ String, b ∈ 0..2^53-1) (0..65535) pure where b < `js/String`.length(a) { host expr "${a}.charCodeAt(${b})" }
-    pub fn codePointAt(a ∈ String, b ∈ -2^53+1..2^53-1) (Option(0..1114111)) pure { host expr "(${a}.codePointAt(${b}) ?? null)" }
-    pub fn slice(a ∈ String, b ∈ -2^53+1..2^53-1, c ∈ -2^53+1..2^53-1) (String) pure { host expr "${a}.slice(${b}, ${c})" }
-    pub fn substring(a ∈ String, b ∈ -2^53+1..2^53-1, c ∈ -2^53+1..2^53-1) (String) pure {
-        host expr "${a}.substring(${b}, ${c})"
+    pub fn charAt(self ∈ String, pos ∈ -2^53+1..2^53-1) (String) pure { host expr "${self}.charAt(${pos})" }
+    pub fn charCodeAt(self ∈ String, pos ∈ 0..2^53-1) (0..65535) pure where pos < `js/String`.length(self) { host expr "${self}.charCodeAt(${pos})" }
+    pub fn codePointAt(self ∈ String, pos ∈ -2^53+1..2^53-1) (Option(0..1114111)) pure { host expr "(${self}.codePointAt(${pos}) ?? null)" }
+    pub fn slice(self ∈ String, start ∈ -2^53+1..2^53-1, end ∈ -2^53+1..2^53-1 optional) (String) pure { host expr "${self}.slice(${start}, ${end})" }
+    pub fn substring(self ∈ String, start ∈ -2^53+1..2^53-1, end ∈ -2^53+1..2^53-1 optional) (String) pure {
+        host expr "${self}.substring(${start}, ${end})"
     }
-    pub fn indexOf(a ∈ String, b ∈ String) (-1..2^53-1) pure { host expr "${a}.indexOf(${b})" }
-    pub fn includes(a ∈ String, b ∈ String) (Bool) pure { host expr "${a}.includes(${b})" }
-    pub fn startsWith(a ∈ String, b ∈ String) (Bool) pure { host expr "${a}.startsWith(${b})" }
-    pub fn endsWith(a ∈ String, b ∈ String) (Bool) pure { host expr "${a}.endsWith(${b})" }
-    pub fn toUpperCase(a ∈ String) (String) pure { host expr "${a}.toUpperCase()" }
-    pub fn toLowerCase(a ∈ String) (String) pure { host expr "${a}.toLowerCase()" }
-    pub fn trim(a ∈ String) (String) pure { host expr "${a}.trim()" }
-    pub fn trimStart(a ∈ String) (String) pure { host expr "${a}.trimStart()" }
-    pub fn trimEnd(a ∈ String) (String) pure { host expr "${a}.trimEnd()" }
-    pub fn repeat(a ∈ String, b ∈ 0..2^53-1) (String) pure { host expr "${a}.repeat(${b})" }
-    pub fn padStart(a ∈ String, b ∈ -2^53+1..2^53-1, c ∈ String) (String) pure {
-        host expr "${a}.padStart(${b}, ${c})"
+    pub fn indexOf(self ∈ String, search ∈ String, position ∈ -2^53+1..2^53-1 optional) (-1..2^53-1) pure { host expr "${self}.indexOf(${search}, ${position})" }
+    pub fn includes(self ∈ String, search ∈ String, position ∈ -2^53+1..2^53-1 optional) (Bool) pure { host expr "${self}.includes(${search}, ${position})" }
+    pub fn startsWith(self ∈ String, search ∈ String, position ∈ -2^53+1..2^53-1 optional) (Bool) pure { host expr "${self}.startsWith(${search}, ${position})" }
+    pub fn endsWith(self ∈ String, search ∈ String, end ∈ -2^53+1..2^53-1 optional) (Bool) pure { host expr "${self}.endsWith(${search}, ${end})" }
+    pub fn toUpperCase(self ∈ String) (String) pure { host expr "${self}.toUpperCase()" }
+    pub fn toLowerCase(self ∈ String) (String) pure { host expr "${self}.toLowerCase()" }
+    pub fn trim(self ∈ String) (String) pure { host expr "${self}.trim()" }
+    pub fn trimStart(self ∈ String) (String) pure { host expr "${self}.trimStart()" }
+    pub fn trimEnd(self ∈ String) (String) pure { host expr "${self}.trimEnd()" }
+    pub fn repeat(self ∈ String, count ∈ 0..2^53-1) (String) pure { host expr "${self}.repeat(${count})" }
+    pub fn padStart(self ∈ String, length ∈ -2^53+1..2^53-1, fill ∈ String optional) (String) pure {
+        host expr "${self}.padStart(${length}, ${fill})"
     }
-    pub fn split(a ∈ String, b ∈ String) (r ∈ Array(String)) pure ensure r ↦ _ { host expr "${a}.split(${b})" }
-    pub fn replace(a ∈ String, b ∈ String, c ∈ String) (String) pure {
-        host expr "${a}.replace(${b}, ${c})"
+    pub fn split(self ∈ String, separator ∈ String) (r ∈ Array(String)) pure ensure r ↦ _ { host expr "${self}.split(${separator})" }
+    pub fn replace(self ∈ String, search ∈ String, by ∈ String) (String) pure {
+        host expr "${self}.replace(${search}, ${by})"
     }
-    pub fn replaceAll(a ∈ String, b ∈ String, c ∈ String) (String) pure {
-        host expr "${a}.replaceAll(${b}, ${c})"
+    pub fn replaceAll(self ∈ String, search ∈ String, by ∈ String) (String) pure {
+        host expr "${self}.replaceAll(${search}, ${by})"
     }
-    pub fn concat(a ∈ String, b ∈ String) (String) pure { host expr "${a}.concat(${b})" }
-    pub fn at(a ∈ String, b ∈ -2^53+1..2^53-1) (Option(String)) pure { host expr "(${a}.at(${b}) ?? null)" }
-    pub fn fromCharCode(a ∈ 0..65535) (String) pure { host expr "String.fromCharCode(${a})" }
+    pub fn concat(self ∈ String, strings ∈ Array(String)) (String) pure variadic { host expr "${self}.concat(...${strings})" }
+    pub fn at(self ∈ String, index ∈ -2^53+1..2^53-1) (Option(String)) pure { host expr "(${self}.at(${index}) ?? null)" }
+    pub fn fromCharCode(units ∈ Array(0..65535)) (String) pure variadic { host expr "String.fromCharCode(...${units})" }
     // The runs of what is no white space to JavaScript, a new table: Go's strings.Fields but for U+0085, a space to Go alone, and U+FEFF, one to JavaScript alone.
-    pub fn fields(a ∈ String) (r ∈ Array(String)) ensure r ↦ _ { host expr "(${a}.match(/\\S+/g) ?? [])" }
+    pub fn fields(self ∈ String) (r ∈ Array(String)) ensure r ↦ _ { host expr "(${self}.match(/\\S+/g) ?? [])" }
 }
 
 // ECMA-262 §24.1 and §24.2. A map and a set that change, their keys any values: a number that is none is equal to itself
@@ -123,18 +123,18 @@ module js/String {
 // given in the order it first came.
 module js/Map {
     pub fn new() (Any) { host expr "new Map()" }
-    pub fn get(a ∈ Any, b ∈ Any) (Any) pure { host expr "${a}.get(${b})" }
-    pub fn `set`(a ∈ Any, b ∈ Any, c ∈ Any) (Any) { host stmt "${a}.set(${b}, ${c})" }
-    pub fn has(a ∈ Any, b ∈ Any) (Bool) pure { host expr "${a}.has(${b})" }
-    pub fn delete(a ∈ Any, b ∈ Any) (Bool) { host expr "${a}.delete(${b})" }
-    pub fn size(a ∈ Any) (0..2^53-1) pure { host expr "${a}.size" }
-    pub fn clear(a ∈ Any) (Any) { host stmt "${a}.clear()" }
+    pub fn get(self ∈ Any, key ∈ Any) (Any) pure { host expr "${self}.get(${key})" }
+    pub fn `set`(self ∈ Any, key ∈ Any, value ∈ Any) (Any) { host stmt "${self}.set(${key}, ${value})" }
+    pub fn has(self ∈ Any, key ∈ Any) (Bool) pure { host expr "${self}.has(${key})" }
+    pub fn delete(self ∈ Any, key ∈ Any) (Bool) { host expr "${self}.delete(${key})" }
+    pub fn size(self ∈ Any) (0..2^53-1) pure { host expr "${self}.size" }
+    pub fn clear(self ∈ Any) (Any) { host stmt "${self}.clear()" }
 }
 
 module js/Set {
     pub fn new() (Any) { host expr "new Set()" }
-    pub fn add(a ∈ Any, b ∈ Any) (Any) { host stmt "${a}.add(${b})" }
-    pub fn has(a ∈ Any, b ∈ Any) (Bool) pure { host expr "${a}.has(${b})" }
-    pub fn delete(a ∈ Any, b ∈ Any) (Bool) { host expr "${a}.delete(${b})" }
-    pub fn size(a ∈ Any) (0..2^53-1) pure { host expr "${a}.size" }
+    pub fn add(self ∈ Any, value ∈ Any) (Any) { host stmt "${self}.add(${value})" }
+    pub fn has(self ∈ Any, value ∈ Any) (Bool) pure { host expr "${self}.has(${value})" }
+    pub fn delete(self ∈ Any, value ∈ Any) (Bool) { host expr "${self}.delete(${value})" }
+    pub fn size(self ∈ Any) (0..2^53-1) pure { host expr "${self}.size" }
 }

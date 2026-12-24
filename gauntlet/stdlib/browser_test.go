@@ -1,7 +1,12 @@
 package stdlib
 
 import (
+	"encoding/json"
 	"fmt"
+	"maps"
+	"net/http"
+	"net/http/httptest"
+	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -67,6 +72,9 @@ func TestTheBrowsersDeclarationsAreItsInterfaces(t *testing.T) {
 		t.Error(e)
 	}
 	inBrowser(t, pg)
+	for _, e := range shown(t, prose) {
+		t.Error(e)
+	}
 	if !planted.Due(t) {
 		return
 	}
@@ -114,6 +122,12 @@ func TestTheBrowsersDeclarationsAreItsInterfaces(t *testing.T) {
 	tg.SetPrim(add, gone)
 	if len(checkPage(tg, draft, map[string][2]string{"Node.nodeName throws": {"-", "it does not"}}, answers, lines)) == 0 {
 		t.Error("a sentence no declaration has: accepted, the check cannot fail")
+	}
+	for what, row := range map[string][2]string{"a throw that is none": {`document.querySelector("li")`, "SyntaxError"}, "another error": {`document.querySelector("li[")`, "TypeError"},
+		"what is no JavaScript": {`document.querySelector(`, "SyntaxError"}} {
+		if _, err := os.Stat(chromePath()); err == nil && len(shown(t, map[string][2]string{"Document.querySelector throws": row})) == 0 {
+			t.Errorf("%s: accepted, the check cannot fail", what)
+		}
 	}
 	was := answers["Document.querySelector"]
 	answers["Document.querySelector"] = "result.Result(browser.Element, js.Error)"
@@ -330,6 +344,71 @@ func checkPage(tg, draft *emit.Target, prose map[string][2]string, answers, line
 func sameSet(a, b []string) bool {
 	a, b = slices.Sorted(slices.Values(a)), slices.Sorted(slices.Values(b))
 	return slices.Equal(a, b)
+}
+
+func chromePath() string {
+	return filepath.Join(os.Getenv("ProgramFiles"), "Google", "Chrome", "Application", "chrome.exe")
+}
+
+// shown runs each row's expression in Chrome, in a page of 127.0.0.1 so that it has a secure context's names, and compares what it gives, or the name of what it throws, awaited where it is a promise. A row that names the standard's
+// address is not run, and is counted.
+func shown(t *testing.T, prose map[string][2]string) (errs []error) {
+	if _, err := os.Stat(chromePath()); err != nil {
+		return nil
+	}
+	var keys, exprs []string
+	read := 0
+	for _, k := range slices.Sorted(maps.Keys(prose)) {
+		if strings.HasPrefix(prose[k][0], "https://") {
+			read++
+			continue
+		}
+		keys = append(keys, k)
+		exprs = append(exprs, prose[k][0])
+	}
+	js, err := json.Marshal(exprs)
+	if err != nil {
+		t.Fatal(err)
+	}
+	html := `<!doctype html><meta charset=utf-8><title>shown</title><p id=r>?</p><ul id=list><li class=a>one</li><li>two</li></ul><input id=box><canvas id=canvas></canvas><script type=module>
+const F = Object.getPrototypeOf(async function () {}).constructor, out = [];
+for (const e of ` + string(js) + `) {
+	let f; try { f = new F("return (" + e + "\n)") } catch (x) { out.push("no JavaScript: " + x.message); continue }
+	try { out.push(String(await f())) } catch (x) { out.push(String(x?.name)) }
+}
+document.getElementById("r").textContent = "ZZ" + encodeURIComponent(JSON.stringify(out)) + "ZZ"</script>`
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/html")
+		w.Write([]byte(html))
+	}))
+	defer srv.Close()
+	cmd := exec.Command(chromePath(), "--headless=new", "--disable-gpu", "--no-first-run", "--user-data-dir="+filepath.Join(t.TempDir(), "profile"),
+		"--virtual-time-budget=20000", "--dump-dom", srv.URL+"/")
+	timer := time.AfterFunc(60*time.Second, func() { _ = cmd.Process.Kill() })
+	b, _ := cmd.Output()
+	timer.Stop()
+	time.Sleep(500 * time.Millisecond) // its children let the profile go
+	m := regexp.MustCompile(`ZZ([^<]*)ZZ</p>`).FindSubmatch(b)
+	if m == nil {
+		return []error{fmt.Errorf("Chrome came to no end of the rows: %d expressions", len(exprs))}
+	}
+	text, err := url.PathUnescape(string(m[1]))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got []string
+	if err := json.Unmarshal([]byte(text), &got); err != nil || len(got) != len(keys) {
+		t.Fatalf("%v: %d answers of %d", err, len(got), len(keys))
+	}
+	for i, k := range keys {
+		if got[i] != prose[k][1] {
+			errs = append(errs, fmt.Errorf("%s: %s gives %s in Chrome, and its row says %s", k, exprs[i], got[i], prose[k][1]))
+		}
+	}
+	if len(prose) > 1 {
+		t.Logf("%d sentences shown by Chrome, %d read in a standard", len(keys), read)
+	}
+	return errs
 }
 
 // inBrowser asks Chrome for each member, where it is installed: an independent account of what is there. Two engines have each, by TypeScript's word, and Chrome may be neither, so few may be missing.

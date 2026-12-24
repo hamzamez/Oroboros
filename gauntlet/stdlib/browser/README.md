@@ -6,7 +6,7 @@
 |---|---|
 | `<standard>.tsv` | a name, its WebIDL, its TypeScript: `Node.firstChild`, `readonly attribute Node? firstChild;`, `readonly firstChild: ChildNode \| null;` |
 | `typescript.tsv` | a type TypeScript alone gives a name |
-| `prose*.tsv` | what a declaration says that its line does not: the declaration and `throws`, `pure`, `answers` or `promises`; where the standard says so; its sentence |
+| `prose*.tsv` | what a declaration says that its line does not: the declaration and `throws`, `pure`, `answers` or `promises`; an expression that shows it; what it gives |
 | `differs.tsv` | a member the two accounts say differently: which is right, and why |
 
 **The two archives**, of the npm registry, downloaded on 2026-11-29 with hamza's permission and kept outside the repository: `@webref/idl` 3.88.0 (sha256 d474ce41b947ef9fe96465e4f9db8ec52f43b137537a4822b932b1001426ab8b), the
@@ -36,7 +36,7 @@ WebIDL is an algebra of types and each has a set (`webidl/ours.go`): a WebIDL co
 **A name**: a member is itself, `m`; where arguments may be left out, `m` is given the fewest and `m2`, `m3` the count; `m_String` is told from another arm by its set; `set_a` writes an attribute; `new` is a constructor; a static of an
 instance's name is `m_static`. The page's own object is a module, `browser/window` and `browser/document`.
 
-**What throws** is said by a person: `(result.Result(T, js.Error)) throws`, with its row. It is said of what a right program can meet, a text that is no selector, a store that is full, a permission not given. What only a wrong program meets, an index past the end or a node put inside itself, is a `where`
+**What throws** is said by a person: `(result.Result(T, js.Error)) throws`, with its row, `document.querySelector("li[")` and `SyntaxError`, which Chrome is asked. It is said of what a right program can meet, a text that is no selector, a store that is full, a permission not given. What only a wrong program meets, an index past the end or a node put inside itself, is a `where`
 where the language can say it, and otherwise a sentence in the module's comment: undeclared, it stops the program, as a panic does.
 
 **Where the accounts differ the weaker is declared**: what either says may be null may be, and a promise that TypeScript calls nothing, a scroll's, is nothing.

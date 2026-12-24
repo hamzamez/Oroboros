@@ -33,7 +33,7 @@ export fn main() () receive Int {
 | `receive M` | a clause of a header, after the result | the function's own messages are elements of M |
 | `receive { p -> e; … }` | an expression, the one new form | the first of the process's messages that a pattern matches, taken out; the others stay as they were |
 | `self` | a name the clause binds, in `Address(M)` | the process's own address |
-| `start(f(x))` | a function, whose argument is a call not made here | a new process that does f(x); its address |
+| `start(f(x))` | a function, whose argument is a call not made here; f or x may be a function | a new process that does f(x); its address |
 | `send(a, m)` | a function, answers `()` | m goes to the process of a. It never waits, and never fails |
 | `watch(a, m)` | a function, answers `()` | the caller is sent m when the process of a ends, or at once where it has |
 | `Address(M)` | a set | who may be sent an element of M |
@@ -70,7 +70,7 @@ An address is in `Shared` whatever its M is.
 ```
 
 - `start` and `send` stand in any function; `receive`, `self` and `watch` only under a clause, and a call of a function with a clause only under the same one.
-- What `start` is given is **a call**, of a definition whose result is `()`†. The arguments are computed by the process that starts it. A function with no clause may be started: its address is in `Address(∅)`†, so it can be watched and be sent nothing.
+- What `start` is given is **a call**, of a definition whose result is `()`†, or of a function. The arguments are computed by the process that starts it. **A function among them, or called, crosses as what it holds does**: each of those is in `Shared`, and of the set the function hands it to, `fn() { f(x) }` owing x ∈ S where it is started (0276). Its `self` is its writer's; a `receive` in it is refused, and a definition it calls is under the clause of who runs it. A function with no clause may be started: its address is in `Address(∅)`†, so it can be watched and be sent nothing.
 - A `receive` need not cover M. A message of M that no `receive` of the process has an arm for is reported by `oro check`†, since it would wait for ever.
 - A λ given to a host, and a function whose calls may overlap, are under no clause: a host's thread is no process of the program.
 
@@ -152,6 +152,8 @@ What waits for nothing but its caller's question is a step under a lock ([kept-r
 | `send(room, 'typed("a"))`, `'typed` no element of ToRoom | m ∉ M |
 | `send(c, 'add(k))` with k ∈ 0..200 known, `'add(0..100)` | the set is owed |
 | `start(count)` | it is given a call, `start(count())` |
+| `start(keep(2, fn() { work(c) }))`, c a `var` | the function holds a `var` of the process that starts it |
+| `start(keep(2, fn() { receive { … } }))` | those are the messages of who wrote it, and another runs it |
 | `start(work(b))`, b a `var` | b is not in `Shared` |
 | `set T = 'node(T) ∪ 'leaf` | T is in itself, through no address |
 | a loop round a `receive` with, inside it, one that may not end | a step has to end |

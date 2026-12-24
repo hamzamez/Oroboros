@@ -1172,6 +1172,16 @@ func (e *ev) oneSort(a, b Val) {
 			}
 		}
 	}
+	// A HOST'S VALUE AND ONE OF THE LANGUAGE'S are of one set only where the target says the one is among the other: `args[0] == true` reached the verifier's W5 (the search, 2026-12-24).
+	// PlantHostBesideAnySort.
+	for _, side := range [][2]Val{{a, b}, {b, a}} {
+		ty, given := e.hostGiven(side[0])
+		other := name[e.sortOf(side[1])]
+		if _, too := e.hostGiven(side[1]); PlantHostBesideAnySort || !given || too || ty == "" || other == "" || name[e.sortOf(side[0])] != "" || e.languagesOwn(ty) || e.languageAgrees(side[1], ty) {
+			continue
+		}
+		panic(refusal{fmt.Sprintf("Δ_S is a relation on one set S, and these are the host's %s and %s, which no value is both of (ADR 0186)", core.ShowSet(ty), other), true, false, 0})
+	}
 	if name[x] == "" || name[y] == "" || x == y || (x == "int" || x == "num") && (y == "int" || y == "num") {
 		return
 	}
@@ -1487,6 +1497,9 @@ func (e *ev) end(name string, as []Val) Val {
 // so under that equality it is unselected on both. Δ_{ΣAᵢ}(x, y) = [tag x = tag y] ∧ Δ_{Aₜ}(xₜ, yₜ): the unselected slots
 // leave the meet, each contributing ⊤. PlantAbsentUnequal contributes ⊥, and 'none == 'none is false
 // (TestEqualityIsTheDiagonal).
+// PlantHostBesideAnySort leaves a host's value beside the language's of any sort to the verifier, as before (TestNoProgramOfHostCallsReachesTheVerifier).
+var PlantHostBesideAnySort bool
+
 func (e *ev) equal(a, b Val) (Val, bool) {
 	a, b = e.read(a), e.read(b)
 	_, absA := a.(absent)

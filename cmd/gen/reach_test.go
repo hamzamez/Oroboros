@@ -74,6 +74,7 @@ func TestNoProgramOfHostCallsReachesTheVerifier(t *testing.T) {
 	}
 	found := []string{"utf8.FullRune(args[0])", "bytes.NewReader(bytes.NewReader(array { }))", "go.text(bytes.ToUpper(t))", "utf8_encode(args[0])",
 		"(s == args[0])",                  // found by this test's first run from scratch: a String and a host's text at ==
+		"(args[0] == (s == \"ab\"))",      // found by a run of 2026-12-24: a host's text and a truth value
 		"(args[0] == strings.ToLower(s))"} // found by a run of 2026-12-21: the same, the String a host call's answer
 	dir, err := os.MkdirTemp(".", "reachtest")
 	if err != nil {
@@ -122,7 +123,7 @@ func TestNoProgramOfHostCallsReachesTheVerifier(t *testing.T) {
 		for _, c := range []struct {
 			plant *bool
 			e     string
-		}{{&eval.PlantHostMadeAtHostsAlone, found[1]}, {&eval.PlantHostTextEqualsString, found[4]}, {&eval.PlantHostTextBesideHostString, found[5]}} {
+		}{{&eval.PlantHostMadeAtHostsAlone, found[1]}, {&eval.PlantHostTextEqualsString, found[4]}, {&eval.PlantHostBesideAnySort, found[5]}, {&eval.PlantHostTextBesideHostString, found[6]}} {
 			*c.plant = true
 			why := reached(c.e)
 			*c.plant = false

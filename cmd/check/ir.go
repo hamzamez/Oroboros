@@ -193,7 +193,9 @@ func (c *checker) ir() result {
 // read at their index since, 62 fewer (f64text-2026-12-23).
 // 1898: teams 9 and sums 4 on Go, a callback's variables by its claim, a row's place by i*size + k < len, which is between values, and what a map holds by its set (golib3-tools-2026-12-23).
 // 1938: the browser's pages, chart 12, mandel 9, tone 8, filter 7, hash 5, a number the host's `safe` decodes and its products, a digest's half bytes; servrpc 1 (hostdouble-2026-12-24).
-const mostOwed = 1938
+// 2076: Windows' 36 programs (examples/win) bring 138 on their target: `os/host.argv`'s lengths 3 in most, a number's digits as they are rendered, a counter below 2^63 by how often its loop runs, and the
+// lengths a function of Windows writes into its cell; none is a range that does not hold (wintwo-2026-12-24).
+const mostOwed = 2076
 
 func countEmittedN(outs []outcome) int {
 	n := 0

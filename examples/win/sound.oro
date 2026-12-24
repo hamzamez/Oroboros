@@ -1,0 +1,32 @@
+// The sound devices of this machine, by kind: what plays, what records, and the same of MIDI, each with its name and, of those that take waves, whether it takes 16 bits and two channels at 44,100 a second. None is opened.
+use win/print
+use llvm/str
+use windows/mmeapi
+
+fn end(t) { loop i = 0 { i >= len(t) -> i; t[i] == 0 -> i; else -> again(i + 1) } }
+fn name(t ∈ Array(0..255)) (String) { n = t[0:end(t)]; if utf8_valid(n) { str.text(n) } else { "?" } }
+fn says(s ∈ String) { ignore(print.print_str(s)) }
+fn waves(channels, formats) (String) { " " ++ decimal(channels) ++ (if (formats & mmeapi.WAVE_FORMAT_4S16) != 0 { " cd" } else { " other" }) }
+
+export fn main() {
+    says("play " ++ decimal(mmeapi.waveOutGetNumDevs()))
+    loop i = 0 {
+        i >= mmeapi.waveOutGetNumDevs() -> ()
+        else -> { (d, r) = mmeapi.waveOutCaps(i); says(if r == 0 { name(d.szPname) ++ waves(d.wChannels, d.dwFormats) } else { "?" }); again(i + 1) }
+    }
+    says("record " ++ decimal(mmeapi.waveInGetNumDevs()))
+    loop i = 0 {
+        i >= mmeapi.waveInGetNumDevs() -> ()
+        else -> { (d, r) = mmeapi.waveInCaps(i); says(if r == 0 { name(d.szPname) ++ waves(d.wChannels, d.dwFormats) } else { "?" }); again(i + 1) }
+    }
+    says("midi out " ++ decimal(mmeapi.midiOutGetNumDevs()))
+    loop i = 0 {
+        i >= mmeapi.midiOutGetNumDevs() -> ()
+        else -> { (d, r) = mmeapi.midiOutCaps(i); says(if r == 0 { name(d.szPname) ++ " voices " ++ decimal(d.wVoices) } else { "?" }); again(i + 1) }
+    }
+    says("midi in " ++ decimal(mmeapi.midiInGetNumDevs()))
+    loop i = 0 {
+        i >= mmeapi.midiInGetNumDevs() -> ()
+        else -> { (d, r) = mmeapi.midiInCaps(i); says(if r == 0 { name(d.szPname) } else { "?" }); again(i + 1) }
+    }
+}

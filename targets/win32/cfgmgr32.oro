@@ -1,4 +1,9 @@
 // cfgmgr32.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/cfgmgr32.tsv.
+// THE TREE OF DEVICES the configuration manager keeps, below the lists setupapi makes of it. A device is an integer, a DEVINST: CM_Locate_DevNodeA finds one by its name, or the tree's root, and its parent, its first child and its next sibling are each one call.
+// A function answers a CONFIGRET, CR_SUCCESS where it did it; CM_MapCrToWin32Err makes an error of Windows of one. An enumeration ends with CR_NO_SUCH_VALUE. A flag none of whose names is given is 0.
+// CM_Get_DevNode_Status says whether a device started, and the number of its problem where DN_HAS_PROBLEM, 1024, is in its status, a name of cfg.h's.
+// A length that CM_Get_Device_ID_Size answers leaves the zero out, and one that CM_Get_Device_ID_List_SizeA answers has every zero in.
+// A function whose name says add, create, delete, disable, enable, request, set, setup or uninstall changes the machine.
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/cfgmgr32 {
     use windows/basetsd

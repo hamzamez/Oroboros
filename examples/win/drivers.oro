@@ -1,0 +1,32 @@
+// The databases this machine can be asked through: the name of each ODBC driver it has. None is loaded and nothing is connected to.
+use win/print
+use llvm/str
+use windows/sql
+use windows/sqlext
+use windows/sqlucode
+
+fn text(b, n) (String) { case { n < 0 || n > len(b) -> "?"; utf8_valid(b[0:n]) -> str.text(b[0:n]); else -> "?" } }
+
+export fn main() {
+    (made, r) = sql.allocEnvironment()
+    case made {
+        'none -> ignore(print.print_str("there is no ODBC"))
+        'some(env) -> {
+            ignore(sql.SQLSetEnvAttr(env, sqlext.SQL_ATTR_ODBC_VERSION, sqlext.SQL_OV_ODBC3))
+            var name := array { 0 : k ∈ 0..255 }
+            var says := array { 0 : k ∈ 0..1023 }
+            count = loop n = 0, way = sql.SQL_FETCH_FIRST {
+                n >= 4096 -> n
+                else -> {
+                    (long, more, a) = sqlucode.SQLDriversA(env, way, name, says)
+                    if a != 0 && a != 1 { n } else {
+                        ignore(print.print_str(text(name, long)))
+                        again(n + 1, sql.SQL_FETCH_NEXT)
+                    }
+                }
+            }
+            ignore(sql.SQLFreeHandle(sql.SQL_HANDLE_ENV, env))
+            ignore(print.print_str(decimal(count) ++ " drivers"))
+        }
+    }
+}

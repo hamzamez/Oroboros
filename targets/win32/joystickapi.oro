@@ -1,4 +1,14 @@
 // joystickapi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/joystickapi.tsv.
+// JOYSTICKS, asked by their number where they stand, and never opened. A function answers an MMRESULT, JOYERR_NOERROR where it did it and JOYERR_UNPLUGGED where there is none there.
+module windows/joystickapi {
+    use windows/minwindef
+    use windows/mmsyscom
+
+    pub set JOYINFOEX = record { dwFlags ∈ minwindef.DWORD, dwXpos ∈ minwindef.DWORD, dwYpos ∈ minwindef.DWORD, dwZpos ∈ minwindef.DWORD, dwRpos ∈ minwindef.DWORD, dwUpos ∈ minwindef.DWORD, dwVpos ∈ minwindef.DWORD, dwButtons ∈ minwindef.DWORD, dwButtonNumber ∈ minwindef.DWORD, dwPOV ∈ minwindef.DWORD, dwReserved1 ∈ minwindef.DWORD, dwReserved2 ∈ minwindef.DWORD }
+    repr JOYINFOEX c(dwSize ∈ minwindef.DWORD = size, dwFlags, dwXpos, dwYpos, dwZpos, dwRpos, dwUpos, dwVpos, dwButtons, dwButtonNumber, dwPOV, dwReserved1, dwReserved2) pack(1)
+    // where a joystick stands: its cell goes in with dwFlags saying what is asked, JOY_RETURNALL for the whole
+    pub fn joyGetPosEx(uJoyID ∈ minwindef.UINT, pji ∈ JOYINFOEX inout) (r ∈ mmsyscom.MMRESULT) { host expr call joyGetPosEx(uJoyID, &pji) stdcall lib "winmm" }
+}
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/joystickapi {
     use windows/basetsd
@@ -9,9 +19,6 @@ module windows/joystickapi {
     repr JOYCAPSA c(wMid, wPid, szPname[32], wXmin, wXmax, wYmin, wYmax, wZmin, wZmax, wNumButtons, wPeriodMin, wPeriodMax, wRmin, wRmax, wUmin, wUmax, wVmin, wVmax, wCaps, wMaxAxes, wNumAxes, wMaxButtons, szRegKey[32], szOEMVxD[260]) pack(1)
     pub set JOYINFO = record { wXpos ∈ minwindef.UINT, wYpos ∈ minwindef.UINT, wZpos ∈ minwindef.UINT, wButtons ∈ minwindef.UINT }
     repr JOYINFO c(wXpos, wYpos, wZpos, wButtons) pack(1)
-    pub set JOYINFOEX = record { dwSize ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD, dwXpos ∈ minwindef.DWORD, dwYpos ∈ minwindef.DWORD, dwZpos ∈ minwindef.DWORD, dwRpos ∈ minwindef.DWORD, dwUpos ∈ minwindef.DWORD, dwVpos ∈ minwindef.DWORD, dwButtons ∈ minwindef.DWORD, dwButtonNumber ∈ minwindef.DWORD, dwPOV ∈ minwindef.DWORD, dwReserved1 ∈ minwindef.DWORD, dwReserved2 ∈ minwindef.DWORD }
-    repr JOYINFOEX c(dwSize, dwFlags, dwXpos, dwYpos, dwZpos, dwRpos, dwUpos, dwVpos, dwButtons, dwButtonNumber, dwPOV, dwReserved1, dwReserved2) pack(1)
-    pub fn joyGetPosEx(uJoyID ∈ minwindef.UINT) (pji ∈ JOYINFOEX, r ∈ mmsyscom.MMRESULT) { host expr call joyGetPosEx(uJoyID, &pji) stdcall lib "winmm" }
     pub fn joyGetNumDevs() (r ∈ minwindef.UINT) { host expr call joyGetNumDevs stdcall lib "winmm" }
     pub fn joyGetDevCapsA(uJoyID ∈ basetsd.UINT_PTR, pjc ∈ Array(0..255) inout) (r ∈ mmsyscom.MMRESULT) where len(pjc) <= 2^32-1 { host expr call joyGetDevCapsA(uJoyID, pjc, len(pjc)) stdcall lib "winmm" }
     pub fn joyGetPos(uJoyID ∈ minwindef.UINT) (pji ∈ JOYINFO, r ∈ mmsyscom.MMRESULT) { host expr call joyGetPos(uJoyID, &pji) stdcall lib "winmm" }

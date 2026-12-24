@@ -1,0 +1,58 @@
+// How small each of Windows's compressors makes a file: the bytes it leaves, and whether they are the file's again when they are restored. The law is that restoring after compressing changes nothing.
+use os
+use result
+use win/print
+use windows/compressapi
+
+fn name(a) {
+    case {
+        a == compressapi.COMPRESS_ALGORITHM_MSZIP -> "mszip"
+        a == compressapi.COMPRESS_ALGORITHM_XPRESS -> "xpress"
+        a == compressapi.COMPRESS_ALGORITHM_XPRESS_HUFF -> "xpress huffman"
+        else -> "lzms"
+    }
+}
+
+fn same(a, b, n) { loop i = 0 { i >= n -> true; i >= len(a) || i >= len(b) -> false; a[i] != b[i] -> false; else -> again(i + 1) } }
+
+// z, a file of n bytes compressed by h, restored and compared
+fn restored(a, z, x) {
+    case compressapi.CreateDecompressor(a, 'none) {
+        ('none, ok) -> "no decompressor"
+        ('some(d), ok) -> {
+            var y := array { 0 : k ∈ 0..len(x)-1 }
+            (n, done) = compressapi.Decompress(d, z, len(z), y, len(x))
+            ignore(compressapi.CloseDecompressor(d))
+            if done != 0 && n == len(x) && same(x, y, len(x)) { "restored" } else { "NOT RESTORED" }
+        }
+    }
+}
+
+export fn main() {
+    files = os.Args()
+    if len(files) < 2 { ignore(print.print_str("usage: squeeze FILE")) } else {
+        case os.ReadFile(files[1]) {
+            result.'err(k) -> ignore(print.print_str("cannot read it"))
+            result.'ok(x) -> if len(x) > 2^30 { ignore(print.print_str("it is longer than a gibibyte")) } else {
+                ignore(print.print_str(decimal(len(x)) ++ " bytes"))
+                loop a = compressapi.COMPRESS_ALGORITHM_MSZIP {
+                    a > compressapi.COMPRESS_ALGORITHM_LZMS -> ()
+                    else -> {
+                        (h, ok) = compressapi.CreateCompressor(a, 'none)
+                        case h {
+                            'none -> ignore(print.print_str(name(a) ++ " is not here"))
+                            'some(c) -> {
+                                room = len(x) + len(x) / 8 + 4096
+                                var z := array { 0 : k ∈ 0..room-1 }
+                                (n, done) = compressapi.Compress(c, x, len(x), z, room)
+                                ignore(compressapi.CloseCompressor(c))
+                                ignore(print.print_str(name(a) ++ (if done == 0 || n > room { " did not" } else { " " ++ decimal(n) ++ " " ++ restored(a, z[0:n], x) })))
+                            }
+                        }
+                        again(a + 1)
+                    }
+                }
+            }
+        }
+    }
+}

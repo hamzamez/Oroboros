@@ -1,4 +1,6 @@
 // lzexpand.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/lzexpand.tsv.
+// FILES COMPRESSED BY compress.exe, whose names end in an underscore, read as they were before. LZOpenFileA answers a number, which LZRead, LZSeek and LZCopy take and LZClose gives back.
+// An answer below 0 is an error, LZERROR_… its name, and LZCopy's is how many bytes it wrote.
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/lzexpand {
     use windows/minwindef

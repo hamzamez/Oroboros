@@ -5,9 +5,9 @@
 //
 // To read all is to read a piece, and then all: a function that calls itself, which the language
 // has not. The turn is the browser's: each piece shown says "next" on a target of its own, and what
-// hears it reads one more. The page is feed.html beside this file:
+// hears it reads one more. The page is tail.html beside this file:
 //
-//   oro build -target=browser -o=feed.mjs examples/page/feed.oro
+//   oro build -target=browser -o=tail.mjs examples/page/tail.oro
 use browser
 use browser/document
 use browser/window

@@ -45,8 +45,12 @@ fn notes(store ∈ browser.Storage) {
 
 // the list written, and drawn as the store then has it; whether it was kept
 fn keep(store ∈ browser.Storage, list) (Bool) {
-    kept = case Storage.setItem(store, key, JSON.stringify(list)) {
-        result.'ok(_) -> { say("why", ""); true }
+    kept = case JSON.stringify(list) {
+        result.'ok('some(t)) -> case Storage.setItem(store, key, t) {
+            result.'ok(_) -> { say("why", ""); true }
+            result.'err(e) -> { say("why", "not kept: " ++ Error.name(e)); false }
+        }
+        result.'ok('none) -> false // a list always has its text
         result.'err(e) -> { say("why", "not kept: " ++ Error.name(e)); false }
     }
     draw(store)

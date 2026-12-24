@@ -1,0 +1,124 @@
+// A ball, a bat and a floor: the game is a step sixty times a second over numbers of main's
+// own block, and a frame of the browser's draws where they are. The bat goes as an arrow is
+// held, or a gamepad's stick is pushed, which the browser tells nobody of and is asked at
+// each step. The page is bounce.html beside this file:
+//
+//   oro build -target=browser -o=bounce.mjs examples/page/bounce.oro
+use browser
+use browser/CanvasRenderingContext2D as cx
+use browser/document
+use browser/EventTarget
+use browser/Gamepad
+use browser/HTMLCanvasElement
+use browser/KeyboardEvent
+use browser/Navigator
+use browser/Node
+use browser/Path2D
+use browser/window
+use js
+
+wide = 320         // the canvas, bounce.html's
+high = 200
+r = 6              // the ball's radius
+right = 314        // how far its middle goes, and down
+low = 194
+bat = 48           // the bat's width
+end = 272          // how far it goes
+
+fn say(id ∈ String, n ∈ 0..10^9) () {
+    case document.getElementById(id) {
+        'none -> ()
+        'some(e) -> Node.set_textContent(e, decimal(n))
+    }
+}
+
+// Which way the first gamepad there is pushes, -1, 0 or 1.
+fn stick() (-1..1) {
+    pads = Navigator.getGamepads(window.navigator())
+    loop i = 0 {
+        i >= len(pads) -> 0
+        else -> case `browser.as`(browser.Gamepad)(pads[i]) {
+            'none -> again(i + 1)
+            'some(g) -> {
+                axes = Gamepad.axes(g)
+                if len(axes) == 0 { 0 } else if js.`>`(axes[0], 0.5) { 1 } else if js.`<`(axes[0], -0.5) { -1 } else { 0 }
+            }
+        }
+    }
+}
+
+fn clamp(n, lo, hi) { if n < lo { lo } else if n > hi { hi } else { n } }
+
+// What an arrow asks for, down or up: any other key asks for nothing new.
+fn press(e ∈ browser.Event, down ∈ Bool, way ∈ -1..1 inout) () {
+    case `browser.as`(browser.KeyboardEvent)(e) {
+        'none -> ()
+        'some(k) -> {
+            key = KeyboardEvent.key(k)
+            if key == "ArrowLeft" { way := if down { -1 } else { 0 } }
+            if key == "ArrowRight" { way := if down { 1 } else { 0 } }
+        }
+    }
+}
+
+fn step(x ∈ r..right inout, y ∈ r..low inout, dx ∈ -3..3 inout, dy ∈ -3..3 inout, at ∈ 0..end inout, way ∈ -1..1, kept ∈ 0..10^9 inout, missed ∈ 0..10^9 inout) () {
+    at := clamp(at + 4 * way, 0, end)
+    if x + dx < r || x + dx > right { dx := -dx }
+    if y + dy < r { dy := -dy }
+    if y + dy > low {
+        if at <= x && x <= at + bat {
+            n = kept
+            if n < 10^9 { kept := n + 1; say("score", n + 1) }
+        } else {
+            n = missed
+            if n < 10^9 { missed := n + 1; say("missed", n + 1) }
+        }
+        dy := -dy
+    }
+    x := clamp(x + dx, r, right)
+    y := clamp(y + dy, r, low)
+}
+
+fn f(n ∈ 0..1000) (F64) { round(F64, n) }
+
+fn draw(c ∈ browser.CanvasRenderingContext2D, ball ∈ browser.Path2D, x ∈ 0..wide, y ∈ 0..high, at ∈ 0..wide) () {
+    cx.clearRect(c, 0, 0, wide, high)
+    cx.fillRect(c, f(at), high - 4, bat, 4)
+    cx.save(c)
+    cx.translate(c, f(x), f(y))
+    cx.fill1_Path2D(c, ball)
+    cx.restore(c)
+}
+
+fn context(id ∈ String) (Option(browser.CanvasRenderingContext2D)) {
+    try 'some(e) = document.getElementById(id), 'some(k) = `browser.as`(browser.HTMLCanvasElement)(e), 'some(v) = HTMLCanvasElement.getContext(k, "2d") {
+        `browser.as`(browser.CanvasRenderingContext2D)(v)
+    }
+}
+
+export fn main() {
+    case context("field") {
+        'none -> ()
+        'some(c) -> {
+            ball = Path2D.new()
+            Path2D.arc(ball, 0, 0, r, 0, round(F64, 6.283185307179586))
+            var x := 40
+            var y := 40
+            var dx := 3
+            var dy := 2
+            var at := 0
+            var way := 0
+            var kept := 0
+            var missed := 0
+            EventTarget.addEventListener(window.window(), "keydown", fn(e) { press(e, true, way) })
+            EventTarget.addEventListener(window.window(), "keyup", fn(e) { press(e, false, way) })
+            ignore(window.setInterval2(fn() {
+                held = way
+                pushed = stick()
+                step(x, y, dx, dy, at, if held != 0 { held } else { pushed }, kept, missed)
+                (bx, by, left) = (x, y, at)
+                ignore(window.requestAnimationFrame(fn(_) { draw(c, ball, bx, by, left) }))
+            }, 16))
+        }
+    }
+}

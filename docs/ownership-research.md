@@ -229,9 +229,31 @@ Steps 2, 3 and 4 owe a quiet machine their times: π's digits on Go for 2, the p
    | keeps until g | {t ↦ _} f {T}, {T} g {t ↦ _} | after g |
 
    A declaration that says nothing has the weakest of them, *keeps*, so never freeing is the one sound choice and no choice of ours. To lose a share is allowed, the logic being affine in memory, where a host's object that must be given up is linear and to lose it is refused.
-   The third row is not built, and is the memory lent until a later call of [pointers-research](pointers-research.md): `waveOutWrite(w, sound)` reads the sound until `waveOutUnprepareHeader`. It is the same rule, and joins the steps after 4; its spelling is to be designed.
+   The third row is not built, and is the memory lent until a later call of [pointers-research](pointers-research.md): `waveOutWrite(w, sound)` reads the sound until `waveOutUnprepareHeader`. It is the same rule, and joins the steps after 4; its spelling is proposed below.
 
 ## For hamza
+
+### 1. Kept until a later call: its spelling
+
+T in the third row is a permission that the program holds between the two calls and gives up at the second. `GlobalLock` has one already: the address it answers *is* the permission, `ensure p ↦ _`, and `GlobalUnlock` takes it, `where p ↦ _` (winbase.oro). A sound is the same, and one thing more: T holds the table. Separation
+logic writes that with the arrow the language has, **the table on its right in place of `_`**:
+
+```oro
+fn waveOutPrepare(w ∈ HWAVEOUT, sound ∈ Array(0..255)) (k ∈ Queued) ensure k ↦ sound      // k is new memory of the host's, and in it is sound
+fn waveOutWrite(w ∈ HWAVEOUT, k ∈ Queued) (r ∈ MMRESULT) ensure k' ↦ _                    // k is lent, and what it holds with it
+fn waveOutUnprepare(w ∈ HWAVEOUT, k ∈ Queued) (r ∈ MMRESULT) where k ↦ _                  // k is given up, and the sound's share comes back
+```
+
+- **No word and no form is new.** `↦ _` reads "a cell whose content is not said", and `↦ sound` says it. A declaration that writes it is believed, as all of a host's are.
+- **What the program writes is the three calls**, as in C. Nothing says when the table ends: after `waveOutUnprepare`, by the rule of shares, or later if somebody else has a share.
+- **What is refused follows from k being an object to be given up**: a path on which `waveOutUnprepare` is not called, a second call of it, a write after it. That is ADR 0191's rule for `Locked`, unchanged.
+- **To build**: k's right-hand side kept with its kind, so that k's end is the table's share given back; and a struct written once into memory of its own, whose address k is, since the three calls are given one `WAVEHDR` at one address.
+- **Open**: `waveOutUnprepareHeader` may answer that the sound still plays, and then gives nothing back. In the logic its postcondition is a disjunction, r = 0 and the share, or r ≠ 0 and T still. The language has the shape for an *answer*, a `Result` whose `'err` carries the object (`'err((r, k))`), and that is what the declaration would answer: no new form
+  either, and the program must say what it does while the sound plays.
+
+**Recommended**: this spelling. The other candidates each add something: a clause `until waveOutUnprepare(w)` names one function in the header of another, and says nothing on the path where that function fails (ADR 0191's "Why not" rejects it for `GlobalUnlock`); a scope that lends for its length cannot be left early, nor be held by a window procedure.
+
+### 2. A table never given back
 
 A table that a host may keep is never given back. Is the program told? In a loop it is a leak nobody sees, at 1,915 of Win32's declarations. Surely most of those hosts keep nothing, but nobody has read them for it. **Recommended: `oro check -v` says it**, *t is never given back: SetSomething may keep it*, and compiling says nothing, the program being correct.
 

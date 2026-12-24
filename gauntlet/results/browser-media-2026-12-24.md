@@ -22,15 +22,13 @@ Eight pages, `examples/page/`, each with a test in headless Chrome (`cmd/build/p
 
 | kind | rows | of what |
 |---|---|---|
-| throws | 22 | a stream with no sound given to a context; a decoder whose film begins with no key frame; a frame of a picture not come; a kind of file this browser has not, and no room for more of a film; a recorder with nothing to record; a session's button the browser has not, a duration not known; a session of encrypted media; a MIDI port pulled out |
+| throws | 23 | a stream with no sound given to a context; a decoder whose film begins with no key frame; a frame of a picture not come; a kind of file this browser has not, and no room for more of a film; a recorder with nothing to record; a session's button the browser has not, a duration not known; a session of encrypted media; a MIDI port pulled out |
 | pure | 15 | an AudioBuffer's size, a chunk's four facts, a TimeRanges: none ever changes |
 | promises | 7 | the table a call fills is the program's (`inout`): an analyser's bytes, a chunk's, a sound's; the table copied into a channel is given back |
 | answers | 2 | an AudioBuffer has at least one channel and one sample |
 
-42 are shown by Chrome and 4 read in a standard (EME's createSession, Web MIDI's send), `gauntlet/stdlib/browser/prose_media.tsv`. Thirteen declarations have a `where`: a channel below how many there are, a table with room for a chunk, an interval that is there. 21 files and three modules begin with what they are, their laws, and what a
+43 are shown by Chrome and 4 read in a standard (EME's createSession, Web MIDI's send), `gauntlet/stdlib/browser/prose_media.tsv`. Thirteen declarations have a `where`: a channel below how many there are, a table with room for a chunk, an interval that is there. 21 files and three modules begin with what they are, their laws, and what a
 wrong program meets that is not declared.
-
-`MediaStreamAudioSourceNode.new` throws too, and has no row: see below.
 
 **JavaScript's library.** `cmd/build/page_script_test.go` runs 28 claims in Chrome against what the standard says, worked out by hand; three false ones put back were each caught. What was false:
 
@@ -74,16 +72,15 @@ given a set where it is lent, `s ∈ S inout`, and this one is lent nowhere (ADR
 **The draft's own faults**, for the generator:
 
 - A `Float32Array` that a call writes is made anew for it, `getFloatFrequencyData(new Float32Array(${array}))`, so what it writes is lost: AnalyserNode.getFloatFrequencyData and getFloatTimeDomainData, AudioBuffer.copyFromChannel and copyFromChannel3, getFrequencyResponse of BiquadFilterNode and IIRFilterNode. getChannelData is the way round for a buffer; the others are of no use as they are.
-- `Promise.then` and `then2` call their functions one after another: `ordered`, in `sets.oro` and to be put in `webidl/page.go`.
 - A list's own `[i]` is not declared where it has no name: TextTrackCueList, TextTrackList, SourceBufferList. `js.at(list, i)`.
-- The check takes a constructor of anything below EventTarget for EventTarget's own, `X.new` for `EventTarget.new`, so none is compared with its line and none may have a row.
-- The check at this commit refuses a call that writes its table and answers nothing: it looks for "" where the line's answer is "prod()" (`browser_test.go`, `writes && d.Result == ""`). With that word mended it passes; without it five declarations here fail it.
+
+Two faults of the check itself were found and are mended on `next`: a constructor of anything below EventTarget was taken for EventTarget's own and compared with nothing, and a call that writes its table and answers nothing was refused.
 
 ## Paid and bought
 
 | | |
 |---|---|
-| declarations | 87 lines of members, 146 of comments, 46 rows |
+| declarations | 87 lines of members, 146 of comments, 47 rows |
 | programs | 707 lines of eight, 338 of tests |
 | compiler, language | none |
 | emitted text | none of the corpus changed; compile time not measured |

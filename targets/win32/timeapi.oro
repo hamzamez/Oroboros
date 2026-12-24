@@ -3,6 +3,8 @@
 module windows/timeapi {
     use windows/minwindef
     use windows/mmsyscom
+    pub set TIMECAPS = record { wPeriodMin ∈ minwindef.UINT, wPeriodMax ∈ minwindef.UINT }
+    repr TIMECAPS c(wPeriodMin, wPeriodMax) pack(1)
     pub fn timeGetSystemTime(pmmt ∈ Array(0..255) inout) (r ∈ mmsyscom.MMRESULT) where len(pmmt) <= 2^32-1 { host expr call timeGetSystemTime(pmmt, len(pmmt)) stdcall lib "winmm" }
     pub fn timeGetTime() (r ∈ minwindef.DWORD) { host expr call timeGetTime stdcall lib "winmm" }
     pub fn timeGetDevCaps(ptc ∈ Array(0..255) inout) (r ∈ mmsyscom.MMRESULT) where len(ptc) <= 2^32-1 { host expr call timeGetDevCaps(ptc, len(ptc)) stdcall lib "winmm" }

@@ -25,3 +25,5 @@ esent.JetOpenTableA	back		its page: what it answers is of work that is done, and
 esent.JetCreateTableA	back		its page: what it answers is of work that is done, and nothing is said to be kept
 esent.JetAttachDatabaseA	back		its page: what it answers is of work that is done, and nothing is said to be kept
 esent.JetGetSystemParameterA	back		its page: what it answers is of work that is done, and nothing is said to be kept
+mmeapi.WAVEHDR	kept		waveInAddBuffer's page: the driver sets WHDR_DONE in it when the buffer is filled, and waveOutWrite's when it is finished with it, after the call has answered
+mmeapi.MIDIHDR	kept		midiStreamOut's page: after the call the MIDIHDR is still playing or is queued; midiInAddBuffer's: the buffer is sent back to the application when it is filled

@@ -29,6 +29,9 @@ module windows/virtdisk {
     pub set FORK_VIRTUAL_DISK_FLAG = -2^31..2^31-1
     pub set FORK_VIRTUAL_DISK_VERSION = -2^31..2^31-1
     pub set GET_STORAGE_DEPENDENCY_FLAG = -2^31..2^31-1
+    pub set GET_VIRTUAL_DISK_INFO = record { Version ∈ GET_VIRTUAL_DISK_INFO_VERSION, VirtualSize ∈ winnt.ULONGLONG, PhysicalSize ∈ winnt.ULONGLONG, BlockSize ∈ minwindef.ULONG, SectorSize ∈ minwindef.ULONG }
+    repr GET_VIRTUAL_DISK_INFO c(Version, VirtualSize, PhysicalSize, BlockSize, SectorSize)
+    pub set GET_VIRTUAL_DISK_INFO_VERSION = -2^31..2^31-1
     pub set MERGE_VIRTUAL_DISK_FLAG = -2^31..2^31-1
     pub set MERGE_VIRTUAL_DISK_PARAMETERS = record { Version ∈ MERGE_VIRTUAL_DISK_VERSION, MergeSourceDepth ∈ minwindef.ULONG, MergeTargetDepth ∈ minwindef.ULONG }
     repr MERGE_VIRTUAL_DISK_PARAMETERS c(Version, MergeSourceDepth, MergeTargetDepth)

@@ -22,6 +22,13 @@ module windows/uxtheme {
     repr MARGINS c(cxLeftWidth, cxRightWidth, cyTopHeight, cyBottomHeight)
     pub set PROPERTYORIGIN = -2^31..2^31-1
     pub set TA_PROPERTY = -2^31..2^31-1
+    pub set TA_TIMINGFUNCTION = record { eTimingFunctionType ∈ TA_TIMINGFUNCTION_TYPE }
+    repr TA_TIMINGFUNCTION c(eTimingFunctionType)
+    pub set TA_TIMINGFUNCTION_TYPE = -2^31..2^31-1
+    pub set TA_TRANSFORM = record { eTransformType ∈ TA_TRANSFORM_TYPE, dwTimingFunctionId ∈ minwindef.DWORD, dwStartTime ∈ minwindef.DWORD, dwDurationTime ∈ minwindef.DWORD, eFlags ∈ TA_TRANSFORM_FLAG }
+    repr TA_TRANSFORM c(eTransformType, dwTimingFunctionId, dwStartTime, dwDurationTime, eFlags)
+    pub set TA_TRANSFORM_FLAG = -2^31..2^31-1
+    pub set TA_TRANSFORM_TYPE = -2^31..2^31-1
     pub set THEMESIZE = -2^31..2^31-1
     pub set WINDOWTHEMEATTRIBUTETYPE = -2^31..2^31-1
     pub fn BeginPanningFeedback(hwnd ∈ windef.HWND) (r ∈ minwindef.BOOL) { host expr call BeginPanningFeedback stdcall lib "uxtheme" }

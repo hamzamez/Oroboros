@@ -3,6 +3,8 @@ package ir
 import (
 	"github.com/hamzamez/oroboros/tally"
 	"strings"
+
+	"github.com/hamzamez/oroboros/core"
 )
 
 // TERMINATION ON THE IR: size-change termination over integer measures
@@ -179,8 +181,9 @@ func (a *intervals) terminates(s *Stmt, cur []fact, lc *exitFacts) bool {
 	body := s.Sub[0]
 	n := len(body.Params)
 	var taken []*Region
+	steps := stepEdges(body)
 	for _, cr := range exitRegions(body, TContinue) {
-		if _, ok := lc.at[cr]; ok {
+		if _, ok := lc.at[cr]; ok && !steps[cr] {
 			taken = append(taken, cr)
 		}
 	}
@@ -362,3 +365,26 @@ func (a *intervals) changesSize(body *Region, cur []fact, taken []*Region, step 
 		return !v.phi && !v.bot
 	})
 }
+
+// stepEdges is the back edges a `receive` stands before: what must end is a process's step, from one message to the next, so a round that took one owes no descent (spec/processes.md §5).
+func stepEdges(body *Region) map[*Region]bool {
+	out := map[*Region]bool{}
+	var walk func(r *Region, took bool)
+	walk = func(r *Region, took bool) {
+		for i := range r.Stmts {
+			took = took || r.Stmts[i].Op == OCall && strings.HasPrefix(r.Stmts[i].Name, core.ReceiveName+":")
+		}
+		if r.T == TContinue && (took || PlantAnyRoundAStep && r != body) {
+			out[r] = true
+		}
+		if r.T == TBranch {
+			walk(r.Then, took)
+			walk(r.Else, took)
+		}
+	}
+	walk(body, false)
+	return out
+}
+
+// PlantAnyRoundAStep takes every round for a step of a process's (TestAProcesssStepEnds).
+var PlantAnyRoundAStep bool

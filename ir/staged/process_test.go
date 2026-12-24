@@ -311,3 +311,36 @@ func TestAProgramOfProcessesIsDecided(t *testing.T) {
 		t.Errorf("planted: a printer is given %v, %v", calls(fs), err)
 	}
 }
+
+// WHAT MUST END IS A STEP (§5): a loop round a `receive` runs for ever and each of its rounds ends; one that may go round with none is not proven to.
+func TestAProcesssStepEnds(t *testing.T) {
+	planted.Beside(t)
+	ends := func(src string) (n, of int) {
+		t.Helper()
+		_, err := staged(t, "go", src)
+		var u *eval.Unlowered
+		if !errors.As(err, &u) {
+			t.Fatal(err)
+		}
+		for _, x := range u.Units {
+			n, of = n+x.Leg.Halts, of+x.Leg.Loops
+		}
+		return n, of
+	}
+	const server = "fn p() () receive 0..9 { loop n = 0 { else -> receive { k -> again((n + k) % 10) } } }\nexport fn main() { ignore(start(p())) }"
+	const spins = "fn p() () receive 0..9 { loop n = 0 { n == 3 -> again(n); else -> receive { k -> again((n + k) % 10) } } }\nexport fn main() { ignore(start(p())) }"
+	if n, of := ends(server); n != 1 || of != 1 {
+		t.Errorf("a loop round a receive: %d of %d", n, of)
+	}
+	if n, of := ends(spins); n != 0 || of != 1 {
+		t.Errorf("one that may go round with none: %d of %d", n, of)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantAnyRoundAStep = true
+	defer func() { ir.PlantAnyRoundAStep = false }()
+	if n, _ := ends(spins); n != 1 {
+		t.Error("planted: every round is a step, and the one that spins is proven all the same")
+	}
+}

@@ -1732,9 +1732,16 @@ func holdsBlock(toks []token) bool {
 	return slices.ContainsFunc(toks, func(t token) bool { return t.kind == tIdent && t.text == "module" })
 }
 
+// PlantFirstSetUnread misses a set that is the file's first word, as before: private, it was no set where another module named it (the book's finding 359; TestAPrivateSetIsSaidPrivate).
+var PlantFirstSetUnread bool
+
 func importableSets(toks []token, fns bool) bool {
-	for i := 1; i+2 < len(toks); i++ {
-		if toks[i].kind == tIdent && toks[i].text == "set" && toks[i+1].kind == tIdent && (!fns && declStart(toks, i) || toks[i-1].text == "pub" && (!fns || toks[i+2].text == "(")) {
+	from := 0
+	if PlantFirstSetUnread {
+		from = 1
+	}
+	for i := from; i+2 < len(toks); i++ {
+		if toks[i].kind == tIdent && toks[i].text == "set" && toks[i+1].kind == tIdent && (!fns && declStart(toks, i) || i > 0 && toks[i-1].text == "pub" && (!fns || toks[i+2].text == "(")) {
 			return true
 		}
 	}

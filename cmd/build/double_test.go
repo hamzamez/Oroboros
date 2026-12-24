@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/hamzamez/oroboros/ir"
 	"github.com/hamzamez/oroboros/planted"
 )
 
@@ -107,6 +108,30 @@ export fn main() (Int) {
 				t.Errorf("%s: %v\n got %s\nwant %s", target, err, got, want)
 			}
 		})
+	}
+}
+
+// A CONSTANT PAST THE WORD IS ROUNDED AS ANY OTHER IS (the book's finding 357), and one no double is near is said so.
+func TestAConstantPastTheWordIsRounded(t *testing.T) {
+	planted.Beside(t)
+	src := func(n string) string {
+		return "use double\nuse io\nexport fn main() (Int) { io.print_line(double.decimal(round(F64, " + n + "))); 0 }\n"
+	}
+	for n, want := range map[string]string{"2^70": "1.1805916207174113e+21", "0 - 9223372036854775809": "-9223372036854776000", "2^53 + 1": "9007199254740992", "10^300": "1e+300"} {
+		if got, err := runOn(t, src(n), "go"); err != nil || got != want {
+			t.Errorf("%s: %v, got %s, want %s", n, err, got, want)
+		}
+	}
+	if _, err := runOnMayFail(t, src("2^1024"), "go"); err == nil || !strings.Contains(err.Error(), "overflows F64") {
+		t.Errorf("2^1024: want it refused as past every double, got %v", err)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantLargeUnrounded = true
+	defer func() { ir.PlantLargeUnrounded = false }()
+	if _, err := runOnMayFail(t, src("2^70"), "go"); err == nil {
+		t.Error("planted, and 2^70 is rounded still")
 	}
 }
 

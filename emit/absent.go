@@ -103,6 +103,9 @@ func (tg *Target) noNiche(e, what string) error {
 		"write `repr %s niche host expr \"…\"` (spec/errors.md §4.1)", what, core.ShowSet(e), core.ShowSet(e))
 }
 
+// PlantNullTableUnread asks a table a host answered of its absence at Any, whose kind it is not, and a program that takes one apart is refused (TestATableThatMayBeAbsentIsTakenApart).
+var PlantNullTableUnread bool
+
 // nicheTest registers e's niche test, a primitive, once.
 func (tg *Target) nicheTest(e, what string) error {
 	tmpl, ok := tg.nicheForm(e)
@@ -112,7 +115,7 @@ func (tg *Target) nicheTest(e, what string) error {
 	n := nicheName(e)
 	if _, have := tg.Prims.Get(n); !have {
 		of := e
-		if len(tg.Niches[e])+len(tg.Niches[baseOf(e)]) == 0 {
+		if len(tg.Niches[e])+len(tg.Niches[baseOf(e)]) == 0 && (core.ArrayElem(e) == "" || PlantNullTableUnread) { // a table's kind is not Any's: it is tested as the table it may be
 			of = "any" // Any's own test, whatever the set: a type parameter's too, at each of its instances
 		}
 		tg.SetPrim(n, Prim{Name: n, Args: []string{of}, Result: "bool", Kind: "expr", Form: tmpl, Pure: true})

@@ -350,7 +350,7 @@ where the quotient is printed as it comes, which is what the differential case `
 ## 6. Integers and numbers
 
 `Int` is a subset of the language's numbers ([numbers.md](numbers.md)), so `n == 1.0` is asked in ℚ, where 1 and 1.0 are one number. **A double of the host's is a number with a
-rounding**: an integer enters F64 exactly within ±2⁵³, and what is computed of a double and an integer is rounded where the program says, `round(F64, a + x)`; unrounded
+rounding**: an integer enters F64 exactly within ±2⁵³, a host's `F64` parameter included (`math.Sqrt(n)` with n proven within it), and what is computed of a double and an integer is rounded where the program says, `round(F64, a + x)`; unrounded
 it is refused. A number becomes an integer by `round(Int, x)`, whose mode may be given, defined for every number, there being no NaN and no infinity among them.
 
 ## 11. Constants

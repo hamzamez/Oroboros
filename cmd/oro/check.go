@@ -68,31 +68,40 @@ func checkCmd(c *command, args []string) error {
 
 // proven says what the IR's interval domain proves of a program on one target: how many integer operations it proves inside their word, and how many loops it proves to end, per exported definition (ir.Decide, docs/spec/ir.md §7), and
 // when asked each operation it could not prove, by its source application and its interval. It runs what `oro gen` runs, the evaluator through the decision and the representations, every instance counted.
+// The part of the target the program mentions is loaded, and where that is refused the whole, whose refusal is the program's (emit/loadpart.go).
 func proven(targetDir, src, target, path string, verbose bool) error {
+	part, err := provenOn(false, targetDir, src, target, path, verbose)
+	if err != nil && part {
+		_, err = provenOn(true, targetDir, src, target, path, verbose)
+	}
+	return err
+}
+
+func provenOn(whole bool, targetDir, src, target, path string, verbose bool) (bool, error) {
 	layers, err := emit.SearchPath(src, targetDir)
 	if err != nil {
-		return err
+		return false, err
 	}
 	ds := libDirs(src, path)
-	tg, err := emit.LoadTargetLayers(target, layers, ds)
+	tg, part, err := emit.LoadTargetFor(whole, src, target, layers, ds)
 	if err != nil {
-		return err
+		return part, err
 	}
 	text, err := os.ReadFile(src)
 	if err != nil {
-		return err
+		return part, err
 	}
 	forms, err := core.ReadCompiled(string(text), src, filepath.SplitList(path))
 	if err != nil {
-		return fmt.Errorf("%s: %w", src, err)
+		return part, fmt.Errorf("%s: %w", src, err)
 	}
 	r, err := core.LoadResolved(forms, core.SearchPath(ds), tg)
 	if err != nil {
-		return err
+		return part, err
 	}
 	us, err := eval.Compile(tg, r, "intervals", false, nil)
 	if err != nil {
-		return eval.Told(tg, r, "intervals", false, err)
+		return part, eval.Told(tg, r, "intervals", false, err)
 	}
 	total, held, loops, halts := 0, 0, 0, 0
 	var order, endless []string
@@ -126,7 +135,7 @@ func proven(targetDir, src, target, path string, verbose bool) error {
 	for _, l := range append(endless, order...) {
 		fmt.Println(l)
 	}
-	return nil
+	return part, nil
 }
 
 func split(s string) []string {

@@ -224,10 +224,10 @@ func printText(targets map[string]*emit.Target, source, target string, p *ir.Pro
 		return "", judge.Report{}, err
 	}
 	libs := []string{filepath.Dir(source), "lib"}
-	key := target + "|" + strings.Join(layers, "|") + "|" + strings.Join(libs, "|")
+	key := target + "|" + strings.Join(layers, "|") + "|" + strings.Join(libs, "|") + "|" + emit.PartKey(source, target, layers, libs)
 	tg := targets[key]
 	if tg == nil {
-		if tg, err = emit.LoadTargetLayers(target, layers, libs); err != nil {
+		if tg, _, err = emit.LoadTargetFor(false, source, target, layers, libs); err != nil {
 			return "", judge.Report{}, err
 		}
 		targets[key] = tg

@@ -1,8 +1,10 @@
 package ir
 
 import (
+	"fmt"
 	"slices"
 
+	"github.com/hamzamez/oroboros/core"
 	"github.com/hamzamez/oroboros/emit"
 )
 
@@ -13,7 +15,7 @@ import (
 // stands before each put of a word that is not the table's alone. Every word is then made here and moved in, and no rule of ownership changes. Whoever ends a text that may have been shared asks the count
 // (`release-text`, targets/llvm/shares.oro), and the last gives the storage back.
 //
-// It is made where it buys something: in a table that is given back, and into which a word made here is put. Which tables those are is asked of a clone with the shares made, as the copies are (worthIt).
+// It is made where it buys something: in a table into which a word made here is put. A table of literals alone, or of another's words, owes nobody anything.
 
 // PlantNoShare makes none: a table of a word twice gives back neither (TestATableSharesItsWords).
 var PlantNoShare bool
@@ -21,15 +23,16 @@ var PlantNoShare bool
 // PlantSharedReleased gives a shared text back without asking who else has it (TestATableSharesItsWords: W11 refuses it).
 var PlantSharedReleased bool
 
-// PlantShareAlways makes a share for every table, given back or not (TestAShareIsMadeWhereItBuys).
-var PlantShareAlways bool
-
 // PlantNoShareOfKeys leaves a map's keys as they were: one key a program reads after, or a literal's, and none is given back (TestAMapSharesItsKeys).
 var PlantNoShareOfKeys bool
+
+// PlantSortShares makes the shares of a table whose words are moved about in it too (TestAShareIsMadeWhereItBuys).
+var PlantSortShares bool
 
 const (
 	shareName   = "share"
 	releaseText = "release-text"
+	releaseWord = "release-word"
 )
 
 // put is a word put in a table of texts at a place, and that table's class.
@@ -43,15 +46,14 @@ func Share(tg *emit.Target, f *Func) int {
 	if PlantNoShare || !termRealized(tg, shareName) || !Textual(tg) {
 		return 0
 	}
+	return sharePuts(tg, f) + shareReads(tg, f)
+}
+
+func sharePuts(tg *emit.Target, f *Func) int {
 	c := newRelCtx(tg, f)
 	ps := c.owedShares()
 	if len(ps) == 0 {
 		return 0
-	}
-	if !PlantShareAlways {
-		if ps = c.boughtShares(ps); len(ps) == 0 {
-			return 0
-		}
 	}
 	insertShares(f, c, ps)
 	f.facts = nil
@@ -74,6 +76,17 @@ func (c *relCtx) owedShares() []put {
 	for _, st := range stored {
 		if bytes[find(st.a)] {
 			theirs[find(c.rootOf(st.via))] = true
+		}
+	}
+	// A TABLE WHOSE OWN WORDS ARE MOVED ABOUT IN IT, `t[i] := t[j]`, a sort's, is left as it is: a share at each move and an end at each store would be two searches of the count for what changes no owner. Its
+	// words were not given back before either.
+	if !PlantSortShares {
+		for _, e := range c.elemRead {
+			for _, st := range stored {
+				if cls := find(c.rootOf(st.via)); find(e.res) == find(st.a) && find(c.rootOf(e.tab)) == cls {
+					theirs[cls] = true
+				}
+			}
 		}
 	}
 	mine, times := map[V]bool{}, map[storedAt]int{}
@@ -123,33 +136,6 @@ func (c *relCtx) asBytes(find func(V) V) map[V]bool {
 		}
 	})
 	return is
-}
-
-// boughtShares keeps those of the tables that give their words back once every share is made.
-func (c *relCtx) boughtShares(ps []put) []put {
-	g := c.f.Clone()
-	of := map[*Region]*Region{}
-	var fr, gr []*Region
-	c.f.Walk(func(r *Region) { fr = append(fr, r) })
-	g.Walk(func(r *Region) { gr = append(gr, r) })
-	for i := range fr {
-		of[fr[i]] = gr[i]
-	}
-	moved := slices.Clone(ps)
-	for i := range moved {
-		moved[i].at.r = of[moved[i].at.r]
-	}
-	insertShares(g, c, moved)
-	c2 := newRelCtx(c.tg, g)
-	owned := c2.ownership()
-	drops := c2.drops(func(v V) bool { return owned[v] })
-	var out []put
-	for _, p := range ps {
-		if v := c2.rootOf(p.via); owned[v] && drops[v] != 0 {
-			out = append(out, p)
-		}
-	}
-	return out
 }
 
 // insertShares gives each put a share of its word, made just before it.
@@ -214,4 +200,157 @@ func (c *relCtx) shared() func(V) bool {
 		}
 	})
 	return func(v V) bool { return is[find(c.rootOf(v))] }
+}
+
+// WHAT A STORE WRITES OVER is ended by it, in a table that owns its words, and a word read out of the table is the table's: so one that is read after its place may have been written is made its own first,
+// by a share at the read (the numerals' rule, OwnNumerals, a share where they take a copy). `s = b[1]; b[1] := other; print(s)`.
+
+// PlantWordReadKept keeps such a read the table's (TestAStoreEndsTheWordItReplaces: W11 refuses it). PlantOverwrittenWordKept ends nothing at a store, as before (the same).
+// PlantAnyWordEnded ends what a store replaces in any table of texts, a literal or another's (the same: W11 refuses it).
+var PlantWordReadKept, PlantOverwrittenWordKept, PlantAnyWordEnded bool
+
+// endsWords are the classes of tables that give their words back, and whose every place holds one where a store may write over it: a buffer whose fill nothing reads
+// begins as storage of any contents, and the loop that fills it (fill.go) ends nothing.
+func (c *relCtx) endsWords() map[V]bool {
+	owned := c.ownership()
+	drops := c.drops(func(v V) bool { return owned[v] })
+	find := c.classes()
+	is := map[V]bool{}
+	for v, n := range drops {
+		if n == -1 && owned[v] {
+			is[find(v)] = true
+		}
+	}
+	c.fills = map[*Region]bool{}
+	c.f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			if s.Op != ONew || len(s.Store) == 0 {
+				continue
+			}
+			if a := c.defOf[s.Store[0]]; a != nil && a.Name == "alloc" {
+				continue
+			}
+			l := fillLoop(c.f, s)
+			if l == nil {
+				delete(is, find(c.rootOf(s.Res[0])))
+				continue
+			}
+			(&Func{Body: l.Sub[0]}).Walk(func(b *Region) { c.fills[b] = true })
+		}
+	})
+	return is
+}
+
+// wordWrites are the stores into those tables.
+func (c *relCtx) wordWrites(ends map[V]bool, find func(V) V) []storedAt {
+	var out []storedAt
+	c.f.Walk(func(r *Region) {
+		if c.fills[r] {
+			return
+		}
+		for i := range r.Stmts {
+			if s := &r.Stmts[i]; s.Op == OSet && len(s.Args) == 3 && ends[find(c.rootOf(s.Args[0]))] {
+				out = append(out, storedAt{c.rootOf(s.Args[0]), s.Res[0], loc{r, i}})
+			}
+		}
+	})
+	return out
+}
+
+func shareReads(tg *emit.Target, f *Func) int {
+	if PlantWordReadKept || PlantOverwrittenWordKept {
+		return 0
+	}
+	c := newRelCtx(tg, f)
+	if len(c.elemRead) == 0 || len(c.strOwns) == 0 {
+		return 0
+	}
+	find := c.classes()
+	c.endsWords() // which finds the loops that fill
+	writes := c.wordWrites(c.strOwns, find)
+	after := map[V]V{} // a read whose every use is its share's
+	n := len(f.Types)
+	for _, e := range c.elemRead {
+		if len(writes) > 0 && c.outlives(e.res, find, writes) {
+			after[e.res] = V(n + len(after))
+		}
+	}
+	if len(after) == 0 {
+		return 0
+	}
+	f.Types = append(f.Types, slices.Repeat([]string{"string"}, len(after))...)
+	renamed(f, after, func(v, w V) Stmt { return Stmt{Op: OCall, Name: shareName, Args: []V{v}, Res: []V{w}, FromTerm: true} })
+	f.facts = nil
+	return len(after)
+}
+
+// endOverwritten ends the word each store into such a table replaces, just before it.
+func endOverwritten(tg *emit.Target, f *Func) {
+	if PlantOverwrittenWordKept || PlantNoShare || !termRealized(tg, releaseWord) || !Textual(tg) {
+		return
+	}
+	c := newRelCtx(tg, f)
+	if len(c.strOwns) == 0 && !PlantAnyWordEnded {
+		return
+	}
+	find := c.classes()
+	ends := c.endsWords()
+	f.Walk(func(r *Region) {
+		if c.fills[r] {
+			return
+		}
+		var out []Stmt
+		for _, s := range r.Stmts {
+			if s.Op == OSet && len(s.Args) == 3 && (ends[find(c.rootOf(s.Args[0]))] || PlantAnyWordEnded && isString(f.Types[s.Args[2]])) && !(s.FromTerm && c.emptyLiteral(s.Args[2])) { // not the fill of a fresh table
+				fresh := func(ty string) V { f.Types = append(f.Types, ty); return V(len(f.Types) - 1) }
+				old, b, p, ln, w, ok := fresh("string"), fresh("array int 0 255"), fresh("ptr"), fresh("int"), fresh("int"), fresh("bool")
+				out = append(out,
+					Stmt{Op: OIndex, Args: []V{s.Args[0], s.Args[1]}, Res: []V{old}, FromTerm: true},
+					Stmt{Op: OCall, Name: "llvm/str.utf8", Args: []V{old}, Res: []V{b}, FromTerm: true},
+					Stmt{Op: OStorage, Args: []V{b}, Res: []V{p}, FromTerm: true},
+					Stmt{Op: OLen, Args: []V{b}, Res: []V{ln}, FromTerm: true},
+					Stmt{Op: OConst, Lit: core.Int(1), Res: []V{w}, FromTerm: true},
+					Stmt{Op: OCall, Name: releaseWord, Args: []V{p, ln, w}, Res: []V{ok}, FromTerm: true})
+			}
+			out = append(out, s)
+		}
+		r.Stmts = out
+	})
+}
+
+// checkWords is W11's part for them, asked of the IR again: a word is ended only at once before the store that replaces it, in a table that gives its words back; and no word
+// read out of a table that ends one is used after its place may have been written. (The table itself lives on past the store, so no other rule sees that.)
+func (c *relCtx) checkWords() error {
+	find := c.classes()
+	var ends map[V]bool
+	var err error
+	ending := map[V]bool{} // the reads that are there to end what they read
+	c.f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			if s := &r.Stmts[i]; s.Op != OCall || s.Name != releaseWord || err != nil {
+				continue
+			}
+			if ends == nil {
+				ends = c.endsWords()
+			}
+			if i < 5 || i+1 >= len(r.Stmts) || r.Stmts[i-5].Op != OIndex || r.Stmts[i+1].Op != OSet || r.Stmts[i+1].Args[0] != r.Stmts[i-5].Args[0] || r.Stmts[i+1].Args[1] != r.Stmts[i-5].Args[1] {
+				err = fmt.Errorf("W11: a word of a table is ended, and nothing replaces it")
+			} else if !ends[find(c.rootOf(r.Stmts[i+1].Args[0]))] {
+				err = fmt.Errorf("W11: %%%d's word is ended by a store, and the words are not all its own", r.Stmts[i+1].Args[0])
+			} else {
+				ending[r.Stmts[i-5].Res[0]] = true
+			}
+		}
+	})
+	if err != nil || len(ending) == 0 {
+		return err
+	}
+	writes := c.wordWrites(ends, find)
+	for _, e := range c.elemRead {
+		if !ending[e.res] && c.outlives(e.res, find, writes) {
+			return fmt.Errorf("W11: %%%d was read out of a table that ends its words, and is used after its place may have been written", e.res)
+		}
+	}
+	return nil
 }

@@ -52,17 +52,17 @@ var PlantFillDead bool
 func FillDead(f *Func, s *Stmt) bool { return fillDead(f, s) }
 
 // fillDead reports a build statement whose zero fill the theorem proves dead.
-func fillDead(f *Func, s *Stmt) bool {
-	if PlantFillDead {
-		return true
-	}
+func fillDead(f *Func, s *Stmt) bool { return PlantFillDead || fillLoop(f, s) != nil }
+
+// fillLoop is the loop that the theorem finds to write every element of what s builds, nil where it finds none.
+func fillLoop(f *Func, s *Stmt) *Stmt {
 	var stmts []Stmt
 	var b0 V
 	switch {
 	case s.Op == ONew && len(s.Args) == 1 && len(s.Res) == 1:
 		stmts, b0 = after(f, s), s.Res[0]
 	default:
-		return false
+		return nil
 	}
 	def := map[V]*Stmt{}
 	f.Walk(func(r *Region) {
@@ -155,7 +155,7 @@ func fillDead(f *Func, s *Stmt) bool {
 		st := &stmts[i]
 		if st.Op != OLoop {
 			if reads(st) {
-				return false
+				return nil
 			}
 			continue
 		}
@@ -169,12 +169,12 @@ func fillDead(f *Func, s *Stmt) bool {
 			continue
 		}
 		if !loopWritesAll(st, k, n, same, konst, def, affine) {
-			return false
+			return nil
 		}
 		// after the loop every element is written; reads are free
-		return true
+		return st
 	}
-	return false
+	return nil
 }
 
 // loopWritesAll is the written-prefix theorem on loop l, whose k-th parameter

@@ -94,7 +94,7 @@ It begins with one process, `main`. One thing happens at a time:
 | *send* | p does `send(q, v)` | v at the end of ℒ(p, q), or nothing where q has ended; p has `()` |
 | *later* | p does `send(a, v, ms)`, a the name q | v at the end of a list of its own, ℒ of no process and q, so it arrives at any later step and in order with none. The world has no clock: that a run has it no sooner than its time, and two of one time as they were asked for, is the lowering's |
 | *outside* | the host runs a function it was given, whose `send`s are of v₁, v₂, … | each vᵢ at the end of a list of that run's own, one for each it sends to. The host may do so at any step, or never ([0287](../decisions/0287-the-outside-is-a-sender.md)), so "nothing can happen" is said only of a program that gives it no such function |
-| *arrive* | ℒ(p, q) begins with v | v is taken off it and put at the end of q's waiting |
+| *arrive* | ℒ(p, q) begins with v, and nothing sent to q before v, by → below, is still on its way | v is taken off it and put at the end of q's waiting |
 | *receive* | p does `receive { pᵢ -> eᵢ }` and v is the first waiting that some pᵢ matches | v out of the waiting; p goes on as eᵢ, for the first such i |
 | *watch* | p does `watch(q, m)` | (q, p, m) in 𝒲; where q has ended, m's message at the end of ℒ(q, p) instead |
 | *end* | p has nothing left, or crashes | p and its waiting out of 𝒫. For each (p, w, m) in 𝒲: m, or m('finished) or m('crashed), at the end of ℒ(p, w) |
@@ -104,11 +104,12 @@ It begins with one process, `main`. One thing happens at a time:
 A **crash** is an `abandon`, a check that fails under `-checked`, or something the program did not write: the host's, or memory past its share. The last may happen at any step, so it is a transition always there, and no proof assumes it does not come.
 
 What follows of it, and a program may rest on:
-1. **Between two processes the order is kept**: ℒ(p, q) is a list. Between a sender and another nothing is said.
-2. **A death told comes after all the dead one sent**, being at the end of the same list.
-3. **A message is lost only by the death of who would take it.**
-4. **A death touches no one else**: only p leaves 𝒫.
-5. **A process alone is a program alone.** What it holds no other reads or writes, so its steps are those of a sequential program whose messages are inputs.
+1. **Between two processes the order is kept**: ℒ(p, q) is a list.
+2. **A message does not overtake what caused it** ([0293](../decisions/0293-a-message-does-not-overtake-what-caused-it.md)). a → b where they are steps of one process and a is before b, or a sends what b receives, and through any chain of these; of two messages to q, the one whose sending is before the other's by → arrives first. Of two senders neither of which wrote because of the other, nothing is said; nor of a message for later or from outside, which no process sends.
+3. **A death told comes after all the dead one sent**, being at the end of the same list; and so does what was sent because of it.
+4. **A message is lost only by the death of who would take it.**
+5. **A death touches no one else**: only p leaves 𝒫.
+6. **A process alone is a program alone.** What it holds no other reads or writes, so its steps are those of a sequential program whose messages are inputs.
 
 `main`'s end ends the world†: the others stop where they are, and are told nothing. A `main` that crashes ends it with the program's failure.
 
@@ -116,7 +117,7 @@ What follows of it, and a program may rest on:
 
 **A message is an input**: at an arm, what is known of it is what its set says and its pattern, and no more. **What is sent is owed its set**, where it is sent, as an argument is; so `send(room, 'left(k))` with `'left(0..999)` owes 0 ≤ k ≤ 999.
 
-By item 5 of §4 every fact of a process's own state stands across a `receive`: an invariant of its loop is proven as any loop's, and no proof mentions another process. A count that only grows, in a loop that never ends, has no bound: the program keeps it in a set, as `% 1000` does in §1, or claims one above the word.
+By item 6 of §4 every fact of a process's own state stands across a `receive`: an invariant of its loop is proven as any loop's, and no proof mentions another process. A count that only grows, in a loop that never ends, has no bound: the program keeps it in a set, as `% 1000` does in §1, or claims one above the word.
 
 **What must end is a step**: what a process does from one `receive` to the next. A back edge that a `receive` stands before owes no descent; every other does. A loop may so run for ever, and no process keeps another from its turn for ever.
 

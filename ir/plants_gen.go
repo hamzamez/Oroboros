@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 800 planted faults, registered so that a memo can key on the active ones.
+// 807 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -20,6 +20,7 @@ func init() {
 		"PlantAnsweredTextsUnowned":         &PlantAnsweredTextsUnowned,
 		"PlantAnyNoSort":                    &PlantAnyNoSort,
 		"PlantAnyRoundAStep":                &PlantAnyRoundAStep,
+		"PlantAnyWordEnded":                 &PlantAnyWordEnded,
 		"PlantAppliedSetBare":               &PlantAppliedSetBare,
 		"PlantArgumentUnsolved":             &PlantArgumentUnsolved,
 		"PlantArmBoundUnproposed":           &PlantArmBoundUnproposed,
@@ -445,6 +446,8 @@ func init() {
 		"PlantNoProductBound":               &PlantNoProductBound,
 		"PlantNoRecombine":                  &PlantNoRecombine,
 		"PlantNoRetractionOntoU":            &PlantNoRetractionOntoU,
+		"PlantNoShare":                      &PlantNoShare,
+		"PlantNoShareOfKeys":                &PlantNoShareOfKeys,
 		"PlantNoTokenCall":                  &PlantNoTokenCall,
 		"PlantNoValueUntyped":               &PlantNoValueUntyped,
 		"PlantNoWitness":                    &PlantNoWitness,
@@ -479,6 +482,7 @@ func init() {
 		"PlantOverIgnored":                  &PlantOverIgnored,
 		"PlantOverflowEndsTheProof":         &PlantOverflowEndsTheProof,
 		"PlantOverwrittenKept":              &PlantOverwrittenKept,
+		"PlantOverwrittenWordKept":          &PlantOverwrittenWordKept,
 		"PlantOwnStoreNamed":                &PlantOwnStoreNamed,
 		"PlantOwnerGraphUnbuilt":            &PlantOwnerGraphUnbuilt,
 		"PlantOwnerInATable":                &PlantOwnerInATable,
@@ -637,6 +641,7 @@ func init() {
 		"PlantSetValueUnchecked":            &PlantSetValueUnchecked,
 		"PlantShapeOneClassOff":             &PlantShapeOneClassOff,
 		"PlantSharedConstantMoved":          &PlantSharedConstantMoved,
+		"PlantSharedReleased":               &PlantSharedReleased,
 		"PlantShiftByAConstantOnly":         &PlantShiftByAConstantOnly,
 		"PlantShiftByNothingKept":           &PlantShiftByNothingKept,
 		"PlantShiftCountComputedOnly":       &PlantShiftCountComputedOnly,
@@ -654,6 +659,7 @@ func init() {
 		"PlantSlotsUntyped":                 &PlantSlotsUntyped,
 		"PlantSmallNumeralAWord":            &PlantSmallNumeralAWord,
 		"PlantSortFault":                    &PlantSortFault,
+		"PlantSortShares":                   &PlantSortShares,
 		"PlantSpecFrameWide":                &PlantSpecFrameWide,
 		"PlantSpecFrameless":                &PlantSpecFrameless,
 		"PlantSpecFuelOfConstants":          &PlantSpecFuelOfConstants,
@@ -788,6 +794,7 @@ func init() {
 		"PlantWordDivisorPrinted":           &PlantWordDivisorPrinted,
 		"PlantWordKeepsStagedRow":           &PlantWordKeepsStagedRow,
 		"PlantWordLengthTheirs":             &PlantWordLengthTheirs,
+		"PlantWordReadKept":                 &PlantWordReadKept,
 		"PlantWordReadsRewrittenTwice":      &PlantWordReadsRewrittenTwice,
 		"PlantWrapIsItsTerm":                &PlantWrapIsItsTerm,
 		"PlantWrapMadeExact":                &PlantWrapMadeExact,

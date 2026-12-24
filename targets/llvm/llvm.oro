@@ -112,6 +112,7 @@ realize release = lang.release
 realize release_keys = lang.maps_drop
 realize release_strings = lang.strs_drop
 realize release_text = lang.text_drop
+realize release_word = lang.word_drop
 realize share = lang.text_share
 realize release_numeral = lang.num_free
 realize map_grow = lang.mapw_grow

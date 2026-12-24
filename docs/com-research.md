@@ -92,13 +92,13 @@ A second owner is an `AddRef`, which is contraction with the host's own count. N
 ```oro
 module IShellLinkW {
     pub set IShellLinkW = host "ptr"
-    fn Release(p ∈ IShellLinkW) () pure where p ↦ _ { host stmt call p[0][2](p) stdcall }
-    fn AddRef(p ∈ IShellLinkW) (q ∈ IShellLinkW) pure ensure q == p && q ↦ _ { … }                 // place 1; the answer is p, one owner more
+    fn Release(p ∈ IShellLinkW) () implicit where p ↦ _ { host stmt call p[0][2](p) stdcall }
+    fn AddRef(p ∈ IShellLinkW) (q ∈ IShellLinkW) implicit ensure q == p && q ↦ _ { … }                 // place 1; the answer is p, one owner more
     pub fn SetHotkey(p ∈ IShellLinkW, wHotkey ∈ minwindef.WORD) (result.Result((), winnt.HRESULT)) ensure p' ↦ _ { host expr call p[0][12](p, wHotkey) stdcall }
 }
 ```
 
-`Release` takes p and nobody can tell when, so the compiler calls it at p's last use, on every path. The same two lines serve `BSTR` (`SysFreeString`), COM's texts (`CoTaskMemFree`), and a C library's own `X_ref` and `X_unref`. A file's closing can fail and a device context is one of a few, so theirs are not pure, and the program writes them. GDI's `DeleteObject` fails on a brush that is still selected, so it may be pure
+`Release` takes p and is `implicit`, so the compiler calls it at p's last use, on every path. The same two lines serve `BSTR` (`SysFreeString`), COM's texts (`CoTaskMemFree`), and a C library's own `X_ref` and `X_unref`. A file's closing can fail and a device context is one of a few, so theirs are not pure, and the program writes them. GDI's `DeleteObject` fails on a brush that is still selected, so it may be pure
 only where `SelectObject` says that the context holds the brush, `dc' ↦ (brush, _)`.
 
 **A method is a call through an address**: `call p[0][12](p, …)`, the function read from the object's table, at a place that is written. The generator counts the places from the header, and the check asks the header again with `offsetof`. The form is C's own and no COM: a function from `GetProcAddress`, a library's struct of functions.
@@ -170,7 +170,7 @@ What is never released is a cycle, an object whose captures hold the host's obje
 1. **`ensure p ↦ _` of a result written through `&p`.** Wanted by any Win32 function too.
 2. **A gift that passes through a variant is still owed**: §2's last line, a leak accepted. W19 loses it at the join.
 3. **A call through an address**: `call p[0][k](…)`, on both triples.
-4. **A pure function that takes a view** (ADR 0292), and its checks at the load.
+4. **An `implicit` function, which takes a view** (ADR 0292), and its checks at the load.
 5. **A death that is a call**: `Release` placed by the ownership table, which has been asked only of storage. The kind says what its death does, and here it is a call.
 6. **UTF-16 at a C call**: a text to a table of 16-bit words with its zero, and back. The table itself passes today (§2's `Load`).
 7. **An object made on windows**: a constant table of functions, and a count.
@@ -190,7 +190,7 @@ Step 2 alone gives programs COM, with the refusals of §2 to keep them right.
 
 ## For hamza
 
-1. **Who writes `Release`?** Decided (hamza, 2026-12-24): the compiler, because `Release` is a pure function that takes its object, and the same is so of any host's kind ([ADR 0292](decisions/0292-what-a-view-holds-is-said-and-a-pure-function-may-end-one.md)). `pure` there is on trial, and the review of 2026-12-25 asks for a word in its place: the decision's last section, with `implicit` recommended.
+1. **Who writes `Release`?** Decided (hamza, 2026-12-24): the compiler, because `Release` is said `implicit` and takes its object, and the same is so of any host's kind ([ADR 0292](decisions/0292-what-a-view-holds-is-said-and-a-pure-function-may-end-one.md)). `pure` there is on trial, and the review of 2026-12-25 asks for a word in its place: the decision's last section, with `implicit` recommended.
 
    ```oro
    try link = ShellLink.new(com), file = IPersistFile.of(link) { … }      // both are ended at their last use, on every path

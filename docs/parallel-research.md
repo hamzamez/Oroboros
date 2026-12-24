@@ -261,7 +261,7 @@ And, with no harness: memory, windows, code size of the second form of the sched
 *The book session's review (B67, 2026-12-25): **yes to both** of the first two, step 2 of §7 before any processor, and four things to add.* (a) A worker that reads a file is tied, and nothing says so: `oro check -v` is to say *worker is tied: io.read_file, line 12*. (b) A program whose calls to the host may be made by several at once has no longer one processor's run, so the page has to say which
 a program is. (c) The sixth law's text says that a death is a send, and that a message for later and one from outside are not under it. (d) A host's `pure` was written by people thinking of one thread: the declarations are read again for *on any thread* before §2 is built.
 
-**1. Does the language promise that what was sent because of a message arrives after it?**
+**1. Does the language promise that what was sent because of a message arrives after it?** *Yes (hamza, 2026-12-25; [ADR 0293](decisions/0293-a-message-does-not-overtake-what-caused-it.md)).*
 
 ```oro
 send(out, 'prime(p))              // to main

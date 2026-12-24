@@ -233,6 +233,9 @@ module lang {
     pub fn text_share(s ∈ String) (String) { shares.add(llvm.pointer(str.address(s))); s }
     pub fn text_drop(t ∈ ptr, n ∈ 0..2^47-9, w ∈ 1..16) (Bool) { if shares.last(t) { release(t, n, w) } else { true } }
 
+    // a word a table held: the empty one is a literal's
+    pub fn word_drop(t ∈ ptr, n ∈ 0..2^47-9, w ∈ 1..16) (Bool) { if n > 0 { text_drop(t, n, w) } else { true } }
+
     // REUSE (ADR 0096): release(p, b) followed by region(b) is the region p,
     // zeroed, up to its address, since nothing reaches p after its release
     // (W11). So an allocation handed a dead region's token of its own size
@@ -842,7 +845,7 @@ module lang {
             i >= len(t) -> true
             else -> {
                 b = str.utf8(t[i])
-                r = if len(b) > 0 { text_drop(llvm.pointer(str.address(t[i])), len(b), 1) } else { true }
+                r = word_drop(llvm.pointer(str.address(t[i])), len(b), 1)
                 again(i + 1)
             }
         }

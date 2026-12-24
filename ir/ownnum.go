@@ -185,38 +185,43 @@ func OwnNumerals(tg *emit.Target, f *Func) (int, error) {
 		if len(after) == 0 {
 			return n, nil
 		}
-		rename := func(v V) V {
-			if w, ok := after[v]; ok {
-				return w
-			}
-			return v
-		}
-		f.Walk(func(r *Region) {
-			var out []Stmt
-			for i := range r.Stmts {
-				s := r.Stmts[i]
-				for j := range s.Args {
-					s.Args[j] = rename(s.Args[j])
-				}
-				out = append(out, s)
-				for _, v := range s.Res {
-					if w, ok := after[v]; ok {
-						out = append(out, Stmt{Op: OCall, Name: name, Args: []V{v}, Res: []V{w}, FromTerm: true})
-						n++
-					}
-				}
-			}
-			for j, a := range r.Args {
-				r.Args[j] = rename(a)
-			}
-			for j := range r.Pis {
-				r.Pis[j].Of, r.Pis[j].Other = rename(r.Pis[j].Of), rename(r.Pis[j].Other)
-			}
-			r.Cond = rename(r.Cond)
-			r.Stmts = out
-		})
+		n += len(after)
+		renamed(f, after, func(v, w V) Stmt { return Stmt{Op: OCall, Name: name, Args: []V{v}, Res: []V{w}, FromTerm: true} })
 	}
 	return n, fmt.Errorf("%s: a table of numerals does not come to own them (ir/ownnum.go)", f.Name)
+}
+
+// renamed makes w of v by a statement right after v's own, for each v of after, and every use of v a use of w.
+func renamed(f *Func, after map[V]V, made func(v, w V) Stmt) {
+	rename := func(v V) V {
+		if w, ok := after[v]; ok {
+			return w
+		}
+		return v
+	}
+	f.Walk(func(r *Region) {
+		var out []Stmt
+		for i := range r.Stmts {
+			s := r.Stmts[i]
+			for j := range s.Args {
+				s.Args[j] = rename(s.Args[j])
+			}
+			out = append(out, s)
+			for _, v := range s.Res {
+				if w, ok := after[v]; ok {
+					out = append(out, made(v, w))
+				}
+			}
+		}
+		for j, a := range r.Args {
+			r.Args[j] = rename(a)
+		}
+		for j := range r.Pis {
+			r.Pis[j].Of, r.Pis[j].Other = rename(r.Pis[j].Of), rename(r.Pis[j].Other)
+		}
+		r.Cond = rename(r.Cond)
+		r.Stmts = out
+	})
 }
 
 // freeNumerals is Release's half: the numeral a store writes over, freed before it. f's tables hold none but their own.

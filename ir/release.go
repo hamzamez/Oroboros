@@ -78,7 +78,8 @@ type relCtx struct {
 	// borrow read out of a map is stored into, whose uses are the map's too; and, after ownership, the slot span of each
 	// table released by its drop glue
 	keysIn      []keyMove
-	keyed       []storedAt // the same, and where
+	keyed       []storedAt       // the same, and where
+	fills       map[*Region]bool // the loops that fill a table of texts whose storage began as anything (share.go)
 	borrows     []borrowExt
 	dropOf      map[V]int
 	borrowOf    map[V][]V     // a String read out of a table's cell: its owner, the table, or each table that lent that one what it holds
@@ -1214,6 +1215,7 @@ func Release(tg *emit.Target, f *Func) int {
 		return 0
 	}
 	freeOverwritten(tg, f)
+	endOverwritten(tg, f)
 	c := newRelCtx(tg, f)
 	owned := c.ownership()
 	c.dropOf = c.drops(func(v V) bool { return owned[v] })
@@ -1639,6 +1641,9 @@ func CheckReleases(tg *emit.Target, f *Func) error {
 		return true
 	}
 	if err := c.checkNumerals(func(v V) bool { return owned(v, map[V]bool{}) }); err != nil {
+		return err
+	}
+	if err := c.checkWords(); err != nil {
 		return err
 	}
 	// A DROP GLUE IS ITS TABLE'S RELEASE, re-derived (containment-research §3 item 5): release_keys(t, s) stands right

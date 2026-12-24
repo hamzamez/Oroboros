@@ -2,8 +2,10 @@ package ir
 
 import (
 	"strings"
+	"sync"
 	"testing"
 
+	"github.com/hamzamez/oroboros/emit"
 	"github.com/hamzamez/oroboros/planted"
 )
 
@@ -35,6 +37,22 @@ var shareCases = []struct {
         i >= n -> z + len(utf8_encode(s))
         else -> { t = array { s, "b" ++ decimal(i) }; again(i + 1, len(utf8_encode(t[i mod 2]))) }
     }`, false},
+	{"a word read after its place is written", `    var b := array { "a" ++ decimal(n + i) : i ∈ 0..2 }
+    s = b[1]
+    b[1] := "c" ++ decimal(n)
+    x = "d" ++ decimal(n)
+    len(utf8_encode(x)) + len(utf8_encode(s)) + len(utf8_encode(b[1]))`, false},
+	{"a place written each round", `    var b := array { "a" ++ decimal(n + i) : i ∈ 0..2 }
+    loop i = 0, z = 0 {
+        i >= n -> z + len(utf8_encode(b[0]))
+        else -> { w = b[i mod 3]; b[i mod 3] := "c" ++ decimal(i); again(i + 1, z + len(utf8_encode(w))) }
+    }`, false},
+	{"a word put twice, and one read after its place is written", `    s = "a" ++ decimal(n)
+    var b := array { s : i ∈ 0..2 }
+    r = b[1]
+    b[1] := "c" ++ decimal(n)
+    x = "d" ++ decimal(n)
+    len(utf8_encode(x)) + len(utf8_encode(r)) + len(utf8_encode(b[1])) + len(utf8_encode(s))`, false},
 	{"a map's key read after", `    var m := map(8)
     k = "a" ++ decimal(n)
     m[k] := 1
@@ -105,5 +123,89 @@ func sharesOf(t *testing.T, keys bool, plant *bool) {
 	_, err := ownedOf(t, program(t, shareHead+shareCases[1].src+"\n}\n"), points, nil)
 	if err == nil || !strings.Contains(err.Error(), "without asking who has it") {
 		t.Errorf("a shared text given back unasked: %v", err)
+	}
+}
+
+// What a store replaces is ended by it, once nobody reads it: the two programs above that store, by each of their faults.
+func TestAStoreEndsTheWordItReplaces(t *testing.T) {
+	if !planted.Due(t) {
+		return
+	}
+	points := [][]cval{ints(1), ints(4)}
+	run := func(src string) (ownedRuns, error) { return ownedOf(t, program(t, shareHead+src+"\n}\n"), points, nil) }
+	src := map[string]string{}
+	for _, c := range shareCases {
+		src[c.what] = c.src
+	}
+	PlantOverwrittenWordKept = true
+	o, err := run(src["a place written each round"])
+	PlantOverwrittenWordKept = false
+	if err != nil || len(o.leaks) == 0 {
+		t.Errorf("nothing ended at a store: nothing is lost (%v)", err)
+	}
+	PlantWordReadKept = true
+	_, err = run(src["a word read after its place is written"])
+	PlantWordReadKept = false
+	if err == nil || !strings.Contains(err.Error(), "is used after its place may have been written") {
+		t.Errorf("a word read before a store and used after it: %v", err)
+	}
+	const literals = `    var b := array { "x" : i ∈ 0..2 }
+    b[n mod 3] := "y"
+    len(utf8_encode(b[0]))`
+	if _, err := run(literals); err != nil {
+		t.Errorf("a table of literals: %v", err)
+	}
+	PlantAnyWordEnded = true
+	defer func() { PlantAnyWordEnded = false }()
+	if _, err := run(literals); err == nil || !strings.Contains(err.Error(), "the words are not all its own") {
+		t.Errorf("a literal ended by a store: %v", err)
+	}
+}
+
+// sharesIn are the shares made in a program.
+func sharesIn(t *testing.T, src string) int {
+	was, n := OwnedHook, 0
+	var mu sync.Mutex
+	OwnedHook = func(_ *emit.Target, f *Func) {
+		f.Walk(func(r *Region) {
+			for i := range r.Stmts {
+				if s := &r.Stmts[i]; s.Op == OCall && s.Name == shareName {
+					mu.Lock()
+					n++
+					mu.Unlock()
+				}
+			}
+		})
+	}
+	defer func() { OwnedHook = was }()
+	if err := CompileWhole(program(t, src), "windows"); err != nil {
+		t.Fatal(err)
+	}
+	return n
+}
+
+// A share costs a search of the count, so none is made where it buys nothing: a table of literals, and one whose own words are moved about in it.
+func TestAShareIsMadeWhereItBuys(t *testing.T) {
+	literals := `export fn f(n ∈ 0..5) (Int) {
+    t = array { "x", if n > 2 { "y" } else { "z" }, "x" }
+    len(utf8_encode(t[n mod 3]))
+}
+`
+	moved := shareHead + `    var b := array { "a" ++ decimal(n + i) : i ∈ 0..2 }
+    b[0] := b[1]
+    len(utf8_encode(b[n mod 3]))
+}
+`
+	for what, src := range map[string]string{"a table of literals": literals, "a table whose words are moved about": moved} {
+		if n := sharesIn(t, src); n != 0 {
+			t.Errorf("%s: %d shares", what, n)
+		}
+	}
+	if planted.Due(t) {
+		PlantSortShares = true
+		defer func() { PlantSortShares = false }()
+		if sharesIn(t, moved) == 0 {
+			t.Error("its fault planted, a table whose words are moved about gets no share")
+		}
 	}
 }

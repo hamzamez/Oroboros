@@ -246,6 +246,11 @@ func (h *heap) call(in *interp, s *Stmt, a func(int) cval, one func(cval) bool) 
 	case "release-text":
 		h.end(a(0), "a text's release")
 		return one(cval{b: true})
+	case "release-word":
+		if a(1).i.Sign() > 0 {
+			h.end(a(0), "a store over it")
+		}
+		return one(cval{b: true})
 	case "share":
 		x := a(0)
 		h.read(x, "its being shared")

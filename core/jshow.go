@@ -40,6 +40,12 @@ func ShowName(n string) string {
 	if q, ok := strings.CutPrefix(n, "#raw:"); ok {
 		return Spell(strings.ReplaceAll(q, ":", "."))
 	}
+	// A PROCESS'S FUNCTION GIVEN ANOTHER is the one the program wrote (eval/suspend.go)
+	for _, s := range [...]string{BegunSuffix, HeldSuffix} {
+		if i := strings.Index(n, s); i > 0 {
+			n = n[:i]
+		}
+	}
 	if strings.HasPrefix(n, "#") {
 		if w, ok := processShown(n); ok {
 			return w

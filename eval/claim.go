@@ -148,7 +148,7 @@ func (e *ev) tableIn(w Val, ty, def, param string) {
 		}
 	}
 	// said by its sentence (ADR 0204): a host's argument by its place, a definition's parameter by its name
-	said := fmt.Sprintf("%s's parameter %s is in %s", core.ShowName(def), core.ShowName(param), core.ShowSet(ty))
+	said := fmt.Sprintf("%s is in %s", core.ShowParam(def, param), core.ShowSet(ty))
 	if strings.HasPrefix(param, "the function's answer") {
 		said = fmt.Sprintf("the function given to %s answers in %s", core.ShowName(def), core.ShowSet(ty))
 	}
@@ -408,7 +408,7 @@ func (e *ev) in(v Val, ty, def, param string) Val {
 		if def != "" && !PlantRangeUnowed {
 			p, args, _ := e.formula(func() Val { return prop{e.inSet(w, ty)} })
 			if p != nil {
-				said := fmt.Sprintf("%s's parameter %s is in %s", core.ShowName(def), core.ShowName(param), core.ShowSet(ty))
+				said := fmt.Sprintf("%s is in %s", core.ShowParam(def, param), core.ShowSet(ty))
 				say, false_ := said+", which is not proven here", said+", and is given a value outside it"
 				if def == core.ClaimDef && !PlantClaimSaidAsParameter { // a binding's claim, `d ∈ 0..100 = b - a`: the claim's own sentence
 					said = "the claim " + claimName(param) + " ∈ " + core.ShowSet(ty)
@@ -426,7 +426,7 @@ func (e *ev) in(v Val, ty, def, param string) Val {
 			if def == core.ClaimDef { // a binding's claim, `k ∈ 0..5 = n`: the claim's own sentence, and the value that breaks it
 				e.refuse("the claim %s ∈ %s is false: its value is %s", claimName(param), core.ShowSet(ty), n)
 			}
-			e.refuse("%s's parameter %s is declared in %s, and a call passes %s", core.ShowName(def), core.ShowName(param), core.ShowSet(ty), n)
+			e.refuse("%s is declared in %s, and a call passes %s", core.ShowParam(def, param), core.ShowSet(ty), n)
 		}
 	}
 	return v

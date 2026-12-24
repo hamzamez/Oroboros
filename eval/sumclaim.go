@@ -147,9 +147,9 @@ func (e *ev) payloads(w tup, vr variant, def, param string) Val {
 		at := core.ShowName(param + "'" + vr.of[j][0].name)
 		p, args, why := e.formula(func() Val { return prop{e.inVariant(w, one)} })
 		if p == nil {
-			e.refuse("%s's parameter %s in %s is not decided: %s", core.ShowName(def), at, core.ShowSet(ty), why)
+			e.refuse("%s in %s is not decided: %s", core.ShowParam(def, at), core.ShowSet(ty), why)
 		}
-		said := fmt.Sprintf("%s's parameter %s is in %s", core.ShowName(def), at, core.ShowSet(ty))
+		said := fmt.Sprintf("%s is in %s", core.ShowParam(def, at), core.ShowSet(ty))
 		say, false_ := said+", which is not proven here", said+", and is given a value outside it"
 		if def == core.ClaimDef {
 			said = "the claim " + strings.Trim(at, "`") + " ∈ " + core.ShowSet(ty)

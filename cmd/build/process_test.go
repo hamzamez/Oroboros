@@ -18,6 +18,7 @@ func TestTheProgramsOfProcesses(t *testing.T) {
 		"room":  "1 hello 2 hello 2 anyone?",
 		"total": "4340 and 20 lines lost",
 		"front": "twelve are answered read 14",
+		"group": "the sum is 10 begun 4 times",
 	}
 	says := func(name, target string) (string, error) {
 		src, err := os.ReadFile(filepath.Join("..", "..", "examples", "processes", name+".oro"))

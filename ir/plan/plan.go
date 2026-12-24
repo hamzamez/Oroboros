@@ -1044,8 +1044,11 @@ func (p *Plan) Inlinable() map[ir.V]bool {
 		return false
 	}
 	p.F.Walk(func(r *ir.Region) {
-		local := map[ir.V]int{} // reads of each value within r itself
+		local := map[ir.V]int{} // reads of each value within r itself, by what is printed: an assumption reads nothing
 		for i := range r.Stmts {
+			if !p.Live(&r.Stmts[i]) {
+				continue
+			}
 			for _, a := range r.Stmts[i].Args {
 				local[p.Res(a)]++
 			}
@@ -1060,6 +1063,9 @@ func (p *Plan) Inlinable() map[ir.V]bool {
 		// len(r.Stmts) for the terminator.
 		useAt := map[ir.V]int{}
 		for i := range r.Stmts {
+			if !p.Live(&r.Stmts[i]) {
+				continue
+			}
 			for _, a := range r.Stmts[i].Args {
 				useAt[p.Res(a)] = i
 			}

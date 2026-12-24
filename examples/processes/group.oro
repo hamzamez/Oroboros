@@ -1,0 +1,49 @@
+// Two that work together are begun again together: a counter and who asks it. The counter crashes above twelve, the group with it,
+// and what is begun again is both, so neither talks to one that is gone. supervise.keep is code of the language as this is.
+use io
+use int
+use supervise
+
+set ToCounter = 'add(0..9) ∪ 'tell(Address(ToScreen)) ∪ 'stop
+set ToScreen  = 'sum(Int) ∪ 'begun(0..1)
+
+fn counter(group ∈ Address(Ending)) () receive ToCounter {
+    watch(group, 'stop)
+    loop sum = 0 {
+        sum > 12 -> abandon("the counter holds twelve at most")
+        else -> receive {
+            'add(k)  -> again(sum + k)
+            'tell(a) -> { send(a, 'sum(sum)); again(sum) }
+            'stop    -> ()
+        }
+    }
+}
+
+// asks adds 5 as often as it is told to, and has the sum said
+fn asks(times ∈ 0..9, group ∈ Address(Ending), c ∈ Address(ToCounter), screen ∈ Address(ToScreen)) () {
+    loop i = 0 { i < times -> { send(c, 'add(5)); again(i + 1) }; else -> send(c, 'tell(screen)) }
+}
+
+fn group(times ∈ 0..9, screen ∈ Address(ToScreen)) () receive Ending {
+    send(screen, 'begun(1))
+    c = start(counter(self))
+    watch(c, fn(e) { e })
+    ignore(start(asks(times, self, c, screen)))
+    receive {
+        'crashed  -> abandon("one of the group has crashed")
+        'finished -> ()
+    }
+}
+
+export fn main() () receive ToScreen {
+    here = self
+    ignore(start(supervise.keep(2, fn() { group(3, here) })))   // 15 is above what it holds: begun, and twice again
+    ignore(start(supervise.keep(2, fn() { group(2, here) })))   // 10 is not
+    loop begun = 0, left = 5 {
+        left == 0 -> ignore(io.print_line("begun " ++ int.decimal(begun) ++ " times"))
+        else -> receive {
+            'begun(k) -> again(begun + k, left - 1)
+            'sum(n)   -> { ignore(io.print_line("the sum is " ++ int.decimal(n))); again(begun, left - 1) }
+        }
+    }
+}

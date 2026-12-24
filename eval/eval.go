@@ -2188,6 +2188,7 @@ func (e *ev) apply(f Val, as []Val) Val {
 			}
 		}
 		given := as
+		e.underClause(f)
 		as = e.header(f, as)
 		before := e.before(f, as)
 		e.binds(f, as)

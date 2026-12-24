@@ -1,0 +1,33 @@
+// supervise: a process whose work is that another works (ADR 0273 item 5, spec/processes.md).
+//
+//   use supervise
+//   start(supervise.keep(5, fn() { worker(jobs) }))
+//
+// keep(most, child) begins child and waits for its end. A crash begins it again, from nothing: what it held is lost, and
+// its address is another's (ADR 0270). After `most` times keep crashes itself, and who watches it decides: so a crash rises
+// through at most as many as are nested. Where the child finishes, so does keep.
+//
+// IT IS ORDINARY CODE: `start`, `watch` and `receive`, and a count. The strategies of Erlang's supervisors are how it is nested:
+//
+//   one for one    each child under its own keep
+//   one for all    keep of a group: a process that begins them all, watches each and crashes where one does; and each
+//                  watches the group, `watch(group, 'stop)`, and stops with it (examples/processes/group.oro)
+//   rest for one   a group of a child and of the keep of those after it
+//
+// Nothing is stopped from outside, since a process ends by its own act: who should not outlive another watches it.
+//
+// THE COUNT IS OF ALL ITS LIFE and not of a time, so a run is a function of the messages and not of the clock. It is what makes it end: a
+// child that crashes at once would be begun for ever.
+pub fn keep(most ∈ 0..1000000, child ∈ fn() ()) () receive Ending {
+    watch(start(child()), fn(e) { e })
+    loop times = 0 {
+        receive {
+            'finished -> ()
+            'crashed  -> {
+                if times >= most { abandon("supervise.keep: it has crashed once more than it may") } else { () }
+                watch(start(child()), fn(e) { e })
+                again(times + 1)
+            }
+        }
+    }
+}

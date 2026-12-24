@@ -180,7 +180,7 @@ func TestWhoTakesMessages(t *testing.T) {
 	refused(t, "called where none is", wait+"export fn main() { wait() }", "called in main, which takes none")
 	refused(t, "called under its own clause", wait+"export fn main() () receive Int { ignore(start(wait())); wait() }", "")
 	refused(t, "begun, one that answers", "fn three() (Int) { 3 }\nexport fn main() { ignore(start(three())) }", "a process answers nobody")
-	refused(t, "begun, no call", wait+"export fn main() { ignore(start(wait)) }", "is given a call of a definition")
+	refused(t, "begun, no call", wait+"export fn main() { ignore(start(wait)) }", "is given a call of a definition or of a function")
 	refused(t, "a parameter named self", "fn w(self ∈ Int) () receive Int { () }\nexport fn main() { ignore(start(w(3))) }", "the parameter self")
 	refused(t, "with an else", "export fn main() () receive Int { receive { 3 -> (); else -> () } }", "a `receive` has no `else`")
 	if _, err := staged(t, "go", "fn start(n ∈ 0..9) (Int) { n + 1 }\nexport fn main() { ignore(start(3)) }"); err != nil {
@@ -626,5 +626,50 @@ export fn main() () receive 0..9 {
 	defer func() { ir.PlantNamesRepeat = false }()
 	if got := lowered(t, tg, u, fs); got == "81" {
 		t.Error("planted: a name given twice, and nobody is told what was another's")
+	}
+}
+
+// A PROCESS IS BEGUN WITH A FUNCTION (spec/processes.md §3): `start(e)` is e not computed, so what the new process has is what e's functions hold, each of the set it is handed to, and what they do is theirs. A supervisor is then a definition.
+func TestASupervisorIsADefinition(t *testing.T) {
+	planted.Beside(t)
+	const keep = `use go/fmt
+fn keep(most ∈ 0..9, child ∈ fn() ()) () receive Ending {
+    watch(start(child()), fn(e) { e })
+    loop n = 0 { receive { 'finished -> (); 'crashed -> { if n >= most { abandon("too often") } else { () }; watch(start(child()), fn(e) { e }); again(n + 1) } } }
+}
+fn work(n ∈ 0..100, to ∈ Address(Int)) () { send(to, n); if n > 3 { abandon("too large") } else { () } }
+set Ask = 'ask(Address(Int)) ∪ 'stop
+fn server(told ∈ Address(Address(Ask))) () receive Ask { send(told, self); receive { 'ask(a) -> send(a, 1); 'stop -> () } }
+fn small(t ∈ Array(0..9), to ∈ Address(Int)) () { if len(t) > 1 { send(to, t[1]) } else { () } }
+fn writes(b ∈ Array(0..9) inout) () { b[0] := 1 }
+`
+	says := func(what, body, want string) {
+		t.Helper()
+		only(t, what, runs(t, keep+"export fn main() () receive Int { p = self\n"+body+" }", 100), want)
+	}
+	const three = "receive { a -> receive { b -> receive { c -> { fmt.Println(a); fmt.Println(b); fmt.Println(c) } } } }"
+	const one = "receive { a -> fmt.Println(a) }"
+	says("a child that crashes is begun again", "ignore(start(keep(2, fn() { work(5, p) })))\n"+three, "5; 5; 5")
+	says("a function that holds a number, a table and an address", "send(p, 4)\nreceive { n -> { t = array { k + 2 : k ∈ 0..4 }; if 0 <= n && n < 9 { m = n + 1; ignore(start(keep(1, fn() { small(t, p) }))) } else { () } } }\n"+one, "3")
+	says("a function of the program's own", "f = fn(k) { work(k, p) }\nignore(start(f(2)))\n"+one, "2")
+	in := func(body string) string { return keep + "export fn main() () receive Int { p = self\n" + body + " }" }
+	refused(t, "what it holds is of the set it is handed to", in("receive { n -> ignore(start(keep(1, fn() { work(n, p) }))) }"), "a value held by the function given to keep is in 0..100")
+	refused(t, "and by its name where it has one", in("receive { n -> { m = n + 1; ignore(start(keep(1, fn() { work(m, p) }))) } }"), "m, held by the function given to keep, is in 0..100")
+	refused(t, "a cell", in("var c := 0\nignore(start(keep(1, fn() { work(c, p) })))"), "holds a `var` of the process that starts it")
+	refused(t, "a buffer", in("var b := array { 1, 2 }\nignore(start(keep(1, fn() { writes(b) })))"), "holds a `var` of the process that starts it")
+	refused(t, "a receive of its writer's", in("ignore(start(keep(1, fn() { receive { n -> () } })))"), "says `receive`, of the messages of the process that wrote it")
+	refused(t, "a call under another clause, by the one it is given to", keep+"fn runs(f ∈ fn() ()) () { f() }\nexport fn main() () receive Int { p = start(keep(1, fn() { () }))\nrelay = self\nruns(fn() { keep(1, fn() { () }) }) }", "keep takes messages of Ending, and is called in")
+	if !planted.Due(t) {
+		return
+	}
+	defer func() { eval.PlantHeldOfNoSet, core.PlantClauseUnasked = false, false }()
+	eval.PlantHeldOfNoSet = true
+	if _, err := staged(t, "go", in("receive { n -> if 0 <= n && n < 50 { ignore(start(keep(1, fn() { work(n, p) }))) } else { () } }")); err == nil || !strings.Contains(err.Error(), "0..100") {
+		t.Errorf("planted, what is held is of no set, and the new process does not know it: %v", err)
+	}
+	eval.PlantHeldOfNoSet = false
+	core.PlantClauseUnasked = true
+	if _, err := staged(t, "go", keep+"fn runs(f ∈ fn() ()) () { f() }\nexport fn main() () receive Int { runs(fn() { keep(1, fn() { () }) }) }"); err != nil && strings.Contains(err.Error(), "keep takes messages") {
+		t.Errorf("planted, a call is asked its clause still: %v", err)
 	}
 }

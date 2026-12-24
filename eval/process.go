@@ -212,15 +212,10 @@ func (e *ev) partsGiven(v Val, ty string) []Val {
 // started is `start(f(x…))`: the arguments, which who starts it computes, owe what a call of f owes, and f is a function of the program from here.
 func (e *ev) started(t App, en *env) Val {
 	c := t.Args[0].(App)
-	g := c.F.(Glob)
-	f, isClo := e.global(g.Name).(clo)
-	sig := e.p.Sigs[g.Name]
-	if !isClo || sig == nil || len(f.lam.Params) != len(c.Args) {
-		e.refuse("`start(%s(…))`: %s takes %d argument(s), and is given %d", core.ShowName(g.Name), core.ShowName(g.Name), len(f.lam.Params), len(c.Args))
-	}
-	as := e.evals(c.Args, en)
+	name, as := e.suspend(c, en)
+	f, sig := e.global(name).(clo), e.p.Sigs[name]
 	for i, p := range sig.Params {
-		e.ofKind(as[i], p.Type, "in argument "+strconv.Itoa(i+1)+" of "+core.ShowName(g.Name))
+		e.ofKind(as[i], p.Type, "in argument "+strconv.Itoa(i+1)+" of "+core.ShowName(name))
 	}
 	as = e.header(f, as)
 	if e.cur.closed {
@@ -236,11 +231,11 @@ func (e *ev) started(t App, en *env) Val {
 	if n == "" {
 		n = core.EmptyType
 	}
-	e.prog.applied[g.Name] = true
-	e.prog.begins(g.Name)
-	p := e.operation(core.StartName+":"+g.Name, emit.Prim{Args: sets, Result: e.p.Addressed(n)})
+	e.prog.applied[name] = true
+	e.prog.begins(name)
+	p := e.operation(core.StartName+":"+name, emit.Prim{Args: sets, Result: e.p.Addressed(n)})
 	a := e.host(p.Name, p, given)[0]
-	shown := core.App(core.Name(g.Name)) // a message names it as the program wrote it
+	shown := core.App(core.Name(name)) // a message names it as the program wrote it
 	for range c.Args {
 		shown.Kids = append(shown.Kids, core.Name("…"))
 	}

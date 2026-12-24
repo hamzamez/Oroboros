@@ -23,6 +23,23 @@ const (
 	EndingSet  = "Ending"
 )
 
+// BegunSuffix ends the name of the definition a process begun with a function is, `keep#begun1` (eval/suspend.go).
+const BegunSuffix = "#begun"
+
+// HeldSuffix ends the name of what such a function holds, a parameter of that definition.
+const HeldSuffix = "#held"
+
+// ShowParam is a definition's parameter as a refusal says it: `f's parameter n`, or what a function given to a process holds.
+func ShowParam(def, param string) string {
+	if n, _, held := strings.Cut(param, HeldSuffix); held {
+		if n == "" || n[0] == '#' { // a pattern's: what it matched has no name of the program's
+			return "a value held by the function given to " + ShowName(def)
+		}
+		return ShowName(n) + ", held by the function given to " + ShowName(def) + ","
+	}
+	return ShowName(def) + "'s parameter " + ShowName(param)
+}
+
 func endingSum() *Sum {
 	return &Sum{Name: EndingType, Variants: []Variant{{Name: "finished"}, {Name: "crashed"}}}
 }
@@ -124,7 +141,7 @@ func (p *Program) underClause(t *Term, takes, in string) error {
 				return refuse(t, "`%s` in a function whose header does not say what its process takes: write it after the result, `fn %s(…) () receive M` (ADR 0272)", w, ShowName(in))
 			}
 		}
-		if s := p.Sigs[t.Name]; s != nil && s.Takes != "" && s.Takes != takes {
+		if s := p.Sigs[t.Name]; s != nil && s.Takes != "" && s.Takes != takes && takes != givenTakes {
 			own := "which takes none"
 			if takes != "" {
 				own = "which takes " + ShowSet(takes)
@@ -139,15 +156,13 @@ func (p *Program) underClause(t *Term, takes, in string) error {
 			return refuse(t.Kids[0], "`start` is given one call, the process to begin, `start(f(x))` (ADR 0273)")
 		}
 		c := t.Kids[1]
-		if c.Kind != KApp || len(c.Kids) == 0 || c.Kids[0].Kind != KName || p.Defs[c.Kids[0].Name] == nil {
-			return refuse(t.Kids[0], "`start` is given a call of a definition, which the new process makes, `start(f(x))`, and %s is none (spec/processes.md §3)", ShowTerm(c))
+		if c.Kind != KApp || len(c.Kids) == 0 || c.Kids[0].Kind == KName && p.Defs[c.Kids[0].Name] == nil {
+			return refuse(t.Kids[0], "`start` is given a call of a definition or of a function, which the new process makes, `start(f(x))`, and %s is none (spec/processes.md §3)", ShowTerm(c))
 		}
 		if s := p.Sigs[c.Kids[0].Name]; s != nil {
 			for _, q := range s.Params {
 				what := ""
-				if q.Arrow != nil {
-					what = "a function"
-				} else if IsBuffer(q.Type) || IsCell(q.Type) {
+				if IsBuffer(q.Type) || IsCell(q.Type) {
 					what = "a place of the program that starts it"
 				}
 				if what != "" {
@@ -156,23 +171,34 @@ func (p *Program) underClause(t *Term, takes, in string) error {
 				}
 			}
 		}
-		if s := p.Sigs[c.Kids[0].Name]; s == nil || s.Result != UnitType || len(s.Results) > 0 {
+		if s := p.Sigs[c.Kids[0].Name]; c.Kids[0].Kind == KName && (s == nil || s.Result != UnitType || len(s.Results) > 0) {
 			return refuse(t.Kids[0], "`start(%s(…))`: a process answers nobody, so what it does is a definition whose result is `()`; what it finds it sends (spec/processes.md §8)", ShowName(c.Kids[0].Name))
 		}
 		for _, k := range c.Kids[1:] {
-			if err := p.underClause(k, takes, in); err != nil {
+			under := takes
+			if k.Kind == KFn {
+				under = givenTakes
+			}
+			if err := p.underClause(k, under, in); err != nil {
 				return err
 			}
 		}
 		return nil
 	}
-	for _, k := range t.Kids {
-		if err := p.underClause(k, takes, in); err != nil {
+	for i, k := range t.Kids {
+		under := takes
+		if h := t.Kids[0]; i > 0 && k.Kind == KFn && t.Kind == KApp && (h.Kind == KFn || h.Kind == KName && p.Defs[h.Name] != nil) {
+			under = givenTakes // whichever process calls it: asked at its call (eval/suspend.go, underClause)
+		}
+		if err := p.underClause(k, under, in); err != nil {
 			return err
 		}
 	}
 	return nil
 }
+
+// givenTakes stands for the clause a function given to another, or bound to a name, is called under, which only its calls say.
+const givenTakes = "#given"
 
 // AddressIn is Address(m), and AddressOf its set.
 func AddressIn(m string) string { return AddressType + "(" + m + ")" }

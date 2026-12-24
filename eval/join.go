@@ -900,8 +900,27 @@ func (e *ev) branch(c Val, a, b func() Val) Val {
 		e.cur.closed = true
 	}
 	e.sayJoin(v, cv, xs, mark)
+	e.afterOne(cv, xs)
 	return v
 }
+
+// afterOne is what is known after a choice one of whose arms never comes back, `if n > 9 { abandon("…") } else { () }`: a run that is here took the other, so its condition says here what it says there (k ∘ ⊥ = ⊥, ADR 0090).
+// It is an assumption where it stands (holds-2026-12-14), of the comparisons the condition is made of. PlantAfterOneUnknown says nothing.
+func (e *ev) afterOne(c ir.V, xs []exit) {
+	if xs[0].r.closed == xs[1].r.closed || e.logic != nil || e.cur.closed || PlantAfterOneUnknown {
+		return
+	}
+	if xs[1].r.closed == PlantAfterOneOther { // it is false: said of its negation, as a condition is
+		is := func(b bool) *ir.Region {
+			return &ir.Region{T: ir.TYield, Args: []ir.V{e.atom(lit{core.Bool(b)})}}
+		}
+		c = e.atom(e.one(ir.Stmt{Op: ir.OIf, Args: []ir.V{c}, Sub: []*ir.Region{is(false), is(true)}}))
+	}
+	e.emit(ir.Stmt{Op: ir.OAssume, Args: []ir.V{c}})
+}
+
+// PlantAfterOneUnknown says nothing after a choice one of whose arms ends the run, as before, and PlantAfterOneOther says there what the arm that ended it knew (TestWhatIsKnownAfterAnArmThatEnds).
+var PlantAfterOneUnknown, PlantAfterOneOther bool
 
 // sayJoin is what a join of truth values says: c && y, where one arm is false, says both where it is true; c || y neither where false.
 //
@@ -1428,6 +1447,7 @@ func (e *ev) fuse(cv ir.V, a, b func() Val, both func(undo func())) (Val, bool) 
 		e.cur.closed = true
 	}
 	e.sayJoin(v, L.cv, xs, L.mark) // the arms are the first choice's, in its order
+	e.afterOne(L.cv, xs)
 	if !xs[0].r.closed && !xs[1].r.closed {
 		e.lastIf[e.cur] = &lastChoice{e.cur, L.idx, xs, append(append([]ir.V(nil), L.res...), res...), L.mark, L.cv, e.nwrites, e.nloc}
 	} else {

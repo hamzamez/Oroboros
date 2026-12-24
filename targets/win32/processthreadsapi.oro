@@ -1,6 +1,11 @@
 // processthreadsapi.h (ADR 0126): the process's end. UINT → ∅: it ends the
 // process, and never returns (ADR 0090). A process's exit code, its _Out_
 // LPDWORD a result (ADR 0131).
+//
+// PROCESSES AND THREADS. A handle is not the process: closing it, which is CloseHandle's, does not end one. CreateProcessA's answer has two, both the
+// program's to close, and the function answers before the new process has begun its work. A process that runs has the status STILL_ACTIVE, 259, so an end is
+// asked of WaitForSingleObject and not of the status. What GetCurrentProcess and GetCurrentThread answer is a name for whichever process asks, and is not closed.
+// A list of attributes keeps the address of each value until it is destroyed, so UpdateProcThreadAttribute gives back nothing it is lent.
 module windows/processthreadsapi {
     use windows/minwindef
     use windows/winnt

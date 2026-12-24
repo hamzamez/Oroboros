@@ -1,4 +1,8 @@
 // winsvc.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/winsvc.tsv.
+//
+// SERVICES. OpenSCManagerA answers the manager, OpenServiceA a service of it, each an SC_HANDLE, a kind of its own that CloseServiceHandle closes and CloseHandle
+// does not. What asks for a list or a structure answers the size needed, and that may be more than the table: compare it before the bytes are read.
+// A service itself is not written here: its functions are the host's to keep and call.
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/winsvc {
     use windows/basetsd

@@ -1,4 +1,7 @@
 // winver.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/winver.tsv.
+//
+// A FILE'S VERSION is a block of bytes: GetFileVersionInfoSizeA its size, 0 where there is none, and GetFileVersionInfoA the bytes. VerQueryValueA answers an
+// address inside the block, which a program cannot hold, so it is left out: the fixed part is found by its signature, 0xFEEF04BD, in the program's own table.
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/winver {
     use windows/minwindef

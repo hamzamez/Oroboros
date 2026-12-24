@@ -87,20 +87,29 @@ A second owner is an `AddRef`, which is contraction with the host's own count. N
 
 ## 4. How a type is declared
 
-By hand or by the generator, in the header's module, a child module for each interface as Go's types have:
+**Nothing of COM is in the compiler** (hamza asked, 2026-12-24, whether this was a general rule of a target or a patch for COM; the first version of this section, a line `repr T com "IID" BASE { … }` from which the compiler made `Release`, `AddRef`, `QueryInterface` and the places of the methods, was a patch). A kind of any host's may state its two
+structural rules, and the rest is declarations as they are:
 
 ```oro
 module IShellLinkW {
-    pub set IShellLinkW = host "IShellLinkW*"
-    repr IShellLinkW com "000214F9-0000-0000-C000-000000000046" IUnknown { GetPath, GetIDList, SetIDList, GetDescription, … }
-    pub fn SetHotkey(self ∈ IShellLinkW, wHotkey ∈ minwindef.WORD) (result.Result((), winnt.HRESULT)) {
-        host expr call self->SetHotkey(wHotkey) stdcall }
+    pub set IShellLinkW = host "ptr"  ended by Release  shared by AddRef      // the spelling is to be decided
+    fn Release(p ∈ IShellLinkW) (r ∈ basetsd.ULONG) where p ↦ _ { host expr call p[0][2](p) stdcall }
+    fn AddRef(p ∈ IShellLinkW) (r ∈ basetsd.ULONG) ensure p' ↦ _ { host expr call p[0][1](p) stdcall }
+    pub fn SetHotkey(p ∈ IShellLinkW, wHotkey ∈ minwindef.WORD) (result.Result((), winnt.HRESULT)) ensure p' ↦ _ { host expr call p[0][12](p, wHotkey) stdcall }
 }
 ```
 
-- **`repr T com "IID" BASE { … }`** is the one new line: the kind is COM's, its name to `QueryInterface`, what it extends, and **all** its methods in their order, those not declared among them, because a place in the table is counted. The compiler has from it the slot of each method, `of`, the methods of the base, and `AddRef` and `Release`.
-- **`call self->F(…)`** is the call's form (llvm.md §6a) with its function read from the object. Its arguments are written, typed and converted as every C call's are, on both triples, where §2's text did it by hand.
-- A `coclass` is a module with one definition, `new`, over `CoCreateInstance`: `CLSID_ShellLink`, and the interface the SDK's file gives it.
+- **`ended by F`** is weakening: an owner nobody uses again is given to F, at the last use, on every path. Linear logic allows it of no resource by itself (Girard 1987), so a kind that does not say it is **linear**, as today: the program gives it up, and forgetting is refused. A kind that says it is affine. Rust's `Drop` is this, and Perceus's `drop` with F for `free`.
+- **`shared by G`** is contraction: where two owners are wanted, G makes the second. A kind that does not say it has one owner, and a second is refused, or moved. Rust's `Clone`, Perceus's `dup`.
+- **It serves whatever a host counts or gives back**, none of it COM: `BSTR` ended by `SysFreeString`, COM's texts by `CoTaskMemFree`, GDI's brushes and pens by `DeleteObject`, a loaded module `shared by` nothing and ended by `FreeLibrary`; and, on LLVM, a C library's own `X_ref` and `X_unref`.
+- **What is checked when the target loads**: F takes one object, gives it up (`where p ↦ _`), and owes no other `where`; G is lent one and answers nothing else of note. **Of a program**: each owner is ended once on every path and not used after, which is the ownership table and W11, W19 as they are. **What is believed**: that the host's F does what it says, as every declaration is;
+  a planted fault that forgets one is seen by the host's own count.
+- **When a kind may say `ended by`**: where its ending tells the program nothing, as `Release`'s. (`DeleteObject` fails on a brush still selected into a device context, so GDI's kinds may say it only when `SelectObject`'s header says that the context holds what is selected: *k ↦ brush*, [ownership-research](ownership-research.md)'s third row.) A file's closing can fail, and a device context is one of a few, so theirs is no late and silent ending: such a kind stays linear, and the program writes it. That is Rust's lesson with files, whose `Drop` loses the error.
+
+**A method is a call through an address**: `call p[0][12](p, …)`, the function read from the object's table, at a place that is written. The generator counts the places from the header, and the check asks the header again with `offsetof`. The form is C's own and no COM: a function from `GetProcAddress`, a library's struct of functions.
+**`QueryInterface`** is a declared function, and `IPersistFile.of(p)` a definition over it in that kind's module, with its own IID. A base's methods are declared in each module, written by the generator; a program does not see the difference.
+
+A `coclass` is a module with one definition, `new`, over `CoCreateInstance`: `CLSID_ShellLink`, and the interface the SDK's file gives it.
 
 **What gives it, on this machine.** The SDK's headers write each interface for C as a struct, `IShellLinkWVtbl`, whose fields are the methods in order with their SAL: the same clang that gives `gauntlet/stdlib/win32` its rows reads these, and the order is then *checked*, `offsetof` against the place in the list, as the layouts are. The IDL beside them has what the headers lose, the `uuid`, the base, the `coclass`, and which way each argument goes.
 There is no Win32 metadata here (`Windows.winmd` is WinRT's), and none is needed.
@@ -138,7 +147,7 @@ Read by copying out, then `VariantClear`; written by the same table. Its layout 
 
 ## 6. One thread
 
-A program is one thread, its processes too. So it is **one single-threaded apartment**: `CoInitializeEx(0, COINIT_APARTMENTTHREADED)`, called once before the first object is made, by the compiler where a program uses a kind of COM's, and never by a program. By the apartment's rule every call comes to that thread. So the program's functions never overlap (ADR 0267), and its counts need no atomic operation.
+A program is one thread, its processes too. So it is **one single-threaded apartment**: `CoInitializeEx(0, COINIT_APARTMENTTHREADED)`, called once before the first object is made. The compiler does not know it: `CoInitializeEx` answers an `Apartment`, and what makes an object asks for one, `ShellLink.new(com)`, so a program that forgot it is refused. (The first version had the compiler call it.) By the apartment's rule every call comes to that thread. So the program's functions never overlap (ADR 0267), and its counts need no atomic operation.
 
 **The price is that waiting must let messages through.** Such a call is a window message, delivered when the thread asks for messages. COM asks while a call of the program's to another apartment runs. Nothing does while the program sleeps or reads a file, and an object that waits to be called then waits for ever. A `receive` that has nothing to do must therefore wait by `MsgWaitForMultipleObjects` and dispatch what comes.
 And a call of the program's may be entered again during another, as a window's procedure is: what is known of a cell its functions write ends at every call that may let messages through, the rule ADR 0133 has.
@@ -156,7 +165,7 @@ try reader = xmllite.CreateXmlReader(), _ = IXmlReader.SetInput(reader, record {
 }) { … }
 ```
 
-Each function owes its method's header, read from the other side. The generated object is the address of `{ table, count, what the functions capture }`, the table a constant. **Its first three methods are the compiler's**: `QueryInterface` answers the interfaces of its `repr … com` lines and `IUnknown`, so it keeps §3's laws by being made; `AddRef` and `Release` count, and at 0 the captures die, each by its kind, as what is in any container does.
+Each function owes its method's header, read from the other side. The generated object is the address of `{ table, count, what the functions capture }`, the table a constant. **Its first three methods are nobody's to write**: `AddRef` and `Release` are what the kind says shares and ends it, so the compiler makes them, a count up and a count down, for any kind that says so; `QueryInterface` is a definition of the kind's module over the names it answers to. At 0 the captures die, each by its kind, as what is in any container does.
 
 So the count answers what a kept object could not on windows: *who gives it back*. The host does, by the last `Release`. An object that answers an object ([answered-objects-research](answered-objects-research.md) §5, which waits for this) is the same thing again. A cell the functions write must still be `main`'s.
 What is never released is a cycle, an object whose captures hold the host's object that holds it. COM leaks it in every language, and a person breaks it with the host's own `Unadvise` or `SetInput('none)`.
@@ -165,8 +174,8 @@ What is never released is a cycle, an object whose captures hold the host's obje
 
 1. **`ensure p ↦ _` of a result written through `&p`.** Wanted by any Win32 function too.
 2. **A gift that passes through a variant is still owed**: §2's last line, a leak accepted. W19 loses it at the join.
-3. **A call through an address**: `call self->F(…)`, on both triples.
-4. **`repr T com …`**, and from it the slots, `of`, the base's methods.
+3. **A call through an address**: `call p[0][k](…)`, on both triples.
+4. **`ended by` and `shared by`** on a host's kind, and their checks at the load.
 5. **A death that is a call**: `Release` placed by the ownership table, which has been asked only of storage. The kind says what its death does, and here it is a call.
 6. **UTF-16 at a C call**: a text to a table of 16-bit words with its zero, and back. The table itself passes today (§2's `Load`).
 7. **An object made on windows**: a constant table of functions, and a count.
@@ -186,14 +195,11 @@ Step 2 alone gives programs COM, with the refusals of §2 to keep them right.
 
 ## For hamza
 
-1. **Who writes `Release`?**
+1. **Who writes `Release`?** The compiler, hamza 2026-12-24, if the solution is general. It is §4's: a kind states how it ends and how it is shared, and no name of COM's is in the compiler. **Asked: is that agreed**, and its spelling.
 
    ```oro
-   try link = ShellLink.new(), file = IPersistFile.of(link) { … }      // nobody: the compiler, at the last use
+   try link = ShellLink.new(com), file = IPersistFile.of(link) { … }      // both are ended at their last use, on every path
    ```
-
-   or `ignore(Release(file)); ignore(Release(link))` at the end of every path, as `ReleaseDC` is today, forgotten and refused. **Recommended: the compiler.** By COM's own contract a release tells the program nothing, so placing it changes no meaning; with `try` every failure is a path, and each would write its own. *Against*: `ReleaseDC` stays the program's, so two kinds of handle would differ.
-   They differ in the contract too: a device context is one of a few, and nothing says its release may come late.
 
 2. **`J.of(p)`, for `QueryInterface`?** It reads *the IPersistFile of link*, and the kind asked for is the module's, so no program holds an IID. **Recommended.** The other is the host's name, `IUnknown.QueryInterface(link, IPersistFile.IID)`, whose answer's kind would depend on a value, which no header here can say.
 
@@ -201,4 +207,5 @@ Step 2 alone gives programs COM, with the refusals of §2 to keep them right.
 
 ## References
 
+Girard, *Linear logic*, 1987, and Reinking, Xie, de Moura and Leijen, *Perceus*, 2021, as [ownership-research](ownership-research.md) cites them. 
 Microsoft Learn, read 2026-12-24: *Rules for managing reference counts*; *Rules for implementing QueryInterface*; *Memory management rules*; *Single-threaded apartments*; *Allocating and releasing memory for a BSTR*. The SDK 10.0.26100.0: `ShObjIdl_core.idl` and `.h`, `objidl.idl`, `Unknwnbase.idl`. Bornat, Calcagno, O'Hearn and Parkinson, POPL 2005, as [pointers-research](pointers-research.md) cites it. ADR 0084 item 13; [lock-research](lock-research.md).

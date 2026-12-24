@@ -188,6 +188,7 @@ module go/crypto/tls {
     pub fn QUICServer(config ∈ QUICConfig) (QUICConn) { host expr "tls.QUICServer(${config})" import "crypto/tls" }
 
     module Config {
+        repr `go/crypto/tls`.Config record
         use result
         // every field empty, Go's defaults
         pub fn ref() (Config) { host expr "&tls.Config{}" import "crypto/tls" }

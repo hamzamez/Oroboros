@@ -271,6 +271,7 @@ module go/net {
     // ═══════════════════════════════════════════════════════════════ WHAT A DIAL AND A LISTEN ARE GIVEN
     // A record the host's functions read: zero() has every field at Go's zero, and a program sets those it wants before it dials.
     module Dialer {
+        repr `go/net`.Dialer record
         use result
         pub fn zero() (Dialer) { host expr "new(net.Dialer)" import "net" }
         pub fn new(deadline ∈ `go/time`.Time, dualStack ∈ Bool, fallbackDelay ∈ -2^63..2^63-1, keepAlive ∈ -2^63..2^63-1, keepAliveConfig ∈ KeepAliveConfig,

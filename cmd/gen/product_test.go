@@ -58,6 +58,22 @@ func TestARecordIsAHostsProduct(t *testing.T) {
 			t.Errorf("%s\n  want %q\n  got  %v", c.src, c.want, err)
 		}
 	}
+	// Go's structs of options, made with nothing in them and each field set
+	goes := func(uses, o string) (string, error) {
+		return surfaceGen(t, "go", map[string]string{"p.oro": "use go\nuse go/os as gos\nuse go/log/slog\nuse go/log/slog/LevelVar\nuse go/log/slog/Logger\n" + uses +
+			"export fn main() {\nlevel = LevelVar.new()\nlog = slog.New(slog.NewTextHandler(gos.Stderr(), " + o + "))\nLogger.Info(log, \"on\")\n}\n"})
+	}
+	a, err := goes("", "record { AddSource : true, Level : level }")
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := goes("use go/log/slog/HandlerOptions\n", "HandlerOptions.SetLevel(HandlerOptions.SetAddSource(HandlerOptions.zero(), true), level)")
+	if err != nil || a != b {
+		t.Errorf("a record gives\n%s\nand by hand\n%s%v", a, b, err)
+	}
+	if _, err := goes("", "record { Source : true }"); err == nil || !strings.Contains(err.Error(), "a record with Source is given as `go/log/slog`.HandlerOptions, which has no such member") {
+		t.Errorf("a field it has not: %v", err)
+	}
 	if !planted.Due(t) {
 		return
 	}

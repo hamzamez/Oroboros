@@ -22,7 +22,6 @@ use go/flag
 use go/fmt
 use go/log/slog
 use go/log/slog/Attr
-use go/log/slog/HandlerOptions
 use go/log/slog/Level
 use go/log/slog/Logger
 use go/slices
@@ -66,11 +65,11 @@ export fn main() {
         result.'err(e) -> { ignore(fmt.Fprintln(gos.Stderr(), "relog:", e)); 2 }
         result.'ok(u) -> {
             secret = strings.Split(flag.StringValue(hide), ",")
-            options = HandlerOptions.SetReplaceAttr(HandlerOptions.SetLevel(HandlerOptions.zero(), least), fn(groups, a) {
+            options = record { Level : least, ReplaceAttr : fn(groups, a) {
                 if len(groups) == 0 { if go.`==`(Attr.Key(a), "time") { Attr.none() } else { a } }
                 else { if slices.Contains(go.bytestring)(secret, Attr.Key(a)) { one(hidden); slog.String(Attr.Key(a), "hidden") } else { a } }
-            })
-            log = Logger.WithGroup(slog.New(slog.NewJSONHandler(gos.Stdout(), 'some(options))), "line")
+            } }
+            log = Logger.WithGroup(slog.New(slog.NewJSONHandler(gos.Stdout(), options)), "line")
             lines = bufio.NewScanner(gos.Stdin())
             loop going = true { !going -> (); else -> { more = Scanner.Scan(lines); if more { write(log, Scanner.Text(lines)) }; again(more) } }
             ignore(fmt.Fprintf(gos.Stderr(), "relog: %d hidden\n", seen(hidden)))

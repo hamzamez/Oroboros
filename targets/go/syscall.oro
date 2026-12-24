@@ -359,6 +359,7 @@ module go/syscall {
     }
     // zero has no file: SetFiles gives the three, 0 one that is not there. The tables are kept, and read when a process is begun
     module ProcAttr {
+        repr `go/syscall`.ProcAttr record
         pub fn zero() (`go/syscall`.ProcAttr) { host expr "new(syscall.ProcAttr)" import "syscall" }
         pub fn SetDir(self ∈ `go/syscall`.ProcAttr, v ∈ bytestring) (`go/syscall`.ProcAttr) { host stmt "${self}.Dir = ${v}" }
         pub fn SetEnv(self ∈ `go/syscall`.ProcAttr, v ∈ Array(bytestring)) (`go/syscall`.ProcAttr) ensure v' == v { host stmt "${self}.Env = ${v}" }
@@ -411,6 +412,7 @@ module go/syscall {
     }
     // Windows' fields: a program that sets one is Tier 2, as any of this package is
     module SysProcAttr {
+        repr `go/syscall`.SysProcAttr record
         pub fn zero() (SysProcAttr) { host expr "new(syscall.SysProcAttr)" import "syscall" }
         // whether a window of the process begins hidden
         pub fn SetHideWindow(self ∈ SysProcAttr, v ∈ Bool) (SysProcAttr) { host stmt "${self}.HideWindow = ${v}" }

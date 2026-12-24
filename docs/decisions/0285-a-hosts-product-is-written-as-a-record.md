@@ -1,11 +1,11 @@
 # 0285 — A host's product is written as a record
 
 Date: 2026-12-24
-Status: Accepted by the algebra, for hamza to read; built on the browser ([dictionaries](../../gauntlet/results/dictionaries-2026-12-24.md)).
+Status: Accepted by the algebra, for hamza to read; built on the browser and Go ([dictionaries](../../gauntlet/results/dictionaries-2026-12-24.md)).
 
 ## Context
 
-`new Request(url, { method: "POST", keepalive: true })` is how a page asks for something, and 466 sets of the browser are such dictionaries. The language had for it
+`new Request(url, { method: "POST", keepalive: true })` is how a page asks for something, and 466 sets of the browser are such dictionaries. Go has them as structs of options. The language had for it
 
 ```oro
 i = RequestInit.new()
@@ -25,7 +25,7 @@ A dictionary D is a product of members, D = Π_{l ∈ R} T_l × Π_{l ∉ R} (1 
 3. **A member of several sets has a `set_l` for each**, `set_body_Blob`, `set_body_Ints`: the first whose set the value is in, all of them being one text of the host's.
 4. **A refusal names the member**: *"in method of browser.RequestInit: an integer literal is Int, but String is required here"*.
 
-It is so at an argument, of a host's function or of a definition, at `'some` of one, and in an array written there. A record given a name is still a record, and is made a D at each call it is given to: a dictionary is read by the call and not kept, so two made alike are one.
+It is so at an argument, of a host's function or of a definition, at `'some` of one, and in an array written there. A record given a name is still a record, and is made a D at each call it is given to: a dictionary is read by the call and not kept, so two made alike are one. An object of Go's that is made once and used in a loop is still made by its own functions.
 
 ## Why not
 
@@ -38,4 +38,4 @@ It is so at an argument, of a host's function or of a definition, at `'some` of 
 
 - Five of the page programs lose their `Init` modules; what is emitted is the same calls, the members in the order of their labels.
 - A program that writes a record opens the modules of the products it names, by the index of the target's parts, and no other.
-- Go's structs of options, `HandlerOptions.SetLevel(HandlerOptions.zero(), level)`, are the same product with another way in, and are next.
+- Go's structs of options are the same product with another way in, `zero` and a `SetL` that answers what it was given: `slog.NewTextHandler(w, record { Level : level })`. Six are declared so, `slog.HandlerOptions`, `net.Dialer`, `tls.Config`, `os.ProcAttr` and `syscall`'s two.

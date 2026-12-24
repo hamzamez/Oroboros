@@ -65,8 +65,15 @@ func (e *ev) product(r rec, d string) Val {
 		}
 		return e.tg.Prims.Get(n)
 	}
-	makes := comp + ".new"
-	p, ok := declared(makes)
+	var p emit.Prim
+	makes, ok := "", false
+	for _, n := range []string{"new", "zero", "ref"} { // Go's structs of options are made with nothing in them, and each field set
+		if makes = comp + "." + n; !ok {
+			if p, ok = declared(makes); ok {
+				break
+			}
+		}
+	}
 	if !ok {
 		e.refuse("a record is given as %s, which has no `new`", core.ShowSet(d))
 	}
@@ -101,7 +108,12 @@ func (e *ev) product(r rec, d string) Val {
 		for _, w := range ways { // a member of several sets has a way in for each, all of one text: the first whose set the value is in
 			if len(ways) == 1 || e.accepts(func() { e.apply(fn(w), []Val{x, r.vs[k]}) }) {
 				done = true
-				e.asMember(func() { e.apply(fn(w), []Val{x, r.vs[k]}) }, map[string]string{inArgument(1, w): "in " + core.Spell(l) + " of " + core.ShowSet(d)})
+				e.asMember(func() {
+					y := e.apply(fn(w), []Val{x, r.vs[k]})
+					if p, ok := declared(w); ok && p.Result == d { // it answers what it was given, the member set
+						x = y
+					}
+				}, map[string]string{inArgument(1, w): "in " + core.Spell(l) + " of " + core.ShowSet(d)})
 				break
 			}
 		}
@@ -124,10 +136,13 @@ func inArgument(i int, f string) string {
 	return fmt.Sprintf("in argument %d of %s", i+1, core.ShowName(f))
 }
 
-// setters are the declarations that write the member l, `set_l` before any `set_l_T`.
+// setters are the declarations that write the member l, `set_l` before any `set_l_T`, or a field's `SetL`.
 func (e *ev) setters(comp, l string) []string {
 	var out []string
 	for _, n := range e.tg.Within(comp) {
+		if written(comp, n) == "Set"+l {
+			return []string{n}
+		}
 		if s, ok := strings.CutPrefix(written(comp, n), setPrefix); ok && (s == written("", l) || strings.HasPrefix(s, written("", l)+"_")) {
 			out = append(out, n)
 		}

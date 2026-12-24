@@ -18,7 +18,6 @@ use go/bufio/Writer
 use go/flag
 use go/fmt
 use go/log/slog
-use go/log/slog/HandlerOptions
 use go/log/slog/LevelVar
 use go/log/slog/Logger
 use go/os as gos
@@ -58,7 +57,7 @@ export fn main() {
     level = LevelVar.new()
     flag.TextVar(level, "log", LevelVar.new(), "the least level logged: debug, info, warn or error")
     flag.Parse()
-    log = slog.New(slog.NewTextHandler(gos.Stderr(), 'some(HandlerOptions.SetLevel(HandlerOptions.zero(), level))))
+    log = slog.New(slog.NewTextHandler(gos.Stderr(), record { Level : level }))
     n = flag.IntValue(lines)
     gos.Exit(if n == 0 { 0 } else if n > 0 && n <= most { last(n, log) } else { say("-n is 0 to 65536") })
 }

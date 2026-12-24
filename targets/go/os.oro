@@ -214,6 +214,7 @@ module go/os {
         host expr "os.StartProcess(${name}, ${argv}, ${attr})" import "os"
     }
     module ProcAttr {
+        repr `go/os`.ProcAttr record
         // this process's directory and environment, and no file: files 0, 1 and 2 are the standard three
         pub fn zero() (ProcAttr) { host expr "new(os.ProcAttr)" import "os" }
         pub fn SetDir(self ∈ ProcAttr, v ∈ bytestring) (ProcAttr) { host stmt "${self}.Dir = ${v}" }

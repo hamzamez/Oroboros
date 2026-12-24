@@ -29,4 +29,6 @@
 | proofs, refusals | none changed; six new refusals, each tested |
 | rule made less general | none |
 
-**Not built**: Go's structs of options, whose way in is `zero` and a `Set…` that answers the new one; a member read back from a record given a name is the record's own.
+**Go's structs of options** are products too, made by `zero` and a `SetL` that answers what it was given: `repr` for six, and `tail` and `relog` written with a record, `tail`'s Go unchanged.
+
+**Not built**: Go's `http.Client`, `http.Server` and others made with some fields given; a member read back from a record given a name is the record's own.

@@ -212,6 +212,7 @@ module go/log/slog {
     axiom LevelVar ⊆ `go/log/slog`.Leveler
 
     module HandlerOptions {
+        repr `go/log/slog`.HandlerOptions record
         // the default ones: no source, records at Info and above
         pub fn zero() (HandlerOptions) { host expr "new(slog.HandlerOptions)" import "log/slog" }
         // whether a record says where in the program it was made, and the least level written

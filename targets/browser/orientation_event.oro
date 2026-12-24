@@ -21,14 +21,11 @@ module browser/DeviceMotionEventAcceleration {
 module browser/DeviceMotionEventAccelerationInit {
     pub fn new() (browser.DeviceMotionEventAccelerationInit) { host expr "({})" }
     pub fn x(self ∈ browser.DeviceMotionEventAccelerationInit) (Option(F64)) { host expr "(${self}.x ?? null)" }
-    pub fn set_x(self ∈ browser.DeviceMotionEventAccelerationInit, value ∈ F64) () { host stmt "${self}.x = ${value}" }
-    pub fn set_x_null(self ∈ browser.DeviceMotionEventAccelerationInit) () { host stmt "${self}.x = null" }
+    pub fn set_x(self ∈ browser.DeviceMotionEventAccelerationInit, value ∈ Option(F64)) () { host stmt "${self}.x = ${value}" }
     pub fn y(self ∈ browser.DeviceMotionEventAccelerationInit) (Option(F64)) { host expr "(${self}.y ?? null)" }
-    pub fn set_y(self ∈ browser.DeviceMotionEventAccelerationInit, value ∈ F64) () { host stmt "${self}.y = ${value}" }
-    pub fn set_y_null(self ∈ browser.DeviceMotionEventAccelerationInit) () { host stmt "${self}.y = null" }
+    pub fn set_y(self ∈ browser.DeviceMotionEventAccelerationInit, value ∈ Option(F64)) () { host stmt "${self}.y = ${value}" }
     pub fn z(self ∈ browser.DeviceMotionEventAccelerationInit) (Option(F64)) { host expr "(${self}.z ?? null)" }
-    pub fn set_z(self ∈ browser.DeviceMotionEventAccelerationInit, value ∈ F64) () { host stmt "${self}.z = ${value}" }
-    pub fn set_z_null(self ∈ browser.DeviceMotionEventAccelerationInit) () { host stmt "${self}.z = null" }
+    pub fn set_z(self ∈ browser.DeviceMotionEventAccelerationInit, value ∈ Option(F64)) () { host stmt "${self}.z = ${value}" }
 }
 
 module browser/DeviceMotionEventInit {
@@ -52,14 +49,11 @@ module browser/DeviceMotionEventRotationRate {
 module browser/DeviceMotionEventRotationRateInit {
     pub fn new() (browser.DeviceMotionEventRotationRateInit) { host expr "({})" }
     pub fn alpha(self ∈ browser.DeviceMotionEventRotationRateInit) (Option(F64)) { host expr "(${self}.alpha ?? null)" }
-    pub fn set_alpha(self ∈ browser.DeviceMotionEventRotationRateInit, value ∈ F64) () { host stmt "${self}.alpha = ${value}" }
-    pub fn set_alpha_null(self ∈ browser.DeviceMotionEventRotationRateInit) () { host stmt "${self}.alpha = null" }
+    pub fn set_alpha(self ∈ browser.DeviceMotionEventRotationRateInit, value ∈ Option(F64)) () { host stmt "${self}.alpha = ${value}" }
     pub fn beta(self ∈ browser.DeviceMotionEventRotationRateInit) (Option(F64)) { host expr "(${self}.beta ?? null)" }
-    pub fn set_beta(self ∈ browser.DeviceMotionEventRotationRateInit, value ∈ F64) () { host stmt "${self}.beta = ${value}" }
-    pub fn set_beta_null(self ∈ browser.DeviceMotionEventRotationRateInit) () { host stmt "${self}.beta = null" }
+    pub fn set_beta(self ∈ browser.DeviceMotionEventRotationRateInit, value ∈ Option(F64)) () { host stmt "${self}.beta = ${value}" }
     pub fn gamma(self ∈ browser.DeviceMotionEventRotationRateInit) (Option(F64)) { host expr "(${self}.gamma ?? null)" }
-    pub fn set_gamma(self ∈ browser.DeviceMotionEventRotationRateInit, value ∈ F64) () { host stmt "${self}.gamma = ${value}" }
-    pub fn set_gamma_null(self ∈ browser.DeviceMotionEventRotationRateInit) () { host stmt "${self}.gamma = null" }
+    pub fn set_gamma(self ∈ browser.DeviceMotionEventRotationRateInit, value ∈ Option(F64)) () { host stmt "${self}.gamma = ${value}" }
 }
 
 module browser/DeviceOrientationEvent {
@@ -75,14 +69,11 @@ module browser/DeviceOrientationEvent {
 module browser/DeviceOrientationEventInit {
     pub fn new() (browser.DeviceOrientationEventInit) { host expr "({})" }
     pub fn alpha(self ∈ browser.DeviceOrientationEventInit) (Option(F64)) { host expr "(${self}.alpha ?? null)" }
-    pub fn set_alpha(self ∈ browser.DeviceOrientationEventInit, value ∈ F64) () { host stmt "${self}.alpha = ${value}" }
-    pub fn set_alpha_null(self ∈ browser.DeviceOrientationEventInit) () { host stmt "${self}.alpha = null" }
+    pub fn set_alpha(self ∈ browser.DeviceOrientationEventInit, value ∈ Option(F64)) () { host stmt "${self}.alpha = ${value}" }
     pub fn beta(self ∈ browser.DeviceOrientationEventInit) (Option(F64)) { host expr "(${self}.beta ?? null)" }
-    pub fn set_beta(self ∈ browser.DeviceOrientationEventInit, value ∈ F64) () { host stmt "${self}.beta = ${value}" }
-    pub fn set_beta_null(self ∈ browser.DeviceOrientationEventInit) () { host stmt "${self}.beta = null" }
+    pub fn set_beta(self ∈ browser.DeviceOrientationEventInit, value ∈ Option(F64)) () { host stmt "${self}.beta = ${value}" }
     pub fn gamma(self ∈ browser.DeviceOrientationEventInit) (Option(F64)) { host expr "(${self}.gamma ?? null)" }
-    pub fn set_gamma(self ∈ browser.DeviceOrientationEventInit, value ∈ F64) () { host stmt "${self}.gamma = ${value}" }
-    pub fn set_gamma_null(self ∈ browser.DeviceOrientationEventInit) () { host stmt "${self}.gamma = null" }
+    pub fn set_gamma(self ∈ browser.DeviceOrientationEventInit, value ∈ Option(F64)) () { host stmt "${self}.gamma = ${value}" }
     pub fn absolute(self ∈ browser.DeviceOrientationEventInit) (Option(Bool)) { host expr "(${self}.absolute ?? null)" }
     pub fn set_absolute(self ∈ browser.DeviceOrientationEventInit, value ∈ Bool) () { host stmt "${self}.absolute = ${value}" }
 }

@@ -30,8 +30,7 @@ module browser/window {
     pub fn outerWidth() (-2^31..2^31-1) { host expr "window.outerWidth" }
     pub fn outerHeight() (-2^31..2^31-1) { host expr "window.outerHeight" }
     pub fn devicePixelRatio() (F64) { host expr "window.devicePixelRatio" }
-    pub fn getComputedStyle(elt ∈ browser.Element, pseudoElt ∈ js.DOMString optional) (browser.CSSStyleProperties) { host expr "window.getComputedStyle(${elt}, ${pseudoElt})" }
-    pub fn getComputedStyle_null(elt ∈ browser.Element) (browser.CSSStyleProperties) { host expr "window.getComputedStyle(${elt}, null)" }
+    pub fn getComputedStyle(elt ∈ browser.Element, pseudoElt ∈ Option(js.DOMString) optional) (browser.CSSStyleProperties) { host expr "window.getComputedStyle(${elt}, ${pseudoElt})" }
     pub fn documentPictureInPicture() (Option(browser.DocumentPictureInPicture)) { host expr "(window.documentPictureInPicture ?? null)" }
     pub fn event() (browser.Value) { host expr "window.event" }
     pub fn window() (browser.Window) { host expr "window.window" }

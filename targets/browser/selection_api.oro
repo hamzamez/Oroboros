@@ -24,10 +24,8 @@ module browser/Selection {
     pub fn removeAllRanges(self ∈ browser.Selection) () { host stmt "${self}.removeAllRanges()" }
     pub fn empty(self ∈ browser.Selection) () { host stmt "${self}.empty()" }
     pub fn getComposedRanges(self ∈ browser.Selection, options ∈ browser.GetComposedRangesOptions optional) (r ∈ Array(browser.StaticRange)) ensure r ↦ _ { host expr "${self}.getComposedRanges(${options})" }
-    pub fn collapse(self ∈ browser.Selection, node ∈ browser.Node, offset ∈ 0..2^32-1 optional) () { host stmt "${self}.collapse(${node}, ${offset})" }
-    pub fn collapse_null(self ∈ browser.Selection, offset ∈ 0..2^32-1 optional) () { host stmt "${self}.collapse(null, ${offset})" }
-    pub fn setPosition(self ∈ browser.Selection, node ∈ browser.Node, offset ∈ 0..2^32-1 optional) () { host stmt "${self}.setPosition(${node}, ${offset})" }
-    pub fn setPosition_null(self ∈ browser.Selection, offset ∈ 0..2^32-1 optional) () { host stmt "${self}.setPosition(null, ${offset})" }
+    pub fn collapse(self ∈ browser.Selection, node ∈ Option(browser.Node), offset ∈ 0..2^32-1 optional) () { host stmt "${self}.collapse(${node}, ${offset})" }
+    pub fn setPosition(self ∈ browser.Selection, node ∈ Option(browser.Node), offset ∈ 0..2^32-1 optional) () { host stmt "${self}.setPosition(${node}, ${offset})" }
     pub fn collapseToStart(self ∈ browser.Selection) () { host stmt "${self}.collapseToStart()" }
     pub fn collapseToEnd(self ∈ browser.Selection) () { host stmt "${self}.collapseToEnd()" }
     pub fn extend(self ∈ browser.Selection, node ∈ browser.Node, offset ∈ 0..2^32-1 optional) () { host stmt "${self}.extend(${node}, ${offset})" }

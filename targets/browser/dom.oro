@@ -101,8 +101,7 @@ module browser/CustomEventInit {
 
 module browser/DOMImplementation {
     pub fn createDocumentType(self ∈ browser.DOMImplementation, name ∈ js.DOMString, publicId ∈ js.DOMString, systemId ∈ js.DOMString) (browser.DocumentType) { host expr "${self}.createDocumentType(${name}, ${publicId}, ${systemId})" }
-    pub fn createDocument(self ∈ browser.DOMImplementation, namespace ∈ js.DOMString, qualifiedName ∈ js.DOMString, doctype ∈ browser.DocumentType optional) (browser.XMLDocument) { host expr "${self}.createDocument(${namespace}, ${qualifiedName}, ${doctype})" }
-    pub fn createDocument_null(self ∈ browser.DOMImplementation, qualifiedName ∈ js.DOMString, doctype ∈ browser.DocumentType optional) (browser.XMLDocument) { host expr "${self}.createDocument(null, ${qualifiedName}, ${doctype})" }
+    pub fn createDocument(self ∈ browser.DOMImplementation, namespace ∈ Option(js.DOMString), qualifiedName ∈ js.DOMString, doctype ∈ Option(browser.DocumentType) optional) (browser.XMLDocument) { host expr "${self}.createDocument(${namespace}, ${qualifiedName}, ${doctype})" }
     pub fn createHTMLDocument(self ∈ browser.DOMImplementation, title ∈ js.DOMString optional) (browser.Document) { host expr "${self}.createHTMLDocument(${title})" }
     pub fn hasFeature(self ∈ browser.DOMImplementation) (Bool) pure { host expr "${self}.hasFeature()" }
 }
@@ -145,14 +144,12 @@ module browser/Document {
     pub fn doctype(self ∈ browser.Document) (Option(browser.DocumentType)) { host expr "${self}.doctype" }
     pub fn documentElement(self ∈ browser.Document) (Option(browser.Element)) { host expr "${self}.documentElement" }
     pub fn getElementsByTagName(self ∈ browser.Document, qualifiedName ∈ js.DOMString) (browser.HTMLCollection) { host expr "${self}.getElementsByTagName(${qualifiedName})" }
-    pub fn getElementsByTagNameNS(self ∈ browser.Document, namespace ∈ js.DOMString, localName ∈ js.DOMString) (browser.HTMLCollection) { host expr "${self}.getElementsByTagNameNS(${namespace}, ${localName})" }
-    pub fn getElementsByTagNameNS_null(self ∈ browser.Document, localName ∈ js.DOMString) (browser.HTMLCollection) { host expr "${self}.getElementsByTagNameNS(null, ${localName})" }
+    pub fn getElementsByTagNameNS(self ∈ browser.Document, namespace ∈ Option(js.DOMString), localName ∈ js.DOMString) (browser.HTMLCollection) { host expr "${self}.getElementsByTagNameNS(${namespace}, ${localName})" }
     pub fn getElementsByClassName(self ∈ browser.Document, classNames ∈ js.DOMString) (browser.HTMLCollection) { host expr "${self}.getElementsByClassName(${classNames})" }
     pub fn createElement(self ∈ browser.Document, localName ∈ js.DOMString, options ∈ js.DOMString optional) (browser.Element) { host expr "${self}.createElement(${localName}, ${options})" }
     pub fn createElement_ElementCreationOptions(self ∈ browser.Document, localName ∈ js.DOMString, options ∈ browser.ElementCreationOptions) (browser.Element) { host expr "${self}.createElement(${localName}, ${options})" }
-    pub fn createElementNS(self ∈ browser.Document, namespace ∈ js.DOMString, qualifiedName ∈ js.DOMString, options ∈ js.DOMString optional) (browser.Element) { host expr "${self}.createElementNS(${namespace}, ${qualifiedName}, ${options})" }
-    pub fn createElementNS_null(self ∈ browser.Document, qualifiedName ∈ js.DOMString, options ∈ js.DOMString optional) (browser.Element) { host expr "${self}.createElementNS(null, ${qualifiedName}, ${options})" }
-    pub fn createElementNS_ElementCreationOptions(self ∈ browser.Document, namespace ∈ js.DOMString, qualifiedName ∈ js.DOMString, options ∈ browser.ElementCreationOptions) (browser.Element) { host expr "${self}.createElementNS(${namespace}, ${qualifiedName}, ${options})" }
+    pub fn createElementNS(self ∈ browser.Document, namespace ∈ Option(js.DOMString), qualifiedName ∈ js.DOMString, options ∈ js.DOMString optional) (browser.Element) { host expr "${self}.createElementNS(${namespace}, ${qualifiedName}, ${options})" }
+    pub fn createElementNS_ElementCreationOptions(self ∈ browser.Document, namespace ∈ Option(js.DOMString), qualifiedName ∈ js.DOMString, options ∈ browser.ElementCreationOptions) (browser.Element) { host expr "${self}.createElementNS(${namespace}, ${qualifiedName}, ${options})" }
     pub fn createDocumentFragment(self ∈ browser.Document) (browser.DocumentFragment) { host expr "${self}.createDocumentFragment()" }
     pub fn createTextNode(self ∈ browser.Document, data ∈ js.DOMString) (browser.Text) { host expr "${self}.createTextNode(${data})" }
     pub fn createCDATASection(self ∈ browser.Document, data ∈ js.DOMString) (browser.CDATASection) { host expr "${self}.createCDATASection(${data})" }
@@ -162,8 +159,7 @@ module browser/Document {
     pub fn importNode_ImportNodeOptions(self ∈ browser.Document, node ∈ browser.Node, options ∈ browser.ImportNodeOptions) (browser.Node) { host expr "${self}.importNode(${node}, ${options})" }
     pub fn adoptNode(self ∈ browser.Document, node ∈ browser.Node) (browser.Node) { host expr "${self}.adoptNode(${node})" }
     pub fn createAttribute(self ∈ browser.Document, localName ∈ js.DOMString) (browser.Attr) { host expr "${self}.createAttribute(${localName})" }
-    pub fn createAttributeNS(self ∈ browser.Document, namespace ∈ js.DOMString, qualifiedName ∈ js.DOMString) (browser.Attr) { host expr "${self}.createAttributeNS(${namespace}, ${qualifiedName})" }
-    pub fn createAttributeNS_null(self ∈ browser.Document, qualifiedName ∈ js.DOMString) (browser.Attr) { host expr "${self}.createAttributeNS(null, ${qualifiedName})" }
+    pub fn createAttributeNS(self ∈ browser.Document, namespace ∈ Option(js.DOMString), qualifiedName ∈ js.DOMString) (browser.Attr) { host expr "${self}.createAttributeNS(${namespace}, ${qualifiedName})" }
     pub fn createEvent(self ∈ browser.Document, interface ∈ js.DOMString) (browser.Event) { host expr "${self}.createEvent(${interface})" }
     pub fn createRange(self ∈ browser.Document) (browser.Range) { host expr "${self}.createRange()" }
     pub fn createNodeIterator(self ∈ browser.Document, root ∈ browser.Node, whatToShow ∈ 0..2^32-1 optional, filter ∈ browser.NodeFilter optional) (browser.NodeIterator) { host expr "${self}.createNodeIterator(${root}, ${whatToShow}, ${filter})" }
@@ -192,8 +188,7 @@ module browser/Document {
     pub fn dir(self ∈ browser.Document) (js.DOMString) { host expr "${self}.dir" }
     pub fn set_dir(self ∈ browser.Document, value ∈ js.DOMString) () { host stmt "${self}.dir = ${value}" }
     pub fn body(self ∈ browser.Document) (Option(browser.HTMLElement)) { host expr "${self}.body" }
-    pub fn set_body(self ∈ browser.Document, value ∈ browser.HTMLElement) () { host stmt "${self}.body = ${value}" }
-    pub fn set_body_null(self ∈ browser.Document) () { host stmt "${self}.body = null" }
+    pub fn set_body(self ∈ browser.Document, value ∈ Option(browser.HTMLElement)) () { host stmt "${self}.body = ${value}" }
     pub fn head(self ∈ browser.Document) (Option(browser.HTMLHeadElement)) { host expr "${self}.head" }
     pub fn images(self ∈ browser.Document) (browser.HTMLCollection) { host expr "${self}.images" }
     pub fn embeds(self ∈ browser.Document) (browser.HTMLCollection) { host expr "${self}.embeds" }
@@ -273,16 +268,14 @@ module browser/Document {
     pub fn append_Strings(self ∈ browser.Document, nodes ∈ Array(js.DOMString)) () variadic ensure nodes' == nodes && nodes' ↦ _ { host stmt "${self}.append(...${nodes})" }
     pub fn replaceChildren(self ∈ browser.Document, nodes ∈ Array(browser.Node)) () variadic ensure nodes' == nodes && nodes' ↦ _ { host stmt "${self}.replaceChildren(...${nodes})" }
     pub fn replaceChildren_Strings(self ∈ browser.Document, nodes ∈ Array(js.DOMString)) () variadic ensure nodes' == nodes && nodes' ↦ _ { host stmt "${self}.replaceChildren(...${nodes})" }
-    pub fn moveBefore(self ∈ browser.Document, node ∈ browser.Node, child ∈ browser.Node) () { host stmt "${self}.moveBefore(${node}, ${child})" }
-    pub fn moveBefore_null(self ∈ browser.Document, node ∈ browser.Node) () { host stmt "${self}.moveBefore(${node}, null)" }
+    pub fn moveBefore(self ∈ browser.Document, node ∈ browser.Node, child ∈ Option(browser.Node)) () { host stmt "${self}.moveBefore(${node}, ${child})" }
     pub fn querySelector(self ∈ browser.Document, selectors ∈ js.DOMString) (result.Result(Option(browser.Element), js.Error)) throws { host expr "${self}.querySelector(${selectors})" }
     pub fn querySelectorAll(self ∈ browser.Document, selectors ∈ js.DOMString) (result.Result(browser.NodeList, js.Error)) throws { host expr "${self}.querySelectorAll(${selectors})" }
     pub fn createExpression(self ∈ browser.Document, expression ∈ js.DOMString, resolver ∈ browser.XPathNSResolver optional) (result.Result(browser.XPathExpression, js.Error)) throws { host expr "${self}.createExpression(${expression}, ${resolver})" }
     pub fn createExpression_null(self ∈ browser.Document, expression ∈ js.DOMString) (result.Result(browser.XPathExpression, js.Error)) throws { host expr "${self}.createExpression(${expression}, null)" }
     pub fn createNSResolver(self ∈ browser.Document, nodeResolver ∈ browser.Node) (browser.Node) { host expr "${self}.createNSResolver(${nodeResolver})" }
-    pub fn evaluate(self ∈ browser.Document, expression ∈ js.DOMString, contextNode ∈ browser.Node, resolver ∈ browser.XPathNSResolver optional, type ∈ 0..65535 optional, result ∈ browser.XPathResult optional) (result.Result(browser.XPathResult, js.Error)) throws { host expr "${self}.evaluate(${expression}, ${contextNode}, ${resolver}, ${type}, ${result})" }
-    pub fn evaluate_null(self ∈ browser.Document, expression ∈ js.DOMString, contextNode ∈ browser.Node, type ∈ 0..65535 optional, result ∈ browser.XPathResult optional) (result.Result(browser.XPathResult, js.Error)) throws { host expr "${self}.evaluate(${expression}, ${contextNode}, null, ${type}, ${result})" }
-    pub fn evaluate_XPathNSResolver(self ∈ browser.Document, expression ∈ js.DOMString, contextNode ∈ browser.Node, resolver ∈ browser.XPathNSResolver, type ∈ 0..65535) (result.Result(browser.XPathResult, js.Error)) throws { host expr "${self}.evaluate(${expression}, ${contextNode}, ${resolver}, ${type}, null)" }
+    pub fn evaluate(self ∈ browser.Document, expression ∈ js.DOMString, contextNode ∈ browser.Node, resolver ∈ browser.XPathNSResolver optional, type ∈ 0..65535 optional, result ∈ Option(browser.XPathResult) optional) (result.Result(browser.XPathResult, js.Error)) throws { host expr "${self}.evaluate(${expression}, ${contextNode}, ${resolver}, ${type}, ${result})" }
+    pub fn evaluate_null(self ∈ browser.Document, expression ∈ js.DOMString, contextNode ∈ browser.Node, type ∈ 0..65535 optional, result ∈ Option(browser.XPathResult) optional) (result.Result(browser.XPathResult, js.Error)) throws { host expr "${self}.evaluate(${expression}, ${contextNode}, null, ${type}, ${result})" }
     pub fn set_onanimationstart(self ∈ browser.Document, value ∈ fn(ev ∈ browser.AnimationEvent) () ordered) () { host stmt "${self}.onanimationstart = ${value}" }
     pub fn set_onanimationstart_null(self ∈ browser.Document) () { host stmt "${self}.onanimationstart = null" }
     pub fn set_onanimationiteration(self ∈ browser.Document, value ∈ fn(ev ∈ browser.AnimationEvent) () ordered) () { host stmt "${self}.onanimationiteration = ${value}" }
@@ -502,8 +495,7 @@ module browser/DocumentFragment {
     pub fn append_Strings(self ∈ browser.DocumentFragment, nodes ∈ Array(js.DOMString)) () variadic ensure nodes' == nodes && nodes' ↦ _ { host stmt "${self}.append(...${nodes})" }
     pub fn replaceChildren(self ∈ browser.DocumentFragment, nodes ∈ Array(browser.Node)) () variadic ensure nodes' == nodes && nodes' ↦ _ { host stmt "${self}.replaceChildren(...${nodes})" }
     pub fn replaceChildren_Strings(self ∈ browser.DocumentFragment, nodes ∈ Array(js.DOMString)) () variadic ensure nodes' == nodes && nodes' ↦ _ { host stmt "${self}.replaceChildren(...${nodes})" }
-    pub fn moveBefore(self ∈ browser.DocumentFragment, node ∈ browser.Node, child ∈ browser.Node) () { host stmt "${self}.moveBefore(${node}, ${child})" }
-    pub fn moveBefore_null(self ∈ browser.DocumentFragment, node ∈ browser.Node) () { host stmt "${self}.moveBefore(${node}, null)" }
+    pub fn moveBefore(self ∈ browser.DocumentFragment, node ∈ browser.Node, child ∈ Option(browser.Node)) () { host stmt "${self}.moveBefore(${node}, ${child})" }
     pub fn querySelector(self ∈ browser.DocumentFragment, selectors ∈ js.DOMString) (result.Result(Option(browser.Element), js.Error)) throws { host expr "${self}.querySelector(${selectors})" }
     pub fn querySelectorAll(self ∈ browser.DocumentFragment, selectors ∈ js.DOMString) (result.Result(browser.NodeList, js.Error)) throws { host expr "${self}.querySelectorAll(${selectors})" }
 }
@@ -562,21 +554,16 @@ module browser/Element {
     pub fn attributes(self ∈ browser.Element) (browser.NamedNodeMap) { host expr "${self}.attributes" }
     pub fn getAttributeNames(self ∈ browser.Element) (r ∈ Array(js.DOMString)) ensure r ↦ _ { host expr "${self}.getAttributeNames()" }
     pub fn getAttribute(self ∈ browser.Element, qualifiedName ∈ js.DOMString) (Option(js.DOMString)) { host expr "${self}.getAttribute(${qualifiedName})" }
-    pub fn getAttributeNS(self ∈ browser.Element, namespace ∈ js.DOMString, localName ∈ js.DOMString) (Option(js.DOMString)) { host expr "${self}.getAttributeNS(${namespace}, ${localName})" }
-    pub fn getAttributeNS_null(self ∈ browser.Element, localName ∈ js.DOMString) (Option(js.DOMString)) { host expr "${self}.getAttributeNS(null, ${localName})" }
+    pub fn getAttributeNS(self ∈ browser.Element, namespace ∈ Option(js.DOMString), localName ∈ js.DOMString) (Option(js.DOMString)) { host expr "${self}.getAttributeNS(${namespace}, ${localName})" }
     pub fn setAttribute(self ∈ browser.Element, qualifiedName ∈ js.DOMString, value ∈ js.DOMString) (result.Result((), js.Error)) throws { host stmt "${self}.setAttribute(${qualifiedName}, ${value})" }
-    pub fn setAttributeNS(self ∈ browser.Element, namespace ∈ js.DOMString, qualifiedName ∈ js.DOMString, value ∈ js.DOMString) () { host stmt "${self}.setAttributeNS(${namespace}, ${qualifiedName}, ${value})" }
-    pub fn setAttributeNS_null(self ∈ browser.Element, qualifiedName ∈ js.DOMString, value ∈ js.DOMString) () { host stmt "${self}.setAttributeNS(null, ${qualifiedName}, ${value})" }
+    pub fn setAttributeNS(self ∈ browser.Element, namespace ∈ Option(js.DOMString), qualifiedName ∈ js.DOMString, value ∈ js.DOMString) () { host stmt "${self}.setAttributeNS(${namespace}, ${qualifiedName}, ${value})" }
     pub fn removeAttribute(self ∈ browser.Element, qualifiedName ∈ js.DOMString) () { host stmt "${self}.removeAttribute(${qualifiedName})" }
-    pub fn removeAttributeNS(self ∈ browser.Element, namespace ∈ js.DOMString, localName ∈ js.DOMString) () { host stmt "${self}.removeAttributeNS(${namespace}, ${localName})" }
-    pub fn removeAttributeNS_null(self ∈ browser.Element, localName ∈ js.DOMString) () { host stmt "${self}.removeAttributeNS(null, ${localName})" }
+    pub fn removeAttributeNS(self ∈ browser.Element, namespace ∈ Option(js.DOMString), localName ∈ js.DOMString) () { host stmt "${self}.removeAttributeNS(${namespace}, ${localName})" }
     pub fn toggleAttribute(self ∈ browser.Element, qualifiedName ∈ js.DOMString, force ∈ Bool optional) (Bool) { host expr "${self}.toggleAttribute(${qualifiedName}, ${force})" }
     pub fn hasAttribute(self ∈ browser.Element, qualifiedName ∈ js.DOMString) (Bool) { host expr "${self}.hasAttribute(${qualifiedName})" }
-    pub fn hasAttributeNS(self ∈ browser.Element, namespace ∈ js.DOMString, localName ∈ js.DOMString) (Bool) { host expr "${self}.hasAttributeNS(${namespace}, ${localName})" }
-    pub fn hasAttributeNS_null(self ∈ browser.Element, localName ∈ js.DOMString) (Bool) { host expr "${self}.hasAttributeNS(null, ${localName})" }
+    pub fn hasAttributeNS(self ∈ browser.Element, namespace ∈ Option(js.DOMString), localName ∈ js.DOMString) (Bool) { host expr "${self}.hasAttributeNS(${namespace}, ${localName})" }
     pub fn getAttributeNode(self ∈ browser.Element, qualifiedName ∈ js.DOMString) (Option(browser.Attr)) { host expr "${self}.getAttributeNode(${qualifiedName})" }
-    pub fn getAttributeNodeNS(self ∈ browser.Element, namespace ∈ js.DOMString, localName ∈ js.DOMString) (Option(browser.Attr)) { host expr "${self}.getAttributeNodeNS(${namespace}, ${localName})" }
-    pub fn getAttributeNodeNS_null(self ∈ browser.Element, localName ∈ js.DOMString) (Option(browser.Attr)) { host expr "${self}.getAttributeNodeNS(null, ${localName})" }
+    pub fn getAttributeNodeNS(self ∈ browser.Element, namespace ∈ Option(js.DOMString), localName ∈ js.DOMString) (Option(browser.Attr)) { host expr "${self}.getAttributeNodeNS(${namespace}, ${localName})" }
     pub fn setAttributeNode(self ∈ browser.Element, attr ∈ browser.Attr) (Option(browser.Attr)) { host expr "${self}.setAttributeNode(${attr})" }
     pub fn setAttributeNodeNS(self ∈ browser.Element, attr ∈ browser.Attr) (Option(browser.Attr)) { host expr "${self}.setAttributeNodeNS(${attr})" }
     pub fn removeAttributeNode(self ∈ browser.Element, attr ∈ browser.Attr) (browser.Attr) { host expr "${self}.removeAttributeNode(${attr})" }
@@ -587,8 +574,7 @@ module browser/Element {
     pub fn matches(self ∈ browser.Element, selectors ∈ js.DOMString) (result.Result(Bool, js.Error)) throws { host expr "${self}.matches(${selectors})" }
     pub fn webkitMatchesSelector(self ∈ browser.Element, selectors ∈ js.DOMString) (result.Result(Bool, js.Error)) throws { host expr "${self}.webkitMatchesSelector(${selectors})" }
     pub fn getElementsByTagName(self ∈ browser.Element, qualifiedName ∈ js.DOMString) (browser.HTMLCollection) { host expr "${self}.getElementsByTagName(${qualifiedName})" }
-    pub fn getElementsByTagNameNS(self ∈ browser.Element, namespace ∈ js.DOMString, localName ∈ js.DOMString) (browser.HTMLCollection) { host expr "${self}.getElementsByTagNameNS(${namespace}, ${localName})" }
-    pub fn getElementsByTagNameNS_null(self ∈ browser.Element, localName ∈ js.DOMString) (browser.HTMLCollection) { host expr "${self}.getElementsByTagNameNS(null, ${localName})" }
+    pub fn getElementsByTagNameNS(self ∈ browser.Element, namespace ∈ Option(js.DOMString), localName ∈ js.DOMString) (browser.HTMLCollection) { host expr "${self}.getElementsByTagNameNS(${namespace}, ${localName})" }
     pub fn getElementsByClassName(self ∈ browser.Element, classNames ∈ js.DOMString) (browser.HTMLCollection) { host expr "${self}.getElementsByClassName(${classNames})" }
     pub fn insertAdjacentElement(self ∈ browser.Element, where ∈ js.DOMString, element ∈ browser.Element) (Option(browser.Element)) { host expr "${self}.insertAdjacentElement(${where}, ${element})" }
     pub fn insertAdjacentText(self ∈ browser.Element, where ∈ js.DOMString, data ∈ js.DOMString) () { host stmt "${self}.insertAdjacentText(${where}, ${data})" }
@@ -619,8 +605,7 @@ module browser/Element {
     pub fn append_Strings(self ∈ browser.Element, nodes ∈ Array(js.DOMString)) () variadic ensure nodes' == nodes && nodes' ↦ _ { host stmt "${self}.append(...${nodes})" }
     pub fn replaceChildren(self ∈ browser.Element, nodes ∈ Array(browser.Node)) () variadic ensure nodes' == nodes && nodes' ↦ _ { host stmt "${self}.replaceChildren(...${nodes})" }
     pub fn replaceChildren_Strings(self ∈ browser.Element, nodes ∈ Array(js.DOMString)) () variadic ensure nodes' == nodes && nodes' ↦ _ { host stmt "${self}.replaceChildren(...${nodes})" }
-    pub fn moveBefore(self ∈ browser.Element, node ∈ browser.Node, child ∈ browser.Node) () { host stmt "${self}.moveBefore(${node}, ${child})" }
-    pub fn moveBefore_null(self ∈ browser.Element, node ∈ browser.Node) () { host stmt "${self}.moveBefore(${node}, null)" }
+    pub fn moveBefore(self ∈ browser.Element, node ∈ browser.Node, child ∈ Option(browser.Node)) () { host stmt "${self}.moveBefore(${node}, ${child})" }
     pub fn querySelector(self ∈ browser.Element, selectors ∈ js.DOMString) (result.Result(Option(browser.Element), js.Error)) throws { host expr "${self}.querySelector(${selectors})" }
     pub fn querySelectorAll(self ∈ browser.Element, selectors ∈ js.DOMString) (result.Result(browser.NodeList, js.Error)) throws { host expr "${self}.querySelectorAll(${selectors})" }
     pub fn previousElementSibling(self ∈ browser.Element) (Option(browser.Element)) { host expr "${self}.previousElementSibling" }
@@ -634,173 +619,126 @@ module browser/Element {
     pub fn remove(self ∈ browser.Element) () { host stmt "${self}.remove()" }
     pub fn assignedSlot(self ∈ browser.Element) (Option(browser.HTMLSlotElement)) { host expr "${self}.assignedSlot" }
     pub fn role(self ∈ browser.Element) (Option(js.DOMString)) { host expr "${self}.role" }
-    pub fn set_role(self ∈ browser.Element, value ∈ js.DOMString) () { host stmt "${self}.role = ${value}" }
-    pub fn set_role_null(self ∈ browser.Element) () { host stmt "${self}.role = null" }
+    pub fn set_role(self ∈ browser.Element, value ∈ Option(js.DOMString)) () { host stmt "${self}.role = ${value}" }
     pub fn ariaActiveDescendantElement(self ∈ browser.Element) (Option(browser.Element)) { host expr "${self}.ariaActiveDescendantElement" }
-    pub fn set_ariaActiveDescendantElement(self ∈ browser.Element, value ∈ browser.Element) () { host stmt "${self}.ariaActiveDescendantElement = ${value}" }
-    pub fn set_ariaActiveDescendantElement_null(self ∈ browser.Element) () { host stmt "${self}.ariaActiveDescendantElement = null" }
+    pub fn set_ariaActiveDescendantElement(self ∈ browser.Element, value ∈ Option(browser.Element)) () { host stmt "${self}.ariaActiveDescendantElement = ${value}" }
     pub fn ariaAtomic(self ∈ browser.Element) (Option(js.DOMString)) { host expr "${self}.ariaAtomic" }
-    pub fn set_ariaAtomic(self ∈ browser.Element, value ∈ js.DOMString) () { host stmt "${self}.ariaAtomic = ${value}" }
-    pub fn set_ariaAtomic_null(self ∈ browser.Element) () { host stmt "${self}.ariaAtomic = null" }
+    pub fn set_ariaAtomic(self ∈ browser.Element, value ∈ Option(js.DOMString)) () { host stmt "${self}.ariaAtomic = ${value}" }
     pub fn ariaAutoComplete(self ∈ browser.Element) (Option(js.DOMString)) { host expr "${self}.ariaAutoComplete" }
-    pub fn set_ariaAutoComplete(self ∈ browser.Element, value ∈ js.DOMString) () { host stmt "${self}.ariaAutoComplete = ${value}" }
-    pub fn set_ariaAutoComplete_null(self ∈ browser.Element) () { host stmt "${self}.ariaAutoComplete = null" }
+    pub fn set_ariaAutoComplete(self ∈ browser.Element, value ∈ Option(js.DOMString)) () { host stmt "${self}.ariaAutoComplete = ${value}" }
     pub fn ariaBrailleLabel(self ∈ browser.Element) (Option(js.DOMString)) { host expr "${self}.ariaBrailleLabel" }
-    pub fn set_ariaBrailleLabel(self ∈ browser.Element, value ∈ js.DOMString) () { host stmt "${self}.ariaBrailleLabel = ${value}" }
-    pub fn set_ariaBrailleLabel_null(self ∈ browser.Element) () { host stmt "${self}.ariaBrailleLabel = null" }
+    pub fn set_ariaBrailleLabel(self ∈ browser.Element, value ∈ Option(js.DOMString)) () { host stmt "${self}.ariaBrailleLabel = ${value}" }
     pub fn ariaBrailleRoleDescription(self ∈ browser.Element) (Option(js.DOMString)) { host expr "${self}.ariaBrailleRoleDescription" }
-    pub fn set_ariaBrailleRoleDescription(self ∈ browser.Element, value ∈ js.DOMString) () { host stmt "${self}.ariaBrailleRoleDescription = ${value}" }
-    pub fn set_ariaBrailleRoleDescription_null(self ∈ browser.Element) () { host stmt "${self}.ariaBrailleRoleDescription = null" }
+    pub fn set_ariaBrailleRoleDescription(self ∈ browser.Element, value ∈ Option(js.DOMString)) () { host stmt "${self}.ariaBrailleRoleDescription = ${value}" }
     pub fn ariaBusy(self ∈ browser.Element) (Option(js.DOMString)) { host expr "${self}.ariaBusy" }
-    pub fn set_ariaBusy(self ∈ browser.Element, value ∈ js.DOMString) () { host stmt "${self}.ariaBusy = ${value}" }
-    pub fn set_ariaBusy_null(self ∈ browser.Element) () { host stmt "${self}.ariaBusy = null" }
+    pub fn set_ariaBusy(self ∈ browser.Element, value ∈ Option(js.DOMString)) () { host stmt "${self}.ariaBusy = ${value}" }
     pub fn ariaChecked(self ∈ browser.Element) (Option(js.DOMString)) { host expr "${self}.ariaChecked" }
-    pub fn set_ariaChecked(self ∈ browser.Element, value ∈ js.DOMString) () { host stmt "${self}.ariaChecked = ${value}" }
-    pub fn set_ariaChecked_null(self ∈ browser.Element) () { host stmt "${self}.ariaChecked = null" }
+    pub fn set_ariaChecked(self ∈ browser.Element, value ∈ Option(js.DOMString)) () { host stmt "${self}.ariaChecked = ${value}" }
     pub fn ariaColCount(self ∈ browser.Element) (Option(js.DOMString)) { host expr "${self}.ariaColCount" }
-    pub fn set_ariaColCount(self ∈ browser.Element, value ∈ js.DOMString) () { host stmt "${self}.ariaColCount = ${value}" }
-    pub fn set_ariaColCount_null(self ∈ browser.Element) () { host stmt "${self}.ariaColCount = null" }
+    pub fn set_ariaColCount(self ∈ browser.Element, value ∈ Option(js.DOMString)) () { host stmt "${self}.ariaColCount = ${value}" }
     pub fn ariaColIndex(self ∈ browser.Element) (Option(js.DOMString)) { host expr "${self}.ariaColIndex" }
-    pub fn set_ariaColIndex(self ∈ browser.Element, value ∈ js.DOMString) () { host stmt "${self}.ariaColIndex = ${value}" }
-    pub fn set_ariaColIndex_null(self ∈ browser.Element) () { host stmt "${self}.ariaColIndex = null" }
+    pub fn set_ariaColIndex(self ∈ browser.Element, value ∈ Option(js.DOMString)) () { host stmt "${self}.ariaColIndex = ${value}" }
     pub fn ariaColIndexText(self ∈ browser.Element) (Option(js.DOMString)) { host expr "${self}.ariaColIndexText" }
-    pub fn set_ariaColIndexText(self ∈ browser.Element, value ∈ js.DOMString) () { host stmt "${self}.ariaColIndexText = ${value}" }
-    pub fn set_ariaColIndexText_null(self ∈ browser.Element) () { host stmt "${self}.ariaColIndexText = null" }
+    pub fn set_ariaColIndexText(self ∈ browser.Element, value ∈ Option(js.DOMString)) () { host stmt "${self}.ariaColIndexText = ${value}" }
     pub fn ariaColSpan(self ∈ browser.Element) (Option(js.DOMString)) { host expr "${self}.ariaColSpan" }
-    pub fn set_ariaColSpan(self ∈ browser.Element, value ∈ js.DOMString) () { host stmt "${self}.ariaColSpan = ${value}" }
-    pub fn set_ariaColSpan_null(self ∈ browser.Element) () { host stmt "${self}.ariaColSpan = null" }
+    pub fn set_ariaColSpan(self ∈ browser.Element, value ∈ Option(js.DOMString)) () { host stmt "${self}.ariaColSpan = ${value}" }
     pub fn ariaControlsElements(self ∈ browser.Element) (Option(Array(browser.Element))) { host expr "${self}.ariaControlsElements" }
     pub fn set_ariaControlsElements(self ∈ browser.Element, value ∈ Array(browser.Element)) () ensure value' == value && value' ↦ _ { host stmt "${self}.ariaControlsElements = ${value}" }
     pub fn set_ariaControlsElements_null(self ∈ browser.Element) () { host stmt "${self}.ariaControlsElements = null" }
     pub fn ariaCurrent(self ∈ browser.Element) (Option(js.DOMString)) { host expr "${self}.ariaCurrent" }
-    pub fn set_ariaCurrent(self ∈ browser.Element, value ∈ js.DOMString) () { host stmt "${self}.ariaCurrent = ${value}" }
-    pub fn set_ariaCurrent_null(self ∈ browser.Element) () { host stmt "${self}.ariaCurrent = null" }
+    pub fn set_ariaCurrent(self ∈ browser.Element, value ∈ Option(js.DOMString)) () { host stmt "${self}.ariaCurrent = ${value}" }
     pub fn ariaDescribedByElements(self ∈ browser.Element) (Option(Array(browser.Element))) { host expr "${self}.ariaDescribedByElements" }
     pub fn set_ariaDescribedByElements(self ∈ browser.Element, value ∈ Array(browser.Element)) () ensure value' == value && value' ↦ _ { host stmt "${self}.ariaDescribedByElements = ${value}" }
     pub fn set_ariaDescribedByElements_null(self ∈ browser.Element) () { host stmt "${self}.ariaDescribedByElements = null" }
     pub fn ariaDescription(self ∈ browser.Element) (Option(js.DOMString)) { host expr "${self}.ariaDescription" }
-    pub fn set_ariaDescription(self ∈ browser.Element, value ∈ js.DOMString) () { host stmt "${self}.ariaDescription = ${value}" }
-    pub fn set_ariaDescription_null(self ∈ browser.Element) () { host stmt "${self}.ariaDescription = null" }
+    pub fn set_ariaDescription(self ∈ browser.Element, value ∈ Option(js.DOMString)) () { host stmt "${self}.ariaDescription = ${value}" }
     pub fn ariaDetailsElements(self ∈ browser.Element) (Option(Array(browser.Element))) { host expr "${self}.ariaDetailsElements" }
     pub fn set_ariaDetailsElements(self ∈ browser.Element, value ∈ Array(browser.Element)) () ensure value' == value && value' ↦ _ { host stmt "${self}.ariaDetailsElements = ${value}" }
     pub fn set_ariaDetailsElements_null(self ∈ browser.Element) () { host stmt "${self}.ariaDetailsElements = null" }
     pub fn ariaDisabled(self ∈ browser.Element) (Option(js.DOMString)) { host expr "${self}.ariaDisabled" }
-    pub fn set_ariaDisabled(self ∈ browser.Element, value ∈ js.DOMString) () { host stmt "${self}.ariaDisabled = ${value}" }
-    pub fn set_ariaDisabled_null(self ∈ browser.Element) () { host stmt "${self}.ariaDisabled = null" }
+    pub fn set_ariaDisabled(self ∈ browser.Element, value ∈ Option(js.DOMString)) () { host stmt "${self}.ariaDisabled = ${value}" }
     pub fn ariaErrorMessageElements(self ∈ browser.Element) (Option(Array(browser.Element))) { host expr "${self}.ariaErrorMessageElements" }
     pub fn set_ariaErrorMessageElements(self ∈ browser.Element, value ∈ Array(browser.Element)) () ensure value' == value && value' ↦ _ { host stmt "${self}.ariaErrorMessageElements = ${value}" }
     pub fn set_ariaErrorMessageElements_null(self ∈ browser.Element) () { host stmt "${self}.ariaErrorMessageElements = null" }
     pub fn ariaExpanded(self ∈ browser.Element) (Option(js.DOMString)) { host expr "${self}.ariaExpanded" }
-    pub fn set_ariaExpanded(self ∈ browser.Element, value ∈ js.DOMString) () { host stmt "${self}.ariaExpanded = ${value}" }
-    pub fn set_ariaExpanded_null(self ∈ browser.Element) () { host stmt "${self}.ariaExpanded = null" }
+    pub fn set_ariaExpanded(self ∈ browser.Element, value ∈ Option(js.DOMString)) () { host stmt "${self}.ariaExpanded = ${value}" }
     pub fn ariaFlowToElements(self ∈ browser.Element) (Option(Array(browser.Element))) { host expr "${self}.ariaFlowToElements" }
     pub fn set_ariaFlowToElements(self ∈ browser.Element, value ∈ Array(browser.Element)) () ensure value' == value && value' ↦ _ { host stmt "${self}.ariaFlowToElements = ${value}" }
     pub fn set_ariaFlowToElements_null(self ∈ browser.Element) () { host stmt "${self}.ariaFlowToElements = null" }
     pub fn ariaHasPopup(self ∈ browser.Element) (Option(js.DOMString)) { host expr "${self}.ariaHasPopup" }
-    pub fn set_ariaHasPopup(self ∈ browser.Element, value ∈ js.DOMString) () { host stmt "${self}.ariaHasPopup = ${value}" }
-    pub fn set_ariaHasPopup_null(self ∈ browser.Element) () { host stmt "${self}.ariaHasPopup = null" }
+    pub fn set_ariaHasPopup(self ∈ browser.Element, value ∈ Option(js.DOMString)) () { host stmt "${self}.ariaHasPopup = ${value}" }
     pub fn ariaHidden(self ∈ browser.Element) (Option(js.DOMString)) { host expr "${self}.ariaHidden" }
-    pub fn set_ariaHidden(self ∈ browser.Element, value ∈ js.DOMString) () { host stmt "${self}.ariaHidden = ${value}" }
-    pub fn set_ariaHidden_null(self ∈ browser.Element) () { host stmt "${self}.ariaHidden = null" }
+    pub fn set_ariaHidden(self ∈ browser.Element, value ∈ Option(js.DOMString)) () { host stmt "${self}.ariaHidden = ${value}" }
     pub fn ariaInvalid(self ∈ browser.Element) (Option(js.DOMString)) { host expr "${self}.ariaInvalid" }
-    pub fn set_ariaInvalid(self ∈ browser.Element, value ∈ js.DOMString) () { host stmt "${self}.ariaInvalid = ${value}" }
-    pub fn set_ariaInvalid_null(self ∈ browser.Element) () { host stmt "${self}.ariaInvalid = null" }
+    pub fn set_ariaInvalid(self ∈ browser.Element, value ∈ Option(js.DOMString)) () { host stmt "${self}.ariaInvalid = ${value}" }
     pub fn ariaKeyShortcuts(self ∈ browser.Element) (Option(js.DOMString)) { host expr "${self}.ariaKeyShortcuts" }
-    pub fn set_ariaKeyShortcuts(self ∈ browser.Element, value ∈ js.DOMString) () { host stmt "${self}.ariaKeyShortcuts = ${value}" }
-    pub fn set_ariaKeyShortcuts_null(self ∈ browser.Element) () { host stmt "${self}.ariaKeyShortcuts = null" }
+    pub fn set_ariaKeyShortcuts(self ∈ browser.Element, value ∈ Option(js.DOMString)) () { host stmt "${self}.ariaKeyShortcuts = ${value}" }
     pub fn ariaLabel(self ∈ browser.Element) (Option(js.DOMString)) { host expr "${self}.ariaLabel" }
-    pub fn set_ariaLabel(self ∈ browser.Element, value ∈ js.DOMString) () { host stmt "${self}.ariaLabel = ${value}" }
-    pub fn set_ariaLabel_null(self ∈ browser.Element) () { host stmt "${self}.ariaLabel = null" }
+    pub fn set_ariaLabel(self ∈ browser.Element, value ∈ Option(js.DOMString)) () { host stmt "${self}.ariaLabel = ${value}" }
     pub fn ariaLabelledByElements(self ∈ browser.Element) (Option(Array(browser.Element))) { host expr "${self}.ariaLabelledByElements" }
     pub fn set_ariaLabelledByElements(self ∈ browser.Element, value ∈ Array(browser.Element)) () ensure value' == value && value' ↦ _ { host stmt "${self}.ariaLabelledByElements = ${value}" }
     pub fn set_ariaLabelledByElements_null(self ∈ browser.Element) () { host stmt "${self}.ariaLabelledByElements = null" }
     pub fn ariaLevel(self ∈ browser.Element) (Option(js.DOMString)) { host expr "${self}.ariaLevel" }
-    pub fn set_ariaLevel(self ∈ browser.Element, value ∈ js.DOMString) () { host stmt "${self}.ariaLevel = ${value}" }
-    pub fn set_ariaLevel_null(self ∈ browser.Element) () { host stmt "${self}.ariaLevel = null" }
+    pub fn set_ariaLevel(self ∈ browser.Element, value ∈ Option(js.DOMString)) () { host stmt "${self}.ariaLevel = ${value}" }
     pub fn ariaLive(self ∈ browser.Element) (Option(js.DOMString)) { host expr "${self}.ariaLive" }
-    pub fn set_ariaLive(self ∈ browser.Element, value ∈ js.DOMString) () { host stmt "${self}.ariaLive = ${value}" }
-    pub fn set_ariaLive_null(self ∈ browser.Element) () { host stmt "${self}.ariaLive = null" }
+    pub fn set_ariaLive(self ∈ browser.Element, value ∈ Option(js.DOMString)) () { host stmt "${self}.ariaLive = ${value}" }
     pub fn ariaModal(self ∈ browser.Element) (Option(js.DOMString)) { host expr "${self}.ariaModal" }
-    pub fn set_ariaModal(self ∈ browser.Element, value ∈ js.DOMString) () { host stmt "${self}.ariaModal = ${value}" }
-    pub fn set_ariaModal_null(self ∈ browser.Element) () { host stmt "${self}.ariaModal = null" }
+    pub fn set_ariaModal(self ∈ browser.Element, value ∈ Option(js.DOMString)) () { host stmt "${self}.ariaModal = ${value}" }
     pub fn ariaMultiLine(self ∈ browser.Element) (Option(js.DOMString)) { host expr "${self}.ariaMultiLine" }
-    pub fn set_ariaMultiLine(self ∈ browser.Element, value ∈ js.DOMString) () { host stmt "${self}.ariaMultiLine = ${value}" }
-    pub fn set_ariaMultiLine_null(self ∈ browser.Element) () { host stmt "${self}.ariaMultiLine = null" }
+    pub fn set_ariaMultiLine(self ∈ browser.Element, value ∈ Option(js.DOMString)) () { host stmt "${self}.ariaMultiLine = ${value}" }
     pub fn ariaMultiSelectable(self ∈ browser.Element) (Option(js.DOMString)) { host expr "${self}.ariaMultiSelectable" }
-    pub fn set_ariaMultiSelectable(self ∈ browser.Element, value ∈ js.DOMString) () { host stmt "${self}.ariaMultiSelectable = ${value}" }
-    pub fn set_ariaMultiSelectable_null(self ∈ browser.Element) () { host stmt "${self}.ariaMultiSelectable = null" }
+    pub fn set_ariaMultiSelectable(self ∈ browser.Element, value ∈ Option(js.DOMString)) () { host stmt "${self}.ariaMultiSelectable = ${value}" }
     pub fn ariaOrientation(self ∈ browser.Element) (Option(js.DOMString)) { host expr "${self}.ariaOrientation" }
-    pub fn set_ariaOrientation(self ∈ browser.Element, value ∈ js.DOMString) () { host stmt "${self}.ariaOrientation = ${value}" }
-    pub fn set_ariaOrientation_null(self ∈ browser.Element) () { host stmt "${self}.ariaOrientation = null" }
+    pub fn set_ariaOrientation(self ∈ browser.Element, value ∈ Option(js.DOMString)) () { host stmt "${self}.ariaOrientation = ${value}" }
     pub fn ariaOwnsElements(self ∈ browser.Element) (Option(Array(browser.Element))) { host expr "${self}.ariaOwnsElements" }
     pub fn set_ariaOwnsElements(self ∈ browser.Element, value ∈ Array(browser.Element)) () ensure value' == value && value' ↦ _ { host stmt "${self}.ariaOwnsElements = ${value}" }
     pub fn set_ariaOwnsElements_null(self ∈ browser.Element) () { host stmt "${self}.ariaOwnsElements = null" }
     pub fn ariaPlaceholder(self ∈ browser.Element) (Option(js.DOMString)) { host expr "${self}.ariaPlaceholder" }
-    pub fn set_ariaPlaceholder(self ∈ browser.Element, value ∈ js.DOMString) () { host stmt "${self}.ariaPlaceholder = ${value}" }
-    pub fn set_ariaPlaceholder_null(self ∈ browser.Element) () { host stmt "${self}.ariaPlaceholder = null" }
+    pub fn set_ariaPlaceholder(self ∈ browser.Element, value ∈ Option(js.DOMString)) () { host stmt "${self}.ariaPlaceholder = ${value}" }
     pub fn ariaPosInSet(self ∈ browser.Element) (Option(js.DOMString)) { host expr "${self}.ariaPosInSet" }
-    pub fn set_ariaPosInSet(self ∈ browser.Element, value ∈ js.DOMString) () { host stmt "${self}.ariaPosInSet = ${value}" }
-    pub fn set_ariaPosInSet_null(self ∈ browser.Element) () { host stmt "${self}.ariaPosInSet = null" }
+    pub fn set_ariaPosInSet(self ∈ browser.Element, value ∈ Option(js.DOMString)) () { host stmt "${self}.ariaPosInSet = ${value}" }
     pub fn ariaPressed(self ∈ browser.Element) (Option(js.DOMString)) { host expr "${self}.ariaPressed" }
-    pub fn set_ariaPressed(self ∈ browser.Element, value ∈ js.DOMString) () { host stmt "${self}.ariaPressed = ${value}" }
-    pub fn set_ariaPressed_null(self ∈ browser.Element) () { host stmt "${self}.ariaPressed = null" }
+    pub fn set_ariaPressed(self ∈ browser.Element, value ∈ Option(js.DOMString)) () { host stmt "${self}.ariaPressed = ${value}" }
     pub fn ariaReadOnly(self ∈ browser.Element) (Option(js.DOMString)) { host expr "${self}.ariaReadOnly" }
-    pub fn set_ariaReadOnly(self ∈ browser.Element, value ∈ js.DOMString) () { host stmt "${self}.ariaReadOnly = ${value}" }
-    pub fn set_ariaReadOnly_null(self ∈ browser.Element) () { host stmt "${self}.ariaReadOnly = null" }
+    pub fn set_ariaReadOnly(self ∈ browser.Element, value ∈ Option(js.DOMString)) () { host stmt "${self}.ariaReadOnly = ${value}" }
     pub fn ariaRelevant(self ∈ browser.Element) (Option(js.DOMString)) { host expr "${self}.ariaRelevant" }
-    pub fn set_ariaRelevant(self ∈ browser.Element, value ∈ js.DOMString) () { host stmt "${self}.ariaRelevant = ${value}" }
-    pub fn set_ariaRelevant_null(self ∈ browser.Element) () { host stmt "${self}.ariaRelevant = null" }
+    pub fn set_ariaRelevant(self ∈ browser.Element, value ∈ Option(js.DOMString)) () { host stmt "${self}.ariaRelevant = ${value}" }
     pub fn ariaRequired(self ∈ browser.Element) (Option(js.DOMString)) { host expr "${self}.ariaRequired" }
-    pub fn set_ariaRequired(self ∈ browser.Element, value ∈ js.DOMString) () { host stmt "${self}.ariaRequired = ${value}" }
-    pub fn set_ariaRequired_null(self ∈ browser.Element) () { host stmt "${self}.ariaRequired = null" }
+    pub fn set_ariaRequired(self ∈ browser.Element, value ∈ Option(js.DOMString)) () { host stmt "${self}.ariaRequired = ${value}" }
     pub fn ariaRoleDescription(self ∈ browser.Element) (Option(js.DOMString)) { host expr "${self}.ariaRoleDescription" }
-    pub fn set_ariaRoleDescription(self ∈ browser.Element, value ∈ js.DOMString) () { host stmt "${self}.ariaRoleDescription = ${value}" }
-    pub fn set_ariaRoleDescription_null(self ∈ browser.Element) () { host stmt "${self}.ariaRoleDescription = null" }
+    pub fn set_ariaRoleDescription(self ∈ browser.Element, value ∈ Option(js.DOMString)) () { host stmt "${self}.ariaRoleDescription = ${value}" }
     pub fn ariaRowCount(self ∈ browser.Element) (Option(js.DOMString)) { host expr "${self}.ariaRowCount" }
-    pub fn set_ariaRowCount(self ∈ browser.Element, value ∈ js.DOMString) () { host stmt "${self}.ariaRowCount = ${value}" }
-    pub fn set_ariaRowCount_null(self ∈ browser.Element) () { host stmt "${self}.ariaRowCount = null" }
+    pub fn set_ariaRowCount(self ∈ browser.Element, value ∈ Option(js.DOMString)) () { host stmt "${self}.ariaRowCount = ${value}" }
     pub fn ariaRowIndex(self ∈ browser.Element) (Option(js.DOMString)) { host expr "${self}.ariaRowIndex" }
-    pub fn set_ariaRowIndex(self ∈ browser.Element, value ∈ js.DOMString) () { host stmt "${self}.ariaRowIndex = ${value}" }
-    pub fn set_ariaRowIndex_null(self ∈ browser.Element) () { host stmt "${self}.ariaRowIndex = null" }
+    pub fn set_ariaRowIndex(self ∈ browser.Element, value ∈ Option(js.DOMString)) () { host stmt "${self}.ariaRowIndex = ${value}" }
     pub fn ariaRowIndexText(self ∈ browser.Element) (Option(js.DOMString)) { host expr "${self}.ariaRowIndexText" }
-    pub fn set_ariaRowIndexText(self ∈ browser.Element, value ∈ js.DOMString) () { host stmt "${self}.ariaRowIndexText = ${value}" }
-    pub fn set_ariaRowIndexText_null(self ∈ browser.Element) () { host stmt "${self}.ariaRowIndexText = null" }
+    pub fn set_ariaRowIndexText(self ∈ browser.Element, value ∈ Option(js.DOMString)) () { host stmt "${self}.ariaRowIndexText = ${value}" }
     pub fn ariaRowSpan(self ∈ browser.Element) (Option(js.DOMString)) { host expr "${self}.ariaRowSpan" }
-    pub fn set_ariaRowSpan(self ∈ browser.Element, value ∈ js.DOMString) () { host stmt "${self}.ariaRowSpan = ${value}" }
-    pub fn set_ariaRowSpan_null(self ∈ browser.Element) () { host stmt "${self}.ariaRowSpan = null" }
+    pub fn set_ariaRowSpan(self ∈ browser.Element, value ∈ Option(js.DOMString)) () { host stmt "${self}.ariaRowSpan = ${value}" }
     pub fn ariaSelected(self ∈ browser.Element) (Option(js.DOMString)) { host expr "${self}.ariaSelected" }
-    pub fn set_ariaSelected(self ∈ browser.Element, value ∈ js.DOMString) () { host stmt "${self}.ariaSelected = ${value}" }
-    pub fn set_ariaSelected_null(self ∈ browser.Element) () { host stmt "${self}.ariaSelected = null" }
+    pub fn set_ariaSelected(self ∈ browser.Element, value ∈ Option(js.DOMString)) () { host stmt "${self}.ariaSelected = ${value}" }
     pub fn ariaSetSize(self ∈ browser.Element) (Option(js.DOMString)) { host expr "${self}.ariaSetSize" }
-    pub fn set_ariaSetSize(self ∈ browser.Element, value ∈ js.DOMString) () { host stmt "${self}.ariaSetSize = ${value}" }
-    pub fn set_ariaSetSize_null(self ∈ browser.Element) () { host stmt "${self}.ariaSetSize = null" }
+    pub fn set_ariaSetSize(self ∈ browser.Element, value ∈ Option(js.DOMString)) () { host stmt "${self}.ariaSetSize = ${value}" }
     pub fn ariaSort(self ∈ browser.Element) (Option(js.DOMString)) { host expr "${self}.ariaSort" }
-    pub fn set_ariaSort(self ∈ browser.Element, value ∈ js.DOMString) () { host stmt "${self}.ariaSort = ${value}" }
-    pub fn set_ariaSort_null(self ∈ browser.Element) () { host stmt "${self}.ariaSort = null" }
+    pub fn set_ariaSort(self ∈ browser.Element, value ∈ Option(js.DOMString)) () { host stmt "${self}.ariaSort = ${value}" }
     pub fn ariaValueMax(self ∈ browser.Element) (Option(js.DOMString)) { host expr "${self}.ariaValueMax" }
-    pub fn set_ariaValueMax(self ∈ browser.Element, value ∈ js.DOMString) () { host stmt "${self}.ariaValueMax = ${value}" }
-    pub fn set_ariaValueMax_null(self ∈ browser.Element) () { host stmt "${self}.ariaValueMax = null" }
+    pub fn set_ariaValueMax(self ∈ browser.Element, value ∈ Option(js.DOMString)) () { host stmt "${self}.ariaValueMax = ${value}" }
     pub fn ariaValueMin(self ∈ browser.Element) (Option(js.DOMString)) { host expr "${self}.ariaValueMin" }
-    pub fn set_ariaValueMin(self ∈ browser.Element, value ∈ js.DOMString) () { host stmt "${self}.ariaValueMin = ${value}" }
-    pub fn set_ariaValueMin_null(self ∈ browser.Element) () { host stmt "${self}.ariaValueMin = null" }
+    pub fn set_ariaValueMin(self ∈ browser.Element, value ∈ Option(js.DOMString)) () { host stmt "${self}.ariaValueMin = ${value}" }
     pub fn ariaValueNow(self ∈ browser.Element) (Option(js.DOMString)) { host expr "${self}.ariaValueNow" }
-    pub fn set_ariaValueNow(self ∈ browser.Element, value ∈ js.DOMString) () { host stmt "${self}.ariaValueNow = ${value}" }
-    pub fn set_ariaValueNow_null(self ∈ browser.Element) () { host stmt "${self}.ariaValueNow = null" }
+    pub fn set_ariaValueNow(self ∈ browser.Element, value ∈ Option(js.DOMString)) () { host stmt "${self}.ariaValueNow = ${value}" }
     pub fn ariaValueText(self ∈ browser.Element) (Option(js.DOMString)) { host expr "${self}.ariaValueText" }
-    pub fn set_ariaValueText(self ∈ browser.Element, value ∈ js.DOMString) () { host stmt "${self}.ariaValueText = ${value}" }
-    pub fn set_ariaValueText_null(self ∈ browser.Element) () { host stmt "${self}.ariaValueText = null" }
+    pub fn set_ariaValueText(self ∈ browser.Element, value ∈ Option(js.DOMString)) () { host stmt "${self}.ariaValueText = ${value}" }
     pub fn ariaNotify(self ∈ browser.Element, announcement ∈ js.DOMString, options ∈ browser.AriaNotificationOptions optional) () { host stmt "${self}.ariaNotify(${announcement}, ${options})" }
-    pub fn animate(self ∈ browser.Element, keyframes ∈ browser.Value, options ∈ js.number optional) (browser.Animation) { host expr "${self}.animate(${keyframes}, ${options})" }
-    pub fn animate_null(self ∈ browser.Element, options ∈ js.number optional) (browser.Animation) { host expr "${self}.animate(null, ${options})" }
-    pub fn animate_KeyframeAnimationOptions(self ∈ browser.Element, keyframes ∈ browser.Value, options ∈ browser.KeyframeAnimationOptions) (browser.Animation) { host expr "${self}.animate(${keyframes}, ${options})" }
+    pub fn animate(self ∈ browser.Element, keyframes ∈ Option(browser.Value), options ∈ js.number optional) (browser.Animation) { host expr "${self}.animate(${keyframes}, ${options})" }
+    pub fn animate_KeyframeAnimationOptions(self ∈ browser.Element, keyframes ∈ Option(browser.Value), options ∈ browser.KeyframeAnimationOptions) (browser.Animation) { host expr "${self}.animate(${keyframes}, ${options})" }
     pub fn getAnimations(self ∈ browser.Element, options ∈ browser.GetAnimationsOptions optional) (r ∈ Array(browser.Animation)) ensure r ↦ _ { host expr "${self}.getAnimations(${options})" }
 }
 
 module browser/ElementCreationOptions {
     pub fn new() (browser.ElementCreationOptions) { host expr "({})" }
     pub fn customElementRegistry(self ∈ browser.ElementCreationOptions) (Option(browser.CustomElementRegistry)) { host expr "(${self}.customElementRegistry ?? null)" }
-    pub fn set_customElementRegistry(self ∈ browser.ElementCreationOptions, value ∈ browser.CustomElementRegistry) () { host stmt "${self}.customElementRegistry = ${value}" }
-    pub fn set_customElementRegistry_null(self ∈ browser.ElementCreationOptions) () { host stmt "${self}.customElementRegistry = null" }
+    pub fn set_customElementRegistry(self ∈ browser.ElementCreationOptions, value ∈ Option(browser.CustomElementRegistry)) () { host stmt "${self}.customElementRegistry = ${value}" }
     pub fn is(self ∈ browser.ElementCreationOptions) (Option(js.DOMString)) { host expr "(${self}.is ?? null)" }
     pub fn set_is(self ∈ browser.ElementCreationOptions, value ∈ js.DOMString) () { host stmt "${self}.is = ${value}" }
 }
@@ -918,13 +856,11 @@ module browser/NamedNodeMap {
     pub fn length(self ∈ browser.NamedNodeMap) (0..2^32-1) { host expr "${self}.length" }
     pub fn item(self ∈ browser.NamedNodeMap, index ∈ 0..2^32-1) (Option(browser.Attr)) { host expr "${self}.item(${index})" }
     pub fn getNamedItem(self ∈ browser.NamedNodeMap, qualifiedName ∈ js.DOMString) (Option(browser.Attr)) { host expr "${self}.getNamedItem(${qualifiedName})" }
-    pub fn getNamedItemNS(self ∈ browser.NamedNodeMap, namespace ∈ js.DOMString, localName ∈ js.DOMString) (Option(browser.Attr)) { host expr "${self}.getNamedItemNS(${namespace}, ${localName})" }
-    pub fn getNamedItemNS_null(self ∈ browser.NamedNodeMap, localName ∈ js.DOMString) (Option(browser.Attr)) { host expr "${self}.getNamedItemNS(null, ${localName})" }
+    pub fn getNamedItemNS(self ∈ browser.NamedNodeMap, namespace ∈ Option(js.DOMString), localName ∈ js.DOMString) (Option(browser.Attr)) { host expr "${self}.getNamedItemNS(${namespace}, ${localName})" }
     pub fn setNamedItem(self ∈ browser.NamedNodeMap, attr ∈ browser.Attr) (Option(browser.Attr)) { host expr "${self}.setNamedItem(${attr})" }
     pub fn setNamedItemNS(self ∈ browser.NamedNodeMap, attr ∈ browser.Attr) (Option(browser.Attr)) { host expr "${self}.setNamedItemNS(${attr})" }
     pub fn removeNamedItem(self ∈ browser.NamedNodeMap, qualifiedName ∈ js.DOMString) (browser.Attr) { host expr "${self}.removeNamedItem(${qualifiedName})" }
-    pub fn removeNamedItemNS(self ∈ browser.NamedNodeMap, namespace ∈ js.DOMString, localName ∈ js.DOMString) (browser.Attr) { host expr "${self}.removeNamedItemNS(${namespace}, ${localName})" }
-    pub fn removeNamedItemNS_null(self ∈ browser.NamedNodeMap, localName ∈ js.DOMString) (browser.Attr) { host expr "${self}.removeNamedItemNS(null, ${localName})" }
+    pub fn removeNamedItemNS(self ∈ browser.NamedNodeMap, namespace ∈ Option(js.DOMString), localName ∈ js.DOMString) (browser.Attr) { host expr "${self}.removeNamedItemNS(${namespace}, ${localName})" }
 }
 
 module browser/Node {
@@ -955,17 +891,13 @@ module browser/Node {
     pub fn previousSibling(self ∈ browser.Node) (Option(browser.Node)) { host expr "${self}.previousSibling" }
     pub fn nextSibling(self ∈ browser.Node) (Option(browser.Node)) { host expr "${self}.nextSibling" }
     pub fn nodeValue(self ∈ browser.Node) (Option(js.DOMString)) { host expr "${self}.nodeValue" }
-    pub fn set_nodeValue(self ∈ browser.Node, value ∈ js.DOMString) () { host stmt "${self}.nodeValue = ${value}" }
-    pub fn set_nodeValue_null(self ∈ browser.Node) () { host stmt "${self}.nodeValue = null" }
+    pub fn set_nodeValue(self ∈ browser.Node, value ∈ Option(js.DOMString)) () { host stmt "${self}.nodeValue = ${value}" }
     pub fn textContent(self ∈ browser.Node) (Option(js.DOMString)) { host expr "${self}.textContent" }
-    pub fn set_textContent(self ∈ browser.Node, value ∈ js.DOMString) () { host stmt "${self}.textContent = ${value}" }
-    pub fn set_textContent_null(self ∈ browser.Node) () { host stmt "${self}.textContent = null" }
+    pub fn set_textContent(self ∈ browser.Node, value ∈ Option(js.DOMString)) () { host stmt "${self}.textContent = ${value}" }
     pub fn normalize(self ∈ browser.Node) () { host stmt "${self}.normalize()" }
     pub fn cloneNode(self ∈ browser.Node, subtree ∈ Bool optional) (browser.Node) { host expr "${self}.cloneNode(${subtree})" }
-    pub fn isEqualNode(self ∈ browser.Node, otherNode ∈ browser.Node) (Bool) { host expr "${self}.isEqualNode(${otherNode})" }
-    pub fn isEqualNode_null(self ∈ browser.Node) (Bool) { host expr "${self}.isEqualNode(null)" }
-    pub fn isSameNode(self ∈ browser.Node, otherNode ∈ browser.Node) (Bool) { host expr "${self}.isSameNode(${otherNode})" }
-    pub fn isSameNode_null(self ∈ browser.Node) (Bool) { host expr "${self}.isSameNode(null)" }
+    pub fn isEqualNode(self ∈ browser.Node, otherNode ∈ Option(browser.Node)) (Bool) { host expr "${self}.isEqualNode(${otherNode})" }
+    pub fn isSameNode(self ∈ browser.Node, otherNode ∈ Option(browser.Node)) (Bool) { host expr "${self}.isSameNode(${otherNode})" }
     pub fn DOCUMENT_POSITION_DISCONNECTED() (0x01..0x01) pure { host expr "Node.DOCUMENT_POSITION_DISCONNECTED" }
     pub fn DOCUMENT_POSITION_PRECEDING() (0x02..0x02) pure { host expr "Node.DOCUMENT_POSITION_PRECEDING" }
     pub fn DOCUMENT_POSITION_FOLLOWING() (0x04..0x04) pure { host expr "Node.DOCUMENT_POSITION_FOLLOWING" }
@@ -973,16 +905,11 @@ module browser/Node {
     pub fn DOCUMENT_POSITION_CONTAINED_BY() (0x10..0x10) pure { host expr "Node.DOCUMENT_POSITION_CONTAINED_BY" }
     pub fn DOCUMENT_POSITION_IMPLEMENTATION_SPECIFIC() (0x20..0x20) pure { host expr "Node.DOCUMENT_POSITION_IMPLEMENTATION_SPECIFIC" }
     pub fn compareDocumentPosition(self ∈ browser.Node, other ∈ browser.Node) (0..65535) { host expr "${self}.compareDocumentPosition(${other})" }
-    pub fn contains(self ∈ browser.Node, other ∈ browser.Node) (Bool) { host expr "${self}.contains(${other})" }
-    pub fn contains_null(self ∈ browser.Node) (Bool) { host expr "${self}.contains(null)" }
-    pub fn lookupPrefix(self ∈ browser.Node, namespace ∈ js.DOMString) (Option(js.DOMString)) { host expr "${self}.lookupPrefix(${namespace})" }
-    pub fn lookupPrefix_null(self ∈ browser.Node) (Option(js.DOMString)) { host expr "${self}.lookupPrefix(null)" }
-    pub fn lookupNamespaceURI(self ∈ browser.Node, prefix ∈ js.DOMString) (Option(js.DOMString)) { host expr "${self}.lookupNamespaceURI(${prefix})" }
-    pub fn lookupNamespaceURI_null(self ∈ browser.Node) (Option(js.DOMString)) { host expr "${self}.lookupNamespaceURI(null)" }
-    pub fn isDefaultNamespace(self ∈ browser.Node, namespace ∈ js.DOMString) (Bool) { host expr "${self}.isDefaultNamespace(${namespace})" }
-    pub fn isDefaultNamespace_null(self ∈ browser.Node) (Bool) { host expr "${self}.isDefaultNamespace(null)" }
-    pub fn insertBefore(self ∈ browser.Node, node ∈ browser.Node, child ∈ browser.Node) (browser.Node) { host expr "${self}.insertBefore(${node}, ${child})" }
-    pub fn insertBefore_null(self ∈ browser.Node, node ∈ browser.Node) (browser.Node) { host expr "${self}.insertBefore(${node}, null)" }
+    pub fn contains(self ∈ browser.Node, other ∈ Option(browser.Node)) (Bool) { host expr "${self}.contains(${other})" }
+    pub fn lookupPrefix(self ∈ browser.Node, namespace ∈ Option(js.DOMString)) (Option(js.DOMString)) { host expr "${self}.lookupPrefix(${namespace})" }
+    pub fn lookupNamespaceURI(self ∈ browser.Node, prefix ∈ Option(js.DOMString)) (Option(js.DOMString)) { host expr "${self}.lookupNamespaceURI(${prefix})" }
+    pub fn isDefaultNamespace(self ∈ browser.Node, namespace ∈ Option(js.DOMString)) (Bool) { host expr "${self}.isDefaultNamespace(${namespace})" }
+    pub fn insertBefore(self ∈ browser.Node, node ∈ browser.Node, child ∈ Option(browser.Node)) (browser.Node) { host expr "${self}.insertBefore(${node}, ${child})" }
     pub fn appendChild(self ∈ browser.Node, node ∈ browser.Node) (browser.Node) { host expr "${self}.appendChild(${node})" }
     pub fn replaceChild(self ∈ browser.Node, node ∈ browser.Node, child ∈ browser.Node) (browser.Node) { host expr "${self}.replaceChild(${node}, ${child})" }
     pub fn removeChild(self ∈ browser.Node, child ∈ browser.Node) (browser.Node) { host expr "${self}.removeChild(${child})" }
@@ -1084,8 +1011,7 @@ module browser/ShadowRootInit {
     pub fn clonable(self ∈ browser.ShadowRootInit) (Option(Bool)) { host expr "(${self}.clonable ?? null)" }
     pub fn set_clonable(self ∈ browser.ShadowRootInit, value ∈ Bool) () { host stmt "${self}.clonable = ${value}" }
     pub fn customElementRegistry(self ∈ browser.ShadowRootInit) (Option(browser.CustomElementRegistry)) { host expr "(${self}.customElementRegistry ?? null)" }
-    pub fn set_customElementRegistry(self ∈ browser.ShadowRootInit, value ∈ browser.CustomElementRegistry) () { host stmt "${self}.customElementRegistry = ${value}" }
-    pub fn set_customElementRegistry_null(self ∈ browser.ShadowRootInit) () { host stmt "${self}.customElementRegistry = null" }
+    pub fn set_customElementRegistry(self ∈ browser.ShadowRootInit, value ∈ Option(browser.CustomElementRegistry)) () { host stmt "${self}.customElementRegistry = ${value}" }
 }
 
 module browser/ShadowRootMode {
@@ -1142,14 +1068,12 @@ module browser/XPathEvaluator {
     pub fn createExpression(self ∈ browser.XPathEvaluator, expression ∈ js.DOMString, resolver ∈ browser.XPathNSResolver optional) (result.Result(browser.XPathExpression, js.Error)) throws { host expr "${self}.createExpression(${expression}, ${resolver})" }
     pub fn createExpression_null(self ∈ browser.XPathEvaluator, expression ∈ js.DOMString) (result.Result(browser.XPathExpression, js.Error)) throws { host expr "${self}.createExpression(${expression}, null)" }
     pub fn createNSResolver(self ∈ browser.XPathEvaluator, nodeResolver ∈ browser.Node) (browser.Node) { host expr "${self}.createNSResolver(${nodeResolver})" }
-    pub fn evaluate(self ∈ browser.XPathEvaluator, expression ∈ js.DOMString, contextNode ∈ browser.Node, resolver ∈ browser.XPathNSResolver optional, type ∈ 0..65535 optional, result ∈ browser.XPathResult optional) (result.Result(browser.XPathResult, js.Error)) throws { host expr "${self}.evaluate(${expression}, ${contextNode}, ${resolver}, ${type}, ${result})" }
-    pub fn evaluate_null(self ∈ browser.XPathEvaluator, expression ∈ js.DOMString, contextNode ∈ browser.Node, type ∈ 0..65535 optional, result ∈ browser.XPathResult optional) (result.Result(browser.XPathResult, js.Error)) throws { host expr "${self}.evaluate(${expression}, ${contextNode}, null, ${type}, ${result})" }
-    pub fn evaluate_XPathNSResolver(self ∈ browser.XPathEvaluator, expression ∈ js.DOMString, contextNode ∈ browser.Node, resolver ∈ browser.XPathNSResolver, type ∈ 0..65535) (result.Result(browser.XPathResult, js.Error)) throws { host expr "${self}.evaluate(${expression}, ${contextNode}, ${resolver}, ${type}, null)" }
+    pub fn evaluate(self ∈ browser.XPathEvaluator, expression ∈ js.DOMString, contextNode ∈ browser.Node, resolver ∈ browser.XPathNSResolver optional, type ∈ 0..65535 optional, result ∈ Option(browser.XPathResult) optional) (result.Result(browser.XPathResult, js.Error)) throws { host expr "${self}.evaluate(${expression}, ${contextNode}, ${resolver}, ${type}, ${result})" }
+    pub fn evaluate_null(self ∈ browser.XPathEvaluator, expression ∈ js.DOMString, contextNode ∈ browser.Node, type ∈ 0..65535 optional, result ∈ Option(browser.XPathResult) optional) (result.Result(browser.XPathResult, js.Error)) throws { host expr "${self}.evaluate(${expression}, ${contextNode}, null, ${type}, ${result})" }
 }
 
 module browser/XPathExpression {
-    pub fn evaluate(self ∈ browser.XPathExpression, contextNode ∈ browser.Node, type ∈ 0..65535 optional, result ∈ browser.XPathResult optional) (browser.XPathResult) { host expr "${self}.evaluate(${contextNode}, ${type}, ${result})" }
-    pub fn evaluate_null(self ∈ browser.XPathExpression, contextNode ∈ browser.Node, type ∈ 0..65535) (browser.XPathResult) { host expr "${self}.evaluate(${contextNode}, ${type}, null)" }
+    pub fn evaluate(self ∈ browser.XPathExpression, contextNode ∈ browser.Node, type ∈ 0..65535 optional, result ∈ Option(browser.XPathResult) optional) (browser.XPathResult) { host expr "${self}.evaluate(${contextNode}, ${type}, ${result})" }
 }
 
 module browser/XPathResult {

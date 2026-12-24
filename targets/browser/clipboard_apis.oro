@@ -17,8 +17,7 @@ module browser/ClipboardEvent {
 module browser/ClipboardEventInit {
     pub fn new() (browser.ClipboardEventInit) { host expr "({})" }
     pub fn clipboardData(self ∈ browser.ClipboardEventInit) (Option(browser.DataTransfer)) { host expr "(${self}.clipboardData ?? null)" }
-    pub fn set_clipboardData(self ∈ browser.ClipboardEventInit, value ∈ browser.DataTransfer) () { host stmt "${self}.clipboardData = ${value}" }
-    pub fn set_clipboardData_null(self ∈ browser.ClipboardEventInit) () { host stmt "${self}.clipboardData = null" }
+    pub fn set_clipboardData(self ∈ browser.ClipboardEventInit, value ∈ Option(browser.DataTransfer)) () { host stmt "${self}.clipboardData = ${value}" }
 }
 
 module browser/ClipboardItem {

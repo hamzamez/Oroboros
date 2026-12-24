@@ -25,8 +25,7 @@ module browser/PushSubscriptionJSON {
     pub fn endpoint(self ∈ browser.PushSubscriptionJSON) (Option(String)) { host expr "(${self}.endpoint ?? null)" }
     pub fn set_endpoint(self ∈ browser.PushSubscriptionJSON, value ∈ js.DOMString) () { host stmt "${self}.endpoint = ${value}" }
     pub fn expirationTime(self ∈ browser.PushSubscriptionJSON) (Option(0..2^53-1)) { host expr "(${self}.expirationTime ?? null)" }
-    pub fn set_expirationTime(self ∈ browser.PushSubscriptionJSON, value ∈ 0..2^53-1) () { host stmt "${self}.expirationTime = ${value}" }
-    pub fn set_expirationTime_null(self ∈ browser.PushSubscriptionJSON) () { host stmt "${self}.expirationTime = null" }
+    pub fn set_expirationTime(self ∈ browser.PushSubscriptionJSON, value ∈ Option(0..2^53-1)) () { host stmt "${self}.expirationTime = ${value}" }
     pub fn keys(self ∈ browser.PushSubscriptionJSON) (Option(browser.PushSubscriptionKeys)) { host expr "(${self}.keys ?? null)" }
     pub fn set_keys(self ∈ browser.PushSubscriptionJSON, value ∈ browser.PushSubscriptionKeys) () { host stmt "${self}.keys = ${value}" }
 }

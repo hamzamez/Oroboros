@@ -30,9 +30,8 @@ module browser/IntersectionObserverEntry {
 module browser/IntersectionObserverInit {
     pub fn new() (browser.IntersectionObserverInit) { host expr "({})" }
     pub fn root(self ∈ browser.IntersectionObserverInit) (Option(browser.Value)) { host expr "(${self}.root ?? null)" }
-    pub fn set_root(self ∈ browser.IntersectionObserverInit, value ∈ browser.Element) () { host stmt "${self}.root = ${value}" }
+    pub fn set_root(self ∈ browser.IntersectionObserverInit, value ∈ Option(browser.Element)) () { host stmt "${self}.root = ${value}" }
     pub fn set_root_Document(self ∈ browser.IntersectionObserverInit, value ∈ browser.Document) () { host stmt "${self}.root = ${value}" }
-    pub fn set_root_null(self ∈ browser.IntersectionObserverInit) () { host stmt "${self}.root = null" }
     pub fn rootMargin(self ∈ browser.IntersectionObserverInit) (Option(js.DOMString)) { host expr "(${self}.rootMargin ?? null)" }
     pub fn set_rootMargin(self ∈ browser.IntersectionObserverInit, value ∈ js.DOMString) () { host stmt "${self}.rootMargin = ${value}" }
     pub fn scrollMargin(self ∈ browser.IntersectionObserverInit) (Option(js.DOMString)) { host expr "(${self}.scrollMargin ?? null)" }

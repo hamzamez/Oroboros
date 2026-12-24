@@ -12,8 +12,7 @@ module browser/MediaEncryptedEventInit {
     pub fn initDataType(self ∈ browser.MediaEncryptedEventInit) (Option(js.DOMString)) { host expr "(${self}.initDataType ?? null)" }
     pub fn set_initDataType(self ∈ browser.MediaEncryptedEventInit, value ∈ js.DOMString) () { host stmt "${self}.initDataType = ${value}" }
     pub fn initData(self ∈ browser.MediaEncryptedEventInit) (Option(browser.ArrayBuffer)) { host expr "(${self}.initData ?? null)" }
-    pub fn set_initData(self ∈ browser.MediaEncryptedEventInit, value ∈ browser.ArrayBuffer) () { host stmt "${self}.initData = ${value}" }
-    pub fn set_initData_null(self ∈ browser.MediaEncryptedEventInit) () { host stmt "${self}.initData = null" }
+    pub fn set_initData(self ∈ browser.MediaEncryptedEventInit, value ∈ Option(browser.ArrayBuffer)) () { host stmt "${self}.initData = ${value}" }
 }
 
 module browser/MediaKeyMessageEvent {
@@ -116,8 +115,7 @@ module browser/MediaKeySystemMediaCapability {
     pub fn contentType(self ∈ browser.MediaKeySystemMediaCapability) (Option(js.DOMString)) { host expr "(${self}.contentType ?? null)" }
     pub fn set_contentType(self ∈ browser.MediaKeySystemMediaCapability, value ∈ js.DOMString) () { host stmt "${self}.contentType = ${value}" }
     pub fn encryptionScheme(self ∈ browser.MediaKeySystemMediaCapability) (Option(js.DOMString)) { host expr "(${self}.encryptionScheme ?? null)" }
-    pub fn set_encryptionScheme(self ∈ browser.MediaKeySystemMediaCapability, value ∈ js.DOMString) () { host stmt "${self}.encryptionScheme = ${value}" }
-    pub fn set_encryptionScheme_null(self ∈ browser.MediaKeySystemMediaCapability) () { host stmt "${self}.encryptionScheme = null" }
+    pub fn set_encryptionScheme(self ∈ browser.MediaKeySystemMediaCapability, value ∈ Option(js.DOMString)) () { host stmt "${self}.encryptionScheme = ${value}" }
     pub fn robustness(self ∈ browser.MediaKeySystemMediaCapability) (Option(js.DOMString)) { host expr "(${self}.robustness ?? null)" }
     pub fn set_robustness(self ∈ browser.MediaKeySystemMediaCapability, value ∈ js.DOMString) () { host stmt "${self}.robustness = ${value}" }
 }

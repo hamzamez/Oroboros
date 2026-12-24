@@ -22,11 +22,9 @@ module browser/CookieInit {
     pub fn value(self ∈ browser.CookieInit) (String) { host expr "${self}.value" }
     pub fn set_value(self ∈ browser.CookieInit, value ∈ js.DOMString) () { host stmt "${self}.value = ${value}" }
     pub fn expires(self ∈ browser.CookieInit) (Option(F64)) { host expr "(${self}.expires ?? null)" }
-    pub fn set_expires(self ∈ browser.CookieInit, value ∈ F64) () { host stmt "${self}.expires = ${value}" }
-    pub fn set_expires_null(self ∈ browser.CookieInit) () { host stmt "${self}.expires = null" }
+    pub fn set_expires(self ∈ browser.CookieInit, value ∈ Option(F64)) () { host stmt "${self}.expires = ${value}" }
     pub fn domain(self ∈ browser.CookieInit) (Option(String)) { host expr "(${self}.domain ?? null)" }
-    pub fn set_domain(self ∈ browser.CookieInit, value ∈ js.DOMString) () { host stmt "${self}.domain = ${value}" }
-    pub fn set_domain_null(self ∈ browser.CookieInit) () { host stmt "${self}.domain = null" }
+    pub fn set_domain(self ∈ browser.CookieInit, value ∈ Option(js.DOMString)) () { host stmt "${self}.domain = ${value}" }
     pub fn path(self ∈ browser.CookieInit) (Option(String)) { host expr "(${self}.path ?? null)" }
     pub fn set_path(self ∈ browser.CookieInit, value ∈ js.DOMString) () { host stmt "${self}.path = ${value}" }
     pub fn sameSite(self ∈ browser.CookieInit) (Option(browser.CookieSameSite)) { host expr "(${self}.sameSite ?? null)" }
@@ -67,8 +65,7 @@ module browser/CookieStoreDeleteOptions {
     pub fn name(self ∈ browser.CookieStoreDeleteOptions) (String) { host expr "${self}.name" }
     pub fn set_name(self ∈ browser.CookieStoreDeleteOptions, value ∈ js.DOMString) () { host stmt "${self}.name = ${value}" }
     pub fn domain(self ∈ browser.CookieStoreDeleteOptions) (Option(String)) { host expr "(${self}.domain ?? null)" }
-    pub fn set_domain(self ∈ browser.CookieStoreDeleteOptions, value ∈ js.DOMString) () { host stmt "${self}.domain = ${value}" }
-    pub fn set_domain_null(self ∈ browser.CookieStoreDeleteOptions) () { host stmt "${self}.domain = null" }
+    pub fn set_domain(self ∈ browser.CookieStoreDeleteOptions, value ∈ Option(js.DOMString)) () { host stmt "${self}.domain = ${value}" }
     pub fn path(self ∈ browser.CookieStoreDeleteOptions) (Option(String)) { host expr "(${self}.path ?? null)" }
     pub fn set_path(self ∈ browser.CookieStoreDeleteOptions, value ∈ js.DOMString) () { host stmt "${self}.path = ${value}" }
     pub fn partitioned(self ∈ browser.CookieStoreDeleteOptions) (Option(Bool)) { host expr "(${self}.partitioned ?? null)" }

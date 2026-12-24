@@ -5,8 +5,7 @@ module browser/Report {
     pub fn url(self ∈ browser.Report) (Option(js.DOMString)) { host expr "(${self}.url ?? null)" }
     pub fn set_url(self ∈ browser.Report, value ∈ js.DOMString) () { host stmt "${self}.url = ${value}" }
     pub fn body(self ∈ browser.Report) (Option(browser.ReportBody)) { host expr "(${self}.body ?? null)" }
-    pub fn set_body(self ∈ browser.Report, value ∈ browser.ReportBody) () { host stmt "${self}.body = ${value}" }
-    pub fn set_body_null(self ∈ browser.Report) () { host stmt "${self}.body = null" }
+    pub fn set_body(self ∈ browser.Report, value ∈ Option(browser.ReportBody)) () { host stmt "${self}.body = ${value}" }
 }
 
 module browser/ReportBody {

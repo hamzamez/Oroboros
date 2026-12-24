@@ -344,17 +344,13 @@ module browser/VideoColorSpace {
 module browser/VideoColorSpaceInit {
     pub fn new() (browser.VideoColorSpaceInit) { host expr "({})" }
     pub fn primaries(self ∈ browser.VideoColorSpaceInit) (Option(browser.VideoColorPrimaries)) { host expr "(${self}.primaries ?? null)" }
-    pub fn set_primaries(self ∈ browser.VideoColorSpaceInit, value ∈ browser.VideoColorPrimaries) () { host stmt "${self}.primaries = ${value}" }
-    pub fn set_primaries_null(self ∈ browser.VideoColorSpaceInit) () { host stmt "${self}.primaries = null" }
+    pub fn set_primaries(self ∈ browser.VideoColorSpaceInit, value ∈ Option(browser.VideoColorPrimaries)) () { host stmt "${self}.primaries = ${value}" }
     pub fn transfer(self ∈ browser.VideoColorSpaceInit) (Option(browser.VideoTransferCharacteristics)) { host expr "(${self}.transfer ?? null)" }
-    pub fn set_transfer(self ∈ browser.VideoColorSpaceInit, value ∈ browser.VideoTransferCharacteristics) () { host stmt "${self}.transfer = ${value}" }
-    pub fn set_transfer_null(self ∈ browser.VideoColorSpaceInit) () { host stmt "${self}.transfer = null" }
+    pub fn set_transfer(self ∈ browser.VideoColorSpaceInit, value ∈ Option(browser.VideoTransferCharacteristics)) () { host stmt "${self}.transfer = ${value}" }
     pub fn matrix(self ∈ browser.VideoColorSpaceInit) (Option(browser.VideoMatrixCoefficients)) { host expr "(${self}.matrix ?? null)" }
-    pub fn set_matrix(self ∈ browser.VideoColorSpaceInit, value ∈ browser.VideoMatrixCoefficients) () { host stmt "${self}.matrix = ${value}" }
-    pub fn set_matrix_null(self ∈ browser.VideoColorSpaceInit) () { host stmt "${self}.matrix = null" }
+    pub fn set_matrix(self ∈ browser.VideoColorSpaceInit, value ∈ Option(browser.VideoMatrixCoefficients)) () { host stmt "${self}.matrix = ${value}" }
     pub fn fullRange(self ∈ browser.VideoColorSpaceInit) (Option(Bool)) { host expr "(${self}.fullRange ?? null)" }
-    pub fn set_fullRange(self ∈ browser.VideoColorSpaceInit, value ∈ Bool) () { host stmt "${self}.fullRange = ${value}" }
-    pub fn set_fullRange_null(self ∈ browser.VideoColorSpaceInit) () { host stmt "${self}.fullRange = null" }
+    pub fn set_fullRange(self ∈ browser.VideoColorSpaceInit, value ∈ Option(Bool)) () { host stmt "${self}.fullRange = ${value}" }
 }
 
 module browser/VideoDecoder {

@@ -221,8 +221,7 @@ module browser/SpeechSynthesisUtterance {
     pub fn lang(self ∈ browser.SpeechSynthesisUtterance) (js.DOMString) { host expr "${self}.lang" }
     pub fn set_lang(self ∈ browser.SpeechSynthesisUtterance, value ∈ js.DOMString) () { host stmt "${self}.lang = ${value}" }
     pub fn voice(self ∈ browser.SpeechSynthesisUtterance) (Option(browser.SpeechSynthesisVoice)) { host expr "${self}.voice" }
-    pub fn set_voice(self ∈ browser.SpeechSynthesisUtterance, value ∈ browser.SpeechSynthesisVoice) () { host stmt "${self}.voice = ${value}" }
-    pub fn set_voice_null(self ∈ browser.SpeechSynthesisUtterance) () { host stmt "${self}.voice = null" }
+    pub fn set_voice(self ∈ browser.SpeechSynthesisUtterance, value ∈ Option(browser.SpeechSynthesisVoice)) () { host stmt "${self}.voice = ${value}" }
     pub fn volume(self ∈ browser.SpeechSynthesisUtterance) (F64) { host expr "${self}.volume" }
     pub fn set_volume(self ∈ browser.SpeechSynthesisUtterance, value ∈ F64) () { host stmt "${self}.volume = ${value}" }
     pub fn rate(self ∈ browser.SpeechSynthesisUtterance) (F64) { host expr "${self}.rate" }

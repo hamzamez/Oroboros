@@ -365,14 +365,10 @@ module browser/WebGLRenderingContext {
     pub fn activeTexture(self ∈ browser.WebGLRenderingContext, texture ∈ 0..2^32-1) () { host stmt "${self}.activeTexture(${texture})" }
     pub fn attachShader(self ∈ browser.WebGLRenderingContext, program ∈ browser.WebGLProgram, shader ∈ browser.WebGLShader) () { host stmt "${self}.attachShader(${program}, ${shader})" }
     pub fn bindAttribLocation(self ∈ browser.WebGLRenderingContext, program ∈ browser.WebGLProgram, index ∈ 0..2^32-1, name ∈ js.DOMString) () { host stmt "${self}.bindAttribLocation(${program}, ${index}, ${name})" }
-    pub fn bindBuffer(self ∈ browser.WebGLRenderingContext, target ∈ 0..2^32-1, buffer ∈ browser.WebGLBuffer) () { host stmt "${self}.bindBuffer(${target}, ${buffer})" }
-    pub fn bindBuffer_null(self ∈ browser.WebGLRenderingContext, target ∈ 0..2^32-1) () { host stmt "${self}.bindBuffer(${target}, null)" }
-    pub fn bindFramebuffer(self ∈ browser.WebGLRenderingContext, target ∈ 0..2^32-1, framebuffer ∈ browser.WebGLFramebuffer) () { host stmt "${self}.bindFramebuffer(${target}, ${framebuffer})" }
-    pub fn bindFramebuffer_null(self ∈ browser.WebGLRenderingContext, target ∈ 0..2^32-1) () { host stmt "${self}.bindFramebuffer(${target}, null)" }
-    pub fn bindRenderbuffer(self ∈ browser.WebGLRenderingContext, target ∈ 0..2^32-1, renderbuffer ∈ browser.WebGLRenderbuffer) () { host stmt "${self}.bindRenderbuffer(${target}, ${renderbuffer})" }
-    pub fn bindRenderbuffer_null(self ∈ browser.WebGLRenderingContext, target ∈ 0..2^32-1) () { host stmt "${self}.bindRenderbuffer(${target}, null)" }
-    pub fn bindTexture(self ∈ browser.WebGLRenderingContext, target ∈ 0..2^32-1, texture ∈ browser.WebGLTexture) () { host stmt "${self}.bindTexture(${target}, ${texture})" }
-    pub fn bindTexture_null(self ∈ browser.WebGLRenderingContext, target ∈ 0..2^32-1) () { host stmt "${self}.bindTexture(${target}, null)" }
+    pub fn bindBuffer(self ∈ browser.WebGLRenderingContext, target ∈ 0..2^32-1, buffer ∈ Option(browser.WebGLBuffer)) () { host stmt "${self}.bindBuffer(${target}, ${buffer})" }
+    pub fn bindFramebuffer(self ∈ browser.WebGLRenderingContext, target ∈ 0..2^32-1, framebuffer ∈ Option(browser.WebGLFramebuffer)) () { host stmt "${self}.bindFramebuffer(${target}, ${framebuffer})" }
+    pub fn bindRenderbuffer(self ∈ browser.WebGLRenderingContext, target ∈ 0..2^32-1, renderbuffer ∈ Option(browser.WebGLRenderbuffer)) () { host stmt "${self}.bindRenderbuffer(${target}, ${renderbuffer})" }
+    pub fn bindTexture(self ∈ browser.WebGLRenderingContext, target ∈ 0..2^32-1, texture ∈ Option(browser.WebGLTexture)) () { host stmt "${self}.bindTexture(${target}, ${texture})" }
     pub fn blendColor(self ∈ browser.WebGLRenderingContext, red ∈ js.number, green ∈ js.number, blue ∈ js.number, alpha ∈ js.number) () { host stmt "${self}.blendColor(${red}, ${green}, ${blue}, ${alpha})" }
     pub fn blendEquation(self ∈ browser.WebGLRenderingContext, mode ∈ 0..2^32-1) () { host stmt "${self}.blendEquation(${mode})" }
     pub fn blendEquationSeparate(self ∈ browser.WebGLRenderingContext, modeRGB ∈ 0..2^32-1, modeAlpha ∈ 0..2^32-1) () { host stmt "${self}.blendEquationSeparate(${modeRGB}, ${modeAlpha})" }
@@ -394,18 +390,12 @@ module browser/WebGLRenderingContext {
     pub fn createShader(self ∈ browser.WebGLRenderingContext, type ∈ 0..2^32-1) (Option(browser.WebGLShader)) { host expr "${self}.createShader(${type})" }
     pub fn createTexture(self ∈ browser.WebGLRenderingContext) (browser.WebGLTexture) { host expr "${self}.createTexture()" }
     pub fn cullFace(self ∈ browser.WebGLRenderingContext, mode ∈ 0..2^32-1) () { host stmt "${self}.cullFace(${mode})" }
-    pub fn deleteBuffer(self ∈ browser.WebGLRenderingContext, buffer ∈ browser.WebGLBuffer) () { host stmt "${self}.deleteBuffer(${buffer})" }
-    pub fn deleteBuffer_null(self ∈ browser.WebGLRenderingContext) () { host stmt "${self}.deleteBuffer(null)" }
-    pub fn deleteFramebuffer(self ∈ browser.WebGLRenderingContext, framebuffer ∈ browser.WebGLFramebuffer) () { host stmt "${self}.deleteFramebuffer(${framebuffer})" }
-    pub fn deleteFramebuffer_null(self ∈ browser.WebGLRenderingContext) () { host stmt "${self}.deleteFramebuffer(null)" }
-    pub fn deleteProgram(self ∈ browser.WebGLRenderingContext, program ∈ browser.WebGLProgram) () { host stmt "${self}.deleteProgram(${program})" }
-    pub fn deleteProgram_null(self ∈ browser.WebGLRenderingContext) () { host stmt "${self}.deleteProgram(null)" }
-    pub fn deleteRenderbuffer(self ∈ browser.WebGLRenderingContext, renderbuffer ∈ browser.WebGLRenderbuffer) () { host stmt "${self}.deleteRenderbuffer(${renderbuffer})" }
-    pub fn deleteRenderbuffer_null(self ∈ browser.WebGLRenderingContext) () { host stmt "${self}.deleteRenderbuffer(null)" }
-    pub fn deleteShader(self ∈ browser.WebGLRenderingContext, shader ∈ browser.WebGLShader) () { host stmt "${self}.deleteShader(${shader})" }
-    pub fn deleteShader_null(self ∈ browser.WebGLRenderingContext) () { host stmt "${self}.deleteShader(null)" }
-    pub fn deleteTexture(self ∈ browser.WebGLRenderingContext, texture ∈ browser.WebGLTexture) () { host stmt "${self}.deleteTexture(${texture})" }
-    pub fn deleteTexture_null(self ∈ browser.WebGLRenderingContext) () { host stmt "${self}.deleteTexture(null)" }
+    pub fn deleteBuffer(self ∈ browser.WebGLRenderingContext, buffer ∈ Option(browser.WebGLBuffer)) () { host stmt "${self}.deleteBuffer(${buffer})" }
+    pub fn deleteFramebuffer(self ∈ browser.WebGLRenderingContext, framebuffer ∈ Option(browser.WebGLFramebuffer)) () { host stmt "${self}.deleteFramebuffer(${framebuffer})" }
+    pub fn deleteProgram(self ∈ browser.WebGLRenderingContext, program ∈ Option(browser.WebGLProgram)) () { host stmt "${self}.deleteProgram(${program})" }
+    pub fn deleteRenderbuffer(self ∈ browser.WebGLRenderingContext, renderbuffer ∈ Option(browser.WebGLRenderbuffer)) () { host stmt "${self}.deleteRenderbuffer(${renderbuffer})" }
+    pub fn deleteShader(self ∈ browser.WebGLRenderingContext, shader ∈ Option(browser.WebGLShader)) () { host stmt "${self}.deleteShader(${shader})" }
+    pub fn deleteTexture(self ∈ browser.WebGLRenderingContext, texture ∈ Option(browser.WebGLTexture)) () { host stmt "${self}.deleteTexture(${texture})" }
     pub fn depthFunc(self ∈ browser.WebGLRenderingContext, func ∈ 0..2^32-1) () { host stmt "${self}.depthFunc(${func})" }
     pub fn depthMask(self ∈ browser.WebGLRenderingContext, flag ∈ Bool) () { host stmt "${self}.depthMask(${flag})" }
     pub fn depthRange(self ∈ browser.WebGLRenderingContext, zNear ∈ js.number, zFar ∈ js.number) () { host stmt "${self}.depthRange(${zNear}, ${zFar})" }
@@ -418,10 +408,8 @@ module browser/WebGLRenderingContext {
     pub fn enableVertexAttribArray(self ∈ browser.WebGLRenderingContext, index ∈ 0..2^32-1) () { host stmt "${self}.enableVertexAttribArray(${index})" }
     pub fn finish(self ∈ browser.WebGLRenderingContext) () { host stmt "${self}.finish()" }
     pub fn flush(self ∈ browser.WebGLRenderingContext) () { host stmt "${self}.flush()" }
-    pub fn framebufferRenderbuffer(self ∈ browser.WebGLRenderingContext, target ∈ 0..2^32-1, attachment ∈ 0..2^32-1, renderbuffertarget ∈ 0..2^32-1, renderbuffer ∈ browser.WebGLRenderbuffer) () { host stmt "${self}.framebufferRenderbuffer(${target}, ${attachment}, ${renderbuffertarget}, ${renderbuffer})" }
-    pub fn framebufferRenderbuffer_null(self ∈ browser.WebGLRenderingContext, target ∈ 0..2^32-1, attachment ∈ 0..2^32-1, renderbuffertarget ∈ 0..2^32-1) () { host stmt "${self}.framebufferRenderbuffer(${target}, ${attachment}, ${renderbuffertarget}, null)" }
-    pub fn framebufferTexture2D(self ∈ browser.WebGLRenderingContext, target ∈ 0..2^32-1, attachment ∈ 0..2^32-1, textarget ∈ 0..2^32-1, texture ∈ browser.WebGLTexture, level ∈ -2^31..2^31-1) () { host stmt "${self}.framebufferTexture2D(${target}, ${attachment}, ${textarget}, ${texture}, ${level})" }
-    pub fn framebufferTexture2D_null(self ∈ browser.WebGLRenderingContext, target ∈ 0..2^32-1, attachment ∈ 0..2^32-1, textarget ∈ 0..2^32-1, level ∈ -2^31..2^31-1) () { host stmt "${self}.framebufferTexture2D(${target}, ${attachment}, ${textarget}, null, ${level})" }
+    pub fn framebufferRenderbuffer(self ∈ browser.WebGLRenderingContext, target ∈ 0..2^32-1, attachment ∈ 0..2^32-1, renderbuffertarget ∈ 0..2^32-1, renderbuffer ∈ Option(browser.WebGLRenderbuffer)) () { host stmt "${self}.framebufferRenderbuffer(${target}, ${attachment}, ${renderbuffertarget}, ${renderbuffer})" }
+    pub fn framebufferTexture2D(self ∈ browser.WebGLRenderingContext, target ∈ 0..2^32-1, attachment ∈ 0..2^32-1, textarget ∈ 0..2^32-1, texture ∈ Option(browser.WebGLTexture), level ∈ -2^31..2^31-1) () { host stmt "${self}.framebufferTexture2D(${target}, ${attachment}, ${textarget}, ${texture}, ${level})" }
     pub fn frontFace(self ∈ browser.WebGLRenderingContext, mode ∈ 0..2^32-1) () { host stmt "${self}.frontFace(${mode})" }
     pub fn generateMipmap(self ∈ browser.WebGLRenderingContext, target ∈ 0..2^32-1) () { host stmt "${self}.generateMipmap(${target})" }
     pub fn getActiveAttrib(self ∈ browser.WebGLRenderingContext, program ∈ browser.WebGLProgram, index ∈ 0..2^32-1) (Option(browser.WebGLActiveInfo)) { host expr "${self}.getActiveAttrib(${program}, ${index})" }
@@ -445,19 +433,13 @@ module browser/WebGLRenderingContext {
     pub fn getVertexAttrib(self ∈ browser.WebGLRenderingContext, index ∈ 0..2^32-1, pname ∈ 0..2^32-1) (browser.Value) { host expr "${self}.getVertexAttrib(${index}, ${pname})" }
     pub fn getVertexAttribOffset(self ∈ browser.WebGLRenderingContext, index ∈ 0..2^32-1, pname ∈ 0..2^32-1) (-2^53+1..2^53-1) { host expr "${self}.getVertexAttribOffset(${index}, ${pname})" }
     pub fn hint(self ∈ browser.WebGLRenderingContext, target ∈ 0..2^32-1, mode ∈ 0..2^32-1) () { host stmt "${self}.hint(${target}, ${mode})" }
-    pub fn isBuffer(self ∈ browser.WebGLRenderingContext, buffer ∈ browser.WebGLBuffer) (Bool) { host expr "${self}.isBuffer(${buffer})" }
-    pub fn isBuffer_null(self ∈ browser.WebGLRenderingContext) (Bool) { host expr "${self}.isBuffer(null)" }
+    pub fn isBuffer(self ∈ browser.WebGLRenderingContext, buffer ∈ Option(browser.WebGLBuffer)) (Bool) { host expr "${self}.isBuffer(${buffer})" }
     pub fn isEnabled(self ∈ browser.WebGLRenderingContext, cap ∈ 0..2^32-1) (Bool) { host expr "${self}.isEnabled(${cap})" }
-    pub fn isFramebuffer(self ∈ browser.WebGLRenderingContext, framebuffer ∈ browser.WebGLFramebuffer) (Bool) { host expr "${self}.isFramebuffer(${framebuffer})" }
-    pub fn isFramebuffer_null(self ∈ browser.WebGLRenderingContext) (Bool) { host expr "${self}.isFramebuffer(null)" }
-    pub fn isProgram(self ∈ browser.WebGLRenderingContext, program ∈ browser.WebGLProgram) (Bool) { host expr "${self}.isProgram(${program})" }
-    pub fn isProgram_null(self ∈ browser.WebGLRenderingContext) (Bool) { host expr "${self}.isProgram(null)" }
-    pub fn isRenderbuffer(self ∈ browser.WebGLRenderingContext, renderbuffer ∈ browser.WebGLRenderbuffer) (Bool) { host expr "${self}.isRenderbuffer(${renderbuffer})" }
-    pub fn isRenderbuffer_null(self ∈ browser.WebGLRenderingContext) (Bool) { host expr "${self}.isRenderbuffer(null)" }
-    pub fn isShader(self ∈ browser.WebGLRenderingContext, shader ∈ browser.WebGLShader) (Bool) { host expr "${self}.isShader(${shader})" }
-    pub fn isShader_null(self ∈ browser.WebGLRenderingContext) (Bool) { host expr "${self}.isShader(null)" }
-    pub fn isTexture(self ∈ browser.WebGLRenderingContext, texture ∈ browser.WebGLTexture) (Bool) { host expr "${self}.isTexture(${texture})" }
-    pub fn isTexture_null(self ∈ browser.WebGLRenderingContext) (Bool) { host expr "${self}.isTexture(null)" }
+    pub fn isFramebuffer(self ∈ browser.WebGLRenderingContext, framebuffer ∈ Option(browser.WebGLFramebuffer)) (Bool) { host expr "${self}.isFramebuffer(${framebuffer})" }
+    pub fn isProgram(self ∈ browser.WebGLRenderingContext, program ∈ Option(browser.WebGLProgram)) (Bool) { host expr "${self}.isProgram(${program})" }
+    pub fn isRenderbuffer(self ∈ browser.WebGLRenderingContext, renderbuffer ∈ Option(browser.WebGLRenderbuffer)) (Bool) { host expr "${self}.isRenderbuffer(${renderbuffer})" }
+    pub fn isShader(self ∈ browser.WebGLRenderingContext, shader ∈ Option(browser.WebGLShader)) (Bool) { host expr "${self}.isShader(${shader})" }
+    pub fn isTexture(self ∈ browser.WebGLRenderingContext, texture ∈ Option(browser.WebGLTexture)) (Bool) { host expr "${self}.isTexture(${texture})" }
     pub fn lineWidth(self ∈ browser.WebGLRenderingContext, width ∈ js.number) () { host stmt "${self}.lineWidth(${width})" }
     pub fn linkProgram(self ∈ browser.WebGLRenderingContext, program ∈ browser.WebGLProgram) () { host stmt "${self}.linkProgram(${program})" }
     pub fn pixelStorei(self ∈ browser.WebGLRenderingContext, pname ∈ 0..2^32-1, param ∈ -2^31..2^31-1) () { host stmt "${self}.pixelStorei(${pname}, ${param})" }
@@ -474,24 +456,15 @@ module browser/WebGLRenderingContext {
     pub fn stencilOpSeparate(self ∈ browser.WebGLRenderingContext, face ∈ 0..2^32-1, fail ∈ 0..2^32-1, zfail ∈ 0..2^32-1, zpass ∈ 0..2^32-1) () { host stmt "${self}.stencilOpSeparate(${face}, ${fail}, ${zfail}, ${zpass})" }
     pub fn texParameterf(self ∈ browser.WebGLRenderingContext, target ∈ 0..2^32-1, pname ∈ 0..2^32-1, param ∈ js.number) () { host stmt "${self}.texParameterf(${target}, ${pname}, ${param})" }
     pub fn texParameteri(self ∈ browser.WebGLRenderingContext, target ∈ 0..2^32-1, pname ∈ 0..2^32-1, param ∈ -2^31..2^31-1) () { host stmt "${self}.texParameteri(${target}, ${pname}, ${param})" }
-    pub fn uniform1f(self ∈ browser.WebGLRenderingContext, location ∈ browser.WebGLUniformLocation, x ∈ js.number) () { host stmt "${self}.uniform1f(${location}, ${x})" }
-    pub fn uniform1f_null(self ∈ browser.WebGLRenderingContext, x ∈ js.number) () { host stmt "${self}.uniform1f(null, ${x})" }
-    pub fn uniform2f(self ∈ browser.WebGLRenderingContext, location ∈ browser.WebGLUniformLocation, x ∈ js.number, y ∈ js.number) () { host stmt "${self}.uniform2f(${location}, ${x}, ${y})" }
-    pub fn uniform2f_null(self ∈ browser.WebGLRenderingContext, x ∈ js.number, y ∈ js.number) () { host stmt "${self}.uniform2f(null, ${x}, ${y})" }
-    pub fn uniform3f(self ∈ browser.WebGLRenderingContext, location ∈ browser.WebGLUniformLocation, x ∈ js.number, y ∈ js.number, z ∈ js.number) () { host stmt "${self}.uniform3f(${location}, ${x}, ${y}, ${z})" }
-    pub fn uniform3f_null(self ∈ browser.WebGLRenderingContext, x ∈ js.number, y ∈ js.number, z ∈ js.number) () { host stmt "${self}.uniform3f(null, ${x}, ${y}, ${z})" }
-    pub fn uniform4f(self ∈ browser.WebGLRenderingContext, location ∈ browser.WebGLUniformLocation, x ∈ js.number, y ∈ js.number, z ∈ js.number, w ∈ js.number) () { host stmt "${self}.uniform4f(${location}, ${x}, ${y}, ${z}, ${w})" }
-    pub fn uniform4f_null(self ∈ browser.WebGLRenderingContext, x ∈ js.number, y ∈ js.number, z ∈ js.number, w ∈ js.number) () { host stmt "${self}.uniform4f(null, ${x}, ${y}, ${z}, ${w})" }
-    pub fn uniform1i(self ∈ browser.WebGLRenderingContext, location ∈ browser.WebGLUniformLocation, x ∈ -2^31..2^31-1) () { host stmt "${self}.uniform1i(${location}, ${x})" }
-    pub fn uniform1i_null(self ∈ browser.WebGLRenderingContext, x ∈ -2^31..2^31-1) () { host stmt "${self}.uniform1i(null, ${x})" }
-    pub fn uniform2i(self ∈ browser.WebGLRenderingContext, location ∈ browser.WebGLUniformLocation, x ∈ -2^31..2^31-1, y ∈ -2^31..2^31-1) () { host stmt "${self}.uniform2i(${location}, ${x}, ${y})" }
-    pub fn uniform2i_null(self ∈ browser.WebGLRenderingContext, x ∈ -2^31..2^31-1, y ∈ -2^31..2^31-1) () { host stmt "${self}.uniform2i(null, ${x}, ${y})" }
-    pub fn uniform3i(self ∈ browser.WebGLRenderingContext, location ∈ browser.WebGLUniformLocation, x ∈ -2^31..2^31-1, y ∈ -2^31..2^31-1, z ∈ -2^31..2^31-1) () { host stmt "${self}.uniform3i(${location}, ${x}, ${y}, ${z})" }
-    pub fn uniform3i_null(self ∈ browser.WebGLRenderingContext, x ∈ -2^31..2^31-1, y ∈ -2^31..2^31-1, z ∈ -2^31..2^31-1) () { host stmt "${self}.uniform3i(null, ${x}, ${y}, ${z})" }
-    pub fn uniform4i(self ∈ browser.WebGLRenderingContext, location ∈ browser.WebGLUniformLocation, x ∈ -2^31..2^31-1, y ∈ -2^31..2^31-1, z ∈ -2^31..2^31-1, w ∈ -2^31..2^31-1) () { host stmt "${self}.uniform4i(${location}, ${x}, ${y}, ${z}, ${w})" }
-    pub fn uniform4i_null(self ∈ browser.WebGLRenderingContext, x ∈ -2^31..2^31-1, y ∈ -2^31..2^31-1, z ∈ -2^31..2^31-1, w ∈ -2^31..2^31-1) () { host stmt "${self}.uniform4i(null, ${x}, ${y}, ${z}, ${w})" }
-    pub fn useProgram(self ∈ browser.WebGLRenderingContext, program ∈ browser.WebGLProgram) () { host stmt "${self}.useProgram(${program})" }
-    pub fn useProgram_null(self ∈ browser.WebGLRenderingContext) () { host stmt "${self}.useProgram(null)" }
+    pub fn uniform1f(self ∈ browser.WebGLRenderingContext, location ∈ Option(browser.WebGLUniformLocation), x ∈ js.number) () { host stmt "${self}.uniform1f(${location}, ${x})" }
+    pub fn uniform2f(self ∈ browser.WebGLRenderingContext, location ∈ Option(browser.WebGLUniformLocation), x ∈ js.number, y ∈ js.number) () { host stmt "${self}.uniform2f(${location}, ${x}, ${y})" }
+    pub fn uniform3f(self ∈ browser.WebGLRenderingContext, location ∈ Option(browser.WebGLUniformLocation), x ∈ js.number, y ∈ js.number, z ∈ js.number) () { host stmt "${self}.uniform3f(${location}, ${x}, ${y}, ${z})" }
+    pub fn uniform4f(self ∈ browser.WebGLRenderingContext, location ∈ Option(browser.WebGLUniformLocation), x ∈ js.number, y ∈ js.number, z ∈ js.number, w ∈ js.number) () { host stmt "${self}.uniform4f(${location}, ${x}, ${y}, ${z}, ${w})" }
+    pub fn uniform1i(self ∈ browser.WebGLRenderingContext, location ∈ Option(browser.WebGLUniformLocation), x ∈ -2^31..2^31-1) () { host stmt "${self}.uniform1i(${location}, ${x})" }
+    pub fn uniform2i(self ∈ browser.WebGLRenderingContext, location ∈ Option(browser.WebGLUniformLocation), x ∈ -2^31..2^31-1, y ∈ -2^31..2^31-1) () { host stmt "${self}.uniform2i(${location}, ${x}, ${y})" }
+    pub fn uniform3i(self ∈ browser.WebGLRenderingContext, location ∈ Option(browser.WebGLUniformLocation), x ∈ -2^31..2^31-1, y ∈ -2^31..2^31-1, z ∈ -2^31..2^31-1) () { host stmt "${self}.uniform3i(${location}, ${x}, ${y}, ${z})" }
+    pub fn uniform4i(self ∈ browser.WebGLRenderingContext, location ∈ Option(browser.WebGLUniformLocation), x ∈ -2^31..2^31-1, y ∈ -2^31..2^31-1, z ∈ -2^31..2^31-1, w ∈ -2^31..2^31-1) () { host stmt "${self}.uniform4i(${location}, ${x}, ${y}, ${z}, ${w})" }
+    pub fn useProgram(self ∈ browser.WebGLRenderingContext, program ∈ Option(browser.WebGLProgram)) () { host stmt "${self}.useProgram(${program})" }
     pub fn validateProgram(self ∈ browser.WebGLRenderingContext, program ∈ browser.WebGLProgram) () { host stmt "${self}.validateProgram(${program})" }
     pub fn vertexAttrib1f(self ∈ browser.WebGLRenderingContext, index ∈ 0..2^32-1, x ∈ js.number) () { host stmt "${self}.vertexAttrib1f(${index}, ${x})" }
     pub fn vertexAttrib2f(self ∈ browser.WebGLRenderingContext, index ∈ 0..2^32-1, x ∈ js.number, y ∈ js.number) () { host stmt "${self}.vertexAttrib2f(${index}, ${x}, ${y})" }
@@ -533,35 +506,24 @@ module browser/WebGLRenderingContext {
     pub fn texSubImage2D_Int_Int_HTMLVideoElement(self ∈ browser.WebGLRenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, xoffset ∈ -2^31..2^31-1, yoffset ∈ -2^31..2^31-1, format ∈ 0..2^32-1, type ∈ 0..2^32-1, source ∈ browser.HTMLVideoElement) (result.Result((), js.Error)) throws { host stmt "${self}.texSubImage2D(${target}, ${level}, ${xoffset}, ${yoffset}, ${format}, ${type}, ${source})" }
     pub fn texSubImage2D_Int_Int_OffscreenCanvas(self ∈ browser.WebGLRenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, xoffset ∈ -2^31..2^31-1, yoffset ∈ -2^31..2^31-1, format ∈ 0..2^32-1, type ∈ 0..2^32-1, source ∈ browser.OffscreenCanvas) (result.Result((), js.Error)) throws { host stmt "${self}.texSubImage2D(${target}, ${level}, ${xoffset}, ${yoffset}, ${format}, ${type}, ${source})" }
     pub fn texSubImage2D_Int_Int_VideoFrame(self ∈ browser.WebGLRenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, xoffset ∈ -2^31..2^31-1, yoffset ∈ -2^31..2^31-1, format ∈ 0..2^32-1, type ∈ 0..2^32-1, source ∈ browser.VideoFrame) () { host stmt "${self}.texSubImage2D(${target}, ${level}, ${xoffset}, ${yoffset}, ${format}, ${type}, ${source})" }
-    pub fn uniform1fv(self ∈ browser.WebGLRenderingContext, location ∈ browser.WebGLUniformLocation, v ∈ Array(js.number)) () { host stmt "${self}.uniform1fv(${location}, new Float32Array(${v}))" }
-    pub fn uniform1fv_null(self ∈ browser.WebGLRenderingContext, v ∈ Array(js.number)) () { host stmt "${self}.uniform1fv(null, new Float32Array(${v}))" }
-    pub fn uniform1fv_F64s(self ∈ browser.WebGLRenderingContext, location ∈ browser.WebGLUniformLocation, v ∈ Array(js.number)) () ensure v' == v && v' ↦ _ { host stmt "${self}.uniform1fv(${location}, ${v})" }
-    pub fn uniform2fv(self ∈ browser.WebGLRenderingContext, location ∈ browser.WebGLUniformLocation, v ∈ Array(js.number)) () { host stmt "${self}.uniform2fv(${location}, new Float32Array(${v}))" }
-    pub fn uniform2fv_null(self ∈ browser.WebGLRenderingContext, v ∈ Array(js.number)) () { host stmt "${self}.uniform2fv(null, new Float32Array(${v}))" }
-    pub fn uniform2fv_F64s(self ∈ browser.WebGLRenderingContext, location ∈ browser.WebGLUniformLocation, v ∈ Array(js.number)) () ensure v' == v && v' ↦ _ { host stmt "${self}.uniform2fv(${location}, ${v})" }
-    pub fn uniform3fv(self ∈ browser.WebGLRenderingContext, location ∈ browser.WebGLUniformLocation, v ∈ Array(js.number)) () { host stmt "${self}.uniform3fv(${location}, new Float32Array(${v}))" }
-    pub fn uniform3fv_null(self ∈ browser.WebGLRenderingContext, v ∈ Array(js.number)) () { host stmt "${self}.uniform3fv(null, new Float32Array(${v}))" }
-    pub fn uniform3fv_F64s(self ∈ browser.WebGLRenderingContext, location ∈ browser.WebGLUniformLocation, v ∈ Array(js.number)) () ensure v' == v && v' ↦ _ { host stmt "${self}.uniform3fv(${location}, ${v})" }
-    pub fn uniform4fv(self ∈ browser.WebGLRenderingContext, location ∈ browser.WebGLUniformLocation, v ∈ Array(js.number)) () { host stmt "${self}.uniform4fv(${location}, new Float32Array(${v}))" }
-    pub fn uniform4fv_null(self ∈ browser.WebGLRenderingContext, v ∈ Array(js.number)) () { host stmt "${self}.uniform4fv(null, new Float32Array(${v}))" }
-    pub fn uniform4fv_F64s(self ∈ browser.WebGLRenderingContext, location ∈ browser.WebGLUniformLocation, v ∈ Array(js.number)) () ensure v' == v && v' ↦ _ { host stmt "${self}.uniform4fv(${location}, ${v})" }
-    pub fn uniform1iv(self ∈ browser.WebGLRenderingContext, location ∈ browser.WebGLUniformLocation, v ∈ Array(-2^31..2^31-1)) () ensure v' == v && v' ↦ _ { host stmt "${self}.uniform1iv(${location}, ${v})" }
-    pub fn uniform1iv_null(self ∈ browser.WebGLRenderingContext, v ∈ Array(-2^31..2^31-1)) () { host stmt "${self}.uniform1iv(null, ${v})" }
-    pub fn uniform2iv(self ∈ browser.WebGLRenderingContext, location ∈ browser.WebGLUniformLocation, v ∈ Array(-2^31..2^31-1)) () ensure v' == v && v' ↦ _ { host stmt "${self}.uniform2iv(${location}, ${v})" }
-    pub fn uniform2iv_null(self ∈ browser.WebGLRenderingContext, v ∈ Array(-2^31..2^31-1)) () { host stmt "${self}.uniform2iv(null, ${v})" }
-    pub fn uniform3iv(self ∈ browser.WebGLRenderingContext, location ∈ browser.WebGLUniformLocation, v ∈ Array(-2^31..2^31-1)) () ensure v' == v && v' ↦ _ { host stmt "${self}.uniform3iv(${location}, ${v})" }
-    pub fn uniform3iv_null(self ∈ browser.WebGLRenderingContext, v ∈ Array(-2^31..2^31-1)) () { host stmt "${self}.uniform3iv(null, ${v})" }
-    pub fn uniform4iv(self ∈ browser.WebGLRenderingContext, location ∈ browser.WebGLUniformLocation, v ∈ Array(-2^31..2^31-1)) () ensure v' == v && v' ↦ _ { host stmt "${self}.uniform4iv(${location}, ${v})" }
-    pub fn uniform4iv_null(self ∈ browser.WebGLRenderingContext, v ∈ Array(-2^31..2^31-1)) () { host stmt "${self}.uniform4iv(null, ${v})" }
-    pub fn uniformMatrix2fv(self ∈ browser.WebGLRenderingContext, location ∈ browser.WebGLUniformLocation, transpose ∈ Bool, value ∈ Array(js.number)) () { host stmt "${self}.uniformMatrix2fv(${location}, ${transpose}, new Float32Array(${value}))" }
-    pub fn uniformMatrix2fv_null(self ∈ browser.WebGLRenderingContext, transpose ∈ Bool, value ∈ Array(js.number)) () { host stmt "${self}.uniformMatrix2fv(null, ${transpose}, new Float32Array(${value}))" }
-    pub fn uniformMatrix2fv_F64s(self ∈ browser.WebGLRenderingContext, location ∈ browser.WebGLUniformLocation, transpose ∈ Bool, value ∈ Array(js.number)) () ensure value' == value && value' ↦ _ { host stmt "${self}.uniformMatrix2fv(${location}, ${transpose}, ${value})" }
-    pub fn uniformMatrix3fv(self ∈ browser.WebGLRenderingContext, location ∈ browser.WebGLUniformLocation, transpose ∈ Bool, value ∈ Array(js.number)) () { host stmt "${self}.uniformMatrix3fv(${location}, ${transpose}, new Float32Array(${value}))" }
-    pub fn uniformMatrix3fv_null(self ∈ browser.WebGLRenderingContext, transpose ∈ Bool, value ∈ Array(js.number)) () { host stmt "${self}.uniformMatrix3fv(null, ${transpose}, new Float32Array(${value}))" }
-    pub fn uniformMatrix3fv_F64s(self ∈ browser.WebGLRenderingContext, location ∈ browser.WebGLUniformLocation, transpose ∈ Bool, value ∈ Array(js.number)) () ensure value' == value && value' ↦ _ { host stmt "${self}.uniformMatrix3fv(${location}, ${transpose}, ${value})" }
-    pub fn uniformMatrix4fv(self ∈ browser.WebGLRenderingContext, location ∈ browser.WebGLUniformLocation, transpose ∈ Bool, value ∈ Array(js.number)) () { host stmt "${self}.uniformMatrix4fv(${location}, ${transpose}, new Float32Array(${value}))" }
-    pub fn uniformMatrix4fv_null(self ∈ browser.WebGLRenderingContext, transpose ∈ Bool, value ∈ Array(js.number)) () { host stmt "${self}.uniformMatrix4fv(null, ${transpose}, new Float32Array(${value}))" }
-    pub fn uniformMatrix4fv_F64s(self ∈ browser.WebGLRenderingContext, location ∈ browser.WebGLUniformLocation, transpose ∈ Bool, value ∈ Array(js.number)) () ensure value' == value && value' ↦ _ { host stmt "${self}.uniformMatrix4fv(${location}, ${transpose}, ${value})" }
+    pub fn uniform1fv(self ∈ browser.WebGLRenderingContext, location ∈ Option(browser.WebGLUniformLocation), v ∈ Array(js.number)) () { host stmt "${self}.uniform1fv(${location}, new Float32Array(${v}))" }
+    pub fn uniform1fv_F64s(self ∈ browser.WebGLRenderingContext, location ∈ Option(browser.WebGLUniformLocation), v ∈ Array(js.number)) () ensure v' == v && v' ↦ _ { host stmt "${self}.uniform1fv(${location}, ${v})" }
+    pub fn uniform2fv(self ∈ browser.WebGLRenderingContext, location ∈ Option(browser.WebGLUniformLocation), v ∈ Array(js.number)) () { host stmt "${self}.uniform2fv(${location}, new Float32Array(${v}))" }
+    pub fn uniform2fv_F64s(self ∈ browser.WebGLRenderingContext, location ∈ Option(browser.WebGLUniformLocation), v ∈ Array(js.number)) () ensure v' == v && v' ↦ _ { host stmt "${self}.uniform2fv(${location}, ${v})" }
+    pub fn uniform3fv(self ∈ browser.WebGLRenderingContext, location ∈ Option(browser.WebGLUniformLocation), v ∈ Array(js.number)) () { host stmt "${self}.uniform3fv(${location}, new Float32Array(${v}))" }
+    pub fn uniform3fv_F64s(self ∈ browser.WebGLRenderingContext, location ∈ Option(browser.WebGLUniformLocation), v ∈ Array(js.number)) () ensure v' == v && v' ↦ _ { host stmt "${self}.uniform3fv(${location}, ${v})" }
+    pub fn uniform4fv(self ∈ browser.WebGLRenderingContext, location ∈ Option(browser.WebGLUniformLocation), v ∈ Array(js.number)) () { host stmt "${self}.uniform4fv(${location}, new Float32Array(${v}))" }
+    pub fn uniform4fv_F64s(self ∈ browser.WebGLRenderingContext, location ∈ Option(browser.WebGLUniformLocation), v ∈ Array(js.number)) () ensure v' == v && v' ↦ _ { host stmt "${self}.uniform4fv(${location}, ${v})" }
+    pub fn uniform1iv(self ∈ browser.WebGLRenderingContext, location ∈ Option(browser.WebGLUniformLocation), v ∈ Array(-2^31..2^31-1)) () ensure v' == v && v' ↦ _ { host stmt "${self}.uniform1iv(${location}, ${v})" }
+    pub fn uniform2iv(self ∈ browser.WebGLRenderingContext, location ∈ Option(browser.WebGLUniformLocation), v ∈ Array(-2^31..2^31-1)) () ensure v' == v && v' ↦ _ { host stmt "${self}.uniform2iv(${location}, ${v})" }
+    pub fn uniform3iv(self ∈ browser.WebGLRenderingContext, location ∈ Option(browser.WebGLUniformLocation), v ∈ Array(-2^31..2^31-1)) () ensure v' == v && v' ↦ _ { host stmt "${self}.uniform3iv(${location}, ${v})" }
+    pub fn uniform4iv(self ∈ browser.WebGLRenderingContext, location ∈ Option(browser.WebGLUniformLocation), v ∈ Array(-2^31..2^31-1)) () ensure v' == v && v' ↦ _ { host stmt "${self}.uniform4iv(${location}, ${v})" }
+    pub fn uniformMatrix2fv(self ∈ browser.WebGLRenderingContext, location ∈ Option(browser.WebGLUniformLocation), transpose ∈ Bool, value ∈ Array(js.number)) () { host stmt "${self}.uniformMatrix2fv(${location}, ${transpose}, new Float32Array(${value}))" }
+    pub fn uniformMatrix2fv_F64s(self ∈ browser.WebGLRenderingContext, location ∈ Option(browser.WebGLUniformLocation), transpose ∈ Bool, value ∈ Array(js.number)) () ensure value' == value && value' ↦ _ { host stmt "${self}.uniformMatrix2fv(${location}, ${transpose}, ${value})" }
+    pub fn uniformMatrix3fv(self ∈ browser.WebGLRenderingContext, location ∈ Option(browser.WebGLUniformLocation), transpose ∈ Bool, value ∈ Array(js.number)) () { host stmt "${self}.uniformMatrix3fv(${location}, ${transpose}, new Float32Array(${value}))" }
+    pub fn uniformMatrix3fv_F64s(self ∈ browser.WebGLRenderingContext, location ∈ Option(browser.WebGLUniformLocation), transpose ∈ Bool, value ∈ Array(js.number)) () ensure value' == value && value' ↦ _ { host stmt "${self}.uniformMatrix3fv(${location}, ${transpose}, ${value})" }
+    pub fn uniformMatrix4fv(self ∈ browser.WebGLRenderingContext, location ∈ Option(browser.WebGLUniformLocation), transpose ∈ Bool, value ∈ Array(js.number)) () { host stmt "${self}.uniformMatrix4fv(${location}, ${transpose}, new Float32Array(${value}))" }
+    pub fn uniformMatrix4fv_F64s(self ∈ browser.WebGLRenderingContext, location ∈ Option(browser.WebGLUniformLocation), transpose ∈ Bool, value ∈ Array(js.number)) () ensure value' == value && value' ↦ _ { host stmt "${self}.uniformMatrix4fv(${location}, ${transpose}, ${value})" }
 }
 
 module browser/WebGLShaderPrecisionFormat {

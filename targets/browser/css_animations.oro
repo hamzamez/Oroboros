@@ -12,8 +12,7 @@ module browser/AnimationEvent {
 module browser/AnimationEventInit {
     pub fn new() (browser.AnimationEventInit) { host expr "({})" }
     pub fn animation(self ∈ browser.AnimationEventInit) (Option(browser.CSSAnimation)) { host expr "(${self}.animation ?? null)" }
-    pub fn set_animation(self ∈ browser.AnimationEventInit, value ∈ browser.CSSAnimation) () { host stmt "${self}.animation = ${value}" }
-    pub fn set_animation_null(self ∈ browser.AnimationEventInit) () { host stmt "${self}.animation = null" }
+    pub fn set_animation(self ∈ browser.AnimationEventInit, value ∈ Option(browser.CSSAnimation)) () { host stmt "${self}.animation = ${value}" }
     pub fn animationName(self ∈ browser.AnimationEventInit) (Option(js.DOMString)) { host expr "(${self}.animationName ?? null)" }
     pub fn set_animationName(self ∈ browser.AnimationEventInit, value ∈ js.DOMString) () { host stmt "${self}.animationName = ${value}" }
     pub fn elapsedTime(self ∈ browser.AnimationEventInit) (Option(F64)) { host expr "(${self}.elapsedTime ?? null)" }

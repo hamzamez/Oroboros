@@ -68,11 +68,9 @@ module browser/WriteParams {
     pub fn type(self ∈ browser.WriteParams) (browser.WriteCommandType) { host expr "${self}.type" }
     pub fn set_type(self ∈ browser.WriteParams, value ∈ browser.WriteCommandType) () { host stmt "${self}.type = ${value}" }
     pub fn size(self ∈ browser.WriteParams) (Option(0..2^53-1)) { host expr "(${self}.size ?? null)" }
-    pub fn set_size(self ∈ browser.WriteParams, value ∈ 0..2^53-1) () { host stmt "${self}.size = ${value}" }
-    pub fn set_size_null(self ∈ browser.WriteParams) () { host stmt "${self}.size = null" }
+    pub fn set_size(self ∈ browser.WriteParams, value ∈ Option(0..2^53-1)) () { host stmt "${self}.size = ${value}" }
     pub fn position(self ∈ browser.WriteParams) (Option(0..2^53-1)) { host expr "(${self}.position ?? null)" }
-    pub fn set_position(self ∈ browser.WriteParams, value ∈ 0..2^53-1) () { host stmt "${self}.position = ${value}" }
-    pub fn set_position_null(self ∈ browser.WriteParams) () { host stmt "${self}.position = null" }
+    pub fn set_position(self ∈ browser.WriteParams, value ∈ Option(0..2^53-1)) () { host stmt "${self}.position = ${value}" }
     pub fn data(self ∈ browser.WriteParams) (Option(browser.Value)) { host expr "(${self}.data ?? null)" }
     pub fn set_data(self ∈ browser.WriteParams, value ∈ Array(0..255)) () ensure value' == value { host stmt "${self}.data = ${value}" }
     pub fn set_data_Blob(self ∈ browser.WriteParams, value ∈ browser.Blob) () { host stmt "${self}.data = ${value}" }

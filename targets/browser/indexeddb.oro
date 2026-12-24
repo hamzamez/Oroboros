@@ -140,9 +140,8 @@ module browser/IDBObjectStore {
 module browser/IDBObjectStoreParameters {
     pub fn new() (browser.IDBObjectStoreParameters) { host expr "({})" }
     pub fn keyPath(self ∈ browser.IDBObjectStoreParameters) (Option(browser.Value)) { host expr "(${self}.keyPath ?? null)" }
-    pub fn set_keyPath(self ∈ browser.IDBObjectStoreParameters, value ∈ js.DOMString) () { host stmt "${self}.keyPath = ${value}" }
+    pub fn set_keyPath(self ∈ browser.IDBObjectStoreParameters, value ∈ Option(js.DOMString)) () { host stmt "${self}.keyPath = ${value}" }
     pub fn set_keyPath_Strings(self ∈ browser.IDBObjectStoreParameters, value ∈ Array(js.DOMString)) () ensure value' == value { host stmt "${self}.keyPath = ${value}" }
-    pub fn set_keyPath_null(self ∈ browser.IDBObjectStoreParameters) () { host stmt "${self}.keyPath = null" }
     pub fn autoIncrement(self ∈ browser.IDBObjectStoreParameters) (Option(Bool)) { host expr "(${self}.autoIncrement ?? null)" }
     pub fn set_autoIncrement(self ∈ browser.IDBObjectStoreParameters, value ∈ Bool) () { host stmt "${self}.autoIncrement = ${value}" }
 }
@@ -223,7 +222,6 @@ module browser/IDBVersionChangeEventInit {
     pub fn oldVersion(self ∈ browser.IDBVersionChangeEventInit) (Option(0..2^53-1)) { host expr "(${self}.oldVersion ?? null)" }
     pub fn set_oldVersion(self ∈ browser.IDBVersionChangeEventInit, value ∈ 0..2^53-1) () { host stmt "${self}.oldVersion = ${value}" }
     pub fn newVersion(self ∈ browser.IDBVersionChangeEventInit) (Option(0..2^53-1)) { host expr "(${self}.newVersion ?? null)" }
-    pub fn set_newVersion(self ∈ browser.IDBVersionChangeEventInit, value ∈ 0..2^53-1) () { host stmt "${self}.newVersion = ${value}" }
-    pub fn set_newVersion_null(self ∈ browser.IDBVersionChangeEventInit) () { host stmt "${self}.newVersion = null" }
+    pub fn set_newVersion(self ∈ browser.IDBVersionChangeEventInit, value ∈ Option(0..2^53-1)) () { host stmt "${self}.newVersion = ${value}" }
 }
 

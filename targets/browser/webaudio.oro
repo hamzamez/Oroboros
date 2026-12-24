@@ -66,8 +66,7 @@ module browser/AudioBufferOptions {
 module browser/AudioBufferSourceNode {
     pub fn new(context ∈ browser.BaseAudioContext, options ∈ browser.AudioBufferSourceOptions optional) (browser.AudioBufferSourceNode) { host expr "new AudioBufferSourceNode(${context}, ${options})" }
     pub fn buffer(self ∈ browser.AudioBufferSourceNode) (Option(browser.AudioBuffer)) { host expr "${self}.buffer" }
-    pub fn set_buffer(self ∈ browser.AudioBufferSourceNode, value ∈ browser.AudioBuffer) () { host stmt "${self}.buffer = ${value}" }
-    pub fn set_buffer_null(self ∈ browser.AudioBufferSourceNode) () { host stmt "${self}.buffer = null" }
+    pub fn set_buffer(self ∈ browser.AudioBufferSourceNode, value ∈ Option(browser.AudioBuffer)) () { host stmt "${self}.buffer = ${value}" }
     pub fn playbackRate(self ∈ browser.AudioBufferSourceNode) (browser.AudioParam) { host expr "${self}.playbackRate" }
     pub fn detune(self ∈ browser.AudioBufferSourceNode) (browser.AudioParam) { host expr "${self}.detune" }
     pub fn `loop`(self ∈ browser.AudioBufferSourceNode) (Bool) { host expr "${self}.loop" }
@@ -82,8 +81,7 @@ module browser/AudioBufferSourceNode {
 module browser/AudioBufferSourceOptions {
     pub fn new() (browser.AudioBufferSourceOptions) { host expr "({})" }
     pub fn buffer(self ∈ browser.AudioBufferSourceOptions) (Option(browser.AudioBuffer)) { host expr "(${self}.buffer ?? null)" }
-    pub fn set_buffer(self ∈ browser.AudioBufferSourceOptions, value ∈ browser.AudioBuffer) () { host stmt "${self}.buffer = ${value}" }
-    pub fn set_buffer_null(self ∈ browser.AudioBufferSourceOptions) () { host stmt "${self}.buffer = null" }
+    pub fn set_buffer(self ∈ browser.AudioBufferSourceOptions, value ∈ Option(browser.AudioBuffer)) () { host stmt "${self}.buffer = ${value}" }
     pub fn detune(self ∈ browser.AudioBufferSourceOptions) (Option(F64)) { host expr "(${self}.detune ?? null)" }
     pub fn set_detune(self ∈ browser.AudioBufferSourceOptions, value ∈ F64) () { host stmt "${self}.detune = ${value}" }
     pub fn `loop`(self ∈ browser.AudioBufferSourceOptions) (Option(Bool)) { host expr "(${self}.loop ?? null)" }
@@ -376,8 +374,7 @@ module browser/ConstantSourceOptions {
 module browser/ConvolverNode {
     pub fn new(context ∈ browser.BaseAudioContext, options ∈ browser.ConvolverOptions optional) (browser.ConvolverNode) { host expr "new ConvolverNode(${context}, ${options})" }
     pub fn buffer(self ∈ browser.ConvolverNode) (Option(browser.AudioBuffer)) { host expr "${self}.buffer" }
-    pub fn set_buffer(self ∈ browser.ConvolverNode, value ∈ browser.AudioBuffer) () { host stmt "${self}.buffer = ${value}" }
-    pub fn set_buffer_null(self ∈ browser.ConvolverNode) () { host stmt "${self}.buffer = null" }
+    pub fn set_buffer(self ∈ browser.ConvolverNode, value ∈ Option(browser.AudioBuffer)) () { host stmt "${self}.buffer = ${value}" }
     pub fn normalize(self ∈ browser.ConvolverNode) (Bool) { host expr "${self}.normalize" }
     pub fn set_normalize(self ∈ browser.ConvolverNode, value ∈ Bool) () { host stmt "${self}.normalize = ${value}" }
 }
@@ -385,8 +382,7 @@ module browser/ConvolverNode {
 module browser/ConvolverOptions {
     pub fn new() (browser.ConvolverOptions) { host expr "({})" }
     pub fn buffer(self ∈ browser.ConvolverOptions) (Option(browser.AudioBuffer)) { host expr "(${self}.buffer ?? null)" }
-    pub fn set_buffer(self ∈ browser.ConvolverOptions, value ∈ browser.AudioBuffer) () { host stmt "${self}.buffer = ${value}" }
-    pub fn set_buffer_null(self ∈ browser.ConvolverOptions) () { host stmt "${self}.buffer = null" }
+    pub fn set_buffer(self ∈ browser.ConvolverOptions, value ∈ Option(browser.AudioBuffer)) () { host stmt "${self}.buffer = ${value}" }
     pub fn disableNormalization(self ∈ browser.ConvolverOptions) (Option(Bool)) { host expr "(${self}.disableNormalization ?? null)" }
     pub fn set_disableNormalization(self ∈ browser.ConvolverOptions, value ∈ Bool) () { host stmt "${self}.disableNormalization = ${value}" }
 }
@@ -499,8 +495,7 @@ module browser/OfflineAudioCompletionEventInit {
 module browser/OfflineAudioContext {
     pub fn new(contextOptions ∈ browser.OfflineAudioContextOptions) (browser.OfflineAudioContext) { host expr "new OfflineAudioContext(${contextOptions})" }
     pub fn new3(numberOfChannels ∈ 0..2^32-1, length ∈ 0..2^32-1, sampleRate ∈ F64) (browser.OfflineAudioContext) where 1 <= numberOfChannels && numberOfChannels <= 32 && 1 <= length { host expr "new OfflineAudioContext(${numberOfChannels}, ${length}, ${sampleRate})" }
-    pub fn startRendering(self ∈ browser.OfflineAudioContext, chunkSize ∈ 0..2^32-1 optional) (browser.Promise(browser.AudioBuffer)) { host expr "${self}.startRendering(${chunkSize})" }
-    pub fn startRendering_null(self ∈ browser.OfflineAudioContext) (browser.Promise(browser.AudioBuffer)) { host expr "${self}.startRendering(null)" }
+    pub fn startRendering(self ∈ browser.OfflineAudioContext, chunkSize ∈ Option(0..2^32-1) optional) (browser.Promise(browser.AudioBuffer)) { host expr "${self}.startRendering(${chunkSize})" }
     pub fn resume(self ∈ browser.OfflineAudioContext) (browser.Promise(browser.Value)) { host expr "${self}.resume()" }
     pub fn suspend(self ∈ browser.OfflineAudioContext, suspendTime ∈ F64) (browser.Promise(browser.Value)) { host expr "${self}.suspend(${suspendTime})" }
     pub fn length(self ∈ browser.OfflineAudioContext) (Option(0..2^32-1)) { host expr "${self}.length" }
@@ -513,8 +508,7 @@ module browser/OfflineAudioContextOptions {
     pub fn numberOfChannels(self ∈ browser.OfflineAudioContextOptions) (Option(0..2^32-1)) { host expr "(${self}.numberOfChannels ?? null)" }
     pub fn set_numberOfChannels(self ∈ browser.OfflineAudioContextOptions, value ∈ 0..2^32-1) () { host stmt "${self}.numberOfChannels = ${value}" }
     pub fn length(self ∈ browser.OfflineAudioContextOptions) (Option(0..2^32-1)) { host expr "(${self}.length ?? null)" }
-    pub fn set_length(self ∈ browser.OfflineAudioContextOptions, value ∈ 0..2^32-1) () { host stmt "${self}.length = ${value}" }
-    pub fn set_length_null(self ∈ browser.OfflineAudioContextOptions) () { host stmt "${self}.length = null" }
+    pub fn set_length(self ∈ browser.OfflineAudioContextOptions, value ∈ Option(0..2^32-1)) () { host stmt "${self}.length = ${value}" }
     pub fn sampleRate(self ∈ browser.OfflineAudioContextOptions) (F64) { host expr "${self}.sampleRate" }
     pub fn set_sampleRate(self ∈ browser.OfflineAudioContextOptions, value ∈ F64) () { host stmt "${self}.sampleRate = ${value}" }
 }

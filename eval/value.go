@@ -75,6 +75,8 @@ type (
 		dom []string
 		// given says it is the function a call gave a definition's arrow (element.go, whole)
 		given bool
+		// into says of each parameter that it is lent, of a function given as a method that writes what it is lent (object.go)
+		into []bool
 		// domT is, of each argument, the table whose elements it is one of, `c ∈ fn(u ∈ elems(t), …)`, nil where its set is another
 		domT            []Val
 		domOf, domParam string

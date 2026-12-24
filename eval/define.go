@@ -553,7 +553,11 @@ func (e *ev) owesSet(name string, v Val, ty string) {
 	if p == nil {
 		e.refuse("%s's result in %s is not decided: %s", core.ShowName(name), core.ShowSet(ty), why)
 	}
-	e.requireSaying(p, args, name, e.what(p, args)+" of its result", "the body does not establish "+resultIn(ty, e.claimPart), "")
+	what := "the body"
+	if who, _, ok := emit.GivenAs(name); ok {
+		what = who
+	}
+	e.requireSaying(p, args, name, e.what(p, args)+" of its result", what+" does not establish "+resultIn(ty, e.claimPart), "")
 }
 
 // ofResult owes or assumes a header's `ensure`: over its parameters, each a lent one's value before it, and what it gives.

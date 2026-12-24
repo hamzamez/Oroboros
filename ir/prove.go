@@ -4178,8 +4178,8 @@ func resultSaid(f *Func, s *Stmt) string {
 	}
 	// a table's: its elements' interval, as the old compiler said it (": its elements are [0, 1000]")
 	if isTable(f.Types[s.Args[0]]) {
-		if x := f.facts[s.Args[0]]; x.hasEl && !x.el.bot && (strings.HasPrefix(c.Say, "the body does not establish that its result is in") ||
-			strings.HasPrefix(c.Say, "the body does not establish that what it leaves")) {
+		if x := f.facts[s.Args[0]]; x.hasEl && !x.el.bot && (strings.Contains(c.Say, " does not establish that its result is in") ||
+			strings.Contains(c.Say, " does not establish that what it leaves")) {
 			return ": its elements are " + termShow(x.el)
 		}
 		return ""
@@ -4187,7 +4187,7 @@ func resultSaid(f *Func, s *Stmt) string {
 	if !strings.HasPrefix(f.Types[s.Args[0]], "int") {
 		return ""
 	}
-	if strings.HasPrefix(c.Say, "the body does not establish that its result is in") { // one of a table's or a map's
+	if strings.Contains(c.Say, " does not establish that its result is in") { // one of a table's or a map's
 		if r := f.facts[s.Args[0]].v; !r.bot {
 			if strings.HasSuffix(c.What, "of its result's values") {
 				return ": its values are " + termShow(r)
@@ -4203,13 +4203,13 @@ func resultSaid(f *Func, s *Stmt) string {
 	if r.bot {
 		return ""
 	}
-	if strings.HasPrefix(c.Say, "the body does not establish that component") {
+	if strings.Contains(c.Say, " does not establish that component") {
 		return "; it is " + termShow(r)
 	}
-	if strings.HasPrefix(c.Say, "the body does not establish that what it leaves in the cell") { // a lent cell's (ADR 0197)
+	if strings.Contains(c.Say, " does not establish that what it leaves in the cell") { // a lent cell's (ADR 0197)
 		return "; it leaves " + termShow(r)
 	}
-	if strings.HasPrefix(c.Say, "the body does not establish its") {
+	if strings.HasPrefix(c.Say, "the body does not establish its") || strings.Contains(c.Say, "'s `ensure`, ") {
 		return ""
 	}
 	return "; its result is " + termShow(r)

@@ -2120,6 +2120,9 @@ func (e *ev) borrowing(f Val) bool {
 func (e *ev) modes(name string, f Val) func(int) bool {
 	var lent map[int]bool
 	if c, ok := f.(clo); ok {
+		if len(c.into) > 0 {
+			return func(i int) bool { return i < len(c.into) && c.into[i] }
+		}
 		if b, ok := c.lam.Body.(Borrow); ok {
 			lent = map[int]bool{}
 			for _, x := range b.Xs {

@@ -347,6 +347,7 @@ func (e *ev) statics(f Val, d core.CallbackDecl) ([]int, map[int]slot) {
 			e.b.Declare(v, ty)
 			as = append(as, e.known(v, ty))
 		}
+		e.intoPlaces(d, as)
 		e.apply(f, as)
 	})
 	var ids []int

@@ -1,0 +1,485 @@
+package emit
+
+import (
+	"fmt"
+	"go/format"
+	"maps"
+	"slices"
+	"strings"
+
+	"github.com/hamzamez/oroboros/core"
+)
+
+// AN OBJECT THE HOST CALLS (methods-research, ADR 0284). An interface I with the methods m : A_m → B_m is the product Π_m (A_m → B_m) to the host that calls
+// them, so where a host's function takes an I a program may give a record of functions, one for each method. `repr I record { m, … }` says which interfaces: who
+// wrote it has read what the host asks of one who implements it.
+//
+// The host's own introduction of I, mk : Π_m (A_m → B_m) → I, is composed with the function that takes it: F(…, x, …) at a record is F_x(…, x.m₁, x.m₂, …), F_x
+// the host's function ∘ (1 × mk × 1). So the functions are the call's own arguments, and what is known of a function given to a host holds of each: the cells it
+// writes, what it answers, whether it is kept, and in what order it runs.
+
+// objects is by interface its methods, as `repr I record { … }` gives them.
+type objects = map[string][]string
+
+// PlantObjectOwesNothing asks nothing of a function given as a method: it may answer what the method's header says none does (TestAnObjectOwesItsHeaders).
+var PlantObjectOwesNothing bool
+
+// objectClaim is the claim of the function that is I's method m, its order the host's promise or not; objectHeld is the definition that makes the host's function
+// of a program's: it owes what the method's header claims, and answers in the host's values.
+func objectClaim(i, m string, ordered bool) string {
+	if ordered {
+		return i + "." + m + "#in-turn"
+	}
+	return i + "." + m + "#given"
+}
+
+func objectHeld(m string) string { return m + "#held" }
+func objectOwes(m string) string { return m + owes }
+
+const owes = "#owes"
+
+// GivenAs is how a refusal says the function a program gives as a method, `the function given as Writer's Write`, of the definition that owes the method's header.
+func GivenAs(def string) (who, m string, ok bool) {
+	d, ok := strings.CutSuffix(def, owes)
+	if !ok {
+		return "", "", false
+	}
+	comp, m, _ := strings.Cut(d, ".")
+	return "the function given as " + baseOfPath(comp) + "'s " + m, m, true
+}
+
+// IsObjectClaim says a claim is a method's: what its function answers is owed by its definition (objectHeldDef).
+func IsObjectClaim(q string) bool {
+	q = strings.TrimSuffix(q, LendSuffix)
+	return strings.HasSuffix(q, "#in-turn") || strings.HasSuffix(q, "#given")
+}
+
+// declareObjects makes of each interface a program may be, its methods' claims, read from the other side: what a caller owes is given, and what it is
+// promised is owed. Before the retractions, which replace a method's result by the host's.
+func (tg *Target) declareObjects() error {
+	for _, i := range slices.Sorted(maps.Keys(tg.Objects)) {
+		comp, ok := companionOf(i)
+		if !ok {
+			return fmt.Errorf("`repr %s record { … }`: %s is no set of a module", core.ShowSet(i), core.ShowSet(i))
+		}
+		for _, m := range tg.Objects[i] {
+			p, ok := tg.Prims.Get(comp + "." + m)
+			if !ok || len(p.Args) == 0 || p.Args[0] != i {
+				return fmt.Errorf("`repr %s record { … %s … }`: %s declares no %s of its own `self`", core.ShowSet(i), m, core.ShowName(comp), m)
+			}
+			self := ""
+			if len(p.Names) > 0 {
+				self = p.Names[0]
+			}
+			switch {
+			case len(p.Static) > 0 || p.Variadic || p.Throws || len(p.OptArgs) > 0:
+				return fmt.Errorf("`repr %s record { … %s … }`: %s's header is of any set, or of a list, or throws, and a program's function in its place is not built", core.ShowSet(i), m, m)
+			case saysOf(p.Where, self) || saysOf(p.Ensures, self):
+				return fmt.Errorf("`repr %s record { … %s … }`: %s's header claims something of %s, the object itself, which a record does not hold", core.ShowSet(i), m, m, self)
+			}
+			p = answersApart(p)
+			c := CallbackSig{Mod: comp, Params: append([]string{}, p.Names[1:]...), Types: append([]string(nil), p.Args[1:]...), Result: p.Result, Where: p.Where}
+			switch {
+			case p.Retract != nil:
+				c.Answer = p.Retract
+				c.Result = core.TypeTerm(p.Retract)
+			case len(p.Results) > 0:
+				c.Result = "prod(" + strings.Join(p.Results, ", ") + ")"
+			case p.Result == "":
+				c.Result = core.UnitType
+			}
+			if tg.Callbacks == nil {
+				tg.Callbacks = map[string]CallbackSig{}
+			}
+			for _, o := range []bool{false, true} {
+				c.Ordered = o
+				tg.Callbacks[objectClaim(i, m, o)] = c
+			}
+			if err := tg.objectHeldDef(comp, i, m, p, c); err != nil {
+				return err
+			}
+		}
+	}
+	// WHO TAKES ONE SPEAKS THROUGH ITS DEFINITIONS, so the module that declares it imports the interface's, by a name no program writes
+	if len(tg.Objects) == 0 {
+		return nil
+	}
+	at := map[string][]string{}
+	for n, p := range tg.Prims.All() {
+		for _, a := range p.Args {
+			if _, ok := tg.Objects[a]; ok {
+				comp, _ := companionOf(a)
+				if mod := moduleOf(n); mod != "" && mod != comp && !slices.Contains(at[mod], comp) {
+					at[mod] = append(at[mod], comp)
+				}
+			}
+		}
+	}
+	for mod, comps := range at {
+		slices.Sort(comps)
+		for _, c := range comps {
+			tg.Defs[mod] = append(tg.Defs[mod], core.Form{Kind: "use", Name: c, Alias: "#" + c})
+		}
+	}
+	return nil
+}
+
+// objectHeldDef is `m#owes(f, x…) R ensure φ = f(x…)`, and `m#held = λf. s ∘ (m#owes f) ∘ r` in the host's values.
+func (tg *Target) objectHeldDef(comp, i, m string, p Prim, c CallbackSig) error {
+	xs := make([]string, len(c.Params))
+	call := core.App(core.Name("#f"))
+	for k, n := range c.Params {
+		xs[k] = n
+		call.Kids = append(call.Kids, core.Name(n))
+	}
+	if tg.Defs == nil {
+		tg.Defs = map[string][]core.Form{}
+	}
+	lends := func(ps []string, t *core.Term) *core.Term { // what a function is lent to write is a place in its body
+		var bs []string
+		for k, n := range c.Params {
+			if strings.HasPrefix(c.Types[k], "buffer ") {
+				bs = append(bs, n)
+			}
+		}
+		if len(bs) == 0 {
+			return core.Fn(ps, t)
+		}
+		kids := []*core.Term{core.Name(core.BorrowName)}
+		for _, b := range bs {
+			kids = append(kids, core.Name(b))
+		}
+		return core.Fn(ps, &core.Term{Kind: core.KApp, Kids: append(kids, core.Fn(bs, t))})
+	}
+	give := lends(xs, call)
+	if !PlantObjectOwesNothing {
+		sig := &core.Sig{Params: []core.SigParam{{Name: "#f"}}, Ensures: promisedOf(p), Said: p.Said}
+		for k, n := range c.Params {
+			sig.Params = append(sig.Params, core.SigParam{Name: n, Type: c.Types[k]})
+		}
+		switch {
+		case p.Retract != nil:
+			if cs, ok := tupleComponents(p.Retract); ok && len(cs) > 1 {
+				for _, r := range cs {
+					sig.Results = append(sig.Results, core.TypeTerm(r))
+				}
+			} else {
+				sig.Result = core.TypeTerm(p.Retract)
+			}
+		case len(p.Results) > 0:
+			sig.Results = append([]string(nil), p.Results...)
+		default:
+			sig.Result = p.Result
+		}
+		tg.Defs[comp] = append(tg.Defs[comp],
+			core.Form{Kind: "sig", Name: objectOwes(m), Sig: sig},
+			core.Form{Kind: "def", Name: objectOwes(m), Term: lends(append([]string{"#f"}, xs...), call), Made: true})
+		give = lends(xs, core.App(core.Name(objectOwes(m)), append([]*core.Term{core.Name("#f")}, call.Kids[1:]...)...))
+	}
+	q := objectClaim(i, m, false)
+	if tg.claimOptions(q) {
+		held, rq, err := tg.encodeCallback(q, give, false)
+		if err != nil {
+			return err
+		}
+		raw := tg.Callbacks[rq]
+		for _, o := range []bool{false, true} { // the host's own claim is the one the call is held to
+			raw.Ordered = o
+			tg.Callbacks[objectClaim(i, m, o)] = raw
+		}
+		delete(tg.Callbacks, rq)
+		give = held
+	}
+	tg.Defs[comp] = append(tg.Defs[comp], core.Form{Kind: "def", Name: objectHeld(m), Term: core.Fn([]string{"#f"}, give), Made: true})
+	return nil
+}
+
+// promisedOf is what a header claims of its results: what it says of what it is given is the host's to its caller, that it changes and keeps none of it, and a function given
+// can do neither to a table it only reads.
+func promisedOf(p Prim) *core.Term {
+	var out *core.Term
+	for _, c := range conjuncts(p.Ensures) {
+		if slices.ContainsFunc(p.Names, func(n string) bool {
+			at := slices.Index(p.Names, n)
+			return saysOf(c, n+"'") && !strings.HasPrefix(p.Args[at], "buffer ")
+		}) || saysOf(c, core.GivenName) {
+			continue
+		}
+		if out == nil {
+			out = c
+		} else {
+			out = core.App(core.Name("if"), out, c, core.Bool(false))
+		}
+	}
+	return out
+}
+
+func tupleOf(t *core.Term) ([]*core.Term, bool) {
+	if t == nil {
+		return nil, false
+	}
+	return tupleComponents(t)
+}
+
+// HandedBack is the statement that a table a host lent a function is the host's again, as the function left it: what observes its last stores, and no text.
+const HandedBack = "#handed-back"
+
+// answersApart is a method's declaration with what it answers alone in its result: a caller's view has each table lent first there, as the call left it (ADR 0070), which is
+// `p'` to who writes it.
+func answersApart(p Prim) Prim {
+	if len(p.InPlace) == 0 {
+		return p
+	}
+	back := map[int]string{}
+	for _, ip := range p.InPlace {
+		back[ip.Result] = p.Names[ip.Arg]
+	}
+	sub, said := map[string]*core.Term{}, map[string]string{}
+	keep := func(n int) (at []int) {
+		for j := range n {
+			if x, ok := back[j]; ok {
+				sub[core.ResultComponent(j)] = core.Name(x + "'")
+				continue
+			}
+			sub[core.ResultComponent(j)] = core.Name(core.ResultComponent(len(at)))
+			said[core.ResultComponent(len(at))] = p.Said[core.ResultComponent(j)]
+			at = append(at, j)
+		}
+		return at
+	}
+	alone := func(n int) {
+		if n == 1 { // one result alone is `result`
+			for j, t := range sub {
+				if t.Name == core.ResultComponent(0) {
+					sub[j], said[core.ResultName] = core.Name(core.ResultName), said[core.ResultComponent(0)]
+				}
+			}
+		}
+	}
+	if cs, ok := tupleOf(p.Retract); ok {
+		var rest []*core.Term
+		for _, j := range keep(len(cs)) {
+			rest = append(rest, cs[j])
+		}
+		if alone(len(rest)); len(rest) == 1 {
+			p.Retract = rest[0]
+		} else {
+			k := p.Retract.Params[0]
+			p.Retract = core.Fn([]string{k}, core.App(core.Name(k), rest...))
+		}
+	} else if len(p.Results) > 0 {
+		var rest []string
+		for _, j := range keep(len(p.Results)) {
+			rest = append(rest, p.Results[j])
+		}
+		if alone(len(rest)); len(rest) == 1 {
+			p.Result, p.Results = rest[0], nil
+		} else {
+			p.Results = rest
+		}
+	} else { // it answers the table alone
+		p.Result = ""
+		sub[core.ResultName] = core.Name(back[0] + "'")
+	}
+	p.Ensures, p.Said = core.Rename2(p.Ensures, sub), said
+	return p
+}
+
+func saysOf(t *core.Term, n string) bool {
+	return t != nil && n != "" && (t.Kind == core.KName && (t.Name == n || t.Name == n+"'") || slices.ContainsFunc(t.Kids, func(k *core.Term) bool { return saysOf(k, n) }))
+}
+
+// Methods is the methods of the interface a host's parameter is of, where a program may be one, and the module each one's definition is in.
+func (tg *Target) Methods(p Prim, i int) (ms []string, comp string, ok bool) {
+	if i >= len(p.Args) {
+		return nil, "", false
+	}
+	ms, ok = tg.Objects[p.Args[i]]
+	comp, _ = companionOf(p.Args[i])
+	return ms, comp, ok
+}
+
+// LentTo says of each parameter of an interface's method whether it is lent to be written, nil where none is.
+func (tg *Target) LentTo(i, m string) (into []bool) {
+	for k, t := range tg.Callbacks[objectClaim(i, m, false)].Types {
+		if strings.HasPrefix(t, "buffer ") {
+			if into == nil {
+				into = make([]bool, len(tg.Callbacks[objectClaim(i, m, false)].Types))
+			}
+			into[k] = true
+		}
+	}
+	return into
+}
+
+// ObjectHeld is the definition a method's function is given through.
+func ObjectHeld(comp, m string) string { return comp + "." + objectHeld(m) }
+
+// OverObject is F_i, F at a record of functions in its i-th argument: the first method's function stands there and the others after the last argument, so no other's place moves.
+func (tg *Target) OverObject(f string, p Prim, i int) (string, error) {
+	name := fmt.Sprintf("%s#object%d", f, i)
+	if _, ok := tg.Prims.Get(name); ok {
+		return name, nil
+	}
+	of := p.Args[i]
+	ms := tg.Objects[of]
+	x := ""
+	if i < len(p.Names) {
+		x = p.Names[i]
+	}
+	if len(p.Results) > 0 && len(p.InPlace) > 0 && len(ms) > 1 {
+		return "", fmt.Errorf("%s writes what it is lent, and its %s of %d methods is not built", core.ShowName(f), x, len(ms))
+	}
+	at := make([]int, len(ms))
+	at[0] = i
+	v := p
+	v.Name = name
+	v.Args, v.Names = slices.Clone(p.Args), slices.Clone(p.Names)
+	for k := 1; k < len(ms); k++ {
+		at[k] = len(v.Args)
+		v.Args, v.Names = append(v.Args, ""), append(v.Names, "")
+	}
+	v.Kept, v.Back = map[int]bool{}, map[string]bool{}
+	for k := range p.Kept {
+		v.Kept[k] = true
+	}
+	for n := range p.Back {
+		v.Back[n] = true
+	}
+	back := x != "" && p.Back[x]
+	delete(v.Back, x)
+	for k, m := range ms {
+		v.Args[at[k]] = CallbackPrefix + objectClaim(of, m, p.InTurn[i])
+		v.Names[at[k]] = x + "." + m
+		if back {
+			v.Back[v.Names[at[k]]] = true
+		} else {
+			v.Kept[at[k]] = true
+		}
+	}
+	made, clause, imports, err := tg.objectMade(of, ms, at, !back)
+	if err != nil {
+		return "", err
+	}
+	hole := fmt.Sprintf("%%[%d]s", i+1)
+	form := indexed(p.Form)
+	v.Form = strings.ReplaceAll(form, hole, made)
+	if !strings.Contains(form, hole) {
+		return "", fmt.Errorf("%s's text names no place for %s: a record of functions there is not built", core.ShowName(f), x)
+	}
+	v.Externs, v.TypeImports = append(slices.Clone(p.Externs), clause...), append(slices.Clone(p.TypeImports), imports...)
+	tg.SetPrim(name, v)
+	tg.Names = append(tg.Names, name)
+	k := 0
+	for _, a := range v.Args {
+		if strings.HasPrefix(a, CallbackPrefix) {
+			k++
+		}
+	}
+	if q := objectClaim(of, ms[0], p.InTurn[i]); k == 1 && back && tg.Callbacks[q].InOrder() && len(p.InPlace) == 0 { // what its function writes may be a buffer (lend.go)
+		for n := 1; n <= LendMost; n++ {
+			if err := tg.lendVariant(name, v, i, q, tg.Callbacks[q], n); err != nil {
+				return "", err
+			}
+		}
+	}
+	return name, nil
+}
+
+// indexed is a template whose places are filled in order, each now by its number: `%s, %s` is `%[1]s, %[2]s`.
+func indexed(form string) string {
+	var b strings.Builder
+	n := 0
+	for k := 0; k < len(form); k++ {
+		if form[k] == '%' && k+1 < len(form) {
+			if form[k+1] == 's' {
+				n++
+				fmt.Fprintf(&b, "%%[%d]s", n)
+			} else {
+				b.WriteString(form[k : k+2])
+			}
+			k++
+			continue
+		}
+		b.WriteByte(form[k])
+	}
+	return b.String()
+}
+
+// objectMade is the host's text of an I made of the functions at the given arguments, the clauses it needs, and the packages its types are of. In Go it is a type whose
+// methods call the functions it holds, as http.HandlerFunc; in JavaScript an object with them. One the host keeps may be asked of a value of the type it made
+// itself, which holds none (flag.PrintDefaults makes a zero flag.Value to see what it says): it answers zeros.
+func (tg *Target) objectMade(of string, ms []string, at []int, kept bool) (text string, clauses, imports []string, err error) {
+	b, err := tg.ResolveBackend()
+	if err != nil {
+		return "", nil, nil, err
+	}
+	comp, _ := companionOf(of)
+	host := func(m string) string { // the method's name is its declaration's text's, `%s.Write(%s)`
+		if p, ok := tg.Prims.Get(comp + "." + m); ok || func() bool { p, ok = tg.Prims.Get(RawName(comp + "." + m)); return ok }() {
+			if _, rest, ok := strings.Cut(p.Form, "."); ok {
+				if n, _, ok := strings.Cut(rest, "("); ok {
+					return n
+				}
+			}
+		}
+		return m
+	}
+	hole := func(k int) string { return fmt.Sprintf("%%[%d]s", at[k]+1) }
+	switch b {
+	case "js":
+		var fs []string
+		for k, m := range ms {
+			fs = append(fs, host(m)+": "+hole(k))
+		}
+		return "{ " + strings.Join(fs, ", ") + " }", nil, nil, nil
+	case "go":
+	default:
+		return "", nil, nil, fmt.Errorf("a record of functions is given as a %s, and on target %s it is not built: it is Go's and JavaScript's", core.ShowSet(of), tg.Name)
+	}
+	name := ""
+	for _, w := range strings.FieldsFunc(strings.TrimPrefix(of, "go/"), func(r rune) bool { return r == '/' || r == '.' }) {
+		name += strings.ToUpper(w[:1]) + w[1:]
+	}
+	see := func(ty string) string {
+		if p := hostPackage(ty); p != "" && !slices.Contains(imports, p) {
+			imports = append(imports, p)
+		}
+		return tg.ty(ty)
+	}
+	var fields, params, holds, methods, holes []string
+	for k, m := range ms {
+		c := tg.Callbacks[objectClaim(of, m, false)]
+		var ps, as, rs []string
+		for j, t := range c.Types {
+			as = append(as, fmt.Sprintf("a%d", j+1))
+			ps = append(ps, as[j]+" "+see(t))
+		}
+		for j, t := range AnswerSets(c.Result) {
+			rs = append(rs, fmt.Sprintf("r%d %s", j+1, see(t)))
+		}
+		f, sig := fmt.Sprintf("f%d", k+1), "("+strings.Join(ps, ", ")+") ("+strings.Join(rs, ", ")+")"
+		fields, params, holds, holes = append(fields, f+" func"+sig), append(params, f+" func"+sig), append(holds, f), append(holes, hole(k))
+		body := "o." + f + "(" + strings.Join(as, ", ") + ")"
+		if len(rs) > 0 {
+			body = "return " + body
+		}
+		if kept {
+			body = "if o." + f + " == nil {\nreturn\n}\n" + body
+		}
+		methods = append(methods, "func (o *"+name+"Object) "+host(m)+sig+" {\n"+body+"\n}")
+	}
+	if kept {
+		name += "Kept"
+		for k := range methods {
+			methods[k] = strings.Replace(methods[k], strings.TrimSuffix(name, "Kept")+"Object", name+"Object", 1)
+		}
+	}
+	text = "func " + name + "(" + strings.Join(params, ", ") + ") *" + name + "Object {\nreturn &" + name + "Object{" + strings.Join(holds, ", ") + "}\n}\n\ntype " +
+		name + "Object struct {\n" + strings.Join(fields, "\n") + "\n}\n\n" + strings.Join(methods, "\n\n")
+	out, err := format.Source([]byte("package p\n\n" + text))
+	if err != nil {
+		return "", nil, nil, fmt.Errorf("the %s made of a record is no text of Go's: %w\n%s", core.ShowSet(of), err, text)
+	}
+	return name + "(" + strings.Join(holes, ", ") + ")", []string{strings.TrimSpace(strings.TrimPrefix(string(out), "package p"))}, imports, nil
+}

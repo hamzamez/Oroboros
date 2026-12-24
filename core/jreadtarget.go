@@ -556,6 +556,14 @@ func (p *parser) hostSigRest(d *HostDecl, statics []string) error {
 		case !opt && optional >= 0:
 			return p.errorf("%s stands after `%s`, which a call may leave out, so it is `optional` too: what is left out is the last of the arguments (ADR 0280)", n, names[optional])
 		}
+		// AN OBJECT WHOSE METHODS ARE CALLED ONE AFTER ANOTHER on the caller's thread (ADR 0284), said where it is given: who calls it knows, and its interface does not
+		if p.is("ordered") && !p.peek().nl {
+			p.next()
+			if mode != "" {
+				return p.errorf("%s is lent, `inout`: `ordered` is of an object whose methods the host calls (ADR 0284)", n)
+			}
+			d.InTurn = append(d.InTurn, len(names)-1)
+		}
 		d.Params = append(d.Params, Binder{n, p.setDatum(s, mode)})
 		if !p.accept(",") {
 			break
@@ -699,6 +707,10 @@ func (p *parser) hostSigRest(d *HostDecl, statics []string) error {
 		for j, n := range tnames {
 			if n != "" {
 				components[Unspell(strings.TrimSuffix(n, "'"))+suffixOf(n)] = ResultComponent(j)
+				if d.Said == nil {
+					d.Said = map[string]string{}
+				}
+				d.Said[ResultComponent(j)] = n
 				// A TEMPLATE THAT ASSIGNS ITS RESULTS names each by its binder:
 				// component j is destination %rj, exact when every component
 				// is one host value, which ADR 0070's check holds a write-borrow
@@ -779,6 +791,9 @@ func (p *parser) hostSigRest(d *HostDecl, statics []string) error {
 				return err
 			}
 			if result != "" {
+				if d.Said == nil {
+					d.Said = map[string]string{ResultName: result}
+				}
 				e = renameExpr(e, map[string]string{Unspell(strings.TrimSuffix(result, "'")) + suffixOf(result): ResultName})
 			}
 			if components != nil {
@@ -1736,9 +1751,32 @@ func (p *parser) reprForm() (TargetForm, error) {
 	if p.accept("niche") { // the host's type is 1 + E, its absent point inside its own values (spec/errors.md §4.1)
 		return hosted(ReprForm{Of: "niche", Name: s})
 	}
+	if p.accept("record") { // an interface a program may be: a record of functions, its methods (ADR 0284)
+		f := ReprForm{Of: "record", Name: s}
+		if err := p.expect("{"); err != nil {
+			return nil, err
+		}
+		for !p.is("}") {
+			m := p.name()
+			if slices.Contains(f.Methods, m) {
+				return nil, p.errorf("`repr %s record { … }` names %s twice", s, m)
+			}
+			f.Methods = append(f.Methods, m)
+			if !p.accept(",") {
+				break
+			}
+		}
+		if err := p.expect("}"); err != nil {
+			return nil, err
+		}
+		if len(f.Methods) == 0 {
+			return nil, p.errorf("`repr %s record { m, … }` names the methods a program's own %s has, and here there are none", s, s)
+		}
+		return f, nil
+	}
 	lo, hi, ok := IntRangeBig(s)
 	if !ok || lo == nil || hi == nil {
-		return nil, p.errorf("`repr` chooses how a range, `ref(T)`, `T niche`, `throws`, `big`, `shift`, `wrap`, `double`, `divide`, `scalar`, `narrow` or `segment` is held, and %s is none", ShowSet(s))
+		return nil, p.errorf("`repr` chooses how a range, `ref(T)`, `T niche`, `T record { m }`, `throws`, `big`, `shift`, `wrap`, `double`, `divide`, `scalar`, `narrow` or `segment` is held, and %s is none", ShowSet(s))
 	}
 	f := ReprForm{Of: "int", Lo: lo, Hi: hi}
 	if !p.is("host") {

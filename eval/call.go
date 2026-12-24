@@ -761,6 +761,7 @@ func (e *ev) touches(f Val, d core.CallbackDecl) (wrote, touched []int) {
 			e.b.Declare(v, ty)
 			args = append(args, e.known(v, ty))
 		}
+		e.intoPlaces(d, args)
 		e.apply(f, args)
 		for id := 1; id <= n; id++ {
 			if x, ok := e.store[id]; ok && !same(before[id], x, 1<<30) {
@@ -826,6 +827,7 @@ func (e *ev) callback(c *applied, i int, ty string, f Val) ir.V {
 	before := e.store
 	e.scratch(func() {
 		_, args := unknowns()
+		e.intoPlaces(d, args)
 		e.apply(f, args)
 		for id := 1; id <= e.nloc; id++ {
 			w, had := before[id]
@@ -912,6 +914,7 @@ func (e *ev) callback(c *applied, i int, ty string, f Val) ir.V {
 		return with(e.store[h.id], vs)
 	}
 	ps, args := unknowns()
+	into := e.intoPlaces(d, args)
 	body := &region{Region: &ir.Region{Params: ps, T: ir.TYield}, many: true, fn: true}
 	st := ir.Stmt{Op: ir.OFn, Type: ty}
 	var lentParams []ir.V
@@ -967,6 +970,7 @@ func (e *ev) callback(c *applied, i int, ty string, f Val) ir.V {
 			body.T = ir.TUnreachable
 			return
 		}
+		e.handBack(into)
 		for _, h := range cells {
 			for k, a := range like(before[h.id], e.store[h.id]) {
 				e.emit(ir.Stmt{Op: ir.OCellSet, Args: []ir.V{e.name(h.refs[k].v), e.atom(a)}})
@@ -1048,6 +1052,9 @@ func (e *ev) prim(name string, as []Val) Val {
 	}
 	name = e.byBuffer(name, as)
 	p, known := e.tg.Prims.Get(name)
+	if known && len(e.tg.Objects) > 0 {
+		name, p, as = e.overObjects(name, p, as)
+	}
 	// A SPEC IS THE LOGIC'S (ADR 0200 item 1): a symbol with no body, computed by nothing, standing in a `where`, an `ensure` or
 	// an `assert` and nowhere else. In a computation it reached the lowering, which found no template. PlantSpecComputed.
 	if known && p.Spec && !PlantSpecComputed {

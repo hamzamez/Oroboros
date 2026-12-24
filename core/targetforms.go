@@ -81,6 +81,8 @@ type ReprForm struct {
 	N      int64
 	By     [2]string
 	Host   HostText
+	// Methods are those of `repr I record { m, … }`: a program may be an I, a record of functions, one for each (ADR 0284).
+	Methods []string
 }
 
 // LayoutForm is `repr NAME c(l₁, …, lₙ) [pack(p)]` (llvm.md §6b, ADR 0128 item 8): the layout of the record set NAME at a C boundary, its fields in the C definition's order; or, where NAME is a callback's claim, its C signature

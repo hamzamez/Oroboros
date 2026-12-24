@@ -672,6 +672,9 @@ func (p *printer) call(s *ir.Stmt) {
 		p.fail("%s is not a primitive of target %s", s.Name, p.tg.Name)
 		return
 	}
+	if strings.HasPrefix(s.Name, emit.HandedBack) { // the host reads what it lent when the function returns
+		return
+	}
 	if strings.HasPrefix(q.Import, "let ") {
 		p.tg.Printed().JSGlobals[q.Import] = true
 	} else if q.Import != "" {

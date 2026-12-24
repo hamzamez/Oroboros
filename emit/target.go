@@ -225,6 +225,10 @@ type Prim struct {
 	// 0131): the declaration's results, appended after its parameters, which a
 	// caller omits and the state translation fills with `out T`.
 	Outs []int
+	// Said is each result's name in the header, by the claims' name of it (core.Sig.Said).
+	Said map[string]string
+	// InTurn are the parameters whose methods the host calls one after another on the caller's thread, `w ∈ Writer ordered` (ADR 0284).
+	InTurn map[int]bool
 	// OutOpts are those of Outs declared of an Option(K), K a handle: the host writes K's address, and NULL is none (ADR 0131, 0164).
 	OutOpts  []int
 	CellList int
@@ -528,6 +532,8 @@ type Target struct {
 	// value space, `(repr error (niche (host expr "%s == nil")))`: the
 	// template tests for the absent point (spec/errors.md §4.1).
 	Niches map[string]string
+	// Objects are the interfaces a program's own record of functions may be, each with its methods (object.go).
+	Objects objects
 	// Runs are how the target runs a monad its host signals out of band, by name: "throws", the exception monad's run
 	// Kl(T)(A, B) ≅ Set(A, B + E), `repr throws host expr "try { ${r}0 = ${call}; … }"` (ADR 0222).
 	Runs map[string]string
@@ -769,6 +775,9 @@ func (tg *Target) finish(wrap func(error) error) error {
 		return wrap(err)
 	}
 	tg.settleKept()
+	if err := tg.declareObjects(); err != nil {
+		return wrap(err)
+	}
 	// A SEGMENT AT A HOST THAT WRITES IT (ADR 0190 item 1), after inclusion, so a companion's
 	// copy has its own, and before the retraction, whose definition each variant gets.
 	tg.hostSegmentVariants()
@@ -2774,6 +2783,12 @@ func (tg *Target) combine(o *Target, from string, how combiner) error {
 	if err := combineMap(tg.Niches, o.Niches, "niche", from, how); err != nil {
 		return err
 	}
+	for i, ms := range o.Objects {
+		if tg.Objects == nil {
+			tg.Objects = objects{}
+		}
+		tg.Objects[i] = ms
+	}
 	if tg.Runs == nil && len(o.Runs) > 0 {
 		tg.Runs = map[string]string{}
 	}
@@ -3434,6 +3449,14 @@ func declareRepr(f core.ReprForm, frag *Target, path string) error {
 			return fmt.Errorf("%s: %s", path, `repr throws host expr "…${r}0 = ${call}… ${r}1 …", the run of a throwing call into its value ${r}0 and its error ${r}1, or repr throws host stmt "…${call}… ${r}0 …", of a call of no value into its error`)
 		}
 		frag.Runs = map[string]string{key: host}
+	case "record":
+		if _, dup := frag.Objects[f.Name]; dup {
+			return fmt.Errorf("%s: `repr %s record { … }` is said twice", path, core.ShowName(f.Name))
+		}
+		if frag.Objects == nil {
+			frag.Objects = objects{}
+		}
+		frag.Objects[f.Name] = f.Methods
 	case "niche":
 		if f.Host.Kind != "expr" {
 			return fmt.Errorf("%s: `repr %s niche host expr \"…\"`, the test of the host's absent value", path, core.ShowName(f.Name))
@@ -3656,7 +3679,13 @@ func primOf(d *core.HostDecl, path string) (Prim, error) {
 		return Prim{}, fmt.Errorf("%s: `%s` is a literal of the language, not a name a target "+
 			"declares (docs/spec/booleans.md)", path, d.Name)
 	}
-	p := Prim{Name: d.Name, Static: d.Static, Pure: d.Pure, Variadic: d.Variadic, Throws: d.Throws, Where: d.Where, Ensures: d.Ensures, Outs: d.Outs, Over: d.Over, CallsLen: d.CallsLen}
+	p := Prim{Name: d.Name, Static: d.Static, Pure: d.Pure, Variadic: d.Variadic, Throws: d.Throws, Where: d.Where, Ensures: d.Ensures, Said: d.Said, Outs: d.Outs, Over: d.Over, CallsLen: d.CallsLen}
+	for _, i := range d.InTurn {
+		if p.InTurn == nil {
+			p.InTurn = map[int]bool{}
+		}
+		p.InTurn[i] = true
+	}
 	for _, b := range d.Params {
 		p.Names = append(p.Names, b.Name)
 		switch opt := b.Set; {
@@ -3862,8 +3891,8 @@ func declareModuleForm(frag *Target, m core.ModuleForm, prefix, path string) err
 			}
 		case core.ReprForm:
 			// `repr T niche host expr "…"`: the absent point of the module's own host type T (spec/errors.md §4.1), by T's qualified name
-			if f.Of != "niche" {
-				return fmt.Errorf("%s: in a module, `repr T niche host expr \"…\"` or a record's layout: another choice of representation is the target's, written outside", path)
+			if f.Of != "niche" && f.Of != "record" {
+				return fmt.Errorf("%s: in a module, `repr T niche host expr \"…\"`, `repr T record { … }` or a record's layout: another choice of representation is the target's, written outside", path)
 			}
 			f.Name = qualify(mod, f.Name)
 			if err := declareRepr(f, frag, path); err != nil {

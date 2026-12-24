@@ -251,6 +251,9 @@ var PlantRuleSaidNew bool
 // PlantAnswersKindUnasked asks a result's kind only where something reads it (TestAValueOfTheWrongSetIsRefused).
 var PlantAnswersKindUnasked bool
 
+// PlantOneForSeveral says nothing of a body that answers one value where its header says several (TestAnObjectOwesItsHeaders).
+var PlantOneForSeveral bool
+
 // answersKind asks that what a definition gives is of the kind its header says, a definition's at each call and an entry point's of its body.
 func (e *ev) answersKind(def string, sig *core.Sig, as []Val, v Val) {
 	if sig == nil || sig.Unstated || e.prog.normal || PlantAnswersKindUnasked || e.cur.closed || PlantHandedNotGiven {
@@ -258,6 +261,9 @@ func (e *ev) answersKind(def string, sig *core.Sig, as []Val, v Val) {
 	}
 	v = e.withLent(def, sig, as, v)
 	its := core.ShowName(def) + "'s"
+	if who, m, ok := emit.GivenAs(def); ok {
+		its = who + ": " + m + "'s"
+	}
 	if def == e.entryOf { // the message opens with its name
 		its = "its"
 	}
@@ -281,6 +287,12 @@ func (e *ev) answersKind(def string, sig *core.Sig, as []Val, v Val) {
 		for i, x := range vs.vs {
 			e.ofKind(x, said[i], fmt.Sprintf("%s answer %d", its, i+1))
 		}
+	} else if ty := e.setOfVal(v); len(said) > 1 && ty != "" && !PlantOneForSeveral { // `(0..9, 0..9) { k }`, said where it is taken apart, of a table
+		sets := make([]string, len(said))
+		for i, s := range said {
+			sets[i] = core.ShowSet(s)
+		}
+		e.refuse("%s header says it answers %s, and its body answers %s", its, strings.Join(sets, " × "), ty)
 	} else if len(sig.Results) <= 1 && sig.Result != core.UnitType {
 		e.ofKind(v, sig.Result, its+" answer")
 	}
@@ -611,6 +623,9 @@ func (e *ev) owesSaid(c clo, as []Val, of string, p *ir.Prop, args []ir.V) {
 		}
 	case k == "ensure" && c.src != nil:
 		say = fmt.Sprintf("the body does not establish its `ensure`, %s", c.shown())
+		if who, m, ok := emit.GivenAs(of); ok {
+			say = fmt.Sprintf("%s does not establish %s's `ensure`, %s", who, m, c.shown())
+		}
 	case (k == "invariant" || k == "entry") && c.src != nil && !PlantAssertUnwritten:
 		// A LOOP'S INVARIANT is owed on entry and by every `again` (Hoare's rule): said by which, and as written
 		if k == "entry" { // at the initial values, as the old compiler said it (`1 <= 0 && 0 <= 2 * 0`)

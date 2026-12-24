@@ -156,8 +156,8 @@ module go/fmt {
         a ∈ Array(go.Value)) (0..2^63-1 × result.Result((), error)) variadic ensure a' == a && a' ↦ _ {
         host expr "fmt.Fprintln(${w}, ${a}...)" import "fmt"
     }
-    pub fn Fprintf(w ∈ `go/io`.Writer, format ∈ bytestring,
-        a ∈ Array(go.Value)) (0..2^63-1 × result.Result((), error)) variadic ensure a' == a && a' ↦ _ {
+    pub fn Fprintf(w ∈ `go/io`.Writer ordered, format ∈ bytestring,
+        a ∈ Array(go.Value)) (0..2^63-1 × result.Result((), error)) variadic ensure w' ↦ _ && a' == a && a' ↦ _ {
         host expr "fmt.Fprintf(${w}, ${format}, ${a}...)" import "fmt"
     }
 

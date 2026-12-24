@@ -272,7 +272,8 @@ func (p *printer) form(q emit.Prim) string {
 
 // helped names a helper of a template's by its program, two of which may be of one package.
 func (p *printer) helped(text, name string) string {
-	return strings.ReplaceAll(text, name+"(", "oro"+p.tg.Printed().GoUnit+name+"(")
+	of := "oro" + p.tg.Printed().GoUnit + name
+	return strings.ReplaceAll(strings.ReplaceAll(text, name+"(", of+"("), name+"Object", of+"Object") // and the type of one that makes an object (emit/object.go)
 }
 
 // ofUnit names a declaration of the package's by its program.
@@ -1104,6 +1105,9 @@ func (p *printer) call(s *ir.Stmt) {
 	q, ok := p.tg.Prims.Get(s.Name)
 	if !ok {
 		p.fail("%s is not a primitive of target %s", s.Name, p.tg.Name)
+		return
+	}
+	if strings.HasPrefix(s.Name, emit.HandedBack) { // the host reads what it lent when the function returns
 		return
 	}
 	p.importsOf(q)

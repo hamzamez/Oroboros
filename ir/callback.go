@@ -178,7 +178,7 @@ func CheckCallbackResults(tg *emit.Target, f *Func) error {
 			// EACH OF ITS ANSWERS, which are an exit's last values: a λ lent a buffer hands its version back before them, and its
 			// answer was not decided, so 304 said to be in 0..255 was given to the host as 48 (callbackanswers-2026-12-23). PlantLentAnswerUndecided.
 			sets := emit.AnswerSets(d.Result)
-			if len(s.Args) > 0 && PlantLentAnswerUndecided {
+			if len(s.Args) > 0 && PlantLentAnswerUndecided || emit.IsObjectClaim(q) { // a method's is owed where its function is given
 				sets = nil
 			}
 			for j, set := range sets {

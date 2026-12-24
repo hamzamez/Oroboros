@@ -1,0 +1,84 @@
+// The transcript of a film, read off its subtitles: each line with its time, and a click on one plays
+// the film from there. A subtitle file is WebVTT, which the browser fetches and parses; what is no line
+// of one it skips, and a file that is not there, or is no WebVTT, is an "error" at its element.
+//
+// A cue is an interval of the film's time and a text. The text has marks of its own, <i>, so what a
+// reader is shown is the cue as a piece of a page, its tree's text.
+use browser
+use browser/Document
+use browser/EventTarget
+use browser/HTMLMediaElement
+use browser/HTMLTrackElement
+use browser/Node
+use browser/TextTrack
+use browser/TextTrackCue
+use browser/TextTrackCueList
+use browser/TextTrackMode
+use browser/VTTCue
+use browser/document
+use js
+use js/Math
+
+fn say(id ∈ String, s ∈ String) () {
+    case document.getElementById(id) {
+        'none -> ()
+        'some(e) -> Node.set_textContent(e, s)
+    }
+}
+
+// a time of the film as a clock shows it, 3:07
+fn clock(t ∈ F64) (String) {
+    s = Math.floor(t)
+    if !js.safe(s) { "?" } else {
+        n = js.word_of(s)
+        if n < 0 { "?" } else { decimal(n / 60) ++ ":" ++ (if n % 60 < 10 { "0" } else { "" }) ++ decimal(n % 60) }
+    }
+}
+
+fn line(film ∈ browser.HTMLMediaElement, list ∈ browser.Element, c ∈ browser.VTTCue) () {
+    li = document.createElement("li")
+    text = case Node.textContent(VTTCue.getCueAsHTML(c)) { 'some(s) -> s; 'none -> "" }
+    Node.set_textContent(li, clock(TextTrackCue.startTime(c)) ++ " " ++ text)
+    EventTarget.addEventListener(li, "click", fn(_) { HTMLMediaElement.set_currentTime(film, TextTrackCue.startTime(c)) })
+    ignore(Node.appendChild(list, li))
+}
+
+fn show(film ∈ browser.HTMLMediaElement, t ∈ browser.TextTrack) () {
+    case document.getElementById("lines") {
+        'none -> ()
+        'some(list) -> case TextTrack.cues(t) {
+            'none -> ()
+            'some(cues) -> {
+                n = TextTrackCueList.length(cues)
+                loop i = 0 {
+                    i >= n -> say("state", decimal(n) ++ " lines")
+                    else -> {
+                        case `browser.as`(browser.VTTCue)(js.at(cues, i)) { 'none -> (); 'some(c) -> line(film, list, c) }
+                        again(i + 1)
+                    }
+                }
+            }
+        }
+    }
+}
+
+export fn main() {
+    case document.getElementById("film") {
+        'none -> ()
+        'some(f) -> case document.getElementById("subtitles") {
+            'none -> ()
+            'some(s) -> case `browser.as`(browser.HTMLMediaElement)(f) {
+                'none -> ()
+                'some(film) -> case `browser.as`(browser.HTMLTrackElement)(s) {
+                    'none -> ()
+                    'some(track) -> {
+                        t = HTMLTrackElement.track(track)
+                        EventTarget.addEventListener(track, "load", fn(_) { show(film, t) })
+                        EventTarget.addEventListener(track, "error", fn(_) { say("state", "no subtitles") })
+                        TextTrack.set_mode(t, TextTrackMode.hidden())
+                    }
+                }
+            }
+        }
+    }
+}

@@ -13,10 +13,10 @@ module browser {
     pub set DataView = host "DataView"
     module Promise {
         pub fn then(T ⊆ browser.Value) {
-            fn(self ∈ browser.Promise(T), onFulfilled ∈ fn(value ∈ T) ()) () { host stmt "${self}.then(${onFulfilled})" }
+            fn(self ∈ browser.Promise(T), onFulfilled ∈ fn(value ∈ T) () ordered) () { host stmt "${self}.then(${onFulfilled})" }
         }
         pub fn then2(T ⊆ browser.Value) {
-            fn(self ∈ browser.Promise(T), onFulfilled ∈ fn(value ∈ T) (), onRejected ∈ fn(reason ∈ browser.Value) ()) () { host stmt "${self}.then(${onFulfilled}, ${onRejected})" }
+            fn(self ∈ browser.Promise(T), onFulfilled ∈ fn(value ∈ T) () ordered, onRejected ∈ fn(reason ∈ browser.Value) () ordered) () { host stmt "${self}.then(${onFulfilled}, ${onRejected})" }
         }
     }
     pub set ANGLE_instanced_arrays = host "ANGLE_instanced_arrays"

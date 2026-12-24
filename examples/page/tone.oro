@@ -1,0 +1,96 @@
+// A tuning note for an instrument: a second of a sine, rendered by the browser's own sound engine and
+// packed as a WAV file, which the page plays and offers to keep.
+//
+// An OfflineAudioContext is a graph of nodes run as fast as it goes: an oscillator into a gain into the
+// destination, and what arrives there is a table of samples, each a double within a little of -1..1. Its
+// Promise answers later, or never. A WAV file is 44 bytes that say what it holds and then the samples,
+// two bytes each, the least first.
+use browser
+use browser/AudioBuffer
+use browser/AudioNode
+use browser/AudioParam
+use browser/AudioScheduledSourceNode
+use browser/BaseAudioContext
+use browser/Blob
+use browser/BlobPropertyBag
+use browser/EventTarget
+use browser/GainNode
+use browser/HTMLAnchorElement
+use browser/HTMLMediaElement
+use browser/HTMLSelectElement
+use browser/Node
+use browser/OfflineAudioContext
+use browser/OscillatorNode
+use browser/Promise
+use browser/URL
+use browser/document
+use js
+use js/Math
+
+rate = 44100
+
+fn say(id ∈ String, s ∈ String) () {
+    case document.getElementById(id) {
+        'none -> ()
+        'some(e) -> Node.set_textContent(e, s)
+    }
+}
+
+// what a sample is as two bytes: the integer nearest 32767 times it, and one past an end is that end
+fn pcm(x ∈ F64) (-32767..32767) {
+    y = Math.round(js.fmul(Math.min(1, Math.max(-1, x)), 32767))
+    if js.safe(y) { n = js.word_of(y); if n < -32767 { -32767 } else if n > 32767 { 32767 } else { n } } else { 0 }
+}
+
+fn byte(n ∈ Int, k ∈ 0..3) (0..255) { (n >> (8 * k)) & 255 }
+
+// the file: its head's three texts and five numbers, and the samples
+fn wav(s ∈ Array(F64)) (Array(0..255)) where len(s) <= 2^20 {
+    n = len(s)
+    head = array { 0x46464952, 36 + 2 * n, 0x45564157, 0x20746D66, 16, 0x00010001, rate, 2 * rate, 0x00100002, 0x61746164, 2 * n }
+    array { if k < 44 { byte(head[k / 4], k % 4) } else { byte(pcm(s[(k - 44) / 2]), k % 2) } : k ∈ 0..44 + 2 * n - 1 }
+}
+
+fn offer(s ∈ Array(F64)) () where len(s) <= 2^20 {
+    kind = BlobPropertyBag.new()
+    BlobPropertyBag.set_type(kind, "audio/wav")
+    file = URL.createObjectURL(Blob.new2(array { wav(s) }, kind))
+    case document.getElementById("play") {
+        'none -> ()
+        'some(e) -> case `browser.as`(browser.HTMLMediaElement)(e) { 'none -> (); 'some(p) -> HTMLMediaElement.set_src(p, file) }
+    }
+    case document.getElementById("keep") {
+        'none -> ()
+        'some(e) -> case `browser.as`(browser.HTMLAnchorElement)(e) { 'none -> (); 'some(a) -> HTMLAnchorElement.set_href(a, file) }
+    }
+}
+
+fn render(hz ∈ 20..20000) () {
+    c = OfflineAudioContext.new3(1, rate, rate)
+    o = BaseAudioContext.createOscillator(c)
+    g = BaseAudioContext.createGain(c)
+    AudioParam.set_value(OscillatorNode.frequency(o), round(F64, hz))
+    AudioParam.set_value(GainNode.gain(g), 0.5)
+    ignore(AudioNode.connect(o, g))
+    ignore(AudioNode.connect(g, BaseAudioContext.destination(c)))
+    AudioScheduledSourceNode.start(o)
+    `Promise.then2`(browser.AudioBuffer)(OfflineAudioContext.startRendering(c), fn(b) {
+        s = AudioBuffer.getChannelData(b, 0)
+        if len(s) <= 2^20 { offer(s); say("state", decimal(hz) ++ " Hz, " ++ decimal(len(s)) ++ " samples") } else { () }
+    }, fn(e) { say("state", "not rendered") })
+}
+
+fn chosen(s ∈ browser.HTMLSelectElement) () {
+    i = HTMLSelectElement.selectedIndex(s)
+    render(if i == 0 { 196 } else if i == 1 { 440 } else { 659 })
+}
+
+export fn main() {
+    case document.getElementById("note") {
+        'none -> ()
+        'some(e) -> case `browser.as`(browser.HTMLSelectElement)(e) {
+            'none -> ()
+            'some(s) -> { chosen(s); EventTarget.addEventListener(s, "change", fn(_) { chosen(s) }) }
+        }
+    }
+}

@@ -1,0 +1,104 @@
+// A film of what a canvas draws, made in the page: a bouncing ball, a button that starts and stops the
+// recording, and the film to look at and keep.
+//
+// A canvas gives its picture as a stream, a MediaRecorder encodes a stream, and between start and stop
+// it is recording: two states and two steps. What it wrote comes in one piece after the stop, a Blob.
+// Which kinds of film it can write is asked first, since no two browsers write the same.
+use browser
+use browser/BlobEvent
+use browser/Blob
+use browser/CanvasRenderingContext2D
+use browser/EventTarget
+use browser/HTMLAnchorElement
+use browser/HTMLCanvasElement
+use browser/HTMLMediaElement
+use browser/MediaRecorder
+use browser/MediaRecorderOptions
+use browser/Node
+use browser/RecordingState
+use browser/URL
+use browser/document
+use browser/window
+
+fn say(id ∈ String, s ∈ String) () {
+    case document.getElementById(id) {
+        'none -> ()
+        'some(e) -> Node.set_textContent(e, s)
+    }
+}
+
+// the first kind this browser writes, or none
+fn kind() (String) {
+    kinds = array { "video/mp4", "video/webm;codecs=vp9", "video/webm" }
+    loop i = 0 {
+        i >= len(kinds) -> ""
+        MediaRecorder.isTypeSupported(kinds[i]) -> kinds[i]
+        else -> again(i + 1)
+    }
+}
+
+// where a ball thrown between two walls at 0 and n is after t steps
+fn bounce(t ∈ 0..2^42, n ∈ 1..4096) (0..4096) { k = t % (2 * n); if k < n { k } else { 2 * n - k } }
+
+fn tick(t ∈ 0..2^40 inout) () { k = t; t := if k < 2^40 { k + 1 } else { 0 } }
+
+fn draw(g ∈ browser.CanvasRenderingContext2D, t ∈ 0..2^40) () {
+    CanvasRenderingContext2D.set_fillStyle(g, "white")
+    CanvasRenderingContext2D.fillRect(g, 0, 0, 160, 120)
+    CanvasRenderingContext2D.set_fillStyle(g, "crimson")
+    CanvasRenderingContext2D.fillRect(g, round(F64, bounce(3 * t, 140)), round(F64, bounce(2 * t, 100)), 20, 20)
+}
+
+fn keep(b ∈ browser.Blob) () {
+    file = URL.createObjectURL(b)
+    say("state", decimal(Blob.size(b)) ++ " bytes of " ++ Blob.type(b))
+    case document.getElementById("film") {
+        'none -> ()
+        'some(e) -> case `browser.as`(browser.HTMLMediaElement)(e) { 'none -> (); 'some(v) -> HTMLMediaElement.set_src(v, file) }
+    }
+    case document.getElementById("keep") {
+        'none -> ()
+        'some(e) -> case `browser.as`(browser.HTMLAnchorElement)(e) { 'none -> (); 'some(a) -> HTMLAnchorElement.set_href(a, file) }
+    }
+}
+
+fn press(r ∈ browser.MediaRecorder) () {
+    if MediaRecorder.state(r) == RecordingState.recording() {
+        MediaRecorder.stop(r)
+        say("record", "Record")
+    } else {
+        MediaRecorder.start(r)
+        say("record", "Stop")
+    }
+}
+
+fn ready(c ∈ browser.HTMLCanvasElement) () {
+    m = kind()
+    if m == "" { say("state", "this browser records nothing") } else {
+        o = MediaRecorderOptions.new()
+        MediaRecorderOptions.set_mimeType(o, m)
+        r = MediaRecorder.new2(HTMLCanvasElement.captureStream1(c, 25), o)
+        MediaRecorder.set_ondataavailable(r, fn(e) { keep(BlobEvent.data(e)) })
+        case document.getElementById("record") { 'none -> (); 'some(b) -> EventTarget.addEventListener(b, "click", fn(_) { press(r) }) }
+    }
+}
+
+export fn main() {
+    var t := 0
+    case document.getElementById("ball") {
+        'none -> ()
+        'some(e) -> case `browser.as`(browser.HTMLCanvasElement)(e) {
+            'none -> ()
+            'some(c) -> case HTMLCanvasElement.getContext(c, "2d") {
+                'none -> ()
+                'some(x) -> case `browser.as`(browser.CanvasRenderingContext2D)(x) {
+                    'none -> ()
+                    'some(g) -> {
+                        ignore(window.setInterval2(fn() { tick(t); draw(g, t) }, 40))
+                        ready(c)
+                    }
+                }
+            }
+        }
+    }
+}

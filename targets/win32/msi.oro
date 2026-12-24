@@ -1,4 +1,16 @@
 // msi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/msi.tsv.
+// WINDOWS INSTALLER, what a machine has installed: products, their features and components, each named by a GUID written as text, 38 characters and a zero; and the database a package is, which msiquery opens. MsiCloseHandle closes every handle of both.
+// An enumeration is asked by its index, from 0, until it answers ERROR_NO_MORE_ITEMS. A count of text goes in as the room and comes out without the zero that ends it, ERROR_MORE_DATA saying how much there was.
+// A function whose name says install, configure, advertise or reinstall changes the machine.
+module windows/msi {
+    use windows/minwindef
+
+    // a file's hash of 128 bits as the four words a package's MsiFileHash table keeps, each its bytes' number, the least first
+    pub set MSIFILEHASHINFO = record { HashPart1 ∈ minwindef.ULONG, HashPart2 ∈ minwindef.ULONG, HashPart3 ∈ minwindef.ULONG, HashPart4 ∈ minwindef.ULONG }
+    repr MSIFILEHASHINFO c(dwFileHashInfoSize ∈ minwindef.ULONG = size, HashPart1, HashPart2, HashPart3, HashPart4)
+    pub fn MsiGetFileHashA(szFilePath ∈ String) (MSIFILEHASHINFO, minwindef.UINT) where nulfree(szFilePath) { hash(szFilePath, 0) }
+    fn hash(szFilePath ∈ String, dwOptions ∈ minwindef.DWORD) (pHash ∈ MSIFILEHASHINFO, r ∈ minwindef.UINT) where nulfree(szFilePath) && dwOptions == 0 { host expr call MsiGetFileHashA(szFilePath, dwOptions, &pHash) stdcall lib "msi" }
+}
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/msi {
     use windows/minwindef
@@ -275,7 +287,6 @@ module windows/msi {
     pub MSITRANSACTIONSTATE_ROLLBACK = 0
     pub MSITRANSACTIONSTATE_COMMIT = 1
 }
-// left out, MSIFILEHASHINFO: its field dwData is an array of ULONG, and only bytes are held inside a record: MsiGetFileHashA
 // left out, a pointer whose direction the header does not say: MsiGetFileSignatureInformationA, MsiGetPatchFileListA
 // left out, a table of MSIPATCHSEQUENCEINFOA, and a C table here is of bytes: MsiDetermineApplicablePatchesA, MsiDeterminePatchSequenceA
 // left out, it answers an address: MsiSetExternalUIA

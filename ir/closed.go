@@ -48,7 +48,7 @@ func RunClosed(tg *emit.Target, f *Func) int {
 	ran := 0
 	failed := map[V]bool{} // a loop tried and left, by its first result
 	for {
-		c := newClosure(f)
+		c := newClosure(tg, f)
 		done := false
 		f.Walk(func(r *Region) {
 			if done {
@@ -95,6 +95,8 @@ func RunClosed(tg *emit.Target, f *Func) int {
 
 // closure knows each value's definition and readers, and which values are closed.
 type closure struct {
+	tg      *emit.Target
+	names   map[V][]V // a value's π
 	def     map[V]*Stmt
 	pi      map[V]V // a π's source
 	readers map[V][]*Stmt
@@ -103,12 +105,13 @@ type closure struct {
 	inner   map[V]bool // defined inside a region: a parameter's, a statement's in a sub-region
 }
 
-func newClosure(f *Func) *closure {
-	c := &closure{def: map[V]*Stmt{}, pi: map[V]V{}, readers: map[V][]*Stmt{}, other: map[V]bool{}, closed: map[V]bool{}}
+func newClosure(tg *emit.Target, f *Func) *closure {
+	c := &closure{tg: tg, names: map[V][]V{}, def: map[V]*Stmt{}, pi: map[V]V{}, readers: map[V][]*Stmt{}, other: map[V]bool{}, closed: map[V]bool{}}
 	var walk func(r *Region)
 	walk = func(r *Region) {
 		for _, p := range r.Pis {
 			c.pi[p.V] = p.Of
+			c.names[p.Of] = append(c.names[p.Of], p.V)
 			c.other[p.Of] = true
 		}
 		for i := range r.Stmts {
@@ -157,11 +160,51 @@ func (c *closure) isClosed(v V) bool {
 			for _, a := range s.Args {
 				ok = ok && c.isClosed(a)
 			}
+			if s.Op == ONew || s.Op == OSet {
+				ok = ok && !c.written(v)
+			}
 		}
 	}
 	c.closed[v] = ok
 	return ok
 }
+
+// written says a buffer's contents are not its statements' alone: a call is lent it, or a part of it, to write. The call hands back the same storage and the IR has one name for both (ADR 0070), so what is read of it after the call is the host's: hex.Encode wrote a table of zeros, and the loop over it was run on the
+// zeros (closedwritten-2026-12-24, a wrong answer from 2026-12-18). What only reads it, and a store and a loop, whose results are versions of their own, leave it what it is.
+func (c *closure) written(v V) bool {
+	if PlantClosedHostWrite {
+		return false
+	}
+	for _, w := range c.names[v] {
+		if c.written(w) {
+			return true
+		}
+	}
+	for _, u := range c.readers[v] {
+		switch u.Op {
+		case OIndex, OLen, OFreeze, OSet, OLoop:
+		case ORestrict, OThe:
+			for _, w := range u.Res {
+				if c.written(w) {
+					return true
+				}
+			}
+		case OCall:
+			p, ok := c.tg.Prims.Get(u.Name)
+			for i, a := range u.Args {
+				if a == v && (!ok || i >= len(p.Args) || !strings.HasPrefix(p.Args[i], "array ")) {
+					return true
+				}
+			}
+		default:
+			return true
+		}
+	}
+	return false
+}
+
+// PlantClosedHostWrite runs a loop over a table a host has written on what it was made of (TestAClosedLoopReadsWhatAHostWrote).
+var PlantClosedHostWrite bool
 
 // run runs loop s where it is closed, answering the statements that take its place.
 func (c *closure) run(tg *emit.Target, f *Func, s *Stmt) (out []Stmt, ok bool) {

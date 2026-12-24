@@ -1601,7 +1601,11 @@ func (p *parser) reprForm() (TargetForm, error) {
 			f.Choice = c
 			return f, nil
 		}
-		return nil, p.errorf("`repr %s` is `repr %s %s`", f.Of, f.Of, strings.Join(options, "` or `repr "+f.Of+" "))
+		of := f.Of
+		if of == "int" {
+			of = f.Lo.String() + ".." + f.Hi.String()
+		}
+		return nil, p.errorf("`repr %s` is `repr %s %s`", of, of, strings.Join(options, "` or `repr "+of+" "))
 	}
 	width := func(f ReprForm, lo, hi int64, want string) (TargetForm, error) {
 		n, ok := new(big.Int).SetString(p.next().text, 10)
@@ -1617,6 +1621,10 @@ func (p *parser) reprForm() (TargetForm, error) {
 		return f, err
 	}
 	next := p.peekN(1)
+	if t.kind == tQuoted && t.text == "map" { // `map` is a word of the language, so its name is quoted
+		// RETIRED (ADR 0120): a target realizes the map by its `realize` lines, terms substituted after the decision, so there is no second statement of it to keep in agreement
+		return nil, p.errorf("a map is realized by `realize` lines (ADR 0120): `repr map` is retired")
+	}
 	if t.kind == tIdent && next.text != ".." && next.text != "." && next.text != "(" && next.text != "niche" {
 		switch f := (ReprForm{Of: t.text}); t.text {
 		case "big", "divide", "wrap", "double", "scalar", "shift", "narrow", "segment", "throws":
@@ -1651,9 +1659,6 @@ func (p *parser) reprForm() (TargetForm, error) {
 				return f, nil
 			}
 			return hosted(f)
-		case "map":
-			// RETIRED (ADR 0120): a target realizes the map by its `realize` lines, terms substituted after the decision, so there is no second statement of it to keep in agreement
-			return nil, p.errorf("a map is realized by `realize` lines (ADR 0120): `repr map` is retired")
 		}
 	}
 	if (t.text == "ref" || t.text == "segment") && next.text == "(" {
@@ -1674,6 +1679,9 @@ func (p *parser) reprForm() (TargetForm, error) {
 	s, err := p.setHere()
 	if err != nil {
 		return nil, err
+	}
+	if s == "" { // a set with no name, which `5..1` is
+		return nil, p.errorf("what `repr` chooses a representation of is no set, or is empty")
 	}
 	if p.accept("niche") { // the host's type is 1 + E, its absent point inside its own values (spec/errors.md §4.1)
 		return hosted(ReprForm{Of: "niche", Name: s})

@@ -115,12 +115,12 @@ func TestAConstIsTheSigItMeans(t *testing.T) {
 func TestReprAndAxiomAreRefusedOffTheirShapes(t *testing.T) {
 	t.Parallel()
 	refused := map[string]string{
-		`repr big medium`:                    "(repr big host) or (repr big limbs)",
+		`repr big medium`:                    "`repr big host` or `repr big limbs`",
 		`repr 5..1 host "x"`:                 "is empty",
-		`repr shift 64`:                      "1 <= N <= 63",
+		`repr shift 64`:                      "N from 1 to 63",
 		`repr shift 31`:                      "`repr shift N by SHR, AND`",
 		"repr `map` hash":                    "`repr map` is retired",
-		`repr float host "double"`:           "(repr (int LO HI)",
+		`repr float host "double"`:           "chooses how a range",
 		`axiom ∀ a ∈ Array(A) : len(a) < 3`:  "what a target may state today is",
 		`axiom ∀ a ∈ Array(A) : len(b) <= 3`: "what a target may state today is",
 		`axiom ∀ a ∈ Array(A) : len(a) <= 0`: "at least 1",

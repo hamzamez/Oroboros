@@ -1,0 +1,56 @@
+// deal N: A HAND OF BRIDGE FOR EACH OF FOUR, deal number N, the same deal for the same N on any machine and in any version of Go.
+//
+//   oro run examples/num/deal.oro -- 7
+//
+// Go's own generators promise their numbers only by name, and rand.New takes any generator: here the program's, SplitMix64 (Steele, Lea and Flood, OOPSLA 2014), five operations on 64-bit words. Its state is a Weyl sequence, s ↦ s + γ
+// modulo 2⁶⁴ with γ odd, so it goes through every word before it comes back; what it answers is a bijection of the state, so each word is answered once in 2⁶⁴ calls.
+//
+// Go shuffles, Fisher and Yates' algorithm over that generator: 52! orders are about 2²²⁶ and a state is one of 2⁶⁴, so not every deal has a number.
+use go/fmt
+use go/math/rand/v2 as rand
+use go/math/rand/v2/Rand as R
+use go/os
+use go/strconv
+use result
+
+export fn main() {
+    args = os.Args()
+    (n, e) = strconv.ParseUint(if len(args) == 2 { args[1] } else { "" }, 10, 64)
+    case e {
+        result.'err(_) -> ignore(fmt.Println("usage: deal N, N from 0 to 2^64 - 1"))
+        result.'ok(_)  -> {
+            var s := n
+            r = rand.New(record { Uint64 : fn() { s := (s + 11400714819323198485) mod 2^64; mixed(s) } })
+            var card := array { k : k ∈ 0..51 }
+            ignore(R.Shuffle(r, 52, fn(i, j) { t = card[i]; card[i] := card[j]; card[j] := t }))
+            loop p = 0 {
+                p >= 4 -> ()
+                else   -> { ignore(fmt.Println(seat(p), hand(card, 13 * p))); again(p + 1) }
+            }
+        }
+    }
+}
+
+fn mixed(s ∈ 0..2^64-1) (0..2^64-1) {
+    a = ((s ⊕ (s >> 30)) * 13787848793156543929) mod 2^64
+    b = ((a ⊕ (a >> 27)) * 10723151780598845931) mod 2^64
+    b ⊕ (b >> 31)
+}
+
+fn seat(p ∈ 0..3) (String) { case { p == 0 -> "North"; p == 1 -> "East "; p == 2 -> "South"; else -> "West " } }
+
+suit = array { "C", "D", "H", "S" }
+rank = array { "2", "3", "4", "5", "6", "7", "8", "9", "T", "J", "Q", "K", "A" }
+
+// the 13 cards from `from`, by suit, the highest first: card 4r + u is of rank r and suit u
+fn hand(card, from) {
+    loop u = 3, out = "" {
+        u < 0 -> out
+        else  -> again(u - 1, out ++ " " ++ suit[u] ++ ":" ++ loop r = 12, held = "" {
+            r < 0 -> held
+            else  -> again(r - 1, if has(card, from, 4 * r + u) { held ++ rank[r] } else { held })
+        })
+    }
+}
+
+fn has(card, from, c) { loop i = 0 { i >= 13 -> false; card[from + i] == c -> true; else -> again(i + 1) } }

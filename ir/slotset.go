@@ -22,6 +22,9 @@ var PlantSlotOfItsFirstValue bool
 // PlantSlotOfTheWord leaves each the whole word, as before (TestAKeptCellsSetIsItsStores).
 var PlantSlotOfTheWord bool
 
+// PlantSlotSigned lets a cell be of the signed word alone, as first built (TestAKeptCellsSetIsItsStores).
+var PlantSlotSigned bool
+
 func slotSets(tg *emit.Target, f *Func) {
 	if b, _ := tg.ResolveBackend(); PlantSlotOfTheWord || b != "go" && b != "js" {
 		return
@@ -92,7 +95,12 @@ func slotSets(tg *emit.Target, f *Func) {
 	}
 	text := func(x iv) string { return fmt.Sprintf("int %d %d", x.lo.big(), x.hi.big()) }
 	whole := func(x iv) bool {
-		return x.bot || x.nlo || x.phi || !tg.Word.Contains(x.lo.big(), x.hi.big())
+		if x.bot || x.nlo || x.phi {
+			return true
+		}
+		lo, hi := x.lo.big(), x.hi.big()
+		unsigned := tg.Word.Unsigned && lo.Sign() >= 0 && hi.BitLen() <= 64 && !PlantSlotSigned // a generator's state, a hash: the word read unsigned holds it
+		return !unsigned && !tg.Word.Contains(lo, hi)
 	}
 	run := func() []fact {
 		a := newIntervals(tg, f)

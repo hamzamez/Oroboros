@@ -71,13 +71,13 @@ export fn main() {
     // over a sequence
     var g := array { 3, 1 }
     slices.Grow(g, 100)
-    slices.AppendSeq(g, slices.ValuesSeq(Int)(t))
+    slices.AppendSeq(g, slices.valuesSeq(Int)(t))
     slices.Clip(g)
     show(g)
-    show(slices.Collect(Int)(slices.ValuesSeq(Int)(t)))
-    fmt.Println(strings.Join(slices.Sorted(go.bytestring)(slices.ValuesSeq(go.bytestring)(w)), " "), strings.Join(slices.Sorted(String)(maps.KeysSeq(String, Int)(c)), " "))
-    show(slices.SortedFunc(Int)(slices.ValuesSeq(Int)(t), fn(a, b) { dec(a, b) }))
-    show(slices.SortedStableFunc(Int)(slices.ValuesSeq(Int)(t), fn(a, b) { dec(a % 3, b % 3) }))
-    show(slices.Sorted(Int)(maps.ValuesSeq(String, Int)(c)))
-    fmt.Println(maps.Equal(String, Int)(c, maps.Collect(String, Int)(maps.AllSeq(String, Int)(c))), len(maps.Collect(Int, Int)(slices.AllSeq(Int)(t))))
+    show(slices.Collect(Int)(slices.valuesSeq(Int)(t)))
+    fmt.Println(strings.Join(slices.Sorted(go.bytestring)(slices.valuesSeq(go.bytestring)(w)), " "), strings.Join(slices.Sorted(String)(maps.keysSeq(String, Int)(c)), " "))
+    show(slices.SortedFunc(Int)(slices.valuesSeq(Int)(t), fn(a, b) { dec(a, b) }))
+    show(slices.SortedStableFunc(Int)(slices.valuesSeq(Int)(t), fn(a, b) { dec(a % 3, b % 3) }))
+    show(slices.Sorted(Int)(maps.valuesSeq(String, Int)(c)))
+    fmt.Println(maps.Equal(String, Int)(c, maps.Collect(String, Int)(maps.allSeq(String, Int)(c))), len(maps.Collect(Int, Int)(slices.allSeq(Int)(t))))
 }

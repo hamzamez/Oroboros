@@ -37,7 +37,7 @@ module go/crypto/rsa {
     }
     // the options at their one field a program gives, how many bytes of salt
     pub set PSSOptions = host "*rsa.PSSOptions"
-    pub fn PSSOptionsOf(saltLength ∈ Word) (PSSOptions) pure { host expr "&rsa.PSSOptions{SaltLength: ${saltLength}}" import "crypto/rsa" }
+    pub fn pssOptionsOf(saltLength ∈ Word) (PSSOptions) pure { host expr "&rsa.PSSOptions{SaltLength: ${saltLength}}" import "crypto/rsa" }
     // a digest's signature with a salt of Go's choice
     pub fn SignPSS(random ∈ `go/io`.Reader, priv ∈ `go/crypto/rsa`.PrivateKey, hash ∈ `go/crypto`.Hash, digest ∈ Array(0..255), opts ∈ PSSOptions) (r ∈ result.Result(Array(0..255), error)) ensure digest' == digest && digest' ↦ _ && r ↦ _ {
         host expr "rsa.SignPSS(${random}, ${priv}, ${hash}, ${digest}, ${opts})" import "crypto/rsa"

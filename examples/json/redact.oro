@@ -30,7 +30,7 @@ fn say(what, e) { ignore(fmt.Fprintln(gos.Stderr(), "redact:", what, e)) }
 
 fn wrong(e) {
     case errors.AsType(jsontext.SyntacticError)(e) {
-        'some(s) -> say(fmt.Sprintf("byte %d, at %q:", SyntacticError.ByteOffset(s), Pointer.String(SyntacticError.JSONPointer(s))), SyntacticError.Error(s))
+        'some(s) -> say(fmt.Sprintf("byte %d, at %q:", SyntacticError.ByteOffset(s), Pointer.string(SyntacticError.JSONPointer(s))), SyntacticError.Error(s))
         'none -> say("the input:", e)
     }
 }

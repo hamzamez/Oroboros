@@ -10,12 +10,12 @@ fn number(r) { case r { result.'ok(x) -> ignore(fmt.Println(int.String(x))); res
 fn ratio(r) { case r { result.'ok(x) -> ignore(fmt.Println(rat.String(x))); result.'err(e) -> ignore(fmt.Println(e)) } }
 fn bytes(r) { case r { result.'ok(b) -> b; result.'err(_) -> array { 0 : _ ∈ 0..0 } } }
 fn digits(x ∈ Nat) (Nat) {
-    d = int.BitsOf(x)
+    d = int.bitsOf(x)
     loop i = 0 { i >= len(d) -> (); else -> { ignore(fmt.Print(d[i], " ")); again(i + 1) } }
     ignore(fmt.Println(len(d)))
     // the digits given back are the number, and a table written after is no part of it
     var e := array { d[i] : i ∈ 0..len(d) - 1 }
-    y = int.SetBitsOf(e)
+    y = int.setBitsOf(e)
     if len(e) > 0 { e[0] := 0 }
     y
 }
@@ -25,15 +25,15 @@ export fn main() {
     y = digits(x)
     ignore(fmt.Println(int.Cmp(x, y), int.String(y)))
     ignore(digits(0))
-    ignore(fmt.Println(int.String(int.SetBitsOf(array { 5, 2^64 - 1, 0, 0 }))))
-    number(int.UnmarshalTextOf(go.bytes_of_string("-0x1f")))
-    number(int.UnmarshalTextOf(go.bytes_of_string("12three")))
-    number(int.UnmarshalJSONOf(go.bytes_of_string("null")))
-    number(int.UnmarshalJSONOf(go.bytes_of_string("123456789012345678901234567890")))
-    number(int.GobDecodeOf(bytes(int.GobEncode(x))))
-    number(int.GobDecodeOf(go.bytes_of_string("x")))
-    ratio(rat.UnmarshalTextOf(go.bytes_of_string("-6/8")))
-    ratio(rat.UnmarshalTextOf(go.bytes_of_string("6/zero")))
-    ratio(rat.GobDecodeOf(bytes(rat.GobEncode(big.NewRat(22, 7)))))
-    ratio(rat.GobDecodeOf(go.bytes_of_string("xyz")))
+    ignore(fmt.Println(int.String(int.setBitsOf(array { 5, 2^64 - 1, 0, 0 }))))
+    number(int.unmarshalTextOf(go.bytes_of_string("-0x1f")))
+    number(int.unmarshalTextOf(go.bytes_of_string("12three")))
+    number(int.unmarshalJSONOf(go.bytes_of_string("null")))
+    number(int.unmarshalJSONOf(go.bytes_of_string("123456789012345678901234567890")))
+    number(int.gobDecodeOf(bytes(int.GobEncode(x))))
+    number(int.gobDecodeOf(go.bytes_of_string("x")))
+    ratio(rat.unmarshalTextOf(go.bytes_of_string("-6/8")))
+    ratio(rat.unmarshalTextOf(go.bytes_of_string("6/zero")))
+    ratio(rat.gobDecodeOf(bytes(rat.GobEncode(big.NewRat(22, 7)))))
+    ratio(rat.gobDecodeOf(go.bytes_of_string("xyz")))
 }

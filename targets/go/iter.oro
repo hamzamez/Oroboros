@@ -22,19 +22,19 @@ module go/iter {
     pub set Seq(V) = host "iter.Seq[${V}]"
     pub set Seq2(K, V) = host "iter.Seq2[${K}, ${V}]"
     // the functions Pull and Pull2 answer
-    pub set NextFn(V) = host "func() (${V}, bool)"
-    pub set Next2Fn(K, V) = host "func() (${K}, ${V}, bool)"
-    pub set StopFn = host "func()"
-    pub fn Pull(V ⊆ Any) { fn(seq ∈ Seq(V)) (next ∈ NextFn(V), stop ∈ StopFn) { host expr "iter.Pull(${seq})" import "iter" } }
-    pub fn Pull2(K ⊆ Any, V ⊆ Any) { fn(seq ∈ Seq2(K, V)) (next ∈ Next2Fn(K, V), stop ∈ StopFn) { host expr "iter.Pull2(${seq})" import "iter" } }
+    pub set nextFn(V) = host "func() (${V}, bool)"
+    pub set next2Fn(K, V) = host "func() (${K}, ${V}, bool)"
+    pub set stopFn = host "func()"
+    pub fn Pull(V ⊆ Any) { fn(seq ∈ Seq(V)) (next ∈ nextFn(V), stop ∈ stopFn) { host expr "iter.Pull(${seq})" import "iter" } }
+    pub fn Pull2(K ⊆ Any, V ⊆ Any) { fn(seq ∈ Seq2(K, V)) (next ∈ next2Fn(K, V), stop ∈ stopFn) { host expr "iter.Pull2(${seq})" import "iter" } }
     module Seq {
         pub fn call(V ⊆ Any) { fn(self ∈ `go/iter`.Seq(V), yield ∈ fn(v ∈ V) (more ∈ Bool) ordered) () ensure yield' ↦ _ { host stmt "${self}(${yield})" } }
     }
     module Seq2 {
         pub fn call(K ⊆ Any, V ⊆ Any) { fn(self ∈ `go/iter`.Seq2(K, V), yield ∈ fn(k ∈ K, v ∈ V) (more ∈ Bool) ordered) () ensure yield' ↦ _ { host stmt "${self}(${yield})" } }
     }
-    module NextFn { pub fn call(V ⊆ Any) { fn(self ∈ `go/iter`.NextFn(V)) (Option(V)) { host expr "${self}()" comma_ok } } }
+    module nextFn { pub fn call(V ⊆ Any) { fn(self ∈ `go/iter`.nextFn(V)) (Option(V)) { host expr "${self}()" comma_ok } } }
     // the pair, and whether there is one: past the end k and v are their sets' zeros
-    module Next2Fn { pub fn call(K ⊆ Any, V ⊆ Any) { fn(self ∈ `go/iter`.Next2Fn(K, V)) (k ∈ K, v ∈ V, ok ∈ Bool) { host expr "${self}()" } } }
-    module StopFn { pub fn call(self ∈ StopFn) (StopFn) { host stmt "${self}()" } }
+    module next2Fn { pub fn call(K ⊆ Any, V ⊆ Any) { fn(self ∈ `go/iter`.next2Fn(K, V)) (k ∈ K, v ∈ V, ok ∈ Bool) { host expr "${self}()" } } }
+    module stopFn { pub fn call(self ∈ stopFn) (stopFn) { host stmt "${self}()" } }
 }

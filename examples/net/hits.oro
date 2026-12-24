@@ -29,7 +29,7 @@ export fn main() {
     var n := 0
     http.HandleFunc("/", fn(w, r) { ignore(fmt.Fprintf(w, "%d\n", hit(n))) })
     http.HandleFunc("/health", fn(w, r) { ignore(fmt.Fprintf(w, "ok\n")) })
-    case net.Listen("tcp", flag.StringValue(a)) {
+    case net.Listen("tcp", flag.stringValue(a)) {
         result.'err(e) -> ignore(fmt.Fprintln(gos.Stderr(), e))
         result.'ok(l) -> {
             ignore(fmt.Fprintln(gos.Stderr(), Addr.String(Listener.Addr(l))))

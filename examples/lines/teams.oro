@@ -54,7 +54,7 @@ export fn main() {
     k = flag.Int("k", 2, "how many teams")
     s = flag.Uint64("seed", 0, "what the drawing is made from, 0 for another each time")
     flag.Parse()
-    teams = flag.IntValue(k)
+    teams = flag.intValue(k)
     (b, r) = io.ReadAll(gos.Stdin())
     gos.Exit(case r {
         result.'err(e) -> fail(e)
@@ -64,7 +64,7 @@ export fn main() {
             if go.`==`(text, "") { fail("no names") }
             else if teams < 1 || teams > cap_teams { fail("-k is 1 to 1024") }
             else if len(names) > cap_names { fail("more than 1048576 names") }
-            else { deal(names, teams, flag.Uint64Value(s)) }
+            else { deal(names, teams, flag.uint64Value(s)) }
         }
     })
 }

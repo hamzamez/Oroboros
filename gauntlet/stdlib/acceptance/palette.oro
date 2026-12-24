@@ -41,7 +41,7 @@ fn near(x ∈ 0..255) (0..5) { (x + 25) / 51 }
 export fn main() {
     w = palette.WebSafe()
     p = palette.Plan9()
-    (wp, pp) = (color.PaletteOf(w), color.PaletteOf(p))
+    (wp, pp) = (color.paletteOf(w), color.paletteOf(p))
     (ws, wr) = loop n = 0, k = 0, i = 0 {
         n >= len(w) || n > 215 -> (k, i)
         else -> again(n + 1, if alike(w[n], web(n)) { k + 1 } else { k }, if pal.Index(wp, w[n]) == n { i + 1 } else { i })

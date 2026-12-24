@@ -23,7 +23,7 @@ pause = 50 * time.Millisecond
 
 fn wait(ctx, addr) {
     d = Dialer.zero()
-    ignore(Dialer.SetTimeout(d, time.Second))
+    ignore(Dialer.setTimeout(d, time.Second))
     loop k = 1 {
         k > cap_ms -> 1
         else -> case Dialer.DialContext(d, ctx, "tcp", addr) {

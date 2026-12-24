@@ -47,14 +47,14 @@ module go/archive/zip {
     // A METHOD'S READER, the program's: a function the host keeps and calls at each entry opened later, on the opener's goroutine, so two calls may overlap: "must be safe to invoke
     // from multiple goroutines simultaneously". It captures only what is `Shared` (ADR 0267).
     pub set Decompressor = host "zip.Decompressor"
-    pub fn DecompressorOf(f ∈ fn(r ∈ `go/io`.Reader) (`go/io`.ReadCloser)) (Decompressor) { host expr "zip.Decompressor(${f})" import "archive/zip" }
+    pub fn decompressorOf(f ∈ fn(r ∈ `go/io`.Reader) (`go/io`.ReadCloser)) (Decompressor) { host expr "zip.Decompressor(${f})" import "archive/zip" }
     // for every archive of the process, for one the method of a Reader; it panics where the method has one, as Store and Deflate have
     pub fn RegisterDecompressor(method ∈ 0..65535, dcomp ∈ Decompressor) () { host stmt "zip.RegisterDecompressor(uint16(${method}), ${dcomp})" import "archive/zip" }
     // the two methods Go has: the content as it is, and DEFLATE (compress/flate)
     pub Store ∈ set { 0 } = host "int(zip.Store)" import "archive/zip"
     pub Deflate ∈ set { 8 } = host "int(zip.Deflate)" import "archive/zip"
     // a header of two of its fields, the struct's literal
-    pub fn FileHeaderOf(name ∈ bytestring, method ∈ 0..65535) (h ∈ FileHeader) ensure h ↦ _ {
+    pub fn fileHeaderOf(name ∈ bytestring, method ∈ 0..65535) (h ∈ FileHeader) ensure h ↦ _ {
         host expr "&zip.FileHeader{Name: ${name}, Method: uint16(${method})}" import "archive/zip"
     }
     pub fn FileInfoHeader(fi ∈ `go/io/fs`.FileInfo) (r ∈ result.Result(FileHeader, error)) ensure r ↦ _ { host expr "zip.FileInfoHeader(${fi})" import "archive/zip" }
@@ -138,17 +138,17 @@ module go/archive/zip {
         pub fn ExternalAttrs(self ∈ FileHeader) (0..2^32-1) pure { host expr "int(${self}.ExternalAttrs)" import "archive/zip" }
         pub fn Extra(self ∈ FileHeader) (Array(0..255)) { host expr "${self}.Extra" import "archive/zip" }
         // and written
-        pub fn SetName(self ∈ FileHeader, x ∈ bytestring) (FileHeader) { host stmt "${self}.Name = ${x}" import "archive/zip" }
-        pub fn SetComment(self ∈ FileHeader, x ∈ bytestring) (FileHeader) { host stmt "${self}.Comment = ${x}" import "archive/zip" }
-        pub fn SetNonUTF8(self ∈ FileHeader, x ∈ Bool) (FileHeader) { host stmt "${self}.NonUTF8 = ${x}" import "archive/zip" }
-        pub fn SetMethod(self ∈ FileHeader, x ∈ 0..65535) (FileHeader) { host stmt "${self}.Method = uint16(${x})" import "archive/zip" }
-        pub fn SetFlags(self ∈ FileHeader, x ∈ 0..65535) (FileHeader) { host stmt "${self}.Flags = uint16(${x})" import "archive/zip" }
-        pub fn SetCreatorVersion(self ∈ FileHeader, x ∈ 0..65535) (FileHeader) { host stmt "${self}.CreatorVersion = uint16(${x})" import "archive/zip" }
-        pub fn SetReaderVersion(self ∈ FileHeader, x ∈ 0..65535) (FileHeader) { host stmt "${self}.ReaderVersion = uint16(${x})" import "archive/zip" }
-        pub fn SetModified(self ∈ FileHeader, x ∈ `go/time`.Time) (FileHeader) { host stmt "${self}.Modified = ${x}" import "archive/zip" }
-        pub fn SetCRC32(self ∈ FileHeader, x ∈ 0..2^32-1) (FileHeader) { host stmt "${self}.CRC32 = uint32(${x})" import "archive/zip" }
-        pub fn SetCompressedSize64(self ∈ FileHeader, x ∈ 0..2^64-1) (FileHeader) { host stmt "${self}.CompressedSize64 = uint64(${x})" import "archive/zip" }
-        pub fn SetUncompressedSize64(self ∈ FileHeader, x ∈ 0..2^64-1) (FileHeader) { host stmt "${self}.UncompressedSize64 = uint64(${x})" import "archive/zip" }
-        pub fn SetExternalAttrs(self ∈ FileHeader, x ∈ 0..2^32-1) (FileHeader) { host stmt "${self}.ExternalAttrs = uint32(${x})" import "archive/zip" }
+        pub fn setName(self ∈ FileHeader, x ∈ bytestring) (FileHeader) { host stmt "${self}.Name = ${x}" import "archive/zip" }
+        pub fn setComment(self ∈ FileHeader, x ∈ bytestring) (FileHeader) { host stmt "${self}.Comment = ${x}" import "archive/zip" }
+        pub fn setNonUTF8(self ∈ FileHeader, x ∈ Bool) (FileHeader) { host stmt "${self}.NonUTF8 = ${x}" import "archive/zip" }
+        pub fn setMethod(self ∈ FileHeader, x ∈ 0..65535) (FileHeader) { host stmt "${self}.Method = uint16(${x})" import "archive/zip" }
+        pub fn setFlags(self ∈ FileHeader, x ∈ 0..65535) (FileHeader) { host stmt "${self}.Flags = uint16(${x})" import "archive/zip" }
+        pub fn setCreatorVersion(self ∈ FileHeader, x ∈ 0..65535) (FileHeader) { host stmt "${self}.CreatorVersion = uint16(${x})" import "archive/zip" }
+        pub fn setReaderVersion(self ∈ FileHeader, x ∈ 0..65535) (FileHeader) { host stmt "${self}.ReaderVersion = uint16(${x})" import "archive/zip" }
+        pub fn setModified(self ∈ FileHeader, x ∈ `go/time`.Time) (FileHeader) { host stmt "${self}.Modified = ${x}" import "archive/zip" }
+        pub fn setCRC32(self ∈ FileHeader, x ∈ 0..2^32-1) (FileHeader) { host stmt "${self}.CRC32 = uint32(${x})" import "archive/zip" }
+        pub fn setCompressedSize64(self ∈ FileHeader, x ∈ 0..2^64-1) (FileHeader) { host stmt "${self}.CompressedSize64 = uint64(${x})" import "archive/zip" }
+        pub fn setUncompressedSize64(self ∈ FileHeader, x ∈ 0..2^64-1) (FileHeader) { host stmt "${self}.UncompressedSize64 = uint64(${x})" import "archive/zip" }
+        pub fn setExternalAttrs(self ∈ FileHeader, x ∈ 0..2^32-1) (FileHeader) { host stmt "${self}.ExternalAttrs = uint32(${x})" import "archive/zip" }
     }
 }

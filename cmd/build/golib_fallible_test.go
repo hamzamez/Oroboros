@@ -100,10 +100,10 @@ use go/net/http/Client
 use go/net/http/Transport
 use result
 export fn main() {
-    t = http.NewTransport()
-    ignore(Transport.SetDialContext(t, fn(ctx, network, addr) { result.'err(fmt.Errorf("no way to %s by %s", addr, network)) }))
-    c = http.NewClient()
-    ignore(Client.SetTransport(c, t))
+    t = http.newTransport()
+    ignore(Transport.setDialContext(t, fn(ctx, network, addr) { result.'err(fmt.Errorf("no way to %s by %s", addr, network)) }))
+    c = http.newClient()
+    ignore(Client.setTransport(c, t))
     case Client.Get(c, "http://a.example/") { result.'ok(_) -> ignore(fmt.Println("answered")); result.'err(e) -> ignore(fmt.Println(e)) }
 }
 `
@@ -125,7 +125,7 @@ fn post(url, again ∈ Bool) {
     case http.NewRequest("POST", url, io.LimitReader(strings.NewReader("hello"), 5)) {
         result.'err(e) -> ignore(fmt.Println(e))
         result.'ok(q) -> {
-            ignore(Request.SetGetBody(q, fn() { if again { result.'ok(io.NopCloser(strings.NewReader("hello"))) } else { result.'err(errors.New("only once")) } }))
+            ignore(Request.setGetBody(q, fn() { if again { result.'ok(io.NopCloser(strings.NewReader("hello"))) } else { result.'err(errors.New("only once")) } }))
             case Client.Do(http.DefaultClient(), q) {
                 result.'err(_) -> ignore(fmt.Println("not sent again"))
                 result.'ok(a) -> { (b, e) = io.ReadAll(Response.Body(a)); ignore(e); ignore(fmt.Printf("%d %s\n", Response.StatusCode(a), go.string_of_bytes(b))) }

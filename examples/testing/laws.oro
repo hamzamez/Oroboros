@@ -45,15 +45,15 @@ export fn main() {
     n = flag.Int("n", 200, "the texts drawn for each law")
     weak = flag.Bool("weak", false, "a checksum with a mistake in it")
     flag.Parse()
-    if flag.NArg() != 0 || flag.IntValue(n) < 1 {
+    if flag.NArg() != 0 || flag.intValue(n) < 1 {
         flag.PrintDefaults()
         gos.Exit(2)
     } else {
-        c = quick.NewConfig()
-        ignore(Config.SetMaxCount(c, flag.IntValue(n)))
-        ignore(Config.SetRand(c, rand.New(rand.NewSource(flag.IntValue(seed)))))
+        c = quick.newConfig()
+        ignore(Config.setMaxCount(c, flag.intValue(n)))
+        ignore(Config.setRand(c, rand.New(rand.NewSource(flag.intValue(seed)))))
         of_host = fn(s) { adler32.Checksum(go.bytes_of_string(s)) }
-        one = if flag.BoolValue(weak) {
+        one = if flag.boolValue(weak) {
             say("the host's checksum", quick.CheckEqual(go.bytestring, Int)(fn(s) { weak_sum(go.bytes_of_string(s)) }, of_host, 'some(c)))
         } else {
             say("the host's checksum", quick.CheckEqual(go.bytestring, Int)(fn(s) { sum(go.bytes_of_string(s)) }, of_host, 'some(c)))

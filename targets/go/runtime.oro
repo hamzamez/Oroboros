@@ -31,7 +31,7 @@
 module go/runtime {
     use result
     // A program counter, Go's uintptr
-    pub set PC = host "uintptr"
+    pub set pc = host "uintptr"
     pub set Func = host "*runtime.Func"
     pub set Frame = host "runtime.Frame"
     pub set Frames = host "*runtime.Frames"
@@ -80,7 +80,7 @@ module go/runtime {
 
     // Bytes allocated from one record to the next, on average; to be set once, as a program begins
     pub fn MemProfileRate() (Int) { host expr "runtime.MemProfileRate" import "runtime" }
-    pub fn SetMemProfileRate(rate ∈ Word) () { host stmt "runtime.MemProfileRate = ${rate}" import "runtime" }
+    pub fn setMemProfileRate(rate ∈ Word) () { host stmt "runtime.MemProfileRate = ${rate}" import "runtime" }
 
     // THE PROFILES' TABLES: p is written whole where ok, and left as it was where it has not n places
     pub fn MemProfile(p ∈ Array(MemProfileRecord) inout, inuseZero ∈ Bool) (n ∈ 0..2^63-1, ok ∈ Bool) ensure len(p') == len(p) && (!ok || n <= len(p')) {
@@ -99,9 +99,9 @@ module go/runtime {
         host expr "runtime.ThreadCreateProfile(${p})" import "runtime"
     }
     // a record of nothing, to make a table of
-    pub fn NoMemProfileRecord() (MemProfileRecord) pure { host expr "runtime.MemProfileRecord{}" import "runtime" }
-    pub fn NoBlockProfileRecord() (BlockProfileRecord) pure { host expr "runtime.BlockProfileRecord{}" import "runtime" }
-    pub fn NoStackRecord() (StackRecord) pure { host expr "runtime.StackRecord{}" import "runtime" }
+    pub fn noMemProfileRecord() (MemProfileRecord) pure { host expr "runtime.MemProfileRecord{}" import "runtime" }
+    pub fn noBlockProfileRecord() (BlockProfileRecord) pure { host expr "runtime.BlockProfileRecord{}" import "runtime" }
+    pub fn noStackRecord() (StackRecord) pure { host expr "runtime.StackRecord{}" import "runtime" }
 
     // panics where ptr is nil
     pub fn AddCleanup(P ⊆ Any) {
@@ -109,7 +109,7 @@ module go/runtime {
     }
     // obj is a pointer's to the beginning of what it points at, an object as its package made it: of anything else Go ends the program
     pub fn SetFinalizer(obj ∈ go.Value, finalizer ∈ fn() () calls 0..1) () { host stmt "runtime.SetFinalizer(${obj}, func(f func()) func(any) { return func(any) { f() } }(${finalizer}))" import "runtime" }
-    pub fn NoFinalizer(obj ∈ go.Value) () { host stmt "runtime.SetFinalizer(${obj}, nil)" import "runtime" }
+    pub fn noFinalizer(obj ∈ go.Value) () { host stmt "runtime.SetFinalizer(${obj}, nil)" import "runtime" }
 
     pub fn StartTrace() (result.Result((), error)) { host expr "runtime.StartTrace()" import "runtime" }
     // waits for the reader to have read all there is
@@ -118,23 +118,23 @@ module go/runtime {
     pub fn ReadTrace() (Array(0..255)) { host expr "runtime.ReadTrace()" import "runtime" }
 
     // Holds Go's objects where they are for a C program's sake, which none of this language calls
-    pub fn NewPinner() (r ∈ Pinner) ensure r ↦ _ { host expr "new(runtime.Pinner)" import "runtime" }
+    pub fn newPinner() (r ∈ Pinner) ensure r ↦ _ { host expr "new(runtime.Pinner)" import "runtime" }
 
     // The calls that led here as a crash prints them, in as much of buf as there is; all goroutines' where `all`
     pub fn Stack(buf ∈ Array(0..255) inout, all ∈ Bool) (n ∈ 0..2^63-1) ensure n <= len(buf') && len(buf') == len(buf) {
         host expr "runtime.Stack(${buf}, ${all})" import "runtime"
     }
     // The one PC that is in no function, to make a table of
-    pub fn NoPC() (PC) pure { host expr "uintptr(0)" }
+    pub fn noPC() (pc) pure { host expr "uintptr(0)" }
     // skip is 0 for Callers itself, 1 for its caller; of Caller 0 is its caller
-    pub fn Callers(skip ∈ Word, pc ∈ Array(PC) inout) (n ∈ 0..2^63-1) ensure n <= len(pc') && len(pc') == len(pc) {
+    pub fn Callers(skip ∈ Word, pc ∈ Array(pc) inout) (n ∈ 0..2^63-1) ensure n <= len(pc') && len(pc') == len(pc) {
         host expr "runtime.Callers(${skip}, ${pc})" import "runtime"
     }
-    pub fn Caller(skip ∈ Word) (pc ∈ PC, file ∈ bytestring, line ∈ Word, ok ∈ Bool) { host expr "runtime.Caller(${skip})" import "runtime" }
-    pub fn CallersFrames(callers ∈ Array(PC)) (Frames) { host expr "runtime.CallersFrames(${callers})" import "runtime" }
-    pub fn FuncForPC(pc ∈ PC) (Option(Func)) pure { host expr "runtime.FuncForPC(${pc})" import "runtime" }
+    pub fn Caller(skip ∈ Word) (pc ∈ pc, file ∈ bytestring, line ∈ Word, ok ∈ Bool) { host expr "runtime.Caller(${skip})" import "runtime" }
+    pub fn CallersFrames(callers ∈ Array(pc)) (Frames) { host expr "runtime.CallersFrames(${callers})" import "runtime" }
+    pub fn FuncForPC(pc ∈ pc) (Option(Func)) pure { host expr "runtime.FuncForPC(${pc})" import "runtime" }
 
-    pub fn NewMemStats() (r ∈ MemStats) ensure r ↦ _ { host expr "new(runtime.MemStats)" import "runtime" }
+    pub fn newMemStats() (r ∈ MemStats) ensure r ↦ _ { host expr "new(runtime.MemStats)" import "runtime" }
     // Stops the program while it reads
     pub fn ReadMemStats(m ∈ MemStats) () { host stmt "runtime.ReadMemStats(${m})" import "runtime" }
 
@@ -156,18 +156,18 @@ module go/runtime {
         pub fn InUseBytes(self ∈ MemProfileRecord) (-2^63..2^63-1) pure { host expr "func(r runtime.MemProfileRecord) int64 { return r.InUseBytes() }(${self})" import "runtime" }
         pub fn InUseObjects(self ∈ MemProfileRecord) (-2^63..2^63-1) pure { host expr "func(r runtime.MemProfileRecord) int64 { return r.InUseObjects() }(${self})" import "runtime" }
         // from the inside out, a copy of the record's
-        pub fn Stack(self ∈ MemProfileRecord) (r ∈ Array(PC)) pure ensure r ↦ _ { host expr "func(r runtime.MemProfileRecord) []uintptr { return r.Stack() }(${self})" import "runtime" }
+        pub fn Stack(self ∈ MemProfileRecord) (r ∈ Array(pc)) pure ensure r ↦ _ { host expr "func(r runtime.MemProfileRecord) []uintptr { return r.Stack() }(${self})" import "runtime" }
     }
     // how many times, and how many cycles of the processor's clock in all
     module BlockProfileRecord {
         pub fn Count(self ∈ BlockProfileRecord) (-2^63..2^63-1) pure { host expr "${self}.Count" }
         pub fn Cycles(self ∈ BlockProfileRecord) (-2^63..2^63-1) pure { host expr "${self}.Cycles" }
         // from the inside out, a copy of the record's
-        pub fn Stack(self ∈ BlockProfileRecord) (r ∈ Array(PC)) pure ensure r ↦ _ { host expr "func(r runtime.BlockProfileRecord) []uintptr { return r.Stack() }(${self})" import "runtime" }
+        pub fn Stack(self ∈ BlockProfileRecord) (r ∈ Array(pc)) pure ensure r ↦ _ { host expr "func(r runtime.BlockProfileRecord) []uintptr { return r.Stack() }(${self})" import "runtime" }
     }
     module StackRecord {
         // from the inside out, a copy of the record's
-        pub fn Stack(self ∈ StackRecord) (r ∈ Array(PC)) pure ensure r ↦ _ { host expr "func(r runtime.StackRecord) []uintptr { return r.Stack() }(${self})" import "runtime" }
+        pub fn Stack(self ∈ StackRecord) (r ∈ Array(pc)) pure ensure r ↦ _ { host expr "func(r runtime.StackRecord) []uintptr { return r.Stack() }(${self})" import "runtime" }
     }
     // RuntimeError does nothing: it is what makes an error one of these
     module Error {
@@ -191,14 +191,14 @@ module go/runtime {
         pub fn File(self ∈ Frame) (bytestring) pure { host expr "${self}.File" }
         // 0 where it is not known
         pub fn Line(self ∈ Frame) (Word) pure { host expr "${self}.Line" }
-        pub fn PC(self ∈ Frame) (`go/runtime`.PC) pure { host expr "${self}.PC" }
-        pub fn Entry(self ∈ Frame) (`go/runtime`.PC) pure { host expr "${self}.Entry" }
+        pub fn PC(self ∈ Frame) (`go/runtime`.pc) pure { host expr "${self}.PC" }
+        pub fn Entry(self ∈ Frame) (`go/runtime`.pc) pure { host expr "${self}.Entry" }
         pub fn Func(self ∈ Frame) (Option(`go/runtime`.Func)) pure { host expr "${self}.Func" }
     }
     module Func {
         pub fn Name(self ∈ Func) (bytestring) pure { host expr "${self}.Name()" }
-        pub fn Entry(self ∈ Func) (PC) pure { host expr "${self}.Entry()" }
-        pub fn FileLine(self ∈ Func, pc ∈ PC) (file ∈ bytestring, line ∈ Word) pure { host expr "${self}.FileLine(${pc})" }
+        pub fn Entry(self ∈ Func) (pc) pure { host expr "${self}.Entry()" }
+        pub fn FileLine(self ∈ Func, pc ∈ pc) (file ∈ bytestring, line ∈ Word) pure { host expr "${self}.FileLine(${pc})" }
     }
     // Zero until ReadMemStats writes them.
     module MemStats {
@@ -242,8 +242,8 @@ module go/runtime {
         // the part of the processors' time the collector took, 0 to 1
         pub fn GCCPUFraction(self ∈ MemStats) (float64) pure { host expr "${self}.GCCPUFraction" }
         // BySize[i] is of the objects longer than BySize[i-1].Size and no longer than its own
-        pub fn Size(self ∈ MemStats, i ∈ 0..60) (0..2^32-1) pure { host expr "${self}.BySize[${i}].Size" }
-        pub fn SizeMallocs(self ∈ MemStats, i ∈ 0..60) (0..2^64-1) pure { host expr "${self}.BySize[${i}].Mallocs" }
-        pub fn SizeFrees(self ∈ MemStats, i ∈ 0..60) (0..2^64-1) pure { host expr "${self}.BySize[${i}].Frees" }
+        pub fn size(self ∈ MemStats, i ∈ 0..60) (0..2^32-1) pure { host expr "${self}.BySize[${i}].Size" }
+        pub fn sizeMallocs(self ∈ MemStats, i ∈ 0..60) (0..2^64-1) pure { host expr "${self}.BySize[${i}].Mallocs" }
+        pub fn sizeFrees(self ∈ MemStats, i ∈ 0..60) (0..2^64-1) pure { host expr "${self}.BySize[${i}].Frees" }
     }
 }

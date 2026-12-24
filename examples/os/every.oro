@@ -34,8 +34,8 @@ set Run = 'fine ∪ 'failed ∪ 'lost(error)
 
 fn once(ctx, command, args) {
     cmd = exec.CommandContext(ctx, command, args...)
-    ignore(Cmd.SetStdout(cmd, gos.Stdout()))
-    ignore(Cmd.SetStderr(cmd, gos.Stderr()))
+    ignore(Cmd.setStdout(cmd, gos.Stdout()))
+    ignore(Cmd.setStderr(cmd, gos.Stderr()))
     case Cmd.Run(cmd) {
         result.'ok(u) -> { ignore(u); 'fine }
         result.'err(e) -> case errors.AsType(exec.ExitError)(e) { 'some(x) -> { ignore(x); 'failed }; 'none -> 'lost(e) }
@@ -58,12 +58,12 @@ export fn main() {
     count = flag.Int("n", 0, "how many times to run it; 0 is without end")
     flag.Parse()
     av = flag.Args()
-    n = flag.IntValue(count)
+    n = flag.intValue(count)
     gos.Exit(if len(av) < 2 || n < 0 { say("usage: every [-n COUNT] INTERVAL COMMAND [ARG...]", ""); 2 } else {
         case time.ParseDuration(av[0]) {
             result.'err(e) -> { say("every:", e); 2 }
             result.'ok(d) -> if d < 0 { say("every: an interval is not below 0", ""); 2 } else {
-                (ctx, stop) = signal.NotifyContext(context.Background(), gos.Interrupt(), syscall.SignalOf(syscall.SIGTERM))
+                (ctx, stop) = signal.NotifyContext(context.Background(), gos.Interrupt(), syscall.signalOf(syscall.SIGTERM))
                 (n, bad, found) = runs(ctx, av[1], av[2:len(av)], d, n)
                 CancelFunc.call(stop)
                 fmt.Println(decimal(n), "runs,", decimal(bad), "failed")

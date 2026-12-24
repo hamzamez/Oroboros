@@ -27,7 +27,7 @@ fn member(tw, p, name, n) {
     case gos.Open(p) {
         result.'err(e) -> { say(e); 1 }
         result.'ok(f) -> {
-            r = case Tw.WriteHeader(tw, tar.HeaderOf(name, 420, n)) {
+            r = case Tw.WriteHeader(tw, tar.headerOf(name, 420, n)) {
                 result.'err(e) -> { say(e); 1 }
                 result.'ok(u) -> {
                     (c, w) = io.Copy(tw, f)

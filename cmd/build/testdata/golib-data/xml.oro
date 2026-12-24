@@ -9,7 +9,7 @@ use go/encoding/xml/Decoder
 use go/encoding/xml/Directive
 use go/encoding/xml/Encoder
 use go/encoding/xml/EndElement
-use go/encoding/xml/Entities
+use go/encoding/xml/entities
 use go/encoding/xml/Name
 use go/encoding/xml/Attr
 use go/encoding/xml/ProcInst
@@ -53,9 +53,9 @@ fn token(t) {
         'none -> ()
     }
     case go.as(xml.Token, xml.EndElement)(t) { 'some(s) -> { fmt.Println("end"); named(EndElement.Name(s)) }; 'none -> () }
-    case go.as(xml.Token, xml.CharData)(t) { 'some(c) -> { fmt.Println("text", CharData.Text(c), len(CharData.Bytes(c)), CharData.Text(CharData.Copy(c))); () }; 'none -> () }
-    case go.as(xml.Token, xml.Comment)(t) { 'some(c) -> { fmt.Println("comment", Comment.Text(c), len(Comment.Bytes(c)), Comment.Text(Comment.Copy(c))); () }; 'none -> () }
-    case go.as(xml.Token, xml.Directive)(t) { 'some(c) -> { fmt.Println("directive", Directive.Text(c), len(Directive.Bytes(c)), Directive.Text(Directive.Copy(c))); () }; 'none -> () }
+    case go.as(xml.Token, xml.CharData)(t) { 'some(c) -> { fmt.Println("text", CharData.text(c), len(CharData.bytes(c)), CharData.text(CharData.Copy(c))); () }; 'none -> () }
+    case go.as(xml.Token, xml.Comment)(t) { 'some(c) -> { fmt.Println("comment", Comment.text(c), len(Comment.bytes(c)), Comment.text(Comment.Copy(c))); () }; 'none -> () }
+    case go.as(xml.Token, xml.Directive)(t) { 'some(c) -> { fmt.Println("directive", Directive.text(c), len(Directive.bytes(c)), Directive.text(Directive.Copy(c))); () }; 'none -> () }
     case go.as(xml.Token, xml.ProcInst)(t) {
         'some(c) -> { fmt.Println("order", ProcInst.Target(c), go.string_of_bytes(ProcInst.Inst(c)), go.string_of_bytes(ProcInst.Inst(ProcInst.Copy(c)))); () }
         'none -> ()
@@ -83,17 +83,17 @@ export fn main() {
 
     // Go's HTML
     h = xml.NewDecoder(strings.NewReader("<p>one<br>two &eacute; &mine;"))
-    Decoder.SetStrict(h, false)
-    Decoder.SetAutoClose(h, xml.HTMLAutoClose())
-    Decoder.SetDefaultSpace(h, "u:html")
-    Decoder.SetEntity(h, xml.HTMLEntity())
+    Decoder.setStrict(h, false)
+    Decoder.setAutoClose(h, xml.HTMLAutoClose())
+    Decoder.setDefaultSpace(h, "u:html")
+    Decoder.setEntity(h, xml.HTMLEntity())
     walk(h)
     fmt.Println(len(xml.HTMLAutoClose()))
-    case Entities.At(xml.HTMLEntity(), "eacute") { 'some(s) -> { fmt.Println(s); () }; 'none -> () }
-    m = Entities.new()
-    Entities.Set(m, "mine", "yours")
+    case entities.at(xml.HTMLEntity(), "eacute") { 'some(s) -> { fmt.Println(s); () }; 'none -> () }
+    m = entities.new()
+    entities.put(m, "mine", "yours")
     i = xml.NewTokenDecoder(xml.NewDecoder(strings.NewReader("<p>&mine;</p>")))
-    Decoder.SetEntity(i, m)
+    Decoder.setEntity(i, m)
     walk(i)
 
     // whole values
@@ -122,11 +122,11 @@ export fn main() {
     en = xml.NewEncoder(out1)
     tag = StartElement.new(array { Attr.new(Name.new("k", "u:k"), "v\"") }, Name.new("t", "u:t"))
     fmt.Println(ok?(Encoder.EncodeToken(en, ProcInst.new(bytesof("version=\"1.0\""), "xml"))))
-    fmt.Println(ok?(Encoder.EncodeToken(en, xml.DirectiveOf(bytesof("DOCTYPE t")))))
+    fmt.Println(ok?(Encoder.EncodeToken(en, xml.directiveOf(bytesof("DOCTYPE t")))))
     fmt.Println(ok?(Encoder.EncodeToken(en, tag)))
-    fmt.Println(ok?(Encoder.EncodeToken(en, xml.CommentOf(bytesof(" c ")))))
-    fmt.Println(ok?(Encoder.EncodeToken(en, xml.CharDataOf(bytesof("a\t&\nb")))))
-    whatis(Encoder.EncodeToken(en, xml.CommentOf(bytesof("-->"))))
+    fmt.Println(ok?(Encoder.EncodeToken(en, xml.commentOf(bytesof(" c ")))))
+    fmt.Println(ok?(Encoder.EncodeToken(en, xml.charDataOf(bytesof("a\t&\nb")))))
+    whatis(Encoder.EncodeToken(en, xml.commentOf(bytesof("-->"))))
     whatis(Encoder.EncodeToken(en, 5))
     whatis(Encoder.EncodeToken(en, EndElement.new(Name.new("z", ""))))
     whatis(Encoder.Encode(en, 7))

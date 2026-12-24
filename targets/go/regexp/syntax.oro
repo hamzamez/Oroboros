@@ -130,8 +130,8 @@ module go/regexp/syntax {
     }
     module Prog {
         // the field Inst, by its length and its instructions
-        pub fn Len(self ∈ `go/regexp/syntax`.Prog) (r ∈ 0..2^32-1) pure ensure r == `go/regexp/syntax`.insts(self) { host expr "len(${self}.Inst)" }
-        pub fn At(self ∈ `go/regexp/syntax`.Prog, i ∈ Word) (`go/regexp/syntax`.Inst) pure where i >= 0 && i < `go/regexp/syntax`.insts(self) { host expr "&${self}.Inst[${i}]" }
+        pub fn size(self ∈ `go/regexp/syntax`.Prog) (r ∈ 0..2^32-1) pure ensure r == `go/regexp/syntax`.insts(self) { host expr "len(${self}.Inst)" }
+        pub fn at(self ∈ `go/regexp/syntax`.Prog, i ∈ Word) (`go/regexp/syntax`.Inst) pure where i >= 0 && i < `go/regexp/syntax`.insts(self) { host expr "&${self}.Inst[${i}]" }
         pub fn Start(self ∈ `go/regexp/syntax`.Prog) (i ∈ 0..2^32-1) pure ensure i < `go/regexp/syntax`.insts(self) { host expr "${self}.Start" }
         pub fn NumCap(self ∈ `go/regexp/syntax`.Prog) (0..2^63-1) pure { host expr "${self}.NumCap" }
         // the literal every match begins with, and whether it is the match; the conditions every match begins under, 255 where there is none

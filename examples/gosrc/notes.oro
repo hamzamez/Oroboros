@@ -33,11 +33,11 @@ fn address(lines, recv, name) {
 }
 
 fn page(note, lines) {
-    p = Parser.SetLookupSym(comment.NewParser(), fn(recv, name) { go.text(address(lines, recv, name)) != "" })
-    q = Printer.SetDocLinkURL(comment.NewPrinter(), fn(l) {
+    p = Parser.setLookupSym(comment.newParser(), fn(recv, name) { go.text(address(lines, recv, name)) != "" })
+    q = Printer.setDocLinkURL(comment.newPrinter(), fn(l) {
         if go.text(DocLink.ImportPath(l)) != "" { DocLink.DefaultURL(l, "https://pkg.go.dev") } else { address(lines, DocLink.Recv(l), DocLink.Name(l)) }
     })
-    r = Printer.SetHeadingID(q, fn(h) { strings.ToLower(strings.Trim(strings.ReplaceAll(strings.TrimPrefix(Heading.DefaultID(h), "hdr-"), "_", "-"), "-")) })
+    r = Printer.setHeadingID(q, fn(h) { strings.ToLower(strings.Trim(strings.ReplaceAll(strings.TrimPrefix(Heading.DefaultID(h), "hdr-"), "_", "-"), "-")) })
     ignore(fmt.Print(go.string_of_bytes(Printer.HTML(r, Parser.Parse(p, note)))))
     0
 }

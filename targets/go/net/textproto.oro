@@ -129,7 +129,7 @@ module go/net/textproto {
         pub fn Set(self ∈ `go/net/textproto`.MIMEHeader, key ∈ bytestring, value ∈ bytestring) (`go/net/textproto`.MIMEHeader) { host stmt "${self}.Set(${key}, ${value})" }
         pub fn Del(self ∈ `go/net/textproto`.MIMEHeader, key ∈ bytestring) (`go/net/textproto`.MIMEHeader) { host stmt "${self}.Del(${key})" }
         // the map's keys, in order: a `for range` over it, which Go walks in none
-        pub fn Keys(self ∈ `go/net/textproto`.MIMEHeader) (r ∈ Array(bytestring)) ensure r ↦ _ { host expr "slices.Sorted(maps.Keys(${self}))" import "maps" "slices" }
+        pub fn names(self ∈ `go/net/textproto`.MIMEHeader) (r ∈ Array(bytestring)) ensure r ↦ _ { host expr "slices.Sorted(maps.Keys(${self}))" import "maps" "slices" }
     }
     module Error {
         pub fn new(code ∈ Word, msg ∈ bytestring) (`go/net/textproto`.Error) { host expr "(&textproto.Error{Code: ${code}, Msg: ${msg}})" import "net/textproto" }

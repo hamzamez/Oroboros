@@ -202,14 +202,14 @@ export fn main() {
     r = go.ref(go.bytestring)("abc" ++ decimal(len(fmt.Sprint("x"))) ++ "0123456789012345678901234567890123456789")
     q = go.ref(go.bytestring)("abc")
     w = weak.Make(go.bytestring)(r)
-    fmt.Println(go.` + "`" + `==` + "`" + `(w, weak.Make(go.bytestring)(r)), go.` + "`" + `==` + "`" + `(w, weak.Make(go.bytestring)(q)), go.` + "`" + `==` + "`" + `(weak.Value(go.bytestring)(w), r))
+    fmt.Println(go.` + "`" + `==` + "`" + `(w, weak.Make(go.bytestring)(r)), go.` + "`" + `==` + "`" + `(w, weak.Make(go.bytestring)(q)), go.` + "`" + `==` + "`" + `(weak.value(go.bytestring)(w), r))
     runtime.GC()
-    fmt.Println(case go.at(go.bytestring)(weak.Value(go.bytestring)(w)) { 'some(s) -> len(s); 'none -> 0 })
+    fmt.Println(case go.at(go.bytestring)(weak.value(go.bytestring)(w)) { 'some(s) -> len(s); 'none -> 0 })
     fmt.Println(case go.at(go.bytestring)(r) { 'some(s) -> len(s); 'none -> 0 })
     runtime.GC()
     runtime.GC()
-    fmt.Println(case go.at(go.bytestring)(weak.Value(go.bytestring)(w)) { 'some(s) -> len(s); 'none -> 0 })
-    ignore(structs.NewHostLayout())
+    fmt.Println(case go.at(go.bytestring)(weak.value(go.bytestring)(w)) { 'some(s) -> len(s); 'none -> 0 })
+    ignore(structs.newHostLayout())
 }
 `
 
@@ -233,8 +233,8 @@ use go/time
 use result
 fn spin(x, want) { loop i = 0 { i >= 200 || Int64.Load(x) >= want -> (); else -> { runtime.GC(); ignore(time.Sleep(5 * time.Millisecond)); again(i + 1) } } }
 export fn main() {
-    ignore(runtime.SetMemProfileRate(1))
-    x = atomic.NewInt64()
+    ignore(runtime.setMemProfileRate(1))
+    x = atomic.newInt64()
     b = bytes.NewBufferString("abc")
     ignore(runtime.AddCleanup(bytes.Buffer)(b, fn(n) { if n == 7 { ignore(Int64.Add(x, 7)) } else { () } }, 7))
     c = bytes.NewBufferString("abcd")
@@ -250,19 +250,19 @@ export fn main() {
     var none := array { }
     (n, ok) = runtime.GoroutineProfile(none)
     fmt.Println(n > 0, ok)
-    var some := array { runtime.NoStackRecord() : _ ∈ 0..99 }
+    var some := array { runtime.noStackRecord() : _ ∈ 0..99 }
     (m, fits) = runtime.GoroutineProfile(some)
     fmt.Println(m > 0, fits, len(StackRecord.Stack(some[0])) > 0)
     runtime.GC()
     runtime.GC()
-    var mem := array { runtime.NoMemProfileRecord() : _ ∈ 0..999 }
+    var mem := array { runtime.noMemProfileRecord() : _ ∈ 0..999 }
     (k, all) = runtime.MemProfile(mem, true)
     fmt.Println(k > 0, all, MemProfileRecord.AllocBytes(mem[0]) > 0, MemProfileRecord.InUseBytes(mem[0]) >= 0)
-    p = runtime.NewPinner()
+    p = runtime.newPinner()
     ignore(Pinner.Pin(p, d))
     ignore(Pinner.Unpin(p))
-    g = sync.NewWaitGroup()
-    size = atomic.NewInt64()
+    g = sync.newWaitGroup()
+    size = atomic.newInt64()
     case runtime.StartTrace() { result.'err(e) -> ignore(fmt.Println(e)); result.'ok(_) -> {
         ignore(WaitGroup.Go(g, fn() { loop i = 0 { else -> { t = runtime.ReadTrace(); if len(t) == 0 { () } else { ignore(Int64.Add(size, len(t))); again(0) } } } }))
         runtime.StopTrace()
@@ -276,7 +276,7 @@ const cancelSource = `use go
 use go/fmt
 use go/context
 use go/context/CancelFunc
-use go/context/StopFunc
+use go/context/stopFunc
 use go/os as gos
 use go/os/File
 use go/os/Process
@@ -295,10 +295,10 @@ export fn main() {
     av = gos.Args()
     if len(av) != 1 { ignore(time.Sleep(20 * time.Second)); gos.Exit(7); () } else {
     (ctx, cancel) = context.WithTimeout(context.Background(), 200 * time.Millisecond)
-    n = atomic.NewInt64()
+    n = atomic.newInt64()
     c = exec.CommandContext(ctx, av[0], array { "child" }...)
-    ignore(Cmd.SetCancel(c, fn() { ignore(Int64.Add(n, 1)); 'none }))
-    ignore(Cmd.SetWaitDelay(c, 200 * time.Millisecond))
+    ignore(Cmd.setCancel(c, fn() { ignore(Int64.Add(n, 1)); 'none }))
+    ignore(Cmd.setWaitDelay(c, 200 * time.Millisecond))
     case Cmd.Run(c) { result.'ok(_) -> fmt.Println("ended"); result.'err(e) -> case errors.AsType(exec.ExitError)(e) {
         'some(x) -> fmt.Println("killed", ExitError.ExitCode(x), Int64.Load(n), case go.as(go.Value, syscall.WaitStatus)(ExitError.Sys(x)) { 'some(_) -> "a WaitStatus"; 'none -> "?" })
         'none -> fmt.Println("other", e) } }

@@ -40,15 +40,15 @@ fn header(r, text) {
 // `name=value` into the request's Cookie header
 fn cookie(r, text) {
     (name, value, found) = strings.Cut(text, "=")
-    if found { ignore(Request.AddCookie(r, http.CookieOf(name, value))) }
+    if found { ignore(Request.AddCookie(r, http.cookieOf(name, value))) }
     found
 }
 
 fn answer(r, wait, follow) {
-    t = http.NewTransport()
-    ignore(Transport.SetProxy(t, http.ProxyFromEnvironmentFunc()))
-    ignore(Transport.SetResponseHeaderTimeout(t, wait))
-    if follow { Client.Do(Client.SetTransport(http.NewClient(), t), r) } else { Transport.RoundTrip(t, r) }
+    t = http.newTransport()
+    ignore(Transport.setProxy(t, http.proxyFromEnvironmentFunc()))
+    ignore(Transport.setResponseHeaderTimeout(t, wait))
+    if follow { Client.Do(Client.setTransport(http.newClient(), t), r) } else { Transport.RoundTrip(t, r) }
 }
 
 fn show(a, whole) {
@@ -76,8 +76,8 @@ export fn main() {
     follow = flag.Bool("L", false, "follow redirections")
     whole = flag.Bool("i", false, "write the status line and the header too")
     flag.Parse()
-    data = flag.StringValue(d)
-    named = flag.StringValue(m)
+    data = flag.stringValue(d)
+    named = flag.stringValue(m)
     method = if go.`!=`(named, "") { named } else { if go.`!=`(data, "") { http.MethodPost() } else { http.MethodGet() } }
     if flag.NArg() != 1 {
         ignore(fmt.Fprintln(gos.Stderr(), "usage: fetch [flags] URL"))
@@ -87,15 +87,15 @@ export fn main() {
         case http.NewRequest(method, flag.Arg(0), strings.NewReader(data)) {
             result.'err(e) -> { ignore(say(e)); gos.Exit(2) }
             result.'ok(r) -> {
-                heads = go.`==`(flag.StringValue(h), "") || header(r, flag.StringValue(h))
-                cooks = go.`==`(flag.StringValue(b), "") || cookie(r, flag.StringValue(b))
+                heads = go.`==`(flag.stringValue(h), "") || header(r, flag.stringValue(h))
+                cooks = go.`==`(flag.stringValue(b), "") || cookie(r, flag.stringValue(b))
                 if !heads || !cooks {
                     ignore(say("-H is 'Name: value' and -b is name=value"))
                     gos.Exit(2)
                 } else {
-                    case answer(r, flag.DurationValue(t), flag.BoolValue(follow)) {
+                    case answer(r, flag.durationValue(t), flag.boolValue(follow)) {
                         result.'err(e) -> gos.Exit(say(e))
-                        result.'ok(a) -> gos.Exit(show(a, flag.BoolValue(whole)))
+                        result.'ok(a) -> gos.Exit(show(a, flag.boolValue(whole)))
                     }
                 }
             }

@@ -47,7 +47,7 @@ module go/net/smtp {
             ensure to' == to && to' ↦ _ && msg' == msg && msg' ↦ _ {
         host expr "smtp.SendMail(${addr}, ${a}, ${from}, ${to}, ${msg})" import "net/smtp"
     }
-    pub fn NewServerInfo(name ∈ bytestring, tls ∈ Bool, auth ∈ Array(bytestring)) (ServerInfo) {
+    pub fn newServerInfo(name ∈ bytestring, tls ∈ Bool, auth ∈ Array(bytestring)) (ServerInfo) {
         host expr "(&smtp.ServerInfo{Name: ${name}, TLS: ${tls}, Auth: ${auth}})" import "net/smtp"
     }
 

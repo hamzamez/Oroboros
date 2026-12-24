@@ -14,7 +14,7 @@ module go/testing/fstest {
     pub fn TestFS(fsys ∈ `go/io/fs`.FS, expected ∈ Array(bytestring)) (result.Result((), error)) variadic ensure expected' == expected && expected' ↦ _ {
         host expr "fstest.TestFS(${fsys}, ${expected}...)" import "testing/fstest"
     }
-    pub fn NewMapFS() (r ∈ MapFS) ensure r ↦ _ { host expr "make(fstest.MapFS)" import "testing/fstest" }
+    pub fn newMapFS() (r ∈ MapFS) ensure r ↦ _ { host expr "make(fstest.MapFS)" import "testing/fstest" }
     module MapFS {
         use result
         // Go's index of the map: the file at a name, put

@@ -25,7 +25,7 @@ fn ended(r) { case r { result.'ok(_) -> ignore(fmt.Println("ok")); result.'err(e
 fn formed(v, r) { case r { result.'ok(_) -> ignore(fmt.Println(Value.String(v))); result.'err(e) -> ignore(fmt.Println(e, len(Value.String(v)))) } }
 
 fn forms(s) {
-    v = jsontext.ValueOf(go.bytes_of_string(s))
+    v = jsontext.valueOf(go.bytes_of_string(s))
     var a := v
     r1 = Value.Format(a, jsontext.SpaceAfterColon(true), jsontext.ReorderRawObjects(true))
     formed(a, r1)
@@ -67,7 +67,7 @@ export fn main() {
     said(v2.Marshal(f, v2.Deterministic(true), v2.WithMarshalers(v2.MarshalFunc(time.Time)(fn(x) { result.'ok(go.bytes_of_string(fmt.Sprint(Time.Unix(x)))) }))))
     said(v2.Marshal(f, v2.Deterministic(true), v2.WithMarshalers(v2.MarshalFunc(time.Time)(fn(x) { result.'ok(go.bytes_of_string("no JSON")) }))))
     said(v2.Marshal(f, v2.WithMarshalers(v2.MarshalFunc(time.Time)(fn(x) { result.'err(errors.New("no time today")) }))))
-    second = v2.MarshalToFuncAt(time.Time)(fn(enc, x) {
+    second = v2.marshalToFuncAt(time.Time)(fn(enc, x) {
         case v2.GetOption(Bool)(Encoder.Options(enc), fn(v) { v2.Deterministic(v) }) {
             'none -> 'some(errors.ErrUnsupported())
             'some(b) -> case Encoder.WriteToken(enc, jsontext.Int(Time.Unix(x))) { result.'ok(_) -> 'none; result.'err(e) -> 'some(e) }
@@ -85,7 +85,7 @@ export fn main() {
     (c, s) = v2.Unmarshal(go.bytes_of_string("[\"10:20\"]"), out time.Time, clock)
     ended(s)
     fmt.Println(c)
-    kinds = v2.WithUnmarshalers(v2.UnmarshalFromFuncAt(go.Value)(fn(d, old) {
+    kinds = v2.WithUnmarshalers(v2.unmarshalFromFuncAt(go.Value)(fn(d, old) {
         if Decoder.PeekKind(d) == jsontext.KindNumber {
             case Decoder.ReadToken(d) { result.'ok(x) -> (Token.String(x), 'none); result.'err(e) -> (old, 'some(e)) }
         } else { (old, 'some(errors.ErrUnsupported())) }
@@ -113,9 +113,9 @@ export fn main() {
     enc = jsontext.NewEncoder(buf)
     var room := Encoder.AvailableBuffer(enc)
     ended(jsontext.AppendQuote(room, "a\"b"))
-    ended(Encoder.WriteValue(enc, jsontext.ValueOf(room)))
+    ended(Encoder.WriteValue(enc, jsontext.valueOf(room)))
     fmt.Print(Buffer.String(buf))
     Encoder.Reset(enc, buf, jsontext.SpaceAfterComma(true), jsontext.Multiline(false))
-    ended(Encoder.WriteValue(enc, jsontext.ValueOf(go.bytes_of_string("[1,2]"))))
+    ended(Encoder.WriteValue(enc, jsontext.valueOf(go.bytes_of_string("[1,2]"))))
     ignore(fmt.Print(Buffer.String(buf)))
 }

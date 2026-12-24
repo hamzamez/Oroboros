@@ -42,29 +42,29 @@ module go/net/http/httputil {
     pub fn ErrClosed() (`go/net/http`.ProtocolError) pure { host expr "httputil.ErrClosed" import "net/http/httputil" }
     pub fn ErrPipeline() (`go/net/http`.ProtocolError) pure { host expr "httputil.ErrPipeline" import "net/http/httputil" }
     pub fn NewSingleHostReverseProxy(target ∈ `go/net/url`.URL) (r ∈ ReverseProxy) ensure r ↦ _ { host expr "httputil.NewSingleHostReverseProxy(${target})" import "net/http/httputil" }
-    pub set RewriteFunc = fn(r ∈ ProxyRequest) ()
-    pub fn NewReverseProxy(rewrite ∈ RewriteFunc) (r ∈ ReverseProxy) ensure r ↦ _ { host expr "&httputil.ReverseProxy{Rewrite: ${rewrite}}" import "net/http/httputil" }
+    pub set rewriteFunc = fn(r ∈ ProxyRequest) ()
+    pub fn newReverseProxy(rewrite ∈ rewriteFunc) (r ∈ ReverseProxy) ensure r ↦ _ { host expr "&httputil.ReverseProxy{Rewrite: ${rewrite}}" import "net/http/httputil" }
     pub fn NewClientConn(c ∈ `go/net`.Conn, r ∈ `go/bufio`.Reader) (`go/net/http/httputil`.ClientConn) { host expr "httputil.NewClientConn(${c}, ${r})" import "net/http/httputil" }
     pub fn NewProxyClientConn(c ∈ `go/net`.Conn, r ∈ `go/bufio`.Reader) (`go/net/http/httputil`.ClientConn) { host expr "httputil.NewProxyClientConn(${c}, ${r})" import "net/http/httputil" }
     pub fn NewServerConn(c ∈ `go/net`.Conn, r ∈ `go/bufio`.Reader) (ServerConn) { host expr "httputil.NewServerConn(${c}, ${r})" import "net/http/httputil" }
     module ReverseProxy {
         pub fn ServeHTTP(self ∈ ReverseProxy, rw ∈ `go/net/http`.ResponseWriter, req ∈ `go/net/http`.Request) (ReverseProxy) { host stmt "${self}.ServeHTTP(${rw}, ${req})" }
         // the fields that hold no function, written before it serves
-        pub fn SetTransport(self ∈ ReverseProxy, t ∈ `go/net/http`.RoundTripper) (ReverseProxy) where self ↦ _ ensure self' ↦ _ { host stmt "${self}.Transport = ${t}" }
+        pub fn setTransport(self ∈ ReverseProxy, t ∈ `go/net/http`.RoundTripper) (ReverseProxy) where self ↦ _ ensure self' ↦ _ { host stmt "${self}.Transport = ${t}" }
         // below 0 the answer is flushed after each write, and 0 is never but for a stream
-        pub fn SetFlushInterval(self ∈ ReverseProxy, d ∈ -2^63..2^63-1) (ReverseProxy) where self ↦ _ ensure self' ↦ _ { host stmt "${self}.FlushInterval = time.Duration(${d})" import "time" }
-        pub fn SetErrorLog(self ∈ ReverseProxy, l ∈ `go/log`.Logger) (ReverseProxy) where self ↦ _ ensure self' ↦ _ { host stmt "${self}.ErrorLog = ${l}" }
-        pub fn SetBufferPool(self ∈ ReverseProxy, p ∈ `go/net/http/httputil`.BufferPool) (ReverseProxy) where self ↦ _ ensure self' ↦ _ { host stmt "${self}.BufferPool = ${p}" }
+        pub fn setFlushInterval(self ∈ ReverseProxy, d ∈ -2^63..2^63-1) (ReverseProxy) where self ↦ _ ensure self' ↦ _ { host stmt "${self}.FlushInterval = time.Duration(${d})" import "time" }
+        pub fn setErrorLog(self ∈ ReverseProxy, l ∈ `go/log`.Logger) (ReverseProxy) where self ↦ _ ensure self' ↦ _ { host stmt "${self}.ErrorLog = ${l}" }
+        pub fn setBufferPool(self ∈ ReverseProxy, p ∈ `go/net/http/httputil`.BufferPool) (ReverseProxy) where self ↦ _ ensure self' ↦ _ { host stmt "${self}.BufferPool = ${p}" }
         // an error is given to ErrorHandler, and the answer is not sent
-        pub fn SetModifyResponse(self ∈ ReverseProxy, f ∈ fn(res ∈ `go/net/http`.Response) (e ∈ Option(error))) (ReverseProxy) where self ↦ _ ensure self' ↦ _ {
+        pub fn setModifyResponse(self ∈ ReverseProxy, f ∈ fn(res ∈ `go/net/http`.Response) (e ∈ Option(error))) (ReverseProxy) where self ↦ _ ensure self' ↦ _ {
             host stmt "${self}.ModifyResponse = ${f}"
         }
         // with none set, the error is logged and the answer 502
-        pub fn SetErrorHandler(self ∈ ReverseProxy, f ∈ fn(w ∈ `go/net/http`.ResponseWriter, r ∈ `go/net/http`.Request, err ∈ error) ()) (ReverseProxy) where self ↦ _ ensure self' ↦ _ {
+        pub fn setErrorHandler(self ∈ ReverseProxy, f ∈ fn(w ∈ `go/net/http`.ResponseWriter, r ∈ `go/net/http`.Request, err ∈ error) ()) (ReverseProxy) where self ↦ _ ensure self' ↦ _ {
             host stmt "${self}.ErrorHandler = ${f}"
         }
         // deprecated for Rewrite: a client may name a header Director wrote among those to be removed. It replaces NewSingleHostReverseProxy's
-        pub fn SetDirector(self ∈ ReverseProxy, f ∈ fn(req ∈ `go/net/http`.Request) ()) (ReverseProxy) where self ↦ _ ensure self' ↦ _ { host stmt "${self}.Director = ${f}" }
+        pub fn setDirector(self ∈ ReverseProxy, f ∈ fn(req ∈ `go/net/http`.Request) ()) (ReverseProxy) where self ↦ _ ensure self' ↦ _ { host stmt "${self}.Director = ${f}" }
     }
     module ProxyRequest {
         pub fn In(self ∈ ProxyRequest) (`go/net/http`.Request) pure { host expr "${self}.In" }

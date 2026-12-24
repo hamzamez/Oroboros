@@ -25,7 +25,7 @@ export fn main() {
     loop i = 0, cur = r {
         i >= 7 -> ()
         else -> {
-            rg.SetValue(cur, i)
+            rg.setValue(cur, i)
             again(i + 1, rg.Next(cur))
         }
     }

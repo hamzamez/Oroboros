@@ -54,7 +54,7 @@ export fn main() {
     ignore(v.Set(vals, "a", "x"))
     ignore(v.Del(vals, "b"))
     fmt.Println(v.Encode(vals), v.Get(vals, "c"), v.Has(vals, "c"))
-    w = url.NewValues()
+    w = url.newValues()
     ignore(v.Set(w, "k", "v w"))
     fmt.Println(v.Encode(w))
     (pw, has) = ui.Password(url.UserPassword("ann", "secret"))

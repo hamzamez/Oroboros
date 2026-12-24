@@ -34,13 +34,13 @@ export fn main() {
     n = flag.Uint("n", 10, "the most redirections followed")
     flag.Parse()
     if flag.NArg() != 1 { ignore(fmt.Fprintln(gos.Stderr(), "usage: hops [-n 10] URL")); ignore(gos.Exit(2)) }
-    most = flag.UintValue(n)
+    most = flag.uintValue(n)
     var made := 0
     var again := 0
-    t = httptrace.NewClientTrace()
-    ignore(ClientTrace.SetGotConn(t, fn(info) { one(made, again, GotConnInfo.Reused(info)) }))
-    c = http.NewClient()
-    ignore(Client.SetCheckRedirect(c, fn(next, before) {
+    t = httptrace.newClientTrace()
+    ignore(ClientTrace.setGotConn(t, fn(info) { one(made, again, GotConnInfo.Reused(info)) }))
+    c = http.newClient()
+    ignore(Client.setCheckRedirect(c, fn(next, before) {
         k = len(before)
         if k > 0 {
             case Request.Response(next) {

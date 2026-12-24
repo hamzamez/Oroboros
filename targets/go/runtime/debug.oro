@@ -50,10 +50,10 @@ module go/runtime/debug {
     // What a crash prints is written to f too, and to nothing more where f is 'none. Go keeps a descriptor of its own, so the program may close f.
     pub fn SetCrashOutput(f ∈ Option(`go/os`.File), opts ∈ CrashOptions) (result.Result((), error)) { host expr "debug.SetCrashOutput(${f}, ${opts})" import "runtime/debug" }
     // Its one value, a struct of no field in this release
-    pub fn NewCrashOptions() (CrashOptions) pure { host expr "debug.CrashOptions{}" import "runtime/debug" }
+    pub fn newCrashOptions() (CrashOptions) pure { host expr "debug.CrashOptions{}" import "runtime/debug" }
 
     // A GCStats to be read into, which will hold n quantiles of the pauses; 0 for none
-    pub fn NewGCStats(n ∈ 0..65536) (r ∈ GCStats) ensure r ↦ _ {
+    pub fn newGCStats(n ∈ 0..65536) (r ∈ GCStats) ensure r ↦ _ {
         host expr "(&debug.GCStats{PauseQuantiles: make([]time.Duration, ${n})})" import "runtime/debug" "time"
     }
     pub fn ReadGCStats(stats ∈ GCStats) () ensure stats' ↦ _ { host stmt "debug.ReadGCStats(${stats})" import "runtime/debug" }

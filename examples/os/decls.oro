@@ -10,7 +10,7 @@ use go/debug/dwarf
 use go/debug/dwarf/Data
 use go/debug/dwarf/Entry
 use go/debug/dwarf/LineFile
-use go/debug/dwarf/LineFiles
+use go/debug/dwarf/lineFiles
 use go/debug/dwarf/LineReader
 use go/debug/dwarf/Reader
 use go/debug/elf
@@ -25,14 +25,14 @@ fn failed(what, e) { ignore(fmt.Fprintln(gos.Stderr(), "decls:", what, e)); 1 }
 fn files(d, unit) {
     case Data.LineReader(d, unit) {
         result.'err(_) -> 'none
-        result.'ok(found) -> case found { 'none -> 'none; 'some(r) -> 'some(LineReader.FilesOf(r)) }
+        result.'ok(found) -> case found { 'none -> 'none; 'some(r) -> 'some(LineReader.filesOf(r)) }
     }
 }
 
 fn said(name, fs, file, line) {
     n = case fs {
         'none -> "?"
-        'some(t) -> if 0 <= file && file < LineFiles.Len(t) { case LineFiles.At(t, file) { 'some(f) -> LineFile.Name(f); 'none -> "?" } } else { "?" }
+        'some(t) -> if 0 <= file && file < lineFiles.size(t) { case lineFiles.at(t, file) { 'some(f) -> LineFile.Name(f); 'none -> "?" } } else { "?" }
     }
     ignore(fmt.Println(name, n, line))
 }
@@ -48,9 +48,9 @@ fn functions(r, fs) {
                     if Entry.Tag(e) == dwarf.TagSubprogram {
                         case go.as(go.Value, go.bytestring)(Entry.Val(e, dwarf.AttrName)) {
                             'none -> ()
-                            'some(name) -> case Entry.IntVal(e, dwarf.AttrDeclLine) {
+                            'some(name) -> case Entry.intVal(e, dwarf.AttrDeclLine) {
                                 'none -> ()
-                                'some(line) -> said(name, fs, case Entry.IntVal(e, dwarf.AttrDeclFile) { 'some(i) -> i; 'none -> 0 }, line)
+                                'some(line) -> said(name, fs, case Entry.intVal(e, dwarf.AttrDeclFile) { 'some(i) -> i; 'none -> 0 }, line)
                             }
                         }
                     }

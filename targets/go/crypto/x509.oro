@@ -80,7 +80,7 @@ module go/crypto/x509 {
     pub ExtKeyUsageNetscapeServerGatedCrypto ∈ set { 11 } = host "x509.ExtKeyUsageNetscapeServerGatedCrypto" import "crypto/x509"
     pub ExtKeyUsageMicrosoftCommercialCodeSigning ∈ set { 12 } = host "x509.ExtKeyUsageMicrosoftCommercialCodeSigning" import "crypto/x509"
     pub ExtKeyUsageMicrosoftKernelCodeSigning ∈ set { 13 } = host "x509.ExtKeyUsageMicrosoftKernelCodeSigning" import "crypto/x509"
-    pub fn ExtKeyUsageOf(n ∈ 0..13) (ExtKeyUsage) pure { host expr "x509.ExtKeyUsage(${n})" import "crypto/x509" }
+    pub fn extKeyUsageOf(n ∈ 0..13) (ExtKeyUsage) pure { host expr "x509.ExtKeyUsage(${n})" import "crypto/x509" }
     // a key's scheme, and a signature's; 0 in a template takes the key's own
     pub UnknownPublicKeyAlgorithm ∈ set { 0 } = host "x509.UnknownPublicKeyAlgorithm" import "crypto/x509"
     pub RSA ∈ set { 1 } = host "x509.RSA" import "crypto/x509"
@@ -217,8 +217,8 @@ module go/crypto/x509 {
         pub fn AddCert(self ∈ CertPool, cert ∈ `go/crypto/x509`.Certificate) (CertPool) { host stmt "${self}.AddCert(${cert})" }
         // and one trusted for some chains: each that Verify builds to cert is given to constraint, the leaf first, and one it answers an error of is
         // no chain. The pool keeps it, and "constraint may be called concurrently from multiple goroutines"
-        pub set Constraint = fn(chain ∈ Array(`go/crypto/x509`.Certificate)) (e ∈ Option(error))
-        pub fn AddCertWithConstraint(self ∈ CertPool, cert ∈ `go/crypto/x509`.Certificate, constraint ∈ Constraint) (CertPool) { host stmt "${self}.AddCertWithConstraint(${cert}, ${constraint})" }
+        pub set constraint = fn(chain ∈ Array(`go/crypto/x509`.Certificate)) (e ∈ Option(error))
+        pub fn AddCertWithConstraint(self ∈ CertPool, cert ∈ `go/crypto/x509`.Certificate, constraint ∈ constraint) (CertPool) { host stmt "${self}.AddCertWithConstraint(${cert}, ${constraint})" }
         // every certificate of a PEM text; false where it held none that parses
         pub fn AppendCertsFromPEM(self ∈ CertPool, pemCerts ∈ Array(0..255)) (Bool) ensure pemCerts' == pemCerts && pemCerts' ↦ _ { host expr "${self}.AppendCertsFromPEM(${pemCerts})" }
         pub fn Clone(self ∈ CertPool) (CertPool) { host expr "${self}.Clone()" }
@@ -264,87 +264,87 @@ module go/crypto/x509 {
         pub fn PublicKeyAlgorithm(self ∈ `go/crypto/x509`.Certificate) (Word) pure { host expr "int(${self}.PublicKeyAlgorithm)" }
         // what a template gives, each field read and set
         pub fn SignatureAlgorithm(self ∈ `go/crypto/x509`.Certificate) (Word) pure { host expr "int(${self}.SignatureAlgorithm)" }
-        pub fn SetSignatureAlgorithm(self ∈ `go/crypto/x509`.Certificate, v ∈ Word) (`go/crypto/x509`.Certificate) { host stmt "${self}.SignatureAlgorithm = x509.SignatureAlgorithm(${v})" import "crypto/x509" }
+        pub fn setSignatureAlgorithm(self ∈ `go/crypto/x509`.Certificate, v ∈ Word) (`go/crypto/x509`.Certificate) { host stmt "${self}.SignatureAlgorithm = x509.SignatureAlgorithm(${v})" import "crypto/x509" }
         pub fn KeyUsage(self ∈ `go/crypto/x509`.Certificate) (Word) pure { host expr "int(${self}.KeyUsage)" }
-        pub fn SetKeyUsage(self ∈ `go/crypto/x509`.Certificate, v ∈ Word) (`go/crypto/x509`.Certificate) { host stmt "${self}.KeyUsage = x509.KeyUsage(${v})" import "crypto/x509" }
+        pub fn setKeyUsage(self ∈ `go/crypto/x509`.Certificate, v ∈ Word) (`go/crypto/x509`.Certificate) { host stmt "${self}.KeyUsage = x509.KeyUsage(${v})" import "crypto/x509" }
         pub fn Subject(self ∈ `go/crypto/x509`.Certificate) (`go/crypto/x509/pkix`.Name) pure { host expr "${self}.Subject" }
-        pub fn SetSubject(self ∈ `go/crypto/x509`.Certificate, v ∈ `go/crypto/x509/pkix`.Name) (`go/crypto/x509`.Certificate) { host stmt "${self}.Subject = ${v}" }
+        pub fn setSubject(self ∈ `go/crypto/x509`.Certificate, v ∈ `go/crypto/x509/pkix`.Name) (`go/crypto/x509`.Certificate) { host stmt "${self}.Subject = ${v}" }
         pub fn NotBefore(self ∈ `go/crypto/x509`.Certificate) (`go/time`.Time) pure { host expr "${self}.NotBefore" }
-        pub fn SetNotBefore(self ∈ `go/crypto/x509`.Certificate, v ∈ `go/time`.Time) (`go/crypto/x509`.Certificate) { host stmt "${self}.NotBefore = ${v}" }
+        pub fn setNotBefore(self ∈ `go/crypto/x509`.Certificate, v ∈ `go/time`.Time) (`go/crypto/x509`.Certificate) { host stmt "${self}.NotBefore = ${v}" }
         pub fn NotAfter(self ∈ `go/crypto/x509`.Certificate) (`go/time`.Time) pure { host expr "${self}.NotAfter" }
-        pub fn SetNotAfter(self ∈ `go/crypto/x509`.Certificate, v ∈ `go/time`.Time) (`go/crypto/x509`.Certificate) { host stmt "${self}.NotAfter = ${v}" }
+        pub fn setNotAfter(self ∈ `go/crypto/x509`.Certificate, v ∈ `go/time`.Time) (`go/crypto/x509`.Certificate) { host stmt "${self}.NotAfter = ${v}" }
         // the critical ones Go did not read, for which Verify refuses it; a program that has read one takes it from here
         pub fn UnhandledCriticalExtensions(self ∈ `go/crypto/x509`.Certificate) (Array(`go/encoding/asn1`.ObjectIdentifier)) pure { host expr "${self}.UnhandledCriticalExtensions" }
-        pub fn SetUnhandledCriticalExtensions(self ∈ `go/crypto/x509`.Certificate, v ∈ Array(`go/encoding/asn1`.ObjectIdentifier)) (`go/crypto/x509`.Certificate) ensure v' == v { host stmt "${self}.UnhandledCriticalExtensions = ${v}" }
+        pub fn setUnhandledCriticalExtensions(self ∈ `go/crypto/x509`.Certificate, v ∈ Array(`go/encoding/asn1`.ObjectIdentifier)) (`go/crypto/x509`.Certificate) ensure v' == v { host stmt "${self}.UnhandledCriticalExtensions = ${v}" }
         pub fn UnknownExtKeyUsage(self ∈ `go/crypto/x509`.Certificate) (Array(`go/encoding/asn1`.ObjectIdentifier)) pure { host expr "${self}.UnknownExtKeyUsage" }
-        pub fn SetUnknownExtKeyUsage(self ∈ `go/crypto/x509`.Certificate, v ∈ Array(`go/encoding/asn1`.ObjectIdentifier)) (`go/crypto/x509`.Certificate) ensure v' == v { host stmt "${self}.UnknownExtKeyUsage = ${v}" }
+        pub fn setUnknownExtKeyUsage(self ∈ `go/crypto/x509`.Certificate, v ∈ Array(`go/encoding/asn1`.ObjectIdentifier)) (`go/crypto/x509`.Certificate) ensure v' == v { host stmt "${self}.UnknownExtKeyUsage = ${v}" }
         // Policies is the same with arcs of any size, and what Go writes where both are given
         pub fn PolicyIdentifiers(self ∈ `go/crypto/x509`.Certificate) (Array(`go/encoding/asn1`.ObjectIdentifier)) pure { host expr "${self}.PolicyIdentifiers" }
-        pub fn SetPolicyIdentifiers(self ∈ `go/crypto/x509`.Certificate, v ∈ Array(`go/encoding/asn1`.ObjectIdentifier)) (`go/crypto/x509`.Certificate) ensure v' == v { host stmt "${self}.PolicyIdentifiers = ${v}" }
+        pub fn setPolicyIdentifiers(self ∈ `go/crypto/x509`.Certificate, v ∈ Array(`go/encoding/asn1`.ObjectIdentifier)) (`go/crypto/x509`.Certificate) ensure v' == v { host stmt "${self}.PolicyIdentifiers = ${v}" }
         pub fn ExtraExtensions(self ∈ `go/crypto/x509`.Certificate) (Array(`go/crypto/x509/pkix`.Extension)) pure { host expr "${self}.ExtraExtensions" }
-        pub fn SetExtraExtensions(self ∈ `go/crypto/x509`.Certificate, v ∈ Array(`go/crypto/x509/pkix`.Extension)) (`go/crypto/x509`.Certificate) ensure v' == v { host stmt "${self}.ExtraExtensions = ${v}" }
+        pub fn setExtraExtensions(self ∈ `go/crypto/x509`.Certificate, v ∈ Array(`go/crypto/x509/pkix`.Extension)) (`go/crypto/x509`.Certificate) ensure v' == v { host stmt "${self}.ExtraExtensions = ${v}" }
         pub fn ExtKeyUsage(self ∈ `go/crypto/x509`.Certificate) (Array(ExtKeyUsage)) pure { host expr "${self}.ExtKeyUsage" }
-        pub fn SetExtKeyUsage(self ∈ `go/crypto/x509`.Certificate, v ∈ Array(ExtKeyUsage)) (`go/crypto/x509`.Certificate) ensure v' == v { host stmt "${self}.ExtKeyUsage = ${v}" }
+        pub fn setExtKeyUsage(self ∈ `go/crypto/x509`.Certificate, v ∈ Array(ExtKeyUsage)) (`go/crypto/x509`.Certificate) ensure v' == v { host stmt "${self}.ExtKeyUsage = ${v}" }
         pub fn BasicConstraintsValid(self ∈ `go/crypto/x509`.Certificate) (Bool) pure { host expr "${self}.BasicConstraintsValid" }
-        pub fn SetBasicConstraintsValid(self ∈ `go/crypto/x509`.Certificate, v ∈ Bool) (`go/crypto/x509`.Certificate) { host stmt "${self}.BasicConstraintsValid = ${v}" }
+        pub fn setBasicConstraintsValid(self ∈ `go/crypto/x509`.Certificate, v ∈ Bool) (`go/crypto/x509`.Certificate) { host stmt "${self}.BasicConstraintsValid = ${v}" }
         pub fn IsCA(self ∈ `go/crypto/x509`.Certificate) (Bool) pure { host expr "${self}.IsCA" }
-        pub fn SetIsCA(self ∈ `go/crypto/x509`.Certificate, v ∈ Bool) (`go/crypto/x509`.Certificate) { host stmt "${self}.IsCA = ${v}" }
+        pub fn setIsCA(self ∈ `go/crypto/x509`.Certificate, v ∈ Bool) (`go/crypto/x509`.Certificate) { host stmt "${self}.IsCA = ${v}" }
         pub fn MaxPathLen(self ∈ `go/crypto/x509`.Certificate) (Word) pure { host expr "${self}.MaxPathLen" }
-        pub fn SetMaxPathLen(self ∈ `go/crypto/x509`.Certificate, v ∈ Word) (`go/crypto/x509`.Certificate) { host stmt "${self}.MaxPathLen = ${v}" }
+        pub fn setMaxPathLen(self ∈ `go/crypto/x509`.Certificate, v ∈ Word) (`go/crypto/x509`.Certificate) { host stmt "${self}.MaxPathLen = ${v}" }
         pub fn MaxPathLenZero(self ∈ `go/crypto/x509`.Certificate) (Bool) pure { host expr "${self}.MaxPathLenZero" }
-        pub fn SetMaxPathLenZero(self ∈ `go/crypto/x509`.Certificate, v ∈ Bool) (`go/crypto/x509`.Certificate) { host stmt "${self}.MaxPathLenZero = ${v}" }
+        pub fn setMaxPathLenZero(self ∈ `go/crypto/x509`.Certificate, v ∈ Bool) (`go/crypto/x509`.Certificate) { host stmt "${self}.MaxPathLenZero = ${v}" }
         pub fn SubjectKeyId(self ∈ `go/crypto/x509`.Certificate) (Array(0..255)) pure { host expr "${self}.SubjectKeyId" }
-        pub fn SetSubjectKeyId(self ∈ `go/crypto/x509`.Certificate, v ∈ Array(0..255)) (`go/crypto/x509`.Certificate) ensure v' == v { host stmt "${self}.SubjectKeyId = ${v}" }
+        pub fn setSubjectKeyId(self ∈ `go/crypto/x509`.Certificate, v ∈ Array(0..255)) (`go/crypto/x509`.Certificate) ensure v' == v { host stmt "${self}.SubjectKeyId = ${v}" }
         pub fn AuthorityKeyId(self ∈ `go/crypto/x509`.Certificate) (Array(0..255)) pure { host expr "${self}.AuthorityKeyId" }
-        pub fn SetAuthorityKeyId(self ∈ `go/crypto/x509`.Certificate, v ∈ Array(0..255)) (`go/crypto/x509`.Certificate) ensure v' == v { host stmt "${self}.AuthorityKeyId = ${v}" }
+        pub fn setAuthorityKeyId(self ∈ `go/crypto/x509`.Certificate, v ∈ Array(0..255)) (`go/crypto/x509`.Certificate) ensure v' == v { host stmt "${self}.AuthorityKeyId = ${v}" }
         pub fn OCSPServer(self ∈ `go/crypto/x509`.Certificate) (Array(bytestring)) pure { host expr "${self}.OCSPServer" }
-        pub fn SetOCSPServer(self ∈ `go/crypto/x509`.Certificate, v ∈ Array(bytestring)) (`go/crypto/x509`.Certificate) ensure v' == v { host stmt "${self}.OCSPServer = ${v}" }
+        pub fn setOCSPServer(self ∈ `go/crypto/x509`.Certificate, v ∈ Array(bytestring)) (`go/crypto/x509`.Certificate) ensure v' == v { host stmt "${self}.OCSPServer = ${v}" }
         pub fn IssuingCertificateURL(self ∈ `go/crypto/x509`.Certificate) (Array(bytestring)) pure { host expr "${self}.IssuingCertificateURL" }
-        pub fn SetIssuingCertificateURL(self ∈ `go/crypto/x509`.Certificate, v ∈ Array(bytestring)) (`go/crypto/x509`.Certificate) ensure v' == v { host stmt "${self}.IssuingCertificateURL = ${v}" }
+        pub fn setIssuingCertificateURL(self ∈ `go/crypto/x509`.Certificate, v ∈ Array(bytestring)) (`go/crypto/x509`.Certificate) ensure v' == v { host stmt "${self}.IssuingCertificateURL = ${v}" }
         pub fn DNSNames(self ∈ `go/crypto/x509`.Certificate) (Array(bytestring)) pure { host expr "${self}.DNSNames" }
-        pub fn SetDNSNames(self ∈ `go/crypto/x509`.Certificate, v ∈ Array(bytestring)) (`go/crypto/x509`.Certificate) ensure v' == v { host stmt "${self}.DNSNames = ${v}" }
+        pub fn setDNSNames(self ∈ `go/crypto/x509`.Certificate, v ∈ Array(bytestring)) (`go/crypto/x509`.Certificate) ensure v' == v { host stmt "${self}.DNSNames = ${v}" }
         pub fn IPAddresses(self ∈ `go/crypto/x509`.Certificate) (Array(`go/net`.IP)) pure { host expr "${self}.IPAddresses" }
-        pub fn SetIPAddresses(self ∈ `go/crypto/x509`.Certificate, v ∈ Array(`go/net`.IP)) (`go/crypto/x509`.Certificate) ensure v' == v { host stmt "${self}.IPAddresses = ${v}" }
+        pub fn setIPAddresses(self ∈ `go/crypto/x509`.Certificate, v ∈ Array(`go/net`.IP)) (`go/crypto/x509`.Certificate) ensure v' == v { host stmt "${self}.IPAddresses = ${v}" }
         pub fn PermittedIPRanges(self ∈ `go/crypto/x509`.Certificate) (Array(`go/net`.IPNet)) pure { host expr "${self}.PermittedIPRanges" }
-        pub fn SetPermittedIPRanges(self ∈ `go/crypto/x509`.Certificate, v ∈ Array(`go/net`.IPNet)) (`go/crypto/x509`.Certificate) ensure v' == v { host stmt "${self}.PermittedIPRanges = ${v}" }
+        pub fn setPermittedIPRanges(self ∈ `go/crypto/x509`.Certificate, v ∈ Array(`go/net`.IPNet)) (`go/crypto/x509`.Certificate) ensure v' == v { host stmt "${self}.PermittedIPRanges = ${v}" }
         pub fn ExcludedIPRanges(self ∈ `go/crypto/x509`.Certificate) (Array(`go/net`.IPNet)) pure { host expr "${self}.ExcludedIPRanges" }
-        pub fn SetExcludedIPRanges(self ∈ `go/crypto/x509`.Certificate, v ∈ Array(`go/net`.IPNet)) (`go/crypto/x509`.Certificate) ensure v' == v { host stmt "${self}.ExcludedIPRanges = ${v}" }
+        pub fn setExcludedIPRanges(self ∈ `go/crypto/x509`.Certificate, v ∈ Array(`go/net`.IPNet)) (`go/crypto/x509`.Certificate) ensure v' == v { host stmt "${self}.ExcludedIPRanges = ${v}" }
         pub fn EmailAddresses(self ∈ `go/crypto/x509`.Certificate) (Array(bytestring)) pure { host expr "${self}.EmailAddresses" }
-        pub fn SetEmailAddresses(self ∈ `go/crypto/x509`.Certificate, v ∈ Array(bytestring)) (`go/crypto/x509`.Certificate) ensure v' == v { host stmt "${self}.EmailAddresses = ${v}" }
+        pub fn setEmailAddresses(self ∈ `go/crypto/x509`.Certificate, v ∈ Array(bytestring)) (`go/crypto/x509`.Certificate) ensure v' == v { host stmt "${self}.EmailAddresses = ${v}" }
         pub fn URIs(self ∈ `go/crypto/x509`.Certificate) (Array(`go/net/url`.URL)) pure { host expr "${self}.URIs" }
-        pub fn SetURIs(self ∈ `go/crypto/x509`.Certificate, v ∈ Array(`go/net/url`.URL)) (`go/crypto/x509`.Certificate) ensure v' == v { host stmt "${self}.URIs = ${v}" }
+        pub fn setURIs(self ∈ `go/crypto/x509`.Certificate, v ∈ Array(`go/net/url`.URL)) (`go/crypto/x509`.Certificate) ensure v' == v { host stmt "${self}.URIs = ${v}" }
         pub fn PermittedDNSDomainsCritical(self ∈ `go/crypto/x509`.Certificate) (Bool) pure { host expr "${self}.PermittedDNSDomainsCritical" }
-        pub fn SetPermittedDNSDomainsCritical(self ∈ `go/crypto/x509`.Certificate, v ∈ Bool) (`go/crypto/x509`.Certificate) { host stmt "${self}.PermittedDNSDomainsCritical = ${v}" }
+        pub fn setPermittedDNSDomainsCritical(self ∈ `go/crypto/x509`.Certificate, v ∈ Bool) (`go/crypto/x509`.Certificate) { host stmt "${self}.PermittedDNSDomainsCritical = ${v}" }
         pub fn PermittedDNSDomains(self ∈ `go/crypto/x509`.Certificate) (Array(bytestring)) pure { host expr "${self}.PermittedDNSDomains" }
-        pub fn SetPermittedDNSDomains(self ∈ `go/crypto/x509`.Certificate, v ∈ Array(bytestring)) (`go/crypto/x509`.Certificate) ensure v' == v { host stmt "${self}.PermittedDNSDomains = ${v}" }
+        pub fn setPermittedDNSDomains(self ∈ `go/crypto/x509`.Certificate, v ∈ Array(bytestring)) (`go/crypto/x509`.Certificate) ensure v' == v { host stmt "${self}.PermittedDNSDomains = ${v}" }
         pub fn ExcludedDNSDomains(self ∈ `go/crypto/x509`.Certificate) (Array(bytestring)) pure { host expr "${self}.ExcludedDNSDomains" }
-        pub fn SetExcludedDNSDomains(self ∈ `go/crypto/x509`.Certificate, v ∈ Array(bytestring)) (`go/crypto/x509`.Certificate) ensure v' == v { host stmt "${self}.ExcludedDNSDomains = ${v}" }
+        pub fn setExcludedDNSDomains(self ∈ `go/crypto/x509`.Certificate, v ∈ Array(bytestring)) (`go/crypto/x509`.Certificate) ensure v' == v { host stmt "${self}.ExcludedDNSDomains = ${v}" }
         pub fn PermittedEmailAddresses(self ∈ `go/crypto/x509`.Certificate) (Array(bytestring)) pure { host expr "${self}.PermittedEmailAddresses" }
-        pub fn SetPermittedEmailAddresses(self ∈ `go/crypto/x509`.Certificate, v ∈ Array(bytestring)) (`go/crypto/x509`.Certificate) ensure v' == v { host stmt "${self}.PermittedEmailAddresses = ${v}" }
+        pub fn setPermittedEmailAddresses(self ∈ `go/crypto/x509`.Certificate, v ∈ Array(bytestring)) (`go/crypto/x509`.Certificate) ensure v' == v { host stmt "${self}.PermittedEmailAddresses = ${v}" }
         pub fn ExcludedEmailAddresses(self ∈ `go/crypto/x509`.Certificate) (Array(bytestring)) pure { host expr "${self}.ExcludedEmailAddresses" }
-        pub fn SetExcludedEmailAddresses(self ∈ `go/crypto/x509`.Certificate, v ∈ Array(bytestring)) (`go/crypto/x509`.Certificate) ensure v' == v { host stmt "${self}.ExcludedEmailAddresses = ${v}" }
+        pub fn setExcludedEmailAddresses(self ∈ `go/crypto/x509`.Certificate, v ∈ Array(bytestring)) (`go/crypto/x509`.Certificate) ensure v' == v { host stmt "${self}.ExcludedEmailAddresses = ${v}" }
         pub fn PermittedURIDomains(self ∈ `go/crypto/x509`.Certificate) (Array(bytestring)) pure { host expr "${self}.PermittedURIDomains" }
-        pub fn SetPermittedURIDomains(self ∈ `go/crypto/x509`.Certificate, v ∈ Array(bytestring)) (`go/crypto/x509`.Certificate) ensure v' == v { host stmt "${self}.PermittedURIDomains = ${v}" }
+        pub fn setPermittedURIDomains(self ∈ `go/crypto/x509`.Certificate, v ∈ Array(bytestring)) (`go/crypto/x509`.Certificate) ensure v' == v { host stmt "${self}.PermittedURIDomains = ${v}" }
         pub fn ExcludedURIDomains(self ∈ `go/crypto/x509`.Certificate) (Array(bytestring)) pure { host expr "${self}.ExcludedURIDomains" }
-        pub fn SetExcludedURIDomains(self ∈ `go/crypto/x509`.Certificate, v ∈ Array(bytestring)) (`go/crypto/x509`.Certificate) ensure v' == v { host stmt "${self}.ExcludedURIDomains = ${v}" }
+        pub fn setExcludedURIDomains(self ∈ `go/crypto/x509`.Certificate, v ∈ Array(bytestring)) (`go/crypto/x509`.Certificate) ensure v' == v { host stmt "${self}.ExcludedURIDomains = ${v}" }
         pub fn CRLDistributionPoints(self ∈ `go/crypto/x509`.Certificate) (Array(bytestring)) pure { host expr "${self}.CRLDistributionPoints" }
-        pub fn SetCRLDistributionPoints(self ∈ `go/crypto/x509`.Certificate, v ∈ Array(bytestring)) (`go/crypto/x509`.Certificate) ensure v' == v { host stmt "${self}.CRLDistributionPoints = ${v}" }
+        pub fn setCRLDistributionPoints(self ∈ `go/crypto/x509`.Certificate, v ∈ Array(bytestring)) (`go/crypto/x509`.Certificate) ensure v' == v { host stmt "${self}.CRLDistributionPoints = ${v}" }
         pub fn Policies(self ∈ `go/crypto/x509`.Certificate) (Array(OID)) pure { host expr "${self}.Policies" }
-        pub fn SetPolicies(self ∈ `go/crypto/x509`.Certificate, v ∈ Array(OID)) (`go/crypto/x509`.Certificate) ensure v' == v { host stmt "${self}.Policies = ${v}" }
+        pub fn setPolicies(self ∈ `go/crypto/x509`.Certificate, v ∈ Array(OID)) (`go/crypto/x509`.Certificate) ensure v' == v { host stmt "${self}.Policies = ${v}" }
         pub fn InhibitAnyPolicy(self ∈ `go/crypto/x509`.Certificate) (Word) pure { host expr "${self}.InhibitAnyPolicy" }
-        pub fn SetInhibitAnyPolicy(self ∈ `go/crypto/x509`.Certificate, v ∈ Word) (`go/crypto/x509`.Certificate) { host stmt "${self}.InhibitAnyPolicy = ${v}" }
+        pub fn setInhibitAnyPolicy(self ∈ `go/crypto/x509`.Certificate, v ∈ Word) (`go/crypto/x509`.Certificate) { host stmt "${self}.InhibitAnyPolicy = ${v}" }
         pub fn InhibitAnyPolicyZero(self ∈ `go/crypto/x509`.Certificate) (Bool) pure { host expr "${self}.InhibitAnyPolicyZero" }
-        pub fn SetInhibitAnyPolicyZero(self ∈ `go/crypto/x509`.Certificate, v ∈ Bool) (`go/crypto/x509`.Certificate) { host stmt "${self}.InhibitAnyPolicyZero = ${v}" }
+        pub fn setInhibitAnyPolicyZero(self ∈ `go/crypto/x509`.Certificate, v ∈ Bool) (`go/crypto/x509`.Certificate) { host stmt "${self}.InhibitAnyPolicyZero = ${v}" }
         pub fn InhibitPolicyMapping(self ∈ `go/crypto/x509`.Certificate) (Word) pure { host expr "${self}.InhibitPolicyMapping" }
-        pub fn SetInhibitPolicyMapping(self ∈ `go/crypto/x509`.Certificate, v ∈ Word) (`go/crypto/x509`.Certificate) { host stmt "${self}.InhibitPolicyMapping = ${v}" }
+        pub fn setInhibitPolicyMapping(self ∈ `go/crypto/x509`.Certificate, v ∈ Word) (`go/crypto/x509`.Certificate) { host stmt "${self}.InhibitPolicyMapping = ${v}" }
         pub fn InhibitPolicyMappingZero(self ∈ `go/crypto/x509`.Certificate) (Bool) pure { host expr "${self}.InhibitPolicyMappingZero" }
-        pub fn SetInhibitPolicyMappingZero(self ∈ `go/crypto/x509`.Certificate, v ∈ Bool) (`go/crypto/x509`.Certificate) { host stmt "${self}.InhibitPolicyMappingZero = ${v}" }
+        pub fn setInhibitPolicyMappingZero(self ∈ `go/crypto/x509`.Certificate, v ∈ Bool) (`go/crypto/x509`.Certificate) { host stmt "${self}.InhibitPolicyMappingZero = ${v}" }
         pub fn RequireExplicitPolicy(self ∈ `go/crypto/x509`.Certificate) (Word) pure { host expr "${self}.RequireExplicitPolicy" }
-        pub fn SetRequireExplicitPolicy(self ∈ `go/crypto/x509`.Certificate, v ∈ Word) (`go/crypto/x509`.Certificate) { host stmt "${self}.RequireExplicitPolicy = ${v}" }
+        pub fn setRequireExplicitPolicy(self ∈ `go/crypto/x509`.Certificate, v ∈ Word) (`go/crypto/x509`.Certificate) { host stmt "${self}.RequireExplicitPolicy = ${v}" }
         pub fn RequireExplicitPolicyZero(self ∈ `go/crypto/x509`.Certificate) (Bool) pure { host expr "${self}.RequireExplicitPolicyZero" }
-        pub fn SetRequireExplicitPolicyZero(self ∈ `go/crypto/x509`.Certificate, v ∈ Bool) (`go/crypto/x509`.Certificate) { host stmt "${self}.RequireExplicitPolicyZero = ${v}" }
+        pub fn setRequireExplicitPolicyZero(self ∈ `go/crypto/x509`.Certificate, v ∈ Bool) (`go/crypto/x509`.Certificate) { host stmt "${self}.RequireExplicitPolicyZero = ${v}" }
         pub fn PolicyMappings(self ∈ `go/crypto/x509`.Certificate) (Array(PolicyMapping)) pure { host expr "${self}.PolicyMappings" }
-        pub fn SetPolicyMappings(self ∈ `go/crypto/x509`.Certificate, v ∈ Array(PolicyMapping)) (`go/crypto/x509`.Certificate) ensure v' == v { host stmt "${self}.PolicyMappings = ${v}" }
+        pub fn setPolicyMappings(self ∈ `go/crypto/x509`.Certificate, v ∈ Array(PolicyMapping)) (`go/crypto/x509`.Certificate) ensure v' == v { host stmt "${self}.PolicyMappings = ${v}" }
     }
     module CertificateRequest {
         use result
@@ -362,21 +362,21 @@ module go/crypto/x509 {
         pub fn Extensions(self ∈ `go/crypto/x509`.CertificateRequest) (Array(`go/crypto/x509/pkix`.Extension)) pure { host expr "${self}.Extensions" }
         pub fn PublicKeyAlgorithm(self ∈ `go/crypto/x509`.CertificateRequest) (Word) pure { host expr "int(${self}.PublicKeyAlgorithm)" }
         pub fn SignatureAlgorithm(self ∈ `go/crypto/x509`.CertificateRequest) (Word) pure { host expr "int(${self}.SignatureAlgorithm)" }
-        pub fn SetSignatureAlgorithm(self ∈ `go/crypto/x509`.CertificateRequest, v ∈ Word) (`go/crypto/x509`.CertificateRequest) { host stmt "${self}.SignatureAlgorithm = x509.SignatureAlgorithm(${v})" import "crypto/x509" }
+        pub fn setSignatureAlgorithm(self ∈ `go/crypto/x509`.CertificateRequest, v ∈ Word) (`go/crypto/x509`.CertificateRequest) { host stmt "${self}.SignatureAlgorithm = x509.SignatureAlgorithm(${v})" import "crypto/x509" }
         pub fn Subject(self ∈ `go/crypto/x509`.CertificateRequest) (`go/crypto/x509/pkix`.Name) pure { host expr "${self}.Subject" }
-        pub fn SetSubject(self ∈ `go/crypto/x509`.CertificateRequest, v ∈ `go/crypto/x509/pkix`.Name) (`go/crypto/x509`.CertificateRequest) { host stmt "${self}.Subject = ${v}" }
+        pub fn setSubject(self ∈ `go/crypto/x509`.CertificateRequest, v ∈ `go/crypto/x509/pkix`.Name) (`go/crypto/x509`.CertificateRequest) { host stmt "${self}.Subject = ${v}" }
         pub fn Attributes(self ∈ `go/crypto/x509`.CertificateRequest) (Array(`go/crypto/x509/pkix`.AttributeTypeAndValueSET)) pure { host expr "${self}.Attributes" }
-        pub fn SetAttributes(self ∈ `go/crypto/x509`.CertificateRequest, v ∈ Array(`go/crypto/x509/pkix`.AttributeTypeAndValueSET)) (`go/crypto/x509`.CertificateRequest) ensure v' == v { host stmt "${self}.Attributes = ${v}" }
+        pub fn setAttributes(self ∈ `go/crypto/x509`.CertificateRequest, v ∈ Array(`go/crypto/x509/pkix`.AttributeTypeAndValueSET)) (`go/crypto/x509`.CertificateRequest) ensure v' == v { host stmt "${self}.Attributes = ${v}" }
         pub fn ExtraExtensions(self ∈ `go/crypto/x509`.CertificateRequest) (Array(`go/crypto/x509/pkix`.Extension)) pure { host expr "${self}.ExtraExtensions" }
-        pub fn SetExtraExtensions(self ∈ `go/crypto/x509`.CertificateRequest, v ∈ Array(`go/crypto/x509/pkix`.Extension)) (`go/crypto/x509`.CertificateRequest) ensure v' == v { host stmt "${self}.ExtraExtensions = ${v}" }
+        pub fn setExtraExtensions(self ∈ `go/crypto/x509`.CertificateRequest, v ∈ Array(`go/crypto/x509/pkix`.Extension)) (`go/crypto/x509`.CertificateRequest) ensure v' == v { host stmt "${self}.ExtraExtensions = ${v}" }
         pub fn DNSNames(self ∈ `go/crypto/x509`.CertificateRequest) (Array(bytestring)) pure { host expr "${self}.DNSNames" }
-        pub fn SetDNSNames(self ∈ `go/crypto/x509`.CertificateRequest, v ∈ Array(bytestring)) (`go/crypto/x509`.CertificateRequest) ensure v' == v { host stmt "${self}.DNSNames = ${v}" }
+        pub fn setDNSNames(self ∈ `go/crypto/x509`.CertificateRequest, v ∈ Array(bytestring)) (`go/crypto/x509`.CertificateRequest) ensure v' == v { host stmt "${self}.DNSNames = ${v}" }
         pub fn IPAddresses(self ∈ `go/crypto/x509`.CertificateRequest) (Array(`go/net`.IP)) pure { host expr "${self}.IPAddresses" }
-        pub fn SetIPAddresses(self ∈ `go/crypto/x509`.CertificateRequest, v ∈ Array(`go/net`.IP)) (`go/crypto/x509`.CertificateRequest) ensure v' == v { host stmt "${self}.IPAddresses = ${v}" }
+        pub fn setIPAddresses(self ∈ `go/crypto/x509`.CertificateRequest, v ∈ Array(`go/net`.IP)) (`go/crypto/x509`.CertificateRequest) ensure v' == v { host stmt "${self}.IPAddresses = ${v}" }
         pub fn EmailAddresses(self ∈ `go/crypto/x509`.CertificateRequest) (Array(bytestring)) pure { host expr "${self}.EmailAddresses" }
-        pub fn SetEmailAddresses(self ∈ `go/crypto/x509`.CertificateRequest, v ∈ Array(bytestring)) (`go/crypto/x509`.CertificateRequest) ensure v' == v { host stmt "${self}.EmailAddresses = ${v}" }
+        pub fn setEmailAddresses(self ∈ `go/crypto/x509`.CertificateRequest, v ∈ Array(bytestring)) (`go/crypto/x509`.CertificateRequest) ensure v' == v { host stmt "${self}.EmailAddresses = ${v}" }
         pub fn URIs(self ∈ `go/crypto/x509`.CertificateRequest) (Array(`go/net/url`.URL)) pure { host expr "${self}.URIs" }
-        pub fn SetURIs(self ∈ `go/crypto/x509`.CertificateRequest, v ∈ Array(`go/net/url`.URL)) (`go/crypto/x509`.CertificateRequest) ensure v' == v { host stmt "${self}.URIs = ${v}" }
+        pub fn setURIs(self ∈ `go/crypto/x509`.CertificateRequest, v ∈ Array(`go/net/url`.URL)) (`go/crypto/x509`.CertificateRequest) ensure v' == v { host stmt "${self}.URIs = ${v}" }
     }
     module RevocationList {
         use result
@@ -396,13 +396,13 @@ module go/crypto/x509 {
         pub fn NextUpdate(self ∈ `go/crypto/x509`.RevocationList) (`go/time`.Time) pure { host expr "${self}.NextUpdate" }
         pub fn Extensions(self ∈ `go/crypto/x509`.RevocationList) (Array(`go/crypto/x509/pkix`.Extension)) pure { host expr "${self}.Extensions" }
         pub fn SignatureAlgorithm(self ∈ `go/crypto/x509`.RevocationList) (Word) pure { host expr "int(${self}.SignatureAlgorithm)" }
-        pub fn SetSignatureAlgorithm(self ∈ `go/crypto/x509`.RevocationList, v ∈ Word) (`go/crypto/x509`.RevocationList) { host stmt "${self}.SignatureAlgorithm = x509.SignatureAlgorithm(${v})" import "crypto/x509" }
+        pub fn setSignatureAlgorithm(self ∈ `go/crypto/x509`.RevocationList, v ∈ Word) (`go/crypto/x509`.RevocationList) { host stmt "${self}.SignatureAlgorithm = x509.SignatureAlgorithm(${v})" import "crypto/x509" }
         pub fn RevokedCertificateEntries(self ∈ `go/crypto/x509`.RevocationList) (Array(`go/crypto/x509`.RevocationListEntry)) pure { host expr "${self}.RevokedCertificateEntries" }
-        pub fn SetRevokedCertificateEntries(self ∈ `go/crypto/x509`.RevocationList, v ∈ Array(`go/crypto/x509`.RevocationListEntry)) (`go/crypto/x509`.RevocationList) ensure v' == v { host stmt "${self}.RevokedCertificateEntries = ${v}" }
+        pub fn setRevokedCertificateEntries(self ∈ `go/crypto/x509`.RevocationList, v ∈ Array(`go/crypto/x509`.RevocationListEntry)) (`go/crypto/x509`.RevocationList) ensure v' == v { host stmt "${self}.RevokedCertificateEntries = ${v}" }
         pub fn RevokedCertificates(self ∈ `go/crypto/x509`.RevocationList) (Array(`go/crypto/x509/pkix`.RevokedCertificate)) pure { host expr "${self}.RevokedCertificates" }
-        pub fn SetRevokedCertificates(self ∈ `go/crypto/x509`.RevocationList, v ∈ Array(`go/crypto/x509/pkix`.RevokedCertificate)) (`go/crypto/x509`.RevocationList) ensure v' == v { host stmt "${self}.RevokedCertificates = ${v}" }
+        pub fn setRevokedCertificates(self ∈ `go/crypto/x509`.RevocationList, v ∈ Array(`go/crypto/x509/pkix`.RevokedCertificate)) (`go/crypto/x509`.RevocationList) ensure v' == v { host stmt "${self}.RevokedCertificates = ${v}" }
         pub fn ExtraExtensions(self ∈ `go/crypto/x509`.RevocationList) (Array(`go/crypto/x509/pkix`.Extension)) pure { host expr "${self}.ExtraExtensions" }
-        pub fn SetExtraExtensions(self ∈ `go/crypto/x509`.RevocationList, v ∈ Array(`go/crypto/x509/pkix`.Extension)) (`go/crypto/x509`.RevocationList) ensure v' == v { host stmt "${self}.ExtraExtensions = ${v}" }
+        pub fn setExtraExtensions(self ∈ `go/crypto/x509`.RevocationList, v ∈ Array(`go/crypto/x509/pkix`.Extension)) (`go/crypto/x509`.RevocationList) ensure v' == v { host stmt "${self}.ExtraExtensions = ${v}" }
     }
     module RevocationListEntry {
         // raw and extensions are what parsing finds; a list is made of the others

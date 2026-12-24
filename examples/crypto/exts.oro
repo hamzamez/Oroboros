@@ -23,7 +23,7 @@ use result
 fn failed(e) { ignore(fmt.Fprintln(gos.Stderr(), "exts:", e)); 2 }
 
 fn name(id) (go.bytestring) {
-    a = Id.Arcs(id)
+    a = Id.arcs(id)
     if len(a) != 4 || a[0] != 2 || a[1] != 5 || a[2] != 29 { "" } else {
         k = a[3]
         case {

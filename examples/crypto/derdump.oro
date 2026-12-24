@@ -63,7 +63,7 @@ fn held(class, tag, b, contents) (result.Result(go.bytestring, error)) {
         tag == asn1.TagNull -> result.'ok("")
         tag == asn1.TagBoolean -> { (v, r) = asn1.Unmarshal(b, out Bool); try result.'ok(_) = r { result.'ok(fmt.Sprint(v)) } }
         tag == asn1.TagInteger -> { (v, r) = asn1.Unmarshal(b, out big); try result.'ok(_) = r { result.'ok(fmt.Sprint(v)) } }
-        tag == asn1.TagEnum -> { (v, r) = asn1.Unmarshal(b, out asn1.Enumerated); try result.'ok(_) = r { result.'ok(strconv.Itoa(Enumerated.Int(v))) } }
+        tag == asn1.TagEnum -> { (v, r) = asn1.Unmarshal(b, out asn1.Enumerated); try result.'ok(_) = r { result.'ok(strconv.Itoa(Enumerated.int(v))) } }
         tag == asn1.TagOID -> { (v, r) = asn1.Unmarshal(b, out asn1.ObjectIdentifier); try result.'ok(_) = r { result.'ok(OID.String(v)) } }
         tag == asn1.TagBitString -> {
             (v, r) = asn1.Unmarshal(b, out asn1.BitString)

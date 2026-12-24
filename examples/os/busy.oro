@@ -23,7 +23,7 @@ fn say(msg, what) { ignore(fmt.Fprintln(gos.Stderr(), "busy:", msg, what)) }
 // whether e says that the file is in use
 fn used(e) {
     case errors.AsType(syscall.Errno)(e) {
-        'some(n) -> syscall.ErrnoInt(n) == SHARING || syscall.ErrnoInt(n) == LOCKED
+        'some(n) -> syscall.errnoInt(n) == SHARING || syscall.errnoInt(n) == LOCKED
         'none -> false
     }
 }
@@ -47,7 +47,7 @@ export fn main() {
     flag.Parse()
     av = flag.Args()
     gos.Exit(if len(av) != 2 { say("usage: busy [-wait 5s] FROM TO", ""); 2 } else {
-        loop left = flag.DurationValue(wait) {
+        loop left = flag.durationValue(wait) {
             else -> case gos.Open(av[0]) {
                 result.'ok(f) -> { s = copied(f, av[1]); ignore(File.Close(f)); s }
                 result.'err(e) -> if !used(e) { say("cannot open it:", e); 2 }

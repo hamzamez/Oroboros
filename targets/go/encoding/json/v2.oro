@@ -45,7 +45,7 @@ module go/encoding/json/v2 {
     pub fn MarshalFunc(T ⊆ Any) {
         fn(f ∈ fn(v ∈ T) (r ∈ result.Result(Array(0..255), error))) (Marshalers) { host expr "json.MarshalFunc[${T}](${f})" import "encoding/json/v2" }
     }
-    pub fn MarshalToFuncAt(T ⊆ Any) {
+    pub fn marshalToFuncAt(T ⊆ Any) {
         fn(f ∈ fn(enc ∈ `go/encoding/json/jsontext`.Encoder, v ∈ T) (r ∈ Option(error))) (Marshalers) { host expr "json.MarshalToFunc[${T}](${f})" import "encoding/json/v2" }
     }
     pub fn UnmarshalFunc(T ⊆ Any) {
@@ -53,7 +53,7 @@ module go/encoding/json/v2 {
             host expr "json.UnmarshalFunc(func(f func([]byte, ${T}) (${T}, error)) func([]byte, *${T}) error { return func(b []byte, p *${T}) (err error) { *p, err = f(b, *p); return } }(${f}))" import "encoding/json/v2"
         }
     }
-    pub fn UnmarshalFromFuncAt(T ⊆ Any) {
+    pub fn unmarshalFromFuncAt(T ⊆ Any) {
         fn(f ∈ fn(dec ∈ `go/encoding/json/jsontext`.Decoder, old ∈ T) (new ∈ T, e ∈ Option(error))) (Unmarshalers) {
             host expr "json.UnmarshalFromFunc(func(f func(*jsontext.Decoder, ${T}) (${T}, error)) func(*jsontext.Decoder, *${T}) error { return func(d *jsontext.Decoder, p *${T}) (err error) { *p, err = f(d, *p); return } }(${f}))" import "encoding/json/v2" "encoding/json/jsontext"
         }

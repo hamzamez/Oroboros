@@ -125,7 +125,7 @@ fn exchange(v, i, j) {
 }
 fn put_at(v, i, x) {
     if Value.CanSet(v) && Value.Kind(v) == reflect.Slice {
-        if Value.CanInterface(x) && i < Value.Len(v) { if Type.AssignableTo(Value.Type(x), Type.Elem(Value.Type(v))) { Value.SetIndex(v, i, x) } else { () } } else { () }
+        if Value.CanInterface(x) && i < Value.Len(v) { if Type.AssignableTo(Value.Type(x), Type.Elem(Value.Type(v))) { Value.setIndex(v, i, x) } else { () } } else { () }
     } else { () }
 }
 
@@ -133,7 +133,7 @@ fn put_at(v, i, x) {
 fn arrays() {
     a = place(reflect.ArrayOf(2, of("a")))
     if Value.Kind(a) == reflect.ArrayKind && 1 < Value.Len(a) {
-        e = Value.Place(a, 1)
+        e = Value.place(a, 1)
         if Value.CanSet(e) && Value.Kind(e) == reflect.StringKind { Value.SetString(e, "set"); show(a); out(a, 1); put_array(a, val("one")) } else { () }
     } else { () }
     s = val(go.strings(array { "p", "q" }))
@@ -142,7 +142,7 @@ fn arrays() {
 fn out(a, i) { if Value.Kind(a) == reflect.ArrayKind && 0 <= i && i < Value.Len(a) { x = Value.Index(a, i); is = Value.CanSet(x); show(x); p(is) } else { () } }
 fn put_array(a, x) {
     if Value.CanSet(a) && Value.Kind(a) == reflect.ArrayKind {
-        if Value.CanInterface(x) && 0 < Value.Len(a) { if Type.AssignableTo(Value.Type(x), Type.Elem(Value.Type(a))) { Value.SetIndex(a, 0, x); show(a) } else { () } } else { () }
+        if Value.CanInterface(x) && 0 < Value.Len(a) { if Type.AssignableTo(Value.Type(x), Type.Elem(Value.Type(a))) { Value.setIndex(a, 0, x); show(a) } else { () } } else { () }
     } else { () }
 }
 
@@ -179,7 +179,7 @@ fn maps() {
             (pk, pv) = (place(kt), place(et))
             if MapIter.Next(it) { if Value.CanSet(pk) { if Value.CanSet(pv) { Value.SetIterKey(pk, it); Value.SetIterValue(pv, it); show(pk); show(pv) } else { () } } else { () } } else { () }
             one = val("one")
-            if Value.CanInterface(one) { Value.DeleteMapIndex(m, one) } else { () }
+            if Value.CanInterface(one) { Value.deleteMapIndex(m, one) } else { () }
             show(m)
             Value.Clear(m)
             ignore(fmt.Println(Value.Len(m)))
@@ -192,7 +192,7 @@ fn put(m, k, n) {
 }
 
 fn structs() {
-    v = val(Extension.of(asn1.ObjectIdentifierOf(array { 2, 5 }), true, array { 1, 2 }))
+    v = val(Extension.of(asn1.objectIdentifierOf(array { 2, 5 }), true, array { 1, 2 }))
     asked(v)
     if Value.Kind(v) == reflect.Struct {
         loop i = 0 { i < Value.NumField(v) -> { show(Value.Field(v, i)); again(i + 1) }; else -> () }
@@ -217,7 +217,7 @@ fn structs() {
             } else { () }
         }
     } else { () }
-    m = elem(val(http.NewTransport()))
+    m = elem(val(http.newTransport()))
     if Value.Kind(m) == reflect.Struct { case Value.FieldByName(m, "idleMu") { 'none -> (); 'some(f) -> { asked(f); show(f) } } } else { () }
 }
 fn page() { case url.Parse("https://example.org/a%20b") { result.'ok(x) -> x; result.'err(_) -> abandon("no URL") } }
@@ -280,7 +280,7 @@ fn channels() {
             if Value.CanInterface(hi) && Type.ChanDir(Value.Type(c)) == 3 {
                 cases = array { SelectCase.receiving(c), SelectCase.sending(c, hi) }
                 (k, _, _) = reflect.Select(cases)
-                ignore(fmt.Println(k, Value.Buffered(c), SelectCase.Dir(cases[1]), case SelectCase.Send(cases[1]) { 'some(_) -> true; 'none -> false }, case SelectCase.Send(cases[0]) { 'some(_) -> true; 'none -> false }, case SelectCase.Chan(cases[0]) { 'some(_) -> true; 'none -> false }))
+                ignore(fmt.Println(k, Value.buffered(c), SelectCase.Dir(cases[1]), case SelectCase.Send(cases[1]) { 'some(_) -> true; 'none -> false }, case SelectCase.Send(cases[0]) { 'some(_) -> true; 'none -> false }, case SelectCase.Chan(cases[0]) { 'some(_) -> true; 'none -> false }))
             } else { () }
             if Value.CanInterface(hi) && Type.ChanDir(Value.Type(c)) == 3 { Value.Send(c, hi) } else { () }
             if Value.CanInterface(hi) && Type.ChanDir(Value.Type(c)) == 3 { p(Value.TrySend(c, hi)) } else { () }

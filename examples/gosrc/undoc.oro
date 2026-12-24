@@ -129,7 +129,7 @@ export fn main() {
             i >= len(av) -> bad
             else -> {
                 fset = token.NewFileSet()
-                (t, e) = parser.ParsePath(fset, av[i], parser.ParseComments + parser.SkipObjectResolution)
+                (t, e) = parser.parsePath(fset, av[i], parser.ParseComments + parser.SkipObjectResolution)
                 case e {
                     'some(err) -> { ignore(scanner.PrintError(gos.Stderr(), err)); again(i + 1, 1) }
                     'none -> case t {

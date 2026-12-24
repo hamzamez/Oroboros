@@ -44,7 +44,7 @@ fn grey(m ∈ image.Image, x ∈ 0..63, y ∈ 0..63) (0..255) {
 
 fn encoded(m ∈ image.Image, q ∈ 1..100) {
     sink = bytes.NewBufferString("")
-    ignore(jpeg.Encode(sink, m, jpeg.OptionsOf(q)))
+    ignore(jpeg.Encode(sink, m, jpeg.optionsOf(q)))
     bytes.Clone(buf.Bytes(sink))
 }
 

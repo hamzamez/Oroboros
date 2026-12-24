@@ -89,10 +89,10 @@ go/math/rand/v2/Rand.Perm	len(r) == n	https://pkg.go.dev/math/rand/v2#Rand.Perm	
 go/math/rand/v2/Rand.Perm	∀ k ∈ 0..n - 1 : 0 <= r(k) && r(k) < n	https://pkg.go.dev/math/rand/v2#Rand.Perm	Perm returns, as a slice of n ints, a pseudo-random permutation of the integers in the half-open interval [0,n)
 go/bytes.Index	r >= 0 ⇒ r <= len(s) - len(sep)	https://pkg.go.dev/bytes#Index	Index returns the index of the first instance of sep in s, or -1 if sep is not present in s.
 go/bytes.LastIndex	r >= 0 ⇒ r <= len(s) - len(sep)	https://pkg.go.dev/bytes#LastIndex	LastIndex returns the index of the last instance of sep in s, or -1 if sep is not present in s.
-go/image.Rect	x0 <= x1 ⇒ `go/image/Rectangle`.MaxX(r) == x1	https://pkg.go.dev/image#Rect	The returned rectangle has minimum and maximum coordinates swapped if necessary so that it is well-formed.
-go/image.Rect	x1 <= x0 ⇒ `go/image/Rectangle`.MaxX(r) == x0	https://pkg.go.dev/image#Rect	The returned rectangle has minimum and maximum coordinates swapped if necessary so that it is well-formed.
-go/image.Rect	y0 <= y1 ⇒ `go/image/Rectangle`.MaxY(r) == y1	https://pkg.go.dev/image#Rect	The returned rectangle has minimum and maximum coordinates swapped if necessary so that it is well-formed.
-go/image.Rect	y1 <= y0 ⇒ `go/image/Rectangle`.MaxY(r) == y0	https://pkg.go.dev/image#Rect	The returned rectangle has minimum and maximum coordinates swapped if necessary so that it is well-formed.
+go/image.Rect	x0 <= x1 ⇒ `go/image/Rectangle`.maxX(r) == x1	https://pkg.go.dev/image#Rect	The returned rectangle has minimum and maximum coordinates swapped if necessary so that it is well-formed.
+go/image.Rect	x1 <= x0 ⇒ `go/image/Rectangle`.maxX(r) == x0	https://pkg.go.dev/image#Rect	The returned rectangle has minimum and maximum coordinates swapped if necessary so that it is well-formed.
+go/image.Rect	y0 <= y1 ⇒ `go/image/Rectangle`.maxY(r) == y1	https://pkg.go.dev/image#Rect	The returned rectangle has minimum and maximum coordinates swapped if necessary so that it is well-formed.
+go/image.Rect	y1 <= y0 ⇒ `go/image/Rectangle`.maxY(r) == y0	https://pkg.go.dev/image#Rect	The returned rectangle has minimum and maximum coordinates swapped if necessary so that it is well-formed.
 go/regexp/Regexp.FindStringSubmatchIndex	∀ k ∈ 0..len(r) / 2 - 1 : r(2 * k) <= r(2 * k + 1) && r(2 * k + 1) <= len(bytes_of_string(s))	https://pkg.go.dev/regexp#pkg-overview	each substring is instead denoted by a pair of byte indexes within the input string
 go/regexp/Regexp.FindSubmatchIndex	∀ k ∈ 0..len(r) / 2 - 1 : r(2 * k) <= r(2 * k + 1) && r(2 * k + 1) <= len(b)	https://pkg.go.dev/regexp#pkg-overview	each substring is instead denoted by a pair of byte indexes within the input string
 go/sort.Strings	len(r) == len(x)	https://pkg.go.dev/sort#Strings	Strings sorts a slice of strings in increasing order.

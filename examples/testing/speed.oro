@@ -39,7 +39,7 @@ export fn main() {
     testing.Init()
     n = flag.Int("n", 65536, "the bytes digested each time")
     flag.Parse()
-    size = flag.IntValue(n)
+    size = flag.intValue(n)
     if flag.NArg() != 0 || size < 0 || size > 2^24 {
         flag.PrintDefaults()
         gos.Exit(2)

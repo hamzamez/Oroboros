@@ -217,10 +217,10 @@ module go/os {
         repr `go/os`.ProcAttr record
         // this process's directory and environment, and no file: files 0, 1 and 2 are the standard three
         pub fn zero() (ProcAttr) { host expr "new(os.ProcAttr)" import "os" }
-        pub fn SetDir(self ∈ ProcAttr, v ∈ bytestring) (ProcAttr) { host stmt "${self}.Dir = ${v}" }
-        pub fn SetEnv(self ∈ ProcAttr, v ∈ Array(bytestring)) (ProcAttr) ensure v' == v { host stmt "${self}.Env = ${v}" }
-        pub fn SetSys(self ∈ ProcAttr, v ∈ `go/syscall`.SysProcAttr) (ProcAttr) { host stmt "${self}.Sys = ${v}" }
-        pub fn SetFiles(self ∈ ProcAttr, v ∈ Array(File)) (ProcAttr) ensure v' == v { host stmt "${self}.Files = ${v}" }
+        pub fn setDir(self ∈ ProcAttr, v ∈ bytestring) (ProcAttr) { host stmt "${self}.Dir = ${v}" }
+        pub fn setEnv(self ∈ ProcAttr, v ∈ Array(bytestring)) (ProcAttr) ensure v' == v { host stmt "${self}.Env = ${v}" }
+        pub fn setSys(self ∈ ProcAttr, v ∈ `go/syscall`.SysProcAttr) (ProcAttr) { host stmt "${self}.Sys = ${v}" }
+        pub fn setFiles(self ∈ ProcAttr, v ∈ Array(File)) (ProcAttr) ensure v' == v { host stmt "${self}.Files = ${v}" }
     }
     pub fn Truncate(name ∈ bytestring, size ∈ -2^63..2^63-1) (result.Result((), error)) {
         host expr "os.Truncate(${name}, int64(${size}))" import "os"

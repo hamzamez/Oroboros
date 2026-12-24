@@ -106,7 +106,7 @@ func init() {
 	scanner := exemptOf("go/text/scanner/", field, "Scanner.Position Scanner.ErrorCount Scanner.Mode Scanner.Whitespace Scanner.SetMode Scanner.SetWhitespace Scanner.SetFilename "+
 		"Position.Filename Position.Offset Position.Line Position.Column", nil)
 	exemptOf("go/text/scanner/Scanner.", "a callback the host keeps (ADR 0193): the survey generates no function-typed parameter", "SetError SetIsIdentRune", scanner)
-	scanner["go/text/scanner/Position.Of"] = "the struct literal as a value, where the survey's is a pointer to one"
+	scanner["go/text/scanner/Position.of"] = "the struct literal as a value, where the survey's is a pointer to one"
 	scanner["go/text/scanner/Scanner.new"] = "the zero Scanner, new(scanner.Scanner): the survey writes a literal with its function fields"
 	rows := map[string]map[string]string{"regexp/syntax.oro": syntax, "text/scanner.oro": scanner,
 		"text/template/parse.oro": parse, "html/template.oro": html}

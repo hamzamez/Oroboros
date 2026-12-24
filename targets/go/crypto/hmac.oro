@@ -7,12 +7,12 @@
 //
 // NEW(H, K) is that function as a Hash: written m and summed it is HMAC_K(m). Its
 // first argument is the hash's constructor as a value, a constant of
-// `go/hash`.Factory (sha256.NewFunc, the decision 2A). K' is K padded with zeros
+// `go/hash`.factory (sha256.NewFunc, the decision 2A). K' is K padded with zeros
 // to H's block, or H(K) so padded where K is longer than the block.
 module go/crypto/hmac {
     // the key copied into the pads (src/crypto/internal/fips140/hmac): left as it was, no part of it kept
     // its Size is its hash's (src/crypto/internal/fips140/hmac: Size returns the inner hash's)
-    pub fn New(h ∈ `go/hash`.Factory, key ∈ Array(0..255)) (r ∈ `go/hash`.Hash)
+    pub fn New(h ∈ `go/hash`.factory, key ∈ Array(0..255)) (r ∈ `go/hash`.Hash)
             ensure key' == key && key' ↦ _ && `go/hash`.size(r) == `go/hash`.factorySize(h) {
         host expr "hmac.New(${h}, ${key})" import "crypto/hmac"
     }

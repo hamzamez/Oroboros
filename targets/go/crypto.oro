@@ -55,13 +55,13 @@ module go/crypto {
     pub BLAKE2b_384 ∈ set { 18 } = host "crypto.BLAKE2b_384" import "crypto"
     pub BLAKE2b_512 ∈ set { 19 } = host "crypto.BLAKE2b_512" import "crypto"
     pub MLDSAMu ∈ set { 20 } = host "crypto.MLDSAMu" import "crypto"
-    pub fn HashOf(n ∈ 0..20) (h ∈ Hash) pure ensure number(h) == n { host expr "crypto.Hash(${n})" import "crypto" }
+    pub fn hashOf(n ∈ 0..20) (h ∈ Hash) pure ensure number(h) == n { host expr "crypto.Hash(${n})" import "crypto" }
     // m signed: by the key's own SignMessage where it is a MessageSigner, else the options' digest of it, by Sign
     pub fn SignMessage(signer ∈ Signer, rand ∈ `go/io`.Reader, msg ∈ Array(0..255), opts ∈ SignerOpts) (r ∈ result.Result(Array(0..255), error))
                 ensure msg' == msg && msg' ↦ _ && r ↦ _ {
         host expr "crypto.SignMessage(${signer}, ${rand}, ${msg}, ${opts})" import "crypto"
     }
-    pub fn RegisterHash(h ∈ Hash, f ∈ `go/hash`.Factory) () where number(h) >= 1 && number(h) <= 19 { host stmt "crypto.RegisterHash(${h}, ${f})" import "crypto" }
+    pub fn RegisterHash(h ∈ Hash, f ∈ `go/hash`.factory) () where number(h) >= 1 && number(h) <= 19 { host stmt "crypto.RegisterHash(${h}, ${f})" import "crypto" }
     module Hash {
         // the length of the digest it names; 0 names none, and Go panics
         pub fn Size(self ∈ Hash) (0..64) pure where 1 <= `go/crypto`.number(self) && `go/crypto`.number(self) <= 20 { host expr "${self}.Size()" }

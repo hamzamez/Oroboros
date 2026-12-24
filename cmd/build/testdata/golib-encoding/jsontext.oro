@@ -36,7 +36,7 @@ fn token(t) {
 fn value(v) { ignore(fmt.Println(Value.String(v))) }
 
 fn formats(b) {
-    v = jsontext.ValueOf(b)
+    v = jsontext.valueOf(b)
     fmt.Println(Value.IsValid(v), Value.IsValid(v, jsontext.AllowDuplicateNames(true), jsontext.AllowInvalidUTF8(true)), Kind.String(Value.Kind(v)))
     value(Value.Clone(v))
     case Marshaler.MarshalJSON(v) { result.'ok(m) -> { fmt.Println(go.string_of_bytes(m)); () }; result.'err(e) -> () }
@@ -53,7 +53,7 @@ fn formats(b) {
 
 fn state(d) {
     (k, n) = Decoder.StackIndex(d, Decoder.StackDepth(d))
-    ignore(fmt.Println(Decoder.InputOffset(d), Decoder.StackDepth(d), Kind.String(k), n, Pointer.String(Decoder.StackPointer(d))))
+    ignore(fmt.Println(Decoder.InputOffset(d), Decoder.StackDepth(d), Kind.String(k), n, Pointer.string(Decoder.StackPointer(d))))
 }
 
 fn reads(d) {
@@ -66,7 +66,7 @@ fn reads(d) {
                 result.'err(e) -> {
                     case errors.AsType(jsontext.SyntacticError)(e) {
                         'some(s) -> {
-                            fmt.Println(SyntacticError.Error(s), SyntacticError.ByteOffset(s), Pointer.String(SyntacticError.JSONPointer(s)), errors.Is(e, jsontext.ErrDuplicateName()),
+                            fmt.Println(SyntacticError.Error(s), SyntacticError.ByteOffset(s), Pointer.string(SyntacticError.JSONPointer(s)), errors.Is(e, jsontext.ErrDuplicateName()),
                                 errors.Is(e, jsontext.ErrNonStringName()), case SyntacticError.Unwrap(s) { 'some(u) -> fmt.Sprint(u); 'none -> "" })
                             ()
                         }
@@ -80,7 +80,7 @@ fn reads(d) {
 
 fn wrote(w, r) {
     (k, n) = Encoder.StackIndex(w, Encoder.StackDepth(w))
-    ignore(fmt.Println(ok?(r), Encoder.OutputOffset(w), Encoder.StackDepth(w), Kind.String(k), n, Pointer.String(Encoder.StackPointer(w))))
+    ignore(fmt.Println(ok?(r), Encoder.OutputOffset(w), Encoder.StackDepth(w), Kind.String(k), n, Pointer.string(Encoder.StackPointer(w))))
 }
 
 fn writes() {
@@ -98,7 +98,7 @@ fn writes() {
     wrote(w, Encoder.WriteToken(w, jsontext.True()))
     wrote(w, Encoder.WriteToken(w, jsontext.False()))
     wrote(w, Encoder.WriteToken(w, jsontext.Bool(true)))
-    wrote(w, Encoder.WriteValue(w, jsontext.ValueOf(go.bytes_of_string("{\"x\" : [ ] }"))))
+    wrote(w, Encoder.WriteValue(w, jsontext.valueOf(go.bytes_of_string("{\"x\" : [ ] }"))))
     wrote(w, Encoder.WriteToken(w, jsontext.EndArray()))
     wrote(w, Encoder.WriteToken(w, jsontext.EndObject()))
     fmt.Print(Buffer.String(b))
@@ -122,8 +122,8 @@ export fn main() {
     case Decoder.ReadValue(e) { result.'ok(v) -> value(v); result.'err(x) -> () }
     fmt.Println(ok?(Decoder.SkipValue(e)), len(Decoder.UnreadBuffer(e)))
     writes()
-    p = Pointer.AppendToken(jsontext.PointerOf("/a"), "b/c")
-    fmt.Println(Pointer.String(p), Pointer.IsValid(p), Pointer.IsValid(jsontext.PointerOf("x")), Pointer.Contains(Pointer.Parent(p), p), Pointer.Contains(p, Pointer.Parent(p)), Pointer.LastToken(p))
+    p = Pointer.AppendToken(jsontext.pointerOf("/a"), "b/c")
+    fmt.Println(Pointer.string(p), Pointer.IsValid(p), Pointer.IsValid(jsontext.pointerOf("x")), Pointer.Contains(Pointer.Parent(p), p), Pointer.Contains(p, Pointer.Parent(p)), Pointer.LastToken(p))
     Pointer.Tokens(p, fn(t) { ignore(fmt.Println(t)); true })
     var q := array { 62 }
     jsontext.AppendFloat(q, 1.5, 64)

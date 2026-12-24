@@ -35,7 +35,7 @@ func TypeText(ty string) string {
 		// string it is (llvm.md §6b), and read back as one.
 		return quote(ty)
 	case appliedSet(ty) && !PlantAppliedSetBare:
-		// A SET APPLIED TO SETS, `go/hash.Constructor(go/hash.Hash)` (hash.Factory, sha1's New as a value), is one spelling with
+		// A SET APPLIED TO SETS, `go/hash.constructor(go/hash.Hash)` (hash.Factory, sha1's New as a value), is one spelling with
 		// brackets in it: written bare, the reader took it for a name and a list, and totp's text did not read back
 		// (totp-2026-12-21). Written as the string it is, as a struct's type, and read back as one. PlantAppliedSetBare.
 		return quote(ty)

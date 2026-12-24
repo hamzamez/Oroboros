@@ -191,8 +191,8 @@ module go/slices {
     pub fn Clip(s ∈ Array(Word) inout) (s' ∈ Array(Word)) ensure len(s') == len(s) { host expr "slices.Clip(${s})" import "slices" }
 
     // ---- over a sequence. The two that make one keep the table
-    pub fn ValuesSeq(E ⊆ Any) { fn(s ∈ Array(E)) (`go/iter`.Seq(E)) ensure s' == s { host expr "slices.Values(${s})" import "slices" } }
-    pub fn AllSeq(E ⊆ Any) { fn(s ∈ Array(E)) (`go/iter`.Seq2(Int, E)) ensure s' == s { host expr "slices.All(${s})" import "slices" } }
+    pub fn valuesSeq(E ⊆ Any) { fn(s ∈ Array(E)) (`go/iter`.Seq(E)) ensure s' == s { host expr "slices.Values(${s})" import "slices" } }
+    pub fn allSeq(E ⊆ Any) { fn(s ∈ Array(E)) (`go/iter`.Seq2(Int, E)) ensure s' == s { host expr "slices.All(${s})" import "slices" } }
     pub fn Collect(E ⊆ Any) { fn(seq ∈ `go/iter`.Seq(E)) (r ∈ Array(E)) ensure r ↦ _ { host expr "slices.Collect(${seq})" import "slices" } }
     pub fn Sorted(E ⊆ `go/cmp`.Ordered) { fn(seq ∈ `go/iter`.Seq(E)) (r ∈ Array(E)) ensure r ↦ _ { host expr "slices.Sorted(${seq})" import "slices" } }
     pub fn SortedFunc(E ⊆ Any) {

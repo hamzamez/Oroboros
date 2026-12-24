@@ -36,7 +36,7 @@ fn write(v) {
     // the place's own writers
     if Value.CanSet(v) && Value.Kind(v) == reflect.Slice {
         x = val(go.as_uint8(64))
-        if Value.CanInterface(x) && 0 < Value.Len(v) { if Type.AssignableTo(Value.Type(x), Type.Elem(Value.Type(v))) { Value.SetIndex(v, 0, x) } else { () } } else { () }
+        if Value.CanInterface(x) && 0 < Value.Len(v) { if Type.AssignableTo(Value.Type(x), Type.Elem(Value.Type(v))) { Value.setIndex(v, 0, x) } else { () } } else { () }
         ignore(fmt.Println("the place now holds:", v))
         src = val("yy")
         if Value.CanInterface(src) && Value.Kind(src) == reflect.StringKind { ignore(fmt.Println("copied:", reflect.Copy(v, src), v)) } else { () }
@@ -48,7 +48,7 @@ fn bytes_field(v, i) { if Value.Kind(v) == reflect.Struct && i < Value.NumField(
 export fn main() {
     // the wrong answer of golib3-refl-2026-12-23: a table in a struct in a box
     t = go.bytes_of_string("ab")
-    bytes_field(val(Extension.of(asn1.ObjectIdentifierOf(array { 2, 5 }), true, t)), 2)
+    bytes_field(val(Extension.of(asn1.objectIdentifierOf(array { 2, 5 }), true, t)), 2)
     ignore(fmt.Println("the table:", go.string_of_bytes(t)))
     // the same behind a pointer, whose fields are places
     u = go.bytes_of_string("cd")

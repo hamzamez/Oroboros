@@ -71,8 +71,8 @@ module go/encoding/json/jsontext {
     pub fn Float(n ∈ float64) (t ∈ `go/encoding/json/jsontext`.Token) pure ensure kind(t) == 48 || kind(t) == 34 { host expr "jsontext.Float(${n})" import "encoding/json/jsontext" }
     pub fn Float32(n ∈ float64) (t ∈ `go/encoding/json/jsontext`.Token) pure ensure kind(t) == 48 || kind(t) == 34 { host expr "jsontext.Float32(float32(${n}))" import "encoding/json/jsontext" }
     // the Value of these bytes, a copy; whether they are a JSON value is IsValid's to say
-    pub fn ValueOf(b ∈ Array(0..255)) (r ∈ `go/encoding/json/jsontext`.Value) pure ensure b' ↦ _ { host expr "jsontext.Value(${b}).Clone()" import "encoding/json/jsontext" }
-    pub fn PointerOf(p ∈ bytestring) (Pointer) pure { host expr "jsontext.Pointer(${p})" import "encoding/json/jsontext" }
+    pub fn valueOf(b ∈ Array(0..255)) (r ∈ `go/encoding/json/jsontext`.Value) pure ensure b' ↦ _ { host expr "jsontext.Value(${b}).Clone()" import "encoding/json/jsontext" }
+    pub fn pointerOf(p ∈ bytestring) (Pointer) pure { host expr "jsontext.Pointer(${p})" import "encoding/json/jsontext" }
 
     pub fn ErrDuplicateName() (error) pure { host expr "jsontext.ErrDuplicateName" import "encoding/json/jsontext" }
     pub fn ErrNonStringName() (error) pure { host expr "jsontext.ErrNonStringName" import "encoding/json/jsontext" }
@@ -150,7 +150,7 @@ module go/encoding/json/jsontext {
         pub fn MarshalJSON(self ∈ `go/encoding/json/jsontext`.Value) (result.Result(Array(0..255), error)) { host expr "${self}.MarshalJSON()" }
     }
     module Pointer {
-        pub fn String(self ∈ Pointer) (bytestring) pure { host expr "string(${self})" import "encoding/json/jsontext" }
+        pub fn string(self ∈ Pointer) (bytestring) pure { host expr "string(${self})" import "encoding/json/jsontext" }
         pub fn IsValid(self ∈ Pointer) (Bool) pure { host expr "${self}.IsValid()" }
         pub fn Contains(self ∈ Pointer, pc ∈ Pointer) (Bool) pure { host expr "${self}.Contains(${pc})" }
         pub fn Parent(self ∈ Pointer) (Pointer) pure { host expr "${self}.Parent()" }

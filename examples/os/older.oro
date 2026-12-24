@@ -72,7 +72,7 @@ export fn main() {
     fs = flag.Args()
     if len(fs) == 0 { ignore(fmt.Fprintln(gos.Stderr(), "usage: older [-than SPAN] [-dirs] FOLDER…")); gos.Exit(2) }
     gos.Exit(loop i = 0, bad = 0 {
-        i < len(fs) -> again(i + 1, if folder(fs[i], least, flag.BoolValue(dirs)) == 0 { bad } else { 1 })
+        i < len(fs) -> again(i + 1, if folder(fs[i], least, flag.boolValue(dirs)) == 0 { bad } else { 1 })
         else -> bad
     })
 }

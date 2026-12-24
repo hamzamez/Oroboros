@@ -11,7 +11,7 @@ import (
 func TestADigestsSizeIsItsConstructors(t *testing.T) {
 	t.Parallel()
 	const src = "use go\nuse go/hash/Hash as h\nuse go/crypto/hmac\nuse go/crypto/sha1\nuse go/crypto/sha512\nuse go/crypto/md5\nuse io\n\n" +
-		"export fn main() {\n    a = hmac.New(sha1.NewFunc(), utf8_encode(\"key\"))\n    b = sha512.New384()\n    c = md5.New()\n" +
+		"export fn main() {\n    a = hmac.New(sha1.newFunc(), utf8_encode(\"key\"))\n    b = sha512.New384()\n    c = md5.New()\n" +
 		"    ignore(h.Write(a, utf8_encode(\"abc\")))\n" +
 		"    x = { var p := utf8_encode(\"\"); h.Sum(a, p); p }\n    y = { var p := utf8_encode(\"\"); h.Sum(b, p); p }\n" +
 		"    z = { var p := utf8_encode(\"\"); h.Sum(c, p); p }\n    io.print_int(x[LAST] + y[47] + z[15])\n}\n"

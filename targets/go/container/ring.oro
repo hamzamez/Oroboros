@@ -21,6 +21,6 @@ module go/container/ring {
         pub fn Unlink(self ∈ Ring, n ∈ Word) (Ring) where n >= 1 { host expr "${self}.Unlink(${n})" import "container/ring" }
         // the field: its projection, and its write
         pub fn Value(self ∈ Ring) (go.Value) { host expr "${self}.Value" import "container/ring" }
-        pub fn SetValue(self ∈ Ring, v ∈ go.Value) (Ring) { host stmt "${self}.Value = ${v}" import "container/ring" }
+        pub fn setValue(self ∈ Ring, v ∈ go.Value) (Ring) { host stmt "${self}.Value = ${v}" import "container/ring" }
     }
 }

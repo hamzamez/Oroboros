@@ -54,11 +54,11 @@ module go/encoding/xml {
     pub set Unmarshaler = host "xml.Unmarshaler"
     pub set UnmarshalerAttr = host "xml.UnmarshalerAttr"
     // an entity's name to its text, Go's map[string]string, which has no name of its own
-    pub set Entities = host "map[string]string"
+    pub set entities = host "map[string]string"
 
     pub fn Header() (bytestring) pure { host expr "xml.Header" import "encoding/xml" }
     pub fn HTMLAutoClose() (Array(bytestring)) pure { host expr "xml.HTMLAutoClose" import "encoding/xml" }
-    pub fn HTMLEntity() (Entities) { host expr "xml.HTMLEntity" import "encoding/xml" }
+    pub fn HTMLEntity() (entities) { host expr "xml.HTMLEntity" import "encoding/xml" }
 
     // "NewDecoder creates a new XML parser reading from r": a new object, which no other name has
     pub fn NewDecoder(r ∈ `go/io`.Reader ordered) (d ∈ Decoder) ensure d ↦ _ { host expr "xml.NewDecoder(${r})" import "encoding/xml" }
@@ -76,14 +76,14 @@ module go/encoding/xml {
     pub fn Unmarshal(data ∈ Array(0..255), v ∈ go.Value inout) (result.Result((), error)) ensure data' == data && data' ↦ _ { host expr "xml.Unmarshal(${data}, ${v})" import "encoding/xml" }
 
     // a token of these bytes, a copy
-    pub fn CharDataOf(b ∈ Array(0..255)) (CharData) pure ensure b' ↦ _ { host expr "xml.CharData(${b}).Copy()" import "encoding/xml" }
-    pub fn CommentOf(b ∈ Array(0..255)) (Comment) pure ensure b' ↦ _ { host expr "xml.Comment(${b}).Copy()" import "encoding/xml" }
-    pub fn DirectiveOf(b ∈ Array(0..255)) (Directive) pure ensure b' ↦ _ { host expr "xml.Directive(${b}).Copy()" import "encoding/xml" }
+    pub fn charDataOf(b ∈ Array(0..255)) (CharData) pure ensure b' ↦ _ { host expr "xml.CharData(${b}).Copy()" import "encoding/xml" }
+    pub fn commentOf(b ∈ Array(0..255)) (Comment) pure ensure b' ↦ _ { host expr "xml.Comment(${b}).Copy()" import "encoding/xml" }
+    pub fn directiveOf(b ∈ Array(0..255)) (Directive) pure ensure b' ↦ _ { host expr "xml.Directive(${b}).Copy()" import "encoding/xml" }
 
     module Decoder {
         use result
-        pub set CharsetFunc = fn(charset ∈ go.bytestring, input ∈ `go/io`.Reader) (result.Result(`go/io`.Reader, error))
-        pub fn SetCharsetReader(self ∈ `go/encoding/xml`.Decoder, f ∈ CharsetFunc) (`go/encoding/xml`.Decoder) { host stmt "${self}.CharsetReader = ${f}" }
+        pub set charsetFunc = fn(charset ∈ go.bytestring, input ∈ `go/io`.Reader) (result.Result(`go/io`.Reader, error))
+        pub fn setCharsetReader(self ∈ `go/encoding/xml`.Decoder, f ∈ charsetFunc) (`go/encoding/xml`.Decoder) { host stmt "${self}.CharsetReader = ${f}" }
         // "At the end of the input stream, Token returns nil, io.EOF."
         pub fn Token(self ∈ Decoder) (result.Result(`go/encoding/xml`.Token, error)) { host expr "${self}.Token()" import "encoding/xml" }
         pub fn RawToken(self ∈ Decoder) (result.Result(`go/encoding/xml`.Token, error)) { host expr "${self}.RawToken()" import "encoding/xml" }
@@ -98,10 +98,10 @@ module go/encoding/xml {
         pub fn InputOffset(self ∈ Decoder) (0..2^63-1) { host expr "${self}.InputOffset()" import "encoding/xml" }
         // the line and the column after the last token, the first of each 1; the column is 0 where a line's end was read and given back
         pub fn InputPos(self ∈ Decoder) (1..2^63-1 × 0..2^63-1) { host expr "${self}.InputPos()" import "encoding/xml" }
-        pub fn SetStrict(self ∈ Decoder, on ∈ Bool) (Decoder) { host stmt "${self}.Strict = ${on}" import "encoding/xml" }
-        pub fn SetAutoClose(self ∈ Decoder, tags ∈ Array(bytestring)) (Decoder) ensure tags' == tags { host stmt "${self}.AutoClose = ${tags}" import "encoding/xml" }
-        pub fn SetEntity(self ∈ Decoder, m ∈ Entities) (Decoder) { host stmt "${self}.Entity = ${m}" import "encoding/xml" }
-        pub fn SetDefaultSpace(self ∈ Decoder, space ∈ bytestring) (Decoder) { host stmt "${self}.DefaultSpace = ${space}" import "encoding/xml" }
+        pub fn setStrict(self ∈ Decoder, on ∈ Bool) (Decoder) { host stmt "${self}.Strict = ${on}" import "encoding/xml" }
+        pub fn setAutoClose(self ∈ Decoder, tags ∈ Array(bytestring)) (Decoder) ensure tags' == tags { host stmt "${self}.AutoClose = ${tags}" import "encoding/xml" }
+        pub fn setEntity(self ∈ Decoder, m ∈ entities) (Decoder) { host stmt "${self}.Entity = ${m}" import "encoding/xml" }
+        pub fn setDefaultSpace(self ∈ Decoder, space ∈ bytestring) (Decoder) { host stmt "${self}.DefaultSpace = ${space}" import "encoding/xml" }
     }
     module Encoder {
         use result
@@ -116,10 +116,10 @@ module go/encoding/xml {
         // "returns an error if the written XML is invalid (e.g. by containing unclosed elements)"
         pub fn Close(self ∈ Encoder) (result.Result((), error)) { host expr "${self}.Close()" import "encoding/xml" }
     }
-    module Entities {
-        pub fn new() (r ∈ Entities) ensure r ↦ _ { host expr "make(map[string]string)" }
-        pub fn Set(self ∈ Entities, name ∈ bytestring, text ∈ bytestring) (Entities) { host stmt "${self}[${name}] = ${text}" }
-        pub fn At(self ∈ Entities, name ∈ bytestring) (Option(bytestring)) { host expr "${self}[${name}]" comma_ok }
+    module entities {
+        pub fn new() (r ∈ entities) ensure r ↦ _ { host expr "make(map[string]string)" }
+        pub fn put(self ∈ entities, name ∈ bytestring, text ∈ bytestring) (entities) { host stmt "${self}[${name}] = ${text}" }
+        pub fn at(self ∈ entities, name ∈ bytestring) (Option(bytestring)) { host expr "${self}[${name}]" comma_ok }
     }
     module StartElement {
         pub fn new(attr ∈ Array(`go/encoding/xml`.Attr), name ∈ `go/encoding/xml`.Name) (StartElement) ensure attr' == attr { host expr "(xml.StartElement{Attr: ${attr}, Name: ${name}})" import "encoding/xml" }
@@ -135,19 +135,19 @@ module go/encoding/xml {
     }
     module CharData {
         // the text as a string: a copy, which the decoder's next step leaves as it was
-        pub fn Text(self ∈ CharData) (bytestring) { host expr "string(${self})" import "encoding/xml" }
+        pub fn text(self ∈ CharData) (bytestring) { host expr "string(${self})" import "encoding/xml" }
         // the bytes themselves, the decoder's until its next Token: a window (ADR 0191), read before that call or copied
-        pub fn Bytes(self ∈ CharData) (Array(0..255)) { host expr "[]byte(${self})" import "encoding/xml" }
+        pub fn bytes(self ∈ CharData) (Array(0..255)) { host expr "[]byte(${self})" import "encoding/xml" }
         pub fn Copy(self ∈ CharData) (CharData) { host expr "${self}.Copy()" import "encoding/xml" }
     }
     module Comment {
-        pub fn Text(self ∈ Comment) (bytestring) { host expr "string(${self})" import "encoding/xml" }
-        pub fn Bytes(self ∈ Comment) (Array(0..255)) { host expr "[]byte(${self})" import "encoding/xml" }
+        pub fn text(self ∈ Comment) (bytestring) { host expr "string(${self})" import "encoding/xml" }
+        pub fn bytes(self ∈ Comment) (Array(0..255)) { host expr "[]byte(${self})" import "encoding/xml" }
         pub fn Copy(self ∈ Comment) (Comment) { host expr "${self}.Copy()" import "encoding/xml" }
     }
     module Directive {
-        pub fn Text(self ∈ Directive) (bytestring) { host expr "string(${self})" import "encoding/xml" }
-        pub fn Bytes(self ∈ Directive) (Array(0..255)) { host expr "[]byte(${self})" import "encoding/xml" }
+        pub fn text(self ∈ Directive) (bytestring) { host expr "string(${self})" import "encoding/xml" }
+        pub fn bytes(self ∈ Directive) (Array(0..255)) { host expr "[]byte(${self})" import "encoding/xml" }
         pub fn Copy(self ∈ Directive) (Directive) { host expr "${self}.Copy()" import "encoding/xml" }
     }
     // <?target inst?>

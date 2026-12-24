@@ -179,12 +179,12 @@ module go/image/color {
     }
 
     // the literal color.NYCbCrA{YCbCr{Y, Cb, Cr}, A}
-    pub fn NYCbCrAOf(y ∈ 0..255, cb ∈ 0..255, cr ∈ 0..255, a ∈ 0..255) (`go/image/color`.NYCbCrA) pure {
+    pub fn nyCbCrAOf(y ∈ 0..255, cb ∈ 0..255, cr ∈ 0..255, a ∈ 0..255) (`go/image/color`.NYCbCrA) pure {
         host expr "(color.NYCbCrA{YCbCr: color.YCbCr{Y: uint8(${y}), Cb: uint8(${cb}), Cr: uint8(${cr})}, A: uint8(${a})})" import "image/color"
     }
     // a palette of the given colours, Go's conversion of a []Color (color.Palette is that slice by name). It has one at least: Go's Convert and
     // a Paletted's At answer a nil Color of an empty one, and FloydSteinberg PANICS on it
-    pub fn PaletteOf(cs ∈ Array(Color)) (Palette) pure where len(cs) >= 1 { host expr "color.Palette(${cs})" import "image/color" }
+    pub fn paletteOf(cs ∈ Array(Color)) (Palette) pure where len(cs) >= 1 { host expr "color.Palette(${cs})" import "image/color" }
     // A PALETTE is a finite set of colours and a projection onto it, the nearest point: Index(c) is the first i minimizing
     // Σ sqDiff over the four 16-bit channels, sqDiff(x, y) = ⌊(x − y)²/4⌋; Convert(c) = p[Index(c)], so Convert ∘ Convert =
     // Convert, a retraction onto the palette, and a palette of distinct colours fixes each of its own

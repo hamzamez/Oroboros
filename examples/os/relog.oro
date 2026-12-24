@@ -34,10 +34,10 @@ fn seen(n ∈ 0..2^53 inout) { n }
 // the level a line begins with, and the rest of it
 fn parted(line) {
     (word, rest, found) = strings.Cut(line, " ")
-    var level := slog.LevelOf(0)
+    var level := slog.levelOf(0)
     case Level.UnmarshalText(level, go.bytes_of_string(word)) {
         result.'ok(u) -> (level, if found { rest } else { "" })
-        result.'err(e) -> { ignore(e); (slog.LevelOf(0), line) }
+        result.'err(e) -> { ignore(e); (slog.levelOf(0), line) }
     }
 }
 
@@ -56,15 +56,15 @@ fn write(log, line) {
 
 export fn main() {
     var hidden := 0
-    flag.SetUsage(fn() { ignore(fmt.Fprintln(gos.Stderr(), "usage: relog [-level LEVEL] [-hide KEY,KEY...] < LOG")) })
+    flag.setUsage(fn() { ignore(fmt.Fprintln(gos.Stderr(), "usage: relog [-level LEVEL] [-hide KEY,KEY...] < LOG")) })
     level = flag.String("level", "INFO", "the least level written")
     hide = flag.String("hide", "password,token,secret", "the keys whose values are left out")
     flag.Parse()                            // status 2 where it cannot
-    var least := slog.LevelOf(0)
-    gos.Exit(case Level.UnmarshalText(least, go.bytes_of_string(flag.StringValue(level))) {
+    var least := slog.levelOf(0)
+    gos.Exit(case Level.UnmarshalText(least, go.bytes_of_string(flag.stringValue(level))) {
         result.'err(e) -> { ignore(fmt.Fprintln(gos.Stderr(), "relog:", e)); 2 }
         result.'ok(u) -> {
-            secret = strings.Split(flag.StringValue(hide), ",")
+            secret = strings.Split(flag.stringValue(hide), ",")
             options = record { Level : least, ReplaceAttr : fn(groups, a) {
                 if len(groups) == 0 { if go.`==`(Attr.Key(a), "time") { Attr.none() } else { a } }
                 else { if slices.Contains(go.bytestring)(secret, Attr.Key(a)) { one(hidden); slog.String(Attr.Key(a), "hidden") } else { a } }

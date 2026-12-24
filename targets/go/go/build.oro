@@ -28,7 +28,7 @@ module go/go/build {
     pub set MultiplePackageError = host "*build.MultiplePackageError"
     pub set NoGoError = host "*build.NoGoError"
     // an import path or a pattern → where it is written
-    pub set Places = host "map[string][]token.Position"
+    pub set places = host "map[string][]token.Position"
     axiom MultiplePackageError ⊆ error
     axiom NoGoError ⊆ error
 
@@ -37,7 +37,7 @@ module go/go/build {
     pub ImportComment ∈ set { 4 } = host "int(build.ImportComment)" import "go/build"
     pub IgnoreVendor ∈ set { 8 } = host "int(build.IgnoreVendor)" import "go/build"
 
-    pub fn DefaultContext() (r ∈ Context) ensure r ↦ _ { host expr "func() *build.Context { c := build.Default; return &c }()" import "go/build" }
+    pub fn defaultContext() (r ∈ Context) ensure r ↦ _ { host expr "func() *build.Context { c := build.Default; return &c }()" import "go/build" }
     // the folder of the toolchain's tools
     pub fn ToolDir() (bytestring) { host expr "build.ToolDir" import "go/build" }
 
@@ -64,32 +64,32 @@ module go/go/build {
         pub fn ToolTags(self ∈ Context) (Array(bytestring)) pure { host expr "${self}.ToolTags" }
         pub fn ReleaseTags(self ∈ Context) (Array(bytestring)) pure { host expr "${self}.ReleaseTags" }
         // a field written. GOOS and GOARCH are read at each call; ToolTags and ReleaseTags describe the toolchain, and are read only
-        pub fn SetGOARCH(self ∈ Context, x ∈ bytestring) (Context) { host stmt "${self}.GOARCH = ${x}" }
-        pub fn SetGOOS(self ∈ Context, x ∈ bytestring) (Context) { host stmt "${self}.GOOS = ${x}" }
-        pub fn SetGOROOT(self ∈ Context, x ∈ bytestring) (Context) { host stmt "${self}.GOROOT = ${x}" }
-        pub fn SetGOPATH(self ∈ Context, x ∈ bytestring) (Context) { host stmt "${self}.GOPATH = ${x}" }
-        pub fn SetDir(self ∈ Context, x ∈ bytestring) (Context) { host stmt "${self}.Dir = ${x}" }
-        pub fn SetCompiler(self ∈ Context, x ∈ bytestring) (Context) { host stmt "${self}.Compiler = ${x}" }
-        pub fn SetInstallSuffix(self ∈ Context, x ∈ bytestring) (Context) { host stmt "${self}.InstallSuffix = ${x}" }
-        pub fn SetCgoEnabled(self ∈ Context, x ∈ Bool) (Context) { host stmt "${self}.CgoEnabled = ${x}" }
-        pub fn SetUseAllFiles(self ∈ Context, x ∈ Bool) (Context) { host stmt "${self}.UseAllFiles = ${x}" }
+        pub fn setGOARCH(self ∈ Context, x ∈ bytestring) (Context) { host stmt "${self}.GOARCH = ${x}" }
+        pub fn setGOOS(self ∈ Context, x ∈ bytestring) (Context) { host stmt "${self}.GOOS = ${x}" }
+        pub fn setGOROOT(self ∈ Context, x ∈ bytestring) (Context) { host stmt "${self}.GOROOT = ${x}" }
+        pub fn setGOPATH(self ∈ Context, x ∈ bytestring) (Context) { host stmt "${self}.GOPATH = ${x}" }
+        pub fn setDir(self ∈ Context, x ∈ bytestring) (Context) { host stmt "${self}.Dir = ${x}" }
+        pub fn setCompiler(self ∈ Context, x ∈ bytestring) (Context) { host stmt "${self}.Compiler = ${x}" }
+        pub fn setInstallSuffix(self ∈ Context, x ∈ bytestring) (Context) { host stmt "${self}.InstallSuffix = ${x}" }
+        pub fn setCgoEnabled(self ∈ Context, x ∈ Bool) (Context) { host stmt "${self}.CgoEnabled = ${x}" }
+        pub fn setUseAllFiles(self ∈ Context, x ∈ Bool) (Context) { host stmt "${self}.UseAllFiles = ${x}" }
         // the table is kept, and only read
-        pub fn SetBuildTags(self ∈ Context, x ∈ Array(bytestring)) (Context) ensure x' == x { host stmt "${self}.BuildTags = ${x}" }
+        pub fn setBuildTags(self ∈ Context, x ∈ Array(bytestring)) (Context) ensure x' == x { host stmt "${self}.BuildTags = ${x}" }
         // each a field: the parts joined, a list's paths, whether a path is absolute, whether it is a folder
-        pub set JoinFunc = fn(elem ∈ Array(bytestring)) (path ∈ bytestring)
-        pub set SplitFunc = fn(list ∈ bytestring) (paths ∈ Array(bytestring))
-        pub set PathFunc = fn(path ∈ bytestring) (Bool)
-        pub fn SetJoinPath(self ∈ Context, f ∈ JoinFunc) (Context) { host stmt "${self}.JoinPath = func(f func([]string) string) func(...string) string { return func(e ...string) string { return f(e) } }(${f})" }
-        pub fn SetSplitPathList(self ∈ Context, f ∈ SplitFunc) (Context) { host stmt "${self}.SplitPathList = ${f}" }
-        pub fn SetIsAbsPath(self ∈ Context, f ∈ PathFunc) (Context) { host stmt "${self}.IsAbsPath = ${f}" }
-        pub fn SetIsDir(self ∈ Context, f ∈ PathFunc) (Context) { host stmt "${self}.IsDir = ${f}" }
+        pub set joinFunc = fn(elem ∈ Array(bytestring)) (path ∈ bytestring)
+        pub set splitFunc = fn(list ∈ bytestring) (paths ∈ Array(bytestring))
+        pub set pathFunc = fn(path ∈ bytestring) (Bool)
+        pub fn setJoinPath(self ∈ Context, f ∈ joinFunc) (Context) { host stmt "${self}.JoinPath = func(f func([]string) string) func(...string) string { return func(e ...string) string { return f(e) } }(${f})" }
+        pub fn setSplitPathList(self ∈ Context, f ∈ splitFunc) (Context) { host stmt "${self}.SplitPathList = ${f}" }
+        pub fn setIsAbsPath(self ∈ Context, f ∈ pathFunc) (Context) { host stmt "${self}.IsAbsPath = ${f}" }
+        pub fn setIsDir(self ∈ Context, f ∈ pathFunc) (Context) { host stmt "${self}.IsDir = ${f}" }
         // the way from root down to dir, written with /, and whether there is one; a folder's files in the order of their names; a file to read, closed when it was
-        pub set SubdirFunc = fn(root ∈ bytestring, dir ∈ bytestring) (rel ∈ bytestring, ok ∈ Bool)
-        pub set ReadDirFunc = fn(dir ∈ bytestring) (result.Result(Array(`go/io/fs`.FileInfo), error))
-        pub set OpenFunc = fn(path ∈ bytestring) (result.Result(`go/io`.ReadCloser, error))
-        pub fn SetHasSubdir(self ∈ Context, f ∈ SubdirFunc) (Context) { host stmt "${self}.HasSubdir = ${f}" }
-        pub fn SetReadDir(self ∈ Context, f ∈ ReadDirFunc) (Context) { host stmt "${self}.ReadDir = ${f}" }
-        pub fn SetOpenFile(self ∈ Context, f ∈ OpenFunc) (Context) { host stmt "${self}.OpenFile = ${f}" }
+        pub set subdirFunc = fn(root ∈ bytestring, dir ∈ bytestring) (rel ∈ bytestring, ok ∈ Bool)
+        pub set readDirFunc = fn(dir ∈ bytestring) (result.Result(Array(`go/io/fs`.FileInfo), error))
+        pub set openFunc = fn(path ∈ bytestring) (result.Result(`go/io`.ReadCloser, error))
+        pub fn setHasSubdir(self ∈ Context, f ∈ subdirFunc) (Context) { host stmt "${self}.HasSubdir = ${f}" }
+        pub fn setReadDir(self ∈ Context, f ∈ readDirFunc) (Context) { host stmt "${self}.ReadDir = ${f}" }
+        pub fn setOpenFile(self ∈ Context, f ∈ openFunc) (Context) { host stmt "${self}.OpenFile = ${f}" }
         pub fn Import(self ∈ Context, path ∈ bytestring, srcDir ∈ bytestring, mode ∈ 0..15) (p ∈ Package, e ∈ Option(error)) ensure p ↦ _ {
             host expr "${self}.Import(${path}, ${srcDir}, build.ImportMode(${mode}))" import "go/build"
         }
@@ -142,23 +142,23 @@ module go/go/build {
         pub fn TestDirectives(self ∈ Package) (Array(`go/go/build`.Directive)) pure { host expr "${self}.TestDirectives" }
         pub fn XTestDirectives(self ∈ Package) (Array(`go/go/build`.Directive)) pure { host expr "${self}.XTestDirectives" }
         pub fn Imports(self ∈ Package) (Array(bytestring)) pure { host expr "${self}.Imports" }
-        pub fn ImportPos(self ∈ Package) (Places) pure { host expr "${self}.ImportPos" }
+        pub fn ImportPos(self ∈ Package) (places) pure { host expr "${self}.ImportPos" }
         pub fn TestImports(self ∈ Package) (Array(bytestring)) pure { host expr "${self}.TestImports" }
-        pub fn TestImportPos(self ∈ Package) (Places) pure { host expr "${self}.TestImportPos" }
+        pub fn TestImportPos(self ∈ Package) (places) pure { host expr "${self}.TestImportPos" }
         pub fn XTestImports(self ∈ Package) (Array(bytestring)) pure { host expr "${self}.XTestImports" }
-        pub fn XTestImportPos(self ∈ Package) (Places) pure { host expr "${self}.XTestImportPos" }
+        pub fn XTestImportPos(self ∈ Package) (places) pure { host expr "${self}.XTestImportPos" }
         pub fn EmbedPatterns(self ∈ Package) (Array(bytestring)) pure { host expr "${self}.EmbedPatterns" }
-        pub fn EmbedPatternPos(self ∈ Package) (Places) pure { host expr "${self}.EmbedPatternPos" }
+        pub fn EmbedPatternPos(self ∈ Package) (places) pure { host expr "${self}.EmbedPatternPos" }
         pub fn TestEmbedPatterns(self ∈ Package) (Array(bytestring)) pure { host expr "${self}.TestEmbedPatterns" }
-        pub fn TestEmbedPatternPos(self ∈ Package) (Places) pure { host expr "${self}.TestEmbedPatternPos" }
+        pub fn TestEmbedPatternPos(self ∈ Package) (places) pure { host expr "${self}.TestEmbedPatternPos" }
         pub fn XTestEmbedPatterns(self ∈ Package) (Array(bytestring)) pure { host expr "${self}.XTestEmbedPatterns" }
-        pub fn XTestEmbedPatternPos(self ∈ Package) (Places) pure { host expr "${self}.XTestEmbedPatternPos" }
+        pub fn XTestEmbedPatternPos(self ∈ Package) (places) pure { host expr "${self}.XTestEmbedPatternPos" }
         // whether its name is main
         pub fn IsCommand(self ∈ Package) (Bool) pure { host expr "${self}.IsCommand()" }
     }
-    module Places {
+    module places {
         // where the path is written, empty where it is nowhere
-        pub fn At(self ∈ Places, path ∈ bytestring) (Array(`go/go/token`.Position)) pure { host expr "${self}[${path}]" }
+        pub fn at(self ∈ places, path ∈ bytestring) (Array(`go/go/token`.Position)) pure { host expr "${self}[${path}]" }
     }
     module Directive {
         pub fn Text(self ∈ `go/go/build`.Directive) (bytestring) pure { host expr "${self}.Text" }

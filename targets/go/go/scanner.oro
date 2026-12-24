@@ -19,7 +19,7 @@ module go/go/scanner {
     pub set Scanner = host "*scanner.Scanner"
     pub set Error = host "*scanner.Error"
     pub set ErrorList = host "scanner.ErrorList"
-    pub set ErrorListVar = host "*scanner.ErrorList"
+    pub set errorListVar = host "*scanner.ErrorList"
     axiom Error ⊆ error
     axiom ErrorList ⊆ error
     pub ScanComments ∈ set { 1 } = host "int(scanner.ScanComments)" import "go/scanner"
@@ -28,9 +28,9 @@ module go/go/scanner {
     // Otherwise it prints the err string."
     pub fn PrintError(w ∈ `go/io`.Writer ordered, err ∈ error) () ensure w' ↦ _ { host stmt "scanner.PrintError(${w}, ${err})" import "go/scanner" }
     // the struct's literal
-    pub fn ErrorOf(pos ∈ `go/go/token`.Position, msg ∈ bytestring) (Error) { host expr "&scanner.Error{Pos: ${pos}, Msg: ${msg}}" import "go/scanner" }
+    pub fn errorOf(pos ∈ `go/go/token`.Position, msg ∈ bytestring) (Error) { host expr "&scanner.Error{Pos: ${pos}, Msg: ${msg}}" import "go/scanner" }
     // the conversion scanner.ErrorList([]*scanner.Error)
-    pub fn ErrorListOf(errs ∈ Array(Error)) (ErrorList) { host expr "scanner.ErrorList(${errs})" import "go/scanner" }
+    pub fn errorListOf(errs ∈ Array(Error)) (ErrorList) { host expr "scanner.ErrorList(${errs})" import "go/scanner" }
 
     pub set ErrorHandler = fn(pos ∈ `go/go/token`.Position, msg ∈ bytestring) () ordered
 
@@ -40,7 +40,7 @@ module go/go/scanner {
         pub fn Init(file ∈ `go/go/token`.File, src ∈ Array(0..255), mode ∈ 0..1) (Scanner) where `go/go/token/File`.Size(file) == len(src) ensure src' == src {
             host expr "func(f *token.File, src []byte, mode int) *scanner.Scanner { s := new(scanner.Scanner); s.Init(f, src, nil, scanner.Mode(mode)); return s }(${file}, ${src}, ${mode})" import "go/scanner" "go/token"
         }
-        pub fn InitWith(file ∈ `go/go/token`.File, src ∈ Array(0..255), err ∈ ErrorHandler, mode ∈ 0..1) (Scanner) where `go/go/token/File`.Size(file) == len(src) ensure src' == src {
+        pub fn initWith(file ∈ `go/go/token`.File, src ∈ Array(0..255), err ∈ ErrorHandler, mode ∈ 0..1) (Scanner) where `go/go/token/File`.Size(file) == len(src) ensure src' == src {
             host expr "func(f *token.File, src []byte, err scanner.ErrorHandler, mode int) *scanner.Scanner { s := new(scanner.Scanner); s.Init(f, src, err, scanner.Mode(mode)); return s }(${file}, ${src}, ${err}, ${mode})" import "go/scanner" "go/token"
         }
         // the literal of a name, a number, a string, a comment or a keyword, "\n" or ";" of a SEMICOLON, and empty of the rest
@@ -57,7 +57,7 @@ module go/go/scanner {
     module ErrorList {
         pub fn Len(self ∈ ErrorList) (0..2^63-1) pure { host expr "${self}.Len()" }
         // the i-th, an index of the slice it is
-        pub fn At(self ∈ ErrorList, i ∈ Word) (`go/go/scanner`.Error) pure where 0 <= i && i < `go/go/scanner/ErrorList`.Len(self) { host expr "${self}[${i}]" }
+        pub fn at(self ∈ ErrorList, i ∈ Word) (`go/go/scanner`.Error) pure where 0 <= i && i < `go/go/scanner/ErrorList`.Len(self) { host expr "${self}[${i}]" }
         pub fn Error(self ∈ ErrorList) (bytestring) pure { host expr "${self}.Error()" }
         // the list as an error, or none where it is empty
         pub fn Err(self ∈ ErrorList) (Option(error)) pure { host expr "${self}.Err()" }
@@ -68,13 +68,13 @@ module go/go/scanner {
         pub fn Sort(self ∈ ErrorList) (ErrorList) { host stmt "${self}.Sort()" }
     }
     // A LIST THAT GROWS, `var l scanner.ErrorList` by its address, where Go's three methods on the pointer are
-    module ErrorListVar {
-        pub fn New() (r ∈ ErrorListVar) ensure r ↦ _ { host expr "new(scanner.ErrorList)" import "go/scanner" }
+    module errorListVar {
+        pub fn new() (r ∈ errorListVar) ensure r ↦ _ { host expr "new(scanner.ErrorList)" import "go/scanner" }
         // the list as it is: an Add after it may write the same memory, past this one's end
-        pub fn Get(self ∈ ErrorListVar) (ErrorList) pure { host expr "*${self}" }
-        pub fn Add(self ∈ ErrorListVar, pos ∈ `go/go/token`.Position, msg ∈ bytestring) (ErrorListVar) { host stmt "${self}.Add(${pos}, ${msg})" }
+        pub fn get(self ∈ errorListVar) (ErrorList) pure { host expr "*${self}" }
+        pub fn Add(self ∈ errorListVar, pos ∈ `go/go/token`.Position, msg ∈ bytestring) (errorListVar) { host stmt "${self}.Add(${pos}, ${msg})" }
         // "sorts an ErrorList and removes all but the first error per line"
-        pub fn RemoveMultiples(self ∈ ErrorListVar) (ErrorListVar) { host stmt "${self}.RemoveMultiples()" }
-        pub fn Reset(self ∈ ErrorListVar) (ErrorListVar) { host stmt "${self}.Reset()" }
+        pub fn RemoveMultiples(self ∈ errorListVar) (errorListVar) { host stmt "${self}.RemoveMultiples()" }
+        pub fn Reset(self ∈ errorListVar) (errorListVar) { host stmt "${self}.Reset()" }
     }
 }

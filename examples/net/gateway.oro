@@ -13,8 +13,8 @@
 // connections, one up at a new one and one down at its end; or the host's own counters, whose additions commute.
 use go
 use go/expvar
-use go/expvar/IntVar
-use go/expvar/MapVar
+use go/expvar/intVar
+use go/expvar/mapVar
 use go/flag
 use go/fmt
 use go/log
@@ -48,23 +48,23 @@ fn line(r, status) { ignore(log.Printf("%s %s %s %d", Request.RemoteAddr(r), Req
 
 // the proxy to one server, counting its answers in `classes`; with no Host of its own, the request says the server's
 fn to(scheme, host, classes) {
-    p = httputil.NewReverseProxy(fn(r) {
+    p = httputil.newReverseProxy(fn(r) {
         out = ProxyRequest.Out(r)
-        ignore(URL.SetScheme(Request.URL(out), scheme))
-        ignore(URL.SetHost(Request.URL(out), host))
-        ignore(Request.SetHost(out, ""))
+        ignore(URL.setScheme(Request.URL(out), scheme))
+        ignore(URL.setHost(Request.URL(out), host))
+        ignore(Request.setHost(out, ""))
         ignore(ProxyRequest.SetXForwarded(r))
     })
-    ignore(ReverseProxy.SetModifyResponse(p, fn(a) {
+    ignore(ReverseProxy.setModifyResponse(p, fn(a) {
         ignore(Header.Del(Response.Header(a), "Server"))
-        ignore(MapVar.Add(classes, fmt.Sprintf("%dxx", Response.StatusCode(a) / 100), 1))
+        ignore(mapVar.Add(classes, fmt.Sprintf("%dxx", Response.StatusCode(a) / 100), 1))
         case Response.Request(a) { 'some(r) -> line(r, Response.StatusCode(a)); 'none -> () }
         'none
     }))
-    ignore(ReverseProxy.SetErrorHandler(p, fn(w, r, e) {
+    ignore(ReverseProxy.setErrorHandler(p, fn(w, r, e) {
         ignore(log.Printf("%s %s: %v", Request.Method(r), URL.String(Request.URL(r)), e))
         http.Error(w, "the server behind this address does not answer", http.StatusBadGateway)
-        ignore(MapVar.Add(classes, "5xx", 1))
+        ignore(mapVar.Add(classes, "5xx", 1))
         line(r, http.StatusBadGateway)
     }))
     p
@@ -83,7 +83,7 @@ export fn main() {
     var open := 0
     asked = expvar.NewInt("requests")
     classes = expvar.NewMap("answers")
-    expvar.Publish("connections", expvar.FuncOf(fn() { read(open) }))
+    expvar.Publish("connections", expvar.funcOf(fn() { read(open) }))
     mux = http.NewServeMux()
     ignore(ServeMux.Handle(mux, "GET /debug/vars", expvar.Handler()))
     loop i = 0 { i == len(routes) -> (); else -> {
@@ -95,12 +95,12 @@ export fn main() {
         }
         again(i + 1)
     } }
-    s = http.ServerOf(flag.StringValue(a), http.HandlerOf(fn(w, r) { ignore(IntVar.Add(asked, 1)); ignore(Handler.ServeHTTP(mux, w, r)) }))
-    ignore(Server.SetConnState(s, fn(c, state) {
+    s = http.serverOf(flag.stringValue(a), http.handlerOf(fn(w, r) { ignore(intVar.Add(asked, 1)); ignore(Handler.ServeHTTP(mux, w, r)) }))
+    ignore(Server.setConnState(s, fn(c, state) {
         if state == http.StateNew { move(open, true) }
         if state == http.StateHijacked || state == http.StateClosed { move(open, false) }
     }))
-    case net.Listen("tcp", flag.StringValue(a)) {
+    case net.Listen("tcp", flag.stringValue(a)) {
         result.'err(e) -> ignore(log.Println(e))
         result.'ok(l) -> {
             ignore(log.Printf("http://%s/", Addr.String(Listener.Addr(l))))

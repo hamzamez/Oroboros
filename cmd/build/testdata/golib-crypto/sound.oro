@@ -109,6 +109,6 @@ export fn main() {
     files()
     index()
     digests()
-    mac(sha512.NewFunc(), utf8_encode("key"), utf8_encode("text"))
-    mac(sha512.New384Func(), utf8_encode("key"), utf8_encode("text"))
+    mac(sha512.newFunc(), utf8_encode("key"), utf8_encode("text"))
+    mac(sha512.new384Func(), utf8_encode("key"), utf8_encode("text"))
 }

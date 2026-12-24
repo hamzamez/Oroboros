@@ -49,7 +49,7 @@ fn add(z, path) {
                     case zip.FileInfoHeader(info) {
                         result.'err(e) -> 'some(e)
                         result.'ok(h) -> {
-                            ignore(Header.SetMethod(h, zip.Deflate))
+                            ignore(Header.setMethod(h, zip.Deflate))
                             case Zip.CreateHeader(z, h) {
                                 result.'err(e) -> 'some(e)
                                 result.'ok(w) -> { (n, r) = io.Copy(w, f); ignore(n); case r { result.'err(e) -> 'some(e); result.'ok(u) -> 'none } }

@@ -41,8 +41,8 @@ fn pack(name) (result.Result((), error)) {
             result.'err(e) -> result.'err(e)
             result.'ok(g) -> {
                 z = gzip.NewWriter(g)
-                ignore(Compress.SetName(z, Info.Name(info)))
-                ignore(Compress.SetModTime(z, Info.ModTime(info)))
+                ignore(Compress.setName(z, Info.Name(info)))
+                ignore(Compress.setModTime(z, Info.ModTime(info)))
                 c = copied(z, f)
                 d = Compress.Close(z)
                 e = File.Close(g)

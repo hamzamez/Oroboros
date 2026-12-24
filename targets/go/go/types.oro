@@ -49,17 +49,17 @@ module go/go/types {
     pub set Instance = host "types.Instance"
     pub set TypeAndValue = host "types.TypeAndValue"
     pub set Alias = host "*types.Alias"
-    pub set ArrayType = host "*types.Array"
+    pub set arrayType = host "*types.Array"
     pub set Basic = host "*types.Basic"
     pub set Chan = host "*types.Chan"
     pub set Interface = host "*types.Interface"
-    pub set MapType = host "*types.Map"
+    pub set mapType = host "*types.Map"
     pub set Named = host "*types.Named"
     pub set Pointer = host "*types.Pointer"
     pub set Signature = host "*types.Signature"
     pub set Slice = host "*types.Slice"
     pub set Struct = host "*types.Struct"
-    pub set TupleType = host "*types.Tuple"
+    pub set tupleType = host "*types.Tuple"
     pub set TypeParam = host "*types.TypeParam"
     pub set Union = host "*types.Union"
     pub set Builtin = host "*types.Builtin"
@@ -98,17 +98,17 @@ module go/go/types {
     repr Sizes niche host expr "%s == nil"
     repr Importer niche host expr "%s == nil"
     axiom Alias ⊆ Type
-    axiom ArrayType ⊆ Type
+    axiom arrayType ⊆ Type
     axiom Basic ⊆ Type
     axiom Chan ⊆ Type
     axiom Interface ⊆ Type
-    axiom MapType ⊆ Type
+    axiom mapType ⊆ Type
     axiom Named ⊆ Type
     axiom Pointer ⊆ Type
     axiom Signature ⊆ Type
     axiom Slice ⊆ Type
     axiom Struct ⊆ Type
-    axiom TupleType ⊆ Type
+    axiom tupleType ⊆ Type
     axiom TypeParam ⊆ Type
     axiom Union ⊆ Type
     axiom Builtin ⊆ Object
@@ -215,9 +215,9 @@ module go/go/types {
     // a name where it is exported, and else the package's path before it
     pub fn Id(pkg ∈ Option(Package), name ∈ bytestring) (bytestring) pure { host expr "types.Id(${pkg}, ${name})" import "go/types" }
     // ------------------------------------------------------------ checking
-    pub fn NewConfig() (r ∈ Config) ensure r ↦ _ { host expr "new(types.Config)" import "go/types" }
+    pub fn newConfig() (r ∈ Config) ensure r ↦ _ { host expr "new(types.Config)" import "go/types" }
     // an Info that records everything: each of its maps made
-    pub fn NewInfo() (r ∈ Info) ensure r ↦ _ { host expr "&types.Info{Types: map[ast.Expr]types.TypeAndValue{}, Instances: map[*ast.Ident]types.Instance{}, Defs: map[*ast.Ident]types.Object{}, Uses: map[*ast.Ident]types.Object{}, Implicits: map[ast.Node]types.Object{}, Selections: map[*ast.SelectorExpr]*types.Selection{}, Scopes: map[ast.Node]*types.Scope{}, FileVersions: map[*ast.File]string{}}" import "go/types" "go/ast" }
+    pub fn newInfo() (r ∈ Info) ensure r ↦ _ { host expr "&types.Info{Types: map[ast.Expr]types.TypeAndValue{}, Instances: map[*ast.Ident]types.Instance{}, Defs: map[*ast.Ident]types.Object{}, Uses: map[*ast.Ident]types.Object{}, Implicits: map[ast.Node]types.Object{}, Selections: map[*ast.SelectorExpr]*types.Selection{}, Scopes: map[ast.Node]*types.Scope{}, FileVersions: map[*ast.File]string{}}" import "go/types" "go/ast" }
     pub fn NewChecker(conf ∈ Config, fset ∈ `go/go/token`.FileSet, pkg ∈ Package, info ∈ Info) (Checker) { host expr "types.NewChecker(${conf}, ${fset}, ${pkg}, ${info})" import "go/types" }
     pub fn CheckExpr(fset ∈ `go/go/token`.FileSet, pkg ∈ Option(Package), pos ∈ 0..2^63-1, expr ∈ `go/go/ast`.Expr, info ∈ Info) (result.Result((), error)) { host expr "types.CheckExpr(${fset}, ${pkg}, token.Pos(${pos}), ${expr}, ${info})" import "go/types" "go/token" }
     pub fn Eval(fset ∈ `go/go/token`.FileSet, pkg ∈ Option(Package), pos ∈ 0..2^63-1, expr ∈ bytestring) (result.Result(TypeAndValue, error)) { host expr "types.Eval(${fset}, ${pkg}, token.Pos(${pos}), ${expr})" import "go/types" "go/token" }
@@ -227,39 +227,39 @@ module go/go/types {
     pub fn DefPredeclaredTestFuncs() () { host stmt "types.DefPredeclaredTestFuncs()" import "go/types" }
     // ------------------------------------------------------------ made
     // Go panics where a type is not of the shape a maker asks, and go/types has no function that says so: these say it
-    pub fn IsNamed(t ∈ Type) (Bool) pure { host expr "func(t types.Type) bool { _, ok := types.Unalias(t).(*types.Named); return ok }(${t})" import "go/types" }
-    pub fn IsGeneric(t ∈ Type) (Bool) pure { host expr "func(t types.Type) bool { switch t.(type) { case *types.Named, *types.Alias, *types.Signature: return true }; return false }(${t})" import "go/types" }
+    pub fn isNamed(t ∈ Type) (Bool) pure { host expr "func(t types.Type) bool { _, ok := types.Unalias(t).(*types.Named); return ok }(${t})" import "go/types" }
+    pub fn isGeneric(t ∈ Type) (Bool) pure { host expr "func(t types.Type) bool { switch t.(type) { case *types.Named, *types.Alias, *types.Signature: return true }; return false }(${t})" import "go/types" }
     // the last of a tuple is a slice, as a variadic function's last parameter is
-    pub fn EndsInSlice(t ∈ TupleType) (Bool) pure { host expr "func(t *types.Tuple) bool { if t.Len() == 0 { return false }; _, ok := t.At(t.Len() - 1).Type().Underlying().(*types.Slice); return ok }(${t})" import "go/types" }
+    pub fn endsInSlice(t ∈ tupleType) (Bool) pure { host expr "func(t *types.Tuple) bool { if t.Len() == 0 { return false }; _, ok := t.At(t.Len() - 1).Type().Underlying().(*types.Slice); return ok }(${t})" import "go/types" }
     // no two fields, or methods, have one Id, but for the fields named _
-    pub fn DistinctFields(vs ∈ Array(Var)) (Bool) pure { host expr "func(vs []*types.Var) bool { m := map[string]bool{}; for _, v := range vs { if v.Name() != \"_\" && m[v.Id()] { return false }; m[v.Id()] = true }; return true }(${vs})" import "go/types" }
-    pub fn DistinctMethods(fs ∈ Array(Func)) (Bool) pure { host expr "func(fs []*types.Func) bool { m := map[string]bool{}; for _, f := range fs { if m[f.Id()] { return false }; m[f.Id()] = true }; return true }(${fs})" import "go/types" }
+    pub fn distinctFields(vs ∈ Array(Var)) (Bool) pure { host expr "func(vs []*types.Var) bool { m := map[string]bool{}; for _, v := range vs { if v.Name() != \"_\" && m[v.Id()] { return false }; m[v.Id()] = true }; return true }(${vs})" import "go/types" }
+    pub fn distinctMethods(fs ∈ Array(Func)) (Bool) pure { host expr "func(fs []*types.Func) bool { m := map[string]bool{}; for _, f := range fs { if m[f.Id()] { return false }; m[f.Id()] = true }; return true }(${fs})" import "go/types" }
     // no two are one, and none is a type's already
-    pub fn Unbound(ts ∈ Array(TypeParam)) (Bool) pure { host expr "func(ts []*types.TypeParam) bool { m := map[*types.TypeParam]bool{}; for _, t := range ts { if m[t] || t.Index() >= 0 { return false }; m[t] = true }; return true }(${ts})" import "go/types" }
-    pub fn NewArray(elem ∈ Type, len ∈ -2^63..2^63-1) (r ∈ ArrayType) ensure !`go/go/types`.IsNamed(r) { host expr "types.NewArray(${elem}, int64(${len}))" import "go/types" }
-    pub fn NewSlice(elem ∈ Type) (r ∈ Slice) ensure !`go/go/types`.IsNamed(r) { host expr "types.NewSlice(${elem})" import "go/types" }
-    pub fn NewPointer(elem ∈ Type) (r ∈ Pointer) ensure !`go/go/types`.IsNamed(r) { host expr "types.NewPointer(${elem})" import "go/types" }
-    pub fn NewMap(key ∈ Type, elem ∈ Type) (r ∈ MapType) ensure !`go/go/types`.IsNamed(r) { host expr "types.NewMap(${key}, ${elem})" import "go/types" }
-    pub fn NewChan(dir ∈ 0..2, elem ∈ Type) (r ∈ `go/go/types`.Chan) ensure !`go/go/types`.IsNamed(r) { host expr "types.NewChan(types.ChanDir(${dir}), ${elem})" import "go/types" }
-    pub fn NewStruct(fields ∈ Array(Var), tags ∈ Array(bytestring)) (r ∈ Struct) where (len(fields) == 0 || `go/go/types`.DistinctFields(fields)) && len(tags) <= len(fields) ensure fields' == fields && tags' == tags && !`go/go/types`.IsNamed(r) { host expr "types.NewStruct(${fields}, ${tags})" import "go/types" }
-    pub fn NewTuple(x ∈ Array(Var)) (r ∈ TupleType) variadic ensure x' == x && !`go/go/types`.IsNamed(r) { host expr "types.NewTuple(${x}...)" import "go/types" }
-    pub fn NewSignatureType(recv ∈ Option(Var), recvTypeParams ∈ Array(TypeParam), typeParams ∈ Array(TypeParam), params ∈ TupleType, results ∈ TupleType, variadic_ ∈ Bool) (r ∈ Signature) where (!variadic_ || `go/go/types`.EndsInSlice(params)) && len(recvTypeParams) == 0 && (len(typeParams) == 0 || `go/go/types`.Unbound(typeParams)) ensure recvTypeParams' == recvTypeParams && typeParams' == typeParams && `go/go/types`.IsGeneric(r) && !`go/go/types`.IsNamed(r) { host expr "types.NewSignatureType(${recv}, ${recvTypeParams}, ${typeParams}, ${params}, ${results}, ${variadic_})" import "go/types" }
+    pub fn unbound(ts ∈ Array(TypeParam)) (Bool) pure { host expr "func(ts []*types.TypeParam) bool { m := map[*types.TypeParam]bool{}; for _, t := range ts { if m[t] || t.Index() >= 0 { return false }; m[t] = true }; return true }(${ts})" import "go/types" }
+    pub fn NewArray(elem ∈ Type, len ∈ -2^63..2^63-1) (r ∈ arrayType) ensure !`go/go/types`.isNamed(r) { host expr "types.NewArray(${elem}, int64(${len}))" import "go/types" }
+    pub fn NewSlice(elem ∈ Type) (r ∈ Slice) ensure !`go/go/types`.isNamed(r) { host expr "types.NewSlice(${elem})" import "go/types" }
+    pub fn NewPointer(elem ∈ Type) (r ∈ Pointer) ensure !`go/go/types`.isNamed(r) { host expr "types.NewPointer(${elem})" import "go/types" }
+    pub fn NewMap(key ∈ Type, elem ∈ Type) (r ∈ mapType) ensure !`go/go/types`.isNamed(r) { host expr "types.NewMap(${key}, ${elem})" import "go/types" }
+    pub fn NewChan(dir ∈ 0..2, elem ∈ Type) (r ∈ `go/go/types`.Chan) ensure !`go/go/types`.isNamed(r) { host expr "types.NewChan(types.ChanDir(${dir}), ${elem})" import "go/types" }
+    pub fn NewStruct(fields ∈ Array(Var), tags ∈ Array(bytestring)) (r ∈ Struct) where (len(fields) == 0 || `go/go/types`.distinctFields(fields)) && len(tags) <= len(fields) ensure fields' == fields && tags' == tags && !`go/go/types`.isNamed(r) { host expr "types.NewStruct(${fields}, ${tags})" import "go/types" }
+    pub fn NewTuple(x ∈ Array(Var)) (r ∈ tupleType) variadic ensure x' == x && !`go/go/types`.isNamed(r) { host expr "types.NewTuple(${x}...)" import "go/types" }
+    pub fn NewSignatureType(recv ∈ Option(Var), recvTypeParams ∈ Array(TypeParam), typeParams ∈ Array(TypeParam), params ∈ tupleType, results ∈ tupleType, variadic_ ∈ Bool) (r ∈ Signature) where (!variadic_ || `go/go/types`.endsInSlice(params)) && len(recvTypeParams) == 0 && (len(typeParams) == 0 || `go/go/types`.unbound(typeParams)) ensure recvTypeParams' == recvTypeParams && typeParams' == typeParams && `go/go/types`.isGeneric(r) && !`go/go/types`.isNamed(r) { host expr "types.NewSignatureType(${recv}, ${recvTypeParams}, ${typeParams}, ${params}, ${results}, ${variadic_})" import "go/types" }
     // deprecated for NewSignatureType
-    pub fn NewSignature(recv ∈ Option(Var), params ∈ TupleType, results ∈ TupleType, variadic_ ∈ Bool) (r ∈ Signature) where !variadic_ || `go/go/types`.EndsInSlice(params) ensure !`go/go/types`.IsNamed(r) { host expr "types.NewSignature(${recv}, ${params}, ${results}, ${variadic_})" import "go/types" }
+    pub fn NewSignature(recv ∈ Option(Var), params ∈ tupleType, results ∈ tupleType, variadic_ ∈ Bool) (r ∈ Signature) where !variadic_ || `go/go/types`.endsInSlice(params) ensure !`go/go/types`.isNamed(r) { host expr "types.NewSignature(${recv}, ${params}, ${results}, ${variadic_})" import "go/types" }
     // methods is sorted in place by the call, and kept: it is the host's after
-    pub fn NewInterfaceType(methods ∈ Array(Func), embeddeds ∈ Array(Type)) (r ∈ Interface) where len(methods) == 0 || `go/go/types`.DistinctMethods(methods) ensure methods' == methods && embeddeds' == embeddeds && !`go/go/types`.IsNamed(r) { host expr "types.NewInterfaceType(slices.Clone(${methods}), ${embeddeds})" import "go/types" "slices" }
-    pub fn NewInterface(methods ∈ Array(Func), embeddeds ∈ Array(Named)) (r ∈ Interface) where len(methods) == 0 || `go/go/types`.DistinctMethods(methods) ensure methods' == methods && embeddeds' == embeddeds && !`go/go/types`.IsNamed(r) { host expr "types.NewInterface(slices.Clone(${methods}), ${embeddeds})" import "go/types" "slices" }
+    pub fn NewInterfaceType(methods ∈ Array(Func), embeddeds ∈ Array(Type)) (r ∈ Interface) where len(methods) == 0 || `go/go/types`.distinctMethods(methods) ensure methods' == methods && embeddeds' == embeddeds && !`go/go/types`.isNamed(r) { host expr "types.NewInterfaceType(slices.Clone(${methods}), ${embeddeds})" import "go/types" "slices" }
+    pub fn NewInterface(methods ∈ Array(Func), embeddeds ∈ Array(Named)) (r ∈ Interface) where len(methods) == 0 || `go/go/types`.distinctMethods(methods) ensure methods' == methods && embeddeds' == embeddeds && !`go/go/types`.isNamed(r) { host expr "types.NewInterface(slices.Clone(${methods}), ${embeddeds})" import "go/types" "slices" }
     pub fn NewTerm(tilde ∈ Bool, typ ∈ Type) (Term) { host expr "types.NewTerm(${tilde}, ${typ})" import "go/types" }
-    pub fn NewUnion(terms ∈ Array(Term)) (r ∈ Union) where 0 < len(terms) ensure terms' == terms && !`go/go/types`.IsNamed(r) { host expr "types.NewUnion(${terms})" import "go/types" }
+    pub fn NewUnion(terms ∈ Array(Term)) (r ∈ Union) where 0 < len(terms) ensure terms' == terms && !`go/go/types`.isNamed(r) { host expr "types.NewUnion(${terms})" import "go/types" }
     // the type of a declared name. obj is a type's name whose type this is: Go's `NewNamed(NewTypeName(pos, pkg, name, nil), …)` is DeclareNamed
-    pub fn NewNamed(obj ∈ TypeName, underlying ∈ Type, methods ∈ Array(Func)) (r ∈ Named) where !`go/go/types`.IsNamed(underlying) ensure methods' == methods && `go/go/types`.IsGeneric(r) { host expr "types.NewNamed(${obj}, ${underlying}, ${methods})" import "go/types" }
-    pub fn NewAlias(obj ∈ TypeName, rhs ∈ Type) (r ∈ Alias) ensure `go/go/types`.IsGeneric(r) { host expr "types.NewAlias(${obj}, ${rhs})" import "go/types" }
+    pub fn NewNamed(obj ∈ TypeName, underlying ∈ Type, methods ∈ Array(Func)) (r ∈ Named) where !`go/go/types`.isNamed(underlying) ensure methods' == methods && `go/go/types`.isGeneric(r) { host expr "types.NewNamed(${obj}, ${underlying}, ${methods})" import "go/types" }
+    pub fn NewAlias(obj ∈ TypeName, rhs ∈ Type) (r ∈ Alias) ensure `go/go/types`.isGeneric(r) { host expr "types.NewAlias(${obj}, ${rhs})" import "go/types" }
     pub fn NewTypeParam(obj ∈ TypeName, constraint ∈ Type) (TypeParam) { host expr "types.NewTypeParam(${obj}, ${constraint})" import "go/types" }
-    pub fn DeclareNamed(pos ∈ 0..2^63-1, pkg ∈ Option(Package), name ∈ bytestring, underlying ∈ Type) (r ∈ Named) where !`go/go/types`.IsNamed(underlying) ensure `go/go/types`.IsGeneric(r) { host expr "types.NewNamed(types.NewTypeName(token.Pos(${pos}), ${pkg}, ${name}, nil), ${underlying}, nil)" import "go/types" "go/token" }
-    pub fn DeclareAlias(pos ∈ 0..2^63-1, pkg ∈ Option(Package), name ∈ bytestring, rhs ∈ Type) (r ∈ Alias) ensure `go/go/types`.IsGeneric(r) { host expr "types.NewAlias(types.NewTypeName(token.Pos(${pos}), ${pkg}, ${name}, nil), ${rhs})" import "go/types" "go/token" }
-    pub fn DeclareTypeParam(pos ∈ 0..2^63-1, pkg ∈ Option(Package), name ∈ bytestring, constraint ∈ Type) (TypeParam) { host expr "types.NewTypeParam(types.NewTypeName(token.Pos(${pos}), ${pkg}, ${name}, nil), ${constraint})" import "go/types" "go/token" }
+    pub fn declareNamed(pos ∈ 0..2^63-1, pkg ∈ Option(Package), name ∈ bytestring, underlying ∈ Type) (r ∈ Named) where !`go/go/types`.isNamed(underlying) ensure `go/go/types`.isGeneric(r) { host expr "types.NewNamed(types.NewTypeName(token.Pos(${pos}), ${pkg}, ${name}, nil), ${underlying}, nil)" import "go/types" "go/token" }
+    pub fn declareAlias(pos ∈ 0..2^63-1, pkg ∈ Option(Package), name ∈ bytestring, rhs ∈ Type) (r ∈ Alias) ensure `go/go/types`.isGeneric(r) { host expr "types.NewAlias(types.NewTypeName(token.Pos(${pos}), ${pkg}, ${name}, nil), ${rhs})" import "go/types" "go/token" }
+    pub fn declareTypeParam(pos ∈ 0..2^63-1, pkg ∈ Option(Package), name ∈ bytestring, constraint ∈ Type) (TypeParam) { host expr "types.NewTypeParam(types.NewTypeName(token.Pos(${pos}), ${pkg}, ${name}, nil), ${constraint})" import "go/types" "go/token" }
     // a type at its arguments, whose number and constraints are checked: a program that does not ask the check may be answered a panic later
-    pub fn Instantiate(ctxt ∈ Context, orig ∈ Type, targs ∈ Array(Type), validate ∈ Bool) (result.Result(Type, error)) where validate && 0 < len(targs) && `go/go/types`.IsGeneric(orig) ensure targs' == targs { host expr "types.Instantiate(${ctxt}, ${orig}, ${targs}, ${validate})" import "go/types" }
+    pub fn Instantiate(ctxt ∈ Context, orig ∈ Type, targs ∈ Array(Type), validate ∈ Bool) (result.Result(Type, error)) where validate && 0 < len(targs) && `go/go/types`.isGeneric(orig) ensure targs' == targs { host expr "types.Instantiate(${ctxt}, ${orig}, ${targs}, ${validate})" import "go/types" }
     pub fn NewTypeName(pos ∈ 0..2^63-1, pkg ∈ Option(Package), name ∈ bytestring, typ ∈ Type) (TypeName) { host expr "types.NewTypeName(token.Pos(${pos}), ${pkg}, ${name}, ${typ})" import "go/types" "go/token" }
     pub fn NewVar(pos ∈ 0..2^63-1, pkg ∈ Option(Package), name ∈ bytestring, typ ∈ Type) (Var) { host expr "types.NewVar(token.Pos(${pos}), ${pkg}, ${name}, ${typ})" import "go/types" "go/token" }
     pub fn NewParam(pos ∈ 0..2^63-1, pkg ∈ Option(Package), name ∈ bytestring, typ ∈ Type) (Var) { host expr "types.NewParam(token.Pos(${pos}), ${pkg}, ${name}, ${typ})" import "go/types" "go/token" }
@@ -270,48 +270,48 @@ module go/go/types {
     pub fn NewPkgName(pos ∈ 0..2^63-1, pkg ∈ Option(Package), name ∈ bytestring, imported ∈ Package) (PkgName) { host expr "types.NewPkgName(token.Pos(${pos}), ${pkg}, ${name}, ${imported})" import "go/types" "go/token" }
     pub fn NewPackage(path ∈ bytestring, name ∈ bytestring) (Package) { host expr "types.NewPackage(${path}, ${name})" import "go/types" }
     pub fn NewScope(parent ∈ Option(Scope), pos ∈ 0..2^63-1, end ∈ 0..2^63-1, comment ∈ bytestring) (Scope) { host expr "types.NewScope(${parent}, token.Pos(${pos}), token.Pos(${end}), ${comment})" import "go/types" "go/token" }
-    pub fn StdSizesOf(wordSize ∈ 4..64, maxAlign ∈ 1..64) (StdSizes) { host expr "&types.StdSizes{WordSize: int64(${wordSize}), MaxAlign: int64(${maxAlign})}" import "go/types" }
-    pub fn NewHasher() (Hasher) pure { host expr "types.Hasher{}" import "go/types" }
-    pub fn NewHasherIgnoreTags() (HasherIgnoreTags) pure { host expr "types.HasherIgnoreTags{}" import "go/types" }
+    pub fn stdSizesOf(wordSize ∈ 4..64, maxAlign ∈ 1..64) (StdSizes) { host expr "&types.StdSizes{WordSize: int64(${wordSize}), MaxAlign: int64(${maxAlign})}" import "go/types" }
+    pub fn newHasher() (Hasher) pure { host expr "types.Hasher{}" import "go/types" }
+    pub fn newHasherIgnoreTags() (HasherIgnoreTags) pure { host expr "types.HasherIgnoreTags{}" import "go/types" }
 
     module Type {
-        pub fn Underlying(self ∈ `go/go/types`.Type) (r ∈ `go/go/types`.Type) pure ensure !`go/go/types`.IsNamed(r) { host expr "${self}.Underlying()" }
+        pub fn Underlying(self ∈ `go/go/types`.Type) (r ∈ `go/go/types`.Type) pure ensure !`go/go/types`.isNamed(r) { host expr "${self}.Underlying()" }
         pub fn String(self ∈ `go/go/types`.Type) (bytestring) pure { host expr "${self}.String()" }
     }
     module Basic {
         pub fn Kind(self ∈ `go/go/types`.Basic) (0..25) pure { host expr "${self}.Kind()" }
         pub fn Info(self ∈ `go/go/types`.Basic) (0..127) pure { host expr "${self}.Info()" }
         pub fn Name(self ∈ `go/go/types`.Basic) (bytestring) pure { host expr "${self}.Name()" }
-        pub fn Underlying(self ∈ `go/go/types`.Basic) (r ∈ `go/go/types`.Type) pure ensure !`go/go/types`.IsNamed(r) { host expr "${self}.Underlying()" }
+        pub fn Underlying(self ∈ `go/go/types`.Basic) (r ∈ `go/go/types`.Type) pure ensure !`go/go/types`.isNamed(r) { host expr "${self}.Underlying()" }
         pub fn String(self ∈ `go/go/types`.Basic) (bytestring) pure { host expr "${self}.String()" }
     }
-    module ArrayType {
+    module arrayType {
         // negative where it is not known
-        pub fn Len(self ∈ `go/go/types`.ArrayType) (-2^63..2^63-1) pure { host expr "${self}.Len()" }
-        pub fn Elem(self ∈ `go/go/types`.ArrayType) (`go/go/types`.Type) pure { host expr "${self}.Elem()" }
-        pub fn Underlying(self ∈ `go/go/types`.ArrayType) (r ∈ `go/go/types`.Type) pure ensure !`go/go/types`.IsNamed(r) { host expr "${self}.Underlying()" }
-        pub fn String(self ∈ `go/go/types`.ArrayType) (bytestring) pure { host expr "${self}.String()" }
+        pub fn Len(self ∈ `go/go/types`.arrayType) (-2^63..2^63-1) pure { host expr "${self}.Len()" }
+        pub fn Elem(self ∈ `go/go/types`.arrayType) (`go/go/types`.Type) pure { host expr "${self}.Elem()" }
+        pub fn Underlying(self ∈ `go/go/types`.arrayType) (r ∈ `go/go/types`.Type) pure ensure !`go/go/types`.isNamed(r) { host expr "${self}.Underlying()" }
+        pub fn String(self ∈ `go/go/types`.arrayType) (bytestring) pure { host expr "${self}.String()" }
     }
     module Slice {
         pub fn Elem(self ∈ `go/go/types`.Slice) (`go/go/types`.Type) pure { host expr "${self}.Elem()" }
-        pub fn Underlying(self ∈ `go/go/types`.Slice) (r ∈ `go/go/types`.Type) pure ensure !`go/go/types`.IsNamed(r) { host expr "${self}.Underlying()" }
+        pub fn Underlying(self ∈ `go/go/types`.Slice) (r ∈ `go/go/types`.Type) pure ensure !`go/go/types`.isNamed(r) { host expr "${self}.Underlying()" }
         pub fn String(self ∈ `go/go/types`.Slice) (bytestring) pure { host expr "${self}.String()" }
     }
     module Pointer {
         pub fn Elem(self ∈ `go/go/types`.Pointer) (`go/go/types`.Type) pure { host expr "${self}.Elem()" }
-        pub fn Underlying(self ∈ `go/go/types`.Pointer) (r ∈ `go/go/types`.Type) pure ensure !`go/go/types`.IsNamed(r) { host expr "${self}.Underlying()" }
+        pub fn Underlying(self ∈ `go/go/types`.Pointer) (r ∈ `go/go/types`.Type) pure ensure !`go/go/types`.isNamed(r) { host expr "${self}.Underlying()" }
         pub fn String(self ∈ `go/go/types`.Pointer) (bytestring) pure { host expr "${self}.String()" }
     }
-    module MapType {
-        pub fn Key(self ∈ `go/go/types`.MapType) (`go/go/types`.Type) pure { host expr "${self}.Key()" }
-        pub fn Elem(self ∈ `go/go/types`.MapType) (`go/go/types`.Type) pure { host expr "${self}.Elem()" }
-        pub fn Underlying(self ∈ `go/go/types`.MapType) (r ∈ `go/go/types`.Type) pure ensure !`go/go/types`.IsNamed(r) { host expr "${self}.Underlying()" }
-        pub fn String(self ∈ `go/go/types`.MapType) (bytestring) pure { host expr "${self}.String()" }
+    module mapType {
+        pub fn Key(self ∈ `go/go/types`.mapType) (`go/go/types`.Type) pure { host expr "${self}.Key()" }
+        pub fn Elem(self ∈ `go/go/types`.mapType) (`go/go/types`.Type) pure { host expr "${self}.Elem()" }
+        pub fn Underlying(self ∈ `go/go/types`.mapType) (r ∈ `go/go/types`.Type) pure ensure !`go/go/types`.isNamed(r) { host expr "${self}.Underlying()" }
+        pub fn String(self ∈ `go/go/types`.mapType) (bytestring) pure { host expr "${self}.String()" }
     }
     module Chan {
         pub fn Dir(self ∈ `go/go/types`.Chan) (0..2) pure { host expr "${self}.Dir()" }
         pub fn Elem(self ∈ `go/go/types`.Chan) (`go/go/types`.Type) pure { host expr "${self}.Elem()" }
-        pub fn Underlying(self ∈ `go/go/types`.Chan) (r ∈ `go/go/types`.Type) pure ensure !`go/go/types`.IsNamed(r) { host expr "${self}.Underlying()" }
+        pub fn Underlying(self ∈ `go/go/types`.Chan) (r ∈ `go/go/types`.Type) pure ensure !`go/go/types`.isNamed(r) { host expr "${self}.Underlying()" }
         pub fn String(self ∈ `go/go/types`.Chan) (bytestring) pure { host expr "${self}.String()" }
     }
     module Struct {
@@ -319,24 +319,24 @@ module go/go/types {
         pub fn Field(self ∈ `go/go/types`.Struct, i ∈ Word) (`go/go/types`.Var) pure where 0 <= i && i < `go/go/types/Struct`.NumFields(self) { host expr "${self}.Field(${i})" }
         pub fn Tag(self ∈ `go/go/types`.Struct, i ∈ Word) (bytestring) pure where 0 <= i && i < `go/go/types/Struct`.NumFields(self) { host expr "${self}.Tag(${i})" }
         pub fn Fields(self ∈ `go/go/types`.Struct, yield ∈ fn(x ∈ `go/go/types`.Var) (Bool) ordered) () ensure yield' ↦ _ { host stmt "${self}.Fields()(${yield})" }
-        pub fn Underlying(self ∈ `go/go/types`.Struct) (r ∈ `go/go/types`.Type) pure ensure !`go/go/types`.IsNamed(r) { host expr "${self}.Underlying()" }
+        pub fn Underlying(self ∈ `go/go/types`.Struct) (r ∈ `go/go/types`.Type) pure ensure !`go/go/types`.isNamed(r) { host expr "${self}.Underlying()" }
         pub fn String(self ∈ `go/go/types`.Struct) (bytestring) pure { host expr "${self}.String()" }
     }
-    module TupleType {
-        pub fn Len(self ∈ `go/go/types`.TupleType) (0..2^63-1) pure { host expr "${self}.Len()" }
-        pub fn At(self ∈ `go/go/types`.TupleType, i ∈ Word) (`go/go/types`.Var) pure where 0 <= i && i < `go/go/types/TupleType`.Len(self) { host expr "${self}.At(${i})" }
-        pub fn Variables(self ∈ `go/go/types`.TupleType, yield ∈ fn(x ∈ `go/go/types`.Var) (Bool) ordered) () ensure yield' ↦ _ { host stmt "${self}.Variables()(${yield})" }
-        pub fn Underlying(self ∈ `go/go/types`.TupleType) (r ∈ `go/go/types`.Type) pure ensure !`go/go/types`.IsNamed(r) { host expr "${self}.Underlying()" }
-        pub fn String(self ∈ `go/go/types`.TupleType) (bytestring) pure { host expr "${self}.String()" }
+    module tupleType {
+        pub fn Len(self ∈ `go/go/types`.tupleType) (0..2^63-1) pure { host expr "${self}.Len()" }
+        pub fn At(self ∈ `go/go/types`.tupleType, i ∈ Word) (`go/go/types`.Var) pure where 0 <= i && i < `go/go/types/tupleType`.Len(self) { host expr "${self}.At(${i})" }
+        pub fn Variables(self ∈ `go/go/types`.tupleType, yield ∈ fn(x ∈ `go/go/types`.Var) (Bool) ordered) () ensure yield' ↦ _ { host stmt "${self}.Variables()(${yield})" }
+        pub fn Underlying(self ∈ `go/go/types`.tupleType) (r ∈ `go/go/types`.Type) pure ensure !`go/go/types`.isNamed(r) { host expr "${self}.Underlying()" }
+        pub fn String(self ∈ `go/go/types`.tupleType) (bytestring) pure { host expr "${self}.String()" }
     }
     module Signature {
-        pub fn Params(self ∈ `go/go/types`.Signature) (`go/go/types`.TupleType) pure { host expr "${self}.Params()" }
-        pub fn Results(self ∈ `go/go/types`.Signature) (`go/go/types`.TupleType) pure { host expr "${self}.Results()" }
+        pub fn Params(self ∈ `go/go/types`.Signature) (`go/go/types`.tupleType) pure { host expr "${self}.Params()" }
+        pub fn Results(self ∈ `go/go/types`.Signature) (`go/go/types`.tupleType) pure { host expr "${self}.Results()" }
         pub fn Recv(self ∈ `go/go/types`.Signature) (Option(`go/go/types`.Var)) pure { host expr "${self}.Recv()" }
         pub fn TypeParams(self ∈ `go/go/types`.Signature) (`go/go/types`.TypeParamList) pure { host expr "${self}.TypeParams()" }
         pub fn RecvTypeParams(self ∈ `go/go/types`.Signature) (`go/go/types`.TypeParamList) pure { host expr "${self}.RecvTypeParams()" }
         pub fn Variadic(self ∈ `go/go/types`.Signature) (Bool) pure { host expr "${self}.Variadic()" }
-        pub fn Underlying(self ∈ `go/go/types`.Signature) (r ∈ `go/go/types`.Type) pure ensure !`go/go/types`.IsNamed(r) { host expr "${self}.Underlying()" }
+        pub fn Underlying(self ∈ `go/go/types`.Signature) (r ∈ `go/go/types`.Type) pure ensure !`go/go/types`.isNamed(r) { host expr "${self}.Underlying()" }
         pub fn String(self ∈ `go/go/types`.Signature) (bytestring) pure { host expr "${self}.String()" }
     }
     module Interface {
@@ -356,7 +356,7 @@ module go/go/types {
         pub fn EmbeddedTypes(self ∈ `go/go/types`.Interface, yield ∈ fn(x ∈ `go/go/types`.Type) (Bool) ordered) () ensure yield' ↦ _ { host stmt "${self}.EmbeddedTypes()(${yield})" }
         pub fn MarkImplicit(self ∈ `go/go/types`.Interface) (`go/go/types`.Interface) { host stmt "${self}.MarkImplicit()" }
         pub fn Complete(self ∈ `go/go/types`.Interface) (`go/go/types`.Interface) { host expr "${self}.Complete()" }
-        pub fn Underlying(self ∈ `go/go/types`.Interface) (r ∈ `go/go/types`.Type) pure ensure !`go/go/types`.IsNamed(r) { host expr "${self}.Underlying()" }
+        pub fn Underlying(self ∈ `go/go/types`.Interface) (r ∈ `go/go/types`.Type) pure ensure !`go/go/types`.isNamed(r) { host expr "${self}.Underlying()" }
         pub fn String(self ∈ `go/go/types`.Interface) (bytestring) pure { host expr "${self}.String()" }
     }
     module Named {
@@ -367,12 +367,12 @@ module go/go/types {
         pub fn Methods(self ∈ `go/go/types`.Named, yield ∈ fn(x ∈ `go/go/types`.Func) (Bool) ordered) () ensure yield' ↦ _ { host stmt "${self}.Methods()(${yield})" }
         pub fn TypeParams(self ∈ `go/go/types`.Named) (`go/go/types`.TypeParamList) pure { host expr "${self}.TypeParams()" }
         pub fn TypeArgs(self ∈ `go/go/types`.Named) (`go/go/types`.TypeList) pure { host expr "${self}.TypeArgs()" }
-        pub fn SetUnderlying(self ∈ `go/go/types`.Named, u ∈ `go/go/types`.Type) (`go/go/types`.Named) where `go/go/types/TypeList`.Len(`go/go/types/Named`.TypeArgs(self)) == 0 && !`go/go/types`.IsNamed(u) { host stmt "${self}.SetUnderlying(${u})" }
-        pub fn SetTypeParams(self ∈ `go/go/types`.Named, tparams ∈ Array(`go/go/types`.TypeParam)) (`go/go/types`.Named) where `go/go/types/TypeList`.Len(`go/go/types/Named`.TypeArgs(self)) == 0 && `go/go/types`.Unbound(tparams) ensure tparams' == tparams { host stmt "${self}.SetTypeParams(${tparams})" }
+        pub fn SetUnderlying(self ∈ `go/go/types`.Named, u ∈ `go/go/types`.Type) (`go/go/types`.Named) where `go/go/types/TypeList`.Len(`go/go/types/Named`.TypeArgs(self)) == 0 && !`go/go/types`.isNamed(u) { host stmt "${self}.SetUnderlying(${u})" }
+        pub fn SetTypeParams(self ∈ `go/go/types`.Named, tparams ∈ Array(`go/go/types`.TypeParam)) (`go/go/types`.Named) where `go/go/types/TypeList`.Len(`go/go/types/Named`.TypeArgs(self)) == 0 && `go/go/types`.unbound(tparams) ensure tparams' == tparams { host stmt "${self}.SetTypeParams(${tparams})" }
         // whether the method's package is the type's, which AddMethod asks
-        pub fn Takes(self ∈ `go/go/types`.Named, m ∈ `go/go/types`.Func) (Bool) pure { host expr "func(t *types.Named, m *types.Func) bool { a, b := t.Obj().Pkg(), m.Pkg(); if a == nil || b == nil { return a == b }; return a.Path() == b.Path() }(${self}, ${m})" import "go/types" }
-        pub fn AddMethod(self ∈ `go/go/types`.Named, m ∈ `go/go/types`.Func) (`go/go/types`.Named) where `go/go/types/TypeList`.Len(`go/go/types/Named`.TypeArgs(self)) == 0 && `go/go/types/Named`.Takes(self, m) { host stmt "${self}.AddMethod(${m})" }
-        pub fn Underlying(self ∈ `go/go/types`.Named) (r ∈ `go/go/types`.Type) pure ensure !`go/go/types`.IsNamed(r) { host expr "${self}.Underlying()" }
+        pub fn takes(self ∈ `go/go/types`.Named, m ∈ `go/go/types`.Func) (Bool) pure { host expr "func(t *types.Named, m *types.Func) bool { a, b := t.Obj().Pkg(), m.Pkg(); if a == nil || b == nil { return a == b }; return a.Path() == b.Path() }(${self}, ${m})" import "go/types" }
+        pub fn AddMethod(self ∈ `go/go/types`.Named, m ∈ `go/go/types`.Func) (`go/go/types`.Named) where `go/go/types/TypeList`.Len(`go/go/types/Named`.TypeArgs(self)) == 0 && `go/go/types/Named`.takes(self, m) { host stmt "${self}.AddMethod(${m})" }
+        pub fn Underlying(self ∈ `go/go/types`.Named) (r ∈ `go/go/types`.Type) pure ensure !`go/go/types`.isNamed(r) { host expr "${self}.Underlying()" }
         pub fn String(self ∈ `go/go/types`.Named) (bytestring) pure { host expr "${self}.String()" }
     }
     module Alias {
@@ -381,8 +381,8 @@ module go/go/types {
         pub fn Rhs(self ∈ `go/go/types`.Alias) (`go/go/types`.Type) pure { host expr "${self}.Rhs()" }
         pub fn TypeParams(self ∈ `go/go/types`.Alias) (`go/go/types`.TypeParamList) pure { host expr "${self}.TypeParams()" }
         pub fn TypeArgs(self ∈ `go/go/types`.Alias) (`go/go/types`.TypeList) pure { host expr "${self}.TypeArgs()" }
-        pub fn SetTypeParams(self ∈ `go/go/types`.Alias, tparams ∈ Array(`go/go/types`.TypeParam)) (`go/go/types`.Alias) where `go/go/types/TypeList`.Len(`go/go/types/Alias`.TypeArgs(self)) == 0 && `go/go/types`.Unbound(tparams) ensure tparams' == tparams { host stmt "${self}.SetTypeParams(${tparams})" }
-        pub fn Underlying(self ∈ `go/go/types`.Alias) (r ∈ `go/go/types`.Type) pure ensure !`go/go/types`.IsNamed(r) { host expr "${self}.Underlying()" }
+        pub fn SetTypeParams(self ∈ `go/go/types`.Alias, tparams ∈ Array(`go/go/types`.TypeParam)) (`go/go/types`.Alias) where `go/go/types/TypeList`.Len(`go/go/types/Alias`.TypeArgs(self)) == 0 && `go/go/types`.unbound(tparams) ensure tparams' == tparams { host stmt "${self}.SetTypeParams(${tparams})" }
+        pub fn Underlying(self ∈ `go/go/types`.Alias) (r ∈ `go/go/types`.Type) pure ensure !`go/go/types`.isNamed(r) { host expr "${self}.Underlying()" }
         pub fn String(self ∈ `go/go/types`.Alias) (bytestring) pure { host expr "${self}.String()" }
     }
     module TypeParam {
@@ -391,14 +391,14 @@ module go/go/types {
         pub fn Index(self ∈ `go/go/types`.TypeParam) (Word) pure { host expr "${self}.Index()" }
         pub fn Constraint(self ∈ `go/go/types`.TypeParam) (`go/go/types`.Type) pure { host expr "${self}.Constraint()" }
         pub fn SetConstraint(self ∈ `go/go/types`.TypeParam, bound ∈ `go/go/types`.Type) (`go/go/types`.TypeParam) { host stmt "${self}.SetConstraint(${bound})" }
-        pub fn Underlying(self ∈ `go/go/types`.TypeParam) (r ∈ `go/go/types`.Type) pure ensure !`go/go/types`.IsNamed(r) { host expr "${self}.Underlying()" }
+        pub fn Underlying(self ∈ `go/go/types`.TypeParam) (r ∈ `go/go/types`.Type) pure ensure !`go/go/types`.isNamed(r) { host expr "${self}.Underlying()" }
         pub fn String(self ∈ `go/go/types`.TypeParam) (bytestring) pure { host expr "${self}.String()" }
     }
     module Union {
         pub fn Len(self ∈ `go/go/types`.Union) (0..2^63-1) pure { host expr "${self}.Len()" }
         pub fn Term(self ∈ `go/go/types`.Union, i ∈ Word) (`go/go/types`.Term) pure where 0 <= i && i < `go/go/types/Union`.Len(self) { host expr "${self}.Term(${i})" }
         pub fn Terms(self ∈ `go/go/types`.Union, yield ∈ fn(x ∈ `go/go/types`.Term) (Bool) ordered) () ensure yield' ↦ _ { host stmt "${self}.Terms()(${yield})" }
-        pub fn Underlying(self ∈ `go/go/types`.Union) (r ∈ `go/go/types`.Type) pure ensure !`go/go/types`.IsNamed(r) { host expr "${self}.Underlying()" }
+        pub fn Underlying(self ∈ `go/go/types`.Union) (r ∈ `go/go/types`.Type) pure ensure !`go/go/types`.isNamed(r) { host expr "${self}.Underlying()" }
         pub fn String(self ∈ `go/go/types`.Union) (bytestring) pure { host expr "${self}.String()" }
     }
     module Term {
@@ -574,23 +574,23 @@ module go/go/types {
         // the package, complete where there is no error, and the first error, a types.Error
         pub fn Check(self ∈ `go/go/types`.Config, path ∈ bytestring, fset ∈ `go/go/token`.FileSet, files ∈ Array(`go/go/ast`.File), info ∈ `go/go/types`.Info) (`go/go/types`.Package × Option(error)) ensure files' == files { host expr "${self}.Check(${path}, ${fset}, ${files}, ${info})" }
         // Check with Config.Error a function that puts each error in a list, so each and not the first: self is as it was
-        pub fn CheckAll(self ∈ `go/go/types`.Config, path ∈ bytestring, fset ∈ `go/go/token`.FileSet, files ∈ Array(`go/go/ast`.File), info ∈ `go/go/types`.Info) (p ∈ `go/go/types`.Package, es ∈ Array(error)) ensure files' == files && es ↦ _ { host expr "func(c types.Config, path string, fset *token.FileSet, files []*ast.File, info *types.Info) (*types.Package, []error) { var es []error; c.Error = func(e error) { es = append(es, e) }; p, _ := c.Check(path, fset, files, info); return p, es }(*${self}, ${path}, ${fset}, ${files}, ${info})" import "go/types" "go/token" "go/ast" }
+        pub fn checkAll(self ∈ `go/go/types`.Config, path ∈ bytestring, fset ∈ `go/go/token`.FileSet, files ∈ Array(`go/go/ast`.File), info ∈ `go/go/types`.Info) (p ∈ `go/go/types`.Package, es ∈ Array(error)) ensure files' == files && es ↦ _ { host expr "func(c types.Config, path string, fset *token.FileSet, files []*ast.File, info *types.Info) (*types.Package, []error) { var es []error; c.Error = func(e error) { es = append(es, e) }; p, _ := c.Check(path, fset, files, info); return p, es }(*${self}, ${path}, ${fset}, ${files}, ${info})" import "go/types" "go/token" "go/ast" }
         // err is a types.Error, asked by go.as; one whose text begins with a tab is of the one before it
-        pub set ErrorFunc = fn(err ∈ error) ()
-        pub fn SetError(self ∈ `go/go/types`.Config, f ∈ ErrorFunc) (`go/go/types`.Config) { host stmt "${self}.Error = ${f}" }
+        pub set errorFunc = fn(err ∈ error) ()
+        pub fn setError(self ∈ `go/go/types`.Config, f ∈ errorFunc) (`go/go/types`.Config) { host stmt "${self}.Error = ${f}" }
         pub fn GoVersion(self ∈ `go/go/types`.Config) (bytestring) pure { host expr "${self}.GoVersion" }
-        pub fn SetGoVersion(self ∈ `go/go/types`.Config, x ∈ bytestring) (`go/go/types`.Config) { host stmt "${self}.GoVersion = ${x}" }
+        pub fn setGoVersion(self ∈ `go/go/types`.Config, x ∈ bytestring) (`go/go/types`.Config) { host stmt "${self}.GoVersion = ${x}" }
         pub fn IgnoreFuncBodies(self ∈ `go/go/types`.Config) (Bool) pure { host expr "${self}.IgnoreFuncBodies" }
-        pub fn SetIgnoreFuncBodies(self ∈ `go/go/types`.Config, x ∈ Bool) (`go/go/types`.Config) { host stmt "${self}.IgnoreFuncBodies = ${x}" }
+        pub fn setIgnoreFuncBodies(self ∈ `go/go/types`.Config, x ∈ Bool) (`go/go/types`.Config) { host stmt "${self}.IgnoreFuncBodies = ${x}" }
         pub fn FakeImportC(self ∈ `go/go/types`.Config) (Bool) pure { host expr "${self}.FakeImportC" }
-        pub fn SetFakeImportC(self ∈ `go/go/types`.Config, x ∈ Bool) (`go/go/types`.Config) { host stmt "${self}.FakeImportC = ${x}" }
+        pub fn setFakeImportC(self ∈ `go/go/types`.Config, x ∈ Bool) (`go/go/types`.Config) { host stmt "${self}.FakeImportC = ${x}" }
         pub fn DisableUnusedImportCheck(self ∈ `go/go/types`.Config) (Bool) pure { host expr "${self}.DisableUnusedImportCheck" }
-        pub fn SetDisableUnusedImportCheck(self ∈ `go/go/types`.Config, x ∈ Bool) (`go/go/types`.Config) { host stmt "${self}.DisableUnusedImportCheck = ${x}" }
+        pub fn setDisableUnusedImportCheck(self ∈ `go/go/types`.Config, x ∈ Bool) (`go/go/types`.Config) { host stmt "${self}.DisableUnusedImportCheck = ${x}" }
         pub fn Importer(self ∈ `go/go/types`.Config) (Option(`go/go/types`.Importer)) pure { host expr "${self}.Importer" }
-        pub fn SetImporter(self ∈ `go/go/types`.Config, x ∈ `go/go/types`.Importer) (`go/go/types`.Config) { host stmt "${self}.Importer = ${x}" }
+        pub fn setImporter(self ∈ `go/go/types`.Config, x ∈ `go/go/types`.Importer) (`go/go/types`.Config) { host stmt "${self}.Importer = ${x}" }
         pub fn Sizes(self ∈ `go/go/types`.Config) (Option(`go/go/types`.Sizes)) pure { host expr "${self}.Sizes" }
-        pub fn SetSizes(self ∈ `go/go/types`.Config, x ∈ `go/go/types`.Sizes) (`go/go/types`.Config) { host stmt "${self}.Sizes = ${x}" }
-        pub fn SetContext(self ∈ `go/go/types`.Config, x ∈ `go/go/types`.Context) (`go/go/types`.Config) { host stmt "${self}.Context = ${x}" }
+        pub fn setSizes(self ∈ `go/go/types`.Config, x ∈ `go/go/types`.Sizes) (`go/go/types`.Config) { host stmt "${self}.Sizes = ${x}" }
+        pub fn setContext(self ∈ `go/go/types`.Config, x ∈ `go/go/types`.Context) (`go/go/types`.Config) { host stmt "${self}.Context = ${x}" }
     }
     module Checker {
         use result

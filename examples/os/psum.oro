@@ -62,15 +62,15 @@ export fn main() {
     jobs = flag.Int("j", runtime.NumCPU(), "how many files are read at once")
     flag.Parse()
     files = flag.Args()
-    n = flag.IntValue(jobs)
+    n = flag.intValue(jobs)
     if n < 1 || len(files) == 0 {
         ignore(fmt.Fprintln(gos.Stderr(), "usage: psum [-j N] FILE..."))
         gos.Exit(2)
     } else {
-        next = atomic.NewInt64()
-        bad = atomic.NewInt64()
-        sums = sync.NewMap()
-        all = sync.NewWaitGroup()
+        next = atomic.newInt64()
+        bad = atomic.newInt64()
+        sums = sync.newMap()
+        all = sync.newWaitGroup()
         loop k = 0 { k >= n || k >= len(files) -> (); else -> { ignore(WaitGroup.Go(all, fn() { work(files, next, sums, bad) })); again(k + 1) } }
         ignore(WaitGroup.Wait(all))
         loop i = 0 {

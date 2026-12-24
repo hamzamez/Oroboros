@@ -46,7 +46,7 @@ module go/net/http/httptest {
         // none before StartTLS, or where the server speaks plain HTTP
         pub fn TLS(self ∈ `go/net/http/httptest`.Server) (Option(`go/crypto/tls`.Config)) pure { host expr "${self}.TLS" }
         // the settings a server not yet started will have
-        pub fn SetTLS(self ∈ `go/net/http/httptest`.Server, v ∈ `go/crypto/tls`.Config) (`go/net/http/httptest`.Server) { host stmt "${self}.TLS = ${v}" }
+        pub fn setTLS(self ∈ `go/net/http/httptest`.Server, v ∈ `go/crypto/tls`.Config) (`go/net/http/httptest`.Server) { host stmt "${self}.TLS = ${v}" }
         pub fn Certificate(self ∈ `go/net/http/httptest`.Server) (Option(`go/crypto/x509`.Certificate)) pure { host expr "${self}.Certificate()" }
         // http://127.0.0.1:PORT, set once the server is started, and "" before
         pub fn URL(self ∈ `go/net/http/httptest`.Server) (bytestring) pure { host expr "${self}.URL" }
@@ -54,7 +54,7 @@ module go/net/http/httptest {
         pub fn Config(self ∈ `go/net/http/httptest`.Server) (`go/net/http`.Server) pure { host expr "${self}.Config" }
         pub fn EnableHTTP2(self ∈ `go/net/http/httptest`.Server) (Bool) pure { host expr "${self}.EnableHTTP2" }
         // before it is started
-        pub fn SetEnableHTTP2(self ∈ `go/net/http/httptest`.Server, v ∈ Bool) (`go/net/http/httptest`.Server) { host stmt "${self}.EnableHTTP2 = ${v}" }
+        pub fn setEnableHTTP2(self ∈ `go/net/http/httptest`.Server, v ∈ Bool) (`go/net/http/httptest`.Server) { host stmt "${self}.EnableHTTP2 = ${v}" }
         // a server started twice is a panic
         pub fn Start(self ∈ `go/net/http/httptest`.Server) (`go/net/http/httptest`.Server) { host stmt "${self}.Start()" }
         pub fn StartTLS(self ∈ `go/net/http/httptest`.Server) (`go/net/http/httptest`.Server) { host stmt "${self}.StartTLS()" }

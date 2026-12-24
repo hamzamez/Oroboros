@@ -17,5 +17,5 @@ module go/crypto/sha1 {
     }
     pub fn New() (r ∈ `go/hash`.Hash) ensure `go/hash`.size(r) == 20 { host expr "sha1.New()" import "crypto/sha1" }
     // New itself, the constructor as a value of its host type (2A): what crypto/hmac's New is given, HMAC-SHA1 for a TOTP (RFC 6238)
-    pub fn NewFunc() (r ∈ `go/hash`.Factory) pure ensure `go/hash`.factorySize(r) == 20 { host expr "sha1.New" import "crypto/sha1" }
+    pub fn newFunc() (r ∈ `go/hash`.factory) pure ensure `go/hash`.factorySize(r) == 20 { host expr "sha1.New" import "crypto/sha1" }
 }

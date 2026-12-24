@@ -29,7 +29,7 @@ use result
 export fn main() () {
     d = flag.Duration("wait", 1500000000, "how long")
     flag.Parse()
-    ignore(fmt.Println(flag.DurationValue(d)))
+    ignore(fmt.Println(flag.durationValue(d)))
     (t, e) = gos.ReadDir(".")
     ignore(e)
     n = loop i = 0, k = 0 { i >= len(t) -> k; else -> { x ∈ gos.DirEntry = t[i]; ignore(x); again(i + 1, k + 1) } }

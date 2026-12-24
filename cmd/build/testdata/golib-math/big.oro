@@ -33,10 +33,10 @@ fn took(r) {
 fn show(x) { fmt.Println(fl.Text(x, 103, -1), fl.Prec(x), fl.Mode(x), accuracy.String(fl.Acc(x))) }
 
 fn divided(x, y) {
-    (a, b) = bi.DivideOf(x, y, big.Trunc)
-    (c, d) = bi.DivideOf(x, y, big.Floor)
-    (e, f) = bi.DivideOf(x, y, big.Round)
-    (g, h) = bi.DivideOf(x, y, big.Ceil)
+    (a, b) = bi.divideOf(x, y, big.Trunc)
+    (c, d) = bi.divideOf(x, y, big.Floor)
+    (e, f) = bi.divideOf(x, y, big.Round)
+    (g, h) = bi.divideOf(x, y, big.Ceil)
     fmt.Println(bi.String(a), bi.String(b), bi.String(c), bi.String(d), bi.String(e), bi.String(f), bi.String(g), bi.String(h))
 }
 
@@ -88,9 +88,9 @@ export fn main() {
     (d, da) = fl.Float64(a)
     (f, fa) = fl.Float32(a)
     fmt.Println(i, ia, u, ua, d, da, f, fa)
-    case fl.IntOf(big.NewFloat(-2.5)) { 'some(x) -> fmt.Println(bi.String(x)); 'none -> fmt.Println("none") }
-    case fl.IntOf(fl.SetInf(fl.new(), false)) { 'some(x) -> fmt.Println(bi.String(x)); 'none -> fmt.Println("none") }
-    case fl.RatOf(big.NewFloat(0.375)) { 'some(x) -> fmt.Println(rat.String(x)); 'none -> fmt.Println("none") }
+    case fl.intOf(big.NewFloat(-2.5)) { 'some(x) -> fmt.Println(bi.String(x)); 'none -> fmt.Println("none") }
+    case fl.intOf(fl.SetInf(fl.new(), false)) { 'some(x) -> fmt.Println(bi.String(x)); 'none -> fmt.Println("none") }
+    case fl.ratOf(big.NewFloat(0.375)) { 'some(x) -> fmt.Println(rat.String(x)); 'none -> fmt.Println("none") }
     fmt.Println(text(fl.MarshalText(a)))
     var w := array { 61 }
     fl.Append(big.NewFloat(0.5), w, 101, 3)

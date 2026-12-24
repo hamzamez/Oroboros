@@ -35,16 +35,16 @@ module go/hash {
     pub set XOF = host "hash.XOF"
     // A CONSTRUCTOR OF H, Go's func() H: a static function from sets to a host set (ADR 0220 item 4), 1 → H. Go's function types
     // are invariant, so Constructor(T) is no subset of Constructor(Hash) where T ⊆ Hash, and none is derived.
-    pub set Constructor(H) = host "func() ${H}"
+    pub set constructor(H) = host "func() ${H}"
     // a hash's constructor as a value, Go's func() hash.Hash (crypto/hmac's New takes one): the former's instance at Hash; each
     // digest's constructor is a constant of it (the decision 2A, golibseq-2026-11-29)
-    pub set Factory = Constructor(Hash)
+    pub set factory = constructor(Hash)
     // THE SIZE OF A HASH, which nothing it is given changes: a symbol of the logic, of the object's name and not of its state (ADR 0256 item 4), as
     // Go's documentation says it, "Size returns the number of bytes Sum will return". Size answers it, Sum appends it, and a
     // constructor states it of what it makes (factorySize).
     pub fn size(h ∈ Hash) (0..2^63-1)
     // the size of the hashes a constructor makes, of a constructor, which is a function and has no state
-    pub fn factorySize(f ∈ Factory) (0..2^63-1)
+    pub fn factorySize(f ∈ factory) (0..2^63-1)
 
     module Hash {
         use result

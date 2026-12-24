@@ -117,7 +117,7 @@ fn count(s) {
 export fn main() {
     av = gos.Args()
     n = if len(av) == 5 { count(av[4]) } else { -1 }
-    t = url.NewValues()
+    t = url.newValues()
     status = if n < 0 || n > cap_conns { say("usage: tcpmap FILE ADDRESS CIDR N") } else {
         case load(av[1], t) {
             result.'err(e) -> say(e)

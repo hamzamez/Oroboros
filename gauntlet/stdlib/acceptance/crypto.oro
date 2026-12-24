@@ -39,7 +39,7 @@ fn hmac256(k ∈ Array(0..255), m ∈ Array(0..255)) where len(k) <= 64 {
 
 // Go's: hmac.New(sha256.New, k), written m, summed
 fn gohmac(k ∈ Array(0..255), m ∈ Array(0..255)) {
-    w = hmac.New(sha256.NewFunc(), k)
+    w = hmac.New(sha256.newFunc(), k)
     ignore(h.Write(w, m))
     { var p := utf8_encode(""); h.Sum(w, p); p }
 }

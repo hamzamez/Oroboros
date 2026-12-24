@@ -185,7 +185,7 @@ module go/reflect {
     // ------------------------------------------------------------ what a struct's field and a type's method are
     module StructTag {
         pub fn of(s ∈ bytestring) (`go/reflect`.StructTag) pure { host expr "reflect.StructTag(${s})" import "reflect" }
-        pub fn String(self ∈ `go/reflect`.StructTag) (bytestring) pure { host expr "string(${self})" }
+        pub fn string(self ∈ `go/reflect`.StructTag) (bytestring) pure { host expr "string(${self})" }
         // "" where there is no such key; of a tag not of that form, unspecified
         pub fn Get(self ∈ `go/reflect`.StructTag, key ∈ bytestring) (bytestring) pure { host expr "${self}.Get(${key})" }
         pub fn Lookup(self ∈ `go/reflect`.StructTag, key ∈ bytestring) (Option(bytestring)) pure { host expr "${self}.Lookup(${key})" comma_ok }
@@ -328,7 +328,7 @@ module go/reflect {
             host expr "func(x reflect.Value) reflect.Value { return x.Convert(x.Type()) }(${self}.Index(${i}))" import "reflect"
         }
         // where an array's element is, Go's Index of one: a part of the array's place, to be set where the array may be
-        pub fn Place(self ∈ `go/reflect`.Value, i ∈ Word) (r ∈ `go/reflect`.Value) pure where 0 <= i && `go/reflect`.kind(self) == 17 && i < `go/reflect/Value`.Len(self) ensure `go/reflect`.exported(r) == `go/reflect`.exported(self) && `go/reflect`.settable(r) == `go/reflect`.settable(self) { host expr "${self}.Index(${i})" }
+        pub fn place(self ∈ `go/reflect`.Value, i ∈ Word) (r ∈ `go/reflect`.Value) pure where 0 <= i && `go/reflect`.kind(self) == 17 && i < `go/reflect/Value`.Len(self) ensure `go/reflect`.exported(r) == `go/reflect`.exported(self) && `go/reflect`.settable(r) == `go/reflect`.settable(self) { host expr "${self}.Index(${i})" }
         // self[i:j]: a text up to its length, a slice up to its room, and of an array one in a place
         pub fn Slice(self ∈ `go/reflect`.Value, i ∈ Word, j ∈ Word) (r ∈ `go/reflect`.Value) pure
                 where 0 <= i && i <= j && (`go/reflect`.kind(self) == 24 && j <= `go/reflect/Value`.Len(self) || `go/reflect`.kind(self) == 23 && j <= `go/reflect/Value`.Cap(self) || `go/reflect`.kind(self) == 17 && `go/reflect/Value`.CanAddr(self) && j <= `go/reflect/Value`.Cap(self))
@@ -398,7 +398,7 @@ module go/reflect {
         // Of an array, x in its i-th place. The place of a slice is given one whose i-th element is x and whose others are its own, in new memory: it costs the length, and whoever else holds the old
         // one sees no change. Many are
         // cheaper as an array of Values given to Append once
-        pub fn SetIndex(self ∈ `go/reflect`.Value, i ∈ Word, x ∈ `go/reflect`.Value) ()
+        pub fn setIndex(self ∈ `go/reflect`.Value, i ∈ Word, x ∈ `go/reflect`.Value) ()
                 where 0 <= i && `go/reflect`.settable(self) && (`go/reflect`.kind(self) == 23 || `go/reflect`.kind(self) == 17) && i < `go/reflect/Value`.Len(self) && `go/reflect`.exported(x) && `go/reflect/Type`.AssignableTo(`go/reflect/Value`.Type(x), `go/reflect/Type`.Elem(`go/reflect/Value`.Type(self))) {
             host stmt "func(v reflect.Value, i int, x reflect.Value) { if v.Kind() == reflect.Array { v.Index(i).Set(x); return }; c := reflect.MakeSlice(v.Type(), v.Len(), v.Len()); reflect.Copy(c, v); c.Index(i).Set(x); v.Set(c) }(${self}, ${i}, ${x})" import "reflect"
         }
@@ -410,14 +410,14 @@ module go/reflect {
         pub fn Clear(self ∈ `go/reflect`.Value) () where `go/reflect`.kind(self) == 21 { host stmt "${self}.Clear()" }
         // key and elem are assignable to the map's and the map is not nil, or Go panics
         pub fn SetMapIndex(self ∈ `go/reflect`.Value, key ∈ `go/reflect`.Value, elem ∈ `go/reflect`.Value) () where `go/reflect`.kind(self) == 21 && `go/reflect`.exported(self) && `go/reflect`.exported(key) && `go/reflect`.exported(elem) { host stmt "${self}.SetMapIndex(${key}, ${elem})" }
-        pub fn DeleteMapIndex(self ∈ `go/reflect`.Value, key ∈ `go/reflect`.Value) () where `go/reflect`.kind(self) == 21 && `go/reflect`.exported(self) && `go/reflect`.exported(key) { host stmt "${self}.SetMapIndex(${key}, reflect.Value{})" import "reflect" }
+        pub fn deleteMapIndex(self ∈ `go/reflect`.Value, key ∈ `go/reflect`.Value) () where `go/reflect`.kind(self) == 21 && `go/reflect`.exported(self) && `go/reflect`.exported(key) { host stmt "${self}.SetMapIndex(${key}, reflect.Value{})" import "reflect" }
         // Set of the iterator's key, and of its value, with no Value made between: after a Next that said there is one, and assignable, or Go panics
         pub fn SetIterKey(self ∈ `go/reflect`.Value, iter ∈ MapIter) () where `go/reflect`.settable(self) { host stmt "${self}.SetIterKey(${iter})" }
         pub fn SetIterValue(self ∈ `go/reflect`.Value, iter ∈ MapIter) () where `go/reflect`.settable(self) { host stmt "${self}.SetIterValue(${iter})" }
 
         // ------------------------------------------------------------ a channel's
         // how many are waiting in it: Go's Len
-        pub fn Buffered(self ∈ `go/reflect`.Value) (0..2^63-1) where `go/reflect`.kind(self) == 18 { host expr "${self}.Len()" }
+        pub fn buffered(self ∈ `go/reflect`.Value) (0..2^63-1) where `go/reflect`.kind(self) == 18 { host expr "${self}.Len()" }
         // waits for one; none where the channel is closed and empty
         pub fn Recv(self ∈ `go/reflect`.Value) (Option(`go/reflect`.Value)) where `go/reflect`.kind(self) == 18 && `go/reflect`.exported(self) && `go/reflect/Type`.ChanDir(`go/reflect/Value`.Type(self)) != 2 { host expr "${self}.Recv()" comma_ok }
         // (none, false) where it would wait, (some zero, false) where the channel is closed

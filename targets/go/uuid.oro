@@ -21,7 +21,7 @@
 module go/uuid {
     use result
     pub set UUID = host "uuid.UUID"
-    pub fn UUIDOf(b ∈ Array(0..255)) (UUID) pure where len(b) == 16 { host expr "uuid.UUID(${b})" import "uuid" }
+    pub fn uuidOf(b ∈ Array(0..255)) (UUID) pure where len(b) == 16 { host expr "uuid.UUID(${b})" import "uuid" }
     pub fn Parse(s ∈ bytestring) (result.Result(UUID, error)) pure { host expr "uuid.Parse(${s})" import "uuid" }
     pub fn Nil() (UUID) pure { host expr "uuid.Nil()" import "uuid" }
     pub fn Max() (UUID) pure { host expr "uuid.Max()" import "uuid" }
@@ -30,7 +30,7 @@ module go/uuid {
     pub fn NewV7() (UUID) { host expr "uuid.NewV7()" import "uuid" }
     module UUID {
         use result
-        pub fn Bytes(self ∈ UUID) (r ∈ Array(0..255)) pure ensure len(r) == 16 && r ↦ _ { host expr "[16]byte(${self})" import "uuid" }
+        pub fn bytes(self ∈ UUID) (r ∈ Array(0..255)) pure ensure len(r) == 16 && r ↦ _ { host expr "[16]byte(${self})" import "uuid" }
         pub fn String(self ∈ UUID) (bytestring) pure { host expr "${self}.String()" import "uuid" }
         pub fn MarshalText(self ∈ UUID) (r ∈ result.Result(Array(0..255), error)) ensure r ↦ _ { host expr "${self}.MarshalText()" import "uuid" }
         pub fn AppendText(self ∈ UUID, b ∈ Array(0..255) inout) (b' ∈ Array(0..255), r ∈ result.Result((), error)) ensure len(b') == len(b) + 36 {

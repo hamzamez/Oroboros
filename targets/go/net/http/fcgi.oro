@@ -10,5 +10,5 @@ module go/net/http/fcgi {
     pub fn ErrRequestAborted() (error) pure { host expr "fcgi.ErrRequestAborted" import "net/http/fcgi" }
     pub fn Serve(l ∈ `go/net`.Listener, handler ∈ `go/net/http`.Handler) (result.Result((), error)) { host expr "fcgi.Serve(${l}, ${handler})" import "net/http/fcgi" }
     // the variables of the request's process that its fields do not hold; 'none of a request that is not FastCGI's
-    pub fn ProcessEnv(r ∈ `go/net/http`.Request) (Option(`go/net/http/cgi`.Env)) pure { host expr "fcgi.ProcessEnv(${r})" import "net/http/fcgi" }
+    pub fn ProcessEnv(r ∈ `go/net/http`.Request) (Option(`go/net/http/cgi`.env)) pure { host expr "fcgi.ProcessEnv(${r})" import "net/http/fcgi" }
 }

@@ -11,7 +11,7 @@ use go
 use go/context
 use go/context/CancelFunc
 use go/context/Context
-use go/context/StopFunc
+use go/context/stopFunc
 use go/flag
 use go/fmt
 use go/io
@@ -48,11 +48,11 @@ fn pass(ctx, a, target, bytes) {
         result.'err(e) -> { if over(ctx) { () } else { say("no connection:", e) }; ignore(Closer.Close(a)) }
         result.'ok(b) -> {
             stop = context.AfterFunc(ctx, fn() { ignore(Closer.Close(a)); ignore(Closer.Close(b)) })
-            ways = sync.NewWaitGroup()
+            ways = sync.newWaitGroup()
             ignore(WaitGroup.Go(ways, fn() { way(b, a, bytes) }))
             way(a, b, bytes)
             ignore(WaitGroup.Wait(ways))
-            ignore(StopFunc.call(stop))
+            ignore(stopFunc.call(stop))
             ignore(Closer.Close(a))
             ignore(Closer.Close(b))
         }
@@ -70,12 +70,12 @@ export fn main() {
             result.'ok(l) -> {
                 ignore(fmt.Fprintln(gos.Stderr(), Addr.String(Listener.Addr(l))))
                 (asked, stop) = signal.NotifyContext(context.Background(), gos.Interrupt())
-                d = flag.DurationValue(long)
+                d = flag.durationValue(long)
                 (ctx, cancel) = context.WithTimeout(asked, if d > 0 { d } else { 2^62 })
                 ignore(context.AfterFunc(ctx, fn() { ignore(Closer.Close(l)) }))
-                conns = atomic.NewInt64()
-                bytes = atomic.NewInt64()
-                all = sync.NewWaitGroup()
+                conns = atomic.newInt64()
+                bytes = atomic.newInt64()
+                all = sync.newWaitGroup()
                 loop i = 0 {
                     else -> case Listener.Accept(l) {
                         result.'err(e) -> if over(ctx) { () } else { say("listening:", e) }

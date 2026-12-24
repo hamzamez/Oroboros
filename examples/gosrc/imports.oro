@@ -9,7 +9,7 @@ use go/go/token/Position
 use go/go/build
 use go/go/build/Context
 use go/go/build/Package
-use go/go/build/Places
+use go/go/build/places
 use go/path/filepath
 
 fn list(what, xs) {
@@ -25,7 +25,7 @@ export fn main() {
         ignore(fmt.Fprintln(gos.Stderr(), "usage: imports DIR GOOS GOARCH"))
         gos.Exit(2)
     } else {
-        c = Context.SetCgoEnabled(Context.SetGOARCH(Context.SetGOOS(build.DefaultContext(), av[2]), av[3]), false)
+        c = Context.setCgoEnabled(Context.setGOARCH(Context.setGOOS(build.defaultContext(), av[2]), av[3]), false)
         (p, e) = Context.ImportDir(c, av[1], 0)
         ignore(fmt.Println("package", Package.Name(p)))
         list("file", Package.GoFiles(p))
@@ -34,7 +34,7 @@ export fn main() {
         loop i = 0 {
             i >= len(is) -> ()
             else -> {
-                at = Places.At(Package.ImportPos(p), is[i])
+                at = places.at(Package.ImportPos(p), is[i])
                 if len(at) > 0 { ignore(fmt.Printf("import %s %s:%d\n", is[i], filepath.Base(Position.Filename(at[0])), Position.Line(at[0]))) }
                 again(i + 1)
             }

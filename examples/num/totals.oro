@@ -41,7 +41,7 @@ fn ones(d ∈ Array(0..2^64-1)) {
 }
 
 fn report(s ∈ Nat, sum ∈ 0..most) {
-    d = integer.BitsOf(s)
+    d = integer.bitsOf(s)
     // 0 is a total always, so the bits up to the half are not all 0
     half = integer.BitLen(s & ((1 << (sum / 2 + 1)) - 1)) - 1
     ignore(fmt.Printf("%d totals of 0 to %d\nthe first that cannot be made is %d\nthe most even parts are %d and %d\n", ones(d), sum, gap(d), half, sum - half))

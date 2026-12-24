@@ -24,7 +24,7 @@ module go/runtime/metrics {
 
     pub fn All() (Array(Description)) { host expr "metrics.All()" import "runtime/metrics" }
     // A sample of a name, its value Bad until a Read
-    pub fn NewSample(name ∈ bytestring) (Sample) pure { host expr "metrics.Sample{Name: ${name}}" import "runtime/metrics" }
+    pub fn newSample(name ∈ bytestring) (Sample) pure { host expr "metrics.Sample{Name: ${name}}" import "runtime/metrics" }
     pub fn Read(m ∈ Array(Sample) inout) () ensure len(m') == len(m) { host stmt "metrics.Read(${m})" import "runtime/metrics" }
 
     module Description {

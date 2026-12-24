@@ -115,7 +115,7 @@ func init() {
 	// the package's one function is variadic, which the survey generates nothing for, so its module is compared by TestTestFSAgrees
 	fst := &handDeclared[len(handDeclared)-4]
 	delete(fst.exempt, "go/testing/fstest/")
-	fst.exempt["go/testing/fstest.NewMapFS"] = hostMap
+	fst.exempt["go/testing/fstest.newMapFS"] = hostMap
 	fst.exempt["go/testing/fstest"] = "its one function is variadic, compared with the manifest by TestTestFSAgrees"
 }
 

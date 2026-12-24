@@ -20,7 +20,7 @@ module go/testing/quick {
     pub set SetupError = host "quick.SetupError"
     pub set Generator = host "quick.Generator"
     // the zero Config: a hundred draws, times -quickchecks, from a source of its own
-    pub fn NewConfig() (Config) { host expr "new(quick.Config)" import "testing/quick" }
+    pub fn newConfig() (Config) { host expr "new(quick.Config)" import "testing/quick" }
     // one value of a Go type, 'none where Go cannot draw it
     pub fn Value(t ∈ `go/reflect`.Type, rand ∈ `go/math/rand`.Rand) (Option(`go/reflect`.Value)) { host expr "quick.Value(${t}, ${rand})" import "testing/quick" comma_ok }
     // 'err a CheckError, the first argument f is false at, or a SetupError where Go cannot draw an A
@@ -34,10 +34,10 @@ module go/testing/quick {
         }
     }
     module Config {
-        pub fn SetMaxCount(self ∈ Config, n ∈ Word) (Config) { host stmt "${self}.MaxCount = ${n}" }
-        pub fn SetMaxCountScale(self ∈ Config, x ∈ float64) (Config) { host stmt "${self}.MaxCountScale = ${x}" }
+        pub fn setMaxCount(self ∈ Config, n ∈ Word) (Config) { host stmt "${self}.MaxCount = ${n}" }
+        pub fn setMaxCountScale(self ∈ Config, x ∈ float64) (Config) { host stmt "${self}.MaxCountScale = ${x}" }
         // the source the arguments are drawn from, its own where none is set
-        pub fn SetRand(self ∈ Config, r ∈ `go/math/rand`.Rand) (Config) { host stmt "${self}.Rand = ${r}" }
+        pub fn setRand(self ∈ Config, r ∈ `go/math/rand`.Rand) (Config) { host stmt "${self}.Rand = ${r}" }
     }
     module CheckError {
         pub fn Count(self ∈ CheckError) (Word) pure { host expr "${self}.Count" }

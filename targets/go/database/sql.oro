@@ -81,7 +81,7 @@ module go/database/sql {
     pub fn OpenDB(c ∈ `go/database/sql/driver`.Connector) (DB) { host expr "sql.OpenDB(${c})" import "database/sql" }
     // An argument for a placeholder with a name, @name where the driver writes it so
     pub fn Named(name ∈ bytestring, value ∈ go.Value) (NamedArg) { host expr "sql.Named(${name}, ${value})" import "database/sql" }
-    pub fn NewTxOptions(isolation ∈ 0..7, readOnly ∈ Bool) (TxOptions) {
+    pub fn newTxOptions(isolation ∈ 0..7, readOnly ∈ Bool) (TxOptions) {
         host expr "(&sql.TxOptions{Isolation: sql.IsolationLevel(${isolation}), ReadOnly: ${readOnly}})" import "database/sql"
     }
     // A level is its place in Go's list, a number: the more the stronger, but for WriteCommitted and Snapshot, which are some databases' own
@@ -93,7 +93,7 @@ module go/database/sql {
     pub LevelSnapshot ∈ set { 5 } = host "int(sql.LevelSnapshot)" import "database/sql"
     pub LevelSerializable ∈ set { 6 } = host "int(sql.LevelSerializable)" import "database/sql"
     pub LevelLinearizable ∈ set { 7 } = host "int(sql.LevelLinearizable)" import "database/sql"
-    pub fn IsolationLevelOf(n ∈ Word) (IsolationLevel) pure { host expr "sql.IsolationLevel(${n})" import "database/sql" }
+    pub fn isolationLevelOf(n ∈ Word) (IsolationLevel) pure { host expr "sql.IsolationLevel(${n})" import "database/sql" }
 
     module DB {
         use result
@@ -273,49 +273,49 @@ module go/database/sql {
     }
     module NullBool {
         use result
-        pub fn Of(v ∈ Bool, valid ∈ Bool) (NullBool) pure { host expr "sql.NullBool{Bool: ${v}, Valid: ${valid}}" import "database/sql" }
+        pub fn of(v ∈ Bool, valid ∈ Bool) (NullBool) pure { host expr "sql.NullBool{Bool: ${v}, Valid: ${valid}}" import "database/sql" }
         pub fn Scan(value ∈ go.Value) (result.Result(NullBool, error)) { host expr "func() (n sql.NullBool, err error) { err = n.Scan(${value}); return n, err }()" import "database/sql" }
         pub fn Value(self ∈ NullBool) (result.Result(`go/database/sql/driver`.Value, error)) { host expr "${self}.Value()" }
         pub fn get(self ∈ NullBool) (Option(Bool)) pure { host expr "${self}.Bool, ${self}.Valid" comma_ok }
     }
     module NullByte {
         use result
-        pub fn Of(v ∈ 0..255, valid ∈ Bool) (NullByte) pure { host expr "sql.NullByte{Byte: byte(${v}), Valid: ${valid}}" import "database/sql" }
+        pub fn of(v ∈ 0..255, valid ∈ Bool) (NullByte) pure { host expr "sql.NullByte{Byte: byte(${v}), Valid: ${valid}}" import "database/sql" }
         pub fn Scan(value ∈ go.Value) (result.Result(NullByte, error)) { host expr "func() (n sql.NullByte, err error) { err = n.Scan(${value}); return n, err }()" import "database/sql" }
         pub fn Value(self ∈ NullByte) (result.Result(`go/database/sql/driver`.Value, error)) { host expr "${self}.Value()" }
         pub fn get(self ∈ NullByte) (Option(0..255)) pure { host expr "${self}.Byte, ${self}.Valid" comma_ok }
     }
     module NullFloat64 {
         use result
-        pub fn Of(v ∈ float64, valid ∈ Bool) (NullFloat64) pure { host expr "sql.NullFloat64{Float64: ${v}, Valid: ${valid}}" import "database/sql" }
+        pub fn of(v ∈ float64, valid ∈ Bool) (NullFloat64) pure { host expr "sql.NullFloat64{Float64: ${v}, Valid: ${valid}}" import "database/sql" }
         pub fn Scan(value ∈ go.Value) (result.Result(NullFloat64, error)) { host expr "func() (n sql.NullFloat64, err error) { err = n.Scan(${value}); return n, err }()" import "database/sql" }
         pub fn Value(self ∈ NullFloat64) (result.Result(`go/database/sql/driver`.Value, error)) { host expr "${self}.Value()" }
         pub fn get(self ∈ NullFloat64) (Option(float64)) pure { host expr "${self}.Float64, ${self}.Valid" comma_ok }
     }
     module NullInt16 {
         use result
-        pub fn Of(v ∈ -32768..32767, valid ∈ Bool) (NullInt16) pure { host expr "sql.NullInt16{Int16: int16(${v}), Valid: ${valid}}" import "database/sql" }
+        pub fn of(v ∈ -32768..32767, valid ∈ Bool) (NullInt16) pure { host expr "sql.NullInt16{Int16: int16(${v}), Valid: ${valid}}" import "database/sql" }
         pub fn Scan(value ∈ go.Value) (result.Result(NullInt16, error)) { host expr "func() (n sql.NullInt16, err error) { err = n.Scan(${value}); return n, err }()" import "database/sql" }
         pub fn Value(self ∈ NullInt16) (result.Result(`go/database/sql/driver`.Value, error)) { host expr "${self}.Value()" }
         pub fn get(self ∈ NullInt16) (Option(-32768..32767)) pure { host expr "${self}.Int16, ${self}.Valid" comma_ok }
     }
     module NullInt32 {
         use result
-        pub fn Of(v ∈ int32, valid ∈ Bool) (NullInt32) pure { host expr "sql.NullInt32{Int32: int32(${v}), Valid: ${valid}}" import "database/sql" }
+        pub fn of(v ∈ int32, valid ∈ Bool) (NullInt32) pure { host expr "sql.NullInt32{Int32: int32(${v}), Valid: ${valid}}" import "database/sql" }
         pub fn Scan(value ∈ go.Value) (result.Result(NullInt32, error)) { host expr "func() (n sql.NullInt32, err error) { err = n.Scan(${value}); return n, err }()" import "database/sql" }
         pub fn Value(self ∈ NullInt32) (result.Result(`go/database/sql/driver`.Value, error)) { host expr "${self}.Value()" }
         pub fn get(self ∈ NullInt32) (Option(int32)) pure { host expr "${self}.Int32, ${self}.Valid" comma_ok }
     }
     module NullInt64 {
         use result
-        pub fn Of(v ∈ -2^63..2^63-1, valid ∈ Bool) (NullInt64) pure { host expr "sql.NullInt64{Int64: int64(${v}), Valid: ${valid}}" import "database/sql" }
+        pub fn of(v ∈ -2^63..2^63-1, valid ∈ Bool) (NullInt64) pure { host expr "sql.NullInt64{Int64: int64(${v}), Valid: ${valid}}" import "database/sql" }
         pub fn Scan(value ∈ go.Value) (result.Result(NullInt64, error)) { host expr "func() (n sql.NullInt64, err error) { err = n.Scan(${value}); return n, err }()" import "database/sql" }
         pub fn Value(self ∈ NullInt64) (result.Result(`go/database/sql/driver`.Value, error)) { host expr "${self}.Value()" }
         pub fn get(self ∈ NullInt64) (Option(-2^63..2^63-1)) pure { host expr "${self}.Int64, ${self}.Valid" comma_ok }
     }
     module NullString {
         use result
-        pub fn Of(v ∈ bytestring, valid ∈ Bool) (NullString) pure { host expr "sql.NullString{String: ${v}, Valid: ${valid}}" import "database/sql" }
+        pub fn of(v ∈ bytestring, valid ∈ Bool) (NullString) pure { host expr "sql.NullString{String: ${v}, Valid: ${valid}}" import "database/sql" }
         pub fn Scan(value ∈ go.Value) (result.Result(NullString, error)) { host expr "func() (n sql.NullString, err error) { err = n.Scan(${value}); return n, err }()" import "database/sql" }
         pub fn Value(self ∈ NullString) (result.Result(`go/database/sql/driver`.Value, error)) { host expr "${self}.Value()" }
         pub fn get(self ∈ NullString) (Option(bytestring)) pure { host expr "${self}.String, ${self}.Valid" comma_ok }
@@ -323,7 +323,7 @@ module go/database/sql {
     module Null {
         use result
         // an argument that is v or, where not valid, NULL
-        pub fn Of(T ⊆ Any) { fn(v ∈ T, valid ∈ Bool) (`go/database/sql`.Null(T)) pure { host expr "sql.Null[${T}]{V: ${v}, Valid: ${valid}}" import "database/sql" } }
+        pub fn of(T ⊆ Any) { fn(v ∈ T, valid ∈ Bool) (`go/database/sql`.Null(T)) pure { host expr "sql.Null[${T}]{V: ${v}, Valid: ${valid}}" import "database/sql" } }
         // the function Go's Scan computes on a fresh one: 'none of a NULL, and T's conversion elsewhere
         pub fn Scan(T ⊆ Any) { fn(value ∈ go.Value) (result.Result(`go/database/sql`.Null(T), error)) {
             host expr "func() (n sql.Null[${T}], err error) { err = n.Scan(${value}); return n, err }()" import "database/sql"
@@ -335,7 +335,7 @@ module go/database/sql {
     }
     module NullTime {
         use result
-        pub fn Of(v ∈ `go/time`.Time, valid ∈ Bool) (NullTime) pure { host expr "sql.NullTime{Time: ${v}, Valid: ${valid}}" import "database/sql" }
+        pub fn of(v ∈ `go/time`.Time, valid ∈ Bool) (NullTime) pure { host expr "sql.NullTime{Time: ${v}, Valid: ${valid}}" import "database/sql" }
         pub fn Scan(value ∈ go.Value) (result.Result(NullTime, error)) { host expr "func() (n sql.NullTime, err error) { err = n.Scan(${value}); return n, err }()" import "database/sql" }
         pub fn Value(self ∈ NullTime) (result.Result(`go/database/sql/driver`.Value, error)) { host expr "${self}.Value()" }
         pub fn get(self ∈ NullTime) (Option(`go/time`.Time)) pure { host expr "${self}.Time, ${self}.Valid" comma_ok }

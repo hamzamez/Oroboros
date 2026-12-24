@@ -36,7 +36,7 @@ export fn main() {
     rate = flag.Int("r", 10, "lines a second")
     flag.Parse()
     names = flag.Args()
-    r = flag.IntValue(rate)
+    r = flag.intValue(rate)
     gos.Exit(if r < 1 || r > 1000000 { say("usage: pace [-r RATE] [FILE...], RATE from 1 to 1000000", ""); 2 } else {
         t = time.NewTicker(1000000000 / r)
         whole = if len(names) == 0 { copy(t, gos.Stdin()) } else {

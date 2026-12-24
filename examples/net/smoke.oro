@@ -85,8 +85,8 @@ fn method(t) {
 
 export fn main() {
     ignore(flag.String("url", "", "the site's address"))
-    testing.Main(testing.RegexpMatcher(), array {
-        InternalTest.Of("TestFirstPage", fn(t) { first(t) }), InternalTest.Of("TestMissing", fn(t) { missing(t) }),
-        InternalTest.Of("TestSamePage", fn(t) { same(t) }), InternalTest.Of("TestUnknownMethod", fn(t) { method(t) })
+    testing.Main(testing.regexpMatcher(), array {
+        InternalTest.of("TestFirstPage", fn(t) { first(t) }), InternalTest.of("TestMissing", fn(t) { missing(t) }),
+        InternalTest.of("TestSamePage", fn(t) { same(t) }), InternalTest.of("TestUnknownMethod", fn(t) { method(t) })
     }, array {}, array {})
 }

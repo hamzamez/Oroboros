@@ -24,7 +24,7 @@ func TestAConditionalJoinsAtTheLarger(t *testing.T) {
 		{"fn f(c ∈ Bool, w ∈ `go/io`.Writer) (Bool) {\n    (n, e) = fmt.Fprintln(if c { gos.Stderr() } else { w }, \"x\")\n    go.err_nil(e)\n}",
 			"the branches of a conditional are `go/os`.File and `go/io`.Writer"},
 		{`fn f(c ∈ Bool) (Bool) {
-    (n, e) = fmt.Fprintln(if c { gos.Stderr() } else { strings.NewBuilder() }, "x")
+    (n, e) = fmt.Fprintln(if c { gos.Stderr() } else { strings.newBuilder() }, "x")
     go.err_nil(e)
 }`,
 			"the branches of a conditional are"},

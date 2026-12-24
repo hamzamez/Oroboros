@@ -25,7 +25,7 @@ fn new?(m, line, twice) {
 fn run(twice) {
     in = bufio.NewScanner(gos.Stdin())
     out = bufio.NewWriter(gos.Stdout())
-    m = sync.NewMap()
+    m = sync.newMap()
     loop k = 0 {
         k < cap_lines && Scanner.Scan(in) -> {
             line = Scanner.Text(in)

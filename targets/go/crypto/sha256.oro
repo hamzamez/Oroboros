@@ -22,6 +22,6 @@ module go/crypto/sha256 {
     }
     pub fn New() (r ∈ `go/hash`.Hash) ensure `go/hash`.size(r) == 32 { host expr "sha256.New()" import "crypto/sha256" }
     // New itself, the constructor as a value of its host type (2A): what crypto/hmac's New is given
-    pub fn NewFunc() (r ∈ `go/hash`.Factory) pure ensure `go/hash`.factorySize(r) == 32 { host expr "sha256.New" import "crypto/sha256" }
+    pub fn newFunc() (r ∈ `go/hash`.factory) pure ensure `go/hash`.factorySize(r) == 32 { host expr "sha256.New" import "crypto/sha256" }
     pub fn New224() (r ∈ `go/hash`.Hash) ensure `go/hash`.size(r) == 28 { host expr "sha256.New224()" import "crypto/sha256" }
 }

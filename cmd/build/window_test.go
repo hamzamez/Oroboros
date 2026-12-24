@@ -321,7 +321,7 @@ use result
         else -> case Tokens.Token(d) {
             result.'err(e) -> ignore(e)
             result.'ok(t) -> case go.as(xml.Token, xml.CharData)(t) {
-                'some(c) -> { (n, w) = Buffer.Write(b, Text.Bytes(c)); ignore(n); ignore(w); again(k + 1) }
+                'some(c) -> { (n, w) = Buffer.Write(b, Text.bytes(c)); ignore(n); ignore(w); again(k + 1) }
                 'none -> again(k + 1)
             }
         }
@@ -336,7 +336,7 @@ use result
         result.'ok(t) -> case go.as(xml.Token, xml.CharData)(t) {
             'none -> ignore(t)
             'some(c) -> {
-                first = Text.Bytes(c)
+                first = Text.bytes(c)
                 ignore(Tokens.Token(d))
                 if len(first) > 0 { ignore(io.print_int(first[0])) } else { () }
             }

@@ -67,8 +67,8 @@ module go/encoding/asn1 {
     }
 
     // the conversions of the named types, an identifier's a copy
-    pub fn ObjectIdentifierOf(arcs ∈ Array(Word)) (ObjectIdentifier) pure ensure arcs' ↦ _ { host expr "slices.Clone(asn1.ObjectIdentifier(${arcs}))" import "encoding/asn1" "slices" }
-    pub fn EnumeratedOf(n ∈ Word) (Enumerated) pure { host expr "asn1.Enumerated(${n})" import "encoding/asn1" }
+    pub fn objectIdentifierOf(arcs ∈ Array(Word)) (ObjectIdentifier) pure ensure arcs' ↦ _ { host expr "slices.Clone(asn1.ObjectIdentifier(${arcs}))" import "encoding/asn1" "slices" }
+    pub fn enumeratedOf(n ∈ Word) (Enumerated) pure { host expr "asn1.Enumerated(${n})" import "encoding/asn1" }
 
     module BitString {
         pub fn new(bitLength ∈ Word, bytes ∈ Array(0..255)) (BitString) where 0 <= bitLength && bitLength <= 8 * len(bytes) ensure bytes' == bytes { host expr "(asn1.BitString{BitLength: ${bitLength}, Bytes: ${bytes}})" import "encoding/asn1" }
@@ -81,7 +81,7 @@ module go/encoding/asn1 {
     module ObjectIdentifier {
         pub fn Equal(self ∈ ObjectIdentifier, other ∈ ObjectIdentifier) (Bool) pure { host expr "${self}.Equal(${other})" import "encoding/asn1" }
         pub fn String(self ∈ ObjectIdentifier) (bytestring) pure { host expr "${self}.String()" import "encoding/asn1" }
-        pub fn Arcs(self ∈ ObjectIdentifier) (r ∈ Array(Word)) pure ensure r ↦ _ { host expr "[]int(${self})" import "encoding/asn1" }
+        pub fn arcs(self ∈ ObjectIdentifier) (r ∈ Array(Word)) pure ensure r ↦ _ { host expr "[]int(${self})" import "encoding/asn1" }
     }
     module RawValue {
         pub fn new(bytes ∈ Array(0..255), class ∈ Word, fullBytes ∈ Array(0..255), isCompound ∈ Bool, tag ∈ Word) (RawValue) ensure bytes' == bytes && fullBytes' == fullBytes {
@@ -94,10 +94,10 @@ module go/encoding/asn1 {
         pub fn FullBytes(self ∈ RawValue) (r ∈ Array(0..255)) pure ensure r ↦ _ { host expr "${self}.FullBytes" import "encoding/asn1" }
     }
     module Enumerated {
-        pub fn Int(self ∈ Enumerated) (Word) pure { host expr "int(${self})" import "encoding/asn1" }
+        pub fn int(self ∈ Enumerated) (Word) pure { host expr "int(${self})" import "encoding/asn1" }
     }
     module Flag {
-        pub fn Bool(self ∈ Flag) (Bool) pure { host expr "bool(${self})" import "encoding/asn1" }
+        pub fn bool(self ∈ Flag) (bool) pure { host expr "bool(${self})" import "encoding/asn1" }
     }
     module StructuralError {
         pub fn new(msg ∈ bytestring) (StructuralError) pure { host expr "(asn1.StructuralError{Msg: ${msg}})" import "encoding/asn1" }

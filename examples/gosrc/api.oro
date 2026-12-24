@@ -29,7 +29,7 @@ use go/go/types/Selection
 use go
 
 fn tree(fset, dir, name) {
-    (t, e) = parser.ParsePath(fset, filepath.Join(dir, name), parser.SkipObjectResolution)
+    (t, e) = parser.parsePath(fset, filepath.Join(dir, name), parser.SkipObjectResolution)
     case e {
         'some(err) -> { ignore(fmt.Fprintln(gos.Stderr(), err)); 'none }
         'none -> t
@@ -80,8 +80,8 @@ fn check(fset, files, path) {
     case importer.ForCompiler(fset, "source") {
         'none -> 1
         'some(imp) -> {
-            conf = Config.SetImporter(types.NewConfig(), imp)
-            (p, es) = Config.CheckAll(conf, path, fset, files, types.NewInfo())
+            conf = Config.setImporter(types.newConfig(), imp)
+            (p, es) = Config.checkAll(conf, path, fset, files, types.newInfo())
             loop i = 0 {
                 i >= len(es) -> ()
                 else -> { ignore(fmt.Fprintln(gos.Stderr(), es[i])); again(i + 1) }

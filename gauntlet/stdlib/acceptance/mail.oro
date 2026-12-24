@@ -24,7 +24,7 @@ fn parse(t ∈ go.bytestring) { case mail.ParseAddress(t) { result.'ok(a) -> a; 
 
 export fn main() {
     // section
-    a = mail.AddressOf(s("José Ñandú"), s("jose@example.com"))
+    a = mail.addressOf(s("José Ñandú"), s("jose@example.com"))
     w = ad.String(a)
     b = parse(w)
     fmt.Println(w, ad.Name(b) == ad.Name(a), ad.Address(b) == ad.Address(a), ad.String(b) == w)

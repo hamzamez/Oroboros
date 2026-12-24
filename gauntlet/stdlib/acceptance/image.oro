@@ -325,7 +325,7 @@ export fn main() {
     }
     fmt.Println(worst, open)
     // palette
-    p8 = color.PaletteOf(array { c8.new(0, 0, 0, 255), c8.new(255, 255, 255, 255), c8.new(255, 0, 0, 255), c8.new(0, 255, 0, 255),
+    p8 = color.paletteOf(array { c8.new(0, 0, 0, 255), c8.new(255, 255, 255, 255), c8.new(255, 0, 0, 255), c8.new(0, 255, 0, 255),
         c8.new(0, 0, 255, 255), c8.new(128, 128, 128, 255), c8.new(100, 0, 0, 128), c8.new(0, 0, 0, 0) })
     (near, idem) = loop i = 0, kn = 0, ki = 0 {
         i >= 432 -> (kn, ki)

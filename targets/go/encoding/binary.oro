@@ -88,15 +88,15 @@ module go/encoding/binary {
     // ---------------------------------------------------------- byte orders
     pub set ByteOrder = host "binary.ByteOrder"
     pub set AppendByteOrder = host "binary.AppendByteOrder"
-    pub set Order = host "interface{ binary.ByteOrder; binary.AppendByteOrder }"
+    pub set order = host "interface{ binary.ByteOrder; binary.AppendByteOrder }"
     // qualified: an axiom's interface is read by its full name
-    axiom Order ⊆ `go/encoding/binary`.ByteOrder ∩ `go/encoding/binary`.AppendByteOrder
+    axiom order ⊆ `go/encoding/binary`.ByteOrder ∩ `go/encoding/binary`.AppendByteOrder
 
     // The meet's methods are both interfaces' (String is in both, one method).
 
-    pub fn BigEndian() (Order) pure { host expr "binary.BigEndian" import "encoding/binary" }
-    pub fn LittleEndian() (Order) pure { host expr "binary.LittleEndian" import "encoding/binary" }
-    pub fn NativeEndian() (Order) pure { host expr "binary.NativeEndian" import "encoding/binary" }
+    pub fn BigEndian() (order) pure { host expr "binary.BigEndian" import "encoding/binary" }
+    pub fn LittleEndian() (order) pure { host expr "binary.LittleEndian" import "encoding/binary" }
+    pub fn NativeEndian() (order) pure { host expr "binary.NativeEndian" import "encoding/binary" }
 
     // "Write writes the binary representation of data into w." "Read reads structured binary data
     // from r into data." "Size returns how many bytes Write would generate to encode the value v,

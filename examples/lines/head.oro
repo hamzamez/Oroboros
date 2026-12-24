@@ -43,6 +43,6 @@ fn run(n) {
 export fn main() {
     p = flag.Int("n", 10, "how many lines")
     flag.Parse()
-    n = flag.IntValue(p)
+    n = flag.intValue(p)
     gos.Exit(if n >= 0 && n <= cap_n { run(n) } else { fail("usage: head [-n N] < FILE    (N is 0 to 16777216)") })
 }

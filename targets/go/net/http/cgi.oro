@@ -12,30 +12,30 @@ module go/net/http/cgi {
     pub set Handler = host "*cgi.Handler"
     // the environment as it is, and standard input behind the body; the body 'none where CONTENT_LENGTH is 0 or not set
     pub fn Request() (result.Result(`go/net/http`.Request, error)) { host expr "cgi.Request()" import "net/http/cgi" }
-    pub set Env = host "map[string]string"
-    repr Env niche host expr "%s == nil"
+    pub set env = host "map[string]string"
+    repr env niche host expr "%s == nil"
     // Request of an environment given, which has no body
-    pub fn RequestFromMap(params ∈ Env) (result.Result(`go/net/http`.Request, error)) { host expr "cgi.RequestFromMap(${params})" import "net/http/cgi" }
-    module Env {
-        pub fn new() (r ∈ Env) ensure r ↦ _ { host expr "make(map[string]string)" }
-        pub fn put(self ∈ Env, name ∈ bytestring, value ∈ bytestring) (Env) { host stmt "${self}[${name}] = ${value}" }
+    pub fn RequestFromMap(params ∈ env) (result.Result(`go/net/http`.Request, error)) { host expr "cgi.RequestFromMap(${params})" import "net/http/cgi" }
+    module env {
+        pub fn new() (r ∈ env) ensure r ↦ _ { host expr "make(map[string]string)" }
+        pub fn put(self ∈ env, name ∈ bytestring, value ∈ bytestring) (env) { host stmt "${self}[${name}] = ${value}" }
         // "" where it has none
-        pub fn get(self ∈ Env, name ∈ bytestring) (bytestring) pure { host expr "${self}[${name}]" }
+        pub fn get(self ∈ env, name ∈ bytestring) (bytestring) pure { host expr "${self}[${name}]" }
     }
     pub fn Serve(handler ∈ `go/net/http`.Handler) (result.Result((), error)) { host expr "cgi.Serve(${handler})" import "net/http/cgi" }
     // the program's path, and the prefix of the URL's path it is given the rest of
-    pub fn HandlerOf(path ∈ bytestring, root ∈ bytestring) (r ∈ `go/net/http/cgi`.Handler) ensure r ↦ _ { host expr "&cgi.Handler{Path: ${path}, Root: ${root}}" import "net/http/cgi" }
+    pub fn handlerOf(path ∈ bytestring, root ∈ bytestring) (r ∈ `go/net/http/cgi`.Handler) ensure r ↦ _ { host expr "&cgi.Handler{Path: ${path}, Root: ${root}}" import "net/http/cgi" }
     module Handler {
         pub fn ServeHTTP(self ∈ `go/net/http/cgi`.Handler, rw ∈ `go/net/http`.ResponseWriter, req ∈ `go/net/http`.Request) (`go/net/http/cgi`.Handler) { host stmt "${self}.ServeHTTP(${rw}, ${req})" }
-        pub fn SetDir(self ∈ `go/net/http/cgi`.Handler, v ∈ bytestring) (`go/net/http/cgi`.Handler) where self ↦ _ ensure self' ↦ _ { host stmt "${self}.Dir = ${v}" }
+        pub fn setDir(self ∈ `go/net/http/cgi`.Handler, v ∈ bytestring) (`go/net/http/cgi`.Handler) where self ↦ _ ensure self' ↦ _ { host stmt "${self}.Dir = ${v}" }
         // "key=value"
-        pub fn SetEnv(self ∈ `go/net/http/cgi`.Handler, v ∈ Array(bytestring)) (`go/net/http/cgi`.Handler) where self ↦ _ ensure self' ↦ _ { host stmt "${self}.Env = ${v}" }
+        pub fn setEnv(self ∈ `go/net/http/cgi`.Handler, v ∈ Array(bytestring)) (`go/net/http/cgi`.Handler) where self ↦ _ ensure self' ↦ _ { host stmt "${self}.Env = ${v}" }
         // the names of the server's own variables the program is given
-        pub fn SetInheritEnv(self ∈ `go/net/http/cgi`.Handler, v ∈ Array(bytestring)) (`go/net/http/cgi`.Handler) where self ↦ _ ensure self' ↦ _ { host stmt "${self}.InheritEnv = ${v}" }
-        pub fn SetArgs(self ∈ `go/net/http/cgi`.Handler, v ∈ Array(bytestring)) (`go/net/http/cgi`.Handler) where self ↦ _ ensure self' ↦ _ { host stmt "${self}.Args = ${v}" }
-        pub fn SetLogger(self ∈ `go/net/http/cgi`.Handler, v ∈ `go/log`.Logger) (`go/net/http/cgi`.Handler) where self ↦ _ ensure self' ↦ _ { host stmt "${self}.Logger = ${v}" }
-        pub fn SetStderr(self ∈ `go/net/http/cgi`.Handler, v ∈ `go/io`.Writer) (`go/net/http/cgi`.Handler) where self ↦ _ ensure self' ↦ _ { host stmt "${self}.Stderr = ${v}" }
-        pub fn SetPathLocationHandler(self ∈ `go/net/http/cgi`.Handler, v ∈ `go/net/http`.Handler) (`go/net/http/cgi`.Handler) where self ↦ _ ensure self' ↦ _ { host stmt "${self}.PathLocationHandler = ${v}" }
+        pub fn setInheritEnv(self ∈ `go/net/http/cgi`.Handler, v ∈ Array(bytestring)) (`go/net/http/cgi`.Handler) where self ↦ _ ensure self' ↦ _ { host stmt "${self}.InheritEnv = ${v}" }
+        pub fn setArgs(self ∈ `go/net/http/cgi`.Handler, v ∈ Array(bytestring)) (`go/net/http/cgi`.Handler) where self ↦ _ ensure self' ↦ _ { host stmt "${self}.Args = ${v}" }
+        pub fn setLogger(self ∈ `go/net/http/cgi`.Handler, v ∈ `go/log`.Logger) (`go/net/http/cgi`.Handler) where self ↦ _ ensure self' ↦ _ { host stmt "${self}.Logger = ${v}" }
+        pub fn setStderr(self ∈ `go/net/http/cgi`.Handler, v ∈ `go/io`.Writer) (`go/net/http/cgi`.Handler) where self ↦ _ ensure self' ↦ _ { host stmt "${self}.Stderr = ${v}" }
+        pub fn setPathLocationHandler(self ∈ `go/net/http/cgi`.Handler, v ∈ `go/net/http`.Handler) (`go/net/http/cgi`.Handler) where self ↦ _ ensure self' ↦ _ { host stmt "${self}.PathLocationHandler = ${v}" }
     }
     axiom Handler ⊆ `go/net/http`.Handler
 }

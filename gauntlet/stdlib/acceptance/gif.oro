@@ -38,14 +38,14 @@ fn agree(p ∈ image.Paletted, q ∈ image.Paletted) {
 }
 
 export fn main() {
-    pal = color.PaletteOf(array { c8.new(0, 0, 0, 255), c8.new(255, 255, 255, 255), c8.new(200, 30, 30, 255), c8.new(10, 90, 220, 255) })
+    pal = color.paletteOf(array { c8.new(0, 0, 0, 255), c8.new(255, 255, 255, 255), c8.new(200, 30, 30, 255), c8.new(10, 90, 220, 255) })
     p = image.NewPaletted(image.Rect(0, 0, 16, 16), pal)
     loop k = 0 {
         k < 256 -> { ignore(pi.SetColorIndex(p, k % 16, k / 16, (k % 16 * (k / 16) + k % 16) % 4)); again(k + 1) }
         else -> ()
     }
     sink = bytes.NewBufferString("")
-    fmt.Println(case gif.Encode(sink, p, gif.OptionsOf(4)) { result.'ok(u) -> "encoded"; result.'err(e) -> "refused" })
+    fmt.Println(case gif.Encode(sink, p, gif.optionsOf(4)) { result.'ok(u) -> "encoded"; result.'err(e) -> "refused" })
     // lossless
     case gif.Decode(bytes.NewReader(bytes.Clone(buf.Bytes(sink)))) {
         result.'ok(m) -> case go.as(image.Image, image.Paletted)(m) {
@@ -57,8 +57,8 @@ export fn main() {
     // frames
     case gif.DecodeAll(bytes.NewReader(bytes.Clone(buf.Bytes(sink)))) {
         result.'ok(g) -> {
-            n = gf.Frames(g)
-            first = if n >= 1 { (ni, nc) = agree(p, gf.Frame(g, 0)); ni } else { 0 }
+            n = gf.frames(g)
+            first = if n >= 1 { (ni, nc) = agree(p, gf.frame(g, 0)); ni } else { 0 }
             fmt.Println(n, first, gf.LoopCount(g))
         }
         result.'err(e) -> fmt.Println("not decoded")

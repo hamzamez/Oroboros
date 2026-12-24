@@ -113,8 +113,8 @@ module go/go/ast {
     pub set Directive = host "ast.Directive"
     pub set DirectiveArg = host "ast.DirectiveArg"
     // Go's maps whose keys are strings, the host's objects: a map of the language's has integer keys (maps.md)
-    pub set Files = host "map[string]*ast.File"
-    pub set Objects = host "map[string]*ast.Object"
+    pub set files = host "map[string]*ast.File"
+    pub set objects = host "map[string]*ast.Object"
 
     repr BasicLit niche host expr "%s == nil"
     repr BlockStmt niche host expr "%s == nil"
@@ -322,7 +322,7 @@ module go/go/ast {
         pub fn IsExported(self ∈ `go/go/ast`.Ident) (Bool) pure { host expr "${self}.IsExported()" }
         pub fn String(self ∈ `go/go/ast`.Ident) (bytestring) pure { host expr "${self}.String()" }
         // the name's write: a tree is a term of cells, and a renaming is a write of its leaves
-        pub fn SetName(self ∈ `go/go/ast`.Ident, name ∈ bytestring) (`go/go/ast`.Ident) { host stmt "${self}.Name = ${name}" }
+        pub fn setName(self ∈ `go/go/ast`.Ident, name ∈ bytestring) (`go/go/ast`.Ident) { host stmt "${self}.Name = ${name}" }
     }
     module Ellipsis {
         pub fn Ellipsis(self ∈ `go/go/ast`.Ellipsis) (0..2^63-1) pure { host expr "${self}.Ellipsis" }
@@ -726,15 +726,15 @@ module go/go/ast {
         pub fn End(self ∈ `go/go/ast`.Package) (0..2^63-1) pure { host expr "${self}.End()" }
         pub fn Name(self ∈ `go/go/ast`.Package) (bytestring) pure { host expr "${self}.Name" }
         pub fn Scope(self ∈ `go/go/ast`.Package) (Option(`go/go/ast`.Scope)) pure { host expr "${self}.Scope" }
-        pub fn Imports(self ∈ `go/go/ast`.Package) (Objects) pure { host expr "${self}.Imports" }
-        pub fn Files(self ∈ `go/go/ast`.Package) (`go/go/ast`.Files) pure { host expr "${self}.Files" }
+        pub fn Imports(self ∈ `go/go/ast`.Package) (objects) pure { host expr "${self}.Imports" }
+        pub fn Files(self ∈ `go/go/ast`.Package) (`go/go/ast`.files) pure { host expr "${self}.Files" }
     }
     module ObjKind {
         pub fn String(self ∈ 0..6) (bytestring) pure { host expr "ast.ObjKind(${self}).String()" import "go/ast" }
     }
     module CommentMap {
         // the groups of one node, none for a node it has not
-        pub fn At(self ∈ CommentMap, n ∈ Node) (Array(CommentGroup)) pure { host expr "${self}[${n}]" }
+        pub fn at(self ∈ CommentMap, n ∈ Node) (Array(CommentGroup)) pure { host expr "${self}[${n}]" }
         // in the source's order
         pub fn Comments(self ∈ CommentMap) (r ∈ Array(CommentGroup)) pure ensure r ↦ _ { host expr "${self}.Comments()" }
         // a new map, of the nodes of the tree at node
@@ -763,12 +763,12 @@ module go/go/ast {
         pub fn Pos(self ∈ DirectiveArg) (0..2^63-1) pure { host expr "${self}.Pos" }
     }
     // a host's map of names, read: its names ascending, and one's value or none
-    module Files {
-        pub fn Names(self ∈ Files) (r ∈ Array(bytestring)) pure ensure r ↦ _ { host expr "slices.Sorted(maps.Keys(${self}))" import "slices" "maps" }
-        pub fn At(self ∈ Files, name ∈ bytestring) (Option(File)) pure { host expr "${self}[${name}]" }
+    module files {
+        pub fn names(self ∈ files) (r ∈ Array(bytestring)) pure ensure r ↦ _ { host expr "slices.Sorted(maps.Keys(${self}))" import "slices" "maps" }
+        pub fn at(self ∈ files, name ∈ bytestring) (Option(File)) pure { host expr "${self}[${name}]" }
     }
-    module Objects {
-        pub fn Names(self ∈ Objects) (r ∈ Array(bytestring)) pure ensure r ↦ _ { host expr "slices.Sorted(maps.Keys(${self}))" import "slices" "maps" }
-        pub fn At(self ∈ Objects, name ∈ bytestring) (Option(Object)) pure { host expr "${self}[${name}]" }
+    module objects {
+        pub fn names(self ∈ objects) (r ∈ Array(bytestring)) pure ensure r ↦ _ { host expr "slices.Sorted(maps.Keys(${self}))" import "slices" "maps" }
+        pub fn at(self ∈ objects, name ∈ bytestring) (Option(Object)) pure { host expr "${self}[${name}]" }
     }
 }

@@ -68,7 +68,7 @@ export fn main() {
                 result.'err(e) -> { say(go.text(av[1]) ++ ":", e); 2 }
                 result.'ok(p) -> {
                     at = Picture.Bounds(p)
-                    (left, top, w, h) = (Box.MinX(at), Box.MinY(at), Box.Dx(at), Box.Dy(at))
+                    (left, top, w, h) = (Box.minX(at), Box.minY(at), Box.Dx(at), Box.Dy(at))
                     if w < 1 || h < 1 || w > side || h > side || left < 0 || left > side || top < 0 || top > side { say("not 1 to 65536 pixels by 1 to 65536:", av[1]); 2 } else {
                         n = case go.as(image.Image, image.YCbCr)(p) {
                             'some(m) -> count(fn(x, y) { Three.Y(Planes.YCbCrAt(m, x, y)) }, left, top, w, h)

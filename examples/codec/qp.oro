@@ -28,7 +28,7 @@ fn said(r) {
 }
 
 fn encode(binary ∈ Bool) {
-    w = Writer.SetBinary(qp.NewWriter(gos.Stdout()), binary)
+    w = Writer.setBinary(qp.NewWriter(gos.Stdout()), binary)
     (n, r) = io.Copy(w, gos.Stdin())
     if said(r) + said(Writer.Close(w)) > 0 { 1 } else { 0 }
 }

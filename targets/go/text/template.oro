@@ -55,15 +55,15 @@ module go/text/template {
         host expr "template.ParseFS(${fsys}, ${patterns}...)" import "text/template"
     }
     // a map from a function's name in a template to the function; `Funcs` panics where a value is no function, so a program gives its own by FuncMap.put
-    pub fn FuncMapOf(m ∈ go.Fields) (FuncMap) pure { host expr "template.FuncMap(${m})" import "text/template" }
-    pub set Func = fn(args ∈ Array(go.Value)) (go.Value)
-    pub set FallibleFunc = fn(args ∈ Array(go.Value)) (result.Result(go.Value, error))
+    pub fn funcMapOf(m ∈ go.Fields) (FuncMap) pure { host expr "template.FuncMap(${m})" import "text/template" }
+    pub set func = fn(args ∈ Array(go.Value)) (go.Value)
+    pub set fallibleFunc = fn(args ∈ Array(go.Value)) (result.Result(go.Value, error))
     module FuncMap {
         use result
         pub fn new() (FuncMap) { host expr "make(template.FuncMap)" import "text/template" }
         // the function a template calls by name. `Funcs` panics where the name is not a letter or _ and then letters, digits and _
-        pub fn putFallible(self ∈ FuncMap, name ∈ bytestring, f ∈ FallibleFunc) (FuncMap) { host stmt "${self}[${name}] = func(f func([]any) (any, error)) any { return func(args ...any) (any, error) { return f(args) } }(${f})" }
-        pub fn put(self ∈ FuncMap, name ∈ bytestring, f ∈ Func) (FuncMap) { host stmt "${self}[${name}] = func(f func([]any) any) any { return func(args ...any) any { return f(args) } }(${f})" }
+        pub fn putFallible(self ∈ FuncMap, name ∈ bytestring, f ∈ fallibleFunc) (FuncMap) { host stmt "${self}[${name}] = func(f func([]any) (any, error)) any { return func(args ...any) (any, error) { return f(args) } }(${f})" }
+        pub fn put(self ∈ FuncMap, name ∈ bytestring, f ∈ func) (FuncMap) { host stmt "${self}[${name}] = func(f func([]any) any) any { return func(args ...any) any { return f(args) } }(${f})" }
     }
 
     module Template {

@@ -55,14 +55,14 @@ module go/net {
     pub set HardwareAddr = host "net.HardwareAddr"
     pub set Interface = host "*net.Interface"
     // an element of what Interfaces answers, the struct itself: its fields are read, and InterfaceByIndex gives what the methods take
-    pub set InterfaceEntry = host "net.Interface"
+    pub set interfaceEntry = host "net.Interface"
     pub set Flags = host "net.Flags"
     pub set Buffers = host "*net.Buffers"
     pub set TCPAddr = host "*net.TCPAddr"
     pub set UDPAddr = host "*net.UDPAddr"
     pub set IPAddr = host "*net.IPAddr"
     // an element of what Resolver.LookupIPAddr answers, the struct itself
-    pub set IPAddrEntry = host "net.IPAddr"
+    pub set ipAddrEntry = host "net.IPAddr"
     pub set UnixAddr = host "*net.UnixAddr"
     pub set TCPConn = host "*net.TCPConn"
     pub set UDPConn = host "*net.UDPConn"
@@ -178,9 +178,9 @@ module go/net {
     pub fn ParseCIDR(s ∈ bytestring) (result.Result(IP × IPNet, error)) pure { host expr "net.ParseCIDR(${s})" import "net" }
     pub fn ParseMAC(s ∈ bytestring) (result.Result(HardwareAddr, error)) pure { host expr "net.ParseMAC(${s})" import "net" }
     // Go's conversions of a []byte, which is kept: 4 bytes or 16 are an IP, any others none that means something
-    pub fn IPOf(b ∈ Array(0..255)) (IP) { host expr "net.IP(${b})" import "net" }
-    pub fn IPMaskOf(b ∈ Array(0..255)) (IPMask) { host expr "net.IPMask(${b})" import "net" }
-    pub fn HardwareAddrOf(b ∈ Array(0..255)) (HardwareAddr) { host expr "net.HardwareAddr(${b})" import "net" }
+    pub fn ipOf(b ∈ Array(0..255)) (IP) { host expr "net.IP(${b})" import "net" }
+    pub fn ipMaskOf(b ∈ Array(0..255)) (IPMask) { host expr "net.IPMask(${b})" import "net" }
+    pub fn hardwareAddrOf(b ∈ Array(0..255)) (HardwareAddr) { host expr "net.HardwareAddr(${b})" import "net" }
     pub fn IPv4bcast() (IP) pure { host expr "net.IPv4bcast" import "net" }
     pub fn IPv4allsys() (IP) pure { host expr "net.IPv4allsys" import "net" }
     pub fn IPv4allrouter() (IP) pure { host expr "net.IPv4allrouter" import "net" }
@@ -193,7 +193,7 @@ module go/net {
     pub fn IPv6linklocalallrouters() (IP) pure { host expr "net.IPv6linklocalallrouters" import "net" }
 
     // ═══ THE MACHINE'S INTERFACES
-    pub fn Interfaces() (r ∈ result.Result(Array(InterfaceEntry), error)) ensure r ↦ _ { host expr "net.Interfaces()" import "net" }
+    pub fn Interfaces() (r ∈ result.Result(Array(interfaceEntry), error)) ensure r ↦ _ { host expr "net.Interfaces()" import "net" }
     pub fn InterfaceAddrs() (r ∈ result.Result(Array(Addr), error)) ensure r ↦ _ { host expr "net.InterfaceAddrs()" import "net" }
     pub fn InterfaceByIndex(index ∈ Word) (result.Result(Interface, error)) { host expr "net.InterfaceByIndex(${index})" import "net" }
     pub fn InterfaceByName(name ∈ bytestring) (result.Result(Interface, error)) { host expr "net.InterfaceByName(${name})" import "net" }
@@ -278,19 +278,19 @@ module go/net {
                 localAddr ∈ Option(`go/net`.Addr), resolver ∈ Option(Resolver), timeout ∈ -2^63..2^63-1) (Dialer) {
             host expr "(&net.Dialer{Deadline: ${deadline}, DualStack: ${dualStack}, FallbackDelay: time.Duration(${fallbackDelay}), KeepAlive: time.Duration(${keepAlive}), KeepAliveConfig: ${keepAliveConfig}, LocalAddr: ${localAddr}, Resolver: ${resolver}, Timeout: time.Duration(${timeout})})" import "net" "time"
         }
-        pub fn SetTimeout(self ∈ Dialer, d ∈ -2^63..2^63-1) (Dialer) { host stmt "${self}.Timeout = time.Duration(${d})" import "time" }
-        pub fn SetDeadline(self ∈ Dialer, t ∈ `go/time`.Time) (Dialer) { host stmt "${self}.Deadline = ${t}" }
-        pub fn SetLocalAddr(self ∈ Dialer, a ∈ `go/net`.Addr) (Dialer) { host stmt "${self}.LocalAddr = ${a}" }
-        pub fn SetFallbackDelay(self ∈ Dialer, d ∈ -2^63..2^63-1) (Dialer) { host stmt "${self}.FallbackDelay = time.Duration(${d})" import "time" }
-        pub fn SetKeepAlive(self ∈ Dialer, d ∈ -2^63..2^63-1) (Dialer) { host stmt "${self}.KeepAlive = time.Duration(${d})" import "time" }
-        pub fn SetKeepAliveConfig(self ∈ Dialer, c ∈ KeepAliveConfig) (Dialer) { host stmt "${self}.KeepAliveConfig = ${c}" }
-        pub fn SetResolver(self ∈ Dialer, r ∈ Resolver) (Dialer) { host stmt "${self}.Resolver = ${r}" }
+        pub fn setTimeout(self ∈ Dialer, d ∈ -2^63..2^63-1) (Dialer) { host stmt "${self}.Timeout = time.Duration(${d})" import "time" }
+        pub fn setDeadline(self ∈ Dialer, t ∈ `go/time`.Time) (Dialer) { host stmt "${self}.Deadline = ${t}" }
+        pub fn setLocalAddr(self ∈ Dialer, a ∈ `go/net`.Addr) (Dialer) { host stmt "${self}.LocalAddr = ${a}" }
+        pub fn setFallbackDelay(self ∈ Dialer, d ∈ -2^63..2^63-1) (Dialer) { host stmt "${self}.FallbackDelay = time.Duration(${d})" import "time" }
+        pub fn setKeepAlive(self ∈ Dialer, d ∈ -2^63..2^63-1) (Dialer) { host stmt "${self}.KeepAlive = time.Duration(${d})" import "time" }
+        pub fn setKeepAliveConfig(self ∈ Dialer, c ∈ KeepAliveConfig) (Dialer) { host stmt "${self}.KeepAliveConfig = ${c}" }
+        pub fn setResolver(self ∈ Dialer, r ∈ Resolver) (Dialer) { host stmt "${self}.Resolver = ${r}" }
         // network is the socket's own, "tcp4" or "tcp6" where "tcp" was asked, and address the one it is about to connect to, a number and not a name
-        pub set ControlFunc = fn(network ∈ bytestring, address ∈ bytestring, c ∈ `go/syscall`.RawConn) (e ∈ Option(error))
-        pub fn SetControl(self ∈ Dialer, f ∈ ControlFunc) (Dialer) { host stmt "${self}.Control = ${f}" }
+        pub set controlFunc = fn(network ∈ bytestring, address ∈ bytestring, c ∈ `go/syscall`.RawConn) (e ∈ Option(error))
+        pub fn setControl(self ∈ Dialer, f ∈ controlFunc) (Dialer) { host stmt "${self}.Control = ${f}" }
         // in Control's place, given the dial's context too
-        pub set ControlContextFunc = fn(ctx ∈ `go/context`.Context, network ∈ bytestring, address ∈ bytestring, c ∈ `go/syscall`.RawConn) (e ∈ Option(error))
-        pub fn SetControlContext(self ∈ Dialer, f ∈ ControlContextFunc) (Dialer) { host stmt "${self}.ControlContext = ${f}" }
+        pub set controlContextFunc = fn(ctx ∈ `go/context`.Context, network ∈ bytestring, address ∈ bytestring, c ∈ `go/syscall`.RawConn) (e ∈ Option(error))
+        pub fn setControlContext(self ∈ Dialer, f ∈ controlContextFunc) (Dialer) { host stmt "${self}.ControlContext = ${f}" }
         pub fn MultipathTCP(self ∈ Dialer) (Bool) pure { host expr "${self}.MultipathTCP()" }
         pub fn SetMultipathTCP(self ∈ Dialer, use ∈ Bool) (Dialer) { host stmt "${self}.SetMultipathTCP(${use})" }
         pub fn Dial(self ∈ Dialer, network ∈ bytestring, address ∈ bytestring) (result.Result(Conn, error)) {
@@ -330,8 +330,8 @@ module go/net {
         }
         pub fn MultipathTCP(self ∈ ListenConfig) (Bool) pure { host expr "${self}.MultipathTCP()" }
         // before the socket is bound: what an address used again needs, say
-        pub set ControlFunc = fn(network ∈ bytestring, address ∈ bytestring, c ∈ `go/syscall`.RawConn) (e ∈ Option(error))
-        pub fn SetControl(self ∈ ListenConfig, f ∈ ControlFunc) (ListenConfig) { host stmt "${self}.Control = ${f}" }
+        pub set controlFunc = fn(network ∈ bytestring, address ∈ bytestring, c ∈ `go/syscall`.RawConn) (e ∈ Option(error))
+        pub fn setControl(self ∈ ListenConfig, f ∈ controlFunc) (ListenConfig) { host stmt "${self}.Control = ${f}" }
         pub fn SetMultipathTCP(self ∈ ListenConfig, use ∈ Bool) (ListenConfig) { host stmt "${self}.SetMultipathTCP(${use})" }
     }
     module KeepAliveConfig {
@@ -518,9 +518,9 @@ module go/net {
         pub fn Network(self ∈ IPAddr) (bytestring) pure { host expr "${self}.Network()" }
         pub fn String(self ∈ IPAddr) (bytestring) pure { host expr "${self}.String()" }
     }
-    module IPAddrEntry {
-        pub fn IP(self ∈ IPAddrEntry) (Option(`go/net`.IP)) pure { host expr "${self}.IP" }
-        pub fn Zone(self ∈ IPAddrEntry) (bytestring) pure { host expr "${self}.Zone" }
+    module ipAddrEntry {
+        pub fn IP(self ∈ ipAddrEntry) (Option(`go/net`.IP)) pure { host expr "${self}.IP" }
+        pub fn Zone(self ∈ ipAddrEntry) (bytestring) pure { host expr "${self}.Zone" }
     }
     module UnixAddr {
         pub fn new(name ∈ bytestring, net ∈ bytestring) (UnixAddr) pure { host expr "(&net.UnixAddr{Name: ${name}, Net: ${net}})" import "net" }
@@ -594,12 +594,12 @@ module go/net {
         pub fn Addrs(self ∈ Interface) (r ∈ result.Result(Array(`go/net`.Addr), error)) ensure r ↦ _ { host expr "${self}.Addrs()" }
         pub fn MulticastAddrs(self ∈ Interface) (r ∈ result.Result(Array(`go/net`.Addr), error)) ensure r ↦ _ { host expr "${self}.MulticastAddrs()" }
     }
-    module InterfaceEntry {
-        pub fn Index(self ∈ InterfaceEntry) (Word) pure { host expr "${self}.Index" }
-        pub fn MTU(self ∈ InterfaceEntry) (Word) pure { host expr "${self}.MTU" }
-        pub fn Name(self ∈ InterfaceEntry) (bytestring) pure { host expr "${self}.Name" }
-        pub fn HardwareAddr(self ∈ InterfaceEntry) (`go/net`.HardwareAddr) pure { host expr "${self}.HardwareAddr" }
-        pub fn Flags(self ∈ InterfaceEntry) (`go/net`.Flags) pure { host expr "${self}.Flags" }
+    module interfaceEntry {
+        pub fn Index(self ∈ interfaceEntry) (Word) pure { host expr "${self}.Index" }
+        pub fn MTU(self ∈ interfaceEntry) (Word) pure { host expr "${self}.MTU" }
+        pub fn Name(self ∈ interfaceEntry) (bytestring) pure { host expr "${self}.Name" }
+        pub fn HardwareAddr(self ∈ interfaceEntry) (`go/net`.HardwareAddr) pure { host expr "${self}.HardwareAddr" }
+        pub fn Flags(self ∈ interfaceEntry) (`go/net`.Flags) pure { host expr "${self}.Flags" }
     }
     // a union of the Flag bits
     module Flags {
@@ -626,11 +626,11 @@ module go/net {
         use result
         pub fn new(preferGo ∈ Bool, strictErrors ∈ Bool) (Resolver) { host expr "(&net.Resolver{PreferGo: ${preferGo}, StrictErrors: ${strictErrors}})" import "net" }
         // how a name server is reached, in place of the address the system gives, which is `address`: read where PreferGo is
-        pub set DialFunc = fn(ctx ∈ `go/context`.Context, network ∈ bytestring, address ∈ bytestring) (c ∈ result.Result(`go/net`.Conn, error))
-        pub fn SetDial(self ∈ Resolver, f ∈ DialFunc) (Resolver) { host stmt "${self}.Dial = ${f}" }
+        pub set dialFunc = fn(ctx ∈ `go/context`.Context, network ∈ bytestring, address ∈ bytestring) (c ∈ result.Result(`go/net`.Conn, error))
+        pub fn setDial(self ∈ Resolver, f ∈ dialFunc) (Resolver) { host stmt "${self}.Dial = ${f}" }
         pub fn LookupHost(self ∈ Resolver, ctx ∈ `go/context`.Context, host ∈ bytestring) (r ∈ result.Result(Array(bytestring), error)) ensure r ↦ _ { host expr "${self}.LookupHost(${ctx}, ${host})" }
         pub fn LookupIP(self ∈ Resolver, ctx ∈ `go/context`.Context, network ∈ bytestring, host ∈ bytestring) (r ∈ result.Result(Array(`go/net`.IP), error)) ensure r ↦ _ { host expr "${self}.LookupIP(${ctx}, ${network}, ${host})" }
-        pub fn LookupIPAddr(self ∈ Resolver, ctx ∈ `go/context`.Context, host ∈ bytestring) (r ∈ result.Result(Array(IPAddrEntry), error)) ensure r ↦ _ { host expr "${self}.LookupIPAddr(${ctx}, ${host})" }
+        pub fn LookupIPAddr(self ∈ Resolver, ctx ∈ `go/context`.Context, host ∈ bytestring) (r ∈ result.Result(Array(ipAddrEntry), error)) ensure r ↦ _ { host expr "${self}.LookupIPAddr(${ctx}, ${host})" }
         pub fn LookupNetIP(self ∈ Resolver, ctx ∈ `go/context`.Context, network ∈ bytestring, host ∈ bytestring) (r ∈ result.Result(Array(`go/net/netip`.Addr), error)) ensure r ↦ _ { host expr "${self}.LookupNetIP(${ctx}, ${network}, ${host})" }
         pub fn LookupPort(self ∈ Resolver, ctx ∈ `go/context`.Context, network ∈ bytestring, service ∈ bytestring) (result.Result(0..65535, error)) { host expr "${self}.LookupPort(${ctx}, ${network}, ${service})" }
         pub fn LookupCNAME(self ∈ Resolver, ctx ∈ `go/context`.Context, host ∈ bytestring) (result.Result(bytestring, error)) { host expr "${self}.LookupCNAME(${ctx}, ${host})" }

@@ -18,7 +18,7 @@ use go/bufio/Writer
 use go/fmt
 use go/strings
 use go/unicode
-use go/unicode/Tables
+use go/unicode/tables
 use go/unicode/utf8
 use result
 
@@ -78,8 +78,8 @@ fn line(out, names, sets, family, text, at) (Bool) {
 
 export fn main() {
     all = unicode.Scripts()
-    names = Tables.Names(all)
-    sets = array { case Tables.At(all, names[i]) { 'some(t) -> t; 'none -> unicode.Common() } : i ∈ 0..len(names) - 1 }
+    names = tables.names(all)
+    sets = array { case tables.at(all, names[i]) { 'some(t) -> t; 'none -> unicode.Common() } : i ∈ 0..len(names) - 1 }
     family = array { counted(names, i) : i ∈ 0..len(names) - 1 }
     r = bufio.NewReader(gos.Stdin())
     out = bufio.NewWriter(gos.Stdout())

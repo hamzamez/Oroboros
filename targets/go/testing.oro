@@ -31,7 +31,7 @@ module go/testing {
     pub set Cover = host "testing.Cover"
     pub set CoverBlock = host "testing.CoverBlock"
     // a benchmark's own metrics by their units
-    pub set Metrics = host "map[string]float64"
+    pub set metrics = host "map[string]float64"
     // "Init registers testing flags", on the command line's own set
     pub fn Init() () { host stmt "testing.Init()" import "testing" }
     pub fn Testing() (Bool) pure { host expr "testing.Testing()" import "testing" }
@@ -49,39 +49,39 @@ module go/testing {
     pub fn RegisterCover(c ∈ Cover) () { host stmt "testing.RegisterCover(${c})" import "testing" }
 
     // whether a pattern is found in a name, or is none: `go test`'s own is regexp's
-    pub set Matcher = host "func(string, string) (bool, error)"
+    pub set matcher = host "func(string, string) (bool, error)"
     // a matcher of the program's own; an error ends the run, status 1
-    pub fn MatcherOf(f ∈ fn(pat ∈ bytestring, str ∈ bytestring) (ok ∈ Bool, err ∈ Option(error))) (Matcher) { host expr "${f}" }
-    pub fn RegexpMatcher() (Matcher) pure { host expr "regexp.MatchString" import "regexp" }
+    pub fn matcherOf(f ∈ fn(pat ∈ bytestring, str ∈ bytestring) (ok ∈ Bool, err ∈ Option(error))) (matcher) { host expr "${f}" }
+    pub fn regexpMatcher() (matcher) pure { host expr "regexp.MatchString" import "regexp" }
     pub set InternalTest = host "testing.InternalTest"
     pub set InternalBenchmark = host "testing.InternalBenchmark"
     pub set InternalExample = host "testing.InternalExample"
     pub set InternalFuzzTarget = host "testing.InternalFuzzTarget"
     module InternalTest {
-        pub fn Of(name ∈ bytestring, f ∈ fn(t ∈ T) ()) (InternalTest) { host expr "testing.InternalTest{Name: ${name}, F: ${f}}" import "testing" }
+        pub fn of(name ∈ bytestring, f ∈ fn(t ∈ T) ()) (InternalTest) { host expr "testing.InternalTest{Name: ${name}, F: ${f}}" import "testing" }
     }
     module InternalBenchmark {
-        pub fn Of(name ∈ bytestring, f ∈ fn(b ∈ B) ()) (InternalBenchmark) { host expr "testing.InternalBenchmark{Name: ${name}, F: ${f}}" import "testing" }
+        pub fn of(name ∈ bytestring, f ∈ fn(b ∈ B) ()) (InternalBenchmark) { host expr "testing.InternalBenchmark{Name: ${name}, F: ${f}}" import "testing" }
     }
     // what MainStart alone takes
     module InternalFuzzTarget {
-        pub fn Of(name ∈ bytestring, f ∈ fn(f ∈ F) ()) (InternalFuzzTarget) { host expr "testing.InternalFuzzTarget{Name: ${name}, Fn: ${f}}" import "testing" }
+        pub fn of(name ∈ bytestring, f ∈ fn(f ∈ F) ()) (InternalFuzzTarget) { host expr "testing.InternalFuzzTarget{Name: ${name}, Fn: ${f}}" import "testing" }
     }
     module InternalExample {
         // f, whose standard output is to be this one but for the spaces at its ends, its lines in any order where unordered
-        pub fn Of(name ∈ bytestring, f ∈ fn() (), output ∈ bytestring, unordered ∈ Bool) (InternalExample) {
+        pub fn of(name ∈ bytestring, f ∈ fn() (), output ∈ bytestring, unordered ∈ Bool) (InternalExample) {
             host expr "testing.InternalExample{Name: ${name}, F: ${f}, Output: ${output}, Unordered: ${unordered}}" import "testing"
         }
     }
-    pub fn Main(matchString ∈ Matcher, tests ∈ Array(InternalTest), benchmarks ∈ Array(InternalBenchmark), examples ∈ Array(InternalExample)) (∅) {
+    pub fn Main(matchString ∈ matcher, tests ∈ Array(InternalTest), benchmarks ∈ Array(InternalBenchmark), examples ∈ Array(InternalExample)) (∅) {
         host stmt "testing.Main(${matchString}, ${tests}, ${benchmarks}, ${examples})" import "testing"
     }
     // Main's parts, which run nothing before a Main has read the flags
-    pub fn RunTests(matchString ∈ Matcher, tests ∈ Array(InternalTest)) (Bool) { host expr "testing.RunTests(${matchString}, ${tests})" import "testing" }
-    pub fn RunBenchmarks(matchString ∈ Matcher, benchmarks ∈ Array(InternalBenchmark)) () { host stmt "testing.RunBenchmarks(${matchString}, ${benchmarks})" import "testing" }
-    pub fn RunExamples(matchString ∈ Matcher, examples ∈ Array(InternalExample)) (Bool) { host expr "testing.RunExamples(${matchString}, ${examples})" import "testing" }
+    pub fn RunTests(matchString ∈ matcher, tests ∈ Array(InternalTest)) (Bool) { host expr "testing.RunTests(${matchString}, ${tests})" import "testing" }
+    pub fn RunBenchmarks(matchString ∈ matcher, benchmarks ∈ Array(InternalBenchmark)) () { host stmt "testing.RunBenchmarks(${matchString}, ${benchmarks})" import "testing" }
+    pub fn RunExamples(matchString ∈ matcher, examples ∈ Array(InternalExample)) (Bool) { host expr "testing.RunExamples(${matchString}, ${examples})" import "testing" }
 
-    pub set CleanupFunc = fn() ()
+    pub set cleanupFunc = fn() ()
     module TB {
         pub fn Name(self ∈ TB) (bytestring) pure { host expr "${self}.Name()" }
         pub fn Log(self ∈ TB, args ∈ Array(go.Value)) () variadic ensure args' == args && args' ↦ _ { host stmt "${self}.Log(${args}...)" }
@@ -136,7 +136,7 @@ module go/testing {
         pub fn Chdir(self ∈ T, dir ∈ bytestring) (T) { host stmt "${self}.Chdir(${dir})" }
         pub fn Context(self ∈ T) (`go/context`.Context) { host expr "${self}.Context()" }
         pub fn Output(self ∈ T) (`go/io`.Writer) { host expr "${self}.Output()" }
-        pub fn Cleanup(self ∈ T, f ∈ CleanupFunc) (T) { host stmt "${self}.Cleanup(${f})" }
+        pub fn Cleanup(self ∈ T, f ∈ cleanupFunc) (T) { host stmt "${self}.Cleanup(${f})" }
         // when the test's -timeout ends it; none without one
         pub fn Deadline(self ∈ T) (Option(`go/time`.Time)) { host expr "${self}.Deadline()" comma_ok }
         // waits for the tests that are not parallel, and then runs beside the others that are
@@ -168,7 +168,7 @@ module go/testing {
         pub fn Chdir(self ∈ B, dir ∈ bytestring) (B) { host stmt "${self}.Chdir(${dir})" }
         pub fn Context(self ∈ B) (`go/context`.Context) { host expr "${self}.Context()" }
         pub fn Output(self ∈ B) (`go/io`.Writer) { host expr "${self}.Output()" }
-        pub fn Cleanup(self ∈ B, f ∈ CleanupFunc) (B) { host stmt "${self}.Cleanup(${f})" }
+        pub fn Cleanup(self ∈ B, f ∈ cleanupFunc) (B) { host stmt "${self}.Cleanup(${f})" }
         // how many times the measured code is to run
         pub fn N(self ∈ B) (Word) pure { host expr "${self}.N" }
         // true while there are more iterations to run, the timer reset at the first and stopped at the last
@@ -216,7 +216,7 @@ module go/testing {
         pub fn Chdir(self ∈ F, dir ∈ bytestring) (F) { host stmt "${self}.Chdir(${dir})" }
         pub fn Context(self ∈ F) (`go/context`.Context) { host expr "${self}.Context()" }
         pub fn Output(self ∈ F) (`go/io`.Writer) { host expr "${self}.Output()" }
-        pub fn Cleanup(self ∈ F, f ∈ CleanupFunc) (F) { host stmt "${self}.Cleanup(${f})" }
+        pub fn Cleanup(self ∈ F, f ∈ cleanupFunc) (F) { host stmt "${self}.Cleanup(${f})" }
         // ff of each argument, a text or an int or whatever A is, those Add gave and, under -fuzz, those the engine makes. Go's takes any number of them, and here one. ff is run on
         // goroutines of its own, so it holds only what is `Shared` (ADR 0267)
         pub fn Fuzz(A ⊆ Any) { fn(self ∈ F, ff ∈ fn(t ∈ T, a ∈ A) ()) () { host stmt "${self}.Fuzz(${ff})" } }
@@ -234,7 +234,7 @@ module go/testing {
         pub fn Bytes(self ∈ BenchmarkResult) (-2^63..2^63-1) pure { host expr "int(${self}.Bytes)" }
         pub fn MemAllocs(self ∈ BenchmarkResult) (0..2^64-1) pure { host expr "${self}.MemAllocs" }
         pub fn MemBytes(self ∈ BenchmarkResult) (0..2^64-1) pure { host expr "${self}.MemBytes" }
-        pub fn Extra(self ∈ BenchmarkResult) (`go/testing`.Metrics) pure { host expr "${self}.Extra" }
+        pub fn Extra(self ∈ BenchmarkResult) (`go/testing`.metrics) pure { host expr "${self}.Extra" }
         // the quotients by N, 0 where N is 0
         pub fn NsPerOp(self ∈ BenchmarkResult) (-2^63..2^63-1) pure { host expr "int(${self}.NsPerOp())" }
         pub fn AllocsPerOp(self ∈ BenchmarkResult) (-2^63..2^63-1) pure { host expr "int(${self}.AllocsPerOp())" }
@@ -243,8 +243,8 @@ module go/testing {
         pub fn String(self ∈ BenchmarkResult) (bytestring) pure { host expr "${self}.String()" }
         pub fn MemString(self ∈ BenchmarkResult) (bytestring) pure { host expr "${self}.MemString()" }
     }
-    module Metrics {
-        pub fn get(self ∈ Metrics, unit ∈ bytestring) (Option(float64)) pure { host expr "${self}[${unit}]" comma_ok }
+    module metrics {
+        pub fn get(self ∈ metrics, unit ∈ bytestring) (Option(float64)) pure { host expr "${self}[${unit}]" comma_ok }
     }
     axiom T ⊆ `go/testing`.TB
     axiom B ⊆ `go/testing`.TB

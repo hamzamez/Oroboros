@@ -778,7 +778,7 @@ func (tg *Target) MembersOf(mod string) []string {
 	for _, n := range names {
 		if s, ok := strings.CutPrefix(n, "set_"); ok {
 			set[s] = true
-		} else if s, ok := strings.CutPrefix(n, "Set"); ok && s != "" {
+		} else if s, ok := strings.CutPrefix(n, "set"); ok && s != "" && s[0] >= 'A' && s[0] <= 'Z' {
 			set[s] = true
 		}
 	}

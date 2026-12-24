@@ -19,7 +19,7 @@ use go/encoding/base64
 use go/encoding/base64/Encoding
 use go/fmt
 use go/mime
-use go/mime/Params
+use go/mime/params
 use go/mime/WordEncoder
 use go/mime/multipart
 use go/mime/multipart/Writer as Parts
@@ -34,7 +34,7 @@ use go/time/Time
 use result
 
 // a media type or a disposition with one parameter
-fn typed(t, name, value) { p = Params.new(); Params.Put(p, name, value); mime.FormatMediaType(t, p) }
+fn typed(t, name, value) { p = params.new(); params.put(p, name, value); mime.FormatMediaType(t, p) }
 
 // a part's header: its type, its encoding and what it is for
 fn header(t, encoding, disposition) {
@@ -85,7 +85,7 @@ fn message(out, av) (result.Result((), error)) {
     try result.'ok(from) = mail.ParseAddress(av[1]), result.'ok(to) = mail.ParseAddress(av[2]) {
         parts = multipart.NewWriter(out)
         ignore(fmt.Fprintf(out, "From: %s\r\nTo: %s\r\nSubject: %s\r\nDate: %s\r\nMIME-Version: 1.0\r\nContent-Type: %s\r\n\r\n", Address.String(from), Address.String(to),
-            WordEncoder.Encode(mime.QEncoder(), "utf-8", av[3]), Time.Format(time.Now(), time.RFC1123Z()), typed("multipart/mixed", "boundary", Parts.Boundary(parts))))
+            WordEncoder.Encode(mime.qEncoder(), "utf-8", av[3]), Time.Format(time.Now(), time.RFC1123Z()), typed("multipart/mixed", "boundary", Parts.Boundary(parts))))
         try result.'ok(u) = written(parts, gos.Stdin()) {
             loop i = 4 {
                 i >= len(av) -> Parts.Close(parts)

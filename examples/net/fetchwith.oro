@@ -81,7 +81,7 @@ fn settings(v, s) {
 }
 
 fn fetch(t, url) {
-    case Client.Get(Client.SetTransport(http.NewClient(), t), url) {
+    case Client.Get(Client.setTransport(http.newClient(), t), url) {
         result.'err(e) -> { say(e); 1 }
         result.'ok(a) -> {
             (_, r) = io.Copy(gos.Stdout(), Response.Body(a))
@@ -97,7 +97,7 @@ export fn main() {
         case gos.ReadFile(av[1]) {
             result.'err(e) -> { say(e); 1 }
             result.'ok(b) -> {
-                t = http.NewTransport()
+                t = http.newTransport()
                 bad = case reflect.ValueOf(t) {
                     'some(p) -> if Value.Kind(p) == reflect.Pointer { case Value.Elem(p) { 'some(v) -> settings(v, go.string_of_bytes(b)); 'none -> 1 } } else { 1 }
                     'none -> 1

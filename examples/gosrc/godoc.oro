@@ -67,7 +67,7 @@ fn show(p) {
 
 // The file's tree, its error said: 'none where there is none or it is no Go.
 fn tree(fset, dir, name) {
-    (t, e) = parser.ParsePath(fset, filepath.Join(dir, name), parser.ParseComments + parser.SkipObjectResolution)
+    (t, e) = parser.parsePath(fset, filepath.Join(dir, name), parser.ParseComments + parser.SkipObjectResolution)
     case e {
         'some(err) -> { ignore(fmt.Fprintln(gos.Stderr(), err)); 'none }
         'none -> t

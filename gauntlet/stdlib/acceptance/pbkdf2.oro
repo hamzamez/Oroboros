@@ -44,20 +44,20 @@ fn block(p ∈ Array(0..255), s ∈ Array(0..255), c ∈ 1..10000, i ∈ 1..255)
 
 export fn main() {
     // vector
-    v = ok(pbkdf2.Key(hash.Hash)(sha256.NewFunc(), go.string_of_bytes(utf8_encode("passwd")), utf8_encode("salt"), 1, 64))
+    v = ok(pbkdf2.Key(hash.Hash)(sha256.newFunc(), go.string_of_bytes(utf8_encode("passwd")), utf8_encode("salt"), 1, 64))
     fmt.Println(hex.EncodeToString(v))
     // ours
     p = utf8_encode("password")
     s = utf8_encode("salt")
-    fmt.Println(bytes.Equal(block(p, s, 1, 1), ok(pbkdf2.Key(hash.Hash)(sha256.NewFunc(), go.string_of_bytes(p), s, 1, 32))),
-        bytes.Equal(block(p, s, 2, 1), ok(pbkdf2.Key(hash.Hash)(sha256.NewFunc(), go.string_of_bytes(p), s, 2, 32))),
-        bytes.Equal(block(p, s, 7, 1), ok(pbkdf2.Key(hash.Hash)(sha256.NewFunc(), go.string_of_bytes(p), s, 7, 32))),
+    fmt.Println(bytes.Equal(block(p, s, 1, 1), ok(pbkdf2.Key(hash.Hash)(sha256.newFunc(), go.string_of_bytes(p), s, 1, 32))),
+        bytes.Equal(block(p, s, 2, 1), ok(pbkdf2.Key(hash.Hash)(sha256.newFunc(), go.string_of_bytes(p), s, 2, 32))),
+        bytes.Equal(block(p, s, 7, 1), ok(pbkdf2.Key(hash.Hash)(sha256.newFunc(), go.string_of_bytes(p), s, 7, 32))),
         bytes.Equal(block(utf8_encode("passwd"), s, 1, 2), array { if len(v) == 64 { v[32 + j] } else { 0 } : j ∈ 0..31 }))
     // prefix
-    short = ok(pbkdf2.Key(hash.Hash)(sha256.NewFunc(), go.string_of_bytes(utf8_encode("passwd")), utf8_encode("salt"), 1, 20))
+    short = ok(pbkdf2.Key(hash.Hash)(sha256.newFunc(), go.string_of_bytes(utf8_encode("passwd")), utf8_encode("salt"), 1, 20))
     fmt.Println(bytes.Equal(short, array { if len(v) == 64 { v[j] } else { 0 } : j ∈ 0..19 }))
     // generic
-    w = ok(pbkdf2.Key(sha3.SHA3)(sha3.New256Func(), go.string_of_bytes(utf8_encode("passwd")), utf8_encode("salt"), 3, 32))
-    w20 = ok(pbkdf2.Key(sha3.SHA3)(sha3.New256Func(), go.string_of_bytes(utf8_encode("passwd")), utf8_encode("salt"), 3, 20))
+    w = ok(pbkdf2.Key(sha3.SHA3)(sha3.new256Func(), go.string_of_bytes(utf8_encode("passwd")), utf8_encode("salt"), 3, 32))
+    w20 = ok(pbkdf2.Key(sha3.SHA3)(sha3.new256Func(), go.string_of_bytes(utf8_encode("passwd")), utf8_encode("salt"), 3, 20))
     fmt.Println(hex.EncodeToString(w), bytes.Equal(w20, array { if len(w) == 32 { w[j] } else { 0 } : j ∈ 0..19 }))
 }

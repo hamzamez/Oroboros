@@ -33,7 +33,7 @@ fn named() {
     case r {
         result.'err(e) -> { ignore(fmt.Println(e)); 1 }
         result.'ok(u) -> {
-            m = fstest.NewMapFS()
+            m = fstest.newMapFS()
             names = strings.Split(strings.TrimSuffix(go.string_of_bytes(text), "\n"), "\n")
             loop k = 0 {
                 k >= len(names) -> ()

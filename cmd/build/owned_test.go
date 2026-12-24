@@ -47,7 +47,7 @@ use int
 use go/sync
 use go/sync/WaitGroup
 export fn main() () {
-    w = sync.NewWaitGroup()
+    w = sync.newWaitGroup()
     loop i = 1, x = 3 { i > 6 -> (); else -> {
         y = x * x + i
         ignore(WaitGroup.Go(w, fn() { ignore(io.print_line(int.decimal(i) ++ " " ++ int.decimal(y))) }))

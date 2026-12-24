@@ -51,22 +51,22 @@ module go/bytes {
     use result
     pub set Buffer = host "*bytes.Buffer"
     pub set Reader = host "*bytes.Reader"
-    pub set RunePred = fn(r ∈ int32) (b ∈ Bool)
-    pub set RuneMap = fn(r ∈ int32) (m ∈ int32)
+    pub set runePred = fn(r ∈ int32) (b ∈ Bool)
+    pub set runeMap = fn(r ∈ int32) (m ∈ int32)
 
     // THE SEQUENCES (1A, strings.oro's header): each piece is a view of s, its
     // capacity its length, read during the call.
-    pub set Yield = fn(v ∈ Array(0..255)) (more ∈ Bool) ordered
+    pub set yield = fn(v ∈ Array(0..255)) (more ∈ Bool) ordered
 
-    pub fn Lines(s ∈ Array(0..255), yield ∈ Yield) (Any) ensure yield' ↦ _ && s' == s { host stmt "bytes.Lines(${s})(${yield})" import "bytes" }
-    pub fn SplitSeq(s ∈ Array(0..255), sep ∈ Array(0..255), yield ∈ Yield) () ensure yield' ↦ _ && s' == s && sep' == sep {
+    pub fn Lines(s ∈ Array(0..255), yield ∈ yield) (Any) ensure yield' ↦ _ && s' == s { host stmt "bytes.Lines(${s})(${yield})" import "bytes" }
+    pub fn SplitSeq(s ∈ Array(0..255), sep ∈ Array(0..255), yield ∈ yield) () ensure yield' ↦ _ && s' == s && sep' == sep {
         host stmt "bytes.SplitSeq(${s}, ${sep})(${yield})" import "bytes"
     }
-    pub fn SplitAfterSeq(s ∈ Array(0..255), sep ∈ Array(0..255), yield ∈ Yield) () ensure yield' ↦ _ && s' == s && sep' == sep {
+    pub fn SplitAfterSeq(s ∈ Array(0..255), sep ∈ Array(0..255), yield ∈ yield) () ensure yield' ↦ _ && s' == s && sep' == sep {
         host stmt "bytes.SplitAfterSeq(${s}, ${sep})(${yield})" import "bytes"
     }
-    pub fn FieldsSeq(s ∈ Array(0..255), yield ∈ Yield) () ensure yield' ↦ _ && s' == s { host stmt "bytes.FieldsSeq(${s})(${yield})" import "bytes" }
-    pub fn FieldsFuncSeq(s ∈ Array(0..255), f ∈ RunePred, yield ∈ Yield) () ensure f' ↦ _ && yield' ↦ _ && s' == s {
+    pub fn FieldsSeq(s ∈ Array(0..255), yield ∈ yield) () ensure yield' ↦ _ && s' == s { host stmt "bytes.FieldsSeq(${s})(${yield})" import "bytes" }
+    pub fn FieldsFuncSeq(s ∈ Array(0..255), f ∈ runePred, yield ∈ yield) () ensure f' ↦ _ && yield' ↦ _ && s' == s {
         host stmt "bytes.FieldsFuncSeq(${s}, ${f})(${yield})" import "bytes"
     }
 
@@ -92,7 +92,7 @@ module go/bytes {
     pub fn ContainsRune(b ∈ Array(0..255), r ∈ int32) (Bool) pure {
         host expr "bytes.ContainsRune(${b}, int32(${r}))" import "bytes"
     }
-    pub fn ContainsFunc(b ∈ Array(0..255), f ∈ RunePred) (Bool) pure ensure f' ↦ _ {
+    pub fn ContainsFunc(b ∈ Array(0..255), f ∈ runePred) (Bool) pure ensure f' ↦ _ {
         host expr "bytes.ContainsFunc(${b}, ${f})" import "bytes"
     }
 
@@ -118,10 +118,10 @@ module go/bytes {
     pub fn LastIndexAny(s ∈ Array(0..255), chars ∈ bytestring) (r ∈ -1..2^63-1) pure ensure r < len(s) {
         host expr "bytes.LastIndexAny(${s}, ${chars})" import "bytes"
     }
-    pub fn IndexFunc(s ∈ Array(0..255), f ∈ RunePred) (r ∈ -1..2^63-1) pure ensure f' ↦ _ && r < len(s) {
+    pub fn IndexFunc(s ∈ Array(0..255), f ∈ runePred) (r ∈ -1..2^63-1) pure ensure f' ↦ _ && r < len(s) {
         host expr "bytes.IndexFunc(${s}, ${f})" import "bytes"
     }
-    pub fn LastIndexFunc(s ∈ Array(0..255), f ∈ RunePred) (r ∈ -1..2^63-1) pure ensure f' ↦ _ && r < len(s) {
+    pub fn LastIndexFunc(s ∈ Array(0..255), f ∈ runePred) (r ∈ -1..2^63-1) pure ensure f' ↦ _ && r < len(s) {
         host expr "bytes.LastIndexFunc(${s}, ${f})" import "bytes"
     }
     pub fn Count(s ∈ Array(0..255), sep ∈ Array(0..255)) (r ∈ 0..2^63-1) pure ensure r <= len(s) + 1 {
@@ -154,7 +154,7 @@ module go/bytes {
         host expr "bytes.SplitAfterN(${s}, ${sep}, ${n})" import "bytes"
     }
     pub fn Fields(s ∈ Array(0..255)) (Array(Array(0..255))) pure { host expr "bytes.Fields(${s})" import "bytes" }
-    pub fn FieldsFunc(s ∈ Array(0..255), f ∈ RunePred) (Array(Array(0..255))) pure ensure f' ↦ _ {
+    pub fn FieldsFunc(s ∈ Array(0..255), f ∈ runePred) (Array(Array(0..255))) pure ensure f' ↦ _ {
         host expr "bytes.FieldsFunc(${s}, ${f})" import "bytes"
     }
     pub fn Join(s ∈ Array(Array(0..255)), sep ∈ Array(0..255)) (r ∈ Array(0..255)) pure ensure r ↦ _ {
@@ -162,7 +162,7 @@ module go/bytes {
     }
 
     // ------------------------------------------------------------------- maps
-    pub fn Map(mapping ∈ RuneMap, s ∈ Array(0..255)) (r ∈ Array(0..255)) pure ensure mapping' ↦ _ && r ↦ _ { host expr "bytes.Map(${mapping}, ${s})" import "bytes" }
+    pub fn Map(mapping ∈ runeMap, s ∈ Array(0..255)) (r ∈ Array(0..255)) pure ensure mapping' ↦ _ && r ↦ _ { host expr "bytes.Map(${mapping}, ${s})" import "bytes" }
     pub fn ToUpper(s ∈ Array(0..255)) (r ∈ Array(0..255)) pure ensure r ↦ _ { host expr "bytes.ToUpper(${s})" import "bytes" }
     pub fn ToLower(s ∈ Array(0..255)) (r ∈ Array(0..255)) pure ensure r ↦ _ { host expr "bytes.ToLower(${s})" import "bytes" }
     pub fn ToTitle(s ∈ Array(0..255)) (r ∈ Array(0..255)) pure ensure r ↦ _ { host expr "bytes.ToTitle(${s})" import "bytes" }
@@ -214,13 +214,13 @@ module go/bytes {
     pub fn TrimSuffix(s ∈ Array(0..255), suffix ∈ Array(0..255)) (r ∈ Array(0..255)) pure ensure len(r) <= len(s) {
         host expr "bytes.TrimSuffix(${s}, ${suffix})" import "bytes"
     }
-    pub fn TrimFunc(s ∈ Array(0..255), f ∈ RunePred) (r ∈ Array(0..255)) pure ensure f' ↦ _ && len(r) <= len(s) {
+    pub fn TrimFunc(s ∈ Array(0..255), f ∈ runePred) (r ∈ Array(0..255)) pure ensure f' ↦ _ && len(r) <= len(s) {
         host expr "bytes.TrimFunc(${s}, ${f})" import "bytes"
     }
-    pub fn TrimLeftFunc(s ∈ Array(0..255), f ∈ RunePred) (r ∈ Array(0..255)) pure ensure f' ↦ _ && len(r) <= len(s) {
+    pub fn TrimLeftFunc(s ∈ Array(0..255), f ∈ runePred) (r ∈ Array(0..255)) pure ensure f' ↦ _ && len(r) <= len(s) {
         host expr "bytes.TrimLeftFunc(${s}, ${f})" import "bytes"
     }
-    pub fn TrimRightFunc(s ∈ Array(0..255), f ∈ RunePred) (r ∈ Array(0..255)) pure ensure f' ↦ _ && len(r) <= len(s) {
+    pub fn TrimRightFunc(s ∈ Array(0..255), f ∈ runePred) (r ∈ Array(0..255)) pure ensure f' ↦ _ && len(r) <= len(s) {
         host expr "bytes.TrimRightFunc(${s}, ${f})" import "bytes"
     }
 

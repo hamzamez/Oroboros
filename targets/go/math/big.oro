@@ -105,7 +105,7 @@ module go/math/big {
             host expr "new(big.Int).DivMod(${x}, ${y}, new(big.Int))" import "math/big"
         }
         // Go's Divide, the two numbers it writes made here: x / y by one of four modes, and what is left, x = y·q + r. Trunc is QuoRem's, and Floor's r has y's sign
-        pub fn DivideOf(x ∈ big, y ∈ big, mode ∈ 0..5) (big × big) pure where y != 0 && (mode == 0 || mode == 2 || mode >= 4) {
+        pub fn divideOf(x ∈ big, y ∈ big, mode ∈ 0..5) (big × big) pure where y != 0 && (mode == 0 || mode == 2 || mode >= 4) {
             host expr "new(big.Int).Divide(${x}, ${y}, new(big.Int), big.RoundingMode(${mode}))" import "math/big"
         }
         // two's complement of any width, ℤ's own
@@ -154,24 +154,24 @@ module go/math/big {
 
         // the digits of |x| in base 2⁶⁴, the least first, none of 0; and the number of some digits, zeros at the end allowed. Go's makeslice asks at most
         // maxAlloc, 2⁴⁸ bytes on a machine of 64 bits (runtime/malloc.go), which is 2⁴⁵ digits
-        pub fn BitsOf(self ∈ big) (r ∈ Array(0..2^64-1)) pure ensure r ↦ _ && len(r) <= 2^45 {
+        pub fn bitsOf(self ∈ big) (r ∈ Array(0..2^64-1)) pure ensure r ↦ _ && len(r) <= 2^45 {
             host expr "func(x []big.Word) []uint64 { d := make([]uint64, len(x)); for i, w := range x { d[i] = uint64(w) }; return d }(${self}.Bits())" import "math/big"
         }
-        pub fn SetBitsOf(abs ∈ Array(0..2^64-1)) (r ∈ big) pure ensure abs' ↦ _ && r >= 0 {
+        pub fn setBitsOf(abs ∈ Array(0..2^64-1)) (r ∈ big) pure ensure abs' ↦ _ && r >= 0 {
             host expr "func(d []uint64) *big.Int { x := make([]big.Word, len(d)); for i, w := range d { x[i] = big.Word(w) }; return new(big.Int).SetBits(x) }(${abs})" import "math/big"
         }
         // a new number read from its bytes: SetString's at base 0; JSON's, where null is 0; and GobEncode's
-        pub fn UnmarshalTextOf(text ∈ Array(0..255)) (result.Result(big, error)) pure ensure text' ↦ _ {
+        pub fn unmarshalTextOf(text ∈ Array(0..255)) (result.Result(big, error)) pure ensure text' ↦ _ {
             host expr "func(b []byte) (*big.Int, error) { z := new(big.Int); err := z.UnmarshalText(b); return z, err }(${text})" import "math/big"
         }
-        pub fn UnmarshalJSONOf(text ∈ Array(0..255)) (result.Result(big, error)) pure ensure text' ↦ _ {
+        pub fn unmarshalJSONOf(text ∈ Array(0..255)) (result.Result(big, error)) pure ensure text' ↦ _ {
             host expr "func(b []byte) (*big.Int, error) { z := new(big.Int); err := z.UnmarshalJSON(b); return z, err }(${text})" import "math/big"
         }
-        pub fn GobDecodeOf(buf ∈ Array(0..255)) (result.Result(big, error)) pure ensure buf' ↦ _ {
+        pub fn gobDecodeOf(buf ∈ Array(0..255)) (result.Result(big, error)) pure ensure buf' ↦ _ {
             host expr "func(b []byte) (*big.Int, error) { z := new(big.Int); err := z.GobDecode(b); return z, err }(${buf})" import "math/big"
         }
         // what fmt's own Scan does at a verb, b o d x X, or s and v, which read Go's prefixes
-        pub fn ScanOf(s ∈ `go/fmt`.ScanState, ch ∈ int32) (result.Result(big, error)) {
+        pub fn scanOf(s ∈ `go/fmt`.ScanState, ch ∈ int32) (result.Result(big, error)) {
             host expr "func(s fmt.ScanState, ch rune) (*big.Int, error) { z := new(big.Int); err := z.Scan(s, ch); return z, err }(${s}, int32(${ch}))" import "math/big" "fmt"
         }
 
@@ -236,13 +236,13 @@ module go/math/big {
         pub fn SetString(s ∈ bytestring) (Option(Rat)) pure { host expr "new(big.Rat).SetString(${s})" import "math/big" comma_ok }
 
         // the same from bytes, the text's and GobEncode's, with the error that says why not; and scanned, at a verb of e f g E F G v
-        pub fn UnmarshalTextOf(text ∈ Array(0..255)) (result.Result(Rat, error)) pure ensure text' ↦ _ {
+        pub fn unmarshalTextOf(text ∈ Array(0..255)) (result.Result(Rat, error)) pure ensure text' ↦ _ {
             host expr "func(b []byte) (*big.Rat, error) { z := new(big.Rat); err := z.UnmarshalText(b); return z, err }(${text})" import "math/big"
         }
-        pub fn GobDecodeOf(buf ∈ Array(0..255)) (result.Result(Rat, error)) pure ensure buf' ↦ _ {
+        pub fn gobDecodeOf(buf ∈ Array(0..255)) (result.Result(Rat, error)) pure ensure buf' ↦ _ {
             host expr "func(b []byte) (*big.Rat, error) { z := new(big.Rat); err := z.GobDecode(b); return z, err }(${buf})" import "math/big"
         }
-        pub fn ScanOf(s ∈ `go/fmt`.ScanState, ch ∈ int32) (result.Result(Rat, error)) {
+        pub fn scanOf(s ∈ `go/fmt`.ScanState, ch ∈ int32) (result.Result(Rat, error)) {
             host expr "func(s fmt.ScanState, ch rune) (*big.Rat, error) { z := new(big.Rat); err := z.Scan(s, ch); return z, err }(${s}, int32(${ch}))" import "math/big" "fmt"
         }
 
@@ -356,8 +356,8 @@ module go/math/big {
         pub fn Float64(self ∈ Float) (float64 × -1..1) { host expr "${self}.Float64()" import "math/big" }
         pub fn Float32(self ∈ Float) (float64 × -1..1) { host expr "func() (float64, big.Accuracy) { f, a := ${self}.Float32(); return float64(f), a }()" import "math/big" }
         // truncated toward 0, and the rational it is; none of ±∞. Go's accuracy is IsInt and Sign: below x where x > 0 is no integer, above it where x < 0
-        pub fn IntOf(self ∈ Float) (Option(big)) { host expr "func() (*big.Int, bool) { i, _ := ${self}.Int(nil); return i, i != nil }()" import "math/big" comma_ok }
-        pub fn RatOf(self ∈ Float) (Option(Rat)) { host expr "func() (*big.Rat, bool) { r, _ := ${self}.Rat(nil); return r, r != nil }()" import "math/big" comma_ok }
+        pub fn intOf(self ∈ Float) (Option(big)) { host expr "func() (*big.Int, bool) { i, _ := ${self}.Int(nil); return i, i != nil }()" import "math/big" comma_ok }
+        pub fn ratOf(self ∈ Float) (Option(Rat)) { host expr "func() (*big.Rat, bool) { r, _ := ${self}.Rat(nil); return r, r != nil }()" import "math/big" comma_ok }
         // by a format, e E f g G x p b as strconv's and two of its own, and prec digits, below 0 the fewest that say x; String is 'g' at 10
         pub fn Text(self ∈ Float, format ∈ 0..255, prec ∈ Word) (bytestring) { host expr "${self}.Text(uint8(${format}), ${prec})" import "math/big" }
         pub fn Format(self ∈ Float, s ∈ `go/fmt`.State, format ∈ int32) (Float) { host stmt "${self}.Format(${s}, int32(${format}))" import "math/big" }

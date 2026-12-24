@@ -65,18 +65,18 @@ export fn main() {
     h = bytes.NewBufferString("")
     ignore(json.HTMLEscape(h, t))
     fmt.Println(buf.String(h), json.Valid(go.bytes_of_string(buf.String(h))))
-    case num.Int64(json.NumberOf("12345")) { result.'ok(n) -> fmt.Println(n); result.'err(e) -> fmt.Println("err") }
-    case num.Int64(json.NumberOf("1e3")) { result.'ok(n) -> fmt.Println(n); result.'err(e) -> fmt.Println("err") }
-    fmt.Println(num.String(json.NumberOf("3.5")))
+    case num.Int64(json.numberOf("12345")) { result.'ok(n) -> fmt.Println(n); result.'err(e) -> fmt.Println("err") }
+    case num.Int64(json.numberOf("1e3")) { result.'ok(n) -> fmt.Println(n); result.'err(e) -> fmt.Println("err") }
+    fmt.Println(num.String(json.numberOf("3.5")))
     d = json.NewDecoder(str.NewReader("[1, 2] {\"k\": 3}"))
     fmt.Println(dec.More(d), dec.InputOffset(d))
     fmt.Println(mime.TypeByExtension(".html"), mime.TypeByExtension(".no-such-ext"))
     ignore(mime.AddExtensionType(".oro", "text/x-oroboros"))
     fmt.Println(mime.TypeByExtension(".oro"))
     case mime.ExtensionsByType("text/x-oroboros") { result.'ok(es) -> fmt.Println(es); result.'err(e) -> fmt.Println(e) }
-    w = we.Encode(mime.QEncoder(), "utf-8", "¡Hola, señor!")
-    w2 = we.Encode(mime.BEncoder(), "utf-8", "¡Hola, señor!")
-    fmt.Println(w, w2, we.Encode(mime.QEncoder(), "utf-8", "plain"))
+    w = we.Encode(mime.qEncoder(), "utf-8", "¡Hola, señor!")
+    w2 = we.Encode(mime.bEncoder(), "utf-8", "¡Hola, señor!")
+    fmt.Println(w, w2, we.Encode(mime.qEncoder(), "utf-8", "plain"))
     case wd.Decode(wd.new(), w) { result.'ok(s) -> fmt.Println(s); result.'err(e) -> fmt.Println(e) }
     case wd.DecodeHeader(wd.new(), str.Join(array { "Re: ", w2 }, "")) { result.'ok(s) -> fmt.Println(s); result.'err(e) -> fmt.Println(e) }
     fmt.Println(mime.BEncoding, mime.QEncoding)

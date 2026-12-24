@@ -30,7 +30,7 @@ fn step(data ∈ Array(0..255), end ∈ Bool) (on ∈ 0..2^63-1, lo ∈ -1..2^63
     else { (len(data), lo, if data[len(data) - 1] == 10 { len(data) - 1 } else { len(data) }) }
 }
 
-fn paragraphs() { bufio.SplitFuncOf(fn(data, end) { (on, lo, hi) = step(data, end); (on, lo, hi, 'none) }) }
+fn paragraphs() { bufio.splitFuncOf(fn(data, end) { (on, lo, hi) = step(data, end); (on, lo, hi, 'none) }) }
 
 export fn main() {
     but = flag.Bool("v", false, "the paragraphs that have not the word")
@@ -39,7 +39,7 @@ export fn main() {
         flag.PrintDefaults()
         gos.Exit(2)
     } else {
-        hide = flag.BoolValue(but)
+        hide = flag.boolValue(but)
         word = go.bytes_of_string(flag.Arg(0))
         s = bufio.NewScanner(gos.Stdin())
         ignore(Scanner.Buffer(s, array { 0 : k ∈ 0..65535 }, 2^24))

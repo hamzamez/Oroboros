@@ -55,7 +55,7 @@ fn fails(s ∈ go.bytestring) (Bool) {
 
 // the version in byte 6 and the variant in byte 8
 fn made(u ∈ uuid.UUID, version ∈ 0..15) (Bool) {
-    b = id.Bytes(u)
+    b = id.bytes(u)
     b[6] / 16 == version && b[8] / 64 == 2
 }
 
@@ -65,17 +65,17 @@ export fn main() {
         n >= 64 -> (same, texts, back)
         else -> {
             b = alloc(sample(n))
-            u = uuid.UUIDOf(b)
+            u = uuid.uuidOf(b)
             s = id.String(u)
             again(n + 1,
-                if bytes.Equal(id.Bytes(u), b) { same + 1 } else { same },
+                if bytes.Equal(id.bytes(u), b) { same + 1 } else { same },
                 if bytes.Equal(go.bytes_of_string(s), text(b)) { texts + 1 } else { texts },
                 if reads(s, u) { back + 1 } else { back })
         }
     }
     fmt.Println(same, texts, back)
     // spellings
-    f = uuid.UUIDOf(array { 248, 29, 79, 174, 125, 236, 17, 208, 167, 101, 0, 160, 201, 30, 107, 246 })
+    f = uuid.uuidOf(array { 248, 29, 79, 174, 125, 236, 17, 208, 167, 101, 0, 160, 201, 30, 107, 246 })
     fmt.Println(id.String(f), reads("{f81d4fae-7dec-11d0-a765-00a0c91e6bf6}", f), reads("urn:uuid:f81d4fae-7dec-11d0-a765-00a0c91e6bf6", f))
     fmt.Println(reads("f81d4fae7dec11d0a76500a0c91e6bf6", f), reads("F81D4FAE-7DEC-11D0-A765-00A0C91E6BF6", f))
     fmt.Println(fails("g81d4fae-7dec-11d0-a765-00a0c91e6bf6"), fails("f81d4fae7-dec-11d0-a765-00a0c91e6bf6"), fails("f81d4fae-7dec-11d0-a765-00a0c91e6bf"))
@@ -85,8 +85,8 @@ export fn main() {
         else -> {
             a = alloc(sample(n % 16))
             b = alloc(array { if j == n / 16 { n % 7 * 41 } else { a[j] } : j ∈ 0..15 })
-            u = uuid.UUIDOf(a)
-            v = uuid.UUIDOf(b)
+            u = uuid.uuidOf(a)
+            v = uuid.uuidOf(b)
             c = id.Compare(u, v)
             again(n + 1,
                 if c == order.compare(a, b) { lex + 1 } else { lex },

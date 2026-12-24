@@ -131,7 +131,7 @@ module go/encoding/json {
         pub fn Int64(self ∈ Number) (result.Result(-2^63..2^63-1, error)) pure { host expr "${self}.Int64()" import "encoding/json" }
     }
     // A number's text, the conversion Number(s).
-    pub fn NumberOf(s ∈ bytestring) (Number) pure { host expr "json.Number(${s})" import "encoding/json" }
+    pub fn numberOf(s ∈ bytestring) (Number) pure { host expr "json.Number(${s})" import "encoding/json" }
     module SyntaxError {
         pub fn Error(self ∈ SyntaxError) (bytestring) pure { host expr "${self}.Error()" import "encoding/json" }
         // "error occurred after reading Offset bytes"

@@ -44,8 +44,8 @@ export fn main() {
     s = flag.Int("seed", 0, "what the order is made from, 0 for the time")
     m = flag.Int("n", 2^62, "how many lines")
     flag.Parse()
-    seed = flag.IntValue(s)
-    most = flag.IntValue(m)
+    seed = flag.intValue(s)
+    most = flag.intValue(m)
     (b, r) = io.ReadAll(gos.Stdin())
     gos.Exit(case r {
         result.'err(e) -> fail(e)

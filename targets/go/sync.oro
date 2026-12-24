@@ -42,34 +42,34 @@ module go/sync {
     pub set Cond = host "*sync.Cond"
     pub set Locker = host "sync.Locker"
     // the functions OnceFunc and OnceValue answer
-    pub set OnceFn = host "func()"
-    pub set OnceValueFn = host "func() any"
-    pub set OnceValuesFn(A, B) = host "func() (${A}, ${B})"
+    pub set onceFn = host "func()"
+    pub set onceValueFn = host "func() any"
+    pub set onceValuesFn(A, B) = host "func() (${A}, ${B})"
     axiom Mutex ⊆ Shared
     axiom RWMutex ⊆ Shared
     axiom WaitGroup ⊆ Shared
     axiom Once ⊆ Shared
     axiom Cond ⊆ Shared
-    axiom OnceFn ⊆ Shared
+    axiom onceFn ⊆ Shared
 
     // The zero value of each, which is ready to use.
-    pub fn NewMap() (r ∈ Map) ensure r ↦ _ { host expr "new(sync.Map)" import "sync" }
-    pub fn NewOnce() (r ∈ Once) ensure r ↦ _ { host expr "new(sync.Once)" import "sync" }
-    pub fn NewPool() (r ∈ Pool) ensure r ↦ _ { host expr "new(sync.Pool)" import "sync" }
-    pub fn NewMutex() (r ∈ Mutex) ensure r ↦ _ { host expr "new(sync.Mutex)" import "sync" }
-    pub fn NewRWMutex() (r ∈ RWMutex) ensure r ↦ _ { host expr "new(sync.RWMutex)" import "sync" }
-    pub fn NewWaitGroup() (r ∈ WaitGroup) ensure r ↦ _ { host expr "new(sync.WaitGroup)" import "sync" }
+    pub fn newMap() (r ∈ Map) ensure r ↦ _ { host expr "new(sync.Map)" import "sync" }
+    pub fn newOnce() (r ∈ Once) ensure r ↦ _ { host expr "new(sync.Once)" import "sync" }
+    pub fn newPool() (r ∈ Pool) ensure r ↦ _ { host expr "new(sync.Pool)" import "sync" }
+    pub fn newMutex() (r ∈ Mutex) ensure r ↦ _ { host expr "new(sync.Mutex)" import "sync" }
+    pub fn newRWMutex() (r ∈ RWMutex) ensure r ↦ _ { host expr "new(sync.RWMutex)" import "sync" }
+    pub fn newWaitGroup() (r ∈ WaitGroup) ensure r ↦ _ { host expr "new(sync.WaitGroup)" import "sync" }
     pub fn NewCond(l ∈ Locker) (Cond) { host expr "sync.NewCond(${l})" import "sync" }
 
     // f runs at the first call of what is answered, on the goroutine that makes it, and at no other
-    pub fn OnceFunc(f ∈ fn() () calls 0..1) (OnceFn) { host expr "sync.OnceFunc(${f})" import "sync" }
-    pub fn OnceValue(f ∈ fn() (v ∈ go.Value) calls 0..1) (OnceValueFn) { host expr "sync.OnceValue[any](${f})" import "sync" }
+    pub fn OnceFunc(f ∈ fn() () calls 0..1) (onceFn) { host expr "sync.OnceFunc(${f})" import "sync" }
+    pub fn OnceValue(f ∈ fn() (v ∈ go.Value) calls 0..1) (onceValueFn) { host expr "sync.OnceValue[any](${f})" import "sync" }
 
-    pub fn OnceValues(A ⊆ Any, B ⊆ Any) { fn(f ∈ fn() (a ∈ A, b ∈ B) calls 0..1) (OnceValuesFn(A, B)) { host expr "sync.OnceValues(${f})" import "sync" } }
+    pub fn OnceValues(A ⊆ Any, B ⊆ Any) { fn(f ∈ fn() (a ∈ A, b ∈ B) calls 0..1) (onceValuesFn(A, B)) { host expr "sync.OnceValues(${f})" import "sync" } }
 
-    module OnceFn { pub fn call(self ∈ OnceFn) (OnceFn) { host stmt "${self}()" } }
-    module OnceValuesFn { pub fn call(A ⊆ Any, B ⊆ Any) { fn(self ∈ OnceValuesFn(A, B)) (A × B) { host expr "${self}()" } } }
-    module OnceValueFn { pub fn call(self ∈ OnceValueFn) (go.Value) { host expr "${self}()" } }
+    module onceFn { pub fn call(self ∈ onceFn) (onceFn) { host stmt "${self}()" } }
+    module onceValuesFn { pub fn call(A ⊆ Any, B ⊆ Any) { fn(self ∈ onceValuesFn(A, B)) (A × B) { host expr "${self}()" } } }
+    module onceValueFn { pub fn call(self ∈ onceValueFn) (go.Value) { host expr "${self}()" } }
 
     module Map {
         pub fn Load(self ∈ Map, key ∈ go.Value) (Option(go.Value)) { host expr "${self}.Load(${key})" comma_ok }
@@ -93,7 +93,7 @@ module go/sync {
     }
     module Pool {
         // what Get makes where the bag is empty; not to be set while another goroutine Gets
-        pub fn SetNew(self ∈ Pool, f ∈ fn() (x ∈ go.Value)) (Pool) { host stmt "${self}.New = ${f}" }
+        pub fn setNew(self ∈ Pool, f ∈ fn() (x ∈ go.Value)) (Pool) { host stmt "${self}.New = ${f}" }
         pub fn Get(self ∈ Pool) (go.Value) { host expr "${self}.Get()" }
         pub fn Put(self ∈ Pool, x ∈ go.Value) (Pool) { host stmt "${self}.Put(${x})" }
     }

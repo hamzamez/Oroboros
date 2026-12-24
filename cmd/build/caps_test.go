@@ -143,9 +143,9 @@ fn show(r) { case r { result.'ok(v) -> ignore(fmt.Printf("%v,%T ", v, v)); resul
 
 export fn main() {
     show(NullString.Scan(12)); show(NullInt64.Scan("12")); show(NullByte.Scan(300)); show(NullBool.Scan("true")); show(NullFloat64.Scan("x"))
-    show(NullInt16.Value(NullInt16.Of(-7, true))); show(NullInt32.Value(NullInt32.Of(9, false))); show(NullString.Value(NullString.Of("a", true)))
+    show(NullInt16.Value(NullInt16.of(-7, true))); show(NullInt32.Value(NullInt32.of(9, false))); show(NullString.Value(NullString.of("a", true)))
     ignore(fmt.Println())
-    a = NamedValue.Of("n", 2, case NullString.Value(NullString.Of("v", true)) { result.'ok(v) -> v; result.'err(e) -> { ignore(e); abandon("a text") } })
+    a = NamedValue.of("n", 2, case NullString.Value(NullString.of("v", true)) { result.'ok(v) -> v; result.'err(e) -> { ignore(e); abandon("a text") } })
     ignore(fmt.Println(NamedValue.Name(a), NamedValue.Ordinal(a), NamedValue.Value(a), TxOptions.Isolation(TxOptions.new(6, true)), TxOptions.ReadOnly(TxOptions.new(6, true))))
     case sql.Open("some", "x") {
         result.'err(e) -> ignore(fmt.Println(e))

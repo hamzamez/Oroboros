@@ -68,8 +68,8 @@ use go/sync/Mutex
 use go/sync/RWMutex
 use go/sync/WaitGroup
 use go/sync/Cond
-use go/sync/OnceFn
-use go/sync/OnceValueFn
+use go/sync/onceFn
+use go/sync/onceValueFn
 use go/sync/Pool
 use go/sync/atomic
 use go/sync/atomic/Bool as ab
@@ -81,24 +81,24 @@ fn text(p) { case go.at(go.bytestring)(p) { 'some(s) -> s; 'none -> "nil" } }
 fn hit(n ∈ 0..2^62 inout) (0..2^62) { if n < 2^62 { n := n + 1 }; n }
 
 export fn main() {
-    p = atomic.NewPointer(go.bytestring)()
+    p = atomic.newPointer(go.bytestring)()
     fmt.Println(text(Pointer.Load(go.bytestring)(p)))
     a = go.ref(go.bytestring)("a")
     b = go.ref(go.bytestring)("a")
     Pointer.Store(go.bytestring)(p, a)
     fmt.Println(Pointer.CompareAndSwap(go.bytestring)(p, b, b), Pointer.CompareAndSwap(go.bytestring)(p, a, go.ref(go.bytestring)("b")), text(Pointer.Swap(go.bytestring)(p, a)), text(Pointer.Load(go.bytestring)(p)))
-    x = atomic.NewUint32Addr(4294967295)
+    x = atomic.newUint32Addr(4294967295)
     fmt.Println(atomic.AddUint32(x, 2), atomic.SwapUint32(x, 12), atomic.AndUint32(x, 10), atomic.OrUint32(x, 1), atomic.LoadUint32(x), atomic.CompareAndSwapUint32(x, 9, 3))
-    u = atomic.NewUintptr()
+    u = atomic.newUintptr()
     ignore(up.Store(u, 18446744073709551615))
     fmt.Println(up.Add(u, 2), up.Swap(u, 5), up.Load(u))
-    v = atomic.NewUintptrAddr(7)
+    v = atomic.newUintptrAddr(7)
     fmt.Println(atomic.AddUintptr(v, 18446744073709551615), atomic.LoadUintptr(v))
 
     // the mutex makes a Load and its Store one, over 8 goroutines
-    m = sync.NewMutex()
-    n = atomic.NewInt64()
-    g = sync.NewWaitGroup()
+    m = sync.newMutex()
+    n = atomic.newInt64()
+    g = sync.newWaitGroup()
     loop i = 0 { i >= 8 -> (); else -> {
         ignore(WaitGroup.Go(g, fn() { loop j = 0 { j >= 2000 -> (); else -> {
             ignore(Mutex.Lock(m))
@@ -112,7 +112,7 @@ export fn main() {
 
     // a Cond: main waits until the other has set the flag
     c = sync.NewCond(m)
-    done = atomic.NewBool()
+    done = atomic.newBool()
     ignore(WaitGroup.Go(g, fn() { ignore(Mutex.Lock(m)); ignore(ab.Store(done, true)); ignore(Mutex.Unlock(m)); ignore(Cond.Broadcast(c)) }))
     ignore(Mutex.Lock(m))
     loop _ = 0 { ab.Load(done) -> (); else -> { ignore(Cond.Wait(c)); again(0) } }
@@ -128,9 +128,9 @@ export fn main() {
     fmt.Println(hit(made))
     h = sync.OnceValue(fn() { fmt.Println("made"); 7 })
     fmt.Println(OnceValueFn.call(h), OnceValueFn.call(h))
-    q = sync.NewPool()
+    q = sync.newPool()
     var next := 0
-    ignore(Pool.SetNew(q, fn() { hit(next) }))
+    ignore(Pool.setNew(q, fn() { hit(next) }))
     fmt.Println(Pool.Get(q), Pool.Get(q))
 }
 `
@@ -186,23 +186,23 @@ use go/sync
 use go/sync/Map
 use go/sync/Pool
 use go/sync/WaitGroup
-use go/sync/OnceValueFn
+use go/sync/onceValueFn
 use go/sync/atomic
 use go/sync/atomic/Int64
 use go/sync/atomic/Value
 fn hit(n ∈ 0..2^62 inout) (0..2^62) { if n < 2^62 { n := n + 1 }; n }
 export fn main() {
-    g = sync.NewWaitGroup()
+    g = sync.newWaitGroup()
 `
 	for _, c := range []struct{ body, refused string }{
 		{`b = bytes.NewBufferString(""); ignore(WaitGroup.Go(g, fn() { ignore(Buffer.WriteString(b, "x")) }))`, "bytes`.Buffer"},
-		{`p = sync.NewPool(); ignore(WaitGroup.Go(g, fn() { ignore(Pool.Put(p, 1)) }))`, "sync`.Pool"},
-		{`v = atomic.NewValue(); ignore(WaitGroup.Go(g, fn() { ignore(Value.Store(v, 1)) }))`, "atomic`.Value"},
+		{`p = sync.newPool(); ignore(WaitGroup.Go(g, fn() { ignore(Pool.Put(p, 1)) }))`, "sync`.Pool"},
+		{`v = atomic.newValue(); ignore(WaitGroup.Go(g, fn() { ignore(Value.Store(v, 1)) }))`, "atomic`.Value"},
 		{`f = sync.OnceValue(fn() { 7 }); ignore(WaitGroup.Go(g, fn() { ignore(OnceValueFn.call(f)) }))`, "OnceValueFn"},
 		{`var n := 0; ignore(WaitGroup.Go(g, fn() { ignore(hit(n)) })); ignore(WaitGroup.Wait(g)); fmt.Println(n)`, "n is read here"},
 		{`var n := 0; ignore(WaitGroup.Go(g, fn() { ignore(hit(n)) })); ignore(WaitGroup.Wait(g)); fmt.Println(hit(n))`, ""},
 		{`ignore(WaitGroup.Go(g, fn() { b = bytes.NewBufferString(""); ignore(Buffer.WriteString(b, "x")) }))`, ""},
-		{`n = atomic.NewInt64(); ignore(WaitGroup.Go(g, fn() { ignore(WaitGroup.Go(g, fn() { ignore(Int64.Add(n, 1)) })) }))`, ""},
+		{`n = atomic.newInt64(); ignore(WaitGroup.Go(g, fn() { ignore(WaitGroup.Go(g, fn() { ignore(Int64.Add(n, 1)) })) }))`, ""},
 	} {
 		_, err := genOut(t, head+"    "+c.body+"\n}\n", "")
 		switch {

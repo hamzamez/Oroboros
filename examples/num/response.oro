@@ -49,7 +49,7 @@ fn degrees(x) { go.`f/`(go.`f*`(x, 180), fmath.Pi()) }
 export fn main() {
     p = flag.Int("n", 8, "how many steps from 0 to a half")
     flag.Parse()
-    n = flag.IntValue(p)
+    n = flag.intValue(p)
     av = flag.Args()
     mid = colon(av)
     gos.Exit(if n < 1 || n > 2^20 || mid == 0 || mid + 1 >= len(av) { fail("usage: response [-n N] B0 B1 … : A0 A1 …") } else {

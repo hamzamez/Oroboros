@@ -46,7 +46,7 @@ module go/encoding/gob {
         use result
         pub fn Decode(self ∈ Decoder, e ∈ go.Value inout) (result.Result((), error)) { host expr "${self}.Decode(${e})" }
         // "If e is nil, the value will be discarded."
-        pub fn Skip(self ∈ Decoder) (result.Result((), error)) { host expr "${self}.Decode(nil)" }
+        pub fn skip(self ∈ Decoder) (result.Result((), error)) { host expr "${self}.Decode(nil)" }
     }
 
     module GobEncoder {

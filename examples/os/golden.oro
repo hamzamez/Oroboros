@@ -45,10 +45,10 @@ fn say(msg, what) { ignore(fmt.Fprintln(gos.Stderr(), "golden:", msg, what)) }
 fn ran(dir, command, args, input, out, limit) {
     (ctx, cancel) = context.WithTimeout(context.Background(), limit)
     c = exec.CommandContext(ctx, command, args...)
-    ignore(Cmd.SetDir(c, dir))
-    ignore(Cmd.SetStdin(c, input))
-    ignore(Cmd.SetStdout(c, out))
-    ignore(Cmd.SetWaitDelay(c, time.Second))
+    ignore(Cmd.setDir(c, dir))
+    ignore(Cmd.setStdin(c, input))
+    ignore(Cmd.setStdout(c, out))
+    ignore(Cmd.setWaitDelay(c, time.Second))
     r = Cmd.Run(c)
     late = case Context.Err(ctx) { 'some(e) -> { ignore(e); true }; 'none -> false }
     ignore(CancelFunc.call(cancel))
@@ -86,7 +86,7 @@ fn same(log, dir, command, args, limit, path) {
     }
     ignore(if ok { fmt.Println("ok  ", name) } else { fmt.Println("FAIL", name ++ ":", why) })
     wrote = Buffer.Len(out)
-    ignore(Logger.Log(log, context.Background(), slog.LevelOf(if ok { slog.LevelInfo } else { slog.LevelError }), "case", "name", name, "ok", ok, "why", why, "bytes", wrote,
+    ignore(Logger.Log(log, context.Background(), slog.levelOf(if ok { slog.LevelInfo } else { slog.LevelError }), "case", "name", name, "ok", ok, "why", why, "bytes", wrote,
         slog.Duration("took", time.Since(began))))
     ok
 }
@@ -113,12 +113,12 @@ export fn main() {
         dir = av[0]
         command = av[1]
         args = av[2:len(av)]
-        name = flag.StringValue(log)
-        if go.`==`(name, "") { all(slog.New(slog.DiscardHandler()), dir, command, args, flag.DurationValue(limit)) } else {
+        name = flag.stringValue(log)
+        if go.`==`(name, "") { all(slog.New(slog.DiscardHandler()), dir, command, args, flag.durationValue(limit)) } else {
             case gos.OpenFile(name, gos.`O_APPEND`() | gos.`O_CREATE`() | gos.`O_WRONLY`, 0x1A4) {
                 result.'err(e) -> { say("the log:", e); 2 }
                 result.'ok(f) -> {
-                    s = all(Logger.With(slog.New(slog.NewJSONHandler(f, 'none)), "command", command), dir, command, args, flag.DurationValue(limit))
+                    s = all(Logger.With(slog.New(slog.NewJSONHandler(f, 'none)), "command", command), dir, command, args, flag.durationValue(limit))
                     ignore(File.Close(f))
                     s
                 }

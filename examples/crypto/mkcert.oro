@@ -63,11 +63,11 @@ fn path(dir, file, ext) { filepath.Join(dir, strings.Join(array { file, ext }, "
 fn template(serial, subject, days, usage) {
     now = time.Now()
     t = cert.ref(serial)
-    ignore(cert.SetSubject(t, name(subject)))
-    ignore(cert.SetNotBefore(t, Time.Add(now, -hour)))
-    ignore(cert.SetNotAfter(t, Time.AddDate(now, 0, 0, days)))
-    ignore(cert.SetKeyUsage(t, usage))
-    ignore(cert.SetBasicConstraintsValid(t, true))
+    ignore(cert.setSubject(t, name(subject)))
+    ignore(cert.setNotBefore(t, Time.Add(now, -hour)))
+    ignore(cert.setNotAfter(t, Time.AddDate(now, 0, 0, days)))
+    ignore(cert.setKeyUsage(t, usage))
+    ignore(cert.setBasicConstraintsValid(t, true))
     t
 }
 
@@ -82,8 +82,8 @@ fn issue(dir, file, t, parent, k, signer) {
 fn ca(dir, who) {
     try result.'ok(k) = ecdsa.GenerateKey(elliptic.P256(), rand.Reader()), result.'ok(serial) = draw() {
         t = template(serial, who, 3650, x509.KeyUsageCertSign + x509.KeyUsageCRLSign)
-        ignore(cert.SetIsCA(t, true))
-        ignore(cert.SetMaxPathLenZero(t, true))
+        ignore(cert.setIsCA(t, true))
+        ignore(cert.setMaxPathLenZero(t, true))
         issue(dir, "ca", t, t, k, k)
     }
 }
@@ -99,8 +99,8 @@ fn server(dir, host) {
     try result.'ok(a) = authority(dir), result.'ok(k) = ecdsa.GenerateKey(elliptic.P256(), rand.Reader()), result.'ok(serial) = draw() {
         (root, signer) = a
         t = template(serial, host, 90, x509.KeyUsageDigitalSignature)
-        ignore(cert.SetDNSNames(t, array { host }))
-        ignore(cert.SetExtKeyUsage(t, array { x509.ExtKeyUsageOf(x509.ExtKeyUsageServerAuth) }))
+        ignore(cert.setDNSNames(t, array { host }))
+        ignore(cert.setExtKeyUsage(t, array { x509.extKeyUsageOf(x509.ExtKeyUsageServerAuth) }))
         issue(dir, host, t, root, k, signer)
     }
 }
@@ -131,7 +131,7 @@ fn list(dir, root, signer, n, es ∈ Array(x509.RevocationListEntry), serial) wh
     now = time.Now()
     t = crl.ref(n + 1, now, Time.AddDate(now, 0, 0, 7))
     mine = entry.of(serial, now, 0)
-    ignore(crl.SetRevokedCertificateEntries(t, array { if i < len(es) { es[i] } else { mine } : i ∈ 0..len(es) }))
+    ignore(crl.setRevokedCertificateEntries(t, array { if i < len(es) { es[i] } else { mine } : i ∈ 0..len(es) }))
     try result.'ok(der) = x509.CreateRevocationList(rand.Reader(), t, root, signer) { save(path(dir, "ca", ".crl"), "X509 CRL", der) }
 }
 
@@ -159,7 +159,7 @@ fn verify(dir, file, host) {
         (n, es) = old
         roots = x509.NewCertPool()
         ignore(pool.AddCert(roots, root))
-        o = options.new(array { }, time.Now(), host, x509.NewCertPool(), array { x509.ExtKeyUsageOf(x509.ExtKeyUsageServerAuth) }, 0, roots)
+        o = options.new(array { }, time.Now(), host, x509.NewCertPool(), array { x509.extKeyUsageOf(x509.ExtKeyUsageServerAuth) }, 0, roots)
         try result.'ok(chains) = cert.Verify(c, o) {
             if listed(es, cert.SerialNumber(c)) { result.'err(errors.New("the certificate is revoked")) } else { ignore(fmt.Println("ok")); result.'ok(()) }
         }

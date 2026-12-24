@@ -31,7 +31,7 @@ fn shown(under, a) { " " ++ under ++ go.text(Attr.Key(a)) ++ "=" ++ go.text(Valu
 // before is what every line of it says after the message, and under what its keys begin with
 fn handler(before ∈ String, under ∈ String) (slog.Handler) {
     record {
-        Enabled : fn(ctx, level) { slog.LevelInt(level) >= 0 },
+        Enabled : fn(ctx, level) { slog.levelInt(level) >= 0 },
         Handle : fn(ctx, r) {
             var line := go.text(Level.String(Record.Level(r))) ++ " " ++ go.text(Record.Message(r)) ++ before
             Record.Attrs(r, fn(a) { line := line ++ shown(under, a); true })

@@ -35,7 +35,7 @@ module go/runtime/trace {
     }
 
     // minAge in nanoseconds; 0 of either is Go's own choice
-    pub fn NewFlightRecorderConfig(minAge ∈ -2^63..2^63-1, maxBytes ∈ 0..2^64-1) (FlightRecorderConfig) pure {
+    pub fn newFlightRecorderConfig(minAge ∈ -2^63..2^63-1, maxBytes ∈ 0..2^64-1) (FlightRecorderConfig) pure {
         host expr "(trace.FlightRecorderConfig{MinAge: time.Duration(${minAge}), MaxBytes: ${maxBytes}})" import "runtime/trace" "time"
     }
     pub fn NewFlightRecorder(cfg ∈ FlightRecorderConfig) (FlightRecorder) { host expr "trace.NewFlightRecorder(${cfg})" import "runtime/trace" }

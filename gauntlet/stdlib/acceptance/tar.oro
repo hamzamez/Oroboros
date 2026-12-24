@@ -88,7 +88,7 @@ fn zeros(data ∈ Array(0..255), from ∈ -1..2^40) (Bool) {
 }
 
 fn add(w ∈ tar.Writer, name ∈ go.bytestring, mode ∈ 0..4095, c ∈ Array(0..255)) {
-    case tw.WriteHeader(w, tar.HeaderOf(name, mode, len(c))) {
+    case tw.WriteHeader(w, tar.headerOf(name, mode, len(c))) {
         result.'ok(u) -> { (n, e) = tw.Write(w, c); case e { result.'ok(v) -> (); result.'err(x) -> fmt.Println("write", "err") } }
         result.'err(x) -> fmt.Println("header", "err")
     }
@@ -158,10 +158,10 @@ export fn main() {
     // length
     s3 = bytes.NewBufferString("")
     w3 = tar.NewWriter(s3)
-    ignore(tw.WriteHeader(w3, tar.HeaderOf("y", 420, 4)))
+    ignore(tw.WriteHeader(w3, tar.headerOf("y", 420, 4)))
     (m, e) = tw.Write(w3, text())
     fmt.Println(m, how(e))
     w4 = tar.NewWriter(s3)
-    ignore(tw.WriteHeader(w4, tar.HeaderOf("y", 420, 4)))
+    ignore(tw.WriteHeader(w4, tar.headerOf("y", 420, 4)))
     fmt.Println(how(tw.Close(w4)))
 }

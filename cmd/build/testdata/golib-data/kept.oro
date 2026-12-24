@@ -80,7 +80,7 @@ export fn main() {
 
     // a cell that a method writes
     d = jsontext.NewDecoder(strings.NewReader("12.50 true"))
-    var x := json.NumberOf("1")
+    var x := json.numberOf("1")
     ended(Number.UnmarshalJSONFrom(x, d))
     fmt.Println(x)
     ended(Number.UnmarshalJSONFrom(x, d))
@@ -115,13 +115,13 @@ export fn main() {
     fmt.Println(len(b))
 
     // the process's reader of a method, and an archive's own over it
-    zip.RegisterDecompressor(12, zip.DecompressorOf(fn(r) { io.NopCloser(bzip2.NewReader(r)) }))
+    zip.RegisterDecompressor(12, zip.decompressorOf(fn(r) { io.NopCloser(bzip2.NewReader(r)) }))
     av = gos.Args()
     if len(av) > 1 { case gos.ReadFile(av[1]) { result.'err(e) -> { fmt.Println(e); () }; result.'ok(file) -> {
         case zip.NewReader(bytes.NewReader(file), len(file)) { result.'err(e) -> { fmt.Println(e); () }; result.'ok(z) -> {
             each(z)
-            Zip.RegisterDecompressor(z, 12, zip.DecompressorOf(fn(r) { io.NopCloser(io.LimitReader(r, 3)) }))
-            Zip.RegisterDecompressor(z, 99, zip.DecompressorOf(fn(r) { io.NopCloser(strings.NewReader("mine")) }))
+            Zip.RegisterDecompressor(z, 12, zip.decompressorOf(fn(r) { io.NopCloser(io.LimitReader(r, 3)) }))
+            Zip.RegisterDecompressor(z, 99, zip.decompressorOf(fn(r) { io.NopCloser(strings.NewReader("mine")) }))
             each(z)
         } }
     } } } else { () }

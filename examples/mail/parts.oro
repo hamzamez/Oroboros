@@ -20,7 +20,7 @@ use go/bufio/Writer
 use go/encoding/base64
 use go/fmt
 use go/mime
-use go/mime/Params
+use go/mime/params
 use go/mime/WordDecoder
 use go/mime/multipart
 use go/mime/multipart/Part
@@ -44,9 +44,9 @@ fn say(e) (1..1) { ignore(fmt.Fprintln(gos.Stderr(), "parts:", e)); 1 }
 fn kind(h ∈ textproto.MIMEHeader) (go.bytestring × go.bytestring) {
     text = MIMEHeader.Get(h, "Content-Type")
     if go.`==`(text, "") { ("text/plain", "") } else {
-        (t, params, r) = mime.ParseMediaType(text)
+        (t, given, r) = mime.ParseMediaType(text)
         ignore(r)
-        boundary = case params { 'some(m) -> if strings.HasPrefix(t, "multipart/") { case Params.At(m, "boundary") { 'some(b) -> b; 'none -> "" } } else { "" }; 'none -> "" }
+        boundary = case given { 'some(m) -> if strings.HasPrefix(t, "multipart/") { case params.at(m, "boundary") { 'some(b) -> b; 'none -> "" } } else { "" }; 'none -> "" }
         (if go.`==`(t, "") { "?" } else { t }, boundary)
     }
 }
@@ -101,7 +101,7 @@ export fn main() {
         result.'err(e) -> { status = say(e); gos.Exit(status) }
         result.'ok(m) -> {
             out = bufio.NewWriter(gos.Stdout())
-            h = Header.MIMEHeader(Message.Header(m))
+            h = Header.mimeHeader(Message.Header(m))
             (t, boundary) = kind(h)
             bad = if go.`==`(boundary, "") { content(out, "1", t, "", decoded(h, Message.Body(m))) } else { walk(out, multipart.NewReader(Message.Body(m), boundary)) }
             gos.Exit(case Writer.Flush(out) { result.'err(e) -> say(e); result.'ok(u) -> bad })

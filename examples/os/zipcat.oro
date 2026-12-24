@@ -42,7 +42,7 @@ export fn main() {
         case zip.OpenReader(av[1]) {
             result.'err(e) -> { ignore(say("the archive:", e)); 2 }
             result.'ok(a) -> {
-                Archive.RegisterDecompressor(a, bzip2Method, zip.DecompressorOf(fn(r) { io.NopCloser(bzip2.NewReader(r)) }))
+                Archive.RegisterDecompressor(a, bzip2Method, zip.decompressorOf(fn(r) { io.NopCloser(bzip2.NewReader(r)) }))
                 es = alloc(Archive.File(a)) // opening an entry is a call the archive's own table is not promised to outlive (ADR 0191)
                 out = gos.Stdout() // no bufio.Writer: its ReadFrom keeps an entry's error as its own, and writes nothing after it
                 bad = loop i = 2, bad = 0 {

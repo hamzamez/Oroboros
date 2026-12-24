@@ -32,9 +32,9 @@ use go/strings
 use result
 
 fn names(text ∈ go.bytestring) {
-    p = comment.NewParser()
-    ignore(Parser.SetLookupPackage(p, fn(name) { if go.`==`(name, "oro") { ("example.org/oro", true) } else { ("", false) } }))
-    ignore(fmt.Print(go.string_of_bytes(Printer.HTML(comment.NewPrinter(), Parser.Parse(p, text)))))
+    p = comment.newParser()
+    ignore(Parser.setLookupPackage(p, fn(name) { if go.`==`(name, "oro") { ("example.org/oro", true) } else { ("", false) } }))
+    ignore(fmt.Print(go.string_of_bytes(Printer.HTML(comment.newPrinter(), Parser.Parse(p, text)))))
 }
 
 fn source(path) { case gos.Open(path) { result.'ok(f) -> result.'ok(f); result.'err(e) -> result.'err(e) } }
@@ -44,10 +44,10 @@ fn check(export_ ∈ go.bytestring) {
     (f, e) = parser.ParseFile(fset, "p.go", "package p\nimport \"errors\"\nvar E = errors.New(\"x\")\ntype T struct{ X *T }\nvar V T\n", 0)
     ignore(e)
     case f { 'none -> (); 'some(file) -> {
-        c = types.NewConfig()
-        i = importer.ForGcWith(fset, fn(path) { if go.`==`(path, "errors") { source(export_) } else { result.'err(fmt.Errorf("no export data of %s", path)) } })
-        ignore(Config.SetImporter(c, i))
-        (pkg, wrong) = Config.Check(c, "p", fset, array { file }, types.NewInfo())
+        c = types.newConfig()
+        i = importer.forGcWith(fset, fn(path) { if go.`==`(path, "errors") { source(export_) } else { result.'err(fmt.Errorf("no export data of %s", path)) } })
+        ignore(Config.setImporter(c, i))
+        (pkg, wrong) = Config.Check(c, "p", fset, array { file }, types.newInfo())
         case wrong { 'some(w) -> ignore(fmt.Println(w)); 'none -> () }
         each(pkg, "E", pkg)
         each(pkg, "V", pkg)
@@ -72,7 +72,7 @@ fn copied() {
     enc = gob.NewEncoder(b)
     r = FileSet.Write(s, fn(v) { case Encoder.Encode(enc, v) { result.'ok(_) -> 'none; result.'err(e) -> 'some(e) } })
     ignore(r)
-    d = token.GobDecode(gob.NewDecoder(b))
+    d = token.gobDecode(gob.NewDecoder(b))
     t = token.NewFileSet()
     r = FileSet.Read(t, d)
     ignore(r)
@@ -84,7 +84,7 @@ fn copied() {
     je = json.NewEncoder(j)
     r = FileSet.Write(s, fn(v) { case jsonEncoder.Encode(je, v) { result.'ok(_) -> 'none; result.'err(e) -> 'some(e) } })
     ignore(r)
-    d = token.JSONDecode(json.NewDecoder(j))
+    d = token.jsonDecode(json.NewDecoder(j))
     u = token.NewFileSet()
     if FileSet.Base(u) == 1 { r = FileSet.Read(u, d); ignore(r) } else { () }
     ignore(fmt.Println(place(u)))
@@ -96,10 +96,10 @@ export fn main() {
         names("See [oro.Run] and [rand.Intn].")
         check(av[1])
         copied()
-        c = build.DefaultContext()
-        c = Context.SetGOPATH(c, av[2])
-        c = Context.SetReadDir(c, fn(dir) { ioutil.ReadDir(dir) })
-        c = Context.SetHasSubdir(c, fn(root, dir) { (rel, ok) = strings.CutPrefix(dir, root); (strings.TrimPrefix(filepath.ToSlash(rel), "/"), ok) })
+        c = build.defaultContext()
+        c = Context.setGOPATH(c, av[2])
+        c = Context.setReadDir(c, fn(dir) { ioutil.ReadDir(dir) })
+        c = Context.setHasSubdir(c, fn(root, dir) { (rel, ok) = strings.CutPrefix(dir, root); (strings.TrimPrefix(filepath.ToSlash(rel), "/"), ok) })
         (p, e) = Context.ImportDir(c, filepath.Join(av[2], "src", "x", "y"), 0)
         ignore(e)
         ignore(fmt.Println(folder.Name(p), folder.ImportPath(p)))

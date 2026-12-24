@@ -23,8 +23,8 @@ module go/mime {
     pub set WordEncoder = host "mime.WordEncoder"
     pub set WordDecoder = host "*mime.WordDecoder"
     // a media type's parameters, Go's map[string]string, which has no name of its own: the program's to write
-    pub set Params = host "map[string]string"
-    repr Params niche host expr "%s == nil"
+    pub set params = host "map[string]string"
+    repr params niche host expr "%s == nil"
 
     pub BEncoding ∈ set { 98 } = host "int32(mime.BEncoding)" import "mime"
     pub QEncoding ∈ set { 113 } = host "int32(mime.QEncoding)" import "mime"
@@ -37,18 +37,18 @@ module go/mime {
         host expr "mime.AddExtensionType(${ext}, ${typ})" import "mime"
     }
     pub fn ErrInvalidMediaParameter() (error) pure { host expr "mime.ErrInvalidMediaParameter" import "mime" }
-    pub fn FormatMediaType(t ∈ bytestring, param ∈ Params) (bytestring) pure { host expr "mime.FormatMediaType(${t}, ${param})" import "mime" }
+    pub fn FormatMediaType(t ∈ bytestring, param ∈ params) (bytestring) pure { host expr "mime.FormatMediaType(${t}, ${param})" import "mime" }
     // the type, its parameters and whether the text was one: where only a parameter was wrong the error is ErrInvalidMediaParameter, the type is there and no parameter is
-    pub fn ParseMediaType(v ∈ bytestring) (bytestring × Option(Params) × result.Result((), error)) { host expr "mime.ParseMediaType(${v})" import "mime" }
+    pub fn ParseMediaType(v ∈ bytestring) (bytestring × Option(params) × result.Result((), error)) { host expr "mime.ParseMediaType(${v})" import "mime" }
     // The two encoders, Q and B: WordEncoder is a byte, 'q' or 'b'.
-    pub fn QEncoder() (WordEncoder) pure { host expr "mime.QEncoding" import "mime" }
-    pub fn BEncoder() (WordEncoder) pure { host expr "mime.BEncoding" import "mime" }
+    pub fn qEncoder() (WordEncoder) pure { host expr "mime.QEncoding" import "mime" }
+    pub fn bEncoder() (WordEncoder) pure { host expr "mime.BEncoding" import "mime" }
 
-    module Params {
-        pub fn new() (`go/mime`.Params) { host expr "make(map[string]string)" }
-        pub fn At(self ∈ `go/mime`.Params, name ∈ bytestring) (Option(bytestring)) pure { host expr "${self}[${name}]" comma_ok }
-        pub fn Put(self ∈ `go/mime`.Params, name ∈ bytestring, value ∈ bytestring) (`go/mime`.Params) { host stmt "${self}[${name}] = ${value}" }
-        pub fn Names(self ∈ `go/mime`.Params) (r ∈ Array(bytestring)) ensure r ↦ _ { host expr "slices.Sorted(maps.Keys(${self}))" import "maps" "slices" }
+    module params {
+        pub fn new() (`go/mime`.params) { host expr "make(map[string]string)" }
+        pub fn at(self ∈ `go/mime`.params, name ∈ bytestring) (Option(bytestring)) pure { host expr "${self}[${name}]" comma_ok }
+        pub fn put(self ∈ `go/mime`.params, name ∈ bytestring, value ∈ bytestring) (`go/mime`.params) { host stmt "${self}[${name}] = ${value}" }
+        pub fn names(self ∈ `go/mime`.params) (r ∈ Array(bytestring)) ensure r ↦ _ { host expr "slices.Sorted(maps.Keys(${self}))" import "maps" "slices" }
     }
     module WordEncoder {
         pub fn Encode(self ∈ WordEncoder, charset ∈ bytestring, s ∈ bytestring) (bytestring) pure {

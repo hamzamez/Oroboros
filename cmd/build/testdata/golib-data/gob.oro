@@ -43,7 +43,7 @@ export fn main() {
     (n, e1) = Decoder.Decode(r, out Int)
     fmt.Println(n)
     said(e1)
-    said(Decoder.Skip(r))
+    said(Decoder.skip(r))
     (x, e2) = Decoder.Decode(r, out F64)
     fmt.Println(x)
     said(e2)
@@ -66,6 +66,6 @@ export fn main() {
     (o, e8) = Decoder.Decode(r, out Int)
     fmt.Println(o)
     said(e8)
-    said(Decoder.Skip(r))
+    said(Decoder.skip(r))
     case GobEncoder.GobEncode(time.UnixMilli(5)) { result.'ok(g) -> { fmt.Println(len(g)); () }; result.'err(e) -> { fmt.Println(e); () } }
 }

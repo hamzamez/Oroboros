@@ -39,7 +39,7 @@ fn failed(e) {
 fn client(roots) {
     try result.'ok(text) = gos.ReadFile(roots) {
         p = x509.NewCertPool()
-        if pool.AppendCertsFromPEM(p, text) { c = config.ref(); ignore(config.SetRootCAs(c, p)); result.'ok(c) } else {
+        if pool.AppendCertsFromPEM(p, text) { c = config.ref(); ignore(config.setRootCAs(c, p)); result.'ok(c) } else {
             result.'err(fmt.Errorf("%s: no certificate", roots))
         }
     }

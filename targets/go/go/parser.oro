@@ -17,7 +17,7 @@ module go/go/parser {
     // GO'S NAMED INTEGERS, each its kind's whole range, since a program of Go's may make any number one: the constants here are among them
     pub set Mode = 0..2^64-1
     // package name → package
-    pub set Packages = host "map[string]*ast.Package"
+    pub set packages = host "map[string]*ast.Package"
 
     pub PackageClauseOnly ∈ set { 1 } = host "int(parser.PackageClauseOnly)" import "go/parser"
     pub ImportsOnly ∈ set { 2 } = host "int(parser.ImportsOnly)" import "go/parser"
@@ -32,7 +32,7 @@ module go/go/parser {
         host expr "parser.ParseFile(${fset}, ${filename}, ${src}, parser.Mode(${mode}))" import "go/parser"
     }
     // ParseFile at a nil source: the file at the path is read
-    pub fn ParsePath(fset ∈ `go/go/token`.FileSet, filename ∈ bytestring, mode ∈ 0..127) (f ∈ Option(`go/go/ast`.File), e ∈ Option(error)) ensure f ↦ _ {
+    pub fn parsePath(fset ∈ `go/go/token`.FileSet, filename ∈ bytestring, mode ∈ 0..127) (f ∈ Option(`go/go/ast`.File), e ∈ Option(error)) ensure f ↦ _ {
         host expr "parser.ParseFile(${fset}, ${filename}, nil, parser.Mode(${mode}))" import "go/parser"
     }
     pub fn ParseExprFrom(fset ∈ `go/go/token`.FileSet, filename ∈ bytestring, src ∈ go.Value, mode ∈ 0..127) (t ∈ Option(`go/go/ast`.Expr), e ∈ Option(error)) ensure t ↦ _ {
@@ -41,12 +41,12 @@ module go/go/parser {
     // the positions are of a file set nobody holds
     pub fn ParseExpr(x ∈ bytestring) (t ∈ Option(`go/go/ast`.Expr), e ∈ Option(error)) ensure t ↦ _ { host expr "parser.ParseExpr(${x})" import "go/parser" }
     // the packages of a directory's files whose FileInfo filter holds of, and the first error; deprecated, since it reads no build tag
-    pub fn ParseDir(fset ∈ `go/go/token`.FileSet, path ∈ bytestring, filter ∈ fn(info ∈ `go/io/fs`.FileInfo) (Bool), mode ∈ 0..127) (p ∈ Packages, e ∈ Option(error)) ensure filter' ↦ _ && p ↦ _ {
+    pub fn ParseDir(fset ∈ `go/go/token`.FileSet, path ∈ bytestring, filter ∈ fn(info ∈ `go/io/fs`.FileInfo) (Bool), mode ∈ 0..127) (p ∈ packages, e ∈ Option(error)) ensure filter' ↦ _ && p ↦ _ {
         host expr "parser.ParseDir(${fset}, ${path}, ${filter}, parser.Mode(${mode}))" import "go/parser"
     }
 
-    module Packages {
-        pub fn Names(self ∈ Packages) (r ∈ Array(bytestring)) pure ensure r ↦ _ { host expr "slices.Sorted(maps.Keys(${self}))" import "slices" "maps" }
-        pub fn At(self ∈ Packages, name ∈ bytestring) (Option(`go/go/ast`.Package)) pure { host expr "${self}[${name}]" }
+    module packages {
+        pub fn names(self ∈ packages) (r ∈ Array(bytestring)) pure ensure r ↦ _ { host expr "slices.Sorted(maps.Keys(${self}))" import "slices" "maps" }
+        pub fn at(self ∈ packages, name ∈ bytestring) (Option(`go/go/ast`.Package)) pure { host expr "${self}[${name}]" }
     }
 }

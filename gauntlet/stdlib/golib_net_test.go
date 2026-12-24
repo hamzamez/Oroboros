@@ -84,7 +84,7 @@ func init() {
 
 	handDeclared = append(handDeclared, handEntry{host: "go", dir: "targets/go", generated: "net/smtp.oro",
 		modules: []string{"go/net/smtp", "go/net/smtp/Client"}, partial: true,
-		exempt: map[string]string{"go/net/smtp/Client.Text": aFieldRead, "go/net/smtp.NewServerInfo": "a *ServerInfo of its fields, what Auth.Start takes: the survey's literal is the value"},
+		exempt: map[string]string{"go/net/smtp/Client.Text": aFieldRead, "go/net/smtp.newServerInfo": "a *ServerInfo of its fields, what Auth.Start takes: the survey's literal is the value"},
 		ifaces: []string{"go/net/smtp/Auth"}})
 
 	n = map[string]string{
@@ -111,8 +111,8 @@ func init() {
 
 	n = map[string]string{
 		"go/database/sql.Named":            overAny,
-		"go/database/sql.IsolationLevelOf": conversion,
-		"go/database/sql.NewTxOptions":     "a *TxOptions of its fields, what BeginTx takes: the survey's literal is the value",
+		"go/database/sql.isolationLevelOf": conversion,
+		"go/database/sql.newTxOptions":     "a *TxOptions of its fields, what BeginTx takes: the survey's literal is the value",
 	}
 	exempting(n, fieldRead, "go/database/sql/DBStats",
 		"MaxOpenConnections OpenConnections InUse Idle WaitCount MaxIdleClosed MaxIdleTimeClosed MaxLifetimeClosed WaitDuration")
@@ -156,9 +156,9 @@ func init() {
 			"go/database/sql/driver/Pinger go/database/sql/driver/SessionResetter go/database/sql/driver/Validator go/database/sql/driver/ConnBeginTx go/database/sql/driver/ConnPrepareContext go/database/sql/driver/ExecerContext go/database/sql/driver/QueryerContext go/database/sql/driver/StmtExecContext go/database/sql/driver/StmtQueryContext go/database/sql/driver/NamedValueChecker go/database/sql/driver/DriverContext go/database/sql/driver/Valuer go/database/sql/driver/RowsColumnTypeDatabaseTypeName go/database/sql/driver/RowsColumnTypeLength go/database/sql/driver/RowsColumnTypeNullable go/database/sql/driver/RowsColumnTypeScanType go/database/sql/driver/RowsColumnTypePrecisionScale go/database/sql/driver/RowsNextResultSet go/database/sql/driver/RowsColumnScanner")})
 
 	n = map[string]string{
-		"go/runtime/debug.NewCrashOptions": "the struct of no field, its one value",
+		"go/runtime/debug.newCrashOptions": "the struct of no field, its one value",
 		"go/runtime/debug.WriteHeapDump":   "a uintptr, which the survey does not generate: declared the integer it is, as os.File.Fd is",
-		"go/runtime/debug.NewGCStats":      "a GCStats with room for n quantiles, which the survey's literal of six fields does not say",
+		"go/runtime/debug.newGCStats":      "a GCStats with room for n quantiles, which the survey's literal of six fields does not say",
 	}
 	exempting(n, noValue, "go/runtime/debug", "PrintStack FreeOSMemory")
 	exempting(n, fieldRead, "go/runtime/debug/BuildInfo", "GoVersion Path Main Deps Settings")
@@ -170,19 +170,19 @@ func init() {
 		partial: true, exempt: n})
 
 	n = map[string]string{
-		"go/runtime.NewMemStats": zeroOf,
-		"go/runtime.NoPC":        conversion,
+		"go/runtime.newMemStats": zeroOf,
+		"go/runtime.noPC":        conversion,
 		"go/runtime.KeepAlive":   overAny,
 		"go/runtime.AddCleanup":  keptFunc, "go/runtime.SetFinalizer": keptFunc,
 		"go/runtime/MemProfileRecord": ofACopy, "go/runtime/BlockProfileRecord": ofACopy, "go/runtime/StackRecord": ofACopy,
-		"go/runtime.NoFinalizer":          "SetFinalizer of a nil function, which takes the last one away",
+		"go/runtime.noFinalizer":          "SetFinalizer of a nil function, which takes the last one away",
 		"go/runtime/Pinner.Pin":           overAny,
-		"go/runtime.NoMemProfileRecord":   zeroOf,
-		"go/runtime.NoBlockProfileRecord": zeroOf,
-		"go/runtime.NoStackRecord":        zeroOf,
-		"go/runtime.NewPinner":            zeroOf,
+		"go/runtime.noMemProfileRecord":   zeroOf,
+		"go/runtime.noBlockProfileRecord": zeroOf,
+		"go/runtime.noStackRecord":        zeroOf,
+		"go/runtime.newPinner":            zeroOf,
 		"go/runtime.MemProfileRate":       "a package VARIABLE; the survey generates functions, methods and constants",
-		"go/runtime.SetMemProfileRate":    "a package VARIABLE written; the survey generates functions, methods and constants",
+		"go/runtime.setMemProfileRate":    "a package VARIABLE written; the survey generates functions, methods and constants",
 	}
 	const ofAddresses = "a function of an address, Go's uintptr, which the survey does not generate"
 	exempting(n, noValue, "go/runtime", "StopTrace GC SetDefaultGOMAXPROCS Gosched LockOSThread UnlockOSThread Goexit Breakpoint")
@@ -196,7 +196,7 @@ func init() {
 			"go/runtime/PanicNilError go/runtime/TypeAssertionError"), partial: true, exempt: n,
 		ifaces: []string{"go/runtime/Error"}})
 
-	n = map[string]string{"go/runtime/metrics.NewSample": "a sample of a name alone, its value Go's zero: the survey's literal asks for the value"}
+	n = map[string]string{"go/runtime/metrics.newSample": "a sample of a name alone, its value Go's zero: the survey's literal asks for the value"}
 	exempting(n, fieldRead, "go/runtime/metrics/Description", "Name Description Kind Cumulative")
 	exempting(n, fieldRead, "go/runtime/metrics/Sample", "Name Value")
 	exempting(n, fieldRead, "go/runtime/metrics/Float64Histogram", "Counts Buckets")
@@ -218,7 +218,7 @@ func init() {
 		"go/runtime/trace.Stop":                    noValue,
 		"go/runtime/trace.WithRegion":              duringCall,
 		"go/runtime/trace.Logf":                    overAny,
-		"go/runtime/trace.NewFlightRecorderConfig": "the struct of its two fields, a Duration as the integer it is",
+		"go/runtime/trace.newFlightRecorderConfig": "the struct of its two fields, a Duration as the integer it is",
 	}
 	handDeclared = append(handDeclared, handEntry{host: "go", dir: "targets/go", generated: "runtime/trace.oro",
 		modules: strings.Fields("go/runtime/trace go/runtime/trace/Region go/runtime/trace/Task go/runtime/trace/FlightRecorder"), partial: true, exempt: n})

@@ -3,7 +3,7 @@ use go
 use go/archive/tar
 use go/archive/tar/Header
 use go/archive/tar/Reader as treader
-use go/archive/tar/Records
+use go/archive/tar/records
 use go/archive/tar/Writer as twriter
 use go/bytes
 use go/bytes/Buffer
@@ -22,23 +22,23 @@ use go/testing/T
 use go/testing/quick
 use result
 
-fn at(r, key) { case Records.At(r, key) { 'some(x) -> x; 'none -> "none" } }
+fn at(r, key) { case records.at(r, key) { 'some(x) -> x; 'none -> "none" } }
 
 fn records() {
     b = bytes.NewBufferString("")
     w = tar.NewWriter(b)
-    h = tar.HeaderOf("a", 420, 0)
-    r = Records.new()
-    ignore(Records.Put(r, "OROBOROS.law", "D of E is the identity"))
-    ignore(Records.Put(r, "OROBOROS.a", "1"))
-    ignore(Header.SetPAXRecords(h, r))
+    h = tar.headerOf("a", 420, 0)
+    r = records.new()
+    ignore(records.put(r, "OROBOROS.law", "D of E is the identity"))
+    ignore(records.put(r, "OROBOROS.a", "1"))
+    ignore(Header.setPAXRecords(h, r))
     ignore(twriter.WriteHeader(w, h))
     ignore(twriter.Close(w))
     case treader.Next(tar.NewReader(b)) {
         result.'err(e) -> ignore(fmt.Println(e))
         result.'ok(g) -> case Header.PAXRecords(g) {
             'none -> ignore(fmt.Println("no records"))
-            'some(q) -> { ks = Records.Keys(q); ignore(fmt.Println(len(ks), if len(ks) > 0 { ks[0] } else { "" }, at(q, "OROBOROS.law"), at(q, "x"))) }
+            'some(q) -> { ks = records.names(q); ignore(fmt.Println(len(ks), if len(ks) > 0 { ks[0] } else { "" }, at(q, "OROBOROS.law"), at(q, "x"))) }
         }
     }
 }
@@ -52,7 +52,7 @@ export fn main() {
         'some(int) -> case quick.Value(int, rand.New(rand.NewSource(3))) { 'some(v) -> ignore(fmt.Println(v)); 'none -> ignore(fmt.Println("no int is drawn")) }
         'none -> ()
     }
-    ignore(InternalFuzzTarget.Of("FuzzNone", fn(f) { F.Fuzz(go.bytestring)(f, fn(t, x) { ignore(T.Log(t, x)) }) }))
-    testing.Main(testing.MatcherOf(fn(pat, str) { (pat == str, 'none) }),
-        array { InternalTest.Of("TestNot", fn(t) { ignore(fmt.Println("not asked")) }), InternalTest.Of("TestIt", fn(t) { ignore(fmt.Println("asked", T.Name(t))) }) }, array {}, array {})
+    ignore(InternalFuzzTarget.of("FuzzNone", fn(f) { F.Fuzz(go.bytestring)(f, fn(t, x) { ignore(T.Log(t, x)) }) }))
+    testing.Main(testing.matcherOf(fn(pat, str) { (pat == str, 'none) }),
+        array { InternalTest.of("TestNot", fn(t) { ignore(fmt.Println("not asked")) }), InternalTest.of("TestIt", fn(t) { ignore(fmt.Println("asked", T.Name(t))) }) }, array {}, array {})
 }

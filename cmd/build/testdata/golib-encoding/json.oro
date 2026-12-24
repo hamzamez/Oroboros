@@ -50,7 +50,7 @@ fn whatis(r) {
             case errors.AsType(json.InvalidUTF8Error)(e) { 'some(s) -> { fmt.Println("utf8", InvalidUTF8Error.S(s), InvalidUTF8Error.Error(s)); () }; 'none -> () }
             case errors.AsType(v2.SemanticError)(e) {
                 'some(s) -> {
-                    fmt.Println("semantic", SemanticError.ByteOffset(s), Pointer.String(SemanticError.JSONPointer(s)), Kind.String(SemanticError.JSONKind(s)), Value.String(SemanticError.JSONValue(s)),
+                    fmt.Println("semantic", SemanticError.ByteOffset(s), Pointer.string(SemanticError.JSONPointer(s)), Kind.String(SemanticError.JSONKind(s)), Value.String(SemanticError.JSONValue(s)),
                         case SemanticError.Unwrap(s) { 'some(u) -> fmt.Sprint(u); 'none -> "" }, SemanticError.Error(s))
                     ()
                 }
@@ -61,7 +61,7 @@ fn whatis(r) {
 }
 
 fn number(s) {
-    n = json.NumberOf(s)
+    n = json.numberOf(s)
     case Number.Float64(n) { result.'ok(f) -> { fmt.Println(f); () }; result.'err(e) -> { fmt.Println(e); () } }
 }
 
@@ -72,7 +72,7 @@ export fn main() {
     (i, q) = json.Unmarshal(go.bytes_of_string("\"abc\""), out Int)
     whatis(q)
     case json.Marshal(math.Inf(1)) { result.'ok(x) -> (); result.'err(e) -> whatis(result.'err(e)) }
-    case json.Marshal(jsontext.ValueOf(go.bytes_of_string("[1"))) { result.'ok(x) -> (); result.'err(e) -> whatis(result.'err(e)) }
+    case json.Marshal(jsontext.valueOf(go.bytes_of_string("[1"))) { result.'ok(x) -> (); result.'err(e) -> whatis(result.'err(e)) }
     number("1.5")
     number("1e999")
     w = bytes.NewBufferString("")

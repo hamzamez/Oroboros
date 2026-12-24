@@ -94,7 +94,7 @@ fn pss?(em ∈ Array(0..255), h ∈ Array(0..255)) (Bool) where len(em) == 256 &
 }
 
 // the digest's name
-fn sha() { c.HashOf(c.SHA256) }
+fn sha() { c.hashOf(c.SHA256) }
 
 fn good(r ∈ result.Result((), error)) (Bool) { case r { result.'ok(_) -> true; result.'err(_) -> false } }
 
@@ -132,12 +132,12 @@ export fn main() {
             }
             // pss
             w = pow(bi.SetBytes(pss(h, digest("salt"))), d, n)
-            case rsa.SignPSS(rand.Reader(), key, sha(), h, rsa.PSSOptionsOf(32)) {
+            case rsa.SignPSS(rand.Reader(), key, sha(), h, rsa.pssOptionsOf(32)) {
                 result.'err(z) -> fmt.Println("err")
                 result.'ok(sig) -> {
                     em = bytes256(pow(bi.SetBytes(sig), e, n))
-                    fmt.Println("pss", pss?(em, h), pss?(em, o), good(rsa.VerifyPSS(pub_, sha(), h, bytes256(w), rsa.PSSOptionsOf(32))),
-                        good(rsa.VerifyPSS(pub_, sha(), o, bytes256(w), rsa.PSSOptionsOf(32))))
+                    fmt.Println("pss", pss?(em, h), pss?(em, o), good(rsa.VerifyPSS(pub_, sha(), h, bytes256(w), rsa.pssOptionsOf(32))),
+                        good(rsa.VerifyPSS(pub_, sha(), o, bytes256(w), rsa.pssOptionsOf(32))))
                 }
             }
             // secret: 00 02, no zero, 00, the message

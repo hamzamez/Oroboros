@@ -21,7 +21,7 @@ fn st(r) { case r { result.'ok(u) -> "nil"; result.'err(e) -> "err" } }
 
 fn encode(x ∈ Array(0..255), binary ∈ Bool) {
     sink = bytes.NewBufferString("")
-    w = qw.SetBinary(qp.NewWriter(sink), binary)
+    w = qw.setBinary(qp.NewWriter(sink), binary)
     ignore(qw.Write(w, x))
     ignore(qw.Close(w))
     bytes.Clone(buf.Bytes(sink))

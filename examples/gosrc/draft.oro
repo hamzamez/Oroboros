@@ -65,8 +65,8 @@ export fn main() {
         ignore(fmt.Fprintln(gos.Stderr(), "usage: draft DIR [NAME=FILE | -NAME]..."))
         gos.Exit(2)
     } else {
-        c = Context.SetReadDir(build.DefaultContext(), fn(dir) { left(av, dir) })
-        c = Context.SetOpenFile(c, fn(path) { case instead(av, filepath.Base(path)) { 'some(file) -> open(file); 'none -> open(path) } })
+        c = Context.setReadDir(build.defaultContext(), fn(dir) { left(av, dir) })
+        c = Context.setOpenFile(c, fn(path) { case instead(av, filepath.Base(path)) { 'some(file) -> open(file); 'none -> open(path) } })
         (p, e) = Context.ImportDir(c, av[1], 0)
         ignore(fmt.Println("package", Package.Name(p)))
         list("file", Package.GoFiles(p))

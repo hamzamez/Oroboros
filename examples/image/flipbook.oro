@@ -36,7 +36,7 @@ fn colours() {
     p = palette.Plan9()
     var c := array { p[k] : k ∈ 0..len(p)-1 }
     if len(c) > 0 { c[len(c) - 1] := color.Transparent() } else { () }
-    color.PaletteOf(c)
+    color.paletteOf(c)
 }
 
 fn picture(path) {
@@ -91,7 +91,7 @@ export fn main() {
                                 }
                             }
                             if bad != 0 { bad } else {
-                                write(av[2], gif.GIFOf(frames, array { delay : k ∈ 0..n-1 }, array { gif.DisposalBackground : k ∈ 0..n-1 }, 0))
+                                write(av[2], gif.gifOf(frames, array { delay : k ∈ 0..n-1 }, array { gif.DisposalBackground : k ∈ 0..n-1 }, 0))
                             }
                         }
                     }

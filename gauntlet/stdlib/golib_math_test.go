@@ -30,9 +30,9 @@ func init() {
 func bigExempt() map[string]string {
 	out := map[string]string{
 		"go/math/big/Float.new":    "the zero Float, new(big.Float): the survey writes a literal only for a struct with exported fields",
-		"go/math/big/Float.IntOf":  "x.Int(nil), the integer the host makes: one of the program's is a value of the language, which no call writes",
-		"go/math/big/Int.DivideOf": "z.Divide(x, y, r, mode) with z and r fresh: r stands between the arguments, where the rule of a fresh receiver (ADR 0219) reads an out parameter first or last",
-		"go/math/big/Float.RatOf":  "x.Rat(nil), the rational the host makes, as IntOf",
+		"go/math/big/Float.intOf":  "x.Int(nil), the integer the host makes: one of the program's is a value of the language, which no call writes",
+		"go/math/big/Int.divideOf": "z.Divide(x, y, r, mode) with z and r fresh: r stands between the arguments, where the rule of a fresh receiver (ADR 0219) reads an out parameter first or last",
+		"go/math/big/Float.ratOf":  "x.Rat(nil), the rational the host makes, as IntOf",
 	}
 	const answersIt = "the method on a new number, answered with its error: the survey's writes its receiver, and the rule of a fresh receiver (ADR 0219) reads no receiver beside another result"
 	for _, n := range strings.Fields("Int.UnmarshalTextOf Int.UnmarshalJSONOf Int.GobDecodeOf Int.ScanOf Rat.UnmarshalTextOf Rat.GobDecodeOf Rat.ScanOf") {

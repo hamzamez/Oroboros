@@ -14,11 +14,11 @@ import (
 // former in a module refused, as before; a former's name unresolved in an alias, which then spells nothing.
 func TestATargetsFormerIsAStaticFunction(t *testing.T) {
 	const generic = "use io\nuse go\nuse result\nuse go/crypto/hkdf\nuse go/crypto/sha3\nuse go/encoding/hex\n\nexport fn main() {\n" +
-		"    case hkdf.Key(sha3.SHA3)(sha3.New256Func(), array { 1, 2, 3 }, array { 4, 5 }, \"info\", 16) {\n" +
+		"    case hkdf.Key(sha3.SHA3)(sha3.new256Func(), array { 1, 2, 3 }, array { 4, 5 }, \"info\", 16) {\n" +
 		"        result.'ok(b) -> io.print_line(go.text(hex.EncodeToString(b)))\n" +
 		"        result.'err(e) -> { ignore(e); io.print_line(\"err\") }\n    }\n}\n"
 	const chosen = "use io\nuse go\nuse result\nuse go/hash\nuse go/crypto/hkdf\nuse go/crypto/sha256\nuse go/encoding/hex\n\n" +
-		"export fn main(n ∈ 0..9) {\n    h = if n > 4 { sha256.NewFunc() } else { sha256.NewFunc() }\n" +
+		"export fn main(n ∈ 0..9) {\n    h = if n > 4 { sha256.newFunc() } else { sha256.newFunc() }\n" +
 		"    case hkdf.Key(hash.Hash)(h, array { 1, 2, 3 }, array { 4, 5 }, \"info\", 16) {\n" +
 		"        result.'ok(b) -> io.print_line(go.text(hex.EncodeToString(b)))\n" +
 		"        result.'err(e) -> { ignore(e); io.print_line(\"err\") }\n    }\n}\n"

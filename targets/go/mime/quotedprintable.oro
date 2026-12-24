@@ -37,7 +37,7 @@ module go/mime/quotedprintable {
         // the last line's soft break, and the rest flushed
         pub fn Close(self ∈ `go/mime/quotedprintable`.Writer) (result.Result((), error)) { host expr "${self}.Close()" import "mime/quotedprintable" }
         // the field Binary written: true, the bytes as they are; false, a line end written CRLF
-        pub fn SetBinary(self ∈ `go/mime/quotedprintable`.Writer, b ∈ Bool) (`go/mime/quotedprintable`.Writer) {
+        pub fn setBinary(self ∈ `go/mime/quotedprintable`.Writer, b ∈ Bool) (`go/mime/quotedprintable`.Writer) {
             host stmt "${self}.Binary = ${b}" import "mime/quotedprintable"
         }
     }

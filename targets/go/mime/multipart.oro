@@ -71,8 +71,8 @@ module go/mime/multipart {
         // the fields Value and File at a name, empty where the form has none of it, and the names each has, in order
         pub fn Value(self ∈ `go/mime/multipart`.Form, name ∈ bytestring) (Array(bytestring)) pure { host expr "${self}.Value[${name}]" }
         pub fn File(self ∈ `go/mime/multipart`.Form, name ∈ bytestring) (Array(`go/mime/multipart`.FileHeader)) pure { host expr "${self}.File[${name}]" }
-        pub fn ValueNames(self ∈ `go/mime/multipart`.Form) (r ∈ Array(bytestring)) ensure r ↦ _ { host expr "slices.Sorted(maps.Keys(${self}.Value))" import "maps" "slices" }
-        pub fn FileNames(self ∈ `go/mime/multipart`.Form) (r ∈ Array(bytestring)) ensure r ↦ _ { host expr "slices.Sorted(maps.Keys(${self}.File))" import "maps" "slices" }
+        pub fn valueNames(self ∈ `go/mime/multipart`.Form) (r ∈ Array(bytestring)) ensure r ↦ _ { host expr "slices.Sorted(maps.Keys(${self}.Value))" import "maps" "slices" }
+        pub fn fileNames(self ∈ `go/mime/multipart`.Form) (r ∈ Array(bytestring)) ensure r ↦ _ { host expr "slices.Sorted(maps.Keys(${self}.File))" import "maps" "slices" }
         pub fn RemoveAll(self ∈ `go/mime/multipart`.Form) (result.Result((), error)) { host expr "${self}.RemoveAll()" }
     }
     module FileHeader {

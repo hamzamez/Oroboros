@@ -67,8 +67,8 @@ func TestAnAssumptionAfterACallOfWhatMayNotEnd(t *testing.T) {
     (region
       (val (%1 int) (const 1000))
       (val (%8 string) (const "abc"))
-      (val (%9 (callback "go/strings.RunePred"))
-        (fn (callback "go/strings.RunePred")
+      (val (%9 (callback "go/strings.runePred"))
+        (fn (callback "go/strings.runePred")
           (region
             (params (%10 int))
             (val (%2 int) (const 0))

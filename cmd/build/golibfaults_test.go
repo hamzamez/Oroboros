@@ -82,7 +82,7 @@ func TestAFamilysZeroIsOfItsSet(t *testing.T) {
 	const frag = hxHead + "use result\n    pub fn of(T ⊆ go.Value) { fn(f ∈ fn() (r ∈ result.Result(T, error))) (r ∈ result.Result(T, error)) { host expr \"func() (${T}, error) { return (${f})() }()\" } }\n}\n"
 	askedHost(t, frag, "use hx\nuse go/time\nuse go/fmt\nuse result\nexport fn main() { case hx.of(time.Time)(fn() { time.Parse(\"15:04\", \"x\") }) { result.'ok(_) -> (); result.'err(_) -> ignore(fmt.Print(\"no\")) } }\n", "no", &emit.PlantZeroOfNoSet)
 	// a table of a host's objects is no family's T: `func(string) ([]fs.DirEntry, error)`, which refused four programs for a night
-	askedHost(t, "", "use go/go/build\nuse go/go/build/Context\nuse go/fmt\nuse go/errors\nuse result\nexport fn main() {\n    c = Context.SetReadDir(build.DefaultContext(), fn(p) { result.'err(errors.New(\"none\")) })\n    ignore(c)\n    fmt.Println(\"set\")\n}\n", "set", nil)
+	askedHost(t, "", "use go/go/build\nuse go/go/build/Context\nuse go/fmt\nuse go/errors\nuse result\nexport fn main() {\n    c = Context.setReadDir(build.defaultContext(), fn(p) { result.'err(errors.New(\"none\")) })\n    ignore(c)\n    fmt.Println(\"set\")\n}\n", "set", nil)
 }
 
 // A LOOP'S VARIABLE THAT BEGINS AT NIL is declared with its type: Go refuses `v := nil`. PlantNilUntyped.

@@ -36,13 +36,13 @@ fn least(p, n ∈ 1..most) (0..far) {
     loop rounds = 0, lowered = true {
         !lowered || rounds >= n -> loop i = 0, best = far invariant 0 <= best && best <= far {
             i >= n -> best
-            else -> again(i + 1, if Inst.Op(Prog.At(p, i)) == syntax.InstMatch && dist[i] < best { dist[i] } else { best })
+            else -> again(i + 1, if Inst.Op(Prog.at(p, i)) == syntax.InstMatch && dist[i] < best { dist[i] } else { best })
         }
         else -> {
             some = loop i = 0, any = false {
                 i >= n -> any
                 else -> {
-                    x = Prog.At(p, i)
+                    x = Prog.at(p, i)
                     op = Inst.Op(x)
                     if dist[i] >= far || stops(x) { again(i + 1, any) } else {
                         d = if reads(op) { dist[i] + 1 } else { dist[i] }
@@ -64,7 +64,7 @@ fn info(pattern) (0..1) {
         result.'ok(re) -> case syntax.Compile(Regexp.Simplify(re)) {
             result.'err(e) -> { ignore(fmt.Fprintln(gos.Stderr(), "rxinfo:", e)); 1 }
             result.'ok(p) -> {
-                n = Prog.Len(p)
+                n = Prog.size(p)
                 if n < 1 || n > most { ignore(fmt.Fprintf(gos.Stderr(), "rxinfo: %s: %d instructions are more than this measures\n", pattern, n)); 1 } else {
                     d = least(p, n)
                     (prefix, whole) = Prog.Prefix(p)

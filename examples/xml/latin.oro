@@ -32,7 +32,7 @@ fn utf8(b ∈ Array(0..255)) (Array(0..255))
 
 export fn main() {
     d = xml.NewDecoder(gos.Stdin())
-    ignore(Decoder.SetCharsetReader(d, fn(charset, input) {
+    ignore(Decoder.setCharsetReader(d, fn(charset, input) {
         if strings.EqualFold(charset, "iso-8859-1") {
             (b, end) = gio.ReadAll(input)
             case end { result.'ok(_) -> if len(b) < 2^62 { result.'ok(bytes.NewReader(utf8(b))) } else { result.'err(errors.New("too long")) }; result.'err(e) -> result.'err(e) }
@@ -41,7 +41,7 @@ export fn main() {
     loop k = 0 {
         else -> case Decoder.Token(d) {
             result.'ok(t) -> {
-                case go.as(xml.Token, xml.CharData)(t) { 'some(c) -> ignore(fmt.Print(CharData.Text(c))); 'none -> () }
+                case go.as(xml.Token, xml.CharData)(t) { 'some(c) -> ignore(fmt.Print(CharData.text(c))); 'none -> () }
                 again(k)
             }
             result.'err(e) -> if errors.Is(e, gio.EOF()) { () } else { ignore(fmt.Fprintln(gos.Stderr(), "latin:", e)); ignore(gos.Exit(1)) }

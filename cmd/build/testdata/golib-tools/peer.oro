@@ -46,21 +46,21 @@ fn asked(c) {
         result.'ok(raw) -> ignore(RawConn.Control(raw, fn(fd) {
             address("own", syscall.Getsockname(fd))
             address("other", syscall.Getpeername(fd))
-            say("linger", syscall.SetsockoptLinger(fd, syscall.`SOL_SOCKET`(), syscall.`SO_LINGER`(), Linger.Of(1, 5)))
+            say("linger", syscall.SetsockoptLinger(fd, syscall.`SOL_SOCKET`(), syscall.`SO_LINGER`(), Linger.of(1, 5)))
             case syscall.GetsockoptInt(fd, syscall.`SOL_SOCKET`(), syscall.`SO_LINGER`()) { result.'ok(n) -> ignore(fmt.Println(n)); result.'err(e) -> ignore(fmt.Println(e)) }
             // 1.2.3.4 is no group, so nothing is joined
-            say("group", syscall.SetsockoptIPMreq(fd, syscall.`IPPROTO_IP`, syscall.`IP_ADD_MEMBERSHIP`(), IPMreq.Of(array { 1, 2, 3, 4 }, array { 127, 0, 0, 1 })))
-            say("group", syscall.SetsockoptIPv6Mreq(fd, syscall.`IPPROTO_IPV6`, syscall.`IPV6_JOIN_GROUP`(), IPv6Mreq.Of(array { 1 : _ ∈ 0..15 }, 1)))
-            say("bind", syscall.Bind(fd, SockaddrInet4.Of(array { 127, 0, 0, 1 }, 0)))
+            say("group", syscall.SetsockoptIPMreq(fd, syscall.`IPPROTO_IP`, syscall.`IP_ADD_MEMBERSHIP`(), IPMreq.of(array { 1, 2, 3, 4 }, array { 127, 0, 0, 1 })))
+            say("group", syscall.SetsockoptIPv6Mreq(fd, syscall.`IPPROTO_IPV6`, syscall.`IPV6_JOIN_GROUP`(), IPv6Mreq.of(array { 1 : _ ∈ 0..15 }, 1)))
+            say("bind", syscall.Bind(fd, SockaddrInet4.of(array { 127, 0, 0, 1 }, 0)))
         }))
     } }
 }
 
 fn child(name) {
     a = ProcAttr.zero()
-    a = ProcAttr.SetEnv(a, array { "GREETING=hello" })
-    a = ProcAttr.SetFiles(a, array { go.as_uintptr(0), go.as_uintptr(File.Fd(gos.Stdout())), go.as_uintptr(File.Fd(gos.Stderr())) })
-    l = syscall.ForkLockVar()
+    a = ProcAttr.setEnv(a, array { "GREETING=hello" })
+    a = ProcAttr.setFiles(a, array { go.as_uintptr(0), go.as_uintptr(File.Fd(gos.Stdout())), go.as_uintptr(File.Fd(gos.Stderr())) })
+    l = syscall.forkLockVar()
     ignore(RWMutex.RLock(l))
     ignore(RWMutex.RUnlock(l))
     (pid, h, r) = syscall.StartProcess(name, array { "child", "a b", "c" }, a)
@@ -94,12 +94,12 @@ export fn main() {
             result.'err(e) -> ignore(fmt.Println(e))
             result.'ok(l) -> { asked(l); case net.Dial("tcp4", fmt.Sprint(Listener.Addr(l))) { result.'err(e) -> ignore(fmt.Println(e)); result.'ok(c) -> { asked(c); ignore(conn.Close(c)) } } }
         }
-        address("made", result.'ok(SockaddrInet6.Of(array { i : i ∈ 0..15 }, 80, 3)))
-        address("made", result.'ok(SockaddrUnix.Of("a.sock")))
-        l = Linger.Of(1, 7)
+        address("made", result.'ok(SockaddrInet6.of(array { i : i ∈ 0..15 }, 80, 3)))
+        address("made", result.'ok(SockaddrUnix.of("a.sock")))
+        l = Linger.of(1, 7)
         ignore(fmt.Println(Linger.Onoff(l), Linger.Linger(l)))
-        case syscall.BytePtrFromStringOf("az") { result.'ok(p) -> case go.at(go.Uint8)(p) { 'some(b) -> ignore(fmt.Println(b)); 'none -> () }; result.'err(e) -> ignore(fmt.Println(e)) }
-        case syscall.BytePtrFromStringOf("a\u{0}z") { result.'ok(p) -> case go.at(go.Uint8)(p) { 'some(b) -> ignore(fmt.Println(b)); 'none -> () }; result.'err(e) -> ignore(fmt.Println(e)) }
+        case syscall.bytePtrFromStringOf("az") { result.'ok(p) -> case go.at(go.Uint8)(p) { 'some(b) -> ignore(fmt.Println(b)); 'none -> () }; result.'err(e) -> ignore(fmt.Println(e)) }
+        case syscall.bytePtrFromStringOf("a\u{0}z") { result.'ok(p) -> case go.at(go.Uint8)(p) { 'some(b) -> ignore(fmt.Println(b)); 'none -> () }; result.'err(e) -> ignore(fmt.Println(e)) }
         child(av[1])
         ()
     } else if len(av) == 3 {

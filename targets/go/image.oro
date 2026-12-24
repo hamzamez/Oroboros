@@ -79,7 +79,7 @@ module go/image {
     pub fn Rect(x0 ∈ Word, y0 ∈ Word, x1 ∈ Word, y1 ∈ Word) (r ∈ Rectangle) pure
             ensure r ↦ _ && (x0 <= x1 && x1 - x0 <= 2^63-1 ⇒ `go/image/Rectangle`.Dx(r) == x1 - x0) && (x1 <= x0 && x0 - x1 <= 2^63-1 ⇒ `go/image/Rectangle`.Dx(r) == x0 - x1) &&
                    (y0 <= y1 && y1 - y0 <= 2^63-1 ⇒ `go/image/Rectangle`.Dy(r) == y1 - y0) && (y1 <= y0 && y0 - y1 <= 2^63-1 ⇒ `go/image/Rectangle`.Dy(r) == y0 - y1) &&
-                   (x0 <= x1 ⇒ `go/image/Rectangle`.MaxX(r) == x1) && (x1 <= x0 ⇒ `go/image/Rectangle`.MaxX(r) == x0) && (y0 <= y1 ⇒ `go/image/Rectangle`.MaxY(r) == y1) && (y1 <= y0 ⇒ `go/image/Rectangle`.MaxY(r) == y0) {
+                   (x0 <= x1 ⇒ `go/image/Rectangle`.maxX(r) == x1) && (x1 <= x0 ⇒ `go/image/Rectangle`.maxX(r) == x0) && (y0 <= y1 ⇒ `go/image/Rectangle`.maxY(r) == y1) && (y1 <= y0 ⇒ `go/image/Rectangle`.maxY(r) == y0) {
         host expr "image.Rect(${x0}, ${y0}, ${x1}, ${y1})" import "image"
     }
 
@@ -94,11 +94,11 @@ module go/image {
     pub fn NewCMYK(r ∈ Rectangle) (m ∈ CMYK) where 0 <= `go/image/Rectangle`.Dx(r) && `go/image/Rectangle`.Dx(r) <= 2^22 && 0 <= `go/image/Rectangle`.Dy(r) && `go/image/Rectangle`.Dy(r) <= 2^22 ensure m ↦ _ && r' ↦ _ { host expr "image.NewCMYK(${r})" import "image" }
     pub fn NewPaletted(r ∈ Rectangle, p ∈ color.Palette) (Paletted) where 0 <= `go/image/Rectangle`.Dx(r) && `go/image/Rectangle`.Dx(r) <= 2^22 && 0 <= `go/image/Rectangle`.Dy(r) && `go/image/Rectangle`.Dy(r) <= 2^22 { host expr "image.NewPaletted(${r}, ${p})" import "image" }
     pub fn NewYCbCr(r ∈ Rectangle, subsampleRatio ∈ 0..5) (m ∈ YCbCr) where 0 <= `go/image/Rectangle`.Dx(r) && `go/image/Rectangle`.Dx(r) <= 2^22 && 0 <= `go/image/Rectangle`.Dy(r) && `go/image/Rectangle`.Dy(r) <= 2^22 &&
-            0 <= `go/image/Rectangle`.MinX(r) && `go/image/Rectangle`.MinX(r) <= `go/image/Rectangle`.MaxX(r) && `go/image/Rectangle`.MaxX(r) <= 2^62 && 0 <= `go/image/Rectangle`.MinY(r) && `go/image/Rectangle`.MinY(r) <= `go/image/Rectangle`.MaxY(r) && `go/image/Rectangle`.MaxY(r) <= 2^62 ensure m ↦ _ && r' ↦ _ {
+            0 <= `go/image/Rectangle`.minX(r) && `go/image/Rectangle`.minX(r) <= `go/image/Rectangle`.maxX(r) && `go/image/Rectangle`.maxX(r) <= 2^62 && 0 <= `go/image/Rectangle`.minY(r) && `go/image/Rectangle`.minY(r) <= `go/image/Rectangle`.maxY(r) && `go/image/Rectangle`.maxY(r) <= 2^62 ensure m ↦ _ && r' ↦ _ {
         host expr "image.NewYCbCr(${r}, image.YCbCrSubsampleRatio(${subsampleRatio}))" import "image"
     }
     pub fn NewNYCbCrA(r ∈ Rectangle, subsampleRatio ∈ 0..5) (m ∈ NYCbCrA) where 0 <= `go/image/Rectangle`.Dx(r) && `go/image/Rectangle`.Dx(r) <= 2^22 && 0 <= `go/image/Rectangle`.Dy(r) && `go/image/Rectangle`.Dy(r) <= 2^22 &&
-            0 <= `go/image/Rectangle`.MinX(r) && `go/image/Rectangle`.MinX(r) <= `go/image/Rectangle`.MaxX(r) && `go/image/Rectangle`.MaxX(r) <= 2^62 && 0 <= `go/image/Rectangle`.MinY(r) && `go/image/Rectangle`.MinY(r) <= `go/image/Rectangle`.MaxY(r) && `go/image/Rectangle`.MaxY(r) <= 2^62 ensure m ↦ _ && r' ↦ _ {
+            0 <= `go/image/Rectangle`.minX(r) && `go/image/Rectangle`.minX(r) <= `go/image/Rectangle`.maxX(r) && `go/image/Rectangle`.maxX(r) <= 2^62 && 0 <= `go/image/Rectangle`.minY(r) && `go/image/Rectangle`.minY(r) <= `go/image/Rectangle`.maxY(r) && `go/image/Rectangle`.maxY(r) <= 2^62 ensure m ↦ _ && r' ↦ _ {
         host expr "image.NewNYCbCrA(${r}, image.YCbCrSubsampleRatio(${subsampleRatio}))" import "image"
     }
     // the image of one colour everywhere, the constant function, and the package's four
@@ -140,10 +140,10 @@ module go/image {
         // the fields Min and Max, the box's ends, and the four numbers they are
         pub fn Min(self ∈ Rectangle) (r ∈ Point) pure ensure r ↦ _ { host expr "${self}.Min" import "image" }
         pub fn Max(self ∈ Rectangle) (r ∈ Point) pure ensure r ↦ _ { host expr "${self}.Max" import "image" }
-        pub fn MinX(self ∈ Rectangle) (Word) pure { host expr "${self}.Min.X" import "image" }
-        pub fn MinY(self ∈ Rectangle) (Word) pure { host expr "${self}.Min.Y" import "image" }
-        pub fn MaxX(self ∈ Rectangle) (Word) pure { host expr "${self}.Max.X" import "image" }
-        pub fn MaxY(self ∈ Rectangle) (Word) pure { host expr "${self}.Max.Y" import "image" }
+        pub fn minX(self ∈ Rectangle) (Word) pure { host expr "${self}.Min.X" import "image" }
+        pub fn minY(self ∈ Rectangle) (Word) pure { host expr "${self}.Min.Y" import "image" }
+        pub fn maxX(self ∈ Rectangle) (Word) pure { host expr "${self}.Max.X" import "image" }
+        pub fn maxY(self ∈ Rectangle) (Word) pure { host expr "${self}.Max.Y" import "image" }
         pub fn Add(self ∈ Rectangle, p ∈ Point) (r ∈ Rectangle) pure ensure r ↦ _ { host expr "${self}.Add(${p})" import "image" }
         pub fn Sub(self ∈ Rectangle, p ∈ Point) (r ∈ Rectangle) pure ensure r ↦ _ { host expr "${self}.Sub(${p})" import "image" }
         // each side moved in by n, out where n is negative

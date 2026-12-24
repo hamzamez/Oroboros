@@ -87,9 +87,9 @@ fn items(d, out, title, link) {
                     'none -> case go.as(xml.Token, xml.CharData)(t) {
                         'some(c) -> {
                             if field == 1 {
-                                ignore(Buffer.Write(title, Text.Bytes(c)))
+                                ignore(Buffer.Write(title, Text.bytes(c)))
                             } else if field == 2 {
-                                ignore(Buffer.Write(link, Text.Bytes(c)))
+                                ignore(Buffer.Write(link, Text.bytes(c)))
                             } else {
                                 ignore(c)
                             }

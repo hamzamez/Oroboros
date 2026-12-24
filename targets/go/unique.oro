@@ -15,7 +15,7 @@ module go/unique {
     pub fn Make(T ⊆ Any) {
         fn(value ∈ T) (`go/unique`.Handle(T)) pure { host expr "unique.Make[${T}](${value})" import "unique" }
     }
-    pub fn Value(T ⊆ Any) {
+    pub fn value(T ⊆ Any) {
         fn(h ∈ `go/unique`.Handle(T)) (T) pure { host expr "${h}.Value()" }
     }
 }

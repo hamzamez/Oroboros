@@ -19,7 +19,7 @@ use result
 export fn main() {
     limit = flag.Duration("t", 30 * time.Second, "how long nothing may come")
     flag.Parse()
-    d = flag.DurationValue(limit)
+    d = flag.durationValue(limit)
     if d <= 0 {
         ignore(fmt.Fprintln(gos.Stderr(), "stall: the time is not above 0"))
         gos.Exit(2)

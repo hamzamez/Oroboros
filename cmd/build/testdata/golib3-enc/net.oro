@@ -69,7 +69,7 @@ fn marked(seen ∈ Bool inout) (r ∈ Bool) { seen }
 fn listening() {
     var seen := false
     c = ListenConfig.new(0, KeepAliveConfig.new(0, false, 0, 0))
-    ListenConfig.SetControl(c, fn(network, address, raw) {
+    ListenConfig.setControl(c, fn(network, address, raw) {
         mark(seen)
         ignore(fmt.Println("control", network, address))
         ignore(RawConn.Control(raw, fn(fd) { say(syscall.SetsockoptInt(fd, syscall.`SOL_SOCKET`(), syscall.`SO_RCVBUF`(), 12345)) }))
@@ -89,7 +89,7 @@ fn listening() {
 
 fn dialing(address) {
     d = Dialer.zero()
-    Dialer.SetControl(d, fn(network, to, raw) {
+    Dialer.setControl(d, fn(network, to, raw) {
         ignore(fmt.Println("dials", network, go.`==`(to, address)))
         ignore(RawConn.Control(raw, fn(fd) { say(syscall.SetsockoptInt(fd, syscall.`SOL_SOCKET`(), syscall.`SO_SNDBUF`(), 23456)) }))
         'none
@@ -101,10 +101,10 @@ fn dialing(address) {
             ignore(Conn.Close(c))
         }
     }
-    Dialer.SetControlContext(d, fn(ctx, network, to, raw) { 'some(errors.New("not today")) })
+    Dialer.setControlContext(d, fn(ctx, network, to, raw) { 'some(errors.New("not today")) })
     case Dialer.Dial(d, "tcp", address) { result.'ok(_) -> (); result.'err(e) -> case errors.Unwrap(e) { 'some(why) -> ignore(fmt.Println(why)); 'none -> () } }
     r = Resolver.new(true, false)
-    Resolver.SetDial(r, fn(ctx, network, server) { result.'err(errors.New("no name server")) })
+    Resolver.setDial(r, fn(ctx, network, server) { result.'err(errors.New("no name server")) })
     case Resolver.LookupHost(r, context.Background(), "nobody.example") { result.'ok(_) -> (); result.'err(e) -> ignore(fmt.Println(e)) }
 }
 
@@ -202,20 +202,20 @@ export fn main() {
     nullable("12")
     nullable("a")
     nullable(Context.Value(context.Background(), 0))
-    n = Null.Of(go.bytestring)("a", true)
+    n = Null.of(go.bytestring)("a", true)
     case Null.Value(go.bytestring)(n) { result.'ok(v) -> ignore(fmt.Println(v)); result.'err(e) -> ignore(fmt.Println(e)) }
     o = Out.of(Int)(5, true)
     ignore(fmt.Println(Out.In(o), driver.IsValue(o)))
     case Out.Dest(Int)(o) { 'some(k) -> ignore(fmt.Println(k)); 'none -> () }
     case Out.Dest(go.bytestring)(o) { 'some(k) -> ignore(fmt.Println(k)); 'none -> ignore(fmt.Println("no text")) }
-    h = ClientHelloInfo.of(array { 4865 }, "x", array { tls.CurveIDOf(23) }, array { 0 }, array { tls.SignatureSchemeOf(1027) }, array { go.string_of_bytes(array { 104 }) }, array { 772 }, array { 0 }, false)
-    q = CertificateRequestInfo.new(array { array { 1 } }, array { tls.SignatureSchemeOf(1027) }, 772)
+    h = ClientHelloInfo.of(array { 4865 }, "x", array { tls.curveIDOf(23) }, array { 0 }, array { tls.signatureSchemeOf(1027) }, array { go.string_of_bytes(array { 104 }) }, array { 772 }, array { 0 }, false)
+    q = CertificateRequestInfo.new(array { array { 1 } }, array { tls.signatureSchemeOf(1027) }, 772)
     case ClientHelloInfo.Conn(h) { 'none -> ignore(fmt.Println("no connection")); 'some(_) -> () }
     ignore(fmt.Println(ClientHelloInfo.Context(h), CertificateRequestInfo.Context(q)))
     u = QUICConfig.ref(Config.ref(), false)
     case QUICConfig.ClientHelloInfoConn(u) { 'none -> ignore(fmt.Println("no connection")); 'some(_) -> () }
     (one, _) = net.Pipe()
-    QUICConfig.SetClientHelloInfoConn(u, one)
+    QUICConfig.setClientHelloInfoConn(u, one)
     case QUICConfig.ClientHelloInfoConn(u) { 'none -> (); 'some(c) -> case Conn.LocalAddr(c) { 'some(a) -> ignore(fmt.Println(Addr.Network(a))); 'none -> () } }
     escapes("<a href='{{if .}}/a?b={{end}}{{.}}'>")
     escapes("{{.")

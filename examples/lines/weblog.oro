@@ -296,12 +296,12 @@ export fn main() {
     sheet = flag.Bool("csv", false, "every one, as rows of comma-separated values")
     flag.Parse()
     files = flag.Args()
-    gos.Exit(if len(files) == 0 || flag.IntValue(n) < 1 { ignore(fmt.Fprintln(gos.Stderr(), "usage: weblog [-top N] [-since TIME] [-until TIME] [-in NET] [-path REGEXP] [-csv] FILE...")); 2 } else {
-        case network(flag.StringValue(net)) {
+    gos.Exit(if len(files) == 0 || flag.intValue(n) < 1 { ignore(fmt.Fprintln(gos.Stderr(), "usage: weblog [-top N] [-since TIME] [-until TIME] [-in NET] [-path REGEXP] [-csv] FILE...")); 2 } else {
+        case network(flag.stringValue(net)) {
             result.'err(e) -> { say("-in", e); 2 }
-            result.'ok(in) -> case pattern(flag.StringValue(path)) {
+            result.'ok(in) -> case pattern(flag.stringValue(path)) {
                 result.'err(e) -> { say("-path", e); 2 }
-                result.'ok(re) -> report(record { since : since, until : until, net : in, path : re }, files, flag.IntValue(n), flag.BoolValue(sheet))
+                result.'ok(re) -> report(record { since : since, until : until, net : in, path : re }, files, flag.intValue(n), flag.boolValue(sheet))
             }
         }
     })

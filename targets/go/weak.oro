@@ -16,5 +16,5 @@
 module go/weak {
     pub set Pointer(T) = host "weak.Pointer[${T}]"
     pub fn Make(T ⊆ Any) { fn(ptr ∈ go.Ref(T)) (`go/weak`.Pointer(T)) pure { host expr "weak.Make(${ptr})" import "weak" } }
-    pub fn Value(T ⊆ Any) { fn(p ∈ `go/weak`.Pointer(T)) (go.Ref(T)) { host expr "${p}.Value()" } }
+    pub fn value(T ⊆ Any) { fn(p ∈ `go/weak`.Pointer(T)) (go.Ref(T)) { host expr "${p}.Value()" } }
 }

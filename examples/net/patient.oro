@@ -39,7 +39,7 @@ export fn main() {
     args = os.Args()
     if len(args) != 2 { say("give one address"); os.Exit(2) } else {
         under = http.DefaultTransport()
-        client = Client.SetTransport(http.NewClient(), record { RoundTrip : fn(req) { patiently(under, req) } })
+        client = Client.setTransport(http.newClient(), record { RoundTrip : fn(req) { patiently(under, req) } })
         case Client.Get(client, args[1]) {
             result.'err(e) -> { say(e); os.Exit(1) }
             result.'ok(a)  -> {

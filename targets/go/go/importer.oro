@@ -18,7 +18,7 @@ module go/go/importer {
     pub fn ForCompiler(fset ∈ `go/go/token`.FileSet, compiler ∈ bytestring) (Option(`go/go/types`.Importer)) {
         host expr "importer.ForCompiler(${fset}, ${compiler}, nil)" import "go/importer"
     }
-    pub fn ForGcWith(fset ∈ `go/go/token`.FileSet, lookup ∈ Lookup) (`go/go/types`.Importer) {
+    pub fn forGcWith(fset ∈ `go/go/token`.FileSet, lookup ∈ Lookup) (`go/go/types`.Importer) {
         host expr "importer.ForCompiler(${fset}, \"gc\", ${lookup})" import "go/importer"
     }
 }

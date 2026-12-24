@@ -59,18 +59,18 @@ module go/text/scanner {
         // the fields a program sets, after Init: what is asked for, what is skipped, and the name positions are written with
         pub fn Mode(self ∈ `go/text/scanner`.Scanner) (0..2^64-1) pure { host expr "uint64(${self}.Mode)" }
         pub fn Whitespace(self ∈ `go/text/scanner`.Scanner) (0..2^64-1) pure { host expr "${self}.Whitespace" }
-        pub fn SetMode(self ∈ `go/text/scanner`.Scanner, m ∈ 0..1023) (`go/text/scanner`.Scanner) { host stmt "${self}.Mode = uint(${m})" }
-        pub fn SetWhitespace(self ∈ `go/text/scanner`.Scanner, w ∈ 0..2^33-1) (`go/text/scanner`.Scanner) { host stmt "${self}.Whitespace = uint64(${w})" }
-        pub fn SetFilename(self ∈ `go/text/scanner`.Scanner, name ∈ bytestring) (`go/text/scanner`.Scanner) { host stmt "${self}.Filename = ${name}" }
-        pub set ErrorFunc = fn(s ∈ `go/text/scanner`.Scanner, msg ∈ bytestring) () ordered
-        pub fn SetError(self ∈ `go/text/scanner`.Scanner, f ∈ ErrorFunc) (`go/text/scanner`.Scanner) { host stmt "${self}.Error = ${f}" }
+        pub fn setMode(self ∈ `go/text/scanner`.Scanner, m ∈ 0..1023) (`go/text/scanner`.Scanner) { host stmt "${self}.Mode = uint(${m})" }
+        pub fn setWhitespace(self ∈ `go/text/scanner`.Scanner, w ∈ 0..2^33-1) (`go/text/scanner`.Scanner) { host stmt "${self}.Whitespace = uint64(${w})" }
+        pub fn setFilename(self ∈ `go/text/scanner`.Scanner, name ∈ bytestring) (`go/text/scanner`.Scanner) { host stmt "${self}.Filename = ${name}" }
+        pub set errorFunc = fn(s ∈ `go/text/scanner`.Scanner, msg ∈ bytestring) () ordered
+        pub fn setError(self ∈ `go/text/scanner`.Scanner, f ∈ errorFunc) (`go/text/scanner`.Scanner) { host stmt "${self}.Error = ${f}" }
         // no character that Whitespace skips
-        pub set RuneFunc = fn(ch ∈ int32, i ∈ 0..2^63-1) (Bool) ordered
-        pub fn SetIsIdentRune(self ∈ `go/text/scanner`.Scanner, f ∈ RuneFunc) (`go/text/scanner`.Scanner) { host stmt "${self}.IsIdentRune = ${f}" }
+        pub set runeFunc = fn(ch ∈ int32, i ∈ 0..2^63-1) (Bool) ordered
+        pub fn setIsIdentRune(self ∈ `go/text/scanner`.Scanner, f ∈ runeFunc) (`go/text/scanner`.Scanner) { host stmt "${self}.IsIdentRune = ${f}" }
     }
     // `file:line:column`, the column a count of characters from 1, the offset one of bytes from 0
     module Position {
-        pub fn Of(filename ∈ bytestring, offset ∈ 0..2^63-1, line ∈ 0..2^63-1, column ∈ 0..2^63-1) (`go/text/scanner`.Position) pure {
+        pub fn of(filename ∈ bytestring, offset ∈ 0..2^63-1, line ∈ 0..2^63-1, column ∈ 0..2^63-1) (`go/text/scanner`.Position) pure {
             host expr "scanner.Position{Filename: ${filename}, Offset: ${offset}, Line: ${line}, Column: ${column}}" import "text/scanner"
         }
         pub fn Filename(self ∈ `go/text/scanner`.Position) (bytestring) pure { host expr "${self}.Filename" }

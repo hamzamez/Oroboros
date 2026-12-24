@@ -61,7 +61,7 @@ fn copy(d, e) (result.Result((), error)) {
                     // the encoder refuses an end where nothing is open
                     'some(s) -> try result.'ok(_) = Encoder.EncodeToken(e, End.new(whole(End.Name(s)))) { again(if depth > 0 { depth - 1 } else { 0 }) }
                     'none -> case go.as(xml.Token, xml.CharData)(t) {
-                        'some(c) -> if len(bytes.TrimSpace(Text.Bytes(c))) > 0 || kept[depth] {
+                        'some(c) -> if len(bytes.TrimSpace(Text.bytes(c))) > 0 || kept[depth] {
                             try result.'ok(_) = Encoder.EncodeToken(e, c) { again(depth) }
                         } else { again(depth) }
                         'none -> case go.as(xml.Token, xml.Comment)(t) {

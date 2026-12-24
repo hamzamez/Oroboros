@@ -118,11 +118,11 @@ export fn main() {
         untyped = ts[types.UntypedInt]
         pkg = types.NewPackage("a/p", "p")
         fields = alloc(array { types.NewField(0, 'some(pkg), "N", int, false), types.NewField(0, 'some(pkg), "s", types.NewSlice(str), false) })
-        if types.DistinctFields(fields) {
+        if types.distinctFields(fields) {
             st = types.NewStruct(fields, array { "json:n" })
-            n = types.DeclareNamed(0, 'some(pkg), "T", st)
+            n = types.declareNamed(0, 'some(pkg), "T", st)
             ignore(fmt.Println(Type.String(st), Struct.NumFields(st)))
-            ignore(fmt.Println(Type.String(n), types.Identical(Type.Underlying(n), st), types.IsNamed(n)))
+            ignore(fmt.Println(Type.String(n), types.Identical(Type.Underlying(n), st), types.isNamed(n)))
             case Scope.Insert(Package.Scope(pkg), Named.Obj(n)) { 'none -> ignore(fmt.Println("new")); 'some(o) -> ignore(fmt.Println("there")) }
             case Scope.Insert(Package.Scope(pkg), Named.Obj(n)) { 'none -> ignore(fmt.Println("new")); 'some(o) -> ignore(fmt.Println("there")) }
             sig = types.NewSignatureType('none, array {}, array {}, types.NewTuple(types.NewParam(0, 'none, "x", n)), types.NewTuple(types.NewParam(0, 'none, "", int)), false)
@@ -181,12 +181,12 @@ use go/go/types/TypeList
 fn hash(seed, t) {
     h = Hash.new()
     Hash.SetSeed(h, seed)
-    Hasher.Hash(types.NewHasher(), h, t)
+    Hasher.Hash(types.newHasher(), h, t)
     Hash.Sum64(h)
 }
 
 fn inst(x, l, a) {
-    if types.IsGeneric(l) {
+    if types.isGeneric(l) {
         case types.Instantiate(x, l, array { a }, true) {
             result.'ok(t) -> ignore(fmt.Println(Type.String(t), Type.String(Type.Underlying(t))))
             result.'err(e) -> case errors.AsType(types.ArgumentError)(e) {
@@ -207,10 +207,10 @@ export fn main() {
         case Scope.Lookup(types.Universe(), "comparable") {
             'none -> ()
             'some(c) -> {
-                p = types.DeclareTypeParam(0, 'some(pkg), "P", Object.Type(c))
-                l = types.DeclareNamed(0, 'some(pkg), "L", types.NewSlice(p))
+                p = types.declareTypeParam(0, 'some(pkg), "P", Object.Type(c))
+                l = types.declareNamed(0, 'some(pkg), "L", types.NewSlice(p))
                 ps = alloc(array { p })
-                if types.Unbound(ps) && TypeList.Len(Named.TypeArgs(l)) == 0 { Named.SetTypeParams(l, ps) }
+                if types.unbound(ps) && TypeList.Len(Named.TypeArgs(l)) == 0 { Named.SetTypeParams(l, ps) }
                 x = types.NewContext()
                 inst(x, l, int)
                 inst(x, l, types.NewSlice(int))
@@ -325,9 +325,9 @@ export fn main() {
     case t {
         'none -> ()
         'some(f) -> {
-            info = types.NewInfo()
+            info = types.newInfo()
             pkg = types.NewPackage("p", "p")
-            ck = types.NewChecker(types.NewConfig(), fset, pkg, info)
+            ck = types.NewChecker(types.newConfig(), fset, pkg, info)
             case Checker.Files(ck, array { f }) { result.'ok(u) -> ignore(fmt.Println("ok")); result.'err(x) -> ignore(fmt.Println(x)) }
             walk(info, f)
             s = look(pkg, "S")
@@ -405,11 +405,11 @@ func TestWhereGoTypesPanicsIsRefused(t *testing.T) {
 		"export fn main() {\n    ts = types.Typ()\n    if len(ts) == 26 {\n        t = ts[2]\n        v = types.NewParam(0, 'none, \"x\", t)\n        %s\n    }\n}\n"
 	asks, want := "", ""
 	for _, c := range []struct{ body, says, asked, answer string }{
-		{"ignore(types.DeclareNamed(0, 'none, \"A\", t))", "IsNamed", "if !types.IsNamed(t) { ignore(fmt.Println(Type.String(types.DeclareNamed(0, 'none, \"A\", t)))) } else { ignore(fmt.Println(\"a name\")) }", "A "},
+		{"ignore(types.declareNamed(0, 'none, \"A\", t))", "IsNamed", "if !types.isNamed(t) { ignore(fmt.Println(Type.String(types.declareNamed(0, 'none, \"A\", t)))) } else { ignore(fmt.Println(\"a name\")) }", "A "},
 		{"ignore(types.NewUnion(array {}))", "0 < len(terms)", "ignore(fmt.Println(Type.String(types.NewUnion(array { types.NewTerm(true, t) }))))", "~int "},
 		{"ignore(TupleType.At(types.NewTuple(v), 1))", "", "q = types.NewTuple(v)\n        if TupleType.Len(q) > 1 { ignore(TupleType.At(q, 1)) } else { ignore(fmt.Println(\"one\")) }", "one "},
-		{"ignore(types.NewSignature('none, types.NewTuple(v), types.NewTuple(v), true))", "EndsInSlice", "p = types.NewTuple(v)\n        if types.EndsInSlice(p) { ignore(types.NewSignature('none, p, p, true)) } else { ignore(fmt.Println(\"no slice\")) }", "no slice "},
-		{"ignore(types.NewStruct(array { v, v }, array {}))", "DistinctFields", "vs = alloc(array { v, v })\n        if types.DistinctFields(vs) { ignore(types.NewStruct(vs, array {})) } else { ignore(fmt.Println(\"twice\")) }", "twice "},
+		{"ignore(types.NewSignature('none, types.NewTuple(v), types.NewTuple(v), true))", "EndsInSlice", "p = types.NewTuple(v)\n        if types.endsInSlice(p) { ignore(types.NewSignature('none, p, p, true)) } else { ignore(fmt.Println(\"no slice\")) }", "no slice "},
+		{"ignore(types.NewStruct(array { v, v }, array {}))", "DistinctFields", "vs = alloc(array { v, v })\n        if types.distinctFields(vs) { ignore(types.NewStruct(vs, array {})) } else { ignore(fmt.Println(\"twice\")) }", "twice "},
 	} {
 		asks, want = asks+c.asked+"\n        ", want+c.answer
 		dir := t.TempDir()

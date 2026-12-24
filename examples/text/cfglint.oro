@@ -66,9 +66,9 @@ export fn main() {
         else -> case gos.Open(av[i]) {
             result.'err(e) -> { ignore(fmt.Fprintln(gos.Stderr(), "cfglint:", e)); again(i + 1, false) }
             result.'ok(f) -> {
-                s = Scanner.SetFilename(Scanner.Init(Scanner.new(), bufio.NewReader(f)), av[i])
-                ignore(Scanner.SetIsIdentRune(s, fn(ch, i) { letter(ch, i) }))
-                ignore(Scanner.SetError(s, fn(at, what) { say(Scanner.Pos(at), what); one(mistakes) }))
+                s = Scanner.setFilename(Scanner.Init(Scanner.new(), bufio.NewReader(f)), av[i])
+                ignore(Scanner.setIsIdentRune(s, fn(ch, i) { letter(ch, i) }))
+                ignore(Scanner.setError(s, fn(at, what) { say(Scanner.Pos(at), what); one(mistakes) }))
                 entries(s, mistakes)
                 ignore(File.Close(f))
                 again(i + 1, fine)

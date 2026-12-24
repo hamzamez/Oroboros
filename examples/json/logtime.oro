@@ -51,7 +51,7 @@ export fn main() {
         2
     } else {
         layout = av[1]
-        reading = json.WithUnmarshalers(json.UnmarshalFromFuncAt(go.Value)(fn(d, old) { leaf(d, old) }))
+        reading = json.WithUnmarshalers(json.unmarshalFromFuncAt(go.Value)(fn(d, old) { leaf(d, old) }))
         writing = json.WithMarshalers(json.MarshalFunc(time.Time)(fn(t) { json.Marshal(Time.Format(t, layout)) }))
         d = jsontext.NewDecoder(bufio.NewReader(gos.Stdin()))
         w = bufio.NewWriter(gos.Stdout())

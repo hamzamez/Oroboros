@@ -32,7 +32,7 @@ export fn main() {
             result.'err(e) -> { ignore(fmt.Fprintln(gos.Stderr(), "include:", e)); gos.Exit(1) }
             result.'ok(f) -> {
                 in = bufio.NewScanner(f)
-                seen = sync.NewMap()
+                seen = sync.newMap()
                 var memo := array { weak.Make(go.bytestring)(go.ref(go.bytestring)("")) : _ ∈ 0..cap-1 }
                 var n := 0
                 var bad := 0
@@ -42,7 +42,7 @@ export fn main() {
                         (name, named) = strings.CutPrefix(l, "@include ")
                         if !named { ignore(fmt.Println(l)) } else {
                             k = place(seen, name, n)
-                            held = if 0 <= k && k < n && k < cap { go.at(go.bytestring)(weak.Value(go.bytestring)(memo[k])) } else { 'none }
+                            held = if 0 <= k && k < n && k < cap { go.at(go.bytestring)(weak.value(go.bytestring)(memo[k])) } else { 'none }
                             case held {
                                 'some(s) -> ignore(io.WriteString(gos.Stdout(), s))
                                 'none -> case gos.ReadFile(name) {

@@ -85,7 +85,7 @@ export fn main() {
             result.'ok(f) -> {
                 s = case gos.Open(fs[1]) {
                     result.'err(e) -> { say(e); 2 }
-                    result.'ok(g) -> { r = compare(f, g, flag.BoolValue(u)); ignore(File.Close(g)); r }
+                    result.'ok(g) -> { r = compare(f, g, flag.boolValue(u)); ignore(File.Close(g)); r }
                 }
                 ignore(File.Close(f))
                 s

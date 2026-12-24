@@ -67,7 +67,7 @@ func TestARecordIsAHostsProduct(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	b, err := goes("use go/log/slog/HandlerOptions\n", "HandlerOptions.SetLevel(HandlerOptions.SetAddSource(HandlerOptions.zero(), true), level)")
+	b, err := goes("use go/log/slog/HandlerOptions\n", "HandlerOptions.setLevel(HandlerOptions.setAddSource(HandlerOptions.zero(), true), level)")
 	if err != nil || a != b {
 		t.Errorf("a record gives\n%s\nand by hand\n%s%v", a, b, err)
 	}

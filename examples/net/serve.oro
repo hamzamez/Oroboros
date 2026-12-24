@@ -44,20 +44,20 @@ export fn main() {
         gos.Exit(2)
     } else {
         mux = http.NewServeMux()
-        files = http.FileServer(http.DirOf(flag.Arg(0)))
+        files = http.FileServer(http.dirOf(flag.Arg(0)))
         ignore(ServeMux.Handle(mux, "/files/", http.StripPrefix("/files/", files)))
         ignore(ServeMux.Handle(mux, "/{$}", http.RedirectHandler("/files/", http.StatusFound)))
         ignore(ServeMux.Handle(mux, "/debug/vars", expvar.Handler()))
         ignore(ServeMux.Handle(mux, "/debug/goroutines", pprof.Handler("goroutine")))
-        program = flag.StringValue(p)
+        program = flag.stringValue(p)
         if go.`!=`(program, "") {
-            child = cgi.HandlerOf(program, "/cgi")
-            ignore(Child.SetInheritEnv(child, array { flag.StringValue(v) }))
+            child = cgi.handlerOf(program, "/cgi")
+            ignore(Child.setInheritEnv(child, array { flag.stringValue(v) }))
             ignore(ServeMux.Handle(mux, "/cgi/", http.TimeoutHandler(child, 10 * time.Second, "the program took too long\n")))
         }
-        s = http.ServerOf(flag.StringValue(a), mux)
-        ignore(Server.SetReadHeaderTimeout(s, 10 * time.Second))
-        case net.Listen("tcp", flag.StringValue(a)) {
+        s = http.serverOf(flag.stringValue(a), mux)
+        ignore(Server.setReadHeaderTimeout(s, 10 * time.Second))
+        case net.Listen("tcp", flag.stringValue(a)) {
             result.'err(e) -> ignore(log.Println(e))
             result.'ok(l) -> {
                 ignore(log.Printf("serving %s on http://%s/", flag.Arg(0), Addr.String(Listener.Addr(l))))

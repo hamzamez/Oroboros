@@ -136,11 +136,11 @@ func inArgument(i int, f string) string {
 	return fmt.Sprintf("in argument %d of %s", i+1, core.ShowName(f))
 }
 
-// setters are the declarations that write the member l, `set_l` before any `set_l_T`, or a field's `SetL`.
+// setters are the declarations that write the member l, `set_l` before any `set_l_T`, or a field's `setL`.
 func (e *ev) setters(comp, l string) []string {
 	var out []string
 	for _, n := range e.tg.Within(comp) {
-		if written(comp, n) == "Set"+l {
+		if written(comp, n) == "set"+l {
 			return []string{n}
 		}
 		if s, ok := strings.CutPrefix(written(comp, n), setPrefix); ok && (s == written("", l) || strings.HasPrefix(s, written("", l)+"_")) {

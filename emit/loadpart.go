@@ -188,12 +188,12 @@ type modText struct {
 	record  bool // of a host's product, `repr D record`, which a program's record writes with no name of this module's (ADR 0285)
 }
 
-// labels are the other words a declaration of a product's module is wanted by: `new` and the `repr` by a record written anywhere, and what sets a member by its label, set_headers_Record by headers, SetLevel by Level.
+// labels are the other words a declaration of a product's module is wanted by: `new` and the `repr` by a record written anywhere, and what sets a member by its label, set_headers_Record by headers, setLevel by Level.
 func (d *decl) labels() (out []string) {
 	if !d.in.record || PlantProductUnread {
 		return nil
 	}
-	if s, ok := strings.CutPrefix(d.name, "Set"); ok && s != "" {
+	if s, ok := strings.CutPrefix(d.name, "set"); ok && s != "" && s[0] >= 'A' && s[0] <= 'Z' {
 		return []string{s}
 	}
 	if s, ok := strings.CutPrefix(d.name, "set_"); ok {

@@ -34,9 +34,9 @@ module go/go/token {
     pub set Pos = -2^63..2^63-1
     pub set Token = -2^63..2^63-1
     // Go's `func(any) error`, a decoder's own method and no function of the program's
-    pub set Decode = host "func(any) error"
-    pub fn GobDecode(d ∈ `go/encoding/gob`.Decoder) (Decode) { host expr "${d}.Decode" }
-    pub fn JSONDecode(d ∈ `go/encoding/json`.Decoder) (Decode) { host expr "${d}.Decode" }
+    pub set decode = host "func(any) error"
+    pub fn gobDecode(d ∈ `go/encoding/gob`.Decoder) (decode) { host expr "${d}.Decode" }
+    pub fn jsonDecode(d ∈ `go/encoding/json`.Decoder) (decode) { host expr "${d}.Decode" }
 
     pub NoPos ∈ set { 0 } = host "int(token.NoPos)" import "go/token"
     pub LowestPrec ∈ set { 0 } = host "token.LowestPrec" import "go/token"
@@ -137,7 +137,7 @@ module go/go/token {
     pub fn Lookup(ident ∈ bytestring) (0..88) pure { host expr "token.Lookup(${ident})" import "go/token" }
     pub fn NewFileSet() (r ∈ FileSet) ensure r ↦ _ && `go/go/token/FileSet`.Base(r) == 1 { host expr "token.NewFileSet()" import "go/token" }
     // the struct's literal
-    pub fn PositionOf(filename ∈ bytestring, offset ∈ Word, line ∈ Word, column ∈ Word) (Position) pure {
+    pub fn positionOf(filename ∈ bytestring, offset ∈ Word, line ∈ Word, column ∈ Word) (Position) pure {
         host expr "token.Position{Filename: ${filename}, Offset: ${offset}, Line: ${line}, Column: ${column}}" import "go/token"
     }
 
@@ -186,7 +186,7 @@ module go/go/token {
         // what encode is given is a struct of the package's own, with exported fields: json's Encode and gob's take it
         // Go adds the files decoded to those self has, sets the base to the one decoded, and panics where two files overlap; so self has none, which is its base
         // at 1. An error is the decoder's. What is read must be what a Write wrote: files that overlap among themselves are a panic too, and nothing here sees them
-        pub fn Read(self ∈ FileSet, decode ∈ Decode) (result.Result((), error)) where `go/go/token/FileSet`.Base(self) == 1 ensure decode' ↦ _ { host expr "${self}.Read(${decode})" }
+        pub fn Read(self ∈ FileSet, decode ∈ decode) (result.Result((), error)) where `go/go/token/FileSet`.Base(self) == 1 ensure decode' ↦ _ { host expr "${self}.Read(${decode})" }
         pub fn Write(self ∈ FileSet, encode ∈ fn(v ∈ go.Value) (r ∈ Option(error)) calls 1) (result.Result((), error)) ensure encode' ↦ _ { host expr "${self}.Write(${encode})" }
     }
 

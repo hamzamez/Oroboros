@@ -47,7 +47,7 @@ module go/image/draw {
     module Op {
         use go/image
         // the operator as a Drawer, Go's conversion to the interface
-        pub fn Drawer(self ∈ 0..1) (Drawer) pure { host expr "draw.Drawer(draw.Op(${self}))" import "image/draw" }
+        pub fn drawer(self ∈ 0..1) (drawer) pure { host expr "draw.Drawer(draw.Op(${self}))" import "image/draw" }
         pub fn Draw(self ∈ 0..1, dst ∈ `go/image/draw`.Image, r ∈ image.Rectangle, src ∈ image.Image ordered, sp ∈ image.Point) (0..1) ensure src' ↦ _ {
             host stmt "draw.Op(${self}).Draw(${dst}, ${r}, ${src}, ${sp})" import "image/draw"
         }

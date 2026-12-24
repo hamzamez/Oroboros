@@ -4,5 +4,5 @@
 // mark: its own records take C's layout at C's calls (ADR 0128). It is declared so that a host's literal that has the field can be given it.
 module go/structs {
     pub set HostLayout = host "structs.HostLayout"
-    pub fn NewHostLayout() (HostLayout) pure { host expr "structs.HostLayout{}" import "structs" }
+    pub fn newHostLayout() (HostLayout) pure { host expr "structs.HostLayout{}" import "structs" }
 }

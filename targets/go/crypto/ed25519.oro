@@ -22,11 +22,11 @@ module go/crypto/ed25519 {
     pub PrivateKeySize ∈ set { 64 } = host "ed25519.PrivateKeySize" import "crypto/ed25519"
     pub SignatureSize ∈ set { 64 } = host "ed25519.SignatureSize" import "crypto/ed25519"
     pub SeedSize ∈ set { 32 } = host "ed25519.SeedSize" import "crypto/ed25519"
-    pub set Public = host "ed25519.PublicKey"
-    pub set Private = host "ed25519.PrivateKey"
+    pub set public = host "ed25519.PublicKey"
+    pub set secret = host "ed25519.PrivateKey"
     pub set Options = host "*ed25519.Options"
-    pub fn PublicOf(k ∈ Array(0..255)) (Public) pure where len(k) == 32 { host expr "ed25519.PublicKey(${k})" import "crypto/ed25519" }
-    pub fn PrivateOf(k ∈ Array(0..255)) (Private) pure where len(k) == 64 { host expr "ed25519.PrivateKey(${k})" import "crypto/ed25519" }
+    pub fn publicOf(k ∈ Array(0..255)) (public) pure where len(k) == 32 { host expr "ed25519.PublicKey(${k})" import "crypto/ed25519" }
+    pub fn secretOf(k ∈ Array(0..255)) (secret) pure where len(k) == 64 { host expr "ed25519.PrivateKey(${k})" import "crypto/ed25519" }
     // a named []byte is the table as values
     pub set PublicKey = Array(0..255)
     pub set PrivateKey = Array(0..255)
@@ -74,18 +74,18 @@ module go/crypto/ed25519 {
         }
     }
     // the key as a value of an interface: its bytes, and a Signer's two methods
-    module Public {
-        pub fn Bytes(self ∈ Public) (Array(0..255)) pure { host expr "[]byte(${self})" }
+    module public {
+        pub fn bytes(self ∈ public) (Array(0..255)) pure { host expr "[]byte(${self})" }
     }
-    module Private {
+    module secret {
         use result
-        pub fn Bytes(self ∈ Private) (Array(0..255)) pure { host expr "[]byte(${self})" }
-        pub fn Public(self ∈ Private) (`go/crypto`.PublicKey) pure { host expr "${self}.Public()" }
-        pub fn Sign(self ∈ Private, rand ∈ `go/io`.Reader, message ∈ Array(0..255), opts ∈ `go/crypto`.SignerOpts) (r ∈ result.Result(Array(0..255), error))
+        pub fn bytes(self ∈ secret) (Array(0..255)) pure { host expr "[]byte(${self})" }
+        pub fn Public(self ∈ secret) (`go/crypto`.PublicKey) pure { host expr "${self}.Public()" }
+        pub fn Sign(self ∈ secret, rand ∈ `go/io`.Reader, message ∈ Array(0..255), opts ∈ `go/crypto`.SignerOpts) (r ∈ result.Result(Array(0..255), error))
                 ensure message' == message && message' ↦ _ && r ↦ _ {
             host expr "${self}.Sign(${rand}, ${message}, ${opts})"
         }
     }
 }
-axiom `go/crypto/ed25519`.Private ⊆ `go/crypto`.Signer
+axiom `go/crypto/ed25519`.secret ⊆ `go/crypto`.Signer
 axiom `go/crypto/ed25519`.Options ⊆ `go/crypto`.SignerOpts

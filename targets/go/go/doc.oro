@@ -23,7 +23,7 @@ module go/go/doc {
     pub set Example = host "*doc.Example"
     pub set Note = host "*doc.Note"
     // a marker, BUG or TODO → its notes
-    pub set Notes = host "map[string][]*doc.Note"
+    pub set notes = host "map[string][]*doc.Note"
 
     pub set Filter = fn(name ∈ bytestring) (Bool)
 
@@ -56,7 +56,7 @@ module go/go/doc {
         pub fn ImportPath(self ∈ `go/go/doc`.Package) (bytestring) pure { host expr "${self}.ImportPath" }
         pub fn Imports(self ∈ `go/go/doc`.Package) (Array(bytestring)) pure { host expr "${self}.Imports" }
         pub fn Filenames(self ∈ `go/go/doc`.Package) (Array(bytestring)) pure { host expr "${self}.Filenames" }
-        pub fn Notes(self ∈ `go/go/doc`.Package) (`go/go/doc`.Notes) pure { host expr "${self}.Notes" }
+        pub fn Notes(self ∈ `go/go/doc`.Package) (`go/go/doc`.notes) pure { host expr "${self}.Notes" }
         // deprecated for Notes
         pub fn Bugs(self ∈ `go/go/doc`.Package) (Array(bytestring)) pure { host expr "${self}.Bugs" }
         pub fn Consts(self ∈ `go/go/doc`.Package) (Array(`go/go/doc`.Value)) pure { host expr "${self}.Consts" }
@@ -75,9 +75,9 @@ module go/go/doc {
         pub fn Parser(self ∈ `go/go/doc`.Package) (r ∈ `go/go/doc/comment`.Parser) ensure r ↦ _ { host expr "${self}.Parser()" }
         pub fn Printer(self ∈ `go/go/doc`.Package) (r ∈ `go/go/doc/comment`.Printer) ensure r ↦ _ { host expr "${self}.Printer()" }
     }
-    module Notes {
-        pub fn Names(self ∈ `go/go/doc`.Notes) (r ∈ Array(bytestring)) pure ensure r ↦ _ { host expr "slices.Sorted(maps.Keys(${self}))" import "slices" "maps" }
-        pub fn At(self ∈ `go/go/doc`.Notes, marker ∈ bytestring) (Array(`go/go/doc`.Note)) pure { host expr "${self}[${marker}]" }
+    module notes {
+        pub fn names(self ∈ `go/go/doc`.notes) (r ∈ Array(bytestring)) pure ensure r ↦ _ { host expr "slices.Sorted(maps.Keys(${self}))" import "slices" "maps" }
+        pub fn at(self ∈ `go/go/doc`.notes, marker ∈ bytestring) (Array(`go/go/doc`.Note)) pure { host expr "${self}[${marker}]" }
     }
     module Value {
         pub fn Doc(self ∈ `go/go/doc`.Value) (bytestring) pure { host expr "${self}.Doc" }

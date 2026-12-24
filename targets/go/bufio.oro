@@ -81,7 +81,7 @@ module go/bufio {
     // applies no SplitFunc, it passes one to Split, which keeps it.
     pub set SplitFunc = host "bufio.SplitFunc"
     // the bounds outside data, or hi < lo, are Go's panic at the Scan
-    pub fn SplitFuncOf(f ∈ fn(data ∈ Array(0..255), atEOF ∈ Bool) (advance ∈ Word, lo ∈ Word, hi ∈ Word, err ∈ Option(error))) (SplitFunc) {
+    pub fn splitFuncOf(f ∈ fn(data ∈ Array(0..255), atEOF ∈ Bool) (advance ∈ Word, lo ∈ Word, hi ∈ Word, err ∈ Option(error))) (SplitFunc) {
         host expr "func(f func([]byte, bool) (int, int, int, error)) bufio.SplitFunc { return func(data []byte, atEOF bool) (int, []byte, error) { n, lo, hi, err := f(data, atEOF); if lo < 0 { return n, nil, err }; return n, data[lo:hi:hi], err } }(${f})" import "bufio"
     }
     pub fn ScanLines() (SplitFunc) pure { host expr "bufio.ScanLines" import "bufio" }

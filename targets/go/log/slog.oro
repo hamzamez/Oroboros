@@ -46,7 +46,7 @@ module go/log/slog {
     pub set Leveler = host "slog.Leveler"
     pub set LevelVar = host "*slog.LevelVar"
     pub set Record = host "slog.Record"
-    pub set RecordRef = host "*slog.Record"
+    pub set recordRef = host "*slog.Record"
     pub set Source = host "*slog.Source"
     repr HandlerOptions niche host expr "%s == nil"
     repr Source niche host expr "%s == nil"
@@ -108,8 +108,8 @@ module go/log/slog {
     pub fn NewMultiHandler(handlers ∈ Array(`go/log/slog`.Handler)) (MultiHandler) variadic ensure handlers' == handlers && handlers' ↦ _ { host expr "slog.NewMultiHandler(${handlers}...)" import "log/slog" }
     pub fn DiscardHandler() (`go/log/slog`.Handler) pure { host expr "slog.DiscardHandler" import "log/slog" }
     // the level of an integer and the integer of a level, Go's two conversions, each the other's inverse
-    pub fn LevelOf(n ∈ Word) (`go/log/slog`.Level) pure { host expr "slog.Level(${n})" import "log/slog" }
-    pub fn LevelInt(l ∈ `go/log/slog`.Level) (Word) pure { host expr "int(${l})" }
+    pub fn levelOf(n ∈ Word) (`go/log/slog`.Level) pure { host expr "slog.Level(${n})" import "log/slog" }
+    pub fn levelInt(l ∈ `go/log/slog`.Level) (Word) pure { host expr "int(${l})" }
 
     // ---------------------------------------------------------------- the loggers
     pub fn New(h ∈ `go/log/slog`.Handler) (`go/log/slog`.Logger) { host expr "slog.New(${h})" import "log/slog" }
@@ -217,11 +217,11 @@ module go/log/slog {
         // the default ones: no source, records at Info and above
         pub fn zero() (HandlerOptions) { host expr "new(slog.HandlerOptions)" import "log/slog" }
         // whether a record says where in the program it was made, and the least level written
-        pub fn SetAddSource(self ∈ HandlerOptions, on ∈ Bool) (HandlerOptions) { host stmt "${self}.AddSource = ${on}" }
-        pub fn SetLevel(self ∈ HandlerOptions, l ∈ `go/log/slog`.Leveler) (HandlerOptions) { host stmt "${self}.Level = ${l}" }
+        pub fn setAddSource(self ∈ HandlerOptions, on ∈ Bool) (HandlerOptions) { host stmt "${self}.AddSource = ${on}" }
+        pub fn setLevel(self ∈ HandlerOptions, l ∈ `go/log/slog`.Leveler) (HandlerOptions) { host stmt "${self}.Level = ${l}" }
         // given the names of the open groups, a table lent for the call, and an attribute, its value resolved; before a handler has the options
-        pub set ReplaceFunc = fn(groups ∈ Array(bytestring), a ∈ `go/log/slog`.Attr) (`go/log/slog`.Attr)
-        pub fn SetReplaceAttr(self ∈ HandlerOptions, f ∈ ReplaceFunc) (HandlerOptions) { host stmt "${self}.ReplaceAttr = ${f}" }
+        pub set replaceFunc = fn(groups ∈ Array(bytestring), a ∈ `go/log/slog`.Attr) (`go/log/slog`.Attr)
+        pub fn setReplaceAttr(self ∈ HandlerOptions, f ∈ replaceFunc) (HandlerOptions) { host stmt "${self}.ReplaceAttr = ${f}" }
     }
     module Leveler {
         pub fn Level(self ∈ `go/log/slog`.Leveler) (`go/log/slog`.Level) { host expr "${self}.Level()" }
@@ -289,16 +289,16 @@ module go/log/slog {
         pub fn Resolve(self ∈ `go/log/slog`.Value) (`go/log/slog`.Value) { host expr "${self}.Resolve()" import "log/slog" }
     }
 
-    pub set AttrPred = fn(a ∈ Attr) (more ∈ Bool) ordered
+    pub set attrPred = fn(a ∈ Attr) (more ∈ Bool) ordered
     // A RECORD IS A VALUE, and Go's two methods that add to it change one in place: they are called on a REFERENCE, a record of its own,
     // which RefOf makes of a copy and RecordOf reads as a copy, so that no two share what is added (Go's Clone, which its documentation asks for).
-    pub fn RefOf(r ∈ Record) (RecordRef) { host expr "func(r slog.Record) *slog.Record { return &r }(${r}.Clone())" import "log/slog" }
-    pub fn RecordOf(r ∈ RecordRef) (Record) pure { host expr "${r}.Clone()" }
+    pub fn refOf(r ∈ Record) (recordRef) { host expr "func(r slog.Record) *slog.Record { return &r }(${r}.Clone())" import "log/slog" }
+    pub fn recordOf(r ∈ recordRef) (Record) pure { host expr "${r}.Clone()" }
     module Record {
-        pub fn Add(self ∈ RecordRef, args ∈ Array(go.Value)) () variadic ensure args' == args { host stmt "${self}.Add(${args}...)" import "log/slog" }
-        pub fn AddAttrs(self ∈ RecordRef, attrs ∈ Array(`go/log/slog`.Attr)) () variadic ensure attrs' == attrs { host stmt "${self}.AddAttrs(${attrs}...)" import "log/slog" }
+        pub fn Add(self ∈ recordRef, args ∈ Array(go.Value)) () variadic ensure args' == args { host stmt "${self}.Add(${args}...)" import "log/slog" }
+        pub fn AddAttrs(self ∈ recordRef, attrs ∈ Array(`go/log/slog`.Attr)) () variadic ensure attrs' == attrs { host stmt "${self}.AddAttrs(${attrs}...)" import "log/slog" }
         // each attribute in turn, until f says there is no more wanted
-        pub fn Attrs(self ∈ `go/log/slog`.Record, f ∈ AttrPred) () ensure f' ↦ _ { host stmt "${self}.Attrs(${f})" import "log/slog" }
+        pub fn Attrs(self ∈ `go/log/slog`.Record, f ∈ attrPred) () ensure f' ↦ _ { host stmt "${self}.Attrs(${f})" import "log/slog" }
         pub fn NumAttrs(self ∈ `go/log/slog`.Record) (0..2^63-1) pure { host expr "${self}.NumAttrs()" import "log/slog" }
         pub fn Clone(self ∈ `go/log/slog`.Record) (`go/log/slog`.Record) pure { host expr "${self}.Clone()" import "log/slog" }
         // where in the program it was made, none where its pc is 0

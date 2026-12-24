@@ -59,9 +59,9 @@ fn add(sheet, args) {
         result.'err(e) -> refused(e)
         result.'ok(u) ->
             if FlagSet.NArg(fs) != 1 { say("add: one project is asked for, not", FlagSet.NArg(fs)); 2 }
-            else if flag.DurationValue(d) <= 0 { say("add: how long?", "-for 1h30m"); 2 }
-            else if !is_date(flag.StringValue(on)) { say("add: no date:", flag.StringValue(on)); 2 }
-            else { write(sheet, flag.StringValue(on), flag.DurationValue(d), FlagSet.Arg(fs, 0)) }
+            else if flag.durationValue(d) <= 0 { say("add: how long?", "-for 1h30m"); 2 }
+            else if !is_date(flag.stringValue(on)) { say("add: no date:", flag.stringValue(on)); 2 }
+            else { write(sheet, flag.stringValue(on), flag.durationValue(d), FlagSet.Arg(fs, 0)) }
     }
 }
 
@@ -97,7 +97,7 @@ fn sum(sheet, args) {
             result.'err(e) -> { say("the sheet:", e); 1 }
             result.'ok(f) -> {
                 in = bufio.NewScanner(f)
-                (total, bad) = counted(in, flag.StringValue(since), flag.StringValue(project), flag.BoolValue(long))
+                (total, bad) = counted(in, flag.stringValue(since), flag.stringValue(project), flag.boolValue(long))
                 ignore(File.Close(f))
                 if bad > 0 { say("the sheet is not one at line", decimal(bad)); 1 } else {
                     case Scanner.Err(in) {
@@ -115,7 +115,7 @@ export fn main() {
     flag.Parse()
     args = flag.Args()
     gos.Exit(if len(args) == 0 { say("a command is asked for:", "add or sum"); 2 }
-        else if go.`==`(args[0], "add") { add(flag.StringValue(sheet), args[1:len(args)]) }
-        else if go.`==`(args[0], "sum") { sum(flag.StringValue(sheet), args[1:len(args)]) }
+        else if go.`==`(args[0], "add") { add(flag.stringValue(sheet), args[1:len(args)]) }
+        else if go.`==`(args[0], "sum") { sum(flag.stringValue(sheet), args[1:len(args)]) }
         else { say("no command", args[0]); 2 })
 }

@@ -56,7 +56,7 @@ fn told(f) {
     tag = StructField.Tag(f)
     path = StructField.Index(f)
     kept = StructTag.Lookup(tag, "asn1")
-    ignore(fmt.Println(StructField.Name(f), StructField.PkgPath(f), Type.String(StructField.Type(f)), StructField.Offset(f), len(path), StructField.Anonymous(f), StructField.IsExported(f), StructTag.Get(tag, "asn1"), StructTag.String(tag)))
+    ignore(fmt.Println(StructField.Name(f), StructField.PkgPath(f), Type.String(StructField.Type(f)), StructField.Offset(f), len(path), StructField.Anonymous(f), StructField.IsExported(f), StructTag.Get(tag, "asn1"), StructTag.string(tag)))
     case kept { 'some(v) -> ignore(fmt.Println("asn1", v)); 'none -> () }
 }
 

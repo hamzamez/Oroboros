@@ -3727,7 +3727,7 @@ func primOf(d *core.HostDecl, path string) (Prim, error) {
 			p.Args = append(p.Args, core.TypeName(opt.Kids[1]))
 			p.OptArgs = append(p.OptArgs, len(p.Args)-1)
 		case core.TypeTerm(b.Set) != "":
-			// A NAMED PARAMETER'S SET APPLIED, F(A, …), a target's former's (ADR 0220 item 4): `h ∈ `go/hash`.Constructor(H)`
+			// A NAMED PARAMETER'S SET APPLIED, F(A, …), a target's former's (ADR 0220 item 4): `h ∈ `go/hash`.constructor(H)`
 			p.Args = append(p.Args, core.TypeTerm(b.Set))
 		default:
 			return Prim{}, fmt.Errorf("%s: %s has a bad argument: %s ∈ %s", path, p.Name, b.Name, core.ShowTerm(b.Set))

@@ -62,10 +62,10 @@ module go/net/url {
         host expr "url.UserPassword(${username}, ${password})" import "net/url"
     }
     // An empty Values, the zero map made.
-    pub fn NewValues() (Values) { host expr "make(url.Values)" import "net/url" }
+    pub fn newValues() (Values) { host expr "make(url.Values)" import "net/url" }
 
     // A URL of empty fields, to be written.
-    pub fn NewURL() (r ∈ URL) ensure r ↦ _ { host expr "new(url.URL)" import "net/url" }
+    pub fn newURL() (r ∈ URL) ensure r ↦ _ { host expr "new(url.URL)" import "net/url" }
 
     module URL {
         use result
@@ -106,16 +106,16 @@ module go/net/url {
         pub fn RawQuery(self ∈ URL) (bytestring) pure { host expr "${self}.RawQuery" }
         pub fn Fragment(self ∈ URL) (bytestring) pure { host expr "${self}.Fragment" }
         // THE FIELDS, written: Go's assignment, no call, the URL it was written in answered.
-        pub fn SetScheme(self ∈ URL, v ∈ bytestring) (URL) { host stmt "${self}.Scheme = ${v}" }
-        pub fn SetOpaque(self ∈ URL, v ∈ bytestring) (URL) { host stmt "${self}.Opaque = ${v}" }
-        pub fn SetUser(self ∈ URL, v ∈ Option(Userinfo)) (URL) { host stmt "${self}.User = ${v}" }
-        pub fn SetHost(self ∈ URL, v ∈ bytestring) (URL) { host stmt "${self}.Host = ${v}" }
-        pub fn SetPath(self ∈ URL, v ∈ bytestring) (URL) { host stmt "${self}.Path = ${v}" }
-        pub fn SetRawPath(self ∈ URL, v ∈ bytestring) (URL) { host stmt "${self}.RawPath = ${v}" }
-        pub fn SetRawQuery(self ∈ URL, v ∈ bytestring) (URL) { host stmt "${self}.RawQuery = ${v}" }
-        pub fn SetForceQuery(self ∈ URL, v ∈ Bool) (URL) { host stmt "${self}.ForceQuery = ${v}" }
-        pub fn SetFragment(self ∈ URL, v ∈ bytestring) (URL) { host stmt "${self}.Fragment = ${v}" }
-        pub fn SetRawFragment(self ∈ URL, v ∈ bytestring) (URL) { host stmt "${self}.RawFragment = ${v}" }
+        pub fn setScheme(self ∈ URL, v ∈ bytestring) (URL) { host stmt "${self}.Scheme = ${v}" }
+        pub fn setOpaque(self ∈ URL, v ∈ bytestring) (URL) { host stmt "${self}.Opaque = ${v}" }
+        pub fn setUser(self ∈ URL, v ∈ Option(Userinfo)) (URL) { host stmt "${self}.User = ${v}" }
+        pub fn setHost(self ∈ URL, v ∈ bytestring) (URL) { host stmt "${self}.Host = ${v}" }
+        pub fn setPath(self ∈ URL, v ∈ bytestring) (URL) { host stmt "${self}.Path = ${v}" }
+        pub fn setRawPath(self ∈ URL, v ∈ bytestring) (URL) { host stmt "${self}.RawPath = ${v}" }
+        pub fn setRawQuery(self ∈ URL, v ∈ bytestring) (URL) { host stmt "${self}.RawQuery = ${v}" }
+        pub fn setForceQuery(self ∈ URL, v ∈ Bool) (URL) { host stmt "${self}.ForceQuery = ${v}" }
+        pub fn setFragment(self ∈ URL, v ∈ bytestring) (URL) { host stmt "${self}.Fragment = ${v}" }
+        pub fn setRawFragment(self ∈ URL, v ∈ bytestring) (URL) { host stmt "${self}.RawFragment = ${v}" }
     }
     module Values {
         pub fn Get(self ∈ Values, key ∈ bytestring) (bytestring) { host expr "${self}.Get(${key})" }

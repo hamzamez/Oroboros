@@ -41,7 +41,7 @@ fn file(av, name) {
 }
 
 fn cycles() {
-    var s := array { metrics.NewSample(cycles_name) }
+    var s := array { metrics.newSample(cycles_name) }
     metrics.Read(s)
     v = Sample.Value(s[0])
     if Value.Kind(v) == metrics.KindUint64 { Value.Uint64(v) } else { 0 }
@@ -67,7 +67,7 @@ fn sorted() {
 export fn main() {
     av = gos.Args()
     stats = flag(av, "-stats") > 0
-    m = runtime.NewMemStats()
+    m = runtime.newMemStats()
     runtime.ReadMemStats(m)
     before = MemStats.TotalAlloc(m)
     c = cycles()

@@ -64,17 +64,17 @@ use go/crypto/x509/pkix/AlgorithmIdentifier as Algorithm
 use go/crypto/x509/pkix/Extension
 use result
 export fn main() {
-    id = asn1.ObjectIdentifierOf(array { 2, 5, 4, 3 })
+    id = asn1.objectIdentifierOf(array { 2, 5, 4, 3 })
     a = Attribute.of(id, "me")
     ignore(fmt.Println(Attribute.Type(a), Attribute.Value(a)))
     x = Extension.of(id, true, array { 5, 0 })
     ignore(fmt.Println(Extension.Id(x), Extension.Critical(x), len(Extension.Value(x))))
     ignore(fmt.Println(Algorithm.Algorithm(Algorithm.of(id, asn1.NullRawValue()))))
     case x509.OIDFromASN1OID(id) {
-        result.'ok(o) -> ignore(fmt.Println(OID.String(o), OID.EqualASN1OID(o, id), OID.EqualASN1OID(o, asn1.ObjectIdentifierOf(array { 2, 5, 4, 4 }))))
+        result.'ok(o) -> ignore(fmt.Println(OID.String(o), OID.EqualASN1OID(o, id), OID.EqualASN1OID(o, asn1.objectIdentifierOf(array { 2, 5, 4, 4 }))))
         result.'err(e) -> ignore(fmt.Println(e))
     }
-    case x509.OIDFromASN1OID(asn1.ObjectIdentifierOf(array { 9, 9 })) { result.'ok(_) -> ignore(fmt.Println("taken")); result.'err(_) -> ignore(fmt.Println("no such")) }
+    case x509.OIDFromASN1OID(asn1.objectIdentifierOf(array { 9, 9 })) { result.'ok(_) -> ignore(fmt.Println("taken")); result.'err(_) -> ignore(fmt.Println("no such")) }
 }
 `
 	want := "2.5.4.3 me 2.5.4.3 true 2 2.5.4.3 2.5.4.3 true false no such"

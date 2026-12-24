@@ -28,12 +28,12 @@ use go/net/http/httputil/ReverseProxy
 use result
 
 fn serve(address, target, wait, max) {
-    t = http.NewTransport()
-    ignore(Transport.SetResponseHeaderTimeout(t, wait))
+    t = http.newTransport()
+    ignore(Transport.setResponseHeaderTimeout(t, wait))
     p = httputil.NewSingleHostReverseProxy(target)
-    ignore(ReverseProxy.SetTransport(p, t))
-    s = http.ServerOf(address, http.MaxBytesHandler(p, max))
-    ignore(Server.SetReadHeaderTimeout(s, 10 * time.Second))
+    ignore(ReverseProxy.setTransport(p, t))
+    s = http.serverOf(address, http.MaxBytesHandler(p, max))
+    ignore(Server.setReadHeaderTimeout(s, 10 * time.Second))
     case net.Listen("tcp", address) {
         result.'err(e) -> ignore(log.Println(e))
         result.'ok(l) -> {
@@ -51,7 +51,7 @@ export fn main() {
     flag.Parse()
     case url.Parse(flag.Arg(0)) {
         result.'ok(u) -> if flag.NArg() == 1 && URL.IsAbs(u) {
-            gos.Exit(serve(flag.StringValue(a), u, flag.DurationValue(t), flag.IntValue(max)))
+            gos.Exit(serve(flag.stringValue(a), u, flag.durationValue(t), flag.intValue(max)))
         } else {
             ignore(fmt.Fprintln(gos.Stderr(), "usage: proxy [-a ADDRESS] [-t TIME] [-max BYTES] http://HOST"))
             flag.PrintDefaults()

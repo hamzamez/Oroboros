@@ -9,7 +9,7 @@ import (
 )
 
 // AN APPLIED SET READS BACK (ir/types.go's TypeText; totp-2026-12-21): totp's HMAC is keyed by sha1's New as a value, of the set
-// hash.Factory, which is `go/hash.Constructor(go/hash.Hash)`, a set applied to a set. Written bare, the reader took its spelling for a
+// hash.Factory, which is `go/hash.constructor(go/hash.Hash)`, a set applied to a set. Written bare, the reader took its spelling for a
 // name and a list, and the check's round trip failed. Written as the string it is, as a host struct's type, it reads back.
 // THE PLANTED FAULT writes it bare again.
 func TestAnAppliedSetReadsBack(t *testing.T) {

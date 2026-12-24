@@ -35,13 +35,13 @@ module go/html/template {
     pub set JSStr = host "template.JSStr"
     pub set Srcset = host "template.Srcset"
     pub set URL = host "template.URL"
-    pub fn CSSOf(s ∈ bytestring) (CSS) pure { host expr "template.CSS(${s})" import "html/template" }   // a style sheet's, a rule's or a declaration's text
-    pub fn HTMLOf(s ∈ bytestring) (HTML) pure { host expr "template.HTML(${s})" import "html/template" }   // a fragment with its tags closed
-    pub fn HTMLAttrOf(s ∈ bytestring) (HTMLAttr) pure { host expr "template.HTMLAttr(${s})" import "html/template" }   // an attribute, ` dir="ltr"`
-    pub fn JSOf(s ∈ bytestring) (JS) pure { host expr "template.JS(${s})" import "html/template" }   // an expression
-    pub fn JSStrOf(s ∈ bytestring) (JSStr) pure { host expr "template.JSStr(${s})" import "html/template" }   // the inside of a quoted JavaScript string
-    pub fn SrcsetOf(s ∈ bytestring) (Srcset) pure { host expr "template.Srcset(${s})" import "html/template" }   // a srcset attribute
-    pub fn URLOf(s ∈ bytestring) (URL) pure { host expr "template.URL(${s})" import "html/template" }   // a URL, whatever its scheme
+    pub fn cssOf(s ∈ bytestring) (CSS) pure { host expr "template.CSS(${s})" import "html/template" }   // a style sheet's, a rule's or a declaration's text
+    pub fn htmlOf(s ∈ bytestring) (HTML) pure { host expr "template.HTML(${s})" import "html/template" }   // a fragment with its tags closed
+    pub fn htmlAttrOf(s ∈ bytestring) (HTMLAttr) pure { host expr "template.HTMLAttr(${s})" import "html/template" }   // an attribute, ` dir="ltr"`
+    pub fn jsOf(s ∈ bytestring) (JS) pure { host expr "template.JS(${s})" import "html/template" }   // an expression
+    pub fn jsStrOf(s ∈ bytestring) (JSStr) pure { host expr "template.JSStr(${s})" import "html/template" }   // the inside of a quoted JavaScript string
+    pub fn srcsetOf(s ∈ bytestring) (Srcset) pure { host expr "template.Srcset(${s})" import "html/template" }   // a srcset attribute
+    pub fn urlOf(s ∈ bytestring) (URL) pure { host expr "template.URL(${s})" import "html/template" }   // a URL, whatever its scheme
 
     // what is wrong with a template whose escaping is not decided, an Error's code
     pub OK ∈ set { 0 } = host "template.OK" import "html/template"

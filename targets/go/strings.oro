@@ -179,8 +179,8 @@ module go/strings {
     //   goes through WriteRune, which encodes an invalid scalar as U+FFFD, so
     //   the result is ours (the case maps above are Map's instances).
     // - INDEXFUNC is the least byte offset of a scalar satisfying f, or −1.
-    pub set RunePred = fn(r ∈ int32) (b ∈ Bool)
-    pub set RuneMap = fn(r ∈ int32) (m ∈ int32)
+    pub set runePred = fn(r ∈ int32) (b ∈ Bool)
+    pub set runeMap = fn(r ∈ int32) (m ∈ int32)
 
     // THE SEQUENCES (1A). An iter.Seq[V] is the function (V → Bool) → (), so a host
     // function S → Seq[V] is S × (V → Bool) → () by the exponential law, its call the
@@ -190,43 +190,43 @@ module go/strings {
     // sep are s, SplitAfterSeq's concatenate to s, FieldsSeq's are Fields'. A yield
     // gets each piece during the call, and the program keeps none of the host's
     // functions (golibseq-2026-11-29).
-    pub set Yield = fn(v ∈ bytestring) (more ∈ Bool) ordered
+    pub set yield = fn(v ∈ bytestring) (more ∈ Bool) ordered
 
-    pub fn Lines(s ∈ bytestring, yield ∈ Yield) () ensure yield' ↦ _ { host stmt "strings.Lines(${s})(${yield})" import "strings" }
-    pub fn SplitSeq(s ∈ bytestring, sep ∈ bytestring, yield ∈ Yield) () ensure yield' ↦ _ {
+    pub fn Lines(s ∈ bytestring, yield ∈ yield) () ensure yield' ↦ _ { host stmt "strings.Lines(${s})(${yield})" import "strings" }
+    pub fn SplitSeq(s ∈ bytestring, sep ∈ bytestring, yield ∈ yield) () ensure yield' ↦ _ {
         host stmt "strings.SplitSeq(${s}, ${sep})(${yield})" import "strings"
     }
-    pub fn SplitAfterSeq(s ∈ bytestring, sep ∈ bytestring, yield ∈ Yield) () ensure yield' ↦ _ {
+    pub fn SplitAfterSeq(s ∈ bytestring, sep ∈ bytestring, yield ∈ yield) () ensure yield' ↦ _ {
         host stmt "strings.SplitAfterSeq(${s}, ${sep})(${yield})" import "strings"
     }
-    pub fn FieldsSeq(s ∈ bytestring, yield ∈ Yield) () ensure yield' ↦ _ { host stmt "strings.FieldsSeq(${s})(${yield})" import "strings" }
-    pub fn FieldsFuncSeq(s ∈ bytestring, f ∈ RunePred, yield ∈ Yield) () ensure f' ↦ _ && yield' ↦ _ {
+    pub fn FieldsSeq(s ∈ bytestring, yield ∈ yield) () ensure yield' ↦ _ { host stmt "strings.FieldsSeq(${s})(${yield})" import "strings" }
+    pub fn FieldsFuncSeq(s ∈ bytestring, f ∈ runePred, yield ∈ yield) () ensure f' ↦ _ && yield' ↦ _ {
         host stmt "strings.FieldsFuncSeq(${s}, ${f})(${yield})" import "strings"
     }
-    pub fn IndexFunc(s ∈ bytestring, f ∈ RunePred) (-1..2^63-1) pure ensure f' ↦ _ {
+    pub fn IndexFunc(s ∈ bytestring, f ∈ runePred) (-1..2^63-1) pure ensure f' ↦ _ {
         host expr "strings.IndexFunc(${s}, ${f})" import "strings"
     }
-    pub fn LastIndexFunc(s ∈ bytestring, f ∈ RunePred) (-1..2^63-1) pure ensure f' ↦ _ {
+    pub fn LastIndexFunc(s ∈ bytestring, f ∈ runePred) (-1..2^63-1) pure ensure f' ↦ _ {
         host expr "strings.LastIndexFunc(${s}, ${f})" import "strings"
     }
-    pub fn ContainsFunc(s ∈ bytestring, f ∈ RunePred) (Bool) pure ensure f' ↦ _ {
+    pub fn ContainsFunc(s ∈ bytestring, f ∈ runePred) (Bool) pure ensure f' ↦ _ {
         host expr "strings.ContainsFunc(${s}, ${f})" import "strings"
     }
-    pub fn Map(mapping ∈ RuneMap, s ∈ bytestring) (String) pure ensure mapping' ↦ _ {
+    pub fn Map(mapping ∈ runeMap, s ∈ bytestring) (String) pure ensure mapping' ↦ _ {
         host expr "strings.Map(${mapping}, ${s})" import "strings"
     }
-    pub fn TrimFunc(s ∈ bytestring, f ∈ RunePred) (bytestring) pure ensure f' ↦ _ {
+    pub fn TrimFunc(s ∈ bytestring, f ∈ runePred) (bytestring) pure ensure f' ↦ _ {
         host expr "strings.TrimFunc(${s}, ${f})" import "strings"
     }
     // The longest prefix, or suffix, of scalars satisfying f, removed.
-    pub fn TrimLeftFunc(s ∈ bytestring, f ∈ RunePred) (bytestring) pure ensure f' ↦ _ {
+    pub fn TrimLeftFunc(s ∈ bytestring, f ∈ runePred) (bytestring) pure ensure f' ↦ _ {
         host expr "strings.TrimLeftFunc(${s}, ${f})" import "strings"
     }
-    pub fn TrimRightFunc(s ∈ bytestring, f ∈ RunePred) (bytestring) pure ensure f' ↦ _ {
+    pub fn TrimRightFunc(s ∈ bytestring, f ∈ runePred) (bytestring) pure ensure f' ↦ _ {
         host expr "strings.TrimRightFunc(${s}, ${f})" import "strings"
     }
     // The maximal runs of scalars not satisfying f, in order.
-    pub fn FieldsFunc(s ∈ bytestring, f ∈ RunePred) (r ∈ Array(bytestring)) pure ensure f' ↦ _ && r ↦ _ {
+    pub fn FieldsFunc(s ∈ bytestring, f ∈ runePred) (r ∈ Array(bytestring)) pure ensure f' ↦ _ && r ↦ _ {
         host expr "strings.FieldsFunc(${s}, ${f})" import "strings"
     }
     pub fn ToUpperSpecial(c ∈ `go/unicode`.SpecialCase, s ∈ bytestring) (String) pure {
@@ -284,7 +284,7 @@ module go/strings {
     }
     // A Builder's zero value is ready to use, and Go makes one with new(T) — a
     // construct, not a name, so the survey does not generate it.
-    pub fn NewBuilder() (Builder) { host expr "new(strings.Builder)" import "strings" }
+    pub fn newBuilder() (Builder) { host expr "new(strings.Builder)" import "strings" }
 
     // ------------------------------------------------------------------ Builder
     module Builder {

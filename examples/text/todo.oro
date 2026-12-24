@@ -58,8 +58,8 @@ fn file(out, name) (0..1) {
         result.'err(e) -> { ignore(fmt.Fprintln(gos.Stderr(), "todo:", e)); 1 }
         result.'ok(f) -> {
             s = Scanner.Init(Scanner.new(), f)
-            Scanner.SetFilename(s, name)
-            Scanner.SetMode(s, scanner.GoTokens - scanner.SkipComments)
+            Scanner.setFilename(s, name)
+            Scanner.setMode(s, scanner.GoTokens - scanner.SkipComments)
             loop token = Scanner.Scan(s) {
                 token == scanner.EOF -> ()
                 else -> {

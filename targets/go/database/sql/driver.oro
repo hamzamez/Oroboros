@@ -28,7 +28,7 @@ module go/database/sql/driver {
     pub set NotNull = host "driver.NotNull"
     pub set TxOptions = host "driver.TxOptions"
     pub set NamedValue = host "driver.NamedValue"
-    pub set NamedValuePtr = host "*driver.NamedValue"
+    pub set namedValuePtr = host "*driver.NamedValue"
     pub set ConnBeginTx = host "driver.ConnBeginTx"
     pub set ConnPrepareContext = host "driver.ConnPrepareContext"
     pub set DriverContext = host "driver.DriverContext"
@@ -62,12 +62,12 @@ module go/database/sql/driver {
     pub fn ResultNoRows() (`go/database/sql/driver`.Result) pure { host expr "driver.ResultNoRows" import "database/sql/driver" }
     // The four converters Go has: "true", 1 and a Bool to a Bool; to ℤ₆₄ within 32 bits; to bytes or text; and what database/sql does by itself.
     // Bool and String are the language's own words and Int32 go's, so each has another name here.
-    pub fn BoolConverter() (ValueConverter) pure { host expr "driver.Bool" import "database/sql/driver" }
-    pub fn Int32Converter() (ValueConverter) pure { host expr "driver.Int32" import "database/sql/driver" }
-    pub fn StringConverter() (ValueConverter) pure { host expr "driver.String" import "database/sql/driver" }
+    pub fn boolConverter() (ValueConverter) pure { host expr "driver.Bool" import "database/sql/driver" }
+    pub fn int32Converter() (ValueConverter) pure { host expr "driver.Int32" import "database/sql/driver" }
+    pub fn stringConverter() (ValueConverter) pure { host expr "driver.String" import "database/sql/driver" }
     pub fn DefaultParameterConverter() (ValueConverter) pure { host expr "driver.DefaultParameterConverter" import "database/sql/driver" }
     // n ↦ the Result that n rows were changed
-    pub fn RowsAffectedOf(n ∈ -2^63..2^63-1) (RowsAffected) pure { host expr "driver.RowsAffected(${n})" import "database/sql/driver" }
+    pub fn rowsAffectedOf(n ∈ -2^63..2^63-1) (RowsAffected) pure { host expr "driver.RowsAffected(${n})" import "database/sql/driver" }
 
     module Driver {
         use result
@@ -169,7 +169,7 @@ module go/database/sql/driver {
     // the argument is written with what the driver would send
     module NamedValueChecker {
         use result
-        pub fn CheckNamedValue(self ∈ NamedValueChecker, v ∈ NamedValuePtr) (result.Result((), error)) { host expr "${self}.CheckNamedValue(${v})" }
+        pub fn CheckNamedValue(self ∈ NamedValueChecker, v ∈ namedValuePtr) (result.Result((), error)) { host expr "${self}.CheckNamedValue(${v})" }
     }
     module DriverContext {
         use result
@@ -222,15 +222,15 @@ module go/database/sql/driver {
     }
     // an argument: its name, "" where it has none, its place, from 1, and its value
     module NamedValue {
-        pub fn Of(name ∈ bytestring, ordinal ∈ Word, value ∈ `go/database/sql/driver`.Value) (NamedValue) pure { host expr "driver.NamedValue{Name: ${name}, Ordinal: ${ordinal}, Value: ${value}}" import "database/sql/driver" }
+        pub fn of(name ∈ bytestring, ordinal ∈ Word, value ∈ `go/database/sql/driver`.Value) (NamedValue) pure { host expr "driver.NamedValue{Name: ${name}, Ordinal: ${ordinal}, Value: ${value}}" import "database/sql/driver" }
         pub fn Name(self ∈ NamedValue) (bytestring) pure { host expr "${self}.Name" }
         pub fn Ordinal(self ∈ NamedValue) (Word) pure { host expr "${self}.Ordinal" }
         pub fn Value(self ∈ NamedValue) (`go/database/sql/driver`.Value) pure { host expr "${self}.Value" }
     }
     // one that a driver writes
-    module NamedValuePtr {
-        pub fn new(v ∈ NamedValue) (NamedValuePtr) { host expr "func(v driver.NamedValue) *driver.NamedValue { return &v }(${v})" import "database/sql/driver" }
-        pub fn get(self ∈ NamedValuePtr) (NamedValue) pure { host expr "*${self}" }
+    module namedValuePtr {
+        pub fn new(v ∈ NamedValue) (namedValuePtr) { host expr "func(v driver.NamedValue) *driver.NamedValue { return &v }(${v})" import "database/sql/driver" }
+        pub fn get(self ∈ namedValuePtr) (NamedValue) pure { host expr "*${self}" }
     }
     axiom RowsAffected ⊆ `go/database/sql/driver`.Result ∩ `go/database/sql`.Result
     axiom Null ⊆ ValueConverter

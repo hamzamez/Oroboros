@@ -313,7 +313,7 @@ use go/sync/Map
 set M = 'k(0..9) ∪ 'no
 export fn main() () receive M {
     me = self
-    m = sync.NewMap()
+    m = sync.newMap()
     ignore(Map.Store(m, 1, 2))
     ignore(Map.Range(m, fn(k, v) { send(me, 'no); true }))
     receive { 'k(n) -> fmt.Println(n); 'no -> fmt.Println(0) }

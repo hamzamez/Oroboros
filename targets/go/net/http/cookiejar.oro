@@ -13,7 +13,7 @@ module go/net/http/cookiejar {
     pub set Jar = host "*cookiejar.Jar"
     pub set Options = host "*cookiejar.Options"
     pub set PublicSuffixList = host "cookiejar.PublicSuffixList"
-    pub fn NewOptions() (Options) { host expr "new(cookiejar.Options)" import "net/http/cookiejar" }
+    pub fn newOptions() (Options) { host expr "new(cookiejar.Options)" import "net/http/cookiejar" }
     pub fn New(o ∈ Options) (result.Result(Jar, error)) { host expr "cookiejar.New(${o})" import "net/http/cookiejar" }
     module Jar {
         // the cookies a request to u carries, a table the call makes

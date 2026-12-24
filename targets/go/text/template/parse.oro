@@ -26,7 +26,7 @@ module go/text/template/parse {
     pub set Pos = -2^63..2^63-1
     pub set Mode = 0..2^64-1
     pub set Tree = host "*parse.Tree"
-    pub set Trees = host "map[string]*parse.Tree"
+    pub set trees = host "map[string]*parse.Tree"
     pub set Node = host "parse.Node"
     pub set BranchNode = host "*parse.BranchNode"
     pub set TextNode = host "*parse.TextNode"
@@ -82,7 +82,7 @@ module go/text/template/parse {
     pub SkipFuncCheck ∈ set { 2 } = host "parse.SkipFuncCheck" import "text/template/parse"
 
     pub fn New(name ∈ bytestring, funcs ∈ Array(go.Fields)) (Tree) variadic ensure funcs' == funcs { host expr "parse.New(${name}, ${funcs}...)" import "text/template/parse" }
-    pub fn Parse(name ∈ bytestring, text ∈ bytestring, leftDelim ∈ bytestring, rightDelim ∈ bytestring, funcs ∈ Array(go.Fields)) (result.Result(Trees, error)) variadic ensure funcs' == funcs && funcs' ↦ _ {
+    pub fn Parse(name ∈ bytestring, text ∈ bytestring, leftDelim ∈ bytestring, rightDelim ∈ bytestring, funcs ∈ Array(go.Fields)) (result.Result(trees, error)) variadic ensure funcs' == funcs && funcs' ↦ _ {
         host expr "parse.Parse(${name}, ${text}, ${leftDelim}, ${rightDelim}, ${funcs}...)" import "text/template/parse"
     }
     pub fn NewIdentifier(ident ∈ bytestring) (IdentifierNode) { host expr "parse.NewIdentifier(${ident})" import "text/template/parse" }
@@ -92,11 +92,11 @@ module go/text/template/parse {
             where `go/text/template/parse/Node`.Type(n) <= 1 || 10 <= `go/text/template/parse/Node`.Type(n) && `go/text/template/parse/Node`.Type(n) <= 11 || `go/text/template/parse/Node`.Type(n) == 15 || `go/text/template/parse/Node`.Type(n) == 17 || 19 <= `go/text/template/parse/Node`.Type(n) && `go/text/template/parse/Node`.Type(n) <= 20 { host expr "parse.IsEmptyTree(${n})" import "text/template/parse" }
 
     // Go's map from a template's name to its tree
-    module Trees {
-        pub fn new() (`go/text/template/parse`.Trees) { host expr "make(map[string]*parse.Tree)" import "text/template/parse" }
-        pub fn At(self ∈ `go/text/template/parse`.Trees, name ∈ bytestring) (Option(`go/text/template/parse`.Tree)) pure { host expr "${self}[${name}]" comma_ok }
+    module trees {
+        pub fn new() (`go/text/template/parse`.trees) { host expr "make(map[string]*parse.Tree)" import "text/template/parse" }
+        pub fn at(self ∈ `go/text/template/parse`.trees, name ∈ bytestring) (Option(`go/text/template/parse`.Tree)) pure { host expr "${self}[${name}]" comma_ok }
         // the names, in increasing order
-        pub fn Names(self ∈ `go/text/template/parse`.Trees) (r ∈ Array(bytestring)) pure ensure r ↦ _ { host expr "slices.Sorted(maps.Keys(${self}))" import "maps" "slices" }
+        pub fn names(self ∈ `go/text/template/parse`.trees) (r ∈ Array(bytestring)) pure ensure r ↦ _ { host expr "slices.Sorted(maps.Keys(${self}))" import "maps" "slices" }
     }
     module Tree {
         use result
@@ -105,10 +105,10 @@ module go/text/template/parse {
         pub fn Root(self ∈ `go/text/template/parse`.Tree) (Option(ListNode)) pure { host expr "${self}.Root" }
         pub fn Mode(self ∈ `go/text/template/parse`.Tree) (0..2^64-1) pure { host expr "uint64(${self}.Mode)" }
         // the field's write: the mode of the Parse after it
-        pub fn SetMode(self ∈ `go/text/template/parse`.Tree, mode ∈ 0..2^64-1) (`go/text/template/parse`.Tree) { host stmt "${self}.Mode = parse.Mode(${mode})" import "text/template/parse" }
+        pub fn setMode(self ∈ `go/text/template/parse`.Tree, mode ∈ 0..2^64-1) (`go/text/template/parse`.Tree) { host stmt "${self}.Mode = parse.Mode(${mode})" import "text/template/parse" }
         pub fn Copy(self ∈ `go/text/template/parse`.Tree) (`go/text/template/parse`.Tree) { host expr "${self}.Copy()" }
         // the text's templates added to treeSet, this tree the one of its name
-        pub fn Parse(self ∈ `go/text/template/parse`.Tree, text ∈ bytestring, leftDelim ∈ bytestring, rightDelim ∈ bytestring, treeSet ∈ Trees, funcs ∈ Array(go.Fields))
+        pub fn Parse(self ∈ `go/text/template/parse`.Tree, text ∈ bytestring, leftDelim ∈ bytestring, rightDelim ∈ bytestring, treeSet ∈ trees, funcs ∈ Array(go.Fields))
                 (result.Result(`go/text/template/parse`.Tree, error)) variadic ensure funcs' == funcs && funcs' ↦ _ {
             host expr "${self}.Parse(${text}, ${leftDelim}, ${rightDelim}, ${treeSet}, ${funcs}...)"
         }

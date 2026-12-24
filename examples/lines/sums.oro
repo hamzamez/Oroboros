@@ -33,11 +33,11 @@ fn at(m, k) { case m[k] { 'some(x) -> x; 'none -> 0 } }
 
 fn write(m, largest) {
     ks = if largest {
-        slices.SortedFunc(String)(maps.KeysSeq(String, Int)(m), fn(a, b) {
+        slices.SortedFunc(String)(maps.keysSeq(String, Int)(m), fn(a, b) {
             (x, y) = (at(m, a), at(m, b))
             if x > y { -1 } else if x < y { 1 } else { strings.Compare(a, b) }
         })
-    } else { slices.Sorted(String)(maps.KeysSeq(String, Int)(m)) }
+    } else { slices.Sorted(String)(maps.keysSeq(String, Int)(m)) }
     loop i = 0 { i < len(ks) -> { ignore(fmt.Printf("%s\t%d\n", ks[i], at(m, ks[i]))); again(i + 1) }; else -> 0 }
 }
 
@@ -67,6 +67,6 @@ export fn main() {
     in = bufio.NewScanner(gos.Stdin())
     (m, wrong) = added(in)
     gos.Exit(if wrong != 0 { fail(fmt.Sprintf("line %d is not KEY AMOUNT", wrong)) } else {
-        case Scanner.Err(in) { result.'err(e) -> fail(e); result.'ok(u) -> write(m, flag.BoolValue(p)) }
+        case Scanner.Err(in) { result.'err(e) -> fail(e); result.'ok(u) -> write(m, flag.boolValue(p)) }
     })
 }

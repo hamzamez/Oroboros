@@ -30,7 +30,7 @@ fn seen(n ∈ 0..2^53 inout) { n }
 // the tokens of a file, for what the scanner says of them
 fn tokens(name, src, wrong ∈ 0..2^53 inout) {
     if len(src) <= 2^30 {
-        s = Scanner.InitWith(FileSet.AddFile(token.NewFileSet(), name, -1, len(src)), src, fn(at, what) { ignore(fmt.Printf("%s: %s\n", Position.String(at), what)); one(wrong) }, 0)
+        s = Scanner.initWith(FileSet.AddFile(token.NewFileSet(), name, -1, len(src)), src, fn(at, what) { ignore(fmt.Printf("%s: %s\n", Position.String(at), what)); one(wrong) }, 0)
         loop k = 0 {
             k > 2 * len(src) + 2 -> ()
             else -> { (p, t, l) = Scanner.Scan(s); if t == token.EOF { () } else { again(k + 1) } }
@@ -39,7 +39,7 @@ fn tokens(name, src, wrong ∈ 0..2^53 inout) {
 }
 
 fn tree(fset, name) {
-    (t, e) = parser.ParsePath(fset, name, parser.SkipObjectResolution)
+    (t, e) = parser.parsePath(fset, name, parser.SkipObjectResolution)
     case e { 'some(err) -> { ignore(fmt.Println(err)); 'none }; 'none -> t }
 }
 
@@ -49,7 +49,7 @@ fn check(fset, files) {
     case importer.ForCompiler(fset, "source") {
         'none -> 2
         'some(imp) -> {
-            conf = Config.SetError(Config.SetImporter(types.NewConfig(), imp), fn(e) {
+            conf = Config.setError(Config.setImporter(types.newConfig(), imp), fn(e) {
                 case go.as(error, types.Error)(e) {
                     'none -> { ignore(fmt.Println(e)); one(wrong) }
                     'some(x) -> {
@@ -58,7 +58,7 @@ fn check(fset, files) {
                     }
                 }
             })
-            ignore(Config.Check(conf, "main", fset, files, types.NewInfo()))
+            ignore(Config.Check(conf, "main", fset, files, types.newInfo()))
             if seen(wrong) == 0 { 0 } else { ignore(fmt.Printf("%d wrong, %d of them soft\n", seen(wrong), seen(soft))); 1 }
         }
     }

@@ -34,8 +34,8 @@ module go/maps {
     pub fn All(m ∈ Map(String, Word), yield ∈ fn(k ∈ String, v ∈ Word) (r ∈ Bool) ordered) () ensure yield' ↦ _ && m' == m && m' ↦ _ { host stmt "maps.All(${m})(${yield})" import "maps" }
 
     // ---- as a sequence, and from one
-    pub fn KeysSeq(K ⊆ Any, V ⊆ Any) { fn(m ∈ Map(K, V)) (`go/iter`.Seq(K)) ensure m' == m { host expr "maps.Keys(${m})" import "maps" } }
-    pub fn ValuesSeq(K ⊆ Any, V ⊆ Any) { fn(m ∈ Map(K, V)) (`go/iter`.Seq(V)) ensure m' == m { host expr "maps.Values(${m})" import "maps" } }
-    pub fn AllSeq(K ⊆ Any, V ⊆ Any) { fn(m ∈ Map(K, V)) (`go/iter`.Seq2(K, V)) ensure m' == m { host expr "maps.All(${m})" import "maps" } }
+    pub fn keysSeq(K ⊆ Any, V ⊆ Any) { fn(m ∈ Map(K, V)) (`go/iter`.Seq(K)) ensure m' == m { host expr "maps.Keys(${m})" import "maps" } }
+    pub fn valuesSeq(K ⊆ Any, V ⊆ Any) { fn(m ∈ Map(K, V)) (`go/iter`.Seq(V)) ensure m' == m { host expr "maps.Values(${m})" import "maps" } }
+    pub fn allSeq(K ⊆ Any, V ⊆ Any) { fn(m ∈ Map(K, V)) (`go/iter`.Seq2(K, V)) ensure m' == m { host expr "maps.All(${m})" import "maps" } }
     pub fn Collect(K ⊆ Any, V ⊆ Any) { fn(seq ∈ `go/iter`.Seq2(K, V)) (r ∈ Map(K, V)) ensure r ↦ _ { host expr "maps.Collect(${seq})" import "maps" } }
 }

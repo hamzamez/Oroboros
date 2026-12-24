@@ -199,9 +199,9 @@ export fn main() { var n := 0; var m := 0; ` + handle + `on(n, fn() { ignore(hit
 		{"given to the host inside its step", `fn wrap(n ∈ 0..9 inout) () { ` + handle + `n := 3 }) }
 export fn main() { var n := 0; wrap(n) }`, "it is given inside a step that has n", "eval.PlantKeptInsideItsStep"},
 		{"alone after it is given", `export fn main() { case regexp.Compile("a+") { result.'err(_) -> (); result.'ok(re) -> { ` + handle + `if Regexp.MatchString(re, "a") { ignore(fmt.Fprintf(w, "x")) } else { () } }); ignore(Regexp.Longest(re)) } } }`, "to itself while it runs", "ir.PlantAloneUnasked"},
-		{"another's, asked for in the function", `export fn main() { ` + handle + `ignore(Client.SetTimeout(http.DefaultClient(), 5)) }) }`, "http`.DefaultClient answers one that others may have too", "ir.PlantAnswerTakenForNew"},
-		{"another's, of two arms", `export fn main() { c = if len(gos.Args()) > 1 { http.NewClient() } else { http.DefaultClient() }; ignore(Client.SetTimeout(c, 5)) }`, "http`.DefaultClient answers one that others may have too", "ir.PlantAnswerTakenForNew"},
-		{"its own", `export fn main() { c = if len(gos.Args()) > 1 { http.NewClient() } else { http.NewClient() }; ignore(Client.SetTimeout(Client.SetTimeout(c, 5), 6)) }`, "", ""},
+		{"another's, asked for in the function", `export fn main() { ` + handle + `ignore(Client.setTimeout(http.DefaultClient(), 5)) }) }`, "http`.DefaultClient answers one that others may have too", "ir.PlantAnswerTakenForNew"},
+		{"another's, of two arms", `export fn main() { c = if len(gos.Args()) > 1 { http.newClient() } else { http.DefaultClient() }; ignore(Client.setTimeout(c, 5)) }`, "http`.DefaultClient answers one that others may have too", "ir.PlantAnswerTakenForNew"},
+		{"its own", `export fn main() { c = if len(gos.Args()) > 1 { http.newClient() } else { http.newClient() }; ignore(Client.setTimeout(Client.setTimeout(c, 5), 6)) }`, "", ""},
 		{"alone in the function", `export fn main() { case regexp.Compile("a+") { result.'err(_) -> (); result.'ok(re) -> { ` + handle + `ignore(Regexp.Longest(re)) }) } } }`, "to itself while it runs", "ir.PlantAloneUnasked"},
 	} {
 		_, err := genOut(t, sharedHead+c.src+"\n", "")
@@ -287,11 +287,11 @@ func TestHitsCountsItsVisits(t *testing.T) {
 func TestWhatASharedObjectHoldsIsShared(t *testing.T) {
 	const head = "use go\nuse go/sync\nuse go/sync/Map\nuse go/sync/atomic\nuse go/bytes\nuse go/context\nuse go/log\nuse go/log/Logger\nexport fn main() {\n    "
 	for _, c := range []struct{ name, src, want string }{
-		{"a buffer in a map", `m = sync.NewMap(); ignore(Map.Store(m, 1, bytes.NewBufferString("")))`, "puts a value, `go/bytes`.Buffer, into"},
+		{"a buffer in a map", `m = sync.newMap(); ignore(Map.Store(m, 1, bytes.NewBufferString("")))`, "puts a value, `go/bytes`.Buffer, into"},
 		{"a buffer in a context", `c = context.WithValue(context.Background(), "k", bytes.NewBufferString("")); ignore(c)`, "into a `go/context`.Context"},
-		{"a number, a text", `m = sync.NewMap(); m1 = Map.Store(m, 1, "x"); ignore(Map.Store(m1, "y", 2))`, ""},
-		{"a map in a map", `m = sync.NewMap(); ignore(Map.Store(m, 1, sync.NewMap()))`, ""},
-		{"what was got out", `m = sync.NewMap(); case Map.Load(m, 1) { 'none -> (); 'some(v) -> ignore(Map.Store(m, 2, v)) }`, ""},
+		{"a number, a text", `m = sync.newMap(); m1 = Map.Store(m, 1, "x"); ignore(Map.Store(m1, "y", 2))`, ""},
+		{"a map in a map", `m = sync.newMap(); ignore(Map.Store(m, 1, sync.newMap()))`, ""},
+		{"what was got out", `m = sync.newMap(); case Map.Load(m, 1) { 'none -> (); 'some(v) -> ignore(Map.Store(m, 2, v)) }`, ""},
 		{"a logger's writer", `l = log.New(bytes.NewBufferString(""), "", 0); Logger.Println(l, "x")`, ""},
 	} {
 		src := strings.Replace(head, "use go/sync/atomic\n", "", 1) + c.src + "\n}\n"

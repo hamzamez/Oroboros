@@ -47,10 +47,10 @@ module go/compress/gzip {
         pub fn ModTime(self ∈ Writer) (`go/time`.Time) pure { host expr "${self}.ModTime" import "compress/gzip" }
         pub fn OS(self ∈ Writer) (0..255) pure { host expr "int(${self}.OS)" import "compress/gzip" }
         pub fn Extra(self ∈ Writer) (Array(0..255)) { host expr "${self}.Extra" import "compress/gzip" }
-        pub fn SetName(self ∈ Writer, x ∈ bytestring) (Writer) { host stmt "${self}.Name = ${x}" import "compress/gzip" }
-        pub fn SetComment(self ∈ Writer, x ∈ bytestring) (Writer) { host stmt "${self}.Comment = ${x}" import "compress/gzip" }
-        pub fn SetModTime(self ∈ Writer, x ∈ `go/time`.Time) (Writer) { host stmt "${self}.ModTime = ${x}" import "compress/gzip" }
-        pub fn SetOS(self ∈ Writer, x ∈ 0..255) (Writer) { host stmt "${self}.OS = byte(${x})" import "compress/gzip" }
+        pub fn setName(self ∈ Writer, x ∈ bytestring) (Writer) { host stmt "${self}.Name = ${x}" import "compress/gzip" }
+        pub fn setComment(self ∈ Writer, x ∈ bytestring) (Writer) { host stmt "${self}.Comment = ${x}" import "compress/gzip" }
+        pub fn setModTime(self ∈ Writer, x ∈ `go/time`.Time) (Writer) { host stmt "${self}.ModTime = ${x}" import "compress/gzip" }
+        pub fn setOS(self ∈ Writer, x ∈ 0..255) (Writer) { host stmt "${self}.OS = byte(${x})" import "compress/gzip" }
     }
     module Reader {
         use result

@@ -35,7 +35,7 @@ module go/context {
     pub set CancelFunc = host "context.CancelFunc"
     pub set CancelCauseFunc = host "context.CancelCauseFunc"
     // what AfterFunc answers
-    pub set StopFunc = host "func() bool"
+    pub set stopFunc = host "func() bool"
     axiom Context ⊆ Shared
     axiom CancelFunc ⊆ Shared
     axiom CancelCauseFunc ⊆ Shared
@@ -64,7 +64,7 @@ module go/context {
         host expr "context.WithValue(${parent}, ${key}, ${val})" import "context"
     }
     pub fn WithoutCancel(parent ∈ Context) (Context) { host expr "context.WithoutCancel(${parent})" import "context" }
-    pub fn AfterFunc(ctx ∈ Context, f ∈ fn() () calls 0..1) (StopFunc) { host expr "context.AfterFunc(${ctx}, ${f})" import "context" }
+    pub fn AfterFunc(ctx ∈ Context, f ∈ fn() () calls 0..1) (stopFunc) { host expr "context.AfterFunc(${ctx}, ${f})" import "context" }
     // none while c is not cancelled
     pub fn Cause(c ∈ Context) (Option(error)) { host expr "context.Cause(${c})" import "context" }
 
@@ -85,9 +85,9 @@ module go/context {
     module CancelFunc {
         pub fn call(self ∈ CancelFunc) () { host stmt "${self}()" }
     }
-    module StopFunc {
+    module stopFunc {
         // whether f will not run for it: false where it has begun, or was stopped before
-        pub fn call(self ∈ StopFunc) (Bool) { host expr "${self}()" }
+        pub fn call(self ∈ stopFunc) (Bool) { host expr "${self}()" }
     }
     module CancelCauseFunc {
         // "Calling cancel with nil sets the cause to Canceled", which is to call it with Canceled

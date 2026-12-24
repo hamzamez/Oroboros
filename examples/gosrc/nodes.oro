@@ -21,7 +21,7 @@ export fn main() {
     loop i = 1 {
         i >= len(av) -> ()
         else -> {
-            (t, e) = parser.ParsePath(token.NewFileSet(), av[i], parser.SkipObjectResolution)
+            (t, e) = parser.parsePath(token.NewFileSet(), av[i], parser.SkipObjectResolution)
             case e { 'some(err) -> { ignore(scanner.PrintError(gos.Stderr(), err)); bad := 1 }; 'none -> () }
             case t {
                 'none -> ()

@@ -102,7 +102,7 @@ export fn main() {
                         result.'err(e) -> { say(go.text(av[2]) ++ ":", e); 2 }
                         result.'ok(p) -> {
                             at = Picture.Bounds(p)
-                            (left, top, w, h) = (Box.MinX(at), Box.MinY(at), Box.Dx(at), Box.Dy(at))
+                            (left, top, w, h) = (Box.minX(at), Box.minY(at), Box.Dx(at), Box.Dy(at))
                             if w < 1 || h < 1 || w > side || h > side || left < 0 || left > side || top < 0 || top > side { say("not 1 to 65536 pixels by 1 to 65536:", av[2]); 2 } else {
                                 m = if most < w { most } else { w }
                                 k = h * m / w

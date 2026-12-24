@@ -1766,7 +1766,7 @@ var panics = map[string]string{
 }
 
 // nilIsOne are the sets whose nil is one of them: Go's go/types answers of a nil list as of one with no elements.
-var nilIsOne = []string{"go/go/types.TypeList", "go/go/types.TypeParamList", "go/go/types.TupleType"}
+var nilIsOne = []string{"go/go/types.TypeList", "go/go/types.TypeParamList", "go/go/types.tupleType"}
 
 // nils are the declarations whose nil is taken apart where they are used, by a test the target declares.
 var nils = map[string]string{

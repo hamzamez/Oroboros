@@ -29,7 +29,7 @@ export fn file(base ∈ int64) (int64) {
     s = token.NewFileSet()
     if 1 <= base && base <= 2^62 { ignore(FileSet.AddFile(s, "f", base, 10)); FileSet.Base(s) } else { -1 }
 }
-export fn level(n ∈ 0..6) () { ignore(Printer.SetHeadingLevel(comment.NewPrinter(), n)) }
+export fn level(n ∈ 0..6) () { ignore(Printer.setHeadingLevel(comment.newPrinter(), n)) }
 export fn kind(k ∈ 0..255) (go.bytestring) { VarKind.String(k) }
 `
 	if _, err := genGo(t, use+right); err != nil {
@@ -46,7 +46,7 @@ export fn kind(k ∈ 0..255) (go.bytestring) { VarKind.String(k) }
 `, "len(go.bytes_of_string(label)) <= 249"},
 		{"a base near the last", `export fn f(base ∈ int64) () { s = token.NewFileSet(); if 1 <= base { ignore(FileSet.AddFile(s, "f", base, 10)) } }
 `, "base <= 4611686018427387904"},
-		{"a heading of 2^62", `export fn f() () { ignore(Printer.SetHeadingLevel(comment.NewPrinter(), 2^62)) }
+		{"a heading of 2^62", `export fn f() () { ignore(Printer.setHeadingLevel(comment.newPrinter(), 2^62)) }
 `, "x <= 1073741824"},
 		{"a kind past a byte", `export fn f(k ∈ 0..256) (go.bytestring) { VarKind.String(k) }
 `, "k <= 255"},

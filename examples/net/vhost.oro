@@ -47,8 +47,8 @@ export fn main() {
     } else {
         dir = flag.Arg(0)
         c = Config.ref()
-        Config.SetMinVersion(c, tls.VersionTLS12)
-        Config.SetGetCertificate(c, fn(h) {
+        Config.setMinVersion(c, tls.VersionTLS12)
+        Config.setGetCertificate(c, fn(h) {
             n = strings.ToLower(ClientHelloInfo.ServerName(h))
             if !is_name(n) {
                 result.'err(errors.New("no site is named"))
@@ -60,13 +60,13 @@ export fn main() {
             }
         })
         // the name of the handshake is one with a certificate here, so one with a directory
-        sites = http.HandlerOf(fn(w, r) {
+        sites = http.handlerOf(fn(w, r) {
             case Request.TLS(r) {
                 'some(cs) -> {
                     n = strings.ToLower(ConnectionState.ServerName(cs))
                     (host, _, _) = strings.Cut(Request.Host(r), ":")
                     if go.`==`(strings.ToLower(host), n) {
-                        ignore(Handler.ServeHTTP(http.FileServer(http.DirOf(filepath.Join(dir, n, "www"))), w, r))
+                        ignore(Handler.ServeHTTP(http.FileServer(http.dirOf(filepath.Join(dir, n, "www"))), w, r))
                     } else {
                         http.Error(w, "this connection is another site's", http.StatusMisdirectedRequest)
                     }
@@ -74,9 +74,9 @@ export fn main() {
                 'none -> http.Error(w, "this address is for https", http.StatusBadRequest)
             }
         })
-        s = http.ServerOf(flag.StringValue(a), sites)
-        ignore(Server.SetTLSConfig(s, c))
-        case net.Listen("tcp", flag.StringValue(a)) {
+        s = http.serverOf(flag.stringValue(a), sites)
+        ignore(Server.setTLSConfig(s, c))
+        case net.Listen("tcp", flag.stringValue(a)) {
             result.'err(e) -> ignore(fmt.Fprintln(gos.Stderr(), e))
             result.'ok(l) -> {
                 ignore(fmt.Fprintln(gos.Stderr(), Addr.String(Listener.Addr(l))))

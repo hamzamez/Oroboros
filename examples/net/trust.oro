@@ -102,9 +102,9 @@ fn asked(addr, roots, at, only, wanted) {
             case believe(pool, text, only) {
                 result.'err(e) -> failed(fmt.Errorf("%s: %w", roots, e))
                 result.'ok(u) -> {
-                    c = Config.SetRootCAs(Config.ref(), pool)
-                    ignore(Config.SetTime(c, fn() { at }))
-                    ignore(Config.SetVerifyConnection(c, fn(s) { checked(s, wanted) }))
+                    c = Config.setRootCAs(Config.ref(), pool)
+                    ignore(Config.setTime(c, fn() { at }))
+                    ignore(Config.setVerifyConnection(c, fn(s) { checked(s, wanted) }))
                     case tls.Dial("tcp", addr, c) {
                         result.'err(e) -> { ignore(failed(e)); 3 }
                         result.'ok(conn) -> { say(addr, conn); ignore(Conn.Close(conn)); 0 }
@@ -119,8 +119,8 @@ export fn main() {
     later = flag.Duration("in", 0, "how long from now the server is to be believed")
     only = flag.String("only", "", "the one domain the authorities are believed for")
     wanted = flag.String("key", "", "the SHA-256 of the key the server is to have")
-    flag.SetUsage(fn() { ignore(fmt.Fprintln(gos.Stderr(), "usage: trust [-in DURATION] [-only DOMAIN] [-key SHA256] HOST:PORT ROOTS")); flag.PrintDefaults() })
+    flag.setUsage(fn() { ignore(fmt.Fprintln(gos.Stderr(), "usage: trust [-in DURATION] [-only DOMAIN] [-key SHA256] HOST:PORT ROOTS")); flag.PrintDefaults() })
     flag.Parse()
     args = flag.Args()
-    gos.Exit(if len(args) != 2 { flag.ShowUsage(); 2 } else { asked(args[0], args[1], Time.Add(time.Now(), flag.DurationValue(later)), flag.StringValue(only), flag.StringValue(wanted)) })
+    gos.Exit(if len(args) != 2 { flag.showUsage(); 2 } else { asked(args[0], args[1], Time.Add(time.Now(), flag.durationValue(later)), flag.stringValue(only), flag.stringValue(wanted)) })
 }

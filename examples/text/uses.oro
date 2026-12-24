@@ -20,7 +20,7 @@ use go/path/filepath
 use go/strings
 use go/text/template/parse
 use go/text/template/parse/Tree
-use go/text/template/parse/Trees
+use go/text/template/parse/trees
 use go/text/template/parse/Node
 use go/text/template/parse/ListNode
 use go/text/template/parse/ActionNode
@@ -112,15 +112,15 @@ fn file(out, path) {
     case gos.ReadFile(path) {
         result.'err(e) -> { say(path, e); 1 }
         result.'ok(b) -> {
-            t = Tree.SetMode(parse.New(filepath.Base(path)), parse.SkipFuncCheck)
-            trees = Trees.new()
-            case Tree.Parse(t, go.string_of_bytes(b), "", "", trees) {
+            t = Tree.setMode(parse.New(filepath.Base(path)), parse.SkipFuncCheck)
+            all = trees.new()
+            case Tree.Parse(t, go.string_of_bytes(b), "", "", all) {
                 result.'err(e) -> { say(path, e); 1 }
                 result.'ok(u) -> {
-                    names = Trees.Names(trees)
+                    names = trees.names(all)
                     loop i = 0, bad = 0 {
                         i >= len(names) -> bad
-                        else -> again(i + 1, case Trees.At(trees, names[i]) {
+                        else -> again(i + 1, case trees.at(all, names[i]) {
                             'none -> bad
                             'some(tree) -> case Tree.Root(tree) {
                                 'none -> bad

@@ -16,10 +16,14 @@ import (
 	"github.com/hamzamez/oroboros/planted"
 )
 
+// a program of processes is left as it is decided, for its runs to be its meaning's
+func init() { eval.NoSchedule = true }
+
 // processes is a program's functions by their definitions' names, decided.
-func processes(t *testing.T, src string) map[string]*ir.Func {
+func processes(t *testing.T, src string) (*emit.Target, *eval.Unlowered, map[string]*ir.Func) {
 	t.Helper()
-	_, err := staged(t, "go", src)
+	var tg *emit.Target
+	_, err := staged(t, "go", src, func(g *emit.Target) func() { tg = g; return func() {} })
 	var u *eval.Unlowered
 	if !errors.As(err, &u) {
 		t.Fatalf("no program of processes: %v", err)
@@ -28,13 +32,14 @@ func processes(t *testing.T, src string) map[string]*ir.Func {
 	for _, x := range u.Units {
 		fs[x.Local] = x.Func
 	}
-	return fs
+	return tg, u, fs
 }
 
-// runs are the outputs of a program's runs, each chooser one, and how often each was met.
+// runs are the outputs of a program's runs, each chooser one, and how often each was met. What it is made into (ir/schedule.go) runs one way, which is one of them.
 func runs(t *testing.T, src string, n int) map[string]int {
 	t.Helper()
-	fs, out := processes(t, src), map[string]int{}
+	tg, u, fs := processes(t, src)
+	out := map[string]int{}
 	for seed := range n {
 		r := rand.New(rand.NewSource(int64(seed)))
 		var said []string
@@ -46,7 +51,29 @@ func runs(t *testing.T, src string, n int) map[string]int {
 		}
 		out[strings.Join(said, "; ")]++
 	}
+	if one := lowered(t, tg, u, fs); out[one] == 0 && !ir.PlantPassForgets {
+		t.Errorf("made into one function it says %q, and its runs say %v", one, out)
+	}
 	return out
+}
+
+// lowered is what the one function a program of processes is made into says.
+func lowered(t *testing.T, tg *emit.Target, u *eval.Unlowered, fs map[string]*ir.Func) string {
+	t.Helper()
+	if err := u.ToP(tg); err != nil {
+		t.Fatal(err)
+	}
+	f, err := ir.Schedule(tg, fs, "main")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var said []string
+	if err := ir.RunOne(f, 1<<20, func(_ string, args []*big.Int) {
+		said = append(said, strings.Trim(fmt.Sprint(args), "[]"))
+	}); err != nil {
+		said = append(said, err.Error())
+	}
+	return strings.Join(said, "; ")
 }
 
 func only(t *testing.T, what string, got map[string]int, want ...string) {
@@ -342,5 +369,166 @@ func TestAProcesssStepEnds(t *testing.T) {
 	defer func() { ir.PlantAnyRoundAStep = false }()
 	if n, _ := ends(spins); n != 1 {
 		t.Error("planted: every round is a step, and the one that spins is proven all the same")
+	}
+}
+
+// A PROGRAM OF PROCESSES IS MADE INTO ONE FUNCTION (docs/lowering-research.md §4), whose run is one of the program's: runs asks it of every program of this file. Here are those that lean on what it
+// keeps: messages left and taken in the order they came, a lock whose users wait, a process that keeps a table and a text, a row used again by another, and a process watched after it has ended.
+func TestAProgramOfProcessesRuns(t *testing.T) {
+	planted.Beside(t)
+	for what, x := range lean {
+		only(t, what, runs(t, "use go/fmt\n"+x.src, 60), x.says...)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	for name, p := range map[string]*bool{"PlantLeftLost": &ir.PlantLeftLost} {
+		func() {
+			*p = true
+			defer func() { *p = false }()
+			tg, u, fs := processes(t, "use go/fmt\n"+lean["left"].src)
+			if got := lowered(t, tg, u, fs); got == lean["left"].says[0] {
+				t.Errorf("planted, %s: it still says %q", name, got)
+			}
+		}()
+	}
+}
+
+var lean = map[string]struct {
+	src  string
+	says []string
+}{
+	"left": {`set M = 'a(0..999) ∪ 'b(0..999) ∪ 'c
+export fn main() () receive M {
+    loop i = 0 { i == 3 -> (); else -> { send(self, 'a(i)); send(self, 'b(10 * i)); again(i + 1) } }
+    send(self, 'c)
+    receive { 'c -> fmt.Println(99) }
+    loop i = 0 { i == 3 -> (); else -> { receive { 'b(n) -> fmt.Println(n) }; again(i + 1) } }
+    loop i = 0 { i == 3 -> (); else -> { receive { 'a(n) -> fmt.Println(n) }; again(i + 1) } }
+}
+`, []string{"99; 0; 10; 20; 0; 1; 2"}},
+	"lock": {`set ToLock = 'take(Address(ToUser)) ∪ 'give
+set ToUser = 'yours ∪ 'no
+fn lock(n ∈ 0..100) () receive ToLock {
+    loop i = n {
+        i == 0 -> ()
+        else -> {
+            receive { 'take(u) -> send(u, 'yours) }
+            receive { 'give -> () }
+            again(i - 1)
+        }
+    }
+}
+fn user(l ∈ Address(ToLock), boss ∈ Address(0..9)) () receive ToUser {
+    send(l, 'take(self))
+    receive { 'yours -> { send(boss, 1); send(boss, 2) } }
+    send(l, 'give)
+}
+export fn main() () receive 0..9 {
+    l = start(lock(3))
+    loop i = 0 { i == 3 -> (); else -> { ignore(start(user(l, self))); again(i + 1) } }
+    loop i = 0, s = 0 { i == 6 -> fmt.Println(s); else -> { n = receive { n -> n }; again(i + 1, (s + n) % 100) } }
+}
+`, []string{"9"}},
+	"table": {`set M = 'put(Array(0..255), String) ∪ 'end(Address(Int))
+fn keeper(t ∈ Array(0..255), s ∈ String) () receive M {
+    loop u = t, w = s {
+        receive {
+            'put(a, b) -> again(a, b)
+            'end(to) -> { fmt.Println(len(u), if len(u) > 0 { u[0] } else { 0 }); send(to, 5) }
+        }
+    }
+}
+export fn main() () receive Int {
+    p = start(keeper(array { 1, 2 }, "a"))
+    send(p, 'put(array { 7, 8, 9 }, "b"))
+    send(p, 'end(self))
+    receive { n -> fmt.Println(n) }
+}
+`, []string{"3 7; 5"}},
+	"again": {`fn one(k ∈ 0..1000, boss ∈ Address(0..1000)) () { send(boss, k) }
+export fn main() () receive 0..1000 {
+    loop i = 0, s = 0 {
+        i == 5 -> fmt.Println(s)
+        else -> {
+            ignore(start(one(i, self))); ignore(start(one(1, self)))
+            a = receive { k -> k }
+            b = receive { k -> k }
+            again(i + 1, (s + a + b) % 100000)
+        }
+    }
+}
+`, []string{"15"}},
+	"ended before it is watched": {`set M = 'ended(Ending) ∪ 'said
+fn work(n ∈ 0..9, boss ∈ Address(M)) () { send(boss, 'said); if n == 3 { abandon("three") } else { () } }
+fn how(e ∈ Ending) (0..9) { case e { 'finished -> 1; 'crashed -> 2 } }
+export fn main() () receive M {
+    p = start(work(3, self))
+    q = start(work(4, self))
+    receive { 'said -> () }
+    receive { 'said -> () }
+    watch(p, 'ended)
+    a = receive { 'ended(e) -> how(e) }
+    watch(q, 'ended)
+    b = receive { 'ended(e) -> how(e) }
+    fmt.Println(a, b)
+}
+`, []string{"2 1"}},
+}
+
+// A PROCESS IS CUT WHERE IT WAITS (lowering-research §2): what is needed after is kept, each name in a place of its own, and a piece that only goes to another is none.
+func TestAProcessIsCut(t *testing.T) {
+	planted.Beside(t)
+	const src = `use go/fmt
+fn p(to ∈ Address(0..9)) () receive 0..9 {
+    a = receive { n -> n }
+    b = receive { n -> n }
+    if a < b { c = receive { n -> n }; send(to, c) } else { () }
+    send(to, a); send(to, b)
+    loop i = 0 { // what follows the choice only goes round again
+        i == 3 -> ()
+        else -> { if i == 1 { d = receive { n -> n }; send(to, d) } else { () }; again(i + 1) }
+    }
+}
+export fn main() () receive 0..9 {
+    q = start(p(self))
+    send(q, 3); send(q, 5); send(q, 7); send(q, 8)
+    x = receive { n -> n }
+    y = receive { n -> n }
+    z = receive { n -> n }
+    w = receive { n -> n }
+    fmt.Println(x, y, z, w)
+}
+`
+	size := func() (n int, says string) {
+		tg, u, fs := processes(t, src)
+		if err := u.ToP(tg); err != nil {
+			t.Fatal(err)
+		}
+		f, err := ir.Schedule(tg, fs, "main")
+		if err != nil {
+			t.Fatal(err)
+		}
+		f.Walk(func(r *ir.Region) { n += len(r.Stmts) })
+		return n, lowered(t, tg, u, fs)
+	}
+	n, says := size()
+	if says != "7 3 5 8" {
+		t.Errorf("says %q", says)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantSlotsShared = true
+	_, shared := size()
+	ir.PlantSlotsShared = false
+	if shared == says {
+		t.Error("planted: two names in one place, and the answer stands")
+	}
+	ir.PlantEntriesKept = true
+	kept, same := size()
+	ir.PlantEntriesKept = false
+	if kept <= n || same != says {
+		t.Errorf("planted: every entry its own piece, %d statements where there were %d, and it says %q", kept, n, same)
 	}
 }

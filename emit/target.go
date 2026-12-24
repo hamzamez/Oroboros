@@ -90,6 +90,8 @@ type Prim struct {
 	// Unit says a program function's declared result is `()`: the IR's is 0, the unit's
 	// one value, and in the residual the call is the unit, as the definition was.
 	Unit bool
+	// Msg is, of a process's operation, how its messages are held (process.go).
+	Msg *Message
 	// Variadic is declared `variadic`: the host function takes a LIST as its
 	// last parameter, f : X × T* → B, the parameter a table and the template
 	// spreading it (`%s...`). A call's trailing arguments are the list, and
@@ -3751,12 +3753,21 @@ func primOf(d *core.HostDecl, path string) (Prim, error) {
 	return p, nil
 }
 
+// ListHole is the hole of a template's last argument, `%s`, or `%[2]s` where a template says one of its arguments twice.
+func (p Prim) ListHole() string {
+	if n := fmt.Sprintf("%%[%d]s", len(p.Args)); strings.Contains(p.Form, n) {
+		return n
+	}
+	return "%s"
+}
+
 // checkVariadic is a variadic declaration's shape (spec/variadic.md §2): its
 // last parameter is the list, a table, and its template spreads the last hole.
 // A spread is how a host spells a variadic call, so a template that spreads is
 // declared variadic, and one without the other is refused.
 func checkVariadic(p Prim, path string) error {
-	spreads := strings.Contains(p.Form, "%s...") || strings.Contains(p.Form, "...%s") // Go's `f(xs...)`, and JavaScript's `f(...xs)`
+	hole := p.ListHole()
+	spreads := strings.Contains(p.Form, hole+"...") || strings.Contains(p.Form, "..."+hole) // Go's `f(xs...)`, and JavaScript's `f(...xs)`
 	switch {
 	case p.Variadic && (len(p.Args) == 0 || !strings.HasPrefix(p.Args[len(p.Args)-1], "array ")):
 		return fmt.Errorf("%s: %s is variadic, so its last parameter is the list, a table Array(T); "+

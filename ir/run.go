@@ -68,6 +68,8 @@ type interp struct {
 	quiet bool
 	// world, when set, is where the process this runs is (world.go)
 	world *process
+	// whole has a table made of values keep each whole, a text or a table among them (world.go, RunOne)
+	whole bool
 	// budget is the regions a run may enter, 0 for the tests' 200,000 (closed.go gives a compile's)
 	budget int
 }
@@ -367,6 +369,9 @@ func (in *interp) stmt(s *Stmt) {
 		out := cval{tab: true}
 		for k := range s.Args {
 			out.arr = append(out.arr, a(k).i)
+			if in.whole {
+				out.els = append(out.els, a(k))
+			}
 		}
 		one(out)
 	case OSet:

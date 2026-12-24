@@ -166,19 +166,7 @@ func (w *Processes) begin(name string, args []cval) int {
 		}
 		in := &interp{f: f, env: make([]cval, f.NV()), seen: map[V]*obs{}, world: p, quiet: true, budget: 1 << 30}
 		in.host = func(n string, args []cval) ([]cval, bool) {
-			if w.Say == nil || n == "abandon" {
-				return nil, false
-			}
-			var ns []*big.Int
-			for _, a := range args {
-				if a.tab {
-					ns = append(ns, a.arr...)
-				} else if a.i != nil {
-					ns = append(ns, a.i)
-				}
-			}
-			w.Say(n, ns)
-			return []cval{intv(0), intv(0), intv(0)}, true
+			return says(w.Say, n, args)
 		}
 		for i, v := range f.Params {
 			in.bind(v, args[i])
@@ -186,6 +174,78 @@ func (w *Processes) begin(name string, args []cval) int {
 		in.region(f.Body)
 	}()
 	return p.id
+}
+
+// says is a host's operation as a run has it: said, and answered by 0.
+func says(say func(string, []*big.Int), n string, args []cval) ([]cval, bool) {
+	if say == nil || n == "abandon" {
+		return nil, false
+	}
+	var ns []*big.Int
+	for _, a := range args {
+		if a.tab {
+			ns = append(ns, a.arr...)
+		} else if a.i != nil {
+			ns = append(ns, a.i)
+		}
+	}
+	say(n, ns)
+	return []cval{intv(0), intv(0), intv(0)}, true
+}
+
+// RunOne runs the one function a program of processes is made into (schedule.go), the tables that grow by their laws: T*'s, targets/go/proc.oro's.
+func RunOne(f *Func, budget int, say func(name string, args []*big.Int)) (err error) {
+	defer func() {
+		switch x := recover().(type) {
+		case nil:
+		case error:
+			err = x
+		default:
+			err = fmt.Errorf("%v", x)
+		}
+	}()
+	in := &interp{f: f, env: make([]cval, f.NV()), seen: map[V]*obs{}, quiet: true, whole: true, budget: budget}
+	var vecs [][]cval
+	in.host = func(n string, args []cval) ([]cval, bool) {
+		op, ok := strings.CutPrefix(strings.TrimPrefix(n, "#raw:"), "proc/vec")
+		if !ok {
+			return says(say, n, args)
+		}
+		op, _, _ = strings.Cut(op[1:], "#")
+		if op == "empty" {
+			vecs = append(vecs, nil)
+			return []cval{intv(int64(len(vecs) - 1))}, true
+		}
+		v := &vecs[args[0].i.Int64()]
+		at := func() int {
+			i := args[1].i.Int64()
+			if i < 0 || i >= int64(len(*v)) {
+				panic(outside("%s at %d of %d", op, i, len(*v)))
+			}
+			return int(i)
+		}
+		switch op {
+		case "push":
+			*v = append(*v, args[1].els...)
+			return nil, true
+		case "at":
+			return []cval{(*v)[at()]}, true
+		case "put":
+			(*v)[at()] = args[2]
+			return nil, true
+		case "size":
+			return []cval{intv(int64(len(*v)))}, true
+		case "cut":
+			if n := args[1].i.Int64(); n < 0 || n > int64(len(*v)) {
+				panic(outside("cut to %d of %d", n, len(*v)))
+			}
+			*v = append([]cval(nil), (*v)[:args[1].i.Int64()]...)
+			return nil, true
+		}
+		return nil, false
+	}
+	in.region(f.Body)
+	return nil
 }
 
 // awaits stops p until the world has it go on.

@@ -28,3 +28,18 @@ var PlantAddressCovariant bool
 
 // ProcessKind is the kind of a process's operation, `#receive:M` and the others (eval/process.go): a call no host has, which the cut takes away before a printer.
 const ProcessKind = "process"
+
+// Message is how a set's elements are held as messages: the constructors of a variant, each its number in the set and which of the call's parts are its payload's, or one of no number, all of whose parts are its own. The first part of
+// a variant's is its number.
+type Message struct {
+	Of    string
+	Parts int
+	Ctors []Ctor
+}
+
+// Ctor is one: Key names it in the whole program, since an address is given where fewer messages are sent (contravariance), and who sends and who takes read it alike.
+type Ctor struct {
+	Key  string
+	Tag  int64 // −1 for the one of a set that is no variant
+	Took []int
+}

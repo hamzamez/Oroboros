@@ -44,13 +44,48 @@ func (e *ev) partsOf(ty string) []string {
 	return out
 }
 
+// messageOf is how an element of ty is held as a message, by unknown's parts.
+func (e *ev) messageOf(ty string) *emit.Message {
+	m := &emit.Message{Of: ty, Parts: len(e.partsOf(ty))}
+	name, args := ty, []string(nil)
+	if f, as, ok := core.Applied(ty); ok {
+		name, args = f, as
+	}
+	s := e.p.Sums[name]
+	if s == nil || len(s.Variants) == 0 {
+		one := emit.Ctor{Tag: -1}
+		for i := range m.Parts {
+			one.Took = append(one.Took, i)
+		}
+		m.Ctors = []emit.Ctor{one}
+		return m
+	}
+	at := []int{1}
+	for _, st := range s.SlotTypes(args) {
+		at = append(at, at[len(at)-1]+len(e.partsOf(st)))
+	}
+	path := core.WordsOf(name)
+	for _, v := range s.Variants {
+		c := emit.Ctor{Key: path + core.TagSym(v.Name)}
+		t, _ := intOf(e.global(c.Key + "#tag"))
+		c.Tag = t.Int64()
+		if j := s.SlotOf(v.Name); j >= 0 {
+			for i := at[j]; i < at[j+1]; i++ {
+				c.Took = append(c.Took, i)
+			}
+		}
+		m.Ctors = append(m.Ctors, c)
+	}
+	return m
+}
+
 // received is `#receive()`: a call whose results are an unknown of M.
 func (e *ev) received() Val {
 	m := e.messages
 	if m == "" {
 		e.refuse("`receive` in a function whose header does not say what its process takes, `receive M` (ADR 0272)")
 	}
-	p := e.operation(core.ReceiveName+":"+m, emit.Prim{Results: e.partsOf(m)})
+	p := e.operation(core.ReceiveName+":"+m, emit.Prim{Results: e.partsOf(m), Msg: e.messageOf(m)})
 	var vs []ir.V
 	v := e.unknown(m, &vs)
 	e.hostN++ // another process may have run: what a slot held may be written from here
@@ -107,7 +142,7 @@ func (e *ev) sent(as []Val) Val {
 	if e.cur.closed {
 		return tup{}
 	}
-	p := e.operation(core.SendName+":"+n, emit.Prim{Args: append([]string{e.p.Addressed(n)}, e.partsOf(n)...), Result: core.UnitType})
+	p := e.operation(core.SendName+":"+n, emit.Prim{Args: append([]string{e.p.Addressed(n)}, e.partsOf(n)...), Result: core.UnitType, Msg: e.messageOf(n)})
 	e.host(p.Name, p, append([]Val{a}, e.partsGiven(m, n)...))
 	return tup{}
 }
@@ -148,7 +183,7 @@ func (e *ev) watched(as []Val) Val {
 		given = append(given, e.partsGiven(e.intoSet(v, m, "watch", "m"), m)...)
 	}
 	parts := e.partsOf(m)
-	p := e.operation(core.WatchName+":"+m, emit.Prim{Args: append(append([]string{core.AddressIn(core.EmptyType)}, parts...), parts...), Result: core.UnitType})
+	p := e.operation(core.WatchName+":"+m, emit.Prim{Args: append(append([]string{core.AddressIn(core.EmptyType)}, parts...), parts...), Result: core.UnitType, Msg: e.messageOf(m)})
 	e.host(p.Name, p, given)
 	return tup{}
 }
@@ -226,10 +261,50 @@ func (p *Program) begins(f string) {
 // PlantProcessesPrinted gives a printer the calls of a process's operations, which none has a word for (TestAProgramOfProcessesIsDecided).
 var PlantProcessesPrinted bool
 
+// NoSchedule leaves a program of processes as they are, an Unlowered, for the world of ir/world.go to run: set by the tests of ir/staged before any runs.
+var NoSchedule bool
+
+// scheduled is out with its processes made one function of each entry that starts one (ir/schedule.go), or, where the target has no table that grows, not.
+func scheduled(tg *emit.Target, prefix string, out []Unit) ([]Unit, error) {
+	if _, ok := tg.Prims.Get("proc/vec.push"); !ok || NoSchedule {
+		return nil, &Unlowered{prefix, out}
+	}
+	fs := map[string]*ir.Func{}
+	for _, u := range out {
+		fs[u.def] = u.Func
+	}
+	if err := (&Unlowered{prefix, out}).ToP(tg); err != nil {
+		return nil, err
+	}
+	var kept []Unit
+	for _, u := range out {
+		if !u.entry {
+			continue
+		}
+		f, err := ir.Schedule(tg, fs, u.def)
+		if err != nil {
+			return nil, err
+		}
+		u.Func = f
+		kept = append(kept, u)
+	}
+	return kept, nil
+}
+
 // Unlowered is a program of processes, decided, whose functions no target runs yet: Units has them, as the world of ir/world.go runs them.
 type Unlowered struct {
 	prefix string
 	Units  []Unit
+}
+
+// ToP chooses the representations of its functions, as ir.Schedule asks.
+func (u *Unlowered) ToP(tg *emit.Target) error {
+	for _, x := range u.Units {
+		if err := ir.ToP(tg, x.Func); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func (u *Unlowered) Error() string {

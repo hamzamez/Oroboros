@@ -81,6 +81,10 @@ var PlantBoundUnsubstituted bool
 // PlantClaimUninstanced leaves a function's own sets as the declaration writes them, as before (TestAFunctionsSetsAreInstanced).
 var PlantClaimUninstanced bool
 
+// processTables is the module the compiler keeps a program's processes in: the scheduler alone names it, at any representation a value has, a table's among them,
+// where a program's set at a static parameter is one the target declares.
+const processTables = "proc/vec."
+
 // Instantiate makes f's instance at args, registers it, and returns its name.
 func (tg *Target) Instantiate(f string, args []string) (string, error) {
 	p, ok := tg.Prims.Get(f)
@@ -96,9 +100,10 @@ func (tg *Target) Instantiate(f string, args []string) (string, error) {
 		return name, nil
 	}
 	sigma := map[string]string{}
+	ours := strings.HasPrefix(f, processTables) || strings.HasPrefix(f, "#raw:proc/vec:")
 	for i, sp := range p.Static {
 		a := args[i]
-		if !tg.IsSet(a) {
+		if !tg.IsSet(a) && !ours {
 			return "", fmt.Errorf("%s's static parameter %s is given %s, which is not a set this target "+
 				"declares (spec/typevalues.md §1)", core.ShowName(spelled(f)), sp.Name, core.ShowSet(a))
 		}
@@ -114,7 +119,7 @@ func (tg *Target) Instantiate(f string, args []string) (string, error) {
 				return n
 			})
 		}
-		if bound != "" && !tg.Subsumes(a, bound) {
+		if bound != "" && !ours && !tg.Subsumes(a, bound) {
 			return "", fmt.Errorf("%s applied to %s: its static parameter %s ⊆ %s, and "+
 				"%s is not a subset of %s — the target declares no `axiom %s ⊆ %s` (spec/typevalues.md §5)",
 				core.ShowName(spelled(f)), core.ShowSet(a), sp.Name, core.ShowSet(bound), core.ShowSet(a),

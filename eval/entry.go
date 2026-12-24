@@ -6,6 +6,7 @@ import (
 	"math/big"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/hamzamez/oroboros/core"
@@ -820,6 +821,36 @@ func run(tg *emit.Target, r *core.Resolved, checked bool, note func(string), gen
 			return nil, nil, "", named(err)
 		}
 		return nil, nil, "", err
+	}
+	// WHAT IT STARTS is a function beside it, and may start others; the program is the one they are made into (process.go)
+	us := []Unit{{Name: "oro-main", Local: "main", def: entry, entry: true, Func: f}}
+	for i := 0; i < len(p.started); i++ {
+		q := p.started[i]
+		f, l, _, err := p.completed(q, "oro-"+q[strings.LastIndex(q, ".")+1:], sigs, checked, note, nil, func(f *ir.Func, l *ir.Legality, _ func(string)) error {
+			if err := l.RefusalUnder(q, tg, checked); err != nil {
+				return err
+			}
+			if err := l.SizeRefusal(q, tg); err != nil {
+				return err
+			}
+			ir.SelectShifts(tg, f)
+			if p.blocks {
+				return ir.Final(tg, f)
+			}
+			return nil
+		})
+		if err != nil {
+			return nil, nil, "", err
+		}
+		leg.Add(*l)
+		us = append(us, Unit{Name: f.Name, Local: q, def: q, Func: f})
+	}
+	if slices.ContainsFunc(us, func(u Unit) bool { return ir.HasProcesses(u.Func) }) {
+		if us, err = scheduled(tg, "main", us); err != nil {
+			return nil, nil, "", err
+		}
+		f = us[0].Func
+		ir.Canonicalize(f)
 	}
 	if b, _ := tg.ResolveBackend(); p.blocks {
 		if _, err := ir.Outline(tg, p.outlineAt(b)); err != nil {

@@ -25,6 +25,9 @@ type Unit struct {
 	Code string
 	// Local is the export's own name, a triple's runtime entry's symbol (ADR 0123)
 	Local string
+	// def is the definition it is of, and entry says one of the program's entry points is, where another is what a process does
+	def   string
+	entry bool
 	// Leg is what the decision proved of the entry, every instance counted (`oro check` reads it)
 	Leg *ir.Legality
 }
@@ -191,7 +194,7 @@ func compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 	// each entry's refusal is its own: where every one is asked for, the next is asked too
 	one := func(q string) error {
 		local := strings.TrimSuffix(q[strings.LastIndex(q, ".")+1:], core.OwnSuffix)
-		u := Unit{Name: prefix + "-" + local, Local: local}
+		u := Unit{Name: prefix + "-" + local, Local: local, def: q, entry: slices.Contains(r.Exports, q)}
 		// an entry point's header is refused at the line it is written on
 		at := u.Name
 		if d := r.Defs[q]; d != nil && d.Line > 0 && !PlantHeaderLineUnsaid {
@@ -283,8 +286,10 @@ func compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 	if all != nil {
 		return nil, nil
 	}
-	if len(p.started) > 0 && !PlantProcessesPrinted {
-		return nil, &Unlowered{prefix, out}
+	if !PlantProcessesPrinted && slices.ContainsFunc(out, func(u Unit) bool { return ir.HasProcesses(u.Func) }) {
+		if out, err = scheduled(tg, prefix, out); err != nil {
+			return nil, err
+		}
 	}
 	// the blocks of every entry point are calls, then each is printed
 	if p.blocks {

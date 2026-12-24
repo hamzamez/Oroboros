@@ -1130,14 +1130,14 @@ func (p *printer) call(s *ir.Stmt) {
 	if q.Variadic && len(s.Args) > 0 && p.words[s.Args[len(s.Args)-1]] != nil {
 		lit := p.words[s.Args[len(s.Args)-1]]
 		refs := p.refs(s.Args[:len(s.Args)-1])
-		form := written
+		form, hole := written, q.ListHole()
 		if elems := p.elements(lit); len(elems) > 0 {
-			form = strings.Replace(form, "%s...", "%s", 1)
+			form = strings.Replace(form, hole+"...", hole, 1)
 			refs = append(refs, strings.Join(elems, ", "))
-		} else if strings.Contains(form, ", %s...") {
-			form = strings.Replace(form, ", %s...", "", 1)
+		} else if strings.Contains(form, ", "+hole+"...") {
+			form = strings.Replace(form, ", "+hole+"...", "", 1)
 		} else {
-			form = strings.Replace(form, "%s...", "", 1)
+			form = strings.Replace(form, hole+"...", "", 1)
 		}
 		expr = emit.Fill(form, refs...)
 	}

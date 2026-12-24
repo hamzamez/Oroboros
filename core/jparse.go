@@ -3156,6 +3156,19 @@ func choice(c Expr, a, b Tail) Tail {
 	return &TIf{C: c, A: a, B: b}
 }
 
+// unguarded reads a loop's body that has no guard, `loop { receive { … } }`, as the block it is: the loop of the one arm `else`. A block that never says `again` is no loop's
+// body, and what was wrong with it as arms is said. The reader stands after it where it was one, and where it stood where not.
+func (p *parser) unguarded(at parser) (Tail, bool) {
+	stood := *p
+	*p = at
+	b, err := p.block()
+	if _, value := b.(Expr); err != nil || value {
+		*p = stood
+		return nil, false
+	}
+	return b, true
+}
+
 // jumpingOperand refuses a choice with an arm that jumps where a value is wanted.
 func jumpingOperand(line int) error {
 	return fmt.Errorf("line %d: a choice (`case`, `if`) with an arm that jumps is a tail, and stands only where a tail "+
@@ -3290,7 +3303,7 @@ func (p *parser) arms(scrut Expr) (Tail, error) {
 func (p *parser) loopUnlined() (Expr, error) {
 	l := &Loop{}
 	line := p.peek().line
-	for {
+	for !p.is("{") { // of no variables, a loop's state is ()
 		l.Vars = append(l.Vars, p.name())
 		if err := p.expect("="); err != nil {
 			return nil, err
@@ -3311,6 +3324,7 @@ func (p *parser) loopUnlined() (Expr, error) {
 		}
 		l.Invariant = inv
 	}
+	at := *p
 	if err := p.expect("{"); err != nil {
 		return nil, err
 	}
@@ -3325,6 +3339,12 @@ func (p *parser) loopUnlined() (Expr, error) {
 			arm.Else = true
 		} else {
 			g, err := p.expr()
+			if len(l.Arms) == 0 && (err != nil || !p.is("->")) {
+				if b, ok := p.unguarded(at); ok {
+					l.Arms = []LoopArm{{Else: true, Body: b}}
+					return l, tailOK(b, len(l.Vars), line)
+				}
+			}
 			if err != nil {
 				return nil, err
 			}

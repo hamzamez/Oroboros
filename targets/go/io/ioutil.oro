@@ -5,7 +5,7 @@
 // FileInfo of each entry, sorted by name, where os.ReadDir answers a DirEntry and asks for no FileInfo. New programs call those.
 module go/io/ioutil {
     use result
-    pub fn ReadAll(r ∈ `go/io`.Reader) (t ∈ result.Result(Array(0..255), error)) ensure t ↦ _ { host expr "ioutil.ReadAll(${r})" import "io/ioutil" }
+    pub fn ReadAll(r ∈ `go/io`.Reader) (t ∈ Array(0..255), e ∈ result.Result((), error)) ensure t ↦ _ { host expr "ioutil.ReadAll(${r})" import "io/ioutil" }
     pub fn ReadFile(filename ∈ bytestring) (r ∈ result.Result(Array(0..255), error)) ensure r ↦ _ { host expr "ioutil.ReadFile(${filename})" import "io/ioutil" }
     pub fn WriteFile(filename ∈ bytestring, data ∈ Array(0..255), perm ∈ 0..2^32-1) (result.Result((), error)) ensure data' == data && data' ↦ _ {
         host expr "ioutil.WriteFile(${filename}, ${data}, fs.FileMode(${perm}))" import "io/ioutil" "io/fs"

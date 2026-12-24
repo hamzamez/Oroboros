@@ -38,6 +38,7 @@ module go/archive/zip {
     use result
     pub set Writer = host "*zip.Writer"
     pub set Compressor = fn(w ∈ `go/io`.Writer) (result.Result(`go/io`.WriteCloser, error))
+    // for every archive of the process; Go panics where the method has one, as Store and Deflate have
     pub fn RegisterCompressor(method ∈ 0..2^16-1, comp ∈ Compressor) () { host stmt "zip.RegisterCompressor(uint16(${method}), ${comp})" import "archive/zip" }
     pub set Reader = host "*zip.Reader"
     pub set ReadCloser = host "*zip.ReadCloser"
@@ -146,8 +147,8 @@ module go/archive/zip {
         pub fn SetReaderVersion(self ∈ FileHeader, x ∈ 0..2^16-1) (FileHeader) { host stmt "${self}.ReaderVersion = uint16(${x})" import "archive/zip" }
         pub fn SetModified(self ∈ FileHeader, x ∈ `go/time`.Time) (FileHeader) { host stmt "${self}.Modified = ${x}" import "archive/zip" }
         pub fn SetCRC32(self ∈ FileHeader, x ∈ 0..2^32-1) (FileHeader) { host stmt "${self}.CRC32 = uint32(${x})" import "archive/zip" }
-        pub fn SetCompressedSize64(self ∈ FileHeader, x ∈ 0..2^64-1) (FileHeader) { host stmt "${self}.CompressedSize64 = ${x}" import "archive/zip" }
-        pub fn SetUncompressedSize64(self ∈ FileHeader, x ∈ 0..2^64-1) (FileHeader) { host stmt "${self}.UncompressedSize64 = ${x}" import "archive/zip" }
+        pub fn SetCompressedSize64(self ∈ FileHeader, x ∈ 0..2^64-1) (FileHeader) { host stmt "${self}.CompressedSize64 = uint64(${x})" import "archive/zip" }
+        pub fn SetUncompressedSize64(self ∈ FileHeader, x ∈ 0..2^64-1) (FileHeader) { host stmt "${self}.UncompressedSize64 = uint64(${x})" import "archive/zip" }
         pub fn SetExternalAttrs(self ∈ FileHeader, x ∈ 0..2^32-1) (FileHeader) { host stmt "${self}.ExternalAttrs = uint32(${x})" import "archive/zip" }
     }
 }

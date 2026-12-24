@@ -114,7 +114,8 @@ module go/math/big {
         pub fn Xor(x ∈ big, y ∈ big) (big) pure { host expr "new(big.Int).Xor(${x}, ${y})" import "math/big" }
         pub fn AndNot(x ∈ big, y ∈ big) (big) pure { host expr "new(big.Int).AndNot(${x}, ${y})" import "math/big" }
         pub fn Not(x ∈ big) (big) pure { host expr "new(big.Int).Not(${x})" import "math/big" }
-        pub fn Lsh(x ∈ big, n ∈ 0..2^64-1) (big) pure { host expr "new(big.Int).Lsh(${x}, uint(${n}))" import "math/big" }
+        // of 2⁴⁵ places at most, 2⁴² bytes; Go panics where the number has no room in a slice, 2⁴⁸ bytes
+        pub fn Lsh(x ∈ big, n ∈ 0..2^45) (big) pure { host expr "new(big.Int).Lsh(${x}, uint(${n}))" import "math/big" }
         pub fn Rsh(x ∈ big, n ∈ 0..2^64-1) (big) pure { host expr "new(big.Int).Rsh(${x}, uint(${n}))" import "math/big" }
         // x with bit i set to b
         pub fn SetBit(x ∈ big, i ∈ Word, b ∈ 0..2^64-1) (big) pure where i >= 0 && b <= 1 {
@@ -135,8 +136,9 @@ module go/math/big {
         pub fn ModInverse(g ∈ big, n ∈ big) (Option(big)) pure where n > 0 {
             host expr "func() (*big.Int, bool) { r := new(big.Int).ModInverse(${g}, ${n}); return r, r != nil }()" import "math/big" comma_ok
         }
-        // a square root of x mod the prime p, none where x is no square mod p
-        pub fn ModSqrt(x ∈ big, p ∈ big) (Option(big)) pure where p > 0 {
+        // a square root of x mod the prime p, none where x is no square mod p. Go panics on an even p, does not answer of 1, and of an odd p that is no prime
+        // answers what is no root, or, as of a square, never
+        pub fn ModSqrt(x ∈ big, p ∈ big) (Option(big)) pure where p > 1 && p % 2 != 0 {
             host expr "func() (*big.Int, bool) { r := new(big.Int).ModSqrt(${x}, ${p}); return r, r != nil }()" import "math/big" comma_ok
         }
         // the numeral s in base b, none where s is no numeral; base 0 reads Go's prefixes
@@ -279,8 +281,8 @@ module go/math/big {
 
     pub set Float = host "*big.Float"
     pub set ErrNaN = host "big.ErrNaN"
-    // x exactly, of 53 bits, to the nearest even. Go panics on a NaN, which no F64 of the language is
-    pub fn NewFloat(x ∈ float64) (Float) { host expr "big.NewFloat(${x})" import "math/big" }
+    // x exactly, of 53 bits, to the nearest even. Go panics on a NaN, so x is an F64; SetInf makes an infinity
+    pub fn NewFloat(x ∈ F64) (Float) { host expr "big.NewFloat(${x})" import "math/big" }
     // a new Float of prec bits and a mode, set as Float.Parse sets it
     pub fn ParseFloat(s ∈ bytestring, base ∈ Word, prec ∈ 0..2^64-1, mode ∈ 0..5) (result.Result(Float × 0..16, error)) where base == 0 || base == 2 || base == 8 || base == 10 || base == 16 {
         host expr "big.ParseFloat(${s}, int(${base}), uint(${prec}), big.RoundingMode(${mode}))" import "math/big"
@@ -311,7 +313,7 @@ module go/math/big {
         pub fn SetInt(self ∈ Float, x ∈ big) (Float) { host stmt "${self}.SetInt(${x})" import "math/big" }
         pub fn SetInt64(self ∈ Float, x ∈ Word) (Float) { host stmt "${self}.SetInt64(int64(${x}))" import "math/big" }
         pub fn SetUint64(self ∈ Float, x ∈ 0..2^64-1) (Float) { host stmt "${self}.SetUint64(uint64(${x}))" import "math/big" }
-        pub fn SetFloat64(self ∈ Float, x ∈ float64) (Float) { host stmt "${self}.SetFloat64(${x})" import "math/big" }
+        pub fn SetFloat64(self ∈ Float, x ∈ F64) (Float) { host stmt "${self}.SetFloat64(${x})" import "math/big" }
         pub fn SetRat(self ∈ Float, x ∈ Rat) (Float) { host stmt "${self}.SetRat(${x})" import "math/big" }
         // −∞ where signbit, else +∞
         pub fn SetInf(self ∈ Float, signbit ∈ Bool) (Float) { host stmt "${self}.SetInf(${signbit})" import "math/big" }

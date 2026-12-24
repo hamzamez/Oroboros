@@ -75,7 +75,7 @@ module go/encoding/base64 {
         }
         // A WRITE-BORROW: E(src) into dst[0, EncodedLen(len src)).
         pub fn Encode(self ∈ Encoding, dst ∈ Array(0..255) inout, src ∈ Array(0..255)) (Encoding)
-                where 4 * ((len(src) + 2) / 3) <= len(dst) ensure len(dst') == len(dst) && src' == src {
+                where `go/encoding/base64/Encoding`.EncodedLen(self, len(src)) <= len(dst) ensure len(dst') == len(dst) && src' == src {
             host stmt "${self}.Encode(${dst}, ${src})" import "encoding/base64"
         }
         pub fn AppendEncode(self ∈ Encoding, dst ∈ Array(0..255) inout, src ∈ Array(0..255))
@@ -89,7 +89,7 @@ module go/encoding/base64 {
         // A PARTIAL SUCCESS: the bytes decoded before a bad one come with the error.
         pub fn Decode(self ∈ Encoding, dst ∈ Array(0..255) inout, src ∈ Array(0..255))
                 (n ∈ 0..2^63-1, r ∈ result.Result((), error))
-                where 3 * (len(src) / 4) + 2 <= len(dst) ensure n <= len(dst') && len(dst') == len(dst) && src' == src {
+                where `go/encoding/base64/Encoding`.DecodedLen(self, len(src)) <= len(dst) ensure n <= len(dst') && len(dst') == len(dst) && src' == src {
             host expr "${self}.Decode(${dst}, ${src})" import "encoding/base64"
         }
         pub fn AppendDecode(self ∈ Encoding, dst ∈ Array(0..255) inout, src ∈ Array(0..255))

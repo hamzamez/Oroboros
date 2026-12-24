@@ -27,7 +27,7 @@
 // 128 and Y is it, and back, so the map fixes the grey axis; elsewhere YCbCrToRGB after RGBToYCbCr is near and no identity. CMYK takes the
 // greatest of the three out as black, K = 255 − max, and says the rest as what each ink takes of it.
 //
-// A PALETTE is a finite set of colours, its model the nearest of them, below.
+// A PALETTE is a finite set of colours, never empty here, its model the nearest of them, below.
 //
 // EVERY NAME IS DECLARED. A MODEL is an idempotent map of colours where it is one of Go's; MODELFUNC(f) is whatever f is, a function of the program's the host keeps and calls at each
 // Convert. That it must be pure has no spelling on a host's arrow, so Convert is not pure: a model of a function that prints is asked as often as it is written.
@@ -180,8 +180,9 @@ module go/image/color {
     pub fn NYCbCrAOf(y ∈ 0..255, cb ∈ 0..255, cr ∈ 0..255, a ∈ 0..255) (`go/image/color`.NYCbCrA) pure {
         host expr "(color.NYCbCrA{YCbCr: color.YCbCr{Y: uint8(${y}), Cb: uint8(${cb}), Cr: uint8(${cr})}, A: uint8(${a})})" import "image/color"
     }
-    // a palette of the given colours, Go's conversion of a []Color (color.Palette is that slice by name)
-    pub fn PaletteOf(cs ∈ Array(Color)) (Palette) pure { host expr "color.Palette(${cs})" import "image/color" }
+    // a palette of the given colours, Go's conversion of a []Color (color.Palette is that slice by name). It has one at least: Go's Convert and
+    // a Paletted's At answer a nil Color of an empty one, and FloydSteinberg PANICS on it
+    pub fn PaletteOf(cs ∈ Array(Color)) (Palette) pure where len(cs) >= 1 { host expr "color.Palette(${cs})" import "image/color" }
     // A PALETTE is a finite set of colours and a projection onto it, the nearest point: Index(c) is the first i minimizing
     // Σ sqDiff over the four 16-bit channels, sqDiff(x, y) = ⌊(x − y)²/4⌋; Convert(c) = p[Index(c)], so Convert ∘ Convert =
     // Convert, a retraction onto the palette, and a palette of distinct colours fixes each of its own

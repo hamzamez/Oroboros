@@ -47,7 +47,7 @@ fn forms(s) {
 
 fn texts(o) {
     case v2.GetOption(Bool)(o, fn(v) { v2.Deterministic(v) }) { 'some(b) -> ignore(fmt.Println("deterministic", b)); 'none -> ignore(fmt.Println("deterministic, not said")) }
-    case v2.GetOption(go.bytestring)(o, fn(v) { jsontext.WithIndent(v) }) { 'some(s) -> ignore(fmt.Println("indent", len(s))); 'none -> ignore(fmt.Println("indent, not said")) }
+    case v2.GetOption(go.bytestring)(o, fn(v) { jsontext.WithIndent("") }) { 'some(s) -> ignore(fmt.Println("indent", len(s))); 'none -> ignore(fmt.Println("indent, not said")) }
 }
 
 export fn main() {

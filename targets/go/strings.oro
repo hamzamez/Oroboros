@@ -1,7 +1,7 @@
 // Go's `strings`: functions on Go's strings, under Go's names.
 //
-//   (use go/strings)
-//   (strings.Fields text)   ((strings.Cut s ":") (fn (before after found) …))
+//   use go/strings
+//   strings.Fields(text)   (before, after, found) = strings.Cut(s, ":")
 //
 // THE ALGEBRA, BEFORE THE NAMES. A Go string is a byte sequence: the free
 // monoid B* over bytes, with concatenation and "". Ours is Σ*, the free monoid
@@ -36,7 +36,7 @@
 //   NewReplacer takes the pairs FLATTENED, old₁ new₁ old₂ new₂ …, as a variadic,
 //   ...string, which is the free monoid B** on strings: inside the function its
 //   value is a []string, and Go's own spread f(s...) passes one unchanged. So
-//   it is ONE declaration over a table, (array bytestring), every length at
+//   it is ONE declaration over a table, Array(bytestring), every length at
 //   once, and not a family of restrictions as fmt's ...any needs
 //   (variadic-2026-10-08). The table is shared, not copied, and that is sound
 //   because Go copies it and never writes it (`append([]string(nil),
@@ -49,8 +49,7 @@
 //   order is the program's order (ADR 0010). A READER is a cursor over a fixed
 //   string: io.Reader's contract, 0 ≤ n ≤ len p.
 //
-// WHAT IS NOT DECLARED, of the 66 names the survey can declare:
-//   - nothing of the iterators: each is declared below, its Seq applied to the yield.
+// THE ITERATORS are declared below, each its Seq applied to the yield.
 // The functions taking a func(rune) bool or func(rune) rune are callbacks
 // during the call (ADR 0143), declared below by hand. Their arrow carries no
 // marker, so the λ is pure: FieldsFunc "makes no guarantees about the order in
@@ -262,11 +261,10 @@ module go/strings {
     }
 
     // -------------------------------------------------------------- rewriting
-    // Repeat panics on a negative count, which is a precondition; it also panics
-    // when |s|·count overflows an int, which is a product of two variables and
-    // outside the linear fragment, so that half is named here and not checked.
+    // Repeat panics on a negative count, and when |s|·count passes an int. No
+    // string is longer than 2⁴⁸, so a count below 2¹⁵ is safe of any.
     pub fn Repeat(s ∈ bytestring, count ∈ Word) (bytestring) pure
-        where count >= 0 {
+        where count >= 0 && (count < 2^15 || len(bytes_of_string(s)) * count <= 2^63 - 1) {
         host expr "strings.Repeat(${s}, ${count})" import "strings"
     }
     pub fn Replace(s ∈ bytestring, old ∈ bytestring, new ∈ bytestring, n ∈ Word) (bytestring) pure {
@@ -294,9 +292,9 @@ module go/strings {
         use result
         pub fn Len(self ∈ Builder) (0..2^63-1) { host expr "${self}.Len()" import "strings" }
         pub fn Cap(self ∈ Builder) (0..2^63-1) { host expr "${self}.Cap()" import "strings" }
-        // Grow panics on a negative n.
+        // Grow panics on a negative n, and on one past 2⁴⁸ bytes, the most a slice may have.
         pub fn Grow(self ∈ Builder, n ∈ Word) (Builder)
-            where n >= 0 {
+            where 0 <= n && n <= 2^47 {
             host stmt "${self}.Grow(${n})" import "strings"
         }
         pub fn Reset(self ∈ Builder) (Builder) { host stmt "${self}.Reset()" import "strings" }

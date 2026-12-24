@@ -59,11 +59,11 @@ module go/strconv {
     }
     // F_10 on Go's int, which is the word.
     pub fn Itoa(i ∈ Word) (String) pure { host expr "strconv.Itoa(${i})" import "strconv" }
-    pub fn AppendInt(dst ∈ Array(0..255) inout, i ∈ int64, base ∈ Int) (dst' ∈ Array(0..255))
+    pub fn AppendInt(dst ∈ Array(0..255) inout, i ∈ int64, base ∈ Word) (dst' ∈ Array(0..255))
         where 2 <= base && base <= 36 ensure len(dst') > len(dst) {
         host expr "strconv.AppendInt(${dst}, int64(${i}), ${base})" import "strconv"
     }
-    pub fn AppendUint(dst ∈ Array(0..255) inout, i ∈ uint64, base ∈ Int) (dst' ∈ Array(0..255))
+    pub fn AppendUint(dst ∈ Array(0..255) inout, i ∈ uint64, base ∈ Word) (dst' ∈ Array(0..255))
         where 2 <= base && base <= 36 ensure len(dst') > len(dst) {
         host expr "strconv.AppendUint(${dst}, uint64(${i}), ${base})" import "strconv"
     }
@@ -86,19 +86,20 @@ module go/strconv {
 
     // ---------------------------------------------------------- floats
     // The shortest decimal that rounds back (prec −1), or a fixed precision; an
-    // unknown fmt byte gives "%" followed by it, and does not panic.
-    pub fn FormatFloat(f ∈ float64, fmt ∈ uint8, prec ∈ Word, bitSize ∈ Word) (String) pure
+    // unknown fmt byte gives "%" followed by it, and does not panic. That byte is
+    // asked to be ASCII, so that the text is the language's.
+    pub fn FormatFloat(f ∈ float64, fmt ∈ 0..127, prec ∈ Word, bitSize ∈ Word) (String) pure
         where 64 <= bitSize && bitSize <= 64 {
         host expr "strconv.FormatFloat(${f}, uint8(${fmt}), ${prec}, ${bitSize})" import "strconv"
     }
-    pub fn AppendFloat(dst ∈ Array(0..255) inout, f ∈ float64, fmt ∈ uint8, prec ∈ Int,
-        bitSize ∈ Int) (dst' ∈ Array(0..255))
+    pub fn AppendFloat(dst ∈ Array(0..255) inout, f ∈ float64, fmt ∈ uint8, prec ∈ Word,
+        bitSize ∈ Word) (dst' ∈ Array(0..255))
         where 64 <= bitSize && bitSize <= 64 ensure len(dst') > len(dst) {
         host expr "strconv.AppendFloat(${dst}, ${f}, uint8(${fmt}), ${prec}, ${bitSize})" import "strconv"
     }
     // GO'S COMPLEX NUMBER, opaque (builtin.oro): `(a+bi)`, each part as FormatFloat writes it, the second with its sign, and read back with the parentheses or without. At bitSize
-    // 128 alone, two float64s, as FormatFloat is at 64.
-    pub fn FormatComplex(c ∈ go.complex128, fmt ∈ uint8, prec ∈ Word, bitSize ∈ Word) (String) pure
+    // 128 alone, two float64s, as FormatFloat is at 64, and of an ASCII fmt as it.
+    pub fn FormatComplex(c ∈ go.complex128, fmt ∈ 0..127, prec ∈ Word, bitSize ∈ Word) (String) pure
         where 128 <= bitSize && bitSize <= 128 {
         host expr "strconv.FormatComplex(${c}, uint8(${fmt}), ${prec}, ${bitSize})" import "strconv"
     }
@@ -200,22 +201,17 @@ module go/strconv {
     // type is a value of the static level, so a module's names are one
     // namespace (spec/typevalues.md §2, ADR 0063).
     //
-    // NUM IS THE HOST'S STRING, the input that failed to parse: Error() prints it
-    // through Quote, which is in V whatever it is given. FUNC IS OURS,
-    // deliberately narrower than the host's: Error() is "strconv." + Func +
-    // ": parsing " + Quote(Num) + …, with Func unquoted, and Error's result is
-    // declared `string`. A parameter is narrower than the host's domain only
-    // where a result's claim depends on it; a field READ gives back what was
-    // stored, so Func's is the host's string, as every NumError the parses
-    // build holds the parse's own name.
+    // FUNC AND NUM ARE THE HOST'S STRINGS, and so is ERROR's text: "strconv." +
+    // Func + ": parsing " + Quote(Num) + ": " + Err's own text, which may be any
+    // bytes.
     module NumError {
-        pub fn new(err ∈ error, func ∈ String, num ∈ bytestring) (NumError) {
+        pub fn new(err ∈ error, func ∈ bytestring, num ∈ bytestring) (NumError) {
             host expr "(&strconv.NumError{Err: ${err}, Func: ${func}, Num: ${num}})" import "strconv"
         }
         pub fn Err(self ∈ NumError) (error) pure { host expr "${self}.Err" import "strconv" }
         pub fn Func(self ∈ NumError) (bytestring) pure { host expr "${self}.Func" import "strconv" }
         pub fn Num(self ∈ NumError) (bytestring) pure { host expr "${self}.Num" import "strconv" }
-        pub fn Error(self ∈ NumError) (String) pure { host expr "${self}.Error()" import "strconv" }
+        pub fn Error(self ∈ NumError) (bytestring) pure { host expr "${self}.Error()" import "strconv" }
         pub fn Unwrap(self ∈ NumError) (error) pure { host expr "${self}.Unwrap()" import "strconv" }
     }
     // *NumError has Error() string, so it is below error (Go's method sets; the

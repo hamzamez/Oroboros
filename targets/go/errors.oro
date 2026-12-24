@@ -17,11 +17,11 @@
 //                                      call may be duplicated.
 //
 // AsType IS A FUNCTION FROM SETS (spec/typevalues.md, ADR 0063): its type parameter
-// occurs only in the result, so a call names it, `((errors.AsType strconv.NumError)
-// e)`, and the application reduces at compile time to the instance, printed
+// occurs only in the result, so a call names it, `errors.AsType(strconv.NumError)(e)`,
+// and the application reduces at compile time to the instance, printed
 // `errors.AsType[*strconv.NumError](e)`. Go's bound `[E error]` is membership in
-// (subsets error), decided by the target's `implements`. Go returns (E, bool), its
-// comma-ok, and E's zero value when the bool is false; `(comma-ok)` makes that the
+// 𝒫(error), decided by the target's axioms. Go returns (E, bool), its
+// comma-ok, and E's zero value when the bool is false; `comma_ok` makes that the
 // option, so the zero never reaches the program. The flag, not E's nil, is the
 // truth: err.(E) holds of a typed nil inside a non-nil interface, and AsType then
 // returns (nil, true).
@@ -34,8 +34,9 @@ module go/errors {
     pub fn Unwrap(err ∈ error) (Option(error)) { host expr "errors.Unwrap(${err})" import "errors" }
     // JOIN is the set of its non-nil causes, nil when there is none: errors.Is
     // sees each (Unwrap() []error), and its text the causes' joined by newlines. A
-    // variadic over one type, one declaration over a table (ADR 0046).
-    pub fn Join(errs ∈ Array(error)) (Option(error)) pure variadic { host expr "errors.Join(${errs}...)" import "errors" }
+    // variadic over one type, one declaration over a table (ADR 0046). As New's, each
+    // call's error is a new one, so it is not pure.
+    pub fn Join(errs ∈ Array(error)) (Option(error)) variadic ensure errs' == errs && errs' ↦ _ { host expr "errors.Join(${errs}...)" import "errors" }
     // A package VARIABLE, the error of an operation a host does not support.
     pub fn ErrUnsupported() (error) pure { host expr "errors.ErrUnsupported" import "errors" }
     // AsType into a cell. "As panics if target is not a non-nil pointer to either a type that implements error, or to any interface type": the cell's set is one of those, which no

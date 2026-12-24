@@ -90,10 +90,10 @@ export fn main() {
         case gos.ReadFile(av[1]) {
             result.'err(e) -> { ignore(fmt.Fprintln(gos.Stderr(), "topng:", e)); 2 }
             result.'ok(b) -> {
-                (m, format, wrong) = image.Decode(bytes.NewReader(b))
-                case wrong {
+                (format, read) = image.Decode(bytes.NewReader(b))
+                case read {
                     result.'err(e) -> { ignore(fmt.Fprintln(gos.Stderr(), "topng:", av[1], format, e)); 2 }
-                    result.'ok(_) -> case png.Encode(gos.Stdout(), m) {
+                    result.'ok(m) -> case png.Encode(gos.Stdout(), m) {
                         result.'err(e) -> { ignore(fmt.Fprintln(gos.Stderr(), "topng:", e)); 1 }
                         result.'ok(_) -> 0
                     }

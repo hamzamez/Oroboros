@@ -64,9 +64,9 @@ module go/archive/tar {
     pub fn ErrHeader() (error) pure { host expr "tar.ErrHeader" import "archive/tar" }
     pub fn ErrWriteTooLong() (error) pure { host expr "tar.ErrWriteTooLong" import "archive/tar" }
     module Header {
-        pub fn Name(self ∈ Header) (bytestring) { host expr "${self}.Name" import "archive/tar" }
-        pub fn Mode(self ∈ Header) (Word) { host expr "int(${self}.Mode)" import "archive/tar" }
-        pub fn Size(self ∈ Header) (Word) { host expr "int(${self}.Size)" import "archive/tar" }
+        pub fn Name(self ∈ Header) (bytestring) pure { host expr "${self}.Name" import "archive/tar" }
+        pub fn Mode(self ∈ Header) (Word) pure { host expr "int(${self}.Mode)" import "archive/tar" }
+        pub fn Size(self ∈ Header) (Word) pure { host expr "int(${self}.Size)" import "archive/tar" }
         pub fn Typeflag(self ∈ Header) (0..255) pure { host expr "int(${self}.Typeflag)" import "archive/tar" }
         pub fn Linkname(self ∈ Header) (bytestring) pure { host expr "${self}.Linkname" import "archive/tar" }
         pub fn Uid(self ∈ Header) (Word) pure { host expr "${self}.Uid" import "archive/tar" }

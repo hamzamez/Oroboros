@@ -116,7 +116,7 @@ module go/slices {
     }
     // Each pair of elements in turn: the arrow over a and b (j.md §2.4, ADR
     // 0175), x an element of a and y of b, at most len(a) calls
-    pub fn EqualFunc(a ∈ Array(Int), b ∈ Array(Int),
+    pub fn EqualFunc(a ∈ Array(Word), b ∈ Array(Word),
         eq ∈ fn(x ∈ elems(a), y ∈ elems(b)) (r ∈ Bool) ordered calls 0..len(a)) (Bool) pure ensure eq' ↦ _ {
         host expr "slices.EqualFunc(${a}, ${b}, ${eq})" import "slices"
     }
@@ -186,8 +186,8 @@ module go/slices {
         host expr "slices.Replace(${s}, ${i}, ${j}, ${v}...)" import "slices"
     }
 
-    // ---- the room after a buffer's elements. "If n is negative or too large to allocate the memory, Grow will panic."
-    pub fn Grow(s ∈ Array(Word) inout, n ∈ 0..2^63-1) (s' ∈ Array(Word)) ensure len(s') == len(s) { host expr "slices.Grow(${s}, ${n})" import "slices" }
+    // ---- the room after a buffer's elements. "If n is negative or too large to allocate the memory, Grow will panic.": a slice has 2⁴⁸ bytes at most
+    pub fn Grow(s ∈ Array(Word) inout, n ∈ 0..2^44) (s' ∈ Array(Word)) ensure len(s') == len(s) { host expr "slices.Grow(${s}, ${n})" import "slices" }
     pub fn Clip(s ∈ Array(Word) inout) (s' ∈ Array(Word)) ensure len(s') == len(s) { host expr "slices.Clip(${s})" import "slices" }
 
     // ---- over a sequence. The two that make one keep the table

@@ -51,6 +51,8 @@ module go/encoding/asn1 {
     pub TagUTCTime ∈ set { 23 } = host "asn1.TagUTCTime" import "encoding/asn1"
     pub TagUTF8String ∈ set { 12 } = host "asn1.TagUTF8String" import "encoding/asn1"
 
+    // THE PARTS of a value and what Unmarshal leaves are the input's own bytes, shared and not new, and NullBytes the package's: `r ↦ _` of them says that nobody
+    // writes them after, which is so, since no function here does and a program's `var` of a table is a copy
     pub fn NullBytes() (r ∈ Array(0..255)) pure ensure r ↦ _ { host expr "asn1.NullBytes" import "encoding/asn1" }
     pub fn NullRawValue() (RawValue) pure { host expr "asn1.NullRawValue" import "encoding/asn1" }
 

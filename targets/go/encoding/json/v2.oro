@@ -85,7 +85,8 @@ module go/encoding/json/v2 {
         host expr "json.UnmarshalDecode(${in}, ${out}, ${opts}...)" import "encoding/json/v2"
     }
 
-    // the setter is asked once, of T's zero, before it answers: setter(zero) in the source's one place
+    // the setter is asked once, of T's zero, before it answers: setter(zero) in the source's one place. So one that owes more of its argument than T says is
+    // written of the zero, `fn(v) { WithIndent("") }`
     pub fn GetOption(T ⊆ Any) {
         fn(opts ∈ `go/encoding/json/jsontext`.Options, setter ∈ fn(v ∈ T) (r ∈ `go/encoding/json/jsontext`.Options) ordered) (Option(T)) pure ensure setter' ↦ _ {
             host expr "json.GetOption[${T}](${opts}, ${setter})" import "encoding/json/v2" comma_ok

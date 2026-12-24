@@ -3,8 +3,8 @@
 //
 // THE ALGEBRA.
 // - INTS, STRINGS and FLOAT64S sort a table in place by the total order of its
-//   elements (ℤ's, the lexicographic order on bytes, ℝ's on F64, which has no
-//   NaN, numbers.md): a WRITE-BORROW whose result is the unique sorted
+//   elements (ℤ's, the lexicographic order on bytes, ℝ's on the host's doubles
+//   with every NaN below them): a WRITE-BORROW whose result is the unique sorted
 //   permutation, so the multiset of elements is kept and len is unchanged. The
 //   sort is not stable, and for a total order on values stability is
 //   invisible: equal elements are equal (lib/sort.oro, ADR 0173, is the
@@ -51,16 +51,18 @@ module go/sort {
             (∀ v ∈ Int : bag.count(x', len(x'), v) == bag.count(x, len(x), v)) {
         host stmt "sort.Ints(${x})" import "sort"
     }
-    pub fn Strings(x ∈ Array(bytestring) inout) () {
+    // x in Go's order of strings, their bytes', which the logic has no symbol for: so of x' it says the length and that each of its elements was one of x's
+    pub fn Strings(x ∈ Array(bytestring) inout) () ensure len(x') == len(x) && (∀ p ∈ 0..len(x) - 1 : x'[p] ∈ elems(x)) {
         host stmt "sort.Strings(${x})" import "sort"
     }
-    pub fn Float64s(x ∈ Array(float64) inout) () {
+    // a host's doubles, "not-a-number (NaN) values are ordered before other values"
+    pub fn Float64s(x ∈ Array(float64) inout) () ensure len(x') == len(x) {
         host stmt "sort.Float64s(${x})" import "sort"
     }
-    pub fn IntsAreSorted(x ∈ Array(Int)) (Bool) pure { host expr "sort.IntsAreSorted(${x})" import "sort" }
+    pub fn IntsAreSorted(x ∈ Array(Word)) (Bool) pure { host expr "sort.IntsAreSorted(${x})" import "sort" }
     pub fn StringsAreSorted(x ∈ Array(bytestring)) (Bool) pure { host expr "sort.StringsAreSorted(${x})" import "sort" }
     pub fn Float64sAreSorted(x ∈ Array(float64)) (Bool) pure { host expr "sort.Float64sAreSorted(${x})" import "sort" }
-    pub fn SearchInts(a ∈ Array(Int), x ∈ Int) (r ∈ 0..2^63-1) pure ensure r <= len(a) {
+    pub fn SearchInts(a ∈ Array(Word), x ∈ Word) (r ∈ 0..2^63-1) pure ensure r <= len(a) {
         host expr "sort.SearchInts(${a}, ${x})" import "sort"
     }
     pub fn SearchStrings(a ∈ Array(bytestring), x ∈ bytestring) (r ∈ 0..2^63-1) pure ensure r <= len(a) {

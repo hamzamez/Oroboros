@@ -44,4 +44,3 @@ winnls.NLSVERSIONINFOEX	size	dwNLSVersionInfoSize	GetNLSVersion's page, and its 
 imagehlp.SYMSRV_INDEX_INFO	size	sizeofstruct	its page: "must be set to sizeof(SYMSRV_INDEX_INFO)"
 consoleapi.CONSOLE_READCONSOLE_CONTROL	size	nLength	its page: "Set this member to sizeof(CONSOLE_READCONSOLE_CONTROL)"
 rpcdce.RPC_POLICY	size	Length	its page: "Always set the Length equal to sizeof(RPC_POLICY)"
-winscard.SCardListReadersA	sal	mszReaders _Out_writes_opt_(*pcchReaders)	its page: it receives the names, the count going in as the room in characters and coming out as the length with the zeros

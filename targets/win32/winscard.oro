@@ -2,6 +2,14 @@
 // SMART CARDS, by the readers they are put in. A context is asked for, SCardEstablishContext, and given back, SCardReleaseContext; a card in a reader is connected, spoken to by SCardTransmit in bytes, and disconnected. A context and a card are integers, and nothing here holds a program to their order.
 // A function answers 0 where it did it, SCARD_E_NO_READERS_AVAILABLE where the machine has none, SCARD_E_NO_SERVICE where the service is not running.
 // A list of names is one text, a zero after each and one more after the last. A count goes in as the room and comes out as the length, its zeros with it; a count of 2^32-1 would ask the host for memory of its own, which no table here is long enough to say.
+module windows/winscard {
+    use windows/minwindef
+    use windows/winnt
+
+    // every reader, and every group of them. The groups SCardListReadersA could be asked for are a list too, which a String is not, so they are not taken.
+    pub fn SCardListReadersA(hContext ∈ SCARDCONTEXT, mszReaders ∈ Array(0..255) inout, pcchReaders ∈ minwindef.DWORD inout) (r ∈ winnt.LONG) where pcchReaders <= len(mszReaders) { host expr call SCardListReadersA(hContext, NULL, mszReaders, &pcchReaders) stdcall lib "winscard" }
+    pub fn SCardListReaderGroupsA(hContext ∈ SCARDCONTEXT, mszGroups ∈ Array(0..255) inout, pcchGroups ∈ minwindef.DWORD inout) (r ∈ winnt.LONG) where pcchGroups <= len(mszGroups) { host expr call SCardListReaderGroupsA(hContext, mszGroups, &pcchGroups) stdcall lib "winscard" }
+}
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/winscard {
     use windows/basetsd
@@ -18,8 +26,6 @@ module windows/winscard {
     pub fn SCardEstablishContext(dwScope ∈ minwindef.DWORD) (phContext ∈ SCARDCONTEXT, r ∈ winnt.LONG) { host expr call SCardEstablishContext(dwScope, NULL, NULL, &phContext) stdcall lib "winscard" }
     pub fn SCardReleaseContext(hContext ∈ SCARDCONTEXT) (r ∈ winnt.LONG) { host expr call SCardReleaseContext stdcall lib "winscard" }
     pub fn SCardIsValidContext(hContext ∈ SCARDCONTEXT) (r ∈ winnt.LONG) { host expr call SCardIsValidContext stdcall lib "winscard" }
-    pub fn SCardListReaderGroupsA(hContext ∈ SCARDCONTEXT, mszGroups ∈ Option(ptr), pcchGroups ∈ minwindef.DWORD inout) (r ∈ winnt.LONG) { host expr call SCardListReaderGroupsA(hContext, mszGroups, &pcchGroups) stdcall lib "winscard" }
-    pub fn SCardListReadersA(hContext ∈ SCARDCONTEXT, mszGroups ∈ Option(ptr), mszReaders ∈ Array(0..255) inout, pcchReaders ∈ minwindef.DWORD inout) (r ∈ winnt.LONG) where pcchReaders <= len(mszReaders) { host expr call SCardListReadersA(hContext, mszGroups, mszReaders, &pcchReaders) stdcall lib "winscard" }
     pub fn SCardListInterfacesA(hContext ∈ SCARDCONTEXT, szCard ∈ String, pcguidInterfaces ∈ minwindef.DWORD inout) (pguidInterfaces ∈ guiddef.GUID, r ∈ winnt.LONG) where nulfree(szCard) { host expr call SCardListInterfacesA(hContext, szCard, &pguidInterfaces, &pcguidInterfaces) stdcall lib "winscard" }
     pub fn SCardGetProviderIdA(hContext ∈ SCARDCONTEXT, szCard ∈ String) (pguidProviderId ∈ guiddef.GUID, r ∈ winnt.LONG) where nulfree(szCard) { host expr call SCardGetProviderIdA(hContext, szCard, &pguidProviderId) stdcall lib "winscard" }
     pub fn SCardGetCardTypeProviderNameA(hContext ∈ SCARDCONTEXT, szCardName ∈ String, dwProviderId ∈ minwindef.DWORD, szProvider ∈ Array(0..255) inout, pcchProvider ∈ minwindef.DWORD inout) (r ∈ winnt.LONG) where nulfree(szCardName) && pcchProvider <= len(szProvider) { host expr call SCardGetCardTypeProviderNameA(hContext, szCardName, dwProviderId, szProvider, &pcchProvider) stdcall lib "winscard" }

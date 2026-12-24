@@ -982,7 +982,7 @@ export fn main() { io.print_int(without(map { "ada" : 1, "bob" : 1 }, "bob")) }
 
 <!-- gen go docs/book/code/state/no-remove-value.oro -->
 ```
-oro: without, line 4: `remove` takes an entry out of a map a `var` holds, and what is given here is a map, a value, which never changes (ADR 0047): write `var m := map(c)` and insert its rows
+oro: without, line 4: `remove` takes an entry out of a map a `var` holds, and what is given here, a map, is a value, which never changes: a name bound with `=`, or a parameter without `inout` (ADR 0047)
 ```
 
 ### Does the room come back?

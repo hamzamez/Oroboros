@@ -1,0 +1,19 @@
+// ONE CAUSE BEFORE ANOTHER. main sends 1 to p, and then has q send 2 to p. Of 1 and 2 the meaning says nothing, being of two senders (spec/processes.md §4), and one queue in the order of sending always gives 1 first.
+use go/fmt
+
+set Go = 'go ∪ 'never
+
+fn p(to ∈ Address(0..99)) () receive 0..9 {
+    a = receive { n -> n }
+    b = receive { n -> n }
+    send(to, 10 * a + b)
+}
+fn q(to ∈ Address(0..9)) () receive Go { receive { 'go -> send(to, 2); 'never -> () } }
+
+export fn main() () receive 0..99 {
+    x = start(p(self))
+    y = start(q(x))
+    send(x, 1)
+    send(y, 'go)
+    fmt.Println(receive { n -> n })
+}

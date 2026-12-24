@@ -1,0 +1,14 @@
+// THE SHORTER WAY FIRST. One 1 comes to main through one process and 2 through three: a turn is a hop, so the lowering of one queue gives 1 first, whatever the steps cost. The meaning gives either.
+use go/fmt
+
+fn pass(to ∈ Address(0..9)) () receive 0..9 { receive { n -> send(to, n) } }
+
+export fn main() () receive 0..9 {
+    far = start(pass(start(pass(start(pass(self))))))
+    near = start(pass(self))
+    send(far, 2)
+    send(near, 1)
+    a = receive { n -> n }
+    b = receive { n -> n }
+    fmt.Println(a, b)
+}

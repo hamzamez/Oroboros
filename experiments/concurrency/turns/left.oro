@@ -1,0 +1,32 @@
+// WHO HAS LEFT HEARS NO MORE, the end of examples/processes/room.oro with a room of two: main has a quit, and then b speak. Is a, whom main told first, still there when the room passes on what b said?
+// By one queue it is not, and main hears of b alone. By the meaning it may be: what the room sends a and what main sent a are of two senders.
+use go/fmt
+
+set ToMember = 'heard ∪ 'typed ∪ 'quit
+set ToRoom   = 'join(Address(ToMember)) ∪ 'say
+
+fn member(k ∈ 0..9, room ∈ Address(ToRoom), to ∈ Address(0..9)) () receive ToMember {
+    send(room, 'join(self))
+    loop {
+        receive {
+            'heard -> { send(to, k); again() }
+            'typed -> { send(room, 'say); again() }
+            'quit  -> ()
+        }
+    }
+}
+
+fn room() () receive ToRoom {
+    a = receive { 'join(m) -> m }
+    b = receive { 'join(m) -> m }
+    loop { receive { 'say -> { send(a, 'heard); send(b, 'heard); again() }; 'join(_) -> again() } }
+}
+
+export fn main() () receive 0..9 {
+    r = start(room())
+    a = start(member(1, r, self))
+    b = start(member(2, r, self))
+    send(a, 'quit)
+    send(b, 'typed)
+    fmt.Println(receive { k -> k })
+}

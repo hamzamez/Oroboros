@@ -79,6 +79,8 @@ module js/Object {
 // with an exponent whatever it is told.
 module js/Number {
     pub fn isInteger(a ∈ Any) (Bool) pure { host expr "Number.isInteger(${a})" }
+    pub fn isNaN(a ∈ Any) (Bool) pure { host expr "Number.isNaN(${a})" }
+    pub fn isFinite(a ∈ Any) (Bool) pure { host expr "Number.isFinite(${a})" }
     pub fn isSafeInteger(a ∈ Any) (Bool) pure { host expr "Number.isSafeInteger(${a})" }
     pub fn parseFloat(a ∈ String) (js.number) pure { host expr "Number.parseFloat(${a})" }
     pub fn toFixed(a ∈ js.number, b ∈ 0..100) (String) pure { host expr "${a}.toFixed(${b})" }

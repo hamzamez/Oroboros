@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/hamzamez/oroboros/eval"
+	"github.com/hamzamez/oroboros/ir"
 	"github.com/hamzamez/oroboros/planted"
 )
 
@@ -47,9 +48,9 @@ func TestAnOutCellIsOfAWholeType(t *testing.T) {
 	if err != nil || out != "85" {
 		t.Errorf("with the set believed want the wrong answer 85, got %q, %v", out, err)
 	}
-	eval.PlantOutsTableUntyped = true
+	eval.PlantOutsTableUntyped, ir.PlantCellTableFree = true, true // a cell's table is of the cell's type by that rule too
 	_, err = runOn(t, bytes, "go")
-	eval.PlantOutsTableUntyped = false
+	eval.PlantOutsTableUntyped, ir.PlantCellTableFree = false, false
 	if err == nil {
 		t.Error("with the table untyped the program builds, so this test cannot see the cell's type")
 	}

@@ -113,8 +113,8 @@ module js/String {
     pub fn concat(a ∈ String, b ∈ String) (String) pure { host expr "${a}.concat(${b})" }
     pub fn at(a ∈ String, b ∈ -2^53+1..2^53-1) (Option(String)) pure { host expr "(${a}.at(${b}) ?? null)" }
     pub fn fromCharCode(a ∈ 0..65535) (String) pure { host expr "String.fromCharCode(${a})" }
-    // Runs of non-whitespace — Go's strings.Fields semantics, spelled in JS.
-    pub fn fields(a ∈ String) (Any) { host expr "(${a}.match(/\\S+/g) ?? [])" }
+    // The runs of what is no white space to JavaScript, a new table: Go's strings.Fields but for U+0085, a space to Go alone, and U+FEFF, one to JavaScript alone.
+    pub fn fields(a ∈ String) (r ∈ Array(String)) ensure r ↦ _ { host expr "(${a}.match(/\\S+/g) ?? [])" }
 }
 
 // ECMA-262 §24.1 and §24.2. A map and a set that change, their keys any values: a number that is none is equal to itself

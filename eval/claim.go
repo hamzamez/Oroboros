@@ -990,11 +990,12 @@ var PlantDomainUnsaid bool
 // owes claims what a primitive's declaration states of its arguments.
 func (e *ev) owes(name string, p emit.Prim, as []Val) {
 	// A `where` SPEAKS OF WHAT A CELL HOLDS, and behind a wrapper of the loader's, an optional argument's, the call is met with the cell's reference
+	lent := make([]bool, len(as)) // and the reference is what a host's empty interface is given, of whatever the cell holds
 	for i, a := range as {
 		if d, ok := a.(dyn); ok && !PlantReferenceOwed {
 			if held, ok := e.refOf[d.v]; ok {
 				as = append([]Val(nil), as...)
-				as[i] = held
+				as[i], lent[i] = held, true
 			}
 		}
 	}
@@ -1037,7 +1038,7 @@ func (e *ev) owes(name string, p emit.Prim, as []Val) {
 		// host's or a table of host values (boxed); a table of integers is not, its host type being the compiler's choice, and
 		// enters by the declaration that names it (go.ints). It reached the IR's verifier (W5) at json.Marshal of `array { 97,
 		// 98, 99 }` (the evaluator by default). PlantBoxTakesAnyTable lets it through.
-		if e.tg.IsEmptyInterface(ty) && !PlantBoxTakesAnyTable {
+		if e.tg.IsEmptyInterface(ty) && !lent[i] && !PlantBoxTakesAnyTable {
 			switch s := e.sortOf(a); s {
 			case "table", "map", "record", "function":
 				if !e.boxed(e.read(a), ty) && !e.tg.Subsumes(e.tableType(e.read(a)), ty) {

@@ -149,7 +149,7 @@ module js {
     // the doubles χ_W holds of; 2ᵇ as a double; and the overflow into ∅.
     pub fn safe(t ∈ number) (Bool) pure { host expr "Number.isSafeInteger(${t})" }
     pub fn word_of(t ∈ number) (Word) pure where js.safe(t) { host expr "${t} + 0" }
-    pub fn pow2(b ∈ Word) (F64) pure where b >= 0 { host expr "2 ** ${b}" }
+    pub fn pow2(b ∈ 0..1023) (F64) pure { host expr "2 ** ${b}" }
     pub fn int_overflow() (∅) { host stmt "throw new RangeError(\"int overflow\")" }
     // A ZERO DIVISOR IS A PRECONDITION, NOT A BEHAVIOUR — integers.md §5 — and
     // THIS IS THE TARGET WHERE IT MATTERS MOST. Go panics, Java throws and x86
@@ -243,16 +243,16 @@ module js {
     // is in W, which the result set asks the facts to prove. Chosen only where
     // S₃₂ and U₃₂ do not hold the result (the narrowest realization the facts
     // prove, emit/target.go's Realize).
-    pub fn and_s53(a ∈ Word, b ∈ Word) (Word) pure {
+    fn and_s53(a ∈ Word, b ∈ Word) (Word) pure {
         host expr "((x, y) => { const p = x >>> 0, q = y >>> 0; return (((x - p) / 4294967296) & ((y - q) / 4294967296)) * 4294967296 + ((p & q) >>> 0); })(${a}, ${b})"
     }
-    pub fn or_s53(a ∈ Word, b ∈ Word) (Word) pure {
+    fn or_s53(a ∈ Word, b ∈ Word) (Word) pure {
         host expr "((x, y) => { const p = x >>> 0, q = y >>> 0; return (((x - p) / 4294967296) | ((y - q) / 4294967296)) * 4294967296 + ((p | q) >>> 0); })(${a}, ${b})"
     }
-    pub fn xor_s53(a ∈ Word, b ∈ Word) (Word) pure {
+    fn xor_s53(a ∈ Word, b ∈ Word) (Word) pure {
         host expr "((x, y) => { const p = x >>> 0, q = y >>> 0; return (((x - p) / 4294967296) ^ ((y - q) / 4294967296)) * 4294967296 + ((p ^ q) >>> 0); })(${a}, ${b})"
     }
-    pub fn not(a ∈ Word) (Word) pure { host expr "(-(${a}) - 1)" checked lang.not_exact }
+    pub fn not(a ∈ -2^53+1..2^53-2) (Word) pure { host expr "(-(${a}) - 1)" checked lang.not_exact }
     pub fn shl(a ∈ Word, b ∈ Word) (Word) pure where b >= 0 { host expr "(${a} * 2 ** ${b})" checked lang.shl_exact }
     pub fn sar(a ∈ Word, b ∈ Word) (Word) pure where b >= 0 { host expr "Math.floor(${a} / 2 ** Math.min(${b}, 64))" }
     // ⌊a/2ᵏ⌋ IN THE INT32 WINDOWS, chosen by the operands' facts (ADR 0083
@@ -320,10 +320,10 @@ module js {
     pub fn delete(a ∈ Any, b ∈ String) (Any) { host stmt "delete ${a}[${b}]" }
 
     // ---- global functions
-    pub fn parseInt(a ∈ String) (Any) pure { host expr "parseInt(${a}, 10)" }
+    pub fn parseInt(a ∈ String) (Any) pure { host expr "parseInt(${a})" }
     pub fn parseFloat(a ∈ String) (Any) pure { host expr "parseFloat(${a})" }
-    pub fn isNaN(a ∈ Any) (Bool) pure { host expr "Number.isNaN(${a})" }
-    pub fn isFinite(a ∈ Any) (Bool) pure { host expr "Number.isFinite(${a})" }
+    pub fn isNaN(a ∈ Any) (Bool) pure { host expr "isNaN(${a})" } // of what Number makes of it; Number.isNaN converts nothing
+    pub fn isFinite(a ∈ Any) (Bool) pure { host expr "isFinite(${a})" }
     pub fn String(a ∈ Any) (String) pure { host expr "String(${a})" }
     // String at a number: its shortest digits in ECMA-262's notation (Number::toString), `"0"` for −0, a value F64 does not tell from 0
     pub fn numeral(a ∈ number) (String) pure { host expr "String(${a})" }

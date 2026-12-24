@@ -2,7 +2,7 @@
 
 package core
 
-// 130 planted faults, registered so that a memo can key on the active ones.
+// 131 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	RegisterPlants("core", map[string]any{
 		"PlantAddressCarries":        &PlantAddressCarries,
@@ -92,6 +92,7 @@ func init() {
 		"PlantRefusalUnlined":        &PlantRefusalUnlined,
 		"PlantResultEndsDropped":     &PlantResultEndsDropped,
 		"PlantRewriteCopies":         &PlantRewriteCopies,
+		"PlantRoundedSetUnread":      &PlantRoundedSetUnread,
 		"PlantSelfCallRefused":       &PlantSelfCallRefused,
 		"PlantSelfSetAccepted":       &PlantSelfSetAccepted,
 		"PlantSeparationErased":      &PlantSeparationErased,

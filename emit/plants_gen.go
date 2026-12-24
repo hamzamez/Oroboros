@@ -4,7 +4,7 @@ package emit
 
 import "github.com/hamzamez/oroboros/core"
 
-// 164 planted faults, registered so that a memo can key on the active ones.
+// 167 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("emit", map[string]any{
 		"PlantATextIsAView":                  &PlantATextIsAView,
@@ -28,6 +28,7 @@ func init() {
 		"PlantCStringFault":                  &PlantCStringFault,
 		"PlantCallbackUnencoded":             &PlantCallbackUnencoded,
 		"PlantCallsLiteralUnread":            &PlantCallsLiteralUnread,
+		"PlantCellOfADoubleUntyped":          &PlantCellOfADoubleUntyped,
 		"PlantClaimSetUnread":                &PlantClaimSetUnread,
 		"PlantClaimUninstanced":              &PlantClaimUninstanced,
 		"PlantClaimWhereUnread":              &PlantClaimWhereUnread,
@@ -55,6 +56,7 @@ func init() {
 		"PlantEntryTableIsWords":             &PlantEntryTableIsWords,
 		"PlantEveryArgumentRetyped":          &PlantEveryArgumentRetyped,
 		"PlantFamilyUntyped":                 &PlantFamilyUntyped,
+		"PlantFloatUnowed":                   &PlantFloatUnowed,
 		"PlantFolderHasNoFragment":           &PlantFolderHasNoFragment,
 		"PlantFolderIsNoLayer":               &PlantFolderIsNoLayer,
 		"PlantFolderIsNotAsked":              &PlantFolderIsNotAsked,
@@ -157,6 +159,7 @@ func init() {
 		"PlantSquareFault":                   &PlantSquareFault,
 		"PlantStatementAnswersAnything":      &PlantStatementAnswersAnything,
 		"PlantStatementFirst":                &PlantStatementFirst,
+		"PlantStructAnsweredUnwritten":       &PlantStructAnsweredUnwritten,
 		"PlantSymbolIsItsName":               &PlantSymbolIsItsName,
 		"PlantTableEntersBox":                &PlantTableEntersBox,
 		"PlantTableInvariant":                &PlantTableInvariant,

@@ -622,6 +622,9 @@ func (e *ev) asDoubles(p emit.Prim, as []Val) {
 	}
 }
 
+// PlantNumbersAreHostsInts takes the arithmetic of numbers for the host's integers, so -x of a double given to a host was refused as "the host's Int" (TestAFormatIsAsked).
+var PlantNumbersAreHostsInts bool
+
 // PlantIntegerNoDouble gives a host its F64 an integer as it is, as before (TestAnIntegerIsADoubleToAHost).
 var PlantIntegerNoDouble bool
 
@@ -1301,7 +1304,7 @@ func (e *ev) prim(name string, as []Val) Val {
 		vs := e.atoms(as)
 		d := e.one(ir.Stmt{Op: o, Mode: m, Args: vs, Via: v, Src: e.said_(name, as), Node: e.node})
 		e.names[d.v] = e.said_(name, as)
-		if p.Result != "" { // a coercion's declared host type, go.ints's Ints, what a box reads
+		if p.Result != "" && (e.sortOf(d) != "num" || PlantNumbersAreHostsInts) { // a coercion's declared host type, go.ints's Ints, what a box reads; the difference of two numbers is no integer the host made
 			e.hostTy[d.v] = p.Result
 		}
 		e.made_(name, p, as, d)

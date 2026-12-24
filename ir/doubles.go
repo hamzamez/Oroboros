@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math"
 	"math/big"
+	"slices"
 	"sort"
 	"strings"
 
@@ -163,6 +164,7 @@ type inSet struct {
 	v    V
 	in   rv
 	what string
+	of   bool // v is an operand of the rounding `what`, which is one rounding of the set's own elements only
 	line int32
 }
 
@@ -548,7 +550,7 @@ func (d *doubles) through(r *Region, t *pterm, res V, onto core.Grid, what strin
 			if v := d.calls[x].args; v != nil && !PlantDoubleRounding {
 				for _, a := range d.calls[x].r.params {
 					if v[a] == k.v || d.lit[k.v] != nil && d.lit[v[a]] != nil && d.lit[v[a]].Cmp(d.lit[k.v]) == 0 {
-						d.within = append(d.within, inSet{v: v[a], in: maxOf(onto), what: "an operand of " + what + ", which rounds once only of the set's own elements,", line: d.line})
+						d.within = append(d.within, inSet{v: v[a], in: maxOf(onto), what: what, of: true, line: d.line})
 						break
 					}
 				}
@@ -590,7 +592,7 @@ func (d *doubles) realize(r *Region, t *pterm, res V, onto core.Grid, what strin
 			passed[name] = args[j]
 			if g, isFloat := core.FloatGrid(p.sets[j]); isFloat && g != core.GridF64 { // an operand of a narrower format is owed there: the operation rounds once only of such
 				b, _ := f64Bounds(p.sets[j])
-				d.within = append(d.within, inSet{v: args[j], in: b, what: "an operand of " + what, line: d.line})
+				d.within = append(d.within, inSet{v: args[j], in: b, what: what, of: true, line: d.line})
 			}
 		}
 		r.Stmts = append(r.Stmts, Stmt{Op: OCall, Name: p.prim, Args: args, Res: []V{res}, Src: src})
@@ -1209,7 +1211,13 @@ func (d *doubles) decide() error {
 	}
 	for _, w := range d.within {
 		if x := a.get(w.v); !x.within(w.in) {
-			bad = append(bad, failed{w.line, fmt.Sprintf("%s's value inside its set: not proven (it is in %s)", w.what, x)})
+			f := failed{w.line, fmt.Sprintf("%s's value inside its set: not proven (it is in %s)", w.what, x)}
+			if w.of {
+				f.text = w.what + " is one rounding only where both its operands are in the set it rounds onto, which is not known of them: round each onto it first, or say the two roundings, the operation's onto F64 and then this one (ADR 0291)"
+			}
+			if !slices.Contains(bad, f) { // both operands, one refusal
+				bad = append(bad, f)
+			}
 		}
 	}
 	// A DECLARED RESULT F64 ∩ [lo, hi] is a claim decided at its definition

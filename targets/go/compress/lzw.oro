@@ -31,7 +31,7 @@ module go/compress/lzw {
     }
     module Writer {
         use result
-        pub fn Write(self ∈ Writer, p ∈ Array(0..255)) (0..2^63-1 × result.Result((), error)) { host expr "${self}.Write(${p})" import "compress/lzw" }
+        pub fn Write(self ∈ Writer, p ∈ Array(0..255)) (0..2^63-1 × result.Result((), error)) ensure p' == p && p' ↦ _ { host expr "${self}.Write(${p})" import "compress/lzw" }
         pub fn Close(self ∈ Writer) (result.Result((), error)) { host expr "${self}.Close()" import "compress/lzw" }
         pub fn Reset(self ∈ Writer, w ∈ `go/io`.Writer, order ∈ 0..1, litWidth ∈ Word) (Writer) where 2 <= litWidth && litWidth <= 8 {
             host stmt "${self}.Reset(${w}, lzw.Order(${order}), ${litWidth})" import "compress/lzw"

@@ -49,7 +49,7 @@ module go/math/rand/v2 {
 
     pub fn NewPCG(seed1 ∈ 0..2^64-1, seed2 ∈ 0..2^64-1) (PCG) { host expr "rand.NewPCG(uint64(${seed1}), uint64(${seed2}))" import "math/rand/v2" }
     pub fn New(src ∈ `go/math/rand/v2`.Source) (`go/math/rand/v2`.Rand) { host expr "rand.New(${src})" import "math/rand/v2" }
-    pub fn NewChaCha8(seed ∈ Array(0..255)) (ChaCha8) where len(seed) == 32 ensure seed' == seed {
+    pub fn NewChaCha8(seed ∈ Array(0..255)) (ChaCha8) where len(seed) == 32 ensure seed' == seed && seed' ↦ _ {
         host expr "rand.NewChaCha8([32]uint8(${seed}))" import "math/rand/v2"
     }
 
@@ -82,7 +82,7 @@ module go/math/rand/v2 {
     module ChaCha8 {
         use result
         pub fn Uint64(self ∈ ChaCha8) (0..2^64-1) { host expr "${self}.Uint64()" import "math/rand/v2" }
-        pub fn Seed(self ∈ ChaCha8, seed ∈ Array(0..255)) (ChaCha8) where len(seed) == 32 ensure seed' == seed {
+        pub fn Seed(self ∈ ChaCha8, seed ∈ Array(0..255)) (ChaCha8) where len(seed) == 32 ensure seed' == seed && seed' ↦ _ {
             host stmt "${self}.Seed([32]uint8(${seed}))" import "math/rand/v2"
         }
         // "Read reads exactly len(p) bytes into p. It always returns len(p) and a nil error."

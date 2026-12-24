@@ -273,8 +273,8 @@ module go/syscall {
     pub fn NsecToTimeval(nsec ∈ -2^63..2^63-1) (Timeval) pure { host expr "syscall.NsecToTimeval(int64(${nsec}))" import "syscall" }
     pub fn TimespecToNsec(ts ∈ Timespec) (-2^63..2^63-1) pure { host expr "syscall.TimespecToNsec(${ts})" import "syscall" }
     pub fn Gettimeofday(tv ∈ Timeval inout) (result.Result((), error)) { host expr "syscall.Gettimeofday(${tv})" import "syscall" }
-    pub fn Utimes(path ∈ bytestring, tv ∈ Array(Timeval)) (result.Result((), error)) where len(tv) == 2 ensure tv' == tv { host expr "syscall.Utimes(${path}, ${tv})" import "syscall" }
-    pub fn UtimesNano(path ∈ bytestring, ts ∈ Array(Timespec)) (result.Result((), error)) where len(ts) == 2 ensure ts' == ts { host expr "syscall.UtimesNano(${path}, ${ts})" import "syscall" }
+    pub fn Utimes(path ∈ bytestring, tv ∈ Array(Timeval)) (result.Result((), error)) where len(tv) == 2 ensure tv' == tv && tv' ↦ _ { host expr "syscall.Utimes(${path}, ${tv})" import "syscall" }
+    pub fn UtimesNano(path ∈ bytestring, ts ∈ Array(Timespec)) (result.Result((), error)) where len(ts) == 2 ensure ts' == ts && ts' ↦ _ { host expr "syscall.UtimesNano(${path}, ${ts})" import "syscall" }
 
     // A SOCKET'S OPTIONS, of the descriptor RawConn lends: an integer at a level (SOL_SOCKET, IPPROTO_TCP) and a name (SO_RCVBUF, TCP_NODELAY). Of a number that is no socket's, an error.
     // Go's descriptor is a Handle here, Windows' type: on another system it is an int, and this pair is not built

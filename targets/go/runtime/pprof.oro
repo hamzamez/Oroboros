@@ -22,7 +22,7 @@ module go/runtime/pprof {
     pub fn WriteHeapProfile(w ∈ `go/io`.Writer) (result.Result((), error)) { host expr "pprof.WriteHeapProfile(${w})" import "runtime/pprof" }
 
     pub fn Lookup(name ∈ bytestring) (Option(Profile)) { host expr "pprof.Lookup(${name})" import "runtime/pprof" }
-    pub fn Profiles() (Array(Profile)) { host expr "pprof.Profiles()" import "runtime/pprof" }
+    pub fn Profiles() (r ∈ Array(Profile)) ensure r ↦ _ { host expr "pprof.Profiles()" import "runtime/pprof" }
     // panics where the name is there, or is ""
     pub fn NewProfile(name ∈ bytestring) (Profile) { host expr "pprof.NewProfile(${name})" import "runtime/pprof" }
 

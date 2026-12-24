@@ -103,7 +103,7 @@ module go/fmt {
         pub fn ReadRune(self ∈ ScanState) (result.Result(0..1114111 × 0..4, error)) { host expr "${self}.ReadRune()" }
         pub fn UnreadRune(self ∈ ScanState) (result.Result((), error)) { host expr "${self}.UnreadRune()" }
         // the runes f holds at, after the spaces where skipSpace; Go's own table, written again at the next Token, and here a copy
-        pub fn Token(self ∈ ScanState, skipSpace ∈ Bool, f ∈ fn(c ∈ int32) (r ∈ Bool)) (Array(0..255) × result.Result((), error)) ensure f' ↦ _ {
+        pub fn Token(self ∈ ScanState, skipSpace ∈ Bool, f ∈ fn(c ∈ int32) (r ∈ Bool)) (t ∈ Array(0..255), e ∈ result.Result((), error)) ensure f' ↦ _ && t ↦ _ {
             host expr "func(b []byte, err error) ([]byte, error) { return bytes.Clone(b), err }(${self}.Token(${skipSpace}, ${f}))" import "bytes"
         }
         pub fn SkipSpace(self ∈ ScanState) (ScanState) { host stmt "${self}.SkipSpace()" }
@@ -134,15 +134,15 @@ module go/fmt {
 
     // ------------------------------------------------------------- to a buffer
     pub fn Append(b ∈ Array(0..255) inout, a ∈ Array(go.Value)) (b' ∈ Array(0..255)) variadic
-            ensure len(b') >= len(b) && a' == a {
+            ensure len(b') >= len(b) && a' == a && a' ↦ _ {
         host expr "fmt.Append(${b}, ${a}...)" import "fmt"
     }
     pub fn Appendln(b ∈ Array(0..255) inout, a ∈ Array(go.Value)) (b' ∈ Array(0..255)) variadic
-            ensure len(b') > len(b) && a' == a {
+            ensure len(b') > len(b) && a' == a && a' ↦ _ {
         host expr "fmt.Appendln(${b}, ${a}...)" import "fmt"
     }
     pub fn Appendf(b ∈ Array(0..255) inout, format ∈ bytestring,
-        a ∈ Array(go.Value)) (b' ∈ Array(0..255)) variadic ensure len(b') >= len(b) && a' == a {
+        a ∈ Array(go.Value)) (b' ∈ Array(0..255)) variadic ensure len(b') >= len(b) && a' == a && a' ↦ _ {
         host expr "fmt.Appendf(${b}, ${format}, ${a}...)" import "fmt"
     }
 

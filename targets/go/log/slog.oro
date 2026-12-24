@@ -104,7 +104,7 @@ module go/log/slog {
     // options 'none are the default ones: no source, records at Info and above
     pub fn NewJSONHandler(w ∈ `go/io`.Writer, opts ∈ Option(HandlerOptions)) (JSONHandler) { host expr "slog.NewJSONHandler(${w}, ${opts})" import "log/slog" }
     pub fn NewTextHandler(w ∈ `go/io`.Writer, opts ∈ Option(HandlerOptions)) (TextHandler) { host expr "slog.NewTextHandler(${w}, ${opts})" import "log/slog" }
-    pub fn NewMultiHandler(handlers ∈ Array(`go/log/slog`.Handler)) (MultiHandler) variadic ensure handlers' == handlers { host expr "slog.NewMultiHandler(${handlers}...)" import "log/slog" }
+    pub fn NewMultiHandler(handlers ∈ Array(`go/log/slog`.Handler)) (MultiHandler) variadic ensure handlers' == handlers && handlers' ↦ _ { host expr "slog.NewMultiHandler(${handlers}...)" import "log/slog" }
     pub fn DiscardHandler() (`go/log/slog`.Handler) pure { host expr "slog.DiscardHandler" import "log/slog" }
     // the level of an integer and the integer of a level, Go's two conversions, each the other's inverse
     pub fn LevelOf(n ∈ Word) (`go/log/slog`.Level) pure { host expr "slog.Level(${n})" import "log/slog" }

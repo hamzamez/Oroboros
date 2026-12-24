@@ -35,11 +35,11 @@ module go/crypto/subtle {
         host expr "subtle.ConstantTimeLessOrEq(${x}, ${y})" import "crypto/subtle"
     }
     pub fn ConstantTimeCopy(v ∈ Word, x ∈ Array(0..255) inout, y ∈ Array(0..255)) ()
-            where 0 <= v && v <= 1 && len(x) == len(y) ensure len(x') == len(x) && y' == y {
+            where 0 <= v && v <= 1 && len(x) == len(y) ensure len(x') == len(x) && y' == y && y' ↦ _ {
         host stmt "subtle.ConstantTimeCopy(${v}, ${x}, ${y})" import "crypto/subtle"
     }
     pub fn XORBytes(dst ∈ Array(0..255) inout, x ∈ Array(0..255), y ∈ Array(0..255)) (n ∈ 0..2^63-1)
-            where len(x) <= len(dst) ensure n <= len(x) && n <= len(y) && len(dst') == len(dst) && x' == x && y' == y {
+            where len(x) <= len(dst) ensure n <= len(x) && n <= len(y) && len(dst') == len(dst) && x' == x && x' ↦ _ && y' == y && y' ↦ _ {
         host expr "subtle.XORBytes(${dst}, ${x}, ${y})" import "crypto/subtle"
     }
 }

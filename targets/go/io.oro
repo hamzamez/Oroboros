@@ -231,10 +231,10 @@ module go/io {
     // ------------------------------------------------------- the transformers
     // Spreads: the streams in a table (the header). Each returns a new stateful
     // stream, so neither is pure.
-    pub fn MultiReader(readers ∈ Array(Reader)) (Reader) variadic ensure readers' == readers {
+    pub fn MultiReader(readers ∈ Array(Reader)) (Reader) variadic ensure readers' == readers && readers' ↦ _ {
         host expr "io.MultiReader(${readers}...)" import "io"
     }
-    pub fn MultiWriter(writers ∈ Array(Writer)) (Writer) variadic ensure writers' == writers {
+    pub fn MultiWriter(writers ∈ Array(Writer)) (Writer) variadic ensure writers' == writers && writers' ↦ _ {
         host expr "io.MultiWriter(${writers}...)" import "io"
     }
     pub fn LimitReader(r ∈ Reader, n ∈ -2^63..2^63-1) (Reader) {
@@ -285,7 +285,7 @@ module go/io {
     }
     module PipeWriter {
         use result
-        pub fn Write(self ∈ PipeWriter, b ∈ Array(0..255)) (0..2^63-1 × result.Result((), error)) {
+        pub fn Write(self ∈ PipeWriter, b ∈ Array(0..255)) (0..2^63-1 × result.Result((), error)) ensure b' == b && b' ↦ _ {
             host expr "${self}.Write(${b})" import "io"
         }
         pub fn Close(self ∈ PipeWriter) (result.Result((), error)) {

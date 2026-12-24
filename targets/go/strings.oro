@@ -138,19 +138,19 @@ module go/strings {
     // --------------------------------------------------------- splitting, joining
     // SplitN's n: n > 0 at most n pieces, n = 0 none, n < 0 all. Every int is
     // meaningful, so there is no precondition.
-    pub fn Split(s ∈ bytestring, sep ∈ bytestring) (Array(bytestring)) pure {
+    pub fn Split(s ∈ bytestring, sep ∈ bytestring) (r ∈ Array(bytestring)) pure ensure r ↦ _ {
         host expr "strings.Split(${s}, ${sep})" import "strings"
     }
-    pub fn SplitN(s ∈ bytestring, sep ∈ bytestring, n ∈ Word) (Array(bytestring)) pure {
+    pub fn SplitN(s ∈ bytestring, sep ∈ bytestring, n ∈ Word) (r ∈ Array(bytestring)) pure ensure r ↦ _ {
         host expr "strings.SplitN(${s}, ${sep}, ${n})" import "strings"
     }
-    pub fn SplitAfter(s ∈ bytestring, sep ∈ bytestring) (Array(bytestring)) pure {
+    pub fn SplitAfter(s ∈ bytestring, sep ∈ bytestring) (r ∈ Array(bytestring)) pure ensure r ↦ _ {
         host expr "strings.SplitAfter(${s}, ${sep})" import "strings"
     }
-    pub fn SplitAfterN(s ∈ bytestring, sep ∈ bytestring, n ∈ Word) (Array(bytestring)) pure {
+    pub fn SplitAfterN(s ∈ bytestring, sep ∈ bytestring, n ∈ Word) (r ∈ Array(bytestring)) pure ensure r ↦ _ {
         host expr "strings.SplitAfterN(${s}, ${sep}, ${n})" import "strings"
     }
-    pub fn Fields(s ∈ bytestring) (Array(bytestring)) pure {
+    pub fn Fields(s ∈ bytestring) (r ∈ Array(bytestring)) pure ensure r ↦ _ {
         host expr "strings.Fields(${s})" import "strings"
     }
     pub fn Join(elems ∈ Array(bytestring), sep ∈ bytestring) (bytestring) pure {
@@ -227,7 +227,7 @@ module go/strings {
         host expr "strings.TrimRightFunc(${s}, ${f})" import "strings"
     }
     // The maximal runs of scalars not satisfying f, in order.
-    pub fn FieldsFunc(s ∈ bytestring, f ∈ RunePred) (Array(bytestring)) pure ensure f' ↦ _ {
+    pub fn FieldsFunc(s ∈ bytestring, f ∈ RunePred) (r ∈ Array(bytestring)) pure ensure f' ↦ _ && r ↦ _ {
         host expr "strings.FieldsFunc(${s}, ${f})" import "strings"
     }
     pub fn ToUpperSpecial(c ∈ `go/unicode`.SpecialCase, s ∈ bytestring) (String) pure {
@@ -304,7 +304,7 @@ module go/strings {
         // so the honest error factor is 1: these four keep (option error), the
         // host's spelling of it, which may be ignored, where every other partial
         // success has the relevant 1 + E (spec/errors.md §4.3).
-        pub fn Write(self ∈ Builder, p ∈ Array(0..255)) (0..2^63-1 × Option(error)) {
+        pub fn Write(self ∈ Builder, p ∈ Array(0..255)) (0..2^63-1 × Option(error)) ensure p' == p && p' ↦ _ {
             host expr "${self}.Write(${p})" import "strings"
         }
         pub fn WriteByte(self ∈ Builder, c ∈ 0..255) (Option(error)) {

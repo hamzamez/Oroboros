@@ -164,10 +164,10 @@ module go/crypto/x509 {
     pub fn IsEncryptedPEMBlock(b ∈ `go/encoding/pem`.Block) (Bool) pure {
         host expr "x509.IsEncryptedPEMBlock(${b})" import "crypto/x509"
     }
-    pub fn DecryptPEMBlock(b ∈ `go/encoding/pem`.Block, password ∈ Array(0..255)) (r ∈ result.Result(Array(0..255), error)) ensure password' == password && r ↦ _ {
+    pub fn DecryptPEMBlock(b ∈ `go/encoding/pem`.Block, password ∈ Array(0..255)) (r ∈ result.Result(Array(0..255), error)) ensure password' == password && password' ↦ _ && r ↦ _ {
         host expr "x509.DecryptPEMBlock(${b}, ${password})" import "crypto/x509"
     }
-    pub fn EncryptPEMBlock(rand ∈ `go/io`.Reader, blockType ∈ bytestring, data ∈ Array(0..255), password ∈ Array(0..255), alg ∈ Word) (result.Result(`go/encoding/pem`.Block, error)) ensure data' == data && password' == password {
+    pub fn EncryptPEMBlock(rand ∈ `go/io`.Reader, blockType ∈ bytestring, data ∈ Array(0..255), password ∈ Array(0..255), alg ∈ Word) (result.Result(`go/encoding/pem`.Block, error)) ensure data' == data && data' ↦ _ && password' == password && password' ↦ _ {
         host expr "x509.EncryptPEMBlock(${rand}, ${blockType}, ${data}, ${password}, x509.PEMCipher(${alg}))" import "crypto/x509"
     }
 
@@ -220,7 +220,7 @@ module go/crypto/x509 {
         pub set Constraint = fn(chain ∈ Array(`go/crypto/x509`.Certificate)) (e ∈ Option(error))
         pub fn AddCertWithConstraint(self ∈ CertPool, cert ∈ `go/crypto/x509`.Certificate, constraint ∈ Constraint) (CertPool) { host stmt "${self}.AddCertWithConstraint(${cert}, ${constraint})" }
         // every certificate of a PEM text; false where it held none that parses
-        pub fn AppendCertsFromPEM(self ∈ CertPool, pemCerts ∈ Array(0..255)) (Bool) ensure pemCerts' == pemCerts { host expr "${self}.AppendCertsFromPEM(${pemCerts})" }
+        pub fn AppendCertsFromPEM(self ∈ CertPool, pemCerts ∈ Array(0..255)) (Bool) ensure pemCerts' == pemCerts && pemCerts' ↦ _ { host expr "${self}.AppendCertsFromPEM(${pemCerts})" }
         pub fn Clone(self ∈ CertPool) (CertPool) { host expr "${self}.Clone()" }
         pub fn Equal(self ∈ CertPool, other ∈ CertPool) (Bool) pure { host expr "${self}.Equal(${other})" }
         pub fn Subjects(self ∈ CertPool) (Array(Array(0..255))) pure { host expr "${self}.Subjects()" }

@@ -75,11 +75,11 @@ module go/encoding/base64 {
         }
         // A WRITE-BORROW: E(src) into dst[0, EncodedLen(len src)).
         pub fn Encode(self ∈ Encoding, dst ∈ Array(0..255) inout, src ∈ Array(0..255)) (Encoding)
-                where `go/encoding/base64/Encoding`.EncodedLen(self, len(src)) <= len(dst) ensure len(dst') == len(dst) && src' == src {
+                where `go/encoding/base64/Encoding`.EncodedLen(self, len(src)) <= len(dst) ensure len(dst') == len(dst) && src' == src && src' ↦ _ {
             host stmt "${self}.Encode(${dst}, ${src})" import "encoding/base64"
         }
         pub fn AppendEncode(self ∈ Encoding, dst ∈ Array(0..255) inout, src ∈ Array(0..255))
-                (dst' ∈ Array(0..255)) ensure len(dst') >= len(dst) && src' == src {
+                (dst' ∈ Array(0..255)) ensure len(dst') >= len(dst) && src' == src && src' ↦ _ {
             host expr "${self}.AppendEncode(${dst}, ${src})" import "encoding/base64"
         }
         // its own buffer, converted: it keeps no part of src (src/encoding/base64: make, Encode, string)
@@ -89,11 +89,11 @@ module go/encoding/base64 {
         // A PARTIAL SUCCESS: the bytes decoded before a bad one come with the error.
         pub fn Decode(self ∈ Encoding, dst ∈ Array(0..255) inout, src ∈ Array(0..255))
                 (n ∈ 0..2^63-1, r ∈ result.Result((), error))
-                where `go/encoding/base64/Encoding`.DecodedLen(self, len(src)) <= len(dst) ensure n <= len(dst') && len(dst') == len(dst) && src' == src {
+                where `go/encoding/base64/Encoding`.DecodedLen(self, len(src)) <= len(dst) ensure n <= len(dst') && len(dst') == len(dst) && src' == src && src' ↦ _ {
             host expr "${self}.Decode(${dst}, ${src})" import "encoding/base64"
         }
         pub fn AppendDecode(self ∈ Encoding, dst ∈ Array(0..255) inout, src ∈ Array(0..255))
-                (dst' ∈ Array(0..255), r ∈ result.Result((), error)) ensure len(dst') >= len(dst) && src' == src {
+                (dst' ∈ Array(0..255), r ∈ result.Result((), error)) ensure len(dst') >= len(dst) && src' == src && src' ↦ _ {
             host expr "${self}.AppendDecode(${dst}, ${src})" import "encoding/base64"
         }
         pub fn DecodeString(self ∈ Encoding, s ∈ bytestring) (r ∈ Array(0..255) × result.Result((), error)) pure ensure r ↦ _ {

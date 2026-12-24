@@ -38,7 +38,7 @@ module go/text/tabwriter {
                 padchar ∈ 0..255, flags ∈ 0..2^64-1) (Writer) where minwidth >= 0 && tabwidth >= 0 && padding >= 0 {
             host expr "${self}.Init(${output}, ${minwidth}, ${tabwidth}, ${padding}, uint8(${padchar}), uint(${flags}))" import "text/tabwriter"
         }
-        pub fn Write(self ∈ Writer, buf ∈ Array(0..255)) (0..2^63-1 × result.Result((), error)) {
+        pub fn Write(self ∈ Writer, buf ∈ Array(0..255)) (0..2^63-1 × result.Result((), error)) ensure buf' == buf && buf' ↦ _ {
             host expr "${self}.Write(${buf})" import "text/tabwriter"
         }
         pub fn Flush(self ∈ Writer) (result.Result((), error)) { host expr "${self}.Flush()" import "text/tabwriter" }

@@ -40,7 +40,7 @@ module go/go/doc {
         host expr "doc.NewFromFiles(${fset}, ${files}, ${importPath}, doc.Mode(${mode}))" import "go/doc"
     }
     // the examples of test files, sorted by name; each holds a part of its file's tree
-    pub fn Examples(testFiles ∈ Array(`go/go/ast`.File)) (Array(Example)) variadic ensure testFiles' == testFiles { host expr "doc.Examples(${testFiles}...)" import "go/doc" }
+    pub fn Examples(testFiles ∈ Array(`go/go/ast`.File)) (r ∈ Array(Example)) variadic ensure testFiles' == testFiles && testFiles' ↦ _ && r ↦ _ { host expr "doc.Examples(${testFiles}...)" import "go/doc" }
     pub fn IsPredeclared(s ∈ bytestring) (Bool) pure { host expr "doc.IsPredeclared(${s})" import "go/doc" }
     // the three deprecated ones, of a text whose package is not known
     pub fn Synopsis(text ∈ bytestring) (bytestring) pure { host expr "doc.Synopsis(${text})" import "go/doc" }

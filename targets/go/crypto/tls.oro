@@ -194,7 +194,7 @@ module go/crypto/tls {
         // a config of the same fields, for one in use is not changed
         pub fn Clone(self ∈ Config) (Config) { host expr "${self}.Clone()" }
         // the ticket keys, the first for new tickets and each for old ones; safe while a server runs
-        pub fn SetSessionTicketKeys(self ∈ Config, keys ∈ Array(Array(0..255))) (Config) where len(keys) >= 1 && (∀ i ∈ 0..len(keys)-1 : len(keys[i]) == 32) ensure keys' == keys {
+        pub fn SetSessionTicketKeys(self ∈ Config, keys ∈ Array(Array(0..255))) (Config) where len(keys) >= 1 && (∀ i ∈ 0..len(keys)-1 : len(keys[i]) == 32) ensure keys' == keys && keys' ↦ _ {
             host stmt "func(ks [][]byte) { a := make([][32]byte, len(ks)); for i, k := range ks { a[i] = [32]byte(k) }; ${self}.SetSessionTicketKeys(a) }(${keys})"
         }
         // a session's state under the ticket keys, and back, none of a ticket no key opens

@@ -72,7 +72,7 @@ module go/path/filepath {
     pub fn FromSlash(path ∈ bytestring) (bytestring) pure {
         host expr "filepath.FromSlash(${path})" import "path/filepath"
     }
-    pub fn SplitList(path ∈ bytestring) (Array(bytestring)) pure {
+    pub fn SplitList(path ∈ bytestring) (r ∈ Array(bytestring)) pure ensure r ↦ _ {
         host expr "filepath.SplitList(${path})" import "path/filepath"
     }
     pub fn IsAbs(path ∈ bytestring) (Bool) pure { host expr "filepath.IsAbs(${path})" import "path/filepath" }

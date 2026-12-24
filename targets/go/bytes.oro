@@ -157,15 +157,15 @@ module go/bytes {
     pub fn FieldsFunc(s ∈ Array(0..255), f ∈ RunePred) (Array(Array(0..255))) pure ensure f' ↦ _ {
         host expr "bytes.FieldsFunc(${s}, ${f})" import "bytes"
     }
-    pub fn Join(s ∈ Array(Array(0..255)), sep ∈ Array(0..255)) (Array(0..255)) pure {
+    pub fn Join(s ∈ Array(Array(0..255)), sep ∈ Array(0..255)) (r ∈ Array(0..255)) pure ensure r ↦ _ {
         host expr "bytes.Join(${s}, ${sep})" import "bytes"
     }
 
     // ------------------------------------------------------------------- maps
-    pub fn Map(mapping ∈ RuneMap, s ∈ Array(0..255)) (Array(0..255)) pure ensure mapping' ↦ _ { host expr "bytes.Map(${mapping}, ${s})" import "bytes" }
-    pub fn ToUpper(s ∈ Array(0..255)) (Array(0..255)) pure { host expr "bytes.ToUpper(${s})" import "bytes" }
-    pub fn ToLower(s ∈ Array(0..255)) (Array(0..255)) pure { host expr "bytes.ToLower(${s})" import "bytes" }
-    pub fn ToTitle(s ∈ Array(0..255)) (Array(0..255)) pure { host expr "bytes.ToTitle(${s})" import "bytes" }
+    pub fn Map(mapping ∈ RuneMap, s ∈ Array(0..255)) (r ∈ Array(0..255)) pure ensure mapping' ↦ _ && r ↦ _ { host expr "bytes.Map(${mapping}, ${s})" import "bytes" }
+    pub fn ToUpper(s ∈ Array(0..255)) (r ∈ Array(0..255)) pure ensure r ↦ _ { host expr "bytes.ToUpper(${s})" import "bytes" }
+    pub fn ToLower(s ∈ Array(0..255)) (r ∈ Array(0..255)) pure ensure r ↦ _ { host expr "bytes.ToLower(${s})" import "bytes" }
+    pub fn ToTitle(s ∈ Array(0..255)) (r ∈ Array(0..255)) pure ensure r ↦ _ { host expr "bytes.ToTitle(${s})" import "bytes" }
     pub fn ToUpperSpecial(c ∈ `go/unicode`.SpecialCase, s ∈ Array(0..255)) (r ∈ Array(0..255)) pure ensure r ↦ _ {
         host expr "bytes.ToUpperSpecial(${c}, ${s})" import "bytes"
     }
@@ -175,19 +175,19 @@ module go/bytes {
     pub fn ToTitleSpecial(c ∈ `go/unicode`.SpecialCase, s ∈ Array(0..255)) (r ∈ Array(0..255)) pure ensure r ↦ _ {
         host expr "bytes.ToTitleSpecial(${c}, ${s})" import "bytes"
     }
-    pub fn ToValidUTF8(s ∈ Array(0..255), replacement ∈ Array(0..255)) (Array(0..255)) pure {
+    pub fn ToValidUTF8(s ∈ Array(0..255), replacement ∈ Array(0..255)) (r ∈ Array(0..255)) pure ensure r ↦ _ {
         host expr "bytes.ToValidUTF8(${s}, ${replacement})" import "bytes"
     }
-    pub fn Runes(s ∈ Array(0..255)) (r ∈ Array(-2^31..2^31-1)) pure ensure len(r) <= len(s) {
+    pub fn Runes(s ∈ Array(0..255)) (r ∈ Array(-2^31..2^31-1)) pure ensure len(r) <= len(s) && r ↦ _ {
         host expr "bytes.Runes(${s})" import "bytes"
     }
-    pub fn Repeat(b ∈ Array(0..255), count ∈ Word) (Array(0..255)) pure where count >= 0 && (count < 2^15 || len(b) * count <= 2^63 - 1) { // strings' Repeat
+    pub fn Repeat(b ∈ Array(0..255), count ∈ Word) (r ∈ Array(0..255)) pure where count >= 0 && (count < 2^15 || len(b) * count <= 2^63 - 1) ensure r ↦ _ { // strings' Repeat
         host expr "bytes.Repeat(${b}, ${count})" import "bytes"
     }
-    pub fn Replace(s ∈ Array(0..255), old ∈ Array(0..255), new ∈ Array(0..255), n ∈ Word) (Array(0..255)) pure {
+    pub fn Replace(s ∈ Array(0..255), old ∈ Array(0..255), new ∈ Array(0..255), n ∈ Word) (r ∈ Array(0..255)) pure ensure r ↦ _ {
         host expr "bytes.Replace(${s}, ${old}, ${new}, ${n})" import "bytes"
     }
-    pub fn ReplaceAll(s ∈ Array(0..255), old ∈ Array(0..255), new ∈ Array(0..255)) (Array(0..255)) pure {
+    pub fn ReplaceAll(s ∈ Array(0..255), old ∈ Array(0..255), new ∈ Array(0..255)) (r ∈ Array(0..255)) pure ensure r ↦ _ {
         host expr "bytes.ReplaceAll(${s}, ${old}, ${new})" import "bytes"
     }
     // a fresh table, append([]byte{}, b...): no part of b is kept, and the result is the program's own (src/bytes)
@@ -250,7 +250,7 @@ module go/bytes {
         pub fn String(self ∈ Buffer) (bytestring) { host expr "${self}.String()" import "bytes" }
         // Write and its kin never fail but by panicking with ErrTooLarge: the
         // error is always nil, so (as strings.Builder's) Option(error).
-        pub fn Write(self ∈ Buffer, p ∈ Array(0..255)) (0..2^63-1 × Option(error)) {
+        pub fn Write(self ∈ Buffer, p ∈ Array(0..255)) (0..2^63-1 × Option(error)) ensure p' == p && p' ↦ _ {
             host expr "${self}.Write(${p})" import "bytes"
         }
         pub fn WriteByte(self ∈ Buffer, c ∈ 0..255) (Option(error)) { host expr "${self}.WriteByte(uint8(${c}))" import "bytes" }

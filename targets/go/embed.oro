@@ -15,7 +15,7 @@ module go/embed {
         // the tree of no file, its root alone
         pub fn zero() (FS) pure { host expr "embed.FS{}" import "embed" }
         pub fn Open(self ∈ FS, name ∈ bytestring) (result.Result(`go/io/fs`.File, error)) { host expr "${self}.Open(${name})" import "embed" }
-        pub fn ReadDir(self ∈ FS, name ∈ bytestring) (result.Result(Array(`go/io/fs`.DirEntry), error)) { host expr "${self}.ReadDir(${name})" import "embed" }
+        pub fn ReadDir(self ∈ FS, name ∈ bytestring) (r ∈ result.Result(Array(`go/io/fs`.DirEntry), error)) ensure r ↦ _ { host expr "${self}.ReadDir(${name})" import "embed" }
         pub fn ReadFile(self ∈ FS, name ∈ bytestring) (r ∈ result.Result(Array(0..255), error)) pure ensure r ↦ _ { host expr "${self}.ReadFile(${name})" import "embed" }
     }
 }

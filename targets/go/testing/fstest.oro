@@ -11,7 +11,7 @@ module go/testing/fstest {
     use result
     pub set MapFS = host "fstest.MapFS"
     pub set MapFile = host "*fstest.MapFile"
-    pub fn TestFS(fsys ∈ `go/io/fs`.FS, expected ∈ Array(bytestring)) (result.Result((), error)) variadic ensure expected' == expected {
+    pub fn TestFS(fsys ∈ `go/io/fs`.FS, expected ∈ Array(bytestring)) (result.Result((), error)) variadic ensure expected' == expected && expected' ↦ _ {
         host expr "fstest.TestFS(${fsys}, ${expected}...)" import "testing/fstest"
     }
     pub fn NewMapFS() (r ∈ MapFS) ensure r ↦ _ { host expr "make(fstest.MapFS)" import "testing/fstest" }

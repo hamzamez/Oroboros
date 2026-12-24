@@ -22,6 +22,10 @@ EncodedVideoChunk.copyTo promises	(() => { const d = new Uint8Array([4, 5]), c =
 EncodedVideoChunk.duration pure	(() => { const d = new Uint8Array(2), c = new EncodedVideoChunk({type: 'key', timestamp: 3, duration: 5, data: d}), was = c.duration; d.fill(9); c.copyTo(new Uint8Array(2)); return was + ' ' + c.duration })()	5 5
 EncodedVideoChunk.timestamp pure	(() => { const d = new Uint8Array(2), c = new EncodedVideoChunk({type: 'key', timestamp: 3, duration: 5, data: d}), was = c.timestamp; d.fill(9); c.copyTo(new Uint8Array(2)); return was + ' ' + c.timestamp })()	3 3
 EncodedVideoChunk.type pure	(() => { const d = new Uint8Array(2), c = new EncodedVideoChunk({type: 'key', timestamp: 3, duration: 5, data: d}), was = c.type; d.fill(9); c.copyTo(new Uint8Array(2)); return was + ' ' + c.type })()	key key
+MIDIOutput.send throws	https://webaudio.github.io/web-midi-api/	MIDIOutput's send throws InvalidStateError where the port is disconnected, TypeError where the bytes are no MIDI message and NotAllowedError where they are system exclusive and that was not asked for
+MIDIOutput.send2 throws	https://webaudio.github.io/web-midi-api/	MIDIOutput's send throws InvalidStateError where the port is disconnected, TypeError where the bytes are no MIDI message and NotAllowedError where they are system exclusive and that was not asked for
+MediaKeys.createSession throws	https://w3c.github.io/encrypted-media/#dom-mediakeys-createsession	it throws InvalidStateError where the implementation cannot make a session as it now is, some only once the keys are given to a media element
+MediaKeys.createSession1 throws	https://w3c.github.io/encrypted-media/#dom-mediakeys-createsession	it throws NotSupportedError where the kind of session is not one these keys were asked for with
 MediaRecorder.new2 throws	new MediaRecorder(new MediaStream(), {mimeType: 'video/xyz'})	NotSupportedError
 MediaRecorder.start throws	new MediaRecorder(new MediaStream()).start()	NotSupportedError
 MediaRecorder.start1 throws	new MediaRecorder(new MediaStream()).start(100)	NotSupportedError

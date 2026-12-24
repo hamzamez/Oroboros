@@ -1,3 +1,6 @@
+// MEDIA CAPABILITIES. Whether a film of a kind, a size and a rate is played, and whether smoothly and
+// without draining the battery: three truths for one question, which is a dictionary. A kind that is no
+// kind is refused by the Promise with a TypeError; one this browser has not is `supported` false.
 module browser/AudioConfiguration {
     pub fn new(contentType ∈ String) (browser.AudioConfiguration) { host expr "({ contentType: ${contentType} })" }
     pub fn contentType(self ∈ browser.AudioConfiguration) (String) { host expr "${self}.contentType" }

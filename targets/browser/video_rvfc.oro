@@ -1,3 +1,5 @@
+// A CALL AT A VIDEO'S NEXT FRAME, once: `mediaTime` is the frame's own time and `presentedFrames`
+// counts them, so a gap of more than one is frames nobody saw.
 module browser/VideoFrameCallbackMetadata {
     pub fn new(presentationTime ∈ F64, expectedDisplayTime ∈ F64, width ∈ 0..2^32-1, height ∈ 0..2^32-1, mediaTime ∈ F64, presentedFrames ∈ 0..2^32-1) (browser.VideoFrameCallbackMetadata) { host expr "({ presentationTime: ${presentationTime}, expectedDisplayTime: ${expectedDisplayTime}, width: ${width}, height: ${height}, mediaTime: ${mediaTime}, presentedFrames: ${presentedFrames} })" }
     pub fn presentationTime(self ∈ browser.VideoFrameCallbackMetadata) (F64) { host expr "${self}.presentationTime" }

@@ -1,3 +1,4 @@
+// PLAYING ON ANOTHER DEVICE, a television: whether one is near is watched, and the person picks it.
 module browser/RemotePlayback {
     pub fn watchAvailability(self ∈ browser.RemotePlayback, callback ∈ browser.RemotePlaybackAvailabilityCallback) (browser.Promise(-2^31..2^31-1)) { host expr "${self}.watchAvailability(${callback})" }
     pub fn cancelWatchAvailability(self ∈ browser.RemotePlayback) (browser.Promise(browser.Value)) { host expr "${self}.cancelWatchAvailability()" }

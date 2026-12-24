@@ -1,3 +1,7 @@
+// GEOLOCATION. Asked once or watched, a place comes to the first function and a refusal to the second,
+// one call of one of the two for each asking, later. `code` is one of three constants. Nothing throws.
+// A latitude and a longitude are degrees, `accuracy` metres either way that hold nineteen times of
+// twenty; `heading` and `speed` are none where the device has not moved or cannot tell.
 module browser/Geolocation {
     pub fn getCurrentPosition(self ∈ browser.Geolocation, successCallback ∈ browser.PositionCallback) () { host stmt "${self}.getCurrentPosition(${successCallback})" }
     pub fn getCurrentPosition2(self ∈ browser.Geolocation, successCallback ∈ browser.PositionCallback, errorCallback ∈ browser.PositionErrorCallback) () { host stmt "${self}.getCurrentPosition(${successCallback}, ${errorCallback})" }

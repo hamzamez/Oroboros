@@ -1,3 +1,7 @@
+// HOW A DEVICE IS HELD AND MOVED, as events of the window: three angles in degrees, or an acceleration
+// in metres a second squared and a turning. Each may be none, on a machine that has no such sensor, and
+// then one event says so or no event comes. Some browsers must be asked first, requestPermission, and
+// only at a touch.
 module browser/DeviceMotionEvent {
     pub fn new(type ∈ String) (browser.DeviceMotionEvent) { host expr "new DeviceMotionEvent(${type})" }
     pub fn new2(type ∈ String, eventInitDict ∈ browser.DeviceMotionEventInit) (browser.DeviceMotionEvent) { host expr "new DeviceMotionEvent(${type}, ${eventInitDict})" }

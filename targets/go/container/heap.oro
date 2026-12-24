@@ -6,18 +6,19 @@
 // REMOVE and FIX do as much at a place i, of an element taken out and of one changed. What Go calls h.Push is the program's, given what heap.Push was; what it calls h.Pop
 // answers what heap.Pop does.
 //
-// THE LENGTH CHANGES, by each Push and Pop, so what is claimed of it is claimed as a call finds it. heap.Pop of an empty heap calls Swap(0, -1), and Remove and Fix index at i.
+// THE LENGTH CHANGES, by Push and Pop alone, so what is claimed of it is claimed as a call finds it, and Less and Swap leave it as it was, on which the places they are
+// given rest. heap.Pop of an empty heap calls Swap(0, -1), and Remove and Fix index at i.
 module go/container/heap {
     pub set Interface = host "heap.Interface"
     repr Interface record { Len, Less, Swap, Push, Pop }
     fn length(h ∈ Interface) (0..2^63-1)
 
     module Interface {
-        pub fn Len(self ∈ `go/container/heap`.Interface) (n ∈ 0..2^63-1) pure ensure n == `go/container/heap`.length(self) { host expr "${self}.Len()" }
-        pub fn Less(self ∈ `go/container/heap`.Interface, i ∈ 0..2^63-1, j ∈ 0..2^63-1) (Bool) pure
-                where i < `go/container/heap`.length(self) && j < `go/container/heap`.length(self) { host expr "${self}.Less(${i}, ${j})" }
+        pub fn Len(self ∈ `go/container/heap`.Interface) (n ∈ 0..2^63-1) pure ensure n == `go/container/heap`.length(self) && `go/container/heap`.length(self') == `go/container/heap`.length(self) { host expr "${self}.Len()" }
+        pub fn Less(self ∈ `go/container/heap`.Interface, i ∈ 0..2^63-1, j ∈ 0..2^63-1) (Bool)
+                where i < `go/container/heap`.length(self) && j < `go/container/heap`.length(self) ensure `go/container/heap`.length(self') == `go/container/heap`.length(self) { host expr "${self}.Less(${i}, ${j})" }
         pub fn Swap(self ∈ `go/container/heap`.Interface, i ∈ 0..2^63-1, j ∈ 0..2^63-1) ()
-                where i < `go/container/heap`.length(self) && j < `go/container/heap`.length(self) { host stmt "${self}.Swap(${i}, ${j})" }
+                where i < `go/container/heap`.length(self) && j < `go/container/heap`.length(self) ensure `go/container/heap`.length(self') == `go/container/heap`.length(self) { host stmt "${self}.Swap(${i}, ${j})" }
         // "add x as element Len()"
         pub fn Push(self ∈ `go/container/heap`.Interface, x ∈ go.Value) () { host stmt "${self}.Push(${x})" }
         // "remove and return element Len() - 1"

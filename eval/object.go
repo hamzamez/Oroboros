@@ -68,6 +68,32 @@ func (e *ev) isObject(r rec, of, where string) {
 		if ty := e.setOfVal(r.vs[k]); ty != "" && ty != "a function" {
 			e.refuse("%s a record whose %s is %s, and %s of %s is a function: `%s : fn(…) { … }`", where, m, ty, m, core.ShowSet(of), m)
 		}
+		if p, ok := e.tg.Prims.Get(e.tg.CompanionOf(of) + "." + m); ok && p.Pure && !PlantMethodPurityUnowed {
+			if why := e.impurity(e.read(r.vs[k])); why != "" {
+				e.refuse("%s a record whose %s %s, and %s of %s is `pure`: it only answers, however often it is asked (ADR 0284)", where, m, why, m, core.ShowSet(of))
+			}
+		}
+	}
+}
+
+// PlantMethodPurityUnowed takes a method declared pure whatever it does (TestAnObjectsLengthIsKept).
+var PlantMethodPurityUnowed bool
+
+// framed owes, after a method's body, that what the object's other methods answered before it they answer still, where the method's header says so.
+func (e *ev) framed(q string, cs emit.CallbackSig, f Val) func() {
+	g, ok := f.(clo)
+	if !ok || g.methods == nil || len(cs.Keeps) == 0 || emit.PlantFrameUnowed {
+		return func() {}
+	}
+	was := make([]Val, len(cs.Keeps))
+	for i, m := range cs.Keeps {
+		was[i] = e.read(e.apply(g.methods[m], nil))
+	}
+	return func() {
+		for i, m := range cs.Keeps {
+			is := e.read(e.apply(g.methods[m], nil))
+			e.holds(e.over(q+"#keeps:"+m, core.App(core.Name("="), core.Name("after"), core.Name("before")), []string{"after", "before"}), []Val{is, was[i]}, q, false)
+		}
 	}
 }
 

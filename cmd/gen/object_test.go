@@ -7,6 +7,7 @@ import (
 	"github.com/hamzamez/oroboros/core"
 	"github.com/hamzamez/oroboros/emit"
 	"github.com/hamzamez/oroboros/eval"
+	"github.com/hamzamez/oroboros/ir"
 	"github.com/hamzamez/oroboros/planted"
 )
 
@@ -110,4 +111,81 @@ export fn main() { (n, r) = h(3); io.print_int(n) }
 	logicPlanted(t, &core.PlantTagIsALabel, "a tag is no field", own, "reads a record's field")
 	logicPlanted(t, &emit.PlantPromiseOfTheRawError, "of the host's error, which says nothing", hosts, "does not follow at its point: n == len(p)")
 	logicPlanted(t, &emit.PlantPromiseTakesItsResultsLibrary, "its result's library is gone", hosts, "has no `use` for result")
+}
+
+// THE FUNCTIONS OF ONE CALL ARE ONE LOOP (ir/interval.go, fn): what one stores the others read, so each is judged by all their stores.
+func TestTheFunctionsOfAnObjectAreOneLoop(t *testing.T) {
+	planted.Beside(t)
+	const (
+		table = `use io
+use go/sort
+export fn main() {
+    var age := array { 3, 1, 2, 0 }
+    small = array { 5, 6, 7, 8 }
+    ignore(sort.Sort(record {
+        Len : fn() { len(age) },
+        Less : fn(i, j) { small[age[i]] < small[age[j]] },
+        Swap : fn(i, j) { age[i] := 9; age[j] := 200 }
+    }))
+    ignore(io.print_int(age[0])); ignore(io.print_int(age[3]))
+}
+`
+		cell = `use io
+use go/sort
+export fn main() {
+    var at := 0
+    t = array { 5, 6, 7, 8 }
+    var seen := 0
+    ignore(sort.Sort(record {
+        Len : fn() { 4 },
+        Less : fn(i, j) { seen := t[at]; i < j },
+        Swap : fn(i, j) { at := 100 }
+    }))
+    ignore(io.print_int(seen))
+}
+`
+	)
+	logicAsk(t, []logicCase{
+		{"what Swap stores in the table Less reads", table, "age[i] < 4 does not follow"},
+		{"within it", strings.NewReplacer("age[i] := 9; age[j] := 200", "age[i] := 1; age[j] := 2").Replace(table), ""},
+		{"what Swap leaves in a cell", cell, "at < 4 does not follow"},
+		{"within it", strings.Replace(cell, "at := 100", "at := 3", 1), ""},
+	})
+	logicPlanted(t, &ir.PlantFunctionsJudgedApart, "Less by its own stores", table, "")
+}
+
+// AN OBJECT'S LENGTH IS KEPT by the methods whose headers say so, on which what the others are given rests: `i < Len()` at a Less that a Swap has gone before.
+func TestAnObjectsLengthIsKept(t *testing.T) {
+	planted.Beside(t)
+	const (
+		shrinks = `use io
+use go/sort
+export fn main() {
+    var n := 4
+    var seen := 0
+    t = array { 5, 6, 7, 8 }
+    ignore(sort.Sort(record {
+        Len : fn() { n },
+        Less : fn(i, j) { if n == 1 { seen := t[i + 3] }; i < j },
+        Swap : fn(i, j) { n := 1 }
+    }))
+    ignore(io.print_int(seen))
+}
+`
+		counts = `use io
+use go/sort
+export fn main() {
+    var n := 4
+    ignore(sort.Sort(record { Len : fn() { n := n - 1; n }, Less : fn(i, j) { i < j }, Swap : fn(i, j) { } }))
+    ignore(io.print_int(n))
+}
+`
+	)
+	logicAsk(t, []logicCase{
+		{"a Swap that shortens it", shrinks, "the function given as Interface's Swap changes what its Len answers, which Swap's header says it leaves as it was"},
+		{"one that does not", strings.Replace(shrinks, "n := 1", "seen := 1", 1), ""},
+		{"a Len that writes", counts, "a record whose Len writes n, and Len of `go/sort`.Interface is `pure`"},
+	})
+	logicPlanted(t, &emit.PlantFrameUnowed, "a Swap that shortens it is taken", shrinks, "")
+	logicPlanted(t, &eval.PlantMethodPurityUnowed, "a Len that writes is taken", counts, "changes what its Len answers")
 }

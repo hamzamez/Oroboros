@@ -43,15 +43,19 @@ const owes = "#owes"
 func GivenAs(def string) (who, m string, ok bool) {
 	d, ok := strings.CutSuffix(def, owes)
 	if !ok {
-		return "", "", false
+		if !IsObjectClaim(def) {
+			return "", "", false
+		}
+		d = def[:strings.LastIndex(def, "#")]
 	}
-	comp, m, _ := strings.Cut(d, ".")
+	at := strings.LastIndex(d, ".")
+	comp, m := strings.ReplaceAll(d[:at], ".", "/"), d[at+1:]
 	return "the function given as " + baseOfPath(comp) + "'s " + m, m, true
 }
 
 // IsObjectClaim says a claim is a method's: what its function answers is owed by its definition (objectHeldDef).
 func IsObjectClaim(q string) bool {
-	q = strings.TrimSuffix(q, LendSuffix)
+	q, _, _ = strings.Cut(q, LendSuffix)
 	return strings.HasSuffix(q, "#in-turn") || strings.HasSuffix(q, "#given")
 }
 
@@ -82,6 +86,8 @@ func (tg *Target) declareObjects() error {
 					return ""
 				})
 			}
+			var keeps []string
+			p.Ensures, keeps = frameOf(p.Ensures, self, func(s string) string { return size[i+"\x00"+s] })
 			if size := size[i+"\x00"+sizeOf(p, self)]; size == m { // which it is by definition
 				p.Ensures = nil
 			}
@@ -93,7 +99,7 @@ func (tg *Target) declareObjects() error {
 				return fmt.Errorf("`repr %s record { … %s … }`: %s's header claims something of %s, the object itself, which a record does not hold", core.ShowSet(i), m, m, self)
 			}
 			p = answersApart(p)
-			c := CallbackSig{Mod: comp, Params: append([]string{}, p.Names[1:]...), Types: append([]string(nil), p.Args[1:]...), Result: p.Result, Where: p.Where}
+			c := CallbackSig{Mod: comp, Params: append([]string{}, p.Names[1:]...), Types: append([]string(nil), p.Args[1:]...), Result: p.Result, Where: p.Where, Keeps: keeps}
 			switch {
 			case p.Retract != nil:
 				c.Answer = p.Retract
@@ -138,6 +144,32 @@ func (tg *Target) declareObjects() error {
 	}
 	return nil
 }
+
+// frameOf takes out of a method's promise what it says of the object after it, `σ(self') == σ(self)`, and gives the methods that answer each σ.
+func frameOf(t *core.Term, self string, method func(string) string) (*core.Term, []string) {
+	if t == nil {
+		return nil, nil
+	}
+	var rest *core.Term
+	var keeps []string
+	for _, c := range conjuncts(t) {
+		if formWord(c) == "=" && len(c.Kids) == 3 {
+			if s := ofSelf(c.Kids[1], self+"'"); s != "" && s == ofSelf(c.Kids[2], self) && method(s) != "" {
+				keeps = append(keeps, method(s))
+				continue
+			}
+		}
+		if rest == nil {
+			rest = c
+		} else {
+			rest = core.App(core.Name("if"), rest, c, core.Bool(false))
+		}
+	}
+	return rest, keeps
+}
+
+// PlantFrameUnowed owes nothing of what a method leaves as it was (TestAnObjectsLengthIsKept).
+var PlantFrameUnowed bool
 
 // ofSelf is the spec σ of σ(self), or "".
 func ofSelf(t *core.Term, self string) string {
@@ -194,7 +226,7 @@ func (tg *Target) sizes() map[string]string {
 				continue
 			}
 			for _, c := range conjuncts(p.Ensures) {
-				if formWord(c) == "=" && len(c.Kids) == 3 && c.Kids[1].Kind == core.KName && c.Kids[1].Name == core.ResultName && ofSelf(c.Kids[2], p.Names[0]) != "" {
+				if p.Pure && formWord(c) == "=" && len(c.Kids) == 3 && c.Kids[1].Kind == core.KName && c.Kids[1].Name == core.ResultName && ofSelf(c.Kids[2], p.Names[0]) != "" {
 					size[i+"\x00"+ofSelf(c.Kids[2], p.Names[0])] = m
 				}
 			}
@@ -606,4 +638,10 @@ func (tg *Target) objectMade(of string, ms []string, at []int, kept bool) (text 
 		return "", nil, nil, fmt.Errorf("the %s made of a record is no text of Go's: %w\n%s", core.ShowSet(of), err, text)
 	}
 	return "&" + name + "{" + strings.Join(holes, ", ") + "}", []string{strings.TrimSpace(strings.TrimPrefix(string(out), "package p"))}, imports, nil
+}
+
+// CompanionOf is the module of an interface's methods.
+func (tg *Target) CompanionOf(i string) string {
+	c, _ := companionOf(i)
+	return c
 }

@@ -976,7 +976,9 @@ func (e *ev) callback(c *applied, i int, ty string, f Val) ir.V {
 		}
 		e.overTables(c, i, args)
 		e.hostPromised(q, cs, f, args)
+		keep := e.framed(q, cs, f)
 		v := e.apply(f, args)
+		keep()
 		// ITS ANSWER IS IN THE CLAIM'S RESULT (ADR 0053, 0190): the host is given s ∘ f ∘ r, and s's payload is the host's own
 		// value, of the claim's result set. 'some(3) where WalkDirFunc answers Option(error) reached go build.
 		if res := d.Result; res != "" && res != core.UnitType && !e.cur.closed && !PlantCallbackAnswerUnread {

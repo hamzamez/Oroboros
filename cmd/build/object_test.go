@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/hamzamez/oroboros/eval"
 	"github.com/hamzamez/oroboros/planted"
 )
 
@@ -65,6 +66,56 @@ export fn main() {
     } }))
 }
 `, "You cracked the code!"},
+		{"sort's three, over one table", `use io
+use go/sort
+export fn main() {
+    var age := array { 31, 42, 17, 26 }
+    ignore(sort.Sort(record {
+        Len : fn() { len(age) },
+        Less : fn(i, j) { age[i] < age[j] },
+        Swap : fn(i, j) { t = age[i]; age[i] := age[j]; age[j] := t }
+    }))
+    ignore(io.print_int(age[0])); ignore(io.print_int(age[3]))
+}
+`, "17 42"},
+		{"over two, kept in step, and asked again after", `use io
+use go/sort
+// two tables kept in step: the names' places follow the ages'
+export fn main() {
+    var age := array { 31, 42, 17, 26 }
+    var who := array { 0, 1, 2, 3 }
+    ignore(sort.Stable(record {
+        Len : fn() { len(age) },
+        Less : fn(i, j) { age[i] < age[j] },
+        Swap : fn(i, j) { t = age[i]; age[i] := age[j]; age[j] := t; w = who[i]; who[i] := who[j]; who[j] := w }
+    }))
+    if sort.IsSorted(record { Len : fn() { len(age) }, Less : fn(i, j) { age[i] < age[j] }, Swap : fn(i, j) { } }) { ignore(io.print_int(100)) } else { () }
+    loop i = 0 { i < 4 -> { ignore(io.print_int(who[i])); again(i + 1) }; else -> () }
+}
+`, "100 2 3 0 1"},
+		{"heap's five, over a table and a cell", `use go
+use io
+use go/container/heap
+
+// the numbers of a table in their order, by Go's own heap
+export fn main() {
+    var h := array { 0 : _ ∈ 0..15 }
+    var n := 0
+    given = array { 5, 2, 8, 1, 9, 3 }
+    small = record {
+        Len : fn() { n },
+        Less : fn(i, j) { h[i] < h[j] },
+        Swap : fn(i, j) { t = h[i]; h[i] := h[j]; h[j] := t },
+        Push : fn(x) { case go.as(go.Value, Int)(x) { 'some(v) if n < 16 && 0 <= v && v <= 9 -> { h[n] := v; n := n + 1 }; else -> () } },
+        Pop : fn() { n := n - 1; go.value(h[n]) }
+    }
+    loop i = 0 { i < len(given) -> { heap.Push(small, go.value(given[i])); again(i + 1) }; else -> () }
+    loop k = 0 {
+        k < 6 && n >= 1 -> { case go.as(go.Value, Int)(heap.Pop(small)) { 'some(v) -> ignore(io.print_int(v)); 'none -> () }; again(k + 1) }
+        else -> ()
+    }
+}
+`, "1 2 3 5 8 9"},
 		{"a definition takes one", `use io
 use go/fmt
 use go/io as gio
@@ -95,3 +146,45 @@ export fn main() {
     io.print_int(lines)
 }
 `
+
+// WHAT A LATER CALL WRITES IS WRITTEN: a function given to a host runs from what is known where it is given and then from what it left, so what it writes is a least fixed point, and not what
+// its first call does. It was the first call's: `m := 5`, in the arm no first call takes, was lost, on every target whose hosts call a function (wrong-answers.md, objects-2026-12-24).
+func TestWhatALaterCallWrites(t *testing.T) {
+	for _, target := range []string{"go", "js"} {
+		if got, err := runOn(t, laterCalls[target], target); err != nil || strings.Join(strings.Fields(got), " ") != "1 5" {
+			t.Errorf("%s: %q %v, want 1 5", target, got, err)
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	eval.PlantFirstCallOnly = true
+	defer func() { eval.PlantFirstCallOnly = false }()
+	if got, err := runOn(t, laterCalls["go"], "go"); err == nil && strings.Join(strings.Fields(got), " ") == "1 5" {
+		t.Error("the fault of the first call's writes alone changes nothing")
+	}
+}
+
+var laterCalls = map[string]string{
+	"go": `use io
+use go/container/ring
+use go/container/ring/Ring
+export fn main() {
+    var n := 0
+    var m := 0
+    r = ring.New(3)
+    ignore(Ring.Do(r, fn(x) { if n == 0 { n := 1 } else { m := 5 } }))
+    ignore(io.print_int(n)); io.print_int(m)
+}
+`,
+	"js": `use io
+use js/Array
+export fn main() {
+    t = array { 7, 8, 9 }
+    var n := 0
+    var m := 0
+    ignore(Array.forEach(t, fn(x) { if n == 0 { n := 1 } else { m := 5 } }))
+    ignore(io.print_int(n)); ignore(io.print_int(m))
+}
+`,
+}

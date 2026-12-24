@@ -109,9 +109,9 @@ module go/sort {
     // Search is that of a slice in increasing order, some place else
     // the three an Interface has, a place below both of which it says it has
     module Interface {
-        pub fn Len(self ∈ `go/sort`.Interface) (n ∈ 0..2^63-1) pure ensure n == `go/sort`.places(self) { host expr "${self}.Len()" }
-        pub fn Less(self ∈ `go/sort`.Interface, i ∈ 0..2^63-1, j ∈ 0..2^63-1) (Bool) pure where i < `go/sort`.places(self) && j < `go/sort`.places(self) { host expr "${self}.Less(${i}, ${j})" }
-        pub fn Swap(self ∈ `go/sort`.Interface, i ∈ 0..2^63-1, j ∈ 0..2^63-1) () where i < `go/sort`.places(self) && j < `go/sort`.places(self) { host stmt "${self}.Swap(${i}, ${j})" }
+        pub fn Len(self ∈ `go/sort`.Interface) (n ∈ 0..2^63-1) pure ensure n == `go/sort`.places(self) && `go/sort`.places(self') == `go/sort`.places(self) { host expr "${self}.Len()" }
+        pub fn Less(self ∈ `go/sort`.Interface, i ∈ 0..2^63-1, j ∈ 0..2^63-1) (Bool) where i < `go/sort`.places(self) && j < `go/sort`.places(self) ensure `go/sort`.places(self') == `go/sort`.places(self) { host expr "${self}.Less(${i}, ${j})" }
+        pub fn Swap(self ∈ `go/sort`.Interface, i ∈ 0..2^63-1, j ∈ 0..2^63-1) () where i < `go/sort`.places(self) && j < `go/sort`.places(self) ensure `go/sort`.places(self') == `go/sort`.places(self) { host stmt "${self}.Swap(${i}, ${j})" }
     }
 
     module IntSlice {

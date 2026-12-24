@@ -634,6 +634,11 @@ func (e *ev) owesSaid(c clo, as []Val, of string, p *ir.Prop, args []ir.V) {
 		if who, m, ok := emit.GivenAs(of); ok {
 			say = fmt.Sprintf("%s does not establish %s's `ensure`, %s", who, m, c.shown())
 		}
+	case strings.HasPrefix(k, "keeps:"):
+		if who, m, ok := emit.GivenAs(of); ok {
+			say = fmt.Sprintf("%s changes what its %s answers, which %s's header says it leaves as it was", who, strings.TrimPrefix(k, "keeps:"), m)
+			false_ = say
+		}
 	case (k == "invariant" || k == "entry") && c.src != nil && !PlantAssertUnwritten:
 		// A LOOP'S INVARIANT is owed on entry and by every `again` (Hoare's rule): said by which, and as written
 		if k == "entry" { // at the initial values, as the old compiler said it (`1 <= 0 && 0 <= 2 * 0`)

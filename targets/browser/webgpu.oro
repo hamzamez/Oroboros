@@ -440,6 +440,8 @@ module browser/GPUDepthStencilState {
 }
 
 module browser/GPUDevice {
+    use result
+
     pub fn features(self ∈ browser.GPUDevice) (browser.GPUSupportedFeatures) { host expr "${self}.features" }
     pub fn limits(self ∈ browser.GPUDevice) (browser.GPUSupportedLimits) { host expr "${self}.limits" }
     pub fn adapterInfo(self ∈ browser.GPUDevice) (browser.GPUAdapterInfo) { host expr "${self}.adapterInfo" }
@@ -449,7 +451,7 @@ module browser/GPUDevice {
     pub fn createTexture(self ∈ browser.GPUDevice, descriptor ∈ browser.GPUTextureDescriptor) (browser.GPUTexture) { host expr "${self}.createTexture(${descriptor})" }
     pub fn createSampler(self ∈ browser.GPUDevice) (browser.GPUSampler) { host expr "${self}.createSampler()" }
     pub fn createSampler1(self ∈ browser.GPUDevice, descriptor ∈ browser.GPUSamplerDescriptor) (browser.GPUSampler) { host expr "${self}.createSampler(${descriptor})" }
-    pub fn importExternalTexture(self ∈ browser.GPUDevice, descriptor ∈ browser.GPUExternalTextureDescriptor) (browser.GPUExternalTexture) { host expr "${self}.importExternalTexture(${descriptor})" }
+    pub fn importExternalTexture(self ∈ browser.GPUDevice, descriptor ∈ browser.GPUExternalTextureDescriptor) (result.Result(browser.GPUExternalTexture, js.Error)) throws { host expr "${self}.importExternalTexture(${descriptor})" }
     pub fn createBindGroupLayout(self ∈ browser.GPUDevice, descriptor ∈ browser.GPUBindGroupLayoutDescriptor) (browser.GPUBindGroupLayout) { host expr "${self}.createBindGroupLayout(${descriptor})" }
     pub fn createPipelineLayout(self ∈ browser.GPUDevice, descriptor ∈ browser.GPUPipelineLayoutDescriptor) (browser.GPUPipelineLayout) { host expr "${self}.createPipelineLayout(${descriptor})" }
     pub fn createBindGroup(self ∈ browser.GPUDevice, descriptor ∈ browser.GPUBindGroupDescriptor) (browser.GPUBindGroup) { host expr "${self}.createBindGroup(${descriptor})" }

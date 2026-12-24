@@ -56,19 +56,25 @@ fn paint(d ∈ browser.GPUDevice, c ∈ browser.GPUCanvasContext, format ∈ bro
     say("drawn")
 }
 
-fn start() (Option(())) {
-    try 'some(e) = document.getElementById("disc"), 'some(k) = `browser.as`(browser.HTMLCanvasElement)(e),
-        'some(v) = HTMLCanvasElement.getContext(k, "webgpu"), 'some(c) = `browser.as`(browser.GPUCanvasContext)(v) {
-        gpu = Navigator.gpu(window.navigator())
-        Promise.then2(browser.Value)(GPU.requestAdapter(gpu), fn(v) {
-            case `browser.as`(browser.GPUAdapter)(v) {
-                'none -> say("no adapter")
-                'some(a) -> Promise.then2(browser.GPUDevice)(GPUAdapter.requestDevice(a),
-                    fn(d) { paint(d, c, GPU.getPreferredCanvasFormat(gpu)) }, fn(_) { say("no device") })
-            }
-        }, fn(_) { say("no adapter") })
-        'some(())
+fn context() (Option(browser.GPUCanvasContext)) {
+    try 'some(e) = document.getElementById("disc"), 'some(k) = `browser.as`(browser.HTMLCanvasElement)(e), 'some(v) = HTMLCanvasElement.getContext(k, "webgpu") {
+        `browser.as`(browser.GPUCanvasContext)(v)
     }
 }
 
-export fn main() { case start() { 'none -> say("no WebGPU here"); 'some(_) -> () } }
+export fn main() {
+    case context() {
+        'none -> say("no WebGPU here")
+        'some(_) -> Promise.then2(browser.Value)(GPU.requestAdapter(Navigator.gpu(window.navigator())), fn(v) {
+            case `browser.as`(browser.GPUAdapter)(v) {
+                'none -> say("no adapter")
+                'some(a) -> Promise.then2(browser.GPUDevice)(GPUAdapter.requestDevice(a), fn(d) {
+                    case context() {
+                        'none -> ()
+                        'some(c) -> paint(d, c, GPU.getPreferredCanvasFormat(Navigator.gpu(window.navigator())))
+                    }
+                }, fn(_) { say("no device") })
+            }
+        }, fn(_) { say("no adapter") })
+    }
+}

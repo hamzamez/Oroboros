@@ -257,25 +257,29 @@ type pageAnswers struct {
 func inChrome(t *testing.T, address string, over func() bool) {
 	cmd := exec.Command(chromePath(), "--headless=new", "--no-first-run", "--mute-audio", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--enable-unsafe-webgpu", "--use-webgpu-adapter=swiftshader", "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream",
 		"--autoplay-policy=no-user-gesture-required", "--user-data-dir="+filepath.Join(t.TempDir(), "profile"), address)
-	if err := cmd.Start(); err != nil {
+	end, err := startCapped(cmd, 3<<30)
+	if err != nil {
 		t.Fatal(err)
 	}
 	for !over() {
 		time.Sleep(200 * time.Millisecond)
 	}
-	exec.Command("taskkill", "/T", "/F", "/PID", fmt.Sprint(cmd.Process.Pid)).Run() // it and the children it started
+	end() // it and the children it started
 	cmd.Wait()
 	time.Sleep(500 * time.Millisecond) // its children let the profile go
 }
 
-// ask runs the page's harness, browser/throws.js, in Chrome, started again after a call it does not come back from.
+// perChrome is how many declarations one Chrome is asked: it keeps what each call made; and one device of WebGPU is used a frame (throws.js), since it keeps those too, and held 12 GB. So it holds 1.6 GB at most (2026-12-25).
+const perChrome = 1000
+
+// ask runs the page's harness, browser/throws.js, in Chrome, started again after a call it does not come back from, and after perChrome of them.
 func ask(t *testing.T, p *page, limit time.Duration) *pageAnswers {
 	js, err := os.ReadFile(filepath.Join(root, "gauntlet", "stdlib", "browser", "throws.js"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	var mu sync.Mutex
-	at, since, ended := p.From-1, time.Now(), false
+	at, since, ended, here := p.From-1, time.Now(), false, 0
 	out := &pageAnswers{asked: map[int]int{}, left: map[int]string{}}
 	post := func(w http.ResponseWriter, r *http.Request) {
 		b, _ := io.ReadAll(r.Body)
@@ -293,6 +297,7 @@ func ask(t *testing.T, p *page, limit time.Duration) *pageAnswers {
 			var x struct{ I, N int }
 			json.Unmarshal(b, &x)
 			out.asked[x.I] = x.N
+			here++
 		case "/left":
 			var x struct {
 				I   int
@@ -331,15 +336,22 @@ func ask(t *testing.T, p *page, limit time.Duration) *pageAnswers {
 	stop := time.Now().Add(limit)
 	for !ended && time.Now().Before(stop) {
 		mu.Lock()
-		since = time.Now()
+		since, here = time.Now(), 0
 		mu.Unlock()
 		inChrome(t, srv.URL+"/", func() bool {
 			mu.Lock()
 			defer mu.Unlock()
-			return ended || time.Since(since) > 45*time.Second || time.Now().After(stop)
+			return ended || here >= perChrome || time.Since(since) > 45*time.Second || time.Now().After(stop)
 		})
 		mu.Lock()
-		if !ended {
+		if at >= 0 && at < len(p.Decls) {
+			t.Logf("%s: Chrome ended at %d, %s; %d asked of it, %d in all", time.Now().Format("15:04:05"), at, p.Decls[at].Name, here, len(out.asked))
+		}
+		switch {
+		case ended:
+		case here >= perChrome:
+			p.From = at // which it was being asked, and is asked again
+		default:
 			out.left[at] = "hangs"
 			p.From = at + 1
 		}

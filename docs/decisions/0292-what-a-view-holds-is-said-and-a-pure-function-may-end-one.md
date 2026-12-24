@@ -1,7 +1,7 @@
 # 0292 — What a view holds is said, and a pure function may end one
 
 Date: 2026-12-24
-Status: Accepted (hamza, 2026-12-24: "I agree, the pure part we will see what happens it may bite us, or we may need a word for it"). **Item 2 is on trial**: what would reopen it is below. Not built. Extends [0191](0191-what-a-call-is-lent-is-a-formula.md) and [0261](0261-a-call-is-one-triple-and-the-frame-is-its-consequence.md) item 6; amends 0261, by which taking is an effect and a `pure` function takes nothing.
+Status: Accepted (hamza, 2026-12-24: "I agree, the pure part we will see what happens it may bite us, or we may need a word for it"). **Item 2 was on trial and is amended by "Settled, 2026-12-25" below**: the word is `implicit`, not `pure` (hamza, 2026-12-25: "yes, go with implicit"). Not built. Extends [0191](0191-what-a-call-is-lent-is-a-formula.md) and [0261](0261-a-call-is-one-triple-and-the-frame-is-its-consequence.md) item 6; amends 0261, by which taking is an effect and a `pure` function takes nothing.
 
 ## Context
 
@@ -27,6 +27,32 @@ In linear logic a kind is dropped or copied where a map A → I or A → A ⊗ A
 - A declaration whose author has to choose between two true things: the function does nothing that a program can see, and yet its call may not be moved for another reason (a thread it must run on, a limit it frees). Then *may be called by the compiler* and *pure* are two claims, and the first wants its word.
 - A pass that treats pure calls alike and has to ask, in more than one place, whether this one takes a view.
 - A reader who takes `pure` beside `where p ↦ _` for a mistake.
+
+## Settled, 2026-12-25: `implicit`
+
+The book session read this before anything was built, and met the first and the third of the three above.
+
+- **A stream over a file** (`SHCreateStreamOnFileEx`). Its last `Release` shuts the file, and until then nobody else may delete it. The compiler should write that call, and a program can tell where it ran. So what an author has to say is not *nobody can tell*. It is the same function for 5,623 interfaces, and nothing says which of them hold a file.
+- **A reader of the book** knows a `pure` function that answers `()` as one that does nothing. Of the five things `pure` allows a call (dropped, copied, moved, a symbol of the logic, on any processor), a function that takes a view keeps one, and gains one that no pure function has: the compiler may write it.
+
+**Taken now, whatever the word**, each a narrowing:
+1. *Where* is part of the meaning: such a kind is ended **at its last use on every path, and no later**. No pass may move it. Then what the author promises is no longer that nobody can tell.
+2. The program may call it too. Its call is then the last use, and is how a thing is held longer.
+3. Only the module that declares the set says how its values end. A library that could add an end to another's kind would change every program that uses it.
+
+**The word.** With 1, the two claims are separate: `pure`, *nothing can be watched*, and the one wanted here, *the compiler may write this call*. **The second has its own word, `implicit`, and `pure` stays as it was** (hamza):
+
+```oro
+fn Release(p ∈ IUnknown) () implicit where p ↦ _
+fn AddRef(p ∈ IUnknown) (q ∈ IUnknown) implicit ensure q == p && q ↦ _
+```
+
+Items 2 to 4 of the decision are read with `implicit` where they say `pure`. A function is one or the other, never both; `implicit` is said of a host's declaration, and only where it takes a view or answers a second owner of what it was given.
+
+It is true of the stream, it asks nobody to judge what can be watched, no pass has to ask a pure function whether it takes something, and a function passed where `pure` is owed (`fn(u ∈ T) (()) pure`) cannot be one of these. The book session proposed `quiet`, *nobody can tell when*; with 1 there is no *when* left to be quiet about. The cost is a word, in the declarations of a host alone.
+
+**Item 1, two meanings on one side.** In `k ↦ (w, sound)` the sound is *held*, a share out until k ends, and w only says *which one* k is, which never changes and holds nothing. The reader of `p ↦ (h, _)` for `GlobalLock` is told that h lies in the memory where the program reads its own text. The language can say *which one* by a set made from a value, as `x ∈ elems(a)` is: `k ∈ Queued(w)` and `ensure k ↦ sound`; `p ∈ Locked(h)` and `ensure p ↦ _`.
+Not decided. It is asked again by a program written first: a window that plays a sound, k resting in a cell between the message that starts it and the one that says it has ended, where nothing is known of k today but its set.
 
 ## Why not
 

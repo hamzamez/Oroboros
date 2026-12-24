@@ -84,6 +84,7 @@ and built; what remains is j.md's not-built column.
 
 | ADR | not built | blocker |
 |---|---|---|
+| [0292](0292-what-a-view-holds-is-said-and-a-pure-function-may-end-one.md) | `k ↦ (w, sound)`; `implicit` | the ownership steps' containers; a program first, a window that plays a sound, for how *which one* is said |
 | [0021](0021-declarations-are-theories.md) | named views: instantiation along a view (C1) and views as objects (C2); the loader's program half (`const` and manifest types in a program module). Its status says "specified, not built"; theories.md says "mostly BUILT" | named views are **deliberately not next** (CLAUDE.md) |
 | [0029](0029-above-the-word-one-set-on-every-representation.md) | a declared big result narrower than the program's widest is not enforced at its own bound; ℕ's sign on the unbounded rung, O(1) | **trigger**: "No program in the corpus declares two big bounds" |
 | [0031](0031-a-builds-result-is-a-product.md) | Div64's quotient bound as a component fact, which would prove `decimal`'s loop terminates; the law is "built for each producer when a program needs it" | **trigger** |

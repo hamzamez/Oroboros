@@ -166,6 +166,14 @@ func TestWhatADraftDoesNotSay(t *testing.T) {
 		{"tdh", "TdhSetDecodingParameter", "address", "pub fn", "tdh.TDH_CONTEXT", "", ""},
 		{"wingdi", "CreateBrushIndirect", "plbrush.lbStyle <= 3", "pub fn", "wingdi.CreateBrushIndirect", "", ""},
 		{"shlobj_core", "SHGetFolderPathA", "lib \"shell32\"", "in several DLLs", "shlobj_core.SHGetFolderPathA", "", ""},
+		{"wingdi", "CreateFontW", "pszFaceName[len(pszFaceName)-2] == 0", "UTF-16", "wingdi.CreateFontW", "", ""},
+		{"combaseapi", "CLSIDFromString", "lpsz[len(lpsz)-1] == 0 && lpsz[len(lpsz)-2] == 0", "", "", "", ""},
+		{"shlwapi", "PathRemoveArgsA", "pszPath ∈ Array(0..255) inout", "size", "shlwapi.PathRemoveArgsA", "", ""},
+		{"winternl", "RtlInitUnicodeString", "is not the one another header has by that name", "", "", "", ""},
+		{"shlobj_core", "SHGetKnownFolderPath", "ppszPath ∈ Option(winnt.HostWide)", "address", "shlobj_core.SHGetKnownFolderPath", "", ""},
+		{"datetimeapi", "GetDateFormatEx_lpDate", "cchDate, NULL)", "pub fn", "datetimeapi.GetDateFormatEx", "", ""},
+		{"urlmon", "FindMimeFromData_null_pwzUrl_pwzMimeProposed", "pBuffer ∈ Array(0..255) inout", "pub fn", "urlmon.FindMimeFromData", "", ""},
+		{"oleauto", "SysStringLen", "pbstr ∈ Option(wtypes.BSTR)", "", "wtypes.BSTR", "", ""},
 	}
 	same := drafted(t, func(*winhdr.Row) {}, func(winhdr.Claim) bool { return true })
 	faulty := drafted(t, func(r *winhdr.Row) {

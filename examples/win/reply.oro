@@ -1,0 +1,60 @@
+// What a server answers before it sends a page: its status and its headers, asked by HEAD of a machine, a port and a path, by the system's own HTTP.
+//
+//   oro run examples/win/reply.oro localhost 8080 /
+use os
+use win/print
+use llvm/str
+use windows/errhandlingapi
+use windows/stringapiset
+use windows/winhttp
+use windows/wininet
+
+fn number(s ∈ String) {
+    b = str.utf8(s)
+    if len(b) > 5 { 0 } else { loop i = 0, n = 0 { i >= len(b) || i >= 5 -> n; b[i] < 48 || b[i] > 57 -> 0; else -> again(i + 1, 10 * n + b[i] - 48) } }
+}
+
+fn failed(what ∈ String) { ignore(print.print_str(what ++ ", error " ++ decimal(errhandlingapi.GetLastError()))) }
+
+// the headers are lines, each ended by a carriage return and a line feed, and an empty one ends them
+fn answered(r ∈ wininet.HINTERNET) {
+    sent = winhttp.WinHttpSendRequest_null(r, 0, 0, 0, 0)
+    if sent == 0 { failed("not sent") } else {
+        if winhttp.WinHttpReceiveResponse(r) == 0 { failed("no answer") } else {
+            var b := array { 0 : _ ∈ 0..65535 }
+            var n := 65536
+            if winhttp.WinHttpQueryHeaders_null_pwszName(r, winhttp.WINHTTP_QUERY_RAW_HEADERS_CRLF, b, n, 'none) == 0 { failed("no headers") } else {
+                // the empty line is two units, and so is the end of the line before it
+                if n >= 8 && n <= 65536 { ignore(print.print_str(stringapiset.narrow(b, n / 2 - 4))) } else { () }
+            }
+        }
+    }
+}
+
+fn asked(server ∈ String, port ∈ 1..65535, path ∈ String) where nulfree(server) && nulfree(path) {
+    case winhttp.WinHttpOpen_null_pszProxyW_pszProxyBypassW(stringapiset.wide("reply"), winhttp.WINHTTP_ACCESS_TYPE_NO_PROXY, 0) {
+        'none -> failed("no session")
+        'some(s) -> {
+            ignore(winhttp.WinHttpSetTimeouts(s, 5000, 5000, 5000, 5000))
+            case winhttp.WinHttpConnect(s, stringapiset.wide(server), port, 0) {
+                'none -> failed("no server")
+                'some(c) -> {
+                    case winhttp.WinHttpOpenRequest_null(c, stringapiset.wide("HEAD"), stringapiset.wide(path), stringapiset.wide("HTTP/1.1"), 'none, 0) {
+                        'none -> failed("no request")
+                        'some(r) -> { answered(r); ignore(winhttp.WinHttpCloseHandle(r)) }
+                    }
+                    ignore(winhttp.WinHttpCloseHandle(c))
+                }
+            }
+            ignore(winhttp.WinHttpCloseHandle(s))
+        }
+    }
+}
+
+export fn main() {
+    x = os.Args()
+    p = if len(x) == 4 { number(x[2]) } else { 0 }
+    if len(x) != 4 || p < 1 || p > 65535 { ignore(print.print_str("a server, a port and a path, please")) } else {
+        if nulfree(x[1]) && nulfree(x[3]) { asked(x[1], p, x[3]) } else { () }
+    }
+}

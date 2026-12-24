@@ -1,0 +1,36 @@
+// A Store package's full name taken apart: its name, its publisher, and the family of all its versions, which names the folder its files are kept in, `%LOCALAPPDATA%\Packages\FAMILY`.
+//
+//   oro run examples/win/package.oro Microsoft.WindowsCalculator_11.2210.0.0_x64__8wekyb3d8bbwe
+use os
+use win/print
+use windows/appmodel
+use windows/stringapiset
+
+// the units of b before its zero, of the n the host counted
+fn text(b ∈ Array(0..255), n) (String) { if n > 0 && 2 * n <= len(b) && n <= 1000 { stringapiset.narrow(b, n - 1) } else { "" } }
+
+fn said(s ∈ String) where nulfree(s) {
+    w = stringapiset.wide(s)
+    bad = appmodel.VerifyPackageFullName(w)
+    if bad != 0 { ignore(print.print_str(s ++ ": no package's name, error " ++ decimal(bad))) } else {
+        var family := array { 0 : _ ∈ 0..255 }
+        var f := 128
+        no = appmodel.PackageFamilyNameFromFullName(w, f, family)
+        folder = if no == 0 { text(family, f) } else { "" }
+        ignore(print.print_str(s))
+        ignore(print.print_str("  family: " ++ folder))
+        if nulfree(folder) {
+            var name := array { 0 : _ ∈ 0..255 }
+            var publisher := array { 0 : _ ∈ 0..63 }
+            var n := 128
+            var p := 32
+            r = appmodel.PackageNameAndPublisherIdFromFamilyName(stringapiset.wide(folder), n, name, p, publisher)
+            if r == 0 { ignore(print.print_str("  name: " ++ text(name, n))); ignore(print.print_str("  publisher: " ++ text(publisher, p))) } else { () }
+        } else { () }
+    }
+}
+
+export fn main() {
+    x = os.Args()
+    loop i = 1 { i >= len(x) -> (); else -> { if nulfree(x[i]) { said(x[i]) } else { () }; again(i + 1) } }
+}

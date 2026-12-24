@@ -292,10 +292,11 @@ module browser/ImageBitmapRenderingContextSettings {
 }
 
 module browser/ImageData {
+    use result
     pub fn new(sw ∈ 0..2^32-1, sh ∈ 0..2^32-1, settings ∈ browser.ImageDataSettings optional) (browser.ImageData) where 1 <= sw && 1 <= sh { host expr "new ImageData(${sw}, ${sh}, ${settings})" }
     pub fn new_Ints(data ∈ Array(0..255), sw ∈ 0..2^32-1) (browser.ImageData) where 1 <= sw && 0 < len(data) && len(data) mod (4 * sw) == 0 { host expr "new ImageData(new Uint8ClampedArray(${data}), ${sw})" }
     pub fn new3_Ints(data ∈ Array(0..255), sw ∈ 0..2^32-1, sh ∈ 0..2^32-1) (browser.ImageData) where 1 <= sw && 1 <= sh && len(data) == 4 * (sw * sh) { host expr "new ImageData(new Uint8ClampedArray(${data}), ${sw}, ${sh})" }
-    pub fn new4(data ∈ Array(0..255), sw ∈ 0..2^32-1, sh ∈ 0..2^32-1, settings ∈ browser.ImageDataSettings) (browser.ImageData) where 1 <= sw && 1 <= sh && len(data) == 4 * (sw * sh) { host expr "new ImageData(new Uint8ClampedArray(${data}), ${sw}, ${sh}, ${settings})" }
+    pub fn new4(data ∈ Array(0..255), sw ∈ 0..2^32-1, sh ∈ 0..2^32-1, settings ∈ browser.ImageDataSettings) (result.Result(browser.ImageData, js.Error)) throws where 1 <= sw && 1 <= sh && len(data) == 4 * (sw * sh) { host expr "new ImageData(new Uint8ClampedArray(${data}), ${sw}, ${sh}, ${settings})" }
     pub fn width(self ∈ browser.ImageData) (0..2^32-1) { host expr "${self}.width" }
     pub fn height(self ∈ browser.ImageData) (0..2^32-1) { host expr "${self}.height" }
     pub fn data(self ∈ browser.ImageData) (browser.Value) { host expr "${self}.data" }

@@ -6,7 +6,7 @@
 |---|---|
 | `<standard>.tsv` | a name, its WebIDL, its TypeScript: `Node.firstChild`, `readonly attribute Node? firstChild;`, `readonly firstChild: ChildNode \| null;` |
 | `typescript.tsv` | a type TypeScript alone gives a name |
-| `prose*.tsv` | what a declaration says that its line does not: the declaration and `throws`, `pure`, `answers` or `promises`; an expression that shows it; what it gives |
+| `prose*.tsv` | what a declaration says that its line does not: the declaration and `throws`, `where`, `pure`, `answers` or `promises`; an expression that shows it, or a standard's address; what it gives, or the standard's sentence |
 | `unsaid.txt` | a declaration that throws and does not say so, why, and an expression that shows it |
 | `throws.js` | the harness that looks for them |
 | `differs.tsv` | a member the two accounts say differently: which is right, and why |
@@ -44,7 +44,9 @@ instance's name is `m_static`. The page's own object is a module, `browser/windo
 since an offset past a text's end or a node that has moved is the page's state, which no `where` can name. Each has its row: `document.querySelector("li[")` and `SyntaxError`, which Chrome is asked, or a standard's address. What is not there over plain http has none, its line saying so. Where the call throws of an
 optional argument alone, the row names the count, `HTMLTableElement.insertRow1`, and so the declaration is two: `insertRow(t)`, which cannot throw, and `insertRow1(t, 3)`, which answers a Result.
 
-**What is left unsaid** is `unsaid.txt`, for hamza: a declaration, why, and a call that shows it. The reasons are `tree` (`appendChild` of a node into itself), `name` (`createElement` of what is no name), `state` (a canvas given away, a source started twice), `float` (a number past 2^128 where the browser keeps 32 bits), `memory`,
+Of 15,148 functions 859 answer a Result and 102 ask a `where` (2026-12-24).
+
+**What is left unsaid** is `unsaid.txt`, 140 of them, for hamza: a declaration, why, and a call that shows it. The reasons are `tree` (`appendChild` of a node into itself), `name` (`createElement` of what is no name), `state` (a canvas given away, a source started twice), `site` (the window of a frame another site fills), `float` (a number past 2^128 where the browser keeps 32 bits), `memory`,
 `kind` (a set wider than the browser's own, given at `browser.Value`), `chrome` (Chrome is not yet what the standard says) and `wall` (the compiler cannot say it yet).
 
 **Who looks for them** is `throws.js`, run by `browserthrows_test.go`: it calls each declaration in Chrome with the values of its sets, the ones at their edges and then at random, an object made by another call of the page's, and writes down what throws. A TypeError of a value outside the declaration's sets is the harness's own fault and never

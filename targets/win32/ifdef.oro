@@ -2,7 +2,12 @@
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/ifdef {
     pub set IF_INDEX = 0..2^32-1
+    pub set IF_LUID = 0..2^64-1
+    pub set IF_OPER_STATUS = -2^31..2^31-1
     pub set NET_IFINDEX = 0..2^32-1
     pub set NET_IF_COMPARTMENT_ID = 0..2^32-1
     pub set NET_IF_COMPARTMENT_SCOPE = 0..2^32-1
+    pub set NET_IF_CONNECTION_TYPE = -2^31..2^31-1
+    pub set NET_LUID = 0..2^64-1
+    pub set TUNNEL_TYPE = -2^31..2^31-1
 }

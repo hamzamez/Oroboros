@@ -903,24 +903,7 @@ func (d *decl) table(i int, c, p class, dir Dir, n string, narrow, wide bool) {
 
 // cell is how many bytes one of a table's values has, where a program may give the table as those bytes: an integer, or a record of integers alone, whose size both windows give it. 0 for what is neither,
 // or holds an address, whose bytes are no program's to write. A table of them is `cell * n` bytes, each value's lowest first.
-func (d *decl) cell(p class) int {
-	switch p.K {
-	case cInt:
-		if p.Size.S == p.Size.S86 && !d.m.differs[p.Name] {
-			return p.Size.S
-		}
-	case cRec:
-		for _, says := range []string{"kept", "fixed", "head", "size"} {
-			if _, ok := d.m.claim(p.Mod+"."+p.Name, says); ok {
-				return 0
-			}
-		}
-		if l := d.m.layout(p.Tag); d.m.R.Recs[p.Tag] != nil && !d.m.differs[p.Tag] && l.err == nil && l.size.S == l.size.S86 { // the layout alone: no set is made of what is given as bytes
-			return l.size.S
-		}
-	}
-	return 0
-}
+func (d *decl) cell(p class) int { return d.m.cellOf(p) }
 
 // counts says parameter k, an integer by value, is the count of table t and is read for nothing else.
 func (d *decl) counts(k, t int) bool {

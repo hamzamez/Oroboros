@@ -1,5 +1,10 @@
 // windnsdef.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/windnsdef.tsv.
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/windnsdef {
+    use windows/minwindef
+    // DNS_HEADER.bits, by its bits: RecursionDesired 0, Truncation 1, Authoritative 2, Opcode 3..6, IsResponse 7
+    // DNS_HEADER.bits2, by its bits: ResponseCode 0..3, CheckingDisabled 4, AuthenticatedData 5, Reserved 6, RecursionAvailable 7
+    pub set DNS_HEADER = record { Xid ∈ minwindef.WORD, bits ∈ minwindef.BYTE, bits2 ∈ minwindef.BYTE, QuestionCount ∈ minwindef.WORD, AnswerCount ∈ minwindef.WORD, NameServerCount ∈ minwindef.WORD, AdditionalCount ∈ minwindef.WORD }
+    repr DNS_HEADER c(Xid, bits, bits2, QuestionCount, AnswerCount, NameServerCount, AdditionalCount) pack(1)
     pub set DNS_STATUS = -2^31..2^31-1
 }

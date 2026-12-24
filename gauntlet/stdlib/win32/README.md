@@ -1,14 +1,15 @@
 # What Win32's declarations are read off
 
-`targets/win32` declares 5,821 functions of the Windows SDK's headers off this folder, beside the 131 declarations a person wrote (2026-12-24). This folder is the evidence, a row a name, and what a person says beside it. COM is set aside: no interface, no method.
+`targets/win32` declares 6,350 functions of the Windows SDK's headers off this folder, beside the 131 declarations a person wrote (2026-12-24). This folder is the evidence, a row a name, and what a person says beside it. COM is set aside: no interface, no method.
 
 | file | what it has |
 |---|---|
 | `HEADER.tsv` | a row a function (`fn`), a type it needs (`type`), a constant (`const`): its name, its facts, and for the first two its text as the header writes it, SAL and all, on one line |
 | `headers.txt` | the headers read, in units, each a C file given to clang, with its defines and what is included before |
 | `dlls.txt` | where several DLLs have a function, the one Microsoft's page names |
-| `prose.tsv`, `prose_*.tsv` | what SAL does not say and a person read on the function's page: the name, what is said, of what, why |
+| `prose.tsv`, `prose_*.tsv` | what SAL does not say and a person read on the function's page: the name, what is said, of what, why. The third stage's are `prose_more.tsv`, and `prose_dirs.tsv` where the page alone says which way a pointer goes |
 | `unlinked.tsv` | what a header declares and no import library has |
+| `exports.py` | asks this Windows' own DLLs, of 64 bits and of 32, for every name a declaration calls: an SDK's library may name a DLL that has not the function |
 
 A fact is `dll=kernel32`; `x86=8`, the bytes of its arguments by the 32-bit import library's `_F@8`, or `c` where the name says none; `x86=none`, that i686 has no such function, `ptr`, an integer of a pointer's width, `differs`, a type whose text is another there; `pack=8/1`, the packing on each triple; `no=…`, why no DLL is known.
 
@@ -30,8 +31,14 @@ A declaration is a function of its row, of the types' rows and of `prose.tsv`, a
 | `_Inout_ T *x` | a cell, `x ∈ T inout` |
 | `const T *x` with `_In_`, T a struct | a record, `&x` |
 | `_In_opt_`, `_Inout_opt_` of a string or a record | two declarations: `F`, given it or its address, and `F_null` or `F_x`, for the other |
+| an optional table | two declarations: `F`, given it, and `F_null`, whose count is 0; with more than one thing left out, `F_null_P` each and `F_null_tables` |
 | an optional pointer that cannot be given | `Option(ptr)`, and `'none` is what a program has |
 | `_Reserved_` | `NULL`, or an integer that is 0 |
+| `_In_reads_(n) T *p`, T an integer wider than a byte or a record of plain integers | its bytes, `p ∈ Array(0..255)`, `where k * n <= len(p)`, k its size: `Polygon`'s points are eight bytes each. A count of a signed type is `>= 0` too |
+| `IN`, `OUT` alone, no SAL | a direction, and not that it is one: a person says `one P`, or it is left out |
+| fields of bits | the integer that holds them, `bits`, by Microsoft's packing; a comment above the record says whose bits are which |
+| an array in a struct, of what is no byte | its bytes, `f[n]`, n bytes; of UTF-16, left out |
+| a union with no member of the whole size, or with members of which none may be an address | its bytes, `u[n]`; where a member may be an address, a record given is left out |
 | a struct | a record and its layout, `repr T c(…)`; its size is no label where a person says which field it is; a union is read as its member of the whole size, an integer first |
 | a handle answered | `Option(HANDLE)`, `niche NULL`, but where a page says `INVALID_HANDLE_VALUE`, `niche -1` |
 | `F` and `FA` and `FW` | `FA` (ADR 0091: a program's text is UTF-8) |
@@ -40,6 +47,10 @@ A declaration is a function of its row, of the types' rows and of `prose.tsv`, a
 What SAL does not say is not guessed: the function is left out, in a comment line below its module, with why.
 
 `prose.tsv` says: `sal P S`, SAL `S` of parameter `P`; `niche -1`; `notnull`, it always answers a handle; `back`, the texts and tables it is lent are the program's again when it answers; `counted P`, the text `P` is read by its count and needs no zero; `later P`, the host writes `P`'s memory after it has answered; `head`, a record is the first bytes of a longer one; `one P`, the byte given by `P` is one byte, and not bytes whose count SAL does not say; `ended P`, the host calls function `P` no more once it has answered; `ctx W P`, word `W` is what `P` is called with; `size F`, field `F` is the record's own size; `kept`, what is lent with it is the host's until later. A claim nothing asks for is refused.
+
+And since the third stage: `is P S`, SAL `S` in place of what the header says of `P` (`#k` where it has no name); `one P`, also that `IN` or `OUT` is of one; `lent P`, the handle `P` is the program's again; `text P`, or `text` of the answer, a C string of the host's, `Option(winnt.HostText)`; `handle`, a type whose inside is the host's own;
+`host P`, memory only the host can have made; `fixed`, a record that may be neither moved nor copied; `dll NAME`, the DLL its page names in place of the SDK's libraries'; `where E`, a domain its page states; `first P`, the function keeps its name for what a program can call without table `P`, and is `F_P` with it; `left WHY`, a person read why it cannot be
+declared. `host`, `fixed` and `left` leave a function out.
 
 ## Writing
 
@@ -54,9 +65,11 @@ go run gauntlet/stdlib/wingen.go -sdk    # the rows too, off the SDK, a minute o
 
 In `gauntlet/stdlib/win32draft_test.go`, each refusing something planted first:
 - `TestWin32sDraftsAreTheirEvidences`: the files are the draft, byte for byte; each function's row is declared or left out; no claim is idle.
+- `TestWhatADraftDoesNotSay`: a rule that leaves a function out, or bounds it, by a function each; with its claim taken away, or its row changed, it does not.
 - `TestWin32sEvidenceIsTheSDKs`: the rows of functions and types are what the headers say.
 - `TestWin32sDraftsAreClangs`: on x86_64 and i686, clang gives each function the signature the loader reads in its declaration, each constant its value, each record its size, its alignment and its fields' offsets. clang reads the headers itself, and none of the generator's work.
 - `TestWin32DeclarationsAreTheirPrototypes` (`win32hand_test.go`): what a person wrote.
+- `win32programs_test.go`: programs of `examples/win`, their answers against Go's or a count by hand, on both targets.
 
 ## Not read
 

@@ -65,8 +65,6 @@ module windows/commctrl {
     use windows/windef
     use windows/winnt
     use windows/winuser
-    pub set COLORMAP = record { from ∈ windef.COLORREF, to ∈ windef.COLORREF }
-    repr COLORMAP c(from, to)
     pub set HIMAGELIST = host "_IMAGELIST*"
     pub set IMAGEINFO = record { hbmImage ∈ Option(windef.HBITMAP), hbmMask ∈ Option(windef.HBITMAP), Unused1 ∈ minwindef.INT, Unused2 ∈ minwindef.INT, rcImage ∈ windef.RECT }
     repr IMAGEINFO c(hbmImage, hbmMask, Unused1, Unused2, rcImage)
@@ -108,8 +106,6 @@ module windows/commctrl {
     pub fn ImageList_GetImageInfo(himl ∈ HIMAGELIST, i ∈ minwindef.INT) (pImageInfo ∈ IMAGEINFO, r ∈ minwindef.BOOL) { host expr call ImageList_GetImageInfo(himl, i, &pImageInfo) stdcall lib "comctl32" }
     pub fn ImageList_Merge(himl1 ∈ HIMAGELIST, i1 ∈ minwindef.INT, himl2 ∈ HIMAGELIST, i2 ∈ minwindef.INT, dx ∈ minwindef.INT, dy ∈ minwindef.INT) (r ∈ Option(HIMAGELIST)) { host expr call ImageList_Merge stdcall lib "comctl32" niche NULL }
     pub fn ImageList_Duplicate(himl ∈ HIMAGELIST) (r ∈ Option(HIMAGELIST)) { host expr call ImageList_Duplicate stdcall lib "comctl32" niche NULL }
-    pub fn CreateMappedBitmap(hInstance ∈ minwindef.HINSTANCE, idBitmap ∈ basetsd.INT_PTR, wFlags ∈ minwindef.UINT, lpColorMap ∈ Option(ptr), iNumMaps ∈ minwindef.INT) (r ∈ Option(windef.HBITMAP)) { host expr call CreateMappedBitmap stdcall lib "comctl32" niche NULL }
-    pub fn CreateMappedBitmap_lpColorMap(hInstance ∈ minwindef.HINSTANCE, idBitmap ∈ basetsd.INT_PTR, wFlags ∈ minwindef.UINT, lpColorMap ∈ COLORMAP, iNumMaps ∈ minwindef.INT) (r ∈ Option(windef.HBITMAP)) { host expr call CreateMappedBitmap(hInstance, idBitmap, wFlags, &lpColorMap, iNumMaps) stdcall lib "comctl32" niche NULL }
     pub fn DrawStatusTextA(hDC ∈ windef.HDC, lprc ∈ windef.RECT, pszText ∈ String, uFlags ∈ minwindef.UINT) () where nulfree(pszText) ensure hDC' ↦ _ { host stmt call DrawStatusTextA(hDC, &lprc, pszText, uFlags) stdcall lib "comctl32" }
     pub fn CreateStatusWindowA(style ∈ winnt.LONG, lpszText ∈ String, hwndParent ∈ windef.HWND, wID ∈ minwindef.UINT) (r ∈ Option(windef.HWND)) where nulfree(lpszText) { host expr call CreateStatusWindowA stdcall lib "comctl32" niche NULL }
     pub fn ShowHideMenuCtl(hWnd ∈ windef.HWND, uFlags ∈ basetsd.UINT_PTR, lpInfo ∈ minwindef.INT inout) (r ∈ minwindef.BOOL) { host expr call ShowHideMenuCtl(hWnd, uFlags, &lpInfo) stdcall lib "comctl32" }
@@ -2234,6 +2230,7 @@ module windows/commctrl {
 // left out, TBBUTTON: it differs between x86_64 and i686: CreateToolbarEx
 // left out, UTF-16 text: DrawShadowText
 // left out, a COM interface: ImageList_Read, ImageList_ReadEx, ImageList_Write, ImageList_WriteEx
+// left out, a count beside it says how many it is, which SAL does not tie to it: CreateMappedBitmap
 // left out, a count written _Inexpressible_(2 + 2n && n >= 1): MenuHelp
 // left out, a pointer whose direction the header does not say: FlatSB_GetScrollProp
 // left out, an address answered through a pointer: HIMAGELIST_QueryInterface

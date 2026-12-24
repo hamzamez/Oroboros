@@ -19,6 +19,8 @@ module windows/wininet {
     repr INTERNET_BUFFERSA c(dwStructSize ∈ minwindef.DWORD = size, Next, lpcszHeader, dwHeadersLength, dwHeadersTotal, lpvBuffer, dwBufferLength, dwBufferTotal, dwOffsetLow, dwOffsetHigh)
     pub set INTERNET_CACHE_ENTRY_INFOA = record { lpszSourceUrlName ∈ Option(String), lpszLocalFileName ∈ Option(String), CacheEntryType ∈ minwindef.DWORD, dwUseCount ∈ minwindef.DWORD, dwHitRate ∈ minwindef.DWORD, dwSizeLow ∈ minwindef.DWORD, dwSizeHigh ∈ minwindef.DWORD, LastModifiedTime ∈ minwindef.FILETIME, ExpireTime ∈ minwindef.FILETIME, LastAccessTime ∈ minwindef.FILETIME, LastSyncTime ∈ minwindef.FILETIME, lpHeaderInfo ∈ Option(String), dwHeaderInfoSize ∈ minwindef.DWORD, lpszFileExtension ∈ Option(String), dwReserved ∈ minwindef.DWORD }
     repr INTERNET_CACHE_ENTRY_INFOA c(dwStructSize ∈ minwindef.DWORD = size, lpszSourceUrlName, lpszLocalFileName, CacheEntryType, dwUseCount, dwHitRate, dwSizeLow, dwSizeHigh, LastModifiedTime, ExpireTime, LastAccessTime, LastSyncTime, lpHeaderInfo, dwHeaderInfoSize, lpszFileExtension, dwReserved)
+    pub set INTERNET_CACHE_GROUP_INFOA = record { dwGroupSize ∈ minwindef.DWORD, dwGroupFlags ∈ minwindef.DWORD, dwGroupType ∈ minwindef.DWORD, dwDiskUsage ∈ minwindef.DWORD, dwDiskQuota ∈ minwindef.DWORD, dwOwnerStorage ∈ Array(0..255), szGroupName ∈ Array(0..255) }
+    repr INTERNET_CACHE_GROUP_INFOA c(dwGroupSize, dwGroupFlags, dwGroupType, dwDiskUsage, dwDiskQuota, dwOwnerStorage[16], szGroupName[120])
     pub set INTERNET_COOKIE2 = record { pwszName ∈ basetsd.ULONG_PTR, pwszValue ∈ basetsd.ULONG_PTR, pwszDomain ∈ basetsd.ULONG_PTR, pwszPath ∈ basetsd.ULONG_PTR, dwFlags ∈ minwindef.DWORD, ftExpires ∈ minwindef.FILETIME, fExpiresSet ∈ minwindef.BOOL }
     repr INTERNET_COOKIE2 c(pwszName, pwszValue, pwszDomain, pwszPath, dwFlags, ftExpires, fExpiresSet)
     pub set INTERNET_PORT = 0..2^16-1
@@ -125,6 +127,7 @@ module windows/wininet {
     pub fn FindFirstUrlCacheGroup(dwFlags ∈ minwindef.DWORD, dwFilter ∈ minwindef.DWORD, dwSearchCondition ∈ minwindef.DWORD) (lpGroupId ∈ GROUPID, r ∈ Option(winnt.HANDLE)) where dwSearchCondition == 0 { host expr call FindFirstUrlCacheGroup(dwFlags, dwFilter, NULL, dwSearchCondition, &lpGroupId, NULL) stdcall lib "wininet" niche NULL }
     pub fn FindNextUrlCacheGroup(hFind ∈ winnt.HANDLE) (lpGroupId ∈ GROUPID, r ∈ minwindef.BOOL) { host expr call FindNextUrlCacheGroup(hFind, &lpGroupId, NULL) stdcall lib "wininet" }
     pub fn GetUrlCacheGroupAttributeA(gid ∈ GROUPID, dwFlags ∈ minwindef.DWORD, dwAttributes ∈ minwindef.DWORD, lpGroupInfo ∈ Array(0..255) inout, lpcbGroupInfo ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where dwFlags == 0 && lpcbGroupInfo <= len(lpGroupInfo) { host expr call GetUrlCacheGroupAttributeA(gid, dwFlags, dwAttributes, lpGroupInfo, &lpcbGroupInfo, NULL) stdcall lib "wininet" }
+    pub fn SetUrlCacheGroupAttributeA(gid ∈ GROUPID, dwFlags ∈ minwindef.DWORD, dwAttributes ∈ minwindef.DWORD, lpGroupInfo ∈ INTERNET_CACHE_GROUP_INFOA) (r ∈ minwindef.BOOL) where dwFlags == 0 { host expr call SetUrlCacheGroupAttributeA(gid, dwFlags, dwAttributes, &lpGroupInfo, NULL) stdcall lib "wininet" }
     pub fn GetUrlCacheEntryInfoExA(lpszUrl ∈ String, lpCacheEntryInfo ∈ Array(0..255) inout, lpcbCacheEntryInfo ∈ minwindef.DWORD inout, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(lpszUrl) && lpcbCacheEntryInfo <= len(lpCacheEntryInfo) { host expr call GetUrlCacheEntryInfoExA(lpszUrl, lpCacheEntryInfo, &lpcbCacheEntryInfo, NULL, NULL, NULL, dwFlags) stdcall lib "wininet" }
     pub fn GetUrlCacheEntryInfoExA_null(lpszUrl ∈ String, lpcbCacheEntryInfo ∈ minwindef.DWORD inout, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(lpszUrl) && lpcbCacheEntryInfo == 0 { host expr call GetUrlCacheEntryInfoExA(lpszUrl, NULL, &lpcbCacheEntryInfo, NULL, NULL, NULL, dwFlags) stdcall lib "wininet" }
     pub fn SetUrlCacheEntryInfoA(lpszUrlName ∈ String, lpCacheEntryInfo ∈ INTERNET_CACHE_ENTRY_INFOA, dwFieldControl ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(lpszUrlName) { host expr call SetUrlCacheEntryInfoA(lpszUrlName, &lpCacheEntryInfo, dwFieldControl) stdcall lib "wininet" }
@@ -953,7 +956,6 @@ module windows/wininet {
     pub WPAD_CACHE_DELETE_CURRENT = 0
     pub WPAD_CACHE_DELETE_ALL = 1
 }
-// left out, INTERNET_CACHE_GROUP_INFOA: its field dwOwnerStorage is an array of DWORD, and only bytes are held inside a record: SetUrlCacheGroupAttributeA
 // left out, SAL says _At_ of a pointer, and no more: GopherGetAttributeA
 // left out, UTF-16 text: CreateMD5SSOHash, FtpGetFileEx, FtpPutFileEx, HttpIsHostHstsEnabled, InternetGetCookieEx2, InternetSetCookieEx2
 // left out, a pointer to what the header does not say: InternetFindNextFileA

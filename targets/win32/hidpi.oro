@@ -7,13 +7,20 @@ module windows/hidpi {
     use windows/winnt
     pub set HIDP_BUTTON_ARRAY_DATA = record { ArrayIndex ∈ minwindef.USHORT, On ∈ winnt.BOOLEAN }
     repr HIDP_BUTTON_ARRAY_DATA c(ArrayIndex, On)
+    pub set HIDP_CAPS = record { Usage ∈ hidusage.USAGE, UsagePage ∈ hidusage.USAGE, InputReportByteLength ∈ minwindef.USHORT, OutputReportByteLength ∈ minwindef.USHORT, FeatureReportByteLength ∈ minwindef.USHORT, Reserved ∈ Array(0..255), NumberLinkCollectionNodes ∈ minwindef.USHORT, NumberInputButtonCaps ∈ minwindef.USHORT, NumberInputValueCaps ∈ minwindef.USHORT, NumberInputDataIndices ∈ minwindef.USHORT, NumberOutputButtonCaps ∈ minwindef.USHORT, NumberOutputValueCaps ∈ minwindef.USHORT, NumberOutputDataIndices ∈ minwindef.USHORT, NumberFeatureButtonCaps ∈ minwindef.USHORT, NumberFeatureValueCaps ∈ minwindef.USHORT, NumberFeatureDataIndices ∈ minwindef.USHORT }
+    repr HIDP_CAPS c(Usage, UsagePage, InputReportByteLength, OutputReportByteLength, FeatureReportByteLength, Reserved[34], NumberLinkCollectionNodes, NumberInputButtonCaps, NumberInputValueCaps, NumberInputDataIndices, NumberOutputButtonCaps, NumberOutputValueCaps, NumberOutputDataIndices, NumberFeatureButtonCaps, NumberFeatureValueCaps, NumberFeatureDataIndices)
     pub set HIDP_DATA = record { DataIndex ∈ minwindef.USHORT, Reserved ∈ minwindef.USHORT, RawValue ∈ minwindef.ULONG }
     repr HIDP_DATA c(DataIndex, Reserved, RawValue)
     pub set HIDP_KEYBOARD_DIRECTION = -2^31..2^31-1
+    pub set HIDP_KEYBOARD_MODIFIER_STATE = record { ul ∈ minwindef.ULONG }
+    repr HIDP_KEYBOARD_MODIFIER_STATE c(ul)
     pub set HIDP_REPORT_TYPE = -2^31..2^31-1
+    pub set HIDP_VALUE_CAPS = record { UsagePage ∈ hidusage.USAGE, ReportID ∈ minwindef.UCHAR, IsAlias ∈ winnt.BOOLEAN, BitField ∈ minwindef.USHORT, LinkCollection ∈ minwindef.USHORT, LinkUsage ∈ hidusage.USAGE, LinkUsagePage ∈ hidusage.USAGE, IsRange ∈ winnt.BOOLEAN, IsStringRange ∈ winnt.BOOLEAN, IsDesignatorRange ∈ winnt.BOOLEAN, IsAbsolute ∈ winnt.BOOLEAN, HasNull ∈ winnt.BOOLEAN, Reserved ∈ minwindef.UCHAR, BitSize ∈ minwindef.USHORT, ReportCount ∈ minwindef.USHORT, Reserved2 ∈ Array(0..255), UnitsExp ∈ minwindef.ULONG, Units ∈ minwindef.ULONG, LogicalMin ∈ winnt.LONG, LogicalMax ∈ winnt.LONG, PhysicalMin ∈ winnt.LONG, PhysicalMax ∈ winnt.LONG, UsageMin ∈ hidusage.USAGE, UsageMax ∈ hidusage.USAGE, StringMin ∈ minwindef.USHORT, StringMax ∈ minwindef.USHORT, DesignatorMin ∈ minwindef.USHORT, DesignatorMax ∈ minwindef.USHORT, DataIndexMin ∈ minwindef.USHORT, DataIndexMax ∈ minwindef.USHORT }
+    repr HIDP_VALUE_CAPS c(UsagePage, ReportID, IsAlias, BitField, LinkCollection, LinkUsage, LinkUsagePage, IsRange, IsStringRange, IsDesignatorRange, IsAbsolute, HasNull, Reserved, BitSize, ReportCount, Reserved2[10], UnitsExp, Units, LogicalMin, LogicalMax, PhysicalMin, PhysicalMax, UsageMin, UsageMax, StringMin, StringMax, DesignatorMin, DesignatorMax, DataIndexMin, DataIndexMax)
     pub set PHIDP_PREPARSED_DATA = host "_HIDP_PREPARSED_DATA*"
     pub set USAGE_AND_PAGE = record { Usage ∈ hidusage.USAGE, UsagePage ∈ hidusage.USAGE }
     repr USAGE_AND_PAGE c(Usage, UsagePage)
+    pub fn HidP_GetCaps(PreparsedData ∈ PHIDP_PREPARSED_DATA) (Capabilities ∈ HIDP_CAPS, r ∈ bcrypt.NTSTATUS) { host expr call HidP_GetCaps(PreparsedData, &Capabilities) stdcall lib "hid" }
     pub fn HidP_GetSpecificButtonCaps(ReportType ∈ HIDP_REPORT_TYPE, UsagePage ∈ hidusage.USAGE, LinkCollection ∈ minwindef.USHORT, Usage ∈ hidusage.USAGE, ButtonCaps ∈ Array(0..255) inout, ButtonCapsLength ∈ minwindef.USHORT inout, PreparsedData ∈ PHIDP_PREPARSED_DATA) (r ∈ bcrypt.NTSTATUS) where 72 * ButtonCapsLength <= len(ButtonCaps) { host expr call HidP_GetSpecificButtonCaps(ReportType, UsagePage, LinkCollection, Usage, ButtonCaps, &ButtonCapsLength, PreparsedData) stdcall lib "hid" }
     pub fn HidP_GetButtonCaps(ReportType ∈ HIDP_REPORT_TYPE, ButtonCaps ∈ Array(0..255) inout, ButtonCapsLength ∈ minwindef.USHORT inout, PreparsedData ∈ PHIDP_PREPARSED_DATA) (r ∈ bcrypt.NTSTATUS) where 72 * ButtonCapsLength <= len(ButtonCaps) { host expr call HidP_GetButtonCaps(ReportType, ButtonCaps, &ButtonCapsLength, PreparsedData) stdcall lib "hid" }
     pub fn HidP_GetSpecificValueCaps(ReportType ∈ HIDP_REPORT_TYPE, UsagePage ∈ hidusage.USAGE, LinkCollection ∈ minwindef.USHORT, Usage ∈ hidusage.USAGE, ValueCaps ∈ Array(0..255) inout, ValueCapsLength ∈ minwindef.USHORT inout, PreparsedData ∈ PHIDP_PREPARSED_DATA) (r ∈ bcrypt.NTSTATUS) where 72 * ValueCapsLength <= len(ValueCaps) { host expr call HidP_GetSpecificValueCaps(ReportType, UsagePage, LinkCollection, Usage, ValueCaps, &ValueCapsLength, PreparsedData) stdcall lib "hid" }
@@ -66,7 +73,6 @@ module windows/hidpi {
     pub HidP_Keyboard_Break = 0
     pub HidP_Keyboard_Make = 1
 }
-// left out, HIDP_CAPS: its field Reserved is an array of USHORT, and only bytes are held inside a record: HidP_GetCaps
-// left out, HIDP_KEYBOARD_MODIFIER_STATE: a struct of no name has a field of bits: HidP_TranslateUsagesToI8042ScanCodes
 // left out, a table of HIDP_EXTENDED_ATTRIBUTES, and a C table here is of bytes: HidP_GetExtendedAttributes
 // left out, a table of HIDP_LINK_COLLECTION_NODE, and a C table here is of bytes: HidP_GetLinkCollectionNodes
+// left out, it is given a function, and SAL does not say until when the host calls it: HidP_TranslateUsagesToI8042ScanCodes

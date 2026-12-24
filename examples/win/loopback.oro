@@ -1,0 +1,41 @@
+// The machine's own address, asked of its tables: the interface numbered 1, its kind, its name, and 127.0.0.1's prefix; and a serial line's settings, read from the words of a person.
+//
+//   oro run examples/win/loopback.oro
+//
+// A record of Windows' with fields of bits has them in an integer, `bits`, and its declaration says which are whose. A socket address is read as an IPv6 one, and where its family is 2 the IPv4 address is the
+// four bytes after the port, `sin6_flowinfo`, the first the lowest.
+use win/print
+use llvm/str
+use windows/winbase
+use windows/netioapi
+
+fn told(what, n) { ignore(print.print_str(what ++ ": " ++ decimal(n))) }
+
+fn text(b, n) { if n <= len(b) && utf8_valid(b[0:n]) { str.text(b[0:n]) } else { "?" } }
+
+// where a table's text ends
+fn end(b) { loop k = 0 { k >= len(b) -> k; b[k] == 0 -> k; else -> again(k + 1) } }
+
+export fn main() {
+    (luid, bad) = netioapi.ConvertInterfaceIndexToLuid(1)
+    if bad != 0 { told("no interface 1", bad) } else {
+        // NET_LUID: 24 bits kept, 24 of a number, 16 of the kind, 24 a loopback
+        told("its kind", luid / 281474976710656)
+        var l := luid
+        var name := array { 0 : _ ∈ 0..256 }
+        if netioapi.ConvertInterfaceLuidToNameA(l, name, 257) == 0 { ignore(print.print_str("its name: " ++ text(name, end(name)))) } else { () }
+    }
+    fresh = netioapi.InitializeUnicastIpAddressEntry()
+    var row := fresh with { sin6_family : 2, sin6_flowinfo : 16777343, InterfaceIndex : 1 }
+    bad2 = netioapi.GetUnicastIpAddressEntry(row)
+    told("127.0.0.1's prefix", if bad2 == 0 { row.OnLinkPrefixLength } else { 0-bad2 })
+    (line, ok) = winbase.BuildCommDCBA("baud=9600 parity=E data=7 stop=2 octs=on xon=off dtr=on rts=on")
+    if ok == 0 { told("not read", 0) } else {
+        told("bits a second", line.BaudRate)
+        told("bits a byte", line.ByteSize)
+        told("parity, 2 even", line.Parity)
+        told("held by the other end, bit 2", line.bits / 4 % 2)
+        told("told by a character, bit 8", line.bits / 256 % 2)
+        told("its own end ready, bits 4 and 5", line.bits / 16 % 4)
+    }
+}

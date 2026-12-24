@@ -12,6 +12,8 @@ module windows/evntrace {
     repr ENABLE_TRACE_PARAMETERS c(Version, EnableProperty, ControlFlags, SourceId, EnableFilterDesc, FilterDescCount)
     pub set ETW_BUFFER_CONTEXT = record { ProcessorIndex ∈ minwindef.USHORT, LoggerId ∈ minwindef.USHORT }
     repr ETW_BUFFER_CONTEXT c(ProcessorIndex, LoggerId)
+    pub set ETW_BUFFER_HEADER = record { Reserved1 ∈ Array(0..255), TimeStamp ∈ winnt.LARGE_INTEGER, Reserved2 ∈ Array(0..255), ClientContext ∈ ETW_BUFFER_CONTEXT, Reserved3 ∈ minwindef.ULONG, FilledBytes ∈ minwindef.ULONG, Reserved4 ∈ Array(0..255) }
+    repr ETW_BUFFER_HEADER c(Reserved1[16], TimeStamp, Reserved2[16], ClientContext, Reserved3, FilledBytes, Reserved4[20])
     pub set ETW_OPEN_TRACE_OPTIONS = record { ProcessTraceModes ∈ ETW_PROCESS_TRACE_MODES, EventCallback ∈ basetsd.ULONG_PTR, EventCallbackContext ∈ basetsd.ULONG_PTR, BufferCallback ∈ basetsd.ULONG_PTR, BufferCallbackContext ∈ basetsd.ULONG_PTR }
     repr ETW_OPEN_TRACE_OPTIONS c(ProcessTraceModes, EventCallback, EventCallbackContext, BufferCallback, BufferCallbackContext)
     pub set ETW_PROCESS_HANDLE_INFO_TYPE = -2^31..2^31-1
@@ -474,9 +476,8 @@ module windows/evntrace {
     pub EtwQueryLogFileHeader = 4
     pub EtwQueryProcessHandleInfoMax = 5
 }
-// left out, ETW_BUFFER_HEADER: its field Reserved1 is an array of ULONG, and only bytes are held inside a record: ProcessTraceBufferDecrementReference, ProcessTraceBufferIncrementReference
 // left out, ETW_OPEN_TRACE_OPTIONS: it holds an address, and a program has none to give: OpenTraceFromBufferStream
-// left out, EVENT_TRACE_HEADER: it holds a union no one member of which says it whole: TraceEvent
+// left out, EVENT_TRACE_HEADER: it is the head of a longer one, which the host reads past it: TraceEvent
 // left out, EVENT_TRACE_LOGFILEA: it differs between x86_64 and i686: OpenTraceA
 // left out, UTF-16 text: OpenTraceFromFile, OpenTraceFromRealTimeLogger, OpenTraceFromRealTimeLoggerWithAllocationOptions
 // left out, a pointer to what the header does not say: GetTraceLoggerHandle
@@ -484,5 +485,6 @@ module windows/evntrace {
 // left out, characters, and the header does not say where they end: TraceMessageVa
 // left out, it is given a function, and SAL does not say until when the host calls it: RegisterTraceGuidsA, SetTraceCallback
 // left out, it takes any number of arguments: TraceMessage
+// left out, memory the host made, given back to it, and a program has none to give: ProcessTraceBufferDecrementReference, ProcessTraceBufferIncrementReference
 // left out, no DLL of this Windows exports it where the SDK says: TraceConfigureLastBranchRecord
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): ControlTraceW, FlushTraceW, OpenTraceW, QueryAllTracesW, QueryTraceW, RegisterTraceGuidsW, StartTraceW, StopTraceW, UpdateTraceW

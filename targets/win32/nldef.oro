@@ -5,8 +5,19 @@ module windows/nldef {
     use windows/winnt
     pub set NL_BANDWIDTH_INFORMATION = record { Bandwidth ∈ basetsd.ULONG64, Instability ∈ basetsd.ULONG64, BandwidthPeaked ∈ winnt.BOOLEAN }
     repr NL_BANDWIDTH_INFORMATION c(Bandwidth, Instability, BandwidthPeaked)
+    pub set NL_DAD_STATE = -2^31..2^31-1
+    // NL_INTERFACE_OFFLOAD_ROD.bits, by its bits: NlChecksumSupported 0, NlOptionsSupported 1, TlDatagramChecksumSupported 2, TlStreamChecksumSupported 3, TlStreamOptionsSupported 4, FastPathCompatible 5, TlLargeSendOffloadSupported 6, TlGiantSendOffloadSupported 7
+    pub set NL_INTERFACE_OFFLOAD_ROD = record { bits ∈ winnt.BOOLEAN }
+    repr NL_INTERFACE_OFFLOAD_ROD c(bits)
+    pub set NL_LINK_LOCAL_ADDRESS_BEHAVIOR = -2^31..2^31-1
+    pub set NL_NEIGHBOR_STATE = -2^31..2^31-1
     pub set NL_NETWORK_CONNECTIVITY_COST_HINT = -2^31..2^31-1
     pub set NL_NETWORK_CONNECTIVITY_HINT = record { ConnectivityLevel ∈ NL_NETWORK_CONNECTIVITY_LEVEL_HINT, ConnectivityCost ∈ NL_NETWORK_CONNECTIVITY_COST_HINT, ApproachingDataLimit ∈ winnt.BOOLEAN, OverDataLimit ∈ winnt.BOOLEAN, Roaming ∈ winnt.BOOLEAN }
     repr NL_NETWORK_CONNECTIVITY_HINT c(ConnectivityLevel, ConnectivityCost, ApproachingDataLimit, OverDataLimit, Roaming)
     pub set NL_NETWORK_CONNECTIVITY_LEVEL_HINT = -2^31..2^31-1
+    pub set NL_PREFIX_ORIGIN = -2^31..2^31-1
+    pub set NL_ROUTER_DISCOVERY_BEHAVIOR = -2^31..2^31-1
+    pub set NL_ROUTE_ORIGIN = -2^31..2^31-1
+    pub set NL_ROUTE_PROTOCOL = -2^31..2^31-1
+    pub set NL_SUFFIX_ORIGIN = -2^31..2^31-1
 }

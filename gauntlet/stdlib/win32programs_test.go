@@ -5,6 +5,7 @@ package stdlib
 import (
 	"fmt"
 	"io"
+	"net"
 	"os/exec"
 	"path/filepath"
 	"syscall"
@@ -88,6 +89,33 @@ func TestWhatWindowsAnswersOfANumber(t *testing.T) {
 	for _, target := range bothWindows {
 		if got := ranWin(t, "asked", target); got != want {
 			t.Errorf("%s: asked says\n%s\nand not\n%s", target, got, want)
+		}
+	}
+}
+
+// TestTheMachinesOwnAddressIsGos holds records with fields of bits and addresses in unions to Go's reading of the same interface; a DCB's bits are what its words ask, fOutxCtsFlow the third and fDtrControl
+// the fifth and sixth (winbase.h).
+func TestTheMachinesOwnAddressIsGos(t *testing.T) {
+	one, err := net.InterfaceByIndex(1)
+	if err != nil {
+		t.Skip(err)
+	}
+	as, err := one.Addrs()
+	if err != nil {
+		t.Fatal(err)
+	}
+	prefix := -1
+	for _, a := range as {
+		if n, ok := a.(*net.IPNet); ok && n.IP.Equal(net.IPv4(127, 0, 0, 1)) {
+			prefix, _ = n.Mask.Size()
+		}
+	}
+	const loopback = 24 // IF_TYPE_SOFTWARE_LOOPBACK, IANA's softwareLoopback
+	want := fmt.Sprintf("its kind: %d\nits name: loopback_0\n127.0.0.1's prefix: %d\nbits a second: 9600\nbits a byte: 7\nparity, 2 even: 2\n", loopback, prefix) +
+		"held by the other end, bit 2: 1\ntold by a character, bit 8: 0\nits own end ready, bits 4 and 5: 1\n"
+	for _, target := range bothWindows {
+		if got := ranWin(t, "loopback", target); got != want {
+			t.Errorf("%s: loopback says\n%s\nand not\n%s", target, got, want)
 		}
 	}
 }

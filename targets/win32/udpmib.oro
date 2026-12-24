@@ -3,6 +3,7 @@
 module windows/udpmib {
     use windows/basetsd
     use windows/minwindef
+    use windows/winnt
     pub set MIB_UDPSTATS = record { dwInDatagrams ∈ minwindef.DWORD, dwNoPorts ∈ minwindef.DWORD, dwInErrors ∈ minwindef.DWORD, dwOutDatagrams ∈ minwindef.DWORD, dwNumAddrs ∈ minwindef.DWORD }
     repr MIB_UDPSTATS c(dwInDatagrams, dwNoPorts, dwInErrors, dwOutDatagrams, dwNumAddrs)
     pub set MIB_UDPSTATS2 = record { dw64InDatagrams ∈ basetsd.DWORD64, dwNoPorts ∈ minwindef.DWORD, dwInErrors ∈ minwindef.DWORD, dw64OutDatagrams ∈ basetsd.DWORD64, dwNumAddrs ∈ minwindef.DWORD }

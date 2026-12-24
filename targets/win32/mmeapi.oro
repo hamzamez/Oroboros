@@ -77,7 +77,7 @@ module windows/mmeapi {
     pub fn waveInStop(hwi ∈ HWAVEIN) (r ∈ mmsyscom.MMRESULT) { host expr call waveInStop stdcall lib "winmm" }
     pub fn waveInReset(hwi ∈ HWAVEIN) (r ∈ mmsyscom.MMRESULT) { host expr call waveInReset stdcall lib "winmm" }
     pub fn waveInGetPosition(hwi ∈ HWAVEIN, pmmt ∈ Array(0..255) inout) (r ∈ mmsyscom.MMRESULT) where len(pmmt) <= 2^32-1 { host expr call waveInGetPosition(hwi, pmmt, len(pmmt)) stdcall lib "winmm" }
-    pub fn waveInGetID(hwi ∈ HWAVEIN, puDeviceID ∈ minwindef.UINT inout) (r ∈ mmsyscom.MMRESULT) { host expr call waveInGetID(hwi, &puDeviceID) stdcall lib "winmm" }
+    pub fn waveInGetID(hwi ∈ HWAVEIN) (puDeviceID ∈ minwindef.UINT, r ∈ mmsyscom.MMRESULT) { host expr call waveInGetID(hwi, &puDeviceID) stdcall lib "winmm" }
     pub fn midiOutGetNumDevs() (r ∈ minwindef.UINT) { host expr call midiOutGetNumDevs stdcall lib "winmm" }
     pub fn midiStreamOpen(puDeviceID ∈ Array(0..255) inout, cMidi ∈ minwindef.DWORD, dwCallback ∈ basetsd.DWORD_PTR, dwInstance ∈ basetsd.DWORD_PTR, fdwOpen ∈ minwindef.DWORD) (phms ∈ Option(HMIDISTRM), r ∈ mmsyscom.MMRESULT) where 4 * cMidi <= len(puDeviceID) && fdwOpen / 65536 % 8 != 3 { host expr call midiStreamOpen(&phms, puDeviceID, cMidi, dwCallback, dwInstance, fdwOpen) stdcall lib "winmm" }
     pub fn midiStreamClose(hms ∈ HMIDISTRM) (r ∈ mmsyscom.MMRESULT) { host expr call midiStreamClose stdcall lib "winmm" }

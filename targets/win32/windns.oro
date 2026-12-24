@@ -21,6 +21,8 @@ module windows/windns {
     repr DNS_CONNECTION_PROXY_LIST c(cProxies, pProxies)
     pub set DNS_FREE_TYPE = -2^31..2^31-1
     pub set DNS_NAME_FORMAT = -2^31..2^31-1
+    pub set DNS_QUERY_RAW_REQUEST = record { version ∈ minwindef.ULONG, resultsVersion ∈ minwindef.ULONG, dnsQueryRawSize ∈ minwindef.ULONG, dnsQueryRaw ∈ basetsd.ULONG_PTR, dnsQueryName ∈ basetsd.ULONG_PTR, dnsQueryType ∈ minwindef.USHORT, queryOptions ∈ basetsd.ULONG64, interfaceIndex ∈ minwindef.ULONG, queryCompletionCallback ∈ basetsd.ULONG_PTR, queryContext ∈ basetsd.ULONG_PTR, queryRawOptions ∈ basetsd.ULONG64, customServersSize ∈ minwindef.ULONG, customServers ∈ basetsd.ULONG_PTR, protocol ∈ minwindef.ULONG, maxSa ∈ Array(0..255) }
+    repr DNS_QUERY_RAW_REQUEST c(version, resultsVersion, dnsQueryRawSize, dnsQueryRaw, dnsQueryName, dnsQueryType, queryOptions, interfaceIndex, queryCompletionCallback, queryContext, queryRawOptions, customServersSize, customServers, protocol, maxSa[32])
     pub set DNS_QUERY_REQUEST = record { Version ∈ minwindef.ULONG, QueryName ∈ basetsd.ULONG_PTR, QueryType ∈ minwindef.WORD, QueryOptions ∈ basetsd.ULONG64, pDnsServerList ∈ basetsd.ULONG_PTR, InterfaceIndex ∈ minwindef.ULONG, pQueryCompletionCallback ∈ basetsd.ULONG_PTR, pQueryContext ∈ basetsd.ULONG_PTR }
     repr DNS_QUERY_REQUEST c(Version, QueryName, QueryType, QueryOptions, pDnsServerList, InterfaceIndex, pQueryCompletionCallback, pQueryContext)
     pub set DNS_SERVICE_INSTANCE = record { pszInstanceName ∈ basetsd.ULONG_PTR, pszHostName ∈ basetsd.ULONG_PTR, ip4Address ∈ basetsd.ULONG_PTR, ip6Address ∈ basetsd.ULONG_PTR, wPort ∈ minwindef.WORD, wPriority ∈ minwindef.WORD, wWeight ∈ minwindef.WORD, dwPropertyCount ∈ minwindef.DWORD, keys_ ∈ basetsd.ULONG_PTR, values ∈ basetsd.ULONG_PTR, dwInterfaceIndex ∈ minwindef.DWORD }
@@ -232,12 +234,12 @@ module windows/windns {
 // left out, DNS_CONNECTION_PROXY_INFO_EX: its field ProxyInfo is a DNS_CONNECTION_PROXY_INFO: it holds a union no one member of which says it whole: DnsConnectionFreeProxyInfoEx
 // left out, DNS_CONNECTION_PROXY_LIST: it holds an address, and a program has none to give: DnsConnectionFreeProxyList
 // left out, DNS_CUSTOM_SERVER: it holds an address, and a program has none to give: DnsSetApplicationSettings
-// left out, DNS_MESSAGE_BUFFER: DNS_HEADER has a field of bits: DnsExtractRecordsFromMessage_UTF8, DnsExtractRecordsFromMessage_W, DnsWriteQuestionToBuffer_UTF8, DnsWriteQuestionToBuffer_W
+// left out, DNS_MESSAGE_BUFFER: its last field, MessageBody, is as long as the rest of it: DnsExtractRecordsFromMessage_UTF8, DnsExtractRecordsFromMessage_W, DnsWriteQuestionToBuffer_UTF8, DnsWriteQuestionToBuffer_W
 // left out, DNS_QUERY_CANCEL: DNS_QUERY_CANCEL says its own alignment: DnsCancelQuery
 // left out, DNS_QUERY_RAW_CANCEL: DNS_QUERY_RAW_CANCEL says its own alignment: DnsCancelQueryRaw
-// left out, DNS_QUERY_RAW_REQUEST: a struct of no name has a field of bits: DnsQueryRaw
+// left out, DNS_QUERY_RAW_REQUEST: it holds an address, and a program has none to give: DnsQueryRaw
 // left out, DNS_QUERY_REQUEST: it holds an address, and a program has none to give: DnsQueryEx
-// left out, DNS_RECORDA: DNS_RECORD_FLAGS has a field of bits: DnsIsFlatRecord, DnsRecordCompare, DnsRecordCopyEx, DnsRecordSetCompare, DnsRecordSetCopyEx, DnsRecordSetDetach, DnsReplaceRecordSetA, DnsReplaceRecordSetUTF8
+// left out, DNS_RECORDA: IP6_ADDRESS differs between x86_64 and i686: DnsIsFlatRecord, DnsRecordCompare, DnsRecordCopyEx, DnsRecordSetCompare, DnsRecordSetCopyEx, DnsRecordSetDetach, DnsReplaceRecordSetA, DnsReplaceRecordSetUTF8
 // left out, DNS_SERVICE_BROWSE_REQUEST: it holds a union no one member of which says it whole: DnsServiceBrowse
 // left out, DNS_SERVICE_CANCEL: it has no field a program gives: DnsServiceBrowseCancel, DnsServiceRegisterCancel, DnsServiceResolveCancel
 // left out, DNS_SERVICE_INSTANCE: it holds an address, and a program has none to give: DnsServiceCopyInstance, DnsServiceFreeInstance

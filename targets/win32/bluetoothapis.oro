@@ -9,6 +9,8 @@ module windows/bluetoothapis {
     use windows/winnt
     pub set BLUETOOTH_ADDRESS_STRUCT = record { ullLong ∈ bthdef.BTH_ADDR }
     repr BLUETOOTH_ADDRESS_STRUCT c(ullLong)
+    pub set BLUETOOTH_AUTHENTICATE_RESPONSE = record { bthAddressRemote ∈ BLUETOOTH_ADDRESS_STRUCT, authMethod ∈ BLUETOOTH_AUTHENTICATION_METHOD, u ∈ Array(0..255), negativeResponse ∈ minwindef.UCHAR }
+    repr BLUETOOTH_AUTHENTICATE_RESPONSE c(bthAddressRemote, authMethod, u[32], negativeResponse)
     pub set BLUETOOTH_AUTHENTICATION_METHOD = -2^31..2^31-1
     pub set BLUETOOTH_DEVICE_SEARCH_PARAMS = record { dwSize ∈ minwindef.DWORD, fReturnAuthenticated ∈ minwindef.BOOL, fReturnRemembered ∈ minwindef.BOOL, fReturnUnknown ∈ minwindef.BOOL, fReturnConnected ∈ minwindef.BOOL, fIssueInquiry ∈ minwindef.BOOL, cTimeoutMultiplier ∈ minwindef.UCHAR, hRadio ∈ Option(winnt.HANDLE) }
     repr BLUETOOTH_DEVICE_SEARCH_PARAMS c(dwSize, fReturnAuthenticated, fReturnRemembered, fReturnUnknown, fReturnConnected, fIssueInquiry, cTimeoutMultiplier, hRadio)
@@ -32,6 +34,7 @@ module windows/bluetoothapis {
     pub fn BluetoothRegisterForAuthentication(pbtdi ∈ Option(ptr), pfnCallback ∈ Option(ptr), pvParam ∈ Option(ptr)) (phRegHandle ∈ Option(HBLUETOOTH_AUTHENTICATION_REGISTRATION), r ∈ minwindef.DWORD) { host expr call BluetoothRegisterForAuthentication(pbtdi, &phRegHandle, pfnCallback, pvParam) stdcall lib "bluetoothapis" }
     pub fn BluetoothRegisterForAuthenticationEx(pbtdiIn ∈ Option(ptr), pfnCallbackIn ∈ Option(ptr), pvParam ∈ Option(ptr)) (phRegHandleOut ∈ Option(HBLUETOOTH_AUTHENTICATION_REGISTRATION), r ∈ minwindef.DWORD) { host expr call BluetoothRegisterForAuthenticationEx(pbtdiIn, &phRegHandleOut, pfnCallbackIn, pvParam) stdcall lib "bluetoothapis" }
     pub fn BluetoothUnregisterAuthentication(hRegHandle ∈ HBLUETOOTH_AUTHENTICATION_REGISTRATION) (r ∈ minwindef.BOOL) { host expr call BluetoothUnregisterAuthentication stdcall lib "bluetoothapis" }
+    pub fn BluetoothSendAuthenticationResponseEx(hRadioIn ∈ Option(winnt.HANDLE), pauthResponse ∈ BLUETOOTH_AUTHENTICATE_RESPONSE) (r ∈ minwindef.DWORD) { host expr call BluetoothSendAuthenticationResponseEx(hRadioIn, &pauthResponse) stdcall lib "bluetoothapis" }
     pub fn BluetoothSdpGetElementData(pSdpStream ∈ Array(0..255)) (pData ∈ SDP_ELEMENT_DATA, r ∈ minwindef.DWORD) where len(pSdpStream) <= 2^32-1 ensure pSdpStream' == pSdpStream { host expr call BluetoothSdpGetElementData(pSdpStream, len(pSdpStream), &pData) stdcall lib "bluetoothapis" }
     pub fn BluetoothSdpGetAttributeValue(pRecordStream ∈ Array(0..255), usAttributeId ∈ minwindef.USHORT) (pAttributeData ∈ SDP_ELEMENT_DATA, r ∈ minwindef.DWORD) where len(pRecordStream) <= 2^32-1 ensure pRecordStream' == pRecordStream { host expr call BluetoothSdpGetAttributeValue(pRecordStream, len(pRecordStream), usAttributeId, &pAttributeData) stdcall lib "bluetoothapis" }
     pub fn BluetoothIsVersionAvailable(MajorVersion ∈ minwindef.UCHAR, MinorVersion ∈ minwindef.UCHAR) (r ∈ minwindef.BOOL) { host expr call BluetoothIsVersionAvailable stdcall lib "bluetoothapis" }
@@ -62,7 +65,6 @@ module windows/bluetoothapis {
     pub BLUETOOTH_MITM_ProtectionRequiredGeneralBonding = 5
     pub BLUETOOTH_MITM_ProtectionNotDefined = 255
 }
-// left out, BLUETOOTH_AUTHENTICATE_RESPONSE: it holds a union no one member of which says it whole: BluetoothSendAuthenticationResponseEx
 // left out, BLUETOOTH_DEVICE_INFO_STRUCT: its field szName is an array of UTF-16, and only bytes are held inside a record: BluetoothEnumerateInstalledServices, BluetoothFindFirstDevice, BluetoothFindNextDevice, BluetoothGetDeviceInfo, BluetoothSendAuthenticationResponse, BluetoothSetServiceState, BluetoothUpdateDeviceRecord
 // left out, BLUETOOTH_LOCAL_SERVICE_INFO_STRUCT: its field szName is an array of UTF-16, and only bytes are held inside a record: BluetoothSetLocalServiceInfo
 // left out, BLUETOOTH_RADIO_INFO: its field szName is an array of UTF-16, and only bytes are held inside a record: BluetoothGetRadioInfo

@@ -9,6 +9,9 @@ module windows/shlobj_core {
     use windows/shtypes
     use windows/windef
     use windows/winnt
+    // CABINETSTATE.bits, by its bits: fFullPathTitle 0, fSaveLocalView 1, fNotShell 2, fSimpleDefault 3, fDontShowDescBar 4, fNewWindowMode 5, fShowCompColor 6, fDontPrettyNames 7, fAdminsCreateCommonGroups 8, fUnusedFlags 9..15
+    pub set CABINETSTATE = record { cLength ∈ minwindef.WORD, nVersion ∈ minwindef.WORD, bits ∈ minwindef.BOOL, fMenuEnumFilter ∈ minwindef.UINT }
+    repr CABINETSTATE c(cLength, nVersion, bits, fMenuEnumFilter) pack(1)
     pub set HPSXA = host "HPSXA__*"
     pub set KNOWN_FOLDER_FLAG = -2^31..2^31-1
     pub set OPENASINFO = record { pcszFile ∈ basetsd.ULONG_PTR, pcszClass ∈ basetsd.ULONG_PTR, oaifInFlags ∈ OPEN_AS_INFO_FLAGS }
@@ -18,6 +21,13 @@ module windows/shlobj_core {
     pub set SCNRT_STATUS = -2^31..2^31-1
     pub set SFV_CREATE = record { pshf ∈ basetsd.ULONG_PTR, psvOuter ∈ basetsd.ULONG_PTR, psfvcb ∈ basetsd.ULONG_PTR }
     repr SFV_CREATE c(cbSize ∈ minwindef.UINT = size, pshf, psvOuter, psfvcb)
+    // SHELLFLAGSTATE.bits, by its bits: fShowAllObjects 0, fShowExtensions 1, fNoConfirmRecycle 2, fShowSysFiles 3, fShowCompColor 4, fDoubleClickInWebView 5, fDesktopHTML 6, fWin95Classic 7, fDontPrettyPath 8, fShowAttribCol 9, fMapNetDrvBtn 10, fShowInfoTip 11, fHideIcons 12, fAutoCheckSelect 13, fIconsOnly 14, fRestFlags 15
+    pub set SHELLFLAGSTATE = record { bits ∈ minwindef.BOOL }
+    repr SHELLFLAGSTATE c(bits) pack(1)
+    // SHELLSTATEA.bits, by its bits: fShowAllObjects 0, fShowExtensions 1, fNoConfirmRecycle 2, fShowSysFiles 3, fShowCompColor 4, fDoubleClickInWebView 5, fDesktopHTML 6, fWin95Classic 7, fDontPrettyPath 8, fShowAttribCol 9, fMapNetDrvBtn 10, fShowInfoTip 11, fHideIcons 12, fWebView 13, fFilter 14, fShowSuperHidden 15, fNoNetCrawling 16
+    // SHELLSTATEA.bits2, by its bits: fSepProcess 0, fStartPanelOn 1, fShowStartPage 2, fAutoCheckSelect 3, fIconsOnly 4, fShowTypeOverlay 5, fShowStatusBar 6, fSpareFlags 7..15
+    pub set SHELLSTATEA = record { bits ∈ minwindef.BOOL, dwWin95Unused ∈ minwindef.DWORD, uWin95Unused ∈ minwindef.UINT, lParamSort ∈ winnt.LONG, iSortDirection ∈ minwindef.INT, version ∈ minwindef.UINT, uNotUsed ∈ minwindef.UINT, bits2 ∈ minwindef.BOOL }
+    repr SHELLSTATEA c(bits, dwWin95Unused, uWin95Unused, lParamSort, iSortDirection, version, uNotUsed, bits2) pack(1)
     pub set SHFOLDERCUSTOMSETTINGS = record { dwMask ∈ minwindef.DWORD, pvid ∈ basetsd.ULONG_PTR, pszWebViewTemplate ∈ basetsd.ULONG_PTR, cchWebViewTemplate ∈ minwindef.DWORD, pszWebViewTemplateVersion ∈ basetsd.ULONG_PTR, pszInfoTip ∈ basetsd.ULONG_PTR, cchInfoTip ∈ minwindef.DWORD, pclsid ∈ basetsd.ULONG_PTR, dwFlags ∈ minwindef.DWORD, pszIconFile ∈ basetsd.ULONG_PTR, cchIconFile ∈ minwindef.DWORD, iIconIndex ∈ minwindef.INT, pszLogo ∈ basetsd.ULONG_PTR, cchLogo ∈ minwindef.DWORD }
     repr SHFOLDERCUSTOMSETTINGS c(dwSize ∈ minwindef.DWORD = size, dwMask, pvid, pszWebViewTemplate, cchWebViewTemplate, pszWebViewTemplateVersion, pszInfoTip, cchInfoTip, pclsid, dwFlags, pszIconFile, cchIconFile, iIconIndex, pszLogo, cchLogo)
     pub fn SHFree(pv ∈ Option(ptr)) () { host stmt call SHFree stdcall lib "shell32" }
@@ -63,6 +73,7 @@ module windows/shlobj_core {
     pub fn DAD_DragMove(pt ∈ windef.POINT) (r ∈ minwindef.BOOL) { host expr call DAD_DragMove stdcall lib "shell32" }
     pub fn DAD_DragLeave() (r ∈ minwindef.BOOL) { host expr call DAD_DragLeave stdcall lib "shell32" }
     pub fn ReadCabinetState(pcs ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where len(pcs) <= 2^31-1 { host expr call ReadCabinetState(pcs, len(pcs)) stdcall lib "shell32" }
+    pub fn WriteCabinetState(pcs ∈ CABINETSTATE) (r ∈ minwindef.BOOL) { host expr call WriteCabinetState(&pcs) stdcall lib "shell32" }
     pub fn DriveType(iDrive ∈ minwindef.INT) (r ∈ minwindef.INT) { host expr call DriveType stdcall lib "shell32" }
     pub fn RealDriveType(iDrive ∈ minwindef.INT, fOKToHitNet ∈ minwindef.BOOL) (r ∈ minwindef.INT) { host expr call RealDriveType stdcall lib "shell32" }
     pub fn IsNetDrive(iDrive ∈ minwindef.INT) (r ∈ minwindef.INT) { host expr call IsNetDrive stdcall lib "shell32" }
@@ -86,6 +97,8 @@ module windows/shlobj_core {
     pub fn IsUserAnAdmin() (r ∈ minwindef.BOOL) { host expr call IsUserAnAdmin stdcall lib "shell32" }
     pub fn SHShellFolderView_Message(hwndMain ∈ windef.HWND, uMsg ∈ minwindef.UINT, lParam ∈ minwindef.LPARAM) (r ∈ minwindef.LRESULT) { host expr call SHShellFolderView_Message stdcall lib "shell32" }
     pub fn SHGetSetSettings(lpss ∈ Option(ptr), dwMask ∈ minwindef.DWORD, bSet ∈ minwindef.BOOL) () { host stmt call SHGetSetSettings stdcall lib "shell32" }
+    pub fn SHGetSetSettings_lpss(lpss ∈ SHELLSTATEA inout, dwMask ∈ minwindef.DWORD, bSet ∈ minwindef.BOOL) () { host stmt call SHGetSetSettings(&lpss, dwMask, bSet) stdcall lib "shell32" }
+    pub fn SHGetSettings(dwMask ∈ minwindef.DWORD) (psfs ∈ SHELLFLAGSTATE) { host stmt call SHGetSettings(&psfs, dwMask) stdcall lib "shell32" }
     pub fn SHPathPrepareForWriteA(hwnd ∈ Option(windef.HWND), punkEnableModless ∈ Option(ptr), pszPath ∈ String, dwFlags ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) where nulfree(pszPath) { host expr call SHPathPrepareForWriteA stdcall lib "shell32" }
     pub fn SHGetAttributesFromDataObject(pdo ∈ Option(ptr), dwAttributeMask ∈ minwindef.DWORD) (pdwAttributes ∈ minwindef.DWORD, pcItems ∈ minwindef.UINT, r ∈ winnt.HRESULT) { host expr call SHGetAttributesFromDataObject(pdo, dwAttributeMask, &pdwAttributes, &pcItems) stdcall lib "shell32" }
     pub GIL_OPENICON = 1
@@ -843,14 +856,12 @@ module windows/shlobj_core {
     pub IESHORTCUT_BACKGROUNDTAB = 8
 }
 // left out, BROWSEINFOA: LPCITEMIDLIST differs between x86_64 and i686: SHBrowseForFolderA
-// left out, CABINETSTATE: CABINETSTATE has a field of bits: WriteCabinetState
 // left out, CSFV: LPCITEMIDLIST differs between x86_64 and i686: SHCreateShellFolderViewEx
 // left out, DEFCONTEXTMENU: LPCITEMIDLIST differs between x86_64 and i686: SHCreateDefaultContextMenu
 // left out, FORMATETC: it holds an address, and a program has none to give: SHCreateStdEnumFmtEtc
 // left out, OPENASINFO: it holds an address, and a program has none to give: SHOpenWithDialog
 // left out, SFV_CREATE: it holds an address, and a program has none to give: SHCreateShellFolderView
 // left out, SHChangeNotifyEntry: LPCITEMIDLIST differs between x86_64 and i686: SHChangeNotifyRegister
-// left out, SHELLFLAGSTATE: SHELLFLAGSTATE has a field of bits: SHGetSettings
 // left out, SHFOLDERCUSTOMSETTINGS: it holds an address, and a program has none to give: SHGetSetFolderCustomSettings
 // left out, SHITEMID: its last field, abID, is as long as the rest of it: ILAppendID
 // left out, UTF-16 text: GetFileNameFromBrowse, PathCleanupSpec, PathGetShortPath, PathIsExe, PathMakeUniqueName, PathResolve, PathYetAnotherMakeUniqueName, PickIconDlg, PifMgr_OpenProperties, SHCLSIDFromString, SHCreateDirectory, SHCreateFileExtractIconW, SHGetPathFromIDListEx, SHILCreateFromPath, SHObjectProperties, SHParseDisplayName, SHSetKnownFolderPath, SHValidateUNC, Shell_GetCachedImageIndex, Win32DeleteFile

@@ -16,11 +16,14 @@ module windows/esent {
 module windows/esent {
     use windows/basetsd
     pub set JET_API_PTR = basetsd.ULONG_PTR
+    pub set JET_BYTE = 0..2^8-1
     pub set JET_CBTYP = 0..2^32-1
     pub set JET_COLTYP = 0..2^32-1
     pub set JET_COLUMNDEF = record { columnid ∈ JET_COLUMNID, coltyp ∈ JET_COLTYP, wCountry ∈ JET_UINT16, langid ∈ JET_LANGID, cp ∈ JET_CP, wCollate ∈ JET_UINT16, cbMax ∈ JET_UINT32, grbit ∈ JET_GRBIT }
     repr JET_COLUMNDEF c(cbStruct ∈ JET_UINT32 = size, columnid, coltyp, wCountry, langid, cp, wCollate, cbMax, grbit)
     pub set JET_COLUMNID = 0..2^32-1
+    pub set JET_COMMIT_ID = record { signLog ∈ JET_SIGNATURE, reserved ∈ JET_INT32, commitId ∈ JET_INT64 }
+    repr JET_COMMIT_ID c(signLog, reserved, commitId) pack(ILP32 : 4)
     pub set JET_CP = 0..2^16-1
     pub set JET_DBID = 0..2^32-1
     pub set JET_ERR = -2^31..2^31-1
@@ -29,10 +32,15 @@ module windows/esent {
     pub set JET_INSTANCE = basetsd.ULONG_PTR
     pub set JET_INT32 = -2^31..2^31-1
     pub set JET_INT64 = -2^63..2^63-1
+    pub set JET_INT8 = -2^7..2^7-1
     pub set JET_LANGID = 0..2^16-1
     pub set JET_LCID = 0..2^32-1
+    pub set JET_LGPOS = record { ib ∈ JET_UINT16, isec ∈ JET_UINT16, lGeneration ∈ JET_INT32 }
+    repr JET_LGPOS c(ib, isec, lGeneration) pack(1)
     pub set JET_LOGINFO_A = record { ulGenLow ∈ JET_UINT32, ulGenHigh ∈ JET_UINT32, szBaseName ∈ Array(0..255) }
     repr JET_LOGINFO_A c(cbSize ∈ JET_UINT32 = size, ulGenLow, ulGenHigh, szBaseName[4])
+    pub set JET_LOGTIME = record { bSeconds ∈ JET_INT8, bMinutes ∈ JET_INT8, bHours ∈ JET_INT8, bDay ∈ JET_INT8, bMonth ∈ JET_INT8, bYear ∈ JET_INT8, bFiller1 ∈ JET_BYTE, bFiller2 ∈ JET_BYTE }
+    repr JET_LOGTIME c(bSeconds, bMinutes, bHours, bDay, bMonth, bYear, bFiller1, bFiller2)
     pub set JET_LS = basetsd.ULONG_PTR
     pub set JET_OBJTYP = 0..2^32-1
     pub set JET_OPENTEMPORARYTABLE = record { prgcolumndef ∈ basetsd.ULONG_PTR, ccolumn ∈ JET_UINT32, pidxunicode ∈ basetsd.ULONG_PTR, grbit ∈ JET_GRBIT, prgcolumnid ∈ basetsd.ULONG_PTR, cbKeyMost ∈ JET_UINT32, cbVarSegMac ∈ JET_UINT32, tableid ∈ JET_TABLEID }
@@ -48,9 +56,13 @@ module windows/esent {
     repr JET_RECSIZE2 c(cbData, cbLongValueData, cbOverhead, cbLongValueOverhead, cNonTaggedColumns, cTaggedColumns, cLongValues, cMultiValues, cCompressedColumns, cbDataCompressed, cbLongValueDataCompressed) pack(ILP32 : 4)
     pub set JET_RETINFO = record { ibLongValue ∈ JET_UINT32, itagSequence ∈ JET_UINT32, columnidNextTagged ∈ JET_COLUMNID }
     repr JET_RETINFO c(cbStruct ∈ JET_UINT32 = size, ibLongValue, itagSequence, columnidNextTagged)
+    pub set JET_RSTINFO_A = record { rgrstmap ∈ basetsd.ULONG_PTR, crstmap ∈ JET_INT32, lgposStop ∈ JET_LGPOS, logtimeStop ∈ JET_LOGTIME, pfnStatus ∈ basetsd.ULONG_PTR }
+    repr JET_RSTINFO_A c(cbStruct ∈ JET_UINT32 = size, rgrstmap, crstmap, lgposStop, logtimeStop, pfnStatus)
     pub set JET_SESID = basetsd.ULONG_PTR
     pub set JET_SETINFO = record { ibLongValue ∈ JET_UINT32, itagSequence ∈ JET_UINT32 }
     repr JET_SETINFO c(cbStruct ∈ JET_UINT32 = size, ibLongValue, itagSequence)
+    pub set JET_SIGNATURE = record { ulRandom ∈ JET_UINT32, logtimeCreate ∈ JET_LOGTIME, szComputerName ∈ Array(0..255) }
+    repr JET_SIGNATURE c(ulRandom, logtimeCreate, szComputerName[16]) pack(1)
     pub set JET_SNP = 0..2^32-1
     pub set JET_SNT = 0..2^32-1
     pub set JET_TABLECREATE2_A = record { szTableName ∈ basetsd.ULONG_PTR, szTemplateTableName ∈ basetsd.ULONG_PTR, ulPages ∈ JET_UINT32, ulDensity ∈ JET_UINT32, rgcolumncreate ∈ basetsd.ULONG_PTR, cColumns ∈ JET_UINT32, rgindexcreate ∈ basetsd.ULONG_PTR, cIndexes ∈ JET_UINT32, szCallback ∈ basetsd.ULONG_PTR, cbtyp ∈ JET_CBTYP, grbit ∈ JET_GRBIT, tableid ∈ JET_TABLEID, cCreated ∈ JET_UINT32 }
@@ -132,7 +144,7 @@ module windows/esent {
     pub fn JetBeginTransaction2(sesid ∈ JET_SESID, grbit ∈ JET_GRBIT) (r ∈ JET_ERR) { host expr call JetBeginTransaction2 stdcall lib "esent" }
     pub fn JetBeginTransaction3(sesid ∈ JET_SESID, trxid ∈ JET_INT64, grbit ∈ JET_GRBIT) (r ∈ JET_ERR) { host expr call JetBeginTransaction3 stdcall lib "esent" }
     pub fn JetCommitTransaction(sesid ∈ JET_SESID, grbit ∈ JET_GRBIT) (r ∈ JET_ERR) { host expr call JetCommitTransaction stdcall lib "esent" }
-    pub fn JetCommitTransaction2(sesid ∈ JET_SESID, grbit ∈ JET_GRBIT, cmsecDurableCommit ∈ JET_UINT32, pCommitId ∈ Option(ptr)) (r ∈ JET_ERR) { host expr call JetCommitTransaction2 stdcall lib "esent" }
+    pub fn JetCommitTransaction2(sesid ∈ JET_SESID, grbit ∈ JET_GRBIT, cmsecDurableCommit ∈ JET_UINT32) (pCommitId ∈ JET_COMMIT_ID, r ∈ JET_ERR) { host expr call JetCommitTransaction2(sesid, grbit, cmsecDurableCommit, &pCommitId) stdcall lib "esent" }
     pub fn JetRollback(sesid ∈ JET_SESID, grbit ∈ JET_GRBIT) (r ∈ JET_ERR) { host expr call JetRollback stdcall lib "esent" }
     pub fn JetGetDatabaseInfoA(sesid ∈ JET_SESID, dbid ∈ JET_DBID, pvResult ∈ Array(0..255) inout, InfoLevel ∈ JET_UINT32) (r ∈ JET_ERR) where len(pvResult) <= 2^32-1 { host expr call JetGetDatabaseInfoA(sesid, dbid, pvResult, len(pvResult), InfoLevel) stdcall lib "esent" }
     pub fn JetGetDatabaseFileInfoA(szDatabaseName ∈ String, pvResult ∈ Array(0..255) inout, InfoLevel ∈ JET_UINT32) (r ∈ JET_ERR) where nulfree(szDatabaseName) && len(pvResult) <= 2^32-1 { host expr call JetGetDatabaseFileInfoA(szDatabaseName, pvResult, len(pvResult), InfoLevel) stdcall lib "esent" }

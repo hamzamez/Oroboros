@@ -126,3 +126,28 @@ winfax.FaxSetPortA	one	PortInfo	its page: [in], "Pointer to a FAX_PORT_INFO stru
 winfax.FaxSetGlobalRoutingInfoA	one	RoutingInfo	its page: [in], "a buffer that contains a FAX_GLOBAL_ROUTING_INFO structure"
 winfax.FaxPrintCoverPageA	one	FaxContextInfo	its page: [in], "Pointer to a FAX_CONTEXT_INFO structure"
 winfax.FaxPrintCoverPageA	one	CoverPageInfo	its page: [in], "Pointer to a FAX_COVERPAGE_INFO structure"
+winbase.DCB	size	DCBlength	its page: "The length, in bytes, of the structure. The caller must set this member to sizeof(DCB)"
+evntrace.ProcessTraceBufferIncrementReference	host	Buffer	its page: "Pointer to the buffer's header", one the host gave a callback
+evntrace.ProcessTraceBufferDecrementReference	host	Buffer	its page: "Pointer to the buffer's header", one the host gave a callback
+powrprof.ReadGlobalPwrPolicy	is	pGlobalPowerPolicy _Out_	[out], "a GLOBAL_POWER_POLICY structure that receives the information", where SAL says _In_
+mmeapi.waveInGetID	is	puDeviceID _Out_	"a variable to be filled with the device identifier", where SAL says _In_
+netioapi.SetIpNetEntry2	is	Row _Inout_	[in, out], where SAL says _In_
+evntrace.EVENT_TRACE_HEADER	head		TraceEvent's page: the event-specific data is appended to it, and Size is of both
+ras.RasGetEntryPropertiesA	left	the bytes it writes are as many as a count beside them says, which SAL does not tie to them	ras.h: struct tagRASENTRYA * and LPDWORD beside it, LPBYTE and LPDWORD beside it
+ras.RasSetEntryPropertiesA	left	the bytes it reads are as many as a count beside them says, which SAL does not tie to them	ras.h: struct tagRASENTRYA * and DWORD beside it
+ras.RasGetSubEntryPropertiesA	left	the bytes it writes are as many as a count beside them says, which SAL does not tie to them	ras.h: struct tagRASSUBENTRYA * and LPDWORD beside it, LPBYTE and LPDWORD beside it
+ras.RasGetEapUserDataA	left	the bytes it writes are as many as a count beside them says, which SAL does not tie to them	ras.h: BYTE *pbEapData and DWORD *pdwSizeofEapData beside it
+mmreg.WAVEFILTER	head		mmreg.h: cbStruct is the "Size of the filter in bytes", and VOLUMEWAVEFILTER, ECHOWAVEFILTER and FADERWAVEFILTER begin with one
+ras.RasSetSubEntryPropertiesA	left	the bytes it reads are as many as a count beside them says, which SAL does not tie to them	ras.h: struct tagRASSUBENTRYA * and DWORD beside it
+# Records the first draft took for one, that are as many as a count beside them says (found by asking of every record given what integer stands beside it).
+perflib.PERF_COUNTERSET_INSTANCE	head		perflib.h: "The returned block is formed by PERF_COUNTERSET_INSTANCE structure followed by counter data block … and instance name string"
+pdh.PdhComputeCounterStatistics	left	a count beside it says how many it is, which SAL does not tie to it	pdh.h: _In_ PPDH_RAW_COUNTER lpRawValueArray, after _In_ DWORD dwNumEntries
+authz.AuthzAddSidsToContext	left	a count beside it says how many it is, which SAL does not tie to it	authz.h: _In_opt_ PSID_AND_ATTRIBUTES Sids before _In_ DWORD SidCount, and RestrictedSids so
+commctrl.CreateMappedBitmap	left	a count beside it says how many it is, which SAL does not tie to it	commctrl.h: _In_opt_ LPCOLORMAP lpColorMap before int iNumMaps
+wingdi.wglSwapMultipleBuffers	left	a count beside it says how many it is, which SAL does not tie to it	wingdi.h: UINT, CONST WGLSWAP *, and WGL_SWAPMULTIPLE_MAX 16 beside it
+ras.RasEnumConnectionsA	left	a count beside it says how many it is, which SAL does not tie to it	ras.h: LPRASCONNA, LPDWORD, LPDWORD
+ras.RasEnumEntriesA	left	a count beside it says how many it is, which SAL does not tie to it	ras.h: LPRASENTRYNAMEA, LPDWORD, LPDWORD
+ras.RasEnumDevicesA	left	a count beside it says how many it is, which SAL does not tie to it	ras.h: LPRASDEVINFOA, LPDWORD, LPDWORD
+ras.RasGetCountryInfoA	left	a count beside it says how many it is, which SAL does not tie to it	ras.h: LPRASCTRYINFOA, LPDWORD
+ras.RasGetAutodialAddressA	left	a count beside it says how many it is, which SAL does not tie to it	ras.h: LPRASAUTODIALENTRYA, LPDWORD, LPDWORD
+ras.RasSetAutodialAddressA	left	a count beside it says how many it is, which SAL does not tie to it	ras.h: LPRASAUTODIALENTRYA, DWORD, DWORD

@@ -16,6 +16,6 @@ module windows/bluetoothleapis {
     pub fn BluetoothGATTAbortReliableWrite(hDevice ∈ winnt.HANDLE, ReliableWriteContext ∈ bthledef.BTH_LE_GATT_RELIABLE_WRITE_CONTEXT, Flags ∈ minwindef.ULONG) (r ∈ winnt.HRESULT) { host expr call BluetoothGATTAbortReliableWrite stdcall lib "bluetoothapis" }
     pub fn BluetoothGATTUnregisterEvent(EventHandle ∈ bthledef.BLUETOOTH_GATT_EVENT_HANDLE, Flags ∈ minwindef.ULONG) (r ∈ winnt.HRESULT) { host expr call BluetoothGATTUnregisterEvent stdcall lib "bluetoothapis" }
 }
-// left out, BTH_LE_GATT_CHARACTERISTIC: its field CharacteristicUuid is a BTH_LE_UUID: it holds a union no one member of which says it whole: BluetoothGATTGetCharacteristicValue, BluetoothGATTGetDescriptors, BluetoothGATTSetCharacteristicValue
-// left out, BTH_LE_GATT_DESCRIPTOR: its field DescriptorUuid is a BTH_LE_UUID: it holds a union no one member of which says it whole: BluetoothGATTGetDescriptorValue, BluetoothGATTSetDescriptorValue
+// left out, BTH_LE_GATT_CHARACTERISTIC: its field CharacteristicUuid is a BTH_LE_UUID: its layout is one `repr` cannot say: BluetoothGATTGetCharacteristicValue, BluetoothGATTGetDescriptors, BluetoothGATTSetCharacteristicValue
+// left out, BTH_LE_GATT_DESCRIPTOR: its field DescriptorUuid is a BTH_LE_UUID: its layout is one `repr` cannot say: BluetoothGATTGetDescriptorValue, BluetoothGATTSetDescriptorValue
 // left out, a pointer to what the header does not say: BluetoothGATTRegisterEvent

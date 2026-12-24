@@ -3,6 +3,7 @@
 module windows/d3dkmthk {
     use windows/basetsd
     use windows/bcrypt
+    use windows/d3dkmdt
     use windows/d3dukmdt
     use windows/guiddef
     use windows/minwindef
@@ -12,32 +13,74 @@ module windows/d3dkmthk {
     repr D3DKMT_ACQUIREKEYEDMUTEX c(hKeyedMutex, Key, pTimeout, FenceValue)
     pub set D3DKMT_ACQUIREKEYEDMUTEX2 = record { hKeyedMutex ∈ d3dukmdt.D3DKMT_HANDLE, Key ∈ basetsd.UINT64, pTimeout ∈ basetsd.ULONG_PTR, FenceValue ∈ basetsd.UINT64, pPrivateRuntimeData ∈ basetsd.ULONG_PTR, PrivateRuntimeDataSize ∈ minwindef.UINT }
     repr D3DKMT_ACQUIREKEYEDMUTEX2 c(hKeyedMutex, Key, pTimeout, FenceValue, pPrivateRuntimeData, PrivateRuntimeDataSize)
+    pub set D3DKMT_CANCEL_PRESENTS = record { hDevice ∈ d3dukmdt.D3DKMT_HANDLE, Flags ∈ D3DKMT_CANCEL_PRESENTS_FLAGS, Operation ∈ D3DKMT_CANCEL_PRESENTS_OPERATION, CancelFromPresentId ∈ basetsd.UINT64, CompSurfaceLuid ∈ winnt.LUID, BindId ∈ basetsd.UINT64, hFlipManagerProcessedEvent ∈ Option(winnt.HANDLE) }
+    repr D3DKMT_CANCEL_PRESENTS c(cbSize ∈ minwindef.UINT = size, hDevice, Flags, Operation, CancelFromPresentId, CompSurfaceLuid, BindId, hFlipManagerProcessedEvent)
+    pub set D3DKMT_CANCEL_PRESENTS_FLAGS = record { Value ∈ minwindef.UINT }
+    repr D3DKMT_CANCEL_PRESENTS_FLAGS c(Value)
+    pub set D3DKMT_CANCEL_PRESENTS_OPERATION = -2^31..2^31-1
     pub set D3DKMT_CHANGEVIDEOMEMORYRESERVATION = record { hProcess ∈ Option(winnt.HANDLE), hAdapter ∈ d3dukmdt.D3DKMT_HANDLE, MemorySegmentGroup ∈ D3DKMT_MEMORY_SEGMENT_GROUP, Reservation ∈ basetsd.UINT64, PhysicalAdapterIndex ∈ minwindef.UINT }
     repr D3DKMT_CHANGEVIDEOMEMORYRESERVATION c(hProcess, hAdapter, MemorySegmentGroup, Reservation, PhysicalAdapterIndex)
     pub set D3DKMT_CHECKMONITORPOWERSTATE = record { hAdapter ∈ d3dukmdt.D3DKMT_HANDLE, VidPnSourceId ∈ d3dukmdt.D3DDDI_VIDEO_PRESENT_SOURCE_ID }
     repr D3DKMT_CHECKMONITORPOWERSTATE c(hAdapter, VidPnSourceId)
+    pub set D3DKMT_CHECKMULTIPLANEOVERLAYSUPPORT = record { hDevice ∈ d3dukmdt.D3DKMT_HANDLE, PlaneCount ∈ minwindef.UINT, pOverlayPlanes ∈ basetsd.ULONG_PTR, Supported ∈ minwindef.BOOL, ReturnInfo ∈ D3DKMT_CHECK_MULTIPLANE_OVERLAY_SUPPORT_RETURN_INFO }
+    repr D3DKMT_CHECKMULTIPLANEOVERLAYSUPPORT c(hDevice, PlaneCount, pOverlayPlanes, Supported, ReturnInfo)
+    pub set D3DKMT_CHECKMULTIPLANEOVERLAYSUPPORT2 = record { hAdapter ∈ d3dukmdt.D3DKMT_HANDLE, hDevice ∈ d3dukmdt.D3DKMT_HANDLE, PlaneCount ∈ minwindef.UINT, pOverlayPlanes ∈ basetsd.ULONG_PTR, Supported ∈ minwindef.BOOL, ReturnInfo ∈ D3DKMT_CHECK_MULTIPLANE_OVERLAY_SUPPORT_RETURN_INFO }
+    repr D3DKMT_CHECKMULTIPLANEOVERLAYSUPPORT2 c(hAdapter, hDevice, PlaneCount, pOverlayPlanes, Supported, ReturnInfo)
+    pub set D3DKMT_CHECKMULTIPLANEOVERLAYSUPPORT3 = record { hAdapter ∈ d3dukmdt.D3DKMT_HANDLE, hDevice ∈ d3dukmdt.D3DKMT_HANDLE, PlaneCount ∈ minwindef.UINT, ppOverlayPlanes ∈ basetsd.ULONG_PTR, PostCompositionCount ∈ minwindef.UINT, ppPostComposition ∈ basetsd.ULONG_PTR, Supported ∈ minwindef.BOOL, ReturnInfo ∈ D3DKMT_CHECK_MULTIPLANE_OVERLAY_SUPPORT_RETURN_INFO }
+    repr D3DKMT_CHECKMULTIPLANEOVERLAYSUPPORT3 c(hAdapter, hDevice, PlaneCount, ppOverlayPlanes, PostCompositionCount, ppPostComposition, Supported, ReturnInfo)
     pub set D3DKMT_CHECKOCCLUSION = record { hWindow ∈ Option(windef.HWND) }
     repr D3DKMT_CHECKOCCLUSION c(hWindow)
     pub set D3DKMT_CHECKSHAREDRESOURCEACCESS = record { hResource ∈ d3dukmdt.D3DKMT_HANDLE, ClientPid ∈ minwindef.UINT }
     repr D3DKMT_CHECKSHAREDRESOURCEACCESS c(hResource, ClientPid)
     pub set D3DKMT_CHECKVIDPNEXCLUSIVEOWNERSHIP = record { hAdapter ∈ d3dukmdt.D3DKMT_HANDLE, VidPnSourceId ∈ d3dukmdt.D3DDDI_VIDEO_PRESENT_SOURCE_ID }
     repr D3DKMT_CHECKVIDPNEXCLUSIVEOWNERSHIP c(hAdapter, VidPnSourceId)
+    pub set D3DKMT_CHECK_MULTIPLANE_OVERLAY_SUPPORT_RETURN_INFO = record { Value ∈ minwindef.UINT }
+    repr D3DKMT_CHECK_MULTIPLANE_OVERLAY_SUPPORT_RETURN_INFO c(Value)
+    pub set D3DKMT_CLIENTHINT = -2^31..2^31-1
     pub set D3DKMT_CLOSEADAPTER = record { hAdapter ∈ d3dukmdt.D3DKMT_HANDLE }
     repr D3DKMT_CLOSEADAPTER c(hAdapter)
     pub set D3DKMT_CONFIGURESHAREDRESOURCE = record { hDevice ∈ d3dukmdt.D3DKMT_HANDLE, hResource ∈ d3dukmdt.D3DKMT_HANDLE, IsDwm ∈ winnt.BOOLEAN, hProcess ∈ Option(winnt.HANDLE), AllowAccess ∈ winnt.BOOLEAN }
     repr D3DKMT_CONFIGURESHAREDRESOURCE c(hDevice, hResource, IsDwm, hProcess, AllowAccess)
+    pub set D3DKMT_CONNECT_DOORBELL = record { hDoorbell ∈ d3dukmdt.D3DKMT_HANDLE, Flags ∈ D3DKMT_CONNECT_DOORBELL_FLAGS }
+    repr D3DKMT_CONNECT_DOORBELL c(hDoorbell, Flags)
+    pub set D3DKMT_CONNECT_DOORBELL_FLAGS = record { Value ∈ minwindef.UINT }
+    repr D3DKMT_CONNECT_DOORBELL_FLAGS c(Value)
+    pub set D3DKMT_CREATECONTEXT = record { hDevice ∈ d3dukmdt.D3DKMT_HANDLE, NodeOrdinal ∈ minwindef.UINT, EngineAffinity ∈ minwindef.UINT, Flags ∈ d3dukmdt.D3DDDI_CREATECONTEXTFLAGS, pPrivateDriverData ∈ basetsd.ULONG_PTR, PrivateDriverDataSize ∈ minwindef.UINT, ClientHint ∈ D3DKMT_CLIENTHINT, hContext ∈ d3dukmdt.D3DKMT_HANDLE, pCommandBuffer ∈ basetsd.ULONG_PTR, CommandBufferSize ∈ minwindef.UINT, pAllocationList ∈ basetsd.ULONG_PTR, AllocationListSize ∈ minwindef.UINT, pPatchLocationList ∈ basetsd.ULONG_PTR, PatchLocationListSize ∈ minwindef.UINT, CommandBuffer ∈ d3dukmdt.D3DGPU_VIRTUAL_ADDRESS }
+    repr D3DKMT_CREATECONTEXT c(hDevice, NodeOrdinal, EngineAffinity, Flags, pPrivateDriverData, PrivateDriverDataSize, ClientHint, hContext, pCommandBuffer, CommandBufferSize, pAllocationList, AllocationListSize, pPatchLocationList, PatchLocationListSize, CommandBuffer)
+    pub set D3DKMT_CREATECONTEXTVIRTUAL = record { hDevice ∈ d3dukmdt.D3DKMT_HANDLE, NodeOrdinal ∈ minwindef.UINT, EngineAffinity ∈ minwindef.UINT, Flags ∈ d3dukmdt.D3DDDI_CREATECONTEXTFLAGS, pPrivateDriverData ∈ basetsd.ULONG_PTR, PrivateDriverDataSize ∈ minwindef.UINT, ClientHint ∈ D3DKMT_CLIENTHINT, hContext ∈ d3dukmdt.D3DKMT_HANDLE }
+    repr D3DKMT_CREATECONTEXTVIRTUAL c(hDevice, NodeOrdinal, EngineAffinity, Flags, pPrivateDriverData, PrivateDriverDataSize, ClientHint, hContext)
     pub set D3DKMT_CREATEDCFROMMEMORY = record { pMemory ∈ basetsd.ULONG_PTR, Format ∈ d3dukmdt.D3DDDIFORMAT, Width ∈ minwindef.UINT, Height ∈ minwindef.UINT, Pitch ∈ minwindef.UINT, hDeviceDc ∈ Option(windef.HDC), pColorTable ∈ basetsd.ULONG_PTR, hDc ∈ Option(windef.HDC), hBitmap ∈ Option(winnt.HANDLE) }
     repr D3DKMT_CREATEDCFROMMEMORY c(pMemory, Format, Width, Height, Pitch, hDeviceDc, pColorTable, hDc, hBitmap)
+    pub set D3DKMT_CREATEHWCONTEXT = record { hDevice ∈ d3dukmdt.D3DKMT_HANDLE, NodeOrdinal ∈ minwindef.UINT, EngineAffinity ∈ minwindef.UINT, Flags ∈ d3dukmdt.D3DDDI_CREATEHWCONTEXTFLAGS, PrivateDriverDataSize ∈ minwindef.UINT, pPrivateDriverData ∈ basetsd.ULONG_PTR, hHwContext ∈ d3dukmdt.D3DKMT_HANDLE }
+    repr D3DKMT_CREATEHWCONTEXT c(hDevice, NodeOrdinal, EngineAffinity, Flags, PrivateDriverDataSize, pPrivateDriverData, hHwContext)
+    pub set D3DKMT_CREATEHWQUEUE = record { hHwContext ∈ d3dukmdt.D3DKMT_HANDLE, Flags ∈ d3dukmdt.D3DDDI_CREATEHWQUEUEFLAGS, PrivateDriverDataSize ∈ minwindef.UINT, pPrivateDriverData ∈ basetsd.ULONG_PTR, hHwQueue ∈ d3dukmdt.D3DKMT_HANDLE, hHwQueueProgressFence ∈ d3dukmdt.D3DKMT_HANDLE, HwQueueProgressFenceCPUVirtualAddress ∈ basetsd.ULONG_PTR, HwQueueProgressFenceGPUVirtualAddress ∈ d3dukmdt.D3DGPU_VIRTUAL_ADDRESS }
+    repr D3DKMT_CREATEHWQUEUE c(hHwContext, Flags, PrivateDriverDataSize, pPrivateDriverData, hHwQueue, hHwQueueProgressFence, HwQueueProgressFenceCPUVirtualAddress, HwQueueProgressFenceGPUVirtualAddress)
     pub set D3DKMT_CREATEKEYEDMUTEX = record { InitialValue ∈ basetsd.UINT64, hSharedHandle ∈ d3dukmdt.D3DKMT_HANDLE, hKeyedMutex ∈ d3dukmdt.D3DKMT_HANDLE }
     repr D3DKMT_CREATEKEYEDMUTEX c(InitialValue, hSharedHandle, hKeyedMutex)
+    pub set D3DKMT_CREATEKEYEDMUTEX2 = record { InitialValue ∈ basetsd.UINT64, hSharedHandle ∈ d3dukmdt.D3DKMT_HANDLE, hKeyedMutex ∈ d3dukmdt.D3DKMT_HANDLE, pPrivateRuntimeData ∈ basetsd.ULONG_PTR, PrivateRuntimeDataSize ∈ minwindef.UINT, Flags ∈ D3DKMT_CREATEKEYEDMUTEX2_FLAGS }
+    repr D3DKMT_CREATEKEYEDMUTEX2 c(InitialValue, hSharedHandle, hKeyedMutex, pPrivateRuntimeData, PrivateRuntimeDataSize, Flags)
+    pub set D3DKMT_CREATEKEYEDMUTEX2_FLAGS = record { Value ∈ minwindef.UINT }
+    repr D3DKMT_CREATEKEYEDMUTEX2_FLAGS c(Value)
+    pub set D3DKMT_CREATENATIVEFENCE = record { hDevice ∈ d3dukmdt.D3DKMT_HANDLE, hSyncObject ∈ d3dukmdt.D3DKMT_HANDLE, PrivateDriverData ∈ Array(0..255), Info ∈ d3dukmdt.D3DDDI_NATIVEFENCEINFO, Flags ∈ D3DKMT_CREATENATIVEFENCE_FLAGS, Reserved ∈ Array(0..255) }
+    repr D3DKMT_CREATENATIVEFENCE c(hDevice, hSyncObject, PrivateDriverData[64], Info, Flags, Reserved[28])
+    pub set D3DKMT_CREATENATIVEFENCE_FLAGS = record { Value ∈ minwindef.UINT }
+    repr D3DKMT_CREATENATIVEFENCE_FLAGS c(Value)
     pub set D3DKMT_CREATEOVERLAY = record { VidPnSourceId ∈ d3dukmdt.D3DDDI_VIDEO_PRESENT_SOURCE_ID, hDevice ∈ d3dukmdt.D3DKMT_HANDLE, OverlayInfo ∈ d3dukmdt.D3DDDI_KERNELOVERLAYINFO, hOverlay ∈ d3dukmdt.D3DKMT_HANDLE }
     repr D3DKMT_CREATEOVERLAY c(VidPnSourceId, hDevice, OverlayInfo, hOverlay)
     pub set D3DKMT_CREATEPAGINGQUEUE = record { hDevice ∈ d3dukmdt.D3DKMT_HANDLE, Priority ∈ d3dukmdt.D3DDDI_PAGINGQUEUE_PRIORITY, hPagingQueue ∈ d3dukmdt.D3DKMT_HANDLE, hSyncObject ∈ d3dukmdt.D3DKMT_HANDLE, FenceValueCPUVirtualAddress ∈ basetsd.ULONG_PTR, PhysicalAdapterIndex ∈ minwindef.UINT }
     repr D3DKMT_CREATEPAGINGQUEUE c(hDevice, Priority, hPagingQueue, hSyncObject, FenceValueCPUVirtualAddress, PhysicalAdapterIndex)
     pub set D3DKMT_CREATEPROTECTEDSESSION = record { hDevice ∈ d3dukmdt.D3DKMT_HANDLE, hSyncObject ∈ d3dukmdt.D3DKMT_HANDLE, pPrivateDriverData ∈ basetsd.ULONG_PTR, PrivateDriverDataSize ∈ minwindef.UINT, pPrivateRuntimeData ∈ basetsd.ULONG_PTR, PrivateRuntimeDataSize ∈ minwindef.UINT, hHandle ∈ d3dukmdt.D3DKMT_HANDLE }
     repr D3DKMT_CREATEPROTECTEDSESSION c(hDevice, hSyncObject, pPrivateDriverData, PrivateDriverDataSize, pPrivateRuntimeData, PrivateRuntimeDataSize, hHandle)
+    pub set D3DKMT_CREATESYNCHRONIZATIONOBJECT = record { hDevice ∈ d3dukmdt.D3DKMT_HANDLE, Info ∈ d3dukmdt.D3DDDI_SYNCHRONIZATIONOBJECTINFO, hSyncObject ∈ d3dukmdt.D3DKMT_HANDLE }
+    repr D3DKMT_CREATESYNCHRONIZATIONOBJECT c(hDevice, Info, hSyncObject)
+    pub set D3DKMT_CREATE_DOORBELL = record { hHwQueue ∈ d3dukmdt.D3DKMT_HANDLE, hRingBuffer ∈ d3dukmdt.D3DKMT_HANDLE, hRingBufferControl ∈ d3dukmdt.D3DKMT_HANDLE, Flags ∈ D3DKMT_CREATE_DOORBELL_FLAGS, PrivateDriverDataSize ∈ minwindef.UINT, PrivateDriverData ∈ basetsd.ULONG_PTR, DoorbellCPUVirtualAddress ∈ basetsd.ULONG_PTR, DoorbellSecondaryCPUVirtualAddress ∈ basetsd.ULONG_PTR, DoorbellStatusCPUVirtualAddress ∈ basetsd.ULONG_PTR, HwQueueProgressFenceLastQueuedValueCPUVirtualAddress ∈ basetsd.ULONG_PTR, hDoorbell ∈ d3dukmdt.D3DKMT_HANDLE }
+    repr D3DKMT_CREATE_DOORBELL c(hHwQueue, hRingBuffer, hRingBufferControl, Flags, PrivateDriverDataSize, PrivateDriverData, DoorbellCPUVirtualAddress, DoorbellSecondaryCPUVirtualAddress, DoorbellStatusCPUVirtualAddress, HwQueueProgressFenceLastQueuedValueCPUVirtualAddress, hDoorbell)
+    pub set D3DKMT_CREATE_DOORBELL_FLAGS = record { Value ∈ minwindef.UINT }
+    repr D3DKMT_CREATE_DOORBELL_FLAGS c(Value)
     pub set D3DKMT_DESTROYALLOCATION = record { hDevice ∈ d3dukmdt.D3DKMT_HANDLE, hResource ∈ d3dukmdt.D3DKMT_HANDLE, phAllocationList ∈ basetsd.ULONG_PTR, AllocationCount ∈ minwindef.UINT }
     repr D3DKMT_DESTROYALLOCATION c(hDevice, hResource, phAllocationList, AllocationCount)
+    pub set D3DKMT_DESTROYALLOCATION2 = record { hDevice ∈ d3dukmdt.D3DKMT_HANDLE, hResource ∈ d3dukmdt.D3DKMT_HANDLE, phAllocationList ∈ basetsd.ULONG_PTR, AllocationCount ∈ minwindef.UINT, Flags ∈ d3dukmdt.D3DDDICB_DESTROYALLOCATION2FLAGS }
+    repr D3DKMT_DESTROYALLOCATION2 c(hDevice, hResource, phAllocationList, AllocationCount, Flags)
     pub set D3DKMT_DESTROYCONTEXT = record { hContext ∈ d3dukmdt.D3DKMT_HANDLE }
     repr D3DKMT_DESTROYCONTEXT c(hContext)
     pub set D3DKMT_DESTROYDCFROMMEMORY = record { hDc ∈ Option(windef.HDC), hBitmap ∈ Option(winnt.HANDLE) }
@@ -60,9 +103,20 @@ module windows/d3dkmthk {
     repr D3DKMT_DESTROY_DOORBELL c(hDoorbell)
     pub set D3DKMT_DESTROY_OUTPUTDUPL = record { hAdapter ∈ d3dukmdt.D3DKMT_HANDLE, VidPnSourceId ∈ d3dukmdt.D3DDDI_VIDEO_PRESENT_SOURCE_ID, bDestroyAllContexts ∈ minwindef.BOOL }
     repr D3DKMT_DESTROY_OUTPUTDUPL c(hAdapter, VidPnSourceId, bDestroyAllContexts)
+    pub set D3DKMT_DEVICESTATE_TYPE = -2^31..2^31-1
     pub set D3DKMT_DEVICE_ERROR_REASON = -2^31..2^31-1
+    pub set D3DKMT_ENUMADAPTERS = record { NumAdapters ∈ minwindef.ULONG, Adapters ∈ Array(0..255) }
+    repr D3DKMT_ENUMADAPTERS c(NumAdapters, Adapters[320])
     pub set D3DKMT_ENUMADAPTERS2 = record { NumAdapters ∈ minwindef.ULONG, pAdapters ∈ basetsd.ULONG_PTR }
     repr D3DKMT_ENUMADAPTERS2 c(NumAdapters, pAdapters)
+    pub set D3DKMT_ENUMADAPTERS3 = record { Filter ∈ D3DKMT_ENUMADAPTERS_FILTER, NumAdapters ∈ minwindef.ULONG, pAdapters ∈ basetsd.ULONG_PTR }
+    repr D3DKMT_ENUMADAPTERS3 c(Filter, NumAdapters, pAdapters)
+    pub set D3DKMT_ENUMADAPTERS_FILTER = 0..2^64-1
+    pub set D3DKMT_ESCAPE = record { hAdapter ∈ d3dukmdt.D3DKMT_HANDLE, hDevice ∈ d3dukmdt.D3DKMT_HANDLE, Type ∈ D3DKMT_ESCAPETYPE, Flags ∈ d3dukmdt.D3DDDI_ESCAPEFLAGS, pPrivateDriverData ∈ basetsd.ULONG_PTR, PrivateDriverDataSize ∈ minwindef.UINT, hContext ∈ d3dukmdt.D3DKMT_HANDLE }
+    repr D3DKMT_ESCAPE c(hAdapter, hDevice, Type, Flags, pPrivateDriverData, PrivateDriverDataSize, hContext)
+    pub set D3DKMT_ESCAPETYPE = -2^31..2^31-1
+    pub set D3DKMT_EVICT = record { hDevice ∈ d3dukmdt.D3DKMT_HANDLE, NumAllocations ∈ minwindef.UINT, AllocationList ∈ basetsd.ULONG_PTR, Flags ∈ d3dukmdt.D3DDDI_EVICT_FLAGS, NumBytesToTrim ∈ basetsd.UINT64 }
+    repr D3DKMT_EVICT c(hDevice, NumAllocations, AllocationList, Flags, NumBytesToTrim)
     pub set D3DKMT_FLIPOVERLAY = record { hDevice ∈ d3dukmdt.D3DKMT_HANDLE, hOverlay ∈ d3dukmdt.D3DKMT_HANDLE, hSource ∈ d3dukmdt.D3DKMT_HANDLE, pPrivateDriverData ∈ basetsd.ULONG_PTR, PrivateDriverDataSize ∈ minwindef.UINT }
     repr D3DKMT_FLIPOVERLAY c(hDevice, hOverlay, hSource, pPrivateDriverData, PrivateDriverDataSize)
     pub set D3DKMT_FLUSHHEAPTRANSITIONS = record { hAdapter ∈ d3dukmdt.D3DKMT_HANDLE }
@@ -75,10 +129,16 @@ module windows/d3dkmthk {
     repr D3DKMT_GETCONTEXTINPROCESSSCHEDULINGPRIORITY c(hContext, Priority)
     pub set D3DKMT_GETCONTEXTSCHEDULINGPRIORITY = record { hContext ∈ d3dukmdt.D3DKMT_HANDLE, Priority ∈ minwindef.INT }
     repr D3DKMT_GETCONTEXTSCHEDULINGPRIORITY c(hContext, Priority)
+    pub set D3DKMT_GETDEVICESTATE = record { hDevice ∈ d3dukmdt.D3DKMT_HANDLE, StateType ∈ D3DKMT_DEVICESTATE_TYPE, VidPnSourceId ∈ d3dukmdt.D3DDDI_VIDEO_PRESENT_SOURCE_ID, PresentStatsDWM ∈ D3DKMT_PRESENT_STATS_DWM }
+    repr D3DKMT_GETDEVICESTATE c(hDevice, StateType, VidPnSourceId, PresentStatsDWM)
     pub set D3DKMT_GETDISPLAYMODELIST = record { hAdapter ∈ d3dukmdt.D3DKMT_HANDLE, VidPnSourceId ∈ d3dukmdt.D3DDDI_VIDEO_PRESENT_SOURCE_ID, pModeList ∈ basetsd.ULONG_PTR, ModeCount ∈ minwindef.UINT }
     repr D3DKMT_GETDISPLAYMODELIST c(hAdapter, VidPnSourceId, pModeList, ModeCount)
     pub set D3DKMT_GETMULTISAMPLEMETHODLIST = record { hAdapter ∈ d3dukmdt.D3DKMT_HANDLE, VidPnSourceId ∈ d3dukmdt.D3DDDI_VIDEO_PRESENT_SOURCE_ID, Width ∈ minwindef.UINT, Height ∈ minwindef.UINT, Format ∈ d3dukmdt.D3DDDIFORMAT, pMethodList ∈ basetsd.ULONG_PTR, MethodCount ∈ minwindef.UINT }
     repr D3DKMT_GETMULTISAMPLEMETHODLIST c(hAdapter, VidPnSourceId, Width, Height, Format, pMethodList, MethodCount)
+    pub set D3DKMT_GETNATIVEFENCELOGDETAIL = record { hHwQueue ∈ d3dukmdt.D3DKMT_HANDLE, Flags ∈ D3DKMT_GETNATIVEFENCELOGDETAIL_FLAGS, WaitLogNumberOfEntries ∈ basetsd.UINT32, SignalLogNumberOfEntries ∈ basetsd.UINT32, WaitLogGpuBaseAddress ∈ d3dukmdt.D3DGPU_VIRTUAL_ADDRESS, SignalLogGpuBaseAddress ∈ d3dukmdt.D3DGPU_VIRTUAL_ADDRESS, Reserved ∈ Array(0..255) }
+    repr D3DKMT_GETNATIVEFENCELOGDETAIL c(hHwQueue, Flags, WaitLogNumberOfEntries, SignalLogNumberOfEntries, WaitLogGpuBaseAddress, SignalLogGpuBaseAddress, Reserved[64])
+    pub set D3DKMT_GETNATIVEFENCELOGDETAIL_FLAGS = record { Value ∈ minwindef.UINT }
+    repr D3DKMT_GETNATIVEFENCELOGDETAIL_FLAGS c(Value)
     pub set D3DKMT_GETOVERLAYSTATE = record { hDevice ∈ d3dukmdt.D3DKMT_HANDLE, hOverlay ∈ d3dukmdt.D3DKMT_HANDLE, OverlayEnabled ∈ winnt.BOOLEAN }
     repr D3DKMT_GETOVERLAYSTATE c(hDevice, hOverlay, OverlayEnabled)
     pub set D3DKMT_GETPRESENTHISTORY = record { hAdapter ∈ d3dukmdt.D3DKMT_HANDLE, ProvidedSize ∈ minwindef.UINT, WrittenSize ∈ minwindef.UINT, pTokens ∈ basetsd.ULONG_PTR, NumTokens ∈ minwindef.UINT }
@@ -99,9 +159,26 @@ module windows/d3dkmthk {
     repr D3DKMT_INVALIDATEACTIVEVIDPN c(hAdapter, pPrivateDriverData, PrivateDriverDataSize)
     pub set D3DKMT_INVALIDATECACHE = record { hDevice ∈ d3dukmdt.D3DKMT_HANDLE, hAllocation ∈ d3dukmdt.D3DKMT_HANDLE, Offset ∈ d3dukmdt.D3DKMT_SIZE_T, Length ∈ d3dukmdt.D3DKMT_SIZE_T }
     repr D3DKMT_INVALIDATECACHE c(hDevice, hAllocation, Offset, Length)
+    pub set D3DKMT_ISFEATUREENABLED = record { hAdapter ∈ d3dukmdt.D3DKMT_HANDLE, FeatureId ∈ d3dukmdt.DXGK_FEATURE_ID, Result ∈ d3dukmdt.DXGK_ISFEATUREENABLED_RESULT }
+    repr D3DKMT_ISFEATUREENABLED c(hAdapter, FeatureId, Result)
+    pub set D3DKMT_LOCK = record { hDevice ∈ d3dukmdt.D3DKMT_HANDLE, hAllocation ∈ d3dukmdt.D3DKMT_HANDLE, PrivateDriverData ∈ minwindef.UINT, NumPages ∈ minwindef.UINT, pPages ∈ basetsd.ULONG_PTR, pData ∈ basetsd.ULONG_PTR, Flags ∈ d3dukmdt.D3DDDICB_LOCKFLAGS, GpuVirtualAddress ∈ d3dukmdt.D3DGPU_VIRTUAL_ADDRESS }
+    repr D3DKMT_LOCK c(hDevice, hAllocation, PrivateDriverData, NumPages, pPages, pData, Flags, GpuVirtualAddress)
+    pub set D3DKMT_LOCK2 = record { hDevice ∈ d3dukmdt.D3DKMT_HANDLE, hAllocation ∈ d3dukmdt.D3DKMT_HANDLE, Flags ∈ d3dukmdt.D3DDDICB_LOCK2FLAGS, pData ∈ basetsd.ULONG_PTR }
+    repr D3DKMT_LOCK2 c(hDevice, hAllocation, Flags, pData)
     pub set D3DKMT_MARKDEVICEASERROR = record { hDevice ∈ d3dukmdt.D3DKMT_HANDLE, Reason ∈ D3DKMT_DEVICE_ERROR_REASON }
     repr D3DKMT_MARKDEVICEASERROR c(hDevice, Reason)
     pub set D3DKMT_MEMORY_SEGMENT_GROUP = -2^31..2^31-1
+    pub set D3DKMT_MULTIPLANE_OVERLAY_CAPS = record { Value ∈ minwindef.UINT }
+    repr D3DKMT_MULTIPLANE_OVERLAY_CAPS c(Value)
+    pub set D3DKMT_NOTIFY_WORK_SUBMISSION = record { hDoorbell ∈ d3dukmdt.D3DKMT_HANDLE, Flags ∈ D3DKMT_NOTIFY_WORK_SUBMISSION_FLAGS }
+    repr D3DKMT_NOTIFY_WORK_SUBMISSION c(hDoorbell, Flags)
+    pub set D3DKMT_NOTIFY_WORK_SUBMISSION_FLAGS = record { Value ∈ minwindef.UINT }
+    repr D3DKMT_NOTIFY_WORK_SUBMISSION_FLAGS c(Value)
+    pub set D3DKMT_OFFERALLOCATIONS = record { hDevice ∈ d3dukmdt.D3DKMT_HANDLE, pResources ∈ basetsd.ULONG_PTR, HandleList ∈ basetsd.ULONG_PTR, NumAllocations ∈ minwindef.UINT, Priority ∈ D3DKMT_OFFER_PRIORITY, Flags ∈ D3DKMT_OFFER_FLAGS }
+    repr D3DKMT_OFFERALLOCATIONS c(hDevice, pResources, HandleList, NumAllocations, Priority, Flags)
+    pub set D3DKMT_OFFER_FLAGS = record { Value ∈ minwindef.UINT }
+    repr D3DKMT_OFFER_FLAGS c(Value)
+    pub set D3DKMT_OFFER_PRIORITY = -2^31..2^31-1
     pub set D3DKMT_OPENADAPTERFROMDEVICENAME = record { pDeviceName ∈ basetsd.ULONG_PTR, hAdapter ∈ d3dukmdt.D3DKMT_HANDLE, AdapterLuid ∈ winnt.LUID }
     repr D3DKMT_OPENADAPTERFROMDEVICENAME c(pDeviceName, hAdapter, AdapterLuid)
     pub set D3DKMT_OPENADAPTERFROMHDC = record { hDc ∈ Option(windef.HDC), hAdapter ∈ d3dukmdt.D3DKMT_HANDLE, AdapterLuid ∈ winnt.LUID, VidPnSourceId ∈ d3dukmdt.D3DDDI_VIDEO_PRESENT_SOURCE_ID }
@@ -114,6 +191,8 @@ module windows/d3dkmthk {
     repr D3DKMT_OPENKEYEDMUTEX2 c(hSharedHandle, hKeyedMutex, pPrivateRuntimeData, PrivateRuntimeDataSize)
     pub set D3DKMT_OPENKEYEDMUTEXFROMNTHANDLE = record { hNtHandle ∈ Option(winnt.HANDLE), hKeyedMutex ∈ d3dukmdt.D3DKMT_HANDLE, pPrivateRuntimeData ∈ basetsd.ULONG_PTR, PrivateRuntimeDataSize ∈ minwindef.UINT }
     repr D3DKMT_OPENKEYEDMUTEXFROMNTHANDLE c(hNtHandle, hKeyedMutex, pPrivateRuntimeData, PrivateRuntimeDataSize)
+    pub set D3DKMT_OPENNATIVEFENCEFROMNTHANDLE = record { hNtHandle ∈ Option(winnt.HANDLE), hDevice ∈ d3dukmdt.D3DKMT_HANDLE, EngineAffinity ∈ minwindef.UINT, Flags ∈ d3dukmdt.D3DDDI_SYNCHRONIZATIONOBJECT_FLAGS, hSyncObject ∈ d3dukmdt.D3DKMT_HANDLE, NativeFenceMapping ∈ d3dukmdt.D3DDDI_NATIVEFENCEMAPPING, PrivateDriverData ∈ Array(0..255), Reserved ∈ Array(0..255) }
+    repr D3DKMT_OPENNATIVEFENCEFROMNTHANDLE c(hNtHandle, hDevice, EngineAffinity, Flags, hSyncObject, NativeFenceMapping, PrivateDriverData[64], Reserved[32])
     pub set D3DKMT_OPENNTHANDLEFROMNAME = record { dwDesiredAccess ∈ minwindef.DWORD, pObjAttrib ∈ Option(OBJECT_ATTRIBUTES), hNtHandle ∈ Option(winnt.HANDLE) }
     repr D3DKMT_OPENNTHANDLEFROMNAME c(dwDesiredAccess, pObjAttrib, hNtHandle)
     pub set D3DKMT_OPENPROTECTEDSESSIONFROMNTHANDLE = record { hNtHandle ∈ Option(winnt.HANDLE), hHandle ∈ d3dukmdt.D3DKMT_HANDLE }
@@ -127,6 +206,12 @@ module windows/d3dkmthk {
     pub set D3DKMT_OUTDUPL_POINTER_SHAPE_INFO = record { Type ∈ D3DKMT_OUTDUPL_POINTER_SHAPE_TYPE, Width ∈ minwindef.UINT, Height ∈ minwindef.UINT, Pitch ∈ minwindef.UINT, HotSpot ∈ windef.POINT }
     repr D3DKMT_OUTDUPL_POINTER_SHAPE_INFO c(Type, Width, Height, Pitch, HotSpot)
     pub set D3DKMT_OUTDUPL_POINTER_SHAPE_TYPE = -2^31..2^31-1
+    pub set D3DKMT_OUTPUTDUPLPRESENT = record { hContext ∈ d3dukmdt.D3DKMT_HANDLE, hSource ∈ d3dukmdt.D3DKMT_HANDLE, VidPnSourceId ∈ d3dukmdt.D3DDDI_VIDEO_PRESENT_SOURCE_ID, BroadcastContextCount ∈ minwindef.ULONG, BroadcastContext ∈ Array(0..255), PresentRegions ∈ D3DKMT_PRESENT_RGNS, Flags ∈ D3DKMT_OUTPUTDUPLPRESENTFLAGS, hIndirectContext ∈ d3dukmdt.D3DKMT_HANDLE }
+    repr D3DKMT_OUTPUTDUPLPRESENT c(hContext, hSource, VidPnSourceId, BroadcastContextCount, BroadcastContext[256], PresentRegions, Flags, hIndirectContext)
+    pub set D3DKMT_OUTPUTDUPLPRESENTFLAGS = record { Value ∈ minwindef.UINT }
+    repr D3DKMT_OUTPUTDUPLPRESENTFLAGS c(Value)
+    pub set D3DKMT_OUTPUTDUPLPRESENTTOHWQUEUE = record { hSource ∈ d3dukmdt.D3DKMT_HANDLE, VidPnSourceId ∈ d3dukmdt.D3DDDI_VIDEO_PRESENT_SOURCE_ID, BroadcastHwQueueCount ∈ minwindef.ULONG, hHwQueues ∈ basetsd.ULONG_PTR, PresentRegions ∈ D3DKMT_PRESENT_RGNS, Flags ∈ D3DKMT_OUTPUTDUPLPRESENTFLAGS, hIndirectHwQueue ∈ d3dukmdt.D3DKMT_HANDLE }
+    repr D3DKMT_OUTPUTDUPLPRESENTTOHWQUEUE c(hSource, VidPnSourceId, BroadcastHwQueueCount, hHwQueues, PresentRegions, Flags, hIndirectHwQueue)
     pub set D3DKMT_OUTPUTDUPL_FRAMEINFO = record { LastPresentTime ∈ winnt.LARGE_INTEGER, LastMouseUpdateTime ∈ winnt.LARGE_INTEGER, AccumulatedFrames ∈ minwindef.UINT, RectsCoalesced ∈ minwindef.BOOL, ProtectedContentMaskedOut ∈ minwindef.BOOL, PointerPosition ∈ D3DKMT_OUTPUTDUPL_POINTER_POSITION, TotalMetadataBufferSize ∈ minwindef.UINT, PointerShapeBufferSize ∈ minwindef.UINT }
     repr D3DKMT_OUTPUTDUPL_FRAMEINFO c(LastPresentTime, LastMouseUpdateTime, AccumulatedFrames, RectsCoalesced, ProtectedContentMaskedOut, PointerPosition, TotalMetadataBufferSize, PointerShapeBufferSize)
     pub set D3DKMT_OUTPUTDUPL_GET_FRAMEINFO = record { hAdapter ∈ d3dukmdt.D3DKMT_HANDLE, VidPnSourceId ∈ d3dukmdt.D3DDDI_VIDEO_PRESENT_SOURCE_ID, FrameInfo ∈ D3DKMT_OUTPUTDUPL_FRAMEINFO }
@@ -140,11 +225,42 @@ module windows/d3dkmthk {
     repr D3DKMT_OUTPUTDUPL_POINTER_POSITION c(Position, Visible)
     pub set D3DKMT_OUTPUTDUPL_RELEASE_FRAME = record { hAdapter ∈ d3dukmdt.D3DKMT_HANDLE, VidPnSourceId ∈ d3dukmdt.D3DDDI_VIDEO_PRESENT_SOURCE_ID, NextKeyMutexIdx ∈ minwindef.UINT }
     repr D3DKMT_OUTPUTDUPL_RELEASE_FRAME c(hAdapter, VidPnSourceId, NextKeyMutexIdx)
+    // D3DKMT_POLLDISPLAYCHILDREN.bits, by its bits: NonDestructiveOnly 0, SynchronousPolling 1, DisableModeReset 2, PollAllAdapters 3, PollInterruptible 4, Reserved 5..31
+    pub set D3DKMT_POLLDISPLAYCHILDREN = record { hAdapter ∈ d3dukmdt.D3DKMT_HANDLE, bits ∈ minwindef.UINT }
+    repr D3DKMT_POLLDISPLAYCHILDREN c(hAdapter, bits)
+    pub set D3DKMT_PRESENT = record { hDevice ∈ d3dukmdt.D3DKMT_HANDLE, hWindow ∈ Option(windef.HWND), VidPnSourceId ∈ d3dukmdt.D3DDDI_VIDEO_PRESENT_SOURCE_ID, hSource ∈ d3dukmdt.D3DKMT_HANDLE, hDestination ∈ d3dukmdt.D3DKMT_HANDLE, Color ∈ minwindef.UINT, DstRect ∈ windef.RECT, SrcRect ∈ windef.RECT, SubRectCnt ∈ minwindef.UINT, pSrcSubRects ∈ basetsd.ULONG_PTR, PresentCount ∈ minwindef.UINT, FlipInterval ∈ d3dukmdt.D3DDDI_FLIPINTERVAL_TYPE, Flags ∈ D3DKMT_PRESENTFLAGS, BroadcastContextCount ∈ minwindef.ULONG, BroadcastContext ∈ Array(0..255), PresentLimitSemaphore ∈ Option(winnt.HANDLE), PresentHistoryToken ∈ D3DKMT_PRESENTHISTORYTOKEN, pPresentRegions ∈ basetsd.ULONG_PTR, hAdapter ∈ d3dukmdt.D3DKMT_HANDLE, Duration ∈ minwindef.UINT, BroadcastSrcAllocation ∈ basetsd.ULONG_PTR, BroadcastDstAllocation ∈ basetsd.ULONG_PTR, PrivateDriverDataSize ∈ minwindef.UINT, pPrivateDriverData ∈ basetsd.ULONG_PTR, bOptimizeForComposition ∈ winnt.BOOLEAN }
+    repr D3DKMT_PRESENT c(hDevice, hWindow, VidPnSourceId, hSource, hDestination, Color, DstRect, SrcRect, SubRectCnt, pSrcSubRects, PresentCount, FlipInterval, Flags, BroadcastContextCount, BroadcastContext[256], PresentLimitSemaphore, PresentHistoryToken, pPresentRegions, hAdapter, Duration, BroadcastSrcAllocation, BroadcastDstAllocation, PrivateDriverDataSize, pPrivateDriverData, bOptimizeForComposition)
+    pub set D3DKMT_PRESENTFLAGS = record { Value ∈ minwindef.UINT }
+    repr D3DKMT_PRESENTFLAGS c(Value)
+    pub set D3DKMT_PRESENTHISTORYTOKEN = record { Model ∈ D3DKMT_PRESENT_MODEL, TokenSize ∈ minwindef.UINT, CompositionBindingId ∈ basetsd.UINT64, Token ∈ Array(0..255) }
+    repr D3DKMT_PRESENTHISTORYTOKEN c(Model, TokenSize, CompositionBindingId, Token[1064])
+    pub set D3DKMT_PRESENT_MODEL = -2^31..2^31-1
+    pub set D3DKMT_PRESENT_MULTIPLANE_OVERLAY = record { hDevice ∈ d3dukmdt.D3DKMT_HANDLE, BroadcastContextCount ∈ minwindef.ULONG, BroadcastContext ∈ Array(0..255), VidPnSourceId ∈ d3dukmdt.D3DDDI_VIDEO_PRESENT_SOURCE_ID, PresentCount ∈ minwindef.UINT, FlipInterval ∈ d3dukmdt.D3DDDI_FLIPINTERVAL_TYPE, Flags ∈ D3DKMT_PRESENTFLAGS, PresentPlaneCount ∈ minwindef.UINT, pPresentPlanes ∈ basetsd.ULONG_PTR, Duration ∈ minwindef.UINT }
+    repr D3DKMT_PRESENT_MULTIPLANE_OVERLAY c(hDevice, BroadcastContextCount, BroadcastContext[256], VidPnSourceId, PresentCount, FlipInterval, Flags, PresentPlaneCount, pPresentPlanes, Duration)
+    pub set D3DKMT_PRESENT_MULTIPLANE_OVERLAY2 = record { hAdapter ∈ d3dukmdt.D3DKMT_HANDLE, hDevice ∈ d3dukmdt.D3DKMT_HANDLE, BroadcastContextCount ∈ minwindef.ULONG, BroadcastContext ∈ Array(0..255), VidPnSourceId ∈ d3dukmdt.D3DDDI_VIDEO_PRESENT_SOURCE_ID, PresentCount ∈ minwindef.UINT, FlipInterval ∈ d3dukmdt.D3DDDI_FLIPINTERVAL_TYPE, Flags ∈ D3DKMT_PRESENTFLAGS, PresentPlaneCount ∈ minwindef.UINT, pPresentPlanes ∈ basetsd.ULONG_PTR, Duration ∈ minwindef.UINT }
+    repr D3DKMT_PRESENT_MULTIPLANE_OVERLAY2 c(hAdapter, hDevice, BroadcastContextCount, BroadcastContext[256], VidPnSourceId, PresentCount, FlipInterval, Flags, PresentPlaneCount, pPresentPlanes, Duration)
+    pub set D3DKMT_PRESENT_MULTIPLANE_OVERLAY3 = record { hAdapter ∈ d3dukmdt.D3DKMT_HANDLE, ContextCount ∈ minwindef.UINT, pContextList ∈ basetsd.ULONG_PTR, VidPnSourceId ∈ d3dukmdt.D3DDDI_VIDEO_PRESENT_SOURCE_ID, PresentCount ∈ minwindef.UINT, Flags ∈ D3DKMT_PRESENT_MULTIPLANE_OVERLAY_FLAGS, PresentPlaneCount ∈ minwindef.UINT, ppPresentPlanes ∈ basetsd.ULONG_PTR, pPostComposition ∈ basetsd.ULONG_PTR, Duration ∈ minwindef.UINT, HDRMetaDataType ∈ d3dukmdt.D3DDDI_HDR_METADATA_TYPE, HDRMetaDataSize ∈ minwindef.UINT, pHDRMetaData ∈ basetsd.ULONG_PTR, BoostRefreshRateMultiplier ∈ minwindef.UINT }
+    repr D3DKMT_PRESENT_MULTIPLANE_OVERLAY3 c(hAdapter, ContextCount, pContextList, VidPnSourceId, PresentCount, Flags, PresentPlaneCount, ppPresentPlanes, pPostComposition, Duration, HDRMetaDataType, HDRMetaDataSize, pHDRMetaData, BoostRefreshRateMultiplier)
+    pub set D3DKMT_PRESENT_MULTIPLANE_OVERLAY_FLAGS = record { Value ∈ minwindef.UINT }
+    repr D3DKMT_PRESENT_MULTIPLANE_OVERLAY_FLAGS c(Value)
+    pub set D3DKMT_PRESENT_REDIRECTED = record { hSyncObj ∈ d3dukmdt.D3DKMT_HANDLE, hDevice ∈ d3dukmdt.D3DKMT_HANDLE, WaitedFenceValue ∈ winnt.ULONGLONG, PresentHistoryToken ∈ D3DKMT_PRESENTHISTORYTOKEN, Flags ∈ D3DKMT_PRESENT_REDIRECTED_FLAGS, hSource ∈ d3dukmdt.D3DKMT_HANDLE, PrivateDriverDataSize ∈ minwindef.UINT, pPrivateDriverData ∈ basetsd.ULONG_PTR }
+    repr D3DKMT_PRESENT_REDIRECTED c(hSyncObj, hDevice, WaitedFenceValue, PresentHistoryToken, Flags, hSource, PrivateDriverDataSize, pPrivateDriverData)
+    pub set D3DKMT_PRESENT_REDIRECTED_FLAGS = record { Value ∈ minwindef.UINT }
+    repr D3DKMT_PRESENT_REDIRECTED_FLAGS c(Value)
+    pub set D3DKMT_PRESENT_RGNS = record { DirtyRectCount ∈ minwindef.UINT, pDirtyRects ∈ basetsd.ULONG_PTR, MoveRectCount ∈ minwindef.UINT, pMoveRects ∈ basetsd.ULONG_PTR }
+    repr D3DKMT_PRESENT_RGNS c(DirtyRectCount, pDirtyRects, MoveRectCount, pMoveRects)
+    pub set D3DKMT_PRESENT_STATS_DWM = record { PresentCount ∈ minwindef.UINT, PresentRefreshCount ∈ minwindef.UINT, PresentQPCTime ∈ winnt.LARGE_INTEGER, SyncRefreshCount ∈ minwindef.UINT, SyncQPCTime ∈ winnt.LARGE_INTEGER, CustomPresentDuration ∈ minwindef.UINT }
+    repr D3DKMT_PRESENT_STATS_DWM c(PresentCount, PresentRefreshCount, PresentQPCTime, SyncRefreshCount, SyncQPCTime, CustomPresentDuration)
     pub set D3DKMT_PROTECTED_SESSION_STATUS = -2^31..2^31-1
     pub set D3DKMT_QUERYADAPTERINFO = record { hAdapter ∈ d3dukmdt.D3DKMT_HANDLE, Type ∈ KMTQUERYADAPTERINFOTYPE, pPrivateDriverData ∈ basetsd.ULONG_PTR, PrivateDriverDataSize ∈ minwindef.UINT }
     repr D3DKMT_QUERYADAPTERINFO c(hAdapter, Type, pPrivateDriverData, PrivateDriverDataSize)
     pub set D3DKMT_QUERYALLOCATIONRESIDENCY = record { hDevice ∈ d3dukmdt.D3DKMT_HANDLE, hResource ∈ d3dukmdt.D3DKMT_HANDLE, phAllocationList ∈ basetsd.ULONG_PTR, AllocationCount ∈ minwindef.UINT, pResidencyStatus ∈ basetsd.ULONG_PTR }
     repr D3DKMT_QUERYALLOCATIONRESIDENCY c(hDevice, hResource, phAllocationList, AllocationCount, pResidencyStatus)
+    pub set D3DKMT_QUERYFEATUREINTERFACE = record { hAdapter ∈ d3dukmdt.D3DKMT_HANDLE, FeatureId ∈ d3dukmdt.DXGK_FEATURE_ID, Result ∈ d3dukmdt.DXGK_ISFEATUREENABLED_RESULT, InterfaceTableSize ∈ minwindef.UINT, InterfaceTable ∈ basetsd.ULONG_PTR }
+    repr D3DKMT_QUERYFEATUREINTERFACE c(hAdapter, FeatureId, Result, InterfaceTableSize, InterfaceTable)
+    pub set D3DKMT_QUERYFSEBLOCK = record { AdapterLuid ∈ winnt.LUID, hAdapter ∈ d3dukmdt.D3DKMT_HANDLE, VidPnSourceId ∈ d3dukmdt.D3DDDI_VIDEO_PRESENT_SOURCE_ID, Flags ∈ D3DKMT_QUERYFSEBLOCKFLAGS }
+    repr D3DKMT_QUERYFSEBLOCK c(AdapterLuid, hAdapter, VidPnSourceId, Flags)
+    pub set D3DKMT_QUERYFSEBLOCKFLAGS = 0..2^32-1
     pub set D3DKMT_QUERYPROCESSOFFERINFO = record { hProcess ∈ Option(winnt.HANDLE), DecommitUniqueness ∈ basetsd.UINT64, DecommittableBytes ∈ basetsd.UINT64 }
     repr D3DKMT_QUERYPROCESSOFFERINFO c(cbSize ∈ minwindef.ULONG = size, hProcess, DecommitUniqueness, DecommittableBytes)
     pub set D3DKMT_QUERYPROTECTEDSESSIONINFOFROMNTHANDLE = record { hNtHandle ∈ Option(winnt.HANDLE), pPrivateDriverData ∈ basetsd.ULONG_PTR, PrivateDriverDataSize ∈ minwindef.UINT, pPrivateRuntimeData ∈ basetsd.ULONG_PTR, PrivateRuntimeDataSize ∈ minwindef.UINT }
@@ -155,6 +271,7 @@ module windows/d3dkmthk {
     repr D3DKMT_QUERYRESOURCEINFO c(hDevice, hGlobalShare, pPrivateRuntimeData, PrivateRuntimeDataSize, TotalPrivateDriverDataSize, ResourcePrivateDriverDataSize, NumAllocations)
     pub set D3DKMT_QUERYRESOURCEINFOFROMNTHANDLE = record { hDevice ∈ d3dukmdt.D3DKMT_HANDLE, hNtHandle ∈ Option(winnt.HANDLE), pPrivateRuntimeData ∈ basetsd.ULONG_PTR, PrivateRuntimeDataSize ∈ minwindef.UINT, TotalPrivateDriverDataSize ∈ minwindef.UINT, ResourcePrivateDriverDataSize ∈ minwindef.UINT, NumAllocations ∈ minwindef.UINT }
     repr D3DKMT_QUERYRESOURCEINFOFROMNTHANDLE c(hDevice, hNtHandle, pPrivateRuntimeData, PrivateRuntimeDataSize, TotalPrivateDriverDataSize, ResourcePrivateDriverDataSize, NumAllocations)
+    pub set D3DKMT_QUERYSTATISTICS_TYPE = -2^31..2^31-1
     pub set D3DKMT_QUERYVIDEOMEMORYINFO = record { hProcess ∈ Option(winnt.HANDLE), hAdapter ∈ d3dukmdt.D3DKMT_HANDLE, MemorySegmentGroup ∈ D3DKMT_MEMORY_SEGMENT_GROUP, Budget ∈ basetsd.UINT64, CurrentUsage ∈ basetsd.UINT64, CurrentReservation ∈ basetsd.UINT64, AvailableForReservation ∈ basetsd.UINT64, PhysicalAdapterIndex ∈ minwindef.UINT }
     repr D3DKMT_QUERYVIDEOMEMORYINFO c(hProcess, hAdapter, MemorySegmentGroup, Budget, CurrentUsage, CurrentReservation, AvailableForReservation, PhysicalAdapterIndex)
     pub set D3DKMT_QUERYVIDPNEXCLUSIVEOWNERSHIP = record { hProcess ∈ Option(winnt.HANDLE), hWindow ∈ Option(windef.HWND), VidPnSourceId ∈ d3dukmdt.D3DDDI_VIDEO_PRESENT_SOURCE_ID, AdapterLuid ∈ winnt.LUID, OwnerType ∈ D3DKMT_VIDPNSOURCEOWNER_TYPE }
@@ -168,6 +285,11 @@ module windows/d3dkmthk {
     repr D3DKMT_RELEASEKEYEDMUTEX c(hKeyedMutex, Key, FenceValue)
     pub set D3DKMT_RELEASEKEYEDMUTEX2 = record { hKeyedMutex ∈ d3dukmdt.D3DKMT_HANDLE, Key ∈ basetsd.UINT64, FenceValue ∈ basetsd.UINT64, pPrivateRuntimeData ∈ basetsd.ULONG_PTR, PrivateRuntimeDataSize ∈ minwindef.UINT }
     repr D3DKMT_RELEASEKEYEDMUTEX2 c(hKeyedMutex, Key, FenceValue, pPrivateRuntimeData, PrivateRuntimeDataSize)
+    pub set D3DKMT_RENDER = record { hDevice ∈ d3dukmdt.D3DKMT_HANDLE, CommandOffset ∈ minwindef.UINT, CommandLength ∈ minwindef.UINT, AllocationCount ∈ minwindef.UINT, PatchLocationCount ∈ minwindef.UINT, pNewCommandBuffer ∈ basetsd.ULONG_PTR, NewCommandBufferSize ∈ minwindef.UINT, pNewAllocationList ∈ basetsd.ULONG_PTR, NewAllocationListSize ∈ minwindef.UINT, pNewPatchLocationList ∈ basetsd.ULONG_PTR, NewPatchLocationListSize ∈ minwindef.UINT, Flags ∈ D3DKMT_RENDERFLAGS, PresentHistoryToken ∈ winnt.ULONGLONG, BroadcastContextCount ∈ minwindef.ULONG, BroadcastContext ∈ Array(0..255), QueuedBufferCount ∈ minwindef.ULONG, NewCommandBuffer ∈ d3dukmdt.D3DGPU_VIRTUAL_ADDRESS, pPrivateDriverData ∈ basetsd.ULONG_PTR, PrivateDriverDataSize ∈ minwindef.UINT }
+    repr D3DKMT_RENDER c(hDevice, CommandOffset, CommandLength, AllocationCount, PatchLocationCount, pNewCommandBuffer, NewCommandBufferSize, pNewAllocationList, NewAllocationListSize, pNewPatchLocationList, NewPatchLocationListSize, Flags, PresentHistoryToken, BroadcastContextCount, BroadcastContext[256], QueuedBufferCount, NewCommandBuffer, pPrivateDriverData, PrivateDriverDataSize)
+    // D3DKMT_RENDERFLAGS.bits, by its bits: ResizeCommandBuffer 0, ResizeAllocationList 1, ResizePatchLocationList 2, NullRendering 3, PresentRedirected 4, RenderKm 5, RenderKmReadback 6, Reserved 7..31
+    pub set D3DKMT_RENDERFLAGS = record { bits ∈ minwindef.UINT }
+    repr D3DKMT_RENDERFLAGS c(bits)
     pub set D3DKMT_SCHEDULINGPRIORITYCLASS = -2^31..2^31-1
     pub set D3DKMT_SETALLOCATIONPRIORITY = record { hDevice ∈ d3dukmdt.D3DKMT_HANDLE, hResource ∈ d3dukmdt.D3DKMT_HANDLE, phAllocationList ∈ basetsd.ULONG_PTR, AllocationCount ∈ minwindef.UINT, pPriorities ∈ basetsd.ULONG_PTR }
     repr D3DKMT_SETALLOCATIONPRIORITY c(hDevice, hResource, phAllocationList, AllocationCount, pPriorities)
@@ -175,8 +297,17 @@ module windows/d3dkmthk {
     repr D3DKMT_SETCONTEXTINPROCESSSCHEDULINGPRIORITY c(hContext, Priority)
     pub set D3DKMT_SETCONTEXTSCHEDULINGPRIORITY = record { hContext ∈ d3dukmdt.D3DKMT_HANDLE, Priority ∈ minwindef.INT }
     repr D3DKMT_SETCONTEXTSCHEDULINGPRIORITY c(hContext, Priority)
+    pub set D3DKMT_SETDISPLAYMODE = record { hDevice ∈ d3dukmdt.D3DKMT_HANDLE, hPrimaryAllocation ∈ d3dukmdt.D3DKMT_HANDLE, ScanLineOrdering ∈ d3dukmdt.D3DDDI_VIDEO_SIGNAL_SCANLINE_ORDERING, DisplayOrientation ∈ d3dukmdt.D3DDDI_ROTATION, PrivateDriverFormatAttribute ∈ minwindef.UINT, Flags ∈ D3DKMT_SETDISPLAYMODE_FLAGS }
+    repr D3DKMT_SETDISPLAYMODE c(hDevice, hPrimaryAllocation, ScanLineOrdering, DisplayOrientation, PrivateDriverFormatAttribute, Flags)
+    // D3DKMT_SETDISPLAYMODE_FLAGS.bits, by its bits: PreserveVidPn 0
+    // D3DKMT_SETDISPLAYMODE_FLAGS.bits2, by its bits: Reserved 0..30
+    pub set D3DKMT_SETDISPLAYMODE_FLAGS = record { bits ∈ winnt.BOOLEAN, bits2 ∈ minwindef.UINT }
+    repr D3DKMT_SETDISPLAYMODE_FLAGS c(bits, bits2)
     pub set D3DKMT_SETDISPLAYPRIVATEDRIVERFORMAT = record { hDevice ∈ d3dukmdt.D3DKMT_HANDLE, VidPnSourceId ∈ d3dukmdt.D3DDDI_VIDEO_PRESENT_SOURCE_ID, PrivateDriverFormatAttribute ∈ minwindef.UINT }
     repr D3DKMT_SETDISPLAYPRIVATEDRIVERFORMAT c(hDevice, VidPnSourceId, PrivateDriverFormatAttribute)
+    pub set D3DKMT_SETFSEBLOCK = record { AdapterLuid ∈ winnt.LUID, hAdapter ∈ d3dukmdt.D3DKMT_HANDLE, VidPnSourceId ∈ d3dukmdt.D3DDDI_VIDEO_PRESENT_SOURCE_ID, Flags ∈ D3DKMT_SETFSEBLOCKFLAGS }
+    repr D3DKMT_SETFSEBLOCK c(AdapterLuid, hAdapter, VidPnSourceId, Flags)
+    pub set D3DKMT_SETFSEBLOCKFLAGS = 0..2^32-1
     pub set D3DKMT_SETHWPROTECTIONTEARDOWNRECOVERY = record { hAdapter ∈ d3dukmdt.D3DKMT_HANDLE, Recovered ∈ minwindef.BOOL }
     repr D3DKMT_SETHWPROTECTIONTEARDOWNRECOVERY c(hAdapter, Recovered)
     pub set D3DKMT_SETQUEUEDLIMIT = record { hDevice ∈ d3dukmdt.D3DKMT_HANDLE, Type ∈ D3DKMT_QUEUEDLIMIT_TYPE, VidPnSourceId ∈ d3dukmdt.D3DDDI_VIDEO_PRESENT_SOURCE_ID, QueuedPendingFlipLimit ∈ minwindef.UINT }
@@ -189,23 +320,53 @@ module windows/d3dkmthk {
     repr D3DKMT_SETVIDPNSOURCEHWPROTECTION c(hAdapter, VidPnSourceId, HwProtected)
     pub set D3DKMT_SETVIDPNSOURCEOWNER = record { hDevice ∈ d3dukmdt.D3DKMT_HANDLE, pType ∈ basetsd.ULONG_PTR, pVidPnSourceId ∈ basetsd.ULONG_PTR, VidPnSourceCount ∈ minwindef.UINT }
     repr D3DKMT_SETVIDPNSOURCEOWNER c(hDevice, pType, pVidPnSourceId, VidPnSourceCount)
+    pub set D3DKMT_SETVIDPNSOURCEOWNER1 = record { Version0 ∈ D3DKMT_SETVIDPNSOURCEOWNER, Flags ∈ D3DKMT_VIDPNSOURCEOWNER_FLAGS }
+    repr D3DKMT_SETVIDPNSOURCEOWNER1 c(Version0, Flags)
+    pub set D3DKMT_SETVIDPNSOURCEOWNER2 = record { Version1 ∈ D3DKMT_SETVIDPNSOURCEOWNER1, pVidPnSourceNtHandles ∈ basetsd.ULONG_PTR }
+    repr D3DKMT_SETVIDPNSOURCEOWNER2 c(Version1, pVidPnSourceNtHandles)
     pub set D3DKMT_SHAREDPRIMARYLOCKNOTIFICATION = record { AdapterLuid ∈ winnt.LUID, VidPnSourceId ∈ d3dukmdt.D3DDDI_VIDEO_PRESENT_SOURCE_ID, LockRect ∈ windef.RECTL }
     repr D3DKMT_SHAREDPRIMARYLOCKNOTIFICATION c(AdapterLuid, VidPnSourceId, LockRect)
     pub set D3DKMT_SHAREDPRIMARYUNLOCKNOTIFICATION = record { AdapterLuid ∈ winnt.LUID, VidPnSourceId ∈ d3dukmdt.D3DDDI_VIDEO_PRESENT_SOURCE_ID }
     repr D3DKMT_SHAREDPRIMARYUNLOCKNOTIFICATION c(AdapterLuid, VidPnSourceId)
+    pub set D3DKMT_SIGNALSYNCHRONIZATIONOBJECT = record { hContext ∈ d3dukmdt.D3DKMT_HANDLE, ObjectCount ∈ minwindef.UINT, ObjectHandleArray ∈ Array(0..255), Flags ∈ d3dukmdt.D3DDDICB_SIGNALFLAGS }
+    repr D3DKMT_SIGNALSYNCHRONIZATIONOBJECT c(hContext, ObjectCount, ObjectHandleArray[128], Flags)
+    pub set D3DKMT_SIGNALSYNCHRONIZATIONOBJECTFROMCPU = record { hDevice ∈ d3dukmdt.D3DKMT_HANDLE, ObjectCount ∈ minwindef.UINT, ObjectHandleArray ∈ basetsd.ULONG_PTR, FenceValueArray ∈ basetsd.ULONG_PTR, Flags ∈ d3dukmdt.D3DDDICB_SIGNALFLAGS }
+    repr D3DKMT_SIGNALSYNCHRONIZATIONOBJECTFROMCPU c(hDevice, ObjectCount, ObjectHandleArray, FenceValueArray, Flags)
+    pub set D3DKMT_SUBMITCOMMAND = record { Commands ∈ d3dukmdt.D3DGPU_VIRTUAL_ADDRESS, CommandLength ∈ minwindef.UINT, Flags ∈ D3DKMT_SUBMITCOMMANDFLAGS, PresentHistoryToken ∈ winnt.ULONGLONG, BroadcastContextCount ∈ minwindef.UINT, BroadcastContext ∈ Array(0..255), pPrivateDriverData ∈ basetsd.ULONG_PTR, PrivateDriverDataSize ∈ minwindef.UINT, NumPrimaries ∈ minwindef.UINT, WrittenPrimaries ∈ Array(0..255), NumHistoryBuffers ∈ minwindef.UINT, HistoryBufferArray ∈ basetsd.ULONG_PTR }
+    repr D3DKMT_SUBMITCOMMAND c(Commands, CommandLength, Flags, PresentHistoryToken, BroadcastContextCount, BroadcastContext[256], pPrivateDriverData, PrivateDriverDataSize, NumPrimaries, WrittenPrimaries[64], NumHistoryBuffers, HistoryBufferArray)
+    // D3DKMT_SUBMITCOMMANDFLAGS.bits, by its bits: NullRendering 0, PresentRedirected 1, NoKmdAccess 2, Reserved 3..31
+    pub set D3DKMT_SUBMITCOMMANDFLAGS = record { bits ∈ minwindef.UINT }
+    repr D3DKMT_SUBMITCOMMANDFLAGS c(bits)
     pub set D3DKMT_SUBMITCOMMANDTOHWQUEUE = record { hHwQueue ∈ d3dukmdt.D3DKMT_HANDLE, HwQueueProgressFenceId ∈ basetsd.UINT64, CommandBuffer ∈ d3dukmdt.D3DGPU_VIRTUAL_ADDRESS, CommandLength ∈ minwindef.UINT, PrivateDriverDataSize ∈ minwindef.UINT, pPrivateDriverData ∈ basetsd.ULONG_PTR, NumPrimaries ∈ minwindef.UINT, WrittenPrimaries ∈ basetsd.ULONG_PTR }
     repr D3DKMT_SUBMITCOMMANDTOHWQUEUE c(hHwQueue, HwQueueProgressFenceId, CommandBuffer, CommandLength, PrivateDriverDataSize, pPrivateDriverData, NumPrimaries, WrittenPrimaries)
+    pub set D3DKMT_SUBMITPRESENTBLTTOHWQUEUE = record { hHwQueue ∈ d3dukmdt.D3DKMT_HANDLE, HwQueueProgressFenceId ∈ basetsd.UINT64, PrivatePresentData ∈ D3DKMT_PRESENT }
+    repr D3DKMT_SUBMITPRESENTBLTTOHWQUEUE c(hHwQueue, HwQueueProgressFenceId, PrivatePresentData)
+    pub set D3DKMT_SUBMITPRESENTTOHWQUEUE = record { hHwQueues ∈ basetsd.ULONG_PTR, PrivatePresentData ∈ D3DKMT_PRESENT }
+    repr D3DKMT_SUBMITPRESENTTOHWQUEUE c(hHwQueues, PrivatePresentData)
+    pub set D3DKMT_SUBMITSIGNALSYNCOBJECTSTOHWQUEUE = record { Flags ∈ d3dukmdt.D3DDDICB_SIGNALFLAGS, BroadcastHwQueueCount ∈ minwindef.ULONG, BroadcastHwQueueArray ∈ basetsd.ULONG_PTR, ObjectCount ∈ minwindef.UINT, ObjectHandleArray ∈ basetsd.ULONG_PTR, FenceValueArray ∈ basetsd.ULONG_PTR }
+    repr D3DKMT_SUBMITSIGNALSYNCOBJECTSTOHWQUEUE c(Flags, BroadcastHwQueueCount, BroadcastHwQueueArray, ObjectCount, ObjectHandleArray, FenceValueArray)
     pub set D3DKMT_SUBMITWAITFORSYNCOBJECTSTOHWQUEUE = record { hHwQueue ∈ d3dukmdt.D3DKMT_HANDLE, ObjectCount ∈ minwindef.UINT, ObjectHandleArray ∈ basetsd.ULONG_PTR, FenceValueArray ∈ basetsd.ULONG_PTR }
     repr D3DKMT_SUBMITWAITFORSYNCOBJECTSTOHWQUEUE c(hHwQueue, ObjectCount, ObjectHandleArray, FenceValueArray)
+    pub set D3DKMT_TRIMPROCESSCOMMITMENT = record { hProcess ∈ Option(winnt.HANDLE), Flags ∈ D3DKMT_TRIMPROCESSCOMMITMENT_FLAGS, DecommitRequested ∈ basetsd.UINT64, NumBytesDecommitted ∈ basetsd.UINT64 }
+    repr D3DKMT_TRIMPROCESSCOMMITMENT c(cbSize ∈ minwindef.ULONG = size, hProcess, Flags, DecommitRequested, NumBytesDecommitted)
+    pub set D3DKMT_TRIMPROCESSCOMMITMENT_FLAGS = 0..2^32-1
     pub set D3DKMT_UNLOCK = record { hDevice ∈ d3dukmdt.D3DKMT_HANDLE, NumAllocations ∈ minwindef.UINT, phAllocations ∈ basetsd.ULONG_PTR }
     repr D3DKMT_UNLOCK c(hDevice, NumAllocations, phAllocations)
     pub set D3DKMT_UNLOCK2 = record { hDevice ∈ d3dukmdt.D3DKMT_HANDLE, hAllocation ∈ d3dukmdt.D3DKMT_HANDLE }
     repr D3DKMT_UNLOCK2 c(hDevice, hAllocation)
     pub set D3DKMT_UNREGISTERTRIMNOTIFICATION = record { Handle ∈ basetsd.ULONG_PTR, Callback ∈ basetsd.ULONG_PTR }
     repr D3DKMT_UNREGISTERTRIMNOTIFICATION c(Handle, Callback)
+    pub set D3DKMT_UPDATEGPUVIRTUALADDRESS = record { hDevice ∈ d3dukmdt.D3DKMT_HANDLE, hContext ∈ d3dukmdt.D3DKMT_HANDLE, hFenceObject ∈ d3dukmdt.D3DKMT_HANDLE, NumOperations ∈ minwindef.UINT, Operations ∈ basetsd.ULONG_PTR, Reserved0 ∈ d3dukmdt.D3DKMT_SIZE_T, Reserved1 ∈ basetsd.UINT64, FenceValue ∈ basetsd.UINT64, Flags ∈ minwindef.UINT }
+    repr D3DKMT_UPDATEGPUVIRTUALADDRESS c(hDevice, hContext, hFenceObject, NumOperations, Operations, Reserved0, Reserved1, FenceValue, Flags)
     pub set D3DKMT_UPDATEOVERLAY = record { hDevice ∈ d3dukmdt.D3DKMT_HANDLE, hOverlay ∈ d3dukmdt.D3DKMT_HANDLE, OverlayInfo ∈ d3dukmdt.D3DDDI_KERNELOVERLAYINFO }
     repr D3DKMT_UPDATEOVERLAY c(hDevice, hOverlay, OverlayInfo)
+    pub set D3DKMT_VIDPNSOURCEOWNER_FLAGS = record { Value ∈ minwindef.UINT }
+    repr D3DKMT_VIDPNSOURCEOWNER_FLAGS c(Value)
     pub set D3DKMT_VIDPNSOURCEOWNER_TYPE = -2^31..2^31-1
+    pub set D3DKMT_WAITFORSYNCHRONIZATIONOBJECT = record { hContext ∈ d3dukmdt.D3DKMT_HANDLE, ObjectCount ∈ minwindef.UINT, ObjectHandleArray ∈ Array(0..255) }
+    repr D3DKMT_WAITFORSYNCHRONIZATIONOBJECT c(hContext, ObjectCount, ObjectHandleArray[128])
+    pub set D3DKMT_WAITFORSYNCHRONIZATIONOBJECTFROMCPU = record { hDevice ∈ d3dukmdt.D3DKMT_HANDLE, ObjectCount ∈ minwindef.UINT, ObjectHandleArray ∈ basetsd.ULONG_PTR, FenceValueArray ∈ basetsd.ULONG_PTR, hAsyncEvent ∈ Option(winnt.HANDLE), Flags ∈ d3dukmdt.D3DDDI_WAITFORSYNCHRONIZATIONOBJECTFROMCPU_FLAGS }
+    repr D3DKMT_WAITFORSYNCHRONIZATIONOBJECTFROMCPU c(hDevice, ObjectCount, ObjectHandleArray, FenceValueArray, hAsyncEvent, Flags)
     pub set D3DKMT_WAITFORVERTICALBLANKEVENT = record { hAdapter ∈ d3dukmdt.D3DKMT_HANDLE, hDevice ∈ d3dukmdt.D3DKMT_HANDLE, VidPnSourceId ∈ d3dukmdt.D3DDDI_VIDEO_PRESENT_SOURCE_ID }
     repr D3DKMT_WAITFORVERTICALBLANKEVENT c(hAdapter, hDevice, VidPnSourceId)
     pub set KMTQUERYADAPTERINFOTYPE = -2^31..2^31-1
@@ -216,12 +377,17 @@ module windows/d3dkmthk {
     pub fn D3DKMTOpenSyncObjectFromNtHandle(a1 ∈ D3DKMT_OPENSYNCOBJECTFROMNTHANDLE inout) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTOpenSyncObjectFromNtHandle(&a1) stdcall lib "gdi32" }
     pub fn D3DKMTDestroyDevice(a1 ∈ D3DKMT_DESTROYDEVICE) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTDestroyDevice(&a1) stdcall lib "gdi32" }
     pub fn D3DKMTDestroyContext(a1 ∈ D3DKMT_DESTROYCONTEXT) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTDestroyContext(&a1) stdcall lib "gdi32" }
+    pub fn D3DKMTCreateSynchronizationObject(a1 ∈ D3DKMT_CREATESYNCHRONIZATIONOBJECT inout) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTCreateSynchronizationObject(&a1) stdcall lib "gdi32" }
     pub fn D3DKMTDestroySynchronizationObject(a1 ∈ D3DKMT_DESTROYSYNCHRONIZATIONOBJECT) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTDestroySynchronizationObject(&a1) stdcall lib "gdi32" }
+    pub fn D3DKMTWaitForSynchronizationObject(a1 ∈ D3DKMT_WAITFORSYNCHRONIZATIONOBJECT) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTWaitForSynchronizationObject(&a1) stdcall lib "gdi32" }
+    pub fn D3DKMTSignalSynchronizationObject(a1 ∈ D3DKMT_SIGNALSYNCHRONIZATIONOBJECT) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTSignalSynchronizationObject(&a1) stdcall lib "gdi32" }
+    pub fn D3DKMTSetDisplayMode(a1 ∈ D3DKMT_SETDISPLAYMODE inout) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTSetDisplayMode(&a1) stdcall lib "gdi32" }
     pub fn D3DKMTOpenAdapterFromHdc(a1 ∈ D3DKMT_OPENADAPTERFROMHDC inout) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTOpenAdapterFromHdc(&a1) stdcall lib "gdi32" }
     pub fn D3DKMTCloseAdapter(a1 ∈ D3DKMT_CLOSEADAPTER) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTCloseAdapter(&a1) stdcall lib "gdi32" }
     pub fn D3DKMTGetSharedPrimaryHandle(a1 ∈ D3DKMT_GETSHAREDPRIMARYHANDLE inout) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTGetSharedPrimaryHandle(&a1) stdcall lib "gdi32" }
     pub fn D3DKMTDestroyOverlay(a1 ∈ D3DKMT_DESTROYOVERLAY) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTDestroyOverlay(&a1) stdcall lib "gdi32" }
     pub fn D3DKMTWaitForVerticalBlankEvent(a1 ∈ D3DKMT_WAITFORVERTICALBLANKEVENT) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTWaitForVerticalBlankEvent(&a1) stdcall lib "gdi32" }
+    pub fn D3DKMTGetDeviceState(a1 ∈ D3DKMT_GETDEVICESTATE inout) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTGetDeviceState(&a1) stdcall lib "gdi32" }
     pub fn D3DKMTDestroyDCFromMemory(a1 ∈ D3DKMT_DESTROYDCFROMMEMORY) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTDestroyDCFromMemory(&a1) stdcall lib "gdi32" }
     pub fn D3DKMTSetContextSchedulingPriority(a1 ∈ D3DKMT_SETCONTEXTSCHEDULINGPRIORITY) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTSetContextSchedulingPriority(&a1) stdcall lib "gdi32" }
     pub fn D3DKMTGetContextSchedulingPriority(a1 ∈ D3DKMT_GETCONTEXTSCHEDULINGPRIORITY inout) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTGetContextSchedulingPriority(&a1) stdcall lib "gdi32" }
@@ -230,6 +396,7 @@ module windows/d3dkmthk {
     pub fn D3DKMTReleaseProcessVidPnSourceOwners(a1 ∈ winnt.HANDLE) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTReleaseProcessVidPnSourceOwners stdcall lib "gdi32" }
     pub fn D3DKMTGetScanLine(a1 ∈ D3DKMT_GETSCANLINE inout) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTGetScanLine(&a1) stdcall lib "gdi32" }
     pub fn D3DKMTSetQueuedLimit(a1 ∈ D3DKMT_SETQUEUEDLIMIT) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTSetQueuedLimit(&a1) stdcall lib "gdi32" }
+    pub fn D3DKMTPollDisplayChildren(a1 ∈ D3DKMT_POLLDISPLAYCHILDREN) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTPollDisplayChildren(&a1) stdcall lib "gdi32" }
     pub fn D3DKMTCheckOcclusion(a1 ∈ D3DKMT_CHECKOCCLUSION) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTCheckOcclusion(&a1) stdcall lib "gdi32" }
     pub fn D3DKMTCheckMonitorPowerState(a1 ∈ D3DKMT_CHECKMONITORPOWERSTATE) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTCheckMonitorPowerState(&a1) stdcall lib "gdi32" }
     pub fn D3DKMTCheckExclusiveOwnership() (r ∈ winnt.BOOLEAN) { host expr call D3DKMTCheckExclusiveOwnership stdcall lib "gdi32" }
@@ -247,6 +414,7 @@ module windows/d3dkmthk {
     pub fn D3DKMTDestroyOutputDupl(a1 ∈ D3DKMT_DESTROY_OUTPUTDUPL) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTDestroyOutputDupl(&a1) stdcall lib "gdi32" }
     pub fn D3DKMTOutputDuplGetFrameInfo(a1 ∈ D3DKMT_OUTPUTDUPL_GET_FRAMEINFO inout) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTOutputDuplGetFrameInfo(&a1) stdcall lib "gdi32" }
     pub fn D3DKMTOutputDuplReleaseFrame(a1 ∈ D3DKMT_OUTPUTDUPL_RELEASE_FRAME inout) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTOutputDuplReleaseFrame(&a1) stdcall lib "gdi32" }
+    pub fn D3DKMTEnumAdapters(a1 ∈ D3DKMT_ENUMADAPTERS inout) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTEnumAdapters(&a1) stdcall lib "gdi32" }
     pub fn D3DKMTOpenAdapterFromLuid(a1 ∈ D3DKMT_OPENADAPTERFROMLUID inout) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTOpenAdapterFromLuid(&a1) stdcall lib "gdi32" }
     pub fn D3DKMTSetSyncRefreshCountWaitTarget(a1 ∈ D3DKMT_SETSYNCREFRESHCOUNTWAITTARGET) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTSetSyncRefreshCountWaitTarget(&a1) stdcall lib "gdi32" }
     pub fn D3DKMTGetSharedResourceAdapterLuid(a1 ∈ D3DKMT_GETSHAREDRESOURCEADAPTERLUID inout) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTGetSharedResourceAdapterLuid(&a1) stdcall lib "gdi32" }
@@ -255,18 +423,24 @@ module windows/d3dkmthk {
     pub fn D3DKMTDestroyPagingQueue(a1 ∈ d3dukmdt.D3DDDI_DESTROYPAGINGQUEUE inout) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTDestroyPagingQueue(&a1) stdcall lib "gdi32" }
     pub fn D3DKMTUnlock2(a1 ∈ D3DKMT_UNLOCK2) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTUnlock2(&a1) stdcall lib "gdi32" }
     pub fn D3DKMTInvalidateCache(a1 ∈ D3DKMT_INVALIDATECACHE) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTInvalidateCache(&a1) stdcall lib "gdi32" }
+    pub fn D3DKMTMapGpuVirtualAddress(a1 ∈ d3dukmdt.D3DDDI_MAPGPUVIRTUALADDRESS inout) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTMapGpuVirtualAddress(&a1) stdcall lib "gdi32" }
     pub fn D3DKMTReserveGpuVirtualAddress(a1 ∈ d3dukmdt.D3DDDI_RESERVEGPUVIRTUALADDRESS inout) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTReserveGpuVirtualAddress(&a1) stdcall lib "gdi32" }
     pub fn D3DKMTFreeGpuVirtualAddress(a1 ∈ D3DKMT_FREEGPUVIRTUALADDRESS) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTFreeGpuVirtualAddress(&a1) stdcall lib "gdi32" }
     pub fn D3DKMTOpenSyncObjectNtHandleFromName(a1 ∈ D3DKMT_OPENSYNCOBJECTNTHANDLEFROMNAME inout) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTOpenSyncObjectNtHandleFromName(&a1) stdcall lib "gdi32" }
     pub fn D3DKMTQueryVideoMemoryInfo(a1 ∈ D3DKMT_QUERYVIDEOMEMORYINFO inout) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTQueryVideoMemoryInfo(&a1) stdcall lib "gdi32" }
     pub fn D3DKMTChangeVideoMemoryReservation(a1 ∈ D3DKMT_CHANGEVIDEOMEMORYRESERVATION) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTChangeVideoMemoryReservation(&a1) stdcall lib "gdi32" }
     pub fn D3DKMTSetStablePowerState(a1 ∈ D3DKMT_SETSTABLEPOWERSTATE) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTSetStablePowerState(&a1) stdcall lib "gdi32" }
+    pub fn D3DKMTQueryClockCalibration(a1 ∈ d3dkmdt.D3DKMT_QUERYCLOCKCALIBRATION inout) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTQueryClockCalibration(&a1) stdcall lib "gdi32" }
     pub fn D3DKMTQueryVidPnExclusiveOwnership(a1 ∈ D3DKMT_QUERYVIDPNEXCLUSIVEOWNERSHIP inout) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTQueryVidPnExclusiveOwnership(&a1) stdcall lib "gdi32" }
     pub fn D3DKMTSetVidPnSourceHwProtection(a1 ∈ D3DKMT_SETVIDPNSOURCEHWPROTECTION) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTSetVidPnSourceHwProtection(&a1) stdcall lib "gdi32" }
     pub fn D3DKMTMarkDeviceAsError(a1 ∈ D3DKMT_MARKDEVICEASERROR) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTMarkDeviceAsError(&a1) stdcall lib "gdi32" }
     pub fn D3DKMTFlushHeapTransitions(a1 ∈ D3DKMT_FLUSHHEAPTRANSITIONS) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTFlushHeapTransitions(&a1) stdcall lib "gdi32" }
     pub fn D3DKMTSetHwProtectionTeardownRecovery(a1 ∈ D3DKMT_SETHWPROTECTIONTEARDOWNRECOVERY) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTSetHwProtectionTeardownRecovery(&a1) stdcall lib "gdi32" }
     pub fn D3DKMTQueryProcessOfferInfo(a1 ∈ D3DKMT_QUERYPROCESSOFFERINFO inout) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTQueryProcessOfferInfo(&a1) stdcall lib "gdi32" }
+    pub fn D3DKMTTrimProcessCommitment(a1 ∈ D3DKMT_TRIMPROCESSCOMMITMENT inout) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTTrimProcessCommitment(&a1) stdcall lib "gdi32" }
+    pub fn D3DKMTUpdateAllocationProperty(a1 ∈ d3dukmdt.D3DDDI_UPDATEALLOCPROPERTY inout) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTUpdateAllocationProperty(&a1) stdcall lib "gdi32" }
+    pub fn D3DKMTSetFSEBlock(a1 ∈ D3DKMT_SETFSEBLOCK) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTSetFSEBlock(&a1) stdcall lib "gdi32" }
+    pub fn D3DKMTQueryFSEBlock(a1 ∈ D3DKMT_QUERYFSEBLOCK inout) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTQueryFSEBlock(&a1) stdcall lib "gdi32" }
     pub fn D3DKMTDestroyHwContext(a1 ∈ D3DKMT_DESTROYHWCONTEXT) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTDestroyHwContext(&a1) stdcall lib "gdi32" }
     pub fn D3DKMTDestroyHwQueue(a1 ∈ D3DKMT_DESTROYHWQUEUE) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTDestroyHwQueue(&a1) stdcall lib "gdi32" }
     pub fn D3DKMTDestroyProtectedSession(a1 ∈ D3DKMT_DESTROYPROTECTEDSESSION inout) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTDestroyProtectedSession(&a1) stdcall lib "gdi32" }
@@ -274,7 +448,12 @@ module windows/d3dkmthk {
     pub fn D3DKMTOpenProtectedSessionFromNtHandle(a1 ∈ D3DKMT_OPENPROTECTEDSESSIONFROMNTHANDLE inout) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTOpenProtectedSessionFromNtHandle(&a1) stdcall lib "gdi32" }
     pub fn D3DKMTGetProcessDeviceRemovalSupport(a1 ∈ D3DKMT_GETPROCESSDEVICEREMOVALSUPPORT inout) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTGetProcessDeviceRemovalSupport(&a1) stdcall lib "gdi32" }
     pub fn D3DKMTRegisterVailProcess(a1 ∈ guiddef.GUID) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTRegisterVailProcess(&a1) stdcall lib "gdi32" }
+    pub fn D3DKMTCancelPresents(a1 ∈ D3DKMT_CANCEL_PRESENTS) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTCancelPresents(&a1) stdcall lib "gdi32" }
+    pub fn D3DKMTGetNativeFenceLogDetail(a1 ∈ D3DKMT_GETNATIVEFENCELOGDETAIL inout) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTGetNativeFenceLogDetail(&a1) stdcall lib "gdi32" }
+    pub fn D3DKMTConnectDoorbell(a1 ∈ D3DKMT_CONNECT_DOORBELL) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTConnectDoorbell(&a1) stdcall lib "gdi32" }
     pub fn D3DKMTDestroyDoorbell(a1 ∈ D3DKMT_DESTROY_DOORBELL) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTDestroyDoorbell(&a1) stdcall lib "gdi32" }
+    pub fn D3DKMTNotifyWorkSubmission(a1 ∈ D3DKMT_NOTIFY_WORK_SUBMISSION) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTNotifyWorkSubmission(&a1) stdcall lib "gdi32" }
+    pub fn D3DKMTIsFeatureEnabled(a1 ∈ D3DKMT_ISFEATUREENABLED inout) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTIsFeatureEnabled(&a1) stdcall lib "gdi32" }
     pub D3DKMT_MAX_PRESENT_HISTORY_RECTS = 16
     pub D3DKMT_MAX_PRESENT_HISTORY_SCATTERBLTS = 12
     pub FLIPEX_TIMEOUT_USER = 2000
@@ -824,118 +1003,100 @@ module windows/d3dkmthk {
     pub DXGKMT_POWER_SHARED_TYPE_AUDIO = 0
 }
 // left out, D3DDDI_GETRESOURCEPRESENTPRIVATEDRIVERDATA: it holds an address, and a program has none to give: D3DKMTGetResourcePresentPrivateDriverData
-// left out, D3DDDI_MAKERESIDENT: a struct of no name has a field of bits: D3DKMTMakeResident
-// left out, D3DDDI_MAPGPUVIRTUALADDRESS: a struct of no name has a field of bits: D3DKMTMapGpuVirtualAddress
-// left out, D3DDDI_UPDATEALLOCPROPERTY: a struct of no name has a field of bits: D3DKMTUpdateAllocationProperty
+// left out, D3DDDI_MAKERESIDENT: it holds an address, and a program has none to give: D3DKMTMakeResident
 // left out, D3DKMT_ACQUIREKEYEDMUTEX2: it holds an address, and a program has none to give: D3DKMTAcquireKeyedMutex2
 // left out, D3DKMT_ACQUIREKEYEDMUTEX: it holds an address, and a program has none to give: D3DKMTAcquireKeyedMutex
 // left out, D3DKMT_ADJUSTFULLSCREENGAMMA: its field Scale is a D3DDDI_DXGI_RGB: its field Red is a floating-point number: D3DKMTAdjustFullscreenGamma
-// left out, D3DKMT_CANCEL_PRESENTS: a struct of no name has a field of bits: D3DKMTCancelPresents
-// left out, D3DKMT_CHECKMULTIPLANEOVERLAYSUPPORT2: a struct of no name has a field of bits: D3DKMTCheckMultiPlaneOverlaySupport2
-// left out, D3DKMT_CHECKMULTIPLANEOVERLAYSUPPORT3: a struct of no name has a field of bits: D3DKMTCheckMultiPlaneOverlaySupport3
-// left out, D3DKMT_CHECKMULTIPLANEOVERLAYSUPPORT: a struct of no name has a field of bits: D3DKMTCheckMultiPlaneOverlaySupport
-// left out, D3DKMT_CONNECT_DOORBELL: a struct of no name has a field of bits: D3DKMTConnectDoorbell
-// left out, D3DKMT_CREATEALLOCATION: D3DKMT_CREATEALLOCATIONFLAGS has a field of bits: D3DKMTCreateAllocation, D3DKMTCreateAllocation2
-// left out, D3DKMT_CREATECONTEXT: a struct of no name has a field of bits: D3DKMTCreateContext
-// left out, D3DKMT_CREATECONTEXTVIRTUAL: a struct of no name has a field of bits: D3DKMTCreateContextVirtual
+// left out, D3DKMT_CHECKMULTIPLANEOVERLAYSUPPORT2: it holds an address, and a program has none to give: D3DKMTCheckMultiPlaneOverlaySupport2
+// left out, D3DKMT_CHECKMULTIPLANEOVERLAYSUPPORT3: it holds an address, and a program has none to give: D3DKMTCheckMultiPlaneOverlaySupport3
+// left out, D3DKMT_CHECKMULTIPLANEOVERLAYSUPPORT: it holds an address, and a program has none to give: D3DKMTCheckMultiPlaneOverlaySupport
+// left out, D3DKMT_CREATEALLOCATION: it holds a union no one member of which says it whole: D3DKMTCreateAllocation, D3DKMTCreateAllocation2
+// left out, D3DKMT_CREATECONTEXT: it holds an address, and a program has none to give: D3DKMTCreateContext
+// left out, D3DKMT_CREATECONTEXTVIRTUAL: it holds an address, and a program has none to give: D3DKMTCreateContextVirtual
 // left out, D3DKMT_CREATEDCFROMMEMORY: it holds an address, and a program has none to give: D3DKMTCreateDCFromMemory
-// left out, D3DKMT_CREATEDEVICE: D3DKMT_CREATEDEVICEFLAGS has a field of bits: D3DKMTCreateDevice
-// left out, D3DKMT_CREATEHWCONTEXT: a struct of no name has a field of bits: D3DKMTCreateHwContext
-// left out, D3DKMT_CREATEHWQUEUE: a struct of no name has a field of bits: D3DKMTCreateHwQueue
-// left out, D3DKMT_CREATEKEYEDMUTEX2: a struct of no name has a field of bits: D3DKMTCreateKeyedMutex2
-// left out, D3DKMT_CREATENATIVEFENCE: a struct of no name has a field of bits: D3DKMTCreateNativeFence
+// left out, D3DKMT_CREATEDEVICE: it holds a union no one member of which says it whole: D3DKMTCreateDevice
+// left out, D3DKMT_CREATEHWCONTEXT: it holds an address, and a program has none to give: D3DKMTCreateHwContext
+// left out, D3DKMT_CREATEHWQUEUE: it holds an address, and a program has none to give: D3DKMTCreateHwQueue
+// left out, D3DKMT_CREATEKEYEDMUTEX2: it holds an address, and a program has none to give: D3DKMTCreateKeyedMutex2
+// left out, D3DKMT_CREATENATIVEFENCE: it holds an address, and a program has none to give: D3DKMTCreateNativeFence
 // left out, D3DKMT_CREATEOVERLAY: it holds an address, and a program has none to give: D3DKMTCreateOverlay
 // left out, D3DKMT_CREATEPAGINGQUEUE: it holds an address, and a program has none to give: D3DKMTCreatePagingQueue
 // left out, D3DKMT_CREATEPROTECTEDSESSION: it holds an address, and a program has none to give: D3DKMTCreateProtectedSession
-// left out, D3DKMT_CREATESYNCHRONIZATIONOBJECT2: a struct of no name has a field of bits: D3DKMTCreateSynchronizationObject2
-// left out, D3DKMT_CREATESYNCHRONIZATIONOBJECT: its field Info is a D3DDDI_SYNCHRONIZATIONOBJECTINFO: it holds a union no one member of which says it whole: D3DKMTCreateSynchronizationObject
-// left out, D3DKMT_CREATE_DOORBELL: a struct of no name has a field of bits: D3DKMTCreateDoorbell
-// left out, D3DKMT_CREATE_OUTPUTDUPL: a struct of no name has a field of bits: D3DKMTCreateOutputDupl
-// left out, D3DKMT_DESTROYALLOCATION2: a struct of no name has a field of bits: D3DKMTDestroyAllocation2
+// left out, D3DKMT_CREATESYNCHRONIZATIONOBJECT2: its field Info is a D3DDDI_SYNCHRONIZATIONOBJECTINFO2: it holds a union no one member of which says it whole: D3DKMTCreateSynchronizationObject2
+// left out, D3DKMT_CREATE_DOORBELL: it holds an address, and a program has none to give: D3DKMTCreateDoorbell
+// left out, D3DKMT_CREATE_OUTPUTDUPL: its field KeyedMutexs is an array of D3DKMT_OUTPUTDUPL_KEYEDMUTEX, and only bytes are held inside a record: D3DKMTCreateOutputDupl
+// left out, D3DKMT_DESTROYALLOCATION2: it holds an address, and a program has none to give: D3DKMTDestroyAllocation2
 // left out, D3DKMT_DESTROYALLOCATION: it holds an address, and a program has none to give: D3DKMTDestroyAllocation
 // left out, D3DKMT_ENUMADAPTERS2: it holds an address, and a program has none to give: D3DKMTEnumAdapters2
-// left out, D3DKMT_ENUMADAPTERS3: a struct of no name has a field of bits: D3DKMTEnumAdapters3
-// left out, D3DKMT_ENUMADAPTERS: its field Adapters is an array of D3DKMT_ADAPTERINFO, and only bytes are held inside a record: D3DKMTEnumAdapters
-// left out, D3DKMT_ESCAPE: a struct of no name has a field of bits: D3DKMTEscape
-// left out, D3DKMT_EVICT: a struct of no name has a field of bits: D3DKMTEvict
+// left out, D3DKMT_ENUMADAPTERS3: it holds an address, and a program has none to give: D3DKMTEnumAdapters3
+// left out, D3DKMT_ESCAPE: it holds an address, and a program has none to give: D3DKMTEscape
+// left out, D3DKMT_EVICT: it holds an address, and a program has none to give: D3DKMTEvict
 // left out, D3DKMT_FLIPOVERLAY: it holds an address, and a program has none to give: D3DKMTFlipOverlay
 // left out, D3DKMT_GETALLOCATIONPRIORITY: it holds an address, and a program has none to give: D3DKMTGetAllocationPriority
-// left out, D3DKMT_GETDEVICESTATE: a struct of no name has a field of bits: D3DKMTGetDeviceState
 // left out, D3DKMT_GETDISPLAYMODELIST: it holds an address, and a program has none to give: D3DKMTGetDisplayModeList
 // left out, D3DKMT_GETMULTISAMPLEMETHODLIST: it holds an address, and a program has none to give: D3DKMTGetMultisampleMethodList
-// left out, D3DKMT_GETNATIVEFENCELOGDETAIL: a struct of no name has a field of bits: D3DKMTGetNativeFenceLogDetail
 // left out, D3DKMT_GETPRESENTHISTORY: it holds an address, and a program has none to give: D3DKMTGetPresentHistory
 // left out, D3DKMT_GETRUNTIMEDATA: it holds an address, and a program has none to give: D3DKMTGetRuntimeData
 // left out, D3DKMT_GETVERTICALBLANKEVENT: it holds an address, and a program has none to give: D3DKMTGetDWMVerticalBlankEvent
-// left out, D3DKMT_GET_MULTIPLANE_OVERLAY_CAPS: a struct of no name has a field of bits: D3DKMTGetMultiPlaneOverlayCaps
+// left out, D3DKMT_GET_MULTIPLANE_OVERLAY_CAPS: its field MaxStretchFactor is a floating-point number: D3DKMTGetMultiPlaneOverlayCaps
 // left out, D3DKMT_GET_POST_COMPOSITION_CAPS: its field MaxStretchFactor is a floating-point number: D3DKMTGetPostCompositionCaps
 // left out, D3DKMT_INVALIDATEACTIVEVIDPN: it holds an address, and a program has none to give: D3DKMTInvalidateActiveVidPn
-// left out, D3DKMT_ISFEATUREENABLED: a struct of no name has a field of bits: D3DKMTIsFeatureEnabled
-// left out, D3DKMT_LOCK2: a struct of no name has a field of bits: D3DKMTLock2
-// left out, D3DKMT_LOCK: a struct of no name has a field of bits: D3DKMTLock
-// left out, D3DKMT_NOTIFY_WORK_SUBMISSION: a struct of no name has a field of bits: D3DKMTNotifyWorkSubmission
-// left out, D3DKMT_OFFERALLOCATIONS: a struct of no name has a field of bits: D3DKMTOfferAllocations
+// left out, D3DKMT_LOCK2: it holds an address, and a program has none to give: D3DKMTLock2
+// left out, D3DKMT_LOCK: it holds an address, and a program has none to give: D3DKMTLock
+// left out, D3DKMT_OFFERALLOCATIONS: it holds an address, and a program has none to give: D3DKMTOfferAllocations
 // left out, D3DKMT_OPENADAPTERFROMDEVICENAME: it holds an address, and a program has none to give: D3DKMTOpenAdapterFromDeviceName
 // left out, D3DKMT_OPENADAPTERFROMGDIDISPLAYNAME: its field DeviceName is an array of UTF-16, and only bytes are held inside a record: D3DKMTOpenAdapterFromGdiDisplayName
 // left out, D3DKMT_OPENKEYEDMUTEX2: it holds an address, and a program has none to give: D3DKMTOpenKeyedMutex2
 // left out, D3DKMT_OPENKEYEDMUTEXFROMNTHANDLE: it holds an address, and a program has none to give: D3DKMTOpenKeyedMutexFromNtHandle
-// left out, D3DKMT_OPENNATIVEFENCEFROMNTHANDLE: a struct of no name has a field of bits: D3DKMTOpenNativeFenceFromNtHandle
+// left out, D3DKMT_OPENNATIVEFENCEFROMNTHANDLE: it holds an address, and a program has none to give: D3DKMTOpenNativeFenceFromNtHandle
 // left out, D3DKMT_OPENRESOURCE: it holds a union no one member of which says it whole: D3DKMTOpenResource, D3DKMTOpenResource2
 // left out, D3DKMT_OPENRESOURCEFROMNTHANDLE: it holds an address, and a program has none to give: D3DKMTOpenResourceFromNtHandle
-// left out, D3DKMT_OPENSYNCHRONIZATIONOBJECT: its field Reserved is an array of UINT64, and only bytes are held inside a record: D3DKMTOpenSynchronizationObject
-// left out, D3DKMT_OPENSYNCOBJECTFROMNTHANDLE2: a struct of no name has a field of bits: D3DKMTOpenSyncObjectFromNtHandle2
-// left out, D3DKMT_OUTPUTDUPLPRESENT: a struct of no name has a field of bits: D3DKMTOutputDuplPresent
-// left out, D3DKMT_OUTPUTDUPLPRESENTTOHWQUEUE: a struct of no name has a field of bits: D3DKMTOutputDuplPresentToHwQueue
+// left out, D3DKMT_OPENSYNCHRONIZATIONOBJECT: its layout is one `repr` cannot say: D3DKMTOpenSynchronizationObject
+// left out, D3DKMT_OPENSYNCOBJECTFROMNTHANDLE2: it holds a union no one member of which says it whole: D3DKMTOpenSyncObjectFromNtHandle2
+// left out, D3DKMT_OUTPUTDUPLPRESENT: it holds an address, and a program has none to give: D3DKMTOutputDuplPresent
+// left out, D3DKMT_OUTPUTDUPLPRESENTTOHWQUEUE: it holds an address, and a program has none to give: D3DKMTOutputDuplPresentToHwQueue
 // left out, D3DKMT_OUTPUTDUPL_GET_POINTER_SHAPE_DATA: it holds an address, and a program has none to give: D3DKMTOutputDuplGetPointerShapeData
 // left out, D3DKMT_OUTPUTDUPL_METADATA: it holds an address, and a program has none to give: D3DKMTOutputDuplGetMetaData
-// left out, D3DKMT_POLLDISPLAYCHILDREN: D3DKMT_POLLDISPLAYCHILDREN has a field of bits: D3DKMTPollDisplayChildren
-// left out, D3DKMT_PRESENT: a struct of no name has a field of bits: D3DKMTPresent
-// left out, D3DKMT_PRESENT_MULTIPLANE_OVERLAY2: a struct of no name has a field of bits: D3DKMTPresentMultiPlaneOverlay2
-// left out, D3DKMT_PRESENT_MULTIPLANE_OVERLAY3: a struct of no name has a field of bits: D3DKMTPresentMultiPlaneOverlay3
-// left out, D3DKMT_PRESENT_MULTIPLANE_OVERLAY: a struct of no name has a field of bits: D3DKMTPresentMultiPlaneOverlay
-// left out, D3DKMT_PRESENT_REDIRECTED: a struct of no name has a field of bits: D3DKMTPresentRedirected
+// left out, D3DKMT_PRESENT: it holds a union one member of which is an address, and which one the host reads another field says: D3DKMTPresent
+// left out, D3DKMT_PRESENT_MULTIPLANE_OVERLAY2: it holds an address, and a program has none to give: D3DKMTPresentMultiPlaneOverlay2
+// left out, D3DKMT_PRESENT_MULTIPLANE_OVERLAY3: it holds an address, and a program has none to give: D3DKMTPresentMultiPlaneOverlay3
+// left out, D3DKMT_PRESENT_MULTIPLANE_OVERLAY: it holds an address, and a program has none to give: D3DKMTPresentMultiPlaneOverlay
+// left out, D3DKMT_PRESENT_REDIRECTED: it holds a union one member of which is an address, and which one the host reads another field says: D3DKMTPresentRedirected
 // left out, D3DKMT_QUERYADAPTERINFO: it holds an address, and a program has none to give: D3DKMTQueryAdapterInfo
 // left out, D3DKMT_QUERYALLOCATIONRESIDENCY: it holds an address, and a program has none to give: D3DKMTQueryAllocationResidency
-// left out, D3DKMT_QUERYCLOCKCALIBRATION: a struct of no name has a field of bits: D3DKMTQueryClockCalibration
-// left out, D3DKMT_QUERYFEATUREINTERFACE: a struct of no name has a field of bits: D3DKMTQueryFeatureInterface
-// left out, D3DKMT_QUERYFSEBLOCK: a struct of no name has a field of bits: D3DKMTQueryFSEBlock
+// left out, D3DKMT_QUERYFEATUREINTERFACE: it holds an address, and a program has none to give: D3DKMTQueryFeatureInterface
 // left out, D3DKMT_QUERYPROTECTEDSESSIONINFOFROMNTHANDLE: it holds an address, and a program has none to give: D3DKMTQueryProtectedSessionInfoFromNtHandle
 // left out, D3DKMT_QUERYREMOTEVIDPNSOURCEFROMGDIDISPLAYNAME: its field DeviceName is an array of UTF-16, and only bytes are held inside a record: D3DKMTQueryRemoteVidPnSourceFromGdiDisplayName
 // left out, D3DKMT_QUERYRESOURCEINFO: it holds an address, and a program has none to give: D3DKMTQueryResourceInfo
 // left out, D3DKMT_QUERYRESOURCEINFOFROMNTHANDLE: it holds an address, and a program has none to give: D3DKMTQueryResourceInfoFromNtHandle
-// left out, D3DKMT_QUERYSTATISTICS: a struct of no name has a field of bits: D3DKMTQueryStatistics
+// left out, D3DKMT_QUERYSTATISTICS: its layout is one `repr` cannot say: D3DKMTQueryStatistics
 // left out, D3DKMT_RECLAIMALLOCATIONS2: it holds a union no one member of which says it whole: D3DKMTReclaimAllocations2
 // left out, D3DKMT_RECLAIMALLOCATIONS: it holds an address, and a program has none to give: D3DKMTReclaimAllocations
 // left out, D3DKMT_REGISTERTRIMNOTIFICATION: it holds an address, and a program has none to give: D3DKMTRegisterTrimNotification
 // left out, D3DKMT_RELEASEKEYEDMUTEX2: it holds an address, and a program has none to give: D3DKMTReleaseKeyedMutex2
-// left out, D3DKMT_RENDER: D3DKMT_RENDERFLAGS has a field of bits: D3DKMTRender
+// left out, D3DKMT_RENDER: it holds an address, and a program has none to give: D3DKMTRender
 // left out, D3DKMT_SETALLOCATIONPRIORITY: it holds an address, and a program has none to give: D3DKMTSetAllocationPriority
-// left out, D3DKMT_SETDISPLAYMODE: D3DKMT_SETDISPLAYMODE_FLAGS has a field of bits: D3DKMTSetDisplayMode
-// left out, D3DKMT_SETFSEBLOCK: a struct of no name has a field of bits: D3DKMTSetFSEBlock
 // left out, D3DKMT_SETGAMMARAMP: it holds a union no one member of which says it whole: D3DKMTSetGammaRamp
-// left out, D3DKMT_SETVIDPNSOURCEOWNER1: a struct of no name has a field of bits: D3DKMTSetVidPnSourceOwner1
-// left out, D3DKMT_SETVIDPNSOURCEOWNER2: a struct of no name has a field of bits: D3DKMTSetVidPnSourceOwner2
+// left out, D3DKMT_SETVIDPNSOURCEOWNER1: it holds an address, and a program has none to give: D3DKMTSetVidPnSourceOwner1
+// left out, D3DKMT_SETVIDPNSOURCEOWNER2: it holds an address, and a program has none to give: D3DKMTSetVidPnSourceOwner2
 // left out, D3DKMT_SETVIDPNSOURCEOWNER: it holds an address, and a program has none to give: D3DKMTSetVidPnSourceOwner
 // left out, D3DKMT_SET_COLORSPACE_TRANSFORM: it holds a union no one member of which says it whole: D3DKMTSetMonitorColorSpaceTransform
-// left out, D3DKMT_SIGNALSYNCHRONIZATIONOBJECT2: a struct of no name has a field of bits: D3DKMTSignalSynchronizationObject2
-// left out, D3DKMT_SIGNALSYNCHRONIZATIONOBJECT: a struct of no name has a field of bits: D3DKMTSignalSynchronizationObject
-// left out, D3DKMT_SIGNALSYNCHRONIZATIONOBJECTFROMCPU: a struct of no name has a field of bits: D3DKMTSignalSynchronizationObjectFromCpu
-// left out, D3DKMT_SIGNALSYNCHRONIZATIONOBJECTFROMGPU2: a struct of no name has a field of bits: D3DKMTSignalSynchronizationObjectFromGpu2
+// left out, D3DKMT_SIGNALSYNCHRONIZATIONOBJECT2: it holds a union no one member of which says it whole: D3DKMTSignalSynchronizationObject2
+// left out, D3DKMT_SIGNALSYNCHRONIZATIONOBJECTFROMCPU: it holds an address, and a program has none to give: D3DKMTSignalSynchronizationObjectFromCpu
+// left out, D3DKMT_SIGNALSYNCHRONIZATIONOBJECTFROMGPU2: it holds a union no one member of which says it whole: D3DKMTSignalSynchronizationObjectFromGpu2
 // left out, D3DKMT_SIGNALSYNCHRONIZATIONOBJECTFROMGPU: it holds a union no one member of which says it whole: D3DKMTSignalSynchronizationObjectFromGpu
-// left out, D3DKMT_SUBMITCOMMAND: D3DKMT_SUBMITCOMMANDFLAGS has a field of bits: D3DKMTSubmitCommand
+// left out, D3DKMT_SUBMITCOMMAND: it holds an address, and a program has none to give: D3DKMTSubmitCommand
 // left out, D3DKMT_SUBMITCOMMANDTOHWQUEUE: it holds an address, and a program has none to give: D3DKMTSubmitCommandToHwQueue
-// left out, D3DKMT_SUBMITPRESENTBLTTOHWQUEUE: a struct of no name has a field of bits: D3DKMTSubmitPresentBltToHwQueue
-// left out, D3DKMT_SUBMITPRESENTTOHWQUEUE: a struct of no name has a field of bits: D3DKMTSubmitPresentToHwQueue
-// left out, D3DKMT_SUBMITSIGNALSYNCOBJECTSTOHWQUEUE: a struct of no name has a field of bits: D3DKMTSubmitSignalSyncObjectsToHwQueue
+// left out, D3DKMT_SUBMITPRESENTBLTTOHWQUEUE: it holds a union one member of which is an address, and which one the host reads another field says: D3DKMTSubmitPresentBltToHwQueue
+// left out, D3DKMT_SUBMITPRESENTTOHWQUEUE: it holds a union one member of which is an address, and which one the host reads another field says: D3DKMTSubmitPresentToHwQueue
+// left out, D3DKMT_SUBMITSIGNALSYNCOBJECTSTOHWQUEUE: it holds an address, and a program has none to give: D3DKMTSubmitSignalSyncObjectsToHwQueue
 // left out, D3DKMT_SUBMITWAITFORSYNCOBJECTSTOHWQUEUE: it holds an address, and a program has none to give: D3DKMTSubmitWaitForSyncObjectsToHwQueue
-// left out, D3DKMT_TRIMPROCESSCOMMITMENT: a struct of no name has a field of bits: D3DKMTTrimProcessCommitment
 // left out, D3DKMT_UNLOCK: it holds an address, and a program has none to give: D3DKMTUnlock
 // left out, D3DKMT_UNREGISTERTRIMNOTIFICATION: it holds an address, and a program has none to give: D3DKMTUnregisterTrimNotification
-// left out, D3DKMT_UPDATEGPUVIRTUALADDRESS: a struct of no name has a field of bits: D3DKMTUpdateGpuVirtualAddress
+// left out, D3DKMT_UPDATEGPUVIRTUALADDRESS: it holds an address, and a program has none to give: D3DKMTUpdateGpuVirtualAddress
 // left out, D3DKMT_UPDATEOVERLAY: it holds an address, and a program has none to give: D3DKMTUpdateOverlay
-// left out, D3DKMT_WAITFORSYNCHRONIZATIONOBJECT2: its field ObjectHandleArray is an array of D3DKMT_HANDLE, and only bytes are held inside a record: D3DKMTWaitForSynchronizationObject2
-// left out, D3DKMT_WAITFORSYNCHRONIZATIONOBJECT: its field ObjectHandleArray is an array of D3DKMT_HANDLE, and only bytes are held inside a record: D3DKMTWaitForSynchronizationObject
-// left out, D3DKMT_WAITFORSYNCHRONIZATIONOBJECTFROMCPU: a struct of no name has a field of bits: D3DKMTWaitForSynchronizationObjectFromCpu
+// left out, D3DKMT_WAITFORSYNCHRONIZATIONOBJECT2: its layout is one `repr` cannot say: D3DKMTWaitForSynchronizationObject2
+// left out, D3DKMT_WAITFORSYNCHRONIZATIONOBJECTFROMCPU: it holds an address, and a program has none to give: D3DKMTWaitForSynchronizationObjectFromCpu
 // left out, D3DKMT_WAITFORSYNCHRONIZATIONOBJECTFROMGPU: it holds a union no one member of which says it whole: D3DKMTWaitForSynchronizationObjectFromGpu
 // left out, D3DKMT_WAITFORVERTICALBLANKEVENT2: its field ObjectHandleArray is an array of D3DKMT_PTR_TYPE, and only bytes are held inside a record: D3DKMTWaitForVerticalBlankEvent2
 // left out, a handle of the program's written again through a pointer: D3DKMTGetPresentQueueEvent

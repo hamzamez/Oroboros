@@ -3,7 +3,9 @@
 module windows/fwpmu {
     use windows/basetsd
     use windows/fwpmtypes
+    use windows/fwptypes
     use windows/guiddef
+    use windows/iketypes
     use windows/ipsectypes
     use windows/minwindef
     use windows/winnt
@@ -71,6 +73,9 @@ module windows/fwpmu {
     pub fn FwpmIPsecTunnelDeleteByKey0(engineHandle ∈ winnt.HANDLE, key ∈ guiddef.GUID) (r ∈ minwindef.DWORD) { host expr call FwpmIPsecTunnelDeleteByKey0(engineHandle, &key) stdcall lib "fwpuclnt" }
     pub fn IPsecGetStatistics0(engineHandle ∈ winnt.HANDLE) (ipsecStatistics ∈ ipsectypes.IPSEC_STATISTICS0, r ∈ minwindef.DWORD) { host expr call IPsecGetStatistics0(engineHandle, &ipsecStatistics) stdcall lib "fwpuclnt" }
     pub fn IPsecGetStatistics1(engineHandle ∈ winnt.HANDLE) (ipsecStatistics ∈ ipsectypes.IPSEC_STATISTICS1, r ∈ minwindef.DWORD) { host expr call IPsecGetStatistics1(engineHandle, &ipsecStatistics) stdcall lib "fwpuclnt" }
+    pub fn IPsecSaContextCreate0(engineHandle ∈ winnt.HANDLE, outboundTraffic ∈ ipsectypes.IPSEC_TRAFFIC0) (inboundFilterId ∈ basetsd.UINT64, id ∈ basetsd.UINT64, r ∈ minwindef.DWORD) { host expr call IPsecSaContextCreate0(engineHandle, &outboundTraffic, &inboundFilterId, &id) stdcall lib "fwpuclnt" }
+    pub fn IPsecSaContextCreate1(engineHandle ∈ winnt.HANDLE, outboundTraffic ∈ ipsectypes.IPSEC_TRAFFIC1, virtualIfTunnelInfo ∈ Option(ptr)) (inboundFilterId ∈ basetsd.UINT64, id ∈ basetsd.UINT64, r ∈ minwindef.DWORD) { host expr call IPsecSaContextCreate1(engineHandle, &outboundTraffic, virtualIfTunnelInfo, &inboundFilterId, &id) stdcall lib "fwpuclnt" }
+    pub fn IPsecSaContextCreate1_virtualIfTunnelInfo(engineHandle ∈ winnt.HANDLE, outboundTraffic ∈ ipsectypes.IPSEC_TRAFFIC1, virtualIfTunnelInfo ∈ fwptypes.IPSEC_VIRTUAL_IF_TUNNEL_INFO0) (inboundFilterId ∈ basetsd.UINT64, id ∈ basetsd.UINT64, r ∈ minwindef.DWORD) { host expr call IPsecSaContextCreate1(engineHandle, &outboundTraffic, &virtualIfTunnelInfo, &inboundFilterId, &id) stdcall lib "fwpuclnt" }
     pub fn IPsecSaContextDeleteById0(engineHandle ∈ winnt.HANDLE, id ∈ basetsd.UINT64) (r ∈ minwindef.DWORD) { host expr call IPsecSaContextDeleteById0 stdcall lib "fwpuclnt" }
     pub fn IPsecSaContextExpire0(engineHandle ∈ winnt.HANDLE, id ∈ basetsd.UINT64) (r ∈ minwindef.DWORD) { host expr call IPsecSaContextExpire0 stdcall lib "fwpuclnt" }
     pub fn IPsecSaContextCreateEnumHandle0(engineHandle ∈ winnt.HANDLE, enumTemplate ∈ Option(ptr)) (enumHandle ∈ Option(winnt.HANDLE), r ∈ minwindef.DWORD) { host expr call IPsecSaContextCreateEnumHandle0(engineHandle, enumTemplate, &enumHandle) stdcall lib "fwpuclnt" }
@@ -90,6 +95,8 @@ module windows/fwpmu {
     pub fn IPsecKeyManagerUnregisterAndDelete0(engineHandle ∈ winnt.HANDLE, keyMgmtHandle ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call IPsecKeyManagerUnregisterAndDelete0 stdcall lib "fwpuclnt" }
     pub fn IPsecKeyManagerGetSecurityInfoByKey0(engineHandle ∈ winnt.HANDLE, securityInfo ∈ winnt.SECURITY_INFORMATION, sidOwner ∈ Option(ptr), sidGroup ∈ Option(ptr), dacl ∈ Option(ptr), sacl ∈ Option(ptr)) (securityDescriptor ∈ Option(winnt.PSECURITY_DESCRIPTOR), r ∈ minwindef.DWORD) { host expr call IPsecKeyManagerGetSecurityInfoByKey0(engineHandle, NULL, securityInfo, sidOwner, sidGroup, dacl, sacl, &securityDescriptor) stdcall lib "fwpuclnt" }
     pub fn IPsecKeyManagerSetSecurityInfoByKey0(engineHandle ∈ winnt.HANDLE, securityInfo ∈ winnt.SECURITY_INFORMATION, sidOwner ∈ Option(ptr), sidGroup ∈ Option(ptr), dacl ∈ Option(ptr), sacl ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call IPsecKeyManagerSetSecurityInfoByKey0(engineHandle, NULL, securityInfo, sidOwner, sidGroup, dacl, sacl) stdcall lib "fwpuclnt" }
+    pub fn IkeextGetStatistics0(engineHandle ∈ winnt.HANDLE) (ikeextStatistics ∈ iketypes.IKEEXT_STATISTICS0, r ∈ minwindef.DWORD) { host expr call IkeextGetStatistics0(engineHandle, &ikeextStatistics) stdcall lib "fwpuclnt" }
+    pub fn IkeextGetStatistics1(engineHandle ∈ winnt.HANDLE) (ikeextStatistics ∈ iketypes.IKEEXT_STATISTICS1, r ∈ minwindef.DWORD) { host expr call IkeextGetStatistics1(engineHandle, &ikeextStatistics) stdcall lib "fwpuclnt" }
     pub fn IkeextSaDeleteById0(engineHandle ∈ winnt.HANDLE, id ∈ basetsd.UINT64) (r ∈ minwindef.DWORD) { host expr call IkeextSaDeleteById0 stdcall lib "fwpuclnt" }
     pub fn IkeextSaCreateEnumHandle0(engineHandle ∈ winnt.HANDLE, enumTemplate ∈ Option(ptr)) (enumHandle ∈ Option(winnt.HANDLE), r ∈ minwindef.DWORD) { host expr call IkeextSaCreateEnumHandle0(engineHandle, enumTemplate, &enumHandle) stdcall lib "fwpuclnt" }
     pub fn IkeextSaDestroyEnumHandle0(engineHandle ∈ winnt.HANDLE, enumHandle ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call IkeextSaDestroyEnumHandle0 stdcall lib "fwpuclnt" }
@@ -180,17 +187,13 @@ module windows/fwpmu {
 // left out, FWPM_SUBLAYER0: it holds an address, and a program has none to give: FwpmSubLayerAdd0
 // left out, FWPM_SUBLAYER_SUBSCRIPTION0: it holds an address, and a program has none to give: FwpmSubLayerSubscribeChanges0
 // left out, FWP_VALUE0: it holds a union no one member of which says it whole: FwpmEngineSetOption0
-// left out, IKEEXT_STATISTICS0: its field ikeStatistics is a IKEEXT_KEYMODULE_STATISTICS0: its field errorFrequencyTable is an array of UINT32, and only bytes are held inside a record: IkeextGetStatistics0
-// left out, IKEEXT_STATISTICS1: its field ikeStatistics is a IKEEXT_KEYMODULE_STATISTICS1: its field errorFrequencyTable is an array of UINT32, and only bytes are held inside a record: IkeextGetStatistics1
-// left out, IPSEC_GETSPI0: its field inboundIpsecTraffic is a IPSEC_TRAFFIC0: it holds a union no one member of which says it whole: IPsecSaContextGetSpi0
-// left out, IPSEC_GETSPI1: its field inboundIpsecTraffic is a IPSEC_TRAFFIC1: it holds a union no one member of which says it whole: IPsecSaContextGetSpi1, IPsecSaContextSetSpi0
+// left out, IPSEC_GETSPI0: it holds a union no one member of which says it whole: IPsecSaContextGetSpi0
+// left out, IPSEC_GETSPI1: it holds a union no one member of which says it whole: IPsecSaContextGetSpi1, IPsecSaContextSetSpi0
 // left out, IPSEC_KEY_MANAGER0: it holds an address, and a program has none to give: IPsecKeyManagerAddAndRegister0
 // left out, IPSEC_SA_BUNDLE0: it holds an address, and a program has none to give: IPsecSaContextAddInbound0, IPsecSaContextAddOutbound0
 // left out, IPSEC_SA_BUNDLE1: it holds an address, and a program has none to give: IPsecSaContextAddInbound1, IPsecSaContextAddOutbound1
 // left out, IPSEC_SA_CONTEXT1: it holds an address, and a program has none to give: IPsecSaContextUpdate0
 // left out, IPSEC_SA_CONTEXT_SUBSCRIPTION0: it holds an address, and a program has none to give: IPsecSaContextSubscribe0
-// left out, IPSEC_TRAFFIC0: it holds a union no one member of which says it whole: IPsecSaContextCreate0
-// left out, IPSEC_TRAFFIC1: it holds a union no one member of which says it whole: IPsecSaContextCreate1
 // left out, UTF-16 text: FwpmGetAppIdFromFileName0
 // left out, an address answered through a pointer: FwpmCalloutEnum0, FwpmCalloutGetById0, FwpmCalloutGetByKey0, FwpmCalloutSubscriptionsGet0, FwpmConnectionEnum0, FwpmConnectionGetById0, FwpmEngineGetOption0, FwpmFilterEnum0, FwpmFilterGetById0, FwpmFilterGetByKey0, FwpmFilterSubscriptionsGet0, FwpmFreeMemory0, FwpmLayerEnum0, FwpmLayerGetById0, FwpmLayerGetByKey0, FwpmNetEventEnum0, FwpmNetEventEnum1, FwpmNetEventEnum2, FwpmNetEventEnum3, FwpmNetEventEnum4, FwpmNetEventEnum5, FwpmNetEventSubscriptionsGet0, FwpmProviderContextEnum0, FwpmProviderContextEnum1, FwpmProviderContextEnum2, FwpmProviderContextEnum3, FwpmProviderContextGetById0, FwpmProviderContextGetById1, FwpmProviderContextGetById2, FwpmProviderContextGetById3, FwpmProviderContextGetByKey0, FwpmProviderContextGetByKey1, FwpmProviderContextGetByKey2, FwpmProviderContextGetByKey3, FwpmProviderContextSubscriptionsGet0, FwpmProviderEnum0, FwpmProviderGetByKey0, FwpmProviderSubscriptionsGet0, FwpmSessionEnum0, FwpmSubLayerEnum0, FwpmSubLayerGetByKey0, FwpmSubLayerSubscriptionsGet0, FwpmSystemPortsGet0, IPsecDospStateEnum0, IPsecKeyManagersGet0, IPsecSaContextEnum0, IPsecSaContextEnum1, IPsecSaContextGetById0, IPsecSaContextGetById1, IPsecSaContextSubscriptionsGet0, IPsecSaEnum0, IPsecSaEnum1, IkeextSaEnum0, IkeextSaEnum1, IkeextSaEnum2, IkeextSaGetById0, IkeextSaGetById1, IkeextSaGetById2
 // left out, it is given a function, and SAL does not say until when the host calls it: FwpmDynamicKeywordSubscribe0, FwpmSystemPortsSubscribe0, FwpmvSwitchEventSubscribe0

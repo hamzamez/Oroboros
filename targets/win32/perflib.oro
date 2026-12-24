@@ -8,8 +8,6 @@ module windows/perflib {
     use windows/winnt
     pub set PERF_COUNTERSET_INFO = record { CounterSetGuid ∈ guiddef.GUID, ProviderGuid ∈ guiddef.GUID, NumCounters ∈ minwindef.ULONG, InstanceType ∈ minwindef.ULONG }
     repr PERF_COUNTERSET_INFO c(CounterSetGuid, ProviderGuid, NumCounters, InstanceType)
-    pub set PERF_COUNTERSET_INSTANCE = record { CounterSetGuid ∈ guiddef.GUID, dwSize ∈ minwindef.ULONG, InstanceId ∈ minwindef.ULONG, InstanceNameOffset ∈ minwindef.ULONG, InstanceNameSize ∈ minwindef.ULONG }
-    repr PERF_COUNTERSET_INSTANCE c(CounterSetGuid, dwSize, InstanceId, InstanceNameOffset, InstanceNameSize)
     pub set PERF_COUNTER_IDENTIFIER = record { CounterSetGuid ∈ guiddef.GUID, Status ∈ minwindef.ULONG, Size ∈ minwindef.ULONG, CounterId ∈ minwindef.ULONG, InstanceId ∈ minwindef.ULONG, Index ∈ minwindef.ULONG, Reserved ∈ minwindef.ULONG }
     repr PERF_COUNTER_IDENTIFIER c(CounterSetGuid, Status, Size, CounterId, InstanceId, Index, Reserved)
     pub set PERF_DATA_HEADER = record { dwTotalSize ∈ minwindef.ULONG, dwNumCounters ∈ minwindef.ULONG, PerfTimeStamp ∈ winnt.LONGLONG, PerfTime100NSec ∈ winnt.LONGLONG, PerfFreq ∈ winnt.LONGLONG, SystemTime ∈ minwinbase.SYSTEMTIME }
@@ -23,13 +21,6 @@ module windows/perflib {
     pub fn PerfStartProviderEx(ProviderGuid ∈ guiddef.GUID, ProviderContext ∈ Option(ptr)) (Provider ∈ Option(winnt.HANDLE), r ∈ minwindef.ULONG) { host expr call PerfStartProviderEx(&ProviderGuid, ProviderContext, &Provider) stdcall lib "advapi32" }
     pub fn PerfStopProvider(ProviderHandle ∈ winnt.HANDLE) (r ∈ minwindef.ULONG) { host expr call PerfStopProvider stdcall lib "advapi32" }
     pub fn PerfSetCounterSetInfo(ProviderHandle ∈ winnt.HANDLE, Template ∈ Array(0..255) inout) (r ∈ minwindef.ULONG) where len(Template) <= 2^32-1 { host expr call PerfSetCounterSetInfo(ProviderHandle, Template, len(Template)) stdcall lib "advapi32" }
-    pub fn PerfDeleteInstance(Provider ∈ winnt.HANDLE, InstanceBlock ∈ PERF_COUNTERSET_INSTANCE) (r ∈ minwindef.ULONG) { host expr call PerfDeleteInstance(Provider, &InstanceBlock) stdcall lib "advapi32" }
-    pub fn PerfSetULongCounterValue(Provider ∈ winnt.HANDLE, Instance ∈ PERF_COUNTERSET_INSTANCE inout, CounterId ∈ minwindef.ULONG, Value ∈ minwindef.ULONG) (r ∈ minwindef.ULONG) { host expr call PerfSetULongCounterValue(Provider, &Instance, CounterId, Value) stdcall lib "advapi32" }
-    pub fn PerfSetULongLongCounterValue(Provider ∈ winnt.HANDLE, Instance ∈ PERF_COUNTERSET_INSTANCE inout, CounterId ∈ minwindef.ULONG, Value ∈ winnt.ULONGLONG) (r ∈ minwindef.ULONG) { host expr call PerfSetULongLongCounterValue(Provider, &Instance, CounterId, Value) stdcall lib "advapi32" }
-    pub fn PerfIncrementULongCounterValue(Provider ∈ winnt.HANDLE, Instance ∈ PERF_COUNTERSET_INSTANCE inout, CounterId ∈ minwindef.ULONG, Value ∈ minwindef.ULONG) (r ∈ minwindef.ULONG) { host expr call PerfIncrementULongCounterValue(Provider, &Instance, CounterId, Value) stdcall lib "advapi32" }
-    pub fn PerfIncrementULongLongCounterValue(Provider ∈ winnt.HANDLE, Instance ∈ PERF_COUNTERSET_INSTANCE inout, CounterId ∈ minwindef.ULONG, Value ∈ winnt.ULONGLONG) (r ∈ minwindef.ULONG) { host expr call PerfIncrementULongLongCounterValue(Provider, &Instance, CounterId, Value) stdcall lib "advapi32" }
-    pub fn PerfDecrementULongCounterValue(Provider ∈ winnt.HANDLE, Instance ∈ PERF_COUNTERSET_INSTANCE inout, CounterId ∈ minwindef.ULONG, Value ∈ minwindef.ULONG) (r ∈ minwindef.ULONG) { host expr call PerfDecrementULongCounterValue(Provider, &Instance, CounterId, Value) stdcall lib "advapi32" }
-    pub fn PerfDecrementULongLongCounterValue(Provider ∈ winnt.HANDLE, Instance ∈ PERF_COUNTERSET_INSTANCE inout, CounterId ∈ minwindef.ULONG, Value ∈ winnt.ULONGLONG) (r ∈ minwindef.ULONG) { host expr call PerfDecrementULongLongCounterValue(Provider, &Instance, CounterId, Value) stdcall lib "advapi32" }
     pub fn PerfEnumerateCounterSet(szMachine ∈ Option(ptr), pCounterSetIds ∈ Array(0..255) inout, cCounterSetIds ∈ minwindef.DWORD) (pcCounterSetIdsActual ∈ minwindef.DWORD, r ∈ minwindef.ULONG) where 16 * cCounterSetIds <= len(pCounterSetIds) { host expr call PerfEnumerateCounterSet(szMachine, pCounterSetIds, cCounterSetIds, &pcCounterSetIdsActual) stdcall lib "advapi32" }
     pub fn PerfEnumerateCounterSet_null(szMachine ∈ Option(ptr), cCounterSetIds ∈ minwindef.DWORD) (pcCounterSetIdsActual ∈ minwindef.DWORD, r ∈ minwindef.ULONG) where cCounterSetIds == 0 { host expr call PerfEnumerateCounterSet(szMachine, NULL, cCounterSetIds, &pcCounterSetIdsActual) stdcall lib "advapi32" }
     pub fn PerfEnumerateCounterSetInstances(szMachine ∈ Option(ptr), pCounterSetId ∈ guiddef.GUID, pInstances ∈ Array(0..255) inout) (pcbInstancesActual ∈ minwindef.DWORD, r ∈ minwindef.ULONG) where len(pInstances) <= 2^32-1 { host expr call PerfEnumerateCounterSetInstances(szMachine, &pCounterSetId, pInstances, len(pInstances), &pcbInstancesActual) stdcall lib "advapi32" }
@@ -91,5 +82,5 @@ module windows/perflib {
     pub PERF_MULTIPLE_INSTANCES = 4
     pub PERF_COUNTERSET = 6
 }
+// left out, PERF_COUNTERSET_INSTANCE: it is the head of a longer one, which the host reads past it: PerfDecrementULongCounterValue, PerfDecrementULongLongCounterValue, PerfDeleteInstance, PerfIncrementULongCounterValue, PerfIncrementULongLongCounterValue, PerfSetCounterRefValue, PerfSetULongCounterValue, PerfSetULongLongCounterValue
 // left out, UTF-16 text: PerfCreateInstance, PerfQueryInstance
-// left out, a pointer to what the header does not say: PerfSetCounterRefValue

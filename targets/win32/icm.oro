@@ -13,6 +13,10 @@ module windows/icm {
     repr COLORMATCHSETUPA c(dwSize ∈ minwindef.DWORD = size, dwVersion, dwFlags, hwndOwner, pSourceName, pDisplayName, pPrinterName, dwRenderIntent, dwProofingIntent, pMonitorProfile, ccMonitorProfile, pPrinterProfile, ccPrinterProfile, pTargetProfile, ccTargetProfile, lpfnHook, lParam, lpfnApplyCallback, lParamApplyCallback)
     pub set COLORPROFILESUBTYPE = -2^31..2^31-1
     pub set COLORPROFILETYPE = -2^31..2^31-1
+    pub set ENUMTYPEA = record { dwSize ∈ minwindef.DWORD, dwVersion ∈ minwindef.DWORD, dwFields ∈ minwindef.DWORD, pDeviceName ∈ Option(String), dwMediaType ∈ minwindef.DWORD, dwDitheringMode ∈ minwindef.DWORD, dwResolution ∈ Array(0..255), dwCMMType ∈ minwindef.DWORD, dwClass ∈ minwindef.DWORD, dwDataColorSpace ∈ minwindef.DWORD, dwConnectionSpace ∈ minwindef.DWORD, dwSignature ∈ minwindef.DWORD, dwPlatform ∈ minwindef.DWORD, dwProfileFlags ∈ minwindef.DWORD, dwManufacturer ∈ minwindef.DWORD, dwModel ∈ minwindef.DWORD, dwAttributes ∈ Array(0..255), dwRenderingIntent ∈ minwindef.DWORD, dwCreator ∈ minwindef.DWORD, dwDeviceClass ∈ minwindef.DWORD }
+    repr ENUMTYPEA c(dwSize, dwVersion, dwFields, pDeviceName, dwMediaType, dwDitheringMode, dwResolution[8], dwCMMType, dwClass, dwDataColorSpace, dwConnectionSpace, dwSignature, dwPlatform, dwProfileFlags, dwManufacturer, dwModel, dwAttributes[8], dwRenderingIntent, dwCreator, dwDeviceClass)
+    pub set ENUMTYPEW = record { dwSize ∈ minwindef.DWORD, dwVersion ∈ minwindef.DWORD, dwFields ∈ minwindef.DWORD, pDeviceName ∈ basetsd.ULONG_PTR, dwMediaType ∈ minwindef.DWORD, dwDitheringMode ∈ minwindef.DWORD, dwResolution ∈ Array(0..255), dwCMMType ∈ minwindef.DWORD, dwClass ∈ minwindef.DWORD, dwDataColorSpace ∈ minwindef.DWORD, dwConnectionSpace ∈ minwindef.DWORD, dwSignature ∈ minwindef.DWORD, dwPlatform ∈ minwindef.DWORD, dwProfileFlags ∈ minwindef.DWORD, dwManufacturer ∈ minwindef.DWORD, dwModel ∈ minwindef.DWORD, dwAttributes ∈ Array(0..255), dwRenderingIntent ∈ minwindef.DWORD, dwCreator ∈ minwindef.DWORD, dwDeviceClass ∈ minwindef.DWORD }
+    repr ENUMTYPEW c(dwSize, dwVersion, dwFields, pDeviceName, dwMediaType, dwDitheringMode, dwResolution[8], dwCMMType, dwClass, dwDataColorSpace, dwConnectionSpace, dwSignature, dwPlatform, dwProfileFlags, dwManufacturer, dwModel, dwAttributes[8], dwRenderingIntent, dwCreator, dwDeviceClass)
     pub set HCMTRANSFORM = winnt.HANDLE
     pub set HPROFILE = winnt.HANDLE
     pub set HTRANSFORM = winnt.HANDLE
@@ -20,6 +24,8 @@ module windows/icm {
     repr NAMED_PROFILE_INFO c(dwFlags, dwCount, dwCountDevCoordinates, szPrefix[32], szSuffix[32])
     pub set PROFILE = record { dwType ∈ minwindef.DWORD, pProfileData ∈ basetsd.ULONG_PTR, cbDataSize ∈ minwindef.DWORD }
     repr PROFILE c(dwType, pProfileData, cbDataSize)
+    pub set PROFILEHEADER = record { phSize ∈ minwindef.DWORD, phCMMType ∈ minwindef.DWORD, phVersion ∈ minwindef.DWORD, phClass ∈ minwindef.DWORD, phDataColorSpace ∈ minwindef.DWORD, phConnectionSpace ∈ minwindef.DWORD, phDateTime ∈ Array(0..255), phSignature ∈ minwindef.DWORD, phPlatform ∈ minwindef.DWORD, phProfileFlags ∈ minwindef.DWORD, phManufacturer ∈ minwindef.DWORD, phModel ∈ minwindef.DWORD, phAttributes ∈ Array(0..255), phRenderingIntent ∈ minwindef.DWORD, phIlluminant ∈ wingdi.CIEXYZ, phCreator ∈ minwindef.DWORD, phReserved ∈ Array(0..255) }
+    repr PROFILEHEADER c(phSize, phCMMType, phVersion, phClass, phDataColorSpace, phConnectionSpace, phDateTime[12], phSignature, phPlatform, phProfileFlags, phManufacturer, phModel, phAttributes[8], phRenderingIntent, phIlluminant, phCreator, phReserved[44])
     pub set TAGTYPE = 0..2^32-1
     pub set WCS_DEVICE_CAPABILITIES_TYPE = -2^31..2^31-1
     pub set WCS_PROFILE_MANAGEMENT_SCOPE = -2^31..2^31-1
@@ -28,6 +34,7 @@ module windows/icm {
     pub fn GetColorProfileFromHandle_null(hProfile ∈ HPROFILE, pcbProfile ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where pcbProfile == 0 { host expr call GetColorProfileFromHandle(hProfile, NULL, &pcbProfile) stdcall lib "mscms" }
     pub fn IsColorProfileValid(hProfile ∈ HPROFILE) (pbValid ∈ minwindef.BOOL, r ∈ minwindef.BOOL) { host expr call IsColorProfileValid(hProfile, &pbValid) stdcall lib "mscms" }
     pub fn GetCountColorProfileElements(hProfile ∈ HPROFILE) (pnElementCount ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call GetCountColorProfileElements(hProfile, &pnElementCount) stdcall lib "mscms" }
+    pub fn GetColorProfileHeader(hProfile ∈ HPROFILE) (pHeader ∈ PROFILEHEADER, r ∈ minwindef.BOOL) { host expr call GetColorProfileHeader(hProfile, &pHeader) stdcall lib "mscms" }
     pub fn GetColorProfileElementTag(hProfile ∈ HPROFILE, dwIndex ∈ minwindef.DWORD) (pTag ∈ TAGTYPE, r ∈ minwindef.BOOL) { host expr call GetColorProfileElementTag(hProfile, dwIndex, &pTag) stdcall lib "mscms" }
     pub fn IsColorProfileTagPresent(hProfile ∈ HPROFILE, tag ∈ TAGTYPE) (pbPresent ∈ minwindef.BOOL, r ∈ minwindef.BOOL) { host expr call IsColorProfileTagPresent(hProfile, tag, &pbPresent) stdcall lib "mscms" }
     pub fn GetColorProfileElement(hProfile ∈ HPROFILE, tag ∈ TAGTYPE, dwOffset ∈ minwindef.DWORD, pcbElement ∈ minwindef.DWORD inout, pElement ∈ Array(0..255) inout) (pbReference ∈ minwindef.BOOL, r ∈ minwindef.BOOL) where pcbElement <= len(pElement) { host expr call GetColorProfileElement(hProfile, tag, dwOffset, &pcbElement, pElement, &pbReference) stdcall lib "mscms" }
@@ -57,6 +64,9 @@ module windows/icm {
     pub fn InstallColorProfileA_null(pProfileName ∈ String) (r ∈ minwindef.BOOL) where nulfree(pProfileName) { host expr call InstallColorProfileA(NULL, pProfileName) stdcall lib "mscms" }
     pub fn UninstallColorProfileA(pMachineName ∈ String, pProfileName ∈ String, bDelete ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) where nulfree(pMachineName) && nulfree(pProfileName) { host expr call UninstallColorProfileA stdcall lib "mscms" }
     pub fn UninstallColorProfileA_null(pProfileName ∈ String, bDelete ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) where nulfree(pProfileName) { host expr call UninstallColorProfileA(NULL, pProfileName, bDelete) stdcall lib "mscms" }
+    pub fn EnumColorProfilesA(pMachineName ∈ String, pEnumRecord ∈ ENUMTYPEA, pEnumerationBuffer ∈ Array(0..255) inout, pdwSizeOfEnumerationBuffer ∈ minwindef.DWORD inout) (pnProfiles ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nulfree(pMachineName) && pdwSizeOfEnumerationBuffer <= len(pEnumerationBuffer) { host expr call EnumColorProfilesA(pMachineName, &pEnumRecord, pEnumerationBuffer, &pdwSizeOfEnumerationBuffer, &pnProfiles) stdcall lib "mscms" }
+    pub fn EnumColorProfilesA_null(pEnumRecord ∈ ENUMTYPEA, pEnumerationBuffer ∈ Array(0..255) inout, pdwSizeOfEnumerationBuffer ∈ minwindef.DWORD inout) (pnProfiles ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where pdwSizeOfEnumerationBuffer <= len(pEnumerationBuffer) { host expr call EnumColorProfilesA(NULL, &pEnumRecord, pEnumerationBuffer, &pdwSizeOfEnumerationBuffer, &pnProfiles) stdcall lib "mscms" }
+    pub fn EnumColorProfilesA_null_pEnumerationBuffer(pMachineName ∈ String, pEnumRecord ∈ ENUMTYPEA, pdwSizeOfEnumerationBuffer ∈ minwindef.DWORD inout) (pnProfiles ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nulfree(pMachineName) && pdwSizeOfEnumerationBuffer == 0 { host expr call EnumColorProfilesA(pMachineName, &pEnumRecord, NULL, &pdwSizeOfEnumerationBuffer, &pnProfiles) stdcall lib "mscms" }
     pub fn SetStandardColorSpaceProfileA(pMachineName ∈ String, dwProfileID ∈ minwindef.DWORD, pProfilename ∈ String) (r ∈ minwindef.BOOL) where nulfree(pMachineName) && nulfree(pProfilename) { host expr call SetStandardColorSpaceProfileA stdcall lib "mscms" }
     pub fn SetStandardColorSpaceProfileA_null(dwProfileID ∈ minwindef.DWORD, pProfilename ∈ String) (r ∈ minwindef.BOOL) where nulfree(pProfilename) { host expr call SetStandardColorSpaceProfileA(NULL, dwProfileID, pProfilename) stdcall lib "mscms" }
     pub fn GetStandardColorSpaceProfileA(pMachineName ∈ String, dwSCS ∈ minwindef.DWORD, pBuffer ∈ Array(0..255) inout, pcbSize ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where nulfree(pMachineName) && pcbSize <= len(pBuffer) ensure pMachineName' ↦ _ { host expr call GetStandardColorSpaceProfileA(pMachineName, dwSCS, pBuffer, &pcbSize) stdcall lib "mscms" }
@@ -274,11 +284,9 @@ module windows/icm {
     pub MicrosoftHardwareColorV2 = 2
 }
 // left out, COLOR: it holds an address, and a program has none to give: CMCheckColors, CMTranslateColors, CheckColors, TranslateColors
-// left out, ENUMTYPEA: its field dwResolution is an array of DWORD, and only bytes are held inside a record: EnumColorProfilesA
-// left out, ENUMTYPEW: its field dwResolution is an array of DWORD, and only bytes are held inside a record: WcsEnumColorProfiles, WcsEnumColorProfilesSize
+// left out, ENUMTYPEW: it holds an address, and a program has none to give: WcsEnumColorProfiles, WcsEnumColorProfilesSize
 // left out, LOGCOLORSPACEW: its field lcsFilename is an array of UTF-16, and only bytes are held inside a record: CMCreateProfileW, CMCreateTransformExtW, CMCreateTransformW
 // left out, PROFILE: it holds an address, and a program has none to give: OpenColorProfileA, WcsOpenColorProfileA
-// left out, PROFILEHEADER: its field phDateTime is an array of DWORD, and only bytes are held inside a record: GetColorProfileHeader
 // left out, UTF-16 text: ColorProfileAddDisplayAssociation, ColorProfileRemoveDisplayAssociation, ColorProfileSetDisplayDefaultAssociation, WcsAssociateColorProfileWithDevice, WcsDisassociateColorProfileFromDevice, WcsGetUsePerUserProfiles, WcsSetUsePerUserProfiles
 // left out, a count written sizeof(COLORMATCHSETUPA): SetupColorMatchingA
 // left out, a pointer to what the header does not say: CMCheckRGBs, CMTranslateRGBs, CMTranslateRGBsExt, CheckBitmapBits, ColorProfileGetDeviceCapabilities, SetColorProfileElement, TranslateBitmapBits

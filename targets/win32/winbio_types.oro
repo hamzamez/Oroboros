@@ -7,10 +7,13 @@ module windows/winbio_types {
     pub set WINBIO_BIR_PURPOSE = 0..2^8-1
     pub set WINBIO_COMPONENT = 0..2^32-1
     pub set WINBIO_CREDENTIAL_FORMAT = -2^31..2^31-1
+    pub set WINBIO_CREDENTIAL_STATE = -2^31..2^31-1
     pub set WINBIO_CREDENTIAL_TYPE = -2^31..2^31-1
     pub set WINBIO_EVENT_TYPE = 0..2^32-1
     pub set WINBIO_FRAMEWORK_CHANGE_TYPE = 0..2^32-1
     pub set WINBIO_FRAMEWORK_HANDLE = 0..2^32-1
+    pub set WINBIO_IDENTITY = record { Type ∈ WINBIO_IDENTITY_TYPE, Value ∈ Array(0..255) }
+    repr WINBIO_IDENTITY c(Type, Value[72])
     pub set WINBIO_IDENTITY_TYPE = 0..2^32-1
     pub set WINBIO_POOL_TYPE = 0..2^32-1
     pub set WINBIO_PROPERTY_ID = 0..2^32-1

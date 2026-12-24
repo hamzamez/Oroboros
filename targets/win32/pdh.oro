@@ -15,6 +15,12 @@ module windows/pdh {
     use windows/minwindef
     use windows/windef
     use windows/winnt
+    // PDH_BROWSE_DLG_CONFIG_A.bits, by its bits: bIncludeInstanceIndex 0, bSingleCounterPerAdd 1, bSingleCounterPerDialog 2, bLocalCountersOnly 3, bWildCardInstances 4, bHideDetailBox 5, bInitializePath 6, bDisableMachineSelection 7, bIncludeCostlyObjects 8, bShowObjectBrowser 9, bReserved 10..31
+    pub set PDH_BROWSE_DLG_CONFIG_A = record { bits ∈ minwindef.DWORD, hWndOwner ∈ Option(windef.HWND), szDataSource ∈ basetsd.ULONG_PTR, szReturnPathBuffer ∈ basetsd.ULONG_PTR, cchReturnPathLength ∈ minwindef.DWORD, pCallBack ∈ basetsd.ULONG_PTR, dwCallBackArg ∈ basetsd.DWORD_PTR, CallBackStatus ∈ PDH_STATUS, dwDefaultDetailLevel ∈ minwindef.DWORD, szDialogBoxCaption ∈ basetsd.ULONG_PTR }
+    repr PDH_BROWSE_DLG_CONFIG_A c(bits, hWndOwner, szDataSource, szReturnPathBuffer, cchReturnPathLength, pCallBack, dwCallBackArg, CallBackStatus, dwDefaultDetailLevel, szDialogBoxCaption)
+    // PDH_BROWSE_DLG_CONFIG_HA.bits, by its bits: bIncludeInstanceIndex 0, bSingleCounterPerAdd 1, bSingleCounterPerDialog 2, bLocalCountersOnly 3, bWildCardInstances 4, bHideDetailBox 5, bInitializePath 6, bDisableMachineSelection 7, bIncludeCostlyObjects 8, bShowObjectBrowser 9, bReserved 10..31
+    pub set PDH_BROWSE_DLG_CONFIG_HA = record { bits ∈ minwindef.DWORD, hWndOwner ∈ Option(windef.HWND), hDataSource ∈ Option(PDH_HLOG), szReturnPathBuffer ∈ basetsd.ULONG_PTR, cchReturnPathLength ∈ minwindef.DWORD, pCallBack ∈ basetsd.ULONG_PTR, dwCallBackArg ∈ basetsd.DWORD_PTR, CallBackStatus ∈ PDH_STATUS, dwDefaultDetailLevel ∈ minwindef.DWORD, szDialogBoxCaption ∈ basetsd.ULONG_PTR }
+    repr PDH_BROWSE_DLG_CONFIG_HA c(bits, hWndOwner, hDataSource, szReturnPathBuffer, cchReturnPathLength, pCallBack, dwCallBackArg, CallBackStatus, dwDefaultDetailLevel, szDialogBoxCaption)
     pub set PDH_COUNTER_PATH_ELEMENTS_A = record { szMachineName ∈ Option(String), szObjectName ∈ Option(String), szInstanceName ∈ Option(String), szParentInstance ∈ Option(String), dwInstanceIndex ∈ minwindef.DWORD, szCounterName ∈ Option(String) }
     repr PDH_COUNTER_PATH_ELEMENTS_A c(szMachineName, szObjectName, szInstanceName, szParentInstance, dwInstanceIndex, szCounterName)
     pub set PDH_FMT_COUNTERVALUE = record { CStatus ∈ minwindef.DWORD, largeValue ∈ winnt.LONGLONG }
@@ -25,8 +31,6 @@ module windows/pdh {
     repr PDH_RAW_COUNTER c(CStatus, TimeStamp, FirstValue, SecondValue, MultiCount)
     pub set PDH_RAW_COUNTER_ITEM_A = record { szName ∈ basetsd.ULONG_PTR, RawValue ∈ PDH_RAW_COUNTER }
     repr PDH_RAW_COUNTER_ITEM_A c(szName, RawValue)
-    pub set PDH_STATISTICS = record { dwFormat ∈ minwindef.DWORD, count ∈ minwindef.DWORD, min ∈ PDH_FMT_COUNTERVALUE, max ∈ PDH_FMT_COUNTERVALUE, mean ∈ PDH_FMT_COUNTERVALUE }
-    repr PDH_STATISTICS c(dwFormat, count, min, max, mean)
     pub set PDH_STATUS = -2^31..2^31-1
     pub set PDH_TIME_INFO = record { StartTime ∈ winnt.LONGLONG, EndTime ∈ winnt.LONGLONG, SampleCount ∈ minwindef.DWORD }
     repr PDH_TIME_INFO c(StartTime, EndTime, SampleCount)
@@ -47,7 +51,6 @@ module windows/pdh {
     pub fn PdhGetRawCounterArrayA(hCounter ∈ PDH_HCOUNTER, lpdwBufferSize ∈ minwindef.DWORD inout, ItemBuffer ∈ Array(0..255) inout) (lpdwItemCount ∈ minwindef.DWORD, r ∈ PDH_STATUS) where lpdwBufferSize <= len(ItemBuffer) { host expr call PdhGetRawCounterArrayA(hCounter, &lpdwBufferSize, &lpdwItemCount, ItemBuffer) stdcall lib "pdh" }
     pub fn PdhGetRawCounterArrayA_null(hCounter ∈ PDH_HCOUNTER, lpdwBufferSize ∈ minwindef.DWORD inout) (lpdwItemCount ∈ minwindef.DWORD, r ∈ PDH_STATUS) where lpdwBufferSize == 0 { host expr call PdhGetRawCounterArrayA(hCounter, &lpdwBufferSize, &lpdwItemCount, NULL) stdcall lib "pdh" }
     pub fn PdhCalculateCounterFromRawValue(hCounter ∈ PDH_HCOUNTER, dwFormat ∈ minwindef.DWORD, rawValue1 ∈ PDH_RAW_COUNTER, rawValue2 ∈ PDH_RAW_COUNTER) (fmtValue ∈ PDH_FMT_COUNTERVALUE, r ∈ PDH_STATUS) { host expr call PdhCalculateCounterFromRawValue(hCounter, dwFormat, &rawValue1, &rawValue2, &fmtValue) stdcall lib "pdh" }
-    pub fn PdhComputeCounterStatistics(hCounter ∈ PDH_HCOUNTER, dwFormat ∈ minwindef.DWORD, dwFirstEntry ∈ minwindef.DWORD, dwNumEntries ∈ minwindef.DWORD, lpRawValueArray ∈ PDH_RAW_COUNTER) (data ∈ PDH_STATISTICS, r ∈ PDH_STATUS) { host expr call PdhComputeCounterStatistics(hCounter, dwFormat, dwFirstEntry, dwNumEntries, &lpRawValueArray, &data) stdcall lib "pdh" }
     pub fn PdhGetCounterInfoA(hCounter ∈ PDH_HCOUNTER, bRetrieveExplainText ∈ winnt.BOOLEAN, pdwBufferSize ∈ minwindef.DWORD inout, lpBuffer ∈ Array(0..255) inout) (r ∈ PDH_STATUS) where pdwBufferSize <= len(lpBuffer) { host expr call PdhGetCounterInfoA(hCounter, bRetrieveExplainText, &pdwBufferSize, lpBuffer) stdcall lib "pdh" }
     pub fn PdhGetCounterInfoA_null(hCounter ∈ PDH_HCOUNTER, bRetrieveExplainText ∈ winnt.BOOLEAN, pdwBufferSize ∈ minwindef.DWORD inout) (r ∈ PDH_STATUS) where pdwBufferSize == 0 { host expr call PdhGetCounterInfoA(hCounter, bRetrieveExplainText, &pdwBufferSize, NULL) stdcall lib "pdh" }
     pub fn PdhSetCounterScaleFactor(hCounter ∈ PDH_HCOUNTER, lFactor ∈ winnt.LONG) (r ∈ PDH_STATUS) { host expr call PdhSetCounterScaleFactor stdcall lib "pdh" }
@@ -195,6 +198,7 @@ module windows/pdh {
     pub DATA_SOURCE_LOGFILE = 2
     pub DATA_SOURCE_WBEM = 4
 }
-// left out, PDH_BROWSE_DLG_CONFIG_A: PDH_BROWSE_DLG_CONFIG_A has a field of bits: PdhBrowseCountersA
-// left out, PDH_BROWSE_DLG_CONFIG_HA: PDH_BROWSE_DLG_CONFIG_HA has a field of bits: PdhBrowseCountersHA
+// left out, PDH_BROWSE_DLG_CONFIG_A: it holds an address, and a program has none to give: PdhBrowseCountersA
+// left out, PDH_BROWSE_DLG_CONFIG_HA: it holds an address, and a program has none to give: PdhBrowseCountersHA
+// left out, a count beside it says how many it is, which SAL does not tie to it: PdhComputeCounterStatistics
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): PdhAddCounterW, PdhAddEnglishCounterW, PdhBindInputDataSourceW, PdhBrowseCountersHW, PdhBrowseCountersW, PdhConnectMachineW, PdhCreateSQLTablesW, PdhEnumLogSetNamesW, PdhEnumMachinesHW, PdhEnumMachinesW, PdhEnumObjectItemsHW, PdhEnumObjectItemsW, PdhEnumObjectsHW, PdhEnumObjectsW, PdhExpandCounterPathW, PdhExpandWildCardPathHW, PdhExpandWildCardPathW, PdhGetCounterInfoW, PdhGetDataSourceTimeRangeW, PdhGetDefaultPerfCounterHW, PdhGetDefaultPerfCounterW, PdhGetDefaultPerfObjectHW, PdhGetDefaultPerfObjectW, PdhGetFormattedCounterArrayW, PdhGetRawCounterArrayW, PdhLookupPerfIndexByNameW, PdhLookupPerfNameByIndexW, PdhMakeCounterPathW, PdhOpenLogW, PdhOpenQueryW, PdhParseCounterPathW, PdhParseInstanceNameW, PdhSelectDataSourceW, PdhUpdateLogW, PdhValidatePathExW, PdhValidatePathW, PdhVerifySQLDBW

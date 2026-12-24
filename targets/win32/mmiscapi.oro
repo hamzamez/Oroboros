@@ -11,6 +11,8 @@ module windows/mmiscapi {
     pub set HMMIO = host "HMMIO__*"
     pub set MMCKINFO = record { ckid ∈ FOURCC, cksize ∈ minwindef.DWORD, fccType ∈ FOURCC, dwDataOffset ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD }
     repr MMCKINFO c(ckid, cksize, fccType, dwDataOffset, dwFlags) pack(1)
+    pub set MMIOINFO = record { dwFlags ∈ minwindef.DWORD, fccIOProc ∈ FOURCC, pIOProc ∈ basetsd.ULONG_PTR, wErrorRet ∈ minwindef.UINT, htask ∈ Option(minwindef.HTASK), cchBuffer ∈ winnt.LONG, pchBuffer ∈ basetsd.ULONG_PTR, pchNext ∈ basetsd.ULONG_PTR, pchEndRead ∈ basetsd.ULONG_PTR, pchEndWrite ∈ basetsd.ULONG_PTR, lBufOffset ∈ winnt.LONG, lDiskOffset ∈ winnt.LONG, adwInfo ∈ Array(0..255), dwReserved1 ∈ minwindef.DWORD, dwReserved2 ∈ minwindef.DWORD, hmmio ∈ Option(HMMIO) }
+    repr MMIOINFO c(dwFlags, fccIOProc, pIOProc, wErrorRet, htask, cchBuffer, pchBuffer, pchNext, pchEndRead, pchEndWrite, lBufOffset, lDiskOffset, adwInfo[12], dwReserved1, dwReserved2, hmmio) pack(1)
     pub fn CloseDriver(hDriver ∈ mmsyscom.HDRVR, lParam1 ∈ minwindef.LPARAM, lParam2 ∈ minwindef.LPARAM) (r ∈ minwindef.LRESULT) { host expr call CloseDriver stdcall lib "winmm" }
     pub fn DrvGetModuleHandle(hDriver ∈ mmsyscom.HDRVR) (r ∈ Option(minwindef.HMODULE)) { host expr call DrvGetModuleHandle stdcall lib "winmm" niche NULL }
     pub fn GetDriverModuleHandle(hDriver ∈ mmsyscom.HDRVR) (r ∈ Option(minwindef.HMODULE)) { host expr call GetDriverModuleHandle stdcall lib "winmm" niche NULL }
@@ -23,6 +25,7 @@ module windows/mmiscapi {
     pub fn mmioRead(hmmio ∈ HMMIO, pch ∈ Array(0..255) inout) (r ∈ winnt.LONG) where len(pch) <= 2^31-1 { host expr call mmioRead(hmmio, pch, len(pch)) stdcall lib "winmm" }
     pub fn mmioWrite(hmmio ∈ HMMIO, pch ∈ Array(0..255)) (r ∈ winnt.LONG) where len(pch) <= 2^31-1 ensure pch' == pch { host expr call mmioWrite(hmmio, pch, len(pch)) stdcall lib "winmm" }
     pub fn mmioSeek(hmmio ∈ HMMIO, lOffset ∈ winnt.LONG, iOrigin ∈ minwindef.INT) (r ∈ winnt.LONG) { host expr call mmioSeek stdcall lib "winmm" }
+    pub fn mmioGetInfo(hmmio ∈ HMMIO, fuInfo ∈ minwindef.UINT) (pmmioinfo ∈ MMIOINFO, r ∈ mmsyscom.MMRESULT) { host expr call mmioGetInfo(hmmio, &pmmioinfo, fuInfo) stdcall lib "winmm" }
     pub fn mmioSetBuffer(hmmio ∈ HMMIO, pchBuffer ∈ Array(0..255) inout, fuBuffer ∈ minwindef.UINT) (r ∈ mmsyscom.MMRESULT) where len(pchBuffer) <= 2^31-1 { host expr call mmioSetBuffer(hmmio, pchBuffer, len(pchBuffer), fuBuffer) stdcall lib "winmm" }
     pub fn mmioSetBuffer_null(hmmio ∈ HMMIO, cchBuffer ∈ winnt.LONG, fuBuffer ∈ minwindef.UINT) (r ∈ mmsyscom.MMRESULT) where cchBuffer == 0 { host expr call mmioSetBuffer(hmmio, NULL, cchBuffer, fuBuffer) stdcall lib "winmm" }
     pub fn mmioFlush(hmmio ∈ HMMIO, fuFlush ∈ minwindef.UINT) (r ∈ mmsyscom.MMRESULT) { host expr call mmioFlush stdcall lib "winmm" }
@@ -119,7 +122,7 @@ module windows/mmiscapi {
     pub SEEK_END = 2
     pub MMIO_DEFAULTBUFFER = 8192
 }
-// left out, MMIOINFO: its field adwInfo is an array of DWORD, and only bytes are held inside a record: mmioGetInfo, mmioSetInfo
+// left out, MMIOINFO: it holds an address, and a program has none to give: mmioSetInfo
 // left out, UTF-16 text: OpenDriver, mmDrvInstall, sndOpenSound
 // left out, a driver's message, whose words are addresses for the messages that say so: DefDriverProc, SendDriverMessage
 // left out, it answers an address: mmioInstallIOProcA

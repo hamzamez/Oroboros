@@ -82,6 +82,12 @@ module windows/winbase {
     repr ACTCTX_SECTION_KEYED_DATA_ASSEMBLY_METADATA c(lpInformation, lpSectionBase, ulSectionLength, lpSectionGlobalDataBase, ulSectionGlobalDataLength)
     pub set COMMTIMEOUTS = record { ReadIntervalTimeout ∈ minwindef.DWORD, ReadTotalTimeoutMultiplier ∈ minwindef.DWORD, ReadTotalTimeoutConstant ∈ minwindef.DWORD, WriteTotalTimeoutMultiplier ∈ minwindef.DWORD, WriteTotalTimeoutConstant ∈ minwindef.DWORD }
     repr COMMTIMEOUTS c(ReadIntervalTimeout, ReadTotalTimeoutMultiplier, ReadTotalTimeoutConstant, WriteTotalTimeoutMultiplier, WriteTotalTimeoutConstant)
+    // COMSTAT.bits, by its bits: fCtsHold 0, fDsrHold 1, fRlsdHold 2, fXoffHold 3, fXoffSent 4, fEof 5, fTxim 6, fReserved 7..31
+    pub set COMSTAT = record { bits ∈ minwindef.DWORD, cbInQue ∈ minwindef.DWORD, cbOutQue ∈ minwindef.DWORD }
+    repr COMSTAT c(bits, cbInQue, cbOutQue)
+    // DCB.bits, by its bits: fBinary 0, fParity 1, fOutxCtsFlow 2, fOutxDsrFlow 3, fDtrControl 4..5, fDsrSensitivity 6, fTXContinueOnXoff 7, fOutX 8, fInX 9, fErrorChar 10, fNull 11, fRtsControl 12..13, fAbortOnError 14, fDummy2 15..31
+    pub set DCB = record { BaudRate ∈ minwindef.DWORD, bits ∈ minwindef.DWORD, wReserved ∈ minwindef.WORD, XonLim ∈ minwindef.WORD, XoffLim ∈ minwindef.WORD, ByteSize ∈ minwindef.BYTE, Parity ∈ minwindef.BYTE, StopBits ∈ minwindef.BYTE, XonChar ∈ winnt.CHAR, XoffChar ∈ winnt.CHAR, ErrorChar ∈ winnt.CHAR, EofChar ∈ winnt.CHAR, EvtChar ∈ winnt.CHAR, wReserved1 ∈ minwindef.WORD }
+    repr DCB c(DCBlength ∈ minwindef.DWORD = size, BaudRate, bits, wReserved, XonLim, XoffLim, ByteSize, Parity, StopBits, XonChar, XoffChar, ErrorChar, EofChar, EvtChar, wReserved1)
     pub set DEP_SYSTEM_POLICY_TYPE = -2^31..2^31-1
     pub set FILE_BASIC_INFO = record { CreationTime ∈ winnt.LARGE_INTEGER, LastAccessTime ∈ winnt.LARGE_INTEGER, LastWriteTime ∈ winnt.LARGE_INTEGER, ChangeTime ∈ winnt.LARGE_INTEGER, FileAttributes ∈ minwindef.DWORD }
     repr FILE_BASIC_INFO c(CreationTime, LastAccessTime, LastWriteTime, ChangeTime, FileAttributes)
@@ -135,6 +141,7 @@ module windows/winbase {
     pub fn PowerSetRequest(PowerRequest ∈ winnt.HANDLE, RequestType ∈ winnt.POWER_REQUEST_TYPE) (r ∈ minwindef.BOOL) { host expr call PowerSetRequest stdcall lib "kernel32" }
     pub fn PowerClearRequest(PowerRequest ∈ winnt.HANDLE, RequestType ∈ winnt.POWER_REQUEST_TYPE) (r ∈ minwindef.BOOL) { host expr call PowerClearRequest stdcall lib "kernel32" }
     pub fn SetFileCompletionNotificationModes(FileHandle ∈ winnt.HANDLE, Flags ∈ minwindef.UCHAR) (r ∈ minwindef.BOOL) { host expr call SetFileCompletionNotificationModes stdcall lib "kernel32" }
+    pub fn Wow64GetThreadSelectorEntry(hThread ∈ winnt.HANDLE, dwSelector ∈ minwindef.DWORD) (lpSelectorEntry ∈ winnt.WOW64_LDT_ENTRY, r ∈ minwindef.BOOL) { host expr call Wow64GetThreadSelectorEntry(hThread, dwSelector, &lpSelectorEntry) stdcall lib "kernel32" }
     pub fn DebugSetProcessKillOnExit(KillOnExit ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) { host expr call DebugSetProcessKillOnExit stdcall lib "kernel32" }
     pub fn DebugBreakProcess(Process ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call DebugBreakProcess stdcall lib "kernel32" }
     pub fn PulseEvent(hEvent ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call PulseEvent stdcall lib "kernel32" }
@@ -149,18 +156,20 @@ module windows/winbase {
     pub fn SetFileShortNameA(hFile ∈ winnt.HANDLE, lpShortName ∈ String) (r ∈ minwindef.BOOL) where nulfree(lpShortName) { host expr call SetFileShortNameA stdcall lib "kernel32" }
     pub fn WinExec(lpCmdLine ∈ String, uCmdShow ∈ minwindef.UINT) (r ∈ minwindef.UINT) where nulfree(lpCmdLine) { host expr call WinExec stdcall lib "kernel32" }
     pub fn ClearCommBreak(hFile ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call ClearCommBreak stdcall lib "kernel32" }
-    pub fn ClearCommError(hFile ∈ winnt.HANDLE, lpStat ∈ Option(ptr)) (lpErrors ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call ClearCommError(hFile, &lpErrors, lpStat) stdcall lib "kernel32" }
+    pub fn ClearCommError(hFile ∈ winnt.HANDLE) (lpErrors ∈ minwindef.DWORD, lpStat ∈ COMSTAT, r ∈ minwindef.BOOL) { host expr call ClearCommError(hFile, &lpErrors, &lpStat) stdcall lib "kernel32" }
     pub fn SetupComm(hFile ∈ winnt.HANDLE, dwInQueue ∈ minwindef.DWORD, dwOutQueue ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call SetupComm stdcall lib "kernel32" }
     pub fn EscapeCommFunction(hFile ∈ winnt.HANDLE, dwFunc ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call EscapeCommFunction stdcall lib "kernel32" }
     pub fn GetCommConfig(hCommDev ∈ winnt.HANDLE, lpCC ∈ Array(0..255) inout, lpdwSize ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where lpdwSize <= len(lpCC) { host expr call GetCommConfig(hCommDev, lpCC, &lpdwSize) stdcall lib "kernel32" }
     pub fn GetCommConfig_null(hCommDev ∈ winnt.HANDLE, lpdwSize ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where lpdwSize == 0 { host expr call GetCommConfig(hCommDev, NULL, &lpdwSize) stdcall lib "kernel32" }
     pub fn GetCommMask(hFile ∈ winnt.HANDLE) (lpEvtMask ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call GetCommMask(hFile, &lpEvtMask) stdcall lib "kernel32" }
     pub fn GetCommModemStatus(hFile ∈ winnt.HANDLE) (lpModemStat ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call GetCommModemStatus(hFile, &lpModemStat) stdcall lib "kernel32" }
+    pub fn GetCommState(hFile ∈ winnt.HANDLE) (lpDCB ∈ DCB, r ∈ minwindef.BOOL) { host expr call GetCommState(hFile, &lpDCB) stdcall lib "kernel32" }
     pub fn GetCommTimeouts(hFile ∈ winnt.HANDLE) (lpCommTimeouts ∈ COMMTIMEOUTS, r ∈ minwindef.BOOL) { host expr call GetCommTimeouts(hFile, &lpCommTimeouts) stdcall lib "kernel32" }
     pub fn PurgeComm(hFile ∈ winnt.HANDLE, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call PurgeComm stdcall lib "kernel32" }
     pub fn SetCommBreak(hFile ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call SetCommBreak stdcall lib "kernel32" }
     pub fn SetCommConfig(hCommDev ∈ winnt.HANDLE, lpCC ∈ Array(0..255)) (r ∈ minwindef.BOOL) where len(lpCC) <= 2^32-1 ensure lpCC' == lpCC { host expr call SetCommConfig(hCommDev, lpCC, len(lpCC)) stdcall lib "kernel32" }
     pub fn SetCommMask(hFile ∈ winnt.HANDLE, dwEvtMask ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call SetCommMask stdcall lib "kernel32" }
+    pub fn SetCommState(hFile ∈ winnt.HANDLE, lpDCB ∈ DCB) (r ∈ minwindef.BOOL) { host expr call SetCommState(hFile, &lpDCB) stdcall lib "kernel32" }
     pub fn SetCommTimeouts(hFile ∈ winnt.HANDLE, lpCommTimeouts ∈ COMMTIMEOUTS) (r ∈ minwindef.BOOL) { host expr call SetCommTimeouts(hFile, &lpCommTimeouts) stdcall lib "kernel32" }
     pub fn TransmitCommChar(hFile ∈ winnt.HANDLE, cChar ∈ winnt.CHAR) (r ∈ minwindef.BOOL) { host expr call TransmitCommChar stdcall lib "kernel32" }
     pub fn WaitCommEvent(hFile ∈ winnt.HANDLE, lpEvtMask ∈ minwindef.DWORD inout, lpOverlapped ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call WaitCommEvent(hFile, &lpEvtMask, lpOverlapped) stdcall lib "kernel32" }
@@ -381,6 +390,8 @@ module windows/winbase {
     pub fn LookupPrivilegeDisplayNameA(lpSystemName ∈ String, lpName ∈ String, lpDisplayName ∈ Array(0..255) inout, cchDisplayName ∈ minwindef.DWORD inout) (lpLanguageId ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nulfree(lpSystemName) && nulfree(lpName) && cchDisplayName <= len(lpDisplayName) { host expr call LookupPrivilegeDisplayNameA(lpSystemName, lpName, lpDisplayName, &cchDisplayName, &lpLanguageId) stdcall lib "advapi32" }
     pub fn LookupPrivilegeDisplayNameA_null(lpName ∈ String, lpDisplayName ∈ Array(0..255) inout, cchDisplayName ∈ minwindef.DWORD inout) (lpLanguageId ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nulfree(lpName) && cchDisplayName <= len(lpDisplayName) { host expr call LookupPrivilegeDisplayNameA(NULL, lpName, lpDisplayName, &cchDisplayName, &lpLanguageId) stdcall lib "advapi32" }
     pub fn LookupPrivilegeDisplayNameA_null_lpDisplayName(lpSystemName ∈ String, lpName ∈ String, cchDisplayName ∈ minwindef.DWORD inout) (lpLanguageId ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nulfree(lpSystemName) && nulfree(lpName) && cchDisplayName == 0 { host expr call LookupPrivilegeDisplayNameA(lpSystemName, lpName, NULL, &cchDisplayName, &lpLanguageId) stdcall lib "advapi32" }
+    pub fn BuildCommDCBA(lpDef ∈ String) (lpDCB ∈ DCB, r ∈ minwindef.BOOL) where nulfree(lpDef) { host expr call BuildCommDCBA(lpDef, &lpDCB) stdcall lib "kernel32" }
+    pub fn BuildCommDCBAndTimeoutsA(lpDef ∈ String) (lpDCB ∈ DCB, lpCommTimeouts ∈ COMMTIMEOUTS, r ∈ minwindef.BOOL) where nulfree(lpDef) { host expr call BuildCommDCBAndTimeoutsA(lpDef, &lpDCB, &lpCommTimeouts) stdcall lib "kernel32" }
     pub fn GetDefaultCommConfigA(lpszName ∈ String, lpCC ∈ Array(0..255) inout, lpdwSize ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where nulfree(lpszName) && lpdwSize <= len(lpCC) { host expr call GetDefaultCommConfigA(lpszName, lpCC, &lpdwSize) stdcall lib "kernel32" }
     pub fn SetDefaultCommConfigA(lpszName ∈ String, lpCC ∈ Array(0..255)) (r ∈ minwindef.BOOL) where nulfree(lpszName) && len(lpCC) <= 2^32-1 ensure lpCC' == lpCC { host expr call SetDefaultCommConfigA(lpszName, lpCC, len(lpCC)) stdcall lib "kernel32" }
     pub fn GetComputerNameA(lpBuffer ∈ Array(0..255) inout, nSize ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where nSize <= len(lpBuffer) { host expr call GetComputerNameA(lpBuffer, &nSize) stdcall lib "kernel32" }
@@ -450,6 +461,7 @@ module windows/winbase {
     pub fn EnableThreadProfiling(ThreadHandle ∈ winnt.HANDLE, Flags ∈ minwindef.DWORD, HardwareCounters ∈ basetsd.DWORD64) (PerformanceDataHandle ∈ Option(winnt.HANDLE), r ∈ minwindef.DWORD) { host expr call EnableThreadProfiling(ThreadHandle, Flags, HardwareCounters, &PerformanceDataHandle) stdcall lib "kernel32" }
     pub fn DisableThreadProfiling(PerformanceDataHandle ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call DisableThreadProfiling stdcall lib "kernel32" }
     pub fn QueryThreadProfiling(ThreadHandle ∈ winnt.HANDLE) (Enabled ∈ winnt.BOOLEAN, r ∈ minwindef.DWORD) { host expr call QueryThreadProfiling(ThreadHandle, &Enabled) stdcall lib "kernel32" }
+    pub fn ReadThreadProfilingData(PerformanceDataHandle ∈ winnt.HANDLE, Flags ∈ minwindef.DWORD) (PerformanceData ∈ winnt.PERFORMANCE_DATA, r ∈ minwindef.DWORD) { host expr call ReadThreadProfilingData(PerformanceDataHandle, Flags, &PerformanceData) stdcall lib "kernel32" }
     pub FILE_BEGIN = 0
     pub FILE_CURRENT = 1
     pub FILE_END = 2
@@ -1301,21 +1313,18 @@ module windows/winbase {
     pub MaximumFileIdType = 3
 }
 // left out, ACL: it is the head of a longer one, which the host reads past it: AddConditionalAce
-// left out, COMMCONFIG: DCB has a field of bits: CommConfigDialogA
+// left out, COMMCONFIG: its last field, wcProviderData, is as long as the rest of it: CommConfigDialogA
 // left out, COMMPROP: its last field, wcProvChar, is as long as the rest of it: GetCommProperties
 // left out, CONTEXT: it differs between x86_64 and i686: CopyContext, GetXStateFeaturesMask, LocateXStateFeature, SetXStateFeaturesMask
 // left out, CUSTOM_SYSTEM_EVENT_TRIGGER_CONFIG: it holds an address, and a program has none to give: RaiseCustomSystemEventTrigger
-// left out, DCB: DCB has a field of bits: BuildCommDCBA, BuildCommDCBAndTimeoutsA, GetCommState, SetCommState
-// left out, FILE_ID_DESCRIPTOR: it holds a union no one member of which says it whole: OpenFileById
+// left out, FILE_ID_DESCRIPTOR: its layout is one `repr` cannot say: OpenFileById
 // left out, JOB_SET_ARRAY: it holds an address, and a program has none to give: CreateJobSet
-// left out, PERFORMANCE_DATA: its field HwCounters is an array of HARDWARE_COUNTER_DATA, and only bytes are held inside a record: ReadThreadProfilingData
 // left out, PRIVILEGE_SET: its last field, Privilege, is as long as the rest of it: PrivilegedServiceAuditAlarmA
 // left out, REASON_CONTEXT: it holds a union no one member of which says it whole: PowerCreateRequest
 // left out, SAL says _Outptr_opt_result_bytebuffer_all_ of a pointer, and no more: LogonUserExA
 // left out, STARTUPINFOA: it holds strings a program gives, and an answer of it is not read: GetStartupInfoA
 // left out, STARTUPINFOW: it holds an address, and a program has none to give: CreateProcessWithTokenW
 // left out, UTF-16 text: CopyFile2, CreateProcessWithLogonW, FindFirstFileNameTransactedW, FindFirstStreamTransactedW, GetFileInformationByName, LoadPackagedLibrary, QueryActCtxSettingsW, ReplacePartitionUnit
-// left out, WOW64_LDT_ENTRY: a struct of no name has a field of bits: Wow64GetThreadSelectorEntry
 // left out, a count written _String_length_(lpString1) + _String_length_(lpString2) + 1: lstrcatA
 // left out, a count written _String_length_(lpString2) + 1: lstrcpyA
 // left out, a count written sizeof(WIN32_FILE_ATTRIBUTE_DATA): GetFileAttributesTransactedA

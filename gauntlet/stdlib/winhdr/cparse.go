@@ -50,6 +50,7 @@ type Param struct {
 	Type *Type
 	Name string
 	Bits string // a bit field's width
+	Held string // of a whole of bit fields, which bits are whose
 }
 
 // Fn is a function's type.

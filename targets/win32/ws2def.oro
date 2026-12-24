@@ -37,6 +37,7 @@ module windows/ws2def {
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/ws2def {
     use windows/basetsd
+    use windows/inaddr
     use windows/minwindef
     use windows/winnt
     pub set ADDRESS_FAMILY = 0..2^16-1
@@ -49,8 +50,12 @@ module windows/ws2def {
     pub set ADDRINFOW = record { ai_flags ∈ minwindef.INT, ai_family ∈ minwindef.INT, ai_socktype ∈ minwindef.INT, ai_protocol ∈ minwindef.INT, ai_addrlen ∈ basetsd.ULONG_PTR, ai_canonname ∈ basetsd.ULONG_PTR, ai_addr ∈ basetsd.ULONG_PTR, ai_next ∈ basetsd.ULONG_PTR }
     repr ADDRINFOW c(ai_flags, ai_family, ai_socktype, ai_protocol, ai_addrlen, ai_canonname, ai_addr, ai_next)
     pub set IPPROTO = -2^31..2^31-1
+    pub set SCOPE_ID = record { Value ∈ minwindef.ULONG }
+    repr SCOPE_ID c(Value)
     pub set SOCKADDR = record { sa_family ∈ ADDRESS_FAMILY, sa_data ∈ Array(0..255) }
     repr SOCKADDR c(sa_family, sa_data[14])
+    pub set SOCKADDR_IN = record { sin_family ∈ ADDRESS_FAMILY, sin_port ∈ minwindef.USHORT, sin_addr ∈ inaddr.IN_ADDR, sin_zero ∈ Array(0..255) }
+    repr SOCKADDR_IN c(sin_family, sin_port, sin_addr, sin_zero[8])
     pub set SOCKADDR_STORAGE_LH = record { ss_family ∈ ADDRESS_FAMILY, __ss_pad1 ∈ Array(0..255), __ss_align ∈ winnt.LONGLONG, __ss_pad2 ∈ Array(0..255) }
     repr SOCKADDR_STORAGE_LH c(ss_family, __ss_pad1[6], __ss_align, __ss_pad2[112])
     pub set SOCKET_ADDRESS = record { lpSockaddr ∈ basetsd.ULONG_PTR, iSockaddrLength ∈ minwindef.INT }

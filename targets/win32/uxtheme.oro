@@ -21,6 +21,8 @@ module windows/uxtheme {
     repr DTBGOPTS c(dwSize ∈ minwindef.DWORD = size, dwFlags, rcClip)
     pub set HANIMATIONBUFFER = winnt.HANDLE
     pub set HPAINTBUFFER = winnt.HANDLE
+    pub set INTLIST = record { iValueCount ∈ minwindef.INT, iValues ∈ Array(0..255) }
+    repr INTLIST c(iValueCount, iValues[1608])
     pub set MARGINS = record { cxLeftWidth ∈ minwindef.INT, cxRightWidth ∈ minwindef.INT, cyTopHeight ∈ minwindef.INT, cyBottomHeight ∈ minwindef.INT }
     repr MARGINS c(cxLeftWidth, cxRightWidth, cyTopHeight, cyBottomHeight)
     pub set PROPERTYORIGIN = -2^31..2^31-1
@@ -68,6 +70,7 @@ module windows/uxtheme {
     pub fn GetThemeRect(hTheme ∈ shobjidl_core.HTHEME, iPartId ∈ minwindef.INT, iStateId ∈ minwindef.INT, iPropId ∈ minwindef.INT) (pRect ∈ windef.RECT, r ∈ winnt.HRESULT) { host expr call GetThemeRect(hTheme, iPartId, iStateId, iPropId, &pRect) stdcall lib "uxtheme" }
     pub fn GetThemeMargins(hTheme ∈ shobjidl_core.HTHEME, hdc ∈ Option(windef.HDC), iPartId ∈ minwindef.INT, iStateId ∈ minwindef.INT, iPropId ∈ minwindef.INT, prc ∈ Option(ptr)) (pMargins ∈ MARGINS, r ∈ winnt.HRESULT) ensure hdc' ↦ _ { host expr call GetThemeMargins(hTheme, hdc, iPartId, iStateId, iPropId, prc, &pMargins) stdcall lib "uxtheme" }
     pub fn GetThemeMargins_prc(hTheme ∈ shobjidl_core.HTHEME, hdc ∈ Option(windef.HDC), iPartId ∈ minwindef.INT, iStateId ∈ minwindef.INT, iPropId ∈ minwindef.INT, prc ∈ windef.RECT) (pMargins ∈ MARGINS, r ∈ winnt.HRESULT) ensure hdc' ↦ _ { host expr call GetThemeMargins(hTheme, hdc, iPartId, iStateId, iPropId, &prc, &pMargins) stdcall lib "uxtheme" }
+    pub fn GetThemeIntList(hTheme ∈ shobjidl_core.HTHEME, iPartId ∈ minwindef.INT, iStateId ∈ minwindef.INT, iPropId ∈ minwindef.INT) (pIntList ∈ INTLIST, r ∈ winnt.HRESULT) { host expr call GetThemeIntList(hTheme, iPartId, iStateId, iPropId, &pIntList) stdcall lib "uxtheme" }
     pub fn GetThemePropertyOrigin(hTheme ∈ shobjidl_core.HTHEME, iPartId ∈ minwindef.INT, iStateId ∈ minwindef.INT, iPropId ∈ minwindef.INT) (pOrigin ∈ PROPERTYORIGIN, r ∈ winnt.HRESULT) { host expr call GetThemePropertyOrigin(hTheme, iPartId, iStateId, iPropId, &pOrigin) stdcall lib "uxtheme" }
     pub fn SetWindowTheme(hwnd ∈ windef.HWND, pszSubAppName ∈ Option(ptr), pszSubIdList ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call SetWindowTheme stdcall lib "uxtheme" }
     pub fn GetThemeSysColor(hTheme ∈ Option(shobjidl_core.HTHEME), iColorId ∈ minwindef.INT) (r ∈ windef.COLORREF) { host expr call GetThemeSysColor stdcall lib "uxtheme" }
@@ -213,7 +216,6 @@ module windows/uxtheme {
     pub BPAS_CUBIC = 2
     pub BPAS_SINE = 3
 }
-// left out, INTLIST: its field iValues is an array of INT, and only bytes are held inside a record: GetThemeIntList
 // left out, LOGFONTW: its field lfFaceName is an array of UTF-16, and only bytes are held inside a record: GetThemeFont, GetThemeSysFont
 // left out, UTF-16 text: DrawThemeText, DrawThemeTextEx, GetCurrentThemeName, GetThemeDocumentationProperty, GetThemeFilename, GetThemeString, GetThemeSysString, GetThemeTextExtent, OpenThemeData, OpenThemeDataEx, OpenThemeDataForDpi
 // left out, an address answered through a pointer: GetBufferedPaintBits, GetThemeStream

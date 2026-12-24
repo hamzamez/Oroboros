@@ -4,6 +4,8 @@ module windows/wdspxe {
     use windows/basetsd
     use windows/minwindef
     use windows/winnt
+    pub set PXE_ADDRESS = record { uFlags ∈ minwindef.ULONG, bAddress ∈ Array(0..255), uAddrLen ∈ minwindef.ULONG, uPort ∈ minwindef.USHORT }
+    repr PXE_ADDRESS c(uFlags, bAddress[16], uAddrLen, uPort)
     pub set PXE_BOOT_ACTION = 0..2^32-1
     pub set PXE_CALLBACK_TYPE = 0..2^32-1
     pub set PXE_GSI_TYPE = 0..2^32-1
@@ -13,6 +15,7 @@ module windows/wdspxe {
     pub set PXE_SEVERITY = 0..2^32-1
     pub fn PxeProviderEnumFirst() (phEnum ∈ Option(winnt.HANDLE), r ∈ minwindef.DWORD) { host expr call PxeProviderEnumFirst(&phEnum) stdcall lib "wdspxe" }
     pub fn PxeProviderEnumClose(hEnum ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call PxeProviderEnumClose stdcall lib "wdspxe" }
+    pub fn PxeSendReply(hClientRequest ∈ winnt.HANDLE, pPacket ∈ Array(0..255), pAddress ∈ PXE_ADDRESS) (r ∈ minwindef.DWORD) where len(pPacket) <= 2^32-1 ensure pPacket' == pPacket { host expr call PxeSendReply(hClientRequest, pPacket, len(pPacket), &pAddress) stdcall lib "wdspxe" }
     pub fn PxeAsyncRecvDone(hClientRequest ∈ winnt.HANDLE, Action ∈ PXE_BOOT_ACTION) (r ∈ minwindef.DWORD) { host expr call PxeAsyncRecvDone stdcall lib "wdspxe" }
     pub fn PxeProviderSetAttribute(hProvider ∈ winnt.HANDLE, Attribute ∈ PXE_PROVIDER_ATTRIBUTE, pParameterBuffer ∈ Array(0..255)) (r ∈ minwindef.DWORD) where len(pParameterBuffer) <= 2^32-1 ensure pParameterBuffer' == pParameterBuffer { host expr call PxeProviderSetAttribute(hProvider, Attribute, pParameterBuffer, len(pParameterBuffer)) stdcall lib "wdspxe" }
     pub fn PxeDhcpInitialize(pRecvPacket ∈ Array(0..255), pReplyPacket ∈ Array(0..255) inout) (puReplyPacketLen ∈ minwindef.ULONG, r ∈ minwindef.DWORD) where len(pRecvPacket) <= 2^32-1 && len(pReplyPacket) <= 2^32-1 ensure pRecvPacket' == pRecvPacket { host expr call PxeDhcpInitialize(pRecvPacket, len(pRecvPacket), pReplyPacket, len(pReplyPacket), &puReplyPacketLen) stdcall lib "wdspxe" }
@@ -66,7 +69,6 @@ module windows/wdspxe {
     pub PXE_PROV_FILTER_DHCP_ONLY = 1
     pub PXE_PROV_FILTER_PXE_ONLY = 2
 }
-// left out, PXE_ADDRESS: it holds a union no one member of which says it whole: PxeSendReply
 // left out, PXE_DHCPV6_NESTED_RELAY_MESSAGE: it holds an address, and a program has none to give: PxeDhcpv6CreateRelayRepl
 // left out, PXE_PROVIDER: it holds an address, and a program has none to give: PxeProviderFreeInfo
 // left out, SAL says _Outptr_opt_result_bytebuffer_ of a pointer, and no more: PxeDhcpGetOptionValue, PxeDhcpGetVendorOptionValue, PxeDhcpv6GetOptionValue, PxeDhcpv6GetVendorOptionValue

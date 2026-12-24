@@ -94,6 +94,48 @@ func alignUp(n, a int) int {
 	return (n + a - 1) / a * a
 }
 
+// units puts in place of a record's bit fields the integers that hold them, as Microsoft's compiler lays them: fields side by side whose types have one size share an integer of it while they fit, the first
+// in the lowest bits; a field of no width ends one. Each is a field `bits`, `bits2`, …, of its first's type, and Held says which bits are whose.
+func (m *Model) units(c *Rec) {
+	var out []Param
+	n, used, size := 0, 0, 0 // the integers so far; of the last, the bits taken and its own
+	for _, f := range c.Fields {
+		if f.Bits == "" {
+			out, size = append(out, f), 0
+			continue
+		}
+		z, err := m.SizeOf(f.Type)
+		w, err2 := m.eval(f.Bits)
+		if err != nil || err2 != nil || z.S != z.S86 || w > 8*z.S {
+			return // left as it is, and refused where it is laid
+		}
+		if w == 0 {
+			size = 0
+			continue
+		}
+		if size != z.S || used+w > 8*size || c.Union {
+			n, used, size = n+1, 0, z.S
+			name := "bits"
+			if n > 1 {
+				name = fmt.Sprintf("bits%d", n)
+			}
+			out = append(out, Param{Type: f.Type, Name: name})
+		}
+		if f.Name != "" {
+			u, at := &out[len(out)-1], strconv.Itoa(used)
+			if w > 1 {
+				at += ".." + strconv.Itoa(used+w-1)
+			}
+			if u.Held != "" {
+				u.Held += ", "
+			}
+			u.Held += f.Name + " " + at
+		}
+		used += w
+	}
+	c.Fields = out
+}
+
 func (m *Model) layout(tag string) *rlayout {
 	if l, ok := m.layouts[tag]; ok {
 		return l

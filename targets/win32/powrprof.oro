@@ -6,20 +6,44 @@ module windows/powrprof {
     use windows/minwindef
     use windows/winnt
     use windows/winreg
+    pub set GLOBAL_MACHINE_POWER_POLICY = record { Revision ∈ minwindef.ULONG, LidOpenWakeAc ∈ winnt.SYSTEM_POWER_STATE, LidOpenWakeDc ∈ winnt.SYSTEM_POWER_STATE, BroadcastCapacityResolution ∈ minwindef.ULONG }
+    repr GLOBAL_MACHINE_POWER_POLICY c(Revision, LidOpenWakeAc, LidOpenWakeDc, BroadcastCapacityResolution)
+    pub set GLOBAL_POWER_POLICY = record { user ∈ GLOBAL_USER_POWER_POLICY, mach ∈ GLOBAL_MACHINE_POWER_POLICY }
+    repr GLOBAL_POWER_POLICY c(user, mach)
+    pub set GLOBAL_USER_POWER_POLICY = record { Revision ∈ minwindef.ULONG, PowerButtonAc ∈ winnt.POWER_ACTION_POLICY, PowerButtonDc ∈ winnt.POWER_ACTION_POLICY, SleepButtonAc ∈ winnt.POWER_ACTION_POLICY, SleepButtonDc ∈ winnt.POWER_ACTION_POLICY, LidCloseAc ∈ winnt.POWER_ACTION_POLICY, LidCloseDc ∈ winnt.POWER_ACTION_POLICY, DischargePolicy ∈ Array(0..255), GlobalFlags ∈ minwindef.ULONG }
+    repr GLOBAL_USER_POWER_POLICY c(Revision, PowerButtonAc, PowerButtonDc, SleepButtonAc, SleepButtonDc, LidCloseAc, LidCloseDc, DischargePolicy[96], GlobalFlags)
+    pub set MACHINE_POWER_POLICY = record { Revision ∈ minwindef.ULONG, MinSleepAc ∈ winnt.SYSTEM_POWER_STATE, MinSleepDc ∈ winnt.SYSTEM_POWER_STATE, ReducedLatencySleepAc ∈ winnt.SYSTEM_POWER_STATE, ReducedLatencySleepDc ∈ winnt.SYSTEM_POWER_STATE, DozeTimeoutAc ∈ minwindef.ULONG, DozeTimeoutDc ∈ minwindef.ULONG, DozeS4TimeoutAc ∈ minwindef.ULONG, DozeS4TimeoutDc ∈ minwindef.ULONG, MinThrottleAc ∈ minwindef.UCHAR, MinThrottleDc ∈ minwindef.UCHAR, pad1 ∈ Array(0..255), OverThrottledAc ∈ winnt.POWER_ACTION_POLICY, OverThrottledDc ∈ winnt.POWER_ACTION_POLICY }
+    repr MACHINE_POWER_POLICY c(Revision, MinSleepAc, MinSleepDc, ReducedLatencySleepAc, ReducedLatencySleepDc, DozeTimeoutAc, DozeTimeoutDc, DozeS4TimeoutAc, DozeS4TimeoutDc, MinThrottleAc, MinThrottleDc, pad1[2], OverThrottledAc, OverThrottledDc)
+    pub set MACHINE_PROCESSOR_POWER_POLICY = record { Revision ∈ minwindef.ULONG, ProcessorPolicyAc ∈ winnt.PROCESSOR_POWER_POLICY, ProcessorPolicyDc ∈ winnt.PROCESSOR_POWER_POLICY }
+    repr MACHINE_PROCESSOR_POWER_POLICY c(Revision, ProcessorPolicyAc, ProcessorPolicyDc)
     pub set POWER_DATA_ACCESSOR = -2^31..2^31-1
+    pub set POWER_POLICY = record { user ∈ USER_POWER_POLICY, mach ∈ MACHINE_POWER_POLICY }
+    repr POWER_POLICY c(user, mach)
     pub set THERMAL_EVENT = record { Version ∈ minwindef.ULONG, Size ∈ minwindef.ULONG, Type ∈ minwindef.ULONG, Temperature ∈ minwindef.ULONG, TripPointTemperature ∈ minwindef.ULONG, Initiator ∈ basetsd.ULONG_PTR }
     repr THERMAL_EVENT c(Version, Size, Type, Temperature, TripPointTemperature, Initiator)
+    pub set USER_POWER_POLICY = record { Revision ∈ minwindef.ULONG, IdleAc ∈ winnt.POWER_ACTION_POLICY, IdleDc ∈ winnt.POWER_ACTION_POLICY, IdleTimeoutAc ∈ minwindef.ULONG, IdleTimeoutDc ∈ minwindef.ULONG, IdleSensitivityAc ∈ minwindef.UCHAR, IdleSensitivityDc ∈ minwindef.UCHAR, ThrottlePolicyAc ∈ minwindef.UCHAR, ThrottlePolicyDc ∈ minwindef.UCHAR, MaxSleepAc ∈ winnt.SYSTEM_POWER_STATE, MaxSleepDc ∈ winnt.SYSTEM_POWER_STATE, Reserved ∈ Array(0..255), VideoTimeoutAc ∈ minwindef.ULONG, VideoTimeoutDc ∈ minwindef.ULONG, SpindownTimeoutAc ∈ minwindef.ULONG, SpindownTimeoutDc ∈ minwindef.ULONG, OptimizeForPowerAc ∈ winnt.BOOLEAN, OptimizeForPowerDc ∈ winnt.BOOLEAN, FanThrottleToleranceAc ∈ minwindef.UCHAR, FanThrottleToleranceDc ∈ minwindef.UCHAR, ForcedThrottleAc ∈ minwindef.UCHAR, ForcedThrottleDc ∈ minwindef.UCHAR }
+    repr USER_POWER_POLICY c(Revision, IdleAc, IdleDc, IdleTimeoutAc, IdleTimeoutDc, IdleSensitivityAc, IdleSensitivityDc, ThrottlePolicyAc, ThrottlePolicyDc, MaxSleepAc, MaxSleepDc, Reserved[8], VideoTimeoutAc, VideoTimeoutDc, SpindownTimeoutAc, SpindownTimeoutDc, OptimizeForPowerAc, OptimizeForPowerDc, FanThrottleToleranceAc, FanThrottleToleranceDc, ForcedThrottleAc, ForcedThrottleDc)
     pub fn GetPwrDiskSpindownRange() (puiMax ∈ minwindef.UINT, puiMin ∈ minwindef.UINT, r ∈ winnt.BOOLEAN) { host expr call GetPwrDiskSpindownRange(&puiMax, &puiMin) stdcall lib "powrprof" }
+    pub fn ReadGlobalPwrPolicy() (pGlobalPowerPolicy ∈ GLOBAL_POWER_POLICY, r ∈ winnt.BOOLEAN) { host expr call ReadGlobalPwrPolicy(&pGlobalPowerPolicy) stdcall lib "powrprof" }
+    pub fn ReadPwrScheme(uiID ∈ minwindef.UINT) (pPowerPolicy ∈ POWER_POLICY, r ∈ winnt.BOOLEAN) { host expr call ReadPwrScheme(uiID, &pPowerPolicy) stdcall lib "powrprof" }
+    pub fn WriteGlobalPwrPolicy(pGlobalPowerPolicy ∈ GLOBAL_POWER_POLICY) (r ∈ winnt.BOOLEAN) { host expr call WriteGlobalPwrPolicy(&pGlobalPowerPolicy) stdcall lib "powrprof" }
     pub fn DeletePwrScheme(uiID ∈ minwindef.UINT) (r ∈ winnt.BOOLEAN) { host expr call DeletePwrScheme stdcall lib "powrprof" }
     pub fn GetActivePwrScheme() (puiID ∈ minwindef.UINT, r ∈ winnt.BOOLEAN) { host expr call GetActivePwrScheme(&puiID) stdcall lib "powrprof" }
     pub fn SetActivePwrScheme(uiID ∈ minwindef.UINT, pGlobalPowerPolicy ∈ Option(ptr), pPowerPolicy ∈ Option(ptr)) (r ∈ winnt.BOOLEAN) { host expr call SetActivePwrScheme stdcall lib "powrprof" }
+    pub fn SetActivePwrScheme_pGlobalPowerPolicy(uiID ∈ minwindef.UINT, pGlobalPowerPolicy ∈ GLOBAL_POWER_POLICY, pPowerPolicy ∈ Option(ptr)) (r ∈ winnt.BOOLEAN) { host expr call SetActivePwrScheme(uiID, &pGlobalPowerPolicy, pPowerPolicy) stdcall lib "powrprof" }
+    pub fn SetActivePwrScheme_pPowerPolicy(uiID ∈ minwindef.UINT, pGlobalPowerPolicy ∈ Option(ptr), pPowerPolicy ∈ POWER_POLICY) (r ∈ winnt.BOOLEAN) { host expr call SetActivePwrScheme(uiID, pGlobalPowerPolicy, &pPowerPolicy) stdcall lib "powrprof" }
     pub fn IsPwrSuspendAllowed() (r ∈ winnt.BOOLEAN) { host expr call IsPwrSuspendAllowed stdcall lib "powrprof" }
     pub fn IsPwrHibernateAllowed() (r ∈ winnt.BOOLEAN) { host expr call IsPwrHibernateAllowed stdcall lib "powrprof" }
     pub fn IsPwrShutdownAllowed() (r ∈ winnt.BOOLEAN) { host expr call IsPwrShutdownAllowed stdcall lib "powrprof" }
     pub fn IsAdminOverrideActive(papp ∈ winnt.ADMINISTRATOR_POWER_POLICY) (r ∈ winnt.BOOLEAN) { host expr call IsAdminOverrideActive(&papp) stdcall lib "powrprof" }
     pub fn SetSuspendState(bHibernate ∈ winnt.BOOLEAN, bForce ∈ winnt.BOOLEAN, bWakeupEventsDisabled ∈ winnt.BOOLEAN) (r ∈ winnt.BOOLEAN) { host expr call SetSuspendState stdcall lib "powrprof" }
+    pub fn GetCurrentPowerPolicies() (pGlobalPowerPolicy ∈ GLOBAL_POWER_POLICY, pPowerPolicy ∈ POWER_POLICY, r ∈ winnt.BOOLEAN) { host expr call GetCurrentPowerPolicies(&pGlobalPowerPolicy, &pPowerPolicy) stdcall lib "powrprof" }
     pub fn CanUserWritePwrScheme() (r ∈ winnt.BOOLEAN) { host expr call CanUserWritePwrScheme stdcall lib "powrprof" }
+    pub fn ReadProcessorPwrScheme(uiID ∈ minwindef.UINT) (pMachineProcessorPowerPolicy ∈ MACHINE_PROCESSOR_POWER_POLICY, r ∈ winnt.BOOLEAN) { host expr call ReadProcessorPwrScheme(uiID, &pMachineProcessorPowerPolicy) stdcall lib "powrprof" }
+    pub fn WriteProcessorPwrScheme(uiID ∈ minwindef.UINT, pMachineProcessorPowerPolicy ∈ MACHINE_PROCESSOR_POWER_POLICY) (r ∈ winnt.BOOLEAN) { host expr call WriteProcessorPwrScheme(uiID, &pMachineProcessorPowerPolicy) stdcall lib "powrprof" }
     pub fn ValidatePowerPolicies(pGlobalPowerPolicy ∈ Option(ptr), pPowerPolicy ∈ Option(ptr)) (r ∈ winnt.BOOLEAN) { host expr call ValidatePowerPolicies stdcall lib "powrprof" }
+    pub fn ValidatePowerPolicies_pGlobalPowerPolicy(pGlobalPowerPolicy ∈ GLOBAL_POWER_POLICY inout, pPowerPolicy ∈ Option(ptr)) (r ∈ winnt.BOOLEAN) { host expr call ValidatePowerPolicies(&pGlobalPowerPolicy, pPowerPolicy) stdcall lib "powrprof" }
+    pub fn ValidatePowerPolicies_pPowerPolicy(pGlobalPowerPolicy ∈ Option(ptr), pPowerPolicy ∈ POWER_POLICY inout) (r ∈ winnt.BOOLEAN) { host expr call ValidatePowerPolicies(pGlobalPowerPolicy, &pPowerPolicy) stdcall lib "powrprof" }
     pub fn PowerIsSettingRangeDefined(SubKeyGuid ∈ Option(ptr), SettingGuid ∈ Option(ptr)) (r ∈ winnt.BOOLEAN) { host expr call PowerIsSettingRangeDefined stdcall lib "powrprof" }
     pub fn PowerIsSettingRangeDefined_SubKeyGuid(SubKeyGuid ∈ guiddef.GUID, SettingGuid ∈ Option(ptr)) (r ∈ winnt.BOOLEAN) { host expr call PowerIsSettingRangeDefined(&SubKeyGuid, SettingGuid) stdcall lib "powrprof" }
     pub fn PowerIsSettingRangeDefined_SettingGuid(SubKeyGuid ∈ Option(ptr), SettingGuid ∈ guiddef.GUID) (r ∈ winnt.BOOLEAN) { host expr call PowerIsSettingRangeDefined(SubKeyGuid, &SettingGuid) stdcall lib "powrprof" }
@@ -201,9 +225,6 @@ module windows/powrprof {
     pub ACCESS_POWER_MODE = 26
     pub ACCESS_ACTIVE_OVERLAY_SCHEME = 27
 }
-// left out, GLOBAL_POWER_POLICY: its field user is a GLOBAL_USER_POWER_POLICY: its field DischargePolicy is an array of SYSTEM_POWER_LEVEL, and only bytes are held inside a record: GetCurrentPowerPolicies, ReadGlobalPwrPolicy, WriteGlobalPwrPolicy
-// left out, MACHINE_PROCESSOR_POWER_POLICY: PROCESSOR_POWER_POLICY has a field of bits: ReadProcessorPwrScheme, WriteProcessorPwrScheme
-// left out, POWER_POLICY: its field user is a USER_POWER_POLICY: its field Reserved is an array of ULONG, and only bytes are held inside a record: ReadPwrScheme
 // left out, THERMAL_EVENT: it holds an address, and a program has none to give: PowerReportThermalEvent
 // left out, UTF-16 text: DevicePowerSetDeviceState, PowerImportPowerScheme, WritePwrScheme
 // left out, an address answered through a pointer: EnumPwrSchemes, PowerDuplicateScheme

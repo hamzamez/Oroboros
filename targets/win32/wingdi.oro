@@ -134,17 +134,40 @@ module windows/wingdi {
     pub set COLOR16 = 0..2^16-1
     pub set COLORADJUSTMENT = record { caFlags ∈ minwindef.WORD, caIlluminantIndex ∈ minwindef.WORD, caRedGamma ∈ minwindef.WORD, caGreenGamma ∈ minwindef.WORD, caBlueGamma ∈ minwindef.WORD, caReferenceBlack ∈ minwindef.WORD, caReferenceWhite ∈ minwindef.WORD, caContrast ∈ winnt.SHORT, caBrightness ∈ winnt.SHORT, caColorfulness ∈ winnt.SHORT, caRedGreenTint ∈ winnt.SHORT }
     repr COLORADJUSTMENT c(caSize ∈ minwindef.WORD = size, caFlags, caIlluminantIndex, caRedGamma, caGreenGamma, caBlueGamma, caReferenceBlack, caReferenceWhite, caContrast, caBrightness, caColorfulness, caRedGreenTint)
+    pub set DESIGNVECTOR = record { dvReserved ∈ minwindef.DWORD, dvNumAxes ∈ minwindef.DWORD, dvValues ∈ Array(0..255) }
+    repr DESIGNVECTOR c(dvReserved, dvNumAxes, dvValues[64])
     pub set DEVMODEA = record { dmDeviceName ∈ Array(0..255), dmSpecVersion ∈ minwindef.WORD, dmDriverVersion ∈ minwindef.WORD, dmDriverExtra ∈ minwindef.WORD, dmFields ∈ minwindef.DWORD, dmPosition ∈ windef.POINTL, dmDisplayOrientation ∈ minwindef.DWORD, dmDisplayFixedOutput ∈ minwindef.DWORD, dmColor ∈ winnt.SHORT, dmDuplex ∈ winnt.SHORT, dmYResolution ∈ winnt.SHORT, dmTTOption ∈ winnt.SHORT, dmCollate ∈ winnt.SHORT, dmFormName ∈ Array(0..255), dmLogPixels ∈ minwindef.WORD, dmBitsPerPel ∈ minwindef.DWORD, dmPelsWidth ∈ minwindef.DWORD, dmPelsHeight ∈ minwindef.DWORD, dmDisplayFlags ∈ minwindef.DWORD, dmDisplayFrequency ∈ minwindef.DWORD, dmICMMethod ∈ minwindef.DWORD, dmICMIntent ∈ minwindef.DWORD, dmMediaType ∈ minwindef.DWORD, dmDitherType ∈ minwindef.DWORD, dmReserved1 ∈ minwindef.DWORD, dmReserved2 ∈ minwindef.DWORD, dmPanningWidth ∈ minwindef.DWORD, dmPanningHeight ∈ minwindef.DWORD }
     repr DEVMODEA c(dmDeviceName[32], dmSpecVersion, dmDriverVersion, dmSize ∈ minwindef.WORD = size, dmDriverExtra, dmFields, dmPosition, dmDisplayOrientation, dmDisplayFixedOutput, dmColor, dmDuplex, dmYResolution, dmTTOption, dmCollate, dmFormName[32], dmLogPixels, dmBitsPerPel, dmPelsWidth, dmPelsHeight, dmDisplayFlags, dmDisplayFrequency, dmICMMethod, dmICMIntent, dmMediaType, dmDitherType, dmReserved1, dmReserved2, dmPanningWidth, dmPanningHeight)
+    pub set DISPLAYCONFIG_2DREGION = record { cx ∈ basetsd.UINT32, cy ∈ basetsd.UINT32 }
+    repr DISPLAYCONFIG_2DREGION c(cx, cy)
     pub set DISPLAYCONFIG_DEVICE_INFO_HEADER = record { type ∈ DISPLAYCONFIG_DEVICE_INFO_TYPE, size_ ∈ basetsd.UINT32, adapterId ∈ winnt.LUID, id ∈ basetsd.UINT32 }
     repr DISPLAYCONFIG_DEVICE_INFO_HEADER c(type, size_, adapterId, id)
     pub set DISPLAYCONFIG_DEVICE_INFO_TYPE = -2^31..2^31-1
+    pub set DISPLAYCONFIG_MODE_INFO = record { infoType ∈ DISPLAYCONFIG_MODE_INFO_TYPE, id ∈ basetsd.UINT32, adapterId ∈ winnt.LUID, targetVideoSignalInfo ∈ DISPLAYCONFIG_VIDEO_SIGNAL_INFO }
+    repr DISPLAYCONFIG_MODE_INFO c(infoType, id, adapterId, targetVideoSignalInfo)
+    pub set DISPLAYCONFIG_MODE_INFO_TYPE = -2^31..2^31-1
+    pub set DISPLAYCONFIG_PATH_INFO = record { sourceInfo ∈ DISPLAYCONFIG_PATH_SOURCE_INFO, targetInfo ∈ DISPLAYCONFIG_PATH_TARGET_INFO, flags ∈ basetsd.UINT32 }
+    repr DISPLAYCONFIG_PATH_INFO c(sourceInfo, targetInfo, flags)
+    pub set DISPLAYCONFIG_PATH_SOURCE_INFO = record { adapterId ∈ winnt.LUID, id ∈ basetsd.UINT32, modeInfoIdx ∈ basetsd.UINT32, statusFlags ∈ basetsd.UINT32 }
+    repr DISPLAYCONFIG_PATH_SOURCE_INFO c(adapterId, id, modeInfoIdx, statusFlags)
+    pub set DISPLAYCONFIG_PATH_TARGET_INFO = record { adapterId ∈ winnt.LUID, id ∈ basetsd.UINT32, modeInfoIdx ∈ basetsd.UINT32, outputTechnology ∈ DISPLAYCONFIG_VIDEO_OUTPUT_TECHNOLOGY, rotation ∈ DISPLAYCONFIG_ROTATION, scaling ∈ DISPLAYCONFIG_SCALING, refreshRate ∈ DISPLAYCONFIG_RATIONAL, scanLineOrdering ∈ DISPLAYCONFIG_SCANLINE_ORDERING, targetAvailable ∈ minwindef.BOOL, statusFlags ∈ basetsd.UINT32 }
+    repr DISPLAYCONFIG_PATH_TARGET_INFO c(adapterId, id, modeInfoIdx, outputTechnology, rotation, scaling, refreshRate, scanLineOrdering, targetAvailable, statusFlags)
+    pub set DISPLAYCONFIG_RATIONAL = record { Numerator ∈ basetsd.UINT32, Denominator ∈ basetsd.UINT32 }
+    repr DISPLAYCONFIG_RATIONAL c(Numerator, Denominator)
+    pub set DISPLAYCONFIG_ROTATION = -2^31..2^31-1
+    pub set DISPLAYCONFIG_SCALING = -2^31..2^31-1
+    pub set DISPLAYCONFIG_SCANLINE_ORDERING = -2^31..2^31-1
+    pub set DISPLAYCONFIG_VIDEO_OUTPUT_TECHNOLOGY = -2^31..2^31-1
+    pub set DISPLAYCONFIG_VIDEO_SIGNAL_INFO = record { pixelRate ∈ basetsd.UINT64, hSyncFreq ∈ DISPLAYCONFIG_RATIONAL, vSyncFreq ∈ DISPLAYCONFIG_RATIONAL, activeSize ∈ DISPLAYCONFIG_2DREGION, totalSize ∈ DISPLAYCONFIG_2DREGION, videoStandard ∈ basetsd.UINT32, scanLineOrdering ∈ DISPLAYCONFIG_SCANLINE_ORDERING }
+    repr DISPLAYCONFIG_VIDEO_SIGNAL_INFO c(pixelRate, hSyncFreq, vSyncFreq, activeSize, totalSize, videoStandard, scanLineOrdering)
     pub set DISPLAY_DEVICEA = record { DeviceName ∈ Array(0..255), DeviceString ∈ Array(0..255), StateFlags ∈ minwindef.DWORD, DeviceID ∈ Array(0..255), DeviceKey ∈ Array(0..255) }
     repr DISPLAY_DEVICEA c(cb ∈ minwindef.DWORD = size, DeviceName[32], DeviceString[128], StateFlags, DeviceID[128], DeviceKey[128])
     pub set ENHMETAHEADER = record { iType ∈ minwindef.DWORD, nSize ∈ minwindef.DWORD, rclBounds ∈ windef.RECTL, rclFrame ∈ windef.RECTL, dSignature ∈ minwindef.DWORD, nVersion ∈ minwindef.DWORD, nBytes ∈ minwindef.DWORD, nRecords ∈ minwindef.DWORD, nHandles ∈ minwindef.WORD, sReserved ∈ minwindef.WORD, nDescription ∈ minwindef.DWORD, offDescription ∈ minwindef.DWORD, nPalEntries ∈ minwindef.DWORD, szlDevice ∈ windef.SIZE, szlMillimeters ∈ windef.SIZE, cbPixelFormat ∈ minwindef.DWORD, offPixelFormat ∈ minwindef.DWORD, bOpenGL ∈ minwindef.DWORD, szlMicrometers ∈ windef.SIZE }
     repr ENHMETAHEADER c(iType, nSize, rclBounds, rclFrame, dSignature, nVersion, nBytes, nRecords, nHandles, sReserved, nDescription, offDescription, nPalEntries, szlDevice, szlMillimeters, cbPixelFormat, offPixelFormat, bOpenGL, szlMicrometers)
     pub set ENUMLOGFONTEXA = record { elfLogFont ∈ LOGFONTA, elfFullName ∈ Array(0..255), elfStyle ∈ Array(0..255), elfScript ∈ Array(0..255) }
     repr ENUMLOGFONTEXA c(elfLogFont, elfFullName[64], elfStyle[32], elfScript[32])
+    pub set ENUMLOGFONTEXDVA = record { elfEnumLogfontEx ∈ ENUMLOGFONTEXA, elfDesignVector ∈ DESIGNVECTOR }
+    repr ENUMLOGFONTEXDVA c(elfEnumLogfontEx, elfDesignVector)
     pub set FIXED = record { fract ∈ minwindef.WORD, value ∈ winnt.SHORT }
     repr FIXED c(fract, value)
     pub set FXPT2DOT30 = -2^31..2^31-1
@@ -188,8 +211,6 @@ module windows/wingdi {
     repr TEXTMETRICW c(tmHeight, tmAscent, tmDescent, tmInternalLeading, tmExternalLeading, tmAveCharWidth, tmMaxCharWidth, tmWeight, tmOverhang, tmDigitizedAspectX, tmDigitizedAspectY, tmFirstChar, tmLastChar, tmDefaultChar, tmBreakChar, tmItalic, tmUnderlined, tmStruckOut, tmPitchAndFamily, tmCharSet)
     pub set TRIVERTEX = record { x ∈ winnt.LONG, y ∈ winnt.LONG, Red ∈ COLOR16, Green ∈ COLOR16, Blue ∈ COLOR16, Alpha ∈ COLOR16 }
     repr TRIVERTEX c(x, y, Red, Green, Blue, Alpha)
-    pub set WGLSWAP = record { hdc ∈ Option(windef.HDC), uiFlags ∈ minwindef.UINT }
-    repr WGLSWAP c(hdc, uiFlags)
     pub fn AddFontResourceA(a1 ∈ String) (r ∈ minwindef.INT) where nulfree(a1) ensure a1' ↦ _ { host expr call AddFontResourceA stdcall lib "gdi32" }
     pub fn AnimatePalette(hPal ∈ windef.HPALETTE, iStartIndex ∈ minwindef.UINT, cEntries ∈ minwindef.UINT, ppe ∈ Array(0..255)) (r ∈ minwindef.BOOL) where 4 * cEntries <= len(ppe) ensure ppe' == ppe { host expr call AnimatePalette stdcall lib "gdi32" }
     pub fn Arc(hdc ∈ windef.HDC, x1 ∈ minwindef.INT, y1 ∈ minwindef.INT, x2 ∈ minwindef.INT, y2 ∈ minwindef.INT, x3 ∈ minwindef.INT, y3 ∈ minwindef.INT, x4 ∈ minwindef.INT, y4 ∈ minwindef.INT) (r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call Arc stdcall lib "gdi32" }
@@ -309,6 +330,7 @@ module windows/wingdi {
     pub fn RemoveFontResourceExA(name ∈ String, fl ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(name) { host expr call RemoveFontResourceExA(name, fl, NULL) stdcall lib "gdi32" }
     pub fn AddFontMemResourceEx(pFileView ∈ Array(0..255), pNumFonts ∈ minwindef.DWORD inout) (r ∈ Option(winnt.HANDLE)) where len(pFileView) <= 2^32-1 ensure pFileView' == pFileView && pFileView' ↦ _ { host expr call AddFontMemResourceEx(pFileView, len(pFileView), NULL, &pNumFonts) stdcall lib "gdi32" niche NULL }
     pub fn RemoveFontMemResourceEx(h ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call RemoveFontMemResourceEx stdcall lib "gdi32" }
+    pub fn CreateFontIndirectExA(a1 ∈ ENUMLOGFONTEXDVA) (r ∈ Option(windef.HFONT)) { host expr call CreateFontIndirectExA(&a1) stdcall lib "gdi32" niche NULL }
     pub fn GetViewportExtEx(hdc ∈ windef.HDC) (lpsize ∈ windef.SIZE, r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call GetViewportExtEx(hdc, &lpsize) stdcall lib "gdi32" }
     pub fn GetViewportOrgEx(hdc ∈ windef.HDC) (lppoint ∈ windef.POINT, r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call GetViewportOrgEx(hdc, &lppoint) stdcall lib "gdi32" }
     pub fn GetWindowExtEx(hdc ∈ windef.HDC) (lpsize ∈ windef.SIZE, r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call GetWindowExtEx(hdc, &lpsize) stdcall lib "gdi32" }
@@ -470,7 +492,6 @@ module windows/wingdi {
     pub fn wglSetLayerPaletteEntries(a1 ∈ windef.HDC, a2 ∈ minwindef.INT, a3 ∈ minwindef.INT, a4 ∈ minwindef.INT, a5 ∈ windef.COLORREF inout) (r ∈ minwindef.INT) ensure a1' ↦ _ { host expr call wglSetLayerPaletteEntries(a1, a2, a3, a4, &a5) stdcall lib "opengl32" }
     pub fn wglRealizeLayerPalette(a1 ∈ windef.HDC, a2 ∈ minwindef.INT, a3 ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) ensure a1' ↦ _ { host expr call wglRealizeLayerPalette stdcall lib "opengl32" }
     pub fn wglSwapLayerBuffers(a1 ∈ windef.HDC, a2 ∈ minwindef.UINT) (r ∈ minwindef.BOOL) ensure a1' ↦ _ { host expr call wglSwapLayerBuffers stdcall lib "opengl32" }
-    pub fn wglSwapMultipleBuffers(a1 ∈ minwindef.UINT, a2 ∈ WGLSWAP) (r ∈ minwindef.DWORD) { host expr call wglSwapMultipleBuffers(a1, &a2) stdcall lib "opengl32" }
     pub R2_BLACK = 1
     pub R2_NOTMERGEPEN = 2
     pub R2_MASKNOTPEN = 3
@@ -1973,13 +1994,13 @@ module windows/wingdi {
 }
 // left out, BITMAP: it holds an address, and a program has none to give: CreateBitmapIndirect
 // left out, BITMAPINFO: its last field, bmiColors, is as long as the rest of it: CreateDIBSection, StretchDIBits
-// left out, CHARSETINFO: its field fs is a FONTSIGNATURE: its field fsUsb is an array of DWORD, and only bytes are held inside a record: TranslateCharsetInfo
-// left out, ENUMLOGFONTEXDVA: its field elfDesignVector is a DESIGNVECTOR: its field dvValues is an array of LONG, and only bytes are held inside a record: CreateFontIndirectExA
+// left out, CHARSETINFO: its field fs is a FONTSIGNATURE: its layout is one `repr` cannot say: TranslateCharsetInfo
 // left out, GCP_RESULTSA: it holds an address, and a program has none to give: GetCharacterPlacementA
 // left out, HANDLETABLE: it holds an address, and a program has none to give: PlayEnhMetaFileRecord, PlayMetaFileRecord
 // left out, POLYTEXTA: it holds an address, and a program has none to give: PolyTextOutA
 // left out, SAL says _At_ of a pointer, and no more: GetDIBits
 // left out, XFORM: its field eM11 is a floating-point number: CombineTransform, GetWorldTransform, SetWorldTransform
+// left out, a count beside it says how many it is, which SAL does not tie to it: wglSwapMultipleBuffers
 // left out, a count written _Inexpressible_(2 *sizeof(WORD) + plpal->palNumEntries *sizeof(PALETTEENTRY)): CreatePalette
 // left out, a floating-point number, which no C call takes here: AngleArc, GetMiterLimit, SetMiterLimit, wglUseFontOutlinesA
 // left out, a pointer to what the header does not say: CreateDIBPatternBrushPt, GdiGradientFill, GradientFill, SetDIBits, SetDIBitsToDevice

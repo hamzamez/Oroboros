@@ -402,6 +402,9 @@ module windows/winuser {
     repr INPUT_MESSAGE_SOURCE c(deviceType, originId)
     pub set LASTINPUTINFO = record { dwTime ∈ minwindef.DWORD }
     repr LASTINPUTINFO c(cbSize ∈ minwindef.UINT = size, dwTime)
+    // MENUBARINFO.bits, by its bits: fBarFocused 0, fFocused 1, fUnused 2..31
+    pub set MENUBARINFO = record { rcBar ∈ windef.RECT, hMenu ∈ Option(windef.HMENU), hwndMenu ∈ Option(windef.HWND), bits ∈ minwindef.BOOL }
+    repr MENUBARINFO c(cbSize ∈ minwindef.DWORD = size, rcBar, hMenu, hwndMenu, bits)
     pub set MENUINFO = record { fMask ∈ minwindef.DWORD, dwStyle ∈ minwindef.DWORD, cyMax ∈ minwindef.UINT, hbrBack ∈ Option(windef.HBRUSH), dwContextHelpID ∈ minwindef.DWORD, dwMenuData ∈ basetsd.ULONG_PTR }
     repr MENUINFO c(cbSize ∈ minwindef.DWORD = size, fMask, dwStyle, cyMax, hbrBack, dwContextHelpID, dwMenuData)
     pub set MOUSEMOVEPOINT = record { x ∈ minwindef.INT, y ∈ minwindef.INT, time ∈ minwindef.DWORD, dwExtraInfo ∈ basetsd.ULONG_PTR }
@@ -425,11 +428,15 @@ module windows/winuser {
     repr RAWINPUT c(header, usFlags, ulButtons, ulRawButtons, lLastX, lLastY, ulExtraInformation)
     pub set RAWINPUTHEADER = record { dwType ∈ minwindef.DWORD, dwSize ∈ minwindef.DWORD, hDevice ∈ Option(winnt.HANDLE), wParam ∈ minwindef.WPARAM }
     repr RAWINPUTHEADER c(dwType, dwSize, hDevice, wParam)
+    pub set SCROLLBARINFO = record { rcScrollBar ∈ windef.RECT, dxyLineButton ∈ minwindef.INT, xyThumbTop ∈ minwindef.INT, xyThumbBottom ∈ minwindef.INT, reserved ∈ minwindef.INT, rgstate ∈ Array(0..255) }
+    repr SCROLLBARINFO c(cbSize ∈ minwindef.DWORD = size, rcScrollBar, dxyLineButton, xyThumbTop, xyThumbBottom, reserved, rgstate[24])
     pub set SCROLLINFO = record { fMask ∈ minwindef.UINT, nMin ∈ minwindef.INT, nMax ∈ minwindef.INT, nPage ∈ minwindef.UINT, nPos ∈ minwindef.INT, nTrackPos ∈ minwindef.INT }
     repr SCROLLINFO c(cbSize ∈ minwindef.UINT = size, fMask, nMin, nMax, nPage, nPos, nTrackPos)
     pub set SYNTHETIC_DEVICE_CREATION_OPTIONS = -2^31..2^31-1
     pub set SYNTHETIC_DEVICE_CREATION_PARAMS = record { pointerType ∈ POINTER_INPUT_TYPE, maxCount ∈ minwindef.ULONG, feedbackMode ∈ POINTER_FEEDBACK_MODE, hMonitor ∈ Option(windef.HMONITOR), deviceWidth ∈ minwindef.ULONG, deviceHeight ∈ minwindef.ULONG, options ∈ SYNTHETIC_DEVICE_CREATION_OPTIONS }
     repr SYNTHETIC_DEVICE_CREATION_PARAMS c(pointerType, maxCount, feedbackMode, hMonitor, deviceWidth, deviceHeight, options)
+    pub set TITLEBARINFO = record { rcTitleBar ∈ windef.RECT, rgstate ∈ Array(0..255) }
+    repr TITLEBARINFO c(cbSize ∈ minwindef.DWORD = size, rcTitleBar, rgstate[24])
     pub set TOOLTIP_DISMISS_FLAGS = -2^31..2^31-1
     pub set TOUCHPAD_ACTION = -2^31..2^31-1
     pub set TOUCH_HIT_TESTING_INPUT = record { pointerId ∈ basetsd.UINT32, point ∈ windef.POINT, boundingBox ∈ windef.RECT, nonOccludedBoundingBox ∈ windef.RECT, orientation ∈ basetsd.UINT32 }
@@ -876,6 +883,10 @@ module windows/winuser {
     pub fn EnumDisplayDevicesA(lpDevice ∈ String, iDevNum ∈ minwindef.DWORD, lpDisplayDevice ∈ wingdi.DISPLAY_DEVICEA inout, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(lpDevice) ensure lpDevice' ↦ _ { host expr call EnumDisplayDevicesA(lpDevice, iDevNum, &lpDisplayDevice, dwFlags) stdcall lib "user32" }
     pub fn EnumDisplayDevicesA_null(iDevNum ∈ minwindef.DWORD, lpDisplayDevice ∈ wingdi.DISPLAY_DEVICEA inout, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call EnumDisplayDevicesA(NULL, iDevNum, &lpDisplayDevice, dwFlags) stdcall lib "user32" }
     pub fn GetDisplayConfigBufferSizes(flags ∈ basetsd.UINT32) (numPathArrayElements ∈ basetsd.UINT32, numModeInfoArrayElements ∈ basetsd.UINT32, r ∈ winnt.LONG) { host expr call GetDisplayConfigBufferSizes(flags, &numPathArrayElements, &numModeInfoArrayElements) stdcall lib "user32" }
+    pub fn SetDisplayConfig(numPathArrayElements ∈ basetsd.UINT32, pathArray ∈ Array(0..255), numModeInfoArrayElements ∈ basetsd.UINT32, modeInfoArray ∈ Array(0..255), flags ∈ basetsd.UINT32) (r ∈ winnt.LONG) where 72 * numPathArrayElements <= len(pathArray) && 64 * numModeInfoArrayElements <= len(modeInfoArray) ensure pathArray' == pathArray && modeInfoArray' == modeInfoArray { host expr call SetDisplayConfig stdcall lib "user32" }
+    pub fn SetDisplayConfig_null_pathArray(numPathArrayElements ∈ basetsd.UINT32, numModeInfoArrayElements ∈ basetsd.UINT32, modeInfoArray ∈ Array(0..255), flags ∈ basetsd.UINT32) (r ∈ winnt.LONG) where numPathArrayElements == 0 && 64 * numModeInfoArrayElements <= len(modeInfoArray) ensure modeInfoArray' == modeInfoArray { host expr call SetDisplayConfig(numPathArrayElements, NULL, numModeInfoArrayElements, modeInfoArray, flags) stdcall lib "user32" }
+    pub fn SetDisplayConfig_null_modeInfoArray(numPathArrayElements ∈ basetsd.UINT32, pathArray ∈ Array(0..255), numModeInfoArrayElements ∈ basetsd.UINT32, flags ∈ basetsd.UINT32) (r ∈ winnt.LONG) where 72 * numPathArrayElements <= len(pathArray) && numModeInfoArrayElements == 0 ensure pathArray' == pathArray { host expr call SetDisplayConfig(numPathArrayElements, pathArray, numModeInfoArrayElements, NULL, flags) stdcall lib "user32" }
+    pub fn SetDisplayConfig_null_tables(numPathArrayElements ∈ basetsd.UINT32, numModeInfoArrayElements ∈ basetsd.UINT32, flags ∈ basetsd.UINT32) (r ∈ winnt.LONG) where numPathArrayElements == 0 && numModeInfoArrayElements == 0 { host expr call SetDisplayConfig(numPathArrayElements, NULL, numModeInfoArrayElements, NULL, flags) stdcall lib "user32" }
     pub fn DisplayConfigGetDeviceInfo(requestPacket ∈ wingdi.DISPLAYCONFIG_DEVICE_INFO_HEADER inout) (r ∈ winnt.LONG) { host expr call DisplayConfigGetDeviceInfo(&requestPacket) stdcall lib "user32" }
     pub fn DisplayConfigSetDeviceInfo(setPacket ∈ wingdi.DISPLAYCONFIG_DEVICE_INFO_HEADER) (r ∈ winnt.LONG) { host expr call DisplayConfigSetDeviceInfo(&setPacket) stdcall lib "user32" }
     pub fn SystemParametersInfoA(uiAction ∈ minwindef.UINT, uiParam ∈ minwindef.UINT, pvParam ∈ Option(ptr), fWinIni ∈ minwindef.UINT) (r ∈ minwindef.BOOL) { host expr call SystemParametersInfoA stdcall lib "user32" }
@@ -916,6 +927,9 @@ module windows/winuser {
     pub fn GetWindowModuleFileNameA(hwnd ∈ windef.HWND, pszFileName ∈ Array(0..255) inout) (r ∈ minwindef.UINT) where len(pszFileName) <= 2^32-1 { host expr call GetWindowModuleFileNameA(hwnd, pszFileName, len(pszFileName)) stdcall lib "user32" }
     pub fn GetCursorInfo(pci ∈ CURSORINFO inout) (r ∈ minwindef.BOOL) { host expr call GetCursorInfo(&pci) stdcall lib "user32" }
     pub fn GetWindowInfo(hwnd ∈ windef.HWND, pwi ∈ WINDOWINFO inout) (r ∈ minwindef.BOOL) { host expr call GetWindowInfo(hwnd, &pwi) stdcall lib "user32" }
+    pub fn GetTitleBarInfo(hwnd ∈ windef.HWND, pti ∈ TITLEBARINFO inout) (r ∈ minwindef.BOOL) { host expr call GetTitleBarInfo(hwnd, &pti) stdcall lib "user32" }
+    pub fn GetMenuBarInfo(hwnd ∈ windef.HWND, idObject ∈ winnt.LONG, idItem ∈ winnt.LONG, pmbi ∈ MENUBARINFO inout) (r ∈ minwindef.BOOL) { host expr call GetMenuBarInfo(hwnd, idObject, idItem, &pmbi) stdcall lib "user32" }
+    pub fn GetScrollBarInfo(hwnd ∈ windef.HWND, idObject ∈ winnt.LONG, psbi ∈ SCROLLBARINFO inout) (r ∈ minwindef.BOOL) { host expr call GetScrollBarInfo(hwnd, idObject, &psbi) stdcall lib "user32" }
     pub fn GetComboBoxInfo(hwndCombo ∈ windef.HWND, pcbi ∈ COMBOBOXINFO inout) (r ∈ minwindef.BOOL) { host expr call GetComboBoxInfo(hwndCombo, &pcbi) stdcall lib "user32" }
     pub fn GetAncestor(hwnd ∈ windef.HWND, gaFlags ∈ minwindef.UINT) (r ∈ Option(windef.HWND)) { host expr call GetAncestor stdcall lib "user32" niche NULL }
     pub fn RealChildWindowFromPoint(hwndParent ∈ windef.HWND, ptParentClientCoords ∈ windef.POINT) (r ∈ Option(windef.HWND)) { host expr call RealChildWindowFromPoint stdcall lib "user32" niche NULL }
@@ -3911,21 +3925,17 @@ module windows/winuser {
     pub MSO_SIZE_BOTTOMRIGHT = 8
     pub MSO_MOVE = 9
 }
-// left out, MENUBARINFO: MENUBARINFO has a field of bits: GetMenuBarInfo
 // left out, MSGBOXPARAMSA: it holds an address, and a program has none to give: MessageBoxIndirectA
 // left out, POINTER_TOUCH_INFO: it holds an address, and a program has none to give: InjectTouchInput
 // left out, POINTER_TYPE_INFO: it holds an address, and a program has none to give: InjectSyntheticPointerInput
 // left out, RAWINPUTDEVICE: it holds an address, and a program has none to give: RegisterRawInputDevices
-// left out, SAL says _When_ of a pointer, and no more: DrawTextExA
-// left out, SCROLLBARINFO: its field rgstate is an array of DWORD, and only bytes are held inside a record: GetScrollBarInfo
-// left out, TITLEBARINFO: its field rgstate is an array of DWORD, and only bytes are held inside a record: GetTitleBarInfo
+// left out, SAL says _When_ of a pointer, and no more: DrawTextExA, QueryDisplayConfig
 // left out, UPDATELAYEREDWINDOWINFO: it holds an address, and a program has none to give: UpdateLayeredWindowIndirect
 // left out, UTF-16 text: InternalGetWindowText, ShutdownBlockReasonCreate, ToUnicode, ToUnicodeEx
 // left out, WNDCLASSEXA: it holds an address, and a program has none to give: RegisterClassExA
 // left out, a count written _Inexpressible_(strlen(pSrc) + 1): CharToOemA, OemToCharA
 // left out, a pointer to what the header does not say: CreateCursor, LoadMenuIndirectA, RegisterDeviceNotificationA
 // left out, a pointer whose direction the header does not say: ApplyWindowAction
-// left out, a table of DISPLAYCONFIG_PATH_INFO, and a C table here is of bytes: QueryDisplayConfig, SetDisplayConfig
 // left out, a table of INPUT, and a C table here is of bytes: SendInput
 // left out, a table of MOUSEMOVEPOINT, and a C table here is of bytes: GetMouseMovePointsEx
 // left out, a table of POINTER_DEVICE_INFO, and a C table here is of bytes: GetPointerDevice

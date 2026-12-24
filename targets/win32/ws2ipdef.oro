@@ -1,0 +1,8 @@
+// ws2ipdef.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/ws2ipdef.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/ws2ipdef {
+    use windows/minwindef
+    use windows/ws2def
+    pub set SOCKADDR_IN6_LH = record { sin6_family ∈ ws2def.ADDRESS_FAMILY, sin6_port ∈ minwindef.USHORT, sin6_flowinfo ∈ minwindef.ULONG, sin6_addr ∈ Array(0..255), sin6_scope_id ∈ minwindef.ULONG }
+    repr SOCKADDR_IN6_LH c(sin6_family, sin6_port, sin6_flowinfo, sin6_addr[16], sin6_scope_id)
+}

@@ -3,8 +3,9 @@
 Status: **rewritten 2026-11-29 for the sort ℚ** ([ADR 0188](../decisions/0188-the-numeric-sort-is-the-field-q.md)),
 which amends ADR 0086. **Built** ([quotients-2026-11-29](../../gauntlet/results/quotients-2026-11-29.md),
 [rational-2026-11-29](../../gauntlet/results/rational-2026-11-29.md)): the sort, `÷`, `fixed(d, R)`, the denominator
-fact, the scaled word for any denominator and the rational of any size (§10's steps 1, 2 and 4, and 3's set). **Not
-built**: `float`, numerals in a base, a number in a table, a map, a cell or a host call; each says so in its place.
+fact, the scaled word for any denominator and the rational of any size (§10's steps 1, 2 and 4, and 3's set). `float(2, p, emin, emax)` inside F64 is built
+([ADR 0291](../decisions/0291-a-format-within-f64-is-a-set-held-as-a-double.md), 2026-12-24). **Not
+built**: a `float` outside F64, numerals in a base, a number in a table, a map, a cell or a host call; each says so in its place.
 This file says what a number
 means on every target, independently of any. [floats-research.md](../floats-research.md) and
 [bases-research.md](../bases-research.md) are the derivations. Where this file and the code disagree on what
@@ -67,7 +68,7 @@ a tie to even being m even in the cell's generator (bases-research Theorem 4). B
 | `lo..hi` (integers) | {n ∈ ℤ : lo ≤ n ≤ hi} | G = ℤ |
 | `fixed(d, lo..hi)` | {x ∈ G(d) : lo ≤ x ≤ hi} | G = G(d) |
 | `D(k, R)`; `Q(k, R)` (not built) | `fixed(10^k, R)`, `fixed(2^k, R)` | abbreviations |
-| `float(b, p, emin, emax)` (not built but F64) | {m·b^(e−p+1) : \|m\| < bᵖ, emin ≤ e ≤ emax} | G = float(b, p, emin, +∞); bounds ±(b − b^(1−p))·b^emax |
+| `float(b, p, emin, emax)` (built where it lies in F64) | {m·b^(e−p+1) : \|m\| < bᵖ, emin ≤ e ≤ emax} | G = float(b, p, emin, +∞); bounds ±(b − b^(1−p))·b^emax |
 | `F(p, emin, emax)` | `float(2, p, emin, emax)` | an abbreviation |
 | `F64` = `F(53, -1022, 1023)` | binary64's finite values, subnormals included, one zero | as above |
 | `F32` = `F(24, -126, 127)` | binary32's | as above |
@@ -275,10 +276,18 @@ from 0, each conversion's integer in ±2⁵³, a rounding onto F64 ∩ [lo, hi] 
 F64 ∩ [lo, hi] at its definition, and a parameter F64 ∩ [lo, hi] at every call (ADR 0028). An export's
 F64 is assumed of its arguments.
 
+**A format within F64** (ADR 0291), `set F32 = float(2, 24, -126, 127)`, C's `float`, which `lib/num` names `num.F32`: a set of numbers and no sort, its elements held as doubles and narrowed where C has a `float`, at a call, in a struct
+and in a cell. x ∈ F is an obligation beside x's interval, decided by the format of what x is made from (`ir/format.go`): what a rounding onto F gives, a constant of it, an integer n with |n| ≤ 2ᵖ, a negation, a join, an element of a table of these.
+- **round(F, a ∘ b) for a, b ∈ F and ∘ one of + − × ÷ is the double's operation, rounded onto F**, which is the one rounding where 53 ≥ 2p + 2 (Figueroa 1995), with the exponents' own condition for what is subnormal in F. Of two doubles that are not in F it is two roundings and not always the one, so it is
+  refused: `round(F32, a * b)` of doubles says to round each onto F32 first, or to write `round(F32, round(F64, a * b))`.
+- A `float` past F64, `fp128`'s or a decimal one, is refused saying so.
+
 **In a claim** a double is an integer of the grid it lies in: φ(x) = x·u, with u a multiple of 2¹⁰⁷⁴, embeds (F64, +, ≤) in (ℤ, +, ≤), an integer n beside it is n·u, and Presburger's procedures decide a
 linear claim of the two (`ir/dgrid.go`, [doubleclaim](../../gauntlet/results/doubleclaim-2026-12-24.md)). A product of doubles, and the host's double (§6.3), are terms of which nothing is known.
 
 ### 6.3 The host's double
+
+LLVM's are two, `llvm.double` and `llvm.float`, C's: a number given at `llvm.float` is owed to be in float(2, 24, −126, 127), and `num.of_double` leads back from both.
 
 A host's double is a set of its own, `go.float64`, `java.double` and JavaScript's `js.number`: it holds NaN, ±∞ and
 two zeros beside F64's values. **F64 ⊆ it**, an axiom of each target's file, so a number is given to the host as it is,
@@ -429,4 +438,4 @@ ADR 0188 item 6, each step with its planted faults, the specification above firs
 3. **`fixed(d, R)`** at every claim `D` has, D an abbreviation of it, ~~done~~ (2026-11-29); ~~`num.base` and
    `num.sexagesimal`; YBC 7289's 1;24,51,10 the first program~~ done (2026-11-30, `examples/num/ybc7289.oro`).
 4. ~~**The rational of any size**, its report and `-words`, on four targets; then `harmonic`~~ done (2026-11-29).
-5. **`float(b, p, emin, emax)`**, when a program needs a decimal format.
+5. **`float(b, p, emin, emax)`**: ~~inside F64~~ done (2026-12-24, [float](../../gauntlet/results/float-2026-12-24.md)); a decimal format when a program needs one.

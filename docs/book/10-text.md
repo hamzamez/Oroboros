@@ -1259,8 +1259,9 @@ replaces anything that is not well-formed UTF-8 with the character U+FFFD, `�`
 reserves for "something unreadable was here". It never fails. `strings.ToUpper` needed no such
 step, because Go's source shows it always produces valid text, and its declaration says so.
 
-JavaScript's strings are bigger than `String` too, in a way of their own. They are made of 16-bit units, and a
-character such as `😀` takes two (section 10.8). `slice` may cut between them, and leave half of one:
+JavaScript's strings are bigger than `String` too, in a way of their own. They are made of 16-bit
+units, and a character such as `😀` takes two of them (§10.8). JavaScript's `slice` counts in
+units, so it may cut between the two and leave half a character:
 
 <!-- file docs/book/code/text/half.oro -->
 ```oro
@@ -1281,8 +1282,67 @@ no text
 �ABC
 ```
 
-So the browser's set is `js.DOMString`, by the name the web's standards give it, and **`js.text`** brings one into
-`String`, each half on its own as U+FFFD. What a page answers, a box's `value` or a key's name, is a `js.DOMString`.
+Half a character is a JavaScript string and no text. So the browser's set has a name of its own,
+`js.DOMString`, which is what the web's standards call it, and **`js.text`** brings one into
+`String`: a half that stands alone becomes U+FFFD, as with `go.text`. `js.valid` asks first
+whether anything would be replaced. What a page answers, the `value` of a box or the name of a
+key, is a `js.DOMString`.
+
+### Comparing needs no step
+
+Joining a host's string to a `String` needs `go.text` or `js.text`, because what comes out must be
+a text. Comparing does not. Every `String` is one of the host's strings, so **a `String` and a
+host's string are compared as two of the host's**, and `==` is written between them as it stands:
+
+<!-- file docs/book/code/text/same.oro -->
+```oro
+use io
+use go
+use go/strings
+
+export fn main() {
+    twice = strings.Repeat("ab", 2)
+    io.print_line(if twice == "abab" { "the same" } else { "another" })
+    io.print_line(if "abab" == twice { "the same" } else { "another" })
+    io.print_line(go.text(twice) ++ "!")
+}
+```
+
+<!-- run go docs/book/code/text/same.oro -->
+```
+the same
+the same
+abab!
+```
+
+It is more than a convenience. Converting first can change the answer. Take the half character
+again, and ask whether it is the character U+FFFD:
+
+<!-- file docs/book/code/text/half-equal.oro -->
+```oro
+use io
+use js
+use js/String
+
+export fn main() {
+    half = String.slice("\u{1F600}!", 0, 1)
+    ignore(io.print_line(if half == "\u{FFFD}" { "equal" } else { "not equal" }))
+    ignore(io.print_line(if js.text(half) == "\u{FFFD}" { "equal" } else { "not equal" }))
+}
+```
+
+<!-- run browser docs/book/code/text/half-equal.oro -->
+```
+not equal
+equal
+```
+
+The first line is the truth: half a `😀` is not `�`. The second compares what `js.text` made of
+it, and `js.text` makes `�` of anything unreadable, so it says "equal" of two strings that differ.
+Compare first and convert when a text is needed.
+
+What is compared must still be one kind of thing. A host's string and a number are refused as
+chapter 5's `true == 1` was, and so are two of a host's sets that have no value in common.
 
 Chapter 23 is about writing those declarations.
 
@@ -1344,6 +1404,7 @@ far from where it was made.
   nulfree(b)`: a property proven piece by piece. **`s != ""`** says it has a character, and
   `a ++ b != ""` is `a != "" || b != ""`.
 - **A host's string is the host's** (`go.bytestring`, `js.DOMString`); `go.text` and `js.text` bring one into `String`.
+  `==` between a `String` and a host's string needs neither.
 
 ## Not built yet, and the decisions
 
@@ -1364,7 +1425,11 @@ and ours is entered by one decode
 ([ADR 0030](../decisions/0030-a-hosts-string-is-the-hosts.md)); UTF-8 is a one-to-one
 correspondence between strings and valid bytes, and the order on strings comes from it
 ([0187](../decisions/0187-utf-8-is-an-isomorphism-and-the-order-is-its-pullback.md)); equality is
-each kind's own ([0186](../decisions/0186-equality-is-the-diagonal.md)); text from ASCII bytes
+each kind's own ([0186](../decisions/0186-equality-is-the-diagonal.md)), and between a `String` and a
+host's string it is the host's
+([0283](../decisions/0283-two-values-are-compared-over-the-set-both-lie-in.md)), whose set in
+JavaScript is `js.DOMString`
+([0281](../decisions/0281-javascripts-string-is-javascripts.md)); text from ASCII bytes
 ([0095](../decisions/0095-text-from-ascii-is-the-inclusion-and-rendering-is-integers-at-every-sort.md));
 a C string is a string with no character 0, and that property is proven piece by piece
 ([0091](../decisions/0091-a-c-string-is-the-kernel-of-the-nul-homomorphism.md),

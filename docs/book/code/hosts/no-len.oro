@@ -1,0 +1,12 @@
+use io
+use go/sort
+
+export fn main() {
+    var age := array { 31, 42, 17, 26 }
+    sort.Sort(record {
+        Len  : fn() { len(age) + 1 },
+        Less : fn(i, j) { age[i] < age[j] },
+        Swap : fn(i, j) { t = age[i]; age[i] := age[j]; age[j] := t }
+    })
+    io.print_int(age[0])
+}

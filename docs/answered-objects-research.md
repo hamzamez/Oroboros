@@ -1,9 +1,16 @@
 # An object that answers an object
 
-*2026-12-24. A proposal, for hamza to read: nothing here is decided or built. It goes on from [ADR 0284](decisions/0284-an-object-the-host-calls-is-a-record-of-functions.md), whose "not built" names it, and from [methods-research](methods-research.md) §7.*
+*2026-12-24. Decided (hamza, 2026-12-24: a definition may name itself there, and an answered object has no cell of its own yet); not built. It goes on from [ADR 0284](decisions/0284-an-object-the-host-calls-is-a-record-of-functions.md), whose "not built" names it, and from [methods-research](methods-research.md) §7.*
 
-**The answer in short.** A function of a record may answer a record, where the host's method answers an interface. No word is added. The new object holds values and no cell of its own. A definition whose answer is such a record may name itself inside the record's functions, which is no recursion that runs: the host's
-next call takes the next step. What this leaves out, an object with a cell of its own, is one question for hamza (§6).
+**The answer in short.** It is a closure. A function of a record given to a host may answer a record, where the host's method answers an interface, and the functions of that record hold what they capture: an object is closures over the same values. No word is added. A definition whose answer is such a record may name
+itself inside the record's functions, which is no recursion that runs: the host's next call takes the next step.
+
+**What a program has already** is a closure as an argument, made as often as it likes, each with its own values: `fn later(s) { ignore(time.AfterFunc(1000, fn() { ignore(fmt.Println(s)) })) }` in a loop gives Go three functions with three texts. New are a closure as an *answer*, and its maker's name inside it.
+
+**Why the rule stands that no closure survives staging** ([closures-direction](closures-direction.md)): the program never holds one and never calls one, the host does. So no call of the program's is to a function it does not know. Nothing the program reads can hold one, so no knot is tied through a store (Landin 1964). On windows nobody would give it back, and there it is refused.
+
+**A knot tied through the host** is what is left: a `Handle` that logs asks the host to call the object it is in. It is so of a record's functions today, and of any function a host keeps. The language proves that each call's own work ends, not that the host stops calling. A call of the host inside such a function is an effect like any other, and the claim that a loop ends says
+nothing of what the host does during it. A lock such a function holds is not held while it calls the host (ADR 0267's question, to be asked of this case before it is built).
 
 ## 1. The programs
 
@@ -81,9 +88,9 @@ A cell of the definition itself has ended when the definition answers. It is ref
 - **An answered object is kept** by who asked for it. So its functions hold what a kept function may hold, and their calls may overlap unless the header says otherwise.
 - **The size of S may grow** with the calls, as `before` does. That is memory of the host's collector on Go and in the browser. On windows an object would be the program's own to give back, and COM's counting is what it would need; it waits with COM.
 
-## 6. For hamza
+## 6. Decided
 
-1. **May a definition name itself there**, by the rule of §3? Recommended: no word is added, the meaning is unique, and the one other way to say it is a word for the unfold, `unfold(s, fn(s) { record { … } })`, which says the same with the state named twice. *Not* recursion allowed in general: ADR 0014 stands.
+1. **A definition may name itself there**, by the rule of §3 (hamza, 2026-12-24). No word is added, the meaning is unique, and the one other way to say it is a word for the unfold, `unfold(s, fn(s) { record { … } })`, which says the same with the state named twice. *Not* recursion allowed in general: ADR 0014 stands.
 2. **An object with a cell of its own**, a file that knows how far it is read:
 
    ```
@@ -91,13 +98,13 @@ A cell of the definition itself has ended when the definition answers. It is ref
    ```
 
    The cell would live as long as the object, and the host says how long that is. That is a reference on the heap with one owner, the object, and today no cell outlives its block (R0). Two answers: **(a)** refuse it, and the program keeps the positions of all its open files in one table in `main`, each object holding its number, a
-   value of S; **(b)** let a `var` captured only by an answered record's functions be a field of that object. The algebra allows (b): the object is the cell's one owner, νF's state S extended by a place, and no one else has its name. Recommended: (a) first, since it is §3 and nothing more, and (b) when a program written as (a) is worse
+   value of S; **(b)** let a `var` captured only by an answered record's functions be a field of that object. The algebra allows (b): the object is the cell's one owner, νF's state S extended by a place, and no one else has its name. **(a)** (hamza, 2026-12-24), since it is §3 and nothing more, and (b) when a program written as (a) is worse
    for it.
 
-## 7. The order, if agreed
+## 7. The order
 
 An answer that is the host's own value (the picture); then §3 for an object that answers its own interface (`slog.Handler`, `ast.Visitor`), then another's (`fs.File.Stat`); each with its program.
 
 ## References
 
-Reynolds, *Definitional interpreters for higher-order programming languages*, 1972. Coquand, *Infinite objects in type theory*, TYPES 1993. Reichel, *An approach to object semantics based on terminal co-algebras*, MSCS 1995. Jacobs, *Objects and classes, co-algebraically*, 1996.
+Landin, *The mechanical evaluation of expressions*, 1964. Reynolds, *Definitional interpreters for higher-order programming languages*, 1972. Coquand, *Infinite objects in type theory*, TYPES 1993. Reichel, *An approach to object semantics based on terminal co-algebras*, MSCS 1995. Jacobs, *Objects and classes, co-algebraically*, 1996.

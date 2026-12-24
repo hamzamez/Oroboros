@@ -102,7 +102,7 @@ func (e *ev) product(r rec, d string) Val {
 		}
 		ways := e.setters(comp, l)
 		if len(ways) == 0 {
-			e.refuse("a record with %s is given as %s, which has no such member (%s has those it has)", core.Spell(l), core.ShowSet(d), core.ShowName(comp))
+			e.refuse("a record with %s is given as %s, which has no such member%s", core.Spell(l), core.ShowSet(d), e.membersSaid(comp, p.Names))
 		}
 		done := false
 		for _, w := range ways { // a member of several sets has a way in for each, all of one text: the first whose set the value is in
@@ -152,6 +152,29 @@ func (e *ev) setters(comp, l string) []string {
 		return nil // set_key_ops writes key_ops, and there is no member key
 	}
 	return out
+}
+
+// membersSaid is what members a record given as comp may have, those its maker takes and those it writes after: all of them, or a dozen and how many more.
+func (e *ev) membersSaid(comp string, made []string) string {
+	seen := map[string]bool{}
+	for _, l := range made {
+		seen[core.Spell(l)] = true
+	}
+	for _, l := range e.tg.MembersOf(comp) {
+		seen[l] = true
+	}
+	if len(seen) == 0 {
+		return ""
+	}
+	all := make([]string, 0, len(seen))
+	for l := range seen {
+		all = append(all, l)
+	}
+	sort.Strings(all)
+	if len(all) > 12 {
+		return fmt.Sprintf(": it has %s and %d more, in %s", strings.Join(all[:12], ", "), len(all)-12, core.ShowName(comp))
+	}
+	return ": it has " + strings.Join(all, ", ")
 }
 
 // written is a name of the module comp as a program writes it.

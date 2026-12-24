@@ -1,0 +1,13 @@
+use io
+use go/fmt
+use result
+
+export fn main() {
+    var bytes := 0
+    w = record { Write : fn(p) {
+        if bytes + len(p) <= 100000 { bytes := bytes + len(p) }
+        (0, result.'ok(()))
+    } }
+    ignore(fmt.Fprintln(w, "one line"))
+    io.print_int(bytes)
+}

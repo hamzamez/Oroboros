@@ -1270,7 +1270,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/tables/no-reply.oro -->
 ```
-oro: main, line 24: size's parameter `r'body` is in Array(0..255), and is given a value outside it: entry 2 is 305
+oro: main, line 24: what `'body` carries in size's parameter r is in Array(0..255), and is given a value outside it: entry 2 is 305
 ```
 
 305 is not a byte, and the message says where it is: entries are counted from 1, as written.
@@ -2046,6 +2046,106 @@ func TablesMain() {
 }
 ```
 
+### A table of cases
+
+In 1843 Ada Lovelace published her notes on Charles Babbage's Analytical Engine, a machine that was
+designed and never built. The last of them, Note G, ends in a table. Each row is one operation,
+×, −, + or ÷, with the two columns of the machine it takes its numbers from and the column that
+receives the result. Gone through from the top, with rows 13 to 23 gone through again, it
+computes a Bernoulli number. It is often called the first published program, and it is a table
+whose rows are cases: this operation or that one, each carrying what it works on.
+
+A table's elements may be a variant (chapter 11), and the cases may carry something. Here is a
+small table of steps for a machine with one number in it. What a tag carries is owed by every
+entry, as everywhere:
+
+<!-- file docs/book/code/tables/no-step.oro -->
+```oro
+use io
+
+set Step = 'add(0..9) ∪ 'times(0..9) ∪ 'stop
+
+fn run(steps ∈ Array(Step)) (0..999) {
+    loop i = 0, n = 0 {
+        case (if i < len(steps) { steps[i] } else { 'stop }) {
+            'add(k)   -> again(i + 1, (n + k) % 1000)
+            'times(k) -> again(i + 1, (n * k) % 1000)
+            'stop     -> n
+        }
+    }
+}
+
+export fn main() {
+    io.print_int(run(array { 'add(3), 'times(70), 'stop }))
+}
+```
+
+<!-- gen go docs/book/code/tables/no-step.oro -->
+```
+oro: main, line 16: run's parameter steps is in Array(Step), and is given a value outside it: in entry 2, `'times` carries 70, outside 0..9
+```
+
+`'times` carries a digit, and 70 is none. With steps that are in the set:
+
+<!-- file docs/book/code/tables/steps.oro -->
+```oro
+use io
+
+set Step = 'add(0..9) ∪ 'times(0..9) ∪ 'stop
+
+fn run(steps ∈ Array(Step)) (0..999) {
+    loop i = 0, n = 0 {
+        case (if i < len(steps) { steps[i] } else { 'stop }) {
+            'add(k)   -> again(i + 1, (n + k) % 1000)
+            'times(k) -> again(i + 1, (n * k) % 1000)
+            'stop     -> n
+        }
+    }
+}
+
+export fn main() {
+    io.print_int(run(array { 'add(3), 'times(7), 'add(1), 'stop, 'add(9) }))
+    io.print_int(run(array { 'add(9), 'times(9), 'times(9) }))
+}
+```
+
+<!-- run go docs/book/code/tables/steps.oro -->
+```
+22
+729
+```
+
+The first table stops at its `'stop`, so the `'add(9)` after it is never read: 3, times 7, and 1
+is 22. The second has no `'stop`, and the loop supplies one when the table is over. That is the
+`if` inside the `case`: a position is read where it is proven to be there (§14.2), and past the
+end the answer is the case that ends the run. Nine times nine times nine is 729.
+
+`run` is a definition of the program, and it takes the table as any other. What is not built is
+such a table at the program's edge:
+
+<!-- file docs/book/code/tables/no-steps-entry.oro -->
+```oro
+set Step = 'add(0..9) ∪ 'times(0..9) ∪ 'stop
+
+export fn run(steps ∈ Array(Step)) (0..999) {
+    loop i = 0, n = 0 {
+        case (if i < len(steps) { steps[i] } else { 'stop }) {
+            'add(k)   -> again(i + 1, (n + k) % 1000)
+            'times(k) -> again(i + 1, (n * k) % 1000)
+            'stop     -> n
+        }
+    }
+}
+```
+
+<!-- gen go docs/book/code/tables/no-steps-entry.oro -->
+```
+oro: docs/book/code/tables/no-steps-entry.oro: run's parameter steps ∈ Array(Step) is a table of a variant, and run is an entry point: such a table crosses none yet. Inside the program a definition may take one
+```
+
+A host has no table of "an addition or a multiplication or a stop", so what crosses would have
+to be decided for each host, and it has not been.
+
 ### A table of tables
 
 A table's elements may be tables. Written out, it is a square as its rows. Lo Shu, the magic
@@ -2159,6 +2259,8 @@ compare slices at all.
 - **A table cannot be changed.** Building one a piece at a time, or updating a position, is
   chapter 15.
 - **A table does not grow.** Its length is fixed when it is made.
+- **A table of a variant does not cross the program's edge.** A definition takes one; an entry
+  point does not yet (§14.11).
 
 ---
 
@@ -2206,6 +2308,8 @@ the rule that takes no memory until needed is from APL (1962) and its descendant
 - **Bytes are `Array(0..255)`**, and text a program examines is handled as bytes.
 - **A tag carries a table**, `'body(Array(0..255))`: what the table holds is owed where the
   value is said to be in the variant, and nothing is copied.
+- **A table's elements may be a variant**, `Array(Step)`, its cases carrying what they like. Each
+  entry owes what its tag carries.
 - **Binary search**: keep a segment and halve it each time, as `lo` and `hi` or as the half
   itself, `again(s[m + 1:])`. Carry the facts the compiler cannot find as a guard, and check
   termination yourself where it says "0 of 1".
@@ -2226,6 +2330,7 @@ Not built, each waiting for a program that needs it:
 - **A part of a buffer as a loop's variable** (§14.10): a part of a table is a value and may
   be one; a buffer, chapter 15's table that is written, is a place, and its part may not yet
   ([spec/tables.md](../spec/tables.md) §14.5).
+- **A table of a variant at an entry point** (§14.11): what crosses is not decided for each host.
 - **A loop over a table's elements without an index**, and the comprehensions other languages
   have (filter, group), are researched and wait for programs that ask
   ([formers-research.md](../formers-research.md)).
@@ -2246,6 +2351,9 @@ as narrowly as its set is proven
 midpoint decided in Presburger arithmetic
 ([0148](../decisions/0148-where-the-box-forgets-a-relation-presburger-arithmetic-decides.md)); the
 order on tables ([0187](../decisions/0187-utf-8-is-an-isomorphism-and-the-order-is-its-pullback.md)).
+
+The table of §14.11 is in Note G of A. A. Lovelace's notes to her translation of L. F. Menabrea,
+"Sketch of the Analytical Engine Invented by Charles Babbage", *Scientific Memoirs* 3, 1843.
 
 ---
 

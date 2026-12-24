@@ -133,7 +133,7 @@ func (e *ev) payloads(w tup, vr variant, def, param string) Val {
 		// WHAT KIND A SLOT HOLDS DOES NOT WAIT FOR THE TAG: a slot is written by its own constructors alone, so a text in Option(Int)'s is no Option(Int)
 		// whichever arm made it. It was asked where the tag is known and nowhere else (payloadparts-2026-12-23). PlantJoinedPayloadsKind.
 		if _, none := e.read(w.vs[j+1]).(absent); !none && !PlantJoinedPayloadsKind {
-			at := core.ShowName(def) + "'s `" + param + "'" + vr.of[j][0].name + "`"
+			at := core.ShowParam(def, param+"'"+vr.of[j][0].name)
 			if def == core.ClaimDef {
 				at = "the claim " + param + "'" + vr.of[j][0].name
 			}

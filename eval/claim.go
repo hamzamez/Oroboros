@@ -161,7 +161,7 @@ func (e *ev) tableIn(w Val, ty, def, param string) {
 		say, false_ = said+" is not proven: "+e.what(p, args)+" does not follow", said+" is false"
 	}
 	if at := e.entryOutside(w, ty); at != "" { // which one, where it is written (the book's finding 353)
-		false_ += ": " + at
+		say, false_ = say+": "+at, false_+": "+at
 	}
 	e.requireSaying(p, args, def, e.what(p, args)+" at "+core.ShowName(param), say, false_)
 }
@@ -175,11 +175,41 @@ func (e *ev) entryOutside(w Val, ty string) string {
 	}
 	lo, hi, isRange := core.RangeEnds(e.prog.denotes(el))
 	for i, y := range g.vs {
+		if t, ok := e.read(y).(tup); ok { // a variant's: which constructor's payload it is (the book's finding 368)
+			if at := e.payloadOutside(t, el); at != "" {
+				return fmt.Sprintf("in entry %d, %s", i+1, at)
+			}
+			continue
+		}
 		if n, isInt := intOf(e.read(y)); isRange && isInt && (lo != nil && n.Cmp(lo) < 0 || hi != nil && n.Cmp(hi) > 0) {
 			return fmt.Sprintf("entry %d is %s", i+1, n)
 		}
 		if at := e.entryOutside(e.read(y), el); at != "" {
 			return fmt.Sprintf("in entry %d, %s", i+1, at)
+		}
+	}
+	return ""
+}
+
+// payloadOutside names the constructor of a variant's value whose payload is a number outside its set, "" where none is seen to be.
+func (e *ev) payloadOutside(t tup, ty string) string {
+	vr, ok := e.prog.variant(ty)
+	if !ok || len(t.vs) == 0 {
+		return ""
+	}
+	tag, known := intOf(t.vs[0])
+	for j, s := range vr.slots {
+		for _, c := range vr.of[j] {
+			if !known || !tag.IsInt64() || tag.Int64() != c.tag || j+1 >= len(t.vs) {
+				continue
+			}
+			lo, hi, isRange := core.RangeEnds(e.prog.denotes(s))
+			if n, isInt := intOf(e.read(t.vs[j+1])); isRange && isInt && (lo != nil && n.Cmp(lo) < 0 || hi != nil && n.Cmp(hi) > 0) {
+				return fmt.Sprintf("`'%s` carries %s, outside %s", c.name, n, core.ShowSet(s))
+			}
+			if at := e.entryOutside(e.read(t.vs[j+1]), s); at != "" {
+				return fmt.Sprintf("in what `'%s` carries, %s", c.name, at)
+			}
 		}
 	}
 	return ""
@@ -282,6 +312,7 @@ func (e *ev) answersKind(def string, sig *core.Sig, as []Val, v Val) {
 		e.refuse("%s header says it answers %s, and its body answers nothing, ()", its, strings.Join(sets, " × "))
 	}
 	if len(said) == 1 {
+		e.saysWhich(v, said[0], its)
 		e.ofKind(v, said[0], its+" answer")
 	} else if vs, ok := e.read(v).(tup); ok && len(said) > 1 && len(vs.vs) == len(said) {
 		for i, x := range vs.vs {
@@ -294,7 +325,23 @@ func (e *ev) answersKind(def string, sig *core.Sig, as []Val, v Val) {
 		}
 		e.refuse("%s header says it answers %s, and its body answers %s", its, strings.Join(sets, " × "), ty)
 	} else if len(sig.Results) <= 1 && sig.Result != core.UnitType {
+		e.saysWhich(v, sig.Result, its)
 		e.ofKind(v, sig.Result, its+" answer")
+	}
+}
+
+// saysWhich refuses a plain value answered where the header says an Option: an argument's 'some may be left out, an answer's may not (ADR 0282), and it is said
+// of the answer, of the set its value is of, where the caller's kind check named the value a call had made of it (the book's finding 366).
+func (e *ev) saysWhich(v Val, ty, its string) {
+	if core.OptionElem(ty) == "" || e.logic != nil {
+		return
+	}
+	switch e.read(v).(type) {
+	case absent, tup:
+		return
+	}
+	if e.sortOf(v) != "" && e.setOfVal(v) != "" {
+		e.refuse("%s header says it answers %s, and its body answers %s: an answer says which it is, `'some(…)` or `'none`", its, core.ShowSet(ty), e.setOfVal(v))
 	}
 }
 
@@ -373,7 +420,7 @@ func (e *ev) in(v Val, ty, def, param string) Val {
 	}
 	if def != "" && e.logic == nil {
 		if _, raw := e.tg.Prims.Get(emit.RawName(def)); !raw || e.sortOf(v) != "table" {
-			where := core.ShowName(def) + "'s " + core.ShowName(param)
+			where := core.ShowPart(def, param)
 			if def == core.ClaimDef { // an ascription, `x ∈ S = e`: the claim itself, no definition's parameter
 				where = "the claim ∈ " + core.ShowSet(ty)
 			}
@@ -405,7 +452,7 @@ func (e *ev) in(v Val, ty, def, param string) Val {
 			return w.with(vs)
 		}
 		if def != "" {
-			where := core.ShowName(def) + "'s " + core.ShowName(param)
+			where := core.ShowPart(def, param)
 			if def == core.ClaimDef {
 				where = "the claim ∈ " + core.ShowSet(ty)
 			}
@@ -413,7 +460,7 @@ func (e *ev) in(v Val, ty, def, param string) Val {
 		}
 	case rec:
 		if _, ok := e.tg.Objects[ty]; ok && e.logic == nil { // an interface's object (object.go)
-			where := core.ShowName(def) + "'s " + core.ShowName(param) + " is given"
+			where := core.ShowPart(def, param) + " is given"
 			if def == "" || def == core.ClaimDef {
 				where = "this is"
 			}

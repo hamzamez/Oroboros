@@ -1,0 +1,21 @@
+use go/io
+use go/io/Reader
+use go/os
+use go/strings
+
+fn turned(b ∈ 0..255) (0..255) {
+    case {
+        97 <= b && b <= 122 -> 97 + (b - 97 + 13) % 26
+        65 <= b && b <= 90 -> 65 + (b - 65 + 13) % 26
+        else -> b
+    }
+}
+
+export fn main() {
+    source = strings.NewReader("Lbh penpxrq gur pbqr!\n")
+    ignore(io.Copy(os.Stdout(), record { Read : fn(p) {
+        (n, r) = Reader.Read(source, p)
+        loop i = 0 { i < n -> { p[i] := turned(p[i]); again(i + 1) }; else -> () }
+        (n, r)
+    } }))
+}

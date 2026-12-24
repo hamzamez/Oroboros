@@ -96,7 +96,13 @@ func loadLayers(of *part, name string, dirs []string, libDirs ...[]string) (*Tar
 		key = of.key
 	}
 	return memoLoad(fmt.Sprintf("layers\x00%s\x00%q\x00%q\x00%s", name, dirs, libDirs, key), roots,
-		func() (*Target, error) { return loadPart(of, name, dirs, libDirs...) })
+		func() (*Target, error) {
+			tg, err := loadPart(of, name, dirs, libDirs...)
+			if err == nil && of != nil && !PlantMembersOfThePart {
+				tg.recordNames = of.members
+			}
+			return tg, err
+		})
 }
 
 // A PROGRAM'S FOLDER THAT SAYS NOTHING OF ITS TARGET IS NO PART OF THE LOAD. It is on both search paths, before the rest, and a load reads it in three ways: as a layer, for a folder or a file of a target's name; for the

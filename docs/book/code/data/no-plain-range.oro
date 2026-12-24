@@ -1,0 +1,7 @@
+use io
+
+fn shown(d ∈ Option(0..9)) (Int) { case d { 'some(v) -> v; 'none -> -1 } }
+
+export fn main() {
+    io.print_int(shown(12))
+}

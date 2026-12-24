@@ -33,7 +33,7 @@ runs every chapter, so a chapter that no longer says what the compiler gives fai
 | 7 | [Integers](07-integers.md) | ℤ, a range is a set, the word, proven or refused, the double word and ℤ, above the word |
 | 8 | [Bits](08-bits.md) | the bits are the integer's; wrapping is `mod 2ⁿ`; the same past the word |
 | 9 | [Numbers with a point](09-numbers.md) | exact fractions; `round` the one place precision is lost; `F64` |
-| 10 | [Text](10-text.md) | strings as sequences, `++`, equality and order, bytes, the host's strings |
+| 10 | [Text](10-text.md) | strings as sequences, `++`, equality and order, bytes, the host's strings and `==` with them |
 | 11 | [Tuples and variants](11-data.md) | "and" and "or" of data; `case` with patterns |
 | 12 | [Records](12-records.md) | a record is a function on its labels; `with`; the zero |
 | | **III. Repetition and storage** | |
@@ -50,11 +50,11 @@ runs every chapter, so a chapter that no longer says what the compiler gives fai
 | 21 | [Notations](21-notations.md) | a keyword and a block of text, computed while compiling; `text`, a fault at its line and column, a grammar |
 | 22 | [State machines](22-machines.md) | a state and a step; a claim every step keeps; not stuck; one machine for another; every state searched, while compiling |
 | | **VI. Hosts** | |
-| 23 | [Targets](23-targets.md) | host modules, writing a declaration, a function the host calls, portability computed |
+| 23 | [Targets](23-targets.md) | host modules, writing a declaration, a function the host calls, an object the host calls, options as a record, portability computed |
 | 24 | [Memory](24-memory.md) | who may write a table, until when it may be read, when it is given back; a host's window, a buffer handed on, and reading `↦` |
 | 25 | [Calling C](25-c.md) | a C function by its prototype; structs are records; a window procedure; an export as a C function |
 | | **VII. Many at once** | |
-| 26 | [Processes](26-processes.md) | a function running on its own, messages, a death that touches no one else; `start`, `send`, `receive`, `watch`; a supervisor and a clock |
+| 26 | [Processes](26-processes.md) | a function running on its own, messages, a death that touches no one else; `start`, `send`, `receive`, `watch`; a supervisor and a clock; a step that ends |
 | | **VIII. Whole programs** | |
 | 27 | [A ledger](27-whole.md) | one real program read line by line |
 | 28 | [Counting words](28-words.md) | a program that collects: a map, a sort, and an argument from 1986 |
@@ -1844,25 +1844,47 @@ Rereading every chapter against the compiler of 2026-12-15 (`5dea4490`) found th
 360. **What `send` owes is told of a parameter nobody wrote, `m'add`** (2026-12-24, §26.3): with `'add(0..100)` in the set and
      `send(c, 'add(k))`, k ∈ 0..200 and 150 passed, the refusal is *feed, line 5: send's parameter `m'add` is declared in
      0..100, and a call passes 150*. The reader wrote `'add(k)`; `m'add` is the compiler's name for that slot. The chapter
-     quotes it and says what it means. (`repro/finding-360/`.)
+     quotes it and says what it means. (`repro/finding-360/`.) **Fixed** (2026-12-24, L208): *what `'add` carries in the
+     message sent is declared in 0..100, and a call passes 150*.
 361. **A step that may not end is accepted, and the program stands still** (2026-12-24, §26.9, §26.13): spec/processes.md §9
      refuses "a loop round a `receive` with, inside it, one that may not end". In `step-never-ends.oro` an arm runs `loop i = k
      { i == 50 -> i; else -> again(i + 2) }` on a message's `k ∈ 0..100`; it is accepted with the note *1 of 2 loop(s) proven
      terminating*, and sent `'spin(3)` the program never ends on Go, every other process held, since one loop gives each
      message its step. The chapter says a step is to end and that this is not refused today. (`repro/finding-361/`.)
+     **Fixed** (2026-12-24, L208): *a process has a step that is not proven to end, and every other process waits for it*;
+     §26.9 shows the refusal and its two repairs.
 362. **`oro check -v` says nothing of a process, and a process's refusal is said twice** (2026-12-24): of `count.oro` it
      prints `main 0/0 ops 0/0 loops` and no line for `count`, whose one addition `oro gen` notes as bounded. And a refused
      operation in a process (`refused-twice.oro`) is printed once as `worker:` and once more as `intervals-worker:`, each
      time with an interval whose upper end is a number of some nine hundred digits. The chapter shows a process's proof by
-     `oro gen`'s note. (`repro/finding-362/`.)
+     `oro gen`'s note. (`repro/finding-362/`.) **Fixed** (2026-12-24, L208).
 363. **A table of a variant that carries something, as a parameter's set, is refused in the compiler's own words**
      (2026-12-24, chapter 13): `fn run(steps ∈ Array(Step))` with `set Step = 'add(0..9) ∪ 'double ∪ 'stop` is refused
      *run: `array`(`Step#sets`(int(0, 9))) is not a type*, no line. `Array(Light)` with `set Light = 'red ∪ 'green` is
      accepted and runs. The new part of §13.5 loops over a map's answers in its place. (`repro/finding-363/`.)
+     **Fixed** (2026-12-24, L208): a definition takes one, and §14.11 has the program; an entry point is refused in words.
 364. **A refusal in a definition that is called names the caller with the definition's line** (2026-12-24, §17): in
      `no-share.oro` the division is on line 1, in `share`, and the refusal is *each, line 1: `/` requires people != 0*; `each`
      is on line 3. L205 has a refusal name the function its line is in. The chapter quotes the two lines under it.
-     (`repro/finding-364/`.)
+     (`repro/finding-364/`.) **Fixed** (2026-12-24, L208): a refusal names the definition its line is in.
+365. **What a plain value owes at an `Option` is told of a parameter nobody wrote, `d'some`** (2026-12-24, §11.7): with
+     `fn shown(d ∈ Option(0..9))`, `shown(12)` and `shown('some(12))` are refused *shown's parameter `d'some` is declared in
+     0..9, and a call passes 12*. It is finding 360 again, mended for `send` and not for a definition's own parameter. The
+     chapter quotes it and says what `d'some` is. (`repro/finding-365/`.) **Fixed** (2026-12-24).
+366. **An answer that leaves `'some` out is refused at the caller, as a literal, where the definition is called with a
+     constant** (2026-12-24, §11.7): `fn large(n ∈ 0..9) (Option(0..9)) { if n > 4 { n } else { 'none } }`, exported, is
+     refused well, *large, line 2: one arm of a choice gives Int and another an Option: no set holds both*. Not exported and
+     called as `large(7)` on line 11 of `main`, it is *main, line 11: large's answer: an integer literal is Int, but
+     Option(0..9) is required here*: the caller's name and line, and `n` called a literal because 7 was staged into it. The
+     chapter shows the exported form. (`repro/finding-366/`.) **Fixed** (2026-12-24).
+367. **A member a dictionary does not have is refused without saying which it has** (2026-12-24, §23.7): `record { code :
+     404 }` at `browser.ResponseInit` is refused *a record with code is given as browser.ResponseInit, which has no such
+     member (`browser/ResponseInit` has those it has)*. The parenthesis says nothing; the three members, or the nearest name,
+     would. The chapter says a label the dictionary lacks is refused and quotes nothing. (`repro/finding-367/`.) **Fixed** (2026-12-24).
+368. **An entry outside a table of a variant is refused without the entry** (2026-12-24, §14.11): `run(array { 'add(3),
+     'times(70), 'stop })` at `Array(Step)`, `'times(0..9)`, is refused *run's parameter steps is in Array(Step), and is
+     given a value outside it*: neither the entry, nor `'times`, nor 70 against 0..9. Finding 353 was the same of a table in
+     a tag. The chapter quotes it and says which entry it is. (`repro/finding-368/`.) **Fixed** (2026-12-24).
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

@@ -39,6 +39,7 @@ type part struct {
 	base    string
 	own     map[string]bool // the words that name what this program alone reads
 	key     string
+	members map[string][]string // of each host's product whose module is reached, every member it has, the ones left out too (MembersOf)
 }
 
 // LoadTargetFor is LoadTargetLayers restricted to what the program src mentions, or the whole, and whether the whole is to be asked where the program is refused: where this load failed.
@@ -163,6 +164,7 @@ type decl struct {
 	from, to int
 	kept     bool
 	in       *modText
+	mod      string // the path of the module it stands in: in's, or a child's
 }
 
 // calls is the C symbol a declaration calls, "" where it calls none: another of the same symbol is typed by it (a family's, ADR 0141).
@@ -213,10 +215,11 @@ var PlantProductUnread bool
 
 // partFile is a file of modules, read when one of them is opened.
 type partFile struct {
-	path string
-	mods []string
-	text string
-	of   map[string]*modText
+	records map[string]bool // the modules of it, by path, a child as its parent, that are a product of the host (repr D record)
+	path    string
+	mods    []string
+	text    string
+	of      map[string]*modText
 }
 
 // read takes a file apart into its modules and their declarations. It goes by the indentation a file of declarations is written in, a module's items four in from it: where a line is not so, its module is kept as it is, one declaration of no name (TestAPartsDeclarationsAreTheReaders asks the reader of every file).
@@ -236,7 +239,8 @@ func (f *partFile) parse(text string) {
 	f.text, f.of = text, map[string]*modText{}
 	var m *modText
 	var d *decl
-	depth := 0 // of the modules open, the margin's 0
+	depth := 0        // of the modules open, the margin's 0
+	var kids []string // the names of those inside m that are open
 	var axioms []*decl
 	end := func(i int) {
 		if d != nil {
@@ -246,7 +250,7 @@ func (f *partFile) parse(text string) {
 	add := func(name string, i int) {
 		end(i)
 		if m != nil {
-			d = &decl{name: name, from: i, in: m}
+			d = &decl{name: name, from: i, in: m, mod: strings.Join(append([]string{m.path}, kids...), "/")}
 			m.decls = append(m.decls, d)
 		}
 	}
@@ -273,7 +277,7 @@ func (f *partFile) parse(text string) {
 					m = &modText{path: p, file: f, from: at, aliases: m.aliases} // a module written twice in a file: the second is another piece of it
 					f.of[p+"\x00"+strconv.Itoa(at)] = m
 				}
-				depth = 1
+				depth, kids = 1, nil
 				add("", at)
 				if strings.HasSuffix(t, "}") { // on one line
 					depth = 0
@@ -299,6 +303,7 @@ func (f *partFile) parse(text string) {
 		case t == "}" && in < 4*depth:
 			add("", at)
 			depth = in / 4
+			kids = kids[:max(0, min(len(kids), depth-1))]
 		case in < 4*depth || strings.HasPrefix(w, "}") || strings.HasPrefix(w, ")"):
 			// the end of what stands above, `}` of a host's body
 		case strings.HasPrefix(w, "module "):
@@ -308,6 +313,7 @@ func (f *partFile) parse(text string) {
 			}
 			add("", at)
 			depth++
+			kids = append(kids[:len(kids):len(kids)], lastWord(strings.TrimSuffix(strings.TrimPrefix(w, "module "), "{")))
 		case strings.HasPrefix(w, "use "):
 			add("", at)
 			u := strings.Fields(strings.ReplaceAll(w, "`", ""))
@@ -319,6 +325,10 @@ func (f *partFile) parse(text string) {
 		default:
 			if strings.HasPrefix(w, "repr ") && strings.HasSuffix(w, " record") {
 				m.record = true
+				if f.records == nil {
+					f.records = map[string]bool{}
+				}
+				f.records[strings.Join(append([]string{m.path}, kids...), "/")] = true
 			}
 			if n := declared(w); n != "" && !(PlantDeclarationRunsOn && len(m.decls)%7 == 0) {
 				add(n, at)
@@ -690,6 +700,16 @@ func partFor(src, name string, dirs, libDirs []string) *part {
 		for _, m := range f.mods {
 			if f.of == nil || f.of[m] == nil || !f.of[m].open {
 				out.cut[m] = true
+			}
+		}
+		for _, m := range f.of { // a map's order is no matter: each goes to its own, and the list is sorted where it is said
+			for _, d := range m.decls {
+				if f.records[d.mod] {
+					if out.members == nil {
+						out.members = map[string][]string{}
+					}
+					out.members[d.mod] = append(out.members[d.mod], d.name)
+				}
 			}
 		}
 		t := f.said()

@@ -718,6 +718,40 @@ func (tg *Target) Within(mod string) []string {
 
 type withinKey string
 
+// MembersOf are what a record given as the product of module mod may have, each by its label: all of them, on a part of the target too, which has only what the program mentions (loadpart.go)
+// and says what the whole says.
+func (tg *Target) MembersOf(mod string) []string {
+	names, part := tg.recordNames[mod]
+	if !part {
+		for _, n := range tg.Within(mod) {
+			names = append(names, oneSpelling(strings.TrimPrefix(n, mod+".")))
+		}
+	}
+	set := map[string]bool{}
+	for _, n := range names {
+		if s, ok := strings.CutPrefix(n, "set_"); ok {
+			set[s] = true
+		} else if s, ok := strings.CutPrefix(n, "Set"); ok && s != "" {
+			set[s] = true
+		}
+	}
+	var out []string
+	for s := range set {
+		whole := true // set_headers_Record is another way to write headers
+		for i := range s {
+			whole = whole && !(s[i] == '_' && set[s[:i]])
+		}
+		if whole {
+			out = append(out, s)
+		}
+	}
+	slices.Sort(out)
+	return out
+}
+
+// PlantMembersOfThePart says of a product the members the part has, those the program mentions (TestAPayloadsRefusalIsInTheProgramsWords).
+var PlantMembersOfThePart bool
+
 // CompanionOf is the module of an interface's methods.
 func (tg *Target) CompanionOf(i string) string {
 	c, _ := companionOf(i)

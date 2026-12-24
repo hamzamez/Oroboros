@@ -746,11 +746,10 @@ export fn main() {
 
 <!-- gen go docs/book/code/records/no-tall-rect.oro -->
 ```
-oro: main, line 15: area's parameter `s'rect`.height is declared in 0..1000, and a call passes 4000
+oro: main, line 15: the height of what `'rect` carries in area's parameter s is declared in 0..1000, and a call passes 4000
 ```
 
-`` `s'rect`.height `` reads from the outside in: `s`, where it is a `'rect`, at its label
-`height`. And because every `Rect` that reaches `area` has sides of at most 1,000, the result's
+The message reads from the inside out: the height, of the record `'rect` carries, in `s`. And because every `Rect` that reaches `area` has sides of at most 1,000, the result's
 claim, `0..3000000`, is proven with no test in the program.
 
 ---

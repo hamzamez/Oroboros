@@ -1,0 +1,17 @@
+use io
+
+set Step = 'add(0..9) ∪ 'times(0..9) ∪ 'stop
+
+fn run(steps ∈ Array(Step)) (0..999) {
+    loop i = 0, n = 0 {
+        case (if i < len(steps) { steps[i] } else { 'stop }) {
+            'add(k)   -> again(i + 1, (n + k) % 1000)
+            'times(k) -> again(i + 1, (n * k) % 1000)
+            'stop     -> n
+        }
+    }
+}
+
+export fn main() {
+    io.print_int(run(array { 'add(3), 'times(70), 'stop }))
+}

@@ -46,7 +46,22 @@ func ShowParam(def, param string) string {
 		}
 		return "what `" + tag + "` carries in " + what
 	}
+	if at := strings.LastIndexByte(param, '\''); at > 0 { // the payload of a variant: `d'some` is no name of the program's (the book's finding 365)
+		tag, part, _ := strings.Cut(param[at:], ".")
+		if part != "" {
+			part = "the " + part + " of "
+		}
+		return part + "what `" + tag + "` carries in " + ShowParam(def, param[:at])
+	}
 	return ShowName(def) + "'s parameter " + ShowName(param)
+}
+
+// ShowPart is ShowParam where the sentence goes on with what is wrong with its kind: `f's n`, and a payload as ShowParam has it.
+func ShowPart(def, param string) string {
+	if strings.LastIndexByte(param, '\'') > 0 {
+		return ShowParam(def, param)
+	}
+	return ShowName(def) + "'s " + ShowName(param)
 }
 
 func endingSum() *Sum {

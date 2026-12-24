@@ -1245,6 +1245,304 @@ clicks and on nothing else.
 declaration is checked against the standard's interface file, against TypeScript's account of the same
 interface, and by asking a browser.
 
+### An object the host calls
+
+Some of a host's functions ask for more than one function. Go's `sort.Sort` sorts anything at all,
+and to do it asks three questions of what it is given: how many places have you, is the one at
+`i` before the one at `j`, and swap those two. Go calls three such questions an *interface*, and a
+Go programmer answers with a type that has three methods, `Len`, `Less` and `Swap`.
+
+Here the three are three functions, and a function is something a program can already give a
+host. So **a record of functions, given where the host takes an interface, is an object of it**:
+one function for each method, by the method's name. All of them, since Go will call any:
+
+<!-- file docs/book/code/hosts/no-swap.oro -->
+```oro
+use io
+use go/sort
+
+export fn main() {
+    var age := array { 31, 42, 17, 26 }
+    sort.Sort(record {
+        Len  : fn() { len(age) },
+        Less : fn(i, j) { age[i] < age[j] }
+    })
+    io.print_int(age[0])
+}
+```
+
+<!-- gen go docs/book/code/hosts/no-swap.oro -->
+```
+oro: main, line 6: `go/sort`.Sort is given a record with no Swap, and `go/sort`.Interface has one: a program's own is a record of all its methods, Len, Less, Swap
+```
+
+With the third:
+
+<!-- file docs/book/code/hosts/sorted.oro -->
+```oro
+use io
+use go/sort
+
+export fn main() {
+    var age := array { 31, 42, 17, 26 }
+    sort.Sort(record {
+        Len  : fn() { len(age) },
+        Less : fn(i, j) { age[i] < age[j] },
+        Swap : fn(i, j) { t = age[i]; age[i] := age[j]; age[j] := t }
+    })
+    loop i = 0 { i < len(age) -> { io.print_int(age[i]); again(i + 1) }; else -> () }
+}
+```
+
+<!-- run go docs/book/code/hosts/sorted.oro -->
+```
+17
+26
+31
+42
+```
+
+Three λs over one table. `Less` reads `age`, `Swap` writes it, and `Sort` calls them in whatever
+order it likes, any of them next. So the three are decided together: each reads the table as the
+stores of all three may have left it.
+
+What Go receives is what a Go programmer would have written by hand:
+
+<!-- gen go docs/book/code/hosts/sorted.oro -->
+```go
+	sort.Sort(&v14o)
+…
+type oroHostsMainSortInterface struct {
+	v1 []byte
+}
+…
+func (o *oroHostsMainSortInterface) Less(v18 int, v19 int) bool {
+	return (int(o.v1[v18]) < int(o.v1[v19]))
+}
+```
+
+A type whose one field is the table, and methods whose bodies are the functions' own text. No
+function is stored and none is called through another: Go's sort compares two bytes. (Bytes,
+because every age in the table is below 256, as chapter 14 found.)
+
+**What each function owes is its method's header, read from the other side.** Here are two of the
+three, in Go's file:
+
+<!-- part targets/go/sort.oro -->
+```oro
+        pub fn Len(self ∈ `go/sort`.Interface) (n ∈ 0..2^63-1) pure ensure n == `go/sort`.places(self) && `go/sort`.places(self') == `go/sort`.places(self) { host expr "${self}.Len()" }
+        pub fn Less(self ∈ `go/sort`.Interface, i ∈ Word, j ∈ Word) (Bool) where 0 <= i && i < `go/sort`.places(self) && 0 <= j && j < `go/sort`.places(self) ensure `go/sort`.places(self') == `go/sort`.places(self) { host expr "${self}.Less(${i}, ${j})" }
+```
+
+When a program calls a host's function, it owes the parameters' sets and the `where`, and is
+given the result's set and the `ensure`. When the host calls the program's function, the two
+change sides. `Less` is *given* `0 <= i && i < places(self)`: Go promises never to ask about a
+place that is not there. And `places(self)` is whatever the record's own `Len` answers, by `Len`'s
+`ensure`. So inside `Less` it is known that `i < len(age)`, and `age[i]` is proven in range with
+no test written.
+
+Which means a `Len` that is wrong is found, in the functions that believed it:
+
+<!-- file docs/book/code/hosts/no-len.oro -->
+```oro
+use io
+use go/sort
+
+export fn main() {
+    var age := array { 31, 42, 17, 26 }
+    sort.Sort(record {
+        Len  : fn() { len(age) + 1 },
+        Less : fn(i, j) { age[i] < age[j] },
+        Swap : fn(i, j) { t = age[i]; age[i] := age[j]; age[j] := t }
+    })
+    io.print_int(age[0])
+}
+```
+
+<!-- gen go docs/book/code/hosts/no-len.oro -->
+```
+oro: main, line 8: age[i] is an indexing, and i < len(age) does not follow
+  known: 0 <= i, i <= 4, 0 <= j, j <= 4
+  false at: i = 4, j = 0
+…
+```
+
+Three more lines like it follow, one for each indexing. Written in Go, this program compiles,
+and stops when it runs with *index out of range [4] with length 4*. Here the place is found
+before anything runs: `Len` said five, so Go may ask about place 4, and the table has no place 4.
+
+Many of Go's interfaces have one method. `io.Reader` is the best known, one function `Read` that
+fills a table of bytes and says how many it wrote; a file is one, a network connection is one, a
+text in memory is one. Go's own tour sets this as an exercise: make a reader that reads from
+another and turns every letter thirteen places. This section began with that rotation as a
+function given to `strings.Map`. Here it is an object given to `io.Copy`:
+
+<!-- file docs/book/code/hosts/reader.oro -->
+```oro
+use go/io
+use go/io/Reader
+use go/os
+use go/strings
+
+fn turned(b ∈ 0..255) (0..255) {
+    case {
+        97 <= b && b <= 122 -> 97 + (b - 97 + 13) % 26
+        65 <= b && b <= 90 -> 65 + (b - 65 + 13) % 26
+        else -> b
+    }
+}
+
+export fn main() {
+    source = strings.NewReader("Lbh penpxrq gur pbqr!\n")
+    ignore(io.Copy(os.Stdout(), record { Read : fn(p) {
+        (n, r) = Reader.Read(source, p)
+        loop i = 0 { i < n -> { p[i] := turned(p[i]); again(i + 1) }; else -> () }
+        (n, r)
+    } }))
+}
+```
+
+<!-- run go docs/book/code/hosts/reader.oro -->
+```
+You cracked the code!
+```
+
+`Read`'s header lends the function `p ∈ Array(0..255) inout` for the length of one call, so it
+is written in place. The function owes `n <= len(p)`: it may not claim more bytes than the table
+holds. Here `n` is what the source's own `Read` answered, of which the same header says the same,
+so it follows and nothing is tested.
+
+**When the methods are called is said where the object is given**, with the words a function
+had. `sort.Sort` and `io.Copy` take their object `ordered` and say `ensure data' ↦ _`: its
+methods are called one after another, and Go has let go of it when the call returns. That is why
+these functions may write, where `strings.Map`'s could not count. A writer that counts what
+passes through it:
+
+<!-- file docs/book/code/hosts/writer.oro -->
+```oro
+use io
+use go/fmt
+use result
+
+export fn main() {
+    var bytes := 0
+    var lines := 0
+    w = record { Write : fn(p) {
+        loop i = 0 { i < len(p) -> { if p[i] == 10 && lines < 1000 { lines := lines + 1 }; again(i + 1) }; else -> () }
+        if bytes + len(p) <= 100000 { bytes := bytes + len(p) }
+        (len(p), result.'ok(()))
+    } }
+    ignore(fmt.Fprintln(w, "one line"))
+    ignore(fmt.Fprintf(w, "%d and %d\n", 3, 4))
+    io.print_int(bytes)
+    io.print_int(lines)
+}
+```
+
+<!-- run go docs/book/code/hosts/writer.oro -->
+```
+17
+2
+```
+
+`Fprintln` and `Fprintf` format into whatever `Writer` they are given, and this one keeps nothing
+but two numbers. The record has a name, `w`, and is given twice. The two cells are read after the
+calls, as a cell written by any `ordered` function is.
+
+A header may say more than sets, and what it says is owed too. Go's documentation of `Writer`
+has this rule: "Write must return a non-nil error if it returns n < len(p)." A writer that takes
+nothing and reports no error makes its caller believe everything was written. The declaration
+states the rule as a sentence about the two answers together, `ensure n <= len(p) && (r ==
+result.'ok(()) ⇒ n == len(p))`, and a function that breaks it is refused:
+
+<!-- file docs/book/code/hosts/no-short-write.oro -->
+```oro
+use io
+use go/fmt
+use result
+
+export fn main() {
+    var bytes := 0
+    w = record { Write : fn(p) {
+        if bytes + len(p) <= 100000 { bytes := bytes + len(p) }
+        (0, result.'ok(()))
+    } }
+    ignore(fmt.Fprintln(w, "one line"))
+    io.print_int(bytes)
+}
+```
+
+<!-- gen go docs/book/code/hosts/no-short-write.oro -->
+```
+oro: main, line 11: the function given as Writer's Write does not establish Write's `ensure`, n <= len(p) && (r == result.'ok(()) ⇒ n == len(p))
+```
+
+An `ensure` may name an answer that is a variant, here a result that may be a failure, and say
+what follows where it is `'ok`. Go states the rule in prose and trusts every implementer to
+have read it.
+
+And an object the declaration does not say comes back is kept, as the button's function was.
+Go's `flag` package reads a command line. A flag of the program's own kind is an object of two
+methods, `Set` to take what the user typed and `String` to show it, and `flag.Var` keeps it for
+as long as the program runs:
+
+<!-- file docs/book/code/hosts/every.oro -->
+```oro
+use io
+use go/errors
+use go/flag
+use go/strconv
+use result
+
+export fn main() {
+    var every := 5
+    flag.Var(record {
+        String : fn() { strconv.Itoa(every) },
+        Set : fn(s) {
+            (n, r) = strconv.Atoi(s)
+            case r {
+                result.'ok(_) if n >= 1 && n <= 3600 -> { every := n; result.'ok(()) }
+                else -> result.'err(errors.New("want 1 to 3600 seconds"))
+            }
+        }
+    }, "every", "seconds between two runs")
+    io.print_int(every)
+    case flag.Set("every", "60") { result.'ok(_) -> io.print_line("taken"); result.'err(_) -> io.print_line("refused") }
+    io.print_int(every)
+    case flag.Set("every", "0") { result.'ok(_) -> io.print_line("taken"); result.'err(_) -> io.print_line("refused") }
+    io.print_int(every)
+}
+```
+
+<!-- run go docs/book/code/hosts/every.oro -->
+```
+5
+taken
+60
+refused
+60
+```
+
+`flag.Set` is what Go does for `-every 60` on a command line: it finds the flag by its name and
+calls the object's `Set`. The second asks for 0, the function answers an error, and `every` stays
+60. Where does `every` live, with two functions over it that Go holds? Where the counter's `n`
+did: in a variable that lasts as long as the program.
+
+There is an old exchange about all this. In June 2003, on a mailing list about lightweight languages,
+Anton van Straaten posted a story in the manner of a Zen koan. A student, proud of his studies,
+tells his master that he now understands that objects are a poor man's closures, a saying
+attributed to Norman Adams. The master strikes him with his stick and says the opposite, that
+closures are a poor man's objects, which is what Christian Queinnec had argued; and at that
+moment the student is enlightened. A function that holds on to the values around it and a
+record of such functions over one of them are the same thing, seen from two sides. Go spells it
+as a type with methods and this language as a record of `fn`s, and the compiler writes the one
+from the other.
+
+What is not here: this is built on Go alone. An object's method may not yet answer another
+object, which Go's `slog.Handler` asks; and an object that is kept may write a cell and not yet a
+table. `container/heap` asks five methods and gets them in `examples/lines/merge.oro`, which
+merges sorted files.
+
 ### Go's own goroutines and channels
 
 [Chapter 26](26-processes.md) is how this language does many things at once, on every target.
@@ -1773,6 +2071,103 @@ export fn main() {
 What the user types is known to nobody when the program is compiled, so `n` is any word, and the test is where a promise
 about it begins. The rest, reading lines and printing them, is [head.oro](../../examples/lines/head.oro).
 
+### An argument left out, and options written as a record
+
+Two habits of hosts remain, and JavaScript has both in one line: `new Response("no such page", {
+status: 404, statusText: "Not Found" })`. The second argument may be left out altogether, and
+when it is there it is a handful of named options, any of which may be left out too.
+
+**An argument left out.** The declaration marks it:
+
+<!-- part targets/browser/fetch.oro -->
+```oro
+    pub fn new_String(body ∈ js.DOMString, init ∈ browser.ResponseInit optional) (browser.Response) { host expr "new Response(${body}, ${init})" }
+```
+
+`optional` after a parameter's set says a call may stop before it. Only last arguments can be
+left out, so every parameter after an `optional` one is `optional` too, and the call that is
+emitted is the host's call with the arguments that were written and no others. It is not
+`'none`: JavaScript tells `f(x, null)` from `f(x)`, and a parameter that may be null is an
+`Option`, which is given. This is a word for host declarations. A function of the program's own
+takes all it declares.
+
+**Options.** The standard calls `ResponseInit` a *dictionary*: a set of members, each with a name
+and a type, some of which must be there. That is a record whose labels are some of the
+dictionary's names, so it is written as one. A member still has its set:
+
+<!-- file docs/book/code/hosts/no-status.oro -->
+```oro
+use io
+use browser/Response
+
+export fn main() {
+    r = Response.new_String("no such page", record { status : "404", statusText : "Not Found" })
+    ignore(io.print_int(Response.status(r)))
+    ignore(io.print_line(Response.statusText(r)))
+    ignore(io.print_line(if Response.ok(r) { "ok" } else { "not ok" }))
+    plain = Response.new_String("here it is")
+    ignore(io.print_int(Response.status(plain)))
+}
+```
+
+<!-- gen browser docs/book/code/hosts/no-status.oro -->
+```
+oro: main, line 5: in status of browser.ResponseInit: a string literal is String, but 0..65535 is required here
+```
+
+<!-- file docs/book/code/hosts/status.oro -->
+```oro
+use io
+use browser/Response
+
+export fn main() {
+    r = Response.new_String("no such page", record { status : 404, statusText : "Not Found" })
+    ignore(io.print_int(Response.status(r)))
+    ignore(io.print_line(Response.statusText(r)))
+    ignore(io.print_line(if Response.ok(r) { "ok" } else { "not ok" }))
+    plain = Response.new_String("here it is")
+    ignore(io.print_int(Response.status(plain)))
+}
+```
+
+<!-- run browser docs/book/code/hosts/status.oro -->
+```
+404
+Not Found
+not ok
+200
+```
+
+The last two lines are the response made with one argument: the browser's own default, 200.
+Nothing new was declared for the record. The target's file says one line, `repr
+browser.ResponseInit record`, and the record is made by the dictionary's own declarations, its
+`new` and a `set_status` and a `set_statusText` that were there already:
+
+<!-- gen browser docs/book/code/hosts/status.oro -->
+```js
+	v0.status = 404;
+	v0.statusText = "Not Found";
+	const v6 = (new Response("no such page", v0));
+…
+	const v21 = (new Response("here it is"));
+```
+
+So what each member owes is what its setter says, a status in `0..65535` here, and a label the
+dictionary does not have is refused. The browser has 466 such dictionaries.
+
+Go has the same thing as a struct of options, and it is written the same way. This line is from
+`examples/lines/tail.oro`, which logs at a level given on its command line:
+
+<!-- part examples/lines/tail.oro -->
+```oro
+    log = slog.New(slog.NewTextHandler(gos.Stderr(), record { Level : level }))
+```
+
+`NewTextHandler` takes its options as an `Option`, since Go lets a caller pass `nil`. The record
+is the options, and a plain value given where an `Option` is taken is `'some` of it
+([chapter 11](11-data.md)): the same rule let the counter above write
+`Node.set_textContent(e, decimal(n))` where the browser takes a text or `null`.
+
 ## 23.8 The four targets
 
 | target | the host | a program becomes |
@@ -1895,6 +2290,12 @@ program, which hosts a given program is native to.
 - **Language names mean the same everywhere. A host's own names carry no such claim.**
 - **A function given to a host may be kept by it**, unless the declaration says it comes back,
   `ensure f' ↦ _`. A kept function's state is a `var` of `main`'s own block.
+- **A record of functions is an object** where the host takes an interface, on Go: one function
+  for each method, each owing the method's header read from the other side. What the header gives
+  the method, `i < places(self)`, the function may use.
+- **`optional`** on a host's last parameters lets a call leave them out. **A host's options are a
+  record** of the members a call wants to say. A plain value given where an `Option` is taken is
+  `'some` of it.
 - **A host's double is no number until it is read**: `num.of_double(x)` is `'some` of an `F64`, or `'none`
   at NaN and the infinities. A host's text stays the host's when it is read out of a table, and `go.text` brings it in.
 - **A target may name its machine**: `windows-v3` is `windows` with `cpu "x86-64-v3"`, faster
@@ -1904,6 +2305,8 @@ program, which hosts a given program is native to.
 
 Not built, each waiting for a program that needs it:
 
+- **An object the host calls, on another target than Go**; a method that answers an object; a
+  kept object that writes a table.
 - **A function the host gives back**, to be called later, as Go's `bufio.ScanWords` is handed to
   a scanner. A named host function passed along as a value works; one the program applies does
   not.
@@ -1945,7 +2348,18 @@ a target states how it realizes each of the language's names
 ([0088](../decisions/0088-a-target-states-its-realizations-and-a-host-operation-is-declared-as-it-is.md),
 [0089](../decisions/0089-a-realization-is-a-term-over-the-hosts-operations.md)); a pure call of
 an object is of the object as it is
-([0256](../decisions/0256-a-pure-call-of-an-object-is-of-the-object-as-it-is.md)).
+([0256](../decisions/0256-a-pure-call-of-an-object-is-of-the-object-as-it-is.md)); an argument
+left out ([0280](../decisions/0280-a-hosts-function-may-be-given-fewer-arguments.md)),
+JavaScript's strings ([0281](../decisions/0281-javascripts-string-is-javascripts.md)), a plain
+value where an `Option` is taken
+([0282](../decisions/0282-a-plain-value-given-where-an-option-is-taken-is-some-of-it.md)), an
+object the host calls
+([0284](../decisions/0284-an-object-the-host-calls-is-a-record-of-functions.md), measured in
+[objects-2026-12-24](../../gauntlet/results/objects-2026-12-24.md)) and a host's options as a
+record ([0285](../decisions/0285-a-hosts-product-is-written-as-a-record.md)).
+
+The koan is A. van Straaten's, on the ll1-discuss list, June 2003, in the thread "What's so cool
+about Scheme?".
 
 ---
 

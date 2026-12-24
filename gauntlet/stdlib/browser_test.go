@@ -3,10 +3,10 @@ package stdlib
 import (
 	"encoding/json"
 	"fmt"
+	"io"
 	"maps"
 	"net/http"
 	"net/http/httptest"
-	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -14,6 +14,7 @@ import (
 	"slices"
 	"sort"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -412,40 +413,7 @@ func shown(t *testing.T, prose map[string][2]string) (errs []error) {
 		keys = append(keys, k)
 		exprs = append(exprs, prose[k][0])
 	}
-	js, err := json.Marshal(exprs)
-	if err != nil {
-		t.Fatal(err)
-	}
-	html := `<!doctype html><meta charset=utf-8><title>shown</title><p id=r>?</p><ul id=list><li class=a>one</li><li>two</li></ul><input id=box><canvas id=canvas></canvas><script type=module>
-const F = Object.getPrototypeOf(async function () {}).constructor, out = [];
-for (const e of ` + string(js) + `) {
-	let f; try { f = new F("return (" + e + "\n)") } catch (x) { out.push("no JavaScript: " + x.message); continue }
-	try { out.push(String(await f())) } catch (x) { out.push(String(x?.name)) }
-}
-document.getElementById("r").textContent = "ZZ" + encodeURIComponent(JSON.stringify(out)) + "ZZ"</script>`
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "text/html")
-		w.Write([]byte(html))
-	}))
-	defer srv.Close()
-	cmd := exec.Command(chromePath(), "--headless=new", "--disable-gpu", "--no-first-run", "--user-data-dir="+filepath.Join(t.TempDir(), "profile"),
-		"--virtual-time-budget=20000", "--dump-dom", srv.URL+"/")
-	timer := time.AfterFunc(60*time.Second, func() { _ = cmd.Process.Kill() })
-	b, _ := cmd.Output()
-	timer.Stop()
-	time.Sleep(500 * time.Millisecond) // its children let the profile go
-	m := regexp.MustCompile(`ZZ([^<]*)ZZ</p>`).FindSubmatch(b)
-	if m == nil {
-		return []error{fmt.Errorf("Chrome came to no end of the rows: %d expressions", len(exprs))}
-	}
-	text, err := url.PathUnescape(string(m[1]))
-	if err != nil {
-		t.Fatal(err)
-	}
-	var got []string
-	if err := json.Unmarshal([]byte(text), &got); err != nil || len(got) != len(keys) {
-		t.Fatalf("%v: %d answers of %d", err, len(got), len(keys))
-	}
+	got := gives(t, exprs)
 	for i, k := range keys {
 		if got[i] != prose[k][1] {
 			errs = append(errs, fmt.Errorf("%s: %s gives %s in Chrome, and its row says %s", k, exprs[i], got[i], prose[k][1]))
@@ -455,6 +423,60 @@ document.getElementById("r").textContent = "ZZ" + encodeURIComponent(JSON.string
 		t.Logf("%d sentences shown by Chrome, %d read in a standard", len(keys), read)
 	}
 	return errs
+}
+
+// gives is what each expression gives in Chrome, awaited, or the name of what it throws: each is run in a frame of its own, so that none is left what another did to its page.
+func gives(t *testing.T, exprs []string) []string {
+	js, err := json.Marshal(exprs)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const frame = `<!doctype html><meta charset=utf-8><title>shown</title><p id=r>?</p><ul id=list><li class=a>one</li><li>two</li></ul><input id=box><canvas id=canvas></canvas><script type=module>
+const F = Object.getPrototypeOf(async function () {}).constructor, i = Number(location.search.slice(1)), say = parent.say, e = parent.exprs[i];
+let f, r;
+try { f = new F("return (" + e + "\n)") } catch (x) { r = "no JavaScript: " + x.message }
+try { r ??= String(await f()) } catch (x) { r = String(x?.name) }
+say(i, r)</script>`
+	drive := `<!doctype html><meta charset=utf-8><title>shown</title><body><script>
+var exprs = ` + strings.ReplaceAll(string(js), "</", "<\\/") + `, out = [], say;
+(async () => {
+	for (let i = 0; i < exprs.length; i++) {
+		const f = document.createElement("iframe");
+		f.src = "/frame?" + i;
+		out[i] = await new Promise(k => { say = (j, r) => { if (j === i) k(r) }; setTimeout(() => k("no answer in 20 s"), 20000); document.body.append(f) });
+		f.remove();
+		if (i % 20 === 19) fetch("/at", {method: "POST"});
+	}
+	fetch("/end", {method: "POST", body: JSON.stringify(out)});
+})()</script>`
+	var mu sync.Mutex
+	var got []string
+	since := time.Now()
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/html")
+		if r.Method == "POST" && (r.URL.Path == "/at" || r.URL.Path == "/end") {
+			mu.Lock()
+			defer mu.Unlock()
+			since = time.Now()
+			if r.URL.Path == "/end" {
+				json.NewDecoder(r.Body).Decode(&got)
+			}
+		} else if r.URL.Path == "/frame" {
+			io.WriteString(w, frame)
+		} else {
+			io.WriteString(w, drive)
+		}
+	}))
+	defer srv.Close()
+	inChrome(t, srv.URL+"/", func() bool {
+		mu.Lock()
+		defer mu.Unlock()
+		return got != nil || time.Since(since) > 2*time.Minute
+	})
+	if len(got) != len(exprs) {
+		t.Fatalf("Chrome came to no end of the expressions: %d answers of %d", len(got), len(exprs))
+	}
+	return got
 }
 
 // inBrowser asks Chrome for each member, where it is installed: an independent account of what is there. Two engines have each, by TypeScript's word, and Chrome may be neither, so few may be missing.

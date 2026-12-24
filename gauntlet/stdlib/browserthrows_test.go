@@ -251,6 +251,21 @@ type pageAnswers struct {
 	left   map[int]string
 }
 
+// inChrome opens an address in a Chrome of its own, with no window, a drawing engine in software and a camera that is none, until over says so.
+func inChrome(t *testing.T, address string, over func() bool) {
+	cmd := exec.Command(chromePath(), "--headless=new", "--no-first-run", "--mute-audio", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--enable-unsafe-webgpu", "--use-webgpu-adapter=swiftshader", "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream",
+		"--autoplay-policy=no-user-gesture-required", "--user-data-dir="+filepath.Join(t.TempDir(), "profile"), address)
+	if err := cmd.Start(); err != nil {
+		t.Fatal(err)
+	}
+	for !over() {
+		time.Sleep(200 * time.Millisecond)
+	}
+	exec.Command("taskkill", "/T", "/F", "/PID", fmt.Sprint(cmd.Process.Pid)).Run() // it and the children it started
+	cmd.Wait()
+	time.Sleep(500 * time.Millisecond) // its children let the profile go
+}
+
 // ask runs the page's harness, browser/throws.js, in Chrome, started again after a call it does not come back from.
 func ask(t *testing.T, p *page, limit time.Duration) *pageAnswers {
 	js, err := os.ReadFile(filepath.Join(root, "gauntlet", "stdlib", "browser", "throws.js"))
@@ -313,26 +328,14 @@ func ask(t *testing.T, p *page, limit time.Duration) *pageAnswers {
 	defer srv.Close()
 	stop := time.Now().Add(limit)
 	for !ended && time.Now().Before(stop) {
-		cmd := exec.Command(chromePath(), "--headless=new", "--no-first-run", "--mute-audio", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--enable-unsafe-webgpu", "--use-webgpu-adapter=swiftshader", "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream",
-			"--autoplay-policy=no-user-gesture-required", "--user-data-dir="+filepath.Join(t.TempDir(), "profile"), srv.URL+"/")
 		mu.Lock()
 		since = time.Now()
 		mu.Unlock()
-		if err := cmd.Start(); err != nil {
-			t.Fatal(err)
-		}
-		for {
-			time.Sleep(200 * time.Millisecond)
+		inChrome(t, srv.URL+"/", func() bool {
 			mu.Lock()
-			quiet, over := time.Since(since) > 45*time.Second, ended
-			mu.Unlock()
-			if over || quiet || time.Now().After(stop) {
-				break
-			}
-		}
-		exec.Command("taskkill", "/T", "/F", "/PID", fmt.Sprint(cmd.Process.Pid)).Run() // it and the children it started
-		cmd.Wait()
-		time.Sleep(500 * time.Millisecond) // its children let the profile go
+			defer mu.Unlock()
+			return ended || time.Since(since) > 45*time.Second || time.Now().After(stop)
+		})
 		mu.Lock()
 		if !ended {
 			out.left[at] = "hangs"

@@ -300,7 +300,13 @@ func (d *decl) draft() string {
 				ws = append(ws, w)
 			}
 		}
-		text += write(d.row.Name+"_null", ps, as, ws, d.ensure, false)
+		var es []string // what is said of a parameter that is left out is said of nothing
+		for _, e := range d.ensure {
+			if n, _, ok := strings.Cut(e, "'"); !ok || !gone[n] {
+				es = append(es, e)
+			}
+		}
+		text += write(d.row.Name+"_null", ps, as, ws, es, false)
 	}
 	for _, i := range d.recOpt {
 		n := d.names[i]
@@ -348,6 +354,12 @@ func (d *decl) check86() {
 func (d *decl) pointee(i int, c class) string {
 	switch c.K {
 	case cInt:
+		// ONE BYTE GIVEN BY ITS ADDRESS is bytes whose count SAL does not say, or the host's own memory given back: drafted as one, CryptSetKeyParam read past it and MrmFreeMemory freed a cell
+		if d.dirs[i].In && c.Size.S == 1 {
+			if !slices.Contains(d.m.claimsOf(d.mod+"."+d.row.Name, "one"), d.fn.Params[i].Name) {
+				out("bytes, and the header does not say how many")
+			}
+		}
 		return d.m.intSet(d.mod, c)
 	case cRec:
 		if _, kept := d.m.claim(c.Mod+"."+c.Name, "kept"); kept {
@@ -484,6 +496,9 @@ func (d *decl) parameter(i int) {
 	}
 	p := m.classOf(c.To)
 	narrow, wide := m.charOf(c.To)
+	if k := m.classOf(c.To); dir.Z && !wide && k.K == cInt && k.Size.S == 1 { // `_Null_terminated_ unsigned char *`, rpc's strings: a byte that ends in a zero is a character
+		narrow = true
+	}
 	if dir.OutPtr {
 		if dir.Opt {
 			null()
@@ -678,6 +693,14 @@ func (d *decl) table(i int, c, p class, dir Dir, n string, narrow, wide bool) {
 	}
 	if !dir.In && !dir.Out {
 		out("a pointer whose direction the header does not say")
+	}
+	if p.K == cRec { // a record given as bytes is the record still: what it holds, and until when the host has it
+		if _, kept := d.m.claim(p.Mod+"."+p.Name, "kept"); kept {
+			out("%s: its %s is the host's until later, and SAL does not say until when", n, p.Name)
+		}
+		if r := d.m.record(p); dir.In && !dir.Out && r.why == "" && r.mode != "" { // one the host writes over may be read as bytes
+			out("%s: it holds an address, and a program has none to give", p.Name)
+		}
 	}
 	d.buffer = d.buffer || narrow
 	folded := false

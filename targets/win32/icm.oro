@@ -7,6 +7,8 @@ module windows/icm {
     use windows/wingdi
     use windows/winnt
     pub set COLORDATATYPE = -2^31..2^31-1
+    pub set COLORMATCHSETUPA = record { dwSize ∈ minwindef.DWORD, dwVersion ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD, hwndOwner ∈ Option(windef.HWND), pSourceName ∈ basetsd.ULONG_PTR, pDisplayName ∈ basetsd.ULONG_PTR, pPrinterName ∈ basetsd.ULONG_PTR, dwRenderIntent ∈ minwindef.DWORD, dwProofingIntent ∈ minwindef.DWORD, pMonitorProfile ∈ basetsd.ULONG_PTR, ccMonitorProfile ∈ minwindef.DWORD, pPrinterProfile ∈ basetsd.ULONG_PTR, ccPrinterProfile ∈ minwindef.DWORD, pTargetProfile ∈ basetsd.ULONG_PTR, ccTargetProfile ∈ minwindef.DWORD, lpfnHook ∈ basetsd.ULONG_PTR, lParam ∈ minwindef.LPARAM, lpfnApplyCallback ∈ basetsd.ULONG_PTR, lParamApplyCallback ∈ minwindef.LPARAM }
+    repr COLORMATCHSETUPA c(dwSize, dwVersion, dwFlags, hwndOwner, pSourceName, pDisplayName, pPrinterName, dwRenderIntent, dwProofingIntent, pMonitorProfile, ccMonitorProfile, pPrinterProfile, ccPrinterProfile, pTargetProfile, ccTargetProfile, lpfnHook, lParam, lpfnApplyCallback, lParamApplyCallback)
     pub set COLORPROFILESUBTYPE = -2^31..2^31-1
     pub set COLORPROFILETYPE = -2^31..2^31-1
     pub set HCMTRANSFORM = winnt.HANDLE

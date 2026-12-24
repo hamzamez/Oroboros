@@ -1,6 +1,6 @@
 # What Win32's declarations are read off
 
-`targets/win32` declares 5,887 functions of the Windows SDK's headers off this folder, beside the 131 declarations a person wrote (2026-12-24). This folder is the evidence, a row a name, and what a person says beside it. COM is set aside: no interface, no method.
+`targets/win32` declares 5,868 functions of the Windows SDK's headers off this folder, beside the 131 declarations a person wrote (2026-12-24). This folder is the evidence, a row a name, and what a person says beside it. COM is set aside: no interface, no method.
 
 | file | what it has |
 |---|---|
@@ -39,7 +39,7 @@ A declaration is a function of its row, of the types' rows and of `prose.tsv`, a
 
 What SAL does not say is not guessed: the function is left out, in a comment line below its module, with why.
 
-`prose.tsv` says: `sal P S`, SAL `S` of parameter `P`; `niche -1`; `notnull`, it always answers a handle; `back`, the texts and tables it is lent are the program's again when it answers; `ended P`, the host calls function `P` no more once it has answered; `ctx W P`, word `W` is what `P` is called with; `size F`, field `F` is the record's own size; `kept`, what is lent with it is the host's until later. A claim nothing asks for is refused.
+`prose.tsv` says: `sal P S`, SAL `S` of parameter `P`; `niche -1`; `notnull`, it always answers a handle; `back`, the texts and tables it is lent are the program's again when it answers; `one P`, the byte given by `P` is one byte, and not bytes whose count SAL does not say; `ended P`, the host calls function `P` no more once it has answered; `ctx W P`, word `W` is what `P` is called with; `size F`, field `F` is the record's own size; `kept`, what is lent with it is the host's until later. A claim nothing asks for is refused.
 
 ## Writing
 

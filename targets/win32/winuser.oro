@@ -376,6 +376,10 @@ module windows/winuser {
     pub set ORIENTATION_PREFERENCE = -2^31..2^31-1
     pub set POINTER_FEEDBACK_MODE = -2^31..2^31-1
     pub set POINTER_INPUT_TYPE = 0..2^32-1
+    pub set RAWINPUT = record { header ∈ RAWINPUTHEADER, usFlags ∈ minwindef.USHORT, ulButtons ∈ minwindef.ULONG, ulRawButtons ∈ minwindef.ULONG, lLastX ∈ winnt.LONG, lLastY ∈ winnt.LONG, ulExtraInformation ∈ minwindef.ULONG }
+    repr RAWINPUT c(header, usFlags, ulButtons, ulRawButtons, lLastX, lLastY, ulExtraInformation)
+    pub set RAWINPUTHEADER = record { dwType ∈ minwindef.DWORD, dwSize ∈ minwindef.DWORD, hDevice ∈ Option(winnt.HANDLE), wParam ∈ minwindef.WPARAM }
+    repr RAWINPUTHEADER c(dwType, dwSize, hDevice, wParam)
     pub set SCROLLINFO = record { fMask ∈ minwindef.UINT, nMin ∈ minwindef.INT, nMax ∈ minwindef.INT, nPage ∈ minwindef.UINT, nPos ∈ minwindef.INT, nTrackPos ∈ minwindef.INT }
     repr SCROLLINFO c(cbSize ∈ minwindef.UINT = size, fMask, nMin, nMax, nPage, nPos, nTrackPos)
     pub set SYNTHETIC_DEVICE_CREATION_OPTIONS = -2^31..2^31-1
@@ -778,7 +782,6 @@ module windows/winuser {
     pub fn SetSystemCursor(hcur ∈ windef.HCURSOR, id ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call SetSystemCursor stdcall lib "user32" }
     pub fn LoadIconA(hInstance ∈ Option(minwindef.HINSTANCE), lpIconName ∈ String) (r ∈ Option(windef.HICON)) where nulfree(lpIconName) { host expr call LoadIconA stdcall lib "user32" niche NULL }
     pub fn PrivateExtractIconsA(szFileName ∈ Array(0..255), nIconIndex ∈ minwindef.INT, cxIcon ∈ minwindef.INT, cyIcon ∈ minwindef.INT, phicon ∈ Option(ptr), piconid ∈ Option(ptr), nIcons ∈ minwindef.UINT, flags ∈ minwindef.UINT) (r ∈ minwindef.UINT) where len(szFileName) >= 260 ensure szFileName' == szFileName { host expr call PrivateExtractIconsA stdcall lib "user32" }
-    pub fn CreateIcon(hInstance ∈ Option(minwindef.HINSTANCE), nWidth ∈ minwindef.INT, nHeight ∈ minwindef.INT, cPlanes ∈ minwindef.BYTE, cBitsPixel ∈ minwindef.BYTE, lpbANDbits ∈ minwindef.BYTE inout, lpbXORbits ∈ minwindef.BYTE inout) (r ∈ Option(windef.HICON)) { host expr call CreateIcon(hInstance, nWidth, nHeight, cPlanes, cBitsPixel, &lpbANDbits, &lpbXORbits) stdcall lib "user32" niche NULL }
     pub fn DestroyIcon(hIcon ∈ windef.HICON) (r ∈ minwindef.BOOL) { host expr call DestroyIcon stdcall lib "user32" }
     pub fn LookupIconIdFromDirectory(presbits ∈ Array(0..255), fIcon ∈ minwindef.BOOL) (r ∈ minwindef.INT) where len(presbits) >= 6 ensure presbits' == presbits { host expr call LookupIconIdFromDirectory stdcall lib "user32" }
     pub fn LookupIconIdFromDirectoryEx(presbits ∈ Array(0..255), fIcon ∈ minwindef.BOOL, cxDesired ∈ minwindef.INT, cyDesired ∈ minwindef.INT, Flags ∈ minwindef.UINT) (r ∈ minwindef.INT) where len(presbits) >= 6 ensure presbits' == presbits { host expr call LookupIconIdFromDirectoryEx stdcall lib "user32" }
@@ -3872,6 +3875,7 @@ module windows/winuser {
 // left out, a table of addresses: DefRawInputProc
 // left out, a table of handles: CascadeWindows, GetKeyboardLayoutList, MsgWaitForMultipleObjects, MsgWaitForMultipleObjectsEx, SetAdditionalForegroundBoostProcesses, TileWindows
 // left out, an address, PSECURITY_DESCRIPTOR: SetUserObjectSecurity
+// left out, bytes, and the header does not say how many: CreateIcon
 // left out, it answers an address: CharNextA, CharNextExA, CharPrevA, CharPrevExA
 // left out, it is given a function, and SAL does not say until when the host calls it: CallWindowProcA, EnumDesktopsA, EnumPropsA, EnumPropsExA, EnumWindowStationsA, SendMessageCallbackA, SetWinEventHook, SetWindowsHookA, SetWindowsHookExA, UnhookWindowsHook
 // left out, it takes any number of arguments: wsprintfA

@@ -9,7 +9,6 @@ module windows/winefs {
     repr ENCRYPTION_CERTIFICATE_HASH_LIST c(nCert_Hash, pUsers)
     pub fn SetUserFileEncryptionKey(pEncryptionCertificate ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call SetUserFileEncryptionKey stdcall lib "advapi32" }
     pub fn SetUserFileEncryptionKeyEx(pEncryptionCertificate ∈ Option(ptr), dwCapabilities ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call SetUserFileEncryptionKeyEx(pEncryptionCertificate, dwCapabilities, dwFlags, NULL) stdcall lib "advapi32" }
-    pub fn FreeEncryptedFileMetadata(pbMetadata ∈ minwindef.BYTE inout) () { host stmt call FreeEncryptedFileMetadata(&pbMetadata) stdcall lib "advapi32" }
     pub WINEFS_SETUSERKEY_SET_CAPABILITIES = 1
     pub EFS_COMPATIBILITY_VERSION_NCRYPT_PROTECTOR = 5
     pub EFS_COMPATIBILITY_VERSION_PFILE_PROTECTOR = 6
@@ -25,3 +24,4 @@ module windows/winefs {
 }
 // left out, ENCRYPTION_CERTIFICATE_HASH_LIST: it holds an address, and a program has none to give: FreeEncryptionCertificateHashList
 // left out, UTF-16 text: AddUsersToEncryptedFile, DuplicateEncryptionInfoFile, EncryptionDisable, GetEncryptedFileMetadata, QueryRecoveryAgentsOnEncryptedFile, QueryUsersOnEncryptedFile, RemoveUsersFromEncryptedFile, SetEncryptedFileMetadata
+// left out, bytes, and the header does not say how many: FreeEncryptedFileMetadata

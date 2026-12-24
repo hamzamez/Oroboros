@@ -4,6 +4,12 @@ module windows/winsvc {
     use windows/basetsd
     use windows/minwindef
     use windows/winnt
+    pub set ENUM_SERVICE_STATUSA = record { lpServiceName ∈ basetsd.ULONG_PTR, lpDisplayName ∈ basetsd.ULONG_PTR, ServiceStatus ∈ SERVICE_STATUS }
+    repr ENUM_SERVICE_STATUSA c(lpServiceName, lpDisplayName, ServiceStatus)
+    pub set QUERY_SERVICE_CONFIGA = record { dwServiceType ∈ minwindef.DWORD, dwStartType ∈ minwindef.DWORD, dwErrorControl ∈ minwindef.DWORD, lpBinaryPathName ∈ basetsd.ULONG_PTR, lpLoadOrderGroup ∈ basetsd.ULONG_PTR, dwTagId ∈ minwindef.DWORD, lpDependencies ∈ basetsd.ULONG_PTR, lpServiceStartName ∈ basetsd.ULONG_PTR, lpDisplayName ∈ basetsd.ULONG_PTR }
+    repr QUERY_SERVICE_CONFIGA c(dwServiceType, dwStartType, dwErrorControl, lpBinaryPathName, lpLoadOrderGroup, dwTagId, lpDependencies, lpServiceStartName, lpDisplayName)
+    pub set QUERY_SERVICE_LOCK_STATUSA = record { fIsLocked ∈ minwindef.DWORD, lpLockOwner ∈ basetsd.ULONG_PTR, dwLockDuration ∈ minwindef.DWORD }
+    repr QUERY_SERVICE_LOCK_STATUSA c(fIsLocked, lpLockOwner, dwLockDuration)
     pub set SC_ENUM_TYPE = -2^31..2^31-1
     pub set SC_HANDLE = host "SC_HANDLE__*"
     pub set SC_STATUS_TYPE = -2^31..2^31-1

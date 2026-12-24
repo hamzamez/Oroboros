@@ -10,11 +10,15 @@ module windows/pdh {
     repr PDH_COUNTER_PATH_ELEMENTS_A c(szMachineName, szObjectName, szInstanceName, szParentInstance, dwInstanceIndex, szCounterName)
     pub set PDH_FMT_COUNTERVALUE = record { CStatus ∈ minwindef.DWORD, largeValue ∈ winnt.LONGLONG }
     repr PDH_FMT_COUNTERVALUE c(CStatus, largeValue)
+    pub set PDH_FMT_COUNTERVALUE_ITEM_A = record { szName ∈ basetsd.ULONG_PTR, FmtValue ∈ PDH_FMT_COUNTERVALUE }
+    repr PDH_FMT_COUNTERVALUE_ITEM_A c(szName, FmtValue)
     pub set PDH_HCOUNTER = winnt.HANDLE
     pub set PDH_HLOG = winnt.HANDLE
     pub set PDH_HQUERY = winnt.HANDLE
     pub set PDH_RAW_COUNTER = record { CStatus ∈ minwindef.DWORD, TimeStamp ∈ minwindef.FILETIME, FirstValue ∈ winnt.LONGLONG, SecondValue ∈ winnt.LONGLONG, MultiCount ∈ minwindef.DWORD }
     repr PDH_RAW_COUNTER c(CStatus, TimeStamp, FirstValue, SecondValue, MultiCount)
+    pub set PDH_RAW_COUNTER_ITEM_A = record { szName ∈ basetsd.ULONG_PTR, RawValue ∈ PDH_RAW_COUNTER }
+    repr PDH_RAW_COUNTER_ITEM_A c(szName, RawValue)
     pub set PDH_STATISTICS = record { dwFormat ∈ minwindef.DWORD, count ∈ minwindef.DWORD, min ∈ PDH_FMT_COUNTERVALUE, max ∈ PDH_FMT_COUNTERVALUE, mean ∈ PDH_FMT_COUNTERVALUE }
     repr PDH_STATISTICS c(dwFormat, count, min, max, mean)
     pub set PDH_STATUS = -2^31..2^31-1

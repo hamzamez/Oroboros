@@ -11,6 +11,8 @@ use go/reflect/Value
 use go/sort
 use go/strings
 
+// the method, of what is no interface: a nil one has none to call
+fn method(v, name) { if Value.Kind(v) != reflect.Interface { Value.MethodByName(v, name) } else { 'none } }
 fn val(x) { case reflect.ValueOf(x) { 'some(v) -> v; 'none -> abandon("no value") } }
 
 // each way of writing v, a slice, that may be tried
@@ -26,7 +28,7 @@ fn write(v) {
         // the room past the end of a part of it
         if 1 <= Value.Cap(v) { s = Value.Slice(v, 0, 1); if Value.CanInterface(s) && Value.Kind(s) == reflect.Slice { ignore(fmt.Println("appended:", Value.Len(reflect.Append(s, val(go.as_uint8(39)))))) } else { () } } else { () }
         // a Go function that writes what it is given
-        case Value.MethodByName(val(strings.NewReader("zzz")), "Read") {
+        case method(val(strings.NewReader("zzz")), "Read") {
             'none -> ()
             'some(f) -> if Value.CanInterface(f) && Value.Kind(f) == reflect.Func { r = Value.Call(f, array { v }); if 0 < len(r) && Value.Kind(r[0]) == reflect.IntKind { ignore(fmt.Println("read:", Value.Int(r[0]))) } else { () } } else { () }
         }
@@ -58,7 +60,7 @@ export fn main() {
     s = val(go.strings(w))
     to = reflect.TypeFor(sort.StringSlice)()
     if Value.CanConvert(s, to) && Type.Kind(to) == reflect.Slice {
-        case Value.MethodByName(Value.Convert(s, to), "Swap") {
+        case method(Value.Convert(s, to), "Swap") {
             'none -> ()
             'some(f) -> if Value.CanInterface(f) && Value.Kind(f) == reflect.Func { ignore(Value.Call(f, array { val(0), val(1) })) } else { () }
         }
@@ -77,7 +79,7 @@ fn swapped(s) {
             'none -> ()
             'some(at) -> {
                 if Value.CanSet(at) { if Value.CanInterface(s) { if Type.AssignableTo(Value.Type(s), Value.Type(at)) { Value.Set(at, s) } else { () } } else { () } } else { () }
-                case Value.MethodByName(q, "Swap") {
+                case method(q, "Swap") {
                     'none -> ()
                     'some(f) -> if Value.CanInterface(f) && Value.Kind(f) == reflect.Func { ignore(Value.Call(f, array { val(0), val(1) })) } else { () }
                 }

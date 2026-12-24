@@ -389,7 +389,8 @@ module go/net {
                 ensure n <= len(b') && len(b') == len(b) && oobn <= len(oob') && len(oob') == len(oob) {
             host expr "${self}.ReadMsgUDP(${b}, ${oob})"
         }
-        pub fn WriteMsgUDP(self ∈ UDPConn, b ∈ Array(0..255), oob ∈ Array(0..255), addr ∈ UDPAddr) (n ∈ 0..2^63-1, oobn ∈ 0..2^63-1, r ∈ result.Result((), error))
+        // addr is 'none of a connected one, and only then
+        pub fn WriteMsgUDP(self ∈ UDPConn, b ∈ Array(0..255), oob ∈ Array(0..255), addr ∈ Option(UDPAddr)) (n ∈ 0..2^63-1, oobn ∈ 0..2^63-1, r ∈ result.Result((), error))
                 ensure b' == b && b' ↦ _ && oob' == oob && oob' ↦ _ {
             host expr "${self}.WriteMsgUDP(${b}, ${oob}, ${addr})"
         }
@@ -455,7 +456,8 @@ module go/net {
                 ensure n <= len(b') && len(b') == len(b) && oobn <= len(oob') && len(oob') == len(oob) {
             host expr "${self}.ReadMsgUnix(${b}, ${oob})"
         }
-        pub fn WriteMsgUnix(self ∈ UnixConn, b ∈ Array(0..255), oob ∈ Array(0..255), addr ∈ UnixAddr) (n ∈ 0..2^63-1, oobn ∈ 0..2^63-1, r ∈ result.Result((), error))
+        // addr is 'none of a connected one
+        pub fn WriteMsgUnix(self ∈ UnixConn, b ∈ Array(0..255), oob ∈ Array(0..255), addr ∈ Option(UnixAddr)) (n ∈ 0..2^63-1, oobn ∈ 0..2^63-1, r ∈ result.Result((), error))
                 ensure b' == b && b' ↦ _ && oob' == oob && oob' ↦ _ {
             host expr "${self}.WriteMsgUnix(${b}, ${oob}, ${addr})"
         }
@@ -487,7 +489,7 @@ module go/net {
 
     // ═══════════════════════════════════════════════════════════════ THE ADDRESSES
     module TCPAddr {
-        pub fn new(iP ∈ Option(`go/net`.IP), port ∈ Word, zone ∈ bytestring) (TCPAddr) pure { host expr "(&net.TCPAddr{IP: ${iP}, Port: ${port}, Zone: ${zone}})" import "net" }
+        pub fn new(ip ∈ Option(`go/net`.IP), port ∈ Word, zone ∈ bytestring) (TCPAddr) pure { host expr "(&net.TCPAddr{IP: ${ip}, Port: ${port}, Zone: ${zone}})" import "net" }
         // none is every address of the machine
         pub fn IP(self ∈ TCPAddr) (Option(`go/net`.IP)) pure { host expr "${self}.IP" }
         pub fn Port(self ∈ TCPAddr) (Word) pure { host expr "${self}.Port" }
@@ -498,7 +500,7 @@ module go/net {
         pub fn String(self ∈ TCPAddr) (bytestring) pure { host expr "${self}.String()" }
     }
     module UDPAddr {
-        pub fn new(iP ∈ Option(`go/net`.IP), port ∈ Word, zone ∈ bytestring) (UDPAddr) pure { host expr "(&net.UDPAddr{IP: ${iP}, Port: ${port}, Zone: ${zone}})" import "net" }
+        pub fn new(ip ∈ Option(`go/net`.IP), port ∈ Word, zone ∈ bytestring) (UDPAddr) pure { host expr "(&net.UDPAddr{IP: ${ip}, Port: ${port}, Zone: ${zone}})" import "net" }
         // none is every address of the machine
         pub fn IP(self ∈ UDPAddr) (Option(`go/net`.IP)) pure { host expr "${self}.IP" }
         pub fn Port(self ∈ UDPAddr) (Word) pure { host expr "${self}.Port" }
@@ -509,7 +511,7 @@ module go/net {
         pub fn String(self ∈ UDPAddr) (bytestring) pure { host expr "${self}.String()" }
     }
     module IPAddr {
-        pub fn new(iP ∈ Option(`go/net`.IP), zone ∈ bytestring) (IPAddr) pure { host expr "(&net.IPAddr{IP: ${iP}, Zone: ${zone}})" import "net" }
+        pub fn new(ip ∈ Option(`go/net`.IP), zone ∈ bytestring) (IPAddr) pure { host expr "(&net.IPAddr{IP: ${ip}, Zone: ${zone}})" import "net" }
         pub fn IP(self ∈ IPAddr) (Option(`go/net`.IP)) pure { host expr "${self}.IP" }
         pub fn Zone(self ∈ IPAddr) (bytestring) pure { host expr "${self}.Zone" }
         pub fn Network(self ∈ IPAddr) (bytestring) pure { host expr "${self}.Network()" }
@@ -564,7 +566,7 @@ module go/net {
         pub fn String(self ∈ IPMask) (bytestring) pure { host expr "${self}.String()" }
     }
     module IPNet {
-        pub fn new(iP ∈ `go/net`.IP, mask ∈ IPMask) (IPNet) pure { host expr "(&net.IPNet{IP: ${iP}, Mask: ${mask}})" import "net" }
+        pub fn new(ip ∈ `go/net`.IP, mask ∈ IPMask) (IPNet) pure { host expr "(&net.IPNet{IP: ${ip}, Mask: ${mask}})" import "net" }
         pub fn IP(self ∈ IPNet) (Option(`go/net`.IP)) pure { host expr "${self}.IP" }
         pub fn Mask(self ∈ IPNet) (Option(IPMask)) pure { host expr "${self}.Mask" }
         pub fn Contains(self ∈ IPNet, ip ∈ `go/net`.IP) (Bool) pure { host expr "${self}.Contains(${ip})" }
@@ -579,8 +581,8 @@ module go/net {
     // ═══════════════════════════════════════════════════════════════ AN INTERFACE, its fields as they were when it was asked for
     module Interface {
         use result
-        pub fn new(flags ∈ Flags, hardwareAddr ∈ HardwareAddr, index ∈ Word, mTU ∈ Word, name ∈ bytestring) (Interface) pure {
-            host expr "(&net.Interface{Flags: ${flags}, HardwareAddr: ${hardwareAddr}, Index: ${index}, MTU: ${mTU}, Name: ${name}})" import "net"
+        pub fn new(flags ∈ Flags, hardwareAddr ∈ HardwareAddr, index ∈ Word, mtu ∈ Word, name ∈ bytestring) (Interface) pure {
+            host expr "(&net.Interface{Flags: ${flags}, HardwareAddr: ${hardwareAddr}, Index: ${index}, MTU: ${mtu}, Name: ${name}})" import "net"
         }
         pub fn Index(self ∈ Interface) (Word) pure { host expr "${self}.Index" }
         pub fn MTU(self ∈ Interface) (Word) pure { host expr "${self}.MTU" }
@@ -608,8 +610,9 @@ module go/net {
     // ═══════════════════════════════════════════════════════════════ SEVERAL TABLES AS ONE STREAM, written by one system call where there is one
     module Buffers {
         use result
-        // net.Buffers(v) in a cell of its own; the tables are read and not written, and the table of them is consumed
-        pub fn of(v ∈ Array(Array(0..255))) (Buffers) { host expr "new(net.Buffers(${v}))" import "net" }
+        // net.Buffers in a cell of its own, over a copy of the table of tables: Read and WriteTo take off it what is written, and v is left
+        // as it was. The bytes are kept, and only read
+        pub fn of(v ∈ Array(Array(0..255))) (Buffers) ensure v' == v { host expr "new(net.Buffers(slices.Clone(${v})))" import "net" "slices" }
         pub fn Read(self ∈ Buffers, p ∈ Array(0..255) inout) (n ∈ 0..2^63-1, r ∈ result.Result((), error)) ensure n <= len(p') && len(p') == len(p) {
             host expr "${self}.Read(${p})"
         }

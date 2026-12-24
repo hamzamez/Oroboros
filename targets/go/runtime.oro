@@ -55,14 +55,14 @@ module go/runtime {
     pub fn GOARCH() (bytestring) pure { host expr "runtime.GOARCH" import "runtime" }
     pub fn Compiler() (bytestring) pure { host expr "runtime.Compiler" import "runtime" }
     pub fn Version() (bytestring) pure { host expr "runtime.Version()" import "runtime" }
-    // Go says to ask `go env GOROOT` instead: this one is the machine's that built the program
+    // the environment's GOROOT where it is set, else the root of the tree that built the program, "" of a build with -trimpath. Go says to ask `go env GOROOT` instead
     pub fn GOROOT() (bytestring) pure { host expr "runtime.GOROOT()" import "runtime" }
     pub fn NumCPU() (1..2^31-1) pure { host expr "runtime.NumCPU()" import "runtime" }
 
     pub fn GC() () { host stmt "runtime.GC()" import "runtime" }
-    pub fn NumGoroutine() (Int) { host expr "runtime.NumGoroutine()" import "runtime" }
+    pub fn NumGoroutine() (Word) { host expr "runtime.NumGoroutine()" import "runtime" }
     pub fn NumCgoCall() (-2^63..2^63-1) { host expr "runtime.NumCgoCall()" import "runtime" }
-    pub fn GOMAXPROCS(n ∈ Int) (Int) { host expr "runtime.GOMAXPROCS(${n})" import "runtime" }
+    pub fn GOMAXPROCS(n ∈ Word) (Word) { host expr "runtime.GOMAXPROCS(${n})" import "runtime" }
     pub fn SetDefaultGOMAXPROCS() () { host stmt "runtime.SetDefaultGOMAXPROCS()" import "runtime" }
 
     pub fn Gosched() () { host stmt "runtime.Gosched()" import "runtime" }
@@ -74,13 +74,13 @@ module go/runtime {
     pub fn KeepAlive(x ∈ go.Value) (go.Value) { host stmt "runtime.KeepAlive(${x})" import "runtime" }
 
     // The rates of the profiles go/runtime/pprof writes: one event in n is kept; 0 for none
-    pub fn SetBlockProfileRate(rate ∈ Int) (Int) { host stmt "runtime.SetBlockProfileRate(${rate})" import "runtime" }
-    pub fn SetMutexProfileFraction(rate ∈ Int) (Int) { host expr "runtime.SetMutexProfileFraction(${rate})" import "runtime" }
-    pub fn SetCPUProfileRate(hz ∈ Int) (Int) { host stmt "runtime.SetCPUProfileRate(${hz})" import "runtime" }
+    pub fn SetBlockProfileRate(rate ∈ Word) (Word) { host stmt "runtime.SetBlockProfileRate(${rate})" import "runtime" }
+    pub fn SetMutexProfileFraction(rate ∈ Word) (Word) { host expr "runtime.SetMutexProfileFraction(${rate})" import "runtime" }
+    pub fn SetCPUProfileRate(hz ∈ Word) (Word) { host stmt "runtime.SetCPUProfileRate(${hz})" import "runtime" }
 
     // Bytes allocated from one record to the next, on average; to be set once, as a program begins
     pub fn MemProfileRate() (Int) { host expr "runtime.MemProfileRate" import "runtime" }
-    pub fn SetMemProfileRate(rate ∈ Int) (Int) { host stmt "runtime.MemProfileRate = ${rate}" import "runtime" }
+    pub fn SetMemProfileRate(rate ∈ Word) (Word) { host stmt "runtime.MemProfileRate = ${rate}" import "runtime" }
 
     // THE PROFILES' TABLES: p is written whole where ok, and left as it was where it has not n places
     pub fn MemProfile(p ∈ Array(MemProfileRecord) inout, inuseZero ∈ Bool) (n ∈ 0..2^63-1, ok ∈ Bool) ensure len(p') == len(p) && (!ok || n <= len(p')) {
@@ -103,8 +103,9 @@ module go/runtime {
     pub fn NoBlockProfileRecord() (BlockProfileRecord) pure { host expr "runtime.BlockProfileRecord{}" import "runtime" }
     pub fn NoStackRecord() (StackRecord) pure { host expr "runtime.StackRecord{}" import "runtime" }
 
+    // panics where ptr is nil
     pub fn AddCleanup(P ⊆ Any) {
-        fn(ptr ∈ P, cleanup ∈ fn(arg ∈ Int) () calls 0..1, arg ∈ Int) (Cleanup) { host expr "runtime.AddCleanup(${ptr}, ${cleanup}, int(${arg}))" import "runtime" }
+        fn(ptr ∈ P, cleanup ∈ fn(arg ∈ Word) () calls 0..1, arg ∈ Word) (Cleanup) { host expr "runtime.AddCleanup(${ptr}, ${cleanup}, int(${arg}))" import "runtime" }
     }
     // obj is a pointer's to the beginning of what it points at, an object as its package made it: of anything else Go ends the program
     pub fn SetFinalizer(obj ∈ go.Value, finalizer ∈ fn() () calls 0..1) () { host stmt "runtime.SetFinalizer(${obj}, func(f func()) func(any) { return func(any) { f() } }(${finalizer}))" import "runtime" }
@@ -116,7 +117,7 @@ module go/runtime {
     // the next chunk, the host's to write again at the next call; empty when the trace is stopped and read
     pub fn ReadTrace() (Array(0..255)) { host expr "runtime.ReadTrace()" import "runtime" }
 
-    // Holds Go's objects where they are for a C program's sake, which none of this language calls. Pin panics of what is no pointer
+    // Holds Go's objects where they are for a C program's sake, which none of this language calls
     pub fn NewPinner() (r ∈ Pinner) ensure r ↦ _ { host expr "new(runtime.Pinner)" import "runtime" }
 
     // The calls that led here as a crash prints them, in as much of buf as there is; all goroutines' where `all`
@@ -126,10 +127,10 @@ module go/runtime {
     // The one PC that is in no function, to make a table of
     pub fn NoPC() (PC) pure { host expr "uintptr(0)" }
     // skip is 0 for Callers itself, 1 for its caller; of Caller 0 is its caller
-    pub fn Callers(skip ∈ Int, pc ∈ Array(PC) inout) (n ∈ 0..2^63-1) ensure n <= len(pc') && len(pc') == len(pc) {
+    pub fn Callers(skip ∈ Word, pc ∈ Array(PC) inout) (n ∈ 0..2^63-1) ensure n <= len(pc') && len(pc') == len(pc) {
         host expr "runtime.Callers(${skip}, ${pc})" import "runtime"
     }
-    pub fn Caller(skip ∈ Int) (pc ∈ PC, file ∈ bytestring, line ∈ Int, ok ∈ Bool) { host expr "runtime.Caller(${skip})" import "runtime" }
+    pub fn Caller(skip ∈ Word) (pc ∈ PC, file ∈ bytestring, line ∈ Word, ok ∈ Bool) { host expr "runtime.Caller(${skip})" import "runtime" }
     pub fn CallersFrames(callers ∈ Array(PC)) (Frames) { host expr "runtime.CallersFrames(${callers})" import "runtime" }
     pub fn FuncForPC(pc ∈ PC) (Option(Func)) pure { host expr "runtime.FuncForPC(${pc})" import "runtime" }
 
@@ -142,6 +143,7 @@ module go/runtime {
         pub fn Stop(self ∈ Cleanup) (Cleanup) { host stmt "${self}.Stop()" }
     }
     module Pinner {
+        // panics of what is no pointer of Go's
         pub fn Pin(self ∈ Pinner, pointer ∈ go.Value) (Pinner) { host stmt "${self}.Pin(${pointer})" }
         pub fn Unpin(self ∈ Pinner) (Pinner) { host stmt "${self}.Unpin()" }
     }
@@ -188,7 +190,7 @@ module go/runtime {
         pub fn Function(self ∈ Frame) (bytestring) pure { host expr "${self}.Function" }
         pub fn File(self ∈ Frame) (bytestring) pure { host expr "${self}.File" }
         // 0 where it is not known
-        pub fn Line(self ∈ Frame) (Int) pure { host expr "${self}.Line" }
+        pub fn Line(self ∈ Frame) (Word) pure { host expr "${self}.Line" }
         pub fn PC(self ∈ Frame) (`go/runtime`.PC) pure { host expr "${self}.PC" }
         pub fn Entry(self ∈ Frame) (`go/runtime`.PC) pure { host expr "${self}.Entry" }
         pub fn Func(self ∈ Frame) (Option(`go/runtime`.Func)) pure { host expr "${self}.Func" }
@@ -196,7 +198,7 @@ module go/runtime {
     module Func {
         pub fn Name(self ∈ Func) (bytestring) pure { host expr "${self}.Name()" }
         pub fn Entry(self ∈ Func) (PC) pure { host expr "${self}.Entry()" }
-        pub fn FileLine(self ∈ Func, pc ∈ PC) (file ∈ bytestring, line ∈ Int) pure { host expr "${self}.FileLine(${pc})" }
+        pub fn FileLine(self ∈ Func, pc ∈ PC) (file ∈ bytestring, line ∈ Word) pure { host expr "${self}.FileLine(${pc})" }
     }
     // Zero until ReadMemStats writes them.
     module MemStats {

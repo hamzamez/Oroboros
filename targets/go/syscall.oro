@@ -170,6 +170,8 @@ module go/syscall {
     pub `O_RDONLY` ∈ set { 0 } = host "int(syscall.O_RDONLY)" import "syscall"
     pub `O_RDWR` ∈ set { 2 } = host "int(syscall.O_RDWR)" import "syscall"
     pub `O_WRONLY` ∈ set { 1 } = host "int(syscall.O_WRONLY)" import "syscall"
+    // so on every system Go has but three: SOCK_STREAM is 2 and SOCK_DGRAM 1 on Linux on a MIPS and on Solaris, whose SOCK_RAW is 4 and SOCK_SEQPACKET 6,
+    // and SHUT_RD, SHUT_WR and SHUT_RDWR are 1, 2 and 3 on wasip1
     pub `SHUT_RD` ∈ set { 0 } = host "int(syscall.SHUT_RD)" import "syscall"
     pub `SHUT_RDWR` ∈ set { 2 } = host "int(syscall.SHUT_RDWR)" import "syscall"
     pub `SHUT_WR` ∈ set { 1 } = host "int(syscall.SHUT_WR)" import "syscall"

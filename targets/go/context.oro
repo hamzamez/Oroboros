@@ -59,6 +59,7 @@ module go/context {
     pub fn WithTimeoutCause(parent ∈ Context, timeout ∈ -2^63..2^63-1, cause ∈ error) (Context × CancelFunc) {
         host expr "context.WithTimeoutCause(${parent}, time.Duration(${timeout}), ${cause})" import "context" "time"
     }
+    // Go panics where key is nil, or of a type its == does not compare, a slice's or a map's
     pub fn WithValue(parent ∈ Context, key ∈ go.Value, val ∈ go.Value) (Context) {
         host expr "context.WithValue(${parent}, ${key}, ${val})" import "context"
     }

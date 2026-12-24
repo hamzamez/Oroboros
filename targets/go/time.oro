@@ -283,7 +283,8 @@ module go/time {
         pub fn UnixMilli(self ∈ Time) (-2^63..2^63-1) pure { host expr "${self}.UnixMilli()" }
         pub fn UnixMicro(self ∈ Time) (-2^63..2^63-1) pure { host expr "${self}.UnixMicro()" }
         pub fn UnixNano(self ∈ Time) (-2^63..2^63-1) pure { host expr "${self}.UnixNano()" }
-        // The encodings, sums: each fails only past the representable years.
+        // The encodings: a writer fails only of a time it cannot write, a year past 9999 or a zone its form has no place for, and a reader of a text or bytes that
+        // are not such a time.
         pub fn MarshalText(self ∈ Time) (r ∈ result.Result(Array(0..255), error)) pure ensure r ↦ _ { host expr "${self}.MarshalText()" }
         pub fn MarshalJSON(self ∈ Time) (r ∈ result.Result(Array(0..255), error)) pure ensure r ↦ _ { host expr "${self}.MarshalJSON()" }
         pub fn MarshalBinary(self ∈ Time) (r ∈ result.Result(Array(0..255), error)) pure ensure r ↦ _ { host expr "${self}.MarshalBinary()" }

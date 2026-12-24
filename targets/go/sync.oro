@@ -115,8 +115,8 @@ module go/sync {
     module WaitGroup {
         // f runs once, on a goroutine of its own, beside the caller and every other: it is kept, and captures only what is `Shared` (ADR 0267)
         pub fn Go(self ∈ WaitGroup, f ∈ fn() () calls 1..1) (WaitGroup) { host stmt "${self}.Go(${f})" }
-        // Panics where the counter goes below 0
-        pub fn Add(self ∈ WaitGroup, delta ∈ Int) (WaitGroup) { host stmt "${self}.Add(${delta})" }
+        // Each panics where the counter goes below 0; Done is Add of -1
+        pub fn Add(self ∈ WaitGroup, delta ∈ Word) (WaitGroup) { host stmt "${self}.Add(${delta})" }
         pub fn Done(self ∈ WaitGroup) (WaitGroup) { host stmt "${self}.Done()" }
         pub fn Wait(self ∈ WaitGroup) (WaitGroup) { host stmt "${self}.Wait()" }
     }

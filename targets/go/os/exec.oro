@@ -96,7 +96,9 @@ module go/os/exec {
         pub fn SysUsage(self ∈ ExitError) (go.Value) pure { host expr "${self}.SysUsage()" import "os/exec" }
         // what Output kept of its standard error, where nothing else was given it
         pub fn Stderr(self ∈ ExitError) (Array(0..255)) pure { host expr "${self}.Stderr" import "os/exec" }
-        pub fn new(stderr ∈ Array(0..255)) (ExitError) pure { host expr "(&exec.ExitError{Stderr: ${stderr}})" import "os/exec" }
+        // The struct of how a process ended, a Cmd's ProcessState after Wait. The reads above but Stderr are the state's, and of the literal without
+        // one, which is therefore not declared, seven of them panic
+        pub fn of(processState ∈ `go/os`.ProcessState, stderr ∈ Array(0..255)) (ExitError) pure { host expr "(&exec.ExitError{ProcessState: ${processState}, Stderr: ${stderr}})" import "os/exec" }
     }
     module Error {
         pub fn Error(self ∈ Error) (bytestring) pure { host expr "${self}.Error()" import "os/exec" }

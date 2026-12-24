@@ -1564,6 +1564,7 @@ var handDeclared = []handEntry{
 		"go/os/exec/Cmd.SetSysProcAttr": "a field written, which the survey does not generate",
 		"go/os/exec/Cmd.SetWaitDelay":   "a field written, which the survey does not generate",
 		"go/os/exec/Cmd.SetCancel":      keptFunc,
+		"go/os/exec/ExitError.of":       "of the state its promoted methods read, which the survey's literal leaves nil",
 		"go/os/exec/ExitError.Sys":      "a function over Go's `any`, which the survey does not generate",
 		"go/os/exec/ExitError.SysUsage": "a function over Go's `any`, which the survey does not generate",
 		"go/os/exec/ExitError.Stderr":   "a field read, the struct's projection; the survey generates its literal, not its projections",

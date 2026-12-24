@@ -1319,14 +1319,14 @@ export fn mean(x ∈ Small, y ∈ Small) (F64) {
 <!-- gen go docs/book/code/numbers/mean.oro -->
 ```go
 func NumbersMean(v0 float64, v1 float64) float64 {
-    return ((v0 + v1) / 2.0)
+    return (((v0 + v1) / 2.0) + 0.0)
 }
 ```
 
 <!-- gen browser docs/book/code/numbers/mean.oro -->
 ```js
 export function numbersMean(v0, v1) {
-    return ((v0 + v1) / 2);
+    return (((v0 + v1) / 2) + 0);
 }
 ```
 
@@ -1334,9 +1334,10 @@ export function numbersMean(v0, v1) {
 ```llvm
 define double @numbers_mean(double %v0, double %v1) #0 {
 entry:
-  %v2 = fadd double %v0, %v1
-  %v4 = fdiv double %v2, 0x4000000000000000
-  ret double %v4
+  %v3 = fadd double %v0, %v1
+  %v5 = fdiv double %v3, 0x4000000000000000
+  %v6 = fadd double %v5, 0x0000000000000000
+  ret double %v6
 }
 ```
 
@@ -1478,7 +1479,7 @@ export fn dot2(a ∈ Small, b ∈ Small, c ∈ Small, d ∈ Small) (F64) {
 <!-- gen go docs/book/code/numbers/dot.oro -->
 ```go
 func NumbersDot2(v0 float64, v1 float64, v2 float64, v3 float64) float64 {
-    return ((float64(v0 * v1)) + (float64(v2 * v3)))
+    return (((float64(v0 * v1)) + (float64(v2 * v3))) + 0.0)
 }
 ```
 
@@ -1493,6 +1494,9 @@ is what 0 ÷ 0 gives and which is not equal even to itself. `F64` has none of th
 operation that would produce one has an obligation instead: a sum that might overflow, a
 divisor that might be zero. Equality on `F64` is equality of numbers, so `x == x` is always
 true and the laws of chapter 5 survive.
+
+That is what `+ 0.0` does at the end of `dot2`. Whoever calls it from Go may give it negative zeros,
+and the sum of two is a third. Adding 0 makes it the one zero and leaves every other number as it is.
 
 ### A double's text
 

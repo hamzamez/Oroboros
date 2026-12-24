@@ -26,7 +26,7 @@
 //
 //   THE BOUND. A token is under MaxScanTokenSize bytes: a line of 65,536 or
 //   more fills the buffer before its LF is seen, and Scan stops with
-//   ErrTooLong. So a program's line is at most 65,535 bytes, until BufferOf moves
+//   ErrTooLong. So a program's line is at most 65,535 bytes, until Buffer moves
 //   the bound.
 //   cmd/build's TestLinesFoldsTheLineSplit runs both sides of it: a token of
 //   65,535 bytes is read and one of 65,536 ends the scan.
@@ -68,7 +68,7 @@
 // token, "read more"), and an error, ErrFinalToken the last. A split function is so a transducer's step, and what it is given is lent: the Scanner's own buffer, written
 // at its next read. No call may keep a table it is lent there, and no cell of the program's is held by a function the host keeps (ADR 0267).
 //
-// A SCANNER'S BUFFER of the program's is given up to it, since it is written at every later Scan; BufferOf is Buffer on one the host makes, which is what moves the bound.
+// A SCANNER'S BUFFER is the program's, given up to it, since it is written at every later Scan; it is what moves the bound.
 //
 module go/bufio {
     pub set Scanner = host "*bufio.Scanner"
@@ -129,10 +129,9 @@ module go/bufio {
         // The split function, until the next Split; it panics if called after
         // scanning has begun, so a program states it right after NewScanner.
         pub fn Split(self ∈ Scanner, split ∈ SplitFunc) (Scanner) { host stmt "${self}.Split(${split})" import "bufio" }
-        // the program's own buffer, given up, used to its capacity and grown up to max; it panics if called after scanning has begun
+        // the program's own buffer, given up, used to its capacity and grown up to max, so a token is under max(len(buf), max) bytes; it panics if
+        // called after scanning has begun
         pub fn Buffer(self ∈ Scanner, buf ∈ Array(0..255), max ∈ Word) (Scanner) { host stmt "${self}.Buffer(${buf}, ${max})" import "bufio" }
-        // Buffer on a new one of size bytes, grown up to max, so a token is under max(size, max) bytes; it panics if called after scanning has begun
-        pub fn BufferOf(self ∈ Scanner, size ∈ 0..2^31-1, max ∈ Word) (Scanner) { host stmt "${self}.Buffer(make([]byte, 0, ${size}), ${max})" import "bufio" }
         // The token as a new string of its bytes. Any bytes: a line of a file is
         // not text until it is decoded (ADR 0030).
         pub fn Text(self ∈ Scanner) (bytestring) { host expr "${self}.Text()" import "bufio" }

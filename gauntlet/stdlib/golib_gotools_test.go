@@ -45,7 +45,7 @@ var goTools = []goTool{
 		modules: ". Comment CommentGroup Field FieldList File BadExpr Ident Ellipsis BasicLit FuncLit CompositeLit ParenExpr SelectorExpr IndexExpr IndexListExpr SliceExpr TypeAssertExpr CallExpr StarExpr UnaryExpr BinaryExpr KeyValueExpr ArrayType StructType FuncType InterfaceType MapType ChanType BadStmt DeclStmt EmptyStmt LabeledStmt ExprStmt SendStmt IncDecStmt AssignStmt GoStmt DeferStmt ReturnStmt BranchStmt BlockStmt IfStmt CaseClause SwitchStmt TypeSwitchStmt CommClause SelectStmt ForStmt RangeStmt ImportSpec ValueSpec TypeSpec BadDecl GenDecl FuncDecl Object Scope Package ObjKind CommentMap Directive DirectiveArg Files Objects",
 		own:     "Files Objects",
 		lacks: []string{
-			". Fprint FprintNotNil Inspect PreorderStack Print",
+			". Inspect PreorderStack Print",
 			"ArrayType Elt Lbrack Len",
 			"AssignStmt Lhs Rhs Tok TokPos",
 			"BadDecl From To",
@@ -110,7 +110,7 @@ var goTools = []goTool{
 			"UnaryExpr Op OpPos X",
 			"ValueSpec Comment Doc Names Type Values",
 		},
-		walls: []string{"Walk", "NotNilFilter"},
+		walls: []string{"Walk"},
 		differs: map[string]string{
 			"set Filter":          "Go's named function type with no Option in it, which the survey spells as an opaque type and the check reads no claim of (claim_test.go's namedClaim)",
 			"FilterDecl":          "Go's named function type with no Option in it, which the survey spells as an opaque type and the check reads no claim of (claim_test.go's namedClaim)",

@@ -54,7 +54,7 @@ func init() {
 		"CookieJar RoundTripper Handler ResponseWriter Flusher Hijacker Pusher FileSystem File", map[string]string{
 			"/HTTP2Config.ref /PushOptions.ref CookieOf NewClient NewProtocols NewTransport ServerOf": partLiteral,
 			"NewHeader /KeySet": hostMap,
-			"HandleFunc /ServeMux.HandleFunc HandlerOf /Client.SetCheckRedirect /ClientConn.SetStateHook /Transport.SetOnProxyConnectResponse /Transport.SetDialContext /Transport.SetDialTLSContext /Transport.SetProxyFunc /Transport.SetGetProxyConnectHeader /HTTP2Config.SetCountError " +
+			"HandleFunc /ServeMux.HandleFunc HandlerOf /Client.SetCheckRedirect /ClientConn.SetStateHook /Transport.SetOnProxyConnectResponse /Transport.SetDialContext /Transport.SetDialTLSContext ProxyFuncOf /Transport.SetGetProxyConnectHeader /HTTP2Config.SetCountError " +
 				"/Server.SetConnState /Server.SetBaseContext /Server.SetConnContext /Server.RegisterOnShutdown": keptByHost,
 			"/Header.WriteSubset": overMap,
 			"/Cookie.Name /Cookie.Value /Cookie.Quoted /Cookie.Path /Cookie.Domain /Cookie.Expires /Cookie.RawExpires /Cookie.MaxAge /Cookie.Secure " +

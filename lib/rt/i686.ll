@@ -148,10 +148,10 @@ entry:
 
 define internal i64 @"rt/i686.udiv~2fe8eb49a4"(i64 %v0, i64 %v1) #0 {
 entry:
-  %.s19 = alloca i64
-  %.s43 = alloca i64
-  %.s73 = alloca i64
-  %.s84 = alloca i64
+  %.s18 = alloca i64
+  %.s38 = alloca i64
+  %.s67 = alloca i64
+  %.s78 = alloca i64
   %v3 = or i64 4294967296, 0
   %v4 = icmp ult i64 %v0, %v3
   br i1 %v4, label %.then3, label %.else4
@@ -167,8 +167,7 @@ entry:
   %v17 = call i64 asm "divl $2", "=A,A,m,~{dirflag},~{fpsr},~{flags}"(i64 %v1, i64 %v16)
   %v19 = or i64 4294967296, 0
   %v20 = urem i64 %v17, %v19
-  %v21 = or i64 %v20, 0
-  store i64 %v20, ptr %.s19
+  store i64 %v20, ptr %.s18
   br label %.join13
 .else12:
   %v24 = or i64 %v10, 0
@@ -176,29 +175,25 @@ entry:
   %v26 = call i64 asm "divl $2", "=A,A,m,~{dirflag},~{fpsr},~{flags}"(i64 %v24, i64 %v25)
   %v28 = or i64 4294967296, 0
   %v29 = udiv i64 %v26, %v28
-  %v30 = or i64 %v29, 0
   %v32 = or i64 4294967296, 0
   %v33 = mul i64 %v29, %v32
   %v35 = or i64 4294967296, 0
   %v36 = urem i64 %v1, %v35
-  %v37 = or i64 %v36, 0
   %v38 = add i64 %v33, %v36
   %v39 = or i64 %v0, 0
   %v40 = call i64 asm "divl $2", "=A,A,m,~{dirflag},~{fpsr},~{flags}"(i64 %v38, i64 %v39)
   %v42 = or i64 4294967296, 0
   %v43 = urem i64 %v26, %v42
-  %v44 = or i64 %v43, 0
   %v46 = or i64 4294967296, 0
   %v47 = mul i64 %v43, %v46
   %v49 = or i64 4294967296, 0
   %v50 = urem i64 %v40, %v49
-  %v51 = or i64 %v50, 0
   %v52 = add i64 %v47, %v50
-  store i64 %v52, ptr %.s19
+  store i64 %v52, ptr %.s18
   br label %.join13
 .join13:
-  %v13 = load i64, ptr %.s19
-  store i64 %v13, ptr %.s43
+  %v13 = load i64, ptr %.s18
+  store i64 %v13, ptr %.s38
   br label %.join5
 .else4:
   %v55 = or i64 4294967296, 0
@@ -207,8 +202,8 @@ entry:
   %v58 = call i64 @llvm.ctlz.i64(i64 %v57, i1 true)
   %v58.n = trunc i64 %v58 to i32
   %v60 = sub nuw nsw i32 %v58.n, 32
-  %.w49 = sext i32 %v60 to i64
-  %v62 = shl nuw nsw i64 1, %.w49
+  %.w44 = sext i32 %v60 to i64
+  %v62 = shl nuw nsw i64 1, %.w44
   %v63 = or i64 %v0, 0
   %v64 = mul i64 %v63, %v62
   %v65 = or i64 %v64, 0
@@ -217,56 +212,55 @@ entry:
   %v69 = or i64 %v68, 0
   %v71 = or i64 2, 0
   %v72 = udiv i64 %v1, %v71
-  %v73 = or i64 %v72, 0
   %v74 = call i64 asm "divl $2", "=A,A,m,~{dirflag},~{fpsr},~{flags}"(i64 %v72, i64 %v69)
   %v76 = or i64 4294967296, 0
   %v77 = urem i64 %v74, %v76
   %v78 = or i64 %v77, 0
-  %.w64 = sext i32 %v60 to i64
-  %v80 = shl nuw nsw i64 1, %.w64
+  %.w58 = sext i32 %v60 to i64
+  %v80 = shl nuw nsw i64 1, %.w58
   %v81 = mul nuw nsw i64 %v78, %v80
   %v83 = udiv i64 %v81, 2147483648
   %v85 = icmp samesign sgt i64 %v83, 0
-  br i1 %v85, label %.then69, label %.else70
-.then69:
+  br i1 %v85, label %.then63, label %.else64
+.then63:
   %v89 = sub nuw nsw i64 %v83, 1
-  store i64 %v89, ptr %.s73
-  br label %.join71
-.else70:
-  store i64 0, ptr %.s73
-  br label %.join71
-.join71:
-  %v86 = load i64, ptr %.s73
+  store i64 %v89, ptr %.s67
+  br label %.join65
+.else64:
+  store i64 0, ptr %.s67
+  br label %.join65
+.join65:
+  %v86 = load i64, ptr %.s67
   %v92 = or i64 %v0, 0
   %v93 = mul i64 %v86, %v92
   %v94 = or i64 %v1, 0
   %v95 = sub i64 %v94, %v93
   %v96 = or i64 %v95, 0
   %v97 = icmp uge i64 %v96, %v0
-  br i1 %v97, label %.then80, label %.else81
-.then80:
+  br i1 %v97, label %.then74, label %.else75
+.then74:
   %v102 = add nuw nsw i64 %v86, 1
-  store i64 %v102, ptr %.s84
-  br label %.join82
-.else81:
-  store i64 %v86, ptr %.s84
-  br label %.join82
-.join82:
-  %v98 = load i64, ptr %.s84
+  store i64 %v102, ptr %.s78
+  br label %.join76
+.else75:
+  store i64 %v86, ptr %.s78
+  br label %.join76
+.join76:
+  %v98 = load i64, ptr %.s78
   %v105 = or i64 %v98, 0
-  store i64 %v105, ptr %.s43
+  store i64 %v105, ptr %.s38
   br label %.join5
 .join5:
-  %v5 = load i64, ptr %.s43
+  %v5 = load i64, ptr %.s38
   ret i64 %v5
 }
 
 define internal i64 @"rt/i686.udiv~dff1bbb68f"(i64 %v0, i64 %v1) #0 {
 entry:
-  %.s19 = alloca i64
-  %.s43 = alloca i64
-  %.s73 = alloca i64
-  %.s84 = alloca i64
+  %.s18 = alloca i64
+  %.s38 = alloca i64
+  %.s67 = alloca i64
+  %.s78 = alloca i64
   %v3 = or i64 4294967296, 0
   %v4 = icmp ult i64 %v0, %v3
   br i1 %v4, label %.then3, label %.else4
@@ -282,8 +276,7 @@ entry:
   %v17 = call i64 asm "divl $2", "=A,A,m,~{dirflag},~{fpsr},~{flags}"(i64 %v1, i64 %v16)
   %v19 = or i64 4294967296, 0
   %v20 = urem i64 %v17, %v19
-  %v21 = or i64 %v20, 0
-  store i64 %v20, ptr %.s19
+  store i64 %v20, ptr %.s18
   br label %.join13
 .else12:
   %v24 = or i64 %v10, 0
@@ -291,29 +284,25 @@ entry:
   %v26 = call i64 asm "divl $2", "=A,A,m,~{dirflag},~{fpsr},~{flags}"(i64 %v24, i64 %v25)
   %v28 = or i64 4294967296, 0
   %v29 = udiv i64 %v26, %v28
-  %v30 = or i64 %v29, 0
   %v32 = or i64 4294967296, 0
   %v33 = mul i64 %v29, %v32
   %v35 = or i64 4294967296, 0
   %v36 = urem i64 %v1, %v35
-  %v37 = or i64 %v36, 0
   %v38 = add i64 %v33, %v36
   %v39 = or i64 %v0, 0
   %v40 = call i64 asm "divl $2", "=A,A,m,~{dirflag},~{fpsr},~{flags}"(i64 %v38, i64 %v39)
   %v42 = or i64 4294967296, 0
   %v43 = urem i64 %v26, %v42
-  %v44 = or i64 %v43, 0
   %v46 = or i64 4294967296, 0
   %v47 = mul i64 %v43, %v46
   %v49 = or i64 4294967296, 0
   %v50 = urem i64 %v40, %v49
-  %v51 = or i64 %v50, 0
   %v52 = add i64 %v47, %v50
-  store i64 %v52, ptr %.s19
+  store i64 %v52, ptr %.s18
   br label %.join13
 .join13:
-  %v13 = load i64, ptr %.s19
-  store i64 %v13, ptr %.s43
+  %v13 = load i64, ptr %.s18
+  store i64 %v13, ptr %.s38
   br label %.join5
 .else4:
   %v55 = or i64 4294967296, 0
@@ -322,8 +311,8 @@ entry:
   %v58 = call i64 @llvm.ctlz.i64(i64 %v57, i1 true)
   %v58.n = trunc i64 %v58 to i32
   %v60 = sub nuw nsw i32 %v58.n, 32
-  %.w49 = sext i32 %v60 to i64
-  %v62 = shl nuw nsw i64 1, %.w49
+  %.w44 = sext i32 %v60 to i64
+  %v62 = shl nuw nsw i64 1, %.w44
   %v63 = or i64 %v0, 0
   %v64 = mul i64 %v63, %v62
   %v65 = or i64 %v64, 0
@@ -332,47 +321,46 @@ entry:
   %v69 = or i64 %v68, 0
   %v71 = or i64 2, 0
   %v72 = udiv i64 %v1, %v71
-  %v73 = or i64 %v72, 0
   %v74 = call i64 asm "divl $2", "=A,A,m,~{dirflag},~{fpsr},~{flags}"(i64 %v72, i64 %v69)
   %v76 = or i64 4294967296, 0
   %v77 = urem i64 %v74, %v76
   %v78 = or i64 %v77, 0
-  %.w64 = sext i32 %v60 to i64
-  %v80 = shl nuw nsw i64 1, %.w64
+  %.w58 = sext i32 %v60 to i64
+  %v80 = shl nuw nsw i64 1, %.w58
   %v81 = mul nuw nsw i64 %v78, %v80
   %v83 = udiv i64 %v81, 2147483648
   %v85 = icmp samesign sgt i64 %v83, 0
-  br i1 %v85, label %.then69, label %.else70
-.then69:
+  br i1 %v85, label %.then63, label %.else64
+.then63:
   %v89 = sub nuw nsw i64 %v83, 1
-  store i64 %v89, ptr %.s73
-  br label %.join71
-.else70:
-  store i64 0, ptr %.s73
-  br label %.join71
-.join71:
-  %v86 = load i64, ptr %.s73
+  store i64 %v89, ptr %.s67
+  br label %.join65
+.else64:
+  store i64 0, ptr %.s67
+  br label %.join65
+.join65:
+  %v86 = load i64, ptr %.s67
   %v92 = or i64 %v0, 0
   %v93 = mul i64 %v86, %v92
   %v94 = or i64 %v1, 0
   %v95 = sub i64 %v94, %v93
   %v96 = or i64 %v95, 0
   %v97 = icmp uge i64 %v96, %v0
-  br i1 %v97, label %.then80, label %.else81
-.then80:
+  br i1 %v97, label %.then74, label %.else75
+.then74:
   %v102 = add nuw nsw i64 %v86, 1
-  store i64 %v102, ptr %.s84
-  br label %.join82
-.else81:
-  store i64 %v86, ptr %.s84
-  br label %.join82
-.join82:
-  %v98 = load i64, ptr %.s84
+  store i64 %v102, ptr %.s78
+  br label %.join76
+.else75:
+  store i64 %v86, ptr %.s78
+  br label %.join76
+.join76:
+  %v98 = load i64, ptr %.s78
   %v105 = or i64 %v98, 0
-  store i64 %v105, ptr %.s43
+  store i64 %v105, ptr %.s38
   br label %.join5
 .join5:
-  %v5 = load i64, ptr %.s43
+  %v5 = load i64, ptr %.s38
   ret i64 %v5
 }
 

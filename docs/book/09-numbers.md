@@ -1511,7 +1511,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/doubles/no-double-places.oro -->
 ```
-oro: main: x * 100 is a number of N made from doubles and not rounded: no representation holds it yet, an exact interior is step 2 (numbers.md §5, §9); round it, round(F64, …), or write round(F64) { … }
+oro: main, line 38 of module num: x * 100 is a number of N made from doubles and not rounded: no representation holds it yet, an exact interior is step 2 (numbers.md §5, §9); round it, round(F64, …), or write round(F64) { … }
 ```
 
 The `x * 100` is `num.decimal`'s own. It finds two places by multiplying by 100, and a product

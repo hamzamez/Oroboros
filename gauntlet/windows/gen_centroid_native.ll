@@ -5,44 +5,41 @@ target triple = "x86_64-pc-windows-msvc"
 
 define double @native_centroid(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
 entry:
+  %.s3 = alloca double
   %.s4 = alloca double
-  %.s5 = alloca double
-  %.s6 = alloca i64
-  %.s11 = alloca double
-  %v2 = load i64, ptr %v0
-  %v3 = load i64, ptr %v1
-  %v4 = icmp eq i64 %v2, %v3
+  %.s5 = alloca i64
+  %.s10 = alloca double
   %v5 = load i64, ptr %v0
+  store double 0x0000000000000000, ptr %.s3
   store double 0x0000000000000000, ptr %.s4
-  store double 0x0000000000000000, ptr %.s5
-  store i64 0, ptr %.s6
-  br label %.head2
-.head2:
-  %v10 = load double, ptr %.s4
-  %v11 = load double, ptr %.s5
-  %v12 = load i64, ptr %.s6
+  store i64 0, ptr %.s5
+  br label %.head1
+.head1:
+  %v10 = load double, ptr %.s3
+  %v11 = load double, ptr %.s4
+  %v12 = load i64, ptr %.s5
   %v13 = icmp samesign sge i64 %v12, %v5
-  br i1 %v13, label %.then8, label %.else9
-.then8:
+  br i1 %v13, label %.then7, label %.else8
+.then7:
   %v16 = fadd double %v10, %v11
-  store double %v16, ptr %.s11
-  br label %.exit3
-.else9:
-  %.d12 = getelementptr inbounds i8, ptr %v0, i64 8
-  %.e13 = getelementptr inbounds double, ptr %.d12, i64 %v12
-  %v19 = load double, ptr %.e13
+  store double %v16, ptr %.s10
+  br label %.exit2
+.else8:
+  %.d11 = getelementptr inbounds i8, ptr %v0, i64 8
+  %.e12 = getelementptr inbounds double, ptr %.d11, i64 %v12
+  %v19 = load double, ptr %.e12
   %v20 = fadd double %v10, %v19
-  %.d15 = getelementptr inbounds i8, ptr %v1, i64 8
-  %.e16 = getelementptr inbounds double, ptr %.d15, i64 %v12
-  %v21 = load double, ptr %.e16
+  %.d14 = getelementptr inbounds i8, ptr %v1, i64 8
+  %.e15 = getelementptr inbounds double, ptr %.d14, i64 %v12
+  %v21 = load double, ptr %.e15
   %v22 = fadd double %v11, %v21
   %v24 = add nuw nsw i64 %v12, 1
-  store double %v20, ptr %.s4
-  store double %v22, ptr %.s5
-  store i64 %v24, ptr %.s6
-  br label %.head2
-.exit3:
-  %v9 = load double, ptr %.s11
+  store double %v20, ptr %.s3
+  store double %v22, ptr %.s4
+  store i64 %v24, ptr %.s5
+  br label %.head1
+.exit2:
+  %v9 = load double, ptr %.s10
   ret double %v9
 }
 

@@ -1,4 +1,13 @@
 // pdh.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/pdh.tsv.
+//
+// COUNTERS OF PERFORMANCE: PdhOpenQueryA a query, PdhAddEnglishCounterA a counter of it by a path that is the same in every language, PdhCollectQueryData a
+// sample of all, then each counter's value. The answer of each is the status itself, 0 for success, and GetLastError is not asked. A counter whose instance is
+// missing is no failure: its value's CStatus says so. The query and its counters are of two kinds, and neither is a HANDLE.
+module windows/pdh {
+    pub set PDH_HQUERY = host "PDH_HQUERY__*"
+    pub set PDH_HCOUNTER = host "PDH_HCOUNTER__*"
+    pub set PDH_HLOG = host "PDH_HLOG__*"
+}
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/pdh {
     use windows/basetsd
@@ -12,9 +21,6 @@ module windows/pdh {
     repr PDH_FMT_COUNTERVALUE c(CStatus, largeValue)
     pub set PDH_FMT_COUNTERVALUE_ITEM_A = record { szName ∈ basetsd.ULONG_PTR, FmtValue ∈ PDH_FMT_COUNTERVALUE }
     repr PDH_FMT_COUNTERVALUE_ITEM_A c(szName, FmtValue)
-    pub set PDH_HCOUNTER = winnt.HANDLE
-    pub set PDH_HLOG = winnt.HANDLE
-    pub set PDH_HQUERY = winnt.HANDLE
     pub set PDH_RAW_COUNTER = record { CStatus ∈ minwindef.DWORD, TimeStamp ∈ minwindef.FILETIME, FirstValue ∈ winnt.LONGLONG, SecondValue ∈ winnt.LONGLONG, MultiCount ∈ minwindef.DWORD }
     repr PDH_RAW_COUNTER c(CStatus, TimeStamp, FirstValue, SecondValue, MultiCount)
     pub set PDH_RAW_COUNTER_ITEM_A = record { szName ∈ basetsd.ULONG_PTR, RawValue ∈ PDH_RAW_COUNTER }

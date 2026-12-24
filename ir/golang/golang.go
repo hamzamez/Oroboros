@@ -1423,6 +1423,9 @@ func (p *printer) tabulate(s *ir.Stmt) {
 	p.line("}")
 }
 
+// PlantNilUntyped begins a loop's variable at `v := nil`, as before (TestALoopsVariableBeginsAtNil).
+var PlantNilUntyped bool
+
 // loop prints the Elgot iterate as `for`, deciding soleExit and PostVars.
 func (p *printer) loop(s *ir.Stmt) {
 	body := s.Sub[0]
@@ -1433,7 +1436,7 @@ func (p *printer) loop(s *ir.Stmt) {
 		typed := strings.HasPrefix(init, "uint64(") && p.typeOf(q) == "uint64"
 		// a variable of a type above what it starts with, `r` an io.Reader that starts a *strings.Reader (types.md §3.2)
 		above := p.f.Types[q] != p.f.Types[s.Args[j]] && p.tg.Subsumes(p.f.Types[s.Args[j]], p.f.Types[q]) && p.typeOf(q) != p.typeOf(s.Args[j])
-		if p.f.Types[q] != "" && !typed && (above || p.pl.Const[p.pl.Res(s.Args[j])] != nil || strings.HasPrefix(p.typeOf(q), "int")) {
+		if p.f.Types[q] != "" && !typed && (above || init == "nil" && !PlantNilUntyped || p.pl.Const[p.pl.Res(s.Args[j])] != nil || strings.HasPrefix(p.typeOf(q), "int")) {
 			p.line("var %s %s = %s", p.name(q), p.typeOf(q), init)
 		} else {
 			p.line("%s := %s", p.name(q), init)

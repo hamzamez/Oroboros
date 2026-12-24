@@ -777,15 +777,22 @@ func (tg *Target) composeThrows() error {
 			return fmt.Errorf("%s throws, and its result is no result(B, error): a throwing call's run gives its value or "+
 				"its error (ADR 0222), and nothing reads which", core.ShowName(n))
 		}
-		run, ok := tg.Runs["throws"]
+		key, word := "throws", "expr"
+		if len(p.Results) == 0 { // Result((), E): its error alone
+			key, word = "throws stmt", "stmt"
+		}
+		run, ok := tg.Runs[key]
 		if !ok {
-			return fmt.Errorf("%s throws, and target %s states no run: write `repr throws host expr \"…\"` (ADR 0222)",
-				core.ShowName(n), tg.Name)
+			return fmt.Errorf("%s throws, and target %s states no run: write `repr throws host %s \"…\"` (ADR 0222)",
+				core.ShowName(n), tg.Name, word)
 		}
-		if len(p.Results) != 2 || p.Kind != "expr" {
-			return fmt.Errorf("%s throws and gives %d results: the run is built for a value and its error (ADR 0222), "+
-				"a call of no value not yet", core.ShowName(n), len(p.Results))
+		if len(p.Results) != 2 && (len(p.Results) != 0 || p.Result == "") {
+			return fmt.Errorf("%s throws and gives %d results: the run is of a call of one value, or of none (ADR 0222)", core.ShowName(n), len(p.Results))
 		}
+		if p.Kind != word {
+			return fmt.Errorf("%s throws and is a host %s: a call of a value is `host expr`, and one of none `host stmt`, since its run reads its value or has none to read", core.ShowName(n), p.Kind)
+		}
+		p.Kind = "expr" // what it is once it is run: its error a value
 		p.Call = p.Form
 		if !PlantThrowsUnrun {
 			p.Form = strings.NewReplacer("${call}", p.Form, "${r}0", "%r0", "${r}1", "%r1").Replace(run)

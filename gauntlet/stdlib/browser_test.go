@@ -221,6 +221,20 @@ func checkTypeScript(disagree map[string]string, differs map[string][2]string) (
 	return errs
 }
 
+// answersThrown says a throwing call answers, where it does not throw, what its line does: nothing is `()`, and a name the line gives its answer stands outside.
+func answersThrown(a, l string) bool {
+	name, set, named := strings.Cut(l, " ∈ ")
+	if !named || strings.ContainsAny(name, "(, ") {
+		name, set = "", l
+	} else {
+		name += " ∈ "
+	}
+	if set == "" {
+		set = "()"
+	}
+	return a == name+"result.Result("+set+", js.Error)"
+}
+
 // answersOf are what each declaration of a folder says it answers, as it is written.
 func answersOf(t *testing.T, dir string) map[string]string {
 	files, err := filepath.Glob(filepath.Join(dir, "browser", "*.oro"))
@@ -313,7 +327,7 @@ func checkPage(tg, draft *emit.Target, prose map[string][2]string, answers, line
 			bad("%s takes %v, and its line's %v", m, h.Args, d.Args)
 		}
 		say("throws", h.Throws)
-		if a, l := answers[m], lines[m]; h.Throws && a != "result.Result("+l+", js.Error)" { // what is missing is in no word of a raw declaration, so it is asked of the text
+		if a, l := answers[m], lines[m]; h.Throws && !answersThrown(a, l) { // what is missing is in no word of a raw declaration, so it is asked of the text
 			bad("%s answers %q, and its line's %q: a call that throws answers result.Result(%s, js.Error)", m, a, l, l)
 		}
 		say("pure", h.Pure && !d.Pure)

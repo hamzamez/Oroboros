@@ -61,6 +61,11 @@ func (tg *Target) zeroLeaves(s *shape, mod string) ([]*core.Term, error) {
 	return out, nil
 }
 
+const zeroOfT = "#zero:of"
+
+// PlantZeroOfNoSet wrote the zero of a family's T as it is declared: Go was given `*new(/*T?*/)` beside an error (TestAFamilysZeroIsOfItsSet).
+var PlantZeroOfNoSet bool
+
 // zeroOf is the host's zero of a type: a number's, a text's, a truth value's in the language, and any other's as Go writes it.
 func (tg *Target) zeroOf(ty string) (*core.Term, error) {
 	switch {
@@ -77,6 +82,13 @@ func (tg *Target) zeroOf(ty string) (*core.Term, error) {
 	}
 	if _, _, ok := core.RangeEnds(ty); ok {
 		return nil, fmt.Errorf("beside an error the host is given 0, which is not in %s", core.ShowSet(ty))
+	}
+	if !tg.IsSet(ty) && !PlantZeroOfNoSet { // a family's own T, no set yet: the zero is a family too, given T where the family is
+		if _, have := tg.Prims.Get(zeroOfT); !have {
+			tg.SetPrim(zeroOfT, Prim{Name: zeroOfT, Static: []StaticParam{{Name: "T", SubsetOf: "any"}}, Result: "T", Kind: "expr", Form: "*new(%t1)", Pure: true})
+			tg.Names = append(tg.Names, zeroOfT)
+		}
+		return core.App(core.App(core.Name(zeroOfT), core.Name(ty))), nil
 	}
 	n := "#zero:" + strings.ReplaceAll(ty, ".", ":")
 	if _, have := tg.Prims.Get(n); !have {

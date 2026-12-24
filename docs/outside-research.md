@@ -1,0 +1,96 @@
+# The outside is a sender: the clock, and why `idle` should go
+
+*2026-12-24, for hamza to decide §6. It asks what [ADR 0277](decisions/0277-to-wait-is-the-identity-and-only-the-clock-tells.md) should have asked: is time an operation of the language, or the host's? hamza: "if should be part of the language then it should be, otherwise our libraries can also reach for the target api".*
+
+## 1. What is there, and what is wrong with it
+
+`lib/clock.oro` has `pub fn wait(ms) () { idle(ms) }`, and `idle` is a name the compiler gives the module `clock` alone (`core/reduce.go`).
+
+1. **A name is the language's or a target's.** `idle` is neither: no program may write it, and no target declares it. No other name is given to one module of the library alone (asked of the source).
+2. **It departs from what was agreed.** [messages-research](messages-research.md) §10 has a delay as "a message, of a clock, which is a process outside the program", and the clock, the disk and the network as processes outside it. ADR 0277 cites it and builds something else.
+3. **It hid a hole.** The outside was never built. Every target has a timer declared, and a program may give it a function that sends to a process. It compiles, and is wrong:
+
+| program | what happens |
+|---|---|
+| Go: `time.AfterFunc(300000000, fn() { send(me, 'tick) })`, then `receive` | the program stops: "nothing can happen: every process waits for a message, and none is on its way", with the timer still due |
+| Go: 20,000 such timers of a microsecond, half a second, then the messages counted | **897** received, one run. The function appends to the scheduler's queue on another goroutine, with no lock |
+| the browser: `window.setTimeout(fn() { send(me, 'tick) }, 300)`, then `receive` | read in the emitted text and not run: the loop throws the same sentence before the page can call the function |
+
+The first two are main's at 62c02efe.
+
+## 2. The algebra
+
+**The world is open.** A configuration of actors has an interface: *receptionists*, the actors the outside may send to, and *external actors*, those outside it knows (Agha, Mason, Smith and Talcott 1997). The outside acts on it in one way, by a message to a receptionist. So the runs of [processes.md](spec/processes.md) §4 need one more step:
+
+    outside:   a message m ∈ M arrives for p, where p's address has been given to the host
+
+An address is given to the host where a function the host keeps, or calls on another thread, holds it. That is a property of the text, so the compiler knows which programs are open.
+
+- **A closed program** has no such step, and is what is built today. An empty queue means nothing can happen.
+- **An open one** may always take one, so an empty queue means only that it is the outside's turn. "Nothing can happen" is false of it.
+
+**What is proven stands.** A process's invariant assumes of a message only that it is in M, and a send from the outside owes that as any other does.
+
+**Time needs nothing more.** Abadi and Lamport (1994) put time in a program as one ordinary variable, `now`, changed by a step of its own, with no logic of time. Here `now` is the outside's, and what a program sees of it is a message.
+
+**Is `wait` an operation?** Let d be a delay.
+
+- From a `wait`, `later` follows: `later(d, act) = start(fn() { wait(d); act() })`, which is what `lib/clock.oro` has.
+- From a `later` of the host's, a wait follows in a process that takes the wake: `later(d, fn() { send(self, 'woke) }); receive { 'woke -> () }`. The other messages stay in the queue, since a `receive` takes the first that has an arm.
+
+Each gives the other, and the second asks that `'woke` be in the process's set. So the question is which of the two is there already. **The outside's step is needed whatever is decided**: a click, a request, a file read and a timer are all of it. With it a `wait` adds nothing a program cannot write. Without it, a `wait` gives a clock and no other part of the outside.
+
+## 3. The literature
+
+| | time is | |
+|---|---|---|
+| Timed CSP (Reed and Roscoe 1986; Schneider 2000) | **an operator**, `WAIT t`, added to the language; it does nothing and ends after t | the one primitive added to CSP; timeouts are derived from it |
+| Erlang | **syntax**, `receive … after d -> e`; and a function, `erlang:send_after(d, p, m)`, that sends a message | both; its manual calls `send_after` cheaper than its `timer` module's timers |
+| Concurrent ML (Reppy) | **a value of the library**, `timeOutEvt t`, an event as those of channels are | |
+| Akka Typed | **a library**, `startSingleTimer(m, d)`: a message the actor sends itself | |
+| Abadi and Lamport 1994 | **a variable** of the program's world | no new logic |
+
+The algebras and Erlang make it the language's, openly, with a name everyone may write. The libraries make it a message or an event. None has a word its own programs may not use. *Read in abstracts, manuals and search results, not in the full papers.*
+
+## 4. The three designs
+
+**A. A word of the language**, `wait(ms)`, for every program. Timed CSP's. Each target makes it, as today. It is the smallest change, one name's visibility. It is one more word, and the outside is still not built.
+
+**B. The outside is built, and the clock is a library over each target's own timer.** Nothing is added to the language, and `idle` is deleted. `clock` is a module each target gives, as `io` and `os` are:
+
+```
+go        later(ms, act)  =  time.AfterFunc(ms * 1000000, act)
+browser   later(ms, act)  =  window.setTimeout(act, ms)
+windows   later(ms, act)  =  a timer of the system's (§5)
+```
+
+**C. As it is.** Refused by §1.
+
+## 5. What B asks
+
+- **The scheduler, of an open program only**: a second queue for the outside, read where a turn ends. On Go behind a lock, since a sender is another goroutine; on the browser none, there being one thread. Where both queues are empty the program waits for the outside and does not end: on Go it sleeps until a sender wakes it, on a page it gives the page back. A closed program is compiled as today, and its messages cost what they cost.
+- **"Nothing can happen" is said of a closed program only.** An open one that waits for ever is not told, as ADR 0277 already says of one that ticks.
+- **Windows is the hard one.** A function the host keeps has no representation there yet (not-built.md), and a timer's needs one. *A lead, from memory and not tried*: `SetWaitableTimer` with a completion routine, which the system runs on the program's own thread while it waits in `SleepEx`; no second thread, so no lock. Until then a windows program of the clock is refused, where today it runs.
+- **What a program writes changes** where it calls `clock.wait`: one example, one chapter's.
+
+```oro
+// today
+loop { clock.wait(1000); send(screen, 'tick); again() }
+
+// with B, in a function `receive 'tick`
+me = self
+loop {
+    clock.later(1000, fn() { send(me, 'tick) })
+    receive { 'tick -> { send(screen, 'tick); again() } }
+}
+```
+
+It is longer by a line, and says what is true: a process that waits is one that waits for a message.
+
+## 6. For hamza
+
+**Recommended: B.** The outside must be built whatever is decided about time, and then nothing is left for a word to do. `idle` stays until windows has its timer, so that no target loses its clock on the way, and is deleted in that step.
+
+**First, whatever is decided**: a `send` in a function the host keeps, or may call on another thread, is refused until the outside is built. It loses messages today.
+
+*Left open*: what of a page's or a server's program should end it, once `main` waits on the outside alone.

@@ -7,6 +7,10 @@ module windows/wincrypt {
     use windows/minwindef
     use windows/winnt
     pub set ALG_ID = 0..2^32-1
+    pub set BLOBHEADER = record { bType ∈ minwindef.BYTE, bVersion ∈ minwindef.BYTE, reserved ∈ minwindef.WORD, aiKeyAlg ∈ ALG_ID }
+    repr BLOBHEADER c(bType, bVersion, reserved, aiKeyAlg)
+    pub set CERT_CHAIN = record { cCerts ∈ minwindef.DWORD, certs ∈ basetsd.ULONG_PTR, keyLocatorInfo ∈ CRYPT_KEY_PROV_INFO }
+    repr CERT_CHAIN c(cCerts, certs, keyLocatorInfo)
     pub set CERT_CHAIN_CONTEXT = record { TrustStatus ∈ CERT_TRUST_STATUS, cChain ∈ minwindef.DWORD, rgpChain ∈ basetsd.ULONG_PTR, cLowerQualityChainContext ∈ minwindef.DWORD, rgpLowerQualityChainContext ∈ basetsd.ULONG_PTR, fHasRevocationFreshnessTime ∈ minwindef.BOOL, dwRevocationFreshnessTime ∈ minwindef.DWORD, dwCreateFlags ∈ minwindef.DWORD, ChainId ∈ guiddef.GUID }
     repr CERT_CHAIN_CONTEXT c(cbSize ∈ minwindef.DWORD = size, TrustStatus, cChain, rgpChain, cLowerQualityChainContext, rgpLowerQualityChainContext, fHasRevocationFreshnessTime, dwRevocationFreshnessTime, dwCreateFlags, ChainId)
     pub set CERT_CHAIN_ENGINE_CONFIG = record { hRestrictedRoot ∈ Option(HCERTSTORE), hRestrictedTrust ∈ Option(HCERTSTORE), hRestrictedOther ∈ Option(HCERTSTORE), cAdditionalStore ∈ minwindef.DWORD, rghAdditionalStore ∈ basetsd.ULONG_PTR, dwFlags ∈ minwindef.DWORD, dwUrlRetrievalTimeout ∈ minwindef.DWORD, MaximumCachedCertificates ∈ minwindef.DWORD, CycleDetectionModulus ∈ minwindef.DWORD, hExclusiveRoot ∈ Option(HCERTSTORE), hExclusiveTrustedPeople ∈ Option(HCERTSTORE), dwExclusiveFlags ∈ minwindef.DWORD }
@@ -45,6 +49,8 @@ module windows/wincrypt {
     repr CRYPT_HASH_MESSAGE_PARA c(cbSize ∈ minwindef.DWORD = size, dwMsgEncodingType, hCryptProv, HashAlgorithm, pvHashAuxInfo)
     pub set CRYPT_INTEGER_BLOB = record { cbData ∈ minwindef.DWORD, pbData ∈ basetsd.ULONG_PTR }
     repr CRYPT_INTEGER_BLOB c(cbData, pbData)
+    pub set CRYPT_KEY_PROV_INFO = record { pwszContainerName ∈ basetsd.ULONG_PTR, pwszProvName ∈ basetsd.ULONG_PTR, dwProvType ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD, cProvParam ∈ minwindef.DWORD, rgProvParam ∈ basetsd.ULONG_PTR, dwKeySpec ∈ minwindef.DWORD }
+    repr CRYPT_KEY_PROV_INFO c(pwszContainerName, pwszProvName, dwProvType, dwFlags, cProvParam, rgProvParam, dwKeySpec)
     pub set CRYPT_KEY_SIGN_MESSAGE_PARA = record { dwMsgAndCertEncodingType ∈ minwindef.DWORD, hCryptProv ∈ HCRYPTPROV, dwKeySpec ∈ minwindef.DWORD, HashAlgorithm ∈ CRYPT_ALGORITHM_IDENTIFIER, pvHashAuxInfo ∈ basetsd.ULONG_PTR, PubKeyAlgorithm ∈ CRYPT_ALGORITHM_IDENTIFIER }
     repr CRYPT_KEY_SIGN_MESSAGE_PARA c(cbSize ∈ minwindef.DWORD = size, dwMsgAndCertEncodingType, hCryptProv, dwKeySpec, HashAlgorithm, pvHashAuxInfo, PubKeyAlgorithm)
     pub set CRYPT_KEY_VERIFY_MESSAGE_PARA = record { dwMsgEncodingType ∈ minwindef.DWORD, hCryptProv ∈ HCRYPTPROV_LEGACY }
@@ -82,11 +88,8 @@ module windows/wincrypt {
     pub fn CryptGenKey(hProv ∈ HCRYPTPROV, Algid ∈ ALG_ID, dwFlags ∈ minwindef.DWORD) (phKey ∈ HCRYPTKEY, r ∈ minwindef.BOOL) { host expr call CryptGenKey(hProv, Algid, dwFlags, &phKey) stdcall lib "advapi32" }
     pub fn CryptDeriveKey(hProv ∈ HCRYPTPROV, Algid ∈ ALG_ID, hBaseData ∈ HCRYPTHASH, dwFlags ∈ minwindef.DWORD) (phKey ∈ HCRYPTKEY, r ∈ minwindef.BOOL) { host expr call CryptDeriveKey(hProv, Algid, hBaseData, dwFlags, &phKey) stdcall lib "advapi32" }
     pub fn CryptDestroyKey(hKey ∈ HCRYPTKEY) (r ∈ minwindef.BOOL) { host expr call CryptDestroyKey stdcall lib "advapi32" }
-    pub fn CryptSetKeyParam(hKey ∈ HCRYPTKEY, dwParam ∈ minwindef.DWORD, pbData ∈ minwindef.BYTE inout, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call CryptSetKeyParam(hKey, dwParam, &pbData, dwFlags) stdcall lib "advapi32" }
     pub fn CryptGetKeyParam(hKey ∈ HCRYPTKEY, dwParam ∈ minwindef.DWORD, pbData ∈ Array(0..255) inout, pdwDataLen ∈ minwindef.DWORD inout, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where pdwDataLen <= len(pbData) { host expr call CryptGetKeyParam(hKey, dwParam, pbData, &pdwDataLen, dwFlags) stdcall lib "advapi32" }
-    pub fn CryptSetHashParam(hHash ∈ HCRYPTHASH, dwParam ∈ minwindef.DWORD, pbData ∈ minwindef.BYTE inout, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call CryptSetHashParam(hHash, dwParam, &pbData, dwFlags) stdcall lib "advapi32" }
     pub fn CryptGetHashParam(hHash ∈ HCRYPTHASH, dwParam ∈ minwindef.DWORD, pbData ∈ Array(0..255) inout, pdwDataLen ∈ minwindef.DWORD inout, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where pdwDataLen <= len(pbData) { host expr call CryptGetHashParam(hHash, dwParam, pbData, &pdwDataLen, dwFlags) stdcall lib "advapi32" }
-    pub fn CryptSetProvParam(hProv ∈ HCRYPTPROV, dwParam ∈ minwindef.DWORD, pbData ∈ minwindef.BYTE inout, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call CryptSetProvParam(hProv, dwParam, &pbData, dwFlags) stdcall lib "advapi32" }
     pub fn CryptGetProvParam(hProv ∈ HCRYPTPROV, dwParam ∈ minwindef.DWORD, pbData ∈ Array(0..255) inout, pdwDataLen ∈ minwindef.DWORD inout, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where pdwDataLen <= len(pbData) { host expr call CryptGetProvParam(hProv, dwParam, pbData, &pdwDataLen, dwFlags) stdcall lib "advapi32" }
     pub fn CryptGenRandom(hProv ∈ HCRYPTPROV, pbBuffer ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where len(pbBuffer) <= 2^32-1 { host expr call CryptGenRandom(hProv, len(pbBuffer), pbBuffer) stdcall lib "advapi32" }
     pub fn CryptGetUserKey(hProv ∈ HCRYPTPROV, dwKeySpec ∈ minwindef.DWORD) (phUserKey ∈ HCRYPTKEY, r ∈ minwindef.BOOL) { host expr call CryptGetUserKey(hProv, dwKeySpec, &phUserKey) stdcall lib "advapi32" }
@@ -1882,6 +1885,7 @@ module windows/wincrypt {
 // left out, a table of addresses: CertGetValidUsages, CertVerifyRevocation
 // left out, a table of handles: CryptMsgGetAndVerifySigner
 // left out, an address answered through a pointer: CertFreeCertificateChainList
+// left out, bytes, and the header does not say how many: CryptSetHashParam, CryptSetKeyParam, CryptSetProvParam
 // left out, it answers an address: CertAlgIdToOID, CertCreateCRLContext, CertCreateCTLContext, CertCreateCertificateContext, CertCreateContext, CertDuplicateCRLContext, CertDuplicateCTLContext, CertDuplicateCertificateContext, CertEnumCRLsInStore, CertEnumCTLsInStore, CertEnumCertificatesInStore, CertFindCRLInStore, CertFindCTLInStore, CertFindCertificateInStore, CertFindChainInStore, CertGetCRLFromStore, CertGetServerOcspResponseContext, CryptMemAlloc, CryptMemRealloc
 // left out, it is given a function, and SAL does not say until when the host calls it: CertEnumSystemStore, CertEnumSystemStoreLocation, CryptEnumKeyIdentifierProperties, CryptEnumOIDFunction, CryptEnumOIDInfo, CryptInstallCancelRetrieval, CryptSetAsyncParam
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): CertAddEncodedCertificateToSystemStoreW, CertGetNameStringW, CertNameToStrW, CertOpenSystemStoreW, CertRDNValueToStrW, CertStrToNameW, CryptAcquireContextW, CryptBinaryToStringW, CryptEnumProviderTypesW, CryptEnumProvidersW, CryptGetDefaultProviderW, CryptRetrieveObjectByUrlW, CryptSetProviderExW, CryptSetProviderW, CryptSignHashW, CryptStringToBinaryW, CryptVerifySignatureW

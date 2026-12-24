@@ -122,6 +122,8 @@ module windows/winnt {
     repr SID_IDENTIFIER_AUTHORITY c(Value[6])
     pub set SID_NAME_USE = -2^31..2^31-1
     pub set SYSTEM_POWER_STATE = -2^31..2^31-1
+    pub set SYSTEM_PROCESSOR_CYCLE_TIME_INFORMATION = record { CycleTime ∈ basetsd.DWORD64 }
+    repr SYSTEM_PROCESSOR_CYCLE_TIME_INFORMATION c(CycleTime)
     pub set TOKEN_INFORMATION_CLASS = -2^31..2^31-1
     pub set TOKEN_TYPE = -2^31..2^31-1
     pub set TP_CALLBACK_INSTANCE = host "TP_CALLBACK_INSTANCE*"

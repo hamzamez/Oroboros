@@ -59,3 +59,4 @@ winuser.EnumThreadWindows	ctx	lParam lpfn	its page: "an application-defined valu
 winuser.EnumThreadWindows	ended	lpfn	its page: it enumerates by calling the function for each window in turn, until the last or until it answers FALSE, and answers then
 winuser.LASTINPUTINFO	size	cbSize	its page: "the size of the structure, in bytes. This member must be set to sizeof(LASTINPUTINFO)"
 winuser.WINDOWPLACEMENT	size	length	its page: "the length of the structure, in bytes"
+winreg.CheckForHiberboot	one	pHiberboot	its prototype: _Inout_ PBOOLEAN, one BOOLEAN it reads and writes

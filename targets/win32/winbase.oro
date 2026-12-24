@@ -51,8 +51,8 @@ module windows/winbase {
     // WHAT CHANGED IN A DIRECTORY since it was last asked, waiting for the first change: got bytes of FILE_NOTIFY_INFORMATION, a list whose names are
     // UTF-16, and 0 where there was more than b holds, when the directory is to be read anew. The first call begins the watch, and what changes between
     // two calls is kept for the next. The handle is a directory's, CreateFileA with FILE_FLAG_BACKUP_SEMANTICS and no FILE_FLAG_OVERLAPPED.
-    pub fn ReadDirectoryChangesW(dir ∈ winnt.HANDLE, b ∈ Array(0..255) inout, tree ∈ minwindef.BOOL, filter ∈ minwindef.DWORD, o ∈ Option(ptr), done ∈ Option(ptr)) (got ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(b) <= 2^32-1 ensure got <= len(b) {
-        host expr call ReadDirectoryChangesW(dir, b, len(b), tree, filter, &got, o, done) stdcall lib "kernel32"
+    pub fn ReadDirectoryChangesW(dir ∈ winnt.HANDLE, b ∈ Array(0..255) inout, tree ∈ minwindef.BOOL, filter ∈ minwindef.DWORD) (got ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(b) <= 2^32-1 ensure got <= len(b) {
+        host expr call ReadDirectoryChangesW(dir, b, len(b), tree, filter, &got, NULL, NULL) stdcall lib "kernel32"
     }
 
     // WHAT AN ERROR OF WINDOWS' SAYS: FormatMessageA with FORMAT_MESSAGE_FROM_SYSTEM and FORMAT_MESSAGE_IGNORE_INSERTS, 4608, under which its source and

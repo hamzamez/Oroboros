@@ -52,7 +52,7 @@ fn watch(dir, last ∈ String) {
         done -> ()
         else -> {
             var b := array { 0 : _ ∈ 0..65535 }
-            (got, ok) = winbase.ReadDirectoryChangesW(dir, b, 1, filter, 'none, 'none)
+            (got, ok) = winbase.ReadDirectoryChangesW(dir, b, 1, filter)
             case {
                 ok == 0 -> { ignore(print.print_str("no more")); () }
                 got == 0 -> { ignore(print.print_str("too many to tell")); again(false) }

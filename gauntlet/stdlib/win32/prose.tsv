@@ -5,7 +5,6 @@
 consoleapi2.CreateConsoleScreenBuffer	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
 fileapi.CreateDirectory2A	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
 fileapi.FindFirstChangeNotificationA	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
-fileapi.FindFirstFileExA	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
 handleapi.DuplicateHandle	sal	lpTargetHandle _Out_	its page: "A pointer to a variable that receives the duplicate handle"; it may be NULL, and the duplicate then belongs to nobody here
 icmpapi.Icmp6CreateFile	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
 icmpapi.IcmpCreateFile	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
@@ -45,8 +44,6 @@ winbase.CreateActCtxA	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
 winbase.CreateFileTransactedA	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
 winbase.CreateMailslotA	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
 winbase.CreateNamedPipeA	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
-winbase.FindFirstFileTransactedA	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
-winbase.FindFirstVolumeA	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
 winbase.FindFirstVolumeMountPointA	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
 winbase.OpenCommPort	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
 winbase.ReOpenFile	niche	-1	its page: INVALID_HANDLE_VALUE where it fails

@@ -1,0 +1,129 @@
+// The words of a text, counted in a database of Windows's own, ESE: each word is a row of a table, found by its key and written again with one more. Then the database is closed, opened again and read in the order of its keys, and the words met more than once are printed.
+// A word is a run of bytes above 32, and the first 255 of a longer one. The database is words.edb in the directory it is run in, made anew each time.
+use os
+use result
+use win/print
+use llvm/str
+use windows/esent
+
+file = "words.edb"
+
+fn text(b, n) (String) { case { n > len(b) -> "?"; utf8_valid(b[0:n]) -> str.text(b[0:n]); else -> "?" } }
+
+// an integer as the four bytes of a JET_coltypLong, and back
+fn long(n ∈ 0..2^31-1) { array { n % 256, n / 256 % 256, n / 65536 % 256, n / 16777216 % 256 } }
+fn number(b ∈ Array(0..255)) (0..2^32-1) where len(b) >= 4 { b[0] + 256 * b[1] + 65536 * b[2] + 16777216 * b[3] }
+
+// an engine started in this directory, which keeps no log and says nothing to the system's: its instance and a session, and the first error
+fn started() {
+    (made, e) = esent.JetCreateInstanceA("words")
+    var i := made
+    a = esent.JetSetSystemParameterA_pinstance(i, 0, esent.JET_paramRecovery, 0, "Off")
+    b = esent.JetSetSystemParameterA_pinstance(i, 0, esent.JET_paramNoInformationEvent, 1, "")
+    c = esent.JetSetSystemParameterA_pinstance(i, 0, esent.JET_paramMaxTemporaryTables, 0, "")
+    d = esent.JetSetSystemParameterA_pinstance(i, 0, esent.JET_paramSystemPath, 0, ".\\")
+    f = esent.JetInit_pinstance(i)
+    (s, g) = esent.JetBeginSessionA_null(i)
+    (i, s, case { e < 0 -> e; a < 0 -> a; b < 0 -> b; c < 0 -> c; d < 0 -> d; f < 0 -> f; else -> g })
+}
+
+// one word more in table t, whose columns are w and n
+fn counted(s, t, w, n, word) {
+    k = esent.JetMakeKey(s, t, word, esent.JET_bitNewKey)
+    if k < 0 { k } else {
+        found = esent.JetSeek(s, t, esent.JET_bitSeekEQ)
+        var b := array { 0 : k ∈ 0..3 }
+        before = if found < 0 { 0 } else {
+            (size, r) = esent.JetRetrieveColumn(s, t, n, b, 0, 'none)
+            if r < 0 { 0 } else { number(b) }
+        }
+        p = esent.JetPrepareUpdate(s, t, if found < 0 { esent.JET_prepInsert } else { esent.JET_prepReplace })
+        x = if found < 0 { esent.JetSetColumn(s, t, w, word, 0, 'none) } else { 0 }
+        y = if before < 2^31 - 1 { esent.JetSetColumn(s, t, n, long(before + 1), 0, 'none) } else { 0 }
+        u = esent.JetUpdate_null(s, t)
+        case { p < 0 -> p; x < 0 -> x; y < 0 -> y; else -> u }
+    }
+}
+
+fn filled(s, d, x) {
+    empty = array { 0 : k ∈ 0..0 }
+    (t, a) = esent.JetCreateTableA(s, d, "words", 0, 80)
+    def = record { columnid : 0, coltyp : esent.JET_coltypBinary, wCountry : 0, langid : 0, cp : 0, wCollate : 0, cbMax : 255, grbit : 0 }
+    (w, b) = esent.JetAddColumnA(s, t, "word", def, empty[0:0])
+    (n, c) = esent.JetAddColumnA(s, t, "n", def with { coltyp : esent.JET_coltypLong, cbMax : 0 }, empty[0:0])
+    // the key is `+word`, a zero after it, and one more after the last of them
+    e = esent.JetCreateIndexA(s, t, "by word", esent.JET_bitIndexPrimary, array { 43, 119, 111, 114, 100, 0, 0 }, 80)
+    first = case { a < 0 -> a; b < 0 -> b; c < 0 -> c; else -> e }
+    r = loop i = 0, bad = first {
+        i >= len(x) || bad < 0 -> bad
+        x[i] <= 32 -> again(i + 1, bad)
+        else -> {
+            end = loop j = i + 1 { j >= len(x) -> j; x[j] <= 32 -> j; else -> again(j + 1) }
+            m = if end - i > 255 { 255 } else { end - i }
+            again(end, counted(s, t, w, n, alloc(array { x[i + k] : k ∈ 0..m-1 })))
+        }
+    }
+    ignore(esent.JetCloseTable(s, t))
+    r
+}
+
+// a column's number: where JET_COLUMNDEF has it, after its size
+fn column(s, t, name ∈ String) where nulfree(name) {
+    var b := array { 0 : k ∈ 0..63 }
+    e = esent.JetGetTableColumnInfoA(s, t, name, b, esent.JET_ColInfo)
+    (number(b[4:8]), e)
+}
+
+// the words met more than once, in the order of their keys; how many words there are, how many of them different, and the first error
+fn listed(s, d) {
+    empty = array { 0 : k ∈ 0..0 }
+    (t, a) = esent.JetOpenTableA(s, d, "words", empty[0:0], esent.JET_bitTableReadOnly)
+    (w, b) = column(s, t, "word")
+    (n, c) = column(s, t, "n")
+    var word := array { 0 : k ∈ 0..254 }
+    var four := array { 0 : k ∈ 0..3 }
+    out = loop at = esent.JetMove(s, t, esent.JET_MoveFirst, 0), all = 0, kinds = 0 {
+        at < 0 || kinds >= 2^31 -> (all, kinds)
+        else -> {
+            (size, x) = esent.JetRetrieveColumn(s, t, w, word, 0, 'none)
+            (long, y) = esent.JetRetrieveColumn(s, t, n, four, 0, 'none)
+            m = number(four)
+            if m > 1 {
+                ignore(print.print_str(decimal(m) ++ " " ++ text(word, size)))
+            }
+            again(esent.JetMove(s, t, esent.JET_MoveNext, 0), all + m, kinds + 1)
+        }
+    }
+    ignore(esent.JetCloseTable(s, t))
+    out
+}
+
+fn run(x) {
+    (i, s, r) = started()
+    if r < 0 { ignore(print.print_str("the engine does not start: " ++ decimal(r))) } else {
+        (d, a) = esent.JetCreateDatabaseA_null(s, file, esent.JET_bitDbOverwriteExisting)
+        b = if a < 0 { a } else { filled(s, d, x) }
+        c = esent.JetCloseDatabase(s, d, 0)
+        e = esent.JetDetachDatabaseA(s, file)
+        if b < 0 || c < 0 || e < 0 { ignore(print.print_str("it is not written: " ++ decimal(b) ++ " " ++ decimal(c) ++ " " ++ decimal(e))) } else {
+            f = esent.JetAttachDatabaseA(s, file, esent.JET_bitDbReadOnly)
+            (o, g) = esent.JetOpenDatabaseA_null(s, file, esent.JET_bitDbReadOnly)
+            if f < 0 || g < 0 { ignore(print.print_str("it cannot be opened again: " ++ decimal(f) ++ " " ++ decimal(g))) } else {
+                (all, kinds) = listed(s, o)
+                ignore(print.print_str(decimal(all) ++ " words, " ++ decimal(kinds) ++ " different"))
+            }
+        }
+    }
+    ignore(esent.JetEndSession(s, 0))
+    ignore(esent.JetTerm2(i, esent.JET_bitTermComplete))
+}
+
+export fn main() {
+    given = os.Args()
+    if len(given) < 2 { ignore(print.print_str("usage: words FILE")) } else {
+        case os.ReadFile(given[1]) {
+            result.'err(k) -> ignore(print.print_str("cannot read it"))
+            result.'ok(x) -> run(x)
+        }
+    }
+}

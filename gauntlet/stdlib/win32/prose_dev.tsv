@@ -1,3 +1,27 @@
 # What Microsoft's pages say of the headers of data, devices and media, read 2026-12-24. The columns are prose.tsv's: a name, what is said, of what, why.
 compressapi.Compress	back		its page: when it answers, CompressedDataSize is the size of what it wrote, so the work is done, and nothing is said to be kept
 compressapi.Decompress	back		its page: when it answers, UncompressedDataSize is the size of what it wrote, so the work is done, and nothing is said to be kept
+msiquery.MsiDatabaseOpenViewA	sal	phView _Out_	its page: a pointer to a handle for the returned view
+msiquery.MsiViewFetch	sal	phRecord _Out_	its page: a pointer to the handle for the fetched record
+msiquery.MsiViewGetColumnInfo	sal	phRecord _Out_	its page: it receives a record of the column names or definitions
+msiquery.MsiDatabaseGetPrimaryKeysA	sal	phRecord _Out_	its page: a pointer to the handle of the record of the primary keys
+msiquery.MsiGetSummaryInformationA	sal	phSummaryInfo _Out_	its page: a pointer to the location that receives the handle
+msiquery.MsiSummaryInfoGetPropertyCount	sal	puiPropertyCount _Out_	its page: the location to receive the total property count
+msiquery.MsiGetComponentStateA	sal	piInstalled _Out_	its page: it receives the current installed state, and must not be null
+msiquery.MsiGetComponentStateA	sal	piAction _Out_	its page: it receives the action taken during the installation, and must not be null
+msiquery.MsiGetFeatureStateA	sal	piInstalled _Out_	its page: it receives the current installed state, and must not be null
+msiquery.MsiGetFeatureStateA	sal	piAction _Out_	its page: it receives the action taken during the installation, and must not be null
+msiquery.MsiGetFeatureCostA	sal	piCost _Out_	its page: it receives the disk space the feature takes, and must not be null
+msiquery.MsiGetFeatureValidStatesA	sal	lpInstallStates _Out_	its page: the location that holds the valid installation states, and must not be null
+msiquery.MsiEnableUIPreview	sal	phPreview _Out_	its page: a pointer to the returned handle for user-interface preview
+msiquery.MsiGetSummaryInformationA	sal	szDatabasePath _In_opt_z_	its page: 0 where the database is open and its handle is given
+esent.JetAddColumnA	back		its page: what it answers is of work that is done, and nothing is said to be kept
+esent.JetCreateIndexA	back		its page: what it answers is of work that is done, and nothing is said to be kept
+esent.JetSetColumn	back		its page: what it answers is of work that is done, and nothing is said to be kept
+esent.JetRetrieveColumn	back		its page: what it answers is of work that is done, and nothing is said to be kept
+esent.JetMakeKey	back		its page: what it answers is of work that is done, and nothing is said to be kept
+esent.JetUpdate	back		its page: what it answers is of work that is done, and nothing is said to be kept
+esent.JetOpenTableA	back		its page: what it answers is of work that is done, and nothing is said to be kept
+esent.JetCreateTableA	back		its page: what it answers is of work that is done, and nothing is said to be kept
+esent.JetAttachDatabaseA	back		its page: what it answers is of work that is done, and nothing is said to be kept
+esent.JetGetSystemParameterA	back		its page: what it answers is of work that is done, and nothing is said to be kept

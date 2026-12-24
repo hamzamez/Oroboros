@@ -1,4 +1,25 @@
 // msiquery.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/msiquery.tsv.
+// A WINDOWS INSTALLER DATABASE, tables of rows asked in SQL. A database is opened, a view of it is one statement of SQL, a view is executed and its rows fetched a record at a time, and a record's fields are numbered from 1.
+// Every handle, a database's, a view's, a record's, is an integer of one set, MSIHANDLE, closed by msi.MsiCloseHandle on the thread that made it, and 0 is none. A function answers winerror's code, 0 where it did it.
+// What is written stays when MsiDatabaseCommit has answered 0, and is lost otherwise. A count of text goes in as the room, and comes out without the zero that ends it.
+// MsiOpenDatabaseA's second argument is a small number the header casts to a text's address, which OpenDatabase takes, or a path to write a copy to, which is not declared.
+// MsiSummaryInfoSetPropertyA reads one of three values by the kind of the property, two of them by their addresses, and its page does not say whether those may be NULL: it is not declared.
+module windows/msiquery {
+    use llvm
+    use windows/minwindef
+    use windows/msi
+
+    pub MSIDBOPEN_READONLY = 0
+    pub MSIDBOPEN_TRANSACT = 1
+    pub MSIDBOPEN_DIRECT = 2
+    pub MSIDBOPEN_CREATE = 3
+    pub MSIDBOPEN_CREATEDIRECT = 4
+    fn MsiOpenDatabaseA(szDatabasePath ∈ String, szPersist ∈ ptr) (phDatabase ∈ msi.MSIHANDLE, r ∈ minwindef.UINT) where nulfree(szDatabasePath) ensure szDatabasePath' ↦ _ {
+        host expr call MsiOpenDatabaseA(szDatabasePath, szPersist, &phDatabase) stdcall lib "msi"
+    }
+    // A database opened, or made by MSIDBOPEN_CREATE where the path is free.
+    pub fn OpenDatabase(szDatabasePath ∈ String, how ∈ 0..4) where nulfree(szDatabasePath) { MsiOpenDatabaseA(szDatabasePath, llvm.pointer(how)) }
+}
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/msiquery {
     use windows/minwindef
@@ -11,11 +32,18 @@ module windows/msiquery {
     pub set MSIDBSTATE = -2^31..2^31-1
     pub set MSIMODIFY = -2^31..2^31-1
     pub set MSIRUNMODE = -2^31..2^31-1
+    pub fn MsiDatabaseOpenViewA(hDatabase ∈ msi.MSIHANDLE, szQuery ∈ String) (phView ∈ msi.MSIHANDLE, r ∈ minwindef.UINT) where nulfree(szQuery) { host expr call MsiDatabaseOpenViewA(hDatabase, szQuery, &phView) stdcall lib "msi" }
     pub fn MsiViewGetErrorA(hView ∈ msi.MSIHANDLE, szColumnNameBuffer ∈ Array(0..255) inout, pcchBuf ∈ minwindef.DWORD inout) (r ∈ MSIDBERROR) where pcchBuf <= len(szColumnNameBuffer) { host expr call MsiViewGetErrorA(hView, szColumnNameBuffer, &pcchBuf) stdcall lib "msi" }
     pub fn MsiViewExecute(hView ∈ msi.MSIHANDLE, hRecord ∈ msi.MSIHANDLE) (r ∈ minwindef.UINT) { host expr call MsiViewExecute stdcall lib "msi" }
+    pub fn MsiViewFetch(hView ∈ msi.MSIHANDLE) (phRecord ∈ msi.MSIHANDLE, r ∈ minwindef.UINT) { host expr call MsiViewFetch(hView, &phRecord) stdcall lib "msi" }
     pub fn MsiViewModify(hView ∈ msi.MSIHANDLE, eModifyMode ∈ MSIMODIFY, hRecord ∈ msi.MSIHANDLE) (r ∈ minwindef.UINT) { host expr call MsiViewModify stdcall lib "msi" }
+    pub fn MsiViewGetColumnInfo(hView ∈ msi.MSIHANDLE, eColumnInfo ∈ MSICOLINFO) (phRecord ∈ msi.MSIHANDLE, r ∈ minwindef.UINT) { host expr call MsiViewGetColumnInfo(hView, eColumnInfo, &phRecord) stdcall lib "msi" }
     pub fn MsiViewClose(hView ∈ msi.MSIHANDLE) (r ∈ minwindef.UINT) { host expr call MsiViewClose stdcall lib "msi" }
+    pub fn MsiDatabaseGetPrimaryKeysA(hDatabase ∈ msi.MSIHANDLE, szTableName ∈ String) (phRecord ∈ msi.MSIHANDLE, r ∈ minwindef.UINT) where nulfree(szTableName) { host expr call MsiDatabaseGetPrimaryKeysA(hDatabase, szTableName, &phRecord) stdcall lib "msi" }
     pub fn MsiDatabaseIsTablePersistentA(hDatabase ∈ msi.MSIHANDLE, szTableName ∈ String) (r ∈ MSICONDITION) where nulfree(szTableName) { host expr call MsiDatabaseIsTablePersistentA stdcall lib "msi" }
+    pub fn MsiGetSummaryInformationA(hDatabase ∈ msi.MSIHANDLE, szDatabasePath ∈ String, uiUpdateCount ∈ minwindef.UINT) (phSummaryInfo ∈ msi.MSIHANDLE, r ∈ minwindef.UINT) where nulfree(szDatabasePath) { host expr call MsiGetSummaryInformationA(hDatabase, szDatabasePath, uiUpdateCount, &phSummaryInfo) stdcall lib "msi" }
+    pub fn MsiGetSummaryInformationA_null(hDatabase ∈ msi.MSIHANDLE, uiUpdateCount ∈ minwindef.UINT) (phSummaryInfo ∈ msi.MSIHANDLE, r ∈ minwindef.UINT) { host expr call MsiGetSummaryInformationA(hDatabase, NULL, uiUpdateCount, &phSummaryInfo) stdcall lib "msi" }
+    pub fn MsiSummaryInfoGetPropertyCount(hSummaryInfo ∈ msi.MSIHANDLE) (puiPropertyCount ∈ minwindef.UINT, r ∈ minwindef.UINT) { host expr call MsiSummaryInfoGetPropertyCount(hSummaryInfo, &puiPropertyCount) stdcall lib "msi" }
     pub fn MsiSummaryInfoGetPropertyA(hSummaryInfo ∈ msi.MSIHANDLE, uiProperty ∈ minwindef.UINT, szValueBuf ∈ Array(0..255) inout, pcchValueBuf ∈ minwindef.DWORD inout) (puiDataType ∈ minwindef.UINT, piValue ∈ minwindef.INT, pftValue ∈ minwindef.FILETIME, r ∈ minwindef.UINT) where pcchValueBuf <= len(szValueBuf) { host expr call MsiSummaryInfoGetPropertyA(hSummaryInfo, uiProperty, &puiDataType, &piValue, &pftValue, szValueBuf, &pcchValueBuf) stdcall lib "msi" }
     pub fn MsiSummaryInfoPersist(hSummaryInfo ∈ msi.MSIHANDLE) (r ∈ minwindef.UINT) { host expr call MsiSummaryInfoPersist stdcall lib "msi" }
     pub fn MsiDatabaseImportA(hDatabase ∈ msi.MSIHANDLE, szFolderPath ∈ String, szFileName ∈ String) (r ∈ minwindef.UINT) where nulfree(szFolderPath) && nulfree(szFileName) { host expr call MsiDatabaseImportA stdcall lib "msi" }
@@ -48,15 +76,20 @@ module windows/msiquery {
     pub fn MsiSequenceA(hInstall ∈ msi.MSIHANDLE, szTable ∈ String, iSequenceMode ∈ minwindef.INT) (r ∈ minwindef.UINT) where nulfree(szTable) { host expr call MsiSequenceA stdcall lib "msi" }
     pub fn MsiProcessMessage(hInstall ∈ msi.MSIHANDLE, eMessageType ∈ msi.INSTALLMESSAGE, hRecord ∈ msi.MSIHANDLE) (r ∈ minwindef.INT) { host expr call MsiProcessMessage stdcall lib "msi" }
     pub fn MsiEvaluateConditionA(hInstall ∈ msi.MSIHANDLE, szCondition ∈ String) (r ∈ MSICONDITION) where nulfree(szCondition) { host expr call MsiEvaluateConditionA stdcall lib "msi" }
+    pub fn MsiGetFeatureStateA(hInstall ∈ msi.MSIHANDLE, szFeature ∈ String) (piInstalled ∈ msi.INSTALLSTATE, piAction ∈ msi.INSTALLSTATE, r ∈ minwindef.UINT) where nulfree(szFeature) { host expr call MsiGetFeatureStateA(hInstall, szFeature, &piInstalled, &piAction) stdcall lib "msi" }
     pub fn MsiSetFeatureStateA(hInstall ∈ msi.MSIHANDLE, szFeature ∈ String, iState ∈ msi.INSTALLSTATE) (r ∈ minwindef.UINT) where nulfree(szFeature) { host expr call MsiSetFeatureStateA stdcall lib "msi" }
     pub fn MsiSetFeatureAttributesA(hInstall ∈ msi.MSIHANDLE, szFeature ∈ String, dwAttributes ∈ minwindef.DWORD) (r ∈ minwindef.UINT) where nulfree(szFeature) { host expr call MsiSetFeatureAttributesA stdcall lib "msi" }
+    pub fn MsiGetComponentStateA(hInstall ∈ msi.MSIHANDLE, szComponent ∈ String) (piInstalled ∈ msi.INSTALLSTATE, piAction ∈ msi.INSTALLSTATE, r ∈ minwindef.UINT) where nulfree(szComponent) { host expr call MsiGetComponentStateA(hInstall, szComponent, &piInstalled, &piAction) stdcall lib "msi" }
     pub fn MsiSetComponentStateA(hInstall ∈ msi.MSIHANDLE, szComponent ∈ String, iState ∈ msi.INSTALLSTATE) (r ∈ minwindef.UINT) where nulfree(szComponent) { host expr call MsiSetComponentStateA stdcall lib "msi" }
+    pub fn MsiGetFeatureCostA(hInstall ∈ msi.MSIHANDLE, szFeature ∈ String, iCostTree ∈ MSICOSTTREE, iState ∈ msi.INSTALLSTATE) (piCost ∈ minwindef.INT, r ∈ minwindef.UINT) where nulfree(szFeature) { host expr call MsiGetFeatureCostA(hInstall, szFeature, iCostTree, iState, &piCost) stdcall lib "msi" }
     pub fn MsiEnumComponentCostsA(hInstall ∈ msi.MSIHANDLE, szComponent ∈ String, dwIndex ∈ minwindef.DWORD, iState ∈ msi.INSTALLSTATE, szDriveBuf ∈ Array(0..255) inout, pcchDriveBuf ∈ minwindef.DWORD inout) (piCost ∈ minwindef.INT, piTempCost ∈ minwindef.INT, r ∈ minwindef.UINT) where nulfree(szComponent) && pcchDriveBuf <= len(szDriveBuf) { host expr call MsiEnumComponentCostsA(hInstall, szComponent, dwIndex, iState, szDriveBuf, &pcchDriveBuf, &piCost, &piTempCost) stdcall lib "msi" }
     pub fn MsiSetInstallLevel(hInstall ∈ msi.MSIHANDLE, iInstallLevel ∈ minwindef.INT) (r ∈ minwindef.UINT) { host expr call MsiSetInstallLevel stdcall lib "msi" }
+    pub fn MsiGetFeatureValidStatesA(hInstall ∈ msi.MSIHANDLE, szFeature ∈ String) (lpInstallStates ∈ minwindef.DWORD, r ∈ minwindef.UINT) where nulfree(szFeature) { host expr call MsiGetFeatureValidStatesA(hInstall, szFeature, &lpInstallStates) stdcall lib "msi" }
     pub fn MsiGetSourcePathA(hInstall ∈ msi.MSIHANDLE, szFolder ∈ String, szPathBuf ∈ Array(0..255) inout, pcchPathBuf ∈ minwindef.DWORD inout) (r ∈ minwindef.UINT) where nulfree(szFolder) && pcchPathBuf <= len(szPathBuf) { host expr call MsiGetSourcePathA(hInstall, szFolder, szPathBuf, &pcchPathBuf) stdcall lib "msi" }
     pub fn MsiGetTargetPathA(hInstall ∈ msi.MSIHANDLE, szFolder ∈ String, szPathBuf ∈ Array(0..255) inout, pcchPathBuf ∈ minwindef.DWORD inout) (r ∈ minwindef.UINT) where nulfree(szFolder) && pcchPathBuf <= len(szPathBuf) { host expr call MsiGetTargetPathA(hInstall, szFolder, szPathBuf, &pcchPathBuf) stdcall lib "msi" }
     pub fn MsiSetTargetPathA(hInstall ∈ msi.MSIHANDLE, szFolder ∈ String, szFolderPath ∈ String) (r ∈ minwindef.UINT) where nulfree(szFolder) && nulfree(szFolderPath) { host expr call MsiSetTargetPathA stdcall lib "msi" }
     pub fn MsiVerifyDiskSpace(hInstall ∈ msi.MSIHANDLE) (r ∈ minwindef.UINT) { host expr call MsiVerifyDiskSpace stdcall lib "msi" }
+    pub fn MsiEnableUIPreview(hDatabase ∈ msi.MSIHANDLE) (phPreview ∈ msi.MSIHANDLE, r ∈ minwindef.UINT) { host expr call MsiEnableUIPreview(hDatabase, &phPreview) stdcall lib "msi" }
     pub fn MsiPreviewDialogA(hPreview ∈ msi.MSIHANDLE, szDialogName ∈ String) (r ∈ minwindef.UINT) where nulfree(szDialogName) { host expr call MsiPreviewDialogA stdcall lib "msi" }
     pub fn MsiPreviewBillboardA(hPreview ∈ msi.MSIHANDLE, szControlName ∈ String, szBillboard ∈ String) (r ∈ minwindef.UINT) where nulfree(szControlName) && nulfree(szBillboard) { host expr call MsiPreviewBillboardA stdcall lib "msi" }
     pub fn MsiGetLastErrorRecord() (r ∈ msi.MSIHANDLE) { host expr call MsiGetLastErrorRecord stdcall lib "msi" }
@@ -161,5 +194,5 @@ module windows/msiquery {
     pub MSITRANSFORM_VALIDATE_NEWGREATERBASEVERSION = 1024
     pub MSITRANSFORM_VALIDATE_UPGRADECODE = 2048
 }
-// left out, a pointer whose direction the header does not say: MsiDatabaseGetPrimaryKeysA, MsiDatabaseOpenViewA, MsiEnableUIPreview, MsiGetComponentStateA, MsiGetFeatureCostA, MsiGetFeatureStateA, MsiGetFeatureValidStatesA, MsiGetSummaryInformationA, MsiOpenDatabaseA, MsiSummaryInfoGetPropertyCount, MsiSummaryInfoSetPropertyA, MsiViewFetch, MsiViewGetColumnInfo
+// left out, a pointer whose direction the header does not say: MsiSummaryInfoSetPropertyA
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): MsiCreateTransformSummaryInfoW, MsiDatabaseApplyTransformW, MsiDatabaseExportW, MsiDatabaseGenerateTransformW, MsiDatabaseGetPrimaryKeysW, MsiDatabaseImportW, MsiDatabaseIsTablePersistentW, MsiDatabaseMergeW, MsiDatabaseOpenViewW, MsiDoActionW, MsiEnumComponentCostsW, MsiEvaluateConditionW, MsiFormatRecordW, MsiGetComponentStateW, MsiGetFeatureCostW, MsiGetFeatureStateW, MsiGetFeatureValidStatesW, MsiGetPropertyW, MsiGetSourcePathW, MsiGetSummaryInformationW, MsiGetTargetPathW, MsiOpenDatabaseW, MsiPreviewBillboardW, MsiPreviewDialogW, MsiRecordGetStringW, MsiRecordSetStreamW, MsiRecordSetStringW, MsiSequenceW, MsiSetComponentStateW, MsiSetFeatureAttributesW, MsiSetFeatureStateW, MsiSetPropertyW, MsiSetTargetPathW, MsiSummaryInfoGetPropertyW, MsiSummaryInfoSetPropertyW, MsiViewGetErrorW

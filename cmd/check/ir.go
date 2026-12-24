@@ -199,7 +199,9 @@ func (c *checker) ir() result {
 // makes it writes as exact by how it is built (spec/processes.md §7) and whose loops' variables have no range in the text; the other programs of the batch bring 10. What would say it is owed (not-built.md, processes-scheduler).
 // 4244: examples/map/window.oro 20, the range of a map's values, which the text does not say; the rest the scheduler's positions again, in examples/processes/primes.oro, less what the program
 // that uses `remove` lost (remove-2026-12-24, processes-itself-2026-12-24).
-const mostOwed = 4244
+// 4411: examples/page/reflex.oro's 159, the scheduler's positions on the page as every program of processes has them; examples/processes/late.oro 12 more, a message's time beside its place, where windows lost 1;
+// parts 5, mandel 4, patient 1; teams 6 fewer, `rand.Shuffle` saying its places are below n (outside-2026-12-24, later-2026-12-24).
+const mostOwed = 4411
 
 func countEmittedN(outs []outcome) int {
 	n := 0

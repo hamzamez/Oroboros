@@ -1,0 +1,11 @@
+use io
+
+export fn main() () receive String {
+    send(self, "third", 300)
+    send(self, "second", 100)
+    send(self, "first")
+    loop n = 0 {
+        n >= 3 -> ()
+        else -> { receive { s -> ignore(io.print_line(s)) }; again(n + 1) }
+    }
+}

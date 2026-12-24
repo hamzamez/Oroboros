@@ -1,0 +1,8 @@
+use io
+
+export fn main() {
+    var room := map(8)
+    room["ada"] := 1
+    remove(room, 7)
+    io.print_int(len(room))
+}

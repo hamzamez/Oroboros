@@ -1,0 +1,8 @@
+use io
+use time
+
+NEW_YEAR_2026 = 1767225600000
+
+export fn main() {
+    io.print_line(if time.unix() >= NEW_YEAR_2026 { "2026 or later" } else { "before 2026: set the clock" })
+}

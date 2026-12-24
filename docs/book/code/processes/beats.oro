@@ -1,0 +1,24 @@
+use io
+
+set Beat = 'beat ∪ 'stop
+
+fn metronome(beats ∈ 0..1000, screen ∈ Address(String)) () receive Beat {
+    loop n = 1 {
+        n > beats -> send(screen, "done")
+        else -> {
+            send(self, 'beat, 200)
+            receive {
+                'beat -> { send(screen, "beat"); again(n + 1) }
+                'stop -> send(screen, "stopped")
+            }
+        }
+    }
+}
+
+export fn main() () receive String {
+    ignore(start(metronome(3, self)))
+    loop n = 0 { n >= 4 -> (); else -> { receive { line -> ignore(io.print_line(line)) }; again(n + 1) } }
+    m = start(metronome(1000, self))
+    send(m, 'stop, 500)
+    loop n = 0 { n >= 3 -> (); else -> { receive { line -> ignore(io.print_line(line)) }; again(n + 1) } }
+}

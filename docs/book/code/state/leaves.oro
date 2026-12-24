@@ -1,0 +1,16 @@
+use io
+
+fn leaves(room ∈ Map(String, Int) inout, who ∈ String) (Bool) {
+    was = case room[who] { 'some(_) -> true; 'none -> false }
+    remove(room, who)
+    was
+}
+
+export fn main() {
+    var room := map(8)
+    room["ada"] := 1
+    room["bob"] := 1
+    io.print_line(if leaves(room, "bob") { "bob left" } else { "bob was not here" })
+    io.print_line(if leaves(room, "dan") { "dan left" } else { "dan was not here" })
+    io.print_int(len(room))
+}

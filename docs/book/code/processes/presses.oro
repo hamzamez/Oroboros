@@ -1,0 +1,24 @@
+use browser/EventTarget
+use browser/Node
+use browser/document
+use int
+
+set Msg = 'press ∪ 'reset
+
+export fn main() () receive Msg {
+    me = self
+    case document.getElementById("count") {
+        'none -> ()
+        'some(out) -> {
+            case document.getElementById("press") { 'none -> (); 'some(b) -> EventTarget.addEventListener(b, "click", fn(v) { send(me, 'press) }) }
+            case document.getElementById("reset") { 'none -> (); 'some(b) -> EventTarget.addEventListener(b, "click", fn(v) { send(me, 'reset) }) }
+            loop n = 0 {
+                Node.set_textContent(out, int.decimal(n))
+                receive {
+                    'press -> again(if n < 999 { n + 1 } else { n })
+                    'reset -> again(0)
+                }
+            }
+        }
+    }
+}

@@ -63,8 +63,8 @@ func main() {
 		t.Errorf("on Go: %v, %q, want 10010", err, got)
 	}
 	err = gen("go", filepath.Join(dir, "planted.go"), "ORO_PLANTS=eval.PlantRowsEqualAsWords") // gen reads its faults from its environment (core.PlantsFromEnv)
-	if err == nil || !strings.Contains(err.Error(), "W5") {
-		t.Errorf("with rows equal as words, want IR_P's W5, got %v", err)
+	if err == nil || !strings.Contains(err.Error(), "but a number is required here") {
+		t.Errorf("with rows equal as words, want a table refused where a word is taken, got %v", err)
 	}
 }
 

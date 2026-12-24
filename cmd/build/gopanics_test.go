@@ -124,7 +124,7 @@ he abab
 		{`ignore(bi.ModSqrt(1, 4))`, "ModSqrt requires p % 2 != 0, which is false"},
 		{`ignore(rand.NewZipf(rand.New(rand.NewSource(1)), math.NaN(), 1, 10))`, "F64 is required here"},
 		{`ignore(strconv.FormatFloat(1.5, 255, -1, 64))`, "FormatFloat requires fmt < 128"},
-		{`ignore(tabwriter.NewWriter(io.Discard(), -1, 8, 2, 32, 0))`, "NewWriter requires minwidth >= 0"},
+		{`ignore(tabwriter.NewWriter(io.Discard(), -1, 8, 2, 32, 0))`, "NewWriter requires -1 >= 0"},
 		{`ignore(jsontext.WithIndent("x"))`, "WithIndent requires"},
 		{`b = bytes.NewBufferString("hello"); ignore(Buffer.Truncate(b, 2))`, "Truncate requires"},
 		{`ignore(strings.Repeat("ab", 2^62))`, "Repeat requires"},

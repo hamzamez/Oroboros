@@ -62,6 +62,7 @@ repr error niche host expr "%s === null"
 repr Any niche host expr "%s === null"
 // WHAT A CALL THAT THROWS IS (ADR 0222): its value and no error, or no value and what was thrown.
 repr throws host expr "try { ${r}0 = ${call}; ${r}1 = null; } catch ($oroE) { ${r}0 = null; ${r}1 = $oroE; }"
+repr throws host stmt "try { ${call}; ${r}0 = null; } catch ($oroE) { ${r}0 = $oroE; }"
 
 // No `narrow`: JavaScript has no bounds checks to eliminate.
 // `node --check` is a syntax check, not a compile: the emitted module IS the

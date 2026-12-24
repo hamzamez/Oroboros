@@ -287,6 +287,29 @@ func TermTree(t *Term) (Expr, error) {
 	return nil, fmt.Errorf("%s is not a set expression, a claim or a host clause", t)
 }
 
+// NamedParam marks a host's parameter whose name is a type former's, `buffer`, `array`, `cell`: a name and its set, and no set.
+const NamedParam = "#named"
+
+// ParamTerm is a parameter as a header's datum holds it, `(x S)`, marked where that would read as a former applied.
+func ParamTerm(name string, set *Term) *Term {
+	t := App(Name(name), set)
+	if TypeName(t) != "" && !PlantNameReadAsFormer {
+		return App(Name(NamedParam), Name(name), set)
+	}
+	return t
+}
+
+// ParamOf is the parameter of a datum without its mark, and whether it had it.
+func ParamOf(t *Term) (*Term, bool) {
+	if t.Kind == KApp && len(t.Kids) == 3 && t.Kids[0].Kind == KName && t.Kids[0].Name == NamedParam {
+		return App(t.Kids[1], t.Kids[2]), true
+	}
+	return t, false
+}
+
+// PlantNameReadAsFormer reads it as the former, as before: WebGL's bindBuffer asked for a table of buffers (TestAHostsParameterNamedAsAFormer).
+var PlantNameReadAsFormer bool
+
 // HostSig is D of a host definition: today's target-file `sig`, a usage mode
 // written back as the type former it was spelled with — a linear table as
 // `(buffer V)`, an inout parameter as `(cell T)`, and a variadic list of them as
@@ -313,7 +336,7 @@ func HostSig(def *DefDecl) *Term {
 		if p.Name == "" {
 			params.Kids = append(params.Kids, d.term(set))
 		} else {
-			params.Kids = append(params.Kids, App(Name(p.Name), d.term(set)))
+			params.Kids = append(params.Kids, ParamTerm(p.Name, d.term(set)))
 		}
 	}
 	res := c.Result

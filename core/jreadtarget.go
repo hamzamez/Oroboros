@@ -580,7 +580,7 @@ func (p *parser) hostSigRest(head *Term, statics []string) (*Term, error) {
 			return nil, p.errorf("`over a` is j.md §2.4's arrow, the parameter's set: write " +
 				"`f ∈ fn(x ∈ elems(a)) (…) calls 0..len(a)` (ADR 0175)")
 		}
-		params = append(params, app(Name(n), p.setDatum(s, mode)))
+		params = append(params, ParamTerm(n, p.setDatum(s, mode)))
 		if !p.accept(",") {
 			break
 		}
@@ -650,7 +650,7 @@ func (p *parser) hostSigRest(head *Term, statics []string) (*Term, error) {
 		var implicit []*Term
 		for k := 0; k < len(parts) && k < len(rnames) && outs[rnames[k]]; k++ {
 			names = append(names, Unspell(rnames[k]))
-			params = append(params, app(Name(Unspell(rnames[k])), p.setDatum(parts[k], "inout")))
+			params = append(params, ParamTerm(Unspell(rnames[k]), p.setDatum(parts[k], "inout")))
 			implicit = append(implicit, Int(int64(len(params)-1)))
 		}
 		if len(implicit) != len(outs) {

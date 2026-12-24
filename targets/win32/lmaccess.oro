@@ -1,0 +1,273 @@
+// lmaccess.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/lmaccess.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/lmaccess {
+    use windows/bcrypt
+    use windows/minwindef
+    use windows/winnt
+    pub set MSA_INFO_ACCOUNT_TYPE = -2^31..2^31-1
+    pub fn NetUserDel(servername ∈ Array(0..255), username ∈ Array(0..255)) (r ∈ minwindef.DWORD) where len(servername) >= 2 && len(servername) % 2 == 0 && servername[len(servername)-1] == 0 && servername[len(servername)-2] == 0 && len(username) >= 2 && len(username) % 2 == 0 && username[len(username)-1] == 0 && username[len(username)-2] == 0 ensure servername' == servername && username' == username { host expr call NetUserDel stdcall lib "netapi32" }
+    pub fn NetUserDel_null(username ∈ Array(0..255)) (r ∈ minwindef.DWORD) where len(username) >= 2 && len(username) % 2 == 0 && username[len(username)-1] == 0 && username[len(username)-2] == 0 ensure username' == username { host expr call NetUserDel(NULL, username) stdcall lib "netapi32" }
+    pub fn NetUserChangePassword(domainname ∈ Array(0..255), username ∈ Array(0..255), oldpassword ∈ Array(0..255), newpassword ∈ Array(0..255)) (r ∈ minwindef.DWORD) where len(domainname) >= 2 && len(domainname) % 2 == 0 && domainname[len(domainname)-1] == 0 && domainname[len(domainname)-2] == 0 && len(username) >= 2 && len(username) % 2 == 0 && username[len(username)-1] == 0 && username[len(username)-2] == 0 && len(oldpassword) >= 2 && len(oldpassword) % 2 == 0 && oldpassword[len(oldpassword)-1] == 0 && oldpassword[len(oldpassword)-2] == 0 && len(newpassword) >= 2 && len(newpassword) % 2 == 0 && newpassword[len(newpassword)-1] == 0 && newpassword[len(newpassword)-2] == 0 ensure domainname' == domainname && username' == username && oldpassword' == oldpassword && newpassword' == newpassword { host expr call NetUserChangePassword stdcall lib "netapi32" }
+    pub fn NetUserChangePassword_null_domainname(username ∈ Array(0..255), oldpassword ∈ Array(0..255), newpassword ∈ Array(0..255)) (r ∈ minwindef.DWORD) where len(username) >= 2 && len(username) % 2 == 0 && username[len(username)-1] == 0 && username[len(username)-2] == 0 && len(oldpassword) >= 2 && len(oldpassword) % 2 == 0 && oldpassword[len(oldpassword)-1] == 0 && oldpassword[len(oldpassword)-2] == 0 && len(newpassword) >= 2 && len(newpassword) % 2 == 0 && newpassword[len(newpassword)-1] == 0 && newpassword[len(newpassword)-2] == 0 ensure username' == username && oldpassword' == oldpassword && newpassword' == newpassword { host expr call NetUserChangePassword(NULL, username, oldpassword, newpassword) stdcall lib "netapi32" }
+    pub fn NetUserChangePassword_null_username(domainname ∈ Array(0..255), oldpassword ∈ Array(0..255), newpassword ∈ Array(0..255)) (r ∈ minwindef.DWORD) where len(domainname) >= 2 && len(domainname) % 2 == 0 && domainname[len(domainname)-1] == 0 && domainname[len(domainname)-2] == 0 && len(oldpassword) >= 2 && len(oldpassword) % 2 == 0 && oldpassword[len(oldpassword)-1] == 0 && oldpassword[len(oldpassword)-2] == 0 && len(newpassword) >= 2 && len(newpassword) % 2 == 0 && newpassword[len(newpassword)-1] == 0 && newpassword[len(newpassword)-2] == 0 ensure domainname' == domainname && oldpassword' == oldpassword && newpassword' == newpassword { host expr call NetUserChangePassword(domainname, NULL, oldpassword, newpassword) stdcall lib "netapi32" }
+    pub fn NetUserChangePassword_null_tables(oldpassword ∈ Array(0..255), newpassword ∈ Array(0..255)) (r ∈ minwindef.DWORD) where len(oldpassword) >= 2 && len(oldpassword) % 2 == 0 && oldpassword[len(oldpassword)-1] == 0 && oldpassword[len(oldpassword)-2] == 0 && len(newpassword) >= 2 && len(newpassword) % 2 == 0 && newpassword[len(newpassword)-1] == 0 && newpassword[len(newpassword)-2] == 0 ensure oldpassword' == oldpassword && newpassword' == newpassword { host expr call NetUserChangePassword(NULL, NULL, oldpassword, newpassword) stdcall lib "netapi32" }
+    pub fn NetGroupAddUser(servername ∈ Array(0..255), GroupName ∈ Array(0..255), username ∈ Array(0..255)) (r ∈ minwindef.DWORD) where len(servername) >= 2 && len(servername) % 2 == 0 && servername[len(servername)-1] == 0 && servername[len(servername)-2] == 0 && len(GroupName) >= 2 && len(GroupName) % 2 == 0 && GroupName[len(GroupName)-1] == 0 && GroupName[len(GroupName)-2] == 0 && len(username) >= 2 && len(username) % 2 == 0 && username[len(username)-1] == 0 && username[len(username)-2] == 0 ensure servername' == servername && GroupName' == GroupName && username' == username { host expr call NetGroupAddUser stdcall lib "netapi32" }
+    pub fn NetGroupAddUser_null(GroupName ∈ Array(0..255), username ∈ Array(0..255)) (r ∈ minwindef.DWORD) where len(GroupName) >= 2 && len(GroupName) % 2 == 0 && GroupName[len(GroupName)-1] == 0 && GroupName[len(GroupName)-2] == 0 && len(username) >= 2 && len(username) % 2 == 0 && username[len(username)-1] == 0 && username[len(username)-2] == 0 ensure GroupName' == GroupName && username' == username { host expr call NetGroupAddUser(NULL, GroupName, username) stdcall lib "netapi32" }
+    pub fn NetGroupDel(servername ∈ Array(0..255), groupname ∈ Array(0..255)) (r ∈ minwindef.DWORD) where len(servername) >= 2 && len(servername) % 2 == 0 && servername[len(servername)-1] == 0 && servername[len(servername)-2] == 0 && len(groupname) >= 2 && len(groupname) % 2 == 0 && groupname[len(groupname)-1] == 0 && groupname[len(groupname)-2] == 0 ensure servername' == servername && groupname' == groupname { host expr call NetGroupDel stdcall lib "netapi32" }
+    pub fn NetGroupDel_null(groupname ∈ Array(0..255)) (r ∈ minwindef.DWORD) where len(groupname) >= 2 && len(groupname) % 2 == 0 && groupname[len(groupname)-1] == 0 && groupname[len(groupname)-2] == 0 ensure groupname' == groupname { host expr call NetGroupDel(NULL, groupname) stdcall lib "netapi32" }
+    pub fn NetGroupDelUser(servername ∈ Array(0..255), GroupName ∈ Array(0..255), Username ∈ Array(0..255)) (r ∈ minwindef.DWORD) where len(servername) >= 2 && len(servername) % 2 == 0 && servername[len(servername)-1] == 0 && servername[len(servername)-2] == 0 && len(GroupName) >= 2 && len(GroupName) % 2 == 0 && GroupName[len(GroupName)-1] == 0 && GroupName[len(GroupName)-2] == 0 && len(Username) >= 2 && len(Username) % 2 == 0 && Username[len(Username)-1] == 0 && Username[len(Username)-2] == 0 ensure servername' == servername && GroupName' == GroupName && Username' == Username { host expr call NetGroupDelUser stdcall lib "netapi32" }
+    pub fn NetGroupDelUser_null(GroupName ∈ Array(0..255), Username ∈ Array(0..255)) (r ∈ minwindef.DWORD) where len(GroupName) >= 2 && len(GroupName) % 2 == 0 && GroupName[len(GroupName)-1] == 0 && GroupName[len(GroupName)-2] == 0 && len(Username) >= 2 && len(Username) % 2 == 0 && Username[len(Username)-1] == 0 && Username[len(Username)-2] == 0 ensure GroupName' == GroupName && Username' == Username { host expr call NetGroupDelUser(NULL, GroupName, Username) stdcall lib "netapi32" }
+    pub fn NetLocalGroupAddMember(servername ∈ Array(0..255), groupname ∈ Array(0..255), membersid ∈ winnt.PSID) (r ∈ minwindef.DWORD) where len(servername) >= 2 && len(servername) % 2 == 0 && servername[len(servername)-1] == 0 && servername[len(servername)-2] == 0 && len(groupname) >= 2 && len(groupname) % 2 == 0 && groupname[len(groupname)-1] == 0 && groupname[len(groupname)-2] == 0 ensure servername' == servername && groupname' == groupname { host expr call NetLocalGroupAddMember stdcall lib "netapi32" }
+    pub fn NetLocalGroupAddMember_null(groupname ∈ Array(0..255), membersid ∈ winnt.PSID) (r ∈ minwindef.DWORD) where len(groupname) >= 2 && len(groupname) % 2 == 0 && groupname[len(groupname)-1] == 0 && groupname[len(groupname)-2] == 0 ensure groupname' == groupname { host expr call NetLocalGroupAddMember(NULL, groupname, membersid) stdcall lib "netapi32" }
+    pub fn NetLocalGroupDel(servername ∈ Array(0..255), groupname ∈ Array(0..255)) (r ∈ minwindef.DWORD) where len(servername) >= 2 && len(servername) % 2 == 0 && servername[len(servername)-1] == 0 && servername[len(servername)-2] == 0 && len(groupname) >= 2 && len(groupname) % 2 == 0 && groupname[len(groupname)-1] == 0 && groupname[len(groupname)-2] == 0 ensure servername' == servername && groupname' == groupname { host expr call NetLocalGroupDel stdcall lib "netapi32" }
+    pub fn NetLocalGroupDel_null(groupname ∈ Array(0..255)) (r ∈ minwindef.DWORD) where len(groupname) >= 2 && len(groupname) % 2 == 0 && groupname[len(groupname)-1] == 0 && groupname[len(groupname)-2] == 0 ensure groupname' == groupname { host expr call NetLocalGroupDel(NULL, groupname) stdcall lib "netapi32" }
+    pub fn NetLocalGroupDelMember(servername ∈ Array(0..255), groupname ∈ Array(0..255), membersid ∈ winnt.PSID) (r ∈ minwindef.DWORD) where len(servername) >= 2 && len(servername) % 2 == 0 && servername[len(servername)-1] == 0 && servername[len(servername)-2] == 0 && len(groupname) >= 2 && len(groupname) % 2 == 0 && groupname[len(groupname)-1] == 0 && groupname[len(groupname)-2] == 0 ensure servername' == servername && groupname' == groupname { host expr call NetLocalGroupDelMember stdcall lib "netapi32" }
+    pub fn NetLocalGroupDelMember_null(groupname ∈ Array(0..255), membersid ∈ winnt.PSID) (r ∈ minwindef.DWORD) where len(groupname) >= 2 && len(groupname) % 2 == 0 && groupname[len(groupname)-1] == 0 && groupname[len(groupname)-2] == 0 ensure groupname' == groupname { host expr call NetLocalGroupDelMember(NULL, groupname, membersid) stdcall lib "netapi32" }
+    pub fn NetAccessDel(servername ∈ Array(0..255), resource ∈ Array(0..255)) (r ∈ minwindef.DWORD) where len(servername) >= 2 && len(servername) % 2 == 0 && servername[len(servername)-1] == 0 && servername[len(servername)-2] == 0 && len(resource) >= 2 && len(resource) % 2 == 0 && resource[len(resource)-1] == 0 && resource[len(resource)-2] == 0 ensure servername' == servername && resource' == resource { host expr call NetAccessDel stdcall lib "netapi32" }
+    pub fn NetAccessDel_null(resource ∈ Array(0..255)) (r ∈ minwindef.DWORD) where len(resource) >= 2 && len(resource) % 2 == 0 && resource[len(resource)-1] == 0 && resource[len(resource)-2] == 0 ensure resource' == resource { host expr call NetAccessDel(NULL, resource) stdcall lib "netapi32" }
+    pub fn NetAddServiceAccount(ServerName ∈ Array(0..255), AccountName ∈ Array(0..255), Password ∈ Array(0..255), Flags ∈ minwindef.DWORD) (r ∈ bcrypt.NTSTATUS) where len(ServerName) >= 2 && len(ServerName) % 2 == 0 && ServerName[len(ServerName)-1] == 0 && ServerName[len(ServerName)-2] == 0 && len(AccountName) >= 2 && len(AccountName) % 2 == 0 && AccountName[len(AccountName)-1] == 0 && AccountName[len(AccountName)-2] == 0 && len(Password) >= 2 && len(Password) % 2 == 0 && Password[len(Password)-1] == 0 && Password[len(Password)-2] == 0 ensure ServerName' == ServerName && AccountName' == AccountName && Password' == Password { host expr call NetAddServiceAccount lib "netapi32" }
+    pub fn NetAddServiceAccount_null(AccountName ∈ Array(0..255), Password ∈ Array(0..255), Flags ∈ minwindef.DWORD) (r ∈ bcrypt.NTSTATUS) where len(AccountName) >= 2 && len(AccountName) % 2 == 0 && AccountName[len(AccountName)-1] == 0 && AccountName[len(AccountName)-2] == 0 && len(Password) >= 2 && len(Password) % 2 == 0 && Password[len(Password)-1] == 0 && Password[len(Password)-2] == 0 ensure AccountName' == AccountName && Password' == Password { host expr call NetAddServiceAccount(NULL, AccountName, Password, Flags) lib "netapi32" }
+    pub fn NetRemoveServiceAccount(ServerName ∈ Array(0..255), AccountName ∈ Array(0..255), Flags ∈ minwindef.DWORD) (r ∈ bcrypt.NTSTATUS) where len(ServerName) >= 2 && len(ServerName) % 2 == 0 && ServerName[len(ServerName)-1] == 0 && ServerName[len(ServerName)-2] == 0 && len(AccountName) >= 2 && len(AccountName) % 2 == 0 && AccountName[len(AccountName)-1] == 0 && AccountName[len(AccountName)-2] == 0 ensure ServerName' == ServerName && AccountName' == AccountName { host expr call NetRemoveServiceAccount lib "netapi32" }
+    pub fn NetRemoveServiceAccount_null(AccountName ∈ Array(0..255), Flags ∈ minwindef.DWORD) (r ∈ bcrypt.NTSTATUS) where len(AccountName) >= 2 && len(AccountName) % 2 == 0 && AccountName[len(AccountName)-1] == 0 && AccountName[len(AccountName)-2] == 0 ensure AccountName' == AccountName { host expr call NetRemoveServiceAccount(NULL, AccountName, Flags) lib "netapi32" }
+    pub fn NetIsServiceAccount(ServerName ∈ Array(0..255), AccountName ∈ Array(0..255)) (IsService ∈ minwindef.BOOL, r ∈ bcrypt.NTSTATUS) where len(ServerName) >= 2 && len(ServerName) % 2 == 0 && ServerName[len(ServerName)-1] == 0 && ServerName[len(ServerName)-2] == 0 && len(AccountName) >= 2 && len(AccountName) % 2 == 0 && AccountName[len(AccountName)-1] == 0 && AccountName[len(AccountName)-2] == 0 ensure ServerName' == ServerName && AccountName' == AccountName { host expr call NetIsServiceAccount(ServerName, AccountName, &IsService) lib "netapi32" }
+    pub fn NetIsServiceAccount_null(AccountName ∈ Array(0..255)) (IsService ∈ minwindef.BOOL, r ∈ bcrypt.NTSTATUS) where len(AccountName) >= 2 && len(AccountName) % 2 == 0 && AccountName[len(AccountName)-1] == 0 && AccountName[len(AccountName)-2] == 0 ensure AccountName' == AccountName { host expr call NetIsServiceAccount(NULL, AccountName, &IsService) lib "netapi32" }
+    pub fn NetIsServiceAccount2(ServerName ∈ Array(0..255), AccountName ∈ Array(0..255)) (IsService ∈ minwindef.BOOL, AccountType ∈ MSA_INFO_ACCOUNT_TYPE, r ∈ bcrypt.NTSTATUS) where len(ServerName) >= 2 && len(ServerName) % 2 == 0 && ServerName[len(ServerName)-1] == 0 && ServerName[len(ServerName)-2] == 0 && len(AccountName) >= 2 && len(AccountName) % 2 == 0 && AccountName[len(AccountName)-1] == 0 && AccountName[len(AccountName)-2] == 0 ensure ServerName' == ServerName && AccountName' == AccountName { host expr call NetIsServiceAccount2(ServerName, AccountName, &IsService, &AccountType) lib "netapi32" }
+    pub fn NetIsServiceAccount2_null(AccountName ∈ Array(0..255)) (IsService ∈ minwindef.BOOL, AccountType ∈ MSA_INFO_ACCOUNT_TYPE, r ∈ bcrypt.NTSTATUS) where len(AccountName) >= 2 && len(AccountName) % 2 == 0 && AccountName[len(AccountName)-1] == 0 && AccountName[len(AccountName)-2] == 0 ensure AccountName' == AccountName { host expr call NetIsServiceAccount2(NULL, AccountName, &IsService, &AccountType) lib "netapi32" }
+    pub UF_SCRIPT = 1
+    pub UF_ACCOUNTDISABLE = 2
+    pub UF_HOMEDIR_REQUIRED = 8
+    pub UF_LOCKOUT = 16
+    pub UF_PASSWD_NOTREQD = 32
+    pub UF_PASSWD_CANT_CHANGE = 64
+    pub UF_ENCRYPTED_TEXT_PASSWORD_ALLOWED = 128
+    pub UF_TEMP_DUPLICATE_ACCOUNT = 256
+    pub UF_NORMAL_ACCOUNT = 512
+    pub UF_INTERDOMAIN_TRUST_ACCOUNT = 2048
+    pub UF_WORKSTATION_TRUST_ACCOUNT = 4096
+    pub UF_SERVER_TRUST_ACCOUNT = 8192
+    pub UF_MACHINE_ACCOUNT_MASK = 14336
+    pub UF_ACCOUNT_TYPE_MASK = 15104
+    pub UF_DONT_EXPIRE_PASSWD = 65536
+    pub UF_MNS_LOGON_ACCOUNT = 131072
+    pub UF_SMARTCARD_REQUIRED = 262144
+    pub UF_TRUSTED_FOR_DELEGATION = 524288
+    pub UF_NOT_DELEGATED = 1048576
+    pub UF_USE_DES_KEY_ONLY = 2097152
+    pub UF_DONT_REQUIRE_PREAUTH = 4194304
+    pub UF_PASSWORD_EXPIRED = 8388608
+    pub UF_TRUSTED_TO_AUTHENTICATE_FOR_DELEGATION = 16777216
+    pub UF_NO_AUTH_DATA_REQUIRED = 33554432
+    pub UF_PARTIAL_SECRETS_ACCOUNT = 67108864
+    pub UF_USE_AES_KEYS = 134217728
+    pub UF_SETTABLE_BITS = 268385275
+    pub FILTER_TEMP_DUPLICATE_ACCOUNT = 1
+    pub FILTER_NORMAL_ACCOUNT = 2
+    pub FILTER_INTERDOMAIN_TRUST_ACCOUNT = 8
+    pub FILTER_WORKSTATION_TRUST_ACCOUNT = 16
+    pub FILTER_SERVER_TRUST_ACCOUNT = 32
+    pub LG_INCLUDE_INDIRECT = 1
+    pub AF_OP_PRINT = 1
+    pub AF_OP_COMM = 2
+    pub AF_OP_SERVER = 4
+    pub AF_OP_ACCOUNTS = 8
+    pub AF_SETTABLE_BITS = 15
+    pub UAS_ROLE_STANDALONE = 0
+    pub UAS_ROLE_MEMBER = 1
+    pub UAS_ROLE_BACKUP = 2
+    pub UAS_ROLE_PRIMARY = 3
+    pub USER_NAME_PARMNUM = 1
+    pub USER_PASSWORD_PARMNUM = 3
+    pub USER_PASSWORD_AGE_PARMNUM = 4
+    pub USER_PRIV_PARMNUM = 5
+    pub USER_HOME_DIR_PARMNUM = 6
+    pub USER_COMMENT_PARMNUM = 7
+    pub USER_FLAGS_PARMNUM = 8
+    pub USER_SCRIPT_PATH_PARMNUM = 9
+    pub USER_AUTH_FLAGS_PARMNUM = 10
+    pub USER_FULL_NAME_PARMNUM = 11
+    pub USER_USR_COMMENT_PARMNUM = 12
+    pub USER_PARMS_PARMNUM = 13
+    pub USER_WORKSTATIONS_PARMNUM = 14
+    pub USER_LAST_LOGON_PARMNUM = 15
+    pub USER_LAST_LOGOFF_PARMNUM = 16
+    pub USER_ACCT_EXPIRES_PARMNUM = 17
+    pub USER_MAX_STORAGE_PARMNUM = 18
+    pub USER_UNITS_PER_WEEK_PARMNUM = 19
+    pub USER_LOGON_HOURS_PARMNUM = 20
+    pub USER_PAD_PW_COUNT_PARMNUM = 21
+    pub USER_NUM_LOGONS_PARMNUM = 22
+    pub USER_LOGON_SERVER_PARMNUM = 23
+    pub USER_COUNTRY_CODE_PARMNUM = 24
+    pub USER_CODE_PAGE_PARMNUM = 25
+    pub USER_PRIMARY_GROUP_PARMNUM = 51
+    pub USER_PROFILE = 52
+    pub USER_PROFILE_PARMNUM = 52
+    pub USER_HOME_DIR_DRIVE_PARMNUM = 53
+    pub USER_NAME_INFOLEVEL = 1001
+    pub USER_PASSWORD_INFOLEVEL = 1003
+    pub USER_PASSWORD_AGE_INFOLEVEL = 1004
+    pub USER_PRIV_INFOLEVEL = 1005
+    pub USER_HOME_DIR_INFOLEVEL = 1006
+    pub USER_COMMENT_INFOLEVEL = 1007
+    pub USER_FLAGS_INFOLEVEL = 1008
+    pub USER_SCRIPT_PATH_INFOLEVEL = 1009
+    pub USER_AUTH_FLAGS_INFOLEVEL = 1010
+    pub USER_FULL_NAME_INFOLEVEL = 1011
+    pub USER_USR_COMMENT_INFOLEVEL = 1012
+    pub USER_PARMS_INFOLEVEL = 1013
+    pub USER_WORKSTATIONS_INFOLEVEL = 1014
+    pub USER_LAST_LOGON_INFOLEVEL = 1015
+    pub USER_LAST_LOGOFF_INFOLEVEL = 1016
+    pub USER_ACCT_EXPIRES_INFOLEVEL = 1017
+    pub USER_MAX_STORAGE_INFOLEVEL = 1018
+    pub USER_UNITS_PER_WEEK_INFOLEVEL = 1019
+    pub USER_LOGON_HOURS_INFOLEVEL = 1020
+    pub USER_PAD_PW_COUNT_INFOLEVEL = 1021
+    pub USER_NUM_LOGONS_INFOLEVEL = 1022
+    pub USER_LOGON_SERVER_INFOLEVEL = 1023
+    pub USER_COUNTRY_CODE_INFOLEVEL = 1024
+    pub USER_CODE_PAGE_INFOLEVEL = 1025
+    pub USER_PRIMARY_GROUP_INFOLEVEL = 1051
+    pub USER_HOME_DIR_DRIVE_INFOLEVEL = 1053
+    pub TIMEQ_FOREVER = 4294967295
+    pub USER_MAXSTORAGE_UNLIMITED = 4294967295
+    pub USER_NO_LOGOFF = 4294967295
+    pub UNITS_PER_DAY = 24
+    pub UNITS_PER_WEEK = 168
+    pub USER_PRIV_MASK = 3
+    pub USER_PRIV_GUEST = 0
+    pub USER_PRIV_USER = 1
+    pub USER_PRIV_ADMIN = 2
+    pub MAX_PASSWD_LEN = 256
+    pub DEF_MIN_PWLEN = 6
+    pub DEF_PWUNIQUENESS = 5
+    pub DEF_MAX_PWHIST = 8
+    pub DEF_MAX_PWAGE = 4294967295
+    pub DEF_MIN_PWAGE = 0
+    pub DEF_FORCE_LOGOFF = 4294967295
+    pub DEF_MAX_BADPW = 0
+    pub ONE_DAY = 86400
+    pub VALIDATED_LOGON = 0
+    pub PASSWORD_EXPIRED = 2
+    pub NON_VALIDATED_LOGON = 3
+    pub VALID_LOGOFF = 1
+    pub MODALS_MIN_PASSWD_LEN_PARMNUM = 1
+    pub MODALS_MAX_PASSWD_AGE_PARMNUM = 2
+    pub MODALS_MIN_PASSWD_AGE_PARMNUM = 3
+    pub MODALS_FORCE_LOGOFF_PARMNUM = 4
+    pub MODALS_PASSWD_HIST_LEN_PARMNUM = 5
+    pub MODALS_ROLE_PARMNUM = 6
+    pub MODALS_PRIMARY_PARMNUM = 7
+    pub MODALS_DOMAIN_NAME_PARMNUM = 8
+    pub MODALS_DOMAIN_ID_PARMNUM = 9
+    pub MODALS_LOCKOUT_DURATION_PARMNUM = 10
+    pub MODALS_LOCKOUT_OBSERVATION_WINDOW_PARMNUM = 11
+    pub MODALS_LOCKOUT_THRESHOLD_PARMNUM = 12
+    pub MODALS_MIN_PASSWD_LEN_INFOLEVEL = 1001
+    pub MODALS_MAX_PASSWD_AGE_INFOLEVEL = 1002
+    pub MODALS_MIN_PASSWD_AGE_INFOLEVEL = 1003
+    pub MODALS_FORCE_LOGOFF_INFOLEVEL = 1004
+    pub MODALS_PASSWD_HIST_LEN_INFOLEVEL = 1005
+    pub MODALS_ROLE_INFOLEVEL = 1006
+    pub MODALS_PRIMARY_INFOLEVEL = 1007
+    pub MODALS_DOMAIN_NAME_INFOLEVEL = 1008
+    pub MODALS_DOMAIN_ID_INFOLEVEL = 1009
+    pub GROUPIDMASK = 32768
+    pub GROUP_ALL_PARMNUM = 0
+    pub GROUP_NAME_PARMNUM = 1
+    pub GROUP_COMMENT_PARMNUM = 2
+    pub GROUP_ATTRIBUTES_PARMNUM = 3
+    pub GROUP_ALL_INFOLEVEL = 1000
+    pub GROUP_NAME_INFOLEVEL = 1001
+    pub GROUP_COMMENT_INFOLEVEL = 1002
+    pub GROUP_ATTRIBUTES_INFOLEVEL = 1003
+    pub LOCALGROUP_NAME_PARMNUM = 1
+    pub LOCALGROUP_COMMENT_PARMNUM = 2
+    pub MAXPERMENTRIES = 64
+    pub ACCESS_NONE = 0
+    pub ACCESS_ALL = 127
+    pub ACCESS_READ = 1
+    pub ACCESS_WRITE = 2
+    pub ACCESS_CREATE = 4
+    pub ACCESS_EXEC = 8
+    pub ACCESS_DELETE = 16
+    pub ACCESS_ATRIB = 32
+    pub ACCESS_PERM = 64
+    pub ACCESS_GROUP = 32768
+    pub ACCESS_AUDIT = 1
+    pub ACCESS_SUCCESS_OPEN = 16
+    pub ACCESS_SUCCESS_WRITE = 32
+    pub ACCESS_SUCCESS_DELETE = 64
+    pub ACCESS_SUCCESS_ACL = 128
+    pub ACCESS_SUCCESS_MASK = 240
+    pub ACCESS_FAIL_OPEN = 256
+    pub ACCESS_FAIL_WRITE = 512
+    pub ACCESS_FAIL_DELETE = 1024
+    pub ACCESS_FAIL_ACL = 2048
+    pub ACCESS_FAIL_MASK = 3840
+    pub ACCESS_FAIL_SHIFT = 4
+    pub ACCESS_RESOURCE_NAME_PARMNUM = 1
+    pub ACCESS_ATTR_PARMNUM = 2
+    pub ACCESS_COUNT_PARMNUM = 3
+    pub ACCESS_ACCESS_LIST_PARMNUM = 4
+    pub ACCESS_RESOURCE_NAME_INFOLEVEL = 1001
+    pub ACCESS_ATTR_INFOLEVEL = 1002
+    pub ACCESS_COUNT_INFOLEVEL = 1003
+    pub ACCESS_ACCESS_LIST_INFOLEVEL = 1004
+    pub NET_VALIDATE_PASSWORD_LAST_SET = 1
+    pub NET_VALIDATE_BAD_PASSWORD_TIME = 2
+    pub NET_VALIDATE_LOCKOUT_TIME = 4
+    pub NET_VALIDATE_BAD_PASSWORD_COUNT = 8
+    pub NET_VALIDATE_PASSWORD_HISTORY_LENGTH = 16
+    pub NET_VALIDATE_PASSWORD_HISTORY = 32
+    pub NETLOGON_CONTROL_QUERY = 1
+    pub NETLOGON_CONTROL_REPLICATE = 2
+    pub NETLOGON_CONTROL_SYNCHRONIZE = 3
+    pub NETLOGON_CONTROL_PDC_REPLICATE = 4
+    pub NETLOGON_CONTROL_REDISCOVER = 5
+    pub NETLOGON_CONTROL_TC_QUERY = 6
+    pub NETLOGON_CONTROL_TRANSPORT_NOTIFY = 7
+    pub NETLOGON_CONTROL_FIND_USER = 8
+    pub NETLOGON_CONTROL_CHANGE_PASSWORD = 9
+    pub NETLOGON_CONTROL_TC_VERIFY = 10
+    pub NETLOGON_CONTROL_FORCE_DNS_REG = 11
+    pub NETLOGON_CONTROL_QUERY_DNS_REG = 12
+    pub NETLOGON_CONTROL_QUERY_ENC_TYPES = 13
+    pub NETLOGON_CONTROL_UNLOAD_NETLOGON_DLL = 65531
+    pub NETLOGON_CONTROL_BACKUP_CHANGE_LOG = 65532
+    pub NETLOGON_CONTROL_TRUNCATE_LOG = 65533
+    pub NETLOGON_CONTROL_SET_DBFLAG = 65534
+    pub NETLOGON_CONTROL_BREAKPOINT = 65535
+    pub NETLOGON_REPLICATION_NEEDED = 1
+    pub NETLOGON_REPLICATION_IN_PROGRESS = 2
+    pub NETLOGON_FULL_SYNC_REPLICATION = 4
+    pub NETLOGON_REDO_NEEDED = 8
+    pub NETLOGON_HAS_IP = 16
+    pub NETLOGON_HAS_TIMESERV = 32
+    pub NETLOGON_DNS_UPDATE_FAILURE = 64
+    pub NETLOGON_VERIFY_STATUS_RETURNED = 128
+    pub SERVICE_ACCOUNT_FLAG_LINK_TO_HOST_ONLY = 1
+    pub SERVICE_ACCOUNT_FLAG_ADD_AGAINST_RODC = 2
+    pub SERVICE_ACCOUNT_FLAG_UNLINK_FROM_HOST_ONLY = 1
+    pub SERVICE_ACCOUNT_FLAG_REMOVE_OFFLINE = 2
+    pub MsaInfoLevel0 = 0
+    pub MsaInfoLevel1 = 1
+    pub MsaInfoLevelMax = 2
+    pub MsaAccountFalse = 0
+    pub StandAloneManagedServiceAccount = 1
+    pub GroupManagedServiceAccount = 2
+    pub DelegatedManagedServiceAccount = 3
+    pub MsaInfoNotExist = 1
+    pub MsaInfoNotService = 2
+    pub MsaInfoCannotInstall = 3
+    pub MsaInfoCanInstall = 4
+    pub MsaInfoInstalled = 5
+    pub NetValidateAuthentication = 1
+    pub NetValidatePasswordChange = 2
+    pub NetValidatePasswordReset = 3
+}
+// left out, SAL says _When_ of a pointer, and no more: NetUserAdd
+// left out, a count written _Inexpressible_("varies"): I_NetLogonControl2, NetAccessAdd, NetAccessSetInfo, NetGroupAdd, NetGroupSetInfo, NetGroupSetUsers, NetLocalGroupAdd, NetLocalGroupAddMembers, NetLocalGroupDelMembers, NetLocalGroupSetInfo, NetLocalGroupSetMembers, NetUserModalsSet, NetUserSetGroups, NetUserSetInfo
+// left out, a pointer to what the header does not say: NetValidatePasswordPolicy
+// left out, an address answered through a pointer: NetAccessEnum, NetAccessGetInfo, NetEnumerateServiceAccounts, NetGetAnyDCName, NetGetDCName, NetGroupEnum, NetGroupGetInfo, NetGroupGetUsers, NetLocalGroupEnum, NetLocalGroupGetInfo, NetLocalGroupGetMembers, NetQueryServiceAccount, NetUserEnum, NetUserGetGroups, NetUserGetInfo, NetUserGetLocalGroups, NetUserModalsGet, NetValidatePasswordPolicyFree
+// left out, the header says IN or OUT of it, and not that it is one: NetAccessGetUserPerms, NetGetDisplayInformationIndex, NetQueryDisplayInformation

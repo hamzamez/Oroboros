@@ -6,7 +6,6 @@ module windows/enclaveapi {
     use windows/winnt
     pub fn IsEnclaveTypeSupported(flEnclaveType ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call IsEnclaveTypeSupported stdcall lib "kernel32" }
 }
-// left out, a pointer to what the header does not say: DeleteEnclave, InitializeEnclave, LoadEnclaveData, LoadEnclaveImageA, TerminateEnclave
+// left out, a pointer to what the header does not say: DeleteEnclave, InitializeEnclave, LoadEnclaveData, LoadEnclaveImageA, LoadEnclaveImageW, TerminateEnclave
 // left out, it answers an address: CreateEnclave
 // left out, it is given a function, and SAL does not say until when the host calls it: CallEnclave
-// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): LoadEnclaveImageW

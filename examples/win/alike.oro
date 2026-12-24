@@ -1,0 +1,48 @@
+// Whether two names are the same text in other code points: é is one, or an e and an accent after it, and a file saved under one is not found under the other.
+//
+//   oro run examples/win/alike.oro "é.txt" "é.txt"
+//
+// Each name's code points are printed, then each in Unicode's normal form C, and what is found.
+use os
+use win/print
+use windows/stringapiset
+use windows/winnls
+
+fn hex(n) { d = array { 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 65, 66, 67, 68, 69, 70 }
+    b = array { d[n / 4096 % 16], d[n / 256 % 16], d[n / 16 % 16], d[n % 16] }
+    ascii(b, 0, 4)
+}
+
+// the units of a text, in hexadecimal; a letter past U+FFFF is two
+fn units(b ∈ Array(0..255), n ∈ 0..500000000) (String) where 2 * n <= len(b) {
+    loop i = 0, s = "" { i >= n || i >= 64 -> s; else -> again(i + 1, s ++ (if i == 0 { "" } else { " " }) ++ hex(b[2 * i] + 256 * b[2 * i + 1])) }
+}
+
+// normal form C of b, NormalizationC, of at most 2,048 units, and how many units it has
+fn composed(b ∈ Array(0..255), n ∈ 0..500000000) where 2 * n <= len(b) {
+    var c := array { 0 : _ ∈ 0..4095 }
+    k = winnls.NormalizeString(winnls.NormalizationC, b, n, c, 2048)
+    (c, if k < 0 || k > 2048 { 0 } else { k })
+}
+
+fn told(what, b, n) { ignore(print.print_str(what ++ ": " ++ units(b, n))) }
+
+export fn main() {
+    x = os.Args()
+    if len(x) < 3 { ignore(print.print_str("two names, please")) } else {
+        a = case { nulfree(x[1]) -> stringapiset.wide(x[1]); else -> array { 0, 0 } }
+        b = case { nulfree(x[2]) -> stringapiset.wide(x[2]); else -> array { 0, 0 } }
+        m = stringapiset.units(a)
+        n = stringapiset.units(b)
+        told("the first", a, m)
+        told("the second", b, n)
+        (c, i) = composed(a, m)
+        (d, j) = composed(b, n)
+        told("composed", c, i)
+        told("composed", d, j)
+        same = stringapiset.CompareStringOrdinal(a, m, b, n, 0)
+        text = stringapiset.CompareStringOrdinal(c, i, d, j, 0)
+        case_ = stringapiset.CompareStringOrdinal(c, i, d, j, 1)
+        ignore(print.print_str(case { same == 2 -> "one name"; text == 2 -> "one text, spelled in two ways"; case_ == 2 -> "one text but for its capitals"; else -> "two texts" }))
+    }
+}

@@ -3,6 +3,8 @@
 module windows/schannel {
     use windows/minwindef
     use windows/wincrypt
+    pub set SecPkgContext_CipherInfo = record { dwVersion ∈ minwindef.DWORD, dwProtocol ∈ minwindef.DWORD, dwCipherSuite ∈ minwindef.DWORD, dwBaseCipherSuite ∈ minwindef.DWORD, szCipherSuite ∈ Array(0..255), szCipher ∈ Array(0..255), dwCipherLen ∈ minwindef.DWORD, dwCipherBlockLen ∈ minwindef.DWORD, szHash ∈ Array(0..255), dwHashLen ∈ minwindef.DWORD, szExchange ∈ Array(0..255), dwMinExchangeLen ∈ minwindef.DWORD, dwMaxExchangeLen ∈ minwindef.DWORD, szCertificate ∈ Array(0..255), dwKeyType ∈ minwindef.DWORD }
+    repr SecPkgContext_CipherInfo c(dwVersion, dwProtocol, dwCipherSuite, dwBaseCipherSuite, szCipherSuite[128], szCipher[128], dwCipherLen, dwCipherBlockLen, szHash[128], dwHashLen, szExchange[128], dwMinExchangeLen, dwMaxExchangeLen, szCertificate[128], dwKeyType)
     pub set SecPkgContext_ConnectionInfo = record { dwProtocol ∈ minwindef.DWORD, aiCipher ∈ wincrypt.ALG_ID, dwCipherStrength ∈ minwindef.DWORD, aiHash ∈ wincrypt.ALG_ID, dwHashStrength ∈ minwindef.DWORD, aiExch ∈ wincrypt.ALG_ID, dwExchStrength ∈ minwindef.DWORD }
     repr SecPkgContext_ConnectionInfo c(dwProtocol, aiCipher, dwCipherStrength, aiHash, dwHashStrength, aiExch, dwExchStrength)
     pub fn SslEmptyCacheA(pszTargetName ∈ String, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(pszTargetName) { host expr call SslEmptyCacheA stdcall lib "schannel" }
@@ -177,8 +179,8 @@ module windows/schannel {
     pub SCH_COPY_EXTS_CLIENT_AUTH = 1
 }
 // left out, CRYPT_INTEGER_BLOB by value, and it holds a pointer: SslDeserializeCertificateStore
-// left out, SAL says _Outptr_result_bytebuffer_ of a pointer, and no more: SslGetServerIdentity
 // left out, SCH_COPY_EXTS_DATA: it holds an address, and a program has none to give: SslCopyTlsExtensions
 // left out, SCH_EXTENSION_DATA: it holds an address, and a program has none to give: SslGetExtensions
 // left out, a pointer whose direction the header does not say: SslCrackCertificate, SslFreeCertificate, SslGenerateRandomBits
+// left out, an address answered through a pointer: SslGetServerIdentity
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): SslEmptyCacheW

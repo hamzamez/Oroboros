@@ -4,6 +4,7 @@ module windows/dhcpcsdk {
     use windows/minwindef
     pub fn DhcpCApiInitialize() (Version ∈ minwindef.DWORD, r ∈ minwindef.DWORD) { host expr call DhcpCApiInitialize(&Version) stdcall lib "dhcpcsvc" }
     pub fn DhcpCApiCleanup() () { host stmt call DhcpCApiCleanup stdcall lib "dhcpcsvc" }
+    pub fn DhcpUndoRequestParams(Flags ∈ minwindef.DWORD, AdapterName ∈ Array(0..255), RequestIdStr ∈ Array(0..255)) (r ∈ minwindef.DWORD) where Flags == 0 && len(AdapterName) >= 2 && len(AdapterName) % 2 == 0 && AdapterName[len(AdapterName)-1] == 0 && AdapterName[len(AdapterName)-2] == 0 && len(RequestIdStr) >= 2 && len(RequestIdStr) % 2 == 0 && RequestIdStr[len(RequestIdStr)-1] == 0 && RequestIdStr[len(RequestIdStr)-2] == 0 ensure AdapterName' == AdapterName && RequestIdStr' == RequestIdStr { host expr call DhcpUndoRequestParams(Flags, NULL, AdapterName, RequestIdStr) stdcall lib "dhcpcsvc" }
     pub fn DhcpRemoveDNSRegistrations() (r ∈ minwindef.DWORD) { host expr call DhcpRemoveDNSRegistrations stdcall lib "dhcpcsvc" }
     pub OPTION_PAD = 0
     pub OPTION_SUBNET_MASK = 1
@@ -82,5 +83,5 @@ module windows/dhcpcsdk {
     pub DHCPCAPI_REGISTER_HANDLE_EVENT = 1
     pub DHCPCAPI_DEREGISTER_HANDLE_EVENT = 1
 }
-// left out, UTF-16 text: DhcpGetOriginalSubnetMask, DhcpRegisterParamChange, DhcpUndoRequestParams
 // left out, a pointer to what the header does not say: DhcpDeRegisterParamChange, DhcpRequestParams
+// left out, the header says IN or OUT of it, and not that it is one: DhcpGetOriginalSubnetMask, DhcpRegisterParamChange

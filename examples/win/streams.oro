@@ -1,0 +1,21 @@
+// What else is kept under a file's name: NTFS lets a file have more streams than the one a listing shows, and a browser writes in one, `Zone.Identifier`, that the file came from the web.
+//
+//   oro run examples/win/streams.oro setup.exe
+use os
+use win/print
+use windows/fileapi
+use windows/stringapiset
+
+fn said(s ∈ String) where nulfree(s) {
+    ignore(print.print_str(s ++ ":"))
+    n = fileapi.streams(stringapiset.wide(s), 0, fn(k, name, size) {
+        ignore(print.print_str("  " ++ name ++ " " ++ decimal(size) ++ " bytes" ++ if name == ":Zone.Identifier:$DATA" { ", from the web" } else { "" }))
+        if k < 4096 { k + 1 } else { k }
+    })
+    if n == 0 { ignore(print.print_str("  no streams")) } else { () }
+}
+
+export fn main() {
+    x = os.Args()
+    loop i = 1 { i >= len(x) -> (); else -> { if nulfree(x[i]) { said(x[i]) } else { () }; again(i + 1) } }
+}

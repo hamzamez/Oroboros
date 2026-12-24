@@ -564,7 +564,6 @@ read WindowsSideShowAPI.h
 read winefs.h
 read winevt.h
 read wingdi.h
-read winhttp.h
 read wini3c.h
 read Winineti.h
 read winml.h
@@ -744,3 +743,8 @@ read hypervdevicevirtualization.h
 read vmsavedstatedump.h
 read WinHvEmulation.h
 read WinHvPlatform.h
+
+unit winhttp
+before winsock2.h
+before windows.h
+read winhttp.h

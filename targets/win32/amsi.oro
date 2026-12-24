@@ -6,11 +6,16 @@ module windows/amsi {
     pub set AMSI_RESULT = -2^31..2^31-1
     pub set HAMSICONTEXT = host "HAMSICONTEXT__*"
     pub set HAMSISESSION = host "HAMSISESSION__*"
+    pub fn AmsiInitialize(appName ∈ Array(0..255)) (amsiContext ∈ Option(HAMSICONTEXT), r ∈ winnt.HRESULT) where len(appName) >= 2 && len(appName) % 2 == 0 && appName[len(appName)-1] == 0 && appName[len(appName)-2] == 0 ensure appName' == appName { host expr call AmsiInitialize(appName, &amsiContext) stdcall lib "amsi" }
     pub fn AmsiUninitialize(amsiContext ∈ HAMSICONTEXT) () { host stmt call AmsiUninitialize stdcall lib "amsi" }
     pub fn AmsiOpenSession(amsiContext ∈ HAMSICONTEXT) (amsiSession ∈ Option(HAMSISESSION), r ∈ winnt.HRESULT) { host expr call AmsiOpenSession(amsiContext, &amsiSession) stdcall lib "amsi" }
     pub fn AmsiCloseSession(amsiContext ∈ HAMSICONTEXT, amsiSession ∈ HAMSISESSION) () { host stmt call AmsiCloseSession stdcall lib "amsi" }
-    pub fn AmsiScanBuffer(amsiContext ∈ HAMSICONTEXT, buffer ∈ Array(0..255), contentName ∈ Option(ptr), amsiSession ∈ Option(HAMSISESSION)) (result ∈ AMSI_RESULT, r ∈ winnt.HRESULT) where len(buffer) <= 2^32-1 ensure buffer' == buffer { host expr call AmsiScanBuffer(amsiContext, buffer, len(buffer), contentName, amsiSession, &result) stdcall lib "amsi" }
-    pub fn AmsiNotifyOperation(amsiContext ∈ HAMSICONTEXT, buffer ∈ Array(0..255), contentName ∈ Option(ptr)) (result ∈ AMSI_RESULT, r ∈ winnt.HRESULT) where len(buffer) <= 2^32-1 ensure buffer' == buffer { host expr call AmsiNotifyOperation(amsiContext, buffer, len(buffer), contentName, &result) stdcall lib "amsi" }
+    pub fn AmsiScanBuffer(amsiContext ∈ HAMSICONTEXT, buffer ∈ Array(0..255), contentName ∈ Array(0..255), amsiSession ∈ Option(HAMSISESSION)) (result ∈ AMSI_RESULT, r ∈ winnt.HRESULT) where len(buffer) <= 2^32-1 && len(contentName) >= 2 && len(contentName) % 2 == 0 && contentName[len(contentName)-1] == 0 && contentName[len(contentName)-2] == 0 ensure buffer' == buffer && contentName' == contentName { host expr call AmsiScanBuffer(amsiContext, buffer, len(buffer), contentName, amsiSession, &result) stdcall lib "amsi" }
+    pub fn AmsiScanBuffer_null(amsiContext ∈ HAMSICONTEXT, buffer ∈ Array(0..255), amsiSession ∈ Option(HAMSISESSION)) (result ∈ AMSI_RESULT, r ∈ winnt.HRESULT) where len(buffer) <= 2^32-1 ensure buffer' == buffer { host expr call AmsiScanBuffer(amsiContext, buffer, len(buffer), NULL, amsiSession, &result) stdcall lib "amsi" }
+    pub fn AmsiNotifyOperation(amsiContext ∈ HAMSICONTEXT, buffer ∈ Array(0..255), contentName ∈ Array(0..255)) (result ∈ AMSI_RESULT, r ∈ winnt.HRESULT) where len(buffer) <= 2^32-1 && len(contentName) >= 2 && len(contentName) % 2 == 0 && contentName[len(contentName)-1] == 0 && contentName[len(contentName)-2] == 0 ensure buffer' == buffer && contentName' == contentName { host expr call AmsiNotifyOperation(amsiContext, buffer, len(buffer), contentName, &result) stdcall lib "amsi" }
+    pub fn AmsiNotifyOperation_null(amsiContext ∈ HAMSICONTEXT, buffer ∈ Array(0..255)) (result ∈ AMSI_RESULT, r ∈ winnt.HRESULT) where len(buffer) <= 2^32-1 ensure buffer' == buffer { host expr call AmsiNotifyOperation(amsiContext, buffer, len(buffer), NULL, &result) stdcall lib "amsi" }
+    pub fn AmsiScanString(amsiContext ∈ HAMSICONTEXT, string ∈ Array(0..255), contentName ∈ Array(0..255), amsiSession ∈ Option(HAMSISESSION)) (result ∈ AMSI_RESULT, r ∈ winnt.HRESULT) where len(string) >= 2 && len(string) % 2 == 0 && string[len(string)-1] == 0 && string[len(string)-2] == 0 && len(contentName) >= 2 && len(contentName) % 2 == 0 && contentName[len(contentName)-1] == 0 && contentName[len(contentName)-2] == 0 ensure string' == string && contentName' == contentName { host expr call AmsiScanString(amsiContext, string, contentName, amsiSession, &result) stdcall lib "amsi" }
+    pub fn AmsiScanString_null(amsiContext ∈ HAMSICONTEXT, string ∈ Array(0..255), amsiSession ∈ Option(HAMSISESSION)) (result ∈ AMSI_RESULT, r ∈ winnt.HRESULT) where len(string) >= 2 && len(string) % 2 == 0 && string[len(string)-1] == 0 && string[len(string)-2] == 0 ensure string' == string { host expr call AmsiScanString(amsiContext, string, NULL, amsiSession, &result) stdcall lib "amsi" }
     pub AMSI_RESULT_CLEAN = 0
     pub AMSI_RESULT_NOT_DETECTED = 1
     pub AMSI_RESULT_BLOCKED_BY_ADMIN_START = 16384
@@ -42,4 +47,3 @@ module windows/amsi {
     pub AMSI_UAC_MSI_ACTION_MAINTENANCE = 3
     pub AMSI_UAC_MSI_ACTION_MAX = 4
 }
-// left out, UTF-16 text: AmsiInitialize, AmsiScanString

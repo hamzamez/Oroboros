@@ -9,6 +9,7 @@ module windows/winnt {
     // A C STRING THE HOST MADE OR KEEPS, which a program reads by winbase.HostTextLength and HostTextCopy alone: the functions that answer one are those whose page a person read (the claim `text`).
     // Its memory is given back by a function its page names, and none is declared: what is answered through an address cannot be owned (ADR 0191), and a block freed twice corrupts the heap.
     pub set HostText = host "HOSTTEXT__*"
+    pub set HostWide = host "HOSTWIDE__*"   // and one of UTF-16, read by winbase.HostWideLength and HostWideCopy
     pub set LPSTR = host "CHAR*"            // typedef CHAR *LPSTR, at a result: an address no call here takes
     pub set SHORT = -2^15..2^15-1           // typedef short SHORT
     pub set LONG = -2^31..2^31-1            // typedef long LONG
@@ -66,7 +67,11 @@ module windows/winnt {
     pub set CUSTOM_SYSTEM_EVENT_TRIGGER_CONFIG = record { Size ∈ minwindef.DWORD, TriggerId ∈ basetsd.ULONG_PTR }
     repr CUSTOM_SYSTEM_EVENT_TRIGGER_CONFIG c(Size, TriggerId)
     pub set EXECUTION_STATE = 0..2^32-1
+    pub set FILE_ID_128 = record { Identifier ∈ Array(0..255) }
+    repr FILE_ID_128 c(Identifier[16])
     pub set FILE_SEGMENT_ELEMENT = 0..2^64-1
+    pub set FILE_STAT_BASIC_INFORMATION = record { FileId ∈ LARGE_INTEGER, CreationTime ∈ LARGE_INTEGER, LastAccessTime ∈ LARGE_INTEGER, LastWriteTime ∈ LARGE_INTEGER, ChangeTime ∈ LARGE_INTEGER, AllocationSize ∈ LARGE_INTEGER, EndOfFile ∈ LARGE_INTEGER, FileAttributes ∈ minwindef.DWORD, ReparseTag ∈ minwindef.DWORD, NumberOfLinks ∈ minwindef.DWORD, DeviceType ∈ minwindef.DWORD, DeviceCharacteristics ∈ minwindef.DWORD, Reserved ∈ minwindef.DWORD, VolumeSerialNumber ∈ LARGE_INTEGER, FileId128 ∈ FILE_ID_128 }
+    repr FILE_STAT_BASIC_INFORMATION c(FileId, CreationTime, LastAccessTime, LastWriteTime, ChangeTime, AllocationSize, EndOfFile, FileAttributes, ReparseTag, NumberOfLinks, DeviceType, DeviceCharacteristics, Reserved, VolumeSerialNumber, FileId128)
     pub set FIRMWARE_TYPE = -2^31..2^31-1
     pub set FLONG = 0..2^32-1
     pub set GENERIC_MAPPING = record { GenericRead ∈ ACCESS_MASK, GenericWrite ∈ ACCESS_MASK, GenericExecute ∈ ACCESS_MASK, GenericAll ∈ ACCESS_MASK }
@@ -98,6 +103,8 @@ module windows/winnt {
     repr OSVERSIONINFOA c(dwOSVersionInfoSize ∈ minwindef.DWORD = size, dwMajorVersion, dwMinorVersion, dwBuildNumber, dwPlatformId, szCSDVersion[128])
     pub set OSVERSIONINFOEXA = record { dwOSVersionInfoSize ∈ minwindef.DWORD, dwMajorVersion ∈ minwindef.DWORD, dwMinorVersion ∈ minwindef.DWORD, dwBuildNumber ∈ minwindef.DWORD, dwPlatformId ∈ minwindef.DWORD, szCSDVersion ∈ Array(0..255), wServicePackMajor ∈ minwindef.WORD, wServicePackMinor ∈ minwindef.WORD, wSuiteMask ∈ minwindef.WORD, wProductType ∈ minwindef.BYTE, wReserved ∈ minwindef.BYTE }
     repr OSVERSIONINFOEXA c(dwOSVersionInfoSize, dwMajorVersion, dwMinorVersion, dwBuildNumber, dwPlatformId, szCSDVersion[128], wServicePackMajor, wServicePackMinor, wSuiteMask, wProductType, wReserved)
+    pub set OSVERSIONINFOEXW = record { dwOSVersionInfoSize ∈ minwindef.DWORD, dwMajorVersion ∈ minwindef.DWORD, dwMinorVersion ∈ minwindef.DWORD, dwBuildNumber ∈ minwindef.DWORD, dwPlatformId ∈ minwindef.DWORD, szCSDVersion ∈ Array(0..255), wServicePackMajor ∈ minwindef.WORD, wServicePackMinor ∈ minwindef.WORD, wSuiteMask ∈ minwindef.WORD, wProductType ∈ minwindef.BYTE, wReserved ∈ minwindef.BYTE }
+    repr OSVERSIONINFOEXW c(dwOSVersionInfoSize, dwMajorVersion, dwMinorVersion, dwBuildNumber, dwPlatformId, szCSDVersion[256], wServicePackMajor, wServicePackMinor, wSuiteMask, wProductType, wReserved)
     pub set OS_DEPLOYEMENT_STATE_VALUES = -2^31..2^31-1
     pub set PERFORMANCE_DATA = record { Size ∈ minwindef.WORD, Version ∈ minwindef.BYTE, HwCountersCount ∈ minwindef.BYTE, ContextSwitchCount ∈ minwindef.DWORD, WaitReasonBitMap ∈ basetsd.DWORD64, CycleTime ∈ basetsd.DWORD64, RetryCount ∈ minwindef.DWORD, Reserved ∈ minwindef.DWORD, HwCounters ∈ Array(0..255) }
     repr PERFORMANCE_DATA c(Size, Version, HwCountersCount, ContextSwitchCount, WaitReasonBitMap, CycleTime, RetryCount, Reserved, HwCounters[256])
@@ -179,6 +186,7 @@ module windows/winnt {
     pub fn RtlIsZeroMemory(Buffer ∈ Array(0..255), Length ∈ basetsd.SIZE_T) (r ∈ BOOLEAN) where Length <= len(Buffer) ensure Buffer' == Buffer { host expr call RtlIsZeroMemory stdcall lib "ntdll" }
     pub fn RtlGetDeviceFamilyInfoEnum() (pullUAPInfo ∈ ULONGLONG, pulDeviceFamily ∈ minwindef.DWORD, pulDeviceForm ∈ minwindef.DWORD) { host stmt call RtlGetDeviceFamilyInfoEnum(&pullUAPInfo, &pulDeviceFamily, &pulDeviceForm) stdcall lib "ntdll" }
     pub fn RtlConvertDeviceFamilyInfoToString(pulDeviceFamilyBufferSize ∈ minwindef.DWORD inout, pulDeviceFormBufferSize ∈ minwindef.DWORD inout, DeviceFamily ∈ Array(0..255) inout, DeviceForm ∈ Array(0..255) inout) (r ∈ minwindef.DWORD) where pulDeviceFamilyBufferSize <= len(DeviceFamily) && pulDeviceFormBufferSize <= len(DeviceForm) { host expr call RtlConvertDeviceFamilyInfoToString(&pulDeviceFamilyBufferSize, &pulDeviceFormBufferSize, DeviceFamily, DeviceForm) stdcall lib "ntdll" }
+    pub fn RtlSwitchedVVI(VersionInfo ∈ OSVERSIONINFOEXW, TypeMask ∈ minwindef.DWORD, ConditionMask ∈ ULONGLONG) (r ∈ minwindef.DWORD) { host expr call RtlSwitchedVVI(&VersionInfo, TypeMask, ConditionMask) stdcall lib "ntdll" }
     pub ANYSIZE_ARRAY = 1
     pub X86_CACHE_ALIGNMENT_SIZE = 64
     pub ARM_CACHE_ALIGNMENT_SIZE = 128
@@ -4190,7 +4198,6 @@ module windows/winnt {
 // left out, CONTEXT: it differs between x86_64 and i686: RtlCaptureContext, RtlRestoreContext
 // left out, CUSTOM_SYSTEM_EVENT_TRIGGER_CONFIG: it holds an address, and a program has none to give: RtlRaiseCustomSystemEventTrigger
 // left out, EXCEPTION_RECORD: its field ExceptionInformation is an array of ULONG_PTR, and only bytes are held inside a record: RtlRaiseException
-// left out, OSVERSIONINFOEXW: its field szCSDVersion is an array of UTF-16, and only bytes are held inside a record: RtlSwitchedVVI
 // left out, SLIST_HEADER: it differs between x86_64 and i686: RtlFirstEntrySList, RtlInitializeSListHead, RtlInterlockedFlushSList, RtlInterlockedPopEntrySList, RtlInterlockedPushEntrySList, RtlInterlockedPushListSListEx, RtlQueryDepthSList
 // left out, a handle of the program's written again through a pointer: RtlNormalizeSecurityDescriptor
 // left out, a pointer to what the header does not say: RtlPcToFileHeader, RtlUnwind

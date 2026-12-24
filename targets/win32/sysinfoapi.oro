@@ -67,7 +67,10 @@ module windows/sysinfoapi {
     pub fn EnumSystemFirmwareTables_null(FirmwareTableProviderSignature ∈ minwindef.DWORD, BufferSize ∈ minwindef.DWORD) (r ∈ minwindef.UINT) where BufferSize == 0 { host expr call EnumSystemFirmwareTables(FirmwareTableProviderSignature, NULL, BufferSize) stdcall lib "kernel32" }
     pub fn GetSystemFirmwareTable(FirmwareTableProviderSignature ∈ minwindef.DWORD, FirmwareTableID ∈ minwindef.DWORD, pFirmwareTableBuffer ∈ Array(0..255) inout) (r ∈ minwindef.UINT) where len(pFirmwareTableBuffer) <= 2^32-1 { host expr call GetSystemFirmwareTable(FirmwareTableProviderSignature, FirmwareTableID, pFirmwareTableBuffer, len(pFirmwareTableBuffer)) stdcall lib "kernel32" }
     pub fn GetSystemFirmwareTable_null(FirmwareTableProviderSignature ∈ minwindef.DWORD, FirmwareTableID ∈ minwindef.DWORD, BufferSize ∈ minwindef.DWORD) (r ∈ minwindef.UINT) where BufferSize == 0 { host expr call GetSystemFirmwareTable(FirmwareTableProviderSignature, FirmwareTableID, NULL, BufferSize) stdcall lib "kernel32" }
+    pub fn DnsHostnameToComputerNameExW(Hostname ∈ Array(0..255), ComputerName ∈ Array(0..255) inout, nSize ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where len(Hostname) >= 2 && len(Hostname) % 2 == 0 && Hostname[len(Hostname)-1] == 0 && Hostname[len(Hostname)-2] == 0 && 2 * nSize <= len(ComputerName) ensure Hostname' == Hostname { host expr call DnsHostnameToComputerNameExW(Hostname, ComputerName, &nSize) stdcall lib "kernel32" }
+    pub fn DnsHostnameToComputerNameExW_null(Hostname ∈ Array(0..255), nSize ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where len(Hostname) >= 2 && len(Hostname) % 2 == 0 && Hostname[len(Hostname)-1] == 0 && Hostname[len(Hostname)-2] == 0 && nSize == 0 ensure Hostname' == Hostname { host expr call DnsHostnameToComputerNameExW(Hostname, NULL, &nSize) stdcall lib "kernel32" }
     pub fn GetPhysicallyInstalledSystemMemory() (TotalMemoryInKilobytes ∈ winnt.ULONGLONG, r ∈ minwindef.BOOL) { host expr call GetPhysicallyInstalledSystemMemory(&TotalMemoryInKilobytes) stdcall lib "kernel32" }
+    pub fn SetComputerNameEx2W(NameType ∈ COMPUTER_NAME_FORMAT, Flags ∈ minwindef.DWORD, lpBuffer ∈ Array(0..255)) (r ∈ minwindef.BOOL) where len(lpBuffer) >= 2 && len(lpBuffer) % 2 == 0 && lpBuffer[len(lpBuffer)-1] == 0 && lpBuffer[len(lpBuffer)-2] == 0 ensure lpBuffer' == lpBuffer { host expr call SetComputerNameEx2W stdcall lib "kernel32" }
     pub fn SetSystemTimeAdjustment(dwTimeAdjustment ∈ minwindef.DWORD, bTimeAdjustmentDisabled ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) { host expr call SetSystemTimeAdjustment stdcall lib "kernel32" }
     pub fn SetSystemTimeAdjustmentPrecise(dwTimeAdjustment ∈ basetsd.DWORD64, bTimeAdjustmentDisabled ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) { host expr call SetSystemTimeAdjustmentPrecise stdcall lib "api-ms-win-core-sysinfo-l1-2-4" }
     pub fn InstallELAMCertificateInfo(ELAMFile ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call InstallELAMCertificateInfo stdcall lib "kernel32" }
@@ -100,7 +103,6 @@ module windows/sysinfoapi {
     pub DeveloperDriveDisabledBySystemPolicy = 2
     pub DeveloperDriveDisabledByGroupPolicy = 3
 }
-// left out, UTF-16 text: DnsHostnameToComputerNameExW, SetComputerNameEx2W
 // left out, a floating-point number, which no C call takes here: GetIntegratedDisplaySize
 // left out, no DLL of this Windows exports it where the SDK says: GetSystemLeapSecondInformation
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): GetComputerNameExW, GetSystemDirectoryW, GetSystemWindowsDirectoryW, GetVersionExW, GetWindowsDirectoryW, SetComputerNameExW, SetComputerNameW

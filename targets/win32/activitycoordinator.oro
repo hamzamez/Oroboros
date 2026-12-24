@@ -4,11 +4,11 @@ module windows/activitycoordinator {
     use windows/activitycoordinatortypes
     use windows/minwindef
     use windows/winnt
+    pub fn CreateActivityCoordinatorPolicy(policyTemplate ∈ activitycoordinatortypes.ACTIVITY_COORDINATOR_POLICY_TEMPLATE) (policy ∈ Option(activitycoordinatortypes.ACTIVITY_COORDINATOR_POLICY), r ∈ winnt.HRESULT) { host expr call CreateActivityCoordinatorPolicy(policyTemplate, &policy) stdcall lib "ext-ms-win-resourcemanager-activitycoordinator-l1-1-0" }
     pub fn SetActivityCoordinatorPolicyResourceCondition(policy ∈ activitycoordinatortypes.ACTIVITY_COORDINATOR_POLICY, resource ∈ activitycoordinatortypes.ACTIVITY_COORDINATOR_RESOURCE, condition ∈ activitycoordinatortypes.ACTIVITY_COORDINATOR_CONDITION) (r ∈ winnt.HRESULT) { host expr call SetActivityCoordinatorPolicyResourceCondition stdcall lib "ext-ms-win-resourcemanager-activitycoordinator-l1-1-0" }
     pub fn GetActivityCoordinatorPolicyResourceCondition(policy ∈ activitycoordinatortypes.ACTIVITY_COORDINATOR_POLICY, resource ∈ activitycoordinatortypes.ACTIVITY_COORDINATOR_RESOURCE) (condition ∈ activitycoordinatortypes.ACTIVITY_COORDINATOR_CONDITION, r ∈ winnt.HRESULT) { host expr call GetActivityCoordinatorPolicyResourceCondition(policy, resource, &condition) stdcall lib "ext-ms-win-resourcemanager-activitycoordinator-l1-1-0" }
     pub fn DestroyActivityCoordinatorPolicy(policy ∈ activitycoordinatortypes.ACTIVITY_COORDINATOR_POLICY) () { host stmt call DestroyActivityCoordinatorPolicy stdcall lib "ext-ms-win-resourcemanager-activitycoordinator-l1-1-0" }
     pub fn UnsubscribeActivityCoordinatorPolicy(subscription ∈ activitycoordinatortypes.ACTIVITY_COORDINATOR_SUBSCRIPTION) (r ∈ winnt.HRESULT) { host expr call UnsubscribeActivityCoordinatorPolicy stdcall lib "ext-ms-win-resourcemanager-activitycoordinator-l1-1-0" }
     pub fn IsActivityCoordinatorResourceSupported(Resource ∈ activitycoordinatortypes.ACTIVITY_COORDINATOR_RESOURCE) (r ∈ minwindef.BOOL) { host expr call IsActivityCoordinatorResourceSupported stdcall lib "ext-ms-win-resourcemanager-activitycoordinator-l1-1-1" }
 }
-// left out, SAL says _Outptr_result_nullonfailure_ of a pointer, and no more: CreateActivityCoordinatorPolicy
 // left out, it is given a function, and SAL does not say until when the host calls it: SubscribeActivityCoordinatorPolicy

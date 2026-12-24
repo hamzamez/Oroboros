@@ -1,0 +1,15 @@
+// licenseprotection.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/licenseprotection.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/licenseprotection {
+    use windows/basetsd
+    use windows/minwindef
+    use windows/winnt
+    pub set LicenseProtectionStatus = -2^31..2^31-1
+    pub fn RegisterLicenseKeyWithExpiration(licenseKey ∈ Array(0..255), validityInDays ∈ basetsd.UINT32) (status ∈ LicenseProtectionStatus, r ∈ winnt.HRESULT) where len(licenseKey) >= 2 && len(licenseKey) % 2 == 0 && licenseKey[len(licenseKey)-1] == 0 && licenseKey[len(licenseKey)-2] == 0 ensure licenseKey' == licenseKey { host expr call RegisterLicenseKeyWithExpiration(licenseKey, validityInDays, &status) stdcall lib "licenseprotection" }
+    pub fn ValidateLicenseKeyProtection(licenseKey ∈ Array(0..255)) (notValidBefore ∈ minwindef.FILETIME, notValidAfter ∈ minwindef.FILETIME, status ∈ LicenseProtectionStatus, r ∈ winnt.HRESULT) where len(licenseKey) >= 2 && len(licenseKey) % 2 == 0 && licenseKey[len(licenseKey)-1] == 0 && licenseKey[len(licenseKey)-2] == 0 ensure licenseKey' == licenseKey { host expr call ValidateLicenseKeyProtection(licenseKey, &notValidBefore, &notValidAfter, &status) stdcall lib "licenseprotection" }
+    pub Success = 0
+    pub LicenseKeyNotFound = 1
+    pub LicenseKeyUnprotected = 2
+    pub LicenseKeyCorrupted = 3
+    pub LicenseKeyAlreadyExists = 4
+}

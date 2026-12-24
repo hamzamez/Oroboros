@@ -6,3 +6,21 @@ fn	ConvertStringSecurityDescriptorToSecurityDescriptorA	dll=advapi32 x86=16	_Suc
 fn	ConvertStringSecurityDescriptorToSecurityDescriptorW	dll=advapi32 x86=16	_Success_(return != 0) BOOL __stdcall ConvertStringSecurityDescriptorToSecurityDescriptorW(_In_ LPCWSTR StringSecurityDescriptor, _In_ DWORD StringSDRevision, _Outptr_ PSECURITY_DESCRIPTOR *SecurityDescriptor, _Out_opt_ PULONG SecurityDescriptorSize)
 fn	ConvertSecurityDescriptorToStringSecurityDescriptorA	dll=advapi32 x86=20	_Success_(return != 0) BOOL __stdcall ConvertSecurityDescriptorToStringSecurityDescriptorA(_In_ PSECURITY_DESCRIPTOR SecurityDescriptor, _In_ DWORD RequestedStringSDRevision, _In_ SECURITY_INFORMATION SecurityInformation, _Outptr_ LPSTR *StringSecurityDescriptor, _Out_opt_ PULONG StringSecurityDescriptorLen)
 fn	ConvertSecurityDescriptorToStringSecurityDescriptorW	dll=advapi32 x86=20	_Success_(return != 0) BOOL __stdcall ConvertSecurityDescriptorToStringSecurityDescriptorW(_In_ PSECURITY_DESCRIPTOR SecurityDescriptor, _In_ DWORD RequestedStringSDRevision, _In_ SECURITY_INFORMATION SecurityInformation, _Outptr_ LPWSTR *StringSecurityDescriptor, _Out_opt_ PULONG StringSecurityDescriptorLen)
+const	SDDL_REVISION_1	1
+const	SDDL_REVISION	1
+const	SDDL_ALIAS_SIZE	2
+const	SDDL_SEPERATORC	59
+const	SDDL_DELIMINATORC	58
+const	SDDL_ACE_BEGINC	40
+const	SDDL_ACE_ENDC	41
+const	SDDL_SPACEC	32
+const	SDDL_ACE_COND_BEGINC	40
+const	SDDL_ACE_COND_ENDC	41
+const	SDDL_ACE_COND_STRING_BEGINC	34
+const	SDDL_ACE_COND_STRING_ENDC	34
+const	SDDL_ACE_COND_COMPOSITEVALUE_BEGINC	123
+const	SDDL_ACE_COND_COMPOSITEVALUE_ENDC	125
+const	SDDL_ACE_COND_COMPOSITEVALUE_SEPERATORC	44
+const	SDDL_ACE_COND_BLOB_PREFIXC	35
+const	SDDL_ACE_COND_SID_BEGINC	40
+const	SDDL_ACE_COND_SID_ENDC	41

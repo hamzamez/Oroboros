@@ -2228,7 +2228,6 @@ module windows/commctrl {
 }
 // left out, TASKDIALOGCONFIG: it holds a union no one member of which says it whole: TaskDialogIndirect
 // left out, TBBUTTON: it differs between x86_64 and i686: CreateToolbarEx
-// left out, UTF-16 text: DrawShadowText
 // left out, a COM interface: ImageList_Read, ImageList_ReadEx, ImageList_Write, ImageList_WriteEx
 // left out, a count beside it says how many it is, which SAL does not tie to it: CreateMappedBitmap
 // left out, a count written _Inexpressible_(2 + 2n && n >= 1): MenuHelp
@@ -2236,4 +2235,5 @@ module windows/commctrl {
 // left out, an address answered through a pointer: HIMAGELIST_QueryInterface
 // left out, it is given a function, and SAL does not say until when the host calls it: RemoveWindowSubclass, SetWindowSubclass
 // left out, its DLL exports it by a number alone: GetWindowSubclass, LoadIconMetric, LoadIconWithScaleDown, TaskDialog
+// left out, no DLL of this Windows exports it where the SDK says: DrawShadowText
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): CreateStatusWindowW, DrawStatusTextW, ImageList_LoadImageW

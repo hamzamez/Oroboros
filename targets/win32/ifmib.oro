@@ -1,0 +1,9 @@
+// ifmib.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/ifmib.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/ifmib {
+    use windows/ifdef
+    use windows/ipifcons
+    use windows/minwindef
+    pub set MIB_IFROW = record { wszName ∈ Array(0..255), dwIndex ∈ ifdef.IF_INDEX, dwType ∈ ipifcons.IFTYPE, dwMtu ∈ minwindef.DWORD, dwSpeed ∈ minwindef.DWORD, dwPhysAddrLen ∈ minwindef.DWORD, bPhysAddr ∈ Array(0..255), dwAdminStatus ∈ minwindef.DWORD, dwOperStatus ∈ ipifcons.INTERNAL_IF_OPER_STATUS, dwLastChange ∈ minwindef.DWORD, dwInOctets ∈ minwindef.DWORD, dwInUcastPkts ∈ minwindef.DWORD, dwInNUcastPkts ∈ minwindef.DWORD, dwInDiscards ∈ minwindef.DWORD, dwInErrors ∈ minwindef.DWORD, dwInUnknownProtos ∈ minwindef.DWORD, dwOutOctets ∈ minwindef.DWORD, dwOutUcastPkts ∈ minwindef.DWORD, dwOutNUcastPkts ∈ minwindef.DWORD, dwOutDiscards ∈ minwindef.DWORD, dwOutErrors ∈ minwindef.DWORD, dwOutQLen ∈ minwindef.DWORD, dwDescrLen ∈ minwindef.DWORD, bDescr ∈ Array(0..255) }
+    repr MIB_IFROW c(wszName[512], dwIndex, dwType, dwMtu, dwSpeed, dwPhysAddrLen, bPhysAddr[8], dwAdminStatus, dwOperStatus, dwLastChange, dwInOctets, dwInUcastPkts, dwInNUcastPkts, dwInDiscards, dwInErrors, dwInUnknownProtos, dwOutOctets, dwOutUcastPkts, dwOutNUcastPkts, dwOutDiscards, dwOutErrors, dwOutQLen, dwDescrLen, bDescr[256])
+}

@@ -1,0 +1,16 @@
+// adshlp.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/adshlp.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/adshlp {
+    use windows/guiddef
+    use windows/minwindef
+    use windows/winnt
+    pub fn ADsSetLastError(dwErr ∈ minwindef.DWORD, pszError ∈ Array(0..255), pszProvider ∈ Array(0..255)) () where len(pszError) >= 2 && len(pszError) % 2 == 0 && pszError[len(pszError)-1] == 0 && pszError[len(pszError)-2] == 0 && len(pszProvider) >= 2 && len(pszProvider) % 2 == 0 && pszProvider[len(pszProvider)-1] == 0 && pszProvider[len(pszProvider)-2] == 0 ensure pszError' == pszError && pszProvider' == pszProvider { host stmt call ADsSetLastError stdcall lib "activeds" }
+    pub fn FreeADsStr(pStr ∈ Array(0..255)) (r ∈ minwindef.BOOL) where len(pStr) >= 2 && len(pStr) % 2 == 0 && pStr[len(pStr)-1] == 0 && pStr[len(pStr)-2] == 0 ensure pStr' == pStr { host expr call FreeADsStr stdcall lib "activeds" }
+}
+// left out, VARIANT: it differs between x86_64 and i686: SecurityDescriptorToBinarySD
+// left out, a COM interface: ADsBuildEnumerator, ADsEnumerateNext, ADsFreeEnumerator
+// left out, a pointer whose direction the header does not say: ADsBuildVarArrayInt, ADsDecodeBinaryData, ADsEncodeBinaryData, ADsGetObject, ADsOpenObject, AdsFreeAdsValues, AdsTypeToPropVariant, BinarySDToSecurityDescriptor, FreeADsMem, PropVariantToAdsType, ReallocADsMem
+// left out, a table of addresses: ADsBuildVarArrayStr
+// left out, an address answered through a pointer: ReallocADsStr
+// left out, it answers an address: AllocADsMem, AllocADsStr
+// left out, the header says IN or OUT of it, and not that it is one: ADsGetLastError

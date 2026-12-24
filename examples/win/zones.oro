@@ -1,0 +1,42 @@
+// What time it is in each of the zones Windows knows when it is noon in Greenwich on a day, by the rules of that year: a meeting's hour for those who are elsewhere.
+//
+//   oro run examples/win/zones.oro 2026 7 1
+//
+// Each line is a zone's key, `Tokyo Standard Time`, and its day and time.
+use os
+use win/print
+use llvm/str
+use windows/stringapiset
+use windows/sysinfoapi
+use windows/timezoneapi
+
+// a text as a number of at most four digits, 0 where it is none
+fn number(s ∈ String) {
+    b = str.utf8(s)
+    if len(b) > 4 { 0 } else { loop i = 0, n = 0 { i >= len(b) || i >= 4 -> n; b[i] < 48 || b[i] > 57 -> 0; else -> again(i + 1, 10 * n + b[i] - 48) } }
+}
+fn two(n) (String) { if n < 10 { "0" ++ decimal(n) } else { decimal(n) } }
+
+export fn main() {
+    x = os.Args()
+    y = if len(x) == 4 { number(x[1]) } else { 0 }
+    m = if len(x) == 4 { number(x[2]) } else { 0 }
+    d = if len(x) == 4 { number(x[3]) } else { 0 }
+    if y < 1601 || y > 9999 || m < 1 || m > 12 || d < 1 || d > 31 { ignore(print.print_str("a year, a month and a day, please")) } else {
+        noon = record { wYear : y, wMonth : m, wDayOfWeek : 0, wDay : d, wHour : 12, wMinute : 0, wSecond : 0, wMilliseconds : 0 }
+        n = loop i = 0 {
+            i >= 1000 -> i
+            else -> {
+                (z, bad) = timezoneapi.EnumDynamicTimeZoneInformation(i)
+                if bad != 0 { i } else {
+                    (t, ok) = timezoneapi.SystemTimeToTzSpecificLocalTimeEx_lpTimeZoneInformation(z, noon)
+                    key = z.TimeZoneKeyName
+                    ignore(print.print_str(stringapiset.narrow(key, stringapiset.units(key)) ++ ": " ++ if ok == 0 { "no such day" } else {
+                        decimal(t.wYear) ++ "-" ++ two(t.wMonth) ++ "-" ++ two(t.wDay) ++ " " ++ two(t.wHour) ++ ":" ++ two(t.wMinute) }))
+                    again(i + 1)
+                }
+            }
+        }
+        ignore(print.print_str(decimal(n) ++ " zones"))
+    }
+}

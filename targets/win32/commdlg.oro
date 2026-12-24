@@ -143,6 +143,8 @@ module windows/commdlg {
     use windows/winnt
     pub set PRINTDLGEXA = record { hwndOwner ∈ Option(windef.HWND), hDevMode ∈ Option(minwindef.HGLOBAL), hDevNames ∈ Option(minwindef.HGLOBAL), hDC ∈ Option(windef.HDC), Flags ∈ minwindef.DWORD, Flags2 ∈ minwindef.DWORD, ExclusionFlags ∈ minwindef.DWORD, nPageRanges ∈ minwindef.DWORD, nMaxPageRanges ∈ minwindef.DWORD, lpPageRanges ∈ basetsd.ULONG_PTR, nMinPage ∈ minwindef.DWORD, nMaxPage ∈ minwindef.DWORD, nCopies ∈ minwindef.DWORD, hInstance ∈ Option(minwindef.HINSTANCE), lpPrintTemplateName ∈ basetsd.ULONG_PTR, lpCallback ∈ basetsd.ULONG_PTR, nPropertyPages ∈ minwindef.DWORD, lphPropertyPages ∈ basetsd.ULONG_PTR, nStartPage ∈ minwindef.DWORD, dwResultAction ∈ minwindef.DWORD }
     repr PRINTDLGEXA c(lStructSize ∈ minwindef.DWORD = size, hwndOwner, hDevMode, hDevNames, hDC, Flags, Flags2, ExclusionFlags, nPageRanges, nMaxPageRanges, lpPageRanges, nMinPage, nMaxPage, nCopies, hInstance, lpPrintTemplateName, lpCallback, nPropertyPages, lphPropertyPages, nStartPage, dwResultAction) pack(ILP32 : 1)
+    pub set PRINTDLGEXW = record { hwndOwner ∈ Option(windef.HWND), hDevMode ∈ Option(minwindef.HGLOBAL), hDevNames ∈ Option(minwindef.HGLOBAL), hDC ∈ Option(windef.HDC), Flags ∈ minwindef.DWORD, Flags2 ∈ minwindef.DWORD, ExclusionFlags ∈ minwindef.DWORD, nPageRanges ∈ minwindef.DWORD, nMaxPageRanges ∈ minwindef.DWORD, lpPageRanges ∈ basetsd.ULONG_PTR, nMinPage ∈ minwindef.DWORD, nMaxPage ∈ minwindef.DWORD, nCopies ∈ minwindef.DWORD, hInstance ∈ Option(minwindef.HINSTANCE), lpPrintTemplateName ∈ basetsd.ULONG_PTR, lpCallback ∈ basetsd.ULONG_PTR, nPropertyPages ∈ minwindef.DWORD, lphPropertyPages ∈ basetsd.ULONG_PTR, nStartPage ∈ minwindef.DWORD, dwResultAction ∈ minwindef.DWORD }
+    repr PRINTDLGEXW c(lStructSize ∈ minwindef.DWORD = size, hwndOwner, hDevMode, hDevNames, hDC, Flags, Flags2, ExclusionFlags, nPageRanges, nMaxPageRanges, lpPageRanges, nMinPage, nMaxPage, nCopies, hInstance, lpPrintTemplateName, lpCallback, nPropertyPages, lphPropertyPages, nStartPage, dwResultAction) pack(ILP32 : 1)
     pub fn GetFileTitleA(a1 ∈ String, Buf ∈ Array(0..255) inout) (r ∈ winnt.SHORT) where nulfree(a1) && len(Buf) <= 2^16-1 { host expr call GetFileTitleA(a1, Buf, len(Buf)) stdcall lib "comdlg32" }
     pub OFN_READONLY = 1
     pub OFN_OVERWRITEPROMPT = 2
@@ -338,5 +340,6 @@ module windows/commdlg {
     pub PSD_NONETWORKBUTTON = 2097152
 }
 // left out, PRINTDLGEXA: it holds an address, and a program has none to give: PrintDlgExA
-// left out, a pointer whose direction the header does not say: ChooseColorA
-// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): ChooseColorW, ChooseFontW, FindTextW, GetFileTitleW, GetOpenFileNameW, GetSaveFileNameW, PageSetupDlgW, PrintDlgExW, PrintDlgW, ReplaceTextW
+// left out, PRINTDLGEXW: it holds an address, and a program has none to give: PrintDlgExW
+// left out, a pointer whose direction the header does not say: ChooseColorA, ChooseColorW
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): ChooseFontW, FindTextW, GetFileTitleW, GetOpenFileNameW, GetSaveFileNameW, PageSetupDlgW, PrintDlgW, ReplaceTextW

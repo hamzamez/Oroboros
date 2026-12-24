@@ -6,4 +6,6 @@ module windows/shtypes {
     pub set ITEMIDLIST = host "ITEMIDLIST*"
     pub set LPCITEMIDLIST = ITEMIDLIST
     pub set LPITEMIDLIST = ITEMIDLIST
+    pub set PERCEIVED = -2^31..2^31-1
+    pub set PERCEIVEDFLAG = 0..2^32-1
 }

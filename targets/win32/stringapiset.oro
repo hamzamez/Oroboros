@@ -1,0 +1,58 @@
+// stringapiset.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/stringapiset.tsv.
+//
+// A PROGRAM'S TEXT IS UTF-8, and the functions of this family that end in W, with those that have no A, read UTF-16 (ADR 0091): here it is a table of its bytes, the lower of a unit first, whose last unit is
+// zero. These go from one to the other, and are the target's, and no function of Windows'. A text of more than 10^9 bytes is none; a unit alone of a pair of surrogates, which no text has, is U+FFFD.
+module windows/stringapiset {
+    use llvm/str
+    use windows/winnt
+    use windows/winbase
+
+    // wide is s in UTF-16 with its zero, as `L"..."` is in C: the table has two bytes for each of s's, and zeros past its text
+    pub fn wide(s ∈ String) (w ∈ Array(0..255)) where nulfree(s) ensure len(w) >= 2 && len(w) % 2 == 0 && w[len(w)-1] == 0 && w[len(w)-2] == 0 {
+        u = str.utf8(s)
+        n = len(u)
+        if n > 1000000000 { array { 0, 0 } } else {
+            var b := array { 0 : _ ∈ 0..2 * n + 1 }
+            ignore(MultiByteToWideChar(65001, 0, u, b, n))
+            b[2 * n] := 0
+            b[2 * n + 1] := 0
+            b
+        }
+    }
+    // units is how many units b has before its first zero, or all of them where there is none, 500,000,000 at most
+    pub fn units(b ∈ Array(0..255)) (n ∈ 0..500000000) ensure 2 * n <= len(b) {
+        loop i = 0 { 2 * i + 1 >= len(b) || i >= 500000000 -> i; b[2 * i] == 0 && b[2 * i + 1] == 0 -> i; else -> again(i + 1) }
+    }
+    // narrow is the first n units of b as text
+    pub fn narrow(b ∈ Array(0..255), n ∈ 0..500000000) (String) where 2 * n <= len(b) {
+        var u := array { 0 : _ ∈ 0..3 * n }
+        (_, k) = WideCharToMultiByte(65001, 0, b, n, u, 'none)
+        if k >= 0 && k <= len(u) { if utf8_valid(u[0:k]) { str.text(u[0:k]) } else { "" } } else { "" }
+    }
+    // read is a text of the host's, copied
+    pub fn read(t ∈ winnt.HostWide) (String) {
+        n = winbase.HostWideLength(t)
+        if n < 0 || n > 500000000 { "" } else {
+            var b := array { 0 : _ ∈ 0..2 * n + 1 }
+            ignore(winbase.HostWideCopy(b, t, n + 1))
+            narrow(b, n)
+        }
+    }
+}
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/stringapiset {
+    use windows/minwindef
+    use windows/winnt
+    pub fn CompareStringEx(lpLocaleName ∈ Array(0..255), dwCmpFlags ∈ minwindef.DWORD, lpString1 ∈ Array(0..255), cchCount1 ∈ minwindef.INT, lpString2 ∈ Array(0..255), cchCount2 ∈ minwindef.INT, lParam ∈ minwindef.LPARAM) (r ∈ minwindef.INT) where len(lpLocaleName) >= 2 && len(lpLocaleName) % 2 == 0 && lpLocaleName[len(lpLocaleName)-1] == 0 && lpLocaleName[len(lpLocaleName)-2] == 0 && cchCount1 >= 0 && 2 * cchCount1 <= len(lpString1) && cchCount2 >= 0 && 2 * cchCount2 <= len(lpString2) && lParam == 0 ensure lpLocaleName' == lpLocaleName && lpString1' == lpString1 && lpString2' == lpString2 { host expr call CompareStringEx(lpLocaleName, dwCmpFlags, lpString1, cchCount1, lpString2, cchCount2, NULL, NULL, lParam) stdcall lib "kernel32" }
+    pub fn CompareStringEx_null(dwCmpFlags ∈ minwindef.DWORD, lpString1 ∈ Array(0..255), cchCount1 ∈ minwindef.INT, lpString2 ∈ Array(0..255), cchCount2 ∈ minwindef.INT, lParam ∈ minwindef.LPARAM) (r ∈ minwindef.INT) where cchCount1 >= 0 && 2 * cchCount1 <= len(lpString1) && cchCount2 >= 0 && 2 * cchCount2 <= len(lpString2) && lParam == 0 ensure lpString1' == lpString1 && lpString2' == lpString2 { host expr call CompareStringEx(NULL, dwCmpFlags, lpString1, cchCount1, lpString2, cchCount2, NULL, NULL, lParam) stdcall lib "kernel32" }
+    pub fn CompareStringOrdinal(lpString1 ∈ Array(0..255), cchCount1 ∈ minwindef.INT, lpString2 ∈ Array(0..255), cchCount2 ∈ minwindef.INT, bIgnoreCase ∈ minwindef.BOOL) (r ∈ minwindef.INT) where cchCount1 >= 0 && 2 * cchCount1 <= len(lpString1) && cchCount2 >= 0 && 2 * cchCount2 <= len(lpString2) ensure lpString1' == lpString1 && lpString2' == lpString2 { host expr call CompareStringOrdinal stdcall lib "kernel32" }
+    pub fn MultiByteToWideChar(CodePage ∈ minwindef.UINT, dwFlags ∈ minwindef.DWORD, lpMultiByteStr ∈ Array(0..255), lpWideCharStr ∈ Array(0..255) inout, cchWideChar ∈ minwindef.INT) (r ∈ minwindef.INT) where len(lpMultiByteStr) <= 2^31-1 && cchWideChar >= 0 && 2 * cchWideChar <= len(lpWideCharStr) ensure lpMultiByteStr' == lpMultiByteStr && lpMultiByteStr' ↦ _ { host expr call MultiByteToWideChar(CodePage, dwFlags, lpMultiByteStr, len(lpMultiByteStr), lpWideCharStr, cchWideChar) stdcall lib "kernel32" }
+    pub fn MultiByteToWideChar_null(CodePage ∈ minwindef.UINT, dwFlags ∈ minwindef.DWORD, lpMultiByteStr ∈ Array(0..255), cchWideChar ∈ minwindef.INT) (r ∈ minwindef.INT) where len(lpMultiByteStr) <= 2^31-1 && cchWideChar == 0 ensure lpMultiByteStr' == lpMultiByteStr && lpMultiByteStr' ↦ _ { host expr call MultiByteToWideChar(CodePage, dwFlags, lpMultiByteStr, len(lpMultiByteStr), NULL, cchWideChar) stdcall lib "kernel32" }
+    pub fn WideCharToMultiByte(CodePage ∈ minwindef.UINT, dwFlags ∈ minwindef.DWORD, lpWideCharStr ∈ Array(0..255), cchWideChar ∈ minwindef.INT, lpMultiByteStr ∈ Array(0..255) inout, lpDefaultChar ∈ Option(ptr)) (lpUsedDefaultChar ∈ minwindef.BOOL, r ∈ minwindef.INT) where cchWideChar >= 0 && 2 * cchWideChar <= len(lpWideCharStr) && len(lpMultiByteStr) <= 2^31-1 ensure lpWideCharStr' == lpWideCharStr && lpWideCharStr' ↦ _ { host expr call WideCharToMultiByte(CodePage, dwFlags, lpWideCharStr, cchWideChar, lpMultiByteStr, len(lpMultiByteStr), lpDefaultChar, &lpUsedDefaultChar) stdcall lib "kernel32" }
+    pub fn WideCharToMultiByte_null(CodePage ∈ minwindef.UINT, dwFlags ∈ minwindef.DWORD, lpWideCharStr ∈ Array(0..255), cchWideChar ∈ minwindef.INT, cbMultiByte ∈ minwindef.INT, lpDefaultChar ∈ Option(ptr)) (lpUsedDefaultChar ∈ minwindef.BOOL, r ∈ minwindef.INT) where cchWideChar >= 0 && 2 * cchWideChar <= len(lpWideCharStr) && cbMultiByte == 0 ensure lpWideCharStr' == lpWideCharStr && lpWideCharStr' ↦ _ { host expr call WideCharToMultiByte(CodePage, dwFlags, lpWideCharStr, cchWideChar, NULL, cbMultiByte, lpDefaultChar, &lpUsedDefaultChar) stdcall lib "kernel32" }
+    pub fn CompareStringW(Locale ∈ winnt.LCID, dwCmpFlags ∈ minwindef.DWORD, lpString1 ∈ Array(0..255), cchCount1 ∈ minwindef.INT, lpString2 ∈ Array(0..255), cchCount2 ∈ minwindef.INT) (r ∈ minwindef.INT) where cchCount1 >= 0 && 2 * cchCount1 <= len(lpString1) && cchCount2 >= 0 && 2 * cchCount2 <= len(lpString2) ensure lpString1' == lpString1 && lpString2' == lpString2 { host expr call CompareStringW stdcall lib "kernel32" }
+    pub fn FoldStringW(dwMapFlags ∈ minwindef.DWORD, lpSrcStr ∈ Array(0..255), cchSrc ∈ minwindef.INT, lpDestStr ∈ Array(0..255) inout, cchDest ∈ minwindef.INT) (r ∈ minwindef.INT) where cchSrc >= 0 && 2 * cchSrc <= len(lpSrcStr) && cchDest >= 0 && 2 * cchDest <= len(lpDestStr) ensure lpSrcStr' == lpSrcStr && lpSrcStr' ↦ _ { host expr call FoldStringW stdcall lib "kernel32" }
+    pub fn FoldStringW_null(dwMapFlags ∈ minwindef.DWORD, lpSrcStr ∈ Array(0..255), cchSrc ∈ minwindef.INT, cchDest ∈ minwindef.INT) (r ∈ minwindef.INT) where cchSrc >= 0 && 2 * cchSrc <= len(lpSrcStr) && cchDest == 0 ensure lpSrcStr' == lpSrcStr && lpSrcStr' ↦ _ { host expr call FoldStringW(dwMapFlags, lpSrcStr, cchSrc, NULL, cchDest) stdcall lib "kernel32" }
+    pub fn GetStringTypeExW(Locale ∈ winnt.LCID, dwInfoType ∈ minwindef.DWORD, lpSrcStr ∈ Array(0..255), cchSrc ∈ minwindef.INT, lpCharType ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where cchSrc >= 0 && 2 * cchSrc <= len(lpSrcStr) && cchSrc >= 0 && 2 * cchSrc <= len(lpCharType) ensure lpSrcStr' == lpSrcStr { host expr call GetStringTypeExW stdcall lib "kernel32" }
+    pub fn GetStringTypeW(dwInfoType ∈ minwindef.DWORD, lpSrcStr ∈ Array(0..255), cchSrc ∈ minwindef.INT) (lpCharType ∈ minwindef.WORD, r ∈ minwindef.BOOL) where cchSrc >= 0 && 2 * cchSrc <= len(lpSrcStr) ensure lpSrcStr' == lpSrcStr { host expr call GetStringTypeW(dwInfoType, lpSrcStr, cchSrc, &lpCharType) stdcall lib "kernel32" }
+}

@@ -1,0 +1,8 @@
+// ntddndis.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/ntddndis.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/ntddndis {
+    use windows/minwindef
+    use windows/winnt
+    pub set NDIS_MEDIUM = -2^31..2^31-1
+    pub set NDIS_PHYSICAL_MEDIUM = -2^31..2^31-1
+}

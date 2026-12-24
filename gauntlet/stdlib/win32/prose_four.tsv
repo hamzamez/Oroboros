@@ -1,0 +1,54 @@
+# The fourth stage (gauntlet/results/winfour-2026-12-24.md): what a person read of what the header left unsaid. The words are prose.tsv's.
+wtypes.BSTR	handle		oleauto.h, SysAllocString's page: a BSTR has its length in the four bytes before its first character, so no table of a program's is one
+shlwapi.StrTrimA	within	psz	its page: it removes leading and trailing characters
+shlwapi.PathMakePrettyA	within	pszPath	its page: it converts a path to lowercase; measured in UTF-8, a letter whose small form is longer is let be
+shlwapi.PathParseIconLocationA	within	pszIconFile	its page: what is left is the path, the comma and the index taken away
+shlwapi.PathRemoveArgsA	within	pszPath	its page: it removes any arguments
+shlwapi.PathRemoveBackslashA	within	pszPath	its page: it removes the trailing backslash
+shlwapi.PathRemoveBlanksA	within	pszPath	its page: it removes leading and trailing spaces
+shlwapi.PathRemoveExtensionA	within	pszPath	its page: it removes the extension
+shlwapi.PathRemoveFileSpecA	within	pszPath	its page: it removes the trailing file name and backslash
+shlwapi.PathStripPathA	within	pszPath	its page: it removes the path portion
+shlwapi.PathStripToRootA	within	pszPath	its page: it removes all but the root
+shlwapi.PathUnquoteSpacesA	within	lpsz	its page: it removes quotes from the beginning and end
+shlwapi.PathUndecorateA	within	pszPath	its page: it removes the decoration, brackets with digits
+shlwapi.UrlUnescapeA	within	pszUrl	its page: %xx, three bytes, becomes the byte or fewer
+shlwapi.SHStripMneumonicA	within	pszMenu	its page: it strips the mnemonic marker
+winuser.CharLowerA	within	lpsz	its page: it converts in place; measured in UTF-8, where a small letter is longer it writes over the text's zero, and nothing past it
+winuser.CharUpperA	within	lpsz	its page: it converts in place; measured as CharLowerA is
+shlobj_core.PathCleanupSpec	is	pszSpec _Inout_updates_z_(260)	its page: "this buffer should be at least MAX_PATH characters in length"
+shlobj_core.SHValidateUNC	within	pszFile	its page: the UNC path is changed to the local drive it is mapped to, which is shorter
+clfsw32.GetLogContainerName	is	pwstrContainerName _Out_writes_(cLenContainerName)	its page: a buffer to receive the path, of cLenContainerName characters
+processthreadsapi.CreateProcessA	within	lpCommandLine	its page: what it may write into the string is a terminating null, "to separate the file name from the arguments"
+processthreadsapi.CreateProcessAsUserA	within	lpCommandLine	its page: what it may write into the string is a terminating null, "to separate the file name from the arguments"
+winbase.CreateProcessWithLogonW	within	lpCommandLine	its page: what it may write into the string is a terminating null, "to separate the file name from the arguments"
+winbase.CreateProcessWithTokenW	within	lpCommandLine	its page: what it may write into the string is a terminating null, "to separate the file name from the arguments"
+combaseapi.StringFromCLSID	text	lplpsz	its page: a string of printable characters, freed by CoTaskMemFree
+combaseapi.StringFromIID	text	lplpsz	its page: a string of printable characters, freed by CoTaskMemFree
+combaseapi.ProgIDFromCLSID	text	lplpszProgID	its page: the ProgID string, freed by CoTaskMemFree
+shlobj_core.SHGetKnownFolderPath	text	ppszPath	its page: "a pointer to a null-terminated Unicode string that specifies the path of the known folder"
+pathcch.PathAllocCanonicalize	text	ppszPathOut	its page: the canonicalized path string, on the heap, freed by LocalFree
+pathcch.PathAllocCombine	text	ppszPathOut	its page: the combined path string, on the heap, freed by LocalFree
+processthreadsapi.GetThreadDescription	text	ppszThreadDescription	its page: a Unicode string, freed by LocalFree
+lmjoin.NetGetJoinInformation	text	lpNameBuffer	its page: the NetBIOS name of the domain or workgroup, freed by NetApiBufferFree
+propsys.PSGetNameFromPropertyKey	text	ppszCanonicalName	its page: the property name as a null-terminated Unicode string, freed by CoTaskMemFree
+shlwapi.PathCreateFromUrlAlloc	text	ppszOut	its page: a buffer that receives the file path, which the function allocates
+urlmon.FindMimeFromData	text	ppwzMimeOut	its page: the suggested MIME type, a string the caller frees
+commctrl.DrawShadowText	left	no DLL of this Windows exports it where the SDK says	exports.py: System32's comctl32.dll is version 5.82, and only version 6 has it, which a program is given by its manifest; a program that names it does not start without
+stringapiset.MultiByteToWideChar	back		its page: it answers how many units it wrote, so the work is done when it answers, and nothing is said to be kept
+stringapiset.WideCharToMultiByte	back		its page: it answers how many units it wrote, so the work is done when it answers, and nothing is said to be kept
+stringapiset.FoldStringW	back		its page: it answers how many units it wrote, so the work is done when it answers, and nothing is said to be kept
+winnls.NormalizeString	back		its page: it answers how many units it wrote, so the work is done when it answers, and nothing is said to be kept
+winnls.IdnToAscii	back		its page: it answers how many units it wrote, so the work is done when it answers, and nothing is said to be kept
+winnls.IdnToUnicode	back		its page: it answers how many units it wrote, so the work is done when it answers, and nothing is said to be kept
+winnls.IdnToNameprepUnicode	back		its page: it answers how many units it wrote, so the work is done when it answers, and nothing is said to be kept
+winnls.LCMapStringEx	back		its page: it answers how many units it wrote, so the work is done when it answers, and nothing is said to be kept
+datetimeapi.GetDateFormatEx	is	lpCalendar _Reserved_	its page: "Reserved; must set to NULL"
+winnls.GetCalendarInfoEx	is	lpReserved _Reserved_	its page: "Reserved; must be NULL"
+winhttp.WinHttpQueryHeaders	is	lpBuffer _Out_writes_bytes_opt_(*lpdwBufferLength)	its page: the buffer that receives the information, of lpdwBufferLength bytes
+winhttp.WinHttpQueryHeaders	is	lpdwBufferLength _Inout_	its page: a value of type DWORD that specifies the length of the buffer, and after it what was written
+winhttp.WinHttpQueryHeaders	is	lpdwIndex _Inout_opt_	its page: a zero-based header index, or WINHTTP_NO_HEADER_INDEX, which is NULL
+winbase.FindFirstStreamTransactedW	left	its search is closed by FindClose, which is the target's own	fileapi.oro: a search used after it is closed crashes (finding 219), so one is a fold, `links` and `streams`
+winbase.FindFirstFileNameTransactedW	left	its search is closed by FindClose, which is the target's own	fileapi.oro: a search used after it is closed crashes (finding 219), so one is a fold, `links` and `streams`
+urlmon.FindMimeFromData	is	pBuffer _Inout_updates_bytes_opt_(cbSize)	measured on a read-only page: it writes a zero over the last byte it looks at and puts the byte back, so a table that is a constant makes it fault; the header says it reads
+urlmon.FindMimeFromData	back		measured: the bytes are as they were, and its page says nothing of them being kept

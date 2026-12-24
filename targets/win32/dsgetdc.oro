@@ -12,6 +12,7 @@ module windows/dsgetdc {
     pub fn DsGetDcOpenA(DnsName ∈ String, OptionFlags ∈ minwindef.ULONG, SiteName ∈ String, DomainGuid ∈ Option(ptr), DnsForestName ∈ String, DcFlags ∈ minwindef.ULONG) (RetGetDcContext ∈ Option(winnt.HANDLE), r ∈ minwindef.DWORD) where nulfree(DnsName) && nulfree(SiteName) && nulfree(DnsForestName) { host expr call DsGetDcOpenA(DnsName, OptionFlags, SiteName, DomainGuid, DnsForestName, DcFlags, &RetGetDcContext) stdcall lib "netapi32" }
     pub fn DsGetDcOpenA_null(DnsName ∈ String, OptionFlags ∈ minwindef.ULONG, DomainGuid ∈ Option(ptr), DcFlags ∈ minwindef.ULONG) (RetGetDcContext ∈ Option(winnt.HANDLE), r ∈ minwindef.DWORD) where nulfree(DnsName) { host expr call DsGetDcOpenA(DnsName, OptionFlags, NULL, DomainGuid, NULL, DcFlags, &RetGetDcContext) stdcall lib "netapi32" }
     pub fn DsGetDcOpenA_DomainGuid(DnsName ∈ String, OptionFlags ∈ minwindef.ULONG, SiteName ∈ String, DomainGuid ∈ guiddef.GUID, DnsForestName ∈ String, DcFlags ∈ minwindef.ULONG) (RetGetDcContext ∈ Option(winnt.HANDLE), r ∈ minwindef.DWORD) where nulfree(DnsName) && nulfree(SiteName) && nulfree(DnsForestName) { host expr call DsGetDcOpenA(DnsName, OptionFlags, SiteName, &DomainGuid, DnsForestName, DcFlags, &RetGetDcContext) stdcall lib "netapi32" }
+    pub fn DsGetDcNextA(GetDcContextHandle ∈ winnt.HANDLE, SockAddresses ∈ Option(ptr), DnsHostName ∈ Option(ptr)) (SockAddressCount ∈ minwindef.ULONG, r ∈ minwindef.DWORD) { host expr call DsGetDcNextA(GetDcContextHandle, &SockAddressCount, SockAddresses, DnsHostName) stdcall lib "netapi32" }
     pub fn DsGetDcCloseW(GetDcContextHandle ∈ winnt.HANDLE) () { host stmt call DsGetDcCloseW stdcall lib "netapi32" }
     pub DS_FORCE_REDISCOVERY = 1
     pub DS_DIRECTORY_SERVICE_REQUIRED = 16
@@ -78,8 +79,7 @@ module windows/dsgetdc {
     pub DS_OPEN_VALID_OPTION_FLAGS = 3
     pub DS_OPEN_VALID_FLAGS = 38081
 }
-// left out, SAL says _Outptr_opt_result_nullonfailure_ of a pointer, and no more: DsGetDcNextA
-// left out, SAL says _Outptr_result_nullonfailure_ of a pointer, and no more: DsEnumerateDomainTrustsA, DsGetDcNameA, DsGetDcSiteCoverageA, DsGetForestTrustInformationW, DsGetSiteNameA
-// left out, SOCKET_ADDRESS: it holds an address, and a program has none to give: DsAddressToSiteNamesA, DsAddressToSiteNamesExA
-// left out, UTF-16 text: DsMergeForestTrustInformationW
-// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): DsAddressToSiteNamesExW, DsAddressToSiteNamesW, DsDeregisterDnsHostRecordsW, DsEnumerateDomainTrustsW, DsGetDcNameW, DsGetDcNextW, DsGetDcOpenW, DsGetDcSiteCoverageW, DsGetSiteNameW, DsValidateSubnetNameW
+// left out, LSA_FOREST_TRUST_INFORMATION: it holds an address, and a program has none to give: DsMergeForestTrustInformationW
+// left out, SOCKET_ADDRESS: it holds an address, and a program has none to give: DsAddressToSiteNamesA, DsAddressToSiteNamesExA, DsAddressToSiteNamesExW, DsAddressToSiteNamesW
+// left out, an address answered through a pointer: DsEnumerateDomainTrustsA, DsEnumerateDomainTrustsW, DsGetDcNameA, DsGetDcNameW, DsGetDcSiteCoverageA, DsGetDcSiteCoverageW, DsGetForestTrustInformationW, DsGetSiteNameA, DsGetSiteNameW
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): DsDeregisterDnsHostRecordsW, DsGetDcNextW, DsGetDcOpenW, DsValidateSubnetNameW

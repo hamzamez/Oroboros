@@ -10,14 +10,25 @@ module windows/oleauto {
     use windows/wtypes
     pub set NUMPARSE = record { cDig ∈ minwindef.INT, dwInFlags ∈ minwindef.ULONG, dwOutFlags ∈ minwindef.ULONG, cchUsed ∈ minwindef.INT, nBaseShift ∈ minwindef.INT, nPwr10 ∈ minwindef.INT }
     repr NUMPARSE c(cDig, dwInFlags, dwOutFlags, cchUsed, nBaseShift, nPwr10)
+    pub set REGKIND = -2^31..2^31-1
     pub set UDATE = record { st ∈ minwinbase.SYSTEMTIME, wDayOfYear ∈ minwindef.USHORT }
     repr UDATE c(st, wDayOfYear)
-    pub fn SysStringLen(pbstr ∈ Option(ptr)) (r ∈ minwindef.UINT) { host expr call SysStringLen stdcall lib "oleaut32" }
-    pub fn SysStringByteLen(bstr ∈ Option(ptr)) (r ∈ minwindef.UINT) { host expr call SysStringByteLen stdcall lib "oleaut32" }
+    pub fn SysAllocString(psz ∈ Array(0..255)) (r ∈ Option(wtypes.BSTR)) where len(psz) >= 2 && len(psz) % 2 == 0 && psz[len(psz)-1] == 0 && psz[len(psz)-2] == 0 ensure psz' == psz { host expr call SysAllocString stdcall lib "oleaut32" niche NULL }
+    pub fn SysAllocString_null() (r ∈ Option(wtypes.BSTR)) { host expr call SysAllocString(NULL) stdcall lib "oleaut32" niche NULL }
+    pub fn SysAllocStringLen(strIn ∈ Array(0..255), ui ∈ minwindef.UINT) (r ∈ Option(wtypes.BSTR)) where 2 * ui <= len(strIn) ensure strIn' == strIn { host expr call SysAllocStringLen stdcall lib "oleaut32" niche NULL }
+    pub fn SysAllocStringLen_null(ui ∈ minwindef.UINT) (r ∈ Option(wtypes.BSTR)) where ui == 0 { host expr call SysAllocStringLen(NULL, ui) stdcall lib "oleaut32" niche NULL }
+    pub fn SysAddRefString(bstrString ∈ wtypes.BSTR) (r ∈ winnt.HRESULT) { host expr call SysAddRefString stdcall lib "oleaut32" }
+    pub fn SysReleaseString(bstrString ∈ wtypes.BSTR) () { host stmt call SysReleaseString stdcall lib "oleaut32" }
+    pub fn SysFreeString(bstrString ∈ wtypes.BSTR) () { host stmt call SysFreeString stdcall lib "oleaut32" }
+    pub fn SysStringLen(pbstr ∈ Option(wtypes.BSTR)) (r ∈ minwindef.UINT) { host expr call SysStringLen stdcall lib "oleaut32" }
+    pub fn SysStringByteLen(bstr ∈ Option(wtypes.BSTR)) (r ∈ minwindef.UINT) { host expr call SysStringByteLen stdcall lib "oleaut32" }
+    pub fn SysAllocStringByteLen(psz ∈ String, len_ ∈ minwindef.UINT) (r ∈ Option(wtypes.BSTR)) where nulfree(psz) { host expr call SysAllocStringByteLen stdcall lib "oleaut32" niche NULL }
+    pub fn SysAllocStringByteLen_null(len_ ∈ minwindef.UINT) (r ∈ Option(wtypes.BSTR)) { host expr call SysAllocStringByteLen(NULL, len_) stdcall lib "oleaut32" niche NULL }
     pub fn VarUI1FromI2(sIn ∈ winnt.SHORT) (pbOut ∈ minwindef.BYTE, r ∈ winnt.HRESULT) { host expr call VarUI1FromI2(sIn, &pbOut) stdcall lib "oleaut32" }
     pub fn VarUI1FromI4(lIn ∈ winnt.LONG) (pbOut ∈ minwindef.BYTE, r ∈ winnt.HRESULT) { host expr call VarUI1FromI4(lIn, &pbOut) stdcall lib "oleaut32" }
     pub fn VarUI1FromI8(i64In ∈ basetsd.LONG64) (pbOut ∈ minwindef.BYTE, r ∈ winnt.HRESULT) { host expr call VarUI1FromI8(i64In, &pbOut) stdcall lib "oleaut32" }
     pub fn VarUI1FromCy(cyIn ∈ wtypes.CY) (pbOut ∈ minwindef.BYTE, r ∈ winnt.HRESULT) { host expr call VarUI1FromCy(cyIn, &pbOut) stdcall lib "oleaut32" }
+    pub fn VarUI1FromStr(strIn ∈ Array(0..255), lcid ∈ winnt.LCID, dwFlags ∈ minwindef.ULONG) (pbOut ∈ minwindef.BYTE, r ∈ winnt.HRESULT) where len(strIn) >= 2 && len(strIn) % 2 == 0 && strIn[len(strIn)-1] == 0 && strIn[len(strIn)-2] == 0 ensure strIn' == strIn { host expr call VarUI1FromStr(strIn, lcid, dwFlags, &pbOut) stdcall lib "oleaut32" }
     pub fn VarUI1FromBool(boolIn ∈ wtypes.VARIANT_BOOL) (pbOut ∈ minwindef.BYTE, r ∈ winnt.HRESULT) { host expr call VarUI1FromBool(boolIn, &pbOut) stdcall lib "oleaut32" }
     pub fn VarUI1FromI1(cIn ∈ winnt.CHAR) (pbOut ∈ minwindef.BYTE, r ∈ winnt.HRESULT) { host expr call VarUI1FromI1(cIn, &pbOut) stdcall lib "oleaut32" }
     pub fn VarUI1FromUI2(uiIn ∈ minwindef.USHORT) (pbOut ∈ minwindef.BYTE, r ∈ winnt.HRESULT) { host expr call VarUI1FromUI2(uiIn, &pbOut) stdcall lib "oleaut32" }
@@ -28,6 +39,7 @@ module windows/oleauto {
     pub fn VarI2FromI4(lIn ∈ winnt.LONG) (psOut ∈ winnt.SHORT, r ∈ winnt.HRESULT) { host expr call VarI2FromI4(lIn, &psOut) stdcall lib "oleaut32" }
     pub fn VarI2FromI8(i64In ∈ basetsd.LONG64) (psOut ∈ winnt.SHORT, r ∈ winnt.HRESULT) { host expr call VarI2FromI8(i64In, &psOut) stdcall lib "oleaut32" }
     pub fn VarI2FromCy(cyIn ∈ wtypes.CY) (psOut ∈ winnt.SHORT, r ∈ winnt.HRESULT) { host expr call VarI2FromCy(cyIn, &psOut) stdcall lib "oleaut32" }
+    pub fn VarI2FromStr(strIn ∈ Array(0..255), lcid ∈ winnt.LCID, dwFlags ∈ minwindef.ULONG) (psOut ∈ winnt.SHORT, r ∈ winnt.HRESULT) where len(strIn) >= 2 && len(strIn) % 2 == 0 && strIn[len(strIn)-1] == 0 && strIn[len(strIn)-2] == 0 ensure strIn' == strIn { host expr call VarI2FromStr(strIn, lcid, dwFlags, &psOut) stdcall lib "oleaut32" }
     pub fn VarI2FromBool(boolIn ∈ wtypes.VARIANT_BOOL) (psOut ∈ winnt.SHORT, r ∈ winnt.HRESULT) { host expr call VarI2FromBool(boolIn, &psOut) stdcall lib "oleaut32" }
     pub fn VarI2FromI1(cIn ∈ winnt.CHAR) (psOut ∈ winnt.SHORT, r ∈ winnt.HRESULT) { host expr call VarI2FromI1(cIn, &psOut) stdcall lib "oleaut32" }
     pub fn VarI2FromUI2(uiIn ∈ minwindef.USHORT) (psOut ∈ winnt.SHORT, r ∈ winnt.HRESULT) { host expr call VarI2FromUI2(uiIn, &psOut) stdcall lib "oleaut32" }
@@ -38,6 +50,7 @@ module windows/oleauto {
     pub fn VarI4FromI2(sIn ∈ winnt.SHORT) (plOut ∈ winnt.LONG, r ∈ winnt.HRESULT) { host expr call VarI4FromI2(sIn, &plOut) stdcall lib "oleaut32" }
     pub fn VarI4FromI8(i64In ∈ basetsd.LONG64) (plOut ∈ winnt.LONG, r ∈ winnt.HRESULT) { host expr call VarI4FromI8(i64In, &plOut) stdcall lib "oleaut32" }
     pub fn VarI4FromCy(cyIn ∈ wtypes.CY) (plOut ∈ winnt.LONG, r ∈ winnt.HRESULT) { host expr call VarI4FromCy(cyIn, &plOut) stdcall lib "oleaut32" }
+    pub fn VarI4FromStr(strIn ∈ Array(0..255), lcid ∈ winnt.LCID, dwFlags ∈ minwindef.ULONG) (plOut ∈ winnt.LONG, r ∈ winnt.HRESULT) where len(strIn) >= 2 && len(strIn) % 2 == 0 && strIn[len(strIn)-1] == 0 && strIn[len(strIn)-2] == 0 ensure strIn' == strIn { host expr call VarI4FromStr(strIn, lcid, dwFlags, &plOut) stdcall lib "oleaut32" }
     pub fn VarI4FromBool(boolIn ∈ wtypes.VARIANT_BOOL) (plOut ∈ winnt.LONG, r ∈ winnt.HRESULT) { host expr call VarI4FromBool(boolIn, &plOut) stdcall lib "oleaut32" }
     pub fn VarI4FromI1(cIn ∈ winnt.CHAR) (plOut ∈ winnt.LONG, r ∈ winnt.HRESULT) { host expr call VarI4FromI1(cIn, &plOut) stdcall lib "oleaut32" }
     pub fn VarI4FromUI2(uiIn ∈ minwindef.USHORT) (plOut ∈ winnt.LONG, r ∈ winnt.HRESULT) { host expr call VarI4FromUI2(uiIn, &plOut) stdcall lib "oleaut32" }
@@ -47,6 +60,7 @@ module windows/oleauto {
     pub fn VarI8FromUI1(bIn ∈ minwindef.BYTE) (pi64Out ∈ basetsd.LONG64, r ∈ winnt.HRESULT) { host expr call VarI8FromUI1(bIn, &pi64Out) stdcall lib "oleaut32" }
     pub fn VarI8FromI2(sIn ∈ winnt.SHORT) (pi64Out ∈ basetsd.LONG64, r ∈ winnt.HRESULT) { host expr call VarI8FromI2(sIn, &pi64Out) stdcall lib "oleaut32" }
     pub fn VarI8FromCy(cyIn ∈ wtypes.CY) (pi64Out ∈ basetsd.LONG64, r ∈ winnt.HRESULT) { host expr call VarI8FromCy(cyIn, &pi64Out) stdcall lib "oleaut32" }
+    pub fn VarI8FromStr(strIn ∈ Array(0..255), lcid ∈ winnt.LCID, dwFlags ∈ minwindef.ULONG) (pi64Out ∈ basetsd.LONG64, r ∈ winnt.HRESULT) where len(strIn) >= 2 && len(strIn) % 2 == 0 && strIn[len(strIn)-1] == 0 && strIn[len(strIn)-2] == 0 ensure strIn' == strIn { host expr call VarI8FromStr(strIn, lcid, dwFlags, &pi64Out) stdcall lib "oleaut32" }
     pub fn VarI8FromBool(boolIn ∈ wtypes.VARIANT_BOOL) (pi64Out ∈ basetsd.LONG64, r ∈ winnt.HRESULT) { host expr call VarI8FromBool(boolIn, &pi64Out) stdcall lib "oleaut32" }
     pub fn VarI8FromI1(cIn ∈ winnt.CHAR) (pi64Out ∈ basetsd.LONG64, r ∈ winnt.HRESULT) { host expr call VarI8FromI1(cIn, &pi64Out) stdcall lib "oleaut32" }
     pub fn VarI8FromUI2(uiIn ∈ minwindef.USHORT) (pi64Out ∈ basetsd.LONG64, r ∈ winnt.HRESULT) { host expr call VarI8FromUI2(uiIn, &pi64Out) stdcall lib "oleaut32" }
@@ -57,17 +71,30 @@ module windows/oleauto {
     pub fn VarCyFromI2(sIn ∈ winnt.SHORT) (pcyOut ∈ wtypes.CY, r ∈ winnt.HRESULT) { host expr call VarCyFromI2(sIn, &pcyOut) stdcall lib "oleaut32" }
     pub fn VarCyFromI4(lIn ∈ winnt.LONG) (pcyOut ∈ wtypes.CY, r ∈ winnt.HRESULT) { host expr call VarCyFromI4(lIn, &pcyOut) stdcall lib "oleaut32" }
     pub fn VarCyFromI8(i64In ∈ basetsd.LONG64) (pcyOut ∈ wtypes.CY, r ∈ winnt.HRESULT) { host expr call VarCyFromI8(i64In, &pcyOut) stdcall lib "oleaut32" }
+    pub fn VarCyFromStr(strIn ∈ Array(0..255), lcid ∈ winnt.LCID, dwFlags ∈ minwindef.ULONG) (pcyOut ∈ wtypes.CY, r ∈ winnt.HRESULT) where len(strIn) >= 2 && len(strIn) % 2 == 0 && strIn[len(strIn)-1] == 0 && strIn[len(strIn)-2] == 0 ensure strIn' == strIn { host expr call VarCyFromStr(strIn, lcid, dwFlags, &pcyOut) stdcall lib "oleaut32" }
     pub fn VarCyFromBool(boolIn ∈ wtypes.VARIANT_BOOL) (pcyOut ∈ wtypes.CY, r ∈ winnt.HRESULT) { host expr call VarCyFromBool(boolIn, &pcyOut) stdcall lib "oleaut32" }
     pub fn VarCyFromI1(cIn ∈ winnt.CHAR) (pcyOut ∈ wtypes.CY, r ∈ winnt.HRESULT) { host expr call VarCyFromI1(cIn, &pcyOut) stdcall lib "oleaut32" }
     pub fn VarCyFromUI2(uiIn ∈ minwindef.USHORT) (pcyOut ∈ wtypes.CY, r ∈ winnt.HRESULT) { host expr call VarCyFromUI2(uiIn, &pcyOut) stdcall lib "oleaut32" }
     pub fn VarCyFromUI4(ulIn ∈ minwindef.ULONG) (pcyOut ∈ wtypes.CY, r ∈ winnt.HRESULT) { host expr call VarCyFromUI4(ulIn, &pcyOut) stdcall lib "oleaut32" }
     pub fn VarCyFromUI8(ui64In ∈ basetsd.ULONG64) (pcyOut ∈ wtypes.CY, r ∈ winnt.HRESULT) { host expr call VarCyFromUI8(ui64In, &pcyOut) stdcall lib "oleaut32" }
     pub fn VarCyFromDec(pdecIn ∈ wtypes.DECIMAL) (pcyOut ∈ wtypes.CY, r ∈ winnt.HRESULT) { host expr call VarCyFromDec(&pdecIn, &pcyOut) stdcall lib "oleaut32" }
+    pub fn VarBstrFromUI1(bVal ∈ minwindef.BYTE, lcid ∈ winnt.LCID, dwFlags ∈ minwindef.ULONG) (pbstrOut ∈ Option(wtypes.BSTR), r ∈ winnt.HRESULT) { host expr call VarBstrFromUI1(bVal, lcid, dwFlags, &pbstrOut) stdcall lib "oleaut32" }
+    pub fn VarBstrFromI2(iVal ∈ winnt.SHORT, lcid ∈ winnt.LCID, dwFlags ∈ minwindef.ULONG) (pbstrOut ∈ Option(wtypes.BSTR), r ∈ winnt.HRESULT) { host expr call VarBstrFromI2(iVal, lcid, dwFlags, &pbstrOut) stdcall lib "oleaut32" }
+    pub fn VarBstrFromI4(lIn ∈ winnt.LONG, lcid ∈ winnt.LCID, dwFlags ∈ minwindef.ULONG) (pbstrOut ∈ Option(wtypes.BSTR), r ∈ winnt.HRESULT) { host expr call VarBstrFromI4(lIn, lcid, dwFlags, &pbstrOut) stdcall lib "oleaut32" }
+    pub fn VarBstrFromI8(i64In ∈ basetsd.LONG64, lcid ∈ winnt.LCID, dwFlags ∈ minwindef.ULONG) (pbstrOut ∈ Option(wtypes.BSTR), r ∈ winnt.HRESULT) { host expr call VarBstrFromI8(i64In, lcid, dwFlags, &pbstrOut) stdcall lib "oleaut32" }
+    pub fn VarBstrFromCy(cyIn ∈ wtypes.CY, lcid ∈ winnt.LCID, dwFlags ∈ minwindef.ULONG) (pbstrOut ∈ Option(wtypes.BSTR), r ∈ winnt.HRESULT) { host expr call VarBstrFromCy(cyIn, lcid, dwFlags, &pbstrOut) stdcall lib "oleaut32" }
+    pub fn VarBstrFromBool(boolIn ∈ wtypes.VARIANT_BOOL, lcid ∈ winnt.LCID, dwFlags ∈ minwindef.ULONG) (pbstrOut ∈ Option(wtypes.BSTR), r ∈ winnt.HRESULT) { host expr call VarBstrFromBool(boolIn, lcid, dwFlags, &pbstrOut) stdcall lib "oleaut32" }
+    pub fn VarBstrFromI1(cIn ∈ winnt.CHAR, lcid ∈ winnt.LCID, dwFlags ∈ minwindef.ULONG) (pbstrOut ∈ Option(wtypes.BSTR), r ∈ winnt.HRESULT) { host expr call VarBstrFromI1(cIn, lcid, dwFlags, &pbstrOut) stdcall lib "oleaut32" }
+    pub fn VarBstrFromUI2(uiIn ∈ minwindef.USHORT, lcid ∈ winnt.LCID, dwFlags ∈ minwindef.ULONG) (pbstrOut ∈ Option(wtypes.BSTR), r ∈ winnt.HRESULT) { host expr call VarBstrFromUI2(uiIn, lcid, dwFlags, &pbstrOut) stdcall lib "oleaut32" }
+    pub fn VarBstrFromUI4(ulIn ∈ minwindef.ULONG, lcid ∈ winnt.LCID, dwFlags ∈ minwindef.ULONG) (pbstrOut ∈ Option(wtypes.BSTR), r ∈ winnt.HRESULT) { host expr call VarBstrFromUI4(ulIn, lcid, dwFlags, &pbstrOut) stdcall lib "oleaut32" }
+    pub fn VarBstrFromUI8(ui64In ∈ basetsd.ULONG64, lcid ∈ winnt.LCID, dwFlags ∈ minwindef.ULONG) (pbstrOut ∈ Option(wtypes.BSTR), r ∈ winnt.HRESULT) { host expr call VarBstrFromUI8(ui64In, lcid, dwFlags, &pbstrOut) stdcall lib "oleaut32" }
+    pub fn VarBstrFromDec(pdecIn ∈ wtypes.DECIMAL, lcid ∈ winnt.LCID, dwFlags ∈ minwindef.ULONG) (pbstrOut ∈ Option(wtypes.BSTR), r ∈ winnt.HRESULT) { host expr call VarBstrFromDec(&pdecIn, lcid, dwFlags, &pbstrOut) stdcall lib "oleaut32" }
     pub fn VarBoolFromUI1(bIn ∈ minwindef.BYTE) (pboolOut ∈ wtypes.VARIANT_BOOL, r ∈ winnt.HRESULT) { host expr call VarBoolFromUI1(bIn, &pboolOut) stdcall lib "oleaut32" }
     pub fn VarBoolFromI2(sIn ∈ winnt.SHORT) (pboolOut ∈ wtypes.VARIANT_BOOL, r ∈ winnt.HRESULT) { host expr call VarBoolFromI2(sIn, &pboolOut) stdcall lib "oleaut32" }
     pub fn VarBoolFromI4(lIn ∈ winnt.LONG) (pboolOut ∈ wtypes.VARIANT_BOOL, r ∈ winnt.HRESULT) { host expr call VarBoolFromI4(lIn, &pboolOut) stdcall lib "oleaut32" }
     pub fn VarBoolFromI8(i64In ∈ basetsd.LONG64) (pboolOut ∈ wtypes.VARIANT_BOOL, r ∈ winnt.HRESULT) { host expr call VarBoolFromI8(i64In, &pboolOut) stdcall lib "oleaut32" }
     pub fn VarBoolFromCy(cyIn ∈ wtypes.CY) (pboolOut ∈ wtypes.VARIANT_BOOL, r ∈ winnt.HRESULT) { host expr call VarBoolFromCy(cyIn, &pboolOut) stdcall lib "oleaut32" }
+    pub fn VarBoolFromStr(strIn ∈ Array(0..255), lcid ∈ winnt.LCID, dwFlags ∈ minwindef.ULONG) (pboolOut ∈ wtypes.VARIANT_BOOL, r ∈ winnt.HRESULT) where len(strIn) >= 2 && len(strIn) % 2 == 0 && strIn[len(strIn)-1] == 0 && strIn[len(strIn)-2] == 0 ensure strIn' == strIn { host expr call VarBoolFromStr(strIn, lcid, dwFlags, &pboolOut) stdcall lib "oleaut32" }
     pub fn VarBoolFromI1(cIn ∈ winnt.CHAR) (pboolOut ∈ wtypes.VARIANT_BOOL, r ∈ winnt.HRESULT) { host expr call VarBoolFromI1(cIn, &pboolOut) stdcall lib "oleaut32" }
     pub fn VarBoolFromUI2(uiIn ∈ minwindef.USHORT) (pboolOut ∈ wtypes.VARIANT_BOOL, r ∈ winnt.HRESULT) { host expr call VarBoolFromUI2(uiIn, &pboolOut) stdcall lib "oleaut32" }
     pub fn VarBoolFromUI4(ulIn ∈ minwindef.ULONG) (pboolOut ∈ wtypes.VARIANT_BOOL, r ∈ winnt.HRESULT) { host expr call VarBoolFromUI4(ulIn, &pboolOut) stdcall lib "oleaut32" }
@@ -78,6 +105,7 @@ module windows/oleauto {
     pub fn VarI1FromI4(lIn ∈ winnt.LONG) (pcOut ∈ winnt.CHAR, r ∈ winnt.HRESULT) { host expr call VarI1FromI4(lIn, &pcOut) stdcall lib "oleaut32" }
     pub fn VarI1FromI8(i64In ∈ basetsd.LONG64) (pcOut ∈ winnt.CHAR, r ∈ winnt.HRESULT) { host expr call VarI1FromI8(i64In, &pcOut) stdcall lib "oleaut32" }
     pub fn VarI1FromCy(cyIn ∈ wtypes.CY) (pcOut ∈ winnt.CHAR, r ∈ winnt.HRESULT) { host expr call VarI1FromCy(cyIn, &pcOut) stdcall lib "oleaut32" }
+    pub fn VarI1FromStr(strIn ∈ Array(0..255), lcid ∈ winnt.LCID, dwFlags ∈ minwindef.ULONG) (pcOut ∈ winnt.CHAR, r ∈ winnt.HRESULT) where len(strIn) >= 2 && len(strIn) % 2 == 0 && strIn[len(strIn)-1] == 0 && strIn[len(strIn)-2] == 0 ensure strIn' == strIn { host expr call VarI1FromStr(strIn, lcid, dwFlags, &pcOut) stdcall lib "oleaut32" }
     pub fn VarI1FromBool(boolIn ∈ wtypes.VARIANT_BOOL) (pcOut ∈ winnt.CHAR, r ∈ winnt.HRESULT) { host expr call VarI1FromBool(boolIn, &pcOut) stdcall lib "oleaut32" }
     pub fn VarI1FromUI2(uiIn ∈ minwindef.USHORT) (pcOut ∈ winnt.CHAR, r ∈ winnt.HRESULT) { host expr call VarI1FromUI2(uiIn, &pcOut) stdcall lib "oleaut32" }
     pub fn VarI1FromUI4(ulIn ∈ minwindef.ULONG) (pcOut ∈ winnt.CHAR, r ∈ winnt.HRESULT) { host expr call VarI1FromUI4(ulIn, &pcOut) stdcall lib "oleaut32" }
@@ -88,6 +116,7 @@ module windows/oleauto {
     pub fn VarUI2FromI4(lIn ∈ winnt.LONG) (puiOut ∈ minwindef.USHORT, r ∈ winnt.HRESULT) { host expr call VarUI2FromI4(lIn, &puiOut) stdcall lib "oleaut32" }
     pub fn VarUI2FromI8(i64In ∈ basetsd.LONG64) (puiOut ∈ minwindef.USHORT, r ∈ winnt.HRESULT) { host expr call VarUI2FromI8(i64In, &puiOut) stdcall lib "oleaut32" }
     pub fn VarUI2FromCy(cyIn ∈ wtypes.CY) (puiOut ∈ minwindef.USHORT, r ∈ winnt.HRESULT) { host expr call VarUI2FromCy(cyIn, &puiOut) stdcall lib "oleaut32" }
+    pub fn VarUI2FromStr(strIn ∈ Array(0..255), lcid ∈ winnt.LCID, dwFlags ∈ minwindef.ULONG) (puiOut ∈ minwindef.USHORT, r ∈ winnt.HRESULT) where len(strIn) >= 2 && len(strIn) % 2 == 0 && strIn[len(strIn)-1] == 0 && strIn[len(strIn)-2] == 0 ensure strIn' == strIn { host expr call VarUI2FromStr(strIn, lcid, dwFlags, &puiOut) stdcall lib "oleaut32" }
     pub fn VarUI2FromBool(boolIn ∈ wtypes.VARIANT_BOOL) (puiOut ∈ minwindef.USHORT, r ∈ winnt.HRESULT) { host expr call VarUI2FromBool(boolIn, &puiOut) stdcall lib "oleaut32" }
     pub fn VarUI2FromI1(cIn ∈ winnt.CHAR) (puiOut ∈ minwindef.USHORT, r ∈ winnt.HRESULT) { host expr call VarUI2FromI1(cIn, &puiOut) stdcall lib "oleaut32" }
     pub fn VarUI2FromUI4(ulIn ∈ minwindef.ULONG) (puiOut ∈ minwindef.USHORT, r ∈ winnt.HRESULT) { host expr call VarUI2FromUI4(ulIn, &puiOut) stdcall lib "oleaut32" }
@@ -98,6 +127,7 @@ module windows/oleauto {
     pub fn VarUI4FromI4(lIn ∈ winnt.LONG) (pulOut ∈ minwindef.ULONG, r ∈ winnt.HRESULT) { host expr call VarUI4FromI4(lIn, &pulOut) stdcall lib "oleaut32" }
     pub fn VarUI4FromI8(i64In ∈ basetsd.LONG64) (plOut ∈ minwindef.ULONG, r ∈ winnt.HRESULT) { host expr call VarUI4FromI8(i64In, &plOut) stdcall lib "oleaut32" }
     pub fn VarUI4FromCy(cyIn ∈ wtypes.CY) (pulOut ∈ minwindef.ULONG, r ∈ winnt.HRESULT) { host expr call VarUI4FromCy(cyIn, &pulOut) stdcall lib "oleaut32" }
+    pub fn VarUI4FromStr(strIn ∈ Array(0..255), lcid ∈ winnt.LCID, dwFlags ∈ minwindef.ULONG) (pulOut ∈ minwindef.ULONG, r ∈ winnt.HRESULT) where len(strIn) >= 2 && len(strIn) % 2 == 0 && strIn[len(strIn)-1] == 0 && strIn[len(strIn)-2] == 0 ensure strIn' == strIn { host expr call VarUI4FromStr(strIn, lcid, dwFlags, &pulOut) stdcall lib "oleaut32" }
     pub fn VarUI4FromBool(boolIn ∈ wtypes.VARIANT_BOOL) (pulOut ∈ minwindef.ULONG, r ∈ winnt.HRESULT) { host expr call VarUI4FromBool(boolIn, &pulOut) stdcall lib "oleaut32" }
     pub fn VarUI4FromI1(cIn ∈ winnt.CHAR) (pulOut ∈ minwindef.ULONG, r ∈ winnt.HRESULT) { host expr call VarUI4FromI1(cIn, &pulOut) stdcall lib "oleaut32" }
     pub fn VarUI4FromUI2(uiIn ∈ minwindef.USHORT) (pulOut ∈ minwindef.ULONG, r ∈ winnt.HRESULT) { host expr call VarUI4FromUI2(uiIn, &pulOut) stdcall lib "oleaut32" }
@@ -107,6 +137,7 @@ module windows/oleauto {
     pub fn VarUI8FromI2(sIn ∈ winnt.SHORT) (pi64Out ∈ basetsd.ULONG64, r ∈ winnt.HRESULT) { host expr call VarUI8FromI2(sIn, &pi64Out) stdcall lib "oleaut32" }
     pub fn VarUI8FromI8(ui64In ∈ basetsd.LONG64) (pi64Out ∈ basetsd.ULONG64, r ∈ winnt.HRESULT) { host expr call VarUI8FromI8(ui64In, &pi64Out) stdcall lib "oleaut32" }
     pub fn VarUI8FromCy(cyIn ∈ wtypes.CY) (pi64Out ∈ basetsd.ULONG64, r ∈ winnt.HRESULT) { host expr call VarUI8FromCy(cyIn, &pi64Out) stdcall lib "oleaut32" }
+    pub fn VarUI8FromStr(strIn ∈ Array(0..255), lcid ∈ winnt.LCID, dwFlags ∈ minwindef.ULONG) (pi64Out ∈ basetsd.ULONG64, r ∈ winnt.HRESULT) where len(strIn) >= 2 && len(strIn) % 2 == 0 && strIn[len(strIn)-1] == 0 && strIn[len(strIn)-2] == 0 ensure strIn' == strIn { host expr call VarUI8FromStr(strIn, lcid, dwFlags, &pi64Out) stdcall lib "oleaut32" }
     pub fn VarUI8FromBool(boolIn ∈ wtypes.VARIANT_BOOL) (pi64Out ∈ basetsd.ULONG64, r ∈ winnt.HRESULT) { host expr call VarUI8FromBool(boolIn, &pi64Out) stdcall lib "oleaut32" }
     pub fn VarUI8FromI1(cIn ∈ winnt.CHAR) (pi64Out ∈ basetsd.ULONG64, r ∈ winnt.HRESULT) { host expr call VarUI8FromI1(cIn, &pi64Out) stdcall lib "oleaut32" }
     pub fn VarUI8FromUI2(uiIn ∈ minwindef.USHORT) (pi64Out ∈ basetsd.ULONG64, r ∈ winnt.HRESULT) { host expr call VarUI8FromUI2(uiIn, &pi64Out) stdcall lib "oleaut32" }
@@ -117,6 +148,7 @@ module windows/oleauto {
     pub fn VarDecFromI4(lIn ∈ winnt.LONG) (pdecOut ∈ wtypes.DECIMAL, r ∈ winnt.HRESULT) { host expr call VarDecFromI4(lIn, &pdecOut) stdcall lib "oleaut32" }
     pub fn VarDecFromI8(i64In ∈ basetsd.LONG64) (pdecOut ∈ wtypes.DECIMAL, r ∈ winnt.HRESULT) { host expr call VarDecFromI8(i64In, &pdecOut) stdcall lib "oleaut32" }
     pub fn VarDecFromCy(cyIn ∈ wtypes.CY) (pdecOut ∈ wtypes.DECIMAL, r ∈ winnt.HRESULT) { host expr call VarDecFromCy(cyIn, &pdecOut) stdcall lib "oleaut32" }
+    pub fn VarDecFromStr(strIn ∈ Array(0..255), lcid ∈ winnt.LCID, dwFlags ∈ minwindef.ULONG) (pdecOut ∈ wtypes.DECIMAL, r ∈ winnt.HRESULT) where len(strIn) >= 2 && len(strIn) % 2 == 0 && strIn[len(strIn)-1] == 0 && strIn[len(strIn)-2] == 0 ensure strIn' == strIn { host expr call VarDecFromStr(strIn, lcid, dwFlags, &pdecOut) stdcall lib "oleaut32" }
     pub fn VarDecFromBool(boolIn ∈ wtypes.VARIANT_BOOL) (pdecOut ∈ wtypes.DECIMAL, r ∈ winnt.HRESULT) { host expr call VarDecFromBool(boolIn, &pdecOut) stdcall lib "oleaut32" }
     pub fn VarDecFromI1(cIn ∈ winnt.CHAR) (pdecOut ∈ wtypes.DECIMAL, r ∈ winnt.HRESULT) { host expr call VarDecFromI1(cIn, &pdecOut) stdcall lib "oleaut32" }
     pub fn VarDecFromUI2(uiIn ∈ minwindef.USHORT) (pdecOut ∈ wtypes.DECIMAL, r ∈ winnt.HRESULT) { host expr call VarDecFromUI2(uiIn, &pdecOut) stdcall lib "oleaut32" }
@@ -143,9 +175,15 @@ module windows/oleauto {
     pub fn VarCyNeg(cyIn ∈ wtypes.CY) (pcyResult ∈ wtypes.CY, r ∈ winnt.HRESULT) { host expr call VarCyNeg(cyIn, &pcyResult) stdcall lib "oleaut32" }
     pub fn VarCyRound(cyIn ∈ wtypes.CY, cDecimals ∈ minwindef.INT) (pcyResult ∈ wtypes.CY, r ∈ winnt.HRESULT) { host expr call VarCyRound(cyIn, cDecimals, &pcyResult) stdcall lib "oleaut32" }
     pub fn VarCyCmp(cyLeft ∈ wtypes.CY, cyRight ∈ wtypes.CY) (r ∈ winnt.HRESULT) { host expr call VarCyCmp stdcall lib "oleaut32" }
-    pub fn VarTokenizeFormatString(pstrFormat ∈ Option(ptr), rgbTok ∈ Array(0..255) inout, iFirstDay ∈ minwindef.INT, iFirstWeek ∈ minwindef.INT, lcid ∈ winnt.LCID, pcbActual ∈ Option(ptr)) (r ∈ winnt.HRESULT) where len(rgbTok) <= 2^31-1 { host expr call VarTokenizeFormatString(pstrFormat, rgbTok, len(rgbTok), iFirstDay, iFirstWeek, lcid, pcbActual) stdcall lib "oleaut32" }
-    pub fn VarTokenizeFormatString_pcbActual(pstrFormat ∈ Option(ptr), rgbTok ∈ Array(0..255) inout, iFirstDay ∈ minwindef.INT, iFirstWeek ∈ minwindef.INT, lcid ∈ winnt.LCID, pcbActual ∈ minwindef.INT inout) (r ∈ winnt.HRESULT) where len(rgbTok) <= 2^31-1 { host expr call VarTokenizeFormatString(pstrFormat, rgbTok, len(rgbTok), iFirstDay, iFirstWeek, lcid, &pcbActual) stdcall lib "oleaut32" }
+    pub fn VarBstrCat(bstrLeft ∈ wtypes.BSTR, bstrRight ∈ wtypes.BSTR) (pbstrResult ∈ Option(wtypes.BSTR), r ∈ winnt.HRESULT) { host expr call VarBstrCat(bstrLeft, bstrRight, &pbstrResult) stdcall lib "oleaut32" }
+    pub fn VarBstrCmp(bstrLeft ∈ wtypes.BSTR, bstrRight ∈ wtypes.BSTR, lcid ∈ winnt.LCID, dwFlags ∈ minwindef.ULONG) (r ∈ winnt.HRESULT) { host expr call VarBstrCmp stdcall lib "oleaut32" }
+    pub fn VarWeekdayName(iWeekday ∈ minwindef.INT, fAbbrev ∈ minwindef.INT, iFirstDay ∈ minwindef.INT, dwFlags ∈ minwindef.ULONG) (pbstrOut ∈ Option(wtypes.BSTR), r ∈ winnt.HRESULT) { host expr call VarWeekdayName(iWeekday, fAbbrev, iFirstDay, dwFlags, &pbstrOut) stdcall lib "oleaut32" }
+    pub fn VarMonthName(iMonth ∈ minwindef.INT, fAbbrev ∈ minwindef.INT, dwFlags ∈ minwindef.ULONG) (pbstrOut ∈ Option(wtypes.BSTR), r ∈ winnt.HRESULT) { host expr call VarMonthName(iMonth, fAbbrev, dwFlags, &pbstrOut) stdcall lib "oleaut32" }
+    pub fn VarTokenizeFormatString(pstrFormat ∈ Array(0..255), rgbTok ∈ Array(0..255) inout, iFirstDay ∈ minwindef.INT, iFirstWeek ∈ minwindef.INT, lcid ∈ winnt.LCID, pcbActual ∈ Option(ptr)) (r ∈ winnt.HRESULT) where len(pstrFormat) >= 2 && len(pstrFormat) % 2 == 0 && pstrFormat[len(pstrFormat)-1] == 0 && pstrFormat[len(pstrFormat)-2] == 0 && len(rgbTok) <= 2^31-1 ensure pstrFormat' == pstrFormat { host expr call VarTokenizeFormatString(pstrFormat, rgbTok, len(rgbTok), iFirstDay, iFirstWeek, lcid, pcbActual) stdcall lib "oleaut32" }
+    pub fn VarTokenizeFormatString_pcbActual(pstrFormat ∈ Array(0..255), rgbTok ∈ Array(0..255) inout, iFirstDay ∈ minwindef.INT, iFirstWeek ∈ minwindef.INT, lcid ∈ winnt.LCID, pcbActual ∈ minwindef.INT inout) (r ∈ winnt.HRESULT) where len(pstrFormat) >= 2 && len(pstrFormat) % 2 == 0 && pstrFormat[len(pstrFormat)-1] == 0 && pstrFormat[len(pstrFormat)-2] == 0 && len(rgbTok) <= 2^31-1 ensure pstrFormat' == pstrFormat { host expr call VarTokenizeFormatString(pstrFormat, rgbTok, len(rgbTok), iFirstDay, iFirstWeek, lcid, &pcbActual) stdcall lib "oleaut32" }
+    pub fn VarTokenizeFormatString_null(rgbTok ∈ Array(0..255) inout, iFirstDay ∈ minwindef.INT, iFirstWeek ∈ minwindef.INT, lcid ∈ winnt.LCID, pcbActual ∈ Option(ptr)) (r ∈ winnt.HRESULT) where len(rgbTok) <= 2^31-1 { host expr call VarTokenizeFormatString(NULL, rgbTok, len(rgbTok), iFirstDay, iFirstWeek, lcid, pcbActual) stdcall lib "oleaut32" }
     pub fn LHashValOfNameSysA(syskind ∈ oaidl.SYSKIND, lcid ∈ winnt.LCID, szName ∈ String) (r ∈ minwindef.ULONG) where nulfree(szName) { host expr call LHashValOfNameSysA stdcall lib "oleaut32" }
+    pub fn QueryPathOfRegTypeLib(guid ∈ guiddef.GUID, wMaj ∈ minwindef.USHORT, wMin ∈ minwindef.USHORT, lcid ∈ winnt.LCID) (lpbstrPathName ∈ Option(wtypes.BSTR), r ∈ winnt.HRESULT) { host expr call QueryPathOfRegTypeLib(&guid, wMaj, wMin, lcid, &lpbstrPathName) stdcall lib "oleaut32" }
     pub fn UnRegisterTypeLib(libID ∈ guiddef.GUID, wVerMajor ∈ minwindef.WORD, wVerMinor ∈ minwindef.WORD, lcid ∈ winnt.LCID, syskind ∈ oaidl.SYSKIND) (r ∈ winnt.HRESULT) { host expr call UnRegisterTypeLib(&libID, wVerMajor, wVerMinor, lcid, syskind) stdcall lib "oleaut32" }
     pub fn UnRegisterTypeLibForUser(libID ∈ guiddef.GUID, wMajorVerNum ∈ minwindef.WORD, wMinorVerNum ∈ minwindef.WORD, lcid ∈ winnt.LCID, syskind ∈ oaidl.SYSKIND) (r ∈ winnt.HRESULT) { host expr call UnRegisterTypeLibForUser(&libID, wMajorVerNum, wMinorVerNum, lcid, syskind) stdcall lib "oleaut32" }
     pub fn RevokeActiveObject(dwRegister ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) { host expr call RevokeActiveObject(dwRegister, NULL) stdcall lib "oleaut32" }
@@ -228,14 +266,14 @@ module windows/oleauto {
 }
 // left out, DISPPARAMS: it holds an address, and a program has none to give: DispGetParam
 // left out, SAFEARRAY: its last field, rgsabound, is as long as the rest of it: BstrFromVector, SafeArrayAccessData, SafeArrayAddRef, SafeArrayAllocData, SafeArrayCopy, SafeArrayCopyData, SafeArrayDestroy, SafeArrayDestroyData, SafeArrayDestroyDescriptor, SafeArrayGetDim, SafeArrayGetElement, SafeArrayGetElemsize, SafeArrayGetIID, SafeArrayGetLBound, SafeArrayGetRecordInfo, SafeArrayGetUBound, SafeArrayGetVartype, SafeArrayLock, SafeArrayPtrOfIndex, SafeArrayPutElement, SafeArrayRedim, SafeArrayReleaseDescriptor, SafeArraySetIID, SafeArraySetRecordInfo, SafeArrayUnaccessData, SafeArrayUnlock
-// left out, SAL says _GrouP_ of a pointer, and no more: SysFreeString
-// left out, UTF-16 text: CreateTypeLib, CreateTypeLib2, LHashValOfNameSys, LoadTypeLib, LoadTypeLibEx, SysAddRefString, SysReleaseString, VarBoolFromStr, VarBstrCat, VarBstrCmp, VarCyFromStr, VarDateFromStr, VarDecFromStr, VarI1FromStr, VarI2FromStr, VarI4FromStr, VarI8FromStr, VarParseNumFromStr, VarR4FromStr, VarR8FromStr, VarUI1FromStr, VarUI2FromStr, VarUI4FromStr, VarUI8FromStr, VectorFromBstr
 // left out, VARIANT: it differs between x86_64 and i686: VarAbs, VarAdd, VarAnd, VarCat, VarCmp, VarDiv, VarEqv, VarFix, VarFormat, VarFormatCurrency, VarFormatDateTime, VarFormatFromTokens, VarFormatNumber, VarFormatPercent, VarIdiv, VarImp, VarInt, VarMod, VarMul, VarNeg, VarNot, VarOr, VarPow, VarRound, VarSub, VarXor, VariantChangeType, VariantChangeTypeEx, VariantClear, VariantCopy, VariantCopyInd, VariantInit
 // left out, a COM interface: CreateErrorInfo, CreateStdDispatch, DispGetIDsOfNames, GetErrorInfo, GetRecordInfoFromTypeInfo, RegisterActiveObject, RegisterTypeLib, RegisterTypeLibForUser, VarBoolFromDisp, VarBstrFromDisp, VarCyFromDisp, VarDateFromDisp, VarDecFromDisp, VarI1FromDisp, VarI2FromDisp, VarI4FromDisp, VarI8FromDisp, VarR4FromDisp, VarR8FromDisp, VarUI1FromDisp, VarUI2FromDisp, VarUI4FromDisp, VarUI8FromDisp
-// left out, a count written pnumprs->cDig: VarNumFromParseNum
-// left out, a floating-point number, which no C call takes here: DosDateTimeToVariantTime, SystemTimeToVariantTime, VarBoolFromDate, VarBoolFromR4, VarBoolFromR8, VarBstrFromDate, VarBstrFromR4, VarBstrFromR8, VarCyCmpR8, VarCyFromDate, VarCyFromR4, VarCyFromR8, VarDateFromBool, VarDateFromCy, VarDateFromDec, VarDateFromI1, VarDateFromI2, VarDateFromI4, VarDateFromI8, VarDateFromR4, VarDateFromR8, VarDateFromUI1, VarDateFromUI2, VarDateFromUI4, VarDateFromUI8, VarDateFromUdate, VarDateFromUdateEx, VarDecCmpR8, VarDecFromDate, VarDecFromR4, VarDecFromR8, VarI1FromDate, VarI1FromR4, VarI1FromR8, VarI2FromDate, VarI2FromR4, VarI2FromR8, VarI4FromDate, VarI4FromR4, VarI4FromR8, VarI8FromDate, VarI8FromR4, VarI8FromR8, VarR4CmpR8, VarR4FromBool, VarR4FromDate, VarR4FromDec, VarR4FromI1, VarR4FromI2, VarR4FromI4, VarR4FromI8, VarR4FromR8, VarR4FromUI1, VarR4FromUI2, VarR4FromUI4, VarR4FromUI8, VarR8FromBool, VarR8FromDate, VarR8FromDec, VarR8FromI2, VarR8FromI4, VarR8FromI8, VarR8FromR4, VarR8FromUI1, VarR8FromUI2, VarR8FromUI4, VarR8FromUI8, VarR8Pow, VarR8Round, VarUI1FromDate, VarUI1FromR4, VarUI1FromR8, VarUI2FromDate, VarUI2FromR4, VarUI2FromR8, VarUI4FromDate, VarUI4FromR4, VarUI4FromR8, VarUI8FromDate, VarUI8FromR4, VarUI8FromR8, VarUdateFromDate, VariantTimeToDosDateTime, VariantTimeToSystemTime
+// left out, a count written pnumprs->cDig: VarNumFromParseNum, VarParseNumFromStr
+// left out, a floating-point number, which no C call takes here: DosDateTimeToVariantTime, SystemTimeToVariantTime, VarBoolFromDate, VarBoolFromR4, VarBoolFromR8, VarBstrFromDate, VarBstrFromR4, VarBstrFromR8, VarCyCmpR8, VarCyFromDate, VarCyFromR4, VarCyFromR8, VarDateFromBool, VarDateFromCy, VarDateFromDec, VarDateFromI1, VarDateFromI2, VarDateFromI4, VarDateFromI8, VarDateFromR4, VarDateFromR8, VarDateFromStr, VarDateFromUI1, VarDateFromUI2, VarDateFromUI4, VarDateFromUI8, VarDateFromUdate, VarDateFromUdateEx, VarDecCmpR8, VarDecFromDate, VarDecFromR4, VarDecFromR8, VarI1FromDate, VarI1FromR4, VarI1FromR8, VarI2FromDate, VarI2FromR4, VarI2FromR8, VarI4FromDate, VarI4FromR4, VarI4FromR8, VarI8FromDate, VarI8FromR4, VarI8FromR8, VarR4CmpR8, VarR4FromBool, VarR4FromDate, VarR4FromDec, VarR4FromI1, VarR4FromI2, VarR4FromI4, VarR4FromI8, VarR4FromR8, VarR4FromStr, VarR4FromUI1, VarR4FromUI2, VarR4FromUI4, VarR4FromUI8, VarR8FromBool, VarR8FromDate, VarR8FromDec, VarR8FromI2, VarR8FromI4, VarR8FromI8, VarR8FromR4, VarR8FromStr, VarR8FromUI1, VarR8FromUI2, VarR8FromUI4, VarR8FromUI8, VarR8Pow, VarR8Round, VarUI1FromDate, VarUI1FromR4, VarUI1FromR8, VarUI2FromDate, VarUI2FromR4, VarUI2FromR8, VarUI4FromDate, VarUI4FromR4, VarUI4FromR8, VarUI8FromDate, VarUI8FromR4, VarUI8FromR8, VarUdateFromDate, VariantTimeToDosDateTime, VariantTimeToSystemTime
+// left out, a handle of the program's written again through a pointer: SysReAllocString, SysReAllocStringLen
 // left out, a pointer to what the header does not say: SafeArrayCreateEx, SafeArrayCreateVectorEx, SafeArrayReleaseData
-// left out, a pointer whose direction the header does not say: ClearCustData, CreateDispTypeInfo, DispInvoke, GetActiveObject, GetRecordInfoFromGuids, LoadRegTypeLib, VarR4FromCy, VarR8FromCy, VarR8FromI1
+// left out, a pointer whose direction the header does not say: ClearCustData, CreateDispTypeInfo, CreateTypeLib, CreateTypeLib2, DispInvoke, GetActiveObject, GetRecordInfoFromGuids, LoadRegTypeLib, LoadTypeLib, LoadTypeLibEx, VarR4FromCy, VarR8FromCy, VarR8FromI1
 // left out, a table of addresses: DispCallFunc
-// left out, an address answered through a pointer: GetAltMonthNames, QueryPathOfRegTypeLib, SafeArrayAllocDescriptor, SafeArrayAllocDescriptorEx, SysReAllocString, SysReAllocStringLen, VarBstrFromBool, VarBstrFromCy, VarBstrFromDec, VarBstrFromI1, VarBstrFromI2, VarBstrFromI4, VarBstrFromI8, VarBstrFromUI1, VarBstrFromUI2, VarBstrFromUI4, VarBstrFromUI8, VarMonthName, VarWeekdayName
-// left out, it answers an address: SafeArrayCreate, SafeArrayCreateVector, SysAllocString, SysAllocStringByteLen, SysAllocStringLen
+// left out, an address answered through a pointer: GetAltMonthNames, SafeArrayAllocDescriptor, SafeArrayAllocDescriptorEx, VectorFromBstr
+// left out, characters, and the header does not say where they end: LHashValOfNameSys
+// left out, it answers an address: SafeArrayCreate, SafeArrayCreateVector

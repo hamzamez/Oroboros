@@ -10,6 +10,8 @@ module windows/mfobjects {
     repr MFOffset c(fract, value)
     pub set MFRatio = record { Numerator ∈ minwindef.DWORD, Denominator ∈ minwindef.DWORD }
     repr MFRatio c(Numerator, Denominator)
+    pub set MFT_REGISTER_TYPE_INFO = record { guidMajorType ∈ guiddef.GUID, guidSubtype ∈ guiddef.GUID }
+    repr MFT_REGISTER_TYPE_INFO c(guidMajorType, guidSubtype)
     pub set MFVideoArea = record { OffsetX ∈ MFOffset, OffsetY ∈ MFOffset, Area ∈ windef.SIZE }
     repr MFVideoArea c(OffsetX, OffsetY, Area)
     pub set MFVideoChromaSubsampling = -2^31..2^31-1

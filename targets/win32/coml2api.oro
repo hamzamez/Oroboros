@@ -1,0 +1,49 @@
+// coml2api.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/coml2api.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/coml2api {
+    use windows/guiddef
+    use windows/minwindef
+    use windows/winnt
+    pub fn StgIsStorageFile(pwcsName ∈ Array(0..255)) (r ∈ winnt.HRESULT) where len(pwcsName) >= 2 && len(pwcsName) % 2 == 0 && pwcsName[len(pwcsName)-1] == 0 && pwcsName[len(pwcsName)-2] == 0 ensure pwcsName' == pwcsName { host expr call StgIsStorageFile stdcall lib "ole32" }
+    pub fn StgSetTimes(lpszName ∈ Array(0..255), pctime ∈ Option(ptr), patime ∈ Option(ptr), pmtime ∈ Option(ptr)) (r ∈ winnt.HRESULT) where len(lpszName) >= 2 && len(lpszName) % 2 == 0 && lpszName[len(lpszName)-1] == 0 && lpszName[len(lpszName)-2] == 0 ensure lpszName' == lpszName { host expr call StgSetTimes stdcall lib "ole32" }
+    pub fn StgSetTimes_pctime(lpszName ∈ Array(0..255), pctime ∈ minwindef.FILETIME, patime ∈ Option(ptr), pmtime ∈ Option(ptr)) (r ∈ winnt.HRESULT) where len(lpszName) >= 2 && len(lpszName) % 2 == 0 && lpszName[len(lpszName)-1] == 0 && lpszName[len(lpszName)-2] == 0 ensure lpszName' == lpszName { host expr call StgSetTimes(lpszName, &pctime, patime, pmtime) stdcall lib "ole32" }
+    pub fn StgSetTimes_patime(lpszName ∈ Array(0..255), pctime ∈ Option(ptr), patime ∈ minwindef.FILETIME, pmtime ∈ Option(ptr)) (r ∈ winnt.HRESULT) where len(lpszName) >= 2 && len(lpszName) % 2 == 0 && lpszName[len(lpszName)-1] == 0 && lpszName[len(lpszName)-2] == 0 ensure lpszName' == lpszName { host expr call StgSetTimes(lpszName, pctime, &patime, pmtime) stdcall lib "ole32" }
+    pub fn StgSetTimes_pmtime(lpszName ∈ Array(0..255), pctime ∈ Option(ptr), patime ∈ Option(ptr), pmtime ∈ minwindef.FILETIME) (r ∈ winnt.HRESULT) where len(lpszName) >= 2 && len(lpszName) % 2 == 0 && lpszName[len(lpszName)-1] == 0 && lpszName[len(lpszName)-2] == 0 ensure lpszName' == lpszName { host expr call StgSetTimes(lpszName, pctime, patime, &pmtime) stdcall lib "ole32" }
+    pub fn FmtIdToPropStgName(pfmtid ∈ guiddef.GUID, oszName ∈ Array(0..255) inout) (r ∈ winnt.HRESULT) where len(oszName) >= 64 { host expr call FmtIdToPropStgName(&pfmtid, oszName) stdcall lib "ole32" }
+    pub fn PropStgNameToFmtId(oszName ∈ Array(0..255)) (pfmtid ∈ guiddef.GUID, r ∈ winnt.HRESULT) where len(oszName) >= 2 && len(oszName) % 2 == 0 && oszName[len(oszName)-1] == 0 && oszName[len(oszName)-2] == 0 ensure oszName' == oszName { host expr call PropStgNameToFmtId(oszName, &pfmtid) stdcall lib "ole32" }
+    pub fn ReadClassStg(pStg ∈ Option(ptr)) (pclsid ∈ guiddef.GUID, r ∈ winnt.HRESULT) { host expr call ReadClassStg(pStg, &pclsid) stdcall lib "ole32" }
+    pub fn WriteClassStg(pStg ∈ Option(ptr), rclsid ∈ guiddef.GUID) (r ∈ winnt.HRESULT) { host expr call WriteClassStg(pStg, &rclsid) stdcall lib "ole32" }
+    pub fn ReadClassStm(pStm ∈ Option(ptr)) (pclsid ∈ guiddef.GUID, r ∈ winnt.HRESULT) { host expr call ReadClassStm(pStm, &pclsid) stdcall lib "ole32" }
+    pub fn WriteClassStm(pStm ∈ Option(ptr), rclsid ∈ guiddef.GUID) (r ∈ winnt.HRESULT) { host expr call WriteClassStm(pStm, &rclsid) stdcall lib "ole32" }
+    pub fn GetHGlobalFromILockBytes(plkbyt ∈ Option(ptr)) (phglobal ∈ Option(minwindef.HGLOBAL), r ∈ winnt.HRESULT) { host expr call GetHGlobalFromILockBytes(plkbyt, &phglobal) stdcall lib "ole32" }
+    pub fn GetConvertStg(pStg ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call GetConvertStg stdcall lib "ole32" }
+    pub CWCSTORAGENAME = 32
+    pub STGM_DIRECT = 0
+    pub STGM_TRANSACTED = 65536
+    pub STGM_SIMPLE = 134217728
+    pub STGM_READ = 0
+    pub STGM_WRITE = 1
+    pub STGM_READWRITE = 2
+    pub STGM_SHARE_DENY_NONE = 64
+    pub STGM_SHARE_DENY_READ = 48
+    pub STGM_SHARE_DENY_WRITE = 32
+    pub STGM_SHARE_EXCLUSIVE = 16
+    pub STGM_PRIORITY = 262144
+    pub STGM_DELETEONRELEASE = 67108864
+    pub STGM_NOSCRATCH = 1048576
+    pub STGM_CREATE = 4096
+    pub STGM_CONVERT = 131072
+    pub STGM_FAILIFTHERE = 0
+    pub STGM_NOSNAPSHOT = 2097152
+    pub STGM_DIRECT_SWMR = 4194304
+    pub STGFMT_STORAGE = 0
+    pub STGFMT_NATIVE = 1
+    pub STGFMT_FILE = 3
+    pub STGFMT_ANY = 4
+    pub STGFMT_DOCFILE = 5
+    pub STGFMT_DOCUMENT = 0
+    pub STGOPTIONS_VERSION = 2
+    pub CCH_MAX_PROPSTG_NAME = 31
+}
+// left out, a COM interface: CreateILockBytesOnHGlobal, StgCreateDocfile, StgCreateDocfileOnILockBytes, StgCreatePropSetStg, StgCreatePropStg, StgIsStorageILockBytes, StgOpenPropStg, StgOpenStorage, StgOpenStorageOnILockBytes
+// left out, an address answered through a pointer: StgCreateStorageEx, StgOpenStorageEx

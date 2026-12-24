@@ -20,3 +20,30 @@ fn	GetHGlobalFromILockBytes	dll=ole32 x86=8	_Check_return_ extern __declspec(dll
 fn	CreateILockBytesOnHGlobal	dll=ole32 x86=12	_Check_return_ extern __declspec(dllimport) HRESULT __stdcall CreateILockBytesOnHGlobal(_In_opt_ HGLOBAL hGlobal, _In_ BOOL fDeleteOnRelease, _Outptr_ LPLOCKBYTES *pplkbyt)
 fn	GetConvertStg	dll=ole32 x86=4	extern __declspec(dllimport) HRESULT __stdcall GetConvertStg(_In_ LPSTORAGE pStg)
 type	STGOPTIONS	pack=8	typedef struct tagSTGOPTIONS { USHORT usVersion; USHORT reserved; ULONG ulSectorSize; const WCHAR *pwcsTemplateFile; } STGOPTIONS
+const	CWCSTORAGENAME	32
+const	STGM_DIRECT	0
+const	STGM_TRANSACTED	65536
+const	STGM_SIMPLE	134217728
+const	STGM_READ	0
+const	STGM_WRITE	1
+const	STGM_READWRITE	2
+const	STGM_SHARE_DENY_NONE	64
+const	STGM_SHARE_DENY_READ	48
+const	STGM_SHARE_DENY_WRITE	32
+const	STGM_SHARE_EXCLUSIVE	16
+const	STGM_PRIORITY	262144
+const	STGM_DELETEONRELEASE	67108864
+const	STGM_NOSCRATCH	1048576
+const	STGM_CREATE	4096
+const	STGM_CONVERT	131072
+const	STGM_FAILIFTHERE	0
+const	STGM_NOSNAPSHOT	2097152
+const	STGM_DIRECT_SWMR	4194304
+const	STGFMT_STORAGE	0
+const	STGFMT_NATIVE	1
+const	STGFMT_FILE	3
+const	STGFMT_ANY	4
+const	STGFMT_DOCFILE	5
+const	STGFMT_DOCUMENT	0
+const	STGOPTIONS_VERSION	2
+const	CCH_MAX_PROPSTG_NAME	31

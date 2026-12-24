@@ -121,9 +121,7 @@ module windows/winternl {
     pub MaxKeySetInfoClass = 6
     pub WinStationInformation = 8
 }
-// left out, IO_STATUS_BLOCK: it holds a union no one member of which says it whole: NtNotifyChangeMultipleKeys
-// left out, KEY_VALUE_ENTRY: it holds an address, and a program has none to give: NtQueryMultipleValueKey
-// left out, LSA_UNICODE_STRING: it holds an address, and a program has none to give: NtRenameKey
-// left out, a pointer whose direction the header does not say: RtlAnsiStringToUnicodeString, RtlConvertSidToUnicodeString, RtlFreeAnsiString, RtlFreeOemString, RtlFreeUnicodeString, RtlInitAnsiString, RtlInitAnsiStringEx, RtlInitString, RtlInitStringEx, RtlInitUnicodeString, RtlUnicodeStringToAnsiString, RtlUnicodeStringToOemString
+// left out, a pointer whose direction the header does not say: RtlFreeAnsiString, RtlFreeOemString, RtlInitAnsiString, RtlInitAnsiStringEx, RtlInitString, RtlInitStringEx
 // left out, characters, and the header does not say where they end: RtlCharToInteger
-// left out, the header says IN or OUT of it, and not that it is one: NtCreateFile, NtDeviceIoControlFile, NtOpenFile, RtlIsNameLegalDOS8Dot3
+// left out, its UNICODE_STRING is not the one another header has by that name: NtCreateFile, NtNotifyChangeMultipleKeys, NtOpenFile, NtQueryMultipleValueKey, NtRenameKey, RtlAnsiStringToUnicodeString, RtlConvertSidToUnicodeString, RtlFreeUnicodeString, RtlInitUnicodeString, RtlIsNameLegalDOS8Dot3, RtlUnicodeStringToAnsiString, RtlUnicodeStringToOemString
+// left out, the header says IN or OUT of it, and not that it is one: NtDeviceIoControlFile

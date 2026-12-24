@@ -7,3 +7,28 @@ fn	ExportRSoPData	dll=gpedit x86=8	__declspec(dllimport) HRESULT __stdcall Expor
 type	GROUP_POLICY_OBJECT_TYPE,PGROUP_POLICY_OBJECT_TYPE		typedef enum _GROUP_POLICY_OBJECT_TYPE { GPOTypeLocal = 0, GPOTypeRemote, GPOTypeDS, GPOTypeLocalUser, GPOTypeLocalGroup } GROUP_POLICY_OBJECT_TYPE, *PGROUP_POLICY_OBJECT_TYPE
 type	GROUP_POLICY_HINT_TYPE,PGROUP_POLICY_HINT_TYPE		typedef enum _GROUP_POLICY_HINT_TYPE { GPHintUnknown = 0, GPHintMachine, GPHintSite, GPHintDomain, GPHintOrganizationalUnit, } GROUP_POLICY_HINT_TYPE, *PGROUP_POLICY_HINT_TYPE
 type	GPOBROWSEINFO,LPGPOBROWSEINFO		typedef struct tag_GPOBROWSEINFO { DWORD dwSize; DWORD dwFlags; HWND hwndOwner; LPOLESTR lpTitle; LPOLESTR lpInitialOU; _Field_size_(dwDSPathSize) LPOLESTR lpDSPath; DWORD dwDSPathSize; _Field_size_bytes_(dwNameSize) LPOLESTR lpName; DWORD dwNameSize; GROUP_POLICY_OBJECT_TYPE gpoType; GROUP_POLICY_HINT_TYPE gpoHint; } GPOBROWSEINFO, *LPGPOBROWSEINFO
+const	GPO_SECTION_ROOT	0
+const	GPO_SECTION_USER	1
+const	GPO_SECTION_MACHINE	2
+const	GPO_OPEN_LOAD_REGISTRY	1
+const	GPO_OPEN_READ_ONLY	2
+const	GPO_OPTION_DISABLE_USER	1
+const	GPO_OPTION_DISABLE_MACHINE	2
+const	RSOP_INFO_FLAG_DIAGNOSTIC_MODE	1
+const	GPO_BROWSE_DISABLENEW	1
+const	GPO_BROWSE_NOCOMPUTERS	2
+const	GPO_BROWSE_NODSGPOS	4
+const	GPO_BROWSE_OPENBUTTON	8
+const	GPO_BROWSE_INITTOALL	16
+const	GPO_BROWSE_NOUSERGPOS	32
+const	GPO_BROWSE_SENDAPPLYONEDIT	64
+const	GPOTypeLocal	0
+const	GPOTypeRemote	1
+const	GPOTypeDS	2
+const	GPOTypeLocalUser	3
+const	GPOTypeLocalGroup	4
+const	GPHintUnknown	0
+const	GPHintMachine	1
+const	GPHintSite	2
+const	GPHintDomain	3
+const	GPHintOrganizationalUnit	4

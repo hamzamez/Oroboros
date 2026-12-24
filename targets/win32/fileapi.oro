@@ -10,6 +10,7 @@ module windows/fileapi {
     use windows/minwindef
     use windows/minwinbase
     use windows/winnt
+    use windows/stringapiset
 
     // CreateFileA(path, access, share, security, disposition, flags, template)
     // answers a HANDLE, INVALID_HANDLE_VALUE ((HANDLE)−1) on failure, the reason
@@ -161,14 +162,70 @@ module windows/fileapi {
     pub fn GetFullPathNameA(p ∈ String, b ∈ Array(0..255) inout) (n ∈ minwindef.DWORD) where nulfree(p) && len(b) <= 2^32-1 ensure p' ↦ _ {
         host expr call GetFullPathNameA(p, len(b), b, NULL) stdcall lib "kernel32"
     }
+
+    // A FILE'S OTHER NAMES AND ITS STREAMS, each a search as `search` is one, closed by FindClose and used by nothing after it, so the four are the target's own. Both are asked in UTF-16 alone
+    // (stringapiset.wide). links is a fold over the names a file has, `\folder\name` from its volume's root: one, and one more for each hard link. A name is of 32,767 units at most, a path's bound.
+    // streams is a fold over its streams, step(acc, name, size): `::$DATA` is what a listing shows, and `:Zone.Identifier:$DATA` where a browser says it is from the web. A WIN32_FIND_STREAM_DATA is a size
+    // of eight bytes, signed, and a name of 296 characters. A file that is not there, or whose volume has none, is z.
+    fn FindFirstFileNameW(p ∈ Array(0..255), flags ∈ minwindef.DWORD, n ∈ minwindef.DWORD inout, b ∈ Array(0..255) inout) (r ∈ Option(FIND)) where len(p) >= 2 && len(p) % 2 == 0 && p[len(p)-1] == 0 && p[len(p)-2] == 0 && flags == 0 && 2 * n <= len(b) ensure p' == p && b' ↦ _ {
+        host expr call FindFirstFileNameW(p, flags, &n, b) stdcall lib "kernel32" niche -1
+    }
+    fn FindNextFileNameW(h ∈ FIND, n ∈ minwindef.DWORD inout, b ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where 2 * n <= len(b) ensure b' ↦ _ { host expr call FindNextFileNameW(h, &n, b) stdcall lib "kernel32" }
+    fn FindFirstStreamW(p ∈ Array(0..255), level ∈ minwindef.INT, d ∈ Array(0..255) inout, flags ∈ minwindef.DWORD) (r ∈ Option(FIND)) where len(p) >= 2 && len(p) % 2 == 0 && p[len(p)-1] == 0 && p[len(p)-2] == 0 && len(d) >= 600 && flags == 0 ensure p' == p && d' ↦ _ {
+        host expr call FindFirstStreamW stdcall lib "kernel32" niche -1
+    }
+    fn FindNextStreamW(h ∈ FIND, d ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where len(d) >= 600 ensure d' ↦ _ { host expr call FindNextStreamW stdcall lib "kernel32" }
+
+    pub fn links(p ∈ Array(0..255), z, step) where len(p) >= 2 && len(p) % 2 == 0 && p[len(p)-1] == 0 && p[len(p)-2] == 0 {
+        var b := array { 0 : _ ∈ 0..65535 }
+        var n := 32768
+        h = FindFirstFileNameW(p, 0, n, b)
+        case h {
+            'none -> z
+            'some(f) -> {
+                r = loop acc = step(z, stringapiset.narrow(b, stringapiset.units(b))) {
+                    n := 32768
+                    more = FindNextFileNameW(f, n, b)
+                    if more == 0 { acc } else { again(step(acc, stringapiset.narrow(b, stringapiset.units(b)))) }
+                }
+                ignore(FindClose(f))
+                r
+            }
+        }
+    }
+    fn streamSize(d ∈ Array(0..255)) where len(d) >= 600 { d[0] + 256 * d[1] + 65536 * d[2] + 16777216 * d[3] + 2^32 * (d[4] + 256 * d[5] + 65536 * d[6] + 16777216 * (d[7] % 128)) }
+    fn streamName(d ∈ Array(0..255)) (String) where len(d) >= 600 {
+        u = array { d[8 + k] : k ∈ 0..591 }
+        stringapiset.narrow(u, stringapiset.units(u))
+    }
+    pub fn streams(p ∈ Array(0..255), z, step) where len(p) >= 2 && len(p) % 2 == 0 && p[len(p)-1] == 0 && p[len(p)-2] == 0 {
+        var d := array { 0 : _ ∈ 0..599 }
+        h = FindFirstStreamW(p, 0, d, 0)
+        case h {
+            'none -> z
+            'some(f) -> {
+                r = loop acc = step(z, streamName(d), streamSize(d)) {
+                    more = FindNextStreamW(f, d)
+                    if more == 0 { acc } else { again(step(acc, streamName(d), streamSize(d))) }
+                }
+                ignore(FindClose(f))
+                r
+            }
+        }
+    }
 }
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/fileapi {
+    use windows/basetsd
     use windows/minwinbase
     use windows/minwindef
     use windows/winnt
     pub set BY_HANDLE_FILE_INFORMATION = record { dwFileAttributes ∈ minwindef.DWORD, ftCreationTime ∈ minwindef.FILETIME, ftLastAccessTime ∈ minwindef.FILETIME, ftLastWriteTime ∈ minwindef.FILETIME, dwVolumeSerialNumber ∈ minwindef.DWORD, nFileSizeHigh ∈ minwindef.DWORD, nFileSizeLow ∈ minwindef.DWORD, nNumberOfLinks ∈ minwindef.DWORD, nFileIndexHigh ∈ minwindef.DWORD, nFileIndexLow ∈ minwindef.DWORD }
     repr BY_HANDLE_FILE_INFORMATION c(dwFileAttributes, ftCreationTime, ftLastAccessTime, ftLastWriteTime, dwVolumeSerialNumber, nFileSizeHigh, nFileSizeLow, nNumberOfLinks, nFileIndexHigh, nFileIndexLow)
+    pub set CREATEFILE2_EXTENDED_PARAMETERS = record { dwSize ∈ minwindef.DWORD, dwFileAttributes ∈ minwindef.DWORD, dwFileFlags ∈ minwindef.DWORD, dwSecurityQosFlags ∈ minwindef.DWORD, lpSecurityAttributes ∈ basetsd.ULONG_PTR, hTemplateFile ∈ Option(winnt.HANDLE) }
+    repr CREATEFILE2_EXTENDED_PARAMETERS c(dwSize, dwFileAttributes, dwFileFlags, dwSecurityQosFlags, lpSecurityAttributes, hTemplateFile)
+    pub set CREATEFILE3_EXTENDED_PARAMETERS = record { dwSize ∈ minwindef.DWORD, dwFileAttributes ∈ minwindef.DWORD, dwFileFlags ∈ minwindef.DWORD, dwSecurityQosFlags ∈ minwindef.DWORD, lpSecurityAttributes ∈ basetsd.ULONG_PTR, hTemplateFile ∈ Option(winnt.HANDLE) }
+    repr CREATEFILE3_EXTENDED_PARAMETERS c(dwSize, dwFileAttributes, dwFileFlags, dwSecurityQosFlags, lpSecurityAttributes, hTemplateFile)
     pub set DIRECTORY_FLAGS = -2^31..2^31-1
     pub set DISK_SPACE_INFORMATION = record { ActualTotalAllocationUnits ∈ winnt.ULONGLONG, ActualAvailableAllocationUnits ∈ winnt.ULONGLONG, ActualPoolUnavailableAllocationUnits ∈ winnt.ULONGLONG, CallerTotalAllocationUnits ∈ winnt.ULONGLONG, CallerAvailableAllocationUnits ∈ winnt.ULONGLONG, CallerPoolUnavailableAllocationUnits ∈ winnt.ULONGLONG, UsedAllocationUnits ∈ winnt.ULONGLONG, TotalReservedAllocationUnits ∈ winnt.ULONGLONG, VolumeStorageReserveAllocationUnits ∈ winnt.ULONGLONG, AvailableCommittedAllocationUnits ∈ winnt.ULONGLONG, PoolAvailableAllocationUnits ∈ winnt.ULONGLONG, SectorsPerAllocationUnit ∈ minwindef.DWORD, BytesPerSector ∈ minwindef.DWORD }
     repr DISK_SPACE_INFORMATION c(ActualTotalAllocationUnits, ActualAvailableAllocationUnits, ActualPoolUnavailableAllocationUnits, CallerTotalAllocationUnits, CallerAvailableAllocationUnits, CallerPoolUnavailableAllocationUnits, UsedAllocationUnits, TotalReservedAllocationUnits, VolumeStorageReserveAllocationUnits, AvailableCommittedAllocationUnits, PoolAvailableAllocationUnits, SectorsPerAllocationUnit, BytesPerSector)
@@ -196,7 +253,10 @@ module windows/fileapi {
     pub fn GetLongPathNameA(lpszShortPath ∈ String, lpszLongPath ∈ Array(0..255) inout) (r ∈ minwindef.DWORD) where nulfree(lpszShortPath) && len(lpszLongPath) <= 2^32-1 ensure lpszShortPath' ↦ _ { host expr call GetLongPathNameA(lpszShortPath, lpszLongPath, len(lpszLongPath)) stdcall lib "kernel32" }
     pub fn GetLongPathNameA_null(lpszShortPath ∈ String, cchBuffer ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) where nulfree(lpszShortPath) && cchBuffer == 0 ensure lpszShortPath' ↦ _ { host expr call GetLongPathNameA(lpszShortPath, NULL, cchBuffer) stdcall lib "kernel32" }
     pub fn AreShortNamesEnabled(Handle ∈ winnt.HANDLE) (Enabled ∈ minwindef.BOOL, r ∈ minwindef.BOOL) { host expr call AreShortNamesEnabled(Handle, &Enabled) stdcall lib "kernel32" }
-    pub fn GetVolumeInformationByHandleW(hFile ∈ winnt.HANDLE, lpVolumeNameBuffer ∈ Option(ptr), nVolumeNameSize ∈ minwindef.DWORD, lpFileSystemNameBuffer ∈ Option(ptr), nFileSystemNameSize ∈ minwindef.DWORD) (lpVolumeSerialNumber ∈ minwindef.DWORD, lpMaximumComponentLength ∈ minwindef.DWORD, lpFileSystemFlags ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nVolumeNameSize == 0 && nFileSystemNameSize == 0 { host expr call GetVolumeInformationByHandleW(hFile, lpVolumeNameBuffer, nVolumeNameSize, &lpVolumeSerialNumber, &lpMaximumComponentLength, &lpFileSystemFlags, lpFileSystemNameBuffer, nFileSystemNameSize) stdcall lib "kernel32" }
+    pub fn GetVolumeInformationByHandleW(hFile ∈ winnt.HANDLE, lpVolumeNameBuffer ∈ Array(0..255) inout, nVolumeNameSize ∈ minwindef.DWORD, lpFileSystemNameBuffer ∈ Array(0..255) inout, nFileSystemNameSize ∈ minwindef.DWORD) (lpVolumeSerialNumber ∈ minwindef.DWORD, lpMaximumComponentLength ∈ minwindef.DWORD, lpFileSystemFlags ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where 2 * nVolumeNameSize <= len(lpVolumeNameBuffer) && 2 * nFileSystemNameSize <= len(lpFileSystemNameBuffer) { host expr call GetVolumeInformationByHandleW(hFile, lpVolumeNameBuffer, nVolumeNameSize, &lpVolumeSerialNumber, &lpMaximumComponentLength, &lpFileSystemFlags, lpFileSystemNameBuffer, nFileSystemNameSize) stdcall lib "kernel32" }
+    pub fn GetVolumeInformationByHandleW_null_lpVolumeNameBuffer(hFile ∈ winnt.HANDLE, nVolumeNameSize ∈ minwindef.DWORD, lpFileSystemNameBuffer ∈ Array(0..255) inout, nFileSystemNameSize ∈ minwindef.DWORD) (lpVolumeSerialNumber ∈ minwindef.DWORD, lpMaximumComponentLength ∈ minwindef.DWORD, lpFileSystemFlags ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nVolumeNameSize == 0 && 2 * nFileSystemNameSize <= len(lpFileSystemNameBuffer) { host expr call GetVolumeInformationByHandleW(hFile, NULL, nVolumeNameSize, &lpVolumeSerialNumber, &lpMaximumComponentLength, &lpFileSystemFlags, lpFileSystemNameBuffer, nFileSystemNameSize) stdcall lib "kernel32" }
+    pub fn GetVolumeInformationByHandleW_null_lpFileSystemNameBuffer(hFile ∈ winnt.HANDLE, lpVolumeNameBuffer ∈ Array(0..255) inout, nVolumeNameSize ∈ minwindef.DWORD, nFileSystemNameSize ∈ minwindef.DWORD) (lpVolumeSerialNumber ∈ minwindef.DWORD, lpMaximumComponentLength ∈ minwindef.DWORD, lpFileSystemFlags ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where 2 * nVolumeNameSize <= len(lpVolumeNameBuffer) && nFileSystemNameSize == 0 { host expr call GetVolumeInformationByHandleW(hFile, lpVolumeNameBuffer, nVolumeNameSize, &lpVolumeSerialNumber, &lpMaximumComponentLength, &lpFileSystemFlags, NULL, nFileSystemNameSize) stdcall lib "kernel32" }
+    pub fn GetVolumeInformationByHandleW_null_tables(hFile ∈ winnt.HANDLE, nVolumeNameSize ∈ minwindef.DWORD, nFileSystemNameSize ∈ minwindef.DWORD) (lpVolumeSerialNumber ∈ minwindef.DWORD, lpMaximumComponentLength ∈ minwindef.DWORD, lpFileSystemFlags ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nVolumeNameSize == 0 && nFileSystemNameSize == 0 { host expr call GetVolumeInformationByHandleW(hFile, NULL, nVolumeNameSize, &lpVolumeSerialNumber, &lpMaximumComponentLength, &lpFileSystemFlags, NULL, nFileSystemNameSize) stdcall lib "kernel32" }
     pub fn LocalFileTimeToFileTime(lpLocalFileTime ∈ minwindef.FILETIME) (lpFileTime ∈ minwindef.FILETIME, r ∈ minwindef.BOOL) { host expr call LocalFileTimeToFileTime(&lpLocalFileTime, &lpFileTime) stdcall lib "kernel32" }
     pub fn LockFile(hFile ∈ winnt.HANDLE, dwFileOffsetLow ∈ minwindef.DWORD, dwFileOffsetHigh ∈ minwindef.DWORD, nNumberOfBytesToLockLow ∈ minwindef.DWORD, nNumberOfBytesToLockHigh ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call LockFile stdcall lib "kernel32" }
     pub fn RemoveDirectoryA(lpPathName ∈ String) (r ∈ minwindef.BOOL) where nulfree(lpPathName) ensure lpPathName' ↦ _ { host expr call RemoveDirectoryA stdcall lib "kernel32" }
@@ -205,6 +265,7 @@ module windows/fileapi {
     pub fn SetFileInformationByHandle(hFile ∈ winnt.HANDLE, FileInformationClass ∈ minwinbase.FILE_INFO_BY_HANDLE_CLASS, lpFileInformation ∈ Array(0..255)) (r ∈ minwindef.BOOL) where len(lpFileInformation) <= 2^32-1 ensure lpFileInformation' == lpFileInformation && lpFileInformation' ↦ _ { host expr call SetFileInformationByHandle(hFile, FileInformationClass, lpFileInformation, len(lpFileInformation)) stdcall lib "kernel32" }
     pub fn SetFileValidData(hFile ∈ winnt.HANDLE, ValidDataLength ∈ winnt.LONGLONG) (r ∈ minwindef.BOOL) { host expr call SetFileValidData stdcall lib "kernel32" }
     pub fn UnlockFile(hFile ∈ winnt.HANDLE, dwFileOffsetLow ∈ minwindef.DWORD, dwFileOffsetHigh ∈ minwindef.DWORD, nNumberOfBytesToUnlockLow ∈ minwindef.DWORD, nNumberOfBytesToUnlockHigh ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call UnlockFile stdcall lib "kernel32" }
+    pub fn CreateFile2(lpFileName ∈ Array(0..255), dwDesiredAccess ∈ minwindef.DWORD, dwShareMode ∈ minwindef.DWORD, dwCreationDisposition ∈ minwindef.DWORD, pCreateExParams ∈ Option(ptr)) (r ∈ Option(winnt.HANDLE)) where len(lpFileName) >= 2 && len(lpFileName) % 2 == 0 && lpFileName[len(lpFileName)-1] == 0 && lpFileName[len(lpFileName)-2] == 0 ensure lpFileName' == lpFileName { host expr call CreateFile2 stdcall lib "kernel32" niche NULL }
     pub fn GetCompressedFileSizeA(lpFileName ∈ String) (lpFileSizeHigh ∈ minwindef.DWORD, r ∈ minwindef.DWORD) where nulfree(lpFileName) { host expr call GetCompressedFileSizeA(lpFileName, &lpFileSizeHigh) stdcall lib "kernel32" }
     pub fn AreFileApisANSI() (r ∈ minwindef.BOOL) { host expr call AreFileApisANSI stdcall lib "kernel32" }
     pub fn GetTempPathA(lpBuffer ∈ Array(0..255) inout) (r ∈ minwindef.DWORD) where len(lpBuffer) <= 2^32-1 { host expr call GetTempPathA(len(lpBuffer), lpBuffer) stdcall lib "kernel32" }
@@ -219,9 +280,27 @@ module windows/fileapi {
     pub fn SetFileApisToANSI() () { host stmt call SetFileApisToANSI stdcall lib "kernel32" }
     pub fn GetTempPath2A(Buffer ∈ Array(0..255) inout) (r ∈ minwindef.DWORD) where len(Buffer) <= 2^32-1 { host expr call GetTempPath2A(len(Buffer), Buffer) stdcall lib "kernel32" }
     pub fn GetTempPath2A_null(BufferLength ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) where BufferLength == 0 { host expr call GetTempPath2A(BufferLength, NULL) stdcall lib "kernel32" }
+    pub fn CreateFile3(lpFileName ∈ Array(0..255), dwDesiredAccess ∈ minwindef.DWORD, dwShareMode ∈ minwindef.DWORD, dwCreationDisposition ∈ minwindef.DWORD, pCreateExParams ∈ Option(ptr)) (r ∈ Option(winnt.HANDLE)) where len(lpFileName) >= 2 && len(lpFileName) % 2 == 0 && lpFileName[len(lpFileName)-1] == 0 && lpFileName[len(lpFileName)-2] == 0 ensure lpFileName' == lpFileName { host expr call CreateFile3 stdcall lib "kernel32" niche NULL }
     pub fn CreateDirectory2A(lpPathName ∈ String, dwDesiredAccess ∈ minwindef.DWORD, dwShareMode ∈ minwindef.DWORD, DirectoryFlags ∈ DIRECTORY_FLAGS, lpSecurityAttributes ∈ Option(ptr)) (r ∈ Option(winnt.HANDLE)) where nulfree(lpPathName) { host expr call CreateDirectory2A stdcall lib "kernel32" niche -1 }
     pub fn RemoveDirectory2A(lpPathName ∈ String, DirectoryFlags ∈ DIRECTORY_FLAGS) (r ∈ minwindef.BOOL) where nulfree(lpPathName) { host expr call RemoveDirectory2A stdcall lib "kernel32" }
     pub fn DeleteFile2A(lpFileName ∈ String, Flags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(lpFileName) { host expr call DeleteFile2A stdcall lib "kernel32" }
+    pub fn DefineDosDeviceW(dwFlags ∈ minwindef.DWORD, lpDeviceName ∈ Array(0..255), lpTargetPath ∈ Array(0..255)) (r ∈ minwindef.BOOL) where len(lpDeviceName) >= 2 && len(lpDeviceName) % 2 == 0 && lpDeviceName[len(lpDeviceName)-1] == 0 && lpDeviceName[len(lpDeviceName)-2] == 0 && len(lpTargetPath) >= 2 && len(lpTargetPath) % 2 == 0 && lpTargetPath[len(lpTargetPath)-1] == 0 && lpTargetPath[len(lpTargetPath)-2] == 0 ensure lpDeviceName' == lpDeviceName && lpTargetPath' == lpTargetPath { host expr call DefineDosDeviceW stdcall lib "kernel32" }
+    pub fn DefineDosDeviceW_null(dwFlags ∈ minwindef.DWORD, lpDeviceName ∈ Array(0..255)) (r ∈ minwindef.BOOL) where len(lpDeviceName) >= 2 && len(lpDeviceName) % 2 == 0 && lpDeviceName[len(lpDeviceName)-1] == 0 && lpDeviceName[len(lpDeviceName)-2] == 0 ensure lpDeviceName' == lpDeviceName { host expr call DefineDosDeviceW(dwFlags, lpDeviceName, NULL) stdcall lib "kernel32" }
+    pub fn DeleteVolumeMountPointW(lpszVolumeMountPoint ∈ Array(0..255)) (r ∈ minwindef.BOOL) where len(lpszVolumeMountPoint) >= 2 && len(lpszVolumeMountPoint) % 2 == 0 && lpszVolumeMountPoint[len(lpszVolumeMountPoint)-1] == 0 && lpszVolumeMountPoint[len(lpszVolumeMountPoint)-2] == 0 ensure lpszVolumeMountPoint' == lpszVolumeMountPoint { host expr call DeleteVolumeMountPointW stdcall lib "kernel32" }
+    pub fn FindFirstVolumeW(lpszVolumeName ∈ Array(0..255) inout, cchBufferLength ∈ minwindef.DWORD) (r ∈ Option(winnt.HANDLE)) where 2 * cchBufferLength <= len(lpszVolumeName) { host expr call FindFirstVolumeW stdcall lib "kernel32" niche NULL }
+    pub fn FindNextVolumeW(hFindVolume ∈ winnt.HANDLE, lpszVolumeName ∈ Array(0..255) inout, cchBufferLength ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where 2 * cchBufferLength <= len(lpszVolumeName) { host expr call FindNextVolumeW stdcall lib "kernel32" }
+    pub fn GetLogicalDriveStringsW(nBufferLength ∈ minwindef.DWORD, lpBuffer ∈ Array(0..255) inout) (r ∈ minwindef.DWORD) where 2 * nBufferLength <= len(lpBuffer) { host expr call GetLogicalDriveStringsW stdcall lib "kernel32" }
+    pub fn GetLogicalDriveStringsW_null(nBufferLength ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) where nBufferLength == 0 { host expr call GetLogicalDriveStringsW(nBufferLength, NULL) stdcall lib "kernel32" }
+    pub fn GetShortPathNameW(lpszLongPath ∈ Array(0..255), lpszShortPath ∈ Array(0..255) inout, cchBuffer ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) where len(lpszLongPath) >= 2 && len(lpszLongPath) % 2 == 0 && lpszLongPath[len(lpszLongPath)-1] == 0 && lpszLongPath[len(lpszLongPath)-2] == 0 && 2 * cchBuffer <= len(lpszShortPath) ensure lpszLongPath' == lpszLongPath { host expr call GetShortPathNameW stdcall lib "kernel32" }
+    pub fn GetShortPathNameW_null(lpszLongPath ∈ Array(0..255), cchBuffer ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) where len(lpszLongPath) >= 2 && len(lpszLongPath) % 2 == 0 && lpszLongPath[len(lpszLongPath)-1] == 0 && lpszLongPath[len(lpszLongPath)-2] == 0 && cchBuffer == 0 ensure lpszLongPath' == lpszLongPath { host expr call GetShortPathNameW(lpszLongPath, NULL, cchBuffer) stdcall lib "kernel32" }
+    pub fn GetVolumePathNameW(lpszFileName ∈ Array(0..255), lpszVolumePathName ∈ Array(0..255) inout, cchBufferLength ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where len(lpszFileName) >= 2 && len(lpszFileName) % 2 == 0 && lpszFileName[len(lpszFileName)-1] == 0 && lpszFileName[len(lpszFileName)-2] == 0 && 2 * cchBufferLength <= len(lpszVolumePathName) ensure lpszFileName' == lpszFileName { host expr call GetVolumePathNameW stdcall lib "kernel32" }
+    pub fn QueryDosDeviceW(lpDeviceName ∈ Array(0..255), lpTargetPath ∈ Array(0..255) inout, ucchMax ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) where len(lpDeviceName) >= 2 && len(lpDeviceName) % 2 == 0 && lpDeviceName[len(lpDeviceName)-1] == 0 && lpDeviceName[len(lpDeviceName)-2] == 0 && 2 * ucchMax <= len(lpTargetPath) ensure lpDeviceName' == lpDeviceName { host expr call QueryDosDeviceW stdcall lib "kernel32" }
+    pub fn QueryDosDeviceW_null_lpDeviceName(lpTargetPath ∈ Array(0..255) inout, ucchMax ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) where 2 * ucchMax <= len(lpTargetPath) { host expr call QueryDosDeviceW(NULL, lpTargetPath, ucchMax) stdcall lib "kernel32" }
+    pub fn QueryDosDeviceW_null_lpTargetPath(lpDeviceName ∈ Array(0..255), ucchMax ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) where len(lpDeviceName) >= 2 && len(lpDeviceName) % 2 == 0 && lpDeviceName[len(lpDeviceName)-1] == 0 && lpDeviceName[len(lpDeviceName)-2] == 0 && ucchMax == 0 ensure lpDeviceName' == lpDeviceName { host expr call QueryDosDeviceW(lpDeviceName, NULL, ucchMax) stdcall lib "kernel32" }
+    pub fn QueryDosDeviceW_null_tables(ucchMax ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) where ucchMax == 0 { host expr call QueryDosDeviceW(NULL, NULL, ucchMax) stdcall lib "kernel32" }
+    pub fn GetVolumeNameForVolumeMountPointW(lpszVolumeMountPoint ∈ Array(0..255), lpszVolumeName ∈ Array(0..255) inout, cchBufferLength ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where len(lpszVolumeMountPoint) >= 2 && len(lpszVolumeMountPoint) % 2 == 0 && lpszVolumeMountPoint[len(lpszVolumeMountPoint)-1] == 0 && lpszVolumeMountPoint[len(lpszVolumeMountPoint)-2] == 0 && 2 * cchBufferLength <= len(lpszVolumeName) ensure lpszVolumeMountPoint' == lpszVolumeMountPoint { host expr call GetVolumeNameForVolumeMountPointW stdcall lib "kernel32" }
+    pub fn GetVolumePathNamesForVolumeNameW(lpszVolumeName ∈ Array(0..255), lpszVolumePathNames ∈ Array(0..255) inout, cchBufferLength ∈ minwindef.DWORD) (lpcchReturnLength ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(lpszVolumeName) >= 2 && len(lpszVolumeName) % 2 == 0 && lpszVolumeName[len(lpszVolumeName)-1] == 0 && lpszVolumeName[len(lpszVolumeName)-2] == 0 && 2 * cchBufferLength <= len(lpszVolumePathNames) ensure lpszVolumeName' == lpszVolumeName { host expr call GetVolumePathNamesForVolumeNameW(lpszVolumeName, lpszVolumePathNames, cchBufferLength, &lpcchReturnLength) stdcall lib "kernel32" }
+    pub fn GetVolumePathNamesForVolumeNameW_null(lpszVolumeName ∈ Array(0..255), cchBufferLength ∈ minwindef.DWORD) (lpcchReturnLength ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(lpszVolumeName) >= 2 && len(lpszVolumeName) % 2 == 0 && lpszVolumeName[len(lpszVolumeName)-1] == 0 && lpszVolumeName[len(lpszVolumeName)-2] == 0 && cchBufferLength == 0 ensure lpszVolumeName' == lpszVolumeName { host expr call GetVolumePathNamesForVolumeNameW(lpszVolumeName, NULL, cchBufferLength, &lpcchReturnLength) stdcall lib "kernel32" }
     pub CREATE_NEW = 1
     pub CREATE_ALWAYS = 2
     pub OPEN_EXISTING = 3
@@ -235,8 +314,6 @@ module windows/fileapi {
     pub DIRECTORY_FLAGS_NONE = 0
     pub DIRECTORY_FLAGS_DISALLOW_PATH_REDIRECTS = 1
 }
-// left out, UTF-16 text: CreateFile2, CreateFile3, FindFirstFileNameW, FindFirstStreamW, FindNextFileNameW
-// left out, a count written sizeof(WIN32_FIND_STREAM_DATA): FindNextStreamW
 // left out, bytes, and the header does not say how many: SetFileIoOverlappedRange
 // left out, lpOverlapped: its OVERLAPPED is the host's until later, and SAL does not say until when: LockFileEx, ReadFileEx, ReadFileScatter, UnlockFileEx, WriteFileEx, WriteFileGather
-// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): CreateDirectory2W, CreateDirectoryW, CreateFileW, DefineDosDeviceW, DeleteFile2W, DeleteFileW, DeleteVolumeMountPointW, FindFirstChangeNotificationW, FindFirstFileExW, FindFirstFileW, FindFirstVolumeW, FindNextFileW, FindNextVolumeW, GetCompressedFileSizeW, GetDiskFreeSpaceExW, GetDiskFreeSpaceW, GetDiskSpaceInformationW, GetDriveTypeW, GetFileAttributesExW, GetFileAttributesW, GetFinalPathNameByHandleW, GetFullPathNameW, GetLogicalDriveStringsW, GetLongPathNameW, GetShortPathNameW, GetTempFileNameW, GetTempPath2W, GetTempPathW, GetVolumeInformationW, GetVolumeNameForVolumeMountPointW, GetVolumePathNameW, GetVolumePathNamesForVolumeNameW, QueryDosDeviceW, RemoveDirectory2W, RemoveDirectoryW, SetFileAttributesW
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): CreateDirectory2W, CreateDirectoryW, CreateFileW, DeleteFile2W, DeleteFileW, FindFirstChangeNotificationW, FindFirstFileExW, FindFirstFileW, FindNextFileW, GetCompressedFileSizeW, GetDiskFreeSpaceExW, GetDiskFreeSpaceW, GetDiskSpaceInformationW, GetDriveTypeW, GetFileAttributesExW, GetFileAttributesW, GetFinalPathNameByHandleW, GetFullPathNameW, GetLongPathNameW, GetTempFileNameW, GetTempPath2W, GetTempPathW, GetVolumeInformationW, RemoveDirectory2W, RemoveDirectoryW, SetFileAttributesW

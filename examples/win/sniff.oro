@@ -1,0 +1,30 @@
+// What a file is by what is in it, as a browser guesses it from the first bytes: a picture saved as `.txt` is a picture still.
+//
+//   oro run examples/win/sniff.oro photo.txt
+use os
+use result
+use win/print
+use windows/stringapiset
+use windows/urlmon
+
+// the type the first 4,096 bytes are of; Windows looks at 256, and writes over the last of them while it does, so they are a copy
+fn guessed(b ∈ Array(0..255)) (String) {
+    n = if len(b) < 4096 { len(b) } else { 4096 }
+    var c := array { b[k] : k ∈ 0..n-1 }
+    (t, bad) = urlmon.FindMimeFromData_null_pwzUrl_pwzMimeProposed('none, c, urlmon.FMFD_RETURNUPDATEDIMGMIMES, 0)
+    case t { 'none -> "nothing known, error " ++ decimal(bad); 'some(m) -> stringapiset.read(m) }
+}
+
+export fn main() {
+    x = os.Args()
+    loop i = 1 {
+        i >= len(x) -> ()
+        else -> {
+            case os.ReadFile(x[i]) {
+                result.'ok(b) -> ignore(print.print_str(x[i] ++ ": " ++ if len(b) == 0 { "empty" } else { guessed(b) }))
+                result.'err(_) -> ignore(print.print_str(x[i] ++ ": cannot be read"))
+            }
+            again(i + 1)
+        }
+    }
+}

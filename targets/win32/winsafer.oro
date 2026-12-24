@@ -15,6 +15,8 @@ module windows/winsafer {
     pub fn SaferGetLevelInformation(LevelHandle ∈ SAFER_LEVEL_HANDLE, dwInfoType ∈ SAFER_OBJECT_INFO_CLASS, lpQueryBuffer ∈ Array(0..255) inout) (lpdwOutBufferSize ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(lpQueryBuffer) <= 2^32-1 { host expr call SaferGetLevelInformation(LevelHandle, dwInfoType, lpQueryBuffer, len(lpQueryBuffer), &lpdwOutBufferSize) stdcall lib "advapi32" }
     pub fn SaferGetLevelInformation_null(LevelHandle ∈ SAFER_LEVEL_HANDLE, dwInfoType ∈ SAFER_OBJECT_INFO_CLASS, dwInBufferSize ∈ minwindef.DWORD) (lpdwOutBufferSize ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where dwInBufferSize == 0 { host expr call SaferGetLevelInformation(LevelHandle, dwInfoType, NULL, dwInBufferSize, &lpdwOutBufferSize) stdcall lib "advapi32" }
     pub fn SaferSetLevelInformation(LevelHandle ∈ SAFER_LEVEL_HANDLE, dwInfoType ∈ SAFER_OBJECT_INFO_CLASS, lpQueryBuffer ∈ Array(0..255)) (r ∈ minwindef.BOOL) where len(lpQueryBuffer) <= 2^32-1 ensure lpQueryBuffer' == lpQueryBuffer { host expr call SaferSetLevelInformation(LevelHandle, dwInfoType, lpQueryBuffer, len(lpQueryBuffer)) stdcall lib "advapi32" }
+    pub fn SaferRecordEventLogEntry(hLevel ∈ SAFER_LEVEL_HANDLE, szTargetPath ∈ Array(0..255)) (r ∈ minwindef.BOOL) where len(szTargetPath) >= 2 && len(szTargetPath) % 2 == 0 && szTargetPath[len(szTargetPath)-1] == 0 && szTargetPath[len(szTargetPath)-2] == 0 ensure szTargetPath' == szTargetPath { host expr call SaferRecordEventLogEntry(hLevel, szTargetPath, NULL) stdcall lib "advapi32" }
+    pub fn SaferiIsExecutableFileType(szFullPathname ∈ Array(0..255), bFromShellExecute ∈ winnt.BOOLEAN) (r ∈ minwindef.BOOL) where len(szFullPathname) >= 2 && len(szFullPathname) % 2 == 0 && szFullPathname[len(szFullPathname)-1] == 0 && szFullPathname[len(szFullPathname)-2] == 0 ensure szFullPathname' == szFullPathname { host expr call SaferiIsExecutableFileType stdcall lib "advapi32" }
     pub SAFER_SCOPEID_MACHINE = 1
     pub SAFER_SCOPEID_USER = 2
     pub SAFER_LEVELID_FULLYTRUSTED = 262144
@@ -78,4 +80,3 @@ module windows/winsafer {
     pub SaferIdentityTypeUrlZone = 3
     pub SaferIdentityTypeCertificate = 4
 }
-// left out, UTF-16 text: SaferRecordEventLogEntry, SaferiIsExecutableFileType

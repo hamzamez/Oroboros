@@ -13,3 +13,22 @@ fn	NetReplImportDirEnum	dll=netapi32 x86=28	DWORD __stdcall NetReplImportDirEnum
 fn	NetReplImportDirGetInfo	dll=netapi32 x86=16	DWORD __stdcall NetReplImportDirGetInfo(IN LPCWSTR servername OPTIONAL, IN LPCWSTR dirname, IN DWORD level, OUT LPBYTE *bufptr)
 fn	NetReplImportDirLock	dll=netapi32 x86=8	DWORD __stdcall NetReplImportDirLock(IN LPCWSTR servername OPTIONAL, IN LPCWSTR dirname)
 fn	NetReplImportDirUnlock	dll=netapi32 x86=12	DWORD __stdcall NetReplImportDirUnlock(IN LPCWSTR servername OPTIONAL, IN LPCWSTR dirname, IN DWORD unlockforce)
+const	REPL_ROLE_EXPORT	1
+const	REPL_ROLE_IMPORT	2
+const	REPL_ROLE_BOTH	3
+const	REPL_INTERVAL_INFOLEVEL	1000
+const	REPL_PULSE_INFOLEVEL	1001
+const	REPL_GUARDTIME_INFOLEVEL	1002
+const	REPL_RANDOM_INFOLEVEL	1003
+const	REPL_INTEGRITY_FILE	1
+const	REPL_INTEGRITY_TREE	2
+const	REPL_EXTENT_FILE	1
+const	REPL_EXTENT_TREE	2
+const	REPL_EXPORT_INTEGRITY_INFOLEVEL	1000
+const	REPL_EXPORT_EXTENT_INFOLEVEL	1001
+const	REPL_UNLOCK_NOFORCE	0
+const	REPL_UNLOCK_FORCE	1
+const	REPL_STATE_OK	0
+const	REPL_STATE_NO_MASTER	1
+const	REPL_STATE_NO_SYNC	2
+const	REPL_STATE_NEVER_REPLICATED	3

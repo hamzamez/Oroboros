@@ -862,17 +862,11 @@ func (m *Model) leaves(c class, rc *Rec, l *rlayout, base [2]int, mode string, s
 				out("its last field, %s, is as long as the rest of it", f.Name)
 			}
 			cell := m.cellOf(e)
-			if _, wide := m.charOf(k.To); wide || e.K == cRec && m.mayPoint(e.Tag, 0, true) {
+			if e.K == cRec && m.mayPoint(e.Tag, 0, true) {
 				cell = 0
 			}
 			if cell == 0 {
-				what := e.Name
-				if e.K == cInt && e.Size.S == 2 {
-					if _, wide := m.charOf(k.To); wide {
-						what = "UTF-16"
-					}
-				}
-				out("its field %s is an array of %s, and only bytes are held inside a record", f.Name, or(what, "what is no byte"))
+				out("its field %s is an array of %s, and only bytes are held inside a record", f.Name, or(e.Name, "what is no byte"))
 			}
 			fs = append(fs, leaf{name + " ∈ Array(0..255)", fmt.Sprintf("%s[%d]", name, n*cell), Size{z.S, 1, z.S86, 1}, at, ""}) // what is no byte, as its bytes
 		case cPtr, cCOM, cFunc:

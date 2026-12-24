@@ -6,6 +6,7 @@ module windows/uiautomationcoreapi {
     use windows/uiautomationcore
     use windows/windef
     use windows/winnt
+    use windows/wtypes
     pub set AutomationIdentifierType = -2^31..2^31-1
     pub set HUIAEVENT = host "HUIAEVENT__*"
     pub set HUIANODE = host "HUIANODE__*"
@@ -29,6 +30,7 @@ module windows/uiautomationcoreapi {
     pub fn SelectionItemPattern_RemoveFromSelection(hobj ∈ HUIAPATTERNOBJECT) (r ∈ winnt.HRESULT) { host expr call SelectionItemPattern_RemoveFromSelection stdcall lib "uiautomationcore" }
     pub fn SelectionItemPattern_Select(hobj ∈ HUIAPATTERNOBJECT) (r ∈ winnt.HRESULT) { host expr call SelectionItemPattern_Select stdcall lib "uiautomationcore" }
     pub fn TogglePattern_Toggle(hobj ∈ HUIAPATTERNOBJECT) (r ∈ winnt.HRESULT) { host expr call TogglePattern_Toggle stdcall lib "uiautomationcore" }
+    pub fn ValuePattern_SetValue(hobj ∈ HUIAPATTERNOBJECT, pVal ∈ Array(0..255)) (r ∈ winnt.HRESULT) where len(pVal) >= 2 && len(pVal) % 2 == 0 && pVal[len(pVal)-1] == 0 && pVal[len(pVal)-2] == 0 ensure pVal' == pVal { host expr call ValuePattern_SetValue stdcall lib "uiautomationcore" }
     pub fn WindowPattern_Close(hobj ∈ HUIAPATTERNOBJECT) (r ∈ winnt.HRESULT) { host expr call WindowPattern_Close stdcall lib "uiautomationcore" }
     pub fn WindowPattern_SetWindowVisualState(hobj ∈ HUIAPATTERNOBJECT, state ∈ uiautomationcore.WindowVisualState) (r ∈ winnt.HRESULT) { host expr call WindowPattern_SetWindowVisualState stdcall lib "uiautomationcore" }
     pub fn TextRange_ExpandToEnclosingUnit(hobj ∈ HUIATEXTRANGE, unit ∈ uiautomationcore.TextUnit) (r ∈ winnt.HRESULT) { host expr call TextRange_ExpandToEnclosingUnit stdcall lib "uiautomationcore" }
@@ -39,6 +41,7 @@ module windows/uiautomationcoreapi {
     pub fn TextRange_ScrollIntoView(hobj ∈ HUIATEXTRANGE, alignToTop ∈ minwindef.BOOL) (r ∈ winnt.HRESULT) { host expr call TextRange_ScrollIntoView stdcall lib "uiautomationcore" }
     pub fn LegacyIAccessiblePattern_Select(hobj ∈ HUIAPATTERNOBJECT, flagsSelect ∈ winnt.LONG) (r ∈ winnt.HRESULT) { host expr call LegacyIAccessiblePattern_Select stdcall lib "uiautomationcore" }
     pub fn LegacyIAccessiblePattern_DoDefaultAction(hobj ∈ HUIAPATTERNOBJECT) (r ∈ winnt.HRESULT) { host expr call LegacyIAccessiblePattern_DoDefaultAction stdcall lib "uiautomationcore" }
+    pub fn LegacyIAccessiblePattern_SetValue(hobj ∈ HUIAPATTERNOBJECT, szValue ∈ Array(0..255)) (r ∈ winnt.HRESULT) where len(szValue) >= 2 && len(szValue) % 2 == 0 && szValue[len(szValue)-1] == 0 && szValue[len(szValue)-2] == 0 ensure szValue' == szValue { host expr call LegacyIAccessiblePattern_SetValue stdcall lib "uiautomationcore" }
     pub fn SynchronizedInputPattern_StartListening(hobj ∈ HUIAPATTERNOBJECT, inputType ∈ uiautomationcore.SynchronizedInputType) (r ∈ winnt.HRESULT) { host expr call SynchronizedInputPattern_StartListening stdcall lib "uiautomationcore" }
     pub fn SynchronizedInputPattern_Cancel(hobj ∈ HUIAPATTERNOBJECT) (r ∈ winnt.HRESULT) { host expr call SynchronizedInputPattern_Cancel stdcall lib "uiautomationcore" }
     pub fn VirtualizedItemPattern_Realize(hobj ∈ HUIAPATTERNOBJECT) (r ∈ winnt.HRESULT) { host expr call VirtualizedItemPattern_Realize stdcall lib "uiautomationcore" }
@@ -109,7 +112,6 @@ module windows/uiautomationcoreapi {
     pub AsyncContentLoadedState_Progress = 1
     pub AsyncContentLoadedState_Completed = 2
 }
-// left out, UTF-16 text: LegacyIAccessiblePattern_SetValue, ValuePattern_SetValue
 // left out, UiaPoint: its field x is a floating-point number: TextPattern_RangeFromPoint
 // left out, VARIANT: it differs between x86_64 and i686: ItemContainerPattern_FindItemByProperty, TextRange_FindAttribute
 // left out, a COM interface: UiaDisconnectProvider, UiaIAccessibleFromProvider, UiaNodeFromProvider, UiaProviderFromIAccessible, UiaRaiseActiveTextPositionChangedEvent, UiaRaiseAsyncContentLoadedEvent, UiaRaiseAutomationEvent, UiaRaiseAutomationPropertyChangedEvent, UiaRaiseChangesEvent, UiaRaiseNotificationEvent, UiaRaiseStructureChangedEvent, UiaRaiseTextEditTextChangedEvent, UiaReturnRawElementProvider

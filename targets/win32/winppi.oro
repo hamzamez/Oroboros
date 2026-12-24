@@ -12,5 +12,4 @@ module windows/winppi {
     pub fn GdiEndDocEMF(SpoolFileHandle ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call GdiEndDocEMF stdcall lib "gdi32" }
     pub EMF_PP_COLOR_OPTIMIZATION = 1
 }
-// left out, UTF-16 text: GdiGetSpoolFileHandle
-// left out, a pointer whose direction the header does not say: GdiGetDevmodeForPage, GdiGetPageHandle, GdiPlayPageEMF, GdiResetDCEMF, GdiStartDocEMF
+// left out, a pointer whose direction the header does not say: GdiGetDevmodeForPage, GdiGetPageHandle, GdiGetSpoolFileHandle, GdiPlayPageEMF, GdiResetDCEMF, GdiStartDocEMF

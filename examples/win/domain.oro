@@ -1,0 +1,34 @@
+// A domain's name as the network has it, and back: DNS knows only letters, digits and hyphens, so `bücher.example` is asked for as `xn--bcher-kva.example`.
+//
+//   oro run examples/win/domain.oro bücher.example xn--bcher-kva.example
+use os
+use win/print
+use windows/stringapiset
+use windows/winnls
+use windows/errhandlingapi
+
+// a name in ASCII, and the same written in its own letters: at most 255 units, a name's bound (RFC 1035)
+fn asked(s ∈ String) (String) where nulfree(s) {
+    w = stringapiset.wide(s)
+    var b := array { 0 : _ ∈ 0..1023 }
+    n = winnls.IdnToAscii(winnls.IDN_USE_STD3_ASCII_RULES, w, stringapiset.units(w), b, 512)
+    if n <= 0 || n > 512 { "" } else { stringapiset.narrow(b, n) }
+}
+fn shown(s ∈ String) (String) where nulfree(s) {
+    w = stringapiset.wide(s)
+    var b := array { 0 : _ ∈ 0..1023 }
+    n = winnls.IdnToUnicode(0, w, stringapiset.units(w), b, 512)
+    if n <= 0 || n > 512 { "" } else { stringapiset.narrow(b, n) }
+}
+
+fn said(s ∈ String) where nulfree(s) {
+    a = asked(s)
+    if a == "" { ignore(print.print_str(s ++ ": no name of a domain, error " ++ decimal(errhandlingapi.GetLastError()))) } else {
+        ignore(print.print_str(s ++ ": asked for as " ++ a ++ if nulfree(a) { ", shown as " ++ shown(a) } else { "" }))
+    }
+}
+
+export fn main() {
+    x = os.Args()
+    loop i = 1 { i >= len(x) -> (); else -> { if nulfree(x[i]) { said(x[i]) } else { () }; again(i + 1) } }
+}

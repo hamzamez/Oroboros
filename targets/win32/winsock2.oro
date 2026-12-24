@@ -33,10 +33,16 @@ module windows/winsock2 {
     repr WSAPROTOCOLCHAIN c(ChainLen, ChainEntries[28])
     pub set WSAPROTOCOL_INFOA = record { dwServiceFlags1 ∈ minwindef.DWORD, dwServiceFlags2 ∈ minwindef.DWORD, dwServiceFlags3 ∈ minwindef.DWORD, dwServiceFlags4 ∈ minwindef.DWORD, dwProviderFlags ∈ minwindef.DWORD, ProviderId ∈ guiddef.GUID, dwCatalogEntryId ∈ minwindef.DWORD, ProtocolChain ∈ WSAPROTOCOLCHAIN, iVersion ∈ minwindef.INT, iAddressFamily ∈ minwindef.INT, iMaxSockAddr ∈ minwindef.INT, iMinSockAddr ∈ minwindef.INT, iSocketType ∈ minwindef.INT, iProtocol ∈ minwindef.INT, iProtocolMaxOffset ∈ minwindef.INT, iNetworkByteOrder ∈ minwindef.INT, iSecurityScheme ∈ minwindef.INT, dwMessageSize ∈ minwindef.DWORD, dwProviderReserved ∈ minwindef.DWORD, szProtocol ∈ Array(0..255) }
     repr WSAPROTOCOL_INFOA c(dwServiceFlags1, dwServiceFlags2, dwServiceFlags3, dwServiceFlags4, dwProviderFlags, ProviderId, dwCatalogEntryId, ProtocolChain, iVersion, iAddressFamily, iMaxSockAddr, iMinSockAddr, iSocketType, iProtocol, iProtocolMaxOffset, iNetworkByteOrder, iSecurityScheme, dwMessageSize, dwProviderReserved, szProtocol[256])
+    pub set WSAPROTOCOL_INFOW = record { dwServiceFlags1 ∈ minwindef.DWORD, dwServiceFlags2 ∈ minwindef.DWORD, dwServiceFlags3 ∈ minwindef.DWORD, dwServiceFlags4 ∈ minwindef.DWORD, dwProviderFlags ∈ minwindef.DWORD, ProviderId ∈ guiddef.GUID, dwCatalogEntryId ∈ minwindef.DWORD, ProtocolChain ∈ WSAPROTOCOLCHAIN, iVersion ∈ minwindef.INT, iAddressFamily ∈ minwindef.INT, iMaxSockAddr ∈ minwindef.INT, iMinSockAddr ∈ minwindef.INT, iSocketType ∈ minwindef.INT, iProtocol ∈ minwindef.INT, iProtocolMaxOffset ∈ minwindef.INT, iNetworkByteOrder ∈ minwindef.INT, iSecurityScheme ∈ minwindef.INT, dwMessageSize ∈ minwindef.DWORD, dwProviderReserved ∈ minwindef.DWORD, szProtocol ∈ Array(0..255) }
+    repr WSAPROTOCOL_INFOW c(dwServiceFlags1, dwServiceFlags2, dwServiceFlags3, dwServiceFlags4, dwProviderFlags, ProviderId, dwCatalogEntryId, ProtocolChain, iVersion, iAddressFamily, iMaxSockAddr, iMinSockAddr, iSocketType, iProtocol, iProtocolMaxOffset, iNetworkByteOrder, iSecurityScheme, dwMessageSize, dwProviderReserved, szProtocol[512])
     pub set WSAQUERYSETA = record { dwSize ∈ minwindef.DWORD, lpszServiceInstanceName ∈ basetsd.ULONG_PTR, lpServiceClassId ∈ basetsd.ULONG_PTR, lpVersion ∈ basetsd.ULONG_PTR, lpszComment ∈ basetsd.ULONG_PTR, dwNameSpace ∈ minwindef.DWORD, lpNSProviderId ∈ basetsd.ULONG_PTR, lpszContext ∈ basetsd.ULONG_PTR, dwNumberOfProtocols ∈ minwindef.DWORD, lpafpProtocols ∈ basetsd.ULONG_PTR, lpszQueryString ∈ basetsd.ULONG_PTR, dwNumberOfCsAddrs ∈ minwindef.DWORD, lpcsaBuffer ∈ basetsd.ULONG_PTR, dwOutputFlags ∈ minwindef.DWORD, lpBlob ∈ basetsd.ULONG_PTR }
     repr WSAQUERYSETA c(dwSize, lpszServiceInstanceName, lpServiceClassId, lpVersion, lpszComment, dwNameSpace, lpNSProviderId, lpszContext, dwNumberOfProtocols, lpafpProtocols, lpszQueryString, dwNumberOfCsAddrs, lpcsaBuffer, dwOutputFlags, lpBlob)
+    pub set WSAQUERYSETW = record { lpszServiceInstanceName ∈ basetsd.ULONG_PTR, lpServiceClassId ∈ basetsd.ULONG_PTR, lpVersion ∈ basetsd.ULONG_PTR, lpszComment ∈ basetsd.ULONG_PTR, dwNameSpace ∈ minwindef.DWORD, lpNSProviderId ∈ basetsd.ULONG_PTR, lpszContext ∈ basetsd.ULONG_PTR, dwNumberOfProtocols ∈ minwindef.DWORD, lpafpProtocols ∈ basetsd.ULONG_PTR, lpszQueryString ∈ basetsd.ULONG_PTR, dwNumberOfCsAddrs ∈ minwindef.DWORD, lpcsaBuffer ∈ basetsd.ULONG_PTR, dwOutputFlags ∈ minwindef.DWORD, lpBlob ∈ basetsd.ULONG_PTR }
+    repr WSAQUERYSETW c(dwSize ∈ minwindef.DWORD = size, lpszServiceInstanceName, lpServiceClassId, lpVersion, lpszComment, dwNameSpace, lpNSProviderId, lpszContext, dwNumberOfProtocols, lpafpProtocols, lpszQueryString, dwNumberOfCsAddrs, lpcsaBuffer, dwOutputFlags, lpBlob)
     pub set WSASERVICECLASSINFOA = record { lpServiceClassId ∈ basetsd.ULONG_PTR, lpszServiceClassName ∈ basetsd.ULONG_PTR, dwCount ∈ minwindef.DWORD, lpClassInfos ∈ basetsd.ULONG_PTR }
     repr WSASERVICECLASSINFOA c(lpServiceClassId, lpszServiceClassName, dwCount, lpClassInfos)
+    pub set WSASERVICECLASSINFOW = record { lpServiceClassId ∈ basetsd.ULONG_PTR, lpszServiceClassName ∈ basetsd.ULONG_PTR, dwCount ∈ minwindef.DWORD, lpClassInfos ∈ basetsd.ULONG_PTR }
+    repr WSASERVICECLASSINFOW c(lpServiceClassId, lpszServiceClassName, dwCount, lpClassInfos)
     pub set timeval = record { tv_sec ∈ winnt.LONG, tv_usec ∈ winnt.LONG }
     repr timeval c(tv_sec, tv_usec)
     pub set u_int = 0..2^32-1
@@ -70,6 +76,7 @@ module windows/winsock2 {
     pub fn shutdown(s ∈ SOCKET, how ∈ minwindef.INT) (r ∈ minwindef.INT) { host expr call shutdown stdcall lib "ws2_32" }
     pub fn socket(af ∈ minwindef.INT, type ∈ minwindef.INT, protocol ∈ minwindef.INT) (r ∈ SOCKET) { host expr call socket stdcall lib "ws2_32" }
     pub fn gethostname(name ∈ Array(0..255) inout) (r ∈ minwindef.INT) where len(name) <= 2^31-1 { host expr call gethostname(name, len(name)) stdcall lib "ws2_32" }
+    pub fn GetHostNameW(name ∈ Array(0..255) inout, namelen ∈ minwindef.INT) (r ∈ minwindef.INT) where namelen >= 0 && 2 * namelen <= len(name) { host expr call GetHostNameW stdcall lib "ws2_32" }
     pub fn WSAStartup(wVersionRequested ∈ minwindef.WORD, lpWSAData ∈ Array(0..255) inout) (r ∈ minwindef.INT) where len(lpWSAData) >= 408 { host expr call WSAStartup stdcall lib "ws2_32" }
     pub fn WSACleanup() (r ∈ minwindef.INT) { host expr call WSACleanup stdcall lib "ws2_32" }
     pub fn WSASetLastError(iError ∈ minwindef.INT) () { host stmt call WSASetLastError stdcall lib "ws2_32" }
@@ -366,11 +373,12 @@ module windows/winsock2 {
     pub RNRSERVICE_DELETE = 2
 }
 // left out, SOCKET_ADDRESS_LIST: its last field, Address, is as long as the rest of it: WSAConnectByList
-// left out, UTF-16 text: GetHostNameW
 // left out, WSABUF: it holds an address, and a program has none to give: WSAGetQOSByName, WSARecv, WSARecvFrom, WSASend, WSASendTo
 // left out, WSAMSG: it holds an address, and a program has none to give: WSASendMsg
 // left out, WSAQUERYSETA: it holds an address, and a program has none to give: WSALookupServiceBeginA, WSASetServiceA
+// left out, WSAQUERYSETW: it holds an address, and a program has none to give: WSALookupServiceBeginW, WSASetServiceW
 // left out, WSASERVICECLASSINFOA: it holds an address, and a program has none to give: WSAInstallServiceClassA
+// left out, WSASERVICECLASSINFOW: it holds an address, and a program has none to give: WSAInstallServiceClassW
 // left out, a handle of the program's written again through a pointer: WSAProviderConfigChange
 // left out, a pointer whose direction the header does not say: __WSAFDIsSet
 // left out, a table of WSAPOLLFD, and a C table here is of bytes: WSAPoll
@@ -380,4 +388,4 @@ module windows/winsock2 {
 // left out, it is given a function, and SAL does not say until when the host calls it: WSASetBlockingHook
 // left out, lpOverlapped: its OVERLAPPED is the host's until later, and SAL does not say until when: WSAGetOverlappedResult
 // left out, memory the host writes after the call has answered: WSAAsyncGetHostByAddr, WSAAsyncGetHostByName, WSAAsyncGetProtoByName, WSAAsyncGetProtoByNumber, WSAAsyncGetServByName
-// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): WSAAddressToStringW, WSAConnectByNameW, WSADuplicateSocketW, WSAEnumNameSpaceProvidersExW, WSAEnumNameSpaceProvidersW, WSAEnumProtocolsW, WSAGetServiceClassInfoW, WSAGetServiceClassNameByClassIdW, WSAInstallServiceClassW, WSALookupServiceBeginW, WSALookupServiceNextW, WSASetServiceW, WSASocketW, WSAStringToAddressW
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): WSAAddressToStringW, WSAConnectByNameW, WSADuplicateSocketW, WSAEnumNameSpaceProvidersExW, WSAEnumNameSpaceProvidersW, WSAEnumProtocolsW, WSAGetServiceClassInfoW, WSAGetServiceClassNameByClassIdW, WSALookupServiceNextW, WSASocketW, WSAStringToAddressW

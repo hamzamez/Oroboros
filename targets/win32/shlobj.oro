@@ -3,10 +3,14 @@
 module windows/shlobj {
     use windows/minwindef
     use windows/shlobj_core
+    use windows/urlmon
     use windows/windef
     pub fn SHChangeNotifyRegisterThread(status ∈ shlobj_core.SCNRT_STATUS) () { host stmt call SHChangeNotifyRegisterThread stdcall lib "shell32" }
     pub fn PathIsSlowA(pszFile ∈ String, dwAttr ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(pszFile) { host expr call PathIsSlowA stdcall lib "shell32" }
-    pub fn SHCreatePropSheetExtArray(hKey ∈ minwindef.HKEY, pszSubKey ∈ Option(ptr), max_iface ∈ minwindef.UINT) (r ∈ Option(shlobj_core.HPSXA)) { host expr call SHCreatePropSheetExtArray stdcall lib "shell32" niche NULL }
+    pub fn SHCreatePropSheetExtArray(hKey ∈ minwindef.HKEY, pszSubKey ∈ Array(0..255), max_iface ∈ minwindef.UINT) (r ∈ Option(shlobj_core.HPSXA)) where len(pszSubKey) >= 2 && len(pszSubKey) % 2 == 0 && pszSubKey[len(pszSubKey)-1] == 0 && pszSubKey[len(pszSubKey)-2] == 0 ensure pszSubKey' == pszSubKey { host expr call SHCreatePropSheetExtArray stdcall lib "shell32" niche NULL }
+    pub fn SHCreatePropSheetExtArray_null(hKey ∈ minwindef.HKEY, max_iface ∈ minwindef.UINT) (r ∈ Option(shlobj_core.HPSXA)) { host expr call SHCreatePropSheetExtArray(hKey, NULL, max_iface) stdcall lib "shell32" niche NULL }
+    pub fn SoftwareUpdateMessageBox(hWnd ∈ Option(windef.HWND), pszDistUnit ∈ Array(0..255), dwFlags ∈ minwindef.DWORD) (psdi ∈ urlmon.SOFTDISTINFO, r ∈ minwindef.DWORD) where len(pszDistUnit) >= 2 && len(pszDistUnit) % 2 == 0 && pszDistUnit[len(pszDistUnit)-1] == 0 && pszDistUnit[len(pszDistUnit)-2] == 0 ensure pszDistUnit' == pszDistUnit { host expr call SoftwareUpdateMessageBox(hWnd, pszDistUnit, dwFlags, &psdi) stdcall lib "shdocvw" }
+    pub fn ImportPrivacySettings(pszFilename ∈ Array(0..255), pfParsePrivacyPreferences ∈ minwindef.BOOL inout, pfParsePerSiteRules ∈ minwindef.BOOL inout) (r ∈ minwindef.BOOL) where len(pszFilename) >= 2 && len(pszFilename) % 2 == 0 && pszFilename[len(pszFilename)-1] == 0 && pszFilename[len(pszFilename)-2] == 0 ensure pszFilename' == pszFilename { host expr call ImportPrivacySettings(pszFilename, &pfParsePrivacyPreferences, &pfParsePerSiteRules) stdcall lib "shdocvw" }
     pub FCIDM_TOOLBAR = 40960
     pub FCIDM_STATUS = 40961
     pub IDC_OFFLINE_HAND = 103
@@ -93,6 +97,6 @@ module windows/shlobj {
     pub BMICON_LARGE = 0
     pub BMICON_SMALL = 1
 }
-// left out, UTF-16 text: DoPrivacyDlg, ImportPrivacySettings, PathQualify, SoftwareUpdateMessageBox
-// left out, a COM interface: SHCreateQueryCancelAutoPlayMoniker, SHMultiFileProperties, SHOpenPropSheetW
+// left out, a COM interface: DoPrivacyDlg, SHCreateQueryCancelAutoPlayMoniker, SHMultiFileProperties, SHOpenPropSheetW
+// left out, it writes its psz over, and the header does not say how much it may write: PathQualify
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): PathIsSlowW

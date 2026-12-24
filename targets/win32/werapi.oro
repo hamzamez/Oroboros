@@ -3,28 +3,52 @@
 module windows/werapi {
     use windows/basetsd
     use windows/minwindef
+    use windows/windef
     use windows/winnt
     pub set HREPORT = winnt.HANDLE
     pub set HREPORTSTORE = host "HREPORTSTORE__*"
     pub set REPORT_STORE_TYPES = -2^31..2^31-1
     pub set WER_CONSENT = -2^31..2^31-1
+    pub set WER_DUMP_CUSTOM_OPTIONS = record { dwSize ∈ minwindef.DWORD, dwMask ∈ minwindef.DWORD, dwDumpFlags ∈ minwindef.DWORD, bOnlyThisThread ∈ minwindef.BOOL, dwExceptionThreadFlags ∈ minwindef.DWORD, dwOtherThreadFlags ∈ minwindef.DWORD, dwExceptionThreadExFlags ∈ minwindef.DWORD, dwOtherThreadExFlags ∈ minwindef.DWORD, dwPreferredModuleFlags ∈ minwindef.DWORD, dwOtherModuleFlags ∈ minwindef.DWORD, wzPreferredModuleList ∈ Array(0..255) }
+    repr WER_DUMP_CUSTOM_OPTIONS c(dwSize, dwMask, dwDumpFlags, bOnlyThisThread, dwExceptionThreadFlags, dwOtherThreadFlags, dwExceptionThreadExFlags, dwOtherThreadExFlags, dwPreferredModuleFlags, dwOtherModuleFlags, wzPreferredModuleList[512])
     pub set WER_DUMP_TYPE = -2^31..2^31-1
     pub set WER_EXCEPTION_INFORMATION = record { pExceptionPointers ∈ basetsd.ULONG_PTR, bClientPointers ∈ minwindef.BOOL }
     repr WER_EXCEPTION_INFORMATION c(pExceptionPointers, bClientPointers)
+    pub set WER_FILE_TYPE = -2^31..2^31-1
+    pub set WER_REGISTER_FILE_TYPE = -2^31..2^31-1
+    pub set WER_REPORT_INFORMATION = record { dwSize ∈ minwindef.DWORD, hProcess ∈ Option(winnt.HANDLE), wzConsentKey ∈ Array(0..255), wzFriendlyEventName ∈ Array(0..255), wzApplicationName ∈ Array(0..255), wzApplicationPath ∈ Array(0..255), wzDescription ∈ Array(0..255), hwndParent ∈ Option(windef.HWND) }
+    repr WER_REPORT_INFORMATION c(dwSize, hProcess, wzConsentKey[128], wzFriendlyEventName[256], wzApplicationName[256], wzApplicationPath[520], wzDescription[1024], hwndParent)
+    pub set WER_REPORT_TYPE = -2^31..2^31-1
     pub set WER_REPORT_UI = -2^31..2^31-1
     pub set WER_SUBMIT_RESULT = -2^31..2^31-1
+    pub fn WerReportCreate(pwzEventType ∈ Array(0..255), repType ∈ WER_REPORT_TYPE, pReportInformation ∈ Option(ptr)) (phReportHandle ∈ Option(HREPORT), r ∈ winnt.HRESULT) where len(pwzEventType) >= 2 && len(pwzEventType) % 2 == 0 && pwzEventType[len(pwzEventType)-1] == 0 && pwzEventType[len(pwzEventType)-2] == 0 ensure pwzEventType' == pwzEventType { host expr call WerReportCreate(pwzEventType, repType, pReportInformation, &phReportHandle) stdcall lib "wer" }
+    pub fn WerReportCreate_pReportInformation(pwzEventType ∈ Array(0..255), repType ∈ WER_REPORT_TYPE, pReportInformation ∈ WER_REPORT_INFORMATION) (phReportHandle ∈ Option(HREPORT), r ∈ winnt.HRESULT) where len(pwzEventType) >= 2 && len(pwzEventType) % 2 == 0 && pwzEventType[len(pwzEventType)-1] == 0 && pwzEventType[len(pwzEventType)-2] == 0 ensure pwzEventType' == pwzEventType { host expr call WerReportCreate(pwzEventType, repType, &pReportInformation, &phReportHandle) stdcall lib "wer" }
+    pub fn WerReportSetParameter(hReportHandle ∈ HREPORT, dwparamID ∈ minwindef.DWORD, pwzName ∈ Array(0..255), pwzValue ∈ Array(0..255)) (r ∈ winnt.HRESULT) where len(pwzName) >= 2 && len(pwzName) % 2 == 0 && pwzName[len(pwzName)-1] == 0 && pwzName[len(pwzName)-2] == 0 && len(pwzValue) >= 2 && len(pwzValue) % 2 == 0 && pwzValue[len(pwzValue)-1] == 0 && pwzValue[len(pwzValue)-2] == 0 ensure pwzName' == pwzName && pwzValue' == pwzValue { host expr call WerReportSetParameter stdcall lib "wer" }
+    pub fn WerReportSetParameter_null(hReportHandle ∈ HREPORT, dwparamID ∈ minwindef.DWORD, pwzValue ∈ Array(0..255)) (r ∈ winnt.HRESULT) where len(pwzValue) >= 2 && len(pwzValue) % 2 == 0 && pwzValue[len(pwzValue)-1] == 0 && pwzValue[len(pwzValue)-2] == 0 ensure pwzValue' == pwzValue { host expr call WerReportSetParameter(hReportHandle, dwparamID, NULL, pwzValue) stdcall lib "wer" }
+    pub fn WerReportAddFile(hReportHandle ∈ HREPORT, pwzPath ∈ Array(0..255), repFileType ∈ WER_FILE_TYPE, dwFileFlags ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) where len(pwzPath) >= 2 && len(pwzPath) % 2 == 0 && pwzPath[len(pwzPath)-1] == 0 && pwzPath[len(pwzPath)-2] == 0 ensure pwzPath' == pwzPath { host expr call WerReportAddFile stdcall lib "wer" }
+    pub fn WerReportSetUIOption(hReportHandle ∈ HREPORT, repUITypeID ∈ WER_REPORT_UI, pwzValue ∈ Array(0..255)) (r ∈ winnt.HRESULT) where len(pwzValue) >= 2 && len(pwzValue) % 2 == 0 && pwzValue[len(pwzValue)-1] == 0 && pwzValue[len(pwzValue)-2] == 0 ensure pwzValue' == pwzValue { host expr call WerReportSetUIOption stdcall lib "wer" }
     pub fn WerReportSubmit(hReportHandle ∈ HREPORT, consent ∈ WER_CONSENT, dwFlags ∈ minwindef.DWORD) (pSubmitResult ∈ WER_SUBMIT_RESULT, r ∈ winnt.HRESULT) { host expr call WerReportSubmit(hReportHandle, consent, dwFlags, &pSubmitResult) stdcall lib "wer" }
     pub fn WerReportAddDump(hReportHandle ∈ HREPORT, hProcess ∈ winnt.HANDLE, hThread ∈ Option(winnt.HANDLE), dumpType ∈ WER_DUMP_TYPE, pExceptionParam ∈ Option(ptr), pDumpCustomOptions ∈ Option(ptr), dwFlags ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) { host expr call WerReportAddDump stdcall lib "wer" }
+    pub fn WerReportAddDump_pDumpCustomOptions(hReportHandle ∈ HREPORT, hProcess ∈ winnt.HANDLE, hThread ∈ Option(winnt.HANDLE), dumpType ∈ WER_DUMP_TYPE, pExceptionParam ∈ Option(ptr), pDumpCustomOptions ∈ WER_DUMP_CUSTOM_OPTIONS, dwFlags ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) { host expr call WerReportAddDump(hReportHandle, hProcess, hThread, dumpType, pExceptionParam, &pDumpCustomOptions, dwFlags) stdcall lib "wer" }
     pub fn WerReportCloseHandle(hReportHandle ∈ HREPORT) (r ∈ winnt.HRESULT) { host expr call WerReportCloseHandle stdcall lib "wer" }
+    pub fn WerRegisterFile(pwzFile ∈ Array(0..255), regFileType ∈ WER_REGISTER_FILE_TYPE, dwFlags ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) where len(pwzFile) >= 2 && len(pwzFile) % 2 == 0 && pwzFile[len(pwzFile)-1] == 0 && pwzFile[len(pwzFile)-2] == 0 ensure pwzFile' == pwzFile { host expr call WerRegisterFile stdcall lib "kernel32" }
+    pub fn WerUnregisterFile(pwzFilePath ∈ Array(0..255)) (r ∈ winnt.HRESULT) where len(pwzFilePath) >= 2 && len(pwzFilePath) % 2 == 0 && pwzFilePath[len(pwzFilePath)-1] == 0 && pwzFilePath[len(pwzFilePath)-2] == 0 ensure pwzFilePath' == pwzFilePath { host expr call WerUnregisterFile stdcall lib "kernel32" }
+    pub fn WerRegisterCustomMetadata(key ∈ Array(0..255), value ∈ Array(0..255)) (r ∈ winnt.HRESULT) where len(key) >= 2 && len(key) % 2 == 0 && key[len(key)-1] == 0 && key[len(key)-2] == 0 && len(value) >= 2 && len(value) % 2 == 0 && value[len(value)-1] == 0 && value[len(value)-2] == 0 ensure key' == key && value' == value { host expr call WerRegisterCustomMetadata stdcall lib "kernel32" }
+    pub fn WerUnregisterCustomMetadata(key ∈ Array(0..255)) (r ∈ winnt.HRESULT) where len(key) >= 2 && len(key) % 2 == 0 && key[len(key)-1] == 0 && key[len(key)-2] == 0 ensure key' == key { host expr call WerUnregisterCustomMetadata stdcall lib "kernel32" }
     pub fn WerRegisterAdditionalProcess(processId ∈ minwindef.DWORD, captureExtraInfoForThreadId ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) { host expr call WerRegisterAdditionalProcess stdcall lib "kernel32" }
     pub fn WerUnregisterAdditionalProcess(processId ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) { host expr call WerUnregisterAdditionalProcess stdcall lib "kernel32" }
+    pub fn WerRegisterAppLocalDump(localAppDataRelativePath ∈ Array(0..255)) (r ∈ winnt.HRESULT) where len(localAppDataRelativePath) >= 2 && len(localAppDataRelativePath) % 2 == 0 && localAppDataRelativePath[len(localAppDataRelativePath)-1] == 0 && localAppDataRelativePath[len(localAppDataRelativePath)-2] == 0 ensure localAppDataRelativePath' == localAppDataRelativePath { host expr call WerRegisterAppLocalDump stdcall lib "kernel32" }
     pub fn WerUnregisterAppLocalDump() (r ∈ winnt.HRESULT) { host expr call WerUnregisterAppLocalDump stdcall lib "kernel32" }
     pub fn WerSetFlags(dwFlags ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) { host expr call WerSetFlags stdcall lib "kernel32" }
     pub fn WerGetFlags(hProcess ∈ winnt.HANDLE) (pdwFlags ∈ minwindef.DWORD, r ∈ winnt.HRESULT) { host expr call WerGetFlags(hProcess, &pdwFlags) stdcall lib "kernel32" }
+    pub fn WerAddExcludedApplication(pwzExeName ∈ Array(0..255), bAllUsers ∈ minwindef.BOOL) (r ∈ winnt.HRESULT) where len(pwzExeName) >= 2 && len(pwzExeName) % 2 == 0 && pwzExeName[len(pwzExeName)-1] == 0 && pwzExeName[len(pwzExeName)-2] == 0 ensure pwzExeName' == pwzExeName { host expr call WerAddExcludedApplication stdcall lib "wer" }
+    pub fn WerRemoveExcludedApplication(pwzExeName ∈ Array(0..255), bAllUsers ∈ minwindef.BOOL) (r ∈ winnt.HRESULT) where len(pwzExeName) >= 2 && len(pwzExeName) % 2 == 0 && pwzExeName[len(pwzExeName)-1] == 0 && pwzExeName[len(pwzExeName)-2] == 0 ensure pwzExeName' == pwzExeName { host expr call WerRemoveExcludedApplication stdcall lib "wer" }
     pub fn WerStoreClose(hReportStore ∈ Option(HREPORTSTORE)) () { host stmt call WerStoreClose lib "wer" }
+    pub fn WerFreeString(pwszStr ∈ Array(0..255)) () where len(pwszStr) >= 2 && len(pwszStr) % 2 == 0 && pwszStr[len(pwszStr)-1] == 0 && pwszStr[len(pwszStr)-2] == 0 ensure pwszStr' == pwszStr { host stmt call WerFreeString lib "wer" }
     pub fn WerStorePurge() (r ∈ winnt.HRESULT) { host expr call WerStorePurge lib "wer" }
     pub fn WerStoreGetReportCount(hReportStore ∈ HREPORTSTORE) (pdwReportCount ∈ minwindef.DWORD, r ∈ winnt.HRESULT) { host expr call WerStoreGetReportCount(hReportStore, &pdwReportCount) lib "wer" }
     pub fn WerStoreGetSizeOnDisk(hReportStore ∈ HREPORTSTORE) (pqwSizeInBytes ∈ winnt.ULONGLONG, r ∈ winnt.HRESULT) { host expr call WerStoreGetSizeOnDisk(hReportStore, &pqwSizeInBytes) lib "wer" }
+    pub fn WerStoreUploadReport(hReportStore ∈ HREPORTSTORE, pszReportKey ∈ Array(0..255), dwFlags ∈ minwindef.DWORD) (pSubmitResult ∈ WER_SUBMIT_RESULT, r ∈ winnt.HRESULT) where len(pszReportKey) >= 2 && len(pszReportKey) % 2 == 0 && pszReportKey[len(pszReportKey)-1] == 0 && pszReportKey[len(pszReportKey)-2] == 0 ensure pszReportKey' == pszReportKey { host expr call WerStoreUploadReport(hReportStore, pszReportKey, dwFlags, &pSubmitResult) lib "wer" }
     pub WER_FAULT_REPORTING_FLAG_NOHEAP = 1
     pub WER_FAULT_REPORTING_FLAG_QUEUE = 2
     pub WER_FAULT_REPORTING_FLAG_DISABLE_THREAD_SUSPENSION = 4
@@ -159,6 +183,8 @@ module windows/werapi {
     pub E_STORE_MACHINE_QUEUE = 3
     pub E_STORE_INVALID = 4
 }
-// left out, UTF-16 text: WerAddExcludedApplication, WerFreeString, WerRegisterAppLocalDump, WerRegisterCustomMetadata, WerRegisterFile, WerRegisterRuntimeExceptionModule, WerRemoveExcludedApplication, WerReportAddFile, WerReportCreate, WerReportSetParameter, WerReportSetUIOption, WerStoreQueryReportMetadataV1, WerStoreQueryReportMetadataV2, WerStoreQueryReportMetadataV3, WerStoreUploadReport, WerUnregisterCustomMetadata, WerUnregisterFile, WerUnregisterRuntimeExceptionModule
-// left out, a pointer to what the header does not say: WerRegisterExcludedMemoryBlock, WerRegisterMemoryBlock, WerUnregisterExcludedMemoryBlock, WerUnregisterMemoryBlock
+// left out, WER_REPORT_METADATA_V1: its field Signature is a WER_REPORT_SIGNATURE: its layout is one `repr` cannot say: WerStoreQueryReportMetadataV1
+// left out, WER_REPORT_METADATA_V2: its field Signature is a WER_REPORT_SIGNATURE: its layout is one `repr` cannot say: WerStoreQueryReportMetadataV2
+// left out, WER_REPORT_METADATA_V3: its field Signature is a WER_REPORT_SIGNATURE: its layout is one `repr` cannot say: WerStoreQueryReportMetadataV3
+// left out, a pointer to what the header does not say: WerRegisterExcludedMemoryBlock, WerRegisterMemoryBlock, WerRegisterRuntimeExceptionModule, WerUnregisterExcludedMemoryBlock, WerUnregisterMemoryBlock, WerUnregisterRuntimeExceptionModule
 // left out, an address answered through a pointer: WerStoreGetFirstReportKey, WerStoreGetNextReportKey, WerStoreOpen

@@ -181,6 +181,8 @@ module windows/d3dkmthk {
     pub set D3DKMT_OFFER_PRIORITY = -2^31..2^31-1
     pub set D3DKMT_OPENADAPTERFROMDEVICENAME = record { pDeviceName ∈ basetsd.ULONG_PTR, hAdapter ∈ d3dukmdt.D3DKMT_HANDLE, AdapterLuid ∈ winnt.LUID }
     repr D3DKMT_OPENADAPTERFROMDEVICENAME c(pDeviceName, hAdapter, AdapterLuid)
+    pub set D3DKMT_OPENADAPTERFROMGDIDISPLAYNAME = record { DeviceName ∈ Array(0..255), hAdapter ∈ d3dukmdt.D3DKMT_HANDLE, AdapterLuid ∈ winnt.LUID, VidPnSourceId ∈ d3dukmdt.D3DDDI_VIDEO_PRESENT_SOURCE_ID }
+    repr D3DKMT_OPENADAPTERFROMGDIDISPLAYNAME c(DeviceName[64], hAdapter, AdapterLuid, VidPnSourceId)
     pub set D3DKMT_OPENADAPTERFROMHDC = record { hDc ∈ Option(windef.HDC), hAdapter ∈ d3dukmdt.D3DKMT_HANDLE, AdapterLuid ∈ winnt.LUID, VidPnSourceId ∈ d3dukmdt.D3DDDI_VIDEO_PRESENT_SOURCE_ID }
     repr D3DKMT_OPENADAPTERFROMHDC c(hDc, hAdapter, AdapterLuid, VidPnSourceId)
     pub set D3DKMT_OPENADAPTERFROMLUID = record { AdapterLuid ∈ winnt.LUID, hAdapter ∈ d3dukmdt.D3DKMT_HANDLE }
@@ -267,6 +269,8 @@ module windows/d3dkmthk {
     repr D3DKMT_QUERYPROTECTEDSESSIONINFOFROMNTHANDLE c(hNtHandle, pPrivateDriverData, PrivateDriverDataSize, pPrivateRuntimeData, PrivateRuntimeDataSize)
     pub set D3DKMT_QUERYPROTECTEDSESSIONSTATUS = record { hHandle ∈ d3dukmdt.D3DKMT_HANDLE, Status ∈ D3DKMT_PROTECTED_SESSION_STATUS }
     repr D3DKMT_QUERYPROTECTEDSESSIONSTATUS c(hHandle, Status)
+    pub set D3DKMT_QUERYREMOTEVIDPNSOURCEFROMGDIDISPLAYNAME = record { DeviceName ∈ Array(0..255), VidPnSourceId ∈ d3dukmdt.D3DDDI_VIDEO_PRESENT_SOURCE_ID }
+    repr D3DKMT_QUERYREMOTEVIDPNSOURCEFROMGDIDISPLAYNAME c(DeviceName[64], VidPnSourceId)
     pub set D3DKMT_QUERYRESOURCEINFO = record { hDevice ∈ d3dukmdt.D3DKMT_HANDLE, hGlobalShare ∈ d3dukmdt.D3DKMT_HANDLE, pPrivateRuntimeData ∈ basetsd.ULONG_PTR, PrivateRuntimeDataSize ∈ minwindef.UINT, TotalPrivateDriverDataSize ∈ minwindef.UINT, ResourcePrivateDriverDataSize ∈ minwindef.UINT, NumAllocations ∈ minwindef.UINT }
     repr D3DKMT_QUERYRESOURCEINFO c(hDevice, hGlobalShare, pPrivateRuntimeData, PrivateRuntimeDataSize, TotalPrivateDriverDataSize, ResourcePrivateDriverDataSize, NumAllocations)
     pub set D3DKMT_QUERYRESOURCEINFOFROMNTHANDLE = record { hDevice ∈ d3dukmdt.D3DKMT_HANDLE, hNtHandle ∈ Option(winnt.HANDLE), pPrivateRuntimeData ∈ basetsd.ULONG_PTR, PrivateRuntimeDataSize ∈ minwindef.UINT, TotalPrivateDriverDataSize ∈ minwindef.UINT, ResourcePrivateDriverDataSize ∈ minwindef.UINT, NumAllocations ∈ minwindef.UINT }
@@ -383,6 +387,7 @@ module windows/d3dkmthk {
     pub fn D3DKMTSignalSynchronizationObject(a1 ∈ D3DKMT_SIGNALSYNCHRONIZATIONOBJECT) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTSignalSynchronizationObject(&a1) stdcall lib "gdi32" }
     pub fn D3DKMTSetDisplayMode(a1 ∈ D3DKMT_SETDISPLAYMODE inout) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTSetDisplayMode(&a1) stdcall lib "gdi32" }
     pub fn D3DKMTOpenAdapterFromHdc(a1 ∈ D3DKMT_OPENADAPTERFROMHDC inout) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTOpenAdapterFromHdc(&a1) stdcall lib "gdi32" }
+    pub fn D3DKMTOpenAdapterFromGdiDisplayName(a1 ∈ D3DKMT_OPENADAPTERFROMGDIDISPLAYNAME inout) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTOpenAdapterFromGdiDisplayName(&a1) stdcall lib "gdi32" }
     pub fn D3DKMTCloseAdapter(a1 ∈ D3DKMT_CLOSEADAPTER) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTCloseAdapter(&a1) stdcall lib "gdi32" }
     pub fn D3DKMTGetSharedPrimaryHandle(a1 ∈ D3DKMT_GETSHAREDPRIMARYHANDLE inout) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTGetSharedPrimaryHandle(&a1) stdcall lib "gdi32" }
     pub fn D3DKMTDestroyOverlay(a1 ∈ D3DKMT_DESTROYOVERLAY) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTDestroyOverlay(&a1) stdcall lib "gdi32" }
@@ -416,6 +421,7 @@ module windows/d3dkmthk {
     pub fn D3DKMTOutputDuplReleaseFrame(a1 ∈ D3DKMT_OUTPUTDUPL_RELEASE_FRAME inout) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTOutputDuplReleaseFrame(&a1) stdcall lib "gdi32" }
     pub fn D3DKMTEnumAdapters(a1 ∈ D3DKMT_ENUMADAPTERS inout) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTEnumAdapters(&a1) stdcall lib "gdi32" }
     pub fn D3DKMTOpenAdapterFromLuid(a1 ∈ D3DKMT_OPENADAPTERFROMLUID inout) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTOpenAdapterFromLuid(&a1) stdcall lib "gdi32" }
+    pub fn D3DKMTQueryRemoteVidPnSourceFromGdiDisplayName(a1 ∈ D3DKMT_QUERYREMOTEVIDPNSOURCEFROMGDIDISPLAYNAME inout) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTQueryRemoteVidPnSourceFromGdiDisplayName(&a1) stdcall lib "gdi32" }
     pub fn D3DKMTSetSyncRefreshCountWaitTarget(a1 ∈ D3DKMT_SETSYNCREFRESHCOUNTWAITTARGET) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTSetSyncRefreshCountWaitTarget(&a1) stdcall lib "gdi32" }
     pub fn D3DKMTGetSharedResourceAdapterLuid(a1 ∈ D3DKMT_GETSHAREDRESOURCEADAPTERLUID inout) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTGetSharedResourceAdapterLuid(&a1) stdcall lib "gdi32" }
     pub fn D3DKMTSetContextInProcessSchedulingPriority(a1 ∈ D3DKMT_SETCONTEXTINPROCESSSCHEDULINGPRIORITY) (r ∈ bcrypt.NTSTATUS) { host expr call D3DKMTSetContextInProcessSchedulingPriority(&a1) stdcall lib "gdi32" }
@@ -1045,7 +1051,6 @@ module windows/d3dkmthk {
 // left out, D3DKMT_LOCK: it holds an address, and a program has none to give: D3DKMTLock
 // left out, D3DKMT_OFFERALLOCATIONS: it holds an address, and a program has none to give: D3DKMTOfferAllocations
 // left out, D3DKMT_OPENADAPTERFROMDEVICENAME: it holds an address, and a program has none to give: D3DKMTOpenAdapterFromDeviceName
-// left out, D3DKMT_OPENADAPTERFROMGDIDISPLAYNAME: its field DeviceName is an array of UTF-16, and only bytes are held inside a record: D3DKMTOpenAdapterFromGdiDisplayName
 // left out, D3DKMT_OPENKEYEDMUTEX2: it holds an address, and a program has none to give: D3DKMTOpenKeyedMutex2
 // left out, D3DKMT_OPENKEYEDMUTEXFROMNTHANDLE: it holds an address, and a program has none to give: D3DKMTOpenKeyedMutexFromNtHandle
 // left out, D3DKMT_OPENNATIVEFENCEFROMNTHANDLE: it holds an address, and a program has none to give: D3DKMTOpenNativeFenceFromNtHandle
@@ -1066,7 +1071,6 @@ module windows/d3dkmthk {
 // left out, D3DKMT_QUERYALLOCATIONRESIDENCY: it holds an address, and a program has none to give: D3DKMTQueryAllocationResidency
 // left out, D3DKMT_QUERYFEATUREINTERFACE: it holds an address, and a program has none to give: D3DKMTQueryFeatureInterface
 // left out, D3DKMT_QUERYPROTECTEDSESSIONINFOFROMNTHANDLE: it holds an address, and a program has none to give: D3DKMTQueryProtectedSessionInfoFromNtHandle
-// left out, D3DKMT_QUERYREMOTEVIDPNSOURCEFROMGDIDISPLAYNAME: its field DeviceName is an array of UTF-16, and only bytes are held inside a record: D3DKMTQueryRemoteVidPnSourceFromGdiDisplayName
 // left out, D3DKMT_QUERYRESOURCEINFO: it holds an address, and a program has none to give: D3DKMTQueryResourceInfo
 // left out, D3DKMT_QUERYRESOURCEINFOFROMNTHANDLE: it holds an address, and a program has none to give: D3DKMTQueryResourceInfoFromNtHandle
 // left out, D3DKMT_QUERYSTATISTICS: its layout is one `repr` cannot say: D3DKMTQueryStatistics

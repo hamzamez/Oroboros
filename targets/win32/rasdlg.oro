@@ -36,5 +36,5 @@ module windows/rasdlg {
     pub RASDDFLAG_AoacRedial = 4
     pub RASDDFLAG_LinkFailure = 2147483648
 }
-// left out, a pointer whose direction the header does not say: RasEntryDlgA, RasPhonebookDlgA
-// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): RasDialDlgW, RasEntryDlgW, RasPhonebookDlgW
+// left out, a pointer whose direction the header does not say: RasEntryDlgA, RasEntryDlgW, RasPhonebookDlgA, RasPhonebookDlgW
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): RasDialDlgW

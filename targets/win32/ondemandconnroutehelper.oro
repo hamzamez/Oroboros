@@ -6,11 +6,11 @@ module windows/ondemandconnroutehelper {
     use windows/winnt
     pub set NET_INTERFACE_CONTEXT_TABLE = record { InterfaceContextHandle ∈ Option(winnt.HANDLE), NumberOfEntries ∈ minwindef.UINT, InterfaceContextArray ∈ basetsd.ULONG_PTR }
     repr NET_INTERFACE_CONTEXT_TABLE c(InterfaceContextHandle, NumberOfEntries, InterfaceContextArray)
+    pub fn OnDemandGetRoutingHint(destinationHostName ∈ Array(0..255)) (interfaceIndex ∈ minwindef.DWORD, r ∈ winnt.HRESULT) where len(destinationHostName) >= 2 && len(destinationHostName) % 2 == 0 && destinationHostName[len(destinationHostName)-1] == 0 && destinationHostName[len(destinationHostName)-2] == 0 ensure destinationHostName' == destinationHostName { host expr call OnDemandGetRoutingHint(destinationHostName, &interfaceIndex) stdcall lib "ondemandconnroutehelper" }
     pub fn OnDemandUnRegisterNotification(registrationHandle ∈ winnt.HANDLE) (r ∈ winnt.HRESULT) { host expr call OnDemandUnRegisterNotification stdcall lib "ondemandconnroutehelper" }
     pub NET_INTERFACE_FLAG_NONE = 0
     pub NET_INTERFACE_FLAG_CONNECT_IF_NEEDED = 1
 }
 // left out, NET_INTERFACE_CONTEXT_TABLE: it holds an address, and a program has none to give: FreeInterfaceContextTable
-// left out, UTF-16 text: OnDemandGetRoutingHint
 // left out, an address answered through a pointer: GetInterfaceContextTableForHostName
 // left out, it is given a function, and SAL does not say until when the host calls it: OnDemandRegisterNotification

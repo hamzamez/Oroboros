@@ -9,6 +9,8 @@ module windows/ntsecapi {
     use windows/winnt
     pub set AUDIT_POLICY_INFORMATION = record { AuditSubCategoryGuid ∈ guiddef.GUID, AuditingInformation ∈ minwindef.ULONG, AuditCategoryGuid ∈ guiddef.GUID }
     repr AUDIT_POLICY_INFORMATION c(AuditSubCategoryGuid, AuditingInformation, AuditCategoryGuid)
+    pub set LSA_FOREST_TRUST_INFORMATION = record { RecordCount ∈ minwindef.ULONG, Entries ∈ basetsd.ULONG_PTR }
+    repr LSA_FOREST_TRUST_INFORMATION c(RecordCount, Entries)
     pub set LSA_HANDLE = host "LSA_HANDLE__*"
     pub set POLICY_AUDIT_EVENT_TYPE = -2^31..2^31-1
     pub set POLICY_DOMAIN_INFORMATION_CLASS = -2^31..2^31-1
@@ -619,5 +621,5 @@ module windows/ntsecapi {
 // left out, TRUSTED_DOMAIN_INFORMATION_EX: it holds an address, and a program has none to give: LsaCreateTrustedDomainEx
 // left out, a handle of the program's written again through a pointer: LsaLookupSids, LsaLookupSids2
 // left out, a pointer to what the header does not say: AuditFree, LsaFreeReturnBuffer, LsaSetInformationPolicy, LsaSetTrustedDomainInformation
-// left out, an address answered through a pointer: AuditComputeEffectivePolicyBySid, AuditComputeEffectivePolicyByToken, AuditEnumerateCategories, AuditEnumeratePerUserPolicy, AuditEnumerateSubCategories, AuditQueryGlobalSaclA, AuditQueryPerUserPolicy, AuditQuerySystemPolicy, LsaEnumerateAccountRights, LsaEnumerateAccountsWithUserRight, LsaEnumerateLogonSessions, LsaEnumerateTrustedDomains, LsaEnumerateTrustedDomainsEx, LsaGetAppliedCAPIDs, LsaGetLogonSessionData, LsaQueryCAPs, LsaQueryDomainInformationPolicy, LsaQueryInformationPolicy, LsaQueryTrustedDomainInfo
-// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): AuditLookupCategoryNameW, AuditLookupSubCategoryNameW, AuditQueryGlobalSaclW, AuditSetGlobalSaclW
+// left out, an address answered through a pointer: AuditComputeEffectivePolicyBySid, AuditComputeEffectivePolicyByToken, AuditEnumerateCategories, AuditEnumeratePerUserPolicy, AuditEnumerateSubCategories, AuditQueryGlobalSaclA, AuditQueryGlobalSaclW, AuditQueryPerUserPolicy, AuditQuerySystemPolicy, LsaEnumerateAccountRights, LsaEnumerateAccountsWithUserRight, LsaEnumerateLogonSessions, LsaEnumerateTrustedDomains, LsaEnumerateTrustedDomainsEx, LsaGetAppliedCAPIDs, LsaGetLogonSessionData, LsaQueryCAPs, LsaQueryDomainInformationPolicy, LsaQueryInformationPolicy, LsaQueryTrustedDomainInfo
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): AuditLookupCategoryNameW, AuditLookupSubCategoryNameW, AuditSetGlobalSaclW

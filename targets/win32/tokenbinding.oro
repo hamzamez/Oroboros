@@ -3,7 +3,10 @@
 module windows/tokenbinding {
     use windows/minwindef
     use windows/ncrypt
+    pub set TOKENBINDING_EXTENSION_FORMAT = -2^31..2^31-1
     pub set TOKENBINDING_KEY_PARAMETERS_TYPE = -2^31..2^31-1
+    pub set TOKENBINDING_TYPE = -2^31..2^31-1
+    pub fn TokenBindingDeleteBinding(targetURL ∈ Array(0..255)) (r ∈ ncrypt.SECURITY_STATUS) where len(targetURL) >= 2 && len(targetURL) % 2 == 0 && targetURL[len(targetURL)-1] == 0 && targetURL[len(targetURL)-2] == 0 ensure targetURL' == targetURL { host expr call TokenBindingDeleteBinding stdcall lib "tokenbinding" }
     pub fn TokenBindingDeleteAllBindings() (r ∈ ncrypt.SECURITY_STATUS) { host expr call TokenBindingDeleteAllBindings stdcall lib "tokenbinding" }
     pub fn TokenBindingGetHighestSupportedVersion() (majorVersion ∈ minwindef.BYTE, minorVersion ∈ minwindef.BYTE, r ∈ ncrypt.SECURITY_STATUS) { host expr call TokenBindingGetHighestSupportedVersion(&majorVersion, &minorVersion) stdcall lib "tokenbinding" }
     pub TOKENBINDING_TYPE_PROVIDED = 0
@@ -14,6 +17,6 @@ module windows/tokenbinding {
     pub TOKENBINDING_KEY_PARAMETERS_TYPE_ECDSAP256 = 2
     pub TOKENBINDING_KEY_PARAMETERS_TYPE_ANYEXISTING = 255
 }
-// left out, UTF-16 text: TokenBindingDeleteBinding, TokenBindingGenerateBinding, TokenBindingGenerateIDForUri
+// left out, a pointer to what the header does not say: TokenBindingGenerateBinding
 // left out, a table of addresses: TokenBindingGenerateMessage
-// left out, an address answered through a pointer: TokenBindingGenerateID, TokenBindingGetKeyTypesClient, TokenBindingGetKeyTypesServer, TokenBindingVerifyMessage
+// left out, an address answered through a pointer: TokenBindingGenerateID, TokenBindingGenerateIDForUri, TokenBindingGetKeyTypesClient, TokenBindingGetKeyTypesServer, TokenBindingVerifyMessage

@@ -15,10 +15,12 @@ module windows/mciapi {
     pub fn mciSetYieldProc(mciId ∈ MCIDEVICEID, fpYieldProc ∈ Option(ptr), dwYieldData ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call mciSetYieldProc stdcall lib "winmm" }
     pub fn mciGetCreatorTask(mciId ∈ MCIDEVICEID) (r ∈ Option(minwindef.HTASK)) { host expr call mciGetCreatorTask stdcall lib "winmm" niche NULL }
     pub fn mciGetDriverData(wDeviceID ∈ MCIDEVICEID) (r ∈ basetsd.DWORD_PTR) { host expr call mciGetDriverData stdcall lib "winmm" }
+    pub fn mciLoadCommandResource(hInstance ∈ winnt.HANDLE, lpResName ∈ Array(0..255), wType ∈ minwindef.UINT) (r ∈ minwindef.UINT) where len(lpResName) >= 2 && len(lpResName) % 2 == 0 && lpResName[len(lpResName)-1] == 0 && lpResName[len(lpResName)-2] == 0 ensure lpResName' == lpResName { host expr call mciLoadCommandResource stdcall lib "winmm" }
     pub fn mciSetDriverData(wDeviceID ∈ MCIDEVICEID, dwData ∈ basetsd.DWORD_PTR) (r ∈ minwindef.BOOL) { host expr call mciSetDriverData stdcall lib "winmm" }
     pub fn mciDriverYield(wDeviceID ∈ MCIDEVICEID) (r ∈ minwindef.UINT) { host expr call mciDriverYield stdcall lib "winmm" }
     pub fn mciDriverNotify(hwndCallback ∈ winnt.HANDLE, wDeviceID ∈ MCIDEVICEID, uStatus ∈ minwindef.UINT) (r ∈ minwindef.BOOL) { host expr call mciDriverNotify stdcall lib "winmm" }
     pub fn mciFreeCommandResource(wTable ∈ minwindef.UINT) (r ∈ minwindef.BOOL) { host expr call mciFreeCommandResource stdcall lib "winmm" }
+    pub fn mciSendCommandW(mciId ∈ MCIDEVICEID, uMsg ∈ minwindef.UINT, dwParam1 ∈ basetsd.DWORD_PTR, dwParam2 ∈ basetsd.DWORD_PTR) (r ∈ MCIERROR) { host expr call mciSendCommandW stdcall lib "winmm" }
     pub MCIERR_INVALID_DEVICE_ID = 257
     pub MCIERR_UNRECOGNIZED_KEYWORD = 259
     pub MCIERR_UNRECOGNIZED_COMMAND = 261
@@ -363,7 +365,6 @@ module windows/mciapi {
     pub MCI_OVLY_WHERE_FRAME = 524288
     pub MCI_OVLY_WHERE_VIDEO = 1048576
 }
-// left out, UTF-16 text: mciLoadCommandResource
 // left out, a driver's message, whose words are addresses for the messages that say so: mciSendCommandA
 // left out, it answers an address: mciGetYieldProc
-// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): mciGetDeviceIDFromElementIDW, mciGetDeviceIDW, mciGetErrorStringW, mciSendCommandW, mciSendStringW
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): mciGetDeviceIDFromElementIDW, mciGetDeviceIDW, mciGetErrorStringW, mciSendStringW

@@ -60,7 +60,6 @@ module windows/winbio {
     pub WINBIO_ASYNC_NOTIFY_MESSAGE = 2
     pub WINBIO_ASYNC_NOTIFY_MAXIMUM_VALUE = 3
 }
-// left out, SAL says _Outptr_result_bytebuffer_maybenull_ of a pointer, and no more: WinBioCaptureSample, WinBioGetProperty
 // left out, a pointer to what the header does not say: WinBioFree
-// left out, an address answered through a pointer: WinBioEnumBiometricUnits, WinBioEnumDatabases, WinBioEnumEnrollments, WinBioEnumServiceProviders
+// left out, an address answered through a pointer: WinBioCaptureSample, WinBioEnumBiometricUnits, WinBioEnumDatabases, WinBioEnumEnrollments, WinBioEnumServiceProviders, WinBioGetProperty
 // left out, it is given a function, and SAL does not say until when the host calls it: WinBioCaptureSampleWithCallback, WinBioEnrollCaptureWithCallback, WinBioIdentifyWithCallback, WinBioLocateSensorWithCallback, WinBioRegisterEventMonitor, WinBioVerifyWithCallback

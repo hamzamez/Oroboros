@@ -1,0 +1,14 @@
+// mschapp.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/mschapp.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/mschapp {
+    use windows/minwindef
+    use windows/winnt
+    pub set ENCRYPTED_LM_OWF_PASSWORD = record { data ∈ Array(0..255) }
+    repr ENCRYPTED_LM_OWF_PASSWORD c(data[16])
+    pub set LM_OWF_PASSWORD = record { data ∈ Array(0..255) }
+    repr LM_OWF_PASSWORD c(data[16])
+    pub set SAMPR_ENCRYPTED_USER_PASSWORD = record { Buffer ∈ Array(0..255) }
+    repr SAMPR_ENCRYPTED_USER_PASSWORD c(Buffer[516])
+    pub fn MSChapSrvChangePassword(ServerName ∈ Array(0..255), UserName ∈ Array(0..255), LmOldPresent ∈ winnt.BOOLEAN, LmOldOwfPassword ∈ LM_OWF_PASSWORD, LmNewOwfPassword ∈ LM_OWF_PASSWORD, NtOldOwfPassword ∈ LM_OWF_PASSWORD, NtNewOwfPassword ∈ LM_OWF_PASSWORD) (r ∈ minwindef.DWORD) where len(ServerName) >= 2 && len(ServerName) % 2 == 0 && ServerName[len(ServerName)-1] == 0 && ServerName[len(ServerName)-2] == 0 && len(UserName) >= 2 && len(UserName) % 2 == 0 && UserName[len(UserName)-1] == 0 && UserName[len(UserName)-2] == 0 ensure ServerName' == ServerName && UserName' == UserName { host expr call MSChapSrvChangePassword(ServerName, UserName, LmOldPresent, &LmOldOwfPassword, &LmNewOwfPassword, &NtOldOwfPassword, &NtNewOwfPassword) stdcall lib "advapi32" }
+    pub fn MSChapSrvChangePassword2(ServerName ∈ Array(0..255), UserName ∈ Array(0..255), NewPasswordEncryptedWithOldNt ∈ SAMPR_ENCRYPTED_USER_PASSWORD, OldNtOwfPasswordEncryptedWithNewNt ∈ ENCRYPTED_LM_OWF_PASSWORD, LmPresent ∈ winnt.BOOLEAN, NewPasswordEncryptedWithOldLm ∈ SAMPR_ENCRYPTED_USER_PASSWORD, OldLmOwfPasswordEncryptedWithNewLmOrNt ∈ ENCRYPTED_LM_OWF_PASSWORD) (r ∈ minwindef.DWORD) where len(ServerName) >= 2 && len(ServerName) % 2 == 0 && ServerName[len(ServerName)-1] == 0 && ServerName[len(ServerName)-2] == 0 && len(UserName) >= 2 && len(UserName) % 2 == 0 && UserName[len(UserName)-1] == 0 && UserName[len(UserName)-2] == 0 ensure ServerName' == ServerName && UserName' == UserName { host expr call MSChapSrvChangePassword2(ServerName, UserName, &NewPasswordEncryptedWithOldNt, &OldNtOwfPasswordEncryptedWithNewNt, LmPresent, &NewPasswordEncryptedWithOldLm, &OldLmOwfPasswordEncryptedWithNewLmOrNt) stdcall lib "advapi32" }
+}

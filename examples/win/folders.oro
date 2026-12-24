@@ -1,0 +1,33 @@
+// Where Windows keeps a person's folders, each asked for by its identifier: a person may have moved Documents to another disk, and a program that joins a name to %USERPROFILE% does not find it.
+//
+//   oro run examples/win/folders.oro
+//
+// The path is the host's text, in UTF-16 (winnt.HostWide).
+use win/print
+use windows/combaseapi
+use windows/shlobj_core
+use windows/stringapiset
+
+// KNOWNFOLDERID's own numbers (KnownFolders.h)
+fn at(what ∈ String, id ∈ String) where nulfree(id) {
+    (g, bad) = combaseapi.CLSIDFromString(stringapiset.wide(id))
+    if bad != 0 { ignore(print.print_str(what ++ ": no identifier")) } else {
+        (p, no) = shlobj_core.SHGetKnownFolderPath(g, shlobj_core.KF_FLAG_DEFAULT, 'none)
+        case p {
+            'none -> ignore(print.print_str(what ++ ": nowhere, " ++ decimal(no)))
+            'some(t) -> ignore(print.print_str(what ++ ": " ++ if no == 0 { stringapiset.read(t) } else { "nowhere, " ++ decimal(no) }))
+        }
+    }
+}
+
+export fn main() {
+    at("Desktop", "{B4BFCC3A-DB2C-424C-B029-7FE99A87C641}")
+    at("Documents", "{FDD39AD0-238F-46AF-ADB4-6C85480369C7}")
+    at("Downloads", "{374DE290-123F-4565-9164-39C4925E467B}")
+    at("Pictures", "{33E28130-4E1E-4676-835A-98395C3BC3BB}")
+    at("a program's own files", "{F1B32785-6FBA-4FCF-9D55-7B8E7F157091}")
+    at("every person's", "{62AB5D82-FDC1-4DC3-A9DD-070D1D495D97}")
+    at("fonts", "{FD228CB7-AE11-4AE3-864C-16F3910AB8FE}")
+    at("Windows", "{F38BF404-1D43-42F2-9305-67DE0B28FC23}")
+    at("a folder of no name", "{00000000-0000-0000-0000-000000000001}")
+}

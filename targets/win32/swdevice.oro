@@ -9,8 +9,9 @@ module windows/swdevice {
     pub fn SwDeviceClose(hSwDevice ∈ HSWDEVICE) () { host stmt call SwDeviceClose stdcall lib "cfgmgr32" }
     pub fn SwDeviceSetLifetime(hSwDevice ∈ HSWDEVICE, Lifetime ∈ swdevicedef.SW_DEVICE_LIFETIME) (r ∈ winnt.HRESULT) { host expr call SwDeviceSetLifetime stdcall lib "cfgmgr32" }
     pub fn SwDeviceGetLifetime(hSwDevice ∈ HSWDEVICE) (pLifetime ∈ swdevicedef.SW_DEVICE_LIFETIME, r ∈ winnt.HRESULT) { host expr call SwDeviceGetLifetime(hSwDevice, &pLifetime) stdcall lib "cfgmgr32" }
+    pub fn SwDeviceInterfaceSetState(hSwDevice ∈ HSWDEVICE, pszDeviceInterfaceId ∈ Array(0..255), fEnabled ∈ minwindef.BOOL) (r ∈ winnt.HRESULT) where len(pszDeviceInterfaceId) >= 2 && len(pszDeviceInterfaceId) % 2 == 0 && pszDeviceInterfaceId[len(pszDeviceInterfaceId)-1] == 0 && pszDeviceInterfaceId[len(pszDeviceInterfaceId)-2] == 0 ensure pszDeviceInterfaceId' == pszDeviceInterfaceId { host expr call SwDeviceInterfaceSetState stdcall lib "cfgmgr32" }
 }
-// left out, DEVPROPERTY: it holds an address, and a program has none to give: SwDevicePropertySet
-// left out, UTF-16 text: SwDeviceCreate, SwDeviceInterfacePropertySet, SwDeviceInterfaceSetState
+// left out, DEVPROPERTY: it holds an address, and a program has none to give: SwDeviceInterfacePropertySet, SwDevicePropertySet
+// left out, SW_DEVICE_CREATE_INFO: it holds an address, and a program has none to give: SwDeviceCreate
 // left out, a pointer to what the header does not say: SwMemFree
 // left out, an address answered through a pointer: SwDeviceInterfaceRegister

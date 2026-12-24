@@ -5,7 +5,8 @@ module windows/mfplay {
     use windows/windef
     use windows/winnt
     pub set MFP_CREATION_OPTIONS = 0..2^32-1
-    pub fn MFPCreateMediaPlayer(pwszURL ∈ Option(ptr), fStartPlayback ∈ minwindef.BOOL, creationOptions ∈ MFP_CREATION_OPTIONS, pCallback ∈ Option(ptr), hWnd ∈ Option(windef.HWND), ppMediaPlayer ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call MFPCreateMediaPlayer stdcall lib "mfplay" }
+    pub fn MFPCreateMediaPlayer(pwszURL ∈ Array(0..255), fStartPlayback ∈ minwindef.BOOL, creationOptions ∈ MFP_CREATION_OPTIONS, pCallback ∈ Option(ptr), hWnd ∈ Option(windef.HWND), ppMediaPlayer ∈ Option(ptr)) (r ∈ winnt.HRESULT) where len(pwszURL) >= 2 && len(pwszURL) % 2 == 0 && pwszURL[len(pwszURL)-1] == 0 && pwszURL[len(pwszURL)-2] == 0 ensure pwszURL' == pwszURL { host expr call MFPCreateMediaPlayer stdcall lib "mfplay" }
+    pub fn MFPCreateMediaPlayer_null(fStartPlayback ∈ minwindef.BOOL, creationOptions ∈ MFP_CREATION_OPTIONS, pCallback ∈ Option(ptr), hWnd ∈ Option(windef.HWND), ppMediaPlayer ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call MFPCreateMediaPlayer(NULL, fStartPlayback, creationOptions, pCallback, hWnd, ppMediaPlayer) stdcall lib "mfplay" }
     pub MFP_OPTION_NONE = 0
     pub MFP_OPTION_FREE_THREADED_CALLBACK = 1
     pub MFP_OPTION_NO_MMCSS = 2

@@ -26,9 +26,9 @@ module windows/rtutils {
     pub MAX_PROTOCOL_DLL_LEN = 48
 }
 // left out, a pointer to what the header does not say: MprSetupProtocolFree
-// left out, a table of addresses: LogErrorA, LogEventA, RouterLogEventStringA
-// left out, an address answered through a pointer: MprSetupProtocolEnum, RouterGetErrorStringA
-// left out, characters, and the header does not say where they end: RouterLogEventValistExA, TraceVprintfExA
-// left out, it takes any number of arguments: RouterLogEventExA, TracePrintfA, TracePrintfExA
-// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): LogErrorW, LogEventW, RouterGetErrorStringW, RouterLogDeregisterW, RouterLogEventDataW, RouterLogEventExW, RouterLogEventStringW, RouterLogEventValistExW, RouterLogEventW, RouterLogRegisterW, TraceDeregisterExW, TraceDeregisterW, TraceDumpExW, TraceGetConsoleW, TracePrintfExW, TracePrintfW, TracePutsExW, TraceRegisterExW, TraceVprintfExW
-// left out, the header says IN or OUT of it, and not that it is one: RouterLogEventDataA, TraceDumpExA, TraceGetConsoleA
+// left out, a table of addresses: LogErrorA, LogErrorW, LogEventA, LogEventW, RouterLogEventStringA, RouterLogEventStringW
+// left out, an address answered through a pointer: MprSetupProtocolEnum, RouterGetErrorStringA, RouterGetErrorStringW
+// left out, characters, and the header does not say where they end: RouterLogEventValistExA, RouterLogEventValistExW, TraceVprintfExA, TraceVprintfExW
+// left out, it takes any number of arguments: RouterLogEventExA, RouterLogEventExW, TracePrintfA, TracePrintfExA, TracePrintfExW, TracePrintfW
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): RouterLogDeregisterW, RouterLogEventW, RouterLogRegisterW, TraceDeregisterExW, TraceDeregisterW, TracePutsExW, TraceRegisterExW
+// left out, the header says IN or OUT of it, and not that it is one: RouterLogEventDataA, RouterLogEventDataW, TraceDumpExA, TraceDumpExW, TraceGetConsoleA, TraceGetConsoleW

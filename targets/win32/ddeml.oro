@@ -178,5 +178,5 @@ module windows/ddeml {
     pub MF_MASK = 4278190080
 }
 // left out, it answers an address: DdeAccessData
-// left out, it is given a function, and SAL does not say until when the host calls it: DdeInitializeA
-// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): DdeCreateStringHandleW, DdeInitializeW, DdeQueryStringW
+// left out, it is given a function, and SAL does not say until when the host calls it: DdeInitializeA, DdeInitializeW
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): DdeCreateStringHandleW, DdeQueryStringW

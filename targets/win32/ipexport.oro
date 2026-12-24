@@ -6,6 +6,8 @@ module windows/ipexport {
     use windows/winnt
     pub set IPAddr = 0..2^32-1
     pub set IPMask = 0..2^32-1
+    pub set IP_ADAPTER_INDEX_MAP = record { Index ∈ minwindef.ULONG, Name ∈ Array(0..255) }
+    repr IP_ADAPTER_INDEX_MAP c(Index, Name[256])
     pub set IP_OPTION_INFORMATION = record { Ttl ∈ minwindef.UCHAR, Tos ∈ minwindef.UCHAR, Flags ∈ minwindef.UCHAR, OptionsSize ∈ minwindef.UCHAR, OptionsData ∈ basetsd.ULONG_PTR }
     repr IP_OPTION_INFORMATION c(Ttl, Tos, Flags, OptionsSize, OptionsData)
     pub set IP_STATUS = 0..2^32-1

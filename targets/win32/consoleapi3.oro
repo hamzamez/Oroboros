@@ -5,12 +5,16 @@ module windows/consoleapi3 {
     use windows/wincontypes
     use windows/windef
     use windows/winnt
+    pub set CONSOLE_FONT_INFOEX = record { nFont ∈ minwindef.DWORD, dwFontSize ∈ wincontypes.COORD, FontFamily ∈ minwindef.UINT, FontWeight ∈ minwindef.UINT, FaceName ∈ Array(0..255) }
+    repr CONSOLE_FONT_INFOEX c(cbSize ∈ minwindef.ULONG = size, nFont, dwFontSize, FontFamily, FontWeight, FaceName[64])
     pub set CONSOLE_HISTORY_INFO = record { HistoryBufferSize ∈ minwindef.UINT, NumberOfHistoryBuffers ∈ minwindef.UINT, dwFlags ∈ minwindef.DWORD }
     repr CONSOLE_HISTORY_INFO c(cbSize ∈ minwindef.UINT = size, HistoryBufferSize, NumberOfHistoryBuffers, dwFlags)
     pub set CONSOLE_SELECTION_INFO = record { dwFlags ∈ minwindef.DWORD, dwSelectionAnchor ∈ wincontypes.COORD, srSelection ∈ wincontypes.SMALL_RECT }
     repr CONSOLE_SELECTION_INFO c(dwFlags, dwSelectionAnchor, srSelection)
     pub fn GetNumberOfConsoleMouseButtons() (lpNumberOfMouseButtons ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call GetNumberOfConsoleMouseButtons(&lpNumberOfMouseButtons) stdcall lib "kernel32" }
     pub fn GetCurrentConsoleFont(hConsoleOutput ∈ winnt.HANDLE, bMaximumWindow ∈ minwindef.BOOL) (lpConsoleCurrentFont ∈ wincontypes.CONSOLE_FONT_INFO, r ∈ minwindef.BOOL) { host expr call GetCurrentConsoleFont(hConsoleOutput, bMaximumWindow, &lpConsoleCurrentFont) stdcall lib "kernel32" }
+    pub fn GetCurrentConsoleFontEx(hConsoleOutput ∈ winnt.HANDLE, bMaximumWindow ∈ minwindef.BOOL) (lpConsoleCurrentFontEx ∈ CONSOLE_FONT_INFOEX, r ∈ minwindef.BOOL) { host expr call GetCurrentConsoleFontEx(hConsoleOutput, bMaximumWindow, &lpConsoleCurrentFontEx) stdcall lib "kernel32" }
+    pub fn SetCurrentConsoleFontEx(hConsoleOutput ∈ winnt.HANDLE, bMaximumWindow ∈ minwindef.BOOL, lpConsoleCurrentFontEx ∈ CONSOLE_FONT_INFOEX) (r ∈ minwindef.BOOL) { host expr call SetCurrentConsoleFontEx(hConsoleOutput, bMaximumWindow, &lpConsoleCurrentFontEx) stdcall lib "kernel32" }
     pub fn GetConsoleSelectionInfo() (lpConsoleSelectionInfo ∈ CONSOLE_SELECTION_INFO, r ∈ minwindef.BOOL) { host expr call GetConsoleSelectionInfo(&lpConsoleSelectionInfo) stdcall lib "kernel32" }
     pub fn GetConsoleHistoryInfo() (lpConsoleHistoryInfo ∈ CONSOLE_HISTORY_INFO, r ∈ minwindef.BOOL) { host expr call GetConsoleHistoryInfo(&lpConsoleHistoryInfo) stdcall lib "kernel32" }
     pub fn SetConsoleHistoryInfo(lpConsoleHistoryInfo ∈ CONSOLE_HISTORY_INFO) (r ∈ minwindef.BOOL) { host expr call SetConsoleHistoryInfo(&lpConsoleHistoryInfo) stdcall lib "kernel32" }
@@ -39,6 +43,5 @@ module windows/consoleapi3 {
     pub CONSOLE_FULLSCREEN_MODE = 1
     pub CONSOLE_WINDOWED_MODE = 2
 }
-// left out, CONSOLE_FONT_INFOEX: its field FaceName is an array of UTF-16, and only bytes are held inside a record: GetCurrentConsoleFontEx, SetCurrentConsoleFontEx
 // left out, it answers a struct by value: GetConsoleFontSize
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): AddConsoleAliasW, ExpungeConsoleCommandHistoryW, GetConsoleAliasExesLengthW, GetConsoleAliasExesW, GetConsoleAliasW, GetConsoleAliasesLengthW, GetConsoleAliasesW, GetConsoleCommandHistoryLengthW, GetConsoleCommandHistoryW, SetConsoleNumberOfCommandsW

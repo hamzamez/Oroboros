@@ -1,7 +1,55 @@
 // wsdxml.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/wsdxml.tsv.
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/wsdxml {
+    use windows/winnt
     pub set WSDXML_NAME = host "WSDXML_NAME*"
+    pub fn WSDXMLGetNameFromBuiltinNamespace(pszNamespace ∈ Array(0..255), pszName ∈ Array(0..255)) (ppName ∈ Option(WSDXML_NAME), r ∈ winnt.HRESULT) where len(pszNamespace) >= 2 && len(pszNamespace) % 2 == 0 && pszNamespace[len(pszNamespace)-1] == 0 && pszNamespace[len(pszNamespace)-2] == 0 && len(pszName) >= 2 && len(pszName) % 2 == 0 && pszName[len(pszName)-1] == 0 && pszName[len(pszName)-2] == 0 ensure pszNamespace' == pszNamespace && pszName' == pszName { host expr call WSDXMLGetNameFromBuiltinNamespace(pszNamespace, pszName, &ppName) stdcall lib "wsdapi" }
+    pub OpNone = 0
+    pub OpEndOfTable = 1
+    pub OpBeginElement_ = 2
+    pub OpBeginAnyElement = 3
+    pub OpEndElement = 4
+    pub OpElement_ = 5
+    pub OpAnyElement = 6
+    pub OpAnyElements = 7
+    pub OpAnyText = 8
+    pub OpAttribute_ = 9
+    pub OpBeginChoice = 10
+    pub OpEndChoice = 11
+    pub OpBeginSequence = 12
+    pub OpEndSequence = 13
+    pub OpBeginAll = 14
+    pub OpEndAll = 15
+    pub OpAnything = 16
+    pub OpAnyNumber = 17
+    pub OpOneOrMore = 18
+    pub OpOptional = 19
+    pub OpFormatBool_ = 20
+    pub OpFormatInt8_ = 21
+    pub OpFormatInt16_ = 22
+    pub OpFormatInt32_ = 23
+    pub OpFormatInt64_ = 24
+    pub OpFormatUInt8_ = 25
+    pub OpFormatUInt16_ = 26
+    pub OpFormatUInt32_ = 27
+    pub OpFormatUInt64_ = 28
+    pub OpFormatUnicodeString_ = 29
+    pub OpFormatDom_ = 30
+    pub OpFormatStruct_ = 31
+    pub OpFormatUri_ = 32
+    pub OpFormatUuidUri_ = 33
+    pub OpFormatName_ = 34
+    pub OpFormatListInsertTail_ = 35
+    pub OpFormatType_ = 36
+    pub OpFormatDynamicType_ = 37
+    pub OpFormatLookupType_ = 38
+    pub OpFormatDuration_ = 39
+    pub OpFormatDateTime_ = 40
+    pub OpFormatFloat_ = 41
+    pub OpFormatDouble_ = 42
+    pub OpProcess_ = 43
+    pub OpQualifiedAttribute_ = 44
+    pub OpFormatXMLDeclaration_ = 45
+    pub OpFormatMax = 46
 }
-// left out, UTF-16 text: WSDXMLGetNameFromBuiltinNamespace
 // left out, a COM interface: WSDXMLCreateContext

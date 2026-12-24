@@ -1,0 +1,48 @@
+// How wide a text is in a font, before it is put anywhere: a label, a column or a button must have room for it in every language it is written in.
+//
+//   oro run examples/win/measure.oro "Courier New" 20 hello héllo 日本
+//
+// The font's height is in pixels. Nothing is drawn: the measuring is a device context's of memory.
+use os
+use win/print
+use llvm/str
+use windows/stringapiset
+use windows/windef
+use windows/windowsx
+use windows/wingdi
+
+fn number(s ∈ String) {
+    b = str.utf8(s)
+    if len(b) > 3 { 0 } else { loop i = 0, n = 0 { i >= len(b) || i >= 3 -> n; b[i] < 48 || b[i] > 57 -> 0; else -> again(i + 1, 10 * n + b[i] - 48) } }
+}
+
+fn said(dc ∈ windef.HDC, s ∈ String) where nulfree(s) {
+    w = stringapiset.wide(s)
+    (z, ok) = wingdi.GetTextExtentPoint32W(dc, w, stringapiset.units(w))
+    ignore(print.print_str(s ++ ": " ++ if ok == 0 { "not measured" } else { decimal(z.cx) ++ " by " ++ decimal(z.cy) }))
+}
+
+export fn main() {
+    x = os.Args()
+    h = if len(x) > 2 { number(x[2]) } else { 0 }
+    if len(x) < 3 || h < 1 || h > 999 { ignore(print.print_str("a font, its height and texts, please")) } else {
+        if nulfree(x[1]) {
+            case wingdi.CreateCompatibleDC('none) {
+                'none -> ignore(print.print_str("nothing to measure with"))
+                'some(dc) -> {
+                    font = wingdi.CreateFontW(0 - h, 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 0, 0, stringapiset.wide(x[1]))
+                    case font {
+                        'none -> ignore(print.print_str("no such font"))
+                        'some(f) -> {
+                            old = windowsx.SelectFont(dc, f)
+                            loop i = 3 { i >= len(x) -> (); else -> { if nulfree(x[i]) { said(dc, x[i]) } else { () }; again(i + 1) } }
+                            case old { 'none -> (); 'some(o) -> ignore(windowsx.SelectFont(dc, o)) }
+                            ignore(windowsx.DeleteFont(f))
+                        }
+                    }
+                    ignore(wingdi.DeleteDC(dc))
+                }
+            }
+        } else { () }
+    }
+}

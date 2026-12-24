@@ -6,9 +6,10 @@ module windows/dmoreg {
     use windows/winnt
     pub set DMO_PARTIAL_MEDIATYPE = record { type ∈ guiddef.GUID, subtype ∈ guiddef.GUID }
     repr DMO_PARTIAL_MEDIATYPE c(type, subtype)
+    pub fn DMORegister(szName ∈ Array(0..255), clsidDMO ∈ guiddef.GUID, guidCategory ∈ guiddef.GUID, dwFlags ∈ minwindef.DWORD, cInTypes ∈ minwindef.DWORD, pInTypes ∈ DMO_PARTIAL_MEDIATYPE, cOutTypes ∈ minwindef.DWORD, pOutTypes ∈ DMO_PARTIAL_MEDIATYPE) (r ∈ winnt.HRESULT) where len(szName) >= 2 && len(szName) % 2 == 0 && szName[len(szName)-1] == 0 && szName[len(szName)-2] == 0 ensure szName' == szName { host expr call DMORegister(szName, &clsidDMO, &guidCategory, dwFlags, cInTypes, &pInTypes, cOutTypes, &pOutTypes) stdcall lib "msdmo" }
     pub fn DMOUnregister(clsidDMO ∈ guiddef.GUID, guidCategory ∈ guiddef.GUID) (r ∈ winnt.HRESULT) { host expr call DMOUnregister(&clsidDMO, &guidCategory) stdcall lib "msdmo" }
+    pub fn DMOGetName(clsidDMO ∈ guiddef.GUID, szName ∈ Array(0..255) inout) (r ∈ winnt.HRESULT) where len(szName) >= 160 { host expr call DMOGetName(&clsidDMO, szName) stdcall lib "msdmo" }
     pub DMO_REGISTERF_IS_KEYED = 1
     pub DMO_ENUMF_INCLUDE_KEYED = 1
 }
-// left out, UTF-16 text: DMOGetName, DMORegister
 // left out, a pointer whose direction the header does not say: DMOEnum, DMOGetTypes

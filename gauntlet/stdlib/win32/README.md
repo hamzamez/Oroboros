@@ -1,17 +1,17 @@
 # What Win32's declarations are read off
 
-`targets/win32` declares 6,447 functions of the Windows SDK's headers off this folder, beside the 131 declarations a person wrote (2026-12-24). This folder is the evidence, a row a name, and what a person says beside it. COM is set aside: no interface, no method.
+`targets/win32` declares 7,363 functions of the Windows SDK's headers off this folder, beside the declarations a person wrote (2026-12-24). This folder is the evidence, a row a name, and what a person says beside it. COM is set aside: no interface, no method.
 
 | file | what it has |
 |---|---|
 | `HEADER.tsv` | a row a function (`fn`), a type it needs (`type`), a constant (`const`): its name, its facts, and for the first two its text as the header writes it, SAL and all, on one line |
 | `headers.txt` | the headers read, in units, each a C file given to clang, with its defines and what is included before |
 | `dlls.txt` | where several DLLs have a function, the one Microsoft's page names |
-| `prose.tsv`, `prose_*.tsv` | what SAL does not say and a person read on the function's page: the name, what is said, of what, why. The third stage's are `prose_more.tsv`, and `prose_dirs.tsv` where the page alone says which way a pointer goes |
+| `prose.tsv`, `prose_*.tsv` | what SAL does not say and a person read on the function's page: the name, what is said, of what, why. The third stage's are `prose_more.tsv`, `prose_dirs.tsv` where the page alone says which way a pointer goes, and `prose_four.tsv` the fourth's |
 | `unlinked.tsv` | what a header declares and no import library has |
 | `exports.py` | asks this Windows' own DLLs, of 64 bits and of 32, for every name a declaration calls: an SDK's library may name a DLL that has not the function |
 
-A fact is `dll=kernel32`; `x86=8`, the bytes of its arguments by the 32-bit import library's `_F@8`, or `c` where the name says none; `x86=none`, that i686 has no such function, `ptr`, an integer of a pointer's width, `differs`, a type whose text is another there; `pack=8/1`, the packing on each triple; `no=…`, why no DLL is known.
+A fact is `dll=kernel32`; `x86=8`, the bytes of its arguments by the 32-bit import library's `_F@8`, or `c` where the name says none; `x86=none`, that i686 has no such function, `ptr`, an integer of a pointer's width, `differs`, a type whose text is another there; `pack=8/1`, the packing on each triple; `other=NAME`, a type it names that another unit of `headers.txt` defines otherwise under that name; `no=…`, why no DLL is known.
 
 ## The mapping
 
@@ -24,6 +24,9 @@ A declaration is a function of its row, of the types' rows and of `prose.tsv`, a
 | a pointer to a struct nobody defines, a `void*` typedef named as a handle | a host set, a handle |
 | `_In_` an integer, a handle | a parameter; `_In_opt_` a handle, `Option(HANDLE)` |
 | `_In_z_`, `LPCSTR` | `String where nulfree(s)` |
+| `LPCWSTR`, `LPCOLESTR`, a text in UTF-16 | its bytes, the lower of each unit first, `s ∈ Array(0..255)`, an even number of them, the last two 0. `stringapiset.wide(t)` is a program's text so, and the declaration's `where` follows from it |
+| `_Out_writes_(n) LPWSTR`; an array of WCHAR in a record | its bytes, `2 * n <= len(p)`; `stringapiset.narrow(b, n)` is the text of `n` units, `units(b)` how many come before the zero |
+| `_Inout_ LPSTR`, no size | left out, but where `within P` says that what the host writes fits |
 | `_In_reads_(n) BYTE *p, DWORD n` | one table, `p ∈ Array(0..255)`, and `len(p)` where `n` stood, with `len(p) <= 2^32-1` |
 | … whose count is `SIZE_T` | the table and the count, `where n <= len(p)`: `len` as a C integer has one width, and `SIZE_T` two |
 | `_Out_writes_(n)`, `_Inout_updates_(n)` | the same, `inout` |
@@ -31,7 +34,7 @@ A declaration is a function of its row, of the types' rows and of `prose.tsv`, a
 | `_Inout_ T *x` | a cell, `x ∈ T inout` |
 | `const T *x` with `_In_`, T a struct | a record, `&x` |
 | `_In_opt_`, `_Inout_opt_` of a string or a record | two declarations: `F`, given it or its address, and `F_null` or `F_x`, for the other |
-| an optional table | two declarations: `F`, given it, and `F_null`, whose count is 0; with more than one thing left out, `F_null_P` each and `F_null_tables` |
+| an optional table | two declarations: `F`, given it, and `F_null`, whose count is 0; with two that may be, `F_null_P` each and `F_null_tables`; with three, `F_null_P_Q` for each two as well |
 | … of what no program can make a table of, which may be NULL | `Option(ptr)`, and its count a parameter that is 0 |
 | an optional pointer that cannot be given | `Option(ptr)`, and `'none` is what a program has |
 | `_Reserved_` | `NULL`, or an integer that is 0 |
@@ -42,7 +45,7 @@ A declaration is a function of its row, of the types' rows and of `prose.tsv`, a
 | a union with no member of the whole size, or with members of which none may be an address | its bytes, `u[n]`; where a member may be an address, a record given is left out |
 | a struct | a record and its layout, `repr T c(…)`; its size is no label where a person says which field it is; a union is read as its member of the whole size, an integer first |
 | a handle answered | `Option(HANDLE)`, `niche NULL`, but where a page says `INVALID_HANDLE_VALUE`, `niche -1` |
-| `F` and `FA` and `FW` | `FA` (ADR 0091: a program's text is UTF-8) |
+| `F` and `FA` and `FW` | `FA` (ADR 0091: a program's text is UTF-8); and `FW` too of gdi32's, whose `FA` reads the system's code page and not the program's |
 | a `#define` that is an integer constant, an enumerator | a constant, where a function of the header is drafted, and `winerror.h`'s; clang says which are and what each is, and one of two values on two triples is left out |
 
 What SAL does not say is not guessed: the function is left out, in a comment line below its module, with why.
@@ -54,7 +57,9 @@ And since the third stage: `is P S`, SAL `S` in place of what the header says of
 declared. `host`, `fixed` and `left` leave a function out. `address F`, a record's integer field `F` holds an address, so the record does; `number P`, an address the host asks a process about and checks itself, given as `basetsd.ULONG_PTR`;
 `word`, a type the 32-bit header spells with a `#define`, of a pointer's width; `ordered`, a function's calls come one after another, and `ctx #k`, its context by its place.
 
-Three questions the header does not answer, each of which let the host read past what it was given until it was asked: is a record the first field of another in the SDK (`head`); does an integer hold an address (`address`); does another argument, a flag or a field, say that there is more (`where`, `size`).
+And since the fourth: `within P`, a text the host writes over with no size said: a person read that what it writes is no longer than what it was given. `text` of a text in UTF-16 is `Option(winnt.HostWide)`, read by `stringapiset.read`.
+
+Four questions the header does not answer, each of which let the host read past what it was given until it was asked: is a record the first field of another in the SDK (`head`); does an integer hold an address (`address`); does another argument, a flag or a field, say that there is more (`where`, `size`); does a function write what its header says it reads (`is`: `FindMimeFromData` puts a zero over the last byte and takes it back, and a table that is a constant is in memory nobody may write).
 
 ## Writing
 
@@ -73,7 +78,7 @@ In `gauntlet/stdlib/win32draft_test.go`, each refusing something planted first:
 - `TestWin32sEvidenceIsTheSDKs`: the rows of functions and types are what the headers say.
 - `TestWin32sDraftsAreClangs`: on x86_64 and i686, clang gives each function the signature the loader reads in its declaration, each constant its value, each record its size, its alignment and its fields' offsets. clang reads the headers itself, and none of the generator's work.
 - `TestWin32DeclarationsAreTheirPrototypes` (`win32hand_test.go`): what a person wrote.
-- `cmd/build/win32programs_test.go`: programs of `examples/win`, their answers against Go's or a count by hand, on both targets.
+- `cmd/build/win32programs_test.go` and `win32four_test.go`: programs of `examples/win`, their answers against Go's or a count by hand, on both targets.
 
 ## Not read
 

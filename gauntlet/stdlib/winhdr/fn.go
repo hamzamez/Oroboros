@@ -62,7 +62,7 @@ func (m *Model) Draft() {
 	for _, r := range m.Fns {
 		have[r.Name] = true
 	}
-	var ds []*decl
+	var twins, first []Row
 	for _, r := range m.Fns {
 		if m.left[r.Header] == nil {
 			m.left[r.Header] = map[string]string{}
@@ -70,10 +70,40 @@ func (m *Model) Draft() {
 		if h := m.Hand[r.Header]; h != nil && h.Fns[r.Name] {
 			continue
 		}
-		if a, ok := strings.CutSuffix(r.Name, "W"); ok && (have[a+"A"]) {
+		if a, ok := strings.CutSuffix(r.Name, "W"); ok && have[a+"A"] {
+			twins = append(twins, r)
+			continue
+		}
+		first = append(first, r)
+	}
+	m.draftAll(first)
+	// THE W OF AN A THAT IS DECLARED says nothing more, but in gdi32, whose A functions do not take the UTF-8 a program's manifest promises (ADR 0091)
+	done := map[string]bool{}
+	for mod, h := range m.Hand {
+		for f := range h.Fns {
+			done[mod+"."+f] = true
+		}
+	}
+	for mod, fs := range m.ok {
+		for _, f := range fs {
+			done[mod+"."+f] = true
+		}
+	}
+	var alone []Row
+	for _, r := range twins {
+		if done[r.Header+"."+strings.TrimSuffix(r.Name, "W")+"A"] && !(r.Facts["dll"] == "gdi32" && strings.Contains(r.Text, "STR ")) {
 			m.left[r.Header][r.Name] = whyTwin
 			continue
 		}
+		alone = append(alone, r)
+	}
+	m.draftAll(alone)
+}
+
+// draftAll drafts functions together: what one gives a record to hold is known before any is written.
+func (m *Model) draftAll(rows []Row) {
+	var ds []*decl
+	for _, r := range rows {
 		d := &decl{m: m, mod: r.Header, row: r, forced: map[int]bool{}, folded: map[int]int{}}
 		if why := catch(d.read); why != "" {
 			m.left[r.Header][r.Name] = why
@@ -123,6 +153,9 @@ func (d *decl) read() {
 		out("its header's name is no module's")
 	case d.row.Facts["x86"] == "none":
 		out("only x86_64 has it, and a module here is of both")
+	}
+	if n := d.row.Facts["other"]; n != "" {
+		out("its %s is not the one another header has by that name", n)
 	}
 	if a, ok := d.m.claim(d.mod+"."+d.row.Name, "left"); ok { // a person read why
 		out("%s", a)
@@ -199,8 +232,7 @@ func (d *decl) read() {
 			}
 		}
 		if to := d.cls[i].To; to != nil && !dir.Bytes {
-			if _, wide := d.m.charOf(to); wide {
-			} else if p := d.m.classOf(to); d.cell(p) > 1 { // its count is of values, and its length of bytes
+			if p := d.m.classOf(to); d.cell(p) > 1 { // its count is of values, and its length of bytes
 				continue
 			}
 		}
@@ -304,7 +336,7 @@ func (d *decl) draft() string {
 		outs = append(outs, res+" ∈ "+set)
 	case cPtr:
 		if d.text("") { // a text the host made or keeps
-			outs, niche = append(outs, res+" ∈ Option("+d.m.ref(d.mod, "winnt", "HostText")+")"), " niche NULL"
+			outs, niche = append(outs, res+" ∈ Option("+d.m.ref(d.mod, "winnt", d.hostText(res, rc))+")"), " niche NULL"
 			break
 		}
 		if narrow, _ := d.m.charOf(rc.To); narrow && d.buffer {
@@ -438,6 +470,14 @@ func (d *decl) draft() string {
 		for _, i := range d.tabOpt {
 			text += d.without("_null_"+strings.TrimSuffix(d.names[i], "_"), i)
 		}
+		if len(d.tabOpt) == 3 { // and each two: FindMimeFromData is asked of bytes alone, without a URL and without a type proposed
+			for k := 2; k > 0; k-- {
+				for l := k - 1; l >= 0; l-- {
+					i, j := d.tabOpt[l], d.tabOpt[k]
+					text += d.without("_null_"+strings.TrimSuffix(d.names[i], "_")+"_"+strings.TrimSuffix(d.names[j], "_"), i, j)
+				}
+			}
+		}
 		if len(d.tabOpt) > 1 {
 			text += d.without("_null_tables", d.tabOpt...)
 		}
@@ -464,6 +504,17 @@ func (d *decl) check86() {
 // text says a person read that the function answers a C string of the host's: its result, or parameter p's cell.
 func (d *decl) text(p string) bool {
 	return slices.Contains(d.m.claimsOf(d.mod+"."+d.row.Name, "text"), p)
+}
+
+// hostText is the set of a text the host made or keeps, p's: HostText where it is of bytes, HostWide where of UTF-16's units.
+func (d *decl) hostText(n string, p class) string {
+	if _, wide := d.m.charOf(p.To); wide {
+		return "HostWide"
+	}
+	if q := d.m.classOf(p.To); q.K != cInt || q.Size.S != 1 {
+		out("a claim says %s is a text, and it is none", n)
+	}
+	return "HostText"
 }
 
 // pointee is the set of what a pointer points at, one of it.
@@ -663,10 +714,7 @@ func (d *decl) parameter(i int) {
 			return
 		}
 		if p.K == cPtr && d.text(d.fn.Params[i].Name) { // a text the host made or keeps
-			if q := m.classOf(p.To); q.K != cInt || q.Size.S != 1 {
-				out("a claim says %s is a text, and it is none", n)
-			}
-			p = class{K: cHandle, Mod: "winnt", Name: "HostText"}
+			p = class{K: cHandle, Mod: "winnt", Name: d.hostText(n, p)}
 		}
 		if p.K == cHandle {
 			a := d.answer(n)
@@ -706,12 +754,9 @@ func (d *decl) parameter(i int) {
 		}
 	}
 	switch {
-	case dir.In && !dir.Out && (dir.ZZ || narrow && dir.Z && (strings.HasPrefix(n, "msz") || strings.Contains(n, "MultiSz"))): // Win32's names say it where its annotation does not: SCardListReadersA's mszGroups, a plain LPCSTR
+	case dir.In && !dir.Out && (dir.ZZ || (narrow || wide) && dir.Z && (strings.HasPrefix(n, "msz") || strings.Contains(n, "MultiSz"))): // Win32's names say it where its annotation does not: SCardListReadersA's mszGroups, a plain LPCSTR
 		try(func() {
-			if wide {
-				out("UTF-16 text")
-			}
-			if !narrow && !(p.K == cInt && p.Size.S == 1) {
+			if !narrow && !wide && !(p.K == cInt && p.Size.S == 1) {
 				out("a list of what is no string")
 			}
 			if dir.Counted {
@@ -722,7 +767,11 @@ func (d *decl) parameter(i int) {
 				d.ensure = append(d.ensure, n+"' == "+n)
 			}
 			// a string is read to its zero, and the list to an empty one: two zeros at the end are both, wherever the last string begins
-			d.say("len(%s) >= 2 && %s[len(%s)-1] == 0 && %s[len(%s)-2] == 0", n, n, n, n, n)
+			if wide {
+				d.say("%s", ended16(n, 4))
+			} else {
+				d.say("len(%s) >= 2 && %s[len(%s)-1] == 0 && %s[len(%s)-2] == 0", n, n, n, n, n)
+			}
 			if dir.Opt {
 				d.tabOpt = append(d.tabOpt, i)
 			}
@@ -740,8 +789,19 @@ func (d *decl) parameter(i int) {
 				d.tabOpt = append(d.tabOpt, i)
 			}
 		})
-	case wide && (dir.Z || dir.In):
-		try(func() { out("UTF-16 text") })
+	case wide && dir.Z && dir.In: // UTF-16's bytes, the lower of a unit first, and a unit of zero at their end
+		if dir.Out {
+			d.within(i)
+			d.add(n, "Array(0..255) inout")
+		} else {
+			d.add(n, "Array(0..255)")
+			d.ensure = append(d.ensure, n+"' == "+n)
+		}
+		d.arg(n)
+		d.say("%s", ended16(n, 2))
+		if dir.Opt {
+			d.tabOpt = append(d.tabOpt, i)
+		}
 	case narrow && dir.Z && dir.In && !dir.Out:
 		d.add(n, "String")
 		d.arg(n)
@@ -751,10 +811,11 @@ func (d *decl) parameter(i int) {
 		}
 	case narrow && dir.Z && dir.In && dir.Out:
 		d.add(n, "Array(0..255) inout")
+		d.within(i)
 		d.arg(n)
 		d.say("len(%s) >= 1 && %s[len(%s)-1] == 0", n, n, n)
 		d.buffer = true
-	case narrow && dir.Z && dir.Out:
+	case (narrow || wide) && dir.Z && dir.Out:
 		try(func() { out("text answered into memory whose length the header does not say") })
 	case !dir.In && !dir.Out:
 		if len(dir.Other) > 0 {
@@ -768,7 +829,7 @@ func (d *decl) parameter(i int) {
 			return
 		}
 		try(func() { out("a pointer to what the header does not say") })
-	case narrow && dir.In && !dir.Out:
+	case (narrow || wide) && dir.In && !dir.Out:
 		try(func() { out("characters, and the header does not say where they end") })
 	case dir.Out && !dir.In:
 		try(func() {
@@ -798,6 +859,24 @@ func (d *decl) parameter(i int) {
 			d.plain = false
 		})
 	}
+}
+
+// within asks for a text the host writes over, whose size its header does not say, that a person read that what is written is no longer than what it was given. PathQualify makes a name a whole path, in a
+// buffer it takes to be of MAX_PATH.
+func (d *decl) within(i int) {
+	if n := d.fn.Params[i].Name; !slices.Contains(d.m.claimsOf(d.mod+"."+d.row.Name, "within"), n) {
+		out("it writes its %s over, and the header does not say how much it may write", n)
+	}
+}
+
+// ended16 says a table of UTF-16's bytes ends in zeros: 2 for a text's unit, 4 for a list's two. A unit begins at an even place, so the length is even: of an odd one the last zeros are of two units, and the
+// host reads past them.
+func ended16(n string, zeros int) string {
+	s := fmt.Sprintf("len(%s) >= %d && len(%s) %% 2 == 0", n, zeros, n)
+	for k := 1; k <= zeros; k++ {
+		s += fmt.Sprintf(" && %s[len(%s)-%d] == 0", n, n, k)
+	}
+	return s
 }
 
 // ended says a person says the host calls parameter i no more once the function has answered.
@@ -891,8 +970,6 @@ func (d *decl) table(i int, c, p class, dir Dir, n string, narrow, wide bool) {
 	cell := 1
 	if !bytes {
 		switch {
-		case wide:
-			out("UTF-16 text")
 		case p.K == cHandle:
 			out("a table of handles")
 		case p.K == cPtr || p.K == cFunc:
@@ -946,6 +1023,9 @@ func (d *decl) table(i int, c, p class, dir Dir, n string, narrow, wide bool) {
 	}
 	if dir.In && dir.Out && narrow && dir.Z && !slices.Contains(d.m.claimsOf(d.mod+"."+d.row.Name, "counted"), d.fn.Params[i].Name) { // text read before it is written over, so there is an end to it: without one the host reads past the table
 		d.say("len(%s) >= 1 && %s[len(%s)-1] == 0", n, n, n)
+	}
+	if dir.In && dir.Out && wide && dir.Z && !slices.Contains(d.m.claimsOf(d.mod+"."+d.row.Name, "counted"), d.fn.Params[i].Name) {
+		d.say("%s", ended16(n, 2))
 	}
 	if dir.Out {
 		d.add(n, "Array(0..255) inout")

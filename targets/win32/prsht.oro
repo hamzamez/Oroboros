@@ -149,5 +149,6 @@ module windows/prsht {
     pub PROP_LG_CYDLG = 218
 }
 // left out, PROPSHEETHEADERA_V2: it holds a union no one member of which says it whole: PropertySheetA
+// left out, PROPSHEETHEADERW_V2: it holds a union no one member of which says it whole: PropertySheetW
 // left out, PROPSHEETPAGEA_V4: it holds a union no one member of which says it whole: CreatePropertySheetPageA
-// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): CreatePropertySheetPageW, PropertySheetW
+// left out, PROPSHEETPAGEW_V4: it holds a union no one member of which says it whole: CreatePropertySheetPageW

@@ -2,10 +2,36 @@
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/hwreqchkapi {
     use windows/minwindef
+    use windows/winnt
+    use windows/wldp
     pub set HWREQCHK_CPU_VENDOR = -2^31..2^31-1
+    pub set HWREQCHK_DEVICE_HARDWARE_REQUIREMENT = record { TargetRelease ∈ HWREQCHK_TARGET_RELEASE, ProductType ∈ HWREQCHK_PRODUCT_TYPE, Revision ∈ minwindef.ULONG, IsLatestRequirementForProductType ∈ minwindef.BOOL, RequirementName ∈ Array(0..255) }
+    repr HWREQCHK_DEVICE_HARDWARE_REQUIREMENT c(TargetRelease, ProductType, Revision, IsLatestRequirementForProductType, RequirementName[128])
+    pub set HWREQCHK_DEVICE_HARDWARE_SYSINFO = record { SSE2ProcessorSupport ∈ minwindef.BOOL, NXProcessorSupport ∈ minwindef.BOOL, CompareExchange128Support ∈ minwindef.BOOL, LahfSahfSupport ∈ minwindef.BOOL, PrefetchWSupport ∈ minwindef.BOOL, ArmV81ProcessorSupport ∈ minwindef.BOOL, SecureBootCapable ∈ minwindef.BOOL, TpmVersion ∈ minwindef.ULONG, RamMB ∈ minwindef.ULONG, SystemDiskSizeMB ∈ minwindef.ULONG, CpuMhz ∈ minwindef.ULONG, CpuCoreCount ∈ minwindef.ULONG, CpuFamily ∈ minwindef.ULONG, CpuModel ∈ minwindef.ULONG, CpuStepping ∈ minwindef.ULONG, Platform ∈ minwindef.ULONG, CpuVendor ∈ HWREQCHK_CPU_VENDOR, Architecture ∈ minwindef.ULONG, ProcessorName ∈ Array(0..255), IsServer ∈ minwindef.BOOL, LockdownMode ∈ wldp.WLDP_WINDOWS_LOCKDOWN_MODE, ProductOS ∈ minwindef.ULONG, ProductName ∈ Array(0..255) }
+    repr HWREQCHK_DEVICE_HARDWARE_SYSINFO c(SSE2ProcessorSupport, NXProcessorSupport, CompareExchange128Support, LahfSahfSupport, PrefetchWSupport, ArmV81ProcessorSupport, SecureBootCapable, TpmVersion, RamMB, SystemDiskSizeMB, CpuMhz, CpuCoreCount, CpuFamily, CpuModel, CpuStepping, Platform, CpuVendor, Architecture, ProcessorName[512], IsServer, LockdownMode, ProductOS, ProductName[512])
     pub set HWREQCHK_PRODUCT_TYPE = -2^31..2^31-1
     pub set HWREQCHK_TARGET_RELEASE = -2^31..2^31-1
+    pub fn EvaluateHardwareRequirement(hardwareRequirement ∈ HWREQCHK_DEVICE_HARDWARE_REQUIREMENT, constraintsEvaluated ∈ Option(ptr)) (evaluationResult ∈ minwindef.BOOL, constraintEvaluationCount ∈ minwindef.ULONG, r ∈ winnt.HRESULT) { host expr call EvaluateHardwareRequirement(&hardwareRequirement, &evaluationResult, constraintsEvaluated, &constraintEvaluationCount) stdcall lib "hwreqchk" }
+    pub fn GetLatestHardwareRequirement(productType ∈ HWREQCHK_PRODUCT_TYPE) (deviceHardwareRequirement ∈ HWREQCHK_DEVICE_HARDWARE_REQUIREMENT, r ∈ winnt.HRESULT) { host expr call GetLatestHardwareRequirement(productType, &deviceHardwareRequirement) stdcall lib "hwreqchk" }
+    pub fn GetHardwareRequirementSystemInfo() (deviceHardwareSystemInfo ∈ HWREQCHK_DEVICE_HARDWARE_SYSINFO, r ∈ winnt.HRESULT) { host expr call GetHardwareRequirementSystemInfo(&deviceHardwareSystemInfo) stdcall lib "hwreqchk" }
+    pub HWREQCHK_MAX_PROPERTY_VALUE = 256
+    pub HWREQCHK_MAX_HARDWARE_REQUIREMENT_NAME = 64
+    pub HWREQCHK_MAX_HARDWARE_RULE_NAME = 64
+    pub HWREQCHK_TARGET_RELEASE_INVALID = 0
+    pub HWREQCHK_TARGET_RELEASE_WIN11_VNEXT = 1
+    pub HWREQCHK_TARGET_RELEASE_WIN11_21H2 = 2
+    pub HWREQCHK_TARGET_RELEASE_WIN11_22H2 = 3
+    pub HWREQCHK_TARGET_RELEASE_SRV2022_21H2 = 4
+    pub HWREQCHK_PRODUCT_INVALID = 0
+    pub HWREQCHK_PRODUCT_DEFAULT = 1
+    pub HWREQCHK_PRODUCT_DESKTOP = 2
+    pub HWREQCHK_PRODUCT_SERVER = 3
+    pub HWREQCHK_PRODUCT_IOTENTERPRISE = 4
+    pub HWREQCHK_PRODUCT_IOT = 5
+    pub HWREQCHK_PRODUCT_IOTENTERPRISE_LTSC = 6
+    pub HWREQCHK_CPU_VENDOR_OTHER = 0
+    pub HWREQCHK_CPU_VENDOR_AMD = 1
+    pub HWREQCHK_CPU_VENDOR_INTEL = 2
+    pub HWREQCHK_CPU_VENDOR_QUALCOMM = 3
 }
-// left out, HWREQCHK_DEVICE_HARDWARE_REQUIREMENT: its field RequirementName is an array of UTF-16, and only bytes are held inside a record: EvaluateHardwareRequirement, GetLatestHardwareRequirement
-// left out, HWREQCHK_DEVICE_HARDWARE_SYSINFO: its field ProcessorName is an array of UTF-16, and only bytes are held inside a record: GetHardwareRequirementSystemInfo
 // left out, an address answered through a pointer: GetHardwareRequirements

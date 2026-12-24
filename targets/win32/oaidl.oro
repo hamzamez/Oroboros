@@ -13,5 +13,5 @@ module windows/oaidl {
 }
 // left out, VARIANT: it differs between x86_64 and i686: VARIANT_UserFree, VARIANT_UserSize
 // left out, a count written SAL_name: BSTR_UserMarshal, BSTR_UserUnmarshal, VARIANT_UserMarshal, VARIANT_UserUnmarshal
-// left out, an address answered through a pointer: BSTR_UserFree, BSTR_UserSize
+// left out, a handle of the program's written again through a pointer: BSTR_UserFree, BSTR_UserSize
 // left out, only x86_64 has it, and a module here is of both: BSTR_UserFree64, BSTR_UserMarshal64, BSTR_UserSize64, BSTR_UserUnmarshal64, VARIANT_UserFree64, VARIANT_UserMarshal64, VARIANT_UserSize64, VARIANT_UserUnmarshal64

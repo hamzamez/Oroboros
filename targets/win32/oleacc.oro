@@ -123,5 +123,5 @@ module windows/oleacc {
     pub ANNO_CONTAINER = 1
 }
 // left out, a COM interface: AccessibleChildren, AccessibleObjectFromEvent, AccessibleObjectFromPoint, LresultFromObject, WindowFromAccessibleObject
-// left out, an address answered through a pointer: AccessibleObjectFromWindow, CreateStdAccessibleObject, CreateStdAccessibleProxyA, ObjectFromLresult
-// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): CreateStdAccessibleProxyW, GetRoleTextW, GetStateTextW
+// left out, an address answered through a pointer: AccessibleObjectFromWindow, CreateStdAccessibleObject, CreateStdAccessibleProxyA, CreateStdAccessibleProxyW, ObjectFromLresult
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): GetRoleTextW, GetStateTextW

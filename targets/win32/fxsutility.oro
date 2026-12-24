@@ -4,6 +4,6 @@ module windows/fxsutility {
     use windows/minwindef
     pub set SendToMode = -2^31..2^31-1
     pub fn CanSendToFaxRecipient() (r ∈ minwindef.BOOL) { host expr call CanSendToFaxRecipient stdcall lib "fxsutility" }
+    pub fn SendToFaxRecipient(sndMode ∈ SendToMode, lpFileName ∈ Array(0..255)) (r ∈ minwindef.DWORD) where len(lpFileName) >= 2 && len(lpFileName) % 2 == 0 && lpFileName[len(lpFileName)-1] == 0 && lpFileName[len(lpFileName)-2] == 0 ensure lpFileName' == lpFileName { host expr call SendToFaxRecipient stdcall lib "fxsutility" }
     pub SEND_TO_FAX_RECIPIENT_ATTACHMENT = 0
 }
-// left out, UTF-16 text: SendToFaxRecipient

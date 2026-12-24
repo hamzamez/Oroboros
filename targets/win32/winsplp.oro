@@ -3,12 +3,16 @@
 module windows/winsplp {
     use windows/basetsd
     use windows/minwindef
+    use windows/winddiui
+    use windows/wingdi
     use windows/winnt
     pub set MESSAGEBOX_PARAMS = record { pTitle ∈ basetsd.ULONG_PTR, pMessage ∈ basetsd.ULONG_PTR, Style ∈ minwindef.DWORD, dwTimeout ∈ minwindef.DWORD, bWait ∈ minwindef.BOOL }
     repr MESSAGEBOX_PARAMS c(cbSize ∈ minwindef.DWORD = size, pTitle, pMessage, Style, dwTimeout, bWait)
     pub set SHOWUIPARAMS = record { UIType ∈ UI_TYPE, MessageBoxParams ∈ MESSAGEBOX_PARAMS }
     repr SHOWUIPARAMS c(UIType, MessageBoxParams)
     pub set UI_TYPE = -2^31..2^31-1
+    pub fn GetJobAttributes(pPrinterName ∈ Array(0..255), pDevmode ∈ wingdi.DEVMODEW) (pAttributeInfo ∈ winddiui.ATTRIBUTE_INFO_3, r ∈ minwindef.BOOL) where len(pPrinterName) >= 2 && len(pPrinterName) % 2 == 0 && pPrinterName[len(pPrinterName)-1] == 0 && pPrinterName[len(pPrinterName)-2] == 0 ensure pPrinterName' == pPrinterName { host expr call GetJobAttributes(pPrinterName, &pDevmode, &pAttributeInfo) lib "spoolss" }
+    pub fn GetJobAttributesEx(pPrinterName ∈ Array(0..255), pDevmode ∈ wingdi.DEVMODEW, dwLevel ∈ minwindef.DWORD, pAttributeInfo ∈ Array(0..255) inout, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where len(pPrinterName) >= 2 && len(pPrinterName) % 2 == 0 && pPrinterName[len(pPrinterName)-1] == 0 && pPrinterName[len(pPrinterName)-2] == 0 && len(pAttributeInfo) <= 2^32-1 ensure pPrinterName' == pPrinterName { host expr call GetJobAttributesEx(pPrinterName, &pDevmode, dwLevel, pAttributeInfo, len(pAttributeInfo), dwFlags) lib "spoolss" }
     pub fn RevertToPrinterSelf() (r ∈ Option(winnt.HANDLE)) { host expr call RevertToPrinterSelf lib "spoolss" niche NULL }
     pub fn ImpersonatePrinterClient(hToken ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call ImpersonatePrinterClient lib "spoolss" }
     pub fn ReplyPrinterChangeNotification(hPrinter ∈ winnt.HANDLE, fdwChangeFlags ∈ minwindef.DWORD, pPrinterNotifyInfo ∈ Option(ptr)) (pdwResult ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call ReplyPrinterChangeNotification(hPrinter, fdwChangeFlags, &pdwResult, pPrinterNotifyInfo) lib "spoolss" }
@@ -18,6 +22,7 @@ module windows/winsplp {
     pub fn ProvidorFindClosePrinterChangeNotification(hPrinter ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call ProvidorFindClosePrinterChangeNotification lib "spoolss" }
     pub fn SpoolerFindNextPrinterChangeNotification(hPrinter ∈ winnt.HANDLE, pPrinterNotifyOptions ∈ Option(ptr), ppPrinterNotifyInfo ∈ Option(ptr)) (pfdwChange ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call SpoolerFindNextPrinterChangeNotification(hPrinter, &pfdwChange, pPrinterNotifyOptions, ppPrinterNotifyInfo) lib "spoolss" }
     pub fn SpoolerFindClosePrinterChangeNotification(hPrinter ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call SpoolerFindClosePrinterChangeNotification lib "spoolss" }
+    pub fn SpoolerCopyFileEvent(pszPrinterName ∈ Array(0..255), pszKey ∈ Array(0..255), dwCopyFileEvent ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where len(pszPrinterName) >= 2 && len(pszPrinterName) % 2 == 0 && pszPrinterName[len(pszPrinterName)-1] == 0 && pszPrinterName[len(pszPrinterName)-2] == 0 && len(pszKey) >= 2 && len(pszKey) % 2 == 0 && pszKey[len(pszKey)-1] == 0 && pszKey[len(pszKey)-2] == 0 ensure pszPrinterName' == pszPrinterName && pszKey' == pszKey { host expr call SpoolerCopyFileEvent stdcall lib "mscms" }
     pub fn SplIsSessionZero(hPrinter ∈ winnt.HANDLE, JobId ∈ minwindef.DWORD) (pIsSessionZero ∈ minwindef.BOOL, r ∈ minwindef.DWORD) { host expr call SplIsSessionZero(hPrinter, JobId, &pIsSessionZero) lib "spoolss" }
     pub fn AddPrintDeviceObject(hPrinter ∈ winnt.HANDLE) (phDeviceObject ∈ Option(winnt.HANDLE), r ∈ winnt.HRESULT) { host expr call AddPrintDeviceObject(hPrinter, &phDeviceObject) stdcall lib "spoolss" }
     pub fn UpdatePrintDeviceObject(hPrinter ∈ winnt.HANDLE, hDeviceObject ∈ winnt.HANDLE) (r ∈ winnt.HRESULT) { host expr call UpdatePrintDeviceObject stdcall lib "spoolss" }
@@ -58,8 +63,8 @@ module windows/winsplp {
 // left out, PRINTER_NOTIFY_INFO: its last field, aData, is as long as the rest of it: AppendPrinterNotifyInfoData, SpoolerFreePrinterNotifyInfo
 // left out, PRINTER_NOTIFY_OPTIONS: it holds an address, and a program has none to give: CallRouterFindFirstPrinterChangeNotification, SpoolerRefreshPrinterChangeNotification
 // left out, SHOWUIPARAMS: it holds an address, and a program has none to give: SplPromptUIInUsersSession
-// left out, UTF-16 text: GenerateCopyFilePaths, GetJobAttributes, GetJobAttributesEx, SpoolerCopyFileEvent
 // left out, a pointer to what the header does not say: ReplyPrinterChangeNotificationEx, RouterFreeBidiMem, SpoolerFindFirstPrinterChangeNotification
+// left out, bytes, and the header does not say how many: GenerateCopyFilePaths
 // left out, it answers an address: RouterAllocBidiMem, RouterAllocBidiResponseContainer, RouterAllocPrinterNotifyInfo
 // left out, it is in several DLLs, spoolss.dll and winspool.drv: CreatePrinterIC, DeletePrinterIC, PlayGdiScriptOnPrinterIC
 // left out, it is in winspool.drv, and a library's name ends in .dll (ADR 0169): DevQueryPrint

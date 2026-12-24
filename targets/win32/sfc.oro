@@ -4,7 +4,9 @@ module windows/sfc {
     use windows/minwindef
     use windows/winnt
     use windows/winreg
-    pub fn SfcIsKeyProtected(KeyHandle ∈ minwindef.HKEY, SubKeyName ∈ Option(ptr), KeySam ∈ winreg.REGSAM) (r ∈ minwindef.BOOL) { host expr call SfcIsKeyProtected stdcall lib "sfc" }
+    pub fn SfcIsFileProtected(RpcHandle ∈ winnt.HANDLE, ProtFileName ∈ Array(0..255)) (r ∈ minwindef.BOOL) where len(ProtFileName) >= 2 && len(ProtFileName) % 2 == 0 && ProtFileName[len(ProtFileName)-1] == 0 && ProtFileName[len(ProtFileName)-2] == 0 ensure ProtFileName' == ProtFileName { host expr call SfcIsFileProtected stdcall lib "sfc" }
+    pub fn SfcIsKeyProtected(KeyHandle ∈ minwindef.HKEY, SubKeyName ∈ Array(0..255), KeySam ∈ winreg.REGSAM) (r ∈ minwindef.BOOL) where len(SubKeyName) >= 2 && len(SubKeyName) % 2 == 0 && SubKeyName[len(SubKeyName)-1] == 0 && SubKeyName[len(SubKeyName)-2] == 0 ensure SubKeyName' == SubKeyName { host expr call SfcIsKeyProtected stdcall lib "sfc" }
+    pub fn SfcIsKeyProtected_null(KeyHandle ∈ minwindef.HKEY, KeySam ∈ winreg.REGSAM) (r ∈ minwindef.BOOL) { host expr call SfcIsKeyProtected(KeyHandle, NULL, KeySam) stdcall lib "sfc" }
     pub fn SfpVerifyFile(pszFileName ∈ String, pszError ∈ Array(0..255)) (r ∈ minwindef.BOOL) where nulfree(pszFileName) && len(pszError) <= 2^32-1 ensure pszError' == pszError { host expr call SfpVerifyFile(pszFileName, pszError, len(pszError)) stdcall lib "sfc" }
     pub SFC_DISABLE_NORMAL = 0
     pub SFC_DISABLE_ASK = 1
@@ -18,5 +20,4 @@ module windows/sfc {
     pub SFC_QUOTA_DEFAULT = 50
     pub SFC_QUOTA_ALL_FILES = 4294967295
 }
-// left out, UTF-16 text: SfcIsFileProtected
 // left out, the header says IN or OUT of it, and not that it is one: SfcGetNextProtectedFile
